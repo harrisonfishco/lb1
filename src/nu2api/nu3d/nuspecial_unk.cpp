@@ -1,5 +1,8 @@
 // nu2api/nu3d/nuspecial_unk.cpp: NuSpecial* handle API, between the
 // nuanim_gen.cpp (0x0070b350) and nutexanm_gen.cpp (0x00711580) anchors.
+// Carries NuSpecialFindDisplay (0x0070eda0, static, only the 0x70ee40 caller
+// below reaches it here) and NuSpecialFind (0x0070ee40), moved in from their
+// nuanim_gen.cpp model stubs so the same-TU static call matches the original.
 
 #include "../nu2api_types.h"
 #include "../nucore/nufile.h"
@@ -11,9 +14,43 @@
 #include <stdio.h>
 
 float NuVecMag(nuvec_s *v);
-// Instance-scene search; name unknown.
-int NuSpecialFindUnk0070eda0(nugscn_s *scene, nuhspecial_s *out, char *name,
-                             int flag);
+extern int special_debug;
+
+// 0x006fced0 again: static and empty, but called with a pointer argument, so
+// VC8 keeps the call and knows it clobbers nothing (matches the original's
+// register allocation around the guard below).
+static void NuDebugUnk006fced0(...) {}
+
+// FUNCTION: LEGOBATMAN 0x0070eda0
+// Merged from nuanim_gen.cpp as a static so the 0x70ee40 caller below makes a
+// direct same-TU call (the original is static; the extern decl was removed).
+// The guard's empty debug hook is the static NuDebugUnk006fced0 above: VC8
+// keeps the call and knows it clobbers nothing, so it holds the zero in eax
+// across it -- matching the original's register allocation byte for byte.
+static i32 NuSpecialFindDisplay(nugscn_s *scene, nuhspecial_s *handle,
+                                char *name, i32 report_missing) {
+  NUDISPLAYSPECIAL *special;
+  i32 index;
+  if (scene == NULL) {
+    return 0;
+  }
+  special = scene->display_list->specials;
+  for (index = 0; index < scene->display_list->nspecials; ++index, ++special) {
+    if (NuStrICmp(name, special->name) == 0) {
+      handle->scene = scene;
+      handle->display_special = special;
+      handle->special = NULL;
+      return 1;
+    }
+  }
+  if (report_missing != 0 && special_debug != 0) {
+    NuDebugUnk006fced0(name);
+  }
+  handle->scene = NULL;
+  handle->special = NULL;
+  handle->display_special = NULL;
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0070ee40
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name) {
@@ -26,7 +63,7 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name) {
     return 0;
   }
   if (scene->display_list)
-    return NuSpecialFindUnk0070eda0(scene, out, name, 1);
+    return NuSpecialFindDisplay(scene, out, name, 1);
   sp = scene->specials;
   for (i = 0; i < scene->numspecial; i++, sp++) {
     if (NuStrICmp(name, sp->name) == 0) {
@@ -787,10 +824,6 @@ void NuSpecialSetShadowClipTestResultsOff(void) {
   nuspecial_shadowLightClipOverrides[2] = 0;
   nuspecial_shadowLightClipOverrides[3] = 0;
 }
-
-// 0x006fced0 again: static and empty, but called with a pointer argument, so
-// VC8 keeps the call and knows it clobbers nothing.
-static void NuDebugUnk006fced0(...) {}
 
 // FUNCTION: LEGOBATMAN 0x0070ffb0
 void NuSplineList(nugscn_s *scene) {

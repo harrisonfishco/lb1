@@ -737,56 +737,8 @@ void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats,
                              parent_scale, matrix, joint_override, NULL, NULL);
 }
 
-struct SpecDispView {
-  char pad0[0xb4];
-  char *name;
-  char pad1[0xd0 - 0xb8];
-};
-struct SpecListView {
-  char pad0[0x6c];
-  i32 special_count;
-  SpecDispView *specials;
-};
-struct SpecSceneView {
-  char pad0[0x110];
-  SpecListView *display_list;
-};
-struct SpecHandleView {
-  SpecSceneView *scene;
-  void *special;
-  SpecDispView *display_special;
-};
 // GLOBAL: LEGOBATMAN 0x029f3f04
 extern i32 special_debug;
-void Unk_006fced0(char *name);
-
-// STUB: LEGOBATMAN 0x0070eda0
-i32 NuSpecialFindDisplay(SpecSceneView *scene, SpecHandleView *handle,
-                         char *name, i32 report_missing) {
-  SpecDispView *special;
-  i32 index;
-  SpecHandleView *out = handle;
-  if (scene == NULL) {
-    return 0;
-  }
-  special = scene->display_list->specials;
-  for (index = 0; index < scene->display_list->special_count;
-       ++index, ++special) {
-    if (NuStrICmp(name, special->name) == 0) {
-      out->scene = scene;
-      out->display_special = special;
-      out->special = NULL;
-      return 1;
-    }
-  }
-  if (report_missing != 0 && special_debug != 0) {
-    Unk_006fced0(name);
-  }
-  out->scene = NULL;
-  out->special = NULL;
-  out->display_special = NULL;
-  return 0;
-}
 
 // FUNCTION: LEGOBATMAN 0x0072c750
 void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
