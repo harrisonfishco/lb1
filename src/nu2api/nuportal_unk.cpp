@@ -1370,7 +1370,8 @@ struct RiaScene {
   RiaDlist *display_list;
 };
 
-// STUB: LEGOBATMAN 0x00719a70
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00719a70
 extern "C" void ReadInstAnimBlockDlist(NUFILE file, RiaScene *scene) {
   RiaDlist *display_list = scene->display_list;
   RiaAnim *animations;
@@ -1381,15 +1382,15 @@ extern "C" void ReadInstAnimBlockDlist(NUFILE file, RiaScene *scene) {
   scene->animations = animations;
   if (animations != NULL) {
     for (i = 0; i < display_list->special_count; i++) {
-#define SPA(o) (*(RiaAnim **)((o) + (char *)display_list->specials + 0xc4))
-      i32 index = (i32)SPA(i * 0xd0);
+      i32 index = (i32)display_list->specials[i].anim;
       if (index != -1) {
-        SPA(i * 0xd0) = &animations[index];
-        SPA(i * 0xd0)->matrix =
-            *(RiaMtx *)(i * 0xd0 + (char *)display_list->specials);
-        SPA(i * 0xd0)->instance_index = i;
+        RiaSpecial *specials;
+        display_list->specials[i].anim = &animations[index];
+        specials = display_list->specials;
+        display_list->specials[i].anim->matrix = specials[i].matrix;
+        display_list->specials[i].anim->instance_index = i;
       } else {
-        SPA(i * 0xd0) = NULL;
+        display_list->specials[i].anim = NULL;
       }
     }
   }

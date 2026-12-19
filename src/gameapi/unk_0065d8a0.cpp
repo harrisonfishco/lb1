@@ -265,32 +265,30 @@ typedef struct antinode_data_s { // size 0x24
   u8 mode;                       // 0x23
 } ANTINODE_DATA;
 
-// STUB: LEGOBATMAN 0x0065d9b0
-void GameAntinode_UnregisterAntiNode(ANTINODESYS *system, ANTINODE *node) {
-  ANTINODE *cur;
-  ANTINODE *next;
-  if (system == NULL || system->used == NULL || node == NULL) {
+// from saga-pc legoapi/gameantinode.cpp
+// FUNCTION: LEGOBATMAN 0x0065d9b0
+void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
+  ANTINODESYS *system = (ANTINODESYS *)opaque_system;
+  ANTINODE *node = (ANTINODE *)opaque_node;
+  ANTINODE *previous;
+  if (!system || !system->used || !node) {
     return;
   }
-  cur = system->used;
-  if (cur == node) {
-    system->used = cur->next;
+  previous = system->used;
+  if (previous == node) {
+    system->used = previous->next;
     node->next = system->free;
-    system->count--;
     system->free = node;
-    return;
-  }
-  if (cur->next != NULL) {
-    do {
-      next = cur->next;
-      if (next == node) {
-        cur->next = node->next;
+  } else {
+    while (previous->next) {
+      if (previous->next == node) {
+        previous->next = node->next;
         node->next = system->free;
         system->free = node;
         break;
       }
-      cur = next;
-    } while (cur->next != NULL);
+      previous = previous->next;
+    }
   }
   system->count--;
 }

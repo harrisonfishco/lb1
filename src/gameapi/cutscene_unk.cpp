@@ -1254,7 +1254,8 @@ void *CutScene_QueueRequest(void *info, CUTSYS *system, char *name) {
   return NULL;
 }
 
-// STUB: LEGOBATMAN 0x0061b410
+// from saga-pc legoapi/cutscenes.cpp
+// FUNCTION: LEGOBATMAN 0x0061b410
 i32 CutScene_PlayingOrRequested(void *cutscene) {
   i32 i;
   if (cutscene != NULL) {
@@ -1266,12 +1267,10 @@ i32 CutScene_PlayingOrRequested(void *cutscene) {
         return 1;
       }
     }
-    return 0;
+  } else if (g_unk00acb71c != NULL || g_unk00acb7b4 != 0) {
+    return 1;
   }
-  if (g_unk00acb71c == NULL && g_unk00acb7b4 == 0) {
-    return 0;
-  }
-  return 1;
+  return 0;
 }
 
 void instNuGCutSceneStop(struct instnugcutscene_s *);
