@@ -182,16 +182,21 @@ i32 LoopCountLoopingInputsEx(FLOWBOX *root, FLOWBOX *box, i32 count,
   return count;
 }
 
-// name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/gizflow.cpp
-// STUB: LEGOBATMAN 0x00653720
-i32 LoopCountLoopingInputs(FLOWBOX *loop, u8 checksum) {
+// FUNCTION: LEGOBATMAN 0x00653720
+static i32 LoopCountLoopingInputs(FLOWBOX *loop, u8 checksum) {
   i32 count = 0;
   i32 i;
   for (i = 0; i < loop->child_count; ++i) {
     count = LoopCountLoopingInputsEx(loop, loop->children[i], count, checksum);
   }
   return count;
+}
+
+// Keeps LoopCountLoopingInputs alive, emitted out-of-line with the
+// original's convention, until its real caller (0x655240) is matched.
+void Unk_InlineUser_00653720(FLOWBOX *loop, u8 checksum) {
+  LoopCountLoopingInputs(loop, checksum);
 }
 
 struct FLOWBOXGIZMO {

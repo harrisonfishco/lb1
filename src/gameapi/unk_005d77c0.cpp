@@ -17,12 +17,12 @@ void NuVecScale(NUVEC *dst, NUVEC *src, f32 scale);
 
 void NuVecAdd(NUVEC *dst, const NUVEC *a, const NUVEC *b);
 
-// name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/streaks.cpp
-// STUB: LEGOBATMAN 0x005d78d0
-void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
-                              NUVEC *start_tangent, NUVEC *end_tangent,
-                              i32 negate_start, i32 negate_end, f32 amount) {
+// FUNCTION: LEGOBATMAN 0x005d78d0
+static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
+                                     NUVEC *start_tangent, NUVEC *end_tangent,
+                                     i32 negate_start, i32 negate_end,
+                                     f32 amount) {
   NUVEC negative_start;
   NUVEC negative_end;
   NUVEC control_a;
@@ -49,6 +49,15 @@ void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
               control_b.y * control_b_weight + end->y * end_weight;
   result->z = start->z * start_weight + control_a.z * control_a_weight +
               control_b.z * control_b_weight + end->z * end_weight;
+}
+
+// Keeps StreakBezierPointPrivate alive, emitted out-of-line with the
+// original's convention, until its real caller (0x5d7a10) is matched.
+void Unk_InlineUser_005d78d0(NUVEC *result, NUVEC *start, NUVEC *end,
+                             NUVEC *start_tangent, NUVEC *end_tangent,
+                             i32 negate_start, i32 negate_end, f32 amount) {
+  StreakBezierPointPrivate(result, start, end, start_tangent, end_tangent,
+                           negate_start, negate_end, amount);
 }
 
 struct Unk5d83f0A {
