@@ -2355,13 +2355,14 @@ extern "C" i32 PcInputAlternateDeadzone(i32 port) {
 // GLOBAL: LEGOBATMAN 0x009cff60
 extern i32 g_unk009cff60;
 
-// STUB: LEGOBATMAN 0x0051f370
+// FUNCTION: LEGOBATMAN 0x0051f370
 extern "C" void TextInputSetKeyboardOverride(i32 value) {
   i8 *slot = (i8 *)g_inputRemap + 0x67e0;
-  i32 previous = *slot;
-  if (value != previous) {
+  if (value != *slot) {
     *slot = (i8)value;
     g_unk009cff60 = 6;
+  } else {
+    *slot = (i8)value;
   }
 }
 

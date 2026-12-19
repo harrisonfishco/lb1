@@ -1873,7 +1873,7 @@ nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage) {
   return tex;
 }
 
-// STUB: LEGOBATMAN 0x006f3b10
+// FUNCTION: LEGOBATMAN 0x006f3b10
 static void PCGraphicsBindStageTexture(u32 stage, StageTexView *texture) {
   if (texture != 0) {
     const u32 *tuple = &texture->flags;
@@ -1885,6 +1885,13 @@ static void PCGraphicsBindStageTexture(u32 stage, StageTexView *texture) {
   } else {
     PCDeviceSetTexture(stage, 0);
   }
+}
+
+// Keeps PCGraphicsBindStageTexture alive, emitted out-of-line with the
+// original's convention (stage->esi, texture->edi), until its real callers
+// (0x6f7b30/0x6f87d0/0x6f9060/0x6f9820) are matched.
+void Unk_InlineUser_006f3b10(u32 stage, StageTexView *texture) {
+  PCGraphicsBindStageTexture(stage, texture);
 }
 
 struct Unk006f3b60Base {

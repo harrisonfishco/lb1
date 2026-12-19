@@ -77,3 +77,11 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
 - [confirmed] **Global pointer vs local copy decides registers both ways**: `CurTerr->`
   at every use fixed ebx/esi in AddPickupTerrRot, NewPlatPickupInst needed
   the local; `TerI->f` vs `query->f` flipped an fld/fadd (DeRotatePoint).
+- [confirmed] **A store written in BOTH arms of an if/else counts twice** for register
+  allocation (VC8 allocates before it merges identical code): the stored value picks up
+  an extra reference and takes the higher-priority register, leaving a single-use old
+  value as the scratch; the two identical stores then merge into one above the branch.
+  This is the lever for a swapped old/value register diff — write the store in both arms
+  and drop the `previous` local. TextInputSetKeyboardOverride 0x51f370 (saga-pc
+  `SetKeyboardUiOverride`, PCInput.cpp:1678) needed it to get the original's
+  `value`->ecx / old byte->edx; casts, types and compare order alone did not move it.
