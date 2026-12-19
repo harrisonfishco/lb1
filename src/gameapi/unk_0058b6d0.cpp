@@ -1407,8 +1407,10 @@ void FUN_0058bf70(char *o, i32 flag) {
 }
 
 // from saga-pc gameapi/rtl.cpp
-// STUB: LEGOBATMAN 0x0058c2d0
-f32 ApplyAntilights(RTL_LIGHT *light, RTL_DATA *lighting_data, f32 strength) {
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058c2d0
+static f32 ApplyAntilights(RTL_LIGHT *light, RTL_DATA *lighting_data,
+                           f32 strength) {
   i32 index;
   f32 anti_strength = 0.0f;
   for (index = 0; index < lighting_data->anti_light_count; ++index) {
@@ -1422,6 +1424,13 @@ f32 ApplyAntilights(RTL_LIGHT *light, RTL_DATA *lighting_data, f32 strength) {
   }
   strength *= 1.0f - anti_strength;
   return strength;
+}
+
+// Keeps ApplyAntilights alive, emitted out-of-line with the
+// original's convention, until its real caller (0x58c560) is matched.
+void Unk_InlineUser_0058c2d0(RTL_LIGHT *light, RTL_DATA *lighting_data,
+                             f32 strength) {
+  ApplyAntilights(light, lighting_data, strength);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
