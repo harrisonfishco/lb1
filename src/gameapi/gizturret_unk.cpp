@@ -550,7 +550,7 @@ void GizTurret_CalculateInterceptVector(nuvec_s *origin, numtx_s *matrix,
   }
 }
 
-// STUB: LEGOBATMAN 0x006616b0
+// FUNCTION: LEGOBATMAN 0x006616b0
 static i32 GizTurretPointWithinBounds(GIZTURRET_s *turret, nuvec_s *position) {
   nuvec_s local;
   if (turret->flags108 & 1) {
@@ -576,6 +576,12 @@ static i32 GizTurretPointWithinBounds(GIZTURRET_s *turret, nuvec_s *position) {
     }
   }
   return 1;
+}
+
+// Keeps GizTurretPointWithinBounds alive, emitted out-of-line with the
+// original's convention, until its real caller is matched.
+void Unk_InlineUser_006616b0(GIZTURRET_s *turret, nuvec_s *position) {
+  GizTurretPointWithinBounds(turret, position);
 }
 
 f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);

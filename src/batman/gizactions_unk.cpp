@@ -1120,8 +1120,8 @@ struct GfGroup {
   u8 pad24[2];
   u8 count;
 };
-// STUB: LEGOBATMAN 0x00487180
-void GizForce_AddToStack(GfForce *force) {
+// FUNCTION: LEGOBATMAN 0x00487180
+static void GizForce_AddToStack(GfForce *force) {
   if ((force->flags & 0x20) == 0 && force->group != 0 &&
       force->group->count < 8) {
     if (force->group->count != 0) {
@@ -1133,6 +1133,10 @@ void GizForce_AddToStack(GfForce *force) {
     force->flags |= 0x20;
   }
 }
+
+// Keeps GizForce_AddToStack alive, emitted out-of-line with the
+// original's convention (force->esi), until its real caller is matched.
+void Unk_InlineUser_00487180(GfForce *force) { GizForce_AddToStack(force); }
 
 // STUB: LEGOBATMAN 0x004871e0
 // does not compile yet: C2065: 'GIZFORCE' : undeclared identifier
