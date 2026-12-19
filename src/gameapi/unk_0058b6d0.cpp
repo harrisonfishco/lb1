@@ -1531,6 +1531,35 @@ void FUN_0058c4f0(char *obj) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0058cb50
+static RTL_LIGHT *GetNextRTL(RTL_SET *set, RTL_LIGHT *light, i8 *indices,
+                             i32 *index) {
+  if (set != NULL) {
+    if (indices != NULL && index != NULL) {
+      if (*index >= *indices) {
+        light = NULL;
+      } else {
+        i32 light_index;
+        ++*index;
+        light_index = indices[*index];
+        light = &set->lights[light_index];
+      }
+    } else {
+      ++light;
+    }
+  } else {
+    light = (RTL_LIGHT *)(NuLstGetNext(rtl_dynamic_pool, (NULNKHDR *)(light)));
+  }
+  return light;
+}
+
+// Keeps GetNextRTL alive, emitted out-of-line with the original's convention,
+// until its real caller (0x58cc00) is matched.
+void Unk_InlineUser_0058cb50(RTL_SET *set, RTL_LIGHT *light, i8 *indices,
+                             i32 *index) {
+  GetNextRTL(set, light, indices, index);
+}
+
 // FUNCTION: LEGOBATMAN 0x0058cba0
 f32 Unk_0058cba0(char *p) {
   if (p != 0)

@@ -213,6 +213,7 @@ extern i32 gizspecial_gizmotype_id;
 void GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
 void GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
 void GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
+i32 GameAnimSet_SetRepeating(GAMEANIMSET_s *set, i32 repeating);
 
 // FUNCTION: LEGOBATMAN 0x00483ae0
 // from saga-pc legogame/gizactions.cpp
@@ -495,11 +496,11 @@ struct GIZFORCE_s {
   u8 pad48[0x4c - 0x48];
   f32 f4c; // 0x4c
   u8 pad50[0x54 - 0x50];
-  f32 f54; // 0x54
-  u8 pad58[0x5c - 0x58];
-  f32 f5c; // 0x5c
-  f32 f60; // 0x60
-  f32 f64; // 0x64
+  f32 f54;             // 0x54
+  f32 animation_speed; // 0x58
+  f32 start_frame;     // 0x5c
+  f32 end_frame;       // 0x60
+  f32 f64;             // 0x64
   u8 pad68[0x6c - 0x68];
   f32 f6c;     // 0x6c
   f32 f70;     // 0x70
@@ -853,8 +854,8 @@ i32 GizForces_Load(void *world_ptr, void *sys_ptr) {
       EdFileReadChar();
     GizmoFileReadGameAnimSet(force->anim_set, world, edgizforce_ReadAnimSetData,
                              version, "GizForce", force->name);
-    force->f5c = EdFileReadFloat();
-    force->f60 = EdFileReadFloat();
+    force->start_frame = EdFileReadFloat();
+    force->end_frame = EdFileReadFloat();
     if (version >= 6)
       force->f64 = EdFileReadFloat();
     if (version >= 7)
@@ -1051,13 +1052,6 @@ extern f32 g_unk008515ec;
 extern "C" void NuSpecialGetBounds(void *special, Unk004870b0Vec *min,
                                    Unk004870b0Vec *max);
 
-struct Unk487050Obj {
-  char pad0[0xa0];
-  u8 flags;
-};
-void GizForce_PlayForwardsFn(Unk487050Obj *o);
-void GizForce_PlayBackwardsFn(Unk487050Obj *o);
-
 struct Unk486d20Obj {
   char pad0[0x10];
   int v10, v14, v18;
@@ -1078,13 +1072,48 @@ void FUN_00486d20(Unk486d20Obj *o, int s) {
   FUN_00604320(o->p28, v, &o->f68, 0, s, 1, 1);
 }
 
-// STUB: LEGOBATMAN 0x00487050
-void FUN_00487050(void *unused, Unk487050Obj *o) {
-  if (o != 0) {
-    if (o->flags & 0x40) {
-      GizForce_PlayBackwardsFn(o);
+// FUNCTION: LEGOBATMAN 0x00486f40
+static void GizForce_PlayForwardsFn(GIZFORCE_s *force) {
+  f32 speed;
+  if (force != NULL) {
+    GameAnimSet_SetRepeating(force->anim_set, 0);
+    if (force->animation_speed < 0.0f) {
+      speed = force->end_frame * force->animation_speed;
+      GameAnimSet_Play(force->anim_set, speed, 0);
     } else {
-      GizForce_PlayForwardsFn(o);
+      speed = force->start_frame * force->animation_speed;
+      GameAnimSet_Play(force->anim_set, speed, 0);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00486fc0
+static void GizForce_PlayBackwardsFn(GIZFORCE_s *force) {
+  f32 speed;
+  if (force != NULL) {
+    GameAnimSet_SetRepeating(force->anim_set, 0);
+    if (force->animation_speed < 0.0f) {
+      speed = force->start_frame * -force->animation_speed;
+      GameAnimSet_Play(force->anim_set, speed, 0);
+    } else {
+      speed = force->end_frame * -force->animation_speed;
+      GameAnimSet_Play(force->anim_set, speed, 0);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00487050
+// The real 0x487050 is saga's GizForce_PlayForwards, but it cannot be named
+// that here: GizActions_PlayForce (0x483c90, matched, same TU) calls
+// GizForce_PlayForwards, and a same-TU definition under that name gets inlined
+// into the caller (see brain/fn/00487050.md). Kept as FUN_00487050 so the call
+// stays an external reference; the bytes still match 0x487050 exactly.
+void FUN_00487050(GIZFORCE_s *force) {
+  if (force != 0) {
+    if (force->flags & 0x40) {
+      GizForce_PlayBackwardsFn(force);
+    } else {
+      GizForce_PlayForwardsFn(force);
     }
   }
 }

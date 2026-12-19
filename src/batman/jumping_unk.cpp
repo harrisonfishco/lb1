@@ -580,6 +580,35 @@ static i32 FUN_004b8420(JObj *object) {
   return delta_x * direction.z + delta_z * direction.x > 0.0;
 }
 
+// Fall-animation action ids; values from saga-pc
+// legoapi/characters/core/character.h. No shared character header yet.
+#define ACTION_FALL 5
+#define ACTION_FALL2 40
+#define ACTION_FALL3 75
+#define ACTION_FALL4 76
+#define ACTION_EXTRA_FALL 116
+
+// FUNCTION: LEGOBATMAN 0x004b8660
+static i32 IsAFallAnim(i32 animation) {
+  if (animation == ACTION_FALL) {
+    return 1;
+  }
+  if (animation == ACTION_FALL2) {
+    return 1;
+  }
+  if (animation == ACTION_FALL3) {
+    return 1;
+  }
+  if (animation == ACTION_FALL4) {
+    return 1;
+  }
+  return animation == ACTION_EXTRA_FALL;
+}
+
+// Keeps IsAFallAnim alive, emitted out-of-line with the original's convention
+// (animation->eax), until its real callers are matched.
+void Unk_InlineUser_004b8660(i32 animation) { IsAFallAnim(animation); }
+
 // FUNCTION: LEGOBATMAN 0x004b8690
 f32 FUN_004b8690(Unk4b8690Obj *o) {
   if (o->b9db == 0x2a) {
