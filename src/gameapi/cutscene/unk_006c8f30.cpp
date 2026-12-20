@@ -649,54 +649,6 @@ void HoldInst::Hold() {
   Unk_006c8d40(scene->filename);
 }
 
-struct CutCamFixAnim;
-struct CutCamFixState;
-struct CutCamFixSys {
-  char pad0[4];
-  void *cameras;
-  CutCamFixAnim *animation;
-  CutCamFixState *state_animation;
-  char pad10[0x1c - 0x10];
-  CutCamFixAnim *focus_animation;
-  CutCamFixState *focus_state_animation;
-};
-struct CutCamFixScene {
-  i32 version;
-  char pad4[0xc];
-  CutCamFixSys *camera_system;
-};
-extern CutCamFixAnim *FUN_0072c390(CutCamFixAnim *h, u32 base, i32 mode,
-                                   u32 extra);
-extern CutCamFixState *StateAnimFixPtrs(CutCamFixState *state, i32 delta);
-
-// STUB: LEGOBATMAN 0x006c9bb0
-static void CutCameraFixPtrs(CutCamFixScene *scene, i32 string_delta,
-                             i32 relocation_delta, i32 mode) {
-  CutCamFixSys *system;
-  if (scene->camera_system != NULL) {
-    system = (CutCamFixSys *)((u32)scene->camera_system + string_delta);
-    scene->camera_system = system;
-    system->cameras =
-        system->cameras ? (void *)((u32)system->cameras + string_delta) : NULL;
-    if (relocation_delta != 0) {
-      if ((scene->version & 0xff) >= 5) {
-        if (system->focus_animation != NULL) {
-          system->focus_animation =
-              FUN_0072c390(system->focus_animation, relocation_delta, mode, 0);
-        }
-        system->focus_state_animation =
-            StateAnimFixPtrs(system->focus_state_animation, relocation_delta);
-      }
-      if (system->animation != NULL) {
-        system->animation =
-            FUN_0072c390(system->animation, relocation_delta, mode, 0);
-      }
-      system->state_animation =
-          StateAnimFixPtrs(system->state_animation, relocation_delta);
-    }
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x006c9c40
 static void NuGCutSceneUpdateMtx(Unk006c9c40CutScene *cs, f32 *mtx) {
   if (cs->model->bounds != 0) {

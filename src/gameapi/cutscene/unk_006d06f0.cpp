@@ -437,16 +437,51 @@ struct CutDtorOwner_s {
   void Release(CutDtorNodeB_s *node, i32 size, char keep);
 };
 extern CutDtorOwner_s *g_unk00ad7584;
-void CutSceneDestroyCharactersPC(INSTNUGCUTSCENE *instance);
+struct CutDestroyChar_s {
+  char pad0[0x5c];
+  u32 flags;
+};
+struct CutDestroySys_s {
+  char *characters;
+  u16 count;
+};
+struct CutDestroyScene_s {
+  char pad0[0x18];
+  CutDestroySys_s *character_system;
+};
+struct CutDestroyInst_s {
+  char pad0[0x58];
+  CutDestroyScene_s *scene;
+  char pad5c[0xa4 - 0x5c];
+  char **character_instance;
+};
+extern void (*NuCutSceneCharacterDestroyData)(void *character, void *state);
 
-// STUB: LEGOBATMAN 0x006d1ee0
+// FUNCTION: LEGOBATMAN 0x006cbc60
+static void CutSceneDestroyCharactersPC(CutDestroyInst_s *instance) {
+  CutDestroySys_s *system = instance->scene->character_system;
+  char **characters = instance->character_instance;
+  i32 i;
+  if (system != 0 && system->count != 0) {
+    for (i = 0; i < system->count; ++i) {
+      char *state = *characters + i * 0x18;
+      CutDestroyChar_s *character =
+          (CutDestroyChar_s *)(system->characters + i * 0x64);
+      if ((character->flags & 2) != 0 && NuCutSceneCharacterDestroyData != 0) {
+        NuCutSceneCharacterDestroyData(character, state);
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006d1ee0
 void FUN_006d1ee0(CutDtorInst_s *inst) {
   inst->sub58 = inst->sub5c;
   if (inst->flags88 & 2) {
     FUN_006d1200((CutEndInst_s *)inst);
   }
   if (inst->pa4 != 0) {
-    CutSceneDestroyCharactersPC((INSTNUGCUTSCENE *)inst);
+    CutSceneDestroyCharactersPC((CutDestroyInst_s *)inst);
   }
   if (inst->link.next != 0) {
     inst->link.next->prev = inst->link.prev;

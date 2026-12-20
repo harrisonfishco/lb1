@@ -905,9 +905,9 @@ struct CutLocScene {
 };
 extern CutLocAnim *FUN_0072c390(CutLocAnim *h, u32 base, i32 mode, u32 extra);
 
-// STUB: LEGOBATMAN 0x006c9d70
-void CutLocatorFixPtrs(CutLocScene *scene, i32 string_delta,
-                       i32 relocation_delta, i32 mode) {
+// FUNCTION: LEGOBATMAN 0x006c9d70
+static void CutLocatorFixPtrs(CutLocScene *scene, i32 string_delta,
+                              i32 relocation_delta, i32 mode) {
   CutLocSys *system;
   i32 i;
   u32 old = (u32)scene->locator_system;
@@ -2073,43 +2073,6 @@ void CutCharacterFixPtrs(CutChrScene *scene, i32 string_delta,
                              relocation_delta, mode, 0);
           }
         }
-      }
-    }
-  }
-}
-
-struct CutDestroyChar_s {
-  char pad0[0x5c];
-  u32 flags;
-};
-struct CutDestroySys_s {
-  char *characters;
-  u16 count;
-};
-struct CutDestroyScene_s {
-  char pad0[0x18];
-  CutDestroySys_s *character_system;
-};
-struct CutDestroyInst_s {
-  char pad0[0x58];
-  CutDestroyScene_s *scene;
-  char pad5c[0xa4 - 0x5c];
-  char **character_instance;
-};
-extern void (*NuCutSceneCharacterDestroyData)(void *character, void *state);
-
-// STUB: LEGOBATMAN 0x006cbc60
-void CutSceneDestroyCharactersPC(CutDestroyInst_s *instance) {
-  CutDestroySys_s *system = instance->scene->character_system;
-  char **characters = instance->character_instance;
-  i32 i;
-  if (system != 0 && system->count != 0) {
-    for (i = 0; i < system->count; ++i) {
-      char *state = *characters + i * 0x18;
-      CutDestroyChar_s *character =
-          (CutDestroyChar_s *)(system->characters + i * 0x64);
-      if ((character->flags & 2) != 0 && NuCutSceneCharacterDestroyData != 0) {
-        NuCutSceneCharacterDestroyData(character, state);
       }
     }
   }
@@ -3290,7 +3253,7 @@ int CutTriggerIsPulled(Unk006ce780 *cs, const char *name) {
 }
 
 struct CutSceneFixView {
-  char pad0[4];
+  i32 version;
   i32 string_delta;
   char pad8[4];
   char *strings;
@@ -3301,9 +3264,48 @@ struct CutSceneFixView {
   char *bounds;
   void *trigger_system;
 };
-void CutCameraFixPtrs(CutSceneFixView *scene, i32 string_delta, i32 mode);
-void CutLocatorFixPtrs(CutSceneFixView *scene, i32 string_delta,
-                       i32 relocation_delta, i32 mode);
+struct CutCamFixAnim;
+struct CutCamFixState;
+struct CutCamFixSys {
+  char pad0[4];
+  void *cameras;
+  CutCamFixAnim *animation;
+  CutCamFixState *state_animation;
+  char pad10[0x1c - 0x10];
+  CutCamFixAnim *focus_animation;
+  CutCamFixState *focus_state_animation;
+};
+extern CutCamFixAnim *FUN_0072c390(CutCamFixAnim *h, u32 base, i32 mode,
+                                   u32 extra);
+extern CutCamFixState *StateAnimFixPtrs(CutCamFixState *state, i32 delta);
+
+// FUNCTION: LEGOBATMAN 0x006c9bb0
+static void CutCameraFixPtrs(CutSceneFixView *scene, i32 string_delta,
+                             i32 relocation_delta, i32 mode) {
+  CutCamFixSys *system;
+  if (scene->camera_system != NULL) {
+    system = (CutCamFixSys *)((u32)scene->camera_system + string_delta);
+    scene->camera_system = system;
+    system->cameras =
+        system->cameras ? (void *)((u32)system->cameras + string_delta) : NULL;
+    if (relocation_delta != 0) {
+      if ((scene->version & 0xff) >= 5) {
+        if (system->focus_animation != NULL) {
+          system->focus_animation =
+              FUN_0072c390(system->focus_animation, relocation_delta, mode, 0);
+        }
+        system->focus_state_animation =
+            StateAnimFixPtrs(system->focus_state_animation, relocation_delta);
+      }
+      if (system->animation != NULL) {
+        system->animation =
+            FUN_0072c390(system->animation, relocation_delta, mode, 0);
+      }
+      system->state_animation =
+          StateAnimFixPtrs(system->state_animation, relocation_delta);
+    }
+  }
+}
 void CutRigidFixPtrs(CutSceneFixView *scene, i32 string_delta,
                      i32 relocation_delta, i32 mode);
 void CutCharacterFixPtrs(CutSceneFixView *scene, i32 string_delta,
@@ -3315,10 +3317,11 @@ void NuGCutSceneFixPtrs(CutSceneFixView *scene, i32 relocation_delta,
   scene->strings =
       scene->strings ? (char *)((u32)scene->strings + scene->string_delta) : 0;
   if (scene->camera_system != 0) {
-    CutCameraFixPtrs(scene, relocation_delta, mode);
+    CutCameraFixPtrs(scene, scene->string_delta, relocation_delta, mode);
   }
   if (scene->locator_system != 0) {
-    CutLocatorFixPtrs(scene, scene->string_delta, relocation_delta, mode);
+    CutLocatorFixPtrs((CutLocScene *)scene, scene->string_delta,
+                      relocation_delta, mode);
   }
   if (scene->rigid_system != 0) {
     CutRigidFixPtrs(scene, scene->string_delta, relocation_delta, mode);
