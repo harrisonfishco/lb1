@@ -195,8 +195,16 @@ i32 NuTimeBarCreateSet(i32 *colours) {
 }
 
 // STUB: LEGOBATMAN 0x007177b0
-// does not compile yet: the saga-pc index loop compiles to a different loop
-// than the original's pointer-walk (re-enable after the loop shape is solved)
+// the general path (set != -1 || slot != 0) matches byte-for-byte from the
+// saga-pc body; the special path (set == -1 && slot == 0) loop does not. The
+// original hoists &slot_count into esi and &toggle_flags into edx and keeps
+// timebar in edi (push esi/edi), reloading the field VALUES through those
+// cached addresses each iteration. VC8 will not reproduce that hoist from
+// natural source: `&timebar->field` locals get folded back to direct field
+// access (timebar lands in ecx, fields reloaded through it), and completing
+// the struct to saga-pc's full layout changes nothing (same offsets). The
+// hoist looks like a VC8 allocation quirk tied to the exact original source
+// form; the swarm's 5 attempts and 4 more here all left it as a STUB.
 #if 0
 void NuTimeBarSlotReset(i32 set, i32 slot) {
   TimeBarSet *timebar;
@@ -206,7 +214,7 @@ void NuTimeBarSlotReset(i32 set, i32 slot) {
 
   if (set == -1 && slot == 0) {
     i32 index;
-    timebar = (TimeBarSet *)g_nuTimeBars[-1];
+    timebar = (TimeBarSet *)g_timeBarTable[0];
     for (index = 0; index < timebar->slot_count; ++index) {
       timebar->toggle_flags[index] ^= 1;
       timebar->accumulators[timebar->toggle_flags[index] == 0][index] = 0;
