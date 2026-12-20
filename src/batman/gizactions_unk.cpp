@@ -1138,10 +1138,12 @@ static f32 GizForce_GetHeight(Unk004870b0Obj *o) {
 
 struct GfGroup;
 struct GfForce {
-  u8 pad0[0x40];
-  GfGroup *group;
+  u8 pad0[0x28];
+  GAMEANIMSET_s *anim_set; // 0x28
+  u8 pad2c[0x40 - 0x2c];
+  GfGroup *group; // 0x40
   u8 pad44[0xa0 - 0x44];
-  u32 flags;
+  u32 flags; // 0xa0
 };
 struct GfGroup {
   GfForce *forces[8];
@@ -1167,25 +1169,30 @@ static void GizForce_AddToStack(GfForce *force) {
 // original's convention (force->esi), until its real caller is matched.
 void Unk_InlineUser_00487180(GfForce *force) { GizForce_AddToStack(force); }
 
-// STUB: LEGOBATMAN 0x004871e0
-// does not compile yet: C2065: 'GIZFORCE' : undeclared identifier
-#if 0
-// from saga-pc legogame/gizforce.cpp
-void ForceGroupPop(GIZFORCE *force) {
-    if ((force->runtime_flags & GIZFORCE_IN_STACK) != 0 && force->group != NULL && force->group->member_count != 0 &&
-        force->group->forces[force->group->member_count - 1] == force) {
-        /* Clears slot COUNT (not COUNT-1); count8 aliases combined_height. */
-        force->group->slot_words[force->group->member_count] = 0;
-        --force->group->member_count;
-        if (force->group->member_count != 0) {
-            GIZFORCE *top = force->group->forces[force->group->member_count - 1];
-            force->group->combined_height -= GizForce_GetHeight(top);
-        }
-        force->runtime_flags &= ~GIZFORCE_IN_STACK;
-        GameAnimSet_SetOffset(force->anim_set, &v000);
+// from saga-pc legogame/gizforce.cpp; the slot_words view of the group
+// aliases the forces array (slot 8 is combined_height).
+void GameAnimSet_SetOffset(GAMEANIMSET_s *set, nuvec_s *offset);
+
+// FUNCTION: LEGOBATMAN 0x004871e0
+static void ForceGroupPop(GfForce *force) {
+  if ((force->flags & 0x20) != 0 && force->group != NULL &&
+      force->group->count != 0 &&
+      force->group->forces[force->group->count - 1] == force) {
+    /* Clears slot COUNT (not COUNT-1). */
+    ((u32 *)force->group)[force->group->count] = 0;
+    --force->group->count;
+    if (force->group->count != 0) {
+      GfForce *top = force->group->forces[force->group->count - 1];
+      force->group->height -= GizForce_GetHeight((Unk004870b0Obj *)top);
     }
+    force->flags &= ~0x20;
+    GameAnimSet_SetOffset(force->anim_set, &v000);
+  }
 }
-#endif
+
+// Keeps ForceGroupPop alive, emitted out-of-line with the original's
+// convention (force->esi), until its real caller (0x4894f6) is matched.
+void Unk_InlineUser_004871e0(GfForce *force) { ForceGroupPop(force); }
 
 // STUB: LEGOBATMAN 0x00487280
 i32 FUN_00487280() {

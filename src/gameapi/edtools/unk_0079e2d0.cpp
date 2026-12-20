@@ -198,6 +198,7 @@ extern u8 g_unk02a126cd; // saga: theLevelEditor.destroying_objects
 class SceneInstance : public SceneObject, public CSListLink<SceneInstance> {
 public:
   SceneInstance();
+  const char *GetName() const;
   __declspec(align(16)) VuMtx initial_transform; // 0x40
   VuMtx current_transform;                       // 0x80
   i32 visibility;                                // 0xc0
@@ -271,6 +272,11 @@ SceneInstance::SceneInstance() {
   NuMtxCopyInline(&initial_transform.matrix.m00, &g_unk00969630.m00);
   NuMtxCopyInline(&current_transform.matrix.m00, &g_unk00969630.m00);
   visibility = 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0079e490
+const char *SceneInstance::GetName() const {
+  return name.data != NULL ? name.data + 1 : NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x0079e4c0

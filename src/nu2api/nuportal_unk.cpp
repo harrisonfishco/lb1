@@ -195,7 +195,8 @@ i32 NuTimeBarCreateSet(i32 *colours) {
 }
 
 // STUB: LEGOBATMAN 0x007177b0
-// does not compile yet
+// does not compile yet: the saga-pc index loop compiles to a different loop
+// than the original's pointer-walk (re-enable after the loop shape is solved)
 #if 0
 void NuTimeBarSlotReset(i32 set, i32 slot) {
   TimeBarSet *timebar;

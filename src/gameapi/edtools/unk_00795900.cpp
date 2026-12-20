@@ -186,8 +186,16 @@ i32 NuFileWriteInt(i32 file, i32 value);
 
 class BaseEditor {
 public:
+  u32 unknown_00[3]; // 0x00: vptr + CSListLink, not modelled
+  i32 id;            // 0x0c
+  void Initialise(void *begin, void *finish, i32 value);
   static void WriteMetaData(i32 file, i32 type, i32 version, i32 count);
 };
+
+// FUNCTION: LEGOBATMAN 0x00796610
+void BaseEditor::Initialise(void *begin, void *finish, i32 value) {
+  id = value;
+}
 
 // FUNCTION: LEGOBATMAN 0x007966d0
 void BaseEditor::WriteMetaData(i32 file, i32 type, i32 version, i32 count) {
