@@ -591,19 +591,19 @@ void GizSpinner_StoreProgressData(void *world_ptr, void *unused,
   SPINNERSAVE *save = (SPINNERSAVE *)progress_ptr;
   if (save == NULL || world->spinners == NULL)
     return;
-  for (i32 i = 0; i < world->current_level->max_spinners; i++, save++) {
+  for (i32 i = 0; i < world->current_level->max_spinners; i++) {
     if (world->spinners[i].add_gizmo) {
       SPINNER *spinner = &world->spinners[i];
-      save->stored = 1;
-      save->s7e = spinner->s7e;
-      save->b6_2 = spinner->paused == 0;
-      save->b6_1 = spinner->baa_2 == 0;
+      save[i].stored = 1;
+      save[i].s7e = spinner->s7e;
+      save[i].b6_2 = spinner->paused == 0;
+      save[i].b6_1 = spinner->baa_2 == 0;
       if (GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts))
-        save->anim_pos = 0.0f;
+        save[i].anim_pos = 0.0f;
       if (((struct GAMEANIMSET_s *)spinner->parts)->state == 2)
-        save->anim_pos = 1.0f;
+        save[i].anim_pos = 1.0f;
       else if (spinner->parts != NULL)
-        save->anim_pos = GameAnimSet_GetAnimPos(spinner->anim_obj);
+        save[i].anim_pos = GameAnimSet_GetAnimPos(spinner->anim_obj);
     }
   }
 }
