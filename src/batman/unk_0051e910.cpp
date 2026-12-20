@@ -2584,19 +2584,19 @@ struct EndFrameView {
   u8 b4e11;
   char p2[0x6574 - 0x4e12];
   u8 b6574;
-  void ServicePendingCapture();
-  void AdvanceCaptureRecords();
+
+  void EndFrame() {
+    ((SvcCaptureView *)this)->ServicePendingCapture();
+    ((PC_INPUT_RUNTIME_CAPVIEW *)this)->AdvanceCaptureRecords();
+    i4e04 = 0;
+    b4e10 = 0;
+    b4e11 = 0;
+    b6574 = 0;
+  }
 };
-// STUB: LEGOBATMAN 0x005227f0
+// FUNCTION: LEGOBATMAN 0x005227f0
 extern "C" void PcInputEndFrame(void) {
-  EndFrameView *a = (EndFrameView *)g_inputRemap;
-  EndFrameView *s = a;
-  a->ServicePendingCapture();
-  s->AdvanceCaptureRecords();
-  s->i4e04 = 0;
-  s->b4e10 = 0;
-  s->b4e11 = 0;
-  s->b6574 = 0;
+  ((EndFrameView *)g_inputRemap)->EndFrame();
 }
 
 struct Unk00520220View {

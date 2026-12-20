@@ -140,10 +140,7 @@ public:
 
   virtual void Reset() {}
 
-  virtual const char *GetName() const {
-    const char *value = name.data ? name.data + 1 : NULL;
-    return value ? value : "No Name";
-  }
+  virtual const char *GetName() const;
 
   virtual void SetName(const char *value) { name.Set(value); }
 

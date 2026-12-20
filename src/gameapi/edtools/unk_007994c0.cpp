@@ -366,14 +366,28 @@ EditorSettings::EditorSettings() {
 struct SpecialObject {
   u32 unknown_00[6];
   nuhspecial_s special; // 0x18
+  i32 GetCollision() const;
+  void SetCollision(i32 enabled);
   f32 GetRadius() const;
   void Render(numtx_s *matrix) const;
 };
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 void NuSpecialGetRadius(nuhspecial_s *sp, NUVEC *centre, f32 *radius);
+i32 NuSpecialGetCollision(nuhspecial_s *sp);
+void NuSpecialSetCollision(nuhspecial_s *sp, i32 on);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *matrix);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+
+// FUNCTION: LEGOBATMAN 0x00799e80
+i32 SpecialObject::GetCollision() const {
+  return NuSpecialGetCollision(const_cast<nuhspecial_s *>(&special)) != 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00799ea0
+void SpecialObject::SetCollision(i32 enabled) {
+  NuSpecialSetCollision(const_cast<nuhspecial_s *>(&special), enabled);
+}
 
 // FUNCTION: LEGOBATMAN 0x00799ec0
 f32 SpecialObject::GetRadius() const {
@@ -407,29 +421,65 @@ static inline void EdCopyVec4(EdVec4 &dst, const EdVec4 &src) {
   dst.w = src.w;
 }
 
-// saga rtl.cpp: VuMtx::SetTranslation, translation row at 0xb0 of the owner.
-struct EdMtxOwnerA {
-  u32 unknown_00[44];
-  EdVec4 translation; // 0xb0
-  void SetTranslation(const EdVec4 &position);
+// TCS layout, from saga-pc editor/edlevelall.cpp; the vtable here shows LB1's
+// GetInitialTransform/GetCurrentTransform copy into the caller's buffer
+// instead of returning a pointer (0x79a060/0x79a080, still todo).
+class SceneInstance { // size 0xd0
+public:
+  u32 unknown_00[6];                               // 0x00
+  nuhspecial_s special;                            // 0x18
+  u32 unknown_24[7];                               // 0x24
+  __declspec(align(16)) f32 initial_transform[16]; // 0x40
+  union {
+    f32 m[16]; // 0x80
+    struct {
+      f32 pad[12];
+      EdVec4 translation; // 0xb0: the translation row
+    };
+  } current_transform;
+  i32 visibility; // 0xc0
+
+  i32 GetVisibility() const;
+  void SetVisibility(i32 visible);
+  void SetInitialTransform(const f32 *matrix);
+  void SetCurrentTransform(const f32 *matrix);
+  void SetInitialPosition(const EdVec4 &position);
+  void SetCurrentPosition(const EdVec4 &position);
+  void Render(const f32 *matrix) const;
 };
 
-struct EdMtxOwnerB {
-  u32 unknown_00[44];
-  EdVec4 translation; // 0xb0
-  void SetTranslation(const EdVec4 &position);
-};
+// FUNCTION: LEGOBATMAN 0x0079a040
+i32 SceneInstance::GetVisibility() const { return visibility; }
+
+// FUNCTION: LEGOBATMAN 0x0079a050
+void SceneInstance::SetVisibility(i32 visible) { visibility = visible; }
+
+// FUNCTION: LEGOBATMAN 0x0079a070
+void SceneInstance::SetInitialTransform(const f32 *matrix) {
+  NuMtxCopyInline(initial_transform, const_cast<f32 *>(matrix));
+}
+
+// FUNCTION: LEGOBATMAN 0x0079a0a0
+void SceneInstance::SetCurrentTransform(const f32 *matrix) {
+  NuMtxCopyInline(current_transform.m, const_cast<f32 *>(matrix));
+}
+
+// FUNCTION: LEGOBATMAN 0x0079a1f0
+void SceneInstance::Render(const f32 *) const {
+  NuSpecialDrawAt(const_cast<nuhspecial_s *>(&special),
+                  (numtx_s *)current_transform.m);
+}
 
 // FUNCTION: LEGOBATMAN 0x0079a110
-void EdMtxOwnerA::SetTranslation(const EdVec4 &position) {
-  EdCopyVec4(translation, position);
-  translation.w = 1.0f;
+void SceneInstance::SetInitialPosition(const EdVec4 &position) {
+  EdCopyVec4(current_transform.translation, position);
+  current_transform.translation.w = 1.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0079a1b0
-void EdMtxOwnerB::SetTranslation(const EdVec4 &position) {
-  EdCopyVec4(translation, position);
-  translation.w = 1.0f;
+void SceneInstance::SetCurrentPosition(const EdVec4 &position) {
+  EdCopyVec4(current_transform.translation, position);
+  current_transform.translation.w = 1.0f;
 }
 
 // TCS layout, from saga-pc nu2api/nucore/nuvuvectype.h
@@ -623,6 +673,13 @@ public:
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x0079b200
 i32 EdOutputStream::SerialiseString(char **text) {
+  return SerialiseString(*text, 0);
+}
+
+// from saga-pc editor/edlevelall.cpp; the two incoming arg slots are reused
+// by the tail call, so this is 6 bytes longer than the one-arg override.
+// FUNCTION: LEGOBATMAN 0x0079b220
+i32 EdOutputStream::SerialiseString(char **text, i32) {
   return SerialiseString(*text, 0);
 }
 
@@ -865,6 +922,13 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center,
 }
 
 // TCS layout, from saga-pc editor/edlevelall.h
+
+// out-of-line copy of the virtual (saga-pc edlevelall.cpp: Placeable::GetName)
+// FUNCTION: LEGOBATMAN 0x0079c840
+const char *Placeable::GetName() const {
+  const char *value = name.data ? name.data + 1 : NULL;
+  return value ? value : "No Name";
+}
 
 // GLOBAL: LEGOBATMAN 0x02a125cc
 extern ChainOwnerB *g_unk02a125cc;
