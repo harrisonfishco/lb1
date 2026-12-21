@@ -529,8 +529,8 @@ PUSHBLOCK *FUN_006096c0(void *world_ptr, void *block_ptr, i32 excluded,
     offset.x -= other->position->x;
     offset.y -= other->position->y;
     offset.z -= other->position->z;
-    nuvec_s minimum = other->bounds.min;
     nuvec_s maximum = other->bounds.max;
+    nuvec_s minimum = other->bounds.min;
     minimum.x -= block->bounds.max.x;
     minimum.y -= block->bounds.max.y;
     minimum.z -= block->bounds.max.z;
@@ -885,9 +885,7 @@ struct NearBoxWorld {
 extern const f32 g_unk00851344;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-// STUB: LEGOBATMAN 0x0060b890
-// Only diff: the original stores range+y with fstp and re-dups the running sum
-// (fld st(0)); ours uses fst, which shifts the loop alignment padding.
+// FUNCTION: LEGOBATMAN 0x0060b890
 NearBoxEnt *FUN_0060b890(NearBoxWorld *world, nuvec_s *position, f32 range) {
   if (world == NULL || position == NULL) {
     return NULL;
@@ -899,7 +897,7 @@ NearBoxEnt *FUN_0060b890(NearBoxWorld *world, nuvec_s *position, f32 range) {
   minimum.z = position->z - range;
   maximum.x = position->x + range;
   maximum.y = position->y + range;
-  maximum.z = position->y + range + position->z;
+  maximum.z = position->z + range;
   NearBoxEnt *nearest = NULL;
   f32 nearest_distance = g_unk00851344;
   NearBoxEnt *block = world->ents;

@@ -233,7 +233,7 @@ i32 GizmoFileReadName(char *name);
 void GizDigUnk0063b1e0(GIZDIG_s *dig);
 
 // FUNCTION: LEGOBATMAN 0x0063b1a0
-static char *CopyUntilUnderscore(const char *src, char *dst, i32 max) {
+static char *CopyUntilUnderscore(char *dst, const char *src, i32 max) {
   char *ret = dst;
   i32 i = 0;
   if (dst == 0 || src == 0) {
@@ -256,7 +256,7 @@ static char *CopyUntilUnderscore(const char *src, char *dst, i32 max) {
   return ret;
 }
 
-// STUB: LEGOBATMAN 0x0063b1e0
+// FUNCTION: LEGOBATMAN 0x0063b1e0
 void GizDigUnk0063b1e0(GIZDIG_s *dig) {
   char buf[0x40];
   if (dig != NULL && (*(u8 *)((char *)dig + 0x58) & 0x40)) {
@@ -265,8 +265,8 @@ void GizDigUnk0063b1e0(GIZDIG_s *dig) {
       char *name = NuSpecialGetName((nuhspecial_s *)(node + 1));
       if (name != NULL) {
         memset(buf, 0, 0x40);
-        if (CopyUntilUnderscore(name, (char *)buf + 0, 0x40) != NULL) {
-          NuStrCat(buf, "");
+        if (CopyUntilUnderscore(buf, name, 0x40) != NULL) {
+          NuStrCat(buf, "b");
         }
       }
     }
@@ -911,13 +911,14 @@ extern i16 g_unk00961a70;
 extern i16 g_unk00961a74;
 extern i16 g_unk00961a78;
 
-// STUB: LEGOBATMAN 0x0063c870
+// FUNCTION: LEGOBATMAN 0x0063c870
 static void FUN_0063c870(Unk63c870Obj *o) {
   i32 list[4];
   i32 n = 0;
+  i32 g0 = g_unk00961a6c;
   i32 *flags = o->tbl->flags;
-  if (flags[g_unk00961a6c] != 0) {
-    list[n++] = g_unk00961a6c;
+  if (flags[g0] != 0) {
+    list[n++] = g0;
   }
   if (flags[g_unk00961a70] != 0) {
     list[n++] = g_unk00961a70;

@@ -383,8 +383,10 @@ void FUN_005f7f40(nuvec_s *out, nuvec_s *normal, f32 scale) {
     NuVecScale(out, out, scale);
   } else {
     out->x = qrand() * (1.0f / 65535.0f) * 2.0f - 1.0f;
-    out->y =
-        (0.0f == AreaPickupGravity) ? qrand() * (1.0f / 65535.0f) + 1.0f : 0.0f;
+    if (AreaPickupGravity != 0.0f)
+      out->y = qrand() * (1.0f / 65535.0f) + 1.0f;
+    else
+      out->y = 0.0f;
     out->z = qrand() * (1.0f / 65535.0f) * 2.0f - 1.0f;
     NuVecScale(out, out, AreaPickupScale);
   }

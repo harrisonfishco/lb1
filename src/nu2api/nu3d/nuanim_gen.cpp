@@ -2610,10 +2610,10 @@ struct NUVISIOCTREENODE {
   u32 pad1c;
   NUVISIOCTREENODE *children[8];
   i32 child_count;
-  i32 *inside_instances; // 0x48
-  i32 inside_count;
+  i32 inside_count;       // 0x44
+  i32 *inside_instances;  // 0x48
+  i32 partial_count;      // 0x4c
   i32 *partial_instances; // 0x50
-  i32 partial_count;
   i32 pad54;
   f32 far_clip;
 };
@@ -2636,7 +2636,7 @@ static void OctreeSetClipResults(u8 *results, i32 *instances, i32 clip,
 
 void NuRndrBoundingBox(NUVEC *, NUVEC *, NUMTX *, u32);
 
-// STUB: LEGOBATMAN 0x0072fc40
+// FUNCTION: LEGOBATMAN 0x0072fc40
 void OctreeRndr(u8 *results, NUVISIOCTREENODE *root, i32 instance_count) {
   OCTREE_STACK_ENTRY stack[128];
   i32 depth;

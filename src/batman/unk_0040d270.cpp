@@ -79,8 +79,8 @@ struct Group40d5f0 {
 
 extern Group40d5f0 DAT_009be678[8];
 
-// STUB: LEGOBATMAN 0x0040d5f0
-static bool FUN_0040d5f0(Group40d5f0 *g, i32 id) {
+// FUNCTION: LEGOBATMAN 0x0040d5f0
+static i32 FUN_0040d5f0(Group40d5f0 *g, i32 id) {
   i32 n;
   if (g != 0) {
     n = 1;
@@ -91,11 +91,11 @@ static bool FUN_0040d5f0(Group40d5f0 *g, i32 id) {
   for (i32 i = 0; i < n; i++, g = (Group40d5f0 *)((char *)g + 0x190)) {
     for (i32 j = 0; j < g->count; j++) {
       if (g->slots[j].id == id) {
-        return true;
+        return 1;
       }
     }
   }
-  return false;
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0040e190

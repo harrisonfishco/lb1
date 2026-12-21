@@ -2436,24 +2436,24 @@ void FUN_004c0de0(Unk4c0de0Obj *o) {
   if (o->p50->slots[k] == 0) {
     return;
   }
-  numtx_s m;
-  Unk4c0de0Add p;
   nuvec_s vc[2];
+  Unk4c0de0Add p;
+  numtx_s m;
   NuMtxSetTranslation(&m, &o->slot_bc8[k].pos);
   vc[0].x = 0.0f;
   vc[0].y = 0.0f;
   vc[0].z = 0.2f;
   NuVecMtxRotate(&vc[0], &vc[0], &m);
   p = Default_ADDPART;
-  p.velocity = &vc[0];
   p.matrix = &m;
+  p.velocity = &vc[0];
   NuSpecialGetRadius(&((Unk4c0de0World *)WORLD)->lev_objs[o->s9d2], &vc[1],
                      &p.f14);
   p.f18 = p.f14;
-  p.time_step = FRAMETIME;
   p.slot = o->s9d2;
-  p.flags = 0x8100200;
   p.special = &((Unk4c0de0World *)WORLD)->lev_objs[o->s9d2];
+  p.time_step = FRAMETIME;
+  p.flags = 0x8100200;
   p.gravity = 0.5f;
   p.object = o;
   p.fa0 = o->b259;
@@ -2635,30 +2635,32 @@ void FUN_004c11f0(GameObject_s *go, i32 fall) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004c1650
+// FUNCTION: LEGOBATMAN 0x004c1650
 void ComboRotateCode(GameObject_s *go, i32 action_held) {
   JObj *object = (JObj *)go;
-  f32 fraction;
-  if (object->character_context != 9) {
-    return;
-  }
-  object->context_timer = FRAMETIME + object->context_timer;
-  if (object->context_timer >= object->context_timer) {
-    if (action_held != 0) {
-      FUN_0063a620((char *)object);
+  if (object->character_context == 9) {
+    f32 fraction;
+    object->context_timer = FRAMETIME + object->context_timer;
+    if (object->context_timer >= object->context_timer) {
+      if (action_held != 0) {
+        FUN_0063a620((char *)object);
+      } else {
+        object->character_context = 0xff;
+      }
+      fraction = 1.0f;
     } else {
-      object->character_context = 0xff;
+      f32 duration = object->context_duration;
+      f32 timer = object->context_timer;
+      fraction = timer / duration;
     }
-    fraction = 1.0f;
-  } else {
-    fraction = object->context_timer / object->context_duration;
+    if (object->turn_direction == 1) {
+      object->movement_angle = object->start_angle - (i16)(fraction * -32768.0);
+    } else {
+      object->movement_angle = object->start_angle - (i16)(fraction * 32768.0);
+    }
+    object->movement_facing_angle = object->facing_angle =
+        object->movement_angle;
   }
-  if (object->turn_direction == 1) {
-    object->movement_angle = object->start_angle - (i16)(fraction * -32768.0);
-  } else {
-    object->movement_angle = object->start_angle - (i16)(fraction * 32768.0);
-  }
-  object->facing_angle = object->movement_facing_angle = object->movement_angle;
 }
 // write it here
 

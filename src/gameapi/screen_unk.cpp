@@ -917,7 +917,7 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void FUN_00714e70(i32 v);
 
-// STUB: LEGOBATMAN 0x005a57d0
+// FUNCTION: LEGOBATMAN 0x005a57d0
 void FUN_005a57d0(void) {
   if (g_unk00a97d64 != 0) {
     NuRndrBeginScene(1);
@@ -927,7 +927,7 @@ void FUN_005a57d0(void) {
     for (i32 i = 0; i <= 0x100; i++, k--) {
       FUN_006f5b20(0x10, 5, 0);
       NuPrim2DAddCLR(colours[(u32)k % 3]);
-      NuPrim2DAddXYZ((f32)i * g_unk009a1e40 / g_unk029f3f74,
+      NuPrim2DAddXYZ(g_unk009a1e40 * ((f32)i) / g_unk029f3f74,
                      (f32)(i - 0x20) * g_unk009a1e44 / g_unk029f3f78,
                      g_unk00851070);
       NuPrim2DAddCLR(colours[(u32)k % 3]);

@@ -167,6 +167,7 @@ void FUN_00664e00(char *o) {
   char *blowup = *(char **)(o + 0x228);
   char *pl = *(char **)(o + 0xd4);
   f32 d[3];
+  f32 dist;
   u32 bits;
   char *pos;
   if (*(u8 *)(pl + 0x1fc) & 0x80) {
@@ -184,7 +185,7 @@ void FUN_00664e00(char *o) {
     do {
       char *t = (char *)*p;
       if (t && (*(u8 *)(t + 0x1fc) & 0x80) && *(u8 *)(t + 0x257) == 0) {
-        f32 dist = NuVecDist(t + 0x80, pos, d);
+        dist = NuVecDist(t + 0x80, pos, d);
         bits = *(u32 *)&dist & 0x7fffffff;
         if (*(f32 *)&bits <
             *(f32 *)((char *)*p + 0x1dc) + *(f32 *)(o + 0xe0) + g_unk008510a8) {

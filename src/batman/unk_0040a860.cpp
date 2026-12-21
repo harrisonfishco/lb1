@@ -826,7 +826,7 @@ void FUN_0040c550(Unk40c550Obj *obj) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0040c920
+// FUNCTION: LEGOBATMAN 0x0040c920
 static void FUN_0040c920(Unk0040c920Obj *obj) {
   u32 tmp[3];
   Unk0040c390((Unk0040c390Obj *)obj, tmp);

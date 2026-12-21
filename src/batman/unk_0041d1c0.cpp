@@ -1161,8 +1161,8 @@ Unk423780Mid *PlayerItems_GetMidIfSet(char *player);
 #define UNK423780_TBL (*(i32 **)(*(char **)(obj + 0x50) + 0xc))
 #define UNK423780_SET(slot, off)                                               \
   {                                                                            \
-    i16 v = *(u16 *)(mid->f8 + (off));                                         \
     i32 *t = UNK423780_TBL;                                                    \
+    i16 v = *(u16 *)(mid->f8 + (off));                                         \
     if (v != -1 && t[v] != 0) {                                                \
       *(i16 *)(obj + (slot)) = v;                                              \
     }                                                                          \
@@ -1240,7 +1240,7 @@ void FUN_00423780(char *obj, i32 flag) {
       *(i16 *)(obj + 0x162e) = 0x3f;
     }
   }
-  i32 **tp = (i32 **)(*(char **)(obj + 0x50) + 0xc);
+#define tp (&UNK423780_TBL) // re-derive the table per use, as the original does
   if ((*(f32 *)(obj + 0x11d8) == 1.0f || *(u8 *)(obj + 0x131d) == 1) &&
       (*tp)[0x100 / 4] != 0) {
     *(i16 *)(obj + 0x1630) = 0x40;
@@ -1305,7 +1305,7 @@ void FUN_00423780(char *obj, i32 flag) {
       if ((*tp)[0x32c / 4] != 0) {
         *(i16 *)(obj + 0x1642) = 0xcb;
       }
-    } else if ((i8)t < 0) {
+    } else if (t & 0x80) {
       if ((*tp)[0x60c / 4] != 0) {
         *(i16 *)(obj + 0x162c) = 0x183;
       }
@@ -1372,6 +1372,7 @@ void FUN_00423780(char *obj, i32 flag) {
     }
   }
 }
+#undef tp
 #undef UNK423780_TBL
 #undef UNK423780_SET
 

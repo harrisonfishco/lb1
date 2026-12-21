@@ -337,14 +337,15 @@ f32 NuSpecialGetAnimEndFrame(nuhspecial_s *sp);
 char *NuSpecialGetName(nuhspecial_s *sp);
 void FUN_00603a20(char *name);
 
-// STUB: LEGOBATMAN 0x00603f10
+// FUNCTION: LEGOBATMAN 0x00603f10
 GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *sp,
                                    f32 start, f32 end, i32 append,
                                    i32 update_range) {
   GAMEANIMOBJ *obj = NULL;
 
-  if (set != NULL && set->pool != NULL && set->pool->free != NULL) {
-    if (sp != NULL && NuSpecialExistsFn(sp)) {
+  if (set != NULL && set->pool != NULL && set->pool->free != NULL &&
+      sp != NULL) {
+    if (NuSpecialExistsFn(sp)) {
       f32 end_frame;
       set->object_count++;
       set->pool->active_count++;
@@ -783,8 +784,7 @@ void GameAnimSet_EvalAnim(GAMEANIMSET *set) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00604b80
-// x87 operand order in the first clamp compare (orig loads ltime first).
+// FUNCTION: LEGOBATMAN 0x00604b80
 void GameAnimSet_JumpToAnimPos(GAMEANIMSET *set, f32 position) {
   GAMEANIMOBJ *obj;
 
@@ -795,10 +795,10 @@ void GameAnimSet_JumpToAnimPos(GAMEANIMSET *set, f32 position) {
       continue;
     obj->instance_anim->flags &= ~1;
     f32 frame =
-        (obj->end_frame - obj->start_frame) * position + obj->start_frame;
+        obj->start_frame + ((obj->end_frame - obj->start_frame) * position);
     obj->instance_anim->ltime = frame;
     f32 direction = obj->start_frame > obj->end_frame ? -1.0f : 1.0f;
-    if (obj->end_frame * direction < obj->instance_anim->ltime * direction)
+    if (obj->instance_anim->ltime * direction > obj->end_frame * direction)
       obj->instance_anim->ltime = obj->end_frame;
     if (obj->instance_anim->ltime * direction < obj->start_frame * direction)
       obj->instance_anim->ltime = obj->start_frame;

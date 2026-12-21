@@ -1139,9 +1139,10 @@ void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index) {
       if (!visible) {
         return;
       }
-    } else if (!(*CurTerr->platforms[CurTerr->groups[index].scene_index]
-                      .instance_flags &
-                 1)) {
+    } else if (*CurTerr->platforms[CurTerr->groups[index].scene_index]
+                    .instance_flags &
+               1) {
+    } else {
       return;
     }
   }

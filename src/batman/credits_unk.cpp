@@ -659,9 +659,9 @@ void GameAnimSys_ClearProgressUnk00603b40(i32 index);
 void FUN_004a77e0(i32 index, char *src) {
   if (index >= 0) {
     memset(*(char **)&LevelProgressData + index * 0x2e90, 0, 0x2e90);
+    *(i32 *)(*(char **)&LevelProgressData + index * 0x2e90 + 0x2824) = 0;
     *(f32 *)(*(char **)&LevelProgressData + index * 0x2e90 + 0x2814) =
         g_unk00852224;
-    *(i32 *)(*(char **)&LevelProgressData + index * 0x2e90 + 0x2824) = 0;
     if (src) {
       memcpy(*(char **)&LevelProgressData + index * 0x2e90, src + 0x164,
              0x2800);
@@ -778,14 +778,14 @@ void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end, f32 clock,
                   f32 duration) {
   char cursor[2] = "_";
   f32 fade;
-  if (typing == 0) {
-    fade = 1.0f;
-  } else {
+  if (typing != 0) {
     if (t < 0.1f)
       return;
     fade = (t - 0.1f) / (t_end - 0.1f);
     if (!(fade > 0.0f))
       return;
+  } else {
+    fade = 1.0f;
   }
   if ((u16)d->first_line == 0xffff || TTab[d->first_line] == 0)
     return;
@@ -1747,6 +1747,7 @@ void FUN_004ab260(WORLDINFO_s *world) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 extern i32 GAMEDEMO;
 extern i32 g_unk00aca89c;
@@ -1754,9 +1755,10 @@ i32 FUN_0073c990(f32 v);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
-// STUB: LEGOBATMAN 0x004ab2f0
+// FUNCTION: LEGOBATMAN 0x004ab2f0
 void FUN_004ab2f0(void) {
-  g_unk_00aca840 = g_unk_00aca840 + FRAMETIME;
+  f32 ft = FRAMETIME;
+  g_unk_00aca840 = g_unk_00aca840 + ft;
   if (g_unk_00aca840 > 9.3f && GAMEDEMO == 1 && g_unk00aca89c == 0) {
     g_unk_00aca840 = 9.3f;
   }
@@ -1768,7 +1770,7 @@ void FUN_004ab2f0(void) {
     } else {
       alpha = NuSinApprox(
           0x4000 -
-          FUN_0073c990((f32)(((g_unk_00aca840 - 9.3) / 0.6) * -16384.0)));
+          (i32)(((g_unk_00aca840 - (f64)9.3f) / (f64)0.6f) * -16384.0));
     }
     NuSpecialDrawAtAlpha(g_unk009ca300, &mtx, alpha);
   }

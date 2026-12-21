@@ -498,7 +498,7 @@ static inline void OccluderVertexSet(NUVEC4 *v, f32 x, f32 y, f32 z, f32 w) {
 void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *corners,
                                   NUVEC4 *plane) {
   f32 half_fov = (f32)((f64)camera->fov * 0.5);
-  i32 angle = (i32)((f64)half_fov * 10430.3779296875);
+  i32 angle = (i32)(10430.3779296875 * ((f64)half_fov));
   f32 height =
       NuSinApprox(angle) * camera->near_clip / NuSinApprox(angle + 0x4000);
   f32 width = height / camera->aspect;

@@ -767,17 +767,17 @@ void FUN_004e07b0(i16 *ids, u8 *flags, f32 *alphas, i32 count, void *normal,
                   void *special) {
   i32 i = 0;
   i32 has_special = 0;
-  f32 icon_scale;
-  f32 step;
   f32 y;
   f32 base;
   f32 x;
+  f32 step;
+  f32 icon_scale;
   if (g_unk00a97d70 == 0.0f && count > 0) {
     if (special != 0 && NuSpecialExistsFn((nuhspecial_s *)special) != 0) {
       has_special = 1;
     }
+    step = g_unk00943880 * g_unk00943878;
     icon_scale = g_unk00943878 * g_unk009606c4;
-    step = g_unk00943878 * g_unk00943880;
     base = g_unk00943808;
     y = base;
     if (TrueHeroBarActive() > 0) {

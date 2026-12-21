@@ -46,9 +46,10 @@ struct nuvec_s {
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-// STUB: LEGOBATMAN 0x00631040
+// FUNCTION: LEGOBATMAN 0x00631040
 void Unk631040(Unk631040Obj *obj, f32 *m, nuvec_s *out) {
   f32 local[12];
+  i32 i;
   if (m == 0)
     m = local;
   m[0] = -obj->mid->inner->f20;
@@ -64,11 +65,9 @@ void Unk631040(Unk631040Obj *obj, f32 *m, nuvec_s *out) {
   m[10] = 0.0f;
   m[11] = obj->mid->inner->f2c;
   if (out != 0) {
-    i32 off = (i32)m - (i32)out;
-    for (i32 i = 4; i != 0; i--) {
-      NuVecRotateY(out, (nuvec_s *)(off + (i32)out), obj->rot);
-      NuVecAdd(out, out, (nuvec_s *)obj->pos);
-      out++;
+    for (i = 0; i < 4; i++) {
+      NuVecRotateY(&out[i], &((nuvec_s *)m)[i], obj->rot);
+      NuVecAdd(&out[i], &out[i], (nuvec_s *)obj->pos);
     }
   }
 }

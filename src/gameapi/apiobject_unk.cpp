@@ -1891,20 +1891,18 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
   for (event = 0; event < 4; event++) {
     event_frame = (f32)model->animation_configs[index]->event_frames[event];
     if (event_frame > 0.0f) {
-      if ((packet->flags & 8) == 0) {
-        if (event_frame < time) {
-          if (packet->previous_time > event_frame &&
-              ((packet->flags & 2) == 0 || packet->previous_time <= time)) {
-          } else {
-            packet->event_mask |= 1 << event;
-          }
-        } else if ((packet->flags & 2) != 0 && packet->previous_time > time &&
-                   packet->previous_time <= event_frame) {
+      u8 flags = packet->flags;
+      if ((flags & 8) == 0) {
+        if (event_frame < time
+                ? (packet->previous_time <= event_frame ||
+                   ((flags & 2) != 0 && packet->previous_time > time))
+                : ((flags & 2) != 0 && packet->previous_time > time &&
+                   packet->previous_time <= event_frame)) {
           packet->event_mask |= 1 << event;
         }
       } else {
         if (event_frame > time ||
-            ((packet->flags & 2) != 0 && packet->previous_time < time)) {
+            ((flags & 2) != 0 && packet->previous_time < time)) {
           if (packet->previous_time >= event_frame) {
             packet->event_mask |= 1 << event;
           }

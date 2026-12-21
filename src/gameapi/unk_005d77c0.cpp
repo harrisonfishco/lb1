@@ -214,7 +214,6 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f6c->flags40 &= 0xfffffcff;
   g_unk00ac6f6c->flags40 &= 0xfffff3ff;
   g_unk00ac6f6c->f70 = 1.0f;
-  f32 five_a = g_unk00850fac;
   g_unk00ac6f6c->flags40 = (g_unk00ac6f6c->flags40 & 0xffff7fff) | 0x4000;
   g_unk00ac6f6c->flags40 = (g_unk00ac6f6c->flags40 & 0xfffffff2) | 2;
   g_unk00ac6f6c->flags40 = (g_unk00ac6f6c->flags40 & 0xffffffdf) | 0x10;
@@ -223,7 +222,7 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f6c->flags40 |= 0x40000;
   *cursor = (*cursor + 3) & 0xfffffffc;
   g_unk00ac6f6c->b99 = 0x90;
-  g_unk00ac6f6c->f64 = five_a;
+  g_unk00ac6f6c->f64 = g_unk00850fac;
   g_unk00ac6f6c->s74 = FUN_006e6060(path, cursor, tex);
   g_unk00ac6f6c->flags270 |= 0x100000;
   g_unk00ac6f6c->flags270 |= 0x4000;
@@ -232,14 +231,13 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f54->flags40 &= 0xfffffcff;
   g_unk00ac6f54->flags40 &= 0xfffff3ff;
   g_unk00ac6f54->f70 = 1.0f;
-  f32 five_b = g_unk00850fac;
   g_unk00ac6f54->flags40 &= 0xffff3fff;
   g_unk00ac6f54->flags40 = (g_unk00ac6f54->flags40 & 0xfffffff2) | 2;
   g_unk00ac6f54->flags40 = (g_unk00ac6f54->flags40 & 0xffffffdf) | 0x10;
   g_unk00ac6f54->flags40 = (g_unk00ac6f54->flags40 & 0xfffeffff) | 0x20000;
   g_unk00ac6f54->flags40 |= 0x40000;
   g_unk00ac6f54->b99 = 0x90;
-  g_unk00ac6f54->f64 = five_b;
+  g_unk00ac6f54->f64 = g_unk00850fac;
   g_unk00ac6f54->s76 = 1;
   g_unk00ac6f54->s74 = g_unk00ac6f6c->s74;
   NuMtlUpdate(g_unk00ac6f54);

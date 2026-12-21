@@ -405,11 +405,10 @@ i32 FUN_0071b1e0(f32 *p, void *material, i32 count) {
 
 // STUB: LEGOBATMAN 0x0071b3d0
 void FUN_0071b3d0(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *material) {
-  double k = 0.0625;
-  f32 fx = (f32)(x * k);
-  f32 fy = (f32)(y * k);
-  f32 fw = (f32)(w * k);
-  f32 fh = (f32)(h * k);
+  f32 fx = (f32)(x * 0.0625);
+  f32 fy = (f32)(y * 0.0625);
+  f32 fw = (f32)(w * 0.0625);
+  f32 fh = (f32)(h * 0.0625);
   PrimVtx_s *o;
   FUN_006f5b20(13, 7, material);
   FUN_006fda90(colours[0]);
@@ -421,19 +420,19 @@ void FUN_0071b3d0(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *material) {
   o = g_unk029dcd34->vertex_ptr;
   o->u = 1.0f;
   o->v = 0.0f;
-  fw = fw + fx;
-  NuPrim2DAddXYZ(fw, fy, 0.0f);
+  f32 fr = fw + fx;
+  NuPrim2DAddXYZ(fr, fy, 0.0f);
   FUN_006fda90(colours[2]);
   o = g_unk029dcd34->vertex_ptr;
   o->u = 0.0f;
   o->v = 1.0f;
-  fy = fh + fy;
-  NuPrim2DAddXYZ(fx, fy, 0.0f);
+  f32 fb = fh + fy;
+  NuPrim2DAddXYZ(fx, fb, 0.0f);
   FUN_006fda90(colours[3]);
   o = g_unk029dcd34->vertex_ptr;
   o->u = 1.0f;
   o->v = 1.0f;
-  NuPrim2DAddXYZ(fw, fy, 0.0f);
+  NuPrim2DAddXYZ(fr, fb, 0.0f);
   FUN_006ef210();
 }
 
@@ -1113,8 +1112,7 @@ void NuVecMtxRotate(void *out, void *v, void *m);
 #define MARKER_VTX(ex, ey, ez)                                                 \
   {                                                                            \
     f32 py = (ey);                                                             \
-    f32 pz = e->z;                                                             \
-    pz += (ez);                                                                \
+    f32 pz = e->z + (ez);                                                      \
     g_unk029dcd34->vertex_ptr->x = (ex);                                       \
     g_unk029dcd34->vertex_ptr->y = py;                                         \
     g_unk029dcd34->vertex_ptr->z = pz;                                         \

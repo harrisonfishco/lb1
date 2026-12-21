@@ -295,9 +295,10 @@ void FUN_006d1200(CutEndInst_s *inst) {
       CutSceneEndCharactersPC(inst, inst->f90);
     }
   }
-  if (inst->ia8 != NULL) {
+  void *ia8 = inst->ia8;
+  if (ia8 != NULL) {
     scene = (CutEndScene_s *)scene->i1c;
-    FUN_006ca890(inst->ia8);
+    FUN_006ca890(ia8);
   }
   g_unk029f3e01 = 0;
   {
@@ -305,10 +306,6 @@ void FUN_006d1200(CutEndInst_s *inst) {
     if (q != NULL && (i8)q[9] >= 0) {
       g_unk00ad7555 = 0;
     }
-  }
-  // prevent scene from being considered dead
-  if (scene == NULL) {
-    g_unk00ad7555 = 0;
   }
 }
 

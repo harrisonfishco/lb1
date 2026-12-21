@@ -610,8 +610,8 @@ struct Unk5a78f0Obj {
   u8 b9ed;
 };
 
-// STUB: LEGOBATMAN 0x005a78f0
-void Unk5a78f0(Unk5a78f0Obj *obj) {
+// FUNCTION: LEGOBATMAN 0x005a78f0
+static void Unk5a78f0(Unk5a78f0Obj *obj) {
   if (obj && obj->b9db == LEGOCONTEXT_TECHNO) {
     Unk5a78f0Target *t = obj->target;
     if (t->inner->flags & 0x80) {

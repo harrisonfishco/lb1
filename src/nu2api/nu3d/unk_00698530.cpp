@@ -40,7 +40,7 @@ struct Unk699cc0 {
   i32 length;
   i32 capacity;
   u8 owns;
-  __declspec(noinline) Unk699cc0 *Init(Unk699cc0Varip *buf, i32 size);
+  __declspec(noinline) Unk699cc0(Unk699cc0Varip *buf, i32 size);
   ~Unk699cc0();
 };
 
@@ -65,7 +65,7 @@ struct NuPadUnk006d7400 {
   NuPadUnk006d7400(int *pool, int size);
   ~NuPadUnk006d7400();
 };
-extern "C" void ShaderLexicalClassesInit(void);
+extern "C" void ShaderLexicalClassesInit(void) throw(...);
 extern const char g_str0086fb90[];
 extern const char g_str0086fb08[];
 extern const char g_str0086fb88[];
@@ -102,8 +102,8 @@ public:
 
 // STUB: LEGOBATMAN 0x00698550
 PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
-    : pool_a((int *)&alloc, 0x4000), pool_b((int *)&alloc, 0x4800) {
-  buf.Init((Unk699cc0Varip *)&alloc, 0x100);
+    : pool_a((int *)&alloc, 0x4000), pool_b((int *)&alloc, 0x4800),
+      buf((Unk699cc0Varip *)&alloc, 0x100) {
   fa8c = 0;
   ShaderLexicalClassesInit();
   fa68 = lang;
@@ -377,7 +377,7 @@ void Unk699740Interp::EmitDefines(Unk699740Out *out) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00699cc0
-Unk699cc0 *Unk699cc0::Init(Unk699cc0Varip *buf, i32 size) {
+Unk699cc0::Unk699cc0(Unk699cc0Varip *buf, i32 size) {
   i32 s = size;
   i32 align = (s < 0x10) ? s : 0x10;
   u32 p = (buf->pos + align - 1) & ~(align - 1);
@@ -386,7 +386,6 @@ Unk699cc0 *Unk699cc0::Init(Unk699cc0Varip *buf, i32 size) {
   capacity = s;
   length = 0;
   owns = 0;
-  return this;
 }
 
 // FUNCTION: LEGOBATMAN 0x00699d00

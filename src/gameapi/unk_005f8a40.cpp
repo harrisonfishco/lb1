@@ -299,10 +299,12 @@ i32 FindNameInTable2(const char *name) {
 // STUB: LEGOBATMAN 0x005f9580
 void CopyTables_005f9580(u8 **cursor) {
   u8 *p = (u8 *)(((u32)*cursor + 3) & ~3);
-  g_unk00aca200 = *cursor = p;
+  *cursor = p;
+  g_unk00aca200 = p;
   NuMemCpy(p, g_unk009623b8, 0x380);
   p = (u8 *)(((u32)*cursor + 0x383) & ~3);
-  g_unk00aca204 = *cursor = p;
+  *cursor = p;
+  g_unk00aca204 = p;
   NuMemCpy(p, g_unk00962738, 0x1dc);
   *cursor += 0x1dc;
 }
@@ -424,13 +426,14 @@ void FUN_005f98d0(char *obj) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005f9950
+// FUNCTION: LEGOBATMAN 0x005f9950
 static i32 ClimbTypeAllowed(u32 type, void *obj) {
   if (type <= 0x1f && (g_climbTypes_9623cc[type][0] & 0x400)) {
-    if (type != 5 || g_climbCallback_ac74f4 == 0 ||
+    if (type == 5 && g_climbCallback_ac74f4 != 0 &&
         g_climbCallback_ac74f4(obj) != 0) {
-      return 1;
+      return 0;
     }
+    return 1;
   }
   return 0;
 }

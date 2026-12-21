@@ -102,16 +102,15 @@ void ResetRadios(void) {
 
 // Batman's form of saga legoapi/audio/radio.cpp (NuSinApprox for the pulse)
 // STUB: LEGOBATMAN 0x004e34b0
-// one instruction off: the original sets ebx = radios before storing the
-// loop counter 8; every form tried stores the counter first.
+// 98.3%: the original sets ebx = radios before storing the loop counter 8;
+// every form tried stores the counter first.
 void UpdateRadios() {
   RADIO *radio = radios;
-  i32 n = 8;
-
   if (radios_playing == 0)
     return;
 
   radios_playing = 0;
+  i32 n = 8;
   do {
     if (radio->time > 0.0f) {
       radio->time -= FRAMETIME;

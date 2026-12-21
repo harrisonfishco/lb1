@@ -3315,8 +3315,7 @@ LAPFpar *NuFParOpen(i32 file);
 void NuFParClose(LAPFpar *parser);
 i32 NuFParGetLine(LAPFpar *parser);
 i32 NuFParGetWord(LAPFpar *parser);
-LAPNode *FUN_006b3690(char *name, VARIPTR *buf, VARIPTR *end, void *pak,
-                      char *path);
+static char *FUN_006b3690(void *pak, char *path, void *a1, void *a2, void *a3);
 i32 AIScriptBuildDerivedScript(LAPNode *script, VARIPTR *buffer, VARIPTR *end,
                                LAPSys *sys);
 extern i32 ai_onlyusepackfile;
@@ -3568,8 +3567,8 @@ struct BPInner {
   void *state;
 };
 
-// STUB: LEGOBATMAN 0x006b3690
-char *FUN_006b3690(char *path, void *pak, void *a1, void *a2, void *a3) {
+// FUNCTION: LEGOBATMAN 0x006b3690
+static char *FUN_006b3690(void *pak, char *path, void *a1, void *a2, void *a3) {
   char *script = 0;
   load_path = path;
   load_pakfile = pak;
@@ -3597,7 +3596,7 @@ char *FUN_006b3690(char *path, void *pak, void *a1, void *a2, void *a3) {
       }
       NULISTLNK *other = NuListGetNext((NULISTHDR *)(script + 0x14), outer);
       while (other != 0) {
-        if (NuStrICmp(*(char **)((char *)other + 0x18), *(char **)(o + 0x18)) ==
+        if (NuStrICmp(*(char **)(o + 0x18), *(char **)((char *)other + 0x18)) ==
             0) {
           if (g_unk00ad4524 == 1) {
             FUN_006a10b0(*(void **)(o + 0x18), *(void **)(script + 8));
@@ -3677,7 +3676,8 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer,
     NuFileClose(file);
 
     for (i = 0; i < file_count; i++) {
-      script = FUN_006b3690(script_files[i], buffer, end_buffer, pak, path);
+      script = (LAPNode *)FUN_006b3690(buffer, script_files[i], end_buffer, pak,
+                                       path);
       if (script != NULL) {
         NuListAppend((NULISTHDR *)scripts, (NULISTLNK *)script);
         script->f0c = 0;
@@ -7637,14 +7637,12 @@ void BugPitList::FUN_006bd8f0(int a, float b, float c) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006bd930
+// FUNCTION: LEGOBATMAN 0x006bd930
 void __fastcall BugPitDrawAt(BugPitDrawPos *pos, int edx, void *sp,
                              BugPitDrawOwner *owner) {
   Unk006b94c0Grid *g = owner->grid;
   int i = g->IndexOfPos((const AIVec *)pos);
-  AIBugPitCell32 *cell = 0;
-  if (i >= 0 && i < g->cellCount)
-    cell = g->cells + i;
+  AIBugPitCell32 *cell = (i >= 0 && i < g->cellCount) ? g->cells + i : 0;
   if (!cell || !(*(unsigned *)((char *)cell + 0x18) & (unsigned)pos)) {
     BugPitDrawMtx mtx;
     NuMtxSetRotationY(&mtx, pos->rot + 0x8000);

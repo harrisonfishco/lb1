@@ -126,7 +126,7 @@ struct ChainPool100 {
   char pad4[0x10];
   i32 count2;
   char pad18[0x248];
-  void *head;
+  void **head;
 };
 struct GMemPool;
 extern GMemPool *g_memPool;
@@ -3180,10 +3180,8 @@ i32 FUN_006ab640(AIGROUP *group, AIROW *row, AIROW *previous,
   NuVecRotateY(&rotated, &offset, row->rotation);
   NuVecAdd(&centre, &rotated, &row->position);
   if (!row->is_turning) {
-    AIPATHCNX *target = row->next_connection;
-    AIPATHCNX *current = row->path_info.connection;
     path = row->path_info.path;
-    if (current == target) {
+    if (row->path_info.connection == row->next_connection) {
       node = &path->nodes[row->path_info.connection
                               ->node_indices[row->path_info.direction == 0]];
       distance = NuVecXZDistSqr(&row->position, &node->position, &rotated);

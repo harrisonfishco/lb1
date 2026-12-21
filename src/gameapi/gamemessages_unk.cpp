@@ -668,7 +668,7 @@ DETONATOR_s *Detonator_FindNearest(nuvec_s *pos, float range,
   return best;
 }
 
-// STUB: LEGOBATMAN 0x005d5b60
+// FUNCTION: LEGOBATMAN 0x005d5b60
 DETONATOR_s *Detonator_FindOldest(GameObject_s *owner, f32 range) {
   DETONATOR_s *oldest = 0;
   if (Detonator != 0) {
@@ -676,9 +676,9 @@ DETONATOR_s *Detonator_FindOldest(GameObject_s *owner, f32 range) {
     DETONATOR_s *d = Detonator->detonators;
     for (i32 i = 0; i < Detonator->count; i++, d++) {
       if ((d->flags & 1) && d->owner == owner && d->timer > oldest_time) {
-        if (range < 0.0f || (d->flags & 2) ||
-            NuVecDistSqr((nuvec_s *)((char *)d + 0xc),
-                         (nuvec_s *)((char *)owner + 0x80), 0) > range) {
+        if (!(range > 0.0f) || (d->flags & 2) ||
+            !(NuVecDistSqr((nuvec_s *)((char *)d + 0xc),
+                           (nuvec_s *)((char *)owner + 0x80), 0) > range)) {
           oldest_time = d->timer;
           oldest = d;
         }
@@ -893,7 +893,7 @@ static void Unk_005d5e80(Unk5d6000Det *d, void *hit) {
     f32 dist = 0.0f;
     d->spline = (Unk5d6000Spl *)hit;
     FUN_0065f200(hit, (nuvec_s *)d, 0, 0, 0, 0, &d->f58, &dist);
-    d->b3 = d->f58 >= g_unk008510a4;
+    d->b3 = !(g_unk008510a4 > d->f58);
     if (WORLD->f12c == g_unk009ca80c && (d->flags & 8)) {
       d->spline = 0;
       return;
@@ -1324,18 +1324,18 @@ extern i32 g_unk0096056c;
 // GLOBAL: LEGOBATMAN 0x00961a90
 extern u16 g_unk00961a90;
 
-// STUB: LEGOBATMAN 0x005d6c40
+// FUNCTION: LEGOBATMAN 0x005d6c40
 static void Unk_005d6c40(Unk5d6c40Target *t, char *obj) {
   *(u8 *)(obj + 0x9d9) = 0;
   *(u8 *)(obj + 0x9db) = g_unk0096056c;
   FastWeaponIn((GameObject_s *)obj, 0);
   *(u16 *)(obj + 0x9d0) = g_unk00961a90;
   *(Unk5d6c40Target **)(obj + 0x9bc) = t;
-  u16 ang = NuAtan2D(t->x - *(f32 *)(obj + 0x5c), t->z - *(f32 *)(obj + 0x64));
+  i32 ang = NuAtan2D(t->x - *(f32 *)(obj + 0x5c), t->z - *(f32 *)(obj + 0x64));
   Unk5d6c40Target *p = *(Unk5d6c40Target **)(obj + 0x9bc);
   *(u16 *)(obj + 0x5a) = ang;
-  *(f32 *)(obj + 0x958) = p->x - NuSinApprox(ang) * 0.1684;
-  *(f32 *)(obj + 0x960) = p->z - NuSinApprox(ang + 0x4000) * 0.1684;
+  *(f32 *)(obj + 0x958) = p->x - NuSinApprox((u16)ang) * (f64)0.1684f;
+  *(f32 *)(obj + 0x960) = p->z - NuSinApprox((u16)ang + 0x4000) * (f64)0.1684f;
   *(u16 *)(obj + 0x9ca) = (u16)RotDiff(ang, p->angle);
 }
 

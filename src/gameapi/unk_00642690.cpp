@@ -111,11 +111,11 @@ struct Unk00ad1080 {
 Unk00ad1080 *FUN_00642b00(void *key) {
   if (!key)
     return 0;
+  Unk00ad1080 *slots = (Unk00ad1080 *)g_unk00ad1080;
   for (int i = 0; i < 2; i++) {
-    if (g_unk00ad1080[i].active &&
-        ((*(void **)((char *)&g_unk00ad1080[i] + 0x10) == key ||
-          *(void **)((char *)&g_unk00ad1080[i] + 0x14) == key))) {
-      return (Unk00ad1080 *)((char *)&g_unk00ad1080[0] + i * 0x20);
+    Unk00ad1080 *s = &slots[i];
+    if (s->active && (s->p[0] == key || s->p[1] == key)) {
+      return &slots[i];
     }
   }
   return 0;

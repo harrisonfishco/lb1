@@ -655,9 +655,9 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour,
   length = VuVecLength(delta);
   if (length > 0.0f) {
     inverse = 1.0f / length;
-    dir.x = delta.x * inverse;
-    dir.y = delta.y * inverse;
-    dir.z = delta.z * inverse;
+    dir.x = inverse * delta.x;
+    dir.y = inverse * delta.y;
+    dir.z = inverse * delta.z;
     rotated.x = dir.x;
     rotated.y = dir.y;
     rotated.z = dir.z;
@@ -1392,9 +1392,9 @@ void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour,
   length = VuVecLength(direction);
   if (length > 0.0f) {
     inverse_length = 1.0f / length;
-    direction.x *= inverse_length;
-    direction.y *= inverse_length;
-    direction.z *= inverse_length;
+    direction.x = inverse_length * direction.x;
+    direction.y = inverse_length * direction.y;
+    direction.z = inverse_length * direction.z;
     if (direction.x == 0.0f && direction.z == 0.0f) {
       angles.x = 0x2000;
       angles.y = 0;

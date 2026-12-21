@@ -1532,8 +1532,8 @@ static void CutSceneLocatorDebrisUpdate(CUT_LOAD_LOCATOR *locator,
                                         CUT_LOAD_LOCATOR_SYSTEM *system,
                                         CUT_LOAD_LOCATOR_INSTANCE *instance,
                                         f32 frame, NUMTX *parent) {
-  u16 effect = system->types[locator->type_index].function_index;
   CUT_LOAD_LOCATOR_TYPE *type = &system->types[locator->type_index];
+  u16 effect = type->function_index;
   NUANIM_TIME2 time;
   f32 scale;
   f32 rate;
@@ -2294,8 +2294,8 @@ void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame,
   DWA_CURVE_CELL *curves;
   i8 *types;
   i32 flags;
-  NUVEC translation;
   nuvec_s scale;
+  NUVEC translation;
   if (character->animation != NULL) {
     if ((character->animation->prefix.header.magic & 0xffffff00) ==
         0x414e4900) {
@@ -3154,14 +3154,15 @@ i32 CutTriggerEntryTestMtx(CUT_TRIGGER_ENTRY *entry, NUMTX *mtx, NUVEC *pos,
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x006ce380
-i32 CutTriggerEntryTest(CUT_TRIGGER_ENTRY *entry, NUVEC *pos, f32 radius) {
+// FUNCTION: LEGOBATMAN 0x006ce380
+i32 CutTriggerEntryTest(CUT_TRIGGER_ENTRY *entry, NUVEC *pos_in, f32 radius) {
   NUVEC extent;
-  NUVEC local_pos;
+  CUT_TRIGGER_SPHERE *sphere;
   NUVEC box_extent;
   NUVEC delta;
+  NUVEC *pos = pos_in;
+  NUVEC local_pos;
   CUT_TRIGGER_SHAPE *shape;
-  CUT_TRIGGER_SPHERE *sphere;
   CUT_TRIGGER_BOX *box;
   CUT_TRIGGER_CYLINDER *cylinder;
   f32 dist;

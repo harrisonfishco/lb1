@@ -1555,23 +1555,41 @@ extern EdRegistry g_unk009a92f0;
 void Unk007958e0(char *a, ...); // empty in the release build
 
 // saga: EdRef::EdRef; edref_unk.h has no constructor declaration yet.
-struct EdRefConstruct : EdRef {
+struct EdRefLink {
+  EdRefLink *next;
+  EdRefLink *previous;
+  EdRefLink() {
+    EdRefLink **link = &next;
+    if (link != NULL) {
+      link[0] = NULL;
+      link[1] = NULL;
+    }
+  }
+};
+
+struct EdRefConstruct : EdRefLink {
+  virtual void *GetMemberObject(void *object);
+  virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
+  virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
+                             i16 *changed);
+  i32 type_id;
+  char *name;
+  i32 member_offset;
+  i32 size;
+  i32 attributes;
+  EdControl *control;
+  i32 replication_group;
   EdRefConstruct(char *type_name, char *member_name, i32 offset,
                  i32 member_size, i32 member_attributes, EdControl *control,
                  i32 group);
 };
 
-// STUB: LEGOBATMAN 0x0079d330
+// FUNCTION: LEGOBATMAN 0x0079d330
 EdRefConstruct::EdRefConstruct(char *type_name, char *member_name, i32 offset,
                                i32 member_size, i32 member_attributes,
                                EdControl *member_control, i32 group) {
   char direct_type[32];
   i32 length;
-  EdRef **link = &next;
-  if (link != NULL) {
-    link[0] = NULL;
-    link[1] = NULL;
-  }
   attributes = 0;
   length = NuStrLen(type_name);
   if (length > 0 && type_name[length - 1] == '*') {

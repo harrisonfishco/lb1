@@ -85,11 +85,8 @@ Unk58f350Light *Unk0058f4b0Set::Create(i32 a, i32 b, i32 c) {
           e->w60 = 0;
           e->w5a = 0;
           e->w5c = 0;
-          *(f32 *)((char *)e + 0x38) = *(f32 *)((char *)e + 0x34) =
-              *(f32 *)((char *)e + 0x30) = g_unk008510a4;
-          *(f32 *)((char *)e + 0x50) = *(f32 *)((char *)e + 0x4c) =
-              *(f32 *)((char *)e + 0x48) = *(f32 *)((char *)e + 0x44) =
-                  g_unk008514cc;
+          e->f38 = e->f34 = e->f30 = g_unk008510a4;
+          e->f50 = e->f4c = e->f48 = e->f44 = g_unk008514cc;
           e->f64 = e->f54 = 0.0f;
           e->dir = g_unk00969610;
           NuVecRotateX(&e->dir, &e->dir, 0);

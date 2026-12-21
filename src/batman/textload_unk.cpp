@@ -32,9 +32,9 @@ static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
     NuFParGetWord(parser);
     return 0;
   }
-  if (NuStrICmp(parser->word_buf, "wii") == 0)
-    return 1;
-  return 0;
+  if (NuStrICmp(parser->word_buf, "wii") != 0)
+    return 0;
+  return 1;
 }
 
 // STUB: LEGOBATMAN 0x0059d900

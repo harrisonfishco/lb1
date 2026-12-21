@@ -491,10 +491,19 @@ void FUN_006e5060(Unk6e5060Out *out, i32 tex_id) {
     r = 13;
   } else if (fmt == g_unk009d101c) {
     r = 15;
-  } else if (fmt >= 0x15 &&
-             (fmt <= 0x16 ? (r = 2, 1) : (fmt == 0x4b ? (r = 4, 1) : 0))) {
   } else {
-    r = 0;
+    switch (fmt) {
+    case 0x15:
+    case 0x16:
+      r = 2;
+      break;
+    case 0x4b:
+      r = 4;
+      break;
+    default:
+      r = 0;
+      break;
+    }
   }
   out->f14 = r;
   out->f2c = tex_id;

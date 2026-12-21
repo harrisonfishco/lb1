@@ -593,5 +593,6 @@ i32 FUN_005a28f0(Unk5a28f0 *cam) {
   if (cam == 0) {
     cam = (Unk5a28f0 *)GameCam;
   }
-  return (u16)cam->f23c + cam->f1fc;
+  u16 t = (u16)cam->f23c;
+  return t + cam->f1fc;
 }

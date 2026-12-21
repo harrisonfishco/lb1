@@ -61,8 +61,7 @@ char *FUN_0067afa0(i32 slot) {
   int i;
   char c;
   PcCreateUserFolder(g_savePath1);
-  p = g_savePath1;
-  p += -1;
+  p = g_savePath1 - 1;
   do {
     c = p[1];
     p++;

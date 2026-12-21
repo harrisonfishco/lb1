@@ -1979,27 +1979,30 @@ void GameCreatureOpponentSelection(AISYS *system, i32 count, APIOBJECT **objects
 }
 #endif
 
-// STUB: LEGOBATMAN 0x00445770
-// only diff: the x sum loads [esi] first, original loads centre->position.x
-// first (z matches); see brain/fn/00445770.md
+// FUNCTION: LEGOBATMAN 0x00445770
 static void CreatureInteractionOrbit(Ai2DObj *object, nuvec_s *difference,
                                      Ai2DObj *centre, f32 radius) {
-  f32 squared_distance;
   f32 fraction;
-  i32 angle;
   i32 turn;
+  nuvec_s *difference_local = difference;
+  Ai2DObj *object_local = object;
   i32 limit;
-  squared_distance =
-      difference->x * difference->x + difference->z * difference->z;
-  if (squared_distance < (f64)radius * radius) {
-    difference->x = object->position.x - centre->position.x;
-    difference->z = object->position.z - centre->position.z;
-    angle = NuAtan2D(difference->x, difference->z);
-    difference->x = object->ai->destination_x - centre->position.x;
-    difference->z = object->ai->destination_z - centre->position.z;
-    i32 a2 = NuAtan2D(difference->x, difference->z);
+  i32 angle;
+  f32 radius_local = radius;
+  f32 squared_distance;
+  squared_distance = (difference_local->z * difference_local->z) +
+                     (difference_local->x * difference_local->x);
+  if (squared_distance < (f64)radius_local * radius_local) {
+    f32 centre_x;
+    difference_local->x = object_local->position.x - centre->position.x;
+    difference_local->z = object_local->position.z - centre->position.z;
+    angle = NuAtan2D(difference_local->x, difference_local->z);
+    centre_x = centre->position.x;
+    difference_local->x = object_local->ai->destination_x - centre_x;
+    difference_local->z = object_local->ai->destination_z - centre->position.z;
+    i32 a2 = NuAtan2D(difference_local->x, difference_local->z);
     turn = NuAngSub(a2, angle);
-    fraction = ai_moveradius / radius;
+    fraction = ai_moveradius / radius_local;
     limit = (i32)(fraction * g_unk008543d8);
     if (turn > limit) {
       turn = limit;
@@ -2007,13 +2010,13 @@ static void CreatureInteractionOrbit(Ai2DObj *object, nuvec_s *difference,
       turn = -limit;
     }
     angle = NuAngAdd(angle, turn);
-    difference->x = 0.0f;
-    difference->y = 0.0f;
-    difference->z = radius;
-    NuVecRotateY(difference, difference, angle);
-    object->ai->position_x = centre->position.x + difference->x;
-    object->ai->position_y = object->ai->destination_y;
-    object->ai->position_z = centre->position.z + difference->z;
+    difference_local->x = 0.0f;
+    difference_local->y = 0.0f;
+    difference_local->z = radius_local;
+    NuVecRotateY(difference_local, difference_local, angle);
+    object_local->ai->position_x = difference_local->x + centre->position.x;
+    object_local->ai->position_y = object_local->ai->destination_y;
+    object_local->ai->position_z = centre->position.z + difference_local->z;
   }
 }
 
@@ -4391,7 +4394,7 @@ extern "C++" i32 FUN_0064b500(GameObject_s *obj, nuvec_s *pos);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 
-// STUB: LEGOBATMAN 0x0044c150
+// FUNCTION: LEGOBATMAN 0x0044c150
 i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
                  i32 (*callback)(GameObject_s *)) {
   i32 i;
@@ -4402,11 +4405,16 @@ i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
       TELEPORT_AT(char, object, 0x9db) == 0x46) {
     return 0;
   }
-  for (i = 0; i < node->count28; ++i) {
-    if ((*node->flags_list[i] & 0x4000) != 0 ||
-        (node->flags_list[i][1] & 0x4000) != 0) {
-      return 0;
-    }
+  i = 0;
+  if (i < node->count28) {
+    do {
+      u32 *value4;
+      value4 = node->flags_list[i];
+      if ((*value4 & 0x4000) != 0 || (value4[1] & 0x4000) != 0) {
+        return 0;
+      }
+      ++i;
+    } while (i < node->count28);
   }
   if ((object->flags1f8 & 0x400) != 0) {
     return 0;

@@ -462,10 +462,9 @@ char *FUN_0042fe30(Unk42fe30 *o) {
       a = c->idxB;
       if (a == -1 || o->tab->v[a] == 0) {
         a = c->idxC;
-        if (a != -1 && o->tab->v[a] != 0) {
-          return (char *)o + 0xbc8 + a * 64;
+        if (a == -1 || o->tab->v[a] == 0) {
+          return o->base;
         }
-        return o->base;
       }
     }
     return (char *)o + 0xbc8 + a * 64;

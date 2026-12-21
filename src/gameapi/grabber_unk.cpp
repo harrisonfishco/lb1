@@ -471,9 +471,8 @@ void PartStop_Grabber(Unk6014c0Part *part) {
     blowup->flags |= 0x10000;
     blowup->mtx = mtx;
     u32 g = world->grabber->flags;
-    u32 cur = blowup->flags;
     if (!(g & 0x40) && !(g & 0x100)) {
-      blowup->flags = cur | 0x800000;
+      blowup->flags |= 0x800000;
     }
     GizmoBlowup_SetVisibility(blowup, 1);
   }

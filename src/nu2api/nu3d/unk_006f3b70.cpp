@@ -834,14 +834,15 @@ struct Unk_VtObj;
 i32 FUN_00531520(Unk_VtObj *o);
 void NuMemCpy(void *destination, const void *source, u32 count);
 
-// STUB: LEGOBATMAN 0x006f18c0
+// FUNCTION: LEGOBATMAN 0x006f18c0
 void *FUN_006f18c0(SkinCursor *buffer, NUMTX *skin, SkinWeights *weights,
-                   SkinGeometry *geometry, void **render_geometry,
+                   SkinGeometry *geometry_in, void **render_geometry,
                    void *unused) {
   i32 *matrix_count;
   u32 vertex;
   u32 morph;
   u8 *destination;
+  SkinGeometry *geometry = geometry_in;
   void *locked;
   SkinGeometry *copy;
   i32 i;
@@ -3466,7 +3467,7 @@ void FUN_006f5e60(Unk6f5e60Obj *o) {
   FUN_006efcf0((Unk006f6410Obj *)o);
 }
 
-// STUB: LEGOBATMAN 0x006f6410
+// FUNCTION: LEGOBATMAN 0x006f6410
 void FUN_006f6410(Unk006f6410Obj *o) {
   char *p = Unk_006930b0(o->f1f6);
   if (p == NULL) {
@@ -3480,7 +3481,7 @@ void FUN_006f6410(Unk006f6410Obj *o) {
   }
   u32 m = o->f40 & 0xc000;
   if (m == 0x4000) {
-    o->f40 = (o->f40 & 0xffff7fff) | m;
+    o->f40 = (o->f40 & 0xffff7fff) | 0x4000;
   }
   FUN_006efba0(o);
   if (g_unk0094e324 == 0 || g_unk009d6b64 != 0) {

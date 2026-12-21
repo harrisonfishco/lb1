@@ -114,7 +114,7 @@ static f32 NuSinApproxUnk(i32 angle) { return (f32)angle; }
 
 // STUB: LEGOBATMAN 0x0060fc10
 static void CustomiserMtxMulUnk(f32 *dst, f32 *c, f32 *e) {
-  f32 t[16];
+  __declspec(align(16)) f32 t[16];
   t[0] = c[0] * e[0] + c[1] * e[4] + e[8] * c[2] + e[12] * c[3];
   t[1] = e[5] * c[1] + c[0] * e[1] + e[9] * c[2] + e[13] * c[3];
   t[2] = e[6] * c[1] + c[0] * e[2] + e[10] * c[2] + e[14] * c[3];
@@ -361,8 +361,9 @@ i32 Customiser_Lookup_00610ce0(i32 a, i32 b) {
     r = 1;
   else if (r < 0)
     return 0;
-  i32 *e = &WORLD->tbl[b][((u16 *)g_unk009c59d0)[r * 30 + b]].v;
-  return *e;
+  Ent00610ce0 *e = WORLD->tbl[b] + ((u16 *)g_unk009c59d0)[r * 30 + b];
+  i32 v = e->v;
+  return v;
 }
 
 // STUB: LEGOBATMAN 0x00610d60

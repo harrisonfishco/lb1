@@ -600,7 +600,7 @@ i32 Unk_0062c5b0(char *obj) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0062c5e0
+// FUNCTION: LEGOBATMAN 0x0062c5e0
 static char *FUN_0062c5e0(char *obj) {
   if (*(i32 *)(obj + 0xb64) != 0) {
     switch (g_unk00964bd4[*(u8 *)(obj + 0xb82)].v[0]) {
@@ -651,7 +651,7 @@ void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern const f64 g_unk00851018;
 
 // STUB: LEGOBATMAN 0x0062c690
-static int FUN_0062c690(int idx, int target, char *obj) {
+static int FUN_0062c690(int target, int idx, char *obj) {
   f32 scale = 1.0f;
   i32 plat = -1;
   char *t = (char *)target;
@@ -711,7 +711,7 @@ static int FUN_0062c690(int idx, int target, char *obj) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x0062c880
+// FUNCTION: LEGOBATMAN 0x0062c880
 void FUN_0062c880(char *obj, int a, int b) {
   if (a != 0 && *(int *)(obj + 0xb68) == 0) {
     if ((g_unk00964bd4[b].v[1] & 8) &&

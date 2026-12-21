@@ -403,9 +403,7 @@ void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
           nuvec_s position;
           nuvec_s direction;
           f32 distance;
-          ((i32 *)&position)[0] = ((i32 *)&panel->position)[0];
-          ((i32 *)&position)[1] = ((i32 *)&panel->position)[1];
-          ((i32 *)&position)[2] = ((i32 *)&panel->position)[2];
+          position = panel->position;
           distance = NuVecDistSqr(&position, &player->coll_pos, &direction);
           if (distance < nearest_distance && distance < maximum_distance) {
             nearest_distance = distance;
@@ -699,10 +697,9 @@ void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuMtxSetRotationY(void *m, i32 a);
 void NuMtxTranslate(void *m, nuvec_s *v);
 
-// STUB: LEGOBATMAN 0x00491200
+// FUNCTION: LEGOBATMAN 0x00491200
 void FUN_00491200(char *o) {
   nuvec_s *v64 = (nuvec_s *)(o + 0x64);
-  nuvec_s *pos = (nuvec_s *)(o + 0x50);
   nuvec_s t;
   nuvec_s p;
   f32 h;
@@ -710,14 +707,13 @@ void FUN_00491200(char *o) {
   *(f32 *)(o + 0x64) = 0.0f;
   *(f32 *)(o + 0x6c) = g_unk008510bc;
   NuVecRotateY(v64, v64, *(u16 *)(o + 0x5c) + 0x8000);
-  NuVecAdd(v64, v64, pos);
+  NuVecAdd(v64, v64, (nuvec_s *)(o + 0x50));
   t = *(nuvec_s *)(o + 0x70);
   NuVecRotateY(&t, &t, *(u16 *)(o + 0x5c));
-  f32 sx = pos->x + t.x;
-  f32 sz = pos->z + t.z;
-  p.x = sx;
-  p.z = sz;
-  p.y = pos->y;
+  t.x = ((nuvec_s *)(o + 0x50))->x + t.x;
+  t.z = ((nuvec_s *)(o + 0x50))->z + t.z;
+  p = t;
+  p.y = ((nuvec_s *)(o + 0x50))->y;
   *(f32 *)(o + 0x68) = GameShadow(0, v64, g_unk00851af4, -1);
   h = GameShadow(0, &p, g_unk00851af4, -1);
   *(f32 *)(o + 0x74) = h;
@@ -730,7 +726,7 @@ void FUN_00491200(char *o) {
   *(f32 *)(o + 0x88) = 0.0f;
   *(f32 *)(o + 0x90) = 1.0f;
   NuMtxSetRotationY(o, *(u16 *)(o + 0x5c));
-  NuMtxTranslate(o, pos);
+  NuMtxTranslate(o, (nuvec_s *)(o + 0x50));
 }
 
 // FUNCTION: LEGOBATMAN 0x004913b0

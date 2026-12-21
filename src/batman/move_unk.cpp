@@ -2403,7 +2403,7 @@ struct MoveUnk4cc880Obj {
   void Update();
 };
 
-// STUB: LEGOBATMAN 0x004cc880
+// FUNCTION: LEGOBATMAN 0x004cc880
 // saga-pc JumpAnimCode
 void MoveUnk4cc880Obj::Update() {
   MoveObj *object = (MoveObj *)this;
@@ -2432,11 +2432,11 @@ void MoveUnk4cc880Obj::Update() {
     return;
   }
   if (object->blending == 0 &&
-      object->animation_index == object->context_animation &&
+      object->animation_index == (u16)object->context_animation &&
       (object->anim_flags & 1) != 0) {
     if (JumpAnimHoldTime > 0.0f) {
-      f32 *timer = &object->airborne_input_timer;
-      *timer = FRAMETIME + *timer;
+      f32 old = object->airborne_input_timer;
+      object->airborne_input_timer = FRAMETIME + old;
     } else {
       object->context_variant_flags |= 0x8000;
     }

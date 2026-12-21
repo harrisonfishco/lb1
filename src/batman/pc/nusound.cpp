@@ -507,10 +507,11 @@ int Unk5346b0Obj::FUN_005346b0(int i, int flag) {
   if (g_unk0094d3a0 == 0) {
     return -1;
   }
-  if (slots == 0) {
-    return -1;
-  }
-  if (slots[i].flag == 0) {
+  if (slots != 0) {
+    if (slots[i].flag == 0) {
+      return -1;
+    }
+  } else {
     return -1;
   }
   if (flag != 0) {
@@ -857,7 +858,7 @@ int NuSoundInitPS(UnkNuSoundInitParam *p) {
   memset(g_nuSoundChannels, 0, p->count * 0x40c);
   g_nuSoundUnk009e6de4 = p->count;
   int z = 0;
-  if (p->f0c)
+  if (p->f0c != z)
     FUN_00534c90(p->f0c, z, z);
   InitializeCriticalSection((CRITICAL_SECTION *)g_unk009e6db4);
   InitializeCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);

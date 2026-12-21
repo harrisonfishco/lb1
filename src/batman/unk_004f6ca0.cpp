@@ -177,7 +177,7 @@ void FUN_004f4720(f32 t, f32 p) {
   HintMtx m;
   HintVec v;
   i32 i;
-  if (p == 0.0f || !(p < g_unk00944140 + g_unk0094413c) || g_unk009ccedc == 0) {
+  if (p == 0.0f || p >= g_unk0094413c + g_unk00944140 || g_unk009ccedc == 0) {
     return;
   }
   NuVecRotateX(&v, &g_unk0095fd2c, g_unk00944134);

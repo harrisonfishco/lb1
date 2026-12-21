@@ -563,11 +563,10 @@ void FUN_0063f0f0(void) {
 // STUB: LEGOBATMAN 0x0063f340
 void FUN_0063f340(void) {
   PcShadowLightView *l = FUN_00735140();
-  f32 v = g_unk0085aa48;
   *(PcShadowLightView **)&PCShadowCurrentLight = l;
   l->b5 = 0;
   ((PcShadowLightView *)PCShadowCurrentLight)->b6 = 1;
-  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0, v);
+  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0, g_unk0085aa48);
   NuDynamicLightSetParameterf(PCShadowCurrentLight, 1, g_unk00852334);
   NuDynamicLightSetParameterf(PCShadowCurrentLight, 2, g_unk008510bc);
   NuDynamicLightSetParameterf(PCShadowCurrentLight, 3, g_unk00851af4);

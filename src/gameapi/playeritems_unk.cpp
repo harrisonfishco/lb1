@@ -2048,23 +2048,24 @@ struct Unk5f2880Mtx {
   f32 m[16];
 };
 
-// STUB: LEGOBATMAN 0x005f2880
+// FUNCTION: LEGOBATMAN 0x005f2880
 void Unk_005f2880(Unk5f2880Set *set, f32 *pos, f32 r, u32 color) {
   nuvec_s c;
+  f32 *pos_local = pos;
   nuvec_s lo;
   nuvec_s hi;
   Unk5f2880Mtx m;
   c.x = (f32)(color & 0xff) / 255.0;
   c.y = (f32)((color >> 8) & 0xff) / 255.0;
   c.z = (f32)((color >> 16) & 0xff) / 255.0;
-  if (set != 0 && pos != 0 && set->cur != set->cap) {
-    lo.x = pos[0] - r;
-    lo.y = pos[1] - r;
-    lo.z = pos[2] - r;
-    hi.x = r + pos[0];
-    hi.y = r + pos[1];
-    hi.z = r + pos[2];
-    NuMtxSetTranslation((numtx_s *)&m, (nuvec_s *)pos);
+  if (set != 0 && pos_local != 0 && set->cur != set->cap) {
+    lo.x = pos_local[0] - r;
+    lo.y = pos_local[1] - r;
+    lo.z = pos_local[2] - r;
+    hi.x = pos_local[0] + r;
+    hi.y = pos_local[1] + r;
+    hi.z = pos_local[2] + r;
+    NuMtxSetTranslation((numtx_s *)&m, (nuvec_s *)pos_local);
     if (FUN_006f2490(&lo, &hi, 0, 0.0f, 0) != 0) {
       if (set->cur == set->count) {
         set->entries[set->cur] = FUN_0072afd0();
@@ -2078,7 +2079,7 @@ void Unk_005f2880(Unk5f2880Set *set, f32 *pos, f32 r, u32 color) {
       Unk00492cb0 *e = set->entries[set->cur];
       e->f30 = r * 0.5;
       e->f34 = r;
-      set->entries[set->cur]->SetPos(pos);
+      set->entries[set->cur]->SetPos(pos_local);
       set->entries[set->cur]->col = c;
       set->cur++;
     }
@@ -2187,7 +2188,7 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
 // GLOBAL: LEGOBATMAN 0x00aca000
 extern void (*g_unk00aca000)(i32, i32, void *, void *, f32, i32, i32);
 
-// STUB: LEGOBATMAN 0x005f2ad0
+// FUNCTION: LEGOBATMAN 0x005f2ad0
 void FUN_005f2ad0(Unk5f2ad0Obj *p) {
   Unk5f2ad0Type *type = p->type;
   if (type == 0)
@@ -2206,7 +2207,7 @@ void FUN_005f2ad0(Unk5f2ad0Obj *p) {
       p->f10c &= ~0x400;
     }
   }
-  if (0.0f < p->f21c) {
+  if (p->f21c > 0.0f) {
     f32 t = p->f21c - FRAMETIME;
     p->f21c = t;
     if (t <= 0.0f) {
@@ -2664,7 +2665,7 @@ struct Unk5f3520Type {
   f32 f40;
 };
 
-// STUB: LEGOBATMAN 0x005f3520
+// FUNCTION: LEGOBATMAN 0x005f3520
 Unk5f3520Res *FUN_005f3520(Unk5f3520Src *src, Unk5f3520Target *dst) {
   Unk5edb90Id id;
   nuvec_s vec;
@@ -2683,8 +2684,8 @@ Unk5f3520Res *FUN_005f3520(Unk5f3520Src *src, Unk5f3520Target *dst) {
             FUN_005f2d70(0, dst, &vec, type, &id, 1, 0, src, type->f40);
         if (r) {
           Unk_005f0ec0((Unk5f0ec0Type *)type, (Unk5f0ec0Obj *)src);
-          r->f10c |= 0x400;
           r->f248 = g_unk008510a4;
+          r->f10c |= 0x400;
           r->f23d = 1;
         }
         return r;

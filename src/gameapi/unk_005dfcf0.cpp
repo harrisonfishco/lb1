@@ -562,13 +562,17 @@ void FUN_005e0870(Unk5e0870Obj *o, nuvec_s *pos, u16 angle) {
   NuVecRotateY(&o->p970, &o->p970, -o->cam->angle);
 }
 
-// STUB: LEGOBATMAN 0x005e0970
+// FUNCTION: LEGOBATMAN 0x005e0970
 static i32 FUN_005e0970(nuvec_s *pos, Unk5e0970Obj *obj) {
   nuvec_s v;
   v.x = pos->x - obj->f5c;
   v.z = pos->z - obj->f64;
   NuVecRotateY(&v, &v, -GameCam->angle);
-  if ((f32)fabs(v.x) > obj->f1dc * g_unk009615a0)
+  f32 a = v.x;
+  u32 bits = *(u32 *)&a;
+  bits &= 0x7fffffff;
+  a = *(f32 *)&bits;
+  if (a > obj->f1dc * g_unk009615a0)
     return 1;
   return 0;
 }

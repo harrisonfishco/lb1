@@ -477,40 +477,19 @@ void Unk_AdjustVec_005e3770(char *obj, nuvec_s *vec) {
 
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-// STUB: LEGOBATMAN 0x005e37b0
-i32 Climb_RayCheck_005e37b0(char *obj, i32 type) {
-  f32 *temp9;
+// FUNCTION: LEGOBATMAN 0x005e37b0
+static i32 Climb_RayCheck_005e37b0(char *obj, i32 type) {
   nuvec_s a;
-  u16 *temp18;
-  i32 type_local2;
-  f32 temp3;
-  char *temp12;
-  char *obj_local;
-  f32 *temp15;
-  double temp17;
   nuvec_s b;
-  i32 type_local = type_local2;
-  char *temp6;
-  double temp22;
-  type_local2 = type;
-  obj_local = obj;
-  a.x = *(f32 *)(obj_local + 0x5c);
-  temp6 = obj_local + 0x60;
-  temp9 = (f32 *)(obj_local + 0x1528);
-  temp3 = (*(f32 *)(temp6)) + ((*temp9 * *(f32 *)(obj_local + 0xa8)));
-  a.y = temp3;
-  temp12 = obj_local + 0x64;
-  a.z = *(f32 *)(temp12);
+  a.x = *(f32 *)(obj + 0x5c);
+  a.y = *(f32 *)(obj + 0x60) + *(f32 *)(obj + 0x1528) * *(f32 *)(obj + 0xa8);
+  a.z = *(f32 *)(obj + 0x64);
   b.y = b.x = 0.0f;
-  temp15 = (f32 *)(0x1dc + obj_local);
-  temp22 = 0.05 + (*temp15);
-  temp17 = temp22;
-  b.z = (f32)(temp17);
-  temp18 = (u16 *)(0x5a + obj_local);
-  NuVecRotateY(&b, &b, *temp18);
+  b.z = (f32)((f64)0.05f + *(f32 *)(obj + 0x1dc));
+  NuVecRotateY(&b, &b, *(u16 *)(obj + 0x5a));
   if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, 0,
                            0x5f | (g_unk009623b4 | g_unk00aca1f0)) &&
-      NewRayCastGetImpactTerrainType() == type_local)
+      NewRayCastGetImpactTerrainType() == type)
     return 1;
   return 0;
 }
@@ -632,7 +611,6 @@ extern u32 g_unk0095f728;
 struct GameObject_s;
 struct WORLDINFO_s;
 i32 NuAtan2D(f32 dx, f32 dy);
-i32 Climb_RayCheck_005e37b0(char *obj, i32 type);
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 u16 GamePad_InputAngle(GameObject_s *object, void *pad);
 i32 RotDiff(u16 current, u16 target);

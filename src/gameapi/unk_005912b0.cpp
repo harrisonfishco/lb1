@@ -471,7 +471,7 @@ i32 NuStreamProcessManager_Initialize(u32 count) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0058feb0
+// FUNCTION: LEGOBATMAN 0x0058feb0
 i32 Unk0058feb0Obj::Init() {
   cs = NuThreadCreateCriticalSection();
   f804 = 0;
@@ -482,7 +482,7 @@ i32 Unk0058feb0Obj::Init() {
   ((Unk0058fa70Obj *)((char *)this + 0x7fc))->Set(2, 0);
   f5c808 = 0;
   f5c80c = 0;
-  f5c818 = f5c81c = 0;
+  *(u64 *)&f5c818 = 0;
   return 0;
 }
 
@@ -878,12 +878,11 @@ void Unk590830Obj::InitItems() {
 
 // STUB: LEGOBATMAN 0x005908a0
 void Unk590830Obj::RunInit(i32 flag) {
-  i32 n;
   Unk00590750Ent **ents[1];
   if (!*((u8 *)this + 0x9c)) {
     InitItems();
   }
-  n = Unk00590750(&ents[0], this);
+  u32 n = Unk00590750(&ents[0], this);
   ((Unk0058f800Obj *)this)->SetB4(2);
   typedef void (*Fn)(Unk00590750Ent **, u32);
   ((Fn)((i32 *)((Unk0058fce0Obj *)this)->GetF5b8())[1])(ents[0], n);
@@ -994,8 +993,8 @@ struct Unk005909e0Obj {
 // STUB: LEGOBATMAN 0x005909e0
 void Unk005909e0Obj::Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g) {
   Unk005909e0Block *block;
-  Unk005909e0Chunk *chunk;
   i32 id;
+  Unk005909e0Chunk *chunk;
   chunk = &chunks[index];
   id = b;
   block = blocks[index];

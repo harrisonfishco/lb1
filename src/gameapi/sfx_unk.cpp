@@ -1735,17 +1735,17 @@ void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 extern f32 FRAMETIME;
 
-// STUB: LEGOBATMAN 0x006756d0
+// FUNCTION: LEGOBATMAN 0x006756d0
 static void Unk_006756d0(char *obj, NUVEC *in, NUVEC *out) {
-  NUVEC c;
   NUVEC a;
   NUVEC b;
+  NUVEC c;
   i32 d = RotDiff(*(u16 *)(obj + 0x15aa), *(u16 *)(obj + 0x246));
   a = *in;
   NuVecSub(&b, &a, (NUVEC *)(obj + 0x5c));
   NuVecRotateY(&c, &b, -d);
   NuVecAdd(&c, &c, (NUVEC *)(obj + 0x8c));
-  NuVecSub(&b, &c, &a);
+  NuVecSub(&b, &a, &c);
   NuVecScale(&b, &b, 1.0f / FRAMETIME);
   out->x -= b.x;
   out->z -= b.z;

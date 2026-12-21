@@ -1337,7 +1337,10 @@ i32 edanimParamCreate(i32 instance_id) {
   i32 start;
   i32 index;
   nuhspecial_s special;
-  if (edanim_params_used != 64) {
+  if (edanim_params_used == 64) {
+    return -1;
+  }
+  {
     index = edanim_next_param;
     start = index;
     if (AnimParams[index].instance_id != -1) {
@@ -1346,13 +1349,10 @@ i32 edanimParamCreate(i32 instance_id) {
           index = 0;
         }
         if (index == start) {
-          break;
+          goto fail;
         }
       } while (AnimParams[index].instance_id != -1);
       edanim_next_param = index;
-      if (index == start) {
-        return -1;
-      }
     }
     AnimParams[index].instance_id = instance_id;
     AnimParams[index].effect_count = 0;
@@ -1378,6 +1378,8 @@ i32 edanimParamCreate(i32 instance_id) {
     ++edanim_params_used;
     return index;
   }
+fail:
+  edanim_next_param = index;
   return -1;
 }
 

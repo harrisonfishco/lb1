@@ -56,14 +56,14 @@ f32 NuFmax(f32 a, f32 b);
 
 // Arc sine in radians (same polynomial as NuASin in nuinline_unk.h, without the
 // final angle scale).
-// STUB: LEGOBATMAN 0x004f29c0
+// FUNCTION: LEGOBATMAN 0x004f29c0
 f32 FUN_004f29c0(f32 value) {
   f32 absolute = NuFabs(value);
   f32 root = NuFsqrt(1.0f - value * value);
-  f32 small = NuFmin(absolute, root);
-  f64 step = (absolute - 0.70710677f) * 3.40282e+38;
+  f32 small = NuFmin(root, absolute);
+  f64 step = (absolute - 0.70710677f) * (f64)3.40282e+38f;
   f32 side = NuFmax(step < 1.0 ? step : 1.0, -1.0f);
-  f32 sign = NuFmin(value * 3.40282e+38, 1.0f);
+  f32 sign = NuFmin(value * (f64)3.40282e+38f, 1.0f);
   sign = NuFmax(sign, -1.0f);
   f32 d = side * sign + sign;
 #define POW2(x) ((x) * (x))

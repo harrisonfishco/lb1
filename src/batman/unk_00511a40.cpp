@@ -46,9 +46,8 @@ void Unk00511aa0::Init(Unk00511aa0Arena *arena, i32 n, u32 value) {
   f1c = 0.0f;
   count = n;
   f20 = 0;
-  f32 c = g_unk00945924;
   for (i = f20; i < count; i++) {
-    fvals[i] = c;
+    fvals[i] = g_unk00945924;
     vals[i] = value;
   }
 }

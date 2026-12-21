@@ -80,10 +80,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
   if (pos != 0) {
     if (g_unk00acde90 < 16) {
       i32 i = g_unk00acde90;
-      g_unk00acda50[i].x = ((u32 *)pos)[0];
-      g_unk00acda50[i].y = ((u32 *)pos)[1];
-      u32 z = ((u32 *)pos)[2];
-      g_unk00acda50[i].z = z;
+      *(Unk636f40V3 *)&g_unk00acda50[i] = *(Unk636f40V3 *)pos;
       g_unk00acda50[i].r = r;
       f32 r2 = r * r;
       g_unk00acde90 = i + 1;

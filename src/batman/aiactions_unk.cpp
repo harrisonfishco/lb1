@@ -675,10 +675,7 @@ i32 Action_BigJump(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
   return obj->b9db != 0x1f;
 }
 
-// STUB: LEGOBATMAN 0x00457750
-// Only diff: in the x/y/z branches the original loads process before the
-// lea [len+value+1] (x: edx, y: ecx) or after the push (z); ours always
-// computes the lea first. Argument/temporary shapes tried.
+// FUNCTION: LEGOBATMAN 0x00457750
 i32 Action_SnapToPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                           AIPACKET_s *packet, char **args, int argc, int flags,
                           f32 time) {
@@ -702,7 +699,7 @@ i32 Action_SnapToPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     } else if ((value = NuStrIStr(args[i], "roty")) != NULL) {
       value += NuStrLen("roty") + 1;
       rotation =
-          (i32)((i32)AIParamToFloat(process, value) * 182.04444444444445);
+          (i32)((i32)AIParamToFloat(process, value) * (f64)(65536.0f / 360.0f));
 
     } else if (NuStrICmp(args[i], "UseCurrentPos") == 0) {
       if (obj != NULL)
@@ -734,11 +731,14 @@ i32 Action_SnapToPosition(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         pos.z = p->z;
       }
     } else if ((value = NuStrIStr(args[i], "x")) != NULL) {
-      pos.x = AIParamToFloat(process, value + NuStrLen("x") + 1);
+      value += NuStrLen("x") + 1;
+      pos.x = AIParamToFloat(process, value);
     } else if ((value = NuStrIStr(args[i], "y")) != NULL) {
-      pos.y = AIParamToFloat(process, value + NuStrLen("y") + 1);
+      value += NuStrLen("y") + 1;
+      pos.y = AIParamToFloat(process, value);
     } else if ((value = NuStrIStr(args[i], "z")) != NULL) {
-      pos.z = AIParamToFloat(process, value + NuStrLen("z") + 1);
+      value += NuStrLen("z") + 1;
+      pos.z = AIParamToFloat(process, value);
     } else if (NuStrIStr(args[i], "dont_check_terrain") != NULL) {
       check_terrain = 0;
     }

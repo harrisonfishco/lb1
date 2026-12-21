@@ -197,8 +197,7 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
     Slot00430f60 *p = l->items;
     for (i32 i = 0; i < l->count; i++, p++) {
       if (p->flags & 1) {
-        f32 t = p->f40;
-        t += dt;
+        f32 t = dt + p->f40;
         p->f40 = t;
         if (t > 2.0f) {
           Vec00430ff0 v;

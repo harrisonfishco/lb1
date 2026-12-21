@@ -705,11 +705,13 @@ f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern f32 g_unk00851344;
 
 // STUB: LEGOBATMAN 0x005a9c40
-GRAPPLE *DynamicGrapple_FindNearest(nuvec_s *pos) {
+GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
   f32 best = g_unk00851344;
   GRAPPLE *result = 0;
-  i32 n = 4;
-  GRAPPLE *g = DynamicGrapple;
+  GRAPPLE *g;
+  i32 n;
+  g = DynamicGrapple;
+  n = 4;
   do {
     if (g->attached_object != 0) {
       f32 d = NuVecDistSqr(pos, &g->position, 0);
@@ -1979,7 +1981,7 @@ void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
-// STUB: LEGOBATMAN 0x005adb60
+// FUNCTION: LEGOBATMAN 0x005adb60
 void FUN_005adb60(char *self, nuvec_s *out) {
   char *tgt = *(char **)(self + 0x9bc);
   Pair_005aabd0 p;
@@ -1990,14 +1992,13 @@ void FUN_005adb60(char *self, nuvec_s *out) {
     NuVecScale(out, out, *(f32 *)(self + 0x988));
     NuVecAdd(out, out, (nuvec_s *)(*(char **)(self + 0x9bc) + 0x3c));
   } else {
-    f32 temp17;
     out->x = 0.0f;
     out->y = -*(f32 *)(self + 0x988);
     out->z = 0.0f;
     f32 s = NuSinApprox(*(u16 *)(self + 0x9cc));
     i32 n = ((i32)(*(u8 *)(self + 0x9da) << 16)) / 360;
-    temp17 = s * n * *(f32 *)(*(char **)(self + 0x9bc) + 0x4c);
-    NuVecRotateX(out, out, FUN_0073c990(temp17));
+    NuVecRotateX(out, out,
+                 (i32)(s * n * *(f32 *)(*(char **)(self + 0x9bc) + 0x4c)));
     NuVecRotateY(out, out, *(u16 *)(self + 0x9ca));
     NuVecAdd(out, out, (nuvec_s *)(*(char **)(self + 0x9bc) + 0x3c));
   }

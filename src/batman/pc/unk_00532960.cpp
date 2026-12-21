@@ -491,7 +491,7 @@ extern u8 g_unk0094c0bc;
 // GLOBAL: LEGOBATMAN 0x009d0f40
 extern i32 g_unk009d0f40;
 
-// STUB: LEGOBATMAN 0x00532ee0
+// FUNCTION: LEGOBATMAN 0x00532ee0
 namespace OpenAutomate {
 void SetOptions() {
   const Unk532ee0Option *opt;
@@ -563,8 +563,8 @@ void SetOptions() {
                "hires/lowres assets switch) to take effect.";
     oaSendSignal(1, &msg);
     oaSendSignal(0xf, 0);
-    PcQuitToWindows();
   }
+  PcQuitToWindows();
 }
 } // namespace OpenAutomate
 

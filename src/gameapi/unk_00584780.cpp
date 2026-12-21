@@ -274,9 +274,9 @@ void CastPart(PartX *part, f32 time) {
   NUVEC cast_movement;
   part->active &= ~PART_STATE_IMPACT_PENDING;
   part->time_of_impact = time;
-  movement.x = part->velocity.x * time;
+  movement.x = time * part->velocity.x;
   movement.y = (0.5 * part->gravity) * time * time + time * part->velocity.y;
-  movement.z = part->velocity.z * time;
+  movement.z = time * part->velocity.z;
   if (part->velocity.y > 0.0f && movement.y <= 0.0f) {
     time = -part->velocity.y / part->gravity;
     part->time_of_impact = time;
