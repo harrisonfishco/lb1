@@ -2991,6 +2991,536 @@ void Jump_GetSpeeds(f32 *pa, f32 *pc, SpdView *o) {
   }
 }
 
+extern f32 FRAMETIME;
+extern f32 g_965614;
+extern f32 g_96560c;
+extern f32 g_8510a4;
+extern f32 g_851af4;
+extern f32 g_852288;
+extern f32 g_8570a4;
+extern u16 g_961b28;
+extern u16 g_961b2c;
+extern i32 g_9605b0;
+extern i32 g_9604bc;
+extern i32 g_960534;
+extern i32 g_936e34;
+extern i32 g_942cb0;
+extern i32 g_9c34f8;
+extern i32 g_9c5a04;
+extern i32 g_9cb06c;
+extern i32 g_ace094;
+extern i32 g_ac7380;
+struct J2340Opp {
+  i32 a, b, c, d;
+};
+struct J2340Req {
+  u32 w[0x27];
+};
+i32 Unk_AnimState(void *obj, f32 *out);
+i32 CollectMatching(void *model, i32 a, i32 b, i32 c, i16 *list, i32 n);
+i32 PickRandomExcluding_005e7660(i16 *list, i32 n, i32 exclude);
+i32 Unk_00607140(void *obj, i32 flag);
+i32 FUN_006326e0(void *list, void *obj);
+i32 FUN_0063acd0(void *obj, i32 idx, i32 a, i32 b, i16 *list, i32 n);
+void FUN_0063a750(void *obj, i32 target, f32 a, f32 b);
+void FUN_0063a620(void *obj);
+i32 FUN_004019ba(void *obj, i32 a);
+i32 FUN_00401064(void *obj);
+void FUN_005a0200(void *obj);
+void GameCam_Blend(struct GAMECAMERA_s *camera, f32 a, f32 b, i32 c);
+void SelectOpponent(void *obj, f32 range, f32 angle, i32 a, i32 b,
+                    J2340Opp *out, u32 flags);
+void SetWeaponIn(void *obj);
+void SetWeaponOut(void *obj);
+void FastWeaponOut(void *obj, i32 force);
+u16 GamePad_InputAngle(void *obj, void *pad);
+
+#define O(T, off) (*(T *)(o + (off)))
+#define R(T, off) (*(T *)(r + (off)))
+#define CLS (*(char **)(*(char **)(o + 0x54) + 0x24))
+
+// STUB: LEGOBATMAN 0x004c2340
+void FUN_004c2340(GameObject_s *obj, i32 a2, i32 a3, i32 a4, i32 a5, f32 a6) {
+  char *o = (char *)obj;
+  i32 big = (*(u32 *)(CLS + 0x148) >> 29) & 1;
+  char *world = (char *)WorldInfo_CurrentlyActive();
+  if (0.0f < O(f32, 0x11f0)) {
+    O(f32, 0x11f0) -= FRAMETIME;
+  }
+  f32 pa;
+  f32 pc;
+  f32 rng = g_965614;
+  Jump_GetSpeeds(&pa, &pc, (SpdView *)o);
+  if (a4 != 0) {
+    a4 = (g_9c5a04 == 0 || O(u8, 0x1420) == 5) ? 1 : 2;
+  }
+  if (O(u8, 0x15c9) == 7) {
+    return;
+  }
+  if (O(u8, 0x1420) == 5) {
+    a2 = 1;
+  }
+  i32 switched = 0;
+  J2340Opp opp;
+  i32 var14;
+  i32 var18;
+  i32 doReset;
+  i16 list[64];
+  if ((O(u32, 0x1fc) & 0x80) &&
+      (O(u8, 0x9db) == 0x26 || O(u8, 0x9db) == 0x76)) {
+    u8 cl = O(u8, 0x9df);
+    if ((cl == 0 || (cl == 1 && O(u8, 0x9d6) == 0)) && (O(u32, 0x9e4) & 0x40)) {
+      u16 id = O(u16, 0x9d0);
+      f32 p28 = *(f32 *)(O(char *, 0x112c) + 0x28);
+      bool call = false;
+      if (id == 0x56 || id == 0x111) {
+        if (0.0f < p28 || a2 != 0) {
+          call = true;
+        }
+      }
+      if (!call && cl == 1 && 0.0f < p28 && (g_9c34f8 == 0 || a3 == 0)) {
+        call = true;
+      }
+      if (call && Unk_AnimState(obj, 0)) {
+        O(u8, 0x9db) = 0xff;
+        switched = 1;
+      }
+    }
+  }
+  u8 cur = O(u8, 0x9db);
+  if (cur == 0x26 || cur == 0x76) {
+    f32 *fr = AnimPlaying((ANIMPACKET_s *)(o + 8), (i16)O(u16, 0x9d0), 1, 0);
+    if (fr == 0) {
+      return;
+    }
+    if ((O(u8, 0x9d6) == 0 && a2 != 0) || O(u8, 0x9db) == 0x76) {
+      if (O(u32, 0x1fc) & 0x80) {
+        if (!(O(u32, 0x9e4) & 0x40) && O(f32, 0x998) < O(f32, 0x98c)) {
+          O(u8, 0x9d6) = 1;
+        } else {
+          O(u8, 0x9d6) = 2;
+        }
+      } else {
+        O(u8, 0x9d6) = (u8)(qrand() / 0x8000 + 1);
+      }
+    }
+    if (!(O(u32, 0x9e4) & 0x40000000)) {
+      f32 f = AnimListFrame((CHARACTERMODEL_s *)O(char *, 0x50),
+                            (i16)O(u16, 0x9d0), 3);
+      if (!(f < 1.0f) && !(*fr < f)) {
+        O(u32, 0x9e4) |= 0x40000000;
+      }
+    }
+    f32 val;
+    bool sub = true;
+    if (O(u8, 0x9df) == 1) {
+      if (O(u8, 0x9d6) == 0) {
+        sub = true;
+      } else {
+        f32 f = AnimListFrame((CHARACTERMODEL_s *)O(char *, 0x50),
+                              (i16)O(u16, 0x9d0), 3);
+        if (!(f < 1.0f) && !(*fr < f)) {
+          val = 0.0f;
+          sub = false;
+        } else if (!(O(f32, 0x998) < O(f32, 0x98c))) {
+          val = 0.0f;
+          sub = false;
+        }
+      }
+    } else if (O(u8, 0x9d6) != 0 && !(O(f32, 0x998) < O(f32, 0x98c))) {
+      val = 0.0f;
+      sub = false;
+    }
+    if (sub) {
+      val = O(f32, 0x98c) - FRAMETIME;
+    }
+    O(f32, 0x98c) = val;
+    if (!(0.0f < O(f32, 0x98c))) {
+      if ((i8)O(u8, 0x9db) != g_9605b0) {
+        O(u8, 0x9db) = 0xff;
+      }
+      if (!(O(u32, 0x9e4) & 0x40)) {
+        FUN_0063a750(obj, O(i32, 0x9a8), pc, pa);
+      }
+      if (g_9c34f8 && O(u8, 0x9db) == 0xff && O(u8, 0x9d6) == 0 && a3 != 0 &&
+          (O(u32, 0x1fc) & 0x80) && O(u8, 0x24d) != 0 &&
+          (*(u32 *)(CLS + 0x13c) & 0x20000000) && O(char *, 0x1148) &&
+          O(char *, 0x1148)[0x189] == 0 && O(u8, 0x15c1) > 0 &&
+          (O(u32, 0x1310) & 0x20) && O(u8, 0x254) != 0 &&
+          0.0f < O(f32, 0x10f8)) {
+        if (FUN_00401064(obj)) {
+          O(u32, 0x130c) |= 0x1000000;
+        }
+      } else if (a5 == 0 && !(O(u32, 0x9e4) & 0x80) && O(u8, 0x9d8) < 2 &&
+                 O(u8, 0x9d6) != 0 && O(u8, 0x15c9) != 6) {
+        SelectOpponent(obj, rng, pa, 1, 0, &opp, 3);
+        if (a4 != 0 && opp.a == 0 && opp.b == 0) {
+          goto tail;
+        }
+        O(u8, 0x9d8)++;
+        doReset = 1;
+        if (O(u8, 0x9df) == 1) {
+          i32 n = FUN_0063acd0(obj, (i16)O(u16, 0x9d0), g_942cb0, 0x1a3, list,
+                               0x40);
+          if (n > 0) {
+            O(u16, 0x9d0) =
+                PickRandomExcluding_005e7660(list, n, (i16)O(u16, 0x9d0));
+            O(u8, 0x9d8) = 1;
+            if (O(u8, 0x9d9) < 0xff) {
+              O(u8, 0x9d9)++;
+            }
+            if (O(u8, 0x39) == 0) {
+              doReset = 0;
+            }
+          } else {
+            O(u8, 0x9db) = 0xff;
+          }
+        } else if (O(u32, 0x9e4) & 1) {
+          i32 arr[4];
+          i32 first;
+          arr[1] = -1;
+          arr[2] = -1;
+          arr[3] = -1;
+          if (O(u8, 0x9d8) == 1) {
+            if (O(u8, 0x9d6) == 2) {
+              O(u8, 0x9d4) = 2;
+              first = 1;
+            } else {
+              O(u8, 0x9d4) = 1;
+              first = 2;
+            }
+          } else {
+            if (O(u8, 0x9d4) == 2) {
+              O(u8, 0x9d4) = (O(u8, 0x9d6) == 2) + 5;
+            } else {
+              O(u8, 0x9d4) = (O(u8, 0x9d6) == 2) + 3;
+            }
+            first = 6;
+            arr[1] = 5;
+            arr[2] = 4;
+            arr[3] = 3;
+          }
+          arr[0] = first;
+          O(u16, 0x9d0) = O(u8, 0x9d4) + O(u16, 0x9d2);
+          char *tbl = *(char **)(O(char *, 0x50) + 0xc);
+          if (((i32 *)tbl)[(i16)O(u16, 0x9d0)] == 0 && first != -1) {
+            for (i32 i = 0; i < 4 && first != -1; i++) {
+              i32 e = (i16)O(u16, 0x9d2) + arr[i];
+              if (((i32 *)tbl)[e] != 0) {
+                O(u16, 0x9d0) = (u16)e;
+                break;
+              }
+            }
+          }
+        } else if (O(u8, 0x9d8) == 1) {
+          O(u16, 0x9d0) = O(u16, 0x9d0) == 0x10f ? 0x110 : 0x55;
+        } else {
+          O(u16, 0x9d0) = O(u16, 0x9d0) == 0x110 ? 0x111 : 0x56;
+        }
+        i32 *tbl2 = *(i32 **)(O(char *, 0x50) + 0xc);
+        if (tbl2[(i16)O(u16, 0x9d0)] != 0) {
+          f32 dur = AnimDuration((i16)O(u16, 0x15b0), (i16)O(u16, 0x9d0), 0.0f,
+                                 0.0f, 0);
+          if (O(u32, 0x1418) & 0x20000) {
+            dur = (1.0f / g_96560c) * dur;
+          }
+          if (0.0f < dur) {
+            O(f32, 0x98c) = dur;
+            O(i32, 0x9b0) = opp.c;
+            u32 fl = O(u32, 0x9e4);
+            O(u8, 0x9db) = 0x26;
+            O(i32, 0x9a8) = opp.a;
+            O(i32, 0x9ac) = opp.b;
+            f32 v = ((fl & 1) && O(u8, 0x9d8) < 2) ? g_851af4 : dur;
+            O(f32, 0x998) = v;
+            O(u32, 0x9e4) = fl & ~0x40;
+            O(u8, 0x9d6) = 0;
+            O(f32, 0x98c) = dur + O(f32, 0x998);
+            if (doReset) {
+              ResetAnimPacket((u8 *)(o + 8), -1);
+            }
+            if (!(*(u32 *)(CLS + 0x148) & 0x20000)) {
+              FUN_005a0200(obj);
+            }
+            if (O(i32, 0x9a8) == 0 && O(i32, 0x9ac) == 0) {
+              O(u16, 0x5a) = GamePad_InputAngle(obj, O(void *, 0x112c));
+            }
+          }
+        }
+      }
+    } else {
+      if (!(O(u32, 0x9e4) & 0x40)) {
+        f32 f = AnimListFrame((CHARACTERMODEL_s *)O(char *, 0x50),
+                              (i16)O(u16, 0x9d0), 0);
+        if (f <= 0.0f) {
+          return;
+        }
+        if (*fr < f) {
+          return;
+        }
+        FUN_0063a750(obj, O(i32, 0x9a8), pc, pa);
+      }
+      return;
+    }
+  tail:
+    if (g_936e34 == 0 && O(u8, 0x9db) == 0xff) {
+      if (O(u32, 0x1310) & 1) {
+        FastWeaponOut(obj, 1);
+      }
+      if (a6 != 0.0f) {
+        O(f32, 0x11f0) = a6;
+      }
+    }
+    return;
+  }
+  if (a6 != 0.0f && 0.0f < O(f32, 0x11f0)) {
+    O(f32, 0x11f0) -= FRAMETIME;
+    return;
+  }
+  if (O(u8, 0x24d) == 0 && big == 0) {
+    return;
+  }
+  if (cur != 0xff) {
+    i32 c = (i8)cur;
+    if (c != g_9605b0 && c != g_9604bc) {
+      if (!((O(u32, 0x1fc) & 0x80) && g_960534 != -1 && c == g_960534 &&
+            Unk_00607140(obj, 0))) {
+        if (!FUN_004019ba(obj, 0x26)) {
+          return;
+        }
+      }
+    }
+  }
+  {
+    bool go = a2 != 0;
+    if (g_ace094 && a4 == 0 && (*(u32 *)(CLS + 0x13c) & 0x20000000) &&
+        (g_9c34f8 == 0 || !(0.0f < *(f32 *)(O(char *, 0x112c) + 0x28)))) {
+      i32 b7 = (O(u32, 0x1fc) >> 7) & 1;
+      if (b7) {
+        if (O(u32, 0x1310) & 0x200) {
+          go = true;
+        } else {
+          return;
+        }
+      }
+    }
+    if (!go) {
+      return;
+    }
+  }
+  var14 = -1;
+  var18 = 0;
+  SelectOpponent(obj, rng, pa, 1, O(u8, 0x1420) == 5, &opp, 3);
+  if (g_960534 != -1 && (i8)O(u8, 0x9db) == g_960534) {
+    if (opp.a == 0 && opp.b == 0 && opp.c == 0 && opp.d == 0) {
+      return;
+    }
+    if (opp.a == O(i32, 0x9a8) || opp.b == O(i32, 0x9bc)) {
+      return;
+    }
+  }
+  if (opp.a == 0 && !(O(u32, 0x1fc) & 0x80) && O(u8, 0x15c9) == 0 &&
+      O(u8, 0x1420) != 5) {
+    return;
+  }
+  {
+    J2340Req req = *(J2340Req *)(o + 0x94c);
+    char *r = (char *)&req;
+    u16 ax;
+    R(u8, 0x92) = 0xff;
+    R(u8, 0x8e) = 0;
+    if (opp.b != 0 && (*(u8 *)(opp.b + 0x122) & 0x10)) {
+      ax = 3;
+      goto have_id;
+    }
+    {
+      i32 n =
+          CollectMatching(O(char *, 0x50), g_942cb0, 0x1a3, 0x10, list, 0x40);
+      if (n > 0) {
+        ax = (u16)PickRandomExcluding_005e7660(list, n, -1);
+        R(u8, 0x93) = 1;
+        R(u8, 0x8d) = 1;
+        R(u32, 0x98) &= ~0x80;
+        R(u8, 0x8c) = 0;
+        goto have_id;
+      }
+    }
+    if (big) {
+      char *lst = *(char **)(world + 0x528c);
+      i32 ri = FUN_006326e0(lst, obj);
+      if (ri < 0 || ri >= *(i16 *)(lst + 6)) {
+        return;
+      }
+      u16 ang = *(u16 *)(O(char *, 0x112c) + 0x26);
+      f32 x = *(f32 *)(*(char **)lst + ri * 0xa84 + 0xa70);
+      if (ang > 0x9555 && ang < 0xeaaa) {
+        if (!(x < g_852288)) {
+          return;
+        }
+        ax = g_961b28;
+      } else if (ang > 0x1555 && ang < 0x6aaa) {
+        if (!(g_8570a4 < x)) {
+          return;
+        }
+        ax = g_961b2c;
+      } else {
+        return;
+      }
+      R(u32, 0x98) = (R(u32, 0x98) & ~0x80) | ((g_9cb06c << 7) & 0x80);
+      R(u8, 0x8c) = 2;
+      R(u8, 0x93) = 0;
+      goto have_id;
+    }
+    if (opp.a != 0 && g_9cb06c != 0) {
+      R(u32, 0x98) |= 0x80;
+      ax = 0x94;
+      R(u8, 0x93) = 0;
+      R(u8, 0x8c) = 0;
+      goto have_id;
+    }
+    if (opp.b != 0 && g_ac7380 != 0) {
+      R(u32, 0x98) |= 0x80;
+      ax = 0x94;
+      R(u8, 0x93) = 0;
+      R(u8, 0x8c) = 0;
+      goto have_id;
+    }
+    {
+      u8 al = O(u8, 0x15c9);
+      if (al != 0 && (u32)(al - 1) <= 6) {
+        switch (al) {
+        case 1:
+        case 2:
+        case 3:
+          ax = al == 1 ? 0x51 : al == 2 ? 0x55 : 0x56;
+          R(u32, 0x98) &= ~0x80;
+          R(u8, 0x8c) = 2;
+          R(u8, 0x93) = 0;
+          break;
+        case 4:
+          R(u32, 0x98) |= 0x80;
+          ax = 0x94;
+          R(u8, 0x93) = 0;
+          R(u8, 0x8c) = 0;
+          break;
+        case 5:
+          ax = 0x64;
+          R(u8, 0x93) = 0;
+          break;
+        case 6:
+          FUN_0063a620(obj);
+          return;
+        default:
+          return;
+        }
+      } else {
+        if (al == 0) {
+          var14 = (i8)O(u8, 0x132b);
+          var18 = 1;
+        }
+        R(u8, 0x93) = 0;
+        ax = 0x51;
+        R(u32, 0x98) &= ~0x80;
+        R(u8, 0x8c) = 0;
+      }
+    }
+  have_id:
+    R(u32, 0x98) &= ~1;
+    R(u16, 0x84) = ax;
+    if (g_936e34 && (ax == 0x51 || ax == 0x10f) && R(u8, 0x8c) == 0) {
+      char *tb = *(char **)(O(char *, 0x50) + 0xc);
+      bool s1 = *(i32 *)(tb + 0xb8) != 0;
+      bool s2 = *(i32 *)(tb + 0xd4) != 0;
+      if (s1) {
+        if (s2) {
+          O(u8, 0x132b) = (O(u8, 0x132b) == 0);
+        } else {
+          O(u8, 0x132b) = 0;
+        }
+      } else if (s2) {
+        O(u8, 0x132b) = 1;
+      } else {
+        O(u8, 0x132b) = 0xff;
+      }
+      u8 c2 = O(u8, 0x132b);
+      if (c2 != 0xff) {
+        i32 idx = (c2 != 0 ? 7 : 0) + 0x2e;
+        if (((i32 *)tb)[idx] != 0) {
+          R(u32, 0x98) |= 1;
+          R(u16, 0x86) = (u16)idx;
+          R(u8, 0x88) = 0;
+          ax = (u16)idx;
+          R(u16, 0x84) = ax;
+          goto id_done;
+        }
+      }
+    }
+    if (var18) {
+      u8 c3 = var14 == 0;
+      O(u8, 0x132b) = c3;
+      if (c3 == 1 && *(i32 *)(*(char **)(O(char *, 0x50) + 0xc) + 0x43c) != 0) {
+        ax = 0x10f;
+        R(u16, 0x84) = ax;
+      }
+    }
+  id_done:
+    if (a4 == 2 && opp.a == 0 && opp.b != 0) {
+      return;
+    }
+    i32 *tbl3 = *(i32 **)(O(char *, 0x50) + 0xc);
+    if (tbl3[(i16)ax] == 0) {
+      return;
+    }
+    if (a4 != 0 && opp.a == 0 && opp.b == 0) {
+      return;
+    }
+    f32 dur = AnimDuration((i16)O(u16, 0x15b0), (i16)ax, 0.0f, 0.0f, 0);
+    if (O(u32, 0x1418) & 0x20000) {
+      dur = (1.0f / g_96560c) * dur;
+    }
+    if (!(0.0f < dur)) {
+      return;
+    }
+    if (O(u8, 0x9db) == 0x59) {
+      GameCam_Blend(0, g_8510a4, dur, 1);
+    }
+    *(J2340Req *)(o + 0x94c) = req;
+    O(f32, 0x98c) = dur;
+    O(u32, 0x9e4) &= 0xbfffffbf;
+    O(i32, 0x9a8) = opp.a;
+    O(i32, 0x9ac) = opp.b;
+    O(i32, 0x9b0) = opp.c;
+    O(i32, 0x9b4) = opp.d;
+    O(u8, 0x9db) = 0x26;
+    O(u8, 0x9d6) = 0;
+    f32 v = (O(u32, 0x9e4) & 1) ? g_851af4 : dur;
+    O(f32, 0x998) = v;
+    if (!(O(u8, 0x9e4) & 0x80)) {
+      O(f32, 0x98c) = dur + O(f32, 0x998);
+    }
+    if (switched == 0 && !(*(u8 *)(CLS + 0x14c) & 0x80)) {
+      ResetAnimPacket((u8 *)(o + 8), -1);
+    }
+    if (!(*(u32 *)(CLS + 0x148) & 0x20000)) {
+      FUN_005a0200(obj);
+    }
+    if (*(u8 *)(CLS + 0x13c) & 0x20) {
+      O(u32, 0x1310) |= 1;
+      SetWeaponOut(obj);
+      return;
+    }
+    {
+      i32 b = ((O(u32, 0x130c) & 0x80000) || O(u8, 0x131d) == 1) ? 1 : 0;
+      O(u32, 0x1310) = (O(u32, 0x1310) & ~1u) | b;
+      SetWeaponIn(obj);
+    }
+  }
+}
+
+#undef O
+#undef R
+#undef CLS
+
 extern "C" {
 void NuVecSub(f32 *out, f32 *a, f32 *b);
 void NuVecAddScale(f32 *v, f32 *v0, f32 *v1, f32 k);

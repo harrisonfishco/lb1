@@ -2161,6 +2161,144 @@ void SvcCaptureView::ServicePendingCapture() {
   }
 }
 
+// saga-pc PC_INPUT_RUNTIME (nu2api/PCInput.h) view: only what AssignBinding
+// touches.
+struct AssignBindingBinding {
+  u8 kind;
+  u8 unknown_01;
+  i16 value;
+};
+struct AssignBindingCommand {
+  i8 active;
+  i8 axis;
+  i8 button;
+  u8 unknown_03;
+  u16 value;
+};
+struct AssignBindingDevice {
+  char pad0[0x6e];
+  AssignBindingBinding bindings[32];
+  char pad0ee[0x17c - 0x6e - 0x80];
+};
+struct Fwd521f40View {
+  char pad0[0x4e34];
+  AssignBindingDevice devices[14];
+  char pad62fc[0x6358 - 0x62fc];
+  AssignBindingBinding auxiliary_bindings[4][32];
+  char pad6558[0x67f0 - 0x6558];
+  AssignBindingCommand commands[32];
+  void AssignBinding(i32 action, i32 port, i32 kind, i32 value, i32 unused,
+                     i32 auxiliary, i32 bank, u32 excluded);
+};
+
+// GLOBAL: LEGOBATMAN 0x009d02bc
+extern u8 PcInputAxisRemap[16];
+// GLOBAL: LEGOBATMAN 0x009d02cc
+extern u32 PcInputAxisRemapInitialized;
+
+// STUB: LEGOBATMAN 0x00521f40
+void Fwd521f40View::AssignBinding(i32 action, i32 port, i32 kind, i32 value,
+                                  i32 unused, i32 auxiliary, i32 bank,
+                                  u32 excluded) {
+  AssignBindingBinding *bindings =
+      auxiliary ? auxiliary_bindings[bank] : devices[port].bindings;
+  i32 positive;
+  i32 negative;
+  i32 active = commands[action].active;
+  i32 simple = (u32)port <= 3;
+  if (kind == 5 || kind == 6) {
+    positive = 5;
+    negative = 6;
+  } else {
+    positive = 2;
+    negative = 3;
+  }
+  if (!(PcInputAxisRemapInitialized & 1)) {
+    PcInputAxisRemapInitialized |= 1;
+    PcInputAxisRemap[10] = (u8)positive;
+    PcInputAxisRemap[11] = (u8)positive;
+    PcInputAxisRemap[12] = (u8)negative;
+    PcInputAxisRemap[13] = (u8)negative;
+    PcInputAxisRemap[14] = 0;
+    PcInputAxisRemap[15] = 0;
+  }
+  if (kind != positive && kind != negative) {
+    for (i32 i = 0; i < 32; ++i) {
+      if (bindings[i].kind == kind && bindings[i].value == value &&
+          !(excluded & (1u << i))) {
+        bindings[i].kind = 0;
+        bindings[i].value = 0;
+      }
+    }
+    bindings[action].value = (u16)value;
+    bindings[action].kind = (u8)kind;
+    return;
+  }
+  if (active == 3) {
+    bindings[action].kind = (u8)kind;
+    bindings[action].value = (u16)value;
+    AssignBindingCommand *cmd = commands;
+    i32 i = 0;
+    do {
+      i32 other_kind = bindings[i].kind;
+      if (i != action && (other_kind == positive || other_kind == negative) &&
+          bindings[i].value == value) {
+        i32 index = 0;
+        if (kind == positive) {
+          index = 4;
+        }
+        if (other_kind == positive) {
+          index += 2;
+        }
+        if (cmd->active == 2) {
+          ++index;
+        }
+        if (cmd->active == 3) {
+          index += 8;
+        }
+        u8 remapped_kind = PcInputAxisRemap[index];
+        bindings[i].kind = remapped_kind;
+        bindings[i].value = (u16)(remapped_kind ? value : 0);
+      }
+      ++i;
+      ++cmd;
+    } while (i < 32);
+    return;
+  }
+  if (kind == positive && active == 2) {
+    kind = positive;
+  } else if (kind == negative && active == 1) {
+    kind = positive;
+  } else {
+    kind = negative;
+  }
+  for (i32 i = 0; i < 32; ++i) {
+    if ((bindings[i].kind == positive || bindings[i].kind == negative) &&
+        bindings[i].value == value && !(excluded & (1u << i))) {
+      bindings[i].kind = 0;
+      bindings[i].value = 0;
+    }
+  }
+  i32 axis = commands[action].axis;
+  if (axis < 0) {
+    return;
+  }
+  if (simple && (value == 6 || value == 7)) {
+    bindings[action].value = (u16)value;
+    bindings[action].kind = (u8)kind;
+    return;
+  }
+  if (active == 2 || active == 1) {
+    for (i32 i = 0; i < 32; ++i) {
+      if ((commands[i].active == 2 || commands[i].active == 1) &&
+          commands[i].axis == axis) {
+        bindings[i].kind = (u8)kind;
+        bindings[i].value = (u16)value;
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00522220
 void NuKeyboardOwner::Shutdown() {
   if ((ShutRuntime *)g_inputRemap == NULL) {
@@ -2261,14 +2399,10 @@ i32 Unk_00522300(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check) {
   return -1;
 }
 
-struct Fwd521f40View {
-  void Fn(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f, i32 g, i32 h);
-};
-
 // FUNCTION: LEGOBATMAN 0x005223f0
 void PcInputForward521f40(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f, i32 g,
                           i32 h) {
-  ((Fwd521f40View *)g_inputRemap)->Fn(a, b, c, d, e, f, g, h);
+  ((Fwd521f40View *)g_inputRemap)->AssignBinding(a, b, c, d, e, f, g, h);
 }
 
 // FUNCTION: LEGOBATMAN 0x00522520

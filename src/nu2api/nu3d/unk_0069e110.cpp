@@ -457,6 +457,44 @@ Unk0069f030String &Unk0069f030String::erase(u32 pos, u32 n) {
   return *this;
 }
 
+// STUB: LEGOBATMAN 0x0069f110
+void StdString::FUN_0069f110(u32 n, u32 keep) {
+  u32 newres = n | 15;
+  if (newres > 0xfffffffe) {
+    newres = n;
+  } else if (newres / 3 < cap / 2 && cap <= 0xfffffffe - cap / 2) {
+    newres = cap / 2 + cap;
+  }
+  char *p = 0;
+  try {
+    p = std::_Allocate<char>(newres + 1, 0);
+  } catch (...) {
+    newres = n;
+    try {
+      p = std::_Allocate<char>(newres + 1, 0);
+    } catch (...) {
+      if (cap >= 16) {
+        operator delete(u.ptr);
+      }
+      cap = 15;
+      size = 0;
+      u.buf[0] = 0;
+      throw;
+    }
+  }
+  if (keep > 0) {
+    memcpy_s(p, newres + 1, cap >= 16 ? u.ptr : u.buf, keep);
+  }
+  if (cap >= 16) {
+    operator delete(u.ptr);
+  }
+  u.buf[0] = 0;
+  u.ptr = p;
+  cap = newres;
+  size = keep;
+  (cap >= 16 ? p : u.buf)[keep] = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0069f2a0
 void FUN_0069f2a0(u32 *first, u32 *last, const u32 *value) {
   while (first != last) {

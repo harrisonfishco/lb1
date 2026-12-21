@@ -133,6 +133,326 @@ i32 FUN_0042f410(Unk0042f410Obj *o) {
   return 0;
 }
 
+struct CHEAT_s;
+struct Unk4b5ed0Obj;
+struct Unk4b5ed0Vec;
+struct nupad_s;
+struct Zap4e0Obj;
+struct NURAND_s;
+struct Zap4e0Game {
+  char pad0[0x13c];
+  u32 f13c;
+  char pad140[0x148 - 0x140];
+  u32 f148;
+  char pad14c[0x1f0 - 0x14c];
+  signed char locator;
+  char pad1f1[0x22b - 0x1f1];
+  u8 f22b;
+};
+struct Zap4e0Char {
+  char pad0[4];
+  u32 flags4;
+  char pad8[0x24 - 8];
+  Zap4e0Game *game;
+};
+struct Zap4e0Model {
+  char pad0[0xc];
+  void **table;
+};
+struct Zap4e0Pad {
+  nupad_s *pad;
+};
+struct Zap4e0Obj {
+  char pad0[8];
+  u32 packet[1];
+  char padc[0x50 - 0xc];
+  Zap4e0Model *model;
+  Zap4e0Char *ch;
+  char pad58[0x5a - 0x58];
+  u16 angle;
+  nuvec_s pos5c;
+  char pad68[0x80 - 0x68];
+  nuvec_s pos80;
+  char pad8c[0x190 - 0x8c];
+  nuvec_s pos190;
+  char pad19c[0x1fc - 0x19c];
+  u32 flags1fc;
+  char pad200[0x246 - 0x200];
+  u16 facing;
+  char pad248[0x24d - 0x248];
+  u8 b24d;
+  char pad24e[0x257 - 0x24e];
+  char dead;
+  char pad258[0x988 - 0x258];
+  f32 f988;
+  f32 timer;
+  char pad990[0x9a8 - 0x990];
+  Zap4e0Obj *target;
+  char pad9ac[0x9d0 - 0x9ac];
+  i16 anim;
+  char pad9d2[0x9db - 0x9d2];
+  u8 state;
+  char pad9dc[0x9df - 0x9dc];
+  u8 b9df;
+  char pad9e0[0x9e4 - 0x9e0];
+  u32 flags;
+  char pad9e8[0xbc8 - 0x9e8];
+  char locators[0x112c - 0xbc8];
+  Zap4e0Pad *pad;
+  char pad1130[0x1298 - 0x1130];
+  i32 light;
+  char pad129c[0x131c - 0x129c];
+  u8 jump_state;
+  char pad131d[0x15b0 - 0x131d];
+  i16 id;
+  char pad15b2[0x1638 - 0x15b2];
+  i16 shoot_anim;
+};
+// GLOBAL: LEGOBATMAN 0x00937190
+extern char g_unk00937190;
+// GLOBAL: LEGOBATMAN 0x00937080
+extern char g_unk00937080;
+// GLOBAL: LEGOBATMAN 0x00ac7454
+extern i32 g_unk00ac7454;
+// GLOBAL: LEGOBATMAN 0x009612e4
+extern f32 Unk009612e4;
+// GLOBAL: LEGOBATMAN 0x0095fd58
+extern NURAND_s GAMERAND;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *WORLD;
+i32 Cheat_IsOn(CHEAT_s *cheat);
+f32 *AnimPlaying(struct ANIMPACKET_s *packet, i32 animation, i32 target,
+                 i32 source);
+f32 AnimListFrame(struct CHARACTERMODEL_s *model, i32 animation, i32 frame);
+f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
+extern "C" float NuAnimEndFrame(void *animation_data);
+void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
+i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+i32 NuAtan2D(f32 dx, f32 dy);
+i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 b,
+              i32 c, i32 d);
+void GameCam_HitJudder(void);
+i32 qrand(void);
+void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out);
+void FUN_004b5f50(WORLDINFO_s *world, Zap4e0Obj *obj, nuvec_s *a, nuvec_s *b,
+                  f32 dist);
+void FUN_005e6220(Zap4e0Obj *object, Zap4e0Obj *target, i32 priority, f32 a,
+                  f32 b, f32 c);
+i32 FUN_005cfd10(char *obj);
+i32 GameAudio_GetPlrSfxBits(void *object_ptr);
+void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 b);
+i32 GetSfxId(const char *name);
+i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
+void SetWeaponOut(GameObject_s *object);
+extern "C" f32 NuFloatRand(NURAND_s *rand);
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecRotateY(nuvec_s *out, nuvec_s *v, i32 a);
+extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// STUB: LEGOBATMAN 0x0042f4e0
+void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
+  f32 temp;
+  i32 event = 0;
+  nuvec_s end;
+  nuvec_s origin;
+  nuvec_s offset;
+  nuvec_s candpos;
+  f32 nearest;
+  f32 animation_end;
+  f32 lightning_start;
+  f32 lightning_end;
+  f32 *frame;
+  Zap4e0Obj *target;
+  if (obj->state == 0x16) {
+    frame = AnimPlaying((ANIMPACKET_s *)obj->packet, obj->anim, 1, 0);
+    if (frame == 0) {
+      return;
+    }
+    target = obj->target;
+    nuvec_s *zap_origin = (nuvec_s *)FUN_0042f3a0((Unk42f3a0 *)obj);
+    if ((obj->flags & 0x40) == 0) {
+      temp = AnimListFrame((CHARACTERMODEL_s *)obj->model, obj->anim, 0);
+      if (temp >= 1.0f && *frame >= temp) {
+        event = 1;
+      }
+      if (!(temp >= 1.0f) || event != 0) {
+        obj->flags |= 0x40;
+      }
+      if ((obj->flags & 0x40) != 0) {
+        NewBuzz(obj->pad->pad, 0.1f, 0);
+        if (target != 0) {
+          NuAtan2D(obj->pos80.x - target->pos80.x,
+                   obj->pos80.z - target->pos80.z);
+          i32 deactivated;
+          if ((obj->flags1fc & 0x80) != 0 &&
+              Cheat_IsOn((CHEAT_s *)&g_unk00937190) != 0 &&
+              (target->ch->flags4 & 0x10) != 0) {
+            g_unk00ac7454 = 1;
+            if (ObjHitObj((GameObject_s *)obj, (GameObject_s *)target, -1,
+                          0x401, 0, 1) == 2) {
+              goto after_event;
+            }
+            deactivated =
+                DeactivatePlayer((GameObject_s *)target, Unk009612e4, 0);
+          } else {
+            deactivated = DeactivatePlayer((GameObject_s *)obj->target,
+                                           Unk009612e4, (GameObject_s *)obj);
+          }
+          if (deactivated != 0 && (obj->flags1fc & 0x80) != 0) {
+            GameCam_HitJudder();
+            if (Cheat_IsOn((CHEAT_s *)&g_unk00937080) != 0 &&
+                (target->ch->flags4 & 0x10) != 0 &&
+                (target->ch->game->f13c & 0x40) == 0) {
+              target->b9df = 2;
+              target->f988 =
+                  (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.3f +
+                        (f64)0.2f);
+            }
+          }
+        } else {
+          AddGameDebris(WORLD->p138, 0x34, zap_origin);
+        }
+      }
+    }
+  after_event:
+    animation_end = NuAnimEndFrame(obj->model->table[obj->anim]);
+    lightning_start =
+        AnimListFrame((CHARACTERMODEL_s *)obj->model, obj->anim, 1);
+    if (lightning_start >= 1.0f && lightning_start < animation_end) {
+      lightning_end =
+          AnimListFrame((CHARACTERMODEL_s *)obj->model, obj->anim, 2);
+      if (lightning_end > lightning_start) {
+        if (animation_end < lightning_end) {
+          lightning_end = animation_end;
+        }
+        if (*frame >= lightning_start && *frame <= lightning_end &&
+            obj->light != -1) {
+          signed char loc = obj->ch->game->locator;
+          if (loc != -1) {
+            origin = *(nuvec_s *)(obj->locators + loc * 64);
+          } else {
+            origin = obj->pos190;
+          }
+          if (target != 0) {
+            GetUnk4b5ed0Pos((Unk4b5ed0Obj *)target, (Unk4b5ed0Vec *)&end);
+          } else {
+            end.x = 0.0f;
+            end.y = 0.0f;
+            end.z = 0.288f;
+            offset.x =
+                (f32)((f64)0.1f - (f64)NuFloatRand(&GAMERAND) * (f64)0.2f);
+            offset.y =
+                (f32)((f64)0.1f - (f64)NuFloatRand(&GAMERAND) * (f64)0.2f);
+            offset.z =
+                (f32)((f64)0.1f - (f64)NuFloatRand(&GAMERAND) * (f64)0.2f);
+            NuVecRotateY(&end, &end, obj->facing);
+            NuVecAdd(&end, &end, &origin);
+            NuVecAdd(&origin, &origin, &offset);
+          }
+          FUN_004b5f50(WORLD, obj, &origin, &end, NuVecDist(&origin, &end, 0));
+          if (event != 0) {
+            if (target != 0) {
+              AddGameDebris(WORLD->p138, 0x88, &end);
+            }
+            GameAudio_PlaySfxById(GetSfxId("Riddler_MindControl_Zap"),
+                                  &obj->pos80, GameAudio_GetPlrSfxBits(obj), 1);
+          }
+        }
+      }
+    }
+    FUN_005e6220(obj, target, 3, 1.0f, 0.0f, 0.0f);
+    temp = obj->timer - FRAMETIME;
+    obj->timer = temp;
+    if (temp <= 0.0f) {
+      obj->state = 0xff;
+    }
+    return;
+  }
+  if (pressed == 0) {
+    return;
+  }
+  if ((obj->ch->game->f148 & 0x2000) == 0) {
+    return;
+  }
+  i32 anim;
+  if (obj->jump_state == 1) {
+    if (obj->state != 0xff) {
+      return;
+    }
+    if (obj->model->table[0x3c] == 0) {
+      return;
+    }
+    anim = 0x3c;
+  } else {
+    void **table;
+    if (obj->b24d == 0 || FUN_005cfd10((char *)obj) == 0) {
+      return;
+    }
+    table = obj->model->table;
+    if (table[0x1a2] != 0) {
+      anim = 0x1a2;
+    } else {
+      anim = obj->shoot_anim;
+      if (table[anim] == 0 || anim == -1) {
+        return;
+      }
+    }
+  }
+  nearest = 0.36f;
+  NuVecRotateY(&offset, &v001, obj->angle);
+  obj->target = 0;
+  {
+    Zap4e0Obj *cand = (Zap4e0Obj *)Obj;
+    i32 index;
+    for (index = 0; index < HIGHGAMEOBJECT; index++, cand++) {
+      if (cand == obj) {
+        continue;
+      }
+      if (FUN_0042f410((Unk0042f410Obj *)cand) == 0) {
+        if ((obj->flags1fc & 0x80) == 0 || (cand->flags1fc & 1) == 0 ||
+            (cand->flags1fc & 0x1000) == 0 || cand->dead != 0 ||
+            cand->state == 0x17) {
+          continue;
+        }
+        if ((obj->ch->flags4 & 0x40) == 0 || cand->ch->game->f22b != 1) {
+          if (Cheat_IsOn((CHEAT_s *)&g_unk00937190) == 0 ||
+              cand->model->table[0x41] == 0) {
+            continue;
+          }
+        }
+      }
+      {
+        signed char loc = obj->ch->game->locator;
+        if (loc != -1) {
+          origin = *(nuvec_s *)(obj->locators + loc * 64);
+        } else {
+          origin = obj->pos190;
+        }
+      }
+      GetUnk4b5ed0Pos((Unk4b5ed0Obj *)cand, (Unk4b5ed0Vec *)&candpos);
+      temp = NuVecDistSqr(&candpos, &origin, &end);
+      if (temp < nearest && offset.z * end.z + offset.x * end.x > 0.0) {
+        nearest = temp;
+        obj->target = cand;
+      }
+    }
+  }
+  obj->state = 0x16;
+  obj->anim = anim;
+  obj->timer = AnimDuration(obj->id, anim, 0.0f, 0.0f, 1);
+  obj->flags &= ~0x40;
+  if (obj->target != 0) {
+    FaceOpponent((GameObject_s *)obj, &obj->target->pos5c);
+  }
+  SetWeaponOut((GameObject_s *)obj);
+}
+
 // STUB: LEGOBATMAN 0x0042fe30
 char *FUN_0042fe30(Unk42fe30 *o) {
   if (o->enabled != 0) {
@@ -241,6 +561,316 @@ i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane,
                               numtx_s *result);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
+
+struct GAMECAMERA_s;
+struct ShockGame {
+  char pad0[0x150];
+  u32 f150;
+  char pad154[0x208 - 0x154];
+  signed char locator;
+};
+struct ShockChar {
+  char pad0[4];
+  u32 flags4;
+  char pad8[0x24 - 8];
+  ShockGame *game;
+};
+struct ShockModel {
+  char pad0[0xc];
+  void **table;
+};
+struct ShockPadHolder {
+  nupad_s *pad;
+  char pad4[0x28 - 4];
+  f32 f28;
+};
+struct ShockObj {
+  char pad0[8];
+  u32 packet[1];
+  char padc[0x50 - 0xc];
+  ShockModel *model;
+  ShockChar *ch;
+  char pad58[0x5a - 0x58];
+  u16 angle;
+  char pad5c[0x80 - 0x5c];
+  nuvec_s pos80;
+  char pad8c[0x19c - 0x8c];
+  nuvec_s lower;
+  char pad1a8[0x1fc - 0x1a8];
+  u32 flags1fc;
+  char pad200[0x246 - 0x200];
+  u16 facing;
+  char pad248[0x24c - 0x248];
+  u8 b24c;
+  u8 b24d;
+  char pad24e[0x257 - 0x24e];
+  char dead;
+  char pad258[0x94c - 0x258];
+  nuvec_s rows[4];
+  char pad97c[0x988 - 0x97c];
+  f32 f988;
+  f32 timer;
+  char pad990[0x9a8 - 0x990];
+  ShockObj *target;
+  char pad9ac[0x9b0 - 0x9ac];
+  void *p9b0;
+  char pad9b4[0x9d0 - 0x9b4];
+  i16 anim;
+  char pad9d2[0x9da - 0x9d2];
+  u8 b9da;
+  char state;
+  char pad9dc[0x9df - 0x9dc];
+  u8 b9df;
+  char pad9e0[0x9e4 - 0x9e0];
+  u32 flags9e4;
+  char pad9e8[0xbc8 - 0x9e8];
+  char locators[0x112c - 0xbc8];
+  ShockPadHolder *padh;
+  char pad1130[0x1158 - 0x1130];
+  void *p1158;
+  char pad115c[0x130c - 0x115c];
+  u32 f130c;
+  char pad1310[0x131d - 0x1310];
+  u8 b131d;
+  char pad131e[0x140c - 0x131e];
+  u32 f140c;
+  u32 f1410;
+  char pad1414[0x1534 - 0x1414];
+  f32 f1534;
+  char pad1538[0x15b0 - 0x1538];
+  i16 id;
+  char pad15b2[0x1634 - 0x15b2];
+  i16 weapon_anim;
+  char pad1636[0x1648 - 0x1636];
+};
+// GLOBAL: LEGOBATMAN 0x00936d48
+extern f32 g_unk00936d48;
+// GLOBAL: LEGOBATMAN 0x00936408
+extern i16 g_unk00936408;
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *g_unk0095f624;
+void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
+                      f32 speed);
+void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos, i32 count,
+                                       f32 time, i32 a, i32 b, i32 c);
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
+void FUN_0043de90(GameObject_s *obj, i32 a, i32 b, i32 c, f32 d, i32 e, i32 f,
+                  f32 g);
+void FUN_00636890(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
+void FUN_005d52f0(i32 id);
+void Player_ClearContext(GameObject_s *obj, i32 mode);
+i32 FUN_005dfb50(struct Obj005dfb50 *obj);
+void SlowWeaponIn(GameObject_s *object);
+void FastWeaponIn(GameObject_s *obj, i32 force_sound);
+void NuMtxSetIdentity(numtx_s *m);
+
+// STUB: LEGOBATMAN 0x0042ffd0
+void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
+  ShockObj *obj = (ShockObj *)go;
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  f32 *frame;
+  f32 temp;
+  f32 dist;
+  ShockObj *target;
+  nuvec_s forward;
+  nuvec_s delta;
+  if (obj->state == 0x7b) {
+    target = obj->target;
+    if (target == 0 || target->state != 0x71) {
+      obj->state = 0xff;
+      return;
+    }
+    temp = obj->timer - FRAMETIME;
+    obj->timer = temp;
+    if (temp <= 0.0f) {
+      obj->state = 0xff;
+    }
+    frame = AnimPlaying((ANIMPACKET_s *)obj->packet, obj->anim, 0, 0);
+    if (frame == 0) {
+      return;
+    }
+    target = obj->target;
+    nuvec_s *hand = (nuvec_s *)FUN_0042fe30((Unk42fe30 *)obj);
+    AddVariableShotDebrisEffectTimed1(
+        *(i32 *)(*(i32 *)((char *)WORLD->p138 + 8) + 0x6f4),
+        (nuvec_s *)(obj->locators + obj->ch->game->locator * 64), 0x1e,
+        FRAMETIME, 0, 0, 0);
+    if ((obj->flags9e4 & 0x40) == 0) {
+      f32 mtx[16];
+      i32 *iv = (i32 *)&forward;
+      iv[0] = g_unk00936c74;
+      iv[1] = g_unk00936c78;
+      iv[2] = g_unk00936c7c;
+      nuvec_s *v = &forward;
+      NuVecRotateY(v, v, obj->facing);
+      NuVecAdd(v, v, &obj->pos80);
+      NuMtxSetIdentity((numtx_s *)mtx);
+      NuMtxTranslate((numtx_s *)mtx, v);
+      obj->rows[0] = *(nuvec_s *)&mtx[0];
+      obj->rows[1] = *(nuvec_s *)&mtx[4];
+      obj->rows[2] = *(nuvec_s *)&mtx[8];
+      obj->rows[3] = *(nuvec_s *)&mtx[12];
+      obj->flags9e4 |= 0x40;
+    } else {
+      if (target != 0 &&
+          *(u8 *)(*(i32 *)((char *)WORLD + 0x2b04) + 0xf3e) != 0) {
+        temp = obj->f988 - FRAMETIME;
+        obj->f988 = temp;
+        if (temp < 0.0f) {
+          obj->f988 = 0.1f;
+          if ((f32)qrand() < g_unk00936d48) {
+            target->flags9e4 |= 1;
+            obj->flags9e4 |= 1;
+            GameCam_NewShake(g_unk0095f624, 1.0f, 0.5f, 1.0f);
+          } else {
+            target->flags9e4 &= ~1;
+            obj->flags9e4 &= ~1;
+          }
+        }
+      }
+      if (obj->timer <= 0.0f) {
+        obj->state = 0xff;
+        AddGameDebris(WORLD->p138, 2, hand);
+        NewBuzz(obj->padh->pad, 0.1f, 0);
+        GameAudio_PlaySfxById(GetSfxId("Joker_Elec_Hand_end"), &obj->pos80,
+                              GameAudio_GetPlrSfxBits(obj), 1);
+        if (target != 0) {
+          if (target->b24c != 0xff) {
+            ObjHitObj((GameObject_s *)obj, (GameObject_s *)target, 2, 0, 0, 1);
+          } else {
+            i32 points;
+            target->flags9e4 &= ~1;
+            FUN_0043de90((GameObject_s *)target, -1, -1, 0, 0.0f, 0, 0, 0.0f);
+            KillGameObject((GameObject_s *)target, 2, 0);
+            points = target->b9da * 100;
+            if (points > 0) {
+              FUN_00636890(&target->pos80, -1, points, 0, 1);
+            }
+          }
+          if ((obj->flags1fc & 0x80) != 0) {
+            GameCam_HitJudder();
+          }
+        } else {
+          AddGameDebris(WORLD->p138, 0x34, hand);
+        }
+      } else {
+        GameAudio_PlaySfxById(GetSfxId("Joker_Elec_Hand_Loop"), &obj->pos80,
+                              GameAudio_GetPlrSfxBits(obj), 1);
+      }
+    }
+    FUN_005e6220((Zap4e0Obj *)obj, (Zap4e0Obj *)target, 3, 1.0f, 0.0f, 0.0f);
+    return;
+  }
+  if (obj->state == 0x71) {
+    target = obj->target;
+    if (target != 0 && (target->flags1fc & 0x1000) != 0 && target->dead == 0 &&
+        target->state == 0x7b && target->target == obj) {
+      return;
+    }
+    obj->state = 0xff;
+    return;
+  }
+  if ((obj->flags1fc & 0x80) == 0) {
+    return;
+  }
+  if (pressed == 0) {
+    return;
+  }
+  if ((obj->ch->game->f150 & 1) == 0) {
+    return;
+  }
+  if (FUN_005cfd10((char *)obj) == 0) {
+    return;
+  }
+  if (obj->model->table[0x117] == 0) {
+    return;
+  }
+  if (obj->b24d == 0) {
+    return;
+  }
+  if (FUN_005cfd10((char *)obj) == 0) {
+    return;
+  }
+  temp = 0.36f;
+  obj->target = 0;
+  obj->p9b0 = 0;
+  NuVecRotateY(&forward, &v001, obj->angle);
+  obj->target = 0;
+  {
+    ShockObj *cand = (ShockObj *)Obj;
+    i32 index;
+    for (index = 0; index < HIGHGAMEOBJECT; index++, cand++) {
+      if ((cand->flags1fc & 0x1000) == 0 || cand->dead != 0 ||
+          (cand->f140c & 0x80000000) != 0 || (cand->ch->flags4 & 0x2000) != 0 ||
+          cand->id == g_unk00936408) {
+        continue;
+      }
+      if (cand->p1158 != 0 && cand->state == 0x3b) {
+        continue;
+      }
+      if (FUN_005dfb50((Obj005dfb50 *)cand) != 0) {
+        continue;
+      }
+      if (cand->f1534 > 0.0f) {
+        continue;
+      }
+      if ((cand->f1410 & 0x4000000) != 0 || cand == obj) {
+        continue;
+      }
+      if (FUN_0042f410((Unk0042f410Obj *)cand) == 0 &&
+          ((obj->flags1fc & 0x80) == 0 || (cand->flags1fc & 1) == 0 ||
+           (cand->flags1fc & 0x1000) == 0 || cand->dead != 0 ||
+           cand->state == 0x17)) {
+        continue;
+      }
+      if (cand->lower.y > obj->pos80.y) {
+        continue;
+      }
+      dist = NuVecDistSqr(&cand->pos80, &obj->pos80, &delta);
+      if (dist < temp && delta.x * forward.x + delta.z * forward.z > 0.0) {
+        temp = dist;
+        obj->target = cand;
+      }
+    }
+  }
+  target = obj->target;
+  if (target == 0) {
+    return;
+  }
+  {
+    u32 level;
+    if (obj->b9da < 0xff && obj->b9df == 1 && (obj->flags1fc & 0x80) != 0) {
+      level = obj->b9da + 1;
+    } else {
+      level = 1;
+    }
+    obj->flags9e4 &= 0xffffffbe;
+    obj->timer = 1.5f;
+    obj->f988 = 0.0f;
+    obj->state = 0x7b;
+    obj->anim = 0x117;
+    obj->b9da = (u8)level;
+    Player_ClearContext((GameObject_s *)target, 1);
+    target->state = 0x71;
+    target->target = obj;
+    target->anim = target->model->table[0x117] != 0 ? 0x117 : 5;
+    target->flags9e4 &= ~1;
+    target->b9da = (u8)level;
+    FUN_005d52f0(0x1c0);
+  }
+  if ((obj->f130c & 0x80000) != 0 && obj->b131d == 0 && obj->state != 6 &&
+      obj->state != 7) {
+    if (obj->b24d != 0 && obj->padh->f28 == 0.0f &&
+        obj->model->table[obj->weapon_anim] != 0) {
+      if (obj->state == -1 || (CInfo[obj->state].flags & 4) != 0) {
+        SlowWeaponIn((GameObject_s *)obj);
+        return;
+      }
+    }
+    FastWeaponIn((GameObject_s *)obj, 1);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00430970
 void FUN_00430970(Unk430970Obj *obj) {

@@ -213,6 +213,7 @@ class SceneInstance : public SceneObject, public CSListLink<SceneInstance> {
 public:
   SceneInstance();
   const char *GetName() const;
+  void SetName(const char *value);
   __declspec(align(16)) VuMtx initial_transform; // 0x40
   VuMtx current_transform;                       // 0x80
   i32 visibility;                                // 0xc0
@@ -300,6 +301,7 @@ public:
   virtual void Unk4c();
   virtual void ResetSlot(i32 index);
   void ClearScene();
+  i32 GetObjectTotal() const;
   void LoadSlot(u32 slot);
   void Initialise();
 
@@ -337,6 +339,9 @@ SceneInstance::SceneInstance() {
 const char *SceneInstance::GetName() const {
   return name.data != NULL ? name.data + 1 : NULL;
 }
+
+// FUNCTION: LEGOBATMAN 0x0079e4a0
+void SceneInstance::SetName(const char *value) { name.Assign(value); }
 
 // FUNCTION: LEGOBATMAN 0x0079e4c0
 void SceneObjectHelper::ClearScene() {
@@ -483,6 +488,11 @@ void SceneObjectHelper::ResetSlot(i32 index) {
   }
   slots_1c[index] = 0;
   slots_9c[index] = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0079e8e0
+i32 SceneObjectHelper::GetObjectTotal() const {
+  return owned.count + unknown_11c[0];
 }
 
 // FUNCTION: LEGOBATMAN 0x0079eac0
@@ -864,6 +874,7 @@ struct SplineHelper : public EdClassInterface { // size 0x20
   u32 unknown_1c;
 
   void SerialiseObject(EdStream &stream, void *object);
+  i32 GetObjectCount() const;
   void LoadSceneSplines(u32 slot);
   void ClearLevel(i32 level);
   void GeneratePoints(i32 a, i32 b);
@@ -1357,6 +1368,9 @@ void SplineHelper::SerialiseObject(EdStream &stream, void *object) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0079fd50
+i32 SplineHelper::GetObjectCount() const { return objects.count; }
+
 // GLOBAL: LEGOBATMAN 0x02a1260c
 extern i32 g_unk02a1260c;
 
@@ -1672,6 +1686,9 @@ public:
 
 // Emits LevelEditor's vtable in this TU (the real constructor is not located).
 LevelEditor::LevelEditor() {}
+
+// FUNCTION: LEGOBATMAN 0x007a0ea0
+const char *LevelEditor::GetName() { return "LevelEditor"; }
 
 // SYNTHETIC: LEGOBATMAN 0x007a0eb0 LevelEditor::`scalar deleting destructor'
 

@@ -229,7 +229,7 @@ u32 FUN_0062eed0(SMObjView2_s *obj) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0062ef40
+// FUNCTION: LEGOBATMAN 0x0062ef40
 static i32 SpecialMove_AnimFlag2(SMObjView_s *obj) {
   if (LEGOCONTEXT_SPECIALMOVE != -1 && obj != 0 &&
       obj->b9db == LEGOCONTEXT_SPECIALMOVE) {
@@ -1057,4 +1057,233 @@ void FUN_00630320(char *obj) {
   }
   if (*(i8 *)(other + 0x9db) == g_unk00960528)
     *(u16 *)(obj + 0x5a) = *(u16 *)(other + 0x5a) + 0x8000;
+}
+
+struct BlowupTarget_s;
+typedef struct CONTEXTOPPONENT_s {
+  GameObject_s *object;
+  BlowupTarget_s *blowup;
+  u32 pad08[2];
+} CONTEXTOPPONENT;
+void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
+                    i32 gizmo_first, CONTEXTOPPONENT *ctx, u32 flags);
+void FastWeaponOut(GameObject_s *obj, i32 force_sound);
+void FUN_005a2f40(GameObject_s *object);
+void FUN_005a2fb0(GameObject_s *object);
+// GLOBAL: LEGOBATMAN 0x0095f728
+extern u32 g_unk0095f728;
+// GLOBAL: LEGOBATMAN 0x0095f72c
+extern u32 g_unk0095f72c;
+// GLOBAL: LEGOBATMAN 0x0095f730
+extern u32 g_unk0095f730;
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+// GLOBAL: LEGOBATMAN 0x00960578
+extern i32 g_unk00960578;
+// GLOBAL: LEGOBATMAN 0x00965608
+extern f32 g_unk00965608;
+// GLOBAL: LEGOBATMAN 0x00965614
+extern f32 g_unk00965614;
+// GLOBAL: LEGOBATMAN 0x00850fb4
+extern f32 g_unk00850fb4;
+extern i32 g_unk0096052c;
+
+// STUB: LEGOBATMAN 0x00630910
+void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
+  i32 has_flag = 0;
+  CONTEXTOPPONENT ctx;
+  f32 *fp;
+  f32 step;
+  f32 frame;
+  char *move;
+  u32 m1, m2, m3;
+  WorldInfo_CurrentlyActive();
+  m1 = g_unk0095f72c;
+  m3 = g_unk0095f730;
+  m2 = g_unk0095f728;
+  ctx.object = 0;
+  ctx.blowup = 0;
+  ctx.pad08[0] = 0;
+  ctx.pad08[1] = 0;
+  m3 &= mask;
+  m1 &= mask;
+  m2 &= mask;
+  if (obj == 0)
+    return;
+  if (g_unk00960528 != -1 && *(i8 *)(obj + 0x9db) == g_unk00960528 &&
+      *(i8 *)(obj + 0x9de) != -1) {
+    move = (char *)SpecialMoves + *(i8 *)(obj + 0x9de) * 0x9c;
+    if (!(*(u32 *)(obj + 0x9e4) & 0x200) && *(i32 *)(obj + 0x9a8) == 0) {
+      if (*(u8 *)(obj + 0x1310) & 1)
+        FastWeaponOut((GameObject_s *)obj, 1);
+      *(i8 *)(obj + 0x9db) = -1;
+      if (dt != 0.0f)
+        *(f32 *)(obj + 0x1204) = 0.0f;
+      return;
+    }
+    fp = FUN_0062ef90((SMObj0062ef90 *)obj);
+    if (fp == 0)
+      return;
+    if (SpecialMove_AnimFlag2((SMObjView_s *)obj))
+      has_flag = 1;
+    {
+      f32 d = FUN_0062f230(obj);
+      step = FRAMETIME * 30.0 * *fp * d;
+    }
+    if (*(u8 *)(obj + 0x9d6) == 0 && *(f32 *)(move + 0x90) <= step) {
+      if (m1)
+        *(u8 *)(obj + 0x9d6) = 1;
+      else if (m3)
+        *(u8 *)(obj + 0x9d6) = 2;
+      else if (m2)
+        *(u8 *)(obj + 0x9d6) = 3;
+    }
+    if (!(*(u32 *)(obj + 0x9e4) & 0x40000000)) {
+      frame = AnimListFrame(*(CHARACTERMODEL_s **)(obj + 0x50),
+                            *(i16 *)(obj + 0x9d0), 3);
+      if (frame >= 1.0f && frame <= *fp)
+        *(u32 *)(obj + 0x9e4) |= 0x40000000;
+    }
+    if (!(*(u8 *)(obj + 0x9e4) & 0x40)) {
+      frame = AnimListFrame(*(CHARACTERMODEL_s **)(obj + 0x50),
+                            *(i16 *)(obj + 0x9d0), 0);
+      if (frame > 0.0f && frame <= step) {
+        void *anim = ((void **)*(char **)(*(char **)(obj + 0x50) +
+                                          8))[*(i16 *)(obj + 0x9d0)];
+        if (anim != 0) {
+          *(u32 *)(obj + 0x9e4) |= 0x40;
+          *(u8 *)(obj + 0x1327) = *((u8 *)anim + 0xa);
+          *(u32 *)(obj + 0x1310) |= 0x800;
+        }
+      }
+    }
+    *(f32 *)(obj + 0x98c) -= FRAMETIME;
+    {
+      i32 span = *(i32 *)(move + 0x88);
+      u32 angle;
+      if (span != 0) {
+        i32 lo = *(u8 *)(move + 0x82);
+        i32 hi = *(u8 *)(move + 0x83);
+        if (*fp < (f32)lo) {
+          angle = lo;
+        } else {
+          f32 slope = (f32)(span / (hi - lo));
+          f32 x = (f32)hi < *fp ? (f32)hi : *fp;
+          f32 t = (f32)lo - x;
+          u16 old = *(u16 *)(obj + 0x9ce);
+          *(u16 *)(obj + 0x5a) = (u16)((f32)old + t * slope);
+          angle = old;
+        }
+      } else {
+        angle = *(u16 *)(obj + 0x5a);
+      }
+      *(u32 *)(obj + 0x97c) = *(u32 *)(obj + 0x80);
+      *(u32 *)(obj + 0x980) = *(u32 *)(obj + 0x84);
+      *(u32 *)(obj + 0x984) = *(u32 *)(obj + 0x88);
+      *(u16 *)(obj + 0x9ce) = (u16)angle;
+    }
+    if (FUN_0062eed0((SMObjView2_s *)obj) &&
+        0.0f < *(f32 *)(*(char **)(obj + 0x112c) + 0x28))
+      *(u32 *)(obj + 0x9e4) |= 0x400;
+    else
+      *(u32 *)(obj + 0x9e4) &= ~0x400u;
+    if (0.0f < *(f32 *)(obj + 0x98c) &&
+        (has_flag == 0 || *(u8 *)(obj + 0x9d6) == 0))
+      return;
+    if (*(i8 *)(move + 0x98) != -1 && *(i32 *)(obj + 0x9a8) != 0) {
+      u8 phase = *(u8 *)(obj + 0x9d6);
+      i32 type = phase == 1 ? 0 : ((phase != 2 ? 0x200 : 0) + 0x200);
+      i32 next = FUN_0062f510(obj, *(char **)(obj + 0x9a8), type,
+                              *(i8 *)(move + 0x98) + 1);
+      if (next != -1 && ((void **)*(char **)(*(char **)(obj + 0x50) + 0xc))[*(
+                            i16 *)((char *)SpecialMoves + next * 0x9c)] != 0) {
+        FUN_0062f750(obj, *(char **)(obj + 0x9a8), next, 0);
+      } else {
+        i32 m;
+        if (has_flag)
+          FUN_0062fc50(obj);
+        m = *(i8 *)(obj + 0x9de);
+        *(i8 *)(obj + 0x9db) = -1;
+        if (m != -1 && (*(u8 *)((char *)SpecialMoves + m * 0x9c + 0x74) & 8)) {
+          char *other = *(char **)(obj + 0x9a8);
+          if (other != 0 && (*(u8 *)(other + 0x1fc) & 0x80))
+            FUN_005a2fb0((GameObject_s *)obj);
+          FUN_005a2f40((GameObject_s *)obj);
+        }
+      }
+    } else {
+      i32 m = *(i8 *)(obj + 0x9de);
+      *(i8 *)(obj + 0x9db) = -1;
+      if (m != -1 && (*(u8 *)((char *)SpecialMoves + m * 0x9c + 0x74) & 8)) {
+        char *other = *(char **)(obj + 0x9a8);
+        if (other != 0 && (*(u8 *)(other + 0x1fc) & 0x80))
+          FUN_005a2fb0((GameObject_s *)obj);
+        FUN_005a2f40((GameObject_s *)obj);
+      }
+    }
+    if (*(i8 *)(obj + 0x9db) == -1) {
+      if (*(u8 *)(obj + 0x1310) & 1)
+        FastWeaponOut((GameObject_s *)obj, 1);
+      if (dt != 0.0f)
+        *(f32 *)(obj + 0x1204) = 0.0f;
+    }
+    return;
+  }
+  if (!(*(u8 *)(obj + 0x1fc) & 0x80))
+    return;
+  if (dt != 0.0f && 0.0f < *(f32 *)(obj + 0x1204)) {
+    *(f32 *)(obj + 0x1204) -= FRAMETIME;
+    return;
+  }
+  if (*(u8 *)(obj + 0x24d) == 0 || *(i8 *)(obj + 0x9db) != -1)
+    return;
+  {
+    i32 idx = -1;
+    i32 anim = mask;
+    char *target;
+    if (m3) {
+      nuvec_s rot;
+      NuVecRotateY(&rot, &v001, *(u16 *)(obj + 0x246));
+    }
+    SelectOpponent((GameObject_s *)obj, g_unk00965614, g_unk00965608, 1,
+                   *(u8 *)(obj + 0x1420) == 5, &ctx, 3);
+    target = (char *)ctx.object;
+    if (target == 0)
+      return;
+    if (*(i8 *)(target + 0x9db) == g_unk0096052c)
+      return;
+    if (g_unk00960578 != -1) {
+      if (*(i8 *)(target + 0x9db) == g_unk00960578)
+        return;
+      if (*(u32 *)(target + 0x1418) & 0x4000)
+        return;
+    }
+    if (m1) {
+      idx = FUN_0062f510(obj, target, 0, 0);
+      if (idx != -1)
+        anim = FUN_0062f130(idx);
+    }
+    if (idx == -1 && m3) {
+      idx = FUN_0062f510(obj, target, 0x200, 0);
+      if (idx == -1)
+        return;
+      anim = FUN_0062f130(idx);
+    }
+    if (idx == -1)
+      return;
+    if (((void **)*(char **)(*(char **)(obj + 0x50) + 0xc))[anim] == 0)
+      return;
+    {
+      f32 dur = AnimDuration(*(i16 *)(obj + 0x15b0), anim, 0.0f, 0.0f, 0);
+      f32 r = (f64)dur / FUN_0062f230(obj);
+      if (!(r > g_unk00850fb4))
+        return;
+    }
+    if (!(*(u8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x14c) & 0x80))
+      ResetAnimPacket(obj + 8, -1);
+    if (!(*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) &
+          0x20000))
+      FUN_005a0200(obj);
+    FUN_0062f750(obj, target, idx, 1);
+  }
 }

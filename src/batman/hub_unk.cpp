@@ -2768,8 +2768,16 @@ extern f32 g_unk00acb6ac;
 extern f32 g_unk00acb6a4;
 // GLOBAL: LEGOBATMAN 0x00963898
 extern i32 last_hub_area;
+// FUNCTION: LEGOBATMAN 0x00492720
 static void FUN_00492720(nuvec_s *m, i32 a) {
-  NuMtxSetRotationYInline((f32 *)m, a);
+  f32 *p = (f32 *)m;
+  f32 c = NuCosApprox(a);
+  f32 s = NuSinApprox(a);
+  p[0] = c;
+  p[1] = 0.0f;
+  p[2] = -s;
+  NuVec4Set(p + 4, 0.0f, 1.0f, 0.0f, p[7]);
+  NuVec4Set(p + 8, s, 0.0f, c, p[11]);
 }
 
 // GLOBAL: LEGOBATMAN 0x00936940

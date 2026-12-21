@@ -949,3 +949,362 @@ f32 GizDig_GetSpeed(DigObjView *obj) {
     return 3.0f;
   return g_unk00aced18 + 1.0;
 }
+
+struct Unk63c990World {
+  char pad0[0x138];
+  void *debris;      // 0x138
+  void *part_debris; // 0x13c
+};
+struct Unk63ca10Pad {
+  void *pad;   // 0x00
+  u32 held;    // 0x04
+  u32 pressed; // 0x08
+};
+struct Unk63ca10Target {
+  char pad0[0x10];
+  nuvec_s pos; // 0x10
+  char pad1[0x70 - 0x1c];
+  u16 w70;
+  u16 mode; // 0x72
+  u16 w74;
+  u16 w76;
+  char pad2[0x9c - 0x78];
+  u32 d9c;
+};
+struct Unk63ca10Model {
+  char pad0[0xc];
+  i32 *anims; // 0x0c
+};
+struct Unk63ca10Info {
+  char pad0[4];
+  u32 flags; // 0x04
+};
+struct Unk63ca10Obj {
+  char pad0[8];
+  u8 packet[0x40 - 8]; // 0x08
+  char pad1[0x48 - 0x40];
+  u8 f48; // 0x48
+  char pad2[0x50 - 0x49];
+  Unk63ca10Model *model; // 0x50
+  Unk63ca10Info *info;   // 0x54
+  char pad3[0x80 - 0x58];
+  nuvec_s pos80; // 0x80
+  char pad4[0x19c - 0x8c];
+  nuvec_s pos19c; // 0x19c
+  char pad5[0x1fc - 0x1a8];
+  u8 f1fc; // 0x1fc
+  char pad6[0x246 - 0x1fd];
+  u16 angle; // 0x246
+  char pad7[0x24d - 0x248];
+  u8 b24d; // 0x24d
+  char pad8[0x98c - 0x24e];
+  f32 f98c; // 0x98c
+  char pad9[0x9bc - 0x990];
+  Unk63ca10Target *target; // 0x9bc
+  char pad10[0x9c4 - 0x9c0];
+  i32 d9c4; // 0x9c4
+  char pad11[0x9d0 - 0x9c8];
+  i16 s9d0; // 0x9d0
+  char pad12[0x9d9 - 0x9d2];
+  u8 b9d9; // 0x9d9
+  u8 b9da;
+  i8 b9db; // 0x9db
+  char pad13[0x9e4 - 0x9dc];
+  u32 d9e4; // 0x9e4
+  char pad14[0xb64 - 0x9e8];
+  i32 db64; // 0xb64
+  char pad15[0xb82 - 0xb68];
+  u8 bb82; // 0xb82
+  char pad16[0x112c - 0xb83];
+  Unk63ca10Pad *pad; // 0x112c
+  char pad17[0x130c - 0x1130];
+  u32 d130c; // 0x130c
+  char pad18[0x1418 - 0x1310];
+  u32 d1418; // 0x1418
+  char pad19[0x15b0 - 0x141c];
+  i16 s15b0; // 0x15b0
+};
+
+// GLOBAL: LEGOBATMAN 0x00965710
+extern nuvec_s g_unk00965710;
+// GLOBAL: LEGOBATMAN 0x0095f730
+extern u32 g_unk0095f730;
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *GameCam;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 g_unk00a95fe0;
+// GLOBAL: LEGOBATMAN 0x0096570c
+extern f32 g_unk0096570c;
+// GLOBAL: LEGOBATMAN 0x009656d4
+extern f32 g_unk009656d4;
+// GLOBAL: LEGOBATMAN 0x00966638
+extern i32 g_unk00966638;
+// GLOBAL: LEGOBATMAN 0x009622f4
+extern i32 g_unk009622f4;
+// GLOBAL: LEGOBATMAN 0x00961948
+extern i16 g_unk00961948;
+// GLOBAL: LEGOBATMAN 0x00960df0
+extern i32 g_unk00960df0;
+// GLOBAL: LEGOBATMAN 0x00960df4
+extern i32 g_unk00960df4;
+
+struct CHARACTERMODEL_s;
+struct ANIMPACKET_s;
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+void AddPartDebris(void *sys, i32 index, nuvec_s *position);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+void PlayGruntSfx(GameObject_s *object);
+extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
+unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
+u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
+void GameCam_HitJudder(void);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+void FUN_005d52f0(i32 id);
+i32 FUN_005cfd10(char *obj);
+i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
+struct Unk0062bf50;
+bool IsUnk0062bf50Clear(Unk0062bf50 *p);
+void FUN_0062c880(char *obj, i32 item, i32 flag);
+struct Unk0062c3c0Obj;
+struct Unk0062c3c0Target;
+Unk0062c3c0Target *FUN_0062c3c0(Unk0062c3c0Obj *o);
+
+// FUNCTION: LEGOBATMAN 0x0063c990
+static void FUN_0063c990(Unk63ca10Obj *o, i32 debris, i32 part) {
+  nuvec_s v;
+  NuVecRotateY(&v, &g_unk00965710, o->angle);
+  NuVecAdd(&v, &v, &o->pos19c);
+  if (debris != -1) {
+    AddGameDebris(((Unk63c990World *)g_unk00960894)->debris, debris, &v);
+  }
+  if (part != -1) {
+    AddPartDebris(((Unk63c990World *)g_unk00960894)->part_debris, part, &v);
+  }
+}
+
+// STUB: LEGOBATMAN 0x0063ca10
+void FUN_0063ca10(Unk63ca10Obj *o) {
+  u32 held = o->pad->held & g_unk0095f730;
+  i32 anim_hit = 0;
+  u32 pressed = o->pad->pressed & g_unk0095f730;
+  f32 speed;
+  f32 dur;
+  u64 mask;
+  u32 b;
+  if (g_unk009604cc == -1 || (o->info->flags & 0x2010)) {
+    return;
+  }
+  b = (o->d1418 >> 0x13) & 1;
+  o->d1418 &= ~0x80000;
+  if (o->b9db == g_unk009604cc) {
+    Unk63ca10Target *p = o->target;
+    if (p->mode == 1) {
+      GameAudio_PlaySfx(0xa0, &o->pos80, 0, 0);
+      if (ParticlesPerSecond(5.0f, g_unk00a95fe0) > 0) {
+        NewBuzzFrames((nupad_s *)o->pad->pad, 1, 0);
+      }
+    } else if (p->mode == 0) {
+      if (o->model->anims[o->s9d0] != 0 &&
+          AnimListFrame((CHARACTERMODEL_s *)o->model, o->s9d0, 1) > 0.0f &&
+          AnimPlaying((ANIMPACKET_s *)o->packet, o->s9d0, 1, 0) != NULL) {
+        anim_hit = 1;
+        if (o->f48 & 1) {
+          GameAudio_PlaySfx(0x9b, &o->pos19c, 0, 0);
+          NewBuzzFrames((nupad_s *)o->pad->pad, 2, 0);
+          FUN_0063c990(o, g_unk00966638, -1);
+        }
+        if (o->f48 & 2) {
+          GameAudio_PlaySfx(0x9c, &o->pos19c, 0, 0);
+          PlayGruntSfx((GameObject_s *)o);
+          NewBuzzFrames((nupad_s *)o->pad->pad, 1, 0);
+          FUN_0063c990(o, -1, g_unk009622f4);
+        }
+      }
+    }
+    speed = GizDig_GetSpeed((DigObjView *)o);
+    dur = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1) / speed;
+    if (o->target->mode == 1) {
+      mask = 0x20;
+    } else if (o->target->mode == 0) {
+      mask = 0x10;
+    } else {
+      o->b9db = -1;
+      GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+      return;
+    }
+    if ((PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & mask) == 0) {
+      o->b9db = -1;
+      GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+      return;
+    }
+    if (Unk_005f40d0((u8 *)o, mask, 0, 1, 0) == NULL) {
+      o->b9db = -1;
+      GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+      return;
+    }
+    p = o->target;
+    if (p->w76 >= p->w74) {
+      GameCam_HitJudder();
+      GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+      GameAudio_PlaySfx(0x4d, &o->target->pos, 0, 0);
+      NewBuzzFrames((nupad_s *)o->pad->pad, 2, 0);
+      o->b9db = -1;
+      o->target->w70 = 1;
+      if (o->f1fc & 0x80) {
+        FUN_005d52f0(o->target->mode == 1 ? g_unk00960df4 : g_unk00960df0);
+      }
+      return;
+    }
+    if (p != NULL) {
+      f32 t;
+      u8 f = o->b9d9;
+      if (!(f & 1)) {
+        o->f98c = dur;
+      }
+      o->b9d9 = f | 1;
+      t = o->f98c - g_unk00a95fe0;
+      o->f98c = t;
+      if (anim_hit) {
+        if (o->f48 & 2) {
+          p->w76 += 1;
+        }
+      } else if (t < 0.0f) {
+        p->w76 += 1;
+      }
+      if (o->f98c < 0.0f) {
+        o->b9d9 &= ~1;
+        if (!(o->b9d9 & 2) && !held) {
+          o->b9db = -1;
+          GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+        } else {
+          o->b9d9 &= ~2;
+          o->f98c = 0.0f;
+          if (o->target->mode == 1) {
+            FUN_0063c870((Unk63c870Obj *)o);
+          }
+        }
+        if (pressed && o->f98c < g_unk0096570c) {
+          o->b9d9 |= 2;
+        }
+      }
+      if (held) {
+        g_unk00aced18 = g_unk00aced18 - 0.02;
+        if (g_unk00aced18 < 0.0f) {
+          g_unk00aced18 = 0.0f;
+        }
+        g_unk009656d4 = 2.0f;
+      } else {
+        g_unk009656d4 = g_unk009656d4 - 0.4;
+        g_unk00aced18 = g_unk009656d4;
+        if (!(g_unk009656d4 > 0.0f)) {
+          g_unk00aced18 = 0.0f;
+        }
+      }
+      if ((o->pad->pressed & g_unk0095f730) && o->f98c < g_unk0096570c) {
+        o->b9d9 |= 2;
+      }
+    }
+    return;
+  }
+  if (o->b24d == 0) {
+    return;
+  }
+  {
+    i32 has_a = 0;
+    i32 has_b = 0;
+    i32 sel;
+    Unk63ca10Target *tg = NULL;
+    if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x10) {
+      has_a = 1;
+    }
+    if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x20) {
+      has_b = 1;
+    }
+    if (has_a) {
+      sel = has_b ? 2 : 0;
+    } else if (has_b) {
+      sel = 1;
+    } else {
+      return;
+    }
+    if (IsUnk0062bf50Clear((Unk0062bf50 *)o)) {
+      void *r = FUN_0063b970((Unk0063b970Obj *)o,
+                             (Unk0063b970Ctx *)g_unk00960894, 1, sel);
+      if (r != NULL) {
+        FUN_0062c880((char *)o, (i32)r, 0x1e);
+      }
+    }
+    if (o->db64 != 0 && o->bb82 == 0x1e) {
+      tg = (Unk63ca10Target *)FUN_0062c3c0((Unk0062c3c0Obj *)o);
+    }
+    if (Unk_objInNetWaitContext004019ba(o, g_unk009604cc)) {
+      f32 t = o->f98c - g_unk00a95fe0;
+      o->f98c = t;
+      if (!(0.0f < t)) {
+        o->b9db = -1;
+        o->d9c4 = 0;
+      }
+    }
+    if (tg == NULL) {
+      return;
+    }
+    if (tg->w76 >= tg->w74) {
+      tg->w70 = 1;
+    }
+    o->d1418 |= 0x80000;
+    if (!b) {
+      if (tg->mode == 0) {
+        Unk_005f40d0((u8 *)o, 0x10, 0, 1, 0);
+      } else if (tg->mode == 1) {
+        Unk_005f40d0((u8 *)o, 0x20, 0, 1, 0);
+      }
+    }
+    if (o->f1fc & 0x80) {
+      if (FUN_005cfd10((char *)o) == 0 &&
+          !Unk_objInNetWaitContext004019ba(o, g_unk009604cc)) {
+        return;
+      }
+      tg->d9c |= 0x200000;
+      if (!pressed) {
+        if (!Unk_objInNetWaitContext004019ba(o, g_unk009604cc)) {
+          return;
+        }
+        if (!held) {
+          return;
+        }
+      }
+      if (tg->mode == 0) {
+        if (Unk_005f40d0((u8 *)o, 0x10, 0, 1, 1) == NULL) {
+          return;
+        }
+      } else if (tg->mode == 1) {
+        if (Unk_005f40d0((u8 *)o, 0x20, 0, 1, 1) == NULL) {
+          return;
+        }
+      }
+      if (tg->mode == 0) {
+        o->b9db = (i8)g_unk009604cc;
+        o->s9d0 = g_unk00961948;
+      } else if (tg->mode == 1) {
+        o->b9db = (i8)g_unk009604cc;
+        FUN_0063c870((Unk63c870Obj *)o);
+      } else {
+        o->target->d9c &= ~0x200000;
+      }
+      if (o->b9db == g_unk009604cc) {
+        o->d130c &= ~0x10000;
+        o->d9e4 &= ~0x40;
+        o->target = tg;
+        o->b9da = 0;
+        o->b9d9 = 0;
+        GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+      }
+    }
+  }
+}

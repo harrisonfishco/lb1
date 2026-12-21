@@ -287,6 +287,45 @@ void MenuDrawOptions(MENU *menu) {
   GameDrawMenuEntry(menu, text);
 }
 
+struct Unk004b2d90Opts {
+  char pad0[0xc];
+  u8 flag; // 0xc
+};
+// GLOBAL: LEGOBATMAN 0x00ab0578
+extern Unk004b2d90Opts *g_unk00ab0578;
+// GLOBAL: LEGOBATMAN 0x009cae6c
+extern f32 g_unk009cae6c;
+// GLOBAL: LEGOBATMAN 0x009cae70
+extern f32 g_unk009cae70;
+// GLOBAL: LEGOBATMAN 0x00941074
+extern f32 g_unk00941074;
+// GLOBAL: LEGOBATMAN 0x00941078
+extern f32 g_unk00941078;
+// GLOBAL: LEGOBATMAN 0x009cadec
+extern f32 g_unk009cadec;
+// GLOBAL: LEGOBATMAN 0x009ca25c
+extern f32 g_unk009ca25c;
+// GLOBAL: LEGOBATMAN 0x009ca260
+extern f32 g_unk009ca260;
+// GLOBAL: LEGOBATMAN 0x009cd85c
+extern i16 g_unk009cd85c;
+
+// FUNCTION: LEGOBATMAN 0x004b2d90
+void FUN_004b2d90(void) {
+  f32 v[3]; // v[2] pulse, v[0] and v[1] the two screen offsets
+  v[2] =
+      NuSinApprox((i32)(NuFmod(g_unk00a95ff8, 0.25f) * 4.0 * 65536.0)) * 0.25 +
+      0.75;
+  v[0] = (g_unk00ab0578 != 0 && g_unk00ab0578->flag != 0) ? g_unk009cae70
+                                                          : g_unk009cae6c;
+  v[1] = (g_unk00ab0578 != 0 && g_unk00ab0578->flag != 0) ? g_unk00941078
+                                                          : g_unk00941074;
+  SmartTextEx(
+      TTab[g_unk009cd85c], v[1], v[0], 1.0f, 0.6f, 0.6f, 0.6f, 0, 0xff, 0xff,
+      0xff, 1.0f, 1, 0, 0,
+      (u32)(i64)(g_unk009cadec * 128.0 * v[2] * g_unk009ca25c * g_unk009ca260));
+}
+
 // from saga-pc legogame/menu.cpp
 // FUNCTION: LEGOBATMAN 0x004b2ee0
 void MenuEnterNewGame(MENU *menu) {

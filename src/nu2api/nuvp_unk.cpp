@@ -1303,3 +1303,122 @@ u8 _AddCurvePoint(f32 *a, f32 *acc, u8 draw, f32 *c, f32 w, f32 h, i32 flag,
   }
   return 1;
 }
+
+struct CurveV4 {
+  f32 x, y, z, w;
+};
+extern "C" void NuVec4MtxTransformVU0(CurveV4 *out, CurveV4 *in, void *m);
+void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
+// GLOBAL: LEGOBATMAN 0x009a7050
+extern u8 g_unk009a7050[64];
+// GLOBAL: LEGOBATMAN 0x009a1e40
+extern i32 g_unk009a1e40;
+// GLOBAL: LEGOBATMAN 0x0085cae0
+extern f32 g_unk0085cae0;
+// GLOBAL: LEGOBATMAN 0x00851130
+extern f64 g_unk00851130;
+// GLOBAL: LEGOBATMAN 0x00851018
+extern f64 g_unk00851018;
+// GLOBAL: LEGOBATMAN 0x00b0bab4
+extern i32 g_unk00b0bab4[];
+void FUN_006ef210(void);
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+
+// Projects a point to screen space; w keeps the view depth.
+static __forceinline void CurveProject(CurveV4 *dst, f32 x, f32 y, f32 z) {
+  CurveV4 in;
+  in.x = x;
+  in.y = y;
+  in.z = z;
+  in.w = 1.0f;
+  NuVec4MtxTransformVU0(dst, &in, g_unk009a7050);
+  u32 bits = *(u32 *)&dst->w & 0x7fffffff;
+  f32 aw = *(f32 *)&bits;
+  f32 inv = (aw == 0.0f) ? 0.0f : 1.0f / aw;
+  NuVecScale((nuvec_s *)dst, (nuvec_s *)dst, inv);
+}
+
+static __forceinline f32 CurveDist(CurveV4 *a, CurveV4 *b) {
+  f32 dx = b->z - a->z;
+  f32 dy = b->y - a->y;
+  f32 dz = b->z - a->z;
+  return NuFsqrt(dx * dx + dy * dy + dz * dz);
+}
+
+// The ribbon builder _AddCurvePoint is only a stub, so its call shape here
+// follows the original argument order but not its register convention.
+// STUB: LEGOBATMAN 0x0071e890
+extern "C" void NuRndrCurve(f32 *pts, i32 count, i32 sub, f32 width, f32 h,
+                            void *material, u32 colour, f32 maxd) {
+  if (!(0.0f < maxd))
+    maxd = g_unk0085cae0;
+  g_unk029dcd40++;
+  FUN_006ef3d0(1);
+  width = width / (f32)(g_unk009a1e40 >> 1);
+  FUN_006f5b20(12, 7, material);
+  PrimVtx_s *out = 0;
+  f32 acc = 0.0f;
+  CurveV4 P0, M, prev, cur, A, B;
+  CurveProject(&P0, pts[0], pts[1], pts[2]);
+  f64 half = g_unk00851018;
+  CurveProject(&M, (f32)((pts[4] - pts[0]) * half + pts[0]),
+               (f32)((pts[5] - pts[1]) * half + pts[1]),
+               (f32)((pts[6] - pts[2]) * half + pts[2]));
+  f32 len = CurveDist(&P0, &M);
+  u8 r = _AddCurvePoint((f32 *)&P0, &acc, 0, (f32 *)&M, width, h, 0, len,
+                        colour, 0.0f, maxd, &out);
+  i32 cnt = r ? 6 : 0;
+  f32 dist = len + (f32)g_unk00851130;
+  f32 step = 1.0f / (f32)sub;
+  prev = P0;
+  f32 *p = pts + 5;
+  for (i32 k = count - 2; k > 1 - 1 && count - 1 > 1; k--, p += 4) {
+    CurveProject(&A, p[-1], p[0], p[1]);
+    CurveProject(&B, (f32)((p[3] - p[-1]) * half + p[-1]),
+                 (f32)((p[4] - p[0]) * half + p[0]),
+                 (f32)((p[5] - p[1]) * half + p[1]));
+    f32 seglen = CurveDist(&A, &B) / step;
+    f32 u = 1.0f - step;
+    for (i32 j = sub; j > 0; j--) {
+      f32 v = 1.0f - u;
+      f32 w0 = u * u;
+      f32 w2 = v * v;
+      f32 w1 = u * v * 2.0f;
+      cur.x = prev.x * w0 + A.x * w1 + B.x * w2;
+      cur.y = prev.y * w0 + A.y * w1 + B.y * w2;
+      cur.z = prev.z * w0 + A.z * w1 + B.z * w2;
+      cur.w = prev.w * w0 + A.w * w1 + B.w * w2;
+      r = _AddCurvePoint((f32 *)&cur, &acc, r, (f32 *)&prev, width, h, 0, dist,
+                         colour, 0.0f, maxd, &out);
+      if (r)
+        cnt += 6;
+      dist += seglen;
+      u -= step;
+      prev = cur;
+    }
+    prev = B;
+  }
+  CurveProject(&cur, pts[count * 4 - 4], pts[count * 4 - 3],
+               pts[count * 4 - 2]);
+  CurveDist(&prev, &cur);
+  r = _AddCurvePoint((f32 *)&cur, &acc, r, (f32 *)&prev, width, h, 1, dist,
+                     colour, 0.0f, maxd, &out);
+  if (r)
+    cnt += 6;
+  if (cnt == 0) {
+    for (i32 i = 0; i < 3; i++) {
+      if (g_unk029dcc13)
+        *(u32 *)&g_unk029dcd34->vertex_ptr->c = 0;
+      else
+        *(u32 *)&g_unk029dcd34->vertex_ptr->c = 0;
+      g_unk029dcd34->vertex_ptr->u = 0.0f;
+      g_unk029dcd34->vertex_ptr->v = 0.0f;
+      NuPrim2DAddXYZ(0.0f, 0.0f, 0.0f);
+    }
+  }
+  FUN_006ef210();
+  i32 n = g_unk029dcd40;
+  i32 mode = g_unk00b0bab4[n];
+  g_unk029dcd40 = n - 1;
+  FUN_006ef3d0(mode);
+}

@@ -172,10 +172,74 @@ void EdStream::SetMemoryBuffer(MemoryBuffer *buffer) { memory_buffer = buffer; }
 
 // SYNTHETIC: LEGOBATMAN 0x00795e80 EdStream::`scalar deleting destructor'
 
+// EdStream's destructor body (sets the vptr only), as emitted for two
+// derived-class destructors.
+struct Unk_EdStreamDtorA : EdStream {
+  ~Unk_EdStreamDtorA();
+};
+struct Unk_EdStreamDtorB : EdStream {
+  ~Unk_EdStreamDtorB();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795ed0
+Unk_EdStreamDtorA::~Unk_EdStreamDtorA() {}
+
+// FUNCTION: LEGOBATMAN 0x00795ef0
+Unk_EdStreamDtorB::~Unk_EdStreamDtorB() {}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00795f20
 i32 EdStream::HasFlags(i32 mask) { return (flags & mask) != 0; }
+
+// Empty virtual bodies of the BaseEditor vtable (0x90aca8), as members of a
+// local struct.
+struct Unk_BaseEditorBodies {
+  const char *GetName();
+  i32 ReadBlock(i32);
+  void V4(i32);
+  void V5(i32);
+  void V6(i32);
+  void V7(i32);
+  void Flush();
+  void Enter();
+  void Exit();
+  void V11(i32);
+  void V12();
+};
+
+// FUNCTION: LEGOBATMAN 0x007960f0
+const char *Unk_BaseEditorBodies::GetName() { return ""; }
+
+// FUNCTION: LEGOBATMAN 0x00796100
+i32 Unk_BaseEditorBodies::ReadBlock(i32) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00796110
+void Unk_BaseEditorBodies::V4(i32) {}
+
+// FUNCTION: LEGOBATMAN 0x00796120
+void Unk_BaseEditorBodies::V5(i32) {}
+
+// FUNCTION: LEGOBATMAN 0x00796130
+void Unk_BaseEditorBodies::V6(i32) {}
+
+// FUNCTION: LEGOBATMAN 0x00796140
+void Unk_BaseEditorBodies::V7(i32) {}
+
+// FUNCTION: LEGOBATMAN 0x00796150
+void Unk_BaseEditorBodies::Flush() {}
+
+// FUNCTION: LEGOBATMAN 0x00796160
+void Unk_BaseEditorBodies::Enter() {}
+
+// FUNCTION: LEGOBATMAN 0x00796170
+void Unk_BaseEditorBodies::Exit() {}
+
+// FUNCTION: LEGOBATMAN 0x00796180
+void Unk_BaseEditorBodies::V11(i32) {}
+
+// FUNCTION: LEGOBATMAN 0x00796190
+void Unk_BaseEditorBodies::V12() {}
 
 // TCS layout, from saga-pc editor/edlevelall.h
 
@@ -189,6 +253,43 @@ i32 EdStream::HasFlags(i32 mask) { return (flags & mask) != 0; }
 
 // FUNCTION: LEGOBATMAN 0x00796230
 char *Placeable::GetParams() { return params.data ? params.data + 1 : NULL; }
+
+// Empty virtual bodies of the vtable at 0x90ae1c.
+struct Unk_SubSystemBodies {
+  void V0();
+  void V1(i32, i32, i32);
+  void V2();
+  void V3(i32);
+  void V4(i32);
+  void V5();
+};
+
+// Class whose instances are never heap-deleted: the scalar deleting destructor
+// only sets the vptr.
+struct EdSubSystem {
+  virtual ~EdSubSystem() {}
+  static void operator delete(void *) {}
+};
+
+// FUNCTION: LEGOBATMAN 0x00796400
+void Unk_SubSystemBodies::V0() {}
+
+// FUNCTION: LEGOBATMAN 0x00796440
+void Unk_SubSystemBodies::V1(i32, i32, i32) {}
+
+// FUNCTION: LEGOBATMAN 0x00796450
+void Unk_SubSystemBodies::V2() {}
+
+// FUNCTION: LEGOBATMAN 0x00796460
+void Unk_SubSystemBodies::V3(i32) {}
+
+// FUNCTION: LEGOBATMAN 0x00796470
+void Unk_SubSystemBodies::V4(i32) {}
+
+// FUNCTION: LEGOBATMAN 0x00796480
+void Unk_SubSystemBodies::V5() {}
+
+// SYNTHETIC: LEGOBATMAN 0x00796490 EdSubSystem::`scalar deleting destructor'
 
 i32 NuFileWriteInt(i32 file, i32 value);
 
@@ -267,6 +368,18 @@ struct ClassEditorView {
   void Unk7969b0();
   void Unk7969f0();
 };
+
+// Empty virtual bodies of the vtable at 0x90afc8.
+struct Unk_ClassEditorBodies {
+  i32 V3(i32);
+  void V4(i32);
+};
+
+// FUNCTION: LEGOBATMAN 0x00796740
+i32 Unk_ClassEditorBodies::V3(i32) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00796750
+void Unk_ClassEditorBodies::V4(i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00796760
 void ClassEditorView::Unk796760(i32 level) {
@@ -700,6 +813,18 @@ struct Unk00798d40String {
   u8 *data;
   ~Unk00798d40String();
 };
+
+// Empty virtual bodies of the vtable at 0x90b3b0.
+struct Unk_Vt90b3b0Bodies {
+  void V4(i32);
+  void V7(i32);
+};
+
+// FUNCTION: LEGOBATMAN 0x00798d20
+void Unk_Vt90b3b0Bodies::V4(i32) {}
+
+// FUNCTION: LEGOBATMAN 0x00798d30
+void Unk_Vt90b3b0Bodies::V7(i32) {}
 
 // FUNCTION: LEGOBATMAN 0x00798d40
 Unk00798d40String::~Unk00798d40String() {
@@ -1303,6 +1428,8 @@ void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour,
 }
 
 #pragma auto_inline(off)
+void Unk_SubSystemUser() { delete new EdSubSystem; }
+
 // Keeps MemoryBuffer::Allocate(u32, u32, i32) (inline in edtools_types.h)
 // alive as an out-of-line copy in this TU.
 void *Unk_AllocateUser(MemoryBuffer *buffer, u32 size, u32 alignment,

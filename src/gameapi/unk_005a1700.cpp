@@ -43,6 +43,167 @@ void CamResetFloats_005a1720(CamResetView *cam) {
   cam->f224 = 1.0f;
 }
 
+struct Unk5a1770Raw {
+  u8 pad0[0x90];
+  u8 lx, ly, rx, ry; // 0x90..0x93
+};
+struct Unk5a1770Pad {
+  Unk5a1770Raw *raw; // 0x00
+  u32 btn;           // 0x04
+  u8 pad8[0x1d];
+  u8 type; // 0x25
+};
+struct Unk5a1770Pl {
+  u8 pad0[0x1fc];
+  u32 flags; // 0x1fc
+  u8 pad200[0x112c - 0x200];
+  Unk5a1770Pad *pad; // 0x112c
+};
+struct Unk5a1770Wx {
+  u8 pad0[0xc8];
+  f32 fc8, fcc;
+};
+struct Unk5a1770World {
+  u8 pad0[0x12c];
+  Unk5a1770Wx *f12c;
+};
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+f32 SeekValF(f32 current, f32 target, f32 step);
+i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+i32 qrand(void);
+// GLOBAL: LEGOBATMAN 0x009c5828
+extern i32 g_unk009c5828;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern Unk5a1770Pl *g_unk00ab3960[2];
+// GLOBAL: LEGOBATMAN 0x00a96094
+extern i32 (*g_unk00a96094)(Unk5a1770Pl *);
+// GLOBAL: LEGOBATMAN 0x0095f740
+extern u32 g_unk0095f740;
+// GLOBAL: LEGOBATMAN 0x0095f744
+extern u32 g_unk0095f744;
+// GLOBAL: LEGOBATMAN 0x0095f748
+extern u32 g_unk0095f748;
+// GLOBAL: LEGOBATMAN 0x0095f74c
+extern u32 g_unk0095f74c;
+// GLOBAL: LEGOBATMAN 0x0095f630
+extern i32 g_unk0095f630;
+// GLOBAL: LEGOBATMAN 0x0095f634
+extern i32 g_unk0095f634;
+// GLOBAL: LEGOBATMAN 0x00960894
+extern Unk5a1770World *WORLD;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00ab399c
+extern f32 g_unk00ab399c;
+// GLOBAL: LEGOBATMAN 0x00ab39a0
+extern f32 g_unk00ab39a0;
+// GLOBAL: LEGOBATMAN 0x00869d58
+extern f32 g_unk00869d58;
+// GLOBAL: LEGOBATMAN 0x00851084
+extern f32 g_unk00851084;
+// GLOBAL: LEGOBATMAN 0x00859dc4
+extern f32 g_unk00859dc4;
+// GLOBAL: LEGOBATMAN 0x0085cc50
+extern f32 g_unk0085cc50;
+
+// STUB: LEGOBATMAN 0x005a1770
+void CamPadSway_005a1770(CamResetView *cam) {
+  f32 n;
+  f32 *p;
+  if (cam == 0) {
+    cam = GameCam;
+  }
+  cam->f228 = 0.0f;
+  cam->f22c = 0.0f;
+  n = 0.0f;
+  if (g_unk009c5828 == 0) {
+    Unk5a1770Pl **pp;
+    for (pp = g_unk00ab3960; pp < g_unk00ab3960 + 2; pp++) {
+      Unk5a1770Pl *pl = *pp;
+      if (pl != 0 && (pl->flags & 0x80) && pl->pad->raw != 0) {
+        f32 xv, yv;
+        i32 mode = 1;
+        if (g_unk00a96094 != 0)
+          mode = g_unk00a96094(pl);
+        if (mode == 2 || mode == 1) {
+          Unk5a1770Pad *pad = (*pp)->pad;
+          if (mode == 2 && pad->type == 1) {
+            u32 m = pad->btn & (g_unk0095f74c | g_unk0095f748);
+            if (m == g_unk0095f748)
+              xv = -1.0f;
+            else if (m == g_unk0095f74c)
+              xv = 1.0f;
+            else
+              xv = 0.0f;
+            m = pad->btn & (g_unk0095f744 | g_unk0095f740);
+            if (m == g_unk0095f740)
+              yv = -1.0f;
+            else if (m == g_unk0095f744)
+              yv = 1.0f;
+            else
+              yv = 0.0f;
+          } else if (mode == 2) {
+            xv = (f32)((f32)pad->raw->rx - 127.5) * (1.0 / 127.5);
+            yv = ((f32)pad->raw->ry - 127.5) * (1.0 / 127.5);
+          } else {
+            xv = (f32)((f32)pad->raw->lx - 127.5) * (1.0 / 127.5);
+            yv = ((f32)pad->raw->ly - 127.5) * (1.0 / 127.5);
+          }
+          cam->f228 =
+              ((g_unk0095f630 << 16) / 360) * yv * WORLD->f12c->fc8 + cam->f228;
+          cam->f22c =
+              ((g_unk0095f634 << 16) / 360) * xv * WORLD->f12c->fcc + cam->f22c;
+          n = n + 1.0;
+        }
+        if (n > 1.0f) {
+          f32 inv = 1.0f / n;
+          cam->f228 = cam->f228 * inv;
+          cam->f22c = cam->f22c * inv;
+        }
+      }
+    }
+  }
+  {
+    f32 dt = FRAMETIME;
+    f32 c1, c2, s3;
+    if (g_unk00869d58 > NuFabs(cam->f228) &&
+        g_unk00869d58 > NuFabs(cam->f22c) && g_unk00851084 <= g_unk00ab399c &&
+        g_unk00851084 <= g_unk00ab39a0) {
+      cam->f218 = cam->f218 + dt;
+      if (ParticlesPerSecond(g_unk00859dc4, dt) > 0) {
+        f32 a = (g_unk0095f630 << 16) / 360;
+        cam->f21c = a * 2.0f - qrand() * 1.5259021893143654e-5 * a;
+        f32 b = (g_unk0095f634 << 16) / 360;
+        cam->f220 = b * 2.0f - qrand() * 1.5259021893143654e-5 * b;
+        if (g_unk00851084 > cam->f218) {
+          f32 s = cam->f218 / 10.0;
+          cam->f21c = cam->f21c * s;
+          cam->f220 = cam->f220 * s;
+        }
+      }
+      c1 = cam->f21c;
+      c2 = cam->f220;
+      s3 = dt * 3.0;
+      cam->f224 = SeekLinearF(cam->f224, g_unk0085cc50, s3);
+    } else {
+      cam->f218 = 0.0f;
+      cam->f21c = 0.0f;
+      cam->f220 = 0.0f;
+      c1 = 0.0f;
+      c2 = 0.0f;
+      s3 = dt * 1.5;
+      cam->f224 = SeekLinearF(cam->f224, 1.0f, s3);
+    }
+    s3 = cam->f224 * 3.0;
+    cam->f230 =
+        SeekLinearF(cam->f230, c1, ((g_unk0095f630 << 16) / 360) * dt * 2.0f);
+    cam->f234 =
+        SeekLinearF(cam->f234, c2, ((g_unk0095f634 << 16) / 360) * dt * 2.0f);
+    cam->f238 = SeekValF(cam->f238, cam->f230, s3);
+    cam->f23c = SeekValF(cam->f23c, cam->f234, s3);
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/camera.cpp
 // FUNCTION: LEGOBATMAN 0x005a1db0

@@ -61,6 +61,7 @@ public:
                                   unsigned int height) const;
   void PreInitialize();
   void FUN_0052c160();
+  void FUN_0052c230();
   void FUN_0052ac00();
   void FUN_0052ada0();
   void FUN_0052af60();
@@ -137,7 +138,8 @@ public:
   u32 f6d8;
   u32 f6dc;
   u32 f6e0;
-  u8 pad6e4[0x6ec - 0x6e4];
+  u8 pad6e4[0x6e8 - 0x6e4];
+  IDirect3DSurface9 *back_buffer; // 0x6e8
   u32 f6ec;
   u8 pad6f0[4];
   u32 f6f4;
@@ -1459,6 +1461,357 @@ i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture);
 i32 PCGraphicsEffectTextureHeight(struct GRAPHICS_RENDER_TEXTURE *texture);
 extern i32 g_unk029f3f74, g_unk029f3f78;
 extern i32 g_unk0968f60, g_unk0968f64;
+
+struct Unk_VtObj;
+struct Unk_VtObj2;
+struct nueffecttex_s;
+void NuMemCpy(void *destination, const void *source, u32 count);
+void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
+i32 FUN_00531520(Unk_VtObj *o);
+void FUN_00531530(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
+i32 FUN_00531560(Unk_VtObj *o);
+extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
+                                           u32 vertex_format, i32 pool,
+                                           void **resource);
+extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
+                                          i32 pool, void **resource,
+                                          HANDLE *shared_handle);
+nueffecttex_s *Unk006f38d0(u32 div, i32 levels);
+nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage);
+
+struct Unk52c230Vec4 {
+  f32 x, y, z, w;
+};
+// GLOBAL: LEGOBATMAN 0x0094e200
+extern Unk52c230Vec4 g_unk0094e200[8];
+// GLOBAL: LEGOBATMAN 0x00866a80
+extern u16 g_unk00866a80[36];
+
+#define D3DC_RELP(r)                                                           \
+  if (*(r) != 0) {                                                             \
+    (*(r))->Release();                                                         \
+    *(r) = 0;                                                                  \
+  }
+
+// Rebuilds the device-dependent resources: back buffer, depth surface, the
+// effect textures, and the fullscreen-triangle, grid, ring, box and sphere
+// vertex/index buffers.
+// STUB: LEGOBATMAN 0x0052c230
+void CD3DCore::FUN_0052c230() {
+  u8 *p = (u8 *)this;
+  IUnknown **r;
+  IUnknown **r6b4;
+  IUnknown **r6b8;
+  f32 v[18];
+  f32 *ptr;
+  u32 i;
+
+  if (back_buffer != 0) {
+    back_buffer->Release();
+    back_buffer = 0;
+  }
+  if (depth_surface_724 != 0) {
+    depth_surface_724->Release();
+    depth_surface_724 = 0;
+  }
+  D3DC_REL(0x690);
+  D3DC_REL(0x694);
+  D3DC_REL(0x698);
+  D3DC_REL(0x69c);
+  D3DC_REL(0x6a0);
+  D3DC_REL(0x6a4);
+  D3DC_REL(0x6a8);
+  D3DC_REL(0x6ac);
+  D3DC_REL(0x6b0);
+  r6b4 = (IUnknown **)(p + 0x6b4);
+  D3DC_RELP(r6b4);
+  r6b8 = (IUnknown **)(p + 0x6b8);
+  D3DC_RELP(r6b8);
+
+  device->GetBackBuffer(0, 0, (D3DBACKBUFFER_TYPE)0, &back_buffer);
+  device->GetDepthStencilSurface(&depth_surface_724);
+  FUN_0052b8b0();
+
+  for (i = 0; i != 4; i++) {
+    D3DC_REL(0x6fc + i * 4);
+    FUN_006e47f0(*(void **)(p + 0x6ec + i * 4));
+    *(void **)(p + 0x6ec + i * 4) = 0;
+    *(i32 *)(p + 0x730 + i * 4) = 0;
+  }
+
+  {
+    u16 count = *(u16 *)(p + 0x674);
+    *(i32 *)(p + 0x740) = -1;
+    *(u16 *)(p + 0x71c) = count;
+    if (count > 4) {
+      *(u16 *)(p + 0x71c) = 4;
+    }
+  }
+  for (i = 0; i != *(u16 *)(p + 0x71c); i++) {
+    void **slot = (void **)(p + 0x6ec + i * 4);
+    switch (*(i32 *)(p + 0x70c + i * 4)) {
+    case -1:
+      Unk_00529dd0();
+      break;
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+      *slot = Unk006f38d0(1, 1);
+      break;
+    }
+    if (*slot != 0) {
+      (*(IDirect3DTexture9 **)*slot)
+          ->GetSurfaceLevel(0, (IDirect3DSurface9 **)(p + 0x6fc + i * 4));
+    }
+  }
+
+  D3DC_REL(0x72c);
+  FUN_006e47f0(*(void **)(p + 0x728));
+  *(void **)(p + 0x728) = 0;
+  if (*(i32 *)(p + 0x744) != 0) {
+    void **tex = (void **)Unk006f3990(1, 1, 0xd);
+    *(void ***)(p + 0x728) = tex;
+    (*(IDirect3DTexture9 **)tex)
+        ->GetSurfaceLevel(0, (IDirect3DSurface9 **)(p + 0x72c));
+  }
+
+  // Fullscreen triangle (position, rhw, uv).
+  f32 sx = (f32)(-1.0 / (f64) * (u32 *)(p + 0x140));
+  f32 sy = (f32)(1.0f / (f64) * (u32 *)(p + 0x144));
+  v[0] = sx - 3.0f;
+  v[1] = sy + 3.0f;
+  v[2] = 0.0f;
+  v[3] = 1.0f;
+  v[4] = -1.0f;
+  v[5] = -1.0f;
+  v[6] = sx + 5.0f;
+  v[7] = sy + 3.0f;
+  v[8] = 0.0f;
+  v[9] = 1.0f;
+  v[10] = 3.0f;
+  v[11] = -1.0f;
+  v[12] = sx - 3.0f;
+  v[13] = sy - 5.0f;
+  v[14] = 0.0f;
+  v[15] = 1.0f;
+  v[16] = -1.0f;
+  v[17] = 3.0f;
+  PCDeviceCreateVertexBuffer(0x48, 8, 0, 0, (void **)(p + 0x690));
+  ptr = 0;
+  FUN_005314f0(0, 0x48, (i32)&ptr, 0, *(Unk_VtObj2 **)(p + 0x690));
+  NuMemCpy(ptr, v, 0x48);
+  FUN_00531520(*(Unk_VtObj **)(p + 0x690));
+
+  // Twelve of them, each half the size of the last.
+  f32 half_x = 2048.0f;
+  f32 half_y = half_x;
+  PCDeviceCreateVertexBuffer(0x360, 8, 0, 0, (void **)(p + 0x694));
+  ptr = 0;
+  FUN_005314f0(0, 0, (i32)&ptr, 0, *(Unk_VtObj2 **)(p + 0x694));
+  for (i = 0; i != 0x360; i += 0x48) {
+    sx = (f32)(-0.5 / half_x);
+    sy = 1.0f / half_y;
+    v[0] = sx - 3.0f;
+    v[1] = sy + 3.0f;
+    v[2] = 0.0f;
+    v[3] = 1.0f;
+    v[4] = -1.0f;
+    v[5] = -1.0f;
+    v[6] = sx + 5.0f;
+    v[7] = sy + 3.0f;
+    v[8] = 0.0f;
+    v[9] = 1.0f;
+    v[10] = 3.0f;
+    v[11] = -1.0f;
+    v[12] = sx - 3.0f;
+    v[13] = sy - 5.0f;
+    v[14] = 0.0f;
+    v[15] = 1.0f;
+    v[16] = -1.0f;
+    v[17] = 3.0f;
+    NuMemCpy((u8 *)ptr + i, v, 0x48);
+    half_x = (f32)(sy * 0.5);
+    half_y = (f32)(0.5 * half_y);
+  }
+  FUN_00531520(*(Unk_VtObj **)(p + 0x694));
+
+  // Grid.
+  *(u32 *)(p + 0x6c0) = 16;
+  *(u32 *)(p + 0x6bc) = (u32)((f64)g_unk029f3f78 / g_unk029f3f74 * 16.0);
+  *(u32 *)(p + 0x6c4) = (*(u32 *)(p + 0x6bc) + 1) * 17;
+  *(u32 *)(p + 0x6c8) = *(u32 *)(p + 0x6bc) * 32;
+  sx = (f32)(-0.5 / (f64) * (u32 *)(p + 0x140));
+  sy = (f32)(0.5 / (f64) * (u32 *)(p + 0x144));
+  PCDeviceCreateVertexBuffer(*(u32 *)(p + 0x6c4) * 24, 8, 0, 0,
+                             (void **)(p + 0x698));
+  PCDeviceCreateIndexBuffer(*(u32 *)(p + 0x6c8) * 6, 8, 0x65, 0,
+                            (void **)(p + 0x69c), 0);
+  ptr = 0;
+  FUN_005314f0(0, *(u32 *)(p + 0x6c4) * 24, (i32)&ptr, 0,
+               *(Unk_VtObj2 **)(p + 0x698));
+  {
+    f32 *vtx = ptr;
+    for (u32 y = 0; y != *(u32 *)(p + 0x6bc) + 1; y++) {
+      for (u32 x = 0; x != *(u32 *)(p + 0x6c0) + 1; x++) {
+        f32 fy = (f32)y;
+        f32 fx = (f32)x;
+        f32 t;
+        t = (f32)(fx / *(u32 *)(p + 0x6c0) * 2.0 - 1.0);
+        vtx[0] = t + sx;
+        t = (f32)(1.0 - fy / *(u32 *)(p + 0x6bc) * 2.0);
+        vtx[1] = t + sy;
+        vtx[2] = 0.0f;
+        vtx[3] = 1.0f;
+        vtx[4] = fx / *(u32 *)(p + 0x6c0);
+        vtx[5] = fy / *(u32 *)(p + 0x6bc);
+        vtx += 6;
+      }
+    }
+  }
+  FUN_00531520(*(Unk_VtObj **)(p + 0x698));
+  ptr = 0;
+  FUN_00531530(0, *(u32 *)(p + 0x6c8) * 6, (i32)&ptr, 0,
+               *(Unk_VtObj2 **)(p + 0x69c));
+  {
+    u16 *idx = (u16 *)ptr;
+    for (u32 y = 0; y != *(u32 *)(p + 0x6bc); y++) {
+      for (u32 x = 0; x != *(u32 *)(p + 0x6c0); x++) {
+        u16 y0 = (u16)y;
+        u16 y1 = y0 + 1;
+        u16 x0 = (u16)x;
+        *idx++ = (u16)(*(u16 *)(p + 0x6c0) + 1) * y0 + x0;
+        *idx++ = (u16)(*(u16 *)(p + 0x6c0) + 1) * y0 + x0 + 1;
+        *idx++ = (u16)(*(u16 *)(p + 0x6c0) + 1) * y1 + x0;
+        *idx++ = (u16)(*(u16 *)(p + 0x6c0) + 1) * y1 + x0;
+        *idx++ = (u16)(*(u16 *)(p + 0x6c0) + 1) * y0 + x0 + 1;
+        *idx++ = (u16)(*(u16 *)(p + 0x6c0) + 1) * y1 + x0 + 1;
+      }
+    }
+  }
+  FUN_00531560(*(Unk_VtObj **)(p + 0x69c));
+
+  // Unit circle fan: 20 rim vertices, the centre, and a point above it.
+  *(u32 *)(p + 0x6cc) = 22;
+  *(u32 *)(p + 0x6d0) = 40;
+  PCDeviceCreateVertexBuffer(0x108, 8, 0, 0, (void **)(p + 0x6a0));
+  PCDeviceCreateIndexBuffer(*(u32 *)(p + 0x6d0) * 6, 8, 0x65, 0,
+                            (void **)(p + 0x6a4), 0);
+  ptr = 0;
+  FUN_005314f0(0, *(u32 *)(p + 0x6cc) * 12, (i32)&ptr, 0,
+               *(Unk_VtObj2 **)(p + 0x6a0));
+  {
+    f32 *vtx = ptr;
+    for (i = 0; i < 20; i++) {
+      f32 angle = (f32)(i * 360.0 / 20.0);
+      i32 a = (i32)(angle * (f64)182.04445f);
+      vtx[0] = NuSinApprox(a + 0x4000);
+      vtx[1] = NuSinApprox(a);
+      vtx[2] = 1.0f;
+      vtx += 3;
+    }
+    vtx[0] = 0.0f;
+    vtx[1] = 0.0f;
+    vtx[2] = 0.0f;
+    vtx[3] = 0.0f;
+    vtx[4] = 0.0f;
+    vtx[5] = 1.0f;
+  }
+  FUN_00531520(*(Unk_VtObj **)(p + 0x6a0));
+  ptr = 0;
+  FUN_00531530(0, *(u32 *)(p + 0x6d0) * 6, (i32)&ptr, 0,
+               *(Unk_VtObj2 **)(p + 0x6a4));
+  {
+    u16 *idx = (u16 *)ptr;
+    u32 n = 20;
+    u32 k = 0;
+    do {
+      u32 next = k + 1;
+      idx[0] = (u16)n;
+      idx[1] = (u16)(next % n);
+      idx[2] = (u16)k;
+      idx[3] = 21;
+      idx[4] = (u16)k;
+      idx[5] = (u16)(next % n);
+      idx += 6;
+      k = next;
+    } while (k < n);
+  }
+  FUN_00531560(*(Unk_VtObj **)(p + 0x6a4));
+
+  // Box.
+  *(u32 *)(p + 0x6d4) = 8;
+  *(u32 *)(p + 0x6d8) = 12;
+  PCDeviceCreateVertexBuffer(0x60, 8, 0, 0, (void **)(p + 0x6a8));
+  PCDeviceCreateIndexBuffer(*(u32 *)(p + 0x6d8) * 6, 8, 0x65, 0,
+                            (void **)(p + 0x6ac), 0);
+  ptr = 0;
+  FUN_005314f0(0, *(u32 *)(p + 0x6d4) * 12, (i32)&ptr, 0,
+               *(Unk_VtObj2 **)(p + 0x6a8));
+  {
+    Unk52c230Vec4 *src = g_unk0094e200;
+    f32 *vtx = ptr;
+    for (i = 0; i < 8; i++) {
+      vtx[0] = src[i].x;
+      vtx[1] = src[i].y;
+      vtx[2] = src[i].z;
+      vtx += 3;
+    }
+  }
+  FUN_00531520(*(Unk_VtObj **)(p + 0x6a8));
+  ptr = 0;
+  FUN_00531530(0, *(u32 *)(p + 0x6d8) * 6, (i32)&ptr, 0,
+               *(Unk_VtObj2 **)(p + 0x6ac));
+  NuMemCpy(ptr, g_unk00866a80, *(u32 *)(p + 0x6d8) * 6);
+  FUN_00531560(*(Unk_VtObj **)(p + 0x6ac));
+
+  // Sphere: 32 rings of 33 vertex pairs, as a strip.
+  *(u32 *)(p + 0x6dc) = 0x840;
+  *(u32 *)(p + 0x6e0) = 0x83e;
+  PCDeviceCreateVertexBuffer(0x6300, 8, 0, 0, (void **)(p + 0x6b0));
+  PCDeviceCreateIndexBuffer(0x3174, 8, 0x65, 0, (void **)r6b4, 0);
+  ptr = 0;
+  FUN_005314f0(0, 0, (i32)&ptr, 0, *(Unk_VtObj2 **)(p + 0x6b0));
+  {
+    f32 *vtx = ptr;
+    for (i32 ring = 0; ring < 32;) {
+      f32 a1 = (f32)(ring * 0.09817477315664291);
+      f32 s1 = (f32)sin((f64)a1);
+      ring++;
+      f32 a2 = (f32)(ring * 0.09817477315664291);
+      f32 s2 = (f32)sin((f64)a2);
+      f32 c1 = (f32)cos((f64)a1);
+      f32 c2 = (f32)cos((f64)a2);
+      for (i32 j = 0; j < 0x21; j++) {
+        f32 a = (f32)(j * 0.19634954631328583);
+        f32 sa = (f32)sin((f64)a);
+        vtx[0] = sa * s1;
+        vtx[1] = c1;
+        f32 ca = (f32)cos((f64)a);
+        vtx[2] = ca * s1;
+        vtx[3] = sa * s2;
+        vtx[4] = c2;
+        vtx[5] = ca * s2;
+        vtx += 6;
+      }
+    }
+  }
+  FUN_00531520(*(Unk_VtObj **)(p + 0x6b0));
+  ptr = 0;
+  FUN_00531530(0, 0, (i32)&ptr, 0, *(Unk_VtObj2 **)r6b4);
+  {
+    u16 *idx = (u16 *)ptr;
+    for (u32 k = 0; k < *(u32 *)(p + 0x6dc) - 2; k++) {
+      u32 odd = k & 1;
+      idx[0] = (u16)k;
+      idx[1] = (u16)(k + odd + 1);
+      idx[2] = (u16)(k - odd + 2);
+      idx += 3;
+    }
+  }
+  FUN_00531560(*(Unk_VtObj **)r6b4);
+  PCDeviceCreateVertexBuffer(0x80, 0x208, 0, 0, (void **)r6b8);
+}
 
 // FUNCTION: LEGOBATMAN 0x0052d040
 void CD3DCore::FUN_0052d040() {

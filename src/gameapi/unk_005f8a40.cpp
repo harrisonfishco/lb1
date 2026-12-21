@@ -526,6 +526,44 @@ i32 FUN_005f9990(char *obj, i32 flag) {
   return ret;
 }
 
+// Per-frame climb/ledge grab update for a player object.
+// STUB: LEGOBATMAN 0x005f9b90
+void FUN_005f9b90(char *obj) {
+  if (g_unk009604f8 == -1 || *(i8 *)(obj + 0x9db) != g_unk009604f8) {
+    FUN_005f9990(obj, 1);
+    return;
+  }
+  if (*(u8 *)(obj + 0x24d) != 0 &&
+      ClimbTypeAllowed(*(i8 *)(obj + 0x251), obj)) {
+    u32 vx = *(u32 *)(obj + 0x144c);
+    u32 vy = *(u32 *)(obj + 0x1450);
+    u32 vz = *(u32 *)(obj + 0x1454);
+    *(f32 *)(obj + 0x998) = g_unk008510d4;
+    *(u32 *)(obj + 0x94c) = vx;
+    *(u32 *)(obj + 0x950) = vy;
+    *(u32 *)(obj + 0x954) = vz;
+  } else if (*(u8 *)(obj + 0x15c0) != 0 &&
+             *(f32 *)(obj + 0x84) > *(f32 *)(obj + 0x8ac) &&
+             ClimbTypeAllowed(*(i8 *)(obj + 0x8c0), obj)) {
+    u32 vx = *(u32 *)(obj + 0x8b4);
+    u32 vy = *(u32 *)(obj + 0x8b8);
+    u32 vz = *(u32 *)(obj + 0x8bc);
+    *(f32 *)(obj + 0x998) = g_unk008510d4;
+    *(u32 *)(obj + 0x94c) = vx;
+    *(u32 *)(obj + 0x950) = vy;
+    *(u32 *)(obj + 0x954) = vz;
+  } else if (*(f32 *)(obj + 0x998) > 0.0f) {
+    f32 t = *(f32 *)(obj + 0x998) - FRAMETIME;
+    *(f32 *)(obj + 0x998) = t;
+    if (t <= 0.0f) {
+      *(i8 *)(obj + 0x9db) = -1;
+    }
+  }
+  if (*(u8 *)(obj + 0x24d) != 0) {
+    GameAudio_PlaySfx(0x98, obj + 0x19c, 0, 0);
+  }
+}
+
 struct GameObject_s;
 i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);

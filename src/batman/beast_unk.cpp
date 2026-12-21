@@ -350,3 +350,450 @@ void Cheat_SpecialHits(float damage, nuvec_s *position) {
     AddGameMessage(hits[qrand() / (0xffff / 14 + 1)], position, 0.0f, 0, 2.0f,
                    0xff, 0xff, 0xff, 0x47, 0.2f);
 }
+
+// Vertical (gravity) velocity update for a game object, raw offsets only.
+template <class T> static __forceinline T &At(void *o, i32 off) {
+  return *(T *)((char *)o + off);
+}
+// GLOBAL: LEGOBATMAN 0x009cb0bc
+extern f32 g_unk009cb0bc;
+// GLOBAL: LEGOBATMAN 0x009cb0b8
+extern f32 g_unk009cb0b8;
+// GLOBAL: LEGOBATMAN 0x00960894
+extern char *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x009ca80c
+extern i32 g_unk009ca80c;
+// GLOBAL: LEGOBATMAN 0x009ca810
+extern i32 g_unk009ca810;
+// GLOBAL: LEGOBATMAN 0x009ca878
+extern i32 g_unk009ca878;
+// GLOBAL: LEGOBATMAN 0x009ca85c
+extern i32 g_unk009ca85c;
+// GLOBAL: LEGOBATMAN 0x009ca860
+extern i32 g_unk009ca860;
+// GLOBAL: LEGOBATMAN 0x009ca864
+extern i32 g_unk009ca864;
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 g_unk00aca574;
+// GLOBAL: LEGOBATMAN 0x00936438
+extern u16 g_unk00936438;
+// GLOBAL: LEGOBATMAN 0x009364d4
+extern u16 g_unk009364d4;
+// GLOBAL: LEGOBATMAN 0x009364d8
+extern u16 g_unk009364d8;
+// GLOBAL: LEGOBATMAN 0x009364cc
+extern u16 g_unk009364cc;
+// GLOBAL: LEGOBATMAN 0x00936518
+extern u16 g_unk00936518;
+// GLOBAL: LEGOBATMAN 0x00936514
+extern u16 g_unk00936514;
+// GLOBAL: LEGOBATMAN 0x00961a88
+extern u16 g_unk00961a88;
+// GLOBAL: LEGOBATMAN 0x00960578
+extern i32 g_unk00960578;
+// GLOBAL: LEGOBATMAN 0x0095f728
+extern u32 g_unk0095f728;
+// GLOBAL: LEGOBATMAN 0x009623cc
+extern u32 g_unk009623cc[][7];
+// GLOBAL: LEGOBATMAN 0x00942e14
+extern f32 g_unk00942e14;
+// GLOBAL: LEGOBATMAN 0x00942e10
+extern f32 g_unk00942e10;
+// GLOBAL: LEGOBATMAN 0x00960be0
+extern f32 g_unk00960be0;
+// GLOBAL: LEGOBATMAN 0x00a95fa4
+extern f32 g_unk00a95fa4;
+// GLOBAL: LEGOBATMAN 0x0085cc4c
+extern const f32 g_unk0085cc4c;
+// GLOBAL: LEGOBATMAN 0x008510f4
+extern const f32 g_unk008510f4;
+// GLOBAL: LEGOBATMAN 0x008514cc
+extern const f32 g_unk008514cc;
+// GLOBAL: LEGOBATMAN 0x008514d0
+extern const f32 g_unk008514d0;
+// GLOBAL: LEGOBATMAN 0x00851b4c
+extern const f32 g_unk00851b4c;
+// GLOBAL: LEGOBATMAN 0x00851108
+extern const f32 g_unk00851108;
+// GLOBAL: LEGOBATMAN 0x008538c8
+extern const f32 g_unk008538c8;
+// GLOBAL: LEGOBATMAN 0x0085c9c0
+extern const f32 g_unk0085c9c0;
+// GLOBAL: LEGOBATMAN 0x008515b0
+extern const f32 g_unk008515b0;
+// GLOBAL: LEGOBATMAN 0x0085c9c8
+extern const f32 g_unk0085c9c8;
+// GLOBAL: LEGOBATMAN 0x00850fac
+extern const f32 g_unk00850fac;
+// GLOBAL: LEGOBATMAN 0x00854238
+extern const f32 g_unk00854238;
+// GLOBAL: LEGOBATMAN 0x00854284
+extern const f32 g_unk00854284;
+// GLOBAL: LEGOBATMAN 0x00852304
+extern const f32 g_unk00852304;
+// GLOBAL: LEGOBATMAN 0x00851ae8
+extern const f64 g_unk00851ae8;
+// GLOBAL: LEGOBATMAN 0x008513f0
+extern const f64 g_unk008513f0;
+// GLOBAL: LEGOBATMAN 0x00851018
+extern const f64 g_unk00851018;
+// GLOBAL: LEGOBATMAN 0x00851130
+extern const f64 g_unk00851130;
+// GLOBAL: LEGOBATMAN 0x00858a78
+extern const f64 g_unk00858a78;
+// GLOBAL: LEGOBATMAN 0x0085cc40
+extern const f64 g_unk0085cc40;
+// GLOBAL: LEGOBATMAN 0x00851078
+extern const f64 g_unk00851078;
+// GLOBAL: LEGOBATMAN 0x008510a8
+extern const f64 g_unk008510a8;
+// GLOBAL: LEGOBATMAN 0x008543e8
+extern const f64 g_unk008543e8;
+// GLOBAL: LEGOBATMAN 0x00851bb8
+extern const f64 g_unk00851bb8;
+// GLOBAL: LEGOBATMAN 0x00852290
+extern const f64 g_unk00852290;
+// GLOBAL: LEGOBATMAN 0x00851088
+extern const f64 g_unk00851088;
+f32 NuSinApprox(i32 angle);
+i32 IsAFallAnim(i32 animation);
+f32 SeekValF(f32 current, f32 target, f32 rate);
+i32 FUN_0050d6a0(void);
+f32 FUN_004b8690(void *obj);
+f32 FUN_004b8940(void *obj, f32 *out);
+i32 IsByte9e1NotEight(void *obj);
+i32 Unk_0065c4c0(char *obj);
+
+// STUB: LEGOBATMAN 0x004cffa0
+void FUN_004cffa0(void *obj, f32 *arg2, f32 lim, f32 rate, f32 *arg5) {
+  char *o = (char *)obj;
+  f32 sv = g_unk009cb0bc;
+  f32 v, B, t, tmp;
+  f32 *p, *pe;
+  i32 mode = 0, flag = 0;
+  u32 fl;
+  u16 a;
+  char id;
+  char *r54, *r24, *other, *w12c;
+  f32 oldvel;
+  f32 zero = 0.0f;
+
+  g_unk009cb0bc = 0.0f;
+  a = At<u16>(o, 0x15b0);
+  w12c = *(char **)(g_unk00960894 + 0x12c);
+  if (a == g_unk00936438 && (i32)w12c == g_unk009ca80c &&
+      At<u8>(o, 0x24c) == 0xff && At<char>(o, 0x9db) == 0x4f) {
+    lim = 1.0f;
+    mode = 1;
+  } else if (a == g_unk009364d4 && (i32)w12c == g_unk009ca810 &&
+             At<u8>(o, 0x24c) == 0xff && At<char>(o, 0x9db) == 0x4f) {
+    lim = g_unk0085cc4c;
+    mode = 1;
+  } else if (a == g_unk009364d8 && (i32)w12c == g_unk009ca878 &&
+             At<u8>(o, 0x24c) == 0xff && At<char>(o, 0x9db) == 0x4f) {
+    if (FUN_0050d6a0() == 1) {
+      lim = g_unk008510f4;
+      mode = 1;
+    }
+  }
+  r54 = At<char *>(o, 0x54);
+  r24 = *(char **)(r54 + 0x24);
+  if (At<u32>(r24, 0x14c) & 0x2000) {
+    char b = At<char>(o, 0x251);
+    if (b >= 0 && b < 0x20 && (g_unk009623cc[b][0] & 0x200))
+      lim = g_unk008514cc;
+  }
+  if (At<u16>(o, 0x15b0) == g_unk00936518 && At<i32>(o, 0x1164) == 2 &&
+      At<u16>(At<char *>(o, 0x1160), 0x15b0) == g_unk00936514)
+    return;
+  if (At<i32>(o, 0x137c) != 0 || (At<u8>(o, 0x1fc) & 0x20) != 0 ||
+      At<i32>(o, 0x15f4) != 0)
+    return;
+  if (mode == 0) {
+    char c = At<char>(o, 0x9db);
+    if (CInfo[c].flags & 0x400) {
+      if (c != 0x44)
+        return;
+      if (g_unk00961a88 != 0xffff && At<u16>(o, 0x9d0) == g_unk00961a88) {
+      } else {
+        if ((u16)g_unk009618d0 == 0xffff ||
+            At<u16>(o, 0x9d0) != (u16)g_unk009618d0)
+          return;
+      }
+    }
+  }
+  id = At<char>(o, 0x9db);
+  if (id == 0x5f && (At<u32>(o, 0x9e4) & 0x200))
+    return;
+  if (id == 0x62 && !IsByte9e1NotEight(o))
+    return;
+  if (id == 0x4b) {
+    if (!Unk_0065c4c0(o))
+      return;
+    if (g_unk00960578 != -1) {
+      if (id == g_unk00960578 || (At<u32>(o, 0x1418) & 0x4000))
+        return;
+    }
+    v = g_unk008514d0;
+    p = &v;
+  } else if (0.0f < At<f32>(o, 0x127c)) {
+    if (!Unk_0065c4c0(o)) {
+      p = arg2;
+    } else {
+      if (g_unk00851124 <= At<f32>(o, 0x127c) && id == -1 &&
+          (At<u32>(At<char *>(o, 0x112c), 4) & g_unk0095f728) &&
+          !(At<u8>(r24, 0x144) & 0x10))
+        return;
+      if (At<u8>(o, 0x24d) == 0 && At<f32>(o, 0x6c) < 0.0f) {
+        if (At<f32>(o, 0x6c) < g_unk008514d0)
+          At<f32>(o, 0x6c) = g_unk008514d0;
+        v = g_unk008514d0;
+        p = &v;
+      } else {
+        p = arg2;
+      }
+    }
+  } else {
+    p = arg2;
+  }
+  fl = At<u32>(o, 0x1fc);
+  if ((fl & 4) || (At<u8>(o, 0x1410) & 8) || id == 0x2c)
+    return;
+  if (At<u8>(o, 0x130c) & 0x20) {
+    At<f32>(o, 0x6c) = 0.0f;
+    return;
+  }
+  if (!(At<u32>(r54, 4) & 0x2000) && (id == 0x23 || id == 0x24)) {
+    At<f32>(o, 0x6c) = 0.0f;
+    return;
+  }
+  w12c = *(char **)(g_unk00960894 + 0x12c);
+  if ((At<u32>(w12c, 0x64) & 0x40000) && p == 0 && At<f32>(r24, 0xb8) == 0.0f)
+    return;
+  if (At<u8>(o, 0x15c2) == 4)
+    return;
+  if (id == 0x22 || id == 0x42 ||
+      (id == 0x1c && (other = At<char *>(o, 0x9a8)) != 0 &&
+       ((At<u8>(other, 0x130c) & 0x80) || (At<u32>(other, 0x130c) & 0x100)))) {
+    pe = arg5;
+    if (id == 0x22) {
+      lim = g_unk009cb0b8;
+      rate = g_unk00851b4c;
+    } else if (id == 0x42) {
+      lim = g_unk00942e14;
+      rate = g_unk00851b4c;
+    } else {
+      u32 c = At<u32>(other, 0x130c);
+      if (At<u8>(other, 0x9d9) == 1)
+        return;
+      if (!(c & 0x400) && !((c & 0x100) && (At<u32>(r24, 0x13c) & 0x4000))) {
+        B = At<f32>(other, 0x1a0);
+        pe = &B;
+        lim = (f32)((At<f32>(other, 0x194) - At<f32>(other, 0x1a0)) *
+                    g_unk00851130);
+        rate = g_unk00851b4c;
+      }
+    }
+    if (At<f32>(o, 0x155c) != (f32)g_unk00851ae8)
+      lim = At<f32>(o, 0x155c);
+    if (lim != 0.0f) {
+      if (0.0f < At<f32>(o, 0x122c)) {
+        if (At<char>(r24, 0x22b) == 2 && (fl & 0x80)) {
+          if (At<f32>(o, 0x1244) != 0.0f) {
+            mode = 2;
+            if (!(g_unk00851108 > At<f32>(o, 0x122c)))
+              At<f32>(o, 0x1244) =
+                  (f32)(At<f32>(o, 0x1244) - FRAMETIME * g_unk008513f0);
+          }
+        } else {
+          lim = (f32)(lim - At<f32>(o, 0x122c) * g_unk00851018);
+        }
+      }
+    }
+  } else if (id == 0x5d && At<f32>(o, 0x988) != (f32)g_unk00851ae8 &&
+             At<u8>(o, 0x9d9) != 2) {
+    t = (f32)((At<f32>(o, 0x60) - At<f32>(o, 0x988)) * At<f32>(r24, 0xb8) *
+              g_unk00858a78);
+    At<f32>(o, 0x6c) = SeekValF(At<f32>(o, 0x6c), t, g_unk00851b4c);
+    return;
+  } else {
+    pe = arg5;
+  }
+  if (id != 0x33) {
+    u8 d = At<u8>(o, 0x24d);
+    if ((d & 1) && At<u8>(o, 0x15c0) == 0 && At<f32>(o, 0x6c) == 0.0f) {
+      if (NuSinApprox(0x438e) < (f64)At<f32>(o, 0x1450)) {
+        d &= 0xfe;
+        At<u8>(o, 0x24d) = d;
+      }
+    }
+    if (lim == 0.0f && (At<u8>(o, 0x24d) & 1)) {
+      At<f32>(o, 0x6c) = 0.0f;
+      return;
+    }
+    id = At<char>(o, 0x9db);
+  }
+  flag = 0;
+  if (p) {
+    v = *p;
+    goto L_vel;
+  }
+  if (At<f32>(o, 0x21c) != 0.0f && lim != 0.0f) {
+    if (id == 0x2b)
+      goto L_after;
+    if (mode == 2) {
+      At<f32>(o, 0x1224) = At<f32>(o, 0x21c);
+      t = (f32)((At<f32>(o, 0x60) - At<f32>(o, 0x1244)) *
+                At<f32>(r54 ? *(char **)(r54 + 0x24) : 0, 0xb8) *
+                g_unk00858a78);
+      At<f32>(o, 0x6c) = SeekValF(At<f32>(o, 0x6c), t, rate);
+      return;
+    }
+    u8 k = At<u8>(o, 0x24f);
+    if ((k == 7 || k == 0x10) &&
+        (g_unk00aca574 != 0 || !(At<u8>(r24, 0x13c) & 0x40) ||
+         At<i32>(o, 0x1158) != 0)) {
+      a = At<u16>(o, 0x15b0);
+      if (a == g_unk009364cc && (i32)w12c == g_unk009ca85c &&
+          At<u8>(o, 0x24c) == 0xff)
+        At<f32>(o, 0x220) = g_unk0085c9c0;
+      if (a == g_unk009364cc && (i32)w12c == g_unk009ca860 &&
+          At<u8>(o, 0x24c) == 0xff)
+        At<f32>(o, 0x220) = g_unk008515b0;
+      if (a == g_unk009364cc && (i32)w12c == g_unk009ca864 &&
+          At<u8>(o, 0x24c) == 0xff)
+        At<f32>(o, 0x220) = g_unk0085c9c8;
+      FUN_004b8940(o, &tmp);
+      v = At<f32>(o, 0x220) + tmp;
+      if (At<f32>(o, 0x155c) != (f32)g_unk00851ae8)
+        v = At<f32>(o, 0x155c) + v;
+      v = FUN_004b8690(o) + v;
+      if (At<u8>(o, 0x254) == 0 && g_unk008538c8 < FRAMETIME) {
+        t = (f32)((At<f32>(o, 0x84) - v) * At<f32>(r24, 0xb8) /
+                  (g_unk008538c8 * g_unk0085cc40));
+        At<f32>(o, 0x6c) = SeekValF(At<f32>(o, 0x6c), t, rate);
+        return;
+      }
+      t = At<f32>(o, 0x84) - v;
+      At<f32>(o, 0x6c) =
+          SeekValF(At<f32>(o, 0x6c),
+                   (f32)(t * At<f32>(r24, 0xb8) * g_unk00858a78), rate);
+      return;
+    }
+    if (pe && *pe != At<f32>(o, 0x21c))
+      v = *pe;
+    else
+      v = At<f32>(o, 0x21c);
+    if (At<f32>(o, 0x220) != 0.0f && v < At<f32>(o, 0x220) && k != 5 &&
+        k != 7 && k != 0x10)
+      v = At<f32>(o, 0x220);
+    B = FUN_004b8690(o);
+    v = v + sv + B;
+    lim = lim + B;
+    tmp = At<f32>(o, 0x1ac);
+    if (!(At<u32>(r24, 0x144) & 0x20000) && 1.0f <= g_unk00a95fa4 &&
+        !((f32)(lim * g_unk00851078) + tmp < v)) {
+      id = At<char>(o, 0x9db);
+      v = 0.0f;
+      goto L_after;
+    }
+    At<f32>(o, 0x1224) = tmp;
+    t = At<f32>(r24, 0xb8);
+    if (At<u8>(o, 0x254) == 0 && g_unk008538c8 < FRAMETIME) {
+      t = (f32)(((f32)(tmp + lim) - v) * t / (g_unk008538c8 * g_unk0085cc40));
+      At<f32>(o, 0x6c) = SeekValF(At<f32>(o, 0x6c), t, rate);
+      return;
+    }
+    t = (f32)(((tmp + lim) - v) * t * g_unk00858a78);
+    At<f32>(o, 0x6c) = SeekValF(At<f32>(o, 0x6c), t, rate);
+    return;
+  }
+  if (id != 0)
+    goto L_after;
+  if (At<u8>(o, 0x9df) == 4) {
+    v = g_unk00960be0;
+    goto L_vel;
+  }
+  if (At<u8>(o, 0x9df) == 5) {
+    if (At<u8>(o, 0x251) == 0x1a) {
+      At<u8>(o, 0x131c) = 3;
+      At<f32>(o, 0x1210) = 0.0f;
+    } else if (!(At<u32>(At<char *>(o, 0x112c), 4) & g_unk0095f728)) {
+      if (At<u8>(o, 0x131c) == 2)
+        At<u8>(o, 0x131c) = 3;
+      At<f32>(o, 0x1210) = 0.0f;
+    } else {
+      u8 s = At<u8>(o, 0x131c);
+      if (s == 3) {
+        v = g_unk008514d0;
+        goto L_vel;
+      }
+      if (s == 2) {
+        At<f32>(o, 0x6c) = 0.0f;
+        return;
+      }
+      flag = 1;
+    }
+  }
+L_after:
+  if ((At<u32>(o, 0x1418) & 0x20000) && At<u8>(o, 0x15c0) == 1)
+    v = (f32)(At<f32>(*(char **)(At<char *>(o, 0x54) + 0x24), 0xb8) *
+              g_unk008513f0);
+  else
+    v = At<f32>(*(char **)(At<char *>(o, 0x54) + 0x24), 0xb8);
+  if (id == 0x2b) {
+    u8 e = At<u8>(o, 0x9df);
+    if (e == 3)
+      v = -v;
+    else if (e == 2)
+      v = g_unk00942e10;
+    else if (e == 4)
+      v = g_unk00854238;
+  } else if (g_unk00aca574 != 0 && id == 0x70 && (At<u32>(o, 0x9e4) & 0x200) &&
+             !(g_unk00851120 > At<f32>(o, 0x98c))) {
+    t = (f32)(At<f32>(o, 0x98c) - g_unk00852290 + g_unk00851088);
+    if (g_unk00850fac < t)
+      t = g_unk00850fac;
+    v = t * v;
+  }
+  if (At<u8>(o, 0x24d) == 0 && At<u8>(o, 0x15c0) != 0) {
+    t = (f32)(At<f32>(o, 0x60) - At<f32>(o, 0x1524) * At<f32>(o, 0xa8) +
+              (At<f32>(o, 0x1528) - At<f32>(o, 0x1524)) * g_unk00851018 *
+                  At<f32>(o, 0xa8));
+    if (At<f32>(o, 0x8ac) > t && At<u8>(o, 0x39) == 0 &&
+        ((i32 *)At<char *>(At<char *>(o, 0x50), 0xc))[At<i16>(o, 0x3e)] != 0 &&
+        IsAFallAnim(At<i16>(o, 0x3e)))
+      goto L_dbl;
+  }
+  if (0.0f < At<f32>(o, 0x1570)) {
+  L_dbl:
+    v = v + v;
+    if (g_unk00854284 < v)
+      v = g_unk00854284;
+  }
+L_vel:
+  oldvel = At<f32>(o, 0x6c);
+  if (At<u8>(o, 0x24d) == 0 || At<u8>(o, 0x24d) == 2)
+    At<f32>(o, 0x6c) = FRAMETIME * v + At<f32>(o, 0x6c);
+  if (id == 0x2b) {
+    if (At<u8>(o, 0x9df) == 3) {
+      if (At<f32>(o, 0x6c) < g_unk008510a8)
+        At<f32>(o, 0x6c) = g_unk008514cc;
+    } else if (At<f32>(o, 0x6c) > g_unk008543e8) {
+      At<f32>(o, 0x6c) = g_unk00852304;
+    }
+  }
+  if (flag && zero < oldvel && !(zero < At<f32>(o, 0x6c))) {
+    r24 = *(char **)(At<char *>(o, 0x54) + 0x24);
+    if (zero < At<f32>(r24, 0xdc)) {
+      At<f32>(o, 0x6c) = 0.0f;
+      t = At<f32>(r24, 0xdc);
+      At<f32>(o, 0x1210) = t;
+      if (!(fl & 0x80))
+        At<f32>(o, 0x1210) = (f32)(t * g_unk00851bb8);
+      At<u8>(o, 0x131c) = 2;
+    } else {
+      At<u8>(o, 0x131c) = 3;
+    }
+  }
+}

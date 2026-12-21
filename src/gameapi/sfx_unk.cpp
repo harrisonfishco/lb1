@@ -1778,6 +1778,180 @@ int FUN_00675ab0(Unk675ab0Obj *obj, void **out, int *flags, f32 *vals,
   return n;
 }
 
+struct Obj0065cc10;
+// GLOBAL: LEGOBATMAN 0x009605a8
+extern i32 g_unk009605a8;
+// GLOBAL: LEGOBATMAN 0x009605ac
+extern i32 g_unk009605ac;
+// GLOBAL: LEGOBATMAN 0x00960574
+extern i32 g_unk00960574;
+// GLOBAL: LEGOBATMAN 0x00960528
+extern i32 g_unk00960528;
+// GLOBAL: LEGOBATMAN 0x0093648c
+extern u16 g_unk0093648c;
+// GLOBAL: LEGOBATMAN 0x00aca588
+extern i32 g_unk00aca588;
+// GLOBAL: LEGOBATMAN 0x009623b4
+extern u32 g_unk009623b4;
+f32 NuVecNorm(NUVEC *out, NUVEC *v);
+i32 ClimbType_Allowed(void *obj, u32 type);
+f32 Obj_GetAnimSpeed(Obj0065cc10 *obj);
+i32 NewRayCastGetImpactTerrainType(void);
+i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
+                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" void PlatOnOff(i32 index, i32 enabled);
+void FUN_00643e20(char *obj, f32 *out, f32 *add);
+void FUN_005c1d80(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
+                  i32 h);
+
+// Vehicle/beast/cannon contact pass: gathers up to 8 contact points (the held
+// object, the grabbed item, the linked object's hit points) and pushes the
+// object away from each one with a ray cast.
+// STUB: LEGOBATMAN 0x00675b60
+int FUN_00675b60(char *obj, i32 a2, i32 a3, i32 a4) {
+  f32 vals[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+  i32 kind[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+  i32 flags[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+  void *ptrs[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+  void *list2[3] = {obj, 0, 0};
+  i32 count2 = 1;
+  i32 n = 0;
+  NUVEC v, d, nrm, hit;
+  NUVEC hold_pos;
+  f32 t = 0.0f;
+
+  if (*(u8 *)(obj + 0x258) == 0 || *(u8 *)(obj + 0x254) == 0)
+    return 0;
+  signed char hold = *(signed char *)(obj + 0x9db);
+  if (hold != -1 && (hold == g_unk009605a8 || hold == g_unk009605ac))
+    return 0;
+  char *link = *(char **)(obj + 0x54);
+  i32 *tab = *(i32 **)(obj + 0x50);
+  if (a3 != 0) {
+    if (!(*(u8 *)(obj + 0x1fc) & 0x80))
+      return 0;
+    if (g_unk00960574 == -1 || hold != g_unk00960574)
+      return 0;
+    signed char s = *(signed char *)(*(char **)(link + 0x24) + 0x214);
+    if (s == -1 || tab[s + 5] == 0)
+      return 0;
+    vals[0] = 0.075f;
+    ptrs[0] = obj + s * 64 + 0xbc8;
+    flags[0] = 1;
+    n = 1;
+  } else if (a2 != 0) {
+    FUN_00643e20(obj, (f32 *)&hit, (f32 *)&nrm);
+    vals[0] = 0.1f;
+    ptrs[0] = &hold_pos;
+    flags[0] = 1;
+    n = 1;
+  } else {
+    bool go = a4 != 0;
+    if (!go) {
+      go = (*(u8 *)(obj + 0x1fc) & 0x80) && g_unk00960528 != -1 &&
+           hold == g_unk00960528;
+    }
+    if (go) {
+      char *held = *(char **)(obj + 0x9a8);
+      if (held != 0 && (*(u8 *)(held + 0x1310) & 0x20)) {
+        signed char s = *(
+            signed char *)(*(char **)(*(char **)(held + 0x54) + 0x24) + 0x214);
+        if (s != -1 && (*(i32 **)(held + 0x50))[s + 5] != 0) {
+          vals[0] = 0.125f;
+          ptrs[0] = held + s * 64 + 0xbc8;
+          flags[0] = 3;
+          n = 1;
+        }
+      }
+      list2[1] = held;
+      count2 = 2;
+    }
+  }
+  if ((*(u8 *)(obj + 0x1fc) & 0x80) &&
+      *(u16 *)(obj + 0x15b0) == g_unk0093648c && g_unk00aca588 != 0) {
+    u8 *p = *(u8 **)(obj + 0x114c);
+    if (p != 0 && p[0] != 0 && *(f32 *)(p + 8) >= 0.4) {
+      for (i32 k = 0; k < p[0]; k++) {
+        if (n < 8) {
+          ptrs[n] = p + (n * 3 + 15) * 4;
+          vals[n] = 0.0f;
+          flags[n] = 2;
+          kind[n] = 1;
+          n++;
+        }
+      }
+    }
+  }
+  if (*(i32 *)(obj + 0x1164) != 0 && *(void **)(obj + 0x1160) != 0)
+    list2[count2++] = *(void **)(obj + 0x1160);
+  n += FUN_00675ab0((Unk675ab0Obj *)obj, ptrs + n, flags + n, vals + n, 8 - n);
+  if (n <= 0)
+    return 0;
+  for (i32 i = 0; i < n; i++) {
+    if ((f32)kind[i] <= 0.0f)
+      kind[i] = 3;
+    char *p = (char *)ptrs[i];
+    if (p == 0)
+      continue;
+    i32 mode = 1;
+    if (*(u16 *)(obj + 0x15bc) != 0xffff) {
+      signed char s = *(signed char *)(*(char **)(link + 0x24) + 0x222);
+      if (s != -1 && tab[s + 0] != 0)
+        mode = 0x21;
+    }
+    FUN_005c1d80((NUVEC *)p, vals[i], 0, 0, 0, (i32)list2, count2, 2.0f, mode);
+    if (flags[i] == 0)
+      continue;
+    if (!(*(u8 *)(obj + 0x1fc) & 0x80) && !(*(u32 *)(obj + 0x1414) & 0x400) &&
+        !(*(u32 *)(*(char **)(link + 0x24) + 0x14c) & 0x1000)) {
+      if (*(i32 *)(obj + 0x1164) != 2 || *(i32 *)(obj + 0x1160) == 0)
+        continue;
+    }
+    bool flat;
+    if (flags[i] == 1) {
+      v = *(NUVEC *)(obj + 0x80);
+      if (*(f32 *)(obj + 0x21c) != 2000000.0) {
+        f32 half = vals[i] * 0.5;
+        if (*(f32 *)(obj + 0x21c) > ((NUVEC *)p)->y - half)
+          continue;
+      }
+      flat = false;
+    } else {
+      v.x = *(f32 *)(obj + 0x80);
+      v.y = flags[i] == 4 ? ((NUVEC *)p)->y : *(f32 *)(obj + 0x84);
+      flat = true;
+      v.z = *(f32 *)(obj + 0x88);
+    }
+    NuVecSub(&d, (NUVEC *)p, &v);
+    if (flat)
+      d.y = 0.0f;
+    NuVecNorm(&nrm, &d);
+    NuVecScale(&nrm, &nrm, vals[i]);
+    NuVecAdd(&d, &d, &nrm);
+    u16 plat = *(u16 *)(obj + 0x15bc);
+    if (plat != 0xffff)
+      PlatOnOff((i16)plat, 0);
+    if (NewRayCastScaleYMask(&v, &d, 0.0f, 1.0f, 0, g_unk009623b4 | 0x1f)) {
+      NuVecAdd(&hit, &v, &d);
+      t = (f32)kind[i];
+      if (a3 != 0) {
+        if (ClimbType_Allowed(obj, NewRayCastGetImpactTerrainType()) != 0)
+          continue;
+        t = Obj_GetAnimSpeed((Obj0065cc10 *)obj) /
+            *(f32 *)(*(char **)(link + 0x24) + 0xb0) * 1.25;
+      }
+      char *who = obj;
+      if (*(i32 *)(obj + 0x1164) == 2 && *(char **)(obj + 0x1160) != 0)
+        who = *(char **)(obj + 0x1160);
+      FUN_005c1d80(&hit, 10.0f, 0, 0, (i32)who, 0, 0, t, 0x41);
+    }
+    plat = *(u16 *)(obj + 0x15bc);
+    if (plat != 0xffff)
+      PlatOnOff((i16)plat, 1);
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00676300
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00676320
@@ -2253,6 +2427,83 @@ i32 Unk676750Obj::Check() {
   return 1;
 }
 
+struct Unk676780Obj {
+  char pad0[0x50];
+  f32 f50;
+  char pad54[0x62 - 0x54];
+  signed char grid[9]; // 0x62
+  char pad6b[0x8a - 0x6b];
+  signed char f8a;
+  signed char f8b;
+  signed char f8c;
+  signed char f8d;
+  signed char f8e;
+  signed char f8f;
+  signed char f90;
+  signed char f91;
+};
+
+extern i32 g_unk00968a7c; // declared with its GLOBAL note further down
+
+// Moves the cursor of the sliding puzzle one step (dir 0..3) and swaps the
+// piece under it with the picked one. The original takes obj in eax, dir in
+// esi (/GL register convention); the same-file caller is Unk_PuzzleShuffle.
+// STUB: LEGOBATMAN 0x00676780
+static void Unk_PuzzleStep(Unk676780Obj *o, i32 dir) {
+  if (o == NULL) {
+    return;
+  }
+  signed char oldc = o->f8c;
+  signed char oldb = o->f8d;
+  i32 v;
+  if (g_unk00968a7c != 0) {
+    if (dir == 0) {
+      v = o->f8c - 1;
+      o->f8c = v > 0 ? v : 0;
+    } else if (dir == 1) {
+      v = o->f8c + 1;
+      o->f8c = v < 2 ? v : 2;
+    } else if (dir == 2) {
+      v = o->f8d - 1;
+      o->f8d = v > 0 ? v : 0;
+    } else if (dir == 3) {
+      v = o->f8d + 1;
+      o->f8d = v < 2 ? v : 2;
+    } else {
+      return;
+    }
+  } else {
+    if (dir == 0) {
+      v = o->f8c + 1;
+      o->f8c = v < 2 ? v : 2;
+    } else if (dir == 1) {
+      v = o->f8c - 1;
+      o->f8c = v > 0 ? v : 0;
+    } else if (dir == 2) {
+      v = o->f8d + 1;
+      o->f8d = v < 2 ? v : 2;
+    } else if (dir == 3) {
+      v = o->f8d - 1;
+      o->f8d = v > 0 ? v : 0;
+    } else {
+      return;
+    }
+  }
+  if (o->f8c == oldc && o->f8d == oldb) {
+    return;
+  }
+  i32 idx = o->f8d * 3 + o->f8c;
+  o->f8e = oldc;
+  o->f8f = oldb;
+  o->f91 = o->grid[idx];
+  o->f90 = o->f8a;
+  o->f8b = idx;
+  o->grid[idx] = o->grid[o->f8a];
+  o->grid[o->f90] = o->f91;
+  o->f91 = -1;
+  o->f50 = 0.0f;
+}
+
 struct Unk678170Target {
   char pad0[0x34];
   f32 f34;
@@ -2290,6 +2541,42 @@ static void Unk_CopySlot(Unk6768e0Obj *o, u32 slot) {
     o->dst[6] = o->src[slot][6];
     o->dst[7] = o->src[slot][7];
     o->dst[8] = o->src[slot][8];
+  }
+}
+
+// The reverse of Unk_CopySlot: stores the 9 bytes at +0x62 into slot `slot`.
+// FUNCTION: LEGOBATMAN 0x00676940
+static void Unk_StoreSlot(Unk6768e0Obj *o, u32 slot) {
+  if (o != NULL && slot <= 3) {
+    o->src[slot][0] = o->dst[0];
+    o->src[slot][1] = o->dst[1];
+    o->src[slot][2] = o->dst[2];
+    o->src[slot][3] = o->dst[3];
+    o->src[slot][4] = o->dst[4];
+    o->src[slot][5] = o->dst[5];
+    o->src[slot][6] = o->dst[6];
+    o->src[slot][7] = o->dst[7];
+    o->src[slot][8] = o->dst[8];
+  }
+}
+
+int qrand(void);
+
+// Random walk of the puzzle cursor: `count` steps, saving the first three
+// layouts after the cursor has moved.
+// STUB: LEGOBATMAN 0x006769a0
+void Unk_PuzzleShuffle(Unk676780Obj *o, i32 count) {
+  Unk676780Obj *p = o;
+  i32 saved = 0;
+  i32 i;
+  if (count > 0 && p != NULL) {
+    for (i = 0; i < count; i++) {
+      Unk_PuzzleStep(p, qrand() / 21846);
+      if (saved < 3 && i > 0) {
+        Unk_StoreSlot((Unk6768e0Obj *)p, saved);
+        saved++;
+      }
+    }
   }
 }
 

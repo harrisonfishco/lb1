@@ -91,6 +91,52 @@ extern Unk42de40 *Player[8];
 extern Unk42de40 *g_unk00ab3964;
 extern const f32 g_unk00852304;
 
+struct Unk42ddb0Fl {
+  u32 f0;
+  u32 f4;
+};
+struct Unk42ddb0 {
+  u32 f0;
+  u32 f4;
+  u32 f8;
+  char pad0[0x54 - 0xc];
+  Unk42ddb0Fl *f54;
+  char pad1[0x98c - 0x58];
+  f32 f98c;
+  char pad2[0x998 - 0x990];
+  f32 f998;
+  char pad3[0x9d0 - 0x99c];
+  u16 f9d0;
+  char pad4[0x9db - 0x9d2];
+  u8 f9db;
+};
+extern f32 g_unk008510a4;
+i32 CurrentAnim(void *packet);
+
+// STUB: LEGOBATMAN 0x0042ddb0
+// (the original takes the object in eax; only its caller 0x42e500 is outside
+// this file)
+void FUN_0042ddb0(Unk42ddb0 *o) {
+  Unk42ddb0Fl *fl = o->f54;
+  o->f98c = 0.0f;
+  o->f9db = 0x23;
+  u16 t = (u16)(fl->f4 >> 11);
+  o->f998 = g_unk008510a4;
+  t = ~t;
+  t &= 4;
+  t |= 1;
+  o->f9d0 = t;
+}
+
+// STUB: LEGOBATMAN 0x0042de00
+static void FUN_0042de00(Unk42ddb0 *o) {
+  o->f9db = 0x24;
+  i32 anim = CurrentAnim(&o->f8);
+  o->f98c = 0.0f;
+  o->f9d0 = (u16)anim;
+  o->f998 = g_unk008510a4;
+}
+
 // FUNCTION: LEGOBATMAN 0x0042de40
 void FUN_0042de40(Unk42de40 *o) {
   if (o->type == 0x23 || o->type == 0x24) {
@@ -206,7 +252,6 @@ extern Unk42e280Slot g_unk00ab3660[8];
 extern u8 g_unk00aca818[2];
 extern Unk42e280Pad g_unk00a96388[];
 extern i32 g_unk00ab0938;
-extern f32 g_unk008510a4;
 extern void *g_unk0095f624;
 extern "C" void NuPadSetStatus(i32 slot, i32 state);
 extern "C" void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
@@ -216,7 +261,6 @@ extern "C" void FUN_004bf8c0(void *obj);
 extern "C" void FUN_0041db30(void *obj, void *p);
 extern "C" void SetPlayerControl(void *obj, i32 on);
 extern "C" void FUN_0041e4f0(void *obj);
-extern "C" void FUN_0042de00(void);
 extern "C" void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
 extern "C" void FUN_005bdb90(i32 play_sound);
 extern "C" i32 Unk_00499190(void);
@@ -243,7 +287,7 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet) {
     SetPlayerControl(o, 0);
     FUN_0041e4f0(o);
     if (VehicleArea != 0 && g_unk00ab0938 != 0) {
-      FUN_0042de00();
+      FUN_0042de00((Unk42ddb0 *)o);
     }
     if (o->f257 == 0 && o->f9db != 0x2b) {
       g_unk00ab3660[player].b0 = o->f15c7;

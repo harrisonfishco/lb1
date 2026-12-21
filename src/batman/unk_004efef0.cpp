@@ -565,6 +565,46 @@ char *FindPickupByName(PickupHolder_s *w, char *name) {
 struct Unk4f1550Mtx {
   f32 m[16];
 };
+extern "C" void NuMtxSetScale(numtx_s *m, nuvec_s *s);
+extern "C" void NuMtxMulR(numtx_s *m, numtx_s *m0, numtx_s *m1);
+int NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
+extern f32 g_unk00a96020;
+extern WORLDINFO_s *g_unk00960894;
+
+// Draws the two rotating marker specials (level objects 200 and 201) at pos.
+// pos arrives in edi (register convention), scale and alpha on the stack.
+// FUNCTION: LEGOBATMAN 0x004f1330
+static void FUN_004f1330(nuvec_s *pos, f32 scale, f32 alpha) {
+  WORLDINFO_s *w = WorldInfo_CurrentlyActive();
+  Unk4f1550Mtx mtx;
+  numtx_s *m = (numtx_s *)&mtx;
+  nuvec_s s;
+  if (pos == NULL)
+    return;
+  s.x = s.y = s.z = scale;
+  if (w->lev_objs[200].active != 0) {
+    NuMtxSetScale(m, &s);
+    NuMtxRotateZInline(
+        mtx.m, -(u16)(i32)(NuFmod(g_unk00a96020, 15.0f) / 15.0 * 65536.0));
+    NuMtxMulR(m, m, (numtx_s *)((char *)GameCam + 0xb8));
+    NuMtxTranslate(m, pos);
+    NuSpecialDrawAtAlpha(&g_unk00960894->lev_objs[200].special, m, alpha);
+  }
+  if (w->lev_objs[201].active != 0) {
+    NuMtxSetScale(m, &s);
+    NuMtxRotateZInline(
+        mtx.m, (u16)(i32)(NuFmod(g_unk00a96020, 15.0f) / 15.0 * 65536.0));
+    NuMtxMulR(m, m, (numtx_s *)((char *)GameCam + 0xb8));
+    NuMtxTranslate(m, pos);
+    NuSpecialDrawAtAlpha(&g_unk00960894->lev_objs[201].special, m, alpha);
+  }
+}
+
+// Keeps FUN_004f1330 alive until its caller (0x4f1a00) is matched.
+void Unk_InlineUser_004f1330(nuvec_s *pos, f32 scale, f32 alpha) {
+  FUN_004f1330(pos, scale, alpha);
+}
+
 struct Unk4f1550Anim {
   f32 first;
   u32 rest[0x44 / 4];

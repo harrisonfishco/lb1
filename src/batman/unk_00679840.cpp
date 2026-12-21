@@ -133,6 +133,7 @@ public:
   void ZoomFull(f32 duration);
   void UpdatePointer(f32 dt);
   void Unk00679170(f32 dt);
+  void Unk005c40b0(VuVec *out, VuVec *in);
   void ToggleInteractive(int a, int b);
   void Unk006792c0(f32 dt);
   // Slots 0..16 as in InteractiveDisplay (src/batman/unk_006000c0.cpp).
@@ -164,7 +165,11 @@ public:
   // members start at 0x10: the vfptr is padded to the 16-byte alignment
   char level_name[0x40];      // 0x010
   char transition_name[0x40]; // 0x050
-  u8 pad090[0x230 - 0x90];
+  u8 pad090[0x100 - 0x90];
+  VuVec v100; // 0x100
+  u8 pad110[0x220 - 0x110];
+  f32 f220; // 0x220
+  u8 pad224[0x230 - 0x224];
   i32 reverse_direction; // 0x230
   u8 pad234[0x23c - 0x234];
   char map_name[0x40];     // 0x23c
@@ -317,6 +322,37 @@ void WorldMapBase::FadeOut(f32 duration) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x0086f028
+extern const f32 g_unk0086f028;
+f32 *NuSpecialGetPos(void *sp);
+
+// FUNCTION: LEGOBATMAN 0x00679170
+void WorldMapBase::Unk00679170(f32 dt) {
+  VuVec v;
+  VuVec out;
+  VuVec tmp;
+  VuVec *p;
+  v = v930;
+  f32 u = (f32)((Unk00000044() - 1.0) * 0.375);
+  v.x = (f32)((v.x - 0.5) * u + 0.5);
+  v.y = (f32)((v.y - 0.5) * u + 0.5);
+  camera_pos = v;
+  Unk005c40b0(&out, &v);
+  if (Unk00000054()) {
+    f32 *pos = NuSpecialGetPos((char *)this + 0x90);
+    tmp.x = pos[0];
+    tmp.y = pos[1];
+    tmp.z = pos[2];
+    tmp.w = 1.0f;
+    p = &tmp;
+  } else {
+    p = &out;
+  }
+  out = *p;
+  v100 = out;
+  f220 = g_unk0086f028;
+}
+
 static inline f32 WMMin(f32 a, f32 b) { return a > b ? b : a; }
 static inline f32 WMLerp(f32 a, f32 b, f32 t) { return a + (b - a) * t; }
 
@@ -404,6 +440,39 @@ i32 WorldMapBase::GetLocationId(char *name) const {
       return i;
   }
   return -1;
+}
+
+// GLOBAL: LEGOBATMAN 0x00968c60
+extern f32 g_unk00968c60[4];
+// GLOBAL: LEGOBATMAN 0x00851018
+extern const f64 g_unk00851018;
+// GLOBAL: LEGOBATMAN 0x00852290
+extern const f64 g_unk00852290;
+
+static inline VuVec WMScaleD(const f32 *a, f64 s) {
+  return VuVec((f32)(a[0] * s), (f32)(a[1] * s), (f32)(a[2] * s));
+}
+static inline VuVec WMScaleF(const VuVec &a, f32 s) {
+  return VuVec(a.x * s, a.y * s, a.z * s);
+}
+
+// STUB: LEGOBATMAN 0x006795e0
+VuVec WorldMapBase::GetDefaultCameraPosition() const {
+  f32 zmax = zoom_interactive_max;
+  VuVec half;
+  VuVec v;
+  half.x = (f32)(g_unk00968c60[0] * g_unk00851018);
+  half.y = (f32)(g_unk00968c60[1] * g_unk00851018);
+  half.z = (f32)(g_unk00968c60[2] * g_unk00851018);
+  v.x = half.x * zmax;
+  v.y = half.y * zmax;
+  v.z = half.z * zmax;
+  f32 s = (f32)((f64)v.x / ((WorldMapBase *)this)->Unk00000044());
+  VuVec r = v930;
+  r.x = (f32)((1.0 - s * g_unk00852290) * r.x + s);
+  r.y = (f32)((1.0 - v.x * g_unk00852290) * r.y + v.x);
+  r.z = r.z + v.y;
+  return r;
 }
 
 void NuVecMin(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);

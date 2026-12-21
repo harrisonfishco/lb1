@@ -355,6 +355,202 @@ i32 NuSpecialDrawWith(nuhspecial_s *special, NUMTX *matrix) {
       &combined);
 }
 
+struct Unk73ab20Part {
+  const char *name;
+  nuhspecial_s **rigid;
+  nuhspecial_s *smooth;
+  nuhspecial_s **alt_rigid;
+  nuhspecial_s *alt_smooth;
+};
+
+struct Unk73ab20Hier {
+  char pad0[0x168];
+  i32 joint_count;
+  char pad16c[0x174 - 0x16c];
+  NUMTX *inverse_bind;
+  char pad178[0x190 - 0x178];
+  i32 render_count;
+  Unk73ab20Part *parts;
+  char pad198[4];
+  void *shadow_groups;
+  char pad1a0[0x1fc - 0x1a0];
+  u8 *remap;
+  Unk73ab20Hier *alt;
+};
+
+struct Unk6eac90Obj;
+struct Unk006f2db0Obj;
+struct NUHGOBJ_EVAL;
+
+// GLOBAL: LEGOBATMAN 0x029e6514
+extern i32 nuspecial_nshadowlights;
+// GLOBAL: LEGOBATMAN 0x029f1964
+extern i32 nuspecial_shadowLightHaveClipOverrides;
+// GLOBAL: LEGOBATMAN 0x009a248c
+extern int nuspecial_clip_state;
+extern u32 *g_unk029f3d18;
+
+i32 FUN_00719db0(NUHGOBJ_EVAL *object, NUMTX *mtx, NUMTX *mtxs);
+void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count);
+i32 _NuSpecialClipTestShadowLights(NUVEC *min, NUVEC *max, i32 force);
+i32 Unk_006f2db0(Unk006f2db0Obj *obj);
+void FUN_006eac90(Unk6eac90Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap);
+i32 FUN_0073c990(f32 value);
+void *NuScratchAlloc128(i32 size);
+extern "C" void NuScratchRelease(void);
+
+// STUB: LEGOBATMAN 0x0073ab20
+i32 FUN_0073ab20(Unk73ab20Hier *hier, NUMTX *world, i32 render_count,
+                 i16 *render_indices, NUMTX *joints, void **weights) {
+  NUMTX matrix;
+  NUVEC min, max;
+  i32 scratch_depth = 0;
+  void *blend = NULL;
+  void *skin = NULL;
+  i32 drawn = 0;
+  i32 index = 0;
+  i32 shadow;
+  i32 clip;
+  i32 old_clip;
+  i32 remap = 0;
+  Unk73ab20Hier *src = hier;
+  u8 *remap_table = NULL;
+  i32 i;
+
+  clip = nuspecial_clip_state;
+  if (clip == -1) {
+    clip = FUN_00719db0((NUHGOBJ_EVAL *)hier, world, joints);
+  }
+  if (nuspecial_nshadowlights <= 0) {
+    shadow = 0;
+  } else {
+    min.x = min.y = min.z = 3.402823466e+38f;
+    max.x = max.y = max.z = -3.402823466e+38f;
+    for (i = 0; i < hier->joint_count; i++) {
+      NuMtxMulVU0(&matrix, &joints[i], world);
+      if (matrix.m30 <= min.x)
+        min.x = matrix.m30;
+      if (matrix.m31 <= min.y)
+        min.y = matrix.m31;
+      if (matrix.m32 <= min.z)
+        min.z = matrix.m32;
+      if (matrix.m30 >= max.x)
+        max.x = matrix.m30;
+      if (matrix.m31 >= max.y)
+        max.y = matrix.m31;
+      if (matrix.m32 >= max.z)
+        max.z = matrix.m32;
+    }
+    min.x -= 0.2f;
+    min.y -= 0.2f;
+    min.z -= 0.2f;
+    max.x += 0.2f;
+    max.y += 0.2f;
+    max.z += 0.2f;
+    min.x = (f32)FUN_0073c990((min.x - 0.12f) / 0.2f) * 0.2f;
+    min.y = (f32)FUN_0073c990((min.y - 0.12f) / 0.2f) * 0.2f;
+    min.z = (f32)FUN_0073c990((min.z - 0.12f) / 0.2f) * 0.2f;
+    max.x = (f32)FUN_0073c990((max.x + 0.12f) / 0.2f) * 0.2f;
+    max.y = (f32)FUN_0073c990((max.y + 0.12f) / 0.2f) * 0.2f;
+    max.z = (f32)FUN_0073c990((max.z + 0.12f) / 0.2f) * 0.2f;
+    shadow = _NuSpecialClipTestShadowLights(&min, &max, 1);
+  }
+  if (clip == 0 && shadow == 0) {
+    nuspecial_shadowLightHaveClipOverrides = 0;
+    return 0;
+  }
+  old_clip = nuspecial_clip_state;
+  nuspecial_clip_state = clip;
+  if (Unk_006f2db0((Unk006f2db0Obj *)hier)) {
+    remap = 1;
+    if (hier->shadow_groups == NULL && hier->alt != NULL) {
+      src = hier->alt;
+    }
+    remap_table = src->remap;
+  }
+  FUN_006eac90((Unk6eac90Obj *)src, world, joints, remap_table);
+  if (remap) {
+    for (i = 0; i < hier->joint_count; i++) {
+      if (hier->remap[i] != i) {
+        joints[i] = joints[hier->remap[i]];
+      }
+    }
+  }
+  for (index = 0; index < render_count; index++) {
+    i32 layer;
+    Unk73ab20Part *part;
+    if (render_indices != NULL) {
+      layer = render_indices[index];
+      if (layer < 0 || layer >= hier->render_count) {
+        continue;
+      }
+    } else {
+      render_count = 1;
+      layer = 0;
+    }
+    part = &hier->parts[layer];
+    if (part->smooth != NULL || part->alt_smooth != NULL) {
+      *g_unk029f3d18 = (*g_unk029f3d18 + 15) & ~15u;
+      skin = NuScratchAlloc128(hier->joint_count << 6);
+      scratch_depth++;
+    }
+    blend = weights != NULL ? weights[index] : NULL;
+    if (part->rigid != NULL) {
+      for (i = 0; i < hier->joint_count; i++) {
+        if (part->rigid[i] != NULL) {
+          nuhspecial_s *h;
+          NuMtxMulVU0(&matrix, &joints[i], world);
+          h = part->rigid[i];
+          drawn |= (h != NULL && h->scene != NULL && h->display_special != NULL)
+                       ? NuDisplayListRndrSpecial(h, &matrix, 0, 0, 0)
+                       : 0;
+        }
+      }
+    }
+    if (part->alt_rigid != NULL) {
+      for (i = 0; i < hier->joint_count; i++) {
+        if (part->alt_rigid[i] != NULL) {
+          nuhspecial_s *h;
+          NuMtxMulVU0(&matrix, &joints[i], world);
+          h = part->alt_rigid[i];
+          drawn |= (h != NULL && h->scene != NULL && h->display_special != NULL)
+                       ? NuDisplayListRndrSpecial(h, &matrix, 0, 0, 0)
+                       : 0;
+        }
+      }
+    }
+    if (part->smooth != NULL || part->alt_smooth != NULL) {
+      NUMTX wcopy;
+      nuhspecial_s *h;
+      NuMtxMulArrayVU0((NUMTX *)skin, hier->inverse_bind, joints,
+                       hier->joint_count);
+      wcopy = *world;
+      h = part->smooth;
+      if (h != NULL) {
+        drawn |=
+            (h->scene == NULL || h->display_special == NULL)
+                ? 0
+                : NuDisplayListRndrSpecial(h, &wcopy, 2, (int)skin, (int)blend);
+      }
+      h = part->alt_smooth;
+      if (h != NULL) {
+        drawn |=
+            (h->scene == NULL || h->display_special == NULL)
+                ? 0
+                : NuDisplayListRndrSpecial(h, &wcopy, 2, (int)skin, (int)blend);
+      }
+    }
+    if (scratch_depth > 0) {
+      NuScratchRelease();
+      scratch_depth--;
+    }
+  }
+  nuspecial_clip_state = old_clip;
+  nuspecial_shadowLightHaveClipOverrides = 0;
+  return drawn;
+}
+
 struct Unk73b110Entry {
   char pad0[0xb8];
   u8 flags;

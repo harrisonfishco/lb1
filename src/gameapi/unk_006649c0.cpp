@@ -33,6 +33,57 @@ struct GameObject_s;
 void SuperCarry_PickUpBlowUp(GameObject_s *obj);
 void Unk_005d52f0(i32 id);
 
+void NuVecRotateY(void *v, void *v0, i32 a);
+f32 NuVecDistSqr(void *a, void *b, void *d);
+// GLOBAL: LEGOBATMAN 0x00851130
+extern const f64 g_unk00851130;
+// GLOBAL: LEGOBATMAN 0x00ab0648
+extern u8 g_unk00ab0648;
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern f32 g_unk0095fd2c[3];
+
+// Nearest valid target in the world's 0x12c-byte entry array, in front of the
+// player (a pickup/grab candidate).
+// STUB: LEGOBATMAN 0x00664ab0
+void *FUN_00664ab0(void *world, char *player) {
+  i32 i;
+  f32 best = 100000.0f;
+  char *entry = *(char **)((char *)world + 0x5230);
+  void *result = 0;
+  if (entry != 0) {
+    for (i = 0; i < *(i32 *)((char *)world + 0x5228); i++, entry += 0x12c) {
+      u32 flags = *(u32 *)(entry + 0xa0);
+      if (flags & 1)
+        continue;
+      if ((flags & 0x800000) && (flags & 0x4000) && (flags & 0x8000) &&
+          (*(u8 *)(entry + 0xa8) & 8)) {
+        u16 id = *(u16 *)(entry + 0x10e);
+        if (id == 0xffff || *(u16 *)(player + 0x15b8) != id) {
+          f32 v[6];
+          f32 *dir = v;
+          f32 *diff = v + 3;
+          f32 radius;
+          f32 d = NuVecDistSqr(entry + 0x40, player + 0x80, diff);
+          g_unk00ab0648 = 1;
+          if (!(d < 4.0f))
+            g_unk00ab0648 = 0;
+          if (best > d) {
+            radius = *(f32 *)(player + 0x1dc) + (f64)0.35f;
+            if (d < radius * radius) {
+              NuVecRotateY(dir, g_unk0095fd2c, *(u16 *)(player + 0x58));
+              if (dir[2] * diff[2] + dir[0] * diff[0] > g_unk00851130) {
+                best = d;
+                result = entry;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return result;
+}
+
 // STUB: LEGOBATMAN 0x00664c20
 void Unk_00664c20(char *o, i32 a, i32 *p) {
   f32 dur;
@@ -294,8 +345,8 @@ extern const f64 g_unk008543e8;
 extern const f32 g_unk0086e9ec;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-void *WorldInfo_CurrentlyActive(char *arg);
-void *FUN_00664ab0(void *world);
+void *WorldInfo_CurrentlyActive(void);
+void *FUN_00664ab0(void *world, char *player);
 void FUN_00664c20(char *o, void *a, i32 b);
 void FUN_0062c880(char *o, void *a, i32 b);
 void NuVecSub(void *out, void *a, void *b);
@@ -318,8 +369,7 @@ void FUN_00665380(char *o) {
   if ((st == -1 || st == *(i32 *)&g_unk009605a4) &&
       (*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x800000)) {
     if (st == -1) {
-      void *w = WorldInfo_CurrentlyActive(o);
-      void *p = FUN_00664ab0(w);
+      void *p = FUN_00664ab0(WorldInfo_CurrentlyActive(), o);
       if (p != 0) {
         if (*(u32 *)(*(char **)(o + 0x112c) + 4) & g_unk0095f730) {
           FUN_00664c20(o, p, 0);

@@ -80,6 +80,285 @@ i32 Obj004099f0Check(Obj004099f0 *o, i32 v) {
   return 0;
 }
 
+struct nuvec_s {
+  f32 x, y, z;
+};
+struct LEVER_s;
+struct TechnoViewWorld;
+struct TechnoViewTech;
+i32 Lever_BeingPulled(LEVER_s *lever);
+i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno);
+extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+i32 FUN_00401870(char *obj, char *lever);
+i32 FUN_0040202c(char *obj, char *force);
+i32 FUN_004014d8(char *force);
+
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern char *g_unk00ab3980;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern char *g_unk00ab3984;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern char *g_unk00ab364c;
+// GLOBAL: LEGOBATMAN 0x00ab3648
+extern i32 HIGHGAMEOBJECT;
+// GLOBAL: LEGOBATMAN 0x00ab0894
+extern i32 FreePlay;
+// GLOBAL: LEGOBATMAN 0x00ab083c
+extern u32 g_unk00ab083c;
+// GLOBAL: LEGOBATMAN 0x009604e0
+extern i32 g_unk009604e0;
+// GLOBAL: LEGOBATMAN 0x009604e4
+extern i32 g_unk009604e4;
+// GLOBAL: LEGOBATMAN 0x009604e8
+extern i32 g_unk009604e8;
+// GLOBAL: LEGOBATMAN 0x00960558
+extern i32 LEGOCONTEXT_TECHNO;
+// GLOBAL: LEGOBATMAN 0x00851344
+extern const f32 g_unk00851344;
+
+#define U409_OCC (*(u16 *)(s + 0x24e))
+#define U409_TRIG(i) (*(i8 *)(s + 0x244 + (i)))
+#define U409_UNASSIGN(i)                                                       \
+  {                                                                            \
+    sys[(i8)U409_TRIG(i) + 0x4a80] = -1;                                       \
+    sys[(i8)U409_TRIG(i) + 0x4ac0] = -1;                                       \
+    U409_TRIG(i) = -1;                                                         \
+  }
+
+// STUB: LEGOBATMAN 0x00409a20
+// Per frame update of the AI trigger sets (32 sets of up to 8 trigger
+// gizmos): tracks which gizmos the players occupy, drops stale AI
+// assignments, and sends the nearest free AI character to each free gizmo.
+// Twin: saga-pc AITriggerSetSysProcess.
+void FUN_00409a20(char *sys) {
+  u64 character_mask = 0;
+  char *s;
+  i32 si;
+  i32 complete;
+  i32 has;
+  i32 i;
+  if (sys == 0 || g_unk00ab3980 == 0)
+    return;
+  s = sys;
+  for (si = 0; si < 32; si++, s += 0x254) {
+    if (!(*(u8 *)(s + 0x250) & 1))
+      continue;
+    complete = 0;
+    has = 0;
+    if (*(char **)s != 0 && (*(u8 *)(*(char **)s + 0xa) & 2))
+      complete = 1;
+    for (i = 0; i < *(u8 *)(s + 0x24c); i++) {
+      char **gz;
+      u32 t;
+      i8 b = U409_TRIG(i);
+      if ((u8)b != 0xff)
+        has = 1;
+      gz = *(char ***)(s + 4 + i * 4);
+      if (gz != 0) {
+        t = *((u8 *)gz + 6);
+        if (t == g_unk00960048) {
+          char *lever = *gz;
+          if (g_unk00ab3980[0x9db] == 0x4a &&
+              *(char **)(g_unk00ab3980 + 0x9bc) == lever) {
+            U409_OCC |= (1 << i);
+          } else if (g_unk00ab3984 && g_unk00ab3984[0x9db] == 0x4a &&
+                     *(char **)(g_unk00ab3984 + 0x9bc) == lever) {
+            U409_OCC |= (1 << i);
+          } else if ((U409_OCC & (1 << i)) &&
+                     !Lever_BeingPulled((LEVER_s *)lever)) {
+            U409_OCC &= ~(1 << i);
+          }
+          if (Lever_BeingPulled((LEVER_s *)lever) && (u8)U409_TRIG(i) != 0xff) {
+            char *obj = g_unk00ab364c + (i8)U409_TRIG(i) * 0x1648;
+            u32 fl = *(u32 *)(obj + 0x1fc);
+            if (!((fl & 1) && (fl & 0x1000) && FUN_00401870(obj, lever)))
+              U409_UNASSIGN(i);
+          }
+        } else if (t == obstacle_gizmotype_id) {
+          char *ob = *gz;
+          char *tr = *(char **)(ob + 0x38);
+          if (g_unk00ab3980 == tr) {
+            U409_OCC |= (1 << i);
+          } else if (g_unk00ab3984 && g_unk00ab3984 == tr) {
+            U409_OCC |= (1 << i);
+          } else if (U409_OCC & (1 << i)) {
+            char *anim = *(char **)(ob + 0x34);
+            if (anim) {
+              i32 st = *(i32 *)(anim + 0x18);
+              if (st == 0 || st == 3 || st == 4 ||
+                  (*(u32 *)(ob + 0xc8) & 0x2000))
+                U409_OCC &= ~(1 << i);
+            }
+          } else {
+            u32 f = *(u32 *)(ob + 0xc8);
+            if (!((f & 2) && (f & 1)) && (u8)U409_TRIG(i) != 0xff)
+              U409_UNASSIGN(i);
+          }
+        } else if (t == spinner_gizmotype_id) {
+          char *sp = *gz;
+          if ((*(u16 *)(sp + 0xaa) & 6) || 1.0f == *(f32 *)(sp + 0x70) ||
+              (*(u8 *)(sp + 0x84) & 0x20)) {
+            U409_OCC &= ~(1 << i);
+          } else if (g_unk00ab3980[0x9db] == 0x28 &&
+                     *(char **)(g_unk00ab3980 + 0x9bc) == sp) {
+            U409_OCC |= (1 << i);
+          } else if (g_unk00ab3984 && g_unk00ab3984[0x9db] == 0x28 &&
+                     *(char **)(g_unk00ab3984 + 0x9bc) == sp) {
+            U409_OCC |= (1 << i);
+          } else if ((U409_OCC & (1 << i)) && (u8)sp[0x89] == 0xff) {
+            U409_OCC &= ~(1 << i);
+          }
+        } else if (t == force_gizmotype_id) {
+          char *fo = *gz;
+          if (FUN_0040202c(g_unk00ab3980, fo)) {
+            U409_OCC |= (1 << i);
+          } else if (FUN_0040202c(g_unk00ab3984, fo)) {
+            U409_OCC |= (1 << i);
+          } else if (U409_OCC & (1 << i)) {
+            U409_OCC &= ~(1 << i);
+          } else if (FUN_004014d8(fo)) {
+            goto unassign_if_set;
+          }
+        } else if (t == grapple_gizmotype_id) {
+          char *ob = *gz;
+          char *obj = (u8)b != 0xff ? g_unk00ab364c + b * 0x1648 : 0;
+          u8 cc = g_unk00ab3980[0x9db];
+          if (cc != 0xff &&
+              ((i8)cc == g_unk009604e0 || (i8)cc == g_unk009604e4 ||
+               (i8)cc == g_unk009604e8) &&
+              *(char **)(g_unk00ab3980 + 0x9bc) == ob) {
+            U409_OCC |= (1 << i);
+          } else if (g_unk00ab3984 && (u8)g_unk00ab3984[0x9db] != 0xff &&
+                     ((i8)g_unk00ab3984[0x9db] == g_unk009604e0 ||
+                      (i8)g_unk00ab3984[0x9db] == g_unk009604e4 ||
+                      (i8)g_unk00ab3984[0x9db] == g_unk009604e8) &&
+                     *(char **)(g_unk00ab3984 + 0x9bc) == ob) {
+            U409_OCC |= (1 << i);
+          } else if (U409_OCC & (1 << i)) {
+            U409_OCC &= ~(1 << i);
+          } else if (FindGameObjectByOwner(ob, obj, 0)) {
+            goto unassign_if_set;
+          }
+        } else if (t == g_unk0095fb5c) {
+          char *tc = *gz;
+          char *obj = (u8)b != 0xff ? g_unk00ab364c + b * 0x1648 : 0;
+          if (LEGOCONTEXT_TECHNO != -1 &&
+              (i8)g_unk00ab3980[0x9db] == LEGOCONTEXT_TECHNO &&
+              *(char **)(g_unk00ab3980 + 0x9bc) == tc) {
+            U409_OCC |= (1 << i);
+          } else if (g_unk00ab3984 && LEGOCONTEXT_TECHNO != -1 &&
+                     (i8)g_unk00ab3984[0x9db] == LEGOCONTEXT_TECHNO &&
+                     *(char **)(g_unk00ab3984 + 0x9bc) == tc) {
+            U409_OCC |= (1 << i);
+          } else if (U409_OCC & (1 << i)) {
+            U409_OCC &= ~(1 << i);
+          } else {
+            char *x = *(char **)(tc + 0x70);
+            if (x != 0 && x != obj && (u8)b != 0xff) {
+              sys[(i8)b + 0x4a80] = -1;
+              sys[(i8)U409_TRIG(i) + 0x4ac0] = -1;
+              U409_TRIG(i) = -1;
+            }
+          }
+        } else {
+          U409_OCC &= ~(1 << i);
+        }
+      } else {
+        U409_OCC &= ~(1 << i);
+      unassign_if_set:
+        if ((u8)U409_TRIG(i) != 0xff)
+          U409_UNASSIGN(i);
+      }
+    }
+    i32 players = (g_unk00ab3984 != 0) + 1;
+    if ((U409_OCC != 0 || (*(u16 *)(s + 0x250) & 2)) && !complete) {
+      if (has && U409_OCC == 0) {
+        for (i = 0; i < *(u8 *)(s + 0x24c); i++) {
+          if ((u8)U409_TRIG(i) != 0xff &&
+              *(char **)(g_unk00ab364c + (i8)U409_TRIG(i) * 0x1648 + 0x1628) !=
+                  s)
+            U409_UNASSIGN(i);
+        }
+      }
+      i32 count = players;
+      for (i = 0; i < *(u8 *)(s + 0x24c) && *(u8 *)(s + 0x24c) > count; i++) {
+        if (!(U409_OCC & (1 << i)) && (u8)U409_TRIG(i) == 0xff &&
+            FUN_004098e0(*(char ***)(s + 4 + i * 4))) {
+          f32 best_dist = g_unk00851344;
+          i32 best = -1;
+          char *loc = s + 0x24 + i * 0x44;
+          u16 routes = *(u16 *)(*(char **)(loc + 0x24) + 0x14);
+          if (routes != 0) {
+            char *path = *(char **)(loc + 0x20);
+            i32 r;
+            for (r = 0; r < *(u8 *)(path + 0x14); r++) {
+              if (((i64)routes & ((i64)1 << r)) != 0)
+                character_mask |=
+                    *(u64 *)(*(char **)(path + 0x88) + r * 0x28 + 0x18);
+            }
+          }
+          char *obj = g_unk00ab364c;
+          i32 oi;
+          for (oi = 0; oi < HIGHGAMEOBJECT; oi++, obj += 0x1648) {
+            nuvec_s tmp;
+            if (sys[0x4ac0 + oi] != -1)
+              continue;
+            u32 fl = *(u32 *)(obj + 0x1fc);
+            if (!(fl & 1) || !(fl & 0x1000) || *(u8 *)(obj + 0x257) != 0 ||
+                (i8)fl < 0 || (*(u32 *)(obj + 0x1410) & 0x10000000))
+              continue;
+            if (character_mask != 0 &&
+                (*(u64 *)(obj + 0x3c0) & character_mask) == 0)
+              continue;
+            if (!(*(u32 *)(obj + 0x1414) & 0x100000))
+              continue;
+            if (*(u32 *)(obj + 0x1408) & (1 << si))
+              continue;
+            if (U409_OCC == 0 && *(char **)(obj + 0x1628) != s)
+              continue;
+            if (FreePlay == 0) {
+              char **gz = *(char ***)(s + 4 + i * 4);
+              u32 t = *((u8 *)gz + 6);
+              if (t == g_unk00960048 &&
+                  !(*(u32 *)(g_unk00ab364c + oi * 0x1648 + 0x1410) & 0x8000000))
+                continue;
+              if (t != force_gizmotype_id && t != obstacle_gizmotype_id) {
+                if (t == grapple_gizmotype_id) {
+                  if (!(*(u32 *)(obj + 0x48c) & g_unk00ab083c))
+                    continue;
+                } else if (t == g_unk0095fb5c) {
+                  if (!Techno_CheckFlag((TechnoViewWorld *)obj,
+                                        (TechnoViewTech *)*gz))
+                    continue;
+                }
+              }
+            }
+            f32 d = NuVecDistSqr((nuvec_s *)(loc + 0x10),
+                                 (nuvec_s *)(obj + 0x3dc), &tmp);
+            if (d < best_dist) {
+              best_dist = d;
+              best = oi;
+            }
+          }
+          if (best != -1) {
+            U409_TRIG(i) = (i8)best;
+            sys[best + 0x4a80] = (i8)si;
+            sys[best + 0x4ac0] = (i8)i;
+          }
+        }
+        if ((u8)U409_TRIG(i) != 0xff)
+          count++;
+      }
+    } else if (has) {
+      for (i = 0; i < *(u8 *)(s + 0x24c); i++) {
+        if ((u8)U409_TRIG(i) != 0xff)
+          U409_UNASSIGN(i);
+      }
+    }
+    *(u16 *)(s + 0x250) &= 0xfffd;
+  }
+}
+
 extern "C" void *AISysBufferAlloc(void *a, void *b, u32 size);
 extern "C" void FUN_004016d1(void *p);
 

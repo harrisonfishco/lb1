@@ -504,7 +504,311 @@ void GizObstacle_StopLooping(GIZOBSTACLE *obstacle, i32 looping) {
   GameAnimSet_SetRepeating(obstacle->parts, looping == 0);
 }
 
-void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle);
+// GLOBAL: LEGOBATMAN 0x0094176c
+extern char *g_unk0094176c;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern char *g_unk00ab364c;
+// GLOBAL: LEGOBATMAN 0x00960488
+extern i32 g_unk00960488;
+// GLOBAL: LEGOBATMAN 0x00960e50
+extern i32 g_unk00960e50;
+// GLOBAL: LEGOBATMAN 0x00ab06d8
+extern i32 (*g_unk00ab06d8)(GIZOBSTACLE *ob, char *o, i32 z);
+// GLOBAL: LEGOBATMAN 0x00ab06dc
+extern i32 (*g_unk00ab06dc)(GIZOBSTACLE *ob, char *o, i32 z);
+extern f32 FRAMETIME;
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+extern "C" f32 NuFsqrt(f32 f);
+void Unk_005d52f0(i32 id);
+f32 GameAnimSet_GetCurrentFrame(GAMEANIMOBJ *set);
+f32 GameAnimSet_GetMinFrameUnk00604cb0(GAMEANIMOBJ *set);
+f32 GameAnimSet_GetMaxFrameUnk00604cc0(GAMEANIMOBJ *set);
+void FUN_006048f0(GAMEANIMOBJ *set, f32 frame, f32 a, f32 b);
+// Register-convention helpers (todo): ecx = position / player, edx = obstacle.
+i32 __fastcall FUN_005b7840(void *pos);
+i32 __fastcall FUN_005b7900(char *player, GIZOBSTACLE *obstacle);
+
+// STUB: LEGOBATMAN 0x005b79c0
+void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
+  obstacle->flags &= ~0x400;
+  GAMEANIMOBJ *parts = obstacle->parts;
+  u32 fl = obstacle->flags;
+  u32 mask = 0;
+  if (*((u8 *)parts + 9) != 0 && parts->state == 2 && obstacle->bc4 == 0) {
+    return;
+  }
+  f32 ratio;
+  f32 acc = 0.0f;
+  i32 any = 0;
+  f32 rate;
+  if (obstacle->f74 != 0.0f) {
+    rate = obstacle->f74;
+  } else if ((obstacle->flags90 & 0x8000) || (fl & 0x400000)) {
+    rate = 1.0f;
+  } else {
+    rate = 0.0f;
+  }
+  void *winner = 0;
+  char *winObj = 0;
+  if (!(fl & 0x84000)) {
+    f32 best = obstacle->f58 * obstacle->f58;
+    u8 t = obstacle->bc5;
+    if (t == 1 || t == 2 || t == 5 || t == 6) {
+      if ((obstacle->flags90 & 0x80000) && (t == 1 || t == 5) &&
+          *(i8 *)((char *)g_unk0095f624 + 0x214) != -1 &&
+          obstacle->bc6 == 0xff && !(obstacle->flags90 & 0x4435) &&
+          !(fl & 0x400000)) {
+        void *cp = (char *)g_unk0095f624 + 0x11c;
+        f32 dist = NuVecDistSqr(&obstacle->position2, (nuvec_s *)cp, 0);
+        if (dist < best && FUN_005b7840(cp)) {
+          best = dist;
+          winner = cp;
+        }
+      }
+      if (!(obstacle->flags90 & 1)) {
+        for (i32 i = 0; i < GizObstacle_TriggerCount; i++) {
+          if (g_unk00ab06d8 &&
+              g_unk00ab06d8(obstacle, 0, (i32)&GizObstacle_Triggers[i].type)) {
+            continue;
+          }
+          f32 dist = NuVecDistSqr(&obstacle->position2,
+                                  GizObstacle_Triggers[i].pos, 0);
+          if (dist < best && FUN_005b7840(GizObstacle_Triggers[i].pos)) {
+            best = dist;
+            winner = GizObstacle_Triggers[i].pos;
+          }
+        }
+      }
+    }
+    char *o = g_unk00ab364c;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; i++, o += 0x1648) {
+      u32 b = *(u32 *)(o + 0x1fc);
+      if (!(b & 1) || !(b & 0x1000) || *(u8 *)(o + 0x257) != 0) {
+        continue;
+      }
+      if (g_unk00960488 != -1 && *(i8 *)(o + 0x9db) == g_unk00960488) {
+        continue;
+      }
+      if (!(*(u8 *)(o + 0x1580) & 1) || (*(u8 *)(o + 0x130c) & 0x20)) {
+        continue;
+      }
+      u8 cl = *(u8 *)(o + 0x24c);
+      if (cl != 0xff) {
+        mask |= 1 << cl;
+      }
+      GameObject_s *want = *(GameObject_s **)((char *)obstacle + 0x3c);
+      if (want && (char *)want != o) {
+        continue;
+      }
+      u32 d = obstacle->flags90;
+      if ((d & 4) && cl == 0xff) {
+        continue;
+      }
+      if ((d & 0x20) && (i8)b >= 0) {
+        continue;
+      }
+      if (*(u32 *)(g_unk0094176c + (*(i8 *)(o + 0x9db) << 4) + 8) & 0x8000) {
+        continue;
+      }
+      if ((d & 0x400) && *(i32 *)(o + 0x1158) == 0) {
+        continue;
+      }
+      if ((d & 0x4000) && !(*(u8 *)(*(char **)(o + 0x54) + 4) & 4)) {
+        continue;
+      }
+      if ((d & 8) && !(*(u32 *)(*(char **)(o + 0x54) + 4) & 0x2000)) {
+        continue;
+      }
+      if (g_unk00ab06d8 && g_unk00ab06d8(obstacle, o, 0)) {
+        continue;
+      }
+      u8 bt = obstacle->bc5;
+      if ((bt == 2 || bt == 6) && *(u8 *)(o + 0x24d) == 0 &&
+          !(*(u32 *)(o + 0x1414) & 0x80000000) && *(u8 *)(o + 0x131c) != 1) {
+        char *node =
+            obstacle->parts ? *(char **)((char *)obstacle->parts + 0x24) : 0;
+        bool found = false;
+        while (node) {
+          u16 idv = ((u16 *)*(char **)(node + 0x24))[1];
+          if (idv != 0xffff && *(u16 *)(o + 0x24a) == idv) {
+            found = true;
+            break;
+          }
+          node = *(char **)node;
+        }
+        if (!found) {
+          continue;
+        }
+      }
+      char *pos = o + 0x19c;
+      f32 dist = NuVecDistSqr(&obstacle->position2, (nuvec_s *)pos, 0);
+      if (rate > 0.0f) {
+        if (!(dist < obstacle->f58 * obstacle->f58)) {
+          continue;
+        }
+        if (!FUN_005b7840(pos)) {
+          continue;
+        }
+        i32 n = FUN_005b7900(o, obstacle);
+        if (!n) {
+          continue;
+        }
+        if (cl != 0xff) {
+          mask &= ~(1 << cl);
+        }
+        f32 a = *(f32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x124);
+        if (obstacle->flags90 & 0x8000) {
+          f32 f = (obstacle->f58 - NuFsqrt(dist)) / obstacle->f58;
+          if (f < 0.0f) {
+            f = 0.0f;
+          } else if (f > 1.0f) {
+            f = 1.0f;
+          }
+          a *= f;
+        }
+        if (n > 0) {
+          acc += a;
+          any = 1;
+        } else {
+          acc -= a;
+        }
+      } else {
+        if (!(dist < obstacle->f58 * obstacle->f58)) {
+          continue;
+        }
+        if (!FUN_005b7840(pos) || !FUN_005b7900(o, obstacle)) {
+          continue;
+        }
+        if (g_unk00ab06dc && g_unk00ab06dc(obstacle, o, 0)) {
+          continue;
+        }
+        if (dist < best) {
+          best = dist;
+          winner = pos;
+          winObj = o;
+          if (cl != 0xff) {
+            mask &= ~(1 << cl);
+          }
+        } else if ((obstacle->flags90 & 0x2000) && cl != 0xff) {
+          mask &= ~(1 << cl);
+        }
+      }
+    }
+    if (best > 0.0f) {
+      ratio = acc / rate;
+      if (ratio > 1.0f) {
+        ratio = 1.0f;
+        Unk_005d52f0(g_unk00960e50);
+      } else if (ratio < -1.0f) {
+        ratio = -1.0f;
+      } else if (ratio >= 1.0f) {
+        Unk_005d52f0(g_unk00960e50);
+      }
+      f32 frame = ratio;
+      if (obstacle->f70 > 1.0f &&
+          GameAnimSet_GetCurrentFrame(parts) >= obstacle->f70 &&
+          ratio >= 1.0f) {
+        if (obstacle->bc4 == 4) {
+          if (parts->state == 2) {
+            obstacle->flags |= 0x80000;
+            obstacle->f54 = obstacle->f50;
+            goto after_frame;
+          }
+          frame = GameAnimSet_GetMaxFrameUnk00604cc0(parts);
+        } else {
+          obstacle->flags |= 0x80000;
+          goto after_frame;
+        }
+      } else {
+        if (obstacle->flags & 0x400000) {
+          if ((obstacle->flags90 & 0x100000) && !any) {
+            ratio = -1.0f;
+          }
+          f32 mn = GameAnimSet_GetMinFrameUnk00604cb0(parts);
+          f32 mx = GameAnimSet_GetMaxFrameUnk00604cc0(parts);
+          if (obstacle->f70 > 1.0f && obstacle->f70 > mn &&
+              obstacle->f70 < mx) {
+            mx = obstacle->f70;
+          }
+          f32 mid = (mn + mx) * 0.5;
+          frame = mid + (mx - mid) * ratio;
+        } else {
+          f32 mn = GameAnimSet_GetMinFrameUnk00604cb0(parts);
+          f32 mx = GameAnimSet_GetMaxFrameUnk00604cc0(parts);
+          if (obstacle->f70 > 1.0f && obstacle->f70 > mn &&
+              obstacle->f70 < mx) {
+            mx = obstacle->f70;
+          }
+          frame = mn + (mx - mn) * ratio;
+        }
+      }
+    after_frame:
+      if (!(obstacle->flags & 0x80000)) {
+        FUN_006048f0(parts, frame, obstacle->f60, obstacle->f64);
+        return;
+      }
+    } else {
+      if (obstacle->flags90 & 1) {
+        if (winner == 0) {
+          *(void **)&obstacle->pusher = winObj;
+          obstacle->flags |= 0x400;
+        }
+      } else if (winner != 0 && !((obstacle->flags90 & 0x2000) && mask != 0)) {
+        *(void **)&obstacle->pusher = winObj;
+        obstacle->flags |= 0x400;
+      }
+    }
+  }
+  i32 state = parts->state;
+  if (state == 2 && obstacle->bc4 == 0) {
+    return;
+  }
+  fl = obstacle->flags;
+  f32 *pf0c = (f32 *)((char *)parts + 0xc);
+  if (fl & 0x80000) {
+    if (state == 2) {
+      if (0.0f < obstacle->f54) {
+        obstacle->f54 = obstacle->f54 - FRAMETIME;
+      }
+      if (!(0.0f < obstacle->f54)) {
+        obstacle->flags = fl & ~0x80000;
+        obstacle->f54 = 0.0f;
+      }
+      return;
+    }
+    if (state != 1 || 0.0f < *pf0c) {
+      GizObstacle_PlayForwards(obstacle);
+    }
+    obstacle->f54 = obstacle->f50;
+    return;
+  }
+  u8 dl = obstacle->bc4;
+  if (dl == 4 || state == 0 || state == 2 || state == 4) {
+    if (!(fl & 0x22400)) {
+      if (dl == 4 && state == 2 && obstacle->f54 == 0.0f &&
+          0.0f < obstacle->f50) {
+        obstacle->f54 = obstacle->f50;
+      }
+      if (!(0.0f < obstacle->f54)) {
+        GizObstacle_PlayBackwards(obstacle);
+        return;
+      }
+      if (parts->state != 2) {
+        return;
+      }
+      f32 tmp = obstacle->f54 - FRAMETIME;
+      obstacle->f54 = tmp;
+      if (!(tmp > 0.0f)) {
+        obstacle->f54 = 0.0f;
+        GizObstacle_PlayBackwards(obstacle);
+      }
+      return;
+    }
+    if (state != 1 || 0.0f < *pf0c) {
+      GizObstacle_PlayForwards(obstacle);
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x005b8310
 void GizObstacleUpdate_NoTrigger(GIZOBSTACLE *obstacle) {

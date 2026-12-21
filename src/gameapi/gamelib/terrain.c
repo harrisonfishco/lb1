@@ -2356,6 +2356,293 @@ void NewScan(NUVEC *position, i32 terrain_mask, i32 scan_platforms) {
   group_header->header.terrain_group = 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x009e894c
+static u16 EShadRoofValid;
+// GLOBAL: LEGOBATMAN 0x00a0f87c
+static i16 EShadRoofGroup;
+// GLOBAL: LEGOBATMAN 0x009e89b8
+static NUVEC EShadRoofNorm;
+// GLOBAL: LEGOBATMAN 0x009eaec0
+static u16 ShadRoofValid;
+// GLOBAL: LEGOBATMAN 0x009eae8c
+static i16 ShadRoofGroup;
+// GLOBAL: LEGOBATMAN 0x009f78e0
+static NUVEC ShadRoofNorm;
+
+// STUB: LEGOBATMAN 0x0056a350
+f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
+  TERRAIN_SCAN_WORD *scan;
+  TERRAIN_SHAPE *floor_poly = NULL;
+  TERRAIN_SHAPE *roof_poly = NULL;
+  TERRAIN_SHAPE *efloor_poly = NULL;
+  TERRAIN_SHAPE *eroof_poly = NULL;
+  f32 roof_y = 2000000.0f;
+  f32 floor_y = -2000000.0f;
+  f32 eroof_y = 2000000.0f;
+  f32 efloor_y = -2000000.0f;
+  i16 roof_group = -1;
+  i16 eroof_group = -1;
+  NUVEC floor_normal;
+  NUVEC efloor_normal;
+  NUVEC roof_normal;
+  NUVEC eroof_normal;
+  TERRAIN_GROUP *groups;
+
+  castnum = -1;
+  ecastnum = -1;
+  scan = (TERRAIN_SCAN_WORD *)TerI->scan_list_storage;
+  if (scan->header.shape_count > 0) {
+    groups = CurTerr->groups;
+  }
+  while (scan->header.shape_count > 0) {
+    i32 group_index = scan->header.terrain_group;
+    f32 x = position->x - groups[group_index].origin.x;
+    f32 z = position->z - groups[group_index].origin.z;
+    TERRAIN_SCAN_WORD *entry = scan + 1;
+    i32 i;
+    for (i = scan->header.shape_count; i > 0; --i, ++entry) {
+      TERRAIN_SHAPE *surface = entry->shape;
+      i32 facing;
+      i32 side;
+      i32 plane;
+      i32 corner;
+      f32 quotient;
+      f32 y;
+      if (surface->normals[1].y > 65535.0) {
+        if (surface->normals[0].y > 0.0f) {
+          if (!InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
+                           surface->vectors[0].x, surface->vectors[0].z) ||
+              !InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
+                           surface->vectors[2].x, surface->vectors[2].z) ||
+              !InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
+                           surface->vectors[1].x, surface->vectors[1].z)) {
+            continue;
+          }
+          facing = 1;
+        } else if (surface->normals[0].y < 0.0f) {
+          if (!InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
+                           surface->vectors[1].x, surface->vectors[1].z) ||
+              !InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
+                           surface->vectors[0].x, surface->vectors[0].z) ||
+              !InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
+                           surface->vectors[2].x, surface->vectors[2].z)) {
+            continue;
+          }
+          facing = 2;
+        } else {
+          continue;
+        }
+        quotient = ((z - surface->vectors[0].z) * surface->normals[0].z +
+                    (x - surface->vectors[0].x) * surface->normals[0].x) /
+                   -surface->normals[0].y;
+        y = groups[group_index].origin.y + surface->vectors[0].y + quotient;
+        if (surface->material[1] != 0) {
+          if (y <= position->y && y > efloor_y && facing == 1) {
+            efloor_normal = surface->normals[0];
+            efloor_poly = surface;
+            efloor_y = y;
+            ecastnum = group_index;
+          } else if (position->y < y && eroof_y >= y &&
+                     (y != eroof_y || surface->normals[0].y < eroof_normal.y)) {
+            eroof_normal = surface->normals[0];
+            eroof_poly = surface;
+            eroof_y = y;
+            eroof_group = group_index;
+          }
+        } else {
+          if (y <= position->y && y > floor_y && facing == 1) {
+            floor_normal = surface->normals[0];
+            floor_poly = surface;
+            floor_y = y;
+            castnum = group_index;
+          } else if (position->y < y && roof_y >= y &&
+                     (y != roof_y || surface->normals[0].y < roof_normal.y)) {
+            roof_normal = surface->normals[0];
+            roof_poly = surface;
+            roof_y = y;
+            roof_group = group_index;
+          }
+        }
+      } else {
+        if (surface->normals[0].y > 0.0f) {
+          side = InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
+                             surface->vectors[1].x, surface->vectors[1].z);
+          if (side != 0) {
+            if (!InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
+                             surface->vectors[0].x, surface->vectors[0].z) ||
+                !InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
+                             surface->vectors[2].x, surface->vectors[2].z)) {
+              continue;
+            }
+          } else if (!InsideLineF(x, z, surface->vectors[3].x,
+                                  surface->vectors[3].z, surface->vectors[1].x,
+                                  surface->vectors[1].z) ||
+                     !InsideLineF(x, z, surface->vectors[2].x,
+                                  surface->vectors[2].z, surface->vectors[3].x,
+                                  surface->vectors[3].z)) {
+            continue;
+          }
+          facing = 1;
+        } else if (surface->normals[0].y < 0.0f) {
+          side = InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
+                             surface->vectors[2].x, surface->vectors[2].z);
+          if (side != 0) {
+            if (!InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
+                             surface->vectors[1].x, surface->vectors[1].z) ||
+                !InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
+                             surface->vectors[0].x, surface->vectors[0].z)) {
+              continue;
+            }
+          } else if (!InsideLineF(x, z, surface->vectors[1].x,
+                                  surface->vectors[1].z, surface->vectors[3].x,
+                                  surface->vectors[3].z) ||
+                     !InsideLineF(x, z, surface->vectors[3].x,
+                                  surface->vectors[3].z, surface->vectors[2].x,
+                                  surface->vectors[2].z)) {
+            continue;
+          }
+          facing = 2;
+        } else {
+          continue;
+        }
+        if (side == 0 && surface->normals[1].y != 0.0f) {
+          plane = 1;
+          corner = 3;
+        } else {
+          plane = 0;
+          corner = 0;
+        }
+        quotient =
+            ((z - surface->vectors[corner].z) * surface->normals[plane].z +
+             (x - surface->vectors[corner].x) * surface->normals[plane].x) /
+            -surface->normals[plane].y;
+        y = groups[group_index].origin.y + surface->vectors[corner].y +
+            quotient;
+        if (surface->material[1] != 0) {
+          if (y <= position->y && y > efloor_y && facing == 1) {
+            efloor_normal = surface->normals[plane];
+            efloor_poly = surface;
+            efloor_y = y;
+            ecastnum = group_index;
+          } else if (position->y < y && eroof_y >= y &&
+                     (y != eroof_y ||
+                      surface->normals[plane].y < eroof_normal.y)) {
+            eroof_normal = surface->normals[plane];
+            eroof_poly = surface;
+            eroof_y = y;
+            eroof_group = group_index;
+          }
+        } else {
+          if (y <= position->y && y > floor_y && facing == 1) {
+            floor_normal = surface->normals[plane];
+            floor_poly = surface;
+            floor_y = y;
+            castnum = group_index;
+          } else if (position->y < y && roof_y >= y &&
+                     (y != roof_y ||
+                      surface->normals[plane].y < roof_normal.y)) {
+            roof_normal = surface->normals[plane];
+            roof_poly = surface;
+            roof_y = y;
+            roof_group = group_index;
+          }
+        }
+      }
+    }
+    scan = entry;
+  }
+
+  if (eroof_y < 2000000.0 && eroof_normal.y < 0.0f &&
+      position->y + roof_range > eroof_y) {
+    if (roof_y < 2000000.0 && roof_normal.y < 0.0f &&
+        position->y + roof_range > roof_y && roof_y < eroof_y) {
+      EShadRoofPoly = NULL;
+      EShadRoofY = 2000000.0f;
+    } else {
+      EShadRoofValid = 1;
+      EShadRoofY = eroof_y;
+      EShadRoofPoly = eroof_poly;
+      EShadRoofGroup = eroof_group;
+      EShadRoofNorm.x = eroof_normal.x;
+      EShadRoofNorm.y = eroof_normal.y;
+      EShadRoofNorm.z = eroof_normal.z;
+    }
+  } else {
+    EShadRoofPoly = NULL;
+    EShadRoofY = 2000000.0f;
+  }
+
+  if (eroof_y < 2000000.0 && eroof_normal.y > 0.0f &&
+      position->y + roof_range > eroof_y) {
+    if (roof_y < 2000000.0 && roof_normal.y < 0.0f &&
+        position->y + roof_range > roof_y && eroof_y > roof_y) {
+      eshadhit = 3;
+      EShadPoly = NULL;
+      EShadY = 2000000.0f;
+      EShadNorm.y = 1.0f;
+    } else {
+      eshadhit = 1;
+      EShadY = eroof_y;
+      EShadPoly = eroof_poly;
+      ecastnum = eroof_group;
+      EShadNorm.x = eroof_normal.x;
+      EShadNorm.y = eroof_normal.y;
+      EShadNorm.z = eroof_normal.z;
+    }
+  } else if (!(efloor_y > -2000000.0) ||
+             (floor_y > -2000000.0 && floor_y > efloor_y)) {
+    eshadhit = 3;
+    EShadPoly = NULL;
+    EShadY = 2000000.0f;
+    EShadNorm.y = 1.0f;
+  } else {
+    EShadY = efloor_y;
+    eshadhit = 2;
+    EShadNorm.x = efloor_normal.x;
+    EShadPoly = efloor_poly;
+    EShadNorm.y = efloor_normal.y;
+    EShadNorm.z = efloor_normal.z;
+  }
+
+  if (roof_y < 2000000.0 && roof_normal.y < 0.0f &&
+      position->y + roof_range > roof_y) {
+    ShadRoofValid = 1;
+    ShadRoofY = roof_y;
+    ShadRoofPoly = roof_poly;
+    ShadRoofGroup = roof_group;
+    ShadRoofNorm.x = roof_normal.x;
+    ShadRoofNorm.y = roof_normal.y;
+    ShadRoofNorm.z = roof_normal.z;
+  } else {
+    ShadRoofPoly = NULL;
+    ShadRoofY = 2000000.0f;
+  }
+
+  if (roof_y < 2000000.0 && roof_normal.y > 0.0f &&
+      position->y + height_above > roof_y) {
+    ShadPoly = roof_poly;
+    position->y = roof_y;
+    castnum = roof_group;
+    ShadNorm.x = roof_normal.x;
+    shadhit = 1;
+    ShadNorm.y = roof_normal.y;
+    ShadNorm.z = roof_normal.z;
+  } else if (floor_y > -2000000.0) {
+    ShadNorm.x = floor_normal.x;
+    ShadNorm.y = floor_normal.y;
+    shadhit = 2;
+    ShadPoly = floor_poly;
+    ShadNorm.z = floor_normal.z;
+    position->y = floor_y;
+  } else {
+    position->y = 2000000.0f;
+    shadhit = 3;
+    ShadNorm.y = 1.0f;
+    ShadPoly = NULL;
+  }
+  return 0.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x0056b0a0
 f32 NewShadowEx(NUVEC *position, f32 a, f32 height_above, f32 height_below,
                 i32 terrain_mask) {

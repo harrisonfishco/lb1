@@ -2268,7 +2268,46 @@ struct AINodeAnimView {
   char pad44[0xc];
   u8 flags; // 0x50
 };
-void FUN_006a9e20(void *context, AIPATH *path, AIPATHNODE *node);
+f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
+
+// STUB: LEGOBATMAN 0x006a9e20
+void FUN_006a9e20(void *context, AIPATH *path, AIPATHNODE *node) {
+  i32 node_index;
+  i32 index;
+  AIPATHCNX *connection;
+  AIPATHNODE *other;
+  NUVEC delta;
+
+  node_index = node - path->nodes;
+  node->min_height = node->min_height_offset + node->position.y;
+  node->max_height = node->max_height_offset + node->position.y;
+  for (index = 0; index < node->connection_count; ++index) {
+    connection = node->connections[index];
+    if (connection->node_indices[0] == node_index) {
+      other = &path->nodes[connection->node_indices[1]];
+      connection->horizontal_distance =
+          NuVecXZDist(&other->position, &node->position, &delta);
+    } else {
+      other = &path->nodes[connection->node_indices[0]];
+      connection->horizontal_distance =
+          NuVecXZDist(&node->position, &other->position, &delta);
+    }
+    i32 angle = (i32)(NuAtan2(delta.x, delta.z) * 10430.378350470453);
+    connection->rotation = (i16)angle;
+    if (connection->max_horizontal_distance != 0.0f) {
+      if (connection->horizontal_distance >
+          node->radius + connection->max_horizontal_distance + other->radius) {
+        connection->traversal_flags[0] |= 0x8000000;
+        connection->traversal_flags[1] |= 0x8000000;
+      } else {
+        connection->traversal_flags[0] &= ~0x8000000;
+        connection->traversal_flags[1] &= ~0x8000000;
+      }
+    }
+  }
+  node->runtime_flags &= ~0x02;
+}
+
 void *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x006a9f40

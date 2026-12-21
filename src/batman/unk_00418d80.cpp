@@ -47,6 +47,218 @@ extern Unk00419830Vec g_unk0093616c;
 // GLOBAL: LEGOBATMAN 0x0093618c
 extern i32 g_unk0093618c;
 
+// GLOBAL: LEGOBATMAN 0x00960894
+extern u8 *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 g_unk00aca574;
+// GLOBAL: LEGOBATMAN 0x00960f94
+extern f32 g_unk00960f94;
+// GLOBAL: LEGOBATMAN 0x009c5834
+extern void *g_unk009c5834[];
+
+struct Unk418efVec {
+  f32 x, y, z;
+};
+#define U418_RAW(T, p, off) (*(T *)((u8 *)(p) + (off)))
+
+u8 *WorldInfo_CurrentlyActive(void);
+f32 NuVecMag(Unk418efVec *v);
+void *FUN_00606ea0(void *obj, void *out);
+i32 FUN_005ade70(void *obj, Unk418efVec *out);
+i32 GizSpinner_LookAtPos(void *obj, Unk418efVec *pos);
+void FUN_00604320(void *a, Unk418efVec *out, i32 b, i32 c, i32 d, i32 e, i32 f);
+void *FUN_005a7dd0(void *obj);
+void *Detonator_FindOldest(void *obj, f32 range);
+void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
+u8 *Unk_FindGrabbed(void);
+void FUN_005a2500(Unk418efVec *out, Unk418efVec *in, Unk418efVec *target,
+                  f32 arg);
+void NuVecSub(Unk418efVec *out, Unk418efVec *a, Unk418efVec *b);
+void NuVecScale(Unk418efVec *out, Unk418efVec *v, f32 s);
+void NuVecAdd(Unk418efVec *out, Unk418efVec *a, Unk418efVec *b);
+
+// STUB: LEGOBATMAN 0x00418ef0
+// Camera look-at point for one player object (custom convention: obj in eax).
+static void Unk418ef0(u8 *obj, Unk418efVec *out, f32 arg) {
+  Unk418efVec mid, tmp;
+  Unk418efVec *target;
+  f32 k, hh, c;
+  u8 *world;
+  u8 *p0 = U418_RAW(u8 *, obj, 0x54);
+  hh = (U418_RAW(f32, p0, 0x38) + U418_RAW(f32, p0, 0x34)) *
+       U418_RAW(f32, p0, 0x3c) * 0.5;
+  k = 0.0f;
+  world = WorldInfo_CurrentlyActive();
+  if (U418_RAW(u8, obj, 0x257) != 0 ||
+      (U418_RAW(i8, obj, 0x9db) == 0x2b &&
+       !(U418_RAW(u32, U418_RAW(u8 *, g_unk00960894, 0x12c), 0x64) &
+         0x40000))) {
+    if (U418_RAW(u8, obj, 0x257) != 0) {
+      *out = U418_RAW(Unk418efVec, obj, 0x5c);
+    } else if ((U418_RAW(u32, U418_RAW(u8 *, p0, 0x24), 0x148) & 0x20000000) &&
+               0.5f > U418_RAW(f32, obj, 0x98c)) {
+      *out = U418_RAW(Unk418efVec, obj, 0x5c);
+    } else {
+      *out = U418_RAW(Unk418efVec, obj, 0x1c0);
+    }
+    out->y += hh;
+    if (g_unk00aca574 != 0 && (U418_RAW(u8, obj, 0x1fc) & 0x80) &&
+        U418_RAW(f32, obj, 0x1544) > 0.0f) {
+      f32 s;
+      c = 1.0 - U418_RAW(f32, obj, 0x1544) * 0.5;
+      if (c < 0.5f) {
+        s = NuSinApprox((i32)(c * 2.0 * 16384.0));
+      } else {
+        s = NuSinApprox(0x4000 - (i32)((c - 0.5) * 2.0 * -32768.0));
+      }
+      c = (s + 1.0) * 0.5;
+      out->x += c * U418_RAW(f32, obj, 0x68);
+      out->z += c * U418_RAW(f32, obj, 0x70);
+    }
+    return;
+  }
+  target = 0;
+  if (U418_RAW(u8, obj, 0x9db) == 0xf && U418_RAW(u8 *, obj, 0x9bc) != 0 &&
+      (U418_RAW(u8, U418_RAW(u8 *, obj, 0x9bc), 0xae) & 0x10)) {
+    u8 *p = U418_RAW(u8 *, obj, 0x9bc);
+    Unk418efVec *a = (Unk418efVec *)(p + 0x64);
+    Unk418efVec *b = (Unk418efVec *)(p + 0x40);
+    Unk418efVec d1, d2;
+    f32 inv;
+    NuVecSub(&d1, b, a);
+    NuVecSub(&d2, b, (Unk418efVec *)(obj + 0x5c));
+    inv = 1.0f / NuVecMag(&d1);
+    d1.x = NuFabs(a->x - b->x) * inv;
+    d1.y = NuFabs(a->y - b->y) * inv;
+    d1.z = NuFabs(a->z - b->z) * inv;
+    out->x = b->x - d2.x * d1.x;
+    out->y = b->y - d2.y * d1.y;
+    out->z = b->z - d2.y * d1.x;
+    return;
+  }
+  out->x = U418_RAW(f32, obj, 0x5c);
+  out->y = U418_RAW(f32, obj, 0x60) + hh;
+  out->z = U418_RAW(f32, obj, 0x64);
+  if ((U418_RAW(u32, obj, 0x1418) & 0x800) &&
+      U418_RAW(u8 *, obj, 0x1158) != 0) {
+    u8 *q = U418_RAW(u8 *, obj, 0x1158);
+    mid.x = (U418_RAW(f32, q, 0x80) + U418_RAW(f32, obj, 0x80)) * 0.5;
+    mid.y = (U418_RAW(f32, q, 0x84) + U418_RAW(f32, obj, 0x84)) * 0.5;
+    mid.z = (U418_RAW(f32, q, 0x88) + U418_RAW(f32, obj, 0x88)) * 0.5;
+    target = &mid;
+  } else if (U418_RAW(u8 *, obj, 0x157c) != 0 &&
+             U418_RAW(u8 *, U418_RAW(u8 *, obj, 0x157c), 4) != 0 &&
+             g_unk00aca574 != 0) {
+    target =
+        (Unk418efVec *)(U418_RAW(u8 *, U418_RAW(u8 *, obj, 0x157c), 4) + 0x80);
+  } else if (FUN_00606ea0(obj, out) != 0) {
+    target = (Unk418efVec *)(U418_RAW(u8 *, obj, 0x9bc) + 0x10);
+  } else {
+    u8 *p = U418_RAW(u8 *, obj, 0x9bc);
+    switch (U418_RAW(i8, obj, 0x9db)) {
+    case 8:
+      if (U418_RAW(u8 *, obj, 0x1618) != 0)
+        target = (Unk418efVec *)(U418_RAW(u8 *, obj, 0x1618) + 0x1c);
+      break;
+    case 27:
+      if (U418_RAW(u8 *, obj, 0x9a8) != 0)
+        target = (Unk418efVec *)(U418_RAW(u8 *, obj, 0x9a8) + 0x80);
+      break;
+    case 29: {
+      u8 *q = U418_RAW(u8 *, obj, 0x1140);
+      if (q != 0 && (U418_RAW(u32, q, 0x148) & 1))
+        target = (Unk418efVec *)(q + 0x30);
+      break;
+    }
+    case 45:
+      if (U418_RAW(f32, p, 0x54) > 0.0f) {
+        target = (Unk418efVec *)(p + 0x34);
+        k = U418_RAW(f32, p, 0x54);
+      }
+      break;
+    case 81:
+      if (U418_RAW(u8, obj, 0x9d9) == 1 && U418_RAW(f32, p, 0x6c) > 0.0f) {
+        void *t = FUN_005a7dd0(p);
+        k = U418_RAW(f32, U418_RAW(u8 *, obj, 0x9bc), 0x6c);
+        target = (Unk418efVec *)t;
+      }
+      break;
+    case 89:
+      if (p != 0)
+        target = (Unk418efVec *)(p + 0x28);
+      break;
+    case 70:
+    case 107:
+    case 108:
+      if (FUN_005ade70(obj, &tmp) != 0)
+        target = &tmp;
+      break;
+    case 40:
+      if (U418_RAW(f32, p, 0x300) > 0.0f &&
+          GizSpinner_LookAtPos(obj, &tmp) != 0) {
+        k = U418_RAW(f32, U418_RAW(u8 *, obj, 0x9bc), 0x300);
+        target = &tmp;
+      }
+      break;
+    case 105:
+      if (p != 0)
+        target = (Unk418efVec *)(p + 0x10);
+      break;
+    case 100:
+      if (p != 0 && U418_RAW(u8 *, p, 0x34) != 0) {
+        FUN_00604320(U418_RAW(u8 *, p, 0x34), &tmp, 0, 0, 2, 1, 0);
+        target = &tmp;
+      }
+      break;
+    default:
+      if (U418_RAW(u8, obj, 0x24c) != 0xff) {
+        void *det = 0;
+        if (!(g_unk00960f94 > U418_RAW(f32, obj, 0x126c))) {
+          det = Detonator_FindOldest(obj, 25.0f);
+          if (det != 0)
+            target = (Unk418efVec *)((u8 *)det + 0xc);
+        }
+        if (det != g_unk009c5834[U418_RAW(i8, obj, 0x24c)])
+          GameCam_Blend(0, 0.5f, 0.0f, 1);
+        g_unk009c5834[U418_RAW(i8, obj, 0x24c)] = det;
+      }
+      break;
+    }
+  }
+  if ((U418_RAW(u32, U418_RAW(u8 *, p0, 0x24), 0x148) & 0x8000000) &&
+      U418_RAW(u8 *, world, 0x4800) != 0) {
+    u8 *w = U418_RAW(u8 *, world, 0x4800);
+    if (U418_RAW(u32, w, 0x694) & 0x200) {
+      u8 *g = Unk_FindGrabbed();
+      if (g != 0) {
+        mid.x = (U418_RAW(f32, g, 0xc08) + out->x) * 0.5;
+        mid.y = out->y;
+        mid.z = (U418_RAW(f32, g, 0xc10) + out->z) * 0.5;
+      } else {
+        mid.x = (U418_RAW(f32, w, 0x58c) + out->x) * 0.5;
+        mid.y = out->y;
+        mid.z = (U418_RAW(f32, w, 0x594) + out->z) * 0.5;
+      }
+    } else {
+      mid.x = (U418_RAW(f32, w, 0x58c) + out->x) * 0.5;
+      mid.y = out->y;
+      mid.z = (U418_RAW(f32, w, 0x594) + out->z) * 0.5;
+      target = &mid;
+      k = 1.0f;
+    }
+  }
+  if (target == 0)
+    return;
+  if (k != 0.0f) {
+    NuVecSub(&tmp, target, out);
+    NuVecScale(&tmp, &tmp, k);
+    NuVecAdd(&tmp, &tmp, out);
+    *out = tmp;
+  } else {
+    FUN_005a2500(out, out, target, arg);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00419830
 void ViewCamSetActive(void *cam, i32 flag) {
   if (g_unk00ab3980 == 0)
@@ -103,7 +315,6 @@ struct Unk4198e0Player {
 extern Unk4198e0Player *Player[2];
 extern i32 LookAtBoth;
 extern i32 g_unk009c5830;
-void FUN_00418ef0(Unk4198e0Vec *out, i32 arg);
 void NuVecAdd(Unk4198e0Vec *out, Unk4198e0Vec *a, Unk4198e0Vec *b);
 void NuVecScale(Unk4198e0Vec *out, Unk4198e0Vec *v, f32 s);
 
@@ -119,7 +330,7 @@ void FUN_004198e0(Unk4198e0Vec *out, i32 arg) {
     Unk4198e0Player *p = *pp;
     if (p != 0 &&
         ((p->f1fc & 0x80) != 0 || LookAtBoth != 0 || g_unk009c5830 != 0)) {
-      FUN_00418ef0(&tmp, arg);
+      Unk418ef0((u8 *)p, (Unk418efVec *)&tmp, (f32)arg);
       NuVecAdd(out, out, &tmp);
       count++;
     }

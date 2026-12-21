@@ -135,6 +135,9 @@ public:
   virtual i32 SerialiseString(char *text, i32 count);
   virtual i32 SerialiseString(char **text);
   virtual i32 SerialiseString(char **text, i32 count);
+
+  void Unk_0079b120(i32, i32);
+  i32 Unk_0079b130(i32, i32, i32);
 };
 
 // TCS layout, from saga-pc editor/edlevelall.h
@@ -371,6 +374,11 @@ struct SpecialObject {
   f32 GetRadius() const;
   void Render(numtx_s *matrix) const;
   void *GetMtl(i32 index);
+  i32 Exists();
+  const char *GetName();
+  i32 GetNumMtls();
+  i32 GetVisibility();
+  void Unk_00799fb0(void *);
   void SetVisibility(i32 visible);
   void GetMtxCopy(numtx_s *out);
   void SetMtx(numtx_s *matrix);
@@ -389,6 +397,25 @@ void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *matrix);
 void NuSpecialSetDrawPos(nuhspecial_s *sp, nuvec_s *position);
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+char *NuSpecialGetName(nuhspecial_s *sp);
+i32 NuSpecialNumMtls(nuhspecial_s *special);
+i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+
+// FUNCTION: LEGOBATMAN 0x00799e00
+i32 SpecialObject::Exists() { return NuSpecialExistsFn(&special); }
+
+// FUNCTION: LEGOBATMAN 0x00799e10
+const char *SpecialObject::GetName() { return NuSpecialGetName(&special); }
+
+// FUNCTION: LEGOBATMAN 0x00799e20
+i32 SpecialObject::GetNumMtls() { return NuSpecialNumMtls(&special); }
+
+// FUNCTION: LEGOBATMAN 0x00799e50
+i32 SpecialObject::GetVisibility() {
+  return NuSpecialGetVisibilityFn(&special);
+}
 
 // FUNCTION: LEGOBATMAN 0x00799e30
 void *SpecialObject::GetMtl(i32 index) {
@@ -453,6 +480,9 @@ void SpecialObject::GetPosCopy(nuvec_s *out) {
   *out = *NuSpecialGetPos(&special);
 }
 
+// FUNCTION: LEGOBATMAN 0x00799fb0
+void SpecialObject::Unk_00799fb0(void *) {}
+
 // FUNCTION: LEGOBATMAN 0x00799fc0
 void SpecialObject::GetDrawPosCopy(nuvec_s *out) {
   *out = *NuSpecialGetDrawPos(&special);
@@ -510,6 +540,36 @@ public:
   void SetInitialPosition(const EdVec4 &position);
   void SetCurrentPosition(const EdVec4 &position);
   void Render(const f32 *matrix) const;
+  void Unk_0079a060(f32 *out);
+  void Unk_0079a210(i32, i32);
+  void Unk_0079a220(i32, i32);
+};
+
+struct Unk0079a230View {
+  virtual void v00();
+  virtual void v04();
+  virtual void v08();
+  virtual void v0c();
+  virtual void v10();
+  virtual void v14();
+  virtual void v18();
+  virtual void v1c();
+  virtual void v20();
+  virtual void v24();
+  virtual void v28();
+  virtual void v2c();
+  virtual void v30();
+  virtual void v34();
+  virtual void v38();
+  virtual void v3c();
+  virtual void v40();
+  virtual void v44();
+  virtual void v48();
+  virtual void v4c();
+  virtual void v50();
+  virtual void v54();
+  virtual void v58(i32);
+  void Unk_0079a230(i32);
 };
 
 // FUNCTION: LEGOBATMAN 0x0079a040
@@ -517,6 +577,11 @@ i32 SceneInstance::GetVisibility() const { return visibility; }
 
 // FUNCTION: LEGOBATMAN 0x0079a050
 void SceneInstance::SetVisibility(i32 visible) { visibility = visible; }
+
+// FUNCTION: LEGOBATMAN 0x0079a060
+void SceneInstance::Unk_0079a060(f32 *out) {
+  NuMtxCopyInline(out, initial_transform);
+}
 
 // FUNCTION: LEGOBATMAN 0x0079a070
 void SceneInstance::SetInitialTransform(const f32 *matrix) {
@@ -538,6 +603,15 @@ void SceneInstance::Render(const f32 *) const {
   NuSpecialDrawAt(const_cast<nuhspecial_s *>(&special),
                   (numtx_s *)current_transform.m);
 }
+
+// FUNCTION: LEGOBATMAN 0x0079a210
+void SceneInstance::Unk_0079a210(i32, i32) {}
+
+// FUNCTION: LEGOBATMAN 0x0079a220
+void SceneInstance::Unk_0079a220(i32, i32) {}
+
+// FUNCTION: LEGOBATMAN 0x0079a230
+void Unk0079a230View::Unk_0079a230(i32 a) { v58(a); }
 
 // FUNCTION: LEGOBATMAN 0x0079a110
 void SceneInstance::SetInitialPosition(const EdVec4 &position) {
@@ -718,6 +792,12 @@ void BezierLineEval(VuVec &result, VuVec &start, VuVec &first_control,
   result.w = point.w;
 }
 
+// FUNCTION: LEGOBATMAN 0x0079b120
+void EdInputStream::Unk_0079b120(i32, i32) {}
+
+// FUNCTION: LEGOBATMAN 0x0079b130
+i32 EdInputStream::Unk_0079b130(i32, i32, i32) { return 0; }
+
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x0079b1d0
 i32 EdInputStream::SerialiseString(char **text, i32 count) {
@@ -765,6 +845,7 @@ public:
   i32 file; // 0x19c
   virtual i32 SerialiseBuffer(void *data, i32 size, i32 count);
   i64 Skip(i32 size, i32 count);
+  i32 Unk_0079b2d0(i32, i32);
 };
 
 // FUNCTION: LEGOBATMAN 0x0079b240
@@ -804,6 +885,9 @@ i32 EdFileInputStream::SerialiseBuffer(void *data, i32 size, i32 count) {
 }
 
 // from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x0079b2d0
+i32 EdFileInputStream::Unk_0079b2d0(i32, i32) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x0079b2e0
 i32 EdFileOutputStream::SerialiseBuffer(void *data, i32 size, i32 count) {
   i32 result;
@@ -1041,12 +1125,43 @@ Unk0079ce60Obj *Unk0079ce60Make() { return new Unk0079ce60Obj; }
 
 // TCS layout, from saga-pc editor/edlevelall.h
 
+// Placeable virtuals whose inline bodies are instantiated elsewhere.
+struct PlaceableInlineView {
+  u32 unknown_00[3];
+  EdString name; // 0xc
+  void *Unk_0079c820(i32);
+  void Unk_0079c830();
+  f32 Unk_0079c860() const;
+  void Unk_0079c870(const void *);
+  void Unk_0079c880(const void *);
+  void Unk_0079c890(const void *) const;
+  void Unk_0079c940(const char *value);
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c820
+void *PlaceableInlineView::Unk_0079c820(i32) { return NULL; }
+
+// FUNCTION: LEGOBATMAN 0x0079c830
+void PlaceableInlineView::Unk_0079c830() {}
+
 // out-of-line copy of the virtual (saga-pc edlevelall.cpp: Placeable::GetName)
 // FUNCTION: LEGOBATMAN 0x0079c840
 const char *Placeable::GetName() const {
   const char *value = name.data ? name.data + 1 : NULL;
   return value ? value : "No Name";
 }
+
+// FUNCTION: LEGOBATMAN 0x0079c860
+f32 PlaceableInlineView::Unk_0079c860() const { return 1.0f; }
+
+// FUNCTION: LEGOBATMAN 0x0079c870
+void PlaceableInlineView::Unk_0079c870(const void *) {}
+
+// FUNCTION: LEGOBATMAN 0x0079c880
+void PlaceableInlineView::Unk_0079c880(const void *) {}
+
+// FUNCTION: LEGOBATMAN 0x0079c890
+void PlaceableInlineView::Unk_0079c890(const void *) const {}
 
 // GLOBAL: LEGOBATMAN 0x02a125cc
 extern ChainOwnerB *g_unk02a125cc;
@@ -1094,6 +1209,9 @@ struct EdIdentityCopy {
   void CopyIdentityA(f32 *dst);
   void CopyIdentityB(f32 *dst);
 };
+
+// FUNCTION: LEGOBATMAN 0x0079c940
+void PlaceableInlineView::Unk_0079c940(const char *value) { name.Set(value); }
 
 // FUNCTION: LEGOBATMAN 0x0079c950
 void EdIdentityCopy::CopyIdentityA(f32 *dst) {
@@ -1275,6 +1393,13 @@ void EdPositionObject::GetPositionB(EdVec4 *out) {
 }
 
 // SYNTHETIC: LEGOBATMAN 0x0079cde0 Unk0079cde0Obj::`scalar deleting destructor'
+
+struct Unk0079ce50Obj {
+  const char *Unk_0079ce50();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079ce50
+const char *Unk0079ce50Obj::Unk_0079ce50() { return "Class Editor"; }
 
 // SYNTHETIC: LEGOBATMAN 0x0079ce60 Unk0079ce60Obj::`scalar deleting destructor'
 

@@ -42,6 +42,37 @@ static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 // FUNCTION: LEGOBATMAN 0x005c3a60
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 
+__forceinline static void RowSetUnk(f32 *v, f32 x, f32 y, f32 z, f32 w) {
+  v[0] = x;
+  v[1] = y;
+  v[2] = z;
+  v[3] = w;
+}
+
+// Rotation about X: angle in esi, matrix in edx (custom register convention).
+// FUNCTION: LEGOBATMAN 0x005c3a80
+__declspec(noinline) static void MtxRotXUnk(f32 *m, i32 angle) {
+  f32 c = NuSinApprox(angle + 0x4000);
+  f32 s = NuSinApprox(angle);
+  m[0] = 1.0f;
+  m[1] = 0.0f;
+  m[2] = 0.0f;
+  RowSetUnk(m + 4, 0.0f, c, s, m[7]);
+  RowSetUnk(m + 8, 0.0f, -s, c, m[11]);
+}
+
+// Rotation about Y: angle in esi, matrix in edx.
+// FUNCTION: LEGOBATMAN 0x005c3af0
+__declspec(noinline) static void MtxRotYUnk(f32 *m, i32 angle) {
+  f32 c = NuSinApprox(angle + 0x4000);
+  f32 s = NuSinApprox(angle);
+  m[0] = c;
+  m[1] = 0.0f;
+  m[2] = -s;
+  RowSetUnk(m + 4, 0.0f, 1.0f, 0.0f, m[7]);
+  RowSetUnk(m + 8, s, 0.0f, c, m[11]);
+}
+
 // Mac: class VuVec (16 bytes, 16-aligned); only what is used here.
 struct __declspec(align(16)) VuVec {
   f32 x, y, z, w;
@@ -81,6 +112,18 @@ void Unk_InlineUser_005c3640(f32 *v, f32 a, i32 i) {
 void Unk_InlineUser_Hs_005c3a60(f32 *v, i32 i) {
   NuMtxSetTransInline(v + 16, v);
 }
+
+struct MtxUnk005c3dc0 {
+  f32 m[16];
+  void SetRotX(i32 angle);
+  void SetRotY(i32 angle);
+};
+
+// FUNCTION: LEGOBATMAN 0x005c3dc0
+void MtxUnk005c3dc0::SetRotX(i32 angle) { MtxRotXUnk(m, angle); }
+
+// Keeps MtxRotYUnk alive (its real caller is not known).
+void MtxUnk005c3dc0::SetRotY(i32 angle) { MtxRotYUnk(m, angle); }
 
 struct Blk64 {
   int d[16];

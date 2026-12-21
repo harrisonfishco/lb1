@@ -742,3 +742,72 @@ i32 FUN_005d0ab0(char *obj) {
   }
   return 0;
 }
+
+// GLOBAL: LEGOBATMAN 0x009604dc
+extern i32 g_unk009604dc;
+// GLOBAL: LEGOBATMAN 0x009619b4
+extern i16 g_unk009619b4;
+// GLOBAL: LEGOBATMAN 0x008510f4
+extern f32 g_unk008510f4;
+// GLOBAL: LEGOBATMAN 0x00851120
+extern f32 g_unk00851120;
+void SelectOpponent(void *obj, f32 range, f32 extra_radius, i32 mode,
+                    i32 gizmo_first, void *ctx, u32 flags);
+void SetWeaponOut(void *object);
+
+// STUB: LEGOBATMAN 0x005d0bf0
+void FUN_005d0bf0(char *obj, f32 x, f32 y) {
+  i32 g = g_unk0096049c;
+  if (g == -1) {
+    return;
+  }
+  i32 h = g_unk009604dc;
+  i32 mode;
+  if (h != -1 && *(i8 *)(obj + 0x9db) == h) {
+    mode = 1;
+  } else {
+    mode = 3;
+  }
+  f32 zero = 0.0f;
+  *(u8 *)(obj + 0x9db) = (u8)g;
+  *(u8 *)(obj + 0x9df) = 3;
+  i16 a = g_unk009619b4;
+  *(f32 *)(obj + 0x98c) = zero;
+  *(u32 *)(obj + 0x9e4) &= 0xffffff7f;
+  *(i16 *)(obj + 0x9d0) = a;
+  if (*(u8 *)(obj + 0x1fc) & 0x80) {
+    *(u32 *)(obj + 0x140c) |= 0x8000;
+  }
+  *(f32 *)(obj + 0x6c) = x;
+  *(u32 *)(obj + 0x9e4) = (*(u32 *)(obj + 0x9e4) & 0xfff7ffff) | 0x10000;
+  *(f32 *)(obj + 0x978) = zero;
+  *(u8 *)(obj + 0x9e0) = 0;
+  if (y > zero) {
+    f32 t = y - (*(f32 *)(obj + 0x17c) - *(f32 *)(obj + 0x9a4));
+    if (t > zero) {
+      t = NuFsqrt(*(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb8) *
+                  -2.0 * t);
+      if (t >= *(f32 *)(obj + 0x6c)) {
+        *(f32 *)(obj + 0x6c) = t;
+      }
+    }
+  }
+  if ((*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) & 0x200) &&
+      !(*(u32 *)(obj + 0x1418) & 0x400000)) {
+    GameAudio_PlaySfx(0x6f, (nuvec_s *)(obj + 0x80),
+                      GameAudio_GetPlrSfxBits(obj), 0);
+  } else {
+    PlayJumpSfx(obj, 3);
+  }
+  NewBuzzFrames(**(void ***)(obj + 0x112c), 1, 0);
+  i32 anim = *(i16 *)(obj + 0x9d0);
+  if (*(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + anim * 4) != 0) {
+    *(f32 *)(obj + 0x988) = AnimSpeedZ(*(void **)(obj + 0x50), anim);
+  } else {
+    *(f32 *)(obj + 0x988) = g_unk008510f4;
+  }
+  SelectOpponent(obj, g_unk00851120, 1.0f, 2, 0, obj + 0x9a8, mode);
+  if (*(u8 *)(*(char **)(obj + 0x54) + 4) & 8) {
+    SetWeaponOut(obj);
+  }
+}

@@ -1851,6 +1851,102 @@ void FindForcePushTarget(MoveObj *object, i32 activate, i32 target_filter) {
   }
 }
 
+struct MvActInfo004cab90 {
+  u32 f0;
+  u32 flags;
+};
+// GLOBAL: LEGOBATMAN 0x00a94780
+extern MvActInfo004cab90 *APIActionInfo;
+i32 GetAnimBlendMode(void);
+
+struct MvAnim004cab90 {
+  char pad0[0x39];
+  u8 b39;
+  char pad3a[0x40 - 0x3a];
+  i16 cur40;
+  i16 req42;
+  char pad44[0x1218 - 0x44];
+  f32 f1218;
+  f32 f121c;
+  char pad1220[0x1300 - 0x1220];
+  i16 s1300;
+  i16 s1302;
+};
+
+// STUB: LEGOBATMAN 0x004cab90
+static void Unk_004cab90(MvAnim004cab90 *o) {
+  if (GetAnimBlendMode() == 1) {
+    return;
+  }
+  i16 none = -1;
+  i16 b = o->s1302;
+  if (b == none && o->req42 != o->cur40) {
+    i16 req = o->req42;
+    i16 cur = o->cur40;
+    u32 rf = APIActionInfo[req].flags;
+    if (((rf & 7) != 0 || req == 1 || req == 0x19) &&
+        (APIActionInfo[cur].flags & 7) != 0 && (rf & 4) == 0) {
+      i16 pend = o->s1300;
+      if (pend != none) {
+        f32 t = o->f1218 - FRAMETIME;
+        o->f1218 = t;
+        if (t > 0.0f) {
+          o->req42 = pend;
+        } else {
+          o->s1300 = none;
+        }
+      } else {
+        o->f1218 = 0.1f;
+        if (o->b39 == 0) {
+          if (cur == 3 && (req == 0 || req == 4 || req == 1)) {
+            o->req42 = cur;
+            o->s1300 = cur;
+          } else if (cur == 0x17 &&
+                     (req == 0x40 || req == 0x3f || req == 0x19)) {
+            o->req42 = cur;
+            o->s1300 = cur;
+          }
+        }
+      }
+    } else {
+      o->f1218 = 0.1f;
+      o->s1300 = none;
+    }
+  } else {
+    o->f1218 = 0.1f;
+    o->s1300 = none;
+  }
+  if (o->s1300 == none && o->req42 != o->cur40) {
+    i16 req = o->req42;
+    i16 cur = o->cur40;
+    u32 rf = APIActionInfo[req].flags;
+    if ((rf & 7) != 0 && (cur == 1 || cur == 0x19) && (rf & 4) == 0) {
+      if (b != none) {
+        f32 t = o->f121c - FRAMETIME;
+        o->f121c = t;
+        if (t > 0.0f) {
+          o->req42 = b;
+        } else {
+          o->f121c = -1.0f;
+        }
+      } else {
+        o->f1218 = 0.1f;
+        if (o->b39 == 0 && (cur == 1 || cur == 0x19) && (rf & 3) != 0) {
+          o->req42 = cur;
+          o->s1302 = cur;
+        }
+      }
+      return;
+    }
+  }
+  o->s1302 = none;
+  o->f121c = 0.1f;
+}
+
+// Keeps the register-convention helper above alive until its callers are
+// matched.
+void Unk_UserOf_004cab90(MvAnim004cab90 *o) { Unk_004cab90(o); }
+
 // FUNCTION: LEGOBATMAN 0x004cadf0
 // from saga-pc legogame/move.cpp BobaRocket_Move
 void BobaRocket_Move(MovePart *part, f32 elapsed) {

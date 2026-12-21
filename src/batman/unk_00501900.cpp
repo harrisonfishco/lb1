@@ -103,3 +103,309 @@ void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
     }
   }
 }
+
+// FUN_00501c60: per-frame state machine of a scripted character move (seven
+// states in a view at +0x68): it steers the character towards one of four
+// anchor points, with camera shake and a laser beam in between.
+struct nuvec_s {
+  f32 x, y, z;
+};
+struct Unk00501c60State {
+  char pad0[0x68];
+  u8 state;
+  u8 flip;
+  char pad6a[6];
+  f32 t70;
+  f32 t74;
+  nuvec_s pos78;
+};
+struct Unk00501c60Link {
+  char pad0[8];
+  u32 flags8;
+};
+struct Unk00501c60Chr {
+  char pad0[0x50];
+  void *anim50;
+  u32 pad54;
+  u32 pad58;
+  nuvec_s pos5c;
+  char pad68[0x1b4 - 0x68];
+};
+struct Unk00501c60ObjData {
+  Unk00501c60Chr *chr;
+};
+struct Unk00501c60Obj {
+  char pad0[0xd0];
+  Unk00501c60ObjData *data;
+};
+struct Unk00501c60Player {
+  char pad0[0x19c];
+  nuvec_s v19c;
+};
+// GLOBAL: LEGOBATMAN 0x00945394
+extern nuvec_s g_unk00945394[4];
+// GLOBAL: LEGOBATMAN 0x009ce790
+extern nuvec_s g_unk009ce790;
+// GLOBAL: LEGOBATMAN 0x009ce78c
+extern i32 g_unk009ce78c;
+// GLOBAL: LEGOBATMAN 0x009453e8
+extern i32 g_unk009453e8;
+// GLOBAL: LEGOBATMAN 0x009453c4
+extern f32 g_unk009453c4;
+// GLOBAL: LEGOBATMAN 0x009453c8
+extern f32 g_unk009453c8;
+// GLOBAL: LEGOBATMAN 0x009453cc
+extern f32 g_unk009453cc;
+// GLOBAL: LEGOBATMAN 0x009453d0
+extern f32 g_unk009453d0;
+// GLOBAL: LEGOBATMAN 0x009453d4
+extern f32 g_unk009453d4;
+// GLOBAL: LEGOBATMAN 0x009453d8
+extern f32 g_unk009453d8;
+// GLOBAL: LEGOBATMAN 0x009453dc
+extern f32 g_unk009453dc;
+// GLOBAL: LEGOBATMAN 0x009453e0
+extern f32 g_unk009453e0;
+// GLOBAL: LEGOBATMAN 0x009453e4
+extern f32 g_unk009453e4;
+// GLOBAL: LEGOBATMAN 0x009454d4
+extern i32 g_unk009454d4;
+// GLOBAL: LEGOBATMAN 0x009454d8
+extern i32 g_unk009454d8;
+// GLOBAL: LEGOBATMAN 0x009454c4
+extern f32 g_unk009454c4;
+// GLOBAL: LEGOBATMAN 0x009454c8
+extern f32 g_unk009454c8;
+// GLOBAL: LEGOBATMAN 0x009454cc
+extern f32 g_unk009454cc;
+// GLOBAL: LEGOBATMAN 0x009454d0
+extern f32 g_unk009454d0;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 g_unk00a95fe0;
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern void *g_unk0095f624;
+// GLOBAL: LEGOBATMAN 0x0095f72c
+extern u32 g_unk0095f72c;
+// GLOBAL: LEGOBATMAN 0x009cb0b4
+extern i32 g_unk009cb0b4;
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern Unk00501c60Player *g_unk00ab3980;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern Unk00501c60Player *g_unk00ab3984;
+// GLOBAL: LEGOBATMAN 0x00851018 (0.5f as double)
+// GLOBAL: LEGOBATMAN 0x00851038 (0.05f as double)
+// GLOBAL: LEGOBATMAN 0x008510a4 (0.5f)
+// GLOBAL: LEGOBATMAN 0x008513f0 (3.0 as double)
+// GLOBAL: LEGOBATMAN 0x0085cca4 (-3.0f)
+// GLOBAL: LEGOBATMAN 0x0085debc (0.67f)
+// GLOBAL: LEGOBATMAN 0x0085e13c (1.84f)
+// GLOBAL: LEGOBATMAN 0x0085e140 (-1.3f)
+// GLOBAL: LEGOBATMAN 0x008514d0 (-1.0f)
+// GLOBAL: LEGOBATMAN 0x0085e130 (-8192.0 as double)
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+f32 SeekValF(f32 current, f32 target, f32 rate);
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+u16 SeekRot(u16 current, u16 target, f32 rate);
+void GameCam_NewShake(void *camera, f32 amount, f32 duration, f32 speed);
+void *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
+void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
+                nuvec_s *dir, u32 col, f32 endw, f32 len);
+
+// STUB: LEGOBATMAN 0x00501c60
+i32 FUN_00501c60(Unk00501c60Obj *obj, Unk00501c60State *s, f32 t, i32 a4,
+                 i32 a5, i32 init) {
+  nuvec_s *tgt = 0;
+  i32 flagC = 0;
+  i32 flagB = 1;
+  i32 flagD = 0;
+  u16 yaw1 = 0;
+  u16 yaw2 = 0;
+  nuvec_s dv;
+  f32 one = 1.0f;
+  f32 zero = 0.0f;
+  if (obj == 0 || obj->data == 0) {
+    return 1;
+  }
+  Unk00501c60Chr *c = obj->data->chr;
+  u8 *cb = (u8 *)c;
+  if (init != 0) {
+    g_unk009ce790 = g_unk00945394[0];
+    g_unk009ce790.y = g_unk009ce790.y - g_unk009453c4;
+    *(u32 *)(cb + 0x1414) |= 0x100;
+    *(u32 *)(cb + 0x1fc) |= 0x20;
+  }
+  s->t70 = s->t70 + g_unk00a95fe0;
+  t = s->t74 + g_unk00a95fe0;
+  s->t74 = t;
+  switch (s->state) {
+  case 0:
+  case 1:
+    tgt = &g_unk00945394[0];
+    t = NuVecDistSqr(&g_unk009ce790, tgt, 0);
+    s->pos78.x = -1.3f;
+    s->pos78.y = 0.67f;
+    s->pos78.z = 1.84f;
+    if (t < (f64)0.05f) {
+      if (s->state == 0) {
+        s->state = 1;
+        s->t74 = -3.0f;
+      } else if (zero < s->t74) {
+        s->t70 = zero;
+        s->t74 = zero;
+        s->state = 2;
+        s->flip = (s->flip == 0);
+      }
+    }
+    if (g_unk009453e8 != 0) {
+      i8 *p = (i8 *)(cb + 0x15c7);
+      i32 v = *p;
+      if (v % g_unk009453e8 != 0) {
+        *p = (i8)((v / g_unk009453e8 + 1) * g_unk009453e8);
+      }
+    }
+    g_unk009ce78c = *(i8 *)(cb + 0x15c7);
+    break;
+  case 2:
+    tgt = &g_unk00945394[0];
+    if (g_unk009453d8 < t) {
+      s->state = 3;
+      s->t70 = zero;
+      s->t74 = zero;
+    } else if (g_unk009453d4 < s->t70) {
+      s->t70 = zero;
+      flagC = 1;
+    }
+    flagB = 0;
+    {
+      i32 cc = *(i8 *)(cb + 0x15c7);
+      if (g_unk009453e8 != 0) {
+        if (cc <= g_unk009ce78c - g_unk009453e8) {
+          s->t70 = zero;
+          s->t74 = zero;
+          s->state = 5;
+          GameCam_NewShake(g_unk0095f624, one, zero, one);
+        }
+      } else if (cc < g_unk009ce78c) {
+        s->t70 = zero;
+        s->t74 = zero;
+        s->state = 5;
+        GameCam_NewShake(g_unk0095f624, one, zero, one);
+      }
+    }
+    break;
+  case 6:
+    flagD = 1;
+  case 3:
+    tgt = s->flip ? &g_unk00945394[2] : &g_unk00945394[3];
+    if (NuVecDistSqr(&g_unk009ce790, tgt, 0) < (f64)0.05f) {
+      s->state = 4;
+      s->t70 = zero;
+      s->t74 = zero;
+    }
+    break;
+  case 4:
+    tgt = s->flip ? &g_unk00945394[2] : &g_unk00945394[3];
+    if (g_unk009453e0 < t) {
+      s->state = 1;
+      s->t70 = zero;
+      s->t74 = zero;
+    }
+    break;
+  case 5:
+    flagD = 1;
+    tgt = &g_unk00945394[1];
+    if (g_unk009453e4 < t) {
+      s->state = 6;
+      s->t70 = zero;
+      s->t74 = zero;
+    }
+    break;
+  }
+  if (tgt != 0) {
+    t = tgt->y - g_unk009ce790.y;
+    if (t > one) {
+      t = one;
+    } else if (t < -1.0f) {
+      t = -1.0f;
+    }
+    yaw1 = (u16)(t * -8192.0);
+    t = tgt->x - g_unk009ce790.x;
+    if (t > one) {
+      t = one;
+    } else if (t < -1.0f) {
+      t = -1.0f;
+    }
+    yaw2 = (u16)(t * -8192.0);
+  }
+  *(u16 *)(cb + 0x244) = SeekRot(*(u16 *)(cb + 0x244), yaw1, g_unk009453cc);
+  *(u16 *)(cb + 0x248) = SeekRot(*(u16 *)(cb + 0x248), yaw2, g_unk009453d0);
+  if (tgt != 0) {
+    if (s->state == 3) {
+      t = s->t74 * 0.5;
+      if (t > one) {
+        t = one;
+      }
+      t = g_unk009453c8 * t;
+    } else if (s->state == 6) {
+      t = s->t74 / 3.0;
+      if (t > one) {
+        t = one;
+      }
+      t = g_unk009453c8 * t;
+    } else {
+      t = g_unk009453c8;
+    }
+    g_unk009ce790.x = SeekValF(g_unk009ce790.x, tgt->x, t);
+    g_unk009ce790.y = SeekValF(g_unk009ce790.y, tgt->y, t);
+    g_unk009ce790.z = SeekValF(g_unk009ce790.z, tgt->z, t);
+  }
+  c->pos5c = g_unk009ce790;
+  if (flagB != 0) {
+    *(u32 *)(cb + 0x1410) |= 0x4000000;
+    *(u32 *)(cb + 0x1414) &= 0xfdffffff;
+    *(u32 *)(cb + 0x142c) = 0;
+  } else {
+    *(u32 *)(cb + 0x1410) &= 0xfbffffff;
+    *(u32 *)(cb + 0x1414) |= 0x2000000;
+  }
+  if (flagD != 0) {
+    *(u32 *)(cb + 0x1588) |= 0x10;
+  } else {
+    *(u32 *)(cb + 0x1588) &= 0xffffffef;
+  }
+  if (*(u8 *)(cb + 0x1310) & 0x20) {
+    if (flagD != 0 || zero < *(f32 *)(cb + 0x154c) ||
+        (*(u8 *)(cb + 0x140c) & 1) != 0) {
+      u8 *an = *(u8 **)(cb + 0x50);
+      i32 i1 = g_unk009454d4;
+      i32 i2 = g_unk009454d8;
+      if (*(i32 *)(an + i1 * 4 + 0x14) != 0 &&
+          *(i32 *)(an + i2 * 4 + 0x14) != 0) {
+        f32 len = NuVecDist((nuvec_s *)(cb + 0xbc8 + (i2 << 6)),
+                            (nuvec_s *)(cb + 0xbc8 + (i1 << 6)), &dv) *
+                  0.5;
+        NuLgtLaser(g_unk009cb0b4, g_unk009454c4, g_unk009454c8, g_unk009454cc,
+                   (nuvec_s *)(cb + 0xbc8 + (i1 << 6)), &dv, (u32)-1,
+                   g_unk009454d0, len);
+      }
+    }
+  }
+  nuvec_s *pv = (g_unk00ab3984 != 0 && s->flip != 0) ? &g_unk00ab3984->v19c
+                                                     : &g_unk00ab3980->v19c;
+  t = g_unk009453dc * g_unk00a95fe0;
+  s->pos78.x = SeekLinearF(s->pos78.x, pv->x, t);
+  s->pos78.y = pv->y;
+  t = g_unk009453dc * g_unk00a95fe0;
+  s->pos78.z = SeekLinearF(s->pos78.z, pv->z, t);
+  AIAntinodeCreateSingleFrame(&s->pos78, 0.5f);
+  *(nuvec_s *)(cb + 0x1b4) = c->pos5c;
+  *(nuvec_s *)(cb + 0x1608) = c->pos5c;
+  if (flagC != 0) {
+    Unk00501c60Link *lk = *(Unk00501c60Link **)(cb + 0x112c);
+    lk->flags8 |= g_unk0095f72c;
+    *(nuvec_s *)(cb + 0x1108) = s->pos78;
+    *(u32 *)(cb + 0x130c) |= 0x1000;
+  }
+  return 0;
+}

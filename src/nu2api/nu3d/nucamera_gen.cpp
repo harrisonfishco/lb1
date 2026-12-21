@@ -142,6 +142,134 @@ void FUN_00715200(CamProjView *c, CamSrcView *src, int skip) {
   NuMtxMulVU0((NUMTX *)c, &g_unk02a10b60, (NUMTX *)&c->m[0]);
 }
 
+// GLOBAL: LEGOBATMAN 0x009a1e48
+extern i32 g_unk009a1e48;
+// GLOBAL: LEGOBATMAN 0x009a1e4c
+extern i32 g_unk009a1e4c;
+// GLOBAL: LEGOBATMAN 0x029f3f74
+extern i32 g_unk029f3f74;
+// GLOBAL: LEGOBATMAN 0x029f3f78
+extern i32 g_unk029f3f78;
+// GLOBAL: LEGOBATMAN 0x009a6f10
+extern NUMTX g_unk009a6f10;
+// GLOBAL: LEGOBATMAN 0x029e3c70
+extern f32 g_unk029e3c70[16];
+// GLOBAL: LEGOBATMAN 0x029e3cb0
+extern f32 g_unk029e3cb0[16];
+// GLOBAL: LEGOBATMAN 0x029e3cf0
+extern f32 g_unk029e3cf0[16];
+// GLOBAL: LEGOBATMAN 0x029e3d40
+extern f32 g_unk029e3d40[16];
+// GLOBAL: LEGOBATMAN 0x029e3d80
+extern f32 g_unk029e3d80[16];
+// GLOBAL: LEGOBATMAN 0x029f3d40
+extern f32 g_unk029f3d40[3];
+// GLOBAL: LEGOBATMAN 0x029f3d6c
+extern f32 g_unk029f3d6c;
+// GLOBAL: LEGOBATMAN 0x029f3d70
+extern f32 g_unk029f3d70;
+
+static inline f32 Fabs32(f32 v) {
+  union {
+    f32 f;
+    u32 u;
+  } c;
+  c.f = v;
+  c.u &= 0x7fffffff;
+  return c.f;
+}
+
+// Gribb/Hartmann extraction of the four side planes (right, left, top,
+// bottom) from a clip matrix, four floats per plane, one column at a time.
+static void ExtractSidePlanes(f32 *out, const f32 *m) {
+  for (i32 c = 0; c < 4; c++) {
+    out[0 + c] = m[c * 4 + 3] - m[c * 4 + 0];
+    out[4 + c] = m[c * 4 + 3] + m[c * 4 + 0];
+    out[8 + c] = m[c * 4 + 3] - m[c * 4 + 1];
+    out[12 + c] = m[c * 4 + 3] + m[c * 4 + 1];
+  }
+}
+
+static void NormalizePlane(f32 *p) {
+  f32 l2 = p[1] * p[1] + p[0] * p[0] + p[2] * p[2];
+  f32 len = NuFsqrt(l2);
+  if (0.0f < len) {
+    f32 inv = 1.0f / len;
+    p[0] *= inv;
+    p[1] *= inv;
+    p[2] *= inv;
+    p[3] *= inv;
+  }
+}
+
+static void AbsTable(f32 *ab, const f32 *p) {
+  ab[0] = Fabs32(p[0]);
+  ab[1] = Fabs32(p[5]);
+  ab[2] = Fabs32(p[8]);
+  ab[3] = Fabs32(p[12]);
+  ab[4] = Fabs32(p[9]);
+  ab[5] = Fabs32(p[13]);
+  ab[6] = Fabs32(p[10]);
+  ab[7] = Fabs32(p[14]);
+  ab[8] = Fabs32(p[1]);
+  ab[9] = Fabs32(p[4]);
+  ab[10] = Fabs32(p[2]);
+  ab[11] = Fabs32(p[6]);
+  ab[12] = ab[13] = ab[14] = ab[15] = p[13];
+}
+
+// STUB: LEGOBATMAN 0x00715310
+void FUN_00715310() {
+  f32 pa[16];
+  f32 pb[16];
+  NUMTX m;
+  NUMTX r;
+
+  ExtractSidePlanes(pa, (f32 *)&g_unk009a6fd0);
+
+  f32 sx = 1.0f / ((f32)g_unk009a1e48 / g_unk029f3f74);
+  f32 sy = 1.0f / ((f32)g_unk009a1e4c / g_unk029f3f78);
+
+  m = g_unk009a6f10;
+  f32 *mf = (f32 *)&m;
+  for (i32 i = 0; i < 16; i += 4) {
+    mf[i] *= sx;
+    mf[i + 1] *= sy;
+  }
+  NuMtxMulH(&r, &g_unk009a6ed0, &m);
+  ExtractSidePlanes(pb, (f32 *)&r);
+
+  for (i32 i = 0; i < 16; i += 4) {
+    NormalizePlane(&pa[i]);
+    NormalizePlane(&pb[i]);
+  }
+
+  for (i32 k = 0; k < 16; k++) {
+    g_unk029e3c70[(k & 3) * 4 + (k >> 2)] = pa[k];
+    g_unk029e3cb0[(k & 3) * 4 + (k >> 2)] = pb[k];
+  }
+
+  // |nx|,|ny|,|nz| tables for box tests [guess on ordering and leftovers]
+  f32 *ab = g_unk029e3d40;
+  AbsTable(ab, pa);
+
+  f32 *np = g_unk029e3cf0;
+  f32 s = ab[5] * pa[0] + ab[4] * pa[1] + ab[6] * pa[2];
+  f32 t = s + g_unk029f3d70;
+  np[0] = -g_unk029f3d40[0];
+  np[4] = -g_unk029f3d40[1];
+  np[8] = -g_unk029f3d40[2];
+  np[12] = t;
+  np[1] = np[5] = np[9] = t;
+  np[13] = -t - g_unk029f3d6c;
+  for (i32 i = 0; i < 4; i++) {
+    np[2 + i * 4] = Fabs32(np[i * 4]);
+    np[3 + i * 4] = Fabs32(np[1 + i * 4]);
+  }
+
+  AbsTable(g_unk029e3d80, pb);
+}
+
 // FUNCTION: LEGOBATMAN 0x007162f0
 void GetUnk7162f0(Unk7162f0Block *out) { *out = g_unk029f3d20; }
 

@@ -515,6 +515,353 @@ i32 Climb_RayCheck_005e37b0(char *obj, i32 type) {
   return 0;
 }
 
+struct Unk5e3850Model {
+  char pad0[0xc];
+  void **slots; // 0x0c
+};
+struct Unk5e3850Flags {
+  char pad0[0xb0];
+  f32 fb0; // 0xb0
+  char pad0b4[0x13c - 0xb4];
+  u32 f13c; // 0x13c
+  char pad140[6];
+  u8 b146; // 0x146
+  char pad147[5];
+  u32 f14c; // 0x14c
+};
+struct Unk5e3850Info {
+  char pad0[8];
+  u32 buttons; // 0x08
+  char pad0c[0x28 - 0xc];
+  f32 f28; // 0x28
+};
+struct Unk5e3850Obj {
+  char pad0[0x50];
+  Unk5e3850Model *model; // 0x50
+  struct {
+    char pad0[0x24];
+    Unk5e3850Flags *flags; // 0x24
+  } *p54;
+  u8 pad58[2];
+  u16 angle;   // 0x5a
+  nuvec_s pos; // 0x5c
+  f32 f68;     // 0x68
+  f32 f6c;     // 0x6c
+  f32 f70;     // 0x70
+  char pad74[0x80 - 0x74];
+  nuvec_s pos80;
+  nuvec_s pos8c;
+  char pad98[0x17c - 0x98];
+  f32 f17c;
+  char pad180[0x188 - 0x180];
+  f32 f188;
+  char pad18c[0x1fc - 0x18c];
+  u8 b1fc;
+  char pad1fd[0x220 - 0x1fd];
+  f32 f220;
+  char pad224[0x24d - 0x224];
+  u8 b24d;
+  char pad24e[3];
+  i8 b251;
+  char pad252[0x3a4 - 0x252];
+  nuvec_s pos3a4;
+  char pad3b0[0x8a8 - 0x3b0];
+  nuvec_s v8a8;
+  nuvec_s v8b4;
+  i8 b8c0;
+  char pad8c1[0x94c - 0x8c1];
+  nuvec_s v94c;
+  nuvec_s v958;
+  nuvec_s v964;
+  char pad970[0x98c - 0x970];
+  f32 f98c;
+  char pad990[8];
+  f32 f998;
+  char pad99c[0x9bc - 0x99c];
+  i32 i9bc;
+  char pad9c0[8];
+  u16 a9c8;
+  char pad9ca[6];
+  i16 s9d0;
+  char pad9d2[9];
+  i8 b9db;
+  char pad9dc;
+  i8 b9dd;
+  char pad9de[6];
+  u32 f9e4;
+  char pad9e8[0x112c - 0x9e8];
+  Unk5e3850Info *info; // 0x112c
+  char pad1130[0x1308 - 0x1130];
+  u16 a1308;
+  char pad130a[6];
+  u32 f1310;
+  char pad1314[0x1420 - 0x1314];
+  u8 b1420;
+  char pad1421[0x1528 - 0x1421];
+  f32 f1528;
+  char pad152c[0x1578 - 0x152c];
+  void *surf; // 0x1578
+  char pad157c[0x15c0 - 0x157c];
+  u8 b15c0;
+};
+
+// GLOBAL: LEGOBATMAN 0x00960574
+extern i32 g_unk00960574;
+// GLOBAL: LEGOBATMAN 0x0096049c
+extern i32 g_unk0096049c;
+// GLOBAL: LEGOBATMAN 0x009604a4
+extern i32 g_unk009604a4;
+// GLOBAL: LEGOBATMAN 0x00960478
+extern i32 g_unk00960478;
+// GLOBAL: LEGOBATMAN 0x00961910
+extern i16 g_unk00961910;
+// GLOBAL: LEGOBATMAN 0x00961914
+extern i16 g_unk00961914;
+// GLOBAL: LEGOBATMAN 0x00961918
+extern i16 g_unk00961918;
+// GLOBAL: LEGOBATMAN 0x00961720
+extern f32 g_unk00961720;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 g_unk00a95fe0;
+// GLOBAL: LEGOBATMAN 0x00960894
+extern void *WORLD;
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+// GLOBAL: LEGOBATMAN 0x0095f728
+extern u32 g_unk0095f728;
+struct GameObject_s;
+struct WORLDINFO_s;
+i32 NuAtan2D(f32 dx, f32 dy);
+i32 Climb_RayCheck_005e37b0(char *obj, i32 type);
+f32 PushingTowardsAngle(u16 input_angle, u16 direction);
+u16 GamePad_InputAngle(GameObject_s *object, void *pad);
+i32 RotDiff(u16 current, u16 target);
+void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
+void FUN_005cf760(char *obj, i32 type, i32 sfx);
+void FUN_005cf890(char *obj, f32 a, i32 b);
+i32 FUN_0065f4b0(void *world, nuvec_s *pos, i32 a, nuvec_s *out, i32 id,
+                 f32 *dist);
+i32 ClimbType_Allowed(void *obj, u32 type);
+
+// STUB: LEGOBATMAN 0x005e3850
+void FUN_005e3850(Unk5e3850Obj *o) {
+  i32 ok;
+  i32 type;
+  u16 ang;
+  f32 zero = 0.0f;
+  if (g_unk00960494 == -1) {
+    return;
+  }
+  if (o->b9db == g_unk00960494) {
+    ok = 1;
+    if (o->b9dd == 5) {
+      if (o->b1fc & 0x80) {
+        GameObjectSetCanUse((GameObject_s *)o, 0, 0xb, 0, 1.0f);
+      } else if (o->b1420 != 0xb) {
+        o->b9db = -1;
+        return;
+      }
+    }
+    if (o->b9dd != 5) {
+      if (!(o->info->buttons & g_unk0095f728)) {
+        if (!(o->b1fc & 0x80)) {
+          goto read_input;
+        }
+        ok = Climb_RayCheck_005e37b0((char *)o, o->b9dd);
+        if (ok) {
+          goto read_input;
+        }
+      }
+      FUN_005cf760((char *)o, 0, -1);
+      if (ok == 0) {
+        FUN_005cf890((char *)o, o->f188 - o->f17c + 0.2, 1);
+        o->f9e4 |= 0x40000;
+      }
+      o->f1310 |= 0x8000;
+      o->f68 = -NuSinApprox(o->angle) * o->p54->flags->fb0;
+      o->f70 = -NuSinApprox(o->angle + 0x4000) * o->p54->flags->fb0;
+      return;
+    }
+  read_input:
+    ang = GamePad_InputAngle((GameObject_s *)o, o->info);
+    if ((o->b24d & 2) && o->b251 == o->b9dd) {
+      o->b9db = -1;
+    } else if ((o->b24d & 2) && o->b251 != o->b9dd && zero < o->info->f28 &&
+               PushingTowardsAngle(ang, o->angle) < zero) {
+      o->b9db = -1;
+    } else {
+      if (o->b15c0 && o->b8c0 == o->b9dd) {
+        o->f998 = 0.25f;
+        o->angle = NuAtan2D(o->v8a8.x - o->pos.x, o->v8a8.z - o->pos.z);
+        o->v94c = o->v8b4;
+        o->v958 = o->v8a8;
+        FindAnglesXY(&o->v94c, &o->a9c8, 0);
+      } else {
+        o->f998 = o->f998 - g_unk00a95fe0;
+        if (o->f998 <= zero) {
+          o->b9db = -1;
+        }
+      }
+    }
+    if (o->b9db != g_unk00960494) {
+      return;
+    }
+    if (o->b9dd == 5) {
+      FUN_005e2de0((Unk5e2de0A *)WorldInfo_CurrentlyActive(), (Unk5e2de0B *)o,
+                   g_unk00961720);
+      ClimbObj_SelectAnim((ClimbObj_s *)o);
+      Unk_AdjustVec_005e3770((char *)o, &o->v964);
+      o->f1310 |= 0x10000;
+      if (zero < o->info->f28) {
+        i32 r;
+        if (o->b1fc & 0x80) {
+          r = RotDiff(o->angle, ang);
+        } else {
+          nuvec_s t;
+          NuVecSub(&t, &o->pos3a4, &o->v958);
+          i32 a = NuAtan2D(-o->v94c.x, -o->v94c.z);
+          NuVecRotateY(&t, &t, -a);
+          r = NuAtan2D(t.x, t.z);
+        }
+        o->a1308 = SeekRot(o->a1308, (u16)r, 9.0f);
+      } else {
+        o->pos = o->pos8c;
+      }
+      return;
+    }
+    if (!(zero < o->info->f28)) {
+      o->s9d0 = g_unk00961910;
+      return;
+    }
+    if (o->surf != 0) {
+      f32 pa = PushingTowardsAngle(
+          GamePad_InputAngle((GameObject_s *)o, o->info), o->angle);
+      f32 s = NuSinApprox(0x6aaa);
+      if (pa < s) {
+        o->s9d0 = g_unk00961914;
+      } else if (-pa <= s) {
+        o->s9d0 = g_unk00961910;
+      } else {
+        o->s9d0 = g_unk00961918;
+      }
+    } else {
+      i32 d = RotDiff(o->angle, GamePad_InputAngle((GameObject_s *)o, o->info));
+      if (d < 0) {
+        d = -d;
+      }
+      if (d > 0x4000) {
+        o->s9d0 = g_unk00961918;
+      } else {
+        o->s9d0 = g_unk00961914;
+      }
+    }
+    if (o->model->slots[o->s9d0] != 0) {
+      return;
+    }
+    o->s9d0 = g_unk00961910;
+    return;
+  }
+  {
+    Unk5e3850Flags *c = o->p54->flags;
+    i32 cur;
+    if (c->b146 & 1) {
+      return;
+    }
+    if ((c->f13c & 0x80000000) || (c->f14c & 0x200000)) {
+      if ((u16)g_unk00961910 == 0xffff) {
+        return;
+      }
+      if (o->model->slots[(i16)g_unk00961910] == 0) {
+        return;
+      }
+    }
+    cur = o->b9db;
+    if (o->b9db != -1) {
+      if (g_unk009604a4 == -1 || cur != g_unk009604a4) {
+        if (g_unk00960574 != -1 && cur == g_unk00960574 &&
+            o->f220 != 2000000.0 && !(o->f220 > o->f188 - 0.05)) {
+          goto try_enter;
+        }
+        if (g_unk0096049c != -1 && cur == g_unk0096049c) {
+          if (1.0f <= o->f98c) {
+            goto try_enter;
+          }
+          if (!(o->f98c < 0.1) && !(o->f98c < o->f6c)) {
+            goto try_enter;
+          }
+        }
+        if (g_unk00960478 == -1) {
+          return;
+        }
+        if (cur != g_unk00960478) {
+          return;
+        }
+        if (o->i9bc != 0) {
+          return;
+        }
+      }
+    }
+  }
+try_enter:
+  if (!(zero < o->info->f28)) {
+    return;
+  }
+  if (!o->b15c0) {
+    return;
+  }
+  {
+    f32 absy = o->v8b4.y;
+    absy = NuFabs(absy);
+    if (NuSinApprox(0x6000) <= absy) {
+      return;
+    }
+  }
+  if (!ClimbType_Allowed(o, o->b8c0)) {
+    return;
+  }
+  type = o->b8c0;
+  {
+    nuvec_s saved = o->v8b4;
+    nuvec_s t, d;
+    f32 dist;
+    nuvec_s hitv;
+    u16 newang;
+    NuVecRotateY(&t, &v001, o->angle);
+    d.x = o->v8a8.x - o->pos.x;
+    d.z = o->v8a8.z - o->pos.z;
+    if (t.z * d.z + t.x * d.x <= 0.0) {
+      return;
+    }
+    newang = NuAtan2D(d.x, d.z);
+    if (!Climb_RayCheck_005e37b0((char *)o, type)) {
+      return;
+    }
+    o->f6c = zero;
+    o->angle = newang;
+    o->f998 = 0.25f;
+    o->b9db = g_unk00960494;
+    o->b9dd = type;
+    if (type == 5) {
+      ClimbObj_SelectAnim((ClimbObj_s *)o);
+      Unk_AdjustVec_005e3770((char *)o, &o->v964);
+    } else {
+      o->s9d0 = g_unk00961910;
+    }
+    o->v94c = saved;
+    o->v958 = o->v8a8;
+    FindAnglesXY(&o->v94c, &o->a9c8, 0);
+    o->f68 = o->f70 = zero;
+    if (FUN_0065f4b0(WORLD, &o->pos80, 0, &hitv, g_unk00ad1fdc, &dist) &&
+        dist < 0.2) {
+      o->surf = *(void **)&hitv;
+    } else {
+      o->surf = 0;
+    }
+  }
+}
+
 struct Unk5e4790Hit {
   char pad0[8];
   nuvec_s *verts;
@@ -552,10 +899,6 @@ extern CHEAT_s g_unk00936f10[];
 extern i32 g_unk00960b04;
 // GLOBAL: LEGOBATMAN 0x0096190c
 extern i16 g_unk0096190c;
-// GLOBAL: LEGOBATMAN 0x00961914
-extern i16 g_unk00961914;
-// GLOBAL: LEGOBATMAN 0x00961918
-extern i16 g_unk00961918;
 // GLOBAL: LEGOBATMAN 0x0096191c
 extern i16 g_unk0096191c;
 // GLOBAL: LEGOBATMAN 0x00961920

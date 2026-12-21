@@ -573,6 +573,87 @@ void GameFog_Reset(void) {
   GameFogTime = 0.0f;
 }
 
+// GLOBAL: LEGOBATMAN 0x0094c070
+extern u32 g_unk0094c070;
+// GLOBAL: LEGOBATMAN 0x009d0f00
+extern f32 g_unk009d0f00;
+// GLOBAL: LEGOBATMAN 0x00ad7555
+extern u8 g_unk00ad7555;
+// GLOBAL: LEGOBATMAN 0x00ad755c
+extern f32 g_unk00ad755c;
+f32 NuCameraFocalLenToFOV(f32 focal_length);
+void SetUnk0099efec(f32 a, f32 b);
+
+// GLOBAL: LEGOBATMAN 0x0085158c
+extern const f32 g_unk0085158c;
+#define CAMF(o) (((f32 *)pNuCam)[(o) / 4])
+// from saga-pc legoapi/screen.cpp (WidescreenCode)
+// STUB: LEGOBATMAN 0x005a5020
+void FUN_005a5020(i32 widescreen) {
+  if (widescreen != 0) {
+    f32 ratio = 1.3333334f;
+    f32 aspect;
+    switch (g_unk0094c070) {
+    case 1:
+      ratio = 1.7777778f;
+      break;
+    case 2:
+      ratio = 1.6f;
+      break;
+    case 3:
+      ratio = g_unk009d0f00;
+      break;
+    case 0:
+      ratio = 1.3333334f;
+      break;
+    default:
+      ratio = 1.3333334f;
+      break;
+    }
+    aspect = 1.0f / ratio;
+    CAMF(0x48) = aspect;
+    if (!g_unk00ad7555) {
+      CAMF(0x40) = (f32)((aspect + 0.75) * 0.5);
+    } else if (g_unk00ad755c == 0.0f) {
+      CAMF(0x40) = aspect;
+    } else {
+      CAMF(0x40) =
+          (f32)(NuCameraFocalLenToFOV(g_unk00ad755c) * (aspect / 0.75));
+    }
+    ratio = 1.3333334f;
+    switch (g_unk0094c070) {
+    case 1:
+      ratio = 1.7777778f;
+      break;
+    case 2:
+      ratio = 1.6f;
+      break;
+    case 3:
+      ratio = g_unk009d0f00;
+      break;
+    case 0:
+      ratio = 1.3333334f;
+      break;
+    default:
+      ratio = 1.3333334f;
+      break;
+    }
+    SetUnk0099efec((f32)((f64)1.3333334f / ratio), 1.0f);
+  } else {
+    f32 a;
+    CAMF(0x48) = a = g_unk0085158c;
+    if (!g_unk00ad7555) {
+      CAMF(0x40) = a;
+    } else if (g_unk00ad755c <= 0.0f) {
+      CAMF(0x40) = a;
+    } else {
+      CAMF(0x40) = NuCameraFocalLenToFOV(g_unk00ad755c);
+    }
+    SetUnk0099efec(1.0f, 1.0f);
+  }
+}
+#undef CAMF
+
 // from saga-pc legoapi/screen.cpp
 // FUNCTION: LEGOBATMAN 0x005a51e0
 void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {

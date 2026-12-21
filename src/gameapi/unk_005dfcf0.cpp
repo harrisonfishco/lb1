@@ -573,6 +573,216 @@ static i32 FUN_005e0970(nuvec_s *pos, Unk5e0970Obj *obj) {
   return 0;
 }
 
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+// GLOBAL: LEGOBATMAN 0x00ac7468
+extern i32 g_unk00ac7468;
+struct Unk5e09e0Obj {
+  char pad0[0x1fc];
+  u32 f1fc;
+  char pad200[0x1144 - 0x200];
+  Unk_GameObject1144 *p1144;
+  char pad1148[0x141c - 0x1148];
+  LEDGE *p141c;
+  u8 b1420;
+};
+struct Unk5e09e0World {
+  char pad0[0x5214];
+  LEDGE *ledges;
+  i32 count;
+};
+#define TYPE_U16(t, off) (*(u16 *)((u8 *)(t) + (off)))
+
+// STUB: LEGOBATMAN 0x005e09e0
+i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
+                 i32 e, i32 f) {
+  Unk5e09e0Obj *obj = (Unk5e09e0Obj *)a;
+  Unk5e09e0World *world = (Unk5e09e0World *)b;
+  i32 *flagR = (i32 *)d;
+  i32 *flagL = (i32 *)e;
+  LEDGE *forced = (LEDGE *)f;
+  i32 saved = g_unk00ac7468;
+  LEDGE *led = world->ledges;
+  LEDGE *candA;
+  LEDGE *candB;
+  f32 bestA;
+  f32 bestB;
+  i32 angA;
+  i32 angB;
+  nuvec_s posA, posB, v, t2, w1, w2;
+  LEDGETYPE *type;
+  f32 dist, dsq;
+  i32 i, near_, snapped, ang;
+  g_unk00ac7468 = 0;
+  if (led == 0)
+    return 0;
+  bestB = 100000.0f;
+  bestA = 100000.0f;
+  candA = 0;
+  candB = 0;
+  angA = 0;
+  angB = 0;
+  if (flagR)
+    *flagR = 0;
+  if (flagL)
+    *flagL = 0;
+  for (i = 0; i < world->count; i++, led++) {
+    if (forced) {
+      if (i != 0)
+        break;
+      led = forced;
+    } else if (obj) {
+      u32 bit7 = (obj->f1fc >> 7) & 1;
+      if (!bit7 && obj->b1420 == 6 && obj->p141c) {
+        if (i != 0)
+          break;
+        led = obj->p141c;
+      }
+      if (!led->visible || !led->active)
+        continue;
+      if ((led->b49 & 0x10) && bit7)
+        continue;
+      if (led->b49 & 1) {
+        Unk_GameObject1144 *p = obj->p1144;
+        if (p == 0 || !(p->flags14 & 1))
+          continue;
+      }
+    }
+    if (dir != 0 && c != 0) {
+      if (dir[0] > led->max.x || c[0] < led->min.x || dir[2] > led->max.z ||
+          c[2] < led->min.z || dir[1] > led->max.y || c[1] < led->min.y)
+        continue;
+    }
+    type = &LedgeTypes[led->type];
+    v.x = pos[0] - led->position.x;
+    v.y = 0.0f;
+    v.z = pos[2] - led->position.z;
+    NuVecRotateY(&v, &v, -(i32)led->angle);
+    near_ = 0;
+    if (type->padb != 0) {
+      w1.x = v.x;
+      w1.y = v.y;
+      w1.z = v.z;
+      snapped = 0;
+      if (obj && (obj->f1fc & 0x80)) {
+        if (led->s4a == -1 && led->s4c == -1 &&
+            !(type->v18.x - type->v0c.x > 0.2)) {
+          if (led->b49 & 6) {
+            v.x = (type->v18.x + type->v0c.x) * 0.5;
+            if (flagR)
+              *flagR = 1;
+            if (flagL)
+              *flagL = 1;
+          }
+        } else {
+          if (flagR && (led->b49 & 4) && led->s4c == -1 &&
+              type->v18.x < v.x + 0.11)
+            *flagR = 1;
+          if (flagL && (led->b49 & 2) && led->s4a == -1 &&
+              type->v0c.x > v.x - 0.11)
+            *flagL = 1;
+          if ((led->b49 & 4) && led->s4c == -1 && type->v18.x < v.x + 0.1) {
+            snapped = 1;
+            v.x = type->v18.x - 0.1;
+            if (v.x < type->v0c.x + 0.1)
+              v.x = type->v0c.x + 0.1;
+          } else if ((led->b49 & 2) && led->s4a == -1 &&
+                     type->v0c.x > v.x - 0.1) {
+            snapped = 1;
+            v.x = type->v0c.x + 0.1;
+            if (v.x > type->v18.x - 0.1)
+              v.x = type->v18.x - 0.1;
+          }
+        }
+      }
+      if (type->v0c.x > v.x || type->v18.x < v.x) {
+        if (snapped)
+          continue;
+        if (type->v0c.x > v.x)
+          goto left;
+        goto right;
+      }
+      dist = NuVecMag(&w1);
+      if (bestA <= dist)
+        continue;
+      v.z = 0.0f;
+      NuVecRotateY(&v, &v, led->angle);
+      NuVecAdd(&t2, &v, &led->position);
+      if (saved && FUN_005e0970(&t2, (Unk5e0970Obj *)obj))
+        continue;
+      bestA = dist;
+      posA = t2;
+      angA = led->angle;
+      candA = led;
+      continue;
+    } else {
+      if (obj && (obj->f1fc & 0x80)) {
+        if ((led->s4a == -1) != (led->s4c == -1))
+          continue;
+      }
+      ang = (u16)NuAtan2D(v.x - type->v0c.x, v.z - type->v18.z);
+      if ((u32)(RotDiff(TYPE_U16(type, 0x26), ang) + 0x2000) > 0x4000) {
+        near_ = 1;
+        goto left;
+      }
+      w2.x = NuSinApprox(ang) * NuFabs(type->v0c.x) + type->v0c.x;
+      w2.y = 0.0f;
+      w2.z = NuSinApprox(ang + 0x4000) * NuFabs(type->v0c.x) + type->v18.z;
+      dist = NuVecDist(&v, &w2, 0);
+      if (bestA <= dist)
+        continue;
+      NuVecRotateY(&v, &w2, led->angle);
+      NuVecAdd(&t2, &v, &led->position);
+      if (saved && FUN_005e0970(&t2, (Unk5e0970Obj *)obj))
+        continue;
+      bestA = dist;
+      posA = t2;
+      angA = (u16)(led->angle + ang);
+      candA = led;
+      if (TYPE_U16(type, 0x24) > 0x8000)
+        angA += 0x8000;
+      continue;
+    }
+  left:
+    dsq = NuVecDistSqr(&v, &type->v0c, 0);
+    if (!(bestB <= dsq)) {
+      NuVecRotateY(&v, &type->v0c, led->angle);
+      NuVecAdd(&t2, &v, &led->position);
+      if (saved && FUN_005e0970(&t2, (Unk5e0970Obj *)obj))
+        continue;
+      bestB = dsq;
+      posB = t2;
+      candB = led;
+      angB = led->angle;
+    }
+    if (!near_)
+      continue;
+  right:
+    dsq = NuVecDistSqr(&v, &type->v18, 0);
+    if (bestB <= dsq)
+      continue;
+    NuVecRotateY(&v, &type->v18, led->angle);
+    NuVecAdd(&t2, &v, &led->position);
+    if (saved && FUN_005e0970(&t2, (Unk5e0970Obj *)obj))
+      continue;
+    bestB = dsq;
+    posB = t2;
+    candB = led;
+    angB = led->angle;
+    if (type->padb == 0)
+      angB += TYPE_U16(type, 0x24);
+  }
+  if (candA) {
+    *(nuvec_s *)pos = posA;
+    *(u16 *)out = (u16)angA;
+    return (i32)candA;
+  }
+  if (candB) {
+    *(nuvec_s *)pos = posB;
+    *(u16 *)out = (u16)angB;
+    return (i32)candB;
+  }
+  return 0;
+}
 struct Unk5e1230Model {
   char pad0[0xc];
   i32 *anims;
@@ -682,6 +892,302 @@ done:
   PlayGruntSfx(obj);
   return 0;
 }
+
+// GLOBAL: LEGOBATMAN 0x00961900
+extern i16 g_unk00961900;
+// GLOBAL: LEGOBATMAN 0x00961904
+extern i16 g_unk00961904;
+// GLOBAL: LEGOBATMAN 0x009615a4
+extern i32 g_unk009615a4;
+// GLOBAL: LEGOBATMAN 0x0095f728
+extern u32 g_unk0095f728;
+// GLOBAL: LEGOBATMAN 0x0095f730
+extern u32 g_unk0095f730;
+// GLOBAL: LEGOBATMAN 0x00960494
+extern i32 g_unk00960494;
+// GLOBAL: LEGOBATMAN 0x00960478
+extern i32 g_unk00960478;
+// GLOBAL: LEGOBATMAN 0x00aca1f0
+extern u32 g_unk00aca1f0;
+// GLOBAL: LEGOBATMAN 0x009623b4
+extern u32 g_unk009623b4;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+void GameObjectSetCanUse(void *obj, void *user, u8 a, u8 b, f32 time);
+void FUN_005cf760(void *obj, i32 a, i32 b);
+i32 NuSpecialGetInstanceix(nuhspecial_s *special);
+extern "C" i32 FindPlatInst(i32 instance);
+i32 AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
+f32 AnimSpeedZ(void *model, i32 anim);
+u16 GamePad_InputAngle(void *obj, void *pad);
+f32 PushingTowardsAngle(u16 a, u16 b);
+extern "C" f32 NuFsqrt(f32 f);
+f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
+                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
+void GameCam_Blend(Unk5e0970Cam *camera, f32 duration, f32 curve, i32 mode);
+void FUN_00402685(i32 a, void *obj, i32 b, i32 c, i32 d, i32 e);
+
+#define OB(T, off) (*(T *)((u8 *)o + (off)))
+
+// STUB: LEGOBATMAN 0x005e1490
+void FUN_005e1490(void *world, u8 *o) {
+  i32 state = g_unk0096048c;
+  i16 anim = g_unk009618fc;
+  nuvec_s boxMin, boxMax, pos, mv, tmp;
+  union {
+    f32 f;
+    i32 i;
+  } fr;
+  i32 flagL;
+  i32 angle;
+  f32 push;
+  i32 bit7;
+  i32 pad;
+  i32 s;
+  LEDGE *led;
+
+  if (state == -1)
+    return;
+  {
+    u8 *a = *(u8 **)(o + 0x54);
+    a = *(u8 **)(a + 0x24);
+    if ((*(u32 *)(a + 0x13c) & 0x80000000) ||
+        (*(u32 *)(a + 0x14c) & 0x200000)) {
+      if (anim == -1 || (*(i32 **)(*(u8 **)(o + 0x50) + 0xc))[anim] == 0)
+        return;
+    }
+  }
+  if ((i8)OB(u8, 0x9db) == state && !(OB(u32, 0x1fc) & 0x80) &&
+      OB(u8, 0x1420) != 6) {
+    OB(u8, 0x9db) = 0xff;
+    state = g_unk0096048c;
+  }
+  bit7 = (OB(u32, 0x1fc) >> 7) & 1;
+  pad = bit7 ? OB(i8, 0x24d) : 0;
+  s = (i8)OB(u8, 0x9db);
+  if (s == state) {
+    u8 *p = OB(u8 *, 0x112c);
+    f32 disp;
+    if (bit7)
+      GameObjectSetCanUse(o, 0, 6, 0, 1.0f);
+    led = OB(LEDGE *, 0x9bc);
+    disp = *(f32 *)(p + 0x28);
+    if (!led->active || !led->visible)
+      goto invalid;
+    if (g_unk0095f728 & *(u32 *)(p + 8)) {
+      f32 t;
+      FUN_005cf760(o, 0, -1);
+      OB(u32, 0x1310) |= 0x8000;
+      OB(f32, 0x68) = 0.0f;
+      OB(f32, 0x70) = 0.0f;
+      t = OB(f32, 0x950) + 0.2 - OB(f32, 0x9a4);
+      if (t <= 0.0f)
+        return;
+      OB(f32, 0x6c) = NuFsqrt(
+          *(f32 *)(*(u8 **)(*(u8 **)(o + 0x54) + 0x24) + 0xb8) * -2.0 * t);
+      return;
+    }
+    if (g_unk0095f730 & *(u32 *)(p + 8))
+      goto invalid;
+    if (pad & 2) {
+      OB(u8, 0x9db) = 0xff;
+      return;
+    }
+    if ((OB(u32, 0x1fc) & 0x80) && (led->b49 & 8) && OB(u8, 0x15c0) != 0) {
+      if (NuSpecialExistsFn(&led->special)) {
+        i32 inst = FindPlatInst(NuSpecialGetInstanceix(&led->special));
+        if (inst == -1 || OB(i16, 0x24a) != inst)
+          goto invalid;
+      }
+    }
+    if (OB(u32, 0x9e4) & 0x200) {
+      if (AnimPlaying(o + 8, OB(i16, 0x9d0), 1, 0)) {
+        f32 t = OB(f32, 0x988) - FRAMETIME;
+        OB(f32, 0x988) = t;
+        if (t <= 0.0f)
+          OB(u32, 0x9e4) &= ~0x200u;
+        else
+          disp = 0.0f;
+      } else
+        disp = 0.0f;
+    }
+    if (!(0.0f < disp)) {
+      if (g_unk009615a4 == 0) {
+        OB(i16, 0x9d0) = g_unk009618fc;
+        return;
+      }
+    } else if (!(OB(u32, 0x9e4) & 0x200)) {
+      u16 in = GamePad_InputAngle(o, OB(void *, 0x112c));
+      angle = (u16)(OB(u16, 0x5a) + 0x4000);
+      push = PushingTowardsAngle(in, (u16)angle);
+      goto have_push;
+    }
+    if (OB(LEDGE *, 0x9bc))
+      OB(u16, 0x5a) += OB(LEDGE *, 0x9bc)->turn;
+    angle = OB(u16, 0x5a);
+    push = 0.0f;
+  have_push:
+    if (!(OB(u32, 0x9e4) & 0x200)) {
+      if (NuSinApprox(0x6aaa) < push) {
+        if (g_unk00961904 == -1 ||
+            (*(i32 **)(OB(u8 *, 0x50) + 0xc))[g_unk00961904] == 0) {
+          push = 0.5f;
+        } else {
+          i16 a2 = g_unk00961904;
+          if (OB(u32, 0x9e4) & 0x1000000)
+            a2 = g_unk009618fc;
+          OB(i16, 0x9d0) = a2;
+          push = AnimSpeedZ(OB(void *, 0x50), a2);
+          if (push == 0.0f && g_unk009615a4 == 0)
+            return;
+        }
+      } else if (-NuSinApprox(0x6aaa) > push) {
+        if (g_unk00961900 == -1 ||
+            (*(i32 **)(OB(u8 *, 0x50) + 0xc))[g_unk00961900] == 0) {
+          push = -0.5f;
+        } else {
+          i16 a2 = g_unk00961900;
+          if (OB(u32, 0x9e4) & 0x800000)
+            a2 = g_unk009618fc;
+          OB(i16, 0x9d0) = a2;
+          push = -AnimSpeedZ(OB(void *, 0x50), a2);
+          if (push == 0.0f && g_unk009615a4 == 0)
+            return;
+        }
+      } else {
+        OB(i16, 0x9d0) = g_unk009618fc;
+        push = 0.0f;
+        if (g_unk009615a4 == 0)
+          return;
+      }
+    } else {
+      push = 0.0f;
+      if (g_unk009615a4 == 0)
+        return;
+    }
+    led = OB(LEDGE *, 0x9bc);
+    NuVecRotateY(&tmp, (nuvec_s *)(o + 0x964), led->angle);
+    NuVecAdd((nuvec_s *)(o + 0x958), &tmp, &led->position);
+    led = OB(LEDGE *, 0x9bc);
+    NuVecRotateY(&tmp, (nuvec_s *)(o + 0x970), led->angle);
+    NuVecAdd((nuvec_s *)(o + 0x94c), &tmp, &led->position);
+    {
+      f32 r = OB(f32, 0x1dc);
+      f64 d;
+      f32 *c = (f32 *)(o + 0x958);
+      boxMin.x = c[0] - r;
+      boxMax.x = c[0] + r;
+      boxMin.y = c[1] - (OB(f32, 0x188) - OB(f32, 0x17c)) * 0.5;
+      boxMax.y = c[1];
+      boxMin.z = c[2] - r;
+      boxMax.z = c[2] + r;
+      d = FRAMETIME * push;
+      mv.x = NuSinApprox(angle) * d;
+      mv.y = 0.0f;
+      mv.z = NuSinApprox(angle + 0x4000) * d;
+    }
+    NuVecAdd(&tmp, (nuvec_s *)(o + 0x94c), &mv);
+    NuVecAdd(&boxMin, &boxMin, &mv);
+    NuVecAdd(&boxMax, &boxMax, &mv);
+    pos = *(nuvec_s *)(o + 0x94c);
+    led =
+        (LEDGE *)FUN_005e09e0(o, world, (f32 *)&pos, (f32 *)&boxMin,
+                              (f32 *)&boxMax, &angle, (i32)&fr, (i32)&flagL, 0);
+    if (!led) {
+      OB(i16, 0x9d0) = g_unk009618fc;
+      return;
+    }
+    if ((led->b49 & 1) && (!OB(Unk_GameObject1144 *, 0x1144) ||
+                           !(OB(Unk_GameObject1144 *, 0x1144)->flags14 & 1))) {
+      OB(u32, 0x1310) |= 0x400000;
+      OB(f32, 0x68) = 0.0f;
+      OB(f32, 0x6c) = 0.0f;
+      OB(f32, 0x70) = 0.0f;
+      OB(u8, 0x9db) = 0xff;
+      FUN_00402685(0, o, 1, 0, 0, 1);
+      return;
+    }
+    OB(LEDGE *, 0x9bc) = led;
+    FUN_005e0870((Unk5e0870Obj *)o, &pos, (u16)(angle + 0x8000));
+    OB(u32, 0x9e4) = (OB(u32, 0x9e4) & 0xfe7fffff) |
+                     (((flagL != 0) << 1 | (fr.i != 0)) << 23);
+    if (fr.f == 0.0f)
+      return;
+    fr.f = NuFabs(fr.f);
+    if (NuVecXZDist((nuvec_s *)(o + 0x94c), &mv, 0) < fr.f * FRAMETIME * 0.75) {
+      if (g_unk009618f4 != -1 && OB(i16, 0x9d0) == g_unk009618f4)
+        return;
+      if (g_unk009618f8 != -1 && OB(i16, 0x9d0) == g_unk009618f8)
+        return;
+      OB(i16, 0x9d0) = g_unk009618fc;
+    }
+    return;
+  invalid:
+    OB(u32, 0x1310) |= 0x400000;
+    OB(f32, 0x68) = 0.0f;
+    OB(f32, 0x6c) = 0.0f;
+    OB(f32, 0x70) = 0.0f;
+    OB(u8, 0x9db) = 0xff;
+    return;
+  }
+  if (state == -1 || g_unk009618fc == -1 || pad != 0)
+    return;
+  if (0.0f < OB(f32, 0x6c) && bit7)
+    return;
+  if ((i8)OB(u8, 0x9db) != -1) {
+    if (!(g_unk00960494 != -1 && s == g_unk00960494)) {
+      if (!(g_unk0096049c != -1 && s == g_unk0096049c &&
+            !(OB(f32, 0x98c) < 0.1))) {
+        if (g_unk00960478 == -1 || s != g_unk00960478)
+          return;
+      }
+    }
+  }
+  if (!bit7 && OB(u8, 0x1420) != 6)
+    return;
+  {
+    f32 r = OB(f32, 0x1dc) * 3.0;
+    f32 y0 = OB(f32, 0x1528) * OB(f32, 0xa8) + OB(f32, 0x60);
+    boxMin.x = OB(f32, 0x5c) - r;
+    boxMax.x = OB(f32, 0x5c) + r;
+    boxMax.y = y0;
+    boxMin.y = y0 - OB(f32, 0x1e0);
+    boxMin.z = OB(f32, 0x64) - r;
+    boxMax.z = OB(f32, 0x64) + r;
+    pos.x = (boxMax.x + boxMin.x) * 0.5;
+    pos.y = (y0 + boxMin.y) * 0.5;
+    pos.z = (boxMax.z + boxMin.z) * 0.5;
+  }
+  if (bit7)
+    g_unk00ac7468 = 1;
+  led = (LEDGE *)FUN_005e09e0(o, world, (f32 *)&pos, (f32 *)&boxMin,
+                              (f32 *)&boxMax, &angle, (i32)&fr, (i32)&flagL, 0);
+  if (!led) {
+    OB(u32, 0x1310) &= 0xffbfffff;
+    return;
+  }
+  if (OB(u32, 0x1310) & 0x400000)
+    return;
+  if (!(OB(u32, 0x1fc) & 0x80) && OB(i32, 0x141c) == 0) {
+    i32 d = RotDiff((u16)(OB(u16, 0x246) + 0x8000), (u16)angle);
+    if (d < 0)
+      d = -d;
+    if (d > 0x2000)
+      return;
+  }
+  if ((led->b49 & 8) && (OB(u32, 0x1fc) & 0x80)) {
+    NuVecSub(&tmp, &pos, (nuvec_s *)(o + 0x190));
+    if (NewRayCastScaleYMask((nuvec_s *)(o + 0x190), &tmp, 0.0f, 1.0f, 0,
+                             g_unk00aca1f0 | g_unk009623b4 | 0x5f))
+      return;
+  }
+  FUN_005e1230((Unk5e1230Obj *)o, (u32)led, &pos, angle);
+  OB(u32, 0x9e4) =
+      (OB(u32, 0x9e4) & 0xfe7fffff) | (((flagL != 0) << 1 | (fr.i != 0)) << 23);
+  GameCam_Blend(GameCam, 0.4f, 0.0f, 1);
+}
+#undef OB
 
 // FUNCTION: LEGOBATMAN 0x005e1e80
 i32 Unk5e1e80_Calc(Unk5e1e80 *p) {

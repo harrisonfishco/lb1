@@ -900,6 +900,249 @@ struct Unk707840Dest {
   Unk707840Entry entries[1]; // 0x15c
 };
 
+struct IDirect3DVertexShader9;
+struct IDirect3DPixelShader9;
+extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader);
+extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader);
+extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
+                                                  u32 count);
+
+class CD3DCore {
+public:
+  void FUN_0052b370(char flag);
+  void FUN_0052b3f0(char flag);
+  void FUN_0052bb00(char a, char b, i32 mode);
+};
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern CD3DCore g_unk009d08d0;
+// GLOBAL: LEGOBATMAN 0x009a2348
+extern i32 g_unk009a2348;
+// GLOBAL: LEGOBATMAN 0x0094c0a8
+extern i32 g_unk0094c0a8;
+// GLOBAL: LEGOBATMAN 0x009d0968
+extern u32 g_unk009d0968;
+// GLOBAL: LEGOBATMAN 0x009d10c4
+extern i32 g_unk009d10c4;
+// GLOBAL: LEGOBATMAN 0x00b08080
+extern Unk707da0Mtx g_unkb08080;
+// GLOBAL: LEGOBATMAN 0x00851130
+extern f64 g_unk00851130;
+// GLOBAL: LEGOBATMAN 0x029dcbec
+extern IDirect3DVertexShader9 *g_nutex_029dcbec;
+// GLOBAL: LEGOBATMAN 0x029dcbf0
+extern IDirect3DPixelShader9 *g_nutex_029dcbf0;
+
+struct Unk7150Shaders {
+  IDirect3DVertexShader9 *vs;
+  IDirect3DPixelShader9 *ps;
+};
+struct Unk7150Ctl {
+  i32 mode; // 0x0: 1 or 2
+  u8 pad4[4];
+  f32 f8, fc, f10;
+  u8 pad14[0x40 - 0x14];
+  f32 f40, f44, f48;
+  u8 pad4c[0x58 - 0x4c];
+  Unk707da0Mtx m58;
+  u8 pad98[0xac - 0x98];
+  f32 fac;
+};
+
+static void Unk7150BindShaders(Unk7150Shaders *s) {
+  if (s != 0) {
+    if (g_nutex_029dcbec != s->vs) {
+      PCDeviceSetVertexShader(s->vs);
+      g_nutex_029dcbec = s->vs;
+    }
+    if (g_nutex_029dcbf0 != s->ps) {
+      PCDeviceSetPixelShader(s->ps);
+      g_nutex_029dcbf0 = s->ps;
+    }
+  } else {
+    PCDeviceSetVertexShader(0);
+    PCDeviceSetPixelShader(0);
+    g_nutex_029dcbec = 0;
+    g_nutex_029dcbf0 = 0;
+  }
+}
+
+// Draws the stacked shadow/light slices; the original takes the context and a
+// level (stack args).
+// STUB: LEGOBATMAN 0x00707150
+void FUN_00707150(Unk7150Ctl *p, i32 level) {
+  i32 n = (i32)((p->f44 - p->f40) / 0.10000000149011612);
+  n = n < g_unk009a2348 ? n : g_unk009a2348;
+  if (g_unk0094c0a8 == 0 || p->mode == 2)
+    n = 1;
+  for (i32 i = 0; i < n; i++) {
+    f32 fi = (f32)i;
+    f32 t = fi / (f32)(n - 1);
+    f32 w;
+    if (n == 1)
+      w = 1.0f;
+    else
+      w = (1.0f - fi / n) + fi / n * g_unk00851130;
+    Unk707da0Mtx proj;
+    if (p->mode == 1) {
+      f32 scale;
+      if (n == 1)
+        scale = p->f44;
+      else
+        scale = (1.0f - t) * p->f40 + t * p->f44;
+      proj.f[0] = scale;
+      proj.f[1] = 0.0f;
+      proj.f[2] = 0.0f;
+      proj.f[3] = p->f8;
+      proj.f[4] = 0.0f;
+      proj.f[5] = scale;
+      proj.f[6] = 0.0f;
+      proj.f[7] = p->fc;
+      proj.f[8] = 0.0f;
+      proj.f[9] = 0.0f;
+      proj.f[10] = scale;
+      proj.f[11] = p->f10;
+      proj.f[12] = 0.0f;
+      proj.f[13] = 0.0f;
+      proj.f[14] = 0.0f;
+      proj.f[15] = 1.0f;
+    } else if (p->mode == 2) {
+      Unk707da0Mtx tm;
+      NuMtxTranspose(&tm, &p->m58);
+      f32 h = p->f44;
+      f32 ang = p->f48 * 0.5;
+      f32 s = NuSinApprox((i32)(ang * 182.04444885253906));
+      f32 q = s / NuSinApprox(0x4000 - (i32)(ang * -182.04444885253906));
+      f32 hh = h;
+      h = q * hh;
+      f32 ww = h;
+      Unk707da0Mtx d;
+      d.f[0] = ww;
+      d.f[1] = 0.0f;
+      d.f[2] = 0.0f;
+      d.f[3] = 0.0f;
+      d.f[4] = 0.0f;
+      d.f[5] = ww;
+      d.f[6] = 0.0f;
+      d.f[7] = 0.0f;
+      d.f[8] = 0.0f;
+      d.f[9] = 0.0f;
+      d.f[10] = hh;
+      d.f[11] = 0.0f;
+      d.f[12] = 0.0f;
+      d.f[13] = 0.0f;
+      d.f[14] = 0.0f;
+      d.f[15] = 1.0f;
+      NuMtxMulH((NUMTX *)&proj, (NUMTX *)&tm, (NUMTX *)&d);
+    }
+    Unk707da0Mtx vp;
+    NuMtxTranspose(&vp, &g_unkb08080);
+    PCDeviceSetVertexShaderConstantsF(0, vp.f, 4);
+    PCDeviceSetVertexShaderConstantsF(0x10, proj.f, 4);
+    g_unk009d08d0.FUN_0052bb00(1, 1, 0);
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 0);
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 0);
+    PCDeviceSetRenderState(0x17, 4);
+    Unk7150BindShaders((Unk7150Shaders *)g_unk029f3e50);
+    if (g_unk009d0968 & 0x100) {
+      PCDeviceSetRenderState(0x34, 1);
+      PCDeviceSetRenderState(0xb9, 1);
+      PCDeviceSetRenderState(0x38, 6);
+      PCDeviceSetRenderState(0xbd, 6);
+      PCDeviceSetRenderState(0x36, 6);
+      PCDeviceSetRenderState(0xbb, 6);
+      PCDeviceSetRenderState(0x37, 1);
+      PCDeviceSetRenderState(0xbc, 1);
+      PCDeviceSetRenderState(0x35, 1);
+      PCDeviceSetRenderState(0xba, 1);
+      PCDeviceSetRenderState(0x39, 0);
+      PCDeviceSetRenderState(0x3a, 0);
+      PCDeviceSetRenderState(0x3b, 0);
+      PCDeviceSetRenderState(0x39, level + 1);
+      PCDeviceSetRenderState(0x3a, 0x7f);
+      PCDeviceSetRenderState(0x3b, 0x80);
+      if (p->mode == 1)
+        g_unk009d08d0.FUN_0052b370(0);
+      else
+        g_unk009d08d0.FUN_0052b3f0(0);
+    } else {
+      PCDeviceSetRenderState(0x16, 2);
+      PCDeviceSetRenderState(0x34, 1);
+      PCDeviceSetRenderState(0xb9, 0);
+      PCDeviceSetRenderState(0x38, 6);
+      PCDeviceSetRenderState(0x36, 6);
+      PCDeviceSetRenderState(0x37, 1);
+      PCDeviceSetRenderState(0x35, 1);
+      PCDeviceSetRenderState(0x39, 0);
+      PCDeviceSetRenderState(0x3a, 0);
+      PCDeviceSetRenderState(0x3b, 0);
+      PCDeviceSetRenderState(0x39, level + 1);
+      PCDeviceSetRenderState(0x3a, 0x7f);
+      PCDeviceSetRenderState(0x3b, 0x80);
+      if (p->mode == 1)
+        g_unk009d08d0.FUN_0052b370(0);
+      else
+        g_unk009d08d0.FUN_0052b3f0(0);
+      PCDeviceSetRenderState(0x16, 3);
+      PCDeviceSetRenderState(0x34, 1);
+      PCDeviceSetRenderState(0xb9, 0);
+      PCDeviceSetRenderState(0x38, 6);
+      PCDeviceSetRenderState(0x36, 6);
+      PCDeviceSetRenderState(0x37, 1);
+      PCDeviceSetRenderState(0x35, 1);
+      PCDeviceSetRenderState(0x39, 0);
+      PCDeviceSetRenderState(0x3a, 0);
+      PCDeviceSetRenderState(0x3b, 0);
+      PCDeviceSetRenderState(0x39, level + 1);
+      PCDeviceSetRenderState(0x3a, 0x7f);
+      PCDeviceSetRenderState(0x3b, 0x80);
+      if (p->mode == 1)
+        g_unk009d08d0.FUN_0052b370(0);
+      else
+        g_unk009d08d0.FUN_0052b3f0(0);
+    }
+    g_unk009d08d0.FUN_0052bb00(0, 1, 0);
+    PCDeviceSetRenderState(0x16, 2);
+    PCDeviceSetRenderState(0xb9, 0);
+    PCDeviceSetRenderState(7, 0);
+    PCDeviceSetRenderState(0x38, 6);
+    PCDeviceSetRenderState(0x36, 1);
+    PCDeviceSetRenderState(0x37, 3);
+    PCDeviceSetRenderState(0x35, 1);
+    PCDeviceSetRenderState(0x39, 0);
+    PCDeviceSetRenderState(0x3a, 0);
+    PCDeviceSetRenderState(0x3b, 0);
+    PCDeviceSetRenderState(0x39, level + 1);
+    PCDeviceSetRenderState(0x3a, 0x80);
+    PCDeviceSetRenderState(0x3b, 0xff);
+    PCDeviceSetRenderState(0x1b, 1);
+    if (g_unk0094c0a8 == 0) {
+      PCDeviceSetRenderState(0x13, 9);
+      PCDeviceSetRenderState(0x14, 3);
+    } else {
+      PCDeviceSetRenderState(0x13, 2);
+      PCDeviceSetRenderState(0x14, 2);
+    }
+    PCDeviceSetRenderState(0xab, 1);
+    f32 v = w * p->fac * 0.5;
+    f32 ps[4];
+    ps[0] = v;
+    ps[1] = v;
+    ps[2] = v;
+    ps[3] = 1.0f;
+    PCDeviceSetPixelShaderConstantsF((g_unk009d10c4 < 4) - 1 & 0x85, ps, 1);
+    Unk7150BindShaders((Unk7150Shaders *)g_unk029f3e50);
+    if (p->mode == 1)
+      g_unk009d08d0.FUN_0052b370(0);
+    else
+      g_unk009d08d0.FUN_0052b3f0(0);
+  }
+  PCDeviceSetRenderState(0xab, 1);
+  PCDeviceSetRenderState(0x34, 0);
+}
+
 // STUB: LEGOBATMAN 0x00707840
 // The original takes the light in edi, then dest and face index on the stack;
 // written here with the light as a leading stack argument.

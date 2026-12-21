@@ -76,6 +76,35 @@ extern MovieGrabChunk g_unk029f1ac4[];
 extern i32(__stdcall *g_unk02a17948)(i32, i32, void *, void *, i32, i32);
 i32 FUN_006e8f40(i32 n, i32 *handles);
 
+// GLOBAL: LEGOBATMAN 0x02a179c4
+extern i32(__stdcall *g_unk02a179c4)(i32, i32 *, i32, i32, i32);
+// GLOBAL: LEGOBATMAN 0x02a179c0
+extern i32(__stdcall *const g_unk02a179c0)(i32, i32 *);
+// GLOBAL: LEGOBATMAN 0x02a17954
+extern i32(__stdcall *g_unk02a17954)(i32);
+void Unk_006e40d0(void);
+
+// Waits for the worker thread handles (MsgWaitForMultipleObjects, then
+// GetExitCodeThread/CloseHandle style checks); 0 on failure.
+// STUB: LEGOBATMAN 0x006e8f40
+i32 FUN_006e8f40(i32 n, i32 *handles) {
+  if (n > 1) {
+    if (g_unk02a179c4(n, handles, 1, -1, 1)) {
+      Unk_006e40d0();
+      return 0;
+    }
+  }
+  for (i32 i = 0; i < n; i++) {
+    i32 code;
+    if (g_unk02a179c0(handles[i], &code) == 0x103 ||
+        !g_unk02a17954(handles[i])) {
+      Unk_006e40d0();
+      return 0;
+    }
+  }
+  return 1;
+}
+
 // STUB: LEGOBATMAN 0x006e8fc0
 i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
                           u32(__stdcall *fn)(void *)) {
@@ -233,6 +262,49 @@ struct Unk006e94b0Arg {
 extern char *g_nuInstSurfGeomUnk029f3ecc;
 extern f32 NuVecNorm(void *out, void *v);
 extern void NuVecCross(void *out, void *l, void *r);
+
+extern void NuVecAdd(void *out, void *a, void *b);
+extern void NuVecSub(void *out, void *a, void *b);
+
+struct Unk006e92e0Geom {
+  char pad0[0x10];
+  u32 *tris;
+};
+// GLOBAL: LEGOBATMAN 0x029f1b04
+extern Unk006e92e0Geom *g_unk029f1b04;
+
+// Accumulates per-vertex normal and tangent over a range of triangles
+// (vertices are 0x40 bytes: normal at +0x10, tangent at +0x20, v at +0x34).
+// STUB: LEGOBATMAN 0x006e92e0
+i32 __stdcall FUN_006e92e0(Unk006e94b0Arg *a) {
+  f32 e1[3], e2[3], n1[3], n2[3], c[3], t[3];
+  for (u32 i = a->start; i < a->end; i++) {
+    u32 *tri = g_unk029f1b04->tris + i * 3;
+    char *v0 = g_nuInstSurfGeomUnk029f3ecc + tri[0] * 0x40;
+    char *v1 = g_nuInstSurfGeomUnk029f3ecc + tri[1] * 0x40;
+    char *v2 = g_nuInstSurfGeomUnk029f3ecc + tri[2] * 0x40;
+    NuVecSub(e1, v1, v0);
+    f32 dv1 = *(f32 *)(v1 + 0x34) - *(f32 *)(v0 + 0x34);
+    NuVecSub(e2, v2, v1);
+    f32 dv2 = *(f32 *)(v2 + 0x34) - *(f32 *)(v1 + 0x34);
+    NuVecNorm(n1, e1);
+    NuVecNorm(n2, e2);
+    NuVecCross(c, n2, n1);
+    NuVecNorm(c, c);
+    t[0] = e1[0] * dv2 - e2[0] * dv1;
+    t[1] = e1[1] * dv2 - e2[1] * dv1;
+    t[2] = e1[2] * dv2 - e2[2] * dv1;
+    NuVecNorm(t, t);
+    NuVecAdd(v0 + 0x10, v0 + 0x10, c);
+    NuVecAdd(v1 + 0x10, v1 + 0x10, c);
+    NuVecAdd(v2 + 0x10, v2 + 0x10, c);
+    NuVecAdd(v0 + 0x20, v0 + 0x20, t);
+    NuVecAdd(v1 + 0x20, v1 + 0x20, t);
+    NuVecAdd(v2 + 0x20, v2 + 0x20, t);
+  }
+  a->done = 1;
+  return 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x006e94b0
 i32 __stdcall FUN_006e94b0(Unk006e94b0Arg *a) {

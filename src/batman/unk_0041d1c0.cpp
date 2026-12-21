@@ -1148,6 +1148,233 @@ void AddFootSteps(char *obj);
 extern "C" i32 FUN_0073c990(f32 v);
 extern "C" float NuAnimEndFrame(void *animation_data);
 
+// GLOBAL: LEGOBATMAN 0x00961b20
+extern i16 g_unk00961b20;
+// GLOBAL: LEGOBATMAN 0x00961b24
+extern i16 g_unk00961b24;
+struct Unk423780Mid {
+  i32 pad0[2];
+  char *f8;
+};
+Unk423780Mid *PlayerItems_GetMidIfSet(char *player);
+
+#define UNK423780_TBL (*(i32 **)(*(char **)(obj + 0x50) + 0xc))
+#define UNK423780_SET(slot, off)                                               \
+  {                                                                            \
+    i16 v = *(u16 *)(mid->f8 + (off));                                         \
+    i32 *t = UNK423780_TBL;                                                    \
+    if (v != -1 && t[v] != 0) {                                                \
+      *(i16 *)(obj + (slot)) = v;                                              \
+    }                                                                          \
+  }
+
+// STUB: LEGOBATMAN 0x00423780
+void FUN_00423780(char *obj, i32 flag) {
+  *(i16 *)(obj + 0x162c) = 1;
+  *(i16 *)(obj + 0x162e) = 4;
+  *(i16 *)(obj + 0x1630) = 0;
+  *(i16 *)(obj + 0x1632) = 3;
+  *(i16 *)(obj + 0x1634) = 0x10;
+  *(i16 *)(obj + 0x1636) = 0x11;
+  *(i16 *)(obj + 0x1638) = 0x16;
+  *(i16 *)(obj + 0x1640) = 6;
+  *(i16 *)(obj + 0x1642) = 7;
+  *(i16 *)(obj + 0x163a) = 0x5c;
+  *(i16 *)(obj + 0x163c) = 0x5a;
+  *(i16 *)(obj + 0x163e) = 0x5b;
+  if (*(u32 *)(obj + 0x1418) & 0x20000) {
+    char *p50 = *(char **)(obj + 0x50);
+    i16 v = g_unk00961b20;
+    if ((*(i32 **)(p50 + 0xc))[v] != 0) {
+      *(i16 *)(obj + 0x162c) = v;
+    }
+    v = g_unk00961b24;
+    if ((*(i32 **)(p50 + 0xc))[v] != 0) {
+      *(i16 *)(obj + 0x1630) = v;
+      *(i16 *)(obj + 0x162e) = g_unk00961b24;
+      *(i16 *)(obj + 0x1632) = g_unk00961b24;
+    }
+  }
+  if (flag != 0) {
+    return;
+  }
+  Unk423780Mid *mid = PlayerItems_GetMidIfSet(obj);
+  if (mid != NULL) {
+    UNK423780_SET(0x162c, 0xce)
+    UNK423780_SET(0x162e, 0xe0)
+    UNK423780_SET(0x1630, 0xde)
+    UNK423780_SET(0x1632, 0xdc)
+    UNK423780_SET(0x1640, 0xe2)
+    UNK423780_SET(0x1642, 0xe4)
+    UNK423780_SET(0x1634, 0xd0)
+    UNK423780_SET(0x1636, 0xd2)
+    UNK423780_SET(0x1638, 0xd4)
+    UNK423780_SET(0x163a, 0xd6)
+    UNK423780_SET(0x163c, 0xd8)
+    UNK423780_SET(0x163e, 0xda)
+  }
+  char *h1148 = *(char **)(obj + 0x1148);
+  if (h1148 != NULL && *(u8 *)(h1148 + 0x189) != 0) {
+    u8 t = *(u8 *)(obj + 0x9db);
+    *(i16 *)(obj + 0x162c) = 0x97;
+    if (t == 0x6b && UNK423780_TBL[0x57c / 4] != 0) {
+      *(i16 *)(obj + 0x162c) = 0xbb;
+    } else if (t == 0x6e && UNK423780_TBL[0x590 / 4] != 0) {
+      *(i16 *)(obj + 0x162c) = 0x88;
+    }
+  } else {
+    i32 *p = UNK423780_TBL;
+    i32 v4 = p[1];
+    if (v4 != 0 && p[0x64 / 4] == 0) {
+      *(i16 *)(obj + 0x162c) = 1;
+    } else if (p[0x64 / 4] != 0 && v4 == 0) {
+      *(i16 *)(obj + 0x162c) = 0x19;
+    } else if (((*(u32 *)(obj + 0x130c) & 0x80000) ||
+                *(u8 *)(obj + 0x131d) == 1) &&
+               p[0x64 / 4] != 0) {
+      *(i16 *)(obj + 0x162c) = 0x19;
+    }
+  }
+  if (*(f32 *)(obj + 0x11d8) == 1.0f || *(u8 *)(obj + 0x131d) == 1) {
+    if (UNK423780_TBL[0xfc / 4] != 0) {
+      *(i16 *)(obj + 0x162e) = 0x3f;
+    }
+  }
+  i32 **tp = (i32 **)(*(char **)(obj + 0x50) + 0xc);
+  if ((*(f32 *)(obj + 0x11d8) == 1.0f || *(u8 *)(obj + 0x131d) == 1) &&
+      (*tp)[0x100 / 4] != 0) {
+    *(i16 *)(obj + 0x1630) = 0x40;
+  } else if ((*tp)[0x140 / 4] != 0 && (*(u32 *)(obj + 0x1410) & 0x40000)) {
+    *(i16 *)(obj + 0x1630) = 0x50;
+  }
+  if ((*(f32 *)(obj + 0x11d8) == 1.0f || *(u8 *)(obj + 0x131d) == 1) &&
+      (*tp)[0x5c / 4] != 0) {
+    *(i16 *)(obj + 0x1632) = 0x17;
+  }
+  if (*(u32 *)(obj + 0x1418) & 0x800) {
+    if ((*tp)[0x560 / 4] != 0) {
+      *(i16 *)(obj + 0x162c) = 0x158;
+    }
+    if ((*tp)[0x56c / 4] != 0) {
+      *(i16 *)(obj + 0x162e) = 0x15b;
+    }
+    if ((*tp)[0x558 / 4] != 0) {
+      *(i16 *)(obj + 0x1630) = 0x156;
+    }
+    if ((*tp)[0x55c / 4] != 0) {
+      *(i16 *)(obj + 0x1632) = 0x157;
+    }
+  } else {
+    char *h1144 = *(char **)(obj + 0x1144);
+    if (h1144 == NULL) {
+      return;
+    }
+    u32 t = *(u32 *)(h1144 + 0x14);
+    if (t & 0x10) {
+      if ((*tp)[0x5b0 / 4] != 0) {
+        *(i16 *)(obj + 0x162e) = 0x16c;
+      }
+      if ((*tp)[0x5b4 / 4] != 0) {
+        *(i16 *)(obj + 0x1630) = 0x16d;
+      }
+      if ((*tp)[0x5b8 / 4] != 0) {
+        *(i16 *)(obj + 0x1632) = 0x16e;
+      }
+      if ((*tp)[0x5bc / 4] != 0) {
+        *(i16 *)(obj + 0x1640) = 0x16f;
+      }
+      if ((*tp)[0x5c0 / 4] != 0) {
+        *(i16 *)(obj + 0x1642) = 0x170;
+      }
+    } else if (t & 0x40) {
+      if (*(u8 *)(obj + 0x9db) == 0x43 && *(u8 *)(obj + 0x9dd) == 5) {
+        return;
+      }
+      if ((*tp)[0x31c / 4] != 0) {
+        *(i16 *)(obj + 0x162e) = 0xc7;
+      }
+      if ((*tp)[0x320 / 4] != 0) {
+        *(i16 *)(obj + 0x1630) = 0xc8;
+      }
+      if ((*tp)[0x324 / 4] != 0) {
+        *(i16 *)(obj + 0x1632) = 0xc9;
+      }
+      if ((*tp)[0x328 / 4] != 0) {
+        *(i16 *)(obj + 0x1640) = 0xca;
+      }
+      if ((*tp)[0x32c / 4] != 0) {
+        *(i16 *)(obj + 0x1642) = 0xcb;
+      }
+    } else if ((i8)t < 0) {
+      if ((*tp)[0x60c / 4] != 0) {
+        *(i16 *)(obj + 0x162c) = 0x183;
+      }
+      if ((*tp)[0x610 / 4] != 0) {
+        *(i16 *)(obj + 0x162e) = 0x184;
+      }
+      if ((*tp)[0x614 / 4] != 0) {
+        *(i16 *)(obj + 0x1630) = 0x185;
+      }
+      if ((*tp)[0x618 / 4] != 0) {
+        *(i16 *)(obj + 0x1632) = 0x186;
+      }
+      if ((*tp)[0x61c / 4] != 0) {
+        *(i16 *)(obj + 0x1640) = 0x187;
+      }
+      if ((*tp)[0x620 / 4] != 0) {
+        *(i16 *)(obj + 0x1642) = 0x188;
+      }
+    } else if (t & 8) {
+      if ((*tp)[0x5cc / 4] != 0) {
+        *(i16 *)(obj + 0x162c) = 0x173;
+      }
+      if ((*tp)[0x5d0 / 4] != 0) {
+        *(i16 *)(obj + 0x162e) = 0x174;
+      }
+      if ((*tp)[0x5d4 / 4] != 0) {
+        *(i16 *)(obj + 0x1630) = 0x175;
+      }
+      if ((*tp)[0x5d8 / 4] != 0) {
+        *(i16 *)(obj + 0x1632) = 0x176;
+      }
+      if ((*tp)[0x5dc / 4] != 0) {
+        *(i16 *)(obj + 0x1640) = 0x177;
+      }
+      if ((*tp)[0x5e0 / 4] != 0) {
+        *(i16 *)(obj + 0x1642) = 0x178;
+      }
+    } else if (t & 4) {
+      if ((*tp)[0x5ec / 4] != 0) {
+        *(i16 *)(obj + 0x162c) = 0x17b;
+      }
+      if ((*tp)[0x5f0 / 4] != 0) {
+        *(i16 *)(obj + 0x162e) = 0x17c;
+      }
+      if ((*tp)[0x5f4 / 4] != 0) {
+        *(i16 *)(obj + 0x1630) = 0x17d;
+      }
+      if ((*tp)[0x5f8 / 4] != 0) {
+        *(i16 *)(obj + 0x1632) = 0x17e;
+      }
+      if ((*tp)[0x5fc / 4] != 0) {
+        *(i16 *)(obj + 0x1640) = 0x17f;
+      }
+      if ((*tp)[0x600 / 4] != 0) {
+        *(i16 *)(obj + 0x1642) = 0x180;
+      }
+    } else if (t & 2) {
+      if ((*tp)[0x628 / 4] != 0) {
+        *(i16 *)(obj + 0x1640) = 0x18a;
+      }
+      if ((*tp)[0x62c / 4] != 0) {
+        *(i16 *)(obj + 0x1642) = 0x18b;
+      }
+    }
+  }
+}
+#undef UNK423780_TBL
+#undef UNK423780_SET
+
 // STUB: LEGOBATMAN 0x00424090
 void FUN_00424090(char *obj) {
   f32 v18 = 1.0f;

@@ -647,12 +647,97 @@ struct Unk693340Desc {
   char pad0[0x13c];
   u32 vf;
 };
+static inline u32 Sh18(Unk693340Desc *d) { return d->vf >> 0x12; }
 struct Unk693340Mtl {
   char pad0[0x40];
   u32 word;
   char pad44[0x26e - 0x44];
   u8 f26e;
 };
+
+// Layout of ShaderMtlDescFilter (0x20 B); the shared header only models it as
+// eight words.
+struct Unk693340Filter {
+  Unk693340Desc *desc; // 0x00
+  Unk693340Mtl *mtl;   // 0x04
+  i32 f8;              // 0x08
+  i32 a;               // 0x0c
+  u8 b10, b11, b12, b13, b14, b15, b16, b17, b18;
+  u8 pad19[3];
+  i32 b; // 0x1c
+};
+
+// STUB: LEGOBATMAN 0x00693340
+ShaderMtlDescFilter::ShaderMtlDescFilter(nushadermtldesc_s const *desc_,
+                                         numtl_s const *mtl_, i32 a, i32 b) {
+  Unk693340Filter *f = (Unk693340Filter *)this;
+  Unk693340Desc *desc = (Unk693340Desc *)desc_;
+  Unk693340Mtl *mtl = (Unk693340Mtl *)mtl_;
+  f->desc = desc;
+  f->mtl = mtl;
+  f->f8 = g_unk009d10c4;
+  f->b = b;
+  f->a = a;
+  u8 b10;
+  if ((Sh18(desc) & 1) == 0 && (a & 1) != 0) {
+    b10 = 1;
+  } else {
+    b10 = 0;
+  }
+  f->b10 = b10;
+  u8 b15;
+  u32 m;
+  if ((Sh18(desc) & 1) == 0 && b10 == 0 &&
+      ((m = mtl->word >> 0xe & 3) == 0 || m == 2) && (a & 0x10) != 0) {
+    b15 = 1;
+  } else {
+    b15 = 0;
+  }
+  f->b15 = b15;
+  f->b16 = 0;
+  if (b15) {
+    f->b11 = 1;
+    f->b12 = 1;
+    f->b13 = 0;
+    f->b14 = 1;
+  } else {
+    f->b11 = 0;
+    u8 b12;
+    if ((Sh18(desc) & 1) == 0 && b10 == 0 &&
+        ((m = mtl->word >> 0xe & 3) == 0 || m == 2) && (a & 0x10) != 0) {
+      b12 = 1;
+    } else {
+      b12 = 0;
+    }
+    f->b12 = b12;
+    u8 b13;
+    if ((Sh18(desc) & 1) == 0 && b10 == 0 &&
+        ((m = mtl->word >> 0xe & 3) == 0 || m == 2) && (a & 0x20) != 0) {
+      b13 = 1;
+    } else {
+      b13 = 0;
+    }
+    f->b14 = b12;
+    f->b13 = b13;
+  }
+  f->b17 = (mtl->word & 0xf) != 0 && (mtl->f26e & 1) == 0;
+  f->b18 = b10 == 0;
+  if (f->b12) {
+    f->b18++;
+  }
+  if (f->b11) {
+    f->b18++;
+  }
+  if (f->b14) {
+    f->b18++;
+  }
+  if (f->b13) {
+    f->b18++;
+  }
+  if (b10) {
+    f->b18 = 1;
+  }
+}
 
 // from saga-pc nu2api/nushadermanager_gen.cpp
 // FUNCTION: LEGOBATMAN 0x006934a0

@@ -724,6 +724,237 @@ void FUN_0062c880(char *obj, int a, int b) {
   }
 }
 
+struct Unk62c8e0Obj {
+  char pad0[0x1fc];
+  u8 f1fc;
+  char pad1fd[0x24c - 0x1fd];
+  i8 f24c;
+  char pad24d[0x257 - 0x24d];
+  u8 f257;
+  char pad258[0xb64 - 0x258];
+  i32 fb64;
+  i32 fb68;
+  f32 fb6c;
+  f32 fb70;
+  f32 fb74;
+  char padb78[4];
+  f32 fb7c;
+  char padb80[2];
+  u8 fb82;
+  u8 fb83;
+};
+
+struct Unk62c8e0Msg {
+  char pad0[0xf4];
+  u8 fF4;
+  u8 fF5;
+  u8 fF6;
+  u8 fF7;
+  char padf8[0x100 - 0xf8];
+  u8 f100;
+  char pad101[0x110 - 0x101];
+  void (*fn110)(void *);
+};
+
+struct Unk62c8e0Cam {
+  char pad0[0xb8];
+  f32 fb8;
+};
+
+struct Unk62c8e0World {
+  char pad0[0x130];
+  Unk62c8e0Cam *cam;
+};
+
+struct Unk62c8e0Rgb {
+  u8 r;
+  u8 g;
+  u8 b;
+};
+
+struct Unk62c8e0AddMsg {
+  char *text;
+  void *position;
+  void *target;
+  f32 scale;
+  f32 target_scale;
+  u8 red;
+  u8 green;
+  u8 blue;
+  u8 alpha;
+  u32 flags;
+  u32 pad1c[12];
+  u8 b4c;
+  u8 b4d;
+  u8 b4e;
+  u8 b4f;
+};
+
+void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
+                     nuvec_s *target_position, f32 target_scale, u8 red,
+                     u8 green, u8 blue, u32 flags, f32 duration);
+void *AddGameMsg(Unk62c8e0AddMsg *msg);
+void FUN_005f25e0(void *msg);
+void FUN_005d4220(void *msg);
+extern char g_unk00859b84[];
+extern f32 g_unk00a97d70;
+extern f32 g_unk00964bc4;
+extern f32 g_unk00964bc8;
+extern i32 g_unk009c5828;
+extern char *g_unk00ab3960[];
+extern f32 g_unk00a96028;
+extern u8 g_unk00960c98[sizeof(Unk62c8e0AddMsg)];
+extern Unk62c8e0Rgb g_unk00960694[];
+extern const f32 g_unk00851120;
+extern const f32 g_unk008510cc;
+extern f32 g_unk00960c94;
+extern f32 g_unk009652cc;
+extern Unk62c8e0World *g_unk00960894;
+extern char *g_unk00a95800;
+// GLOBAL: LEGOBATMAN 0x0095eb6c
+extern char *txt_UNKNOWN;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+// FUNCTION: LEGOBATMAN 0x0062c8e0
+void FUN_0062c8e0(char *arg) {
+  Unk62c8e0Obj *o = (Unk62c8e0Obj *)arg;
+  f32 t;
+  f32 prev;
+  i32 cur;
+  char *pos;
+  if (o->f257 != 0 || g_unk00a97d70 != 0.0f) {
+    o->fb6c = 0.0f;
+    o->fb70 = 0.0f;
+    o->fb64 = 0;
+    o->fb7c = 0.0f;
+    o->fb68 = 0;
+    o->fb74 = g_unk00851af4;
+    return;
+  }
+  if (o->fb74 > 0.0f) {
+    o->fb74 = o->fb74 - FRAMETIME;
+    return;
+  }
+  if (o->fb64 != 0 && (g_unk00964bd4[o->fb82].v[1] & 4)) {
+    o->fb6c = 0.0f;
+  }
+  if (o->fb6c == 0.0f) {
+    o->fb64 = o->fb68;
+    o->fb82 = o->fb83;
+  }
+  cur = o->fb64;
+  if (cur != 0 && cur == o->fb68) {
+    t = g_unk00964bc4;
+  } else if (o->fb6c == g_unk00964bc4 && o->fb7c > 0.0f) {
+    o->fb7c = o->fb7c - FRAMETIME;
+    t = g_unk00964bc4;
+  } else {
+    t = 0.0f;
+  }
+  if (o->fb6c == o->fb70) {
+    o->fb70 = t;
+  } else {
+    prev = o->fb6c;
+    if (o->fb70 < o->fb6c) {
+      t = o->fb6c - FRAMETIME * 0.5;
+      o->fb6c = t;
+      if (t < 0.0f) {
+        o->fb6c = 0.0f;
+      }
+    } else {
+      t = FRAMETIME;
+      t = t + o->fb6c;
+      o->fb6c = t;
+      if (o->fb70 < t) {
+        o->fb6c = o->fb70;
+      }
+    }
+    if (o->fb6c == g_unk00964bc4 && prev != g_unk00964bc4) {
+      o->fb7c = g_unk00964bc8;
+    }
+  }
+  if (o->fb6c > 0.0f && cur == 0) {
+    Unk0062bf20_Init((Unk0062bf20 *)(arg + 0xb58));
+  }
+  if (!(o->f1fc & 0x80)) {
+    return;
+  }
+  if (o->fb6c > 0.0f && o->fb64 != 0 && g_unk009c5828 == 0 &&
+      (g_unk00964bd4[o->fb82].v[1] & 0x13) && (pos = FUN_0062c5e0(arg)) != 0) {
+    i32 f = g_unk00964bd4[o->fb82].v[1];
+    if (f & 1) {
+      Unk62c8e0Msg *m = (Unk62c8e0Msg *)AddGameMessage(
+          g_unk00859b84, (nuvec_s *)pos, g_unk00851120, 0, 0.0f, 0xff, 0xff,
+          0xff, 0x10c7, 0.0f);
+      if (m != 0) {
+        m->fn110 = FUN_005f25e0;
+        if (o->f24c == 0 || o->f24c == 1) {
+          m->fF4 = g_unk00960694[o->f24c].r;
+          m->fF5 = g_unk00960694[o->f24c].g;
+          m->fF6 = g_unk00960694[o->f24c].b;
+          if (g_unk00ab3960[0] != 0 && (g_unk00ab3960[0][0x1fc] & 0x80) &&
+              g_unk00ab3960[1] != 0 && (g_unk00ab3960[1][0x1fc] & 0x80)) {
+            m->f100 |= o->f24c ? 1 : 4;
+          }
+        }
+        m->fF7 = (u8)((f32)(u8)(NuSinApprox((u16)(NuFmod(g_unk00a96028, 0.5f) *
+                                                  2.0f * 65536.0)) *
+                                    48.0 +
+                                80.0) *
+                      (o->fb6c / g_unk00964bc4));
+      }
+    } else if (f & 2) {
+      if (o->f1fc & 0x80) {
+        if (o->f24c == 0 || o->f24c == 1) {
+          Unk62c8e0AddMsg msg = *(Unk62c8e0AddMsg *)g_unk00960c98;
+          msg.text = g_unk00a95800 ? g_unk00a95800 : txt_UNKNOWN;
+          msg.position = pos;
+          msg.scale = g_unk008510cc;
+          msg.flags = 0x87;
+          msg.b4f = 4;
+          if (g_unk00ab3960[0] != 0 && (g_unk00ab3960[0][0x1fc] & 0x80) &&
+              g_unk00ab3960[1] != 0 && (g_unk00ab3960[1][0x1fc] & 0x80)) {
+            msg.b4f = (o->f24c ? 2 : 8) | 4;
+          }
+          msg.red = g_unk00960694[o->f24c].r;
+          msg.green = g_unk00960694[o->f24c].g;
+          msg.blue = g_unk00960694[o->f24c].b;
+          msg.alpha =
+              (u8)((f32)(u8)(NuSinApprox((u16)(NuFmod(g_unk00a96028, 0.5f) *
+                                               2.0f * 65536.0)) *
+                                 48.0 +
+                             80.0) *
+                   (o->fb6c / g_unk00964bc4));
+          AddGameMsg(&msg);
+        }
+      }
+    } else if (f & 0x10) {
+      if (o->f1fc & 0x80) {
+        if (o->f24c == 0 || o->f24c == 1) {
+          Unk62c8e0Msg *m = (Unk62c8e0Msg *)AddGameMessage(
+              g_unk00859b84, (nuvec_s *)pos,
+              (g_unk00960894->cam != 0 ? g_unk00960894->cam->fb8
+                                       : g_unk009652cc) *
+                  g_unk00960c94,
+              0, 0.0f, 0xff, 0xbf, 0, 0x10c7, 0.0f);
+          if (m != 0) {
+            m->fn110 = FUN_005d4220;
+            if (g_unk00ab3960[0] != 0 && (g_unk00ab3960[0][0x1fc] & 0x80) &&
+                g_unk00ab3960[1] != 0 && (g_unk00ab3960[1][0x1fc] & 0x80)) {
+              m->f100 |= o->f24c ? 1 : 4;
+            }
+            m->fF4 = g_unk00960694[o->f24c].r;
+            m->fF5 = g_unk00960694[o->f24c].g;
+            m->fF6 = g_unk00960694[o->f24c].b;
+            m->fF7 = (u8)(o->fb6c / g_unk00964bc4 * 128.0);
+          }
+        }
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0062d030
 void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {
   buffer->addr = (buffer->addr + 3) & ~3;

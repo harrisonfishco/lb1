@@ -762,6 +762,54 @@ static void SetDepthMode(i32 mode) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x0094e324
+extern u8 g_unk0094e324;
+// GLOBAL: LEGOBATMAN 0x009d6b64
+extern i32 g_unk009d6b64;
+
+// FUNCTION: LEGOBATMAN 0x006e5bb0
+static void FUN_006e5bb0(i32 mode, u32 arg) {
+  if (g_unk0094e324 != 0 && g_unk009d6b64 == mode && mode != 10) {
+    return;
+  }
+  PCDeviceSetRenderState(0xce, 0);
+  switch (mode) {
+  case 0:
+  case 15:
+    PCDeviceSetRenderState(0x1b, 0);
+    break;
+  case 1:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 1);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 6);
+    break;
+  case 2:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 1);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 2);
+    break;
+  case 3:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 3);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 2);
+    break;
+  case 10:
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(0xf, 1);
+    PCDeviceSetRenderState(0x18, arg);
+    PCDeviceSetRenderState(0x19, 7);
+    break;
+  }
+  g_unk009d6b64 = mode;
+}
+
+// Keeps the register-convention helper above alive until its callers are
+// matched.
+void Unk_UserOf_006e5bb0(i32 mode, u32 arg) { FUN_006e5bb0(mode, arg); }
+
 struct Unk6e5cf0 {
   i32 enabled;
   i32 color;

@@ -428,3 +428,77 @@ void FUN_0050dcd0(Unk0050dcd0Obj *obj) {
     }
   }
 }
+
+#include "../nu2api/nu3d/nuhspecial.h"
+#include "worldinfo_unk.h"
+
+struct numtx_s;
+struct PART_s;
+
+struct Unk50de30Part {
+  numtx_s *matrix;
+  void *obj;
+  nuvec_s *velocity;
+  u32 padc[2];
+  f32 start_radius;
+  f32 end_radius;
+  f32 gravity;
+  f32 f20;
+  nuhspecial_s *special;
+  u32 pad28;
+  u32 flags;
+  u32 pad30[3];
+  void (*impact_fn)(PART_s *);
+  void (*collide)(PART_s *);
+  void (*kill_fn)(PART_s *);
+  u32 pad48[2];
+  u32 pad50;
+  u32 pad54[(0x9c - 0x54) / 4];
+  f32 time_step;
+  u32 pada0[(0xb4 - 0xa0) / 4];
+  f32 fade_time;
+  u32 padb8[(0xd8 - 0xb8) / 4];
+};
+
+// GLOBAL: LEGOBATMAN 0x0095e070
+extern Unk50de30Part Default_ADDPART;
+// GLOBAL: LEGOBATMAN 0x009ca318
+extern nuhspecial_s g_unk009ca318;
+// GLOBAL: LEGOBATMAN 0x00ab056c
+extern nuvec_s g_unkab056c;
+extern f32 FRAMETIME;
+extern f32 g_unk00851b50;
+extern f32 g_unk008510d4;
+extern f64 g_unk00851018;
+extern "C" void g_unk004028e7(PART_s *part);
+extern "C" void g_unk00402720(PART_s *part);
+void FUN_005f8a10(PART_s *part);
+void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
+PART_s *AddPart(Unk50de30Part *part);
+
+// FUNCTION: LEGOBATMAN 0x0050de30
+static void FUN_0050de30(void *obj) {
+  if (obj != 0 && g_unk00960894->lev_objs[0xd3].active != 0) {
+    nuvec_s vel = g_unkab056c;
+    nuvec_s centre;
+    Unk50de30Part part = Default_ADDPART;
+    part.obj = obj;
+    part.velocity = &vel;
+    NuSpecialGetRadius(&g_unk009ca318, &centre, &part.start_radius);
+    part.special = &g_unk009ca318;
+    part.end_radius = part.start_radius;
+    part.start_radius = (f64)part.start_radius * g_unk00851018;
+    part.pad50 = 0;
+    part.kill_fn = g_unk00402720;
+    part.flags = 0x8800212;
+    part.impact_fn = g_unk004028e7;
+    part.collide = FUN_005f8a10;
+    part.time_step = FRAMETIME;
+    part.fade_time = g_unk00851b50;
+    part.f20 = g_unk008510d4;
+    AddPart(&part);
+  }
+}
+
+// Keeps the static above alive until its caller (0x0050e0d0) is matched.
+void Unk_InlineUser_0050de30(void *obj) { FUN_0050de30(obj); }

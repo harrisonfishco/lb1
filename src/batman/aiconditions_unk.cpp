@@ -2275,6 +2275,125 @@ static i32 GameAIWallShuffle(WallShuffleObj *object) {
   return 1;
 }
 
+typedef struct climb_slot_s {   // size 0x20
+  nuvec_s normal;               // 0x00
+  f32 impact_x;                 // 0x0c
+  f32 impact_z;                 // 0x10
+  struct AIPATHCNX *connection; // 0x14
+  struct AIPATH *path;          // 0x18
+  u32 flags;                    // 0x1c
+} CLIMB_SLOT;
+typedef struct climb_system_s { // size 0x8
+  struct climb_slot_s *objects; // 0x0
+  u16 count;                    // 0x4
+  u16 capacity;                 // 0x6
+} CLIMB_SYSTEM;
+CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, struct AIPATHCNX *connection);
+f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *a, i32 *b, f32 *c,
+                 f32 *d, f32 *e);
+// GLOBAL: LEGOBATMAN 0x00960494
+extern i32 g_unk00960494;
+
+struct Ai446470Node {
+  char pad0[4];
+  nuvec_s pos; // 0x4
+  char pad10[0x5c - 0x10];
+};
+struct Ai446470Conn {
+  char pad0[0x7c];
+  Ai446470Node *nodes; // 0x7c
+};
+struct Ai446470Surf {
+  i16 count; // 0x0
+  char pad2[6];
+  nuvec_s *verts; // 0x8
+};
+struct Ai446470Obj {
+  char pad0[0x60];
+  f32 f60; // 0x60
+  char pad64[0x80 - 0x64];
+  nuvec_s pos; // 0x80
+  char pad8c[0x394 - 0x8c];
+  f32 f394, f398, f39c, f3a0;
+  nuvec_s pos3a4; // 0x3a4
+  char pad3b0[0x3e8 - 0x3b0];
+  Ai446470Conn *conn; // 0x3e8
+  struct AIPATHCNX *f3ec;
+  u8 f3f0;
+  char pad3f1[0x958 - 0x3f1];
+  nuvec_s pos958; // 0x958
+  char pad964[0x9db - 0x964];
+  i8 b9db;
+  char pad9dc[0x1578 - 0x9dc];
+  Ai446470Surf **surf; // 0x1578
+  char pad157c[0x15f8 - 0x157c];
+  CLIMB_SLOT *climb; // 0x15f8
+};
+struct Ai446470World {
+  char pad0[0x478c];
+  CLIMB_SYSTEM *climb; // 0x478c
+};
+
+// Object arrives in esi (register convention). Steers a climber along the
+// surface: refreshes the cached climb slot, else sets the movement position
+// (+0x3a4) to the neighbouring vertex in the direction of the connection.
+// STUB: LEGOBATMAN 0x00446470
+static void FUN_00446470(Ai446470Obj *o) {
+  nuvec_s *from;
+  i32 near_a, near_b, near_from;
+  Ai446470Surf *surf, **surfs;
+  nuvec_s *a, *p;
+  if (o->climb == NULL || o->climb->connection != o->f3ec) {
+    o->climb =
+        FindClimbObject(((Ai446470World *)g_unk00960894)->climb, o->f3ec);
+    return;
+  }
+  if (g_unk00960494 != -1 && o->b9db == g_unk00960494) {
+    from = &o->pos958;
+    GameObjectSetCanUse((Ai445Obj *)o, NULL, 0xb, 0, 5.0f);
+  } else {
+    from = &o->pos;
+  }
+  surfs = o->surf;
+  if (surfs != NULL) {
+    Ai446470Node *nodes = o->conn->nodes;
+    u8 side = o->f3f0;
+    u8 *idx = (u8 *)o->f3ec;
+    Ai446470Node *bn = &nodes[idx[side + 0x10]];
+    a = &nodes[idx[(side == 0) + 0x10]].pos;
+    FUN_0065f200(*surfs, a, NULL, &near_a, NULL, NULL, NULL, NULL);
+    FUN_0065f200(*o->surf, &bn->pos, NULL, &near_b, NULL, NULL, NULL, NULL);
+    FUN_0065f200(*o->surf, from, NULL, &near_from, NULL, NULL, NULL, NULL);
+    p = NULL;
+    surf = *o->surf;
+    if (near_a > near_b) {
+      if (near_from < surf->count - 1)
+        p = &surf->verts[near_from + 1];
+    } else if (near_a < near_b) {
+      if (near_from > 0)
+        p = &surf->verts[near_from - 1];
+    }
+    if (p != NULL) {
+      o->pos3a4.x = p->x;
+      o->pos3a4.y = p->y;
+      o->pos3a4.z = p->z;
+    } else {
+      *(u32 *)&o->pos3a4.x = *(u32 *)&a->x;
+      *(u32 *)&o->pos3a4.y = *(u32 *)&a->y;
+      *(u32 *)&o->pos3a4.z = *(u32 *)&a->z;
+    }
+    o->f3a0 = 0.0f;
+  } else {
+    o->f394 = o->climb->impact_x + o->climb->normal.x;
+    o->f398 = o->f60;
+    o->f39c = o->climb->impact_z + o->climb->normal.z;
+    o->f3a0 = 0.0f;
+  }
+}
+
+// Keeps FUN_00446470 alive until its caller (0x449ff0) is ported.
+void Unk_InlineUser_00446470(Ai446470Obj *o) { FUN_00446470(o); }
+
 // FUNCTION: LEGOBATMAN 0x00446710
 void AiApplyMask(AiMaskOwner *owner) {
   AiMaskList *list = owner->list;

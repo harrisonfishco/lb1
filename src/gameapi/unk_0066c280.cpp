@@ -316,7 +316,7 @@ struct Obj0066ce30 {
   u32 f9e4;
 };
 
-// STUB: LEGOBATMAN 0x0066ce30
+// FUNCTION: LEGOBATMAN 0x0066ce30
 static void FUN_0066ce30(Obj0066ce30 *o, i32 *a, i32 *b) {
   if (o->p9bc->fae & 4) {
     if (o->f9e4 & 0x400) {
@@ -434,6 +434,265 @@ void FUN_0066cfc0(TpWorld *w) {
 
 // FUNCTION: LEGOBATMAN 0x0066d180
 void Unk_0066d180(void) {}
+
+struct GameObject_s;
+struct ANIMPACKET_s;
+struct nupad_s;
+struct Unk0062bf50;
+struct Unk0062c540Obj;
+struct Unk0062c540Target;
+// GLOBAL: LEGOBATMAN 0x009604a4
+extern i32 g_unk009604a4;
+// GLOBAL: LEGOBATMAN 0x00ad2614
+extern i32 g_unk00ad2614;
+// GLOBAL: LEGOBATMAN 0x00960dc0
+extern i32 g_unk00960dc0;
+// GLOBAL: LEGOBATMAN 0x00960dc4
+extern i32 g_unk00960dc4;
+// GLOBAL: LEGOBATMAN 0x00961a48
+extern i16 g_unk00961a48;
+// GLOBAL: LEGOBATMAN 0x00960544
+extern i32 g_unk00960544;
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *g_unk0095f624;
+i32 SuperWeirdo(GameObject_s *object);
+i32 NuAtan2D(f32 dx, f32 dy);
+f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
+i32 CurrentAnim(ANIMPACKET_s *packet);
+void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+void PlayGruntSfx(GameObject_s *object);
+bool IsUnk0062bf50Clear(Unk0062bf50 *p);
+Unk0062c540Target *FUN_0062c540(Unk0062c540Obj *o);
+void FUN_0062c880(char *obj, i32 item, i32 flag);
+void FUN_004013ca(void *a, void *b, i32 c);
+i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
+i32 FUN_005cfd10(char *obj);
+void Unk_005d52f0(i32 id);
+char *FUN_0066cc20(char *o, f32 d, void *t);
+void FUN_0066cec0(i32 idx);
+extern nuvec_s g_unkab056c;
+
+#define O66D(T, off) (*(T *)(o + (off)))
+
+// STUB: LEGOBATMAN 0x0066d190
+void FUN_0066d190(char *o, i32 arg2) {
+  char *p;
+  if (!(*(u32 *)(O66D(char *, 0x54) + 4) & 0x40000)) {
+    p = O66D(char *, 0x1144);
+    if (p == 0 || !(*(u32 *)(p + 0x14) & 0x400)) {
+      if (SuperWeirdo((GameObject_s *)o) == 0)
+        return;
+    }
+  }
+  if (O66D(i8, 0x9db) == g_unk00960544) {
+    if (O66D(u8, 0x9d9) == 0) {
+      u32 rot = (~(O66D(u32, 0x9e4) << 5) & 0x8000) | 0x4000;
+      i32 i;
+      for (i = 0; i < 2; i++) {
+        char *t = O66D(char *, 0x9bc);
+        if (NuSpecialExistsFn(t + (i * 3 + 0x33) * 4) != 0) {
+          f32 d = O66D(f32, 0x1a0) - *(f32 *)(t + i * 12 + 0x74);
+          if ((f64)NuFabs(d) < (f64)0.4f &&
+              (f64)NuVecXZDistSqr((nuvec_s *)(o + 0x80),
+                                  (nuvec_s *)(t + i * 12 + 0x70),
+                                  0) < (f64)0.1225f) {
+            u16 a = (u16)rot;
+            if (i == 0)
+              a = (u16) - (i32)a;
+            *(u16 *)(O66D(char *, 0x9bc) + i * 2 + 0xe8) = a;
+            if (!(O66D(u16, 0x9c8) & (1 << i))) {
+              O66D(u16, 0x9c8) |= (u16)(1 << i);
+              GameAudio_PlaySfx(0x99, (nuvec_s *)(o + 0x80), 0, 0);
+              NewBuzzFrames(*O66D(nupad_s **, 0x112c), 2, 0);
+            }
+          } else if ((O66D(u16, 0x9c8) & (1 << i)) &&
+                     !(O66D(u16, 0x9cc) & (1 << i))) {
+            O66D(u16, 0x9cc) |= (u16)(1 << i);
+            GameAudio_PlaySfx(0x9a, (nuvec_s *)(o + 0x80), 0, 0);
+            NewBuzzFrames(*O66D(nupad_s **, 0x112c), 1, 0);
+          }
+        }
+      }
+    }
+    switch (O66D(u8, 0x9d9)) {
+    case 1: {
+      f32 blend = O66D(f32, 0x98c) - FRAMETIME;
+      O66D(f32, 0x98c) = blend;
+      if (blend <= 0.0f) {
+        i32 b, a;
+        char *t;
+        char *pa;
+        char *pb;
+        blend = 1.0f;
+        O66D(u8, 0x9d9) = 0;
+        FUN_0066ce30((Obj0066ce30 *)o, &a, &b);
+        FUN_0066cec0(a);
+        O66D(f32, 0x98c) = O66D(f32, 0x998);
+        t = O66D(char *, 0x9bc);
+        pa = t + a * 12 + 0x40;
+        pb = t + b * 12 + 0x40;
+        O66D(u16, 0x246) = O66D(u16, 0x58) = O66D(u16, 0x5a) = (u16)NuAtan2D(
+            *(f32 *)pb - *(f32 *)pa, *(f32 *)(pb + 8) - *(f32 *)(pa + 8));
+      } else {
+        blend = (f32)(1.0 - (f64)blend * 0.5);
+      }
+      {
+        i32 ia, ib;
+        if (O66D(u32, 0x9e4) & 0x400) {
+          ia = 1;
+          ib = ia + 1;
+        } else {
+          ia = 2;
+          ib = 1;
+        }
+        char *t = O66D(char *, 0x9bc);
+        char *pa = t + ia * 12 + 0x40;
+        char *pb = t + ib * 12 + 0x40;
+        O66D(f32, 0x5c) = (*(f32 *)pb - *(f32 *)pa) * blend + *(f32 *)pa;
+        O66D(f32, 0x60) =
+            (*(f32 *)(pb + 4) - *(f32 *)(pa + 4)) * blend + *(f32 *)(pa + 4);
+        O66D(f32, 0x64) =
+            (*(f32 *)(pb + 8) - *(f32 *)(pa + 8)) * blend + *(f32 *)(pa + 8);
+        *(nuvec_s *)(o + 0x68) = g_unkab056c;
+      }
+      break;
+    }
+    case 0: {
+      i32 done = 0;
+      f32 blend;
+      i32 b, a;
+      char *t;
+      char *pa;
+      char *pb;
+      nuvec_s tgt;
+      if (O66D(i32 ***, 0x50)[3][O66D(i16, 0x9d0)] == 0 ||
+          CurrentAnim((ANIMPACKET_s *)(o + 8)) == O66D(i16, 0x9d0)) {
+        blend = O66D(f32, 0x98c) - FRAMETIME;
+        O66D(f32, 0x98c) = blend;
+        if (!(0.0f < blend)) {
+          O66D(f32, 0x98c) = 0.0f;
+          O66D(i8, 0x9db) = (i8)0xff;
+          FUN_004013ca(o, o + 0x80, 0);
+          done = 1;
+        }
+      }
+      blend = 1.0f - O66D(f32, 0x98c) / O66D(f32, 0x998);
+      FUN_0066ce30((Obj0066ce30 *)o, &a, &b);
+      t = O66D(char *, 0x9bc);
+      pa = t + a * 12 + 0x40;
+      pb = t + b * 12 + 0x40;
+      tgt.x = (*(f32 *)(pb) - *(f32 *)(pa)) * blend + *(f32 *)(pa);
+      tgt.y = (*(f32 *)(pb + 4) - *(f32 *)(pa + 4)) * blend + *(f32 *)(pa + 4);
+      tgt.z = (*(f32 *)(pb + 8) - *(f32 *)(pa + 8)) * blend + *(f32 *)(pa + 8);
+      SeekVec((nuvec_s *)(o + 0x5c), (nuvec_s *)(o + 0x5c), &tgt, 10.0f);
+      O66D(f32, 0x60) = (f32)((f64)blend * 0.0025 + O66D(f32, 0x60));
+      *(nuvec_s *)(o + 0x68) = g_unkab056c;
+      if (done) {
+        t = O66D(char *, 0x9bc);
+        if (!(*(u8 *)(t + 0xae) & 4) && O66D(u8, 0x9da) == 0) {
+          i32 idx = ((O66D(u32, 0x9e4) & 0x400) ? -1 : 0) + 2;
+          u32 m;
+          O66D(u8, 0x9da) = 1;
+          O66D(f32, 0x98c) = 2.0f;
+          O66D(i8, 0x9db) = (i8)g_unk00960544;
+          O66D(u8, 0x9d9) = 1;
+          pa = t + idx * 12 + 0x40;
+          *(nuvec_s *)(o + 0x8c) = *(nuvec_s *)pa;
+          *(nuvec_s *)(o + 0x5c) = *(nuvec_s *)pa;
+          GameCam_Blend(g_unk0095f624, 0.5f, 0.0f, 1);
+          m = 1 << (~(O66D(u32, 0x9e4) >> 10) & 1);
+          if (O66D(u16, 0x9cc) & m)
+            return;
+          O66D(u16, 0x9cc) |= (u16)m;
+        } else {
+          O66D(u8, 0x24d) = 0;
+          O66D(f32, 0x6c) = -0.1f;
+          *(u8 *)(t + 0xb0) &= 0xfb;
+          if (O66D(u16, 0x9cc) == 3)
+            return;
+        }
+        GameAudio_PlaySfx(0x9a, (nuvec_s *)(o + 0x80), 0, 0);
+        NewBuzzFrames(*O66D(nupad_s **, 0x112c), 1, 0);
+      }
+      break;
+    }
+    }
+  } else {
+    char *tgt;
+    Unk0062c540Target *target;
+    if (O66D(i8, 0x24d) == 0 || O66D(u8, 0x257) != 0)
+      return;
+    if (!(O66D(u8, 0x1fc) & 0x80) && O66D(u8, 0x1420) != 3)
+      return;
+    if (!FUN_005cfd10(o)) {
+      if (g_unk009604a4 == -1 || O66D(i8, 0x9db) != g_unk009604a4) {
+        if (!Unk_objInNetWaitContext004019ba(o, g_unk00960544))
+          return;
+      }
+    }
+    if (((bool (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)o,
+                                                           0x23)) {
+      char *r = FUN_0066cc20(o, 0.0f, 0);
+      if (r)
+        FUN_0062c880(o, (i32)r, 0x23);
+    }
+    target = FUN_0062c540((Unk0062c540Obj *)o);
+    if (!target)
+      return;
+    tgt = FUN_0066cc20(o, 0.0f, target);
+    if (!tgt)
+      return;
+    if (Unk_objInNetWaitContext004019ba(o, g_unk00960544)) {
+      f32 rem = O66D(f32, 0x98c) - FRAMETIME;
+      O66D(f32, 0x98c) = rem;
+      if (rem <= 0.0f) {
+        O66D(i8, 0x9db) = (i8)0xff;
+        O66D(i32, 0x9c4) = 0;
+      }
+    }
+    if (!arg2 && !(Unk_objInNetWaitContext004019ba(o, g_unk00960544) &&
+                   O66D(i32, 0x9c4))) {
+      if (O66D(u8, 0x1fc) & 0x80)
+        O66D(u32, 0x1310) |= 0x80;
+      return;
+    }
+    {
+      i32 b, a;
+      char *t;
+      char *pa;
+      char *pb;
+      O66D(i8, 0x9db) = (i8)g_unk00960544;
+      O66D(char *, 0x9bc) = tgt;
+      *(u8 *)(tgt + 0xb0) |= 4;
+      O66D(u32, 0x9e4) ^=
+          (((g_unk00ad2614 == 0) << 10) ^ O66D(u32, 0x9e4)) & 0x400;
+      PlayGruntSfx((GameObject_s *)o);
+      GameCam_Blend(0, 0.5f, 0.0f, 1);
+      if (O66D(u8, 0x1fc) & 0x80) {
+        Unk_005d52f0(g_unk00960dc0);
+        Unk_005d52f0(g_unk00960dc4);
+      }
+      O66D(i16, 0x9d0) = g_unk00961a48;
+      O66D(u8, 0x9d9) = 0;
+      O66D(u8, 0x9da) = 0;
+      FUN_0066ce30((Obj0066ce30 *)o, &a, &b);
+      FUN_0066cec0(a);
+      O66D(f32, 0x98c) = O66D(f32, 0x998);
+      t = O66D(char *, 0x9bc);
+      pa = t + a * 12 + 0x40;
+      pb = t + b * 12 + 0x40;
+      O66D(u16, 0x5a) = (u16)NuAtan2D(*(f32 *)pb - *(f32 *)pa,
+                                      *(f32 *)(pb + 8) - *(f32 *)(pa + 8));
+      *(nuvec_s *)(o + 0x68) = g_unkab056c;
+      O66D(u16, 0x9c8) = 0;
+      O66D(u16, 0x9cc) = 0;
+    }
+  }
+}
+#undef O66D
 
 extern i32 g_unk00960544;
 

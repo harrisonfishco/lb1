@@ -89,7 +89,27 @@ extern "C" __declspec(dllimport) void *__stdcall
 GetProcAddress(void *module, const char *name);
 extern "C" __declspec(dllimport) i32 __stdcall FreeLibrary(void *module);
 extern "C" int printf(const char *fmt, ...);
-i32 FUN_00532060(void **adapter, void *openAdapterFromHdc);
+struct Unk532060Dev {
+  u32 cb;
+  char name[32];
+  char desc[128];
+  u32 state;
+  char id[128];
+  char key[128];
+};
+
+struct Unk532060Open {
+  void *hdc;
+  u32 adapter;
+  u32 luid[2];
+  u32 vidpn;
+};
+
+typedef i32(__stdcall *Unk532060EnumFn)(void *, u32, Unk532060Dev *, u32);
+typedef i32(__stdcall *Unk532060OpenFn)(Unk532060Open *);
+
+static i32 FUN_00532060(u32 *adapter, Unk532060OpenFn open,
+                        Unk532060EnumFn enumDevices, u32 *vidpn);
 
 struct Unk532210Escape {
   void *adapter;
@@ -107,15 +127,51 @@ struct Unk532210Buf {
 
 typedef i32(__stdcall *Unk532210EscapeFn)(Unk532210Escape *);
 
+// STUB: LEGOBATMAN 0x00532060
+static i32 FUN_00532060(u32 *adapter, Unk532060OpenFn open,
+                        Unk532060EnumFn enumDevices, u32 *vidpn) {
+  Unk532060Dev dd;
+  Unk532060Open oa;
+  u32 i;
+  i32 r;
+  void *dc;
+
+  *adapter = 0;
+  *vidpn = 0;
+  memset(&dd, 0, sizeof(dd));
+  i = 0;
+  dd.cb = sizeof(dd);
+  r = enumDevices(0, i, &dd, 0);
+  while (r != 0 && (dd.state & 4) == 0) {
+    i++;
+    r = enumDevices(0, i, &dd, 0);
+  }
+  dc = g_unk_02a17818(0, dd.name, 0, 0);
+  if (dc != 0) {
+    oa.hdc = dc;
+    if (open(&oa) >= 0) {
+      g_unk_02a1781c(dc);
+      *adapter = oa.adapter;
+      *vidpn = oa.vidpn;
+      return 0;
+    }
+    g_unk_02a1781c(dc);
+  }
+  return 0x80004005;
+}
+
 // STUB: LEGOBATMAN 0x00532210
 i32 FUN_00532210(u32 *out) {
-  void *adapter = 0;
+  u32 adapter = 0;
+  u32 vidpn;
   void *user32 = LoadLibraryA("user32.dll");
   if (user32 == 0) {
     printf("ERROR: Could Not Load user32.dll\n");
     return 0;
   }
-  if (GetProcAddress(user32, "EnumDisplayDevicesA") == 0) {
+  Unk532060EnumFn enumDevices =
+      (Unk532060EnumFn)GetProcAddress(user32, "EnumDisplayDevicesA");
+  if (enumDevices == 0) {
     FreeLibrary(user32);
     printf("ERROR: Could Not Find Required procs in user32.dll\n");
     return 0;
@@ -127,7 +183,8 @@ i32 FUN_00532210(u32 *out) {
   }
   Unk532210EscapeFn escape =
       (Unk532210EscapeFn)GetProcAddress(gdi32, "D3DKMTEscape");
-  void *open = GetProcAddress(gdi32, "D3DKMTOpenAdapterFromHdc");
+  Unk532060OpenFn open =
+      (Unk532060OpenFn)GetProcAddress(gdi32, "D3DKMTOpenAdapterFromHdc");
   if (escape == 0 || open == 0) {
     printf("ERROR: \n");
     if (escape == 0) {
@@ -138,7 +195,7 @@ i32 FUN_00532210(u32 *out) {
     }
     return 0x80004005;
   }
-  if (FUN_00532060(&adapter, open) != 0) {
+  if (FUN_00532060(&adapter, open, enumDevices, &vidpn) != 0) {
     FreeLibrary(user32);
     FreeLibrary(gdi32);
     printf("ERROR: Could Not Get Primary Adapter Handle\n");
@@ -164,7 +221,7 @@ i32 FUN_00532210(u32 *out) {
   buf.w[0x24] = 0;
   buf.w[0x25] = 0x40;
   buf.w[0x26] = 1;
-  esc.adapter = adapter;
+  esc.adapter = (void *)adapter;
   esc.data = &buf;
   esc.size = 0x218;
   if (escape(&esc) >= 0) {
@@ -172,7 +229,7 @@ i32 FUN_00532210(u32 *out) {
   } else {
     ok = 0;
   }
-  FreeLibrary(adapter);
+  FreeLibrary((void *)adapter);
   FreeLibrary(gdi32);
   return ok;
 }

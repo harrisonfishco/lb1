@@ -4,6 +4,7 @@
 #include "../nu2api_types.h"
 #include "../nucore/nufile.h"
 #include "../nucore/nustring.h"
+#include "../numath/numath_types.h"
 #include "nu3d_types.h"
 #include <string.h>
 
@@ -570,6 +571,38 @@ f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
 void FUN_0070dd40(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node,
                   char *curve_mask);
 
+static inline f32 Ani3GetBlend6(u32 bits, i32 sub_key) {
+  return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
+}
+
+// A type 6 key (4 bytes: an 8-bit value plus four 6-bit blend weights) mixed
+// with the next key `stride` bytes on, at `quarter`/4 of the way.
+// FUNCTION: LEGOBATMAN 0x0070bf70
+f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
+                 ANI3_SCALEMIN *scale_min) {
+  u32 word = *(u32 *)data;
+  u32 blend_bits = word >> 8;
+  u32 value0 = (u8)word;
+  u32 v = *(u32 *)(data + stride);
+  u32 value1 = (u8)v;
+  f32 blend = Ani3GetBlend6(blend_bits, quarter);
+  f32 start;
+  if (quarter < 3) {
+    start = (f32)value0;
+    blend = (Ani3GetBlend6(blend_bits, quarter + 1) - blend) * fraction + blend;
+    return (((f32)value1 - start) * blend + start) * scale_min->scale +
+           scale_min->minimum;
+  } else {
+    f32 a;
+    f32 b;
+    f32 next = (f32)value1;
+    start = (f32)value0;
+    a = (next - start) * blend + start;
+    b = ((f32)(u8)data[stride * 2] - next) * Ani3GetBlend6(v >> 8, 0) + next;
+    return ((b - a) * fraction + a) * scale_min->scale + scale_min->minimum;
+  }
+}
+
 // STUB: LEGOBATMAN 0x0070c110
 void FUN_0070c110(unsigned char *data, int off, int idx, float *scale,
                   float *out0, float *out1) {
@@ -601,8 +634,213 @@ extern u8 CurveGroupMasks[];
 // GLOBAL: LEGOBATMAN 0x00897c10
 extern u8 KeyStructSizes[];
 
+void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az);
+void FUN_0070c110(unsigned char *data, int quarter, int stride, float *scale,
+                  float *out0, float *out1);
+// GLOBAL: LEGOBATMAN 0x00969630
+extern struct numtx_s vumtx_identity;
+
+// Quaternion joint player (saga-pc ANI_SimpleAni3PlayerV4Joint_EulerQuat with
+// the original's 6th argument, the object whose int at +0x168 is the joint
+// capacity; joints past the clip up to that capacity are reset).
+// STUB: LEGOBATMAN 0x0070c240
 i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
-                 i32 joint_count, i32 first_joint, void *object);
+                 i32 joint_count, i32 first_joint, void *object) {
+  u8 *node_flags = anim->node_flags;
+  i32 whole;
+  i32 quarter;
+  f32 fraction;
+  f32 *out;
+  u16 *curve_types;
+  u8 *keys;
+  u16 *constants;
+  ANI3_SCALEMIN *scale_min;
+  i32 stride;
+  i32 count;
+  i32 group;
+  i32 i;
+  u8 *end_flags;
+  u8 *joint_flags;
+  u8 flags;
+  u16 type;
+#define ANI_OBJ_MAX_JOINTS (*(i32 *)((char *)object + 0x168))
+
+  buffer->use_quaternions = 1;
+  if (anim->key_count == 1) {
+    frame = 0.0f;
+  } else {
+    f32 last_key = (f32)(anim->key_count - 1);
+    f32 key = frame - (f32)(i32)anim->first_frame;
+    key = key * last_key;
+    frame = key / (anim->frame_count - 1);
+    if (frame < 0.0f) {
+      frame = 0.0f;
+    }
+    if (frame >= last_key) {
+      frame = last_key;
+    }
+  }
+  out = buffer->animation_values;
+  whole = (i32)frame;
+  fraction = frame - (f32)whole;
+  scale_min = anim->scale_min;
+  quarter = whole & 3;
+  constants = (u16 *)anim->constants - 16;
+  curve_types = anim->curve_types;
+  stride = anim->key_stride;
+  keys = anim->keys + whole / 4 * stride;
+  count = joint_count;
+  if (first_joint + count > ANI_OBJ_MAX_JOINTS) {
+    count = ANI_OBJ_MAX_JOINTS - first_joint;
+  }
+  if (anim->node_count < count) {
+    count = anim->node_count;
+  }
+  joint_flags = buffer->joint_flags + first_joint;
+  end_flags = node_flags + first_joint;
+  for (; node_flags < end_flags; ++node_flags) {
+    flags = *node_flags;
+    for (group = 0; group < 3; ++group) {
+      if ((flags & CurveGroupMasks[group]) == 0) {
+        out += 4;
+        curve_types += 3;
+      } else {
+        for (i = 0; i < 3; ++i) {
+          type = *curve_types++;
+          if (type < 16) {
+            keys += KeyStructSizes[type];
+            ++scale_min;
+          }
+        }
+        out += 4;
+      }
+    }
+  }
+  end_flags += count;
+  for (; node_flags < end_flags; ++node_flags) {
+    flags = *node_flags;
+    *joint_flags++ = flags;
+    for (group = 0; group < 3; ++group) {
+      if ((flags & CurveGroupMasks[group]) == 0) {
+        if (group == 0) {
+          out[0] = out[1] = out[2] = 0.0f;
+        } else if (group == 1) {
+          out[0] = out[1] = out[2] = 0.0f;
+          out[3] = 1.0f;
+        } else {
+          out[0] = out[1] = out[2] = 1.0f;
+        }
+        out += 4;
+        curve_types += 3;
+      } else if (group == 1) {
+        f32 first[3];
+        f32 second[3];
+        __declspec(align(16)) NUQUAT first_quat;
+        __declspec(align(16)) NUQUAT second_quat;
+        i32 constant_count = 0;
+        for (i = 0; i < 3; ++i) {
+          type = *curve_types++;
+          switch (type) {
+          case 6:
+            FUN_0070c110(keys, quarter, stride, (f32 *)scale_min, &first[i],
+                         &second[i]);
+            keys += 4;
+            ++scale_min;
+            break;
+          case 7:
+            CalcValue1648Get2Values((char *)keys, quarter, stride, scale_min,
+                                    &first[i], &second[i]);
+            keys += 8;
+            ++scale_min;
+            break;
+          default:
+            ++constant_count;
+            first[i] = second[i] =
+                (f32)constants[type] * anim->scale + anim->minimum;
+            break;
+          }
+        }
+        if (constant_count == 3) {
+          NuEulerToQuatUnk((NUQUAT *)out, (i32)(first[0] * (f64)10430.378f),
+                           (i32)(first[1] * (f64)10430.378f),
+                           (i32)(first[2] * (f64)10430.378f));
+        } else {
+          __m128 products;
+          __m128 result;
+          f32 dot;
+          NuEulerToQuatUnk(&first_quat, (i32)(first[0] * (f64)10430.378f),
+                           (i32)(first[1] * (f64)10430.378f),
+                           (i32)(first[2] * (f64)10430.378f));
+          NuEulerToQuatUnk(&second_quat, (i32)(second[0] * (f64)10430.378f),
+                           (i32)(second[1] * (f64)10430.378f),
+                           (i32)(second[2] * (f64)10430.378f));
+          products = _mm_mul_ps(_mm_load_ps(&second_quat.x),
+                                _mm_load_ps(&first_quat.x));
+          products =
+              _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+          _mm_store_ss(
+              &dot,
+              _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products));
+          if (dot < 0.0f) {
+            _mm_store_ps(
+                &second_quat.x,
+                _mm_sub_ps(_mm_setzero_ps(), _mm_load_ps(&second_quat.x)));
+          }
+          result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(&second_quat.x),
+                                                    _mm_load_ps(&first_quat.x)),
+                                         _mm_set1_ps(fraction)),
+                              _mm_load_ps(&first_quat.x));
+          products = _mm_mul_ps(result, result);
+          products =
+              _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+          products =
+              _mm_add_ps(_mm_shuffle_ps(products, products, 0xb1), products);
+          products = _mm_div_ss(_mm_load_ps((f32 *)&vumtx_identity),
+                                _mm_sqrt_ss(products));
+          _mm_store_ps(
+              out, _mm_mul_ps(_mm_shuffle_ps(products, products, 0), result));
+        }
+        out += 4;
+      } else {
+        for (i = 3; i != 0; --i) {
+          type = *curve_types++;
+          switch (type) {
+          case 6:
+            *out = FUN_0070bf70((char *)keys, quarter, stride, fraction,
+                                scale_min);
+            keys += 4;
+            ++scale_min;
+            break;
+          case 7:
+            *out = FUN_0070bd00((char *)keys, quarter, stride, fraction,
+                                scale_min);
+            keys += 8;
+            ++scale_min;
+            break;
+          default:
+            *out = (f32)constants[type] * anim->scale + anim->minimum;
+            break;
+          }
+          ++out;
+        }
+        ++out;
+      }
+    }
+  }
+  if (first_joint + count < ANI_OBJ_MAX_JOINTS) {
+    u8 *tail_end = end_flags + (ANI_OBJ_MAX_JOINTS - first_joint - count);
+    if (node_flags < tail_end) {
+      i32 n = tail_end - node_flags;
+      do {
+        *joint_flags++ = 0;
+        out[2] = out[1] = out[0] = 0.0f;
+        out[6] = out[5] = out[4] = 0.0f;
+        out[7] = out[10] = out[9] = out[8] = 1.0f;
+      } while (--n != 0);
+    }
+  }
+  return 0;
+}
 
 // STUB: LEGOBATMAN 0x0070c860
 i32 FUN_0070c860(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
@@ -719,13 +957,445 @@ i32 FUN_0070c860(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   return 0;
 }
 
+extern "C" f32 NuFsqrt(f32 f);
+void NuQuatHarmonize(NUQUAT *a, NUQUAT *b);
+void FUN_0068a430(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
+
+// Blend variant of the Quat3 player (saga-pc
+// ANI_SimpleAni3PlayerV4Joint_Blend_Quat3): the quaternion w comes from
+// sqrt(1 - x*x - y*y - z*z); sampled rotations are slerped onto the buffer.
+// STUB: LEGOBATMAN 0x0070cbb0
+i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
+                 f32 blend, i32 joint_count, i32 first_joint, f32 *root) {
+  f32 inverse_blend = 1.0f - blend;
+  u8 *node_flags = anim->node_flags;
+  f32 key;
+  f32 *out;
+  i32 whole;
+  i32 quarter;
+  f32 fraction;
+  i32 stride;
+  u8 *keys;
+  u16 *constants;
+  ANI3_SCALEMIN *scale_min;
+  u16 *curve_types;
+  i32 count;
+  u8 *end_flags;
+  u8 *joint_flags;
+  i32 group;
+  i32 i;
+  u8 flags;
+  u16 type;
+
+  key = frame - (f32)anim->first_frame;
+  key = key * (anim->key_count - 1);
+  frame = key / (anim->frame_count - 1);
+  frame = NuFmax(frame, 0.0f);
+  if (frame >= anim->key_count) {
+    frame = (f32)(anim->key_count - 1);
+  }
+  out = buffer->animation_values;
+  whole = (i32)frame;
+  fraction = frame - (f32)whole;
+  quarter = whole & 3;
+  curve_types = anim->curve_types;
+  scale_min = anim->scale_min;
+  stride = anim->key_stride;
+  constants = (u16 *)anim->constants - 16;
+  keys = anim->keys + whole / 4 * stride;
+  count = joint_count;
+  if (anim->node_count < count) {
+    count = anim->node_count;
+  }
+  end_flags = node_flags + first_joint;
+  joint_flags = buffer->joint_flags + first_joint;
+  if (first_joint != 0) {
+    root = 0;
+  }
+  for (; node_flags < end_flags; ++node_flags) {
+    flags = *node_flags;
+    for (group = 0; group < 3; ++group) {
+      if ((flags & CurveGroupMasks[group]) == 0) {
+        out += 4;
+        curve_types += 3;
+      } else {
+        for (i = 0; i < 3; ++i) {
+          type = *curve_types++;
+          if (type < 16) {
+            keys += KeyStructSizes[type];
+            ++scale_min;
+          }
+        }
+        out += 4;
+      }
+    }
+  }
+  end_flags += count;
+  for (; node_flags < end_flags; ++node_flags) {
+    flags = *node_flags;
+    *joint_flags++ |= flags;
+    for (group = 0; group < 3; ++group) {
+      if ((flags & CurveGroupMasks[group]) == 0) {
+        if (group == 0) {
+          out[0] *= inverse_blend;
+          out[1] *= inverse_blend;
+          out[2] *= inverse_blend;
+          curve_types += 3;
+          if (root != 0) {
+            root[0] = root[1] = root[2] = 0.0f;
+            root = 0;
+          }
+        } else if (group == 1) {
+          __m128 rotation;
+          __m128 squared;
+          out[0] *= inverse_blend;
+          out[1] *= inverse_blend;
+          out[2] *= inverse_blend;
+          out[3] = inverse_blend * out[3] + blend;
+          curve_types += 3;
+          rotation = _mm_load_ps(out);
+          squared = _mm_mul_ps(rotation, rotation);
+          squared = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0x4e), squared);
+          squared = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0xb1), squared);
+          squared = _mm_div_ss(_mm_load_ps((f32 *)&vumtx_identity),
+                               _mm_sqrt_ss(squared));
+          _mm_store_ps(
+              out, _mm_mul_ps(_mm_shuffle_ps(squared, squared, 0), rotation));
+        } else {
+          out[0] = out[0] * inverse_blend + blend;
+          out[1] = out[1] * inverse_blend + blend;
+          out[2] = out[2] * inverse_blend + blend;
+          curve_types += 3;
+        }
+        out += 4;
+      } else if (group == 1) {
+        __declspec(align(16)) f32 second[4];
+        __declspec(align(16)) f32 first[4];
+        __declspec(align(16)) NUQUAT sampled;
+        __m128 result;
+        __m128 squared;
+        for (i = 0; i < 3; ++i) {
+          type = *curve_types++;
+          switch (type) {
+          case 6:
+            FUN_0070c110(keys, quarter, stride, (f32 *)scale_min, &first[i],
+                         &second[i]);
+            keys += 4;
+            ++scale_min;
+            break;
+          case 7:
+            CalcValue1648Get2Values((char *)keys, quarter, stride, scale_min,
+                                    &first[i], &second[i]);
+            keys += 8;
+            ++scale_min;
+            break;
+          default:
+            second[i] = first[i] =
+                (f32)constants[type] * anim->scale + anim->minimum;
+            break;
+          }
+        }
+        first[3] = NuFsqrt(1.0f - (first[0] * first[0] + first[1] * first[1] +
+                                   first[2] * first[2]));
+        second[3] =
+            NuFsqrt(1.0f - (second[0] * second[0] + second[1] * second[1] +
+                            second[2] * second[2]));
+        NuQuatHarmonize((NUQUAT *)first, (NUQUAT *)second);
+        result = _mm_add_ps(
+            _mm_mul_ps(_mm_sub_ps(_mm_load_ps(second), _mm_load_ps(first)),
+                       _mm_set1_ps(fraction)),
+            _mm_load_ps(first));
+        squared = _mm_mul_ps(result, result);
+        squared = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0x4e), squared);
+        squared = _mm_add_ps(_mm_shuffle_ps(squared, squared, 0xb1), squared);
+        squared = _mm_div_ss(_mm_load_ps((f32 *)&vumtx_identity),
+                             _mm_sqrt_ss(squared));
+        _mm_store_ps(&sampled.x,
+                     _mm_mul_ps(_mm_shuffle_ps(squared, squared, 0), result));
+        FUN_0068a430((NUQUAT *)out, (NUQUAT *)out, &sampled, blend);
+        out += 4;
+      } else {
+        for (i = 0; i < 3; ++i) {
+          f32 value;
+          f32 delta;
+          type = *curve_types++;
+          if (type == 6) {
+            value = FUN_0070bf70((char *)keys, quarter, stride, fraction,
+                                 scale_min);
+            keys += 4;
+            ++scale_min;
+          } else if (type == 7) {
+            value = FUN_0070bd00((char *)keys, quarter, stride, fraction,
+                                 scale_min);
+            keys += 8;
+            ++scale_min;
+          } else {
+            value = (f32)constants[type] * anim->scale + anim->minimum;
+          }
+          delta = value - *out;
+          if (root != 0) {
+            if (i == 0) {
+              root[0] = value;
+            } else if (i == 1) {
+              root[1] = value;
+            } else {
+              root[2] = -value;
+              root = 0;
+            }
+          }
+          *out = delta * blend + *out;
+          ++out;
+        }
+        ++out;
+      }
+    }
+  }
+  return 0;
+}
+
+// Blend variant of the quaternion player (saga-pc
+// ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat) with the original's extra
+// arguments: `root` is a whole joint (0x30 B) that receives the first joint's
+// sampled pose, and `object` holds the joint capacity at +0x168.
+// STUB: LEGOBATMAN 0x0070d1e0
 i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
-                 f32 blend, i32 joint_count, i32 first_joint, f32 *root);
+                 f32 blend, i32 joint_count, i32 first_joint, f32 *root,
+                 void *object) {
+  f32 inverse_blend = 1.0f - blend;
+  __declspec(align(16)) NUQUAT identity = {0.0f, 0.0f, 0.0f, 1.0f};
+  f32 *root_start = root;
+  u8 *node_flags = anim->node_flags;
+  f32 *out;
+  i32 whole;
+  i32 quarter;
+  f32 fraction;
+  i32 stride;
+  u8 *keys;
+  u16 *constants;
+  ANI3_SCALEMIN *scale_min;
+  u16 *curve_types;
+  i32 count;
+  u8 *end_flags;
+  u8 *joint_flags;
+  i32 group;
+  i32 i;
+  u8 flags;
+  u16 type;
+
+  frame = frame - (f32)anim->first_frame;
+  frame = frame * (anim->key_count - 1);
+  if (anim->frame_count > 1) {
+    frame = frame / (anim->frame_count - 1);
+  }
+  frame = NuFmax(frame, 0.0f);
+  if (frame >= anim->key_count) {
+    frame = (f32)(anim->key_count - 1);
+  }
+  out = buffer->animation_values;
+  whole = (i32)frame;
+  fraction = frame - (f32)whole;
+  quarter = whole & 3;
+  curve_types = anim->curve_types;
+  scale_min = anim->scale_min;
+  stride = anim->key_stride;
+  constants = (u16 *)anim->constants - 16;
+  keys = anim->keys + whole / 4 * stride;
+  count = joint_count;
+  if (first_joint + count > *(i32 *)((char *)object + 0x168)) {
+    count = *(i32 *)((char *)object + 0x168) - first_joint;
+  }
+  if (anim->node_count < count) {
+    count = anim->node_count;
+  }
+  joint_flags = buffer->joint_flags + first_joint;
+  end_flags = node_flags + first_joint;
+  if (first_joint != 0) {
+    root = 0;
+  } else if (root != 0) {
+    f32 zero = 0.0f;
+    f32 one = 1.0f;
+    root[2] = zero;
+    root[1] = zero;
+    root[0] = zero;
+    root[6] = zero;
+    root[5] = zero;
+    root[4] = zero;
+    root[7] = one;
+    root[10] = one;
+    root[9] = one;
+    root[8] = one;
+  }
+  if (node_flags < end_flags) {
+    out += (end_flags - node_flags) * 12;
+    for (; node_flags < end_flags; ++node_flags) {
+      flags = *node_flags;
+      for (group = 0; group < 3; ++group) {
+        if ((flags & CurveGroupMasks[group]) == 0) {
+          curve_types += 3;
+        } else {
+          for (i = 0; i < 3; ++i) {
+            type = *curve_types++;
+            if (type < 16) {
+              keys += KeyStructSizes[type];
+              ++scale_min;
+            }
+          }
+        }
+      }
+    }
+  }
+  end_flags += count;
+  for (; node_flags < end_flags; ++node_flags) {
+    flags = *node_flags;
+    *joint_flags++ |= flags;
+    for (group = 0; group < 3; ++group) {
+      if ((flags & CurveGroupMasks[group]) == 0) {
+        if (group == 0) {
+          out[0] *= inverse_blend;
+          out[1] *= inverse_blend;
+          out[2] *= inverse_blend;
+        } else if (group == 1) {
+          NUQUAT current = *(NUQUAT *)out;
+          __m128 products;
+          __m128 result;
+          f32 dot;
+          products =
+              _mm_mul_ps(_mm_load_ps(&identity.x), _mm_load_ps(&current.x));
+          products =
+              _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+          _mm_store_ss(
+              &dot,
+              _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products));
+          if (dot < 0.0f) {
+            _mm_store_ps(&identity.x, _mm_sub_ps(_mm_setzero_ps(),
+                                                 _mm_load_ps(&identity.x)));
+          }
+          result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(&identity.x),
+                                                    _mm_load_ps(&current.x)),
+                                         _mm_set1_ps(blend)),
+                              _mm_load_ps(&current.x));
+          products = _mm_mul_ps(result, result);
+          products =
+              _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+          products =
+              _mm_add_ps(_mm_shuffle_ps(products, products, 0xb1), products);
+          products = _mm_div_ss(_mm_load_ps((f32 *)&vumtx_identity),
+                                _mm_sqrt_ss(products));
+          _mm_store_ps(
+              out, _mm_mul_ps(_mm_shuffle_ps(products, products, 0), result));
+        } else {
+          out[0] = out[0] * inverse_blend + blend;
+          out[1] = out[1] * inverse_blend + blend;
+          out[2] = out[2] * inverse_blend + blend;
+        }
+        out += 4;
+        curve_types += 3;
+      } else if (group == 1) {
+        __declspec(align(16)) f32 second[3];
+        __declspec(align(16)) f32 first[3];
+        __declspec(align(16)) NUQUAT first_quat;
+        __declspec(align(16)) NUQUAT second_quat;
+        __declspec(align(16)) NUQUAT sampled;
+        __m128 products;
+        __m128 result;
+        f32 dot;
+        for (i = 0; i < 3; ++i) {
+          type = *curve_types++;
+          switch (type) {
+          case 6:
+            FUN_0070c110(keys, quarter, stride, (f32 *)scale_min, &first[i],
+                         &second[i]);
+            keys += 4;
+            ++scale_min;
+            break;
+          case 7:
+            CalcValue1648Get2Values((char *)keys, quarter, stride, scale_min,
+                                    &first[i], &second[i]);
+            keys += 8;
+            ++scale_min;
+            break;
+          default:
+            second[i] = first[i] =
+                (f32)constants[type] * anim->scale + anim->minimum;
+            break;
+          }
+        }
+        NuEulerToQuatUnk(&first_quat, (i32)(first[0] * (f64)10430.378f),
+                         (i32)(first[1] * (f64)10430.378f),
+                         (i32)(first[2] * (f64)10430.378f));
+        NuEulerToQuatUnk(&second_quat, (i32)(second[0] * (f64)10430.378f),
+                         (i32)(second[1] * (f64)10430.378f),
+                         (i32)(second[2] * (f64)10430.378f));
+        products =
+            _mm_mul_ps(_mm_load_ps(&first_quat.x), _mm_load_ps(&second_quat.x));
+        products =
+            _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+        _mm_store_ss(&dot, _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1),
+                                      products));
+        if (dot < 0.0f) {
+          _mm_store_ps(&first_quat.x, _mm_sub_ps(_mm_setzero_ps(),
+                                                 _mm_load_ps(&first_quat.x)));
+        }
+        result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(&first_quat.x),
+                                                  _mm_load_ps(&second_quat.x)),
+                                       _mm_set1_ps(fraction)),
+                            _mm_load_ps(&second_quat.x));
+        products = _mm_mul_ps(result, result);
+        products =
+            _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
+        products =
+            _mm_add_ps(_mm_shuffle_ps(products, products, 0xb1), products);
+        products = _mm_div_ss(_mm_load_ps((f32 *)&vumtx_identity),
+                              _mm_sqrt_ss(products));
+        _mm_store_ps(&sampled.x,
+                     _mm_mul_ps(_mm_shuffle_ps(products, products, 0), result));
+        FUN_0068a430((NUQUAT *)out, (NUQUAT *)out, &sampled, blend);
+        if (root != 0) {
+          *(NUQUAT *)(root + 4) = sampled;
+        }
+        out += 4;
+      } else {
+        for (i = 0; i < 3; ++i) {
+          f32 value;
+          f32 delta;
+          type = *curve_types++;
+          if (type == 6) {
+            value = FUN_0070bf70((char *)keys, quarter, stride, fraction,
+                                 scale_min);
+            keys += 4;
+            ++scale_min;
+          } else if (type == 7) {
+            value = FUN_0070bd00((char *)keys, quarter, stride, fraction,
+                                 scale_min);
+            keys += 8;
+            ++scale_min;
+          } else {
+            value = (f32)constants[type] * anim->scale + anim->minimum;
+          }
+          if (root != 0) {
+            root[group * 4 + i] = value;
+          }
+          delta = value - *out;
+          *out = delta * blend + *out;
+          ++out;
+        }
+        ++out;
+      }
+    }
+    root = 0;
+  }
+  if (root_start != 0) {
+    root_start[2] = -root_start[2];
+  }
+  return 0;
+}
+
 int FUN_0073c990(f32 v);
 
 // STUB: LEGOBATMAN 0x0070d900
 i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
-                 f32 blend, i32 joint_count, i32 first_joint, f32 *root) {
+                 f32 blend, i32 joint_count, i32 first_joint, f32 *root,
+                 void *object) {
   f32 inverse_blend = 1.0f - blend;
   i32 whole;
   i32 quarter;
@@ -747,7 +1417,7 @@ i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
 
   if (buffer->use_quaternions != 0) {
     return FUN_0070d1e0(anim, frame, buffer, blend, joint_count, first_joint,
-                        root);
+                        root, object);
   }
   node_flags = anim->node_flags;
   frame -= (f32)(i32)anim->first_frame;

@@ -56,6 +56,225 @@ void FUN_0064d030(i32 a);
 // FUNCTION: LEGOBATMAN 0x0047e790
 void FUN_0047e790(i32 unused, i32 a) { FUN_0064d030(a); }
 
+struct IconDrawName;
+struct nuhspecial_s;
+void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
+#define FUN_0073c990(e) ((i32)(e))
+extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                            f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                            u8 green, u8 blue, f32 max_width, i32 max_lines,
+                            void *message_box, i32 suppress_draw, u32 alpha);
+
+struct Unk47ea60Name {
+  i16 text;
+};
+struct Unk47ea60Table {
+  char *items; // entries of 0x50 bytes
+};
+
+// GLOBAL: LEGOBATMAN 0x009c6210
+extern i32 g_unk009c6210;
+// GLOBAL: LEGOBATMAN 0x009c61f8
+extern u32 g_unk009c61f8;
+// GLOBAL: LEGOBATMAN 0x009c6214
+extern i32 g_unk009c6214;
+// GLOBAL: LEGOBATMAN 0x009c6218
+extern i32 g_unk009c6218;
+// GLOBAL: LEGOBATMAN 0x00965a14
+extern Unk47ea60Table *g_unk00965a14;
+// GLOBAL: LEGOBATMAN 0x009363bc
+extern i16 g_unk009363bc;
+// GLOBAL: LEGOBATMAN 0x009363c0
+extern i16 g_unk009363c0;
+// GLOBAL: LEGOBATMAN 0x0093dd60
+extern f32 g_unk0093dd60;
+// GLOBAL: LEGOBATMAN 0x00966b58
+extern u8 g_unk00966b58;
+// GLOBAL: LEGOBATMAN 0x00966b5c
+extern u8 g_unk00966b5c;
+// GLOBAL: LEGOBATMAN 0x00ad1a08
+extern u8 g_unk00ad1a08;
+// GLOBAL: LEGOBATMAN 0x00a957f8
+extern char **g_unk00a957f8;
+
+// STUB: LEGOBATMAN 0x0047ea60
+void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
+  i32 i;
+  i32 off;
+  i32 id;
+  u32 mask;
+  f32 x;
+  f32 y;
+  f32 q;
+  f32 r;
+  f32 s;
+  f32 t;
+  f64 a;
+  f32 sc;
+  IconDrawName *name;
+
+  if (!draw)
+    return;
+  switch (stage->state) {
+  case -1:
+  case 0:
+    return;
+  case 1:
+    if (g_unk009c6210 < 0)
+      return;
+    off = 0;
+    for (i = 0; i <= g_unk009c6210; i++) {
+      mask = (1 << i) & g_unk009c61f8;
+      if (mask) {
+        if (g_unk00965a14->items[off + 0x18] == 0x62)
+          id = g_unk009363bc;
+        else
+          id = g_unk009363c0;
+      } else {
+        id = -1;
+      }
+      if (i == g_unk009c6210) {
+        r = stage->timer / stage->duration;
+        q = (1.0 - ((f64)NuSinApprox(0x4000 - FUN_0073c990((f64)r * -32768.0)) +
+                    1.0) *
+                       0.5) *
+            g_unk0093dd60;
+        a = (f64)i / 10.0;
+        x = NuSinApprox(FUN_0073c990(a * 65536.0)) * q;
+        y = NuSinApprox(0x4000 - FUN_0073c990(a * -65536.0)) * q;
+        sc = (f32)((f64)r * (f64)0.2f);
+      } else {
+        a = (f64)i / 10.0;
+        x = NuSinApprox(FUN_0073c990(a * 65536.0)) * g_unk0093dd60;
+        y = NuSinApprox(0x4000 - FUN_0073c990(a * -65536.0)) * g_unk0093dd60;
+        r = 1.0f;
+        sc = 0.2f;
+      }
+      name = mask ? (IconDrawName *)(g_unk00965a14->items + off) : 0;
+      FUN_0061f8f0(id, name, x, y, 0.0f, sc, 0x86, r, r, 1, 0);
+      off += 0x50;
+    }
+    return;
+  case 2:
+    off = 0;
+    for (i = 0; off < 0x320; i++, off += 0x50) {
+      mask = (1 << i) & g_unk009c61f8;
+      if (mask) {
+        if (g_unk00965a14->items[off + 0x18] == 0x62)
+          id = g_unk009363bc;
+        else
+          id = g_unk009363c0;
+      } else {
+        id = -1;
+      }
+      a = (f64)i / 10.0;
+      x = NuSinApprox(FUN_0073c990(a * 65536.0)) * g_unk0093dd60;
+      y = NuSinApprox(0x4000 - FUN_0073c990(a * -65536.0)) * g_unk0093dd60;
+      if (i != g_unk009c6210 || stage->timer < 2.5f) {
+        name = mask ? (IconDrawName *)(g_unk00965a14->items + off) : 0;
+        FUN_0061f8f0(id, name, x, y, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
+      }
+    }
+    off = g_unk009c6210 * 0x50;
+    name = (IconDrawName *)(g_unk00965a14->items + off);
+    id = g_unk009363bc;
+    if (g_unk00965a14->items[off + 0x18] != 0x62)
+      id = g_unk009363c0;
+    if (1.0f > stage->timer) {
+      t = stage->timer;
+      s = (f32)(NuSinApprox(FUN_0073c990(t * 16384.0 + 32768.0) + 0x4000) +
+                1.0);
+      FUN_0061f8f0(id, name, 0.0f, 0.0f, 0.0f, (f32)(t * (f64)0.2f), 0x86, s, s,
+                   1, 0);
+      SmartTextEx(
+          g_unk00a957f8[(*(Unk47ea60Name **)(g_unk00965a14->items +
+                                             g_unk009c6210 * 0x50 + 0x10))
+                            ->text],
+          0.0f, -0.25f, 1.0f, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58, g_unk00966b5c,
+          g_unk00ad1a08, 1.7f, 1, 0, 0, (u16)(s * 128.0));
+      return;
+    }
+    if (2.0f > stage->timer) {
+      FUN_0061f8f0(id, name, 0.0f, 0.0f, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
+      SmartTextEx(
+          g_unk00a957f8[(*(Unk47ea60Name **)(g_unk00965a14->items +
+                                             g_unk009c6210 * 0x50 + 0x10))
+                            ->text],
+          0.0f, -0.25f, 1.0f, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58, g_unk00966b5c,
+          g_unk00ad1a08, 1.7f, 1, 0, 0, 0x80);
+      return;
+    }
+    if (2.5f > stage->timer) {
+      f32 u = stage->timer - 2.0;
+      f32 w = 2.0 * u;
+      f32 px =
+          (NuSinApprox(FUN_0073c990(w * 16384.0 + 32768.0) + 0x4000) + 1.0) *
+          g_unk0093dd60;
+      a = (f64)g_unk009c6210 / 10.0;
+      y = NuSinApprox(0x4000 - FUN_0073c990(a * -65536.0)) * px;
+      x = NuSinApprox(FUN_0073c990(a * 65536.0)) * px;
+      FUN_0061f8f0(id, name, x, y, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
+      u = (f32)(u / 0.375);
+      if (u > 0.0f) {
+        if (!(u <= 1.0f))
+          u = 1.0f;
+      } else {
+        u = 0.0f;
+      }
+      s = (f32)(NuSinApprox(FUN_0073c990((1.0f - u) * 16384.0 + 32768.0) +
+                            0x4000) +
+                1.0);
+      SmartTextEx(
+          g_unk00a957f8[(*(Unk47ea60Name **)(g_unk00965a14->items +
+                                             g_unk009c6210 * 0x50 + 0x10))
+                            ->text],
+          0.0f, -0.25f, 1.0f, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58, g_unk00966b5c,
+          g_unk00ad1a08, 1.7f, 1, 0, 0, (u16)(s * 128.0));
+      if (!g_unk009c6218) {
+        PlaySfx("Char_Icon_Slide", 0);
+        g_unk009c6218 = 1;
+      }
+      return;
+    }
+    a = (f64)g_unk009c6210 / 10.0;
+    x = NuSinApprox(FUN_0073c990(a * 65536.0)) * g_unk0093dd60;
+    y = NuSinApprox(0x4000 - FUN_0073c990(a * -65536.0)) * g_unk0093dd60;
+    r = stage->timer - 2.5;
+    r = r + r;
+    r = 1.0 - NuSinApprox(FUN_0073c990(r * 16384.0 + 49152.0) + 0x4000);
+    r = r * (f64)0.1f + (f64)0.2f;
+    if (!g_unk009c6214) {
+      PlaySfx("Char_Icon_App", 0);
+      g_unk009c6214 = 1;
+    }
+    name = (IconDrawName *)(g_unk00965a14->items + g_unk009c6210 * 0x50);
+    FUN_0061f8f0(id, name, x, y, 0.0f, r, 0x86, 1.0f, 1.0f, 1, 0);
+    return;
+  case 3:
+    off = 0;
+    for (i = 0; off < 0x320; i++, off += 0x50) {
+      mask = (1 << i) & g_unk009c61f8;
+      if (mask) {
+        if (g_unk00965a14->items[off + 0x18] == 0x62)
+          id = g_unk009363bc;
+        else
+          id = g_unk009363c0;
+      } else {
+        id = -1;
+      }
+      r = 1.0f - stage->timer / stage->duration;
+      a = (f64)i / 10.0;
+      x = NuSinApprox(FUN_0073c990(a * 65536.0)) * g_unk0093dd60;
+      y = NuSinApprox(0x4000 - FUN_0073c990(a * -65536.0)) * g_unk0093dd60;
+      name = mask ? (IconDrawName *)(g_unk00965a14->items + off) : 0;
+      FUN_0061f8f0(id, name, x, y, 0.0f, 0.2f, 0x86, r, r, 1, 0);
+    }
+    return;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00481070
 void BonusTime_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
   f32 prev;

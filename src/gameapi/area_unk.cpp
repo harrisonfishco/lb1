@@ -405,6 +405,256 @@ Part8380 *FindPartBySpecial(nuhspecial_s *special) {
   return 0;
 }
 
+struct KpMtx {
+  f32 m[16];
+};
+struct KpPartParams {
+  KpMtx *matrix;            // 0x00
+  u32 pad04;                // 0x04
+  nuvec_s *velocity;        // 0x08
+  u32 pad0c[2];             // 0x0c
+  f32 f14;                  // 0x14
+  f32 f18;                  // 0x18
+  f32 gravity;              // 0x1c
+  u32 pad20;                // 0x20
+  void *special;            // 0x24
+  u32 pad28;                // 0x28
+  u32 flags;                // 0x2c
+  u32 pad30[3];             // 0x30
+  void (*impact)(PART_s *); // 0x3c
+  u32 pad40[4];             // 0x40
+  void (*stop)(PART_s *);   // 0x50
+  u32 pad54;                // 0x54
+  i32 (*draw)(PART_s *);    // 0x58
+  u32 pad5c[(0x9c - 0x5c) / 4];
+  f32 time_step;  // 0x9c
+  u32 pada0;      // 0xa0
+  void *lighting; // 0xa4
+  u32 pada8[(0xd4 - 0xa8) / 4];
+  u8 bd4; // 0xd4
+  u8 padd5;
+  u16 padd6;
+};
+struct KpGameChar {
+  void *make_layer_list; // 0x00
+  u32 pad04[(0xbc - 4) / 4];
+  f32 fbc; // 0xbc
+  u32 pad0c0[(0x144 - 0xc0) / 4];
+  u32 flags144; // 0x144
+  u32 pad148;
+  u32 flags14c; // 0x14c
+  u32 pad150[(0x164 - 0x150) / 4];
+  i32 layer_mask_dead; // 0x164
+};
+struct KpCharData {
+  u32 pad0;
+  u32 model_flags; // 0x04
+  u32 pad08[(0x24 - 8) / 4];
+  KpGameChar *gc; // 0x24
+};
+struct KpRenderPart {
+  u32 pad0;
+  void **specials; // 0x04
+  u32 pad8[3];
+};
+struct KpHierarchy {
+  u32 pad0[0x168 / 4];
+  i32 joint_count; // 0x168
+  u32 pad16c[(0x194 - 0x16c) / 4];
+  KpRenderPart *render_parts; // 0x194
+};
+struct KpModel {
+  u32 pad0;
+  KpHierarchy *hier; // 0x04
+};
+struct KpObj {
+  u32 pad0[2];
+  u32 packet[(0x50 - 8) / 4]; // 0x08
+  KpModel *model;             // 0x50
+  KpCharData *cd;             // 0x54
+  u32 pad58[(0x68 - 0x58) / 4];
+  f32 vx, vy, vz; // 0x68
+  u32 pad74[(0xb8 - 0x74) / 4];
+  KpMtx world; // 0xb8
+  u32 pad0f8[(0x530 - 0xf8) / 4];
+  u32 light_data[1]; // 0x530
+  u32 pad534[(0x9d8 - 0x534) / 4];
+  u16 pad9d8;
+  u8 pad9da;
+  i8 b9db; // 0x9db
+  u32 pad9dc[(0x128c - 0x9dc) / 4];
+  f32 rvx, rvy, rvz; // 0x128c
+  u32 pad1298[(0x1584 - 0x1298) / 4];
+  u32 layers1584; // 0x1584
+};
+
+extern i32 VehicleArea;
+// GLOBAL: LEGOBATMAN 0x00960574
+extern i32 g_unk00960574;
+// GLOBAL: LEGOBATMAN 0x0095ea64
+extern void *g_unk0095ea64;
+// GLOBAL: LEGOBATMAN 0x0095e070
+extern KpPartParams Default_ADDPART;
+// GLOBAL: LEGOBATMAN 0x00ad05d8
+extern u32 ZeroRTL;
+extern "C" {
+void SetKillPartMom(nuvec_s *momentum);
+u32 FUN_004269a0(u32 bits, void *obj);
+void EvalModelAnim(void *model, void *packet, void *world, KpMtx *joints,
+                   void *a, void *b, void *c, u32 layer_mask);
+void NuMtxMul(KpMtx *out, KpMtx *a, KpMtx *b);
+PART_s *AddPart(KpPartParams *params);
+f32 FUN_005f7790(i32 angle);
+}
+u64 Cheats_CheckFlags(u64 flags);
+
+// STUB: LEGOBATMAN 0x005f83e0
+void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
+                  f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
+                  f32 amp, u8 arg28) {
+  u32 layers;
+  nuvec_s momentum;
+  KpPartParams params;
+  KpMtx matrix;
+  KpMtx joints[64];
+  i16 render_indices[32];
+  i32 count;
+  i32 k;
+  KpCharData *cd = obj->cd;
+  if (!(cd->gc->flags144 & 0x40010000)) {
+    layers = FUN_004269a0(cd->gc->layer_mask_dead, obj);
+  } else {
+    layers = obj->layers1584;
+  }
+  if (animation != -1) {
+    layers = 1u << animation;
+  } else if (excluded != -1) {
+    layers &= ~(1u << excluded);
+  }
+  g_unk0095ea64 = obj->cd->gc->make_layer_list;
+  EvalModelAnim(obj->model, obj->packet, &obj->world, joints, 0, 0, 0, layers);
+  count = ((i32 (*)(KpModel *, i16 *, u32))obj->cd->gc->make_layer_list)(
+      obj->model, render_indices, layers);
+  for (k = 0; k < count; k++) {
+    i16 layer = render_indices[k];
+    if (layer == -1) {
+      continue;
+    }
+    if (animation != -1 && layer != animation) {
+      continue;
+    }
+    if (excluded != -1 && layer == excluded) {
+      continue;
+    }
+    KpHierarchy *hier = obj->model->hier;
+    KpRenderPart *rp = &hier->render_parts[layer];
+    if (rp->specials == 0) {
+      continue;
+    }
+    i32 joint;
+    KpMtx *jm = joints;
+    for (joint = 0; joint < hier->joint_count; joint++, jm++) {
+      if (rp->specials[joint] == 0) {
+        continue;
+      }
+      {
+        PART_s *part;
+        if (VehicleArea != 0 && (obj->cd->model_flags & 0x2000) &&
+            obj->cd->gc->fbc > 0.0f) {
+          NuMtxMul(&matrix, jm, &obj->world);
+          SetKillPartMom(&momentum);
+          NuVecScale(&momentum, &momentum, 4.0f);
+          momentum.y += 6.0;
+          params = Default_ADDPART;
+          momentum.x += obj->vx * 0.75;
+          momentum.y += obj->vy * 0.75;
+          momentum.z += obj->vz * 0.75;
+          params.matrix = &matrix;
+          params.velocity = &momentum;
+          params.f14 = 0.4f;
+          params.f18 = 0.4f;
+          params.gravity = -10.0f;
+        } else if (VehicleArea != 0 && (obj->cd->model_flags & 0x2000) &&
+                   (obj->cd->gc->flags14c & 0x2000) &&
+                   obj->b9db == g_unk00960574) {
+          NuMtxMul(&matrix, jm, &obj->world);
+          SetKillPartMom(&momentum);
+          NuVecScale(&momentum, &momentum, 4.0f);
+          momentum.y += 2.0;
+          params = Default_ADDPART;
+          momentum.x += obj->vx * 0.75;
+          momentum.y += obj->vy * 0.75;
+          momentum.z += obj->vz * 0.75;
+          params.matrix = &matrix;
+          params.velocity = &momentum;
+          params.flags = 0x100;
+          params.f14 = 0.4f;
+          params.f18 = 0.4f;
+          params.gravity = -5.0f;
+        } else if (VehicleArea != 0 && (obj->cd->model_flags & 0x2000)) {
+          NuMtxMul(&matrix, jm, &obj->world);
+          SetKillPartMom(&momentum);
+          NuVecScale(&momentum, &momentum, 4.0f);
+          momentum.y += 2.0;
+          params = Default_ADDPART;
+          momentum.x += obj->vx * 0.75;
+          momentum.y += obj->vy * 0.75;
+          momentum.z += obj->vz * 0.75;
+          params.matrix = &matrix;
+          params.velocity = &momentum;
+          params.f14 = 0.4f;
+          params.f18 = 0.4f;
+          params.gravity = -5.0f;
+        } else {
+          SetKillPartMom(&momentum);
+          momentum.y += vertical_scale;
+          if (animation != -1) {
+            momentum.y += 1.0;
+          }
+          if (obj->cd->model_flags & 0x2000) {
+            momentum.x += obj->vx * 0.75;
+            momentum.y += obj->vy * 0.75;
+            momentum.z += obj->vz * 0.75;
+          } else if (use_reset_velocity != 0) {
+            momentum.x += obj->rvx * 0.75;
+            momentum.y += obj->rvy * 0.75;
+            momentum.z += obj->rvz * 0.75;
+          } else if (angle != 0) {
+            momentum.x += FUN_005f7790(*angle) * amp;
+            momentum.z += FUN_005f7790(*angle + 0x4000) * amp;
+          }
+          NuMtxMul(&matrix, jm, &obj->world);
+          params = Default_ADDPART;
+          params.matrix = &matrix;
+          params.velocity = &momentum;
+          params.f14 = 0.1f;
+          params.f18 = 0.1f;
+          params.gravity = -5.0f;
+        }
+        params.special = rp->specials[joint];
+        if (Cheats_CheckFlags(1)) {
+          params.lighting = &ZeroRTL;
+        } else {
+          params.lighting = obj->light_data;
+        }
+        if (mode != 0) {
+          params.flags |= 0x90;
+        } else {
+          params.flags |= 0x480;
+        }
+        params.time_step = FRAMETIME;
+        params.bd4 = arg28;
+        params.stop = PartStop_Flickerer;
+        params.draw = (i32 (*)(PART_s *))FUN_005f7d00;
+        params.impact = FUN_005f7bb0;
+        part = AddPart(&params);
+        if (part != 0) {
+          part->f100 = qrand() * (1.0f / 65535.0f) * 2.0f + 7.0f;
+        }
+      }
+    }
+  }
+}
 // FUNCTION: LEGOBATMAN 0x005fb060
 AREADATA *Area_FindByName(char *name, i32 *indexDest) {
   if (name != 0) {

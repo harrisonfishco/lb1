@@ -326,6 +326,7 @@ Unk7294b0Gen *Unk7294b0Gen::ScalarDelete(u32 flags) {
 }
 
 // SYNTHETIC: LEGOBATMAN 0x007294d0 NuDeferredFilter::`scalar deleting destructor'
+// SYNTHETIC: LEGOBATMAN 0x007294f0 NuPostFilterGen::`scalar deleting destructor'
 
 extern NuMotionAccumFilterGen *motionAccumFilter;
 extern i32 motionBlurAccumActiveThisFrame;

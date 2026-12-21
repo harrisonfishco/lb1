@@ -10,3 +10,105 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_0067abd0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
+
+struct numtl_s;
+
+struct __declspec(align(16)) PointerVec_s {
+  f32 x, y, z, w;
+};
+
+struct PointerPos {
+  f32 x, y, z, w;
+};
+
+struct PointerMtl_s {
+  u8 pad0[0x54];
+  f32 r, g, b;
+};
+
+class DynamicMaterialManager {
+public:
+  static i32 IsDynamicMaterial(numtl_s *mtl);
+};
+
+// GLOBAL: LEGOBATMAN 0x00968de4
+extern i16 g_unk00968de4;
+
+// Slots 0..16 are other virtuals; 17 is GetDisplayAspectRatio.
+class PointerDisplay {
+public:
+  virtual void V0();
+  virtual void V1();
+  virtual void V2();
+  virtual void V3();
+  virtual void V4();
+  virtual void V5();
+  virtual void V6();
+  virtual void V7();
+  virtual void V8();
+  virtual void V9();
+  virtual void V10();
+  virtual void V11();
+  virtual void V12();
+  virtual void V13();
+  virtual void V14();
+  virtual void V15();
+  virtual void V16();
+  virtual f32 GetDisplayAspectRatio() const;
+
+  void Unk005c47e0(PointerVec_s *pos, PointerVec_s *size, u32 colour,
+                   PointerMtl_s *mtl, f32 depth, i32 flag) const;
+  void Unk0067abf0(f32 scale, f32 alpha);
+
+  u8 pad004[0x22c - 4];
+  f32 f22c; // 0x22c
+  u8 pad230[0x888 - 0x230];
+  f32 radius; // 0x888
+  u8 pad88c[0x930 - 0x88c];
+  PointerPos pos; // 0x930
+  u8 pad940[0x958 - 0x940];
+  i32 enabled;           // 0x958
+  PointerMtl_s *mtls[3]; // 0x95c
+  i32 angles[3];         // 0x968
+};
+
+// STUB: LEGOBATMAN 0x0067abf0
+void PointerDisplay::Unk0067abf0(f32 scale, f32 alpha) {
+  if (enabled != 0) {
+    f32 r = radius;
+    PointerVec_s a = (const PointerVec_s &)pos;
+    f64 px = a.x;
+    f64 rd = r;
+    a.x = px - rd / GetDisplayAspectRatio();
+    PointerVec_s b = (const PointerVec_s &)pos;
+    a.y = a.y - radius;
+    a.z = 0.0f;
+    a.w = 0.0f;
+    f32 r2 = radius;
+    b.x = b.x + (f64)r2 / GetDisplayAspectRatio();
+    b.y = radius + b.y;
+    b.z = 1.0f;
+    b.w = 1.0f;
+    u8 base = (u8)(alpha * 255.0);
+    static const f32 tbl[3] = {1.0f, 0.5f, 0.8f};
+    i32 p = (i32)tbl;
+    i32 m = (i32)mtls;
+    f64 sc = scale * 128.0;
+    do {
+      f32 depth = f22c;
+      PointerMtl_s *mtl = *(PointerMtl_s **)m;
+      u8 al = (u8)((i16)(i64)(*(f32 *)p * sc) / g_unk00968de4);
+      u8 r = base, g = base, bl = base;
+      i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
+      if (mtl != 0 && !dyn) {
+        bl = (u8)(base * mtl->r);
+        g = (u8)(base * mtl->g);
+        r = (u8)(base * mtl->b);
+      }
+      Unk005c47e0(&a, &b, ((al << 8 | r) << 8 | g) << 8 | bl, mtl, depth,
+                  *(i32 *)(m + 12));
+      m += 4;
+      p += 4;
+    } while (p < (i32)tbl + 12);
+  }
+}

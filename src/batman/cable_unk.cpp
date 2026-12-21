@@ -192,6 +192,236 @@ void Unk_InlineUser_cable_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
+struct CableDrawVtx {
+  nuvec_s pos;
+  u32 pad0c[3];
+  u32 colour;
+  f32 u, v;
+};
+struct CableDrawSource {
+  u8 pad[0x15b0];
+  u16 w15b0;
+};
+struct CableDrawView {
+  CableDrawSource *source; // 0x00
+  u8 pad04[0x14 - 4];
+  nuvec_s points[16]; // 0x14
+  u8 pad0d4[0x194 - 0xd4];
+  f32 seglen[16];   // 0x194
+  f32 total_length; // 0x1d4
+  f32 f1d8;
+  f32 slack; // 0x1dc
+  f32 f1e0;
+  f32 reach; // 0x1e4
+  u8 pad1e8[0x1f7 - 0x1e8];
+  u8 point_count; // 0x1f7
+  u8 pad1f8[2];
+  u8 flags1fa; // 0x1fa
+  u8 pad1fb;
+};
+struct CableDebrisA {
+  u8 pad[0x50];
+  i32 effect;
+};
+struct CableDebrisC {
+  u8 pad[8];
+  CableDebrisA *a;
+};
+
+// GLOBAL: LEGOBATMAN 0x009c54a8
+extern i32 g_unk009c54a8;
+// GLOBAL: LEGOBATMAN 0x009c54b0
+extern i32 g_unk009c54b0;
+// GLOBAL: LEGOBATMAN 0x0093605c
+extern f32 g_unk0093605c;
+// GLOBAL: LEGOBATMAN 0x00936058
+extern f32 g_unk00936058;
+// GLOBAL: LEGOBATMAN 0x00936018
+extern f32 g_unk00936018;
+// GLOBAL: LEGOBATMAN 0x00936054
+extern f32 g_unk00936054;
+// GLOBAL: LEGOBATMAN 0x00936024
+extern f32 g_unk00936024;
+// GLOBAL: LEGOBATMAN 0x00936134
+extern f32 g_unk00936134;
+// GLOBAL: LEGOBATMAN 0x00936138
+extern f32 g_unk00936138;
+// GLOBAL: LEGOBATMAN 0x0093613c
+extern f32 g_unk0093613c;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 g_unk00a95fe0;
+// GLOBAL: LEGOBATMAN 0x009364fc
+extern u16 g_unk009364fc;
+// GLOBAL: LEGOBATMAN 0x009c57e4
+extern i32 g_unk009c57e4;
+// GLOBAL: LEGOBATMAN 0x00aca5b0
+extern void *g_unk00aca5b0;
+// GLOBAL: LEGOBATMAN 0x00ab05a8
+extern void *g_unk00ab05a8;
+f32 NuFmin(f32 a, f32 b);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 flags);
+i32 NuRndrLine3d(CableDrawVtx *vertices, void *material, void *unused);
+void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
+                nuvec_s *dir, u32 col, f32 endw, f32 len);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+void FUN_005ffa50(nuvec_s *a, nuvec_s *b, f32 amount, void *material, f32 t,
+                  f32 g, f32 spacing, f32 scale);
+void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos, i32 count,
+                                       f32 time, i32 a, i32 b, i32 c);
+f64 ceil(f64);
+
+// STUB: LEGOBATMAN 0x00417720
+void FUN_00417720(void) {
+  CableDrawView *c = (CableDrawView *)g_unk009c44c0;
+  CableDrawVtx vtx[2];
+  nuvec_s step;
+  nuvec_s endpoint;
+  nuvec_s previous;
+  nuvec_s cursor;
+  nuvec_s delta;
+  f32 acc = 0.0f;
+  i32 n;
+
+  g_unk0093605c = g_unk009c54ac;
+  g_unk00936058 = g_unk009c54ac;
+  g_unk009c54a8 = 0;
+  vtx[0].colour = 0xffc8c8c8;
+  vtx[1].colour = 0xffc8c8c8;
+  for (n = 8; n != 0; n--, c++) {
+    f32 reach;
+    f32 y_span;
+    f32 dist;
+    i32 i;
+    f32 ground_start;
+    f32 ground_end;
+    f32 fraction;
+    f32 sf;
+    f32 ef;
+    f32 end_sag;
+    if (!(c->flags1fa & 1))
+      continue;
+    reach = c->total_length * NuFmin(1.0f, c->reach / g_unk00936018);
+    y_span = c->points[c->point_count - 1].y - c->points[0].y;
+    dist = 0.0f;
+    if (c->flags1fa & 4) {
+      c->slack = g_unk00a95fe0 * g_unk00936058 * g_unk0093605c + c->slack;
+      if (c->slack > g_unk00936058)
+        c->slack = g_unk00936058;
+    } else if (c->total_length >= g_unk00936044) {
+      c->slack = acc;
+    } else {
+      fraction = c->total_length / g_unk00936044;
+      if (fraction > 1.0f)
+        fraction = 1.0f;
+      c->slack = (1.0f - fraction) * g_unk00936058;
+    }
+    if (c->slack == 0.0f ||
+        (c->source != 0 && c->source->w15b0 == g_unk009364fc)) {
+      for (i = 0; i < c->point_count - 1; i++) {
+        sf = NuFdiv(dist, c->total_length);
+        vtx[0].pos = c->points[i];
+        vtx[0].pos.y = sf * y_span + c->points[0].y;
+        dist += c->seglen[i];
+        ef = NuFdiv(dist, c->total_length);
+        vtx[1].pos = c->points[i + 1];
+        vtx[1].pos.y = ef * y_span + c->points[0].y;
+        if (g_unk009c54b0 != 0)
+          FUN_005ffa50(&vtx[0].pos, &vtx[1].pos, 1.0f, g_unk00aca5b0, ef, ef,
+                       10.0f, 5.0f);
+        else
+          NuRndrLine3d(vtx, g_unk00ab05a8, 0);
+        if (reach > acc) {
+          f32 d = NuVecDist(&vtx[1].pos, &vtx[0].pos, &delta);
+          f32 len = d;
+          if (d + acc >= reach) {
+            len = (d + acc - reach) / d;
+            NuVecScale(&delta, &delta, len);
+            NuVecAdd(&vtx[1].pos, &vtx[0].pos, &delta);
+          }
+          NuLgtLaser(g_unk009c57e4, 0.02f, g_unk00936134, g_unk00936138,
+                     &vtx[0].pos, &delta, 0xff808040, g_unk0093613c, len);
+        }
+      }
+    } else {
+      f32 scale = c->total_length * g_unk00936054;
+      endpoint = c->points[0];
+      endpoint.y = NuFdiv(dist, c->total_length) * y_span + c->points[0].y;
+      ground_end = GameShadow(0, &endpoint, g_unk00936024, -1);
+      if (ground_end == 2000000.0)
+        ground_end = endpoint.y;
+      for (i = 0; i < c->point_count - 1; i++) {
+        f32 subdiv;
+        f32 step_len;
+        f32 local;
+        ground_start = ground_end;
+        previous = endpoint;
+        fraction = NuFdiv(dist + c->seglen[i], c->total_length);
+        endpoint = c->points[i + 1];
+        endpoint.y = fraction * y_span + c->points[0].y;
+        ground_end = GameShadow(0, &endpoint, g_unk00936024, -1);
+        if (ground_end == 2000000.0)
+          ground_end = endpoint.y;
+        NuVecSub(&step, &endpoint, &previous);
+        subdiv = (f32)ceil(NuFdiv(c->seglen[i], c->total_length) * scale);
+        step_len = NuFdiv(c->seglen[i], subdiv);
+        NuVecScale(&step, &step, NuFdiv(step_len, c->seglen[i]));
+        cursor = previous;
+        for (local = 0.0f; local + step_len * 0.5 < c->seglen[i];
+             local += step_len) {
+          f32 phase;
+          f32 floor_y;
+          vtx[0].pos = cursor;
+          vtx[0].pos.y =
+              cursor.y -
+              NuSinApprox(
+                  (i32)(NuFdiv(dist + local, c->total_length) * 32768.0)) *
+                  c->slack;
+          sf = NuFdiv(local, c->seglen[i]);
+          floor_y = sf * ground_end + (1.0f - sf) * ground_start + 0.05;
+          if (vtx[0].pos.y < floor_y)
+            vtx[0].pos.y = floor_y;
+          NuVecAdd(&cursor, &cursor, &step);
+          vtx[1].pos = cursor;
+          phase = NuFdiv(dist + local + step_len, c->total_length);
+          if (phase > 1.0f)
+            phase = 1.0f;
+          end_sag = NuSinApprox((i32)(phase * 32768.0)) * c->slack;
+          vtx[1].pos.y = cursor.y - end_sag;
+          ef = NuFdiv(local + step_len, c->seglen[i]);
+          floor_y = ef * ground_end + (1.0f - ef) * ground_start + 0.05;
+          if (vtx[1].pos.y < floor_y)
+            vtx[1].pos.y = floor_y;
+          if (g_unk009c54b0 != 0)
+            FUN_005ffa50(&vtx[0].pos, &vtx[1].pos, 1.0f, g_unk00aca5b0, end_sag,
+                         end_sag, 10.0f, 5.0f);
+          else
+            NuRndrLine3d(vtx, g_unk00ab05a8, 0);
+          if (reach > acc) {
+            f32 d = NuVecDist(&vtx[1].pos, &vtx[0].pos, &delta);
+            f32 len = d;
+            if (d + acc >= reach) {
+              len = (d + acc - reach) / d;
+              NuVecScale(&delta, &delta, len);
+              NuVecAdd(&vtx[1].pos, &vtx[0].pos, &delta);
+            }
+            NuLgtLaser(g_unk009c57e4, 0.02f, g_unk00936134, g_unk00936138,
+                       &vtx[0].pos, &delta, 0xff808040, g_unk0093613c, len);
+          }
+          g_unk009c54a8++;
+        }
+        dist += c->seglen[i];
+      }
+      AddVariableShotDebrisEffectTimed1(
+          ((CableDebrisC *)g_unk00960894->p138)->a->effect, &step, 100,
+          g_unk00a95fe0, 0, 0, 0);
+    }
+  }
+}
+
 extern f32 g_cableUnk009c54a4;
 
 // FUNCTION: LEGOBATMAN 0x00418860

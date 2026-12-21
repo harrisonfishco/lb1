@@ -121,11 +121,18 @@ typedef struct ZIPUPPROGRESS_s {
 } ZIPUPPROGRESS;
 
 typedef struct ZIPUPSTATE_s {
-  u8 pad0[0x0c];
+  u16 hook;            // 0x00
+  u16 swirl_a;         // 0x02
+  u16 swirl_b;         // 0x04
+  u16 endpoint;        // 0x06
+  u16 marker;          // 0x08
+  u16 marker_alt;      // 0x0a
   nuvec_s hook_offset; // 0x0c
-  u8 pad18[0x30 - 0x18];
-  u32 flags; // 0x30
-  i16 sfx;   // 0x34
+  u8 pad18[0x28 - 0x18];
+  f32 hook_z; // 0x28
+  f32 hook_y; // 0x2c
+  u32 flags;  // 0x30
+  i16 sfx;    // 0x34
 } ZIPUPSTATE;
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
@@ -536,7 +543,7 @@ void NuMtxRotateZ(numtx_s *m, i32 a);
 void NuMtxRotateX(numtx_s *m, i32 a);
 i32 NuSpecialDrawAtAlpha(void *handle, numtx_s *matrix, f32 alpha);
 
-// STUB: LEGOBATMAN 0x005fedc0
+// FUNCTION: LEGOBATMAN 0x005fedc0
 static void ZipUp_DrawPart(ZipDrawView *z, i32 idx, i32 slot, u16 angle,
                            WORLDINFO_s *world, f32 alpha) {
   numtx_s mtx;
@@ -554,6 +561,158 @@ static void ZipUp_DrawPart(ZipDrawView *z, i32 idx, i32 slot, u16 angle,
   v.z = z->pos[idx].z;
   NuMtxTranslate(&mtx, &v);
   NuSpecialDrawAtAlpha(&world->lev_objs[slot].special, &mtx, alpha);
+}
+
+// GLOBAL: LEGOBATMAN 0x00a96020
+extern f32 g_unk00a96020;
+// GLOBAL: LEGOBATMAN 0x00a96028
+extern f32 g_unk00a96028;
+
+float NuFmod(float a, float b);
+void NuMtxSetRotationX(numtx_s *m, i32 a);
+void NuMtxRotateY(numtx_s *m, i32 a);
+void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
+void EnableShadowMapRendering(i32 enable);
+void ResetShadowMapRendering(void);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+void FloorTarget_Draw(void *world, nuvec_s *position, u16 x_rotation,
+                      u16 z_rotation, f32 alpha, f32 scale, i32 object0,
+                      i32 object1);
+
+// STUB: LEGOBATMAN 0x005fee90
+void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  ZIPUP *zipup;
+  u16 spin;
+  f32 alpha;
+  i32 i;
+  numtx_s mtx;
+  nuvec_s v;
+  nuvec_s sum;
+  if (world == NULL)
+    return;
+  zipup = world->zipups;
+  if (zipup == NULL)
+    return;
+  spin = (u16)(NuFmod(g_unk00a96020, 5.0f) / 5.0 * 65536.0);
+  alpha = NuSinApprox((i32)(i64)(NuFmod(g_unk00a96028, 0.5f) * 2.0 * 65536.0)) *
+              0.2 +
+          0.8;
+  for (i = 0; i < world->zipup_count; i++, zipup++) {
+    ZIPUPSTATE *st;
+    if (!zipup->active || !zipup->visible)
+      continue;
+    st = ZipUp_State;
+    if (zipup->config5) {
+      if (zipup->config4 && st->hook != 0xffff &&
+          world->lev_objs[(i16)st->hook].active != 0) {
+        if (!(st->flags & 1)) {
+          NuMtxSetRotationX(&mtx, zipup->hook_x_rotation);
+          NuMtxRotateY(&mtx, zipup->hook_y_rotation);
+          NuMtxTranslate(&mtx, &zipup->hook_origin);
+          NuSpecialDrawAt(&world->lev_objs[(i16)ZipUp_State->hook].special,
+                          &mtx);
+        } else {
+          v.x = 0.0f;
+          v.y = st->hook_y;
+          v.z = st->hook_z;
+          NuVecRotateY(&v, &v, (u16)zipup->facing_angle);
+          NuVecAdd(&sum, &zipup->lower_position, &v);
+          NuMtxSetTranslation(&mtx, &sum);
+          NuSpecialDrawAt(&world->lev_objs[(i16)ZipUp_State->hook].special,
+                          &mtx);
+          if (zipup->has_upper && ((ZipUp_State)->flags & 1)) {
+            NuVecRotateY(&v, &v, 0x8000);
+            NuVecAdd(&sum, &zipup->upper_position, &v);
+            NuMtxSetTranslation(&mtx, &sum);
+            NuSpecialDrawAt(&world->lev_objs[(i16)ZipUp_State->hook].special,
+                            &mtx);
+          }
+        }
+      }
+      st = ZipUp_State;
+      if (st->sfx == -1) {
+        ZipUp_DrawPart((ZipDrawView *)zipup, 0, (i16)st->swirl_b, spin, world,
+                       alpha);
+        if (zipup->has_upper) {
+          ZipUp_DrawPart((ZipDrawView *)zipup, 2, (i16)(ZipUp_State)->swirl_b,
+                         spin, world, alpha);
+        }
+      }
+      st = ZipUp_State;
+      if ((i16)st->marker == -1 || world->lev_objs[(i16)st->marker].active == 0)
+        continue;
+      if (zipup->lower_b100 != 2) {
+        mtx = zipup->lower_mtx;
+        NuSpecialDrawAt(&world->lev_objs[(i16)st->marker].special, &mtx);
+        if (zipup->lower_b100 == 0) {
+          st = ZipUp_State;
+          if (st->marker_alt != 0xffff &&
+              world->lev_objs[(i16)st->marker_alt].active != 0)
+            NuSpecialDrawAt(&world->lev_objs[(i16)st->marker_alt].special,
+                            &mtx);
+        }
+      }
+      st = ZipUp_State;
+      if (st->flags & 8) {
+        v.x = zipup->lower_mtx.m30;
+        v.y = zipup->lower_mtx.m31 + (f64)0.005f;
+        v.z = zipup->lower_mtx.m32;
+        FloorTarget_Draw(world, &v, 0, 0, 1.0f, 1.0f, -1, -1);
+      }
+      if (!zipup->has_upper)
+        continue;
+      if (zipup->upper_b101 != 2) {
+        mtx = zipup->upper_mtx;
+        NuSpecialDrawAt(&world->lev_objs[(i16)(ZipUp_State)->marker].special,
+                        &mtx);
+        if (zipup->upper_b101 == 0) {
+          st = ZipUp_State;
+          if (st->marker_alt != 0xffff &&
+              world->lev_objs[(i16)st->marker_alt].active != 0)
+            NuSpecialDrawAt(&world->lev_objs[(i16)st->marker_alt].special,
+                            &mtx);
+        }
+      }
+      st = ZipUp_State;
+      if (st->flags & 8) {
+        v.x = zipup->upper_mtx.m30;
+        v.y = zipup->upper_mtx.m31 + (f64)0.005f;
+        v.z = zipup->upper_mtx.m32;
+        FloorTarget_Draw(world, &v, 0, 0, 1.0f, 1.0f, -1, -1);
+      }
+      continue;
+    }
+    if (zipup->config4 && st->hook != 0xffff &&
+        world->lev_objs[(i16)st->hook].active != 0) {
+      EnableShadowMapRendering(0);
+      NuMtxSetRotationX(&mtx, zipup->hook_x_rotation);
+      NuMtxRotateY(&mtx, zipup->hook_y_rotation);
+      NuMtxTranslate(&mtx, &zipup->hook_origin);
+      NuSpecialDrawAt(&world->lev_objs[(i16)ZipUp_State->hook].special, &mtx);
+      ResetShadowMapRendering();
+    }
+    st = ZipUp_State;
+    if ((st->flags & 2) && zipup->config1 && st->endpoint != 0xffff &&
+        world->lev_objs[(i16)st->endpoint].active != 0) {
+      NuMtxSetTranslation(&mtx, &zipup->lower_position);
+      NuSpecialDrawAtAlpha(
+          &world->lev_objs[(i16)(ZipUp_State)->endpoint].special, &mtx, 1.0f);
+      if (zipup->has_upper) {
+        NuMtxSetTranslation(&mtx, &zipup->upper_position);
+        NuSpecialDrawAtAlpha(
+            &world->lev_objs[(i16)(ZipUp_State)->endpoint].special, &mtx, 1.0f);
+      }
+      if (zipup->config2) {
+        i32 slot = (i16)ZipUp_State->swirl_a;
+        ZipUp_DrawPart((ZipDrawView *)zipup, 0, slot, spin, world, alpha);
+        if (zipup->has_upper) {
+          ZipUp_DrawPart((ZipDrawView *)zipup, 2, (i16)(ZipUp_State)->swirl_a,
+                         spin, world, alpha);
+        }
+      }
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005ff4c0

@@ -308,6 +308,43 @@ bool FUN_00702b80(Unk702b80View *a, f32 *v) {
   return false;
 }
 
+// Grid-space transform of v, then clamp each axis to [0.5, extent - 0.51] and
+// shift by -0.5.
+// FUNCTION: LEGOBATMAN 0x00702c60
+void FUN_00702c60(Unk702b80View *a, f32 *v, f32 *out) {
+  const f32 lo = 0.5f;
+  const f64 half = 0.5;
+  const f64 hi = (f64)0.51f;
+  NuVecMtxTransform((nuvec_s *)out, (nuvec_s *)v, (numtx_s *)a->mtx);
+  if (out[0] < lo) {
+    out[0] = lo;
+  } else {
+    f64 t = (f32)a->f8c * a->f80;
+    if (out[0] >= t - half) {
+      out[0] = (f32)(t - hi);
+    }
+  }
+  out[0] = (f32)(out[0] - half);
+  if (out[1] < lo) {
+    out[1] = lo;
+  } else {
+    f64 t = (f32)a->f90 * a->f84;
+    if (out[1] >= t - half) {
+      out[1] = (f32)(t - hi);
+    }
+  }
+  out[1] = (f32)(out[1] - half);
+  if (out[2] < lo) {
+    out[2] = lo;
+  } else {
+    f64 t = (f32)a->f94 * a->f88;
+    if (out[2] >= t - half) {
+      out[2] = (f32)(t - hi);
+    }
+  }
+  out[2] = (f32)(out[2] - half);
+}
+
 // STUB: LEGOBATMAN 0x00702d90
 i32 FUN_00702d90(f32 *p, u32) {
   if (g_unk008510a4 > p[0]) {

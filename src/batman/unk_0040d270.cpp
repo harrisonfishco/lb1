@@ -339,7 +339,7 @@ extern u16 g_unk009363bc;
 extern u16 g_unk009364e8;
 void _AddVariableShotDebrisEffect(i32 a, i32 b, i32 c, i32 d, i32 e);
 
-// STUB: LEGOBATMAN 0x0040eb00
+// FUNCTION: LEGOBATMAN 0x0040eb00
 static void FUN_0040eb00(Unk40eb00Plr *plr, i32 arg) {
   u16 c = plr->chr;
   if (c == g_unk009363bc || c == g_unk009364e8) {
@@ -762,6 +762,285 @@ void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
   AddGameMsg(msg);
 }
 
+// GLOBAL: LEGOBATMAN 0x00935884
+extern i32 g_unk00935884;
+// GLOBAL: LEGOBATMAN 0x00935888
+extern f32 g_unk00935888;
+// GLOBAL: LEGOBATMAN 0x00936e70
+extern char *g_unk00936e70;
+// GLOBAL: LEGOBATMAN 0x00937300
+extern CHEAT_s g_unk00937300;
+// GLOBAL: LEGOBATMAN 0x0095f728
+extern u32 g_unk0095f728;
+// GLOBAL: LEGOBATMAN 0x0095f72c
+extern u32 g_unk0095f72c;
+// GLOBAL: LEGOBATMAN 0x009604e4
+extern i32 g_unk009604e4;
+// GLOBAL: LEGOBATMAN 0x009604f0
+extern i32 g_unk009604f0;
+i32 FUN_00401064(char *obj);
+void FUN_0040101e(WORLDINFO_s *w, char *obj);
+void FUN_004019d3(char *obj);
+void FUN_0040e630(char *p);
+i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
+i32 FUN_005cfd10(char *obj);
+void FUN_005cf760(char *obj, i32 type, i32 sfx);
+void NewBuzzFrames(void *pad, i32 frames, i32 unused);
+i32 FUN_0073c990(f32 v);
+f32 SeekValF(f32 current, f32 target, f32 rate);
+i32 Cheat_IsOn(CHEAT_s *cheat);
+
+#define OB(T, off) (*(T *)(o + (off)))
+
+struct Unk40fc20Msg {
+  char *text;
+  void *pos;
+  u32 pad8;
+  f32 scale;
+  u32 pad10;
+  u8 r, g, b, a;
+  u32 flags;
+  u32 p1c, p20, p24, p28, p2c, p30, p34, p38, p3c, p40, p44, p48;
+  u32 p4c;
+  u8 b4f;
+};
+
+// STUB: LEGOBATMAN 0x0040fc20
+void FUN_0040fc20(char *o) {
+  f32 amp = 1.0f;
+  f32 fx, fy;
+  u8 st;
+  char *p;
+  i32 i;
+  Unk40fc20Msg msg;
+  nuvec_s vec;
+  f32 frame;
+  f32 *anim;
+
+  FUN_0040101e(WorldInfo_CurrentlyActive(), o);
+  st = OB(u8, 0x9db);
+  if (st == 0x50 || st == 0x6c || st == 0x6f) {
+    OB(u32, 0x130c) |= 0x1000000;
+    if (0.25f <= OB(f32, 0x1270)) {
+      FUN_00401064(o);
+      return;
+    }
+    if (!AnimPlaying((ANIMPACKET_s *)(o + 8), OB(i16, 0x9d0), 0, 0))
+      return;
+    p = OB(char *, 0x112c);
+    if (0.0f < *(f32 *)(p + 0x28) && OB(u8, 0x9db) == 0x50) {
+      OB(u8, 0x9db) = 0xff;
+      return;
+    }
+    OB(f32, 0x98c) -= FRAMETIME;
+    if (0.0f > OB(f32, 0x98c))
+      return;
+    if (*(u32 *)(p + 4) & g_unk0095f72c) {
+      if (FUN_00401064(o))
+        return;
+      OB(f32, 0x1270) = 0.0f;
+      OB(u8, 0x9db) = 0xff;
+      return;
+    }
+    if (OB(u8, 0x9db) == 0x6c) {
+      OB(u32, 0x9e4) &= 0xfffffdff;
+      OB(u8, 0x9d9) = 0;
+      OB(u8, 0x9db) = 0x46;
+    } else if (OB(u8, 0x9db) == 0x6f) {
+      OB(u8, 0x9d9) = 0;
+      OB(u8, 0x9db) = 0x44;
+    } else {
+      OB(f32, 0x1270) = 0.0f;
+      OB(u8, 0x9db) = 0xff;
+    }
+    return;
+  }
+  if (st != 0x4d && st != 0x6b && st != 0x6e) {
+    if ((OB(u32, 0x1fc) & 0x80) &&
+        (*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) &
+         0x20000000) &&
+        (p = OB(char *, 0x1148)) != 0 && *(u8 *)(p + 0x189) == 0 &&
+        OB(u8, 0x15c1) > 0 && (OB(u32, 0x1310) & 0x20) && OB(u8, 0x254) != 0 &&
+        0.0f < OB(f32, 0x10f8) && 0.25f <= OB(f32, 0x1270) &&
+        OB(u8, 0x24d) != 0 && FUN_005cfd10(o) &&
+        OB(f32, 0x1270) - FRAMETIME < 0.25 && FUN_00401064(o))
+      OB(u32, 0x130c) |= 0x1000000;
+    return;
+  }
+  if (OB(u8, 0x9d9) != 0) {
+    if (OB(u8, 0x9d9) != 1)
+      goto finish;
+    OB(u32, 0x9e4) &= 0xfffdffff;
+    p = OB(char *, 0x112c);
+    if (g_unk0095f728 & *(u32 *)(p + 8))
+      OB(u8, 0x9d7) = 1;
+    if ((OB(u32, 0x9e4) >> 6) & 1) {
+      if (OB(u8, 0x9d7) == 1 && !(OB(f32, 0x98c) < 0.2)) {
+        FUN_005cf760(o, 0, -1);
+        OB(u32, 0x1310) |= 0x8000;
+        goto finish;
+      }
+      if (0.0f < *(f32 *)(p + 0x28) && 0.3f <= OB(f32, 0x98c) && st == 0x4d) {
+        OB(u8, 0x9db) = 0xff;
+        goto finish;
+      }
+    }
+    anim = 0;
+    if ((*(i32 **)(OB(char *, 0x50) + 0xc))[OB(i16, 0x9d0)] != 0) {
+      anim = AnimPlaying((ANIMPACKET_s *)(o + 8), OB(i16, 0x9d0), 1, 0);
+      if (!anim)
+        goto finish;
+    }
+    OB(f32, 0x98c) = OB(f32, 0x98c) + FRAMETIME;
+    if (OB(f32, 0x998) <= OB(f32, 0x98c)) {
+      if (OB(u8, 0x9db) == 0x4d)
+        OB(u8, 0x9db) = 0xff;
+      st = OB(u8, 0x9db);
+      if (st == 0x6b) {
+        if ((*(i32 **)(OB(char *, 0x50) + 0xc))[0xbb] != 0) {
+          OB(u32, 0x9e4) &= 0xfffffdff;
+          OB(i16, 0x9d0) = 0xbb;
+          OB(u8, 0x9db) = 0x46;
+          OB(u8, 0x9d9) = 0;
+        }
+      } else if (st == 0x6e) {
+        if ((*(i32 **)(OB(char *, 0x50) + 0xc))[0xbb] != 0) {
+          OB(i16, 0x9d0) = 0x88;
+          OB(u8, 0x9db) = 0x44;
+          OB(u8, 0x9d9) = 0;
+        }
+      }
+      goto finish;
+    }
+    if (OB(u8, 0x9e4) & 0x40)
+      return;
+    if ((*(i32 **)(OB(char *, 0x50) + 0xc))[OB(i16, 0x9d0)] != 0) {
+      frame = AnimListFrame(OB(CHARACTERMODEL_s *, 0x50), OB(i16, 0x9d0), 2);
+      if (!anim || !(0.0f < *anim) || frame > *anim)
+        goto finish;
+    }
+    OB(u32, 0x9e4) |= 0x40;
+    OB(u8, 0x1326) = 1;
+    goto finish;
+  }
+  if (st != 0x6e ||
+      (*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x80000)) {
+    if (!(OB(f32, 0x98c) > 0.15f)) {
+      f32 sv = OB(f32, 0x98c) * 6.666666666666667 * 16384.0 + 49152.0;
+      amp = NuSinApprox(FUN_0073c990(sv) + 0x4000);
+    }
+    OB(u32, 0x130c) |= 0x1000000;
+    OB(u32, 0x9e4) |= 0x20000;
+    if (OB(char *, 0x112c) != 0 &&
+        (*(u32 *)(OB(char *, 0x112c) + 8) & g_unk0095f728)) {
+      FUN_0040e630(OB(char *, 0x1148));
+      OB(u32, 0x130c) &= 0xfeffffff;
+      OB(f32, 0x1270) = 0.0f;
+      FUN_005cf760(o, 0, -1);
+      return;
+    }
+  } else if (!(OB(f32, 0x98c) > 0.15f)) {
+    f32 sv = OB(f32, 0x98c) * 6.666666666666667 * 16384.0 + 49152.0;
+    amp = NuSinApprox(FUN_0073c990(sv) + 0x4000);
+  }
+  p = OB(char *, 0x112c);
+  if (!(*(u32 *)(p + 4) & g_unk0095f72c) && 0.3f <= OB(f32, 0x98c)) {
+    if (*(u8 *)(OB(char *, 0x1148) + 0x188) > 0) {
+      FUN_004019d3(o);
+    } else if ((i8)st == g_unk009604e4) {
+      OB(u32, 0x9e4) &= 0xfffffdff;
+      OB(u8, 0x9db) = 0x46;
+    } else if ((i8)st == g_unk009604f0) {
+      OB(u8, 0x9db) = 0x44;
+    } else if (st == 0x4d) {
+      OB(u8, 0x9db) = 0xff;
+    }
+    goto finish;
+  }
+  if ((*(i32 **)(OB(char *, 0x50) + 0xc))[OB(i16, 0x9d0)] != 0 &&
+      !AnimPlaying((ANIMPACKET_s *)(o + 8), OB(i16, 0x9d0), 1, 0))
+    goto tail;
+  OB(f32, 0x98c) = OB(f32, 0x98c) + FRAMETIME;
+  p = OB(char *, 0x112c);
+  fx = *(f32 *)(p + 0x2c) * 1.25;
+  fy = *(f32 *)(p + 0x30) * 1.25;
+  if (fx != 0.0f || fy != 0.0f)
+    OB(u32, 0x9e4) |= 0x200;
+  p = OB(char *, 0x1148);
+  if ((OB(u32, 0x9e4) & 0x200) && !(0.25f > OB(f32, 0x98c))) {
+    for (i = *(i32 *)(p + 0x178) - 1; i >= 0; i--) {
+      if (i < 7)
+        *(nuvec_s *)(OB(char *, 0x1148) + i * 12 + 0xf8) =
+            *(nuvec_s *)(OB(char *, 0x1148) + i * 12 + 0xec);
+    }
+  } else {
+    *(i32 *)(p + 0x178) = 0;
+  }
+  if (!(OB(u32, 0x9e4) & 0x200)) {
+    FUN_0040e670(o);
+  } else {
+    if (0.25f > OB(f32, 0x98c)) {
+      f32 t = OB(f32, 0x98c) * 4.0;
+      fx = fx * t;
+      fy = fy * t;
+    }
+    p = OB(char *, 0x1148);
+    *(f32 *)(p + 0x14c) = SeekValF(*(f32 *)(p + 0x14c), fx, 10.0f);
+    *(f32 *)(p + 0x150) = SeekValF(*(f32 *)(p + 0x150), fy, 10.0f);
+    p = OB(char *, 0x1148);
+    *(f32 *)(p + 0xe0) += *(f32 *)(p + 0x14c) * FRAMETIME;
+    p = OB(char *, 0x1148);
+    *(f32 *)(p + 0xe4) += *(f32 *)(p + 0x150) * FRAMETIME;
+  }
+  p = OB(char *, 0x1148);
+  KeepPointOnScreen((NUVEC *)(p + 0xe0), (NUVEC *)(p + 0x14c));
+  if ((OB(u32, 0x9e4) & 0x200) && !(0.25f > OB(f32, 0x98c))) {
+    p = OB(char *, 0x1148);
+    *(nuvec_s *)(p + 0xec) = *(nuvec_s *)(p + 0xe0);
+    p = OB(char *, 0x1148);
+    if (*(i32 *)(p + 0x178) < 8)
+      *(i32 *)(p + 0x178) += 1;
+  } else {
+    *(i32 *)(OB(char *, 0x1148) + 0x178) = 0;
+  }
+tail:
+  p = OB(char *, 0x1148);
+  if (*(u8 *)(p + 0x188) < 5 ||
+      (Cheat_IsOn(&g_unk00937300) && *(u8 *)(p + 0x188) < 10)) {
+    if (FUN_0040d7a0(WORLD, o, 0) && (OB(u32, 0x1fc) & 0x80)) {
+      NewBuzzFrames(*(void **)OB(char *, 0x112c), 1, 0);
+      GameAudio_PlaySfx(OB(u8, 0x24c) == 1 ? 0x7b : 0x7a, o + 0x80, 0, 0);
+    }
+  }
+  {
+    f32 ramp = 0.25f > OB(f32, 0x98c) ? 1.0f : OB(f32, 0x98c) * 4.0;
+    Unk0040fa30(o, (Unk40fa30Msg *)&msg,
+                (u8)(i32)(ramp * ((g_unk00a96078 * 0.2 + 0.8) * 128.0)),
+                ramp * 0.5 + amp * 0.5);
+  }
+  if (g_unk00935884 != 0) {
+    msg.text = "[ ]";
+    msg.b4f = 0;
+  } else {
+    msg.text = g_unk00936e70;
+    msg.b4f = 4;
+  }
+  msg.scale = g_unk00935888;
+  msg.flags = 0x87;
+  msg.a = (u8)(i32)((0.8 - g_unk00a96078 * 0.2) * 128.0);
+  p = OB(char *, 0x1148);
+  for (i = 0; i < *(u8 *)(p + 0x188); i++) {
+    if (FUN_0040e510((Unk40e510 *)OB(char *, 0x1148), i, (Vec3_40e510 *)&vec)) {
+      msg.pos = &vec;
+      AddGameMsg((Unk40fa30Msg *)&msg);
+    }
+  }
+finish:
+  if (!(OB(u32, 0x9e4) & 0x40) && OB(u8, 0x1326) == 0)
+    OB(u32, 0x130c) |= 0x1000000;
+}
+#undef OB
+
 #define SB_AT(p, o, T) (*(T *)((char *)(p) + (o)))
 
 struct CHEAT_s;
@@ -915,4 +1194,274 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
     }
   }
   return arrived;
+}
+
+// The 8 craft records at 0x9be678 (0x190 bytes each).
+struct Unk410fe0Slot {
+  char *target;
+  u8 type;
+  u8 flag;
+  u16 pad6;
+  Vec3_40e510 v;
+};
+struct Unk410fe0Ent {
+  Unk410fe0Slot slots[17];
+  u32 pad154[4];
+  char *owner;
+  u32 pad168;
+  f32 timer;
+  u32 pad170;
+  i32 f10;
+  u32 pad178[3];
+  i16 f20;
+  i16 f22;
+  u8 count;
+  u8 active;
+  u8 idx;
+  u8 pad18b;
+  u32 pad18c;
+};
+struct Unk410fe0Msg {
+  char *text;
+  char *pos;
+  u32 pad8;
+  f32 scale;
+  f32 f10;
+  u8 r, g, b, a;
+  u32 flags;
+  f32 f1c;
+  u32 pad20[10];
+  u16 w48;
+  u16 w4a;
+  u16 w4c;
+  u8 b4e;
+  u8 b4f;
+};
+
+// GLOBAL: LEGOBATMAN 0x009be678
+extern Unk410fe0Ent g_unk009be678[8];
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern char *g_unk00ab3980;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern char *g_unk00ab3984;
+// GLOBAL: LEGOBATMAN 0x009c3500
+extern f32 g_unk009c3500;
+// GLOBAL: LEGOBATMAN 0x009363e8
+extern u16 g_unk009363e8;
+// GLOBAL: LEGOBATMAN 0x00936438
+extern u16 g_unk00936438;
+// GLOBAL: LEGOBATMAN 0x009363fc
+extern u16 g_unk009363fc;
+// GLOBAL: LEGOBATMAN 0x009ca7cc
+extern i32 g_unk009ca7cc;
+// GLOBAL: LEGOBATMAN 0x009ca80c
+extern i32 g_unk009ca80c;
+// GLOBAL: LEGOBATMAN 0x00935890
+extern f32 g_unk00935890;
+// GLOBAL: LEGOBATMAN 0x00937310
+extern CHEAT_s g_unk00937310;
+// GLOBAL: LEGOBATMAN 0x00ac7460
+extern i32 g_unk00ac7460;
+// GLOBAL: LEGOBATMAN 0x009612e4
+extern f32 g_unk009612e4;
+// GLOBAL: LEGOBATMAN 0x0095f72c
+extern u32 g_unk0095f72c;
+// GLOBAL: LEGOBATMAN 0x009c34fc
+extern i32 g_unk009c34fc;
+// GLOBAL: LEGOBATMAN 0x00ac73a8
+extern i32 g_unk00ac73a8;
+// GLOBAL: LEGOBATMAN 0x009bf2f8
+extern u32 g_unk009bf2f8[];
+// GLOBAL: LEGOBATMAN 0x009bfb38
+extern u32 g_unk009bfb38[];
+// GLOBAL: LEGOBATMAN 0x0093588c
+extern f32 g_unk0093588c;
+// GLOBAL: LEGOBATMAN 0x008510d4
+extern f32 g_unk008510d4;
+// GLOBAL: LEGOBATMAN 0x00960c98
+extern Unk410fe0Msg g_unk00960c98;
+
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+void FUN_005a2f40(char *object);
+void GameCam_HitJudder(void);
+i32 FUN_00401f32(char *obj, f32 *out);
+i32 FUN_00401cbc(char *obj, char *src, f32 amount, i32 a);
+i32 FUN_0040137f(char *obj, f32 amount, char *src);
+void FUN_00401eb0(char *obj);
+i32 FUN_00402685(char *a, char *b, i32 c, i32 d, i32 e, i32 f);
+void FUN_005d5c70(char *a, char *b, i32 c);
+i32 GizmoBlowupBlowup(char *g, i32 a, i32 b, i32 c, char *d, i32 e);
+i32 ParticlesPerSecond(f32 pps, f32 frame_time);
+i32 qrand(void);
+i32 AvailableToPlayer(u32 a, u32 b, u32 c, i32 d, i32 (*e)(void *), i32 f);
+i32 FindGameMsgs(i32 a, i32 b, i32 c, i32 d, void *e, void **f);
+
+// STUB: LEGOBATMAN 0x00410fe0
+void FUN_00410fe0(char *pl) {
+  f32 target;
+  f32 step;
+  f32 pps;
+  f32 pos[3];
+  char *list[512];
+  Unk410fe0Msg msg;
+  Unk410fe0Ent *e;
+  i32 n;
+  i32 cnt;
+  if ((g_unk00ab3980 != 0 && (SB_AT(g_unk00ab3980, 0x9db, u8) == 0x4d ||
+                              SB_AT(g_unk00ab3980, 0x9db, u8) == 0x6b ||
+                              SB_AT(g_unk00ab3980, 0x9db, u8) == 0x6e)) ||
+      (g_unk00ab3984 != 0 && (SB_AT(g_unk00ab3984, 0x9db, u8) == 0x4d ||
+                              SB_AT(g_unk00ab3984, 0x9db, u8) == 0x6b ||
+                              SB_AT(g_unk00ab3984, 0x9db, u8) == 0x6e))) {
+    target = 1.0f;
+  } else {
+    target = 0.0f;
+  }
+  step = FRAMETIME * 3.0;
+  g_unk009c3500 = SeekLinearF(g_unk009c3500, target, step);
+  n = 8;
+  e = g_unk009be678;
+  do {
+    if (e->active) {
+      f32 t;
+      GameAudio_PlaySfx(0x7e, (char *)e + 0xc8, 0, 0);
+      e->timer = t = e->timer + FRAMETIME;
+      if (t >= 2.0f && t > 4.0f) {
+        e->timer = 4.0f;
+      }
+      while (e->slots[e->idx].flag != 0 && e->idx < e->count) {
+        e->idx++;
+      }
+      if (FUN_00401f32((char *)e, pos)) {
+        if (e->idx >= e->count) {
+          char *o;
+          SB_AT(e->owner, 0x1270, f32) = 0.0f;
+          FUN_005a2f40(e->owner);
+          FUN_0040eb00((Unk40eb00Plr *)e->owner, (i32)pos);
+          o = e->owner;
+          if (SB_AT(SB_AT(o, 0x112c, char *), 4, u32) & g_unk0095f72c) {
+            FUN_00401064(o);
+          } else if (SB_AT(SB_AT(o, 0x112c, char *), 0x28, f32) == 0.0f) {
+            u8 c = SB_AT(o, 0x9db, u8);
+            if (c == 0xff ||
+                ((c == 0x46 || c == 0x6b || c == 0x44 || c == 0x6e) &&
+                 c == 0xff)) {
+              if (AnimPlaying((ANIMPACKET_s *)(o + 8), 0x97, 1, 0) &&
+                  SB_AT(SB_AT(SB_AT(e->owner, 0x50, char *), 0xc, char *),
+                        0x260, i32) != 0) {
+                SB_AT(e->owner, 0x9db, u8) = 0x50;
+                SB_AT(e->owner, 0x9d0, u16) = 0x98;
+                SB_AT(e->owner, 0x98c, f32) =
+                    AnimDuration(SB_AT(e->owner, 0x15b0, i16),
+                                 SB_AT(e->owner, 0x9d0, i16), 0.0f, 0.0f, 1);
+              }
+            }
+          }
+          GameAudio_PlaySfx(0x7d, e->owner + 0x80, 0, 0);
+          e->active = 0;
+          e->count = 0;
+          e->owner = 0;
+          e->f20 = 0x1f;
+          e->f22 = 0x20;
+          e->f10 = 0;
+        } else {
+          Unk410fe0Slot sl = e->slots[e->idx];
+          char *tgt = sl.target;
+          u8 type = sl.type;
+          if (type != 3) {
+            FUN_005a2f40(e->owner);
+            GameCam_HitJudder();
+          }
+          e->timer = 0.0f;
+          e->idx++;
+          if (type == 0) {
+            u16 chr = SB_AT(tgt, 0x15b0, u16);
+            u16 ga = g_unk009363e8;
+            i32 gb = g_unk009ca7cc;
+            if (chr == ga && SB_AT(pl, 0x12c, i32) == gb &&
+                SB_AT(tgt, 0x24c, u8) == 0xff) {
+              SB_AT(tgt, 0x140c, u32) |= 2;
+              FUN_00401cbc(tgt, e->owner, g_unk00935890, 0);
+            } else if (chr == ga && SB_AT(tgt, 0x24c, u8) == 0xff) {
+              SB_AT(tgt, 0x140c, u32) |= 1;
+              FUN_00401cbc(tgt, e->owner, g_unk00935890, 0);
+            } else if (SB_AT(pl, 0x12c, i32) == g_unk009ca80c &&
+                       chr == g_unk00936438 &&
+                       (i32)SB_AT(tgt, 0x140c, u32) < 0 &&
+                       SB_AT(tgt, 0x24c, u8) == 0xff &&
+                       (SB_AT(e->owner, 0x1fc, u8) & 0x80)) {
+              SB_AT(tgt, 0x140c, u32) |= 2;
+            } else if (SB_AT(pl, 0x12c, i32) == gb && chr == g_unk009363fc &&
+                       SB_AT(tgt, 0x24c, u8) == 0xff) {
+              SB_AT(tgt, 0x140c, u32) |= 2;
+            } else if (SB_AT(tgt, 0x140c, u32) & 0x80000000) {
+              FUN_00401eb0(tgt);
+            } else if (Cheat_IsOn(&g_unk00937310) ||
+                       (Cheat_IsOn(&g_unk00937350) && e->owner != 0 &&
+                        SB_AT(e->owner, 0x1144, char *) != 0 &&
+                        (SB_AT(SB_AT(e->owner, 0x1144, char *), 0x14, u8) &
+                         1))) {
+              g_unk00ac7460 = 1;
+              FUN_00402685(e->owner, tgt, -1, 0, 0, 1);
+            } else if (Cheat_IsOn(&g_unk00937360) && e->owner != 0 &&
+                       SB_AT(e->owner, 0x1144, char *) != 0 &&
+                       (SB_AT(SB_AT(e->owner, 0x1144, char *), 0x14, u8) &
+                        0x10)) {
+              if (!FUN_0040137f(tgt, g_unk009612e4, e->owner)) {
+                FUN_00402685(e->owner, tgt, 1, 0, 0, 1);
+              }
+            } else {
+              FUN_00402685(e->owner, tgt, 1, 0, 0, 1);
+            }
+          } else if (type == 1) {
+            FUN_005d5c70(pl, tgt, 0);
+          } else if (type == 2) {
+            GizmoBlowupBlowup(tgt, 1, 2, 2, 0, 1);
+          }
+        }
+      }
+    }
+    e++;
+  } while (--n != 0);
+  if (g_unk009c34fc != 0 && g_unk00ac73a8 == 0 &&
+      AvailableToPlayer(0, 0x20000000, 0, -1, 0, 1) &&
+      FindGameMsgs(8, 0, 0, -1, 0, 0) < 3) {
+    char *p = SB_AT(pl, 0x5230, char *);
+    i32 total = SB_AT(pl, 0x5228, i32);
+    i32 i;
+    cnt = 0;
+    for (i = 0; i < total; i++, p += 0x12c) {
+      if ((g_unk009bf2f8[i >> 5] & (1 << (i & 31))) ||
+          (g_unk009bfb38[i >> 5] & (1 << (i & 31)))) {
+        list[cnt++] = p;
+      }
+    }
+    if (cnt > 0) {
+      char *chosen;
+      pps = cnt > 1 ? cnt * 0.5 : 1.0f;
+      if (ParticlesPerSecond(pps, FRAMETIME) > 0) {
+        chosen = list[qrand() % (0xffff / cnt + 1)];
+        if (!FUN_0040d5f0(0, (i32)chosen)) {
+          msg = g_unk00960c98;
+          msg.scale = g_unk00935888;
+          chosen += 0x58;
+          msg.pos = chosen;
+          msg.flags = 0xc007;
+          if (g_unk00935884 != 0) {
+            msg.text = "[  ]";
+            msg.f10 = g_unk0093588c;
+            msg.b4f = 0;
+            msg.flags = 0xc047;
+          } else {
+            msg.text = g_unk00936e70;
+            msg.b4f = 4;
+          }
+          msg.f1c = g_unk008510d4;
+          msg.b4e = 8;
+          msg.a = 0x40;
+          AddGameMsg((Unk40fa30Msg *)&msg);
+        }
+      }
+    }
+  }
 }

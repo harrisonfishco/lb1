@@ -11,6 +11,7 @@
 #include "anim_unk.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
+#include <stdlib.h>
 #include <string.h>
 
 struct PLAYERITEMTYPE_s;
@@ -67,7 +68,7 @@ struct Unk5edb70B {
   u32 f4;
 };
 
-// STUB: LEGOBATMAN 0x005edb70
+// FUNCTION: LEGOBATMAN 0x005edb70
 static u32 PlayerItems_CombineFlags(Unk5edb70A *a, Unk5edb70B *b) {
   u32 r = 0;
   if (a)
@@ -1460,12 +1461,213 @@ u16 GetUnk5f1810(Unk5f1810View *p) {
   return 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x00ac7390
+extern i32 g_unk00ac7390;
+// GLOBAL: LEGOBATMAN 0x00aca00c
+extern i32 (*g_unk00aca00c)(void *, void *);
+// GLOBAL: LEGOBATMAN 0x00aca010
+extern i32 (*g_unk00aca010)(void *, void *);
+// GLOBAL: LEGOBATMAN 0x009604c0
+extern i32 g_unk009604c0;
+// GLOBAL: LEGOBATMAN 0x009604c4
+extern i32 g_unk009604c4;
+// GLOBAL: LEGOBATMAN 0x00960524
+extern i32 g_unk00960524;
+// GLOBAL: LEGOBATMAN 0x00961104
+extern i32 blowup_gizmotype_id;
+struct Unk0063a2f0Slot {
+  char pad0[8];
+  u64 flags;
+};
+// GLOBAL: LEGOBATMAN 0x0094176c
+extern Unk0063a2f0Slot *CInfo;
+i32 RotDiff(u16 current, u16 target);
+i32 TerrainPlatId(void);
+void *FUN_0066e8b0(void *list, nuvec_s *pos, f32 *out_dist, i32 filter, i32 id,
+                   i32 x);
+i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c,
+                         u32 mask);
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern nuvec_s v001;
+
+// STUB: LEGOBATMAN 0x005f1850
+i32 FUN_005f1850(u8 *obj, i32 mask) {
+  nuvec_s delta;
+  nuvec_s origin;
+  nuvec_s dir;
+  nuvec_s diff2;
+  nuvec_s diff;
+  nuvec_s target;
+  u8 kind = 0;
+  u8 *found = 0;
+  u8 *giz;
+  i32 hasB = 0;
+  f32 best;
+  i32 hasA = 0;
+  f32 dist;
+  i32 plat;
+  i32 type;
+  u8 *p;
+  i32 i;
+  NULISTHDR *list = (NULISTHDR *)(obj + 0xb18);
+  NULISTLNK *n = NuListGetHead(list);
+  if (n == 0)
+    goto fail;
+  for (; n != 0; n = NuListGetNext(list, n)) {
+    u64 fl = *(u64 *)(*(u8 **)((u8 *)n + 8) + 0x30);
+    if (fl & (i64)mask) {
+      if (fl & 0x100)
+        hasA = 1;
+      else
+        hasB = 1;
+    }
+  }
+  if (hasA == 0 && hasB == 0)
+    goto fail;
+  NuVecRotateY(&dir, &v001, *(u16 *)(obj + 0x5a));
+  best = 16.0f;
+  if (*(u16 *)(obj + 0xb52) != 0) {
+    p = (u8 *)FUN_0066e8b0(*(void **)((u8 *)WORLD + 0x52f8),
+                           (nuvec_s *)(obj + 0x80), &dist, 1,
+                           *(u16 *)(obj + 0xb52), 0);
+    if (p != 0 && !(p[0x24] & 2) && dist < 16.0f && dist > 0.5476f) {
+      dist =
+          NuVecDistSqr((nuvec_s *)(p + 0x10), (nuvec_s *)(obj + 0x80), &diff);
+      if (dir.z * diff.z + dir.x * diff.x > 0.0) {
+        NuVecSub(&diff2, (nuvec_s *)(p + 0x10), (nuvec_s *)(obj + 0x80));
+        if ((u16)abs(RotDiff(*(u16 *)(obj + 0x5a),
+                             NuAtan2D(diff2.x, diff2.z))) < 0x1555) {
+          best = dist;
+          kind = 3;
+          found = p;
+        }
+      }
+    }
+  }
+  p = (u8 *)Obj;
+  if (g_unk00aca8f8 == 0 && (hasA != 0 || hasB != 0)) {
+    for (i = 0; i < HIGHGAMEOBJECT; i++, p += 0x1648) {
+      i32 c;
+      if (p[0x1430] & 1)
+        continue;
+      if (!(*(u32 *)(p + 0x1fc) & 1) || !(*(u32 *)(p + 0x1fc) & 0x1000))
+        continue;
+      if (p[0x257] != 0)
+        continue;
+      c = (i8)p[0x9db];
+      if (CInfo[c].flags & 0x8000)
+        continue;
+      if (p[0x254] == 0 || p == obj || c == g_unk009604c0 ||
+          c == g_unk00960524 || c == g_unk009604c4)
+        continue;
+      if (*(u32 *)(obj + 0x1f8) & 0x10004)
+        continue;
+      if (!((*(u32 *)(p + 0x1f8) ^ *(u32 *)(obj + 0x1f8)) & 0x10001) &&
+          hasA == 0)
+        continue;
+      if (g_unk00aca00c != 0 && g_unk00aca00c(obj, p) != 0)
+        continue;
+      dist =
+          NuVecDistSqr((nuvec_s *)(p + 0x80), (nuvec_s *)(obj + 0x80), &diff);
+      if (best > dist && dist > 0.5476f &&
+          dir.z * diff.z + dir.x * diff.x > 0.0) {
+        NuVecSub(&diff2, (nuvec_s *)(p + 0x80), (nuvec_s *)(obj + 0x80));
+        if ((u16)abs(RotDiff(*(u16 *)(obj + 0x5a),
+                             NuAtan2D(diff2.x, diff2.z))) < 0x1555) {
+          best = dist;
+          kind = 1;
+          found = p;
+        }
+      }
+    }
+  }
+  giz = *(u8 **)((u8 *)WORLD + 0x2b0c);
+  giz = *(u8 **)giz + blowup_gizmotype_id * 0x14;
+  if (giz != 0 && hasA == 0) {
+    u8 **e = *(u8 ***)(giz + 0xc);
+    for (i = 0; i < *(i32 *)(giz + 4); i++, e += 2) {
+      p = *e;
+      u32 fl = *(u32 *)(p + 0xa0);
+      if ((fl & 1) || !(fl & 0x4000) || !(fl & 0x800000) || (fl & 0x20000000) ||
+          !(fl & 0x8000))
+        continue;
+      if (g_unk00ac7390 == 0 && *(u16 *)(p + 0xa8) != 0)
+        continue;
+      if (g_unk00aca010 != 0 && g_unk00aca010(obj, p) != 0)
+        continue;
+      if ((p[0xa4] & 0x42) &&
+          !(PlayerItems_GetAllCarriedItemFlags((GameObject_s *)obj) & 0x800000))
+        continue;
+      if (!(*(u32 *)(*(u8 **)(p + 0xb0) + 0x7c) & 0x8080) || hasB == 0)
+        continue;
+      dist =
+          NuVecDistSqr((nuvec_s *)(p + 0x58), (nuvec_s *)(obj + 0x80), &diff);
+      if (best > dist && dist > 0.5476f &&
+          dir.z * diff.z + dir.x * diff.x > 0.0) {
+        NuVecSub(&diff2, (nuvec_s *)(p + 0x58), (nuvec_s *)(obj + 0x80));
+        if ((u16)abs(RotDiff(*(u16 *)(obj + 0x5a),
+                             NuAtan2D(diff2.x, diff2.z))) < 0x1555) {
+          best = dist;
+          kind = 2;
+          found = p;
+        }
+      }
+    }
+  }
+  if (kind == 3) {
+    target.x = *(f32 *)(found + 0x10);
+    target.y = *(f32 *)(found + 0x14);
+    target.z = *(f32 *)(found + 0x18);
+    plat = -1;
+    type = 3;
+    if (found[0x24] & 1)
+      goto accept;
+  } else if (kind == 1) {
+    target.x = *(f32 *)(found + 0x80);
+    plat = -1;
+    type = 1;
+    target.y = (*(f32 *)(found + 0x194) + *(f32 *)(found + 0x84)) * 0.5;
+    target.z = *(f32 *)(found + 0x88);
+    if (*(u32 *)(found + 0x1414) & 0x2000000)
+      goto accept;
+  } else if (kind == 2) {
+    target.x = *(f32 *)(found + 0x58);
+    target.y = *(f32 *)(found + 0x5c);
+    target.z = *(f32 *)(found + 0x60);
+    plat = *(i16 *)(found + 0x10e);
+    type = 2;
+    if (found[0x123] & 1)
+      goto accept;
+  } else {
+    goto fail;
+  }
+  origin.x = *(f32 *)(obj + 0x80);
+  origin.y = (*(f32 *)(obj + 0x194) + *(f32 *)(obj + 0x84)) * 0.5;
+  origin.z = *(f32 *)(obj + 0x88);
+  NuVecSub(&delta, &target, &origin);
+  if (NewRayCastScaleYMask(&origin, &delta, 0.0f, 1.0f, 0, 0x1f) != 0) {
+    if (plat == -1 || TerrainPlatId() != plat)
+      goto fail;
+  }
+  if (type == -1)
+    goto fail;
+accept:
+  *(u8 **)(obj + 0xb24) = found;
+  obj[0xb28] = (u8)type;
+  return 1;
+fail:
+  *(u8 **)(obj + 0xb24) = 0;
+  obj[0xb28] = 0;
+  return 0;
+}
+
 struct Unk5f1f20View {
   char pad0[0xa0];
   u32 flags;
 };
 
-// STUB: LEGOBATMAN 0x005f1f20
+// FUNCTION: LEGOBATMAN 0x005f1f20
 static i32 Unk5f1f20(Unk5f1f20View *p) {
   if (p != NULL && !(p->flags & 1) && (p->flags & 0x800000) &&
       (p->flags & 0x4000) && !(p->flags & 0x20000000)) {
@@ -4985,11 +5187,6 @@ struct Unk0063a2f0Obj {
   char pad9dc[3];
   u8 b9df;
 };
-struct Unk0063a2f0Slot {
-  char pad0[8];
-  u64 flags;
-};
-extern Unk0063a2f0Slot *CInfo;
 extern i32 g_unk009604a8;
 
 i32 FUN_004c1bd0(void *);

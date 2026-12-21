@@ -384,3 +384,11 @@ void JobOccRun(JobOccJob *job) {
   }
   Unk006e2090(buffer, ".\\job_occlusion.cpp", 0x124);
 }
+
+// Empty functions at the end of the TU's address neighbourhood.
+#pragma optimize("", on)
+// FUNCTION: LEGOBATMAN 0x007958e0
+void Unk_007958e0() {}
+
+// FUNCTION: LEGOBATMAN 0x007958f0
+void Unk_007958f0() {}

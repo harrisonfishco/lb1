@@ -4741,6 +4741,58 @@ struct CD3DCoreStretch2B {
   void FUN_0052d240(void *texture);
   void FUN_0052d040();
 };
+struct Unk6f8a70Obj {
+  void FUN_006f8a70();
+  char pad0[8];
+  void **pair; // 0x08
+  f32 *data;   // 0x0c
+  char pad10[8];
+  u32 reg; // 0x18
+};
+
+// STUB: LEGOBATMAN 0x006f8a70
+void Unk6f8a70Obj::FUN_006f8a70() {
+  i32 mode = g_unk029dcc24;
+  PCDeviceSetRenderState(0x16, 1);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(7, 0);
+  PCDeviceSetRenderState(0x34, 0);
+  FUN_006e7020(pair);
+  PCDeviceSetPixelShaderConstantsF(reg, data, 1);
+  PCDeviceSetPixelShaderConstantsF(reg + 1, data + 4, 1);
+  ((CD3DCoreStretch2B *)&g_d3dCoreGrab)->FUN_0052d240(g_unk029dcc0c_tex);
+  Unk6f3d80Fx *fx = (Unk6f3d80Fx *)g_unk029dcc0c_tex;
+  u32 f = (fx->flags & 0xfff3ffff) | 0x20000;
+  fx->flags = (f & 0xfc1fffff) | 0x100000;
+  fx = (Unk6f3d80Fx *)g_unk029dcc0c_tex;
+  f = (fx->flags & 0xfffffbff) | 0x300;
+  fx->flags = (f & 0xffffdfff) | 0x1800;
+  Unk6f3d80Tex *tex = (Unk6f3d80Tex *)g_unk029dcc0c_tex;
+  if (tex) {
+    if (g_unk00b09808_pairs[0][0] != tex->sampler[0] ||
+        g_unk00b09808_pairs[0][1] != tex->sampler[1]) {
+      PCGraphicsSetSamplerTuple(0, tex->sampler);
+    }
+    PCDeviceSetTexture(0, *(void **)tex);
+  } else {
+    PCDeviceSetTexture(0, 0);
+  }
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x13, 2);
+  PCDeviceSetRenderState(0x14, 1);
+  PCDeviceSetRenderState(0xab, 1);
+  FUN_006f49e0(mode);
+  ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
+  PCDeviceSetTexture(0, 0);
+  PCDeviceSetRenderState(0x16, 1);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(7, 0);
+  PCDeviceSetRenderState(0x34, 0);
+}
+
 // GLOBAL: LEGOBATMAN 0x009a2344
 extern f32 g_unk009a2344;
 // GLOBAL: LEGOBATMAN 0x0085caec

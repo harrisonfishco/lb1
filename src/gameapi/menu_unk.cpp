@@ -705,6 +705,27 @@ i32 MenuAutosaveBusyCheck(void) {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x006c1050
+i32 FUN_006c1050(void) {
+  if (memcard_autosaveinprogress == 0 && memcard_autosaveneeded == 0) {
+    if (!(g_unk00ad73e8 > 0.0f) && !(g_unk00ad739c > 0.0f)) {
+      if (g_unk00ad72e8 == 0)
+        return 0;
+      switch (g_unk0099e4e0[g_unk00ad69e4[g_unk0099e384].menu].id) {
+      case 1001:
+      case 1007:
+      case 1009:
+      case 1014:
+      case 1015:
+        return 1;
+      default:
+        return 0;
+      }
+    }
+  }
+  return 1;
+}
+
 extern void NuStringTableSetBank(unsigned int value);
 extern void NuStringTableSetFormat(int value);
 extern int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,

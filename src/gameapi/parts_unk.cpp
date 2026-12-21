@@ -570,6 +570,257 @@ void DebrisProcessAllocation(void) {
   }
 }
 
+extern f32 debris_time_increment;
+extern f32 debris_thinning_level;
+extern i32 forced_debris_thinning;
+extern i32 debris_render_group;
+extern i32 debris_detail_level;
+extern u32 debrisseed;
+extern char *g_soundInfo;
+extern u16 g_sfxBits[];
+f32 NuFmin(f32 a, f32 b);
+f32 NuFmax(f32 a, f32 b);
+f32 NuRandFloatSeeded(u32 *seed);
+void FUN_0057b940(i32 *handle);
+void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time,
+                          DEBRIS_INFO *effect, DEBRISKEY *key, i32 finite);
+
+// from saga-pc gameapi/gameliball.cpp DebrisProcessGeneration
+// STUB: LEGOBATMAN 0x0057e960
+void FUN_0057e960(void) {
+  DEBRISKEY *key;
+  DEBRISKEY *next;
+  for (key = (DEBRISKEY *)debris_keystack; key != NULL; key = next) {
+    DEBRIS_INFO *effect;
+    f32 now;
+    f32 pause = 0.0f;
+    f32 interval = 0.0f;
+    f32 volume = 1.0f;
+    f32 thin;
+    f32 dist;
+    f32 sound_range;
+    f32 et;
+    f32 ratio;
+    i32 emission = 0;
+    i32 transitions;
+    i32 handle;
+    i32 i;
+    i32 *sd;
+    next = key->previous;
+    effect = ((DEBRIS_INFO **)debtab)[key->effect_index];
+    now = effect->time_group == 4 ? panelglobaltime : globaltime;
+    if (effect->status == 0) {
+      key->finite = 0;
+    }
+    if (effect->status == 2) {
+      key->finite = 1;
+    }
+    if (key->status == 0) {
+      key->finite = 0;
+    }
+    if (key->status == 2) {
+      key->finite = 1;
+    }
+    if (key->emission_disabled != 0) {
+      continue;
+    }
+    if (Unk_a28c9c_camera == NULL) {
+      dist = 0.0f;
+    } else {
+      dist = NuVecDist(&key->position, Unk_a28c9c_camera, NULL);
+    }
+    key->cutoff_distance = dist;
+    if (key->finite != 0) {
+      if (effect->cut_on > dist ||
+          (effect->clip_extent > 0.0f && effect->clip_extent < dist)) {
+        if (effect->use_explicit_clip_box == 0 && effect->time_group != 4) {
+          key->finite = 0;
+        }
+      }
+      if (debris_render_group != 0 && key->render_group != 0 &&
+          key->render_group != debris_render_group) {
+        key->finite = 0;
+      }
+      if ((debris_detail_level & (i8)key->orientation_flags) == 0) {
+        key->finite = 0;
+      }
+    }
+    if (effect->sound_range_override != 0.0f) {
+      sound_range = effect->sound_range_override;
+    } else if (effect->sound_range != 0.0f) {
+      sound_range = effect->sound_range;
+    } else {
+      sound_range = effect->clip_extent;
+    }
+    if (sound_range > dist) {
+      sd = &effect->sound_data[0];
+      i = 4;
+      do {
+        i32 id = sd[0];
+        if (id != -1 && id != 0x270e && id >= 0 && g_soundInfo != NULL) {
+          i32 sample = (i32)(*(u32 *)(g_soundInfo + id * 0x40 + 4) << 17) >> 17;
+          if ((u32)sample <= 0x63f) {
+            i32 word = sample / 16;
+            if (word < 100) {
+              g_sfxBits[word] |= (u16)(1 << (sample & 0xf));
+            }
+          }
+        }
+        sd += 3;
+      } while (--i != 0);
+      volume = (sound_range - dist) / sound_range;
+    }
+    if (key->process_collision_sound != 0 && key->finite != 0 &&
+        key->cutoff_distance < sound_range) {
+      sd = &effect->sound_data[0];
+      i = 4;
+      do {
+        i32 id = sd[0];
+        if (id != -1 && id != 0x270e && sd[1] == 4) {
+          PlaySfxByIdEx(id, &key->position, volume, 1.0f);
+        }
+        sd += 3;
+      } while (--i != 0);
+    }
+    if (forced_debris_thinning != 0) {
+      thin = debris_thinning_level;
+    } else {
+      thin = NuFmin(effect->thinning, debris_thinning_level);
+    }
+    {
+      f32 freq = (f32)effect->frequency;
+      ratio = 0.0f;
+      if (freq != 0.0f && thin != 0.0f) {
+        ratio = freq / thin;
+      }
+      if (4.0f > ratio) {
+        thin = NuFmax(1.0f, (f32)(thin * 0.25));
+      }
+    }
+    if (key->finite != 0 && key->previous_allocated_chunk_count == 0) {
+      f32 max_particles = (f32)effect->max_particles;
+      f32 q = 0.0f;
+      if (max_particles != 0.0f && thin != 0.0f) {
+        q = max_particles / thin;
+      }
+      DebReAlloc((DsKey *)key, (i32)q);
+    }
+    key->emission_position.x =
+        key->emitter_momentum.x * (now - key->last_update_time);
+    key->emission_position.y =
+        key->emitter_momentum.y * (now - key->last_update_time);
+    key->emission_position.z =
+        key->emitter_momentum.z * (now - key->last_update_time);
+    if (effect->frequency > 0.0) {
+      f32 freq = (f32)effect->frequency;
+      f32 q = 0.0f;
+      if (freq != 0.0f && thin != 0.0f) {
+        q = freq / thin;
+      }
+      if (q != 0.0f) {
+        interval = 1.0f / q;
+      }
+    }
+    et = interval + key->emission_epoch;
+    while (et < now + debris_time_increment && ++emission < 100) {
+      transitions = 0;
+      while (et >= key->emission_end_time && key->emission_time <= et &&
+             ++transitions < 100) {
+        pause = 0.0f;
+        if (key->emission_end_time <= key->emission_time) {
+          key->emission_end_time =
+              NuRandFloatSeeded(&debrisseed) * effect->emission_period_random +
+              (effect->emission_period + key->emission_time);
+          if (key->process_collision_sound != 0 && key->finite != 0 &&
+              sound_range > key->cutoff_distance) {
+            sd = &effect->sound_data[0];
+            i = 4;
+            do {
+              i32 id = sd[0];
+              if (id != -1 && id != 0x270e && sd[1] == 1) {
+                PlaySfxByIdEx(id, &key->position, volume, 1.0f);
+              }
+              sd += 3;
+            } while (--i != 0);
+          }
+        } else {
+          key->previous_emission_time = key->emission_time;
+          pause =
+              NuRandFloatSeeded(&debrisseed) * effect->emission_pause_random +
+              effect->emission_pause;
+          key->emission_time = key->emission_end_time + pause;
+          if (key->finite == 2) {
+            key->finite = 0;
+          }
+          if (key->finite_count > 0) {
+            if (--key->finite_count == 0) {
+              handle = key->allocation_index;
+              FUN_0057b940(&handle);
+              key->process_collision_sound = 0;
+              et = (f32)(et + 99999.0);
+            }
+          }
+          if (key->finite_count < 0) {
+            if (++key->finite_count == 0) {
+              key->status = 0;
+              key->finite = 0;
+            }
+          }
+          if (key->process_collision_sound != 0 && key->finite != 0 &&
+              sound_range > key->cutoff_distance) {
+            sd = &effect->sound_data[0];
+            i = 4;
+            do {
+              i32 id = sd[0];
+              if (id != -1 && id != 0x270e && sd[1] == 2) {
+                PlaySfxByIdEx(id, &key->position, volume, 1.0f);
+              }
+              sd += 3;
+            } while (--i != 0);
+          }
+        }
+      }
+      if (pause > 0.0f) {
+        et = key->emission_time - interval;
+      } else if (key->allocated_chunk_count > 0 && key->finite != 0) {
+        DEBRISPARTICLE *particle =
+            (DEBRISPARTICLE *)key->generator(key, effect, et);
+        if (effect->process_spheres != 0 && emission == 1 && particle != NULL) {
+          DebrisProcessSpheres(particle, et, effect, key, 0);
+        }
+        if (key->process_collision_sound != 0 &&
+            sound_range > key->cutoff_distance) {
+          sd = &effect->sound_data[0];
+          i = 4;
+          do {
+            i32 id = sd[0];
+            if (id != -1 && id != 0x270e && sd[1] == 3) {
+              PlaySfxByIdEx(id, &key->position, volume, 1.0f);
+            }
+            sd += 3;
+          } while (--i != 0);
+        }
+      }
+      key->emission_epoch = et;
+      et += interval;
+    }
+    if (key->finite == 0) {
+      if (key->status != 0 && key->trigger_second == -1 &&
+          key->cutoff_distance >= effect->cut_on &&
+          (effect->clip_extent == 0.0f ||
+           key->cutoff_distance <= effect->clip_extent) &&
+          (debris_render_group == 0 || key->render_group == 0 ||
+           key->render_group == debris_render_group) &&
+          (debris_detail_level & (i8)key->orientation_flags) != 0) {
+        key->finite = 1;
+      }
+      if (key->finite == 0 && key->previous_allocated_chunk_count != 0) {
+        DebReAlloc((DsKey *)key, 0);
+      }
+    }
+  }
+}
+
 struct DebCollEntry {
   i32 key_index;
   i32 flags;

@@ -754,6 +754,69 @@ void PostShadowSelectHandlers(i32 mode);
 void FUN_00692d10(i32 a, void *b);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
+// Cursor-bump placement allocators (16-byte aligned), as in the callers.
+inline void *operator new(size_t sz, char **cur) {
+  u32 p = ((u32)*cur + 15) & ~15;
+  *cur = (char *)(p + sz);
+  return (void *)p;
+}
+inline void *operator new[](size_t sz, char **cur) {
+  u32 p = ((u32)*cur + 15) & ~15;
+  *cur = (char *)(p + sz);
+  return (void *)p;
+}
+
+struct Item00737320 {
+  u8 pad0[0x284];
+  i32 f284;
+  i32 f288;
+  u32 pad28c[(0x2ac - 0x28c) / 4];
+  u32 list[8];
+  i32 count; // 0x2cc
+};
+struct Out00737320 {
+  i32 f0;
+  i32 f4;
+  i32 count;
+  u32 *list;
+  u32 mtx[0x20];
+};
+struct Src00737320 {
+  i32 first;
+};
+// The three callees below are statics of another TU taking (item in eax,
+// out on the stack); not expressible from here.
+void FUN_00707da0(Item00737320 *in, Out00737320 *out);
+void FUN_00707e60(Item00737320 *in, Out00737320 *out);
+void FUN_00707f20(Src00737320 *src, Out00737320 *out);
+void FUN_0072b170(Out00737320 *out, Src00737320 *src, Item00737320 *in);
+
+// STUB: LEGOBATMAN 0x00737320
+Out00737320 *FUN_00737320(Src00737320 *src, Item00737320 *item, char **cursor,
+                          i32 arg) {
+  Out00737320 *out = new (cursor) Out00737320;
+  out->f0 = item->f284;
+  out->f4 = item->f288;
+  out->count = item->count;
+  out->list = new (cursor) u32[item->count];
+  for (i32 i = 0; i < item->count; i++) {
+    out->list[i] = item->list[i];
+  }
+  if (src->first == 0) {
+    if (g_unk00adf718 != 0 && g_unk00adf71c != 0) {
+      FUN_00707e60(item, out);
+      FUN_00707f20(src, out);
+    } else {
+      FUN_0072b170(out, src, item);
+      FUN_00707f20(src, out);
+    }
+  } else {
+    FUN_00707da0(item, out);
+    FUN_00707f20(src, out);
+  }
+  return out;
+}
+
 // FUNCTION: LEGOBATMAN 0x00737410
 void FUN_00737410(ShadowSet00737410 *set) {
   ShadowMtx00737410 axis;
@@ -1524,6 +1587,274 @@ void FUN_00738df0() {
   } while (l != g_dynamicLights + 20);
 }
 
+struct ClipV4 {
+  f32 x, y, z, w;
+};
+struct ClipV3 {
+  f32 x, y, z;
+};
+struct ClipBox00738e60 {
+  ClipV4 mn;
+  ClipV4 mx;
+};
+// GLOBAL: LEGOBATMAN 0x0094c0a4
+extern char g_unk0094c0a4;
+// GLOBAL: LEGOBATMAN 0x0094c09c
+extern i32 g_shadowMethod;
+
+// Local copies of the vec4 min/max statics of unk_007040c0.cpp (register
+// convention only reproduces with a same-TU definition).
+__declspec(noinline) static ClipV4 *ClipVec4Min(ClipV4 *out, const ClipV4 *a,
+                                                const ClipV4 *b) {
+  struct {
+    f32 x, y, z, w;
+  } r;
+  r.w = a->w < b->w ? a->w : b->w;
+  r.z = a->z < b->z ? a->z : b->z;
+  r.y = a->y < b->y ? a->y : b->y;
+  r.x = a->x < b->x ? a->x : b->x;
+  out->x = r.x;
+  out->y = r.y;
+  out->z = r.z;
+  out->w = r.w;
+  return out;
+}
+__declspec(noinline) static ClipV4 *ClipVec4Max(ClipV4 *out, const ClipV4 *a,
+                                                const ClipV4 *b) {
+  struct {
+    f32 x, y, z, w;
+  } r;
+  r.w = a->w > b->w ? a->w : b->w;
+  r.z = a->z > b->z ? a->z : b->z;
+  r.y = a->y > b->y ? a->y : b->y;
+  r.x = a->x > b->x ? a->x : b->x;
+  out->x = r.x;
+  out->y = r.y;
+  out->z = r.z;
+  out->w = r.w;
+  return out;
+}
+
+struct ClipLight738e60 {
+  i32 type;
+  char pad04[0x2e0 - 4];
+  ClipBox00738e60 boxes[1]; // stride 0x2d0
+  char pad300[0x1260 - 0x300];
+  i32 count;
+  int FUN_00738e60(ClipV4 *a, ClipV4 *b);
+  int FUN_00735180(ClipV4 *a, ClipV4 *b);
+  int FUN_00736250(ClipV4 *a, ClipV4 *b);
+};
+class PCFrustumClipSet {
+public:
+  bool TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index);
+};
+
+void NuMtxLookAtD3D(void *m, f32 *from, f32 *to, f32 *up);
+void FUN_00688cf0(void *m, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
+void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
+// GLOBAL: LEGOBATMAN 0x009a2338
+extern f32 g_unk009a2338;
+// GLOBAL: LEGOBATMAN 0x009a233c
+extern f32 g_unk009a233c;
+
+// STUB: LEGOBATMAN 0x00736250
+int ClipLight738e60::FUN_00736250(ClipV4 *a, ClipV4 *b) {
+  __declspec(align(16)) ClipV4 corner[8];
+  ClipV4 tmp;
+  ClipV4 v;
+  ClipV4 mn;
+  ClipV4 mx;
+  NUMTX m100s;
+  NUMTX m140s;
+  char *m100 = (char *)&m100s;
+  char *m140 = (char *)&m140s;
+  i32 best = -1;
+  i32 i = 0;
+  bool refit = false;
+  f32 lo, hi;
+
+  corner[0].x = a->x;
+  corner[0].y = a->y;
+  corner[0].z = a->z;
+  corner[0].w = 1.0f;
+  corner[1].x = a->x;
+  corner[1].y = b->y;
+  corner[1].z = a->z;
+  corner[1].w = 1.0f;
+  corner[2].x = b->x;
+  corner[2].y = b->y;
+  corner[2].z = a->z;
+  corner[2].w = 1.0f;
+  corner[3].x = b->x;
+  corner[3].y = a->y;
+  corner[3].z = a->z;
+  corner[3].w = 1.0f;
+  corner[4].x = a->x;
+  corner[4].y = a->y;
+  corner[4].z = b->z;
+  corner[4].w = 1.0f;
+  corner[5].x = a->x;
+  corner[5].y = b->y;
+  corner[5].z = b->z;
+  corner[5].w = 1.0f;
+  corner[6].x = b->x;
+  corner[6].y = b->y;
+  corner[6].z = b->z;
+  corner[6].w = 1.0f;
+  corner[7].x = b->x;
+  corner[7].y = a->y;
+  corner[7].z = b->z;
+  corner[7].w = 1.0f;
+
+  if (count != 0) {
+    char *it = (char *)this + 0x180;
+    do {
+      mn.x = mn.y = mn.z = mn.w = 3.4028234663852886e+38f;
+      mx.x = mx.y = mx.z = mx.w = -3.4028234663852886e+38f;
+      for (i32 k = 0; k < 8; k++) {
+        NuVecMtxTransform((nuvec_s *)&v, (nuvec_s *)&corner[k], (numtx_s *)it);
+        ClipV4 *r0 = ClipVec4Min(&tmp, &v, &mn);
+        mn = *r0;
+        ClipV4 *r1 = ClipVec4Max(&tmp, &v, &mx);
+        mx = *r1;
+      }
+      mx.z += 20.0;
+      f32 sx = 1.0f / *(f32 *)(it + 0x40);
+      f32 sy = 1.0f / *(f32 *)(it + 0x54);
+      f32 nsx = -sx;
+      lo = mn.x > nsx ? mn.x : nsx;
+      hi = mx.x < sx ? mx.x : sx;
+      f32 wx = hi - lo;
+      f32 loy = mn.y > -sy ? mn.y : -sy;
+      f32 hiy = mx.y < sy ? mx.y : sy;
+      f32 wy = hiy - loy;
+      f32 dim = wx < wy ? wx : wy;
+      if (10.0f > dim) {
+        bool take = best < 0;
+        if (!take) {
+          f32 s0 = *(f32 *)(m140 + 0x00);
+          f32 s1 = *(f32 *)(m140 + 0x14);
+          f32 bm = s0 < s1 ? s0 : s1;
+          take = !(2.0 / bm <= dim);
+        }
+        if (take) {
+          best = i;
+          refit = true;
+          f32 q = -*(f32 *)(it + 0x78) / *(f32 *)(it + 0x68);
+          f32 r = 1.0f / *(f32 *)(it + 0x68);
+          for (i32 k = 0; k < 16; k++) {
+            ((f32 *)m100)[k] = ((f32 *)(it + 0x40))[k];
+          }
+          f32 cx = (lo + hi) * 0.5f;
+          f32 cy = (loy + hiy) * 0.5f;
+          FUN_00688cf0(m140, cx - dim * 0.5f, cx + dim * 0.5f, cy - dim * 0.5f,
+                       cy + dim * 0.5f, q, q + r);
+        }
+      }
+      i++;
+      it += 0x2d0;
+    } while (i != count);
+  }
+
+  if (best == -1) {
+    best = count;
+    count = best + 1;
+    if (count >= 6) {
+      count--;
+      return 0;
+    }
+    char *it = (char *)this + 0x180 + best * 0x2d0;
+    nuvec_s c;
+    c.x = (a->x + b->x) * 0.5f;
+    c.y = (a->y + b->y) * 0.5f;
+    c.z = (a->z + b->z) * 0.5f;
+    f32 *dir = (f32 *)((char *)this + 0x20);
+    nuvec_s eye;
+    eye.x = c.x - dir[0] * 100.0;
+    eye.y = c.y - dir[1] * 100.0;
+    eye.z = c.z - dir[2] * 100.0;
+    nuvec_s up = {0.0f, 0.0f, 0.0f};
+    NuMtxLookAtD3D(it, &eye.x, &c.x, &up.x);
+    mn.x = mn.y = mn.z = mn.w = 3.4028234663852886e+38f;
+    mx.x = mx.y = mx.z = mx.w = -3.4028234663852886e+38f;
+    for (i32 k = 0; k < 8; k++) {
+      NuVecMtxTransform((nuvec_s *)&v, (nuvec_s *)&corner[k], (numtx_s *)it);
+      ClipV4 *r0 = ClipVec4Min(&tmp, &v, &mn);
+      mn = *r0;
+      ClipV4 *r1 = ClipVec4Max(&tmp, &v, &mx);
+      mx = *r1;
+    }
+    mx.z += 20.0;
+    FUN_00688cf0(it + 0x40, mn.x, mx.x, mn.y, mx.y, mn.z, mx.z);
+    NuMtxMulH((numtx_s *)(it + 0x80), (numtx_s *)it, (numtx_s *)(it + 0x40));
+    *g_unk029f3d18 = (u32 *)(((u32)*g_unk029f3d18 + 15) & ~15);
+    ((FrustumSub00736e20 *)it)->FUN_0072b080(g_unk029f3d18, g_unk029ee87c);
+    *(f32 *)(it + 0xc0) = g_unk009a2338;
+    *(f32 *)(it + 0xc4) = g_unk009a233c;
+  } else if (refit) {
+    char *it = (char *)this + 0x180 + best * 0x2d0;
+    for (i32 k = 0; k < 16; k++) {
+      ((f32 *)it)[k] = ((f32 *)m100)[k];
+    }
+    for (i32 k = 0; k < 16; k++) {
+      ((f32 *)(it + 0x40))[k] = ((f32 *)m140)[k];
+    }
+    NuMtxMulH((numtx_s *)(it + 0x80), (numtx_s *)m100, (numtx_s *)m140);
+  }
+  {
+    char *it = (char *)this + 0x180 + best * 0x2d0;
+    ClipV4 *r0 = ClipVec4Min(&tmp, a, (ClipV4 *)(it + 0x160));
+    *(ClipV4 *)(it + 0x160) = *r0;
+    ClipV4 *r1 = ClipVec4Max(&tmp, b, (ClipV4 *)(it + 0x170));
+    *(ClipV4 *)(it + 0x170) = *r1;
+  }
+  return 1 << best;
+}
+
+// STUB: LEGOBATMAN 0x00738e60
+int ClipLight738e60::FUN_00738e60(ClipV4 *a, ClipV4 *b) {
+  i32 i = 0;
+  if (g_unk0094c0a4 == 0 || g_shadowMethod != 2) {
+    return 0;
+  }
+  __declspec(align(16)) ClipV4 mn;
+  ClipV4 mx;
+  ClipVec4Min(&mn, a, b);
+  ClipVec4Max(&mx, a, b);
+  if (type == 1) {
+    return FUN_00735180(&mn, &mx);
+  }
+  if (type == 0 && g_unk00adf718 != 0 && g_unk00adf71c != 0) {
+    return FUN_00736250(&mn, &mx);
+  }
+  i32 mask = 0;
+  if (count != 0) {
+    char *box = (char *)this + 0x2e8;
+    do {
+      if (((PCFrustumClipSet *)this)->TestBox((NUVEC *)&mn, (NUVEC *)&mx, i)) {
+        ClipV4 t0;
+        ClipV4 t1;
+        ClipBox00738e60 *bx = (ClipBox00738e60 *)(box - 8);
+        mask |= 1 << i;
+        ClipV4 *r0 = ClipVec4Min(&t0, &bx->mn, &mn);
+        bx->mn.x = r0->x;
+        bx->mn.y = r0->y;
+        bx->mn.z = r0->z;
+        bx->mn.w = r0->w;
+        ClipV4 *r1 = ClipVec4Max(&t1, &bx->mx, &mx);
+        bx->mx.x = r1->x;
+        bx->mx.y = r1->y;
+        bx->mx.z = r1->z;
+        bx->mx.w = r1->w;
+      }
+      i++;
+      box += 0x2d0;
+    } while (i != count);
+  }
+  return mask;
+}
+
 // FUNCTION: LEGOBATMAN 0x00738fb0
 Unk738fb0 *Unk738fb0::FUN_00738fb0() {
   f0c0 = g_unk008570a4;
@@ -1603,10 +1934,6 @@ void NuMtxGetPerspectiveD3D(numtx_s *m, f32 *fovy, f32 *aspect, f32 *zn,
 extern f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x00856f30
 extern f64 g_unk00856f30;
-// GLOBAL: LEGOBATMAN 0x0094c0a4
-extern char g_unk0094c0a4;
-// GLOBAL: LEGOBATMAN 0x0094c09c
-extern i32 g_shadowMethod;
 
 // STUB: LEGOBATMAN 0x00739020
 void FUN_00739020(Unk73a5e0Light *l, char **cursor, i32 arg, void **arr,
@@ -1830,6 +2157,62 @@ static void FUN_007396f0(Dst007396f0 *self, Src007396f0 *src, char **cursor,
   }
 }
 
+struct M16_00739780 {
+  f32 m[16];
+};
+struct Set00739780 {
+  char pad00[0x124];
+  i32 count;
+  i32 *sets;
+};
+struct Pass00739780 {
+  char pad00[0x20];
+  void *depth[2];
+  void *color[2];
+  void FUN_00739780(Set00739780 *set);
+};
+// GLOBAL: LEGOBATMAN 0x00b109d0
+extern M16_00739780 g_unkb109d0;
+// GLOBAL: LEGOBATMAN 0x029965b0
+extern M16_00739780 g_unk029965b0;
+// GLOBAL: LEGOBATMAN 0x029dcbec
+extern void *g_nutex_029dcbec;
+// GLOBAL: LEGOBATMAN 0x029dcbf0
+extern void *g_nutex_029dcbf0;
+// GLOBAL: LEGOBATMAN 0x009d1020
+extern char g_unk009d1020;
+void FUN_006930d0(char *s);
+void FUN_006f4a80(void *color, void *depth, u32 level);
+void FUN_006ea560(char flag);
+void NuMovieGrabClear(u32 flags, u32 color, f32 z);
+
+// STUB: LEGOBATMAN 0x00739780
+void Pass00739780::FUN_00739780(Set00739780 *set) {
+  M16_00739780 saved_a = g_unkb109d0;
+  M16_00739780 saved_b = g_unk029965b0;
+  g_nutex_029dcbec = 0;
+  g_nutex_029dcbf0 = 0;
+  FUN_006930d0(0);
+  for (i32 i = 0; i < set->count; i++) {
+    FUN_006f4a80(color[i], depth[i], 0);
+    if (g_unk009d1020 == 0) {
+      FUN_006ea560(1);
+    }
+    NuMovieGrabClear(0x300, 0xffffffff, 1.0f);
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 1);
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0x17, 4);
+    FUN_00737410((ShadowSet00737410 *)set->sets[i]);
+    if (g_unk009d1020 == 0) {
+      FUN_006ea560(0);
+    }
+  }
+  PCDeviceSetRenderState(0x34, 0);
+  FUN_006e7280(&saved_a, &saved_b);
+}
+
 // FUNCTION: LEGOBATMAN 0x007398c0
 void *FUN_007398c0(Hdr00737650 *block, int tag) {
   int fixed = 0;
@@ -1852,15 +2235,6 @@ extern int nuspecial_nshadowlights;
 extern void *nuspecial_shadowlights[4];
 extern int nuspecial_shadowLightClipOverrides[4];
 extern int nuspecial_shadowLightHaveClipOverrides;
-struct ClipV4 {
-  f32 x, y, z, w;
-};
-struct ClipV3 {
-  f32 x, y, z;
-};
-struct ClipLight738e60 {
-  int FUN_00738e60(ClipV4 *a, ClipV4 *b);
-};
 
 // STUB: LEGOBATMAN 0x00739910
 extern "C" i32 _NuSpecialClipTestShadowLights(ClipV3 *minimum, ClipV3 *maximum,

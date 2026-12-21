@@ -642,6 +642,230 @@ static i32 FUN_00606520(PickView00606520 *v) {
   return 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x009619f4
+extern i16 g_unk009619f4;
+// GLOBAL: LEGOBATMAN 0x00961a08
+extern i16 g_unk00961a08;
+// GLOBAL: LEGOBATMAN 0x00961a10
+extern i16 g_unk00961a10;
+// GLOBAL: LEGOBATMAN 0x00961a14
+extern i16 g_unk00961a14;
+// GLOBAL: LEGOBATMAN 0x00961a18
+extern i16 g_unk00961a18;
+// GLOBAL: LEGOBATMAN 0x00961a2c
+extern i16 g_unk00961a2c;
+// GLOBAL: LEGOBATMAN 0x00961a30
+extern i16 g_unk00961a30;
+// GLOBAL: LEGOBATMAN 0x00961a38
+extern i16 g_unk00961a38;
+// GLOBAL: LEGOBATMAN 0x00961a3c
+extern i16 g_unk00961a3c;
+
+struct Unk606640Tbl {
+  char pad0[0xc];
+  i32 *tbl; // 0x0c
+};
+struct Unk606640Target {
+  char pad0[0x10];
+  nuvec_s pos; // 0x10
+  char pad1c[0x30 - 0x1c];
+  f32 x30;
+  char pad34[4];
+  f32 z38;
+  char pad3c[0x58 - 0x3c];
+  f32 x58;
+  char pad5c[4];
+  f32 z60;
+  char pad64[0x6f - 0x64];
+  u8 flags6f;
+  char pad70[0x80 - 0x70];
+  f32 x80;
+  char pad84[4];
+  f32 z88;
+  char pad8c[0xa0 - 0x8c];
+  u32 flagsa0;
+  char pada4[0x148 - 0xa4];
+  u8 flags148;
+  char pad149[0x21a - 0x149];
+  u8 flags21a;
+};
+struct nupad_s;
+struct ANIMPACKET_s;
+i32 NuAtan2D(f32 dx, f32 dy);
+
+struct Unk606640View {
+  char pad0[0x50];
+  Unk606640Tbl *p50;
+  char pad54[0x5a - 0x54];
+  u16 angle5a;
+  f32 f5c;
+  char pad60[4];
+  f32 f64;
+  char pad68[0x98c - 0x68];
+  f32 f98c;
+  char pad990[0x998 - 0x990];
+  f32 f998;
+  char pad99c[0x9a8 - 0x99c];
+  Unk606640Target *p9a8;
+  char pad9ac[0x9bc - 0x9ac];
+  Unk606640Target *p9bc;
+  char pad9c0[0x9d0 - 0x9c0];
+  i16 s9d0;
+  char pad9d2[0x9d9 - 0x9d2];
+  u8 f9d9;
+  char pad9da[0x9e1 - 0x9da];
+  i8 f9e1;
+  char pad9e2[2];
+  u32 f9e4;
+  char pad9e8[0x112c - 0x9e8];
+  nupad_s **pad112c;
+  char pad1130[0x15b0 - 0x1130];
+  i16 s15b0;
+};
+
+f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                 f32 end_frame, i32 subtract_blend_out);
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+i32 GameAudio_GetPlrSfxBits(void *object_ptr);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
+
+// STUB: LEGOBATMAN 0x00606640
+void FUN_00606640(Unk606640View *o, Unk606640Target *a, Unk606640Target *b) {
+  i8 m = o->f9e1;
+  switch (m) {
+  case 2:
+    o->s9d0 = g_unk00961a08;
+    o->f98c = 0.0f;
+    o->f9d9 = m;
+    o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+    o->f9e4 = (o->f9e4 & ~0x40) | 0x100000;
+    ResetAnimPacket((ANIMPACKET_s *)((char *)o + 8), -1);
+    if (a) {
+      o->p9a8 = a;
+    } else if (b) {
+      o->p9bc = b;
+    }
+    return;
+  case 3:
+    if (o->p9bc && (o->p9bc->flagsa0 & 0x4000) &&
+        (o->p9bc->flagsa0 & 0x800000)) {
+      i16 s = g_unk00961a18;
+      if ((o->f9e4 & 0x100) && s != -1 && o->p50->tbl[s] != 0) {
+        o->s9d0 = s;
+      } else if (!FUN_00606520((PickView00606520 *)o)) {
+        o->s9d0 = g_unk00961a14;
+      }
+      o->f98c = 0.0f;
+      o->f9d9 = o->f9e1;
+      o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+      o->f9e4 &= ~0x40;
+      o->angle5a = NuAtan2D(o->p9bc->x30 - o->f5c, o->p9bc->z38 - o->f64);
+      return;
+    }
+    break;
+  case 4:
+    if (o->p9bc && (o->p9bc->flags148 & 1) && (o->p9bc->flags21a & 4)) {
+      if (!FUN_00606520((PickView00606520 *)o)) {
+        o->s9d0 = g_unk00961a10;
+      }
+      o->f98c = 0.0f;
+      o->f9d9 = o->f9e1;
+      o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+      o->f9e4 &= ~0x40;
+      o->angle5a = NuAtan2D(o->p9bc->x30 - o->f5c, o->p9bc->z38 - o->f64);
+      return;
+    }
+    break;
+  case 5:
+    if (o->p9bc && (o->p9bc->flagsa0 & 0x4000) &&
+        (o->p9bc->flagsa0 & 0x800000)) {
+      if (!FUN_00606520((PickView00606520 *)o)) {
+        o->s9d0 = g_unk00961a10;
+      }
+      o->f98c = 0.0f;
+      o->f9d9 = o->f9e1;
+      o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+      o->f9e4 &= ~0x40;
+      o->angle5a = NuAtan2D(o->p9bc->x30 - o->f5c, o->p9bc->z38 - o->f64);
+      return;
+    }
+    break;
+  case 6:
+    if (o->p9bc && (o->p9bc->flagsa0 & 0x4000) &&
+        (o->p9bc->flagsa0 & 0x800000)) {
+      if (!FUN_00606520((PickView00606520 *)o)) {
+        o->s9d0 = g_unk00961a10;
+      }
+      o->f98c = 0.0f;
+      o->f9d9 = o->f9e1;
+      o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+      o->f9e4 &= ~0x40;
+      o->angle5a = NuAtan2D(o->p9bc->x58 - o->f5c, o->p9bc->z60 - o->f64);
+      return;
+    }
+    break;
+  case 7:
+  case 8:
+    if (o->p9bc && (o->p9bc->flags6f & 2) && !(o->p9bc->flags6f & 4)) {
+      i16 s1;
+      i16 s2;
+      if (m == 7) {
+        s1 = g_unk00961a2c;
+        s2 = g_unk00961a30;
+      } else {
+        s1 = g_unk00961a38;
+        s2 = g_unk00961a3c;
+      }
+      if (s1 != -1 && o->p50->tbl[s1] != 0) {
+        o->s9d0 = s1;
+        o->f98c = 0.0f;
+        o->f9d9 = m;
+        i32 flag = 1;
+        if (s2 != -1 && o->p50->tbl[s2] != 0) {
+          flag = 0;
+        }
+        o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, flag);
+        o->f9e4 &= ~0x40;
+        GameAudio_PlaySfx(0x70, &o->p9bc->pos, GameAudio_GetPlrSfxBits(o), 0);
+        NewBuzzFrames(*o->pad112c, 2, 0);
+        return;
+      }
+    }
+    break;
+  case 9:
+    if (o->p9a8) {
+      i16 s = g_unk00961a18;
+      if ((o->f9e4 & 0x100) && s != -1 && o->p50->tbl[s] != 0) {
+        o->s9d0 = s;
+      } else if (!FUN_00606520((PickView00606520 *)o)) {
+        o->s9d0 = g_unk009619f4;
+      }
+      o->f98c = 0.0f;
+      o->f9d9 = o->f9e1;
+      o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+      o->f9e4 &= ~0x40;
+      o->angle5a = NuAtan2D(o->p9a8->x80 - o->f5c, o->p9a8->z88 - o->f64);
+      return;
+    }
+    break;
+  case 10:
+    o->f98c = 0.0f;
+    o->f9d9 = m;
+    o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+    o->f9e4 &= ~0x40;
+    return;
+  }
+  o->f9e1 = 1;
+  if (!FUN_00606520((PickView00606520 *)o)) {
+    o->s9d0 = g_unk009619f4;
+  }
+  o->f98c = 0.0f;
+  o->f9d9 = o->f9e1;
+  o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+  o->f9e4 &= ~0x40;
+}
+
 // FUNCTION: LEGOBATMAN 0x00606cf0
 void __fastcall FUN_00606cf0(i32 a, i32 b) {
   if (g_unk00aca6bc == NULL || g_unk00aca6bc(b, a) != 0) {

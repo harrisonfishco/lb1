@@ -868,3 +868,195 @@ static void FUN_0040c990(Unk0040c990Obj *obj) {
   FUN_0040c920((Unk0040c920Obj *)obj);
   GameAudio_PlaySfx(0xac, &obj->pos, 0, 0);
 }
+
+// GLOBAL: LEGOBATMAN 0x0095f730
+extern u32 g_unk0095f730;
+// GLOBAL: LEGOBATMAN 0x0009be5dc
+extern i32 g_unk009be5dc;
+// GLOBAL: LEGOBATMAN 0x00851084
+extern const f32 g_unk00851084;
+// GLOBAL: LEGOBATMAN 0x008510d4
+extern const f32 g_unk008510d4;
+// GLOBAL: LEGOBATMAN 0x008514cc
+extern const f32 g_unk008514cc;
+i32 AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
+void NewBuzzFrames(void *pad, i32 frames, i32 c);
+void Unk_005d52f0(i32 id);
+f32 SeekValF(f32 current, f32 target, f32 rate);
+char *FUN_0040c0d0(char *obj);
+i32 FUN_005cfd10(char *obj);
+i32 NuAtan2D(f32 dx, f32 dy);
+u64 Cheats_CheckFlags(u64 flags);
+i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+void Shard_Collect(void *shard, void *obj);
+void NewRumble(void *pad, f32 strength, i32 frames);
+void KeepPointOnScreen(void *position, void *velocity);
+void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
+                     nuvec_s *target_position, f32 target_scale, u8 red,
+                     u8 green, u8 blue, u32 flags, f32 duration);
+void Unk0040f3a0(i32 mode, i32 *a, i32 *b, i32 *c, char *name);
+char g_unk008514a4[];
+
+// STUB: LEGOBATMAN 0x0040ca00
+void FUN_0040ca00(WORLDINFO_s *world, char *obj) {
+  f32 zero = 0.0f;
+  i32 held = 0;
+  if ((*(u8 *)(obj + 0x1fc) & 0x80) && *(char **)(obj + 0x1144) != 0 &&
+      (*(u8 *)(*(char **)(obj + 0x1144) + 0x14) & 0x80)) {
+    held = 1;
+  }
+  u8 state = *(u8 *)(obj + 0x9db);
+  if (state == 0x53) {
+    GameAudio_PlaySfx(0xb1, (nuvec_s *)(obj + 0x80), 0, 0);
+    i32 anim = *(i16 *)(obj + 0x9d0);
+    if (*(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + anim * 4) != 0 &&
+        !AnimPlaying(obj + 8, anim, 1, 0)) {
+      return;
+    }
+    if (*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f730) {
+      *(f32 *)(obj + 0x98c) = *(f32 *)(obj + 0x98c) + FRAMETIME;
+      f32 t = *(f32 *)(obj + 0x998) - FRAMETIME;
+      *(f32 *)(obj + 0x998) = t;
+      if (zero < t) {
+        return;
+      }
+      if (*(u16 *)(obj + 0x15ac) > 0 &&
+          *(u8 *)(*(char **)(obj + 0x9bc) + 0x5f) <
+              *(u8 *)(*(char **)(obj + 0x9bc) + 0x5e)) {
+        GameAudio_PlaySfx(0xb0, (nuvec_s *)(obj + 0x80), 0, 0);
+        Unk_005d52f0(0x1a3);
+        f32 c = f_851364;
+        *(u16 *)(obj + 0x15ac) -= 1;
+        *(u8 *)(*(char **)(obj + 0x9bc) + 0x5f) += 1;
+        *(f32 *)(obj + 0x998) = c;
+        *(f32 *)(*(char **)(obj + 0x9bc) + 0x74) = g_unk008514cc;
+        NewBuzzFrames(**(void ***)(obj + 0x112c), 1, 0);
+        char *b = *(char **)(obj + 0x9bc);
+        if (*(u8 *)(b + 0x5f) == *(u8 *)(b + 0x5e)) {
+          *(u8 *)(b + 0x63) |= 4;
+          *(f32 *)(*(char **)(obj + 0x9bc) + 0x74) = 0.0f;
+          *(u8 *)(obj + 0x9db) = 0xff;
+          return;
+        }
+        if (*(u16 *)(obj + 0x15ac) != 0) {
+          return;
+        }
+        *(u8 *)(obj + 0x9db) = 0xff;
+        return;
+      }
+      *(u8 *)(obj + 0x9db) = 0xff;
+      return;
+    }
+    f32 t = *(f32 *)(obj + 0x998) - FRAMETIME;
+    *(f32 *)(obj + 0x998) = t;
+    if (zero < t) {
+      return;
+    }
+    *(u8 *)(obj + 0x9db) = 0xff;
+    return;
+  }
+  if (state == 0x52) {
+    if (*(u8 *)(obj + 0x9d9) == 1) {
+      f32 t = *(f32 *)(obj + 0x98c) + FRAMETIME;
+      *(f32 *)(obj + 0x98c) = t;
+      if (t <= g_unk008510d4) {
+        return;
+      }
+      *(f32 *)(obj + 0x98c) = 0.0f;
+      *(u8 *)(obj + 0x9db) = 0xff;
+      *(u8 *)(obj + 0x9d9) = 0;
+      GameAudio_PlaySfx(0xae, (nuvec_s *)(obj + 0x80), 0, 0);
+      return;
+    }
+    if (!(*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f730) &&
+        g_unk00851124 <= *(f32 *)(obj + 0x98c)) {
+      *(f32 *)(obj + 0x98c) = 0.0f;
+      *(u8 *)(obj + 0x9d9) = 1;
+      return;
+    }
+    i32 anim = *(i16 *)(obj + 0x9d0);
+    if (*(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + anim * 4) == 0 ||
+        AnimPlaying(obj + 8, anim, 1, 0)) {
+      *(f32 *)(obj + 0x98c) = *(f32 *)(obj + 0x98c) + FRAMETIME;
+      char *pad = *(char **)(obj + 0x112c);
+      f32 a = *(f32 *)(pad + 0x2c) * 1.25;
+      f32 b = 1.25 * *(f32 *)(pad + 0x30);
+      if (a != 0.0f || b != 0.0f) {
+        *(u32 *)(obj + 0x9e4) |= 0x200;
+      }
+      if (!(*(u32 *)(obj + 0x9e4) & 0x200)) {
+        FUN_0040c920((Unk0040c920Obj *)obj);
+      } else {
+        if (g_unk008510d4 > *(f32 *)(obj + 0x98c)) {
+          f32 u = *(f32 *)(obj + 0x98c) * 4.0;
+          a = a * u;
+          b = b * u;
+        }
+        *(f32 *)(obj + 0x958) =
+            SeekValF(*(f32 *)(obj + 0x958), a, g_unk00851084);
+        f32 r = SeekValF(*(f32 *)(obj + 0x95c), b, g_unk00851084);
+        *(f32 *)(obj + 0x95c) = r;
+        *(f32 *)(obj + 0x94c) += *(f32 *)(obj + 0x958) * FRAMETIME;
+        *(f32 *)(obj + 0x950) += r * FRAMETIME;
+      }
+      char *shard = FUN_0040c0d0((char *)world);
+      if (shard != 0) {
+        f32 dz = *(f32 *)(shard + 0x18) - *(f32 *)(obj + 0x88);
+        f32 dx = *(f32 *)(shard + 0x10) - *(f32 *)(obj + 0x80);
+        *(u16 *)(obj + 0x5a) = NuAtan2D(dx, dz);
+        f32 rate;
+        if (Cheats_CheckFlags(0x80000000) != 0) {
+          rate = g_unk00851084;
+        } else {
+          rate = g_unk00851400;
+        }
+        if (ParticlesPerSecond(rate, FRAMETIME) > 0) {
+          Shard_Collect(shard, obj);
+        } else {
+          *(u8 *)(shard + 0x3c) |= 0x20;
+          NewRumble(**(void ***)(obj + 0x112c),
+                    qrand() * 1.5259021893143654e-05 * 0.25, 0);
+        }
+      }
+    }
+    KeepPointOnScreen(obj + 0x94c, obj + 0x958);
+    if (!(Cheats_CheckFlags(0x80000000) != 0 && g_unk009be5dc != 0)) {
+      i32 ca;
+      i32 cb;
+      i32 cc;
+      Unk0040f3a0(*(i16 *)(obj + 0x15b0), &ca, &cb, &cc, 0);
+      char *msg =
+          (char *)AddGameMessage(g_unk008514a4, (nuvec_s *)(obj + 0x94c), 1.0f,
+                                 0, 0.0f, ca, cb, cc, 0x1080, 0.0f);
+      if (msg != 0 && !(g_unk008510d4 <= *(f32 *)(obj + 0x98c))) {
+        *(u8 *)(msg + 0xf7) = (u8)((i32)(*(f32 *)(obj + 0x98c) * 4.0 * (i32) *
+                                         (u8 *)(msg + 0xf7)));
+      }
+    }
+    if (zero < *(f32 *)(obj + 0x988)) {
+      *(f32 *)(obj + 0x988) = *(f32 *)(obj + 0x988) - FRAMETIME;
+    }
+    GameAudio_PlaySfx(0xad, (nuvec_s *)(obj + 0x80), 0, 0);
+    return;
+  }
+  if (held == 0 || *(u8 *)(obj + 0x24d) == 0 || FUN_005cfd10(obj) == 0) {
+    return;
+  }
+  f32 reach = *(f32 *)(obj + 0x1dc) + 0.25;
+  f32 dist;
+  ATTRACTO *res = Attracto_FindNearest(world, (nuvec_s *)(obj + 0x19c),
+                                       (GameObject_s *)obj, &dist);
+  if (res != 0 && dist < reach * reach && *(u16 *)(obj + 0x15ac) > 0 &&
+      (*(u32 *)(*(char **)(obj + 0x112c) + 8) & g_unk0095f730)) {
+    *(char **)(obj + 0x9bc) = (char *)res;
+    *(f32 *)(obj + 0x98c) = 0.0f;
+    *(u8 *)(obj + 0x9db) = 0x53;
+    *(i16 *)(obj + 0x9d0) = 0x9b;
+    *(u16 *)(obj + 0x5a) = *(u16 *)((char *)res + 0x5c) + 0x8000;
+    return;
+  }
+  if (*(u8 *)(obj + 0x254) != 0 && zero < *(f32 *)(obj + 0x10f8) &&
+      (*(u32 *)(*(char **)(obj + 0x112c) + 8) & g_unk0095f730)) {
+    FUN_0040c990((Unk0040c990Obj *)obj);
+  }
+}

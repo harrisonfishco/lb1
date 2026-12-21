@@ -321,7 +321,7 @@ void FUN_0071b100(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
                   u32 colour, void *material);
 
 struct Obj00656ce0 {
-  char pad0;
+  u8 b0;
   u8 flags;
   char pad2;
   char count;
@@ -343,6 +343,7 @@ struct Obj00656ce0 {
   void *f3dc;
   void *f3e0;
   void Trigger();
+  void Unk_00656db0();
   void Unk_00656f60();
 };
 
@@ -374,6 +375,63 @@ void Obj00656ce0::Trigger() {
         }
       }
     }
+  }
+}
+
+// Per-frame update of the overlay: runs the particle/trigger updates, then
+// steps the fade timers (f3c8 fade-in, f3d0 hold) and the pick visibility.
+// FUNCTION: LEGOBATMAN 0x00656db0
+void Obj00656ce0::Unk_00656db0() {
+  ((ParticleView *)this)->Update();
+  Trigger();
+  if (g_unk00967214 == 0) {
+    ((ParticleView *)this)->Init(1, 1);
+  }
+  if ((flags & 2) && f3c8 <= 0.0f) {
+    f32 r = (f32)(NuRandFloat() + 2.0);
+    flags = (flags & 0xfd) | 4;
+    f3d0 = r;
+    f3d4 = r;
+  }
+  if (b0 != 0 && f3c8 <= 0.0f && f3d0 <= 0.0f) {
+    if (cur != 0) {
+      NuSpecialSetVisibility(cur, 0);
+      cur = 0;
+    }
+    if (!(flags & 1)) {
+      f32 v = (f32)(NuRandFloat() / 2.5);
+      flags &= 0xf7;
+      f3d0 = v;
+      f3d4 = v;
+    } else {
+      flags &= 0xfa;
+    }
+    f3c8 = 0.1f;
+    NuRandFloat();
+    b0--;
+    f3cc = f3c8;
+    if (b0 == 0 && (flags & 0x20)) {
+      flags |= 2;
+    }
+    return;
+  }
+  if (f3d0 > 0.0f) {
+    f3d0 = f3d0 - FRAMETIME;
+    return;
+  }
+  if (f3c8 > 0.0f) {
+    if (f3c8 == f3cc) {
+      cur = (Special00656990 *)((Pick00656a70 *)this)->Pick();
+      if (cur != 0) {
+        NuSpecialSetVisibility(cur, 1);
+      }
+    }
+    f3c8 = f3c8 - FRAMETIME;
+    return;
+  }
+  if (cur != 0) {
+    NuSpecialSetVisibility(cur, 0);
+    cur = 0;
   }
 }
 

@@ -139,6 +139,7 @@ static void NuVec3NormaliseUnk(const f32 *src, f32 *dst) {
 // FUNCTION: LEGOBATMAN 0x00665ee0
 void SetUnk00ad2590(u8 v) { g_unk00ad2590 = v; }
 
+// GLOBAL: LEGOBATMAN 0x00ad2594
 extern u16 g_unk00ad2594;
 
 // FUNCTION: LEGOBATMAN 0x00665ef0
@@ -272,18 +273,26 @@ struct sGizFlockSys {
   u16 count;        // 0x04
   u16 pad6;
   GIZFLOCKCREATURE *creatures; // 0x08
-  u8 padc[0x18 - 0xc];
-  GIZFLOCKPOINT *points; // 0x18
-  u16 point_count;       // 0x1c
+  GIZFLOCK *dyn_flocks;        // 0x0c
+  u16 dyn_count;               // 0x10
+  u16 pad12;
+  GIZFLOCKCREATURE *dyn_creatures; // 0x14
+  GIZFLOCKPOINT *points;           // 0x18
+  u16 point_count;                 // 0x1c
   u16 pad1e;
   GIZFLOCKPOINT *points_end; // 0x20
   u16 moved_count;           // 0x24
   u16 pad26;
   GIZFLOCKPOINT *points_top; // 0x28
-  u8 pad2c[0x30 - 0x2c];
+  u16 w2c;                   // 0x2c
+  u16 pad2e;
   void *p30;                    // 0x30
   GIZFLOCKEXTRASCENE extras[5]; // 0x34
   u8 extra_count;               // 0x5c
+  u8 pad5d;
+  u16 dyn_flock_cap;    // 0x5e
+  u16 dyn_creature_cap; // 0x60
+  u16 dyn_point_cap;    // 0x62
 };
 
 typedef struct GIZFLOCKPROGRESS_s {
@@ -641,6 +650,284 @@ void FUN_006667f0(Unk006667f0Spline *s, f32 *out, i32 i) {
   }
 }
 
+struct FlockRawVec3 {
+  u32 x, y, z;
+};
+
+// Advance along the spline from segment *seg / fraction *frac by dist; writes
+// the position to pos. Returns 1 when the end is reached without wrapping.
+// STUB: LEGOBATMAN 0x00666890
+i32 FUN_00666890(Unk006667f0Spline *s, f32 *pos, i32 *seg, f32 *frac, f32 dist,
+                 i32 wrap) {
+  Unk006667f0Hdr *h = s->hdr;
+  i32 count = h->count;
+  i32 n = *seg + 1;
+  if (n == count)
+    n = 0;
+  f32 zero = 0.0f;
+  f32 *len;
+  f32 d = *frac * s->lens[n];
+  dist = d + dist;
+  while (s->lens[n] < dist) {
+    dist = dist - s->lens[n];
+    n++;
+    if (n == count) {
+      if (wrap == 0) {
+        *frac = 1.0f;
+        *(FlockRawVec3 *)pos =
+            *(FlockRawVec3 *)(s->hdr->data + s->hdr->stride * (*seg + 1));
+        return 1;
+      }
+      n = 0;
+    }
+    (*seg)++;
+    if (*seg == count)
+      *seg = 0;
+  }
+  len = &s->lens[n];
+  if (*len > zero) {
+    *frac = dist / *len;
+    *(FlockRawVec3 *)pos =
+        *(FlockRawVec3 *)(s->hdr->data + s->hdr->stride * *seg);
+    f32 *p1 = (f32 *)(s->hdr->data + s->hdr->stride * n);
+    f32 df[3];
+    df[0] = p1[0] - pos[0];
+    df[1] = p1[1] - pos[1];
+    df[2] = p1[2] - pos[2];
+    dist = *frac;
+    df[0] *= dist;
+    df[1] *= dist;
+    df[2] *= dist;
+    pos[0] += df[0];
+    pos[1] = pos[1] + df[1];
+    pos[2] += df[2];
+    return 0;
+  }
+  *frac = zero;
+  *(FlockRawVec3 *)pos =
+      *(FlockRawVec3 *)(s->hdr->data + s->hdr->stride * *seg);
+  return 0;
+}
+
+#include "../nu2api/numath/nurand.h"
+#include <stdlib.h>
+
+struct GameObject_s;
+struct MINIANIMPACKET_s;
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 flags);
+void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
+
+extern nuvec_s v001;      // GLOBAL: LEGOBATMAN 0x0095fd2c
+extern i16 g_unk00961a54; // GLOBAL: LEGOBATMAN 0x00961a54
+
+struct FlockInitCreature {
+  nuvec_s pos; // 0x00
+  nuvec_s vel; // 0x0c
+  f32 f18;     // 0x18
+  f32 f1c;     // 0x1c
+  u8 pad20[4];
+  f32 f24; // 0x24
+  u8 b28;  // 0x28
+  u8 b29;  // 0x29
+  u8 pad2a[2];
+  f32 f2c; // 0x2c
+  f32 f30; // 0x30
+  f32 f34; // 0x34
+};
+
+struct FlockInitView {
+  u8 pad00[0x10];
+  FlockInitCreature *creatures; // 0x10
+  u16 count;                    // 0x14
+  u8 pad16[2];
+  u32 flags;      // 0x18
+  nuvec_s pos;    // 0x1c
+  nuvec_s center; // 0x28
+  f32 f34[4];     // 0x34
+  u8 pad44[0x28];
+  f32 f6c; // 0x6c
+  u8 pad70[0xc];
+  f32 f7c; // 0x7c
+  u8 pad80[4];
+  f32 f84;     // 0x84
+  u32 i88;     // 0x88
+  u32 i8c;     // 0x8c
+  f32 f90;     // 0x90
+  nuvec_s v94; // 0x94
+  u8 padA0[0xc];
+  Unk006667f0Spline spline; // 0xac
+  u8 padB4[4];
+  f32 fb8; // 0xb8
+  u8 padBC[0x10];
+  f32 anim_time; // 0xcc
+  u8 padD0[4];
+  u8 packets[5][0x24]; // 0xd4
+  u8 pad188[8];
+  u8 kind; // 0x190
+  u8 pad191[3];
+  nuvec_s v194;  // 0x194
+  f32 f1a0;      // 0x1a0
+  f32 f1a4;      // 0x1a4
+  f32 f1a8;      // 0x1a8
+  f32 f1ac;      // 0x1ac
+  nuvec_s v1b0;  // 0x1b0
+  u16 hit_count; // 0x1bc
+  u8 pad1be[0x12];
+  u16 b0 : 1; // 0x1d0
+  u16 active : 1;
+  u16 triggered : 1;
+  u16 finished : 1;
+  u16 b4 : 1;
+};
+
+#define FLOCK_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+// Resets a flock: places the creatures (on the spline, at the centre or at
+// random), relaxes overlaps, drops them onto the floor and clears state.
+// STUB: LEGOBATMAN 0x00666a30
+void FUN_00666a30(FlockInitView *f) {
+  f32 ra, rb, rc;
+  u32 i;
+  FlockInitCreature *c;
+  Unk006667f0Spline *sp;
+
+  if (f->flags & 4) {
+    ra = f->f90;
+    rb = ra;
+    rc = ra;
+  } else if (f->flags & 8) {
+    ra = f->v94.x;
+    rb = f->v94.y;
+    rc = f->v94.z;
+  }
+  f->f84 = 0.0f;
+  f->center = f->pos;
+  f->i88 = 0;
+  f->i8c = 0;
+  for (i = 0; i < f->count; i++) {
+    f->creatures[i].f1c = f->f6c;
+    *(nuvec_s *)&f->creatures[i].vel = v001;
+    f->creatures[i].f18 = 0.0f;
+    f->creatures[i].f2c = 0.0f;
+    f->creatures[i].f30 = 0.0f;
+    f->creatures[i].f34 = 0.0f;
+    f->creatures[i].b28 = 0;
+    f->creatures[i].b29 = 0;
+    f->creatures[i].f24 = 0.0f;
+    f->creatures[i].b28 = 0;
+  }
+  sp = &f->spline;
+  if (sp->hdr != 0 && (f->flags & 0x200000)) {
+    for (i = 0; i < f->count; i++) {
+      c = &f->creatures[i];
+      if (!(f->flags & 0x100000)) {
+        i16 n = sp->hdr->count;
+        if ((u16)n > 1)
+          c->b29 = (u8)((u32)rand() % (u32)(n - 1));
+      }
+      c = &f->creatures[i];
+      c->pos = *(nuvec_s *)(sp->hdr->data + sp->hdr->stride * c->b29);
+      FUN_006667f0(sp, &c->vel.x, c->b29);
+      {
+        f32 vx = f->fb8 * (NuRandFloat() * 2.0f - 1.0f) * 0.5;
+        f32 vy = f->fb8 * (NuRandFloat() * 2.0f - 1.0f) * 0.5;
+        f32 vz = f->fb8 * (NuRandFloat() * 2.0f - 1.0f) * 0.5;
+        if (!(f->flags & 2))
+          vy = 0.0f;
+        c = &f->creatures[i];
+        c->pos.x += vx;
+        c->pos.y += vy;
+        c->pos.z += vz;
+      }
+      if (f->f34[0] > 0.0f)
+        f->creatures[i].f2c = f->f34[1] * (NuRandFloat() * 2.0f - 1.0f);
+      if (!(f->flags & 2) && f->f34[2] > 0.0f)
+        f->creatures[i].f30 = f->f34[3] * (NuRandFloat() * 2.0f - 1.0f);
+    }
+  } else if (f->flags & 0x100000) {
+    for (i = 0; i < f->count; i++)
+      f->creatures[i].pos = f->center;
+  } else {
+    for (i = 0; i < f->count; i++) {
+      f32 px = (NuRandFloat() * 2.0f - 1.0f) * ra;
+      f32 py = (NuRandFloat() * 2.0f - 1.0f) * rb;
+      f32 pz = (NuRandFloat() * 2.0f - 1.0f) * rc;
+      f32 vx, vy, vz;
+      if (!(f->flags & 2) || (f->flags & 0x40000))
+        py = 0.0f;
+      c = &f->creatures[i];
+      c->pos.x = px;
+      c->pos.y = py;
+      c->pos.z = pz;
+      vx = NuRandFloat() * 2.0f - 1.0f;
+      vy = NuRandFloat() - 0.5;
+      vz = NuRandFloat() * 2.0f - 1.0f;
+      if (!(f->flags & 2)) {
+        vy = 0.0f;
+      } else if (f->flags & 0x40000) {
+        if (vy < 0.0f)
+          vy = -vy;
+        if (vy < 0.3f)
+          vy = 0.3f;
+      }
+      c = &f->creatures[i];
+      c->vel.x = vx;
+      c->vel.y = vy;
+      c->vel.z = vz;
+    }
+    {
+      f32 r = f->f7c;
+      f32 rsq = r * r;
+      i32 pass = 8;
+      do {
+        for (u32 a = 0; a < f->count; a++) {
+          f32 sx = 0.0f, sy = 0.0f, sz = 0.0f;
+          for (u32 b = 0; b < f->count; b++) {
+            f32 dx = f->creatures[a].pos.x - f->creatures[b].pos.x;
+            f32 dy = f->creatures[a].pos.y - f->creatures[b].pos.y;
+            f32 dz = f->creatures[a].pos.z - f->creatures[b].pos.z;
+            f32 d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 < rsq) {
+              sx += dx;
+              sy += dy;
+              sz += dz;
+            }
+          }
+          f->creatures[a].pos.x += sx;
+          f->creatures[a].pos.y += sy;
+          f->creatures[a].pos.z += sz;
+        }
+      } while (--pass != 0);
+    }
+    for (i = 0; i < f->count; i++) {
+      f->creatures[i].pos.x = f->center.x + f->creatures[i].pos.x;
+      f->creatures[i].pos.y += f->center.y;
+      f->creatures[i].pos.z += f->center.z;
+    }
+  }
+  if (f->flags & 0x80000) {
+    for (i = 0; i < f->count; i++)
+      f->creatures[i].pos.y = GameShadow(0, &f->creatures[i].pos, 1.0f, -1);
+  }
+  f->finished = 0;
+  f->triggered = (f->kind == 0);
+  f->b0 = !((f->flags >> 15) & 1);
+  f->active = 1;
+  f->b4 = (f->kind == 2 || f->kind == 3 || f->kind == 4 || f->kind == 5);
+  f->v1b0.x = f->pos.x + f->v194.x;
+  f->v1b0.y = f->pos.y + f->v194.y;
+  f->v1b0.z = f->pos.z + f->v194.z;
+  if (f->kind == 4 || f->kind == 5)
+    f->f1a0 = FLOCK_MAX(f->f1a4, FLOCK_MAX(f->f1a8, f->f1ac));
+  f->anim_time = 0.0f;
+  if (f->flags & 0x20000) {
+    for (i = 0; i < 5; i++)
+      ResetMiniAnimPacket((MINIANIMPACKET_s *)f->packets[i], g_unk00961a54);
+  }
+  f->hit_count = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00667300
 void *GizFlock_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(GIZFLOCKPROGRESS));
@@ -720,6 +1007,36 @@ void FUN_00667340(i32 enable, Set00667340 *set, u32 *bits) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00851344
+extern f32 g_unk00851344; // 1.0e9: "no hit" distance
+
+// Distance along dir d from o to the entry of a sphere at c (radius t, margin
+// x); g_unk00851344 when the ray points away or misses. original takes d/o in
+// eax/ecx.
+// STUB: LEGOBATMAN 0x006673f0
+f32 FlockRaySphere_006673f0(f32 *d, f32 *o, f32 *c, f32 a, f32 x, f32 y) {
+  f32 v[3];
+  f32 b, len2, t, u, disc;
+  v[0] = o[0] - c[0];
+  v[1] = o[1] - c[1];
+  v[2] = o[2] - c[2];
+  b = d[1] * v[1] + d[0] * v[0] + d[2] * v[2];
+  if (!(b < 0.0f)) {
+    return g_unk00851344;
+  }
+  t = a + y;
+  len2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+  u = t + x;
+  if (!(u * u > len2)) {
+    return g_unk00851344;
+  }
+  disc = b * b - (len2 - t * t);
+  if (!(disc > 0.0f)) {
+    return g_unk00851344;
+  }
+  return -b - NuSqrtSafe(disc);
+}
+
 // STUB: LEGOBATMAN 0x00667530
 static f32 FlockRayHit(f32 *p, f32 *q, f32 *d, f32 a, f32 b, f32 c) {
   f32 v[3];
@@ -736,8 +1053,91 @@ static f32 FlockRayHit(f32 *p, f32 *q, f32 *d, f32 a, f32 b, f32 c) {
   return (f32)FUN_00742510(disc) - dot;
 }
 
-// GLOBAL: LEGOBATMAN 0x00851344
-extern f32 g_unk00851344; // 1.0e9: "no hit" distance
+// Pushes pos back onto the sphere of radius a + b around center when it left
+// it (rescales the offset), and damps vel[1] when the push is mostly vertical.
+// original takes pos/center in esi/edi.
+// STUB: LEGOBATMAN 0x00667680
+void FlockClampSphere_00667680(f32 *pos, f32 *center, f32 a, f32 *vel, f32 b) {
+  f32 d[3];
+  f32 r, len2, r2, len, scale;
+  r = a + b;
+  d[0] = pos[0] - center[0];
+  d[1] = pos[1] - center[1];
+  d[2] = pos[2] - center[2];
+  len2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+  r2 = r * r;
+  if (r2 < len2) {
+    if (len2 > 0.000001f) {
+      len = (f32)FUN_00742510(len2);
+    } else {
+      len = 0.0f;
+    }
+    scale = r / len;
+    d[0] = d[0] * scale;
+    d[1] = d[1] * scale;
+    d[2] = d[2] * scale;
+    if (r * (f64)0.9f < NuFabs(d[1])) {
+      vel[1] = -vel[1] * (f64)0.5f;
+    }
+    pos[0] = center[0] + d[0];
+    pos[1] = center[1] + d[1];
+    pos[2] = center[2] + d[2];
+  }
+}
+
+// xz form of FlockRaySphere_006673f0 (circle); a negative result becomes
+// 0.0001. original takes d/o in eax/ecx.
+// STUB: LEGOBATMAN 0x00668f60
+f32 FlockRayCircle_00668f60(f32 *d, f32 *o, f32 *c, f32 a, f32 x, f32 y) {
+  f32 v[3];
+  f32 b, len2, t, u, disc, r;
+  v[0] = o[0] - c[0];
+  v[2] = o[2] - c[2];
+  b = d[2] * v[2] + d[0] * v[0];
+  if (!(b < 0.0f)) {
+    return g_unk00851344;
+  }
+  t = a + y;
+  len2 = v[0] * v[0] + v[2] * v[2];
+  u = t + x;
+  if (!(u * u > len2)) {
+    return g_unk00851344;
+  }
+  disc = b * b - (len2 - t * t);
+  if (!(disc > 0.0f)) {
+    return g_unk00851344;
+  }
+  r = -b - NuSqrtSafe(disc);
+  if (r < 0.0f) {
+    return 0.0001f;
+  }
+  return r;
+}
+
+// Far (exit) hit of a ray from o along d with the xz circle at c, for a point
+// o that lies inside radius t - x: g_unk00851344 otherwise. original takes
+// o/d in eax/edx.
+// STUB: LEGOBATMAN 0x006690a0
+f32 FlockRayCircleExit_006690a0(f32 *o, f32 *d, f32 *c, f32 a, f32 x, f32 y) {
+  f32 vx, vz;
+  f32 t, w, len2, b, disc, s;
+  t = a + y;
+  vx = o[0] - c[0];
+  vz = o[2] - c[2];
+  len2 = vx * vx + vz * vz;
+  w = t - x;
+  if (!(w * w < len2)) {
+    return g_unk00851344;
+  }
+  b = vz * d[2] + vx * d[0];
+  disc = b * b - (len2 - t * t);
+  if (disc > 0.000001f) {
+    s = (f32)FUN_00742510(disc);
+  } else {
+    s = 0.0f;
+  }
+  return s - b;
+}
 
 // 3D form of FlockRayBox_00669280 (y is carried, never clipped).
 // original takes u/a/b in ecx/eax/esi.
@@ -791,6 +1191,37 @@ f32 FlockRayBox3_006677c0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
     e0 = u[0] * e2 / u[2];
   }
   d_b = e0 * e0 + e1 * e1 + e2 * e2;
+  if (d_b > d_a) {
+    return d_a;
+  }
+  return d_b;
+}
+
+// 669500 without the near-parallel early out. Original takes u/a/b in
+// ecx/edx/esi.
+// STUB: LEGOBATMAN 0x00667aa0
+f32 FlockRayBox2_00667aa0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 margin) {
+  f32 hx = ext[0] + margin;
+  f32 hz = ext[2] + margin;
+  f32 dx = a[0] - b[0];
+  f32 dz = a[2] - b[2];
+  f32 e0, e1, d_a, d_b;
+  if (u[0] > 0.0f) {
+    e0 = hx;
+  } else {
+    e0 = -hx;
+  }
+  e0 = e0 - dx;
+  e1 = e0 * u[2] / u[0];
+  d_a = e0 * e0 + 0.0f * 0.0f + e1 * e1;
+  if (u[2] > 0.0f) {
+    e1 = hz;
+  } else {
+    e1 = -hz;
+  }
+  e1 = e1 - dz;
+  e0 = u[0] * e1 / u[2];
+  d_b = e0 * e0 + e1 * e1;
   if (d_b > d_a) {
     return d_a;
   }
@@ -912,6 +1343,77 @@ f32 FlockRayBox_00669280(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
     return d_a;
   }
   return d_b;
+}
+
+// Like FlockRayBox_00669280 but with a single entry face pick per axis, and a
+// near-parallel early out. Original takes u/a/b in ecx/edx/esi.
+// STUB: LEGOBATMAN 0x00669500
+f32 FlockRayBox2_00669500(f32 *u, f32 *a, f32 *b, f32 *ext, f32 margin) {
+  f32 hx = ext[0] + margin;
+  f32 hz = ext[2] + margin;
+  f32 dx = a[0] - b[0];
+  f32 dz = a[2] - b[2];
+  f32 sum = u[2] + u[0];
+  f32 e0, e1, d_a, d_b;
+  if (NuFabs(sum) < (f64)0.0001f) {
+    return g_unk00851344;
+  }
+  if (u[0] > 0.0f) {
+    e0 = hx;
+  } else {
+    e0 = -hx;
+  }
+  e0 = e0 - dx;
+  e1 = e0 * u[2] / u[0];
+  d_a = e0 * e0 + e1 * e1;
+  if (u[2] > 0.0f) {
+    e1 = hz;
+  } else {
+    e1 = -hz;
+  }
+  e1 = e1 - dz;
+  e0 = u[0] * e1 / u[2];
+  d_b = e0 * e0 + e1 * e1;
+  if (d_b > d_a) {
+    return d_a;
+  }
+  return d_b;
+}
+
+// Same body as FlockBounce_00667ba0, a second copy.
+// original takes vel/pos/s in ecx/edx/esi.
+// STUB: LEGOBATMAN 0x00669620
+void FlockBounce_00669620(f32 *vel, f32 *pos, f32 *s, f32 *vec, f32 f) {
+  f32 b[3];
+  b[0] = vec[0] + f;
+  b[1] = vec[1];
+  b[2] = vec[2] + f;
+  if (vel[0] > 0.0f) {
+    f32 t = s[0] + b[0];
+    if (pos[0] > t) {
+      pos[0] = t;
+      vel[0] = -vel[0];
+    }
+  } else {
+    f32 t = s[0] - b[0];
+    if (pos[0] < t) {
+      pos[0] = t;
+      vel[0] = -vel[0];
+    }
+  }
+  if (vel[2] > 0.0f) {
+    f32 t = s[2] + b[2];
+    if (pos[2] > t) {
+      pos[2] = t;
+      vel[2] = -vel[2];
+    }
+  } else {
+    f32 t = s[2] - b[2];
+    if (pos[2] < t) {
+      pos[2] = t;
+      vel[2] = -vel[2];
+    }
+  }
 }
 
 struct Boid0066b400 {
@@ -1053,7 +1555,276 @@ void GizFlock_UpdateAllBoids(void *unused, sGizFlockSys *sys) {
   *(u16 *)(p + 0x2c) = 0;
 }
 
-void FUN_0066ad60(u8 *);
+#include "../nu2api/numath/numtx.h"
+
+struct MINIANIMPACKET_s {
+  f32 current_time;           // 0x00
+  f32 previous_time;          // 0x04
+  f32 blend_elapsed;          // 0x08
+  f32 blend_duration;         // 0x0c
+  f32 blend_source_time;      // 0x10
+  f32 blend_target_time;      // 0x14
+  u8 flags;                   // 0x18
+  u8 blending;                // 0x19
+  i16 blend_animation_a;      // 0x1a
+  i16 blend_animation_b;      // 0x1c
+  i16 current_animation_id;   // 0x1e
+  i16 previous_animation_id;  // 0x20
+  i16 requested_animation_id; // 0x22
+};
+struct ANIMPACKET_s {
+  u32 words[0x12];
+};
+struct CHARACTER_MODEL_LAYERS;
+struct Blk8 {
+  f32 weight; // 0x00
+  i32 f1;
+  i32 idx;  // 0x08
+  i32 next; // 0x0c
+  i32 a;    // 0x10
+  i32 b;    // 0x14
+  i32 c;    // 0x18
+  i32 d;    // 0x1c
+};
+
+extern i16 g_unk00961adc; // GLOBAL: LEGOBATMAN 0x00961adc
+extern i16 g_unk00961a54; // GLOBAL: LEGOBATMAN 0x00961a54
+extern "C" f32 FRAMETIME; // GLOBAL: LEGOBATMAN 0x00a95fe0
+extern "C" f32 NuAnimEndFrame(void *animation_data);
+void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
+void UpdateMiniAnimPacket(CHARACTER_MODEL_LAYERS *model,
+                          MINIANIMPACKET_s *mini_packet, f32 frame_step,
+                          f32 movement_speed, f32 blend_step);
+void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet);
+void NuMtxSetRotationY(numtx_s *m, i32 a);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+i32 SetRndrBlock(Blk8 *src, i32 value);
+void FUN_00401c58(void *a, void *b, void *c, i32 d, i32 e, i32 f, i32 g, i32 h,
+                  void *i);
+
+struct FlockCharModel {
+  u32 pad0[3];
+  void **animations; // 0x0c
+  u32 pad10[(0x6c - 0x10) / 4];
+};
+struct FlockCharSys {
+  u32 pad0[6];
+  FlockCharModel *models; // 0x18
+  i16 *model_ids;         // 0x1c
+  u8 *char_data;          // 0x20
+};
+extern FlockCharSys *apicharsys; // GLOBAL: LEGOBATMAN 0x00a94740
+
+struct FlockPlayerView {
+  u32 pad0[0x17];
+  nuvec_s pos; // 0x5c
+  u32 pad68[(0x1fc - 0x68) / 4];
+  u32 flags; // 0x1fc
+};
+extern FlockPlayerView *g_unk00ab3960; // GLOBAL: LEGOBATMAN 0x00ab3960
+extern FlockPlayerView *g_unk00ab3964; // GLOBAL: LEGOBATMAN 0x00ab3964
+
+struct FlockCreatureView {
+  nuvec_s pos; // 0x00
+  u32 pad0c[3];
+  f32 angle; // 0x18
+  u32 pad1c[3];
+  u8 flags; // 0x28
+  u8 pad29[3];
+  u32 pad2c[3];
+};
+
+struct FlockDrawView {
+  u32 pad0[4];
+  FlockCreatureView *creatures; // 0x10
+  u16 count;                    // 0x14
+  u16 pad16;
+  u32 flags; // 0x18
+  u32 pad1c[(0xbc - 0x1c) / 4];
+  nuhspecial_s special; // 0xbc
+  f32 anim_speed;       // 0xc8
+  f32 anim_time;        // 0xcc
+  u16 char_id;          // 0xd0
+  u16 padd2;
+  MINIANIMPACKET_s packets[5]; // 0xd4
+  u32 pad188[(0x1bc - 0x188) / 4];
+  u16 hit_count; // 0x1bc
+  u16 pad1be;
+  f32 min_dist;    // 0x1c0
+  nuvec_s min_pos; // 0x1c4
+  u8 b1d0;         // 0x1d0
+  u8 pad1d1[3];
+  u32 pad1d4;
+};
+
+// Animates one flock's creature models (char special) or draws its creature
+// specials (extra special); the flock arrives in esi.
+// STUB: LEGOBATMAN 0x0066ad60
+static void FUN_0066ad60(FlockDrawView *f) {
+  Blk8 blks[5];
+  ANIMPACKET_s full;
+  numtx_s mtx;
+  nuvec_s d;
+  FlockPlayerView *p1;
+  FlockPlayerView *p2;
+  Blk8 *blk;
+  MINIANIMPACKET_s *pk;
+  FlockCreatureView *c;
+  FlockCharModel *model;
+  f32 t;
+  f32 dist;
+  f32 step;
+  f32 acc;
+  i32 i;
+  i32 b;
+  i32 per;
+  i32 idx;
+  i32 nxt;
+
+  if (f->flags & 0x10000) {
+    t = f->anim_time;
+    memset(blks, 0, sizeof(blks));
+    for (i = 0; i < 5; i++) {
+      idx = (i32)t;
+      blks[i].idx = idx;
+      nxt = idx + 1;
+      blks[i].weight = 1.0f - (t - idx);
+      if (nxt >= 8)
+        nxt = 0;
+      t = (f32)(t + 1.3333333730697632);
+      blks[i].next = nxt;
+      blks[i].d = 0x20;
+      blks[i].c = 0x80;
+      blks[i].b = 0x80;
+      blks[i].a = 0x80;
+      if (t >= 8.0f)
+        t = (f32)(t - 8.0);
+    }
+    f->anim_time = f->anim_speed * FRAMETIME + f->anim_time;
+    if (f->anim_time >= 8.0f)
+      f->anim_time = 0.0f;
+  } else if (f->flags & 0x20000) {
+    if ((i16)f->char_id >= 0) {
+      if (f->b1d0 & 4) {
+        if (f->packets[0].requested_animation_id != g_unk00961adc) {
+          step = NuAnimEndFrame(
+                     apicharsys->models[apicharsys->model_ids[(i16)f->char_id]]
+                         .animations[g_unk00961adc]) /
+                 6.0;
+          acc = 0.0f;
+          for (i = 0; i < 5; i++) {
+            f->packets[i].requested_animation_id = g_unk00961adc;
+            ResetMiniAnimPacket(&f->packets[i], g_unk00961adc);
+            f->packets[i].previous_time = acc;
+            f->packets[i].current_time = acc;
+            acc = acc + step;
+          }
+        }
+      } else if (f->packets[0].requested_animation_id != g_unk00961a54) {
+        step = NuAnimEndFrame(
+                   apicharsys->models[apicharsys->model_ids[(i16)f->char_id]]
+                       .animations[g_unk00961a54]) /
+               6.0;
+        acc = 0.0f;
+        for (i = 0; i < 5; i++) {
+          f->packets[i].requested_animation_id = g_unk00961a54;
+          ResetMiniAnimPacket(&f->packets[i], g_unk00961a54);
+          f->packets[i].previous_time = acc;
+          f->packets[i].current_time = acc;
+          acc = acc + step;
+        }
+      }
+    }
+  }
+  if ((f->flags & 0x20000) && (i16)f->char_id >= 0) {
+    per = (i32)f->count / 5;
+    pk = &f->packets[0];
+    b = 0;
+    UpdateMiniAnimPacket((CHARACTER_MODEL_LAYERS *)&apicharsys
+                             ->models[apicharsys->model_ids[(i16)f->char_id]],
+                         pk, FRAMETIME * 30.0, 1.0f, FRAMETIME);
+    AnimPacket_MiniToFull(pk, &full);
+    for (i = 0; i < f->count; i++) {
+      c = f->creatures + i;
+      if ((c->flags & 1) && !(c->flags & 2)) {
+        NuMtxSetRotationY(&mtx, 0x8000 - (i32)(c->angle * -10430.3779296875));
+        mtx.m30 = c->pos.x;
+        mtx.m31 = c->pos.y;
+        mtx.m32 = c->pos.z;
+        FUN_00401c58(
+            &apicharsys->models[apicharsys->model_ids[(i16)f->char_id]], &full,
+            &mtx, 0, 0, 0, 0,
+            *(i32 *)(*(u8 **)(apicharsys->char_data + (i16)f->char_id * 0x48 +
+                              0x24) +
+                     0x160),
+            0);
+        if (--per == 0) {
+          per = (i32)f->count / 5;
+          b++;
+          if (b < 5) {
+            UpdateMiniAnimPacket(
+                (CHARACTER_MODEL_LAYERS *)&apicharsys
+                    ->models[apicharsys->model_ids[(i16)f->char_id]],
+                &f->packets[b], FRAMETIME * 30.0, 1.0f, FRAMETIME);
+            AnimPacket_MiniToFull(&f->packets[b], &full);
+          }
+        }
+      }
+    }
+  } else {
+    c = f->creatures;
+    p1 = 0;
+    p2 = 0;
+    if (g_unk00ab3960 != 0 && (g_unk00ab3960->flags & 1) &&
+        (g_unk00ab3960->flags & 0x1000) && (g_unk00ab3960->flags & 0x80))
+      p1 = g_unk00ab3960;
+    if (g_unk00ab3964 != 0 && (g_unk00ab3964->flags & 1) &&
+        (g_unk00ab3964->flags & 0x1000) && (g_unk00ab3964->flags & 0x80))
+      p2 = g_unk00ab3964;
+    per = (i32)f->count / 5;
+    b = 0;
+    SetRndrBlock(&blks[0], 1);
+    for (i = 0, blk = &blks[0]; i < f->count; i++) {
+      if ((c->flags & 1) && !(c->flags & 2)) {
+        NuMtxSetRotationY(&mtx, 0x8000 - (i32)(c->angle * -10430.3779296875));
+        mtx.m30 = c->pos.x;
+        mtx.m31 = c->pos.y;
+        mtx.m32 = c->pos.z;
+        if (NuSpecialDrawAt(&f->special, &mtx)) {
+          f->hit_count++;
+          if (p1 != 0) {
+            d.x = p1->pos.x - c->pos.x;
+            d.y = p1->pos.y - c->pos.y;
+            d.z = p1->pos.z - c->pos.z;
+            dist = d.x * d.x + d.y * d.y + d.z * d.z;
+            if (dist < f->min_dist) {
+              f->min_dist = dist;
+              f->min_pos = c->pos;
+            }
+            if (p2 != 0) {
+              d.x = p2->pos.x - c->pos.x;
+              d.y = p2->pos.y - c->pos.y;
+              d.z = p2->pos.z - c->pos.z;
+              dist = d.x * d.x + d.y * d.y + d.z * d.z;
+              if (dist < f->min_dist) {
+                f->min_dist = dist;
+                f->min_pos = c->pos;
+              }
+            }
+          }
+        }
+        if (--per == 0) {
+          blk++;
+          per = (i32)f->count / 5;
+          b++;
+          if (b < 5)
+            SetRndrBlock(blk, 1);
+        }
+      }
+      c++;
+    }
+  }
+}
 
 // STUB: LEGOBATMAN 0x0066b780
 void FUN_0066b780(u8 *sys) {
@@ -1061,12 +1832,12 @@ void FUN_0066b780(u8 *sys) {
   for (i = 0; (i32)i < *(u16 *)(sys + 4); i++) {
     u8 *e = *(u8 **)sys + i * 0x1d4;
     if (e[0x1d0] & 1)
-      FUN_0066ad60(e);
+      FUN_0066ad60((FlockDrawView *)e);
   }
   for (j = 0; (i32)j < *(u16 *)(sys + 0x10); j++) {
     u8 *e = *(u8 **)(sys + 0xc) + j * 0x1d4;
     if (e[0x1d0] & 1)
-      FUN_0066ad60(e);
+      FUN_0066ad60((FlockDrawView *)e);
   }
 }
 
@@ -1099,32 +1870,111 @@ static i32 GizFlock_AssignCreatures(WORLDINFO_s *world) {
 
 struct GizFlockAlloc {
   char pad0[0xc];
-  char *items;
-  u16 next;
-  char pad12[0x5e - 0x12];
-  u16 capacity;
+  GIZFLOCK *items; // 0x0c
+  u16 next;        // 0x10
+  u16 pad12;
+  GIZFLOCKCREATURE *creatures; // 0x14
+  char pad18[0x5e - 0x18];
+  u16 capacity; // 0x5e
+  u16 max_creatures;
 };
 struct GizFlockAllocOwner {
   char pad0[0x4818];
   GizFlockAlloc *alloc;
 };
-i32 FUN_0066b8b0(u16 *out);
-// STUB: LEGOBATMAN 0x0066b920
+
+// STUB: LEGOBATMAN 0x0066b8b0
+static GIZFLOCKCREATURE *FUN_0066b8b0(GizFlockAllocOwner *owner, u16 *out) {
+  GizFlockAlloc *a;
+  GIZFLOCKCREATURE *creature;
+  i16 remaining;
+  i32 i;
+
+  if (owner == NULL || (a = owner->alloc) == NULL ||
+      (creature = a->creatures) == NULL)
+    return NULL;
+  remaining = a->max_creatures;
+  i = a->next;
+  if (i > 0) {
+    u8 *p = (u8 *)a->items + 0x14;
+    do {
+      remaining -= *(u16 *)p;
+      creature += *(u16 *)p;
+      p += 0x1d4;
+    } while (--i != 0);
+  }
+  if (remaining > 0) {
+    if (remaining < *out)
+      *out = remaining;
+    return creature;
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x0066b920
 char *FUN_0066b920(GizFlockAllocOwner *owner, u16 value) {
   GizFlockAlloc *a = owner->alloc;
-  char *item = NULL;
+  GIZFLOCK *item = NULL;
   u16 idx = a->next;
   if (idx < a->capacity) {
-    item = a->items + idx * 0x1d4;
-    i32 r = FUN_0066b8b0(&value);
-    *(i32 *)(item + 0x10) = r;
+    item = a->items + idx;
+    GIZFLOCKCREATURE *r = FUN_0066b8b0(owner, &value);
+    item->creatures = r;
     if (r == 0) {
       return NULL;
     }
-    *(u16 *)(item + 0x14) = value;
+    item->creature_count = value;
     a->next += 1;
   }
-  return item;
+  return (char *)item;
+}
+
+// GLOBAL: LEGOBATMAN 0x00ad2591
+extern u8 g_unk00ad2591;
+// GLOBAL: LEGOBATMAN 0x00ad2594
+extern u16 g_unk00ad2594;
+
+// FUNCTION: LEGOBATMAN 0x0066b970
+sGizFlockSys *FUN_0066b970(WORLDINFO_s *world) {
+  sGizFlockSys *sys;
+  sys =
+      (sGizFlockSys *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x64);
+  if (world->current_level->max_flocks > 0) {
+    sys->flocks =
+        (GIZFLOCK *)GameBufferAlloc(&world->buf104, &world->bufEnd108,
+                                    world->current_level->max_flocks * 0x1d4);
+  }
+  if ((u16)world->current_level->max_flock_creatures > 0) {
+    sys->creatures = (GIZFLOCKCREATURE *)GameBufferAlloc(
+        &world->buf104, &world->bufEnd108,
+        (u16)world->current_level->max_flock_creatures * 0x38);
+  }
+  i32 points = world->current_level->max_dynamic_flock_antinodes +
+               world->current_level->max_flock_antinodes + g_unk00ad2591;
+  if (points != 0) {
+    sys->points = (GIZFLOCKPOINT *)GameBufferAlloc(
+        &world->buf104, &world->bufEnd108, points * 0x60);
+    sys->points_top = sys->points + world->current_level->max_flock_antinodes;
+  }
+  sys->dyn_point_cap =
+      world->current_level->max_dynamic_flock_antinodes + g_unk00ad2591;
+  sys->dyn_flock_cap = world->current_level->max_dynamic_flocks + g_unk00ad2590;
+  if (sys->dyn_flock_cap != 0) {
+    sys->dyn_flocks = (GIZFLOCK *)GameBufferAlloc(
+        &world->buf104, &world->bufEnd108, sys->dyn_flock_cap * 0x1d4);
+  }
+  sys->dyn_creature_cap =
+      world->current_level->max_dynamic_flock_creatures + g_unk00ad2594;
+  if (sys->dyn_creature_cap != 0) {
+    sys->dyn_creatures = (GIZFLOCKCREATURE *)GameBufferAlloc(
+        &world->buf104, &world->bufEnd108, sys->dyn_creature_cap * 0x38);
+  }
+  sys->count = 0;
+  sys->dyn_count = 0;
+  sys->point_count = 0;
+  sys->w2c = 0;
+  world->gizflock_sys = sys;
+  return sys;
 }
 
 // FUNCTION: LEGOBATMAN 0x0066baf0

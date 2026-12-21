@@ -160,7 +160,11 @@ struct RTL_LIGHT_VIEW {
   i8 modifier;
 };
 
-struct EdRefRTL : EdRef {
+struct EdRefRTL : EdRefConstruct {
+  EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size,
+           i32 member_attributes, EdControl *control, i32 group)
+      : EdRefConstruct(type_name, member_name, offset, member_size,
+                       member_attributes, control, group) {}
   virtual void *GetMemberObject(void *object);
   virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
   virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
@@ -344,6 +348,16 @@ i32 __stdcall Unk_00589530(i32 a) { return 0; }
 // FUNCTION: LEGOBATMAN 0x00589540
 void Unk_00589540(void) {}
 
+// Classes of unknown name with an empty virtual destructor (vtable 0x86805c);
+// only their scalar deleting destructors are in the exe. Constructing one
+// emits its vtable and with it the destructor annotated below.
+struct Unk00589550Obj {
+  virtual ~Unk00589550Obj() {}
+};
+Unk00589550Obj *Unk00589550Make() { return new Unk00589550Obj; }
+
+// SYNTHETIC: LEGOBATMAN 0x00589550 Unk00589550Obj::`scalar deleting destructor'
+
 struct ChainNode {
   ChainNode *next;
 };
@@ -459,6 +473,62 @@ void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32,
     light->modifier = *static_cast<i8 *>(data);
     break;
   }
+}
+
+struct Unk0079dac0Obj;
+extern Unk0079dac0Obj g_unk009a92f0;
+struct EdRegistry {
+  u32 *AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name);
+};
+struct Unk0079df00Table {
+  void FUN_0079df00(EdRef *member);
+};
+
+// FUNCTION: LEGOBATMAN 0x00589920
+void __fastcall FUN_00589920(u32 *prev) {
+  Unk0079df00Table *table =
+      (Unk0079df00Table *)((EdRegistry *)&g_unk009a92f0)
+          ->AddTable1cEntry((u32) "Light", prev, 0x8400000, "_rtl");
+  table->FUN_0079df00(
+      new EdRefRTL("String", "Name", 0x80000002, 0x40, 0x10000002, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Char", "LEDFile", 0x80, 0, 0x10000100, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Char", "Platform", 0x81, 0, 0x200, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "Type", 0x80000004, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Colour3", "Hi Col", 0x24, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Colour3", "Lo Col", 0x30, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Float", "Multiplier", 0x6c, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Float", "High Time", 0x44, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Float", "High Rand", 0x48, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Float", "Low Time", 0x4c, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Float", "Low Rand", 0x50, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefRTL("VuMtx", "Pos/Rot", 0x80000003, 0, 0x18, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Float", "Inner", 0x80000009, 0, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Float", "Outer", 0x8000000a, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefRTL("Int", "Associate IDs", 0x8000000b, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefRTL("Int", "Exclude IDs", 0x8000000c, 0, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "User ID", 0x8000000d, 0, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "Group ID", 0x8000000e, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefRTL("Int", "Modifier Id", 0x8000000f, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefRTL("Int", "Cast Shadows", 0x80000006, 0, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "Specular", 0x80000007, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefRTL("Int", "Specular Only", 0x80000008, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
 }
 
 struct Counter0058a240 {
@@ -695,13 +765,6 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32,
     break;
   }
 }
-
-struct EdRegistry {
-  u32 *AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name);
-};
-struct Unk0079df00Table {
-  void FUN_0079df00(EdRef *member);
-};
 
 // FUNCTION: LEGOBATMAN 0x0058a880
 void __fastcall FUN_0058a880(u32 *prev) {
@@ -1465,6 +1528,76 @@ void FUN_0058bf70(char *o, i32 flag) {
 #undef I
 }
 
+// GLOBAL: LEGOBATMAN 0x00a3747c
+extern i32 g_unk00a3747c;
+
+// STUB: LEGOBATMAN 0x0058c100
+// Original: edx = lighting data, edi = light, strength and flag on the stack
+// (register convention; callers are in 0x58cc00). Stack-arg version here.
+// Top-N insertion sort of a light into the per-kind slot tables of the data.
+void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag) {
+  i32 i;
+  i32 j;
+#define IDS(o) ((RTL_LIGHT **)(d + (o)))
+#define VALS(o) ((f32 *)(d + (o)))
+  if (light->type == 1) {
+    for (i = 0; i < 3; i++) {
+      if (VALS(0x24)[i] < v) {
+        for (j = 2; j != i; j--) {
+          IDS(0x18)[j] = IDS(0x18)[j - 1];
+          VALS(0x24)[j] = VALS(0x24)[j - 1];
+        }
+        IDS(0x18)[i] = light;
+        VALS(0x24)[i] = v;
+        return;
+      }
+    }
+  } else if (flag == 0) {
+    for (i = 0; i < 3; i++) {
+      if (VALS(0x0c)[i] < v) {
+        for (j = 2; j != i; j--) {
+          IDS(0x00)[j] = IDS(0x00)[j - 1];
+          VALS(0x0c)[j] = VALS(0x0c)[j - 1];
+        }
+        IDS(0x00)[i] = light;
+        VALS(0x0c)[i] = v;
+        return;
+      }
+    }
+  } else if (light->type == 9) {
+    for (i = 0; i < 1; i++) {
+      if (VALS(0x7c)[i] < v) {
+        for (j = 0; j != i; j--) {
+          IDS(0x78)[j] = IDS(0x78)[j - 1];
+          VALS(0x7c)[j] = VALS(0x7c)[j - 1];
+        }
+        IDS(0x78)[i] = light;
+        VALS(0x7c)[i] = v;
+        i32 *n = (i32 *)(d + 0x80);
+        *n = *n + 1 > 1 ? 1 : *n + 1;
+        return;
+      }
+    }
+  } else {
+    for (i = 0; i < 5; i++) {
+      if (VALS(0x60)[i] < v) {
+        for (j = 4; j != i; j--) {
+          IDS(0x4c)[j] = IDS(0x4c)[j - 1];
+          VALS(0x60)[j] = VALS(0x60)[j - 1];
+        }
+        IDS(0x4c)[i] = light;
+        VALS(0x60)[i] = v;
+        i32 *n = (i32 *)(d + 0x74);
+        *n = *n + 1 > 5 ? 5 : *n + 1;
+        return;
+      }
+    }
+  }
+#undef IDS
+#undef VALS
+  g_unk00a3747c = 1;
+}
+
 // from saga-pc gameapi/rtl.cpp
 // from saga-pc gameapi/rtl.cpp
 // FUNCTION: LEGOBATMAN 0x0058c2d0
@@ -1868,6 +2001,188 @@ void FUN_0058dad0(void);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, const char *value);
 void NuTimeBarSlotEnd(i32 bar, i32 slot);
 
+struct RtlGridView {
+  i32 enabled; // 0x00
+  u32 pad04[2];
+  i32 width;    // 0x0c
+  i32 depth;    // 0x10
+  f32 scale;    // 0x14
+  f32 offset_x; // 0x18
+  f32 offset_z; // 0x1c
+  i8 **cells;   // 0x20
+};
+// GLOBAL: LEGOBATMAN 0x00a37494
+extern void *dbg_rtlindex;
+// GLOBAL: LEGOBATMAN 0x00a3748c
+extern f32 rtlwob;
+f32 NuFsqrt(f32 f);
+f32 NuVecDot(nuvec_s *a, nuvec_s *b);
+void NuVec4MtxTransform(f32 *out, nuvec_s *v, numtx_s *m);
+void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag);
+
+// STUB: LEGOBATMAN 0x0058cc00
+// Per-object light gather (saga-pc rtlApplySetScaleLoop) with LB1's extra
+// arguments: a4 = view matrix, a5 = view-space test output, a7 = skip
+// restricted lights, a8 = mode (2 = only lights flagged bit 2).
+void FUN_0058cc00(void *a, void *b, void *c, i32 d, i32 e, void *f, i32 g,
+                  i32 h) {
+  RTL_SET *set = (RTL_SET *)a;
+  RTL_DATA *data = (RTL_DATA *)b;
+  nuvec_s *position = (nuvec_s *)c;
+  i32 identity = (i32)f;
+  RTL_LIGHT *light;
+  i8 *indices = 0;
+  i32 index = 0;
+  i32 restricted;
+  f32 distance_sq;
+  f32 strength;
+
+  *(f32 *)((char *)data + 0x2e8) = 0.0f;
+  if (set != 0) {
+    RtlGridView *grid = (RtlGridView *)((char *)set + 0x4f84);
+    light = set->lights;
+    dbg_rtlindex = grid;
+    if (grid->enabled != 0 && position != 0) {
+      i32 x = (i32)(grid->scale * (position->x + grid->offset_x));
+      if (x < grid->width && x >= 0) {
+        i32 z = (i32)(grid->scale * (position->z + grid->offset_z));
+        if (z < grid->depth && z >= 0) {
+          indices = grid->cells[x + grid->width * z];
+          index = 0;
+          light = GetNextRTL(set, light, indices, &index);
+        }
+      }
+    }
+  } else {
+    light = (RTL_LIGHT *)NuLstGetNext(rtl_dynamic_pool, 0);
+  }
+  if (identity < 0) {
+    restricted = 0;
+  } else {
+    restricted = (identity >> 4) & 1;
+    identity &= 15;
+  }
+  while (light != 0 && light->type != 0) {
+    if (light->previous_index != -1 || (h == 2 && !(light->flags & 4))) {
+      light = GetNextRTL(set, light, indices, &index);
+      continue;
+    }
+    if (identity >= 0 && light->type != 7) {
+      if ((1 << identity) & (u16)light->exclusion_mask) {
+        light = GetNextRTL(set, light, indices, &index);
+        continue;
+      }
+      if (light->association_mask != 0 && light->type == 5 &&
+          (identity == -1 ||
+           !((1 << identity) & (u16)light->association_mask))) {
+        light = GetNextRTL(set, light, indices, &index);
+        continue;
+      }
+    }
+    if (g == 0 && restricted != 0 && light->association_mask == 0) {
+      light = GetNextRTL(set, light, indices, &index);
+      continue;
+    }
+    if (!(light->flags & 1)) {
+      switch (light->type) {
+      case 5:
+        FUN_0058c100((char *)data, light, 2.0f, (i32)set);
+        break;
+      case 1:
+      case 2:
+      case 3:
+      case 4:
+      case 6:
+      case 7:
+      case 8:
+      case 9:
+        if (position != 0) {
+          distance_sq = (position->x - light->position.x) *
+                            (position->x - light->position.x) +
+                        (position->y - light->position.y) *
+                            (position->y - light->position.y) +
+                        (position->z - light->position.z) *
+                            (position->z - light->position.z);
+        } else {
+          distance_sq = 0.0f;
+        }
+        if (distance_sq < light->outer_radius * light->outer_radius) {
+          if (light->outer_radius <= light->inner_radius) {
+            strength = 1.0f;
+          } else {
+            f32 t = NuFdiv(NuFsqrt(distance_sq) - light->inner_radius,
+                           light->outer_radius - light->inner_radius);
+            if (t > 1.0f)
+              t = 1.0f;
+            if (t < 0.0f)
+              t = 0.0f;
+            strength = 1.0f - t;
+          }
+          if (light->next_index == -1 && light->previous_index == -1)
+            strength *= modifiers[light->modifier];
+          if (light->type == 7) {
+            if (strength != 0.0f)
+              FUN_0058c100((char *)data, light, strength, (i32)set);
+          } else if (light->type == 1) {
+            if (strength != 0.0f && data->ambient_strengths[2] <= strength)
+              FUN_0058c100((char *)data, light, strength, (i32)set);
+          } else {
+            if (strength != 0.0f &&
+                data->directional_strengths[2] <= strength &&
+                (light->ambient.x != 0.0f || light->ambient.y != 0.0f ||
+                 light->ambient.z != 0.0f))
+              FUN_0058c100((char *)data, light, strength, (i32)set);
+            if (position != 0 && light->has_specular) {
+              nuvec_s *spec = (nuvec_s *)((char *)data + 0x2dc);
+              spec->x += light->direction.x * strength;
+              spec->y += light->direction.y * strength;
+              spec->z += light->direction.z * strength;
+              *(f32 *)((char *)data + 0x2e8) += strength;
+              if (light->intensity > 16.0f) {
+                i32 ang = (i32)rtltimer1 * ((i32)light->intensity >> 4);
+                f32 amp = strength * (f32)((i32)light->intensity & 15) * rtlwob;
+                spec->x += NuSinApprox(ang) * amp;
+                spec->y += NuCosApprox(ang) * amp;
+                spec->z += NuCosApprox(ang) * amp;
+              }
+            }
+            if (position != 0 && light->cast_shadow) {
+              if (light != data->cached_light) {
+                if (strength != 0.0f && data->cached_value < strength) {
+                  data->cached_light = light;
+                  data->cached_light_uid = light->uid;
+                  data->cached_value = strength;
+                  if (light->type == 4) {
+                    NuVecScale(&data->shadow_direction, &light->direction,
+                               -1.0f);
+                  } else {
+                    NuVecSub(&data->shadow_direction, position,
+                             &light->position);
+                  }
+                  data->shadow_blend = 1.0f;
+                }
+              } else {
+                data->cached_value = strength;
+                if (light->type == 4)
+                  NuVecScale(&data->shadow_direction, &light->direction, -1.0f);
+                else
+                  NuVecSub(&data->shadow_direction, position, &light->position);
+              }
+            }
+          }
+        } else if (data->cached_light == light) {
+          data->cached_value = 0.0000001f;
+        }
+        break;
+      }
+    }
+    light = GetNextRTL(set, light, indices, &index);
+  }
+  if (*(f32 *)((char *)data + 0x2e8) != 0.0f)
+    NuVecNorm((nuvec_s *)((char *)data + 0x2dc),
+              (nuvec_s *)((char *)data + 0x2dc));
+}
+
 // STUB: LEGOBATMAN 0x0058dce0
 void FUN_0058dce0(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f,
                   i32 g) {
@@ -2268,8 +2583,13 @@ void edrtlCalculateBurnoutEx(BURN_SET *set, BURN_PARAMETERS *parameters,
 }
 
 struct Unk0058f070 {
-  virtual ~Unk0058f070();
+  virtual ~Unk0058f070() {}
 };
+struct Unk0058f090 {
+  virtual ~Unk0058f090() {}
+};
+Unk0058f070 *Unk0058f070Make() { return new Unk0058f070; }
+Unk0058f090 *Unk0058f090Make() { return new Unk0058f090; }
 
 i32 edrtlBurnoutLoadSet(char *, BURN_SET *);
 
@@ -2287,8 +2607,9 @@ BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer, i32 unused_end) {
   return set;
 }
 
-// STUB: LEGOBATMAN 0x0058f070
-Unk0058f070::~Unk0058f070() {}
+// SYNTHETIC: LEGOBATMAN 0x0058f070 Unk0058f070::`scalar deleting destructor'
+
+// SYNTHETIC: LEGOBATMAN 0x0058f090 Unk0058f090::`scalar deleting destructor'
 
 void NuMtxAlignZ(f32 *m, V3I *v);
 // FUNCTION: LEGOBATMAN 0x0058f0b0

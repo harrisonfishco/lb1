@@ -1331,6 +1331,32 @@ i32 FUN_005e76b0(Unk5e76b0Obj *o) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x005e7810
+i32 FUN_005e7810(Unk5e76b0Obj *o) {
+  if (o->sub->list == 0)
+    return 0;
+  i32 cur = CurrentAnim(o->packet);
+  if (cur == -1)
+    return 0;
+  f32 *pt = AnimPlaying((ANIMPACKET_s *)o->packet, cur, 1, 0);
+  if (pt == 0)
+    return 0;
+  f32 t = *pt;
+  f32 one = 1.0f;
+  Unk5e76b0Ent *e = o->sub->list;
+  for (; e->f0 != -1; e++) {
+    if (e->anim != cur || !(e->flags & 0x40000000))
+      continue;
+    if (e->hi > one && e->hi < e->lo) {
+      if (e->lo <= t || e->hi >= t)
+        return -1;
+    } else if (e->lo <= t && (e->hi <= one || (e->hi > e->lo && e->hi >= t))) {
+      return -1;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005e7900
 i32 Unk_AnimState(Unk5e7900Obj *c, f32 *out) {
   f32 frame = AnimListFrame((CHARACTERMODEL_s *)c->model, c->anim, 2);
