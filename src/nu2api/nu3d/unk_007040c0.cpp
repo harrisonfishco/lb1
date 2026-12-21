@@ -687,7 +687,148 @@ void FUN_00706c90(char *p) {
     PCDeviceSetPixelShaderConstantsF(r + 6, e + 8, 1);
   }
 }
-// write it here
+struct UnkGraphicsRenderTexture;
+struct PCEffectTexView;
+struct Unk006fe540Shaders;
+void Nu3dSetShaders(Unk006fe540Shaders *shaders);
+u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
+void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
+void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
+extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
+void NuMtxSetIdentity(numtx_s *m);
+void FUN_00692d70(i32 a, i32 b, i32 c, numtx_s *m);
+void FUN_006ea560(char flag);
+void FUN_006e84c0(char flag);
+void FUN_006e84e0(f32 *p, f32 x, f32 y, f32 z, f32 w, i32 b);
+
+// GLOBAL: LEGOBATMAN 0x0094e324
+extern char g_unk0094e324;
+// GLOBAL: LEGOBATMAN 0x009d6b64
+extern i32 g_unk009d6b64;
+// GLOBAL: LEGOBATMAN 0x00b09808
+extern i32 g_unk00b09808[][2];
+// GLOBAL: LEGOBATMAN 0x029dcc0c
+extern PCEffectTexView *g_unk029dcc0c;
+// GLOBAL: LEGOBATMAN 0x029f3e50
+extern Unk006fe540Shaders *g_unk029f3e50;
+// GLOBAL: LEGOBATMAN 0x029f3e90
+extern Unk006fe540Shaders *g_unk029f3e90;
+// GLOBAL: LEGOBATMAN 0x029f3e94
+extern Unk006fe540Shaders *g_unk029f3e94;
+
+static void Unk_BindSampled706d40(PCEffectTexView *tex, u32 stage) {
+  if (tex != 0) {
+    u32 *s = PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)tex);
+    if (g_unk00b09808[stage][0] != (i32)s[0] ||
+        g_unk00b09808[stage][1] != (i32)s[1]) {
+      PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(
+                                           (UnkGraphicsRenderTexture *)tex));
+    }
+  }
+  PCGraphicsBindEffectTexture(tex, stage);
+}
+
+struct Unk706d40Light {
+  i32 type; // 0x0
+  u32 pad4[1];
+  f32 f08, f0c, f10;
+  u32 pad14[(0x44 - 0x14) / 4];
+  f32 f44, f48, f4c, f50;
+  u32 pad54[1];
+  f32 f58;
+  u32 pad5c[(0xb4 - 0x5c) / 4];
+  f32 fb4;
+};
+
+// STUB: LEGOBATMAN 0x00706d40
+void FUN_00706d40(Unk706d40Light *light, PCEffectTexView *tex6,
+                  PCEffectTexView *tex2, PCEffectTexView *tex0) {
+  numtx_s m;
+  if (light->type == 1) {
+    f32 s = light->f44 * 2.0f;
+    m.m00 = s;
+    m.m01 = 0.0f;
+    m.m02 = 0.0f;
+    m.m03 = light->f08;
+    m.m10 = 0.0f;
+    m.m11 = s;
+    m.m12 = 0.0f;
+    m.m13 = light->f0c;
+    m.m20 = 0.0f;
+    m.m21 = 0.0f;
+    m.m22 = s;
+    m.m23 = light->f10;
+    m.m30 = 0.0f;
+    m.m31 = 0.0f;
+    m.m32 = 0.0f;
+    m.m33 = 1.0f;
+  } else if (light->type == 2) {
+    NuMtxSetIdentity(&m);
+  }
+  FUN_00692d70(0x11, 0, 1, &m);
+  FUN_006ea560(1);
+  PCDeviceSetRenderState(0x16, 1);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(7, 1);
+  PCDeviceSetRenderState(0xe, 0);
+  PCDeviceSetRenderState(0x17, 4);
+  PCDeviceSetRenderState(0x34, 1);
+  PCDeviceSetRenderState(0xb9, 1);
+  PCDeviceSetRenderState(0x38, 8);
+  PCDeviceSetRenderState(0xbd, 8);
+  PCDeviceSetRenderState(0x36, 8);
+  PCDeviceSetRenderState(0xbb, 7);
+  PCDeviceSetRenderState(0x37, 1);
+  PCDeviceSetRenderState(0xbc, 1);
+  PCDeviceSetRenderState(0x39, 0xff);
+  PCDeviceSetRenderState(0x3a, 0xff);
+  PCDeviceSetRenderState(0x3b, 0xff);
+  Nu3dSetShaders(g_unk029f3e50);
+  if (light->type == 1) {
+    FUN_006e84c0(0);
+  } else {
+    FUN_006e84e0(&light->f58, light->f48, light->f50, light->f4c, light->f44,
+                 0);
+  }
+  FUN_006ea560(0);
+  PCDeviceSetRenderState(0x16, 2);
+  PCDeviceSetRenderState(0xb9, 0);
+  PCDeviceSetRenderState(7, 0);
+  PCDeviceSetRenderState(0x38, 3);
+  PCDeviceSetRenderState(0x39, 1);
+  PCDeviceSetRenderState(0x37, 2);
+  PCDeviceSetRenderState(0x36, 1);
+  PCDeviceSetRenderState(0x35, 1);
+  PCDeviceSetRenderState(0x3a, 0xff);
+  PCDeviceSetRenderState(0x3b, 0xff);
+  if (!g_unk0094e324 || g_unk009d6b64 != 2) {
+    PCDeviceSetRenderState(0xce, 0);
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 1);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 2);
+    g_unk009d6b64 = 2;
+  }
+  if (light->type == 1) {
+    Nu3dSetShaders(g_unk029f3e90);
+    PCDeviceSetPixelShaderConstantsF(0xaa, &light->fb4, 3);
+  } else if (light->type == 2) {
+    Nu3dSetShaders(g_unk029f3e94);
+    PCDeviceSetPixelShaderConstantsF(0xaa, &light->fb4, 7);
+  }
+  Unk_BindSampled706d40(tex0, 0);
+  Unk_BindSampled706d40(g_unk029dcc0c, 1);
+  Unk_BindSampled706d40(tex2, 2);
+  Unk_BindSampled706d40(tex6, 6);
+  if (light->type == 1) {
+    FUN_006e84c0(0);
+  } else {
+    FUN_006e84e0(&light->f58, light->f48, light->f50, light->f4c, light->f44,
+                 1);
+  }
+  PCDeviceSetRenderState(0x34, 0);
+}
 
 struct Unk707da0Mtx {
   f32 f[16];

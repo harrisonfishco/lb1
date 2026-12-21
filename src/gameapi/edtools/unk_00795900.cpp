@@ -170,6 +170,8 @@ char *EdString::GetText() {
 // FUNCTION: LEGOBATMAN 0x00795e70
 void EdStream::SetMemoryBuffer(MemoryBuffer *buffer) { memory_buffer = buffer; }
 
+// SYNTHETIC: LEGOBATMAN 0x00795e80 EdStream::`scalar deleting destructor'
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00795f20
@@ -179,6 +181,12 @@ i32 EdStream::HasFlags(i32 mask) { return (flags & mask) != 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc editor/edlevelall.cpp
+// classes of unknown name (vtables 0x90aca8, 0x90ace0); only their scalar
+// deleting destructors are in this TU
+// SYNTHETIC: LEGOBATMAN 0x007961a0 Unk007961a0::`scalar deleting destructor'
+
+// SYNTHETIC: LEGOBATMAN 0x007961e0 Unk007961e0::`scalar deleting destructor'
+
 // FUNCTION: LEGOBATMAN 0x00796230
 char *Placeable::GetParams() { return params.data ? params.data + 1 : NULL; }
 
@@ -681,6 +689,24 @@ void *LevelEditor::FindScene(char *name) {
   return NULL;
 }
 
+struct ChainNodeB;
+struct ChainOwnerB {
+  void Release(ChainNodeB *node, i32 size, char keep);
+};
+// GLOBAL: LEGOBATMAN 0x02a125cc
+extern ChainOwnerB *g_unk02a125cc;
+
+struct Unk00798d40String {
+  u8 *data;
+  ~Unk00798d40String();
+};
+
+// FUNCTION: LEGOBATMAN 0x00798d40
+Unk00798d40String::~Unk00798d40String() {
+  if (data != NULL)
+    g_unk02a125cc->Release((ChainNodeB *)data, *data, 0);
+}
+
 // from saga-pc editor/edlevelall.cpp
 struct PlaceableInterface {
   virtual void V0() = 0;
@@ -1055,6 +1081,115 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle,
   } while (remaining > 0);
 }
 
+static inline VuVec VuVecMake(f32 x, f32 y, f32 z, f32 w) {
+  VuVec v;
+  v.x = x;
+  v.y = y;
+  v.z = z;
+  v.w = w;
+  return v;
+}
+
+void NuPrimFlushCount2(void);
+
+#define VUSET(d, e)                                                            \
+  {                                                                            \
+    VuVec t_ = e;                                                              \
+    VuVecCopy(d, t_);                                                          \
+  }
+
+// from saga-pc editor/edlevelall.cpp EdDrawPolyCylinder
+// STUB: LEGOBATMAN 0x00797cb0
+void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
+                 i32 segments, u32 colour, i32 cap_bottom, i32 cap_top) {
+  VuVec a;
+  __declspec(align(16)) VuVec b;
+  VuVec c;
+  f32 scale = top_radius / radius;
+  u32 dark = ((((colour >> 16) & 0xff) * 0xdc00) & 0xff0000) |
+             ((((colour & 0xff) * 0xdc) >> 8) & 0xff) |
+             ((((colour >> 8) & 0xff) * 0xdc) & 0xff00) | (colour & 0xff000000);
+  u32 tri_colour = 0;
+  f32 s0;
+  f32 c0;
+  f32 s1;
+  f32 c1;
+  f32 s2;
+  f32 c2;
+  f32 top_s;
+  f32 top_c;
+  i32 i;
+  i32 count;
+
+  if (NewPrim != EDDRAW_PRIM_NONE) {
+    if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+      NuPrimFlushCount2();
+    }
+    NewPrim = EDDRAW_PRIM_NONE;
+  }
+  Unk796af0();
+  NewPrim = EDDRAW_PRIM_PENDING;
+  NewMtl = 0;
+  NewMtx = matrix;
+  s0 = NuSinApprox(0) * radius;
+  c0 = NuCosApprox(0) * radius;
+  for (i = 0; i < segments; i++) {
+    i32 angle;
+    tri_colour = (i & 1) ? dark : colour;
+    angle = ((i + 1) << 16) / segments;
+    s1 = NuSinApprox(angle) * radius;
+    c1 = NuCosApprox(angle) * radius;
+    top_s = s0 * scale;
+    top_c = c0 * scale;
+    VUSET(a, VuVecMake(top_s, top_c, half_height, 1.0f));
+    VUSET(b, VuVecMake(s1 * scale, c1 * scale, half_height, 1.0f));
+    VUSET(c, VuVecMake(s1, c1, -half_height, 1.0f));
+    EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+    VUSET(a, VuVecMake(top_s, top_c, half_height, 1.0f));
+    VUSET(b, VuVecMake(s1, c1, -half_height, 1.0f));
+    VUSET(c, VuVecMake(s0, c0, -half_height, 1.0f));
+    EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+    s0 = s1;
+    c0 = c1;
+  }
+  if (cap_bottom != 0 || cap_top != 0) {
+    i32 angle = 0x10000 / segments;
+    s0 = NuSinApprox(0) * radius;
+    c0 = NuCosApprox(0) * radius;
+    s1 = NuSinApprox(angle) * radius;
+    c1 = NuCosApprox(angle) * radius;
+    for (count = segments - 2, i = 0x20000; count > 0; count--, i += 0x10000) {
+      angle = i / segments;
+      s2 = NuSinApprox(angle) * radius;
+      c2 = NuCosApprox(angle) * radius;
+      if (cap_top != 0) {
+        VUSET(a, VuVecMake(s0 * scale, c0 * scale, half_height, 1.0f));
+        VUSET(b, VuVecMake(s2 * scale, c2 * scale, half_height, 1.0f));
+        VUSET(c, VuVecMake(s1 * scale, c1 * scale, half_height, 1.0f));
+        EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+      }
+      if (cap_bottom != 0) {
+        VUSET(a, VuVecMake(s0, c0, -half_height, 1.0f));
+        VUSET(b, VuVecMake(s1, c1, -half_height, 1.0f));
+        VUSET(c, VuVecMake(s2, c2, -half_height, 1.0f));
+        EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+      }
+      s1 = s2;
+      c1 = c2;
+    }
+  }
+  if (NewPrim != EDDRAW_PRIM_NONE) {
+    if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+      NuPrimFlushCount2();
+    }
+    NewPrim = EDDRAW_PRIM_NONE;
+  }
+  Unk796af0();
+  NewPrim = EDDRAW_PRIM_PENDING;
+  NewMtl = 0;
+  NewMtx = 0;
+}
+
 // from saga-pc editor/edlevelall.cpp
 // STUB: LEGOBATMAN 0x007987b0
 void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
@@ -1173,5 +1308,39 @@ void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour,
 void *Unk_AllocateUser(MemoryBuffer *buffer, u32 size, u32 alignment,
                        i32 clear) {
   return buffer->Allocate(size, alignment, clear);
+}
+#pragma auto_inline()
+
+// keep-alive for EdStream's vtable (scalar deleting destructor at 0x795e80)
+#pragma auto_inline(off)
+struct Unk_StreamUser : EdStream {
+  Unk_StreamUser(MemoryBuffer *buffer) : EdStream(buffer, buffer) {}
+  i32 Eat(i32, i32) { return 0; }
+  i32 SerialiseBuffer(void *, i32, i32) { return 0; }
+  i32 SerialiseString(char *, i32) { return 0; }
+  i32 SerialiseString(char **) { return 0; }
+  i32 SerialiseString(char **, i32) { return 0; }
+  char const *BeginBlock(char const *) { return 0; }
+  void EndBlock() {}
+};
+void Unk_StreamUserFn(MemoryBuffer *buffer) {
+  delete new Unk_StreamUser(buffer);
+}
+
+struct Unk007961a0 {
+  Unk007961a0();
+  virtual ~Unk007961a0() {}
+  virtual void Unk1();
+};
+struct Unk007961e0 {
+  Unk007961e0();
+  virtual ~Unk007961e0() {}
+  virtual void Unk1();
+};
+Unk007961a0::Unk007961a0() {}
+Unk007961e0::Unk007961e0() {}
+void Unk_DtorUsers() {
+  delete new Unk007961a0;
+  delete new Unk007961e0;
 }
 #pragma auto_inline()

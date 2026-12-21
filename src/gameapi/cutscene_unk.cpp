@@ -752,7 +752,7 @@ struct CutLoadSys {
   i32 **f1c;           // 0x1c
 };
 i32 Unk_00618700(char *name);
-extern i32 FUN_0061a460(i32 a, i32 b, i32 *out);
+void *FUN_0061a460(char *name, i32 flag, i32 *out);
 
 // GLOBAL: LEGOBATMAN 0x009639a0
 extern char CutScene_ConfigKeywords[];
@@ -851,11 +851,116 @@ static void CutScene_Configure(CUTINFO_s *cut, char *name, VARIPTR *buf,
   }
 }
 
+struct CutCharEntry {
+  i16 id; // 0x00
+  u8 pad2[0x6c - 2];
+};
+struct CutCharList {
+  u8 pad0[0x10];
+  i32 count; // 0x10
+  u32 pad14;
+  CutCharEntry *chars; // 0x18
+  i16 *map;            // 0x1c
+};
+struct CutCharData {
+  u8 pad0[0x8];
+  char *dir;  // 0x08
+  char *name; // 0x0c
+  u32 pad10[14];
+};
+struct CutPlayerName {
+  u8 pad0[0xc];
+  char *name; // 0x0c
+};
+struct CutPlayerObj {
+  u8 pad0[0x54];
+  CutPlayerName *info; // 0x54
+  u8 pad58[0x1fc - 0x58];
+  u32 flags; // 0x1fc
+};
+struct CutLevelChar {
+  i16 id;
+  i16 alt;
+};
+struct CutLevelChars {
+  u8 pad0[0xa3];
+  u8 count;           // 0xa3
+  CutLevelChar *list; // 0xa4
+};
+struct CutWorld2 {
+  u8 pad0[0x130];
+  CutLevelChars *level_chars; // 0x130
+  u8 pad134[0x5398 - 0x134];
+  CutCharEntry *chars; // 0x5398
+  i32 char_count;      // 0x539c
+};
+// GLOBAL: LEGOBATMAN 0x00a94740
+extern CutCharList *apicharsys;
+// GLOBAL: LEGOBATMAN 0x00acb81c
+extern CutCharData *CDataList;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern CutPlayerObj *Player[8];
+
+// STUB: LEGOBATMAN 0x0061a460
+void *FUN_0061a460(char *name, i32 flag, i32 *out) {
+  CutWorld2 *world = (CutWorld2 *)CS_worldinfo;
+  i32 i;
+  if (out != NULL) {
+    *out = -1;
+  }
+  if (flag != 0) {
+    for (i = 0; i < apicharsys->count; i++) {
+      if (NuStrICmp(name, CDataList[apicharsys->chars[i].id].name) == 0) {
+        if (out != NULL) {
+          *out = apicharsys->chars[i].id;
+        }
+        return &apicharsys->chars[i];
+      }
+    }
+    if (world != NULL) {
+      for (i = 0; i < world->char_count; i++) {
+        if (NuStrICmp(name, CDataList[world->chars[i].id].name) == 0) {
+          if (out != NULL) {
+            *out = world->chars[i].id;
+          }
+          return &world->chars[i];
+        }
+      }
+      if (world->level_chars != NULL && world->level_chars->list != NULL) {
+        for (i = 0; i < world->level_chars->count; i++) {
+          if (NuStrICmp(name, CDataList[world->level_chars->list[i].id].name) ==
+              0) {
+            i32 idx = apicharsys->map[world->level_chars->list[i].alt];
+            if (idx != -1) {
+              if (out != NULL) {
+                *out = apicharsys->chars[idx].id;
+              }
+              return &apicharsys->chars[idx];
+            }
+          }
+        }
+      }
+    }
+    return NULL;
+  } else {
+    i32 p = (i32)Player;
+    do {
+      CutPlayerObj *pl = *(CutPlayerObj **)p;
+      if (pl != NULL && (pl->flags & 1) &&
+          NuStrICmp(pl->info->name, name) == 0) {
+        return pl;
+      }
+      p += 4;
+    } while (p < (i32)&Player[8]);
+    return NULL;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0061a680
 static void FUN_0061a680(CutLoadEnt *e, CUTSYS *sys, CutLoadSys *ls) {
   i32 idx;
   e->flags5c |= 2;
-  e->f50 = FUN_0061a460(e->f40, e->flags5c & 2, &idx);
+  e->f50 = (i32)FUN_0061a460((char *)e->f40, e->flags5c & 2, &idx);
   if (e->f50 == 0) {
     Unk_00618700((char *)e->f40);
   } else if (idx != -1) {
@@ -1644,6 +1749,104 @@ void CS_DrawSubtitles(void) {
   }
 }
 
+struct CutFadeScene {
+  u8 pad0[8];
+  f32 end;
+};
+struct CutFadeInst {
+  u8 pad0[0x90];
+  f32 frame;
+};
+struct CutFadeCut {
+  CutFadeScene *scene;
+  CutFadeInst *inst;
+  u8 pad8[0x58];
+  f32 fps;
+  u8 pad64[0x10c];
+  f32 fades[2][4];
+  u8 types[2];
+  u8 pad192[0x12];
+  f32 up;
+  f32 down;
+};
+
+extern void *g_unk00a97cf0; // GLOBAL: LEGOBATMAN 0x00a97cf0
+void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
+
+// STUB: LEGOBATMAN 0x0061ce10
+void FUN_0061ce10(void *p) {
+  CutFadeCut *c = (CutFadeCut *)p;
+  f32 alpha;
+  f32 len;
+  f32 start;
+  f32 end;
+  if (g_unk00a97cf0 == 0) {
+    return;
+  }
+  if (c->down > 0.0f) {
+    len = c->fps * c->down;
+    start = c->scene->end - len;
+    if (start < c->inst->frame) {
+      alpha = (c->inst->frame - start) / len;
+      if (alpha > 1.0f) {
+        alpha = 1.0f;
+      }
+      if (alpha == 0.0f) {
+        return;
+      }
+      FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(alpha * 128.0) << 24,
+                   g_unk00a97cf0);
+      return;
+    }
+  }
+  if (c->up > 0.0f) {
+    len = c->fps * c->up;
+    end = len + 1.0f;
+    if (c->inst->frame < end) {
+      alpha = 1.0f - (c->inst->frame - 1.0f) / len;
+      if (alpha < 0.0f || alpha == 0.0f) {
+        return;
+      }
+      FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(alpha * 128.0) << 24,
+                   g_unk00a97cf0);
+      return;
+    }
+  }
+  for (i32 i = 0; i < 2; i++) {
+    if (c->types[i] == 0) {
+      f32 t0 = c->fades[i][0];
+      f32 t1 = c->fades[i][1];
+      f32 t2 = c->fades[i][2];
+      f32 t3 = c->fades[i][3];
+      if (t0 >= 1.0f && t1 >= 1.0f && t2 >= 1.0f && t3 >= 1.0f && t0 <= t1 &&
+          t1 <= t2 && t2 <= t3) {
+        f32 cur = c->inst->frame;
+        if (cur >= 1.0f && cur >= t0 && cur <= t3) {
+          if (t0 < t1 && cur < t1) {
+            alpha = (cur - t0) / (t1 - t0);
+            if (alpha == 0.0f) {
+              return;
+            }
+          } else if (t1 < t2 && cur < t2) {
+            alpha = 1.0f;
+          } else {
+            if (t3 <= t2 || t3 <= cur) {
+              return;
+            }
+            alpha = 1.0f - (cur - t2) / (t3 - t2);
+            if (alpha == 0.0f) {
+              return;
+            }
+          }
+          FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(alpha * 128.0) << 24,
+                       g_unk00a97cf0);
+          return;
+        }
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0061d160
 i32 CutScene_FindNameId(const char *name) {
   i32 i;
@@ -2060,6 +2263,102 @@ void CutScenePlayer_SetObjects(CUTINFO *owner) {
         animation->time = time;
       }
     }
+  }
+}
+
+struct WORLDINFO_s;
+struct CutLCWorld {
+  u8 pad0[0x104];
+  u32 buffptr;   // 0x104
+  void *buffend; // 0x108
+  u8 pad10c[0x5398 - 0x10c];
+  void *entries;   // 0x5398
+  i32 entry_count; // 0x539c
+};
+struct CutLCEntry { // size 0x6c
+  i16 id;           // 0x00
+  u8 flags;         // 0x02
+  u8 pad3;
+  void *obj; // 0x04
+  u32 z8, zc, z10;
+  void *poi[20]; // 0x14
+  u32 size;      // 0x64
+  u32 z68;
+};
+struct CutLCListEntry {
+  i16 id;
+  i16 pad;
+};
+i32 InModelList(CutLCListEntry *list, i32 id, i32 *out_index);
+void *APICharacterLoaded(i32 id);
+void *NuHGobjGetPOI(void *object, u8 index);
+void *FUN_00732530(char *name, u32 *p, void *end);
+
+// STUB: LEGOBATMAN 0x0061dd40
+void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
+  CutLCWorld *world = (CutLCWorld *)w;
+  CutLCListEntry list[17];
+  CutLCEntry entries[16];
+  char path[0x80];
+  i32 id = 0;
+  NUFPAR *fp;
+  i32 count = 0;
+  CutLCEntry *entry;
+  world->entries = NULL;
+  world->entry_count = 0;
+  fp = NuFParCreateMem("cutscenechars", buffer, 0xffff);
+  if (fp == NULL) {
+    return;
+  }
+  list[0].id = -1;
+  entry = entries;
+  while (NuFParGetLine(fp) != 0) {
+    if (abort != NULL && *abort != 0) {
+      break;
+    }
+    if (NuFParGetWord(fp) != 0 &&
+        NuStrICmp(fp->word_buf, "cutscene_character") == 0 &&
+        NuFParGetWord(fp) != 0) {
+      id = CharIDFromName(fp->word_buf);
+      if (id != -1 && APICharacterLoaded(id) == 0 &&
+          InModelList(list, id, NULL) == 0 &&
+          (InStory() != 0 || (NuFParGetWord(fp) != 0 &&
+                              NuStrICmp(fp->word_buf, "always_load") == 0))) {
+        u32 start;
+        NuStrCpy(path, "chars\\");
+        NuStrCat(path, CDataList[id].dir);
+        NuStrCat(path, "\\");
+        NuStrCat(path, CDataList[id].name);
+        NuStrCat(path, ".ghg");
+        start = world->buffptr;
+        world->buffptr = (start + 3) & ~3U;
+        entry->obj = FUN_00732530(path, &world->buffptr, world->buffend);
+        if (entry->obj != NULL) {
+          entry->flags &= 0xfe;
+          entry->id = (i16)id;
+          entry->z8 = 0;
+          entry->zc = 0;
+          entry->z10 = 0;
+          entry->size = world->buffptr - start;
+          entry->z68 = 0;
+          for (i32 i = 0; i < 20; i++) {
+            entry->poi[i] = NuHGobjGetPOI(entry->obj, (u8)i);
+          }
+          list[count].id = (i16)id;
+          count++;
+          entry++;
+          list[count].id = -1;
+        }
+      }
+    }
+  }
+  NuFParDestroy(fp);
+  world->buffptr = (world->buffptr + 3) & ~3U;
+  world->entries = (void *)world->buffptr;
+  world->entry_count = count;
+  if (count > 0) {
+    NuMemCpy(world->entries, entries, count * sizeof(CutLCEntry));
+    world->buffptr += count * sizeof(CutLCEntry);
   }
 }
 

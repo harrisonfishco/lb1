@@ -617,15 +617,180 @@ void FUN_00434090(char *dst) {
   NuStrCpy(dst, s);
 }
 
+struct Save4_00434120 {
+  i32 a, b, c, d;
+};
+struct Unk434120Item {
+  char pad0[0x18];
+  u8 b18;
+  char pad19[0x50 - 0x19];
+};
+struct Unk434120List {
+  Unk434120Item *items;
+  i32 count;
+};
+// GLOBAL: LEGOBATMAN 0x009c59f0
+extern Save4_00434120 g_9c59f0;
+// GLOBAL: LEGOBATMAN 0x009c59d4
+extern i32 g_9c59d4;
+// GLOBAL: LEGOBATMAN 0x009c59d8
+extern f32 g_9c59d8;
+// GLOBAL: LEGOBATMAN 0x009c59dc
+extern f32 g_9c59dc;
+// GLOBAL: LEGOBATMAN 0x00ad11c0
+extern char *g_ad11c0;
+// GLOBAL: LEGOBATMAN 0x00ad11c4
+extern i32 g_ad11c4;
+// GLOBAL: LEGOBATMAN 0x00936e34
+extern i32 g_936e34;
+// GLOBAL: LEGOBATMAN 0x00937260
+extern char g_937260[];
+// GLOBAL: LEGOBATMAN 0x00ac6f40
+extern void (*g_ac6f40)();
+// GLOBAL: LEGOBATMAN 0x00aca560
+extern i32 g_aca560;
+// GLOBAL: LEGOBATMAN 0x00aca554
+extern char *g_aca554;
+// GLOBAL: LEGOBATMAN 0x00853998
+extern f32 g_853998;
+// GLOBAL: LEGOBATMAN 0x009363b0
+extern i16 g_9363b0;
+// GLOBAL: LEGOBATMAN 0x009363b2
+extern i16 g_9363b2;
+// GLOBAL: LEGOBATMAN 0x009363b4
+extern i16 g_9363b4;
+// GLOBAL: LEGOBATMAN 0x009363b8
+extern i16 g_9363b8;
+// GLOBAL: LEGOBATMAN 0x00acb81c
+extern char *g_acb81c;
+// GLOBAL: LEGOBATMAN 0x00937dc0
+extern u32 g_937dc0;
+// GLOBAL: LEGOBATMAN 0x00937dc4
+extern u32 g_937dc4;
+// GLOBAL: LEGOBATMAN 0x00965a14
+extern Unk434120List *g_965a14;
+// GLOBAL: LEGOBATMAN 0x00ab096c
+extern char *g_ab096c;
+// GLOBAL: LEGOBATMAN 0x00ab09b4
+extern i32 g_ab09b4;
+void Cheats_TurnOff(i32 cheat);
+void UnlockCheat(i32 cheat);
+i32 Cheat_SetOn(void *cheat, i32 on, i32 unused);
+void Unk_005d4ee0();
+void FUN_004090c0();
+void FUN_006145d0();
+char *FUN_0060ff90(i32 a, i32 b);
+void FUN_004ecdb0();
+extern "C" void *memset(void *dst, int c, unsigned int n);
+
+// STUB: LEGOBATMAN 0x00434120
+// Original is a plain cdecl function; the diff is in how the compiler orders
+// the global reloads between the many stores through g_unk009c59cc.
+void FUN_00434120() {
+  char *g;
+  u8 prev = 0;
+  i32 i;
+  g_9c59f0 = *(Save4_00434120 *)((char *)g_unk009c59cc + 4);
+  memset(g_unk009c59cc, 0, 0x7e18);
+  *(Save4_00434120 *)((char *)g_unk009c59cc + 4) = g_9c59f0;
+  *(u32 *)&g_9c59d8 = 0;
+  g_9c59d8 = 0.5f;
+  g_9c59d4 = 0;
+  *(u32 *)&g_9c59dc = 0;
+  g_9c59dc = 0.0f;
+  ((char *)g_unk009c59cc)[1] = 5;
+  if (g_ad11c0 == 0) {
+    ((char *)g_unk009c59cc)[0x77da] = 1;
+  } else if (g_936e34 == 0) {
+    ((char *)g_unk009c59cc)[*(i16 *)(g_ad11c0 + 4) * 12 + 0x77da] = 1;
+  } else {
+    for (i = 0; i < g_ad11c4; i++) {
+      if (g_ad11c0[i * 0x20 + 0x1b] & 1) {
+        ((char *)
+             g_unk009c59cc)[*(i16 *)(g_ad11c0 + i * 0x20 + 4) * 12 + 0x77da] =
+            1;
+      }
+    }
+  }
+  Cheats_TurnOff(0);
+  i32 c = Cheat_SetOn(g_937260, 1, 1);
+  if (c != -1) {
+    UnlockCheat(c);
+  }
+  Unk_005d4ee0();
+  if (g_ac6f40 != 0) {
+    g_ac6f40();
+  }
+  FUN_004090c0();
+  for (i = 0; i < g_aca560; i++) {
+    *(f32 *)((char *)g_unk009c59cc + i * 12 + 0x77d4) =
+        (f32) * (u16 *)(g_aca554 + i * 0xbc + 0x8c);
+  }
+  g = (char *)g_unk009c59cc;
+  *(f32 *)(g + 0x7b38) = g_853998;
+  *(i32 *)(g + 0x7b3c) = 100000;
+  g = (char *)g_unk009c59cc;
+  *(f32 *)(g + 0x7b44) = g_853998;
+  *(i32 *)(g + 0x7b48) = 100000;
+  g = (char *)g_unk009c59cc;
+  *(f32 *)(g + 0x7b50) = g_853998;
+  *(i32 *)(g + 0x7b54) = 100000;
+  g = (char *)g_unk009c59cc;
+  *(f32 *)(g + 0x7b5c) = g_853998;
+  *(i32 *)(g + 0x7b60) = 100000;
+  g = (char *)g_unk009c59cc;
+  *(f32 *)(g + 0x7b68) = g_853998;
+  *(i32 *)(g + 0x7b6c) = 100000;
+  g = (char *)g_unk009c59cc;
+  *(f32 *)(g + 0x7b74) = g_853998;
+  *(i32 *)(g + 0x7b78) = 100000;
+  FUN_006145d0();
+  if (g_9363b0 != -1) {
+    ((char *)g_unk009c59cc)[g_9363b0 + 0x7cc4] |= 2;
+    ((char *)g_unk009c59cc)[g_9363b0 + 0x7cc4] |= 1;
+  }
+  if (g_9363b2 != -1) {
+    ((char *)g_unk009c59cc)[g_9363b2 + 0x7cc4] |= 2;
+    ((char *)g_unk009c59cc)[g_9363b2 + 0x7cc4] |= 1;
+  }
+  if (g_9363b4 != -1) {
+    ((char *)g_unk009c59cc)[g_9363b4 + 0x7cc4] |= 2;
+    ((char *)g_unk009c59cc)[g_9363b4 + 0x7cc4] |= 1;
+    if (g_acb81c != 0) {
+      *(u32 *)(g_acb81c + g_9363b4 * 0x48) = g_937dc0;
+    }
+  }
+  if (g_9363b8 != -1) {
+    ((char *)g_unk009c59cc)[g_9363b8 + 0x7cc4] |= 2;
+    ((char *)g_unk009c59cc)[g_9363b8 + 0x7cc4] |= 1;
+    if (g_acb81c != 0) {
+      *(u32 *)(g_acb81c + g_9363b8 * 0x48) = g_937dc4;
+    }
+  }
+  FUN_0060ff90(0, 0)[0x38] = 1;
+  FUN_0060ff90(1, 0)[0x38] = 1;
+  for (i = 0; i < g_965a14->count; i++) {
+    u8 v = g_965a14->items[i].b18;
+    if (v != prev) {
+      prev = v;
+      *(u32 *)((char *)g_unk009c59cc + 0x7bb4) |= 1 << i;
+    }
+  }
+  FUN_004ecdb0();
+  if (g_ab096c != 0) {
+    for (i = 0; i < g_ab09b4; i++) {
+      *(u16 *)(g_ab096c + i * 0x51c + 0x516) = 0;
+    }
+  }
+}
+
 struct CheatSysView434e90 {
   char **entries;
   i32 count;
 };
 extern CheatSysView434e90 *CheatSystem;
 
-void UnlockCheat(i32 cheat);
 void FUN_004eced0(i32 n);
-i32 Cheat_SetOn(void *cheat, i32 on, i32 unused);
 
 void FUN_004ecea0(i32 n);
 

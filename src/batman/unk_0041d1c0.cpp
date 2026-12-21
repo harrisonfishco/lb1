@@ -1109,6 +1109,156 @@ cont:
   return 1;
 }
 
+// GLOBAL: LEGOBATMAN 0x00960578
+extern i32 g_unk00960578;
+// GLOBAL: LEGOBATMAN 0x00852270
+extern f32 g_unk00852270;
+// GLOBAL: LEGOBATMAN 0x00960528
+extern i32 g_unk00960528;
+// GLOBAL: LEGOBATMAN 0x0096052c
+extern i32 g_unk0096052c;
+// GLOBAL: LEGOBATMAN 0x009372c0
+extern u8 g_unk009372c0[];
+// GLOBAL: LEGOBATMAN 0x00961714
+extern f32 g_unk00961714;
+// GLOBAL: LEGOBATMAN 0x00961914
+extern u16 g_unk00961914;
+// GLOBAL: LEGOBATMAN 0x00961918
+extern u16 g_unk00961918;
+// GLOBAL: LEGOBATMAN 0x0096191c
+extern u16 g_unk0096191c;
+// GLOBAL: LEGOBATMAN 0x00961920
+extern u16 g_unk00961920;
+// GLOBAL: LEGOBATMAN 0x009619a4
+extern u16 g_unk009619a4;
+// GLOBAL: LEGOBATMAN 0x0096560c
+extern f32 g_unk0096560c;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 g_unk00a95fe0;
+void FUN_004021bc(char *obj, i32 a);
+f32 GizBuildItMul(char *obj);
+f32 GizDig_GetSpeed(char *obj);
+f32 FUN_0062f230(char *obj);
+i32 Cheat_IsOn(void *cheat);
+i32 FUN_005a7970(char *obj, i32 id, f32 *out);
+void FUN_0059ab00(void *anim, void *pos, f32 a, f32 b, f32 c, f32 d);
+void FUN_005f4e00(char *obj);
+void FUN_0063a020(char *obj);
+void AddFootSteps(char *obj);
+extern "C" i32 FUN_0073c990(f32 v);
+extern "C" float NuAnimEndFrame(void *animation_data);
+
+// STUB: LEGOBATMAN 0x00424090
+void FUN_00424090(char *obj) {
+  f32 v18 = 1.0f;
+  char *ch = *(char **)(obj + 0x112c);
+  if (g_unk00960578 != -1) {
+    if (*(i8 *)(obj + 0x9db) == g_unk00960578)
+      return;
+    if (*(u32 *)(obj + 0x1418) & 0x4000)
+      return;
+  }
+  FUN_004021bc(obj, 0);
+  u16 a = *(u16 *)(obj + 0x3e);
+  u16 b = *(u16 *)(obj + 0xa16);
+  char *anim = *(char **)(obj + 0x50);
+  *(u16 *)(obj + 0x40) = a;
+  *(u16 *)(obj + 0xa18) = b;
+  if (!(*(u32 *)(obj + 0x1f8) & 0x40000))
+    (*(void (**)(char *))(*(char **)(obj + 0x54) + 0x1c))(obj);
+  u16 t = *(u16 *)(obj + 0x3b6);
+  if (t != 0xffff && ((t == 0x1a3 && *(u8 *)(obj + 0x9db) != 0x1c) ||
+                      *(u16 *)(obj + 0x42) == t))
+    *(u16 *)(obj + 0x42) = *(u16 *)(obj + 0x3b8);
+  if (anim == 0)
+    return;
+  u8 cl = *(u8 *)(obj + 0x257);
+  if (cl != 0 && *(f32 *)(obj + 0x1540) == 0.0f)
+    return;
+  if (cl == 1)
+    return;
+  f32 sign = 1.0f;
+  if (*(u32 *)(obj + 0x1410) & 0x40000)
+    sign = g_unk00852270;
+  f32 s10;
+  if ((*(void ***)(*(char **)(obj + 0x50) + 0xc))[*(i16 *)(obj + 0x162c)] ==
+      0) {
+    char *c24 = *(char **)(*(char **)(obj + 0x54) + 0x24);
+    if (*(u32 *)(c24 + 0x13c) & 0x100000) {
+      s10 = *(f32 *)(obj + 0x146c) * *(f32 *)(obj + 0x70) +
+            *(f32 *)(obj + 0x1464) * *(f32 *)(obj + 0x68);
+      if (s10 < 0.0f)
+        s10 = 0.0f;
+    } else {
+      s10 = *(f32 *)(ch + 0x28);
+    }
+  } else if (*(u8 *)(obj + 0x9db) == 0x4b) {
+    s10 = *(f32 *)(ch + 0x28);
+  } else {
+    s10 = *(f32 *)(ch + 0x34);
+  }
+  u8 mode = *(u8 *)(obj + 0x9db);
+  f32 m;
+  if (mode == 0x2d && *(i32 *)(obj + 0x9bc) != 0) {
+    m = GizBuildItMul(obj);
+  } else if (mode == 0x64 && *(i32 *)(obj + 0x9bc) != 0) {
+    m = GizDig_GetSpeed(obj);
+  } else if (((i8)mode == g_unk00960528 || (i8)mode == g_unk0096052c) &&
+             *(u8 *)(obj + 0x9de) != 0) {
+    m = FUN_0062f230(obj);
+  } else if (mode == 0x43 && *(u8 *)(obj + 0x9dd) == 5 &&
+             Cheat_IsOn(g_unk009372c0) && *(u16 *)(obj + 0x9d0) != 0xffff &&
+             (*(u16 *)(obj + 0x9d0) == g_unk00961914 ||
+              *(u16 *)(obj + 0x9d0) == g_unk00961918 ||
+              *(u16 *)(obj + 0x9d0) == g_unk0096191c ||
+              *(u16 *)(obj + 0x9d0) == g_unk00961920 ||
+              *(u16 *)(obj + 0x9d0) == g_unk009619a4)) {
+    m = g_unk00961714;
+  } else if (*(u8 *)(obj + 0x9db) == 0x4e && Cheat_IsOn(g_unk009372c0) &&
+             *(u8 *)(obj + 0x9dd) == 5 &&
+             (*(u16 *)(obj + 0x9d0) == 0xc6 || *(u16 *)(obj + 0x9d0) == 0xc8)) {
+    m = g_unk00961714;
+  } else {
+    if (FUN_005a7970(obj, 0xe2, &m) == 0)
+      m = 1.0f;
+  }
+  if ((*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x14c) & 0x80000) &&
+      *(i32 *)(obj + 0x1158) == 0)
+    m = 0.0f;
+  f32 big = g_unk00a95fe0 * 30.0 * m;
+  f32 small = g_unk00a95fe0 * m;
+  if ((*(u32 *)(obj + 0x1418) & 0x20000) && *(u8 *)(obj + 0x9db) == 0x26)
+    v18 = g_unk0096560c;
+  FUN_0059ab00(anim, obj + 8, big * v18, s10 * sign, small,
+               *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb4));
+  if (*(u8 *)(obj + 0x38) & 4) {
+    f32 *p = 0;
+    if (*(u8 *)(obj + 0x39) != 0) {
+      if (*(u16 *)(obj + 0x3c) == 0x5f)
+        p = (f32 *)(obj + 0x1c);
+    } else if (*(u16 *)(obj + 0x3e) == 0x5f) {
+      p = (f32 *)(obj + 8);
+    }
+    if (p != 0) {
+      f32 dur = _AnimDuration(*(i16 *)(obj + 0x15b0), 0x5f, 0.0f, 0.0f, 0);
+      i32 n = FUN_0073c990(dur / 0.3);
+      if (NuFmod(dur, 3.0f) > 0.15f)
+        n++;
+      i32 idx = qrand() / (0xffff / n + 1);
+      char *a8 = *(char **)(*(char **)(obj + 0x50) + 8);
+      char *ac = *(char **)(*(char **)(obj + 0x50) + 0xc);
+      i32 c1 = *(i8 *)(*(char **)(a8 + 0x17c) + 0xe);
+      f32 lim = idx * 0.3 * c1 + 1.0;
+      if (NuAnimEndFrame(*(void **)(ac + 0x17c)) > lim)
+        *p = v18;
+      *(u32 *)(obj + 0x130c) ^= (*(u32 *)(obj + 0x130c) ^ (idx << 15)) & 0x8000;
+    }
+  }
+  FUN_005f4e00(obj);
+  FUN_0063a020(obj);
+  AddFootSteps(obj);
+}
+
 // STUB: LEGOBATMAN 0x00424630
 static __declspec(noinline) void FUN_00424630(i32 *out, i32 a, i32 b, i32 c,
                                               char *obj, i32 d, i32 *out2) {

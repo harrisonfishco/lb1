@@ -4,6 +4,7 @@
 // separate TU: it passes an argument in ebx, impossible with common.h.
 
 #include "../../nu2api/nucore/numem.h"
+#include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 
 extern u8 PCDeviceStateCacheEnabled;
@@ -390,6 +391,126 @@ add_resolution:
   val.v = (u8)Unk532cb0Both(g_unk0094c09a, g_unk0094c099) != 0;
   oaAddOptionValue("DoF", 5, &val);
 }
+
+struct Unk532ee0Option {
+  u32 type;
+  const char *name;
+  union {
+    const char *s;
+    i32 i;
+  } value;
+};
+struct Unk532ee0Message {
+  i32 type;
+  const char *text;
+};
+struct Unk532ee0Core {
+  void SetNextDisplayMode(u32 width, u32 height, u32 depth);
+  char FUN_0052be50();
+  void BuildDeviceFromResolution(i32 flag);
+};
+struct Unk532ee0Settings {
+  void SetV(i32 v);
+  void FUN_00524330();
+};
+extern "C" const Unk532ee0Option *oaGetNextOption();
+extern "C" void oaInitMessage(Unk532ee0Message *message);
+extern "C" i32 oaSendSignal(i32 signal, Unk532ee0Message *message);
+extern "C" void PcQuitToWindows(void);
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern Unk532ee0Core g_unk009d08d0;
+// GLOBAL: LEGOBATMAN 0x0094bc40
+extern Unk532ee0Settings g_unk0094bc40;
+// GLOBAL: LEGOBATMAN 0x0094c064
+extern u32 g_unk0094c064;
+// GLOBAL: LEGOBATMAN 0x009d0f3c
+extern u8 g_unk009d0f3c;
+// GLOBAL: LEGOBATMAN 0x009d0efc
+extern i32 g_unk009d0efc;
+// GLOBAL: LEGOBATMAN 0x00adf658
+extern i32 g_unk00adf658;
+// GLOBAL: LEGOBATMAN 0x0094c0bc
+extern u8 g_unk0094c0bc;
+// GLOBAL: LEGOBATMAN 0x009d0f40
+extern i32 g_unk009d0f40;
+
+// STUB: LEGOBATMAN 0x00532ee0
+namespace OpenAutomate {
+void SetOptions() {
+  const Unk532ee0Option *opt;
+  while ((opt = oaGetNextOption()) != 0) {
+    if (NuStrICmp(opt->name, "Resolution") == 0) {
+      if (NuStrICmp(opt->value.s, "800x600") == 0) {
+        g_unk009d08d0.SetNextDisplayMode(800, 600, g_unk0094c064);
+      } else if (NuStrICmp(opt->value.s, "1024x768") == 0) {
+        g_unk009d08d0.SetNextDisplayMode(1024, 768, g_unk0094c064);
+      } else if (NuStrICmp(opt->value.s, "1280x1024") == 0) {
+        g_unk009d08d0.SetNextDisplayMode(1280, 1024, g_unk0094c064);
+      } else if (NuStrICmp(opt->value.s, "1600x1200") == 0) {
+        g_unk009d08d0.SetNextDisplayMode(1600, 1200, g_unk0094c064);
+      } else {
+        g_unk009d08d0.SetNextDisplayMode(1024, 768, g_unk0094c064);
+      }
+    } else if (NuStrICmp(opt->name, "VSync") == 0) {
+      g_unk009d0f3c = opt->value.i == 1;
+    } else if (NuStrICmp(opt->name, "Widescreen") == 0) {
+      g_unk0094bc40.SetV(opt->value.i == 1);
+      g_unk0094bc40.FUN_00524330();
+      i32 t = g_unk0094c070;
+      if (t == 3) {
+        t = g_unk009d0efc;
+      }
+      g_unk00adf658 = t;
+    } else if (NuStrICmp(opt->name, "HiresTextures") == 0) {
+      g_unk0094c074 = opt->value.i == 1;
+    } else if (NuStrICmp(opt->name, "EnhancedGraphics") == 0) {
+      g_unk0094c0bc = opt->value.i == 1;
+    } else if (NuStrICmp(opt->name, "FSAA") == 0) {
+      if (NuStrICmp(opt->value.s, "OFF") == 0) {
+        g_unk009d0f40 = 0;
+      } else if (NuStrICmp(opt->value.s, "2x") == 0) {
+        g_unk009d0f40 = 1;
+      } else if (NuStrICmp(opt->value.s, "4x") == 0) {
+        g_unk009d0f40 = 2;
+      } else if (NuStrICmp(opt->value.s, "8x") == 0) {
+        g_unk009d0f40 = 3;
+      } else {
+        g_unk009d0f40 = NuStrICmp(opt->value.s, "16x") == 0 ? 4 : 0;
+      }
+    } else if (NuStrICmp(opt->name, "EdgeAA") == 0) {
+      g_unk0094c0b6 = opt->value.i == 1;
+    } else if (NuStrICmp(opt->name, "Shadows") == 0) {
+      g_unk0094c0a4 = opt->value.i == 1;
+    } else if (NuStrICmp(opt->name, "Bloom") == 0) {
+      g_unk0094c097 = opt->value.i == 1;
+    } else if (NuStrICmp(opt->name, "DoF") == 0) {
+      g_unk0094c09a = opt->value.i == 1;
+    }
+  }
+  if (g_unk009d08d0.FUN_0052be50()) {
+    Unk532ee0Message msg;
+    oaInitMessage(&msg);
+    msg.type = 2;
+    msg.text = "Rebuilding D3D device due to options changes!";
+    oaSendSignal(1, &msg);
+    g_unk009d08d0.BuildDeviceFromResolution(0);
+  }
+  if (g_unk0094c0bc == g_unk0094c0bb) {
+    return;
+  }
+  {
+    Unk532ee0Message msg;
+    oaInitMessage(&msg);
+    msg.type = 2;
+    msg.text = "Need to restart the game for some of the changes (probably "
+               "hires/lowres assets switch) to take effect.";
+    oaSendSignal(1, &msg);
+    oaSendSignal(0xf, 0);
+    PcQuitToWindows();
+  }
+}
+} // namespace OpenAutomate
+
 struct NUTIME_ {
   u32 low;
   i32 high;

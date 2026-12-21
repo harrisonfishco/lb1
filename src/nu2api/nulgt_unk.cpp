@@ -2834,3 +2834,79 @@ void FUN_007258f0(Unk7258f0Cyl *cylinder, NUMTX *matrix, NUVEC *offset) {
     }
   }
 }
+
+struct Unk7272d0Face {
+  f32 x, y, z;
+  i32 count; // vertices in the face
+};
+
+void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
+
+// STUB: LEGOBATMAN 0x007272d0
+void FUN_007272d0(NUMTX *matrix, Unk7272d0Face *face, NUVEC4 *verts,
+                  NUVEC *light) {
+  u32 buf[0x100];
+  NUMTX *mat = (NUMTX *)(((u32)buf + 15) & ~15);
+  NUVEC4 *v = (NUVEC4 *)(mat + 1);
+  NUVEC4 *cursor;
+  i32 j;
+  *mat = *matrix;
+  i32 faces = *(i32 *)&verts[0].w;
+  for (; faces > 0; faces--, face++) {
+    *(NUVEC *)&v[0] = *(NUVEC *)face;
+    v[0].w = 1.0f;
+    NuVec4MtxRotateVU0(&v[0], &v[0], mat);
+    if (!(v[0].x * light->x + v[0].y * light->y + v[0].z * light->z > 0.0)) {
+      cursor = verts;
+      u32 slot = g_unk029f463c;
+      if (slot < 250) {
+        ((u32 *)g_unk029e3c58)[g_unk029f463c] = g_unk029f4634;
+        ((u32 *)g_unk029ee870)[g_unk029f463c] = face->count;
+        g_unk029f463c++;
+      }
+      for (j = face->count; j > 0; j--) {
+        g_unk029f2b14 += 6;
+        *(NUVEC *)&v[0] = *(NUVEC *)cursor;
+        v[0].w = 1.0f;
+        NuVec4MtxTransformVU0(&v[0], &v[0], mat);
+        if (j == 1) {
+          v[1] = verts[0];
+        } else {
+          v[1] = cursor[1];
+        }
+        v[1].w = 1.0f;
+        NuVec4MtxTransformVU0(&v[1], &v[1], mat);
+        v[2].x = v[0].x + light->x;
+        v[2].y = v[0].y + light->y;
+        v[2].z = v[0].z + light->z;
+        v[2].w = 1.0f;
+        v[3].x = v[1].x + light->x;
+        v[3].y = v[1].y + light->y;
+        v[3].z = v[1].z + light->z;
+        v[3].w = 1.0f;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].x = v[0].x;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].y = v[0].y;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].z = v[0].z;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 1].x = v[2].x;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 1].y = v[2].y;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 1].z = v[2].z;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 2].x = v[3].x;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 2].y = v[3].y;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 2].z = v[3].z;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 3].x = v[0].x;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 3].y = v[0].y;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 3].z = v[0].z;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 4].x = v[3].x;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 4].y = v[3].y;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 4].z = v[3].z;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 5].x = v[1].x;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 5].y = v[1].y;
+        ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 5].z = v[1].z;
+        g_unk029f4634 += 6;
+        cursor++;
+      }
+      v[8] = v[1];
+    }
+    verts += face->count;
+  }
+}

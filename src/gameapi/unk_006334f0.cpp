@@ -108,17 +108,183 @@ i32 FUN_006338d0(PickV *o) {
 
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
-void FUN_00633ef0(char *obj, int a, int b);
+struct GIZMOPICKUPSYS_s {
+  GIZMOPICKUPTYPE_s *types; // 0x00
+  u8 pad4[0x8 - 0x4];
+  u16 count; // 0x08
+  u8 pada;
+  i8 type_b; // 0x0b
+  i8 type_c; // 0x0c
+  i8 type_d; // 0x0d
+  i8 type_e; // 0x0e
+};
 
-// STUB: LEGOBATMAN 0x00634420
+// GLOBAL: LEGOBATMAN 0x009652e4
+extern GIZMOPICKUPSYS_s *GizmoPickupSys;
+struct MISSIONSYS_s;
+// GLOBAL: LEGOBATMAN 0x00acd7f8
+extern MISSIONSYS_s *MissionSys;
+i32 Missions_PickupsOff(MISSIONSYS_s *ms);
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 VehicleArea;
+// GLOBAL: LEGOBATMAN 0x009652cc
+extern f32 AreaPickupScale;
+// GLOBAL: LEGOBATMAN 0x00a96020
+extern f32 g_unk00a96020;
+// GLOBAL: LEGOBATMAN 0x00a96028
+extern f32 g_unk00a96028;
+struct Unk633ef0Cam {
+  u8 pad0[0xb8];
+  numtx_s *mtx_b8_placeholder;
+};
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern u8 *GameCam;
+struct Unk633ef0Bits {
+  u16 pad : 4;
+  u16 drawn : 1;
+  u16 rest : 11;
+};
+struct Unk633ef0Level {
+  u8 pad0[0xa9];
+  u8 intensity; // 0xa9
+};
+struct Unk633ef0Vec {
+  f32 x, y, z;
+};
+f32 NuFmod(f32 a, f32 b);
+void NuMtxSetScale(numtx_s *m, nuvec_s *s);
+void NuMtxMulR(numtx_s *out, numtx_s *a, numtx_s *b);
+void NuMtxPreScaleU(numtx_s *m, f32 s);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+void FUN_007328a0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d);
+i32 FUN_0073c990(f32 v);
+
+// STUB: LEGOBATMAN 0x00633ef0
+static void FUN_00633ef0(Unk_WorldInfo5220Entry *e, WORLDINFO_s *world,
+                         i32 count) {
+  f32 m[16];
+  Unk633ef0Vec sv;
+  if (e == NULL || Missions_PickupsOff(MissionSys) != 0) {
+    return;
+  }
+  NuFmod(g_unk00a96028, 0.5f);
+  f32 range = world->p5220->draw_distance;
+  if (VehicleArea != 0 && range < 100.0) {
+    range = 100.0f;
+  }
+  f32 rfar = range * range;
+  f32 rhalf = (f32)((range * 0.5) * (range * 0.5));
+  for (; count > 0; count--, e++) {
+    if (!(e->state & 1)) {
+      continue;
+    }
+    ((Unk633ef0Bits *)&e->state)->drawn = 0;
+    u32 st = e->state;
+    if (!(st & 4) || (st & 8) || !(st & 0x20)) {
+      continue;
+    }
+    if ((i8)e->b24 >= 0 && world->p2ad8[(i8)e->b24] == 0) {
+      continue;
+    }
+    i32 idx;
+    GIZMOPICKUPSYS_s *sys = GizmoPickupSys;
+    if ((st & 0x40) && sys->type_c != -1) {
+      idx = sys->type_c;
+    } else if ((st & 0x100) && sys->type_e != -1) {
+      idx = sys->type_e;
+    } else {
+      idx = e->type_index;
+    }
+    u8 *typ = (u8 *)sys->types + idx * 0x3c;
+    GIZMOPICKUPTYPE_s *type = (GIZMOPICKUPTYPE_s *)typ;
+    if (typ[0xf] != 0) {
+      continue;
+    }
+    f32 dx = e->position.x - *(f32 *)(GameCam + 0x11c);
+    f32 dz = e->position.z - *(f32 *)(GameCam + 0x124);
+    f32 d2 = dx * dx + dz * dz;
+    if (rfar < d2) {
+      continue;
+    }
+    i32 sp = e->b16 + *(i16 *)(typ + 0x10);
+    nuhspecial_s *spec = (nuhspecial_s *)((u8 *)world->lev_objs + sp * 16);
+    if (world->lev_objs[sp].active != 0) {
+      if (typ[0xe] & 1) {
+        NuMtxSetRotationXInline(m, (i32)(NuSinApprox(e->s26 * 2) * 1820.0));
+        NuMtxRotateYInline(m, e->s26);
+        NuMtxTranslate((numtx_s *)m, &e->position);
+      } else if (typ[0xe] & 2) {
+        NuMtxSetRotationYInline(m, e->s26);
+        NuMtxTranslate((numtx_s *)m, &e->position);
+      } else {
+        NuMtxSetTranslation((numtx_s *)m, &e->position);
+      }
+      if (AreaPickupScale != 1.0f) {
+        NuMtxPreScaleU((numtx_s *)m, AreaPickupScale);
+      }
+      if (e->b15 & 8) {
+        ResetShadowMapRendering();
+      }
+      ((Unk633ef0Bits *)&e->state)->drawn =
+          NuSpecialDrawAt(spec, (numtx_s *)m) != 0;
+      if (e->state & 0x10) {
+        i16 s2 = *(i16 *)(typ + 0x2e);
+        i16 s3 = *(i16 *)(typ + 0x30);
+        if (s2 != -1 || s3 != -1) {
+          ResetShadowMapRendering();
+          sv.x = sv.y = sv.z = AreaPickupScale;
+          if (world->lev_objs[s2].active != 0) {
+            NuMtxSetScale((numtx_s *)m, (nuvec_s *)&sv);
+            NuMtxRotateZInline(
+                m, -(i32)(u16)(i32)((f64)NuFmod(g_unk00a96020, 15.0f) / 15.0 *
+                                    65536.0));
+            NuMtxMulR((numtx_s *)m, (numtx_s *)m, (numtx_s *)(GameCam + 0xb8));
+            NuMtxTranslate((numtx_s *)m, &e->position);
+            NuSpecialDrawAt(&world->lev_objs[s2].special, (numtx_s *)m);
+          }
+          if (world->lev_objs[s3].active != 0) {
+            NuMtxSetScale((numtx_s *)m, (nuvec_s *)&sv);
+            NuMtxRotateZInline(
+                m, (i32)(u16)(i32)((f64)NuFmod(g_unk00a96020, 15.0f) / 15.0 *
+                                   65536.0));
+            NuMtxMulR((numtx_s *)m, (numtx_s *)m, (numtx_s *)(GameCam + 0xb8));
+            NuMtxTranslate((numtx_s *)m, &e->position);
+            NuSpecialDrawAt(&world->lev_objs[s3].special, (numtx_s *)m);
+          }
+          EnableShadowMapRendering(0);
+        }
+      }
+      if (e->b15 & 8) {
+        EnableShadowMapRendering(0);
+      }
+    }
+    if (VehicleArea == 0 && e->shadow_y != 2000000.0 && d2 < rhalf) {
+      Unk633ef0Vec v;
+      v.x = e->position.x;
+      v.y = e->shadow_y + 0.005;
+      v.z = e->position.z;
+      f32 k = 1.0f - d2 / rhalf;
+      FUN_007328a0((f32 *)&v, *(f32 *)(typ + 0x14),
+                   (u16)FUN_0073c990(
+                       k * ((Unk633ef0Level *)world->current_level)->intensity),
+                   e->rot_x, 0, e->rot_z);
+    }
+    (void)type;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00634420
 void FUN_00634420(char *obj) {
   if (obj != 0) {
     if (CUTSTOPGAME == 0 ||
         (*(unsigned char *)(*(char **)(obj + 0x12c) + 0x64) & 0xe0) == 0) {
       EnableShadowMapRendering(0);
       int *p = *(int **)(obj + 0x5220);
-      FUN_00633ef0(obj, p[0], p[2]);
-      FUN_00633ef0(obj, (*(int **)(obj + 0x5220))[1], 0x40);
+      FUN_00633ef0((Unk_WorldInfo5220Entry *)p[0], (WORLDINFO_s *)obj, p[2]);
+      FUN_00633ef0((Unk_WorldInfo5220Entry *)(*(int **)(obj + 0x5220))[1],
+                   (WORLDINFO_s *)obj, 0x40);
       ResetShadowMapRendering();
     }
   }
@@ -161,19 +327,6 @@ char *GizmoPickup_GetOutputName(GIZMO *gizmo, i32 output) {
 // FUNCTION: LEGOBATMAN 0x00634540
 i32 GizmoPickup_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-struct GIZMOPICKUPSYS_s {
-  GIZMOPICKUPTYPE_s *types; // 0x00
-  u8 pad4[0x8 - 0x4];
-  u16 count; // 0x08
-  u8 pada;
-  i8 type_b; // 0x0b
-  i8 type_c; // 0x0c
-  i8 type_d; // 0x0d
-  i8 type_e; // 0x0e
-};
-
-// GLOBAL: LEGOBATMAN 0x009652e4
-extern GIZMOPICKUPSYS_s *GizmoPickupSys;
 // GLOBAL: LEGOBATMAN 0x00ab084c
 extern i32 ChallengeMode;
 

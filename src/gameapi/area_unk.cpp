@@ -801,6 +801,157 @@ static void FUN_005fc600(AreaMenuView5fc600 *v, i32 flag) {
   }
 }
 
+struct MENU_s {
+  char pad0[8];
+  i16 selected_column; // 0x08
+  i16 selected_row;    // 0x0a
+  i16 first_column;    // 0x0c
+  i16 first_row;       // 0x0e
+  i16 last_column;     // 0x10
+  char pad12[0x90 - 0x12];
+  f32 f90;
+  f32 x; // 0x94
+  f32 y; // 0x98
+  f32 f9c;
+  f32 col_step; // 0xa0
+  f32 row_step; // 0xa4
+};
+struct AreaDraw5fc730 {
+  char pad0[0x40];
+  char file[0x20]; // 0x40
+  i16 levels[0xe]; // 0x60
+  u32 flags;       // 0x7c
+  char pad80[4];
+  u8 index;       // 0x84
+  u8 level_count; // 0x85
+  char pad86[9];
+  i8 area_no; // 0x8f
+};
+struct AreaMark5fc730 {
+  u8 b0, b1, b2, b3;
+  u32 pad4[2];
+};
+
+// GLOBAL: LEGOBATMAN 0x009630d0
+extern f32 g_unk009630d0;
+// GLOBAL: LEGOBATMAN 0x00aca594
+extern AreaMark5fc730 *g_unk00aca594;
+// GLOBAL: LEGOBATMAN 0x00ad6974
+extern i32 g_unk00ad6974;
+// GLOBAL: LEGOBATMAN 0x00ad7314
+extern f32 g_unk00ad7314;
+// GLOBAL: LEGOBATMAN 0x00ad7351
+extern u8 g_unk00ad7351;
+// GLOBAL: LEGOBATMAN 0x00ad7355
+extern u8 g_unk00ad7355;
+// GLOBAL: LEGOBATMAN 0x00ad7356
+extern u8 g_unk00ad7356;
+// GLOBAL: LEGOBATMAN 0x0099e3c4
+extern f32 g_unk0099e3c4;
+// GLOBAL: LEGOBATMAN 0x0099e3cc
+extern f32 g_unk0099e3cc;
+// GLOBAL: LEGOBATMAN 0x0099e3d2
+extern u8 g_unk0099e3d2;
+// GLOBAL: LEGOBATMAN 0x0099e3d3
+extern u8 g_unk0099e3d3;
+// GLOBAL: LEGOBATMAN 0x0099e3d7
+extern u8 g_unk0099e3d7;
+// GLOBAL: LEGOBATMAN 0x0099e3d8
+extern u8 g_unk0099e3d8;
+// GLOBAL: LEGOBATMAN 0x0099e3d9
+extern u8 g_unk0099e3d9;
+// GLOBAL: LEGOBATMAN 0x0099e3da
+extern u8 g_unk0099e3da;
+void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+i32 FUN_0073c990(f64 v);
+
+// STUB: LEGOBATMAN 0x005fc730
+void DrawGoToArea(MENU_s *menu, i32 filtered) {
+  char name[0x20];
+  char file[0x40];
+  char text[0x100];
+  i32 col;
+  f32 scale;
+  menu->f90 = g_unk009630d0;
+  scale = g_unk0099e3c4 * menu->f90;
+  menu->col_step = 0.85f;
+  menu->x = (f32)((f64)(-(i32)menu->selected_column) * (f64)0.85f);
+  menu->row_step = g_unk0099e3cc * menu->f90;
+  for (col = menu->first_column; col <= menu->last_column; col++) {
+    i32 id;
+    i32 n;
+    i32 row;
+    AreaDraw5fc730 *area;
+    if (filtered != 0 && g_AreaIdList_aca5a8 != 0) {
+      id = ((i16 *)g_AreaIdList_aca5a8)[col - menu->first_column];
+    } else {
+      id = col - menu->first_column;
+    }
+    menu->y = (f32)(menu->row_step * 13.0 * -0.5);
+    area = (AreaDraw5fc730 *)((u8 *)ADataList + id * 0xbc);
+    n = area->area_no;
+    NuStrCpy(name, "");
+    if (n >= 0) {
+      n += 1;
+    }
+    NuStrCpy(file, area->file);
+    if (filtered != 0 && g_AreaIdList_aca5a8 != 0) {
+      NuSPrintf(text, "%s", file);
+    } else {
+      NuSPrintf(text, "%s: %i: %s", name, n, file);
+    }
+    if (area->flags & 0x4000) {
+      NuStrCat(text, " ~2(Hero)");
+    } else if (area->flags & 0x8000) {
+      NuStrCat(text, " ~1(Vill)");
+    }
+    {
+      AreaMark5fc730 *mark = g_unk00aca594 + area->index;
+      NuSPrintf(text, "%s[%c%c]", text, mark->b2 != 0 ? 'o' : '-',
+                mark->b3 != 0 ? 's' : '-');
+    }
+    FUN_006c2fd0(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, 255, 255,
+                 0, 128);
+    menu->y = (f32)(menu->row_step + menu->y);
+    menu->y = menu->y + menu->row_step;
+    for (row = 0; row < area->level_count; row++) {
+      i32 red;
+      i32 green;
+      i32 blue;
+      if (menu->selected_column - menu->first_column == col &&
+          menu->selected_row - menu->first_row == row) {
+        if (g_unk00ad6974 != 0) {
+          red = g_unk00ad7355;
+          green = g_unk0099e3d7;
+          blue = g_unk0099e3d8;
+        } else {
+          red = g_unk0099e3d9;
+          green = g_unk00ad7356;
+          blue = g_unk0099e3da;
+        }
+        if (g_unk00ad7314 > 0.0f) {
+          red = FUN_0073c990(g_unk00ad7355 * (f64)g_unk00ad7314 +
+                             g_unk0099e3d9 * (1.0 - g_unk00ad7314));
+          green = FUN_0073c990(g_unk0099e3d7 * (f64)g_unk00ad7314 +
+                               g_unk00ad7356 * (1.0 - g_unk00ad7314));
+          blue = FUN_0073c990(g_unk0099e3d8 * (f64)g_unk00ad7314 +
+                              g_unk0099e3da * (1.0 - g_unk00ad7314));
+        }
+      } else {
+        red = g_unk00ad7351;
+        green = g_unk0099e3d2;
+        blue = g_unk0099e3d3;
+      }
+      NuStrCpy(text, (char *)LDataList + area->levels[row] * 0x150 + 0x40);
+      FUN_006c2fd0(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, red,
+                   green, blue, 128);
+      menu->y = menu->row_step + menu->y;
+    }
+    menu->x = menu->col_step + menu->x;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005fcbd0
 void FUN_005fcbd0(i32 v) {
   AreaSaveView5fcbd0 *save = Game_AreaSave;

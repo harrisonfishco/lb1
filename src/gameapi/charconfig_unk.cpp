@@ -2271,6 +2271,126 @@ void CC_backpack_layer(NUFPAR *parser) {
     charconfig.runtime->hose_locators[i] = -1;
 }
 
+struct AnimIncEntry {
+  char name[0x20];
+  void *data;
+  i32 count;
+};
+struct AnimIncSlot {
+  char *name;
+  char pad4[0x24];
+};
+// GLOBAL: LEGOBATMAN 0x00acb858
+extern i32 g_unk00acb858;
+// GLOBAL: LEGOBATMAN 0x00acb886
+extern u16 g_unk00acb886;
+// GLOBAL: LEGOBATMAN 0x00acb890
+extern VARIPTR *g_unk00acb890;
+// GLOBAL: LEGOBATMAN 0x00acd760
+extern void *g_unk00acd760;
+// GLOBAL: LEGOBATMAN 0x00aa0568
+extern char ConfigBuffer[];
+NUFPAR *NuFParCreate(char *filename);
+void NuFParDestroy(NUFPAR *parser);
+void NuMemCpy(void *destination, const void *source, u32 count);
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 buffer_size);
+i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
+i32 Text_StripComments(char *text, char *dest, i32 separators);
+void FUN_00621fd0(NUFPAR *parser);
+extern "C" void *memset(void *dst, int c, size_t n);
+extern "C" void *memcpy(void *dst, const void *src, size_t n);
+#pragma intrinsic(memcpy)
+
+// STUB: LEGOBATMAN 0x006285d0
+void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2) {
+  char names[0x31][0x20];
+  char path[0x60];
+  AnimIncEntry list[0x30];
+  void *ptrs[0x30];
+  mem->addr = (mem->addr + 3) & ~3;
+  g_unk00acd760 = 0;
+  g_unk00acb858 = 0;
+  if (filename == 0) {
+    return;
+  }
+  NUFPAR *fp = NuFParCreate(filename);
+  if (fp == 0) {
+    return;
+  }
+  i32 n = 0;
+  while (NuFParGetLine(fp)) {
+    if (n >= 0x30) {
+      break;
+    }
+    if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x20) {
+      NuStrCpy(names[n], fp->word_buf);
+      n++;
+    }
+  }
+  NuFParDestroy(fp);
+  if (n < 1) {
+    return;
+  }
+  names[n][0] = 0;
+  i32 k = 0;
+  while (names[k][0] != 0) {
+    NuStrCpy(path, "chars\\");
+    NuStrCat(path, names[k]);
+    i32 len = NuFileLoadBuffer(path, ConfigBuffer, 0x10000);
+    if (len > 0) {
+      ConfigBuffer[len] = 0;
+      if (Text_StripComments(ConfigBuffer, ConfigBuffer, 1) > 0) {
+        AnimIncEntry *e = &list[g_unk00acb858];
+        NuStrCpy(e->name, names[k]);
+        e = &list[g_unk00acb858];
+        mem->addr = (mem->addr + 3) & ~3;
+        e->data = mem->void_ptr;
+        e->count = 0;
+        memset(&g_unk00acb860, 0, 0x1ef4);
+        g_unk00acb874 = (g_unk00acb874 & ~2) | 0x41;
+        g_unk00acb888 = 0;
+        g_unk00acb870 = (CCEntry00621e10 *)e->data;
+        g_unk00acb88c = (i32 *)mem;
+        g_unk00acb890 = mem2;
+        g_unk00acb886 = 0xffff;
+        NUFPAR *sub = NuFParCreateMem("animinclude", ConfigBuffer, 0xffff);
+        if (sub != 0) {
+          while (NuFParGetLine(sub)) {
+            if (NuFParGetWord(sub) &&
+                NuStrICmp(sub->word_buf, "anim_start") == 0) {
+              FUN_00621fd0(sub);
+            }
+          }
+          NuFParDestroy(sub);
+          if (g_unk00acb888 > 0) {
+            for (i32 j = 0; j < g_unk00acb888; j++) {
+              NuStrCpy(mem->char_ptr, g_unk00acb894[j]);
+              ((AnimIncSlot *)list[g_unk00acb858].data)[j].name = mem->char_ptr;
+              mem->addr +=
+                  NuStrLen(((AnimIncSlot *)list[g_unk00acb858].data)[j].name) +
+                  1;
+            }
+            list[g_unk00acb858].count = g_unk00acb888;
+            g_unk00acb858++;
+          }
+        }
+      }
+    }
+    k++;
+  }
+  if (g_unk00acb858 > 0) {
+    mem->addr = (mem->addr + 3) & ~3;
+    for (i32 i = 0; i < g_unk00acb858; i++) {
+      ptrs[i] = mem->void_ptr;
+      NuMemCpy(mem->void_ptr, &list[i], 0x28);
+      mem->addr += 0x28;
+    }
+    g_unk00acd760 = mem->void_ptr;
+    memcpy(mem->void_ptr, ptrs, g_unk00acb858 * 4);
+    mem->addr += g_unk00acb858 * 4;
+  }
+}
+
 extern CHARCONFIG_RUNTIME_s *g_unk00acb82c;
 
 #include <stddef.h>

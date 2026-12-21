@@ -135,6 +135,117 @@ void FindSpecialSlots(void) {
   }
 }
 
+struct HintMtx {
+  f32 m[4][4];
+};
+struct HintVec {
+  f32 x, y, z;
+};
+extern "C" void NuVecRotateX(HintVec *v, HintVec *v0, i32 a);
+extern "C" void NuVecRotateY(HintVec *v, HintVec *v0, i32 a);
+extern "C" i32 NuSpecialExistsFn(SpecialSlot *sp);
+extern "C" void NuMtxSetScale(HintMtx *m, HintVec *s);
+extern "C" void NuMtxRotateX(HintMtx *m, i32 a);
+extern "C" void NuMtxRotateY(HintMtx *m, i32 a);
+extern "C" void NuMtxRotateZ(HintMtx *m, i32 a);
+extern "C" void NuMtxTranslate(HintMtx *m, HintVec *v);
+extern void DrawPanel3DObjectMtxNoAlpha(SpecialSlot *sp, HintMtx *m);
+extern void FUN_0063e140(f32 v);
+// GLOBAL: LEGOBATMAN 0x00944140
+extern f32 g_unk00944140;
+// GLOBAL: LEGOBATMAN 0x0094413c
+extern f32 g_unk0094413c;
+// GLOBAL: LEGOBATMAN 0x00944134
+extern u16 g_unk00944134;
+// GLOBAL: LEGOBATMAN 0x00944138
+extern u16 g_unk00944138;
+// GLOBAL: LEGOBATMAN 0x00944144
+extern f32 g_unk00944144;
+// GLOBAL: LEGOBATMAN 0x00944128
+extern HintVec g_unk00944128;
+// GLOBAL: LEGOBATMAN 0x009440dc
+extern HintVec g_unk009440dc;
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern HintVec g_unk0095fd2c;
+// GLOBAL: LEGOBATMAN 0x009cca74
+extern f32 g_unk009cca74;
+// GLOBAL: LEGOBATMAN 0x009ccac4
+extern f32 g_unk009ccac4;
+
+// STUB: LEGOBATMAN 0x004f4720
+void FUN_004f4720(f32 t, f32 p) {
+  HintMtx m;
+  HintVec v;
+  i32 i;
+  if (p == 0.0f || !(p < g_unk00944140 + g_unk0094413c) || g_unk009ccedc == 0) {
+    return;
+  }
+  NuVecRotateX(&v, &g_unk0095fd2c, g_unk00944134);
+  NuVecRotateY(&v, &v, g_unk00944138);
+  FUN_0063e140(g_unk00944144);
+  for (i = 0; i < 2; i++) {
+    SpecialSlot *sp = &g_unk009ccee0[i];
+    if (NuSpecialExistsFn(sp)) {
+      NuMtxSetScale(&m, &g_unk009440dc);
+      if (i == 1) {
+        NuMtxRotateZ(&m,
+                     (u16)(i32)((f64)NuFmod(t, 0.3f) / (f64)0.3f * 65536.0));
+      }
+      NuMtxRotateZ(&m, (i32)(NuSinApprox((u16)(i32)((f64)NuFmod(t, 3.321f) /
+                                                    (f64)3.321f * 65536.0)) *
+                             1638.0));
+      if (p < g_unk0094413c) {
+        f32 r = p / g_unk0094413c;
+        f32 s = 1.0f - NuSinApprox((i32)(r * 16384.0));
+        NuMtxRotateZ(&m, (i32)(-s * 65536.0));
+      } else if (p > g_unk0094413c) {
+        f32 r = (p - g_unk0094413c) /
+                ((g_unk00944140 + g_unk0094413c) - g_unk0094413c);
+        f32 s = 1.0f - NuSinApprox(0x4000 - (i32)(r * -16384.0));
+        NuMtxRotateZ(&m, (i32)(-s * 49152.0));
+      }
+      NuMtxRotateX(&m, (i32)(NuSinApprox((u16)(i32)((f64)NuFmod(t, 2.888f) /
+                                                    (f64)2.888f * 65536.0)) *
+                             1092.0));
+      NuMtxRotateY(&m, (i32)(NuSinApprox((u16)(i32)((f64)NuFmod(t, 4.123f) /
+                                                    (f64)4.123f * 65536.0)) *
+                             546.0));
+      NuMtxRotateX(&m, g_unk00944134);
+      NuMtxRotateY(&m, g_unk00944138);
+      NuMtxTranslate(&m, &g_unk00944128);
+      m.m[3][0] += NuSinApprox((u16)(i32)((f64)NuFmod(t, 4.321f) / (f64)4.321f *
+                                          65536.0)) *
+                   0.025f;
+      m.m[3][1] += NuSinApprox((u16)(i32)((f64)NuFmod(t, 4.999f) / (f64)4.999f *
+                                          65536.0)) *
+                   0.025f;
+      m.m[3][2] += NuSinApprox((u16)(i32)((f64)NuFmod(t, 8.662f) / (f64)8.662f *
+                                          65536.0)) *
+                   0.025f;
+      if (p < g_unk0094413c) {
+        f32 r = p / g_unk0094413c;
+        f32 s = 1.0f - NuSinApprox((i32)(r * 16384.0));
+        m.m[3][0] = m.m[3][0] - s;
+        s = (f32)(s * 3.0);
+        m.m[3][0] -= v.x * s;
+        m.m[3][1] -= v.y * s;
+        m.m[3][2] -= v.z * s;
+      } else if (p > g_unk0094413c) {
+        f32 r = (p - g_unk0094413c) /
+                ((g_unk00944140 + g_unk0094413c) - g_unk0094413c);
+        f32 s = 1.0f - NuSinApprox(0x4000 - (i32)(r * -16384.0));
+        s = s + s;
+        m.m[3][0] += v.x * s;
+        m.m[3][1] += v.y * s;
+        m.m[3][2] += v.z * s;
+      }
+      m.m[3][0] *= g_unk009cca74;
+      m.m[3][1] *= g_unk009ccac4;
+      DrawPanel3DObjectMtxNoAlpha(sp, &m);
+    }
+  }
+}
+
 struct SpecialMtx {
   u32 v[16];
 };

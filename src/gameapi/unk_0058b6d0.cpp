@@ -107,7 +107,27 @@ struct RTL_FOG_VIEW {
   FOGV3 position; // 0x20
 };
 
-struct EdRefFog : EdRef {
+// GLOBAL: LEGOBATMAN 0x02a125cc
+extern ChainOwnerB *g_unk02a125cc;
+
+// saga: EdRef::EdRef (0x0079d330, matched in edtools/unk_007994c0.cpp).
+struct EdRefConstruct : EdRef {
+  EdRefConstruct(char *type_name, char *member_name, i32 offset,
+                 i32 member_size, i32 member_attributes, EdControl *control,
+                 i32 group);
+  static void *operator new(size_t) {
+    return g_unk02a125cc->Alloc(0x28, 1, (i32) "EdRef", 0);
+  }
+  static void operator delete(void *p) {
+    g_unk02a125cc->Release((ChainNodeB *)p, 0x28, 0);
+  }
+};
+
+struct EdRefFog : EdRefConstruct {
+  EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size,
+           i32 member_attributes, EdControl *control, i32 group)
+      : EdRefConstruct(type_name, member_name, offset, member_size,
+                       member_attributes, control, group) {}
   virtual void *GetMemberObject(void *object);
   virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
   virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
@@ -674,6 +694,45 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32,
     fog->position = *static_cast<FOGV3 *>(data);
     break;
   }
+}
+
+struct EdRegistry {
+  u32 *AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name);
+};
+struct Unk0079df00Table {
+  void FUN_0079df00(EdRef *member);
+};
+
+// FUNCTION: LEGOBATMAN 0x0058a880
+void __fastcall FUN_0058a880(u32 *prev) {
+  Unk0079df00Table *table =
+      (Unk0079df00Table *)((EdRegistry *)&g_unk009a92f0)
+          ->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
+  table->FUN_0079df00(
+      new EdRefFog("String", "Name", 0x80000002, 0x40, 0x10000002, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Char", "LEDFile", 0x38, 0, 0x10000100, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Char", "Platform", 0x39, 0, 0x200, 0, 0));
+  table->FUN_0079df00(
+      new EdRefFog("Colour3", "Fog Colour", 0x80000003, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefFog("Float", "Fog Alpha", 0x80000004, 0, 0x10000000, 0, 0));
+  table->FUN_0079df00(
+      new EdRefConstruct("Float", "Fog Density", 0x2c, 0, 0, 0, 0));
+  table->FUN_0079df00(new EdRefConstruct("Float", "Fog Start", 0, 0, 0, 0, 0));
+  table->FUN_0079df00(new EdRefConstruct("Float", "Fog End", 4, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefFog("Colour3", "Haze Colour", 0x80000005, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefFog("Float", "Haze Density", 0x80000006, 0, 0x10000000, 0, 0));
+  table->FUN_0079df00(
+      new EdRefFog("Float", "Blur Density", 0x80000007, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefFog("Float", "DOF F-Stop", 0x80000008, 0, 0, 0, 0));
+  table->FUN_0079df00(new EdRefConstruct("Float", "Range", 0x1c, 0, 0, 0, 0));
+  table->FUN_0079df00(
+      new EdRefFog("VuVec", "Position", 0x80000009, 0, 8, 0, 0));
 }
 
 // FUNCTION: LEGOBATMAN 0x0058adb0
@@ -1531,6 +1590,217 @@ void FUN_0058c4f0(char *obj) {
   }
 }
 
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+// GLOBAL: LEGOBATMAN 0x029f3d20
+extern NUMTX CameraMtx;
+// GLOBAL: LEGOBATMAN 0x00969604
+extern f32 g_unk00969604[3];
+// GLOBAL: LEGOBATMAN 0x00ad3b80
+extern f32 g_unk00ad3b80[4];
+
+#define V58C_F(p, o) (*(f32 *)((char *)(p) + (o)))
+#define V58C_P(p, o) (*(char **)((char *)(p) + (o)))
+
+// Builds the view's light tables (directional, point, spot) in view space.
+// STUB: LEGOBATMAN 0x0058c560
+static void FUN_0058c560(char *view, nuvec_s *ref, numtx_s *mtx, f32 scale) {
+  f32 zero[3] = {0.0f, 0.0f, 0.0f};
+  i32 i;
+  for (i = 0; i < 3; i++) {
+    char *obj = V58C_P(view, i * 4);
+    f32 *dir = (f32 *)(view + 0xd4 + i * 12);
+    f32 *col = (f32 *)(view + 0xb0 + i * 12);
+    if (obj != NULL) {
+      switch (*(u8 *)(obj + 0x58)) {
+      case 4:
+        *(nuvec_s *)dir = *(nuvec_s *)(obj + 0xc);
+        goto shade;
+      case 2:
+        if (ref == NULL) {
+          col[0] = zero[0];
+          col[1] = zero[1];
+          col[2] = zero[2];
+          goto transform;
+        }
+        NuVecSub((nuvec_s *)dir, (nuvec_s *)obj, ref);
+        NuVecNorm((nuvec_s *)dir, (nuvec_s *)dir);
+        goto shade;
+      case 9:
+        if (ref == NULL) {
+          col[0] = zero[0];
+          col[1] = zero[1];
+          col[2] = zero[2];
+          goto transform;
+        }
+        NuVecSub((nuvec_s *)dir, (nuvec_s *)obj, ref);
+        NuVecNorm((nuvec_s *)dir, (nuvec_s *)dir);
+        goto shade;
+      case 3:
+      case 6:
+      case 8:
+        if (ref == NULL) {
+          col[0] = zero[0];
+          col[1] = zero[1];
+          col[2] = zero[2];
+          goto transform;
+        }
+        NuVecSub((nuvec_s *)dir, (nuvec_s *)obj, ref);
+        NuVecNorm((nuvec_s *)dir, (nuvec_s *)dir);
+        goto shade;
+      case 5:
+      case 7:
+      default:
+        dir[0] = 0.0f;
+        dir[1] = 0.0f;
+        dir[2] = 1.0f;
+        NuVecRotateX((NUVEC *)dir, (NUVEC *)dir, *(i16 *)(obj + 0x5a));
+        NuVecRotateY((NUVEC *)dir, (NUVEC *)dir, *(i16 *)(obj + 0x5c));
+        NuVecMtxRotate((nuvec_s *)dir, (nuvec_s *)dir, &CameraMtx);
+        V58C_F(view, 0xc + i * 4) = 1.0f;
+        goto shade;
+      }
+    shade: {
+      f32 t = ApplyAntilights((RTL_LIGHT *)obj, (RTL_DATA *)view,
+                              V58C_F(view, 0xc + i * 4) * V58C_F(obj, 0x6c));
+      col[0] = V58C_F(obj, 0x18) * t;
+      col[1] = V58C_F(obj, 0x1c) * t;
+      col[2] = V58C_F(obj, 0x20) * t;
+    }
+    } else {
+      col[0] = zero[0];
+      col[1] = zero[1];
+      col[2] = zero[2];
+      dir[0] = g_unk00969604[0];
+      dir[1] = g_unk00969604[1];
+      dir[2] = g_unk00969604[2];
+    }
+  transform:
+    if (mtx != NULL) {
+      NuVecMtxRotate((nuvec_s *)dir, (nuvec_s *)dir, mtx);
+    }
+  }
+  for (i = 0; i < *(i32 *)(view + 0x74); i++) {
+    char *o = V58C_P(view, 0x4c + i * 4);
+    f32 *pos = (f32 *)(view + 0x140 + i * 16);
+    f32 *col = (f32 *)(view + 0x104 + i * 12);
+    if (o != NULL) {
+      if (*(u8 *)(o + 0x58) == 2) {
+        f32 w;
+        f32 t;
+        pos[0] = V58C_F(o, 0);
+        pos[1] = V58C_F(o, 4);
+        pos[2] = V58C_F(o, 8);
+        w = V58C_F(o, 0x3c) > V58C_F(o, 0x40) ? V58C_F(o, 0x3c)
+                                              : V58C_F(o, 0x40);
+        pos[3] = w;
+        t = V58C_F(view, 0x60 + i * 4) * V58C_F(o, 0x6c);
+        col[0] = V58C_F(o, 0x18) * t;
+        col[1] = V58C_F(o, 0x1c) * t;
+        col[2] = V58C_F(o, 0x20) * t;
+      } else {
+        col[0] = zero[0];
+        col[1] = zero[1];
+        col[2] = zero[2];
+      }
+    } else {
+      col[0] = zero[0];
+      col[1] = zero[1];
+      col[2] = zero[2];
+      pos[0] = g_unk00ad3b80[0];
+      pos[1] = g_unk00ad3b80[1];
+      pos[2] = g_unk00ad3b80[2];
+      pos[3] = g_unk00ad3b80[3];
+    }
+    if (mtx != NULL) {
+      NuVecMtxTransform((nuvec_s *)pos, (nuvec_s *)pos, mtx);
+    }
+  }
+  for (i = 0; i < *(i32 *)(view + 0x80); i++) {
+    char *o = V58C_P(view, 0x78 + i * 4);
+    f32 *pos = (f32 *)(view + 0x19c + i * 16);
+    f32 *col = (f32 *)(view + 0x190 + i * 12);
+    if (o != NULL) {
+      if (*(u8 *)(o + 0x58) == 9) {
+        f32 w;
+        f32 t;
+        pos[0] = V58C_F(o, 0);
+        pos[1] = V58C_F(o, 4);
+        pos[2] = V58C_F(o, 8);
+        w = V58C_F(o, 0x3c) > V58C_F(o, 0x40) ? V58C_F(o, 0x3c)
+                                              : V58C_F(o, 0x40);
+        pos[3] = w;
+        pos[4] = V58C_F(o, 0xc);
+        pos[5] = V58C_F(o, 0x10);
+        pos[6] = V58C_F(o, 0x14);
+        pos[7] = V58C_F(o, 0x84);
+        t = V58C_F(o, 0x6c) * V58C_F(view, 0x7c + i * 4);
+        col[0] = V58C_F(o, 0x18) * t;
+        col[1] = V58C_F(o, 0x1c) * t;
+        col[2] = V58C_F(o, 0x20) * t;
+      } else {
+        col[0] = zero[0];
+        col[1] = zero[1];
+        col[2] = zero[2];
+      }
+    } else {
+      col[0] = zero[0];
+      col[1] = zero[1];
+      col[2] = zero[2];
+      pos[0] = g_unk00ad3b80[0];
+      pos[1] = g_unk00ad3b80[1];
+      pos[2] = g_unk00ad3b80[2];
+      pos[3] = g_unk00ad3b80[3];
+      pos[4] = g_unk00ad3b80[0];
+      pos[5] = g_unk00ad3b80[1];
+      pos[6] = g_unk00ad3b80[2];
+      pos[7] = g_unk00ad3b80[3];
+    }
+    if (mtx != NULL) {
+      NuVecMtxTransform((nuvec_s *)pos, (nuvec_s *)pos, mtx);
+      NuVecMtxRotate((nuvec_s *)(pos + 4), (nuvec_s *)(pos + 4), mtx);
+    }
+  }
+  if (scale != 1.0f) {
+    NuVecScale((nuvec_s *)(view + 0xb0), (nuvec_s *)(view + 0xb0), scale);
+    NuVecScale((nuvec_s *)(view + 0xbc), (nuvec_s *)(view + 0xbc), scale);
+    NuVecScale((nuvec_s *)(view + 0xc8), (nuvec_s *)(view + 0xc8), scale);
+    for (i = 0; i < *(i32 *)(view + 0x74); i++) {
+      f32 *col = (f32 *)(view + 0x104 + i * 12);
+      NuVecScale((nuvec_s *)col, (nuvec_s *)col, scale);
+    }
+    for (i = 0; i < *(i32 *)(view + 0x80); i++) {
+      f32 *col = (f32 *)(view + 0x190 + i * 12);
+      NuVecScale((nuvec_s *)col, (nuvec_s *)col, scale);
+    }
+  }
+  {
+    f32 *acc = (f32 *)(view + 0xf8);
+    acc[0] = 0.0f;
+    acc[1] = 0.0f;
+    acc[2] = 0.0f;
+    for (i = 0; i < 3; i++) {
+      char *o = V58C_P(view, 0x18 + i * 4);
+      if (o != NULL) {
+        f32 t = ApplyAntilights((RTL_LIGHT *)o, (RTL_DATA *)view,
+                                V58C_F(o, 0x6c) * V58C_F(view, 0x24 + i * 4));
+        f32 s;
+        s = V58C_F(o, 0x18) * t + acc[0];
+        acc[0] = 1.0f > s ? s : 1.0f;
+        s = V58C_F(o, 0x1c) * t + acc[1];
+        acc[1] = s > 1.0f ? 1.0f : s;
+        s = V58C_F(o, 0x20) * t + acc[2];
+        acc[2] = s > 1.0f ? 1.0f : s;
+      }
+    }
+    if (scale != 1.0f) {
+      NuVecScale((nuvec_s *)acc, (nuvec_s *)acc, scale);
+    }
+  }
+  NuVecNorm((nuvec_s *)(view + 0x2dc), (nuvec_s *)(view + 0x2dc));
+}
+
 // FUNCTION: LEGOBATMAN 0x0058cb50
 static RTL_LIGHT *GetNextRTL(RTL_SET *set, RTL_LIGHT *light, i8 *indices,
                              i32 *index) {
@@ -1593,7 +1863,7 @@ extern char DAT_0086841c[];
 void FUN_0058bf70(void *a, i32 b);
 void FUN_0058cc00(void *a, void *b, void *c, i32 d, i32 e, void *f, i32 g,
                   i32 h);
-void FUN_0058c560(void *a, i32 b, f32 c);
+static void FUN_0058c560(char *view, nuvec_s *ref, numtx_s *mtx, f32 scale);
 void FUN_0058dad0(void);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, const char *value);
 void NuTimeBarSlotEnd(i32 bar, i32 slot);
@@ -1620,9 +1890,99 @@ void FUN_0058dce0(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f,
   if (a != 0) {
     FUN_0058cc00(a, p, c, 0, 0, e, 0, g);
   }
-  FUN_0058c560(c, d, f);
+  FUN_0058c560((char *)p, (nuvec_s *)c, (numtx_s *)d, f);
   FUN_0058dad0();
   NuTimeBarSlotEnd(0, 6);
+}
+
+struct Unk58df00Obj {
+  u8 pad0[0x58];
+  u8 kind; // 0x58
+};
+struct Unk58df00Vec {
+  f32 x, y, z;
+};
+struct Unk58df00View {
+  Unk58df00Obj *o0; // 0x00
+  Unk58df00Obj *o4; // 0x04
+  Unk58df00Obj *o8; // 0x08
+  u32 pad0c[(0xb0 - 0x0c) / 4];
+  Unk58df00Vec dirs[3]; // 0xb0
+  Unk58df00Vec axes[3]; // 0xd4
+  Unk58df00Vec tail;    // 0xf8
+};
+// GLOBAL: LEGOBATMAN 0x00adf700
+extern f32 g_unkadf700;
+// GLOBAL: LEGOBATMAN 0x00adf704
+extern f32 g_unkadf704;
+// GLOBAL: LEGOBATMAN 0x00adf708
+extern f32 g_unkadf708;
+f32 NuVecDot(nuvec_s *a, nuvec_s *b);
+i32 FUN_00703d20(void *obj, void *v, void *out, void *axes);
+
+// FUNCTION: LEGOBATMAN 0x0058df00
+i32 FUN_0058df00(void *a, Unk58df00View *p, void *obj, void *v) {
+  Unk58df00Vec out[3];
+  Unk58df00Vec axes[3];
+  i32 i;
+  i32 j;
+  i32 hit = 0;
+  FUN_0058bf70(p, 1);
+  if (a != 0) {
+    FUN_0058dce0(a, (RtlSrchView *)p, v, 0, (void *)-1, 1.0f, 0);
+    if (p->o0 != 0 && p->o0->kind != 3 && p->o0->kind != 8) {
+      p->dirs[0].x = 0.0f;
+      p->dirs[0].y = 0.0f;
+      p->dirs[0].z = 0.0f;
+    }
+    if (p->o4 != 0 && p->o4->kind != 3 && p->o4->kind != 8) {
+      p->dirs[1].x = 0.0f;
+      p->dirs[1].y = 0.0f;
+      p->dirs[1].z = 0.0f;
+    }
+    if (p->o8 != 0 && p->o8->kind != 3 && p->o8->kind != 8) {
+      p->dirs[2].x = 0.0f;
+      p->dirs[2].y = 0.0f;
+      p->dirs[2].z = 0.0f;
+    }
+  }
+  if (obj != 0) {
+    hit = FUN_00703d20(obj, v, out, axes);
+    if (hit != 0) {
+      for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+          f32 d = NuVecDot((nuvec_s *)&axes[i], (nuvec_s *)&p->axes[j]);
+          if (d >= 0.0f) {
+            out[i].x += p->dirs[j].x * (1.0f - d);
+            out[i].y += p->dirs[j].y * (1.0f - d);
+            out[i].z += p->dirs[j].z * (1.0f - d);
+          }
+        }
+      }
+      p->dirs[0].x = out[0].x;
+      p->dirs[0].y = out[0].y;
+      p->dirs[0].z = out[0].z;
+      p->axes[0].x = axes[0].x;
+      p->axes[0].y = axes[0].y;
+      p->axes[0].z = axes[0].z;
+      p->dirs[1].x = out[1].x;
+      p->dirs[1].y = out[1].y;
+      p->dirs[1].z = out[1].z;
+      p->axes[1].x = axes[1].x;
+      p->axes[1].y = axes[1].y;
+      p->axes[1].z = axes[1].z;
+      p->dirs[2].x = out[2].x;
+      p->dirs[2].y = out[2].y;
+      p->dirs[2].z = out[2].z;
+      p->axes[2].x = axes[2].x;
+      p->axes[2].y = axes[2].y;
+      p->axes[2].z = axes[2].z;
+      p->tail.x = g_unkadf700;
+      p->tail.y = g_unkadf704;
+      p->tail.z = g_unkadf708;
+    }
+  }
+  return hit;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

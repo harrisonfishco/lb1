@@ -1,6 +1,8 @@
 // batman/pcsettingsmanager_unk.cpp: PCSettingsManager (Mac symbols);
 // between pcbatman.cpp and pcapi.cpp by link order, file name unproven.
 
+#include <stdio.h>
+
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "batman_types.h"
@@ -525,6 +527,10 @@ extern "C" __declspec(dllimport) long __stdcall
 RegQueryValueExA(void *key, const char *name, unsigned long *reserved,
                  unsigned long *type, unsigned char *data, unsigned long *size);
 extern "C" __declspec(dllimport) long __stdcall RegCloseKey(void *key);
+extern "C" __declspec(dllimport) long __stdcall
+RegSetValueExA(void *key, const char *name, unsigned long reserved,
+               unsigned long type, const unsigned char *data,
+               unsigned long size);
 
 // GLOBAL: LEGOBATMAN 0x0094ba60
 extern char g_pcConfigKeywords[];
@@ -534,16 +540,124 @@ struct PcCfgLoadView {
   char path[0x400];
   const char *p404;
   u8 f408;
-  char pad409[0x47b - 0x409];
+  char pad409[3];
+  i32 f40c;
+  i32 f410;
+  i32 f414;
+  i32 f418;
+  i32 f41c;
+  i32 f420;
+  i32 f424;
+  u8 f428;
+  char pad429[3];
+  i32 f42c;
+  i32 f430;
+  i32 f434;
+  u8 f438;
+  u8 f439;
+  char pad43a[2];
+  i32 f43c;
+  i32 f440;
+  i32 f444;
+  i32 f448;
+  u8 f44c;
+  char pad44d[3];
+  i32 f450;
+  u8 f454;
+  u8 f455;
+  char pad456;
+  u8 f457;
+  char pad458[2];
+  u8 f45a;
+  char pad45b;
+  i32 f45c;
+  i32 f460;
+  u8 f464;
+  char pad465[3];
+  i32 f468;
+  i32 f46c;
+  char pad470[2];
+  u8 f472;
+  char pad473;
+  u8 f474;
+  char pad475;
+  u8 f476;
+  char pad477;
+  u8 f478;
+  char pad479;
+  u8 f47a;
   u8 f47b;
   u8 f47c;
   char pad47d;
   u8 f47e;
+  char pad47f;
+  i32 f480;
   void FUN_00524140();
   void FUN_00524330();
   void FUN_00524b70();
   void FUN_00524df0();
 };
+
+// GLOBAL: LEGOBATMAN 0x0094bb90
+extern i32 g_unk0094bb90; // config file version
+
+// Writes the settings back to the config file (and the Hires registry value).
+// FUNCTION: LEGOBATMAN 0x00524330
+void PcCfgLoadView::FUN_00524330() {
+  char buf[0x100];
+  void *key;
+  i32 value;
+  FILE *fp;
+  if (f408 != 0)
+    return;
+  fp = fopen(path, "w");
+  if (fp == 0)
+    return;
+  fprintf(fp, "FileVersion                 %d\n", g_unk0094bb90);
+  fprintf(fp, "ScreenWidth                 %d\n", f40c);
+  fprintf(fp, "ScreenHeight                %d\n", f410);
+  fprintf(fp, "WindowWidth                 %d\n", f414);
+  fprintf(fp, "WindowHeight                %d\n", f418);
+  fprintf(fp, "WindowLeft                  %d\n", f41c);
+  fprintf(fp, "WindowTop                   %d\n", f420);
+  fprintf(fp, "ScreenRefreshRate           %d\n", f424);
+  fprintf(fp, "VerticalSync                %d\n", f428);
+  fprintf(fp, "FSAA                        %d\n", f42c);
+  fprintf(fp, "Widescreen                  %d\n", f430);
+  fprintf(fp, "TextureQuality              %d\n", f434);
+  fprintf(fp, "ForceMultithreadedD3D       %d\n", f438);
+  fprintf(fp, "IgnoreVendorPresets         %d\n", f439);
+  fprintf(fp, "SFXVolume                   %d\n", f440);
+  fprintf(fp, "MusicVolume                 %d\n", f444);
+  fprintf(fp, "MasterVolume                %d\n", f448);
+  fprintf(fp, "MusicEnabled                %d\n", f44c != 0);
+  fprintf(fp, "MouseSensitivity            %d\n", f450);
+  fprintf(fp, "InvertY                     %d\n", f454);
+  fprintf(fp, "Vibration                   %d\n", f455);
+  fprintf(fp, "BloomEnabled                %d\n", f457 != 0);
+  fprintf(fp, "DofEnabled                  %d\n", f45a != 0);
+  fprintf(fp, "DesiredShadowMethod         %d\n", f460);
+  fprintf(fp, "ShadowsEnabled              %d\n", f464 != 0);
+  fprintf(fp, "DesiredDynamicLightQuality  %d\n", f46c);
+  fprintf(fp, "SpeedBlurEnabled            %d\n", f472 != 0);
+  fprintf(fp, "ProcessColourEnabled        %d\n", f474 != 0);
+  fprintf(fp, "EdgeAAEnabled               %d\n", f476 != 0);
+  fprintf(fp, "SSAOEnabled                 %d\n", f478 != 0);
+  fprintf(fp, "AllowVendorExtensions       %d\n", f47a != 0);
+  fprintf(fp, "UseHires                    %d\n", f47b != 0);
+  fprintf(fp, "UseHiresPending             %d\n", f47c != 0);
+  fprintf(fp, "ForceShaderModel            %d\n", f480);
+  if (p404 != 0 && f47e != 0) {
+    NuStrCpy(buf, "SOFTWARE\\");
+    NuStrCat(buf, p404);
+    if (RegOpenKeyExA((void *)0x80000001, buf, 0, 2, &key) == 0) {
+      value = f47c != 0;
+      RegSetValueExA(key, "Hires", 0, 4, (const unsigned char *)&value, 4);
+      RegCloseKey(key);
+    }
+  }
+  fclose(fp);
+}
 
 // FUNCTION: LEGOBATMAN 0x00524df0
 void PcCfgLoadView::FUN_00524df0() {

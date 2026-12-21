@@ -226,6 +226,112 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
   }
 }
 
+struct Eff00431190 {
+  char pad0[0x62c];
+  i32 effect;
+};
+struct Fx00431190 {
+  char pad0[8];
+  Eff00431190 *eff;
+};
+struct World00431190 {
+  char pad0[0x138];
+  Fx00431190 *fx;
+  char pad13c[0x2b04 - 0x13c];
+  u8 *special;
+};
+extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
+                                                  i32 count, f32 time, i32 a,
+                                                  i32 b, i32 c);
+i32 NuSpecialDrawAt(void *sp, void *mtx);
+extern f32 FRAMETIME;
+
+// STUB: LEGOBATMAN 0x00431190
+void FUN_00431190(List00430f60 *l) {
+  if (l) {
+    Slot00430f60 *p = l->items;
+    for (i32 i = 0; i < l->count; i++, p++) {
+      if (p->flags & 1) {
+        f32 a;
+        i32 ang;
+        i32 fin = 0;
+        i32 sfx = 0;
+        if (p->f40 < 0.2f) {
+          a = NuSinApprox((i32)(p->f40 / 0.2f * 16384.0 + 32768.0) + 0x4000) +
+              1.0;
+          ang = (i32)(a * 1820.0);
+        } else if (p->f40 < 0.4f) {
+          f32 x = p->f40 - 0.2f;
+          a = 1.0f - NuSinApprox((i32)(x / 0.2f * 16384.0 + 49152.0) + 0x4000);
+          ang = 0x71c;
+        } else if (p->f40 < 0.54f) {
+          f32 x = p->f40 - 0.4f;
+          a = NuSinApprox((i32)(x / 0.14 * 16384.0)) * 0.25;
+          ang = 0x71c;
+        } else if (p->f40 < 0.64f) {
+          f32 x = p->f40 - 0.54f;
+          a = NuSinApprox((i32)(x / 0.1f * 16384.0)) * 0.1f;
+          ang = 0x71c;
+        } else if (p->f40 < 1.5f) {
+          a = 0.11f;
+          ang = 0x71c;
+        } else if (p->f40 < 1.8f) {
+          f32 x = p->f40 - 1.5f;
+          a = NuSinApprox((i32)(x / 0.3f * 16384.0 + 32768.0) + 0x4000) + 1.0;
+          ang = (i32)(a * 14563.0 + 1820.0);
+        } else {
+          if (!(p->flags & 2)) {
+            sfx = 1;
+            p->flags |= 2;
+          }
+          a = 1.0f;
+          fin = 1;
+          ang = 0x4000;
+        }
+        f32 b;
+        if (p->f40 < 1.5f) {
+          b = NuSinApprox((i32)(p->f40 / 1.5 * 16384.0 + 49152.0) + 0x4000) *
+              0.5;
+        } else {
+          b = 0.5f;
+        }
+        Vec00430ff0 v;
+        Mtx00430ff0 m;
+        a = NuSinApprox((i32)(a * 16384.0)) * 0.175f;
+        v.x = -b;
+        v.y = a;
+        v.z = 0.0f;
+        NuVecMtxRotate(&v, &v, p);
+        m = *(Mtx00430ff0 *)p;
+        FUN_00686340(&m, ang);
+        NuMtxTranslate(&m, &v);
+        NuSpecialDrawAt(((World00431190 *)WORLD)->special + 0x450, &m);
+        if (fin) {
+          AddVariableShotDebrisEffectTimed1(
+              ((World00431190 *)WORLD)->fx->eff->effect, &m.m[12], 0x43,
+              FRAMETIME, 0, 0, 0);
+        }
+        v.x = b;
+        v.y = a;
+        v.z = 0.0f;
+        NuVecMtxRotate(&v, &v, p);
+        m = *(Mtx00430ff0 *)p;
+        FUN_00686340(&m, -ang);
+        NuMtxTranslate(&m, &v);
+        NuSpecialDrawAt(((World00431190 *)WORLD)->special + 0x460, &m);
+        if (fin) {
+          AddVariableShotDebrisEffectTimed1(
+              ((World00431190 *)WORLD)->fx->eff->effect, &m.m[12], 0x43,
+              FRAMETIME, 0, 0, 0);
+        }
+        if (sfx) {
+          GameAudio_PlaySfx(0xb9, &m.m[12], 0, 0);
+        }
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004316f0
 Sys004316f0 *Unk004316f0(Owner004316f0 *o, variptr_u *buf, variptr_u *buf_end,
                          u32 count) {

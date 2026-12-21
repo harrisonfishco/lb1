@@ -483,6 +483,171 @@ i32 FUN_005d0350(char *obj) {
   return 0;
 }
 
+struct V3_5d0400 {
+  f32 x;
+  f32 y;
+  f32 z;
+};
+// GLOBAL: LEGOBATMAN 0x0095f72c
+extern u32 g_unk0095f72c;
+// GLOBAL: LEGOBATMAN 0x00960474
+extern i32 g_unk00960474;
+// GLOBAL: LEGOBATMAN 0x00960bdc
+extern f32 g_unk00960bdc;
+// GLOBAL: LEGOBATMAN 0x009619bc
+extern i16 g_unk009619bc;
+extern "C" f32 *AnimPlaying(void *packet, i32 animation, i32 target,
+                            i32 source);
+extern "C" void NuVecRotateY(V3_5d0400 *v, V3_5d0400 *v0, i32 a);
+extern "C" void NuVecAdd(V3_5d0400 *out, V3_5d0400 *a, V3_5d0400 *b);
+extern "C" void NuVecSub(V3_5d0400 *out, V3_5d0400 *a, V3_5d0400 *b);
+void ResetMiniAnimPacket(void *packet, i32 animation);
+u64 Cheats_CheckFlags(u64 flags);
+void FUN_005d7a10(V3_5d0400 *p, f32 f, i32 i, void *x, i32 z, char *obj);
+
+// STUB: LEGOBATMAN 0x005d0400
+void FUN_005d0400(char *obj) {
+  f32 zero = 0.0f;
+  i32 a = g_unk00960478;
+  i32 id;
+  if (a == -1) {
+    return;
+  }
+  id = *(i8 *)(obj + 0x9db);
+  if (id == a) {
+    if (*(u8 *)(obj + 0x24d) == 0 && *(f32 *)(obj + 0x21c) != 2000000.0 &&
+        *(f32 *)(obj + 0x17c) - *(f32 *)(obj + 0x21c) > *(f32 *)(obj + 0x1e0) &&
+        (*(u32 *)(*(char **)(obj + 0x112c) + 8) & g_unk0095f72c) &&
+        g_unk009619bc != -1 &&
+        *(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) +
+                 (i32)g_unk009619bc * 4) != 0 &&
+        Cheats_CheckFlags(0x40000000) != 0 &&
+        FUN_005d02a0(obj, g_unk00960bdc) != 0) {
+      ResetAnimPacket(obj + 8, -1);
+      ResetMiniAnimPacket(obj + 0x9f8, -1);
+      return;
+    }
+    *(u32 *)(obj + 0x1310) |= 0x8000;
+    {
+      i32 anim = *(i16 *)(obj + 0x9d0);
+      if (*(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + anim * 4) != 0 &&
+          !AnimPlaying(obj + 8, anim, 1, 0)) {
+        return;
+      }
+    }
+    *(f32 *)(obj + 0x98c) = FRAMETIME + *(f32 *)(obj + 0x98c);
+    GameAudio_PlaySfx(0xab, (nuvec_s *)(obj + 0x80), 0, 0);
+    if (*(u8 *)(obj + 0x24d) != 0) {
+      u8 slot = *(u8 *)(obj + 0x24c);
+      *(u8 *)(obj + 0x9db) = 0xff;
+      if (*(i32 *)(obj + 0x1144) != 0) {
+        GameAudio_PlaySfx(0xb5, (nuvec_s *)(obj + 0x80), 1 << slot, 0);
+      } else {
+        GameAudio_PlaySfx(0xb7, (nuvec_s *)(obj + 0x80), 1 << slot, 0);
+      }
+      return;
+    }
+    if (*(u8 *)(obj + 0x251) != 0x1a) {
+      f32 t = *(f32 *)(obj + 0x998);
+      if (*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f728) {
+        if (t < (f64)0.1f) {
+          *(f32 *)(obj + 0x998) = 0.1f;
+        }
+        if (AnimPlaying(obj + 8, *(i16 *)(obj + 0x9d0), 0, 0) &&
+            *(i32 *)(obj + 0x1144) != 0 && *(i32 *)(obj + 0x134c) != 0 &&
+            (*(u8 *)(*(char **)(obj + 0x1144) + 0x14) & 2)) {
+          V3_5d0400 pa;
+          V3_5d0400 pb;
+          V3_5d0400 v0;
+          v0.x = 0.015f;
+          v0.y = zero;
+          v0.z = zero;
+          NuVecRotateY(&v0, &v0, *(u16 *)(obj + 0x246));
+          pb = *(V3_5d0400 *)(*(char **)(obj + 0x134c) + 0x30);
+          pa = pb;
+          NuVecAdd(&pb, &pb, &v0);
+          NuVecSub(&pa, &pa, &v0);
+          FUN_005d7a10(&pb, 0.25f, 0xffff8080, obj + 0x1344, 0, obj);
+          pb = *(V3_5d0400 *)(*(char **)(obj + 0x134c) + 0x70);
+          pa = pb;
+          NuVecAdd(&pb, &pb, &v0);
+          NuVecSub(&pa, &pa, &v0);
+          FUN_005d7a10(&pb, 0.25f, 0xffff8080, obj + 0x1348, 0, obj);
+        }
+        return;
+      }
+      t = t - FRAMETIME;
+      *(f32 *)(obj + 0x998) = t;
+      if (0.0f < t) {
+        return;
+      }
+    }
+    Unk005cf920(obj);
+    return;
+  }
+  {
+    char *info = *(char **)(obj + 0x54);
+    i32 grab = (*(u32 *)(*(char **)(info + 0x24) + 0x144) >> 0x12) & 1;
+    char *pad = *(char **)(obj + 0x112c);
+    i32 act = 0;
+    char *held;
+    if ((*(u32 *)(pad + 4) & g_unk0095f728) && g_unk0096049c != -1 &&
+        id == g_unk0096049c && *(f32 *)(obj + 0x98c) > (f64)0.1f &&
+        !(zero < *(f32 *)(obj + 0x6c))) {
+      act = 1;
+    }
+    held = *(char **)(obj + 0x1144);
+    if (grab == 0 && held != 0 && (*(u8 *)(held + 0x14) & 2)) {
+      grab = 1;
+    }
+    if (*(u8 *)(info + 4) & 0x40) {
+      return;
+    }
+    held = *(char **)(obj + 0x1144);
+    if (grab == 0 && !(held != 0 && (*(u8 *)(held + 0x14) & 2))) {
+      return;
+    }
+    if (!((*(u32 *)(pad + 8) & g_unk0095f728) || act != 0)) {
+      return;
+    }
+    if (*(u8 *)(obj + 0x24d) != 0) {
+      return;
+    }
+    if (grab == 0 || zero < *(f32 *)(obj + 0x11c0)) {
+      i16 anim = g_unk009618d0;
+      if (anim == -1) {
+        return;
+      }
+      if (!AnimPlaying(obj + 8, anim, 1, 0)) {
+        return;
+      }
+    }
+    {
+      u8 cur = *(u8 *)(obj + 0x9db);
+      if (cur == 0xff) {
+        FUN_005d0350(obj);
+        return;
+      }
+      if (g_unk00960474 != -1 && (i8)cur == g_unk00960474 &&
+          !(*(u8 *)(*(char **)(obj + 0x9bc) + 0x44) & 0x20)) {
+        FUN_005d0350(obj);
+        return;
+      }
+      if (g_unk0096049c == -1 || (i8)cur != g_unk0096049c ||
+          *(u8 *)(obj + 0x9df) != 0) {
+        return;
+      }
+      if (grab != 0 && zero < *(f32 *)(obj + 0x98c)) {
+        FUN_005d0350(obj);
+        return;
+      }
+      if (*(u32 *)(obj + 0x9e4) & 0x8000) {
+        FUN_005d0350(obj);
+      }
+    }
+  }
+}
+
 struct ClimbEnt005d0ab0 {
   u32 flags;
   char pad[24];

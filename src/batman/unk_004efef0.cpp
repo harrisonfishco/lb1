@@ -562,6 +562,155 @@ char *FindPickupByName(PickupHolder_s *w, char *name) {
   return NULL;
 }
 
+struct Unk4f1550Mtx {
+  f32 m[16];
+};
+struct Unk4f1550Anim {
+  f32 first;
+  u32 rest[0x44 / 4];
+};
+struct MINIANIMPACKET_s;
+// GLOBAL: LEGOBATMAN 0x00acb81c
+extern char *CDataList;
+// GLOBAL: LEGOBATMAN 0x009363d4
+extern i16 g_unk009363d4;
+// GLOBAL: LEGOBATMAN 0x009364e4
+extern u16 g_unk009364e4;
+// GLOBAL: LEGOBATMAN 0x009364e8
+extern i16 g_unk009364e8;
+// GLOBAL: LEGOBATMAN 0x00a96020
+extern f32 g_unk00a96020;
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *g_unk00960894;
+extern "C" void NuMtxPreScale(numtx_s *m, nuvec_s *s);
+void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini, Unk4f1550Anim *packet);
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+i32 FUN_00401c58(char *model, void *animation, numtx_s *matrix,
+                 numtx_s *secondary, numtx_s *reflection, Unk4f1550Mtx *aux,
+                 char *object, u32 flags, void *character_data);
+
+// STUB: LEGOBATMAN 0x004f1550
+void FUN_004f1550(SIGNAL *s, f32 scale) {
+  u32 flags = 0;
+  i32 special = -1;
+  Unk4f1550Anim anim = {0.0f};
+  Unk4f1550Mtx m;
+  char *model2 = NULL;
+  Unk4f1550Mtx mtxs[20] = {};
+  char *cd = NULL;
+  char *model = NULL;
+  nuvec_s pos;
+  nuvec_s sv;
+  f32 h;
+  if (s->item8c == NULL) {
+    return;
+  }
+  if (s->b74 == 'b') {
+    i16 a = g_unk009363bc;
+    u16 t;
+    if (a != -1 && (i16)(t = apicharsys->model_ids[a]) != -1) {
+      cd = CDataList + a * 0x48;
+      h = *(f32 *)(cd + 0x38) - *(f32 *)(cd + 0x34);
+      model = (char *)apicharsys->models + (i16)t * 0x6c;
+    } else {
+      a = g_unk009364e8;
+      if (a != -1 && (i16)(t = apicharsys->model_ids[a]) != -1) {
+        cd = CDataList + a * 0x48;
+        h = *(f32 *)(cd + 0x38) - *(f32 *)(cd + 0x34);
+        model = (char *)apicharsys->models + (i16)t * 0x6c;
+      }
+    }
+    if (*(u8 *)(s->item8c + 0x14) & 2) {
+      u16 u = apicharsys->model_ids[g_unk009363d4];
+      if ((i16)u != -1) {
+        model2 = (char *)apicharsys->models + (i16)u * 0x6c;
+      }
+    }
+    u8 kind = *(u8 *)(s->item8c + 0x4c);
+    if (kind == 3) {
+      special = 0x48;
+    } else if (kind == 4) {
+      special = 0x49;
+    }
+  } else if (s->b74 == 'r') {
+    u16 a = g_unk009363c0;
+    u16 t;
+    if (a != 0xffff && (t = apicharsys->model_ids[(i16)a]) != 0xffff) {
+      char *c1 = CDataList + (i16)a * 0x48;
+      model = (char *)apicharsys->models + (i16)t * 0x6c;
+      cd = CDataList + g_unk009363bc * 0x48;
+      h = *(f32 *)(c1 + 0x38) - *(f32 *)(c1 + 0x34);
+      if (*(u8 *)(s->item8c + 0x4c) == 9) {
+        special = 0x4a;
+      }
+    } else {
+      a = g_unk009364e4;
+      if (a == 0xffff) {
+        return;
+      }
+      t = apicharsys->model_ids[(i16)a];
+      if (t == 0xffff) {
+        return;
+      }
+      cd = CDataList + (i16)a * 0x48;
+      h = *(f32 *)(cd + 0x38) - *(f32 *)(cd + 0x34);
+      model = (char *)apicharsys->models + (i16)t * 0x6c;
+      if (*(u8 *)(s->item8c + 0x4c) == 9) {
+        special = 0x4b;
+      }
+    }
+  } else {
+    return;
+  }
+  if (model == NULL) {
+    return;
+  }
+  pos = s->v90;
+  pos.y = pos.y - h * 0.5;
+  NuMtxSetRotationY((numtx_s *)&m,
+                    (u16)(i32)(NuFmod(g_unk00a96020, 5.0f) / 5.0 * 65536.0));
+  NuMtxTranslate((numtx_s *)&m, &pos);
+  sv.x = sv.y = sv.z = scale;
+  NuMtxPreScale((numtx_s *)&m, &sv);
+  AnimPacket_MiniToFull((MINIANIMPACKET_s *)((char *)s + 0x3ac), &anim);
+  switch (*(i8 *)((char *)s + 0x76)) {
+  case 1:
+  case 4:
+    flags = *(u32 *)(s->item8c + 0x34);
+    break;
+  case 2:
+    flags = *(u32 *)(s->item8c + 0x38);
+    break;
+  case 3:
+    flags = *(u32 *)(s->item8c + 0x3c);
+    break;
+  }
+  FUN_00401c58(model, &anim, (numtx_s *)&m, NULL, NULL, mtxs, NULL, flags,
+               NULL);
+  if (model2 != NULL) {
+    FUN_00401c58(model2, &anim, (numtx_s *)&m, NULL, NULL, mtxs, NULL,
+                 0xffffffff, NULL);
+  }
+  {
+    u8 kb = *(u8 *)(*(char **)(cd + 0x24) + 0x208);
+    if (kb == 0xff) {
+      return;
+    }
+    i32 k = (i8)kb;
+    if (k == -1 || *(i32 *)(model + 0x14 + k * 4) == 0) {
+      return;
+    }
+    m = mtxs[k];
+    if (special != -1) {
+      LEVEL_OBJECT_RUNTIME_s *objs = g_unk00960894->lev_objs;
+      LEVEL_OBJECT_RUNTIME_s *sp = &objs[special];
+      if (sp->active != 0) {
+        NuSpecialDrawAt(&sp->special, (numtx_s *)&m);
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004f1f10
 i32 Signals_GetMaxGizmos(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;

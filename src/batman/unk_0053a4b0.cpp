@@ -42,8 +42,8 @@ class WavReader {
 public:
   WavReader();
   virtual ~WavReader();
-  virtual HRESULT Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx);
   virtual HRESULT Open(char *name, WAVEFORMATEX *wfx);
+  virtual HRESULT Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx);
   virtual HRESULT Close();
   virtual WRFORMAT_s *GetFormat();
   virtual u32 GetSize();
@@ -313,6 +313,241 @@ bool Unk539480::Contains(i32 v) {
   }
   g_unk02a17934(cs);
   return found;
+}
+
+// IDirectSoundBuffer, reduced to the slots the stream queue calls.
+struct SqSoundBuffer {
+  virtual HRESULT __stdcall QueryInterface(const void *iid, void **out);
+  virtual u32 __stdcall AddRef();
+  virtual u32 __stdcall Release();
+  virtual HRESULT __stdcall GetCaps(void *caps);
+  virtual HRESULT __stdcall GetCurrentPosition(u32 *play, u32 *write);
+  virtual HRESULT __stdcall GetFormat(void *fmt, u32 size, u32 *written);
+  virtual HRESULT __stdcall GetVolume(i32 *volume);
+  virtual HRESULT __stdcall GetPan(i32 *pan);
+  virtual HRESULT __stdcall GetFrequency(u32 *freq);
+  virtual HRESULT __stdcall GetStatus(u32 *status);
+  virtual HRESULT __stdcall Initialize(void *ds, void *desc);
+  virtual HRESULT __stdcall Lock(u32 offset, u32 bytes, void **ptr1,
+                                 u32 *bytes1, void **ptr2, u32 *bytes2,
+                                 u32 flags);
+  virtual HRESULT __stdcall Play(u32 reserved, u32 priority, u32 flags);
+  virtual HRESULT __stdcall SetCurrentPosition(u32 position);
+  virtual HRESULT __stdcall SetFormat(void *fmt);
+  virtual HRESULT __stdcall SetVolume(i32 volume);
+  virtual HRESULT __stdcall SetPan(i32 pan);
+  virtual HRESULT __stdcall SetFrequency(u32 freq);
+  virtual HRESULT __stdcall Stop();
+  virtual HRESULT __stdcall Unlock(void *ptr1, u32 bytes1, void *ptr2,
+                                   u32 bytes2);
+  virtual HRESULT __stdcall Restore();
+};
+
+// DSBUFFERDESC.
+struct SqBufferDesc {
+  u32 size;     // 0x00
+  u32 flags;    // 0x04
+  u32 bytes;    // 0x08
+  u32 reserved; // 0x0c
+  void *format; // 0x10
+  u32 guid[4];  // 0x14
+};
+
+// IDirectSound, reduced to CreateSoundBuffer.
+struct SqSound {
+  virtual HRESULT __stdcall QueryInterface(const void *iid, void **out);
+  virtual u32 __stdcall AddRef();
+  virtual u32 __stdcall Release();
+  virtual HRESULT __stdcall CreateSoundBuffer(SqBufferDesc *desc,
+                                              SqSoundBuffer **out, void *outer);
+};
+
+#pragma pack(push, 1)
+struct SqFormat {
+  u16 tag;
+  u16 channels;
+  u32 samples_per_sec;
+  u32 avg_bytes_per_sec;
+  u16 block_align;
+  u16 bits_per_sample;
+  u16 cb_size;
+};
+#pragma pack(pop)
+
+// The streamed-music queue: one thread (Run) per object, size 0x400.
+struct SoundQueue {
+  i32 active;                    // 0x000
+  u32 decoder_state;             // 0x004
+  volatile i32 stream_state;     // 0x008
+  i32 stream_flags;              // 0x00c
+  volatile i32 requested_volume; // 0x010
+  volatile i32 applied_volume;   // 0x014
+  i32 format_mode;               // 0x018
+  SqFormat wave_format;          // 0x01c
+  u16 pad02e;                    // 0x02e
+  SqBufferDesc descriptor;       // 0x030
+  SqSoundBuffer *volume_sink;    // 0x054
+  i32 buffer_seconds;            // 0x058
+  i32 wait_events[2];            // 0x05c, [0] timer callback, [1] wake event
+  void *timer_id;                // 0x064
+  i32 thread;                    // 0x068
+  u32 thread_id;                 // 0x06c
+  u32 lock[6];                   // 0x070
+  u32 operation_lock[6];         // 0x088
+  u32 volume_lock[6];            // 0x0a0
+  i32 command[0x20];             // 0x0b8
+  i32 argument[0x20];            // 0x138
+  i32 count;                     // 0x1b8
+  i32 read_index;                // 0x1bc
+  i32 write_index;               // 0x1c0
+  i32 unk1c4;                    // 0x1c4
+  i32 decoded_bytes;             // 0x1c8
+  i32 buffer_write_position;     // 0x1cc
+  i32 loop_flags;                // 0x1d0
+  i32 unk1d4;                    // 0x1d4
+  i32 pending_bytes;             // 0x1d8
+  WavReader *decoder;            // 0x1dc
+  char stream_path[0x105];       // 0x1e0
+  char current_path[0x105];      // 0x2e5
+  u16 pad3ea;                    // 0x3ea
+  f32 start_offset;              // 0x3ec
+  f32 current_offset;            // 0x3f0
+  i32 stream_running;            // 0x3f4
+  i32 serial;                    // 0x3f8
+  SqSound *factory;              // 0x3fc
+
+  SoundQueue(SqSound *factory_value, i32 mode);
+  u32 Run();
+  i32 FillBuffer(i32 bytes, u32 flags);
+};
+
+extern i32 g_unk009e7c1c;
+extern i32 g_unk009e7c20;
+
+// STUB: LEGOBATMAN 0x005394e0
+i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
+  u32 read_count;
+  if (stream_state != 1 && stream_state != 2) {
+    return 0;
+  }
+  if (volume_sink == NULL) {
+    return 0;
+  }
+  u32 play_cursor;
+  HRESULT result = volume_sink->GetCurrentPosition(&play_cursor, NULL);
+  if (result >= 0) {
+    i32 total = buffer_seconds * wave_format.avg_bytes_per_sec;
+    i32 available = (i32)play_cursor - buffer_write_position;
+    if (available < 0) {
+      available += total;
+    }
+    if ((flags & 2) == 0) {
+      bytes = 2 * wave_format.avg_bytes_per_sec;
+      if (available < bytes) {
+        bytes = available;
+      }
+      if (buffer_write_position + bytes > total) {
+        bytes = total - buffer_write_position;
+      }
+    }
+  }
+  if ((flags & 2) == 0 && (i32)play_cursor >= buffer_write_position &&
+      (i32)play_cursor < buffer_write_position + bytes) {
+    return 0;
+  }
+  i32 amount = decoder->GetSize() - decoded_bytes;
+  i32 decoded;
+  if (bytes < amount) {
+    decoded = bytes;
+  } else {
+    decoded = decoder->GetSize() - decoded_bytes;
+  }
+  void *ptr[2];
+  union {
+    char raw[12];
+    u32 v[3];
+  } size;
+  result = volume_sink->Lock(buffer_write_position, bytes, &ptr[0], &size.v[0],
+                             &ptr[1], &size.v[1], 0);
+  if (result == (HRESULT)0x88780096) {
+    if (volume_sink->Restore() < 0) {
+      return 0;
+    }
+    result = volume_sink->Lock(buffer_write_position, bytes, &ptr[0],
+                               &size.v[0], &ptr[1], &size.v[1], 0);
+  }
+  if (result < 0) {
+    return 0;
+  }
+  if (size.v[0] < (u32)bytes) {
+    volume_sink->Unlock(ptr[0], 0, ptr[1], 0);
+  } else {
+    if ((flags & 1) != 0) {
+      decoded = 0;
+    } else if (decoded != 0) {
+      if (decoder->Read((u8 *)ptr[0], decoded, &read_count) < 0 ||
+          read_count != (u32)decoded) {
+        decoded_bytes = decoder->GetSize();
+        decoded = 0;
+        if (volume_sink->Stop() >= 0) {
+          stream_state = 0;
+        }
+      }
+    }
+    if ((loop_flags & 1) != 0) {
+      if (decoded < bytes) {
+        do {
+          decoder->ResetFile();
+          decoded_bytes = 0;
+          i32 remaining = bytes - decoded;
+          i32 available = decoder->GetSize() - decoded_bytes;
+          i32 block = remaining;
+          if (available < remaining) {
+            block = decoder->GetSize() - decoded_bytes;
+          }
+          if (decoder->Read((u8 *)ptr[0] + decoded, block, &read_count) < 0 ||
+              read_count != (u32)block) {
+            decoded_bytes = decoder->GetSize();
+            memset(ptr[0], 0, bytes);
+            if (volume_sink->Stop() >= 0) {
+              stream_state = 0;
+            }
+            decoded = block;
+            break;
+          }
+          decoded += block;
+          if (decoded >= bytes) {
+            decoded = block;
+            break;
+          }
+        } while (1);
+      }
+    } else if (decoded < bytes) {
+      memset((u8 *)ptr[0] + decoded, 0, bytes - decoded);
+      i32 total = buffer_seconds * wave_format.avg_bytes_per_sec;
+      if (decoded != 0) {
+        g_unk009e7c20 = total;
+        g_unk009e7c1c = play_cursor;
+      } else {
+        i32 elapsed;
+        if ((i32)play_cursor >= g_unk009e7c1c) {
+          elapsed = (i32)play_cursor - g_unk009e7c1c;
+        } else {
+          elapsed = total - g_unk009e7c1c + play_cursor;
+        }
+        g_unk009e7c20 -= elapsed;
+        g_unk009e7c1c = play_cursor;
+        if (g_unk009e7c20 <= 0) {
+          ++pending_bytes;
+        }
+      }
+    }
+    volume_sink->Unlock(ptr[0], bytes, ptr[1], 0);
+  }
+  decoded_bytes += decoded;
+  buffer_write_position = (u32)(buffer_write_position + bytes) %
+                          (u32)(buffer_seconds * wave_format.avg_bytes_per_sec);
+  return 1;
 }
 
 struct Unk5398d0 : Unk5393a0 {
@@ -590,6 +825,338 @@ void Unk539b10::Shutdown() {
     }
     obj54 = NULL;
     state = 0;
+  }
+}
+
+// Debug log, compiled out except for its arguments.
+void Unk_00539210(...);
+
+extern void(__stdcall *g_unk02a17930)(void *);
+extern u32(__stdcall *g_unk02a17960)(i32, void *, i32, i32);
+extern void(__stdcall *g_unk02a1795c)(i32);
+
+// FUNCTION: LEGOBATMAN 0x00539c00
+u32 SoundQueue::Run() {
+  i32 quitting = 0;
+  i32 command_arg;
+  do {
+    u32 wait = g_unk02a17960(2, wait_events, 0, -1);
+    switch (wait) {
+    case 1: {
+      g_unk02a1795c(wait_events[1]);
+      i32 cmd = ((Unk539420 *)this)->Pop(&command_arg);
+      while (cmd != 0) {
+        g_unk02a17938(operation_lock);
+        switch (cmd) {
+        case 1: {
+          NuStrNCpy(current_path, stream_path, 0x104);
+          current_offset = start_offset;
+          if (stream_state == 2) {
+            if (timer_id != 0) {
+              g_unk02a17bfc(timer_id);
+            }
+            timer_id = 0;
+            SqSoundBuffer *buffer = volume_sink;
+            if (buffer != NULL) {
+              buffer->Stop();
+            }
+            Unk_00539210();
+          }
+          stream_flags = 0;
+          stream_state = 0;
+          pending_bytes = 0;
+          decoded_bytes = 0;
+          buffer_write_position = 0;
+          decoder_state = -1;
+          decoder->Close();
+          WAVEFORMATEX format;
+          if (decoder->Open(NULL, current_path, &format) >= 0) {
+            if (wave_format.samples_per_sec != format.nSamplesPerSec ||
+                wave_format.channels != format.nChannels) {
+              ((Unk539290 *)this)->Create((Unk539290Src *)&format);
+            }
+            decoder_state = 1;
+            Unk_00539210();
+          }
+          break;
+        }
+        case 2:
+          if ((i32)decoder_state >= 0) {
+            if (stream_state == 2) {
+              break;
+            }
+            Unk_00539210(current_path);
+            pending_bytes = 0;
+            stream_flags = 0;
+            decoded_bytes = 0;
+            buffer_write_position = 0;
+            loop_flags = 0;
+            decoder->ResetFile();
+            i32 duration = buffer_seconds * 1000;
+            if (duration < 2000) {
+              duration = 2000;
+            }
+            u32 preload =
+                (u32)(wave_format.avg_bytes_per_sec * duration) / 1000;
+            stream_state = 1;
+            decoded_bytes = decoder->SetOffset(current_offset);
+            SqSoundBuffer *buffer = volume_sink;
+            if (buffer != NULL) {
+              buffer->SetCurrentPosition(0);
+            }
+            FillBuffer(preload, 2);
+            buffer = volume_sink;
+            if (buffer != NULL && buffer->SetCurrentPosition(0) >= 0) {
+              if ((command_arg & 2) != 0) {
+                stream_state = 3;
+                loop_flags = command_arg;
+                Unk_00539210(this);
+                ((Unk539ac0 *)this)->Create();
+                break;
+              }
+              buffer = volume_sink;
+              if (buffer->Play(0, 0, 1) >= 0) {
+                stream_flags = 1;
+                stream_state = 2;
+                loop_flags = command_arg;
+                Unk_00539210(this);
+                ((Unk539ac0 *)this)->Create();
+                break;
+              }
+            }
+            Unk_00539210();
+            if (timer_id != 0) {
+              g_unk02a17bfc(timer_id);
+            }
+            timer_id = 0;
+          } else {
+            if (timer_id != 0) {
+              g_unk02a17bfc(timer_id);
+            }
+            timer_id = 0;
+            Unk_00539210(this);
+          }
+          break;
+        case 3: {
+          if (timer_id != 0) {
+            g_unk02a17bfc(timer_id);
+          }
+          timer_id = 0;
+          SqSoundBuffer *buffer = volume_sink;
+          if (buffer != NULL && buffer->Stop() >= 0) {
+            Unk_00539210();
+            buffer_write_position = 0;
+            FillBuffer(buffer_seconds * wave_format.avg_bytes_per_sec, 3);
+          }
+          stream_state = 0;
+          break;
+        }
+        case 4:
+          if (stream_state == 2) {
+            if (timer_id != 0) {
+              g_unk02a17bfc(timer_id);
+            }
+            timer_id = 0;
+            SqSoundBuffer *buffer = volume_sink;
+            if (buffer != NULL && buffer->Stop() >= 0) {
+              stream_state = 3;
+              Unk_00539210(this);
+            }
+          }
+          break;
+        case 5:
+          if (stream_state == 3 && volume_sink != NULL &&
+              volume_sink->Play(0, 0, 1) >= 0) {
+            stream_state = 2;
+            stream_flags = 1;
+            Unk_00539210(this);
+            if (timer_id != 0) {
+              g_unk02a17bfc(timer_id);
+            }
+            timer_id = g_unk02a17c00(500, 100, (void *)wait_events[0], 0, 0x21);
+          }
+          break;
+        case 6:
+          thread = 0;
+          quitting = 1;
+          break;
+        }
+        g_unk02a17934(operation_lock);
+        cmd = ((Unk539420 *)this)->Pop(&command_arg);
+        i32 volume = applied_volume;
+        if (volume != requested_volume || applied_volume == 1) {
+          g_unk02a17938(volume_lock);
+          if (volume_sink != NULL) {
+            volume_sink->SetVolume(requested_volume);
+            Unk_00539210(serial, requested_volume, applied_volume);
+            applied_volume = requested_volume;
+          }
+          g_unk02a17934(volume_lock);
+        }
+      }
+      break;
+    }
+    case 0:
+      if ((i32)decoder_state >= 0) {
+        FillBuffer((u32)(buffer_seconds * wave_format.avg_bytes_per_sec) >> 2,
+                   0);
+        if (pending_bytes > 0 && stream_state == 2) {
+          if (volume_sink != NULL) {
+            volume_sink->Stop();
+          }
+          stream_state = 0;
+          Unk_00539210();
+          if (timer_id != 0) {
+            g_unk02a17bfc(timer_id);
+          }
+          timer_id = 0;
+        }
+      }
+      break;
+    }
+    i32 volume = applied_volume;
+    if (volume != requested_volume || applied_volume == 1) {
+      g_unk02a17938(volume_lock);
+      if (volume_sink != NULL) {
+        volume_sink->SetVolume(requested_volume);
+        Unk_00539210(serial, requested_volume, applied_volume);
+        applied_volume = requested_volume;
+      }
+      g_unk02a17934(volume_lock);
+    }
+  } while (quitting == 0);
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0053a160
+static u32 __stdcall SoundQueueThread(void *context) {
+  return ((SoundQueue *)context)->Run();
+}
+
+extern i32 g_unk009e7c18;
+extern i32(__stdcall *g_unk02a1794c)(i32, i32, i32, i32);
+extern i32(__stdcall *g_unk02a17948)(i32, i32, void *, void *, i32, void *);
+extern i32(__stdcall *g_unk02a17940)(i32);
+
+// Concrete decoder: only its constructor and size matter here.
+class OggReader : public WavReader {
+public:
+  OggReader();
+  u32 pad040[(0x338 - 0x40) / 4];
+};
+
+// STUB: LEGOBATMAN 0x0053a170
+SoundQueue::SoundQueue(SqSound *factory_value, i32 mode) {
+  i32 counter = g_unk009e7c18;
+  serial = counter;
+  g_unk009e7c18 = counter + 1;
+  factory = factory_value;
+  active = 0;
+  format_mode = mode;
+  memset(&wave_format, 0, sizeof(wave_format));
+  memset(stream_path, 0, 0x105);
+  memset(current_path, 0, 0x105);
+  wave_format.tag = 1;
+  switch (format_mode) {
+  case 1:
+    wave_format.channels = 1;
+    wave_format.samples_per_sec = 22050;
+    wave_format.block_align = 1;
+    wave_format.bits_per_sample = 8;
+    buffer_seconds = 4;
+    break;
+  case 2:
+    wave_format.channels = 1;
+    wave_format.samples_per_sec = 22050;
+    wave_format.block_align = 2;
+    wave_format.bits_per_sample = 16;
+    buffer_seconds = 3;
+    break;
+  case 3:
+    wave_format.channels = 2;
+    wave_format.samples_per_sec = 22050;
+    wave_format.block_align = 2;
+    wave_format.bits_per_sample = 8;
+    buffer_seconds = 3;
+    break;
+  case 4:
+    wave_format.channels = 2;
+    wave_format.samples_per_sec = 22050;
+    wave_format.block_align = 4;
+    wave_format.bits_per_sample = 16;
+    buffer_seconds = 3;
+    break;
+  case 5:
+    wave_format.channels = 1;
+    wave_format.samples_per_sec = 44100;
+    wave_format.block_align = 2;
+    wave_format.bits_per_sample = 16;
+    buffer_seconds = 3;
+    break;
+  case 6:
+    wave_format.channels = 2;
+    wave_format.samples_per_sec = 44100;
+    wave_format.block_align = 4;
+    wave_format.bits_per_sample = 16;
+    buffer_seconds = 4;
+    break;
+  case 7:
+    wave_format.channels = 1;
+    wave_format.samples_per_sec = 48000;
+    wave_format.block_align = 2;
+    wave_format.bits_per_sample = 16;
+    buffer_seconds = 3;
+    break;
+  case 8:
+    wave_format.channels = 2;
+    wave_format.samples_per_sec = 48000;
+    wave_format.block_align = 4;
+    wave_format.bits_per_sample = 16;
+    buffer_seconds = 3;
+    break;
+  }
+  wave_format.avg_bytes_per_sec =
+      wave_format.block_align * wave_format.samples_per_sec;
+  memset(&descriptor, 0, sizeof(descriptor));
+  descriptor.size = sizeof(descriptor);
+  descriptor.flags = 0x10080;
+  descriptor.bytes = buffer_seconds * wave_format.avg_bytes_per_sec;
+  descriptor.format = &wave_format;
+  SqSoundBuffer *temporary = NULL;
+  volume_sink = NULL;
+  wait_events[0] = wait_events[1] = -1;
+  count = read_index = write_index = 0;
+  decoder_state = -1;
+  loop_flags = 0;
+  stream_running = 0;
+  requested_volume = 0;
+  applied_volume = 1;
+  decoder = new OggReader;
+  if (decoder == NULL) {
+    Unk_00539210();
+  }
+  stream_state = 0;
+  g_unk02a17930(lock);
+  g_unk02a17930(operation_lock);
+  g_unk02a17930(volume_lock);
+  if (factory_value->CreateSoundBuffer(&descriptor, &temporary, NULL) >= 0) {
+    if (temporary->QueryInterface(g_unk008a6ad4, (void **)&volume_sink) >= 0) {
+      wait_events[0] = g_unk02a1794c(0, 0, 0, 0);
+      wait_events[1] = g_unk02a1794c(0, 1, 0, 0);
+      if (wait_events[0] != -1 && wait_events[1] != -1) {
+        thread =
+            g_unk02a17948(0, 0, (void *)SoundQueueThread, this, 4, &thread_id);
+        if (thread != 0) {
+          g_unk02a17940(thread);
+          Unk_00539210();
+          active = 1;
+        }
+      }
+    }
+    temporary->Release();
+  }
+  if (active == 0) {
+    Unk_00539210();
   }
 }
 

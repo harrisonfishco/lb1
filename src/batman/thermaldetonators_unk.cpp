@@ -200,7 +200,7 @@ struct TdAddPart {
   u32 pad4;
   nuvec_s *velocity;
   GameObject_s *owner;
-  u32 pad10;
+  void *target;
   f32 start_radius;
   f32 end_radius;
   f32 gravity;
@@ -226,6 +226,7 @@ struct TdAddPart {
   u16 padd6;
 };
 extern TdAddPart Default_ADDPART;
+// GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
 extern f32 FRAMETIME;
 void PartStop_Flickerer(PART_s *part);
@@ -237,10 +238,253 @@ u32 ObjHitObj_Flags(GameObject_s *obj);
 void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c,
-                          u32 mask);
+i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c,
+                         u32 mask);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 void NewBuzzFrames(void *pad, i32 frames, i32 c);
+i32 GameAudio_GetPlrSfxBits(void *object_ptr);
+i32 NuAtan2D(f32 dx, f32 dz);
+
+extern nuvec_s v000;
+// Reached through the 0x401cb2 jump thunk (Jump_CalcLaunchVel at 0x4c36a0).
+void FUN_00401cb2(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
+
+// Throws a thermal detonator from the object's locator: aimed at a target
+// (+0x9a8 / +0x9ac) with a launch velocity when it has one.
+// STUB: LEGOBATMAN 0x004fa390
+void FUN_004fa390(GameObject_s *object) {
+  nuvec_s movement;
+  nuvec_s origin;
+  nuvec_s centre;
+  nuvec_s velocity;
+  void *target = NULL;
+  TdAddPart params = Default_ADDPART;
+  numtx_s matrix;
+  i32 locator;
+  i32 blocked;
+  i32 charge;
+  i32 aim;
+  PART_s *part;
+  if (((WORLDINFO_s *)WORLD)->lev_objs[0xd0].active == 0) {
+    return;
+  }
+  locator = TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x219, i8);
+  blocked = 0;
+  if (locator != -1 &&
+      TAT(TAT(object, 0x50, char *), 0x14 + locator * 4, i32) != 0) {
+    matrix = *(numtx_s *)((char *)object + 0xb98 + locator * 0x40);
+    NuVecNorm((nuvec_s *)&matrix.m00, (nuvec_s *)&matrix.m00);
+    NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
+    NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
+    origin.x = TAT(object, 0x80, f32);
+    origin.y = (TAT(object, 0x188, f32) - TAT(object, 0x17c, f32)) * 0.75 +
+               TAT(object, 0x17c, f32);
+    origin.z = TAT(object, 0x88, f32);
+    NuVecSub(&movement, (nuvec_s *)&matrix.m30, &origin);
+    if (NewRayCastScaleYMask(&origin, &movement, 0.0f, 1.0f, 0,
+                             g_unk009623b4 | 0x1f)) {
+      blocked = 1;
+    }
+  } else {
+    NuMtxSetTranslation(&matrix, (nuvec_s *)((char *)object + 0x80));
+  }
+  if (TAT(object, 0x9db, u8) == 0x2e) {
+    charge = TAT(object, 0x9e1, i8);
+    aim = (charge >> 1) & 1;
+    charge &= 1;
+  } else {
+    charge = 1;
+    aim = 0;
+  }
+  if (!(TAT(object, 0x1fc, u32) & 0x80) && TAT(object, 0x9db, u8) == 0x2e &&
+      TAT(object, 0x9a8, char *) != NULL) {
+    FUN_00401cb2((f32 *)&velocity, (f32 *)&matrix.m30,
+                 (f32 *)(TAT(object, 0x9a8, char *) + 0x80), (f32 *)&v000, 2.0f,
+                 -5.0f);
+  } else if (!(TAT(object, 0x1fc, u32) & 0x80) &&
+             TAT(object, 0x9db, u8) == 0x2e &&
+             TAT(object, 0x9ac, char *) != NULL) {
+    FUN_00401cb2((f32 *)&velocity, (f32 *)&matrix.m30,
+                 (f32 *)(TAT(object, 0x9ac, char *) + 0x58), (f32 *)&v000, 2.0f,
+                 -5.0f);
+    target = TAT(object, 0x9ac, void *);
+  } else {
+    velocity.x =
+        2.0 * NuSinApprox(TAT(object, 0x5a, u16)) + TAT(object, 0x68, f32);
+    velocity.y = 2.0f;
+    velocity.z = 2.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
+                 TAT(object, 0x70, f32);
+    if (blocked) {
+      u16 angle = (u16)NuAtan2D(TAT(object, 0x80, f32) - matrix.m30,
+                                TAT(object, 0x88, f32) - matrix.m32);
+      velocity.x = 2.0 * NuSinApprox(angle);
+      velocity.z = 2.0 * NuSinApprox(angle + 0x4000);
+      matrix.m30 = TAT(object, 0x80, f32);
+      matrix.m32 = TAT(object, 0x88, f32);
+    }
+  }
+  params.matrix = &matrix;
+  params.velocity = &velocity;
+  NuSpecialGetRadius(&((WORLDINFO_s *)WORLD)->lev_objs[0xd0].special, &centre,
+                     &params.start_radius);
+  params.end_radius = params.start_radius;
+  params.start_radius *= 0.75;
+  params.gravity = -5.0f;
+  params.special = &((WORLDINFO_s *)WORLD)->lev_objs[0xd0].special;
+  params.flags = 0x292;
+  if (aim) {
+    params.flags = 0x393;
+  }
+  if (charge) {
+    params.flags |= 0x8000000;
+  }
+  params.time_step = FRAMETIME;
+  params.fade_time = 10.0f;
+  params.owner = object;
+  params.target = target;
+  params.flicker = 1;
+  params.stop_fn = PartStop_Flickerer;
+  params.draw_fn = PartDraw_ThermalDetonator;
+  params.impact_fn = PartImpact_ThermalDetonator;
+  params.kill_fn = PartKill_ThermalDetonator;
+  params.collide = PartCollide_3D;
+  part = AddPart(&params);
+  if (part != NULL) {
+    TAT(part, 0x228, u32) = ObjHitObj_Flags(object);
+    TAT(part, 0x216, u8) = 0;
+    TAT(part, 0x1cc, void *) = (void *)PartUpdate_ThermalDetonator;
+    TAT(part, 0x22c, f32) = 2000000.0f;
+    TAT(part, 0x148, u32) &= ~0x38000;
+  }
+  GameAudio_PlaySfx(0x91, (nuvec_s *)(TAT(object, 0x9bc, char *) + 0x10),
+                    GameAudio_GetPlrSfxBits(object), 0);
+  NewBuzzFrames(*TAT(object, 0x112c, void **), 2, 0);
+}
+
+// Throws a spread of thermal detonators (mode 3: -spread..2*spread, mode 1:
+// 0..spread, in steps of `spread`) from level object `idx`.
+// STUB: LEGOBATMAN 0x004fa900
+void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
+  nuvec_s movement;
+  nuvec_s origin;
+  nuvec_s centre;
+  nuvec_s velocity;
+  f32 speed;
+  f32 cur;
+  f32 hi;
+  TdAddPart params = Default_ADDPART;
+  numtx_s matrix;
+  i32 locator;
+  i32 blocked;
+  PART_s *part;
+  if (mode == 3) {
+    mode = 2;
+    hi = spread + spread;
+    cur = -spread;
+    speed = 4.5f;
+  } else if (mode == 1) {
+    hi = spread;
+    cur = 0.0f;
+    speed = 1.5f;
+  }
+  if (((WORLDINFO_s *)WORLD)->lev_objs[idx].active == 0) {
+    return;
+  }
+  locator = TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x219, i8);
+  blocked = 0;
+  if (locator != -1 &&
+      TAT(TAT(object, 0x50, char *), 0x14 + locator * 4, i32) != 0) {
+    matrix = *(numtx_s *)((char *)object + 0xb98 + locator * 0x40);
+    NuVecNorm((nuvec_s *)&matrix.m00, (nuvec_s *)&matrix.m00);
+    NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
+    NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
+    origin.x = TAT(object, 0x80, f32);
+    origin.y = (TAT(object, 0x188, f32) - TAT(object, 0x17c, f32)) * 0.75 +
+               TAT(object, 0x17c, f32);
+    origin.z = TAT(object, 0x88, f32);
+    NuVecSub(&movement, (nuvec_s *)&matrix.m30, &origin);
+    if (NewRayCastScaleYMask(&origin, &movement, 0.0f, 1.0f, 0,
+                             g_unk009623b4 | 0x1f)) {
+      blocked = 1;
+    }
+  } else {
+    NuMtxSetTranslation(&matrix, (nuvec_s *)((char *)object + 0x80));
+  }
+  for (; cur < hi; cur += spread) {
+    if (!(TAT(object, 0x1fc, u32) & 0x80) && TAT(object, 0x9db, u8) == 0x2e) {
+      char *target = TAT(TAT(object, 4, char *), 0xe4, char *);
+      if (target != NULL) {
+        if (cur < 0.0f || (cur == 0.0f && mode == 1)) {
+          FUN_00401cb2((f32 *)&velocity, (f32 *)&matrix.m30,
+                       (f32 *)(target + 0x80), (f32 *)&v000, speed, -7.5f);
+        } else if (cur == 0.0f) {
+          velocity.z = -(3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
+                         TAT(object, 0x70, f32));
+          velocity.x = (4.5 * NuSinApprox(TAT(object, 0x5a, u16)) +
+                        TAT(object, 0x68, f32)) *
+                       -2.0;
+        } else {
+          velocity.z = -(3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
+                         TAT(object, 0x70, f32));
+          velocity.x = (4.5 * NuSinApprox(TAT(object, 0x5a, u16)) +
+                        TAT(object, 0x68, f32)) *
+                       2.0;
+        }
+      } else {
+        velocity.x = (4.5 * NuSinApprox(TAT(object, 0x5a, u16)) +
+                      TAT(object, 0x68, f32)) *
+                     cur;
+        velocity.y = 5.4f;
+        if (cur == 0.0f) {
+          velocity.z = 3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
+                       TAT(object, 0x70, f32);
+        } else {
+          velocity.z = -(3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
+                         TAT(object, 0x70, f32));
+        }
+      }
+    }
+    if (blocked) {
+      u16 angle = (u16)NuAtan2D(TAT(object, 0x80, f32) - matrix.m30,
+                                TAT(object, 0x88, f32) - matrix.m32);
+      velocity.x = 2.0 * NuSinApprox(angle);
+      velocity.z = 2.0 * NuSinApprox(angle + 0x4000);
+      matrix.m30 = TAT(object, 0x80, f32);
+      matrix.m32 = TAT(object, 0x88, f32);
+    }
+    params.matrix = &matrix;
+    params.velocity = &velocity;
+    NuSpecialGetRadius(&((WORLDINFO_s *)WORLD)->lev_objs[idx].special, &centre,
+                       &params.start_radius);
+    params.end_radius = params.start_radius;
+    params.start_radius *= 0.75;
+    params.gravity = -7.5f;
+    params.time_step = FRAMETIME;
+    params.special = &((WORLDINFO_s *)WORLD)->lev_objs[idx].special;
+    params.flags = 0x390;
+    params.fade_time = 10.0f;
+    params.owner = object;
+    params.flicker = 1;
+    params.stop_fn = PartStop_Flickerer;
+    params.draw_fn = PartDraw_ThermalDetonator;
+    params.impact_fn = PartImpact_ThermalDetonator;
+    params.kill_fn = PartKill_ThermalDetonator;
+    params.collide = PartCollide_3D;
+    part = AddPart(&params);
+    if (part != NULL) {
+      TAT(part, 0x228, u32) = ObjHitObj_Flags(object);
+      TAT(part, 0x216, u8) = 0;
+      TAT(part, 0x1cc, void *) = (void *)PartUpdate_ThermalDetonator;
+      TAT(part, 0x22c, f32) = 2000000.0f;
+      TAT(part, 0x148, u32) &= ~0x38000;
+    }
+  }
+  if (idx == 0xd0) {
+    GameAudio_PlaySfx(0x91, (nuvec_s *)(TAT(object, 0x9bc, char *) + 0x10),
+                      GameAudio_GetPlrSfxBits(object), 0);
+  }
+  NewBuzzFrames(*TAT(object, 0x112c, void **), 2, 0);
+}
 
 // FUNCTION: LEGOBATMAN 0x004fafb0
 void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {

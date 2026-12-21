@@ -5,7 +5,9 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/numusic_unk.h"
 #include "gameapi_types.h"
+#include "sfx_unk.h"
 #include <stddef.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -567,6 +569,206 @@ void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src) {
   g_unk00ad18c0 = src[6];
   g_unk00ad18c4 = src[7];
   g_unk00ad191c = ((f32 *)src)[8];
+}
+
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00a96020
+extern f32 g_unk00a96020;
+// GLOBAL: LEGOBATMAN 0x00a96024
+extern f32 g_unk00a96024;
+// GLOBAL: LEGOBATMAN 0x00ab0950
+extern i32 g_unk00ab0950;
+// GLOBAL: LEGOBATMAN 0x00a97d70
+extern f32 g_unk00a97d70;
+// GLOBAL: LEGOBATMAN 0x0085ad44
+extern i32 g_unk0085ad44;
+// GLOBAL: LEGOBATMAN 0x00aca89c
+extern i32 g_unk00aca89c;
+// GLOBAL: LEGOBATMAN 0x00aca8a8
+extern i32 g_unk00aca8a8;
+// GLOBAL: LEGOBATMAN 0x009cca78
+extern f32 g_unk009cca78;
+// GLOBAL: LEGOBATMAN 0x00ad12b8
+extern i32 g_unk00ad12b8;
+// GLOBAL: LEGOBATMAN 0x0096030c
+extern i32 g_unk0096030c;
+// GLOBAL: LEGOBATMAN 0x00ad31c4
+extern void *g_hwnd_0ad31c4;
+// GLOBAL: LEGOBATMAN 0x02a17b80
+extern i32(__stdcall *g_unk02a17b80)(void *, i32, i32, i32);
+// GLOBAL: LEGOBATMAN 0x0095f740
+extern u32 g_unk0095f740;
+// GLOBAL: LEGOBATMAN 0x0095f744
+extern u32 g_unk0095f744;
+// GLOBAL: LEGOBATMAN 0x0095f778
+extern u32 g_unk0095f778;
+// GLOBAL: LEGOBATMAN 0x0095f728
+extern u32 g_unk0095f728;
+// GLOBAL: LEGOBATMAN 0x00ad1a10
+extern i32 g_unk00ad1a10;
+// GLOBAL: LEGOBATMAN 0x00ad1968
+extern u8 g_unk00ad1968;
+// GLOBAL: LEGOBATMAN 0x00ad1971
+extern u8 g_unk00ad1971;
+// GLOBAL: LEGOBATMAN 0x00ad19d4
+extern u8 g_unk00ad19d4;
+// GLOBAL: LEGOBATMAN 0x00ad19d0
+extern u16 g_unk00ad19d0;
+// GLOBAL: LEGOBATMAN 0x00ad11c0
+extern u8 *g_unk00ad11c0;
+// GLOBAL: LEGOBATMAN 0x00ad1964
+extern u32 g_unk00ad1964;
+// GLOBAL: LEGOBATMAN 0x00ad1958
+extern u8 g_unk00ad1958[];
+// GLOBAL: LEGOBATMAN 0x00ad19e0
+extern void *g_unk00ad19e0;
+// GLOBAL: LEGOBATMAN 0x00ad1270
+extern i32 g_unk00ad1270;
+// GLOBAL: LEGOBATMAN 0x00ad127c
+extern f32 g_unk00ad127c;
+// GLOBAL: LEGOBATMAN 0x00ad1258
+extern f32 g_unk00ad1258;
+// GLOBAL: LEGOBATMAN 0x00943808
+extern f32 STATSPOSY;
+// GLOBAL: LEGOBATMAN 0x0094380c
+extern f32 g_unk0094380c;
+extern i32 Text_Language;
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+void FUN_00650410(i32 a);
+void Unk_UpdateAllRumble();
+
+// STUB: LEGOBATMAN 0x00650df0
+void FUN_00650df0(void) {
+  f32 dt = FRAMETIME;
+  i32 up = 0;
+  i32 down = 0;
+  i32 confirm = 0;
+  i32 i = 0;
+  if (g_unk0085ad44 != 0) {
+    g_unk00aca89c = g_unk00aca8a8;
+  }
+  g_unk009cca78 = SeekLinearF(g_unk009cca78, 1.0f, dt * 3.0);
+  g_unk00ad12bc = -1;
+  g_unk00ad12b8 = -1;
+  i32 state = g_unk00ab0950;
+  if (state != 0) {
+    if (g_unk0096030c != 0) {
+      u32 *e;
+      switch (state) {
+      case 2:
+        if (8.0f <= g_unk00a96020) {
+          g_unk02a17b80(g_hwnd_0ad31c4, 0x10, 0, 0);
+        }
+        return;
+      case 1:
+        if (g_unk00a97d70 != 0.0f)
+          return;
+        if (g_unk00aca89c != 0)
+          return;
+        e = (u32 *)&g_unk00a96390;
+        do {
+          if (confirm != 0)
+            break;
+          if (up != 0)
+            break;
+          if (down != 0)
+            break;
+          if (g_unk00ad1958[i] != 0) {
+            if ((g_unk0095f778 & e[0]) != 0) {
+              confirm = 1;
+            } else if ((g_unk0095f740 & e[2]) != 0 ||
+                       (g_unk0095f740 & e[0]) != 0) {
+              up = 1;
+            } else if ((g_unk0095f744 & e[2]) != 0 ||
+                       (g_unk0095f744 & e[0]) != 0) {
+              down = 1;
+            }
+          }
+          e += 0x18;
+          i++;
+        } while ((i32)e < (i32)((u32 *)&g_unk00a96390 + 0x30));
+        if (confirm != 0) {
+          GameAudio_PlaySfx(0x43, 0, 0, 0);
+          if (g_unk00ad1a10 == 1)
+            g_unk02a17b80(g_hwnd_0ad31c4, 0x10, 0, 0);
+          return;
+        }
+        if (up != 0) {
+          if (g_unk00ad1a10 <= 0)
+            return;
+          g_unk00ad1a10--;
+        } else {
+          if (down == 0)
+            return;
+          if (g_unk00ad1a10 >= 1)
+            return;
+          g_unk00ad1a10++;
+        }
+        GameAudio_PlaySfx(0x42, 0, 0, 0);
+        return;
+      default:
+        return;
+      }
+    }
+    if (g_unk00a96024 < 8.0f && g_unk00a96020 >= 8.0f) {
+      music_man.SetFader(0.0f, 1.75f);
+    }
+    if (g_unk00a96020 >= 10.0f) {
+      g_unk00aca89c = g_unk00aca8a8;
+    }
+    return;
+  }
+  if (g_unk00ad1968 == 0) {
+    if (!(g_unk00a96020 >= 15.0))
+      return;
+    FUN_00650410(0);
+    if (g_unk00ad1968 == 0)
+      return;
+  }
+  bool skip = false;
+  if (g_unk00ad1971 != 0 && g_unk00ad19d4 == 0 && g_unk00ad11c0 != 0 &&
+      g_unk00ad19d0 == *(u16 *)(g_unk00ad11c0 + 4)) {
+    skip = true;
+  }
+  if (!skip) {
+    u32 mask = Text_Language == 0 ? g_unk0095f778 : g_unk0095f728;
+    u32 fl = g_unk00ad1964;
+    if ((g_unk00ad1958[0] != 0 && (((u32 *)&g_unk00a96390)[0] & mask) != 0) ||
+        (g_unk00ad1958[1] != 0 &&
+         (((u32 *)&g_unk00a96390)[0x18] & mask) != 0) ||
+        (fl & 2) != 0) {
+      if ((fl & 0x2000) == 0) {
+        u8 *p = (u8 *)g_unk00ad19e0;
+        if (p != 0 && *(void **)(p + 8) != 0) {
+          ((void (*)(void *, void *)) * (void **)(p + 8))(p, &g_unk00ad18a8);
+        }
+      }
+    }
+  }
+  u8 *p = (u8 *)g_unk00ad19e0;
+  g_unk00ad1270 = 0;
+  f32 v;
+  if (p != 0 && *(void **)(p + 4) != 0) {
+    f32 arg = (g_unk00ad1964 & 0x2000) ? 0.0f : dt;
+    ((void (*)(void *, void *, f32)) * (void **)(p + 4))(p, &g_unk00ad18a8,
+                                                         arg);
+    if (g_unk00ad1270 != 0) {
+      g_unk00ad127c = g_unk00ad127c + dt;
+      if (g_unk00ad127c > 1.0f)
+        g_unk00ad127c = 1.0f;
+      v = g_unk00ad127c;
+      goto done;
+    }
+  }
+  g_unk00ad127c = g_unk00ad127c - dt;
+  if (g_unk00ad127c < 0.0f)
+    g_unk00ad127c = 0.0f;
+  v = g_unk00ad127c;
+done:
+  g_unk00ad1258 = g_unk0094380c + (STATSPOSY - g_unk0094380c) *
+                                      NuSinApprox(FUN_0073c990(v * 16384.0));
+  Unk_UpdateAllRumble();
 }
 
 // FUNCTION: LEGOBATMAN 0x006511f0

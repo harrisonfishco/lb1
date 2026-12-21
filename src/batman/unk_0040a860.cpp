@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numath_types.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -535,7 +536,8 @@ nuvec_s *Attracto_GetPos(GIZMO *gizmo) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0040bf20
-void Attracto_GetPos_Top(ATTRACTO *attracto, nuvec_s *position) {
+__declspec(noinline) void Attracto_GetPos_Top(ATTRACTO *attracto,
+                                              nuvec_s *position) {
   if (attracto != NULL && position != NULL) {
     *position = attracto->pos;
     position->y = 1.0f + position->y;
@@ -719,6 +721,109 @@ i32 FUN_0040c450(Unk40c450Obj *o) {
     }
   }
   return 0;
+}
+
+struct Unk40c550Mtx3 {
+  numtx_s from; // 0x00
+  numtx_s to;   // 0x40
+  numtx_s out;  // 0x80
+};
+struct Unk40c550Entry {
+  u32 f0;
+  u32 special; // 0x04, embedded special object
+  char pad8[0x24 - 0x8];
+  Unk40c550Mtx3 *mtx; // 0x24
+};
+struct Unk40c550Obj {
+  char pad0[0x14];
+  Unk40c550Entry **entries; // 0x14
+  i32 f18;                  // 0x18
+  char pad1c[0x28 - 0x1c];
+  nuvec_s pos; // 0x28
+  char pad34[0x44 - 0x34];
+  f32 step_timer;    // 0x44
+  f32 step_duration; // 0x48
+  char pad4c[0x70 - 0x4c];
+  u8 f70;
+  u8 f71;
+  u8 f72;
+  u8 built_object_count; // 0x73
+};
+
+// GLOBAL: LEGOBATMAN 0x00851344
+extern const f32 g_unk00851344;
+void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
+                nuvec_s *dir, u32 col, f32 endw, f32 len);
+void NuMtxToQuat(numtx_s *m, NUQUAT *q);
+void NuQuatToMtx(NUQUAT *quat, numtx_s *out);
+
+// STUB: LEGOBATMAN 0x0040c550
+void FUN_0040c550(Unk40c550Obj *obj) {
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  if (obj != NULL && obj->f72 && !obj->f71 && obj->f70) {
+    f32 dist;
+    f32 ratio;
+    ATTRACTO *nearest;
+    Unk40c550Mtx3 *m;
+    f32 best;
+    nuvec_s a;
+    Unk40c550Entry *entry;
+    nuvec_s top;
+    nuvec_s b;
+    nuvec_s d;
+    NUQUAT q2;
+    numtx_s mtx;
+    NUQUAT q1;
+    NUQUAT q3;
+    numtx_s m1;
+    numtx_s m2;
+    nuvec_s *p;
+    NuMtxSetIdentity(&mtx);
+    ratio = 1.0f - obj->step_timer / obj->step_duration;
+    entry = obj->entries[obj->built_object_count];
+    m = entry->mtx;
+    nearest = NULL;
+    best = g_unk00851344;
+    ATTRACTO *attracto = world->attractos;
+    for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
+      dist = NuVecDistSqr(&obj->pos, &attracto->pos, NULL);
+      if (dist < best) {
+        best = dist;
+        nearest = attracto;
+      }
+    }
+    if (nearest != NULL) {
+      p = (nuvec_s *)&mtx.m30;
+      Attracto_GetPos_Top(nearest, &top);
+      a = top;
+      if (ratio > 0.0f) {
+        m1 = m->from;
+        m1.m30 = m1.m31 = m1.m32 = 0.0f;
+        m2 = m->to;
+        m2.m30 = m2.m31 = m2.m32 = 0.0f;
+        NuMtxToQuat(&m1, &q1);
+        NuMtxToQuat(&m2, &q2);
+        NuQuatSlerp(&q3, &q1, &q2, ratio);
+        NuQuatToMtx(&q3, &mtx);
+        b = *(nuvec_s *)&m->to.m30;
+        p->x = a.x + (b.x - a.x) * ratio;
+        p->y = a.y + (b.y - a.y) * ratio;
+        p->z = a.z + (b.z - a.z) * ratio;
+      }
+      if (obj->f18) {
+        m->out = mtx;
+        return;
+      }
+      if (ratio > 0.0f) {
+        NuLgtLaser(0, 0.0001f, 0.02f, 0.001f, &top, &d,
+                   ((i32)(qrand() * 0.0019531548023223877) << 24) | 0xf0, 0.2f,
+                   NuVecDist(p, &top, &d));
+      }
+      NuSpecialDrawAt(&entry->special, &mtx);
+    }
+  }
 }
 
 // STUB: LEGOBATMAN 0x0040c920

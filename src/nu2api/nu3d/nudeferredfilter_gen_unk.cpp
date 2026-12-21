@@ -327,7 +327,7 @@ i32 NuFileWriteBlockHeader(i32 file, void *data, void *data2) {
 
 __int64 NuFileSeek(i32 file, __int64 offset, i32 whence);
 
-// STUB: LEGOBATMAN 0x00708dc0
+// FUNCTION: LEGOBATMAN 0x00708dc0
 static void NuFileEndBlock(i32 file) {
   i32 start = g_unk029f18a0[g_unk029e6518];
   g_unk029e6518--;
@@ -384,4 +384,384 @@ static void Unk_WriteBody(Unk708f60Data *d, i32 file) {
   NuFileWriteShort(file, d->s[1]);
   NuFileWriteShort(file, d->s[2]);
   NuFileWriteShort(file, d->s[3]);
+}
+
+#include <stdio.h>
+
+extern "C" void *NuMemAllocFn(i32 size, const char *file, i32 line);
+extern "C" void NuMemFreeFn(void *ptr, const char *file, i32 line);
+i32 NuFileOpen(char *path, i32 mode);
+void NuFileClose(i32 file);
+void NuFileGetAppDirectory(char *dest);
+
+struct numoviegrabinfo_s {
+  i32 width;    // 0x00
+  i32 height;   // 0x04
+  i32 bpp;      // 0x08
+  void *buffer; // 0x0c
+  i32 pad10;    // 0x10
+  i32 pad14;    // 0x14
+  i32 flags;    // 0x18: 0x5a when compressing
+  i32 size;     // 0x1c: compressed size of the last frame
+};
+
+i32 NuMovieGrabAttachFrameBuffer(numoviegrabinfo_s *info);
+void NuMovieGrabDetachFrameBuffer(numoviegrabinfo_s *info);
+i32 NuMovieGrabGetFrame(numoviegrabinfo_s *info);
+void FUN_00708d50(u32 size, u32 *extra, i32 file, const char *tag);
+void FUN_00708ec0(u32 *header, i32 file);
+
+// GLOBAL: LEGOBATMAN 0x029f1940
+extern numoviegrabinfo_s g_unk029f1940;
+// GLOBAL: LEGOBATMAN 0x029f1898
+extern i32 g_unk029f1898;
+// GLOBAL: LEGOBATMAN 0x029f3ea0
+extern i32 g_unk029f3ea0;
+// GLOBAL: LEGOBATMAN 0x029f3ea4
+extern i32 g_unk029f3ea4;
+// GLOBAL: LEGOBATMAN 0x029f3ea8
+extern i32 g_unk029f3ea8;
+// GLOBAL: LEGOBATMAN 0x029f3eac
+extern i32 g_unk029f3eac;
+// GLOBAL: LEGOBATMAN 0x029f3eb0
+extern i32 g_unk029f3eb0;
+// GLOBAL: LEGOBATMAN 0x029f3eb4
+extern i32 g_unk029f3eb4;
+// GLOBAL: LEGOBATMAN 0x029f3eb8
+extern i32 g_unk029f3eb8;
+// GLOBAL: LEGOBATMAN 0x029f3e9c
+extern i32 g_unk029f3e9c;
+// GLOBAL: LEGOBATMAN 0x009a2350
+extern i32 g_unk009a2350;
+// GLOBAL: LEGOBATMAN 0x009a2354
+extern i32 g_unk009a2354;
+// GLOBAL: LEGOBATMAN 0x009a2358
+extern i32 g_unk009a2358;
+// GLOBAL: LEGOBATMAN 0x009a235c
+extern i32 g_unk009a235c;
+// GLOBAL: LEGOBATMAN 0x009a234c
+extern u32 g_unk009a234c;
+// GLOBAL: LEGOBATMAN 0x009a2360
+extern char g_unk009a2360[];
+// GLOBAL: LEGOBATMAN 0x029e3ad0
+extern i32 g_unk029e3ad0;
+// GLOBAL: LEGOBATMAN 0x029df928
+extern i32 g_unk029df928;
+// GLOBAL: LEGOBATMAN 0x029df92c
+extern i32 g_unk029df92c;
+// GLOBAL: LEGOBATMAN 0x029ee86c
+extern i32 g_unk029ee86c;
+// GLOBAL: LEGOBATMAN 0x029f1a18
+extern i32 g_unk029f1a18;
+// GLOBAL: LEGOBATMAN 0x029ee7a4
+extern u32 *g_unk029ee7a4;
+// GLOBAL: LEGOBATMAN 0x029edc94
+extern u32 *g_unk029edc94;
+
+// STUB: LEGOBATMAN 0x00709080
+extern "C" i32 NuMovieGrabBegin(void) {
+  char path[0x100];
+  char app_dir[0x100];
+  char message[0x400];
+  Unk708e10Data hdr;
+  u32 avih[14];
+  u32 strh[14];
+  u32 dmlh;
+  i32 file;
+  i32 pos;
+
+  if (g_unk029f1898 != 0)
+    return 0;
+  g_unk029f1940.width = g_unk029f3ea8;
+  g_unk029f1940.height = g_unk029f3eac;
+  g_unk029f1940.bpp = (g_unk029f3ea0 != 0) + 3;
+  g_unk029f1940.flags = g_unk029f3eb8 != 0 ? 0x5a : 0;
+  if (NuMovieGrabAttachFrameBuffer(&g_unk029f1940) == 0)
+    return 0;
+  g_unk009a2354 = g_unk029f1940.height;
+  g_unk009a2350 = g_unk029f1940.width;
+  g_unk009a234c =
+      0x7ffff800u / (u32)(g_unk029f1940.height * g_unk029f1940.width * 3);
+  g_unk029e6518 = 0;
+  g_unk029e3ad0 = 0;
+  g_unk029df928 = 0;
+  NuFileGetAppDirectory(app_dir);
+  if (g_unk029f3ea0 != 0) {
+    sprintf(path, "%s_%05d.tga", g_unk009a2360, g_unk029f3ea4 + g_unk029e3ad0);
+  } else {
+    sprintf(path, "%s_%03d.avi", g_unk009a2360, g_unk029f3e9c);
+    if (g_unk029f3eb0 == 0) {
+      for (;;) {
+        file = NuFileOpen(path, 0);
+        if (file == 0)
+          goto opened;
+        NuFileClose(file);
+        g_unk029f3e9c++;
+        sprintf(path, "%s_%03d.avi", g_unk009a2360, g_unk029f3e9c);
+        if (g_unk029f3eb0 != 0)
+          break;
+      }
+    }
+    g_unk029f3eb0 = 0;
+  }
+opened:
+  file = NuFileOpen(path, 1);
+  g_unk029f1898 = file;
+  if (file == 0) {
+    sprintf_s(message, 0x400, "Failed to write TGA to path %s!", path);
+    NuMovieGrabDetachFrameBuffer(&g_unk029f1940);
+    return 0;
+  }
+  if (g_unk029f3ea0 != 0) {
+    NuFileClose(file);
+    g_unk029f1898 = 0;
+    return 1;
+  }
+  g_unk029ee7a4 =
+      (u32 *)NuMemAllocFn(0x46500,
+                          "c:\\tt\\legobatman1_clean\\batman_"
+                          "resub2\\nu2api\\nu3d\\numoviegrab_gen.cpp",
+                          0x1a1);
+  g_unk029edc94 =
+      (u32 *)NuMemAllocFn(0x46500,
+                          "c:\\tt\\legobatman1_clean\\batman_"
+                          "resub2\\nu2api\\nu3d\\numoviegrab_gen.cpp",
+                          0x1a2);
+  NuFileWriteBlockHeader(file, (void *)"RIFF", (void *)"AVI ");
+  NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"hdrl");
+  NuFileWriteBlockHeader(file, (void *)"avih", 0);
+  g_unk029ee86c = NuFilePos(file);
+  NuFileWrite(file, avih, 0x38);
+  NuFileEndBlock(file);
+  NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"strl");
+  NuFileWriteBlockHeader(file, (void *)"strh", 0);
+  g_unk029f1a18 = NuFilePos(file);
+  NuFileWrite(file, strh, 0x38);
+  NuFileEndBlock(file);
+  NuFileWriteBlockHeader(file, (void *)"strf", 0);
+  hdr.a = 0x28;
+  hdr.b = g_unk009a2350;
+  hdr.c = g_unk009a2354;
+  hdr.d = 1;
+  hdr.e = 0x18;
+  hdr.f = g_unk029f3eb8 != 0 ? 0x47504a4d : 0;
+  hdr.g = g_unk009a2354 * g_unk009a2350 * 3;
+  hdr.h = g_unk029f3eb8 == 0;
+  hdr.i = hdr.h;
+  hdr.j = 0;
+  hdr.k = 0;
+  Unk_WriteHeader(&hdr, file);
+  NuFileEndBlock(file);
+  NuFileEndBlock(file);
+  if (g_unk029f3eb8 != 0) {
+    NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"odml");
+    NuFileWriteBlockHeader(file, (void *)"dmlh", 0);
+    g_unk029df92c = NuFilePos(file);
+    NuFileWrite(file, &dmlh, 4);
+    NuFileEndBlock(file);
+    NuFileEndBlock(file);
+  }
+  NuFileEndBlock(file);
+  NuFileWriteBlockHeader(file, (void *)"JUNK", 0);
+  pos = NuFilePos(file);
+  if (pos < 0x7f4)
+    NuFileWrite(file, g_unk029ee7a4, 0x7f4 - pos);
+  NuFileEndBlock(file);
+  NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"movi");
+  return 1;
+}
+
+// STUB: LEGOBATMAN 0x00709550
+void FUN_00709550(void) {
+  u32 avih[14];
+  Unk708f60Data strh;
+  i32 file;
+  i32 i;
+  i32 raw_size;
+
+  if (g_unk029f1898 == 0)
+    return;
+  NuMovieGrabDetachFrameBuffer(&g_unk029f1940);
+  NuFileEndBlock(g_unk029f1898);
+  file = g_unk029f1898;
+  if (g_unk029f3eb8 == 0) {
+    NuFileWriteBlockHeader(file, (void *)"idx1", 0);
+    raw_size = g_unk009a2354 * g_unk009a2350 * 3;
+    for (i = 0; i < g_unk029e3ad0; i++) {
+      file = g_unk029f1898;
+      NuFileWriteInt(file, 0x62643030);
+      NuFileWriteInt(file, 0x10);
+      NuFileWriteInt(file, g_unk029ee7a4[i]);
+      NuFileWriteInt(file, raw_size);
+    }
+  } else {
+    NuFileWriteBlockHeader(file, (void *)"idx1", 0);
+    for (i = 0; i < g_unk029e3ad0; i++) {
+      file = g_unk029f1898;
+      NuFileWriteInt(file, 0x62643030);
+      NuFileWriteInt(file, 0x10);
+      NuFileWriteInt(file, g_unk029ee7a4[i]);
+      NuFileWriteInt(file, g_unk029edc94[i]);
+    }
+  }
+  NuFileEndBlock(g_unk029f1898);
+  NuFileEndBlock(g_unk029f1898);
+  NuFileSeek(g_unk029f1898, g_unk029ee86c, 0);
+  avih[0] = g_unk009a235c * 1000000 / g_unk009a2358;
+  avih[1] = g_unk009a2358 * g_unk009a2354 * g_unk009a2350 * 3 / g_unk009a235c;
+  avih[2] = 0;
+  avih[3] = g_unk029f3eb8 != 0 ? 1 : 0x810;
+  avih[4] = g_unk029e3ad0;
+  avih[5] = 0;
+  avih[6] = 1;
+  avih[7] = g_unk029f3eb8 != 0 ? 0 : g_unk009a2354 * g_unk009a2350 * 4;
+  avih[8] = g_unk009a2350;
+  avih[9] = g_unk009a2354;
+  avih[10] = 0;
+  avih[11] = 0;
+  avih[12] = 0;
+  avih[13] = 0;
+  FUN_00708ec0(avih, g_unk029f1898);
+  NuFileSeek(g_unk029f1898, g_unk029f1a18, 0);
+  strh.i[0] = 0x73646976;
+  strh.i[1] = g_unk029f3eb8 != 0 ? 0x67706a6d : 0x20424944;
+  strh.i[2] = 0;
+  strh.i[3] = 0;
+  strh.i[4] = 0;
+  strh.i[5] = g_unk009a235c;
+  strh.i[6] = g_unk009a2358;
+  strh.i[7] = 0;
+  strh.i[8] = g_unk029e3ad0;
+  strh.i[9] = g_unk009a2354 * g_unk009a2350 * 4;
+  strh.i[10] = 1;
+  strh.i[11] = 0;
+  strh.s[0] = 0;
+  strh.s[1] = 0;
+  strh.s[2] = g_unk009a2350;
+  strh.s[3] = g_unk009a2354;
+  Unk_WriteBody(&strh, g_unk029f1898);
+  if (g_unk029f3eb8 != 0) {
+    NuFileSeek(g_unk029f1898, g_unk029df92c, 0);
+    NuFileWriteInt(g_unk029f1898, g_unk029e3ad0);
+  }
+  NuMemFreeFn(g_unk029ee7a4,
+              "c:\\tt\\legobatman1_clean\\batman_"
+              "resub2\\nu2api\\nu3d\\numoviegrab_gen.cpp",
+              0x24d);
+  NuMemFreeFn(g_unk029edc94,
+              "c:\\tt\\legobatman1_clean\\batman_"
+              "resub2\\nu2api\\nu3d\\numoviegrab_gen.cpp",
+              0x24e);
+  NuFileClose(g_unk029f1898);
+  g_unk029f1898 = 0;
+  g_unk029f3eb8 = 0;
+}
+
+// STUB: LEGOBATMAN 0x00709970
+extern "C" i32 NuMovieGrabFrame(void) {
+  char path[0x100];
+  char app_dir[0x100];
+  u8 id_length;
+  u8 colour_map_type;
+  u8 image_type;
+  u16 colour_map_first;
+  u16 colour_map_length;
+  u8 colour_map_depth;
+  u16 x_origin;
+  u16 y_origin;
+  u8 bits_per_pixel;
+  u8 descriptor;
+  i32 file;
+  i32 pos;
+
+  if (g_unk029f3ea0 != 0) {
+    if (g_unk029f3eb4 == 0) {
+      if (g_unk029f3ea0 == 2)
+        g_unk029f3ea0 = 1;
+      return 1;
+    }
+    if (g_unk029f3ea0 == 1) {
+      if (NuMovieGrabBegin() == 0) {
+        g_unk029f3eb4 = 0;
+        return 0;
+      }
+      g_unk029f3ea0 = 2;
+    }
+    NuMovieGrabGetFrame(&g_unk029f1940);
+    NuFileGetAppDirectory(app_dir);
+    sprintf(path, "%s_%05d.tga", g_unk009a2360, g_unk029f3ea4 + g_unk029e3ad0);
+    file = NuFileOpen(path, 1);
+    if (file == 0)
+      return 0;
+    id_length = 0;
+    colour_map_type = 0;
+    image_type = 2;
+    colour_map_first = 0;
+    colour_map_length = 0;
+    colour_map_depth = 0;
+    x_origin = 0;
+    y_origin = 0;
+    bits_per_pixel = 0x20;
+    descriptor = 0;
+    NuFileWrite(file, &id_length, 1);
+    NuFileWrite(file, &colour_map_type, 1);
+    NuFileWrite(file, &image_type, 1);
+    NuFileWrite(file, &colour_map_first, 2);
+    NuFileWrite(file, &colour_map_length, 2);
+    NuFileWrite(file, &colour_map_depth, 1);
+    NuFileWrite(file, &x_origin, 2);
+    NuFileWrite(file, &y_origin, 2);
+    NuFileWrite(file, &g_unk009a2350, 2);
+    NuFileWrite(file, &g_unk009a2354, 2);
+    NuFileWrite(file, &bits_per_pixel, 1);
+    NuFileWrite(file, &descriptor, 1);
+    NuFileWrite(file, g_unk029f1940.buffer,
+                g_unk029f1940.bpp * g_unk009a2354 * g_unk009a2350);
+    NuFileClose(file);
+    g_unk029e3ad0++;
+    return 1;
+  }
+  {
+    if (g_unk029f1898 == 0) {
+      if (g_unk029f3eb4 == 0)
+        return 0;
+      NuMovieGrabBegin();
+      if (g_unk029f1898 == 0) {
+        if (g_unk029f3eb4 != 0)
+          NuMovieGrabBegin();
+        return 0;
+      }
+    }
+    if (g_unk029f3eb4 == 0) {
+      FUN_00709550();
+      return 0;
+    }
+    if ((u32)g_unk029e3ad0 >= g_unk009a234c) {
+      FUN_00709550();
+      NuMovieGrabBegin();
+    }
+    if (g_unk029f3eb8 != 0) {
+      NuMovieGrabGetFrame(&g_unk029f1940);
+      if (g_unk029f1940.size % 2 != 0)
+        g_unk029f1940.size++;
+      pos = NuFilePos(g_unk029f1898);
+      g_unk029ee7a4[g_unk029e3ad0] = pos - g_unk029f18a0[g_unk029e6518 - 1] - 4;
+      g_unk029edc94[g_unk029e3ad0] = g_unk029f1940.size;
+      FUN_00708d50(g_unk029f1940.size, 0, g_unk029f1898, "00dc");
+      NuFileWrite(g_unk029f1898,
+                  (char *)g_unk029f1940.buffer +
+                      g_unk029f1940.height * g_unk029f1940.width * 3,
+                  g_unk029f1940.size);
+      g_unk029e3ad0++;
+      return 1;
+    }
+    pos = NuFilePos(g_unk029f1898);
+    g_unk029ee7a4[g_unk029e3ad0] = pos - g_unk029f18a0[g_unk029e6518 - 1] - 4;
+    NuMovieGrabGetFrame(&g_unk029f1940);
+    FUN_00708d50(g_unk009a2354 * g_unk009a2350 * 3, 0, g_unk029f1898, "00db");
+    NuFileWrite(g_unk029f1898, g_unk029f1940.buffer,
+                g_unk009a2354 * g_unk009a2350 * 3);
+    g_unk029e3ad0++;
+    return 1;
+  }
 }

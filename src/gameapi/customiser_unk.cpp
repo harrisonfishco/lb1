@@ -862,6 +862,260 @@ void FUN_00611850(i32 a, i32 b) {
   }
 }
 
+struct Cust006118e0 {
+  char pad0[0x38];
+  u8 *specials;
+  char pad3c[0x58 - 0x3c];
+  i32 counts[11];
+  u16 ids[2];
+  char pad88[0xb88 - 0x88];
+  u8 flag_b88[2];
+  char padb8a[2];
+  f32 f_b8c[2];
+};
+struct Obj00672e50 {
+  i32 Fn(i32 start, i32 cat, i32 step);
+};
+struct Obj00672ed0b {
+  i16 Fn(i32 i);
+};
+struct Obj00672020 {
+  void SetRandomZ(f32 *v);
+};
+struct CData006118e0 {
+  char pad0[0x16];
+  i16 f16;
+  char pad18[0x48 - 0x18];
+};
+struct World006118e0 {
+  char pad0[0x2b08];
+  i32 **table;
+};
+extern f32 g_unk00acae00[32];
+extern i32 g_unk00acaea0[6];
+extern f32 g_unk00acacc8[];
+extern f32 g_unk00aca960[];
+extern f32 g_unk00acaca0[];
+extern f32 g_unk00acaeec[];
+extern i32 g_unk00acad5c[2];
+extern f32 g_unk00acad58;
+extern f32 g_unk00acad54;
+extern f32 g_unk00acad48;
+extern f32 g_unk00acad44;
+extern f32 g_unk00acad40;
+extern void *g_unk00a958ac;
+extern CData006118e0 *g_unk00acb81c;
+void ResetAnimPacket(void *packet, i32 animation);
+i32 NuSpecialFind(void *scene, i32 *out, char *name, i32 flags);
+u8 *Unk_0060ff90(i32 idx, i32 saved);
+i32 NuAtan2D(f32 dx, f32 dy);
+
+// STUB: LEGOBATMAN 0x006118e0
+void FUN_006118e0(World006118e0 *world) {
+  Cust006118e0 *c = (Cust006118e0 *)g_unk00acad34;
+  if (c == 0 || g_unk009c5874 != 0 || g_unk00963508 <= -1 || world == 0 ||
+      world->table == 0 || world->table[g_unk00963508] == 0) {
+    return;
+  }
+  i32 i;
+  for (i = 0; i < 2; i++) {
+    ResetAnimPacket((char *)c + 0x88 + i * 0x48, -1);
+    c = (Cust006118e0 *)g_unk00acad34;
+    c->f_b8c[i] = 0.0f;
+    c = (Cust006118e0 *)g_unk00acad34;
+    c->flag_b88[i] = 2;
+    c = (Cust006118e0 *)g_unk00acad34;
+    i16 id = c->ids[i];
+    if (Player[0]->id != id && Player[1]->id != id) {
+      g_unk00acad5c[i] = 0;
+      g_unk00acad38[i] = 0;
+      c = (Cust006118e0 *)g_unk00acad34;
+    }
+  }
+  if (((World006118e0 *)WORLD)->table[g_unk00963508] != 0) {
+    i32 k;
+    for (k = 0; k < 2; k++) {
+      f32 *m = &g_unk00acae00[k * 16];
+      m[0] = g_unk00969630[0];
+      m[1] = g_unk00969630[1];
+      m[2] = g_unk00969630[2];
+      m[3] = g_unk00969630[3];
+      m[4] = g_unk00969630[4];
+      m[5] = g_unk00969630[5];
+      m[6] = g_unk00969630[6];
+      m[7] = g_unk00969630[7];
+      m[8] = g_unk00969630[8];
+      m[9] = g_unk00969630[9];
+      m[10] = g_unk00969630[10];
+      m[11] = g_unk00969630[11];
+      m[12] = g_unk00969630[12];
+      m[13] = g_unk00969630[13];
+      m[14] = g_unk00969630[14];
+      m[15] = g_unk00969630[15];
+      f32 *p = (f32 *)((World006118e0 *)WORLD)->table[g_unk00963508][2] + k * 6;
+      f32 a[3];
+      f32 b[3];
+      __declspec(align(16)) f32 d[4];
+      __declspec(align(16)) f32 e[4];
+      a[0] = p[0];
+      a[1] = p[1];
+      a[2] = p[2];
+      b[0] = p[3];
+      b[1] = p[4];
+      b[2] = p[5];
+      d[0] = b[0] - a[0];
+      d[1] = b[1] - a[1];
+      d[2] = b[2] - a[2];
+      NuVecNorm((struct nuvec_s *)d, (struct nuvec_s *)d);
+      d[3] = 1.0f;
+      e[0] = d[0];
+      e[1] = 0.0f;
+      e[2] = d[2];
+      e[3] = d[3];
+      NuVecNorm((struct nuvec_s *)e, (struct nuvec_s *)e);
+      e[3] = 1.0f;
+      g_unk00acaea0[k * 3] = 0;
+      g_unk00acaea0[k * 3 + 1] = NuAtan2D(d[0], d[2]) + 0x8000;
+      CustomiserEulerToMtxUnk(&g_unk00acaea0[k * 3], &g_unk00acae00[k * 16]);
+      g_unk00acae00[k * 16 + 12] = a[0];
+      g_unk00acae00[k * 16 + 13] = a[1];
+      g_unk00acae00[k * 16 + 14] = a[2];
+      g_unk00acae00[k * 16 + 15] = 1.0f;
+      ((Obj00672020 *)&g_unk00acad30)->SetRandomZ(&g_unk00acacc8[k * 5]);
+      ((Obj00672020 *)&g_unk00acad30)->SetRandomZ(&g_unk00aca960[k * 5]);
+      ((Obj00672020 *)&g_unk00acad30)->SetRandomZ(&g_unk00acaca0[k * 5]);
+    }
+    c = (Cust006118e0 *)g_unk00acad34;
+  }
+  for (i = 0; i < 2; i++) {
+    if (c != 0) {
+      i16 r = ((Obj00672ed0b *)&g_unk00acad30)->Fn(i);
+      ((CData006118e0 *)g_unk00acb81c)[(i16)c->ids[i]].f16 = r;
+      c = (Cust006118e0 *)g_unk00acad34;
+    }
+  }
+  g_unk00acad58 = 0.0f;
+  i32 j;
+  for (j = 0; j < 2; j++) {
+    c = (Cust006118e0 *)g_unk00acad34;
+    for (i = 0; i < 11; i++) {
+      if (c->counts[i] > 0) {
+        u16 *row = (u16 *)Unk_0060ff90(j, 0);
+        i32 v = ((Obj00672e50 *)&g_unk00acad30)->Fn(row[i] - 1, i, 1);
+        ((u16 *)Unk_0060ff90(j, 0))[i] = (u16)v;
+        if (i == 3) {
+          i32 n;
+          for (n = 0; n < ((Cust006118e0 *)g_unk00acad34)->counts[3]; n++) {
+            u8 *s = ((Cust006118e0 *)g_unk00acad34)->specials + n * 0x2c;
+            NuSpecialFind(g_unk00a958ac, (i32 *)(s + 0x1c), *(char **)s, 0);
+          }
+        }
+        c = (Cust006118e0 *)g_unk00acad34;
+      }
+    }
+    g_unk00acaeec[j * 24] = 1000.0f;
+  }
+  g_unk00acad54 = 0.0f;
+  g_unk00acad48 = 0.0f;
+  g_unk00acad44 = 1.0f;
+  g_unk00acad40 = 1.0f;
+}
+
+struct CamSlot00611d20 {
+  f32 x;
+  f32 y;
+  f32 z;
+  f32 pad[13];
+};
+struct V3_00611d20 {
+  f32 x;
+  f32 y;
+  f32 z;
+};
+struct V4_00611d20 {
+  f32 x;
+  f32 y;
+  f32 z;
+  f32 w;
+};
+struct CamObj00611d20 {
+  char pad0[8];
+  f32 *pos;
+};
+struct CamWorld00611d20 {
+  char pad0[0x2b08];
+  CamObj00611d20 **table;
+};
+struct Obj00672ad0 {
+  void GetModes(i32 *a, i32 *b);
+};
+// GLOBAL: LEGOBATMAN 0x0096350c
+extern i32 g_unk0096350c;
+struct Hold00612dd0;
+// GLOBAL: LEGOBATMAN 0x00acae30
+extern Hold00612dd0 g_unk00acae30[2];
+// GLOBAL: LEGOBATMAN 0x00aca818
+extern u8 HubMissionActive0;
+// GLOBAL: LEGOBATMAN 0x00a96020
+extern f32 g_unk00a96020;
+// GLOBAL: LEGOBATMAN 0x00acadac
+extern i32 g_unk00acadac;
+f32 NuFmod(f32 a, f32 b);
+
+// FUNCTION: LEGOBATMAN 0x00611d20
+void FUN_00611d20(V3_00611d20 *position, V3_00611d20 *target) {
+  __declspec(align(16)) V3_00611d20 look;
+  __declspec(align(16)) V3_00611d20 cur;
+  i32 mode_a = 0;
+  i32 mode_b = 0;
+  if (g_unk0096350c >= 0) {
+    f32 *p = ((CamWorld00611d20 *)WORLD)->table[g_unk0096350c]->pos;
+    cur.x = p[0];
+    cur.y = p[1];
+    cur.z = p[2];
+    cur.y = cur.y - (f64)0.9f;
+    ((Obj00672ad0 *)&g_unk00acad30)->GetModes(&mode_a, &mode_b);
+#define CAMSLOTS ((CamSlot00611d20 *)g_unk00acae30)
+    look.x = CAMSLOTS[0].x;
+    look.y = CAMSLOTS[0].y;
+    look.z = CAMSLOTS[0].z;
+    NuVecAddInline(&look.x, &CAMSLOTS[1].x, &look.x);
+    NuVecScaleInline(&look.x, &look.x, 0.5f);
+    look.y = look.y + (f64)0.34f;
+    if (mode_b == 1) {
+      i32 idx = g_unk00acadac;
+      if (HubMissionActive0 == 0) {
+        idx = (idx + 1) % 2;
+      }
+      look.x = CAMSLOTS[idx].x;
+      look.z = CAMSLOTS[idx].z;
+      V4_00611d20 diff;
+      V4_00611d20 step;
+      NuVecSubInline(&diff.x, &look.x, &cur.x);
+      NuVecScaleInline(&step.x, &diff.x, 0.55f);
+      NuVecAddInline(&cur.x, &cur.x, &step.x);
+    } else {
+      V4_00611d20 diff;
+      V4_00611d20 step;
+      NuVecSubInline(&step.x, &look.x, &cur.x);
+      NuVecScaleInline(&diff.x, &step.x, 0.42f);
+      NuVecAddInline(&cur.x, &cur.x, &diff.x);
+    }
+    cur.x = cur.x + NuSinApprox((u16)(NuFmod(g_unk00a96020, 9.321f) /
+                                      (f64)9.321f * 65536.0)) *
+                        0.03000000163912775;
+    cur.y = cur.y + NuSinApprox((u16)(NuFmod(g_unk00a96020, 5.792f) /
+                                      (f64)5.792f * 65536.0)) *
+                        0.015000000819563875;
+    cur.z = cur.z + NuSinApprox((u16)(NuFmod(g_unk00a96020, 7.183f) /
+                                      (f64)7.183f * 65536.0)) *
+                        0.015000000819563875;
+    *position = cur;
+    *target = look;
+#undef CAMSLOTS
+  }
+}
+
 struct Piece00612090 {
   char *name;
   char pad4[2];
@@ -1001,6 +1255,81 @@ void Customiser::MenuSaveAndExit() {
     return;
   }
   MenuEnd();
+}
+
+// GLOBAL: LEGOBATMAN 0x00ad72c8
+extern i32 g_unk00ad72c8;
+// GLOBAL: LEGOBATMAN 0x00aca814
+extern i16 HubFreePlayModel[2];
+// GLOBAL: LEGOBATMAN 0x00aca819
+extern u8 HubMissionActive1;
+// GLOBAL: LEGOBATMAN 0x00acadac
+extern i32 g_unk00acadac;
+// GLOBAL: LEGOBATMAN 0x009437e8
+extern f32 g_unk009437e8;
+// GLOBAL: LEGOBATMAN 0x00943808
+extern f32 STATSPOSY;
+// GLOBAL: LEGOBATMAN 0x00943810
+extern f32 g_unk00943810;
+// GLOBAL: LEGOBATMAN 0x00943814
+extern f32 g_unk00943814;
+// GLOBAL: LEGOBATMAN 0x009631b0
+extern i32 g_unk009631b0;
+// GLOBAL: LEGOBATMAN 0x009cd8bc
+extern i16 g_unk009cd8bc;
+// GLOBAL: LEGOBATMAN 0x009cd8c0
+extern i16 g_unk009cd8c0;
+// GLOBAL: LEGOBATMAN 0x009cdb54
+extern i16 g_unk009cdb54;
+// GLOBAL: LEGOBATMAN 0x009cda70
+extern i16 g_unk009cda70;
+
+struct Unk672520View {
+  i32 Get(i32 i);
+};
+struct CustomiserInternal {
+  void MenuDrawNames();
+};
+void FUN_0061f8f0(i32 id, void *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  void *special);
+void DrawPlayerIconPrompts(i32, i32, f32, i32, i32, i32, i32, i32, i32, f32,
+                           i32, i32, i32, i32);
+
+// STUB: LEGOBATMAN 0x00612340
+void FUN_00612340() {
+  i32 select[2] = {1, 1};
+  i32 cancel[2] = {1, 1};
+  i32 action[2] = {1, 1};
+  if (g_unk00ad72c8 != 0) {
+    return;
+  }
+  for (i32 i = 0; i < 2; i++) {
+    i32 side = i;
+    f32 alpha;
+    if ((HubMissionActive0 == 0 || HubMissionActive1 == 0) &&
+        g_unk00acadac != 0) {
+      side = (side + 1) % 2;
+    }
+    alpha = *(u8 *)((u32)&HubMissionActive0 + i) != 0 ? 1.0f : g_unk009437e8;
+    FUN_0061f8f0(HubFreePlayModel[i], 0, (i != 0 ? 1 : -1) * g_unk00943814,
+                 STATSPOSY, 0.0f, g_unk00943810, g_unk009631b0, alpha, alpha, 1,
+                 0);
+    i32 type = ((Unk672520View *)&g_unk00acad30)->Get(i);
+    cancel[i] &= type != 16;
+    action[i] = cancel[i];
+    action[i] = (Customiser_GetSlotState_00610300(side) == 0) & cancel[i];
+    select[i] &= cancel[i];
+    select[i] = (Customiser_GetSlotState_00610300(side) == 0) & (type >= 11) &
+                select[i];
+  }
+  DrawPlayerIconPrompts(HubMissionActive0, select[0] ? g_unk009cd8bc : -1, 1.0f,
+                        action[0] ? g_unk009cdb54 : -1,
+                        cancel[0] ? g_unk009cd8c0 : -1, -1, g_unk009cda70,
+                        HubMissionActive1, select[1] ? g_unk009cd8bc : -1, 1.0f,
+                        action[1] ? g_unk009cdb54 : -1,
+                        cancel[1] ? g_unk009cd8c0 : -1, -1, g_unk009cda70);
+  ((CustomiserInternal *)&g_unk00acad30)->MenuDrawNames();
 }
 
 // Keeps the header-static copies above alive until their real callers are

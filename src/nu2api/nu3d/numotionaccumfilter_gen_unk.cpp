@@ -3,6 +3,7 @@
 // nuprocesscolourfilter_gen.cpp anchor at 0x701e80; unproven.
 
 #include "../nucore/common.h"
+#include <string.h>
 
 struct nueffecttex_s;
 
@@ -42,6 +43,7 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
   bool b28;                            // 0x28
   bool b29;                            // 0x29
   f32 FUN_007017a0(i32 *out);
+  f32 *FUN_00701810();
 };
 
 // FUNCTION: LEGOBATMAN 0x00701300
@@ -92,4 +94,189 @@ f32 NuMotionAccumFilterGen::FUN_007017a0(i32 *out) {
   f32 r = g_unk00adf690 / n;
   *out = current_frame == 0;
   return r;
+}
+
+void Unk_006ea580(i32 *width, i32 *height);
+// GLOBAL: LEGOBATMAN 0x009a7680
+extern f32 g_unk009a7680;
+// GLOBAL: LEGOBATMAN 0x02a109e0
+extern f32 g_unk02a109e0[16];
+
+// STUB: LEGOBATMAN 0x00701810
+f32 *NuMotionAccumFilterGen::FUN_00701810() {
+  i32 n = frames;
+  if (n <= 1)
+    return 0;
+  f32 dx = 0.0f;
+  f32 dy = 0.0f;
+  i32 cf = current_frame;
+  i32 idx = cf % n;
+  if (n == 1) {
+  } else if (n == 2) {
+    switch (cf % (n * 2)) {
+    case 0:
+      dx = -g_unk009a7680;
+      dy = g_unk009a7680;
+      break;
+    case 1:
+      dx = g_unk009a7680;
+      dy = -g_unk009a7680;
+      break;
+    case 2:
+      dx = dy = -g_unk009a7680;
+      break;
+    case 3:
+      dx = dy = g_unk009a7680;
+      break;
+    }
+  } else if (n == 3) {
+    switch (cf % (n * 2)) {
+    case 0:
+      dx = dy = -g_unk009a7680;
+      break;
+    case 1:
+      dx = g_unk009a7680;
+      dy = -g_unk009a7680;
+      break;
+    case 2:
+      dx = 0.0f;
+      dy = g_unk009a7680;
+      break;
+    case 3:
+      dx = -g_unk009a7680;
+      dy = g_unk009a7680;
+      break;
+    case 4:
+      dx = dy = g_unk009a7680;
+      break;
+    case 5:
+      dx = 0.0f;
+      dy = -g_unk009a7680;
+      break;
+    }
+  } else if (n == 4) {
+    switch (idx) {
+    case 0:
+      dx = -g_unk009a7680;
+      dy = g_unk009a7680;
+      break;
+    case 1:
+      dx = dy = g_unk009a7680;
+      break;
+    case 2:
+      dx = dy = -g_unk009a7680;
+      break;
+    case 3:
+      dx = g_unk009a7680;
+      dy = -g_unk009a7680;
+      break;
+    }
+  } else if (n == 8) {
+    switch (idx) {
+    case 0:
+      dx = -g_unk009a7680;
+      dy = g_unk009a7680;
+      break;
+    case 1:
+      dx = dy = g_unk009a7680;
+      break;
+    case 2:
+      dx = dy = -g_unk009a7680;
+      break;
+    case 3:
+      dx = g_unk009a7680;
+      dy = -g_unk009a7680;
+      break;
+    case 4:
+      dx = g_unk009a7680 * -2.0;
+      dy = 0.0f;
+      break;
+    case 5:
+      dx = 0.0f;
+      dy = g_unk009a7680 + g_unk009a7680;
+      break;
+    case 6:
+      dx = g_unk009a7680 + g_unk009a7680;
+      dy = 0.0f;
+      break;
+    case 7:
+      dx = 0.0f;
+      dy = g_unk009a7680 * -2.0;
+      break;
+    }
+  } else if (n == 16) {
+    switch (idx) {
+    case 0:
+      dx = -g_unk009a7680;
+      dy = 0.0f;
+      break;
+    case 1:
+      dx = -g_unk009a7680;
+      dy = g_unk009a7680;
+      break;
+    case 2:
+      dx = 0.0f;
+      dy = g_unk009a7680;
+      break;
+    case 3:
+      dx = dy = g_unk009a7680;
+      break;
+    case 4:
+      dx = g_unk009a7680;
+      dy = 0.0f;
+      break;
+    case 5:
+      dx = g_unk009a7680;
+      dy = -g_unk009a7680;
+      break;
+    case 6:
+      dx = 0.0f;
+      dy = -g_unk009a7680;
+      break;
+    case 7:
+      dx = dy = -g_unk009a7680;
+      break;
+    case 8:
+      dx = g_unk009a7680 * -2.0;
+      dy = 0.0f;
+      break;
+    case 9:
+      dx = g_unk009a7680 * -2.0;
+      dy = g_unk009a7680 + g_unk009a7680;
+      break;
+    case 10:
+      dx = 0.0f;
+      dy = g_unk009a7680 + g_unk009a7680;
+      break;
+    case 11:
+      dx = dy = g_unk009a7680 + g_unk009a7680;
+      break;
+    case 12:
+      dx = g_unk009a7680 + g_unk009a7680;
+      dy = 0.0f;
+      break;
+    case 13:
+      dx = g_unk009a7680 + g_unk009a7680;
+      dy = g_unk009a7680 * -2.0;
+      break;
+    case 14:
+      dx = 0.0f;
+      dy = g_unk009a7680 * -2.0;
+      break;
+    case 15:
+      dx = dy = g_unk009a7680 * -2.0;
+      break;
+    }
+  }
+  u32 w = 0;
+  u32 h = 0;
+  Unk_006ea580((i32 *)&w, (i32 *)&h);
+  memset(g_unk02a109e0, 0, 0x40);
+  g_unk02a109e0[0] = 1.0f;
+  g_unk02a109e0[5] = 1.0f;
+  g_unk02a109e0[10] = 1.0f;
+  g_unk02a109e0[15] = 1.0f;
+  g_unk02a109e0[12] = dx / w;
+  g_unk02a109e0[13] = dy / h;
+  return g_unk02a109e0;
 }

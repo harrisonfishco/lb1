@@ -736,6 +736,67 @@ static f32 FlockRayHit(f32 *p, f32 *q, f32 *d, f32 a, f32 b, f32 c) {
   return (f32)FUN_00742510(disc) - dot;
 }
 
+// GLOBAL: LEGOBATMAN 0x00851344
+extern f32 g_unk00851344; // 1.0e9: "no hit" distance
+
+// 3D form of FlockRayBox_00669280 (y is carried, never clipped).
+// original takes u/a/b in ecx/eax/esi.
+// STUB: LEGOBATMAN 0x006677c0
+f32 FlockRayBox3_006677c0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
+                          f32 margin) {
+  f32 hx = ext[0] + margin;
+  f32 hz = ext[1] + margin;
+  f32 dx = a[0] - b[0];
+  f32 dy = a[1] - b[1];
+  f32 dz = a[2] - b[2];
+  f32 d2 = dx * dx + dy * dy + dz * dz;
+  f32 m = hz < hx ? hx : hz;
+  f32 s = m * (f64)1.4142135f + len;
+  f32 e0, e1, e2, d_a, d_b;
+  if (s * s <= d2) {
+    return g_unk00851344;
+  }
+  e0 = u[0] * len + dx;
+  e1 = u[1] * len + dy;
+  e2 = u[2] * len + dz;
+  if (-hx > dx && e0 < -hx) {
+    return g_unk00851344;
+  }
+  if (dx > hx && e0 > hx) {
+    return g_unk00851344;
+  }
+  if (-hz > dz && e2 < -hz) {
+    return g_unk00851344;
+  }
+  if (dz > hz && e2 > hz) {
+    return g_unk00851344;
+  }
+  if (u[0] > 0.0f) {
+    if (dx < 0.0f) {
+      e0 = -hx - dx;
+      e2 = e0 * u[2] / u[0];
+    }
+  } else if (dx > 0.0f) {
+    e0 = hx - dx;
+    e2 = e0 * u[2] / u[0];
+  }
+  d_a = e1 * e1 + e0 * e0 + e2 * e2;
+  if (u[2] > 0.0f) {
+    if (dz < 0.0f) {
+      e2 = -hz - dz;
+      e0 = u[0] * e2 / u[2];
+    }
+  } else if (dz > 0.0f) {
+    e2 = hz - dz;
+    e0 = u[0] * e2 / u[2];
+  }
+  d_b = e0 * e0 + e1 * e1 + e2 * e2;
+  if (d_b > d_a) {
+    return d_a;
+  }
+  return d_b;
+}
+
 // STUB: LEGOBATMAN 0x00667ba0
 static void FlockBounce_00667ba0(f32 *vel, f32 *pos, f32 *s, f32 *vec, f32 f) {
   f32 b[3];
@@ -794,6 +855,63 @@ static void FUN_006691c0(f32 *p, f32 *q, f32 a, f32 b) {
   dz = dz * a;
   p[0] = q[0] + dx;
   p[2] = dz + q[2];
+}
+
+// Squared distance along (u * len) from point a-b to the entry face of an
+// xz box of half extents ext[0..1] + margin; g_unk00851344 on a miss.
+// original takes u/a/b in ecx/edx/esi.
+// STUB: LEGOBATMAN 0x00669280
+f32 FlockRayBox_00669280(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
+                         f32 margin) {
+  f32 hx = ext[0] + margin;
+  f32 hz = ext[1] + margin;
+  f32 dx = a[0] - b[0];
+  f32 dz = a[2] - b[2];
+  f32 d2 = dx * dx + dz * dz;
+  f32 m = hz < hx ? hx : hz;
+  f32 s = m * (f64)1.4142135f + len;
+  f32 e0, e1, d_a, d_b;
+  if (s * s <= d2) {
+    return g_unk00851344;
+  }
+  e0 = u[0] * len + dx;
+  e1 = u[2] * len + dz;
+  if (-hx > dx && e0 < -hx) {
+    return g_unk00851344;
+  }
+  if (dx > hx && e0 > hx) {
+    return g_unk00851344;
+  }
+  if (-hz > dz && e1 < -hz) {
+    return g_unk00851344;
+  }
+  if (dz > hz && e1 > hz) {
+    return g_unk00851344;
+  }
+  if (u[0] > 0.0f) {
+    if (dx < 0.0f) {
+      e0 = -hx - dx;
+      e1 = e0 * u[2] / u[0];
+    }
+  } else if (dx > 0.0f) {
+    e0 = hx - dx;
+    e1 = e0 * u[2] / u[0];
+  }
+  d_a = e0 * e0 + e1 * e1;
+  if (u[2] > 0.0f) {
+    if (dz < 0.0f) {
+      e1 = -hz - dz;
+      e0 = u[0] * e1 / u[2];
+    }
+  } else if (dz > 0.0f) {
+    e1 = hz - dz;
+    e0 = u[0] * e1 / u[2];
+  }
+  d_b = e0 * e0 + e1 * e1;
+  if (d_b > d_a) {
+    return d_a;
+  }
+  return d_b;
 }
 
 struct Boid0066b400 {

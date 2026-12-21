@@ -323,7 +323,267 @@ void Backdrop_initLists(u8 *obj) {
 
 extern "C" NULISTLNK *NuListGetHead(NULISTHDR *list);
 extern "C" NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
+extern "C" NULISTLNK *NuListGetTail(NULISTHDR *list);
+extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" i32 NuSpecialDrawAt(void *sp, void *mtx);
+extern "C" void NuSpecialGetBounds(nuhspecial_s *special, void *min, void *max);
+extern "C" void NuMtxSetTranslation(void *m, void *v);
+i32 qrand(void);
+void *memset(void *dest, int c, unsigned int n);
+
+struct BDVec3 {
+  f32 x, y, z;
+};
+
+// A live piece instance: list link, piece template, owner and draw matrix.
+struct BDNODE_s {
+  void *next;           // 0x00
+  void *prev;           // 0x04
+  BDPIECE_s *piece;     // 0x08
+  BACKDROP_s *backdrop; // 0x0c
+  f32 m[16];            // 0x10, translation at m[12..14] = 0x40..0x48
+};
+
+struct BDCam {
+  u8 pad0[0x11c];
+  f32 x, y, z; // 0x11c
+};
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern BDCam *g_unk0095f624;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 g_unk00a95fe0;
+
+// Scroll axis/direction of the system: 0/1 = +-x, 2/3 = +-y, 4/5 = +-z.
+// STUB: LEGOBATMAN 0x006584f0
+static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
+  BDPIECE_s *next = 0;
+  if (bd->piece_count == 0) {
+    return 0;
+  }
+  BDNODE_s *node = (BDNODE_s *)NuListGetHead((NULISTHDR *)((u8 *)sys + 0x3160));
+  if (node == 0) {
+    return node;
+  }
+  NULISTHDR *list = (NULISTHDR *)((u8 *)bd + 0x4b0);
+  BDNODE_s *tail = (BDNODE_s *)NuListGetTail(list);
+  BDVec3 pos;
+  f32 prev_size;
+  f32 size;
+  BDVec3 mx, mn;
+  i32 mode;
+  if (tail != 0) {
+    i32 idx = ((u8 *)tail->piece - (u8 *)bd) / 100;
+    if (bd->use_bb == 1) {
+      NuSpecialGetBounds(&bd->pieces[idx].special, &mn, &mx);
+    }
+    mode = *(i32 *)((u8 *)sys + 0x316c);
+    if (mode == 0 || mode == 1) {
+      prev_size = bd->use_bb == 1 ? mx.x - mn.x : bd->sizex;
+    } else if (mode == 2 || mode == 3) {
+      prev_size = bd->use_bb == 1 ? mx.y - mn.y : bd->sizey;
+    } else if (mode == 4 || mode == 5) {
+      prev_size = bd->use_bb == 1 ? mx.z - mn.z : bd->sizez;
+    }
+    if (mode == 0 || mode == 2 || mode == 4) {
+      BDPIECE_s *cur = tail->piece;
+      if (cur->preceeded_count == 0) {
+        next = &bd->pieces[(idx + 1) % bd->piece_count];
+      } else {
+        next = cur->preceeded_by[qrand() / (0xffff / cur->preceeded_count + 1)];
+      }
+    } else if (mode == 1 || mode == 3 || mode == 5) {
+      BDPIECE_s *cur = tail->piece;
+      if (cur->followed_count == 0) {
+        next = &bd->pieces[(idx + 1) % bd->piece_count];
+      } else {
+        next = cur->followed_by[qrand() / (0xffff / cur->followed_count + 1)];
+      }
+    }
+    pos.x = tail->m[12];
+    pos.y = tail->m[13];
+    pos.z = tail->m[14];
+  } else {
+    prev_size = 0.0f;
+    pos.x = pos.y = pos.z = 0.0f;
+    next = &bd->pieces[0];
+    mode = *(i32 *)((u8 *)sys + 0x316c);
+    if (mode == 0) {
+      pos.x = bd->delete_dist + g_unk0095f624->x;
+    } else if (mode == 1) {
+      pos.x = g_unk0095f624->x - bd->delete_dist;
+    } else if (mode == 2) {
+      pos.y = bd->delete_dist + g_unk0095f624->y;
+    } else if (mode == 3) {
+      pos.y = g_unk0095f624->y - bd->delete_dist;
+    } else if (mode == 4) {
+      pos.z = bd->delete_dist + g_unk0095f624->z;
+    } else if (mode == 5) {
+      pos.z = g_unk0095f624->z - bd->delete_dist;
+    }
+  }
+  if (bd->use_bb == 1) {
+    NuSpecialGetBounds(&next->special, &mn, &mx);
+  }
+  mode = *(i32 *)((u8 *)sys + 0x316c);
+  if (mode == 0 || mode == 1) {
+    size = bd->use_bb == 1 ? mx.x - mn.x : bd->sizex;
+  } else if (mode == 2 || mode == 3) {
+    size = bd->use_bb == 1 ? mx.y - mn.y : bd->sizey;
+  } else if (mode == 4 || mode == 5) {
+    size = bd->use_bb == 1 ? mx.z - mn.z : bd->sizez;
+  }
+  if (mode == 0) {
+    pos.x = pos.x - (size + prev_size) * 0.5;
+  } else if (mode == 1) {
+    pos.x = (size + prev_size) * 0.5 + pos.x;
+  } else if (mode == 2) {
+    pos.y = pos.y - (size + prev_size) * 0.5;
+  } else if (mode == 3) {
+    pos.y = (size + prev_size) * 0.5 + pos.y;
+  } else if (mode == 4) {
+    pos.z = pos.z - (size + prev_size) * 0.5;
+  } else if (mode == 5) {
+    pos.z = (size + prev_size) * 0.5 + pos.z;
+  }
+  NuListRemove((NULISTHDR *)((u8 *)sys + 0x3160), (NULISTLNK *)node);
+  memset(node, 0, 0x50);
+  NuListAppend(list, (NULISTLNK *)node);
+  BDVec3 t;
+  mode = *(i32 *)((u8 *)sys + 0x316c);
+  if (mode == 0 || mode == 1) {
+    t.x = pos.x;
+    t.y = bd->posy;
+    t.z = bd->posz;
+  } else if (mode == 2 || mode == 3) {
+    t.x = bd->posx;
+    t.y = pos.y;
+    t.z = bd->posz;
+  } else if (mode == 4 || mode == 5) {
+    t.x = bd->posx;
+    t.y = bd->posy;
+    t.z = pos.z;
+  }
+  NuMtxSetTranslation(&node->m, &t);
+  node->backdrop = bd;
+  node->piece = next;
+  return node;
+}
+
+// FUNCTION: LEGOBATMAN 0x00658950
+static void FUN_00658950(BDSYS_s *sys, BDNODE_s *node) {
+  if (sys != 0 && node != 0) {
+    NuListRemove((NULISTHDR *)((u8 *)node->backdrop + 0x4b0),
+                 (NULISTLNK *)node);
+    node->next = 0;
+    NuListAppend((NULISTHDR *)((u8 *)sys + 0x3160), (NULISTLNK *)node);
+  }
+}
+
+// STUB: LEGOBATMAN 0x00658990
+void FUN_00658990(BDSYS_s *sys) {
+  if (sys == 0) {
+    return;
+  }
+  BACKDROP_s *bd0 = &sys->backdrops[0];
+  i32 *mode = (i32 *)((u8 *)sys + 0x316c);
+  if (bd0->velx > 0.0f) {
+    *mode = 0;
+  } else if (bd0->velx < 0.0f) {
+    *mode = 1;
+  } else if (bd0->vely > 0.0f) {
+    *mode = 2;
+  } else if (bd0->vely < 0.0f) {
+    *mode = 3;
+  } else if (bd0->velz > 0.0f) {
+    *mode = 4;
+  } else if (bd0->velz < 0.0f) {
+    *mode = 5;
+  }
+  BACKDROP_s *bd = bd0;
+  for (i32 i = 0; i < sys->count; i++, bd++) {
+    NULISTHDR *list = (NULISTHDR *)((u8 *)bd + 0x4b0);
+    BDNODE_s *node = (BDNODE_s *)NuListGetHead(list);
+    BDNODE_s *next;
+    for (; node != 0; node = next) {
+      next = (BDNODE_s *)NuListGetNext(list, (NULISTLNK *)node);
+      BACKDROP_s *nbd = node->backdrop;
+      node->m[12] = nbd->velx * g_unk00a95fe0 + node->m[12];
+      node->m[13] = nbd->vely * g_unk00a95fe0 + node->m[13];
+      node->m[14] = nbd->velz * g_unk00a95fe0 + node->m[14];
+      if (*mode == 0) {
+        if (node->m[12] > nbd->delete_dist + g_unk0095f624->x) {
+          FUN_00658950(sys, node);
+        }
+      } else if (*mode == 1) {
+        if (node->m[12] < g_unk0095f624->x - nbd->delete_dist) {
+          FUN_00658950(sys, node);
+        }
+      } else if (*mode == 2) {
+        if (node->m[13] > nbd->delete_dist + g_unk0095f624->y) {
+          FUN_00658950(sys, node);
+        }
+      } else if (*mode == 3) {
+        if (node->m[13] < g_unk0095f624->y - nbd->delete_dist) {
+          FUN_00658950(sys, node);
+        }
+      } else if (*mode == 4) {
+        if (node->m[14] > nbd->delete_dist + g_unk0095f624->z) {
+          FUN_00658950(sys, node);
+        }
+      } else if (*mode == 5) {
+        if (node->m[14] < g_unk0095f624->z - nbd->delete_dist) {
+          FUN_00658950(sys, node);
+        }
+      }
+    }
+    BDNODE_s *tail = (BDNODE_s *)NuListGetTail(list);
+    if (*mode == 0) {
+      while (tail == 0 || bd->posx + g_unk0095f624->x < tail->m[12]) {
+        tail = FUN_006584f0(bd, sys);
+        if (tail == 0) {
+          break;
+        }
+      }
+    } else if (*mode == 1) {
+      while (tail == 0 || !(bd->posx + g_unk0095f624->x <= tail->m[12])) {
+        tail = FUN_006584f0(bd, sys);
+        if (tail == 0) {
+          break;
+        }
+      }
+    }
+    if (*mode == 2) {
+      while (tail == 0 || bd->posy + g_unk0095f624->y < tail->m[13]) {
+        tail = FUN_006584f0(bd, sys);
+        if (tail == 0) {
+          break;
+        }
+      }
+    } else if (*mode == 3) {
+      while (tail == 0 || !(bd->posy + g_unk0095f624->y <= tail->m[13])) {
+        tail = FUN_006584f0(bd, sys);
+        if (tail == 0) {
+          break;
+        }
+      }
+    }
+    if (*mode == 4) {
+      while (tail == 0 || bd->posz + g_unk0095f624->z < tail->m[14]) {
+        tail = FUN_006584f0(bd, sys);
+        if (tail == 0) {
+          break;
+        }
+      }
+    } else if (*mode == 5) {
+      while (tail == 0 || !(bd->posz + g_unk0095f624->z <= tail->m[14])) {
+        tail = FUN_006584f0(bd, sys);
+        if (tail == 0) {
+          break;
+        }
+      }
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00658dc0
 void Unk00658dc0(u8 *obj) {

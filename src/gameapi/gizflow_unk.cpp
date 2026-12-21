@@ -230,6 +230,122 @@ void ResetForLoopEx(GIZFLOW *flow, FLOWBOX *root, FLOWBOX *box, i32 checksum) {
   }
 }
 
+// TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
+typedef struct FLOWBOXCONDITION { // size 0x2
+  u8 operation;                   // 0x0
+  u8 threshold;                   // 0x1
+} FLOWBOXCONDITION;
+
+typedef struct FLOWBOX_CALLBACKS {
+  void (*reset)(struct GIZFLOW *, FLOWBOX *);
+  i32 (*process)(struct GIZFLOW *, FLOWBOX *, u8);
+  i32 (*check_output)(struct GIZFLOW *, FLOWBOX *, u8);
+} FLOWBOX_CALLBACKS;
+
+// GLOBAL: LEGOBATMAN 0x00966e24
+extern const FLOWBOX_CALLBACKS flowbox_callbacks[3];
+
+// STUB: LEGOBATMAN 0x006537f0
+i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
+  FLOWBOXCONDITION *condition = (FLOWBOXCONDITION *)box->data;
+  i32 i;
+  FLOWBOX **parents;
+  u8 *outputs;
+  i32 required;
+
+  if (condition != NULL) {
+    i32 count = 0;
+    switch ((u32)condition->operation) {
+    case 0:
+      if (box->parent_count != 0) {
+        parents = box->parents;
+        outputs = box->output_indices;
+        for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
+          if (!flowbox_callbacks[(*parents)->type].check_output(flow, *parents,
+                                                                *outputs)) {
+            return 0;
+          }
+        }
+      }
+      break;
+    case 1:
+      required = 1;
+      goto count_parents;
+    case 3:
+    case 5:
+      required = condition->threshold;
+    count_parents:
+      if (box->parent_count != 0) {
+        parents = box->parents;
+        outputs = box->output_indices;
+        for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
+          if (flowbox_callbacks[(*parents)->type].check_output(flow, *parents,
+                                                               *outputs)) {
+            ++count;
+          }
+        }
+      }
+      if (condition->operation == 5) {
+        if (count != required) {
+          return 0;
+        }
+      } else if (count < required) {
+        return 0;
+      }
+      break;
+    case 2:
+      if (box->parent_count != 0) {
+        parents = box->parents;
+        outputs = box->output_indices;
+        for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
+          if (flowbox_callbacks[(*parents)->type].check_output(flow, *parents,
+                                                               *outputs)) {
+            return 0;
+          }
+        }
+      }
+      break;
+    case 4: {
+      u16 looping = box->output_state;
+      if (looping) {
+        required = box->parent_count - box->loop_parent_count;
+      } else {
+        required = box->parent_count;
+      }
+      if (required == 0 && !looping) {
+        required = box->parent_count;
+      }
+      if (box->parent_count != 0) {
+        parents = box->parents;
+        outputs = box->output_indices;
+        for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
+          if (flowbox_callbacks[(*parents)->type].check_output(flow, *parents,
+                                                               *outputs)) {
+            ++count;
+          }
+        }
+      }
+      if (count < required) {
+        return 0;
+      }
+      break;
+    }
+    }
+    return 1;
+  }
+  if (box->parent_count != 0) {
+    parents = box->parents;
+    outputs = box->output_indices;
+    for (i = 0; i < box->parent_count; ++i, ++parents, ++outputs) {
+      if (!flowbox_callbacks[(*parents)->type].check_output(flow, *parents,
+                                                            *outputs)) {
+        return 0;
+      }
+    }
+  }
+  return 1;
+}
+
 #define FLOWBOX_REVERSE 0x40
 #define FLOWBOX_REVERSE_INVISIBLE 0x80
 #define FLOWBOX_ENABLED 1
@@ -479,12 +595,6 @@ static VARIPTR *load_endbuff;
 // GLOBAL: LEGOBATMAN 0x00966fa0
 extern u8 cfgtab_Condition[];
 
-// TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
-typedef struct FLOWBOXCONDITION { // size 0x2
-  u8 operation;                   // 0x0
-  u8 threshold;                   // 0x1
-} FLOWBOXCONDITION;
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/gizflow.cpp
 // FUNCTION: LEGOBATMAN 0x006549c0
@@ -640,17 +750,8 @@ void Unk_InlineUser_gizflow_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-#define FLOWBOX_ENABLED 0x1
-
 void ProcessFlowBox(struct GIZFLOW *system, FLOWBOX *box, u8 output);
 
-typedef struct FLOWBOX_CALLBACKS {
-  void (*reset)(struct GIZFLOW *, FLOWBOX *);
-  i32 (*process)(struct GIZFLOW *, FLOWBOX *, u8);
-  i32 (*check_output)(struct GIZFLOW *, FLOWBOX *, u8);
-} FLOWBOX_CALLBACKS;
-
-extern const FLOWBOX_CALLBACKS flowbox_callbacks[3];
 struct GIZVIEW {
   u8 pad0[6];
   u8 type_id;

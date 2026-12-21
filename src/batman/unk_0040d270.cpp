@@ -761,3 +761,158 @@ void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
   msg->a = alpha;
   AddGameMsg(msg);
 }
+
+#define SB_AT(p, o, T) (*(T *)((char *)(p) + (o)))
+
+struct CHEAT_s;
+i32 Cheat_IsOn(CHEAT_s *cheat);
+i32 NuAtan2D(f32 dx, f32 dy);
+f32 SeekValF(f32 current, f32 target, f32 rate);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+void FUN_00684ad0(nuvec_s *out, nuvec_s *v, i32 a);
+void NuMtxSetRotationX(void *m, i32 a);
+void NewRayCastGetImpactNormal(nuvec_s *normal);
+void FUN_004016e5(char *obj, nuvec_s *normal);
+void FUN_00401ea6(char *obj);
+void FUN_005d7a10(nuvec_s *segment, f32 width, u32 colour, f32 *state, i32 a,
+                  char *obj);
+void _AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position, i32 a,
+                                        nuvec_s *velocity, i32 count, f32 time,
+                                        void *matrix, i32 b, i32 c, i32 d);
+
+// GLOBAL: LEGOBATMAN 0x00937320
+extern CHEAT_s g_unk00937320;
+// GLOBAL: LEGOBATMAN 0x00937350
+extern CHEAT_s g_unk00937350;
+// GLOBAL: LEGOBATMAN 0x00937360
+extern CHEAT_s g_unk00937360;
+
+// Moves a hovering craft toward the point FUN_0040e510 picks for it: steers
+// its velocity, banks and spins it, draws the trail and debris sprays.
+// Returns 1 once it is within 0.25 of the point.
+// STUB: LEGOBATMAN 0x004108c0
+i32 FUN_004108c0(char *obj, nuvec_s *out) {
+  f32 amount[2] = {0.0f, 0.0f};
+  i32 effect[2] = {-1, -1};
+  i32 arrived = 0;
+  i32 pos[3];
+  f32 dir[3];
+  f32 normal[3];
+  f32 seg[2][3];
+  f32 lift[3];
+  f32 mtx[16];
+  i32 lean;
+  i32 i;
+  if (obj == 0) {
+    return 0;
+  }
+  pos[0] = SB_AT(SB_AT(obj, 0x164, char *), 0x80, i32);
+  pos[1] = SB_AT(SB_AT(obj, 0x164, char *), 0x84, i32);
+  pos[2] = SB_AT(SB_AT(obj, 0x164, char *), 0x88, i32);
+  FUN_0040e510((Unk40e510 *)obj, SB_AT(obj, 0x18a, u8), (Vec3_40e510 *)pos);
+  if (out != 0) {
+    ((i32 *)out)[0] = pos[0];
+    ((i32 *)out)[1] = pos[1];
+    ((i32 *)out)[2] = pos[2];
+  }
+  amount[1] = Cheat_IsOn(&g_unk00937320) ? 10.0f : 5.0f;
+  if (SB_AT(obj, 0x16c, f32) > 1.0f) {
+    amount[1] += (SB_AT(obj, 0x16c, f32) - 1.0) * 5.0;
+  }
+  if (4.0f > SB_AT(obj, 0x16c, f32) && Unk_0040ef70(obj)) {
+    NewRayCastGetImpactNormal((nuvec_s *)normal);
+    FUN_004016e5(obj, (nuvec_s *)normal);
+  }
+  if (!(SB_AT(obj, 0x18c, u8) & 1)) {
+    NuVecSub((nuvec_s *)dir, (nuvec_s *)pos, (nuvec_s *)(obj + 0xc8));
+    NuVecNorm((nuvec_s *)dir, (nuvec_s *)dir);
+    NuVecScale((nuvec_s *)dir, (nuvec_s *)dir,
+               Cheat_IsOn(&g_unk00937320) ? 7.5f : 5.0f);
+    SB_AT(obj, 0xd4, f32) = SeekValF(SB_AT(obj, 0xd4, f32), dir[0], amount[1]);
+    SB_AT(obj, 0xd8, f32) = SeekValF(SB_AT(obj, 0xd8, f32), dir[1], amount[1]);
+    SB_AT(obj, 0xdc, f32) = SeekValF(SB_AT(obj, 0xdc, f32), dir[2], amount[1]);
+    SB_AT(obj, 0x168, f32) += FRAMETIME;
+    if (SB_AT(obj, 0x168, f32) > 0.2 && SB_AT(obj, 0x18b, i8) > 0) {
+      SB_AT(obj, 0x168, f32) = 0.0f;
+      SB_AT(obj, 0x18b, u8) -= 1;
+    }
+  } else {
+    FUN_00401ea6(obj);
+  }
+  SB_AT(obj, 0xc8, f32) += FRAMETIME * SB_AT(obj, 0xd4, f32);
+  SB_AT(obj, 0xcc, f32) += SB_AT(obj, 0xd8, f32) * FRAMETIME;
+  SB_AT(obj, 0xd0, f32) += SB_AT(obj, 0xdc, f32) * FRAMETIME;
+  if (NuVecDistSqr(obj + 0xc8, pos, 0) < 0.0625f) {
+    arrived = 1;
+  }
+  SB_AT(obj, 0x180, u16) =
+      (u16)NuAtan2D(SB_AT(obj, 0xd4, f32), SB_AT(obj, 0xdc, f32));
+  SB_AT(obj, 0x182, u16) += (u16)(i32)(FRAMETIME * 131072.0);
+  if (SB_AT(obj, 0x18c, u8) & 1) {
+    lean = 0;
+  } else {
+    NuVecSub((nuvec_s *)lift, (nuvec_s *)pos, (nuvec_s *)(obj + 0xc8));
+    NuVecRotateY((nuvec_s *)lift, (nuvec_s *)lift,
+                 -(i32)SB_AT(obj, 0x180, u16));
+    lift[1] = 0.0f;
+    NuVecNorm((nuvec_s *)lift, (nuvec_s *)lift);
+    lean = (i32)(lift[0] * -16384.0);
+  }
+  SB_AT(obj, 0x17c, i32) =
+      (i32)SeekValF((f32)SB_AT(obj, 0x17c, i32), (f32)lean, 10.0f);
+  lift[0] = 0.1f;
+  lift[1] = 0.0f;
+  lift[2] = 0.0f;
+  FUN_00684ad0((nuvec_s *)lift, (nuvec_s *)lift, SB_AT(obj, 0x17c, i32));
+  NuVecRotateY((nuvec_s *)lift, (nuvec_s *)lift,
+               SB_AT(obj, 0x182, u16) + SB_AT(obj, 0x180, u16));
+  NuVecAdd((nuvec_s *)seg[0], (nuvec_s *)(obj + 0xc8), (nuvec_s *)lift);
+  NuVecSub((nuvec_s *)seg[1], (nuvec_s *)(obj + 0xc8), (nuvec_s *)lift);
+  {
+    char *owner = SB_AT(obj, 0x164, char *);
+    u32 colour;
+    char *info;
+    if (owner != 0 && (info = SB_AT(owner, 0x1144, char *)) != 0) {
+      if ((SB_AT(info, 0x14, u8) & 1) && Cheat_IsOn(&g_unk00937350)) {
+        effect[0] = 0x75;
+        amount[0] = 20.0f;
+        effect[1] = 0x7d;
+        amount[1] = 75.0f;
+        colour = 0xff007fff;
+      } else if ((SB_AT(SB_AT(obj, 0x164, char *), 0x1144, char *)[0x14] &
+                  0x10) &&
+                 Cheat_IsOn(&g_unk00937360)) {
+        effect[0] = 0x7e;
+        amount[0] = 75.0f;
+        colour = 0xffffbf00;
+      } else {
+        goto plain;
+      }
+    } else {
+    plain:
+      if (SB_AT(obj, 0x184, u16) == 0x1f) {
+        colour = 0xff64ffff;
+      } else if (SB_AT(obj, 0x184, u16) == 0x21) {
+        colour = 0xff6464e6;
+      } else {
+        colour = 0xffffffff;
+      }
+    }
+    FUN_005d7a10((nuvec_s *)seg, 0.25f, colour, (f32 *)(obj + 0x174), 0, obj);
+  }
+  for (i = 0; i < 2; i++) {
+    if (amount[i] > 0.0f && effect[i] != -1) {
+      char *tbl = SB_AT(SB_AT(WORLD, 0x138, char *), 8, char *);
+      if (SB_AT(tbl, effect[i] * 40, i32) != -1) {
+        NuMtxSetRotationX(mtx, 0x4000);
+        NuMtxRotateY(mtx, SB_AT(obj, 0x180, u16));
+        _AddVariableShotDebrisEffectTimed5(
+            SB_AT(tbl, effect[i] * 40, i32), (nuvec_s *)(obj + 0xc8), 0,
+            (nuvec_s *)(obj + 0xd4), (i32)amount[i], FRAMETIME, mtx, 0, 0x4e20,
+            0);
+      }
+    }
+  }
+  return arrived;
+}

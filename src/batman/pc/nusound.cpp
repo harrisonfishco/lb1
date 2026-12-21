@@ -156,10 +156,17 @@ struct NuDSoundBuffer {
   virtual int __stdcall V8();
   virtual int __stdcall V9();
   virtual int __stdcall V10();
-  virtual int __stdcall V11();
+  virtual int __stdcall Lock(unsigned off, unsigned bytes, void **p1,
+                             unsigned *b1, void **p2, unsigned *b2,
+                             unsigned flags);
   virtual int __stdcall V12();
   virtual int __stdcall V13();
   virtual int __stdcall SetFormat(void *fmt);
+  virtual int __stdcall V15();
+  virtual int __stdcall V16();
+  virtual int __stdcall V17();
+  virtual int __stdcall V18();
+  virtual int __stdcall Unlock(void *p1, unsigned b1, void *p2, unsigned b2);
 };
 struct NuDSound3DListener {
   virtual int __stdcall V0();
@@ -317,6 +324,122 @@ void Unk5340f0Obj::FUN_005340f0(const char *name, int i) {
     }
   }
   NuStrCat(slots[i].name, g_unk0094eaa0);
+}
+
+#include <stdio.h>
+#include <windows.h>
+
+struct nudathdr_s;
+// WavReader (src/batman/unk_0053a4b0.cpp): only the members used here.
+#pragma pack(push, 4)
+class WavReader {
+public:
+  WavReader();
+  virtual ~WavReader();
+  virtual HRESULT Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx);
+  virtual HRESULT Close();
+  virtual void *GetFormat();
+  virtual unsigned GetSize();
+  virtual HRESULT ResetFile();
+  virtual HRESULT Read(unsigned char *buf, unsigned size, unsigned *read);
+  unsigned data[15];
+};
+#pragma pack(pop)
+
+struct Unk534180Slot {
+  NuDSoundBuffer *buffer;
+  char name[0x400];
+  unsigned char valid;
+  unsigned char failed;
+  unsigned frequency;
+};
+struct Unk534180Obj {
+  char pad0[0xd0c];
+  Unk534180Slot *slots;
+  char pad0d10[0xd18 - 0xd10];
+  NuDSound *factory;
+  int FUN_00534180(char *name, int index);
+};
+struct Unk534180Guid {
+  unsigned a, b, c, d;
+};
+// GLOBAL: LEGOBATMAN 0x0094eae0
+extern int g_unk0094eae0;
+// GLOBAL: LEGOBATMAN 0x009e6de4
+extern int g_nuSoundUnk009e6de4;
+// GLOBAL: LEGOBATMAN 0x0090ac54
+extern Unk534180Guid g_unk0090ac54;
+extern "C" void NuFileGetAppDirectory(char *dest);
+void Unk_00533c40(void);
+void Unk_00533c60(void);
+
+// STUB: LEGOBATMAN 0x00534180
+int Unk534180Obj::FUN_00534180(char *name, int index) {
+  NuSoundBufDesc desc;
+  void *first;
+  void *second;
+  unsigned first_bytes;
+  unsigned second_bytes;
+  unsigned read_bytes;
+  WavReader reader;
+  WAVEFORMATEX format;
+  char path[0x104];
+  char directory[0x104];
+  if (g_unk0094eae0 == 0) {
+    return -1;
+  }
+  if (index > g_nuSoundUnk009e6de4) {
+    Unk_00533c40();
+  }
+  if (factory != 0) {
+    if (g_nuSoundUnk009e6e18 != 0) {
+      sprintf(path, "%s", name);
+    } else {
+      NuFileGetAppDirectory(directory);
+      sprintf(path, "%s%s", directory, name);
+    }
+    if (reader.Open((nudathdr_s *)g_nuSoundUnk009e6e18, path, &format) >= 0) {
+      memset(&desc, 0, sizeof(desc));
+      desc.size = sizeof(desc);
+      desc.flags = 0xb8;
+      *(Unk534180Guid *)desc.guid3d = g_unk0090ac54;
+      desc.bytes = reader.GetSize();
+      desc.wfx = &format;
+      if (desc.bytes > 0x0fffffff) {
+        ((void (*)(char *, int))Unk_00533c40)(path, 0x0fffffff);
+      }
+      if (desc.bytes < 4) {
+        ((void (*)(char *, int))Unk_00533c40)(path, 4);
+      }
+      slots[index].frequency = format.nSamplesPerSec;
+      int result =
+          factory->CreateSoundBuffer(&desc, (void **)&slots[index].buffer, 0);
+      if (result < 0) {
+        ((void (*)(char *))Unk_00533c60)(path);
+        reader.Close();
+        slots[index].failed = 1;
+        return 0;
+      }
+      result = slots[index].buffer->Lock(0, desc.bytes, &first, &first_bytes,
+                                         &second, &second_bytes, 0);
+      if (result < 0) {
+        ((void (*)(char *))Unk_00533c60)(path);
+        reader.Close();
+      } else {
+        result = reader.Read((unsigned char *)first, first_bytes, &read_bytes);
+        if (result < 0 || read_bytes != desc.bytes) {
+          ((void (*)(char *))Unk_00533c60)(path);
+          slots[index].failed = 1;
+        }
+        slots[index].buffer->Unlock(first, first_bytes, second, second_bytes);
+        reader.Close();
+        slots[index].valid = 1;
+        return 1;
+      }
+    }
+  }
+  slots[index].failed = 1;
+  return 0;
 }
 
 struct Unk534ac0If;

@@ -104,3 +104,209 @@ void FUN_00501270(void) {
     p[3] = 1.0f;
   }
 }
+
+struct nuvec_s;
+void NuVecNeg(nuvec_s *out, nuvec_s *v);
+void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+void AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position,
+                                       nuvec_s *momentum, nuvec_s *delta,
+                                       i32 count, f32 duration, void *emitter,
+                                       void *particle, u16 priority, i8 flags);
+
+struct Unk005014a0Info {
+  char pad0[0x9db];
+  u8 b9db;
+};
+struct Unk005014a0Obj {
+  char pad0[0x5c];
+  f32 pos5c[3];
+  char pad68[0x1fc - 0x68];
+  u32 f1fc;
+  char pad200[0x228 - 0x200];
+  f32 f228;
+  char pad22c[0x24c - 0x22c];
+  i8 b24c;
+  u8 b24d;
+  char pad24e[0x254 - 0x24e];
+  u8 b254;
+  char pad255[2];
+  u8 b257;
+  char pad258[0x2a4 - 0x258];
+  f32 f2a4;
+  char pad2a8[0x1158 - 0x2a8];
+  Unk005014a0Info *f1158;
+  char pad115c[0x15b0 - 0x115c];
+  u16 f15b0;
+};
+struct Unk005014a0Ent {
+  char pad0[0x17];
+  u8 b17;
+  u8 b18;
+  char pad19[0x24 - 0x19];
+  u8 b24;
+  char pad25[0x2c - 0x25];
+};
+struct Unk005014a0List {
+  Unk005014a0Ent *items;
+  i32 pad4;
+  i32 count;
+};
+struct Unk005014a0World {
+  char pad0[0x5220];
+  Unk005014a0List *f5220;
+};
+struct Unk005014a0Effect {
+  i32 effect;
+  i32 pad[4];
+};
+struct Unk005014a0Fx {
+  char pad0[8];
+  Unk005014a0Effect *entries;
+};
+struct Unk005014a0Wld {
+  char pad0[0x138];
+  Unk005014a0Fx *p138;
+};
+
+// GLOBAL: LEGOBATMAN 0x00960894
+extern Unk005014a0Wld *WORLD;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern Unk005014a0Obj *g_ab3960[8];
+// GLOBAL: LEGOBATMAN 0x0093655c
+extern u16 g_unk0093655c;
+// GLOBAL: LEGOBATMAN 0x00936560
+extern u16 g_unk00936560;
+// GLOBAL: LEGOBATMAN 0x00936540
+extern u16 g_unk00936540;
+// GLOBAL: LEGOBATMAN 0x009363fc
+extern u16 g_unk009363fc;
+// GLOBAL: LEGOBATMAN 0x00936564
+extern u16 g_unk00936564;
+// GLOBAL: LEGOBATMAN 0x009ce780
+extern u8 g_unk009ce780;
+// GLOBAL: LEGOBATMAN 0x009ce74c
+extern u8 g_unk009ce74c;
+// GLOBAL: LEGOBATMAN 0x009ce74d
+extern u8 g_unk009ce74d;
+// GLOBAL: LEGOBATMAN 0x009ce74e
+extern u8 g_unk009ce74e;
+// GLOBAL: LEGOBATMAN 0x009ce74f
+extern u8 g_unk009ce74f;
+// GLOBAL: LEGOBATMAN 0x009ce760
+extern u32 g_aabGhostCount;
+// GLOBAL: LEGOBATMAN 0x009ce764
+extern Unk005014a0Obj *g_aabGhosts[7];
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+// STUB: LEGOBATMAN 0x005014a0
+void Unk_005014a0(Unk005014a0World *world) {
+  u8 a, b, c, d, e;
+  u8 fa, fb, fc, fd, fe;
+  Unk005014a0Obj **pp;
+  u32 gi;
+  i32 i;
+  Unk005014a0List *lst;
+  if (world == 0 || (lst = world->f5220) == 0) {
+    return;
+  }
+  b = 0;
+  d = 0;
+  fa = 0;
+  fb = 0;
+  fc = 0;
+  fd = 0;
+  fe = 0;
+  a = 0;
+  c = b;
+  e = d;
+  for (pp = g_ab3960; (i32)pp < (i32)&g_ab3960[8]; pp++) {
+    Unk005014a0Obj *p = *pp;
+    if (p != 0 && (p->f1fc & 0x1000) && p->b257 == 0 && p->b24c >= 0 &&
+        p->f1158 != 0 && p->f1158->b9db == 0x3b) {
+      u16 t = p->f15b0;
+      if (t == g_unk0093655c) {
+        a = ~g_unk009ce780;
+        fa = 0xff;
+      } else if (t == g_unk00936560) {
+        b = ~g_unk009ce74d;
+        fb = 0xff;
+      } else if (t == g_unk00936540) {
+        c = ~g_unk009ce74e;
+        fc = 0xff;
+      } else if (t == g_unk009363fc) {
+        d = ~g_unk009ce74c;
+        fd = 0xff;
+      } else if (t == g_unk00936564) {
+        e = ~g_unk009ce74f;
+        fe = 0xff;
+      }
+    }
+  }
+  if (fa == 0) {
+    a = g_unk009ce780;
+  }
+  if (fb == 0) {
+    b = g_unk009ce74d;
+  }
+  if (fc == 0) {
+    c = g_unk009ce74e;
+  }
+  if (fd == 0) {
+    d = g_unk009ce74c;
+  }
+  if (fe == 0) {
+    e = g_unk009ce74f;
+  }
+  g_unk009ce780 = fa;
+  g_unk009ce74f = fe;
+  g_unk009ce74d = fb;
+  g_unk009ce74e = fc;
+  g_unk009ce74c = fd;
+  if (e | d | c | b | a) {
+    Unk005014a0Ent *ent = lst->items;
+    for (i = 0; ent != 0; i++, ent++) {
+      if (i >= world->f5220->count) {
+        break;
+      }
+      if (!(ent->b18 & 8)) {
+        switch (ent->b17) {
+        case 1:
+          ent->b24 = ent->b24 ^ c ^ b;
+          break;
+        case 2:
+          ent->b24 ^= a;
+          break;
+        case 3:
+          ent->b24 = ent->b24 ^ e ^ d;
+          break;
+        }
+      }
+    }
+  }
+  for (gi = 0; gi < g_aabGhostCount; gi++) {
+    Unk005014a0Obj *g = g_aabGhosts[gi];
+    if (g == 0) {
+      break;
+    }
+    if ((g->f1fc & 0x1000) && g->b254 != 0 && g->b24d != 0 &&
+        g->f228 > (f64)0.1f) {
+      i32 id;
+      f32 dir[3];
+      if (g->f2a4 == 1.0f) {
+        id = 0x2d;
+      } else if (g->f2a4 == 2.0f) {
+        id = 0x2a;
+      } else {
+        id = 0x2c;
+      }
+      NuVecNeg((nuvec_s *)dir, (nuvec_s *)((char *)g + 0x68));
+      if (g->f228 != 1.0f) {
+        NuVecScale((nuvec_s *)dir, (nuvec_s *)dir, 1.0f / g->f228);
+      }
+      AddVariableShotDebrisEffectTimed5(WORLD->p138->entries[id].effect,
+                                        (nuvec_s *)g->pos5c, 0, (nuvec_s *)dir,
+                                        0x20, FRAMETIME, 0, 0, 0, 0);
+    }
+  }
+}

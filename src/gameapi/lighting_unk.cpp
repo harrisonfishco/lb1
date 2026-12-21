@@ -1489,6 +1489,124 @@ extern f32 g_unk008590a8; // GLOBAL: LEGOBATMAN 0x008590a8
 extern f32 g_unk00851b4c; // GLOBAL: LEGOBATMAN 0x00851b4c
 extern f32 g_unk00851084; // GLOBAL: LEGOBATMAN 0x00851084
 
+// GLOBAL: LEGOBATMAN 0x00961984
+extern u16 g_unk00961984;
+f32 AnimSpeedZ(void *model, i32 animation);
+
+// STUB: LEGOBATMAN 0x00644dc0
+i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
+  SCSlot *s = FUN_00642b00(obj);
+  OF(obj, f32, 0x1440) = 0.0f;
+  OF(obj, f32, 0x1448) = 0.0f;
+  if (s != 0) {
+    if (s->b1 != 0) {
+      u32 k = (obj != s->p[0]);
+      f32 half;
+      f32 dist;
+      nuvec_s d;
+      void *other;
+      if (OF(obj, u8, 0x1fc) & 0x80) {
+        NuVecDist((nuvec_s *)((char *)s->p[k] + 0x80),
+                  (nuvec_s *)((char *)s->p[k == 0] + 0x80), &d);
+        dist = d.x;
+        NuAtan2D(-d.x, -d.z);
+        half = OF(OF(OF(obj, void *, 0x54), void *, 0x24), f32, 0xb0) * 0.5;
+        if (!(0.0f < speed)) {
+          OF(obj, f32, 0x1440) = 0.0f;
+          OF(obj, f32, 0x1444) = 0.0f;
+          OF(obj, f32, 0x1448) = 0.0f;
+          return 0;
+        }
+        if (!(s->f4 + 0.12 < dist)) {
+          if (s->f4 + 0.1 > dist) {
+            u16 a = NuAtan2D(d.x, d.z);
+            OF(obj, f32, 0x1440) = NuSinApprox(a) * half;
+            OF(obj, f32, 0x1448) = NuSinApprox(a + 0x4000) * half;
+            return 0;
+          }
+          void *c = OF(obj, void *, 0x112c);
+          u16 a = OF(c, u16, 0x26);
+          OF(obj, f32, 0x1440) = NuSinApprox(a) * half;
+          OF(obj, f32, 0x1448) = NuSinApprox(a + 0x4000) * half;
+          return 0;
+        }
+      } else {
+        other = s->p[k == 0];
+        f32 r = NuVecDist((nuvec_s *)((char *)obj + 0x80),
+                          (nuvec_s *)((char *)other + 0x80), &d);
+        u32 bits = *(u32 *)&r & 0x7fffffff;
+        dist = *(f32 *)&bits;
+        half = OF(OF(OF(obj, void *, 0x54), void *, 0x24), f32, 0xb0) * 0.5;
+        if (!(s->f4 + 0.12 < dist)) {
+          if (!(s->f4 + 0.1 > dist)) {
+            if (OF(OF(other, void *, 0x112c), f32, 0x28) == 0.0f) {
+              OF(obj, f32, 0x1440) = 0.0f;
+              OF(obj, f32, 0x1444) = 0.0f;
+              OF(obj, f32, 0x1448) = 0.0f;
+            }
+            return 0;
+          }
+          u16 a = NuAtan2D(d.x, d.z);
+          OF(obj, f32, 0x1440) = NuSinApprox(a) * half;
+          OF(obj, f32, 0x1448) = NuSinApprox(a + 0x4000) * half;
+          return 0;
+        }
+      }
+      u16 a = NuAtan2D(-d.x, -d.z);
+      OF(obj, f32, 0x1440) = NuSinApprox(a) * half;
+      OF(obj, f32, 0x1448) = NuSinApprox(a + 0x4000) * half;
+      return 0;
+    }
+    OF(obj, f32, 0x1440) = 0.0f;
+    OF(obj, f32, 0x1444) = 0.0f;
+    OF(obj, f32, 0x1448) = 0.0f;
+  }
+  if (0.0f < speed) {
+    u8 mode = OF(obj, u8, 0x9d9);
+    f32 spd;
+    f32 half = OF(OF(OF(obj, void *, 0x54), void *, 0x24), f32, 0xb0) * 0.5;
+    if (mode == 3) {
+      u16 idx = OF(obj, u16, 0x9d0);
+      if (idx != 0xffff &&
+          ((void **)OF(OF(obj, void *, 0x50), void *, 0xc))[(i16)idx] != 0) {
+        spd = AnimSpeedZ(OF(obj, void *, 0x50), (i16)idx);
+        if (!(0.0f < spd))
+          spd = half;
+      } else {
+        spd = half;
+      }
+    } else if (mode == 6) {
+      u16 idx = g_unk00961984;
+      if (idx != 0 &&
+          ((void **)OF(OF(obj, void *, 0x50), void *, 0xc))[(i16)idx] != 0)
+        spd = AnimSpeedZ(OF(obj, void *, 0x50), (i16)idx);
+      else
+        spd = half;
+    } else {
+      spd = 0.0f;
+    }
+    u16 a;
+    if ((OF(obj, u32, 0x9e4) & 0x400000) && OF(obj, void *, 0x9a8) != 0)
+      a = target;
+    else
+      a = OF(obj, u16, 0x58);
+    if (0.0f < spd) {
+      OF(obj, f32, 0x1440) = NuSinApprox(a) * spd;
+      OF(obj, f32, 0x1448) = NuSinApprox(a + 0x4000) * spd;
+    }
+    return 0;
+  }
+  if (s != 0 && s->b1 != 0 && !(OF(obj, u8, 0x1fc) & 0x80)) {
+    void *o = s->p[obj == s->p[0]];
+    if (OF(OF(o, void *, 0x112c), f32, 0x28) != 0.0f) {
+      OF(obj, f32, 0x1440) = OF(o, f32, 0x1440);
+      OF(obj, f32, 0x1444) = OF(o, f32, 0x1444);
+      OF(obj, f32, 0x1448) = OF(o, f32, 0x1448);
+    }
+  }
+  return 0;
+}
+
 // STUB: LEGOBATMAN 0x006451c0
 i32 FUN_006451c0(GameObject_s *obj, i32 target) {
   u8 mode = OF(obj, u8, 0x9d9);

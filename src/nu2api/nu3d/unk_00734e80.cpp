@@ -1195,6 +1195,268 @@ Unk7386c0 *Unk7386c0::FUN_007386c0(unsigned int flags) {
   return this;
 }
 
+// The post filter set-up: each filter is bump-allocated from the permanent
+// buffer (16-byte aligned) and constructed in place.
+struct NuPostFilterBase {
+  NuPostFilterBase() : enabled(false) {}
+  virtual ~NuPostFilterBase() {}
+  virtual void initResources();
+  virtual void destroyResources();
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
+  virtual void render();
+  virtual void reset();
+  virtual void resetAll();
+  virtual bool isEnabled();
+
+  bool enabled; // 0x04
+};
+
+struct NuMainFilter : NuPostFilterBase {
+  NuMainFilter();
+};
+struct NuProcessColourFilter : NuPostFilterBase {
+  NuProcessColourFilter();
+};
+struct NuSSAOFilter : NuPostFilterBase {
+  NuSSAOFilter();
+};
+struct Unk729390 : NuPostFilterBase {
+  Unk729390();
+};
+
+struct PortSlot7386e0 {
+  i32 index;
+  void *manager;
+};
+struct NuMotionFilter : NuPostFilterBase {
+  __forceinline NuMotionFilter() : f_b8(0.0f) {
+    port_out.index = -1;
+    port_out.manager = 0;
+    port_color.index = -1;
+    port_color.manager = 0;
+    port_velocity.index = -1;
+    port_velocity.manager = 0;
+    port_depth.index = -1;
+    port_depth.manager = 0;
+    f_b0 = 1.0f;
+    f_b4 = 1.0f;
+  }
+  PortSlot7386e0 port_out;      // 0x08
+  PortSlot7386e0 port_color;    // 0x10
+  PortSlot7386e0 port_velocity; // 0x18
+  PortSlot7386e0 port_depth;    // 0x20
+  u8 pad28[0xb0 - 0x28];
+  f32 f_b0;
+  f32 f_b4;
+  f32 f_b8;
+};
+struct NuMotionAccumFilter : NuPostFilterBase {
+  NuMotionAccumFilter()
+      : f10(0), f14(1.0f), f18(0.0f), f1c(1), f20(0), f24(0), f28(0), f29(0) {}
+  u8 pad08[0x10 - 0x8];
+  i32 f10;
+  f32 f14;
+  f32 f18;
+  i32 f1c;
+  i32 f20;
+  i32 f24;
+  u8 f28;
+  u8 f29;
+  u8 pad2a[0xb0 - 0x2a];
+};
+struct NuSpeedBlurFilter : NuPostFilterBase {
+  u8 pad08[0x20 - 0x8];
+};
+struct NuDeferredFilter : NuPostFilterBase {
+  NuDeferredFilter() : f38(0), f3c(0.0f) {}
+  u8 pad08[0x38 - 0x8];
+  i32 f38;
+  f32 f3c;
+  u8 pad40[0x54 - 0x40];
+};
+struct Unk897c70Filter : NuPostFilterBase {
+  u8 pad08[0x10 - 0x8];
+};
+
+inline void *operator new(size_t, void *p) { return p; }
+
+// GLOBAL: LEGOBATMAN 0x029f1960
+extern u32 g_unk029f1960;
+// GLOBAL: LEGOBATMAN 0x029f3f74
+extern u32 g_unk029f3f74;
+// GLOBAL: LEGOBATMAN 0x029f3f78
+extern u32 g_unk029f3f78;
+// GLOBAL: LEGOBATMAN 0x029f464c
+extern u32 g_unk029f464c;
+// GLOBAL: LEGOBATMAN 0x029f3e04
+extern NuPostFilterBase *g_unk029f3e04;
+// GLOBAL: LEGOBATMAN 0x029f3e08
+extern NuPostFilterBase *g_unk029f3e08;
+// GLOBAL: LEGOBATMAN 0x029f3e0c
+extern NuPostFilterBase *g_unk029f3e0c;
+// GLOBAL: LEGOBATMAN 0x029f3e10
+extern NuPostFilterBase *g_unk029f3e10;
+// GLOBAL: LEGOBATMAN 0x029f3e14
+extern NuPostFilterBase *g_unk029f3e14;
+// GLOBAL: LEGOBATMAN 0x029f3e18
+extern NuPostFilterBase *g_unk029f3e18;
+// GLOBAL: LEGOBATMAN 0x029f3e1c
+extern NuPostFilterBase *g_unk029f3e1c;
+// GLOBAL: LEGOBATMAN 0x029f3e20
+extern NuPostFilterBase *g_unk029f3e20;
+// GLOBAL: LEGOBATMAN 0x029f3e24
+extern NuPostFilterBase *g_unk029f3e24;
+// GLOBAL: LEGOBATMAN 0x029f3e28
+extern u32 g_unk029f3e28;
+// GLOBAL: LEGOBATMAN 0x029df984
+extern u32 g_unk029df984;
+// GLOBAL: LEGOBATMAN 0x029f2d98
+extern u32 g_unk029f2d98;
+// GLOBAL: LEGOBATMAN 0x029f3dfc
+extern i32 g_unk029f3dfc;
+// GLOBAL: LEGOBATMAN 0x029f3e00
+extern u8 g_unk029f3e00;
+void Unk_006e4790(u32 *a, i32 b);
+i32 Unk_006e47a0(void);
+void FUN_006f6f50(u32 a, u32 b);
+void Unk_006fced0(f64 seconds);
+void InitPostFilterPrograms(u32 *a, i32 b, u32 w, u32 h);
+
+#define PFPTR g_unk029f464c
+#define PFALIGN (PFPTR = (PFPTR + 15) & ~15u)
+
+// STUB: LEGOBATMAN 0x007386e0
+void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
+  u32 w = g_unk029f3f74;
+  u32 h = g_unk029f3f78;
+  g_unk029f1960 = flags;
+  if (flags & 0xc) {
+    PFALIGN;
+    void *m = (void *)PFPTR;
+    PFPTR += 0x168;
+    NuPostFilterBase *r = m ? new (m) NuMainFilter() : 0;
+    g_unk029f3e04 = r;
+  }
+  if (flags & 0x10) {
+    PFALIGN;
+    void *m = (void *)PFPTR;
+    PFPTR += 0xbc;
+    NuPostFilterBase *r = m ? new (m) NuMotionFilter() : 0;
+    g_unk029f3e0c = r;
+    g_unk029f3e28 |= 0x20;
+  }
+  if (flags & 0x40) {
+    PFALIGN;
+    void *m = (void *)PFPTR;
+    PFPTR += 0xb0;
+    NuPostFilterBase *r = m ? new (m) NuMotionAccumFilter() : 0;
+    g_unk029f3e10 = r;
+  }
+  if (flags & 0x80) {
+    PFALIGN;
+    void *m = (void *)PFPTR;
+    PFPTR += 0x20;
+    NuPostFilterBase *r = m ? new (m) NuSpeedBlurFilter() : 0;
+    g_unk029f3e14 = r;
+  }
+  if (flags & 0x200) {
+    PFALIGN;
+    void *m = (void *)PFPTR;
+    PFPTR += 0x1c;
+    NuPostFilterBase *r = m ? new (m) NuProcessColourFilter() : 0;
+    g_unk029f3e18 = r;
+  }
+  if (flags & 0x400) {
+    PFALIGN;
+    void *m = (void *)PFPTR;
+    PFPTR += 0x218;
+    NuPostFilterBase *r = m ? new (m) NuSSAOFilter() : 0;
+    g_unk029f3e1c = r;
+  }
+  if (flags & 0x100) {
+    PFALIGN;
+    void *m = (void *)PFPTR;
+    PFPTR += 0x28;
+    NuPostFilterBase *r = m ? new (m) Unk729390() : 0;
+    g_unk029f3e20 = r;
+  }
+  if (flags & 0x20) {
+    PFALIGN;
+    void *m = (void *)PFPTR;
+    PFPTR += 0x54;
+    NuPostFilterBase *r = m ? new (m) NuDeferredFilter() : 0;
+    g_unk029f3e08 = r;
+    g_unk029f3e28 |= 0x10;
+  }
+  PFALIGN;
+  void *m = (void *)PFPTR;
+  PFPTR += 0x10;
+  NuPostFilterBase *r = m ? new (m) Unk897c70Filter() : 0;
+  g_unk029f3e24 = r;
+  g_unk029df984 = *time;
+  Unk_006e4790(time, arg2);
+  FUN_006f6f50(w, h);
+  if (flags & 0xc) {
+    g_unk029f3e04->initTextureResources(w, h);
+  }
+  if (flags & 0x10) {
+    g_unk029f3e0c->initTextureResources(w, h);
+  }
+  if (flags & 0x40) {
+    g_unk029f3e10->initTextureResources(w, h);
+  }
+  if (flags & 0x80) {
+    g_unk029f3e14->initTextureResources(w, h);
+  }
+  if (flags & 0x200) {
+    g_unk029f3e18->initTextureResources(w, h);
+  }
+  if (flags & 0x400) {
+    g_unk029f3e1c->initTextureResources(w, h);
+  }
+  if (flags & 0x100) {
+    g_unk029f3e20->initTextureResources(w, h);
+  }
+  if (flags & 0x20) {
+    g_unk029f3e08->initTextureResources(w, h);
+  }
+  g_unk029f3e24->initTextureResources(w, h);
+  Unk_006e47a0();
+  u32 now = *time;
+  g_unk029f2d98 = now;
+  now -= g_unk029df984;
+  Unk_006fced0((f64)now * 9.5367431640625e-07);
+  InitPostFilterPrograms(time, arg2, w, h);
+  if (flags & 0xc) {
+    g_unk029f3e04->initResources();
+  }
+  if (flags & 0x10) {
+    g_unk029f3e0c->initResources();
+  }
+  if (flags & 0x40) {
+    g_unk029f3e10->initResources();
+  }
+  if (flags & 0x80) {
+    g_unk029f3e14->initResources();
+  }
+  if (flags & 0x200) {
+    g_unk029f3e18->initResources();
+  }
+  if (flags & 0x400) {
+    g_unk029f3e1c->initResources();
+  }
+  if (flags & 0x100) {
+    g_unk029f3e20->initResources();
+  }
+  if (flags & 0x20) {
+    g_unk029f3e08->initResources();
+  }
+  g_unk029f3e24->initResources();
+  g_unk029f3dfc = 0;
+  g_unk029f3e00 = 0;
+}
+
 struct Unk738b70 {
   void FUN_00734e20();
   Unk738b70 *FUN_00738b70(unsigned int flags);
@@ -1276,6 +1538,203 @@ Unk738fb0 *Unk738fb0::FUN_00738fb0() {
     p++;
   }
   return this;
+}
+
+struct Item739020 {
+  numtx_s m0;
+  numtx_s proj;
+  char pad80[0x2d0 - 0x80];
+};
+
+struct Unk73a5e0Light {
+  i32 type;
+  u8 b4;
+  u8 b5;
+  u8 b6;
+  u8 pad7[9];
+  nuvec_s pos;
+  u32 pad1c;
+  nuvec_s dir;
+  u32 pad2c;
+  f32 f30, f34, f38, f3c, f40;
+  f32 i44, i48, i4c, i50;
+  f32 f54, f58, f5c;
+  numtx_s m60;
+  char pad_a0[0x180 - 0xa0];
+  Item739020 items[6];
+  i32 count;
+};
+
+struct Unk73a5e0Out {
+  i32 type;
+  u8 b4, b5, pad6[2];
+  nuvec_s pos;
+  nuvec_s dir;
+  nuvec_s tpos;
+  u32 pad2c;
+  nuvec_s tdir;
+  u32 pad3c;
+  f32 f40, f44, f48, f4c, f50;
+  i32 i54;
+  numtx_s inv;
+  u8 b98;
+  u8 pad99[3];
+  f32 i9c, ia0, ia4;
+  f32 fa8, fac, fb0;
+  nuvec_s v_b4;
+  f32 fc0, fc4, fc8, fcc, fd0, fd4, fd8, fdc, fe0;
+  numtx_s sm;
+  i32 count;
+  i32 *arr;
+  char padx[0x23c - 0x12c];
+};
+
+struct Src007396f0;
+void *FUN_00737320(Src007396f0 *src, void *item, char **cursor, int arg);
+void FUN_00707840(Unk73a5e0Out *d, int arg);
+int FUN_00716930(nuvec_s *pts, int count, numtx_s *m);
+extern "C++" int NuCameraSphereCulled(nuvec_s *v, f32 r, numtx_s *m);
+f32 NuSinApprox(i32 angle);
+void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+void NuMtxGetPerspectiveD3D(numtx_s *m, f32 *fovy, f32 *aspect, f32 *zn,
+                            f32 *zf);
+// GLOBAL: LEGOBATMAN 0x00851018
+extern f64 g_unk00851018;
+// GLOBAL: LEGOBATMAN 0x00856f30
+extern f64 g_unk00856f30;
+// GLOBAL: LEGOBATMAN 0x0094c0a4
+extern char g_unk0094c0a4;
+// GLOBAL: LEGOBATMAN 0x0094c09c
+extern i32 g_shadowMethod;
+
+// STUB: LEGOBATMAN 0x00739020
+void FUN_00739020(Unk73a5e0Light *l, char **cursor, i32 arg, void **arr,
+                  i32 *out) {
+  *out = 0;
+  if (NuCameraSphereCulled(&l->pos, l->f34, &numtx_identity)) {
+    return;
+  }
+  if (l->b5 != 0) {
+    Unk73a5e0Out *d = (Unk73a5e0Out *)(((u32)*cursor + 0xf) & ~0xf);
+    *cursor = (char *)d + 0x23c;
+    arr[*out] = d;
+    *out += 1;
+    d->type = 1;
+    d->b4 = 1;
+    d->b5 = 0;
+    d->pos = l->pos;
+    NuVecMtxTransform(&d->tpos, &l->pos, &l->m60);
+    d->f40 = l->f30;
+    d->f44 = l->f34;
+    *(i32 *)&d->i9c = *(i32 *)&l->i48;
+    *(i32 *)&d->ia0 = *(i32 *)&l->i4c;
+    *(i32 *)&d->ia4 = *(i32 *)&l->i50;
+    d->fa8 = l->f54;
+    d->fac = l->f58;
+    d->fb0 = l->f5c;
+    d->v_b4 = d->tpos;
+    d->fc0 = 1.0f / (d->f44 - d->f40);
+    d->fc4 = d->i9c;
+    d->fc8 = d->ia0;
+    d->fcc = d->ia4;
+    d->fd0 = d->f40;
+    d->fd4 = d->fb0;
+    d->fd8 = d->fa8;
+    d->fdc = d->fac;
+    d->fe0 = 0.0f;
+  }
+  if (g_unk0094c0a4 != 0 && g_shadowMethod == 2 && l->b6 != 0 &&
+      l->count != 0) {
+    Item739020 *item = l->items;
+    for (i32 i = 0; i != l->count; i++, item++) {
+      numtx_s invm;
+      f32 fovy, aspect, zn, zf;
+      NuMtxInv(&invm, &item->m0);
+      NuMtxGetPerspectiveD3D(&item->proj, &fovy, &aspect, &zn, &zf);
+      f32 half = (f32)(fovy * g_unk00851018);
+      i32 ang = (i32)(half * g_unk00856f30);
+      f64 t = NuSinApprox(ang) * zn;
+      f32 h = (f32)(t / NuSinApprox(ang + 0x4000));
+      f32 w = h * aspect;
+      f32 r = zf / zn;
+      nuvec_s pts[8];
+      pts[0].x = -w;
+      pts[0].y = -h;
+      pts[0].z = zn;
+      pts[1].x = -w;
+      pts[1].y = h;
+      pts[1].z = zn;
+      pts[2].x = w;
+      pts[2].y = h;
+      pts[2].z = zn;
+      pts[3].x = w;
+      pts[3].y = -h;
+      pts[3].z = zn;
+      pts[4].x = -w * r;
+      pts[4].y = -h * r;
+      pts[4].z = zf;
+      pts[5].x = -w * r;
+      pts[5].y = h * r;
+      pts[5].z = zf;
+      pts[6].x = w * r;
+      pts[6].y = h * r;
+      pts[6].z = zf;
+      pts[7].x = w * r;
+      pts[7].y = -h * r;
+      pts[7].z = zf;
+      if (FUN_00716930(pts, 8, &invm)) {
+        continue;
+      }
+      Unk73a5e0Out *d = (Unk73a5e0Out *)(((u32)*cursor + 0xf) & ~0xf);
+      *cursor = (char *)d + 0x23c;
+      arr[*out] = d;
+      *out += 1;
+      d->type = 2;
+      d->b4 = 0;
+      d->b5 = 1;
+      d->pos = l->pos;
+      d->dir.x = *(f32 *)((u8 *)item + 0x00);
+      d->dir.y = *(f32 *)((u8 *)item + 0x10);
+      d->dir.z = *(f32 *)((u8 *)item + 0x20);
+      NuVecMtxTransform(&d->tpos, &l->pos, &l->m60);
+      NuVecMtxRotate(&d->tdir, &d->dir, &l->m60);
+      d->f40 = l->f30;
+      d->f44 = l->f34;
+      *(i32 *)&d->i9c = *(i32 *)&l->i48;
+      *(i32 *)&d->ia0 = *(i32 *)&l->i4c;
+      *(i32 *)&d->ia4 = *(i32 *)&l->i50;
+      d->fa8 = l->f54;
+      d->fac = l->f58;
+      d->fb0 = l->f5c;
+      d->f48 = h;
+      d->f4c = aspect;
+      d->f50 = r;
+      d->i54 = -1;
+      d->inv = invm;
+      d->v_b4 = d->tpos;
+      d->b98 = 1;
+      d->fc0 = 1.0f / (d->f44 - d->f40);
+      d->fc4 = d->i9c;
+      d->fc8 = d->ia0;
+      d->fcc = d->ia4;
+      d->fd0 = d->f40;
+      d->fd4 = d->fb0;
+      d->fd8 = d->fa8;
+      d->fdc = d->fac;
+      d->fe0 = 0.0f;
+      NuMtxInv(&d->sm, &l->m60);
+      NuMtxMulH(&d->sm, &d->sm, &item->m0);
+      NuMtxMulH(&d->sm, &d->sm, &item->proj);
+      NuMtxTranspose(&d->sm, &d->sm);
+      d->count = 1;
+      i32 *p = (i32 *)(((u32)*cursor + 0xf) & ~0xf);
+      *cursor = (char *)(p + 1);
+      d->arr = p;
+      *d->arr = (i32)FUN_00737320((Src007396f0 *)l, item, cursor, arg);
+      FUN_00707840(d, arg);
+    }
+  }
 }
 
 struct Src007396f0 {

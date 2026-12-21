@@ -1097,3 +1097,209 @@ void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag) {
     g_unk029f19d4++;
   }
 }
+
+void NuMtxSetRotationY(void *m, i32 a);
+void NuMtxRotateZ(void *m, i32 a);
+void NuMtxRotateX(void *m, i32 a);
+void NuVecMtxRotate(void *out, void *v, void *m);
+
+#define MARKER_UV(pu, pv)                                                      \
+  {                                                                            \
+    PrimVtx_s *o = g_unk029dcd34->vertex_ptr;                                  \
+    o->u = (pu);                                                               \
+    o->v = (pv);                                                               \
+  }
+
+#define MARKER_VTX(ex, ey, ez)                                                 \
+  {                                                                            \
+    f32 py = (ey);                                                             \
+    f32 pz = e->z;                                                             \
+    pz += (ez);                                                                \
+    g_unk029dcd34->vertex_ptr->x = (ex);                                       \
+    g_unk029dcd34->vertex_ptr->y = py;                                         \
+    g_unk029dcd34->vertex_ptr->z = pz;                                         \
+    g_unk029dcd34->vertex_ptr++;                                               \
+    g_unk029dcd38++;                                                           \
+  }
+
+// Draws each queued marker (see FUN_0071ddc0) as a rotated flat square, then
+// empties the queue.
+// STUB: LEGOBATMAN 0x0071de90
+void FUN_0071de90(i32 material) {
+  struct M {
+    f32 x, y, z, r;
+    i16 a;
+    u16 b;
+    i16 c;
+    u16 d;
+  };
+  for (i32 i = 0; i < g_unk029f19d4; i++) {
+    M *e = &((M *)g_unk029f1880)[i];
+    f32 s = e->r;
+    i32 alpha = e->a;
+    f32 n = -s;
+    f32 v[12];
+    f32 m[16];
+    v[0] = n;
+    v[1] = 0.0f;
+    v[2] = n;
+    v[6] = s;
+    v[7] = 0.0f;
+    v[8] = n;
+    v[3] = s;
+    v[4] = 0.0f;
+    v[5] = s;
+    v[9] = n;
+    v[10] = 0.0f;
+    v[11] = s;
+    NuMtxSetRotationY(m, e->c);
+    if (((M *)g_unk029f1880)[i].d != 0) {
+      NuMtxRotateZ(m, (i16)((M *)g_unk029f1880)[i].d);
+    }
+    if (((M *)g_unk029f1880)[i].b != 0) {
+      NuMtxRotateX(m, (i16)((M *)g_unk029f1880)[i].b);
+    }
+    NuVecMtxRotate(&v[0], &v[0], m);
+    NuVecMtxRotate(&v[6], &v[6], m);
+    NuVecMtxRotate(&v[3], &v[3], m);
+    NuVecMtxRotate(&v[9], &v[9], m);
+    FUN_006f5cc0(12, 7, (void *)material, 0);
+    u32 colour = alpha << 24;
+    FUN_006fda90(colour);
+    MARKER_UV(0.0f, 0.0f);
+    MARKER_VTX(e->x + v[0], v[1] + e->y, v[2]);
+    FUN_006fda90(colour);
+    MARKER_UV(1.0f, 0.0f);
+    MARKER_VTX(e->x + v[6], v[7] + e->y, v[8]);
+    FUN_006fda90(colour);
+    MARKER_UV(1.0f, 1.0f);
+    MARKER_VTX(e->x + v[3], v[4] + e->y, v[5]);
+    FUN_006fda90(colour);
+    MARKER_UV(0.0f, 0.0f);
+    MARKER_VTX(e->x + v[0], v[1] + e->y, v[2]);
+    FUN_006fda90(colour);
+    MARKER_UV(1.0f, 1.0f);
+    MARKER_VTX(e->x + v[3], v[4] + e->y, v[5]);
+    FUN_006fda90(colour);
+    MARKER_UV(0.0f, 1.0f);
+    MARKER_VTX(e->x + v[9], v[10] + e->y, v[11]);
+    FUN_006ef240();
+  }
+  g_unk029f19d4 = 0;
+}
+
+// GLOBAL: LEGOBATMAN 0x02a10c20
+extern f32 g_unk02a10c20[9];
+// GLOBAL: LEGOBATMAN 0x008513fc
+extern f32 g_unk008513fc;
+extern "C" int NuVideoGetAspect(void);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern const f32 g_unk00859ad0[3];
+
+// The original takes `a` in eax and `acc` in edi (LTCG-style register
+// convention) so the stub only approximates the real signature.
+// STUB: LEGOBATMAN 0x0071e2d0
+u8 _AddCurvePoint(f32 *a, f32 *acc, u8 draw, f32 *c, f32 w, f32 h, i32 flag,
+                  f32 s, u32 colour, f32 v0, f32 v1, PrimVtx_s **out) {
+  f32 asp;
+  switch (NuVideoGetAspect()) {
+  case 1:
+    asp = g_unk00859ad0[2];
+    break;
+  case 2:
+    asp = g_unk00859ad0[1];
+    break;
+  default:
+    asp = g_unk00859ad0[0];
+    break;
+  }
+  f32 step = s * (1.0f / h);
+  f32 P[4] = {a[0], a[1], a[2], a[3]};
+  f32 Q[4] = {c[0], c[1], P[2], c[3]};
+  if (!(0.0f < a[2]) || !(0.0f < c[2]) || !(0.0f < s)) {
+    *acc += step;
+    return 0;
+  }
+  f32 d[3] = {Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]};
+  if (d[0] == 0.0f && d[1] == 0.0f && d[2] == 0.0f) {
+    *acc += step;
+    return 0;
+  }
+  NuVecNorm((nuvec_s *)d, (nuvec_s *)d);
+  f32 pv[4];
+  pv[0] = -d[1];
+  pv[1] = d[0] * asp;
+  pv[2] = 0.0f;
+  NuVecNorm((nuvec_s *)pv, (nuvec_s *)pv);
+  pv[3] = 1.0f;
+  f32 r0[2], r1[2];
+  r0[0] = r0[1] = NuFdiv(w, a[3]);
+  r1[0] = r1[1] = NuFdiv(w, c[3]);
+  if (flag) {
+    *acc += step;
+    r0[0] = r1[0];
+    r0[1] = r1[1];
+  }
+  f32 P0 = r0[0] * pv[0];
+  f32 Q0 = r1[0] * pv[0];
+  f32 P1 = r0[1] * pv[1];
+  f32 Q1 = r1[1] * pv[1];
+  P[0] = a[0] + P0;
+  P[1] = a[1] + P1;
+  P[2] = a[2];
+  Q[0] = a[0] - Q0;
+  Q[1] = a[1] - Q1;
+  Q[2] = a[2];
+  if (*out) {
+    (*out)->x = a[0];
+    (*out)->y = a[1];
+    (*out)->z = a[0] + 5.0f * pv[0] * P0;
+    (*out)->c = a[1] + 5.0f * pv[1] * P1;
+    *out += 1;
+  }
+  if (draw) {
+    f32 old = g_unk02a10c20[8];
+    f32 t = (v1 - (v0 - old)) / old;
+    if (t > 1.0f) {
+      t = 1.0f;
+    } else if (!(0.0f <= t)) {
+      return 0;
+    }
+    f32 *o = g_unk02a10c20;
+    P[0] = o[4] + (P[0] - o[4]) * t;
+    P[1] = o[5] + (P[1] - o[5]) * t;
+    P[2] = o[6] + (P[2] - o[6]) * t;
+    Q[0] = o[0] + (Q[0] - o[0]) * t;
+    Q[1] = o[1] + (Q[1] - o[1]) * t;
+    Q[2] = o[2] + (Q[2] - o[2]) * t;
+    f32 oldacc = o[3];
+    *acc = oldacc + (*acc - oldacc) * t;
+#define CV(px, py, pz, uu, vv)                                                 \
+  FUN_006fda90(colour);                                                        \
+  g_unk029dcd34->vertex_ptr->u = uu;                                           \
+  g_unk029dcd34->vertex_ptr->v = vv;                                           \
+  NuPrim2DAddXYZ(px, py, pz);
+    CV(o[4], o[5], o[6], 0.0f, oldacc)
+    CV(P[0], P[1], P[2], 0.0f, *acc)
+    CV(o[0], o[1], o[2], 1.0f, oldacc)
+    CV(o[0], o[1], o[2], 1.0f, oldacc)
+    CV(P[0], P[1], P[2], 0.0f, *acc)
+    CV(Q[0], Q[1], Q[2], 1.0f, *acc)
+#undef CV
+  }
+  g_unk02a10c20[4] = P[0];
+  g_unk02a10c20[5] = P[1];
+  g_unk02a10c20[6] = P[2];
+  g_unk02a10c20[7] = P[3];
+  g_unk02a10c20[0] = Q[0];
+  g_unk02a10c20[1] = Q[1];
+  g_unk02a10c20[2] = Q[2];
+  g_unk02a10c20[3] = *acc;
+  g_unk02a10c20[8] = s;
+  *acc += step;
+  if (g_unk008513fc < *acc && !flag) {
+    *acc -= 4.0f;
+    g_unk02a10c20[3] -= 4.0f;
+  }
+  return 1;
+}

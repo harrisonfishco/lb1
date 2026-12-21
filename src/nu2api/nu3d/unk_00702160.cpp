@@ -149,6 +149,60 @@ u8 FUN_007023a0(i32 *idx, u32 *mask) {
   return r;
 }
 
+// Blends two 3x4-byte colour sets by *t (each set: three RGB triples at byte
+// offsets 0, 4, 8, stored b,g,r) into three float vec3s, scaled to 0..1.
+// A set is only used when its flag byte is non-zero.
+// STUB: LEGOBATMAN 0x00702480
+void FUN_00702480(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
+                  f32 *o2) {
+  f32 w0 = (f32)((1.0f - *t) / 255.0);
+  f32 w1 = (f32)(*t / 255.0);
+  u8 a = *f1;
+  if (a) {
+    if (*f2) {
+      o0[2] = (f32)c1[0] * w0 + (f32)c2[0] * w1;
+      o0[1] = (f32)c1[1] * w0 + (f32)c2[1] * w1;
+      o0[0] = (f32)c1[2] * w0 + (f32)c2[2] * w1;
+      o1[2] = (f32)c1[4] * w0 + (f32)c2[4] * w1;
+      o1[1] = (f32)c1[5] * w0 + (f32)c2[5] * w1;
+      o1[0] = (f32)c1[6] * w0 + (f32)c2[6] * w1;
+      o2[2] = (f32)c1[8] * w0 + (f32)c2[8] * w1;
+      o2[1] = (f32)c1[9] * w0 + (f32)c2[9] * w1;
+      o2[0] = (f32)c1[10] * w0 + (f32)c2[10] * w1;
+    } else {
+      o0[2] = (f32)c1[0] * w0;
+      o0[1] = (f32)c1[1] * w0;
+      o0[0] = (f32)c1[2] * w0;
+      o1[2] = (f32)c1[4] * w0;
+      o1[1] = (f32)c1[5] * w0;
+      o1[0] = (f32)c1[6] * w0;
+      o2[2] = (f32)c1[8] * w0;
+      o2[1] = (f32)c1[9] * w0;
+      o2[0] = (f32)c1[10] * w0;
+    }
+  } else if (*f2) {
+    o0[2] = (f32)c2[0] * w1;
+    o0[1] = (f32)c2[1] * w1;
+    o0[0] = (f32)c2[2] * w1;
+    o1[2] = (f32)c2[4] * w1;
+    o1[1] = (f32)c2[5] * w1;
+    o1[0] = (f32)c2[6] * w1;
+    o2[2] = (f32)c2[8] * w1;
+    o2[1] = (f32)c2[9] * w1;
+    o2[0] = (f32)c2[10] * w1;
+  } else if (!a) {
+    o0[0] = 0.0f;
+    o0[1] = 0.0f;
+    o0[2] = 0.0f;
+    o1[0] = 0.0f;
+    o1[1] = 0.0f;
+    o1[2] = 0.0f;
+    o2[0] = 0.0f;
+    o2[1] = 0.0f;
+    o2[2] = 0.0f;
+  }
+}
+
 // STUB: LEGOBATMAN 0x007027a0
 u8 FUN_007027a0(u32 *face, u8 *mask) {
   u32 f = *face;
@@ -187,7 +241,60 @@ struct Unk702b80View {
   u32 f8c;
   u32 f90;
   u32 f94;
+  u8 *f98;
 };
+
+// Byte-for-byte twin of FUN_00702480 (same code, different address).
+// STUB: LEGOBATMAN 0x00702860
+void FUN_00702860(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
+                  f32 *o2) {
+  f32 w0 = (f32)((1.0f - *t) / 255.0);
+  f32 w1 = (f32)(*t / 255.0);
+  u8 a = *f1;
+  if (a) {
+    if (*f2) {
+      o0[2] = (f32)c1[0] * w0 + (f32)c2[0] * w1;
+      o0[1] = (f32)c1[1] * w0 + (f32)c2[1] * w1;
+      o0[0] = (f32)c1[2] * w0 + (f32)c2[2] * w1;
+      o1[2] = (f32)c1[4] * w0 + (f32)c2[4] * w1;
+      o1[1] = (f32)c1[5] * w0 + (f32)c2[5] * w1;
+      o1[0] = (f32)c1[6] * w0 + (f32)c2[6] * w1;
+      o2[2] = (f32)c1[8] * w0 + (f32)c2[8] * w1;
+      o2[1] = (f32)c1[9] * w0 + (f32)c2[9] * w1;
+      o2[0] = (f32)c1[10] * w0 + (f32)c2[10] * w1;
+    } else {
+      o0[2] = (f32)c1[0] * w0;
+      o0[1] = (f32)c1[1] * w0;
+      o0[0] = (f32)c1[2] * w0;
+      o1[2] = (f32)c1[4] * w0;
+      o1[1] = (f32)c1[5] * w0;
+      o1[0] = (f32)c1[6] * w0;
+      o2[2] = (f32)c1[8] * w0;
+      o2[1] = (f32)c1[9] * w0;
+      o2[0] = (f32)c1[10] * w0;
+    }
+  } else if (*f2) {
+    o0[2] = (f32)c2[0] * w1;
+    o0[1] = (f32)c2[1] * w1;
+    o0[0] = (f32)c2[2] * w1;
+    o1[2] = (f32)c2[4] * w1;
+    o1[1] = (f32)c2[5] * w1;
+    o1[0] = (f32)c2[6] * w1;
+    o2[2] = (f32)c2[8] * w1;
+    o2[1] = (f32)c2[9] * w1;
+    o2[0] = (f32)c2[10] * w1;
+  } else if (!a) {
+    o0[0] = 0.0f;
+    o0[1] = 0.0f;
+    o0[2] = 0.0f;
+    o1[0] = 0.0f;
+    o1[1] = 0.0f;
+    o1[2] = 0.0f;
+    o2[0] = 0.0f;
+    o2[1] = 0.0f;
+    o2[2] = 0.0f;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00702b80
 bool FUN_00702b80(Unk702b80View *a, f32 *v) {
@@ -202,7 +309,7 @@ bool FUN_00702b80(Unk702b80View *a, f32 *v) {
 }
 
 // STUB: LEGOBATMAN 0x00702d90
-i32 FUN_00702d90(f32 *p) {
+i32 FUN_00702d90(f32 *p, u32) {
   if (g_unk008510a4 > p[0]) {
     if (g_unk008510a4 > p[2]) {
       if (g_unk008510a4 > p[1]) {
@@ -225,6 +332,63 @@ i32 FUN_00702d90(f32 *p) {
     return 3;
   }
   return 7;
+}
+
+void FUN_00702c60(Unk702b80View *o, f32 *pos, f32 *out);
+
+static __forceinline void Unk702e00Lerp9(f32 *d, f32 *a, f32 *b, f32 wa,
+                                         f32 wb) {
+  d[0] = a[0] * wa + b[0] * wb;
+  d[1] = a[1] * wa + b[1] * wb;
+  d[2] = a[2] * wa + b[2] * wb;
+  d[3] = a[3] * wa + b[3] * wb;
+  d[4] = a[4] * wa + b[4] * wb;
+  d[5] = a[5] * wa + b[5] * wb;
+  d[6] = a[6] * wa + b[6] * wb;
+  d[7] = a[7] * wa + b[7] * wb;
+  d[8] = a[8] * wa + b[8] * wb;
+}
+
+// Trilinear sample of a lighting grid: transforms the point into grid space,
+// picks the 8 surrounding 16-byte cells (three colour triples + a mask each),
+// blends the cell pairs along x, then along z, then along y, into out[9].
+// STUB: LEGOBATMAN 0x00702e00
+void FUN_00702e00(char *a, f32 *pos, f32 *out) {
+  Unk702b80View *o = (Unk702b80View *)a;
+  f32 v[3];
+  FUN_00702c60(o, pos, v);
+  v[0] *= o->f80;
+  v[1] *= o->f84;
+  v[2] *= o->f88;
+  u32 idx = (((u32)v[0] * o->f90 + (u32)v[1]) * o->f94) + (u32)v[2];
+  f32 fr[3];
+  fr[0] = v[0] - (f32)(i32)v[0];
+  fr[1] = v[1] - (f32)(i32)v[1];
+  fr[2] = v[2] - (f32)(i32)v[2];
+  i32 k = FUN_00702d90(fr, idx);
+  u8 *t[8];
+  u8 *base = o->f98;
+  t[0] = base + idx * 16;
+  t[1] = base + (idx + o->f90 * o->f94) * 16;
+  t[2] = t[0] + 16;
+  t[3] = t[1] + 16;
+  t[4] = base + (idx + o->f94) * 16;
+  t[5] = base + (idx + (o->f90 + 1) * o->f94) * 16;
+  t[6] = t[4] + 16;
+  t[7] = t[5] + 16;
+  u8 bits = FUN_007023a0(&k, (u32 *)(t[k] + 12));
+  u8 f0 = bits & 1, f1 = bits & 2, f2 = bits & 4, f3 = bits & 8;
+  u8 f4 = bits & 0x10, f5 = bits & 0x20, f6 = bits & 0x40, f7 = bits & 0x80;
+  f32 A[9], B[9], C[9], D[9];
+  FUN_00702480(t[0], t[1], &fr[0], &f0, &f1, A, A + 3, A + 6);
+  FUN_00702480(t[2], t[3], &fr[0], &f2, &f3, B, B + 3, B + 6);
+  f64 w = 1.0f - fr[2];
+  f32 E[9];
+  Unk702e00Lerp9(E, A, B, (f32)w, fr[2]);
+  FUN_00702480(t[4], t[5], &fr[0], &f4, &f5, C, C + 3, C + 6);
+  FUN_00702480(t[6], t[7], &fr[0], &f6, &f7, D, D + 3, D + 6);
+  Unk702e00Lerp9(C, C, D, (f32)w, fr[2]);
+  Unk702e00Lerp9(out, E, C, 1.0f - fr[1], fr[1]);
 }
 
 struct nuvec_s;

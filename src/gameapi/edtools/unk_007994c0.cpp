@@ -370,7 +370,35 @@ struct SpecialObject {
   void SetCollision(i32 enabled);
   f32 GetRadius() const;
   void Render(numtx_s *matrix) const;
+  void *GetMtl(i32 index);
+  void SetVisibility(i32 visible);
+  void GetMtxCopy(numtx_s *out);
+  void SetMtx(numtx_s *matrix);
+  void SetDrawMtx(numtx_s *matrix);
+  void SetDrawPos(nuvec_s *position);
+  void GetDrawMtxCopy(numtx_s *out);
+  void GetPosCopy(nuvec_s *out);
+  void GetDrawPosCopy(nuvec_s *out);
 };
+
+void *NuSpecialGetMtl(nuhspecial_s *sp, i32 index);
+extern "C" void _NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
+numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+void NuSpecialSetMtx(nuhspecial_s *sp, numtx_s *matrix);
+void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *matrix);
+void NuSpecialSetDrawPos(nuhspecial_s *sp, nuvec_s *position);
+nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+
+// FUNCTION: LEGOBATMAN 0x00799e30
+void *SpecialObject::GetMtl(i32 index) {
+  return NuSpecialGetMtl(&special, index);
+}
+
+// FUNCTION: LEGOBATMAN 0x00799e60
+void SpecialObject::SetVisibility(i32 visible) {
+  _NuSpecialSetVisibility(&special, visible);
+}
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 void NuSpecialGetRadius(nuhspecial_s *sp, NUVEC *centre, f32 *radius);
@@ -398,6 +426,41 @@ f32 SpecialObject::GetRadius() const {
     NuSpecialGetRadius(sp, (NUVEC *)centre, &radius);
   }
   return radius;
+}
+
+// FUNCTION: LEGOBATMAN 0x00799f00
+void SpecialObject::GetMtxCopy(numtx_s *out) {
+  *out = *NuSpecialGetMtx(&special);
+}
+
+// FUNCTION: LEGOBATMAN 0x00799f20
+void SpecialObject::SetMtx(numtx_s *matrix) {
+  NuSpecialSetMtx(&special, matrix);
+}
+
+// FUNCTION: LEGOBATMAN 0x00799f40
+void SpecialObject::GetDrawMtxCopy(numtx_s *out) {
+  *out = *NuSpecialGetDrawMtx(&special);
+}
+
+// FUNCTION: LEGOBATMAN 0x00799f60
+void SpecialObject::SetDrawMtx(numtx_s *matrix) {
+  NuSpecialSetDrawMtx(&special, matrix);
+}
+
+// FUNCTION: LEGOBATMAN 0x00799f80
+void SpecialObject::GetPosCopy(nuvec_s *out) {
+  *out = *NuSpecialGetPos(&special);
+}
+
+// FUNCTION: LEGOBATMAN 0x00799fc0
+void SpecialObject::GetDrawPosCopy(nuvec_s *out) {
+  *out = *NuSpecialGetDrawPos(&special);
+}
+
+// FUNCTION: LEGOBATMAN 0x00799ff0
+void SpecialObject::SetDrawPos(nuvec_s *position) {
+  NuSpecialSetDrawPos(&special, position);
 }
 
 // FUNCTION: LEGOBATMAN 0x0079a010
@@ -443,6 +506,7 @@ public:
   void SetVisibility(i32 visible);
   void SetInitialTransform(const f32 *matrix);
   void SetCurrentTransform(const f32 *matrix);
+  void GetCurrentTransform(f32 *out);
   void SetInitialPosition(const EdVec4 &position);
   void SetCurrentPosition(const EdVec4 &position);
   void Render(const f32 *matrix) const;
@@ -462,6 +526,11 @@ void SceneInstance::SetInitialTransform(const f32 *matrix) {
 // FUNCTION: LEGOBATMAN 0x0079a0a0
 void SceneInstance::SetCurrentTransform(const f32 *matrix) {
   NuMtxCopyInline(current_transform.m, const_cast<f32 *>(matrix));
+}
+
+// FUNCTION: LEGOBATMAN 0x0079a080
+void SceneInstance::GetCurrentTransform(f32 *out) {
+  NuMtxCopyInline(out, current_transform.m);
 }
 
 // FUNCTION: LEGOBATMAN 0x0079a1f0
@@ -683,6 +752,7 @@ i32 EdOutputStream::SerialiseString(char **text, i32) {
   return SerialiseString(*text, 0);
 }
 
+i64 NuFileSeek(i32 file, i64 offset, i32 whence);
 i32 NuFileRead(i32 file, void *buffer, i32 size);
 i32 NuFileWrite(i32 file, void *data, i32 size);
 extern "C" void EdFileSwapEndianess16(void *value);
@@ -694,7 +764,13 @@ public:
   u32 unknown_20[0x5f];
   i32 file; // 0x19c
   virtual i32 SerialiseBuffer(void *data, i32 size, i32 count);
+  i64 Skip(i32 size, i32 count);
 };
+
+// FUNCTION: LEGOBATMAN 0x0079b240
+i64 EdFileInputStream::Skip(i32 size, i32 count) {
+  return NuFileSeek(file, (i64)(size * count), 1);
+}
 
 class EdFileOutputStream : public EdStream {
 public:
@@ -921,6 +997,48 @@ i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center,
   return 1;
 }
 
+// Editor classes with an empty virtual destructor (vtables 0x90ac70,
+// 0x86805c, 0x90aca8); only their scalar deleting destructors are in the exe.
+struct Unk0079c630Obj {
+  virtual ~Unk0079c630Obj() {}
+};
+struct Unk0079c680Obj {
+  virtual ~Unk0079c680Obj() {}
+};
+struct Unk0079c6f0Obj {
+  virtual ~Unk0079c6f0Obj() {}
+};
+struct Unk0079c750Obj {
+  virtual ~Unk0079c750Obj() {}
+};
+struct Unk0079c9b0Obj {
+  virtual ~Unk0079c9b0Obj() {}
+};
+struct Unk0079cde0Obj {
+  virtual ~Unk0079cde0Obj() {}
+};
+struct Unk0079ce60Obj {
+  virtual ~Unk0079ce60Obj() {}
+};
+
+// Constructing each class emits its vtable and with it the scalar deleting
+// destructor annotated below (no matched caller in this file yet).
+Unk0079c630Obj *Unk0079c630Make() { return new Unk0079c630Obj; }
+Unk0079c680Obj *Unk0079c680Make() { return new Unk0079c680Obj; }
+Unk0079c6f0Obj *Unk0079c6f0Make() { return new Unk0079c6f0Obj; }
+Unk0079c750Obj *Unk0079c750Make() { return new Unk0079c750Obj; }
+Unk0079c9b0Obj *Unk0079c9b0Make() { return new Unk0079c9b0Obj; }
+Unk0079cde0Obj *Unk0079cde0Make() { return new Unk0079cde0Obj; }
+Unk0079ce60Obj *Unk0079ce60Make() { return new Unk0079ce60Obj; }
+
+// SYNTHETIC: LEGOBATMAN 0x0079c630 Unk0079c630Obj::`scalar deleting destructor'
+
+// SYNTHETIC: LEGOBATMAN 0x0079c680 Unk0079c680Obj::`scalar deleting destructor'
+
+// SYNTHETIC: LEGOBATMAN 0x0079c6f0 Unk0079c6f0Obj::`scalar deleting destructor'
+
+// SYNTHETIC: LEGOBATMAN 0x0079c750 Unk0079c750Obj::`scalar deleting destructor'
+
 // TCS layout, from saga-pc editor/edlevelall.h
 
 // out-of-line copy of the virtual (saga-pc edlevelall.cpp: Placeable::GetName)
@@ -972,10 +1090,24 @@ struct SplinePointList {
   ~SplinePointList();
 };
 
-// STUB: LEGOBATMAN 0x0079c950
-void FUN_0079c950(f32 *dst) { NuMtxCopyInline(dst, g_unk00969630); }
+struct EdIdentityCopy {
+  void CopyIdentityA(f32 *dst);
+  void CopyIdentityB(f32 *dst);
+};
 
-void FUN_0079c970(f32 *dst) { NuMtxCopyInline(dst, g_unk00969630); }
+// FUNCTION: LEGOBATMAN 0x0079c950
+void EdIdentityCopy::CopyIdentityA(f32 *dst) {
+  NuMtxCopyInline(dst, g_unk00969630);
+}
+
+// FUNCTION: LEGOBATMAN 0x0079c970
+void EdIdentityCopy::CopyIdentityB(f32 *dst) {
+  NuMtxCopyInline(dst, g_unk00969630);
+}
+
+// SYNTHETIC: LEGOBATMAN 0x0079c990 PlaceableDtorView::`scalar deleting destructor'
+
+// SYNTHETIC: LEGOBATMAN 0x0079c9b0 Unk0079c9b0Obj::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x0079c9e0
 SplinePointList::~SplinePointList() {
@@ -1048,13 +1180,44 @@ EdPlaceableDerived::EdPlaceableDerived() {
   unknown_34 = 0;
 }
 
+// Translation matrix: identity with the position in the last row (matrix in
+// eax, position in ecx).
+// STUB: LEGOBATMAN 0x0079cb40
+static void EdTranslationMatrix(f32 *m, nuvec_s *position) {
+  m[0] = 1.0f;
+  m[1] = 0.0f;
+  m[2] = 0.0f;
+  m[3] = 0.0f;
+  m[4] = 0.0f;
+  m[6] = 0.0f;
+  m[7] = 0.0f;
+  m[5] = 1.0f;
+  m[8] = 0.0f;
+  m[9] = 0.0f;
+  m[11] = 0.0f;
+  m[10] = 1.0f;
+  f32 y = position->y;
+  f32 z = position->z;
+  m[12] = position->x;
+  m[13] = y;
+  m[14] = z;
+  m[15] = 1.0f;
+}
+
+void EdTranslationMatrixUse(f32 *m, nuvec_s *position) {
+  EdTranslationMatrix(m, position);
+}
+
 // Two virtual transform getters of an editor placeable-like class: the
 // position vector lives at 0x40.
 struct EdPositionObject {
   u32 unknown_00[16];
   f32 position[3]; // 0x40
+  f32 position_w;  // 0x4c
   void GetTransformA(f32 *out);
   void GetTransformB(f32 *out);
+  void GetPositionA(EdVec4 *out);
+  void GetPositionB(EdVec4 *out);
 };
 
 // FUNCTION: LEGOBATMAN 0x0079cc00
@@ -1100,6 +1263,20 @@ void EdPositionObject::GetTransformB(f32 *out) {
   m[15] = 1.0f;
   NuMtxCopyInline(out, m);
 }
+
+// FUNCTION: LEGOBATMAN 0x0079cce0
+void EdPositionObject::GetPositionA(EdVec4 *out) {
+  EdCopyVec4(*out, *(EdVec4 *)position);
+}
+
+// FUNCTION: LEGOBATMAN 0x0079cd00
+void EdPositionObject::GetPositionB(EdVec4 *out) {
+  EdCopyVec4(*out, *(EdVec4 *)position);
+}
+
+// SYNTHETIC: LEGOBATMAN 0x0079cde0 Unk0079cde0Obj::`scalar deleting destructor'
+
+// SYNTHETIC: LEGOBATMAN 0x0079ce60 Unk0079ce60Obj::`scalar deleting destructor'
 
 // View-list item (size 0x20) and view (stack of items at 0x10, count 0x50).
 struct ViewLink {

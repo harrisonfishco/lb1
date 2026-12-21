@@ -263,6 +263,84 @@ void PC_EFFECT_SURFACE::RestoreResources() {
   }
 }
 
+struct Unk6e4dd0Tex {
+  PC_SURFACE_OBJ *a;
+  u16 w;
+  u16 h;
+  u16 f8;
+  u16 fmt;
+  u16 fc;
+  char pade[0x10 - 0xe];
+  i32 f10;
+  i32 f14;
+  i32 f18;
+  i32 f1c;
+  void *f20;
+  i32 f24;
+  PC_SURFACE_OBJ *b;
+  i32 f2c;
+  i32 f30;
+  i32 f34;
+};
+void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b,
+                  i32 format);
+// GLOBAL: LEGOBATMAN 0x009d1020
+extern u8 g_unk009d1020;
+// GLOBAL: LEGOBATMAN 0x00897c00
+extern i32 g_unk00897c00;
+// GLOBAL: LEGOBATMAN 0x029dcbb8
+extern i32 g_unk029dcbb8;
+// GLOBAL: LEGOBATMAN 0x008510f4
+extern const f32 g_unk008510f4;
+
+static __forceinline void Unk6e8810ReleaseTex(Unk6e4dd0Tex *t) {
+  f32 m = t->fmt != 1 ? g_unk008510f4 : 1.0f;
+  i32 sz = -(t->w * t->h) * 4;
+  g_unk029dcbb8 += (u32)(sz * m);
+  if (t->f2c == -1 && t->a != 0) {
+    t->a->methods->release(t->a);
+    t->a = 0;
+  }
+  if (t->b != 0) {
+    t->b->methods->release(t->b);
+    t->b = 0;
+  }
+  FUN_006e4eb0(t, t->w, t->h, t->fc, t->f18, t->f1c, t->f14);
+}
+
+struct Unk6e8810Obj {
+  char pad0[0xc];
+  Unk6e4dd0Tex *t0c;
+  Unk6e4dd0Tex *t10;
+  char pad14[0xc];
+  Unk6e4dd0Tex *slot[8];
+  void FUN_006e8810(i32, i32);
+};
+
+// FUNCTION: LEGOBATMAN 0x006e8810
+void Unk6e8810Obj::FUN_006e8810(i32, i32) {
+  i32 i;
+  if (g_unk009d1020 != 0) {
+    for (i = 0; i < g_unk00897c00; i++) {
+      if (slot[2 + i] != 0)
+        Unk6e8810ReleaseTex(slot[2 + i]);
+    }
+    if (slot[0] != 0)
+      Unk6e8810ReleaseTex(slot[0]);
+  } else {
+    for (i = 0; i < g_unk00897c00; i++) {
+      if (slot[i] != 0)
+        Unk6e8810ReleaseTex(slot[i]);
+    }
+    if (slot[2] != 0)
+      Unk6e8810ReleaseTex(slot[2]);
+  }
+  if (t0c != 0 && (void *)t0c != (void *)g_unk029dcc08)
+    Unk6e8810ReleaseTex(t0c);
+  if (t10 != 0 && (void *)t10 != (void *)g_unk029dcc08)
+    Unk6e8810ReleaseTex(t10);
+}
+
 // FUNCTION: LEGOBATMAN 0x006e8c80
 void __stdcall Unk_006e8c80(int, int) {}
 

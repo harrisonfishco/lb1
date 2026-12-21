@@ -777,3 +777,85 @@ void FUN_005ff920(char *name, VARIPTR *buffer, void **tex) {
     NuMtlUpdate(g_unk00aca5b0);
   }
 }
+
+struct Unk5ffa50Vtx {
+  f32 pos[3];
+  f32 nrm[3];
+  u32 col;
+  f32 u, v;
+};
+
+// GLOBAL: LEGOBATMAN 0x00962ab4
+extern f32 g_unk00962ab4;
+// GLOBAL: LEGOBATMAN 0x00962b70
+extern u32 g_unk00962b70;
+// GLOBAL: LEGOBATMAN 0x00aca634
+extern f32 g_unk00aca634;
+// GLOBAL: LEGOBATMAN 0x0086b110
+extern f32 g_unk0086b110;
+// GLOBAL: LEGOBATMAN 0x0086b114
+extern f32 g_unk0086b114;
+
+f32 NuVecMag(nuvec_s *v);
+void NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
+                          void *material);
+
+// STUB: LEGOBATMAN 0x005ffa50
+void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl) {
+  f32 m[16];
+  nuvec_s d;
+  u16 ax, az;
+  Unk5ffa50Vtx vtx[10];
+  f32 cl;
+
+  g_unk00aca634 = g_unk00962ab4 * 4.0;
+  g_unk00962b70 = 0xff505050;
+  if (mtl == 0) {
+    mtl = g_unk00aca5b0;
+  }
+  if (start == 0 || end == 0) {
+    return;
+  }
+  cl = scale > 1.0f ? 1.0f : scale;
+  if (!(cl > 0.0)) {
+    scale = 0.0f;
+  }
+  d.x = end->x - start->x;
+  d.y = end->y - start->y;
+  d.z = end->z - start->z;
+  f32 len = NuVecMag(&d) * scale;
+  f32 h = len / g_unk00aca634;
+  f32 k = g_unk00962ab4;
+  f32 nk = -k;
+  f32 n1 = g_unk0086b114;
+  f32 n0 = g_unk0086b110;
+  u32 col = g_unk00962b70;
+
+  // Square tube: four faces, corner normals on the diagonals, v = 0..4.
+#define UNK5FFA50_VTX(I, PX, PY, PZ, NX, NZ, TU, TV)                           \
+  vtx[I].pos[0] = PX;                                                          \
+  vtx[I].pos[1] = PY;                                                          \
+  vtx[I].pos[2] = PZ;                                                          \
+  vtx[I].nrm[0] = NX;                                                          \
+  vtx[I].nrm[1] = 0.0f;                                                        \
+  vtx[I].nrm[2] = NZ;                                                          \
+  vtx[I].col = col;                                                            \
+  vtx[I].u = TU;                                                               \
+  vtx[I].v = TV;
+  UNK5FFA50_VTX(0, nk, 0.0f, k, n1, n0, 0.0f, 0.0f)
+  UNK5FFA50_VTX(1, nk, len, k, n1, n0, h, 0.0f)
+  UNK5FFA50_VTX(2, k, 0.0f, k, n0, n0, 0.0f, 1.0f)
+  UNK5FFA50_VTX(3, k, len, k, n0, n0, h, 1.0f)
+  UNK5FFA50_VTX(4, k, 0.0f, nk, n0, n1, 0.0f, 2.0f)
+  UNK5FFA50_VTX(5, k, len, nk, n0, n1, h, 2.0f)
+  UNK5FFA50_VTX(6, nk, 0.0f, nk, n1, n1, 0.0f, 3.0f)
+  UNK5FFA50_VTX(7, nk, len, nk, n1, n1, h, 3.0f)
+  UNK5FFA50_VTX(8, nk, 0.0f, k, n1, n0, 0.0f, 4.0f)
+  UNK5FFA50_VTX(9, nk, len, k, n1, n0, h, 4.0f)
+#undef UNK5FFA50_VTX
+  FindAnglesZX(&d, &ax, &az);
+  NuMtxSetRotationZInline(m, az);
+  NuMtxRotateXInline(m, ax);
+  NuMtxTranslate((numtx_s *)m, start);
+  NuRndrTriStrip3dClip(vtx, 10, m, mtl);
+}

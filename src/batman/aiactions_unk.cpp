@@ -5407,9 +5407,24 @@ i32 Action_PartyCanBeUnderCover(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
+struct GIZMOBLOWUPTYPE_s {
+  u8 pad0[0x106];
+  i8 b106; // 0x106
+};
+
 struct GIZMOBLOWUP_s {
-  u8 pad0[0xa0];
-  u8 output_flags; // 0xa0, bit 0: already blown up
+  u8 pad0[0x58];
+  nuvec_s pos58; // 0x58
+  u8 pad64[0xa0 - 0x64];
+  union {
+    u8 output_flags; // 0xa0, bit 0: already blown up
+    u32 flags;       // 0xa0
+  };
+  u8 pada4[0xa8 - 0xa4];
+  u16 sa8; // 0xa8
+  u8 padaa[0xb0 - 0xaa];
+  GIZMOBLOWUPTYPE_s *type; // 0xb0
+  f32 fb4;                 // 0xb4
 };
 
 void GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage,
@@ -5736,6 +5751,264 @@ i32 Action_DropCurrentItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     PlayerItems_DropCurrentItem(obj, can_pickup_again, &vel);
   }
   return 1;
+}
+
+extern "C" void SuperCarry_Start(GameObject_s *obj, GIZMOBLOWUP_s *blowup,
+                                 i32 immediate);
+
+// GLOBAL: LEGOBATMAN 0x00960550
+extern i32 g_unk00960550;
+f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+extern f32 ai_moveradius;
+extern f32 g_unk009ca98c;
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
+void AISysGetPathPos2(AISYS_s *sys, nuvec_s *pos, AIPATHINFO *info,
+                      nuvec_s *out, struct AIPATHSET_s *path, i32 a);
+
+// FUNCTION: LEGOBATMAN 0x0046b400
+i32 Action_PickUpItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                      AIPACKET_s *packet, char **args, int argc, int flags,
+                      f32 time) {
+  f32 maxrange = 0.0f;
+  f32 best = g_unk00851344;
+  i32 release_blowup = 0;
+  i32 instant = 0;
+  i32 nearest = 0;
+  GIZMOBLOWUP_s *cands[4];
+  nuvec_s d;
+  if (packet == 0 || packet->pd0 == 0 || packet->pd0->obj == 0)
+    return 1;
+  GameObject_s *obj = packet->pd0->obj;
+  if (flags != 0) {
+    i32 ncand = 0;
+    for (i32 i = 0; i < argc; i++) {
+      char *s = NuStrIStr(args[i], "item=");
+      if (s != 0) {
+        if (ncand < 4) {
+          GIZMO_s *gizmo = GizmoFindByName(g_unk00960894->gizmoSys2b0c,
+                                           blowup_gizmotype_id, s + 5);
+          if (gizmo != 0) {
+            GIZMOBLOWUP_s *b = (GIZMOBLOWUP_s *)gizmo->object;
+            if ((b->sa8 & 4) && !(b->flags & 1) && (b->flags & 0x4000) &&
+                (b->flags & 0x800000) && !(b->flags & 0x20000000))
+              cands[ncand++] = b;
+          }
+        }
+      } else if ((s = NuStrIStr(args[i], "itemforce=")) != 0) {
+        if (ncand < 4) {
+          GIZMO_s *gizmo = GizmoFindByName(g_unk00960894->gizmoSys2b0c,
+                                           blowup_gizmotype_id, s + 10);
+          if (gizmo != 0) {
+            GIZMOBLOWUP_s *b = (GIZMOBLOWUP_s *)gizmo->object;
+            b->sa8 |= 4;
+            if ((b->sa8 & 4) && !(b->flags & 1) && (b->flags & 0x4000) &&
+                (b->flags & 0x800000) && !(b->flags & 0x20000000))
+              cands[ncand++] = b;
+          }
+        }
+      } else if (NuStrIStr(args[i], "nearest") != 0) {
+        nearest = 1;
+      } else if (NuStrICmp(args[i], "instant") == 0) {
+        instant = 1;
+      } else if (NuStrICmp(args[i], "release_blowup") == 0) {
+        release_blowup = 1;
+      } else if ((s = NuStrIStr(args[i], "maxrange=")) != 0) {
+        maxrange = AIParamToFloatEx(packet, process, s + 9);
+      } else {
+        packet->movement_param = AIParamToFloatEx(packet, process, args[i]);
+      }
+    }
+    GIZMOBLOWUP_s *blowup = 0;
+    if (nearest != 0) {
+      if (maxrange > 0.0f)
+        best = maxrange * maxrange;
+      for (i32 i = 0; i < WorldInfo_CurrentlyActive()->gizmo_blowup_count;
+           i++) {
+        GIZMOBLOWUP_s *b =
+            (GIZMOBLOWUP_s *)((u8 *)g_unk00960894->gizmo_blowups + i * 0x12c);
+        if ((b->flags & 0x800000) && b->type->b106 != -1) {
+          f32 dist =
+              NuVecXZDistSqr(&b->pos58, (nuvec_s *)((u8 *)obj + 0x80), &d);
+          if (dist < best) {
+            best = dist;
+            blowup = (GIZMOBLOWUP_s *)((u8 *)g_unk00960894->gizmo_blowups +
+                                       i * 0x12c);
+          }
+        }
+      }
+    } else {
+      if (ncand != 0)
+        blowup = cands[qrand() / (0xffff / ncand + 1)];
+    }
+    if (blowup != 0) {
+      if (instant != 0) {
+        SuperCarry_Start(obj, blowup, 1);
+        return 1;
+      }
+      process->action_data_3 = blowup;
+      process->action_pos = blowup->pos58;
+      f32 h = GameShadow(0, &process->action_pos, g_unk009ca98c, -1);
+      if (h != 2000000.0 && process->action_pos.y < h)
+        process->action_pos.y = h;
+      AISysGetPathPos2(sys, &process->action_pos, &process->path_info,
+                       &process->action_pos, packet->path_set, 0xff);
+      packet->movement_param += blowup->fb4;
+    }
+  }
+  GIZMOBLOWUP_s *use = (GIZMOBLOWUP_s *)process->action_data_3;
+  if (use != 0 && !(use->flags & 1) && (use->flags & 0x4000) &&
+      (use->flags & 0x800000) && !(use->flags & 0x20000000)) {
+    AIMoveInstruction(packet, &process->action_pos, 0.0f, &process->path_info,
+                      1, 0.0f);
+    f32 dist = NuVecXZDistSqr(&packet->pos14c, &process->action_pos, 0);
+    f32 r = packet->movement_param + ai_moveradius;
+    if (dist < r * r) {
+      SuperCarry_Start(obj, use, 0);
+      if (release_blowup != 0) {
+        if (*(i8 *)((u8 *)obj + 0x9db) == g_unk00960550 &&
+            *((u8 *)obj + 0x9d9) == 0 && *(void **)((u8 *)obj + 0x9bc) == use)
+          *(u32 *)((u8 *)obj + 0x9e4) |= 0x8000000;
+      }
+    } else {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+// GLOBAL: LEGOBATMAN 0x00961394
+extern i32 ledge_gizmotype_id;
+// GLOBAL: LEGOBATMAN 0x00ab0804
+extern u32 g_unk00ab0804;
+// GLOBAL: LEGOBATMAN 0x0095f73c
+extern u32 g_unk0095f73c;
+i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
+                 i32 e, i32 f);
+void FUN_005e1230(void *o, i32 hit, f32 *pos, i32 v);
+i32 StartBigJump(GameObject_s *obj, nuvec_s *dest, i32 mode, f32 height_scale,
+                 f32 speed_scale, i32 anim, i32 flags);
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
+f32 NuFdiv(f32 a, f32 b);
+
+// STUB: LEGOBATMAN 0x0046ad50
+i32 Action_UseLedge(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                    AIPACKET_s *packet, char **args, int argc, int flags,
+                    f32 time) {
+  nuvec_s pos;
+  i32 snapto = 0;
+  AILOCATOR_s *locator = 0;
+  u8 *ledge;
+  i32 out;
+  if (packet == 0 || packet->pd0 == 0 || packet->pd0->obj == 0)
+    return 1;
+  GameObject_s *obj = packet->pd0->obj;
+  if (flags != 0) {
+    process->action_data_4 = 1.25f;
+    ledge = 0;
+    process->action_data_5 = 0.25f;
+    for (i32 i = 0; i < argc; i++) {
+      if (NuStrICmp(args[i], "FALSE") == 0) {
+        if (*((u8 *)obj + 0x1420) == 6)
+          GameObjectSetCanUse(obj, 0, 0, 0, 0.0f);
+        return 1;
+      }
+      char *s = NuStrIStr(args[i], "name=");
+      if (s != 0) {
+        GIZMO_s *gizmo = GizmoFindByName(g_unk00960894->gizmoSys2b0c,
+                                         ledge_gizmotype_id, s + 5);
+        if (gizmo != 0 && gizmo->object != 0) {
+          ledge = (u8 *)(process->action_data_3 = gizmo->object);
+        }
+      } else if ((s = NuStrIStr(args[i], "locator=")) != 0) {
+        locator = AIPathFindLocator(sys, s + 8);
+      } else if ((s = NuStrIStr(args[i], "jump_time=")) != 0) {
+        process->action_data_4 = AIParamToFloat(process, s + 10);
+      } else if ((s = NuStrIStr(args[i], "height_factor=")) != 0) {
+        process->action_data_5 = AIParamToFloat(process, s + 14);
+      } else if (NuStrICmp(args[i], "snapto") == 0) {
+        snapto = 1;
+      }
+    }
+    if (ledge != 0) {
+      if (snapto != 0) {
+        pos = *(nuvec_s *)(ledge + 8);
+        i32 hit = FUN_005e09e0(obj, g_unk00960894, (f32 *)&pos, 0, 0, &out, 0,
+                               0, (i32)ledge);
+        if (hit != 0)
+          FUN_005e1230(obj, hit, (f32 *)&pos, out);
+        GameObjectSetCanUse(obj, (void *)hit, 6, 0, 1.0f);
+        return 1;
+      }
+      if (locator != 0) {
+        process->path_info = *(AIPATHINFO *)((u8 *)locator + 0x20);
+        process->action_pos = *(nuvec_s *)((u8 *)locator + 0x10);
+      } else {
+        process->action_pos = *(nuvec_s *)(ledge + 8);
+        f32 h = GameShadow(0, &process->action_pos, g_unk009ca98c, -1);
+        if (h != 2000000.0 && process->action_pos.y > h)
+          process->action_pos.y = h;
+        AISysGetPathPos2(sys, &process->action_pos, &process->path_info,
+                         &process->action_pos, packet->path_set, 0xff);
+      }
+    }
+  }
+  u8 *use = (u8 *)process->action_data_3;
+  if (use == 0)
+    return 0;
+  if ((*(u32 *)((u8 *)obj + 0x48c) & g_unk00ab0804) == 0) {
+    if (FreePlay == 0)
+      return 0;
+    process->action_timer -= time;
+    if (process->action_timer < 0.0f) {
+      process->action_timer = 0.5f;
+      *(u32 *)((u8 *)obj->p112c + 8) |= g_unk0095f73c;
+    }
+    return 0;
+  }
+  if (process->action_data_1 != 0) {
+    if (*((u8 *)obj + 0x9db) == 0x1f && *((u8 *)obj + 0x9d9) == 1)
+      return 0;
+    pos = *(nuvec_s *)((u8 *)obj + 0x80);
+    i32 hit = FUN_005e09e0(obj, g_unk00960894, (f32 *)&pos, 0, 0, &out, 0, 0,
+                           (i32)use);
+    if (hit != 0)
+      FUN_005e1230(obj, hit, (f32 *)&pos, out);
+    GameObjectSetCanUse(obj, (void *)hit, 6, 0, 1.0f);
+    process->action_data_1 = 0;
+    return 0;
+  }
+  if (*((u8 *)obj + 0x9db) == 0x5b && *(u8 **)((u8 *)obj + 0x9bc) == use) {
+    GameObjectSetCanUse(obj, use, 6, 0, 1.0f);
+    return 0;
+  }
+  AIMoveInstruction(packet, &process->action_pos, 0.0f, &process->path_info, 1,
+                    0.0f);
+  if (NuVecXZDistSqr(&packet->pos14c, &process->action_pos, 0) <
+      ai_moveradius) {
+    pos = *(nuvec_s *)(use + 8);
+    pos.y = pos.y - (*(f32 *)((u8 *)obj + 0x194) - *(f32 *)((u8 *)obj + 0x60));
+    StartBigJump(obj, &pos, 0, process->action_data_5, 1.0f, 0, 0);
+    if (*((u8 *)obj + 0x9db) == 0x1f) {
+      process->action_data_1 = 1;
+      u16 ang = *(u16 *)(use + 0x44);
+      ang += 0x8000;
+      *(i16 *)((u8 *)obj + 0x5a) = ang;
+      *(i16 *)((u8 *)obj + 0x58) = ang;
+      *(i16 *)((u8 *)obj + 0x246) = ang;
+      f32 dd = NuVecDist(&process->action_pos, &pos, 0);
+      if (process->action_data_4 > 0.0f) {
+        f32 t = *(f32 *)(*(u8 **)(*(u8 **)((u8 *)obj + 0x54) + 0x24) + 0xb0) *
+                process->action_data_4;
+        f32 sp = NuFdiv(dd, t);
+        *(f32 *)((u8 *)obj + 0x998) = sp;
+        if (sp < 0.5f)
+          *(f32 *)((u8 *)obj + 0x998) = 0.5f;
+      }
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0046ba60
@@ -6253,6 +6526,103 @@ i32 Action_EndCameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
           ObstacleCamBlendOutTime = AIParamToFloat(process, s + 15);
       }
     }
+  }
+  return 1;
+}
+
+struct MINICAM_ADDSUBTITLE_s {
+  i16 id;        // 0x00
+  u8 r;          // 0x02
+  u8 g;          // 0x03
+  u8 b;          // 0x04
+  u8 a;          // 0x05
+  u8 align;      // 0x06, 0 centre, 1 top, 2 left, 4 bottom, 8 right
+  u8 flags;      // 0x07, 1/2: start/end times are relative
+  f32 start;     // 0x08
+  f32 end;       // 0x0c
+  f32 x;         // 0x10
+  f32 y;         // 0x14
+  f32 scale_x;   // 0x18
+  f32 scale_y;   // 0x1c
+  f32 fit_width; // 0x20
+  f32 fade_time; // 0x24
+};
+void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add);
+// GLOBAL: LEGOBATMAN 0x00963860
+extern const MINICAM_ADDSUBTITLE_s g_unk00963860;
+
+// FUNCTION: LEGOBATMAN 0x004678a0
+i32 Action_DynamicCameraCut_AddSubtitle(AISYS_s *sys,
+                                        AISCRIPTPROCESS_s *process,
+                                        AIPACKET_s *packet, char **args,
+                                        int argc, int flags, f32 time) {
+  if (flags != 0) {
+    MINICAM_ADDSUBTITLE_s sub = g_unk00963860;
+    for (i32 i = 0; i < argc; i++) {
+      char *s;
+      if ((s = NuStrIStr(args[i], "text_id=")) != 0) {
+        s += NuStrLen("text_id=");
+        sub.id = (i16)AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "r=")) != 0) {
+        s += NuStrLen("r=");
+        sub.r = (u8)AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "g=")) != 0) {
+        s += NuStrLen("g=");
+        sub.g = (u8)AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "b=")) != 0) {
+        s += NuStrLen("b=");
+        sub.b = (u8)AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "a=")) != 0) {
+        s += NuStrLen("a=");
+        sub.a = (u8)AIParamToFloat(process, s);
+      } else if (NuStrICmp(args[i], "align=CENTRE") == 0) {
+        sub.align = 0;
+      } else if (NuStrICmp(args[i], "align=TOP") == 0) {
+        sub.align = 1;
+      } else if (NuStrICmp(args[i], "align=LEFT") == 0) {
+        sub.align = 2;
+      } else if (NuStrICmp(args[i], "align=BOTTOM") == 0) {
+        sub.align = 4;
+      } else if (NuStrICmp(args[i], "align=RIGHT") == 0) {
+        sub.align = 8;
+      } else if ((s = NuStrIStr(args[i], "relative_start_time=")) != 0) {
+        s += NuStrLen("relative_start_time=");
+        sub.start = AIParamToFloat(process, s);
+        sub.flags |= 1;
+      } else if ((s = NuStrIStr(args[i], "start_time=")) != 0) {
+        s += NuStrLen("start_time=");
+        sub.start = AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "relative_end_time=")) != 0) {
+        s += NuStrLen("relative_end_time=");
+        sub.end = AIParamToFloat(process, s);
+        sub.flags |= 2;
+      } else if ((s = NuStrIStr(args[i], "end_time=")) != 0) {
+        s += NuStrLen("end_time=");
+        sub.end = AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "scale_x=")) != 0) {
+        s += NuStrLen("scale_x=");
+        sub.scale_x = AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "scale_y=")) != 0) {
+        s += NuStrLen("scale_y=");
+        sub.scale_y = AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "scale=")) != 0) {
+        s += NuStrLen("scale=");
+        sub.scale_y = sub.scale_x = AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "x=")) != 0) {
+        s += NuStrLen("x=");
+        sub.x = AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "y=")) != 0) {
+        s += NuStrLen("y=");
+        sub.y = AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "fit_width=")) != 0) {
+        s += NuStrLen("fit_width=");
+        sub.fit_width = AIParamToFloat(process, s);
+      } else if ((s = NuStrIStr(args[i], "fade_time=")) != 0) {
+        s += NuStrLen("fade_time=");
+        sub.fade_time = AIParamToFloat(process, s);
+      }
+    }
+    Minicam_AddSubtitle(&sub);
   }
   return 1;
 }

@@ -563,6 +563,116 @@ extern i16 g_unk00961920;
 // GLOBAL: LEGOBATMAN 0x00961714
 extern f32 g_unk00961714;
 
+struct Unk5e4080Obj {
+  char pad0[0x50];
+  void *model; // 0x50
+  char pad54[0x5a - 0x54];
+  u16 angle; // 0x5a
+  char pad5c[0x80 - 0x5c];
+  nuvec_s pos; // 0x80
+  char pad8c[0x1fc - 0x8c];
+  u32 flags; // 0x1fc
+  char pad200[0x3a4 - 0x200];
+  nuvec_s pos3a4; // 0x3a4
+  char pad3b0[0x958 - 0x3b0];
+  nuvec_s pos958; // 0x958
+  char pad964[0x9d0 - 0x964];
+  u16 anim; // 0x9d0
+  char pad9d2[0x9db - 0x9d2];
+  i8 b9db;
+  char pad9dc;
+  u8 b9dd;
+  char pad9de[0x112c - 0x9de];
+  ClimbInfo_s *info; // 0x112c
+  char pad1130[0x1440 - 0x1130];
+  nuvec_s vel; // 0x1440
+  char pad144c[0x1578 - 0x144c];
+  Unk5e4790Hit **surf; // 0x1578
+};
+
+f32 PushingTowardsAngle(u16 input_angle, u16 direction);
+float NuFmod(float a, float b);
+// GLOBAL: LEGOBATMAN 0x00a96028
+extern f32 g_unk00a96028;
+
+// STUB: LEGOBATMAN 0x005e4080
+i32 FUN_005e4080(Unk5e4080Obj *o, u16 input, f32 scale) {
+  f32 speed;
+  nuvec_s hit, d, e;
+  i32 i0, i1;
+  nuvec_s *from;
+  u32 bit7;
+  nuvec_s *verts;
+
+  NuFmod(g_unk00a96028, 0.5f);
+  if (o->anim != 0xffff &&
+      (o->anim == (u16)g_unk00961914 || o->anim == (u16)g_unk00961918 ||
+       o->anim == (u16)g_unk0096191c || o->anim == (u16)g_unk00961920 ||
+       o->anim == (u16)ClimbOverride) &&
+      ((Unk5e4790Anims *)o->model)->slots[(i16)o->anim] != 0 &&
+      (speed = AnimSpeedZ(o->model, (i16)o->anim), speed = NuFabs(speed),
+       speed != 0.0f)) {
+    if (Cheat_IsOn(&g_unk00936f10[g_unk00960b04]) && o->b9dd == 5)
+      speed = g_unk00961714 * speed;
+  } else {
+    speed = 0.5f;
+  }
+  bit7 = (o->flags >> 7) & 1;
+  if (bit7 == 0 && g_unk00960494 != -1 && o->b9db == g_unk00960494 &&
+      o->b9dd == 5)
+    from = &o->pos958;
+  else
+    from = &o->pos;
+  o->vel.x = NuSinApprox(o->angle) * speed;
+  o->vel.y = 0.0f;
+  o->vel.z = NuSinApprox(o->angle + 0x4000) * speed;
+  if (!(o->info->f28 > 0.0f))
+    return 1;
+  if (o->surf != 0) {
+    if (o->b9dd == 5 && bit7 == 0) {
+      FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
+      NuVecSub(&d, &hit, &o->pos);
+      NuVecScale(&d, &d, 3.0f);
+      NuVecAdd(&o->vel, &o->vel, &d);
+      NuVecSub(&e, &o->pos3a4, &o->pos958);
+      NuVecNorm(&e, &e);
+      NuVecScale(&e, &e, scale);
+      NuVecAdd(&o->vel, &o->vel, &e);
+      return bit7 + 1;
+    }
+    if (o->b9dd == 5 && bit7 != 0) {
+      FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
+      NuVecSub(&d, &hit, &o->pos);
+      NuVecScale(&d, &d, 3.0f);
+      NuVecAdd(&o->vel, &o->vel, &d);
+      verts = (*o->surf)->verts;
+      NuVecSub(&e, verts + i0, verts + i1);
+    } else {
+      FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
+      NuVecSub(&d, &hit, &o->pos);
+      NuVecScale(&d, &d, 3.0f);
+      NuVecAdd(&o->vel, &o->vel, &d);
+      verts = (*o->surf)->verts;
+      NuVecSub(&e, verts + i0, verts + i1);
+      {
+        f32 pa = PushingTowardsAngle(input, (u16)(o->angle + 0x4000));
+        o->vel.x = NuSinApprox(input) * pa * speed + o->vel.x;
+        o->vel.z = NuSinApprox(input + 0x4000) * pa * speed + o->vel.z;
+        o->vel.y = PushingTowardsAngle(input, o->angle) * speed + o->vel.y;
+      }
+      return 1;
+    }
+  }
+  {
+    u16 dir = (u16)(o->angle + 0x4000);
+    f32 pa = PushingTowardsAngle(input, dir);
+    o->vel.x = NuSinApprox(dir) * pa * speed + o->vel.x;
+    o->vel.z = NuSinApprox(dir + 0x4000) * pa * speed + o->vel.z;
+    o->vel.y = PushingTowardsAngle(input, o->angle) * speed + o->vel.y;
+  }
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x005e4790
 i32 Unk_ClimbVelocity_005e4790(Unk5e4790Obj *o) {
   f32 speed;

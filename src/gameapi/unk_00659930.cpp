@@ -384,3 +384,237 @@ int FUN_0065a0a0(Unk0065a0a0Obj *obj) {
   }
   return 0;
 }
+
+struct Unk65a100Entry {
+  f32 timer;      // 0x00
+  nuvec_s pos;    // 0x04
+  nuvec_s normal; // 0x10
+  i32 plat_id;    // 0x1c
+  void *obstacle; // 0x20
+  u16 angle;      // 0x24
+  char pad26[0x28 - 0x26];
+};
+struct Unk65a100Inner {
+  char pad0[0x13c];
+  u32 flags13c;
+};
+struct Unk65a100Part {
+  char pad0[0x24];
+  Unk65a100Inner *f24;
+};
+struct Unk65a100Obj {
+  char pad0[0x54];
+  Unk65a100Part *f54;
+  u16 pad58;
+  u16 f5a;
+  f32 f5c;
+  f32 f60;
+  f32 f64;
+  char pad68[0xa8 - 0x68];
+  f32 fa8;
+  char padac[0x17c - 0xac];
+  f32 f17c;
+  char pad180[0x188 - 0x180];
+  f32 f188;
+  char pad18c[0x1fc - 0x18c];
+  u32 f1fc;
+  char pad200[0x24c - 0x200];
+  i8 b24c;
+  u8 b24d;
+  char pad24e[0x98c - 0x24e];
+  f32 f98c;
+  char pad990[0x998 - 0x990];
+  f32 f998;
+  char pad99c[0x9d0 - 0x99c];
+  u16 f9d0;
+  char pad9d2[0x9db - 0x9d2];
+  i8 b9db;
+  char pad9dc[0x1524 - 0x9dc];
+  f32 f1524;
+};
+struct Unk65a100Input {
+  char pad0[8];
+  u32 f8;
+};
+struct Unk65a100Msg {
+  char *text;
+  nuvec_s *position;
+  void *target;
+  f32 scale;
+  f32 target_scale;
+  u8 red;
+  u8 green;
+  u8 blue;
+  u8 alpha;
+  u32 flags;
+  u32 p1c, p20, p24, p28, p2c, p30, p34, p38, p3c, p40, p44, p48;
+  u8 b4c, b4d, b4e;
+  u8 b4f;
+};
+struct Unk65a100Obstacle {
+  char pad0[0x94];
+  u32 f94;
+};
+struct Unk65a100World {
+  char pad0[0x47b4];
+  void *obstacles;
+};
+
+// GLOBAL: LEGOBATMAN 0x009604b8
+extern i32 g_unk009604b8;
+// GLOBAL: LEGOBATMAN 0x009604bc
+extern i32 g_unk009604bc;
+// GLOBAL: LEGOBATMAN 0x00ad1d60
+extern Unk65a100Entry g_unk65a100_entries[];
+// GLOBAL: LEGOBATMAN 0x0094176c
+extern Unk659fb0Info *CInfo;
+// GLOBAL: LEGOBATMAN 0x0095f730
+extern u32 g_unk0095f730;
+// GLOBAL: LEGOBATMAN 0x009618ac
+extern u16 g_unk009618ac;
+// GLOBAL: LEGOBATMAN 0x00a9602c
+extern u32 g_unk00a9602c;
+// GLOBAL: LEGOBATMAN 0x00a96028
+extern f32 g_unk00a96028;
+// GLOBAL: LEGOBATMAN 0x00a95800
+extern char *g_unk00a95800;
+// GLOBAL: LEGOBATMAN 0x0095eb6c
+extern char *g_unk0095eb6c;
+// GLOBAL: LEGOBATMAN 0x00960c98
+extern Unk65a100Msg AddGameMsg_Default;
+// GLOBAL: LEGOBATMAN 0x00960694
+extern u8 g_unk00960694[][3];
+// GLOBAL: LEGOBATMAN 0x00ab06d4
+extern u32 g_unk00ab06d4;
+// GLOBAL: LEGOBATMAN 0x0086e968
+extern f32 g_unk0086e968;
+// GLOBAL: LEGOBATMAN 0x008510bc
+extern f32 g_unk008510bc;
+// GLOBAL: LEGOBATMAN 0x00851124
+extern f32 g_unk00851124;
+// GLOBAL: LEGOBATMAN 0x008510cc
+extern f32 g_unk008510cc;
+
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 c, f32 d, i32 e,
+                                    i32 f);
+extern "C" i32 NewRayCastGetImpactTerrainType(void);
+extern "C" void NewRayCastGetImpactNormal(nuvec_s *normal);
+extern "C" i32 TerrainPlatId(void);
+extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" i32 Players_BothActive();
+void *GizSpinner_Find(void *world, nuvec_s *position, i32 flag);
+void *GizObstacle_FindNearest(void *sys, nuvec_s *position, void *obj,
+                              f32 *dist, i32 mask);
+i32 FUN_005cfd10(char *obj);
+void *AddGameMsg(Unk65a100Msg *message);
+
+// STUB: LEGOBATMAN 0x0065a100
+i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
+  if (g_unk009604b8 == -1) {
+    return 0;
+  }
+  if (obj->b24c != 0 && obj->b24c != 1) {
+    return 0;
+  }
+  Unk65a100Entry *e = &g_unk65a100_entries[obj->b24c];
+  if (g_unk009604bc != -1 && obj->b9db == g_unk009604bc) {
+    e->timer = 0.0f;
+    return 0;
+  }
+  if (obj->b9db == g_unk009604b8) {
+    obj->f98c = obj->f98c + FRAMETIME;
+    if (obj->f998 <= obj->f98c) {
+      obj->b9db = (i8)0xff;
+    }
+    return 0;
+  }
+  if ((obj->f1fc & 0x80) == 0 || (obj->f54->f24->flags13c & 0x800000) == 0 ||
+      FUN_005cfd10((char *)obj) == 0 || (CInfo[obj->b9db].flags & 0x2000)) {
+    e->timer = 0.0f;
+    return 0;
+  }
+  if (e->timer > 0.0f) {
+    e->timer = e->timer - FRAMETIME;
+  }
+  if (obj->b24d != 0 && e->timer > 0.0f && (input->f8 & g_unk0095f730)) {
+    obj->b9db = (i8)g_unk009604b8;
+    obj->f98c = 0.0f;
+    obj->f998 = 1.0f;
+    obj->f9d0 = g_unk009618ac;
+    obj->f5a = e->angle + 0x8000;
+    return 1;
+  }
+  i32 both = Players_BothActive();
+  if (obj->b24d != 0 && (!both || (i32)(g_unk00a9602c & 1) == (i32)obj->b24c)) {
+    nuvec_s a;
+    nuvec_s b;
+    a.x = obj->f5c;
+    a.y = obj->f1524 * obj->fa8 + obj->f60 + (obj->f188 - obj->f17c) * 0.5;
+    a.z = obj->f64;
+    b.x = NuSinApprox(obj->f5a) * (f64)0.3f;
+    b.y = 0.0f;
+    b.z = NuSinApprox(obj->f5a + 0x4000) * (f64)0.3f;
+    if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, 0, 0x1f)) {
+      i32 type = NewRayCastGetImpactTerrainType();
+      if (type == 0x1e || type == 0x1f) {
+        void *prev = e->timer > 0.0f ? e->obstacle : 0;
+        f32 dist;
+        NuVecAdd(&e->pos, &a, &b);
+        if (!GizSpinner_Find(g_unk00960894, &e->pos, 1)) {
+          Unk65a100Obstacle *ob = (Unk65a100Obstacle *)GizObstacle_FindNearest(
+              ((Unk65a100World *)g_unk00960894)->obstacles, &e->pos, obj, &dist,
+              7);
+          e->obstacle = ob;
+          if (ob && (ob->f94 & g_unk00ab06d4) &&
+              FUN_00659cc0(obj, (Unk00659cc0Data *)ob, 0) &&
+              dist < g_unk0086e968) {
+            e->timer = g_unk008510bc;
+            if (e->obstacle == prev) {
+              e->timer = g_unk00851124;
+            }
+            e->plat_id = TerrainPlatId();
+            if (e->plat_id != -1) {
+              NewRayCastGetImpactNormal(&e->normal);
+              e->angle = NuAtan2D(e->normal.x, e->normal.z);
+            }
+          }
+        }
+      }
+    }
+  }
+  if (!(e->timer > 0.0f)) {
+    return 0;
+  }
+  f32 ratio;
+  if (e->timer > g_unk00851124) {
+    ratio = 1.0 - (e->timer - (f64)0.3f) / (f64)0.1f;
+  } else if (e->timer > (f64)0.1f) {
+    ratio = 1.0f;
+    goto show;
+  } else {
+    ratio = e->timer / (f64)0.1f;
+  }
+  if (!(ratio > 0.0f)) {
+    return 0;
+  }
+show:
+  Unk65a100Msg msg = AddGameMsg_Default;
+  msg.text = g_unk00a95800 ? g_unk00a95800 : g_unk0095eb6c;
+  msg.position = &e->pos;
+  msg.scale = g_unk008510cc;
+  msg.flags = 0x87;
+  msg.b4f = 4;
+  if (both) {
+    msg.b4f = ((obj->b24c ? 2 : 8) | 4);
+  }
+  msg.red = g_unk00960694[obj->b24c][0];
+  msg.green = g_unk00960694[obj->b24c][1];
+  msg.blue = g_unk00960694[obj->b24c][2];
+  u8 s = (u8)(i32)(NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, g_unk008510a4) *
+                                          2.0f * 65536.0)) *
+                       48.0 +
+                   80.0);
+  msg.alpha = (u8)(i32)(s * ratio);
+  AddGameMsg(&msg);
+  return 0;
+}

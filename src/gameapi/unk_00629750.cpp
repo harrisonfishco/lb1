@@ -151,6 +151,115 @@ static void GetObjPosRot(PosRotView *o, f32 *pos, i16 *rot) {
   }
 }
 
+extern "C" void NuMtxSetTranslation(void *m, void *v);
+extern "C" void NuMtxTranslate(void *m, void *v);
+extern "C" void NuMtxRotateY(void *m, i32 a);
+extern "C" void NuMtxMul(void *m, void *m0, void *m1);
+void EvalAnim(void *special, f32 frame, void *matrix, i32 flags);
+
+struct Unk629950Type {
+  char pad0[6];
+  i16 anim0;     // 0x06
+  u16 pad8;      // 0x08
+  i16 anim1;     // 0x0a
+  u16 pad0c;     // 0x0c
+  i16 anim2;     // 0x0e
+  u16 pad10;     // 0x10
+  i16 anim3;     // 0x12
+  u16 pad14;     // 0x14
+  i16 anim4;     // 0x16
+  char pad18[4]; // 0x18
+  f32 a[3];      // 0x1c
+  f32 b[3];      // 0x28
+  char pad34[0x8c - 0x34];
+};
+struct Unk629950World {
+  char pad0[0x2b04];
+  char *anims; // 0x2b04, 0x10 bytes each
+};
+
+#define DT (((Unk629950Type *)SecurityDoorTypes)[door->type])
+
+// FUNCTION: LEGOBATMAN 0x00629950
+static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
+                         f32 frame_b) {
+  nuvec_s pos;
+  nuvec_s v = {0.0f, 0.0f, 0.0f};
+  i16 rot;
+  char *m = (char *)door;
+  GetObjPosRot((PosRotView *)door, &pos.x, &rot);
+  if (DT.anim0 != -1) {
+    NuMtxSetTranslation(m, &v);
+    NuMtxRotateY(m, (u16)rot);
+    NuMtxTranslate(m, &pos);
+  }
+  {
+    i16 a = DT.anim3;
+    if (a != -1) {
+      EvalAnim(world->anims + (a << 4), frame_b, m + 0xc0, 0);
+      v.x = DT.b[0];
+      v.y = DT.b[1];
+      v.z = DT.b[2];
+      NuMtxTranslate(m + 0xc0, &v);
+      NuMtxRotateY(m + 0xc0, (u16)rot);
+      NuMtxTranslate(m + 0xc0, &pos);
+    }
+  }
+  {
+    i16 a = DT.anim4;
+    if (a != -1) {
+      EvalAnim(world->anims + (a << 4), frame_b, m + 0x100, 0);
+      v.x = -DT.b[0];
+      v.y = DT.b[1];
+      v.z = DT.b[2];
+      NuMtxTranslate(m + 0x100, &v);
+      NuMtxRotateY(m + 0x100, (u16)rot);
+      NuMtxTranslate(m + 0x100, &pos);
+    }
+  }
+  {
+    i16 a = DT.anim1;
+    if (a != -1) {
+      EvalAnim(world->anims + (a << 4), frame_a, m + 0x40, 0);
+      if (DT.anim3 != -1) {
+        v.x = DT.a[0] - DT.b[0];
+        v.y = DT.a[1] - DT.b[0];
+        v.z = DT.a[2] - DT.b[0];
+        NuMtxTranslate(m + 0x40, &v);
+        NuMtxMul(m + 0x40, m + 0x40, m + 0xc0);
+      } else {
+        v.x = DT.a[0];
+        v.y = DT.a[1];
+        v.z = DT.a[2];
+        NuMtxTranslate(m + 0x40, &v);
+        NuMtxRotateY(m + 0x40, (u16)rot);
+        NuMtxTranslate(m + 0x40, &pos);
+      }
+    }
+  }
+  {
+    i16 a = DT.anim2;
+    if (a != -1) {
+      EvalAnim(world->anims + (a << 4), frame_a, m + 0x80, 0);
+      if (DT.anim4 != -1) {
+        v.x = -DT.a[0] - -DT.b[0];
+        v.y = DT.a[1] - DT.b[1];
+        v.z = DT.a[2] - DT.b[2];
+        NuMtxTranslate(m + 0x80, &v);
+        NuMtxMul(m + 0x80, m + 0x80, m + 0x100);
+      } else {
+        v.x = -DT.a[0];
+        v.y = DT.a[1];
+        v.z = DT.a[2];
+        NuMtxTranslate(m + 0x80, &v);
+        NuMtxRotateY(m + 0x80, (u16)rot);
+        NuMtxTranslate(m + 0x80, &pos);
+      }
+    }
+  }
+}
+#undef DT
+
 // STUB: LEGOBATMAN 0x00629e10
 void SecurityDoor_CreatePlats(SECURITYDOOR *door) {
   i32 i = 0;
@@ -307,7 +416,6 @@ void NuVecAdd(void *out, void *a, void *b);
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(void *object, void *position, f32 probe_height, i32 a);
 void FindAnglesZX(void *normal, u16 *x_rotation, u16 *z_rotation);
-void FUN_00629950(char *o, char *world, f32 a, f32 b);
 void PlatInstRotate(i32 index, i32 rotate);
 void ResetMiniAnimPacket(void *packet, i32 animation);
 
@@ -336,7 +444,7 @@ void FUN_00629fa0(char *o) {
   *(i16 *)(o + 0x16e) = 0;
   *(u16 *)(o + 0x16c) = (*(u16 *)(o + 0x16c) & 0xffb3) | 3;
   *(f32 *)(o + 0x190) = 1.0f;
-  FUN_00629950(o, (char *)g_unk00960894, 1.0f, 1.0f);
+  FUN_00629950((SECURITYDOOR *)o, (Unk629950World *)g_unk00960894, 1.0f, 1.0f);
   pi = (i16 *)(o + 0x160);
   n = 5;
   do {

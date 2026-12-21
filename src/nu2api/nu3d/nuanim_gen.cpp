@@ -537,7 +537,37 @@ struct GlobalBufView {
   char pad0[8];
   f32 *animation_values;
 };
-void FUN_0070dd40(void *anim, f32 frame, f32 *values, i32 node,
+typedef struct ani3_playheader_s { // size 0x3c
+  i32 magic;                       // 0x00
+  u16 node_count;                  // 0x04
+  u16 key_count;                   // 0x06
+  u16 key_stride;                  // 0x08
+  u16 frame_count;                 // 0x0a
+  u16 curve_count;                 // 0x0c
+  u16 first_frame;                 // 0x0e
+  u8 end_frame;                    // 0x10
+  u8 constant_index;               // 0x11
+  u8 fixed_up;                     // 0x12
+  u8 format_flags;                 // 0x13
+  u16 next_block;                  // 0x14
+  u16 declared_end_frame;          // 0x16
+  u32 pad18;                       // 0x18
+  f32 minimum;                     // 0x1c
+  f32 scale;                       // 0x20
+  ANI3_SCALEMIN *scale_min;        // 0x24
+  i16 *constants;                  // 0x28
+  u16 *curve_types;                // 0x2c
+  u8 *keys;                        // 0x30
+  u8 *node_flags;                  // 0x34
+  void *extra_data;                // 0x38
+} ANI3_PLAYHEADER;
+
+extern "C" f32 NuFmax(f32 a, f32 b);
+f32 FUN_0070bd00(char *data, i32 quarter, i32 stride, f32 fraction,
+                 ANI3_SCALEMIN *scale_min);
+f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
+                 ANI3_SCALEMIN *scale_min);
+void FUN_0070dd40(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node,
                   char *curve_mask);
 
 // STUB: LEGOBATMAN 0x0070c110
@@ -562,13 +592,393 @@ void FUN_0070c110(unsigned char *data, int off, int idx, float *scale,
     *out1 = (lo + t2 * 0.015873015873015872 * r2) * scale[0] + scale[1];
   }
 }
-// write it here
+// GLOBAL: LEGOBATMAN 0x029f3e01
+extern u8 ForcePlayEndFrame;
+// GLOBAL: LEGOBATMAN 0x029f3e02
+extern u8 ForceEulerToQuat;
+// GLOBAL: LEGOBATMAN 0x00897c0c
+extern u8 CurveGroupMasks[];
+// GLOBAL: LEGOBATMAN 0x00897c10
+extern u8 KeyStructSizes[];
+
+i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
+                 i32 joint_count, i32 first_joint, void *object);
+
+// STUB: LEGOBATMAN 0x0070c860
+i32 FUN_0070c860(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
+                 i32 joint_count, i32 first_joint, void *object) {
+  i32 whole;
+  i32 quarter;
+  f32 fraction;
+  f32 *out;
+  u16 *curve_types;
+  u8 *keys;
+  u16 *constants;
+  ANI3_SCALEMIN *scale_min;
+  i32 stride;
+  i32 count;
+  i32 group;
+  i32 i;
+  u8 *node_flags;
+  u8 *end_flags;
+  u8 *joint_flags;
+  u8 flags;
+  u16 type;
+
+  if (ForceEulerToQuat != 0) {
+    return FUN_0070c240(anim, frame, buffer, joint_count, first_joint, object);
+  }
+  buffer->use_quaternions = 0;
+  node_flags = anim->node_flags;
+  if (anim->key_count == 1) {
+    frame = 0.0f;
+  } else {
+    f32 last_key;
+    frame -= (f32)(i32)anim->first_frame;
+    last_key = (f32)(anim->key_count - 1);
+    frame *= last_key;
+    frame /= anim->frame_count - 1;
+    frame = NuFmax(frame, 0.0f);
+    last_key = (f32)(anim->key_count - 1);
+    if (frame >= last_key) {
+      frame = last_key;
+    }
+  }
+  out = buffer->animation_values;
+  whole = (i32)frame;
+  curve_types = anim->curve_types;
+  scale_min = anim->scale_min;
+  fraction = frame - whole;
+  stride = anim->key_stride;
+  quarter = whole & 3;
+  constants = (u16 *)anim->constants - 16;
+  keys = anim->keys + whole / 4 * stride;
+  count = joint_count;
+  if (anim->node_count < count) {
+    count = anim->node_count;
+  }
+  joint_flags = buffer->joint_flags + first_joint;
+  end_flags = node_flags + first_joint;
+  for (; node_flags < end_flags; ++node_flags) {
+    flags = *node_flags;
+    for (group = 0; group < 3; ++group) {
+      if ((flags & CurveGroupMasks[group]) == 0) {
+        out += 4;
+        curve_types += 3;
+      } else {
+        for (i = 0; i < 3; ++i) {
+          type = *curve_types++;
+          if (type < 16) {
+            keys += 4;
+            ++scale_min;
+          }
+        }
+        out += 4;
+      }
+    }
+  }
+  end_flags += count;
+  for (; node_flags < end_flags; ++node_flags) {
+    flags = *node_flags;
+    *joint_flags++ = flags;
+    for (group = 0; group < 3; ++group) {
+      if ((flags & CurveGroupMasks[group]) == 0) {
+        if (group != 2) {
+          out[0] = out[1] = out[2] = 0.0f;
+        } else {
+          out[0] = out[1] = out[2] = 1.0f;
+        }
+        out += 4;
+        curve_types += 3;
+      } else {
+        for (i = 3; i != 0; --i) {
+          type = *curve_types++;
+          switch (type) {
+          case 6:
+            *out = FUN_0070bf70((char *)keys, quarter, stride, fraction,
+                                scale_min);
+            keys += 4;
+            ++scale_min;
+            break;
+          case 7:
+            *out = FUN_0070bd00((char *)keys, quarter, stride, fraction,
+                                scale_min);
+            keys += 8;
+            ++scale_min;
+            break;
+          default:
+            *out = (f32)constants[type] * anim->scale + anim->minimum;
+            break;
+          }
+          ++out;
+        }
+        ++out;
+      }
+    }
+  }
+  return 0;
+}
+
+i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
+                 f32 blend, i32 joint_count, i32 first_joint, f32 *root);
+int FUN_0073c990(f32 v);
+
+// STUB: LEGOBATMAN 0x0070d900
+i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
+                 f32 blend, i32 joint_count, i32 first_joint, f32 *root) {
+  f32 inverse_blend = 1.0f - blend;
+  i32 whole;
+  i32 quarter;
+  f32 fraction;
+  f32 *out;
+  u16 *curve_types;
+  u8 *keys;
+  u16 *constants;
+  ANI3_SCALEMIN *scale_min;
+  i32 stride;
+  i32 count;
+  i32 group;
+  i32 i;
+  u8 *node_flags;
+  u8 *end_flags;
+  u8 *joint_flags;
+  u8 flags;
+  u16 type;
+
+  if (buffer->use_quaternions != 0) {
+    return FUN_0070d1e0(anim, frame, buffer, blend, joint_count, first_joint,
+                        root);
+  }
+  node_flags = anim->node_flags;
+  frame -= (f32)(i32)anim->first_frame;
+  frame *= (f32)(anim->key_count - 1);
+  frame /= (f32)(anim->frame_count - 1);
+  frame = NuFmax(frame, 0.0f);
+  if (!((f32)anim->key_count > frame)) {
+    frame = (f32)(anim->key_count - 1);
+  }
+  out = buffer->animation_values;
+  whole = (i32)frame;
+  curve_types = anim->curve_types;
+  scale_min = anim->scale_min;
+  fraction = frame - whole;
+  stride = anim->key_stride;
+  quarter = whole & 3;
+  constants = (u16 *)anim->constants - 16;
+  keys = anim->keys + whole / 4 * stride;
+  count = joint_count;
+  if (anim->node_count < count) {
+    count = anim->node_count;
+  }
+  joint_flags = buffer->joint_flags + first_joint;
+  end_flags = node_flags + first_joint;
+  if (first_joint != 0) {
+    root = 0;
+  } else if (root != 0) {
+    root[0] = root[1] = root[2] = 0.0f;
+    root[4] = root[5] = root[6] = 0.0f;
+    root[8] = root[9] = root[10] = 1.0f;
+  }
+  for (; node_flags < end_flags; ++node_flags) {
+    flags = *node_flags;
+    for (group = 0; group < 3; ++group) {
+      if ((flags & CurveGroupMasks[group]) == 0) {
+        out += 4;
+        curve_types += 3;
+      } else {
+        for (i = 0; i < 3; ++i) {
+          type = *curve_types++;
+          if (type < 16) {
+            keys += KeyStructSizes[type];
+            ++scale_min;
+          }
+        }
+        out += 4;
+      }
+    }
+  }
+  end_flags += count;
+  for (; node_flags < end_flags; ++node_flags) {
+    flags = *node_flags;
+    *joint_flags++ |= flags;
+    for (group = 0; group < 3; ++group) {
+      if ((flags & CurveGroupMasks[group]) == 0) {
+        if (group != 2) {
+          out[0] *= inverse_blend;
+          out[1] *= inverse_blend;
+          out[2] *= inverse_blend;
+        } else {
+          out[0] = out[0] * inverse_blend + blend;
+          out[1] = out[1] * inverse_blend + blend;
+          out[2] = out[2] * inverse_blend + blend;
+        }
+        out += 4;
+        curve_types += 3;
+      } else {
+        for (i = 0; i < 3; ++i) {
+          f32 value;
+          f32 delta;
+          type = *curve_types++;
+          switch (type) {
+          case 6:
+            value = FUN_0070bf70((char *)keys, quarter, stride, fraction,
+                                 scale_min);
+            keys += 4;
+            ++scale_min;
+            break;
+          case 7:
+            value = FUN_0070bd00((char *)keys, quarter, stride, fraction,
+                                 scale_min);
+            keys += 8;
+            ++scale_min;
+            break;
+          default:
+            value = (f32)constants[type] * anim->scale + anim->minimum;
+            break;
+          }
+          if (root != 0) {
+            root[group * 4 + i] = value;
+          }
+          delta = value - *out;
+          if (group == 1 &&
+              (delta > 3.1415927410125732 || delta < -3.1415927410125732)) {
+            i32 angle =
+                FUN_0073c990(delta * 65536.0 / 6.2831854820251465) & 0xffff;
+            if (angle >= 0x8000) {
+              angle -= 0x10000;
+            }
+            delta = (f32)(angle * 9.58738019107841e-05);
+          }
+          *out = delta * blend + *out;
+          ++out;
+        }
+        ++out;
+      }
+    }
+    root = 0;
+  }
+  return 0;
+}
+
+// STUB: LEGOBATMAN 0x0070dd40
+void FUN_0070dd40(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node,
+                  char *curve_mask) {
+  i32 curve_count;
+  i32 n;
+  f32 fraction;
+  i32 stride;
+  i32 quarter;
+  i16 *constants;
+  u16 *curve_constants;
+  i32 whole_key;
+  u16 *types;
+  u8 *keys;
+  u8 *force_zero;
+  ANI3_SCALEMIN *scale_min;
+  u16 type;
+  i32 curve;
+
+  curve_count = anim->curve_count;
+  if (ForcePlayEndFrame != 0 && anim->end_frame != 0) {
+    frame = (f32)(anim->key_count + anim->end_frame - 4);
+  } else if (anim->key_count == 1) {
+    frame = 0.0f;
+  } else {
+    f32 last_key;
+    frame -= (f32)(i32)anim->first_frame;
+    last_key = (f32)(anim->key_count - 1);
+    frame *= last_key;
+    frame /= anim->frame_count - 1;
+    frame = NuFmax(frame, 0.0f);
+    last_key = (f32)(anim->key_count - 1);
+    if (frame >= last_key) {
+      frame = last_key;
+    }
+  }
+  whole_key = (i32)frame;
+  types = anim->curve_types;
+  force_zero = (u8 *)(types + anim->node_count * anim->curve_count);
+  stride = anim->key_stride;
+  fraction = frame - whole_key;
+  constants = anim->constants;
+  curve_constants = (u16 *)constants + anim->constant_index - 16;
+  scale_min = anim->scale_min;
+  quarter = whole_key & 3;
+  keys = anim->keys + whole_key / 4 * stride;
+  for (n = 0; n < node; ++n) {
+    for (curve = 0; curve < curve_count; ++curve) {
+      type = *types++;
+      ++force_zero;
+      if (type < 16) {
+        keys += KeyStructSizes[type];
+        ++scale_min;
+      }
+    }
+  }
+
+  for (curve = 0; curve < curve_count; ++curve, ++values, ++force_zero) {
+    f32 key_fraction;
+    type = *types++;
+    if (curve_mask != NULL) {
+      if (curve != *curve_mask) {
+        switch (type) {
+        case 6:
+          keys += 4;
+          ++scale_min;
+          break;
+        case 7:
+          keys += 8;
+          ++scale_min;
+          break;
+        case 8:
+        case 10:
+          keys += 4;
+          break;
+        }
+        continue;
+      }
+      ++curve_mask;
+    }
+
+    if ((*force_zero & 1) != 0) {
+      key_fraction = 0.0f;
+    } else {
+      key_fraction = fraction;
+    }
+    switch (type) {
+    case 6:
+      *values =
+          FUN_0070bf70((char *)keys, quarter, stride, key_fraction, scale_min);
+      keys += 4;
+      ++scale_min;
+      break;
+    case 7:
+      *values =
+          FUN_0070bd00((char *)keys, quarter, stride, key_fraction, scale_min);
+      keys += 8;
+      ++scale_min;
+      break;
+    case 8:
+      *values = (f32)constants[keys[quarter]];
+      keys += 4;
+      break;
+    case 10:
+      *(i32 *)values =
+          constants[keys[quarter] + 1] | (constants[keys[quarter]] << 16);
+      keys += 4;
+      break;
+    default:
+      *values = (f32)curve_constants[type] * anim->scale + anim->minimum;
+      break;
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x0070e060
 f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame,
                                        char *curve_mask) {
   f32 *values = ((GlobalBufView *)globalbuffer)->animation_values;
-  FUN_0070dd40(anim, frame - 1.0, values, node, curve_mask);
+  FUN_0070dd40((ANI3_PLAYHEADER *)anim, frame - 1.0, values, node, curve_mask);
   return values;
 }
 
@@ -866,7 +1276,7 @@ void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
   u32 flags = anim->node_flags[node];
   Unk0072d640Vals *values =
       (Unk0072d640Vals *)((GlobalBufView *)globalbuffer)->animation_values;
-  FUN_0070dd40(anim, frame - 1.0, (f32 *)values, node, 0);
+  FUN_0070dd40((ANI3_PLAYHEADER *)anim, frame - 1.0, (f32 *)values, node, 0);
   if (flags & 1) {
     angles.x = FUN_0073c990(values->rot[0] * 10430.3779296875);
     angles.y = FUN_0073c990(values->rot[1] * 10430.3779296875);

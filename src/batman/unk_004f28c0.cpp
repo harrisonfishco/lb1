@@ -321,6 +321,114 @@ finish:
   return 1;
 }
 
+struct GameObject_s;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00944024
+extern const f32 g_unk00944024;
+void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
+i32 NuAtan2D(f32 dx, f32 dy);
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
+              u32 flags, i32 probe, i32 context);
+
+#define S g_unk009cce50[index]
+#define SOBJ ((Unk004f3070Obj *)S.obj)
+
+// STUB: LEGOBATMAN 0x004f3370
+static void FUN_004f3370(u32 index) {
+  if (index >= 2) {
+    return;
+  }
+  if (S.obj == 0 || S.target == 0 || (SOBJ->flags & 2) == 0) {
+    return;
+  }
+  f32 t = FRAMETIME + S.f20;
+  S.f20 = t;
+  if (S.state == 2) {
+    if (*(u8 *)(S.target + 0x9db) != 0x54) {
+      S.state = 3;
+      S.f20 = 0.0f;
+      SOBJ->v1c = *(nuvec_s *)(g_unk0095f624 + 0x11c);
+      SOBJ->v1c.y = (f32)(SOBJ->v1c.y + g_unk00851088);
+      Unk004f3070Obj *p = SOBJ;
+      p->v1c.x = NuRandFloat() * 2.0f - g_unk00851088 + p->v1c.x;
+      return;
+    }
+    S.f28 -= FRAMETIME;
+    char *found = 0;
+    i32 i = 0;
+    f32 best = g_unk00851344;
+    if (g_unk00ab3648 > 0) {
+      do {
+        char *o = (char *)&OBJ(i);
+        if ((*(u32 *)(o + 0x1fc) & 0x1000) != 0 && *(u8 *)(o + 0x257) == 0 &&
+            *(u8 *)(o + 0x254) != 0 && *(u8 *)(o + 0x24c) == 0xff &&
+            (*(u8 *)(o + 0x1f8) & 1) != 0 &&
+            (*(u32 *)(o + 0x140c) & 0x80000000) == 0) {
+          f32 d =
+              NuVecDistSqr((nuvec_s *)(S.obj + 0x28), (nuvec_s *)(o + 0x80), 0);
+          if (d < best) {
+            if (d < g_unk00944024 && S.f28 > 0.0f) {
+              goto none;
+            }
+            if (*(u8 *)((char *)&OBJ(i) + 0x9db) != 0x5a) {
+              best = d;
+              found = (char *)&OBJ(i);
+            }
+          }
+        }
+        i++;
+      } while (i < g_unk00ab3648);
+    }
+    if (found != 0) {
+      SOBJ->v1c = *(nuvec_s *)(found + 0x5c);
+      Unk004f3070Obj *p = SOBJ;
+      p->v1c.y = p->f90 + p->v1c.y;
+      if (S.f28 < 0.0f) {
+        S.f28 = 1.0f;
+        if (ObjHitObj((GameObject_s *)S.target, (GameObject_s *)found, 0,
+                      0x40000, 0, 1) != 0) {
+          char *tg = S.target;
+          i32 a = NuAtan2D(*(f32 *)(tg + 0x5c) - *(f32 *)(found + 0x5c),
+                           *(f32 *)(tg + 0x64) - *(f32 *)(found + 0x64));
+          *(u16 *)(found + 0x246) = a;
+          *(u16 *)(found + 0x58) = a;
+          *(u16 *)(found + 0x5a) = a;
+        }
+      }
+      goto seek;
+    }
+  none:
+    if (best == g_unk00851ae8) {
+      SOBJ->v1c = *(nuvec_s *)(S.target + 0x5c);
+      Unk004f3070Obj *p = SOBJ;
+      p->v1c.y = p->f90 + p->v1c.y;
+    }
+    goto seek;
+  }
+  if (S.state == 3) {
+    if (*(u8 *)(S.target + 0x9db) == 0x54) {
+      S.state = 2;
+      S.f28 = g_unk00851120;
+      return;
+    }
+    if (!(t <= g_unk00851120)) {
+      S.state = 0;
+      S.target = 0;
+      SOBJ->flags &= 0xfffd;
+      SOBJ->flags &= 0xfffe;
+      SOBJ->flags |= 8;
+      return;
+    }
+  }
+seek:
+  SeekVec(&SOBJ->v28, &SOBJ->v28, &SOBJ->v1c, 1.0f);
+}
+
+void Unk_Caller_004f3370(u32 i) { FUN_004f3370(i); }
+#undef S
+#undef SOBJ
+
 // FUNCTION: LEGOBATMAN 0x004f4280
 i32 FUN_004f4280(char *obj) {
   if (g_unk009cceb4 != 0 && Cheat_IsOn(&g_unk00937280) == 0) {

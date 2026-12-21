@@ -566,6 +566,137 @@ i32 Player_HasInvincibility(void *object);
 void ObjHitObj(void *a, void *target, i32 damage, i32 b, i32 c, i32 context);
 void FUN_00636890(void *pos, i32 d, i32 type, i32 b, i32 e);
 
+// GLOBAL: LEGOBATMAN 0x00ab3648
+extern i32 g_unk00ab3648;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern char *g_unk00ab364c;
+// GLOBAL: LEGOBATMAN 0x009363bc
+extern i16 g_unk009363bc;
+// GLOBAL: LEGOBATMAN 0x009363c0
+extern i16 g_unk009363c0;
+// GLOBAL: LEGOBATMAN 0x00960ea4
+extern i32 g_unk00960ea4;
+// GLOBAL: LEGOBATMAN 0x00960ea8
+extern i32 g_unk00960ea8;
+// GLOBAL: LEGOBATMAN 0x00964fb4
+extern f32 g_unk00964fb4;
+extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                            f32 end_frame, i32 flag);
+void Player_ClearContext(GameObject_s *object, i32 mode);
+void SetWeaponIn(GameObject_s *object);
+void ResetAnimPacket(void *packet, i32 animation);
+void Unk_005d52f0(i32 id);
+i32 NuAtan2D(f32 dx, f32 dy);
+
+struct SMBit0View {
+  u32 bit0 : 1;
+};
+
+// STUB: LEGOBATMAN 0x0062f750
+void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
+  i32 i;
+  char *o;
+  char *move;
+  i32 phase;
+  i32 has2;
+  f32 dur;
+  i32 ph;
+  f32 zero;
+
+  if (a == 0 || b == 0 || idx < 0 || idx >= g_unk00acd804)
+    return;
+  for (i = 0; i < g_unk00ab3648; i++) {
+    o = g_unk00ab364c + i * 0x1648;
+    if ((*(u32 *)(o + 0x1fc) & 0x1000) && *(u8 *)(o + 0x257) == 0 &&
+        *(i8 *)(o + 0x9db) == g_unk0096052c && o != b &&
+        *(char **)(o + 0x9a8) == a)
+      return;
+  }
+  move = (char *)SpecialMoves + idx * 0x9c;
+  phase = idx != -1 ? *(i16 *)move : -1;
+  has2 = *(u32 *)((*(char ***)(*(char **)(a + 0x50) + 8))[phase] + 4) & 2;
+  if (has2) {
+    if (*(u8 *)(a + 0x1fc) & 0x80)
+      dur = g_unk00964fb4;
+    else
+      dur = *(f32 *)(move + 0x94);
+  } else {
+    if (flag)
+      dur = AnimDuration(*(i16 *)(a + 0x15b0), phase, 0.0f, 0.0f, 0);
+    else
+      dur = AnimDuration(*(i16 *)(a + 0x15b0), phase, 0.0f, 0.0f, 1);
+  }
+  if (dur == 0.0f)
+    return;
+  {
+    u8 c = *(u8 *)(a + 0x9da);
+    if (c < 0xff && *(u8 *)(a + 0x9df) == 1 && (*(u8 *)(a + 0x1fc) & 0x80))
+      ph = c + 1;
+    else
+      ph = 1;
+  }
+  *(u8 *)(a + 0x9db) = (u8)g_unk00960528;
+  *(u32 *)(a + 0x97c) = *(u32 *)(a + 0x80);
+  *(u8 *)(a + 0x9de) = (u8)idx;
+  *(u32 *)(a + 0x980) = *(u32 *)(a + 0x84);
+  *(char **)(a + 0x9a8) = b;
+  *(i16 *)(a + 0x9d0) = phase;
+  *(u32 *)(a + 0x984) = *(u32 *)(a + 0x88);
+  *(f32 *)(a + 0x994) = dur;
+  *(u32 *)(a + 0x9e4) &= 0xbfbff93f;
+  *(f32 *)(a + 0x998) = dur;
+  *(u8 *)(a + 0x9d8) = *(u8 *)(move + 0x98);
+  *(u8 *)(a + 0x9d6) = 0;
+  *(u8 *)(a + 0x9da) = (u8)ph;
+  *(f32 *)(a + 0x98c) = (f64)dur / FUN_0062f230(a);
+  ((SMBit0View *)(a + 0x1310))->bit0 =
+      (*(u32 *)(a + 0x130c) & 0x80000) || *(u8 *)(a + 0x131d) == 1 ? 1 : 0;
+  SetWeaponIn((GameObject_s *)a);
+  if (flag)
+    ResetAnimPacket(a + 8, -1);
+  if (*(u32 *)(*(char **)(*(char **)(a + 0x54) + 0x24) + 0x13c) & 0x800000) {
+    Unk_005d52f0(g_unk00960ea4);
+  } else {
+    i16 id = *(i16 *)(a + 0x15b0);
+    if (id == g_unk009363bc || id == g_unk009363c0)
+      Unk_005d52f0(g_unk00960ea8);
+  }
+  phase = -1;
+  if (idx != -1)
+    phase = *(i16 *)((char *)SpecialMoves + idx * 0x9c + 2);
+  if (has2) {
+    if (*(u8 *)(a + 0x1fc) & 0x80)
+      dur = g_unk00964fb4;
+    else
+      dur = *(f32 *)(move + 0x94);
+  } else {
+    u8 c = *(u8 *)(move + 0x9a);
+    if (c != 0xff)
+      dur = AnimDuration(*(i16 *)(b + 0x15b0), phase, 0.0f, (f32)c, 0);
+    else if (flag)
+      dur = AnimDuration(*(i16 *)(b + 0x15b0), phase, 0.0f, 0.0f, 0);
+    else
+      dur = AnimDuration(*(i16 *)(b + 0x15b0), phase, 0.0f, 0.0f, 1);
+  }
+  Player_ClearContext((GameObject_s *)b, 0);
+  *(u32 *)(b + 0x9e4) &= 0xffbffdff;
+  *(u8 *)(b + 0x9db) = (u8)g_unk0096052c;
+  *(u8 *)(b + 0x9de) = (u8)idx;
+  *(char **)(b + 0x9a8) = a;
+  *(i16 *)(b + 0x9d0) = phase;
+  *(u8 *)(b + 0x9da) = (u8)ph;
+  *(f32 *)(b + 0x98c) = (f64)dur / FUN_0062f230(b);
+  if (flag) {
+    i32 ang;
+    ResetAnimPacket(b + 8, -1);
+    ang = NuAtan2D(*(f32 *)(b + 0x5c) - *(f32 *)(a + 0x5c),
+                   *(f32 *)(b + 0x64) - *(f32 *)(a + 0x64));
+    *(i16 *)(a + 0x5a) = ang;
+    *(i16 *)(b + 0x5a) = (u32)ang + 0x8000;
+  }
+  FUN_0062f420(*(i8 *)(b + 0x9de), a, (f32 *)(b + 0x97c));
+}
+
 // STUB: LEGOBATMAN 0x0062fb60
 static void FUN_0062fb60(char *obj) {
   i32 m = *(char *)(obj + 0x9de);
@@ -795,4 +926,135 @@ void FUN_006302c0(char *obj, f32 *out) {
       out[1] = 0.0f;
     }
   }
+}
+
+f32 NuFmin(f32 a, f32 b);
+void PlayHurtSfx(GameObject_s *object);
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+
+// STUB: LEGOBATMAN 0x00630320
+void FUN_00630320(char *obj) {
+  f32 P, Q;
+  f32 Za = 0.0f, Zb = 0.0f;
+  i32 fA = 0, fB = 0, fC = 0, fD = 0;
+  char *other = *(char **)(obj + 0x9a8);
+  i32 idx;
+  char *move;
+  f32 Rx, Ry, Rz, Yv, dur, q;
+  nuvec_s W;
+  nuvec_s A = *(nuvec_s *)(other + 0x97c);
+  f32 *fp;
+  idx = *(i8 *)(obj + 0x9de);
+  if (idx >= 0 && idx < g_unk00acd804) {
+    P = *(f32 *)((char *)SpecialMoves + idx * 0x9c + 0x60);
+    Q = *(f32 *)((char *)SpecialMoves + idx * 0x9c + 0x64);
+  }
+  move = (char *)SpecialMoves + idx * 0x9c;
+  if (FUN_0062eed0((SMObjView2_s *)other))
+    FUN_0062f420(idx, other, (f32 *)(obj + 0x97c));
+  if (P != 0.0f || Q != 0.0f) {
+    fp = FUN_0062ef90((SMObj0062ef90 *)obj);
+    if (fp) {
+      Yv = *fp;
+      if (P != 0.0f && (f32) * (u8 *)(move + 0x78) <= Yv) {
+        Za = NuFmin(Yv, (f32) * (u8 *)(move + 0x79));
+        fA = 1;
+      }
+      if (Q != 0.0f && (f32) * (u8 *)(move + 0x7a) <= Yv) {
+        Zb = NuFmin(Yv, (f32) * (u8 *)(move + 0x7b));
+        fB = 1;
+      }
+      if (fA || fB) {
+        if (fA) {
+          dur = AnimDuration(*(i16 *)(obj + 0x15b0), *(i16 *)(obj + 0x3e),
+                             (f32) * (u8 *)(move + 0x78), Za, 0);
+          q = (f64)dur / FUN_0062f230(obj);
+          W.x = q * P;
+        } else {
+          W.x = 0.0f;
+        }
+        if (fB) {
+          dur = AnimDuration(*(i16 *)(obj + 0x15b0), *(i16 *)(obj + 0x3e),
+                             (f32) * (u8 *)(move + 0x7a), Zb, 0);
+          q = (f64)dur / FUN_0062f230(obj);
+          W.z = q * Q;
+        } else {
+          W.z = 0.0f;
+        }
+        W.y = 0.0f;
+        NuVecRotateY(&W, &W, *(u16 *)(other + 0x9ce));
+        A.x = *(f32 *)(other + 0x97c) - W.x;
+        A.z = *(f32 *)(other + 0x984) - W.z;
+      }
+    }
+  }
+  Rx = *(f32 *)(obj + 0x97c) + A.x;
+  Rz = *(f32 *)(obj + 0x984) + A.z;
+  if (*(i8 *)(other + 0x9db) == g_unk00960528 &&
+      *(char **)(other + 0x9a8) == obj)
+    Ry = *(f32 *)(other + 0x60);
+  else
+    Ry = *(f32 *)(obj + 0x60);
+  if (Ry == 2000000.0)
+    Ry = *(f32 *)(obj + 0x60);
+  idx = *(i8 *)(obj + 0x9de);
+  if (idx >= 0 && idx < g_unk00acd804) {
+    P = *(f32 *)((char *)SpecialMoves + idx * 0x9c + 0x68);
+    Q = *(f32 *)((char *)SpecialMoves + idx * 0x9c + 0x6c);
+  }
+  if (P != 0.0f || Q != 0.0f) {
+    fp = FUN_0062ef90((SMObj0062ef90 *)obj);
+    if (fp) {
+      Yv = *fp;
+      if (*(i16 *)(move + 0x8c) != -1) {
+        f32 t = (f32) * (i16 *)(move + 0x8e);
+        if (t > Yv && t < FRAMETIME + Yv)
+          PlayHurtSfx((GameObject_s *)obj);
+      }
+      if (P != 0.0f && (f32) * (u8 *)(move + 0x7c) < Yv) {
+        Za = NuFmin(Yv, (f32) * (u8 *)(move + 0x7d));
+        fC = 1;
+      }
+      if (Q != 0.0f && (f32) * (u8 *)(move + 0x7e) < Yv) {
+        Zb = NuFmin(Yv, (f32) * (u8 *)(move + 0x7f));
+        fD = 1;
+      }
+      if (fC || fD) {
+        if (fC) {
+          dur = AnimDuration(*(i16 *)(obj + 0x15b0), *(i16 *)(obj + 0x3e),
+                             (f32) * (u8 *)(move + 0x7c), Za, 0);
+          q = (f64)dur / FUN_0062f230(obj);
+          W.x = q * P;
+        } else {
+          W.x = 0.0f;
+        }
+        if (fD) {
+          dur = AnimDuration(*(i16 *)(obj + 0x15b0), *(i16 *)(obj + 0x3e),
+                             (f32) * (u8 *)(move + 0x7e), Zb, 0);
+          q = (f64)dur / FUN_0062f230(obj);
+          W.z = q * Q;
+        } else {
+          W.z = 0.0f;
+        }
+        W.y = 0.0f;
+        NuVecRotateY(&W, &W, *(u16 *)(other + 0x9ce));
+        Rx += W.x;
+        Rz += W.z;
+      }
+    }
+  }
+  {
+    f32 v = (Rx - *(f32 *)(obj + 0x5c)) * 10.0;
+    *(f32 *)(obj + 0x1440) = v;
+    *(f32 *)(obj + 0x68) = v;
+    v = (Ry - *(f32 *)(obj + 0x60)) * 10.0;
+    *(f32 *)(obj + 0x1444) = v;
+    *(f32 *)(obj + 0x6c) = v;
+    v = (Rz - *(f32 *)(obj + 0x64)) * 10.0;
+    *(f32 *)(obj + 0x1448) = v;
+    *(f32 *)(obj + 0x70) = v;
+  }
+  if (*(i8 *)(other + 0x9db) == g_unk00960528)
+    *(u16 *)(obj + 0x5a) = *(u16 *)(other + 0x5a) + 0x8000;
 }

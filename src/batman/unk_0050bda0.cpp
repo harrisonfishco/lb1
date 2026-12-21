@@ -44,6 +44,152 @@ extern char g_unk009cf3bc[];
 extern char g_unk009cf3cc;
 i32 NuRand(void *rand);
 
+struct Unk50c100Sp {
+  u32 d[3];
+};
+struct Unk50c100World {
+  char pad0[0x140];
+  void *scene; // 0x140
+  char pad144[0x2b0c - 0x144];
+  void *gizmo_sys; // 0x2b0c
+  char pad2b10[0x2bf8 - 0x2b10];
+  void *ai_sys; // 0x2bf8
+};
+struct Unk0050db90Tgt;
+struct Unk0050d450Area;
+struct WORLDINFO_s;
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+extern "C" void *memset(void *dst, int c, unsigned int n);
+i32 NuSpecialFind(void *scene, void *out, const char *name, i32 flags);
+i32 NuSpecialExistsFn(void *sp);
+Unk0050d450Area *AISysFindArea(void *sys, char *name);
+void *FUN_005cab70(void *world, const char *name);
+void *GizmoFindByName(void *sys, i32 type, char *name);
+Unk0050db90Tgt *CheckGizAIMessage(void *sys, const char *name, void *msg);
+extern Unk0050db90Tgt *g_unk009ca264;
+extern void *gizaimessagesys;
+// GLOBAL: LEGOBATMAN 0x009ceff8
+extern void *g_9ceff8;
+// GLOBAL: LEGOBATMAN 0x009ceffc
+extern Unk50c100Sp g_9ceffc[16];
+// GLOBAL: LEGOBATMAN 0x009cf0bc
+extern Unk50c100Sp g_9cf0bc[16];
+// GLOBAL: LEGOBATMAN 0x009cf17c
+extern Unk50c100Sp g_9cf17c[16];
+// GLOBAL: LEGOBATMAN 0x009cf23c
+extern Unk50c100Sp g_9cf23c[16];
+// GLOBAL: LEGOBATMAN 0x009cf2fc
+extern Unk50c100Sp g_9cf2fc[16];
+// GLOBAL: LEGOBATMAN 0x009cee10
+extern Unk50c100Sp g_9cee10;
+// GLOBAL: LEGOBATMAN 0x009cee1c
+extern Unk50c100Sp g_9cee1c;
+// GLOBAL: LEGOBATMAN 0x009ceefc
+extern Unk50c100Sp g_9ceefc;
+// GLOBAL: LEGOBATMAN 0x009cef08
+extern Unk50c100Sp g_9cef08;
+// GLOBAL: LEGOBATMAN 0x009cef60
+extern Unk50c100Sp g_9cef60;
+// GLOBAL: LEGOBATMAN 0x009cef6c
+extern Unk50c100Sp g_9cef6c;
+// GLOBAL: LEGOBATMAN 0x009cedbc
+extern Unk50c100Sp g_9cedbc;
+// GLOBAL: LEGOBATMAN 0x009cedc8
+extern Unk50c100Sp g_9cedc8;
+// GLOBAL: LEGOBATMAN 0x009cf3e0
+extern Unk50c100Sp g_9cf3e0;
+// GLOBAL: LEGOBATMAN 0x009cef40
+extern Unk50c100Sp g_9cef40;
+// GLOBAL: LEGOBATMAN 0x009cef1c
+extern Unk50c100Sp g_9cef1c[3];
+// GLOBAL: LEGOBATMAN 0x009cf3ec
+extern void *g_9cf3ec[3];
+// GLOBAL: LEGOBATMAN 0x009c9fc0
+extern void *g_9c9fc0;
+// GLOBAL: LEGOBATMAN 0x009c9fc4
+extern void *g_9c9fc4;
+// GLOBAL: LEGOBATMAN 0x009c9fc8
+extern void *g_9c9fc8;
+// GLOBAL: LEGOBATMAN 0x009cb33c
+extern i32 g_9cb33c;
+// GLOBAL: LEGOBATMAN 0x0093e144
+extern i32 g_93e144;
+// GLOBAL: LEGOBATMAN 0x009cedb8
+extern i32 g_9cedb8;
+
+// STUB: LEGOBATMAN 0x0050c100
+void SlumsB_Init(WORLDINFO_s *world_) {
+  Unk50c100World *world = (Unk50c100World *)world_;
+  char buf[16];
+  if (g_unk009ca264 == 0) {
+    g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "DiscoComplete", 0);
+  }
+  if (g_unk009ca264 != 0 && *(f32 *)((char *)g_unk009ca264 + 0x28) != 1.0f) {
+    memset(&g_9ceff8 + 0, 0, 0x3e8);
+  }
+  g_unk009cf3cc = 0;
+  do {
+    if (g_unk009cf3cc < 9)
+      sprintf(buf, "dot_off_0%d", g_unk009cf3cc + 1);
+    else
+      sprintf(buf, "dot_off_%d", g_unk009cf3cc + 1);
+    NuSpecialFind(world->scene, &g_9ceffc[g_unk009cf3cc], buf, 1);
+    if (g_unk009cf3cc < 9)
+      sprintf(buf, "dot_flash_0%d", g_unk009cf3cc + 1);
+    else
+      sprintf(buf, "dot_flash_%d", g_unk009cf3cc + 1);
+    NuSpecialFind(world->scene, &g_9cf0bc[g_unk009cf3cc], buf, 1);
+    if (g_unk009cf3cc < 9)
+      sprintf(buf, "dot_select_0%d", g_unk009cf3cc + 1);
+    else
+      sprintf(buf, "dot_select_%d", g_unk009cf3cc + 1);
+    NuSpecialFind(world->scene, &g_9cf17c[g_unk009cf3cc], buf, 1);
+    if (g_unk009cf3cc < 9)
+      sprintf(buf, "dot_finish_0%d", g_unk009cf3cc + 1);
+    else
+      sprintf(buf, "dot_finish_%d", g_unk009cf3cc + 1);
+    NuSpecialFind(world->scene, &g_9cf23c[g_unk009cf3cc], buf, 1);
+    if (g_unk009cf3cc < 9)
+      sprintf(buf, "dot_on_0%d", g_unk009cf3cc + 1);
+    else
+      sprintf(buf, "dot_on_%d", g_unk009cf3cc + 1);
+    NuSpecialFind(world->scene, &g_9cf2fc[g_unk009cf3cc], buf, 1);
+    if (!NuSpecialExistsFn(&g_9ceffc[g_unk009cf3cc]) ||
+        !NuSpecialExistsFn(&g_9cf0bc[g_unk009cf3cc]) ||
+        !NuSpecialExistsFn(&g_9cf17c[g_unk009cf3cc]) ||
+        !NuSpecialExistsFn(&g_9cf23c[g_unk009cf3cc])) {
+      break;
+    }
+    g_unk009cf3cc++;
+  } while (g_unk009cf3cc < 16);
+  g_9ceff8 = (void *)AISysFindArea(world->ai_sys, "DISCO");
+  NuSpecialFind(world->scene, &g_9cee10, "walllights1", 1);
+  NuSpecialFind(world->scene, &g_9cee1c, "walllights2", 1);
+  NuSpecialFind(world->scene, &g_9ceefc, "walllights1_disco", 1);
+  NuSpecialFind(world->scene, &g_9cef08, "walllights2_disco", 1);
+  NuSpecialFind(world->scene, &g_9cef60, "striplights1", 1);
+  NuSpecialFind(world->scene, &g_9cef6c, "striplights1b", 1);
+  NuSpecialFind(world->scene, &g_9cedbc, "discolight1", 1);
+  NuSpecialFind(world->scene, &g_9cedc8, "discolight2", 1);
+  NuSpecialFind(world->scene, &g_9cf3e0, "discorm_wall_on", 1);
+  NuSpecialFind(world->scene, &g_9cef40, "discorm_wall_off", 1);
+  g_9c9fc0 = FUN_005cab70(world, "build_discoball");
+  g_9c9fc4 = FUN_005cab70(world, "build_column1");
+  g_9c9fc8 = FUN_005cab70(world, "build_column2");
+  Unk50c100Sp *sp = g_9cef1c;
+  void **gz = g_9cf3ec;
+  i32 i = 1;
+  for (i32 n = 3; n != 0; n--, sp++, i++, gz++) {
+    sprintf(buf, "disco_on_spin%d", i + 2);
+    NuSpecialFind(world->scene, sp, buf, 1);
+    if (g_9cb33c == 0) {
+      sprintf(buf, "disco_off%d", i);
+      *gz = GizmoFindByName(world->gizmo_sys, g_93e144, buf);
+    }
+  }
+  g_9cedb8 = 0;
+}
+
 // STUB: LEGOBATMAN 0x0050c8d0
 static i32 FUN_0050c8d0(i32 exclude, i32 value) {
   i32 list[16];

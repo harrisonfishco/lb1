@@ -153,6 +153,13 @@ public:
   virtual i32 RenderWhenPaused() const;
   virtual i32 IsCameraTarget() const;
   virtual i32 IsInteractiveMode() const;
+  virtual f32 Unk00000044();
+  virtual void Unk00000048();
+  virtual void Unk0000004c();
+  virtual void Unk00000050();
+  virtual i32 Unk00000054();
+  virtual void Unk00000058();
+  virtual f32 Unk0000005c();
 
   // members start at 0x10: the vfptr is padded to the 16-byte alignment
   char level_name[0x40];      // 0x010
@@ -201,11 +208,11 @@ public:
   i32 i924;         // 0x924
   i32 location_idx; // 0x928
   u8 pad92c[0x930 - 0x92c];
-  VuVec v930; // 0x930
-  VuVec v940; // 0x940
-  i32 i950;   // 0x950
-  u8 pad954[0x958 - 0x954];
-  nugscn_s *scene; // 0x958
+  VuVec v930;           // 0x930
+  VuVec v940;           // 0x940
+  i32 i950;             // 0x950, hovered location index
+  WMAREA_s *hover_area; // 0x954
+  nugscn_s *scene;      // 0x958
   struct {
     i32 a, b, c;
   } v95c; // 0x95c
@@ -571,6 +578,92 @@ void WorldMapBase::ZoomFull(f32 duration) {
   fade_target = 0.0f;
   zoom_from = camera_pos;
   zoom_to = GetDefaultCameraPosition();
+}
+
+// GLOBAL: LEGOBATMAN 0x00aca684
+extern f32 g_unk00aca684;
+// GLOBAL: LEGOBATMAN 0x00aca688
+extern f32 g_unk00aca688;
+// GLOBAL: LEGOBATMAN 0x00aca67c
+extern f32 g_unk00aca67c;
+// GLOBAL: LEGOBATMAN 0x00aca680
+extern f32 g_unk00aca680;
+// GLOBAL: LEGOBATMAN 0x00968c10
+extern VuVec g_unk00968c10;
+// GLOBAL: LEGOBATMAN 0x00968c60
+extern f32 g_unk00968c60[4];
+// GLOBAL: LEGOBATMAN 0x0086efd0
+extern f32 g_unk0086efd0;
+
+// STUB: LEGOBATMAN 0x00679e40
+void WorldMapBase::UpdatePointer(f32 dt) {
+  i950 = -1;
+  hover_area = 0;
+  if (IsInteractiveMode() != 0 && Unk00000054() == 0) {
+    f32 a = g_unk00aca684;
+    f32 b = g_unk00aca688;
+    if (a < 0.0f ? v930.x < 0.1 : (a > 0.0f && v930.x > 0.9))
+      a = 0.0f;
+    if (b > 0.0f ? v930.y < 0.1 : (b < 0.0f && v930.y > 0.9))
+      b = 0.0f;
+    VuVec t;
+    t.x = a;
+    t.y = -b;
+    VuVec d = t - v940;
+    v940.x += d.x * 10.0 * dt;
+    v940.y += d.y * 10.0 * dt;
+    v940.z += d.z * 10.0 * dt;
+    f32 len = v940.Length();
+    if (len > 0.5f) {
+      len = 0.5 / len;
+      v940.x *= len;
+      v940.y *= len;
+      v940.z *= len;
+    }
+    v930.x += v940.x * dt;
+    v930.y += v940.y * dt;
+    v930.z += v940.z * dt;
+    VuVec lo = g_unk00968c10;
+    NuVecMax((struct nuvec_s *)&v930, (struct nuvec_s *)&v930,
+             (struct nuvec_s *)&lo);
+    VuVec hi;
+    hi.x = g_unk00968c60[0];
+    hi.y = g_unk00968c60[1];
+    hi.z = g_unk00968c60[2];
+    hi.w = g_unk00968c60[3];
+    NuVecMin((struct nuvec_s *)&v930, (struct nuvec_s *)&v930,
+             (struct nuvec_s *)&hi);
+    f32 best = g_unk0086efd0;
+    for (i32 i = 0; i <= location_count; i++) {
+      WorldMapLocation *l = &locations[i];
+      if (l->area == 0 || i == i360)
+        continue;
+      if (l->open == 0 && l->complete == 0)
+        continue;
+      f32 dx = (l->pos.x - v930.x);
+      f32 dy = (l->pos.y - v930.y);
+      dx = Unk00000044() * dx;
+      f32 dist2 = dx * dx + dy * dy + 0.0f * 0.0f;
+      if (dist2 > Unk0000005c() * Unk0000005c())
+        continue;
+      if (best > dist2)
+        best = dist2;
+      if (dist2 == best) {
+        i950 = i;
+        hover_area = l->area;
+      }
+    }
+  }
+  f32 trig = g_unk00aca67c - g_unk00aca680;
+  if (trig > 0.0f || fade_mode == 3 || fade_mode == 4) {
+    if (i950 >= 0) {
+      VuVec p = locations[i950].pos;
+      VuVec d = p - v930;
+      v930.x += d.x * 0.02;
+      v930.y += d.y * 0.02;
+      v930.z += d.z * 0.02;
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x0067a360
