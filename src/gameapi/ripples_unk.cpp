@@ -161,6 +161,7 @@ struct RIPPLE_SET {
 
 extern RIPPLE_NODE **eraselist;
 
+// FUNCTION: LEGOBATMAN 0x00655e90
 static void SetupMainPoolPtrs(RIPPLE_NODE *nodes, i32 count) {
   i32 i;
   if (nodes != NULL) {

@@ -742,17 +742,37 @@ u16 NuPortalGetRoomCount(NUGSCN *scene) {
 }
 
 struct NUGSCNROOM_s {
-  char pad0[8];
-  i16 *portal_indices;
-  char pad0c[3];
-  u8 portal_count;
-  u8 flags;
+  i16 *instance_indices; // 0x00
+  NUPLANE *planes;       // 0x04
+  i16 *portal_indices;   // 0x08
+  i16 instance_count;    // 0x0c
+  u8 plane_count;        // 0x0e
+  u8 portal_count;       // 0x0f
+  u8 flags;              // 0x10
   char pad11[3];
-  u8 priority;
+  u8 priority; // 0x14
   char pad15[3];
 };
 typedef NUGSCNROOM_s NUGSCNROOM;
-i16 PortalPointInRoom(NUGSCNROOM *room, NUVEC *position);
+
+// FUNCTION: LEGOBATMAN 0x00718650
+static i16 PortalPointInRoom(NUGSCNROOM *room, NUVEC *position) {
+  f32 distance = 0.0f;
+  i16 plane_index;
+
+  for (plane_index = 0; plane_index < room->plane_count; plane_index++) {
+    NUPLANE *plane = &room->planes[plane_index];
+    distance = plane->a * position->x + plane->b * position->y +
+               plane->c * position->z + plane->d;
+    if (distance > 0.0f) {
+      break;
+    }
+  }
+  if (distance <= 0.0f) {
+    return 1;
+  }
+  return 0;
+}
 
 // STUB: LEGOBATMAN 0x007186e0
 // from saga-pc nu2api/nu3d_includes.cpp

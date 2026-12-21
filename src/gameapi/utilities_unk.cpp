@@ -873,11 +873,23 @@ i32 XZLinesIntersect(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, float *first,
 
 f32 NuVecXZDist(NUVEC *, NUVEC *, NUVEC *);
 
-f32 __fastcall XZPointToSegment(NUVEC *point, f32 *fraction, NUVEC *start,
-                                NUVEC *end, f32 length);
+// FUNCTION: LEGOBATMAN 0x005afc40
+static f32 XZPointToSegment(NUVEC *point, f32 *fraction, NUVEC *start,
+                            NUVEC *end, f32 length) {
+  if (point->z < 0.0f) {
+    *fraction = 0.0f;
+    return NuVecXZDist(start, point, NULL);
+  }
+  if (point->z > length) {
+    *fraction = 1.0f;
+    return NuVecXZDist(end, point, NULL);
+  }
+  *fraction = point->z / length;
+  return UtilitiesFabs(point->x);
+}
 
 // from saga-pc legoapi/utilities.cpp
-// STUB: LEGOBATMAN 0x005afcb0
+// FUNCTION: LEGOBATMAN 0x005afcb0
 f32 XZLinesClosest(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, f32 *first,
                    f32 *second) {
   i32 angle;
