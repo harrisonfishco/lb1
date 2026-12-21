@@ -174,7 +174,7 @@ void NewBuzz(void *pad, f32 duration, i32 frames);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 void GameCam_HitJudder(void);
 
-// STUB: LEGOBATMAN 0x005f6eb0
+// FUNCTION: LEGOBATMAN 0x005f6eb0
 static void FUN_005f6eb0(Unk5f6eb0Obj *o) {
   if (o->flags & 0x40) {
     NewRumbleAllPlayers(0.5f, 0.1f, 0, 0);
@@ -182,6 +182,16 @@ static void FUN_005f6eb0(Unk5f6eb0Obj *o) {
   } else if (o->inner != 0) {
     NewBuzz(o->inner->player->pad, 0.1f, 0);
   }
+}
+
+// Keeps FUN_005f6eb0 alive and static until its callers (0x005f7570...) are
+// in this file.
+void Unk_InlineUser_005f6eb0(Unk5f6eb0Obj *a, Unk5f6eb0Obj *b, Unk5f6eb0Obj *c,
+                             Unk5f6eb0Obj *d) {
+  FUN_005f6eb0(a);
+  FUN_005f6eb0(b);
+  FUN_005f6eb0(c);
+  FUN_005f6eb0(d);
 }
 
 extern f32 FRAMETIME;
@@ -961,7 +971,7 @@ struct AreaWorld5fc4d0 {
 };
 extern AreaWorld5fc4d0 *WORLD;
 
-// STUB: LEGOBATMAN 0x005fc4d0
+// FUNCTION: LEGOBATMAN 0x005fc4d0
 static void FUN_005fc4d0(AreaPosView5fc4d0 *v, i32 flag) {
   i32 id;
   v->fdc = 1;
@@ -985,11 +995,11 @@ static void FUN_005fc4d0(AreaPosView5fc4d0 *v, i32 flag) {
   }
   goto done;
 found: {
-  AreaEntView5fc4d0 *a = (AreaEntView5fc4d0 *)ADataList + id;
-  i32 n = a->b85;
+  AREADATA *a = &ADataList[id];
+  i32 n = a->level_count;
   i32 i;
   for (i = 0; i < n; i++) {
-    if (a->s60[i] == WORLD->f120) {
+    if (ADataList[id].levels[i] == WORLD->f120) {
       v->sa = v->se + i;
       return;
     }
@@ -999,6 +1009,12 @@ done:
   v->s8 = v->sc;
   v->sa = v->se;
 }
+
+// FUNCTION: LEGOBATMAN 0x005fc5c0
+void Unk005fc5c0(AreaPosView5fc4d0 *v) { FUN_005fc4d0(v, 0); }
+
+// FUNCTION: LEGOBATMAN 0x005fc5e0
+void Unk005fc5e0(AreaPosView5fc4d0 *v) { FUN_005fc4d0(v, 1); }
 
 struct AreaMenuView5fc600 {
   char pad0[8];
@@ -1022,7 +1038,7 @@ void Mission_Clear(void *ms);
 void BackupMenu(void);
 void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c, i32 d);
 
-// STUB: LEGOBATMAN 0x005fc600
+// FUNCTION: LEGOBATMAN 0x005fc600
 static void FUN_005fc600(AreaMenuView5fc600 *v, i32 flag) {
   i32 x = v->s8 - (i16)v->sc;
   i32 y = v->sa - (i16)v->se;
@@ -1052,6 +1068,12 @@ static void FUN_005fc600(AreaMenuView5fc600 *v, i32 flag) {
     BackupMenu();
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005fc6f0
+void Unk005fc6f0(AreaMenuView5fc600 *v) { FUN_005fc600(v, 0); }
+
+// FUNCTION: LEGOBATMAN 0x005fc710
+void Unk005fc710(AreaMenuView5fc600 *v) { FUN_005fc600(v, 1); }
 
 struct MENU_s {
   char pad0[8];
@@ -1116,20 +1138,20 @@ extern u8 g_unk0099e3d9;
 extern u8 g_unk0099e3da;
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
                   u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
-i32 FUN_0073c990(f64 v);
-
-// STUB: LEGOBATMAN 0x005fc730
-void DrawGoToArea(MENU_s *menu, i32 filtered) {
+// FUNCTION: LEGOBATMAN 0x005fc730
+static void DrawGoToArea(MENU_s *menu, i32 filtered) {
   char name[0x20];
   char file[0x40];
   char text[0x100];
   i32 col;
   f32 scale;
+  f32 temp13;
   menu->f90 = g_unk009630d0;
   scale = g_unk0099e3c4 * menu->f90;
   menu->col_step = 0.85f;
   menu->x = (f32)((f64)(-(i32)menu->selected_column) * (f64)0.85f);
-  menu->row_step = g_unk0099e3cc * menu->f90;
+  temp13 = menu->f90;
+  menu->row_step = g_unk0099e3cc * temp13;
   for (col = menu->first_column; col <= menu->last_column; col++) {
     i32 id;
     i32 n;
@@ -1140,10 +1162,10 @@ void DrawGoToArea(MENU_s *menu, i32 filtered) {
     } else {
       id = col - menu->first_column;
     }
-    menu->y = (f32)(menu->row_step * 13.0 * -0.5);
     area = (AreaDraw5fc730 *)((u8 *)ADataList + id * 0xbc);
+    menu->y = (f32)(menu->row_step * 13.0 * -0.5);
     n = area->area_no;
-    NuStrCpy(name, "");
+    NuStrCpy(name, "?");
     if (n >= 0) {
       n += 1;
     }
@@ -1171,8 +1193,8 @@ void DrawGoToArea(MENU_s *menu, i32 filtered) {
       i32 red;
       i32 green;
       i32 blue;
-      if (menu->selected_column - menu->first_column == col &&
-          menu->selected_row - menu->first_row == row) {
+      if (menu->selected_column - (i32)menu->first_column == col &&
+          menu->selected_row - (i32)menu->first_row == row) {
         if (g_unk00ad6974 != 0) {
           red = g_unk00ad7355;
           green = g_unk0099e3d7;
@@ -1183,12 +1205,12 @@ void DrawGoToArea(MENU_s *menu, i32 filtered) {
           blue = g_unk0099e3da;
         }
         if (g_unk00ad7314 > 0.0f) {
-          red = FUN_0073c990(g_unk00ad7355 * (f64)g_unk00ad7314 +
-                             g_unk0099e3d9 * (1.0 - g_unk00ad7314));
-          green = FUN_0073c990(g_unk0099e3d7 * (f64)g_unk00ad7314 +
-                               g_unk00ad7356 * (1.0 - g_unk00ad7314));
-          blue = FUN_0073c990(g_unk0099e3d8 * (f64)g_unk00ad7314 +
-                              g_unk0099e3da * (1.0 - g_unk00ad7314));
+          red = (i32)(g_unk00ad7355 * (f64)g_unk00ad7314 +
+                      g_unk0099e3d9 * (1.0 - g_unk00ad7314));
+          green = (i32)(g_unk0099e3d7 * (f64)g_unk00ad7314 +
+                        g_unk00ad7356 * (1.0 - g_unk00ad7314));
+          blue = (i32)(g_unk0099e3d8 * (f64)g_unk00ad7314 +
+                       g_unk0099e3da * (1.0 - g_unk00ad7314));
         }
       } else {
         red = g_unk00ad7351;
@@ -1203,6 +1225,12 @@ void DrawGoToArea(MENU_s *menu, i32 filtered) {
     menu->x = menu->col_step + menu->x;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005fcb90
+void Unk005fcb90(MENU_s *menu) { DrawGoToArea(menu, 0); }
+
+// FUNCTION: LEGOBATMAN 0x005fcbb0
+void Unk005fcbb0(MENU_s *menu) { DrawGoToArea(menu, 1); }
 
 // FUNCTION: LEGOBATMAN 0x005fcbd0
 void FUN_005fcbd0(i32 v) {

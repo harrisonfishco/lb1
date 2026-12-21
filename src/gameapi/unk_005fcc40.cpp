@@ -352,6 +352,9 @@ struct Unk5fead0Tbl {
   char pad0[0x14];
   i32 flag[1];
 };
+struct Unk5fead0Vec {
+  f32 x, y, z;
+};
 struct Unk5fead0Obj {
   char pad0[0x50];
   Unk5fead0Tbl *tbl;
@@ -491,10 +494,14 @@ static void FUN_005fead0(Unk5fead0Obj *obj, f32 *out) {
     out[2] = obj->z88;
     return;
   }
-  f32 *p = (f32 *)((char *)obj + idx * 64 + 0xbc8);
-  out[0] = p[0];
-  out[1] = p[1];
-  out[2] = p[2];
+  *(Unk5fead0Vec *)out = *(Unk5fead0Vec *)((char *)obj + idx * 64 + 0xbc8);
+}
+
+// Keeps FUN_005fead0 alive and static until its caller (0x005ffe80) is in this
+// file.
+void Unk_InlineUser_005fead0(Unk5fead0Obj *obj, f32 *a, f32 *b) {
+  FUN_005fead0(obj, a);
+  FUN_005fead0(obj, b);
 }
 
 // FUNCTION: LEGOBATMAN 0x005feb80

@@ -72,14 +72,14 @@ void *Detonator_FindOldest(void *obj, f32 range);
 void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
 u8 *Unk_FindGrabbed(void);
 void FUN_005a2500(Unk418efVec *out, Unk418efVec *in, Unk418efVec *target,
-                  f32 arg);
+                  i32 arg);
 void NuVecSub(Unk418efVec *out, Unk418efVec *a, Unk418efVec *b);
 void NuVecScale(Unk418efVec *out, Unk418efVec *v, f32 s);
 void NuVecAdd(Unk418efVec *out, Unk418efVec *a, Unk418efVec *b);
 
 // STUB: LEGOBATMAN 0x00418ef0
 // Camera look-at point for one player object (custom convention: obj in eax).
-static void Unk418ef0(u8 *obj, Unk418efVec *out, f32 arg) {
+static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
   Unk418efVec mid, tmp;
   Unk418efVec *target;
   f32 k, hh, c;
@@ -318,19 +318,19 @@ extern i32 g_unk009c5830;
 void NuVecAdd(Unk4198e0Vec *out, Unk4198e0Vec *a, Unk4198e0Vec *b);
 void NuVecScale(Unk4198e0Vec *out, Unk4198e0Vec *v, f32 s);
 
-// STUB: LEGOBATMAN 0x004198e0
-void FUN_004198e0(Unk4198e0Vec *out, i32 arg) {
+// FUNCTION: LEGOBATMAN 0x004198e0
+static void FUN_004198e0(i32 arg, Unk4198e0Vec *out) {
   Unk4198e0Vec tmp;
   i32 count;
-  out->x = 0.0f;
-  out->y = 0.0f;
   out->z = 0.0f;
+  out->y = 0.0f;
+  out->x = 0.0f;
   count = 0;
-  for (Unk4198e0Player **pp = Player; (char *)pp < (char *)Player + 8; pp++) {
+  for (Unk4198e0Player **pp = Player; (i32)pp < (i32)Player + 8; pp++) {
     Unk4198e0Player *p = *pp;
     if (p != 0 &&
         ((p->f1fc & 0x80) != 0 || LookAtBoth != 0 || g_unk009c5830 != 0)) {
-      Unk418ef0((u8 *)p, (Unk418efVec *)&tmp, (f32)arg);
+      Unk418ef0((u8 *)p, (Unk418efVec *)&tmp, arg);
       NuVecAdd(out, out, &tmp);
       count++;
     }
@@ -339,6 +339,10 @@ void FUN_004198e0(Unk4198e0Vec *out, i32 arg) {
     NuVecScale(out, out, 1.0f / (f32)count);
   }
 }
+
+// Keeps FUN_004198e0 alive and static until its caller (0x41a080) is in this
+// file.
+void Unk_InlineUser_004198e0(Unk4198e0Vec *o, i32 a) { FUN_004198e0(a, o); }
 
 struct Unk4199a0Def {
   u8 pad0[4];

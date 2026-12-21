@@ -689,8 +689,38 @@ void FUN_00706c90(char *p) {
 }
 struct UnkGraphicsRenderTexture;
 struct PCEffectTexView;
-struct Unk006fe540Shaders;
-void Nu3dSetShaders(Unk006fe540Shaders *shaders);
+struct IDirect3DVertexShader9;
+struct IDirect3DPixelShader9;
+struct Unk006fe540Shaders {
+  IDirect3DVertexShader9 *vertex;
+  IDirect3DPixelShader9 *pixel;
+};
+extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader);
+extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader);
+// GLOBAL: LEGOBATMAN 0x029dcbec
+extern IDirect3DVertexShader9 *g_nutex_029dcbec;
+// GLOBAL: LEGOBATMAN 0x029dcbf0
+extern IDirect3DPixelShader9 *g_nutex_029dcbf0;
+
+// Stand-in for 0x006fe540 (lives in numainfilter_gen_unk.cpp): gives
+// FUN_00706d40 its register convention.
+static void Nu3dSetShaders(Unk006fe540Shaders *shaders) {
+  if (shaders != 0) {
+    if (g_nutex_029dcbec != shaders->vertex) {
+      PCDeviceSetVertexShader(shaders->vertex);
+      g_nutex_029dcbec = shaders->vertex;
+    }
+    if (g_nutex_029dcbf0 != shaders->pixel) {
+      PCDeviceSetPixelShader(shaders->pixel);
+      g_nutex_029dcbf0 = shaders->pixel;
+    }
+  } else {
+    PCDeviceSetVertexShader(0);
+    PCDeviceSetPixelShader(0);
+    g_nutex_029dcbec = 0;
+    g_nutex_029dcbf0 = 0;
+  }
+}
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
@@ -740,7 +770,7 @@ struct Unk706d40Light {
   f32 fb4;
 };
 
-// STUB: LEGOBATMAN 0x00706d40
+// FUNCTION: LEGOBATMAN 0x00706d40
 void FUN_00706d40(Unk706d40Light *light, PCEffectTexView *tex6,
                   PCEffectTexView *tex2, PCEffectTexView *tex0) {
   numtx_s m;
@@ -900,10 +930,6 @@ struct Unk707840Dest {
   Unk707840Entry entries[1]; // 0x15c
 };
 
-struct IDirect3DVertexShader9;
-struct IDirect3DPixelShader9;
-extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader);
-extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader);
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
                                                   u32 count);
 
@@ -927,11 +953,6 @@ extern i32 g_unk009d10c4;
 extern Unk707da0Mtx g_unkb08080;
 // GLOBAL: LEGOBATMAN 0x00851130
 extern f64 g_unk00851130;
-// GLOBAL: LEGOBATMAN 0x029dcbec
-extern IDirect3DVertexShader9 *g_nutex_029dcbec;
-// GLOBAL: LEGOBATMAN 0x029dcbf0
-extern IDirect3DPixelShader9 *g_nutex_029dcbf0;
-
 struct Unk7150Shaders {
   IDirect3DVertexShader9 *vs;
   IDirect3DPixelShader9 *ps;
@@ -1144,9 +1165,7 @@ void FUN_00707150(Unk7150Ctl *p, i32 level) {
 }
 
 // STUB: LEGOBATMAN 0x00707840
-// The original takes the light in edi, then dest and face index on the stack;
-// written here with the light as a leading stack argument.
-void FUN_00707840(Unk707840Light *light, Unk707840Dest *dest, i32 face) {
+static void FUN_00707840(Unk707840Dest *dest, Unk707840Light *light, i32 face) {
   Unk707da0Mtx inv;
   Unk707da0Mtx tmp;
   Unk707da0Mtx bias;
@@ -1167,10 +1186,10 @@ void FUN_00707840(Unk707840Light *light, Unk707840Dest *dest, i32 face) {
     NuVecMtxRotate(dir, dir, &light->m60);
     NuVecNorm(dir, dir);
   } else {
-    dest->f12c = dest->f20;
-    dest->f130 = dest->f24;
-    dest->f134 = dest->f28;
-    dest->f138 = dest->f2c;
+    struct V4 {
+      f32 x, y, z, w;
+    };
+    *(V4 *)&dest->f12c = *(V4 *)&dest->f20;
   }
   dest->f13c = light->f160;
   if (light->f164 <= 0.0f) {
@@ -1231,14 +1250,22 @@ void FUN_00707840(Unk707840Light *light, Unk707840Dest *dest, i32 face) {
   }
 }
 
+// Keeps FUN_00707840 alive and static until its caller (0x739020) is in this
+// file.
+void Unk_InlineUser_00707840(Unk707840Light *light, Unk707840Dest *dest,
+                             i32 face) {
+  FUN_00707840(dest, light, face);
+  FUN_00707840(dest, light, -1);
+}
+
 // STUB: LEGOBATMAN 0x00707cb0
 static void BuildLookMtx_00707cb0(Unk707da0Mtx *m, NUVEC *a, NUVEC *b,
                                   Unk707da0Mtx *out) {
   NUVEC *r0 = (NUVEC *)&m->f[0];
   NUVEC *r1 = (NUVEC *)&m->f[4];
   NUVEC *r2 = (NUVEC *)&m->f[8];
-  NUVEC n, c, t;
   Unk707da0Mtx inv;
+  NUVEC c, t, n;
   NuMtxSetIdentity(m);
   NuVecNeg(&n, a);
   *r1 = n;

@@ -145,8 +145,8 @@ extern i32 g_unk00adf6ec;
 extern i32 g_unk00adf6f0;
 extern i32 g_unk009d094c;
 
-// STUB: LEGOBATMAN 0x00696340
-static void SetSamplerAnisotropy(i32 **textures, i32 index, i16 *stage,
+// FUNCTION: LEGOBATMAN 0x00696340
+static void SetSamplerAnisotropy(i32 index, i32 **textures, i16 *stage,
                                  f32 bias) {
   i32 *tex = textures[index];
   i32 value;
@@ -156,7 +156,7 @@ static void SetSamplerAnisotropy(i32 **textures, i32 index, i16 *stage,
   } else {
     value = g_unk00adf6f0;
   }
-  if (bias >= 0.0f && (f32)value <= 1.0f) {
+  if (!(bias < 0.0f) && !((f32)value > 1.0f)) {
     level = g_unk00adf6f0;
   } else {
     level = g_unk00adf6ec;
@@ -167,6 +167,14 @@ static void SetSamplerAnisotropy(i32 **textures, i32 index, i16 *stage,
     level = g_unk009d094c;
   }
   PCDeviceSetSamplerState(*stage, 10, level);
+}
+
+// Keeps SetSamplerAnisotropy alive and static until its caller (0x006964a0) is
+// in this file.
+void Unk_InlineUser_00696340(char *o, i16 *stage) {
+  SetSamplerAnisotropy(0, (i32 **)(o + 0x164), stage, *(f32 *)(o + 0x18c));
+  SetSamplerAnisotropy(1, (i32 **)(o + 0x164), stage, *(f32 *)(o + 0x190));
+  SetSamplerAnisotropy(2, (i32 **)(o + 0x164), stage, *(f32 *)(o + 0x194));
 }
 
 // from saga-pc nu2api/nushaderobject.cpp

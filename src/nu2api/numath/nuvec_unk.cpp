@@ -62,39 +62,58 @@ extern struct numtx_s vumtx_identity;
 
 struct NuVec4Sse {
   __m128 v;
-  void Normalise(NuVec4Sse *out);
-  void Negate(NuVec4Sse *out);
-  f32 __cdecl Dot(NuVec4Sse *o);
 };
 
-// STUB: LEGOBATMAN 0x00684360
-void NuVec4Sse::Negate(NuVec4Sse *out) {
-  out->v = _mm_sub_ps(_mm_setzero_ps(), v);
+// FUNCTION: LEGOBATMAN 0x00684360
+static void NuVec4SseNegate(NuVec4Sse *out, NuVec4Sse *src) {
+  out->v = _mm_sub_ps(_mm_setzero_ps(), src->v);
 }
 
-// STUB: LEGOBATMAN 0x00684380
-f32 __cdecl NuVec4Sse::Dot(NuVec4Sse *o) {
-  __m128 m = _mm_mul_ps(o->v, v);
+// Keeps NuVec4SseNegate alive and static until its caller is in this file.
+void Unk_InlineUser_00684360(NuVec4Sse *out, NuVec4Sse *src) {
+  NuVec4SseNegate(out, src);
+}
+
+// FUNCTION: LEGOBATMAN 0x00684380
+static f32 NuVec4SseDot(NuVec4Sse *o, NuVec4Sse *self) {
+  __m128 m = _mm_mul_ps(o->v, self->v);
   __m128 s = _mm_add_ps(_mm_shuffle_ps(m, m, 0x4e), m);
   s = _mm_add_ss(_mm_shuffle_ps(s, s, 0xb1), s);
   return s.m128_f32[0];
 }
 
-// STUB: LEGOBATMAN 0x006843c0
-static void NuVec4Sse_ScaleAdd(NuVec4Sse *out, f32 s0, NuVec4Sse *a, f32 s1,
-                               NuVec4Sse *b) {
-  out->v = _mm_add_ps(_mm_mul_ps(_mm_set1_ps(s0), a->v),
-                      _mm_mul_ps(_mm_set1_ps(s1), b->v));
+// Keeps NuVec4SseDot alive and static until its caller is in this file.
+f32 Unk_InlineUser_00684380(NuVec4Sse *o, NuVec4Sse *self) {
+  return NuVec4SseDot(o, self);
 }
 
-// STUB: LEGOBATMAN 0x00684430
-void NuVec4Sse::Normalise(NuVec4Sse *out) {
-  __m128 a = v;
+// STUB: LEGOBATMAN 0x006843c0
+static void NuVec4Sse_ScaleAdd(NuVec4Sse *out, f32 s0, f32 s1, NuVec4Sse *a,
+                               NuVec4Sse *b) {
+  __m128 t = _mm_mul_ps(_mm_set1_ps(s0), a->v);
+  __m128 u = _mm_mul_ps(_mm_set1_ps(s1), b->v);
+  out->v = _mm_add_ps(t, u);
+}
+
+// Keeps NuVec4Sse_ScaleAdd alive and static until its caller is in this file.
+void Unk_InlineUser_006843c0(NuVec4Sse *out, f32 s0, f32 s1, NuVec4Sse *a,
+                             NuVec4Sse *b) {
+  NuVec4Sse_ScaleAdd(out, s0, s1, a, b);
+}
+
+// FUNCTION: LEGOBATMAN 0x00684430
+static void NuVec4SseNormalise(NuVec4Sse *out, NuVec4Sse *src) {
+  __m128 a = src->v;
   __m128 sq = _mm_mul_ps(a, a);
   __m128 s = _mm_add_ps(sq, _mm_shuffle_ps(sq, sq, 0x4e));
   s = _mm_add_ps(s, _mm_shuffle_ps(s, s, 0xb1));
   __m128 r = _mm_div_ss(*(__m128 *)&vumtx_identity, _mm_sqrt_ss(s));
   out->v = _mm_mul_ps(_mm_shuffle_ps(r, r, 0), a);
+}
+
+// Keeps NuVec4SseNormalise alive and static until its caller is in this file.
+void Unk_InlineUser_00684430(NuVec4Sse *out, NuVec4Sse *src) {
+  NuVec4SseNormalise(out, src);
 }
 
 // from saga-pc nu2api/numath_includes.cpp

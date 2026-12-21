@@ -89,6 +89,8 @@ static f32 NuVecDotInline(f32 *a, f32 *b);
 
 #include <math.h>
 
+static __forceinline f32 FlockSq(f32 x) { return x * x; }
+
 // FUNCTION: LEGOBATMAN 0x00665b10
 f32 NuSqrtSafe(f32 x) {
   if (x <= 0.000001f) {
@@ -119,21 +121,28 @@ extern "C" f64 FUN_00742510(f64 x);
 // STUB: LEGOBATMAN 0x00665c00
 static void NuVec3NormaliseUnk(const f32 *src, f32 *dst) {
   f32 len2 = src[0] * src[0] + src[1] * src[1] + src[2] * src[2];
-  f32 scale;
   f32 len;
-  if (len2 > 1e-6f) {
-    len = (f32)FUN_00742510(len2);
-    scale = 1.0f;
-    if (len > 1e-6f) {
-      scale = 1.0f / len;
-    }
-  } else {
+  f32 scale;
+  if (!(len2 > 0.000001f)) {
     len = 0.0f;
     scale = 0.0f;
+  } else {
+    len = (f32)sqrt(len2);
+    if (!(len > 0.000001f)) {
+      scale = 0.0f;
+    } else {
+      scale = 1.0f / len;
+    }
   }
   dst[0] = src[0] * scale;
   dst[1] = src[1] * scale;
   dst[2] = src[2] * scale;
+}
+
+// Keeps NuVec3NormaliseUnk alive and static until its caller (0x00667c60) is in
+// this file.
+void Unk_InlineUser_00665c00(const f32 *src, f32 *dst) {
+  NuVec3NormaliseUnk(src, dst);
 }
 
 // FUNCTION: LEGOBATMAN 0x00665ee0
@@ -1013,28 +1022,35 @@ extern f32 g_unk00851344; // 1.0e9: "no hit" distance
 // Distance along dir d from o to the entry of a sphere at c (radius t, margin
 // x); g_unk00851344 when the ray points away or misses. original takes d/o in
 // eax/ecx.
-// STUB: LEGOBATMAN 0x006673f0
-f32 FlockRaySphere_006673f0(f32 *d, f32 *o, f32 *c, f32 a, f32 x, f32 y) {
+// FUNCTION: LEGOBATMAN 0x006673f0
+static f32 FlockRaySphere_006673f0(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
+                                   f32 y) {
   f32 v[3];
   f32 b, len2, t, u, disc;
   v[0] = o[0] - c[0];
   v[1] = o[1] - c[1];
   v[2] = o[2] - c[2];
   b = d[1] * v[1] + d[0] * v[0] + d[2] * v[2];
-  if (!(b < 0.0f)) {
-    return g_unk00851344;
+  if (b < 0.0f) {
+    t = a + y;
+    f32 vx = v[0];
+    len2 = vx * vx + v[1] * v[1] + v[2] * v[2];
+    u = t + x;
+    if (len2 < FlockSq(u)) {
+      disc = len2 - FlockSq(t);
+      disc = FlockSq(b) - disc;
+      if (disc > 0.0f) {
+        return -b - NuSqrtSafe(disc);
+      }
+    }
   }
-  t = a + y;
-  len2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-  u = t + x;
-  if (!(u * u > len2)) {
-    return g_unk00851344;
-  }
-  disc = b * b - (len2 - t * t);
-  if (!(disc > 0.0f)) {
-    return g_unk00851344;
-  }
-  return -b - NuSqrtSafe(disc);
+  return g_unk00851344;
+}
+// Keeps FlockRaySphere_006673f0 alive and static until its caller
+// (0x00667c60) is in this file.
+f32 Unk_InlineUser_006673f0(f32 *c, f32 *o, f32 *d, f32 a, f32 x, f32 y) {
+  return FlockRaySphere_006673f0(c, o, d, a, x, y) +
+         FlockRaySphere_006673f0(c + 3, o + 3, d + 3, x, a, y);
 }
 
 // STUB: LEGOBATMAN 0x00667530
@@ -1056,27 +1072,23 @@ static f32 FlockRayHit(f32 *p, f32 *q, f32 *d, f32 a, f32 b, f32 c) {
 // Pushes pos back onto the sphere of radius a + b around center when it left
 // it (rescales the offset), and damps vel[1] when the push is mostly vertical.
 // original takes pos/center in esi/edi.
-// STUB: LEGOBATMAN 0x00667680
-void FlockClampSphere_00667680(f32 *pos, f32 *center, f32 a, f32 *vel, f32 b) {
+// FUNCTION: LEGOBATMAN 0x00667680
+static void FlockClampSphere_00667680(f32 *center, f32 *pos, f32 a, f32 *vel,
+                                      f32 b) {
   f32 d[3];
-  f32 r, len2, r2, len, scale;
-  r = a + b;
+  f32 scale = b;
+  a = a + scale;
   d[0] = pos[0] - center[0];
   d[1] = pos[1] - center[1];
   d[2] = pos[2] - center[2];
-  len2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-  r2 = r * r;
-  if (r2 < len2) {
-    if (len2 > 0.000001f) {
-      len = (f32)FUN_00742510(len2);
-    } else {
-      len = 0.0f;
-    }
-    scale = r / len;
+  f32 dx = d[0];
+  f32 len2 = dx * dx + d[1] * d[1] + d[2] * d[2];
+  if (len2 > FlockSq(a)) {
+    scale = a / NuSqrtSafe(len2);
     d[0] = d[0] * scale;
     d[1] = d[1] * scale;
     d[2] = d[2] * scale;
-    if (r * (f64)0.9f < NuFabs(d[1])) {
+    if (NuFabs(d[1]) > a * (f64)0.9f) {
       vel[1] = -vel[1] * (f64)0.5f;
     }
     pos[0] = center[0] + d[0];
@@ -1084,68 +1096,86 @@ void FlockClampSphere_00667680(f32 *pos, f32 *center, f32 a, f32 *vel, f32 b) {
     pos[2] = center[2] + d[2];
   }
 }
+// Keeps FlockClampSphere_00667680 alive and static until its caller is in
+// this file.
+void Unk_InlineUser_00667680(f32 *pos, f32 *center, f32 a, f32 *vel, f32 b) {
+  FlockClampSphere_00667680(center, pos, a, vel, b);
+  FlockClampSphere_00667680(center + 3, pos + 3, b, vel + 3, a);
+}
 
 // xz form of FlockRaySphere_006673f0 (circle); a negative result becomes
 // 0.0001. original takes d/o in eax/ecx.
-// STUB: LEGOBATMAN 0x00668f60
-f32 FlockRayCircle_00668f60(f32 *d, f32 *o, f32 *c, f32 a, f32 x, f32 y) {
+// FUNCTION: LEGOBATMAN 0x00668f60
+static f32 FlockRayCircle_00668f60(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
+                                   f32 y) {
   f32 v[3];
   f32 b, len2, t, u, disc, r;
   v[0] = o[0] - c[0];
   v[2] = o[2] - c[2];
   b = d[2] * v[2] + d[0] * v[0];
-  if (!(b < 0.0f)) {
-    return g_unk00851344;
+  if (b < 0.0f) {
+    t = a + y;
+    f32 vx = v[0];
+    len2 = vx * vx + v[2] * v[2];
+    u = t + x;
+    if (len2 < FlockSq(u)) {
+      disc = len2 - FlockSq(t);
+      disc = FlockSq(b) - disc;
+      if (disc > 0.0f) {
+        r = -b - NuSqrtSafe(disc);
+        if (r < 0.0f) {
+          return 0.0001f;
+        }
+        return r;
+      }
+    }
   }
-  t = a + y;
-  len2 = v[0] * v[0] + v[2] * v[2];
-  u = t + x;
-  if (!(u * u > len2)) {
-    return g_unk00851344;
-  }
-  disc = b * b - (len2 - t * t);
-  if (!(disc > 0.0f)) {
-    return g_unk00851344;
-  }
-  r = -b - NuSqrtSafe(disc);
-  if (r < 0.0f) {
-    return 0.0001f;
-  }
-  return r;
+  return g_unk00851344;
+}
+// Keeps FlockRayCircle_00668f60 alive and static until its caller
+// (0x006696e0) is in this file.
+f32 Unk_InlineUser_00668f60(f32 *c, f32 *o, f32 *d, f32 a, f32 x, f32 y) {
+  return FlockRayCircle_00668f60(c, o, d, a, x, y) +
+         FlockRayCircle_00668f60(c + 3, o + 3, d + 3, x, a, y);
 }
 
 // Far (exit) hit of a ray from o along d with the xz circle at c, for a point
 // o that lies inside radius t - x: g_unk00851344 otherwise. original takes
 // o/d in eax/edx.
-// STUB: LEGOBATMAN 0x006690a0
-f32 FlockRayCircleExit_006690a0(f32 *o, f32 *d, f32 *c, f32 a, f32 x, f32 y) {
-  f32 vx, vz;
-  f32 t, w, len2, b, disc, s;
+// FUNCTION: LEGOBATMAN 0x006690a0
+static f32 FlockRayCircleExit_006690a0(f32 *c, f32 *d, f32 *o, f32 a, f32 x,
+                                       f32 y) {
+  f32 v[3];
+  f32 t, w, len2, b, disc;
   t = a + y;
-  vx = o[0] - c[0];
-  vz = o[2] - c[2];
-  len2 = vx * vx + vz * vz;
+  v[0] = o[0] - c[0];
+  v[2] = o[2] - c[2];
+  y = v[2];
+  len2 = y * y + v[0] * v[0];
   w = t - x;
-  if (!(w * w < len2)) {
-    return g_unk00851344;
+  if (len2 > FlockSq(w)) {
+    b = v[2] * d[2] + v[0] * d[0];
+    disc = len2 - FlockSq(t);
+    disc = FlockSq(b) - disc;
+    return NuSqrtSafe(disc) - b;
   }
-  b = vz * d[2] + vx * d[0];
-  disc = b * b - (len2 - t * t);
-  if (disc > 0.000001f) {
-    s = (f32)FUN_00742510(disc);
-  } else {
-    s = 0.0f;
-  }
-  return s - b;
+  return g_unk00851344;
+}
+// Keeps FlockRayCircleExit_006690a0 alive and static until its caller
+// (0x006696e0) is in this file.
+f32 Unk_InlineUser_006690a0(f32 *o, f32 *d, f32 *c, f32 a, f32 x, f32 y) {
+  return FlockRayCircleExit_006690a0(c, d, o, a, x, y) +
+         FlockRayCircleExit_006690a0(c + 3, d + 3, o + 3, x, a, y);
 }
 
 // 3D form of FlockRayBox_00669280 (y is carried, never clipped).
 // original takes u/a/b in ecx/eax/esi.
 // STUB: LEGOBATMAN 0x006677c0
-f32 FlockRayBox3_006677c0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
-                          f32 margin) {
-  f32 hx = ext[0] + margin;
-  f32 hz = ext[1] + margin;
+static f32 FlockRayBox3_006677c0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
+                                 f32 margin) {
+  nuvec_s half = *(nuvec_s *)ext;
+  f32 hx = half.x + margin;
+  f32 hz = half.y + margin;
   f32 dx = a[0] - b[0];
   f32 dy = a[1] - b[1];
   f32 dz = a[2] - b[2];
@@ -1228,6 +1258,14 @@ f32 FlockRayBox2_00667aa0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 margin) {
   return d_b;
 }
 
+// Keeps FlockRayBox3_006677c0 alive and static until its caller (0x00667c60)
+// is in this file.
+f32 Unk_InlineUser_006677c0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
+                            f32 margin) {
+  return FlockRayBox3_006677c0(u, a, b, ext, len, margin) +
+         FlockRayBox3_006677c0(u + 3, a + 3, b + 3, ext + 3, margin, len);
+}
+
 // STUB: LEGOBATMAN 0x00667ba0
 static void FlockBounce_00667ba0(f32 *vel, f32 *pos, f32 *s, f32 *vec, f32 f) {
   f32 b[3];
@@ -1266,36 +1304,36 @@ static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
                                  sGizFlockSys *sys);
 
 // STUB: LEGOBATMAN 0x006691c0
-static void FUN_006691c0(f32 *p, f32 *q, f32 a, f32 b) {
-  f32 dx, dz, l2;
+static void FUN_006691c0(f32 *q, f32 *p, f32 a, f32 b) {
+  f32 d[3];
   a = a + b;
-  dx = p[0] - q[0];
-  dz = p[2] - q[2];
-  l2 = dx * dx + dz * dz;
-  l2 = a * l2;
-  if (l2 >= 0.0f) {
-    return;
+  d[0] = p[0] - q[0];
+  d[2] = p[2] - q[2];
+  f32 len2 = d[2] * d[2] + d[0] * d[0];
+  if (len2 > FlockSq(a)) {
+    a = a / NuSqrtSafe(len2);
+    d[0] = d[0] * a;
+    d[2] = d[2] * a;
+    p[0] = q[0] + d[0];
+    p[2] = q[2] + d[2];
   }
-  if (l2 < 0.000001f) {
-    l2 = 0.0f;
-  } else {
-    l2 = (f32)FUN_00742510(l2);
-  }
-  a = a / l2;
-  dx = dx * a;
-  dz = dz * a;
-  p[0] = q[0] + dx;
-  p[2] = dz + q[2];
+}
+
+// Keeps FUN_006691c0 alive and static until its caller (0x006696e0) is in this
+// file.
+void Unk_InlineUser_006691c0(f32 *p, f32 *q, f32 a, f32 b) {
+  FUN_006691c0(q, p, a, b);
 }
 
 // Squared distance along (u * len) from point a-b to the entry face of an
 // xz box of half extents ext[0..1] + margin; g_unk00851344 on a miss.
 // original takes u/a/b in ecx/edx/esi.
 // STUB: LEGOBATMAN 0x00669280
-f32 FlockRayBox_00669280(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
-                         f32 margin) {
-  f32 hx = ext[0] + margin;
-  f32 hz = ext[1] + margin;
+static f32 FlockRayBox_00669280(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
+                                f32 margin) {
+  nuvec_s half = *(nuvec_s *)ext;
+  f32 hx = half.x + margin;
+  f32 hz = half.y + margin;
   f32 dx = a[0] - b[0];
   f32 dz = a[2] - b[2];
   f32 d2 = dx * dx + dz * dz;
@@ -1343,6 +1381,13 @@ f32 FlockRayBox_00669280(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
     return d_a;
   }
   return d_b;
+}
+// Keeps FlockRayBox_00669280 alive and static until its caller (0x006696e0)
+// is in this file.
+f32 Unk_InlineUser_00669280(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
+                            f32 margin) {
+  return FlockRayBox_00669280(u, a, b, ext, len, margin) +
+         FlockRayBox_00669280(u + 3, a + 3, b + 3, ext + 3, margin, len);
 }
 
 // Like FlockRayBox_00669280 but with a single entry face pick per axis, and a
@@ -1826,18 +1871,22 @@ static void FUN_0066ad60(FlockDrawView *f) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0066b780
-void FUN_0066b780(u8 *sys) {
-  u16 i, j;
-  for (i = 0; (i32)i < *(u16 *)(sys + 4); i++) {
-    u8 *e = *(u8 **)sys + i * 0x1d4;
-    if (e[0x1d0] & 1)
-      FUN_0066ad60((FlockDrawView *)e);
+struct FlockEntry {
+  u8 pad0[0x1d0];
+  u8 flags;
+  u8 pad1d1[3];
+};
+
+// FUNCTION: LEGOBATMAN 0x0066b780
+void FUN_0066b780(void *unused, u8 *sys) {
+  i32 i, j;
+  for (i = 0; i < *(u16 *)(sys + 4); i++) {
+    if ((*(FlockEntry **)sys)[i].flags & 1)
+      FUN_0066ad60((FlockDrawView *)&(*(FlockEntry **)sys)[i]);
   }
-  for (j = 0; (i32)j < *(u16 *)(sys + 0x10); j++) {
-    u8 *e = *(u8 **)(sys + 0xc) + j * 0x1d4;
-    if (e[0x1d0] & 1)
-      FUN_0066ad60((FlockDrawView *)e);
+  for (j = 0; j < *(u16 *)(sys + 0x10); j++) {
+    if ((*(FlockEntry **)(sys + 0xc))[j].flags & 1)
+      FUN_0066ad60((FlockDrawView *)&(*(FlockEntry **)(sys + 0xc))[j]);
   }
 }
 

@@ -495,10 +495,11 @@ static void FUN_00621e10(CCEntry00621e10 *src, char *name) {
 
 #undef CCL
 
-// STUB: LEGOBATMAN 0x00621f90
+// FUNCTION: LEGOBATMAN 0x00621f90
 static f32 CC_get_abs_byte_float(NUFPAR *parser) {
-  f32 v = NuFParGetFloat(parser);
-  *(u32 *)&v &= 0x7fffffff;
+  f32 f = NuFParGetFloat(parser);
+  f32 v;
+  *(u32 *)&v = *(u32 *)&f & 0x7fffffff;
   if ((i32)v > 255) {
     v = 0.0f;
   }

@@ -52,14 +52,13 @@ struct Unk48b910Msg {
   void *target;
   f32 scale;
   f32 target_scale;
-  u32 pad14[2];
-  u32 w1c;
+  u32 pad14;
+  u32 w18;
   f32 delay;
+  u32 pad20;
   u32 pad24;
-  u32 pad28;
   void *p2c;
-  u32 pad30[4];
-  u32 pad40[4];
+  u32 pad2c[9];
 };
 struct Unk48b910Vec {
   f32 x, y, z;
@@ -70,23 +69,28 @@ extern f32 g_unk00851108, g_unk00851124;
 f32 FUN_00507640(i32 a);
 void *AddGameMsg(Unk48b910Msg *m);
 
-// STUB: LEGOBATMAN 0x0048b910
+// FUNCTION: LEGOBATMAN 0x0048b910
 static void FUN_0048b910(i32 flag) {
   Unk48b910Vec v;
   Unk48b910Msg msg;
   v.x = flag ? g_unk00943814 : -g_unk00943814;
   v.y = FUN_00507640(flag) + STATSPOSY;
-  v.z = 1.0f;
+  WORLDINFO_s *w = WORLD;
   msg = AddGameMsg_Default;
-  msg.target = &v;
+  v.z = 1.0f;
+  *(i16 *)((char *)&msg + 0x26) = 0x23;
+  msg.p2c = (void *)&w->lev_objs[0x23].special;
   msg.scale = 0.6f;
   msg.target_scale = 0.0f;
-  msg.w1c = 0x20;
   msg.delay = 0.3f;
-  *(i16 *)((char *)&msg + 0x26) = 0x23;
-  msg.p2c = (void *)&WORLD->lev_objs[0x23].special;
+  msg.position = &v;
+  msg.w18 = 0x20;
   AddGameMsg(&msg);
 }
+
+// Keeps FUN_0048b910 alive and static until its caller (0x0048b9d0) is in this
+// file.
+void Unk_InlineUser_0048b910(char *obj) { FUN_0048b910(*(i8 *)(obj + 0x101)); }
 
 // FUNCTION: LEGOBATMAN 0x0048bc50
 void PowerupTimerTick(char *obj) {
@@ -121,19 +125,17 @@ extern f32 g_unk0093e5bc;
 void NuMtxPreScale(Unk0048d210Mtx *m, Unk0048d210Vec *s);
 i32 NuSpecialDrawAt(void *sp, Unk0048d210Mtx *mtx);
 
-void FUN_0048be60(i32 id, void *p);
-
 extern WORLDINFO_s *WORLD;
 struct Unk48be60Tbl {
   char pad0[8];
   i32 *ids;
 };
 extern f32 g_unk0093e344;
-extern "C" void AddVariableShotDebrisEffect(i32 effect, f32 time, i32 count,
-                                            i32 a, i32 b);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 count, i32 a,
+                                 i32 b);
 
 // STUB: LEGOBATMAN 0x0048be60
-static void Unk48be60(i32 id) {
+static void FUN_0048be60(i32 id, nuvec_s *pos) {
   i32 effect = ((Unk48be60Tbl *)WORLD->p138)->ids[id * 5];
   if (effect != -1) {
     f32 rate;
@@ -142,19 +144,18 @@ static void Unk48be60(i32 id) {
     } else {
       rate = g_unk0093e344;
     }
-    f32 t = FRAMETIME;
-    i32 n = ParticlesPerSecond(rate, t);
+    i32 n = ParticlesPerSecond(rate, FRAMETIME);
     if (n > 0) {
-      AddVariableShotDebrisEffect(effect, t, n, 0, 0);
+      AddVariableShotDebrisEffect(effect, pos, n, 0, 0);
     }
   }
 }
 
-// STUB: LEGOBATMAN 0x0048bf10
+// FUNCTION: LEGOBATMAN 0x0048bf10
 void FUN_0048bf10(void *unused, char *obj) {
   u16 f = *(u16 *)(obj + 0x18);
   if ((f & 0x10) && (f & 0x20)) {
-    FUN_0048be60(0x16, obj + 8);
+    FUN_0048be60(0x16, (nuvec_s *)(obj + 8));
   }
 }
 

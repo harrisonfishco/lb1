@@ -637,7 +637,10 @@ void FUN_0073b110(Unk73b110Item *item, Unk73b110Vis *vis, i32 param3) {
 struct UnkGraphicsRenderTexture;
 struct UnkRenderTexFilter;
 struct PCEffectTexView;
-struct Unk006fe540Shaders;
+struct Unk006fe540Shaders {
+  void *vertex;
+  void *pixel;
+};
 struct DeferredItemList {
   char pad0[0x4c];
   void FUN_00708c80(i32 a, i32 b, i32 c);
@@ -661,7 +664,30 @@ extern Unk006fe540Shaders *g_unk029f3e2c;
 
 void NuMovieGrabClear(u32 flags, u32 color, f32 z);
 void FUN_006f49e0(i32 mode);
-void Nu3dSetShaders(Unk006fe540Shaders *shaders);
+extern "C" void PCDeviceSetVertexShader(void *shader);
+extern "C" void PCDeviceSetPixelShader(void *shader);
+extern void *g_nutex_029dcbec;
+extern void *g_nutex_029dcbf0;
+
+// Stand-in for 0x006fe540 (lives in numainfilter_gen_unk.cpp): gives
+// FUN_0073b9c0 its register convention.
+static void Nu3dSetShaders(Unk006fe540Shaders *shaders) {
+  if (shaders != 0) {
+    if (g_nutex_029dcbec != shaders->vertex) {
+      PCDeviceSetVertexShader(shaders->vertex);
+      g_nutex_029dcbec = shaders->vertex;
+    }
+    if (g_nutex_029dcbf0 != shaders->pixel) {
+      PCDeviceSetPixelShader(shaders->pixel);
+      g_nutex_029dcbf0 = shaders->pixel;
+    }
+  } else {
+    PCDeviceSetVertexShader(0);
+    PCDeviceSetPixelShader(0);
+    g_nutex_029dcbec = 0;
+    g_nutex_029dcbf0 = 0;
+  }
+}
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
@@ -676,13 +702,10 @@ extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 // STUB: LEGOBATMAN 0x0073b9c0
 void Unk0073a920::FUN_0073b9c0() {
   PCEffectTexView *tex = g_unk009d0fbc;
-  UnkRenderTexFilter *b = g_unk009d0fc4;
   i32 mode = g_unk029dcc24;
   UnkRenderTexFilter *a = g_unk009d0fc0;
-  UnkRenderTexFilter *c = g_unk009d0ff8;
-  if (c == 0) {
-    c = g_unk009d0fc8;
-  }
+  UnkRenderTexFilter *c = g_unk009d0ff8 != 0 ? g_unk009d0ff8 : g_unk009d0fc8;
+  UnkRenderTexFilter *b = g_unk009d0fc4;
   NuMovieGrabClear(0x800, 0, 1.0f);
   char ok = (char)Run((i32)a, (i32)c);
   FUN_006f49e0(mode);

@@ -379,7 +379,8 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
   PART_s *part;
   if (mode == 3) {
     mode = 2;
-    hi = spread + spread;
+    hi = spread;
+    hi += spread;
     cur = -spread;
     speed = 4.5f;
   } else if (mode == 1) {
@@ -459,8 +460,8 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
     params.end_radius = params.start_radius;
     params.start_radius *= 0.75;
     params.gravity = -7.5f;
-    params.time_step = FRAMETIME;
     params.special = &((WORLDINFO_s *)WORLD)->lev_objs[idx].special;
+    params.time_step = FRAMETIME;
     params.flags = 0x390;
     params.fade_time = 10.0f;
     params.owner = object;

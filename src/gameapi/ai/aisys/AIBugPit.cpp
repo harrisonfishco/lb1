@@ -266,34 +266,64 @@ static f32 AIPathSafeDivide(f32 numerator, f32 denominator) {
 // GLOBAL: LEGOBATMAN 0x0099e2c0
 extern i32 g_aiSysNextGen;
 
-// STUB: LEGOBATMAN 0x006ac1a0
-// does not compile yet: C2065: 'AIPATH' : undeclared identifier
-#if 0
-// from saga-pc gameapi/aisysall.c
-i32 AIMoveFindNearestSpecialRouteNode(AIPATH *path, NUVEC *destination, i32 *nearest_node, f32 *distance) {
-    AIPATHNODELINK *routes = path->special_routes;
-    f32 nearest = FLT_MAX;
-    i32 node = -1;
-    i32 index;
-    f32 candidate;
-
-    for (index = 0; index < path->special_route_count; ++index) {
-        candidate = NuVecDistSqr(&path->nodes[routes[index].node_index].position, destination, NULL);
-        if (candidate < nearest) {
-            nearest = candidate;
-            node = routes[index].node_index;
-        }
-    }
-    if (node >= 0) {
-        *nearest_node = node;
-        *distance = nearest;
-        return 1;
-    }
-    return 0;
-}
-#endif
-
 struct nuvec_s;
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+struct AIRouteLink_c1a0 {
+  u8 node_index;
+  u8 pad1[3];
+};
+struct AIRouteNode_c1a0 {
+  u8 pad0[4];
+  u8 position[0x5c - 4];
+};
+struct AIRoutePath_c1a0 {
+  u8 pad0[0x7a];
+  u8 special_route_count;
+  u8 pad7b;
+  AIRouteNode_c1a0 *nodes;
+  u8 pad80[0x8c - 0x80];
+  AIRouteLink_c1a0 *special_routes;
+};
+
+// FUNCTION: LEGOBATMAN 0x006ac1a0
+static i32 AIMoveFindNearestSpecialRouteNode(AIRoutePath_c1a0 *path,
+                                             nuvec_s *destination,
+                                             i32 *nearest_node, f32 *distance) {
+  AIRouteLink_c1a0 *routes = path->special_routes;
+  f32 nearest = FLT_MAX;
+  i32 node = -1;
+  i32 index;
+  f32 candidate;
+
+  for (index = 0; index < path->special_route_count; ++index) {
+    candidate =
+        NuVecDistSqr((nuvec_s *)&path->nodes[routes[index].node_index].position,
+                     destination, 0);
+    if (candidate < nearest) {
+      nearest = candidate;
+      node = routes[index].node_index;
+    }
+  }
+  if (node >= 0) {
+    *nearest_node = node;
+    *distance = nearest;
+    return 1;
+  }
+  return 0;
+}
+
+// Keeps AIMoveFindNearestSpecialRouteNode alive and static until its caller
+// (0x006ac580) calls it.
+void Unk_InlineUser_006ac1a0(void **paths, nuvec_s *destination, i32 *node,
+                             f32 *distance) {
+  AIRoutePath_c1a0 *path = (AIRoutePath_c1a0 *)paths[0];
+  if (path != 0 &&
+      AIMoveFindNearestSpecialRouteNode(path, destination, node, distance)) {
+    AIMoveFindNearestSpecialRouteNode((AIRoutePath_c1a0 *)paths[1], destination,
+                                      node, distance);
+  }
+}
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 struct Unk6ac930 {
   char pad0[0x24];
@@ -2181,7 +2211,11 @@ struct BugPitPolyline {
   f32 *dot_div;   // 0x90
 };
 
-void Unk_006a10a0(void);
+// Stand-in for 0x006a10a0 (lives in unk_0069e110.cpp): gives CheckRange its
+// register allocation (the callee is empty and preserves everything; varargs
+// keep the call).
+static void Unk_006a10a0(...) {}
+void Unk_HookUser_006a10a0(void *p) { Unk_006a10a0(p); }
 
 // GLOBAL: LEGOBATMAN 0x00851070
 extern const f32 g_unk00851070;
@@ -2603,13 +2637,11 @@ struct AIBugPitRangeView {
   void CheckRange(AIBugPitRangeObj *o);
 };
 
-void Unk_006a10a0(void);
-
 struct __declspec(align(16)) AIBugPitRangeVec {
   float x, y, z;
 };
 
-// STUB: LEGOBATMAN 0x006b19c0
+// FUNCTION: LEGOBATMAN 0x006b19c0
 void AIBugPitRangeView::CheckRange(AIBugPitRangeObj *o) {
   f4 = 1;
   if (o == 0)
@@ -3002,9 +3034,28 @@ void AIScriptCopyConditions(void *src, void *dst, VARIPTR *buf,
 void FUN_006a10a0(...);
 void FUN_006a10b0(...);
 void FUN_006a10c0(...);
-void FUN_006a1d90(struct nufpar_s *parser, i32 *idx);
-void FUN_006a1c90(void *cond, struct nufpar_s *parser);
 extern XCondCur *g_unk00ad44fc;
+// Stand-in for 0x006a1c90 (lives in aiscript_unk.cpp): gives xConditions its
+// register convention.
+__declspec(noinline) static void FUN_006a1c90(void *cond,
+                                              struct nufpar_s *parser) {
+  NuFParGetWord(parser);
+  if (NuStrICmp(parser->word_buf, "goto") == 0) {
+    NuFParGetWord(parser);
+    *(void **)cond = parser->word_buf;
+  }
+}
+// Stand-in for 0x006a1d90 (lives in aiscript_unk.cpp): gives xConditions its
+// register convention.
+__declspec(noinline) static void FUN_006a1d90(struct nufpar_s *parser,
+                                              i32 *idx) {
+  NuFParGetWord(parser);
+  if (NuStrICmp(parser->word_buf, "goto") == 0) {
+    i32 *p = *(i32 *volatile *)&idx; // the original keeps idx on the stack
+    *p += 1;
+    FUN_006a1c90(p, parser);
+  }
+}
 extern void *load_conditionshdr;
 extern i32 g_unk00ad99dcb4;
 extern char g_emptystr[];
@@ -3037,27 +3088,64 @@ struct Unk6b2800Src {
 };
 i32 NuAToI(const char *s);
 f32 AiParseExpression(char *expr);
-void *AIConditionFind(char *name);
+struct BugPitConditionEntry {
+  char *name;
+  u8 pad[8];
+};
+// GLOBAL: LEGOBATMAN 0x00ad4500
+extern BugPitConditionEntry *ai_script_conditions;
+// GLOBAL: LEGOBATMAN 0x0099dd28
+extern BugPitConditionEntry ai_builtin_conditions[];
+
+// Stand-in for 0x006a1830 (lives in aistate_unk.cpp): gives FUN_006b2800 its
+// register convention.
+static void *AIConditionFind(char *name) {
+  BugPitConditionEntry *c;
+
+  c = ai_script_conditions;
+  if (c != 0 && c->name != 0) {
+    do {
+      if (NuStrICmp(name, c->name) == 0)
+        return c;
+      c++;
+    } while (c->name != 0);
+  }
+  for (c = ai_builtin_conditions; c->name != 0; c++) {
+    if (NuStrICmp(name, c->name) == 0)
+      return c;
+  }
+  return 0;
+}
+
 void FUN_006b2650(void *a, void *b, void *c, void *d, void *e);
 extern i32 g_unk00ad4530;
 
 static __forceinline int Unk6b2800Op(const char *s, Unk6b2800Rec *r) {
   if (NuStrICmp(s, "=") == 0 || NuStrICmp(s, "==") == 0) {
     r->op = 0;
-  } else if (NuStrICmp(s, "<") == 0) {
-    r->op = 1;
-  } else if (NuStrICmp(s, ">") == 0) {
-    r->op = 2;
-  } else if (NuStrICmp(s, "<=") == 0) {
-    r->op = 3;
-  } else if (NuStrICmp(s, ">=") == 0) {
-    r->op = 4;
-  } else if (NuStrICmp(s, "!=") == 0) {
-    r->op = 5;
-  } else {
-    return 0;
+    return 1;
   }
-  return 1;
+  if (NuStrICmp(s, "<") == 0) {
+    r->op = 1;
+    return 1;
+  }
+  if (NuStrICmp(s, ">") == 0) {
+    r->op = 2;
+    return 1;
+  }
+  if (NuStrICmp(s, "<=") == 0) {
+    r->op = 3;
+    return 1;
+  }
+  if (NuStrICmp(s, ">=") == 0) {
+    r->op = 4;
+    return 1;
+  }
+  if (NuStrICmp(s, "!=") == 0) {
+    r->op = 5;
+    return 1;
+  }
+  return 0;
 }
 
 // STUB: LEGOBATMAN 0x006b2800
@@ -3071,8 +3159,7 @@ void FUN_006b2800(void *a0, void *a1, Unk6b2800Src *src, char **args,
     rec.cond = cond;
     char *t = args[1];
     int idx = 2;
-    int found = Unk6b2800Op(t, &rec);
-    if (!found) {
+    if (!Unk6b2800Op(t, &rec)) {
       rec.tok = t;
       t = args[2];
       idx = 3;
@@ -3118,7 +3205,7 @@ void FUN_006b2800(void *a0, void *a1, Unk6b2800Src *src, char **args,
   FUN_006b2650(a0, src, a1, &rec, a4);
 }
 
-// STUB: LEGOBATMAN 0x006b2aa0
+// FUNCTION: LEGOBATMAN 0x006b2aa0
 void xConditions(struct nufpar_s *parser) {
   i32 complex_idx = 0;
 
@@ -3186,12 +3273,60 @@ struct XActAction {
   void *definition;
 };
 void FUN_006a28d0(void *src, void *dst, VARIPTR *buf, VARIPTR *buf_end);
-void *XActFind(char *name);
-void *XActAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size);
-char *XActCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end);
 extern void *load_actionshdr;
 
-// STUB: LEGOBATMAN 0x006b2d00
+struct XActEntry {
+  char *func;
+  u8 pad[0xc];
+};
+// GLOBAL: LEGOBATMAN 0x00ad44fc
+extern XActEntry *ai_script_actions;
+extern XActEntry ai_builtin_actions[];
+
+// Stand-ins for 0x006a1890, 0x006a17f0 (aistate_unk.cpp) and 0x006a1a90
+// (aiscript_unk.cpp): give xActions their register conventions.
+static XActEntry *AIActionFind(char *name) {
+  XActEntry *a = ai_script_actions;
+  if (a != 0) {
+    char *n;
+    while ((n = a->func) != 0) {
+      if (NuStrICmp(name, n) == 0)
+        return a;
+      a++;
+    }
+  }
+  for (a = ai_builtin_actions; a->func != 0; a++) {
+    if (NuStrICmp(name, a->func) == 0)
+      return a;
+  }
+  return 0;
+}
+
+static void *FUN_006a17f0(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
+  void *ret = 0;
+  if (buf != 0 && buf_end != 0) {
+    if (buf->addr + size < buf_end->addr) {
+      ret = (void *)((buf->addr + 15) & ~15);
+      buf->addr = ((buf->addr + 15) & ~15) + size;
+      memset(ret, 0, size);
+    }
+  }
+  return ret;
+}
+
+static char *AIScriptCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end) {
+  char *dst = 0;
+  if (str != 0) {
+    u32 len = NuStrLen(str);
+    if (len != 0) {
+      dst = (char *)FUN_006a17f0(buf, buf_end, len + 1);
+      NuStrCpy(dst, str);
+    }
+  }
+  return dst;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b2d00
 void xActions(struct nufpar_s *parser) {
   while (NuFParGetLine(parser) != 0) {
     NuFParGetWord(parser);
@@ -3208,7 +3343,7 @@ void xActions(struct nufpar_s *parser) {
         XActMacro *macro;
         NuFParGetWord(parser);
         macro = (XActMacro *)NuListGetHead(
-            (NULISTHDR *)((XCondScript *)load_aiscript)->macros);
+            (NULISTHDR *)((char *)load_aiscript + 0x54));
         while (macro != 0) {
           if (NuStrICmp(macro->name, parser->word_buf) == 0) {
             FUN_006a28d0(macro->actions, load_actionshdr, load_buff,
@@ -3216,8 +3351,7 @@ void xActions(struct nufpar_s *parser) {
             break;
           }
           macro = (XActMacro *)NuListGetNext(
-              (NULISTHDR *)((XCondScript *)load_aiscript)->macros,
-              (NULISTLNK *)macro);
+              (NULISTHDR *)((char *)load_aiscript + 0x54), (NULISTLNK *)macro);
         }
         if (macro == 0) {
           if (g_unk00ad4524 == 1) {
@@ -3230,15 +3364,16 @@ void xActions(struct nufpar_s *parser) {
         }
       } else {
         char params[24][128];
-        void *definition = XActFind(parser->word_buf);
+        void *definition = AIActionFind(parser->word_buf);
         if (definition != 0) {
           i32 param_count;
           i32 i;
-          XActAction *action = (XActAction *)XActAlloc(load_endbuff, load_buff,
-                                                       sizeof(XActAction) + 4);
+          XActAction *action = (XActAction *)FUN_006a17f0(
+              load_buff, load_endbuff, sizeof(XActAction));
           if (action == 0) {
             continue;
           }
+          memset(action, 0, sizeof(XActAction));
           NuListAppend((NULISTHDR *)load_actionshdr, (NULISTLNK *)action);
           action->definition = definition;
           param_count = 0;
@@ -3250,13 +3385,13 @@ void xActions(struct nufpar_s *parser) {
             }
           }
           if (param_count != 0) {
-            action->params = (char **)XActAlloc(load_endbuff, load_buff,
-                                                param_count * sizeof(char *));
+            action->params = (char **)FUN_006a17f0(
+                load_buff, load_endbuff, param_count * sizeof(char *));
             if (action->params != 0) {
               action->param_count = param_count;
               for (i = 0; i < param_count; i++) {
                 action->params[i] =
-                    XActCopyString(params[i], load_buff, load_endbuff);
+                    AIScriptCopyString(params[i], load_buff, load_endbuff);
               }
             }
           }
@@ -5318,37 +5453,43 @@ struct BugPitScriptLink {
   BugPitScriptEntry *entry;
 };
 
-// STUB: LEGOBATMAN 0x006b9670
+static __forceinline NULISTLNK *BugPitSkipToElse(BugPitScriptOwner *self,
+                                                 NULISTLNK *node) {
+  if ((self->flagsb5 & 3) != 0) {
+    do {
+      void *fn = ((BugPitScriptLink *)node)->entry->fn;
+      if (fn == (void *)Action_Else || fn == (void *)Action_ElseIf ||
+          fn == (void *)Action_OrIf || fn == (void *)Action_AndIf ||
+          fn == (void *)Action_EndIf) {
+        return node;
+      }
+      node = NuListGetNext((NULISTHDR *)(self->list_owner + 0x10), node);
+    } while (node != 0);
+  }
+  return node;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b9670
 static i32 FUN_006b9670(BugPitScriptOwner *self) {
   NULISTLNK *node;
-  if (self == 0) {
-    return 0;
-  }
-  if (self->cur != 0) {
-    node = NuListGetNext((NULISTHDR *)(self->list_owner + 0x10), self->cur);
-  } else {
-    node = NuListGetHead((NULISTHDR *)(self->list_owner + 0x10));
-  }
-  if (node != 0) {
-    if ((self->flagsb5 & 3) != 0) {
-      do {
-        void *fn = ((BugPitScriptLink *)node)->entry->fn;
-        if (fn == (void *)Action_Else || fn == (void *)Action_ElseIf ||
-            fn == (void *)Action_OrIf || fn == (void *)Action_AndIf ||
-            fn == (void *)Action_EndIf) {
-          break;
-        }
-        node = NuListGetNext((NULISTHDR *)(self->list_owner + 0x10), node);
-      } while (node != 0);
+  if (self != 0) {
+    if (self->cur != 0) {
+      node = NuListGetNext((NULISTHDR *)(self->list_owner + 0x10), self->cur);
+    } else {
+      node = NuListGetHead((NULISTHDR *)(self->list_owner + 0x10));
     }
     if (node != 0) {
-      self->flags50 |= 1;
-      self->cur = node;
-      return 1;
+      node = BugPitSkipToElse(self, node);
+      if (node != 0) {
+        self->flags50 |= 1;
+        self->cur = node;
+        return 1;
+      }
     }
+    self->cur = 0;
+    return 1;
   }
-  self->cur = 0;
-  return 1;
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b9720
@@ -7452,6 +7593,15 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
   best = FLT_MAX;
 }
 
+// Stand-in for 0x006a14f0 (lives in aistate_unk.cpp): gives FUN_006bd010 its
+// register convention.
+static i32 NuVecInBoxInline(f32 *p, f32 *min, f32 *max) {
+  if (p[0] > min[0] && p[0] < max[0] && p[1] > min[1] && p[1] < max[1] &&
+      p[2] > min[2] && p[2] < max[2])
+    return 1;
+  return 0;
+}
+
 // STUB: LEGOBATMAN 0x006bd010
 float *BugPitProcNode::FUN_006bd010(void *owner) {
   BugPitProcOwner *o = (BugPitProcOwner *)owner;
@@ -7485,8 +7635,7 @@ float *BugPitProcNode::FUN_006bd010(void *owner) {
     p.z = cell->pos[2] + rz;
     p.y = y;
     AIVec q = p;
-    if (!(p.x > o->lo.x && p.x < o->hi.x && p.y > o->lo.y && p.y < o->hi.y &&
-          p.z > o->lo.z && p.z < o->hi.z) ||
+    if (!NuVecInBoxInline(&p.x, &o->lo.x, &o->hi.x) ||
         FUN_006b00e0(o->f90, o->f44, (BugPitLerpVec *)&p) == 0) {
       ok = true;
       if (tries < 2) {

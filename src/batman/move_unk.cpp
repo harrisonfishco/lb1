@@ -865,9 +865,37 @@ MoveGlowPart *FUN_00487670(MoveObj *object, MoveThrowForce *force, f32 speed,
                            f32 gravity, i32 a);
 void FUN_00489c60(void *force_sys, MoveObj *object);
 u16 FUN_00487520(nuvec_s *position, MoveThrowForce *force);
-// Custom register convention (object esi, target object eax, force ecx): not
-// callable from here, declared plain.
-void FUN_004c69f0(MoveObj *object, void *target_object, MoveThrowForce *force);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+
+// Stand-in for 0x4c69f0 (lives in jumping_unk.cpp): gives ForceThrowCode its
+// register convention (object esi, target object eax, force ecx).
+static void FUN_004c69f0(MoveObj *object, void *target_object,
+                         MoveThrowForce *force) {
+  object->flags_e20 |= 0x100000;
+  if (target_object != NULL) {
+    object->glow.glow_pending = target_object;
+    object->glow.glow_pending_kind = 1;
+    if (force != NULL) {
+      object->glow.glow_radius = *(f32 *)((u8 *)force + 0x70);
+    } else {
+      object->glow.glow_radius = 1.0f;
+    }
+    FUN_005e6150((Unk5e6150Obj *)object,
+                 NuSpecialGetDrawPos((nuhspecial_s *)((u8 *)target_object + 4)),
+                 2, 2.0f, 5.0f, 10.0f);
+  } else {
+    object->glow.glow_pending = force;
+    object->glow.glow_pending_kind = 0;
+    if (force != NULL) {
+      FUN_005e6150((Unk5e6150Obj *)object, (nuvec_s *)((u8 *)force + 0x10), 2,
+                   2.0f, 5.0f, 10.0f);
+    }
+  }
+  if (force != NULL) {
+    FUN_005e6150((Unk5e6150Obj *)object, (nuvec_s *)((u8 *)force + 0x10), 2,
+                 2.0f, 5.0f, 10.0f);
+  }
+}
 
 // STUB: LEGOBATMAN 0x004c9750
 // from saga-pc legogame/move.cpp ForceThrowCode (object in eax, pressed on
@@ -933,8 +961,9 @@ static void ForceThrowCode(MoveObj *object, i32 pressed) {
     }
     if (previous > 1.0f && object->context_timer <= 1.0f) {
       f32 speed = ForceThrowSpeed;
-      object->force_throw_part = FUN_00487670(object, object->gizforce_target,
-                                              speed, ForceThrowGravity, 1);
+      f32 gravity = ForceThrowGravity;
+      object->force_throw_part =
+          FUN_00487670(object, object->gizforce_target, speed, gravity, 1);
       object->context_variant_flags |= 0x40;
     }
     return;
@@ -1409,12 +1438,35 @@ extern char Unk00936fd0;
 i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 void FastWeaponOut(GameObject_s *obj, i32 force_sound);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
-i32 Unk_004bf280(GameObject_s *go, GameObject_s *owner);
+i32 FUN_0042f410(GameObject_s *o);
+i32 FUN_005dfb50(GameObject_s *obj);
 
-// STUB: LEGOBATMAN 0x004cc4b0
-// from saga-pc legogame/move.cpp CommunicateCode (object in eax; older build:
-// one flag argument)
-static void CommunicateCode(MoveObj *object, i32 pressed) {
+// Stand-in for 0x4bf280 (lives in jumping_unk.cpp): gives CommunicateCode its
+// register convention (target esi, owner edi).
+static i32 Unk_004bf280(GameObject_s *go, GameObject_s *owner) {
+  u8 *target = (u8 *)go;
+  i8 context;
+  u32 flags;
+  if (!FUN_0042f410(go) || (owner != NULL && go == owner) ||
+      target[0x24c] != 0xff || (*(u32 *)(target + 0x140c) & 0x80000000) != 0 ||
+      FUN_005dfb50(go) != 0) {
+    return 0;
+  }
+  flags = *(u32 *)(*(u8 **)(*(u8 **)(target + 0x54) + 0x24) + 0x13c);
+  if ((flags & 0x40) != 0) {
+    return 0;
+  }
+  context = target[0x9db];
+  if (context == 0x3c || context == 0xf || context == 0x68 || context == 0x47 ||
+      context == 0x46 || context == 0x6b || context == 0x6c) {
+    return 0;
+  }
+  return (flags & 0x8000) == 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x004cc4b0
+// from saga-pc legogame/move.cpp CommunicateCode (object in eax)
+static void CommunicateCode(MoveObj *object, i32 pressed, i32 mode) {
   MoveObj *target;
   f32 *frame;
   f32 events[4];
@@ -1427,7 +1479,7 @@ static void CommunicateCode(MoveObj *object, i32 pressed) {
     if (frame == NULL) {
       return;
     }
-    if (pressed == 0) {
+    if (mode == 0) {
       AnimListFrameArray((CHARACTERMODEL_s *)object->model,
                          object->context_animation, events);
       if (events[0] >= 1.0f && events[1] >= 1.0f && events[2] >= 1.0f &&
@@ -1489,13 +1541,13 @@ static void CommunicateCode(MoveObj *object, i32 pressed) {
   object->context_animation = 0x6b;
   object->context_duration =
       AnimDuration(object->character_id, 0x6b, 0.0f, 0.0f, 1);
-  if (pressed != 0) {
+  if (mode != 0) {
     FastWeaponOut((GameObject_s *)object, 0);
   }
 }
 
-void MoveCommunicateKeep(MoveObj *object, i32 pressed) {
-  CommunicateCode(object, pressed);
+void MoveCommunicateKeep(MoveObj *object, i32 pressed, i32 mode) {
+  CommunicateCode(object, pressed, mode);
 }
 
 // GLOBAL: LEGOBATMAN 0x009cb0b4
@@ -2119,9 +2171,34 @@ void *FUN_005ddcd0(MoveObj *object, nuvec_s *origin, nuvec_s *direction,
                    i32 bolt_id, i32 zero2);
 void *FUN_005f80c0(MoveObj *object, nuvec_s *origin, nuvec_s *direction,
                    f32 range, f32 range_squared, i32 target_mode, i32 bolt_id);
-// Real definition is a static esi-convention function in jumping_unk.cpp
-// (0x4c0be0).
-void FUN_004c0be0(MoveObj *object, i32 bolt_id, i32 flags);
+void NewBuzzFrames(u32 *pad, i32 frames, i32 unused);
+void SetWeaponIn(GameObject_s *object);
+void FUN_005f44e0(MoveObj *object, i32 mode);
+
+#define MFO(T, off) (*(T *)((u8 *)object + (off)))
+// Stand-in for 0x4c0be0 (lives in jumping_unk.cpp): gives FireCode its
+// register convention (object esi, bolt edi).
+static void FUN_004c0be0(MoveObj *object, u8 *bolt, i32 bolt_id, i32 flags) {
+  if ((MFO(u32, 0x1f8) & 0x40000) != 0 && MFO(u8, 0x24c) != 0xff) {
+    return;
+  }
+  if ((*(u32 *)(MFO(u8 *, 0x54) + 4) & 0x2000) != 0) {
+    NewBuzzFrames(*(u32 **)MFO(u8 *, 0x112c), 1, 0);
+  } else {
+    NewBuzzFrames(*(u32 **)MFO(u8 *, 0x112c), 2, 0);
+  }
+  MFO(u8, 0x1328) = (u8)bolt_id;
+  MFO(u8, 0x131a) = (u8)flags;
+  MFO(u32, 0x140c) |= 0x8000;
+  if (bolt != NULL) {
+    MFO(u8, 0x1329) = bolt[0xfe];
+  }
+  if (*(u32 *)(*(u8 **)(MFO(u8 *, 0x54) + 0x24) + 0x148) & 0x4000) {
+    SetWeaponIn((GameObject_s *)object);
+  }
+  FUN_005f44e0(object, 1);
+}
+#undef MFO
 // GLOBAL: LEGOBATMAN 0x00962094
 extern MoveBoltSys *BoltSys;
 // GLOBAL: LEGOBATMAN 0x00960314
@@ -2282,7 +2359,7 @@ static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
   } else if ((object->flags_e20 & 0x1000) != 0) {
     object->flags_e20 |= 0x800;
   }
-  FUN_004c0be0(object, bolt_id, 3);
+  FUN_004c0be0(object, NULL, bolt_id, 3);
   object->quick_shoot_timer = fire_delay;
   object->bolt_fire_phase = object->bolt_fire_phase == 0;
 }
@@ -2515,41 +2592,40 @@ extern i32 g_unk009c6000;
 extern f32 g_unk00a95fe0;
 
 // STUB: LEGOBATMAN 0x004ccc30
-// Original takes the object in esi (register convention, caller 0x4dabe0 is in
-// another TU); written here with a plain parameter.
-void FUN_004ccc30(char *o) {
-  bool a = false;
-  bool b = false;
+static void FUN_004ccc30(char *o) {
+  i32 a = 0;
+  i32 b = 0;
   u32 flags;
-  f32 dx, dy, dz;
+  nuvec_s d;
   if (*(i32 *)(*(char **)(*(char **)(o + 0x50) + 0xc) + 0x684) != 0 &&
       *(char *)(o + 0x24c) == -1 &&
       ((flags = *(u32 *)(o + 0x1f8)) & 0x10000) == 0) {
     if (*(i16 *)(o + 0x15b0) == g_unk00936400 ||
         *(char *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x22b) == '\n') {
-      a = true;
+      a = 1;
     }
-    char *area = *(char **)((char *)WORLD + 0x130);
-    if (area == 0 || (*(u32 *)(area + 0x7c) & 0x8000) == 0) {
+    char *world = (char *)WORLD;
+    if (*(char **)(world + 0x130) == 0 ||
+        (*(u32 *)(*(char **)(world + 0x130) + 0x7c) & 0x8000) == 0) {
       if ((flags & 1) != 0) {
-        a = false;
+        a = 0;
         goto after;
       }
     } else if ((flags & 5) == 0) {
-      a = false;
+      a = 0;
       goto after;
     }
     if (a && g_unk009c6000 != 0 &&
-        *(char *)(*(char **)((char *)WORLD + 0x2ad8) + *(i16 *)(o + 0x15b6)) !=
-            0) {
-      dx = g_unk009c5fd4 - *(f32 *)(o + 0x80);
-      if (dx < *(f32 *)(o + 0x234)) {
-        dz = g_unk009c5fdc - *(f32 *)(o + 0x88);
-        if (dz < *(f32 *)(o + 0x234)) {
-          dy = g_unk009c5fd8 - *(f32 *)(o + 0x84);
-          if (dy < *(f32 *)(o + 0x238) && *(f32 *)(o + 0x23c) < dy &&
-              dz * dz + dx * dx < *(f32 *)(o + 0x234) * *(f32 *)(o + 0x234)) {
-            b = true;
+        *(char *)(*(char **)(world + 0x2ad8) + *(i16 *)(o + 0x15b6)) != 0) {
+      d.x = g_unk009c5fd4 - *(f32 *)(o + 0x80);
+      if (d.x < *(f32 *)(o + 0x234)) {
+        d.z = g_unk009c5fdc - *(f32 *)(o + 0x88);
+        if (d.z < *(f32 *)(o + 0x234)) {
+          d.y = g_unk009c5fd8 - *(f32 *)(o + 0x84);
+          if (d.y < *(f32 *)(o + 0x238) && *(f32 *)(o + 0x23c) < d.y &&
+              d.z * d.z + d.x * d.x <
+                  *(f32 *)(o + 0x234) * *(f32 *)(o + 0x234)) {
+            b = 1;
           }
         }
       }
@@ -2583,6 +2659,14 @@ after:
     }
   }
   *(char *)(o + 0x9db) = -1;
+}
+
+void KeepWeaponOut(GameObject_s *object);
+// Keeps FUN_004ccc30 alive and static until its caller (0x4dabe0) is in this
+// file.
+void Unk_InlineUser_004ccc30(char *o) {
+  KeepWeaponOut((GameObject_s *)o);
+  FUN_004ccc30(o);
 }
 
 void MoveBeastStartFallKeep(MoveObj *object) { BeastStartFallCode(object); }

@@ -280,18 +280,20 @@ struct Unk6723e0View {
 // STUB: LEGOBATMAN 0x006723e0
 i32 Unk6723e0View::Select(i32 arg) {
   u32 p1 = Player[0]->Bit7();
+  Unk6723e0Player *q = Player[1];
+  i32 v;
 
-  if (p1 && (Player[1]->flags1fc & 0x80)) {
+  if (p1 && (q->flags1fc & 0x80)) {
     return arg;
   }
   if (p1) {
-    i32 v = f7c;
+    v = f7c;
     if ((v && arg == 1) || (!v && arg == 0)) {
       return 0;
     }
   }
-  if (Player[1]->flags1fc & 0x80) {
-    i32 v = f7c;
+  if (q->flags1fc & 0x80) {
+    v = f7c;
     if ((v && arg == 0) || (!v && arg == 1)) {
       return 1;
     }
@@ -1023,11 +1025,11 @@ struct Cls00673420 {
 
 // STUB: LEGOBATMAN 0x00673420
 void Cls00673420::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl) {
-  f32 cam[16];
+  __declspec(align(16)) f32 cam[16];
   f32 col[4];
-  f32 m1[16];
-  f32 m2[16];
-  f32 m3[16];
+  __declspec(align(16)) f32 m1[16];
+  __declspec(align(16)) f32 m2[16];
+  __declspec(align(16)) f32 m3[16];
   nuhspecial_s h;
   char name[32];
   NuMtxCopyInline(cam, (f32 *)(GameCam + 0xb8));

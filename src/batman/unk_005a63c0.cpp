@@ -14,24 +14,29 @@ typedef struct TECHNO_s {
   u8 pad0[0x40];
   char name[0x10];  // 0x40
   nuvec_s position; // 0x50
-  u8 pad5c[0x6c - 0x5c];
+  nuvec_s v5c;      // 0x5c
+  f32 f68;
   f32 f6c; // 0x6c
   u8 pad70[0x78 - 0x70];
   struct TECHNOTYPE_s *type; // 0x78
   i16 s7c;                   // 0x7c
-  u8 pad7e[0x82 - 0x7e];
+  u16 s7e;
+  u16 s80;
   u8 b82;  // 0x82
   u8 b83;  // 0x83
   i32 i84; // 0x84
-  u8 pad88[0x8b - 0x88];
+  u16 s88;
+  u8 pad8a;
   u8 active : 1;  // 0x8b
   u8 visible : 1; // 0x8b bit 1
   u8 b2 : 1;
   u8 b3 : 1;
   u8 done : 1;       // 0x8b bit 4
   char name8c[0x10]; // 0x8c
-  char name9c[0x28]; // 0x9c
-  f32 fc4;           // 0xc4
+  char name9c[0x20]; // 0x9c
+  f32 fbc;
+  f32 fc0;
+  f32 fc4; // 0xc4
   u8 padc8[0xcc - 0xc8];
 } TECHNO;
 
@@ -207,14 +212,52 @@ struct Unk5a7010World {
   TECHNO *ents;
   i32 count;
 };
-void FUN_005a6e40(void);
-// STUB: LEGOBATMAN 0x005a7010
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NewTerrPlatformsOff(void);
+f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+void NuMtxSetRotationY(numtx_s *m, i32 a);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+int qrand(void);
+// GLOBAL: LEGOBATMAN 0x009ca98c
+extern f32 g_unk009ca98c;
+// GLOBAL: LEGOBATMAN 0x009f7a44
+extern "C" nuvec_s ShadNorm;
+
+// Stand-in for 0x5a6e40 (lives in no file yet): gives FUN_005a7010 its register
+// convention.
+static void FUN_005a6e40(TECHNO *t) {
+  nuvec_s *p = &t->v5c;
+  *p = *(nuvec_s *)((char *)t->type + 4);
+  NuVecRotateY(p, p, (u16)t->s7c);
+  NuVecAdd(p, p, &t->position);
+  NewTerrPlatformsOff();
+  f32 h = GameShadow(NULL, p, g_unk009ca98c, -1);
+  p->y = h;
+  if (h != 2000000.0f) {
+    p->y = h + 0.005;
+    FindAnglesZX(&ShadNorm, &t->s7e, &t->s80);
+  }
+  t->f68 = 0.0f;
+  t->active = 1;
+  t->visible = 1;
+  t->b2 = 0;
+  t->done = (t->i84 & 2) == 0;
+  t->s88 = qrand();
+  NuStrCpy(t->name8c, t->name9c);
+  t->fbc = 0.0f;
+  t->fc0 = 0.0f;
+  NuMtxSetRotationY((numtx_s *)t, (u16)t->s7c);
+  NuMtxTranslate((numtx_s *)t, &t->position);
+}
+// FUNCTION: LEGOBATMAN 0x005a7010
 void FUN_005a7010(Unk5a7010World *world, i32 unused, u32 *mask) {
   if (world) {
     TECHNO *t = world->ents;
     if (t) {
       for (i32 i = 0; i < world->count; i++, t++) {
-        FUN_005a6e40();
+        FUN_005a6e40(t);
         if (mask && i < 0x20) {
           u32 bit = 1 << (i & 0x1f);
           i32 w = i / 32;

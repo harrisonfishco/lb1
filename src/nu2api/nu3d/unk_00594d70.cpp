@@ -20,7 +20,6 @@ extern f32 g_unk00adf664;
 extern f64 g_unk00858b40;
 extern f32 g_unk00868768;
 void Unk_00711090(i32 a);
-i32 FUN_0073c990(f32 v);
 
 struct SubParser00594dc0 {
   char pad0[0x90c];
@@ -110,27 +109,35 @@ void FUN_00594f50(f32 dt) {
     return;
   }
   Unk_00711090(g_unk00a946b0);
-  if (dt > 0.0f) {
-    g_unk00a946a4 += dt;
-  } else {
-    switch (FUN_0073c990(g_unk00adf664)) {
-    case 0x19:
-    case 0x1a:
+  if (dt <= 0.0f) {
+    switch ((i32)g_unk00adf664) {
+    case 25:
+    case 50:
       g_unk00a946a4 = (f32)(g_unk00a946a4 + g_unk00858b40);
       break;
-    case 0x2b:
+    case 29:
+    case 30:
+    case 60:
       g_unk00a946a4 = g_unk00868768;
       break;
     }
+  } else {
+    g_unk00a946a4 += dt;
   }
   f32 *p = g_unk00a946ac;
-  if (g_unk00a946a4 > *p) {
+  if (*p < g_unk00a946a4) {
     f32 v = *p;
-    f32 *end = g_unk00a946a8 + g_unk00a946a0 * 2;
-    while (p < end && *p == v) {
+    i32 cnt = g_unk00a946a0;
+    f32 *base = g_unk00a946a8;
+    i32 n = 0;
+    while (*p == v) {
       p += 2;
+      n++;
+      if (p >= base + cnt * 2) {
+        break;
+      }
     }
-    if (p < end && *p <= g_unk00a946a4) {
+    if (p < base + cnt * 2 && n >= 0 && *p <= g_unk00a946a4) {
       g_unk00a946ac = p;
     }
   }

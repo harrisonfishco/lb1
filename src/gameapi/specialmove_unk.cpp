@@ -88,15 +88,15 @@ i32 CharIDFromName(char *name);
 i32 CharVariant_Find(char *name);
 i32 ActionFromName(char *name);
 
-// STUB: LEGOBATMAN 0x0062df90
-void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits, i16 *action,
-                                   i16 *move_action) {
+// FUNCTION: LEGOBATMAN 0x0062df90
+static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
+                                          i16 *action, i16 *move_action) {
   i32 character = -1;
   i32 variant = -1;
   u8 except = 0;
   u8 all = 0;
-  u8 boys = 0;
   u8 girls = 0;
+  u8 boys = girls;
   i32 i;
   while (NuFParGetWord(parser)) {
     if (NuStrICmp(parser->word_buf, "except") == 0) {
@@ -126,8 +126,9 @@ void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits, i16 *action,
       bits[i] = (u32)-1;
   }
   if (girls) {
-    for (i = 0; i < CHARCOUNT; i++) {
-      if (GCDataList[i].flags13c & 0x20000) {
+    GCDATA *g = GCDataList;
+    for (i = 0; i < CHARCOUNT; i++, g++) {
+      if (g->flags13c & 0x20000) {
         if (except)
           bits[i / 32] &= ~(1 << (i % 32));
         else
@@ -136,8 +137,9 @@ void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits, i16 *action,
     }
   }
   if (boys) {
-    for (i = 0; i < CHARCOUNT; i++) {
-      if (!(GCDataList[i].flags13c & 0x20000)) {
+    GCDATA *g = GCDataList;
+    for (i = 0; i < CHARCOUNT; i++, g++) {
+      if (!(g->flags13c & 0x20000)) {
         if (except)
           bits[i / 32] &= ~(1 << (i % 32));
         else
@@ -152,8 +154,9 @@ void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits, i16 *action,
       bits[character / 32] |= (1 << (character % 32));
   }
   if (variant != -1) {
-    for (i = 0; i < CHARCOUNT; i++) {
-      if (GCDataList[i].weapon22b == variant) {
+    GCDATA *g = GCDataList;
+    for (i = 0; i < CHARCOUNT; i++, g++) {
+      if (g->weapon22b == variant) {
         if (except)
           bits[i / 32] &= ~(1 << (i % 32));
         else
@@ -161,6 +164,15 @@ void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits, i16 *action,
       }
     }
   }
+}
+
+// Keeps SpecialMove_ConfigParticipant alive and static until its caller
+// (0x62e4d0) is in this file.
+void Unk_InlineUser_0062df90(NUFPAR *parser, char *m) {
+  SpecialMove_ConfigParticipant(parser, (u32 *)(m + 8), (i16 *)m,
+                                (i16 *)(m + 4));
+  SpecialMove_ConfigParticipant(parser, (u32 *)(m + 0x34), (i16 *)(m + 2),
+                                (i16 *)(m + 6));
 }
 
 struct SMAnimView_s {

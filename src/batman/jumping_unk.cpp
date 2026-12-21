@@ -3618,8 +3618,6 @@ struct Unk4c51b0 {
   i32 d;
 };
 
-extern "C" void FUN_004c3ab0(i32 a, i32 b);
-
 struct Unk4c4d10 {
   char pad0[0x9db];
   u8 f9db;
@@ -3628,6 +3626,8 @@ struct Unk4c4d10 {
   char pad9e0[0x131e - 0x9e0];
   u8 f131e;
 };
+
+extern "C" void FUN_004c3ab0(i32 a, i32 b);
 
 extern "C" i16 g_unk00941774[][8];
 extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
@@ -4056,7 +4056,7 @@ extern f64 g_852380;
 // Original takes obj in ecx, a in eax, c on the stack (/GL register
 // convention); only caller is in another file, so this is written with stack
 // args.
-void FUN_004c6ae0(char *obj, i32 a, i32 c) {
+static void FUN_004c6ae0(char *obj, i32 a, i32 c) {
   u32 flags = JF(u32, 0x1414);
   i32 wasset = (flags >> 22) & 1;
   JF(u32, 0x1414) = flags & 0xffbfffff;
@@ -4142,6 +4142,12 @@ void FUN_004c6ae0(char *obj, i32 a, i32 c) {
   }
 }
 #undef JF
+
+// Keeps FUN_004c6ae0 alive and static until its caller (0x4d8b60) is in this
+// file.
+void Unk_InlineUser_004c6ae0(char *obj, i32 a, i32 c) {
+  FUN_004c6ae0(obj, a, c);
+}
 
 // FUNCTION: LEGOBATMAN 0x004c6e90
 void FUN_004c6e90(Unk4c6e90Obj *obj, f32 *out, f32 *p) {

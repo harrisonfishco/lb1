@@ -297,8 +297,8 @@ void __stdcall FUN_0051da90(i16 *px, i16 *py) {
     fy = 32767.0f;
   if (fy < -32767.0f)
     fy = -32767.0f;
-  *px = (i16)FUN_0073c990(fx);
-  *py = (i16)FUN_0073c990(fy);
+  *px = (i16)(i32)fx;
+  *py = (i16)(i32)fy;
 }
 
 // STUB: LEGOBATMAN 0x0051ddb0

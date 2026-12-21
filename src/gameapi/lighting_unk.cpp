@@ -580,16 +580,17 @@ void FUN_0063f340(void) {
                      0.0f, g_unk0086e154);
 }
 
-// STUB: LEGOBATMAN 0x0063f480
+// FUNCTION: LEGOBATMAN 0x0063f480
 static i32 FUN_0063f480(nuvec_s *out, f32 *min_val) {
   *out = nuvec_zero;
   *min_val = -1.0f;
   i32 n = 0;
-  for (i32 i = 0; i < 2; i++) {
-    Unk63f480Player *p = (Unk63f480Player *)Player[i];
-    if (p != 0 && (p->flags & 0x80) != 0) {
-      NuVecAdd(out, out, &p->pos);
-      f32 v = (*min_val < p->f808) ? *min_val : p->f808;
+  for (void **pp = Player; (i32)pp < (i32)(Player + 2); pp++) {
+    if (*pp != 0 && (((Unk63f480Player *)*pp)->flags & 0x80) != 0) {
+      NuVecAdd(out, out, &((Unk63f480Player *)*pp)->pos);
+      f32 v = (*min_val > ((Unk63f480Player *)*pp)->f808)
+                  ? *min_val
+                  : ((Unk63f480Player *)*pp)->f808;
       n++;
       *min_val = v;
     }
@@ -598,6 +599,18 @@ static i32 FUN_0063f480(nuvec_s *out, f32 *min_val) {
     NuVecScale(out, out, 1.0f / (f32)n);
   }
   return n;
+}
+
+// Keeps FUN_0063f480 alive and static until its caller (0x0063f580) is in this
+// file.
+void Unk_InlineUser_0063f480(f32 *sink) {
+  nuvec_s centre;
+  f32 min_val;
+  FUN_0063f480(&centre, &min_val);
+  sink[0] = centre.x;
+  sink[1] = centre.y;
+  sink[2] = centre.z;
+  sink[3] = min_val;
 }
 
 // FUNCTION: LEGOBATMAN 0x0063f540
@@ -1673,18 +1686,23 @@ void *PlayerItemType_FindFromIx(i32 ix);
 i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, void *type);
 
 // STUB: LEGOBATMAN 0x00644ab0
-char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
+static char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
   f32 best = g_unk00864eb0;
-  nuvec_s rot;
+  char *found;
   nuvec_s dv;
-  char *found = 0;
-  char *e = OF(w, char *, 0x5230);
-  i32 i = 0;
+  nuvec_s rot;
+  f32 d;
+  f32 r;
+  char *e;
+  i32 i;
   NuVecRotateY(&rot, (nuvec_s *)g_unk0095fd2c, OF(obj, u16, 0x5a));
+  e = OF(w, char *, 0x5230);
+  i = 0;
+  found = 0;
   if (e == 0)
-    return found;
+    goto done;
   i32 n = OF(w, i32, 0x5228);
-  if (0 < n) {
+  if (i < n) {
     do {
       if (p2 != 0) {
         i = n;
@@ -1701,22 +1719,27 @@ char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
             ((pf & 0x200) == 0 || (OF(obj, u32, 0x1418) & 0x400000) != 0 ||
              (it = PlayerItemType_FindFromIx(
                   OF(OF(e, char *, 0xb0), i8, 0x106))) == 0 ||
-             (OF(it, u32, 0x30) & 0x200000) == 0) &&
+             (OF(it, u64, 0x30) & 0x200000) == 0) &&
             ((OF(e, u8, 0xa8) & 4) == 0 ||
              (it = PlayerItemType_FindFromIx(
                   OF(OF(e, char *, 0xb0), i8, 0x106))) == 0 ||
              PlayerItems_DontPickUpItemType(obj, it) == 0) &&
-            OF(e, f32, 0x68) <= OF(obj, f32, 0x194)) {
-          f32 d = NuVecDistSqr((nuvec_s *)(e + 0x58),
-                               (nuvec_s *)((char *)obj + 0x80), &dv);
-          f32 r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + g_unk008513a0;
-          if (d < best && d < r * r) {
-            if (rot.x * dv.x + rot.z * dv.z > g_unk00851130) {
-              best = d;
-              found = e;
-            } else if ((OF(e, u8, 0xa8) & 4) != 0 && d + d < best) {
-              best = d + d;
-              found = e;
+            !(OF(e, f32, 0x68) > OF(obj, f32, 0x194))) {
+          d = NuVecDistSqr((nuvec_s *)(e + 0x58),
+                           (nuvec_s *)((char *)obj + 0x80), &dv);
+          if (d < best) {
+            r = OF(obj, f32, 0x1dc) + OF(e, f32, 0xb4) + g_unk008513a0;
+            if (d < r * r) {
+              if (rot.z * dv.z + rot.x * dv.x > g_unk00851130) {
+                best = d;
+                found = e;
+              } else if ((OF(e, u8, 0xa8) & 4) != 0) {
+                f32 t = d + d;
+                if (t < best) {
+                  best = t;
+                  found = e;
+                }
+              }
             }
           }
         }
@@ -1726,22 +1749,32 @@ char *FUN_00644ab0(GameObject_s *obj, char *w, char *p2) {
       e += 0x12c;
     } while (i < n);
   }
-  void *p0 = Player[0];
-  void *p1 = Player[1];
-  if (p0 != 0 && p1 != 0 && ((void *)obj == p0 || (void *)obj == p1)) {
+  if (Player[0] != 0 && Player[1] != 0 &&
+      ((void *)obj == Player[0] || (void *)obj == Player[1])) {
     void *o = Player[OF(obj, i8, 0x24c) == 0];
     if (OF(o, i8, 0x9db) == LEGOCONTEXT_SUPERCARRY) {
       char *b = OF(o, char *, 0x9bc);
       if ((OF(b, u8, 0xa8) & 2) != 0) {
-        f32 d = NuVecDistSqr((nuvec_s *)(b + 0x58),
-                             (nuvec_s *)((char *)obj + 0x80), &dv);
+        d = NuVecDistSqr((nuvec_s *)(b + 0x58), (nuvec_s *)((char *)obj + 0x80),
+                         &dv);
         if (d < best) {
-          f32 r = OF(obj, f32, 0x1dc) + OF(b, f32, 0xb4) + g_unk008513a0;
-          if (d < r * r && rot.x * dv.x + rot.z * dv.z > g_unk00851130)
-            return b;
+          r = OF(obj, f32, 0x1dc) + OF(b, f32, 0xb4) + g_unk008513a0;
+          if (d < r * r && rot.z * dv.z + rot.x * dv.x > g_unk00851130) {
+            found = b;
+            return found;
+          }
         }
       }
     }
   }
+done:
   return found;
+}
+
+// Keeps FUN_00644ab0 alive and static until its callers (0x00645f20 ..
+// 0x00646d80) are in this file.
+char *Unk_InlineUser_00644ab0(GameObject_s *obj, char *w, char *p) {
+  char *a = FUN_00644ab0(obj, w, 0);
+  char *b = FUN_00644ab0(obj, w, p);
+  return a ? a : b;
 }

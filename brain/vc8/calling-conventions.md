@@ -87,3 +87,14 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   flipped it. When a static is dropped, mark it `static` + add an unannotated
   `Unk_InlineUser_<addr>` caller in the same TU (inlining-and-tu.md), then permute the
   param order until the bytes match.
+- [confirmed] **Static stand-in for a callee in another file**: put an unannotated
+  `static` copy of its body above the caller and the caller's whole register
+  allocation follows (0x6f5e60 with 0x6e7020 and 0x6e5cf0; 0x6b2d00; 0x6ec3c0 with
+  0x6e5b20). Read the callee's entry code first: a prologue `push edi`, an
+  `or eax,-1` or a `pushal` is not a register argument (0x572d90, 0x4c38c0).
+- [confirmed] **An empty callee (bare `ret`) that keeps its call and clobbers nothing**
+  is a static varargs hook, `static void H(...) {}`, called once with a pointer by an
+  unannotated function above the caller (0x718570 with 0x6fceb0, 0x6cb1e0, 0x6b19c0).
+  No sink global or volatile store is needed.
+- [confirmed] **Before blaming the convention, count the arguments**: a missing stack
+  argument or a wrong count on a member prototype looks the same (0x4cc4b0, 0x52e230).

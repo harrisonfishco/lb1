@@ -193,7 +193,6 @@ struct INSTNUGCUTSCENE_V {
   CutLocStates_s *locator_instance;
 };
 extern INSTNUGCUTSCENE *g_unk00ad7534;
-void FUN_006d20a0(INSTNUGCUTSCENE *owner, i32 paused);
 void FUN_006d0ba0(void *inst, void *sys, void *state, void *loc, f32 frame,
                   void *matrix, i32 paused);
 
@@ -267,12 +266,106 @@ struct CutEndInst_s {
 };
 void FUN_006d0ce0(void *inst, f32 t, i32 a);
 void CutSceneEndCharactersPC(void *inst, f32 frame);
-void FUN_006ca890(void *a);
 
 extern u8 g_unk029f3e01;
 void instNuGCutSceneEndButNotSystems(void *cs);
 
-// STUB: LEGOBATMAN 0x006d1200
+struct StEndVoice_s {
+  u8 unknown_00[0x80];
+  f32 first;
+  f32 second;
+};
+struct StEndOwner_s {
+  u8 unknown_00[0xc];
+  StEndVoice_s **voices;
+};
+struct StEndSound_s {
+  StEndOwner_s *owner;
+  u8 unknown_04[4];
+  i16 active;
+  u16 third_voice;
+  u8 unknown_0c[2];
+  u16 first_voice;
+  u16 second_voice;
+};
+struct StEndLoc_s {
+  u8 unknown_00[0x58];
+  u8 flags;
+  u8 type_index;
+  u8 unknown_5a[0xa];
+};
+struct StEndType_s {
+  char *name;
+  u8 flags;
+  u8 unknown_05;
+  u16 function_index;
+  u32 unknown_08;
+};
+struct StEndSys_s {
+  StEndLoc_s *locators;
+  StEndType_s *types;
+  u8 count;
+};
+struct StEndState_s {
+  f32 frame;
+  union {
+    i32 index;
+    StEndSound_s *sound;
+  } effect;
+};
+struct StEndStates_s {
+  StEndState_s *locators;
+};
+extern void (*ReleaseLocatorVfxFn)(i32);
+void DebFreeInstantly(i32 *p);
+
+// Stand-in for 0x006ca890 (lives in gcutscn.cpp): gives FUN_006d1200 its
+// register convention (system in edi).
+static void FUN_006ca890(StEndStates_s *instance, StEndSys_s *system) {
+  u32 i;
+  for (i = 0; i < system->count; ++i) {
+    StEndState_s *state = &instance->locators[i];
+    StEndLoc_s *locator;
+    StEndType_s *type;
+    state->frame = 0.0f;
+    locator = &system->locators[i];
+    type = &system->types[locator->type_index];
+    if ((type->flags & 0x8) != 0) {
+      StEndSound_s *sound = state->effect.sound;
+      StEndOwner_s *owner;
+      if (sound->active != 0 && (owner = sound->owner) != NULL) {
+        StEndVoice_s *voice;
+        if (sound->first_voice != 0) {
+          voice = owner->voices[sound->first_voice - 1];
+          voice->first = 0.0f;
+          voice->second = 0.0f;
+        }
+        if (sound->second_voice != 0) {
+          voice = owner->voices[sound->second_voice - 1];
+          voice->first = 0.0f;
+          voice->second = 0.0f;
+        }
+        if (sound->third_voice != 0) {
+          voice = owner->voices[sound->third_voice - 1];
+          voice->first = 0.0f;
+          voice->second = 0.0f;
+        }
+      }
+    } else if ((type->flags & 0x1) != 0) {
+      if ((locator->flags & 0x20) != 0 && state->effect.index > -1) {
+        DebFreeInstantly(&state->effect.index);
+      }
+    } else if ((type->flags & 0x10) != 0) {
+      if (ReleaseLocatorVfxFn != NULL) {
+        ReleaseLocatorVfxFn(state->effect.index);
+      }
+      state->effect.index = -1;
+      state->frame = 0.0f;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006d1200
 void FUN_006d1200(CutEndInst_s *inst) {
   CutEndScene_s *scene = inst->scene;
   instNuGCutSceneEndButNotSystems(inst);
@@ -297,8 +390,7 @@ void FUN_006d1200(CutEndInst_s *inst) {
   }
   void *ia8 = inst->ia8;
   if (ia8 != NULL) {
-    scene = (CutEndScene_s *)scene->i1c;
-    FUN_006ca890(ia8);
+    FUN_006ca890((StEndStates_s *)ia8, (StEndSys_s *)scene->i1c);
   }
   g_unk029f3e01 = 0;
   {
@@ -309,7 +401,7 @@ void FUN_006d1200(CutEndInst_s *inst) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006d1300
+// FUNCTION: LEGOBATMAN 0x006d1300
 void FUN_006d1300(CutEndInst_s *inst) {
   inst->f90 = 1.0f;
   inst->flags_88 &= 0xffffeffd;
@@ -332,8 +424,7 @@ void FUN_006d1300(CutEndInst_s *inst) {
     }
   }
   if (inst->ia8 != NULL) {
-    scene = (CutEndScene_s *)scene->i1c;
-    FUN_006ca890(inst->ia8);
+    FUN_006ca890((StEndStates_s *)inst->ia8, (StEndSys_s *)scene->i1c);
   }
   u8 *q = inst->p9c;
   if (q != NULL && (i8)q[9] >= 0) {
@@ -518,10 +609,70 @@ void FUN_006d1ee0(CutDtorInst_s *inst) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006d2480
+struct CutRenderScene_s {
+  char pad0[8];
+  f32 f8;
+};
+struct CutRenderInst_s {
+  char pad0[0x58];
+  CutRenderScene_s *scene;
+  char pad5c[0x88 - 0x5c];
+  u32 flags_88;
+  u32 flags_8c;
+  f32 f90;
+  f32 f94;
+  char pad98[8];
+  i32 ia0;
+  i32 ia4;
+  i32 ia8;
+};
+extern i32 g_unk0099f17c;
+extern i32 g_unk0099f180;
+extern i32 g_unk0099f184;
+void FUN_006d0eb0(void *inst, f32 frame, i32 paused);
+void GCutsceneFireItemCallback(void *inst, f32 frame, i32 paused);
+
+// Keeps FUN_006d20a0 static so NuGCutSceneSysRender (its only caller) gets the
+// register convention (inst in esi, paused in edi).
+static void FUN_006d20a0(CutRenderInst_s *inst, i32 paused) {
+  u32 f = inst->flags_88;
+  if ((f & 0x800) == 0 && (f & 2) != 0 && (f & 0x400) != 0 &&
+      (inst->flags_8c & 0x2000) == 0) {
+    if ((f & 0x40000) != 0) {
+      if (g_unk0099f17c != 0 && inst->ia0 != 0) {
+        FUN_006d0eb0(inst, inst->scene->f8 - inst->f94, paused);
+      }
+      if (g_unk0099f180 != 0 && inst->ia4 != 0) {
+        GCutsceneFireItemCallback(inst, inst->scene->f8 - inst->f94, paused);
+      }
+      if ((inst->flags_8c & 0x40) != 0 && inst->f90 == inst->scene->f8 - 1.0)
+        return;
+      if ((inst->flags_88 & 0x40000000) == 0 && g_unk0099f184 != 0 &&
+          inst->ia8 != 0) {
+        CutSceneLocatorSysUpdate((INSTNUGCUTSCENE_V *)inst,
+                                 inst->scene->f8 - inst->f94, paused);
+      }
+    } else {
+      if (g_unk0099f17c != 0 && inst->ia0 != 0) {
+        FUN_006d0eb0(inst, inst->f94, paused);
+      }
+      if (g_unk0099f180 != 0 && inst->ia4 != 0) {
+        GCutsceneFireItemCallback(inst, inst->f94, paused);
+      }
+      if ((inst->flags_8c & 0x40) != 0 && inst->f90 == inst->scene->f8 - 1.0)
+        return;
+      if ((inst->flags_88 & 0x40000000) == 0 && g_unk0099f184 != 0 &&
+          inst->ia8 != 0) {
+        CutSceneLocatorSysUpdate((INSTNUGCUTSCENE_V *)inst, inst->f94, paused);
+      }
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006d2480
 void NuGCutSceneSysRender(i32 paused) {
   INSTNUGCUTSCENE *owner;
   for (owner = g_unk00ad7534; owner != NULL; owner = owner->next) {
-    FUN_006d20a0(owner, paused);
+    FUN_006d20a0((CutRenderInst_s *)owner, paused);
   }
 }

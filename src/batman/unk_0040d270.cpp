@@ -190,6 +190,22 @@ static i32 FUN_0040e510(Unk40e510 *o, i32 idx, Vec3_40e510 *out) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0040e630
+static void FUN_0040e630(char *p) {
+  p[0x189] = 0;
+  p[0x188] = 0;
+  *(i32 *)(p + 0x164) = 0;
+  *(i16 *)(p + 0x184) = 0x1f;
+  *(i16 *)(p + 0x186) = 0x20;
+  *(i32 *)(p + 0x174) = 0;
+}
+
+// Keeps FUN_0040e630 static, out of line and in its register convention.
+void Unk_InlineUser_0040e630(char *a, char *b) {
+  FUN_0040e630(a);
+  FUN_0040e630(b);
+}
+
 // FUNCTION: LEGOBATMAN 0x0040e670
 static void FUN_0040e670(char *obj) {
   char *p = *(char **)(obj + 0x1148);
@@ -376,14 +392,13 @@ struct Unk40ef70Ent {
   char pad5[0x14 - 5];
 };
 
-// STUB: LEGOBATMAN 0x0040ef70
+// FUNCTION: LEGOBATMAN 0x0040ef70
 static i32 Unk_0040ef70(char *o) {
-  char tmp2[12];
-  char tmp1[12];
-  NuVecScale((nuvec_s *)tmp1, (nuvec_s *)(o + 0xd4), FRAMETIME * 2.0f);
-  NuVecAdd((nuvec_s *)tmp2, (nuvec_s *)(o + 0xc8), (nuvec_s *)tmp1);
-  if (NewRayCastScaleYMask((nuvec_s *)(o + 0xc8), (nuvec_s *)tmp1, 0.0f, 1.0f,
-                           0, 0x1f)) {
+  nuvec_s tmp2;
+  nuvec_s tmp1;
+  NuVecScale(&tmp1, (nuvec_s *)(o + 0xd4), FRAMETIME * 2.0f);
+  NuVecAdd(&tmp2, (nuvec_s *)(o + 0xc8), &tmp1);
+  if (NewRayCastScaleYMask((nuvec_s *)(o + 0xc8), &tmp1, 0.0f, 1.0f, 0, 0x1f)) {
     i32 id = TerrainPlatId();
     if (*(u8 *)(o + 0x189) != 0 && *(u8 *)(o + 0x18a) >= *(u8 *)(o + 0x188))
       return 1;
@@ -571,7 +586,9 @@ void Unk_0040f480(Unk40f480Sys *sys, Unk40f480Obj *obj) {
               }
             }
           } else {
-            mask[i >> 5] &= ~(1 << (i & 0x1f));
+            u32 bit = 1 << (i & 0x1f);
+            u32 *w = &mask[i >> 5];
+            *w &= ~bit;
           }
         }
       }
@@ -781,7 +798,6 @@ extern i32 g_unk009604f0;
 i32 FUN_00401064(char *obj);
 void FUN_0040101e(WORLDINFO_s *w, char *obj);
 void FUN_004019d3(char *obj);
-void FUN_0040e630(char *p);
 i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
 i32 FUN_005cfd10(char *obj);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
@@ -807,7 +823,6 @@ struct Unk40fc20Msg {
 
 // STUB: LEGOBATMAN 0x0040fc20
 void FUN_0040fc20(char *o) {
-  f32 amp = 1.0f;
   f32 fx, fy;
   u8 st;
   char *p;
@@ -817,7 +832,9 @@ void FUN_0040fc20(char *o) {
   f32 frame;
   f32 *anim;
 
-  FUN_0040101e(WorldInfo_CurrentlyActive(), o);
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  f32 amp = 1.0f;
+  FUN_0040101e(world, o);
   st = OB(u8, 0x9db);
   if (st == 0x50 || st == 0x6c || st == 0x6f) {
     OB(u32, 0x130c) |= 0x1000000;
@@ -861,7 +878,7 @@ void FUN_0040fc20(char *o) {
          0x20000000) &&
         (p = OB(char *, 0x1148)) != 0 && *(u8 *)(p + 0x189) == 0 &&
         OB(u8, 0x15c1) > 0 && (OB(u32, 0x1310) & 0x20) && OB(u8, 0x254) != 0 &&
-        0.0f < OB(f32, 0x10f8) && 0.25f <= OB(f32, 0x1270) &&
+        OB(f32, 0x10f8) > 0.0f && OB(f32, 0x1270) >= 0.25f &&
         OB(u8, 0x24d) != 0 && FUN_005cfd10(o) &&
         OB(f32, 0x1270) - FRAMETIME < 0.25 && FUN_00401064(o))
       OB(u32, 0x130c) |= 0x1000000;

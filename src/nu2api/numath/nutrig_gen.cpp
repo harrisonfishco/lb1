@@ -318,8 +318,6 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 static int NuExp10FirstTime = 1;
 static f32 *NuExp10Table;
 
-extern f32 FUN_00742370(f32 x);
-extern f32 FUN_007424bc(f32 x);
 extern int NuPowFirstTime;
 extern f32 NuPowKeyX[];
 extern f32 NuPowKeyY[];
@@ -348,9 +346,9 @@ f32 NuPowCached(f32 x, f32 y) {
     }
     i++;
   } while (i < 32);
-  r = FUN_00742370(x);
+  r = (f32)log(x);
   r = r * y;
-  r = FUN_007424bc(r);
+  r = (f32)exp(r);
   idx = NuPowHead + 1;
   NuPowKeyX[idx] = x;
   NuPowKeyY[idx] = y;

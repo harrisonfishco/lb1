@@ -465,6 +465,21 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
   }
 }
 
+struct TurretResetList {
+  TurretResetView **items;
+  char pad4[4];
+  u16 count;
+};
+
+// Keeps GizTurret_ResetState alive and static until its caller (0x00660400)
+// is in this file.
+void Unk_InlineUser_00660250(TurretResetWorld *world, TurretResetList *list) {
+  u16 i;
+  for (i = 0; i < list->count; i++) {
+    GizTurret_ResetState(list->items[0], world);
+  }
+}
+
 // STUB: LEGOBATMAN 0x00660580
 char *GizTurret_FindTargetObject(void *unused, char *turret) {
   f32 best = g_unk00851344;

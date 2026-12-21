@@ -312,6 +312,47 @@ struct Unk5a9b80Obj {
   i32 count;
 };
 
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
+#include <stddef.h>
+#include <string.h>
+
+typedef struct GRAPPLEROPEPOINT_s {
+  nuvec_s pos; // 0x00
+  u8 padc[0x24 - 0xc];
+} GRAPPLEROPEPOINT;
+
+typedef struct GRAPPLE_s {
+  char name[0x10];         // 0x00
+  nuvec_s position;        // 0x10
+  u8 has_terrain_platform; // 0x1c
+  u8 pad1d;
+  u16 active : 1;                  // 0x1e
+  u16 visible : 1;                 // 0x1e bit 1
+  u16 disabled : 1;                // 0x1e bit 2
+  u16 reversed : 1;                // 0x1e bit 3
+  u16 b4 : 1;                      // 0x1e bit 4
+  u16 no_special : 1;              // 0x1e bit 5
+  u16 b6 : 2;                      // 0x1e bits 6-7
+  u16 b8 : 8;                      // 0x1f
+  u16 y_rotation;                  // 0x20
+  u16 x_rotation;                  // 0x22
+  nuvec_s ground_position;         // 0x24
+  nuvec_s hook_position;           // 0x30
+  nuvec_s shadow_probe_position;   // 0x3c
+  u16 ground_x_rotation;           // 0x48
+  u16 ground_z_rotation;           // 0x4a
+  f32 f4c;                         // 0x4c
+  f32 rope_length;                 // 0x50
+  void *attached_object;           // 0x54
+  f32 f58;                         // 0x58
+  GRAPPLEROPEPOINT rope_points[6]; // 0x5c
+  nuvec_s target_rope_points[6];   // 0x134
+  nuhspecial_s display_special;    // 0x17c
+  char name2[0x10];                // 0x188
+  struct GIZMO_s *gizmo;           // 0x198
+} GRAPPLE;
+
 extern const f64 g_unk008513a0;
 extern u8 g_unk00a984b8[];
 struct Unk5a9ab0Tech {
@@ -320,10 +361,53 @@ struct Unk5a9ab0Tech {
   u8 pad1e0[0x24d - 0x1e0];
   u8 b24d;
 };
-void FUN_005a9860(i32 count, void *pos, i32 zero, void **out, f32 *dist,
-                  i32 one);
+extern const f64 g_unk008510a8;
+struct Unk5a9860Ent {
+  u8 pad0[0x1c];
+  u8 b1c;
+  u8 pad1d;
+  u16 flags1e;
+  u8 pad20[0x28 - 0x20];
+  f32 f28;
+  u8 pad2c[4];
+  nuvec_s p30;
+  u8 pad3c[4];
+  f32 f40;
+  u8 pad44[0x50 - 0x44];
+  f32 f50;
+  void *p54;
+  u8 pad58[0x198 - 0x58];
+  Unk5a9830Inner **pp198;
+};
+struct Unk5a9860Tech {
+  u8 pad0[0x6c];
+  f32 f6c;
+  u8 pad70[0x84 - 0x70];
+  f32 f84;
+  u8 pad88[0x190 - 0x88];
+  nuvec_s p190;
+  u8 pad19c[0x1fc - 0x19c];
+  u32 flags1fc;
+  u8 pad200[0x24d - 0x200];
+  u8 b24d;
+  u8 pad24e[0x98c - 0x24e];
+  f32 f98c;
+  u8 pad990[0x9db - 0x990];
+  i8 b9db;
+  u8 pad9dc[0x1310 - 0x9dc];
+  u32 flags1310;
+};
+extern GRAPPLE DynamicGrapple[4];
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-// STUB: LEGOBATMAN 0x005a9ab0
+// Stand-in for 0x005a9860 (lives in another file): gives FUN_005a9ab0 its
+// register convention.
+__declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e0, i32 count,
+                                              nuvec_s *pos, Unk5a9860Tech *t,
+                                              void **out, f32 *dist, i32 one);
+
+// FUNCTION: LEGOBATMAN 0x005a9ab0
 void *FUN_005a9ab0(Unk5a9b80Obj *obj, void *pos, Unk5a9ab0Tech *t,
                    f32 *out_dist, i32 one) {
   void *found;
@@ -342,9 +426,11 @@ void *FUN_005a9ab0(Unk5a9b80Obj *obj, void *pos, Unk5a9ab0Tech *t,
   } else {
     d = g_unk00851344;
   }
-  FUN_005a9860(obj->count, pos, (i32)t, &found, &d, one);
+  FUN_005a9860((Unk5a9860Ent *)obj->ents, obj->count, (nuvec_s *)pos,
+               (Unk5a9860Tech *)t, &found, &d, one);
   if (t) {
-    FUN_005a9860(4, pos, (i32)t, &found, &d, one);
+    FUN_005a9860((Unk5a9860Ent *)&DynamicGrapple[0], 4, (nuvec_s *)pos,
+                 (Unk5a9860Tech *)t, &found, &d, one);
   }
   if (out_dist) {
     *out_dist = d;
@@ -468,47 +554,6 @@ void Unk_InlineUser_2_techno_unk(f32 *v, f32 a, i32 i) {
 
 // The Grapple gizmo callbacks (Mac Grapples_*), named by their
 // RegisterGizmo 0x5ab830 slot.
-
-#include "../batman/leveldata_unk.h"
-#include "../batman/worldinfo_unk.h"
-#include <stddef.h>
-#include <string.h>
-
-typedef struct GRAPPLEROPEPOINT_s {
-  nuvec_s pos; // 0x00
-  u8 padc[0x24 - 0xc];
-} GRAPPLEROPEPOINT;
-
-typedef struct GRAPPLE_s {
-  char name[0x10];         // 0x00
-  nuvec_s position;        // 0x10
-  u8 has_terrain_platform; // 0x1c
-  u8 pad1d;
-  u16 active : 1;                  // 0x1e
-  u16 visible : 1;                 // 0x1e bit 1
-  u16 disabled : 1;                // 0x1e bit 2
-  u16 reversed : 1;                // 0x1e bit 3
-  u16 b4 : 1;                      // 0x1e bit 4
-  u16 no_special : 1;              // 0x1e bit 5
-  u16 b6 : 2;                      // 0x1e bits 6-7
-  u16 b8 : 8;                      // 0x1f
-  u16 y_rotation;                  // 0x20
-  u16 x_rotation;                  // 0x22
-  nuvec_s ground_position;         // 0x24
-  nuvec_s hook_position;           // 0x30
-  nuvec_s shadow_probe_position;   // 0x3c
-  u16 ground_x_rotation;           // 0x48
-  u16 ground_z_rotation;           // 0x4a
-  f32 f4c;                         // 0x4c
-  f32 rope_length;                 // 0x50
-  void *attached_object;           // 0x54
-  f32 f58;                         // 0x58
-  GRAPPLEROPEPOINT rope_points[6]; // 0x5c
-  nuvec_s target_rope_points[6];   // 0x134
-  nuhspecial_s display_special;    // 0x17c
-  char name2[0x10];                // 0x188
-  struct GIZMO_s *gizmo;           // 0x198
-} GRAPPLE;
 
 typedef struct GRAPPLEPROGRESS_s {
   u32 active[1];  // 0x00
@@ -1227,11 +1272,7 @@ struct Unk5aae80Plr {
   u8 b257;
 };
 extern Unk5aae80Plr *g_unk00ab3960[8];
-extern const f32 g_unk008513fc;
-void FUN_005a9860(i32 count, void *pos, i32 zero, void **out, f32 *dist,
-                  i32 one);
-
-// STUB: LEGOBATMAN 0x005aae80
+// FUNCTION: LEGOBATMAN 0x005aae80
 i32 FUN_005aae80(void) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (world->grapple_count == 0) {
@@ -1240,19 +1281,90 @@ i32 FUN_005aae80(void) {
   for (i32 pp = (i32)g_unk00ab3960; pp < (i32)&g_unk00ab3960[8]; pp += 4) {
     Unk5aae80Plr *p = *(Unk5aae80Plr **)pp;
     if (p && (p->flags1fc & 0x80) && (p->flags1fc & 0x1000) && !p->b257) {
-      void *ents = world->grapples;
-      if (ents) {
+      if (world->grapples) {
         void *found = 0;
         f32 dist = g_unk00851344;
-        FUN_005a9860(world->grapple_count, (char *)p + 0x80, 0, &found, &dist,
-                     1);
-        if (found && g_unk008513fc > dist) {
+        FUN_005a9860((Unk5a9860Ent *)world->grapples, world->grapple_count,
+                     (nuvec_s *)p->pos80, 0, &found, &dist, 1);
+        if (found && dist < 4.0f) {
           return 1;
         }
       }
     }
   }
   return 0;
+}
+
+static void FUN_005a9860(Unk5a9860Ent *e0, i32 count, nuvec_s *pos,
+                         Unk5a9860Tech *t, void **out, f32 *dist, i32 one) {
+  Unk5a9860Ent *e = e0;
+  i32 n = count;
+  for (; n > 0; n--, e++) {
+    f32 d;
+    if (t == 0 && one == 0) {
+      d = NuVecDistSqr(pos, &e->p30, 0);
+    } else {
+      u16 fl = e->flags1e;
+      if (!(fl & 2) || !(fl & 1))
+        continue;
+      if (t == 0) {
+        d = NuVecDistSqr(pos, &e->p30, 0);
+      } else {
+        if (e->b1c != 0 && e->p54 == 0)
+          continue;
+        if (fl & 4) {
+          if (FindTwoGameObjects(0, (i32)e, 0, 0) >= 2)
+            continue;
+          if (Unk5a9830((Unk5a9830Obj *)e) != 0)
+            continue;
+          if (t->flags1fc & 0x80) {
+            if (t->b24d != 0 && !(t->flags1310 & 0x800000))
+              continue;
+            if (t->f6c > 0.0f && !(t->flags1310 & 0x800000))
+              continue;
+            if (t->b9db != -1) {
+              if (g_unk0096049c == -1 || t->b9db != g_unk0096049c)
+                continue;
+              if (t->f98c < g_unk008510a8)
+                continue;
+            }
+          }
+        }
+        u32 bit = (t->flags1310 >> 0x17) & 1;
+        if (bit == 0) {
+          if (!(e->f40 > t->p190.y))
+            continue;
+        } else {
+          if (!(e->p30.y > t->p190.y))
+            continue;
+        }
+        u32 c = (fl >> 2) & 1;
+        if (c) {
+          if (!((e->p30.y - (e->f50 + g_unk008510a8)) < t->p190.y))
+            continue;
+        } else {
+          if (!(e->f28 < t->f84))
+            continue;
+        }
+        nuvec_s v;
+        NuVecSub(&v, &t->p190, &e->p30);
+        NuVecRotateY(&v, &v, -*(i32 *)((u8 *)g_unk0095f624 + 0x1fc));
+        u32 zb = *(u32 *)&v.z & 0x7fffffff;
+        if (!(0.5f > *(f32 *)&zb))
+          continue;
+        d = v.x * v.x;
+        if (!(*dist > d))
+          continue;
+        *dist = d;
+        *out = e;
+        continue;
+      }
+    }
+    if (*dist > d) {
+      *dist = d;
+      *out = e;
+    }
+  }
 }
 
 extern f32 FRAMETIME;
@@ -1648,18 +1760,23 @@ struct Unk5abb10 {
 };
 extern i32 g_unk0095fc20;
 
-// STUB: LEGOBATMAN 0x005abb10
-void Unk_005abb10(Unk5abb10 *obj) {
-  if (0.0f < obj->p112c->f28) {
+// FUNCTION: LEGOBATMAN 0x005abb10
+static void Unk_005abb10(Unk5abb10 *obj) {
+  if (obj->p112c->f28 > 0.0f || (obj->f68 == 0.0f && obj->f70 == 0.0f)) {
     obj->s9ca = obj->s5a;
-  } else if (obj->f68 != 0.0f || obj->f70 != 0.0f) {
-    obj->s9ca = NuAtan2D(obj->f68, obj->f70);
   } else {
-    obj->s9ca = obj->s5a;
+    obj->s9ca = NuAtan2D(obj->f68, obj->f70);
   }
   if (g_unk0095fc20 == 1) {
     obj->s9ca = Grapple_QuantizeAngle(obj->p9bc, obj->s9ca);
   }
+}
+
+// Keeps Unk_005abb10 alive and static until its callers (0x005ac180 ...) are
+// in this file.
+void Unk_InlineUser_005abb10(Unk5abb10 *a, Unk5abb10 *b) {
+  Unk_005abb10(a);
+  Unk_005abb10(b);
 }
 
 struct Unk5abbd0Inner2 {
@@ -1787,7 +1904,7 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
   if (out1 != 0) {
     if (g_unk00961960 != -1 && o->anim == (u16)g_unk00961960 &&
         (s = AnimSpeedZ(o->model, (i16)o->anim), s > 0.0f)) {
-      if (!(0.5f <= s)) {
+      if (s < 0.5f) {
         s = 0.5f;
       }
     } else {
@@ -1801,7 +1918,7 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
   if (out2 != 0) {
     if (g_unk00961964 != -1 && o->anim == (u16)g_unk00961964 &&
         (s = AnimSpeedZ(o->model, (i16)o->anim), s > 0.0f)) {
-      if (!(0.5f <= s)) {
+      if (s < 0.5f) {
         s = 0.5f;
       }
     } else {
@@ -1814,15 +1931,23 @@ static void Unk5abdf0(Unk5abdf0Obj *o, f32 *out1, f32 *out2) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005abf20
+// Keeps Unk5abdf0 alive and static until its callers (0x5ac180, 0x5ac380,
+// 0x5ac420, 0x5aca00) are in this file.
+void Unk_InlineUser_005abdf0(Unk5abdf0Obj *o, f32 *a, f32 *b) {
+  Unk5abdf0(o, a, b);
+  Unk5abdf0(o, b, a);
+}
+
+// FUNCTION: LEGOBATMAN 0x005abf20
 static u16 Grapple_SelectAngle(GrappleSelView *obj, u16 angle) {
-  GrappleSelB *b = obj->b;
+  u32 base = obj->b->base;
   GrappleSelA *a = obj->a;
-  u32 base = b->base;
-  if ((a->flags & 8) && RotDiff(angle, a->target) < 0) {
-    base += 0xc000;
-  } else {
-    base += 0x4000;
+  if (a->flags & 8) {
+    if (RotDiff(angle, a->target) < 0) {
+      base += 0xc000;
+    } else {
+      base += 0x4000;
+    }
   }
   return (u16)base;
 }
@@ -1906,33 +2031,32 @@ static void FUN_005abf70(TechnoView_005abf70 *t, u16 target, u16 angle, i32 *o1,
     } else if (ad >= 0x6000) {
       r2 = 1;
     } else {
-      f32 z = 0.0f;
       u32 bit = (t->p9bc->flags1e >> 2) & 1;
-      if (bit && !(z != t->p9bc->f4c)) {
-      } else if (!bit && g_95fc34 != r1) {
-      } else if (d > 0) {
-        b = 1;
-        if (!(z < t->p112c->f28)) {
-          u16 n = t->p9bc->target - 0x4000;
-          t->flags &= 0xffdfffff;
-          t->f5a = n;
-          if (RotDiff(angle, n) < 0) {
-            t->f5a += 0x8000;
-            t->flags |= 0x200000;
-          }
-          t->flags |= 0x40;
-        }
-      } else {
-        a = 1;
-        if (!(z < t->p112c->f28)) {
-          u16 n = t->p9bc->target + 0x4000;
-          t->flags |= 0x200000;
-          t->f5a = n;
-          if (RotDiff(angle, n) > 0) {
-            t->f5a += 0x8000;
+      if (!(bit && t->p9bc->f4c == 0.0f) && !(!bit && g_95fc34 != r1)) {
+        if (d > 0) {
+          b = 1;
+          if (t->p112c->f28 > 0.0f) {
+            u16 n = t->p9bc->target - 0x4000;
             t->flags &= 0xffdfffff;
+            t->f5a = n;
+            if (RotDiff(angle, n) < 0) {
+              t->f5a += 0x8000;
+              t->flags |= 0x200000;
+            }
+            t->flags |= 0x40;
           }
-          t->flags |= 0x40;
+        } else {
+          a = 1;
+          if (t->p112c->f28 > 0.0f) {
+            u16 n = t->p9bc->target + 0x4000;
+            t->flags |= 0x200000;
+            t->f5a = n;
+            if (RotDiff(angle, n) > 0) {
+              t->f5a += 0x8000;
+              t->flags &= 0xffdfffff;
+            }
+            t->flags |= 0x40;
+          }
         }
       }
     }
@@ -1945,6 +2069,14 @@ static void FUN_005abf70(TechnoView_005abf70 *t, u16 target, u16 angle, i32 *o1,
   *o2 = r2;
   *o3 = a;
   *o4 = b;
+}
+
+// Keeps FUN_005abf70 alive and static until its callers (0x5ac380, 0x5ad570)
+// are in this file.
+void Unk_InlineUser_005abf70(TechnoView_005abf70 *t, u16 target, u16 angle,
+                             i32 *o1, i32 *o2, i32 *o3, i32 *o4) {
+  FUN_005abf70(t, target, angle, o1, o2, o3, o4);
+  FUN_005abf70(t, angle, target, o2, o1, o4, o3);
 }
 
 // STUB: LEGOBATMAN 0x005ac110

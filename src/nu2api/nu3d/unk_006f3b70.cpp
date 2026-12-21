@@ -109,13 +109,17 @@ void FUN_006f0c00(Unk006f0cd0Obj *obj) {
 // STUB: LEGOBATMAN 0x006f0cd0
 void Unk_006f0cd0(Unk006f0cd0Obj *obj) {
   if (obj->arr != 0) {
+    struct Elem {
+      u8 b[0x10];
+    };
     for (i32 i = 0; i < obj->arr->count; i++) {
-      u8 *e = i * 0x10 + obj->arr->data;
+      u8 *e = ((Elem *)obj->arr->data)[i].b;
       if (e[0] == 0xb0) {
         i32 *p = *(i32 **)(e + 4);
         if (p[0] == 2 || p[0] == 4) {
           for (i32 j = 0; j != 3; j++) {
-            p[2 + j] = FUN_00731950(obj, p[2 + j]);
+            i32 tex = p[2 + j];
+            p[j + 2] = FUN_00731950(obj, tex);
           }
         }
         p[1] = FUN_00731950(obj, p[1]);
@@ -2158,21 +2162,44 @@ extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
-void FUN_006e7020(void **pair);
+
+extern "C" void PCDeviceSetVertexShader(void *shader);
+extern "C" void PCDeviceSetPixelShader(void *shader);
+extern void *g_nutex_029dcbec;
+extern void *g_nutex_029dcbf0;
+
+// Stand-in for 0x006e7020 (lives in pc/nutex_pc.cpp): gives the draw setup
+// callers below its register convention.
+static void FUN_006e7020(void **pair) {
+  if (pair) {
+    if (g_nutex_029dcbec != pair[0]) {
+      PCDeviceSetVertexShader(pair[0]);
+      g_nutex_029dcbec = pair[0];
+    }
+    if (g_nutex_029dcbf0 != pair[1]) {
+      PCDeviceSetPixelShader(pair[1]);
+      g_nutex_029dcbf0 = pair[1];
+    }
+  } else {
+    PCDeviceSetVertexShader(0);
+    PCDeviceSetPixelShader(0);
+    g_nutex_029dcbec = 0;
+    g_nutex_029dcbf0 = 0;
+  }
+}
 
 // STUB: LEGOBATMAN 0x006f3d80
 void Unk6f3d80Obj::FUN_006f3d80() {
-  Unk6f3d80Obj *self = this;
   Unk6f3d80Tex *tex = g_unk009d0fbc;
   f32 c[8];
   i32 w, h;
-  ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b150(self->name, 2);
+  ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b150(name, 2);
   PCDeviceSetRenderState(0x16, 1);
   PCDeviceSetRenderState(0xf, 0);
   PCDeviceSetRenderState(0x1b, 0);
   PCDeviceSetRenderState(7, 0);
   PCDeviceSetRenderState(0x34, 0);
-  FUN_006e7020(self->pair);
+  FUN_006e7020(pair);
   w = 0;
   h = 0;
   Unk_006ea580(&w, &h);
@@ -2186,8 +2213,7 @@ void Unk6f3d80Obj::FUN_006f3d80() {
   c[7] = 0.0f;
   PCDeviceSetPixelShaderConstantsF(0, c, 2);
   Unk6f3d80Fx *fx = (Unk6f3d80Fx *)g_unk029dcc08;
-  u32 f = (fx->flags & 0xfff5ffff) | 0x40000;
-  fx->flags = (f & 0xfc2fffff) | 0x200000;
+  fx->flags = (((fx->flags & 0xfff5ffff) | 0x40000) & 0xfc2fffff) | 0x200000;
   if (tex) {
     if (g_unk00b09808 != tex->sampler[0] || g_unk00b0980c != tex->sampler[1]) {
       PCGraphicsSetSamplerTuple(0, tex->sampler);
@@ -2790,33 +2816,35 @@ void FUN_006f5590(void) {
   PCDeviceSetRenderState(0xce, 0);
   PCDeviceSetRenderState(7, 0);
   Unk6f5590Tex *tex = g_unk009d0ff8_tex;
-  if (tex == 0) {
-    tex = g_unk009d0fc8_tex;
-  } else if (g_unk009d1021 == 0) {
-    FUN_006f4a80(g_unk029dcc0c_tex, 0, 0);
-    PCDeviceSetRenderState(0x34, 0);
-    PCDeviceSetRenderState(0x34, 1);
-    PCDeviceSetRenderState(0x38, 8);
-    PCDeviceSetRenderState(0x37, 3);
-    PCDeviceSetRenderState(0x39, 0);
-    ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052bb00(0, 0, 0);
-    g_nutex_029dcbec = 0;
-    g_nutex_029dcbf0 = 0;
-    FUN_006e7020((void **)g_unk029dcd7c_shaders);
-    tex = g_unk009d0ff8_tex;
-    if (tex) {
-      if (g_unk00b09808 != tex->sampler[0] ||
-          g_unk00b0980c != tex->sampler[1]) {
-        PCGraphicsSetSamplerTuple(0, tex->sampler);
+  if (tex) {
+    if (g_unk009d1021 == 0) {
+      FUN_006f4a80(g_unk029dcc0c_tex, 0, 0);
+      PCDeviceSetRenderState(0x34, 0);
+      PCDeviceSetRenderState(0x34, 1);
+      PCDeviceSetRenderState(0x38, 8);
+      PCDeviceSetRenderState(0x37, 3);
+      PCDeviceSetRenderState(0x39, 0);
+      ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052bb00(0, 0, 0);
+      g_nutex_029dcbec = 0;
+      g_nutex_029dcbf0 = 0;
+      FUN_006e7020((void **)g_unk029dcd7c_shaders);
+      tex = g_unk009d0ff8_tex;
+      if (tex) {
+        if (g_unk00b09808 != tex->sampler[0] ||
+            g_unk00b0980c != tex->sampler[1]) {
+          PCGraphicsSetSamplerTuple(0, tex->sampler);
+        }
+        PCDeviceSetTexture(0, tex->tex);
+      } else {
+        PCDeviceSetTexture(0, 0);
       }
-      PCDeviceSetTexture(0, tex->tex);
-    } else {
-      PCDeviceSetTexture(0, 0);
+      ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
+      PCDeviceSetRenderState(0x34, 0);
+      FUN_006f49e0(mode);
+      return;
     }
-    ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
-    PCDeviceSetRenderState(0x34, 0);
-    FUN_006f49e0(mode);
-    return;
+  } else {
+    tex = g_unk009d0fc8_tex;
   }
   FUN_006f4a80(g_unk029dcc0c_tex, (Unk006f4a80Tex *)tex, 0);
   u32 flags = 0;
@@ -2880,9 +2908,10 @@ void FUN_006f5590(void) {
     PCDeviceSetRenderState(0xa8, 8);
     for (i32 i = 0; i != 4; i++) {
       u32 bit = 1 << i;
-      c[0] = c[1] = c[2] = 1.0f;
-      c[3] = (f32)(i32)bit / 15.0;
-      PCDeviceSetPixelShaderConstantsF(0x85, c, 1);
+      f32 d[4];
+      d[0] = d[1] = d[2] = 1.0f;
+      d[3] = (f32)(i32)bit / 15.0;
+      PCDeviceSetPixelShaderConstantsF(0x85, d, 1);
       PCDeviceSetRenderState(0x3a, bit);
       ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
     }
@@ -3231,9 +3260,8 @@ struct Unk6f5e60Tex {
   char pad0[0x7c];
   void *resource;
 };
-static void *Unk6f5e60Res(i32 id) {
-  return ((Unk6f5e60Tex *)NuTextureGetDimensions(id))->resource;
-}
+#define Unk6f5e60Res(id)                                                       \
+  (((Unk6f5e60Tex *)NuTextureGetDimensions(id))->resource)
 extern char g_unkb109d0[];
 extern char g_unk029965b0_raw[];
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
@@ -3247,8 +3275,39 @@ void FUN_006efcf0(Unk006f6410Obj *o);
 void FUN_006ea4b0(void *o);
 void FUN_006e7280(void *a, void *b);
 struct Unk6f5e60Cache {
-  void FUN_006e5cf0(i32 v);
+  i32 enabled;
+  i32 color;
+  f32 f8, fc, f10, f14;
 };
+
+// Stand-in for 0x006e5cf0 (lives in pc/nutex_pc.cpp): gives FUN_006f5e60 its
+// register convention.
+static void FUN_006e5cf0(Unk6f5e60Cache *t, i32 zero) {
+  f32 m[12];
+  if (t->enabled != 0) {
+    i32 c = t->color;
+    m[4] = (c & 0xff) / 255.0;
+    m[5] = ((c >> 8) & 0xff) / 255.0;
+    m[6] = ((c >> 16) & 0xff) / 255.0;
+    m[7] = ((c >> 24) & 0xff) / 255.0;
+    m[8] = t->f8;
+    m[9] = t->fc;
+    m[10] = t->f14;
+    m[11] = t->f10;
+    m[0] = 0.0f;
+    m[1] = 0.0f;
+    m[2] = 0.0f;
+    m[3] = 1.0f;
+    FUN_00692d10(0x43, zero != 0 ? &m[0] : &m[4]);
+    FUN_00692d10(0x44, &m[8]);
+  } else {
+    m[8] = 0.0f;
+    m[9] = 0.0f;
+    m[10] = 0.0f;
+    m[11] = 0.0f;
+    FUN_00692d10(0x44, &m[8]);
+  }
+}
 // GLOBAL: LEGOBATMAN 0x00b1ba7c
 extern void *g_unkb1ba7c;
 // GLOBAL: LEGOBATMAN 0x00b10a10
@@ -3319,7 +3378,7 @@ static __forceinline void Unk6f5e60Mtx(void) {
   PCDeviceSetVertexShaderConstantsF(0x30, g_unk0099c79c, 1);
 }
 
-// STUB: LEGOBATMAN 0x006f5e60
+// FUNCTION: LEGOBATMAN 0x006f5e60
 void FUN_006f5e60(Unk6f5e60Obj *o) {
   char *p = Unk_006930b0(o->f1f4);
   g_unkb1ba7c = o;
@@ -3345,7 +3404,11 @@ void FUN_006f5e60(Unk6f5e60Obj *o) {
         ((u32 *)g_unk029dcc08)[0x30 / 4] = g_unkadf68c;
       }
       FUN_006ea4b0(g_unk029dcc08);
-      PCDeviceSetTexture(0, g_unk029dcc08 ? *(void **)g_unk029dcc08 : 0);
+      if (g_unk029dcc08) {
+        PCDeviceSetTexture(0, *(void **)g_unk029dcc08);
+      } else {
+        PCDeviceSetTexture(0, 0);
+      }
       PCDeviceSetSamplerState(0, 1, 3);
       PCDeviceSetSamplerState(0, 2, 3);
       PCDeviceSetSamplerState(0, 7, 0);
@@ -3364,10 +3427,7 @@ void FUN_006f5e60(Unk6f5e60Obj *o) {
     g_nutex_029dcbec = 0;
     g_nutex_029dcbf0 = 0;
     PCDeviceSetVertexDeclaration(g_unk029dcd8c);
-    void *sh = g_unk029dcd64;
-    if (g_unk009d0fc0 && (o->f268 & 0xf)) {
-      sh = g_unk029dcd60;
-    }
+    void *sh = g_unk009d0fc0 && (o->f268 & 0xf) ? g_unk029dcd60 : g_unk029dcd64;
     FUN_006e7020((void **)sh);
     if (g_unk009d10c4 != 4) {
       Unk6f5e60Mtx();
@@ -3436,7 +3496,7 @@ void FUN_006f5e60(Unk6f5e60Obj *o) {
       PCDeviceSetTexture(2, Unk6f5e60Res(o->fc0));
     }
   }
-  if (o->f26c & 0x1000) {
+  if ((o->f26c & 0x1000) > 0u) {
     if (g_unk009d10c4 >= 4) {
       FUN_00692d10(0x75, g_unkb10a78);
     }
@@ -3461,7 +3521,7 @@ void FUN_006f5e60(Unk6f5e60Obj *o) {
   i32 two = (o->f40 & 0xf) == 2;
   if (g_unk009a18c8 != two) {
     g_unk009a18c8 = two;
-    g_unk009a18cc.FUN_006e5cf0(two);
+    FUN_006e5cf0(&g_unk009a18cc, two);
   }
   FUN_006efba0((Unk006f6410Obj *)o);
   FUN_006efcf0((Unk006f6410Obj *)o);
@@ -4828,6 +4888,12 @@ static void Unk6f9820Bind1(Unk6f5590Tex *tex) {
   }
 }
 
+static __forceinline f32 Unk6f9820Abs(f32 f) {
+  u32 u = *(u32 *)&f;
+  u &= 0x7fffffff;
+  return *(f32 *)&u;
+}
+
 // STUB: LEGOBATMAN 0x006f9820
 static void FUN_006f9820(Unk6f9820Obj *obj, char skip_post) {
   f32 v = g_unk009a2344;
@@ -4836,9 +4902,7 @@ static void FUN_006f9820(Unk6f9820Obj *obj, char skip_post) {
     return;
   }
   if (obj->count == 0) {
-    f32 d = v - 1.0;
-    *(u32 *)&d &= 0x7fffffff;
-    if (g_unk0085caec > d) {
+    if (g_unk0085caec > Unk6f9820Abs(v - 1.0)) {
       return;
     }
   }
@@ -4937,9 +5001,7 @@ static void FUN_006f9820(Unk6f9820Obj *obj, char skip_post) {
     }
   } else {
     f32 d = v - 1.0;
-    f32 ad = d;
-    *(u32 *)&ad &= 0x7fffffff;
-    if (!(g_unk0085caec > ad)) {
+    if (!(g_unk0085caec > Unk6f9820Abs(d))) {
       PCDeviceSetRenderState(0x16, 1);
       PCDeviceSetRenderState(0xf, 0);
       PCDeviceSetRenderState(0x1b, 0);

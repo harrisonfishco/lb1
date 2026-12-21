@@ -412,7 +412,47 @@ static void FUN_006e5b20(i32 mode) {
     break;
   }
 }
-void FUN_006e5bb0(i32 a);
+extern u8 g_unk0094e324;
+extern i32 g_unk009d6b64;
+// Stand-in for 0x006e5bb0 (lives in pc/nutex_pc.cpp): gives FUN_006efba0 its
+// register convention.
+static void FUN_006e5bb0(i32 mode, u32 arg) {
+  if (g_unk0094e324 != 0 && g_unk009d6b64 == mode && mode != 10) {
+    return;
+  }
+  PCDeviceSetRenderState(0xce, 0);
+  switch (mode) {
+  case 0:
+  case 15:
+    PCDeviceSetRenderState(0x1b, 0);
+    break;
+  case 1:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 1);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 6);
+    break;
+  case 2:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 1);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 2);
+    break;
+  case 3:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 3);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 2);
+    break;
+  case 10:
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(0xf, 1);
+    PCDeviceSetRenderState(0x18, arg);
+    PCDeviceSetRenderState(0x19, 7);
+    break;
+  }
+  g_unk009d6b64 = mode;
+}
 void FUN_00692d10(i32 a, void *b);
 extern u32 g_unk009a21c4[4];
 extern u32 g_unk00b109c0[4];
@@ -426,7 +466,7 @@ struct Unk006efba0Mtl {
   u32 f1f0;
 };
 
-// STUB: LEGOBATMAN 0x006efba0
+// FUNCTION: LEGOBATMAN 0x006efba0
 void FUN_006efba0(Unk006efba0Mtl *m) {
   FUN_006e5b20((m->attribs >> 14) & 3);
   if (m->f1f0 & 0x100000) {
@@ -434,36 +474,47 @@ void FUN_006efba0(Unk006efba0Mtl *m) {
     PCDeviceSetRenderState(0x18, 2);
     PCDeviceSetRenderState(0x19, 5);
   } else {
-    u32 mode = (m->attribs >> 20) & 7;
-    if (mode > 1) {
-      if (mode == 5) {
-        PCDeviceSetRenderState(0xf, 1);
-        u32 a = ((m->attribs >> 23) & 0xff) * 2;
-        if (a >= 0xff) {
-          a = 0xff;
-        }
-        PCDeviceSetRenderState(0x18, a);
-        PCDeviceSetRenderState(0x19, 7);
-      } else {
-        PCDeviceSetRenderState(0xf, 1);
-        PCDeviceSetRenderState(0x18, 0);
-        PCDeviceSetRenderState(0x19, 5);
+    switch ((m->attribs >> 20) & 7) {
+    case 5: {
+      PCDeviceSetRenderState(0xf, 1);
+      u32 a = ((m->attribs >> 23) & 0xff) * 2;
+      if (a >= 0xff) {
+        a = 0xff;
       }
-    } else {
+      PCDeviceSetRenderState(0x18, a);
+      PCDeviceSetRenderState(0x19, 7);
+      break;
+    }
+    case 0:
+    case 1:
       PCDeviceSetRenderState(0xf, 0);
+      break;
+    default:
+      PCDeviceSetRenderState(0xf, 1);
+      PCDeviceSetRenderState(0x18, 0);
+      PCDeviceSetRenderState(0x19, 5);
+      break;
     }
   }
   u32 flags = m->attribs;
-  FUN_006e5bb0((flags >> 23) & 0xff);
+  FUN_006e5bb0(flags & 0xf, (flags >> 23) & 0xff);
   switch ((m->attribs >> 12) & 3) {
-  case 0:
-    PCDeviceSetRenderState(0x16, g_unk029dcd9c != 0 ? 2 : 3);
-    break;
-  case 1:
-    PCDeviceSetRenderState(0x16, g_unk029dcd9c == 0 ? 2 : 3);
-    break;
   case 2:
     PCDeviceSetRenderState(0x16, 1);
+    break;
+  case 1:
+    if (g_unk029dcd9c != 0) {
+      PCDeviceSetRenderState(0x16, 3);
+    } else {
+      PCDeviceSetRenderState(0x16, 2);
+    }
+    break;
+  case 0:
+    if (g_unk029dcd9c != 0) {
+      PCDeviceSetRenderState(0x16, 2);
+    } else {
+      PCDeviceSetRenderState(0x16, 3);
+    }
     break;
   }
   g_unk00b109c0[0] = g_unk009a21c4[0];
@@ -1518,11 +1569,12 @@ extern f32 g_unk00868414;
 // STUB: LEGOBATMAN 0x0072b080
 void Unk72b080::Init(u32 *mem, u32 end) {
   f2cc = 0;
-  u32 a = *mem + 0xf;
-  u32 c = (a & 0xfffffff0) + 0x20;
-  u8 *base = (u8 *)((c + 0xf) & 0xfffffff0);
-  u8 *hdr = (u8 *)(a & 0xfffffff0);
-  *mem = (((c + 0xf) & 0xfffffff0) + 0x88);
+  *mem = (*mem + 0xf) & 0xfffffff0;
+  u8 *hdr = (u8 *)*mem;
+  *mem += 0x20;
+  *mem = (*mem + 0xf) & 0xfffffff0;
+  u8 *base = (u8 *)*mem;
+  *mem += 0x88;
   for (i32 i = 0; i < 2; i++) {
     bufs[i] = (Unk72b080Buf *)(base + i * 0x44);
     hdr[i * 0x10] = 0x8d;

@@ -115,10 +115,34 @@ extern u32 g_rndr_b109c0, g_rndr_b109c4, g_rndr_b109c8, g_rndr_b109cc;
 extern i32 g_rndr_29dcbf4;
 void FUN_006ebe80(f32 a, RndrQ4 q);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-void FUN_006e5b20(i32 mode);
-void FUN_006e5bb0(i32 a);
 extern i32 g_rndr_29dcc5c;
 extern i32 g_rndr_9a1a7c;
+
+// Stand-in for 0x006e5b20 (lives in nutex_pc.cpp): gives FUN_006ebe80 and
+// NuDisplayListFaceOnTransform their register convention.
+static void SetDepthMode(i32 mode) {
+  g_rndr_9a1a7c = mode;
+  switch (mode) {
+  case 0:
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 1);
+    PCDeviceSetRenderState(0x17, 4);
+    break;
+  case 1:
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 0);
+    PCDeviceSetRenderState(0x17, 4);
+    break;
+  case 2:
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 1);
+    PCDeviceSetRenderState(0x17, 8);
+    break;
+  case 3:
+    PCDeviceSetRenderState(7, 0);
+    break;
+  }
+}
 // GLOBAL: LEGOBATMAN 0x00851018
 extern f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x0085caec
@@ -130,12 +154,52 @@ extern f32 g_unk009a195c;
 // GLOBAL: LEGOBATMAN 0x009d6b64
 extern i32 g_unk009d6b64;
 
+// Stand-in for 0x006e5bb0 (lives in nutex_pc.cpp): gives FUN_006ebe80 its
+// register convention.
+static void FUN_006e5bb0(i32 mode, u32 arg) {
+  if (g_unk0094e324 != 0 && g_unk009d6b64 == mode && mode != 10) {
+    return;
+  }
+  PCDeviceSetRenderState(0xce, 0);
+  switch (mode) {
+  case 0:
+  case 15:
+    PCDeviceSetRenderState(0x1b, 0);
+    break;
+  case 1:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 1);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 6);
+    break;
+  case 2:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 1);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 2);
+    break;
+  case 3:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 3);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 2);
+    break;
+  case 10:
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(0xf, 1);
+    PCDeviceSetRenderState(0x18, arg);
+    PCDeviceSetRenderState(0x19, 7);
+    break;
+  }
+  g_unk009d6b64 = mode;
+}
+
 struct Unk6ebe80Mat {
   char pad0[0x40];
   u32 attribs;
 };
 
-// STUB: LEGOBATMAN 0x006ebe80
+// FUNCTION: LEGOBATMAN 0x006ebe80
 void FUN_006ebe80(f32 a, RndrQ4 q) {
   Unk6ebe80Mat *m = (Unk6ebe80Mat *)g_rndr_29dcbf4;
   f32 *alpha = (f32 *)&q.d;
@@ -146,8 +210,10 @@ void FUN_006ebe80(f32 a, RndrQ4 q) {
   if ((m->attribs & 0xf) == 0xf) {
     *alpha = (f32)(g_unk00851018 + a * g_unk00851018);
     d.f = g_unk009a195c - *alpha;
-    d.u &= 0x7fffffff;
-    if (g_unk0085caec < d.f) {
+    u32 bits = d.u;
+    bits &= 0x7fffffff;
+    d.u = bits;
+    if (d.f > 0.001f) {
       FUN_00692d10(0x37, (RndrSizePacket *)&q);
       g_unk009a195c = *alpha;
     }
@@ -161,10 +227,30 @@ void FUN_006ebe80(f32 a, RndrQ4 q) {
     PCDeviceSetRenderState(0x19, 5);
     return;
   }
-  if (1.0f <= a) {
-    if (1.0f <= *alpha || g_rndr_29dcc5c != 1) {
-      FUN_006e5b20((m->attribs >> 14) & 3);
-      FUN_006e5bb0((m->attribs >> 23) & 0xff);
+  if (a < 1.0f) {
+    *alpha = a * *alpha;
+    g_rndr_9a1a7c = 1;
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 0);
+    PCDeviceSetRenderState(0x17, 4);
+    u32 attribs = m->attribs;
+    u32 mode = attribs & 0xf;
+    if ((mode == 0 || mode == 10) &&
+        (g_unk0094e324 == 0 || g_unk009d6b64 != 1)) {
+      PCDeviceSetRenderState(0xce, 0);
+      PCDeviceSetRenderState(0x1b, 1);
+      PCDeviceSetRenderState(0xab, 1);
+      PCDeviceSetRenderState(0x13, 5);
+      PCDeviceSetRenderState(0x14, 6);
+      g_unk009d6b64 = 1;
+    }
+    PCDeviceSetRenderState(0xf, 1);
+    PCDeviceSetRenderState(0x18, 0);
+    PCDeviceSetRenderState(0x19, 5);
+  } else {
+    if (!(*alpha < 1.0f) || g_rndr_29dcc5c != 1) {
+      SetDepthMode((m->attribs >> 14) & 3);
+      FUN_006e5bb0(m->attribs & 0xf, (m->attribs >> 23) & 0xff);
     } else {
       g_rndr_9a1a7c = 1;
       PCDeviceSetRenderState(7, 1);
@@ -181,29 +267,14 @@ void FUN_006ebe80(f32 a, RndrQ4 q) {
         g_unk009d6b64 = 1;
       }
     }
-  } else {
-    *alpha = a * *alpha;
-    g_rndr_9a1a7c = 1;
-    PCDeviceSetRenderState(7, 1);
-    PCDeviceSetRenderState(0xe, 0);
-    PCDeviceSetRenderState(0x17, 4);
-    u32 mode = m->attribs & 0xf;
-    if ((mode == 0 || mode == 10) &&
-        (g_unk0094e324 == 0 || g_unk009d6b64 != 1)) {
-      PCDeviceSetRenderState(0xce, 0);
-      PCDeviceSetRenderState(0x1b, 1);
-      PCDeviceSetRenderState(0xab, 1);
-      PCDeviceSetRenderState(0x13, 5);
-      PCDeviceSetRenderState(0x14, 6);
-      g_unk009d6b64 = 1;
-    }
-    PCDeviceSetRenderState(0xf, 1);
-    PCDeviceSetRenderState(0x18, 0);
-    PCDeviceSetRenderState(0x19, 5);
   }
   d.f = g_unk009a195c - *alpha;
-  d.u &= 0x7fffffff;
-  if (g_unk0085caec < d.f) {
+  {
+    u32 bits = d.u;
+    bits &= 0x7fffffff;
+    d.u = bits;
+  }
+  if (d.f > 0.001f) {
     g_unk009a195c = *alpha;
     FUN_00692d10(0x37, (RndrSizePacket *)&q);
   }
@@ -270,9 +341,8 @@ extern "C" void NuMtxTranspose(RndrFaceMtx *m, RndrFaceMtx *m0);
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
                                                   u32 count);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-void FUN_006e5b20(i32 mode);
 
-// STUB: LEGOBATMAN 0x006ec3c0
+// FUNCTION: LEGOBATMAN 0x006ec3c0
 void NuDisplayListFaceOnTransform(void *arg) {
   RndrFaceMtx mtx = *(RndrFaceMtx *)arg;
   RndrFaceVec4 values;
@@ -312,7 +382,7 @@ void NuDisplayListFaceOnTransform(void *arg) {
     PCDeviceSetRenderState(0x17, 4);
     PCDeviceSetVertexShaderConstantsF(0x28, &tint.x, 4);
   } else {
-    FUN_006e5b20((((RndrFaceMat *)g_rndr_29dcbf4)->attribs >> 14) & 3);
+    SetDepthMode((((RndrFaceMat *)g_rndr_29dcbf4)->attribs >> 14) & 3);
     PCDeviceSetVertexShaderConstantsF(0x28, &tint.x, 4);
   }
 }
@@ -321,10 +391,78 @@ struct nuvec_s;
 struct nuvec4_s;
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVec4Add(nuvec4_s *out, nuvec4_s *a, nuvec4_s *b);
-void FUN_006e5520(i32 *s);
-void FUN_006e5590(i32 *s);
-void FUN_006e5600(i32 *s);
-void FUN_006e5670(i32 *s);
+extern i32 dat_00b10a48[12];
+extern i32 dat_00b10a18[12];
+extern i32 dat_00b10aa8[12];
+extern i32 dat_00b10a78[12];
+
+// Stand-in for 0x006e5520 (lives in nutex_pc.cpp): gives FUN_006ec540 its
+// register convention.
+static void FUN_006e5520(i32 *s) {
+  dat_00b10a48[0] = s[0];
+  dat_00b10a48[1] = s[1];
+  dat_00b10a48[2] = s[2];
+  dat_00b10a48[3] = s[3];
+  dat_00b10a48[4] = s[4];
+  dat_00b10a48[5] = s[5];
+  dat_00b10a48[6] = s[6];
+  dat_00b10a48[7] = s[7];
+  dat_00b10a48[8] = s[8];
+  dat_00b10a48[9] = s[9];
+  dat_00b10a48[10] = s[10];
+  dat_00b10a48[11] = s[11];
+}
+
+// Stand-in for 0x006e5590 (lives in nutex_pc.cpp): gives FUN_006ec540 its
+// register convention.
+static void FUN_006e5590(i32 *s) {
+  dat_00b10a18[0] = s[0];
+  dat_00b10a18[1] = s[1];
+  dat_00b10a18[2] = s[2];
+  dat_00b10a18[3] = s[3];
+  dat_00b10a18[4] = s[4];
+  dat_00b10a18[5] = s[5];
+  dat_00b10a18[6] = s[6];
+  dat_00b10a18[7] = s[7];
+  dat_00b10a18[8] = s[8];
+  dat_00b10a18[9] = s[9];
+  dat_00b10a18[10] = s[10];
+  dat_00b10a18[11] = s[11];
+}
+
+// Stand-in for 0x006e5600 (lives in nutex_pc.cpp): gives FUN_006ec540 its
+// register convention.
+static void FUN_006e5600(i32 *s) {
+  dat_00b10aa8[0] = s[0];
+  dat_00b10aa8[1] = s[1];
+  dat_00b10aa8[2] = s[2];
+  dat_00b10aa8[3] = s[3];
+  dat_00b10aa8[4] = s[4];
+  dat_00b10aa8[5] = s[5];
+  dat_00b10aa8[6] = s[6];
+  dat_00b10aa8[7] = s[7];
+  dat_00b10aa8[8] = s[8];
+  dat_00b10aa8[9] = s[9];
+  dat_00b10aa8[10] = s[10];
+  dat_00b10aa8[11] = s[11];
+}
+
+// Stand-in for 0x006e5670 (lives in nutex_pc.cpp): gives FUN_006ec540 its
+// register convention.
+static void FUN_006e5670(i32 *s) {
+  dat_00b10a78[0] = s[0];
+  dat_00b10a78[1] = s[1];
+  dat_00b10a78[2] = s[2];
+  dat_00b10a78[3] = s[3];
+  dat_00b10a78[4] = s[4];
+  dat_00b10a78[5] = s[5];
+  dat_00b10a78[6] = s[6];
+  dat_00b10a78[7] = s[7];
+  dat_00b10a78[8] = s[8];
+  dat_00b10a78[9] = s[9];
+  dat_00b10a78[10] = s[10];
+  dat_00b10a78[11] = s[11];
+}
 i32 NuTexAnm_GetUnk009a6ea4(void);
 extern i32 g_unk009d10c4;
 
@@ -339,78 +477,47 @@ struct Unk6ec540Mat {
   u32 flags;
 };
 
+#define RNDR_MAX(a, b) ((a) > (b) ? (a) : (b))
+
 // STUB: LEGOBATMAN 0x006ec540
 void FUN_006ec540(f32 *p) {
   f32 col[4];
   f32 vec[4];
   f32 *light = 0;
-  f32 m;
   FUN_006e5520((i32 *)(p + 0x10));
   FUN_006e5590((i32 *)(p + 4));
   FUN_006e5600((i32 *)(p + 0x28));
   FUN_006e5670((i32 *)(p + 0x1c));
-  if (((Unk6ec540Mat *)g_rndr_29dcbf4)->flags & 0x1000) {
+  if ((((Unk6ec540Mat *)g_rndr_29dcbf4)->flags & 0x1000) > 0) {
     if (g_unk009d10c4 >= 4) {
       FUN_00692d10(0x75, (RndrSizePacket *)g_unk00b10a18.v[6]);
     }
     col[0] = col[1] = col[2] = col[3] = 1.0f;
   } else {
     light = g_unk00b10a18.v[3];
-    if (g_unk009d10c4 < 4) {
+    if (g_unk009d10c4 >= 4) {
+      FUN_00692d10(0x23, (RndrSizePacket *)g_unk00b10a18.v[0]);
+    } else {
       FUN_00692d10(3, (RndrSizePacket *)g_unk00b10a18.v[0]);
       FUN_00692d10(4, (RndrSizePacket *)g_unk00b10a18.v[1]);
       FUN_00692d10(5, (RndrSizePacket *)g_unk00b10a18.v[2]);
       FUN_00692d10(6, (RndrSizePacket *)g_unk00b10a18.v[3]);
       FUN_00692d10(7, (RndrSizePacket *)g_unk00b10a18.v[4]);
       FUN_00692d10(8, (RndrSizePacket *)g_unk00b10a18.v[5]);
-    } else {
-      FUN_00692d10(0x23, (RndrSizePacket *)g_unk00b10a18.v[0]);
     }
-    f32 *extra = g_unk00b10a18.v[6];
-    if (NuTexAnm_GetUnk009a6ea4() == 0) {
-      extra = g_unk00b10a18.v[0];
-    }
+    f32 *extra = NuTexAnm_GetUnk009a6ea4() != 0 ? g_unk00b10a18.v[6]
+                                                : g_unk00b10a18.v[0];
     if (g_unk009d10c4 >= 4) {
       FUN_00692d10(0x75, (RndrSizePacket *)extra);
     }
-    f32 z = g_unk00b10a18.v[0][0];
-    f32 x = g_unk00b10a18.v[1][0];
-    f32 y = g_unk00b10a18.v[2][0];
-    m = x <= y ? y : x;
-    if (z <= m) {
-      col[0] = y;
-      if (y < x) {
-        col[0] = x;
-      }
-    } else {
-      col[0] = z;
-    }
-    z = g_unk00b10a18.v[0][1];
-    x = g_unk00b10a18.v[1][1];
-    y = g_unk00b10a18.v[2][1];
-    m = x <= y ? y : x;
-    if (z <= m) {
-      col[1] = y;
-      if (y < x) {
-        col[1] = x;
-      }
-    } else {
-      col[1] = z;
-    }
-    z = g_unk00b10a18.v[0][2];
-    x = g_unk00b10a18.v[1][2];
-    y = g_unk00b10a18.v[2][2];
-    m = x <= y ? y : x;
-    if (z <= m) {
-      col[2] = y;
-      if (y < x) {
-        col[2] = x;
-      }
-    } else {
-      col[2] = z;
-    }
+    col[0] = RNDR_MAX(g_unk00b10a18.v[0][0],
+                      RNDR_MAX(g_unk00b10a18.v[1][0], g_unk00b10a18.v[2][0]));
+    col[1] = RNDR_MAX(g_unk00b10a18.v[0][1],
+                      RNDR_MAX(g_unk00b10a18.v[1][1], g_unk00b10a18.v[2][1]));
+    col[2] = RNDR_MAX(g_unk00b10a18.v[0][2],
+                      RNDR_MAX(g_unk00b10a18.v[1][2], g_unk00b10a18.v[2][2]));
+    col[3] = 1.0f;
   }
-  col[3] = 1.0f;
   p[3] = (f32)(col[2] * (f64)0.11f + col[0] * (f64)0.3f + col[1] * (f64)0.59f);
   FUN_00692d10(1, (RndrSizePacket *)p);
   FUN_00692d10(0x48, (RndrSizePacket *)(p + 0x34));

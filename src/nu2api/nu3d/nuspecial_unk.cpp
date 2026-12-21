@@ -79,67 +79,84 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0070eee0
-// does not compile yet: C2065: 'NUGSCN' : undeclared identifier
-#if 0
-// from saga-pc nu2api/nu3d_includes.cpp
-i32 NuSpecialFindMultiWC(NUGSCN *scene, nuhspecial_s *dest, char (*wildcards)[20], char *pattern, i32 capacity, i32 flags) {
-        i32 count = 0;
-        if (scene != NULL) {
-            NUSPECIAL_LEGACY *special;
-            NUDISPLAY_SPECIAL *display_special;
-            i32 index;
-            if (scene->display_list != NULL) {
-                return NuSpecialFindMultiWCDisplay(scene, dest, wildcards, pattern, capacity, flags);
-            }
-            special = scene->specials;
-            display_special = NULL;
-            for (index = 0; index < scene->special_count; ++index, ++special, ++display_special) {
-                i32 result;
-                if (wildcards != NULL) {
-                    result = NuStrICmpWC(pattern, special->name, *wildcards);
-                } else {
-                    result = NuStrICmpWC(pattern, special->name, NULL);
-                }
-                if (result == 0) {
-                    if (dest != NULL) {
-                        dest->scene = scene;
-                        dest->special = (NUMTX *)special;
-                        dest->display_special = scene->display_list != NULL ? display_special : NULL;
-                        ++dest;
-                    }
-                    if (wildcards != NULL) {
-                        ++wildcards;
-                    }
-                    if (++count >= capacity) {
-                        return count;
-                    }
-                }
-            }
-            if (flags != 0 && special_debug != 0) {
-                PCSpecialEmptyHandler(pattern);
-            }
-            return count;
-        }
-        PCSpecialEmptyHandler();
-        return 0;
-    }
-#endif
-
 extern int special_debug;
 void FUN_006fced0(...);
-int NuSpecialFindMulti(nugscn_s *scene, char *pattern, int capacity, int flags);
+// Stand-in for 0x0070f0a0 (lives in this file's range, no model yet): gives
+// NuSpecialFindSubstr its register convention (dest in eax).
+static int NuSpecialFindMulti(nuhspecial_s *dest, nugscn_s *scene,
+                              char *pattern, int capacity, int flags) {
+  int count = 0;
+  int index = 0;
+  NUDISPLAYSPECIAL *special = scene->display_list->specials;
+  for (; index < scene->display_list->nspecials; index++, special++) {
+    if (NuStrIStr(special->name, pattern) != NULL) {
+      dest->scene = scene;
+      dest->display_special = special;
+      dest->special = NULL;
+      count++;
+      dest++;
+      if (count >= capacity)
+        return count;
+    }
+  }
+  if (flags != 0 && special_debug != 0)
+    FUN_006fced0(pattern);
+  return count;
+}
+
+extern "C" int NuStrICmpWC(const char *pattern, const char *name,
+                           const char *wildcards);
+
+// FUNCTION: LEGOBATMAN 0x0070eee0
+static int NuSpecialFindMultiWC(nuhspecial_s *dest, nugscn_s *scene,
+                                char (*wildcards)[20], char *pattern,
+                                int capacity, int flags) {
+  int count = 0;
+  int index = 0;
+  NUDISPLAYSPECIAL *special = scene->display_list->specials;
+  for (; index < scene->display_list->nspecials; index++, special++) {
+    int result;
+    if (wildcards != NULL) {
+      result = NuStrICmpWC(pattern, special->name, *wildcards);
+    } else {
+      result = NuStrICmpWC(pattern, special->name, NULL);
+    }
+    if (result == 0) {
+      if (dest != NULL) {
+        dest->scene = scene;
+        dest->display_special = special;
+        dest->special = NULL;
+        dest++;
+      }
+      if (wildcards != NULL) {
+        wildcards++;
+      }
+      if (++count >= capacity)
+        return count;
+    }
+  }
+  if (flags != 0 && special_debug != 0)
+    FUN_006fced0(pattern);
+  return count;
+}
+// Keeps NuSpecialFindMultiWC alive and static until its caller (0x0070efa0)
+// is in this file.
+int Unk_InlineUser_0070eee0(nuhspecial_s *dest, nugscn_s *scene,
+                            char (*wildcards)[20], char *pattern, int capacity,
+                            int flags) {
+  return NuSpecialFindMultiWC(dest, scene, wildcards, pattern, capacity, flags);
+}
 
 // STUB: LEGOBATMAN 0x0070f130
 int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern,
                         int capacity, int flags) {
-  NUDISPLAYSPECIAL *display_special = NULL;
   int count = 0;
+  NUDISPLAYSPECIAL *display_special = NULL;
   if (scene != NULL) {
     nuspecial_s *special;
     int index;
     if (scene->display_list != NULL)
-      return NuSpecialFindMulti(scene, pattern, capacity, flags);
+      return NuSpecialFindMulti(dest, scene, pattern, capacity, flags);
     special = scene->specials;
     for (index = 0; index < scene->numspecial;
          index++, special++, display_special++) {

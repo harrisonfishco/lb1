@@ -153,8 +153,8 @@ struct Obj65c720 {
 // GLOBAL: LEGOBATMAN 0x00851038
 extern const f64 g_unk00851038;
 
-// STUB: LEGOBATMAN 0x0065c6a0
-f32 Unk_0065c6a0(char *obj) {
+// FUNCTION: LEGOBATMAN 0x0065c6a0
+static f32 Unk_0065c6a0(char *obj) {
   f32 s;
   f32 t;
   char *a = *(char **)(obj + 0x54);
@@ -412,7 +412,6 @@ void SelectOpponent(void *obj, f32 range, f32 angle, i32 a, i32 b,
 // context g_unk00960574).
 void FUN_0065cc60(char *o) {
   char *a54;
-  char *cd;
   f32 hi, span, k8, kc, k18;
   i32 hang, step;
   i32 who;
@@ -425,9 +424,8 @@ void FUN_0065cc60(char *o) {
     f32 lo = *(f32 *)(o + 0x1528) * *(f32 *)(o + 0xa8) + *(f32 *)(o + 0x60);
     span = lo - hi;
   }
-  cd = *(char **)(a54 + 0x24);
   if ((*(u32 *)(a54 + 4) & 0x2000) == 0 &&
-      (*(u32 *)(cd + 0x148) & 0x10000000) == 0) {
+      (*(u32 *)(*(char **)(a54 + 0x24) + 0x148) & 0x10000000) == 0) {
     k8 = 0.25f;
     k18 = 0.875f;
     kc = 0.625f;
@@ -436,7 +434,7 @@ void FUN_0065cc60(char *o) {
     k18 = 0.9f;
     kc = 0.5f;
   }
-  step = ((*(u32 *)(cd + 0x13c) & 0x4000000) != 0 ||
+  step = ((*(u32 *)(*(char **)(a54 + 0x24) + 0x13c) & 0x4000000) != 0 ||
           (*(u32 *)(a54 + 4) & 0x2000) != 0)
              ? 1
              : 0;

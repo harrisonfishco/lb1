@@ -249,15 +249,32 @@ struct Unk641500Player {
 };
 extern Unk641500Player *Player[8];
 
-// STUB: LEGOBATMAN 0x00641500
+// FUNCTION: LEGOBATMAN 0x00641500
 static i32 FindPlayerWithMask(u32 mask) {
   for (i32 i = 0; i < 8; i++) {
     Unk641500Player *p = Player[i];
-    if (p != 0 && (p->flags & 0x1000) != 0 && p->b257 == 0 &&
-        (i8)p->flags < 0 && p->inner != 0 && (p->inner->mask & mask) == mask) {
+    u32 flags;
+    if (p != 0 && ((flags = p->flags) & 0x1000) != 0 && p->b257 == 0 &&
+        (flags & 0x80) != 0 && p->inner != 0 &&
+        (p->inner->mask & mask) == mask) {
       FUN_00641450((Unk641450Obj *)Player[i]);
       return 1;
     }
   }
   return 0;
+}
+
+// Keeps FindPlayerWithMask alive and static until its caller (0x641560) is in
+// this file.
+i32 Unk_InlineUser_00641500(i32 which) {
+  if (which == 0) {
+    return FindPlayerWithMask(0x20);
+  }
+  if (which == 1) {
+    return FindPlayerWithMask(2);
+  }
+  if (which == 2) {
+    return FindPlayerWithMask(1);
+  }
+  return FindPlayerWithMask(8);
 }

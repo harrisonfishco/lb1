@@ -1130,10 +1130,10 @@ struct Unk486d20Obj {
 void FUN_00604320(int a, int *vec, f32 *scale, int z, int s, int one, int one2);
 
 // STUB: LEGOBATMAN 0x00486d20
-void FUN_00486d20(Unk486d20Obj *o, int s) {
+static void FUN_00486d20(int s, Unk486d20Obj *o) {
   int *v = &o->v1c;
-  o->f68 = 1.0f;
   v[0] = o->v10;
+  o->f68 = 1.0f;
   v[1] = o->v14;
   v[2] = o->v18;
   FUN_00604320(o->p28, v, &o->f68, 0, s, 1, 1);
@@ -1444,8 +1444,88 @@ void GizForces_ClearProgress(void *world, void *progress_ptr) {
 // GLOBAL: LEGOBATMAN 0x0093e144
 i32 force_gizmotype_id = -1;
 
+struct Unk487ca0Node {
+  Unk487ca0Node *next;
+  nuhspecial_s special;
+};
+struct Unk487ca0Set {
+  char pad0[0x24];
+  Unk487ca0Node *head;
+};
+struct Unk487ca0Pad {
+  nupad_s *pad;
+};
+struct Unk487ca0Player {
+  char pad0[0x1fc];
+  u8 flags;
+  char pad1fd[0x112c - 0x1fd];
+  Unk487ca0Pad *pads;
+};
+struct Unk487ca0Giz {
+  char pad0[0x1c];
+  nuvec_s pos;
+  Unk487ca0Set *set;
+  char pad2c[0x74 - 0x2c];
+  u32 f74;
+  char pad78[0x88 - 0x78];
+  i16 blowup;
+  char pad8a[0xa0 - 0x8a];
+  u32 flags;
+};
+extern const f32 g_unk008514cc;
+void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
+void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type, nuvec_s *pos);
+void GameAnimSet_SetVisibility(GAMEANIMSET_s *set, i32 visibility);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
+
 // STUB: LEGOBATMAN 0x00487ca0
-static i32 GizUnk00487ca0(void *giz, i32 world, i32 player) { return 0; }
+static i32 GizUnk00487ca0(Unk487ca0Giz *giz, WORLDINFO_s *world, i32 player) {
+  if ((giz->flags & 2) && (giz->flags & 1) && !(giz->flags & 0x10000)) {
+    if (giz->f74 & 0x100) {
+      giz->flags |= 0x8000;
+      if (player != -1) {
+        Unk487ca0Player *p = (Unk487ca0Player *)Player[player];
+        if (p->flags & 0x80)
+          NewBuzz(p->pads->pad, g_unk008514cc, 0);
+      }
+      return 1;
+    }
+    if (giz->f74 & 0x200) {
+      if ((u16)giz->blowup != 0xffff) {
+        if (giz->f74 & 0x20) {
+          if (giz->set != NULL) {
+            Unk487ca0Node *n = giz->set->head;
+            while (n != NULL) {
+              nuvec_s *pos = NuSpecialGetDrawPos(&n->special);
+              if (pos != NULL)
+                GizmoBlowUpTypeBlowUp(world, giz->blowup, pos);
+              n = n->next;
+            }
+          }
+        } else {
+          GizmoBlowUpTypeBlowUp(world, giz->blowup, &giz->pos);
+        }
+      }
+      GameAnimSet_JumpToEnd((GAMEANIMSET_s *)giz->set);
+      FUN_00486d20(2, (Unk486d20Obj *)giz);
+      GameAnimSet_SetVisibility((GAMEANIMSET_s *)giz->set, 0);
+      giz->flags |= 0x10000;
+      if (player != -1) {
+        Unk487ca0Player *p = (Unk487ca0Player *)Player[player];
+        if (p->flags & 0x80)
+          NewBuzz(p->pads->pad, g_unk008514cc, 0);
+      }
+      return 1;
+    }
+  }
+  return 0;
+}
+
+// Keeps GizUnk00487ca0 alive and static until its callers (0x487e60, 0x487f10,
+// 0x4883b0) are in this file.
+i32 Unk_InlineUser_00487ca0(Unk487ca0Giz *giz, WORLDINFO_s *world, i32 player) {
+  return GizUnk00487ca0(giz, world, player);
+}
 
 // FUNCTION: LEGOBATMAN 0x00488710
 GIZFORCE_s *GizForces_FindForce(WORLDINFO_s *world, char *name) {

@@ -399,7 +399,7 @@ extern f32 numtx_identity[16];
 f32 DistSqrToUnk716a80(f32 *a);
 i32 FUN_006f2490(SwBounds *b, f32 *min, f32 *mtx, f32 r, i32 z);
 
-// STUB: LEGOBATMAN 0x006c9620
+// FUNCTION: LEGOBATMAN 0x006c9620
 static void instNuGCutSceneClipTest(SwClipInstance *instance) {
   SwClipScene *scene = instance->scene;
   instance->flags |= 0x400;
@@ -424,6 +424,13 @@ static void instNuGCutSceneClipTest(SwClipInstance *instance) {
       instance->flags &= ~0x400;
     }
   }
+}
+
+// Keeps instNuGCutSceneClipTest alive and static until its callers
+// (0x006d16b4, 0x006d1b92) are in this file.
+void Unk_InlineUser_006c9620(SwClipInstance *a, SwClipInstance *b) {
+  instNuGCutSceneClipTest(a);
+  instNuGCutSceneClipTest(b);
 }
 
 // FUNCTION: LEGOBATMAN 0x006c96b0

@@ -530,15 +530,14 @@ extern f32 g_unk00a96028, g_unk009437cc, g_unk009437d0;
 extern char **TTab;
 extern i16 g_unk009cd9d4;
 
-// STUB: LEGOBATMAN 0x004de800
+// FUNCTION: LEGOBATMAN 0x004de800
 void FUN_004de800(f32 a) {
-  f32 s = (f32)(NuSinApprox(FUN_0073c990(
-                    (f32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f * 65536.0))) *
-                    0.2 +
-                0.5);
+  i32 angle = (i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f * 65536.0);
+  f32 s = (f32)(NuSinApprox(angle) * (f64)0.2f + 0.5);
+  i32 alpha = (i32)(s * 128.0 * a);
   SmartTextEx(TTab[g_unk009cd9d4], 0.0f, g_unk009437cc, 1.0f, g_unk009437d0,
               g_unk009437d0, g_unk009437d0, 0, 0xff, 0xff, 0xff, 1.5f, 1, 0, 0,
-              FUN_0073c990(s * 128.0 * a));
+              alpha);
 }
 
 // from saga-pc legogame/panel.cpp
@@ -584,8 +583,9 @@ void FUN_0061f8f0(i32 id, i32 zero, f32 x, f32 y, f32 z, f32 scale, i32 a,
 void FUN_004ddc80(PanelObjView_004dfc30 *obj, f32 a, f32 y, f32 size, f32 b,
                   i32 c, f32 alpha, i32 d, void *e);
 
-// STUB: LEGOBATMAN 0x004dfc30
-i32 FUN_004dfc30(PanelObjView_004dfc30 *obj, PanelObjView_004dfc30 *other) {
+// FUNCTION: LEGOBATMAN 0x004dfc30
+static i32 FUN_004dfc30(PanelObjView_004dfc30 *obj,
+                        PanelObjView_004dfc30 *other) {
   f32 alpha;
   if (obj != 0 && obj->b257 == 0 && (obj->b1fc & 0x80) == 0) {
     if (g_unk00a97d70 == 0.0f) {
@@ -618,6 +618,15 @@ extern i32 g_unk_00ab39c8;
 void Unk_SetPair_004dfe10(i32 a, i32 b) {
   g_unk_00ab39c4 = a;
   g_unk_00ab39c8 = b;
+}
+
+// Keeps FUN_004dfc30 alive and static until its caller (0x4e0d90) is in this
+// file.
+void Unk_InlineUser_004dfc30() {
+  if (g_unk_00ab39c4 != 0) {
+    FUN_004dfc30((PanelObjView_004dfc30 *)g_unk_00ab39c4,
+                 (PanelObjView_004dfc30 *)g_unk_00ab39c8);
+  }
 }
 
 extern i32 g_unk0094c070;

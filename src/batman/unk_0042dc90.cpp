@@ -116,11 +116,11 @@ i32 CurrentAnim(void *packet);
 // STUB: LEGOBATMAN 0x0042ddb0
 // (the original takes the object in eax; only its caller 0x42e500 is outside
 // this file)
-void FUN_0042ddb0(Unk42ddb0 *o) {
+static void FUN_0042ddb0(Unk42ddb0 *o) {
   Unk42ddb0Fl *fl = o->f54;
-  o->f98c = 0.0f;
   o->f9db = 0x23;
-  u16 t = (u16)(fl->f4 >> 11);
+  i16 t = (i16)(fl->f4 >> 11);
+  o->f98c = 0.0f;
   o->f998 = g_unk008510a4;
   t = ~t;
   t &= 4;
@@ -128,13 +128,17 @@ void FUN_0042ddb0(Unk42ddb0 *o) {
   o->f9d0 = t;
 }
 
+// Keeps FUN_0042ddb0 alive and static until its caller (0x42e500) is in this
+// file.
+void Unk_InlineUser_0042ddb0(Unk42ddb0 *o) { FUN_0042ddb0(o); }
+
 // STUB: LEGOBATMAN 0x0042de00
 static void FUN_0042de00(Unk42ddb0 *o) {
   o->f9db = 0x24;
   i32 anim = CurrentAnim(&o->f8);
   o->f98c = 0.0f;
-  o->f9d0 = (u16)anim;
   o->f998 = g_unk008510a4;
+  o->f9d0 = (u16)anim;
 }
 
 // FUNCTION: LEGOBATMAN 0x0042de40

@@ -83,7 +83,8 @@ typedef struct AIACTIONENTRY_s {
   u16 id;        // 0xa
 } AIACTIONENTRY;
 
-extern AIACTIONENTRY *ai_script_actions;
+// GLOBAL: LEGOBATMAN 0x00ad4504
+extern AIACTIONENTRY *g_unk00ad4504;
 extern AIACTIONENTRY ai_builtin_actions[];
 
 typedef struct AICONDITIONENTRY_s {
@@ -202,7 +203,7 @@ static AICONDITIONENTRY *AIConditionFind(char *name) {
 static AIACTIONENTRY *AIActionFind(char *name) {
   AIACTIONENTRY *a;
 
-  a = ai_script_actions;
+  a = g_unk00ad4504;
   if (a != NULL) {
     char *n;
     while ((n = (char *)a->func) != NULL) {
@@ -231,7 +232,7 @@ void RegisterAIScriptActions(AIACTIONENTRY *actions) {
   AIACTIONENTRY *a;
 
   i = 0;
-  ai_script_actions = actions;
+  g_unk00ad4504 = actions;
   for (a = actions; a->func != NULL; a++, i++) {
     a->registered = 1;
     a->id = (u16)i;

@@ -40,12 +40,18 @@ void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 extern "C++" i32 Unk_0065c4c0(char *obj);
 
-// STUB: LEGOBATMAN 0x00443cb0
+// FUNCTION: LEGOBATMAN 0x00443cb0
 static i32 FUN_00443cb0(char *obj) {
   if (obj != NULL && *(f32 *)(obj + 0x127c) > 0.0f && Unk_0065c4c0(obj) != 0) {
     return 1;
   }
   return 0;
+}
+
+// Keeps FUN_00443cb0 alive and static until its callers (0x00449ff0,
+// 0x0044a700) are in this file.
+i32 Unk_InlineUser_00443cb0(char *a, char *b) {
+  return FUN_00443cb0(a) + FUN_00443cb0(b);
 }
 
 struct AiMaskEntry {
@@ -2136,7 +2142,7 @@ void GameCreatureInteraction2D(void *system, i32 object_count,
 }
 
 // STUB: LEGOBATMAN 0x00445f00
-i32 FUN_00445f00(Ai445Obj *o) {
+static i32 FUN_00445f00(Ai445Obj *o) {
   GameObjectSetCanUse(o, 0, 6, 0, 1.0f);
   NUVEC d;
   d.x = o->x3a4 - o->x190;
@@ -2163,11 +2169,10 @@ i32 FUN_00445f00(Ai445Obj *o) {
   v.x = c ? mag : -mag;
   v.y = 0.0f;
   v.z = 0.0f;
-  NUVEC r;
-  NuVecRotateY(&r, &v, o->u246);
-  o->x3a4 = r.x + o->x190;
+  NuVecRotateY(&d, &v, o->u246);
+  o->x3a4 = d.x + o->x190;
   o->y3a8 = o->y194;
-  o->z3ac = r.z + o->z198;
+  o->z3ac = d.z + o->z198;
   return 1;
 }
 

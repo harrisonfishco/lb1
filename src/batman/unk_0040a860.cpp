@@ -856,15 +856,15 @@ struct Unk0040c990Obj {
   u32 flags9e4;
 };
 
-// STUB: LEGOBATMAN 0x0040c990
+// FUNCTION: LEGOBATMAN 0x0040c990
 static void FUN_0040c990(Unk0040c990Obj *obj) {
-  obj->f98c = 0.0f;
-  f32 c = f_851364;
+  f32 z = 0.0f;
+  obj->f98c = z;
+  obj->f998 = f_851364;
   obj->flags9e4 &= ~0x200;
-  obj->f998 = c;
   obj->b9db = 0x52;
   obj->w9d0 = 0x9a;
-  obj->f988 = 0.0f;
+  obj->f988 = z;
   FUN_0040c920((Unk0040c920Obj *)obj);
   GameAudio_PlaySfx(0xac, &obj->pos, 0, 0);
 }

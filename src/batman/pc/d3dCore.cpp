@@ -1252,56 +1252,58 @@ u32 CD3DCore::FUN_0052bec0() {
   r = FUN_0053249a();
   if (r != 0) {
     FUN_0053251a(r, msg);
-  } else {
-    memset(info.rest, 0, 0x88);
-    info.ver = 0x1008c;
-    r = FUN_00532526(0, (u32 *)&info);
+    return 1;
+  }
+  memset(info.rest, 0, 0x88);
+  info.ver = 0x1008c;
+  r = FUN_00532526(0, (u32 *)&info);
+  if (r != 0) {
+    FUN_0053251a(r, msg);
+    return 1;
+  }
+  r = FUN_0053253e(buf1, &y);
+  if (r != 0) {
+    FUN_0053251a(r, msg);
+    return 1;
+  }
+  r = FUN_00532538(buf2, &x);
+  if (r != 0) {
+    FUN_0053251a(r, msg);
+    return 1;
+  }
+  if (y < x) {
+    a[1] = r;
+    a[2] = r;
+    a[3] = r;
+    b[0] = r;
+    b[1] = r;
+    b[2] = r;
+    a[0] = 0x10010;
+    r = FUN_00532688(device, a);
     if (r != 0) {
       FUN_0053251a(r, msg);
-    } else {
-      r = FUN_0053253e(buf1, &y);
-      if (r != 0) {
-        FUN_0053251a(r, msg);
-      } else {
-        r = FUN_00532538(buf2, &x);
-        if (r != 0) {
-          FUN_0053251a(r, msg);
-        } else if (y < x) {
-          a[1] = r;
-          a[2] = r;
-          a[3] = r;
-          b[0] = r;
-          b[1] = r;
-          b[2] = r;
-          a[0] = 0x10010;
-          r = FUN_00532688(device, a);
-          if (r != 0) {
-            FUN_0053251a(r, msg);
-          }
-          b[0] = 0x1000c;
-          r = FUN_0053267c(device, b);
-          if (r != 0) {
-            FUN_0053251a(r, msg);
-          }
-          r = FUN_00532682(device, 1);
-          if (r != 0) {
-            FUN_0053251a(r, msg);
-          }
-          a[0] = 0x10010;
-          r = FUN_00532688(device, a);
-          if (r != 0) {
-            FUN_0053251a(r, msg);
-          }
-          b[0] = 0x1000c;
-          r = FUN_0053267c(device, b);
-          if (r != 0) {
-            FUN_0053251a(r, msg);
-          }
-          if (b[1] == 1) {
-            return x;
-          }
-        }
-      }
+    }
+    b[0] = 0x1000c;
+    r = FUN_0053267c(device, b);
+    if (r != 0) {
+      FUN_0053251a(r, msg);
+    }
+    r = FUN_00532682(device, 1);
+    if (r != 0) {
+      FUN_0053251a(r, msg);
+    }
+    a[0] = 0x10010;
+    r = FUN_00532688(device, a);
+    if (r != 0) {
+      FUN_0053251a(r, msg);
+    }
+    b[0] = 0x1000c;
+    r = FUN_0053267c(device, b);
+    if (r != 0) {
+      FUN_0053251a(r, msg);
+    }
+    if (b[1] == 1) {
+      return x;
     }
   }
   return 1;
@@ -1442,7 +1444,7 @@ struct CD3DCoreRes {
   u16 f684;
   char pad8[2];
   i32 f688;
-  void BuildDeviceFromResolution(int, int);
+  void BuildDeviceFromResolution(int);
   void FUN_0052e230();
 };
 
@@ -2076,7 +2078,7 @@ void CD3DCorePresent::FUN_0052e170(const RECT *a, const RECT *b, HWND c,
   f0++;
 }
 
-// STUB: LEGOBATMAN 0x0052e230
+// FUNCTION: LEGOBATMAN 0x0052e230
 void CD3DCoreRes::FUN_0052e230() {
   f664 = f676;
   if (f678 < f618) {
@@ -2094,7 +2096,7 @@ void CD3DCoreRes::FUN_0052e230() {
     v = f62c;
   }
   g_unkadf658 = v;
-  BuildDeviceFromResolution(v, 1);
+  BuildDeviceFromResolution(1);
 }
 
 i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture);

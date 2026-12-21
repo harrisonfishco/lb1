@@ -129,7 +129,7 @@ void Unk_InlineUser_006e4320(NUMTX *out, NUMTX *matrix) {
 
 extern i32 g_unk009d1018;
 
-// STUB: LEGOBATMAN 0x006e45b0
+// FUNCTION: LEGOBATMAN 0x006e45b0
 static i32 PCGraphicsFormatToD3d(i32 format) {
   switch (format) {
   case 2:
@@ -140,12 +140,10 @@ static i32 PCGraphicsFormatToD3d(i32 format) {
     return 75;
   case 10:
     return 114;
-  case 5:
   case 13:
     return g_unk009d1014;
-  case 6:
+  case 14:
     return g_unk009d1018;
-  case 7:
   case 15:
     return g_unk009d101c;
   default:
@@ -640,8 +638,8 @@ void FUN_006e53d0(void) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006e5520
-void FUN_006e5520(i32 *s) {
+// FUNCTION: LEGOBATMAN 0x006e5520
+static void FUN_006e5520(i32 *s) {
   dat_00b10a48 = s[0];
   dat_00b10a4c = s[1];
   dat_00b10a50 = s[2];
@@ -669,8 +667,8 @@ extern i32 dat_00b10a3c;
 extern i32 dat_00b10a40;
 extern i32 dat_00b10a44;
 
-// STUB: LEGOBATMAN 0x006e5590
-void FUN_006e5590(i32 *s) {
+// FUNCTION: LEGOBATMAN 0x006e5590
+static void FUN_006e5590(i32 *s) {
   dat_00b10a18 = s[0];
   dat_00b10a1c = s[1];
   dat_00b10a20 = s[2];
@@ -698,8 +696,8 @@ extern i32 dat_00b10acc;
 extern i32 dat_00b10ad0;
 extern i32 dat_00b10ad4;
 
-// STUB: LEGOBATMAN 0x006e5600
-void FUN_006e5600(i32 *s) {
+// FUNCTION: LEGOBATMAN 0x006e5600
+static void FUN_006e5600(i32 *s) {
   dat_00b10aa8 = s[0];
   dat_00b10aac = s[1];
   dat_00b10ab0 = s[2];
@@ -727,8 +725,8 @@ extern i32 dat_00b10a9c;
 extern i32 dat_00b10aa0;
 extern i32 dat_00b10aa4;
 
-// STUB: LEGOBATMAN 0x006e5670
-void FUN_006e5670(i32 *s) {
+// FUNCTION: LEGOBATMAN 0x006e5670
+static void FUN_006e5670(i32 *s) {
   dat_00b10a78 = s[0];
   dat_00b10a7c = s[1];
   dat_00b10a80 = s[2];
@@ -743,10 +741,19 @@ void FUN_006e5670(i32 *s) {
   dat_00b10aa4 = s[11];
 }
 
+// Keeps FUN_006e5520..FUN_006e5670 alive and static until their caller
+// (0x006ec540) is in this file.
+void Unk_InlineUser_006e5520(f32 *p) {
+  FUN_006e5520((i32 *)(p + 0x10));
+  FUN_006e5590((i32 *)(p + 4));
+  FUN_006e5600((i32 *)(p + 0x28));
+  FUN_006e5670((i32 *)(p + 0x1c));
+}
+
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern i32 g_rndr_9a1a7c;
 
-// STUB: LEGOBATMAN 0x006e5b20
+// FUNCTION: LEGOBATMAN 0x006e5b20
 static void SetDepthMode(i32 mode) {
   g_rndr_9a1a7c = mode;
   switch (mode) {
@@ -770,6 +777,10 @@ static void SetDepthMode(i32 mode) {
     break;
   }
 }
+
+// Keeps SetDepthMode alive and static until its callers (numtl_unk.cpp,
+// nurndrstat_android_unk.cpp) are in this file.
+void Unk_InlineUser_006e5b20(u32 attribs) { SetDepthMode((attribs >> 14) & 3); }
 
 // GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 g_unk0094e324;
@@ -828,32 +839,35 @@ extern "C" void FUN_00692d10(i32 a, i32 b);
 
 // STUB: LEGOBATMAN 0x006e5cf0
 static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
-  f32 black[4];
-  f32 col[4];
-  f32 v[4];
-  if (t->enabled == 0) {
-    v[0] = 0.0f;
-    v[1] = 0.0f;
-    v[2] = 0.0f;
-    v[3] = 0.0f;
-    FUN_00692d10(0x44, (i32)v);
-    return;
+  f32 m[12];
+  if (t->enabled != 0) {
+    i32 c = t->color;
+    m[4] = (c & 0xff) / 255.0;
+    m[5] = ((c >> 8) & 0xff) / 255.0;
+    m[6] = ((c >> 16) & 0xff) / 255.0;
+    m[7] = ((c >> 24) & 0xff) / 255.0;
+    m[8] = t->f8;
+    m[9] = t->fc;
+    m[10] = t->f14;
+    m[11] = t->f10;
+    m[0] = 0.0f;
+    m[1] = 0.0f;
+    m[2] = 0.0f;
+    m[3] = 1.0f;
+    FUN_00692d10(0x43, (i32)(zero != 0 ? &m[0] : &m[4]));
+    FUN_00692d10(0x44, (i32)&m[8]);
+  } else {
+    m[8] = 0.0f;
+    m[9] = 0.0f;
+    m[10] = 0.0f;
+    m[11] = 0.0f;
+    FUN_00692d10(0x44, (i32)&m[8]);
   }
-  col[0] = (t->color & 0xff) / 255.0;
-  col[1] = ((t->color >> 8) & 0xff) / 255.0;
-  col[2] = ((t->color >> 16) & 0xff) / 255.0;
-  col[3] = ((t->color >> 24) & 0xff) / 255.0;
-  v[0] = t->f8;
-  v[1] = t->fc;
-  v[2] = t->f14;
-  v[3] = t->f10;
-  black[0] = 0.0f;
-  black[1] = 0.0f;
-  black[2] = 0.0f;
-  black[3] = 1.0f;
-  FUN_00692d10(0x43, (i32)(zero != 0 ? black : col));
-  FUN_00692d10(0x44, (i32)v);
 }
+
+// Keeps FUN_006e5cf0 alive and static until its caller (0x006f5e60 cache
+// object) is in this file.
+void Unk_InlineUser_006e5cf0(Unk6e5cf0 *t, i32 two) { FUN_006e5cf0(t, two); }
 
 // FUNCTION: LEGOBATMAN 0x006e5eb0
 i32 Unk_006e5eb0(void) { return 0; }
@@ -1199,7 +1213,7 @@ void NuTexUnk006e6d80() {
 // FUNCTION: LEGOBATMAN 0x006e6fa0
 void NuTexUnk006e6fa0(float f) { NuUnk0069ca10(f); }
 
-// STUB: LEGOBATMAN 0x006e7020
+// FUNCTION: LEGOBATMAN 0x006e7020
 static void FUN_006e7020(void **pair) {
   if (pair) {
     if (g_nutex_029dcbec != pair[0]) {
@@ -1216,6 +1230,15 @@ static void FUN_006e7020(void **pair) {
     g_nutex_029dcbec = 0;
     g_nutex_029dcbf0 = 0;
   }
+}
+
+// Keeps FUN_006e7020 alive and static until its callers (0x006f3d80,
+// 0x006f8a70, ...) are in this file.
+void Unk_InlineUser_006e7020(void **a, void **b, void **c) {
+  FUN_006e7020(a);
+  FUN_006e7020(b);
+  FUN_006e7020(c);
+  FUN_006e7020(0);
 }
 
 struct NuTexMat16 {

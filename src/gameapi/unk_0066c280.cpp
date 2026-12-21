@@ -472,10 +472,31 @@ i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
 i32 FUN_005cfd10(char *obj);
 void Unk_005d52f0(i32 id);
 char *FUN_0066cc20(char *o, f32 d, void *t);
-void FUN_0066cec0(i32 idx);
 extern nuvec_s g_unkab056c;
 
 #define O66D(T, off) (*(T *)(o + (off)))
+
+struct CHARACTERMODEL_s;
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
+f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// Stand-in for 0x0066cec0: gives FUN_0066d190 its register convention.
+static void FUN_0066cec0(char *o, i32 to, i32 from) {
+  if (O66D(i32 ***, 0x50)[3][O66D(i16, 0x9d0)] != 0) {
+    f32 speed = AnimSpeedZ(O66D(CHARACTERMODEL_s *, 0x50), O66D(i16, 0x9d0));
+    if (speed != 0.0f) {
+      char *t = O66D(char *, 0x9bc);
+      O66D(f32, 0x998) = NuVecXZDist((nuvec_s *)(t + from * 12 + 0x40),
+                                     (nuvec_s *)(t + to * 12 + 0x40), 0) /
+                         NuFabs(speed);
+      return;
+    }
+  }
+  if (*(u8 *)(O66D(char *, 0x9bc) + 0xae) & 4)
+    O66D(f32, 0x998) = 3.0f;
+  else
+    O66D(f32, 0x998) = 1.0f;
+}
 
 // STUB: LEGOBATMAN 0x0066d190
 void FUN_0066d190(char *o, i32 arg2) {
@@ -529,7 +550,7 @@ void FUN_0066d190(char *o, i32 arg2) {
         blend = 1.0f;
         O66D(u8, 0x9d9) = 0;
         FUN_0066ce30((Obj0066ce30 *)o, &a, &b);
-        FUN_0066cec0(a);
+        FUN_0066cec0(o, b, a);
         O66D(f32, 0x98c) = O66D(f32, 0x998);
         t = O66D(char *, 0x9bc);
         pa = t + a * 12 + 0x40;
@@ -679,7 +700,7 @@ void FUN_0066d190(char *o, i32 arg2) {
       O66D(u8, 0x9d9) = 0;
       O66D(u8, 0x9da) = 0;
       FUN_0066ce30((Obj0066ce30 *)o, &a, &b);
-      FUN_0066cec0(a);
+      FUN_0066cec0(o, b, a);
       O66D(f32, 0x98c) = O66D(f32, 0x998);
       t = O66D(char *, 0x9bc);
       pa = t + a * 12 + 0x40;

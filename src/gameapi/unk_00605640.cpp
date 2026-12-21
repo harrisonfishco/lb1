@@ -161,7 +161,7 @@ struct GIZOBSTACLE_s;
 GIZOBSTACLE_s *GizObstacle_FindByName(GIZOBSTACLESYS_s *sys, char *name);
 extern WORLDINFO_s *WORLD;
 
-// STUB: LEGOBATMAN 0x006059a0
+// FUNCTION: LEGOBATMAN 0x006059a0
 static void Whipper_Place(WHIPPER *w) {
   w->f78 = 0.0f;
   w->active = 1;
@@ -182,6 +182,19 @@ static void Whipper_Place(WHIPPER *w) {
     w->p8c = GizObstacle_FindByName(WORLD->giz_obstacle_sys, w->name7c);
   else
     w->p8c = 0;
+}
+
+// Keeps Whipper_Place alive and static until its caller (0x00605a50) is in
+// this file.
+void Unk_InlineUser_006059a0(char *world, u32 *bits) {
+  char *base = *(char **)(world + 0x5204);
+  if (world != 0 && base != 0) {
+    for (i32 i = 0; i < *(i32 *)(world + 0x5208); i++) {
+      Whipper_Place((WHIPPER *)(*(char **)(world + 0x5204) + i * 0x90));
+      if (bits != 0 && i < 0x20)
+        ((WHIPPER *)(base + i * 0x90))->active = (bits[i >> 5] >> (i & 31)) & 1;
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00605b20
@@ -262,12 +275,12 @@ void DeletePlatinst(i32 index);
 i32 NewPlatPickupInst(void *object, i32 type);
 extern WORLDINFO_s *WORLD;
 
-// STUB: LEGOBATMAN 0x00605cb0
+// FUNCTION: LEGOBATMAN 0x00605cb0
 static void Whipper_Smash(char *w) {
   w[0x6f] &= 0xfc;
   if (w[0x6f] & 2) {
     u16 t = *(u16 *)((char *)Whipper_State + 0x28);
-    if (t != (u16)-1 && *(u16 *)(w + 0x70) == 0xffff && w[0x72] != 3)
+    if (t != (u16)-1 && *(i16 *)(w + 0x70) == -1 && w[0x72] != 3)
       *(i16 *)(w + 0x70) = NewPlatPickupInst(w + 0x28, (i16)t);
   } else if (*(u16 *)(w + 0x70) != (u16)-1) {
     DeletePlatinst(*(i16 *)(w + 0x70));
@@ -282,6 +295,18 @@ static void Whipper_Smash(char *w) {
     AddPartDebris(*(void **)((char *)WORLD + 0x13c), (i16)p,
                   (nuvec_s *)(w + 0x58));
   GameAudio_PlaySfx(0x72, (nuvec_s *)(w + 0x58), 0, 0);
+}
+
+// Keeps Whipper_Smash alive and static until its caller (0x00605d80) is in this
+// file.
+void Unk_InlineUser_00605cb0(char *world) {
+  char *w = *(char **)(world + 0x5204);
+  if (w != 0) {
+    for (i32 i = 0; i < *(i32 *)(world + 0x5208); i++, w += 0x90) {
+      if ((w[0x6f] & 2) && (w[0x6f] & 1))
+        Whipper_Smash(w);
+    }
+  }
 }
 
 extern f32 g_unk00851344;
@@ -510,11 +535,17 @@ struct WhipperView {
 
 extern f32 g_unk008514d0;
 
-// STUB: LEGOBATMAN 0x00606370
+struct SmashTarget {
+  char pad0[0x74];
+  f32 f74;
+  char pad78[0x14];
+  i32 f8c;
+};
+// FUNCTION: LEGOBATMAN 0x00606370
 static void Whipper_CheckSmash(char *s) {
-  char *d = *(char **)(s + 0x9bc);
-  if (*(i32 *)(d + 0x8c) == 0 && d != NULL && !(0.0f < *(f32 *)(d + 0x74))) {
-    Whipper_Smash(d);
+  SmashTarget *d = *(SmashTarget **)(s + 0x9bc);
+  if (d->f8c == 0 && *(void **)(s + 0x9bc) != 0 && d->f74 <= 0.0f) {
+    Whipper_Smash((char *)d);
     *(f32 *)(s + 0x6c) = g_unk008514d0;
     s[0x24d] = 0;
   }
@@ -555,16 +586,36 @@ struct HitObjView {
   u32 flags140c;
 };
 void FUN_005f4550(HitObjView *a, HitObjView *b, i32 c);
-i32 __stdcall ObjHitObj_Flags(HitObjView *obj, i32 a, i32 b);
-void ObjHitObj(HitObjView *a, HitObjView *b, i32 c, i32 flags);
-// STUB: LEGOBATMAN 0x006063f0
+i32 ObjHitObj_Flags(HitObjView *obj);
+void ObjHitObj(HitObjView *a, HitObjView *b, i32 c, i32 flags, i32 e, i32 f);
+// FUNCTION: LEGOBATMAN 0x006063f0
 static void FUN_006063f0(HitObjView *a, HitObjView *b) {
   if (a == 0 || b == 0) {
     return;
   }
   FUN_005f4550(a, b, -1);
-  ObjHitObj(a, b, 1, ObjHitObj_Flags(a, 0, 1) | 0x8000);
+  ObjHitObj(a, b, 1, ObjHitObj_Flags(a) | 0x8000, 0, 1);
   b->flags140c |= 4;
+}
+
+// Keeps Whipper_CheckSmash and FUN_006063f0 alive and static until their caller
+// (0x006073a0) is in this file.
+void Unk_InlineUser_006073a0(char *obj, i32 mode) {
+  if (mode == 1) {
+    Whipper_CheckSmash(obj);
+  } else if (mode == 2) {
+    Whipper_CheckSmash(obj);
+  } else if (mode == 3) {
+    HitObjView *t = *(HitObjView **)(obj + 0x9a8);
+    if (t != 0)
+      FUN_006063f0((HitObjView *)obj, t);
+  } else if (mode == 4) {
+    HitObjView *t = *(HitObjView **)(obj + 0x9a8);
+    if (t != 0)
+      FUN_006063f0((HitObjView *)obj, t);
+  } else {
+    Whipper_CheckSmash(obj);
+  }
 }
 
 // STUB: LEGOBATMAN 0x00606430
@@ -595,8 +646,6 @@ static i32 FUN_00606430(PickView00606430 *v, i32 dflt) {
   return dflt;
 }
 
-extern i16 *g_unk00962eb0_arr[3];
-extern i16 *g_unk00962ebc_arr[3];
 struct PickView00606520 {
   char pad0[0x50];
   PickSub00606430 *p50;
@@ -604,7 +653,7 @@ struct PickView00606520 {
   i16 f9d0;
 };
 
-// STUB: LEGOBATMAN 0x00606520
+// FUNCTION: LEGOBATMAN 0x00606520
 static i32 FUN_00606520(PickView00606520 *v) {
   i32 cand[3];
   i32 n;
@@ -613,30 +662,33 @@ static i32 FUN_00606520(PickView00606520 *v) {
   if (v->f9d0 != -1 && v->p50->tbl[v->f9d0] != 0) {
     tbl = v->p50->tbl;
     for (i = 0; i < 3; i++) {
-      if (g_unk00962eb0_arr[i] && v->f9d0 == *g_unk00962eb0_arr[i] &&
-          g_unk00962ebc_arr[i] && *g_unk00962ebc_arr[i] != -1 &&
-          tbl[*g_unk00962ebc_arr[i]] != 0) {
-        v->f9d0 = *g_unk00962ebc_arr[i];
+      if ((&g_unk00962eb0)[i] && v->f9d0 == *(&g_unk00962eb0)[i] &&
+          (&g_unk00962ebc)[i] && *(&g_unk00962ebc)[i] != -1 &&
+          tbl[*(&g_unk00962ebc)[i]] != 0) {
+        v->f9d0 = *(&g_unk00962ebc)[i];
         return 1;
       }
     }
     return 0;
   }
   n = 0;
-  if (*g_unk00962ebc_arr[0] != -1 && v->p50->tbl[*g_unk00962ebc_arr[0]] != 0) {
-    cand[0] = *g_unk00962ebc_arr[0];
+  i32 a = *g_unk00962ebc;
+  if (a != -1 && v->p50->tbl[a] != 0) {
+    cand[0] = a;
     n = 1;
   }
-  if (*g_unk00962ebc_arr[1] != -1 && v->p50->tbl[*g_unk00962ebc_arr[1]] != 0) {
-    cand[n] = *g_unk00962ebc_arr[1];
+  i32 b = *g_unk00962ec0;
+  if (b != -1 && v->p50->tbl[b] != 0) {
+    cand[n] = b;
     n++;
   }
-  if (*g_unk00962ebc_arr[2] != -1 && v->p50->tbl[*g_unk00962ebc_arr[2]] != 0) {
-    cand[n] = *g_unk00962ebc_arr[2];
+  i32 c = *g_unk00962ec4;
+  if (c != -1 && v->p50->tbl[c] != 0) {
+    cand[n] = c;
     n++;
   }
   if (n > 0) {
-    v->f9d0 = cand[qrand() % (0xffff / n + 1)];
+    v->f9d0 = cand[qrand() / (0xffff / n + 1)];
     return 1;
   }
   return 0;
@@ -731,50 +783,42 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 
 // STUB: LEGOBATMAN 0x00606640
-void FUN_00606640(Unk606640View *o, Unk606640Target *a, Unk606640Target *b) {
+static void FUN_00606640(Unk606640View *o, Unk606640Target *a,
+                         Unk606640Target *b) {
   i8 m = o->f9e1;
   switch (m) {
-  case 2:
-    o->s9d0 = g_unk00961a08;
-    o->f98c = 0.0f;
-    o->f9d9 = m;
-    o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
-    o->f9e4 = (o->f9e4 & ~0x40) | 0x100000;
-    ResetAnimPacket((ANIMPACKET_s *)((char *)o + 8), -1);
-    if (a) {
-      o->p9a8 = a;
-    } else if (b) {
-      o->p9bc = b;
-    }
-    return;
-  case 3:
-    if (o->p9bc && (o->p9bc->flagsa0 & 0x4000) &&
-        (o->p9bc->flagsa0 & 0x800000)) {
-      i16 s = g_unk00961a18;
-      if ((o->f9e4 & 0x100) && s != -1 && o->p50->tbl[s] != 0) {
-        o->s9d0 = s;
-      } else if (!FUN_00606520((PickView00606520 *)o)) {
-        o->s9d0 = g_unk00961a14;
+  case 7:
+  case 8:
+    if (o->p9bc && (o->p9bc->flags6f & 2) && !(o->p9bc->flags6f & 4)) {
+      i16 s2;
+      if (m == 7) {
+        i16 s1 = g_unk00961a2c;
+        if (s1 == -1 || o->p50->tbl[s1] == 0)
+          break;
+        o->s9d0 = s1;
+        o->f98c = 0.0f;
+        o->f9d9 = m;
+        s2 = g_unk00961a30;
+      whip:
+        if (s2 != -1 && o->p50->tbl[s2] != 0) {
+          o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 0);
+        } else {
+          o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+        }
+        o->f9e4 &= ~0x40;
+        GameAudio_PlaySfx(0x70, &o->p9bc->pos, GameAudio_GetPlrSfxBits(o), 0);
+        NewBuzzFrames(*o->pad112c, 2, 0);
+        return;
+      } else {
+        i16 s1 = g_unk00961a38;
+        if (s1 == -1 || o->p50->tbl[s1] == 0)
+          break;
+        o->s9d0 = s1;
+        o->f98c = 0.0f;
+        o->f9d9 = m;
+        s2 = g_unk00961a3c;
+        goto whip;
       }
-      o->f98c = 0.0f;
-      o->f9d9 = o->f9e1;
-      o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
-      o->f9e4 &= ~0x40;
-      o->angle5a = NuAtan2D(o->p9bc->x30 - o->f5c, o->p9bc->z38 - o->f64);
-      return;
-    }
-    break;
-  case 4:
-    if (o->p9bc && (o->p9bc->flags148 & 1) && (o->p9bc->flags21a & 4)) {
-      if (!FUN_00606520((PickView00606520 *)o)) {
-        o->s9d0 = g_unk00961a10;
-      }
-      o->f98c = 0.0f;
-      o->f9d9 = o->f9e1;
-      o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
-      o->f9e4 &= ~0x40;
-      o->angle5a = NuAtan2D(o->p9bc->x30 - o->f5c, o->p9bc->z38 - o->f64);
-      return;
     }
     break;
   case 5:
@@ -805,32 +849,34 @@ void FUN_00606640(Unk606640View *o, Unk606640Target *a, Unk606640Target *b) {
       return;
     }
     break;
-  case 7:
-  case 8:
-    if (o->p9bc && (o->p9bc->flags6f & 2) && !(o->p9bc->flags6f & 4)) {
-      i16 s1;
-      i16 s2;
-      if (m == 7) {
-        s1 = g_unk00961a2c;
-        s2 = g_unk00961a30;
-      } else {
-        s1 = g_unk00961a38;
-        s2 = g_unk00961a3c;
+  case 4:
+    if (o->p9bc && (o->p9bc->flags148 & 1) && (o->p9bc->flags21a & 4)) {
+      if (!FUN_00606520((PickView00606520 *)o)) {
+        o->s9d0 = g_unk00961a10;
       }
-      if (s1 != -1 && o->p50->tbl[s1] != 0) {
-        o->s9d0 = s1;
-        o->f98c = 0.0f;
-        o->f9d9 = m;
-        i32 flag = 1;
-        if (s2 != -1 && o->p50->tbl[s2] != 0) {
-          flag = 0;
-        }
-        o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, flag);
-        o->f9e4 &= ~0x40;
-        GameAudio_PlaySfx(0x70, &o->p9bc->pos, GameAudio_GetPlrSfxBits(o), 0);
-        NewBuzzFrames(*o->pad112c, 2, 0);
-        return;
+      o->f98c = 0.0f;
+      o->f9d9 = o->f9e1;
+      o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+      o->f9e4 &= ~0x40;
+      o->angle5a = NuAtan2D(o->p9bc->x30 - o->f5c, o->p9bc->z38 - o->f64);
+      return;
+    }
+    break;
+  case 3:
+    if (o->p9bc && (o->p9bc->flagsa0 & 0x4000) &&
+        (o->p9bc->flagsa0 & 0x800000)) {
+      i16 s = g_unk00961a18;
+      if ((o->f9e4 & 0x100) && s != -1 && o->p50->tbl[s] != 0) {
+        o->s9d0 = s;
+      } else if (!FUN_00606520((PickView00606520 *)o)) {
+        o->s9d0 = g_unk00961a14;
       }
+      o->f98c = 0.0f;
+      o->f9d9 = o->f9e1;
+      o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+      o->f9e4 &= ~0x40;
+      o->angle5a = NuAtan2D(o->p9bc->x30 - o->f5c, o->p9bc->z38 - o->f64);
+      return;
     }
     break;
   case 9:
@@ -849,6 +895,19 @@ void FUN_00606640(Unk606640View *o, Unk606640Target *a, Unk606640Target *b) {
       return;
     }
     break;
+  case 2:
+    o->s9d0 = g_unk00961a08;
+    o->f98c = 0.0f;
+    o->f9d9 = m;
+    o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+    o->f9e4 = (o->f9e4 & ~0x40) | 0x100000;
+    ResetAnimPacket((ANIMPACKET_s *)((char *)o + 8), -1);
+    if (a) {
+      o->p9a8 = a;
+    } else if (b) {
+      o->p9bc = b;
+    }
+    return;
   case 10:
     o->f98c = 0.0f;
     o->f9d9 = m;
@@ -864,6 +923,16 @@ void FUN_00606640(Unk606640View *o, Unk606640Target *a, Unk606640Target *b) {
   o->f9d9 = o->f9e1;
   o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
   o->f9e4 &= ~0x40;
+}
+
+// Keeps FUN_00606640 alive and static until its caller (0x006073a0) is in this
+// file.
+void Unk_InlineUser_00606640(Unk606640View *o, Unk606640Target *t, i32 mode) {
+  if (mode == 0) {
+    FUN_00606640(o, o->p9a8, o->p9bc);
+  } else {
+    FUN_00606640(o, t, o->p9bc);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00606cf0

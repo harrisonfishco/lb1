@@ -108,7 +108,6 @@ struct CamSrcView {
   f32 aspect;
 };
 extern "C" void *FUN_0073cb80(void *p, int v, u32 n);
-i32 FUN_0073c990(f32 v);
 #include "../numath/nutrig_unk.h"
 extern double g_unk00851018;
 extern double g_unk008543d8;
@@ -118,18 +117,17 @@ extern NUMTX g_unk02a10b60;
 void FUN_006922f0(NUMTX *m, NUMTX *m0);
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
-// STUB: LEGOBATMAN 0x00715200
+// FUNCTION: LEGOBATMAN 0x00715200
 void FUN_00715200(CamProjView *c, CamSrcView *src, int skip) {
   if (!skip || !(c->flags & 1)) {
     f32 a = c->near_z;
     c->flags |= 1;
     f32 b = c->far_z;
     f32 h = src->fov * g_unk00851018;
-    i32 ang = FUN_0073c990(h * g_unk008543d8);
+    i32 ang = (i32)(h * g_unk008543d8);
     f32 cs = NuSinApprox(ang + 0x4000);
     f32 s = cs / NuSinApprox(ang);
-    f32 t = c->f8c * src->aspect;
-    f32 x = t * s;
+    f32 x = c->f8c * src->aspect * s;
     f32 y = s * c->f90;
     FUN_0073cb80(&c->m[0], 0, 0x40);
     c->m[0] = x;
@@ -536,7 +534,7 @@ void FUN_00717030(f32 x, f32 y, NUVEC *out_near, NUVEC *out_far,
   if (cam == 0) {
     cam = (NUCAMERA *)&g_unk029f3d20;
   }
-  i32 ang = FUN_0073c990((f32)(cam->fov * g_unk00851018) * 10430.3779296875);
+  i32 ang = (i32)((f32)(cam->fov * g_unk00851018) * 10430.3779296875);
   s = NuSinApprox(ang);
   t = s / NuSinApprox(ang + 0x4000);
   b.x = (t * (f32)(x * g_unk00852290 - 1.0)) / cam->aspect;

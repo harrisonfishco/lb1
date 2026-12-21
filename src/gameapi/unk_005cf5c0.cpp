@@ -37,7 +37,7 @@ void NewBuzzFrames(void *pad, i32 frames, i32 c);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// STUB: LEGOBATMAN 0x005cf690
+// FUNCTION: LEGOBATMAN 0x005cf690
 static void Unk005cf690(char *obj) {
   if ((*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) & 0x200) &&
       !(*(u32 *)(obj + 0x1418) & 0x400000)) {
@@ -55,6 +55,17 @@ static void Unk005cf690(char *obj) {
     g_unk00ac7454 = 0;
   } else {
     FUN_0063a750(obj, *(i32 *)(obj + 0x9a8), g_unk00965608, g_unk00965608);
+  }
+}
+
+// Keeps Unk005cf690 alive and static until its callers (0x5d0fb4, 0x5d184f)
+// are in this file.
+void Unk_InlineUser_005cf690(char *a, char *b, i32 c) {
+  if (c) {
+    Unk005cf690(a);
+  }
+  if (c > 1) {
+    Unk005cf690(b);
   }
 }
 

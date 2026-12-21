@@ -1075,7 +1075,7 @@ void Unk_00495f40(HubMkWorld *w) {
 
 // STUB: LEGOBATMAN 0x004961e0
 // index in eax in the original; callers are in another file.
-i32 Unk_004961e0(i32 idx, HubMkWorld *w) {
+static i32 Unk_004961e0(i32 idx, HubMkWorld *w) {
   i32 id = *(i16 *)(ADataList + idx * 0xbc + 0x92);
   if (id != -1 && w->area_entries != 0) {
     f32 *e = (f32 *)((char *)w->area_entries + idx * 0x80);
@@ -1117,6 +1117,12 @@ i32 Unk_004961e0(i32 idx, HubMkWorld *w) {
     return 1;
   }
   return 0;
+}
+
+// Keeps Unk_004961e0 alive and static until its caller (0x0049c700) is in this
+// file.
+i32 Unk_InlineUser_004961e0(i32 idx, HubMkWorld *w) {
+  return Unk_004961e0(idx, w);
 }
 
 // FUNCTION: LEGOBATMAN 0x004963e0
@@ -1197,14 +1203,23 @@ static void FUN_00496440(i32 count, f32 x, f32 y, i32 total, f32 alpha) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00497870
+// FUNCTION: LEGOBATMAN 0x00497870
 static void Hub_DrawCounter(i32 cur, f32 x, f32 y, i32 max, f32 a) {
   char buf[32];
   NuSPrintf(buf, "%i/%i", cur, max);
   FUN_006c2fd0(buf, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
                g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(a * 128.0));
   FUN_0040150a(x, g_unk00966830 + y - g_unk00966838, 100, 100,
-               NuSinApprox(FUN_0073c990(a * 16384.0)), 1.0f, a, 0);
+               NuSinApprox((i32)(i64)(a * 16384.0)), 1.0f, a, 0);
+}
+
+extern f32 g_unk0093e9e4;
+extern f32 g_unk0093e9f0;
+
+// Keeps Hub_DrawCounter alive and static until its caller (0x004979c0) is in
+// this file.
+void Unk_InlineUser_00497870(i32 cur) {
+  Hub_DrawCounter(cur, 0.0f, g_unk0093e9e4, 15, g_unk0093e9f0);
 }
 
 // FUNCTION: LEGOBATMAN 0x00497d70
@@ -2248,8 +2263,8 @@ extern i16 g_unk009cd728;
 // GLOBAL: LEGOBATMAN 0x009c9130
 extern i32 g_unk009c9130;
 
-// STUB: LEGOBATMAN 0x004974c0
-void Hub_DrawMiniKitPanel(f32 phase, i32 index) {
+// FUNCTION: LEGOBATMAN 0x004974c0
+static void Hub_DrawMiniKitPanel(i32 index, f32 phase) {
   char title[128];
   HubAreaInfo_FindFromAreaIndex(index);
   char *area = ADataList + index * 0xbc;
@@ -2440,6 +2455,13 @@ extern f32 g_unk009c96fc;
 extern f32 g_unk009c96f8;
 extern f32 g_unk009c96f0;
 extern i32 g_unk009c96ec;
+
+// Keeps Hub_DrawMiniKitPanel alive and static until its caller (0x004a0fb0) is
+// in this file.
+void Unk_InlineUser_004974c0(void) {
+  Hub_DrawMiniKitPanel(g_unk009c96ec, g_unk009c96f0);
+}
+
 extern f32 g_unk009c90b0;
 extern f32 g_unk009c912c;
 extern f32 g_unk009cca78;

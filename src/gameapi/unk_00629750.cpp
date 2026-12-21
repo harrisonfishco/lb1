@@ -420,7 +420,7 @@ void PlatInstRotate(i32 index, i32 rotate);
 void ResetMiniAnimPacket(void *packet, i32 animation);
 
 // STUB: LEGOBATMAN 0x00629fa0
-void FUN_00629fa0(char *o) {
+static void FUN_00629fa0(char *o) {
   i32 i;
   i32 off;
   i16 *pi;
@@ -432,8 +432,8 @@ void FUN_00629fa0(char *o) {
   NuVecRotateY(o + 0x174, o + 0x174, *(u16 *)(o + 0x16a));
   NuVecAdd(o + 0x174, o + 0x174, o + 0x150);
   NewTerrPlatformsOff();
-  i = 0;
   shadow = GameShadow(0, o + 0x174, g_unk009ca98c, -1);
+  i = 0;
   *(f32 *)(o + 0x178) = shadow;
   if (shadow != g_unk00851338) {
     *(f32 *)(o + 0x178) = shadow + g_unk00851370;
@@ -501,6 +501,10 @@ void FUN_00629fa0(char *o) {
           ? g_unk00961b04
           : g_unk00961ae4);
 }
+
+// Keeps FUN_00629fa0 alive and static until its callers (0x0062a250,
+// 0x0062bcb0) are in this file.
+void Unk_InlineUser_00629fa0(char *o) { FUN_00629fa0(o); }
 
 void SecurityDoors_Reset(void *world, void *sys, void *progress);
 
@@ -1012,13 +1016,13 @@ extern char DAT_00853230[];
 extern char DAT_00853264[];
 
 // STUB: LEGOBATMAN 0x0062b540
-static i32 FUN_0062b540(SecDoorView_0062b540 *door, i32 a, SecObj_0062b540 *b,
+static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
                         i16 *out2, i16 *out1) {
-  if (a == 0 || door == 0 || b == 0 || out1 == 0) {
+  if (a == 0 || door == 0 || out2 == 0 || out1 == 0) {
     return 0;
   }
   *out1 = -1;
-  *(u16 *)b = 0xffff;
+  *out2 = -1;
   i16 v;
   if (door->type == SecurityDoorType_Find(DAT_00853230)) {
     v = DAT_00961b00;
@@ -1036,7 +1040,7 @@ next:
       apicharsys->ents[apicharsys->map[door->c1b8]].tab[DAT_00961ae4] != 0) {
     *out1 = DAT_00961ae4;
   }
-  if (DAT_00961ae0 != -1 && b->ent->tab[DAT_00961ae0] != 0) {
+  if (DAT_00961ae0 != -1 && a->ent->tab[DAT_00961ae0] != 0) {
     *out2 = DAT_00961ae0;
   }
   if (*out1 == -1 || *out2 == -1) {
@@ -1071,12 +1075,9 @@ extern const f32 g_unk00851af4;
 extern "C" f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
-// Not compiled yet: really ecx = door, edi = out1, stack = (player, out2).
-i32 Unk_0062b540(void *door, void *player, i16 *out2, i16 *out1);
-
 // Player in esi (custom convention), door on the stack.
 // STUB: LEGOBATMAN 0x0062b6e0
-void FUN_0062b6e0(char *pl, char *door) {
+static void FUN_0062b6e0(char *pl, char *door) {
   i16 anim;
   i16 alt;
   f32 dur;
@@ -1086,7 +1087,8 @@ void FUN_0062b6e0(char *pl, char *door) {
   if (FUN_0062b680((SecDoorView_0062b680 *)door, (SecPlayer_0062b680 *)pl)) {
     *(i16 *)(door + 0x16e) = 3;
     *(i32 *)(door + 0x15c) = 0;
-    if (Unk_0062b540(door, pl, &anim, &alt) == 0) {
+    if (FUN_0062b540((SecDoorView_0062b540 *)door, (SecObj_0062b540 *)pl, &anim,
+                     &alt) == 0) {
       return;
     }
     *(f32 *)(pl + 0x98c) = 0.0f;

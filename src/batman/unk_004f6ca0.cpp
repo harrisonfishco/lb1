@@ -373,7 +373,25 @@ void Unk4f5000(Unk4f5000Obj *obj) {
 extern void *g_unk009cd0c0;
 extern void FUN_004f5d40();
 
-extern void Legal_GetName(char *buf);
+extern i32 g_unk0095eb8c;
+extern i32 g_unk00a96070;
+char *Text_GetLanguagePath(i32 language);
+
+// FUNCTION: LEGOBATMAN 0x004f5d90
+static void Legal_GetName(char *buf) {
+  i32 flag = g_unk00a96070;
+  NuStrCpy(buf, "legal");
+  if (!flag && (g_unk0095eb8c == 2 || g_unk0095eb8c == 3)) {
+    NuStrCat(buf, "_us");
+  } else if (!flag && g_unk0095eb8c == 5) {
+    NuStrCat(buf, "_usfrench");
+  } else if (!flag && g_unk0095eb8c == 6) {
+    NuStrCat(buf, "_usspanish");
+  } else {
+    NuStrCat(buf, "_");
+    NuStrCat(buf, Text_GetLanguagePath(g_unk0095eb8c));
+  }
+}
 
 struct BatIdentChar {
   void *result;
@@ -600,7 +618,7 @@ void LoadPermData(bgprocinfo_s *arg) {
 
 // STUB: LEGOBATMAN 0x004f6080
 static int FUN_004f6080(SpecialMtx *mtx, SpecialSlot *out) {
-  char name[0x34];
+  char name[0x40];
   out->v[0] = 0;
   out->v[1] = 0;
   out->v[2] = 0;
@@ -673,8 +691,8 @@ void Unk_004f5740(f32 a, f32 b) {
     return;
   }
   if (g_unk009cd0b8 == 5 && g_unk009cced8 != 0 &&
-      !((p = g_unk0094414c + 5.0 + g_unk00944148 + g_unk00944148) > a) &&
-      !((p = g_unk00944148 + 4.0 + g_unk00944148 + g_unk0094414c) > b)) {
+      a >= (p = g_unk0094414c + 5.0 + g_unk00944148 + g_unk00944148) &&
+      b >= (p = g_unk00944148 + 4.0 + g_unk00944148 + g_unk0094414c)) {
     FUN_006cf0c0(g_unk009ccf0c);
     instNuGCutSceneStart(g_unk009ccf0c);
     g_unk009cd0b8 = 6;
@@ -856,6 +874,13 @@ static int FindSpecialMtx_004f6180(SpecialSlot *out, SpecialMtx *mtx) {
     return 1;
   }
   return 0;
+}
+
+// Keeps FUN_004f6080 and FindSpecialMtx_004f6180 alive and static until their
+// caller (0x004f84b0) is in this file.
+int Unk_InlineUser_004f6080(SpecialMtx *m1, SpecialSlot *s1, SpecialMtx *m2,
+                            SpecialSlot *s2) {
+  return FUN_004f6080(m1, s1) + FindSpecialMtx_004f6180(s2, m2);
 }
 
 struct nugscn_s;

@@ -1114,7 +1114,16 @@ void FUN_005f52c0(GameObject_s *object, i32 current);
 i32 FUN_005f9990(GameObject_s *object, i32 a);
 void FUN_00401799(char *object);
 void FUN_0040206d(char *object);
-void InitCreatureModelFlags(char *object);
+// Stand-in for 0x41e110 (lives in unk_0041d1c0.cpp): gives NewPlayerCharacter
+// its register convention.
+static __declspec(noinline) void InitCreatureModelFlags(char *object) {
+  if ((OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x13c) & 0x8000) !=
+      0) {
+    OF(u32, object, 0x1f8) |= 0x20000;
+  } else {
+    OF(u32, object, 0x1f8) &= ~0x20000u;
+  }
+}
 
 // STUB: LEGOBATMAN 0x00427de0
 i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
@@ -1506,7 +1515,7 @@ char *GamePad_Allocate(void);
 void FUN_0040298c(char *object);
 void FUN_005f1380(char *o);
 
-// STUB: LEGOBATMAN 0x00428c70
+// FUNCTION: LEGOBATMAN 0x00428c70
 i32 InitCreature(char *object, i32 id, i32 parameter) {
   char *character;
   nuvec_s start;
@@ -2017,7 +2026,40 @@ void *PlayerItems_GetMidIfSet(void *player);
 i32 LevelObject_GetReflection(i32 index);
 i32 Draw3DObjectMtx(void *world, i32 object_index, void *matrix);
 i32 FUN_00402973(void *obj);
-void FUN_00424630(i32 *out, i32 a, i32 b, i32 c, char *obj, i32 d, i32 *out2);
+// Stand-in for 0x424630 (lives in unk_0041d1c0.cpp): gives FUN_0042a440 its
+// register convention.
+static __declspec(noinline) void FUN_00424630(i32 *out, i32 a, i32 b, i32 c,
+                                              char *obj, i32 d, i32 *out2) {
+  if (a == 0 && b == 0 && c == 0 && d == 0)
+    return;
+  *out2 = 0xc;
+  *out = 0xc;
+  i32 v;
+  if (a != 0) {
+    if (*(u8 *)(obj + 0x257) != 0)
+      return;
+    out[1] = 0x5a;
+    v = 0x5b;
+  } else if (b != 0) {
+    if (*(u8 *)(obj + 0x257) != 0)
+      return;
+    out[1] = 0x5c;
+    v = 0x5d;
+  } else if (c != 0) {
+    if (*(u8 *)(obj + 0x257) != 0)
+      return;
+    out[1] = 0x5e;
+    v = 0x5f;
+  } else {
+    if (d == 0 || *(u8 *)(obj + 0x257) != 0)
+      return;
+    out[1] = 0x60;
+    v = 0x61;
+  }
+  out[2] = v;
+  if (*(u32 *)(obj + 0x130c) & 0x200000)
+    out[3] = v;
+}
 
 // STUB: LEGOBATMAN 0x0042a440
 void FUN_0042a440(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {

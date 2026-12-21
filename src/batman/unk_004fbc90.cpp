@@ -222,19 +222,21 @@ extern int GizTurrets_Hit(void *world, void *turret, void *position, void *dir,
 extern int GizmoBlowupBlowup(void *blowup, int effects, int hit_type, int a,
                              int b, int c);
 
-// STUB: LEGOBATMAN 0x004fc520
-int FUN_004fc520(void *obj, void *dir, void *pos, u8 type) {
+// FUNCTION: LEGOBATMAN 0x004fc520
+static void FUN_004fc520(void *obj, void *pos, void *dir, u8 type) {
   if (obj != NULL) {
     switch (type) {
     case 1:
-      return GizmoBlowupBlowup(obj, 1, 0x0b, 1, 0, 1);
+      GizmoBlowupBlowup(obj, 1, 0x0b, 1, 0, 1);
+      break;
     case 2:
-      return GizTurrets_Hit(WORLD, obj, pos, dir, -1);
+      GizTurrets_Hit(WORLD, obj, pos, dir, -1);
+      break;
     case 3:
-      return GizObstacles_Hit(WORLD, obj, pos, dir, -1);
+      GizObstacles_Hit(WORLD, obj, pos, dir, -1);
+      break;
     }
   }
-  return 0;
 }
 
 extern f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
@@ -450,7 +452,7 @@ void Unk_004fd8e0(Unk004fd8e0Owner *owner, Unk004fd8e0Obj *o) {
         if ((f64)radius * (f64)radius > (f64)NuVecMagSqr((nuvec_s *)diff)) {
           char *t = owner->f4;
           i32 id = t ? *(i8 *)(t + 0x24c) : -1;
-          FUN_004fc520(o->target, (void *)id, 0, o->type);
+          FUN_004fc520(o->target, 0, (void *)id, o->type);
         }
       }
       o->f1 = 1;

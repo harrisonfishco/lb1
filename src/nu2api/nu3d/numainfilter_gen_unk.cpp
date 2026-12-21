@@ -7,6 +7,7 @@
 #include "../numath/numtx_inline_unk.h"
 #include "../numath/nutrig_unk.h"
 
+#include <math.h>
 #include <string.h>
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -101,16 +102,23 @@ void FUN_006eaf90(V3_6d *a0, V3_6d *a1, V3_6d *a2, V3_6d *a3, V3_6d *a4,
                   V3_6d *a5);
 extern V3_6d g_29f1b4c[6];
 
-// STUB: LEGOBATMAN 0x006fd220
+// FUNCTION: LEGOBATMAN 0x006fd220
 static void SetGlobalsAndCall(V3_6d *a0, V3_6d *a1, V3_6d *a2, V3_6d *a3,
                               V3_6d *a4, V3_6d *a5) {
   g_29f1b4c[0] = *a0;
-  g_29f1b4c[1] = *a1;
-  g_29f1b4c[2] = *a2;
-  g_29f1b4c[3] = *a3;
-  g_29f1b4c[4] = *a4;
+  g_29f1b4c[1] = *a2;
+  g_29f1b4c[2] = *a4;
+  g_29f1b4c[3] = *a1;
+  g_29f1b4c[4] = *a3;
   g_29f1b4c[5] = *a5;
   FUN_006eaf90(a0, a1, a2, a3, a4, a5);
+}
+
+// Keeps SetGlobalsAndCall alive and static until its caller (0x00703f10) is in
+// this file.
+void Unk_InlineUser_006fd220(V3_6d *a, V3_6d *b, V3_6d *c, V3_6d *d, V3_6d *e,
+                             V3_6d *f) {
+  SetGlobalsAndCall(a, b, c, d, e, f);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fd500
@@ -966,14 +974,13 @@ struct Unk6ff680Dst {
   i32 f20;
 };
 extern Unk6ff680Dst g_unk02a109b0;
-f32 FUN_00742370(f32 x);
 
-// STUB: LEGOBATMAN 0x006ff680
+// FUNCTION: LEGOBATMAN 0x006ff680
 void FUN_006ff680(Unk6ff680Params *p) {
   u8 ok = 0;
   if (p->f20 != 0) {
-    if (1.0f == p->f0 && 1.0f == p->f4 && 1.0f == p->f8 && 1.0f == p->fc &&
-        0.5f == p->f10 && 0.5f == p->f14 && 0.5f == p->f18) {
+    if (p->f0 == 1.0f && p->f4 == 1.0f && p->f8 == 1.0f && p->fc == 1.0f &&
+        p->f10 == 0.5f && p->f14 == 0.5f && p->f18 == 0.5f) {
       ok = 1;
     }
   }
@@ -984,15 +991,15 @@ void FUN_006ff680(Unk6ff680Params *p) {
       g_unk02a109b0.f0 = p->f0 - 1.0;
       g_unk02a109b0.f4 = p->f4;
       g_unk02a109b0.f8 = p->f8;
-      f32 v = p->fc > 0.25 ? p->fc : 0.25f;
-      v = FUN_00742370(v);
+      f32 v = 0.25f > p->fc ? 0.25f : p->fc;
+      v = (f32)sqrt((f64)v);
       g_unk02a109b0.fc = v * 0.3606737554073334 + 0.50390625;
       g_unk02a109b0.f10 = p->f10;
       g_unk02a109b0.f14 = p->f14;
       g_unk02a109b0.f18 = p->f18;
       g_unk02a109b0.f1c = p->f1c;
       g_unk02a109b0.f20 = p->f20;
-      o->ptr = &g_unk02a109b0;
+      ((Unk6ff680Obj *)g_unk029f3e18)->ptr = &g_unk02a109b0;
     }
   }
 }

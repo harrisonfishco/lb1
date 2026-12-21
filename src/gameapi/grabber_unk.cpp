@@ -571,51 +571,6 @@ void Unk00601f70(char *a, char *b) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00601fe0
-// does not compile yet: C2065: 'GRABBER' : undeclared identifier
-#if 0
-// from saga-pc legogame/grabber.cpp
-void Grabber_SetVictimPos(GRABBER *grabber) {
-    GAMEOBJECT *victim;
-    NUVEC position;
-    NUVEC start;
-    f32 fraction;
-
-    victim = grabber->victim;
-    if (victim == NULL) {
-        return;
-    }
-    position = *Grabber_GetGrabPos(grabber, NULL);
-    if (grabber->character_id == GrabMagnetId) {
-        fraction = victim->player.context_timer / victim->player.context_duration;
-        start = victim->player.external_force;
-        if (fraction > 1.0f) {
-            fraction = 1.0f;
-        }
-        grabber->victim->position.x = start.x + (position.x - start.x) * fraction;
-        grabber->victim->position.y = start.y + (position.y - start.y) * fraction;
-        grabber->victim->position.z = start.z + (position.z - start.z) * fraction;
-        victim = grabber->victim;
-        victim->position.x -= NU_SIN_LUT(victim->movement_angle) * victim->bounds_half_height * fraction;
-        victim = grabber->victim;
-        victim->position.z -= NU_COS_LUT(victim->movement_angle) * victim->bounds_half_height * fraction;
-        if (grabber->victim->player.context_phase == 0 && fraction == 1.0f) {
-            PlaySfx("imp_C3PO_magnet", &position);
-            grabber->victim->player.context_phase = 1;
-        }
-    } else if (victim->player.context_animation == ACTION_FALL) {
-        victim->position.x = position.x - NU_SIN_LUT(victim->movement_angle) * victim->bounds_half_height;
-        grabber->victim->position.y = position.y;
-        victim = grabber->victim;
-        victim->position.z = position.z - NU_COS_LUT(victim->movement_angle) * victim->bounds_half_height;
-    } else {
-        victim->position = position;
-    }
-    grabber->victim->flags_ef0 &= ~0x2000000;
-    grabber->victim->ai_update_position = grabber->victim->position;
-}
-#endif
-
 #ifndef NULL
 #define NULL 0
 #endif
@@ -626,9 +581,36 @@ struct GRVObstacle {
 struct GRVGizmo {
   GRVObstacle *obstacle;
 };
+struct GRVVec {
+  f32 x, y, z;
+};
 struct GRVVictim {
-  char pad0[0x9db];
+  char pad0[0x5c];
+  f32 x, y, z;
+  char pad68[0x1e0 - 0x68];
+  f32 half_h;
+  char pad1e4[0x246 - 0x1e4];
+  u16 angle;
+  char pad248[0x94c - 0x248];
+  GRVVec ext;
+  char pad958[0x98c - 0x958];
+  f32 ctx_timer;
+  char pad990[0x998 - 0x990];
+  f32 ctx_duration;
+  char pad99c[0x9d0 - 0x99c];
+  u16 ctx_anim;
+  char pad9d2[0x9d9 - 0x9d2];
+  u8 ctx_phase;
+  char pad9da;
   u8 b9db;
+  char pad9dc[0x1410 - 0x9dc];
+  u32 flags_1410;
+  char pad1414[0x1608 - 0x1414];
+  GRVVec ai_pos;
+};
+struct GRVModel {
+  char pad0[0x14];
+  void *poi;
 };
 struct GRVLevelProg {
   char pad0[0x2810];
@@ -656,12 +638,14 @@ struct GRVWorldPtr {
 };
 struct GRD;
 struct GRV {
-  char pad0[0x580];
+  char pad0[0x70];
+  GRVVec mpos;
+  char pad7c[0x580 - 0x7c];
   f32 ix, iy, iz;
   f32 gx, gy, gz;
   f32 vx, vy, vz;
   f32 tx, ty, tz;
-  char pad5b0[4];
+  GRVModel *model;
   char anim[0x5fc - 0x5b4];
   char special[0x634 - 0x5fc];
   GRVVictim *victim;
@@ -685,6 +669,8 @@ struct GRV {
   u8 b692;
   u8 b693;
   u32 flags;
+  char pad698[0x6a4 - 0x698];
+  i16 sfx;
 };
 struct GRVWorld {
   char pad0[0x12c];
@@ -705,8 +691,57 @@ void ResetAnimPacket(void *packet, i32 animation);
 i32 NuSpecialGetInstanceix(void *handle);
 i32 FindPlatInst(i32 instance);
 
-__declspec(noinline) static void Grabber_SetVictimPos(GRV *g) {
-  g->timer = 1.0f;
+extern i16 LEGOACT_FALL;
+void PlaySfxById(i32 sfx_id, nuvec_s *position);
+
+static __forceinline GRVVec *Grabber_GetGrabPos(GRV *g) {
+  if (g->model != NULL && (g->flags & 1) != 0 && g->model->poi != NULL) {
+    return &g->mpos;
+  }
+  return (GRVVec *)&g->gx;
+}
+
+// STUB: LEGOBATMAN 0x00601fe0
+static void Grabber_SetVictimPos(GRV *g) {
+  GRVVictim *victim;
+  GRVVec position;
+  GRVVec start;
+  f32 fraction;
+
+  victim = g->victim;
+  if (victim == NULL) {
+    return;
+  }
+  position = *Grabber_GetGrabPos(g);
+  if ((g->flags & 0x800) != 0) {
+    fraction = victim->ctx_timer / victim->ctx_duration;
+    start = victim->ext;
+    if (fraction > 1.0f) {
+      fraction = 1.0f;
+    }
+    g->victim->x = start.x + (position.x - start.x) * fraction;
+    g->victim->y = start.y + (position.y - start.y) * fraction;
+    g->victim->z = start.z + (position.z - start.z) * fraction;
+    victim = g->victim;
+    victim->x -= NuSinApprox(victim->angle) * victim->half_h * fraction;
+    victim = g->victim;
+    victim->z -=
+        NuSinApprox(victim->angle + 0x4000) * victim->half_h * fraction;
+    if (g->victim->ctx_phase == 0 && fraction == 1.0f) {
+      PlaySfxById(g->sfx, (nuvec_s *)&position);
+      g->victim->ctx_phase = 1;
+    }
+  } else if (victim->ctx_anim == LEGOACT_FALL) {
+    victim->x = position.x - NuSinApprox(victim->angle) * victim->half_h;
+    g->victim->y = position.y;
+    victim = g->victim;
+    victim->z =
+        position.z - NuSinApprox(victim->angle + 0x4000) * victim->half_h;
+  } else {
+    *(GRVVec *)&victim->x = position;
+  }
+  g->victim->flags_1410 &= ~0x2000000;
+  g->victim->ai_pos = *(GRVVec *)&g->victim->x;
 }
 
 #define GRV_PAD(slot, name)                                                    \

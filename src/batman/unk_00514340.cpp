@@ -8,7 +8,7 @@
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00514520
-static void NuMtxCopyInline(f32 *dst, f32 *src);
+static __declspec(noinline) void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005145a0
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 
@@ -77,18 +77,25 @@ struct __declspec(align(16)) Vec3At514820 {
 
 // STUB: LEGOBATMAN 0x005145f0
 static void NuMtxMulInline(f32 *dst, f32 *a, f32 *b) {
-  f32 t[16];
+  __declspec(align(16)) f32 t[16];
   for (int r = 0; r < 4; r++) {
     f32 *ar = a + r * 4;
     if (r == 0 || r == 1 || r == 2 || r == 3) {
     }
-    t[r * 4 + 0] = ar[0] * b[0] + ar[1] * b[4] + b[8] * ar[2] + b[12] * ar[3];
-    t[r * 4 + 1] = ar[1] * b[5] + ar[0] * b[1] + b[9] * ar[2] + b[13] * ar[3];
-    t[r * 4 + 2] = ar[1] * b[6] + ar[0] * b[2] + b[10] * ar[2] + b[14] * ar[3];
+    t[r * 4 + 0] = ar[0] * b[0] + ar[1] * b[4] + ar[2] * b[8] + ar[3] * b[12];
+    t[r * 4 + 1] = ar[0] * b[1] + ar[1] * b[5] + ar[2] * b[9] + ar[3] * b[13];
+    t[r * 4 + 2] = ar[0] * b[2] + ar[1] * b[6] + ar[2] * b[10] + ar[3] * b[14];
     t[r * 4 + 3] = 0.0f;
   }
   t[15] = 1.0f;
   NuMtxCopyInline(dst, t);
+}
+
+// Keeps NuMtxMulInline alive and static until its caller (0x00516e90) is in
+// this file.
+void Unk_InlineUser_005145f0(f32 *d, f32 *a, f32 *b) {
+  NuMtxMulInline(d, a, b);
+  NuMtxMulInline(a, b, d);
 }
 
 // FUNCTION: LEGOBATMAN 0x00514820

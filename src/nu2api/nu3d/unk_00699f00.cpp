@@ -135,8 +135,12 @@ u32 Unk_0069a310::FUN_0069a310() {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0069a500
-void FUN_0069a500(char *buf, f32 v) { Unk_0073cd6b(buf, "%f", v); }
+// FUNCTION: LEGOBATMAN 0x0069a500
+static void FUN_0069a500(char *buf, f32 v) { Unk_0073cd6b(buf, "%f", v); }
+
+// Keeps FUN_0069a500 alive and static until its callers (0x69aa50...) are in
+// this file.
+void Unk_InlineUser_0069a500(char *buf, f32 v) { FUN_0069a500(buf, v); }
 
 extern "C" int Unk_0073cd6b4(char *buf, const char *fmt, double a, double b,
                              double c, double d);
@@ -148,9 +152,16 @@ void FormatFloat4(char *buf, f32 x, f32 y, f32 z, f32 w) {
 
 // STUB: LEGOBATMAN 0x0069a590
 static void FormatColour4(u32 colour, char *buf) {
-  Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", (colour & 0xff) / 255.0,
-                ((colour >> 8) & 0xff) / 255.0, ((colour >> 16) & 0xff) / 255.0,
-                (colour >> 24) / 255.0);
+  Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", (u8)colour / 255.0,
+                (i32)((colour >> 8) & 0xff) / 255.0,
+                (i32)((colour >> 16) & 0xff) / 255.0,
+                (f32)(colour >> 24) / 255.0);
+}
+
+// Keeps FormatColour4 alive and static until its caller (0x69aa50) is in this
+// file.
+void Unk_InlineUser_0069a590(u32 colour, char *buf) {
+  FormatColour4(colour, buf);
 }
 
 class Unk69a610VSA;

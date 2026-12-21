@@ -5197,28 +5197,35 @@ void LevelStreaming_DoorOverride(WORLDINFO_s *world, LEVELDATA_s *level,
   }
 }
 
-// STUB: LEGOBATMAN 0x0060f420
+// FUNCTION: LEGOBATMAN 0x0060f420
 static i32 FUN_0060f420(i32 id, f32 t, i32 idx) {
   switch (g_unk00aca880[idx]) {
+  case 1: {
+    f32 ft = FRAMETIME;
+    g_unk_00aca840 = g_unk_00aca840 + ft;
+    if (g_unk_00aca840 >= t) {
+      goto done;
+    }
+    return 0;
+  }
   case 0:
     if (FUN_005dfbd0(id) != 0) {
-      if (0.0f < t) {
-        g_unk00aca880[idx] = 1;
-      } else {
+      if (t <= 0.0f) {
+      done:
         g_unk00aca880[idx] = 2;
         return 1;
       }
-    }
-    break;
-  case 1:
-    g_unk_00aca840 += FRAMETIME;
-    if (g_unk_00aca840 >= t) {
-      g_unk00aca880[idx] = 2;
-      return 1;
+      g_unk00aca880[idx] = 1;
     }
     break;
   }
   return 0;
+}
+
+// Keeps FUN_0060f420 alive and static until its callers (0x0060f490,
+// 0x0060f4c0, 0x0060f510) are in this file.
+i32 Unk_InlineUser_0060f420(i32 id, f32 t, i32 idx) {
+  return FUN_0060f420(id, t, idx);
 }
 
 extern i32 g_unk00aca950;

@@ -373,10 +373,8 @@ void Unk_UpdateAllRumble() {
     RumbleSlot64cf80 *r = &g_unk00ad18d8[i];
     UpdateRumble((RUMBLE_PACKET_RESOURCE *)r);
     if (Game_OptionsSave[i] && g_unk00ad1958[i]) {
-      i32 v = 0;
-      if (r->f1 > 0.0f)
-        v = FUN_0073c990(r->f1 * r->f0 * 255.0 / r->f2);
-      if (0.0f != r->f3 && r->b <= 0)
+      i32 v = (r->f1 > 0.0f) ? (i32)(r->f1 * r->f0 * 255.0 / r->f2) : 0;
+      if (!(r->f3 > 0.0f) && r->b <= 0)
         NuPadSetMotors(g_unk00a96388[i].pad, 0, v);
       else
         NuPadSetMotors(g_unk00a96388[i].pad, 1, v);

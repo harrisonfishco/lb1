@@ -784,12 +784,87 @@ struct Out00737320 {
 struct Src00737320 {
   i32 first;
 };
-// The three callees below are statics of another TU taking (item in eax,
-// out on the stack); not expressible from here.
-void FUN_00707da0(Item00737320 *in, Out00737320 *out);
-void FUN_00707e60(Item00737320 *in, Out00737320 *out);
-void FUN_00707f20(Src00737320 *src, Out00737320 *out);
 void FUN_0072b170(Out00737320 *out, Src00737320 *src, Item00737320 *in);
+void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
+extern NUMTX g_unk00897df0;
+
+struct Unk707da0Mtx {
+  f32 f[16];
+};
+
+// Stand-in for 0x00707da0 (lives in unk_007040c0.cpp): gives FUN_00737320 its
+// register convention.
+static void FUN_00707da0(Item00737320 *in, Out00737320 *out) {
+  Unk707da0Mtx m;
+  Unk707da0Mtx a;
+  Unk707da0Mtx b;
+  Unk707da0Mtx c;
+  m.f[0] = 1.0f;
+  m.f[1] = 0.0f;
+  m.f[2] = 0.0f;
+  m.f[3] = 0.0f;
+  m.f[4] = 0.0f;
+  m.f[5] = 1.0f;
+  m.f[6] = 0.0f;
+  m.f[7] = 0.0f;
+  m.f[8] = 0.0f;
+  m.f[9] = 0.0f;
+  m.f[10] = 2.0f;
+  m.f[11] = 0.0f;
+  m.f[12] = 0.0f;
+  m.f[13] = 0.0f;
+  m.f[14] = -1.0f;
+  m.f[15] = 1.0f;
+  NuMtxMulH((NUMTX *)&a, (NUMTX *)in, (NUMTX *)in + 1);
+  b = a;
+  NuMtxMulH((NUMTX *)&c, (NUMTX *)&b, (NUMTX *)&m);
+  *(Unk707da0Mtx *)((char *)out + 0x10) = c;
+}
+
+// Stand-in for 0x00707e60 (lives in unk_007040c0.cpp): gives FUN_00737320 its
+// register convention.
+static void FUN_00707e60(Item00737320 *in, Out00737320 *out) {
+  Unk707da0Mtx m;
+  Unk707da0Mtx a;
+  Unk707da0Mtx b;
+  Unk707da0Mtx c;
+  m.f[0] = 1.0f;
+  m.f[1] = 0.0f;
+  m.f[2] = 0.0f;
+  m.f[3] = 0.0f;
+  m.f[4] = 0.0f;
+  m.f[5] = 1.0f;
+  m.f[6] = 0.0f;
+  m.f[7] = 0.0f;
+  m.f[8] = 0.0f;
+  m.f[9] = 0.0f;
+  m.f[10] = 2.0f;
+  m.f[11] = 0.0f;
+  m.f[12] = 0.0f;
+  m.f[13] = 0.0f;
+  m.f[14] = -1.0f;
+  m.f[15] = 1.0f;
+  NuMtxMulH((NUMTX *)&a, (NUMTX *)in, (NUMTX *)in + 1);
+  b = a;
+  NuMtxMulH((NUMTX *)&c, (NUMTX *)&b, (NUMTX *)&m);
+  *(Unk707da0Mtx *)((char *)out + 0x10) = c;
+}
+
+// Stand-in for 0x00707f20 (lives in unk_007040c0.cpp): gives FUN_00737320 its
+// register convention.
+static void FUN_00707f20(Src00737320 *src, Out00737320 *out) {
+  NUMTX inv;
+  NUMTX copy1;
+  NUMTX product;
+  NUMTX copy2;
+  NUMTX result;
+  NuMtxInvH(&inv, (const NUMTX *)((char *)src + 0x60));
+  copy1 = inv;
+  NuMtxMulH(&product, &copy1, (NUMTX *)((char *)out + 0x10));
+  copy2 = product;
+  NuMtxMulH(&result, &copy2, &g_unk00897df0);
+  *(NUMTX *)((char *)out + 0x50) = result;
+}
 
 // STUB: LEGOBATMAN 0x00737320
 Out00737320 *FUN_00737320(Src00737320 *src, Item00737320 *item, char **cursor,
@@ -805,15 +880,15 @@ Out00737320 *FUN_00737320(Src00737320 *src, Item00737320 *item, char **cursor,
   if (src->first == 0) {
     if (g_unk00adf718 != 0 && g_unk00adf71c != 0) {
       FUN_00707e60(item, out);
-      FUN_00707f20(src, out);
     } else {
       FUN_0072b170(out, src, item);
       FUN_00707f20(src, out);
+      return out;
     }
   } else {
     FUN_00707da0(item, out);
-    FUN_00707f20(src, out);
   }
+  FUN_00707f20(src, out);
   return out;
 }
 
@@ -2147,14 +2222,21 @@ void FUN_007395c0(Src007395c0 *src, char **cursor, int arg, void **arr,
 static void FUN_007396f0(Dst007396f0 *self, Src007396f0 *src, char **cursor,
                          int arg) {
   self->count = src->count;
-  char *p = (char *)(((unsigned)*cursor + 0xf) & ~0xf);
-  *cursor = p + (unsigned)self->count * 4;
-  self->arr = (void **)p;
+  self->arr = new (cursor) void *[self->count];
   char *item = src->items;
   for (int i = 0; i < self->count; i++) {
     self->arr[i] = FUN_00737320(src, item, cursor, arg);
     item += 0x2d0;
   }
+}
+
+// Keeps FUN_007396f0 alive and static until its caller (0x0073a5e0) is in this
+// file.
+void Unk_InlineUser_007396f0(Dst007396f0 *self, Src007396f0 *src, char **cursor,
+                             int arg) {
+  FUN_007396f0(self, src, cursor, arg);
+  self->count = 0;
+  FUN_007396f0(self, src, cursor, arg);
 }
 
 struct M16_00739780 {

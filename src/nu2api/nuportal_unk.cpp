@@ -696,31 +696,33 @@ extern NUPLANE NuPortalCameraPlane;
 extern void Unk_006fceb0(void);
 static i32 *NuPortalFrustumCount;
 static NUPORTAL_FRUSTUM **NuPortalFrusta;
-// STUB: LEGOBATMAN 0x00718570
+static void Hook_006fceb0(...) {}
+void Unk_HookUser_006fceb0(void *p) { Hook_006fceb0(p); }
+// FUNCTION: LEGOBATMAN 0x00718570
 static NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count) {
   NUPORTAL_FRUSTUM *frustum = (NUPORTAL_FRUSTUM *)fstack_top.void_ptr;
   u32 limit = fstack_limit.addr;
   u32 top = ((fstack_top.addr + 15) & ~15U) + sizeof(*frustum);
   if (top >= limit) {
-    Unk_006fceb0();
+    Hook_006fceb0();
   }
   frustum->planes = (NUPLANE *)top;
   top += plane_count * sizeof(NUPLANE);
   fstack_top.addr = top;
   if (top >= limit) {
-    Unk_006fceb0();
+    Hook_006fceb0();
   }
   i32 *count = NuPortalFrustumCount;
   frustum->plane_count = plane_count;
   NuPortalFrusta[*count] = frustum;
   ++*count;
   if (*count >= 16) {
-    Unk_006fceb0();
+    Hook_006fceb0();
   }
   return frustum;
 }
 
-// STUB: LEGOBATMAN 0x007185e0
+// FUNCTION: LEGOBATMAN 0x007185e0
 NUPORTAL_FRUSTUM *copyFrustrum(NUPORTAL_FRUSTUM *source) {
   NUPORTAL_FRUSTUM *copy = allocateFrustrum(source->plane_count);
   i32 i;
@@ -1055,7 +1057,7 @@ static void transposeClipPlanes(NUPORTAL_FRUSTUM *frustum) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x00719110
+// FUNCTION: LEGOBATMAN 0x00719110
 static i32 clipPortalAgainstFrustrum(NUGSCN *scene, i16 room_id,
                                      NUPORTAL *portal,
                                      NUPORTAL_FRUSTUM *frustum, i16 next_room) {
@@ -1095,6 +1097,12 @@ static i32 clipPortalAgainstFrustrum(NUGSCN *scene, i16 room_id,
   }
   return total_inside == frustum->plane_count * portal->vertex_count ? 1 : 2;
 }
+// Keeps clipPortalAgainstFrustrum alive and static until its caller
+// (0x00731370) is in this file.
+i32 Unk_InlineUser_00719110(NUGSCN *scene, i16 room_id, NUPORTAL *portal,
+                            NUPORTAL_FRUSTUM *frustum, i16 next_room) {
+  return clipPortalAgainstFrustrum(scene, room_id, portal, frustum, next_room);
+}
 
 // STUB: LEGOBATMAN 0x00719380
 void computePortalExtents(NUPORTAL *portal, NUVEC *maximum, NUVEC *minimum) {
@@ -1118,10 +1126,10 @@ void computePortalExtents(NUPORTAL *portal, NUVEC *maximum, NUVEC *minimum) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x00719470
-i32 intersectPortalExtents(NUVEC *first_minimum, NUVEC *first_maximum,
-                           NUVEC *second_minimum, NUVEC *second_maximum,
-                           NUVEC *minimum, NUVEC *maximum) {
+// FUNCTION: LEGOBATMAN 0x00719470
+static i32 intersectPortalExtents(NUVEC *first_minimum, NUVEC *first_maximum,
+                                  NUVEC *second_minimum, NUVEC *second_maximum,
+                                  NUVEC *minimum, NUVEC *maximum) {
   if (second_maximum->x <= first_minimum->x ||
       second_maximum->y <= first_minimum->y ||
       second_minimum->x >= first_maximum->x ||
@@ -1151,16 +1159,27 @@ i32 intersectPortalExtents(NUVEC *first_minimum, NUVEC *first_maximum,
   return 1;
 }
 
+// Keeps intersectPortalExtents alive and static until its caller (0x00731180)
+// is in this file.
+i32 Unk_InlineUser_00731180(NUPORTAL_FRUSTUM *frustum, NUPORTAL *portal) {
+  NUVEC maximum;
+  NUVEC minimum;
+  computePortalExtents(portal, &maximum, &minimum);
+  return intersectPortalExtents(&frustum->minimum, &frustum->maximum, &minimum,
+                                &maximum, &minimum, &maximum);
+}
+
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
 f32 NuVecNorm(NUVEC *out, NUVEC *v);
 struct NuPortalLocalViewPos {
+  f32 pad[12];
   f32 m30, m31, m32;
 };
 extern NuPortalLocalViewPos NuPortalLocalView;
-// STUB: LEGOBATMAN 0x00719530
+// FUNCTION: LEGOBATMAN 0x00719530
 // from saga-pc nu2api/nu3d_includes.cpp
-NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id) {
+static NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id) {
   NUPORTAL_FRUSTUM *frustum = allocateFrustrum(portal->vertex_count);
   NUVEC camera_position;
   frustum->room_id = room_id;
@@ -1199,6 +1218,12 @@ NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id) {
   computePortalExtents(portal, &frustum->maximum, &frustum->minimum);
   transposeClipPlanes(frustum);
   return frustum;
+}
+
+// Keeps buildPortalFrustrum alive and static until its caller (0x00731370) is
+// in this file.
+NUPORTAL_FRUSTUM *Unk_InlineUser_00719530(NUPORTAL *portal, i32 room_id) {
+  return buildPortalFrustrum(portal, room_id);
 }
 
 // name is a pairing hint (saga-pc-guess): verify

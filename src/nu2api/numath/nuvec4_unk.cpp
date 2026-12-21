@@ -647,14 +647,8 @@ struct Unk693340Desc {
   char pad0[0x13c];
   u32 vf;
 };
-static inline u32 Sh18(Unk693340Desc *d) { return d->vf >> 0x12; }
-struct Unk693340Mtl {
-  char pad0[0x40];
-  u32 word;
-  char pad44[0x26e - 0x44];
-  u8 f26e;
-};
-
+static inline u8 Sh18(Unk693340Desc *d) { return d->vf >> 0x12; }
+struct Unk693340Mtl;
 // Layout of ShaderMtlDescFilter (0x20 B); the shared header only models it as
 // eight words.
 struct Unk693340Filter {
@@ -665,12 +659,19 @@ struct Unk693340Filter {
   u8 b10, b11, b12, b13, b14, b15, b16, b17, b18;
   u8 pad19[3];
   i32 b; // 0x1c
+  void Init(nushadermtldesc_s const *desc_, numtl_s const *mtl_, i32 a, i32 b);
+};
+struct Unk693340Mtl {
+  char pad0[0x40];
+  u32 word;
+  char pad44[0x26e - 0x44];
+  u8 f26e;
 };
 
-// STUB: LEGOBATMAN 0x00693340
-ShaderMtlDescFilter::ShaderMtlDescFilter(nushadermtldesc_s const *desc_,
-                                         numtl_s const *mtl_, i32 a, i32 b) {
-  Unk693340Filter *f = (Unk693340Filter *)this;
+// The body of both functions below.
+static __forceinline void FilterInit(Unk693340Filter *f,
+                                     nushadermtldesc_s const *desc_,
+                                     numtl_s const *mtl_, i32 a, i32 b) {
   Unk693340Desc *desc = (Unk693340Desc *)desc_;
   Unk693340Mtl *mtl = (Unk693340Mtl *)mtl_;
   f->desc = desc;
@@ -737,6 +738,20 @@ ShaderMtlDescFilter::ShaderMtlDescFilter(nushadermtldesc_s const *desc_,
   if (b10) {
     f->b18 = 1;
   }
+}
+
+// The original at 0x00693340 is a plain `this` method: it returns nothing.
+// FUNCTION: LEGOBATMAN 0x00693340
+void Unk693340Filter::Init(nushadermtldesc_s const *desc_, numtl_s const *mtl_,
+                           i32 a, i32 b) {
+  FilterInit(this, desc_, mtl_, a, b);
+}
+
+// The class constructor the other files call (the header only declares it that
+// way).
+ShaderMtlDescFilter::ShaderMtlDescFilter(nushadermtldesc_s const *desc_,
+                                         numtl_s const *mtl_, i32 a, i32 b) {
+  FilterInit((Unk693340Filter *)this, desc_, mtl_, a, b);
 }
 
 // from saga-pc nu2api/nushadermanager_gen.cpp

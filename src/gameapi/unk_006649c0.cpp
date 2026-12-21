@@ -117,13 +117,12 @@ struct Unk00664d00Vec {
 };
 extern "C" void NuSpecialGetBounds(void *special, Unk00664d00Vec *min,
                                    Unk00664d00Vec *max);
-i32 FUN_0073c990(f32 v);
 void NuMtxPreRotateX(void *m, i32 a);
 void NuMtxPreRotateY(void *m, i32 a);
 void FUN_00686340(void *m, i32 a);
 i32 NuSpecialDrawAt(void *sp, void *mtx);
 
-// STUB: LEGOBATMAN 0x00664d00
+// FUNCTION: LEGOBATMAN 0x00664d00
 i32 FUN_00664d00(char *o) {
   char *p = *(char **)(o + 0x228);
   char *sp = *(char **)(p + 0xb0) + 0x30;
@@ -132,14 +131,9 @@ i32 FUN_00664d00(char *o) {
   NuSpecialGetBounds(sp, &mn, &mx);
   NuMemCpy(m, o, 0x40);
   f32 s = (f32)(*(f32 *)(o + 0xfc) / 10.0 * 360.0);
-  NuMtxPreRotateX(
-      m,
-      FUN_0073c990((f32)(((i32) * (i8 *)(p + 0x11e) * s * 65536.0) / 360.0)));
-  NuMtxPreRotateY(
-      m,
-      FUN_0073c990((f32)(((i32) * (i8 *)(p + 0x11f) * s * 65536.0) / 360.0)));
-  FUN_00686340(m, FUN_0073c990((f32)(((i32) * (i8 *)(p + 0x120) * s * 65536.0) /
-                                     360.0)));
+  NuMtxPreRotateX(m, (i32)(((i32) * (i8 *)(p + 0x11e) * s * 65536.0) / 360.0));
+  NuMtxPreRotateY(m, (i32)(((i32) * (i8 *)(p + 0x11f) * s * 65536.0) / 360.0));
+  FUN_00686340(m, (i32)(((i32) * (i8 *)(p + 0x120) * s * 65536.0) / 360.0));
   NuSpecialDrawAt(sp, m);
   return 0;
 }

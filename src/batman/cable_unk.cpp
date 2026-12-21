@@ -142,7 +142,7 @@ void FUN_00416380(CABLE_s *c) {
   memset(c, 0, 0x1fc);
 }
 
-// STUB: LEGOBATMAN 0x004163e0
+// FUNCTION: LEGOBATMAN 0x004163e0
 static void GetCableObjPos(CableObjView *o, nuvec_s *out) {
   if (o) {
     if (o->p54) {
@@ -155,6 +155,14 @@ static void GetCableObjPos(CableObjView *o, nuvec_s *out) {
     }
     *out = o->pos;
   }
+}
+// Keeps GetCableObjPos alive and static until its caller (0x004165a0) is in
+// this file.
+void Unk_InlineUser_004163e0(CableObjView *o, nuvec_s *a, nuvec_s *b,
+                             nuvec_s *c) {
+  GetCableObjPos(o, a);
+  GetCableObjPos(o, b);
+  GetCableObjPos(o, c);
 }
 
 // FUNCTION: LEGOBATMAN 0x00416460

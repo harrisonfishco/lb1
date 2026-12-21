@@ -660,7 +660,8 @@ extern const f32 g_unk008514cc;
 // the distance along it to [lim, length - lim] (a is the walk direction) and
 // reports whether the clamped position is out of range. The original takes pos
 // in esi and the rope in edi (registers the caller sets up).
-i32 FUN_0064ad30(nuvec_s *pos, f32 a, char *obj, TIGHTROPE *rope) {
+static i32 FUN_0064ad30(nuvec_s *origin, f32 a, char *obj, nuvec_s *pos,
+                        TIGHTROPE *rope) {
   nuvec_s tmp;
   f32 d;
   f32 lim;
@@ -677,7 +678,7 @@ i32 FUN_0064ad30(nuvec_s *pos, f32 a, char *obj, TIGHTROPE *rope) {
     lim = g_unk008514cc;
   }
   if (a > 0.0f) {
-    if (rope->length - lim < d)
+    if (d > rope->length - lim)
       d = (f32)((rope->length - lim) + g_unk008510a8);
   } else if (a < 0.0f) {
     if (lim > d)
@@ -685,7 +686,7 @@ i32 FUN_0064ad30(nuvec_s *pos, f32 a, char *obj, TIGHTROPE *rope) {
   }
   NuVecScale(pos, &rope->dir, d);
   NuVecAdd(pos, pos, &rope->position);
-  NuVecSub(&tmp, pos, &rope->position);
+  NuVecSub(&tmp, origin, &rope->position);
   d = NuVecDot(&tmp, &rope->dir);
   if (a < 0.0f) {
     if (lim >= d)
@@ -806,8 +807,8 @@ i32 FUN_0064aed0(char *o, i32 flag) {
     NuVecScale(&step, &(*(TIGHTROPE **)(o + 0x9bc))->dir,
                speed * mul * FRAMETIME);
     NuVecAdd((nuvec_s *)pos, (nuvec_s *)pos, &step);
-    ret =
-        FUN_0064ad30((nuvec_s *)(o + 0x80), mul, o, *(TIGHTROPE **)(o + 0x9bc));
+    ret = FUN_0064ad30((nuvec_s *)(o + 0x80), mul, o, (nuvec_s *)pos,
+                       *(TIGHTROPE **)(o + 0x9bc));
     if (flag == 0) {
       if (!(*(TIGHTROPE **)(o + 0x9bc))->steep && old.x == pos[0] &&
           old.y == *(f32 *)(o + 0x95c) && old.z == *(f32 *)(o + 0x960)) {

@@ -1940,7 +1940,7 @@ int FUN_0073c990(f32 v);
 void NuMtxSetRotateXYZUnk(numtx_s *m, Unk0072d640Ang *a);
 void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 
-// STUB: LEGOBATMAN 0x0072d640
+// FUNCTION: LEGOBATMAN 0x0072d640
 void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
   Unk0072d640Ang angles;
   u32 flags = anim->node_flags[node];
@@ -1948,9 +1948,9 @@ void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
       (Unk0072d640Vals *)((GlobalBufView *)globalbuffer)->animation_values;
   FUN_0070dd40((ANI3_PLAYHEADER *)anim, frame - 1.0, (f32 *)values, node, 0);
   if (flags & 1) {
-    angles.x = FUN_0073c990(values->rot[0] * 10430.3779296875);
-    angles.y = FUN_0073c990(values->rot[1] * 10430.3779296875);
-    angles.z = FUN_0073c990(values->rot[2] * 10430.3779296875);
+    angles.x = (i32)(i64)(values->rot[0] * 10430.3779296875);
+    angles.y = (i32)(i64)(values->rot[1] * 10430.3779296875);
+    angles.z = (i32)(i64)(values->rot[2] * 10430.3779296875);
     NuMtxSetRotateXYZUnk(matrix, &angles);
   } else {
     NuMtxSetIdentity(matrix);
@@ -2868,13 +2868,100 @@ void NuMtxCalcDebrisFaceOn(NUMTX *m) {
 extern char g_unk029f1a60[0x40];
 extern i32 g_nuTimeBarEnabled;
 extern RndrMtl *g_unk029f3fdc;
-void _CreateTimeBar(i32 a, i32 b, i32 c);
+void Unk_006fceb0(void);
+
+struct TbView {
+  i32 uses_buffer;
+  i32 slot_count;
+  i32 *a[8];
+  i32 visible;
+};
+
+extern TbView *g_timeBarTable[16];
+extern i32 g_timeBarEngineColours[];
+extern i32 g_timeBarDefaultColours[];
+
+#define TB_ALIGN(x) (((x) + 3) & ~3)
+#define TB_FILE                                                                \
+  "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\nutimebar_gen.cpp"
+
+// Stand-in for 0x007173c0 (lives in nuportal_unk.cpp): gives FUN_00730810 its
+// register convention.
+static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours,
+                         i32 slot_count) {
+  TbView *timebar;
+  i32 set;
+  i32 i;
+
+  if (buffer != NULL) {
+    timebar = (TbView *)TB_ALIGN(buffer->addr);
+    buffer->addr = TB_ALIGN(buffer->addr) + 0x2c;
+    memset(timebar, 0, 0x2c);
+    timebar->a[0] = (i32 *)TB_ALIGN(buffer->addr);
+    buffer->addr = TB_ALIGN(buffer->addr) + slot_count * 4;
+    timebar->a[1] = (i32 *)TB_ALIGN(buffer->addr);
+    buffer->addr = TB_ALIGN(buffer->addr) + slot_count * 4;
+    timebar->a[2] = (i32 *)TB_ALIGN(buffer->addr);
+    buffer->addr = TB_ALIGN(buffer->addr) + slot_count * 8;
+    timebar->a[3] = (i32 *)TB_ALIGN(buffer->addr);
+    buffer->addr = TB_ALIGN(buffer->addr) + slot_count * 4;
+    timebar->a[4] = (i32 *)TB_ALIGN(buffer->addr);
+    buffer->addr = TB_ALIGN(buffer->addr) + slot_count * 4;
+    timebar->a[5] = (i32 *)TB_ALIGN(buffer->addr);
+    buffer->addr = TB_ALIGN(buffer->addr) + slot_count * 4;
+    timebar->a[6] = (i32 *)TB_ALIGN(buffer->addr);
+    buffer->addr = TB_ALIGN(buffer->addr) + slot_count * 4;
+    timebar->a[7] = (i32 *)TB_ALIGN(buffer->addr);
+    buffer->addr = TB_ALIGN(buffer->addr) + slot_count * 4;
+    timebar->uses_buffer = 1;
+  } else {
+    timebar = (TbView *)NuMemAllocFn(0x2c, TB_FILE, 0xf0);
+    memset(timebar, 0, 0x2c);
+    timebar->a[0] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf3);
+    timebar->a[1] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf4);
+    timebar->a[2] = (i32 *)NuMemAllocFn(slot_count * 8, TB_FILE, 0xf5);
+    timebar->a[3] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf6);
+    timebar->a[4] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf7);
+    timebar->a[5] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf8);
+    timebar->a[6] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf9);
+    timebar->a[7] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xfa);
+    timebar->uses_buffer = 0;
+  }
+  memset(timebar->a[0], 0, slot_count * 4);
+  memset(timebar->a[1], 0, slot_count * 4);
+  memset(timebar->a[2], 0, slot_count * 4);
+  memset(timebar->a[3], 0, slot_count * 4);
+  memset(timebar->a[4], 0, slot_count * 4);
+  memset(timebar->a[5], 0, slot_count * 4);
+  memset(timebar->a[6], 0, slot_count * 4);
+  memset(timebar->a[7], 0, slot_count * 4);
+  for (i = 0; i < 16; i++) {
+    if (g_timeBarTable[i] == NULL) {
+      g_timeBarTable[i] = timebar;
+      set = i - 1;
+      goto found;
+    }
+  }
+  Unk_006fceb0();
+  set = 0;
+found:
+  if (colours != NULL) {
+    memcpy(timebar->a[5], colours, slot_count * 4);
+  } else if (set == -1) {
+    memcpy(timebar->a[5], g_timeBarEngineColours, slot_count * 4);
+  } else {
+    memcpy(timebar->a[5], g_timeBarDefaultColours, slot_count * 4);
+  }
+  timebar->slot_count = slot_count;
+  timebar->visible = set > 0;
+  return set;
+}
 
 // STUB: LEGOBATMAN 0x00730810
 void FUN_00730810(i32 a, i32 b) {
   memset(g_unk029f1a60, 0, 0x40);
-  _CreateTimeBar(a, b, 10);
-  _CreateTimeBar(a, b, 0x10);
+  CreateTimeBar((VARIPTR *)a, *(VARIPTR *)&b, NULL, 10);
+  CreateTimeBar((VARIPTR *)a, *(VARIPTR *)&b, NULL, 0x10);
   RndrMtl *material = FUN_00727b60(1, numtl_renderplane, 0);
   g_unk029f3fdc = material;
   material->word = (material->word & 0xfffffff2u) | 2;

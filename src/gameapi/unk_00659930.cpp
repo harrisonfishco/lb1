@@ -265,7 +265,18 @@ extern f32 g_unk008510a4;
 extern f32 FRAMETIME;
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 f32 AnimSpeedZ(void *model, i32 animation);
-f32 FUN_00659c90(void *obj);
+
+// Stand-in for 0x659c90 (lives in another file): gives FUN_00659d40 and
+// FUN_00659fb0 its register convention.
+static void FUN_00659c90(Unk659d40Obj *obj) {
+  if ((obj->f54->f24->f14c & 4) == 0) {
+    u16 w = obj->f5a + 0x8000;
+    obj->f246 = w;
+    obj->f58 = w;
+    obj->f5a = w;
+  }
+  obj->b9db = (i8)0xff;
+}
 
 // STUB: LEGOBATMAN 0x00659d40
 i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
@@ -275,35 +286,40 @@ i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
   u16 side = (u16)(ang + 0x4000);
   f32 a = PushingTowardsAngle(input, side);
   f32 b = PushingTowardsAngle(input, obj->f5a);
-  f32 speed = 0.0f;
-  if (obj->f112c[10] == 0.0f) {
-    obj->f9d0 = g_unk00961924;
-  } else {
+  f32 speed;
+  if (obj->f112c[10] != 0.0f) {
     f32 lim = NuSinApprox(0x6aaa);
-    if (a <= lim) {
-      if (-lim <= a) {
-        if ((f64)b < NuSinApprox(0x5555)) {
-          obj->f9d0 = g_unk00961924;
-          obj->f998 = obj->f998 + FRAMETIME;
-          if (g_unk0085cc50 < obj->f998) {
-            obj->f998 = FUN_00659c90(obj);
-            return 0;
-          }
-          goto after;
-        }
-        obj->f9d0 = g_unk00961924;
-      } else if (g_unk00961928 == -1 || obj->f50->anims[g_unk00961928] == 0) {
-        speed = g_unk00857e00;
+    if (a > lim) {
+      if (g_unk0096192c != -1 && obj->f50->anims[g_unk0096192c] != 0) {
+        obj->f9d0 = g_unk0096192c;
+        speed = AnimSpeedZ(obj->f50, g_unk0096192c);
       } else {
+        speed = g_unk008510a4;
+      }
+    } else if (a < -lim) {
+      if (g_unk00961928 != -1 && obj->f50->anims[g_unk00961928] != 0) {
         obj->f9d0 = g_unk00961928;
         speed = -AnimSpeedZ(obj->f50, g_unk00961928);
+      } else {
+        speed = g_unk00857e00;
       }
-    } else if (g_unk0096192c == -1 || obj->f50->anims[g_unk0096192c] == 0) {
-      speed = g_unk008510a4;
     } else {
-      obj->f9d0 = g_unk0096192c;
-      speed = AnimSpeedZ(obj->f50, g_unk0096192c);
+      speed = 0.0f;
+      if ((f64)b < NuSinApprox(0x5555)) {
+        obj->f9d0 = g_unk00961924;
+        obj->f998 = obj->f998 + FRAMETIME;
+        if (obj->f998 > g_unk0085cc50) {
+          FUN_00659c90(obj);
+          obj->f998 = 0.0f;
+          return 0;
+        }
+        goto after;
+      }
+      obj->f9d0 = g_unk00961924;
     }
+  } else {
+    speed = 0.0f;
+    obj->f9d0 = g_unk00961924;
   }
   obj->f998 = 0.0f;
 after:
@@ -345,30 +361,30 @@ void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
 
 // STUB: LEGOBATMAN 0x00659fb0
 void FUN_00659fb0(Unk659fb0Obj *obj) {
+  f32 zero = 0.0f;
   i32 id = obj->b9db;
   if (CInfo[id].flags & 0x2000) {
-    f32 zero = 0.0f;
     if (g_unk009604bc != -1 && id == g_unk009604bc) {
       GameCam_Blend(0, 0.5f, zero, 1);
-      obj->f1250 = zero;
-      obj->b9db = (i8)0xff;
+      obj->f1250 = 0.0f;
+      *(u8 *)&obj->b9db = 0xff;
       return;
     }
     if (g_unk009604b4 != -1 && id == g_unk009604b4) {
       if (obj->f9bc && (obj->f9bc->faa & 0x80)) {
         GameCam_Blend(0, 1.0f, zero, 1);
-        obj->f1250 = zero;
-        obj->b9db = (i8)0xff;
+        obj->f1250 = 0.0f;
+        *(u8 *)&obj->b9db = 0xff;
         return;
       }
     } else if (g_unk009604a4 != -1 && id == g_unk009604a4) {
-      FUN_00659c90(obj);
-      obj->f1250 = zero;
-      obj->b9db = (i8)0xff;
+      FUN_00659c90((Unk659d40Obj *)obj);
+      obj->f1250 = 0.0f;
+      *(u8 *)&obj->b9db = 0xff;
       return;
     }
-    obj->b9db = (i8)0xff;
-    obj->f1250 = zero;
+    *(u8 *)&obj->b9db = 0xff;
+    obj->f1250 = 0.0f;
   }
 }
 

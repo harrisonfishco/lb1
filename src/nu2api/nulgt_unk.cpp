@@ -1364,16 +1364,14 @@ extern void Unk_0058fc70(i32 id);
 // STUB: LEGOBATMAN 0x00721520
 static void FUN_00721520(Unk007213d0 *self) {
   Unk007213d0 *s = self;
-  Unk7216d0Sub *unused = NULL;
-  (void)unused;
   Unk_0058fc70(g_unk029f557c);
+  u16 *cnt = s->counts;
   u8 *prev = s->tab[(~(s->flags >> 15)) & 1];
   u8 *p = s->tab[(s->flags >> 15) & 1];
-  u16 *cnt = s->counts;
   i32 groups = (s->count + 15) / 16;
   i32 i = 0;
-  for (i32 g = 0; g < groups; g++, p += 4) {
-    if (*(i32 *)p == *(i32 *)(prev + (p - s->tab[(s->flags >> 15) & 1]))) {
+  for (i32 g = 0; g < groups; g++, p += 4, prev += 4) {
+    if (*(i32 *)p == *(i32 *)prev) {
       i += 16;
       continue;
     }
@@ -1381,10 +1379,28 @@ static void FUN_00721520(Unk007213d0 *self) {
       u32 b = p[k];
       for (i32 sh = 0; sh < 8; sh += 2) {
         u32 m = (b >> sh) & 3;
-        for (i32 n = 0; n < cnt[i]; n++) {
-          char *q = s->verts + s->entries[i].idx[n] * 16;
-          q[1] = m ? 3 : 0;
-          q[-0xf] = m ? 3 : 0;
+        switch (m) {
+        case 0:
+          for (i32 n = 0; n < cnt[i]; n++) {
+            char *q = s->verts + s->entries[i].idx[n] * 16;
+            q[1] = 0;
+            q[-0xf] = 0;
+          }
+          break;
+        case 1:
+          for (i32 n = 0; n < cnt[i]; n++) {
+            char *q = s->verts + s->entries[i].idx[n] * 16;
+            q[1] = 3;
+            q[-0xf] = 3;
+          }
+          break;
+        default:
+          for (i32 n = 0; n < cnt[i]; n++) {
+            char *q = s->verts + s->entries[i].idx[n] * 16;
+            q[1] = 3;
+            q[-0xf] = 3;
+          }
+          break;
         }
         i++;
         if (i >= s->count) {
@@ -1658,17 +1674,17 @@ extern i32 g_unk009d10c4;
 
 // STUB: LEGOBATMAN 0x00722300
 static void FUN_00722300(Unk722300 *s) {
+  i32 e = 0;
   if (s == 0 || s->table == 0 || *(i32 *)s->table == 0) {
     return;
   }
   u8 *cur = s->buf[(s->flags >> 15) & 1];
   Unk722300Item **items = s->items;
   u8 *prev = s->buf[(~(s->flags >> 15)) & 1];
-  i32 n = (s->count + 7) >> 3;
-  i32 e = 0;
-  for (i32 k = 0; k < n; k++) {
-    u32 c = cur[k];
-    if (c == prev[k]) {
+  i32 n = (u32)(s->count + 7) >> 3;
+  for (i32 k = 0; k < n; k++, cur++, prev++) {
+    u32 c = *cur;
+    if (c == *prev) {
       e += 8;
       continue;
     }
@@ -1691,6 +1707,22 @@ static void FUN_00722300(Unk722300 *s) {
       if (e >= s->count) {
         return;
       }
+    }
+  }
+}
+
+// Keeps FUN_007213d0, FUN_00721520 and FUN_00722300 alive and static until
+// their caller (0x733f50) is in this file.
+void Unk_InlineUser_00733f50(void) {
+  FUN_00722300((Unk722300 *)&g_unk029f441c);
+  for (i32 i = 0; i < g_unk029f4018; i++) {
+    Unk007213d0 *v = (Unk007213d0 *)g_unk029f401c[i];
+    if (v->flags & 4) {
+      FUN_00721520(v);
+      FUN_007213d0(v);
+    }
+    if (v->flags & 6) {
+      FUN_00722300((Unk722300 *)v);
     }
   }
 }
@@ -1949,18 +1981,18 @@ void FUN_007228d0(i32 paused) {
   i32 greens[2];
   i32 reds[2];
   i32 alphas[2];
+  f32 offset_x;
   f32 dx;
   f32 dy;
   f32 dz;
   f32 remaining;
-  NUVEC perpendicular;
   f32 length;
   f32 step;
   f32 width_scale;
   f32 fraction;
   f64 next_fraction;
   f64 wobble_limit;
-  f32 offset_x;
+  NUVEC perpendicular;
   f32 offset_y;
   f32 wobble_x;
   f32 wobble_y;

@@ -120,13 +120,13 @@ extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
 
-// STUB: LEGOBATMAN 0x0043d9d0
+// FUNCTION: LEGOBATMAN 0x0043d9d0
 static void FUN_0043d9d0(Unk43d9d0Obj *o, f32 f) {
   f32 t[3];
   t[0] = o->dx * f + o->px;
-  NuMtxRotateZ(o, o->f140);
   t[1] = o->dy * f + o->py;
   t[2] = o->dz * f + o->pz;
+  NuMtxRotateZ(o, o->f140);
   o->px = t[0];
   o->py = t[1];
   o->pz = t[2];
@@ -559,7 +559,7 @@ static f32 NuVecMagInline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x005c39f0
 static void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005c3e00
-static void NuPrim2DAddCLR(u32 c);
+static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
 // FUNCTION: LEGOBATMAN 0x005c3e70
 static void NuPrim2DAddUVInline(f32 u, f32 v);
 // FUNCTION: LEGOBATMAN 0x005c3e90
@@ -2315,7 +2315,7 @@ struct InteractiveDisplay {
   void Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl,
                    f32 depth, i32 flag) const;
   void Unk005c3fd0(void *a, void *b);
-  void Unk005c45a0(f32 x, f32 y, f32 z) const;
+  __declspec(noinline) void Unk005c45a0(f32 x, f32 y, f32 z) const;
 
   u8 pad4[0x10 - 4];
   char level_name[0x40];      // 0x010
@@ -2787,17 +2787,17 @@ i32 FUN_005c4c60(f32 *a, f32 *b) {
   return r;
 }
 
-// STUB: LEGOBATMAN 0x005c5070
+// FUNCTION: LEGOBATMAN 0x005c5070
 void InteractiveDisplay::Unk005c5070(f32 *c, f32 r, i32 p4, i32 segs, void *mtl,
                                      u32 colour) {
-  if (r > 0.0f) {
+  if (!(r <= 0.0f)) {
     i32 step = 0x10000 / segs;
     FUN_006f5cc0(0xe, 5, mtl, (char *)this + 0x160);
     i32 a = 0;
     i32 b = step;
     do {
       __declspec(align(16)) f32 p[4];
-      __declspec(align(16)) f32 q[4];
+      f32 q[4];
       p[0] = c[0];
       p[1] = c[1];
       p[2] = c[2];
@@ -2826,54 +2826,76 @@ void InteractiveDisplay::Unk005c5070(f32 *c, f32 r, i32 p4, i32 segs, void *mtl,
   }
 }
 
-// STUB: LEGOBATMAN 0x005c5220
+// FUNCTION: LEGOBATMAN 0x005c5220
 void InteractiveDisplay::Unk005c5220(IDVEC2_s *c, f32 r, i32 segs, void *mtl,
                                      u32 colour) {
-  f32 m[16];
-  IDVEC2_s cc, p, q;
-  IDV4 pb, qb;
-  i32 step, a, b;
-  f32 out[4];
+  __declspec(align(16)) f32 m[16];
   if (segs < 3) {
     segs = 3;
   }
   NuMtxCopyInline(m, (f32 *)((char *)this + 0x160));
   FUN_006f5cc0(0xc, 5, mtl, m);
-  step = 0x10000 / segs;
-  a = 0;
-  b = step;
+  i32 step = 0x10000 / segs;
+  i32 a = 0;
+  i32 b = step;
   do {
-    cc = *c;
-    p = *c;
-    q = *c;
-    p.x = (f64)(NuSinApprox(a + 0x4000) * r) / GetDisplayAspectRatio() + p.x;
-    p.y = NuSinApprox(a) * r + p.y;
-    q.x = (f64)(NuSinApprox(b + 0x4000) * r) / GetDisplayAspectRatio() + q.x;
-    q.y = NuSinApprox(b) * r + q.y;
-    pb = *(IDV4 *)&p;
-    qb = *(IDV4 *)&q;
-    if (FUN_005c4c60(&cc.x, &p.x) == 0 || FUN_005c4c60(&cc.x, &q.x) == 0) {
-      p = *(IDVEC2_s *)&pb;
-      q = *(IDVEC2_s *)&qb;
+    __declspec(align(16)) f32 cc[4];
+    __declspec(align(16)) f32 p[4];
+    __declspec(align(16)) f32 q[4];
+    cc[0] = c->x;
+    cc[1] = c->y;
+    cc[2] = c->z;
+    cc[3] = c->w;
+    p[0] = c->x;
+    p[1] = c->y;
+    p[2] = c->z;
+    p[3] = c->w;
+    q[0] = c->x;
+    q[1] = c->y;
+    q[2] = c->z;
+    q[3] = c->w;
+    p[0] =
+        (f64)(NuSinApprox((0x4000 - step) + b) * r) / GetDisplayAspectRatio() +
+        p[0];
+    p[1] = NuSinApprox(a) * r + p[1];
+    q[0] = (f64)(NuSinApprox(b + 0x4000) * r) / GetDisplayAspectRatio() + q[0];
+    q[1] = NuSinApprox(b) * r + q[1];
+    __declspec(align(16)) IDV4 pb = *(IDV4 *)p;
+    __declspec(align(16)) IDV4 qb = *(IDV4 *)q;
+    if (FUN_005c4c60(cc, p) == 0 || FUN_005c4c60(cc, q) == 0) {
+      p[0] = pb.x;
+      p[1] = pb.y;
+      p[2] = pb.z;
+      p[3] = pb.w;
+      q[0] = qb.x;
+      q[1] = qb.y;
+      q[2] = qb.z;
+      q[3] = qb.w;
     }
+    __declspec(align(16)) f32 out0[4];
     NuPrim2DAddCLR(colour);
-    FUN_005c4310(out, cc.x, cc.y, f22c);
-    (*g_unk029dcd34)->x = out[0];
-    (*g_unk029dcd34)->y = out[1];
-    (*g_unk029dcd34)->z = out[2];
+    ((IDProj *)this)->Unk005c4310(out0, cc[0], cc[1], f22c);
+    (*g_unk029dcd34)->x = out0[0];
+    (*g_unk029dcd34)->y = out0[1];
+    (*g_unk029dcd34)->z = out0[2];
     (*g_unk029dcd34)++;
+    g_unk029dcd38++;
+    __declspec(align(16)) f32 out1[4];
     NuPrim2DAddCLR(colour);
-    FUN_005c4310(out, p.x, p.y, f22c);
-    (*g_unk029dcd34)->x = out[0];
-    (*g_unk029dcd34)->y = out[1];
-    (*g_unk029dcd34)->z = out[2];
+    ((IDProj *)this)->Unk005c4310(out1, p[0], p[1], f22c);
+    (*g_unk029dcd34)->x = out1[0];
+    (*g_unk029dcd34)->y = out1[1];
+    (*g_unk029dcd34)->z = out1[2];
     (*g_unk029dcd34)++;
+    g_unk029dcd38++;
+    __declspec(align(16)) f32 out2[4];
     NuPrim2DAddCLR(colour);
-    FUN_005c4310(out, q.x, q.y, f22c);
-    (*g_unk029dcd34)->x = out[0];
-    (*g_unk029dcd34)->y = out[1];
-    (*g_unk029dcd34)->z = out[2];
+    ((IDProj *)this)->Unk005c4310(out2, q[0], q[1], f22c);
+    (*g_unk029dcd34)->x = out2[0];
+    (*g_unk029dcd34)->y = out2[1];
+    (*g_unk029dcd34)->z = out2[2];
     (*g_unk029dcd34)++;
+    g_unk029dcd38++;
     a += step;
     b += step;
   } while (a < 0x10000);
@@ -3017,26 +3039,30 @@ extern VUFNT *InteractiveDisplayQFont3DZ;
 void Unk006c3d00(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e,
                  i32 f, u32 colour, numtx_s *mtx, i32 g);
 
-// STUB: LEGOBATMAN 0x005c6020
+// FUNCTION: LEGOBATMAN 0x005c6020
 i32 InteractiveDisplay::Unk005c6020(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
                                     u8 p7, u8 p8, u8 p9, u8 wrap, i32 nodraw) {
-  char buf[132];
+  char buf[128];
   i32 count = 0;
   if (str == 0)
     return 0;
   if (wrap != 0) {
     i32 len = NuStrLen(str);
-    f32 cur[4];
-    cur[0] = pos[0];
-    cur[1] = pos[1];
-    cur[2] = pos[2];
-    cur[3] = pos[3];
+    IDV4 curv = *(IDV4 *)pos;
+    f32 *cur = &curv.x;
     if (len > 0) {
       i32 w = wrap;
       do {
         count++;
-        i32 n = w;
-        if (w < len || (n = len, len == w)) {
+        i32 n;
+        if (w < len) {
+          n = w;
+        } else {
+          n = len;
+          if (len != w)
+            goto copy;
+        }
+        {
           i32 k = n - 1;
           char c = str[n - 1];
           while (c != ' ' && k > 0) {
@@ -3046,6 +3072,7 @@ i32 InteractiveDisplay::Unk005c6020(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
           if (k != 0)
             n = k + 1;
         }
+      copy:
         NuStrNCpy(buf, str, n + 1);
         if (nodraw == 0)
           Unk005c6020(buf, cur, lh, p5, p6, p7, p8, p9, 0, 0);
@@ -3056,14 +3083,11 @@ i32 InteractiveDisplay::Unk005c6020(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
     }
     return count;
   }
-  __declspec(align(16)) f32 v[4];
+  __declspec(align(16)) IDV4 v = *(IDV4 *)pos;
   __declspec(align(16)) f32 out[4];
   __declspec(align(16)) f32 m[16];
-  v[0] = pos[0];
-  v[1] = pos[1];
-  v[2] = f22c;
-  v[3] = pos[3];
-  FUN_005c40b0(out, v);
+  v.z = f22c;
+  ((IDProj *)this)->Unk005c40b0(out, &v.x);
   NuMtxCopyInline(m, (f32 *)this + 0x48);
   m[12] = out[0];
   m[13] = out[1];

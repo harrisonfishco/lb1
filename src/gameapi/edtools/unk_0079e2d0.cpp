@@ -1738,7 +1738,20 @@ void EdRefPlaceable::GetMemberData(void *object, i32 requested_type, void *data,
   }
 }
 
-// STUB: LEGOBATMAN 0x007a14c0
+// Stand-in for 0x00795b00 (lives in unk_00795900.cpp): gives SetMemberData its
+// out-of-line third row test.
+__declspec(noinline) static f32 NuVecMagSqrOutline(f32 *v) {
+  return v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+}
+
+static __forceinline void EdSetRow(f32 *row, f32 x, f32 y, f32 z) {
+  row[0] = x;
+  row[1] = y;
+  row[2] = z;
+  row[3] = 1.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x007a14c0
 void EdRefPlaceable::SetMemberData(void *object, i32 requested_type, void *data,
                                    i32, i16 *) {
   Placeable *placeable = (Placeable *)object;
@@ -1764,20 +1777,13 @@ void EdRefPlaceable::SetMemberData(void *object, i32 requested_type, void *data,
     break;
   case (i32)0x80000007: {
     f32 *m = (f32 *)data;
-    if (NuVecMagSqrInline(&m[0]) == 0.0f || NuVecMagSqrInline(&m[4]) == 0.0f ||
-        NuVecMagSqrInline(&m[8]) == 0.0f) {
-      m[0] = 1.0f;
-      m[3] = 1.0f;
-      m[1] = 0.0f;
-      m[2] = 0.0f;
-      m[4] = 0.0f;
-      m[5] = 1.0f;
-      m[7] = 1.0f;
-      m[6] = 0.0f;
-      m[8] = 0.0f;
-      m[9] = 0.0f;
-      m[10] = 1.0f;
-      m[11] = 1.0f;
+    __declspec(align(16)) f32 sq; // the original realigns the frame here
+    if ((sq = NuVecMagSqrInline(&m[0])) == 0.0f ||
+        (sq = NuVecMagSqrInline(&m[4])) == 0.0f ||
+        (sq = NuVecMagSqrOutline(&m[8])) == 0.0f) {
+      EdSetRow(&m[0], 1.0f, 0.0f, 0.0f);
+      EdSetRow(&m[4], 0.0f, 1.0f, 0.0f);
+      EdSetRow(&m[8], 0.0f, 0.0f, 1.0f);
       m[15] = 1.0f;
     }
     placeable->SetInitialTransform((VuMtx *)data);

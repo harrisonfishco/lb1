@@ -262,6 +262,8 @@ extern i32 g_unk029dcd38;
 extern f32 numtx_identity[16];
 void FUN_006f5cc0(i32 a, i32 b, void *c, void *d);
 extern u8 g_unk029dcc13;
+// Stand-in for 0x006fda90 (lives in numainfilter_gen_unk.cpp): gives the
+// occluder draw functions its register convention.
 __declspec(noinline) static void FUN_006fda90(u32 c) {
   if (g_unk029dcc13)
     *(u32 *)&g_unk029dcd34->vertex_ptr->c = ((c >> 16) & 0xff) +
@@ -300,21 +302,28 @@ void OccluderDrawTriangleOutline(f32 *a, f32 *b, f32 *c, i32 colour) {
   FUN_006ef240();
 }
 
-// STUB: LEGOBATMAN 0x0071ae30
-// does not compile yet: C2061: syntax error : identifier 'NUMTL'
-#if 0
-// from saga-pc nu2api/nu3d_includes.cpp
-extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 colour, NUMTL *material) {
-    NuPrim2DBegin(16, 7, material);
-    NuRndrPrimUV(u0, v0);
-    NuRndrPrimSetColourLocal(colour);
-    NuPrim2DAddXYZ(x, y, z);
-    NuRndrPrimUV(u1, v1);
-    NuRndrPrimSetColourLocal(colour);
-    NuPrim2DAddXYZ(x + width, y + height, z);
-    NuPrim2DEnd();
+void FUN_006f5b20(i32 a, i32 b, void *c);
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+void FUN_006ef210(void);
+
+// FUNCTION: LEGOBATMAN 0x0071ae30
+extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0,
+                           f32 v0, f32 u1, f32 v1, u32 colour, void *material) {
+  FUN_006f5b20(16, 7, material);
+  PrimVtx_s *o = g_unk029dcd34->vertex_ptr;
+  o->u = u0;
+  o->v = v0;
+  FUN_006fda90(colour);
+  NuPrim2DAddXYZ(x, y, z);
+  o = g_unk029dcd34->vertex_ptr;
+  o->u = u1;
+  o->v = v1;
+  FUN_006fda90(colour);
+  y += height;
+  x += width;
+  NuPrim2DAddXYZ(x, y, z);
+  FUN_006ef210();
 }
-#endif
 
 void FUN_006f5b20(i32 a, i32 b, void *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
@@ -340,21 +349,24 @@ void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material) {
   FUN_006ef210();
 }
 
-// STUB: LEGOBATMAN 0x0071b050
-// does not compile yet: C2061: syntax error : identifier 'NUMTL'
-#if 0
-// from saga-pc nu2api/nu3d_includes.cpp
-void NuRndrRectUV2dNoScale(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 colour, NUMTL *material) {
-    NuPrim2DBegin(16, 7, material);
-    NuRndrPrimUV(u0, v0);
-    NuRndrPrimSetColourLocal(colour);
-    NuPrim2DAddXYZ(x, y, 0.0f);
-    NuRndrPrimUV(u1, v1);
-    NuRndrPrimSetColourLocal(colour);
-    NuPrim2DAddXYZ(x + width, y + height, 0.0f);
-    NuPrim2DEnd();
+// FUNCTION: LEGOBATMAN 0x0071b050
+void NuRndrRectUV2dNoScale(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0,
+                           f32 v0, f32 u1, f32 v1, u32 colour, void *material) {
+  FUN_006f5b20(16, 7, material);
+  PrimVtx_s *o = g_unk029dcd34->vertex_ptr;
+  o->u = u0;
+  o->v = v0;
+  FUN_006fda90(colour);
+  NuPrim2DAddXYZ(x, y, 0.0f);
+  o = g_unk029dcd34->vertex_ptr;
+  o->u = u1;
+  o->v = v1;
+  FUN_006fda90(colour);
+  y += height;
+  x += width;
+  NuPrim2DAddXYZ(x, y, 0.0f);
+  FUN_006ef210();
 }
-#endif
 
 struct RndrVtx3d_s {
   f32 x, y, z;
@@ -405,10 +417,11 @@ i32 FUN_0071b1e0(f32 *p, void *material, i32 count) {
 
 // STUB: LEGOBATMAN 0x0071b3d0
 void FUN_0071b3d0(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *material) {
-  f32 fx = (f32)(x * 0.0625);
-  f32 fy = (f32)(y * 0.0625);
-  f32 fw = (f32)(w * 0.0625);
-  f32 fh = (f32)(h * 0.0625);
+  f64 k = 0.0625;
+  f32 fx = (f32)(x * k);
+  f32 fy = (f32)(y * k);
+  f32 fw = (f32)(w * k);
+  f32 fh = (f32)(h * k);
   PrimVtx_s *o;
   FUN_006f5b20(13, 7, material);
   FUN_006fda90(colours[0]);
@@ -475,25 +488,28 @@ i32 NuRndrLine3d(RndrVtx3d_s *vertices, void *material, void *matrix) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x0071b5e0
+#define GRID_VTX(vx, vy, vz)                                                   \
+  {                                                                            \
+    g_unk029dcd34->vertex_ptr->x = (vx);                                       \
+    g_unk029dcd34->vertex_ptr->y = (vy);                                       \
+    g_unk029dcd34->vertex_ptr->z = (vz);                                       \
+    g_unk029dcd34->vertex_ptr++;                                               \
+    g_unk029dcd38++;                                                           \
+  }
+
+// FUNCTION: LEGOBATMAN 0x0071b5e0
 void FUN_0071b5e0(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, u32 colour) {
   FUN_006f5cc0(14, 5, NULL, numtx_identity);
   FUN_006fda90(colour);
-  g_unk029dcd34->vertex_ptr->u = 0.0f;
-  g_unk029dcd34->vertex_ptr->v = 0.0f;
-  g_unk029dcd34->vertex_ptr->x = x0;
-  g_unk029dcd34->vertex_ptr->y = y0;
-  g_unk029dcd34->vertex_ptr->z = z0;
-  g_unk029dcd34->vertex_ptr++;
-  ++g_unk029dcd38;
+  PrimVtx_s *o = g_unk029dcd34->vertex_ptr;
+  o->u = 0.0f;
+  o->v = 0.0f;
+  GRID_VTX(x0, y0, z0);
   FUN_006fda90(colour);
-  g_unk029dcd34->vertex_ptr->u = 1.0f;
-  g_unk029dcd34->vertex_ptr->v = 1.0f;
-  g_unk029dcd34->vertex_ptr->x = x1;
-  g_unk029dcd34->vertex_ptr->y = y1;
-  g_unk029dcd34->vertex_ptr->z = z1;
-  g_unk029dcd34->vertex_ptr++;
-  ++g_unk029dcd38;
+  o = g_unk029dcd34->vertex_ptr;
+  o->u = 1.0f;
+  o->v = 1.0f;
+  GRID_VTX(x1, y1, z1);
   FUN_006ef240();
 }
 
@@ -543,17 +559,16 @@ void FUN_0071b710(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
 // STUB: LEGOBATMAN 0x0071b8c0
 void FUN_0071b8c0(i32 *pos, f32 *uv, i32 count, u32 colour, void *material) {
   FUN_006f5b20(13, 7, material);
-  for (i32 i = count; i > 0; i--) {
+  for (i32 i = 0; i < count; i++) {
     FUN_006fda90(colour);
     if (uv != NULL) {
-      f32 v = uv[1];
+      f32 v = uv[i * 2 + 1];
       PrimVtx_s *o = g_unk029dcd34->vertex_ptr;
-      o->u = uv[0];
+      o->u = uv[i * 2];
       o->v = v;
     }
-    NuPrim2DAddXYZ(pos[0] * 0.0625, pos[1] * 0.0625, 0.0f);
-    uv += 2;
-    pos += 2;
+    NuPrim2DAddXYZ((f32)(pos[i * 2] * 0.0625), (f32)(pos[i * 2 + 1] * 0.0625),
+                   0.0f);
   }
   FUN_006ef210();
 }
@@ -899,89 +914,71 @@ void NuRndrAxisArrowsMtx(void *matrix, f32 length, void *material) {
   FUN_006ef240();
 }
 
-// STUB: LEGOBATMAN 0x0071d230
-// does not compile yet: C2065: 'NUVEC' : undeclared identifier
-#if 0
-// from saga-pc nu2api/nu3d_includes.cpp
+struct GridMtx {
+  f32 m[16];
+};
+
+// FUNCTION: LEGOBATMAN 0x0071d230
 extern "C" void NuRndrGrid(NUVEC *centre, NUVEC *size, i32 columns, i32 rows) {
-    NUMTX matrix = NuMtxSetIdentityTemplate;
-    f32 dx;
-    f32 dz;
-    f32 pos;
-    i32 i;
-    matrix.m30 = centre->x;
-    matrix.m31 = 0.0f;
-    matrix.m32 = centre->z;
-    matrix.m00 = size->x * 0.5;
-    matrix.m11 = 1.0f;
-    matrix.m22 = size->z * 0.5;
-    dx = (f32)(2.0 / columns);
-    dz = (f32)(2.0 / rows);
-    NuPrim3DBegin(14, 5, NULL, &matrix);
-    pos = -1.0f;
-    for (i = 0; i <= columns; ++i) {
-        NuRndrPrimSetColourLocal((i32)0xff00ff00);
-        NuRndrPrimPosition(pos, 0.0f, -1.0f);
-        NuRndrPrimSetColourLocal((i32)0xff00ff00);
-        NuRndrPrimPosition(pos, 0.0f, 1.0f);
-        pos += dx;
-    }
-    pos = -1.0f;
-    for (i = 0; i <= rows; ++i) {
-        if (NuPrimNeedsOverbrightening != 0) {
-            NuPrimStreamBufferPointer->vertex_ptr->colour = 0xff00ff00;
-        } else {
-            NuPrimStreamBufferPointer->vertex_ptr->colour = 0xff007f00;
-        }
-        NuRndrPrimPosition(-1.0f, 0.0f, pos);
-        if (NuPrimNeedsOverbrightening != 0) {
-            NuPrimStreamBufferPointer->vertex_ptr->colour = 0xff00ff00;
-        } else {
-            NuPrimStreamBufferPointer->vertex_ptr->colour = 0xff007f00;
-        }
-        NuRndrPrimPosition(1.0f, 0.0f, pos);
-        pos += dz;
-    }
-    NuPrim3DEnd();
+  GridMtx matrix = *(GridMtx *)numtx_identity;
+  f32 dx;
+  f32 dz;
+  f32 pos;
+  i32 i;
+  matrix.m[12] = centre->x;
+  matrix.m[13] = 0.0f;
+  matrix.m[14] = centre->z;
+  matrix.m[0] = (f32)(size->x * 0.5);
+  matrix.m[5] = 1.0f;
+  matrix.m[10] = (f32)(size->z * 0.5);
+  dx = (f32)(2.0 / columns);
+  dz = (f32)(2.0 / rows);
+  FUN_006f5cc0(14, 5, NULL, &matrix);
+  pos = -1.0f;
+  for (i = 0; i <= columns; ++i) {
+    FUN_006fda90(0xff00ff00);
+    GRID_VTX(pos, 0.0f, -1.0f);
+    FUN_006fda90(0xff00ff00);
+    GRID_VTX(pos, 0.0f, 1.0f);
+    pos += dx;
+  }
+  pos = -1.0f;
+  for (i = 0; i <= rows; ++i) {
+    SET_COLOUR_INLINE(0xff00ff00);
+    GRID_VTX(-1.0f, 0.0f, pos);
+    SET_COLOUR_INLINE(0xff00ff00);
+    GRID_VTX(1.0f, 0.0f, pos);
+    pos += dz;
+  }
+  FUN_006ef240();
 }
-#endif
+
+struct RndrStripVtx_s {
+  f32 x, y, z;
+  u32 pad[3];
+  u32 colour;
+  f32 u, v;
+};
 
 // STUB: LEGOBATMAN 0x0071d6a0
-// does not compile yet: C2065: 'NURND_VERTEX3D' : undeclared identifier
-#if 0
-// from saga-pc nu2api/nu3d_includes.cpp
-i32 NuRndrStrip3d(NURND_VERTEX3D *vertices, NUMTL *material, NUMTX *matrix, i32 count) {
-    i32 i;
-    if (count == 0) {
-        return 1;
-    }
-    NuPrim3DBegin(13, 7, material, matrix);
-    for (i = 0; i < count; ++i) {
-        NULGTVERTEX *output;
-        f32 u;
-        f32 v;
-        f32 x;
-        f32 y;
-        f32 z;
-        NuRndrPrimSetColourLocal((i32)vertices[i].colour);
-        u = vertices[i].u;
-        v = vertices[i].v;
-        output = NuPrimStreamBufferPointer->vertex_ptr;
-        output->u = u;
-        output->v = v;
-        x = vertices[i].position.x;
-        y = vertices[i].position.y;
-        z = vertices[i].position.z;
-        NuPrimStreamBufferPointer->vertex_ptr->x = x;
-        NuPrimStreamBufferPointer->vertex_ptr->y = y;
-        NuPrimStreamBufferPointer->vertex_ptr->z = z;
-        NuPrimStreamBufferPointer->addr += sizeof(NULGTVERTEX);
-        ++NuPrimVertexCount;
-    }
-    NuPrim3DEnd();
+i32 FUN_0071d6a0(void *vertices, void *material, void *matrix, i32 count) {
+  RndrStripVtx_s *vtx = (RndrStripVtx_s *)vertices;
+  i32 i;
+  if (count == 0) {
     return 1;
+  }
+  FUN_006f5cc0(13, 7, material, matrix);
+  for (i = 0; i < count; ++i) {
+    FUN_006fda90(vtx[i].colour);
+    f32 v = vtx[i].v;
+    PrimVtx_s *output = g_unk029dcd34->vertex_ptr;
+    output->u = vtx[i].u;
+    output->v = v;
+    GRID_VTX(vtx[i].x, vtx[i].y, vtx[i].z);
+  }
+  FUN_006ef240();
+  return 1;
 }
-#endif
 
 // FUNCTION: LEGOBATMAN 0x0071d740
 i32 NuRndrStrip3d(void *vertices, i32 count, void *matrix, void *material) {
@@ -989,7 +986,6 @@ i32 NuRndrStrip3d(void *vertices, i32 count, void *matrix, void *material) {
 }
 
 extern "C" f32 NuFsqrt(f32 f);
-f32 FUN_006fd120(i32 angle);
 static f32 NuCosApprox(i32 angle) { return FUN_006fd120(angle + 0x4000); }
 
 // STUB: LEGOBATMAN 0x0071d800

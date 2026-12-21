@@ -1089,30 +1089,30 @@ void *FUN_00737880(char *name, i32 *block, i32 tag);
 i32 NuFileExists(char *name);
 
 // STUB: LEGOBATMAN 0x00598f60
-static void *FUN_00598f60(char *name, i32 *block, i32 flag, i32 unused,
-                          i32 which, i32 tag) {
+static void *FUN_00598f60(char *name, i32 *block, i32 flag, i32 tag,
+                          i32 which) {
   char buf[0x40];
   if (FUN_00598e00(name, buf, which) != 0)
     return 0;
   if (!NuFileExists(name))
     return 0;
   Unk598eb0Sys *s = SYS598EB0;
-  if (s->f2c >= s->capacity) {
-    s->f30 += 1;
-    return 0;
+  if (s->f2c < s->capacity) {
+    char *e = s->entries + s->f2c * 0x34;
+    NuStrCpy(e, buf);
+    *block = (*block + 3) & ~3;
+    void *r = FUN_00737880(name, block, tag);
+    *(void **)(e + 0x30) = r;
+    if (r != 0) {
+      if (flag != 0)
+        SYS598EB0->f28 += 1;
+      SYS598EB0->f2c += 1;
+      SYS598EB0->f30 += 1;
+    }
+    return *(void **)(e + 0x30);
   }
-  char *e = s->entries + s->f2c * 0x34;
-  NuStrCpy(e, buf);
-  *block = (*block + 3) & ~3;
-  void *r = FUN_00737880(name, block, tag);
-  *(void **)(e + 0x30) = r;
-  if (r != 0) {
-    if (flag != 0)
-      SYS598EB0->f28 += 1;
-    SYS598EB0->f2c += 1;
-    SYS598EB0->f30 += 1;
-  }
-  return *(void **)(e + 0x30);
+  s->f30 += 1;
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00599090
@@ -1143,18 +1143,20 @@ struct Unk5990d0Tab {
 extern i32 DAT_00a9475c;
 extern char DAT_00869030[];
 
-// STUB: LEGOBATMAN 0x005990d0
-void FUN_005990d0(void *unused, char *str, Unk5990d0Tab *tab, Unk5990d0Entry *e,
-                  i32 flag, i32 a3, i32 a4) {
-  char buf[0x50];
+// FUNCTION: LEGOBATMAN 0x005990d0
+static void FUN_005990d0(i32 *block, char *str, Unk5990d0Tab *tab,
+                         Unk5990d0Entry *e, i32 flag, i32 tag, char *str2) {
+  char buf[0x60];
   if (DAT_00a9475c == 0)
     return;
   u32 f = e->flags;
   if (flag != 0) {
-    if ((f & 1) == 0)
-      return;
+    if ((f & 1) != 0)
+      goto go;
+    return;
   } else if ((f & 1) != 0)
     return;
+go:
   if ((f & 0x400) != 0)
     return;
   if ((f & 0xc) == 0)
@@ -1165,16 +1167,23 @@ void FUN_005990d0(void *unused, char *str, Unk5990d0Tab *tab, Unk5990d0Entry *e,
     NuStrCpy(buf, DAT_00869030);
     NuStrCat(buf, e->name);
     NuStrCat(buf, str);
-    tab->b[e->idx] = FUN_00598f60(buf, (i32 *)a3, a4, 0, 0, 0);
+    tab->b[e->idx] = FUN_00598f60(buf, block, flag, tag, 0);
   }
   if (e->flags & 8) {
     NuStrCpy(buf, DAT_00869030);
     NuStrCat(buf, e->name);
-    NuStrCat(buf, str);
-    tab->c[e->idx] = FUN_00598f60(buf, (i32 *)a3, a4, 0, 1, 0);
+    NuStrCat(buf, str2);
+    tab->c[e->idx] = FUN_00598f60(buf, block, flag, tag, 1);
   }
   if (tab->b[e->idx] != 0 || tab->c[e->idx] != 0)
     tab->a[e->idx] = e;
+}
+
+// Keeps FUN_005990d0 alive and static until its caller (0x599a20) is in this
+// file.
+void Unk_InlineUser_005990d0(i32 *block, char *str, Unk5990d0Tab *tab,
+                             Unk5990d0Entry *e, i32 flag, i32 tag, char *str2) {
+  FUN_005990d0(block, str, tab, e, flag, tag, str2);
 }
 
 // STUB: LEGOBATMAN 0x00599260

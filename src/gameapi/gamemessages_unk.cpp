@@ -941,15 +941,18 @@ i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
 i32 Unk5d5f70Obj::FUN_005d5f70() {
   NUVEC b;
   NUVEC a;
-  i32 z;
+  i32 z = 0;
   a = p->pos;
   b.x = b.y = 0.0f;
   b.z = p->f1dc + 0.1;
   NuVecRotateY(&b, &b, angle);
-  z = 0;
-  i32 r = NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, z, z);
+  if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, z, z)) {
+    z++;
+    IgnoreWallSplines = 0;
+    return z;
+  }
   IgnoreWallSplines = z;
-  return r ? z + 1 : z;
+  return z;
 }
 
 void NuVecRotateX(NUVEC *v, NUVEC *v0, i32 a);

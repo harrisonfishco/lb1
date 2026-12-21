@@ -539,8 +539,8 @@ extern "C" void NuMtxSetTranslation(void *m, void *v);
 extern "C" void NuMtxPreRotateY(void *m, i32 a);
 void GameObjectOrigin(void *);
 
-// STUB: LEGOBATMAN 0x004a4040
-static void FUN_004a4040(Obj_004a4040 *o, Vec3_004a3fc0 *v) {
+// FUNCTION: LEGOBATMAN 0x004a4040
+static void FUN_004a4040(Vec3_004a3fc0 *v, Obj_004a4040 *o) {
   if (o->p1158 != 0) {
     if (v != 0) {
       o->v5c = *v;
@@ -556,6 +556,13 @@ static void FUN_004a4040(Obj_004a4040 *o, Vec3_004a3fc0 *v) {
     NuMtxPreRotateY(o->mtx, (u16)o->s246);
   }
   GameObjectOrigin(o);
+}
+
+// Keeps FUN_004a4040 alive and static until its callers (0x4a40f0, 0x4a4b70)
+// are in this file.
+void Unk_InlineUser_004a4040(Obj_004a4040 *o, Obj_004a4040 *p) {
+  FUN_004a4040(0, o);
+  FUN_004a4040(0, p);
 }
 
 extern struct GameObject_s *g_unk00ab3960[8];

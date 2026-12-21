@@ -128,7 +128,6 @@ QFntLoadMtl *FUN_00727b60(i32 a, i32 plane, i32 c);
 void FUN_00728460(int);
 void Unk_006fced0(char *name);
 void _NuMtlUpdatePS(void *mtl);
-
 // STUB: LEGOBATMAN 0x0072e270
 void *FUN_0072e270(char *name, char *tex_name, i32 unused, i32 unused2,
                    u32 *cursor, u32 *limit) {
@@ -762,13 +761,130 @@ static void drawSceneSphere(PortalScene *scene, i32 sphere_index) {
 
 NUPORTAL_FRUSTUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id);
 NUPORTAL_FRUSTUM *copyFrustrum(NUPORTAL_FRUSTUM *source);
-NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id);
 void computePortalExtents(NUPORTAL *portal, NUVEC *maximum, NUVEC *minimum);
-i32 intersectPortalExtents(NUVEC *first_minimum, NUVEC *first_maximum,
-                           NUVEC *second_minimum, NUVEC *second_maximum,
-                           NUVEC *minimum, NUVEC *maximum);
-i32 clipPortalAgainstFrustrum(PortalScene *scene, i16 room_id, NUPORTAL *portal,
-                              NUPORTAL_FRUSTUM *frustum, i16 next_room);
+NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count);
+void transposeClipPlanes(NUPORTAL_FRUSTUM *frustum);
+void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
+extern NUMTX NuPortalLocalView;
+
+// Stand-in for 0x00719470 (lives in nuportal_unk.cpp): gives clipPartialPortal
+// its register convention.
+static i32 intersectPortalExtents(NUVEC *first_minimum, NUVEC *first_maximum,
+                                  NUVEC *second_minimum, NUVEC *second_maximum,
+                                  NUVEC *minimum, NUVEC *maximum) {
+  if (second_maximum->x <= first_minimum->x ||
+      second_maximum->y <= first_minimum->y ||
+      second_minimum->x >= first_maximum->x ||
+      second_minimum->y >= first_maximum->y) {
+    return 0;
+  }
+  if (second_minimum->x > first_minimum->x) {
+    minimum->x = second_minimum->x;
+  } else {
+    minimum->x = first_minimum->x;
+  }
+  if (second_minimum->y > first_minimum->y) {
+    minimum->y = second_minimum->y;
+  } else {
+    minimum->y = first_minimum->y;
+  }
+  if (second_maximum->x < first_maximum->x) {
+    maximum->x = second_maximum->x;
+  } else {
+    maximum->x = first_maximum->x;
+  }
+  if (second_maximum->y < first_maximum->y) {
+    maximum->y = second_maximum->y;
+  } else {
+    maximum->y = first_maximum->y;
+  }
+  return 1;
+}
+
+// Stand-in for 0x00719110 (lives in nuportal_unk.cpp): gives roomRecursive its
+// register convention.
+static i32 clipPortalAgainstFrustrum(PortalScene *scene, i16 room_id,
+                                     NUPORTAL *portal,
+                                     NUPORTAL_FRUSTUM *frustum, i16 next_room) {
+  i32 total_inside;
+  i32 plane_index;
+  if (scene->rooms[room_id].priority < scene->rooms[next_room].priority) {
+    f32 distance = portal->plane.a * NuPortalWorldCamera.x +
+                   portal->plane.b * NuPortalWorldCamera.y +
+                   portal->plane.c * NuPortalWorldCamera.z + portal->plane.d;
+    if (portal->back_room == (u16)room_id && distance < 0.0f) {
+      return 0;
+    }
+    if (portal->front_room == (u16)room_id && distance > 0.0f) {
+      return 0;
+    }
+  }
+  total_inside = 0;
+  for (plane_index = 0; plane_index < frustum->plane_count; ++plane_index) {
+    i32 outside = 0;
+    i32 vertex_index;
+    for (vertex_index = 0; vertex_index < portal->vertex_count;
+         ++vertex_index) {
+      f32 distance =
+          portal->vertices[vertex_index].x * frustum->planes[plane_index].a +
+          portal->vertices[vertex_index].y * frustum->planes[plane_index].b +
+          frustum->planes[plane_index].c * portal->vertices[vertex_index].z +
+          frustum->planes[plane_index].d;
+      if (distance >= 0.0f) {
+        ++total_inside;
+      } else {
+        ++outside;
+      }
+    }
+    if (outside == portal->vertex_count) {
+      return 0;
+    }
+  }
+  return total_inside == frustum->plane_count * portal->vertex_count ? 1 : 2;
+}
+
+// Stand-in for 0x00719530 (lives in nuportal_unk.cpp): gives roomRecursive its
+// register convention.
+static NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id) {
+  NUPORTAL_FRUSTUM *frustum = allocateFrustrum(portal->vertex_count);
+  NUVEC camera_position;
+  frustum->room_id = room_id;
+  camera_position.x = NuPortalLocalView.m30;
+  camera_position.y = NuPortalLocalView.m31;
+  camera_position.z = NuPortalLocalView.m32;
+  f32 camera_side = portal->plane.a * NuPortalLocalView.m30 +
+                    portal->plane.b * NuPortalLocalView.m31 +
+                    portal->plane.c * NuPortalLocalView.m32 + portal->plane.d;
+  i32 i;
+  for (i = 0; i < portal->vertex_count; ++i) {
+    NUVEC normal;
+    NUVEC second;
+    NuVecSub(&normal, &camera_position, &portal->vertices[i]);
+    NuVecSub(&second, &camera_position,
+             &portal->vertices[(i + 1) % portal->vertex_count]);
+    NuVecCross(&normal, &normal, &second);
+    NuVecNorm(&normal, &normal);
+    if (camera_side < 0.0f) {
+      frustum->planes[i].a = normal.x;
+      frustum->planes[i].b = normal.y;
+      frustum->planes[i].c = normal.z;
+      frustum->planes[i].d =
+          -(normal.x * camera_position.x + normal.y * camera_position.y +
+            normal.z * camera_position.z);
+    } else {
+      frustum->planes[i].a = -normal.x;
+      frustum->planes[i].b = -normal.y;
+      frustum->planes[i].c = -normal.z;
+      frustum->planes[i].d = normal.x * camera_position.x +
+                             normal.y * camera_position.y +
+                             normal.z * camera_position.z;
+    }
+  }
+  computePortalExtents(portal, &frustum->maximum, &frustum->minimum);
+  transposeClipPlanes(frustum);
+  return frustum;
+}
+
 extern NUPLANE NuPortalCameraPlane;
 struct PFR_ROOM;
 struct PFR_SCN;
@@ -777,16 +893,14 @@ void FUN_006ef5e0(PortalScene *scene, NUGSCNROOM *room,
                   NUPORTAL_FRUSTUM *frustum);
 
 // STUB: LEGOBATMAN 0x00731180
-// drawPartialPortal's caller; computePortalExtents/intersectPortalExtents/
-// buildFrustrum are called with a register convention in the original that
-// a callee in another TU cannot reproduce.
+// drawPartialPortal's caller.
 static i32 clipPartialPortal(NUPORTAL *portal, NUGSCNROOM *room, i32 room_id,
                              NUPORTAL_FRUSTUM *frustum,
                              NUPORTAL_FRUSTUM **result) {
   i32 i;
   i32 in_front = 0;
-  NUVEC portal_minimum;
   NUVEC portal_maximum;
+  NUVEC portal_minimum;
   for (i = 0; i < portal->vertex_count; ++i) {
     NUVEC *vertex = &portal->vertices[i];
     f32 distance = NuPortalCameraPlane.a * vertex->x +
@@ -816,9 +930,7 @@ static i32 clipPartialPortal(NUPORTAL *portal, NUGSCNROOM *room, i32 room_id,
 extern i16 NuPortalRoomsVisited[16];
 extern i16 NuPortalCameraRoom;
 
-// STUB: LEGOBATMAN 0x00731370
-// clipPortalAgainstFrustrum and buildPortalFrustrum take register args in
-// the original (callee in another TU).
+// FUNCTION: LEGOBATMAN 0x00731370
 static void roomRecursive(PortalScene *scene, NUPORTAL_FRUSTUM *frustum,
                           i16 room_id, i16 previous_room, i32 depth) {
   NUGSCNROOM *room = &scene->rooms[room_id];
@@ -829,61 +941,61 @@ static void roomRecursive(PortalScene *scene, NUPORTAL_FRUSTUM *frustum,
       return;
     }
   }
-  if (depth >= 16) {
-    Unk_006fcec0();
-    return;
-  }
-  NuPortalRoomsVisited[depth] = room_id;
-  if (room_id == NuPortalCameraRoom) {
-    PortalFlagRoomVisible((PFR_ROOM *)room, (PFR_SCN *)scene);
-  } else {
-    FUN_006ef5e0(scene, room, frustum);
-  }
-  room->flags |= 4;
-  if (depth >= scene->portal_depth) {
-    return;
-  }
-  for (i = 0; (u32)i < room->portal_count; ++i) {
-    NUPORTAL *portal = &scene->portals[room->portal_indices[i]];
-    i16 next_room = portal->front_room;
-    i32 clip;
-    if (portal->front_room == (u16)room_id) {
-      next_room = portal->back_room;
+  if (depth < 16) {
+    NuPortalRoomsVisited[depth] = room_id;
+    if (room_id == NuPortalCameraRoom) {
+      PortalFlagRoomVisible((PFR_ROOM *)room, (PFR_SCN *)scene);
+    } else {
+      FUN_006ef5e0(scene, room, frustum);
     }
-    if (next_room == previous_room) {
-      continue;
+    room->flags |= 4;
+    if (depth >= scene->portal_depth) {
+      return;
     }
-    clip = (portal->flags & 1) != 0
-               ? clipPortalAgainstFrustrum(scene, room_id, portal, frustum,
-                                           next_room)
-               : 0;
-    switch (clip) {
-    case 0:
-      break;
-    case 1: {
-      drawFullPortal(portal, &scene->rooms[next_room]);
-      next = buildPortalFrustrum(portal, next_room);
-      roomRecursive(scene, next, next_room, room_id, depth + 1);
-      break;
-    }
-    case 2: {
-      switch (clipPartialPortal(portal, &scene->rooms[next_room], next_room,
-                                frustum, &next)) {
-      case 1:
-        roomRecursive(scene, next, next_room, room_id, depth + 1);
+    for (i = 0; (u32)i < room->portal_count; ++i) {
+      NUPORTAL *portal = &scene->portals[room->portal_indices[i]];
+      i16 next_room = portal->front_room;
+      i32 clip;
+      if (portal->front_room == (u16)room_id) {
+        next_room = portal->back_room;
+      }
+      if (next_room == previous_room) {
+        continue;
+      }
+      clip = (portal->flags & 1) != 0
+                 ? clipPortalAgainstFrustrum(scene, room_id, portal, frustum,
+                                             next_room)
+                 : 0;
+      switch (clip) {
+      case 0:
         break;
-      case 4:
-        next = copyFrustrum(frustum);
-        next->room_id = next_room;
+      case 1: {
+        drawFullPortal(portal, &scene->rooms[next_room]);
+        next = buildPortalFrustrum(portal, next_room);
         roomRecursive(scene, next, next_room, room_id, depth + 1);
         break;
       }
-      break;
+      case 2: {
+        switch (clipPartialPortal(portal, &scene->rooms[next_room], next_room,
+                                  frustum, &next)) {
+        case 1:
+          roomRecursive(scene, next, next_room, room_id, depth + 1);
+          break;
+        case 4:
+          next = copyFrustrum(frustum);
+          next->room_id = next_room;
+          roomRecursive(scene, next, next_room, room_id, depth + 1);
+          break;
+        }
+        break;
+      }
+      default:
+        roomRecursive(scene, frustum, next_room, room_id, depth + 1);
+        break;
+      }
     }
-    default:
-      roomRecursive(scene, frustum, next_room, room_id, depth + 1);
-      break;
-    }
+  } else {
+    Unk_006fcec0();
   }
 }
 

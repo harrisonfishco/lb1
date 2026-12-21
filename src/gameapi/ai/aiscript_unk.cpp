@@ -356,11 +356,50 @@ struct AICondBDView {
   void *next_state;      // 0x24
 };
 AISTATE *AIStateFind(char *name, AISCRIPT *script);
-AISTATE *FUN_006a2a60(AISTATE *state, VARIPTR *buf_end);
+void FUN_006a28d0(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
+                  VARIPTR *buf_end);
+
+// FUNCTION: LEGOBATMAN 0x006a2a60
+static AISTATE *FUN_006a2a60(VARIPTR *buffer_in, AISTATE *source_state,
+                             VARIPTR *end_buffer) {
+  VARIPTR *buffer = buffer_in;
+  AISTATE *copy;
+  AIREFSCRIPT *source_reference;
+
+  copy = (AISTATE *)AIScriptBufferAlloc(buffer, end_buffer, sizeof(AISTATE));
+  if (copy != NULL) {
+    copy->name = AIScriptCopyString(source_state->name, buffer, end_buffer);
+    AIScriptCopyConditions(&source_state->conditions, &copy->conditions, buffer,
+                           end_buffer);
+    FUN_006a28d0(&source_state->actions, &copy->actions, buffer, end_buffer);
+    source_reference = (AIREFSCRIPT *)NuListGetHead(&source_state->ref_scripts);
+    while (source_reference != NULL) {
+      AIREFSCRIPT *reference_copy;
+      reference_copy = (AIREFSCRIPT *)AIScriptBufferAlloc(buffer, end_buffer,
+                                                          sizeof(AIREFSCRIPT));
+      if (reference_copy != NULL) {
+        reference_copy->name =
+            AIScriptCopyString(source_reference->name, buffer, end_buffer);
+        reference_copy->return_state_name = AIScriptCopyString(
+            source_reference->return_state_name, buffer, end_buffer);
+        reference_copy->check_global_scripts =
+            source_reference->check_global_scripts;
+        reference_copy->check_level_scripts =
+            source_reference->check_level_scripts;
+        AIScriptCopyConditions(&source_reference->conditions,
+                               &reference_copy->conditions, buffer, end_buffer);
+        NuListAppendUnk006d40f0(&copy->ref_scripts, &reference_copy->list_node);
+      }
+      source_reference = (AIREFSCRIPT *)NuListGetNext(
+          &source_state->ref_scripts, &source_reference->list_node);
+    }
+  }
+  return copy;
+}
 void FUN_006a10a0(char *a, char *b);
 void FUN_006a10b0(char *a, char *b);
 
-// STUB: LEGOBATMAN 0x006a2cc0
+// FUNCTION: LEGOBATMAN 0x006a2cc0
 i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer,
                                VARIPTR *end_buffer, AISYS_s *sys) {
   AIScriptBDView *script = (AIScriptBDView *)script_;
@@ -393,7 +432,7 @@ i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer,
           }
           if (state == NULL) {
             AISTATE *copy;
-            copy = FUN_006a2a60((AISTATE *)source_state, end_buffer);
+            copy = FUN_006a2a60(buffer, (AISTATE *)source_state, end_buffer);
             if (copy != NULL) {
               NuListAppendUnk006d40f0(&script->states, &copy->list_node);
             }

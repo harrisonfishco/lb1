@@ -559,7 +559,50 @@ struct Unk4e70a0V3 {
   u32 x, y, z;
 };
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void FUN_004e5b70(char *name);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+struct Unk4e5b70Spline {
+  i16 count;
+  char pad2[6];
+  Unk4e70a0V3 *pts;
+};
+
+// Stand-in for 0x4e5b70 (lives in another file): gives the shop camera setup
+// in FUN_004e70a0 its register convention.
+static __declspec(noinline) void FUN_004e5b70(char *name) {
+  char *s = ((ShopArg *)g_unk00960894)->p;
+  if (s == 0)
+    return;
+  void *scene = *(void **)((char *)g_unk00960894 + 0x140);
+  Unk4e5b70Spline *a = (Unk4e5b70Spline *)NuSplineFind(scene, name);
+  *(Unk4e5b70Spline **)(s + 0xc90) = a;
+  scene = *(void **)((char *)g_unk00960894 + 0x140);
+  *(void **)(s + 0xc94) = NuSplineFind(scene, name);
+  scene = *(void **)((char *)g_unk00960894 + 0x140);
+  *(void **)(s + 0xc98) = NuSplineFind(scene, name);
+  Unk4e5b70Spline *c90 = *(Unk4e5b70Spline **)(s + 0xc90);
+  Unk4e5b70Spline *c94 = *(Unk4e5b70Spline **)(s + 0xc94);
+  if (c90 != 0 && c94 != 0 && *(void **)(s + 0xc98) != 0) {
+    i32 n1 = c90->count;
+    i32 n2 = c94->count;
+    i32 i;
+    nuvec_s first;
+    nuvec_s last;
+    nuvec_s d;
+    memset(s + 0x1008, 0, 0x54);
+    memset(s + 0xfc0, 0, 0x48);
+    for (i = 0; i < n1; i++)
+      ((Unk4e70a0V3 *)(s + 0xfc0))[i] =
+          (*(Unk4e5b70Spline **)(s + 0xc90))->pts[i];
+    for (i = 0; i < n2; i++)
+      ((Unk4e70a0V3 *)(s + 0x1008))[i] =
+          (*(Unk4e5b70Spline **)(s + 0xc94))->pts[i];
+    *(Unk4e70a0V3 *)&first = (*(Unk4e5b70Spline **)(s + 0xc90))->pts[0];
+    *(Unk4e70a0V3 *)&last = (*(Unk4e5b70Spline **)(s + 0xc90))->pts[n1];
+    NuVecSub(&d, &last, &first);
+    *(u16 *)(s + 0x13f4) = (u16)NuAtan2D(d.x, d.z);
+  }
+}
 u32 CRC_ProcessStringIgnoreCase(const char *str);
 i32 CutScenePlayer_GetId_0061d740(void);
 void *CutScenePlayer_Active_0061d730(void);
@@ -1941,6 +1984,9 @@ i32 FUN_004ed1e0(i32 index, i32 *out) {
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 struct Unk5d51e0Hint;
+struct Unk4e94e0Row {
+  u32 w[21];
+};
 struct ShopStickIn {
   u8 p0, p1, p2, p3, h0, h1, h2, h3, a, b;
 };
@@ -1948,10 +1994,58 @@ void GameCam_Blend(GAMECAMERA_s *cam, f32 duration, f32 curve, i32 mode);
 extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);
 extern i32 g_unk009ccce8;
 extern i32 g_unk009ccd30;
-extern "C" i32 FUN_004e94e0(char *shop, char *pos, char *grid, i32 count);
-extern "C" i32 FUN_004e9d70(char *shop, char *pos, char *grid, i32 count);
-extern "C" i32 FUN_004ea600(char *shop, char *pos, char *grid, i32 count);
-extern "C" i32 FUN_004eaf10(char *shop, char *pos, char *grid);
+// Stand-ins for 0x4e94e0, 0x4e9d70, 0x4ea600 and 0x4eaf10 (live in another
+// file): give the shop menu callback their register convention (shop in esi).
+static __declspec(noinline) i32 FUN_004e94e0(char *shop, char *pos, char *grid,
+                                             i32 count) {
+  if (0.0f < *(f32 *)(shop + 0x1328))
+    return 0;
+  i32 *ring = (i32 *)grid;
+  for (i32 i = 0; i < 6; i++)
+    ring[i] = ring[i + 1];
+  if (++ring[6] >= count)
+    ring[6] = 0;
+  *(Unk4e94e0Row *)pos = *(Unk4e94e0Row *)(shop + 0x1008);
+  *(f32 *)(shop + 0x1328) = 0.0f;
+  return 1;
+}
+static __declspec(noinline) i32 FUN_004e9d70(char *shop, char *pos, char *grid,
+                                             i32 count) {
+  if (0.0f < *(f32 *)(shop + 0x1328))
+    return 0;
+  i32 *ring = (i32 *)grid;
+  for (i32 i = 6; i > 0; i--)
+    ring[i] = ring[i - 1];
+  if (--ring[0] < 0)
+    ring[0] = count - 1;
+  *(Unk4e94e0Row *)pos = *(Unk4e94e0Row *)(shop + 0x1008);
+  *(f32 *)(shop + 0x1328) = 0.0f;
+  return 1;
+}
+static __declspec(noinline) i32 FUN_004ea600(char *shop, char *pos, char *grid,
+                                             i32 count) {
+  if (0.0f < *(f32 *)(shop + 0x1328))
+    return 0;
+  i32 *ring = (i32 *)grid;
+  for (i32 i = 0; i < 6; i++)
+    ring[i] = ring[i + 1];
+  if ((ring[6] += 6) >= count)
+    ring[6] -= count;
+  *(Unk4e94e0Row *)pos = *(Unk4e94e0Row *)(shop + 0x1008);
+  *(f32 *)(shop + 0x1328) = 0.0f;
+  return 1;
+}
+static __declspec(noinline) i32 FUN_004eaf10(char *shop, char *pos,
+                                             char *grid) {
+  if (0.0f < *(f32 *)(shop + 0x1328))
+    return 0;
+  i32 *ring = (i32 *)grid;
+  for (i32 i = 6; i > 0; i--)
+    ring[i] = ring[i - 1];
+  *(Unk4e94e0Row *)pos = *(Unk4e94e0Row *)(shop + 0x1008);
+  *(f32 *)(shop + 0x1328) = 0.0f;
+  return 1;
+}
 void FUN_004022fc(char *shop);
 void FUN_005d50f0(i16 id, f32 duration, f32 repeat);
 void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3);

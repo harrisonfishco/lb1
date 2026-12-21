@@ -206,26 +206,35 @@ void FUN_004b1c60() {
   }
 }
 
-// STUB: LEGOBATMAN 0x004b2130
-// does not compile yet: C2065: 'MenuSaveSlotsWidth' : undeclared identifier
 // from saga-pc legogame/menu.cpp
-#if 0
-void DrawSaveSlotsImpl(MENU *menu, f32 y) {
-    f32 width = MenuSaveSlotsWidth;
-    f32 step_y = MenuSaveSlotsStepY;
-    f32 x = (f32)(0.0f - (MenuSaveSlotsWidth + MenuSaveSlotsWidth) * 0.5);
-    y = (f32)(y + (f64)0.3f);
-    for (i32 slot = 0; slot < 6; ++slot) {
-        if (slot == 3) {
-            x = (f32)(0.0f - (width + width) * 0.5);
-            y = (f32)(y - (f64)0.35f);
-        }
-        DrawGameState(x, y, menu->selected_row == menu->first_row && menu->selected_column == slot, slot);
-        x += width;
-        y += step_y;
+// GLOBAL: LEGOBATMAN 0x00941064
+extern f32 MenuSaveSlotsWidth;
+// GLOBAL: LEGOBATMAN 0x009cae4c
+extern f32 MenuSaveSlotsStepY;
+void FUN_004b1d00(f32 x, f32 y, i32 highlight, i32 slot);
+
+// FUNCTION: LEGOBATMAN 0x004b2130
+static void DrawSaveSlotsImpl(MENU *menu, f32 y) {
+  f32 width = MenuSaveSlotsWidth;
+  f32 step_y = MenuSaveSlotsStepY;
+  f32 x = (f32)(0.0f - (MenuSaveSlotsWidth + MenuSaveSlotsWidth) * 0.5);
+  y = (f32)(y + (f64)0.3f);
+  for (i32 slot = 0; slot < 6; ++slot) {
+    if (slot == 3) {
+      x = (f32)(0.0f - (width + width) * 0.5);
+      y = (f32)(y - (f64)0.35f);
     }
+    FUN_004b1d00(x, y,
+                 menu->selected_row == menu->first_row &&
+                     menu->selected_column == slot,
+                 slot);
+    x += width;
+    y += step_y;
+  }
 }
-#endif
+
+// FUNCTION: LEGOBATMAN 0x004b2230
+void DrawSaveSlots(MENU *menu, f32 y) { DrawSaveSlotsImpl(menu, y); }
 
 extern "C" int memcmp(const void *a, const void *b, unsigned int n);
 void GameDrawMenuEntry(MENU *menu, char *text);

@@ -1567,37 +1567,33 @@ void MemoryManager::RenderMemory() {
   DrawText(25.0f, 135.0f, text, 1.0f, 0xff00ff00);
   f32 y = 165.0f;
   i32 poolTotal = 0;
-  i32 index = 0;
-  i32 size = 0x20;
-  i32 *count = pools;
-  do {
-    if (*count != 0) {
-      i32 bytes = *count * size;
-      sprintf(text, "Pool(%i) = %ib * %i = %i = %iK", index, size, *count,
+  for (i32 index = 0; index < 0x8b; index++) {
+    if (pools[index] != 0) {
+      i32 size = (index + 1) * 0x20;
+      i32 bytes = pools[index] * size;
+      sprintf(text, "Pool(%i) = %ib * %i = %i = %iK", index, size, pools[index],
               bytes, bytes / 1024);
       DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
-      poolTotal += bytes;
       y = y + 15.0;
+      poolTotal += bytes;
     }
-    index++;
-    size += 0x20;
-    count++;
-  } while (size < 0x1180);
+  }
   f32 fInit = (f32)initSize;
   sprintf(text, "Total In Pools = %i = %iK = %i%%", poolTotal, poolTotal / 1024,
           (i32)(poolTotal / fInit * 100.0));
   DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
+  y = y + 15.0;
   MemFreeNode *node = freeList;
   i32 freeTotal = 0;
   i32 freeCount = 0;
   i32 largest = 0;
   i32 smallest = 0;
   if (node != 0) {
-    smallest = node->size;
-    largest = smallest;
+    largest = node->size;
+    smallest = largest;
     do {
       i32 s = node->size;
-      if (largest < s) {
+      if (s > largest) {
         largest = s;
       }
       if (s < smallest) {
@@ -1608,7 +1604,7 @@ void MemoryManager::RenderMemory() {
       freeCount++;
     } while (node != 0);
   }
-  y = 15.0 + y + 15.0;
+  y = y + 15.0;
   sprintf(text, "Total In Free Memory = %i = %iK = %i%% ( %i )", freeTotal,
           freeTotal / 1024, (i32)(freeTotal / fInit * 100.0), freeCount);
   DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
@@ -2123,6 +2119,12 @@ struct Unk00592df0Obj {
 char NuFilePeekCharUnk006deb50(int file);
 unsigned char NuFileReadUnsignedChar(int file);
 
+static inline void Unk00592b00Assign(Unk00591c70Obj *dst, const char *s) {
+  memset(dst->data, 0, dst->cap);
+  dst->len = NuStrLen(s);
+  NuStrNCpy(dst->data, s, dst->len + 1);
+}
+
 // STUB: LEGOBATMAN 0x00592b00
 void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
   bool done = false;
@@ -2157,38 +2159,26 @@ void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
         c = (char)NuFileReadUnsignedChar(file);
       }
       if (c == ' ' || c == ',' || c <= 13 || c == ';') {
-        goto separator;
-      }
-      if (b->len + 1 < b->cap) {
+        if (b->len > 0) {
+          done = true;
+        } else if (c == ',') {
+          done = true;
+          continue;
+        }
+      } else if (b->len + 1 < b->cap) {
         b->data[b->len] = c;
         b->len++;
         b->data[b->len] = 0;
       }
-    check_newline:
       if (c == '\n') {
         line++;
         col = 0;
       }
-    next:;
     } while (NuFilePeekCharUnk006deb50(file) >= 0 && !done);
   }
   if (out != 0) {
-    char *s = b->data;
-    memset(out->data, 0, out->cap);
-    out->len = NuStrLen(s);
-    NuStrNCpy(out->data, s, out->len + 1);
+    Unk00592b00Assign(out, buf.data);
   }
-  return;
-separator:
-  if (b->len > 0) {
-    done = true;
-    goto check_newline;
-  }
-  if (c != ',') {
-    goto check_newline;
-  }
-  done = true;
-  goto next;
 }
 
 struct Unk00592d30Child {

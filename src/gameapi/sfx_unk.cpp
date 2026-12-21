@@ -2342,7 +2342,7 @@ static void Unk_FindGridEight(Unk676520Obj *o) {
   if (o != NULL) {
     int row, col, idx = 0;
     for (row = 0; row < 3; row++) {
-      for (col = 0; col < 3; col++, idx++) {
+      for (col = 0; col < 3; col++) {
         if (o->grid[idx] == 8) {
           o->b8d = row;
           o->b8f = row;
@@ -2352,10 +2352,15 @@ static void Unk_FindGridEight(Unk676520Obj *o) {
           o->b91 = 0xff;
           return;
         }
+        idx++;
       }
     }
   }
 }
+
+// Keeps Unk_FindGridEight alive and static until its caller (0x006789c0) is in
+// this file.
+void Unk_InlineUser_00676520(Unk676520Obj *o) { Unk_FindGridEight(o); }
 
 struct PuzzleItemView0094 {
   char pad0[0x34];
@@ -2455,36 +2460,29 @@ static void Unk_PuzzleStep(Unk676780Obj *o, i32 dir) {
   }
   signed char oldc = o->f8c;
   signed char oldb = o->f8d;
-  i32 v;
   if (g_unk00968a7c != 0) {
     if (dir == 0) {
-      v = o->f8c - 1;
-      o->f8c = v > 0 ? v : 0;
+    dec_c:
+      o->f8c = o->f8c - 1 > 0 ? o->f8c - 1 : 0;
     } else if (dir == 1) {
-      v = o->f8c + 1;
-      o->f8c = v < 2 ? v : 2;
+      o->f8c = o->f8c + 1 < 2 ? o->f8c + 1 : 2;
     } else if (dir == 2) {
-      v = o->f8d - 1;
-      o->f8d = v > 0 ? v : 0;
+      goto dec_d;
     } else if (dir == 3) {
-      v = o->f8d + 1;
-      o->f8d = v < 2 ? v : 2;
+      o->f8d = o->f8d + 1 < 2 ? o->f8d + 1 : 2;
     } else {
       return;
     }
   } else {
     if (dir == 0) {
-      v = o->f8c + 1;
-      o->f8c = v < 2 ? v : 2;
+      o->f8c = o->f8c + 1 < 2 ? o->f8c + 1 : 2;
     } else if (dir == 1) {
-      v = o->f8c - 1;
-      o->f8c = v > 0 ? v : 0;
+      goto dec_c;
     } else if (dir == 2) {
-      v = o->f8d + 1;
-      o->f8d = v < 2 ? v : 2;
+      o->f8d = o->f8d + 1 < 2 ? o->f8d + 1 : 2;
     } else if (dir == 3) {
-      v = o->f8d - 1;
-      o->f8d = v > 0 ? v : 0;
+    dec_d:
+      o->f8d = o->f8d - 1 > 0 ? o->f8d - 1 : 0;
     } else {
       return;
     }
@@ -2644,9 +2642,8 @@ extern i32 g_unk00968a7c;
 // Steps the puzzle `obj` is using (its part at +0x9bc): moves the cursor with
 // the pad, then slides the picked piece / plays the solve animation.
 // STUB: LEGOBATMAN 0x00676a00
-void FUN_00676a00(char *obj) {
+static void FUN_00676a00(char *obj, char *part) {
   nuvec_s delta;
-  char *part = SF_AT(obj, 0x9bc, char *);
   char *pad;
   i32 left, right, up, down;
   u32 flags;
@@ -2902,7 +2899,7 @@ void FUN_00676fc0(char *obj, i32 hold) {
         SF_AT(part, 0x50, f32) = g_unk00968a74;
       }
     } else if (hold == 0 && b == 0 && a == 0) {
-      FUN_00676a00(obj);
+      FUN_00676a00(obj, part);
     } else {
       u16 flags = SF_AT(part, 0x54, u16);
       switch ((flags >> 6) & 0xf) {

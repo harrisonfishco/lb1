@@ -54,14 +54,13 @@ extern const f32 g_unk008510a4;
 
 extern u8 g_unk009a2330[];
 
-// STUB: LEGOBATMAN 0x007021e0
-static i32 FUN_007021e0(const void *data, i32 len) {
-  i32 hash = len;
-  if (len <= 0 || data == 0)
+// FUNCTION: LEGOBATMAN 0x007021e0
+static i32 FUN_007021e0(i32 n, const i16 *p) {
+  i32 hash = n;
+  if (n <= 0 || p == 0)
     return 0;
-  i32 rem = len & 3;
-  i32 n = len >> 2;
-  const i16 *p = (const i16 *)data;
+  i32 rem = n & 3;
+  n >>= 2;
   for (; n > 0; n--) {
     hash += p[0];
     hash ^= (p[1] ^ (hash << 5)) << 11;
@@ -109,9 +108,9 @@ struct Unk7022b0Table {
   i32 FUN_007022b0(const char *name, i32 value);
 };
 
-// STUB: LEGOBATMAN 0x007022b0
+// FUNCTION: LEGOBATMAN 0x007022b0
 i32 Unk7022b0Table::FUN_007022b0(const char *name, i32 value) {
-  i32 h = FUN_007021e0(name, NuStrLen(name));
+  i32 h = FUN_007021e0(NuStrLen(name), (const i16 *)name);
   Unk7022b0Entry *end = e + 256;
   Unk7022b0Entry *p;
   for (p = e; p < end; p++) {
@@ -574,10 +573,23 @@ struct Unk703f10Obj {
 };
 extern Unk703f10Obj *g_adf710;
 extern f32 g_adf700, g_adf704, g_adf708;
-extern f32 g_29f1b40, g_29f1b44, g_29f1b48;
+extern V3_703f g_29f1b40;
 i32 FUN_00703d20(void *obj, V3_703f *v, V3_703f *out, V3_703f *axes);
-void FUN_006fd220(V3_703f *a0, V3_703f *a1, V3_703f *a2, V3_703f *a3,
+extern V3_703f g_29f1b4c[6];
+void FUN_006eaf90(V3_703f *a0, V3_703f *a1, V3_703f *a2, V3_703f *a3,
                   V3_703f *a4, V3_703f *a5);
+// Stand-in for 0x006fd220 (lives in numainfilter_gen_unk.cpp): gives
+// FUN_00703f10 its register convention.
+static void SetGlobalsAndCall(V3_703f *a0, V3_703f *a3, V3_703f *a1,
+                              V3_703f *a4, V3_703f *a2, V3_703f *a5) {
+  g_29f1b4c[0] = *a0;
+  g_29f1b4c[1] = *a1;
+  g_29f1b4c[2] = *a2;
+  g_29f1b4c[3] = *a3;
+  g_29f1b4c[4] = *a4;
+  g_29f1b4c[5] = *a5;
+  FUN_006eaf90(a0, a1, a2, a3, a4, a5);
+}
 void NuRndrSetAmbientLightPS(V3_703f *colour);
 
 struct Unk7038b0View {
@@ -767,18 +779,16 @@ i32 FUN_00703d20(void *obj, V3_703f *pv, V3_703f *pout, V3_703f *paxes) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x00703f10
+// FUNCTION: LEGOBATMAN 0x00703f10
 void FUN_00703f10(char *a) {
   if (g_adf710 != 0 && g_adf710->f20c != 0) {
-    V3_703f v[6];
-    FUN_00703d20(g_adf710->f20c, &v[0], &v[1], (V3_703f *)(a + 0x30));
-    v[2].x = g_adf700;
-    v[2].y = g_adf704;
-    v[2].z = g_adf708;
-    FUN_006fd220(&v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
-    g_29f1b40 = v[2].x;
-    g_29f1b44 = v[2].y;
-    g_29f1b48 = v[2].z;
-    NuRndrSetAmbientLightPS(&v[2]);
+    V3_703f v[7];
+    FUN_00703d20(g_adf710->f20c, (V3_703f *)(a + 0x30), &v[4], &v[1]);
+    v[0].x = g_adf700;
+    v[0].y = g_adf704;
+    v[0].z = g_adf708;
+    SetGlobalsAndCall(&v[1], &v[4], &v[2], &v[5], &v[3], &v[6]);
+    g_29f1b40 = v[0];
+    NuRndrSetAmbientLightPS(&v[0]);
   }
 }

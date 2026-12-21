@@ -44,22 +44,22 @@ char *FindGameObjectByOwner(char *a, char *skip, i32 c);
 i32 FUN_005a7b30(char *obj);
 
 // STUB: LEGOBATMAN 0x004098e0
-i32 FUN_004098e0(char **o) {
+static i32 FUN_004098e0(char **o) {
   u32 t = *((u8 *)o + 6);
-  char *p;
+  char *p = (char *)o;
   if (t == g_unk00960048) {
     u16 w = *(u16 *)(*o + 0x94);
     if ((w & 0x80) && !(w & 2))
       return 1;
   } else if (t == obstacle_gizmotype_id) {
-    p = *o;
+    p = *(char **)p;
     if ((p[0xc8] & 1) && *(i32 *)(*(char **)(p + 0x34) + 0x18) != 2)
       return 1;
   } else if (t == spinner_gizmotype_id) {
     if ((u8)(*o)[0x89] == 0xff)
       return 1;
   } else if (t == force_gizmotype_id) {
-    p = *o;
+    p = *(char **)p;
     if ((p[0xa0] & 1) && *(i32 *)(p + 0x38) == 0 && *(i32 *)(p + 0x3c) == 0)
       return 1;
   } else if (t == grapple_gizmotype_id) {

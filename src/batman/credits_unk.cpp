@@ -182,7 +182,7 @@ void Unk_004a6260(i32 a, i32 b);
 // STUB: LEGOBATMAN 0x004a6580
 void FUN_004a6580(i32 model1, i32 model2, i32 area) {
   i32 idx;
-  u32 flags = 0;
+  u32 flags;
   i32 i;
   i32 models[2];
   Unk4a64e0Entry tmp[0x30];
@@ -191,6 +191,8 @@ void FUN_004a6580(i32 model1, i32 model2, i32 area) {
       (((Unk4a6580Area *)g_unk00960894->area)->flags & 0x40) != 0 &&
       g_unk009c90a4 != 0)
     flags = g_unk0093f4f8[g_unk0093f550].f0;
+  else
+    flags = 0;
   g_unk009ca950 = 0;
   g_unk009ca014 = 0;
   g_unk009ca158 = 0;

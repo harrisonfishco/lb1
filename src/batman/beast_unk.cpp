@@ -96,7 +96,37 @@ struct Unk4cdef0Obj {
 };
 f32 NuVecDistSqr(void *a, void *b, void *d);
 void FUN_004cdb70(Unk4cdef0Obj *o, void *p);
-void FUN_004bd3b0();
+struct SfxView {
+  char pad0[0x80];
+  f32 pos[3];
+  char pad8c[0x98c - 0x8c];
+  f32 f98c;
+  f32 f990;
+  char pad994[0x998 - 0x994];
+  f32 f998;
+  char pad99c[0x9d0 - 0x99c];
+  i16 s9d0;
+  char pad9d2[0x9db - 0x9d2];
+  u8 b9db;
+  char pad9dc[0x162c - 0x9dc];
+  i16 s162c;
+};
+extern f32 g_942e40;
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void FUN_005a2f40(GameObject_s *object);
+
+// Stand-in for 0x004bd3b0 (lives in jumping_unk.cpp): gives FUN_004cdef0 its
+// register convention.
+static void Jump_StartSfx(SfxView *o) {
+  i16 anim = o->s162c;
+  o->b9db = 0x2a;
+  o->s9d0 = anim;
+  o->f998 = g_942e40;
+  o->f98c = g_942e40;
+  o->f990 = o->f98c;
+  GameAudio_PlaySfx(0xbb, (nuvec_s *)o->pos, 0, 0);
+  FUN_005a2f40((GameObject_s *)o);
+}
 
 struct Unk4cd9a0Obj {
   char pad0[0x80];
@@ -135,8 +165,8 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
 void ObjHitObj(void *a, void *b, i32 c, i32 d, i32 e, i32 f);
 
-// STUB: LEGOBATMAN 0x004cd9a0
-void FUN_004cd9a0(Unk4cd9a0Obj *obj) {
+// FUNCTION: LEGOBATMAN 0x004cd9a0
+static void FUN_004cd9a0(Unk4cd9a0Obj *obj) {
   if (obj->b15c7 > 1) {
     if (obj->f1158 != 0 && obj->b24c == 0xff) {
       u8 mask = 0x80;
@@ -144,10 +174,9 @@ void FUN_004cd9a0(Unk4cd9a0Obj *obj) {
         Unk4cd9a0Obj *p = Player[i];
         if (p != 0 && (p->f1fc & mask) && p->f1158 != 0 &&
             (p->f1f0 & obj->f1e8) != 0) {
-          if (0.0f < obj->f154c) {
-            continue;
+          if (obj->f154c <= 0.0f) {
+            ObjHitObj(p, obj, 1, 1, 0, 1);
           }
-          ObjHitObj(p, obj, 1, 1, 0, 1);
         }
       }
     }
@@ -168,7 +197,11 @@ void FUN_004cd9a0(Unk4cd9a0Obj *obj) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004cdef0
+// Keeps FUN_004cd9a0 alive and static until its caller (0x4d7ae0) is in this
+// file.
+void Unk_InlineUser_004cd9a0(Unk4cd9a0Obj *obj) { FUN_004cd9a0(obj); }
+
+// FUNCTION: LEGOBATMAN 0x004cdef0
 void FUN_004cdef0(Unk4cdef0Obj *obj, u32 *pos, f32 range) {
   if (pos != 0) {
     if (obj->b9db != 0x40) {
@@ -185,7 +218,7 @@ void FUN_004cdef0(Unk4cdef0Obj *obj, u32 *pos, f32 range) {
     f32 d = NuVecDistSqr(obj->v80, obj->v94c, 0);
     if (d > range * 1.5 && obj->f98c > 3.0f) {
       obj->b9db = 0xff;
-      FUN_004bd3b0();
+      Jump_StartSfx((SfxView *)obj);
     }
   }
 }
@@ -294,7 +327,98 @@ void FUN_0040207c(GameObject_s *obj);
 
 struct Unk4cfe00Info;
 i32 Unk005cfd70(char *obj);
-i32 FUN_004cab90(void);
+struct MvActInfo004cab90 {
+  u32 f0;
+  u32 flags;
+};
+// GLOBAL: LEGOBATMAN 0x00a94780
+extern MvActInfo004cab90 *APIActionInfo;
+i32 GetAnimBlendMode(void);
+
+struct MvAnim004cab90 {
+  char pad0[0x39];
+  u8 b39;
+  char pad3a[0x40 - 0x3a];
+  i16 cur40;
+  i16 req42;
+  char pad44[0x1218 - 0x44];
+  f32 f1218;
+  f32 f121c;
+  char pad1220[0x1300 - 0x1220];
+  i16 s1300;
+  i16 s1302;
+};
+
+// Stand-in for 0x004cab90 (lives in move_unk.cpp): gives FUN_004cfbb0 its
+// register convention.
+static void FUN_004cab90(MvAnim004cab90 *o) {
+  if (GetAnimBlendMode() == 1) {
+    return;
+  }
+  i16 none = -1;
+  i16 b = o->s1302;
+  if (b == none && o->req42 != o->cur40) {
+    i16 req = o->req42;
+    i16 cur = o->cur40;
+    u32 rf = APIActionInfo[req].flags;
+    if (((rf & 7) != 0 || req == 1 || req == 0x19) &&
+        (APIActionInfo[cur].flags & 7) != 0 && (rf & 4) == 0) {
+      i16 pend = o->s1300;
+      if (pend != none) {
+        f32 t = o->f1218 - FRAMETIME;
+        o->f1218 = t;
+        if (t > 0.0f) {
+          o->req42 = pend;
+        } else {
+          o->s1300 = none;
+        }
+      } else {
+        o->f1218 = 0.1f;
+        if (o->b39 == 0) {
+          if (cur == 3 && (req == 0 || req == 4 || req == 1)) {
+            o->req42 = cur;
+            o->s1300 = cur;
+          } else if (cur == 0x17 &&
+                     (req == 0x40 || req == 0x3f || req == 0x19)) {
+            o->req42 = cur;
+            o->s1300 = cur;
+          }
+        }
+      }
+    } else {
+      o->f1218 = 0.1f;
+      o->s1300 = none;
+    }
+  } else {
+    o->f1218 = 0.1f;
+    o->s1300 = none;
+  }
+  if (o->s1300 == none && o->req42 != o->cur40) {
+    i16 req = o->req42;
+    i16 cur = o->cur40;
+    u32 rf = APIActionInfo[req].flags;
+    if ((rf & 7) != 0 && (cur == 1 || cur == 0x19) && (rf & 4) == 0) {
+      if (b != none) {
+        f32 t = o->f121c - FRAMETIME;
+        o->f121c = t;
+        if (t > 0.0f) {
+          o->req42 = b;
+        } else {
+          o->f121c = -1.0f;
+        }
+      } else {
+        o->f1218 = 0.1f;
+        if (o->b39 == 0 && (cur == 1 || cur == 0x19) && (rf & 3) != 0) {
+          o->req42 = cur;
+          o->s1302 = cur;
+        }
+      }
+      return;
+    }
+  }
+  o->s1302 = none;
+  o->f121c = 0.1f;
+}
 struct Unk4cfbb0Sub {
   char pad0[0x14];
   i32 f14;
@@ -304,7 +428,7 @@ struct Unk4cfbb0Res {
   Unk4cfbb0Sub *p;
 };
 
-// STUB: LEGOBATMAN 0x004cfbb0
+// FUNCTION: LEGOBATMAN 0x004cfbb0
 void FUN_004cfbb0(GameObject_s *obj) {
   if ((CInfo[obj->b9db].flags & 0x10) != 0) {
     obj->requested_anim = obj->s9d0;
@@ -318,7 +442,7 @@ void FUN_004cfbb0(GameObject_s *obj) {
   ((MoveUnk4cc9f0Obj *)obj)->Update();
   if (Unk005cfd70((char *)obj) != 0) {
     obj->requested_anim = 5;
-    FUN_004cab90();
+    FUN_004cab90((MvAnim004cab90 *)obj);
   } else {
     if (obj->requested_anim != 5) {
       Unk4cfe00Info *info = *(Unk4cfe00Info **)((char *)obj + 0x112c);
@@ -326,7 +450,7 @@ void FUN_004cfbb0(GameObject_s *obj) {
         Beast_ChooseAnim((BeastView *)obj);
       }
     }
-    FUN_004cab90();
+    FUN_004cab90((MvAnim004cab90 *)obj);
   }
 }
 
@@ -456,7 +580,23 @@ extern const f64 g_unk00852290;
 // GLOBAL: LEGOBATMAN 0x00851088
 extern const f64 g_unk00851088;
 f32 NuSinApprox(i32 angle);
-i32 IsAFallAnim(i32 animation);
+// Stand-in for 0x004b8660 (lives in jumping_unk.cpp): gives FUN_004cffa0 its
+// register convention.
+static i32 IsAFallAnim(i32 animation) {
+  if (animation == 5) {
+    return 1;
+  }
+  if (animation == 40) {
+    return 1;
+  }
+  if (animation == 75) {
+    return 1;
+  }
+  if (animation == 76) {
+    return 1;
+  }
+  return animation == 116;
+}
 f32 SeekValF(f32 current, f32 target, f32 rate);
 i32 FUN_0050d6a0(void);
 f32 FUN_004b8690(void *obj);

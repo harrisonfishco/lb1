@@ -543,14 +543,14 @@ float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 // STUB: LEGOBATMAN 0x0063b970
 static Unk0063b970Elem2 *FUN_0063b970(Unk0063b970Obj *obj, Unk0063b970Ctx *ctx,
                                       i32 mode, i32 id) {
-  Unk0063b970Elem2 *result = NULL;
   if (ctx->sys == NULL || obj == NULL)
     return NULL;
+  nuvec_s vec = obj->pos;
   f32 hi = obj->f1a0;
   f32 lo = obj->f194;
-  nuvec_s vec = obj->pos;
   f32 best = 1000000.0f;
   Unk0063b970Elem2 *e = ctx->sys->elems;
+  Unk0063b970Elem2 *result = NULL;
   for (i32 i = 0; i < ctx->sys->count; i++, e++) {
     if (id != -1 && id != e->h72 && id != 2)
       continue;
@@ -578,7 +578,7 @@ static Unk0063b970Elem2 *FUN_0063b970(Unk0063b970Obj *obj, Unk0063b970Ctx *ctx,
       r = obj->f1dc + e->f6c;
       f32 dist = NuVecXZDistSqr(&e->pos, &vec, NULL);
       f32 r2 = r * r;
-      if (r2 > dist && best > dist) {
+      if (dist < r2 && best > dist) {
         best = dist;
         result = e;
       }

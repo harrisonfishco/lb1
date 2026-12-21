@@ -767,7 +767,7 @@ void FUN_0061ce10(void *p);
 
 // STUB: LEGOBATMAN 0x005a5330
 void FUN_005a5330(i32 a, i32 b) {
-  if (WORLD->f12c != g_unk00aca8a8 && 0.0f < g_unk00a97d4c) {
+  if (WORLD->f12c != g_unk00aca8a8 && g_unk00a97d4c > 0.0f) {
     NuRndrBeginScene(1);
     f32 f;
     if ((g_unk00acb71c && (g_unk00acb71c->flags & 0x4000)) ||
@@ -778,10 +778,11 @@ void FUN_005a5330(i32 a, i32 b) {
       f = g_unk0085ce5c;
     if (b)
       f = (f * g_unk00851380 - g_unk00851018) / g_unk008513f0;
-    if (g_unk00851b14 > f)
+    if (g_unk00851b14 > f) {
       f = g_unk00851b14;
-    i32 s = FUN_0073c990(g_unk00a97d4c * g_unk00851418);
-    i32 h = FUN_0073c990(NuSinApprox(s) * (f * g_unk00869e70));
+    }
+    i32 s = (i32)(g_unk00a97d4c * g_unk00851418);
+    i32 h = (i32)(NuSinApprox(s) * (f * g_unk00869e70));
     FUN_0071af80(-10, -10, 0x2814, h + 10, 0x80ffffff, g_unk00a97ce8);
     FUN_0071af80(-10, 0xe20 - h, 0x2814, h + 10, 0x80ffffff, g_unk00a97ce8);
     if (g_unk00acb71c)

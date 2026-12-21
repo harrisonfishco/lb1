@@ -1070,8 +1070,8 @@ void AddPickups(i32 a, i32 b, i32 c, i32 d, nuvec_s *pos, nuvec_s *dir, f32 e,
 
 // STUB: LEGOBATMAN 0x00420770
 static __declspec(noinline) i32 FUN_00420770(i32 idx, char *obj, f32 *p) {
-  i32 ebp = 0;
   u32 flags = ClimbTypes[idx].flags;
+  i32 ebp = 0;
   if (flags & 0x80000) {
     if (FUN_006370f0(obj + 0x5c, obj) == 0)
       ebp = 1;
@@ -1091,14 +1091,14 @@ static __declspec(noinline) i32 FUN_00420770(i32 idx, char *obj, f32 *p) {
         goto cont;
     }
     if (!(flags & 0x8000))
-      return 0;
-    if (*(u8 *)(obj + 0x24c) != 0xff && !(0.0f < p[1]))
-      return 0;
+      goto fail;
+    if (*(u8 *)(obj + 0x24c) != 0xff && !(p[1] > 0.0f))
+      goto fail;
   }
 cont:
   if (*(u8 *)(obj + 0x24f) == 6 &&
       (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) & 0x4000000))
-    return 0;
+    goto fail;
   FUN_0043eab0(obj, 1, 0.0f);
   if ((*(u8 *)(obj + 0x1fc) & 0x80) && BonusWinner == -1) {
     u32 t = FUN_0048df00(obj, 1);
@@ -1107,6 +1107,8 @@ cont:
   }
   KillPlayer(obj, 2, 1, 0);
   return 1;
+fail:
+  return 0;
 }
 
 // GLOBAL: LEGOBATMAN 0x00960578
@@ -1626,7 +1628,6 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
         Unk424a20Mtx *rotation = 0;
         Unk424a20Mtx rot;
         Unk424a20Mtx out;
-        i32 pulse = 0;
         f32 period;
         if (qflags & 1) {
           translation = (nuvec_s *)(q + 4);
@@ -1637,6 +1638,7 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
         }
         char *p = At<char *>(n, 8);
         f32 age = At<f32>(n, 0x20);
+        i32 pulse = 0;
         i32 go = 0;
         if (At<i16>(p, 0xc8) == 0x57) {
           if (age < 1.0f) {

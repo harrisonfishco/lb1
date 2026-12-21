@@ -6014,7 +6014,7 @@ i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
   TerI->compare_epsilon = 0.00001f;
   ScanTerrain(1, terrain_mask, scan_flags != 0 ? 0x40 : 0);
   TerI->position.y *= TerI->inverse_object_scale;
-  TerI->movement.y = TerI->movement.y * TerI->inverse_object_scale;
+  TerI->movement.y *= TerI->inverse_object_scale;
   DerotateMovementVector();
   HitTerrain();
   if (TerI->hit_type != 0) {

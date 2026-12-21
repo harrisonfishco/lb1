@@ -1679,28 +1679,59 @@ extern i32 dat_029f1be4;
 extern i32 dat_029f1be8;
 extern i32 dat_029f1bfc;
 
-void FUN_00588e50(char *a, char *b, char *c, char *d, char *e, char *f);
+struct V3 {
+  f32 x, y, z;
+};
+void FUN_006eaf90(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5);
+void FUN_006eb080(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5);
+extern V3 g_unk029f1b4c, g_unk029f1b58, g_unk029f1b64, g_unk029f1b70,
+    g_unk029f1b7c, g_unk029f1b88;
+extern V3 g_unk029f1b94, g_unk029f1ba0, g_unk029f1bac, g_unk029f1bb8,
+    g_unk029f1bc4, g_unk029f1bd0;
+
+// Stand-in for 0x588e50 (lives in another file): gives FUN_0058c4b0 its
+// register convention.
+static void FUN_00588e50(V3 *q0, V3 *q1, V3 *q2, V3 *q3, V3 *q4, V3 *q5) {
+  g_unk029f1b94 = *q0;
+  g_unk029f1ba0 = *q2;
+  g_unk029f1bac = *q4;
+  g_unk029f1bb8 = *q1;
+  g_unk029f1bc4 = *q3;
+  g_unk029f1bd0 = *q5;
+  FUN_006eb080(q0, q1, q2, q3, q4, q5);
+}
+
+// Stand-in for 0x588d90 (lives in another file): gives FUN_0058c440 its
+// register convention.
+static void FUN_00588d90(V3 *q0, V3 *q1, V3 *q2, V3 *q3, V3 *q4, V3 *q5) {
+  g_unk029f1b4c = *q0;
+  g_unk029f1b58 = *q2;
+  g_unk029f1b64 = *q4;
+  g_unk029f1b70 = *q1;
+  g_unk029f1b7c = *q3;
+  g_unk029f1b88 = *q5;
+  FUN_006eaf90(q0, q1, q2, q3, q4, q5);
+}
 
 extern "C" i32 dat_029f1b40;
 extern "C" i32 dat_029f1b44;
 extern "C" i32 dat_029f1b48;
 i32 NuRndrSetAmbientLightPS(const void *colour);
-void FUN_00588d90(char *a, char *b, char *c, char *d, char *e, char *f);
-
-// STUB: LEGOBATMAN 0x0058c440
+// FUNCTION: LEGOBATMAN 0x0058c440
 void FUN_0058c440(char *obj) {
-  FUN_00588d90(obj + 0xd4, obj + 0xbc, obj + 0xc8, obj + 0xec, obj + 0xe0,
-               obj + 0xb0);
-  dat_029f1b40 = *(i32 *)(obj + 0xf8);
-  dat_029f1b44 = *(i32 *)(obj + 0xfc);
-  dat_029f1b48 = *(i32 *)(obj + 0x100);
-  NuRndrSetAmbientLightPS(obj + 0xf8);
+  FUN_00588d90((V3 *)(obj + 0xd4), (V3 *)(obj + 0xb0), (V3 *)(obj + 0xe0),
+               (V3 *)(obj + 0xbc), (V3 *)(obj + 0xec), (V3 *)(obj + 0xc8));
+  i32 *amb = (i32 *)(obj + 0xf8);
+  dat_029f1b40 = amb[0];
+  dat_029f1b44 = amb[1];
+  dat_029f1b48 = amb[2];
+  NuRndrSetAmbientLightPS(amb);
 }
 
-// STUB: LEGOBATMAN 0x0058c4b0
+// FUNCTION: LEGOBATMAN 0x0058c4b0
 void FUN_0058c4b0(char *obj) {
-  FUN_00588e50(obj + 0xd4, obj + 0xbc, obj + 0xc8, obj + 0xec, obj + 0xe0,
-               obj + 0xb0);
+  FUN_00588e50((V3 *)(obj + 0xd4), (V3 *)(obj + 0xb0), (V3 *)(obj + 0xe0),
+               (V3 *)(obj + 0xbc), (V3 *)(obj + 0xec), (V3 *)(obj + 0xc8));
 }
 
 // STUB: LEGOBATMAN 0x0058c4f0
@@ -2333,46 +2364,71 @@ void RtlApplyModifiersToChainPrivate(RTL_LIGHT *light) {
 
 extern f32 g_unk00a37484;
 extern i32 rtl_light_mask;
-void FUN_0058e330(f32 v);
 struct RtlUpdItem {
-  char pad0[0x58];
+  char pad0[0x18];
+  f32 f18[3];
+  f32 f24[3];
+  f32 f30[3];
+  char pad3c[0x44 - 0x3c];
+  f32 f44, f48, f4c, f50, f54;
   u8 f58;
-  char pad1[0x7a - 0x59];
+  char pad1[0x79 - 0x59];
+  u8 f79;
   u8 f7a;
   char pad2[0x81 - 0x7b];
   char f81;
   char pad3[0x8c - 0x82];
 };
+f32 NuRandFloat(void);
+// Stand-in for 0x58e330 (lives in another file): gives FUN_0058e6f0 its
+// register convention (item in esi).
+static __declspec(noinline) void FUN_0058e330(RtlUpdItem *it, f32 v) {
+  if (it->f79 == 0xff && it->f7a == 0xff)
+    it->f58 = 0;
+  if (it->f54 > 0.0f) {
+    it->f54 -= v;
+    it->f18[0] = it->f30[0];
+    it->f18[1] = it->f30[1];
+    it->f18[2] = it->f30[2];
+    if (it->f54 <= 0.0f)
+      it->f54 = it->f48 * NuRandFloat() + it->f44;
+  } else {
+    it->f54 += v;
+    it->f18[0] = it->f24[0];
+    it->f18[1] = it->f24[1];
+    it->f18[2] = it->f24[2];
+    if (it->f54 >= 0.0f)
+      it->f54 = -it->f4c - NuRandFloat() * it->f50;
+  }
+}
 struct RtlUpdView {
   char pad0[4];
   RtlUpdItem items[0x80];
 };
 
-// STUB: LEGOBATMAN 0x0058e6f0
+// FUNCTION: LEGOBATMAN 0x0058e6f0
 void FUN_0058e6f0(RtlUpdView *view, f32 v) {
   g_unk00a37484 = v;
   if (rtl_dynamic_pool != 0 && g_unk_0095e230 != 0) {
     NULNKHDR *n = NuLstGetNext(rtl_dynamic_pool, NULL);
     while (n != NULL) {
-      FUN_0058e330(v);
+      FUN_0058e330((RtlUpdItem *)n, v);
       n = NuLstGetNext(rtl_dynamic_pool, n);
     }
   }
   if (view != NULL) {
     RtlUpdItem *it = view->items;
-    i32 i = 0;
-    do {
+    i32 i;
+    for (i = 0; i < 0x80; i++, it++) {
       if (it->f58 == 0)
         break;
       if (it->f7a == 0xff) {
         char m = it->f81;
         if (m == 0 || rtl_light_mask == 0 || (rtl_light_mask & m) != 0) {
-          FUN_0058e330(v);
+          FUN_0058e330(it, v);
         }
       }
-      i++;
-      it++;
-    } while (i < 0x80);
+    }
   }
 }
 
@@ -2404,25 +2460,30 @@ RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos) {
   if (base == NULL)
     return NULL;
   i32 mask = rtl_light_mask;
-  RtlLightView *lights = (RtlLightView *)(base + 0x4604);
-  RtlLightView *l = lights;
-  for (i32 i = 0; i < 32; i++, l++) {
+  RtlLightView *l = (RtlLightView *)(base + 0x4604);
+  u32 i = 0;
+  do {
     if (l->mask != 0 && mask != 0 && (mask & l->mask) == 0)
-      continue;
+      goto next;
     if (l->type == 0 || l->type >= 2)
-      continue;
-    f32 dy = pos->y - l->y;
-    f32 dx = pos->x - l->x;
-    f32 dz = pos->z - l->z;
-    f32 d = dx * dx + dy * dy + dz * dz;
-    if (!(d < l->radius * l->radius))
-      continue;
-    if (best == -1 || l->radius > lights[best].radius)
-      best = i;
-  }
+      goto next;
+    {
+      f32 d = (pos->x - l->x) * (pos->x - l->x) +
+              (pos->y - l->y) * (pos->y - l->y) +
+              (pos->z - l->z) * (pos->z - l->z);
+      if (!(d < l->radius * l->radius))
+        goto next;
+      if (best == -1 ||
+          l->radius > ((RtlLightView *)(base + 0x4604))[best].radius)
+        best = i;
+    }
+  next:
+    i++;
+    l++;
+  } while (i < 32);
   if (best == -1)
     return NULL;
-  return &lights[best];
+  return &((RtlLightView *)(base + 0x4604))[best];
 }
 
 // FUNCTION: LEGOBATMAN 0x0058e8d0
@@ -2671,9 +2732,6 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
 extern f32 g_unk0095e224;
 extern "C" void FUN_006878f0(f32 *m, f32 *rot);
 
-struct V3 {
-  f32 x, y, z;
-};
 // STUB: LEGOBATMAN 0x0058f250
 void __stdcall FUN_0058f250(f32 *m, f32 *p) {
   V3 pos = *(V3 *)p;

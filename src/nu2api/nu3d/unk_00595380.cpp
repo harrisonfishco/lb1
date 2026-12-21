@@ -94,37 +94,96 @@ struct Unk595670Dev {
 struct Unk595670Rel {
   Unk595520Vtbl *vt;
 };
-i32 FUN_005955b0(i32 a, i32 fmt, i32 b, i32 c, void *out, void *p1, void *p2,
-                 void *src);
+struct Unk5955b0TexVtbl {
+  void *f0;
+  void *f4;
+  void(__stdcall *release)(void *);
+  char pad0c[0x4c - 0xc];
+  i32(__stdcall *lock)(void *tex, i32 level, void *rect, void *area, i32 flags);
+  i32(__stdcall *unlock)(void *tex, i32 level);
+};
+struct Unk5955b0Tex {
+  Unk5955b0TexVtbl *vt;
+};
+struct Unk5955b0Lock {
+  i32 pitch;
+  void *bits;
+};
+
+// Stand-in for 0x005955b0 (lives in another file): gives FUN_00595670 its
+// register convention.
+static i32 FUN_005955b0(Unk595670Dev *dev, i32 w, i32 h, i32 usage, i32 fmt,
+                        i32 pool, i32 c, Unk5955b0Tex **out, void **p1, i32 *p2,
+                        i32 *src) {
+  Unk5955b0Tex *tex = 0;
+  if (dev->vt->CreateTexture(dev, w, h, 1, usage, fmt, pool, (void **)&tex, 0) <
+      0) {
+    if (tex != 0)
+      tex->vt->release(tex);
+    return 0;
+  }
+  Unk5955b0Lock r;
+  *out = tex;
+  *src = w * h * c;
+  if (p1 != 0 && p2 != 0) {
+    if (tex->vt->lock(tex, 0, &r, 0, 0) < 0)
+      return 0;
+    *p2 = r.pitch;
+    *p1 = r.bits;
+    tex->vt->unlock(tex, 0);
+  }
+  return 1;
+}
+
+struct Unk595670Surf {
+  u32 src[4];
+  u32 slot[4];
+};
+struct Unk595670EntE {
+  i32 present;
+  i32 p1;
+  i32 p2;
+};
+struct Unk595670Ent {
+  Unk595670EntE e[4];
+};
 
 // STUB: LEGOBATMAN 0x00595670
 i32 FUN_00595670(Unk595670Dev *dev, char *obj, u8 flag) {
-  i32 i;
-  i32 w, h;
   Unk595670Rel *tex;
+  i32 w, h;
+  i32 i;
   if (flag == 0) {
     for (i = 0; i < *(i32 *)(obj + 0x40); i++) {
-      u32 *slot = (u32 *)(obj + 0x10 + i * 0x20);
-      char *ent = obj + 0x58 + i * 0x30;
-      u32 *src = (u32 *)(obj + i * 0x20);
-      slot[0] = 0;
-      slot[2] = 0;
-      slot[1] = 0;
-      slot[3] = 0;
-      if (*(i32 *)(ent + 0) != 0 &&
-          FUN_005955b0(0, 0x32, 2, 1, &slot[0], ent + 4, ent + 8, &src[0]) == 0)
+      Unk595670Surf *sf = &((Unk595670Surf *)obj)[i];
+      Unk595670Ent *ent = &((Unk595670Ent *)(obj + 0x58))[i];
+      sf->slot[0] = 0;
+      sf->slot[2] = 0;
+      sf->slot[1] = 0;
+      sf->slot[3] = 0;
+      if (ent->e[0].present != 0 &&
+          FUN_005955b0(dev, *(i32 *)(obj + 0x44), *(i32 *)(obj + 0x48), 0, 0x32,
+                       2, 1, (Unk5955b0Tex **)&sf->slot[0],
+                       (void **)&ent->e[0].p1, &ent->e[0].p2,
+                       (i32 *)&sf->src[0]) == 0)
         goto fail;
-      if (*(i32 *)(ent + 0xc) != 0 &&
-          FUN_005955b0(0, 0x32, 2, 1, &slot[1], ent + 0x10, ent + 0x14,
-                       &src[1]) == 0)
+      if (ent->e[1].present != 0 &&
+          FUN_005955b0(dev, *(i32 *)(obj + 0x4c), *(i32 *)(obj + 0x50), 0, 0x32,
+                       2, 1, (Unk5955b0Tex **)&sf->slot[1],
+                       (void **)&ent->e[1].p1, &ent->e[1].p2,
+                       (i32 *)&sf->src[1]) == 0)
         goto fail;
-      if (*(i32 *)(ent + 0x18) != 0 &&
-          FUN_005955b0(0, 0x32, 2, 1, &slot[2], ent + 0x1c, ent + 0x20,
-                       &src[2]) == 0)
+      if (ent->e[2].present != 0 &&
+          FUN_005955b0(dev, *(i32 *)(obj + 0x4c), *(i32 *)(obj + 0x50), 0, 0x32,
+                       2, 1, (Unk5955b0Tex **)&sf->slot[2],
+                       (void **)&ent->e[2].p1, &ent->e[2].p2,
+                       (i32 *)&sf->src[2]) == 0)
         goto fail;
-      if (*(i32 *)(ent + 0x24) != 0 &&
-          FUN_005955b0(0, 0x32, 2, 1, &slot[3], ent + 0x28, ent + 0x2c,
-                       &src[3]) == 0)
+      if (ent->e[3].present != 0 &&
+          FUN_005955b0(dev, *(i32 *)(obj + 0x44), *(i32 *)(obj + 0x48), 0, 0x32,
+                       2, 1, (Unk5955b0Tex **)&sf->slot[3],
+                       (void **)&ent->e[3].p1, &ent->e[3].p2,
+                       (i32 *)&sf->src[3]) == 0)
         goto fail;
     }
   }

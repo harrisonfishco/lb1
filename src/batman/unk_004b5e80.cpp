@@ -86,13 +86,13 @@ f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 void NuVecNeg(nuvec_s *out, nuvec_s *v);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 qrand(void);
-i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
-                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, u32 col, f32 endw, f32 len);
+i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
+                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
 // GLOBAL: LEGOBATMAN 0x009caf2c
 extern i32 lightning_type;
 // GLOBAL: LEGOBATMAN 0x00941534

@@ -136,7 +136,7 @@ f32 CS_fade_factor(f32 a) {
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
-                            void *message_box, i32 suppress_draw, u32 alpha);
+                            void *message_box, i32 suppress_draw, i32 alpha);
 void FUN_004024dc(char *buf);
 i32 FUN_0073c990(f32 v);
 extern i32 g_unk00acb7f0;
@@ -147,18 +147,17 @@ extern f32 g_unk00963998;
 extern const f32 g_unk008510a4;
 extern const f32 g_unk00858ae4;
 
-// STUB: LEGOBATMAN 0x006187e0
+// FUNCTION: LEGOBATMAN 0x006187e0
 void CS_DrawSubtitle(void) {
   char buf[0x40];
   if (g_unk00acb71c != 0 && *(f32 *)((char *)g_unk00acb71c + 0x1a0) > 0.0f &&
       g_unk00acb7f0 != 0) {
     FUN_004024dc(buf);
-    SmartTextEx(
-        buf, g_unk0096398c, g_unk00963990, 1.0f, g_unk008510a4, g_unk008510a4,
-        g_unk008510a4, g_unk00963994, 255, 255, 255, g_unk00858ae4, 1, 0, 0,
-        FUN_0073c990(
-            (f32)(g_unk00963998 * 128.0 *
-                  CS_fade_factor(*(f32 *)((char *)g_unk00acb71c + 0x1a0)))));
+    SmartTextEx(buf, g_unk0096398c, g_unk00963990, 1.0f, g_unk008510a4,
+                g_unk008510a4, g_unk008510a4, g_unk00963994, 255, 255, 255,
+                g_unk00858ae4, 1, 0, 0,
+                (i32)(g_unk00963998 * 128.0 *
+                      CS_fade_factor(*(f32 *)((char *)g_unk00acb71c + 0x1a0))));
   }
 }
 
@@ -1725,25 +1724,30 @@ void CS_DrawSubtitles(void) {
   if (c != 0) {
     CSSubEntry *e = *(CSSubEntry **)(c + 0x194);
     if (e != 0) {
-      for (u16 i = 0; i < *(u16 *)(c + 0x192); i++, e++) {
-        if (*(f32 *)(c + 0x5c) >= e->start && *(f32 *)(c + 0x5c) <= e->end) {
+      u16 i = 0;
+      if (i < *(u16 *)(c + 0x192)) {
+        do {
           f32 f = 1.0f;
-          if (e->fade > 0.0f) {
-            f32 a = e->start + e->fade;
-            if (*(f32 *)(c + 0x5c) < a) {
-              f = (*(f32 *)(c + 0x5c) - e->start) / (a - e->start);
-            } else {
-              a = e->end - e->fade;
-              if (a <= *(f32 *)(c + 0x5c)) {
-                f = 1.0f - (*(f32 *)(c + 0x5c) - a) / (e->end - a);
+          if (*(f32 *)(c + 0x5c) >= e->start && *(f32 *)(c + 0x5c) <= e->end) {
+            f = 1.0f;
+            if (e->fade > 0.0f) {
+              f32 a = e->start + e->fade;
+              if (*(f32 *)(c + 0x5c) < a) {
+                f = (*(f32 *)(c + 0x5c) - e->start) / (a - e->start);
+              } else {
+                a = e->end - e->fade;
+                if (*(f32 *)(c + 0x5c) > a) {
+                  f = 1.0f - (*(f32 *)(c + 0x5c) - a) / (e->end - a);
+                }
               }
             }
+            SmartTextEx(TTab[e->text], e->x, e->y, e->z, e->xs, e->ys, e->z,
+                        e->align, e->red, e->green, e->blue, e->z, 1, 0, 0,
+                        (i32)((f32)e->alpha * f));
+            c = (char *)g_unk00acb71c;
           }
-          SmartTextEx(TTab[e->text], e->x, e->y, e->z, e->xs, e->ys, e->z,
-                      e->align, e->red, e->green, e->blue, e->z, 1, 0, 0,
-                      FUN_0073c990((f32)e->alpha * f));
-          c = (char *)g_unk00acb71c;
-        }
+          i++, e++;
+        } while (*(u16 *)(c + 0x192) > i);
       }
     }
   }

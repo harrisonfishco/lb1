@@ -1506,7 +1506,7 @@ void Unk535f30Mgr::Unk00535f30() {
         if (c) {
           int vol = 0;
           p->a->vt->getvol(p->a, &vol);
-          vol += FUN_0073c990((float)(g_unk00adf688 * -3500.0));
+          vol += (i32)(g_unk00adf688 * -3500.0);
           if (vol < -7000)
             Unk005348d0(i);
           else

@@ -217,10 +217,10 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        u32 green, u32 blue);
 extern i32 g_unk009cac28;
 struct StreamState00ab39d0 {
-  i32 abort;   // 0x0
-  f32 timer;   // 0x4
-  i32 target;  // 0x8
-  i32 current; // 0xc
+  i32 abort;            // 0x0
+  f32 timer;            // 0x4
+  i32 target;           // 0x8
+  volatile i32 current; // 0xc
 };
 // GLOBAL: LEGOBATMAN 0x00ab39d0
 extern StreamState00ab39d0 g_unk00ab39d0;
@@ -434,7 +434,7 @@ void *Mission_Active(void *ms);
 void bgPostRequest(void *fn, void *par, void *a, void *b);
 void Unk_00719d90Set(i32 v);
 
-// STUB: LEGOBATMAN 0x005c9920
+// FUNCTION: LEGOBATMAN 0x005c9920
 void FUN_005c9920(WorldView005c9920 *w) {
   if (g_unk009cac38 != 0 || g_unk00940f40 == 0) {
     return;

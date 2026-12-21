@@ -446,11 +446,26 @@ static void NuColourUnpackToFloats4(u32 colour, f32 *out) {
 }
 
 // STUB: LEGOBATMAN 0x00695d50
-void NuColourUnpackToFloats(u32 colour, f32 *out, f32 alpha) {
+static void NuColourUnpackToFloats(u32 colour, f32 *out, f32 alpha) {
   out[0] = (f32)(colour & 0xff) / 255.0;
   out[1] = (f32)((colour >> 8) & 0xff) / 255.0;
   out[2] = (f32)((colour >> 16) & 0xff) / 255.0;
   out[3] = alpha;
+}
+
+// Keeps NuColourUnpackToFloats alive and static until its caller (0x6964a0) is
+// in this file.
+struct Unk00695d50Src {
+  char pad[0xc8];
+  u32 c[4];
+  f32 a[4];
+};
+void Unk_InlineUser_00695d50(Unk00695d50Src *s) {
+  f32 o[16];
+  NuColourUnpackToFloats(s->c[0], o, s->a[0]);
+  NuColourUnpackToFloats(s->c[1], o + 4, s->a[1]);
+  NuColourUnpackToFloats(s->c[2], o + 8, s->a[2]);
+  NuColourUnpackToFloats(s->c[3], o + 12, s->a[3]);
 }
 
 extern f32 g_clampMax_86f904;

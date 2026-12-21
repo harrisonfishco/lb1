@@ -85,7 +85,7 @@ static void FUN_00651330(Unk651330Parser *parser, i32 value, u8 *out) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00651420
+// FUNCTION: LEGOBATMAN 0x00651420
 static void FUN_00651420(CreditsEntry *e, const char *name, f32 x, f32 y, f32 z,
                          u8 b0, u8 b1, u8 b2, u8 b3, u8 b4, void *buf,
                          void *buf_end) {
@@ -105,6 +105,16 @@ static void FUN_00651420(CreditsEntry *e, const char *name, f32 x, f32 y, f32 z,
   e->b12 = b2;
   e->b13 = b3;
   e->b14 = b4;
+}
+
+// Keeps FUN_00651420 alive and static until its caller (0x6514a0) is in this
+// file.
+void Unk_InlineUser_00651420(CreditsEntry *e, const char *name, f32 x, f32 y,
+                             f32 z, u8 *c, void *buf, void *buf_end) {
+  FUN_00651420(e, name, x, y, 0.0f, c[0x10], c[0x11], c[0x12], c[0x13], 1, buf,
+               buf_end);
+  FUN_00651420(e + 1, name, z, y, x, c[0x10], c[0x11], c[0x12], c[0x13], 1, buf,
+               buf_end);
 }
 
 // FUNCTION: LEGOBATMAN 0x00651c90

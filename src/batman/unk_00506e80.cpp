@@ -397,10 +397,6 @@ extern Unk5081e0Blowup *g_unk5081e0_blowups[3];
 extern Unk5081e0Anim *g_unk5081e0_anims[3];
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s g_unk5081e0_lights[6]; // beams, then searchlights
-// GLOBAL: LEGOBATMAN 0x00851120
-extern f32 g_unk00851120; // 2.0f
-// GLOBAL: LEGOBATMAN 0x0085d328
-extern f32 g_unk0085d328; // 5.5f
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern Unk5081e0Player *g_unk5081e0_players[8];
 // GLOBAL: LEGOBATMAN 0x00936474
@@ -472,7 +468,7 @@ void FUN_005081e0(Unk5081e0World *world) {
       Unk5081e0Message *spotlight = entry->message;
       if (spotlight->state == 1.0f) {
         entry->target = (char *)world->ai->f1698;
-      } else if (g_unk00851120 == spotlight->state) {
+      } else if (spotlight->state == 2.0f) {
         entry->target = (char *)world->ai->f169c;
       }
       if (spotlight->state != 0.0f) {
@@ -482,14 +478,13 @@ void FUN_005081e0(Unk5081e0World *world) {
         }
       }
       if (entry->target != 0 && entry->target[0x257] == 0 &&
-          (entry->packet == 0 || !(g_unk0085d328 < entry->packet->f8)) &&
+          (entry->packet == 0 || !(entry->packet->f8 > 5.5f)) &&
           (entry->spotlight_light == 0 ||
            *(i16 *)((char *)entry->spotlight_light + 0x100) != 0)) {
         entry->packet->f8 += FRAMETIME;
         Unk5081e0Message *attack = g_unk5081e0_attack_message;
         if ((attack->state == 1.0f && (i32)entry->target == world->ai->f1698) ||
-            (g_unk00851120 == attack->state &&
-             (i32)entry->target == world->ai->f169c)) {
+            (attack->state == 2.0f && (i32)entry->target == world->ai->f169c)) {
           *(void **)((char *)entry->packet + 0x84) = g_unk5081e0_boss_blowup;
           entry->packet->b4 = 1;
         } else {

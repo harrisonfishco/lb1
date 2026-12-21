@@ -69,8 +69,8 @@ struct Unk005e2c60Obj {
   f32 f1440, f1444, f1448;
 };
 
-// STUB: LEGOBATMAN 0x005e2c60
-static i32 FUN_005e2c60(Unk005e2c60Obj *o) {
+// FUNCTION: LEGOBATMAN 0x005e2c60
+i32 FUN_005e2c60(Unk005e2c60Obj *o) {
   o->f1440 = (NuSinApprox(o->angle) * g_unk0096171c + o->f94c - o->f190) * 10.0;
   o->f1448 =
       (NuSinApprox(o->angle + 0x4000) * g_unk0096171c + o->f954 - o->f198) *
