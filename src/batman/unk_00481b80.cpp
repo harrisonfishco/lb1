@@ -27,7 +27,7 @@ int NuSpecialExistsFn(Special00481d70 *sp);
 void NuSpecialSetVisibility(Special00481d70 *special, i32 visible);
 
 // FUNCTION: LEGOBATMAN 0x00481d70
-void FUN_00481d70(void *a, void *b, char **args, i32 count) {
+void GizAction_SetVisibility(void *a, void *b, char **args, i32 count) {
   i32 visible = 1;
   Special00481d70 special;
   memset(&special, 0, sizeof(special));
@@ -49,7 +49,7 @@ void *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
 void GizmoSetVisibility(void *gizmo_sys, void *gizmo, i32 visible, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00481e60
-void FUN_00481e60(void **sys, void *b, char **args, i32 count) {
+void GizAction_SetGizmoVisibility(void **sys, void *b, char **args, i32 count) {
   i32 i = 0;
   char *name = 0;
   i32 visible = 1;
@@ -116,7 +116,8 @@ Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
 i32 NuAToI(const char *s);
 
 // FUNCTION: LEGOBATMAN 0x00481fa0
-void FUN_00481fa0(void *flow, void *box, char **params, i32 count) {
+void GizAction_SetPickupVisibility(void *flow, void *box, char **params,
+                                   i32 count) {
   i32 i;
   i32 id = -1;
   i32 visible = 1;
@@ -155,7 +156,8 @@ void FUN_00481fa0(void *flow, void *box, char **params, i32 count) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00482180
-void FUN_00482180(List00482180 *list, void *b, char **args, i32 count) {
+void GizAction_TurnOnFlowBox(List00482180 *list, void *b, char **args,
+                             i32 count) {
   i32 i = 0;
   char *name = 0;
   i32 flag = 1;
@@ -188,7 +190,7 @@ void FUN_00482180(List00482180 *list, void *b, char **args, i32 count) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004823d0
-void FUN_004823d0(void **sys, void *b, char **args, i32 count) {
+void GizAction_ActivateGizmo(void **sys, void *b, char **args, i32 count) {
   i32 i = 0;
   char *name = 0;
   i32 active = 1;

@@ -104,9 +104,9 @@ void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
   }
 }
 
-// FUN_00501c60: per-frame state machine of a scripted character move (seven
-// states in a view at +0x68): it steers the character towards one of four
-// anchor points, with camera shake and a laser beam in between.
+// Action_JokerCopter_CathC: per-frame state machine of a scripted character
+// move (seven states in a view at +0x68): it steers the character towards one
+// of four anchor points, with camera shake and a laser beam in between.
 struct nuvec_s {
   f32 x, y, z;
 };
@@ -213,8 +213,8 @@ void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, u32 col, f32 endw, f32 len);
 
 // STUB: LEGOBATMAN 0x00501c60
-i32 FUN_00501c60(Unk00501c60Obj *obj, Unk00501c60State *s, f32 t, i32 a4,
-                 i32 a5, i32 init) {
+i32 Action_JokerCopter_CathC(Unk00501c60Obj *obj, Unk00501c60State *s, f32 t,
+                             i32 a4, i32 a5, i32 init) {
   nuvec_s *tgt = 0;
   i32 flagC = 0;
   i32 flagB = 1;

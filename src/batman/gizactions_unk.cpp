@@ -351,7 +351,8 @@ i32 Unk_ItemMaskTest(char *item);
 char *Unk_NextItem(char *obj);
 
 // FUNCTION: LEGOBATMAN 0x00483f20
-void FUN_00483f20(void *flow, void *box, char **params, i32 count) {
+void GizActions_GetNextSignalSuit(void *flow, void *box, char **params,
+                                  i32 count) {
   char *name = 0;
   for (i32 i = 0; i < count; i++) {
     char *s = NuStrIStr(params[i], "name=");

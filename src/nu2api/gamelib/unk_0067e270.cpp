@@ -1111,7 +1111,7 @@ void SockParMidRangeOuter(NUFPAR *parser, void *) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006801a0
-void FUN_006801a0(NUFPAR *parser) {
+void SockParMidforce(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
     if (NuStrICmp(parser->word_buf, "y") == 0) {
       sockpar_sock->flags |= 2;
@@ -1234,7 +1234,7 @@ struct SockEdgeView {
 };
 
 // FUNCTION: LEGOBATMAN 0x00680b60
-i32 FUN_00680b60(NUFPAR *parser, void *) {
+i32 SockParCamCutPlayerReset(NUFPAR *parser, void *) {
   SockEdgeView *v = (SockEdgeView *)sockpar_sock;
   v = (SockEdgeView *)sockpar_sock;
   ((SockEdgeView *)sockpar_sock)->e[((SockEdgeView *)sockpar_sock)->count].id =
