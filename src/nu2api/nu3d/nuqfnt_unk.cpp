@@ -310,13 +310,10 @@ void NuQFntMove2d(VUFNT *font, f32 x, f32 y, f32 z) {
 }
 
 struct Unk0072e970Buf {
-  i32 a;
-  union {
-    i32 count;
-    i16 scount;
-  };
+  i32 joint_count;
+  i16 max_joints;
   void *joints;
-  void *flags;
+  u8 *joint_flags;
 };
 struct Unk0072e970Anim {
   char pad0[4];
@@ -343,22 +340,23 @@ void FUN_0072d000(Unk0072e970Buf *buf, Unk0072e970Obj *obj, void *a, void *b,
 // STUB: LEGOBATMAN 0x0072e970
 void FUN_0072e970(Unk0072e970Obj *obj, Unk0072e970Anim *anim, f32 time,
                   void *a4, void *a5, void *a6, void *a7, void *a8) {
-  f32 v[3];
-  Unk0072e970Buf buf;
-  v[2] = 0.0f;
-  v[1] = 0.0f;
-  v[0] = 0.0f;
-  buf.scount = globalbuffer->count;
-  buf.a = 0;
-  void *p = NuScratchAlloc32((buf.scount + 1) * 0x30);
-  buf.joints = (void *)(((u32)p + 0xf) & ~0xf);
-  buf.flags = NuScratchAlloc32(buf.scount);
-  FUN_0070c860(anim, time - 1.0, &buf, (buf.count = anim->count, obj->f168), 0,
-               obj);
+  Unk0072e970Buf buffer;
+  NUVEC root_translation;
+  f32 adjusted_time;
+  root_translation.x = root_translation.y = root_translation.z = 0.0f;
+  buffer.max_joints = globalbuffer->count;
+  buffer.joint_count = 0;
+  buffer.joints =
+      (void *)(((u32)NuScratchAlloc32((buffer.max_joints + 1) * 48) + 15u) &
+               ~15u);
+  buffer.joint_flags = (u8 *)NuScratchAlloc32(buffer.max_joints);
+  buffer.joint_count = anim->count;
+  adjusted_time = time - 1.0;
+  FUN_0070c860(anim, adjusted_time, &buffer, obj->f168, 0, obj);
   if (a4 != NULL && JointProcAnimFn != NULL) {
-    JointProcAnimFn(&buf, obj, a4, a5);
+    JointProcAnimFn(&buffer, obj, a4, a5);
   }
-  FUN_0072d000(&buf, obj, a6, a7, v, a8);
+  FUN_0072d000(&buffer, obj, a6, a7, &root_translation.x, a8);
   NuScratchRelease();
   NuScratchRelease();
 }
@@ -500,11 +498,11 @@ void FUN_0072ee60(Unk0072e970Obj *obj, Unk0072ee60Anim *a1, f32 t1,
   Unk0072e970Buf buf;
   __declspec(align(16)) f32 v[3];
   u32 count;
-  buf.scount = globalbuffer->count;
-  buf.a = 0;
-  void *p = NuScratchAlloc32((buf.scount + 1) * 0x30);
+  buf.max_joints = globalbuffer->count;
+  buf.joint_count = 0;
+  void *p = NuScratchAlloc32((buf.max_joints + 1) * 0x30);
   buf.joints = (void *)(((u32)p + 0xf) & ~0xf);
-  buf.flags = NuScratchAlloc32(buf.scount);
+  buf.joint_flags = (u8 *)NuScratchAlloc32(buf.max_joints);
   v[2] = 0.0f;
   v[1] = 0.0f;
   v[0] = 0.0f;
@@ -612,8 +610,8 @@ extern i32 NuPortalDebugEnabled;
 void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1,
                      i32 colour);
 
-// STUB: LEGOBATMAN 0x00730930
-void drawFullPortal(NUPORTAL *portal, NUGSCNROOM *room) {
+// FUNCTION: LEGOBATMAN 0x00730930
+static void drawFullPortal(NUPORTAL *portal, NUGSCNROOM *room) {
   i32 i;
   NUVEC nearest;
   NUVEC direction;
@@ -799,17 +797,19 @@ void drawInitialFrustum(void) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00730e70
-static void drawPartialPortal(NUVEC *maximum, NUPORTAL *portal,
-                              NUGSCNROOM *room, NUVEC *minimum) {
+// FUNCTION: LEGOBATMAN 0x00730e70
+static void drawPartialPortal(NUPORTAL *portal, NUGSCNROOM *room,
+                              NUVEC *minimum, NUVEC *maximum) {
   NUVEC rays[4];
   NUVEC corners[4];
   NUVEC nearest;
   i32 i;
+  f32 temp3;
   if (NuPortalDebugEnabled == 0) {
     return;
   }
-  rays[0].x = minimum->x * zx;
+  temp3 = minimum->x;
+  rays[0].x = temp3 * zx;
   rays[0].y = zy * minimum->y;
   rays[0].z = 1.0f;
   NuVecMtxRotate(&rays[0], &rays[0], &global_camera.mtx);
@@ -1033,7 +1033,7 @@ static i32 clipPartialPortal(NUPORTAL *portal, NUGSCNROOM *room, i32 room_id,
                               &portal_maximum)) {
     return 0;
   }
-  drawPartialPortal(&portal_maximum, portal, room, &portal_minimum);
+  drawPartialPortal(portal, room, &portal_minimum, &portal_maximum);
   *result = buildFrustrum(&portal_minimum, &portal_maximum, room_id);
   return 1;
 }
@@ -1291,37 +1291,54 @@ void FUN_007317d0(Unk007317d0Scene *s) {
   FUN_006f0c00(s);
 }
 
-static inline void QfntTexRemoveReference(i32 tid);
-static inline int QfntTexSameName(Unk00731950Tex *a, Unk00731950Tex *b) {
-  for (int j = 0; j < 16; j++) {
-    if (a->name[j] != b->name[j])
-      return 0;
-  }
-  return 1;
-}
-
 // STUB: LEGOBATMAN 0x00731950
 int FUN_00731950(Unk00731950List *list, int tid) {
-  int result = -1;
+  Unk00731950Tex *texture;
+  i32 result = -1;
+  u32 i;
+  i32 j;
+  i32 matched;
+
   if (tid != 0) {
     if (tid == NuTexGetUnresolvedTextureTIDPS()) {
-      QfntTexRemoveReference(tid);
-      return result;
-    }
-    Unk00731950Tex *t = tid <= 0 ? 0 : g_unk029f1884[tid - 1];
-    int n = list->count;
-    for (int i = 0; i != n; i++) {
-      if (QfntTexSameName(t, list->tex[i]) && list->ids[i] == tid) {
+      if (tid > 0) {
+        Unk00731950Tex *ref_texture = g_unk029f1884[tid - 1];
+        if (ref_texture != NULL) {
+          --ref_texture->refcnt;
+        }
+      }
+    } else {
+      texture = tid <= 0 ? NULL : g_unk029f1884[tid - 1];
+      for (i = 0; i != (u32)list->count; ++i) {
+        matched = 1;
+        for (j = 0; j < 16; ++j) {
+          if (texture->name[j] != list->tex[i]->name[j]) {
+            matched = 0;
+            break;
+          }
+        }
+        if (!matched) {
+          continue;
+        }
+        if (list->ids[i] != tid) {
+          continue;
+        }
         if (list->tex[i]->refcnt < 0) {
-          QfntTexRemoveReference(tid);
+          if (tid > 0) {
+            Unk00731950Tex *ref_texture = g_unk029f1884[tid - 1];
+            if (ref_texture != NULL) {
+              --ref_texture->refcnt;
+            }
+          }
           i |= 0x4000;
         }
-        result = i;
+        result = (i32)i;
         break;
       }
+      if (result == -1) {
+        Unk_006fcec0();
+      }
     }
-    if (result == -1)
-      Unk_006fcec0();
   }
   return result;
 }

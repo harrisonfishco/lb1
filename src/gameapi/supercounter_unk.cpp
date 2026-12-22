@@ -205,25 +205,26 @@ struct SCInitWorld {
   void *gizmo_sys;
 };
 
-// STUB: LEGOBATMAN 0x00652680
+// FUNCTION: LEGOBATMAN 0x00652680
 void SuperCounter_InitItems_00652680(u8 *wp) {
-  SCInitWorld *w = (SCInitWorld *)wp;
-  if (w->area == 0 || w->area->counters == 0) {
+  SCInitWorld *world = (SCInitWorld *)wp;
+  if (world->area == NULL || world->area->counters == NULL) {
     return;
   }
-  for (i32 i = 0; i < w->area->count; i++) {
-    SCInitItem *it = w->area->counters[i].items;
-    for (i32 j = 0; j < w->area->counters[i].count; j++, it++) {
-      it->gizmo = GizmoFindByName(w->gizmo_sys, -1, it->name);
-      it->other = 0;
-      it->special[0] = 0;
-      it->special[1] = 0;
-      it->special[2] = 0;
-      if (*it->other_name) {
-        if (it->is_special == 0) {
-          it->other = GizmoFindByName(w->gizmo_sys, -1, it->other_name);
+  for (i32 counter_index = 0; counter_index < world->area->count;
+       ++counter_index) {
+    SCInitItem *pickup = world->area->counters[counter_index].items;
+    for (i32 index = 0; index < world->area->counters[counter_index].count;
+         ++index, ++pickup) {
+      pickup->gizmo = GizmoFindByName(world->gizmo_sys, -1, pickup->name);
+      pickup->other = NULL;
+      memset(&pickup->special, 0, sizeof(pickup->special));
+      if (pickup->other_name[0] != '\0') {
+        if (pickup->is_special == 0) {
+          pickup->other =
+              GizmoFindByName(world->gizmo_sys, -1, pickup->other_name);
         } else {
-          NuSpecialFind(w->scene, it->special, it->other_name, 1);
+          NuSpecialFind(world->scene, &pickup->special, pickup->other_name, 1);
         }
       }
     }

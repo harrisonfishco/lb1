@@ -520,35 +520,54 @@ void FUN_004f0db0(WORLDINFO_s *world) {
     } while (i < world->signal_count);
   }
 }
-// STUB: LEGOBATMAN 0x004f11a0
-char *FUN_004f11a0(char *w, nuvec_s *pos, char *p, f32 *out, i32 flag) {
-  char *best = NULL;
-  f32 best_dist = g_unk00851344;
-  char *e = *(char **)(w + 0x51d4);
-  for (i32 i = 0; i < *(i32 *)(w + 0x51d8); i++, e += 0x3d8) {
-    f32 d;
-    if (p != NULL) {
-      u8 f = *(u8 *)(e + 0x77);
-      if (!(f & 1) || !(f & 2) || (f & 4))
+struct Unk4f11a0World {
+  char pad0[0x51d4];
+  char *signals;
+  i32 signal_count;
+};
+struct Unk4f11a0Item {
+  u8 pad0[0x48];
+  u16 id48; // 0x48
+  u16 id4a; // 0x4a
+};
+struct Unk4f11a0Object {
+  u8 pad0[0x15b0];
+  i16 character_id; // 0x15b0
+};
+
+// FUNCTION: LEGOBATMAN 0x004f11a0
+char *FUN_004f11a0(char *w, nuvec_s *position, char *object, f32 *distance,
+                   i32 flag) {
+  SIGNAL *nearest = NULL;
+  f32 nearest_distance;
+  SIGNAL *signal;
+  i32 index;
+  signal = (SIGNAL *)((Unk4f11a0World *)w)->signals;
+  nearest_distance = g_unk00851344;
+  for (index = 0; index < ((Unk4f11a0World *)w)->signal_count;
+       ++index, ++signal) {
+    f32 signal_distance;
+    if (object != NULL) {
+      if (!signal->visible || !signal->active || signal->b77_2 ||
+          (flag != 0 && (((Unk4f11a0Item *)signal->item8c)->id48 !=
+                             (u16)((Unk4f11a0Object *)object)->character_id ||
+                         ((Unk4f11a0Item *)signal->item8c)->id4a !=
+                             (u16)((Unk4f11a0Object *)object)->character_id))) {
         continue;
-      if (flag != 0) {
-        char *q = *(char **)(e + 0x8c);
-        u16 v = *(u16 *)(p + 0x15b0);
-        if (*(u16 *)(q + 0x48) != v || *(u16 *)(q + 0x4a) != v)
-          continue;
       }
-      d = NuVecDistSqr(pos, (nuvec_s *)(e + 0x90), NULL);
+      signal_distance = NuVecDistSqr(position, &signal->v90, NULL);
     } else {
-      d = NuVecDistSqr(pos, (nuvec_s *)(e + 0x50), NULL);
+      signal_distance = NuVecDistSqr(position, &signal->position, NULL);
     }
-    if (d < best_dist) {
-      best_dist = d;
-      best = e;
+    if (signal_distance < nearest_distance) {
+      nearest_distance = signal_distance;
+      nearest = signal;
     }
   }
-  if (out != NULL)
-    *out = best_dist;
-  return best;
+  if (distance != NULL) {
+    *distance = nearest_distance;
+  }
+  return (char *)nearest;
 }
 
 // FUNCTION: LEGOBATMAN 0x004f12c0

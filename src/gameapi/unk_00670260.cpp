@@ -61,26 +61,30 @@ i16 EdFileReadShort();
 f32 EdFileReadFloat();
 void EdFileRead(void *buf, i32 len);
 
-// STUB: LEGOBATMAN 0x00670280
-// one register: orig movsx eax, al for the first EdFileRead length, ours edx.
+// FUNCTION: LEGOBATMAN 0x00670280
 i32 GizMiniCut_Load(void *world_ptr, void *unused) {
-  EdFileReadInt();
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  i32 i;
+  i32 j;
+  EdFileReadInt();
   world->minicut_count = EdFileReadInt();
-  if (world->minicut_count > world->current_level->max_minicuts)
+  if (world->minicut_count > world->current_level->max_minicuts) {
     world->minicut_count = world->current_level->max_minicuts;
-  for (i32 i = 0; i < world->minicut_count; i++) {
+  }
+  for (i = 0; i < world->minicut_count; ++i) {
     MINICUT *cut = &world->minicuts[i];
-    EdFileRead(cut->name, EdFileReadChar());
+    i32 name_length = EdFileReadChar();
+    EdFileRead(cut->name, name_length);
     cut->f1c = EdFileReadFloat();
     cut->f20 = EdFileReadFloat();
     cut->f24 = EdFileReadFloat();
     cut->f28 = EdFileReadFloat();
     cut->f2c = EdFileReadFloat();
     cut->part_count = EdFileReadChar();
-    for (i32 j = 0; j < cut->part_count; j++) {
+    for (j = 0; j < cut->part_count; ++j) {
       MINICUTPART *part = &cut->parts[j];
-      EdFileRead(part->name, EdFileReadChar());
+      i32 name_length = EdFileReadChar();
+      EdFileRead(part->name, name_length);
       part->f24 = EdFileReadFloat();
       part->f28 = EdFileReadFloat();
       part->f2c = EdFileReadFloat();

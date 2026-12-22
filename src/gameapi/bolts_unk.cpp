@@ -1445,40 +1445,44 @@ NETMESSAGE::~NETMESSAGE() {
   }
 }
 
-// STUB: LEGOBATMAN 0x005eabf0
-// orig keeps reading_type and the parser in stack slots; ours uses edi
+// FUNCTION: LEGOBATMAN 0x005eabf0
 void BoltTypes_Configure(BTWorld_s *world, char *config) {
   memset(world->bolt_types, 0, sizeof(world->bolt_types));
-  struct {
-    i32 reading_type;
-    BoltTypeKw_s type;
-  } s;
   NUFPAR *parser = NuFParCreateMem("bolttypes", config, 0xffff);
-  if (parser == 0)
+  if (parser == NULL) {
     return;
+  }
+
   NuFParPushCom(parser, BoltType_ConfigKeywords);
-  s.reading_type = 0;
-  while (NuFParGetLine(parser)) {
-    if (NuFParGetWord(parser) == 0)
+  BoltTypeKw_s type;
+  i32 reading_type = 0;
+  while (NuFParGetLine(parser) != 0) {
+    if (NuFParGetWord(parser) == 0) {
       continue;
-    if (s.reading_type) {
+    }
+
+    if (reading_type != 0) {
       if (NuStrICmp(parser->word_buf, "bolttype_end") == 0) {
-        s.reading_type = 0;
-        if (s.type.name[0] != 0)
-          Unk005e8700(&s.type, world);
+        reading_type = 0;
+        if (type.name[0] != '\0') {
+          Unk005e8700(&type, world);
+        }
       } else {
         NuFParInterpretWord(parser);
       }
-    } else if (NuStrICmp(parser->word_buf, "bolttype_start") == 0) {
-      BT_scene = things_scene;
-      BT_bolttype = &s.type;
-      s.type = GlobalBoltType_Default;
-      s.reading_type = 1;
+      continue;
+    }
+
+    if (NuStrICmp(parser->word_buf, "bolttype_start") == 0) {
+      reading_type = 1;
       BT_worldinfo = world;
+      BT_bolttype = &type;
+      BT_scene = things_scene;
       g_unk00ac75ac = world->i138;
-      s.type.name[0] = 0;
-      s.type.debris_moving[0] = -1;
-      s.type.debris_moving[1] = -1;
+      memcpy(&type, &GlobalBoltType_Default, sizeof(type));
+      type.name[0] = '\0';
+      type.debris_moving[0] = -1;
+      type.debris_moving[1] = -1;
       BT_gdeb_moving_count = 0;
     }
   }
@@ -2173,14 +2177,14 @@ BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
       NETMESSAGE message(32);
       message.Write16(&owner_index);
       if (message.data != NULL) {
-        char *d = message.data;
+        u8 *d = (u8 *)message.data;
         u32 w = message.write;
-        u8 *p = (u8 *)d + w;
+        u8 *p = d + w;
         NuMemCpy(p, position, 12);
         for (i32 i = 0; i < 3; ++i, p += 4)
           EdFileSwapEndianess32(p);
         w += 12;
-        p = (u8 *)d + w;
+        p = d + w;
         NuMemCpy(p, matrix, 64);
         for (i32 i = 0; i < 16; ++i, p += 4)
           EdFileSwapEndianess32(p);
@@ -2432,6 +2436,10 @@ void Bolt_Shoot(BoltObj_s *object, i32 type_id, i32 fire_flags) {
 
 void Bolt_HitGameObjectRC(NETMESSAGE &message);
 
+// The original keeps the write offset in registers across the copies, so here
+// NuMemCpy is known not to throw.
+void NuMemCpy(void *destination, const void *source, u32 count) throw();
+
 // Same layout as NETMESSAGE, but every member inlines (the original inlines
 // them here).
 struct NetMessageInl {
@@ -2453,16 +2461,16 @@ struct NetMessageInl {
       }
     }
   }
-  __forceinline void Write16(void *src) {
+  __forceinline void Write16(const u16 &value) {
     if (data != 0) {
-      NuMemCpy(data + write, src, 2);
+      NuMemCpy(data + write, &value, 2);
       EdFileSwapEndianess16(data + write);
       write += 2;
     }
   }
-  __forceinline void Write32(void *src) {
+  __forceinline void Write32(const i32 &value) {
     if (data != 0) {
-      NuMemCpy(data + write, src, 4);
+      NuMemCpy(data + write, &value, 4);
       EdFileSwapEndianess32(data + write);
       write += 4;
     }
@@ -2490,7 +2498,7 @@ struct NetMessageInl {
   }
 };
 
-// STUB: LEGOBATMAN 0x005eae50
+// FUNCTION: LEGOBATMAN 0x005eae50
 i32 Bolt_HitGameObject(BOLT *bolt, BoltObj_s *object, NUVEC *points,
                        NUVEC *minimum, NUVEC *maximum, f32 radius,
                        u8 *hit_flags) {
@@ -2498,8 +2506,9 @@ i32 Bolt_HitGameObject(BOLT *bolt, BoltObj_s *object, NUVEC *points,
   i32 hit;
   for (hit = 2; hit >= 0; --hit) {
     NUVEC point;
-    if ((bolt->flags & 0x200) != 0 && hit != 1)
+    if ((bolt->flags & 0x200) != 0 && hit != 1) {
       continue;
+    }
     point = points[hit];
     if ((bolt->flags & 0x8000000) != 0 && bolt->time >= bolt->type->scaletime) {
       center.y = 0.0f;
@@ -2508,33 +2517,16 @@ i32 Bolt_HitGameObject(BOLT *bolt, BoltObj_s *object, NUVEC *points,
     if (SphereSphereOverlapScaleY(&center, object->bounds_radius,
                                   object->bounds_half_height, &point, radius,
                                   radius)) {
-      u16 bolt_index = (u16)(bolt - g_unk00ac75c0);
-      u16 object_index = (u16)(object - Obj);
+      u16 bolt_index = static_cast<u16>(bolt - g_unk00ac75c0);
+      u16 object_index = static_cast<u16>(object - Obj);
       NetMessageInl message(32);
-      if (message.data != NULL) {
-        char *d = message.data;
-        u32 w = message.write;
-        NuMemCpy(d + w, &bolt_index, 2);
-        EdFileSwapEndianess16(d + w);
-        w += 2;
-        NuMemCpy(d + w, &object_index, 2);
-        EdFileSwapEndianess16(d + w);
-        w += 2;
-        for (i32 n = 0; n < 3; ++n) {
-          u8 *p = (u8 *)d + w;
-          NuMemCpy(p, &points[n], 12);
-          for (i32 i = 0; i < 3; ++i, p += 4)
-            EdFileSwapEndianess32(p);
-          w += 12;
-        }
-        NuMemCpy(d + w, &hit, 4);
-        EdFileSwapEndianess32(d + w);
-        w += 4;
-        NuMemCpy(d + w, &netclient, 4);
-        EdFileSwapEndianess32(d + w);
-        w += 4;
-        message.write = w;
-      }
+      message.Write16(bolt_index);
+      message.Write16(object_index);
+      message.Write(&points[0], 4, 3);
+      message.Write(&points[1], 4, 3);
+      message.Write(&points[2], 4, 3);
+      message.Write32(hit);
+      message.Write32(netclient);
       Bolt_HitGameObjectRC(*(NETMESSAGE *)&message);
       return 1;
     }

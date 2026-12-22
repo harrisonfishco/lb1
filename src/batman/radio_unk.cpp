@@ -101,51 +101,52 @@ void ResetRadios(void) {
 }
 
 // Batman's form of saga legoapi/audio/radio.cpp (NuSinApprox for the pulse)
-// STUB: LEGOBATMAN 0x004e34b0
-// 98.3%: the original sets ebx = radios before storing the loop counter 8;
-// every form tried stores the counter first.
+// FUNCTION: LEGOBATMAN 0x004e34b0
 void UpdateRadios() {
-  RADIO *radio = radios;
-  if (radios_playing == 0)
+  if (radios_playing == 0) {
     return;
-
+  }
   radios_playing = 0;
-  i32 n = 8;
-  do {
-    if (radio->time > 0.0f) {
-      radio->time -= FRAMETIME;
-      if (radio->time < 0.0f)
-        radio->time = 0.0f;
-      else
-        radios_playing = 1;
-
-      f32 phase = NuFmod(radio->time, g_unk00943b08);
-      i32 angle = (i32)(phase * 65536.0f);
-      nuvec_s scale;
-      if (radio->blowup != NULL) {
-        GizmoBlowupUpdateMatrix(radio->blowup);
-        scale.x = NuSinApprox(angle) * g_unk00943b0c + 1.0f;
-        scale.y = scale.z = scale.x;
-        NuMtxPreScale(&radio->blowup->transform, &scale);
-        radio->blowup->flags |= 0x10000;
-        PlaySfx("swdisco", (nuvec_s *)&radio->blowup->transform.m[12]);
-      } else {
-        if (NuSpecialExistsFn(&radio->special) != 0) {
-          NUMTX *source = NuSpecialGetMtx(&radio->special);
-          NUMTX *matrix = NuSpecialGetDrawMtx(&radio->special);
-          *matrix = *source;
-          if (angle != 0) {
-            scale.x = NuSinApprox(angle) * g_unk00943b0c + 1.0f;
-            scale.y = scale.z = scale.x;
-            NuMtxPreScale(matrix, &scale);
-            NuSpecialUpdate(&radio->special);
-          }
-          PlaySfx("swdisco", (nuvec_s *)&matrix->m[12]);
-        }
-      }
+  RADIO *pool = radios;
+  RADIO *radio;
+  i32 index;
+  nuvec_s scale;
+  for (index = 0, radio = pool; index < 8; ++index, ++radio) {
+    if (!(radio->time > 0.0f)) {
+      continue;
     }
-    radio++;
-  } while (--n);
+    f32 remaining = radio->time - FRAMETIME;
+    radio->time = remaining;
+    if (remaining < 0.0f) {
+      radio->time = 0.0f;
+    } else {
+      radios_playing = 1;
+    }
+    f32 phase = NuFmod(radio->time, g_unk00943b08);
+    i32 angle = (i32)((f64)phase * 65536.0);
+    if (radio->blowup != NULL) {
+      GizmoBlowupUpdateMatrix(radio->blowup);
+      scale.x = NuSinApprox(angle) * g_unk00943b0c + 1.0;
+      scale.y = scale.z = scale.x;
+      NuMtxPreScale(&radio->blowup->transform, &scale);
+      radio->blowup->flags |= 0x10000;
+      PlaySfx("swdisco", (nuvec_s *)&radio->blowup->transform.m[12]);
+    } else {
+      if (NuSpecialExistsFn(&radio->special) == 0) {
+        continue;
+      }
+      NUMTX *source = NuSpecialGetMtx(&radio->special);
+      NUMTX *matrix = NuSpecialGetDrawMtx(&radio->special);
+      *matrix = *source;
+      if (angle != 0) {
+        scale.x = (f32)((f64)NuSinApprox(angle) * (f64)g_unk00943b0c + 1.0);
+        scale.y = scale.z = scale.x;
+        NuMtxPreScale(matrix, &scale);
+        NuSpecialUpdate(&radio->special);
+      }
+      PlaySfx("swdisco", (nuvec_s *)&matrix->m[12]);
+    }
+  }
 }
 
 // Batman's form of saga legoapi/audio/radio.cpp (one search loop for stop)

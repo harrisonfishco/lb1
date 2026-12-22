@@ -431,53 +431,63 @@ extern unsigned char g_texAnmComTab[];
 // GLOBAL: LEGOBATMAN 0x029f3f48
 extern NuTexAnmProg *g_texAnmProgs;
 
-// STUB: LEGOBATMAN 0x00712030
-// close: orig keeps `end` in its stack slot and caches 0 in ebx (buffer only
-// in eax); ours enregisters end. An inline helper taking &end fixes that but
-// then the empty-error call disappears.
+// FUNCTION: LEGOBATMAN 0x00712030
 NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end,
                                      int p4) {
   NuTexAnmProg *prog;
+  NuTexAnmProg *head;
   NuParse *p;
-  int len = 0;
-
-  if (buffer != 0) {
-    prog = (NuTexAnmProg *)((buffer->addr + 3) & ~3);
+  i32 len;
+  NuTexAnmProg *result;
+  if (buffer != NULL) {
+    prog = (NuTexAnmProg *)((buffer->addr + 3) & ~3u);
   } else {
-    prog = (NuTexAnmProg *)NuMemAllocUnk006e1d50(0x400, __FILE__, 0x3d2);
-    end.addr = (unsigned int)prog + 0x3ff;
+    prog = (NuTexAnmProg *)NuMemAllocUnk006e1d50(
+        1024,
+        "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\nutexanm_gen."
+        "cpp",
+        978);
+    end.addr = (u32)prog + 1023;
   }
-  g_texAnmNumNames = 0;
   memset(g_texAnmNames, 0, sizeof(g_texAnmNames));
+  g_texAnmNumNames = 0;
+  result = NULL;
   p = NuParseOpenUnk006dfab0(file);
-  if (p == 0)
-    return (NuTexAnmProg *)len;
-  NuParsePushComUnk006d3ec0(p, g_texAnmComTab);
-  if ((unsigned int)(prog + 1) >= end.addr)
-    NuErrorUnk006fceb0();
-  NuTexAnmProgInitUnk007112b0(prog);
-  g_texAnmProg = prog;
-  while (NuParseLineUnk006df910(p) != 0) {
-    len = NuParseUnk006da8d0(p);
-    if (len != 0 && NuParseInterpretUnk006dd2d0(p) == 0 &&
-        p->token[0] != '\0' && p->token[len - 1] == ':') {
-      p->token[len - 1] = '\0';
-      int name = NuTexAnmFindOrAddName(p->token);
-      g_texAnmNameOp[name] = g_texAnmProg->numOps;
-    }
-    if ((unsigned int)&prog->ops[prog->numOps] >= end.addr)
+  if (p != NULL) {
+    NuParsePushComUnk006d3ec0(p, g_texAnmComTab);
+    if ((u32)(prog + 1) >= end.addr) {
       NuErrorUnk006fceb0();
+    }
+    NuTexAnmProgInitUnk007112b0(prog);
+    g_texAnmProg = prog;
+    while (NuParseLineUnk006df910(p) != 0) {
+      len = NuParseUnk006da8d0(p);
+      if (len != 0 && NuParseInterpretUnk006dd2d0(p) == 0 && p->token[0] != 0 &&
+          p->token[len - 1] == ':') {
+        i32 label;
+        p->token[len - 1] = 0;
+        label = NuTexAnmFindOrAddName(p->token);
+        g_texAnmNameOp[label] = g_texAnmProg->numOps;
+      }
+      if ((u32)(prog->ops + prog->numOps) >= end.addr) {
+        NuErrorUnk006fceb0();
+      }
+    }
+    if (buffer != NULL) {
+      buffer->addr = (u32)(prog->ops + prog->numOps);
+    }
+    NuParseCloseUnk006d40c0(p);
+    NuTexAnmProgEndUnk00711480(prog);
+    head = g_texAnmProgs;
+    prog->f0 = (int)head;
+    if (head != NULL) {
+      head->f4 = (int)prog;
+    }
+    prog->f4 = 0;
+    g_texAnmProgs = prog;
+    result = prog;
   }
-  if (buffer != 0)
-    buffer->addr = (unsigned int)&prog->ops[prog->numOps];
-  NuParseCloseUnk006d40c0(p);
-  NuTexAnmProgEndUnk00711480(prog);
-  prog->f0 = (int)g_texAnmProgs;
-  if (g_texAnmProgs != 0)
-    g_texAnmProgs->f4 = (int)prog;
-  prog->f4 = 0;
-  g_texAnmProgs = prog;
-  return prog;
+  return result;
 }
 
 void RndrStateSetReflection(i32 reflection);
@@ -1215,14 +1225,12 @@ __declspec(noinline) int NuAnimNumNodes(void *animation) {
 }
 } // namespace
 
-// STUB: LEGOBATMAN 0x007133c0
+// FUNCTION: LEGOBATMAN 0x007133c0
 void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
                            f32 frame) {
   DwaTime time;
-  f32 *cells = NULL;
-  signed char *types = NULL;
-  i32 render;
   void **result = NULL;
+  i32 render;
   if (animation != NULL && count != 0) {
     FUN_0070b060(animation, frame, &time);
     if (indices == NULL) {
@@ -1233,9 +1241,11 @@ void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
       memset(result, 0, ((u32)count * 4 + 15u) >> 4);
       for (render = 0; render < count; ++render) {
         i32 node;
-        i32 curves;
+        i32 curve_count;
         i32 curve;
-        f32 *weights;
+        DwaWeightBlock *weights;
+        DwaCell *cells;
+        signed char *types;
         if (indices != NULL) {
           node = indices[render];
           if (node < 0) {
@@ -1248,21 +1258,19 @@ void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
         } else {
           node = 0;
         }
-        curves = animation->curve_count;
-        weights = (f32 *)NuRndrAllocDWABlock(curves);
+        curve_count = animation->curve_count;
+        weights = (DwaWeightBlock *)NuRndrAllocDWABlock(curve_count);
         result[render] = weights;
-        cells = (f32 *)animation->curves + curves * node;
-        types = &animation->types[curves * node];
-        if (weights != NULL) {
-          for (curve = 0; curve < curves; ++curve) {
-            f32 value;
-            if (types[curve] == 0) {
-              value = cells[curve];
-            } else {
-              value = FUN_0070a8b0(&cells[curve], &time, types[curve]);
-            }
-            weights[2 + curve] = value;
-          }
+        cells = &animation->curves[animation->curve_count * node];
+        types = &animation->types[animation->curve_count * node];
+        if (weights == NULL) {
+          continue;
+        }
+        for (curve = 0; curve < curve_count; ++curve) {
+          f32 value = types[curve] == 0
+                          ? cells[curve].constant
+                          : FUN_0070a8b0(&cells[curve], &time, types[curve]);
+          weights->values[curve] = value;
         }
       }
     }

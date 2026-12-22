@@ -23,7 +23,10 @@ struct Unk5e22c0 {
 
 struct Unk5e2220Entry {
   i32 id;
-  char pad[8];
+  union {
+    char pad[8];
+    i32 target;
+  };
   u8 b0c;
   u8 b0d;
   char pad0e[6];
@@ -77,26 +80,30 @@ void FUN_005e2130(void *ctx, Unk5e2130Buf *b) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005e2180
+// FUNCTION: LEGOBATMAN 0x005e2180
 Unk5e2220Entry *FUN_005e2180(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d) {
-  Unk5e2220Entry *r = 0;
-  if (t != 0 && t->count < t->f0 && id != 0) {
-    Unk5e2220Entry *e = t->entries;
-    for (i32 i = 0; i < t->count; i++, e++) {
-      if (e->id == id && d == e->b0d && c == *(i32 *)(e->pad)) {
-        if (e->b0c != b)
-          e->b0c = 0xff;
-        return e;
+  Unk5e2220Entry *helper = NULL;
+  if (t != NULL) {
+    if (t->count < t->f0 && id != 0) {
+      Unk5e2220Entry *existing = t->entries;
+      i32 index;
+      for (index = 0; index < t->count; ++index, ++existing) {
+        if (existing->id == id && d == existing->b0d && c == existing->target) {
+          if (existing->b0c != b) {
+            existing->b0c = 0xff;
+          }
+          return existing;
+        }
       }
+      helper = &t->entries[t->count];
+      t->count++;
+      helper->id = id;
+      helper->b0c = b;
+      helper->target = c;
+      helper->b0d = d;
     }
-    e = &t->entries[t->count++];
-    e->id = id;
-    e->b0c = b;
-    *(i32 *)(e->pad) = c;
-    e->b0d = d;
-    r = e;
   }
-  return r;
+  return helper;
 }
 
 // FUNCTION: LEGOBATMAN 0x005e2220

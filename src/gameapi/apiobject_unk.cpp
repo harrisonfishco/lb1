@@ -2169,14 +2169,14 @@ f32 GetAnimTimeRandom(CHARACTERMODEL_s *model, i32 animation) {
          1.0f;
 }
 
-// STUB: LEGOBATMAN 0x0059a890
+// FUNCTION: LEGOBATMAN 0x0059a890
 static f32 UpdateAnimTimer(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
                            i16 animation, f32 time, f32 frame_step,
                            f32 movement_speed, i32 report_events, u8 *reversed,
                            i32 backwards, f32 backwards_multiplier) {
+  i32 looped = 0;
   f32 rate = model->animation_configs[animation]->playback_rate;
   f32 reference_speed = model->animation_configs[animation]->movement_speed;
-  f32 end_frame;
   if (reference_speed > 0.0f) {
     f32 rate_cap;
     rate *= movement_speed / reference_speed;
@@ -2190,70 +2190,68 @@ static f32 UpdateAnimTimer(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
     }
   }
   if (*reversed != 0) {
-    rate *= (frame_step * backwards_multiplier) / -30.0;
+    rate *= -(frame_step * backwards_multiplier) / 30.0f;
   } else {
-    rate *= frame_step / 30.0;
+    rate *= frame_step / 30.0f;
   }
   time += rate;
-  end_frame = NuAnimEndFrame(model->model_data_b[animation]);
-  if (rate < 0.0f) {
-    if (report_events) {
-      packet->flags |= 0x08;
-    }
-    if (time < 1.0f) {
-      if ((model->animation_configs[animation]->flags & 2) != 0) {
-        if (end_frame > 1.0f) {
-          while (time < 1.0f) {
-            time += end_frame - 1.0;
+  {
+    const f32 end_frame = NuAnimEndFrame(model->model_data_b[animation]);
+
+    if (rate < 0.0f) {
+      if (report_events) {
+        packet->flags |= 0x08;
+      }
+      if (time < 1.0f) {
+        if ((model->animation_configs[animation]->flags & 2) != 0) {
+          if (end_frame > 1.0f) {
+            while (time < 1.0f) {
+              time += end_frame - 1.0f;
+            }
+          } else {
+            time = 1.0f;
           }
+          if (report_events) {
+            packet->flags |= 0x02;
+          }
+          looped = 1;
         } else {
           time = 1.0f;
-        }
-        if (report_events) {
-          packet->flags |= 0x02;
-        }
-        if (*reversed != 0) {
-          if (backwards == 0) {
-            *reversed = 0;
+          if (report_events) {
+            packet->flags |= 0x01;
           }
-        } else if (backwards != 0 &&
-                   (model->animation_configs[animation]->flags & 0x80) != 0) {
-          *reversed = 1;
         }
-      } else {
-        time = 1.0f;
-        if (report_events) {
-          packet->flags |= 0x01;
+      }
+    } else {
+      if (time > end_frame) {
+        if ((model->animation_configs[animation]->flags & 2) != 0) {
+          if (end_frame > 1.0f) {
+            while (time > end_frame) {
+              time -= end_frame - 1.0f;
+            }
+          } else {
+            time = 1.0f;
+          }
+          if (report_events) {
+            packet->flags |= 0x02;
+          }
+          looped = 1;
+        } else {
+          time = end_frame;
+          if (report_events) {
+            packet->flags |= 0x01;
+          }
         }
       }
     }
-  } else {
-    if (time > end_frame) {
-      if ((model->animation_configs[animation]->flags & 2) != 0) {
-        if (end_frame > 1.0f) {
-          while (time > end_frame) {
-            time -= end_frame - 1.0;
-          }
-        } else {
-          time = 1.0f;
-        }
-        if (report_events) {
-          packet->flags |= 0x02;
-        }
-        if (*reversed != 0) {
-          if (backwards == 0) {
-            *reversed = 0;
-          }
-        } else if (backwards != 0 &&
-                   (model->animation_configs[animation]->flags & 0x80) != 0) {
-          *reversed = 1;
-        }
-      } else {
-        time = end_frame;
-        if (report_events) {
-          packet->flags |= 0x01;
-        }
-      }
+  }
+
+  if (looped) {
+    if (*reversed != 0 && backwards == 0) {
+      *reversed = 0;
+    } else if (*reversed == 0 && backwards != 0 &&
+               (model->animation_configs[animation]->flags & 0x80) != 0) {
+      *reversed = 1;
     }
   }
   return time;

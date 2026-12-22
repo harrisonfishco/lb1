@@ -99,6 +99,7 @@ struct Entry00481fa0 {
   u16 f3 : 1;
   u16 f4 : 3;
   u16 f7 : 1;
+  char pad1a[0x2c - 0x1a];
 };
 struct List00481fa0 {
   Entry00481fa0 *first;
@@ -114,49 +115,41 @@ struct Unk_WorldInfo5220Entry;
 Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
 i32 NuAToI(const char *s);
 
-// STUB: LEGOBATMAN 0x00481fa0
-void FUN_00481fa0(void *a, void *b, char **args, i32 count) {
-  i32 i = 0;
-  Entry00481fa0 *found = 0;
+// FUNCTION: LEGOBATMAN 0x00481fa0
+void FUN_00481fa0(void *flow, void *box, char **params, i32 count) {
+  i32 i;
   i32 id = -1;
-  i32 flag = 1;
-  if (count > 0) {
-    do {
-      char *s = NuStrIStr(args[i], "name=");
-      if (s != 0) {
-        s += NuStrLen("name=");
-        found =
-            (Entry00481fa0 *)GizmoPickup_FindByName((WORLDINFO_s *)WORLD, s);
-      } else if ((s = NuStrIStr(args[i], "id=")) != 0) {
-        id = NuAToI(s + 1 + NuStrLen("id"));
-      } else if (NuStrIStr(args[i], "FALSE") != 0) {
-        flag = 0;
-      }
-      i++;
-    } while (i < count);
+  i32 visible = 1;
+  Entry00481fa0 *pickup = NULL;
+  for (i = 0; i < count; ++i) {
+    char *value = NuStrIStr(params[i], "name=");
+    if (value != NULL) {
+      value += NuStrLen("name=");
+      pickup =
+          (Entry00481fa0 *)GizmoPickup_FindByName((WORLDINFO_s *)WORLD, value);
+    } else if ((value = NuStrIStr(params[i], "id=")) != NULL) {
+      value += NuStrLen("id") + 1;
+      id = NuAToI(value);
+    } else if (NuStrIStr(params[i], "FALSE") != NULL) {
+      visible = 0;
+    }
   }
-  if (found != 0) {
-    found->f1 = flag;
-    found->f2 = flag;
-    found->f7 = flag;
+  if (pickup != NULL) {
+    pickup->f1 = visible;
+    pickup->f2 = visible;
+    pickup->f7 = visible;
     return;
   }
-  if (id >= 0) {
-    Entry00481fa0 *e = ((World00481fa0 *)WORLD)->list->first;
-    i = 0;
-    if (e != 0) {
-      do {
-        if (i >= ((World00481fa0 *)WORLD)->list->count) {
-          break;
-        }
-        if (e->f3 == 0 && e->id == id) {
-          e->f1 = flag;
-          e->f2 = flag;
-          e->f7 = flag;
-        }
-        i++;
-        e = (Entry00481fa0 *)((char *)e + 0x2c);
-      } while (e != 0);
+  if (id < 0) {
+    return;
+  }
+  pickup = ((World00481fa0 *)WORLD)->list->first;
+  for (i = 0; pickup != NULL && i < ((World00481fa0 *)WORLD)->list->count;
+       ++i, ++pickup) {
+    if (pickup->f3 == 0 && pickup->id == id) {
+      pickup->f1 = visible;
+      pickup->f2 = visible;
+      pickup->f7 = visible;
     }
   }
 }

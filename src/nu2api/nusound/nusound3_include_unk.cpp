@@ -101,7 +101,9 @@ struct GAMECAMERA_s {
 };
 
 struct LEVELDATA_s {
-  u8 pad0[0xdd];
+  u8 pad0[0x64];
+  u32 flags; // 0x64
+  u8 pad68[0xdd - 0x68];
   u8 camera_judder_distance;
 };
 
@@ -200,47 +202,59 @@ struct Unk5a0960Flag {
   char on;
 };
 
-// STUB: LEGOBATMAN 0x005a0960
+// FUNCTION: LEGOBATMAN 0x005a0960
 void FUN_005a0960(Unk5a08a0Obj *o, i32 same, Unk5a0960Flag *f, i32 flag) {
+  i32 other = g_unk00a95aac;
+  i32 music_other;
   i32 *a;
-  i32 *c;
   i32 *b;
-  i32 old;
+  i32 *c;
+
   g_unk0095edb8 = g_unk0095edb4;
-  old = g_unk00a95aac;
   g_unk00a95aac = 0;
-  if (g_unk00a28b4c != 0 || g_unk00a28b50 != 0)
+  if (g_unk00a28b4c != 0 || g_unk00a28b50 != 0) {
     return;
-  g_unk00a95aac = g_unk00a95d9c ? g_unk00a95d9c() : 0;
+  }
+  if (g_unk00a95d9c != 0) {
+    music_other = g_unk00a95d9c();
+  } else {
+    music_other = 0;
+  }
+  g_unk00a95aac = music_other;
   if (same != 0) {
-    if (g_unk00a95aac == old)
+    if (music_other == other) {
       return;
+    }
   } else {
     g_unk00a95d98 = 0.0f;
     g_unk00a95d94 = g_unk00a95ab4;
   }
+
   FUN_005a08a0(o, &a, &b, &c, flag);
   music_man.SelectTrackByHandle(1, a[g_unk00a95aac]);
   music_man.SelectTrackByHandle(2, b[g_unk00a95aac]);
   music_man.SelectTrackByHandle(0x20, c[g_unk00a95aac]);
-  if (f->on != 0) {
-    if (g_unk00a95d94 != 0) {
-      if (music_man.GetTrackHandle(2, 0) != -1)
-        music_man.PlayTrack(2);
-      else if (music_man.GetTrackHandle(1, 0) != -1)
-        music_man.PlayTrack(1);
-      else
-        music_man.PlayTrack(0x20);
+
+  if (f->on == 0) {
+    music_man.PlayTrack(0x20);
+    return;
+  }
+  if (g_unk00a95d94 != 0) {
+    if (music_man.GetTrackHandle(2, 0) != -1) {
+      music_man.PlayTrack(2);
+    } else if (music_man.GetTrackHandle(1, 0) != -1) {
+      music_man.PlayTrack(1);
     } else {
-      if (music_man.GetTrackHandle(1, 0) != -1)
-        music_man.PlayTrack(1);
-      else if (music_man.GetTrackHandle(2, 0) != -1)
-        music_man.PlayTrack(2);
-      else
-        music_man.PlayTrack(0x20);
+      music_man.PlayTrack(0x20);
     }
   } else {
-    music_man.PlayTrack(0x20);
+    if (music_man.GetTrackHandle(1, 0) != -1) {
+      music_man.PlayTrack(1);
+    } else if (music_man.GetTrackHandle(2, 0) != -1) {
+      music_man.PlayTrack(2);
+    } else {
+      music_man.PlayTrack(0x20);
+    }
   }
 }
 
@@ -545,64 +559,83 @@ struct SndInst {
   char pad2[0x2c - 2];
   f32 f2c;
 };
-struct SndRange {
-  u16 id;
-  i16 slot;
-  f32 lo;
-  f32 hi;
-  i32 next;
+struct NARROWSOCKEXCEPTION {
+  const char *level_name; // 0x0
+  i16 level_index;        // 0x4
+  i16 sock_index;         // 0x6
+  f32 start_distance;     // 0x8
+  f32 end_distance;       // 0xc
 };
-struct SndRangeTbl {
-  i32 count;
-  SndRange r[1];
-};
-extern SndRangeTbl *g_a96378;
+// GLOBAL: LEGOBATMAN 0x00a96378
+extern NARROWSOCKEXCEPTION *NarrowSockException;
 
-// STUB: LEGOBATMAN 0x005a25c0
-static i32 Snd_RangeAllowed(SndBank *bank, SndInst *s, i32 id) {
-  if (bank != 0 && s->slot != -1 && (bank->recs[s->slot].flags & 0x800)) {
-    if (g_a96378 != 0 && g_a96378->count != 0) {
-      SndRange *r = g_a96378->r;
-      do {
-        if (r->id != 0xffff && (i16)r->id == id && s->slot == r->slot) {
-          if (s->f2c >= r->lo && s->f2c <= r->hi) {
-            return 0;
-          }
-        }
-        r++;
-      } while (r[-1].next != 0);
-    }
-    return 1;
+// FUNCTION: LEGOBATMAN 0x005a25c0
+static i32 NarrowSockPositionAllowed(SndBank *system, SndInst *position,
+                                     i32 level_index) {
+  NARROWSOCKEXCEPTION *exception;
+  NARROWSOCKEXCEPTION *list;
+  if (system == 0 || position->slot == -1) {
+    return 0;
   }
-  return 0;
+  if ((system->recs[position->slot].flags & 0x800) == 0) {
+    return 0;
+  }
+  list = NarrowSockException;
+  if (list != 0) {
+    for (exception = list; exception->level_name != 0; ++exception) {
+      if (exception->level_index == -1 ||
+          exception->level_index != level_index ||
+          position->slot != exception->sock_index) {
+        continue;
+      }
+      if (position->f2c >= exception->start_distance &&
+          position->f2c <= exception->end_distance) {
+        return 0;
+      }
+    }
+  }
+  return 1;
 }
 
 extern i32 g_unk00a9637c;
 extern u8 *Player[2];
 
-// STUB: LEGOBATMAN 0x005a2640
-i32 FUN_005a2640(u8 *obj, SndBank *bank, i32 id) {
-  if (!(*(u32 *)((u8 *)WORLD->current_level + 0x64) & 0x200000) &&
-      VehicleArea == 0)
+struct NarrowSockObj {
+  u8 pad0[0x1fc];
+  u8 flags_1fc; // 0x1fc
+  u8 pad1fd[0x24c - 0x1fd];
+  i8 player_index; // 0x24c
+  u8 pad24d[0x870 - 0x24d];
+  SndInst sock_position; // 0x870
+};
+
+// FUNCTION: LEGOBATMAN 0x005a2640
+i32 FUN_005a2640(u8 *obj, SndBank *system, i32 level_index) {
+  NarrowSockObj *object = (NarrowSockObj *)obj;
+  NarrowSockObj *other = 0;
+  if ((WORLD->current_level->flags & 0x200000) == 0 && VehicleArea == 0) {
     return 0;
-  if (g_unk00a9637c != 0)
+  }
+  if (g_unk00a9637c != 0) {
     return 0;
-  if (obj[0x24c] != 0xff) {
-    u8 *other;
-    if ((obj[0x1fc] & 0x80)) {
-      other = Player[0];
-      if (obj == other)
-        other = Player[1];
-      else if (obj != Player[1])
-        goto self;
-      if (other != 0 && (other[0x1fc] & 0x80)) {
-        if (!Snd_RangeAllowed(bank, (SndInst *)(other + 0x870), id))
-          return 0;
+  }
+  if (object->player_index != -1) {
+    if ((object->flags_1fc & 0x80) != 0) {
+      if (object == (NarrowSockObj *)Player[0]) {
+        other = (NarrowSockObj *)Player[1];
+      } else if (object == (NarrowSockObj *)Player[1]) {
+        other = (NarrowSockObj *)Player[0];
+      }
+      if (other != 0 && (other->flags_1fc & 0x80) != 0 &&
+          !NarrowSockPositionAllowed(system, &other->sock_position,
+                                     level_index)) {
+        return 0;
       }
     }
-  self:
-    if (Snd_RangeAllowed(bank, (SndInst *)(obj + 0x870), id))
+    if (NarrowSockPositionAllowed(system, &object->sock_position,
+                                  level_index)) {
       return 1;
+    }
   }
   return 0;
 }
@@ -688,17 +721,16 @@ void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode) {
 }
 
 struct Unk5a28f0 {
-  char pad0[0x1fc];
-  i32 f1fc;
-  char pad1[0x3c];
-  f32 f23c;
+  u8 pad0[0x1fc];
+  i32 input_yaw; // 0x1fc
+  u8 pad200[0x23c - 0x200];
+  f32 adjusted_yaw_offset; // 0x23c
 };
 
-// STUB: LEGOBATMAN 0x005a28f0
-i32 FUN_005a28f0(Unk5a28f0 *cam) {
-  if (cam == 0) {
-    cam = (Unk5a28f0 *)GameCam;
+// FUNCTION: LEGOBATMAN 0x005a28f0
+u16 FUN_005a28f0(Unk5a28f0 *camera) {
+  if (camera == 0) {
+    camera = (Unk5a28f0 *)GameCam;
   }
-  u16 t = (u16)cam->f23c;
-  return t + cam->f1fc;
+  return (u16)(camera->input_yaw + (u16)camera->adjusted_yaw_offset);
 }

@@ -3451,15 +3451,12 @@ void NuDatClose(NUDATHDR *header) {
     NuMemFreeFn(header, __FILE__, 0xf4c);
 }
 
-// STUB: LEGOBATMAN 0x006dccf0
-// Register choice: the original spills file_idx (into the mode slot) and
-// stores start before pos; ours keeps file_idx in edi.
+// FUNCTION: LEGOBATMAN 0x006dccf0
 int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
   int node_idx;
   int info_idx;
   int file_idx;
   NUDATOPENFILEINFO *open_info;
-  NuFileUnk0ae3f80 *info;
   __int64 seek_pos;
 
   if (mode == 0) {
@@ -3471,34 +3468,45 @@ int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
         if (file_idx != -1) {
           open_info = &hdr->open_files[file_idx];
           OpenDatFileBase(hdr, file_idx);
-          info = &g_nuFileUnk0ae3f80[info_idx];
-          info->p0 = (int *)hdr;
-          g_nuFileUnk0ae3f80[info_idx].i10 = g_nuFileUnk0ae3f80[info_idx].i8 =
+
+          g_nuFileUnk0ae3f80[info_idx].p0 = (int *)hdr;
+          g_nuFileUnk0ae3f80[info_idx].i8 =
               NuDatCalcPos(hdr, hdr->file_info[node_idx].i0);
+          g_nuFileUnk0ae3f80[info_idx].i10 = g_nuFileUnk0ae3f80[info_idx].i8;
+
           g_nuFileUnk0ae3f80[info_idx].i18 = hdr->file_info[node_idx].i4;
           g_nuFileUnk0ae3f80[info_idx].i1c = hdr->file_info[node_idx].len;
           g_nuFileUnk0ae3f80[info_idx].i28 = hdr->file_info[node_idx].ic;
           g_nuFileUnk0ae3f80[info_idx].i20 = file_idx;
+
           open_info->pos = g_nuFileUnk0ae3f80[info_idx].i10;
+
           do {
             seek_pos = NuFileSeek(open_info->dat_file,
                                   g_nuFileUnk0ae3f80[info_idx].i8, 0);
-            if (seek_pos < 0)
+            if (seek_pos < 0) {
               Unk006d24d0();
+            }
           } while (seek_pos < 0);
-          Unk006d24d0(file_idx);
-          if (g_nuFileUnk0ae3f80[info_idx].i28 == 2)
-            NuDatFileDecodeNewFile(info, open_info);
+
+          Unk006d24d0(filepath);
+
+          if (g_nuFileUnk0ae3f80[info_idx].i28 == 2) {
+            NuDatFileDecodeNewFile(&g_nuFileUnk0ae3f80[info_idx], open_info);
+          }
+
           return info_idx + 0x800;
         }
+
         g_nuFileUnk0ae3f80[info_idx].i24 = 0;
-        return 0;
+      } else {
+        Unk006d24d0();
       }
-      Unk006d24d0();
-      return 0;
+    } else {
+      Unk006d24d0(filepath);
     }
-    Unk006d24d0(filepath);
   }
+
   return 0;
 }
 __int64 NuFileSeek(int file, __int64 offset, int whence);
@@ -3597,6 +3605,51 @@ static __forceinline __int64 NuFileSeekStart(int file, __int64 offset) {
     return info->pos;
   }
   return NuPSFileLSeek(file, offset, 0);
+}
+
+// NuMemFileSeek's whence 0 path. The dat seek under it stays a call, as the
+// original's recursion guard leaves it.
+static __forceinline __int64 NuMemFileSeekFromDat(int file, __int64 offset) {
+  if (file >= 0x800) {
+    __int64 (*const seek)(int, __int64, int) = NuDatFileSeek;
+    return seek(file, offset, 0);
+  }
+  file -= 0x400;
+  g_nuFileUnk0afa0a8[file].i8 = g_nuFileUnk0afa0a8[file].start + (int)offset;
+  return g_nuFileUnk0afa0a8[file].i8 - g_nuFileUnk0afa0a8[file].start;
+}
+
+static __forceinline __int64 NuFileSeekFromDat(int file, __int64 offset) {
+  FILEINFO *info;
+
+  if (file >= 0x2000)
+    return NuFileSmallSeekStart(file, (int)offset);
+  if (file >= 0x1000)
+    return 0;
+  if (file >= 0x400)
+    return NuMemFileSeekFromDat(file, (int)offset);
+  file -= 1;
+  info = &file_info[file];
+  if (info->use_buf) {
+    info->pos = offset;
+    return info->pos;
+  }
+  return NuPSFileLSeek(file, offset, 0);
+}
+
+// NuDatFileSeek's whence 0 path, inlined with the checked NuFileSeek.
+static __forceinline __int64 NuDatFileSeekStart(int file, __int64 offset) {
+  NuFileUnk0ae3f80 *info;
+  NUDATOPENFILEINFO *open_info;
+  __int64 offset_in_dat;
+
+  file -= 0x800;
+  info = &g_nuFileUnk0ae3f80[file];
+  open_info = &((NUDATOPENFILEINFO *)info->p0)[info->i20 + 3];
+  offset_in_dat = offset + info->i8;
+  info->i10 = NuFileSeekFromDat(open_info->dat_file, offset_in_dat);
+  open_info->pos = info->i10;
+  return info->i10;
 }
 
 // GLOBAL: LEGOBATMAN 0x00b03898
@@ -7426,20 +7479,63 @@ extern "C" int NuPPGetSize(int file) {
 
 extern "C" void NuPPUnpack(void *source, void *destination);
 
-// STUB: LEGOBATMAN 0x006dfde0
-// saga body with the bounds-checked seek; the original lays the small-file
-// seek path out of line and its retry loops differ (ours 1182 B).
+// NuFileSeek's whence 0 path as NuPPLoadBuffer has it inlined: the mem and dat
+// levels are inlined too, and the dat file's own seek stays a call.
+static __forceinline __int64 NuDatFileSeekLoad(int file, __int64 offset) {
+  NuFileUnk0ae3f80 *info;
+  NUDATOPENFILEINFO *open_info;
+  __int64 offset_in_dat;
+
+  file -= 0x800;
+  info = &g_nuFileUnk0ae3f80[file];
+  open_info = &((NUDATOPENFILEINFO *)info->p0)[info->i20 + 3];
+  offset_in_dat = offset + info->i8;
+  __int64 (*const seek)(int, __int64, int) = NuFileSeek;
+  info->i10 = seek(open_info->dat_file, offset_in_dat, 0);
+  open_info->pos = info->i10;
+  return info->i10;
+}
+
+static __forceinline __int64 NuMemFileSeekLoad(int file, __int64 offset) {
+  if (file >= 0x800)
+    return NuDatFileSeekLoad(file, offset);
+  file -= 0x400;
+  g_nuFileUnk0afa0a8[file].i8 = g_nuFileUnk0afa0a8[file].start + (int)offset;
+  return g_nuFileUnk0afa0a8[file].i8 - g_nuFileUnk0afa0a8[file].start;
+}
+
+static __forceinline __int64 NuFileSeekLoad(int file, __int64 offset) {
+  FILEINFO *info;
+
+  if (file >= 0x2000)
+    return NuFileSmallSeekStart(file, (int)offset);
+  if (file >= 0x1000)
+    return 0;
+  if (file >= 0x400)
+    return NuMemFileSeekLoad(file, offset);
+  file -= 1;
+  info = &file_info[file];
+  if (info->use_buf) {
+    info->pos = offset;
+    return info->pos;
+  }
+  return NuPSFileLSeek(file, offset, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x006dfde0
 int NuPPLoadBuffer(int file, void *buf, int buf_size) {
   int size;
   int loaded;
   unsigned char *source;
   NUPPHEADER header;
   do {
-    while (NuFileSeekStart(file, 0) < 0)
+    while (NuFileSeekLoad(file, 0) < 0) {
       Unk006d24d0();
+    }
     loaded = NuFileRead(file, &header, sizeof(header));
-    if (loaded < 0)
+    if (loaded < 0) {
       Unk006d24d0();
+    }
   } while (loaded < 0);
   if (header.magic == 0x02434e52) {
     header.unpacked_size = NUPP_SWAP32(header.unpacked_size);
@@ -7448,22 +7544,32 @@ int NuPPLoadBuffer(int file, void *buf, int buf_size) {
     source += header.unpacked_size + 256;
     source -= header.packed_size;
     do {
-      while (NuFileSeekStart(file, 4) < 0)
+      Unk006d24d0();
+      while (NuFileSeekLoad(file, 4) < 0) {
         Unk006d24d0();
+      }
+      Unk006d24d0();
       loaded = NuFileRead(file, source, header.packed_size - 4);
-      if (loaded < 0)
-        Unk006d24d0();
+      if (loaded < 0) {
+        Unk006d24d0(loaded);
+      }
     } while (loaded < 0);
     NuPPUnpack(source - 4, buf);
+    Unk006d24d0(header.packed_size, header.unpacked_size, 0);
     size = header.unpacked_size;
   } else {
     size = (int)NuFileOpenSize(file);
+    if (size > buf_size) {
+      Unk006d24b0(buf_size, size);
+    }
     do {
-      while (NuFileSeekStart(file, 0) < 0)
+      while (NuFileSeekLoad(file, 0) < 0) {
         Unk006d24d0();
+      }
       loaded = NuFileRead(file, buf, size);
-      if (loaded < 0)
+      if (loaded < 0) {
         Unk006d24d0();
+      }
     } while (loaded < 0);
   }
   return size;
@@ -7583,20 +7689,14 @@ int NuFileCopy(char *dst, char *src) {
 
 int NuFileStatus(int file);
 
-// STUB: LEGOBATMAN 0x006decb0
-// Matches as is once 0x006d2fe0's case 0 reads
-// `if (offset > ic + 1) Unk006d24b0();`, but then 0x006d2fe0 and
-// NuFilePatchAddress's inlined copy keep that call too (the originals drop
-// it); string arguments drop it everywhere instead.
+// FUNCTION: LEGOBATMAN 0x006decb0
 int NuDatFileLoadBuffer(NUDATHDR *dat, char *name, void *dest, int buf_size) {
   int file;
-  char *buf;
+  int size;
 
   nufile_lasterror = 0;
   file = NuDatFileOpen(dat, name, 0);
   if (file != 0) {
-    int size;
-
     if (dat->mode == 3) {
       while (NuFileStatus(file) != 0) {
       }
@@ -7605,11 +7705,10 @@ int NuDatFileLoadBuffer(NUDATHDR *dat, char *name, void *dest, int buf_size) {
       size = g_nuFileUnk0ae3f80[file - 0x800].i1c;
     else
       size = g_nuFileUnk0ae3f80[file - 0x800].i18;
-    buf = (char *)dest;
     if (size <= buf_size && size != 0) {
-      while (NuDatFileRead(file, buf, size) < 0) {
+      while (NuDatFileRead(file, dest, size) < 0) {
         Unk006d24d0();
-        while (NuDatFileSeek(file, 0, 0) < 0)
+        while (NuDatFileSeekStart(file, 0) < 0)
           Unk006d24d0();
       }
       if (dat->mode == 3) {

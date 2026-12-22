@@ -42,8 +42,8 @@ typedef struct GIZBOMBGENSYS_s {
   u16 count;                   // 0x04
   u16 capacity;                // 0x06
   void *anim_object_pool;      // 0x08
-  u16 reset : 1;               // 0x0c
-  u16 kill_bombs_on_reset : 1; // 0x0c bit 1
+  i16 reset : 1;               // 0x0c
+  i16 kill_bombs_on_reset : 1; // 0x0c bit 1
   void *progress;              // 0x10
 } GIZBOMBGENSYS;
 
@@ -161,13 +161,13 @@ nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
   return &((GIZBOMBGEN *)gizmo->object)->position;
 }
 
-// View of WORLDINFO_s::reset_flags as a bitfield.
+// View of WORLDINFO_s reset words.
 struct Unk4854e0World {
-  u8 pad0[0x11c];
-  u8 kill_bombs : 1; // 0x11c
+  u8 pad0[0x118];
+  u32 reset_words[2]; // 0x118
 };
 
-// STUB: LEGOBATMAN 0x004854e0
+// FUNCTION: LEGOBATMAN 0x004854e0
 void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
                               void *progress_ptr) {
   Unk4854e0World *world = (Unk4854e0World *)world_ptr;
@@ -176,7 +176,7 @@ void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
   if (g_unk009c5a60 != 0) {
     system->kill_bombs_on_reset = 0;
   } else {
-    system->kill_bombs_on_reset = world->kill_bombs;
+    system->kill_bombs_on_reset = world->reset_words[1];
   }
   system->progress = progress_ptr;
 }
@@ -235,16 +235,19 @@ void GizBombGens_ClearProgress(void *world, void *progress_ptr) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00485d90
+// FUNCTION: LEGOBATMAN 0x00485d90
 GIZBOMBGEN *GizBombGen_FindByName(GIZBOMBGENSYS *system, char *name) {
   GIZBOMBGEN *generator = NULL;
+  i32 index;
   if (system != NULL && name != NULL) {
     generator = system->bomb_generators;
-    for (i32 i = 0; i < system->count; i++, generator++) {
-      if (NuStrICmp(generator->name, name) == 0)
-        break;
+    for (index = 0; index < system->count; ++index, ++generator) {
+      if (NuStrICmp(generator->name, name) == 0) {
+        return generator;
+      }
     }
   }
+  // The original returns the end pointer when no generator has this name.
   return generator;
 }
 

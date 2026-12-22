@@ -69,10 +69,23 @@ i32 NuInitItemLinks(Unk006f0bb0Obj *obj) {
   return 1;
 }
 
+struct Unk006f0cd0Item {
+  u8 type;
+  void *next;
+  char pad8[8];
+};
+struct Unk006f0cd0PacketB0 {
+  i32 kind;
+  i32 texture_id;
+  i32 extra_texture_ids[3];
+};
+struct Unk006f0cd0PacketAE {
+  i32 texture_ids[3];
+};
 struct Unk006f0cd0Arr {
   i32 pad0;
   i32 count;
-  u8 *data;
+  Unk006f0cd0Item *items;
 };
 struct Unk006f0cd0Obj {
   char pad0[0x110];
@@ -82,57 +95,62 @@ i32 FUN_00731950(void *a, i32 b);
 
 i32 FUN_00731760(void *a, i32 b);
 
-// STUB: LEGOBATMAN 0x006f0c00
-void FUN_006f0c00(Unk006f0cd0Obj *obj) {
-  if (obj->arr != 0) {
-    i32 i = 0;
-    for (; i < obj->arr->count; i++) {
-      u8 *e = &obj->arr->data[i * 0x10];
-      u8 t = e[0];
-      if (t == 0xb0) {
-        i32 *p = *(i32 **)(e + 4);
-        if (p[0] == 2 || p[0] == 4) {
-          for (i32 j = 0; j != 3; j++) {
-            i32 tex = p[2 + j];
-            p[j + 2] = FUN_00731760(obj, tex);
-          }
+// FUNCTION: LEGOBATMAN 0x006f0c00
+void FUN_006f0c00(Unk006f0cd0Obj *scene) {
+  i32 i;
+  i32 j;
+  if (scene->arr == 0) {
+    return;
+  }
+  for (i = 0; i < scene->arr->count; ++i) {
+    if (scene->arr->items[i].type == 0xb0) {
+      Unk006f0cd0PacketB0 *packet =
+          (Unk006f0cd0PacketB0 *)scene->arr->items[i].next;
+      if (packet->kind == 2 || packet->kind == 4) {
+        for (j = 0; j < 3; ++j) {
+          packet->extra_texture_ids[j] =
+              FUN_00731760(scene, packet->extra_texture_ids[j]);
         }
-        p[1] = FUN_00731760(obj, p[1]);
-      } else if (t == 0xae || t == 0xaf) {
-        i32 *q = *(i32 **)(e + 4);
-        if (q != 0) {
-          for (i32 j = 0; j < 3; j++) {
-            q[j] = FUN_00731760(obj, q[j]);
-          }
+      }
+      packet->texture_id = FUN_00731760(scene, packet->texture_id);
+    } else if (scene->arr->items[i].type == 0xae ||
+               scene->arr->items[i].type == 0xaf) {
+      Unk006f0cd0PacketAE *packet =
+          (Unk006f0cd0PacketAE *)scene->arr->items[i].next;
+      if (packet != 0) {
+        for (j = 0; j < 3; ++j) {
+          packet->texture_ids[j] = FUN_00731760(scene, packet->texture_ids[j]);
         }
       }
     }
   }
 }
 
-// STUB: LEGOBATMAN 0x006f0cd0
-void Unk_006f0cd0(Unk006f0cd0Obj *obj) {
-  if (obj->arr != 0) {
-    struct Elem {
-      u8 b[0x10];
-    };
-    for (i32 i = 0; i < obj->arr->count; i++) {
-      u8 *e = ((Elem *)obj->arr->data)[i].b;
-      if (e[0] == 0xb0) {
-        i32 *p = *(i32 **)(e + 4);
-        if (p[0] == 2 || p[0] == 4) {
-          for (i32 j = 0; j != 3; j++) {
-            i32 tex = p[2 + j];
-            p[j + 2] = FUN_00731950(obj, tex);
-          }
+// FUNCTION: LEGOBATMAN 0x006f0cd0
+void Unk_006f0cd0(Unk006f0cd0Obj *scene) {
+  i32 i;
+  i32 j;
+  if (scene->arr == 0) {
+    return;
+  }
+  for (i = 0; i < scene->arr->count; ++i) {
+    if (scene->arr->items[i].type == 0xb0) {
+      Unk006f0cd0PacketB0 *packet =
+          (Unk006f0cd0PacketB0 *)scene->arr->items[i].next;
+      if (packet->kind == 2 || packet->kind == 4) {
+        for (j = 0; j < 3; ++j) {
+          packet->extra_texture_ids[j] =
+              FUN_00731950(scene, packet->extra_texture_ids[j]);
         }
-        p[1] = FUN_00731950(obj, p[1]);
-      } else if (e[0] == 0xae || e[0] == 0xaf) {
-        i32 *q = *(i32 **)(e + 4);
-        if (q) {
-          for (i32 k = 0; k < 3; k++) {
-            q[k] = FUN_00731950(obj, q[k]);
-          }
+      }
+      packet->texture_id = FUN_00731950(scene, packet->texture_id);
+    } else if (scene->arr->items[i].type == 0xae ||
+               scene->arr->items[i].type == 0xaf) {
+      Unk006f0cd0PacketAE *packet =
+          (Unk006f0cd0PacketAE *)scene->arr->items[i].next;
+      if (packet != 0) {
+        for (j = 0; j < 3; ++j) {
+          packet->texture_ids[j] = FUN_00731950(scene, packet->texture_ids[j]);
         }
       }
     }
@@ -2718,11 +2736,11 @@ void FUN_006f4a80(Unk006f4a80Tex *color, Unk006f4a80Tex *depth, u32 level) {
   SetTargets6f4a80(color, depth, level);
 }
 
-// STUB: LEGOBATMAN 0x006f4b90
+// FUNCTION: LEGOBATMAN 0x006f4b90
 void FUN_006f4b90(void) {
-  u16 *data;
+  u16 *indices;
   i32 i;
-  u16 *p;
+  u32 base;
 
   if (g_unk029dcc44 != 0) {
     g_unk029dcc44->vtbl->Release(g_unk029dcc44);
@@ -2735,19 +2753,21 @@ void FUN_006f4b90(void) {
   PCDeviceReleaseTexture(&g_unk029dcc44);
   FUN_006ea690();
   PCDeviceCreateIndexBuffer(0xc000, 0, 0x65, 1, &g_unk029dcc48, 0);
-  if (g_unk029dcc48->vtbl->Lock(g_unk029dcc48, 0, 0, (void **)&data, 0) >= 0) {
-    i32 n = 0;
-    for (i = 0x1000; i != 0; i--, n += 4) {
-      u16 v = (u16)n;
-      *data++ = v;
-      *data++ = v + 1;
-      *data++ = v + 2;
-      *data++ = v;
-      *data++ = v + 2;
-      *data++ = v + 3;
-    }
-    g_unk029dcc48->vtbl->Unlock(g_unk029dcc48);
+  if (g_unk029dcc48->vtbl->Lock(g_unk029dcc48, 0, 0, (void **)&indices, 0) <
+      0) {
+    return;
   }
+  base = 0;
+  for (i = 0; i < 0x1000; ++i) {
+    *indices++ = (u16)base;
+    *indices++ = (u16)(base + 1);
+    *indices++ = (u16)(base + 2);
+    *indices++ = (u16)base;
+    *indices++ = (u16)(base + 2);
+    *indices++ = (u16)(base + 3);
+    base += 4;
+  }
+  g_unk029dcc48->vtbl->Unlock(g_unk029dcc48);
 }
 
 // FUNCTION: LEGOBATMAN 0x006f4c90
@@ -3851,26 +3871,16 @@ void FUN_006f6410(Unk006f6410Obj *o) {
   PCDeviceSetRenderState(0x3b, -1);
 }
 
-// STUB: LEGOBATMAN 0x006f6660
+// FUNCTION: LEGOBATMAN 0x006f6660
 void FUN_006f6660(void) {
+  i32 i;
   g_unk029dcdbc = 0;
   g_unk009a1e5c = 8;
-  memset(g_unk00b1ba88, 0, 0x4e0);
-  g_unk00b1ba88[1].a = 2;
-  g_unk00b1ba88[3].b = 2;
-  g_unk00b1ba88[3].a = 4;
-  g_unk00b1ba88[5].b = 4;
-  g_unk00b1ba88[0].b = -1;
-  g_unk00b1ba88[0].a = 1;
-  g_unk00b1ba88[1].b = 0;
-  g_unk00b1ba88[2].b = 1;
-  g_unk00b1ba88[2].a = 3;
-  g_unk00b1ba88[4].b = 3;
-  g_unk00b1ba88[4].a = 5;
-  g_unk00b1ba88[5].a = 6;
-  g_unk00b1ba88[6].b = 5;
-  g_unk00b1ba88[6].a = 7;
-  g_unk00b1ba88[7].b = 6;
+  memset(g_unk00b1ba88, 0, sizeof(g_unk00b1ba88));
+  for (i = 0; i < 8; ++i) {
+    g_unk00b1ba88[i].b = i - 1;
+    g_unk00b1ba88[i].a = i + 1;
+  }
   g_unk00b1ba88[7].a = -1;
   g_unk009a1e60 = 0;
   g_unk009a1e64 = -1;

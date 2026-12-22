@@ -1132,7 +1132,6 @@ struct Unk00487280Player {
   u8 b82;
 };
 extern Unk00487280Player *Player[];
-extern Unk00487280Player *PlayerEnd;
 
 struct Unk004870b0Vec {
   f32 x, y, z;
@@ -1158,7 +1157,7 @@ void FUN_00604320(GAMEANIMSET_s *set, nuvec_s *centre, f32 *radius, i32 a,
                   i32 frames, i32 b, i32 c);
 
 // FUNCTION: LEGOBATMAN 0x00486d20
-static void FUN_00486d20(i32 frames, GIZFORCE_s *force) {
+static void FUN_00486d20(GIZFORCE_s *force, i32 frames) {
   force->position = force->v10;
   force->f68 = 1.0f;
   FUN_00604320(force->anim_set, &force->position, &force->f68, 0, frames, 1, 1);
@@ -1201,7 +1200,7 @@ static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
                        ? NuPortalWhichRoom(world->scn140, &force->v10)
                        : -1;
   GameAnimSet_SetOffset(force->anim_set, &v000);
-  FUN_00486d20(2, force);
+  FUN_00486d20(force, 2);
   GameAnimSet_EvaluateState(force->anim_set);
 }
 
@@ -1355,20 +1354,25 @@ static void ForceGroupPop(GfForce *force) {
 // convention (force->esi), until its real caller (0x4894f6) is matched.
 void Unk_InlineUser_004871e0(GfForce *force) { ForceGroupPop(force); }
 
-// STUB: LEGOBATMAN 0x00487280
+// FUNCTION: LEGOBATMAN 0x00487280
 i32 FUN_00487280() {
-  Unk00487280World *w = (Unk00487280World *)WORLD;
-  if (w->cam != 0 && (((Unk00487280World *)WORLD)->cam->flags & 0x40)) {
-    return 0;
-  }
-  Unk00487280Player **pp = Player;
-  while ((int)pp < (int)&PlayerEnd) {
-    Unk00487280Player *p = *pp;
-    if (p != 0 && (p->flags & 0x80) && p->b6c > 0.0f && p->b64 != 0 &&
-        p->b82 == 0) {
+  i32 index;
+  i32 found = 0;
+  if (((Unk00487280World *)WORLD)->cam == 0 ||
+      !(((Unk00487280World *)WORLD)->cam->flags & 0x40)) {
+    index = 0;
+    while (!found && index < 2) {
+      Unk00487280Player *object = Player[index];
+      if (object != 0 && (object->flags & 0x80) != 0 && object->b6c > 0.0f &&
+          object->b64 != 0 && object->b82 == 0) {
+        found = 1;
+      } else {
+        ++index;
+      }
+    }
+    if (found) {
       return 1;
     }
-    pp++;
   }
   return 0;
 }
@@ -1606,14 +1610,6 @@ void GizForces_ClearProgress(void *world, void *progress_ptr) {
 // GLOBAL: LEGOBATMAN 0x0093e144
 i32 force_gizmotype_id = -1;
 
-struct Unk487ca0Node {
-  Unk487ca0Node *next;
-  nuhspecial_s special;
-};
-struct Unk487ca0Set {
-  char pad0[0x24];
-  Unk487ca0Node *head;
-};
 struct Unk487ca0Pad {
   nupad_s *pad;
 };
@@ -1623,69 +1619,68 @@ struct Unk487ca0Player {
   char pad1fd[0x112c - 0x1fd];
   Unk487ca0Pad *pads;
 };
-struct Unk487ca0Giz {
-  char pad0[0x1c];
-  nuvec_s pos;
-  Unk487ca0Set *set;
-  char pad2c[0x74 - 0x2c];
-  u32 f74;
-  char pad78[0x88 - 0x78];
-  i16 blowup;
-  char pad8a[0xa0 - 0x8a];
-  u32 flags;
-};
 extern const f32 g_unk008514cc;
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type, nuvec_s *pos);
 void GameAnimSet_SetVisibility(GAMEANIMSET_s *set, i32 visibility);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 
-// STUB: LEGOBATMAN 0x00487ca0
-static i32 GizUnk00487ca0(Unk487ca0Giz *giz, WORLDINFO_s *world, i32 player) {
-  if ((giz->flags & 2) && (giz->flags & 1) && !(giz->flags & 0x10000)) {
-    if (giz->f74 & 0x100) {
-      giz->flags |= 0x8000;
-      if (player != -1) {
-        Unk487ca0Player *p = (Unk487ca0Player *)Player[player];
-        if (p->flags & 0x80)
-          NewBuzz(p->pads->pad, g_unk008514cc, 0);
+// FUNCTION: LEGOBATMAN 0x00487ca0
+static i32 GizUnk00487ca0(GIZFORCE_s *force, WORLDINFO_s *world,
+                          i32 player_index) {
+  u32 flags = force->flags;
+  u32 config;
+  GAMEANIMOBJ_s *animation;
+  Unk487ca0Player *player;
+  nuvec_s *position;
+  if ((flags & 2) == 0 || (flags & 1) == 0 || (flags & 0x10000) != 0) {
+    return 0;
+  }
+  config = force->flags74;
+  if ((config & 0x100) != 0) {
+    force->flags = flags | 0x8000;
+    if (player_index != -1) {
+      player = (Unk487ca0Player *)Player[player_index];
+      if ((player->flags & 0x80) != 0) {
+        NewBuzz(player->pads->pad, g_unk008514cc, 0);
       }
-      return 1;
     }
-    if (giz->f74 & 0x200) {
-      if ((u16)giz->blowup != 0xffff) {
-        if (giz->f74 & 0x20) {
-          if (giz->set != NULL) {
-            Unk487ca0Node *n = giz->set->head;
-            while (n != NULL) {
-              nuvec_s *pos = NuSpecialGetDrawPos(&n->special);
-              if (pos != NULL)
-                GizmoBlowUpTypeBlowUp(world, giz->blowup, pos);
-              n = n->next;
+    return 1;
+  } else if ((config & 0x200) != 0) {
+    if (force->s88 != -1) {
+      if ((config & 0x20) != 0) {
+        if (force->anim_set != NULL) {
+          animation = force->anim_set->objects;
+          while (animation != NULL) {
+            position = NuSpecialGetDrawPos((nuhspecial_s *)&animation->special);
+            if (position != NULL) {
+              GizmoBlowUpTypeBlowUp(world, force->s88, position);
             }
+            animation = animation->next;
           }
-        } else {
-          GizmoBlowUpTypeBlowUp(world, giz->blowup, &giz->pos);
         }
+      } else {
+        GizmoBlowUpTypeBlowUp(world, force->s88, &force->position);
       }
-      GameAnimSet_JumpToEnd((GAMEANIMSET_s *)giz->set);
-      FUN_00486d20(2, (GIZFORCE_s *)giz);
-      GameAnimSet_SetVisibility((GAMEANIMSET_s *)giz->set, 0);
-      giz->flags |= 0x10000;
-      if (player != -1) {
-        Unk487ca0Player *p = (Unk487ca0Player *)Player[player];
-        if (p->flags & 0x80)
-          NewBuzz(p->pads->pad, g_unk008514cc, 0);
-      }
-      return 1;
     }
+    GameAnimSet_JumpToEnd(force->anim_set);
+    FUN_00486d20(force, 2);
+    GameAnimSet_SetVisibility(force->anim_set, 0);
+    force->flags |= 0x10000;
+    if (player_index != -1) {
+      player = (Unk487ca0Player *)Player[player_index];
+      if ((player->flags & 0x80) != 0) {
+        NewBuzz(player->pads->pad, g_unk008514cc, 0);
+      }
+    }
+    return 1;
   }
   return 0;
 }
 
 // Keeps GizUnk00487ca0 alive and static until its callers (0x487e60, 0x487f10,
 // 0x4883b0) are in this file.
-i32 Unk_InlineUser_00487ca0(Unk487ca0Giz *giz, WORLDINFO_s *world, i32 player) {
+i32 Unk_InlineUser_00487ca0(GIZFORCE_s *giz, WORLDINFO_s *world, i32 player) {
   return GizUnk00487ca0(giz, world, player);
 }
 
@@ -1751,93 +1746,115 @@ void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-// STUB: LEGOBATMAN 0x00487f60
+// FUNCTION: LEGOBATMAN 0x00487f60
 GIZMO_s *GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance,
                                      nuvec_s *result_position,
                                      nuvec_s *result_velocity,
-                                     GameObject_s *object, nuvec_s *position,
-                                     nuvec_s *direction, f32 radius,
-                                     f32 range_squared, i32 directional,
-                                     i32 planar, i32 bolt_id) {
-  GizForceBoltType *bolt_type = (GizForceBoltType *)BoltType_FindByID(
+                                     GameObject_s *object_ptr,
+                                     nuvec_s *position, nuvec_s *direction,
+                                     f32 radius, f32 range_squared,
+                                     i32 directional, i32 planar, i32 bolt_id) {
+  GizForceBoltType *type = (GizForceBoltType *)BoltType_FindByID(
       bolt_id, (BTWorld_s *)g_unk00960894);
-  if (set == NULL || set->sys == NULL || bolt_type == NULL)
-    return NULL;
-  f32 nearest_distance = 1000000000.0f;
-  nuvec_s aim = *direction;
-  nuvec_s min_pos, max_pos;
-  min_pos.x = position->x - radius;
-  min_pos.z = position->z - radius;
-  max_pos.x = position->x + radius;
-  max_pos.z = position->z + radius;
-  GIZMO_s *best = NULL;
-  GIZMO_s *previous = NULL;
-  nuvec_s *previous_position = NULL;
-  nuvec_s *best_position = NULL;
-  if (directional != 0 && (bolt_type->flags & 0x20000) != 0) {
-    aim.y = 0.0f;
-    NuVecNorm(&aim, &aim);
-  }
-  GizForceHitSys *sys = set->sys;
-  for (i32 index = 0; index < sys->count; ++index) {
-    GIZMO_s *gizmo = sys->gizmos[index];
-    GIZFORCE_s *force = (GIZFORCE_s *)gizmo->object;
-    if (!(force->flags & 2) || !(force->flags & 1) || (force->flags & 0x10000))
-      continue;
-    if (force->position.x < min_pos.x || force->position.x > max_pos.x ||
-        force->position.z < min_pos.z || force->position.z > max_pos.z)
-      continue;
-    nuvec_s delta;
-    f32 distance = planar == 0
-                       ? NuVecDistSqr(&force->position, position, &delta)
-                       : NuVecXZDistSqr(&force->position, position, &delta);
-    if (!(distance < range_squared))
-      continue;
-    if (directional == 0) {
-      NuVecRotateY(&aim, &v001,
-                   NuAtan2D(force->position.x - position->x,
-                            force->position.z - position->z));
+  GizForceHitSys *system;
+  nuvec_s aim;
+  nuvec_s min;
+  nuvec_s max;
+  f32 nearest_distance;
+  GameObject_s *object;
+  nuvec_s *best_position;
+  nuvec_s *previous_position;
+  GIZMO_s *best;
+  GIZMO_s *previous;
+  i32 i;
+  if (set && set->sys && type) {
+    nearest_distance = 1.0e9f;
+    best = NULL;
+    previous = NULL;
+    previous_position = NULL;
+    best_position = NULL;
+    aim = *direction;
+    min.x = position->x - radius;
+    min.z = position->z - radius;
+    max.x = position->x + radius;
+    max.z = position->z + radius;
+    if (directional && (type->flags & 0x20000)) {
+      aim.y = 0.0f;
+      NuVecNorm(&aim, &aim);
     }
-    if ((bolt_type->flags & 0x20000) != 0)
-      delta.y = 0.0f;
-    NuVecNorm(&delta, &delta);
-    f32 dot = NuVecDot(&delta, &aim);
-    u16 angle;
-    if (distance < bolt_type->near_dist2 && directional != 0)
-      angle = bolt_type->near_angle;
-    else if (distance < bolt_type->mid_dist2)
-      angle = bolt_type->mid_angle;
-    else
-      angle = bolt_type->far_angle;
-    if (!((f64)dot > NuSinApprox(angle + 0x4000)))
-      continue;
-    if (distance < nearest_distance) {
-      if (object != NULL && *(GIZMO_s **)((u8 *)object + 0x1150) == gizmo) {
-        previous = gizmo;
-        previous_position = &force->position;
+    system = set->sys;
+    object = object_ptr;
+    for (i = 0; i < system->count; ++i) {
+      GIZMO_s *gizmo = system->gizmos[i];
+      GIZFORCE_s *force = (GIZFORCE_s *)gizmo->object;
+      nuvec_s *target;
+      nuvec_s delta;
+      f32 distance;
+      f32 dot;
+      u16 angle;
+      if (!(force->flags & 2) || !(force->flags & 1) ||
+          (force->flags & 0x10000)) {
+        continue;
+      }
+      target = &force->position;
+      if (force->position.x < min.x || force->position.x > max.x ||
+          force->position.z < min.z || force->position.z > max.z) {
+        continue;
+      }
+      distance = !planar ? NuVecDistSqr(target, position, &delta)
+                         : NuVecXZDistSqr(target, position, &delta);
+      if (!(distance < range_squared)) {
+        continue;
+      }
+      if (!directional) {
+        NuVecRotateY(&aim, &v001,
+                     NuAtan2D(force->position.x - position->x,
+                              force->position.z - position->z));
+      }
+      if (type->flags & 0x20000) {
+        delta.y = 0.0f;
+      }
+      NuVecNorm(&delta, &delta);
+      dot = NuVecDot(&delta, &aim);
+      if (distance < type->near_dist2 && directional) {
+        angle = type->near_angle;
+      } else if (type->mid_dist2 > distance) {
+        angle = type->mid_angle;
       } else {
-        nearest_distance = distance;
-        best = gizmo;
-        best_position = &force->position;
+        angle = type->far_angle;
+      }
+      if (!(dot > NuSinApprox(angle + 0x4000))) {
+        continue;
+      }
+      if (distance < nearest_distance) {
+        if (object && gizmo == *(GIZMO_s **)((u8 *)object + 0x1150)) {
+          previous = gizmo;
+          previous_position = target;
+        } else {
+          nearest_distance = distance;
+          best = gizmo;
+          best_position = target;
+        }
       }
     }
+    if (best) {
+      *result_position = *best_position;
+      *result_distance = nearest_distance;
+      result_velocity->x = 0.0f;
+      result_velocity->y = 0.0f;
+      result_velocity->z = 0.0f;
+      return best;
+    }
+    if (previous) {
+      *result_position = *previous_position;
+      *result_distance = 1.0e9f;
+      result_velocity->x = 0.0f;
+      result_velocity->y = 0.0f;
+      result_velocity->z = 0.0f;
+      return previous;
+    }
   }
-  if (best != NULL) {
-    *result_position = *best_position;
-    *result_distance = nearest_distance;
-    result_velocity->x = 0.0f;
-    result_velocity->y = 0.0f;
-    result_velocity->z = 0.0f;
-    return best;
-  }
-  if (previous == NULL)
-    return NULL;
-  *result_position = *previous_position;
-  *result_distance = 1000000000.0f;
-  result_velocity->x = 0.0f;
-  result_velocity->y = 0.0f;
-  result_velocity->z = 0.0f;
-  return previous;
+  return NULL;
 }
 
 // STUB: LEGOBATMAN 0x004883b0
@@ -1881,7 +1898,7 @@ i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys,
       Player_HasDoubleBoltDamage_FromBolt((BOLT_s *)bolt);
     }
     BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
-    if (GizUnk00487ca0((Unk487ca0Giz *)best, world,
+    if (GizUnk00487ca0((GIZFORCE_s *)best, world,
                        bolt->owner != NULL ? bolt->owner->player_index : -1)) {
       if (object != NULL) {
         NewRumble(**(nupad_s ***)((u8 *)object + 0x112c), 0.4f, 0);
@@ -1970,7 +1987,7 @@ void GizForces_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
                      force->group->height;
           offset.z = 0.0f;
           GameAnimSet_SetOffset(force->anim_set, &offset);
-          FUN_00486d20(2, force);
+          FUN_00486d20(force, 2);
         }
       }
     }

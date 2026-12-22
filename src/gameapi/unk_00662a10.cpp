@@ -114,13 +114,14 @@ GIZMO_s *GizSpecial_AddByName(void *unused, char *name) {
 // FUNCTION: LEGOBATMAN 0x00662c20
 char *GizSpecial_GetName(GIZSPECIAL *special) { return special->name; }
 
-// STUB: LEGOBATMAN 0x00662c30
-// found path: ecx/edx/eax swapped in the final address computation (return
-// in loop, goto found, pointer add tried).
+// FUNCTION: LEGOBATMAN 0x00662c30
 GIZSPECIAL *GizSpecial_FindByName(char *name, WORLDINFO_s *world) {
-  for (i32 i = 0; i < world->giz_special_sys->count; i++) {
-    if (NuStrICmp(world->giz_special_sys->specials[i].name, name) == 0)
-      return &world->giz_special_sys->specials[i];
+  i32 index;
+  for (index = 0; index < world->giz_special_sys->count; ++index) {
+    if (NuStrICmp(GizSpecial_GetName(&world->giz_special_sys->specials[index]),
+                  name) == 0) {
+      return &world->giz_special_sys->specials[index];
+    }
   }
   return NULL;
 }

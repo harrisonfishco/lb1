@@ -107,48 +107,65 @@ void FUN_0048f030(Unk0048f030World *w) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0048f120
-// body matches; the original re-reads gizpanel_sys after the null check and
-// shrink-wraps the esi push (nested, split and ternary forms tried).
-i32 GizPanels_Load(void *world_ptr, void *unused) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  GIZPANELSYS *sys;
-  if (world == NULL || world->gizpanel_sys == NULL)
+// FUNCTION: LEGOBATMAN 0x0048f120
+i32 GizPanels_Load(void *world_pointer, void *unused) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
+  GIZPANELSYS *system;
+  i32 version;
+  i32 index;
+  i32 length;
+  u8 value;
+  if (world == NULL || world->gizpanel_sys == NULL) {
     return 0;
-  sys = world->gizpanel_sys;
-  if (sys->count != 0)
-    return 0;
-  i32 version = EdFileReadInt();
-  sys->count = EdFileReadInt();
-  for (i32 i = 0; i < sys->count; i++) {
-    EdFileRead(sys->panels[i].name, EdFileReadInt());
-    EdFileReadNuVec(&sys->panels[i].position);
-    sys->panels[i].y_rotation = EdFileReadUnsignedShort();
-    sys->panels[i].model_variant = EdFileReadChar();
-    if (version >= 3)
-      sys->panels[i].hide_base = EdFileReadChar();
-    if (version >= 4) {
-      EdFileReadNuVec(&sys->panels[i].target_offset);
-      sys->panels[i].target_scale = EdFileReadFloat();
-    } else {
-      sys->panels[i].target_offset.x = sys->panels[i].target_offset.y = 0.0f;
-      sys->panels[i].target_offset.z = -0.4f;
-      sys->panels[i].target_scale = 1.0f;
-    }
-    if (version >= 5)
-      sys->panels[i].hide_target = EdFileReadChar();
-    if (version >= 6) {
-      sys->panels[i].baddie = EdFileReadChar();
-      sys->panels[i].alt_model = EdFileReadChar();
-    }
-    if (version >= 7)
-      sys->panels[i].no_shadow_reset = EdFileReadChar();
-    if (version >= 8)
-      sys->panels[i].legacy = EdFileReadChar() != 0;
-    else
-      sys->panels[i].legacy = 0;
   }
-  return 1;
+  system = world->gizpanel_sys;
+  if (world->gizpanel_sys->count == 0) {
+    version = EdFileReadInt();
+    system->count = EdFileReadInt();
+    for (index = 0; index < system->count; ++index) {
+      length = EdFileReadInt();
+      EdFileRead(system->panels[index].name, length);
+      EdFileReadNuVec(&system->panels[index].position);
+      system->panels[index].y_rotation = EdFileReadUnsignedShort();
+      value = (u8)EdFileReadChar();
+      system->panels[index].model_variant = value;
+      if (version >= 3) {
+        value = (u8)EdFileReadChar();
+        system->panels[index].hide_base = value & 1;
+      }
+      if (version >= 4) {
+        EdFileReadNuVec(&system->panels[index].target_offset);
+        system->panels[index].target_scale = EdFileReadFloat();
+      } else {
+        system->panels[index].target_offset.y = 0.0f;
+        system->panels[index].target_offset.x = 0.0f;
+        system->panels[index].target_offset.z = -0.4f;
+        system->panels[index].target_scale = 1.0f;
+      }
+      if (version >= 5) {
+        value = (u8)EdFileReadChar();
+        system->panels[index].hide_target = value & 1;
+      }
+      if (version >= 6) {
+        value = (u8)EdFileReadChar();
+        system->panels[index].baddie = value & 1;
+        value = (u8)EdFileReadChar();
+        system->panels[index].alt_model = value & 1;
+      }
+      if (version >= 7) {
+        value = (u8)EdFileReadChar();
+        system->panels[index].no_shadow_reset = value & 1;
+      }
+      if (version >= 8) {
+        value = (u8)EdFileReadChar();
+        system->panels[index].legacy = value != 0;
+      } else {
+        system->panels[index].legacy = 0;
+      }
+    }
+    return 1;
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0048f340

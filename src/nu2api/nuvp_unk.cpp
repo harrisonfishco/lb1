@@ -420,37 +420,34 @@ i32 FUN_0071b1e0(f32 *p, void *material, i32 count) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x0071b3d0
+// FUNCTION: LEGOBATMAN 0x0071b3d0
 void FUN_0071b3d0(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *material) {
-  f64 k = 0.0625;
-  f32 fx = (f32)(x * k);
-  f32 fy = (f32)(y * k);
-  f32 fw = (f32)(w * k);
-  f32 fh = (f32)(h * k);
-  PrimVtx_s *o;
+  f32 sx = (f32)((f64)x * 0.0625);
+  f32 sy = (f64)y * 0.0625;
+  f32 sw = (f64)w * 0.0625;
+  f32 sh = (f64)h * 0.0625;
+  PrimVtx_s *vertex;
   FUN_006f5b20(13, 7, material);
   FUN_006fda90(colours[0]);
-  o = g_unk029dcd34->vertex_ptr;
-  o->u = 0.0f;
-  o->v = 0.0f;
-  NuPrim2DAddXYZ(fx, fy, 0.0f);
+  vertex = g_unk029dcd34->vertex_ptr;
+  vertex->u = 0.0f;
+  vertex->v = 0.0f;
+  NuPrim2DAddXYZ(sx, sy, 0.0f);
   FUN_006fda90(colours[1]);
-  o = g_unk029dcd34->vertex_ptr;
-  o->u = 1.0f;
-  o->v = 0.0f;
-  f32 fr = fw + fx;
-  NuPrim2DAddXYZ(fr, fy, 0.0f);
+  vertex = g_unk029dcd34->vertex_ptr;
+  vertex->u = 1.0f;
+  vertex->v = 0.0f;
+  NuPrim2DAddXYZ(sx + sw, sy, 0.0f);
   FUN_006fda90(colours[2]);
-  o = g_unk029dcd34->vertex_ptr;
-  o->u = 0.0f;
-  o->v = 1.0f;
-  f32 fb = fh + fy;
-  NuPrim2DAddXYZ(fx, fb, 0.0f);
+  vertex = g_unk029dcd34->vertex_ptr;
+  vertex->u = 0.0f;
+  vertex->v = 1.0f;
+  NuPrim2DAddXYZ(sx, sy + sh, 0.0f);
   FUN_006fda90(colours[3]);
-  o = g_unk029dcd34->vertex_ptr;
-  o->u = 1.0f;
-  o->v = 1.0f;
-  NuPrim2DAddXYZ(fr, fb, 0.0f);
+  vertex = g_unk029dcd34->vertex_ptr;
+  vertex->u = 1.0f;
+  vertex->v = 1.0f;
+  NuPrim2DAddXYZ(sx + sw, sy + sh, 0.0f);
   FUN_006ef210();
 }
 
@@ -1321,8 +1318,9 @@ extern const f32 g_unk00859ad0[3];
 // The original takes `a` in eax and `acc` in edi (LTCG-style register
 // convention) so the stub only approximates the real signature.
 // STUB: LEGOBATMAN 0x0071e2d0
-u8 _AddCurvePoint(f32 *a, f32 *acc, u8 draw, f32 *c, f32 w, f32 h, i32 flag,
-                  f32 s, u32 colour, f32 v0, f32 v1, PrimVtx_s **out) {
+static u8 _AddCurvePoint(f32 *a, f32 *acc, u8 draw, f32 *c, f32 w, f32 h,
+                         i32 flag, f32 s, u32 colour, f32 v0, f32 v1,
+                         PrimVtx_s **out) {
   f32 asp;
   switch (NuVideoGetAspect()) {
   case 1:

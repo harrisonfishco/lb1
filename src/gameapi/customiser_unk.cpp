@@ -686,39 +686,53 @@ struct CustApiChars611070 {
   char pad0[0x1c];
   i16 *tab;
 };
-extern char g_unkaca988[];
+struct CustCategory611070 {
+  i32 name;
+};
+struct CustomiserCfg611070 {
+  CustCategory611070 *categories[11];
+  char pad2c[0x84 - 0x2c];
+  i16 ids[2];
+};
+extern CustSlot611070 g_unkaca988[2][11];
 extern CustApiChars611070 *apicharsys;
 void FUN_007325c0(void *p);
 void FUN_00728460(void *p);
 void NuMtlUpdate(CustSlotMtl611070 *mtl);
 
-// STUB: LEGOBATMAN 0x00611070
+// FUNCTION: LEGOBATMAN 0x00611070
 void CustomiserFlushMaterials(i32 a) {
-  if (a != 0 || !g_unk00acad34 || !(g_unk00acacf4 & 1)) {
+  i32 side;
+  i32 category;
+  CustSlot611070 *resource;
+  if (a != 0 || g_unk00acad34 == NULL || !(g_unk00acacf4 & 1)) {
     return;
   }
   g_unk00acacf4 &= ~1;
-  CustSlot611070 *base = (CustSlot611070 *)g_unkaca988;
-  for (i32 off = 0x84; off < 0x88; off += 2) {
-    i16 id = *(i16 *)((char *)g_unk00acad34 + off);
-    if (apicharsys->tab[id] != -1) {
-      CustSlot611070 *e = base;
-      for (i32 i = 0; i < 0xb; i++, e++) {
-        if (**(i32 **)((char *)g_unk00acad34 + i * 4) == 0 || i == 4) {
-          continue;
-        }
-        if (e->ptr0) {
-          FUN_007325c0((void *)e->ptr0);
-          e->ptr0 = 0;
-        } else if (e->p14) {
-          i32 k = e->idx1c;
-          ((CustSlotMtl611070 *)e->h20->list->arr[k])->v74 = e->v10;
-          NuMtlUpdate((CustSlotMtl611070 *)e->h20->list->arr[k]);
-          FUN_00728460((void *)e->p14);
-        }
+  for (side = 0; side < 2; ++side) {
+    if (apicharsys->tab[((CustomiserCfg611070 *)g_unk00acad34)->ids[side]] ==
+        -1) {
+      continue;
+    }
+    resource = g_unkaca988[side];
+    for (category = 0; category < 11; ++category, ++resource) {
+      if (((CustomiserCfg611070 *)g_unk00acad34)->categories[category]->name ==
+              NULL ||
+          category == 4) {
+        continue;
+      }
+      if (resource->ptr0 != 0) {
+        FUN_007325c0((void *)resource->ptr0);
+        resource->ptr0 = 0;
+      } else if (resource->p14 != 0) {
+        i32 material_index = resource->idx1c;
+        ((CustSlotMtl611070 *)resource->h20->list->arr[material_index])->v74 =
+            resource->v10;
+        NuMtlUpdate(
+            (CustSlotMtl611070 *)resource->h20->list->arr[material_index]);
+        FUN_00728460((void *)resource->p14);
       }
     }
-    base = (CustSlot611070 *)((char *)base + 0x18c);
   }
 }
 

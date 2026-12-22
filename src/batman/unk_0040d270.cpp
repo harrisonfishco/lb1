@@ -812,13 +812,19 @@ struct BatarangRicochet40eb80 {
   u8 flags;
 };
 
-// STUB: LEGOBATMAN 0x0040eb80
+// Returns an i16 in the original, as jumping_unk.cpp's Jumping_AcosFromSin.
+static __inline i16 BatarangACos(f32 ratio) {
+  return 0x4000 - ((i16 (*)(f32))NuASin)(ratio);
+}
+
+// FUNCTION: LEGOBATMAN 0x0040eb80
 i32 FUN_0040eb80(BatarangRicochet40eb80 *batarang, nuvec_s *normal) {
-  if (batarang == 0 || normal == 0)
+  if (batarang == 0 || normal == 0) {
     return 0;
+  }
   u32 step = Cheat_IsOn(&g_unk00937320) ? 25 : 10;
   if (batarang->count > 4) {
-    batarang->flags &= ~1;
+    batarang->flags &= ~1u;
     --batarang->count;
     *(nuvec_s40eee0 *)&batarang->normal = v000;
     return 0;
@@ -827,29 +833,31 @@ i32 FUN_0040eb80(BatarangRicochet40eb80 *batarang, nuvec_s *normal) {
   batarang->normal = *normal;
   ++batarang->count;
   batarang->timer = 0.0f;
-  nuvec_s original = batarang->velocity;
-  nuvec_s reflected = batarang->velocity;
+  nuvec_s original_velocity = batarang->velocity;
+  nuvec_s reflected_velocity = batarang->velocity;
   nuvec_s axis;
-  NuVecCross(&axis, &batarang->normal, &reflected);
+  NuVecCross(&axis, &batarang->normal, &reflected_velocity);
   NuVecNorm(&axis, &axis);
   f32 rotation[16];
   NuMtxSetIdentity((numtx_s *)rotation);
-  f32 magnitudes = NuVecMag(&batarang->normal) * NuVecMag(&reflected);
-  f32 cosine = NuFdiv(NuVecDot(&batarang->normal, &reflected), magnitudes);
-  i32 angle = (i16)(0x4000 - NuASin(cosine));
+  f32 magnitudes = NuVecMag(&batarang->normal) * NuVecMag(&reflected_velocity);
+  f32 dot = NuVecDot(&batarang->normal, &reflected_velocity);
+  f32 cosine = NuFdiv(dot, magnitudes);
+  i32 angle = BatarangACos(cosine);
   FUN_006858d0((numtx_s *)rotation, 0x8000 - angle * 2, &axis);
-  NuVecMtxRotate(&reflected, &reflected, (numtx_s *)rotation);
-  f32 speed = NuVecNorm(&original, &original);
-  NuVecNorm(&reflected, &reflected);
-  NuVecAdd(&reflected, &reflected, &original);
-  NuVecNorm(&reflected, &reflected);
-  NuVecScale(&reflected, &reflected, (f32)(speed * (f64)0.8f));
+  NuVecMtxRotate(&reflected_velocity, &reflected_velocity, (numtx_s *)rotation);
+  f32 speed = NuVecNorm(&original_velocity, &original_velocity);
+  NuVecNorm(&reflected_velocity, &reflected_velocity);
+  NuVecAdd(&reflected_velocity, &reflected_velocity, &original_velocity);
+  NuVecNorm(&reflected_velocity, &reflected_velocity);
+  NuVecScale(&reflected_velocity, &reflected_velocity,
+             (f32)(speed * (f64)0.8f));
   batarang->velocity.x =
-      SeekLinearF(batarang->velocity.x, reflected.x, (f32)step);
+      SeekLinearF(batarang->velocity.x, reflected_velocity.x, (f32)step);
   batarang->velocity.y =
-      SeekLinearF(batarang->velocity.y, reflected.y, (f32)step);
+      SeekLinearF(batarang->velocity.y, reflected_velocity.y, (f32)step);
   batarang->velocity.z =
-      SeekLinearF(batarang->velocity.z, reflected.z, (f32)step);
+      SeekLinearF(batarang->velocity.z, reflected_velocity.z, (f32)step);
   return 1;
 }
 

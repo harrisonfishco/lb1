@@ -197,7 +197,7 @@ SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
 
 void FUN_0055bb40();
 // GLOBAL: LEGOBATMAN 0x00a28c74
-extern i32 g_unk00a28c74;
+static volatile i32 g_unk00a28c74 = 0;
 // GLOBAL: LEGOBATMAN 0x00a0f7e0
 extern i32 freechunkcontrolsptr;
 // GLOBAL: LEGOBATMAN 0x009eae88
@@ -213,13 +213,39 @@ void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control,
                             DEBRIS_CHUNK_CONTROL **stack);
 
-i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second);
+// Stand-in for 0x0055ba40 (lives in nu2api/numusic/sfx_unk.cpp): its visible
+// body gives GenDebIndexBounceY its stack slots.
+i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
+  f64 four_ac;
+  f64 b_squared;
+  f32 root;
+  if (a == 0.0f) {
+    if (b == 0.0f) {
+      return 0;
+    }
+    *first = *second = -c / b;
+    return 1;
+  }
+  four_ac = 4.0 * a * c;
+  b_squared = (f64)b * b;
+  if (four_ac > b_squared) {
+    return 0;
+  }
+  if (four_ac == b_squared) {
+    *first = *second = -b / (a * 2.0f);
+    return 1;
+  }
+  root = NuFsqrt(b_squared - four_ac);
+  *first = (-b - root) / (a * 2.0f);
+  *second = (root - b) / (a * 2.0f);
+  return 1;
+}
 
-// STUB: LEGOBATMAN 0x00579bf0
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+// FUNCTION: LEGOBATMAN 0x00579bf0
 DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
                                    float time) {
-  f32 second;
-  f32 first;
   if (key->particle_cursor >= key->particle_count) {
     key->particle_cursor = 0;
   }
@@ -262,16 +288,18 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
   particle->momentum.y = vector.y;
   particle->momentum.z = vector.z;
 
+  f32 first;
+  f32 second;
   if (SolveQuadratic(effect->gravity, particle->momentum.y,
                      particle->position.y - key->collision_plane, &first,
                      &second)) {
-    if ((first > second ? first : second) > 0.0f &&
-        (first > second ? first : second) < effect->particle_lifetime) {
+    if (MAX(first, second) > 0.0f &&
+        MAX(first, second) < effect->particle_lifetime) {
       FUN_0055bb40();
       if (freechunkcontrolsptr < debrischunks + debrischunksglass) {
         freechunkcontrols[freechunkcontrolsptr]->particle_chunk = chunk;
         freechunkcontrols[freechunkcontrolsptr]->expiry_time =
-            (first > second ? first : second) + time;
+            MAX(first, second) + time;
         freechunkcontrols[freechunkcontrolsptr]->active = 5;
         freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
         freechunkcontrols[freechunkcontrolsptr]->effect_index =
@@ -285,7 +313,7 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
         freechunkcontrols[freechunkcontrolsptr]->particle_index =
             key->particle_cursor % 32;
         freechunkcontrols[freechunkcontrolsptr]->collision_time =
-            (first > second ? first : second);
+            MAX(first, second);
         AddChunkControlToStack(freechunkcontrols[freechunkcontrolsptr],
                                &debris_chunk_control_stack[0]);
         ++freechunkcontrolsptr;
@@ -766,7 +794,7 @@ extern f32 panelglobaltime;
 void FUN_0055d150(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK **stack);
 void LinkDmaParticalSets(debris_particle_chunk_s **chunks, i32 count);
 
-// STUB: LEGOBATMAN 0x0057af60
+// FUNCTION: LEGOBATMAN 0x0057af60
 void DebReAlloc2(DEBRISKEY *key) {
   DEBRIS_INFO *effect = debtab[key->effect_index];
   i32 extra = key->previous_allocated_chunk_count - key->allocated_chunk_count;
@@ -966,12 +994,41 @@ void RemoveAnyChunkControls(debris_particle_chunk_s *chunk);
 extern DEBRISKEY *debris_keystack;
 
 static __forceinline void DebGetLockInline() {
-  while (*(volatile i32 *)&g_unk00a28c74 != 0)
+  while (g_unk00a28c74 != 0)
     Sleep(1);
   g_unk00a28c74 = 1;
 }
 
-// STUB: LEGOBATMAN 0x0057b940
+static inline void DebReleaseLockInline() { g_unk00a28c74 = 0; }
+
+// The bodies of AddChunkControlToStack and RemoveDebrisEffectFromStack as
+// DebFree inlines them.
+static inline void AddChunkControlInline(DEBRIS_CHUNK_CONTROL *control,
+                                         DEBRIS_CHUNK_CONTROL **stack) {
+  while (*stack != NULL && control->expiry_time > (*stack)->expiry_time) {
+    stack = &(*stack)->next;
+  }
+  control->next = *stack;
+  *stack = control;
+}
+
+static inline void RemoveDebrisEffectInline(DEBRISKEY *key) {
+  if (key->next == NULL) {
+    debris_keystack = key->previous;
+    if (debris_keystack != NULL) {
+      debris_keystack->next = NULL;
+    }
+  } else {
+    key->next->previous = key->previous;
+    if (key->previous != NULL) {
+      key->previous->next = key->next;
+    }
+  }
+  key->next = NULL;
+  key->previous = NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x0057b940
 void DebFree(i32 *handle) {
   DEBRIS_INFO *effect;
   i32 i;
@@ -996,8 +1053,7 @@ void DebFree(i32 *handle) {
   effect = debtab[debkeydata[*handle].effect_index];
   if (debkeydata[*handle].allocated_chunk_count != 0) {
     DebGetLockInline();
-    i = 0;
-    for (; i < debkeydata[*handle].allocated_chunk_count; ++i) {
+    for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
       RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i]);
       freechunkcontrols[freechunkcontrolsptr]->particle_chunk =
           debkeydata[*handle].particle_chunks[i];
@@ -1023,17 +1079,10 @@ void DebFree(i32 *handle) {
         panel_time = 0;
       }
       control = freechunkcontrols[freechunkcontrolsptr];
-      {
-        DEBRIS_CHUNK_CONTROL **stack = &debris_chunk_control_stack[panel_time];
-        while (*stack != NULL && control->expiry_time > (*stack)->expiry_time) {
-          stack = &(*stack)->next;
-        }
-        control->next = *stack;
-        *stack = control;
-      }
+      AddChunkControlInline(control, &debris_chunk_control_stack[panel_time]);
       ++freechunkcontrolsptr;
     }
-    g_unk00a28c74 = 0;
+    DebReleaseLockInline();
     for (i = 0; i < debrischunks + debrischunksglass; ++i) {
       if (ParticleChunkToRender[i].particle_chunk ==
           debkeydata[*handle].particle_chunks[0]) {
@@ -1056,20 +1105,7 @@ void DebFree(i32 *handle) {
     }
   }
   if (linked == 0) {
-    DEBRISKEY *key = &debkeydata[*handle];
-    if (key->next == NULL) {
-      debris_keystack = key->previous;
-      if (debris_keystack != NULL) {
-        debris_keystack->next = NULL;
-      }
-    } else {
-      key->next->previous = key->previous;
-      if (key->previous != NULL) {
-        key->previous->next = key->next;
-      }
-    }
-    key->next = NULL;
-    key->previous = NULL;
+    RemoveDebrisEffectInline(&debkeydata[*handle]);
   }
   for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
     debkeydata[*handle].particle_chunks[i] = NULL;
@@ -1881,17 +1917,40 @@ i32 AddScaledVariableShotDebrisEffect5(i32 effect, NUVEC *position,
   return scaled;
 }
 
-extern DEBRISGENERATOR g_gensorttab_95deec[];
-extern DEBRISMOMENTUMADJUSTER g_gencodetab_95df20[];
-extern DEBRISKEY *g_debstack_a28cc4;
-extern DEBRISKEY *volatile g_debkey_a28cc0;
 void FUN_0055bbe0(i32 index);
 void FUN_0055bb80(i32 index);
 i32 DebAlloc(void);
 void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z);
 void DebrisStartOffset(i32 handle, f32 offset);
 
-// STUB: LEGOBATMAN 0x0057d8b0
+static inline void DebrisReflectionOrientation(i32 handle, i16 x, i16 y,
+                                               f32 plane, f32 scale) {
+  if (handle != -1) {
+    debkeydata[handle].reflection_x = x;
+    debkeydata[handle].reflection_y = y;
+    debkeydata[handle].collision_plane = plane;
+    debkeydata[handle].reflection_scale = scale;
+  }
+}
+
+static inline void DebrisSetTrigger(i32 handle, i32 first, i32 second,
+                                    f32 third) {
+  if (handle != -1) {
+    debkeydata[handle].trigger_first = first;
+    debkeydata[handle].trigger_second = second;
+    debkeydata[handle].switch_variable = third;
+  }
+}
+
+static inline void AddDebrisEffectToStack(DEBRISKEY *key) {
+  if (debris_keystack != NULL) {
+    debris_keystack->next = key;
+  }
+  key->previous = debris_keystack;
+  debris_keystack = key;
+}
+
+// FUNCTION: LEGOBATMAN 0x0057d8b0
 void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
   i32 i;
   DEBRIS_INFO *effect;
@@ -1915,96 +1974,87 @@ void AddDebrisEffect(i32 *handle, i32 effect_index, f32 x, f32 y, f32 z) {
     newly_allocated = 1;
   }
   key_index = *handle;
-  if (key_index != -1) {
-    now = effect->time_group == 4 ? panelglobaltime : globaltime;
-    FUN_0055bb80(key_index);
-    g_debkey_a28cc0[key_index].effect_index = (i16)(effect_index);
-    g_debkey_a28cc0[key_index].finite = 0;
-    DebrisStartOffset(key_index, effect->emission_start_offset);
-    g_debkey_a28cc0[key_index].generator =
-        g_gensorttab_95deec[effect->generator_type];
-    g_debkey_a28cc0[key_index].momentum_adjuster =
-        g_gencodetab_95df20[effect->momentum_adjustment_type];
-    g_debkey_a28cc0[key_index].finite_count = 0;
-    g_debkey_a28cc0[key_index].emitter_rotation_x = 0;
-    g_debkey_a28cc0[key_index].emitter_rotation_y = 0;
-    g_debkey_a28cc0[key_index].sphere_index = 0;
-    g_debkey_a28cc0[key_index].sphere_next_time = 0.0f;
-    for (i = 0; i < debtab[effect_index]->process_spheres; ++i) {
-      g_debkey_a28cc0[key_index].process_spheres[i].time = -1.0f;
-    }
-    g_debkey_a28cc0[key_index].emission_position.x = 0.0f;
-    g_debkey_a28cc0[key_index].emission_position.y = 0.0f;
-    g_debkey_a28cc0[key_index].emission_position.z = 0.0f;
-    g_debkey_a28cc0[key_index].momentum.x = 0.0f;
-    g_debkey_a28cc0[key_index].momentum.y = 0.0f;
-    g_debkey_a28cc0[key_index].momentum.z = 0.0f;
-    g_debkey_a28cc0[key_index].emitter_momentum.x = 0.0f;
-    g_debkey_a28cc0[key_index].emitter_momentum.y = 0.0f;
-    g_debkey_a28cc0[key_index].emitter_momentum.z = 0.0f;
-    g_debkey_a28cc0[key_index].portal_room = -1;
-    g_debkey_a28cc0[key_index].orientation_flags = 7;
-    g_debkey_a28cc0[key_index].gscene = NULL;
-    g_debkey_a28cc0[key_index].orientation_dirty = 0.0f;
-    g_debkey_a28cc0[key_index].cutoff_distance = 999999.0f;
-    g_debkey_a28cc0[key_index].process_collision_sound = 0;
-    g_debkey_a28cc0[key_index].last_update_time = now;
-    g_debkey_a28cc0[key_index].runtime_created = 1;
-    g_debkey_a28cc0[key_index].user_data = NULL;
-    g_debkey_a28cc0[key_index].custom_facing = 0;
-    if (g_debkey_a28cc0[key_index].emission_end_time < now) {
-      g_debkey_a28cc0[key_index].emission_epoch =
-          g_debkey_a28cc0[key_index].emission_end_time;
-    } else {
-      g_debkey_a28cc0[key_index].emission_epoch = now;
-    }
-    g_debkey_a28cc0[key_index].emission_disabled = 0;
-
-    switch (effect->particle_type) {
-    case 2:
-      g_debkey_a28cc0[key_index].render_priority = 50000;
-      break;
-    case 3:
-      g_debkey_a28cc0[key_index].render_priority = 40000;
-      break;
-    case 7:
-      g_debkey_a28cc0[key_index].render_priority = 20000;
-      break;
-    default:
-      g_debkey_a28cc0[key_index].render_priority = 30000;
-      break;
-    }
-    for (i = 0; i < 4; ++i) {
-      g_debkey_a28cc0[key_index].collision_timers[i] = 9999;
-      if (effect->sound_data[i * 3] != -1 &&
-          effect->sound_data[i * 3] != 9998) {
-        if (effect->sound_data[i * 3 + 1] == 4 ||
-            effect->sound_data[i * 3 + 1] == 3) {
-          g_debkey_a28cc0[key_index].collision_timers[i] = 1;
-        }
-        g_debkey_a28cc0[key_index].process_collision_sound = 1;
-      }
-    }
-    DebrisEmitterPos(key_index, x, y, z);
-    SfxResetEntryMtx3(key_index, 0, 0, 0);
-    SfxResetEntryMtx(key_index, 0, 0);
-    g_debkey_a28cc0[key_index].reflection_x = 0;
-    g_debkey_a28cc0[key_index].reflection_y = 0;
-    g_debkey_a28cc0[key_index].collision_plane = 0.0f;
-    g_debkey_a28cc0[key_index].reflection_scale = 0.9f;
-    g_debkey_a28cc0[key_index].trigger_first = 0;
-    g_debkey_a28cc0[key_index].trigger_second = -1;
-    g_debkey_a28cc0[key_index].switch_variable = 0.0f;
-    if (newly_allocated) {
-      DEBRISKEY *key = g_debkey_a28cc0 + key_index;
-      if (g_debstack_a28cc4 != NULL) {
-        g_debstack_a28cc4->previous = key;
-      }
-      key->next = g_debstack_a28cc4;
-      g_debstack_a28cc4 = key;
-    }
-    g_debkey_a28cc0[key_index].emission_disabled = 0;
+  if (key_index == -1) {
+    g_debrisInfo_a28cbc[effect_index].disabled = 0;
+    return;
   }
+
+  now = effect->time_group == 4 ? panelglobaltime : globaltime;
+  FUN_0055bb80(key_index);
+  debkeydata[key_index].effect_index = (i16)(effect_index);
+  debkeydata[key_index].finite = 0;
+  DebrisStartOffset(key_index, effect->emission_start_offset);
+  debkeydata[key_index].generator = g_gensorttab_95deec[effect->generator_type];
+  debkeydata[key_index].momentum_adjuster =
+      g_gencodetab_95df20[effect->momentum_adjustment_type];
+  debkeydata[key_index].finite_count = 0;
+  debkeydata[key_index].emitter_rotation_x = 0;
+  debkeydata[key_index].emitter_rotation_y = 0;
+  debkeydata[key_index].sphere_index = 0;
+  debkeydata[key_index].sphere_next_time = 0.0f;
+  for (i = 0; i < debtab[effect_index]->process_spheres; ++i) {
+    debkeydata[key_index].process_spheres[i].time = -1.0f;
+  }
+  debkeydata[key_index].emission_position.x = 0.0f;
+  debkeydata[key_index].emission_position.y = 0.0f;
+  debkeydata[key_index].emission_position.z = 0.0f;
+  debkeydata[key_index].momentum.x = 0.0f;
+  debkeydata[key_index].momentum.y = 0.0f;
+  debkeydata[key_index].momentum.z = 0.0f;
+  debkeydata[key_index].emitter_momentum.x = 0.0f;
+  debkeydata[key_index].emitter_momentum.y = 0.0f;
+  debkeydata[key_index].emitter_momentum.z = 0.0f;
+  debkeydata[key_index].portal_room = -1;
+  debkeydata[key_index].orientation_flags = 7;
+  debkeydata[key_index].gscene = NULL;
+  debkeydata[key_index].orientation_dirty = 0.0f;
+  debkeydata[key_index].cutoff_distance = 999999.0f;
+  debkeydata[key_index].process_collision_sound = 0;
+  debkeydata[key_index].last_update_time = now;
+  debkeydata[key_index].runtime_created = 1;
+  debkeydata[key_index].user_data = NULL;
+  debkeydata[key_index].custom_facing = 0;
+  if (debkeydata[key_index].emission_end_time < now) {
+    debkeydata[key_index].emission_epoch =
+        debkeydata[key_index].emission_end_time;
+  } else {
+    debkeydata[key_index].emission_epoch = now;
+  }
+  debkeydata[key_index].emission_disabled = 0;
+
+  switch (effect->particle_type) {
+  case 3:
+    debkeydata[key_index].render_priority = 40000;
+    break;
+  case 7:
+    debkeydata[key_index].render_priority = 20000;
+    break;
+  case 2:
+    debkeydata[key_index].render_priority = 50000;
+    break;
+  default:
+    debkeydata[key_index].render_priority = 30000;
+    break;
+  }
+  for (i = 0; i < 4; ++i) {
+    debkeydata[key_index].collision_timers[i] = 9999;
+    if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3] != 9998) {
+      if (effect->sound_data[i * 3 + 1] == 4 ||
+          effect->sound_data[i * 3 + 1] == 3) {
+        debkeydata[key_index].collision_timers[i] = 1;
+      }
+      debkeydata[key_index].process_collision_sound = 1;
+    }
+  }
+  DebrisEmitterPos(key_index, x, y, z);
+  SfxResetEntryMtx3(key_index, 0, 0, 0);
+  SfxResetEntryMtx(key_index, 0, 0);
+  DebrisReflectionOrientation(key_index, 0, 0, 0, 0.9f);
+  DebrisSetTrigger(key_index, 0, -1, 0);
+  if (newly_allocated) {
+    AddDebrisEffectToStack(debkeydata + key_index);
+  }
+  debkeydata[key_index].allocation_locked = 0;
   g_debrisInfo_a28cbc[effect_index].disabled = 0;
 }
 

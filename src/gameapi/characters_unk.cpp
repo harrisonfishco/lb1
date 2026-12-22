@@ -231,22 +231,20 @@ void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end) {
 }
 
 // from saga legoapi/characters/core/characters.cpp
-// STUB: LEGOBATMAN 0x0061f4f0
-// right but for block order: the original puts the world branch after the
-// NuSpecialExistsFn test; the saga form gets inlined into CharScene_Draw.
+// FUNCTION: LEGOBATMAN 0x0061f4f0
 NUHSPECIAL *CharScene_FindHSpecial(CSWORLD *world, i32 id) {
-  NUHSPECIAL *sp;
-
-  if (CharScene_Area == NULL || CharScene_Area[id].scene == NULL) {
-    if (world->character_scenes[id].scene == NULL)
-      return NULL;
-    sp = &world->character_scenes[id].special;
+  NUHSPECIAL *special;
+  if (CharScene_Area != NULL && CharScene_Area[id].scene != NULL) {
+    special = &CharScene_Area[id].special;
+  } else if (world->character_scenes[id].scene != NULL) {
+    special = &world->character_scenes[id].special;
   } else {
-    sp = &CharScene_Area[id].special;
+    special = NULL;
   }
-  if (sp != NULL && NuSpecialExistsFn(sp) == 0)
-    return NULL;
-  return sp;
+  if (special != NULL && NuSpecialExistsFn(special) == 0) {
+    special = NULL;
+  }
+  return special;
 }
 
 // from saga legoapi/characters/core/characters.cpp

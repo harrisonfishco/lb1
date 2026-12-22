@@ -355,6 +355,11 @@ struct Unk5fead0Tbl {
 struct Unk5fead0Vec {
   f32 x, y, z;
 };
+struct Unk5fead0Locator {
+  char pad0[0x30];
+  nuvec_s translation;
+  f32 pad3c;
+};
 struct Unk5fead0Obj {
   char pad0[0x50];
   Unk5fead0Tbl *tbl;
@@ -365,6 +370,8 @@ struct Unk5fead0Obj {
   f32 yb0;
   char padb4[0x258 - 0xb4];
   u8 flag258;
+  char pad259[0xb98 - 0x259];
+  Unk5fead0Locator locators[1];
 };
 
 struct Unk5fd7a0Ent {
@@ -481,21 +488,25 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
   return result;
 }
 
-// STUB: LEGOBATMAN 0x005fead0
+// FUNCTION: LEGOBATMAN 0x005fead0
 static void FUN_005fead0(Unk5fead0Obj *obj, nuvec_s *out) {
+  i32 joint;
+
   Unk5fead0Inner *in = obj->mid->inner;
-  i32 idx = in->idx20a;
-  if ((idx == -1 || obj->tbl->flag[idx] == 0 || obj->flag258 == 0) &&
-      ((idx = in->idx1f0) == -1 || obj->tbl->flag[idx] == 0 ||
-       obj->flag258 == 0) &&
-      ((idx = in->idx1ec) == -1 || obj->tbl->flag[idx] == 0 ||
-       obj->flag258 == 0)) {
+  if ((joint = in->idx20a) != -1 && obj->tbl->flag[joint] != 0 &&
+      obj->flag258 != 0) {
+    *out = obj->locators[joint].translation;
+  } else if ((joint = in->idx1f0) != -1 && obj->tbl->flag[joint] != 0 &&
+             obj->flag258 != 0) {
+    *out = obj->locators[joint].translation;
+  } else if ((joint = in->idx1ec) != -1 && obj->tbl->flag[joint] != 0 &&
+             obj->flag258 != 0) {
+    *out = obj->locators[joint].translation;
+  } else {
     out->x = obj->x80;
-    out->y = obj->yb0 + obj->y84;
+    out->y = obj->y84 + obj->yb0;
     out->z = obj->z88;
-    return;
   }
-  *out = *(nuvec_s *)((char *)obj + idx * 64 + 0xbc8);
 }
 
 // FUNCTION: LEGOBATMAN 0x005feb80
@@ -1027,7 +1038,7 @@ extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00960560
 extern i32 g_unk00960560;
 
-// STUB: LEGOBATMAN 0x005ffe80
+// FUNCTION: LEGOBATMAN 0x005ffe80
 void FUN_005ffe80() {
   Unk5ffa50Vtx vtx[3];
   GameObject_s *obj = (GameObject_s *)g_unk00ab364c;

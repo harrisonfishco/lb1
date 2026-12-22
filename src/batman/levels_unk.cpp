@@ -5180,32 +5180,35 @@ void FUN_0060efa0(Unk0060efa0Obj *obj) {
   }
 }
 
-extern i32 g_unk00ab39dc;
+// waiting_for_level; volatile in the next game's source.
+extern volatile i32 g_unk00ab39dc;
 extern i32 g_unk00ab39e0;
 extern LEVELDATA *g_unk00aca89c;
-// STUB: LEGOBATMAN 0x0060efc0
-void Level_SetCurrent(i32 idx) {
-  i32 v = g_unk00ab39dc;
-  g_unk00aca89c = &LDataList[idx];
-  if (v != -1)
+// FUNCTION: LEGOBATMAN 0x0060efc0
+void Level_SetCurrent(i32 level_index) {
+  g_unk00aca89c = &LDataList[level_index];
+  if (g_unk00ab39dc != -1) {
     g_unk00ab39e0 = 1;
+  }
 }
 
 extern i32 g_unk00a97d5c;
 extern i32 FreePlay;
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);
 
-// STUB: LEGOBATMAN 0x0060eff0
-void FUN_0060eff0(AREADATA *area) {
+// FUNCTION: LEGOBATMAN 0x0060eff0
+void FUN_0060eff0(WORLDINFO_s *world) {
+  LEVELDATA *level;
+
+  level = g_unk00aca89c;
   g_unk00a97d5c = 1;
-  LEVELDATA *p = g_unk00aca89c;
-  if (p == NULL || ((p->flags & 0xe0) != 0 && FreePlay != 0)) {
-    p = Area_FindStatusLevel((AREADATA *)((int *)area)[0x130 / 4], NULL);
-    g_unk00aca89c = p;
+  if (level == NULL || ((level->flags & 0xe0) != 0 && FreePlay != 0)) {
+    level = Area_FindStatusLevel(world->area, NULL);
+    g_unk00aca89c = level;
   }
-  i32 v = g_unk00ab39dc;
-  if (v != -1)
+  if (g_unk00ab39dc != -1) {
     g_unk00ab39e0 = 1;
+  }
 }
 
 struct Unk5dfbd0;

@@ -576,20 +576,36 @@ extern void (*g_unk00ab08a0)(struct GameObject_s *obj);
 // STUB: LEGOBATMAN 0x004a36c0
 i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
             i32 blend_camera, i32 unused) {
+  Obj4a36c0 *source = (Obj4a36c0 *)source_in;
+  Obj4a36c0 *destination = (Obj4a36c0 *)destination_in;
+  void **source_pad;
+  void **destination_pad;
+  f32 source_keep_time;
+  i32 source_hp;
+  i32 destination_hp;
+  u32 source_player;
+  u32 destination_player;
+  TagScript4a36c0 source_script;
+  TagScript4a36c0 destination_script;
+  u32 source_ai;
+  u32 destination_ai;
+  void *pointer;
+  i32 player_index;
+  f32 timer;
+  u32 source_flags;
+  u32 saved_flags;
+  u32 mask;
+  void *callback;
   if (g_unk00acb78c == 0) {
-    Obj4a36c0 *source = (Obj4a36c0 *)source_in;
-    Obj4a36c0 *destination = (Obj4a36c0 *)destination_in;
-    void **source_pad = source->pad;
-    f32 source_keep_time = source->keep_time;
-    void **destination_pad = destination->pad;
-    i32 source_hp = source->hitpoints;
-    i32 destination_hp = destination->hitpoints;
-    u32 source_player = source->player_controlled;
-    u32 destination_player = destination->player_controlled;
-    u32 source_ai = 0;
-    u32 destination_ai = 0;
-    TagScript4a36c0 source_script;
-    TagScript4a36c0 destination_script;
+    source_pad = source->pad;
+    destination_pad = destination->pad;
+    source_keep_time = source->keep_time;
+    source_hp = source->hitpoints;
+    destination_hp = destination->hitpoints;
+    source_player = source->player_controlled;
+    destination_player = destination->player_controlled;
+    source_ai = 0;
+    destination_ai = 0;
     if (takeover != 0) {
       memcpy(&source_script, source->script, 0xcc);
       memcpy(&destination_script, destination->script, 0xcc);
@@ -609,13 +625,13 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
     source->pad = destination_pad;
     source->keep_time = destination->keep_time;
     destination->keep_time = source_keep_time;
-    void *pointer = source->coin_packet;
+    pointer = source->coin_packet;
     source->coin_packet = destination->coin_packet;
     destination->coin_packet = pointer;
-    i32 player_index = source->player_index;
+    player_index = source->player_index;
     source->player_index = destination->player_index;
     destination->player_index = player_index;
-    f32 timer = source->powerup_time;
+    timer = source->powerup_time;
     source->powerup_time = destination->powerup_time;
     destination->powerup_time = timer;
     pointer = source->los_info;
@@ -628,14 +644,14 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
     destination->pb94 = pointer;
     FUN_0040f450((Obj0040f450 *)source);
     FUN_0040f450((Obj0040f450 *)destination);
-    u32 mask = takeover != 0 ? 0x146fd : 0x46f8;
-    u32 source_flags = source->flags1f8;
+    source_flags = source->flags1f8;
+    mask = takeover != 0 ? 0x146fd : 0x46f8;
     source->flags1f8 &= ~mask;
-    u32 saved_flags = source_flags & mask;
+    saved_flags = source_flags & mask;
     source->flags1f8 |= destination->flags1f8 & mask;
     destination->flags1f8 =
         (destination->flags1f8 & ~mask) | (saved_flags & mask);
-    void *callback = source->tag_callback;
+    callback = source->tag_callback;
     source->tag_callback = destination->tag_callback;
     destination->tag_callback = callback;
     timer = source->spawn_protection;

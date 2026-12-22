@@ -2747,65 +2747,69 @@ void NuRndrEndScene(void) {
   g_unk029df988 += 1;
 }
 
-struct Unk7380a0Cam {
+struct Unk7380a0SourceScene {
   char pad0[0x1c];
-  i32 f1c;
+  i32 num_instances;
 };
-struct Unk7380a0Inner {
-  i32 f0;
+struct Unk7380a0Result {
+  i32 instance_count;
   char pad4[4];
-  Unk7380a0Cam *cam;
+  Unk7380a0SourceScene *source_scene;
   char padc[0x14 - 0xc];
-  i32 f14;
-  i32 f18;
+  void *instance_tree;
+  void *portal_marker;
   char pad1c[0x20 - 0x1c];
-  i32 f20;
-  i32 f24;
-  u32 f28;
+  u8 *clip_results;
+  u8 *instance_tree_bits;
+  u32 flags;
 };
-struct Unk7380a0Obj {
+struct Unk7380a0Scene {
   char pad0[0x1c];
-  i32 f1c;
+  i32 num_instances;
   char pad20[0x120 - 0x20];
-  Unk7380a0Inner inner;
+  Unk7380a0Result visibility;
 };
 extern i32 g_unk009a6eb8;
-extern i32 g_unk009a7210;
+// GLOBAL: LEGOBATMAN 0x009a7210
+extern i32 do_InstTree;
 extern void *g_unk029f3fac;
 extern i32 g_unk029f3fb8;
 extern i32 g_unk029f3d90;
+struct PortalScene;
 void SetCameraUnk716b20(void *cam);
-void FUN_00731560(void *);
+i32 NuPortalVisibility(PortalScene *scene);
 void NuVisiInstTree(void *result, void *scene);
 void FUN_006f1e80(i32 a);
 
-// STUB: LEGOBATMAN 0x007380a0
-void *FUN_007380a0(i32 unused, Unk7380a0Obj *obj) {
-  Unk7380a0Inner *in;
-  if (obj == 0 || g_unk009a6eb8 == 0) {
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007380a0
+void *FUN_007380a0(void *scene_in, void *context) {
+  Unk7380a0Scene *scene = (Unk7380a0Scene *)scene_in;
+  Unk7380a0Result *result;
+  if (context == 0 || g_unk009a6eb8 == 0) {
     return 0;
   }
   SetCameraUnk716b20(g_unk029f3fac);
-  in = &obj->inner;
-  in->f20 = 0;
-  in->f24 = 0;
-  if (in->cam != 0) {
-    in->f0 = in->cam->f1c;
+  result = &scene->visibility;
+  result->clip_results = 0;
+  result->instance_tree_bits = 0;
+  if (result->source_scene != 0) {
+    result->instance_count = result->source_scene->num_instances;
   } else {
-    in->f0 = obj->f1c;
+    result->instance_count = scene->num_instances;
   }
-  in->f28 &= 0xffffffea;
-  if (in->f18 != 0 && g_unk009a7214 != 0) {
-    FUN_00731560(obj);
-  } else if (in->f14 != 0 && g_unk009a7210 != 0) {
-    in->f20 = (i32)obj;
-    NuVisiInstTree(in, obj);
-    in->f28 |= 1;
+  result->flags &= ~0x15u;
+  if (result->portal_marker != 0 && PCPortalsEnabled != 0) {
+    NuPortalVisibility((PortalScene *)scene);
+  } else if (result->instance_tree != 0 && do_InstTree != 0) {
+    result->clip_results = (u8 *)context;
+    NuVisiInstTree(result, scene);
+    result->flags |= 1;
   }
   if (g_unk029f3fb8 == 1) {
     FUN_006f1e80((i32)&g_unk029f3d90);
   }
-  return in;
+  return result;
 }
 
 struct STATE_ANIM;

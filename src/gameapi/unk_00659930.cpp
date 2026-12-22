@@ -122,62 +122,50 @@ i32 ClimbType_Allowed(void *obj, u32 type);
 u16 GamePad_InputAngle(void *object, void *pad);
 i32 RotDiff(u16 current, u16 target);
 
-// STUB: LEGOBATMAN 0x00659a20
+// FUNCTION: LEGOBATMAN 0x00659a20
 i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
                  i32 force) {
   Unk659a20Obj *obj = (Unk659a20Obj *)o;
-  i32 special;
+  i32 pushing_obstacle;
+  i32 difference;
+  u16 input_angle;
+  u16 angle;
   if ((g_unk009604bc != -1 && obj->b9db == g_unk009604bc) ||
       (g_unk009604b8 != -1 && obj->b9db == g_unk009604b8) ||
       (g_unk0096049c != -1 && obj->b9db == g_unk0096049c && obj->b9df == 9)) {
-    special = 1;
+    pushing_obstacle = 1;
   } else {
-    special = 0;
+    pushing_obstacle = 0;
   }
-  if (obj->b24c == 0xff && !(obj->f1414 & 0xc0000))
-    goto fail;
-  if (!(obj->f112c->f28 > 0.0f) && !special)
-    goto fail;
-  if (obj->b15c0 == 0)
-    goto fail;
-  if (ClimbType_Allowed(obj, obj->b8c0))
-    goto fail;
-  {
-    if (obj->b8c0 >= 0 && obj->b8c0 < 0x20) {
-      if (ClimbTypes[obj->b8c0].flags & 0x800000)
-        goto fail;
+  if ((obj->b24c != 0xff || (obj->f1414 & 0xc0000)) &&
+      (obj->f112c->f28 > 0.0f || pushing_obstacle) && obj->b15c0 &&
+      ClimbType_Allowed(obj, obj->b8c0) == 0 &&
+      !(obj->b8c0 >= 0 && obj->b8c0 < 0x20 &&
+        (ClimbTypes[obj->b8c0].flags & 0x800000)) &&
+      NuFabs(obj->f8b8) < NuSinApprox(0x78e3)) {
+    input_angle =
+        pushing_obstacle ? obj->f5a : GamePad_InputAngle(obj, obj->f112c);
+    angle = NuAtan2D(obj->f8b4, obj->f8bc);
+    difference = RotDiff(input_angle, angle);
+    if (out_diff != NULL) {
+      *out_diff = difference;
     }
-    double fa = NuFabs(obj->f8b8);
-    if (!(fa < NuSinApprox(0x78e3)))
-      goto fail;
-    u16 cur;
-    if (special) {
-      cur = obj->f5a;
-    } else {
-      cur = GamePad_InputAngle(obj, obj->f112c);
+    if (force || (difference = abs(difference)) > 0x4e38 ||
+        (difference > 0x1555 && obj->h9d0 != 0xffff &&
+         (obj->h9d0 == (u16)g_unk0096192c ||
+          obj->h9d0 == (u16)g_unk00961928))) {
+      if (out_angle != NULL) {
+        *(u16 *)out_angle = angle;
+      }
+      if (out_type != NULL) {
+        *out_type = obj->b8c0;
+      }
+      return 1;
     }
-    u16 target = NuAtan2D(obj->f8b4, obj->f8bc);
-    i32 diff = RotDiff(cur, target);
-    if (out_diff)
-      *out_diff = diff;
-    if (!force && abs(diff) <= 0x4e38) {
-      if (abs(diff) <= 0x1555)
-        goto fail;
-      u16 h = obj->h9d0;
-      if (h == 0xffff)
-        goto fail;
-      if (h != (u16)g_unk0096192c && h != (u16)g_unk00961928)
-        goto fail;
-    }
-    if (out_angle)
-      *(u16 *)out_angle = target;
-    if (out_type)
-      *out_type = obj->b8c0;
-    return 1;
   }
-fail:
-  if (out_type)
+  if (out_type != NULL) {
     *out_type = -1;
+  }
   return 0;
 }
 

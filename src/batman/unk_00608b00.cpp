@@ -671,8 +671,7 @@ void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
                   nuvec_s *delta);
 
 // STUB: LEGOBATMAN 0x00609cc0
-// Logic matches; the matrix translation write keeps a pointer (add eax, 0x30)
-// in the original and the tail merges its stack cleanup differently. See
+// Only the operand load order of the translation's y add differs. See
 // brain/fn/00609cc0.md.
 void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
                   nuvec_s *velocity) {
@@ -687,12 +686,12 @@ void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
   block->position->z += delta.z;
   NuSpecialUpdate(&block->special);
   for (j = 0; j < block->num_parts; ++j) {
-    NUMTX *matrix = NuSpecialGetInstanceMtx(&block->parts[j]);
+    nuvec_s *translation =
+        (nuvec_s *)&NuSpecialGetInstanceMtx(&block->parts[j])->m30;
     nuvec_s position = *block->position;
-    matrix->m30 = block->origins[j].x + position.x;
-    f32 *m = &matrix->m30;
-    m[1] = block->origins[j].y + position.y;
-    m[2] = block->origins[j].z + position.z;
+    translation->x = block->origins[j].x + position.x;
+    translation->y = block->origins[j].y + position.y;
+    translation->z = block->origins[j].z + position.z;
     NuSpecialUpdate(&block->parts[j]);
   }
   if (FUN_006096c0(world_ptr, block_ptr, index, &block->supporting_block) !=
@@ -719,10 +718,9 @@ void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
       PUSHBLOCK *other = hit;
       block->settled_height = other->position->y + other->bounds.max.y;
       block->flags |= 0x800u;
-      NuSpecialUpdate(&block->special);
-      return;
+    } else {
+      FUN_00609a00(world_ptr, block_ptr, index, &delta);
     }
-    FUN_00609a00(world_ptr, block_ptr, index, &delta);
     NuSpecialUpdate(&block->special);
   }
 }
@@ -1109,119 +1107,139 @@ void PushBlocks_StoreProgress(void *world_ptr, void *unused,
   }
 }
 // GLOBAL: LEGOBATMAN 0x00963070
-extern i32 g_unk00963070; // pushblock file version
+static i32 g_pushblock_version = -1;
 
 i32 EdFileReadInt();
 char EdFileReadChar();
 f32 EdFileReadFloat();
 void EdFileRead(void *buf, i32 len);
 char *NuSpecialGetName(nuhspecial_s *sp);
-i32 Unk_FindSpecial005bd230(nugscn_s *scene, nuhspecial_s *out, char *name,
-                            i32 a, GIZMOSYS_s *gizmo_sys, char *type_name,
-                            char *gizmo_name);
+i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name,
+                        i32 flags, GIZMOSYS_s *gizmo_sys, char *prefix,
+                        char *suffix);
 
-// STUB: LEGOBATMAN 0x0060bfa0
-// body matches; register choice differs (orig world in ebx, never spilled;
-// ours world in ebp spilled to the stack, name pointer in ebx).
-i32 PushBlocks_Load(void *world_ptr, void *unused) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  char name[0x100];
-  i32 i = 0;
-  i32 count = 0;
+// FUNCTION: LEGOBATMAN 0x0060bfa0
+static i32 PushBlocks_Load(void *world_ptr, void *) {
+  WORLDINFO_s *world = static_cast<WORLDINFO_s *>(world_ptr);
   if (world->pushblock_count == 0) {
-    g_unk00963070 = EdFileReadInt();
+    g_pushblock_version = EdFileReadInt();
     world->pushblock_count = EdFileReadInt();
-    for (i = 0; i < world->pushblock_count; i++) {
-      PUSHBLOCK *pb = &world->pushblocks[count];
-      i32 failed = 0;
-      memset(name, 0, sizeof(name));
-      EdFileRead(name, EdFileReadChar());
-      if (!Unk_FindSpecial005bd230(world->scn140, &pb->special, name, 1,
-                                   world->gizmoSys2b0c, "PushBlock", pb->name))
-        failed = 1;
-      else
-        NuStrCpy(pb->name, NuSpecialGetName(&pb->special));
-      if (g_unk00963070 >= 8) {
-        memset(name, 0, sizeof(name));
-        EdFileRead(name, EdFileReadChar());
-        NuStrCpy(pb->name, name);
+    i32 file_index = 0;
+    i32 valid_count = 0;
+    char special_name[256];
+    i32 length;
+    for (; file_index < world->pushblock_count; ++file_index) {
+      PUSHBLOCK *block = &world->pushblocks[valid_count];
+      i32 missing = 0;
+      memset(special_name, 0, sizeof(special_name));
+      length = EdFileReadChar();
+      EdFileRead(special_name, length);
+      if (Gizmo_FindNuSpecial(world->scn140, &block->special, special_name, 1,
+                              world->gizmoSys2b0c,
+                              const_cast<char *>("PushBlock"),
+                              block->name) == 0) {
+        missing = 1;
+      } else {
+        NuStrCpy(block->name, NuSpecialGetName(&block->special));
       }
-      pb->f40 = EdFileReadFloat();
-      pb->b26 = 0;
-      if (EdFileReadChar())
-        pb->b26 = 1;
-      pb->b27 = 0;
-      if (EdFileReadChar())
-        pb->b27 = 1;
-      pb->b20 = 0;
-      if (EdFileReadChar())
-        pb->b20 = 1;
-      pb->b21 = 0;
-      if (EdFileReadChar())
-        pb->b21 = 1;
-      if (g_unk00963070 >= 4) {
-        pb->b29 = 0;
-        if (EdFileReadChar())
-          pb->b29 = 1;
-        pb->b30 = 0;
-        if (EdFileReadChar())
-          pb->b30 = 1;
+      if (g_pushblock_version >= 8) {
+        memset(special_name, 0, sizeof(special_name));
+        length = EdFileReadChar();
+        EdFileRead(special_name, length);
+        NuStrCpy(block->name, special_name);
       }
-      if (g_unk00963070 >= 5) {
-        pb->b22 = 0;
-        if (EdFileReadChar())
-          pb->b22 = 1;
-        pb->b23 = 0;
-        if (EdFileReadChar())
-          pb->b23 = 1;
+      block->f40 = EdFileReadFloat();
+      block->flags &= ~0x04000000u;
+      if (EdFileReadChar() != 0) {
+        block->flags |= 0x04000000u;
       }
-      pb->num_parts = 0;
-      if (g_unk00963070 >= 3) {
-        pb->num_parts = EdFileReadChar();
-        for (i32 j = 0; j < pb->num_parts; j++) {
-          memset(name, 0, sizeof(name));
-          EdFileRead(name, EdFileReadChar());
-          name[0x24] = 0;
-          nugscn_s *scene = world->scn140;
-          if (!Unk_FindSpecial005bd230(scene, &pb->parts[j], name, 1,
-                                       world->gizmoSys2b0c,
-                                       "PushBlockLinkObject", pb->name))
-            pb->num_parts--;
+      block->flags &= ~0x08000000u;
+      if (EdFileReadChar() != 0) {
+        block->flags |= 0x08000000u;
+      }
+      block->flags &= ~0x00100000u;
+      if (EdFileReadChar() != 0) {
+        block->flags |= 0x00100000u;
+      }
+      block->flags &= ~0x00200000u;
+      if (EdFileReadChar() != 0) {
+        block->flags |= 0x00200000u;
+      }
+      if (g_pushblock_version >= 4) {
+        block->flags &= ~0x20000000u;
+        if (EdFileReadChar() != 0) {
+          block->flags |= 0x20000000u;
+        }
+        block->flags &= ~0x40000000u;
+        if (EdFileReadChar() != 0) {
+          block->flags |= 0x40000000u;
         }
       }
-      pb->b31 = 0;
-      if (g_unk00963070 >= 6) {
-        if (EdFileReadChar())
-          pb->b31 = 1;
-        pb->fe0 = EdFileReadFloat();
-      } else {
-        pb->fe0 = 1.0f;
+      if (g_pushblock_version >= 5) {
+        block->flags &= ~0x00400000u;
+        if (EdFileReadChar() != 0) {
+          block->flags |= 0x00400000u;
+        }
+        block->flags &= ~0x00800000u;
+        if (EdFileReadChar() != 0) {
+          block->flags |= 0x00800000u;
+        }
       }
-      if (g_unk00963070 >= 7) {
-        pb->c0 = 0;
-        if (EdFileReadChar())
-          pb->c0 = 1;
-        pb->c1 = 0;
-        if (EdFileReadChar())
-          pb->c1 = 1;
-        pb->c2 = 0;
-        if (EdFileReadChar())
-          pb->c2 = 1;
-        pb->c3 = 0;
-        if (EdFileReadChar())
-          pb->c3 = 1;
-      } else {
-        pb->c0 = 0;
-        pb->c1 = 0;
-        pb->c2 = 0;
-        pb->c3 = 1;
+      block->num_parts = 0;
+      if (g_pushblock_version >= 3) {
+        const u8 count = static_cast<u8>(EdFileReadChar());
+        block->num_parts = count;
+        for (i32 index = 0; index < count; ++index) {
+          memset(special_name, 0, sizeof(special_name));
+          length = EdFileReadChar();
+          EdFileRead(special_name, length);
+          special_name[16] = '\0';
+          if (Gizmo_FindNuSpecial(world->scn140, &block->parts[index],
+                                  special_name, 1, world->gizmoSys2b0c,
+                                  const_cast<char *>("PushBlockLinkObject"),
+                                  block->name) == 0) {
+            --block->num_parts;
+          }
+        }
       }
-      if (!failed) {
-        pb->active = 1;
-        count++;
+      block->flags &= ~0x80000000u;
+      if (g_pushblock_version >= 6) {
+        if (EdFileReadChar() != 0) {
+          block->flags |= 0x80000000u;
+        }
+        block->fe0 = EdFileReadFloat();
+      } else {
+        block->fe0 = 1.0f;
+      }
+      if (g_pushblock_version >= 7) {
+        block->c0 = 0;
+        if (EdFileReadChar() != 0) {
+          block->c0 = 1;
+        }
+        block->c1 = 0;
+        if (EdFileReadChar() != 0) {
+          block->c1 = 1;
+        }
+        block->c2 = 0;
+        if (EdFileReadChar() != 0) {
+          block->c2 = 1;
+        }
+        block->c3 = 0;
+        if (EdFileReadChar() != 0) {
+          block->c3 = 1;
+        }
+      } else {
+        block->c0 = 0;
+        block->c1 = 0;
+        block->c2 = 0;
+        block->c3 = 1;
+      }
+      if (missing == 0) {
+        block->flags |= 0x01000000u;
+        ++valid_count;
       }
     }
-    world->pushblock_count = count;
+    world->pushblock_count = valid_count;
     return 1;
   }
   return 0;

@@ -226,43 +226,43 @@ extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
 
-// STUB: LEGOBATMAN 0x006954e0
+// FUNCTION: LEGOBATMAN 0x006954e0
 void Unk695430Mgr::FUN_006954e0(u32 idx, f32 *data) {
-  Unk6954e0Ent *e = &g_unk0099af10[idx];
-  f32 tmp[16];
+  Unk6954e0Ent *uniform = &g_unk0099af10[idx];
   if (*(i32 *)(dev + 0xc70) != 4) {
-    if (e->mode != 0 || FUN_006930a0() == 0) {
-      if (e->count <= 4) {
-        memcpy(e->data, data, e->count << 4);
+    if (uniform->mode != 0 || FUN_006930a0() == NULL) {
+      if (uniform->count <= 4) {
+        memcpy(uniform->data, data, uniform->count * 16);
       } else {
         FUN_006930a0();
       }
     }
-    if (e->mode == 0 || e->mode == 2) {
-      if (FUN_006930a0() != 0 &&
-          *(i16 *)(FUN_006930a0() + idx * 12 + 0x1c) >= 0) {
+    if ((uniform->mode == 0 || uniform->mode == 2) && FUN_006930a0() != NULL) {
+      char *bound = FUN_006930a0();
+      if (*(i16 *)(bound + idx * 12 + 0x1c) >= 0) {
         ShaderParamSetValuesByIndex(FUN_006930a0(), idx, 0, 1, data);
       }
     }
     return;
   }
-  f32 *src;
-  if (e->kind == 4) {
-    NuMtxTranspose(tmp, data);
-    src = tmp;
+  f32 transposed[16];
+  const f32 *submitted;
+  if (uniform->kind == 4) {
+    NuMtxTranspose(transposed, data);
+    submitted = transposed;
   } else {
-    src = data;
+    submitted = data;
   }
-  switch (e->flags & 3) {
-  case 1:
-    PCDeviceSetVertexShaderConstantsF(e->reg, src, e->count);
+  switch (uniform->flags & 3) {
+  case 3:
+    PCDeviceSetVertexShaderConstantsF(uniform->reg, submitted, uniform->count);
+    PCDeviceSetPixelShaderConstantsF(uniform->reg, submitted, uniform->count);
     break;
   case 2:
-    PCDeviceSetPixelShaderConstantsF(e->reg, src, e->count);
+    PCDeviceSetPixelShaderConstantsF(uniform->reg, submitted, uniform->count);
     break;
-  case 3:
-    PCDeviceSetVertexShaderConstantsF(e->reg, src, e->count);
-    PCDeviceSetPixelShaderConstantsF(e->reg, src, e->count);
+  case 1:
+    PCDeviceSetVertexShaderConstantsF(uniform->reg, submitted, uniform->count);
     break;
   }
 }

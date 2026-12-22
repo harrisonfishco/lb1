@@ -103,6 +103,7 @@ struct nulnkhdr_s *NuLstGetByIdx(struct nulsthdr_s *list, int index);
 void NuLstFree(struct nulnkhdr_s *node);
 
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec4.h"
 
 // TCS layout, from saga-pc nu2api/numath/nuvec.h
 typedef struct BURN_OUT { // size 0x24
@@ -1890,14 +1891,16 @@ void NuTimeBarSlotReset(i32 a, i32 b);
 
 static __inline void NuVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
 
-struct NUVEC4;
 extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction,
                                     const NUVEC4 *intensity);
-extern i32 dat_029f1bdc;
-extern i32 dat_029f1be0;
-extern i32 dat_029f1be4;
-extern i32 dat_029f1be8;
-extern i32 dat_029f1bfc;
+// GLOBAL: LEGOBATMAN 0x029f1bdc
+extern NUVEC g_unk029f1bdc;
+// GLOBAL: LEGOBATMAN 0x029f1be8
+extern i32 g_unk029f1be8;
+// GLOBAL: LEGOBATMAN 0x029f1bec
+extern NUVEC4 g_unk029f1bec;
+// GLOBAL: LEGOBATMAN 0x029f1bfc
+extern i32 g_unk029f1bfc;
 
 extern "C" i32 dat_029f1b40;
 extern "C" i32 dat_029f1b44;
@@ -1920,23 +1923,26 @@ void FUN_0058c4b0(char *obj) {
                (V3 *)(obj + 0xbc), (V3 *)(obj + 0xec), (V3 *)(obj + 0xc8));
 }
 
-// STUB: LEGOBATMAN 0x0058c4f0
+static void RtlSpecularState(const NUVEC *direction, const NUVEC4 *intensity) {
+  if (direction != NULL) {
+    g_unk029f1bdc = *direction;
+    g_unk029f1be8 = 0;
+  } else {
+    g_unk029f1be8 = 1;
+  }
+  if (intensity != NULL) {
+    g_unk029f1bec = *intensity;
+    g_unk029f1bfc = 1;
+  } else {
+    g_unk029f1bfc = 0;
+  }
+  NuRndrSetSpecularLightPS(direction, intensity);
+}
+
+// FUNCTION: LEGOBATMAN 0x0058c4f0
 void FUN_0058c4f0(char *obj) {
   if (*(f32 *)(obj + 0x2e8) > 0.0f) {
-    i32 *dir = (i32 *)(obj + 0x2dc);
-    const NUVEC4 *z = 0;
-    if ((const NUVEC4 *)dir != z) {
-      dat_029f1bdc = dir[0];
-      dat_029f1be0 = dir[1];
-      dat_029f1be4 = dir[2];
-      dat_029f1be8 = 0;
-      dat_029f1bfc = 0;
-      NuRndrSetSpecularLightPS((const NUVEC *)dir, z);
-    } else {
-      dat_029f1be8 = 1;
-      dat_029f1bfc = 0;
-      NuRndrSetSpecularLightPS((const NUVEC *)dir, z);
-    }
+    RtlSpecularState((NUVEC *)(obj + 0x2dc), NULL);
   }
 }
 
@@ -1955,7 +1961,7 @@ extern f32 g_unk00ad3b80[4];
 
 // Builds the view's light tables (directional, point, spot) in view space.
 // STUB: LEGOBATMAN 0x0058c560
-static void FUN_0058c560(char *view, nuvec_s *ref, numtx_s *mtx, f32 scale) {
+static void FUN_0058c560(nuvec_s *ref, char *view, f32 scale, numtx_s *mtx) {
   f32 zero[3] = {0.0f, 0.0f, 0.0f};
   i32 i;
   for (i = 0; i < 3; i++) {
@@ -2218,7 +2224,7 @@ extern char DAT_0086841c[];
 void FUN_0058bf70(void *a, i32 b);
 void FUN_0058cc00(void *a, void *b, void *c, i32 d, i32 e, void *f, i32 g,
                   i32 h);
-static void FUN_0058c560(char *view, nuvec_s *ref, numtx_s *mtx, f32 scale);
+static void FUN_0058c560(nuvec_s *ref, char *view, f32 scale, numtx_s *mtx);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, const char *value);
 void NuTimeBarSlotEnd(i32 bar, i32 slot);
 
@@ -2471,7 +2477,7 @@ void FUN_0058dce0(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f,
   if (a != 0) {
     FUN_0058cc00(a, p, c, 0, 0, e, 0, g);
   }
-  FUN_0058c560((char *)p, (nuvec_s *)c, (numtx_s *)d, f);
+  FUN_0058c560((nuvec_s *)c, (char *)p, f, (numtx_s *)d);
   FUN_0058dad0(p);
   NuTimeBarSlotEnd(0, 6);
 }

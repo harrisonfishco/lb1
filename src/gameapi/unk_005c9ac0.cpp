@@ -186,44 +186,55 @@ void Shards_UpdateBeforeCharacters(void *world_ptr, void *unused, f32 dt) {
 
 void Shards_UpdateAfterCharacters(void *world, void *unused, f32 dt);
 
-// STUB: LEGOBATMAN 0x005ca470
-// The original loads rot3a once above the spinning branch (both
-// NuMtxSetRotationY calls use it); ours loads it per branch.
-void Shards_Draw(void *world_ptr, void *unused, f32 dt) {
+// FUNCTION: LEGOBATMAN 0x005ca470
+void Shards_Draw(void *world_ptr, void *unused, f32 delta_time) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  numtx_s mtx;
   SHARD *shard = world->shards;
-  if (shard == NULL)
+  numtx_s matrix;
+  i32 index;
+  if (shard == NULL) {
     return;
-  for (i32 i = 0; i < world->shard_count; i++, shard++) {
+  }
+  for (index = 0; index < world->shard_count; ++index, ++shard) {
     shard->drawn = 0;
-    if (shard->collected || !shard->visible)
+    if (shard->collected || !shard->visible) {
       continue;
-    u16 rx;
-    if (shard->spinning) {
-      NuMtxSetRotationY(&mtx, (u16)(shard->f40 * 98304.0f + shard->rot3a));
-      u16 spin = (u16)(shard->f40 * 60620.0f);
-      u16 rz = shard->rot38;
-      if (!shard->tilt_x)
-        rz += spin;
-      if (rz)
-        NuMtxRotateZ(&mtx, rz);
-      rx = shard->rot36;
-      if (shard->tilt_x)
-        rx += spin;
-    } else {
-      NuMtxSetRotationY(&mtx, shard->rot3a);
-      if (shard->rot38)
-        NuMtxRotateZ(&mtx, shard->rot38);
-      rx = shard->rot36;
     }
-    if (rx)
-      NuMtxRotateX(&mtx, rx);
-    NuMtxTranslate(&mtx, &shard->draw_position);
-    LEVEL_OBJECT_RUNTIME_s *special =
-        &world->lev_objs[ShardSys->list[shard->special]];
-    if (special->active)
-      shard->drawn = NuSpecialDrawAt(&special->special, &mtx);
+    if (shard->spinning) {
+      u16 spin = (u16)(i32)((f64)shard->f40 * 98304.0 + (f64)(i32)shard->rot3a);
+      u16 tumble;
+      u16 angle_z;
+      u16 angle_x;
+      NuMtxSetRotationY(&matrix, spin);
+      tumble = (u16)(i32)((f64)shard->f40 * 60620.0);
+      angle_z = shard->rot38;
+      if (!shard->tilt_x) {
+        angle_z += tumble;
+      }
+      if (angle_z != 0) {
+        NuMtxRotateZ(&matrix, angle_z);
+      }
+      angle_x = shard->rot36;
+      if (shard->tilt_x) {
+        angle_x += tumble;
+      }
+      if (angle_x != 0) {
+        NuMtxRotateX(&matrix, angle_x);
+      }
+    } else {
+      NuMtxSetRotationY(&matrix, shard->rot3a);
+      if (shard->rot38 != 0) {
+        NuMtxRotateZ(&matrix, shard->rot38);
+      }
+      if (shard->rot36 != 0) {
+        NuMtxRotateX(&matrix, shard->rot36);
+      }
+    }
+    NuMtxTranslate(&matrix, &shard->draw_position);
+    if (world->lev_objs[ShardSys->list[shard->special]].active != 0) {
+      shard->drawn = NuSpecialDrawAt(
+          &world->lev_objs[ShardSys->list[shard->special]].special, &matrix);
+    }
   }
 }
 

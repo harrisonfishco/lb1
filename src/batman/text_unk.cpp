@@ -155,7 +155,33 @@ void NuTimeBarInit(void);
 struct NUCAMERA;
 extern "C" NUCAMERA *NuCameraCreate();
 i32 NuTimeBarCreateSet(i32 *colours);
-struct OPTIONSSAVE_s;
+struct OPTIONSSAVE_s {
+  u8 pad0[4];
+  u8 sound_volume;  // 0x4
+  u8 music_volume;  // 0x5
+  u8 master_volume; // 0x6
+  u8 music_enabled; // 0x7
+  u8 pad8[0xc - 8];
+  u8 widescreen; // 0xc
+};
+struct Unk408900Game {
+  u8 pad0[4];
+  OPTIONSSAVE_s options_save; // 0x04
+};
+// View of the PCSettingsManager fields InitOnce reads.
+struct Unk408900Settings {
+  u8 pad0[0x430];
+  i32 widescreen; // 0x430
+  u8 pad434[0x440 - 0x434];
+  i32 sfxvolume;     // 0x440
+  i32 music_volume;  // 0x444
+  i32 master_volume; // 0x448
+  u8 music_enabled;  // 0x44c
+
+  i32 GetSfxVolume() { return sfxvolume; }
+  i32 GetMusicVolume() { return music_volume; }
+  i32 GetMasterVolume() { return master_volume; }
+};
 f32 SetSfxVolumeFromOptions0059f430(OPTIONSSAVE_s *options);
 f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
 void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
@@ -177,13 +203,10 @@ extern i32 g_unk0093546c;
 extern i32 g_unk009be5a0;
 extern i32 g_unk009be59c;
 extern i32 g_unk0093555c;
-extern i32 g_unk0094c070;
+// GLOBAL: LEGOBATMAN 0x0094bc40
+extern Unk408900Settings g_PCSettings;
 extern i32 g_unk009d0efc;
-extern char *g_unk009c59cc;
-extern i32 g_unk0094c080;
-extern i32 g_unk0094c084;
-extern char g_unk0094c088;
-extern u8 g_unk0094c08c;
+extern Unk408900Game *g_unk009c59cc;
 extern char *g_unk00940ef4;
 extern char g_unk00940ef8[];
 extern NUCAMERA *g_unk00a96128;
@@ -227,24 +250,25 @@ extern "C" void InitOnce(i32 argc, char **argv) {
   if (NuRegionGet() != 2) {
     g_unk00a96070 = 1;
   }
-  i32 m = g_unk0094c070;
+  i32 m = g_PCSettings.widescreen;
   if (m == 3) {
     m = g_unk009d0efc;
   }
-  *(u8 *)(g_unk009c59cc + 0x10) = (m != 0);
+  g_unk009c59cc->options_save.widescreen = (m != 0);
   NuTimeBarInit();
   g_unk00a96128 = NuCameraCreate();
-  InitPanel(*(u8 *)(g_unk009c59cc + 0x10));
+  InitPanel(g_unk009c59cc->options_save.widescreen);
   g_unk00a95fe8 = NuTimeBarCreateSet(NULL);
   g_unk00a95fb4 = NuTimeBarCreateSet(NULL);
   g_unk00a95fb8 = NuTimeBarCreateSet(NULL);
   g_unk00a95fbc = NuTimeBarCreateSet(NULL);
-  *(u8 *)(g_unk009c59cc + 8) = g_unk0094c080;
-  *(u8 *)(g_unk009c59cc + 9) = g_unk0094c084;
-  *(u8 *)(g_unk009c59cc + 0xa) = g_unk0094c088;
-  *(u8 *)(g_unk009c59cc + 0xb) = (g_unk0094c08c != 0);
-  SetSfxVolumeFromOptions0059f430((OPTIONSSAVE_s *)(g_unk009c59cc + 4));
-  SetMusicVolumeFromOptions0059f3c0((OPTIONSSAVE_s *)(g_unk009c59cc + 4));
+  g_unk009c59cc->options_save.sound_volume = (u8)g_PCSettings.GetSfxVolume();
+  g_unk009c59cc->options_save.music_volume = (u8)g_PCSettings.GetMusicVolume();
+  g_unk009c59cc->options_save.master_volume =
+      (u8)g_PCSettings.GetMasterVolume();
+  g_unk009c59cc->options_save.music_enabled = (g_PCSettings.music_enabled != 0);
+  SetSfxVolumeFromOptions0059f430(&g_unk009c59cc->options_save);
+  SetMusicVolumeFromOptions0059f3c0(&g_unk009c59cc->options_save);
   saveloadInit(&g_unk00a958a0, g_unk00a958a8, 0x7e18, g_unk009cabdc,
                g_unk00940ef4, g_unk00940ef8, 4);
 }
@@ -324,9 +348,9 @@ void Text_DecodeButtons(char *in, char *out) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a957f4
-extern char **TTab_Original;
+static char **TTab_Original = NULL;
 // GLOBAL: LEGOBATMAN 0x00a95810
-extern i32 Text_MaxStrings_Overall;
+static i32 Text_MaxStrings_Overall = 0;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x00a95814
@@ -393,25 +417,20 @@ void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end) {
 // FUNCTION: LEGOBATMAN 0x0059d7b0
 VUFNT *Text_IsFontLoaded(void) { return app_fnt; }
 
-// STUB: LEGOBATMAN 0x0059d7c0
-// close: register allocation only; orig aligns into eax and copies to esi
-// for the table pointer, this aligns straight into esi.
+// FUNCTION: LEGOBATMAN 0x0059d7c0
 void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
+  buf->addr = (buf->addr + 3) & ~3U;
   u32 table_size = (count + 1) * sizeof(char *);
-  buf->addr = (buf->addr + 3) & ~3;
-  char **tab = (char **)buf->addr;
-  buf->addr = ((u32)tab + table_size + 3) & ~3;
-  TTab_Original = tab;
-  memset(tab, 0, (count + 1) * sizeof(char *));
-  tab[0] = Text_ErrString;
-  TTab = tab + 1;
-
-  u32 *bits = buf->u32_ptr;
-  i32 flags_size = (count + 31) / 32 * (i32)sizeof(u32);
+  TTab_Original = (char **)buf->void_ptr;
+  buf->addr = (buf->addr + table_size + 3) & ~3U;
+  char **table = TTab_Original;
+  memset(table, 0, table_size);
+  table[0] = Text_ErrString;
+  TTab = table + 1;
   Text_MaxStrings_Overall = count;
-  Text_StringBits = bits;
-  memset(bits, 0, flags_size);
-  buf->addr += flags_size;
+  Text_StringBits = (u32 *)buf->void_ptr;
+  memset(Text_StringBits, 0, ((count + 31) / 32) * sizeof(u32));
+  buf->addr += ((count + 31) / 32) * sizeof(u32);
 }
 
 // FUNCTION: LEGOBATMAN 0x0059d840

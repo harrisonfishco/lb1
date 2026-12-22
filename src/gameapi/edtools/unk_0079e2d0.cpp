@@ -195,6 +195,10 @@ public:
   i32 hidden;       // 0x28
 };
 
+template <class T> T *CSList<T>::First() { return first; }
+
+template <class T> T *CSList<T>::Last() { return last; }
+
 template <class T> void CSList<T>::Remove(T *entry) {
   if (entry->next != NULL) {
     entry->next->previous = entry->previous;
@@ -1342,14 +1346,22 @@ void SplinePointList::Clear() {
   }
 }
 
-// STUB: LEGOBATMAN 0x0079ef50
+// Stand-in for 0x0079ca70 (lives in unk_007994c0.cpp): ReverseKnots keeps the
+// list's members in registers only when it sees the body.
+SplineKnotList::~SplineKnotList() throw() {
+  SplineKnot *knot;
+  while ((knot = first) != NULL) {
+    Remove(knot);
+    delete knot;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0079ef50
 void SplineObject::ReverseKnots() {
-  SplineKnotList reversed;
-  reversed.count = knots.count;
-  reversed.first = knots.first;
-  reversed.last = knots.last;
+  SplineKnotList reversed = knots;
   knots.Clear();
-  for (SplineKnot *knot = reversed.last; knot != NULL; knot = reversed.last) {
+  SplineKnot *knot;
+  while ((knot = reversed.Last()) != NULL) {
     reversed.Remove(knot);
     knot->previous = knots.last;
     if (knots.last != NULL) {
@@ -1999,7 +2011,10 @@ char const *EdFileInputStream::BeginBlock(char const *name) {
 
 // STUB: LEGOBATMAN 0x007a03f0
 void EdFileInputStream::EndBlock() {
-  Block block = blocks.Pop();
+  if (blocks.count < 1) {
+    Unk007958e0();
+  }
+  Block block = blocks.items[--blocks.count];
   i32 end = block.position + block.size;
   if (NuFilePos(file) != end) {
     NuFileSeek(file, end, 0);
@@ -2730,10 +2745,10 @@ static __forceinline i32 EdStreamIncludesMember(EdStream &stream, EdRef *member,
 
 // STUB: LEGOBATMAN 0x007a1b40
 void EdClass::Serialise(EdStream &stream, i32 *class_mapping) {
+  i32 count;
   if (stream.BeginBlock("Class") == NULL) {
     return;
   }
-  i32 count;
   stream.SerialiseString(&name);
   if (stream.version == 0) {
     i32 version_count;
@@ -2741,14 +2756,16 @@ void EdClass::Serialise(EdStream &stream, i32 *class_mapping) {
   }
   if (stream.mode == 2) {
     count = 0;
-    EdRef *member;
-    for (member = members.first; member != NULL; member = member->next) {
-      if (EdStreamIncludesMember(stream, member, class_mapping)) {
-        count++;
+    for (EdRef *member = members.First(); member != NULL;
+         member = member->next) {
+      if (!EdStreamIncludesMember(stream, member, class_mapping)) {
+        continue;
       }
+      count++;
     }
     stream.SerialiseBuffer(&count, sizeof(count), 1);
-    for (member = members.first; member != NULL; member = member->next) {
+    for (EdRef *member = members.First(); member != NULL;
+         member = member->next) {
       if (!EdStreamIncludesMember(stream, member, class_mapping)) {
         continue;
       }

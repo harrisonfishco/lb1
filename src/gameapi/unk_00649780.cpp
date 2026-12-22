@@ -790,7 +790,7 @@ extern f32 g_unk00851120;
 // STUB: LEGOBATMAN 0x0064aed0
 // Walks the player along a tightrope for one frame; flag != 0 is the
 // non-input (auto-walk) variant that releases the rope when blocked.
-i32 FUN_0064aed0(char *o, i32 flag) {
+static i32 FUN_0064aed0(char *o, i32 flag) {
   i32 ret = 1;
   if ((*(f32 *)(*(char **)(o + 0x112c) + 0x28) <= 0.0f &&
        !(*(TIGHTROPE **)(o + 0x9bc))->steep) ||
@@ -956,37 +956,30 @@ static i32 FUN_0064b1f0(char *o, void *world, i32 check) {
   return 1;
 }
 
-struct Unk64b500V3 {
-  f32 x, y, z;
-};
 struct Flags64b500 {
   u32 low : 5;
   u32 skip : 1;
 };
-// STUB: LEGOBATMAN 0x0064b500
-i32 FUN_0064b500(char *o, Unk64b500V3 *v) {
-  f32 off = *(f32 *)(o + 0x1e0);
-  *(Unk64b500V3 *)(o + 0x19c) = *v;
-  *(Unk64b500V3 *)(o + 0x190) = *v;
-  *(f32 *)(o + 0x194) += off;
-  *(Unk64b500V3 *)(o + 0x80) = *v;
-  *(f32 *)(o + 0x1a0) -= *(f32 *)(o + 0x1e0);
-  if (FUN_0064b1f0(o, WORLD, 0) != 0) {
-    *(f32 *)(o + 0x5c) = *(f32 *)(o + 0x80);
-    *(f32 *)(o + 0x64) = *(f32 *)(o + 0x88);
-    if ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x80000) ==
-            0 &&
-        (*(u8 *)(*(char **)(o + 0x9bc) + 0x5e) & 4) == 0) {
-      *(f32 *)(o + 0x60) =
-          *(f32 *)(o + 0x95c) - *(f32 *)(o + 0x1528) * *(f32 *)(o + 0xa8);
+// FUNCTION: LEGOBATMAN 0x0064b500
+i32 FUN_0064b500(GameObject_s *object, nuvec_s *position) {
+  object->lower_position = *position;
+  object->upper_position = *position;
+  object->v80 = *position;
+  object->upper_position.y += object->height;
+  object->lower_position.y -= object->height;
+  if (FUN_0064b1f0((char *)object, WORLD, 0) != 0) {
+    object->position.x = object->v80.x;
+    object->position.z = object->v80.z;
+    if ((object->p54->p24->flags13c & 0x80000) != 0 ||
+        ((TIGHTROPE *)object->techno)->steep) {
+      object->position.y = object->v958.y - object->bottom1524 * object->scale;
     } else {
-      *(f32 *)(o + 0x60) =
-          *(f32 *)(o + 0x95c) - *(f32 *)(o + 0x1524) * *(f32 *)(o + 0xa8);
+      object->position.y = object->v958.y - object->top1528 * object->scale;
     }
-    u32 bit = ((Flags64b500 *)(o + 0x1310))->skip;
-    ((Flags64b500 *)(o + 0x1310))->skip = 0;
-    GameObjectOrigin(o);
-    ((Flags64b500 *)(o + 0x1310))->skip = bit;
+    u32 origin_flag = (object->flags1310 >> 5) & 1;
+    object->flags1310 &= ~0x20;
+    GameObjectOrigin(object);
+    ((Flags64b500 *)&object->flags1310)->skip = origin_flag;
     return 1;
   }
   return 0;

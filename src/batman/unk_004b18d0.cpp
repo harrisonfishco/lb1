@@ -922,39 +922,43 @@ void Hint_Reset(void);
 
 extern f32 g_unk00a96020;
 extern i32 g_unk009cacc4;
-extern i32 g_unk00ad342c;
-i32 FUN_00522300(i32 a, i32 b, i32 *c, i32 *d, i32 e);
-void NewMenuBattle(i32 a, i32 b, i32 c);
+extern i32 saveload_savepresent;
+i32 Unk_00522300(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check);
+MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
 void PcInput_SetCtrlStringPlayer(signed char v);
 extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
 char PcInput_SelectConfiguration(i32 a, i32 b, i32 c);
 void NuPadUpdatePads(void);
 
-// STUB: LEGOBATMAN 0x004b3c60
-void FUN_004b3c60(f32 *p) {
-  i32 b, a;
-  i32 r;
-  if (FUN_004b2a10((MENU *)p) == 0) {
-    if (*p >= 30.0) {
-      g_unk009cacc4 = 2;
-      return;
-    }
-    if (g_unk00a96020 >= 3.0f) {
-      PcInput_SetCtrlStringPlayer(0);
-      r = FUN_00522300(0, 0x1a, &a, &b, 1);
-      if (r >= 0) {
-        r = PcInput_RemapVirtualKeyboard(r, 0);
-        NuPadMapPlayerToPort(0, r);
-        NuPadUpdatePads();
-        PcInput_SetCtrlStringPlayer(0);
-        if (PcInput_SelectConfiguration(r, 0, -1)) {
-          NewMenuBattle(1, g_unk00ad342c != 0, -1);
-        } else {
-          NewMenuBattle(0x18, 0, -1);
-        }
-        GameAudio_PlaySfx(0x43, 0, 0, 0);
-      }
-    }
+// FUNCTION: LEGOBATMAN 0x004b3c60
+void FUN_004b3c60(MENU *menu) {
+  i32 kind;
+  i32 value;
+  if (FUN_004b2a10(menu)) {
+    return;
+  }
+  if (menu->menu_time >= 30.0) {
+    g_unk009cacc4 = 2;
+    return;
+  }
+  if (!(g_unk00a96020 >= 3.0f)) {
+    return;
+  }
+  PcInput_SetCtrlStringPlayer(0);
+  i32 port = Unk_00522300(0, 26, &kind, &value, 1);
+  if (port < 0) {
+    return;
+  }
+  port = PcInput_RemapVirtualKeyboard(port, 0);
+  NuPadMapPlayerToPort(0, port);
+  NuPadUpdatePads();
+  PcInput_SetCtrlStringPlayer(0);
+  if (PcInput_SelectConfiguration(port, 0, -1)) {
+    NewMenu(1, saveload_savepresent != 0, -1);
+    GameAudio_PlaySfx(0x43, 0, 0, 0);
+  } else {
+    NewMenu(0x18, 0, -1);
+    GameAudio_PlaySfx(0x43, 0, 0, 0);
   }
 }
 

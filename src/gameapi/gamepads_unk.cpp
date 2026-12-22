@@ -1920,34 +1920,37 @@ extern i32 g_unk00a97ba8;
 // STUB: LEGOBATMAN 0x005a39b0
 i32 FUN_005a39b0(void) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  i32 result = 0;
-  i32 found = 0;
-  i32 a, b;
-  for (i32 i = 0; i < 2; i++) {
-    ReadPad(i);
+  i32 skipped = 0;
+  i32 pressed_device = 0;
+  i32 kind;
+  i32 value;
+  i32 port;
+  for (port = 0; port < 2; ++port) {
+    ReadPad(port);
   }
-  g_unk00a97ba8 = 0;
+  readpads_always = 0;
   if ((world == 0 && g_unk00ab0950 != 0) ||
-      (world != 0 && *(LEVELDATA_s **)((u8 *)world + 0x12c) == g_unk00aca8a8)) {
-    if (Unk_00522300(0, 0x1a, &a, &b, 1) >= 0) {
-      found = 1;
+      (world != 0 && world->current_level == g_unk00aca8a8)) {
+    if (Unk_00522300(0, 0x1a, &kind, &value, 1) >= 0) {
+      pressed_device = 1;
     }
   }
-  if ((g_unk00a9638c & g_unk0095f750) || found != 0 ||
-      (g_unk00a963ec & g_unk0095f750)) {
-    result = 1;
+  if ((g_unk00a9638c & g_unk0095f750) != 0 || pressed_device != 0 ||
+      (g_unk00a963ec & g_unk0095f750) != 0) {
+    skipped = 1;
   }
   Unk_0051fd20();
-  if (NuKeyboard_db(0x1c) || NuKeyboard_db(0x39) || NuKeyboard_db(1)) {
-    result = 1;
+  if (NuKeyboard_db(0x1c) != 0 || NuKeyboard_db(0x39) != 0 ||
+      0 != NuKeyboard_db(1)) {
+    skipped = 1;
   }
-  if (result != 0) {
-    g_unk00a96390 = 0;
-    g_unk00a9638c = 0;
-    g_unk00a963f0 = 0;
-    g_unk00a963ec = 0;
+  if (skipped != 0) {
+    for (port = 0; port < 2; ++port) {
+      g_unk00a96388[port].buttons_held = g_unk00a96388[port].buttons_pressed =
+          0;
+    }
   }
-  return result;
+  return skipped;
 }
 
 // FUNCTION: LEGOBATMAN 0x005a6550

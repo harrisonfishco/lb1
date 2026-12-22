@@ -66,39 +66,25 @@ InstSurfEntry44 *FUN_0070a1e0(void *key) {
   return 0;
 }
 
-struct IsgHead {
-  char pad0[4];
-  i32 idx;
-  char pad8[4];
-  char *arr;
+struct IsgMesh {
+  u32 skin_id;
+  char pad4[0x14 - 4];
+  u8 f14;
+  char pad15[0x78 - 0x15];
 };
 struct IsgSurf {
-  i32 id;
+  u32 skin_id;
   char pad[0x18];
 };
 struct IsgKey {
-  char pad0[4];
-  u32 count;
-  u32 surf_count;
-  char *items;
-  IsgSurf *surfs;
-  IsgSurf *Find(i32 *item) {
-    IsgSurf *found = 0;
-    IsgSurf *p = surfs;
-    u32 n = surf_count;
-    if (n != 0) {
-      i32 id = *item;
-      do {
-        if (p->id == id)
-          found = p;
-        p++;
-      } while (--n);
-    }
-    return found;
-  }
+  u32 kind;
+  u32 record_count;
+  u32 skin_ref_count;
+  IsgMesh *records;
+  IsgSurf *skin_refs;
 };
 struct IsgEntry {
-  IsgHead *head;
+  IsgKey *format;
   i32 f4;
   char pad8[4];
   void *fc;
@@ -112,58 +98,73 @@ extern i32 g_unk009a2474;
 bool FUN_006f4920(void *arg, void *b, void *c, bool d);
 u8 FUN_006e9c90(void *a, void *b, i32 *c);
 i32 PcUpdateGeometryDistances(void *output, void *items, i32 count);
-i32 FUN_006e9f50(void *a, void *b, i32 c, i32 d);
+struct MovieSortElem;
+int MovieQuickSort(MovieSortElem *arr, int unused, int lo, int hi);
 i32 FUN_006e9250(void *p, i32 *arg);
 i32 NuMovieGrabCopyEntries(void *src, void *dest, i32 count);
 i32 FUN_006e9280(void *p);
 
-// STUB: LEGOBATMAN 0x0070a220
-i32 FUN_0070a220(IsgKey *key, void *b, void *c) {
-  IsgEntry *entry = (IsgEntry *)FUN_0070a1e0(key);
-  bool flag;
-  i32 out;
-  i32 last;
-  u32 i;
-  i32 buf;
-  if (entry == 0)
+// FUNCTION: LEGOBATMAN 0x0070a220
+i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
+  IsgEntry *geometry = (IsgEntry *)FUN_0070a1e0(format);
+  if (geometry == NULL) {
     return 0;
-  if (entry->f24 >= g_unk00adf68c)
+  }
+  if (geometry->f24 >= g_unk00adf68c) {
     return 1;
-  if (g_unk009a2470 == 0)
+  }
+  if (g_unk009a2470 == 0) {
     return 1;
-  flag = *(u8 *)(entry->head->arr + entry->head->idx * 0x78 - 0x64) > 0;
-  out = 0;
-  last = -1;
-  for (i = 0; i < key->count; i++) {
-    IsgSurf *found = key->Find((i32 *)(key->items + i * 0x78));
-    if (found != 0) {
-      if (g_unk009a246c == 1 && found->id != last) {
-        if (!FUN_006f4920(found, b, c, flag))
+  }
+  bool flag =
+      geometry->format->records[geometry->format->record_count - 1].f14 > 0;
+  u32 count = 0;
+  u32 last_skin_id = -1;
+  for (u32 index = 0; index < format->record_count; ++index) {
+    IsgMesh *mesh = &format->records[index];
+    IsgSurf *skin = NULL;
+    for (u32 skin_index = 0; skin_index < format->skin_ref_count;
+         ++skin_index) {
+      if (format->skin_refs[skin_index].skin_id == mesh->skin_id) {
+        skin = &format->skin_refs[skin_index];
+      }
+    }
+    if (skin != NULL) {
+      if (g_unk009a246c == 1 && skin->skin_id != last_skin_id) {
+        if (!FUN_006f4920(skin, palette, morph, flag)) {
           return 0;
-        last = found->id;
+        }
+        last_skin_id = skin->skin_id;
       }
       if (g_unk009a2470 == 1) {
-        if (!FUN_006e9c90(entry, key->items + i * 0x78, &out))
+        if (!FUN_006e9c90(geometry, &format->records[index], (i32 *)&count)) {
           return 0;
+        }
       }
     }
   }
-  if (!PcUpdateGeometryDistances((void *)g_nuInstSurfGeomUnk029f3ed8, entry->fc,
-                                 out = entry->f4))
+  count = geometry->f4;
+  if (!PcUpdateGeometryDistances((void *)g_nuInstSurfGeomUnk029f3ed8,
+                                 geometry->fc, count)) {
     return 0;
-  if (g_unk009a2474) {
-    if (!FUN_006e9f50(entry->fc, (void *)g_nuInstSurfGeomUnk029f3ed8, 0,
-                      out - 1))
-      return 0;
   }
-  buf = 0;
-  if (!FUN_006e9250(entry, &buf))
+  if (g_unk009a2474) {
+    if (!MovieQuickSort((MovieSortElem *)geometry->fc,
+                        g_nuInstSurfGeomUnk029f3ed8, 0, count - 1)) {
+      return 0;
+    }
+  }
+  void *data = NULL;
+  if (!FUN_006e9250(geometry, (i32 *)&data)) {
     return 0;
-  if (!NuMovieGrabCopyEntries(entry, (void *)buf, out))
+  }
+  if (!NuMovieGrabCopyEntries(geometry, data, count)) {
     return 0;
-  if (!FUN_006e9280(entry))
+  }
+  if (!FUN_006e9280(geometry)) {
     return 0;
-  entry->f24 = g_unk00adf68c;
+  }
+  geometry->f24 = g_unk00adf68c;
   return 1;
 }
 

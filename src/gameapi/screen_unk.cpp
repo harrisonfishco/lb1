@@ -621,27 +621,29 @@ extern i32 CUTSTOPGAME;
 // GLOBAL: LEGOBATMAN 0x00a97c00
 GameFog_unk GameFogOld;
 // GLOBAL: LEGOBATMAN 0x00a97c60
-GameFog_unk GameFogNew;
+static GameFog_unk GameFogNew;
 // GLOBAL: LEGOBATMAN 0x00a97ca0
 GameFog_unk GameFog;
 // GLOBAL: LEGOBATMAN 0x00a97c40
 extern f32 dof_fstop;
 // GLOBAL: LEGOBATMAN 0x0095f840
-extern f32 GameFogDefaultFStop;
+static f32 GameFogDefaultFStop = 22.0f;
 extern struct nucamera_s *pNuCam;
 
 // from saga-pc legoapi/screen.cpp
-// STUB: LEGOBATMAN 0x005a4850
+// FUNCTION: LEGOBATMAN 0x005a4850
 void GameFog_Update(FogWorld_unk *world) {
   FogSet_unk *previous = (FogSet_unk *)GameFogSet;
   FogSet_unk *fog;
+  f32 blend;
   if (world->rtl_set != NULL &&
       !(CUTSTOPGAME != 0 && g_unk00acb71c != NULL &&
-        (((FogCutStop_unk *)g_unk00acb71c)->flags & 4) != 0))
+        (((FogCutStop_unk *)g_unk00acb71c)->flags & 4) != 0)) {
     fog = (FogSet_unk *)rtlFindNearestLight(world->rtl_set,
                                             (NUVEC *)((char *)pNuCam + 0x30));
-  else
+  } else {
     fog = NULL;
+  }
   GameFogSet = fog;
   if (GameFogSnap == 0 && fog != previous) {
     GameFogTime = 0.0f;
@@ -705,13 +707,12 @@ void GameFog_Update(FogWorld_unk *world) {
     if (GameFogTime >= GameFogDuration) {
       GameFog = GameFogNew;
     } else {
-      f32 blend =
-          (f32)(1.0 -
-                ((f64)NuSinApprox(
-                     (i32)((f64)(GameFogTime / GameFogDuration) * 32768.0) +
-                     0x4000) +
-                 1.0) *
-                    0.5);
+      blend = (f32)(1.0 -
+                    ((f64)NuSinApprox(
+                         (i32)((f64)(GameFogTime / GameFogDuration) * 32768.0) +
+                         0x4000) +
+                     1.0) *
+                        0.5);
       GameFog.colour_channels[0] =
           GameFogOld.colour_channels[0] +
           (GameFogNew.colour_channels[0] - GameFogOld.colour_channels[0]) *
@@ -1001,27 +1002,33 @@ void FUN_005a5280(void) {
   g_unk00a97d4c = SeekLinearF(g_unk00a97d4c, target, FRAMETIME * 2.0f);
 }
 
-struct PauseMtlView {
+union PauseMtlAttribs {
+  u32 word;
+};
+struct PauseMtlShader {
+  i32 flags;
+  char pad4[0x14 - 0x4];
+  u32 diffuse_colours[1];
+  char pad18[0xa8 - 0x18];
+  u8 texture_unit_count;
+  char pada9[0x13c - 0xa9];
+  u32 vertex_format;
+};
+struct numtl_s {
   char pad0[0x40];
-  u32 flags40;
+  PauseMtlAttribs attribs;
   char pad44[0x70 - 0x44];
-  f32 f70;
-  i16 s74;
-  i16 s76;
+  f32 opacity;
+  i16 texture_id;
+  i16 sort_priority;
   char pad78[0xb4 - 0x78];
-  i32 i_b4;
-  char padb8[0xc8 - 0xb8];
-  i32 i_c8;
-  char padcc[0x15c - 0xcc];
-  u8 b15c;
-  char pad15d[0x1f0 - 0x15d];
-  u32 flags1f0;
+  PauseMtlShader shader;
 };
 
 extern "C" i32 FUN_007284b0(i32 a, i32 b);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
-extern "C" PauseMtlView *NuMtlCreate3D(i32 count);
-void NuMtlUpdate(PauseMtlView *mtl);
+extern "C" numtl_s *NuMtlCreate3D(i32 count);
+void NuMtlUpdate(numtl_s *mtl);
 extern i32 g_unk00a97d58;
 extern i32 g_unk00a97d34;
 
@@ -1046,60 +1053,58 @@ struct Unk5a5330World {
 extern Unk5a5330World *WORLD;
 extern int g_unk00aca8a8;
 extern Unk5a5330Flags *g_unk00acb71c;
-extern const f32 g_unk00869e78;
-extern const f32 g_unk0085ce5c;
-extern const f32 g_unk00851b14;
-extern const f64 g_unk00851380;
-extern const f64 g_unk00851018;
-extern const f64 g_unk008513f0;
-extern const f64 g_unk00851418;
-extern const f64 g_unk00869e70;
 void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 void FUN_0061ce10(void *p);
 
-// STUB: LEGOBATMAN 0x005a5330
-void FUN_005a5330(i32 a, i32 b) {
-  if (WORLD->f12c != g_unk00aca8a8 && g_unk00a97d4c > 0.0f) {
-    NuRndrBeginScene(1);
-    f32 f;
-    if ((g_unk00acb71c && (g_unk00acb71c->flags & 0x4000)) ||
-        (WORLD->ref && WORLD->ref->kind == 1 &&
-         ((*WORLD->ref->inner)->flags & 0x4000)))
-      f = g_unk00869e78;
-    else
-      f = g_unk0085ce5c;
-    if (b)
-      f = (f * g_unk00851380 - g_unk00851018) / g_unk008513f0;
-    if (g_unk00851b14 > f) {
-      f = g_unk00851b14;
-    }
-    i32 s = (i32)(g_unk00a97d4c * g_unk00851418);
-    i32 h = (i32)(NuSinApprox(s) * (f * g_unk00869e70));
-    FUN_0071af80(-10, -10, 0x2814, h + 10, 0x80ffffff, g_unk00a97ce8);
-    FUN_0071af80(-10, 0xe20 - h, 0x2814, h + 10, 0x80ffffff, g_unk00a97ce8);
-    if (g_unk00acb71c)
-      FUN_0061ce10(g_unk00acb71c);
-    NuRndrEndScene();
+// FUNCTION: LEGOBATMAN 0x005a5330
+void FUN_005a5330(i32 widescreen) {
+  f32 border_scale;
+  i32 height;
+  if (WORLD->f12c == g_unk00aca8a8 || !(g_unk00a97d4c > 0.0f)) {
+    return;
   }
+  NuRndrBeginScene(1);
+  if ((g_unk00acb71c != NULL && (g_unk00acb71c->flags & 0x4000) != 0) ||
+      (WORLD->ref != NULL && WORLD->ref->kind == 1 &&
+       ((*WORLD->ref->inner)->flags & 0x4000) != 0)) {
+    border_scale = 0.21631205f;
+  } else {
+    border_scale = 0.125f;
+  }
+  if (widescreen != 0) {
+    border_scale = (f32)((border_scale * 4.0 - 0.5) / 3.0);
+  }
+  if (border_scale < 0.02f) {
+    border_scale = 0.02f;
+  }
+  height = (i32)(NuSinApprox((i32)(g_unk00a97d4c * 16384.0)) *
+                 (border_scale * 3616.0));
+  FUN_0071af80(-10, -10, 0x2814, height + 10, 0x80ffffff, g_unk00a97ce8);
+  FUN_0071af80(-10, 0xe20 - height, 0x2814, height + 10, 0x80ffffff,
+               g_unk00a97ce8);
+  if (g_unk00acb71c != NULL) {
+    FUN_0061ce10(g_unk00acb71c);
+  }
+  NuRndrEndScene();
 }
 
-// STUB: LEGOBATMAN 0x005a5470
+// FUNCTION: LEGOBATMAN 0x005a5470
 void FUN_005a5470(i32 a, i32 b) {
   g_unk00a97d58 = FUN_007284b0(a, b);
   i32 plane = NuMtlSetCurrentRenderPlane(0x14);
-  PauseMtlView *m = NuMtlCreate3D(1);
-  m->s74 = g_unk00a97d58;
-  m->f70 = 1.0f;
-  u32 flags40 = (m->flags40 & 0xfffee5d1) | 0x6e511;
-  u32 flags1f0 = (m->flags1f0 & 0xffffcfff) | 0x40800;
-  m->s76 = 0x7fff;
-  pause_rndr_mtl = (numtl_s *)m;
-  m->flags40 = flags40;
-  m->i_b4 = 0x1000;
-  m->i_c8 = -1;
-  m->b15c = 1;
-  m->flags1f0 = flags1f0;
-  NuMtlUpdate(m);
+  numtl_s *material = NuMtlCreate3D(1);
+  material->texture_id = (i16)g_unk00a97d58;
+  material->opacity = 1.0f;
+  u32 attributes = (material->attribs.word & 0xfffee5d1u) | 0x6e511u;
+  u32 vertex_format = (material->shader.vertex_format & 0xffffcfff) | 0x40800;
+  pause_rndr_mtl = material;
+  material->sort_priority = 0x7fff;
+  material->attribs.word = attributes;
+  material->shader.flags = 0x1000;
+  material->shader.diffuse_colours[0] = 0xffffffff;
+  material->shader.texture_unit_count = 1;
+  material->shader.vertex_format = vertex_format;
+  NuMtlUpdate(material);
   NuMtlSetCurrentRenderPlane(plane);
   g_unk00a97d34 = 0;
 }
@@ -1387,10 +1392,11 @@ extern "C" void HandleStillRender(void) {
   if (g_unk00a97d34 != 0 && g_unk00a97d9c == -1) {
     NuRndrBeginScene(1);
     if (MainRenderTime < 1.0f) {
-      if (back_rgba[0] == back_rgba[1])
+      if (back_rgba[0] == back_rgba[1]) {
         NuRndrClear(0xf00, back_rgba[0], 1.0f);
-      else
+      } else {
         NuRndrGradClear(0xf00, back_rgba[0], back_rgba[1], 1.0f);
+      }
       BackDrop_Draw(1.0f - MainRenderTime, 0);
     } else {
       NuRndrClear(0x300, 0, 1.0f);
@@ -1398,58 +1404,51 @@ extern "C" void HandleStillRender(void) {
     NuRndrEndScene();
   }
   if (g_unk00a97d5c != 2 && g_unk00a97d34 != 0 && g_unk00a97d58 != 0 &&
-      g_unk00a97d9c == -1)
+      g_unk00a97d9c == -1) {
     DrawStillScreen(g_unk0095f84c);
-  i32 paused = g_unk00ab093c;
-  if (paused != 0) {
-    if (g_unk00a97d54 == 0 && g_unk00a97d9c == -1)
+  }
+  if (g_unk00ab093c != 0) {
+    if (g_unk00a97d54 == 0 && g_unk00a97d9c == -1) {
       ScreenGrabNeeded = 1;
+    }
   } else if (g_unk00a97d54 != 0) {
     g_unk00a97d34 = 0;
   }
-  g_unk00a97d54 = paused;
+  g_unk00a97d54 = g_unk00ab093c;
   if (g_unk00ab39dc != -1 &&
       (g_unk00acafd0 != 0 || g_unk00acb7a4 != 0 || g_unk00ab39e0 != 0)) {
     g_unk00a97d34 = 1;
-  } else {
-    if (g_unk00aca89c != NULL) {
-      if (g_unk00aca89c == g_unk00aca8c0 && g_unk00aca898 == g_unk00aca8bc) {
-        g_unk00a97d34 = 1;
-        goto done;
-      }
-      if (g_unk00aca89c == g_unk00aca8bc && g_unk00960894->area_index != -1 &&
-          (g_unk00960894->area[g_unk00960894->area_index].flags & 2) != 0) {
-        g_unk00a97d34 = 1;
-        goto done;
-      }
-      if ((g_unk00aca89c == g_unk00aca8bc && g_unk00ab0950 != 0) ||
-          g_unk00aca89c == g_unk00aca8c0) {
-        g_unk00a97d34 = 1;
-        goto done;
-      }
-      if ((g_unk00aca89c->flags & 0x1000000) != 0 &&
-          g_unk00960894->area_index != -1 &&
-          (g_unk00960894->area[g_unk00960894->area_index].flags & 2) != 0) {
-        g_unk00a97d34 = 1;
-        goto done;
-      }
-    }
-    if (MainRenderTime > 0.0f && MainRenderTime < 1.0f) {
-      g_unk00a97d34 = 1;
-    } else if (g_unk00ab093c != 0 && ScreenGrabNeeded == 0) {
-      if (g_unk00a97d68 != NULL && g_unk00a97d68() != 0)
-        g_unk00a97d34 = 0;
-      else
-        g_unk00a97d34 = 1;
-    } else if (g_unk00a97d5c == 0 || g_unk00a97d5c == 1) {
+  } else if (g_unk00aca89c != NULL && g_unk00aca89c == g_unk00aca8c0 &&
+             g_unk00aca898 == g_unk00aca8bc) {
+    g_unk00a97d34 = 1;
+  } else if (g_unk00aca89c != NULL && g_unk00aca89c == g_unk00aca8bc &&
+             g_unk00960894->area_index != -1 &&
+             (g_unk00960894->area[g_unk00960894->area_index].flags & 2) != 0) {
+    g_unk00a97d34 = 1;
+  } else if (g_unk00aca89c != NULL &&
+             ((g_unk00aca89c == g_unk00aca8bc && g_unk00ab0950 != 0) ||
+              g_unk00aca89c == g_unk00aca8c0)) {
+    g_unk00a97d34 = 1;
+  } else if (g_unk00aca89c != NULL && (g_unk00aca89c->flags & 0x1000000) != 0 &&
+             g_unk00960894->area_index != -1 &&
+             (g_unk00960894->area[g_unk00960894->area_index].flags & 2) != 0) {
+    g_unk00a97d34 = 1;
+  } else if (MainRenderTime > 0.0f && MainRenderTime < 1.0f) {
+    g_unk00a97d34 = 1;
+  } else if (g_unk00ab093c != 0 && ScreenGrabNeeded == 0) {
+    if (g_unk00a97d68 != NULL && g_unk00a97d68() != 0) {
       g_unk00a97d34 = 0;
     } else {
       g_unk00a97d34 = 1;
     }
-  }
-done:
-  if (g_unk00a97d30 != 0)
+  } else if (g_unk00a97d5c == 0 || g_unk00a97d5c == 1) {
     g_unk00a97d34 = 0;
+  } else {
+    g_unk00a97d34 = 1;
+  }
+  if (g_unk00a97d30 != 0) {
+    g_unk00a97d34 = 0;
+  }
   g_unk00a97d5c = 0;
   g_unk0095f84c = 1;
 }

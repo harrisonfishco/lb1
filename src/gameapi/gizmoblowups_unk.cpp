@@ -615,38 +615,44 @@ GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special,
   return type;
 }
 
-// STUB: LEGOBATMAN 0x005d93c0
-// the original keeps `moved` in ebp and spills `last` to the world slot; ours
-// the other way round (decl order, while, end-- forms tried).
+// FUNCTION: LEGOBATMAN 0x005d93c0
 void GizmoBlowupTypeRemove(GIZMOBLOWUPTYPE_s *type, WORLDINFO_s *world) {
-  if (world == NULL || world->gizmo_blowup_type_count <= 0)
+  GIZMOBLOWUPTYPE_s *types;
+  GIZMOBLOWUPTYPE_s *last_allocated_type;
+  GIZMOBLOWUPTYPE_s *moved_type;
+  GIZMOBLOWUPTYPE_s *slot;
+  i32 i;
+  if (world == NULL || world->gizmo_blowup_type_count <= 0 || type == NULL) {
     return;
-  if (type == NULL)
+  }
+  types = world->gizmo_blowup_types;
+  if (type < types) {
     return;
-  GIZMOBLOWUPTYPE_s *types = world->gizmo_blowup_types;
-  if (type < types)
+  }
+  if (type > types + world->current_level->max_gizmoblowuptypes) {
     return;
-  GIZMOBLOWUPTYPE_s *end = types + world->current_level->max_gizmoblowuptypes;
-  if (type > end)
-    return;
-  GIZMOBLOWUPTYPE_s *last = end - 1;
-  if (type < last) {
-    for (GIZMOBLOWUPTYPE_s *moved = type + 1; moved <= last; moved++) {
-      for (i32 i = 0; i < world->gizmo_blowup_count; i++) {
-        GIZMOBLOWUP_s *blowup = &world->gizmo_blowups[i];
-        if (blowup->type == moved)
-          blowup->type--;
+  }
+  last_allocated_type = types + world->current_level->max_gizmoblowuptypes - 1;
+  if (type < last_allocated_type) {
+    for (moved_type = type + 1; moved_type <= last_allocated_type;
+         ++moved_type) {
+      for (i = 0; i < world->gizmo_blowup_count; ++i) {
+        GIZMOBLOWUP_s *instance = &world->gizmo_blowups[i];
+        GIZMOBLOWUPTYPE_s *assigned = instance->type;
+        if (assigned == moved_type) {
+          instance->type = assigned - 1;
+        }
       }
     }
   }
-  while (type !=
-         &world->gizmo_blowup_types[world->gizmo_blowup_type_count - 1]) {
-    GIZMOBLOWUPTYPE_s *next = type + 1;
-    *type = *next;
-    type = next;
+  slot = type;
+  while (slot !=
+         world->gizmo_blowup_types + (world->gizmo_blowup_type_count - 1)) {
+    *slot = *(slot + 1);
+    ++slot;
   }
-  memset(type, 0, sizeof(*type));
-  world->gizmo_blowup_type_count--;
+  memset(slot, 0, sizeof(*slot));
+  --world->gizmo_blowup_type_count;
 }
 
 // GLOBAL: LEGOBATMAN 0x009ca98c

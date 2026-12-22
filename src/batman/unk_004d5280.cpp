@@ -1409,34 +1409,28 @@ void BeastStartFallCode(GameObject_s *o);
 // STUB: LEGOBATMAN 0x004d8b60
 void Move_JEDI(GameObject_s *object) {
   char *o = (char *)object;
-  PlayerPad *pad = *(PlayerPad **)(o + 0x112c);
-  u32 action_pressed = pad->hi & g_unk0095f72c;
-  u32 action_held = pad->lo & g_unk0095f72c;
-  u32 jump_held = pad->lo & g_unk0095f728;
-  u32 jump_pressed = pad->hi & g_unk0095f728;
-  u32 special_pressed = pad->hi & g_unk0095f730;
-  u32 special_held = pad->lo & g_unk0095f730;
-  i32 hit_effect;
+  u32 action_pressed = (*(PlayerPad **)(o + 0x112c))->hi & g_unk0095f72c;
+  u32 action_held = (*(PlayerPad **)(o + 0x112c))->lo & g_unk0095f72c;
+  u32 jump_held = (*(PlayerPad **)(o + 0x112c))->lo & g_unk0095f728;
+  u32 jump_pressed = (*(PlayerPad **)(o + 0x112c))->hi & g_unk0095f728;
+  u32 special_pressed = (*(PlayerPad **)(o + 0x112c))->hi & g_unk0095f730;
+  u32 special_held = (*(PlayerPad **)(o + 0x112c))->lo & g_unk0095f730;
   i32 glow_model;
+  i32 hit_effect;
   u32 jump_animations;
   f32 force_volume;
+  i32 effect;
   FUN_0042de40(object);
-  if (*(u32 *)(o + 0x130c) & 0x20) {
+  if ((*(u32 *)(o + 0x130c) & 0x20) != 0) {
     return;
   }
-  ApplyGravity(object, 0, 0.0f, 8.0f, 0);
-  if (*(i8 *)(o + 0x1334) != -1) {
-    hit_effect = BladeTab[*(i8 *)(o + 0x1334)].hit_effect;
-  } else {
-    hit_effect = -1;
-  }
-  if (SuperWeirdo(object) && (*(u8 *)(*(char **)(o + 0x54) + 4) & 8) == 0) {
-    glow_model = 0xc2;
-  } else if (*(i8 *)(o + 0x1334) != -1) {
-    glow_model = BladeTab[*(i8 *)(o + 0x1334)].glow;
-  } else {
-    glow_model = -1;
-  }
+  ApplyGravity(object, NULL, 0.0f, 8.0f, NULL);
+  hit_effect =
+      *(i8 *)(o + 0x1334) != -1 ? BladeTab[*(i8 *)(o + 0x1334)].hit_effect : -1;
+  glow_model =
+      SuperWeirdo(object) && (*(u8 *)(*(char **)(o + 0x54) + 4) & 8) == 0 ? 0xc2
+      : *(i8 *)(o + 0x1334) != -1 ? BladeTab[*(i8 *)(o + 0x1334)].glow
+                                  : -1;
   FUN_005a8400(WORLD, object);
   FUN_004f2340(WORLD, object);
   FUN_004be910(object);
@@ -1460,7 +1454,8 @@ void Move_JEDI(GameObject_s *object) {
   TakeOverCode(object, (*(PlayerPad **)(o + 0x112c))->hi & g_unk0095f734);
   FUN_005d0400(object);
   jump_animations = 0x1b;
-  if (*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x400000) {
+  if ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x400000) !=
+      0) {
     jump_animations |= 0x100;
   }
   FUN_005d0dd0(object, jump_pressed, jump_held, jump_animations, action_pressed,
@@ -1479,12 +1474,12 @@ void Move_JEDI(GameObject_s *object) {
     FindForcePushTarget(object, special_pressed, 2);
     ForceGlowCode(object, glow_model);
   }
-  if (*(u32 *)(*(char **)(o + 0x54) + 4) & 0x40000) {
+  if ((*(u32 *)(*(char **)(o + 0x54) + 4) & 0x40000) != 0) {
     FUN_0066d190(object, special_pressed);
   }
   FUN_004fb2d0(object);
   if (*(char **)(o + 0x1144) != NULL &&
-      (*(u8 *)(*(char **)(o + 0x1144) + 0x14) & 4)) {
+      (*(u8 *)(*(char **)(o + 0x1144) + 0x14) & 4) != 0) {
     FUN_005d6d10(WORLD, object);
   }
   ComboRotateCode(object, action_held);
@@ -1497,12 +1492,13 @@ void Move_JEDI(GameObject_s *object) {
   FUN_004c5860(object, action_pressed, action_held, jump_pressed,
                special_pressed);
   FUN_004c4d40();
-  if (*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x8000) {
-    i32 effect =
+  if ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x8000) !=
+      0) {
+    effect =
         *(i32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x4ec);
     if (effect != -1) {
       AddVariableShotDebrisEffectTimed1(effect, (nuvec_s *)(o + 0x80), 6,
-                                        FRAMETIME, 0, 0, 0);
+                                        FRAMETIME, 0, 0, NULL);
     }
   }
   BeastStartFallCode(object);
@@ -1519,7 +1515,7 @@ void Move_JEDI(GameObject_s *object) {
     PlaySfxAndSetVolume("JForceUse", (nuvec_s *)(o + 0x80),
                         *(f32 *)(o + 0x1228));
   }
-  if ((*(u8 *)(o + 0x1fc) & 0x80) && force_volume == 1.0f &&
+  if ((*(u8 *)(o + 0x1fc) & 0x80) != 0 && force_volume == 1.0f &&
       !Cheat_PowerUpActive(*(i8 *)(o + 0x24c))) {
     ConstantRumble(object, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5f),
                    (f32)((f64) * (u8 *)(o + 0x259) * 0.3f));

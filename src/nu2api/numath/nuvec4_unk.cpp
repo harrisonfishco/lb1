@@ -277,28 +277,23 @@ static __forceinline f32 VecMagInl(NUVEC *v) {
   f32 m = FsqrtInl(VecMagSqrInl(v));
   return m;
 }
-static __forceinline void VecNormInl(NUVEC *out, NUVEC *v) {
-  f32 m;
-  m = VecMagInl(v);
-  if (m != 0.0f) {
-    out->x = v->x / m;
-    out->y = v->y / m;
-    out->z = v->z / m;
+// FUNCTION: LEGOBATMAN 0x006925b0
+f32 NuVecNormVU0(NUVEC *out, NUVEC *v) {
+  f32 magnitude = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
+  NUVEC normalized;
+  if (magnitude != 0.0f) {
+    normalized.x = v->x / magnitude;
+    normalized.y = v->y / magnitude;
+    normalized.z = v->z / magnitude;
   } else {
-    out->x = 0.0f;
-    out->y = 0.0f;
-    out->z = 0.0f;
+    normalized.x = 0.0f;
+    normalized.y = 0.0f;
+    normalized.z = 0.0f;
   }
-}
-// STUB: LEGOBATMAN 0x006925b0
-NUVEC NuVecNormVU0(NUVEC *v) {
-  NUVEC t;
-  VecNormInl(&t, v);
-  NUVEC r;
-  r.x = t.x;
-  r.y = t.y;
-  r.z = t.z;
-  return r;
+  out->x = normalized.x;
+  out->y = normalized.y;
+  out->z = normalized.z;
+  return magnitude;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -457,24 +452,26 @@ void FUN_00692c70(char **mem, char *end) {
   g_unk00ad3c1c_sm = r;
 }
 
-// STUB: LEGOBATMAN 0x00692f20
+// FUNCTION: LEGOBATMAN 0x00692f20
 Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
-  int i;
-  for (i = cur + 1; i < 1000; i++) {
-    if (slots[i].count <= 0)
-      goto found;
+  i32 i;
+  for (i = cur + 1; i < 1000; ++i) {
+    if (slots[i].count <= 0) {
+      cur = i;
+      FUN_00694660((Obj00694660 *)&slots[i]);
+      *out_index = i;
+      return (Obj00694660 *)&slots[i];
+    }
   }
-  for (i = 0; i < cur; i++) {
-    if (slots[i].count <= 0)
-      goto found;
+  for (i = 0; i < cur; ++i) {
+    if (slots[i].count <= 0) {
+      cur = i;
+      FUN_00694660((Obj00694660 *)&slots[i]);
+      *out_index = i;
+      return (Obj00694660 *)&slots[i];
+    }
   }
   return 0;
-found:
-  Obj00694660 *o = (Obj00694660 *)&slots[i];
-  cur = i;
-  FUN_00694660(o);
-  *out_index = i;
-  return o;
 }
 
 // FUNCTION: LEGOBATMAN 0x00693010

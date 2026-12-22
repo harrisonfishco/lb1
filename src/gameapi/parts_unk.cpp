@@ -914,37 +914,151 @@ struct DebCollEntry {
 };
 extern DebCollEntry *spherecolldata;
 extern DebCollEntry *toruscolldata;
-void DebFreeInstantly(i32 *);
+void FUN_0055bb80(i32 index);
+extern volatile i32 g_unk00a28c74;
+extern struct debris_chunk_control_s **freechunkcontrols;
+extern i32 freechunkcontrolsptr;
+extern struct debris_chunk_control_s *debris_chunk_control_stack[2];
+extern i32 debrischunks;
+extern i32 debrischunksglass;
+extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
+void FUN_0055bb40();
+void RemoveAnyChunkControls(struct debris_particle_chunk_s *chunk);
+void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control,
+                            DEBRIS_CHUNK_CONTROL **stack);
+void RemoveChunkFromRenderStack(DEBRIS_RENDER_CHUNK *chunk,
+                                DEBRIS_RENDER_CHUNK **stack);
+
+// Stand-in for 0x0055d780 (lives in numusic/sfx_unk.cpp): gives
+// DebFreeInstantly below the knowledge that the handle's address is not kept.
+__declspec(noinline) static void FUN_0055d780(i32 *handle) {
+  DEBRIS_INFO *effect;
+  i32 i;
+  i32 panel_time;
+  DEBRIS_CHUNK_CONTROL *control;
+  if (debkeydata[*handle].effect_index == 0) {
+    return;
+  }
+  effect = (DEBRIS_INFO *)debtab[debkeydata[*handle].effect_index];
+  if (debkeydata[*handle].allocated_chunk_count == 0) {
+    return;
+  }
+  FUN_0055bb40();
+  for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
+    RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i]);
+    freechunkcontrols[freechunkcontrolsptr]->particle_chunk =
+        debkeydata[*handle].particle_chunks[i];
+    if (effect->particle_type == 7) {
+      freechunkcontrols[freechunkcontrolsptr]->active = 9;
+    } else {
+      freechunkcontrols[freechunkcontrolsptr]->active = 2;
+    }
+    freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
+    if (effect->time_group == 4) {
+      freechunkcontrols[freechunkcontrolsptr]->expiry_time = panelglobaltime;
+      panel_time = 1;
+    } else {
+      freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
+      panel_time = 0;
+    }
+    control = freechunkcontrols[freechunkcontrolsptr];
+    AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
+    ++freechunkcontrolsptr;
+  }
+  g_unk00a28c74 = 0;
+  for (i = 0; i < debrischunks + debrischunksglass; ++i) {
+    if (ParticleChunkToRender[i].particle_chunk ==
+        debkeydata[*handle].particle_chunks[0]) {
+      if (debkeydata[*handle].visible != 0) {
+        RemoveChunkFromRenderStack(
+            &ParticleChunkToRender[i],
+            (DEBRIS_RENDER_CHUNK *
+                 *)&ParticleChunkRenderStack[effect->time_group]);
+      }
+      ParticleChunkToRender[i].particle_chunk = NULL;
+      ParticleChunkToRender[i].effect = NULL;
+    }
+  }
+  for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
+    debkeydata[*handle].particle_chunks[i] = NULL;
+  }
+  debkeydata[*handle].particle_count = 0;
+  debkeydata[*handle].allocated_chunk_count = 0;
+  debkeydata[*handle].previous_particle_count = 0;
+  debkeydata[*handle].previous_allocated_chunk_count = 0;
+  debkeydata[*handle].controlled_chunk_count = 0;
+  debkeydata[*handle].particle_cursor = 0;
+}
+void RemoveDebrisEffectFromStack(debris_key_s *key);
 i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, void *position,
                                          f32 radius, f32 scale, i32 flag);
 i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, void *position,
                                               f32 radius, f32 scale, i32 flag);
 
-// STUB: LEGOBATMAN 0x0057f230
+// Stand-in for 0x0057be20 (lives in sfx_unk.cpp): DebrisPreCheckCollisions
+// needs the body in this file, so that VC8 knows the handle's address is not
+// kept.
+__declspec(noinline) void DebFreeInstantly(i32 *handle) {
+  DEBRIS_INFO *effect;
+  i32 i;
+  i32 linked;
+  if (*handle == -1) {
+    return;
+  }
+  FUN_0055bb80(*handle);
+  for (i = freedebkeyptr; i < maxdebkeys; ++i) {
+    if (freedebkeys[i] == *handle) {
+      debkeydata[*handle].allocation_locked = 0;
+      *handle = -1;
+      return;
+    }
+  }
+  if (debkeydata[*handle].effect_index == 0) {
+    debkeydata[*handle].allocation_locked = 0;
+    return;
+  }
+  effect = (DEBRIS_INFO *)debtab[debkeydata[*handle].effect_index];
+  FUN_0055d780(handle);
+  linked = 0;
+  for (i = 0; i < 8; ++i) {
+    if (effect->particle_keys[i] == *handle) {
+      linked = 1;
+      effect->particle_keys[i] = -1;
+    }
+  }
+  if (linked == 0) {
+    RemoveDebrisEffectFromStack(&debkeydata[*handle]);
+  }
+  debkeydata[*handle].effect_index = 0;
+  debkeydata[*handle].allocation_index = -1;
+  freedebkeys[--freedebkeyptr] = (i16)*handle;
+  debkeydata[*handle].allocation_locked = 0;
+  *handle = -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0057f230
 i32 DebrisPreCheckCollisions(void *position, f32 radius) {
   DebKeyView2 *key = debris_keystack;
   numspherecolldata = 0;
   numtoruscolldata = 0;
   while (key != NULL) {
     i32 effect_index = key->effect_index;
-    i32 handle = key->allocation_index;
+    i32 key_index = key->allocation_index;
     DebKeyView2 *previous = key->previous;
-    i32 ki = handle;
     if (debtab[effect_index] == NULL) {
-      DebFreeInstantly(&handle);
-      ki = handle;
+      DebFreeInstantly(&key_index);
       key->allocation_index = -1;
     }
     if (key->finite != 0) {
-      if (DebrisSingleCollisionCheckScaleYFlag(ki, position, radius, 1.0f, 3) !=
-          0) {
-        spherecolldata[numspherecolldata].key_index = ki;
+      if (DebrisSingleCollisionCheckScaleYFlag(key_index, position, radius,
+                                               1.0f, 3) != 0) {
+        spherecolldata[numspherecolldata].key_index = key_index;
         spherecolldata[numspherecolldata++].flags =
             debtab[effect_index]->collision_flags;
       }
-      if (DebrisSingleTorusCollisionCheckScaleYFlag(ki, position, radius, 1.0f,
-                                                    3) != 0) {
-        toruscolldata[numtoruscolldata].key_index = ki;
+      if (DebrisSingleTorusCollisionCheckScaleYFlag(key_index, position, radius,
+                                                    1.0f, 3) != 0) {
+        toruscolldata[numtoruscolldata].key_index = key_index;
         toruscolldata[numtoruscolldata++].flags =
             debtab[effect_index]->collision_flags;
       }

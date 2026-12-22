@@ -897,15 +897,18 @@ static void FUN_004c69f0(MoveObj *object, void *target_object,
   }
 }
 
-// STUB: LEGOBATMAN 0x004c9750
 // from saga-pc legogame/move.cpp ForceThrowCode (object in eax, pressed on
 // the stack)
+// FUNCTION: LEGOBATMAN 0x004c9750
 static void ForceThrowCode(MoveObj *object, i32 pressed) {
-  f32 distance = 1000000000.0f;
-  GameObject_s **slot;
+  f32 distance = 1.0e9f;
+  MoveGlowPart *part;
   if (object->character_context == 0x12) {
     f32 previous;
     f32 remaining;
+    f32 speed;
+    f32 gravity;
+    MoveThrowForce *force;
     AlertSurroundingCreatures((GameObject_s *)object,
                               &object->collision_position, 0);
     if (((i32 *)object->model->data)[(i16)object->context_animation] != 0 &&
@@ -921,51 +924,53 @@ static void ForceThrowCode(MoveObj *object, i32 pressed) {
       return;
     }
     NewRumble(object->pad->bound_pad,
-              (f32)((f64)qrand() * (1.0 / 65535.0) * 0.5), 0);
-    if (object->force_throw_part != NULL) {
-      if ((object->force_throw_part->active & 1) != 0) {
-        object->force_heading = (u16)NuAtan2D(
-            object->force_throw_part->position.x - object->position.x,
-            object->force_throw_part->position.z - object->position.z);
+              (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5), 0);
+    part = object->force_throw_part;
+    if (part != NULL) {
+      if ((part->active & 1) != 0) {
+        object->force_heading =
+            (u16)NuAtan2D(part->position.x - object->position.x,
+                          part->position.z - object->position.z);
         FUN_005e6150((Unk5e6150Obj *)object,
                      &object->force_throw_part->position, 3, 1.0f, 0.0f, 0.0f);
       } else {
         object->character_context = 0xff;
       }
-    } else if (object->gizforce_target != NULL) {
-      if ((object->context_variant_flags & 0x40) != 0) {
-        MoveThrowAnimSet *anim_set;
-        object->flags_e20 |= 0x100000;
-        anim_set = object->gizforce_target->anim_set;
-        if (anim_set != NULL && anim_set->object_count == 1) {
-          MoveGlowPart *part =
-              FindPartBySpecial((nuhspecial_s *)((u8 *)anim_set->objects + 4));
-          if (part != NULL) {
-            object->glow.glow_pending = part;
-            object->glow.glow_pending_kind = 3;
-            FUN_005e6150((Unk5e6150Obj *)object, &part->position, 3, 1.0f, 0.0f,
-                         0.0f);
-            object->force_heading =
-                (u16)NuAtan2D(part->position.x - object->position.x,
-                              part->position.z - object->position.z);
-            object->glow.glow_object = object->glow.glow_pending;
-            object->glow.glow_kind = object->glow.glow_pending_kind;
+    } else {
+      force = object->gizforce_target;
+      if (force != NULL) {
+        if ((object->context_variant_flags & 0x40) != 0) {
+          object->flags_e20 |= 0x100000;
+          if (force->anim_set != NULL && force->anim_set->object_count == 1) {
+            part = FindPartBySpecial(
+                (nuhspecial_s *)((u8 *)force->anim_set->objects + 4));
+            if (part != NULL) {
+              object->glow.glow_pending = part;
+              object->glow.glow_pending_kind = 3;
+              FUN_005e6150((Unk5e6150Obj *)object, &part->position, 3, 1.0f,
+                           0.0f, 0.0f);
+              object->force_heading =
+                  (u16)NuAtan2D(part->position.x - object->position.x,
+                                part->position.z - object->position.z);
+              object->glow.glow_object = object->glow.glow_pending;
+              object->glow.glow_kind = object->glow.glow_pending_kind;
+            }
           }
+        } else {
+          FUN_004c69f0(object, object->gizforce_target_object, force);
+          object->force_heading =
+              FUN_00487520(&object->position, object->gizforce_target);
         }
-      } else {
-        FUN_004c69f0(object, object->gizforce_target_object,
-                     object->gizforce_target);
-        object->force_heading =
-            FUN_00487520(&object->position, object->gizforce_target);
       }
     }
-    if (previous > 1.0f && object->context_timer <= 1.0f) {
-      f32 speed = ForceThrowSpeed;
-      f32 gravity = ForceThrowGravity;
-      object->force_throw_part =
-          FUN_00487670(object, object->gizforce_target, speed, gravity, 1);
-      object->context_variant_flags |= 0x40;
+    if (!(previous > 1.0f) || !(object->context_timer <= 1.0f)) {
+      return;
     }
+    speed = ForceThrowSpeed;
+    gravity = ForceThrowGravity;
+    object->force_throw_part =
+        FUN_00487670(object, object->gizforce_target, speed, gravity, 1);
+    object->context_variant_flags |= 0x40;
     return;
   }
   if (pressed == 0 && (object->pad->runtime_flags & 4) == 0) {
@@ -983,31 +988,32 @@ static void ForceThrowCode(MoveObj *object, i32 pressed) {
   if (((i32 *)object->model->data)[0x27] == 0) {
     object->context_animation = 0xb;
   }
-  object->context_timer = 2.0f;
   object->context_variant_flags &= ~0x40;
+  object->context_timer = 2.0f;
   object->force_throw_part = NULL;
   object->force_throw_target = NULL;
-  for (slot = Player; slot < &Player[8]; slot++) {
-    MoveObj *player = (MoveObj *)*slot;
-    f32 next;
-    if (player == NULL || (player->flags_1fc & 1) == 0 ||
-        (player->flags_1fc & 0x1000) == 0 || player->dead != 0 ||
-        (*(u32 *)((u8 *)player->character_data + 4) & 0x80000) != 0) {
-      continue;
-    }
-    next = NuVecDistSqr(&object->position, &player->position, NULL);
-    if (object->force_throw_target != NULL) {
-      if ((object->flags_1fc & 0x80) == 0 &&
-          (object->force_throw_target->flags_1fc & 0x80) != 0) {
+  {
+    i32 i;
+    for (i = 0; i < 8; ++i) {
+      MoveObj *player = (MoveObj *)Player[i];
+      f32 next;
+      if (player == NULL || (player->flags_1fc & 1) == 0 ||
+          (player->flags_1fc & 0x1000) == 0 || player->dead != 0 ||
+          (*(u32 *)((u8 *)player->character_data + 4) & 0x80000) != 0) {
         continue;
       }
-      if (next < distance) {
-        object->force_throw_target = player;
+      next = NuVecDistSqr(&object->position, &player->position, NULL);
+      if (object->force_throw_target != NULL) {
+        if (((object->flags_1fc & 0x80) != 0 ||
+             (object->force_throw_target->flags_1fc & 0x80) == 0) &&
+            next < distance) {
+          object->force_throw_target = (MoveObj *)Player[i];
+          distance = next;
+        }
+      } else {
+        object->force_throw_target = (MoveObj *)Player[i];
         distance = next;
       }
-    } else {
-      distance = next;
-      object->force_throw_target = player;
     }
   }
   NewRumble(object->pad->bound_pad, 0.6f, 0);
@@ -1015,7 +1021,7 @@ static void ForceThrowCode(MoveObj *object, i32 pressed) {
   GameCam_Blend((GAMECAMERA_s *)GameCam, 0.5f, 0.0f, 1);
   object->force_heading =
       FUN_00487520(&object->position, object->gizforce_target);
-  if ((object->flags_1fc & 0x80) != 0) {
+  if (object->flags_1fc & 0x80) {
     FUN_005d52f0(Unk00960e5c);
   }
 }

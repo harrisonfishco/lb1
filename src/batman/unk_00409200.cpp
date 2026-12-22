@@ -19,19 +19,33 @@ struct Obj004099f0 {
   u8 f9db;
 };
 
-// STUB: LEGOBATMAN 0x00409230
+struct AITriggerSetView00409230 { // size 0x254
+  u8 pad0[0x244];
+  i8 trigger_indices[8]; // 0x244
+  u8 pad24c[0x254 - 0x24c];
+};
+struct AITriggerSetSys00409230 { // size 0x4b04
+  AITriggerSetView00409230 sets[32];
+  i8 assigned_set[64];     // 0x4a80
+  i8 assigned_trigger[64]; // 0x4ac0
+  u8 pad4b00[4];
+};
+
+// FUNCTION: LEGOBATMAN 0x00409230
 void FUN_00409230(char *p) {
-  if (p) {
-    memset(p, 0, 0x4b04);
-    for (i32 i = 0; i < 0x40; i++) {
-      p[0x4a80 + i] = -1;
-      p[0x4ac0 + i] = -1;
-    }
-    for (i32 j = 0; j < 0x20; j++) {
-      i32 *b = (i32 *)(p + j * 0x254 + 0x244);
-      b[0] = -1;
-      b[1] = -1;
-    }
+  AITriggerSetSys00409230 *system = (AITriggerSetSys00409230 *)p;
+  i32 index;
+  if (system == 0) {
+    return;
+  }
+  memset(system, 0, sizeof(*system));
+  for (index = 0; index < 64; ++index) {
+    system->assigned_set[index] = -1;
+    system->assigned_trigger[index] = -1;
+  }
+  for (index = 0; index < 32; ++index) {
+    memset(system->sets[index].trigger_indices, 0xff,
+           sizeof(system->sets[index].trigger_indices));
   }
 }
 
@@ -215,31 +229,63 @@ i32 FUN_004092e0(AISYS_s *system, TriggerSet004092e0 *set,
 #undef ADD_TRIGGER
 #undef SHADOW_SNAP
 
-// STUB: LEGOBATMAN 0x004098e0
-static i32 FUN_004098e0(char **o) {
-  u32 t = *((u8 *)o + 6);
-  char *p = (char *)o;
-  if (t == g_unk00960048) {
-    u16 w = *(u16 *)(*o + 0x94);
-    if ((w & 0x80) && !(w & 2))
+struct LeverFlags004098e0 {
+  u8 pad0[0x94];
+  u16 flags; // 0x94
+};
+struct AnimSet004098e0 {
+  u8 pad0[0x18];
+  i32 state; // 0x18
+};
+struct ObstacleFlags004098e0 {
+  u8 pad0[0x34];
+  AnimSet004098e0 *anim_set; // 0x34
+  u8 pad38[0xc8 - 0x38];
+  u8 progress_flags; // 0xc8
+};
+struct SpinnerRoom004098e0 {
+  u8 pad0[0x89];
+  i8 room_index; // 0x89
+};
+struct ForceFlags004098e0 {
+  u8 pad0[0x38];
+  void *using_object; // 0x38
+  i32 reset_word;     // 0x3c
+  u8 pad40[0xa0 - 0x40];
+  u8 runtime_flags; // 0xa0
+};
+
+// FUNCTION: LEGOBATMAN 0x004098e0
+static i32 FUN_004098e0(Gizmo004092e0 *gizmo) {
+  if (gizmo->type_id == g_unk00960048) {
+    LeverFlags004098e0 *lever = (LeverFlags004098e0 *)gizmo->object;
+    if ((lever->flags & 0x80) && !(lever->flags & 2)) {
       return 1;
-  } else if (t == obstacle_gizmotype_id) {
-    p = *(char **)p;
-    if ((p[0xc8] & 1) && *(i32 *)(*(char **)(p + 0x34) + 0x18) != 2)
+    }
+  } else if (gizmo->type_id == obstacle_gizmotype_id) {
+    ObstacleFlags004098e0 *obstacle = (ObstacleFlags004098e0 *)gizmo->object;
+    if ((obstacle->progress_flags & 1) && obstacle->anim_set->state != 2) {
       return 1;
-  } else if (t == spinner_gizmotype_id) {
-    if ((u8)(*o)[0x89] == 0xff)
+    }
+  } else if (gizmo->type_id == spinner_gizmotype_id) {
+    if (((SpinnerRoom004098e0 *)gizmo->object)->room_index == -1) {
       return 1;
-  } else if (t == force_gizmotype_id) {
-    p = *(char **)p;
-    if ((p[0xa0] & 1) && *(i32 *)(p + 0x38) == 0 && *(i32 *)(p + 0x3c) == 0)
+    }
+  } else if (gizmo->type_id == force_gizmotype_id) {
+    ForceFlags004098e0 *force = (ForceFlags004098e0 *)gizmo->object;
+    if ((force->runtime_flags & 1) && force->using_object == 0 &&
+        force->reset_word == 0) {
       return 1;
-  } else if (t == grapple_gizmotype_id) {
-    if (!FindGameObjectByOwner(*o, 0, 0))
+    }
+  } else if (gizmo->type_id == grapple_gizmotype_id) {
+    void *grapple = gizmo->object;
+    if (FindGameObjectByOwner((char *)grapple, 0, 0) == 0) {
       return 1;
-  } else if (t == g_unk0095fb5c) {
-    if (FUN_005a7b30(*o))
+    }
+  } else if (gizmo->type_id == g_unk0095fb5c) {
+    if (FUN_005a7b30((char *)gizmo->object)) {
       return 1;
+    }
   }
   return 0;
 }
@@ -452,7 +498,7 @@ void FUN_00409a20(char *sys) {
       i32 count = players;
       for (i = 0; i < *(u8 *)(s + 0x24c) && *(u8 *)(s + 0x24c) > count; i++) {
         if (!(U409_OCC & (1 << i)) && (u8)U409_TRIG(i) == 0xff &&
-            FUN_004098e0(*(char ***)(s + 4 + i * 4))) {
+            FUN_004098e0(*(Gizmo004092e0 **)(s + 4 + i * 4))) {
           f32 best_dist = g_unk00851344;
           i32 best = -1;
           char *loc = s + 0x24 + i * 0x44;
@@ -531,39 +577,73 @@ void FUN_00409a20(char *sys) {
 extern "C" void *AISysBufferAlloc(void *a, void *b, u32 size);
 extern "C" void FUN_004016d1(void *p);
 
-extern "C" void FUN_00401253(void *a, void *b, i32 c);
+struct FlowBoxData0040a6b0 {
+  i32 gizmo_count;
+  u8 pad4[4];
+  Gizmo004092e0 ***gizmos; // 0x8, each points to a {gizmo, ...} record
+};
+struct FlowBox0040a6b0 { // size 0x20
+  u8 pad0[3];
+  u8 type;             // 0x3
+  u8 ai_trigger_group; // 0x4
+  u8 pad5[7];
+  FlowBoxData0040a6b0 *data; // 0xc
+  u8 pad10[0x10];
+};
+struct GizFlow0040a6b0 {
+  u8 pad0[4];
+  i32 flowbox_count;          // 0x4
+  FlowBox0040a6b0 *flowboxes; // 0x8
+};
+struct World0040a6b0 {
+  u8 pad0[0x2b10];
+  GizFlow0040a6b0 *giz_flow; // 0x2b10
+  u8 pad2b14[0x2bf8 - 0x2b14];
+  AISYS_s *ai_sys; // 0x2bf8
+};
 
-// STUB: LEGOBATMAN 0x0040a6b0
+static inline TriggerSet004092e0 *AITriggerSetCreate(TriggerSet004092e0 *system,
+                                                     i32 index,
+                                                     FlowBox0040a6b0 *box) {
+  if (system != 0) {
+    if (!(*(u16 *)&system[index].flags & 1)) {
+      *(u16 *)&system[index].flags |= 1;
+      system[index].f0 = (u32)box;
+    }
+    return &system[index];
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0040a6b0
 void FUN_0040a6b0(char *a, char *objs) {
-  char *tbl[32] = {0};
-  char *mgr;
-  i32 i;
-  if (a != 0 && (mgr = *(char **)(a + 0x2b10)) != 0) {
-    char *e = *(char **)(mgr + 8) + 4;
-    for (i = 0; i < *(i32 *)(mgr + 4); i++, e += 0x20) {
-      u8 b;
-      if (e[-1] == 0 && (b = e[0]) != 0 && b <= 0x20) {
-        i32 *sub = *(i32 **)(e + 8);
-        u32 idx = b - 1;
-        if (idx <= 0x1f) {
-          char **slot = &tbl[idx];
-          if (*slot == 0) {
-            char *o;
-            if (objs != 0) {
-              o = objs + idx * 0x254;
-              if (!(*(u16 *)(o + 0x250) & 1)) {
-                *(u16 *)(o + 0x250) |= 1;
-                *(i32 *)o = 0;
-              }
-            } else {
-              o = 0;
-            }
-            *slot = o;
+  World0040a6b0 *world = (World0040a6b0 *)a;
+  TriggerSet004092e0 *system = (TriggerSet004092e0 *)objs;
+  TriggerSet004092e0 *groups[32] = {0};
+  GizFlow0040a6b0 *flow;
+  FlowBox0040a6b0 *box;
+  FlowBoxData0040a6b0 *data;
+  TriggerSet004092e0 *set;
+  i32 index;
+  i32 group_index;
+  i32 gizmo_index;
+  if (world != 0 && world->giz_flow != 0) {
+    flow = world->giz_flow;
+    box = flow->flowboxes;
+    for (index = 0; index < flow->flowbox_count; ++index, ++box) {
+      if (box->type == 0 && box->ai_trigger_group != 0 &&
+          box->ai_trigger_group <= 32) {
+        group_index = box->ai_trigger_group - 1;
+        data = box->data;
+        if (group_index >= 0 && group_index < 32) {
+          if (groups[group_index] == 0) {
+            groups[group_index] = AITriggerSetCreate(system, group_index, 0);
           }
-          if (*slot != 0) {
-            for (i32 j = 0; j < *sub; j++) {
-              FUN_00401253(*(void **)(a + 0x2bf8), *slot,
-                           **(i32 **)(sub[2] + j * 4));
+          set = groups[group_index];
+          if (set != 0) {
+            for (gizmo_index = 0; gizmo_index < data->gizmo_count;
+                 ++gizmo_index) {
+              FUN_004092e0(world->ai_sys, set, *data->gizmos[gizmo_index]);
             }
           }
         }

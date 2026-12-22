@@ -348,7 +348,7 @@ void FUN_00702c60(Unk702b80View *a, f32 *v, f32 *out) {
 }
 
 // STUB: LEGOBATMAN 0x00702d90
-i32 FUN_00702d90(f32 *p, u32) {
+static i32 FUN_00702d90(f32 *p, u32) {
   if (g_unk008510a4 > p[0]) {
     if (g_unk008510a4 > p[2]) {
       if (g_unk008510a4 > p[1]) {
@@ -503,7 +503,7 @@ void FUN_00702860(char *c0, char *c1, f32 *frac, u8 *ma, u8 *mb, f32 *o0,
                   f32 *o1, f32 *o2);
 
 // STUB: LEGOBATMAN 0x00703550
-void FUN_00703550(Unk703550View *a, f32 *v, f32 *out) {
+static void FUN_00703550(Unk703550View *a, f32 *v, f32 *out) {
   f32 p[3];
   f32 fr[3];
   f32 o1[9];
@@ -652,7 +652,7 @@ struct Unk703a70View {
 };
 
 // STUB: LEGOBATMAN 0x00703a70
-void FUN_00703a70(Unk703a70View *a, f32 *v, f32 *out) {
+static void FUN_00703a70(Unk703a70View *a, f32 *v, f32 *out) {
   f32 p[3];
   f32 fr[3];
   f32 o1[9];

@@ -682,16 +682,60 @@ extern char *WORLD_;
 extern char *Game_;
 
 struct AICreatureView {
-  u32 pad0[0x24];
+  char pad0[0x10];
+  char script_name[0x54 - 0x10];
+  u8 count;
+  char pad55[0x84 - 0x55];
+  u8 activation_difficulty;
+  char pad85[0x87 - 0x85];
+  u8 activation_type;
+  char pad88[0x90 - 0x88];
   f32 start_stagger;
+  char pad94[0xa8 - 0x94];
+};
+
+struct AIStateView {
+  char pad0[0x18];
+  char *name;
 };
 
 struct AIObjView {
-  u32 pad0[0x3d8 / 4];
-  u8 member;
-  u8 pad3d9[3];
-  u32 pad3dc[(0x498 - 0x3dc) / 4];
+  char pad0[0x1f8];
+  u32 flags_1f8_lo : 10;
+  u32 creature : 1;
+  u32 flags_1f8_hi : 21;
+  u32 flags_1fc_word;
+  char pad200[0x257 - 0x200];
+  u8 dead;
+  char pad258[0x290 - 0x258];
+  char ai_packet[8];
+  AIStateView *state;
+  char pad29c[0x3c8 - 0x29c];
+  u8 creature_index;
+  char pad3c9[0x3ce - 0x3c9];
+  u8 reset_mode;
+  char pad3cf[0x3d8 - 0x3cf];
+  u8 group_member_index;
+  char pad3d9[0x494 - 0x3d9];
+  u32 respawn_count;
   f32 spawn_delay;
+  char pad49c[0x1648 - 0x49c];
+};
+
+struct AILevelProgressView {
+  char pad0[0x2808];
+  u64 disabled_ai_objects;
+};
+struct AIWorldView {
+  char pad0[0x134];
+  AILevelProgressView *level_progress;
+};
+
+struct AISystemView {
+  char pad0[0x224];
+  AICreatureView *creatures;
+  char pad228[0x1692 - 0x228];
+  u16 reset_flags;
 };
 
 struct Unk4283a0PathInfo {
@@ -1401,56 +1445,53 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00428a60
+// FUNCTION: LEGOBATMAN 0x00428a60
 void ResetAICreatures(AISYS_s *system) {
-  char *object;
-  char *creature;
-  char *state;
-  char *name;
+  AIObjView *object;
+  AICreatureView *creature;
   i32 index;
-  if (system == 0 || (OF(u16, system, 0x1692) & 1) != 0) {
+  if (system == NULL || (((AISystemView *)system)->reset_flags & 1) != 0) {
     return;
   }
-  OF(u16, system, 0x1692) |= 1;
-  object = (char *)Obj;
-  for (index = 0; index < HIGHGAMEOBJECT; ++index, object += 0x1648) {
-    if ((OF(u32, object, 0x1fc) & 1) == 0 ||
-        (OF(u32, object, 0x1f8) & 0x400) == 0) {
+  ((AISystemView *)system)->reset_flags |= 1;
+  object = (AIObjView *)Obj;
+  for (index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
+    if ((object->flags_1fc_word & 1) == 0 || !object->creature) {
       continue;
     }
-    OF(u32, object, 0x1fc) &= ~0x1000u;
-    if (OF(char *, WORLD_, 0x134) != 0 &&
-        (((u64)1 << index) & OF(u64, OF(char *, WORLD_, 0x134), 0x2808)) != 0) {
-      OF(u8, object, 0x257) = 1;
+    object->flags_1fc_word &= ~0x1000u;
+    if (((AIWorldView *)WORLD_)->level_progress != NULL &&
+        (((u64)1 << index) &
+         ((AIWorldView *)WORLD_)->level_progress->disabled_ai_objects) != 0) {
+      object->dead = 1;
     } else {
-      creature = OF(char *, system, 0x224) + OF(u8, object, 0x3c8) * 0xa8;
-      OF(u32, object, 0x494) = 0;
-      OF(u8, object, 0x3ce) = 0;
-      AIScriptProcessorInit(((WORLDINFO_s *)WORLD_)->aiSys2bf8, object + 0x290,
-                            object + 0x290, creature, creature + 0x10,
-                            (void *)"InActive", 1, 0, 0);
-      state = OF(char *, object, 0x298);
-      if (state != 0 && (name = OF(char *, state, 0x18)) != 0 &&
-          NuStrICmp(name, "InActive") == 0) {
-        OF(u8, creature, 0x87) = 2;
+      creature = &((AISystemView *)system)->creatures[object->creature_index];
+      object->respawn_count = 0;
+      object->reset_mode = 0;
+      AIScriptProcessorInit(((WORLDINFO_s *)WORLD_)->aiSys2bf8,
+                            object->ai_packet, object->ai_packet, creature,
+                            creature->script_name, (void *)"InActive", 1, NULL,
+                            NULL);
+      if (object->state != NULL && object->state->name != NULL &&
+          NuStrICmp(object->state->name, "InActive") == 0) {
+        creature->activation_type = 2;
       }
-      if (OF(u8, creature, 0x87) != 0) {
+      if (creature->activation_type != 0) {
         continue;
       }
-      if (OF(u8, Game_, 1) >= OF(u8, creature, 0x84)) {
-        if (OF(u8, creature, 0x54) > 1 && OF(f32, creature, 0x90) > 0.0f &&
-            OF(u8, object, 0x3d8) != 0) {
-          ((AIObjView *)object)->spawn_delay =
-              (f32)((AIObjView *)object)->member *
-              ((AICreatureView *)creature)->start_stagger;
-          OF(u8, object, 0x3ce) = 1;
+      if ((u8)Game_[1] >= creature->activation_difficulty) {
+        if (creature->count > 1 && creature->start_stagger > 0.0f &&
+            object->group_member_index != 0) {
+          object->spawn_delay =
+              (f32)object->group_member_index * creature->start_stagger;
+          object->reset_mode = 1;
         } else {
           ResetAICreature((GameObject_s *)object, system);
         }
         continue;
       }
     }
-    OF(u8, object, 0x3ce) = 4;
+    object->reset_mode = 4;
   }
 }
 

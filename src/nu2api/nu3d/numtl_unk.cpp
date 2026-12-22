@@ -696,34 +696,51 @@ void fun_00601630(MtlView *material, MtlView *source) {
 // FUNCTION: LEGOBATMAN 0x006f01e0
 void Unk_006f01e0(void) {}
 
-extern i32 DAT_00b10514;
-extern i32 DAT_00b10518;
-extern f32 DAT_00b1051c;
-extern f32 DAT_00b10520;
-extern i32 DAT_00b10524;
-extern f32 DAT_00b10528;
-extern f32 DAT_00b1052c;
-extern f32 DAT_00b10530;
+// The fog part of the render state that starts at g_rndr_state_global_id.
+struct RenderStateFogView {
+  i32 global_id; // 0x00
+  u8 pad04[0x0e - 4];
+  u16 fog_id; // 0x0e
+  u8 pad10[0x240 - 0x10];
+  i32 fog_packet;    // 0x240
+  i32 fog_enabled;   // 0x244
+  f32 fog_near;      // 0x248
+  f32 fog_far;       // 0x24c
+  i32 fog_colour;    // 0x250
+  f32 fog_density;   // 0x254
+  f32 fog_value_258; // 0x258
+  f32 fog_value_25c; // 0x25c
+};
 
-// STUB: LEGOBATMAN 0x006f0220
+// GLOBAL: LEGOBATMAN 0x00b102d4
+extern RenderStateFogView g_rndr_fog_state;
+
+static inline void NuRndrStateSetFogEnabled(i32 enabled) {
+  g_rndr_fog_state.fog_enabled = enabled;
+  ++g_rndr_fog_state.global_id;
+  ++g_rndr_fog_state.fog_id;
+  g_rndr_fog_state.fog_packet = 0;
+}
+
+static inline void NuRndrStateSetFogState(f32 near_distance, f32 far_distance,
+                                          i32 colour, f32 density, f32 h,
+                                          f32 i) {
+  g_rndr_fog_state.fog_near = near_distance;
+  g_rndr_fog_state.fog_far = far_distance;
+  g_rndr_fog_state.fog_colour = colour;
+  g_rndr_fog_state.fog_density = density;
+  g_rndr_fog_state.fog_value_258 = h;
+  g_rndr_fog_state.fog_value_25c = i;
+  g_rndr_fog_state.fog_packet = 0;
+  ++g_rndr_fog_state.global_id;
+  ++g_rndr_fog_state.fog_id;
+}
+
+// FUNCTION: LEGOBATMAN 0x006f0220
 void FUN_006f0220(f32 a, f32 b, i32 c, i32 d, i32 e, i32 f, f32 g, f32 h,
                   f32 i) {
-  i32 id = g_rndr_state_global_id;
-  u16 n = DAT_00b102e2;
-  DAT_00b1051c = a;
-  DAT_00b10520 = b;
-  id += 1;
-  DAT_00b10528 = g;
-  n += 1;
-  id += 1;
-  DAT_00b1052c = h;
-  n += 1;
-  DAT_00b10518 = 1;
-  DAT_00b10524 = c;
-  DAT_00b10530 = i;
-  DAT_00b10514 = 0;
-  g_rndr_state_global_id = id;
-  DAT_00b102e2 = n;
+  NuRndrStateSetFogEnabled(1);
+  NuRndrStateSetFogState(a, b, c, g, h, i);
 }
 
 struct StartupMtl {
@@ -1067,28 +1084,29 @@ void FUN_007276e0(NUVEC *v, f32 a, f32 b) {
   v->x = v->x * cB + t * sB;
 }
 
-extern f32 g_NumtlUnk_85d3dc;
 extern NUVEC g_NumtlUnk_29f1968[8];
 
-// STUB: LEGOBATMAN 0x00727790
-void FUN_00727790(NUVEC *v) {
-  NUVEC ang; // x = pitch, y = yaw
-  f32 len;
-  NuRndrAnglesBetweenPoints(v, &ang.x, &ang.y);
-  if (g_NumtlUnk_85d3dc > ang.x) {
-    ang.x = g_NumtlUnk_85d3dc;
+// FUNCTION: LEGOBATMAN 0x00727790
+void FUN_00727790(NUVEC *direction) {
+  NUVEC angles; // x = pitch, y = yaw
+  f32 length;
+  i32 i;
+  NuRndrAnglesBetweenPoints(direction, &angles.x, &angles.y);
+  if (angles.x < 8192.0f) {
+    angles.x = 8192.0f;
   }
-  len = NuFsqrt(v->x * v->x + v->y * v->y + v->z * v->z);
-  v->x = 0.0f;
-  v->y = 0.0f;
-  v->z = len;
-  FUN_007276e0(v, ang.x, ang.y);
-  for (i32 i = 0; i < 8; i++) {
-    i32 a = i * 0x10000 / 8;
-    g_NumtlUnk_29f1968[i].x = NuSinApprox(a + 0x4000);
-    g_NumtlUnk_29f1968[i].y = -NuSinApprox(a);
+  length = NuFsqrt(direction->x * direction->x + direction->y * direction->y +
+                   direction->z * direction->z);
+  direction->x = 0.0f;
+  direction->y = 0.0f;
+  direction->z = length;
+  FUN_007276e0(direction, angles.x, angles.y);
+  for (i = 0; i < 8; i++) {
+    i32 angle = i * 0x10000 / 8;
+    g_NumtlUnk_29f1968[i].x = NuSinApprox(angle + 0x4000);
+    g_NumtlUnk_29f1968[i].y = -NuSinApprox(angle);
     g_NumtlUnk_29f1968[i].z = 0.0f;
-    FUN_007276e0(&g_NumtlUnk_29f1968[i], ang.x, ang.y);
+    FUN_007276e0(&g_NumtlUnk_29f1968[i], angles.x, angles.y);
   }
 }
 
@@ -1593,37 +1611,38 @@ struct Unk00731760Scene {
   NUNATIVETEX **texs;
 };
 
-static inline i32 NuTexChecksumEqual(const u8 *a, const u8 *b) {
-  for (i32 i = 0; i < 16; i++) {
-    if (a[i] != b[i])
-      return 0;
-  }
-  return 1;
-}
-
-// STUB: LEGOBATMAN 0x00728340
+// FUNCTION: LEGOBATMAN 0x00728340
 int FUN_00728340(Unk00731760Scene *scene, int id) {
+  i32 index;
+  i32 byte;
+  i32 same;
   i32 tid = id;
   id = 0;
-  u32 best = 0;
-  i32 idx = tid & 0x3fff;
-  if (!(tid & 0x4000))
+  u32 latest = 0;
+  i32 slot = tid & 0x3fff;
+  if ((tid & 0x4000) == 0) {
     return scene->table[tid];
-  if (g_unk029ee878 != 0) {
-    for (i32 i = 0; i != g_unk029ee878; i++) {
-      NUNATIVETEX *tex = g_unk029f1884[i];
-      if (tex != 0 && tex->ref_count >= 0) {
-        if (NuTexChecksumEqual(tex->checksum, scene->texs[idx]->checksum) &&
-            (u32)g_unk029f1aac[i] > best) {
-          id = i + 1;
-          best = g_unk029f1aac[i];
-        }
+  }
+  for (index = 0; index != g_unk029ee878; ++index) {
+    NUNATIVETEX *texture = g_unk029f1884[index];
+    if (texture == NULL || texture->ref_count < 0) {
+      continue;
+    }
+    same = 1;
+    for (byte = 0; byte < 16; ++byte) {
+      if (texture->checksum[byte] != scene->texs[slot]->checksum[byte]) {
+        same = 0;
+        break;
       }
     }
-    if (id != 0) {
-      NuTexAddReference(id, 0);
-      scene->table[idx] = id;
+    if (same && (u32)g_unk029f1aac[index] > latest) {
+      id = index + 1;
+      latest = g_unk029f1aac[index];
     }
+  }
+  if (id != 0) {
+    NuTexAddReference(id, 0);
+    scene->table[slot] = id;
   }
   return id;
 }
@@ -2105,20 +2124,21 @@ void FUN_0070b740(void *a, u32 base, u32 extra);
 
 struct AnimFixHdr0072c390 {
   u32 magic;
-  i16 w4;
-  i16 w6;
+  i16 curve_count;
+  i16 node_count;
   char pad8[4];
-  u32 *tab_c;
-  u8 *flags_10;
-  u32 p14;
+  u32 curves;      // 0x0c
+  u32 curve_types; // 0x10
+  u32 node_flags;  // 0x14
 };
-
-#define FIX0072C390(lv, T)                                                     \
-  if (lv)                                                                      \
-    lv = (T)((u32)lv + base);                                                  \
-  else                                                                         \
-    lv = 0
-#define FIXT0072C390(lv, T) lv = lv ? (T)((u32)lv + base) : 0
+struct AnimFixKeys0072c390 {
+  u32 key_mask;
+  u32 key_offsets;
+  u32 key_data;
+};
+static inline void AnimFixReloc0072c390(u32 &value, u32 delta) {
+  value = value != 0 ? value + delta : 0;
+}
 
 struct Fix0072c220C {
   int w0;
@@ -2185,34 +2205,40 @@ Fix0072c220A *FUN_0072c220(Fix0072c220A *a, u32 base) {
 }
 
 // STUB: LEGOBATMAN 0x0072c390
-AnimFixHdr0072c390 *FUN_0072c390(AnimFixHdr0072c390 *h, u32 base, i32 mode,
-                                 u32 extra) {
+AnimFixHdr0072c390 *FUN_0072c390(AnimFixHdr0072c390 *data, u32 delta,
+                                 i32 external_delta, u32 flags) {
+  AnimFixHdr0072c390 *anim;
+  AnimFixKeys0072c390 **slot;
+  i32 curve_count;
+  i32 curve_index;
+
   if (g_unk029f3ee0 == 0) {
     buildBitCountTable();
   }
-  FIX0072C390(h, AnimFixHdr0072c390 *);
-  if (h != NULL) {
-    if ((h->magic & 0xffffff00) == 0x414e4900) {
-      if (mode != 0) {
-        FUN_0070b740(h, base, extra);
+  data = data != NULL ? (AnimFixHdr0072c390 *)((u32)data + delta) : NULL;
+  anim = data;
+  if (anim != NULL) {
+    if ((anim->magic & 0xffffff00) == 0x414e4900) {
+      if (external_delta != 0) {
+        FUN_0070b740(anim, delta, flags);
       } else {
-        FUN_0070b740(h, (u32)h, extra);
+        FUN_0070b740(anim, (u32)anim, flags);
       }
-      return h;
+      return anim;
     }
-    FIXT0072C390(h->tab_c, u32 *);
-    FIXT0072C390(h->flags_10, u8 *);
-    FIXT0072C390(h->p14, u32);
-    i32 n = h->w6 * h->w4;
-    for (i32 i = 0; i < n; i++) {
-      if (h->flags_10[i] != 0) {
-        u32 **e = (u32 **)&h->tab_c[i];
-        FIXT0072C390(*e, u32 *);
-        FIXT0072C390((*e)[0], u32);
-        FIXT0072C390((*e)[1], u32);
-        FIXT0072C390((*e)[2], u32);
+    anim->curves = anim->curves != 0 ? anim->curves + delta : 0;
+    anim->curve_types = anim->curve_types != 0 ? anim->curve_types + delta : 0;
+    anim->node_flags = anim->node_flags != 0 ? anim->node_flags + delta : 0;
+    curve_count = anim->node_count * anim->curve_count;
+    for (curve_index = 0; curve_index < curve_count; ++curve_index) {
+      if (*((u8 *)(anim->curve_types + (u32)curve_index)) != 0) {
+        slot = &((AnimFixKeys0072c390 **)anim->curves)[curve_index];
+        AnimFixReloc0072c390(*(u32 *)slot, delta);
+        AnimFixReloc0072c390((*slot)->key_mask, delta);
+        AnimFixReloc0072c390((*slot)->key_offsets, delta);
+        AnimFixReloc0072c390((*slot)->key_data, delta);
       }
     }
   }
-  return h;
+  return anim;
 }

@@ -494,43 +494,44 @@ void FUN_006458d0(GameObject_s *obj) {
 }
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
-// STUB: LEGOBATMAN 0x00647150
-// logic and layout right; orig pushes esi only after the gscn test (cmp
-// [ebp], 0), ours pushes it first and compares against a zeroed esi.
+// FUNCTION: LEGOBATMAN 0x00647150
 void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
                         variptr_u *buf_end) {
-  if (minikit->gscn != 0) {
-    char name[64];
-    i32 direction_counts[6] = {0};
-
-    buf->addr = (buf->addr + 3) & ~3;
+  i32 direction_counts[6];
+  i32 index;
+  i32 direction;
+  char name[64];
+  if (minikit->gscn != NULL) {
+    for (direction = 0; direction < 6; ++direction) {
+      direction_counts[direction] = 0;
+    }
+    buf->addr = (buf->addr + 3) & ~3u;
     minikit->pieces = (HUBMINIKITPIECE_s *)buf->addr;
     minikit->piece_count = 0;
-
-    for (i32 index = 0; index < count; ++index) {
-      for (i32 direction = 0; direction < 6; ++direction) {
+    for (index = 0; index < count; ++index) {
+      for (direction = 0; direction < 6; ++direction) {
         sprintf(name, "%s_%s_%i", CDataList[minikit->id].file,
                 minikit_direction_names[direction], index);
         if (NuSpecialFind(minikit->gscn,
                           &minikit->pieces[minikit->piece_count].special, name,
-                          1) == 0)
-          continue;
-        minikit->pieces[minikit->piece_count].matrix = *NuSpecialGetInstanceMtx(
-            &minikit->pieces[minikit->piece_count].special);
-        minikit->pieces[minikit->piece_count].direction = direction;
-        minikit->pieces[minikit->piece_count].direction_index =
-            direction_counts[direction]++;
-        ++minikit->piece_count;
+                          1) != 0) {
+          minikit->pieces[minikit->piece_count].matrix =
+              *NuSpecialGetInstanceMtx(
+                  &minikit->pieces[minikit->piece_count].special);
+          minikit->pieces[minikit->piece_count].direction = (u8)direction;
+          minikit->pieces[minikit->piece_count].direction_index =
+              (u8)direction_counts[direction]++;
+          ++minikit->piece_count;
+        }
       }
     }
-
     sprintf(name, "%s_shadow", CDataList[minikit->id].file);
     NuSpecialFind(minikit->gscn, &minikit->shadow, name, 1);
-
-    if (minikit->piece_count > 0)
+    if (minikit->piece_count > 0) {
       buf->addr += minikit->piece_count * sizeof(HUBMINIKITPIECE_s);
-    else
-      minikit->pieces = 0;
+    } else {
+      minikit->pieces = NULL;
+    }
   } else {
     minikit->field_0x9 = -1;
   }

@@ -1161,9 +1161,18 @@ struct Unk5cd0b0Obj {
 i32 GameAnimSet_JumpToEnd(void *set);
 void GameAnimSet_SetVisibility(void *set, i32 visibility);
 
+struct Unk5ccee0InstAnim {
+  u8 pad0[0x4c];
+  f32 ltime; // 0x4c
+  u32 flags; // 0x50, 1 playing
+};
 struct Unk5ccee0Part {
-  u8 pad0[0x24];
-  u8 *p24;
+  u8 pad0[0x10];
+  Unk5ccee0InstAnim *instance_animation; // 0x10
+  u8 pad14[4];
+  f32 start_frame; // 0x18
+  u8 pad1c[0x24 - 0x1c];
+  BuildItAnimData *data; // 0x24
 };
 struct Unk5ccee0Obj {
   u8 pad0[0x10];
@@ -1184,52 +1193,52 @@ struct Unk5ccee0Obj {
 extern f32 g_unk008510d4;
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 
-// STUB: LEGOBATMAN 0x005ccee0
+// FUNCTION: LEGOBATMAN 0x005ccee0
 void Unk_005ccee0(Unk5ccee0Obj *obj, i32 a, i32 b) {
-  i32 start;
+  i32 restored_count;
   i32 i;
+  f32 progress;
   if (obj == NULL || obj->set == NULL) {
     return;
   }
-  f32 r;
-  if (b != 0 && obj->count != 0) {
-    r = (f32)obj->cur / obj->count;
-    if (r < 0.25f) {
-      start = 0;
-    } else if (r < 0.5f) {
-      start = obj->count >> 2;
-    } else if (r < 0.75f) {
-      start = obj->count * 2 / 4;
+  if (b && obj->count != 0) {
+    progress = (f32)obj->cur / obj->count;
+    if (progress < 0.25f) {
+      restored_count = 0;
+    } else if (progress < 0.5f) {
+      restored_count = obj->count >> 2;
+    } else if (progress < 0.75f) {
+      restored_count = obj->count * 2 / 4;
     } else {
-      start = obj->count * 3 / 4;
+      restored_count = obj->count * 3 / 4;
     }
   } else {
-    start = 0;
+    restored_count = 0;
   }
   obj->flags |= 2;
-  for (i = 0; i < obj->count; i++) {
-    u8 *part = obj->parts[i]->p24;
-    if (a != 0 && i < obj->cur) {
+  for (i = 0; i < obj->count; ++i) {
+    BuildItAnimData *data = obj->parts[i]->data;
+    if (a && i < obj->cur) {
       AddGameDebris(WORLD->p138,
-                    g_unk00960a2c[qrand() % (0xffff / g_unk00960a28 + 1)],
-                    (nuvec_s *)(part + 0x70));
+                    g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)],
+                    (nuvec_s *)&data->end_mtx.m30);
     }
   }
   if (obj->p18 != 0) {
-    for (i = start; i < obj->count; i++) {
-      memcpy(obj->parts[i]->p24 + 0x80, obj->parts[i]->p24, 0x40);
+    for (i = restored_count; i < obj->count; ++i) {
+      BuildItAnimData *data = obj->parts[i]->data;
+      data->draw_mtx = data->start_mtx;
     }
   } else {
     GameAnimSet_SetVisibility(obj->set, 1);
-    for (i = start; i < obj->count; i++) {
-      *(u32 *)(*(u8 **)((u8 *)obj->parts[i] + 0x10) + 0x50) &= 0xfffffffe;
-      *(f32 *)(*(u8 **)((u8 *)obj->parts[i] + 0x10) + 0x4c) =
-          *(f32 *)((u8 *)obj->parts[i] + 0x18);
+    for (i = restored_count; i < obj->count; ++i) {
+      obj->parts[i]->instance_animation->flags &= ~1;
+      obj->parts[i]->instance_animation->ltime = obj->parts[i]->start_frame;
     }
     obj->f44 = obj->f48 = 0.3f;
   }
-  obj->flags &= 0xfffb;
-  obj->cur = start;
+  obj->flags &= ~4;
+  obj->cur = (u8)restored_count;
   obj->b72 = 0;
   obj->b71 = 0;
 }

@@ -4610,15 +4610,17 @@ void FUN_00449a10(struct AISYS *system, nuvec_s *position, void *path_info,
 // FUNCTION: LEGOBATMAN 0x00449ba0
 static i32 AIProcessor_GetMaxGizmos(void *world) { return 0x20; }
 
-// STUB: LEGOBATMAN 0x00449bb0
-// esi/edi swapped between the loop counter and the process pointer.
-static void AIProcessor_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id,
-                                  void *world_ptr, void *unused) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-  LEVELSCRIPTPROCESS_s *process = (LEVELSCRIPTPROCESS_s *)world->processors;
-  if (process != NULL) {
-    for (i32 i = 0; i < world->processor_count; i++, process++)
-      AddGizmo(gizmo_sys, type_id, NULL, process);
+// FUNCTION: LEGOBATMAN 0x00449bb0
+void AIProcessor_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
+                           void *unused) {
+  i32 i;
+  LEVELSCRIPTPROCESS_s *item =
+      (LEVELSCRIPTPROCESS_s *)((WORLDINFO_s *)world_ptr)->processors;
+  if (item == NULL) {
+    return;
+  }
+  for (i = 0; i < ((WORLDINFO_s *)world_ptr)->processor_count; ++i) {
+    AddGizmo(gizmo_sys, type_id, NULL, &item[i]);
   }
 }
 
@@ -7683,25 +7685,39 @@ struct AIGroupUnk_s {
   GameObject_s *members[1]; // 0x0c
 };
 
-// STUB: LEGOBATMAN 0x0044e750
-// close: orig tests members[i] in memory then reloads it, and allocates
-// esi/ecx/edx where ours picks edx/esi/eax
+struct IsAliveAIUnk_s {
+  u8 pad0[0x144];
+  AIGroupUnk_s *group; // 0x144
+};
+
+struct IsAliveObjUnk_s {
+  u8 pad0[4];
+  IsAliveAIUnk_s *ai; // 0x04
+};
+
+// FUNCTION: LEGOBATMAN 0x0044e750
 f32 Condition_IsAlive(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                       AIPACKET_s *packet, char *str, void *argument) {
-  GameObject_s *object = (GameObject_s *)argument;
+  IsAliveObjUnk_s *object = (IsAliveObjUnk_s *)argument;
+  GameObject_s *member;
+  i32 index;
+  i32 count;
   if (object != NULL) {
-    // +4: the AI, whose +0x144 is its group.
-    AIGroupUnk_s *group =
-        *(AIGroupUnk_s **)(*(u8 **)((u8 *)object + 4) + 0x144);
-    if (group != NULL) {
-      for (i32 i = 0; i < group->count; i++) {
-        if (group->members[i] != NULL && (group->members[i]->flags1fc & 1) &&
-            (group->members[i]->flags1fc & 0x1000) &&
-            group->members[i]->b257 == 0)
+    if (object->ai->group != NULL) {
+      count = object->ai->group->count;
+      for (index = 0; index < count; ++index) {
+        if (object->ai->group->members[index] != NULL &&
+            (object->ai->group->members[index]->flags1fc & 1) != 0 &&
+            (object->ai->group->members[index]->flags1fc & 0x1000) != 0 &&
+            object->ai->group->members[index]->b257 == 0) {
           return 1.0f;
+        }
       }
-    } else if ((object->flags1fc & 0x1000) && object->b257 == 0) {
-      return 1.0f;
+    } else {
+      member = (GameObject_s *)object;
+      if ((member->flags1fc & 0x1000) != 0 && member->b257 == 0) {
+        return 1.0f;
+      }
     }
   }
   return 0.0f;
@@ -8460,21 +8476,27 @@ struct Unk_WorldApiObjSys {
   unsigned __int64 line_of_sight[64]; // 0x8, bit per object index
 };
 
-// STUB: LEGOBATMAN 0x00451690
-// original pushes esi before the first test and moves the packet->pe4 arm
-// out of line; ternary, if/else and index locals all shrink-wrap (4 tries)
+// FUNCTION: LEGOBATMAN 0x00451690
 f32 Condition_GotOpponentLOS(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char *str, void *data) {
+  GameObject_s *object;
+  GameObject_s *opponent;
   if (packet != NULL && packet->pd0 != NULL && packet->pd0->obj != NULL) {
-    GameObject_s *obj = packet->pd0->obj;
-    GameObject_s *opponent =
-        obj->b9db == 0x1b ? obj->force_target : (GameObject_s *)packet->pe4;
-    if (opponent != NULL) {
-      u32 me = OWNER(packet)->b259;
-      u32 them = opponent->b259;
-      if ((g_unk00960894->api_object_sys->line_of_sight[me] &
-           ((unsigned __int64)1 << them)) != 0)
+    object = packet->pd0->obj;
+    if (object->b9db == 0x1b) {
+      opponent = object->force_target;
+      if (opponent != NULL &&
+          (g_unk00960894->api_object_sys->line_of_sight[OWNER(packet)->b259] &
+           ((unsigned __int64)1 << opponent->b259)) != 0) {
         return 1.0f;
+      }
+    } else {
+      opponent = (GameObject_s *)packet->pe4;
+      if (opponent != NULL &&
+          (g_unk00960894->api_object_sys->line_of_sight[OWNER(packet)->b259] &
+           ((unsigned __int64)1 << opponent->b259)) != 0) {
+        return 1.0f;
+      }
     }
   }
   return 0.0f;
@@ -8674,17 +8696,15 @@ void *Condition_NotTaggableSetInit(AISYS_s *sys, char *name,
   return GetNamedGameObject(sys, name);
 }
 
-// STUB: LEGOBATMAN 0x004510d0
-// original copies the trailer pointer (mov eax, ecx) before its p1158 test
+// FUNCTION: LEGOBATMAN 0x004510d0
 f32 Condition_HelpWithCoupledTakeOver(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                       AIPACKET_s *packet, char *str,
                                       void *data) {
-  GameObject_s *trailer = player->coupled_trailer;
-  if (trailer != NULL) {
-    GameObject_s *obj = trailer;
-    if (obj->p1158 == NULL ||
-        (packet != NULL && packet->pd0 != NULL && trailer == packet->pd0->obj))
-      return 1.0f;
+  if (player->coupled_trailer != NULL &&
+      (player->coupled_trailer->p1158 == NULL ||
+       (packet != NULL && packet->pd0 != NULL &&
+        player->coupled_trailer == packet->pd0->obj))) {
+    return 1.0f;
   }
   return 0.0f;
 }
@@ -8984,40 +9004,34 @@ f32 Condition_EitherPlayerTakenOver(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-// STUB: LEGOBATMAN 0x00450fd0
-// block layout: original places the return-0 tail after the TakeoverTarget
-// branch and the object test after the no-string branch (2 tries)
+// FUNCTION: LEGOBATMAN 0x00450fd0
 f32 Condition_TakenOver(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                         AIPACKET_s *packet, char *str, void *data) {
   GameObject_s *obj = (GameObject_s *)data;
   if (obj == NULL) {
     if (str != NULL) {
       if (NuStrICmp(str, "Opponent") == 0) {
-        Unk_AIPacketObj *opp =
-            *(Unk_AIPacketObj **)(packet->pd0->obj->process290 + 0xe4);
-        if (opp == NULL)
+        obj = packet->pd0->obj;
+        if (((AIPACKET_s *)obj->process290)->pe4 == NULL) {
           return 0.0f;
-        obj = opp->obj;
+        }
+        obj = ((AIPACKET_s *)obj->process290)->pe4->obj;
       } else if (NuStrICmp(str, "TakeoverTarget") == 0) {
-        GameObject_s *self = packet->pd0->obj;
-        if (self == NULL)
-          return 0.0f;
-        obj = self->takeover_target;
-        if (obj == NULL)
-          return 0.0f;
-      } else {
-        return 0.0f;
+        obj = packet->pd0->obj;
+        if (obj != NULL && obj->takeover_target != NULL) {
+          obj = obj->takeover_target;
+        } else {
+          obj = NULL;
+        }
       }
-    } else {
-      if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL)
-        return 0.0f;
+    } else if (packet != NULL && packet->pd0 != NULL &&
+               packet->pd0->obj != NULL) {
       obj = packet->pd0->obj;
     }
-    if (obj == NULL)
-      return 0.0f;
   }
-  if (obj->p1158 != NULL && obj->b9db != 0x3b)
+  if (obj != NULL && obj->p1158 != NULL && obj->b9db != 0x3b) {
     return 1.0f;
+  }
   return 0.0f;
 }
 

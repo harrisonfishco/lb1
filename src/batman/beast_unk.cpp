@@ -31,6 +31,8 @@ extern CHARCONTEXTINFO *CInfo;
 struct Unk4cd9a0Ent {
   char pad0[0x12c];
   i32 f12c;
+  char pad130[0x528 - 0x130];
+  i32 f528; // 0x528, tractor beam debris effect
 };
 struct Unk4cd9a0Sys {
   char pad0[8];
@@ -42,8 +44,14 @@ struct PooLevObj {
   u8 active;            // 0x0e
   u8 pad0f;
 };
+struct Unk4cd9a0Area {
+  u8 pad0[0x7c];
+  u8 flags; // 0x7c, bit 0: vehicle area
+};
 struct Unk4cd9a0World {
-  char pad0[0x138];
+  char pad0[0x130];
+  Unk4cd9a0Area *area; // 0x130
+  char pad134[4];
   Unk4cd9a0Sys *sys;
   char pad13c[0x2b04 - 0x13c];
   PooLevObj *lev_objs; // 0x2b04
@@ -594,69 +602,85 @@ void FUN_004cdfd0(Unk4cdfd0Obj *obj) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004ce720
-// does not compile yet: C2065: 'GAMEOBJECT' : undeclared identifier
-#if 0
-// from saga-pc legogame/move.cpp
-void TractorBeamCode(GAMEOBJECT *object) {
-    f32 range;
-    f32 range_squared;
-    i32 index;
-    if (object == NULL || WORLD->area == NULL || (WORLD->area->flags & AREAFLAG_VEHICLE_AREA) == 0) {
-        return;
+extern char g_unk00937100[];
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern GameObject_s *g_unk00ab3980;
+void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
+void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       struct numtx_s *particle_orientation);
+void NuVecNeg(nuvec_s *out, nuvec_s *v);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
+void NewRumble(nupad_s *pad, float strength, i32 a);
+void NewBuzz(nupad_s *pad, float duration, i32 a);
+
+// FUNCTION: LEGOBATMAN 0x004ce720
+void TractorBeamCode(GameObject_s *object) {
+  f32 range;
+  f32 range_squared;
+  i32 index;
+  if (object == 0 || WORLD->area == 0 || (WORLD->area->flags & 1) == 0) {
+    return;
+  }
+  if ((object->flags1fc & 0x80) == 0) {
+    return;
+  }
+  if (!Cheat_IsOn((CHEAT_s *)g_unk00937100) && !(object->f1278 > 0.0f)) {
+    return;
+  }
+  if ((object->p54->model_flags & 0x2000) == 0) {
+    return;
+  }
+  range = object->radius * 10.0;
+  range_squared = range * range;
+  for (index = 0; index < HIGHGAMEOBJECT; ++index) {
+    GameObject_s *candidate = &Obj[index];
+    nuvec_s direction;
+    f32 distance;
+    f32 collision_range;
+    f32 collision_squared;
+    if (candidate == 0 || (candidate->flags1fc & 1) == 0 ||
+        (candidate->flags1fc & 0x1000) == 0 ||
+        (candidate->p54->model_flags & 4) == 0 ||
+        (candidate->flags1418 & 0x20) != 0 ||
+        (candidate->flags140c & 0x80000000) != 0 || candidate->b24c != -1 ||
+        candidate->b24d != 0) {
+      continue;
     }
-    if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0) {
-        return;
+    distance = NuVecDistSqr(&candidate->v80, &object->v80, &direction);
+    collision_range = candidate->radius + object->radius;
+    collision_squared = collision_range * collision_range;
+    if (distance <= collision_squared) {
+      ObjHitObj(0, candidate, -1, 0, 0, 1);
+      NewRumble(object->p112c->pad0, 0.5f, 0);
+      NewBuzz(object->p112c->pad0, 0.1f, 0);
+      continue;
     }
-    if (!TractorBeamEnabled && !(object->player.powerup_time > 0.0f)) {
-        return;
+    if (range_squared > distance) {
+      u16 z;
+      u16 y;
+      f32 seek_rate;
+      GetRotationAngles(&direction, &z, &y);
+      AddVariableShotDebrisEffectTimed1(
+          WORLD->sys->ent->f528, &object->position, 90, FRAMETIME, z, y, 0);
+      seek_rate =
+          (1.0 + NuSinApprox((i32)((1.0 - distance / range_squared) * 16384.0 +
+                                   32768.0) +
+                             0x4000)) *
+          25.0;
+      NuVecNeg(&direction, &direction);
+      NuVecAdd(&direction, &direction, &object->velocity);
+      SeekVec(&candidate->velocity, &candidate->velocity, &direction,
+              seek_rate);
+      direction.x = 1.0e9f;
+      direction.y = 1.0e9f;
+      direction.z = 1.0e9f;
+      FUN_004cdef0((Unk4cdef0Obj *)candidate, (u32 *)&direction, range);
     }
-    if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0) {
-        return;
-    }
-    range = object->bounds_radius * 10.0;
-    range_squared = range * range;
-    for (index = 0; index < HIGHGAMEOBJECT; ++index) {
-        GAMEOBJECT *candidate = &Obj[index];
-        NUVEC direction;
-        f32 distance;
-        f32 collision_range;
-        f32 collision_squared;
-        if (candidate == NULL || (candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 ||
-            (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
-            (candidate->character_data->model_flags & CHARACTER_MODEL_BADDIE) == 0 ||
-            (candidate->flags_ef8_word & APIOBJECT_TRENCH_BADDIE) != 0 || (candidate->portal_flags & APIOBJECT_BOSS) != 0 ||
-            candidate->player_index != -1 || candidate->ground_flags != 0) {
-            continue;
-        }
-        distance = NuVecDistSqr(&candidate->collision_position, &object->collision_position, &direction);
-        collision_range = candidate->bounds_radius + object->bounds_radius;
-        collision_squared = collision_range * collision_range;
-        if (distance <= collision_squared) {
-            ObjHitObj(NULL, candidate, -1, 0, 0, 1);
-            NewRumble(object->player.pad->bound_pad, 0.5f, 0);
-            NewBuzz(object->player.pad->bound_pad, 0.1f, 0);
-            continue;
-        }
-        if (range_squared > distance) {
-            u16 z;
-            u16 y;
-            f32 seek_rate;
-            GetRotationAngles(&direction, &z, &y);
-            AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[128].effect, &object->position, 90, FRAMETIME, z, y, NULL);
-            seek_rate = (1.0 + NuTrigTable[(i32)((1.0 - distance / range_squared) * 16384.0 + 32768.0 + 0x4000) >> 1 & 0x7fff]) * 25.0;
-            NuVecNeg(&direction, &direction);
-            NuVecAdd(&direction, &direction, &object->velocity);
-            SeekVec(&candidate->velocity, &candidate->velocity, &direction, seek_rate);
-            direction.x = 1.0e9f;
-            direction.y = 1.0e9f;
-            direction.z = 1.0e9f;
-            DisorientateCode(candidate, &direction, range);
-        }
-    }
-    PlaySfx("env_tractorbeam_lp", &object->collision_position);
+  }
+  PlaySfx("env_tractorbeam_lp", &g_unk00ab3980->v80);
 }
-#endif
 
 // from saga legoapi/characters/motion/gameanim.cpp
 // FUNCTION: LEGOBATMAN 0x004cf7c0

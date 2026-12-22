@@ -32,11 +32,19 @@ extern i32 g_unk00a37464;
 extern "C" void NuVecRotateX(void *v, void *v0, i32 a);
 extern "C" void NuVecRotateY(void *v, void *v0, i32 a);
 
+struct Unk58f350V3 {
+  f32 x, y, z;
+};
+
 struct Unk58f350Light {
   Unk58f350IV3 pos;
   Unk58f350IV3 dir;
   char pad18[0xc];
-  f32 f24, f28, f2c, f30, f34, f38, f3c, f40, f44, f48, f4c, f50, f54;
+  Unk58f350V3 colour;
+  Unk58f350V3 colour2;
+  f32 f3c, f40;
+  f32 params[4];
+  f32 f54;
   u8 type;
   u8 flags;
   i16 w5a;
@@ -46,13 +54,31 @@ struct Unk58f350Light {
   char pad62[2];
   f32 f64;
   char pad68[0x79 - 0x68];
-  u8 b79, b7a, b7b;
+  signed char b79, b7a;
+  u8 b7b;
   void *chain;
   u8 slot;
   char pad81[0x8c - 0x81 - 0xb + 0xb];
 };
 
-// STUB: LEGOBATMAN 0x0058f350
+struct Unk58f350Set {
+  char pad0[4];
+  Unk58f350Light lights[128];
+};
+
+static inline Unk58f350Light *rtlAlloc(void) {
+  i32 i;
+  if (g_Unk00a37420 != NULL) {
+    for (i = 0; i < 128; ++i) {
+      if (((Unk58f350Set *)g_Unk00a37420)->lights[i].type == 0) {
+        return &((Unk58f350Set *)g_Unk00a37420)->lights[i];
+      }
+    }
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x0058f350
 Unk58f350Light *Unk0058f4b0Set::Create(i32 a, i32 b, i32 c) {
   i32 slot = g_unk02a125bf;
   if (slots[slot] == 0) {
@@ -63,45 +89,41 @@ Unk58f350Light *Unk0058f4b0Set::Create(i32 a, i32 b, i32 c) {
         0x16d);
     *(i32 *)((char *)slots[slot] + 0x4f84) = 0;
   }
-  char *owner = (char *)slots[slot];
-  g_Unk00a37420 = (RTL_LIGHT *)owner;
-  if (owner != 0) {
-    i32 i = 0;
-    char *q = owner + 0x5c;
-    do {
-      if (*q == 0) {
-        Unk58f350Light *e = (Unk58f350Light *)(owner + i * 0x8c + 4);
-        if (e != 0) {
-          g_unk00a37464 = 0;
-          e->pos = nuvec_zero;
-          e->f3c = g_unk0095e22c;
-          e->f40 = g_unk0095e228;
-          e->flags &= 0xfe;
-          e->type = 2;
-          e->f2c = e->f28 = e->f24 = 1.0f;
-          e->w5e = 0;
-          e->w60 = 0;
-          e->w5a = 0;
-          e->w5c = 0;
-          e->f38 = e->f34 = e->f30 = 0.5f;
-          e->f50 = e->f4c = e->f48 = e->f44 = 0.1f;
-          e->f64 = e->f54 = 0.0f;
-          e->dir = g_unk00969610;
-          NuVecRotateX(&e->dir, &e->dir, 0);
-          NuVecRotateY(&e->dir, &e->dir, e->w5c);
-          e->b79 = 0xff;
-          e->b7a = 0xff;
-          e->b7b = 0;
-          e->chain = (char *)g_Unk00a37420 + 4;
-          e->slot = g_unk02a125bf;
-        }
-        return e;
-      }
-      i++;
-      q += 0x8c;
-    } while (i < 0x80);
+  g_Unk00a37420 = slots[slot];
+  Unk58f350Light *light = rtlAlloc();
+  if (light != NULL) {
+    g_unk00a37464 = 0;
+    light->pos = nuvec_zero;
+    light->f3c = g_unk0095e22c;
+    light->f40 = g_unk0095e228;
+    light->colour.x = 1.0f;
+    light->colour.y = 1.0f;
+    light->colour.z = 1.0f;
+    light->colour2.x = 0.5f;
+    light->colour2.y = 0.5f;
+    light->colour2.z = 0.5f;
+    light->type = 2;
+    light->flags &= static_cast<u8>(~1);
+    light->w5e = 0;
+    light->w60 = 0;
+    light->params[0] = 0.1f;
+    light->params[1] = 0.1f;
+    light->params[2] = 0.1f;
+    light->params[3] = 0.1f;
+    light->f54 = 0.0f;
+    light->w5a = 0;
+    light->w5c = 0;
+    light->dir = g_unk00969610;
+    light->f64 = 0.0f;
+    NuVecRotateX(&light->dir, &light->dir, light->w5a);
+    NuVecRotateY(&light->dir, &light->dir, light->w5c);
+    light->b79 = -1;
+    light->b7a = -1;
+    light->b7b = 0;
+    light->chain = ((Unk58f350Set *)g_Unk00a37420)->lights;
+    light->slot = g_unk02a125bf;
   }
-  return 0;
+  return light;
 }
 
 // FUNCTION: LEGOBATMAN 0x0058f4b0

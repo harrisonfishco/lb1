@@ -841,31 +841,26 @@ struct Unk6e5cf0 {
 };
 extern "C" void FUN_00692d10(i32 a, i32 b);
 
-// STUB: LEGOBATMAN 0x006e5cf0
+// FUNCTION: LEGOBATMAN 0x006e5cf0
 static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
-  f32 m[12];
   if (t->enabled != 0) {
-    i32 c = t->color;
-    m[4] = (c & 0xff) / 255.0;
-    m[5] = ((c >> 8) & 0xff) / 255.0;
-    m[6] = ((c >> 16) & 0xff) / 255.0;
-    m[7] = ((c >> 24) & 0xff) / 255.0;
-    m[8] = t->f8;
-    m[9] = t->fc;
-    m[10] = t->f14;
-    m[11] = t->f10;
-    m[0] = 0.0f;
-    m[1] = 0.0f;
-    m[2] = 0.0f;
-    m[3] = 1.0f;
-    FUN_00692d10(0x43, (i32)(zero != 0 ? &m[0] : &m[4]));
-    FUN_00692d10(0x44, (i32)&m[8]);
+    i32 packed = (i32)t->color;
+    NUVEC4 colour;
+    NUVEC4 params;
+    colour.x = (f32)((f32)(packed & 255) / 255.0);
+    colour.y = (f32)((f32)((packed >> 8) & 255) / 255.0);
+    colour.z = (f32)((f32)((packed >> 16) & 255) / 255.0);
+    colour.w = (f32)((f32)((packed >> 24) & 255) / 255.0);
+    params.x = t->f8;
+    params.y = t->fc;
+    params.z = t->f14;
+    params.w = t->f10;
+    NUVEC4 black = {0.0f, 0.0f, 0.0f, 1.0f};
+    FUN_00692d10(0x43, (i32)(zero != 0 ? &black.x : &colour.x));
+    FUN_00692d10(0x44, (i32)&params.x);
   } else {
-    m[8] = 0.0f;
-    m[9] = 0.0f;
-    m[10] = 0.0f;
-    m[11] = 0.0f;
-    FUN_00692d10(0x44, (i32)&m[8]);
+    NUVEC4 params = {0.0f, 0.0f, 0.0f, 0.0f};
+    FUN_00692d10(0x44, (i32)&params.x);
   }
 }
 

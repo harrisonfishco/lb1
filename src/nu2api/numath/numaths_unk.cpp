@@ -375,47 +375,64 @@ void NuVecAdd(NUVEC *dst, const NUVEC *a, const NUVEC *b);
 
 f32 NuVecDistSqr(NUVEC *v0, NUVEC *v1, NUVEC *delta);
 
-// STUB: LEGOBATMAN 0x00691210
+// Inline copies of NuFdiv (nuinline_unk.h, which clashes with this file),
+// NuVecScale, NuVecDot and NuVecAdd (nuvec_unk.cpp) for the function below,
+// which has them inlined.
+static inline f32 NuFdivInline(f32 a, f32 b) {
+  if (a == 0.0f || b == 0.0f)
+    return 0.0f;
+  return a / b;
+}
+
+static inline void NuVecScaleInline(NUVEC *out, NUVEC *v, f32 s) {
+  out->x = v->x * s;
+  out->y = v->y * s;
+  out->z = v->z * s;
+}
+
+static inline f32 NuVecDotInline(NUVEC *a, NUVEC *b) {
+  return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+static inline void NuVecAddInline(NUVEC *out, NUVEC *a, NUVEC *b) {
+  out->x = a->x + b->x;
+  out->y = a->y + b->y;
+  out->z = a->z + b->z;
+}
+
+// FUNCTION: LEGOBATMAN 0x00691210
 f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
                               NUVEC *closest) {
-  f32 length;
-  f32 projection;
-  f32 distance;
-  NUVEC direction;
-  NUVEC relative;
-  NuVecSub(&direction, end, start);
-  length = NuFsqrt(direction.y * direction.y + direction.x * direction.x +
-                   direction.z * direction.z);
-  if (length != 0.0f) {
-    length = 1.0f / length;
-  }
-  {
-    f32 s = length;
-    f32 x = direction.x;
-    direction.x = x * s;
-    direction.y *= s;
-    direction.z *= s;
-  }
-  NuVecSub(&relative, point, start);
-  projection = relative.x * direction.x + relative.y * direction.y +
-               relative.z * direction.z;
-  if (projection <= 0.0f) {
-    direction = *start;
-  } else if (projection >= length) {
-    direction = *end;
+  NUVEC s_to_e;
+  f32 len;
+  NUVEC pnt_to_s;
+  f32 dot;
+  f32 dist;
+
+  NuVecSub(&s_to_e, end, start);
+  len = NuVecMag(&s_to_e);
+
+  NuVecScaleInline(&s_to_e, &s_to_e, NuFdivInline(1.0f, len));
+
+  NuVecSub(&pnt_to_s, point, start);
+  dot = NuVecDotInline(&s_to_e, &pnt_to_s);
+
+  if (dot <= 0.0f) {
+    s_to_e = *start;
+  } else if (dot >= len) {
+    s_to_e = *end;
   } else {
-    direction.x *= projection;
-    direction.y *= projection;
-    direction.z *= projection;
-    direction.x += start->x;
-    direction.y += start->y;
-    direction.z += start->z;
+    NuVecScaleInline(&s_to_e, &s_to_e, dot);
+    NuVecAddInline(&s_to_e, &s_to_e, start);
   }
-  distance = NuVecDistSqr(&direction, point, &relative);
+
+  dist = NuVecDistSqr(&s_to_e, point, &pnt_to_s);
+
   if (closest != NULL) {
-    *closest = direction;
+    *closest = s_to_e;
   }
-  return distance;
+
+  return dist;
 }
 
 // from saga-pc nu2api/numath_includes.cpp

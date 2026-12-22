@@ -212,7 +212,7 @@ i32 FUN_00531ff0(void) {
   return result;
 }
 
-i32 FUN_00532160(u32 *out);
+static i32 FUN_00532160(u32 *out);
 i32 FUN_00532210(u32 *out);
 
 typedef void *(__stdcall *Unk532160CreateDCFn)(const char *, void *, void *,
@@ -230,7 +230,7 @@ struct Unk532160Buf {
 };
 
 // STUB: LEGOBATMAN 0x00532160
-i32 FUN_00532160(u32 *out) {
+static i32 FUN_00532160(u32 *out) {
   Unk532160Buf b;
   i32 zero = 0;
   b.in[0] = 0x10;

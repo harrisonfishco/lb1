@@ -70,36 +70,43 @@ struct Unk_0063dda0Obj {
   void Activate(i32 value);
 };
 
+struct LightVec4 {
+  f32 x, y, z, w;
+  void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
+    x = new_x;
+    y = new_y;
+    z = new_z;
+    w = new_w;
+  }
+};
 struct Light63dba0 {
   char pad0[0x10];
-  f32 pos[4];
-  f32 dir[4];
+  LightVec4 light_position;   // 0x10
+  LightVec4 light_direction4; // 0x20
   char pad30[0xe0 - 0x30];
-  void SetLookAt(f32 *a, f32 *b, i32 c);
+  NUMTX view; // 0xe0
+  void SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up);
 };
-void NuMtxLookAtD3D(void *m, f32 *from, f32 *to, i32 c);
+void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up);
 
-// STUB: LEGOBATMAN 0x0063dba0
-void Light63dba0::SetLookAt(f32 *a, f32 *b, i32 c) {
-  nuvec_s d;
-  d.y = b[1] - a[1];
-  d.z = b[2] - a[2];
-  d.x = b[0] - a[0];
-  dir[0] = d.x;
-  dir[1] = d.y;
-  dir[2] = d.z;
-  dir[3] = 0.0f;
-  NuVecNorm((nuvec_s *)dir, (nuvec_s *)dir);
-  nuvec_s p;
-  p.y = a[1];
-  p.z = a[2];
-  dir[3] = 1.0f;
-  p.x = a[0];
-  pos[0] = p.x;
-  pos[1] = p.y;
-  pos[2] = p.z;
-  pos[3] = 1.0f;
-  NuMtxLookAtD3D((char *)this + 0xe0, a, b, c);
+static void LightingLookAtD3D(NUMTX *view, NUVEC *eye, NUVEC *target,
+                              NUVEC *up) {
+  NuMtxLookAtD3D(view, eye, target, up);
+}
+
+static void NormaliseLightVec4(LightVec4 &destination, LightVec4 &source) {
+  NuVecNorm((nuvec_s *)&destination, (nuvec_s *)&source);
+  destination.w = 1.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x0063dba0
+void Light63dba0::SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
+  light_direction4.SetXYZW(target->x - eye->x, target->y - eye->y,
+                           target->z - eye->z, 0.0f);
+  NormaliseLightVec4(light_direction4, light_direction4);
+  light_position.SetXYZW(eye->x, eye->y, eye->z, 1.0f);
+  light_position.w = 1.0f;
+  LightingLookAtD3D(&view, eye, target, up);
 }
 
 struct Unk63dc90Obj {
@@ -1060,7 +1067,7 @@ void SetShadowLight(void) {
                                  : SHADOW_WORLD->shadow_editor->distance20);
   SHADOW_LIGHT->SetParam(20, SHADOW_WORLD->shadow_editor->distance20);
   ((Light63dba0 *)PCShadowCurrentLight)
-      ->SetLookAt((f32 *)&eye, (f32 *)&center, (i32)&g_unk0096592c);
+      ->SetLookAt((NUVEC *)&eye, (NUVEC *)&center, (NUVEC *)&g_unk0096592c);
   ((Unk736ba0 *)PCShadowCurrentLight)->FUN_00736ba0(camera, splits, 2);
 }
 
@@ -1707,15 +1714,6 @@ void LightingWorldFreeBuf(LightingWorld_s *w) {
   }
 }
 
-struct SnakeBitsView {
-  f32 pos[3];
-  i32 pad0c;
-  i32 ang0;
-  i32 ang1;
-  char pad18[0x108 - 0x18];
-  f32 scale;
-  u16 count;
-};
 // GLOBAL: LEGOBATMAN 0x00966530
 extern f32 g_unk00966530;
 i32 NuAngAdd(i32 a, i32 b);
@@ -1723,42 +1721,6 @@ void FUN_006921e0(NUMTX *m, i32 *a);
 void NuMtxPreScale(NUMTX *m, NUVEC *s);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, NUMTX *mtx);
-
-// STUB: LEGOBATMAN 0x00641da0
-#define SBP ((SnakeBitsView *)w->p15f0)
-void FUN_00641da0(LightingWorld_s *w) {
-  static const f32 g_unitScale = 1.0f;
-  if (w != 0 && w->p15f0 != 0) {
-    for (i32 i = 0; i < SBP->count; i++) {
-      w->f152c = SBP->scale;
-      i32 ang[3];
-      NUMTX m;
-      ang[1] = NuAngAdd(*(i32 *)((u8 *)SBP + i * 0x18 + 0x10), 0x8000);
-      ang[0] = *(i32 *)((u8 *)SBP + i * 0x18 + 0x14);
-      FUN_006921e0(&m, ang);
-      if (SBP->scale != g_unitScale) {
-        NUVEC s;
-        s.x = s.y = s.z = SBP->scale;
-        NuMtxPreScale(&m, &s);
-      }
-      m.m30 = *(f32 *)((u8 *)SBP + i * 0x18) + m.m30;
-      m.m31 =
-          (SBP->scale * g_unk00966530 + *(f32 *)((u8 *)SBP + i * 0x18 + 4)) +
-          m.m31;
-      m.m32 = *(f32 *)((u8 *)SBP + i * 0x18 + 8) + m.m32;
-      i32 j;
-      if (i == SBP->count - 1) {
-        j = 2;
-      } else {
-        j = i % 2;
-      }
-      if (NuSpecialExistsFn(&snake_hspecials[j])) {
-        NuSpecialDrawAt(&snake_hspecials[j], &m);
-      }
-    }
-  }
-}
-#undef SBP
 
 struct SnakeSegment_s {
   NUVEC position;
@@ -1776,9 +1738,55 @@ struct SnakeBody_s {
 
 struct SnakeObject_s {
   u8 pad0[0x530];
-  u8 lighting_packet[0x15f0 - 0x530]; // 0x530
-  SnakeBody_s *snake_body;            // 0x15f0
+  u8 lighting_packet[0x152c - 0x530]; // 0x530
+  f32 collision_scale;                // 0x152c
+  u8 pad1530[0x15f0 - 0x1530];
+  SnakeBody_s *snake_body; // 0x15f0
 };
+
+static __forceinline void SnakeMtxSetRotationXY(NUMTX *m, i32 pitch, i32 yaw) {
+  i32 ang[3];
+  ang[0] = pitch;
+  ang[1] = yaw;
+  FUN_006921e0(m, ang);
+}
+
+// FUNCTION: LEGOBATMAN 0x00641da0
+void FUN_00641da0(SnakeObject_s *object) {
+  i32 segment_index;
+  i32 special_index;
+  NUVEC scale;
+  NUMTX matrix;
+  if (object == NULL || object->snake_body == NULL) {
+    return;
+  }
+  for (segment_index = 0; segment_index < object->snake_body->segment_count;
+       ++segment_index) {
+    object->collision_scale = object->snake_body->scale;
+    SnakeMtxSetRotationXY(
+        &matrix, object->snake_body->segments[segment_index].pitch,
+        NuAngAdd(object->snake_body->segments[segment_index].yaw, 0x8000));
+    if (object->snake_body->scale != 1.0f) {
+      scale.z = object->snake_body->scale;
+      scale.y = scale.z;
+      scale.x = scale.y;
+      NuMtxPreScale(&matrix, &scale);
+    }
+    matrix.m30 =
+        object->snake_body->segments[segment_index].position.x + matrix.m30;
+    matrix.m31 = object->snake_body->scale * g_unk00966530 +
+                 object->snake_body->segments[segment_index].position.y +
+                 matrix.m31;
+    matrix.m32 =
+        object->snake_body->segments[segment_index].position.z + matrix.m32;
+    special_index = segment_index == object->snake_body->segment_count - 1
+                        ? 2
+                        : segment_index % 2;
+    if (NuSpecialExistsFn(&snake_hspecials[special_index])) {
+      NuSpecialDrawAt(&snake_hspecials[special_index], &matrix);
+    }
+  }
+}
 
 struct PART_s;
 
@@ -1818,13 +1826,6 @@ extern SnakeAddPart_s Default_ADDPART;
 extern f32 g_unk00a95fe0;
 // GLOBAL: LEGOBATMAN 0x00966534
 extern f32 g_unk00966534;
-
-static __forceinline void SnakeMtxSetRotationXY(NUMTX *m, i32 pitch, i32 yaw) {
-  i32 ang[3];
-  ang[0] = pitch;
-  ang[1] = yaw;
-  FUN_006921e0(m, ang);
-}
 
 // from saga-pc legoapi/snake.cpp BlowUpSnakeBody
 // FUNCTION: LEGOBATMAN 0x00641f00

@@ -1474,35 +1474,42 @@ i32 NuMusic::CueTrack(u32 class_mask) {
   return -3;
 }
 
-// STUB: LEGOBATMAN 0x00538810
+// FUNCTION: LEGOBATMAN 0x00538810
 i32 NuMusic::PlayTrackI(u32 class_mask, u32 prepare_only) {
-  Track *track;
-  Voice *voice;
-  if (this == NULL)
+  if (this == NULL) {
     return -1;
-  if (the_music_player == NULL)
-    return -1;
-  if (album == NULL)
-    return -2;
-  track = album->GetTrack(class_mask);
-  if (track == NULL || track->file_indexes[track_index] == -1)
-    return -3;
-  u32 clazz = track->clazz;
-  if (clazz != 0x10) {
-    if (FindVoiceByClassAndStatus(0x10, NUMUSIC_VOICE_PLAYPENDING) != NULL ||
-        FindVoiceByClassAndStatus(0x10, NUMUSIC_VOICE_PLAYING) != NULL)
-      return CueTrack(class_mask);
   }
-  voice = FindVoiceByTrack(track);
-  if (voice != NULL)
+  if (the_music_player == NULL) {
+    return -1;
+  }
+  if (album == NULL) {
+    return -2;
+  }
+  Track *track = album->GetTrack(class_mask);
+  if (track == NULL || track->file_indexes[track_index] == -1) {
+    return -3;
+  }
+  if (track->clazz != 0x10) {
+    if (FindVoiceByClassAndStatus(0x10, NUMUSIC_VOICE_PLAYPENDING) != NULL) {
+      return CueTrack(class_mask);
+    }
+    if (FindVoiceByClassAndStatus(0x10, NUMUSIC_VOICE_PLAYING) != NULL) {
+      return CueTrack(class_mask);
+    }
+  }
+  Voice *voice = FindVoiceByTrack(track);
+  if (voice != NULL) {
     return voice->Play();
-  if (clazz == 8) {
-    voice = FindVoiceByClass(clazz);
+  }
+  if (track->clazz == 8) {
+    voice = FindVoiceByClass(8);
     if (voice != NULL) {
-      if (voice->status == NUMUSIC_VOICE_IDLE ||
-          voice->status == NUMUSIC_VOICE_PAUSED) {
-        if (voice->Load(track, track_index) != 0)
-          return voice->Play();
+      if (voice->status != NUMUSIC_VOICE_IDLE &&
+          voice->status != NUMUSIC_VOICE_PAUSED) {
+        return -5;
+      }
+      if (voice->Load(track, track_index) != 0) {
+        return voice->Play();
       }
       return -5;
     }

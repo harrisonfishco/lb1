@@ -796,6 +796,11 @@ public:
   void ProcessDirective(ShaderCompilerBufferAllocator *input, i32 *cursor);
   void ParseDeclaration(ShaderCompilerBufferAllocator *input, i32 *cursor);
   u32 ParseExpression(ShaderCompilerBufferAllocator *input, i32 *cursor);
+  bool ReadLine(const ShaderCompilerBufferAllocator *text, i32 *position,
+                ShaderCompilerBufferAllocator *line);
+  void AppendTextLine(const ShaderCompilerBufferAllocator &line) {
+    alloc124.AppendBytes(line.data, line.length);
+  }
   void LoadSourceLines(ShaderCompilerBufferAllocator *input, i32 offset);
   ShaderParserNode *Parse(ShaderCompilerBufferAllocator *input, i32 offset,
                           u8 emit, VirtualStackAllocator *memory);
@@ -1414,14 +1419,13 @@ void ShaderCompilerParser::FlushText() {
   }
 }
 
-static __forceinline bool
-ShaderReadLine(const ShaderCompilerBufferAllocator *text, i32 *position,
-               ShaderCompilerBufferAllocator *line) {
+bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text,
+                                    i32 *position,
+                                    ShaderCompilerBufferAllocator *line) {
   if (*position >= text->length) {
     return false;
   }
-  const char *c = text->data;
-  c += *position;
+  const char *c = text->data + *position;
   const char *end = text->data + text->length;
   i32 count = 0;
   while (c < end) {
@@ -1436,8 +1440,8 @@ ShaderReadLine(const ShaderCompilerBufferAllocator *text, i32 *position,
   return true;
 }
 
-static __forceinline bool
-LineIsDirective(const ShaderCompilerBufferAllocator *line, i32 *position) {
+static bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line,
+                                  i32 *position) {
   for (i32 i = 0; i < line->length; ++i) {
     u8 c = line->data[i];
     if (c != ' ' && c != '\t') {
@@ -1458,13 +1462,13 @@ void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input,
   char line_memory[0x220];
   VirtualStackAllocator memory(line_memory, sizeof(line_memory));
   ShaderCompilerBufferAllocator line(memory, 0x200);
-  while (ShaderReadLine(input, &offset, &line)) {
+  while (ReadLine(input, &offset, &line)) {
     i32 cursor = 0;
-    if (LineIsDirective(&line, &cursor)) {
+    if (ShaderLineIsDirective(&line, &cursor)) {
       ++cursor;
       ProcessDirective(&line, &cursor);
     } else if (emit_text != 0) {
-      alloc124.AppendBytes(line.data, line.length);
+      AppendTextLine(line);
     }
     line.length = 0;
   }

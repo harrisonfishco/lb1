@@ -32,49 +32,30 @@ extern char g_savePath2[];
 extern void PcCreateUserFolder(char *path);
 extern void _NuFileCreateDir(char *path);
 
-// STUB: LEGOBATMAN 0x0067af40
-void FUN_0067af40(i32 unused) {
-  char *p;
-  int i;
-  char c;
+// FUNCTION: LEGOBATMAN 0x0067af40
+void FUN_0067af40(i32 slot) {
+  i32 i;
   PcCreateUserFolder(g_savePath1);
-  p = g_savePath1;
-  p = (char *)((unsigned)p + 0xffffffffu);
-  do {
-    c = p[1];
-    p++;
-  } while (c);
-  memcpy(p, "Saved Games", 12);
+  strcat(g_savePath1, "Saved Games");
   i = 0;
   do {
-    c = g_savePath1[i];
-    g_savePath2[i] = c;
-    i++;
-  } while (c);
+    g_savePath2[i] = g_savePath1[i];
+  } while (g_savePath1[i++] != 0);
   _NuFileCreateDir(g_savePath2);
 }
 
 extern char g_savePath3[];
 extern char g_saveGameName[];
 
-// STUB: LEGOBATMAN 0x0067afa0
+// FUNCTION: LEGOBATMAN 0x0067afa0
 char *FUN_0067afa0(i32 slot) {
-  char *p;
-  int i;
-  char c;
+  i32 i;
   PcCreateUserFolder(g_savePath1);
-  p = g_savePath1 - 1;
-  do {
-    c = p[1];
-    p++;
-  } while (c);
-  memcpy(p, "Saved Games", 12);
+  strcat(g_savePath1, "Saved Games");
   i = 0;
   do {
-    c = g_savePath1[i];
-    g_savePath3[i] = c;
-    i++;
-  } while (c);
+    g_savePath3[i] = g_savePath1[i];
+  } while (g_savePath1[i++] != 0);
   strcat(g_savePath3, "\\");
   sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094d3ac);
   strcat(g_savePath3, g_saveGameName);

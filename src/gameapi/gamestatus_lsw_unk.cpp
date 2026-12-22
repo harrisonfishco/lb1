@@ -422,20 +422,23 @@ void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
 i32 FUN_0073c990(f32 v);
 void NuPadSetMotors(void *pad, i32 a, i32 b);
 
-// STUB: LEGOBATMAN 0x0064cf80
+// FUNCTION: LEGOBATMAN 0x0064cf80
 void Unk_UpdateAllRumble() {
-  i32 i;
-  for (i = 0; i < 2; i++) {
-    RumbleSlot64cf80 *r = &g_unk00ad18d8[i];
-    UpdateRumble((RUMBLE_PACKET_RESOURCE *)r);
-    if (Game_OptionsSave[i] && g_unk00ad1958[i]) {
-      i32 v = (r->f1 > 0.0f) ? (i32)(r->f1 * r->f0 * 255.0 / r->f2) : 0;
-      if (!(r->f3 > 0.0f) && r->b <= 0)
-        NuPadSetMotors(g_unk00a96388[i].pad, 0, v);
-      else
-        NuPadSetMotors(g_unk00a96388[i].pad, 1, v);
+  RumbleSlot64cf80 *packet = g_unk00ad18d8;
+  i32 player;
+  for (player = 0; player < 2; ++player, ++packet) {
+    i32 motor1;
+    UpdateRumble((RUMBLE_PACKET_RESOURCE *)packet);
+    if (Game_OptionsSave[player] != 0 && g_unk00ad1958[player] != 0) {
+      if (packet->f1 > 0.0f) {
+        motor1 = (i32)((packet->f0 * packet->f1) * 255.0f / packet->f2);
+      } else {
+        motor1 = 0;
+      }
+      NuPadSetMotors(g_unk00a96388[player].pad,
+                     packet->f3 > 0.0f || packet->b > 0, motor1);
     } else {
-      NuPadSetMotors(g_unk00a96388[i].pad, 0, 0);
+      NuPadSetMotors(g_unk00a96388[player].pad, 0, 0);
     }
   }
 }

@@ -100,14 +100,12 @@ struct __declspec(align(16)) AiVecXZ {
   f32 x, y, z;
 };
 
-// STUB: LEGOBATMAN 0x006a15c0
+// FUNCTION: LEGOBATMAN 0x006a15c0
 f32 Unk_VecDist_006a15c0(f32 *a, f32 *b) {
   AiVecXZ d;
-  d.x = a[0] - b[0];
-  d.y = a[1] - b[1];
-  d.z = a[2] - b[2];
-  f32 sq = d.x * d.x + d.y * d.y + d.z * d.z;
-  return NuFsqrt(sq);
+  NuVecSubInline(&d.x, a, b);
+  f32 squared = NuVecMagSqrInline(&d.x);
+  return NuFsqrt(squared);
 }
 
 // FUNCTION: LEGOBATMAN 0x006a1620

@@ -492,22 +492,19 @@ struct Unk00697fb0List {
   void FUN_00697fb0(Unk_00699f20 *out);
 };
 
-// STUB: LEGOBATMAN 0x00697fb0
+// FUNCTION: LEGOBATMAN 0x00697fb0
 void Unk00697fb0List::FUN_00697fb0(Unk_00699f20 *out) {
-  Unk00697fb0Entry **it = items;
-  Unk00697fb0Entry **end = it + count;
-  for (; it != end; it++) {
-    Unk00697fb0Entry *e = *it;
-    if (e->enabled) {
-      const char *v = e->value;
-      if (v == 0) {
-        v = g_str00851479;
-      }
-      out->FUN_00699f20(g_str0086fb18);
-      out->FUN_00699f20(e->name);
-      out->FUN_00699f20(g_str00859b14);
-      out->FUN_00699f20(v);
-      out->FUN_00699f20(g_str0086fb14);
+  Unk00697fb0Entry **cursor = items;
+  Unk00697fb0Entry **end = items + count;
+  for (; cursor != end; ++cursor) {
+    Unk00697fb0Entry *definition = *cursor;
+    if (definition->enabled != 0) {
+      const char *value = definition->value != NULL ? definition->value : "";
+      out->FUN_00699f20("#define ");
+      out->FUN_00699f20(definition->name);
+      out->FUN_00699f20(" ");
+      out->FUN_00699f20(value);
+      out->FUN_00699f20("\r\n");
     }
   }
 }

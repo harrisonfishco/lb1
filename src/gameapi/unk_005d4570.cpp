@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
 #include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x005d4570
@@ -422,9 +423,9 @@ void FUN_005d5360(f32 elapsed) {
   if (g_unk00960d94 == 0 || CUTSTOPGAME != 0 || MiniCutCam == 1 ||
       MiniCutCam == 2 || MiniCutCam == 3 || g_unk00ab0898 != 0 ||
       BonusArea != 0 ||
-      (world->area != NULL && (*(u32 *)((char *)world->area + 0x7c) & 0x104)) ||
+      (world->area != NULL && (world->area->flags & 0x104) != 0) ||
       GetMenuID() != -1 || g_unk00a97d70 != 0.0f ||
-      (world->area != NULL && (*((u8 *)world->area + 0x7c) & 0x40) &&
+      (world->area != NULL && (world->area->flags & 0x40) != 0 &&
        g_unk00acb6c4 != NULL && g_unk00acb6c4() != 0)) {
     available = 0;
   }
@@ -440,12 +441,17 @@ void FUN_005d5360(f32 elapsed) {
     if (hintsys.active_hint != hint && hint->cooldown > 0.0f) {
       hint->cooldown -= elapsed;
     }
-    if (available && hintsys.active_hint == NULL && hint->unknown_15[1] == 0 &&
-        hint->update_fn != NULL && hint->update_fn(hint) != 0 &&
-        !(hint->cooldown > 0.0f) && hint->unknown_15[1] != 1 &&
-        (!(world->current_level->flags & 0x1000000) || (hint->flags & 4))) {
-      FUN_005d51e0((Unk5d51e0Hint *)hint, 0, 0);
+    if (!available || hintsys.active_hint != NULL || hint->unknown_15[1] != 0 ||
+        hint->update_fn == NULL) {
+      continue;
     }
+    if (hint->update_fn(hint) == 0 || hint->cooldown > 0.0f ||
+        hint->unknown_15[1] == 1 ||
+        ((world->current_level->flags & 0x1000000) != 0 &&
+         (hint->flags & 4) == 0)) {
+      continue;
+    }
+    FUN_005d51e0((Unk5d51e0Hint *)hint, 0, 0);
   }
 
   target = g_unk00aca890 > 0.0f

@@ -341,7 +341,8 @@ struct ArcThreshold {
 extern ArcThreshold g_unk0093f4f4[];
 extern signed char g_unk0093f550;
 extern ArcPlayer *Player[2];
-extern f32 g_unk00966914;
+// GLOBAL: LEGOBATMAN 0x00966914
+static f32 g_unk00966914 = 1.0f;
 
 extern u32 g_unk00aca448[];
 void PlaySfx(char *name, nuvec_s *position);
@@ -373,51 +374,45 @@ void Arcade_PadLight(i32 p) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00648850
-void FUN_00648850(i32 p, i32 *out, i32 value) {
-  i32 p2;
-  i32 *out_local2 = out;
-  i32 p22 = p;
-  ArcPlayer *value22;
-  i32 *out_local = out_local2;
-  i32 value_local2;
-  i32 value_local = value_local2;
-  value_local2 = value;
-  p2 = p22;
-  if (!(((p2 == 0 || p2 == 1) && (g_unk0093f4f4[g_unk0093f550].flags & 4)))) {
-  } else {
-    if (Players_BothActive()) {
-      if (Player[p2] && Player[p2]->b88 &&
-          Player[p2]->b88->count >= g_unk0093f4f4[g_unk0093f550].threshold) {
-        ArcPlayer *temp5;
-        ArcPlayer *temp7;
-        ArcPlayer *value29;
-        Arcade_AwardPoint(p2, 0, 0);
-        value22 = Player[0];
-        if (*Player && value22->b88) {
-          ArcPlayerB88 *temp3;
-          temp3 = value22->b88;
-
-          temp3->count = 0;
-        }
-        temp5 = Player[1];
-        value29 = temp5;
-        if (value29 && value29->b88) {
-          value29->b88->count = 0;
-        }
-        temp7 = Player[p2 == 0];
-        if (temp7 && Player[p2 == 0]->b88) {
-          ArcPlayerB88 *temp10;
-
-          temp10 = (Player[p2 == 0]->b88);
-          temp10->f4 = 1.5f;
-        }
-      }
-    } else {
-      i32 v = value;
-      g_unk00966914 = 1.25f;
-      *out_local = value_local;
+// FUNCTION: LEGOBATMAN 0x00648850
+void FUN_00648850(i32 player_index, u32 *score, u32 previous_score) {
+  ArcPlayer *object;
+  ArcPlayerB88 *packet;
+  i32 other;
+  if ((player_index != 0 && player_index != 1) ||
+      (g_unk0093f4f4[g_unk0093f550].flags & 4) == 0) {
+    return;
+  }
+  if (Players_BothActive()) {
+    object = Player[player_index];
+    if (object == NULL || object->b88 == NULL) {
+      return;
     }
+    packet = object->b88;
+    if (packet->count < g_unk0093f4f4[g_unk0093f550].threshold) {
+      return;
+    }
+    Arcade_AwardPoint(player_index, 0, 0);
+    object = Player[0];
+    if (object != NULL && object->b88 != NULL) {
+      object->b88->count = 0;
+    }
+    object = Player[1];
+    if (object != NULL && object->b88 != NULL) {
+      object->b88->count = 0;
+    }
+    if (player_index == 0) {
+      other = 1;
+    } else {
+      other = 0;
+    }
+    object = Player[other];
+    if (object != NULL && object->b88 != NULL) {
+      object->b88->f4 = 1.5f;
+    }
+  } else {
+    *score = previous_score;
+    g_unk00966914 = 1.25f;
   }
 }
 

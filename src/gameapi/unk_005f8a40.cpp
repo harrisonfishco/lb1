@@ -75,38 +75,20 @@ struct Ent005f8b30 {
 };
 extern Ent005f8b30 g_unk009623cc[];
 
-// STUB: LEGOBATMAN 0x005f8b30
+// FUNCTION: LEGOBATMAN 0x005f8b30
 void FUN_005f8b30() {
-  u32 a = 0;
-  u32 b = 0;
-  i32 i;
+  u32 i;
   LAYER_HOVERIGNORE = 0x10;
-  g_unkaca1e8 = a;
-  g_unkaca1ec = b;
-  for (i = 0; i < 32; i += 4) {
+  g_unkaca1e8 = 0;
+  g_unkaca1ec = 0;
+  for (i = 0; i < 32; ++i) {
+    i32 surface_bit = 1 << i;
     if (g_unk009623cc[i].flags & 4) {
-      a |= 1 << i;
+      g_unkaca1e8 |= surface_bit;
     } else {
-      b |= 1 << i;
-    }
-    if (g_unk009623cc[(i + 1)].flags & 4) {
-      a |= 1 << (i + 1);
-    } else {
-      b |= 1 << (i + 1);
-    }
-    if (g_unk009623cc[(i + 2)].flags & 4) {
-      a |= 1 << (i + 2);
-    } else {
-      b |= 1 << (i + 2);
-    }
-    if (g_unk009623cc[(i + 3)].flags & 4) {
-      a |= 1 << (i + 3);
-    } else {
-      b |= 1 << (i + 3);
+      g_unkaca1ec |= surface_bit;
     }
   }
-  g_unkaca1ec = b;
-  g_unkaca1e8 = a;
 }
 
 struct GameObject_s;
@@ -406,23 +388,22 @@ void FUN_005f9090(Unk5f9090View *o, i32 flag) {
 
 extern f32 FRAMETIME;
 
-// STUB: LEGOBATMAN 0x005f9110
-void FUN_005f9110(nuvec_s *a, nuvec_s *b, nuvec_s *out, i32 mode) {
-  f32 ny = -b->y;
-  f32 nx = -b->x;
-  f32 nz = -b->z;
-  f32 t = a->y * ny + a->x * nx + a->z * nz;
+// FUNCTION: LEGOBATMAN 0x005f9110
+void FUN_005f9110(nuvec_s *normal, nuvec_s *movement, nuvec_s *result,
+                  i32 mode) {
+  f32 correction;
+  correction = (-movement->x * normal->x) + (-movement->y * normal->y) +
+               (-movement->z * normal->z);
   if (mode == 2) {
-    t = FRAMETIME * 0.015 + t;
+    correction = correction + FRAMETIME * (f64)0.015f;
   } else if (mode == 1) {
-    t = t - FRAMETIME * 0.006;
+    correction = correction - FRAMETIME * (f64)0.006f;
   } else if (mode == 3) {
-    t = t - FRAMETIME * 0.05;
+    correction = correction - FRAMETIME * (f64)0.05f;
   }
-  f32 s = t;
-  out->x = a->x * s + b->x;
-  out->y = a->y * s + b->y;
-  out->z = a->z * s + b->z;
+  result->x = movement->x + normal->x * correction;
+  result->y = movement->y + normal->y * correction;
+  result->z = movement->z + normal->z * correction;
 }
 
 // FUNCTION: LEGOBATMAN 0x005f91b0

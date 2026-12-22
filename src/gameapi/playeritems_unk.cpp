@@ -5020,12 +5020,34 @@ void FUN_00636890(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00636930
-static void FUN_00636930(Unk636d00Obj *world, i32 play_nearby,
-                         Unk636930Item *pickup, i32 count) {
+struct Unk636930Counter {
+  u8 pad0[0x51b];
+  u8 processed_flags; // 0x51b
+};
+struct Unk636930Type {
+  u8 pad0[0xf];
+  u8 disabled; // 0x0f
+  u8 pad10[0x24 - 0x10];
+  void (*update_fn)(Unk636d00Obj *, Unk636930Item *); // 0x24
+};
+
+// FUNCTION: LEGOBATMAN 0x00636930
+static void FUN_00636930(Unk636d00Obj *world, Unk636930Item *pickup, i32 count,
+                         i32 play_nearby) {
   i32 detectors;
+  i32 index;
+  i32 eligible;
+  i32 complete;
   f32 nearest_distance;
   nuvec_s *nearest;
+  GIZMOPICKUPTYPE_s *type;
+  SC_COUNTER *counter;
+  SC_PICKUP *counter_pickup;
+  Unk636930Gizmo *gizmo;
+  i32 effect_flags;
+  nuvec_s position;
+  f32 distance;
+  f32 timer;
   if (pickup == NULL || Missions_PickupsOff(MissionSys)) {
     return;
   }
@@ -5033,7 +5055,7 @@ static void FUN_00636930(Unk636d00Obj *world, i32 play_nearby,
   nearest = NULL;
   detectors = 0;
   if (play_nearby && g_unk00a97d70 == 0.0f &&
-      NuFmod(g_unk00a96028, 0.2f) < 0.1f) {
+      NuFmod(g_unk00a96028, 0.2f) < (f64)0.1f) {
     if (Cheats_CheckFlags(0x200)) {
       detectors = 1;
     }
@@ -5042,33 +5064,31 @@ static void FUN_00636930(Unk636d00Obj *world, i32 play_nearby,
     }
   }
   Counter_ClearFlag_00652b90((Owner00652b90 *)world);
-  for (i32 index = 0; index < count; ++index, ++pickup) {
+  for (index = 0; index < count; ++index, ++pickup) {
     if (!(pickup->flags & 1)) {
       continue;
     }
-    pickup->rotation = (u16)(i32)(FRAMETIME * 16384.0 + pickup->rotation);
+    pickup->rotation += FRAMETIME * 16384.0;
     pickup->flags |= 0x20;
-    GIZMOPICKUPTYPE_s *type =
-        &GizmoPickupSys->types[(pickup->flags & 0x40) &&
-                                       GizmoPickupSys->alternate_type != -1
-                                   ? GizmoPickupSys->alternate_type
-                               : (pickup->flags & 0x100) &&
-                                       GizmoPickupSys->other_type != -1
-                                   ? GizmoPickupSys->other_type
-                                   : pickup->type_index];
-    if (!(pickup->flags & 8) && type->pad_0xf[0] == 0) {
-      i32 effect_flags = type->flags;
+    if ((pickup->flags & 0x40) && GizmoPickupSys->alternate_type != -1) {
+      type = &GizmoPickupSys->types[GizmoPickupSys->alternate_type];
+    } else if ((pickup->flags & 0x100) && GizmoPickupSys->other_type != -1) {
+      type = &GizmoPickupSys->types[GizmoPickupSys->other_type];
+    } else {
+      type = &GizmoPickupSys->types[pickup->type_index];
+    }
+    if (!(pickup->flags & 8) && ((Unk636930Type *)type)->disabled == 0) {
+      effect_flags = type->flags;
       if (effect_flags & 0x2c) {
-        i32 eligible = 1;
-        SC_PICKUP *counter_pickup;
-        SC_COUNTER *counter = SuperCounter_FindFromNameAndLevel(
+        eligible = 1;
+        counter = SuperCounter_FindFromNameAndLevel(
             pickup->name, (SC_WORLD2 *)world, &counter_pickup);
         if (counter != NULL) {
-          i32 complete = 0;
+          complete = 0;
           if ((!(pickup->flags & 2) || !(pickup->flags & 4)) &&
-              !(((u8 *)counter)[0x51b] & 1) &&
+              !(((Unk636930Counter *)counter)->processed_flags & 1) &&
               counter_pickup->position_gizmo != NULL) {
-            Unk636930Gizmo *gizmo = counter_pickup->position_gizmo;
+            gizmo = counter_pickup->position_gizmo;
             if (gizmo->type_id == turret_gizmotype_id) {
               if (gizmo->object[0x13a] & 0x20) {
                 complete = 1;
@@ -5086,23 +5106,23 @@ static void FUN_00636930(Unk636d00Obj *world, i32 play_nearby,
           if (complete ||
               SuperCounter_AnyCollected((SUPERCOUNTER *)counter,
                                         (WORLDINFO_s *)world) ||
-              ((((u8 *)counter)[0x51b] & 1) && (((u8 *)counter)[0x51b] & 2))) {
+              ((((Unk636930Counter *)counter)->processed_flags & 1) &&
+               (((Unk636930Counter *)counter)->processed_flags & 2))) {
             eligible = 0;
           }
-          ((u8 *)counter)[0x51b] |= 2;
+          ((Unk636930Counter *)counter)->processed_flags |= 2;
         }
         if (eligible) {
           if (((detectors & 1) && (effect_flags & 4)) ||
               ((detectors & 2) && (effect_flags & 8))) {
-            nuvec_s position;
             position.x = pickup->position.x;
             position.y = pickup->position.y + 0.2f;
             position.z = pickup->position.z;
             MiniKitDetector(&position);
           }
           if (play_nearby) {
-            f32 distance = NuVecDistSqr(&pickup->position,
-                                        (nuvec_s *)((u8 *)GameCam + 0x11c), 0);
+            distance = NuVecDistSqr(&pickup->position,
+                                    (nuvec_s *)((u8 *)GameCam + 0x11c), NULL);
             if (distance < nearest_distance) {
               nearest_distance = distance;
               nearest = &pickup->position;
@@ -5120,20 +5140,17 @@ static void FUN_00636930(Unk636d00Obj *world, i32 play_nearby,
         }
       }
       if (MiniCutCam != 2) {
-        f32 timer = pickup->timer - FRAMETIME;
+        timer = pickup->timer - FRAMETIME;
         pickup->timer = timer;
         if (timer < 0.0f) {
           pickup->flags &= ~1;
         }
       }
     }
-    if (type->pad_0xf[0] == 0 && !(pickup->flags & 8) && (pickup->flags & 2) &&
-        (pickup->flags & 4)) {
-      typedef void (*UpdateFn)(Unk636d00Obj *, Unk636930Item *);
-      UpdateFn update = *(UpdateFn *)((u8 *)type + 0x24);
-      if (update != NULL) {
-        update(world, pickup);
-      }
+    if (((Unk636930Type *)type)->disabled == 0 && !(pickup->flags & 8) &&
+        (pickup->flags & 2) && (pickup->flags & 4) &&
+        ((Unk636930Type *)type)->update_fn != NULL) {
+      ((Unk636930Type *)type)->update_fn(world, pickup);
     }
   }
   if (nearest != NULL) {
@@ -5148,8 +5165,8 @@ static void FUN_00636930(Unk636d00Obj *world, i32 play_nearby,
 // FUNCTION: LEGOBATMAN 0x00636d00
 void FUN_00636d00(Unk636d00Obj *o) {
   if (o != 0) {
-    FUN_00636930(o, 1, (Unk636930Item *)o->sys->a, o->sys->c);
-    FUN_00636930(o, 0, (Unk636930Item *)o->sys->b, 0x40);
+    FUN_00636930(o, (Unk636930Item *)o->sys->a, o->sys->c, 1);
+    FUN_00636930(o, (Unk636930Item *)o->sys->b, 0x40, 0);
   }
 }
 
@@ -5482,12 +5499,11 @@ static __forceinline f32 DecTimer(f32 *p) {
   *p -= FRAMETIME;
   return *p;
 }
-// STUB: LEGOBATMAN 0x00639900
+// FUNCTION: LEGOBATMAN 0x00639900
 void WeaponOutCode(GameObject_s *object) {
   f32 start;
   f32 end;
   f32 *time;
-  u8 *raw = (u8 *)object;
   if (g_unk00962144 != 0 || LEGOCONTEXT_WEAPONOUT == -1 ||
       object->b9db != LEGOCONTEXT_WEAPONOUT) {
     return;
@@ -5500,13 +5516,15 @@ void WeaponOutCode(GameObject_s *object) {
     object->b9db = -1;
     return;
   }
-  if ((raw[0x39] && *(i16 *)(raw + 0x3c) != object->s9d0) ||
-      (!raw[0x39] && *(i16 *)(raw + 0x3e) != object->s9d0)) {
+  if ((((u8 *)object)[0x39] && *(i16 *)((u8 *)object + 0x3c) != object->s9d0) ||
+      (!((u8 *)object)[0x39] &&
+       *(i16 *)((u8 *)object + 0x3e) != object->s9d0)) {
     object->weapon_scale = 0.0f;
     return;
   }
   start = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
-  if (DecTimer(&object->f98c) <= 0.0f) {
+  object->f98c -= FRAMETIME;
+  if (object->f98c <= 0.0f) {
     object->b9db = -1;
     if (object->weapon_scale != 0.0f) {
       return;
@@ -5516,7 +5534,8 @@ void WeaponOutCode(GameObject_s *object) {
         object->requested_anim != object->s9d0) {
       return;
     }
-    time = raw[0x39] ? (f32 *)(raw + 0x1c) : (f32 *)(raw + 8);
+    time = ((u8 *)object)[0x39] ? (f32 *)((u8 *)object + 0x1c)
+                                : (f32 *)((u8 *)object + 8);
     if (!(*time >= start)) {
       return;
     }

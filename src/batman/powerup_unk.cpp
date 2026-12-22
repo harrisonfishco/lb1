@@ -190,20 +190,20 @@ extern f32 g_unk0093e344;
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 count, i32 a,
                                  i32 b);
 
-// STUB: LEGOBATMAN 0x0048be60
-static void FUN_0048be60(i32 id, nuvec_s *pos) {
-  i32 effect = ((Unk48be60Tbl *)WORLD->p138)->ids[id * 5];
-  if (effect != -1) {
-    f32 rate;
-    if (WORLD->area != 0 && (WORLD->area->flags & 0x104) == 4) {
-      rate = g_unk0093e344 * 0.5;
-    } else {
-      rate = g_unk0093e344;
-    }
-    i32 n = ParticlesPerSecond(rate, FRAMETIME);
-    if (n > 0) {
-      AddVariableShotDebrisEffect(effect, pos, n, 0, 0);
-    }
+// FUNCTION: LEGOBATMAN 0x0048be60
+static void FUN_0048be60(i32 index, nuvec_s *position) {
+  i32 effect = ((Unk48be60Tbl *)WORLD->p138)->ids[index * 5];
+  i32 count;
+  if (effect == -1) {
+    return;
+  }
+  count = ParticlesPerSecond(WORLD->area != NULL &&
+                                     (WORLD->area->flags & 0x104) == 4
+                                 ? g_unk0093e344 * 0.5
+                                 : g_unk0093e344,
+                             FRAMETIME);
+  if (count > 0) {
+    AddVariableShotDebrisEffect(effect, position, count, 0, 0);
   }
 }
 
@@ -903,63 +903,76 @@ extern i32 g_unk009c59d4;
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
-// STUB: LEGOBATMAN 0x0048dc20
+struct HeartPlayerView {
+  u8 pad0[0x257];
+  u8 dead; // 0x257
+  u8 pad258[0x15c6 - 0x258];
+  u8 max_hitpoints; // 0x15c6
+  i8 current_hp;    // 0x15c7
+};
+struct HeartPartView {
+  u8 pad0[0x142];
+  u16 part_id; // 0x142
+  u8 pad144[0x148 - 0x144];
+  u32 active; // 0x148
+  u8 pad14c[0x250 - 0x14c];
+};
+
+// FUNCTION: LEGOBATMAN 0x0048dc20
 i32 FUN_0048dc20(void) {
-  i32 a = 0;
-  i32 total = 0;
-  char *p = Player[0];
-  if (p != 0 && p[0x257] == 0) {
-    i32 c = (u8)p[0x15c6];
-    if (c > 0) {
-      a = c - (i8)p[0x15c7];
-      total = c;
+  HeartPlayerView *player = (HeartPlayerView *)Player[0];
+  i32 missing_hitpoints = 0;
+  i32 total_hitpoints = 0;
+  i32 i;
+  i32 hitpoints;
+  i32 chance;
+  i32 adjustment;
+  if (player != NULL && player->dead == 0) {
+    hitpoints = player->max_hitpoints;
+    if (hitpoints > 0) {
+      missing_hitpoints = hitpoints - player->current_hp;
+      total_hitpoints = hitpoints;
     }
   }
-  p = Player[1];
-  if (p != 0 && p[0x257] == 0) {
-    i32 c = (u8)p[0x15c6];
-    if (c > 0) {
-      a += c - (i8)p[0x15c7];
-      total += c;
+  player = (HeartPlayerView *)Player[1];
+  if (player != NULL && player->dead == 0) {
+    hitpoints = player->max_hitpoints;
+    if (hitpoints > 0) {
+      missing_hitpoints += hitpoints - player->current_hp;
+      total_hitpoints += hitpoints;
     }
   }
-  if (total == 0) {
+  if (total_hitpoints == 0) {
     return 0;
   }
-  if (a > 0) {
-    i32 n = MAXPARTS;
-    if (n > 0) {
-      u8 *part = Part + 0x142;
-      do {
-        if ((part[6] & 1) && *(u16 *)part == 0xaa) {
-          a--;
-        }
-        part += 0x250;
-        n--;
-      } while (n != 0);
+  if (missing_hitpoints > 0 && MAXPARTS > 0) {
+    for (i = 0; i < MAXPARTS; ++i) {
+      if ((((HeartPartView *)Part)[i].active & 1) &&
+          ((HeartPartView *)Part)[i].part_id == 0xaa) {
+        --missing_hitpoints;
+      }
     }
   }
-  u8 lvl = g_unk009c59cc[1];
-  i32 t = 8;
-  if (lvl > 5) {
-    t = 9;
+  if (g_unk009c59cc[1] <= 5) {
+    missing_hitpoints += 8 - g_unk009c59cc[1];
+  } else {
+    missing_hitpoints += 9 - g_unk009c59cc[1];
   }
-  a += t - lvl;
-  if (a > total) {
-    a = total;
-  } else if (a < 0) {
-    a = 0;
+  if (missing_hitpoints > total_hitpoints) {
+    missing_hitpoints = total_hitpoints;
+  } else if (missing_hitpoints < 0) {
+    missing_hitpoints = 0;
   }
-  i32 r = (a << 16) / total;
+  chance = (missing_hitpoints << 16) / total_hitpoints;
   if (Cheat_IsOn(&g_unk00937260)) {
-    i32 m = *(i8 *)(g_unk00936e68 + (g_unk009c59d4 * 4 + 1));
-    if (m == 1) {
-      r /= 2;
-    } else if (m == -1) {
-      r += r;
+    adjustment = ((i8(*)[4])g_unk00936e68)[g_unk009c59d4][1];
+    if (adjustment == 1) {
+      chance /= 2;
+    } else if (adjustment == -1) {
+      chance += chance;
     }
   }
-  return qrand() < r;
+  return qrand() < chance;
 }
 
 // FUNCTION: LEGOBATMAN 0x0048dd90

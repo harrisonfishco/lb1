@@ -83,7 +83,7 @@ struct MovieGrabThreads {
 // GLOBAL: LEGOBATMAN 0x029f1ab0
 extern MovieGrabThreads g_movieGrabThreads;
 extern i32(__stdcall *g_unk02a17948)(i32, i32, void *, void *, i32, i32);
-i32 FUN_006e8f40(i32 n, i32 *handles);
+i32 FUN_006e8f40(i32 *handles, i32 n);
 
 // GLOBAL: LEGOBATMAN 0x02a179c4
 extern i32(__stdcall *g_unk02a179c4)(i32, i32 *, i32, i32, i32);
@@ -96,7 +96,7 @@ void Unk_006e40d0(void);
 // Waits for the worker thread handles (MsgWaitForMultipleObjects, then
 // GetExitCodeThread/CloseHandle style checks); 0 on failure.
 // STUB: LEGOBATMAN 0x006e8f40
-i32 FUN_006e8f40(i32 n, i32 *handles) {
+i32 FUN_006e8f40(i32 *handles, i32 n) {
   if (n > 1) {
     if (g_unk02a179c4(n, handles, 1, -1, 1)) {
       Unk_006e40d0();
@@ -147,7 +147,7 @@ i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
         g_unk02a17948(0, 0, (void *)fn, &g_movieGrabThreads.chunks[i], 0, 0);
   }
   fn(&g_movieGrabThreads.chunks[0]);
-  return FUN_006e8f40(count - 1, &g_movieGrabThreads.handles[1]) != 0;
+  return FUN_006e8f40(&g_movieGrabThreads.handles[1], count - 1) != 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1338,7 +1338,31 @@ struct DLVertexGroupCursor {
     u32 addr;
     u32 *u32_ptr;
     f32 *f32_ptr;
+    void *void_ptr;
   };
+};
+
+// The render state as 0x006eb680 and 0x006eb840 see it.
+struct MovieRndrState {
+  u8 pad000[0x24];
+  void *light_packet_cache; // 0x024
+  u8 pad028[0x1d9 - 0x28];
+  u8 const_alpha_enabled; // 0x1d9
+  u8 state_01da;          // 0x1da
+  u8 pad1db[0x1f0 - 0x1db];
+  void *camera_packet_cache; // 0x1f0
+  u8 pad1f4[0x24c - 0x1f4];
+  void *fog_packet_cache;   // 0x24c
+  u32 fog_state_word;       // 0x250
+  f32 fog_value_0254;       // 0x254
+  f32 fog_value_0258;       // 0x258
+  u32 fog_pointer_025c;     // 0x25c
+  f32 fog_density;          // 0x260
+  f32 fog_value_0264;       // 0x264
+  f32 fog_value_0268;       // 0x268
+  void *konst_packet_cache; // 0x26c
+  u8 pad270[0x284 - 0x270];
+  void *reflection_packet_cache; // 0x284
 };
 struct DLVertexGroupSource {
   u8 count;
@@ -1494,22 +1518,38 @@ void FUN_006eb650(char *o) {
   cursor->addr += sizeof(u32);
 }
 
-// STUB: LEGOBATMAN 0x006eb680
-void FUN_006eb680(char *o) {
-  DLVertexGroupCursor *cursor = NuDisplayListStreamCursor;
-  cursor->addr = (cursor->addr + 0xf) & ~0xfU;
+// FUNCTION: LEGOBATMAN 0x006eb680
+void *FUN_006eb680(char *o) {
+  MovieRndrState *state = (MovieRndrState *)o;
+  DLVertexGroupCursor *cursor;
+  void *packet;
+  f32 *field;
+  NuDisplayListStreamCursor->addr =
+      (NuDisplayListStreamCursor->addr + 0xf) & ~0xfU;
   cursor = NuDisplayListStreamCursor;
-  *cursor->u32_ptr = *(u32 *)(o + 0x250);
+  packet = cursor->void_ptr;
+  *cursor->u32_ptr = state->fog_state_word;
   cursor->addr += sizeof(u32);
-  if (*(u32 *)(o + 0x250) != 0) {
-    *cursor->u32_ptr = *(u32 *)(o + 0x25c);
+  if (state->fog_state_word != 0) {
+    *cursor->u32_ptr = state->fog_pointer_025c;
     cursor->addr += sizeof(u32);
-    *cursor->f32_ptr++ = *(f32 *)(o + 0x254);
-    *cursor->f32_ptr++ = *(f32 *)(o + 0x258);
-    *cursor->f32_ptr++ = *(f32 *)(o + 0x260);
-    *cursor->f32_ptr++ = *(f32 *)(o + 0x264);
-    *cursor->f32_ptr++ = *(f32 *)(o + 0x268);
+    field = cursor->f32_ptr;
+    *field = state->fog_value_0254;
+    cursor->void_ptr = field + 1;
+    field = cursor->f32_ptr;
+    *field = state->fog_value_0258;
+    cursor->void_ptr = field + 1;
+    field = cursor->f32_ptr;
+    *field = state->fog_density;
+    cursor->void_ptr = field + 1;
+    field = cursor->f32_ptr;
+    *field = state->fog_value_0264;
+    cursor->void_ptr = field + 1;
+    field = cursor->f32_ptr;
+    *field = state->fog_value_0268;
+    cursor->void_ptr = field + 1;
   }
+  return packet;
 }
 
 // FUNCTION: LEGOBATMAN 0x006eb710
@@ -1606,23 +1646,23 @@ void FUN_006eb920(u8 a, u8 b, f32 c, f32 *v) {
 extern u16 DAT_00b102e0;
 extern u16 DAT_00b102e8;
 
-// STUB: LEGOBATMAN 0x006eb840
+// FUNCTION: LEGOBATMAN 0x006eb840
 void FUN_006eb840(char *p) {
-  i32 z = 0;
-  p[0x1d9] = 0;
-  p[0x1da] = 0;
-  *(i32 *)(p + 0x24c) = 0;
-  *(i32 *)(p + 0x24) = 0;
-  *(i32 *)(p + 0x1f0) = 0;
-  *(i32 *)(p + 0x26c) = 0;
-  *(i32 *)(p + 0x284) = 0;
-  i32 m = -1;
+  MovieRndrState *state = (MovieRndrState *)p;
+  state->const_alpha_enabled = 0;
+  state->state_01da = 0;
+  state->fog_packet_cache = NULL;
+  state->light_packet_cache = NULL;
+  state->camera_packet_cache = NULL;
+  state->konst_packet_cache = NULL;
+  state->reflection_packet_cache = NULL;
+
   DAT_00b102c8.d[0] = 0;
-  DAT_00b102c8.d[1] = m;
-  PCRndrGlobalId = m;
-  PCRndrAmbientId = (u16)m;
-  DAT_00b102e0 = (u16)m;
-  DAT_00b102e2 = (u16)m;
-  DAT_00b102d2 = (u16)m;
-  DAT_00b102e8 = (u16)m;
+  DAT_00b102c8.d[1] = -1;
+  PCRndrGlobalId = -1;
+  memset(&PCRndrAmbientId, 0xff, sizeof(PCRndrAmbientId));
+  memset(&DAT_00b102e0, 0xff, sizeof(DAT_00b102e0));
+  memset(&DAT_00b102e2, 0xff, sizeof(DAT_00b102e2));
+  memset(&DAT_00b102d2, 0xff, sizeof(DAT_00b102d2));
+  memset(&DAT_00b102e8, 0xff, sizeof(DAT_00b102e8));
 }

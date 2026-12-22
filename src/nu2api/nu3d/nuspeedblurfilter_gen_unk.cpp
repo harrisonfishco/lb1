@@ -80,52 +80,38 @@ struct NuSpeedBlurCam {
   f32 scale;
 };
 
-void FUN_006853e0(NUVEC4 *out, NUVEC4 *v, NUMTX *m);
+void NuVec4Mtx4Transform(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
-// STUB: LEGOBATMAN 0x00701ca0
+// FUNCTION: LEGOBATMAN 0x00701ca0
 NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
-  f32 buf[5];
-  NUVEC4 &a = *(NUVEC4 *)buf;
-  NUVEC4 &b = *(NUVEC4 *)(buf + 1);
-  NUMTX inv1;
-  f32 lo, hi;
-
-  {
-    NUMTX inv0;
-    NuMtxInvH(&inv0, &cam->view);
-    NuMtxInvH(&inv1, &cam->proj);
-    FUN_006853e0(&a, (NUVEC4 *)&inv0.m30, &cam->proj);
+  NUMTX previous_inverse;
+  NUMTX current_inverse;
+  NUVEC4 motion;
+  NuMtxInvH(&previous_inverse, &cam->view);
+  NuMtxInvH(&current_inverse, &cam->proj);
+  NuVec4Mtx4Transform(&motion, (NUVEC4 *)&previous_inverse.m30, &cam->proj);
+  if (motion.z < 0.0f) {
+    NuVec4Mtx4Transform(&motion, (NUVEC4 *)&current_inverse.m30, &cam->view);
+    motion.x = motion.x * -1.0;
+    motion.y = motion.y * -1.0;
+    motion.z = motion.z * -1.0;
   }
-  if (a.w < 0.0f) {
-    FUN_006853e0(&b, (NUVEC4 *)&inv1.m30, &cam->view);
-    b.x *= -1.0;
-    b.y *= -1.0;
-    b.z *= -1.0;
-  }
-  {
-    f32 s = 1.0f / b.w;
-    NuVec4Scale(&b, &b, s);
-  }
-  b.x *= motionFactorPanClamp;
-  b.y *= motionFactorPanClamp;
-  b.z *= motionFactorPan;
-  NuVec4Scale(&b, &b, cam->scale);
-  hi = motionFactorPull;
-  lo = -hi;
-  if (b.x < lo)
-    b.x = lo;
-  else if (b.x > hi)
-    b.x = hi;
-  if (b.y < lo)
-    b.y = lo;
-  else if (b.y > hi)
-    b.y = hi;
-  NUVEC4 r;
-  r.x = b.x;
-  r.y = b.y;
-  r.z = b.z;
-  r.w = 0.0f;
-  return r;
+  NuVec4Scale(&motion, &motion, 1.0f / motion.w);
+  motion.x *= motionFactorPan;
+  motion.y *= motionFactorPan;
+  motion.z *= motionFactorPull;
+  NuVec4Scale(&motion, &motion, cam->scale);
+  motion.x =
+      motion.x < -motionFactorPanClamp
+          ? -motionFactorPanClamp
+          : (motion.x > motionFactorPanClamp ? motionFactorPanClamp : motion.x);
+  motion.y =
+      motion.y < -motionFactorPanClamp
+          ? -motionFactorPanClamp
+          : (motion.y > motionFactorPanClamp ? motionFactorPanClamp : motion.y);
+  NUVEC4 result = motion;
+  result.w = 0.0f;
+  return result;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

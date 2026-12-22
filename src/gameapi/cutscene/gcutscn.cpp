@@ -1577,8 +1577,7 @@ static void CutSceneLocatorDebrisUpdate(CUT_LOAD_LOCATOR *locator,
                                         CUT_LOAD_LOCATOR_SYSTEM *system,
                                         CUT_LOAD_LOCATOR_INSTANCE *instance,
                                         f32 frame, NUMTX *parent) {
-  CUT_LOAD_LOCATOR_TYPE *type = &system->types[locator->type_index];
-  u16 effect = type->function_index;
+  u16 effect = system->types[locator->type_index].function_index;
   NUANIM_TIME2 time;
   f32 scale;
   f32 rate;
@@ -1588,7 +1587,7 @@ static void CutSceneLocatorDebrisUpdate(CUT_LOAD_LOCATOR *locator,
     return;
   }
   if (debtab[effect] == NULL) {
-    Unk_006c8d20(type->name);
+    Unk_006c8d20(system->types[locator->type_index].name);
   }
   if (locator->animation != NULL) {
     NuAnimData2CalcTime(&locator->animation->prefix, frame, &time);

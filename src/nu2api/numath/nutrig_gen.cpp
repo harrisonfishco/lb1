@@ -324,37 +324,30 @@ extern f32 NuPowKeyY[];
 extern f32 NuPowVal[];
 extern int NuPowHead;
 
-// STUB: LEGOBATMAN 0x0068fd60
-f32 NuPowCached(f32 x, f32 y) {
-  int i;
-  f32 r;
-  int idx;
-
-  if (x == 0.0f) {
+// FUNCTION: LEGOBATMAN 0x0068fd60
+f32 NuPowCached(f32 base, f32 exponent) {
+  i32 i;
+  f32 result;
+  if (base == 0.0f) {
     return 0.0f;
   }
-  i = 0;
   if (NuPowFirstTime != 0) {
     NuPowFirstTime = 0;
-    for (int k = 1; k < 33; k++) {
-      NuPowKeyX[k] = 3.40282346e+38f;
+    for (i = 0; i < 32; ++i) {
+      NuPowKeyX[i] = FLT_MAX;
     }
   }
-  do {
-    if (NuPowKeyX[i + 1] == x && NuPowKeyY[i + 1] == y) {
-      return NuPowVal[i + 1];
+  for (i = 0; i < 32; ++i) {
+    if (NuPowKeyX[i] == base && NuPowKeyY[i] == exponent) {
+      return NuPowVal[i];
     }
-    i++;
-  } while (i < 32);
-  r = (f32)log(x);
-  r = r * y;
-  r = (f32)exp(r);
-  idx = NuPowHead + 1;
-  NuPowKeyX[idx] = x;
-  NuPowKeyY[idx] = y;
-  NuPowVal[idx] = r;
-  NuPowHead = idx & 0x1f;
-  return r;
+  }
+  result = expf(exponent * logf(base));
+  NuPowKeyX[NuPowHead] = base;
+  NuPowKeyY[NuPowHead] = exponent;
+  NuPowVal[NuPowHead] = result;
+  NuPowHead = (NuPowHead + 1) & 31;
+  return result;
 }
 
 static int NuLog10FirstTime = 1;

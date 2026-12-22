@@ -7,6 +7,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "area_unk.h"
@@ -518,7 +519,14 @@ typedef struct LEVELDATA_s {
   u8 pad0[0x62];
   i16 hub_level; // 0x62
   u32 flags;     // 0x64
-  u8 pad68[0x150 - 0x68];
+  u8 pad68[0xa9 - 0x68];
+  u8 blob_shadow_alpha; // 0xa9
+  u8 padaa[0xd9 - 0xaa];
+  u8 blob_shadow_fadenear; // 0xd9
+  u8 blob_shadow_fadefar;  // 0xda
+  u8 paddb[2];
+  u8 reflect_range; // 0xdd
+  u8 padde[0x150 - 0xde];
 } LEVELDATA;
 
 LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
@@ -566,20 +574,18 @@ static i32 g_unk00acb79c;
 // GLOBAL: LEGOBATMAN 0x00acb738
 static i32 CS_texanimcount;
 
-// STUB: LEGOBATMAN 0x006195d0
-// close: orig stores the GetFloat result straight to frame and re-reads it
-// for the 1.0 compare; ours rounds through a stack temp (4 spellings tried).
+// FUNCTION: LEGOBATMAN 0x006195d0
 void CS_tex_anim(NUFPAR *fp) {
-  if (CS_texanimcount < 4) {
-    i32 index = NuFParGetInt(fp);
-    CS_CutInfo->texture_animations[CS_texanimcount].index = index;
-    if (index != -1) {
-      CUTINFO_s::CUTINFO_texanim_s *animation =
-          &CS_CutInfo->texture_animations[CS_texanimcount];
-      animation->frame = NuFParGetFloat(fp);
-      if (animation->frame >= 1.0f)
-        CS_texanimcount++;
-    }
+  if (CS_texanimcount >= 4) {
+    return;
+  }
+  if ((CS_CutInfo->texture_animations[CS_texanimcount].index =
+           NuFParGetInt(fp)) == -1) {
+    return;
+  }
+  if ((CS_CutInfo->texture_animations[CS_texanimcount].frame =
+           NuFParGetFloat(fp)) >= 1.0f) {
+    ++CS_texanimcount;
   }
 }
 
@@ -957,7 +963,7 @@ void *FUN_0061a460(char *name_in, i32 flag, i32 *out) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0061a680
-static void FUN_0061a680(CutLoadEnt *e, CUTSYS *sys, CutLoadSys *ls) {
+static void FUN_0061a680(CUTSYS *sys, CutLoadEnt *e, CutLoadSys *ls) {
   i32 idx;
   e->flags5c |= 2;
   e->f50 = (i32)FUN_0061a460((char *)e->f40, e->flags5c & 2, &idx);
@@ -978,12 +984,11 @@ static void FUN_0061a680(CutLoadEnt *e, CUTSYS *sys, CutLoadSys *ls) {
 // GLOBAL: LEGOBATMAN 0x00acb794
 static CUTSYS *CS_cutsys;
 
-// STUB: LEGOBATMAN 0x0061a710
-void CutScene_Cb_0061a710(void *p) {
-  CutLoadSys *scene = (CutLoadSys *)p;
+// FUNCTION: LEGOBATMAN 0x0061a710
+void CutScene_Cb_0061a710(CutLoadSys *scene) {
   CutLoadChars *system = scene->chars;
   for (i32 i = 0; i < system->count; ++i) {
-    FUN_0061a680(&system->characters[i], CS_cutsys, scene);
+    FUN_0061a680(CS_cutsys, &system->characters[i], scene);
   }
 }
 
@@ -1564,29 +1569,49 @@ void SetLevelLights(void *set, f32 scale);
 void NuGCutSceneSysRender(i32 paused);
 void FUN_006f04f0(void *scene);
 
-// STUB: LEGOBATMAN 0x0061b7f0
+struct CutDrawWorld {
+  u8 pad0[0x12c];
+  LEVELDATA *current_level; // 0x12c
+  u8 pad130[0x140 - 0x130];
+  void *current_gscn; // 0x140
+  u8 pad144[0x2af0 - 0x144];
+  void *cutscene_sys; // 0x2af0
+  void *rtl_set;      // 0x2af4
+};
+
+// FUNCTION: LEGOBATMAN 0x0061b7f0
 void FUN_0061b7f0(char *w) {
-  if (*(i32 *)(w + 0x2af0) != 0 && g_unk00acb7ac > 0) {
-    SetLevelLights(*(void **)(w + 0x2af4), 1.0f);
-    char *c = (char *)g_unk00acb71c;
-    if (c != NULL) {
-      g_unk00acb780 = (f32) * (u8 *)(c + 0xfc);
-      g_unk00acb724 = *(u8 *)(c + 0xfb);
-      g_unk00acb7a0 = (f32) * (u8 *)(c + 0xfd);
-      g_unk00acb734 = (f32) * (u8 *)(c + 0xfe);
-    } else {
-      char *p = *(char **)(w + 0x12c);
-      g_unk00acb780 = (f32) * (u8 *)(p + 0xd9);
-      g_unk00acb724 = *(u8 *)(p + 0xa9);
-      g_unk00acb7a0 = (f32) * (u8 *)(p + 0xda);
-      g_unk00acb734 = (f32) * (u8 *)(p + 0xdd);
-    }
-    g_unk00acb730 = g_unk00acb734 * g_unk00acb734;
-    NuGCutSceneSysRender(Paused);
-    if (g_unk00acb798 != 0 && *(i32 *)(w + 0x140) != 0) {
-      SetLevelLights(*(void **)(w + 0x2af4), 1.0f);
-      FUN_006f04f0(*(void **)(w + 0x140));
-    }
+  CutDrawWorld *world = (CutDrawWorld *)w;
+  if (world->cutscene_sys == NULL || g_unk00acb7ac <= 0) {
+    return;
+  }
+  SetLevelLights(world->rtl_set, 1.0f);
+  CUTINFO_s *cut = (CUTINFO_s *)g_unk00acb71c;
+  if (cut != NULL) {
+    const i32 fade_near = cut->blob_shadow_fadenear;
+    const u8 alpha = cut->blob_shadow_alpha;
+    const i32 reflection = cut->reflect_range;
+    g_unk00acb724 = alpha;
+    const i32 fade_far = cut->blob_shadow_fadefar;
+    g_unk00acb780 = static_cast<f32>(fade_near);
+    g_unk00acb7a0 = static_cast<f32>(fade_far);
+    g_unk00acb734 = static_cast<f32>(reflection);
+  } else {
+    LEVELDATA *level = world->current_level;
+    const i32 fade_near = level->blob_shadow_fadenear;
+    const u8 alpha = level->blob_shadow_alpha;
+    const i32 reflection = level->reflect_range;
+    g_unk00acb724 = alpha;
+    const i32 fade_far = level->blob_shadow_fadefar;
+    g_unk00acb780 = static_cast<f32>(fade_near);
+    g_unk00acb7a0 = static_cast<f32>(fade_far);
+    g_unk00acb734 = static_cast<f32>(reflection);
+  }
+  g_unk00acb730 = g_unk00acb734 * g_unk00acb734;
+  NuGCutSceneSysRender(Paused);
+  if (g_unk00acb798 != 0 && world->current_gscn != NULL) {
+    SetLevelLights(world->rtl_set, 1.0f);
+    FUN_006f04f0(world->current_gscn);
   }
 }
 
@@ -1617,7 +1642,7 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float t, void *user);
 void CutScene_Cb_0061b320(void *p);
 void CutScene_Cb_0061b750(void *p);
 void CutScene_Cb_0061b290(void *p);
-void CutScene_Cb_0061b9d0(void *p);
+void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix);
 
 // GLOBAL: LEGOBATMAN 0x00ad7578
 extern int g_cutSceneLoadingInstance_ad7578;
@@ -1651,6 +1676,14 @@ struct Unk0061b9d0Surf {
 extern Unk0061b9d0Surf TerSurface[32];
 extern i32 (*g_unk00acb800)();
 extern f32 g_unk009ca98c;
+struct CutLevelObject {
+  nuhspecial_s special;
+  u32 pad;
+};
+struct CutReflectWorld {
+  u8 pad0[0x2b04];
+  CutLevelObject *level_objects; // 0x2b04
+};
 f32 NuVecDistSqr(void *a, void *b, void *d);
 f32 GameShadow(void *object, void *position, f32 probe_height, i32 mask);
 extern "C" i32 ShadowInfo(void);
@@ -1661,34 +1694,44 @@ extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 i32 NuSpecialDrawAt(void *sp, void *mtx);
 
-// STUB: LEGOBATMAN 0x0061b9d0
-void CutScene_Cb_0061b9d0(void *p) {
-  char *world = (char *)WorldInfo_CurrentlyActive();
-  if (g_unk00acb800 != 0 && g_unk00acb800() != 0) {
-    void *pos = (char *)p + 0x30;
-    if (NuVecDistSqr(pos, (char *)GameCam + 0xe8, 0) < g_unk00acb730) {
-      f32 shadow = GameShadow(0, pos, g_unk009ca98c, -1);
-      if (shadow != 2000000.0) {
-        u32 idx = ShadowInfo();
-        if (idx <= 0x20 && (TerSurface[idx].flags & 2)) {
-          Unk0061b9d0Mtx mtx = *(Unk0061b9d0Mtx *)p;
-          void *sp;
-          i32 i;
-          mtx.m[1] = -mtx.m[1];
-          mtx.m[5] = -mtx.m[5];
-          mtx.m[9] = -mtx.m[9];
-          mtx.m[13] = shadow - (mtx.m[13] - shadow);
-          i = LevelObject_FindIndexFromName_RefOnly(NuSpecialGetName(p));
-          if (i == -1 || (i = LevelObject_GetReflection(i)) == -1 ||
-              (sp = (void *)(i * 16 + *(char **)(world + 0x2b04))) == 0)
-            sp = p;
-          NuRndrStartReflectionRender(0);
-          NuSpecialDrawAt(sp, &mtx);
-          NuRndrEndReflectionRender();
-        }
-      }
+// FUNCTION: LEGOBATMAN 0x0061b9d0
+void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix) {
+  CutReflectWorld *world = (CutReflectWorld *)WorldInfo_CurrentlyActive();
+  if (g_unk00acb800 == 0 || g_unk00acb800() == 0) {
+    return;
+  }
+  NUVEC *position = (NUVEC *)&matrix->m30;
+  if (!(NuVecDistSqr(position, (char *)GameCam + 0xe8, 0) < g_unk00acb730)) {
+    return;
+  }
+  f32 ground = GameShadow(0, position, g_unk009ca98c, -1);
+  if ((f64)ground == 2000000.0) {
+    return;
+  }
+  i32 surface = ShadowInfo();
+  if (static_cast<u32>(surface) > 0x20 ||
+      (TerSurface[surface].flags & 2) == 0) {
+    return;
+  }
+  NUMTX reflection = *matrix;
+  reflection.m01 = -reflection.m01;
+  reflection.m11 = -reflection.m11;
+  reflection.m21 = -reflection.m21;
+  reflection.m31 = ground - (reflection.m31 - ground);
+  nuhspecial_s *special = NULL;
+  i32 index = LevelObject_FindIndexFromName_RefOnly(NuSpecialGetName(instance));
+  if (index != -1) {
+    index = LevelObject_GetReflection(index);
+    if (index != -1) {
+      special = &world->level_objects[index].special;
     }
   }
+  if (special == NULL) {
+    special = instance;
+  }
+  NuRndrStartReflectionRender(0);
+  NuSpecialDrawAt(special, &reflection);
+  NuRndrEndReflectionRender();
 }
 
 // FUNCTION: LEGOBATMAN 0x0061cc40
@@ -1696,11 +1739,11 @@ void CutScenes_InitSystem(i32 system) {
   g_unk00963964 = system;
   Unk_006c9050((i32)&g_unk00963b88);
   GCutsceneSetCallback_ad7590(CutScene_Cb_0061bb10);
-  GCutsceneSetCallback_ad759c(CutScene_Cb_0061a710);
+  GCutsceneSetCallback_ad759c((GCutsceneCallback)CutScene_Cb_0061a710);
   GCutsceneSetCallback_ad75a8(CutScene_Cb_0061b320);
   GCutsceneSetCallback_ad75a4(CutScene_Cb_0061b750);
   GCutsceneSetCallback_ad7598(CutScene_Cb_0061b290);
-  GCutsceneSetCallback_ad75b4(CutScene_Cb_0061b9d0);
+  GCutsceneSetCallback_ad75b4((GCutsceneCallback)CutScene_Cb_0061b9d0);
 }
 
 extern char **TTab;
@@ -1719,41 +1762,45 @@ struct CSSubEntry {
   f32 y;
   f32 xs;
   f32 ys;
-  f32 z;
+  f32 max_width;
   f32 fade;
 };
 
-// STUB: LEGOBATMAN 0x0061cca0
+// FUNCTION: LEGOBATMAN 0x0061cca0
 void CS_DrawSubtitles(void) {
-  char *c = (char *)g_unk00acb71c;
-  if (c != 0) {
-    CSSubEntry *e = *(CSSubEntry **)(c + 0x194);
-    if (e != 0) {
-      u16 i = 0;
-      if (i < *(u16 *)(c + 0x192)) {
-        do {
-          f32 f = 1.0f;
-          if (*(f32 *)(c + 0x5c) >= e->start && *(f32 *)(c + 0x5c) <= e->end) {
-            f = 1.0f;
-            if (e->fade > 0.0f) {
-              f32 a = e->start + e->fade;
-              if (*(f32 *)(c + 0x5c) < a) {
-                f = (*(f32 *)(c + 0x5c) - e->start) / (a - e->start);
-              } else {
-                a = e->end - e->fade;
-                if (*(f32 *)(c + 0x5c) > a) {
-                  f = 1.0f - (*(f32 *)(c + 0x5c) - a) / (e->end - a);
-                }
-              }
-            }
-            SmartTextEx(TTab[e->text], e->x, e->y, e->z, e->xs, e->ys, e->z,
-                        e->align, e->red, e->green, e->blue, e->z, 1, 0, 0,
-                        (i32)((f32)e->alpha * f));
-            c = (char *)g_unk00acb71c;
+  if ((CUTINFO_s *)g_unk00acb71c == NULL) {
+    return;
+  }
+  CSSubEntry *subtitle =
+      (CSSubEntry *)((CUTINFO_s *)g_unk00acb71c)->subtitle_data;
+  if (subtitle == NULL) {
+    return;
+  }
+  for (i32 i = 0; i < ((CUTINFO_s *)g_unk00acb71c)->subtitle_count;
+       ++i, ++subtitle) {
+    if (((CUTINFO_s *)g_unk00acb71c)->current_frame >= subtitle->start &&
+        ((CUTINFO_s *)g_unk00acb71c)->current_frame <= subtitle->end) {
+      f32 alpha = 1.0f;
+      if (subtitle->fade > 0.0f) {
+        f32 fade = subtitle->start + subtitle->fade;
+        if (((CUTINFO_s *)g_unk00acb71c)->current_frame < fade) {
+          alpha =
+              (((CUTINFO_s *)g_unk00acb71c)->current_frame - subtitle->start) /
+              (fade - subtitle->start);
+        } else {
+          fade = subtitle->end - subtitle->fade;
+          if (((CUTINFO_s *)g_unk00acb71c)->current_frame > fade) {
+            alpha =
+                1.0f - (((CUTINFO_s *)g_unk00acb71c)->current_frame - fade) /
+                           (subtitle->end - fade);
           }
-          i++, e++;
-        } while (*(u16 *)(c + 0x192) > i);
+        }
       }
+      SmartTextEx(TTab[subtitle->text], subtitle->x, subtitle->y, 1.0f,
+                  subtitle->xs, subtitle->ys, 1.0f, subtitle->align,
+                  subtitle->red, subtitle->green, subtitle->blue,
+                  subtitle->max_width, 1, NULL, 0,
+                  (i32)((f32)subtitle->alpha * alpha));
     }
   }
 }

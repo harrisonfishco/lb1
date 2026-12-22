@@ -225,8 +225,8 @@ extern "C" int oaGetNextCommand(struct oaCommand *command) {
 // in ebp is why ours takes it on the stack instead of in eax. 16 spellings
 // tried (size expression order, count/out/buf locals, loop forms, a second
 // str copy, statement order, non-const params): none moved it.
-static char *ReplaceAllUnk00533710(const char *str, const char *find,
-                                   const char *repl) {
+static char *ReplaceAllUnk00533710(const char *find, const char *repl,
+                                   const char *str) {
   size_t str_len = strlen(str);
   size_t find_len = strlen(find);
   size_t repl_len = strlen(repl);
@@ -293,7 +293,7 @@ static int LoadPluginUnk00533810() {
 // waits on ReplaceAllUnk00533710's convention.
 static int ParseInitStringUnk00533a00(const char *init_str, char *path,
                                       char *rest) {
-  char *s = ReplaceAllUnk00533710(init_str, "%20", " ");
+  char *s = ReplaceAllUnk00533710("%20", " ", init_str);
   size_t i;
   for (i = 0; s[i] != 0 && s[i] != ';'; i++)
     ;

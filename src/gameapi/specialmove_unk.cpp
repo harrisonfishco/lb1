@@ -499,7 +499,7 @@ struct SMMove2_s {
 extern i32 g_unk00960528;
 
 // STUB: LEGOBATMAN 0x0062eed0
-u32 FUN_0062eed0(SMObjView2_s *obj) {
+static u32 FUN_0062eed0(SMObjView2_s *obj) {
   if (obj != 0 && obj->b9db == g_unk00960528) {
     i32 i = obj->move9de;
     SMMove2_s *m = (SMMove2_s *)SpecialMoves + i;

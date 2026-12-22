@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "anim_unk.h"
 #include "gameapi_types.h"
+#include <stddef.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x006375b0
@@ -293,61 +294,7 @@ struct Unk00637cf0Area {
 extern Unk00637cf0Area *g_unk00acaff8;
 extern "C" i8 Area_CharIDInCurrentList(i32 character_id);
 
-struct Unk00637cf0Ent {
-  char *obj;
-  i32 v4;
-  i32 v8;
-  i32 vc;
-  i32 v10;
-  char pad14[0x14];
-  u8 b28;
-  u8 b29;
-  u8 b2a;
-  char pad2b;
-};
-
-// STUB: LEGOBATMAN 0x00637cf0
-void FUN_00637cf0(void) {
-  if (netclient == 0) {
-    i32 v = WORLD->p12c->b_d8;
-    Unk00637cf0Ent *e = (Unk00637cf0Ent *)g_unk00acde98;
-    for (i32 i = 0; i < g_unk00ace068; i++, e++) {
-      char *obj = e->obj;
-      if (obj != 0) {
-        e->v4 = *(i32 *)(obj + 0x1b4);
-        e->v8 = *(i32 *)(obj + 0x1b8);
-        e->vc = *(i32 *)(obj + 0x1bc);
-        e->v10 = *(u16 *)(obj + 0x246);
-        char *p = *(char **)(obj + 0x1158);
-        i32 ok = 0;
-        if (p != 0 && g_unk009604c0 != -1 &&
-            *(i8 *)(p + 0x9db) == g_unk009604c0 &&
-            *(u8 *)(obj + 0x24c) != 0xff && g_unk00acaff8 != 0 &&
-            g_unk00acaff8->mask != 0) {
-          if (g_unk00acaff8->mask == g_unk0095fd48) {
-            ok = 1;
-          } else {
-            u8 id = Area_CharIDInCurrentList(*(i16 *)(obj + 0x15b0));
-            if (id < 0x3f && (((u64)1 << id) & g_unk00acaff8->mask) != 0)
-              ok = 1;
-          }
-        }
-        if (ok) {
-          e->b2a = *(u8 *)(e->obj + 0x24c);
-        } else {
-          e->b2a = 0xff;
-        }
-        char *o2 = e->obj;
-        e->b29 = *(u8 *)(o2 + 0x15c7);
-        if (e->b29 == 0 && *(u8 *)(o2 + 0x15c6) != 0)
-          e->b29 = *(u8 *)(o2 + 0x15c6);
-        e->b28 = v;
-      }
-    }
-  }
-}
-
-// g_unk00acde98 as the take-over restore pass sees it.
+// g_unk00acde98 as the take-over store and restore passes see it.
 struct TakeOver00637e50 {
   GameObject_s *object; // 0x00
   NUVEC position;       // 0x04
@@ -361,6 +308,48 @@ struct TakeOver00637e50 {
   u8 contact_index;     // 0x2a
   u8 pad2b;
 };
+
+#define takeoverobjects ((TakeOver00637e50 *)g_unk00acde98)
+
+// FUNCTION: LEGOBATMAN 0x00637cf0
+void FUN_00637cf0(void) {
+  i32 index;
+  i32 level;
+  u8 character_index;
+  GameObject_s *object;
+  if (netclient != 0) {
+    return;
+  }
+  level = WORLD->p12c->b_d8;
+  for (index = 0; index < g_unk00ace068; ++index) {
+    object = takeoverobjects[index].object;
+    if (object == NULL) {
+      continue;
+    }
+    takeoverobjects[index].position = object->last_safe_position;
+    takeoverobjects[index].heading = object->u246;
+    if (object->p1158 != NULL && g_unk009604c0 != -1 &&
+        object->p1158->b9db == g_unk009604c0 && object->b24c != -1 &&
+        g_unk00acaff8 != NULL && g_unk00acaff8->mask != 0 &&
+        (g_unk00acaff8->mask == g_unk0095fd48 ||
+         ((character_index =
+               (u8)Area_CharIDInCurrentList((i16)object->type15b0)) < 63 &&
+          (g_unk00acaff8->mask & ((u64)1 << character_index)) != 0))) {
+      takeoverobjects[index].contact_index =
+          takeoverobjects[index].object->b24c;
+    } else {
+      takeoverobjects[index].contact_index = 0xff;
+    }
+    takeoverobjects[index].hitpoints =
+        takeoverobjects[index].object->current_hp;
+    if (takeoverobjects[index].hitpoints == 0 &&
+        takeoverobjects[index].object->hitpoints != 0) {
+      takeoverobjects[index].hitpoints =
+          takeoverobjects[index].object->hitpoints;
+    }
+    takeoverobjects[index].current_level = (u8)level;
+  }
+}
 
 struct nugspline_s;
 struct DynPathInfo;

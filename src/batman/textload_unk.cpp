@@ -16,9 +16,7 @@ void NuFParDestroy(NUFPAR *parser);
 int NuStrLenW(const unsigned short *s);
 unsigned char *NuPadUtf8Encode(unsigned char *dst, unsigned short c);
 
-// STUB: LEGOBATMAN 0x0059d850
-// close: register-arg static (parser in esi, matches); only the final "wii"
-// test differs: orig branches to the shared `return 1`, ours if-converts it.
+// FUNCTION: LEGOBATMAN 0x0059d850
 static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
   if (NuStrICmp(parser->word_buf, "360") == 0)
     return 1;
@@ -30,11 +28,10 @@ static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
     return 1;
   if (NuStrICmp(parser->word_buf, "pc") == 0) {
     NuFParGetWord(parser);
-    return 0;
+  } else if (NuStrICmp(parser->word_buf, "wii") == 0) {
+    return 1;
   }
-  if (NuStrICmp(parser->word_buf, "wii") != 0)
-    return 0;
-  return 1;
+  return 0;
 }
 
 // STUB: LEGOBATMAN 0x0059d900

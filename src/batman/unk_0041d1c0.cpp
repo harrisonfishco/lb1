@@ -929,9 +929,88 @@ void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // MovePlayerSpline
+// Fields of GameObject_s that FUN_0041f150 uses.
+struct Unk41f150Pad {
+  u8 pad00[0x26];
+  u16 input_angle;     // 0x26
+  f32 input_magnitude; // 0x28
+  u8 pad2c[0x38 - 0x2c];
+  f32 previous_input_magnitude; // 0x38
+  u8 pad3c[0x58 - 0x3c];
+  u16 previous_input_angle; // 0x58
+};
+struct Unk41f150SplinePos {
+  void *spline; // 0x00
+  u8 pad04[2];
+  i8 looping; // 0x06
+  u8 pad07[0x1c - 7];
+  f32 along; // 0x1c
+};
+struct Unk41f150GameChar {
+  u8 pad00[0xb0];
+  f32 run_speed; // 0xb0
+  u8 padb4[0x130 - 0xb4];
+  f32 banking; // 0x130
+};
+struct Unk41f150CharData {
+  u8 pad00[0x24];
+  Unk41f150GameChar *game_character; // 0x24
+};
+struct Unk41f150Obj {
+  u8 pad00[0x54];
+  Unk41f150CharData *character_data; // 0x54
+  u16 facing_angle;                  // 0x58
+  u16 movement_facing_angle;         // 0x5a
+  nuvec_s position;                  // 0x5c
+  nuvec_s velocity;                  // 0x68
+  u8 pad74[0x80 - 0x74];
+  nuvec_s collision_position; // 0x80
+  nuvec_s start_position;     // 0x8c
+  nuvec_s initial_position;   // 0x98
+  u8 pada4[0x1a0 - 0xa4];
+  f32 lower_position_y; // 0x1a0
+  u8 pad1a4[0x218 - 0x1a4];
+  f32 previous_floor_height; // 0x218
+  f32 floor_height;          // 0x21c
+  u8 pad220[0x244 - 0x220];
+  u16 pitch_angle;    // 0x244
+  u16 movement_angle; // 0x246
+  u8 pad248[0x24d - 0x248];
+  u8 ground_flags;          // 0x24d
+  u8 previous_ground_flags; // 0x24e
+  u8 pad24f[0x254 - 0x24f];
+  u8 model_draw_result; // 0x254
+  u8 pad255[0x98c - 0x255];
+  f32 turn_braking; // 0x98c
+  u8 pad990[0x9db - 0x990];
+  u8 character_context; // 0x9db
+  u8 pad9dc[0x112c - 0x9dc];
+  Unk41f150Pad *pad; // 0x112c
+  u8 pad1130[0x11e4 - 0x1130];
+  f32 delayed_turn_timer; // 0x11e4
+  u8 pad11e8[0x1304 - 0x11e8];
+  u16 movement_lean_angle; // 0x1304
+  u8 pad1306[0x137c - 0x1306];
+  Unk41f150SplinePos movement_spline_position; // 0x137c
+  nuvec_s movement_spline_offset;              // 0x139c
+  f32 movement_spline_lateral_speed;           // 0x13a8
+  u8 pad13ac[0x13ec - 0x13ac];
+  f32 run_speed_override; // 0x13ec
+  u8 pad13f0[0x1410 - 0x13f0];
+  u32 flags_ef0; // 0x1410
+  u32 flags_ef4; // 0x1414
+  u8 pad1418[0x1438 - 0x1418];
+  f32 offscreen_time; // 0x1438
+  u8 pad143c[0x15aa - 0x143c];
+  u16 previous_movement_angle; // 0x15aa
+  u8 pad15ac[0x15c2 - 0x15ac];
+  u8 movement_mode; // 0x15c2
+};
+
 // STUB: LEGOBATMAN 0x0041f150
 void FUN_0041f150(GameObject_s *obj) {
-  char *pad = At<char *>(obj, 0x112c);
+  Unk41f150Obj *object = (Unk41f150Obj *)obj;
+  Unk41f150Pad *pad = object->pad;
   f32 speed;
   f32 distance;
   f32 hover;
@@ -941,93 +1020,96 @@ void FUN_0041f150(GameObject_s *obj) {
   u32 angle;
   i32 diff;
   i32 roll;
-  f32 lateral;
-  f32 offx;
-  f32 fd;
-  f32 *pbank;
 
-  At<f32>(obj, 0x218) = At<f32>(obj, 0x21c);
-  At<nuvec_s>(obj, 0x8c) = At<nuvec_s>(obj, 0x5c);
-  At<nuvec_s>(obj, 0x98) = At<nuvec_s>(obj, 0x80);
-  At<u8>(obj, 0x24e) = At<u8>(obj, 0x24d);
-  At<u16>(pad, 0x58) = At<u16>(pad, 0x26);
-  At<f32>(pad, 0x38) = At<f32>(pad, 0x28);
-  At<u16>(obj, 0x15aa) = At<u16>(obj, 0x246);
-  At<u32>(obj, 0x1410) &= ~0x40000;
-  if (At<u8>(obj, 0x254) != 0) {
-    At<f32>(obj, 0x1438) = 0.0f;
+  object->previous_floor_height = object->floor_height;
+  object->start_position = object->position;
+  object->initial_position = object->collision_position;
+  object->previous_ground_flags = object->ground_flags;
+  pad->previous_input_angle = pad->input_angle;
+  pad->previous_input_magnitude = pad->input_magnitude;
+  object->previous_movement_angle = object->movement_angle;
+  object->flags_ef0 &= ~0x40000;
+
+  if (object->model_draw_result != 0) {
+    object->offscreen_time = 0.0f;
   } else {
-    At<f32>(obj, 0x1438) += FRAMETIME;
+    object->offscreen_time += FRAMETIME;
   }
-  if (At<u8>(obj, 0x9db) == 0x2b) {
-    At<f32>(obj, 0x98c) += FRAMETIME;
+  if (object->character_context == 0x2b) {
+    object->turn_braking += FRAMETIME;
   }
-  if ((f64)At<f32>(obj, 0x13ec) != 1000000000.0) {
-    speed = At<f32>(obj, 0x13ec);
+
+  if ((f64)object->run_speed_override != 1000000000.0) {
+    speed = object->run_speed_override;
   } else {
-    speed = At<f32>(obj->p54->p24, 0xb0);
+    speed = object->character_data->game_character->run_speed;
   }
   distance = FRAMETIME * speed;
-  MoveSplinePosition((char *)obj + 0x137c, distance);
-  PointAlongSpline(At<void *>(obj, 0x137c), At<f32>(obj, 0x1398), &position,
-                   (u16 *)&angle, (u16 *)&pitch, At<i8>(obj, 0x1382));
+  MoveSplinePosition(&object->movement_spline_position, distance);
+  PointAlongSpline(object->movement_spline_position.spline,
+                   object->movement_spline_position.along, &position,
+                   (u16 *)&angle, (u16 *)&pitch,
+                   object->movement_spline_position.looping);
   if (distance < 0.0f) {
     angle += 0x8000;
-    pitch = (u16) - (i32)pitch;
+    pitch = (u16)-pitch;
   }
-  At<u16>(obj, 0x5a) = angle;
-  At<u16>(obj, 0x246) = At<u16>(obj, 0x58) =
-      SeekRot(At<u16>(obj, 0x58), angle, g_unk0093690c);
-  At<u16>(obj, 0x244) =
-      SeekRot(At<u16>(obj, 0x244), -(i32)pitch, g_unk0093690c);
-  lateral =
-      SeekValF(At<f32>(obj, 0x13a8), -At<f32>(obj, 0x139c), g_unk00936910);
-  At<f32>(obj, 0x13a8) = lateral;
-  offx = lateral * FRAMETIME + At<f32>(obj, 0x139c);
-  At<f32>(obj, 0x139c) = offx;
-  if (offx != 0.0f || At<f32>(obj, 0x13a0) != 0.0f ||
-      At<f32>(obj, 0x13a4) != 0.0f) {
-    NuVecRotateX(&offset, &At<nuvec_s>(obj, 0x139c), At<u16>(obj, 0x244));
-    NuVecRotateY(&offset, &offset, At<u16>(obj, 0x246));
+  object->movement_facing_angle = angle;
+  object->movement_angle = object->facing_angle =
+      SeekRot(object->facing_angle, angle, g_unk0093690c);
+  object->pitch_angle = SeekRot(object->pitch_angle, -pitch, g_unk0093690c);
+
+  object->movement_spline_lateral_speed =
+      SeekValF(object->movement_spline_lateral_speed,
+               -object->movement_spline_offset.x, g_unk00936910);
+  object->movement_spline_offset.x +=
+      object->movement_spline_lateral_speed * FRAMETIME;
+  if (object->movement_spline_offset.x != 0.0f ||
+      object->movement_spline_offset.y != 0.0f ||
+      object->movement_spline_offset.z != 0.0f) {
+    NuVecRotateX(&offset, &object->movement_spline_offset, object->pitch_angle);
+    NuVecRotateY(&offset, &offset, object->movement_angle);
     NuVecAdd(&position, &position, &offset);
   }
-  if ((At<u32>(obj, 0x1414) & 0x8000) != 0) {
+
+  if ((object->flags_ef4 & 0x8000) != 0) {
     hover = FUN_004b8940(obj, 0);
-    hover += At<f32>(obj, 0x84) - At<f32>(obj, 0x1a0);
-    At<f32>(obj, 0x21c) = GameShadow(obj, &position, g_unk009ca98c, 0x1f);
-    if (At<f32>(obj, 0x21c) == 2000000.0) {
-      position.y = SeekValF(At<f32>(obj, 0x60), hover, 5.0f);
+    hover += object->collision_position.y - object->lower_position_y;
+    object->floor_height = GameShadow(obj, &position, g_unk009ca98c, 0x1f);
+    if (object->floor_height == 2000000.0) {
+      position.y = SeekValF(object->position.y, hover, 5.0f);
     } else {
-      hover += At<f32>(obj, 0x21c);
-      position.y = SeekValF(At<f32>(obj, 0x60), hover, 5.0f);
-      if (position.y < At<f32>(obj, 0x21c)) {
-        position.y = At<f32>(obj, 0x21c);
+      hover += object->floor_height;
+      position.y = SeekValF(object->position.y, hover, 5.0f);
+      if (position.y < object->floor_height) {
+        position.y = object->floor_height;
       }
     }
   }
-  if (At<f32>(obj, 0x11e4) > 0.0f && FUN_00631c30((Unk631c30Obj *)obj) == 0 &&
-      At<u8>(obj, 0x9db) != 0x36 && At<u8>(obj, 0x9db) != 0x3a) {
-    At<f32>(obj, 0x11e4) -= FRAMETIME;
+  if (object->delayed_turn_timer > 0.0f &&
+      FUN_00631c30((Unk631c30Obj *)obj) == 0 &&
+      object->character_context != 0x36 && object->character_context != 0x3a) {
+    object->delayed_turn_timer -= FRAMETIME;
   }
-  SeekVec(&At<nuvec_s>(obj, 0x5c), &At<nuvec_s>(obj, 0x5c), &position,
-          g_unk00936908);
-  NuVecSub(&At<nuvec_s>(obj, 0x68), &At<nuvec_s>(obj, 0x5c),
-           &At<nuvec_s>(obj, 0x8c));
-  NuVecScale(&At<nuvec_s>(obj, 0x68), &At<nuvec_s>(obj, 0x68),
-             1.0f / FRAMETIME);
-  At<u8>(obj, 0x15c2) = 0;
-  if (At<f32>(obj->p54->p24, 0x130) > 0.0f) {
-    if (At<u8>(obj, 0x9db) != 0x2a && At<u8>(obj, 0x9db) != 0x36 &&
-        At<u8>(obj, 0x9db) != 0x3a) {
-      diff = RotDiff(At<u16>(obj, 0x15aa), At<u16>(obj, 0x246));
-      pbank = &At<f32>(obj->p54->p24, 0x130);
-      fd = diff * *pbank;
-      roll = (i32)(fd / FRAMETIME);
-      roll += (i32)(At<f32>(obj, 0x13a8) * g_unk00936914);
+
+  SeekVec(&object->position, &object->position, &position, g_unk00936908);
+  NuVecSub(&object->velocity, &object->position, &object->start_position);
+  NuVecScale(&object->velocity, &object->velocity, 1.0f / FRAMETIME);
+  object->movement_mode = 0;
+
+  if (object->character_data->game_character->banking > 0.0f) {
+    if (object->character_context != 0x2a &&
+        object->character_context != 0x36 &&
+        object->character_context != 0x3a) {
+      roll = (i32)(RotDiff(object->previous_movement_angle,
+                           object->movement_angle) *
+                   object->character_data->game_character->banking / FRAMETIME);
+      roll += (i32)(object->movement_spline_lateral_speed * g_unk00936914);
     } else {
       roll = 0;
     }
-    At<u16>(obj, 0x1304) = SeekRot(At<u16>(obj, 0x1304), roll, 5.0f);
+    object->movement_lean_angle =
+        SeekRot(object->movement_lean_angle, roll, 5.0f);
   }
   APIObjectVelocities(obj);
   GameObjectOrigin(obj);

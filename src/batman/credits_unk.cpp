@@ -654,17 +654,24 @@ extern f32 g_unk00963450;
 extern f32 g_unk0096345c;
 extern f32 g_unk0093faa4;
 
-struct Unk4a7890Src {
-  char pad0[0x24];
-  f32 f24;
-  f32 f28;
-  f32 f2c;
-  f32 f30;
+// 0xdc-byte entries of WORLDINFO_s::processors.
+struct LEVELSCRIPTPROCESS_s {
+  char name[0x10]; // 0x00
+  struct {
+    u8 pad0[0x14];
+    f32 params[4]; // 0x24
+    u8 pad24[0xcc - 0x24];
+  } processor; // 0x10, AISCRIPTPROCESS
 };
-struct Unk4a7890A {
-  char pad0[0x134];
-  char *p134;
+struct LEVEL_PROGRESS_SCRIPT {
+  char name[0x10];
+  f32 params[4];
 };
+struct LEVEL_PROGRESS {
+  u8 pad0[0x2828];
+  LEVEL_PROGRESS_SCRIPT scripts[32]; // 0x2828
+};
+#define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x134))
 
 void GizmoSysClearLevelProgress(void *world, i32 progress_index);
 void GameAnimSys_ClearProgressUnk00603b40(i32 index);
@@ -685,51 +692,63 @@ void FUN_004a77e0(i32 index, char *src) {
   GameAnimSys_ClearProgressUnk00603b40(index);
 }
 
-// STUB: LEGOBATMAN 0x004a7890
-static void FUN_004a7890(Unk4a7890A *a, char *base, Unk4a7890Src *src) {
-  if (base == 0 || src == 0)
+// FUNCTION: LEGOBATMAN 0x004a7890
+static void FUN_004a7890(WORLDINFO_s *world, LEVELSCRIPTPROCESS_s *processor,
+                         LEVEL_PROGRESS *progress) {
+  i32 index;
+  i32 parameter;
+
+  if (progress == NULL || processor == NULL || NuStrLen(processor->name) == 0) {
     return;
-  if (NuStrLen((const char *)src) == 0)
-    return;
-  for (i32 i = 0; i < 0x20; i++) {
-    char *name = base + 0x2828 + i * 0x20;
-    if (NuStrLen(name) == 0) {
-      NuStrCpy(a->p134 + i * 0x20 + 0x2828, (const char *)src);
-    } else if (NuStrICmp(name, (const char *)src) != 0) {
-      continue;
+  }
+  for (index = 0; index < 32; ++index) {
+    if (NuStrLen(progress->scripts[index].name) == 0) {
+      NuStrCpy(WORLD_PROGRESS(world)->scripts[index].name, processor->name);
+      for (parameter = 0; parameter < 4; ++parameter) {
+        progress->scripts[index].params[parameter] =
+            processor->processor.params[parameter];
+      }
+      break;
+    } else if (NuStrICmp(progress->scripts[index].name, processor->name) == 0) {
+      for (parameter = 0; parameter < 4; ++parameter) {
+        progress->scripts[index].params[parameter] =
+            processor->processor.params[parameter];
+      }
+      break;
     }
-    ((f32 *)base)[i * 8 + 0xa0e] = src->f24;
-    ((f32 *)base)[i * 8 + 0xa0f] = src->f28;
-    *(f32 *)(base + (i + 0x142) * 0x20) = src->f2c;
-    ((f32 *)base)[i * 8 + 0xa11] = src->f30;
-    return;
   }
 }
 
-// STUB: LEGOBATMAN 0x004a7970
-void FUN_004a7970(Unk4a7890A *a, Unk4a7890Src *src) {
-  if (a->p134 == 0 || src == 0)
+// FUNCTION: LEGOBATMAN 0x004a7970
+void LevelScriptReStoreProgress(WORLDINFO_s *world,
+                                LEVELSCRIPTPROCESS_s *process) {
+  i32 index;
+  i32 parameter;
+  if (WORLD_PROGRESS(world) == NULL || process == NULL ||
+      NuStrLen(process->name) == 0) {
     return;
-  if (NuStrLen((const char *)src) == 0)
-    return;
-  for (i32 i = 0; i < 0x20; i++) {
-    if (NuStrLen(a->p134 + 0x2828 + i * 0x20) == 0)
-      return;
-    if (NuStrICmp(a->p134 + 0x2828 + i * 0x20, (const char *)src) != 0)
-      continue;
-    src->f24 = ((f32 *)a->p134 + 0xa0e)[i * 8];
-    src->f28 = ((f32 *)a->p134 + 0xa0f)[i * 8];
-    src->f2c = *(f32 *)(a->p134 + (i + 0x142) * 0x20);
-    src->f30 = ((f32 *)a->p134 + 0xa11)[i * 8];
-    return;
+  }
+  for (index = 0; index < 32; ++index) {
+    if (NuStrLen(WORLD_PROGRESS(world)->scripts[index].name) == 0) {
+      break;
+    }
+    if (NuStrICmp(WORLD_PROGRESS(world)->scripts[index].name, process->name) ==
+        0) {
+      for (parameter = 0; parameter < 4; ++parameter) {
+        process->processor.params[parameter] =
+            WORLD_PROGRESS(world)->scripts[index].params[parameter];
+      }
+      break;
+    }
   }
 }
 
-// STUB: LEGOBATMAN 0x004a7a80
-static void FUN_004a7a80(char *save, char *owner) {
-  for (i32 i = 0; i < *(i32 *)(owner + 0x2bfc); i++) {
-    FUN_004a7890((Unk4a7890A *)owner, save,
-                 (Unk4a7890Src *)(owner + 0x2c00 + i * 0xdc));
+// FUNCTION: LEGOBATMAN 0x004a7a80
+static void FUN_004a7a80(WORLDINFO_s *world, LEVEL_PROGRESS *progress) {
+  i32 index;
+  for (index = 0; index < world->processor_count; ++index) {
+    FUN_004a7890(world, &((LEVELSCRIPTPROCESS_s *)world->processors)[index],
+                 progress);
   }
 }
 
@@ -1948,63 +1967,87 @@ extern "C" SCENESPECIALPROGRESS *FindSceneStateObj(nugscn_s *scene,
 
 extern nuvec_s v000;
 
-// STUB: LEGOBATMAN 0x004aa1b0
-void FUN_004aa1b0(char *obj) {
-  nuvec_s a = v000;
-  nuvec_s b = v000;
-  float lo[3], hi[3];
-  char *p;
-  if (obj == 0)
+// Views of the portal fields of nugscn_s and its display list.
+struct Unk4aa1b0Vec4 {
+  f32 x, y, z, w;
+};
+struct Unk4aa1b0Bounds {
+  Unk4aa1b0Vec4 center;
+  Unk4aa1b0Vec4 extent;
+};
+struct Unk4aa1b0DisplayList {
+  u8 pad0[0x74];
+  u32 : 5;
+  u32 material_layer_mask : 8;
+  u32 : 1;
+  u32 center_extent_bounds : 1; // 0x74 bit 14
+};
+struct Unk4aa1b0Gscn {
+  u8 pad0[0xf4];
+  i32 portal_instance_count; // 0xf4
+  u8 padf8[0xfc - 0xf8];
+  Unk4aa1b0Bounds *portal_boxes; // 0xfc
+  u8 pad100[0x110 - 0x100];
+  Unk4aa1b0DisplayList *display_list; // 0x110
+};
+#define GSCN(world) ((Unk4aa1b0Gscn *)(world)->scn140)
+
+// FUNCTION: LEGOBATMAN 0x004aa1b0
+void FUN_004aa1b0(WORLDINFO_s *world) {
+  nuvec_s minimum = v000;
+  nuvec_s maximum = v000;
+  i32 index;
+
+  if (world == NULL || GSCN(world) == NULL) {
     return;
-  p = *(char **)(obj + 0x140);
-  if (p == 0)
-    return;
-  int n = *(int *)(p + 0xf4) * 2;
-  if (n > 0) {
-    int off = 0;
-    unsigned cnt = (*(int *)(p + 0xf4) * 2 - 1U) / 2 + 1;
-    do {
-      char *fl = *(char **)(p + 0x110);
-      float *e;
-      float lw[3], up[3];
-      if (fl != 0 && (*(unsigned *)(fl + 0x74) & 0x4000)) {
-        e = (float *)(*(char **)(p + 0xfc) + off);
-        lw[0] = e[0] - e[4];
-        lw[1] = e[1] - e[5];
-        lw[2] = e[2] - e[6];
-        up[0] = e[4] + e[0];
-        up[1] = e[1] + e[5];
-        up[2] = e[2] + e[6];
-      } else {
-        e = (float *)(*(char **)(p + 0xfc) + off);
-        lw[0] = e[0];
-        lw[1] = e[1];
-        lw[2] = e[2];
-        up[0] = e[4];
-        up[1] = e[5];
-        up[2] = e[6];
-      }
-      if (lw[0] < lo[0])
-        lo[0] = lw[0];
-      if (up[0] > hi[0])
-        hi[0] = up[0];
-      if (lw[1] < lo[1])
-        lo[1] = lw[1];
-      if (up[1] > hi[1])
-        hi[1] = up[1];
-      if (lw[2] < lo[2])
-        lo[2] = lw[2];
-      if (up[2] > hi[2])
-        hi[2] = up[2];
-      off += 0x20;
-    } while (--cnt);
   }
-  *(float *)(obj + 0x158) = a.y;
-  *(float *)(obj + 0x15c) = a.z;
-  *(float *)(obj + 0x14c) = b.y;
-  *(float *)(obj + 0x160) = b.x;
-  *(float *)(obj + 0x150) = b.z;
-  *(float *)(obj + 0x154) = lo[0];
+  for (index = 0; index < GSCN(world)->portal_instance_count * 2; index += 2) {
+    nuvec_s box_minimum;
+    nuvec_s box_maximum;
+
+    if (GSCN(world)->display_list != NULL &&
+        GSCN(world)->display_list->center_extent_bounds > 0) {
+      box_minimum.x = (&GSCN(world)->portal_boxes->center)[index].x -
+                      (&GSCN(world)->portal_boxes->center)[index + 1].x;
+      box_minimum.y = (&GSCN(world)->portal_boxes->center)[index].y -
+                      (&GSCN(world)->portal_boxes->center)[index + 1].y;
+      box_minimum.z = (&GSCN(world)->portal_boxes->center)[index].z -
+                      (&GSCN(world)->portal_boxes->center)[index + 1].z;
+      box_maximum.x = (&GSCN(world)->portal_boxes->center)[index + 1].x +
+                      (&GSCN(world)->portal_boxes->center)[index].x;
+      box_maximum.y = (&GSCN(world)->portal_boxes->center)[index].y +
+                      (&GSCN(world)->portal_boxes->center)[index + 1].y;
+      box_maximum.z = (&GSCN(world)->portal_boxes->center)[index].z +
+                      (&GSCN(world)->portal_boxes->center)[index + 1].z;
+    } else {
+      box_minimum.x = (&GSCN(world)->portal_boxes->center)[index].x;
+      box_minimum.y = (&GSCN(world)->portal_boxes->center)[index].y;
+      box_minimum.z = (&GSCN(world)->portal_boxes->center)[index].z;
+      box_maximum.x = (&GSCN(world)->portal_boxes->center)[index + 1].x;
+      box_maximum.y = (&GSCN(world)->portal_boxes->center)[index + 1].y;
+      box_maximum.z = (&GSCN(world)->portal_boxes->center)[index + 1].z;
+    }
+    if (box_minimum.x < minimum.x) {
+      minimum.x = box_minimum.x;
+    }
+    if (box_maximum.x > maximum.x) {
+      maximum.x = box_maximum.x;
+    }
+    if (box_minimum.y < minimum.y) {
+      minimum.y = box_minimum.y;
+    }
+    if (box_maximum.y > maximum.y) {
+      maximum.y = box_maximum.y;
+    }
+    if (box_minimum.z < minimum.z) {
+      minimum.z = box_minimum.z;
+    }
+    if (box_maximum.z > maximum.z) {
+      maximum.z = box_maximum.z;
+    }
+  }
+  *(nuvec_s *)((u8 *)world + 0x158) = maximum; // level_max
+  *(nuvec_s *)((u8 *)world + 0x14c) = minimum; // level_min
 }
 
 // FUNCTION: LEGOBATMAN 0x004aacb0
@@ -3185,7 +3228,7 @@ void FUN_004abac0(i32 area, i32 flag) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004abc30
+// FUNCTION: LEGOBATMAN 0x004abc30
 void FUN_004abc30(char *edi, char *esi, i32 flag) {
   i32 idx;
   if (edi == 0)
@@ -3206,7 +3249,7 @@ void FUN_004abc30(char *edi, char *esi, i32 flag) {
     StoreSceneProgress(*(SPROG_SCN **)(edi + 0x140), (SPROG *)esi, 0);
   }
   GameAnimSys_StoreProgress(*(GAMEANIMSYS_s **)(edi + 0x2968), idx);
-  FUN_004a7a80(esi, edi);
+  FUN_004a7a80((WORLDINFO_s *)edi, (LEVEL_PROGRESS *)esi);
   if (esi) {
     char *p = *(char **)(edi + 0x134);
     if (esi != p) {
@@ -3521,7 +3564,7 @@ void FUN_004adf10(WORLDINFO_s *world) {
     StoreSceneProgress((SPROG_SCN *)world->scn140, &WF(0x164, SPROG), 1);
     SaveSceneObjectAnimTFactors(world->scn140);
     if (world->scn140 != 0)
-      FUN_004aa1b0((char *)world);
+      FUN_004aa1b0(world);
     if (no_gameplay == 0) {
       world->buf104.addr = (world->buf104.addr + 3) & ~3;
       NuStrCpy(path, cam_path);

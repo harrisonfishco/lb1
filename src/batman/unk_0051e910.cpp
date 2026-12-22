@@ -836,13 +836,13 @@ struct MouseSmoothView {
   f32 smoothed[3];
 };
 
-extern u8 g_unk009cff58;
-extern i8 g_unk009cff51;
+static u8 g_unk009cff58;
+static i8 g_unk009cff51;
 extern i32 g_unk009cff5c;
 extern i32 g_unk009cff60;
 extern i32 g_unk009cff90;
 extern i32 g_unk009cff94;
-extern i32 g_unk009d08b4; // key count
+static i32 g_unk009d08b4; // key count
 
 struct RsKeyboardVt {
   char p0[0x1c];
@@ -1484,6 +1484,7 @@ extern "C" int fclose(void *);
 struct KNOWNJOYPADMAPPINGS {
   char name[0x5e];
   i16 version;
+  u8 pad_0x60[0x9c - 0x60];
 };
 
 // FUNCTION: LEGOBATMAN 0x0051ffc0
@@ -3010,7 +3011,7 @@ extern i32 g_unk0094d3a8, g_unk0094d3ac;
 extern "C" int sprintf(char *, const char *, ...);
 
 struct Unk522d00View {
-  void FUN_00522be0(Unk522d00View *self, i32 n, char *buf);
+  void FUN_00522be0(KNOWNJOYPADMAPPINGS *records, i32 count, char *directory);
   void FUN_00522d00();
 };
 
@@ -3018,26 +3019,26 @@ extern u8 g_unk0094c048;
 extern u8 g_unk009cff50;
 
 // STUB: LEGOBATMAN 0x00522be0
-void Unk522d00View::FUN_00522be0(Unk522d00View *self, i32 n, char *buf) {
-  char path[0x400];
-  void *f;
-  i32 i;
-  if (g_unk0094c048 == 0) {
-    NuStrCpy(path, buf);
+void Unk522d00View::FUN_00522be0(KNOWNJOYPADMAPPINGS *records, i32 count,
+                                 char *directory) {
+  if (!g_unk0094c048) {
+    char path[1024];
+    i32 i;
+    NuStrCpy(path, directory);
     NuStrCat(path, "Mappings.dat");
-    f = PcOpenPlatformFile(path, (const char *)0x851479, 0, "wb");
-    if (f != 0) {
+    void *file = PcOpenPlatformFile(path, "", 0, "wb");
+    if (file != 0) {
       i = 0x4d415056;
-      fwrite(&i, 4, 1, f);
-      i = 0x13;
-      fwrite(&i, 4, 1, f);
-      fwrite(self, n * 0x9c, 1, f);
-      fclose(f);
+      fwrite(&i, 4, 1, file);
+      i = 19;
+      fwrite(&i, 4, 1, file);
+      fwrite(records, count * sizeof(*records), 1, file);
+      fclose(file);
     }
-    for (i = 0; i < n; i++) {
-      KNOWNJOYPADMAPPINGS *m = (KNOWNJOYPADMAPPINGS *)((char *)self + i * 0x9c);
-      if (m->name[0] != 0 && g_unk009cff50 != 0) {
-        ((InputRemapClass *)this)->DebugSaveMappingAsText(buf, m);
+    for (i = 0; i < count; ++i) {
+      if (records[i].name[0] && g_unk009cff50) {
+        ((InputRemapClass *)this)
+            ->DebugSaveMappingAsText(directory, &records[i]);
       }
     }
   }
@@ -3048,7 +3049,7 @@ void Unk522d00View::FUN_00522d00() {
   char buf[0x400];
   sprintf(buf, "%s\\%s\\%s\\",
           PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
-  FUN_00522be0(this, 0x40, buf);
+  FUN_00522be0((KNOWNJOYPADMAPPINGS *)this, 0x40, buf);
 }
 
 // FUNCTION: LEGOBATMAN 0x00522d70

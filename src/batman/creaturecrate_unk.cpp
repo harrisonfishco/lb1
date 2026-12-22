@@ -112,47 +112,45 @@ u32 ObjHitObj_Flags(void *obj);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 
-// STUB: LEGOBATMAN 0x0043ab10
+// FUNCTION: LEGOBATMAN 0x0043ab10
 void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {
-  nuvec_s zero;
-  i32 offset;
-  numtx_s mtx;
-  CC_AddPart_s part;
-  CC_Part_s *p;
-  zero.x = 0.0f;
-  zero.y = 0.0f;
-  zero.z = 0.0f;
-  offset = (g_unk00936e34 ? 0xb4 : 0xcd) << 4;
-  if (NuSpecialExistsFn(
-          (nuhspecial_s *)((u8 *)g_unk00960894->lev_objs + offset))) {
-    NuMtxSetTranslation(&mtx, &obj->v80);
-    mtx.m31 += y_offset;
-    part = Default_ADDPART;
-    part.f14 = g_unk008514cc;
-    part.f18 = g_unk008514cc;
-    part.matrix = &mtx;
-    part.velocity = &zero;
-    part.time_step = FRAMETIME;
-    part.gravity = -2.0f;
-    part.special = (nuhspecial_s *)((u8 *)g_unk00960894->lev_objs + offset);
-    part.flags = 0x313;
-    part.obj = obj;
-    part.fn58 = (void *)g_unk004025f4;
-    part.fn34 = (void *)g_unk0040162c;
-    part.fn50 = (void *)g_unk004018c0;
-    p = AddPart(&part);
-    if (p != 0) {
-      p->f228 = ObjHitObj_Flags(obj);
-      if (!(arg3 > 0.0f)) {
-        p->f1b4 = 0;
-        p->f1d8 = 0;
-        arg3 = 0.0f;
-      }
-      p->f21c = arg3;
-      obj->f1fc &= ~0x1000;
-      obj->b3ce = 3;
-    }
+  nuvec_s velocity = {0.0f, 0.0f, 0.0f};
+  numtx_s matrix;
+  CC_AddPart_s parameters;
+  CC_Part_s *part;
+  i32 index = g_unk00936e34 ? 0xb4 : 0xcd;
+  if (NuSpecialExistsFn(&g_unk00960894->lev_objs[index].special) == 0) {
+    return;
   }
+  NuMtxSetTranslation(&matrix, &obj->v80);
+  matrix.m31 += y_offset;
+  parameters = Default_ADDPART;
+  parameters.matrix = &matrix;
+  parameters.velocity = &velocity;
+  parameters.f14 = 0.1f;
+  parameters.f18 = 0.1f;
+  parameters.special = &g_unk00960894->lev_objs[index].special;
+  parameters.time_step = FRAMETIME;
+  parameters.gravity = -2.0f;
+  parameters.flags = 0x313;
+  parameters.obj = obj;
+  parameters.fn58 = (void *)g_unk004025f4;
+  parameters.fn34 = (void *)g_unk0040162c;
+  parameters.fn50 = (void *)g_unk004018c0;
+  part = AddPart(&parameters);
+  if (part == NULL) {
+    return;
+  }
+  part->f228 = ObjHitObj_Flags(obj);
+  if (arg3 > 0.0f) {
+    part->f21c = arg3;
+  } else {
+    part->f1b4 = 0;
+    part->f1d8 = 0;
+    part->f21c = 0.0f;
+  }
+  obj->f1fc &= ~0x1000;
+  obj->b3ce = 3;
 }
 
 // ManageGameObjects (FUN_0043acd0) locals: LB1 offsets only.

@@ -615,26 +615,36 @@ f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *out);
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 flags, i32 mask);
 
-// STUB: LEGOBATMAN 0x0040c0d0
+// FUNCTION: LEGOBATMAN 0x0040c0d0
 static Unk0040c0d0Shard *FUN_0040c0d0(WORLDINFO_s *world, GameObject_s *obj) {
-  Unk0040c0d0Shard *shard = (Unk0040c0d0Shard *)world->shards;
+  Unk0040c0d0Shard *shard;
+  Unk0040c0d0Shard *nearest;
+  Unk0040c0d0Shard *result;
+  NUVEC delta;
+  NUVEC origin;
+  NUVEC target;
+  NUVEC ray;
+  f32 best;
+  i32 index;
+
+  shard = (Unk0040c0d0Shard *)world->shards;
   if (shard == NULL) {
     return NULL;
   }
   i32 all = Cheats_CheckFlags(0x80000000) != 0 && g_unk009be5dc != 0;
   f32 range = Cheats_CheckFlags(0x80000000) != 0 ? 0.25f : 0.15f;
-  f32 best = 64.0f;
-  Unk0040c0d0Shard *nearest = NULL;
-  NUVEC delta;
-  for (i32 i = 0; i < world->shard_count; ++i, ++shard) {
+  best = 64.0f;
+  nearest = NULL;
+  for (index = 0; index < world->shard_count; ++index, ++shard) {
     if (shard->active && shard->visible && shard->drawn && !shard->spinning &&
         !shard->collected) {
       f32 dx;
       f32 dy;
+      f32 distance;
       if (all || ((dx = NuFabs(shard->screen_x -
                                *(f32 *)((char *)obj + 0x94c))) < range &&
                   (dy = NuFabs(shard->screen_y - obj->f950)) < range)) {
-        f32 distance = NuVecDistSqr(&shard->position, &obj->v80, &delta);
+        distance = NuVecDistSqr(&shard->position, &obj->v80, &delta);
         if (distance < best) {
           best = distance;
           nearest = shard;
@@ -642,11 +652,8 @@ static Unk0040c0d0Shard *FUN_0040c0d0(WORLDINFO_s *world, GameObject_s *obj) {
       }
     }
   }
-  Unk0040c0d0Shard *result = nearest;
+  result = nearest;
   if (nearest != NULL) {
-    NUVEC origin;
-    NUVEC target;
-    NUVEC ray;
     origin.x = obj->v80.x;
     origin.y = ((f64)obj->upper_position.y + (f64)obj->v80.y) * 0.5;
     origin.z = obj->v80.z;

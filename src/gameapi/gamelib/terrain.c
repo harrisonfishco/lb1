@@ -2691,8 +2691,8 @@ f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask) {
 }
 
 // STUB: LEGOBATMAN 0x0056b1c0
-i32 CheckCylinder(i32 first_vertex, i32 second_vertex, i32 *vertex_mask,
-                  i32 remaining_vertex_mask) {
+i32 CheckCylinder(i32 second_vertex, i32 first_vertex,
+                  i32 remaining_vertex_mask, i32 *vertex_mask) {
   NUVEC edge_direction;
   f64 horizontal_length_sq_wide;
   f32 line_distance_sq;
@@ -3147,18 +3147,18 @@ i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
     DeRotateTerrain(surface);
 
     if (primary_start >= -TerI->collision_radius) {
-      if (CheckCylinder(0, 1, &vertex_mask, 0xc) != 0) {
+      if (CheckCylinder(1, 0, 0xc, &vertex_mask) != 0) {
         TerI->hit_edge = TERRAIN_HIT_EDGE_0_1;
         collision_found |= 1;
         TerI->shape_adjusted = surface->normal_flags & 1;
       }
-      if (CheckCylinder(2, 0, &vertex_mask, 0xa) != 0) {
+      if (CheckCylinder(0, 2, 0xa, &vertex_mask) != 0) {
         TerI->hit_edge = TERRAIN_HIT_EDGE_2_0;
         collision_found |= 1;
         TerI->shape_adjusted = surface->normal_flags & 1;
       }
     }
-    hit = CheckCylinder(1, 2, &vertex_mask, 0x9);
+    hit = CheckCylinder(2, 1, 0x9, &vertex_mask);
     if (hit != 0) {
       TerI->hit_edge = TERRAIN_HIT_EDGE_1_2;
       collision_found |= 1;
@@ -3168,12 +3168,12 @@ i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
 
     if (surface->normals[1].y < 65536.0f &&
         secondary_start >= -TerI->collision_radius) {
-      if (CheckCylinder(1, 3, &vertex_mask, 0x5) != 0) {
+      if (CheckCylinder(3, 1, 0x5, &vertex_mask) != 0) {
         TerI->hit_edge = TERRAIN_HIT_EDGE_1_3;
         collision_found |= 1;
         TerI->shape_adjusted = (surface->normal_flags >> 1) & 1;
       }
-      hit = CheckCylinder(3, 2, &vertex_mask, 0x3);
+      hit = CheckCylinder(2, 3, 0x3, &vertex_mask);
       if (hit != 0) {
         TerI->hit_edge = TERRAIN_HIT_EDGE_3_2;
         collision_found |= 1;

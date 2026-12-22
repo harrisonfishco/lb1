@@ -283,7 +283,9 @@ public:
   char pad0[0x57c];
   Unk699740Var *vars[0x104];
   i32 count; // 0x98c
-  char pad990[0xa57 - 0x990];
+  char pad990[0xa55 - 0x990];
+  u8 output_suppressed; // 0xa55
+  u8 pada56;
   u8 emit_semantics;           // 0xa57
   u8 emit_registers;           // 0xa58
   u8 emit_centroid;            // 0xa59
@@ -295,6 +297,8 @@ public:
   i32 texcoord_count;       // 0xa70
   i32 color_count;          // 0xa74
   const char *profile_name; // 0xa78
+  char pada7c[0xa8c - 0xa7c];
+  Unk699740Out *active_output; // 0xa8c
 };
 
 struct VirtualStackAllocator { // size 0x10
@@ -738,8 +742,6 @@ void Unk699740Interp::EmitDefines(Unk699740Out *out) {
 
 // STUB: LEGOBATMAN 0x006999b0
 void Unk699740Interp::Expand(Unk6999b0Node *node, Unk699740Out *out) {
-  Unk699740Out *&active_output = *(Unk699740Out **)((char *)this + 0xa8c);
-  u8 &output_suppressed = *(u8 *)((char *)this + 0xa55);
   Unk699740Out *saved_output = active_output;
   active_output = out;
   while (node != NULL) {
@@ -757,22 +759,22 @@ void Unk699740Interp::Expand(Unk6999b0Node *node, Unk699740Out *out) {
       break;
     }
     case 1:
-      addSymbol(node->definition.name, node->definition.value, false);
-      if (!output_suppressed && out != NULL) {
+      addSymbol(node->definition.name, node->definition.value, 0);
+      if (output_suppressed == 0 && out != NULL) {
         const char *value =
             node->definition.value != NULL ? node->definition.value : "";
-        out->FUN_00699f20(g_str0086fb18);
+        out->FUN_00699f20("#define ");
         out->FUN_00699f20(node->definition.name);
-        out->FUN_00699f20(g_str00859b14);
+        out->FUN_00699f20(" ");
         out->FUN_00699f20(value);
-        out->FUN_00699f20(g_str0086fb14);
+        out->FUN_00699f20("\r\n");
       }
       break;
     case 2:
       if (out != NULL) {
         out->FUN_00699f20("#undef ");
         out->FUN_00699f20(node->definition.name);
-        out->FUN_00699f20(g_str0086fb14);
+        out->FUN_00699f20("\r\n");
       }
       break;
     case 3:
@@ -799,7 +801,7 @@ void Unk699740Interp::Expand(Unk6999b0Node *node, Unk699740Out *out) {
     case 4: {
       const char *name = node->reference.name;
       i32 depth = node->reference.alias_depth;
-      for (i32 i = 0; i < depth; i++) {
+      for (i32 i = 0; i < depth; ++i) {
         name = ((Table698350 *)this)->Find(name)->value;
       }
       Unk699740Var *definition = (Unk699740Var *)((Unk00698450Table *)this)
@@ -810,9 +812,9 @@ void Unk699740Interp::Expand(Unk6999b0Node *node, Unk699740Out *out) {
             (Unk699740Var *)((Unk00698450Table *)this)->FindFlagged(name);
       }
       if (definition != NULL) {
-        definition->flag++;
-        const char *marker = getDefineMarker(*definition);
-        addSymbol(marker, 0, false);
+        ++definition->flag;
+        const char *rendered = getDefineMarker(*definition);
+        addSymbol(rendered, NULL, 0);
       }
       break;
     }
@@ -822,8 +824,8 @@ void Unk699740Interp::Expand(Unk6999b0Node *node, Unk699740Out *out) {
     case 6:
       if (out != NULL) {
         u32 flags = node->emit.flags;
-        bool uniform = (flags >> 5) & 1;
-        if (uniform) {
+        bool program = (flags >> 5) & 1;
+        if (program) {
           printUniforms(out);
         } else if (flags == 0x2010) {
           printAttributes(out);

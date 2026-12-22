@@ -44,9 +44,9 @@ typedef struct DOOR_s {
   i16 freeplay_level;            // 0xf4
   u8 teleport_in;                // 0xf6, 0 = "air"
   u8 teleport_out;               // 0xf7, 0 = "air"
-  u8 next_sock;                  // 0xf8
+  i8 next_sock;                  // 0xf8
   u8 flags;                      // 0xf9
-  u8 vehicle;                    // 0xfa
+  i8 vehicle;                    // 0xfa
   u8 active;                     // 0xfb
   DOORSPLINE_s *camera_spline;   // 0xfc
   f32 camera_wait;               // 0x100
@@ -168,7 +168,7 @@ void NuFParDestroy(NUFPAR *parser);
 // GLOBAL: LEGOBATMAN 0x00963658
 extern u8 Door_ConfigKeywords[];
 // GLOBAL: LEGOBATMAN 0x00acaffc
-extern WORLDINFO_s *D_worldinfo;
+static WORLDINFO_s *D_worldinfo;
 // GLOBAL: LEGOBATMAN 0x00acafe0
 static DOOR_s *D_door;
 // GLOBAL: LEGOBATMAN 0x00ab056c
@@ -176,68 +176,69 @@ extern nuvec_s v000;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
-// STUB: LEGOBATMAN 0x00614d10
-// close: with a bool in_door the registers line up; the original stores it as
-// a dword in the dead `config` slot.
+// FUNCTION: LEGOBATMAN 0x00614d10
 void Doors_Configure(WORLDINFO_s *world, char *config) {
-  world->doors = 0;
-  if (world->scn140 == 0)
+  NUFPAR *parser;
+  DOOR_s *door;
+  i32 in_door;
+  world->doors = NULL;
+  if (world->scn140 == NULL) {
     return;
-
-  NUFPAR *parser = NuFParCreateMem("doors", config, 0xffff);
-  if (parser == 0)
+  }
+  parser = NuFParCreateMem("doors", config, 0xffff);
+  if (parser == NULL) {
     return;
-
-  world->buf104.addr = (world->buf104.addr + 15) & ~15;
-  DOOR_s *door = (DOOR_s *)world->buf104.addr;
-  world->doors = door;
+  }
+  world->buf104.addr = (world->buf104.addr + 15) & ~15u;
+  world->doors = door = (DOOR_s *)world->buf104.addr;
   NuFParPushCom(parser, Door_ConfigKeywords);
-
-  bool in_door = false;
+  in_door = 0;
   while (NuFParGetLine(parser) != 0) {
-    if (NuFParGetWord(parser) == 0)
+    if (NuFParGetWord(parser) == 0) {
       continue;
+    }
     if (in_door) {
       if (NuStrICmp(parser->word_buf, "door_end") == 0) {
         in_door = 0;
-        if (door->spline != 0 && door->level != -1) {
-          if (door->freeplay_level == -1)
+        if (door->spline != NULL && door->level != -1) {
+          if (door->freeplay_level == -1) {
             door->freeplay_level = door->level;
-          door++;
-          world->door_count++;
+          }
+          ++door;
+          ++world->door_count;
         }
       } else {
         NuFParInterpretWord(parser);
       }
     } else if (NuStrICmp(parser->word_buf, "door_start") == 0) {
-      door->name[0] = '\0';
-      door->camera_spline_name[0] = '\0';
-      door->spline = 0;
-      door->pos = v000;
-      door->radius = 1.0f;
-      door->normal = v001;
-      door->camera_wait = 0.0f;
-      door->camera_blend_time = 1.0f;
       in_door = 1;
       D_worldinfo = world;
       D_door = door;
+      door->name[0] = '\0';
+      door->camera_spline_name[0] = '\0';
+      door->spline = NULL;
+      door->pos = v000;
+      door->radius = 1.0f;
+      door->normal = v001;
       door->level = -1;
       door->level_f2 = -1;
       door->freeplay_level = -1;
-      door->next_sock = 0xff;
+      door->next_sock = -1;
       door->flags = 0;
-      door->vehicle = 0xff;
+      door->vehicle = -1;
       door->active = 0;
-      door->camera_spline = 0;
+      door->camera_spline = NULL;
+      door->camera_wait = 0.0f;
+      door->camera_blend_time = 1.0f;
       door->takeover_character_mask = 0;
     }
   }
-
   NuFParDestroy(parser);
-  if (world->door_count > 0)
-    world->buf104.addr = ((u32)door + 15) & ~15;
-  else
-    world->doors = 0;
+  if (world->door_count > 0) {
+    world->buf104.addr = ((u32)door + 15) & ~15u;
+  } else {
+    world->doors = NULL;
+  }
 }
 
 // name is a Mac pairing hint (order): verify
@@ -603,7 +604,7 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       g_unk00acb070 = 1;
     }
   done:
-    Door_NextSock = (i8)door->next_sock;
+    Door_NextSock = door->next_sock;
     Door_SetCutCam(door);
   }
   ResetBits |= 8;
@@ -1536,30 +1537,28 @@ extern nuvec_s g_unk00acb670[2];
 extern nuvec_s *g_unk00acb694p;
 extern nuvec_s *g_unk00acb698p;
 
-// STUB: LEGOBATMAN 0x006171a0
-void Door_SetCamState(nuvec_s *i, nuvec_s *b, i32 c, f32 d, f32 e, f32 f, f32 g,
-                      i32 h, i32 unused, i32 j) {
+// FUNCTION: LEGOBATMAN 0x006171a0
+void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 target_guid,
+                      f32 start, f32 end, f32 blend_in, f32 blend_out,
+                      i32 follow_target, i32 follow_camera, i32 borders) {
   g_unk00acb120.w0 = 2;
   g_unk00acb120.w2 = 0xc;
   g_unk00acb120.pts = g_unk00acb670;
-  g_unk00acb120.v = c;
+  g_unk00acb120.v = target_guid;
   memset(g_unk00acb130, 0, 0x540);
-  if (i != NULL) {
-    g_unk00acb670[0] = *i;
+  if (camera != NULL) {
+    g_unk00acb670[0] = *camera;
   }
-  if (b != NULL) {
-    g_unk00acb670[1] = *b;
+  if (target != NULL) {
+    g_unk00acb670[1] = *target;
   }
-  FUN_006170b0((i32)&g_unk00acb120, d, e, f, g, j, 0);
-  if (b != NULL) {
-    if (h != 0) {
-      g_unk00acb694p = b;
-    }
+  FUN_006170b0((i32)&g_unk00acb120, start, end, blend_in, blend_out, borders,
+               0);
+  if (target != NULL && follow_target != 0) {
+    g_unk00acb694p = target;
   }
-  if (i != NULL) {
-    if (h != 0) {
-      g_unk00acb698p = i;
-    }
+  if (camera != NULL && follow_camera != 0) {
+    g_unk00acb698p = camera;
   }
 }
 

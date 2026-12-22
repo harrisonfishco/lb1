@@ -274,8 +274,16 @@ struct Unk4b7890Obj {
   u8 mode;
 };
 struct Unk4b7890Player {
-  char pad0[0x1fc];
-  u32 b1fc;
+  char pad0[0x1e8];
+  u64 collision_identity_mask; // 0x1e8
+  u64 collision_contact_mask;  // 0x1f0
+  char pad1f8[4];
+  u32 b1fc; // 0x1fc
+  char pad200[0x24c - 0x200];
+  i8 player_index; // 0x24c
+  char pad24d[0x257 - 0x24d];
+  u8 dead; // 0x257
+  char pad258[0x1648 - 0x258];
 };
 void SetBonusWinner(i32 player);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
@@ -300,66 +308,58 @@ void FUN_004b7890(Unk4b7890Obj *obj, i32 mode, i32 b) {
 
 struct Unk4b7950Arg {
   char pad0[4];
-  i16 *p4;
-  f32 f8;
+  i16 *p4; // 0x04
+  f32 f8;  // 0x08
   char padc[0x11];
-  u8 mode;
-};
-struct Unk4b7950Obj {
-  char pad0[0x1e8];
-  u64 f1e8;
-  u64 f1f0;
-  char pad1f8[4];
-  u8 b1fc;
-};
-struct Unk4b7950Ent {
-  char pad0[0x1e8];
-  u64 f1e8;
-  char pad1f0[0x1fc - 0x1f0];
-  u32 flags;
-  char pad200[0x24c - 0x200];
-  i8 b24c;
-  char pad24d[0x257 - 0x24d];
-  u8 b257;
-  char pad258[0x1648 - 0x258];
+  u8 mode; // 0x1d
 };
 i32 GetMenuID();
 extern i32 HIGHGAMEOBJECT;
-extern char *Obj;
-extern "C" Unk4b7950Obj *FindGameObject(i32 id, u32 a, u32 b, u32 c, u32 d);
+extern Unk4b7890Player *Obj;
+extern "C" Unk4b7890Player *FindGameObject(i32 id, u32 a, u32 b, u32 c, u32 d);
 
-// STUB: LEGOBATMAN 0x004b7950
-void FUN_004b7950(Unk4b7950Arg *arg) {
-  Unk4b7950Obj *o = FindGameObject(*arg->p4, 0, 0, 1, 0);
-  if (!(arg->f8 < g_unk00851400) && GetMenuID() != 9) {
-    u64 mask;
-    if (o) {
-      mask = o->f1e8;
-    } else {
-      mask = 0;
-      for (i32 n = 0; n < HIGHGAMEOBJECT; n++) {
-        Unk4b7950Ent *p = (Unk4b7950Ent *)Obj + n;
-        if ((p->flags & 1) && (p->flags & 0x1000) && p->b257 == 0 &&
-            p->b24c == -1) {
-          mask |= p->f1e8;
-        }
+// FUNCTION: LEGOBATMAN 0x004b7950
+void FUN_004b7950(Unk4b7950Arg *system) {
+  Unk4b7890Player *target;
+  Unk4b7890Player *candidate;
+  u64 mask;
+  i32 index;
+  target = FindGameObject(*system->p4, 0, 0, 1, 0);
+  if (system->f8 < 3.0f) {
+    return;
+  }
+  if (GetMenuID() == 9) {
+    return;
+  }
+  if (target != 0) {
+    mask = target->collision_identity_mask;
+  } else {
+    mask = 0;
+    for (index = 0; index < HIGHGAMEOBJECT; ++index) {
+      candidate = &Obj[index];
+      if ((candidate->b1fc & 1) != 0 && (candidate->b1fc & 0x1000) != 0 &&
+          candidate->dead == 0 && candidate->player_index == -1) {
+        mask |= candidate->collision_identity_mask;
       }
     }
-    for (i32 k = 0; k < 8; k++) {
-      Unk4b7950Obj *pl = ((Unk4b7950Obj **)Player)[k];
-      if (pl && (pl->b1fc & 0x80) && (pl->f1f0 & mask))
-        goto found;
-    }
-    return;
-  found:
-    if (netclient != 0)
+  }
+  for (index = 0; index < 8; ++index) {
+    candidate = Player[index];
+    if (candidate != 0 && (candidate->b1fc & 0x80) != 0 &&
+        (candidate->collision_contact_mask & mask) != 0) {
+      if (netclient != 0) {
+        return;
+      }
+      system->mode = 2;
+      SetBonusWinner(qrand() / 0x8000);
+      if (Player[BonusWinner] == 0 ||
+          ((Player[BonusWinner]->b1fc & 0x80) == 0)) {
+        BonusWinner = BonusWinner == 0;
+      }
+      BonusWinFlag = 0;
+      NewMenuBatte(9, -1, -1);
+      ClearUnk5d31f0Slots();
       return;
-    arg->mode = 2;
-    SetBonusWinner(qrand() / 0x8000);
-    if (Player[BonusWinner] == 0 || !(Player[BonusWinner]->b1fc & 0x80))
-      BonusWinner = BonusWinner == 0;
-    BonusWinFlag = 0;
-    NewMenuBatte(9, -1, -1);
-    ClearUnk5d31f0Slots();
+    }
   }
 }

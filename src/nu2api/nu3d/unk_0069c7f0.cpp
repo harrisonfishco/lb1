@@ -26,6 +26,14 @@ struct VirtualStackAllocator;
 class ShaderCompilerBufferAllocator {
 public:
   void Resize(i32 size);
+  char *GetData() { return buffer; }
+  void Clear() { length = 0; }
+  void SetLength(i32 new_length) {
+    if (capacity < new_length) {
+      Resize(new_length);
+    }
+    length = new_length;
+  }
 
   char *buffer; // 0x0
   i32 length;   // 0x4
@@ -50,7 +58,9 @@ __int64 NuFileOpenSize(int id);
 int NuFileRead(int file, void *buf, int size);
 void NuFileClose(int file);
 bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
-void Unk_0069a950(void);
+// Stand-in for 0x0069a950 (lives in unk_00699f00.cpp), diagnostics compiled
+// out: the varargs keep the calls.
+static void Unk_0069a950(...) {}
 
 class ShaderBuilderGen {
 public:
@@ -100,45 +110,44 @@ bool ShaderBuildView::compileInto(void *a, void *b) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_compiler.cpp
-// STUB: LEGOBATMAN 0x0069aec0
+// FUNCTION: LEGOBATMAN 0x0069aec0
 ShaderParserNode *
 ShaderBuilderGen::ParseFile(const char *filename,
                             ShaderCompilerBufferAllocator *input, i32 offset,
                             VirtualStackAllocator *memory) {
+  char directory[0x100];
+  char path[0x100];
   i32 position = 0;
-  void *dat = NuDatGet();
   int file = 0;
+  void *dat = NuDatGet();
+  i32 size;
   NuDatSet(0);
-  char path[256];
-  char entry[256];
   do {
-    if (!ShaderNextDirectory(include_directories, &position, entry))
+    if (!ShaderNextDirectory(include_directories, &position, directory)) {
       break;
-    sprintf(path, "%s\\%s", entry, filename);
+    }
+    sprintf(path, "%s\\%s", directory, filename);
     file = NuFileOpen(path, 0);
   } while (file == 0);
   NuDatSet(dat);
-  if (file == 0)
-    ((void (*)(const char *, ...))Unk_0069a950)(path, include_directories);
-  i32 size = (i32)NuFileOpenSize(file);
+  if (file == 0) {
+    Unk_0069a950(path, include_directories);
+  }
+  size = (i32)NuFileOpenSize(file);
   if (size <= 0) {
     Unk_0069a950();
     return 0;
   }
-  i32 end = offset + size;
-  input->length = 0;
-  if (input->capacity < end)
-    input->Resize(end);
-  input->length = end;
-  char *data = input->buffer;
-  NuFileRead(file, data + offset, size);
+  input->Clear();
+  input->SetLength(offset + size);
+  NuFileRead(file, input->GetData() + offset, size);
   NuFileClose(file);
-  char *prefix = input->buffer;
-  memset(prefix, 0x20, offset);
-  for (i32 i = 0; i < offset; i += 100)
-    input->buffer[i] = '\n';
+  memset(input->GetData(), ' ', offset);
+  for (i32 i = 0; i < offset; i += 100) {
+    input->GetData()[i] = '\n';
+  }
   ShaderCompilerParser parser;
-  parser.SetIncludeDirectories(entry);
+  parser.SetIncludeDirectories(directory);
   return parser.Parse(input, offset, 1, memory);
 }
 

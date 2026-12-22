@@ -786,8 +786,8 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 
 // STUB: LEGOBATMAN 0x00606640
-static void FUN_00606640(Unk606640View *o, Unk606640Target *a,
-                         Unk606640Target *b) {
+static void FUN_00606640(Unk606640Target *a, Unk606640Target *b,
+                         Unk606640View *o) {
   i8 m = o->f9e1;
   switch (m) {
   case 7:
@@ -932,9 +932,9 @@ static void FUN_00606640(Unk606640View *o, Unk606640Target *a,
 // file.
 void Unk_InlineUser_00606640(Unk606640View *o, Unk606640Target *t, i32 mode) {
   if (mode == 0) {
-    FUN_00606640(o, o->p9a8, o->p9bc);
+    FUN_00606640(o->p9a8, o->p9bc, o);
   } else {
-    FUN_00606640(o, t, o->p9bc);
+    FUN_00606640(t, o->p9bc, o);
   }
 }
 

@@ -502,28 +502,22 @@ extern Unk71fe90Obj **g_unk029f44b8;
 void Unk_006fceb0(void);
 #define Unk006fceb0Ret() ((i32 (*)(void))Unk_006fceb0)()
 
-// STUB: LEGOBATMAN 0x0071fe90
+// FUNCTION: LEGOBATMAN 0x0071fe90
 void FUN_0071fe90(Unk71fe90Obj *obj) {
+  u32 index;
+  i32 found = -1;
   NuThreadCriticalSectionBegin(g_unk029f45f4);
   if (obj->flag == 0) {
     NuThreadCriticalSectionEnd(g_unk029f45f4);
     return;
   }
-  u32 i = 0;
-  if (!(g_unk029f4468 > 0)) {
-    goto out;
-  }
-  do {
-    if (g_unk029f446c[i] == obj) {
-      goto found;
+  for (index = 0; index < g_unk029f4468; ++index) {
+    if (g_unk029f446c[index] == obj) {
+      found = (i32)index;
+      break;
     }
-    i++;
-  } while (i < g_unk029f4468);
-  NuThreadCriticalSectionEnd(g_unk029f45f4);
-  return;
-found:
-  if (i == (u32)-1) {
-  out:
+  }
+  if (found == -1) {
     NuThreadCriticalSectionEnd(g_unk029f45f4);
     return;
   }
@@ -1291,7 +1285,7 @@ f32 DisplaySceneDistanceFadePC(f32 distance, f32 start, f32 end) {
   return alpha;
 }
 
-extern i32 g_unk00adf6fc;
+extern volatile i32 g_unk00adf6fc;
 extern i32 g_unk029f4018;
 extern NUDISPLAY_LIST_VIEW *g_unk029f401c[];
 extern NUDISPLAY_LIST_VIEW g_unk029f441c;
@@ -1371,49 +1365,53 @@ static void FUN_007213d0(Unk007213d0 *self) {
 extern i32 g_unk029f557c;
 extern void Unk_0058fc70(i32 id);
 
-// STUB: LEGOBATMAN 0x00721520
-static void FUN_00721520(Unk007213d0 *self) {
-  Unk007213d0 *s = self;
+// FUNCTION: LEGOBATMAN 0x00721520
+static void FUN_00721520(Unk007213d0 *scene) {
   Unk_0058fc70(g_unk029f557c);
-  u16 *cnt = s->counts;
-  u8 *prev = s->tab[(~(s->flags >> 15)) & 1];
-  u8 *p = s->tab[(s->flags >> 15) & 1];
-  i32 groups = (s->count + 15) / 16;
-  i32 i = 0;
-  for (i32 g = 0; g < groups; g++, p += 4, prev += 4) {
-    if (*(i32 *)p == *(i32 *)prev) {
-      i += 16;
+  u32 *current = (u32 *)scene->tab[(scene->flags >> 15) & 1];
+  u32 *other = (u32 *)scene->tab[~(scene->flags >> 15) & 1];
+  u16 *counts = scene->counts;
+  i32 object = 0;
+  i32 word;
+  i32 byte_index;
+  i32 shift;
+  i32 index;
+  i32 words = (scene->count + 15) / 16;
+  u8 bits;
+  u32 code;
+  i32 *indices;
+  NUDISPLAYLISTITEM *item;
+
+  for (word = 0; word < words; word++) {
+    if (current[word] == other[word]) {
+      object += 16;
       continue;
     }
-    for (i32 k = 0; k < 4; k++) {
-      u32 b = p[k];
-      for (i32 sh = 0; sh < 8; sh += 2) {
-        u32 m = (b >> sh) & 3;
-        switch (m) {
-        case 0:
-          for (i32 n = 0; n < cnt[i]; n++) {
-            char *q = s->verts + s->entries[i].idx[n] * 16;
-            q[1] = 0;
-            q[-0xf] = 0;
+    for (byte_index = 0; byte_index < 4; byte_index++) {
+      bits = ((u8 *)&current[word])[byte_index];
+      for (shift = 0; shift < 8; shift += 2) {
+        indices = (i32 *)scene->entries[object].idx;
+        code = (bits >> shift) & 3;
+        if (code == 0) {
+          for (index = 0; index < counts[object]; index++) {
+            item = &((NUDISPLAYLISTITEM *)scene->verts)[indices[index]];
+            item->id = 0;
+            item[-1].id = 0;
           }
-          break;
-        case 1:
-          for (i32 n = 0; n < cnt[i]; n++) {
-            char *q = s->verts + s->entries[i].idx[n] * 16;
-            q[1] = 3;
-            q[-0xf] = 3;
+        } else if (code == 1) {
+          for (index = 0; index < counts[object]; index++) {
+            item = &((NUDISPLAYLISTITEM *)scene->verts)[indices[index]];
+            item->id = 3;
+            item[-1].id = 3;
           }
-          break;
-        default:
-          for (i32 n = 0; n < cnt[i]; n++) {
-            char *q = s->verts + s->entries[i].idx[n] * 16;
-            q[1] = 3;
-            q[-0xf] = 3;
+        } else {
+          for (index = 0; index < counts[object]; index++) {
+            item = &((NUDISPLAYLISTITEM *)scene->verts)[indices[index]];
+            item->id = 3;
+            item[-1].id = 3;
           }
-          break;
         }
-        i++;
-        if (i >= s->count) {
+        if (++object >= scene->count) {
           return;
         }
       }
@@ -1421,36 +1419,33 @@ static void FUN_00721520(Unk007213d0 *self) {
   }
 }
 
-// STUB: LEGOBATMAN 0x007216d0
+// FUNCTION: LEGOBATMAN 0x007216d0
 void FUN_007216d0(void) {
+  Unk7216d0Node *sort;
+  i32 i;
   NuThreadCriticalSectionBegin(g_unk029f45f4);
   g_unk029f441c.render_flags = (g_unk029f441c.render_flags & ~0x8000u) |
                                (~g_unk029f441c.render_flags & 0x8000u);
   ResetSceneBeforeFramePC(&g_unk029f441c, 0);
-  i32 gate = g_unk00adf6fc;
-  if (gate == 0) {
-    i32 i = 0;
+  if (g_unk00adf6fc == 0) {
+    i = 0;
     if (g_unk029f4018 > 0) {
-      NUDISPLAY_LIST_VIEW **pp = g_unk029f401c;
+      NUDISPLAY_LIST_VIEW **scenes = g_unk029f401c;
       do {
-        NUDISPLAY_LIST_VIEW *s = *pp;
-        s->render_flags =
-            (s->render_flags & ~0x8000u) | (~s->render_flags & 0x8000u);
-        ResetSceneBeforeFramePC(s, 0);
-        Unk7216d0Sub *sub = ((Unk7216d0Scene *)s)->sub;
-        if (sub != NULL) {
-          sub->f44 = 0;
+        NUDISPLAY_LIST_VIEW *scene = *scenes;
+        scene->render_flags =
+            (scene->render_flags & ~0x8000u) | (~scene->render_flags & 0x8000u);
+        ResetSceneBeforeFramePC(scene, 0);
+        if (((Unk7216d0Scene *)scene)->sub != NULL) {
+          ((Unk7216d0Scene *)scene)->sub->f44 = 0;
         }
         ++i;
-        ++pp;
+        ++scenes;
       } while (i < g_unk029f4018);
     }
-    Unk7216d0Node *n = (Unk7216d0Node *)g_unk029f452c;
-    if (n != NULL) {
-      do {
-        n->flags &= ~2u;
-        n = n->next;
-      } while (n != NULL);
+    for (sort = (Unk7216d0Node *)g_unk029f452c; sort != NULL;
+         sort = sort->next) {
+      sort->flags &= ~2u;
     }
   }
   g_unk029f4530 = 0;

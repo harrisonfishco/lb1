@@ -88,57 +88,66 @@ Zero5_00704280::Zero5_00704280() : a(0), b(0), c(0), d(0), e(0) {}
 // FUNCTION: LEGOBATMAN 0x007042a0
 void Unk_007042a0(void) {}
 
-struct Unk7042c0Vec {
-  f32 x, y, z;
-};
-struct Unk7042c0Quad {
-  f32 v[4][4];
-  char pad40[0x60];
-};
-struct Unk7042c0 {
-  Unk7042c0Quad *items;
-  char pad4[4];
-  u32 capacity;
-  u32 count;
-  char pad10[4];
-  u8 dirty;
-  void Add(Unk7042c0Vec *a, Unk7042c0Vec *b, Unk7042c0Vec *c, Unk7042c0Vec *d);
+// TCS layout, from saga-pc legoapi/legoapi_types.h
+struct OccluderSet { // size 0xa0
+  OccluderSet();
+  ~OccluderSet();
+  static struct numtl_s *ms_pZOnlyMtl3D;
+  static struct numtl_s *ms_pZOnlyMtl2D;
+  static struct numtl_s *ms_pAlphaMtl2D;
+  void Init(u32, VARIPTR *, VARIPTR);
+  struct PC_OCCLUDER_RECORD *occluders; // 0x00
+  u32 *indices;                         // 0x04
+  u32 capacity;                         // 0x08
+  u32 count;                            // 0x0c
+  u32 valid_count;                      // 0x10
+  bool queries_prepared;                // 0x14
+  u8 unknown_15[11];                    // 0x15
+  NUMTX projection_matrix;              // 0x20
+  NUMTX query_matrix;                   // 0x60
+  bool IsOccludedOBB(const NUVEC *, const NUVEC *, const NUMTX *);
+  void AddOccluder(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
+  void RenderOccluders(bool) const;
+  void OnCameraSet();
+  bool IsOccludedSphere(const NUVEC *, f32);
+  void PrepareForQueries(const NUMTX *, const NUMTX *);
+  static i32 SortByDepth(const void *, const void *);
+  u32 GetCount();
+  u32 GetCapacity();
+  bool QueriesPrepared();
+  void Clear();
 };
 
-// STUB: LEGOBATMAN 0x007042c0
-void Unk7042c0::Add(Unk7042c0Vec *a, Unk7042c0Vec *b, Unk7042c0Vec *c,
-                    Unk7042c0Vec *d) {
+struct PC_OCCLUDER_RECORD { // size 0xa0
+  NUVEC4 vertices[4];       // 0x00
+  NUVEC4 transformed[4];    // 0x40
+  f32 min_x;                // 0x80
+  f32 max_x;                // 0x84
+  f32 min_y;                // 0x88
+  f32 max_y;                // 0x8c
+  f32 min_depth;            // 0x90
+  f32 depth;                // 0x94
+  u8 unknown_98[8];         // 0x98
+};
+
+static inline void OccluderVertexSet(NUVEC4 *v, f32 x, f32 y, f32 z, f32 w) {
+  v->x = x;
+  v->y = y;
+  v->z = z;
+  v->w = w;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007042c0
+void OccluderSet::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c,
+                              const NUVEC *d) {
   if (count < capacity) {
-    dirty = 0;
-    f32 *p = items[count].v[0];
-    f32 y = a->y;
-    f32 z = a->z;
-    p[0] = a->x;
-    p[1] = y;
-    p[2] = z;
-    p[3] = 1.0f;
-    p = items[count].v[1];
-    y = b->y;
-    z = b->z;
-    p[0] = b->x;
-    p[1] = y;
-    p[2] = z;
-    p[3] = 1.0f;
-    p = items[count].v[2];
-    y = c->y;
-    z = c->z;
-    p[0] = c->x;
-    p[1] = y;
-    p[2] = z;
-    p[3] = 1.0f;
-    p = items[count].v[3];
-    y = d->y;
-    z = d->z;
-    p[0] = d->x;
-    p[1] = y;
-    p[2] = z;
-    p[3] = 1.0f;
-    count++;
+    queries_prepared = false;
+    OccluderVertexSet(&occluders[count].vertices[0], a->x, a->y, a->z, 1.0f);
+    OccluderVertexSet(&occluders[count].vertices[1], b->x, b->y, b->z, 1.0f);
+    OccluderVertexSet(&occluders[count].vertices[2], c->x, c->y, c->z, 1.0f);
+    OccluderVertexSet(&occluders[count].vertices[3], d->x, d->y, d->z, 1.0f);
+    ++count;
   }
 }
 
@@ -469,13 +478,6 @@ static __declspec(noinline) void NuMtxCopyRaw(NUMTX *destination,
   destination->m31 = source->m31;
   destination->m32 = source->m32;
   destination->m33 = source->m33;
-}
-
-static inline void OccluderVertexSet(NUVEC4 *v, f32 x, f32 y, f32 z, f32 w) {
-  v->x = x;
-  v->y = y;
-  v->z = z;
-  v->w = w;
 }
 
 #define POST_SHADOW_FAR_CORNER_X(corners, far_scale, i, x_expr)                \
@@ -1420,36 +1422,6 @@ void NuSSAOFilterGen::destroyTextureResources() {}
 void NuSSAOFilterGen::render() {}
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
-struct OccluderSet { // size 0xa0
-  OccluderSet();
-  ~OccluderSet();
-  static struct numtl_s *ms_pZOnlyMtl3D;
-  static struct numtl_s *ms_pZOnlyMtl2D;
-  static struct numtl_s *ms_pAlphaMtl2D;
-  void Init(u32, VARIPTR *, VARIPTR);
-  struct PC_OCCLUDER_RECORD *occluders; // 0x00
-  u32 *indices;                         // 0x04
-  u32 capacity;                         // 0x08
-  u32 count;                            // 0x0c
-  u32 valid_count;                      // 0x10
-  bool queries_prepared;                // 0x14
-  u8 unknown_15[11];                    // 0x15
-  NUMTX projection_matrix;              // 0x20
-  NUMTX query_matrix;                   // 0x60
-  bool IsOccludedOBB(const NUVEC *, const NUVEC *, const NUMTX *);
-  void AddOccluder(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
-  void RenderOccluders(bool) const;
-  void OnCameraSet();
-  bool IsOccludedSphere(const NUVEC *, f32);
-  void PrepareForQueries(const NUMTX *, const NUMTX *);
-  static i32 SortByDepth(const void *, const void *);
-  u32 GetCount();
-  u32 GetCapacity();
-  bool QueriesPrepared();
-  void Clear();
-};
-
-// TCS layout, from saga-pc legoapi/legoapi_types.h
 struct OcclusionManager { // size 0x170
   OcclusionManager();
   ~OcclusionManager();
@@ -1523,18 +1495,6 @@ static f32 Nu3dIncludesFabs(f32 f) {
 static inline void OccluderCross(NUVEC *dst, const NUVEC &a, const NUVEC &b) {
   NuVecCross(dst, (NUVEC *)&a, (NUVEC *)&b);
 }
-
-struct PC_OCCLUDER_RECORD { // size 0xa0
-  NUVEC4 vertices[4];       // 0x00
-  NUVEC4 transformed[4];    // 0x40
-  f32 min_x;                // 0x80
-  f32 max_x;                // 0x84
-  f32 min_y;                // 0x88
-  f32 max_y;                // 0x8c
-  f32 min_depth;            // 0x90
-  f32 depth;                // 0x94
-  u8 unknown_98[8];         // 0x98
-};
 
 // FUNCTION: LEGOBATMAN 0x0072abf0
 void OccluderSet::PrepareForQueries(const NUMTX *query,

@@ -142,26 +142,31 @@ extern f32 g_unk00a97b90[2];
 extern u16 g_unk00a96380[2];
 extern u16 g_unk00a97b98[2];
 
-// STUB: LEGOBATMAN 0x005a2b30
-f32 FUN_005a2b30(PlayerObj005a2b30 *player) {
-  i32 idx, d1, d2;
-  if (player == Player[0]) {
-    idx = 0;
-  } else if (player == Player[1]) {
-    idx = 1;
+// FUNCTION: LEGOBATMAN 0x005a2b30
+f32 FUN_005a2b30(PlayerObj005a2b30 *object) {
+  PlayerData005a2b30 *pad;
+  i32 index;
+  i32 current_delta;
+  i32 previous_delta;
+  if (object == Player[0]) {
+    index = 0;
+  } else if (object == Player[1]) {
+    index = 1;
   } else {
     return 0.0f;
   }
-  PlayerData005a2b30 *p = player->data;
-  if (p->f28 == 0.0f || g_unk00a97b9c[idx] == 0.0f ||
-      g_unk00a97b90[idx] == 0.0f)
-    return 0.0f;
-  d1 = RotDiff(g_unk00a96380[idx], p->s26);
-  d2 = RotDiff(g_unk00a97b98[idx], g_unk00a96380[idx]);
-  i32 thr = p->b25 == 1 ? 0x6aaa : 0x2000;
-  if ((d1 < 0 && d2 < 0 && d1 > -thr && d2 > -thr) ||
-      (d1 > 0 && d2 > 0 && d1 < thr && d2 < thr)) {
-    return (f32)((f64)d1 * 1.52587890625e-05 / FRAMETIME);
+  pad = object->data;
+  if (pad->f28 != 0.0f && g_unk00a97b9c[index] != 0.0f &&
+      g_unk00a97b90[index] != 0.0f) {
+    current_delta = RotDiff(g_unk00a96380[index], pad->s26);
+    previous_delta = RotDiff(g_unk00a97b98[index], g_unk00a96380[index]);
+    i32 limit = pad->b25 == 1 ? 0x6aaa : 0x2000;
+    if ((current_delta < 0 && previous_delta < 0 && current_delta > -limit &&
+         previous_delta > -limit) ||
+        (current_delta > 0 && previous_delta > 0 && current_delta < limit &&
+         previous_delta < limit)) {
+      return (f32)(((f64)current_delta * (1.0 / 65536.0)) / FRAMETIME);
+    }
   }
   return 0.0f;
 }

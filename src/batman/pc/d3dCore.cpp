@@ -103,7 +103,7 @@ public:
   void FUN_0052e2d0();
   void BuildDeviceFromResolution(i32 reposition);
 
-  u8 pad0[4];
+  i32 f0;                   // 0x000
   IDirect3D9 *d3d;          // 0x004
   IDirect3DDevice9 *device; // 0x008
   u8 padc[0x10 - 0xc];
@@ -124,7 +124,9 @@ public:
   f32 aspect2;                 // 0x630
   u8 pad634[0x65c - 0x634];
   u8 flags65c; // 0x65c
-  u8 pad65d[0x668 - 0x65d];
+  u8 pad65d[0x664 - 0x65d];
+  u8 requested_windowed; // 0x664
+  u8 pad665[3];
   i32 next_mode; // 0x668
   u8 next_vsync; // 0x66c
   u8 pad66d[3];
@@ -581,101 +583,83 @@ i32 PCGraphicsModeCompare(const void *left_ptr, const void *right_ptr) {
   return left->refresh_rate > right->refresh_rate;
 }
 
-// STUB: LEGOBATMAN 0x0052a610
+// FUNCTION: LEGOBATMAN 0x0052a610
 i32 CD3DCore::FindNearestMode(unsigned int width, unsigned int height,
                               unsigned int depth) const {
-  struct M {
-    int w, h, d, r;
-  };
-  char *p = (char *)this;
-  i32 bw = 10000;
-  i32 bh = 10000;
-  i32 bd = 10000;
-  i32 best = 0;
-  i32 count = *(i32 *)(p + 0x618);
-  i32 i;
-  M *m = 0;
-  if (count) {
-    m = *(M **)(p + 0x61c);
-  }
-  for (i = 0; i != count; i++, m++) {
-    int v = m->w;
-    if (abs(v - (int)width) <= abs(bw - (int)width)) {
-      best = i;
-      bw = v;
+  u32 closest_width = 10000;
+  u32 closest_height = 10000;
+  u32 closest_refresh = 10000;
+  u32 selected = 0;
+  for (u32 i = 0; i != mode_count; ++i) {
+    if (abs((i32)(modes[i].Width - width)) <=
+        abs((i32)(closest_width - width))) {
+      selected = i;
+      closest_width = modes[i].Width;
     }
   }
-  for (i = 0, m = *(M **)(p + 0x61c); i != count; i++, m++) {
-    if (m->w == bw) {
-      int v = m->h;
-      if (abs(v - (int)height) <= abs(bh - (int)height)) {
-        best = i;
-        bh = v;
+  for (u32 i = 0; i != mode_count; ++i) {
+    if (modes[i].Width == closest_width &&
+        abs((i32)(modes[i].Height - height)) <=
+            abs((i32)(closest_height - height))) {
+      selected = i;
+      closest_height = modes[i].Height;
+    }
+  }
+  if (depth != 0) {
+    for (u32 i = 0; i != mode_count; ++i) {
+      if (modes[i].Width == closest_width &&
+          modes[i].Height == closest_height &&
+          abs((i32)(modes[i].RefreshRate - depth)) <=
+              abs((i32)(closest_refresh - depth))) {
+        selected = i;
+        closest_refresh = modes[i].RefreshRate;
       }
     }
   }
-  if (depth) {
-    for (i = 0, m = *(M **)(p + 0x61c); i != count; i++, m++) {
-      if (m->w == bw && m->h == bh) {
-        int v = m->d;
-        if (abs(v - (int)depth) <= abs(bd - (int)depth)) {
-          best = i;
-          bd = v;
-        }
-      }
+  if (requested_windowed != 0) {
+    if (modes[selected].Width != width) {
+      modes[selected].Width = width;
+    }
+    if (modes[selected].Height != height) {
+      modes[selected].Height = height;
     }
   }
-  if (*(char *)(p + 0x664)) {
-    M *e = *(M **)(p + 0x61c) + best;
-    if (e->w != (int)width) {
-      e->w = width;
-    }
-    e = *(M **)(p + 0x61c) + best;
-    if (e->h != (int)height) {
-      e->h = height;
-    }
-    return best;
-  }
-  return best;
+  return selected;
 }
 
-// STUB: LEGOBATMAN 0x0052a9a0
+// FUNCTION: LEGOBATMAN 0x0052a9a0
 void CD3DCore::FUN_0052a9a0() {
-  struct M {
-    i32 w, h, d, r;
-  };
-  char *p = (char *)this;
-  i32 count = *(i32 *)(p + 0x618);
-  i32 start = next_mode;
-  i32 idx = start;
-  for (i32 i = 0; i < count; i++) {
-    M *modes = *(M **)(p + 0x61c);
-    if (modes[idx].w != modes[start].w || modes[idx].h != modes[start].h) {
-      break;
+  u32 original = next_mode;
+  i32 index = (i32)original;
+  i32 visited = 0;
+  while (visited < mode_count && modes[index].Width == modes[original].Width &&
+         modes[index].Height == modes[original].Height) {
+    --index;
+    if (index < 0) {
+      index = (i32)mode_count - 1;
     }
-    idx--;
-    if (idx < 0) {
-      idx = count - 1;
-    }
+    ++visited;
   }
-  i32 best = idx;
-  i32 diff = 1000;
-  for (i32 j = idx; j >= 0; j--) {
-    M *modes = *(M **)(p + 0x61c);
-    if (modes[j].w != modes[idx].w || modes[j].h != modes[idx].h) {
-      break;
-    }
-    if (modes[j].d == modes[next_mode].d) {
-      next_mode = j;
+  i32 first = index;
+  i32 selected = index;
+  i32 reference = index;
+  i32 closest = 1000;
+  while (index >= 0 && modes[index].Width == modes[first].Width &&
+         modes[index].Height == modes[first].Height) {
+    if (modes[index].RefreshRate == modes[original].RefreshRate) {
+      next_mode = (u32)index;
       return;
     }
-    i32 d = abs(modes[j].d - modes[best].d);
-    if (d < diff) {
-      diff = d;
-      best = j;
+    i32 difference =
+        abs((i32)(modes[index].RefreshRate - modes[reference].RefreshRate));
+    if (difference < closest) {
+      closest = difference;
+      selected = index;
+      reference = index;
     }
+    --index;
   }
-  next_mode = best;
+  next_mode = (u32)selected;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052ab90
@@ -2706,7 +2690,7 @@ extern D3DVERTEXELEMENT9 g_unk0094e020[];
 void CD3DCore::FUN_0052e2d0() {
   u32 total = d3d->GetAdapterModeCount(0, D3DFMT_X8R8G8B8);
   D3DDISPLAYMODE *all_modes = new D3DDISPLAYMODE[total];
-  *(i32 *)this = 0;
+  f0 = 0;
   u32 minimum_width = 640;
   u32 minimum_height = 480;
   if (g_shadowMethod == 2 || g_unk0094c0a8 == 2) {
@@ -2742,7 +2726,7 @@ void CD3DCore::FUN_0052e2d0() {
   }
   next_vsync = g_unk0094c068;
   next_multisample = g_unk0094c06c;
-  ((CD3DCoreRes *)this)->BuildDeviceFromResolution(1);
+  BuildDeviceFromResolution(1);
   PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
   PCDeviceSetRenderState(D3DRS_LIGHTING, 0);
   PCDeviceCreateVertexDeclaration(g_unk0094dff0, &position_uv_declaration);

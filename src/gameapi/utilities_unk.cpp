@@ -1237,37 +1237,44 @@ void EvalAnim2(nuhspecial_s *special, float frame) {
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-// STUB: LEGOBATMAN 0x005b1100
-// differs: orig re-tests the reloaded anim pointer before
-// NuAnimData2CalcMatrix (test ecx, ecx); ours folds that test away after the
-// cmp [slot], 0 check (also tried a __forceinline helper).
-void SetAnimFrame(nuhspecial_s *special, float frame) {
-  if (NuSpecialExistsFn(special) == 0)
-    return;
+// FUNCTION: LEGOBATMAN 0x005b1100
+void SetAnimFrame(nuhspecial_s *special, f32 frame) {
   numtx_s matrix;
-  NuMtxSetIdentity(&matrix);
-  nuinstanim_s *instance_animation = NuSpecialGetInstAnim(special);
-  if (instance_animation == NULL)
+  nuinstanim_s *instance_animation;
+  f32 **animation;
+  numtx_s *instance_matrix;
+  f32 end_frame;
+  if (NuSpecialExistsFn(special) == 0) {
     return;
-  if (special->scene->instance_animation_data[instance_animation->anim_ix] ==
-      NULL)
-    return;
-  void *animation =
-      special->scene->instance_animation_data[instance_animation->anim_ix];
-  // The animation data starts with its end frame.
-  f32 end_frame = *(f32 *)animation;
-  if (frame == 1000000000.0)
-    frame = end_frame;
-  if (frame >= 1.0f && frame <= end_frame) {
-    if (animation != NULL)
-      NuAnimData2CalcMatrix(animation, 0, frame, &matrix);
-    instance_animation->mtx = matrix;
-    numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
-    instance_animation->mtx.m30 = instance_matrix->m30;
-    instance_animation->mtx.m31 = instance_matrix->m31;
-    instance_animation->mtx.m32 = instance_matrix->m32;
-    instance_animation->ltime = frame;
   }
+  NuMtxSetIdentity(&matrix);
+  instance_animation = NuSpecialGetInstAnim(special);
+  if (instance_animation == NULL) {
+    return;
+  }
+  if (special->scene->instance_animation_data[instance_animation->anim_ix] ==
+      NULL) {
+    return;
+  }
+  animation = (f32 **)&special->scene
+                  ->instance_animation_data[instance_animation->anim_ix];
+  // The animation data starts with its end frame.
+  end_frame = **animation;
+  if ((f64)frame == 1000000000.0) {
+    frame = end_frame;
+  }
+  if (!(frame >= 1.0f && frame <= end_frame)) {
+    return;
+  }
+  if (*animation != NULL) {
+    NuAnimData2CalcMatrix(*animation, 0, frame, &matrix);
+  }
+  instance_animation->mtx = matrix;
+  instance_matrix = NuSpecialGetInstanceMtx(special);
+  instance_animation->mtx.m30 = instance_matrix->m30;
+  instance_animation->mtx.m31 = instance_matrix->m31;
+  instance_animation->mtx.m32 = instance_matrix->m32;
+  instance_animation->ltime = frame;
 }
 
 // Name after saga (0x72c7f0).

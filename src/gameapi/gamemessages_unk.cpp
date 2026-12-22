@@ -426,63 +426,65 @@ extern nuvec_s v001;
 typedef struct GAMEMESSAGE_s {
   u8 pad000[0x94];
   u8 f94;
-  u8 pad95[0xf4 - 0x95];
-  u8 active; // 0xf4
-  u8 padf5[0xf9 - 0xf5];
-  i8 player; // 0xf9
-  i8 type;   // 0xfa
-  u8 padfb[0x118 - 0xfb];
+  u8 pad95[0xfc - 0x95];
+  u8 active; // 0xfc
+  u8 padfd[0x101 - 0xfd];
+  i8 player; // 0x101
+  i8 type;   // 0x102
+  u8 pad103[0x118 - 0x103];
 } GAMEMESSAGE_s;
 
 // GLOBAL: LEGOBATMAN 0x00abe2f8
 extern GAMEMESSAGE_s GameMsgs[128];
 
-void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count, f32 *mtx);
+void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count,
+                                 f32 *mtx);
 
-struct Unk5d39a0Ent {
-  f32 pos[3];
-  f32 screen[3];
-  char pad18[0x20 - 0x18];
-  f32 radius;
-  f32 out24;
-  char pad28[0x44 - 0x28];
-  u8 flags44;
-  char pad45[0x68 - 0x45];
-  u8 f68;
-  u8 f69;
-  u8 pad6a;
-  u8 f6b;
-  char pad6c[0x118 - 0x6c];
-};
+static f32 GameMessagesFabs(f32 f) {
+  f32 rv;
 
-// STUB: LEGOBATMAN 0x005d39a0
-void FUN_005d39a0(f32 *cam, f32 *dir, f32 *normal) {
-  Unk5d39a0Ent *e = (Unk5d39a0Ent *)&GameMsgs[0].f94;
-  nuvec_s world;
-  nuvec_s scr;
-  for (i32 i = 0; i < 128; i++, e++) {
-    if (e->f68 != 0 && e->f69 == 0) {
-      NuCameraTransformScreenClip(e->screen, e->pos, 1, 0);
-      if ((e->pos[1] - cam[1]) * normal[1] + (e->pos[0] - cam[0]) * normal[0] +
-              (e->pos[2] - cam[2]) * normal[2] <=
-          0.0) {
-        e->f6b = 1;
-      } else {
-        e->f6b = 0;
-        if (e->flags44 & 4) {
-          world.x = dir[0] * e->radius + e->pos[0];
-          world.y = dir[1] * e->radius + e->pos[1];
-          world.z = dir[2] * e->radius + e->pos[2];
-          NuCameraTransformScreenClip(&scr.x, &world.x, 1, 0);
-          f32 d = e->screen[0] - scr.x;
-          e->out24 = NuFabs(d) * 0.525;
-        }
-      }
-      if ((e->flags44 & 2) == 0) {
-        e->f69 = 1;
-      }
-      e->screen[2] = 1.0f;
+  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+  return rv;
+}
+
+// FUNCTION: LEGOBATMAN 0x005d39a0
+void FUN_005d39a0(nuvec_s *camera_position, nuvec_s *camera_right,
+                  nuvec_s *camera_direction) {
+  AGMSlot *message = (AGMSlot *)GameMsgs;
+  AGMSlot *end = message + 128;
+  for (; message != end; ++message) {
+    nuvec_s target;
+    nuvec_s transformed;
+    f32 width;
+    f32 y;
+    if (message->active == 0 || message->has_start != 0) {
+      continue;
     }
+    NuCameraTransformScreenClip(&message->start_position, &message->position, 1,
+                                NULL);
+    y = message->position.y;
+    if (((message->position.x - camera_position->x) * camera_direction->x) +
+            (y - camera_position->y) * camera_direction->y +
+            (message->position.z - camera_position->z) * camera_direction->z <=
+        0.0) {
+      message->pff = 1;
+    } else {
+      message->pff = 0;
+      if ((message->flags & 4) != 0) {
+        f32 x;
+        target.x = message->position.x + camera_right->x * message->scale_start;
+        target.y = message->position.y + camera_right->y * message->scale_start;
+        target.z = message->position.z + camera_right->z * message->scale_start;
+        NuCameraTransformScreenClip(&transformed, &target, 1, NULL);
+        x = transformed.x;
+        width = GameMessagesFabs(message->start_position.x - x);
+        message->scale_current = (f32)(width * 0.5249999761581421);
+      }
+    }
+    if ((message->flags & 2) == 0) {
+      message->has_start = 1;
+    }
+    message->start_position.z = 1.0f;
   }
 }
 
@@ -618,20 +620,21 @@ void DrawGameMessages(void) {
 }
 
 // STUB: LEGOBATMAN 0x005d3f60
-// close: orig bases the pointer walk at &message->type (0xfa), ours at
-// &message->active (0xf4); index form unrolls instead.
 int FindGameMsgs(int type, int unused, int clear, int player,
                  GAMEMESSAGE_s *exclude, GAMEMESSAGE_s **out) {
-  int count = 0;
   GAMEMESSAGE_s *message = GameMsgs;
-  for (int i = 0; i < 128; i++, message++) {
+  i32 count = 0;
+  i32 index;
+  for (index = 0; index < 128; ++index, ++message) {
     if (message->active != 0 && message->type == type && message != exclude &&
         (player == -1 || message->player == player)) {
-      if (out != 0)
+      if (out != 0) {
         out[count] = message;
-      count++;
-      if (clear != 0)
+      }
+      ++count;
+      if (clear != 0) {
         message->active = 0;
+      }
     }
   }
   return count;
@@ -842,9 +845,9 @@ struct DETTHROWER_s {
   } *p54;
 };
 
-// STUB: LEGOBATMAN 0x005d59d0
+// FUNCTION: LEGOBATMAN 0x005d59d0
 // close: orig loads obj into ebx before the Detonator test; ours after it.
-DETONATOR_s *Detonator_FindFreeSlot(GameObject_s *obj) {
+static DETONATOR_s *Detonator_FindFreeSlot(GameObject_s *obj) {
   if (Detonator != 0) {
     i32 type = ((DETTHROWER_s *)obj)->p54->p24->detonator_type;
     i16 max;

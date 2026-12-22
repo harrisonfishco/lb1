@@ -1221,23 +1221,25 @@ char *Grapple_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GRAPPLE *)gizmo->object)->name : NULL;
 }
 
-// STUB: LEGOBATMAN 0x005aad30
-// The original keeps two calls; case 2 pushes eax (known 0), so its
-// arguments are some expression we have not guessed.
-i32 Grapple_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
+// FUNCTION: LEGOBATMAN 0x005aad30
+i32 Grapple_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
   GRAPPLE *grapple = (GRAPPLE *)gizmo->object;
-  if (grapple->visible && grapple->active) {
-    switch (output) {
-    case 1:
-      if (!Grapple_OccupiedUnk005a9640(grapple, 0, 0))
-        return 0;
-      break;
-    case 2:
-      if (!Grapple_OccupiedUnk005a9640(grapple, 0, 0))
-        return 0;
-      break;
-    }
+  if (!grapple->visible || !grapple->active) {
+    return 0;
+  }
+  switch (output) {
+  default:
     return 1;
+  case 1:
+    if (Grapple_OccupiedUnk005a9640(grapple, 0, 0)) {
+      return 1;
+    }
+    break;
+  case 2:
+    if (Grapple_OccupiedUnk005a9640(grapple, 0, 0)) {
+      return 1;
+    }
+    break;
   }
   return 0;
 }

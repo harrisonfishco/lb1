@@ -158,22 +158,19 @@ i32 Plugs_Load(void *world_ptr, void *unused) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x0066e780
-// the original keeps an 8-byte stack local (a dead store of the count after
-// the pops) and uses edi for the size; the local PLUGSYS copy is a guess.
-void *Plugs_ReserveBufferSpace(void *world_ptr) {
+// FUNCTION: LEGOBATMAN 0x0066e780
+static void *Plugs_ReserveBufferSpace(void *world_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   world->plug_sys = NULL;
   if (world->current_level->max_plugs > 0) {
     PLUGSYS sys;
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
+    memset(&sys, 0, sizeof(sys));
+    world->buf104.addr = (world->buf104.addr + 3) & ~3u;
     sys.plugs = (PLUG *)world->buf104.void_ptr;
-    world->buf104.addr = (world->buf104.addr +
-                          world->current_level->max_plugs * sizeof(PLUG) + 3) &
-                         ~3;
+    world->buf104.addr += world->current_level->max_plugs * sizeof(PLUG);
+    world->buf104.addr = (world->buf104.addr + 3) & ~3u;
     world->plug_sys = (PLUGSYS *)world->buf104.void_ptr;
     world->buf104.addr += sizeof(PLUGSYS);
-    sys.count = 0;
     *world->plug_sys = sys;
   }
   return world->plug_sys;

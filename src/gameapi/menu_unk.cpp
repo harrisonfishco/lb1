@@ -49,7 +49,7 @@ extern i32 MenusUsed;
 // GLOBAL: LEGOBATMAN 0x0099e388
 extern i32 MenuLanguages;
 // GLOBAL: LEGOBATMAN 0x00ad7352
-extern u8 g_unk00ad7352;
+static u8 g_unk00ad7352 = 0;
 extern u8 g_unk00ad7350;
 extern u8 g_unk00ad7351;
 extern u8 g_unk00ad7353;
@@ -57,17 +57,17 @@ extern u8 g_unk00ad7354;
 extern u8 g_unk00ad7355;
 extern u8 g_unk00ad7356;
 // GLOBAL: LEGOBATMAN 0x00ad69cc
-extern i32 g_unk00ad69cc;
+static i32 g_unk00ad69cc = 0;
 // GLOBAL: LEGOBATMAN 0x00ad6988
 extern char MenuHeader[];
 // GLOBAL: LEGOBATMAN 0x0099e3d4
-extern u8 MENUHEADERR;
+static u8 MENUHEADERR = 0x7f;
 // GLOBAL: LEGOBATMAN 0x0099e3d5
-extern u8 MENUHEADERG;
+static u8 MENUHEADERG = 0xff;
 // GLOBAL: LEGOBATMAN 0x00ad6978
-extern i32 header_r;
+static i32 header_r = 0;
 // GLOBAL: LEGOBATMAN 0x00ad6984
-extern i32 header_g;
+static i32 header_g = 0;
 // GLOBAL: LEGOBATMAN 0x0099e3a8
 extern void (*drawslotinfofn)(f32, f32, i32, i32);
 // GLOBAL: LEGOBATMAN 0x00ad7308
@@ -1022,7 +1022,7 @@ extern i32 slideleft;
 // GLOBAL: LEGOBATMAN 0x0099e42c
 extern char *apitxt_SAVEGAME;
 
-// STUB: LEGOBATMAN 0x006c0240
+// FUNCTION: LEGOBATMAN 0x006c0240
 void MenuEnterSave(MENU *menu) {
   MenuSaveOccurred = 0;
   memcard_cardchanged = 0;
@@ -1049,8 +1049,7 @@ void MenuEnterSave(MENU *menu) {
     lastslot = menu->selected_column;
   }
   menu->state = 2;
-  slideright = 0;
-  slideleft = 0;
+  slideleft = slideright = 0;
   NuStrCpy(MenuHeader, apitxt_SAVEGAME);
   menu->last_row = 1;
   g_unk00ad69cc = g_unk00ad7352;

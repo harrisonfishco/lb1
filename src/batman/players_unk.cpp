@@ -2367,18 +2367,16 @@ extern GAMECAMERA_s *GameCam;
 
 i32 RotDiff(u16 current, u16 target);
 
-// STUB: LEGOBATMAN 0x005c1d20
-// close: orig loads pad->input_angle into ecx before obj->u246 and adds the
-// camera yaw from memory; ours loads the camera yaw first.
+// FUNCTION: LEGOBATMAN 0x005c1d20
 i32 MovingBackwards(GameObject_s *object) {
   Unk_GameObject112c *pad = object->p112c;
+  i32 difference;
   if (pad->operator_data != 0 && pad->f28 != 0.0f) {
-    u16 angle = pad->input_angle;
-    u16 current = object->u246;
-    angle += GameCam->input_yaw;
-    i32 difference = RotDiff(angle, current);
-    if (difference < -0x4000 || difference > 0x4000)
+    difference =
+        RotDiff(object->p112c->input_angle + GameCam->input_yaw, object->u246);
+    if (difference < -0x4000 || difference > 0x4000) {
       return 1;
+    }
   }
   return 0;
 }

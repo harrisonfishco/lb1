@@ -63,9 +63,9 @@ void FUN_00692d10(i32 id, RndrSizePacket *p);
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 void NuRndrResetStreamBuffer(void);
 // GLOBAL: LEGOBATMAN 0x00b1bf68
-extern void *g_stream_b1bf68;
+extern VARIPTR g_stream_b1bf68;
 // GLOBAL: LEGOBATMAN 0x029d1074
-extern void *g_stream_29d1074;
+static VARIPTR g_stream_29d1074 = {0};
 // GLOBAL: LEGOBATMAN 0x029dcc54
 extern i32 g_stream_29dcc54;
 // GLOBAL: LEGOBATMAN 0x029dcc58
@@ -85,10 +85,10 @@ extern "C" __declspec(dllimport) void __stdcall DebugBreak(void);
 void NuRndrSwapStreamBuffers(void) {
   switch (g_stream_29dcc58) {
   case 0:
-    g_stream_used_2993f78 = *(u32 *)g_unk00b05ffc - (u32)g_stream_29d1074;
+    g_stream_used_2993f78 = *(u32 *)g_unk00b05ffc - g_stream_29d1074.addr;
     break;
   case 1:
-    g_stream_used_2993f78 = *(u32 *)g_unk00b05ffc - (u32)g_stream_b1bf68;
+    g_stream_used_2993f78 = *(u32 *)g_unk00b05ffc - g_stream_b1bf68.addr;
     break;
   }
   if (g_stream_used_2993f78 > g_stream_max_used_29d1060) {
@@ -102,28 +102,29 @@ void NuRndrSwapStreamBuffers(void) {
   NuRndrResetStreamBuffer();
 }
 
-// STUB: LEGOBATMAN 0x006ebc80
-void NuRndrStreamInit(i32 size, u32 *cursor) {
-  void *buf = NULL;
-  if (cursor == NULL) {
-    g_stream_b1bf68 = NuMemAllocFn(size,
-                                   "c:\\tt\\legobatman1_clean\\batman_"
-                                   "resub2\\nu2api\\nu3d\\pc\\nustream.cpp",
-                                   0x78);
-    buf = NuMemAllocFn(size,
-                       "c:\\tt\\legobatman1_clean\\batman_"
-                       "resub2\\nu2api\\nu3d\\pc\\nustream.cpp",
-                       0x79);
+// FUNCTION: LEGOBATMAN 0x006ebc80
+void NuRndrStreamInit(i32 size, VARIPTR *buffer) {
+  if (buffer == NULL) {
+    g_stream_b1bf68.void_ptr =
+        NuMemAllocFn(size,
+                     "c:\\tt\\legobatman1_clean\\batman_"
+                     "resub2\\nu2api\\nu3d\\pc\\nustream.cpp",
+                     0x78);
+    g_stream_29d1074.void_ptr =
+        NuMemAllocFn(size,
+                     "c:\\tt\\legobatman1_clean\\batman_"
+                     "resub2\\nu2api\\nu3d\\pc\\nustream.cpp",
+                     0x79);
   } else {
-    g_stream_b1bf68 = (void *)((*cursor + 0x1f) & ~0x1f);
-    buf = (void *)(((u32)g_stream_b1bf68 + size + 0x1f) & ~0x1f);
-    *cursor = (u32)buf + size;
+    g_stream_b1bf68.addr = (buffer->addr + 31) & ~31u;
+    buffer->addr = (g_stream_b1bf68.addr + size + 31) & ~31u;
+    g_stream_29d1074.addr = buffer->addr;
+    buffer->addr += size;
   }
-  g_stream_29d1074 = buf;
   g_stream_29dcc54 = size;
   g_stream_29dcc58 = 0;
-  memset(g_stream_b1bf68, 0, size);
-  memset(buf, 0, size);
+  memset(g_stream_b1bf68.void_ptr, 0, size);
+  memset(g_stream_29d1074.void_ptr, 0, size);
   NuRndrResetStreamBuffer();
 }
 

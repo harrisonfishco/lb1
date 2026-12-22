@@ -348,11 +348,22 @@ i32 MenuAutosaveBusyCheck(void);
 void Arcade_UpdatePanel(i32 paused);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
+struct Unk4dbe70Save {
+  char pad0[0x77d8];
+  struct {
+    u8 true_hero_complete[2];
+    char pad2[5];
+    u8 red_brick_collected : 1;
+    char pad8[4];
+  } area_save[1];
+};
+
 // STUB: LEGOBATMAN 0x004dbe70
 void FUN_004dbe70(void) {
   f32 target;
   i32 freeplay;
   u32 maximum;
+  i32 i;
   if ((WORLD->f12c->flags & 2) == 0) {
     return;
   }
@@ -397,7 +408,7 @@ void FUN_004dbe70(void) {
       }
     }
     g_unk00ad10dc = SeekLinearF(g_unk00ad10dc, target, FRAMETIME);
-    MiniKitScale = SeekLinearF(MiniKitScale, 1.0f, (f32)(5.0 * FRAMETIME));
+    MiniKitScale = SeekLinearF(MiniKitScale, 1.0f, (f32)(5.0 * (f64)FRAMETIME));
     if (g_unk00ab084c != 0) {
       DrawBuildUpTime = 0.0f;
       builduptime = 0.0f;
@@ -413,8 +424,9 @@ void FUN_004dbe70(void) {
           (g_unk00ab093c != 0 ||
            (g_unk00ab0940 != 0 &&
             (g_unk00aca420 != 0 ||
-             (WORLD->area_index != -1 &&
-              (g_unk009c59cc[WORLD->area_index * 12 + 0x77df] & 1) != 0))) ||
+             (WORLD->area_index != -1 && ((Unk4dbe70Save *)g_unk009c59cc)
+                                                 ->area_save[WORLD->area_index]
+                                                 .red_brick_collected != 0))) ||
            DrawRedBrickTime > 0.0f) &&
           g_unk00a97d30 == 0) {
         target = 1.0f;
@@ -422,7 +434,8 @@ void FUN_004dbe70(void) {
         target = 0.0f;
       }
       redbrickslidetime = SeekLinearF(redbrickslidetime, target, FRAMETIME);
-      RedBrickScale = SeekLinearF(RedBrickScale, 1.0f, (f32)(5.0 * FRAMETIME));
+      RedBrickScale =
+          SeekLinearF(RedBrickScale, 1.0f, (f32)(5.0 * (f64)FRAMETIME));
       if (DrawBuildUpTime > 0.0f) {
         DrawBuildUpTime -= FRAMETIME;
       }
@@ -437,13 +450,17 @@ void FUN_004dbe70(void) {
       builduptime = SeekLinearF(builduptime, target, FRAMETIME);
       freeplay = g_unk00ab0950 != 0 ? 0 : g_unk00ab0894;
       if (WORLD->f130 != 0 && (WORLD->f130->flags & 0x10) != 0) {
-        char *save = g_unk009c59cc + WORLD->area_index * 12;
-        if (g_unk00ab090c != 0) {
-          if (save[freeplay + 0x77d8] == 0) {
-            goto check_target;
-          }
-        } else if (save[0x77d8] == 0 && save[0x77d9] == 0) {
-        check_target:
+        if ((g_unk00ab090c != 0 &&
+             ((Unk4dbe70Save *)g_unk009c59cc)
+                     ->area_save[WORLD->area_index]
+                     .true_hero_complete[freeplay] == 0) ||
+            (g_unk00ab090c == 0 &&
+             ((Unk4dbe70Save *)g_unk009c59cc)
+                     ->area_save[WORLD->area_index]
+                     .true_hero_complete[0] == 0 &&
+             ((Unk4dbe70Save *)g_unk009c59cc)
+                     ->area_save[WORLD->area_index]
+                     .true_hero_complete[1] == 0)) {
           maximum = WORLD->f130->true_hero_targets[freeplay];
           if (maximum > 0) {
             if (g_unk00ab0854 == 0) {
@@ -457,14 +474,14 @@ void FUN_004dbe70(void) {
               if ((u32)g_unk00ab086c >= maximum) {
                 BuildUpScale = 2.5f;
                 g_unk00ab0854 = 1;
-                AddFancyMessage(
-                    TTab[(WORLD->f130->flags & 0x4000) != 0 ? g_unk009cd6ec
-                                                            : g_unk009cd6f0],
-                    0.0f, 0.0f, 1.0f, 1.0f, 1, 0);
+                AddFancyMessage(TTab[(WORLD->f130->flags & 0x4000) != 0
+                                         ? (i32)g_unk009cd6ec
+                                         : (i32)g_unk009cd6f0],
+                                0.0f, 0.0f, 1.0f, 1.0f, 1, 0);
               }
             }
             BuildUpScale =
-                SeekLinearF(BuildUpScale, 1.0f, (f32)(3.0 * FRAMETIME));
+                SeekLinearF(BuildUpScale, 1.0f, (f32)(3.0 * (f64)FRAMETIME));
           }
         }
       }
@@ -484,7 +501,8 @@ void FUN_004dbe70(void) {
     target = 0.0f;
   }
   cointotaltime = SeekLinearF(cointotaltime, target, FRAMETIME);
-  CoinTotalScale = SeekLinearF(CoinTotalScale, 1.0f, (f32)(3.0 * FRAMETIME));
+  CoinTotalScale =
+      SeekLinearF(CoinTotalScale, 1.0f, (f32)(3.0 * (f64)FRAMETIME));
   if (WORLD->f130 != 0 && (WORLD->f130->flags & 0x40) != 0) {
     target = (g_unk00ab093c != 0 || g_unk00ab0940 != 0) &&
                      MenuAutosaveBusyCheck() == 0
@@ -496,13 +514,15 @@ void FUN_004dbe70(void) {
   }
   Arcade_UpdatePanel(g_unk00ab093c != 0 || g_unk00ab0940 != 0);
   if (g_unk00ab093c == 0 && g_unk00ab0940 == 0) {
-    g_unk009c8f2c[0] = (u16)(i32)(g_unk009c8f2c[0] + FRAMETIME * 16384.0);
-    g_unk009c8f2c[1] = (u16)(i32)(g_unk009c8f2c[1] + FRAMETIME * 16384.0);
+    g_unk009c8f2c[0] =
+        (u16)(i32)((f64)g_unk009c8f2c[0] + (f64)FRAMETIME * 16384.0);
+    g_unk009c8f2c[1] =
+        (u16)(i32)((f64)g_unk009c8f2c[1] + (f64)FRAMETIME * 16384.0);
   }
-  for (i32 i = 0; i < 2; ++i) {
+  for (i = 0; i < 2; ++i) {
     target = 0.0f;
     if (g_unk00ab093c == 0 && g_unk00ab3960[i] != 0 &&
-        !(g_unk00ab3960[i]->hud_icon_timer < 0.0f)) {
+        g_unk00ab3960[i]->hud_icon_timer <= 0.0f) {
       target = 1.0f;
     }
     g_unk009c8f24[i] =

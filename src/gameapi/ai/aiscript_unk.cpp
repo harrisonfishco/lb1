@@ -1729,56 +1729,53 @@ i32 Action_ResetTimer(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x006a4640
-// close: orig keeps processor in ebx and reloads params each pass; ours
-// enregisters params. Return layout matches.
+// FUNCTION: LEGOBATMAN 0x006a4640
 i32 Action_Idle(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet,
                 char **params, i32 param_count, i32 is_first_time,
                 f32 elapsed) {
-  f32 minimum = 0.0f;
-  f32 maximum = 0.0f;
-  i32 frames = 0;
-  i32 result = 0;
+  f32 minimum;
+  f32 maximum;
+  i32 frames;
+  i32 i;
   char *value;
-
-  if (is_first_time) {
-    for (i32 i = 0; i < param_count; i++) {
+  maximum = minimum = 0.0f;
+  frames = 0;
+  if (is_first_time != 0) {
+    for (i = 0; i < param_count; i++) {
       value = NuStrIStr(params[i], "mintime");
       if (value != NULL) {
-        minimum = AIParamToFloatEx(packet, processor,
-                                   value + NuStrLen("mintime") + 1);
+        value += NuStrLen("mintime") + 1;
+        minimum = AIParamToFloatEx(packet, processor, value);
       } else if ((value = NuStrIStr(params[i], "maxtime")) != NULL) {
-        maximum = AIParamToFloatEx(packet, processor,
-                                   value + NuStrLen("maxtime") + 1);
+        value += NuStrLen("maxtime") + 1;
+        maximum = AIParamToFloatEx(packet, processor, value);
       } else if ((value = NuStrIStr(params[i], "frames")) != NULL) {
-        frames =
-            AIParamToFloatEx(packet, processor, value + NuStrLen("frames") + 1);
+        value += NuStrLen("frames") + 1;
+        frames = (i32)AIParamToFloatEx(packet, processor, value);
       } else {
         processor->action_timer =
             AIParamToFloatEx(packet, processor, params[i]);
       }
     }
-
     if (frames != 0) {
-      processor->action_data_1 = frames < 0 ? 0 : (frames > 255 ? 255 : frames);
-      return 0;
-    }
-    if (processor->action_timer == 0.0f && maximum > minimum)
+      processor->action_data_1 =
+          (u8)(frames < 0 ? 0 : (frames > 255 ? 255 : frames));
+    } else if (processor->action_timer == 0.0f && maximum > minimum) {
       processor->action_timer = NuRandFloat() * (maximum - minimum) + minimum;
-    return 0;
-  }
-  if (processor->action_data_1 != 0) {
-    if (--processor->action_data_1 == 0)
+    }
+  } else if (processor->action_data_1 != 0) {
+    processor->action_data_1--;
+    if (processor->action_data_1 == 0) {
       return 1;
+    }
   } else if (processor->action_timer > 0.0f) {
-    f32 remaining = processor->action_timer - elapsed;
-    processor->action_timer = remaining;
-    if (remaining <= 0.0f) {
+    processor->action_timer -= elapsed;
+    if (processor->action_timer <= 0.0f) {
       processor->action_timer = 0.0f;
       return 1;
     }
   }
-  return result;
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006a4840
