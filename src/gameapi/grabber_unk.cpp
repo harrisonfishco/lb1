@@ -578,7 +578,7 @@ struct Unk6014c0World {
   Unk6014c0Grab *grabber;
 };
 
-// STUB: LEGOBATMAN 0x006014c0
+// FUNCTION: LEGOBATMAN 0x006014c0
 void PartStop_Grabber(Unk6014c0Part *part) {
   Unk6014c0World *world = (Unk6014c0World *)WorldInfo_CurrentlyActive();
   Unk6014c0Blow *blowup = part->blowup;
@@ -602,8 +602,8 @@ void PartStop_Grabber(Unk6014c0Part *part) {
         blowup = nb;
       }
     }
-    blowup->flags |= 0x10000;
     blowup->mtx = mtx;
+    blowup->flags |= 0x10000;
     u32 g = world->grabber->flags;
     if (!(g & 0x40) && !(g & 0x100)) {
       blowup->flags |= 0x800000;

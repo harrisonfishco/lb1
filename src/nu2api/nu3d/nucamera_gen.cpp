@@ -594,6 +594,12 @@ void SetCameraUnk716b20(Cam716b20 *cam) {
   g_cam29f3fb8 = cam;
 }
 
+static inline f32 CamDot(const nuvec_s *v, const f32 *m) {
+  return v->x * m[0] + v->y * m[4] + v->z * m[8];
+}
+static inline f32 CamDotW(const nuvec_s *v, const f32 *m) {
+  return v->x * m[0] + v->y * m[4] + v->z * m[8] + m[12];
+}
 // from saga-pc nu2api/nu3d_includes.cpp
 // STUB: LEGOBATMAN 0x00716bc0
 i32 NuCameraClipTestExtentsAxisAligned(nuvec_s *center, nuvec_s *extent,
@@ -612,24 +618,13 @@ i32 NuCameraClipTestExtentsAxisAligned(nuvec_s *center, nuvec_s *extent,
     g_unk029e3cf0[12] += far_clip;
   }
   NuVecMtxTransform(&distance.sides, center, (numtx_s *)g_unk029e3c70);
-  distance.fourth = center->x * g_unk029e3c70[3] +
-                    center->y * g_unk029e3c70[7] +
-                    g_unk029e3c70[11] * center->z + g_unk029e3c70[15];
-  distance.far_plane = center->x * g_unk029e3cf0[0] +
-                       center->y * g_unk029e3cf0[4] +
-                       g_unk029e3cf0[8] * center->z + g_unk029e3cf0[12];
-  distance.near_plane = center->x * g_unk029e3cf0[1] +
-                        center->y * g_unk029e3cf0[5] +
-                        g_unk029e3cf0[9] * center->z + g_unk029e3cf0[13];
+  distance.fourth = CamDotW(center, g_unk029e3c70 + 3);
+  distance.far_plane = CamDotW(center, g_unk029e3cf0);
+  distance.near_plane = CamDotW(center, g_unk029e3cf0 + 1);
   NuVecMtxTransform(&radius.sides, extent, (numtx_s *)g_unk029e3d40);
-  radius.fourth = extent->x * g_unk029e3d40[3] + extent->y * g_unk029e3d40[7] +
-                  g_unk029e3d40[11] * extent->z;
-  radius.far_plane = extent->x * g_unk029e3cf0[2] +
-                     extent->y * g_unk029e3cf0[6] +
-                     g_unk029e3cf0[10] * extent->z;
-  radius.near_plane = extent->x * g_unk029e3cf0[3] +
-                      extent->y * g_unk029e3cf0[7] +
-                      g_unk029e3cf0[11] * extent->z;
+  radius.fourth = CamDot(extent, g_unk029e3d40 + 3);
+  radius.far_plane = CamDot(extent, g_unk029e3cf0 + 2);
+  radius.near_plane = CamDot(extent, g_unk029e3cf0 + 3);
   g_unk029e3cf0[12] = saved_far;
 
   if (distance.sides.x < -radius.sides.x ||

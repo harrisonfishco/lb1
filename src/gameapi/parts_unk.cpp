@@ -410,6 +410,8 @@ void DebrisDraw(i32 unused, i32 pass) {
   DdChunk *chunk;
   NUMTX matrix;
   NUVEC position;
+  NUVEC minimum;
+  NUVEC maximum;
   volatile i32 pass_copy = pass;
   i32 drawn = 0;
   if (debris_suspended != 0) {
@@ -467,8 +469,6 @@ void DebrisDraw(i32 unused, i32 pass) {
       }
       if (pass != 4 && visible && effect->generator_type == 0 &&
           effect->use_explicit_clip_box == 0 && !assigned) {
-        NUVEC minimum;
-        NUVEC maximum;
         if (key->clip_radius == 0.0f || *edbits_editor_enabled != 0) {
           DebrisDrawCalculateClipBoxes(effect, key);
         }
@@ -493,9 +493,9 @@ void DebrisDraw(i32 unused, i32 pass) {
       position.y = key->position.y;
       position.z = key->position.z;
     } else {
-      f32 distance = Unk_a28c9c_camera
-                         ? NuVecDist(&chunk->position, Unk_a28c9c_camera, NULL)
-                         : 0.0f;
+      f32 distance = !Unk_a28c9c_camera
+                         ? 0.0f
+                         : NuVecDist(&chunk->position, Unk_a28c9c_camera, NULL);
       if (effect->sound_range > 0.0f && effect->use_explicit_clip_box == 0 &&
           distance > effect->sound_range) {
         continue;
@@ -1169,7 +1169,7 @@ static __inline i32 LpFindPlat(i32 instance) {
   return found;
 }
 
-// STUB: LEGOBATMAN 0x0057f450
+// FUNCTION: LEGOBATMAN 0x0057f450
 i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain) {
   i32 page;
   i32 version;
@@ -1321,17 +1321,14 @@ i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain) {
       }
       EdFileSetReadWrongEndianess(0);
       EdFileClose();
+      edanim_page_on[page] = 1;
       g_unk009f78a0[page] = (i32)terrain;
-      edanim_particle_mode = 0;
-      g_unk009f78a0[page] = (i32)terrain;
-      g_unk009f78a0[page] = (i32)terrain;
-      edanim_next_param = count;
       edanim_page_scene[page] = (RiaScene *)scene;
+      edbits_anim_page = page;
+      edanim_next_param = count;
+      edanim_particle_mode = 0;
       edanim_nearest = -1;
       edanim_nearest_param_id = -1;
-      edanim_page_on[page] = 1;
-      edbits_anim_page = page;
-      edanim_particle_mode = 0;
       return page;
     }
   }
@@ -1594,10 +1591,7 @@ i32 edanimParamCreate(i32 instance_id) {
   i32 start;
   i32 index;
   nuhspecial_s special;
-  if (edanim_params_used == 64) {
-    return -1;
-  }
-  {
+  if (edanim_params_used != 64) {
     index = edanim_next_param;
     start = index;
     if (AnimParams[index].instance_id != -1) {
@@ -1606,13 +1600,16 @@ i32 edanimParamCreate(i32 instance_id) {
           index = 0;
         }
         if (index == start) {
-          goto fail;
+          break;
         }
       } while (AnimParams[index].instance_id != -1);
       edanim_next_param = index;
+      if (index == start) {
+        return -1;
+      }
     }
-    AnimParams[index].instance_id = instance_id;
-    AnimParams[index].effect_count = 0;
+    AnimParams[edanim_next_param].instance_id = instance_id;
+    AnimParams[edanim_next_param].effect_count = 0;
     Unk_00719c90((PortalRefOut *)&special, edbits_base_scene, instance_id);
     AnimParams[edanim_next_param].platform_id =
         FindPlatInst(NuSpecialGetInstanceix(&special));
@@ -1635,8 +1632,6 @@ i32 edanimParamCreate(i32 instance_id) {
     ++edanim_params_used;
     return index;
   }
-fail:
-  edanim_next_param = index;
   return -1;
 }
 
@@ -1868,7 +1863,17 @@ static inline EdgraIndividualView *GetIndGrassClumpInline(i32 clump,
                          element];
 }
 
-// STUB: LEGOBATMAN 0x00580690
+static __inline i32 EdVersionOk(i32 version) {
+  if (version > 9) {
+    return 0;
+  }
+  if (version < 1) {
+    return 0;
+  }
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00580690
 i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain,
                   VARIPTR *buffer) {
   i32 page;
@@ -1898,7 +1903,7 @@ i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain,
   if (EdFileOpen(path, 0)) {
     EdFileSetReadWrongEndianess(1);
     version = EdFileReadInt();
-    if (version <= 9 && version >= 1) {
+    if (EdVersionOk(version)) {
       if (version >= 9) {
         edgra_global_fadein = EdFileReadFloat();
         edgra_global_fadeout = EdFileReadFloat();
@@ -2014,20 +2019,20 @@ i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain,
                   clump->element_count - EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
               clump->element_count = EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
             }
-            for (element = 0; element < clump->element_count; ++element) {
-              GetIndGrassClumpInline(individual, element)->position.x =
-                  EdFileReadFloat();
-              GetIndGrassClumpInline(individual, element)->position.y =
-                  EdFileReadFloat();
-              GetIndGrassClumpInline(individual, element)->position.z =
-                  EdFileReadFloat();
-              GetIndGrassClumpInline(individual, element)->scale =
-                  EdFileReadFloat();
-              GetIndGrassClumpInline(individual, element)->rotation_z =
-                  EdFileReadShort();
-              GetIndGrassClumpInline(individual, element)->rotation_y =
-                  EdFileReadShort();
-            }
+          }
+          for (element = 0; element < clump->element_count; ++element) {
+            GetIndGrassClumpInline(individual, element)->position.x =
+                EdFileReadFloat();
+            GetIndGrassClumpInline(individual, element)->position.y =
+                EdFileReadFloat();
+            GetIndGrassClumpInline(individual, element)->position.z =
+                EdFileReadFloat();
+            GetIndGrassClumpInline(individual, element)->scale =
+                EdFileReadFloat();
+            GetIndGrassClumpInline(individual, element)->rotation_z =
+                EdFileReadShort();
+            GetIndGrassClumpInline(individual, element)->rotation_y =
+                EdFileReadShort();
           }
           for (element = 0; element < skipped_individuals; ++element) {
             EdFileReadFloat();
@@ -2156,7 +2161,7 @@ extern i32 EdppTypesError;
 // GLOBAL: LEGOBATMAN 0x00a28cbc
 extern DEBRIS_INFO *effecttypes;
 
-// STUB: LEGOBATMAN 0x00580e30
+// FUNCTION: LEGOBATMAN 0x00580e30
 i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene) {
   i32 page;
   i32 n;
@@ -2196,150 +2201,151 @@ i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene) {
   type_index = 1;
   EdFileSetReadWrongEndianess(1);
   version = EdFileReadInt();
-  if (version < 5 || version > 42) {
-    goto bad_version;
-  }
-  edpp_page_used[page_index] = 1;
-  EdppPageScenes[page_index] = scene;
+  switch (version < 5) {
+  case 0:
+    if (version <= 42) {
+      edpp_page_used[page_index] = 1;
+      EdppPageScenes[page_index] = scene;
 
-  requested = EdFileReadInt();
-  if (requested + edpp_types_used > EDPP_MAX_TYPES) {
-    skipped = requested + edpp_types_used - EDPP_MAX_TYPES;
-    requested = EDPP_MAX_TYPES - edpp_types_used;
-    EdppTypesError = 300;
-  }
-  for (n = 0; n < requested; n++) {
-    while (((DEBRIS_INFO **)debtab)[type_index] != NULL) {
-      type_index++;
-    }
-    FileLoadSingleEffectType(&effecttypes[type_index], version, flag);
-    effecttypes[type_index].page = (u8)page_index;
-    effecttypes[type_index].native_data = NULL;
-    effecttypes[type_index].last_render_time = 0.0f;
-    ((DEBRIS_INFO **)debtab)[type_index] = &effecttypes[type_index];
-    UpdateTotalPtls(((DEBRIS_INFO **)debtab)[type_index]);
-    edpp_types_used++;
-  }
-  for (n = 0; n < skipped; ++n) {
-    FileLoadSingleEffectType(&discarded, version, flag);
-  }
-
-  if (original_flag == 1 || original_flag == 2) {
-    i32 index;
-    i32 instances = EdFileReadInt();
-    if (instances + edpp_instances_used > 512) {
-      instances = 512 - edpp_instances_used;
-    }
-    edpp_num_orphans = 0;
-    index = 0;
-    for (n = 0; n < instances; ++n) {
-      while (edpp_ptls[index].instance_id != -1) {
-        ++index;
+      requested = EdFileReadInt();
+      if (requested + edpp_types_used > EDPP_MAX_TYPES) {
+        skipped = requested + edpp_types_used - EDPP_MAX_TYPES;
+        requested = EDPP_MAX_TYPES - edpp_types_used;
+        EdppTypesError = 300;
       }
-      edpp_ptls[index].page = (i8)page_index;
-      edpp_ptls[index].position.x = EdFileReadFloat();
-      edpp_ptls[index].position.y = EdFileReadFloat();
-      edpp_ptls[index].position.z = EdFileReadFloat();
-      if (version < 7) {
-        edpp_ptls[index].rotation_z = 0;
-        edpp_ptls[index].rotation_y = 0;
-        edpp_ptls[index].emitter_rotation_z = (i16)EdFileReadInt();
-        edpp_ptls[index].emitter_rotation_y = (i16)EdFileReadInt();
-      } else {
-        edpp_ptls[index].rotation_z = EdFileReadShort();
-        edpp_ptls[index].rotation_y = EdFileReadShort();
-        edpp_ptls[index].emitter_rotation_z = EdFileReadShort();
-        edpp_ptls[index].emitter_rotation_y = EdFileReadShort();
-      }
-      if (version >= 22) {
-        edpp_ptls[index].emitter_rotation_x = EdFileReadShort();
-      } else {
-        edpp_ptls[index].emitter_rotation_x = 0;
-      }
-      if (version >= 34) {
-        edpp_ptls[index].start_offset = EdFileReadFloat();
-      } else if (version >= 8) {
-        edpp_ptls[index].start_offset = (f32)(EdFileReadInt() / 60.0);
-      } else {
-        edpp_ptls[index].start_offset = 0.0f;
-      }
-      EdFileRead(edpp_ptls[index].name, 16);
-      edpp_ptls[index].instance_id = 99999;
-      edpp_ptls[index].effect_index =
-          LookupDebrisEffectPageOnly(edpp_ptls[index].name, (char)page_index);
-      if (edpp_ptls[index].effect_index == -1) {
-        ++edpp_num_orphans;
-      }
-      if (version >= 9) {
-        edpp_ptls[index].switch_type = EdFileReadInt();
-        edpp_ptls[index].switch_id = EdFileReadInt();
-        edpp_ptls[index].switch_variable = EdFileReadFloat();
-      } else {
-        edpp_ptls[index].switch_type = 0;
-        edpp_ptls[index].switch_id = -1;
-        edpp_ptls[index].switch_variable = 0.0f;
-      }
-      if (version >= 12) {
-        edpp_ptls[index].reflection_rotation_z = EdFileReadShort();
-        edpp_ptls[index].reflection_rotation_y = EdFileReadShort();
-        edpp_ptls[index].reflection_offset = EdFileReadFloat();
-      } else {
-        edpp_ptls[index].reflection_rotation_z = 0;
-        edpp_ptls[index].reflection_rotation_y = 0;
-        edpp_ptls[index].reflection_offset = 0.0f;
-      }
-      if (version >= 13) {
-        edpp_ptls[index].reflection_bounce = EdFileReadFloat();
-      } else {
-        edpp_ptls[index].reflection_bounce = 0.9f;
-      }
-      if (version >= 15) {
-        edpp_ptls[index].render_group = EdFileReadShort();
-      } else {
-        edpp_ptls[index].render_group = 0;
-      }
-      if (version >= 27) {
-        edpp_ptls[index].render_priority = EdFileReadUnsignedShort();
-        edpp_ptls[index].dynamic_priority = EdFileReadChar();
-      } else {
-        edpp_ptls[index].render_priority = 20000;
-        if (edpp_ptls[index].effect_index != -1) {
-          u8 particle_type =
-              ((DEBRIS_INFO **)debtab)[edpp_ptls[index].effect_index]
-                  ->particle_type;
-          if (particle_type == 2) {
-            edpp_ptls[index].render_priority = 40000;
-          } else if (particle_type == 3) {
-            edpp_ptls[index].render_priority = 30000;
-          } else if (particle_type == 0) {
-            edpp_ptls[index].render_priority = 20000;
-          } else if (particle_type == 7) {
-            edpp_ptls[index].render_priority = 10000;
-          }
+      for (n = 0; n < requested; n++) {
+        while (((DEBRIS_INFO **)debtab)[type_index] != NULL) {
+          type_index++;
         }
-        edpp_ptls[index].dynamic_priority = 0;
+        FileLoadSingleEffectType(&effecttypes[type_index], version, flag);
+        effecttypes[type_index].page = (u8)page_index;
+        effecttypes[type_index].native_data = NULL;
+        effecttypes[type_index].last_render_time = 0.0f;
+        ((DEBRIS_INFO **)debtab)[type_index] = &effecttypes[type_index];
+        UpdateTotalPtls(((DEBRIS_INFO **)debtab)[type_index]);
+        edpp_types_used++;
       }
-      if (version >= 36) {
-        edpp_ptls[index].detail_levels = EdFileReadChar();
-      } else {
-        edpp_ptls[index].detail_levels = 7;
+      for (n = 0; n < skipped; ++n) {
+        FileLoadSingleEffectType(&discarded, version, flag);
       }
-      if (version >= 38) {
-        edpp_ptls[index].facing_mode = EdFileReadChar();
-        edpp_ptls[index].facing_rotation_x = EdFileReadShort();
-        edpp_ptls[index].facing_rotation_y = EdFileReadShort();
-      } else {
-        edpp_ptls[index].facing_mode = 0;
-        edpp_ptls[index].facing_rotation_x = 0;
-        edpp_ptls[index].facing_rotation_y = 0;
+
+      if (original_flag == 1 || original_flag == 2) {
+        i32 index;
+        i32 instances = EdFileReadInt();
+        if (instances + edpp_instances_used > 512) {
+          instances = 512 - edpp_instances_used;
+        }
+        edpp_num_orphans = 0;
+        index = 0;
+        for (n = 0; n < instances; ++n) {
+          while (edpp_ptls[index].instance_id != -1) {
+            ++index;
+          }
+          edpp_ptls[index].page = (i8)page_index;
+          edpp_ptls[index].position.x = EdFileReadFloat();
+          edpp_ptls[index].position.y = EdFileReadFloat();
+          edpp_ptls[index].position.z = EdFileReadFloat();
+          if (version < 7) {
+            edpp_ptls[index].rotation_z = 0;
+            edpp_ptls[index].rotation_y = 0;
+            edpp_ptls[index].emitter_rotation_z = (i16)EdFileReadInt();
+            edpp_ptls[index].emitter_rotation_y = (i16)EdFileReadInt();
+          } else {
+            edpp_ptls[index].rotation_z = EdFileReadShort();
+            edpp_ptls[index].rotation_y = EdFileReadShort();
+            edpp_ptls[index].emitter_rotation_z = EdFileReadShort();
+            edpp_ptls[index].emitter_rotation_y = EdFileReadShort();
+          }
+          if (version >= 22) {
+            edpp_ptls[index].emitter_rotation_x = EdFileReadShort();
+          } else {
+            edpp_ptls[index].emitter_rotation_x = 0;
+          }
+          if (version >= 34) {
+            edpp_ptls[index].start_offset = EdFileReadFloat();
+          } else if (version >= 8) {
+            edpp_ptls[index].start_offset = (f32)(EdFileReadInt() / 60.0);
+          } else {
+            edpp_ptls[index].start_offset = 0.0f;
+          }
+          EdFileRead(edpp_ptls[index].name, 16);
+          edpp_ptls[index].instance_id = 99999;
+          edpp_ptls[index].effect_index = LookupDebrisEffectPageOnly(
+              edpp_ptls[index].name, (char)page_index);
+          if (edpp_ptls[index].effect_index == -1) {
+            ++edpp_num_orphans;
+          }
+          if (version >= 9) {
+            edpp_ptls[index].switch_type = EdFileReadInt();
+            edpp_ptls[index].switch_id = EdFileReadInt();
+            edpp_ptls[index].switch_variable = EdFileReadFloat();
+          } else {
+            edpp_ptls[index].switch_type = 0;
+            edpp_ptls[index].switch_id = -1;
+            edpp_ptls[index].switch_variable = 0.0f;
+          }
+          if (version >= 12) {
+            edpp_ptls[index].reflection_rotation_z = EdFileReadShort();
+            edpp_ptls[index].reflection_rotation_y = EdFileReadShort();
+            edpp_ptls[index].reflection_offset = EdFileReadFloat();
+          } else {
+            edpp_ptls[index].reflection_rotation_z = 0;
+            edpp_ptls[index].reflection_rotation_y = 0;
+            edpp_ptls[index].reflection_offset = 0.0f;
+          }
+          if (version >= 13) {
+            edpp_ptls[index].reflection_bounce = EdFileReadFloat();
+          } else {
+            edpp_ptls[index].reflection_bounce = 0.9f;
+          }
+          if (version >= 15) {
+            edpp_ptls[index].render_group = EdFileReadShort();
+          } else {
+            edpp_ptls[index].render_group = 0;
+          }
+          if (version >= 27) {
+            edpp_ptls[index].render_priority = EdFileReadUnsignedShort();
+            edpp_ptls[index].dynamic_priority = EdFileReadChar();
+          } else {
+            edpp_ptls[index].render_priority = 20000;
+            if (edpp_ptls[index].effect_index != -1) {
+              u8 particle_type =
+                  ((DEBRIS_INFO **)debtab)[edpp_ptls[index].effect_index]
+                      ->particle_type;
+              if (particle_type == 2) {
+                edpp_ptls[index].render_priority = 40000;
+              } else if (particle_type == 3) {
+                edpp_ptls[index].render_priority = 30000;
+              } else if (particle_type == 0) {
+                edpp_ptls[index].render_priority = 20000;
+              } else if (particle_type == 7) {
+                edpp_ptls[index].render_priority = 10000;
+              }
+            }
+            edpp_ptls[index].dynamic_priority = 0;
+          }
+          if (version >= 36) {
+            edpp_ptls[index].detail_levels = EdFileReadChar();
+          } else {
+            edpp_ptls[index].detail_levels = 7;
+          }
+          if (version >= 38) {
+            edpp_ptls[index].facing_mode = EdFileReadChar();
+            edpp_ptls[index].facing_rotation_x = EdFileReadShort();
+            edpp_ptls[index].facing_rotation_y = EdFileReadShort();
+          } else {
+            edpp_ptls[index].facing_mode = 0;
+            edpp_ptls[index].facing_rotation_x = 0;
+            edpp_ptls[index].facing_rotation_y = 0;
+          }
+          ++edpp_instances_used;
+        }
       }
-      ++edpp_instances_used;
+      EdFileSetReadWrongEndianess(0);
+      EdFileClose();
+      return page_index;
     }
   }
-  EdFileSetReadWrongEndianess(0);
-  EdFileClose();
-  return page_index;
-bad_version:
   EdFileSetReadWrongEndianess(0);
   EdFileClose();
   return -1;

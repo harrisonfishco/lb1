@@ -568,7 +568,8 @@ i32 InputRemapClass::FUN_00523c30(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry,
       if (PcInput_PortIsKeyboard(port)) {
         sample->buttons = 0;
       }
-      i32 linked = NuPadUnk006d5df0(g_pcInputUnk009d02a9);
+      int player = g_pcInputUnk009d02a9;
+      i32 linked = NuPadUnk006d5df0(player);
       if (port == linked || (linked == -1 && PcInput_PortIsKeyboard(port))) {
         sample->buttons =
             ((Unk00521550Obj *)runtime)->Fn(port, sample->buttons);

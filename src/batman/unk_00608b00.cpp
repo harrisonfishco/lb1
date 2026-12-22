@@ -588,7 +588,7 @@ struct PUSHBOUNDSREV {
   nuvec_s min;
 };
 
-// STUB: LEGOBATMAN 0x00609a00
+// FUNCTION: LEGOBATMAN 0x00609a00
 // One spot: the x add loads delta->x before other_position->x. See
 // brain/fn/00609a00.md.
 void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
@@ -615,6 +615,7 @@ void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
     nuvec_s *other_position;
     PUSHBOUNDSREV other_box;
     PUSHBOUNDS test;
+    other_box = other_box;
     if (index == excluded) {
       continue;
     }
@@ -677,13 +678,14 @@ extern f32 g_unk00963054;
 void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
                   nuvec_s *delta);
 
-// STUB: LEGOBATMAN 0x00609cc0
+// FUNCTION: LEGOBATMAN 0x00609cc0
 // Only the operand load order of the translation's y add differs. See
 // brain/fn/00609cc0.md.
 void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
                   nuvec_s *velocity) {
   PUSHBLOCK *block = (PUSHBLOCK *)block_ptr;
   nuvec_s delta;
+  nuvec_s *velocity_local = velocity;
   PUSHBLOCK *hit;
   i32 j;
   delta.x = velocity->x;
@@ -716,7 +718,7 @@ void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
   }
   if ((block->flags & 8u) != 0) {
     delta.x = 0.0f;
-    delta.y = velocity->y;
+    delta.y = velocity_local->y;
     delta.z = 0.0f;
     block->position->y -= delta.y;
     block->ground_offset -= delta.y;

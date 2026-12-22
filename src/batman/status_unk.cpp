@@ -115,7 +115,7 @@ extern char **g_unk00a957f8;
 // GLOBAL: LEGOBATMAN 0x00aca450
 extern u32 g_unk00aca450;
 
-// STUB: LEGOBATMAN 0x0047e7a0
+// FUNCTION: LEGOBATMAN 0x0047e7a0
 void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   f32 previous = stage->timer;
   if (stage->state >= 0) {
@@ -125,10 +125,10 @@ void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   case -1:
     return;
   case 0:
-    stage->duration = 0.15f;
-    stage->state = 1;
     g_unk009c6210 = 0;
     g_unk009c61f8 = packet->fa8;
+    stage->duration = 0.15f;
+    stage->state = 1;
     break;
   case 1:
     if (stage->timer >= stage->duration) {
@@ -364,11 +364,11 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009c61fc
-extern u16 g_unk009c61fc;
+static u16 g_unk009c61fc;
 // GLOBAL: LEGOBATMAN 0x009cca78
 extern f32 g_unk009cca78;
 
-// STUB: LEGOBATMAN 0x0047ffe0
+// FUNCTION: LEGOBATMAN 0x0047ffe0
 void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   switch (stage->state) {
   case 0:
@@ -378,24 +378,21 @@ void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     stage->duration = 4.5f;
     break;
   case 1: {
-    f32 previous;
-    f32 accumulated;
     SetDrawGoldBrick(packet, 1);
-    previous = stage->timer;
-    accumulated = stage->timer + elapsed;
-    stage->timer = accumulated;
-    if (accumulated < 0.5f) {
+    f32 previous = stage->timer;
+    stage->timer += elapsed;
+    if (stage->timer < 0.5f) {
       g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
-    } else if (accumulated < 1.0f) {
+    } else if (stage->timer < 1.0f) {
       g_unk009c61fc = 0;
-    } else if (accumulated < 1.5f) {
+    } else if (stage->timer < 1.5f) {
       g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
-    } else if (accumulated > stage->duration - 0.5) {
+    } else if (stage->timer > stage->duration - 0.5) {
       g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
     } else {
       g_unk009c61fc = 0;
     }
-    if (accumulated >= stage->duration) {
+    if (stage->timer >= stage->duration) {
       if (packet->stage->type == 0x1a && packet->challenge_state == 2) {
         *packet->score = packet->reward_score;
       }

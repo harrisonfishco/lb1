@@ -684,15 +684,13 @@ static inline f32 VuVecLength(const VuVec &v) {
 }
 
 // from saga-pc editor/edlevelall.cpp
-// STUB: LEGOBATMAN 0x00798470
+// FUNCTION: LEGOBATMAN 0x00798470
 void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour,
                      f32 min_radius, f32 max_radius, f32 radius_scale,
                      f32 radius_bias) {
   __declspec(align(16)) NUMTX matrix;
   VuVec delta;
-  NUVEC4 dir;
   __declspec(align(16)) NUVEC4 rotated;
-  NUVEC4 offset;
   NUVEC4 position;
   NUANGVEC angles;
   f32 length;
@@ -700,17 +698,11 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour,
   f32 half_length;
   f32 radius;
 
-  VuVecCopy(delta, *(VuVec *)to - *(VuVec *)from);
-  length = VuVecLength(delta);
+  NuVecSubInline(&delta.x, &to->x, &from->x);
+  length = NuFsqrt(delta.y * delta.y + delta.x * delta.x + delta.z * delta.z);
   if (length > 0.0f) {
     inverse = 1.0f / length;
-    dir.x = inverse * delta.x;
-    dir.y = inverse * delta.y;
-    dir.z = inverse * delta.z;
-    rotated.x = dir.x;
-    rotated.y = dir.y;
-    rotated.z = dir.z;
-    rotated.w = dir.w;
+    VuVecCopy(*(VuVec *)&rotated, delta * inverse);
     half_length = length * (f64)0.4f;
     radius = half_length * radius_scale + radius_bias;
     if (rotated.x == 0.0f && rotated.z == 0.0f) {
@@ -728,30 +720,12 @@ void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour,
     if (radius > max_radius) {
       radius = max_radius;
     }
-    offset.x = delta.x * (f64)0.4f;
-    offset.y = delta.y * (f64)0.4f;
-    offset.z = delta.z * (f64)0.4f;
-    dir.x = offset.x + from->x;
-    dir.y = offset.y + from->y;
-    dir.z = from->z + offset.z;
-    position.x = dir.x;
-    position.y = dir.y;
-    position.z = dir.z;
-    position.w = dir.w;
+    VuVecCopy(*(VuVec *)&position, *(VuVec *)from + delta * 0.4f);
     Unk00691d10(&matrix, &angles);
     NuMtxTranslate(&matrix, (nuvec_s *)&position);
     Unk00797cb0(&matrix, half_length, radius, radius, segments, colour, 1, 0);
     NuMtxTranslateNeg(&matrix, (nuvec_s *)&position);
-    offset.x = delta.x * (f64)0.1f;
-    offset.y = delta.y * (f64)0.1f;
-    offset.z = delta.z * (f64)0.1f;
-    dir.x = to->x - offset.x;
-    dir.y = to->y - offset.y;
-    dir.z = to->z - offset.z;
-    position.x = dir.x;
-    position.y = dir.y;
-    position.z = dir.z;
-    position.w = dir.w;
+    VuVecCopy(*(VuVec *)&position, *(VuVec *)to - delta * 0.1f);
     NuMtxTranslate(&matrix, (nuvec_s *)&position);
     radius *= (f64)1.6f;
     half_length *= 0.25f;
@@ -1539,63 +1513,39 @@ void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
 }
 
 // from saga-pc editor/edlevelall.cpp
-// STUB: LEGOBATMAN 0x007987b0
+// FUNCTION: LEGOBATMAN 0x007987b0
 void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
   NUVEC *origin = (NUVEC *)&transform->m30;
+  __declspec(align(16)) VuVec tip;
+  tip.x = transform->m00 * size;
+  tip.y = transform->m01 * size;
+  tip.z = transform->m02 * size;
+  VuVecCopy(tip, *(VuVec *)origin + tip);
+  EdDrawPolyArrow(origin, &tip.xyz, 8, ((opacity & 0xff) | 0xff000000),
+                  size * (f64)0.02f, size * (f64)0.02f, 0.02f, 0.0f);
   {
-    NUVEC4 tip;
-    __declspec(align(16)) NUVEC4 sum;
-    tip.x = transform->m00 * size;
-    tip.y = transform->m01 * size;
-    tip.z = transform->m02 * size;
-    sum.x = origin->x + tip.x;
-    sum.y = origin->y + tip.y;
-    sum.z = tip.z + origin->z;
-    tip.x = sum.x;
-    tip.y = sum.y;
-    tip.z = sum.z;
-    tip.w = sum.w;
-    EdDrawPolyArrow(origin, (nuvec_s *)&tip, 8, ((opacity & 0xff) | 0xff000000),
+    VuVec axis;
+    axis.x = transform->m10 * size;
+    axis.y = transform->m11 * size;
+    axis.z = transform->m12 * size;
+    VuVecCopy(tip, *(VuVec *)origin + axis);
+    EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 8) | 0xff000000),
                     size * (f64)0.02f, size * (f64)0.02f, 0.02f, 0.0f);
   }
   {
-    NUVEC4 tip;
-    __declspec(align(16)) NUVEC4 sum;
-    tip.x = transform->m10 * size;
-    tip.y = transform->m11 * size;
-    tip.z = transform->m12 * size;
-    sum.x = origin->x + tip.x;
-    sum.y = origin->y + tip.y;
-    sum.z = tip.z + origin->z;
-    tip.x = sum.x;
-    tip.y = sum.y;
-    tip.z = sum.z;
-    tip.w = sum.w;
-    EdDrawPolyArrow(origin, (nuvec_s *)&tip, 8,
-                    (((opacity & 0xff) << 8) | 0xff000000), size * (f64)0.02f,
-                    size * (f64)0.02f, 0.02f, 0.0f);
-  }
-  {
-    NUVEC4 tip;
-    __declspec(align(16)) NUVEC4 sum;
-    tip.x = transform->m20 * size;
-    tip.y = transform->m21 * size;
-    tip.z = transform->m22 * size;
-    sum.x = origin->x + tip.x;
-    sum.y = origin->y + tip.y;
-    sum.z = tip.z + origin->z;
-    tip.x = sum.x;
-    tip.y = sum.y;
-    tip.z = sum.z;
-    tip.w = sum.w;
-    EdDrawPolyArrow(origin, (nuvec_s *)&tip, 8,
+    VuVec axis;
+    axis.x = transform->m20 * size;
+    axis.y = transform->m21 * size;
+    axis.z = transform->m22 * size;
+    VuVecCopy(tip, *(VuVec *)origin + axis);
+    EdDrawPolyArrow(origin, &tip.xyz, 8,
                     (((opacity & 0xff) << 16) | 0xff000000), size * (f64)0.02f,
                     size * (f64)0.02f, 0.02f, 0.0f);
   }
 }
 
 // from saga-pc editor/edlevelall.cpp
-// STUB: LEGOBATMAN 0x007981e0
+// FUNCTION: LEGOBATMAN 0x007981e0
 void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour,
                           i32 cap_colour, f32 radius, f32 limit, f32 offset) {
   __declspec(align(16)) NUMTX transform;
@@ -1610,10 +1560,7 @@ void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour,
   VuVecCopy(direction, *end - *start);
   length = VuVecLength(direction);
   if (length > 0.0f) {
-    inverse_length = 1.0f / length;
-    direction.x = inverse_length * direction.x;
-    direction.y = inverse_length * direction.y;
-    direction.z = inverse_length * direction.z;
+    NuVecScaleInline(&direction.x, &direction.x, 1.0f / length);
     if (direction.x == 0.0f && direction.z == 0.0f) {
       angles.x = 0x2000;
       angles.y = 0;

@@ -94,7 +94,7 @@ f32 *NuSpecialGetPos(nuhspecial_s *sp);
 void *GizTurret_FindByName(void *system, char *name);
 void *GizmoBlowUp_FindByName(WORLDINFO *world, char *name);
 
-// STUB: LEGOBATMAN 0x00511010
+// FUNCTION: LEGOBATMAN 0x00511010
 void Flight_Reset(WORLDINFO *world) {
   char name[20];
   nuhspecial_s sp;
@@ -118,8 +118,7 @@ void Flight_Reset(WORLDINFO *world) {
   }
   i32 i = 1;
   FLIGHTTURRETENT *e = FlightData.ent;
-  i32 n = 3;
-  do {
+  for (i32 n = 0; n < 3; n++, i++, e++) {
     NuSPrintf(name, "turret%d", i);
     void *sys = *(void **)((char *)world + 0x47cc);
     if (sys != 0) {
@@ -136,9 +135,7 @@ void Flight_Reset(WORLDINFO *world) {
         }
       }
     }
-    i++;
-    e++;
-  } while (--n);
+  }
 }
 
 // STUB: LEGOBATMAN 0x005111f0

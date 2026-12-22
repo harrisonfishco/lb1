@@ -694,7 +694,19 @@ struct Unk0062bf20;
 void Unk0062bf20_Init(Unk0062bf20 *p);
 MoveGlowTarget *FUN_0062bf60(MoveObj *object);
 
-// STUB: LEGOBATMAN 0x004ca4a0
+// flags_1fc bit 7 as ForceGlowCode tests it
+struct ForceGlowBits {
+  char pad0[0x1fc];
+  u32 b0 : 7;
+  u32 b7 : 1;
+};
+static inline i32 ForceGlow_Dead(MoveObj *object) {
+  if (object->dead != 0) {
+    return 1;
+  }
+  return 0;
+}
+// FUNCTION: LEGOBATMAN 0x004ca4a0
 // from saga-pc legogame/move.cpp ForceGlowCode; register-convention static
 // (object in eax), its caller is in this TU.
 static void ForceGlowCode(MoveObj *object, i32 model) {
@@ -703,7 +715,7 @@ static void ForceGlowCode(MoveObj *object, i32 model) {
   if (Unk009cb0ec != 0) {
     return;
   }
-  if (object->dead != 0 || FadeSysFade != 0.0f) {
+  if (ForceGlow_Dead(object) || FadeSysFade != 0.0f) {
     Unk0062bf20_Init((Unk0062bf20 *)&object->glow.glow_position);
     return;
   }
@@ -724,8 +736,8 @@ static void ForceGlowCode(MoveObj *object, i32 model) {
     } else {
       target = 0.0f;
     }
-  } else if ((object->flags_1fc & 0x80) == 0 && object->glow.glow_kind == 0 &&
-             object->character_context != 8 &&
+  } else if (((ForceGlowBits *)object)->b7 == 0 &&
+             object->glow.glow_kind == 0 && object->character_context != 8 &&
              AnimPlaying((ANIMPACKET_s *)&object->anim_packet, 0xb, 1, 1) ==
                  NULL &&
              AnimPlaying((ANIMPACKET_s *)&object->anim_packet, 0x27, 1, 1) ==
@@ -763,7 +775,7 @@ static void ForceGlowCode(MoveObj *object, i32 model) {
   switch (object->glow.glow_kind) {
   case 0: {
     MoveGlowForce *force = (MoveGlowForce *)object->glow.glow_object;
-    if ((force->runtime_flags & 1) == 0) {
+    if (((u8)force->runtime_flags & 1) == 0) {
       Unk0062bf20_Init((Unk0062bf20 *)&object->glow.glow_position);
       return;
     }
@@ -783,8 +795,8 @@ static void ForceGlowCode(MoveObj *object, i32 model) {
     }
     NuSpecialGetRadius((nuhspecial_s *)&animation->special,
                        &object->glow.glow_position, &object->glow.glow_radius);
-    FUN_006928c0(&object->glow.glow_position, &object->glow.glow_position,
-                 NuSpecialGetDrawMtx((nuhspecial_s *)&animation->special));
+    DrawMtx *mtx = NuSpecialGetDrawMtx((nuhspecial_s *)&animation->special);
+    FUN_006928c0(&object->glow.glow_position, &object->glow.glow_position, mtx);
     object->glow.glow_model = (i16)model;
     object->glow.glow_radius = scale * object->glow.glow_radius;
     if (animation->force_data != NULL) {
@@ -799,7 +811,7 @@ static void ForceGlowCode(MoveObj *object, i32 model) {
                  ? target_object->bounds_radius
                  : target_object->bounds_half_height;
     object->glow.glow_model = (i16)model;
-    object->glow.glow_radius = (f32)((f64)radius * 1.75);
+    object->glow.glow_radius = radius * 1.75f;
     object->glow.glow_position.x = target_object->collision_x;
     object->glow.glow_position.y =
         (f32)(target_object->character_bottom * target_object->origin_scale +
@@ -1176,12 +1188,19 @@ void MoveForcePushedKeep(MoveObj *object) { ForcePushed_MoveCode(object); }
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 
-// STUB: LEGOBATMAN 0x004c9e70
+static inline i32 ForceBack_Ignores(MoveObj *object) {
+  if (object->flags_ef0 & 1) {
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x004c9e70
 // from saga-pc legogame/move.cpp ForcedBackCode
 void ForcedBackCode(MoveObj *object) {
   f32 radius;
   f32 distance;
-  if (ForceBackPos != NULL && (object->flags_ef0 & 1) == 0) {
+  if (ForceBackPos != NULL && !ForceBack_Ignores(object)) {
     distance = NuVecDistSqr(&object->collision_position, ForceBackPos, NULL);
   } else {
     distance = 1000000.0f;

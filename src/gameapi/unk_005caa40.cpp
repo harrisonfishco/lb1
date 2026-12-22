@@ -793,8 +793,8 @@ i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 
 // STUB: LEGOBATMAN 0x005cc3e0
 void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO_s *world) {
-  u16 *availability = (u16 *)((u8 *)buildit + 0x7e);
-  *availability = (u16)((*availability & ~0x200u) | 3u);
+  *(u16 *)((u8 *)buildit + 0x7e) =
+      (u16)((*(u16 *)((u8 *)buildit + 0x7e) & ~0x200u) | 3u);
   buildit->start_position = buildit->position = buildit->v1c;
   buildit->bounds_radius = NuSinApprox(0x6000);
   if (buildit->parts != NULL &&

@@ -837,7 +837,7 @@ extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                                  u8 red, u8 green, u8 blue, f32 max_width,
                                  i32 max_lines, void *message_box,
                                  i32 suppress_draw, u32 alpha, i32 limit,
-                                 i32 a18);
+                                 char a18);
 int FUN_006c3c00(void *src);
 i32 FUN_0073c990(f32 v);
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
@@ -890,54 +890,52 @@ void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end, f32 clock,
     if (t < 0.1f)
       return;
     fade = (t - 0.1f) / (t_end - 0.1f);
-    if (!(fade > 0.0f))
-      return;
   } else {
     fade = 1.0f;
   }
-  if ((u16)d->first_line == 0xffff || TTab[d->first_line] == 0)
-    return;
-  i32 prev = g_unk009ca15c;
-  i32 total = 0;
-  i32 blink = NuFmod(clock, g_unk0085158c) <= g_unk008510e8 ? 1 : 0;
-  if (g_unk009ca968 == 0 && g_unk0093fa60 != -1) {
-    if (blink == 0)
+  if (fade > 0.0f && (u16)d->first_line != 0xffff && TTab[d->first_line] != 0) {
+    i32 prev = g_unk009ca15c;
+    i32 total = 0;
+    i32 blink = NuFmod(clock, g_unk0085158c) <= g_unk008510e8 ? 1 : 0;
+    if (g_unk009ca968 == 0 && g_unk0093fa60 != -1) {
+      if (blink == 0)
+        return;
+      SmartTextEx(cursor, g_unk0085aa44, g_unk0085aa48, 1.0f, g_unk0093fa58,
+                  g_unk0093fa58, g_unk0093fa58, 3, 0xff, 0xff, 0xff,
+                  g_unk0085948c, g_unk0093fa50, 0, 0, (u8)(fade * 128.0));
       return;
-    SmartTextEx(cursor, g_unk0085aa44, g_unk0085aa48, 1.0f, g_unk0093fa58,
-                g_unk0093fa58, g_unk0093fa58, 3, 0xff, 0xff, 0xff,
-                g_unk0085948c, g_unk0093fa50, 0, 0, (u8)(fade * 128.0));
-    return;
+    }
+    i32 lens[3];
+    f32 box[7];
+    for (i32 i = 0; i < d->line_count; i++) {
+      lens[i] = FUN_006c3c00(TTab[d->first_line + i]);
+      total += lens[i];
+    }
+    i32 shown = (i32)((clock - g_unk009ca978) / (duration - 3.0) * total);
+    if (shown > total) {
+      shown = total;
+    } else if (g_unk0093fa5c != 0) {
+      PlaySfx(g_unk0093fa5c, 0);
+    }
+    f32 y = g_unk0085aa48;
+    i32 remaining = shown;
+    for (i32 i = 0; i < d->line_count && remaining > 0; i++) {
+      SmartTextExLimit(TTab[d->first_line + i], g_unk0085aa44, y, 1.0f,
+                       g_unk0093fa58, g_unk0093fa58, g_unk0093fa58, 3, 0xff,
+                       0xff, 0xff, g_unk0085948c, g_unk0093fa50, box, 0,
+                       (u8)(fade * 128.0), remaining, (u8)(blink ? '_' : ' '));
+      remaining -= lens[i];
+      y = y - (box[5] + 0.08);
+    }
+    if (typing == 0 && shown == total && g_unk009ca988 == 0 && blink != 0) {
+      FUN_006c2fd0(cursor, g_unk0093fa14, g_unk0093fa18, 1.0f, g_unk0093fa58,
+                   g_unk0093fa58, g_unk0093fa58, g_unk0093fa1c, 0xff, 0xff,
+                   0xff, (u8)(fade * 128.0));
+    }
+    if (shown != prev && g_unk009ca964 != 0)
+      PlaySfx(g_unk009ca964, 0);
+    g_unk009ca15c = shown;
   }
-  i32 lens[3];
-  f32 box[7];
-  for (i32 i = 0; i < d->line_count; i++) {
-    lens[i] = FUN_006c3c00(TTab[d->first_line + i]);
-    total += lens[i];
-  }
-  i32 shown = (i32)((clock - g_unk009ca978) / (duration - 3.0) * total);
-  if (shown > total) {
-    shown = total;
-  } else if (g_unk0093fa5c != 0) {
-    PlaySfx(g_unk0093fa5c, 0);
-  }
-  f32 y = g_unk0085aa48;
-  i32 remaining = shown;
-  for (i32 i = 0; i < d->line_count && remaining > 0; i++) {
-    SmartTextExLimit(TTab[d->first_line + i], g_unk0085aa44, y, 1.0f,
-                     g_unk0093fa58, g_unk0093fa58, g_unk0093fa58, 3, 0xff, 0xff,
-                     0xff, g_unk0085948c, g_unk0093fa50, box, 0,
-                     (u8)(fade * 128.0), remaining, (u8)(blink ? '_' : ' '));
-    remaining -= lens[i];
-    y = y - (box[5] + 0.08);
-  }
-  if (typing == 0 && shown == total && g_unk009ca988 == 0 && blink != 0) {
-    FUN_006c2fd0(cursor, g_unk0093fa14, g_unk0093fa18, 1.0f, g_unk0093fa58,
-                 g_unk0093fa58, g_unk0093fa58, g_unk0093fa1c, 0xff, 0xff, 0xff,
-                 (u8)(fade * 128.0));
-  }
-  if (shown != prev && g_unk009ca964 != 0)
-    PlaySfx(g_unk009ca964, 0);
-  g_unk009ca15c = shown;
 }
 
 extern i32 HIGHGAMEOBJECT;
@@ -991,7 +989,7 @@ extern char g_unk00ab3672;
 extern i16 g_unk009363b4;
 extern i16 g_unk009363b8;
 
-// STUB: LEGOBATMAN 0x004a8340
+// FUNCTION: LEGOBATMAN 0x004a8340
 void FUN_004a8340(void) {
   g_unk009ca988 = 0;
   g_unk009ca968 = 0;
@@ -1022,10 +1020,11 @@ void FUN_004a8340(void) {
         }
         g_unk0093fa60 = g_unk00ab36f8[r];
         if (g_unk0093fa60 == g_unk009363b4 || g_unk0093fa60 == g_unk009363b8) {
-          g_unk0093fa60 = g_unk00ab36f8[(r - 1) & 1];
-          if (g_unk0093fa60 == g_unk009363b4 ||
-              g_unk0093fa60 == g_unk009363b8) {
+          i32 v = g_unk00ab36f8[(r - 1) & 1];
+          if (v == g_unk009363b4 || v == g_unk009363b8) {
             g_unk0093fa60 = -1;
+          } else {
+            g_unk0093fa60 = v;
           }
         }
       }
@@ -3307,22 +3306,19 @@ void NewAreaMusicChanges(void);
 void ClearTakeOverObjectSys(void);
 void Door_Reset(void);
 
-// STUB: LEGOBATMAN 0x004abda0
+// FUNCTION: LEGOBATMAN 0x004abda0
 void FUN_004abda0(void) {
   g_unk009c5a08 = 0;
   g_unk009c5a0c = 0;
   if (g_unk009c5a04 != 0 && WRLD != 0 && *(char **)(WRLD + 0x130) != 0 &&
       *(char *)(*(char **)(WRLD + 0x130) + 0x8e) >= 0) {
-    if (*(char *)(*(char **)(WRLD + 0x130) + 0x8e) > 2) {
+    if (*(char *)(*(char **)(WRLD + 0x130) + 0x8e) < 3) {
+      g_unk009c5a08 = 1;
+    } else {
       g_unk009c5a0c = 1;
-      goto chk;
     }
-    g_unk009c5a08 = 1;
-    g_unk00960bc4 = 1.14f;
-  } else {
-  chk:
-    g_unk00960bc4 = g_unk00ad1178 != 0 ? 1.14f : 0.75f;
   }
+  g_unk00960bc4 = g_unk009c5a08 != 0 || g_unk00ad1178 != 0 ? 1.14f : 0.75f;
   FUN_004abac0(g_unk009629c4, 0);
   if (WRLD != 0 && *(char **)(WRLD + 0x134) != 0 &&
       (*(u8 *)(*(char **)(WRLD + 0x134) + 0x2800) & 1) == 0) {
@@ -3332,8 +3328,8 @@ void FUN_004abda0(void) {
   SC_ClearAreaElems(g_unk009629c4);
   FUN_004a7ad0();
   {
-    Unk14 *p = g_unk00ab3660;
     char **q = g_unk00ab3960;
+    Unk14 *p = g_unk00ab3660;
     do {
       p->b = Cheat_IsOn(&g_unk00937240) != 0 ? g_unk00960678 : g_unk00960674;
       if (*q != 0)

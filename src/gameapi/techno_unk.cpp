@@ -811,7 +811,7 @@ extern GRAPPLE DynamicGrapple[4];
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern f32 g_unk00851344;
 
-// STUB: LEGOBATMAN 0x005a9c40
+// FUNCTION: LEGOBATMAN 0x005a9c40
 GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
   f32 best = g_unk00851344;
   GRAPPLE *result = 0;
@@ -828,7 +828,7 @@ GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
       }
     }
     g++;
-  } while (--n != 0);
+  } while (--n >= 1);
   return result;
 }
 

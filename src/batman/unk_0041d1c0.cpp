@@ -661,7 +661,7 @@ void FUN_0041e6f0(i32 *out, i32 *count, i32 a, i32 b, Set41e6f0 *set) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0041e790
+// FUNCTION: LEGOBATMAN 0x0041e790
 static __declspec(noinline) void FUN_0041e790(char *obj, i32 arg) {
   i32 candidates[0x1a3];
   i32 count;
@@ -677,9 +677,11 @@ static __declspec(noinline) void FUN_0041e790(char *obj, i32 arg) {
       pick = count > 1 ? qrand() / (0xffff / count + 1) : 0;
       *(i16 *)(obj + 0x28c) = (i16)candidates[pick];
     } while (count > 1 && (i16)candidates[pick] == *(i16 *)(obj + 0x28e));
+
+    repetitions = 1;
     info = (*(AnimTabs **)(obj + 0x50))->a[*(i16 *)(obj + 0x28c)];
     minimum = info[0xc];
-    repetitions = 1;
+
     if (minimum > 0) {
       maximum = info[0xd];
       repetitions = minimum;

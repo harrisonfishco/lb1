@@ -503,6 +503,11 @@ struct Fun509410Part {
   char pad4[0xca];
   u8 b216;
 };
+struct __declspec(align(16)) V4_509410 {
+  f32 x, y, z, w;
+  V4_509410(f32 x, f32 y, f32 z, f32 w) : x(x), y(y), z(z), w(w) {}
+};
+
 struct Fun509410Cam {
   char pad0[0x60];
   f32 f60;
@@ -522,25 +527,20 @@ extern Fun509410Cam *g_unk009cec9c;
 i32 FUN_005e54c0(void *a, void *b, f32 *out, i32 force);
 void KillPart(void *part, i32 reason);
 
-// STUB: LEGOBATMAN 0x00509410
+// FUNCTION: LEGOBATMAN 0x00509410
 void FUN_00509410(Fun509410Part *p) {
   if (p == NULL) {
     return;
   }
   if (p->b216 != 0) {
-    struct __declspec(align(16)) V3 {
-      f32 x, y, z;
-    } v;
-    struct W3 {
-      f32 a, b, c;
-    };
-    *(W3 *)&v = *(W3 *)&p->x;
+    NUVEC v = *(NUVEC *)&p->x;
     v.y = v.y + 1.0;
+    V4_509410 t(v.x, v.y, v.z, 1.0f);
     f32 *d = (f32 *)((char *)g_unk_009cecf4 + 0x10);
-    d[0] = v.x;
-    d[1] = v.y;
-    d[2] = v.z;
-    d[3] = 1.0f;
+    d[0] = t.x;
+    d[1] = t.y;
+    d[2] = t.z;
+    d[3] = t.w;
   }
   if (g_unk009cec98 == 0) {
     return;
@@ -557,19 +557,20 @@ void FUN_00509410(Fun509410Part *p) {
     if (e->flags & 2) {
       if (FUN_005e54c0(p, e, 0, 1)) {
         if (e->flags & 1) {
-          if (p->f100 < p->f104 - 0.4) {
+          if (p->f100 < p->f104 - 0.4f) {
             p->f80 = 0.0f;
             p->f88 = 0.0f;
-            p->flags148 &= ~2u;
-            if (p->y < g_unk009cec9c->f60 + 0.2) {
+            if (p->y < g_unk009cec9c->f60 + 0.2f) {
+              p->flags148 &= ~2u;
               p->f84 = 1.0f;
               if (p->b216 == 0) {
                 g_unk009cec98 = 2;
               }
             } else {
+              p->flags148 &= ~2u;
               p->f84 = 0.1f;
               if (p->b216 == 0) {
-                if (p->y > g_unk009cec9c->f60 + 0.2) {
+                if (p->y > g_unk009cec9c->f60 + 0.2f) {
                   KillPart(p, 0);
                 }
               }

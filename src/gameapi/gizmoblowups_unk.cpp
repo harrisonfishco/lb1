@@ -3454,7 +3454,7 @@ extern "C" void NuRndrEndReflectionRender(void);
 
 #define CAM_F(o) (*(f32 *)((u8 *)g_unk0095f624 + (o)))
 
-// STUB: LEGOBATMAN 0x005df0d0
+// FUNCTION: LEGOBATMAN 0x005df0d0
 // x87 operand order only: orig `fld draw_m.m31; fadd reflect_y` for the
 // MatrixReflection height, ours loads reflect_y first (15+ spellings tried).
 void GizmoBlowupBurstDraw(void *world_ptr, void *unused, f32 dt) {
@@ -3525,7 +3525,7 @@ void GizmoBlowupBurstDraw(void *world_ptr, void *unused, f32 dt) {
       NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&type->animated_special);
       if (anim != NULL) {
         if (blowup->b19) {
-          f32 end_frame = NuAnimEndFrameOld(
+          f64 end_frame = NuAnimEndFrameOld(
               (*(void ***)((u8 *)blowup->type->animated_special.scene +
                            0x54))[anim->anim_ix]);
           EvaluateBlowupAnimToMtx(blowup, type,

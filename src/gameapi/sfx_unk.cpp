@@ -337,10 +337,12 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect,
   return particle;
 }
 
-// STUB: LEGOBATMAN 0x0057a000
+// FUNCTION: LEGOBATMAN 0x0057a000
 DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
                                     float time) {
   NUVEC normal = {1.0f, 0.0f, 0.0f};
+  DEBRIS_INFO *effect_local = effect;
+
   if (key->particle_cursor >= key->particle_count) {
     key->particle_cursor = 0;
   }
@@ -352,7 +354,7 @@ DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect,
   DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
   particle->start_time = time;
   key->emission_epoch = time;
-  particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
+  particle->inverse_lifetime = 64.0 / effect_local->particle_lifetime;
 
   NUVEC vector;
   vector.x = NuRandFloatSeeded((unsigned int *)&g_unk_0095dedc) * 2.0f *

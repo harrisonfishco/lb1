@@ -4296,14 +4296,18 @@ struct __declspec(align(16)) Unk005c63c0V {
   f32 x, y, z, w;
 };
 
-// STUB: LEGOBATMAN 0x005c63c0
+// FUNCTION: LEGOBATMAN 0x005c63c0
 void __stdcall FUN_005c63c0(f32 *m, f32 *out) {
   f32 s1 = NuSinApprox(
       0x4000 - (i32)((f32)(NuCameraGetAxes()[16] * 0.5) * g_unk0085e5e0));
-  f32 r =
+  Unk005c63c0V v[2];
+  f32 temp16;
+  f64 r;
+
+  temp16 =
       NuSinApprox((i32)((f32)(NuCameraGetAxes()[16] * 0.5) * g_unk008543d8)) /
       s1;
-  Unk005c63c0V v[2];
+  r = temp16;
   v[0].x = r * g_unk0086a1e8;
   v[0].y = r;
   v[1].x = r * g_unk00866ad0;

@@ -1246,7 +1246,7 @@ f32 FUN_0068fd60(f32 base, f32 exponent);
 void AddGameMsg(Unk40fa30Msg *m);
 f32 NuVecDistSqr(void *a, void *b, void *d);
 
-// STUB: LEGOBATMAN 0x0040fa30
+// FUNCTION: LEGOBATMAN 0x0040fa30
 void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
   i32 b, c, a;
   char name[32];
@@ -1262,11 +1262,11 @@ void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
   if (i > 0) {
     i32 j = i * 2;
     do {
-      char *p = *(char **)(obj + 0x1148) + i * 12;
-      if (NuVecDistSqr(p + 0xec, p + 0xe0, 0) != 0.0f) {
+      if (NuVecDistSqr(*(char **)(obj + 0x1148) + i * 12 + 0xec,
+                       *(char **)(obj + 0x1148) + i * 12 + 0xe0, 0) != 0.0f) {
         msg->pos = *(char **)(obj + 0x1148) + i * 12 + 0xec;
         msg->a = (u8)(FUN_0068fd60(0.75f, (f32)j) *
-                      ((g_unk00a96078 * 0.2 + 0.8) * 128.0));
+                      ((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0));
         AddGameMsg(msg);
       }
       j -= 2;

@@ -2423,7 +2423,7 @@ void PCCutCharacterAni3(CUT_CHARACTER_ANIMATION *character, f32 frame,
   }
 }
 
-// STUB: LEGOBATMAN 0x006cc110
+// FUNCTION: LEGOBATMAN 0x006cc110
 void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame,
                            NUMTX *matrix, i32 *visible, u32 *animation_index,
                            f32 *animation_rate, f32 *blend_time,
@@ -2434,6 +2434,7 @@ void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame,
   i32 flags;
   nuvec_s scale;
   NUVEC translation;
+  CutAngVec3 angle;
   if (character->animation != NULL) {
     if ((character->animation->prefix.header.magic & 0xffffff00) ==
         0x414e4900) {
@@ -2496,7 +2497,6 @@ void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame,
       }
     }
     if (flags & 1) {
-      CutAngVec3 angle;
       NUVEC rotation;
       rotation.x = types[3] == 0
                        ? curves[3].constant

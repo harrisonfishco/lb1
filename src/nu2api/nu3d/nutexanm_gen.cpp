@@ -1165,9 +1165,10 @@ void FUN_00713060(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
     if (override_count != 0 && override_by_joint[i] != NULL) {
       NUHGOBJ_JOINT_OVERRIDE *item = override_by_joint[i];
       NUANGVEC angles;
+      f64 rx = item->rotation.x * 10430.3779296875;
       transformed = object->bind_matrices[i];
       local = &transformed;
-      angles.x = (i32)(item->rotation.x * 10430.3779296875);
+      angles.x = (i32)rx;
       angles.y = (i32)(item->rotation.y * 10430.3779296875);
       angles.z = (i32)(item->rotation.z * 10430.3779296875);
       NuMtxSetRotateXYZVU0(&rotation, &angles);

@@ -4668,7 +4668,7 @@ void PlatformConnect(char *track_id, NUVEC *position_delta,
 void TerrainWallAng(f32 value) { wallover = value; }
 
 // from saga-pc gameapi/gameliball.cpp
-// STUB: LEGOBATMAN 0x00570060
+// FUNCTION: LEGOBATMAN 0x00570060
 void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
   f32 walkable_normal_y = 0.0f;
   TERRAIN_TRACK_SLOT *track;
@@ -4737,7 +4737,7 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
       query->hit_time = 0.0f;
     }
 
-    query->position.x += query->movement.x * query->hit_time;
+    query->position.x += TerI->movement.x * query->hit_time;
     query->position.y += query->movement.y * query->hit_time;
     query->position.z += query->movement.z * query->hit_time;
     query->movement.x -= query->movement.x * query->hit_time;
@@ -4886,14 +4886,14 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
     TerImpactData[*TerImpactDataCount].position.z =
         query->position.z - query->movement_normal.z * query->collision_radius;
     TerImpactData[*TerImpactDataCount].normal = query->movement_normal;
-    if (query->surface != NULL) {
+    if (TerI->surface != NULL) {
       TerImpactData[*TerImpactDataCount].material[0] =
-          query->surface->material[0];
+          TerI->surface->material[0];
       TerImpactData[*TerImpactDataCount].material[1] =
-          query->surface->material[1];
-      TerImpactData[*TerImpactDataCount].flags = query->surface->flags;
+          TerI->surface->material[1];
+      TerImpactData[*TerImpactDataCount].flags = TerI->surface->flags;
       TerImpactData[*TerImpactDataCount].normal_flags =
-          query->surface->normal_flags;
+          TerI->surface->normal_flags;
     } else if (TerrWallInfo != 0) {
       TerImpactData[*TerImpactDataCount].material[0] = TerrWallTab[0];
       TerImpactData[*TerImpactDataCount].material[1] = TerrWallTab[1];
@@ -4947,7 +4947,7 @@ i32 TerrainImpactPlatform(unsigned char *hit_flags) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x005709f0
+// FUNCTION: LEGOBATMAN 0x005709f0
 i32 TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal, i32 platform_index,
                              i32 resolve_impact, i32 keep_embedded_disabled) {
   i32 group_index = CurTerr->platforms[platform_index].terrain_group_index;
@@ -4977,6 +4977,9 @@ i32 TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal, i32 platform_index,
   saved_unclamped_time = TerI->unclamped_hit_time;
   saved_hit_type = TerI->hit_type;
   saved_surface = TerI->surface;
+
+  saved_hit_type = TerI->hit_type;
+
   saved_scan_group = TerI->scan_group_index;
   saved_movement_normal = TerI->movement_normal;
   saved_impact_normal = TerI->impact_normal;
@@ -4999,6 +5002,10 @@ i32 TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal, i32 platform_index,
   TerI->terrain_group_index = saved_group;
   TerI->surface = saved_surface;
   TerI->scan_group_index = saved_scan_group;
+  TerI->hit_time = saved_time;
+
+  TerI->unclamped_hit_time = saved_unclamped_time;
+
   TerI->movement_normal = saved_movement_normal;
   TerI->impact_normal = saved_impact_normal;
   entry = ((i16 *)(TerI->scan_list));

@@ -461,10 +461,10 @@ static void fun_005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
   result.z = a.z + b.z;
 }
 
-static void PcVecScale(NUVEC &result, const NUVEC &v, f32 scale) {
-  result.x = v.x * scale;
-  result.y = v.y * scale;
-  result.z = v.z * scale;
+static void PcVecScale(NUVEC &result, const NUVEC &v, f64 scale) {
+  result.x = v.x * (f32)scale;
+  result.y = v.y * (f32)scale;
+  result.z = v.z * (f32)scale;
 }
 
 // Thread job: places the surface quads of groups start..end on their triangle

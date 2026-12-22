@@ -728,11 +728,7 @@ void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 // Mac order (GameObjectSetCanUse, GameObj_GetName, TargetGameObject,
 // GameObjectGetRealPos) and Mac signature (12 parameters); saga body with
 // Batman's bolt-type cones, a minimum range and a single-target mode.
-// STUB: LEGOBATMAN 0x005c09f0
-// Everything but block placement: the original puts the any_side arm of the
-// model_mask if/else inline and tail-merges both arms' `je continue`; ours
-// moves that arm to the end of the function (ternary, == 0 first, goto and
-// nested forms tried).
+// FUNCTION: LEGOBATMAN 0x005c09f0
 GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
                                nuvec_s *direction, f32 radius,
                                f32 range_squared, u32 model_mask,
@@ -806,6 +802,8 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
         continue;
     } else if (any_side == 0 &&
                !((target->flags1f8 ^ object->flags1f8) & 0x10001))
+      continue;
+    if (CInfo[target->b9db].flags & 0x8000)
       continue;
     if (any_side == 0 && (object->b1fc & 0x80) &&
         !(target->flags1414 & 0x2000000) &&

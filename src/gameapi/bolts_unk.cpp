@@ -1905,7 +1905,7 @@ struct BoltHitObj_s {
 // GLOBAL: LEGOBATMAN 0x00ab364c
 extern BoltObj_s *Obj;
 
-// STUB: LEGOBATMAN 0x005e9f00
+// FUNCTION: LEGOBATMAN 0x005e9f00
 void Bolt_HitGameObjectRC(NETMESSAGE &message) {
   u16 bolt_index;
   u16 object_index;
@@ -1913,13 +1913,14 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
   i32 hit;
   i32 client;
   NUVEC direction;
-  message.Read16(&bolt_index);
-  message.Read16(&object_index);
-  message.Read(&points[0], 4, 3);
-  message.Read(&points[1], 4, 3);
-  message.Read(&points[2], 4, 3);
-  message.Read32(&hit);
-  message.Read32(&client);
+  NETMESSAGE &message_local = message;
+  message_local.Read16(&bolt_index);
+  message_local.Read16(&object_index);
+  message_local.Read(&points[0], 4, 3);
+  message_local.Read(&points[1], 4, 3);
+  message_local.Read(&points[2], 4, 3);
+  message_local.Read32(&hit);
+  message_local.Read32(&client);
   BOLT *bolt = &g_unk00ac75c0[bolt_index];
   BoltHitObj_s *object = (BoltHitObj_s *)&Obj[object_index];
   BoltTypeKw_s *type = bolt->type;

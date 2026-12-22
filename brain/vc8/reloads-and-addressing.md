@@ -89,3 +89,7 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
   pointer** was a local assigned in the statement before the call. Written inside the
   argument list, VC8 moves other loads ahead of it (`void *next = geometry->next;` in
   0x00721e50 and 0x00721ff0, `bolt` in 0x004d57f0).
+- [confirmed] **`((T *)List)[i].f` loads the global before the index**; `(T *)(List + i * n)`
+  the other way round (0x49b2e0, 0x49a810).
+- [confirmed] **An argument that is the field just stored**: pass `p->f` again, not the
+  global or local it came from (0x64b1f0).

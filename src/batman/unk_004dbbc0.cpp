@@ -655,12 +655,12 @@ i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                       void *special, i32 rotate_order, f32 alpha);
 
-// STUB: LEGOBATMAN 0x004dda50
+// FUNCTION: LEGOBATMAN 0x004dda50
 void FUN_004dda50(f32 x, f32 y, i32 count, i32 total, f32 scale_x, f32 scale_y,
                   f32 alpha, u16 angle) {
-  const f32 progress = (f32)(g_unk00943864 * count) / (f32)total;
-  const i32 filled = (i32)progress;
-  const f32 fraction = NuFmod(progress, 1.0f);
+  f32 fraction = (f32)(g_unk00943864 * count) / (f32)total;
+  const i32 filled = (i32)fraction;
+  fraction = NuFmod(fraction, 1.0f);
   i32 object = 145 - (i32)(g_unk00a95ff8 * 10.0);
   const f32 spacing =
       g_unk00943868 * g_unk00943870 * scale_y * NuSinApprox(angle + 16384);

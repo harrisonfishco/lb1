@@ -2027,7 +2027,7 @@ void FUN_0065c530(Obj0065c530 *obj);
 // GLOBAL: LEGOBATMAN 0x00acd80c
 extern i32 g_unk00acd80c;
 
-// STUB: LEGOBATMAN 0x004bdc20
+// FUNCTION: LEGOBATMAN 0x004bdc20
 void FUN_004bdc20(JObj *object, i32 mode, JPad *pad) {
   if (object->character_context == 0x2a) {
     f32 half = object->context_duration * 0.5f;
@@ -2119,17 +2119,21 @@ void FUN_004bdc20(JObj *object, i32 mode, JPad *pad) {
         return;
       }
       u16 input_angle = GamePad_InputAngle((GameObject_s *)object, pad);
-      if (object->in_narrow_socket && object->f11e4 <= 0.0f) {
-        u16 heading = object->sock_heading;
-        if (abs(RotDiff(heading, object->facing_angle)) <= 0x4000) {
-          if (abs(RotDiff(heading, input_angle)) > 0x6000) {
+      if (object->in_narrow_socket) {
+        if (object->f11e4 <= 0.0f) {
+          u16 heading = object->sock_heading;
+          if (abs(RotDiff(heading, object->facing_angle)) <= 0x4000) {
+            if (abs(RotDiff(heading, input_angle)) > 0x6000) {
+              turn = 1;
+            }
+          } else if (abs(RotDiff(heading, input_angle)) < 0x2000) {
             turn = 1;
           }
-        } else if (abs(RotDiff(heading, input_angle)) < 0x2000) {
-          turn = 1;
         }
+        IsTurnRequested(object, input_angle, &turn, finish_turn);
+      } else {
+        IsTurnRequested(object, input_angle, &turn, finish_turn);
       }
-      IsTurnRequested(object, input_angle, &turn, finish_turn);
       if (turn == 0) {
         return;
       }
@@ -2275,7 +2279,7 @@ void StartLaunch(GameObject_s *go) {
 extern f32 FRAMETIME;
 f32 FUN_004b87f0(char *p);
 
-// STUB: LEGOBATMAN 0x004be680
+// FUNCTION: LEGOBATMAN 0x004be680
 static void FUN_004be680(GameObject_s *go) {
   JObj *object = (JObj *)go;
   f32 hover;
@@ -2313,7 +2317,6 @@ static void FUN_004be680(GameObject_s *go) {
     break;
   case 2: {
     f32 time;
-    f32 blend;
     object->context_timer += FRAMETIME;
     time = object->context_timer;
     if (time >= 1.0f) {
@@ -2327,11 +2330,11 @@ static void FUN_004be680(GameObject_s *go) {
                   ((f64)object->character_data->game_character->run_speed *
                    0.5) +
               (f64)time * object->character_data->game_character->run_speed);
-    blend =
+    time =
         (f32)(1.0 -
               (1.0 + (f64)NuSinApprox(0x4000 - (i32)(time * -32768.0))) * 0.5);
     object->position.y =
-        (1.0f - blend) * object->ai_update_position.y + blend * hover;
+        (1.0f - time) * object->ai_update_position.y + time * hover;
     break;
   }
   default:
@@ -3013,7 +3016,7 @@ i32 FUN_0062f510(char *player, char *target, u32 flags, i32 type);
 u32 FUN_0062f2e0(i32 idx, u32 mask);
 i32 FUN_0062f3e0(char *obj);
 
-// STUB: LEGOBATMAN 0x004bfee0
+// FUNCTION: LEGOBATMAN 0x004bfee0
 JObj *FUN_004bfee0(JObj *object, f32 range, f32 extra_radius,
                    i32 allow_untargeted, i32 mode, i32 player_filter) {
   f32 range_squared = range * range;
@@ -3180,17 +3183,11 @@ JObj *FUN_004bfee0(JObj *object, f32 range, f32 extra_radius,
       flag = 1;
     }
     if (nearest != 0) {
-      if (nearest_flag == 0) {
-        if (flag) {
-          continue;
-        }
-        if (!(distance < nearest_distance)) {
-          continue;
-        }
-      } else if (flag) {
-        if (!(distance < nearest_distance)) {
-          continue;
-        }
+      if (nearest_flag == 0 && flag) {
+        continue;
+      }
+      if ((nearest_flag == 0 || flag) && !(distance < nearest_distance)) {
+        continue;
       }
     }
     nearest_distance = distance;
@@ -3497,9 +3494,9 @@ struct Unk4c0de0Add {
   u32 pad44[(0x9c - 0x44) / 4];
   f32 time_step; // 0x9c
   u32 fa0;       // 0xa0
-  u32 pada4;
-  u32 fa8; // 0xa8
-  u32 padac[(0xd8 - 0xac) / 4];
+  u32 pada4[(0xbc - 0xa4) / 4];
+  u32 fbc; // 0xbc
+  u32 padc0[(0xd8 - 0xc0) / 4];
 };
 struct Unk4c0de0Part {
   char pad0[0x12c];
@@ -3521,7 +3518,7 @@ Unk4c0de0Part *AddPart(Unk4c0de0Add *part);
 u32 ObjHitObj_Flags(void *obj);
 void FUN_005f8a10(void *part);
 
-// STUB: LEGOBATMAN 0x004c0de0
+// FUNCTION: LEGOBATMAN 0x004c0de0
 void FUN_004c0de0(Unk4c0de0Obj *o) {
   if (o->b9db != 0x5d) {
     return;
@@ -3561,10 +3558,10 @@ void FUN_004c0de0(Unk4c0de0Obj *o) {
   p.fa0 = o->b259;
   p.collide = (void *)FUN_005f8a10;
   if (((Unk4c0de0World *)WORLD)->lev_objs[215].active != 0) {
-    p.fa8 = (u16)(NuFmod(g_a96020, 0.4f) / (f64)0.4f * 65536.0);
+    p.fbc = (u16)(NuFmod(g_a96020, 0.4f) / (f64)0.4f * 65536.0);
   } else if (((Unk4c0de0World *)WORLD)->lev_objs[216].active == 0 &&
              ((Unk4c0de0World *)WORLD)->lev_objs[217].active != 0) {
-    p.fa8 = (u16)(NuFmod(g_a96020, 3.0f) / 3.0 * 65536.0);
+    p.fbc = (u16)(NuFmod(g_a96020, 3.0f) / 3.0 * 65536.0);
   }
   Unk4c0de0Part *part = AddPart(&p);
   if (part == 0) {
@@ -5758,7 +5755,6 @@ void AiSetAlert(void *obj, nuvec_s *pos, int flag);
 u16 GizForces_AngleToForce(nuvec_s *position, void *force);
 void FUN_00489c60(void *a, void *b);
 void NewRumble(struct nupad_s *pad, f32 strength, i32 frames);
-extern f32 g_851108;
 extern f64 g_851558;
 extern f64 g_852380;
 #define JF(T, o) (*(T *)(obj + (o)))
@@ -5797,13 +5793,14 @@ static void FUN_004c6ae0(char *obj, i32 a, i32 c) {
           AiSetAlert(obj, (nuvec_s *)(obj + 0x80), 0);
           FUN_004c69f0((JObj *)obj, (u8 *)JF(u32, 0x1624),
                        (JForce *)JF(char *, 0x1618));
-          return;
+          goto check;
         }
       }
       JF(char *, 0x1618) = 0;
     }
     JF(u8, 0x9db) = none;
-    if (JF(u8, 0x9db) == none) {
+  check:
+    if (JF(i8, 0x9db) == none) {
       GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
     }
     return;
@@ -5830,8 +5827,8 @@ static void FUN_004c6ae0(char *obj, i32 a, i32 c) {
           }
           if (JF(char *, 0x1618) != 0) {
             JF(f32, 0x98c) = 0.5f;
-            NewRumble(*(struct nupad_s **)JF(char *, 0x112c), g_851108, 0);
             JF(u8, 0x9db) = 8;
+            NewRumble(*(struct nupad_s **)JF(char *, 0x112c), 0.6f, 0);
             *(char **)(JF(char *, 0x1618) + 0x38) = obj;
             GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
             JF(u16, 0x12f6) = GizForces_AngleToForce((nuvec_s *)(obj + 0x5c),

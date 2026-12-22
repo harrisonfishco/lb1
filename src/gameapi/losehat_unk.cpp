@@ -50,7 +50,7 @@ void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuAngSub(i32 a, i32 b);
 void PartRandomizeSeedsUnk(char *p);
 
-// STUB: LEGOBATMAN 0x0065bac0
+// FUNCTION: LEGOBATMAN 0x0065bac0
 void FUN_0065bac0(char *p) {
   *(u32 *)(p + 0x10c) |= 0x80;
   PartRandomizeSeedsUnk(p);
@@ -58,7 +58,7 @@ void FUN_0065bac0(char *p) {
   f32 *v = (f32 *)(p + 0x80);
   NuVecRotateY((nuvec_s *)v, (nuvec_s *)v, ang);
   f64 q = 0.25;
-  v[0] *= q;
+  ((f32 *)(p + 0x80))[0] *= q;
   *(u32 *)(p + 0x1c0) = 0;
   *(f32 *)(p + 0x88) *= q;
   *(f32 *)(p + 0x84) = NuFabs(*(f32 *)(p + 0x84));

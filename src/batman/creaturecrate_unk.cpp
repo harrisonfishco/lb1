@@ -647,10 +647,9 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                             f32 end_frame, i32 flag);
 
-// STUB: LEGOBATMAN 0x0043c900
+// FUNCTION: LEGOBATMAN 0x0043c900
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {
   PTH_Obj_s *object = (PTH_Obj_s *)obj;
-  PTH_Obj_s *attacker = (PTH_Obj_s *)att;
   i32 animation;
   i32 n;
   i32 list[8];
@@ -661,20 +660,19 @@ void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {
   u8 variant = object->b131c;
   animation = -1;
   n = 0;
-  if (variant == 1) {
-    if (object->p50->pc[0x3e] != 0) {
-      animation = 0x3e;
-    }
-  }
-  if (variant != 1) {
+  if (object->b131c == 1 && object->p50->pc[0x3e] != 0) {
+    animation = 0x3e;
+  } else if (variant != 1) {
     u32 mask;
     PTH_P50_s *p;
     void *a;
     void *b;
     void *c;
     void *d;
-    if (attacker != 0 && attacker->b9db == 0x26 && attacker->p9a8 == object) {
-      mask = attacker->p50->p8[attacker->s9d0]->f4 & 0x1c000000;
+    if (((PTH_Obj_s *)att) != 0 && ((PTH_Obj_s *)att)->b9db == 0x26 &&
+        ((PTH_Obj_s *)att)->p9a8 == object) {
+      mask = ((PTH_Obj_s *)att)->p50->p8[((PTH_Obj_s *)att)->s9d0]->f4 &
+             0x1c000000;
     } else {
       mask = 0;
     }
@@ -712,6 +710,8 @@ void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {
     if (n > 0) {
       animation = list[qrand() / (0xffff / n + 1)];
     }
+  } else {
+    animation = -1;
   }
   state = object->b9db;
   if (state == g_unk0096052c) {
@@ -741,9 +741,10 @@ void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {
     }
     object->b131c = (u8)saved;
     SetFlicker(obj, 0.4f);
-    if (attacker != 0) {
-      object->s58 = object->s5a = object->s246 = (i16)NuAtan2D(
-          attacker->x80 - object->x80, attacker->z88 - object->z88);
+    if (((PTH_Obj_s *)att) != 0) {
+      object->s58 = object->s5a = object->s246 =
+          (i16)NuAtan2D(((PTH_Obj_s *)att)->x80 - object->x80,
+                        ((PTH_Obj_s *)att)->z88 - object->z88);
     }
   } else {
     if (object->f140c & 0x80000000) {

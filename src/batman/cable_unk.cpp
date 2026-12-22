@@ -585,11 +585,12 @@ struct Unk418870World {
   Unk418870Table *table;
 };
 extern Unk418870World *WORLD;
-// STUB: LEGOBATMAN 0x00416120
+// FUNCTION: LEGOBATMAN 0x00416120
 void CableInitScale(void) {
   memset(g_unk009c44c0, 0, 0xfe0);
   CableWorldView *w = (CableWorldView *)WORLD;
-  if (w && *(i32 *)((u8 *)w + 0x130) != 0 && (w->inner->flags & 4)) {
+  if (w && *(i32 *)((u8 *)w + 0x130) != 0 &&
+      (((CableWorldView *)WORLD)->inner->flags & 4)) {
     g_unk009c54ac = 0.15f;
   } else if (w->inner == g_unk009ca900) {
     g_unk009c54ac = 0.7f;

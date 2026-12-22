@@ -573,6 +573,13 @@ extern f32 g_unk008510a4;
 extern f32 g_unk00a95fe0;
 extern void (*g_unk00ab08a0)(struct GameObject_s *obj);
 
+static inline void Tag_SwapFlags(u32 *a, u32 *b, u32 mask) {
+  u32 saved = *a & mask;
+  *a &= ~mask;
+  *a |= *b & mask;
+  *b = (*b & ~mask) | (saved & mask);
+}
+
 // STUB: LEGOBATMAN 0x004a36c0
 i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
             i32 blend_camera, i32 unused) {
@@ -644,13 +651,9 @@ i32 TagCode(GameObject_s *source_in, GameObject_s *destination_in, i32 takeover,
     destination->pb94 = pointer;
     FUN_0040f450((Obj0040f450 *)source);
     FUN_0040f450((Obj0040f450 *)destination);
-    source_flags = source->flags1f8;
     mask = takeover != 0 ? 0x146fd : 0x46f8;
-    source->flags1f8 &= ~mask;
-    saved_flags = source_flags & mask;
-    source->flags1f8 |= destination->flags1f8 & mask;
-    destination->flags1f8 =
-        (destination->flags1f8 & ~mask) | (saved_flags & mask);
+    Tag_SwapFlags((u32 *)&source->flags1f8, (u32 *)&destination->flags1f8,
+                  mask);
     callback = source->tag_callback;
     source->tag_callback = destination->tag_callback;
     destination->tag_callback = callback;
@@ -1860,7 +1863,7 @@ struct GameObject_s {
   i16 type15b0; // 0x15b0
 };
 
-// STUB: LEGOBATMAN 0x004a5ac0
+// FUNCTION: LEGOBATMAN 0x004a5ac0
 void Tag_Check(GameObject_s *object) {
   GameObject_s *from = NULL;
   GameObject_s *to = NULL;
@@ -1928,7 +1931,8 @@ void Tag_Check(GameObject_s *object) {
                       to, to->ai290, to->ai290, g_unk00a95fe0);
                 }
                 from = NULL;
-              } else if (object->i1148 != 0) {
+              }
+              if (from != NULL && object->i1148 != 0) {
                 to->i1148 = object->i1148;
                 object->i1148 = 0;
               }

@@ -161,7 +161,7 @@ struct Unk004b1a20Obj {
 };
 
 // Draws pulsing menu text (colour and alpha lerp between two palettes).
-// STUB: LEGOBATMAN 0x004b1a20
+// FUNCTION: LEGOBATMAN 0x004b1a20
 void FUN_004b1a20(char *text, Unk004b1a20Obj *obj, f32 y_offset, i32 big) {
   f32 t;
   i32 red;
@@ -180,9 +180,10 @@ void FUN_004b1a20(char *text, Unk004b1a20Obj *obj, f32 y_offset, i32 big) {
     alpha = (i32)(base * (g_unk00ad7304 * 0.0078125));
     k = (big != 0) ? 2.0f : 1.0f;
     SmartTextEx(text, g_unk00aca820,
-                g_unk0099e3cc * k + obj->y + g_unk0099e3cc * y_offset, 1.0f,
-                g_unk0099e3c4, g_unk0099e3c4, g_unk0099e3c4, g_unk00aca81c, red,
-                green, blue, 1.7f, 1, 0, 0, alpha);
+                g_unk0099e3cc * (big != 0 ? 2.0f : 1.0f) + obj->y +
+                    g_unk0099e3cc * y_offset,
+                1.0f, g_unk0099e3c4, g_unk0099e3c4, g_unk0099e3c4,
+                g_unk00aca81c, red, green, blue, 1.7f, 1, 0, 0, alpha);
   }
 }
 

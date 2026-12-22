@@ -794,11 +794,10 @@ void FUN_00401fb4(char *object);
 i32 CanPullLevers(i32 character_id);
 i32 NuSpecialExistsFn(void *special);
 
-// STUB: LEGOBATMAN 0x00427150
+// FUNCTION: LEGOBATMAN 0x00427150
 void InitPlayerAI(char *object) {
   char *character;
   u8 type;
-  char *name;
   u64 route_mask;
   i32 can_pull_levers;
   char *suit;
@@ -819,9 +818,12 @@ void InitPlayerAI(char *object) {
     OF(u32, object, 0x3c4) = (u32)(CharacterMaskAll >> 32);
   } else if (SpecialRouteCharacterTypeIDFn != NULL) {
     suit = OF(char *, object, 0x1144);
-    name = suit != NULL ? OF(char *, suit, 8)
-                        : OF(char *, OF(char *, object, 0x54), 0xc);
-    type = SpecialRouteCharacterTypeIDFn(name);
+    if (suit != NULL) {
+      type = SpecialRouteCharacterTypeIDFn(OF(char *, suit, 8));
+    } else {
+      type = SpecialRouteCharacterTypeIDFn(
+          OF(char *, OF(char *, object, 0x54), 0xc));
+    }
     if (type != 0xff) {
       if (type < 64) {
         route_mask = (u64)1 << type;

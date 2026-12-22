@@ -47,7 +47,7 @@ typedef struct tag_transfer_s { // size 0x38
 
 static TAG_TRANSFER Tag_Transfer[2];
 
-static const f32 Tag_TransferResetTimer = 0.5f;
+#define Tag_TransferResetTimer 0.5f
 
 extern i32 g_unk00ace070;
 
@@ -527,8 +527,7 @@ void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
     }
     if (!(transfer->elapsed < Tag_TransferResetTimer))
       continue;
-    f32 elapsed = FRAMETIME + transfer->elapsed;
-    transfer->elapsed = elapsed;
+    f32 elapsed = transfer->elapsed += FRAMETIME;
     if (elapsed > Tag_TransferResetTimer) {
       transfer->elapsed = Tag_TransferResetTimer;
       continue;

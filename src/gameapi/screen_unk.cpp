@@ -815,7 +815,7 @@ extern LEVELDATA_s *g_unk00aca8bc;
 extern LEVELDATA_s *g_unk00aca8c0;
 
 // from saga-pc legoapi/screen.cpp
-// STUB: LEGOBATMAN 0x005a4de0
+// FUNCTION: LEGOBATMAN 0x005a4de0
 void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
   CutStopInfo_unk *cut = (CutStopInfo_unk *)g_unk00acb71c;
   if (cut != NULL && cut->camera_near_clip != 0.0f)
@@ -843,29 +843,30 @@ void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
     return;
   }
   BackDrop_UpdateColours(0);
-  i32 top_r = (i32)RenderBackdropTopR;
-  i32 top_g = (i32)RenderBackdropTopG;
-  i32 top_b = (i32)RenderBackdropTopB;
-  i32 bottom_r = (i32)RenderBackdropBottomR;
-  i32 bottom_g = (i32)RenderBackdropBottomG;
-  i32 bottom_b = (i32)RenderBackdropBottomB;
+  // One array per channel, top then bottom.
+  i32 r[2], g[2], b[2];
+  r[0] = (i32)RenderBackdropTopR;
+  g[0] = (i32)RenderBackdropTopG;
+  b[0] = (i32)RenderBackdropTopB;
+  r[1] = (i32)RenderBackdropBottomR;
+  g[1] = (i32)RenderBackdropBottomG;
+  b[1] = (i32)RenderBackdropBottomB;
   f32 alpha = 1.0f;
   if (g_unk00a97d48 != NULL) {
     g_unk00a97d48(&alpha);
     if (alpha != 1.0f) {
-      top_r = (i32)(top_r * alpha);
-      top_g = (i32)(top_g * alpha);
-      top_b = (i32)(top_b * alpha);
-      bottom_r = (i32)(bottom_r * alpha);
-      bottom_g = (i32)(bottom_g * alpha);
-      bottom_b = (i32)(bottom_b * alpha);
+      r[0] = (i32)(r[0] * alpha);
+      g[0] = (i32)(g[0] * alpha);
+      b[0] = (i32)(b[0] * alpha);
+      r[1] = (i32)(r[1] * alpha);
+      g[1] = (i32)(g[1] * alpha);
+      b[1] = (i32)(b[1] * alpha);
     }
   }
-  colours[0] = (((0xffff8000 | (top_b & 0xff)) << 8 | (top_g & 0xff)) << 8) |
-               (top_r & 0xff);
-  colours[1] =
-      (((0xffff8000 | (bottom_b & 0xff)) << 8 | (bottom_g & 0xff)) << 8) |
-      (bottom_r & 0xff);
+  colours[0] = (((0xffff8000 | (b[0] & 0xff)) << 8 | (g[0] & 0xff)) << 8) |
+               (r[0] & 0xff);
+  colours[1] = (((0xffff8000 | (b[1] & 0xff)) << 8 | (g[1] & 0xff)) << 8) |
+               (r[1] & 0xff);
 }
 
 // GLOBAL: LEGOBATMAN 0x0094c070
@@ -1453,7 +1454,7 @@ extern "C" void HandleStillRender(void) {
   g_unk0095f84c = 1;
 }
 
-// STUB: LEGOBATMAN 0x005a5dc0
+// FUNCTION: LEGOBATMAN 0x005a5dc0
 extern "C" void DrawFadeScreenWipe(void) {
   i32 x = 0;
   i32 y = 0;
@@ -1461,7 +1462,10 @@ extern "C" void DrawFadeScreenWipe(void) {
   i32 height;
   i32 gradient_position;
   i32 skip_solid;
-  f32 edge;
+  f32 value;
+  // Writing through a reference keeps the value in memory, as the original
+  // does.
+  f32 &edge = value;
   u32 colours[4];
 
   NuRndrBeginScene(1);

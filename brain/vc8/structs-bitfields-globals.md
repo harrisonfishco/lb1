@@ -54,3 +54,5 @@ Bitfield insert sequences, flag words, global-vs-static behaviour and struct lay
   0x4ab260, 0x6aefa0).
 - [confirmed] **A vector copied through integer registers is a struct copy**, not
   per-element float assignments (0x667ba0, 0x6298d0, 0x524140).
+- [confirmed] **`shr 23; test 1` on a flags word is a `u32 : 1` bitfield test**, not a
+  local `(flags >> 23) & 1`, when nothing else reads the shifted value (0x5a9860).

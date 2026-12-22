@@ -328,7 +328,7 @@ nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 // GLOBAL: LEGOBATMAN 0x00967db8
 extern void *g_unk00967db8[];
 
-// STUB: LEGOBATMAN 0x00665f80
+// FUNCTION: LEGOBATMAN 0x00665f80
 void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config,
                               u32 load_swarm) {
   sGizFlockSys *sys;
@@ -352,9 +352,10 @@ void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config,
     g_unk00ad258c = (GIZFLOCKEXTRA *)&sys->extras[sys->extra_count];
     if (inside) {
       if (NuStrICmp(parser->word_buf, "flock_extra_end") == 0) {
-        ++sys->extra_count;
+
         inside = 0;
-        if (sys->extra_count > 4)
+        ++sys->extra_count;
+        if (sys->extra_count >= 5)
           break;
       } else if (NuStrICmp(parser->word_buf, "name") == 0) {
         if (NuFParGetWord(parser) != 0) {
@@ -658,19 +659,21 @@ struct FlockVecF {
 
 // Advance along the spline from segment *seg / fraction *frac by dist; writes
 // the position to pos. Returns 1 when the end is reached without wrapping.
-// STUB: LEGOBATMAN 0x00666890
+// FUNCTION: LEGOBATMAN 0x00666890
 i32 FUN_00666890(Unk006667f0Spline *s, f32 *pos, i32 *seg, f32 *frac, f32 dist,
                  i32 wrap) {
-  Unk006667f0Hdr *h = s->hdr;
-  i32 count = h->count;
-  i32 n = *seg + 1;
+
+  i32 n = 1 + *seg;
+  i32 count = s->hdr->count;
+
+  f32 *temp15;
   if (n == count)
     n = 0;
   f32 zero = 0.0f;
   f32 *len;
   f32 d = *frac * s->lens[n];
   dist = d + dist;
-  while (s->lens[n] < dist) {
+  while (dist > s->lens[n]) {
     dist = dist - s->lens[n];
     n++;
     if (n == count) {
@@ -687,7 +690,7 @@ i32 FUN_00666890(Unk006667f0Spline *s, f32 *pos, i32 *seg, f32 *frac, f32 dist,
       *seg = 0;
   }
   len = &s->lens[n];
-  if (*len > zero) {
+  if (*len > 0.0f) {
     *frac = dist / *len;
     *(FlockRawVec3 *)pos =
         *(FlockRawVec3 *)(s->hdr->data + s->hdr->stride * *seg);

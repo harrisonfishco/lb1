@@ -373,17 +373,7 @@ void UpdateSaveSlots(void) {
     }
   } else if (memcard_savestarted != 0 && saveload_status == 1) {
     memcard_savestarted = 0;
-    if (saveload_error == 0) {
-      MenuSaveOccurred = 1;
-      if (savesuccessfn != NULL) {
-        savesuccessfn();
-      }
-      if (memcard_autosavestarted != 0) {
-        memcard_autosavepostdelay = 1.0f;
-      save_clear_started:
-        memcard_autosavestarted = 0;
-      }
-    } else {
+    if (saveload_error != 0) {
       memcard_savefailed = 1;
       if (saveload_autosave != -1) {
         saveload_autosavedisabled = 1;
@@ -392,7 +382,16 @@ void UpdateSaveSlots(void) {
         memcard_autosavedisabled = 1;
       }
       memcard_autosaveinprogress = 0;
-      goto save_clear_started;
+      memcard_autosavestarted = 0;
+    } else {
+      MenuSaveOccurred = 1;
+      if (savesuccessfn != NULL) {
+        savesuccessfn();
+      }
+      if (memcard_autosavestarted != 0) {
+        memcard_autosavepostdelay = 1.0f;
+        memcard_autosavestarted = 0;
+      }
     }
   }
 

@@ -954,9 +954,13 @@ f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, PortalMtx *m);
 void NuVecMax(NUVEC *v, NUVEC *v0, NUVEC *v1);
 void NuVecMin(NUVEC *v, NUVEC *v0, NUVEC *v1);
 
+struct Unk718ba0Plane {
+  f32 a, b, c, d;
+};
+
 struct Unk718ba0Obj {
   char pad0[0x80];
-  f32 *planes;
+  Unk718ba0Plane *planes;
   char pad84[0x9c - 0x84];
   i16 count;
 };
@@ -966,18 +970,23 @@ static f32 Fabs718ba0(f32 f) {
   return *(f32 *)&bits;
 }
 
+static f32 NuPlaneDist718ba0(const Unk718ba0Plane *p, const f32 *v) {
+  NUVEC *u = (NUVEC *)v;
+  return p->a * u->x + p->b * u->y + p->c * u->z + p->d;
+}
+
+static f32 NuPlaneRadius718ba0(const Unk718ba0Plane *p, const f32 *v) {
+  const NUVEC *u = (const NUVEC *)v;
+  return Fabs718ba0(p->a) * u->x + Fabs718ba0(p->b) * u->y +
+         Fabs718ba0(p->c) * u->z;
+}
+
 // STUB: LEGOBATMAN 0x00718ba0
 i32 FUN_00718ba0(f32 *c, f32 *e, Unk718ba0Obj *o) {
-  f32 *pl;
-  for (i32 i = 0, n = o->count, one = (pl = o->planes, 0); i < n; i++) {
-    f32 dist = pl[1] * c[1] + c[0] * pl[0] + pl[2] * c[2] + pl[3];
-    f32 ax = Fabs718ba0(pl[0]);
-    f32 ay = Fabs718ba0(pl[1]);
-    f32 az = Fabs718ba0(pl[2]);
-    f32 r = e[1] * ay + e[0] * ax + e[2] * az;
-    if (dist < -r)
+  for (i32 i = 0; i < o->count; i++) {
+    if (NuPlaneDist718ba0(&o->planes[i], c) <
+        -NuPlaneRadius718ba0(&o->planes[i], e))
       return 0;
-    pl += 4;
   }
   return 1;
 }

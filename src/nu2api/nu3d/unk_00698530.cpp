@@ -77,6 +77,14 @@ struct PreInterpretorEntry {
   PreInterpretorEntry() : flag(0), value(0) {}
 };
 
+// Unk699cc0 as the original sees it here: a ctor defined elsewhere, so it may
+// throw.
+struct Unk699cc0View {
+  Unk699cc0View(Unk699cc0Varip *buf, i32 size);
+  ~Unk699cc0View();
+  u32 pad[4];
+};
+
 class PreInterpretor {
 public:
   PreInterpretor(VirtualStackAllocator &alloc, i32 lang);
@@ -96,11 +104,11 @@ public:
   char padA6C[4];
   i32 fa70, fa74;
   const char *fa78;
-  Unk699cc0 buf;
+  Unk699cc0View buf;
   i32 fa8c;
 };
 
-// STUB: LEGOBATMAN 0x00698550
+// FUNCTION: LEGOBATMAN 0x00698550
 PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
     : pool_a((int *)&alloc, 0x4000), pool_b((int *)&alloc, 0x4800),
       buf((Unk699cc0Varip *)&alloc, 0x100) {
@@ -117,18 +125,21 @@ PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
   fa70 = 8;
   fa74 = 2;
   fa60 = 0;
-  if (lang - 1 == 0) {
+  switch (lang) {
+  default:
     fa57 = 1;
     fa58 = 1;
     fa59 = 1;
     fa5c = g_str0086fb90;
     fa78 = g_str0086fb08;
-  } else {
+    break;
+  case 1:
     fa57 = 0;
     fa58 = 0;
     fa59 = 0;
     fa5c = g_str0086fb88;
     fa78 = g_str00851479;
+    break;
   }
 }
 

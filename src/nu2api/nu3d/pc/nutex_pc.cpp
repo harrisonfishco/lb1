@@ -471,7 +471,12 @@ void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b,
   g_unk029dcbb8 += (u32)(sz * m);
 }
 
-// STUB: LEGOBATMAN 0x006e5060
+static inline void SamplerReset_006e5060(void **tuple) {
+  *(i32 *)(tuple + 1) = 0;
+  *tuple = g_unk012449d0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e5060
 void FUN_006e5060(Unk6e5060Out *out, i32 tex_id) {
   IDirect3DTexture9 *tex =
       ((Unk6e5060Src *)NuTextureGetDimensions(tex_id))->d3dtex;
@@ -514,8 +519,7 @@ void FUN_006e5060(Unk6e5060Out *out, i32 tex_id) {
   out->f34 = 0;
   out->f18 = desc.Usage & 1;
   out->f1c = desc.Pool;
-  out->f24 = 0;
-  out->f20 = g_unk012449d0;
+  SamplerReset_006e5060(&out->f20);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e5160
@@ -1161,19 +1165,19 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
         PCGraphicsError(info_header.bit_count, path);
         break;
       }
+      bitmap->width = info_header.width;
+      bitmap->height = info_header.height;
+      bitmap->mips = mips;
+      row_size = (NuTexFormatBpp(bitmap->type) * info_header.width + 7) / 8;
       width = info_header.width;
       height = info_header.height;
-      bitmap->width = width;
-      bitmap->height = height;
-      bitmap->mips = mips;
-      row_size = (NuTexFormatBpp(bitmap->type) * width + 7) / 8;
       mips++;
       size = 0;
       do {
         size += NuTexFormatBpp(bitmap->type) * height * width / 8;
         width >>= 1;
         height >>= 1;
-      } while (--mips != 0);
+      } while (--mips);
       bitmap->data = (u8 *)NuMemAllocFn(
           size,
           "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"

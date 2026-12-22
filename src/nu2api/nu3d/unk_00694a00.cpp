@@ -38,7 +38,14 @@ public:
   u8 pad[4];
 };
 
-struct StringBuffer;
+struct StringBuffer {
+  char *data;
+  i32 length;
+  i32 pad[2];
+  const char *c_str() const { return data; }
+  i32 size() const { return length; }
+  void clear() { length = 0; }
+};
 
 class ShaderBuilderGen {
 public:
@@ -427,9 +434,8 @@ struct Unk694f70Slot {
 struct Unk694f70Mgr {
   char pad0[0x16378c];
   ShaderBuilderGen *gen;
-  u32 b0[2];
-  u32 pad1[2];
-  u32 b1[2];
+  StringBuffer b0;
+  StringBuffer b1;
   bool Build(ShaderMtlDescFilter *filter, bool c, Unk694f70Slot *slot, u32 key);
   void AdaptDescriptor(struct AdaptDesc *desc, struct AdaptMaterial *material);
 };
@@ -591,14 +597,14 @@ bool Unk694f70Mgr::Build(ShaderMtlDescFilter *filter, bool c,
   u32 key2 = 0;
   char *f = (char *)filter;
   FUN_00693c70(&key2, filter, c != 0);
-  b0[1] = 0;
-  b1[1] = 0;
-  u32 *ps = b1;
-  u32 *vs = b0;
-  gen->buildShaderCode(filter, (StringBuffer *)vs, (StringBuffer *)ps);
-  PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)slot, &key2, key,
-                           (const char *)vs[0], b0[1], (const char *)ps[0],
-                           b1[1], *(i32 *)((char *)gen + 0xc70));
+  b0.clear();
+  b1.clear();
+  StringBuffer *ps = &b1;
+  StringBuffer *vs = &b0;
+  gen->buildShaderCode(filter, vs, ps);
+  PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)slot, &key2, key, vs->c_str(),
+                           vs->size(), ps->c_str(), ps->size(),
+                           *(i32 *)((char *)gen + 0xc70));
   struct Bits {
     u32 b0 : 1;
     u32 b1 : 1;

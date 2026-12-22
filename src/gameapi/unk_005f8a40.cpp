@@ -763,7 +763,7 @@ i32 FUN_005f9990(char *obj, i32 flag) {
 }
 
 // Per-frame climb/ledge grab update for a player object.
-// STUB: LEGOBATMAN 0x005f9b90
+// FUNCTION: LEGOBATMAN 0x005f9b90
 void FUN_005f9b90(char *obj) {
   if (g_unk009604f8 == -1 || *(i8 *)(obj + 0x9db) != g_unk009604f8) {
     FUN_005f9990(obj, 1);
@@ -774,8 +774,8 @@ void FUN_005f9b90(char *obj) {
     u32 vx = *(u32 *)(obj + 0x144c);
     u32 vy = *(u32 *)(obj + 0x1450);
     u32 vz = *(u32 *)(obj + 0x1454);
-    *(f32 *)(obj + 0x998) = 0.25f;
     *(u32 *)(obj + 0x94c) = vx;
+    *(f32 *)(obj + 0x998) = 0.25f;
     *(u32 *)(obj + 0x950) = vy;
     *(u32 *)(obj + 0x954) = vz;
   } else if (*(u8 *)(obj + 0x15c0) != 0 &&
@@ -784,8 +784,8 @@ void FUN_005f9b90(char *obj) {
     u32 vx = *(u32 *)(obj + 0x8b4);
     u32 vy = *(u32 *)(obj + 0x8b8);
     u32 vz = *(u32 *)(obj + 0x8bc);
-    *(f32 *)(obj + 0x998) = 0.25f;
     *(u32 *)(obj + 0x94c) = vx;
+    *(f32 *)(obj + 0x998) = 0.25f;
     *(u32 *)(obj + 0x950) = vy;
     *(u32 *)(obj + 0x954) = vz;
   } else if (*(f32 *)(obj + 0x998) > 0.0f) {

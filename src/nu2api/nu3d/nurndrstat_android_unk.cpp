@@ -1757,7 +1757,7 @@ extern i32 freeDmaDebType;
 void Unk_006e40e0(void);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp (GenericDebinfoDmaTypeUpdate)
-// STUB: LEGOBATMAN 0x006eea60
+// FUNCTION: LEGOBATMAN 0x006eea60
 void FUN_006eea60(DEBRIS_INFO *effect) {
   if (effect->native_data == NULL) {
     if (freeDmaDebType >= EDPP_MAX_DMADEBTYPES) {
@@ -1807,11 +1807,14 @@ void FUN_006eea60(DEBRIS_INFO *effect) {
         duration =
             effect->height_keys[i + 1].time - effect->height_keys[i].time;
         elapsed = time - effect->height_keys[i].time;
-        height = elapsed == 0.0f ? effect->height_keys[i].value
-                                 : effect->height_keys[i].value +
-                                       (effect->height_keys[i + 1].value -
-                                        effect->height_keys[i].value) *
-                                           (elapsed / duration);
+        if (elapsed == 0.0f) {
+          height = effect->height_keys[i].value;
+        } else {
+          height =
+              effect->height_keys[i].value + (effect->height_keys[i + 1].value -
+                                              effect->height_keys[i].value) *
+                                                 (elapsed / duration);
+        }
         break;
       }
     }
@@ -1820,11 +1823,14 @@ void FUN_006eea60(DEBRIS_INFO *effect) {
           time <= effect->width_keys[i + 1].time) {
         duration = effect->width_keys[i + 1].time - effect->width_keys[i].time;
         elapsed = time - effect->width_keys[i].time;
-        width = elapsed == 0.0f ? effect->width_keys[i].value
-                                : effect->width_keys[i].value +
-                                      (effect->width_keys[i + 1].value -
-                                       effect->width_keys[i].value) *
-                                          (elapsed / duration);
+        if (elapsed == 0.0f) {
+          width = effect->width_keys[i].value;
+        } else {
+          width =
+              effect->width_keys[i].value +
+              (effect->width_keys[i + 1].value - effect->width_keys[i].value) *
+                  (elapsed / duration);
+        }
         break;
       }
     }
@@ -1834,11 +1840,14 @@ void FUN_006eea60(DEBRIS_INFO *effect) {
         duration =
             effect->rotation_keys[i + 1].time - effect->rotation_keys[i].time;
         elapsed = time - effect->rotation_keys[i].time;
-        rotation = elapsed == 0.0f ? effect->rotation_keys[i].value
-                                   : effect->rotation_keys[i].value +
-                                         (effect->rotation_keys[i + 1].value -
-                                          effect->rotation_keys[i].value) *
-                                             (elapsed / duration);
+        if (elapsed == 0.0f) {
+          rotation = effect->rotation_keys[i].value;
+        } else {
+          rotation = effect->rotation_keys[i].value +
+                     (effect->rotation_keys[i + 1].value -
+                      effect->rotation_keys[i].value) *
+                         (elapsed / duration);
+        }
         break;
       }
     }

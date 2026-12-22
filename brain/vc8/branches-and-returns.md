@@ -101,3 +101,11 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
 - [confirmed] **Early `return -1` checks as separate `if`s keep each return inline
   after its test**; one `||` chain moves the return block to the end
   (NewMSituTerrEx, NewPlatInst, NewPlatInstMSitu, AddPickupTerrRot; terrain.c).
+- [confirmed] **Swap the arms with `!( ... )`** when the big arm sits behind the small one;
+  the condition stays as it was (0x4c9100). The permuter finds this one by itself.
+- [confirmed] **A test written twice compiles once but moves blocks**: two `continue` tests
+  that ours jumps past while the original falls through had a repeat of an earlier
+  `if (...) continue;` between them (0x5c09f0). The permuter's `best 100.0` without `exact`
+  was this one; try its patch by hand.
+- [confirmed] **`cmp count, ebx; jle` in front of a counting loop that already tests it** is
+  `if (count > 0)` around the `for` (0x45e190, 0x4641d0, 0x46eee0, 0x473510).

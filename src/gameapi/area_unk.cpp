@@ -276,7 +276,7 @@ extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 // GLOBAL: LEGOBATMAN 0x00962244
-extern const f32 g_unk00962244;
+static f32 g_unk00962244 = 2.0f;
 
 struct APIDEBRISSYS_s;
 struct BoltTypeKw_s;
@@ -368,7 +368,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
   }
   minimum.x = explosion->position.x - radius;
   minimum.z = explosion->position.z - radius;
-  maximum.x = radius + explosion->position.x;
+  maximum.x = (radius + explosion->position.x);
   maximum.z = radius + explosion->position.z;
   minimum.y = explosion->position.y - radius;
   maximum.y = radius + explosion->position.y;
@@ -434,8 +434,8 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
       if (hit_character || (explosion->field_0x24 & 1) == 0) {
         continue;
       }
-      if ((target->collide_mask & explosion->hit_mask) != 0 ||
-          explosion->object == target || target->f1534 > 0.0f ||
+      if ((explosion->hit_mask & target->collide_mask) != 0 ||
+          target == explosion->object || target->f1534 > 0.0f ||
           ((target->flags1410 & 0x4000000) != 0 &&
            (target->invulnerable_except & 0x200) == 0)) {
         continue;
@@ -779,6 +779,7 @@ extern f32 AreaPickupScale;
 extern f32 AreaPickupGravity;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void NuVecRotateY(nuvec_s *out, nuvec_s *v, i32 angle);
+void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 angle);
 void NuVecRotateX(nuvec_s *out, nuvec_s *v, i32 angle);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
@@ -791,7 +792,7 @@ void FUN_005f7f40(nuvec_s *out, nuvec_s *normal, f32 scale) {
     i32 range = 0xffff / ((t << 16) / 360) + 1;
     u16 a = (u16)(qrand() / range - ((g_unk009623a0 << 16) / 360));
     u16 b = (u16)(qrand() / range - ((g_unk009623a0 << 16) / 360));
-    NuVecRotateY(out, out, (u16)(temp_zrot + a));
+    NuVecRotateZ(out, out, (u16)(temp_zrot + a));
     NuVecRotateX(out, out, (u16)(temp_xrot + b));
     NuVecScale(out, out, scale);
   } else {
