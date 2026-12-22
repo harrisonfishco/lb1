@@ -9,6 +9,15 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
 - [confirmed] **Static functions can get custom register conventions** even without
   `/GL` (arguments in `esi`/`edi`). They only exist if a caller in the same
   TU references them; match the caller and the static together.
+- [confirmed] **`static` changes the code even when the arguments stay on the
+  stack**: it shifts the register allocation of the function itself. Try it on
+  any near stub. If nothing in the file calls it, add `static` plus an
+  unannotated `Unk_InlineUser_<addr>` caller; a caller without `static` changes
+  nothing. `tools/permute.py` tries this first. Works above 0x51c580 too, even
+  for functions our source calls from two files (0x611850; cause unknown).
+- [confirmed] **No `jmp` thunk for an address in 0x403000-0x51c580 means `static`
+  in the original**: the incremental link gave every external function of those
+  objects a thunk (0x401005-0x402991). `tools/brief.py` prints the line.
 - [confirmed] **A static with a register convention called from "another file" means our
   file boundary is wrong**, not LTCG (the Rich header rules `/GL` out; see
   recon). VC8 picks custom conventions for statics when it sees every caller
