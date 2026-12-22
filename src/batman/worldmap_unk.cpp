@@ -831,9 +831,10 @@ void WorldMap::RenderLocations() {
     }
     u32 col2 = (((s20 << 8) | b2) << 8 | g2) << 8 | r2;
 
-    FUN_005c5070(loc, (f32)(b->f4 * 0.35), 0.005f, 0x40, mtl974, col2);
-    FUN_005c5070(loc, (f32)(b->f4 * 0.35 - 0.005), 0.005f, 0x40, mtl974, col2);
-    f32 d1 = (f32)(depth + 0.05);
+    FUN_005c5070(loc, (f32)(b->f4 * 0.35f), 0.005f, 0x40, mtl974, col2);
+    FUN_005c5070(loc, (f32)(b->f4 * 0.35f - 0.005f), 0.005f, 0x40, mtl974,
+                 col2);
+    f32 d1 = (f32)(depth + 0.05f);
     depth = d1;
     volatile u8 hi;
     if (loc9b0 != 0 && loc9b0->area != loc->area) {
@@ -844,15 +845,15 @@ void WorldMap::RenderLocations() {
     u32 haz = hi;
     u32 c3 = loc->complete != 0 ? FUN_004028bf(haz) : FUN_00401776(haz);
     RenderSquare(loc, 0.06f, &c3, mtl998, d1);
-    depth = (f32)(depth - 0.05);
+    depth = (f32)(depth - 0.05f);
 
     f32 q = b->fc > 0.0f ? b->f8 / b->fc : 0.0f;
     f32 u = (f32)(1.0 - q);
     f32 sv = NuSinApprox((i32)((b->fc > 0.0f ? b->f8 / b->fc : 0.0f) * 360.0 *
-                               182.0444444 * 3.0)) < 0.0f
+                               182.0444444f * 3.0)) < 0.0f
                  ? 0.0f
                  : NuSinApprox((i32)((b->fc > 0.0f ? b->f8 / b->fc : 0.0f) *
-                                     360.0 * 182.0444444 * 3.0));
+                                     360.0 * 182.0444444f * 3.0));
     f32 v = sv * u;
     u32 c4;
     if (loc->complete == 0) {
@@ -863,16 +864,16 @@ void WorldMap::RenderLocations() {
     RenderSquare(loc, 0.09f, &c4, mtl99c, depth);
 
     f32 d2 = depth;
-    depth = (f32)(depth + 0.05);
-    FUN_005c5220(loc, (f32)(b->f4 * 0.35), 0x40, mtl974, col1);
+    depth = (f32)(depth + 0.05f);
+    FUN_005c5220(loc, (f32)(b->f4 * 0.35f), 0x40, mtl974, col1);
     char buf[16];
     NuIToA(((i32)((i8)((u8 *)loc->area)[0x8f])) + 1, buf, 10);
     depth = f988;
-    f32 s = (f32)(v * 0.012 * u + 0.03);
+    f32 s = (f32)(v * 0.012f * u + 0.03f);
     FUN_005c6020(buf, loc, s, 0, 0xff, 0xff, 0xff, hi, 0, 0);
-    depth = (f32)(d2 + 0.05);
+    depth = (f32)(d2 + 0.05f);
   }
-  depth = (f32)(depth + 0.05);
+  depth = (f32)(depth + 0.05f);
 }
 
 // FUNCTION: LEGOBATMAN 0x00519370

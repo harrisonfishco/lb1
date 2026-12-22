@@ -1603,10 +1603,10 @@ i32 edanimParamCreate(i32 instance_id) {
           break;
         }
       } while (AnimParams[index].instance_id != -1);
-      edanim_next_param = index;
       if (index == start) {
         return -1;
       }
+      edanim_next_param = index;
     }
     AnimParams[edanim_next_param].instance_id = instance_id;
     AnimParams[edanim_next_param].effect_count = 0;

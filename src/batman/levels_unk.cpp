@@ -2117,7 +2117,7 @@ void FUN_00505b70() {
           f32 dz = *(f32 *)(o + 0x88) - *(f32 *)((char *)&g_unk009ce978 + 8);
           f32 dx = *(f32 *)(o + 0x80) - g_unk009ce978.x;
           f32 r = *(f32 *)(o + 0x1dc);
-          f32 lim = (dx * r + dz * r) * (dx * r + dz * r) + 1.96;
+          f32 lim = (dx * r + dz * r) * (dx * r + dz * r) + 1.96f;
           f32 d2 = dx * dx + dz * dz;
           if (lim > d2) {
             g_unk009ce904 = 0.0f;
@@ -2250,7 +2250,7 @@ void FUN_00505b70() {
     NuMtxTranslate((f32 *)&m, &g_unk009ce8d4);
     NuSpecialSetDrawMtx(&g_unk009ce908, &m);
     ((f32 *)&m)[12] = dpos.x;
-    ((f32 *)&m)[13] = dpos.y - 0.2;
+    ((f32 *)&m)[13] = dpos.y - 0.2f;
     ((f32 *)&m)[14] = dpos.z;
     p7 = (char *)g_unk009ce7a0;
     NuMtxGetTranslation(&m, (nuvec_s *)(p7 + 0x80));
@@ -2300,7 +2300,7 @@ void FUN_00505b70() {
       *(f32 *)(q + 0x5c) =
           NuSinApprox(FUN_0073c990(g_unk009ce8d0 * 1.884955644607544 *
                                    10430.3779296875)) *
-              0.05 +
+              0.05f +
           *(f32 *)(q + 0x5c);
       q = ((char **)g_unk009ce870)[e * 2];
       f64 z = *(f32 *)(q + 0x64);
@@ -2308,7 +2308,7 @@ void FUN_00505b70() {
           z -
           NuSinApprox(0x4000 - FUN_0073c990(g_unk009ce8d0 * 1.884955644607544 *
                                             -10430.3779296875)) *
-              0.05;
+              0.05f;
       q = ((char **)g_unk009ce870)[e * 2];
       *(nuvec_s *)(q + 0x80) = *(nuvec_s *)(q + 0x5c);
       char *c2 = *(char **)(g_unk009ce7a0 ? (char *)g_unk009ce7a0 + 0x157c

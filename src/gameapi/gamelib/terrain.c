@@ -2120,12 +2120,12 @@ void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info) {
           pmax_z = z;
         }
       }
-      polygon->min_x = pmin_x - 0.05;
-      polygon->min_y = pmin_y - 0.05;
-      polygon->min_z = pmin_z - 0.05;
-      polygon->max_x = pmax_x + 0.05;
-      polygon->max_y = pmax_y + 0.05;
-      polygon->max_z = pmax_z + 0.05;
+      polygon->min_x = pmin_x - 0.05f;
+      polygon->min_y = pmin_y - 0.05f;
+      polygon->min_z = pmin_z - 0.05f;
+      polygon->max_x = pmax_x + 0.05f;
+      polygon->max_y = pmax_y + 0.05f;
+      polygon->max_z = pmax_z + 0.05f;
       if (source->normals[1].y < 65535.0) {
         a.x = polygon->vectors[1].x - polygon->vectors[3].x;
         a.y = polygon->vectors[1].y - polygon->vectors[3].y;
@@ -2173,10 +2173,10 @@ void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info) {
       ++source;
       ++polygon;
     }
-    cursor->min_x = min_x - 0.05;
-    cursor->max_x = max_x + 0.05;
-    cursor->min_z = min_z - 0.05;
-    cursor->max_z = max_z + 0.05;
+    cursor->min_x = min_x - 0.05f;
+    cursor->max_x = max_x + 0.05f;
+    cursor->min_z = min_z - 0.05f;
+    cursor->max_z = max_z + 0.05f;
     input = (TERRAIN_SKIN_STREAM *)source;
     cursor = (TERRAIN_SKIN_STREAM *)polygon;
   }

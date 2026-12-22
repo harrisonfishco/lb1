@@ -391,7 +391,7 @@ void FUN_00417720(void) {
                   (i32)(NuFdiv(dist + local, c->total_length) * 32768.0)) *
                   c->slack;
           sf = NuFdiv(local, c->seglen[i]);
-          floor_y = sf * ground_end + (1.0f - sf) * ground_start + 0.05;
+          floor_y = sf * ground_end + (1.0f - sf) * ground_start + 0.05f;
           if (vtx[0].pos.y < floor_y)
             vtx[0].pos.y = floor_y;
           NuVecAdd(&cursor, &cursor, &step);
@@ -402,7 +402,7 @@ void FUN_00417720(void) {
           end_sag = NuSinApprox((i32)(phase * 32768.0)) * c->slack;
           vtx[1].pos.y = cursor.y - end_sag;
           ef = NuFdiv(local + step_len, c->seglen[i]);
-          floor_y = ef * ground_end + (1.0f - ef) * ground_start + 0.05;
+          floor_y = ef * ground_end + (1.0f - ef) * ground_start + 0.05f;
           if (vtx[1].pos.y < floor_y)
             vtx[1].pos.y = floor_y;
           if (g_unk009c54b0 != 0)

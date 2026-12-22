@@ -523,7 +523,7 @@ int FUN_00716930(NUVEC *pts, int count, NUMTX *m) {
   f32 nz;
 
   if (m != 0) {
-    NuMtxMul(&mtx, m, &vmtx);
+    NuMtxMulH(&mtx, m, &vmtx);
   } else {
     mtx = vmtx;
   }

@@ -1518,6 +1518,7 @@ struct HgObjView {
 };
 void NuMtxMulVU0(numtx_s *m, numtx_s *m0, numtx_s *m1);
 void NuMtxTransposeR(numtx_s *m, numtx_s *m0);
+void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 
 // FUNCTION: LEGOBATMAN 0x006caaf0
 void CutGetJointOverrideMatrix(HgObjView *hierarchy, i32 index, NUMTX *matrix) {
@@ -4461,7 +4462,7 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR *locator,
       direction.y = joint_world.m31 - locator_matrix.m31;
       direction.z = joint_world.m32 - locator_matrix.m32;
       direction.w = 0.0f;
-      NuMtxTransposeR(&inverse, &joint_world);
+      NuMtxTranspose(&inverse, &joint_world);
       NuVec4MtxRotateVU0(&local_direction, &direction, &inverse);
       NuVecNorm((NUVEC *)&local_direction, (NUVEC *)&local_direction);
       if ((f64)local_direction.z > 0.10000000149011612) {

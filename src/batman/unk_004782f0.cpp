@@ -889,7 +889,7 @@ void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current) {
                      0.5));
     }
     if (stage->duration < 5.0f) {
-      t = (f32)(g * 0.333);
+      t = (f32)(g * 0.333f);
       FUN_00650790(0.0f, 0.0f, 1.0f, t, t, raw[0xc2] + *(i32 *)(raw + 0xa4),
                    (Unk47e300Player *)raw, extra, g_unk00ad12b4);
       if ((*(Unk479990Flags **)(raw + 0x20))->flags & 0x4000) {

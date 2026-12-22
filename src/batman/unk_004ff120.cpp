@@ -434,9 +434,9 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
     if (world->inner->effects->snow[0] == -1 &&
         world->inner->effects->snow[5] == -1 &&
         world->inner->effects->snow[10] == -1) {
-      p.x = (NuFloatRand(GAMERAND) - 0.5) * 0.15 + pos->x;
-      p.y = (NuFloatRand(GAMERAND) - 0.5) * 0.15 + pos->y;
-      p.z = (NuFloatRand(GAMERAND) - 0.5) * 0.15 + pos->z;
+      p.x = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->x;
+      p.y = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->y;
+      p.z = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->z;
       AddGameMessage("!!snow!!!", &p, 1.0f, 0, 0.0f, 200, 200, 200, 0x87, 0.0f);
     }
   } else if (type == g_unk009ce74a) {
@@ -459,9 +459,9 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
     if (world->inner->effects->leaf[0] == -1 &&
         world->inner->effects->leaf[5] == -1 &&
         world->inner->effects->leaf[10] == -1) {
-      p.x = (NuFloatRand(GAMERAND) - 0.5) * 0.15 + pos->x;
-      p.y = (NuFloatRand(GAMERAND) - 0.5) * 0.15 + pos->y;
-      p.z = (NuFloatRand(GAMERAND) - 0.5) * 0.15 + pos->z;
+      p.x = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->x;
+      p.y = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->y;
+      p.z = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->z;
       AddGameMessage("!!leaf!!!", &p, 1.0f, 0, 0.0f, 0, 200, 0, 0x87, 0.0f);
     }
   }

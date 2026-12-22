@@ -5567,6 +5567,8 @@ struct IDM16 {
   f32 m[16];
 };
 
+i16 NuASin16(f32 sin);
+
 // STUB: LEGOBATMAN 0x005c7490
 // Rebuilds the in-game screen quad: transforms the four corners of the
 // special's bounds, derives the edge/normal vectors, the camera facing flag
@@ -5719,7 +5721,7 @@ void InteractiveDisplay::UpdateInGameSurfaceData() {
   n[3] = 1.0f;
   dot = n[1] * g_unk009607d0[1] + n[0] * g_unk009607d0[0] +
         n[2] * g_unk009607d0[2];
-  a = (i16)(0x4000 - NuASin(dot));
+  a = (i16)(0x4000 - NuASin16(dot));
   a = (0.0f > e0[2] ? 1 : -1) * a - 0x4000;
   M1[0] = NuSinApprox(a + 0x4000);
   M1[1] = 0.0f;
@@ -5738,7 +5740,7 @@ void InteractiveDisplay::UpdateInGameSurfaceData() {
   M1[14] = g_unk00969630[14];
   M1[15] = g_unk00969630[15];
   dot = e0[1] * n[1] + e0[0] * n[0] + e0[2] * n[2];
-  a = (i16)(0x4000 - NuASin(dot));
+  a = (i16)(0x4000 - NuASin16(dot));
   a = (e0[1] > 0.0f ? 1 : -1) * a - 0x4000;
   M2[3] = g_unk00969630[3];
   M2[7] = g_unk00969630[7];

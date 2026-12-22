@@ -4125,7 +4125,7 @@ static AICONDITION *FUN_006b3ba0(i32 stack_index, AISYS_s *system,
           break;
         }
       } else {
-        while ((condition->flags & 1) != 0) {
+        while (condition != NULL && (condition->flags & 1) != 0) {
           condition =
               (AICONDITION *)NuListGetNext(conditions, &condition->link);
           if (condition == NULL) {

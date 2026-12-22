@@ -1387,7 +1387,7 @@ void FUN_0040fc20(char *o) {
     if (g_unk0095f728 & *(u32 *)(p + 8))
       OB(u8, 0x9d7) = 1;
     if ((OB(u32, 0x9e4) >> 6) & 1) {
-      if (OB(u8, 0x9d7) == 1 && !(OB(f32, 0x98c) < 0.2)) {
+      if (OB(u8, 0x9d7) == 1 && !(OB(f32, 0x98c) < 0.2f)) {
         FUN_005cf760(o, 0, -1);
         OB(u32, 0x1310) |= 0x8000;
         goto finish;
@@ -1438,7 +1438,7 @@ void FUN_0040fc20(char *o) {
   if (st != 0x6e ||
       (*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x80000)) {
     if (!(OB(f32, 0x98c) > 0.15f)) {
-      f32 sv = OB(f32, 0x98c) * 6.666666666666667 * 16384.0 + 49152.0;
+      f32 sv = OB(f32, 0x98c) * 6.666666666666667f * 16384.0 + 49152.0;
       amp = NuSinApprox(FUN_0073c990(sv) + 0x4000);
     }
     OB(u32, 0x130c) |= 0x1000000;
@@ -1452,7 +1452,7 @@ void FUN_0040fc20(char *o) {
       return;
     }
   } else if (!(OB(f32, 0x98c) > 0.15f)) {
-    f32 sv = OB(f32, 0x98c) * 6.666666666666667 * 16384.0 + 49152.0;
+    f32 sv = OB(f32, 0x98c) * 6.666666666666667f * 16384.0 + 49152.0;
     amp = NuSinApprox(FUN_0073c990(sv) + 0x4000);
   }
   p = OB(char *, 0x112c);
@@ -1527,7 +1527,7 @@ tail:
   {
     f32 ramp = 0.25f > OB(f32, 0x98c) ? 1.0f : OB(f32, 0x98c) * 4.0;
     Unk0040fa30(o, (Unk40fa30Msg *)&msg,
-                (u8)(i32)(ramp * ((g_unk00a96078 * 0.2 + 0.8) * 128.0)),
+                (u8)(i32)(ramp * ((g_unk00a96078 * 0.2f + 0.8f) * 128.0)),
                 ramp * 0.5 + amp * 0.5);
   }
   if (g_unk00935884 != 0) {
@@ -1539,7 +1539,7 @@ tail:
   }
   msg.scale = g_unk00935888;
   msg.flags = 0x87;
-  msg.a = (u8)(i32)((0.8 - g_unk00a96078 * 0.2) * 128.0);
+  msg.a = (u8)(i32)((0.8f - g_unk00a96078 * 0.2f) * 128.0);
   p = OB(char *, 0x1148);
   for (i = 0; i < *(u8 *)(p + 0x188); i++) {
     if (FUN_0040e510((Unk40e510 *)OB(char *, 0x1148), (Vec3_40e510 *)&vec, i)) {

@@ -561,7 +561,7 @@ void FUN_0071b710(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
 // STUB: LEGOBATMAN 0x0071b8c0
 void FUN_0071b8c0(i32 *pos, f32 *uv, i32 count, u32 colour, void *material) {
   FUN_006f5b20(13, 7, material);
-  for (i32 i = 0; i < count; i++) {
+  for (i32 i = 0; i != count; i++) {
     FUN_006fda90(colour);
     if (uv != NULL) {
       f32 v = uv[i * 2 + 1];

@@ -2396,7 +2396,7 @@ void FUN_004be910(char *o) {
       } else {
         if (*(u8 *)(o + 0x15c0) == 0)
           return;
-        if (!(t / dur * -0.8 + 0.8 > *(f32 *)(o + 0x1564)))
+        if (!(t / dur * -0.8f + 0.8f > *(f32 *)(o + 0x1564)))
           return;
         mode = 2;
         GameObject_s *p = PlayerIdToGameObj(*(i8 *)(o + 0x9e2));

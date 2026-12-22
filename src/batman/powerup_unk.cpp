@@ -401,7 +401,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
     message = *(CoinMsg *)&AddGameMsg_Default;
     message.scale = 1.5f;
     tp.x = ((nuvec_s *)position)->x;
-    tp.y = (f32)(((nuvec_s *)position)->y + 0.1);
+    tp.y = (f32)(((nuvec_s *)position)->y + 0.1f);
     tp.z = ((nuvec_s *)position)->z;
     message.duration = 0.25f;
     message.text = text;
