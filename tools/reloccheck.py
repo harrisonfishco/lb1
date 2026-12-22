@@ -33,6 +33,7 @@ hashes in tools/symbols/consts.tsv (docs/manifest.md).
 """
 import hashlib, re, struct, sys
 from collections import defaultdict
+from functools import cached_property
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -63,23 +64,35 @@ def decl_name(line):
     return m.group(1) if m else None
 
 
+def parse_globals(text):
+    """[(name, addr)] of the // GLOBAL: markers in one file."""
+    out, lines = [], text.splitlines()
+    for i, line in enumerate(lines):
+        m = GLOBAL.search(line)
+        if not m:
+            continue
+        for nxt in lines[i + 1:i + 4]:
+            if nxt.strip() and not nxt.strip().startswith("//"):
+                n = decl_name(nxt)
+                if n:
+                    out.append((n, int(m.group(1), 16)))
+                break
+    return out
+
+
+_GLOBALS, _MANGLED = match.Memo("globals"), match.Memo("mangled")
+
+
 def globals_by_name():
     """({name: {addr}} over all files, {(file, name): {addr}}) from // GLOBAL."""
     glob, local = defaultdict(set), defaultdict(set)
     for src in sources() + sorted(match.SRC.rglob("*.h")):
-        lines = src.read_text(errors="ignore").splitlines()
-        for i, line in enumerate(lines):
-            m = GLOBAL.search(line)
-            if not m:
-                continue
-            for nxt in lines[i + 1:i + 4]:
-                if nxt.strip() and not nxt.strip().startswith("//"):
-                    n = decl_name(nxt)
-                    if n:
-                        a = int(m.group(1), 16)
-                        glob[n].add(a)
-                        local[(src.resolve(), n)].add(a)
-                    break
+        raw = src.read_bytes()
+        found = _GLOBALS.get(hashlib.sha1(raw).digest(), lambda: parse_globals(raw.decode(errors="ignore")))
+        path = src.resolve() if found else None
+        for n, a in found:
+            glob[n].add(a)
+            local[(path, n)].add(a)
     return glob, local
 
 
@@ -98,18 +111,46 @@ def data_key(d, raw):
 
 
 class TU:
+    """One compiled file. The object is only parsed when something asks for more
+    than its functions' mangled names."""
+
     def __init__(self, src, obj):
-        self.src = src
-        self.obj = lief.COFF.parse(str(obj))
-        self.secs = list(self.obj.sections)
-        self.dem = match.demangle(sorted({s.name for s in self.obj.symbols}))
-        self.funcs = {self.dem.get(s.name, s.name): s
-                      for s in self.obj.symbols if s.type == 32 and s.section_idx > 0}
+        self.src, self.path = src, obj
         self.ann = match.annotations(src)
+
+    @cached_property
+    def obj(self):
+        return lief.COFF.parse(str(self.path))
+
+    @cached_property
+    def secs(self):
+        return list(self.obj.sections)
+
+    @cached_property
+    def dem(self):
+        return match.demangle(sorted({s.name for s in self.obj.symbols}))
+
+    @cached_property
+    def funcs(self):
+        return {self.dem.get(s.name, s.name): s
+                for s in self.obj.symbols if s.type == 32 and s.section_idx > 0}
 
     def symbol(self, addr, name):
         _, key = match.find({k: None for k in self.funcs}, name, match.SIG.get((self.src, addr)))
         return self.funcs[key]
+
+    def mangled(self):
+        """[(addr, name, mangled name)] of the annotated functions the object has."""
+        def look():
+            out = []
+            for addr, name in self.ann:
+                try:
+                    out.append((addr, name, self.symbol(addr, name).name))
+                except LookupError:
+                    pass
+            return out
+        key = tuple(hashlib.sha1(Path(p).read_bytes()).digest() for p in (self.src, self.path))
+        return _MANGLED.get(key, look)
 
 
 def digest8(b):
@@ -172,12 +213,9 @@ class Checker:
         self.by_name = defaultdict(set)            # compiled functions by name
         self.mismatch = defaultdict(int)
         for tu in tus:
-            for addr, name in tu.ann:
-                try:
-                    self.mangled[tu.symbol(addr, name).name].add(addr)
-                    self.by_name[name].add(addr)
-                except LookupError:
-                    pass
+            for addr, name, mangled in tu.mangled():
+                self.mangled[mangled].add(addr)
+                self.by_name[name].add(addr)
         self.stubs = defaultdict(set)
         for src in sources():
             for addr, name in match.annotations(src, stubs=True):
@@ -271,7 +309,15 @@ def main(argv):
     # every TU with a FUNCTION is compiled: the mangled-name map needs them all
     srcs = [src for src in sources() if re.search(r"//\s*(FUNCTION|SYNTHETIC):", src.read_text(errors="ignore"))]
     match.compile_all(srcs)
-    tus = [TU(src, match.compile_tu(src)) for src in srcs]
+    tus = []
+    for src in srcs:
+        obj, err = match.build(src)
+        if err and (not files or src.resolve() in files):
+            match.die(err)
+        if err:  # someone is editing it; calls into it count as unverified
+            print(f"reloccheck: skipping {src.relative_to(match.ROOT)}, which doesn't compile", file=sys.stderr)
+        else:
+            tus.append(TU(src, obj))
     ck = Checker(tus, Exe())
     nbad, funcs = 0, set()
     for tu in tus:

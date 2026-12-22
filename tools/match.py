@@ -16,7 +16,7 @@ are compared against orig/LEGOBatman.exe at the annotated address, with the 4
 bytes at every relocation masked (the .obj does not know final addresses).
 Exit code is the number of mismatching functions.
 """
-import hashlib, json, os, re, subprocess, sys, threading
+import atexit, hashlib, json, os, pickle, re, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -78,10 +78,58 @@ STUB_ANNOT = re.compile(r"//\s*STUB:\s*" + MODULE + r"\s+0x([0-9a-fA-F]+)")
 SYNTH_ANNOT = re.compile(r"//\s*SYNTHETIC:\s*" + MODULE + r"\s+0x([0-9a-fA-F]+)\s+(\S.*?)\s*$")
 UNDNAME = {"destructor'": "dtor'"}  # reccmp spelling -> llvm-undname spelling
 
+class Memo:
+    """Results of a pure function of file contents, kept in build/memo/ from one
+    run to the next. Keys are content hashes and the file name carries the hash
+    of the code that computed them, so an entry is right or it is not found."""
+    KEEP = 4000  # entries; the least recently used go first
+
+    def __init__(self, name):
+        code = hashlib.sha1()
+        for f in ("match.py", "reloccheck.py"):
+            code.update((Path(__file__).parent / f).read_bytes())
+        self.path = BUILD / "memo" / f"{name}-{code.hexdigest()[:12]}"
+        self.old, self.used, self.dirty = None, {}, False
+
+    def get(self, key, make):
+        if self.old is None:
+            try:
+                self.old = pickle.loads(self.path.read_bytes())
+            except (OSError, EOFError, pickle.UnpicklingError):
+                self.old = {}
+            atexit.register(self.save)
+        if key not in self.used:
+            hit = key in self.old
+            self.used[key] = self.old.pop(key) if hit else make()
+            self.dirty |= not hit
+        return self.used[key]
+
+    def save(self):
+        if not self.dirty:
+            return
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        part = self.path.with_name(f"{self.path.name}.{os.getpid()}")
+        part.write_bytes(pickle.dumps(dict(list({**self.old, **self.used}.items())[-self.KEEP:])))
+        os.replace(part, self.path)
+
+_ANNOTATIONS = Memo("annotations")
+
 def annotations(path, stubs=False):
     """[(addr, 'Class::name' or 'name')] in file order (STUBs instead, if asked)."""
-    lines = path.read_text().splitlines()
-    out = []
+    raw = path.read_bytes()
+    out, sigs, lost = _ANNOTATIONS.get((hashlib.sha1(raw).digest(), stubs), lambda: parse_annotations(raw.decode(), stubs))
+    for n in lost:
+        if not stubs:
+            die(f"{path}:{n}: cannot find a function name after the annotation")
+        print(f"match: warning: {path}:{n}: STUB not followed by a function", file=sys.stderr)
+    for addr, sig in sigs:
+        SIG[(path, addr)] = sig
+    return list(out)
+
+def parse_annotations(text, stubs):
+    """(annotations, [(addr, source parameter list)], lines of annotations with no function)."""
+    lines = text.splitlines()
+    out, sigs, lost = [], [], []
     for i, line in enumerate(lines):
         sm = None if stubs else SYNTH_ANNOT.search(line)
         if sm:
@@ -109,15 +157,13 @@ def annotations(path, stubs=False):
             if mm:
                 s = DECLSPEC.sub(" ", s)
                 rest = " ".join([s] + [l.strip() for l in lines[k + 1:k + 8]])
-                SIG[(path, int(m.group(1), 16))] = params_of(rest[mm.end() - 1:])
+                sigs.append((int(m.group(1), 16), params_of(rest[mm.end() - 1:])))
             if not mm:
-                if stubs:
-                    print(f"match: warning: {path}:{i+1}: STUB not followed by a function", file=sys.stderr)
-                    break
-                die(f"{path}:{i+1}: cannot find a function name after the annotation")
+                lost.append(i + 1)
+                break
             out.append((int(m.group(1), 16), re.sub(r"\s+", "", untemplate(mm.group(1)))))
             break
-    return out
+    return out, sigs, lost
 
 def cl(src, *args):
     """Run VC8's cl.exe on src. No shell: a file name must never be able to run
