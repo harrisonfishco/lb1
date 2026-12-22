@@ -14,7 +14,7 @@
 #include "../ai_types.h"
 #include "../aisys_unk.h"
 #include <float.h>
-extern "C" void *memset(void *, int, unsigned int);
+#include <string.h>
 
 // Local views of the AI runtime structs (tag names follow saga-pc so that
 // mangled names agree across files; layouts are LB1's, verified per function).
@@ -34,7 +34,7 @@ struct AIPATHROUTE {
   u8 **route_nodes;
   u32 character_mask[4];
 };
-typedef struct AIPATHCNX {         // size 0x24
+typedef struct AIPATHCNX {         // size 0x28
   u32 traversal_flags[2];          // 0x00
   u32 original_traversal_flags[2]; // 0x08
   u8 node_indices[2];              // 0x10
@@ -45,6 +45,7 @@ typedef struct AIPATHCNX {         // size 0x24
   f32 distance;                    // 0x18
   f32 horizontal_distance;         // 0x1c
   f32 max_horizontal_distance;     // 0x20
+  u32 unknown_24;                  // 0x24
 } AIPATHCNX;
 struct AIPATHNODE {            // size 0x5c
   char *name;                  // 0x00
@@ -117,27 +118,121 @@ struct AIPathInfoW {     // size 0x1c
   f32 width;    // 0x14
   u32 unk18;
 };
-struct AILOCATOR {
-  char pad0[0x10];
+struct AIPATHSPECIALROUTE { // size 0x8
+  u8 path_count;            // 0x00
+  u8 pad01[3];
+  AIPATH **paths; // 0x04
+};
+struct AIPATHSYS {                    // size 0x10
+  u8 path_count;                      // 0x00
+  u8 pad01;                           // 0x01
+  u16 special_route_count;            // 0x02
+  AIPATH **paths;                     // 0x04
+  AIPATH *active_path;                // 0x08
+  AIPATHSPECIALROUTE *special_routes; // 0x0c
+};
+struct AIAREA {          // size 0x40
+  char name[0x10];       // 0x00
+  nuvec_s position;      // 0x10
+  f32 half_width;        // 0x1c
+  f32 height;            // 0x20
+  f32 half_depth;        // 0x24
+  i16 rotation;          // 0x28
+  u8 unknown_2a;         // 0x2a
+  u8 game_flags;         // 0x2b
+  u8 pad2c[0x38 - 0x2c]; // 0x2c
+  struct AISYS *system;  // 0x38
+  u8 pad3c[4];           // 0x3c
+};
+struct AILOCATOR {       // size 0x44
+  char name[0x10];       // 0x00
   nuvec_s position;      // 0x10
   i32 rotation;          // 0x1c
   AIPathInfoW path_info; // 0x20
+  i32 rotation_offset;   // 0x3c
+  u8 pad40[4];           // 0x40
 };
-struct AICREATURE { // size 0xa8
-  char pad0[0x20];
-  nuvec_s position; // 0x20
-  char pad2c[4];
-  AIPathInfoW path_info; // 0x30
-  i32 flags;             // 0x4c
-  char pad50[0x64 - 0x50];
-  f32 script_params[4]; // 0x64
-  char pad74[0xa8 - 0x74];
+struct AILOCATORSET {  // size 0x1c
+  char name[0x10];     // 0x00
+  i8 locator_count;    // 0x10
+  u8 pad11[3];         // 0x11
+  u8 *locator_entries; // 0x14
+  u8 *assigned;        // 0x18
 };
-struct AISYS {
-  char pad0[0x21c];
-  void *path_sys;        // 0x21c
-  i32 creature_count;    // 0x220
-  AICREATURE *creatures; // 0x224
+struct AICREATURE {           // size 0xa8
+  char name[0x10];            // 0x00
+  char script_name[0x10];     // 0x10
+  nuvec_s position;           // 0x20
+  i32 y_rotation;             // 0x2c
+  AIPathInfoW path_info;      // 0x30
+  i32 flags;                  // 0x4c
+  i16 type;                   // 0x50
+  i16 variant;                // 0x52
+  u8 count;                   // 0x54
+  u8 count_across;            // 0x55
+  u8 set;                     // 0x56
+  u8 pad57;                   // 0x57
+  i32 active_mask;            // 0x58
+  f32 x_spacing;              // 0x5c
+  f32 z_spacing;              // 0x60
+  f32 script_params[4];       // 0x64
+  AIAREA *activate_area;      // 0x74
+  AIAREA *area;               // 0x78
+  AILOCATOR *locator;         // 0x7c
+  AILOCATOR *respawn_locator; // 0x80
+  u8 activation_difficulty;   // 0x84
+  i8 min_respawn_count;       // 0x85
+  i8 max_respawn_count;       // 0x86
+  u8 activation_type;         // 0x87
+  f32 min_respawn_time;       // 0x88
+  f32 max_respawn_time;       // 0x8c
+  f32 start_stagger;          // 0x90
+  f32 view_distance;          // 0x94
+  f32 hear_distance;          // 0x98
+  f32 max_view_height;        // 0x9c
+  f32 min_view_height;        // 0xa0
+  u8 pada4[4];                // 0xa4
+};
+struct AIANTINODE {            // size 0x58
+  nuvec_s position;            // 0x00
+  f32 radius;                  // 0x0c
+  f32 min_y;                   // 0x10
+  f32 min_y_offset;            // 0x14
+  f32 max_y;                   // 0x18
+  f32 max_y_offset;            // 0x1c
+  nuhspecial_s special_handle; // 0x20
+  nuvec_s special_position;    // 0x2c
+  i32 rotation;                // 0x38
+  i32 rotation_offset;         // 0x3c
+  f32 base_radius;             // 0x40
+  f32 base_height;             // 0x44
+  u8 enabled;                  // 0x48
+  u8 game_flags;               // 0x49
+  u8 type;                     // 0x4a
+  u8 has_special;              // 0x4b
+  u8 pad4c[0x58 - 0x4c];       // 0x4c
+};
+struct AISYS {                // size 0x16a4
+  void *storage;              // 0x00
+  VARIPTR storage_end;        // 0x04
+  VARIPTR storage_cursor;     // 0x08
+  i32 storage_size;           // 0x0c
+  u8 pad10[0x21c - 0x10];     // 0x10
+  AIPATHSYS *path_sys;        // 0x21c
+  i32 creature_count;         // 0x220
+  AICREATURE *creatures;      // 0x224
+  u8 pad228[0x230 - 0x228];   // 0x228
+  i32 locator_count;          // 0x230
+  AILOCATOR *locators;        // 0x234
+  i32 locator_set_count;      // 0x238
+  AILOCATORSET *locator_sets; // 0x23c
+  i32 area_count;             // 0x240
+  AIAREA *areas;              // 0x244
+  u8 pad248[0x1688 - 0x248];  // 0x248
+  i32 antinode_count;         // 0x1688
+  AIANTINODE *antinodes;      // 0x168c
+  u8 pad1690[0x16a0 - 0x1690];
+  nugscn_s *scene; // 0x16a0
 };
 struct APIOBJECT {
   char pad0[0x5c];
@@ -199,8 +294,8 @@ struct AIPACKET {
   u32 flags;                      // 0x1f0
   u32 navigation_flags;           // 0x1f4
   f32 movement_target_radius;     // 0x1f8
-  char pad1fc[4];
-  i32 frame_state; // 0x200
+  u32 capabilities;               // 0x1fc
+  i32 frame_state;                // 0x200
   char pad204[0x210 - 0x204];
   f32 time_off_path; // 0x210
   f32 turn_x;        // 0x214
@@ -4363,32 +4458,365 @@ extern "C" char EdFileReadChar(void);
 extern "C" i16 EdFileReadShort(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" i32 EdFileClose(void);
-void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size);
-void *AISysLoadPaths(u32 *cursor, i32 version, void *scene, u32 *end);
+extern "C" u8 EdFileReadUnsignedChar(void);
+extern "C" void EdFileMovePointer(i32 length);
+void AIPathCalcExtents(AIPATH *path);
+int NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *dest, char *name,
+                  int flags);
 
-// Stand-in for 0x6b5000 (AISysLoadPrivate, not yet ported; only the head of its
-// body): gives AISysLoadEx its register convention.
-static void *AISysLoadPrivate(void *pak, void *scene, char *directory,
-                              void *buffer, void *buffer_end, i32 storage_size,
-                              char *name, char *parameter,
-                              char *load_directory) {
+// GLOBAL: LEGOBATMAN 0x0099e278
+extern i32 Unk_99e278;
+// GLOBAL: LEGOBATMAN 0x0099e280
+extern f32 Unk_99e280;
+// GLOBAL: LEGOBATMAN 0x0099e284
+extern u8 AiLoadActivationDifficulty;
+// GLOBAL: LEGOBATMAN 0x00ad52cc
+extern i8 AiLoadMinimumRespawnCount;
+// GLOBAL: LEGOBATMAN 0x00ad52cd
+extern i8 AiLoadMaximumRespawnCount;
+// GLOBAL: LEGOBATMAN 0x00ad68d0
+extern f32 AiLoadMinimumRespawnTime;
+// GLOBAL: LEGOBATMAN 0x00ad68d4
+extern f32 AiLoadMaximumRespawnTime;
+// GLOBAL: LEGOBATMAN 0x00ad68d8
+extern f32 AiLoadStartStagger;
+// GLOBAL: LEGOBATMAN 0x00ad68f0
+extern u8 (*Unk_ad68f0)(char *name);
+// GLOBAL: LEGOBATMAN 0x00ad6900
+extern i32 (*g_unk00ad6900)(char *name);
+// GLOBAL: LEGOBATMAN 0x00ad6924
+extern void (*GameAILoadFn)(AISYS *system, i32 version, nugscn_s *scene,
+                            VARIPTR *buffer, VARIPTR *buffer_end);
+// GLOBAL: LEGOBATMAN 0x00ad6930
+extern f32 (*GetViewRangeFn)(i32 model_id);
+// GLOBAL: LEGOBATMAN 0x00ad6934
+extern f32 (*GetHearDistanceFn)(i32 model_id);
+// GLOBAL: LEGOBATMAN 0x00ad6938
+extern f32 (*GetMaxViewHeightFn)(i32 model_id);
+// GLOBAL: LEGOBATMAN 0x00ad693c
+extern f32 (*GetMinViewHeightFn)(i32 model_id);
+// GLOBAL: LEGOBATMAN 0x00ad694c
+extern i32 (*g_unk00ad694c)(i32 type, char *name);
+
+// Stand-in for 0x006a6350 (lives in aistate_unk.cpp): inlined at some sites of
+// AISysLoadPrivate and called at others.
+void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {
+  void *result = NULL;
+
+  if (cursor != NULL && end != NULL) {
+    if (cursor->addr + size < end->addr) {
+      result = (void *)((cursor->addr + 15) & ~15u);
+      cursor->addr = ((cursor->addr + 15) & ~15u) + size;
+      memset(result, 0, size);
+    } else {
+      Unk_006a10a0();
+    }
+  } else {
+    Unk_006a10a0();
+  }
+  return result;
+}
+
+// Stand-in for 0x006a63a0 (lives in aistate_unk.cpp): inlined into
+// AISysLoadPrivate.
+static __forceinline i32 AISysSetLevelPath(AISYS *system, char *name) {
+  AIPATH *path = NULL;
+  i32 index;
+
+  if (system != NULL && system->path_sys != NULL) {
+    if (name != NULL) {
+      for (index = 0; index < system->path_sys->path_count; ++index) {
+        if (NuStrICmp(system->path_sys->paths[index]->name, name) == 0) {
+          path = system->path_sys->paths[index];
+          break;
+        }
+      }
+    } else {
+      path = system->path_sys->paths[0];
+    }
+    if (path != NULL && path != system->path_sys->active_path) {
+      system->path_sys->active_path = path;
+      return 1;
+    }
+  }
+  return 0;
+}
+
+// Stand-in for 0x006a6620 (lives in aistate_unk.cpp): gives AISysLoadPrivate
+// its register convention.
+static AIPATHSYS *AISysLoadPaths(VARIPTR *cursor, i32 version, nugscn_s *scene,
+                                 VARIPTR *end) {
+  AIPATHSYS *system = NULL;
+  i32 count = EdFileReadInt();
+  i32 path_index;
+  i32 index;
+  i32 route_index;
+  i32 row;
+  i32 length;
+  i32 character_count;
+  char special_name[256];
+  if (count != 0) {
+    system = (AIPATHSYS *)AISysBufferAlloc(cursor, end, sizeof(*system));
+    if (system != NULL) {
+      system->path_count = (u8)count;
+      system->paths = (AIPATH **)AISysBufferAlloc(
+          cursor, end, system->path_count * sizeof(AIPATH *));
+      for (path_index = 0; path_index < system->path_count; ++path_index) {
+        AIPATH *path;
+        system->paths[path_index] =
+            (AIPATH *)AISysBufferAlloc(cursor, end, sizeof(AIPATH));
+        path = system->paths[path_index];
+        EdFileRead(path->name, 16);
+        path->node_count = (u8)EdFileReadChar();
+        path->flags = (u8)EdFileReadChar();
+        path->index = (u8)path_index;
+        if (version == 1) {
+          path->connection_count = EdFileReadChar();
+        } else {
+          path->connection_count = EdFileReadShort();
+        }
+        if (path->connection_count != 0) {
+          path->connections = (AIPATHCNX *)AISysBufferAlloc(
+              cursor, end, path->connection_count * sizeof(AIPATHCNX));
+          for (index = 0; index < path->connection_count; ++index) {
+            AIPATHCNX *connection = &path->connections[index];
+            connection->node_indices[0] = (u8)EdFileReadChar();
+            connection->node_indices[1] = (u8)EdFileReadChar();
+            if (version > 11) {
+              connection->traversal_flags[0] = EdFileReadInt();
+              connection->traversal_flags[1] = EdFileReadInt();
+            } else if (version > 8) {
+              connection->traversal_flags[0] = EdFileReadShort();
+              connection->traversal_flags[1] = EdFileReadShort();
+            } else {
+              connection->traversal_flags[0] = EdFileReadChar();
+              connection->traversal_flags[1] = EdFileReadChar();
+            }
+            connection->original_traversal_flags[0] =
+                connection->traversal_flags[0];
+            connection->original_traversal_flags[1] =
+                connection->traversal_flags[1];
+            connection->rotation = EdFileReadShort();
+            connection->route_mask = (u16)EdFileReadShort();
+            connection->distance = EdFileReadFloat();
+            connection->horizontal_distance = EdFileReadFloat();
+            if (connection->horizontal_distance == 0.0f) {
+              connection->horizontal_distance = 0.00001f;
+            }
+          }
+        }
+        if (version == 1) {
+          EdFileReadChar();
+        }
+        if (path->node_count != 0) {
+          path->nodes = (AIPATHNODE *)AISysBufferAlloc(
+              cursor, end, path->node_count * sizeof(AIPATHNODE));
+          for (index = 0; index < path->node_count; ++index) {
+            AIPATHNODE *node = &path->nodes[index];
+            length = EdFileReadInt();
+            if (length != 0) {
+              node->name = (char *)AISysBufferAlloc(cursor, end, length + 1);
+              EdFileRead(node->name, length);
+            }
+            node->position.x = EdFileReadFloat();
+            node->position.y = EdFileReadFloat();
+            node->position.z = EdFileReadFloat();
+            node->radius = EdFileReadFloat();
+            node->radius_squared = node->radius * node->radius;
+            if (version > 7) {
+              node->min_height = EdFileReadFloat();
+              node->max_height = EdFileReadFloat();
+            } else {
+              node->min_height = node->position.y - Unk_99e280;
+              node->max_height = node->position.y + Unk_99e280;
+            }
+            node->min_height_offset = node->min_height - node->position.y;
+            node->max_height_offset = node->max_height - node->position.y;
+            node->connection_count = (u8)EdFileReadChar();
+            node->flags = (u8)EdFileReadChar();
+            EdFileReadChar();
+            node->runtime_flags = (u8)EdFileReadChar() & 0xf9;
+            node->path_flags = EdFileReadShort();
+            if (version >= 19) {
+              node->special_route_index = (u8)EdFileReadChar();
+            } else {
+              EdFileReadChar();
+              node->special_route_index = 0xff;
+            }
+            length = EdFileReadChar();
+            if (length != 0) {
+              EdFileRead(special_name, length);
+              node->has_special =
+                  (u8)(NuSpecialFind(scene, &node->special_handle, special_name,
+                                     1) != 0);
+              node->special_position.x = EdFileReadFloat();
+              node->special_position.y = EdFileReadFloat();
+              node->special_position.z = EdFileReadFloat();
+            }
+            if (path->connections != NULL && node->connection_count != 0) {
+              node->connections = (AIPATHCNX **)AISysBufferAlloc(
+                  cursor, end, node->connection_count * sizeof(AIPATHCNX *));
+              for (row = 0; row < node->connection_count; ++row) {
+                node->connections[row] = &path->connections[EdFileReadShort()];
+              }
+              if ((node->connection_count & 1) != 0) {
+                EdFileReadShort();
+              }
+            }
+            if (version >= 5) {
+              node->route_membership_mask = (u16)EdFileReadShort();
+              node->route_boundary_mask = (u16)EdFileReadShort();
+            }
+            node->distance_cache_nodes[0] = 0xff;
+            node->distance_cache_nodes[1] = 0xff;
+          }
+          AIPathCalcExtents(path);
+        }
+        if (Unk_99e278 < 2) {
+          path->route_matrix = (u8 **)AISysBufferAlloc(
+              cursor, end, path->node_count * sizeof(u8 *));
+        }
+        for (index = 0; index < path->node_count; ++index) {
+          if (Unk_99e278 > 1) {
+            EdFileMovePointer(path->node_count);
+          } else {
+            path->route_matrix[index] =
+                (u8 *)AISysBufferAlloc(cursor, end, path->node_count);
+            EdFileRead(path->route_matrix[index], path->node_count);
+          }
+        }
+        if (version >= 5) {
+          path->route_count = (u8)EdFileReadChar();
+          if (path->route_count != 0) {
+            path->routes = (AIPATHROUTE *)AISysBufferAlloc(
+                cursor, end, path->route_count * sizeof(AIPATHROUTE));
+            for (route_index = 0; route_index < path->route_count;
+                 ++route_index) {
+              AIPATHROUTE *route = &path->routes[route_index];
+              length = EdFileReadChar();
+              if (length != 0) {
+                route->name = (char *)AISysBufferAlloc(cursor, end, length);
+                EdFileRead(route->name, length);
+                route->route_count = (u8)EdFileReadChar();
+                route->exit_node_count = (u8)EdFileReadChar();
+                EdFileReadChar();
+                EdFileReadChar();
+                if (path->node_count != 0 && route->route_count != 0) {
+                  route->node_routes =
+                      (u8 *)AISysBufferAlloc(cursor, end, path->node_count);
+                  EdFileRead(route->node_routes, path->node_count);
+                  route->node_directions =
+                      (u8 *)AISysBufferAlloc(cursor, end, route->route_count);
+                  EdFileRead(route->node_directions, route->route_count);
+                  route->route_nodes = (u8 **)AISysBufferAlloc(
+                      cursor, end, route->route_count * sizeof(u8 *));
+                  for (row = 0; row < route->route_count; ++row) {
+                    route->route_nodes[row] =
+                        (u8 *)AISysBufferAlloc(cursor, end, route->route_count);
+                    EdFileRead(route->route_nodes[row], route->route_count);
+                  }
+                  if (route->exit_node_count != 0) {
+                    route->exit_nodes = (u8 *)AISysBufferAlloc(
+                        cursor, end, route->exit_node_count);
+                    EdFileRead(route->exit_nodes, route->exit_node_count);
+                  }
+                }
+              }
+              character_count = EdFileReadChar();
+              for (row = 0; row < character_count; ++row) {
+                length = EdFileReadChar();
+                EdFileRead(special_name, length);
+                if (Unk_ad68f0 != NULL) {
+                  i32 type = Unk_ad68f0(special_name);
+                  if (type >= 0) {
+                    if (type < 64) {
+                      *(u64 *)&route->character_mask[0] |= (u64)1 << type;
+                      *(u64 *)&route->character_mask[2] |= (u64)1 << type;
+                    } else {
+                      *(u64 *)&route->character_mask[0] = 0xffffffffffffffff;
+                      *(u64 *)&route->character_mask[2] |= 0x8000000000000000;
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        if (version >= 19) {
+          path->special_route_count = (u8)EdFileReadChar();
+          if (path->special_route_count != 0) {
+            AIPATHNODELINK *link;
+            path->special_routes = (AIPATHNODELINK *)AISysBufferAlloc(
+                cursor, end,
+                path->special_route_count * sizeof(AIPATHNODELINK));
+            link = path->special_routes;
+            for (index = 0; index < path->special_route_count;
+                 ++index, ++link) {
+              link->node_index = EdFileReadUnsignedChar();
+              link->special_route_index = EdFileReadShort();
+            }
+          }
+        }
+      }
+      if (version >= 19) {
+        system->special_route_count = (u16)EdFileReadShort();
+        if (system->special_route_count != 0) {
+          AIPATHSPECIALROUTE *route;
+          system->special_routes = (AIPATHSPECIALROUTE *)AISysBufferAlloc(
+              cursor, end,
+              system->special_route_count * sizeof(AIPATHSPECIALROUTE));
+          route = system->special_routes;
+          for (index = 0; index < system->special_route_count;
+               ++index, ++route) {
+            route->path_count = (u8)EdFileReadChar();
+            if (route->path_count != 0) {
+              route->paths = (AIPATH **)AISysBufferAlloc(
+                  cursor, end, route->path_count * sizeof(AIPATH *));
+              for (row = 0; row < route->path_count; ++row) {
+                i32 path_index = EdFileReadChar();
+                route->paths[row] = system->paths[path_index];
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  return system;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b5000
+static AISYS *AISysLoadPrivate(void *pak, nugscn_s *scene, char *directory,
+                               VARIPTR *buffer, VARIPTR *buffer_end,
+                               i32 storage_size, char *name, char *parameter,
+                               char *load_directory) {
   char ai2_path[128];
+  char script_path[128];
+  char special_name[256];
+  char variant_name[32];
   char member_path[32];
-  u32 *system;
+  char character_name[32];
+  char reference_name[16];
+  AISYS *system;
   i32 is_open;
-
+  i32 version;
+  i32 index;
+  i32 search;
+  u16 connection_index;
   sprintf(ai2_path, "%sLevels\\%s\\%s\\%s.ai2", AiLevelPathName, load_directory,
           parameter, name);
-  system =
-      (u32 *)AISysBufferAlloc((VARIPTR *)buffer, (VARIPTR *)buffer_end, 0x16a4);
+  system = (AISYS *)AISysBufferAlloc(buffer, buffer_end, sizeof(AISYS));
   if (system != NULL) {
-    memset(system, 0, 0x16a4);
-    system[3] = storage_size;
-    system[0] = (u32)AISysBufferAlloc((VARIPTR *)buffer, (VARIPTR *)buffer_end,
-                                      storage_size);
-    system[1] = *(u32 *)buffer;
-    memset((void *)system[0], 0, storage_size);
-    system[2] = system[0];
+    memset(system, 0, sizeof(*system));
+    system->storage_size = storage_size;
+    if (storage_size < 0) {
+      system->storage_size = -storage_size;
+    }
+    system->storage =
+        AISysBufferAlloc(buffer, buffer_end, system->storage_size);
+    system->storage_end = *buffer;
+    memset(system->storage, 0, system->storage_size);
+    system->storage_cursor.void_ptr = system->storage;
     EdFileSetMedia(1);
     is_open = 0;
     if (pak != NULL) {
@@ -4401,37 +4829,313 @@ static void *AISysLoadPrivate(void *pak, void *scene, char *directory,
       is_open = EdFileOpen(ai2_path, 0);
     }
     if (is_open != 0) {
-      i32 version = EdFileReadInt();
-      system[0x16a0 / 4] = (u32)scene;
-      system[0x21c / 4] =
-          (u32)AISysLoadPaths(system + 2, version, scene, system + 1);
+      version = EdFileReadInt();
+      system->scene = scene;
+      system->path_sys = AISysLoadPaths(&system->storage_cursor, version, scene,
+                                        &system->storage_end);
       if (version >= 4) {
-        system[0x240 / 4] = EdFileReadInt();
-        if (system[0x240 / 4] != 0) {
-          system[0x244 / 4] = (u32)AISysBufferAlloc((VARIPTR *)(system + 2),
-                                                    (VARIPTR *)(system + 1),
-                                                    system[0x240 / 4] * 0x40);
-          for (i32 index = 0; index < (i32)system[0x240 / 4]; ++index) {
-            char *area = (char *)system[0x244 / 4] + index * 0x40;
-            EdFileRead(area, 16);
-            *(f32 *)(area + 0x10) = EdFileReadFloat();
-            *(f32 *)(area + 0x14) = EdFileReadFloat();
-            *(f32 *)(area + 0x18) = EdFileReadFloat();
-            *(i16 *)(area + 0x1c) = EdFileReadShort();
-            *(u32 **)(area + 0x20) = system;
+        system->area_count = EdFileReadInt();
+        if (system->area_count != 0) {
+          system->areas = (AIAREA *)AISysBufferAlloc(
+              &system->storage_cursor, &system->storage_end,
+              system->area_count * sizeof(AIAREA));
+          for (index = 0; index < system->area_count; ++index) {
+            AIAREA *area = &system->areas[index];
+            EdFileRead(area->name, 16);
+            area->position.x = EdFileReadFloat();
+            area->position.y = EdFileReadFloat();
+            area->position.z = EdFileReadFloat();
+            area->half_width = EdFileReadFloat();
+            area->height = EdFileReadFloat();
+            area->half_depth = EdFileReadFloat();
+            area->rotation = EdFileReadShort();
+            area->system = system;
             if (version > 19) {
-              area[0x24] = EdFileReadChar();
+              area->game_flags = (u8)EdFileReadChar();
             } else {
               EdFileReadChar();
             }
+            EdFileReadChar();
           }
+        }
+      }
+      if (system->path_sys != NULL) {
+        if (version >= 6) {
+          system->locator_count = EdFileReadInt();
+          if (system->locator_count != 0) {
+            system->locators = (AILOCATOR *)AISysBufferAlloc(
+                &system->storage_cursor, &system->storage_end,
+                system->locator_count * sizeof(AILOCATOR));
+            for (index = 0; index < system->locator_count; ++index) {
+              AILOCATOR *locator = &system->locators[index];
+              EdFileRead(locator->name, 16);
+              locator->position.x = EdFileReadFloat();
+              locator->position.y = EdFileReadFloat();
+              locator->position.z = EdFileReadFloat();
+              locator->rotation = EdFileReadShort();
+              locator->path_info.path =
+                  system->path_sys->paths[(u8)EdFileReadChar()];
+              locator->path_info.direction = (u8)EdFileReadChar();
+              connection_index = EdFileReadShort();
+              locator->path_info.connection =
+                  &locator->path_info.path->connections[connection_index];
+              locator->path_info.distance = EdFileReadFloat();
+              locator->path_info.width = EdFileReadFloat();
+              if (version > 14) {
+                locator->rotation_offset = EdFileReadInt();
+              }
+            }
+          }
+          if (version > 17) {
+            system->locator_set_count = EdFileReadInt();
+            if (system->locator_set_count != 0) {
+              system->locator_sets = (AILOCATORSET *)AISysBufferAlloc(
+                  &system->storage_cursor, &system->storage_end,
+                  system->locator_set_count * sizeof(AILOCATORSET));
+              for (index = 0; index < system->locator_set_count; ++index) {
+                AILOCATORSET *set = &system->locator_sets[index];
+                EdFileRead(set->name, 16);
+                set->locator_count = (i8)EdFileReadInt();
+                set->locator_entries = (u8 *)AISysBufferAlloc(
+                    &system->storage_cursor, &system->storage_end,
+                    set->locator_count * sizeof(AILOCATORSET));
+                for (search = 0; search < set->locator_count; ++search) {
+                  set->locator_entries[search] = (u8)EdFileReadChar();
+                }
+                set->assigned = (u8 *)AISysBufferAlloc(&system->storage_cursor,
+                                                       &system->storage_end,
+                                                       set->locator_count);
+                memset(set->assigned, 0, set->locator_count);
+              }
+            }
+          }
+        }
+        system->creature_count = EdFileReadInt();
+        if (system->creature_count != 0) {
+          system->creatures = (AICREATURE *)AISysBufferAlloc(
+              &system->storage_cursor, &system->storage_end,
+              system->creature_count * sizeof(AICREATURE));
+          for (index = 0; index < system->creature_count; ++index) {
+            AICREATURE *creature = &system->creatures[index];
+            EdFileRead(creature->name, 16);
+            EdFileRead(creature->script_name, 16);
+            if (strlen(creature->script_name) == 0) {
+              strcpy(creature->script_name, "default");
+            }
+            if (version > 13) {
+              EdFileRead(character_name, 32);
+            } else {
+              EdFileRead(character_name, 16);
+            }
+            if (g_unk00ad6900 != NULL) {
+              creature->type = (i16)g_unk00ad6900(character_name);
+            }
+            if (version > 20) {
+              i32 length = EdFileReadChar();
+              if (length != 0) {
+                EdFileRead(variant_name, length);
+                if (g_unk00ad694c != NULL) {
+                  creature->variant =
+                      (i16)g_unk00ad694c(creature->type, variant_name);
+                }
+              }
+            } else {
+              creature->variant = 0;
+            }
+            creature->position.x = EdFileReadFloat();
+            creature->position.y = EdFileReadFloat();
+            creature->position.z = EdFileReadFloat();
+            creature->y_rotation = EdFileReadShort();
+            if (version > 15) {
+              creature->set = (u8)EdFileReadChar();
+            }
+            creature->count = (u8)EdFileReadChar();
+            creature->count_across = (u8)EdFileReadChar();
+            creature->active_mask = EdFileReadInt();
+            creature->x_spacing = EdFileReadFloat();
+            creature->z_spacing = EdFileReadFloat();
+            creature->flags = EdFileReadInt();
+            creature->path_info.path =
+                system->path_sys->paths[(u8)EdFileReadChar()];
+            creature->path_info.direction = (u8)EdFileReadChar();
+            connection_index = EdFileReadShort();
+            creature->path_info.connection =
+                &creature->path_info.path->connections[connection_index];
+            if (version > 2) {
+              creature->script_params[0] = EdFileReadFloat();
+              creature->script_params[1] = EdFileReadFloat();
+              creature->script_params[2] = EdFileReadFloat();
+              creature->script_params[3] = EdFileReadFloat();
+            }
+            if (version >= 4 && EdFileReadInt() != 0) {
+              EdFileRead(reference_name, 16);
+              for (search = 0; search < system->area_count; ++search) {
+                AIAREA *entry = &system->areas[search];
+                if (NuStrICmp(reference_name, entry->name) == 0) {
+                  creature->area = entry;
+                  break;
+                }
+              }
+            }
+            if (version >= 6 && EdFileReadInt() != 0) {
+              EdFileRead(reference_name, 16);
+              for (search = 0; search < system->locator_count; ++search) {
+                AILOCATOR *entry = &system->locators[search];
+                if (NuStrICmp(reference_name, entry->name) == 0) {
+                  creature->locator = entry;
+                  break;
+                }
+              }
+            }
+            if (version > 16 && EdFileReadInt() != 0) {
+              EdFileRead(reference_name, 16);
+              for (search = 0; search < system->locator_count; ++search) {
+                AILOCATOR *entry = &system->locators[search];
+                if (NuStrICmp(reference_name, entry->name) == 0) {
+                  creature->respawn_locator = entry;
+                  break;
+                }
+              }
+            }
+            if (version > 7) {
+              creature->activation_difficulty = (u8)EdFileReadChar();
+              creature->min_respawn_count = EdFileReadChar();
+              creature->max_respawn_count = EdFileReadChar();
+              creature->activation_type = (u8)EdFileReadChar();
+              creature->min_respawn_time = EdFileReadFloat();
+              creature->max_respawn_time = EdFileReadFloat();
+            } else {
+              creature->activation_difficulty = AiLoadActivationDifficulty;
+              creature->min_respawn_count = AiLoadMinimumRespawnCount;
+              creature->max_respawn_count = AiLoadMaximumRespawnCount;
+              creature->min_respawn_time = AiLoadMinimumRespawnTime;
+              creature->max_respawn_time = AiLoadMaximumRespawnTime;
+            }
+            if (version > 9) {
+              creature->start_stagger = EdFileReadFloat();
+            } else {
+              creature->start_stagger = AiLoadStartStagger;
+            }
+            switch (creature->activation_type) {
+            case 1:
+              EdFileRead(reference_name, 16);
+              for (search = 0; search < system->area_count; ++search) {
+                AIAREA *entry = &system->areas[search];
+                if (NuStrICmp(reference_name, entry->name) == 0) {
+                  creature->activate_area = entry;
+                  break;
+                }
+              }
+              break;
+            }
+            if (version > 10) {
+              creature->view_distance = EdFileReadFloat();
+              creature->hear_distance = EdFileReadFloat();
+              creature->max_view_height = EdFileReadFloat();
+              creature->min_view_height = EdFileReadFloat();
+              EdFileReadInt();
+              if (GetViewRangeFn != NULL && creature->view_distance == 0.0f) {
+                creature->view_distance = GetViewRangeFn(creature->type);
+              }
+              if (GetHearDistanceFn != NULL &&
+                  creature->hear_distance == 0.0f) {
+                creature->hear_distance = GetHearDistanceFn(creature->type);
+              }
+              if (GetMaxViewHeightFn != NULL &&
+                  creature->max_view_height == 0.0f) {
+                creature->max_view_height = GetMaxViewHeightFn(creature->type);
+              }
+              if (GetMinViewHeightFn != NULL &&
+                  creature->min_view_height == 0.0f) {
+                creature->min_view_height = GetMinViewHeightFn(creature->type);
+              }
+            } else {
+              if (GetViewRangeFn != NULL) {
+                creature->view_distance = GetViewRangeFn(creature->type);
+              } else {
+                creature->view_distance = 1.0f;
+              }
+              if (GetHearDistanceFn != NULL) {
+                creature->hear_distance = GetHearDistanceFn(creature->type);
+              } else {
+                creature->hear_distance = 1.0f;
+              }
+              if (GetMaxViewHeightFn != NULL) {
+                creature->max_view_height = GetMaxViewHeightFn(creature->type);
+              } else {
+                creature->max_view_height = 1.0f;
+              }
+              if (GetMinViewHeightFn != NULL) {
+                creature->min_view_height = GetMinViewHeightFn(creature->type);
+              } else {
+                creature->min_view_height = 1.0f;
+              }
+            }
+          }
+        }
+        if (version > 12) {
+          system->antinode_count = EdFileReadInt();
+          if (system->antinode_count != 0) {
+            system->antinodes = (AIANTINODE *)AISysBufferAlloc(
+                &system->storage_cursor, &system->storage_end,
+                system->antinode_count * sizeof(AIANTINODE));
+            for (index = 0; index < system->antinode_count; ++index) {
+              AIANTINODE *antinode = &system->antinodes[index];
+              i32 length;
+              antinode->enabled = 1;
+              antinode->position.x = EdFileReadFloat();
+              antinode->position.y = EdFileReadFloat();
+              antinode->position.z = EdFileReadFloat();
+              antinode->radius = EdFileReadFloat();
+              antinode->base_radius = antinode->radius;
+              antinode->base_height = antinode->radius;
+              antinode->min_y = EdFileReadFloat();
+              antinode->max_y = EdFileReadFloat();
+              antinode->min_y_offset = antinode->min_y - antinode->position.y;
+              antinode->max_y_offset = antinode->max_y - antinode->position.y;
+              if (version > 14) {
+                antinode->rotation = EdFileReadInt();
+                antinode->base_radius = EdFileReadFloat();
+                antinode->base_height = EdFileReadFloat();
+                antinode->type = (u8)EdFileReadChar();
+              } else {
+                EdFileReadChar();
+              }
+              EdFileReadChar();
+              EdFileReadChar();
+              antinode->game_flags = (u8)EdFileReadChar();
+              length = EdFileReadChar();
+              if (length != 0) {
+                EdFileRead(special_name, length);
+                antinode->has_special =
+                    (u8)(NuSpecialFind(scene, &antinode->special_handle,
+                                       special_name, 1) != 0);
+                antinode->special_position.x = EdFileReadFloat();
+                antinode->special_position.y = EdFileReadFloat();
+                antinode->special_position.z = EdFileReadFloat();
+                if (version > 14) {
+                  antinode->rotation_offset = EdFileReadInt();
+                }
+              }
+            }
+          }
+        }
+        if (version > 6 && GameAILoadFn != NULL) {
+          GameAILoadFn(system, version, scene, buffer, buffer_end);
         }
       }
       EdFileClose();
     }
-    EdFileSetPakFile(NULL);
-    AIScriptLoadAllPakFile(pak, directory, (VARIPTR *)(system + 2),
-                           (VARIPTR *)(system + 1), (AISYS_s *)system);
+    if (storage_size < 0) {
+      system->storage_end = system->storage_cursor;
+      system->storage_size = system->storage_cursor.addr - (u32)system->storage;
+      *buffer = system->storage_cursor;
+    }
+    sprintf(script_path, "%sLevels\\%s\\%s", AiLevelPathName, directory,
+            parameter);
+    AIScriptLoadAllPakFile(pak, script_path, buffer, buffer_end,
+                           (AISYS_s *)system);
+    AISysSetLevelPath(system, NULL);
   }
   return system;
 }
@@ -4453,8 +5157,9 @@ void *AISysLoadEx(void *buffer, void *buffer_end, int storage_size, void *scene,
       pak = NuFilePakLoad(path, &pak_start, *(VARIPTR *)buffer_end, 16);
     }
   }
-  return AISysLoadPrivate(pak, scene, directory, buffer, buffer_end,
-                          storage_size, name, parameter, load_directory);
+  return AISysLoadPrivate(pak, (nugscn_s *)scene, directory, (VARIPTR *)buffer,
+                          (VARIPTR *)buffer_end, storage_size, name, parameter,
+                          load_directory);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b5db0
@@ -4464,7 +5169,8 @@ void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,
                      parameter, directory);
 }
 
-extern void FUN_006b7880(void *a, char *self, int c, int d);
+void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object,
+                         i32 checks);
 
 // GLOBAL: LEGOBATMAN 0x0099e2b0
 extern f32 AIPathConnectionMargin;
@@ -4809,12 +5515,6 @@ static u32 CharacterTestPathCnx(AIPACKET *packet, AISYS *system,
   return 0;
 }
 
-struct AIPATHSYS {
-  u8 path_count;
-  char pad1[3];
-  AIPATH **paths;      // 0x04
-  AIPATH *active_path; // 0x08
-};
 #define PSYS(s) ((AIPATHSYS *)(s)->path_sys)
 #define PATHFLAGS(p) (*(u16 *)((u8 *)(p) + 0x166))
 
@@ -5042,7 +5742,7 @@ void FUN_006b8920(void *a, char *self, int c, int d) {
   int f1bc = *(int *)(self + 0x1bc);
   int f1c0 = *(int *)(self + 0x1c0);
   int *temp3;
-  FUN_006b7880(a, self, c, d);
+  AIMoveToDestination((AISYS *)a, (AIPACKET *)self, (APIOBJECT *)c, d);
   *(int *)(self + 0x1b8) = f1b8;
   temp3 = (int *)(self + 0x1bc);
   *temp3 = f1bc;
@@ -5137,9 +5837,7 @@ void FUN_006b8b40(AISYS *system, AIPACKET *packet, APIOBJECT *object,
   }
 }
 
-// STUB: LEGOBATMAN 0x006b8c30
-// match.py: exact (352 B with its jump table). manifest.py only allows 495 B
-// here: the function at 0x006b8d90 has no start signal, so it runs on into it.
+// FUNCTION: LEGOBATMAN 0x006b8c30
 void FUN_006b8c30(void *a, Unk6b8c30Self *self, Unk6b8c30Tgt *tgt, f32 d) {
   self->flags &= 0xdfffffff;
   if (g_unk00ad6958 &&
@@ -5154,7 +5852,8 @@ void FUN_006b8c30(void *a, Unk6b8c30Self *self, Unk6b8c30Tgt *tgt, f32 d) {
     self->f110 = 0.0f;
     switch (self->flags & 7) {
     case 1:
-      FUN_006b7880(a, (char *)self, (int)tgt, *(int *)&d);
+      AIMoveToDestination((AISYS *)a, (AIPACKET *)self, (APIOBJECT *)tgt,
+                          *(i32 *)&d);
       break;
     case 6:
       FUN_006b8920(a, (char *)self, (int)tgt, *(int *)&d);
@@ -6797,9 +7496,570 @@ void AIFormationFollow(AIPACKET_s *packet) {
 // STUB: LEGOBATMAN 0x006b7360
 // partial body: only the region around the call to 0x6ac700 (in-TU caller that
 // makes its `this` argument travel in eax); the rest is not ported.
-void FUN_006b7360(Unk6ac700 *packet) {
-  if (FUN_006ac700(packet) < 0) {
+__declspec(noinline) void FUN_006b7360(AISYS *system, AIPACKET *packet,
+                                       APIOBJECT *object, i32 checks) {
+  if (FUN_006ac700((Unk6ac700 *)packet) < 0) {
     return;
+  }
+}
+
+struct AIRoutePacketView;
+void AISysFindRoute(AIRoutePacketView *packet);
+// GLOBAL: LEGOBATMAN 0x0099e2b4
+extern f32 AIMovementInstructionPositiveThreshold;
+// GLOBAL: LEGOBATMAN 0x0099e2b8
+extern f32 AIMovementInstructionNegativeThreshold;
+
+// Stand-in for 0x006aae30 (lives in aistate_unk.cpp): gives
+// AIMoveToDestination its register convention.
+static AIPATHCNX *GetNextConnection(const AIPACKET *packet, i32 *direction) {
+  i32 node_index;
+  AIPATHNODE *node;
+  u32 destination;
+  AIPATHCNX *connection = NULL;
+  i32 connection_index;
+  u8 route_index;
+  AIPATHROUTE *route;
+  i32 next_node = 0;
+  f32 nearest;
+  i32 index;
+  f32 first;
+  f32 second;
+  f32 distance;
+
+  if (packet->goal_path_node == NULL) {
+    return NULL;
+  }
+  if (packet->path_info.connection == NULL) {
+    return NULL;
+  }
+  node_index = packet->path_info.connection
+                   ->node_indices[packet->path_info.direction == 0];
+  node = &packet->path_info.path->nodes[node_index];
+  destination = packet->goal_path_node - packet->path_info.path->nodes;
+  if (destination > 0xff) {
+    return NULL;
+  }
+  connection_index =
+      packet->path_info.path->route_matrix[node_index][destination];
+  if (connection_index < node->connection_count) {
+    connection = node->connections[connection_index];
+    *direction = connection->node_indices[0] != node_index;
+  }
+  route_index = packet->current_route;
+  if (route_index != 0xff) {
+    if ((((u64)1 << route_index) & node->route_membership_mask) == 0) {
+      return NULL;
+    }
+    if ((((u64)1 << route_index) & node->route_boundary_mask) == 0 ||
+        (connection != NULL &&
+         (((u64)1 << route_index) & connection->route_mask) != 0)) {
+      route = &packet->path_info.path->routes[packet->current_route];
+      connection = NULL;
+      if ((((u64)1 << packet->current_route) &
+           packet->path_info.path->nodes[destination].route_membership_mask) !=
+          0) {
+        connection_index = route->route_nodes[route->node_routes[node_index]]
+                                             [route->node_routes[destination]];
+      } else {
+        nearest = FLT_MAX;
+        for (index = 0; index < route->exit_node_count; ++index) {
+          first = AIPathNodeDistanceToPathNode(
+              packet->path_info.path, node_index, route->exit_nodes[index],
+              packet->current_route, 0);
+          second = AIPathNodeDistanceToPathNode(
+              packet->path_info.path, route->exit_nodes[index], destination,
+              0xff, (u32)((u64)(1) << packet->current_route));
+          if (first != FLT_MAX && second != FLT_MAX) {
+            distance = first + second;
+          } else {
+            distance = FLT_MAX;
+          }
+          if (distance < nearest) {
+            nearest = distance;
+            next_node = route->exit_nodes[index];
+          }
+        }
+        if (nearest != FLT_MAX) {
+          connection_index = route->route_nodes[route->node_routes[node_index]]
+                                               [route->node_routes[next_node]];
+        } else {
+          return NULL;
+        }
+      }
+      if (connection_index < node->connection_count) {
+        connection = node->connections[connection_index];
+        *direction = connection->node_indices[0] != node_index;
+      }
+    }
+  }
+  return connection;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b7880
+void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object,
+                         i32 checks) {
+  if (Unk_99e278 > 1) {
+    FUN_006b7360(system, packet, object, checks);
+  } else {
+    AIPATHCNX *previous;
+    i32 direction;
+    nuvec_s saved_destination;
+    f32 saved_stopping_distance;
+    f32 saved_parameter;
+    AIPathInfoW saved_path_info;
+    AIPATH *path;
+    i32 diverted;
+    AIPATHCNX *connection;
+    AIPATHCNX *destination_connection;
+    nuvec_s difference;
+    f32 distance_squared;
+    AIPATHCNX *target;
+    AIPATHCNX *current;
+    i32 goal_index;
+    f32 endpoint_distances[2];
+    f32 best_distance;
+    u32 attempted_routes;
+    f32 destination_a;
+    f32 destination_b;
+    AIPATHNODE *node;
+    f32 candidate;
+    AIPATHCNX *next;
+    i32 flags;
+    u32 next_flags;
+    AIPATHNODE *shared;
+    nuvec_s target_2;
+    nuvec_s delta;
+    i32 use_left;
+    i32 angle;
+    i32 angle_2;
+    nuvec_s *position;
+
+    direction = 0;
+    attempted_routes = 0;
+    saved_destination = packet->fallback_destination;
+    saved_stopping_distance = packet->fallback_stopping_distance;
+    saved_parameter = packet->movement_parameter;
+    saved_path_info = packet->fallback_path_info;
+    path = packet->path_info.path;
+    diverted = FUN_006ac700((Unk6ac700 *)packet);
+    if (diverted < 0) {
+      position = &packet->owner->position;
+      packet->movement_destination = *position;
+      packet->movement_stopping_distance = 0.0f;
+      return;
+    }
+    path = packet->path_info.path;
+    connection = packet->path_info.connection;
+    destination_connection = packet->fallback_path_info.connection;
+
+    distance_squared = NuVecDistSqr(&packet->fallback_destination,
+                                    &object->position, &difference);
+    if ((object->supporting_platform_id == -1 ||
+         (path->nodes[connection->node_indices[0]].has_special != 0 &&
+          path->nodes[connection->node_indices[1]].has_special != 0)) &&
+        packet->movement_parameter != 0.0f &&
+        difference.y < AIMovementInstructionPositiveThreshold &&
+        difference.y > AIMovementInstructionNegativeThreshold &&
+        distance_squared <
+            packet->movement_parameter * packet->movement_parameter) {
+      if (diverted == 0) {
+        position = &object->position;
+        packet->movement_destination = *position;
+        packet->movement_stopping_distance = 0.0f;
+        return;
+      }
+      if ((packet->navigation_flags & 4) != 0) {
+        packet->fallback_destination = saved_destination;
+        packet->fallback_stopping_distance = saved_stopping_distance;
+        packet->movement_parameter = saved_parameter;
+        packet->fallback_path_info = saved_path_info;
+        AIMoveChooseExitNodePath((BugRouteCtx6ac580 *)system,
+                                 (BugRouteObj6ac580 *)packet);
+        FUN_006ac700((Unk6ac700 *)packet);
+        path = packet->path_info.path;
+        connection = packet->path_info.connection;
+        destination_connection = packet->fallback_path_info.connection;
+      }
+    }
+    if (path == NULL || connection == NULL || destination_connection == NULL) {
+      position = &packet->owner->position;
+      packet->movement_destination = *position;
+      packet->movement_stopping_distance = 0.0f;
+      return;
+    }
+    if (packet->path_info.connection != packet->fallback_path_info.connection) {
+      if (WithinConnection(
+              system, &packet->terrain_origin, packet->path_info.path,
+              packet->fallback_path_info.connection, checks,
+              packet->path_info.connection, packet->current_route,
+              object->object_id, NULL, object->collision_radius, 0) != 0) {
+        target = packet->fallback_path_info.connection;
+        current = packet->path_info.connection;
+        direction = target->node_indices[0] != current->node_indices[0] &&
+                    target->node_indices[0] != current->node_indices[1];
+        AISysCharacterSetPathCnx(packet, &object->position, target, direction);
+      }
+      if (packet->path_info.connection !=
+          packet->fallback_path_info.connection) {
+        best_distance = FLT_MAX;
+        direction = packet->path_info.direction;
+        goal_index = destination_connection->node_indices[0];
+        candidate = packet->path_info.distance;
+        if (candidate > 1.0f) {
+          candidate = 1.0f;
+        } else if (candidate < 0.0f) {
+          candidate = 0.0f;
+        }
+        endpoint_distances[0] = AIPathFabs(candidate * connection->distance);
+        endpoint_distances[1] =
+            AIPathFabs((1.0f - candidate) * connection->distance);
+        destination_a = AIPathFabs(packet->fallback_path_info.distance *
+                                   destination_connection->distance);
+        destination_b =
+            AIPathFabs((1.0f - packet->fallback_path_info.distance) *
+                       destination_connection->distance);
+        if (packet->current_route != 0xff) {
+          packet->flags |= 0x100000;
+        }
+        for (;;) {
+          if (packet->current_route != 0xff &&
+              (((u64)1 << packet->current_route) &
+               (destination_connection->route_mask)) == 0) {
+            node = &path->nodes[destination_connection->node_indices[0]];
+            if ((((u64)1 << packet->current_route) &
+                 (node->route_membership_mask & ~node->route_boundary_mask)) !=
+                0) {
+              destination_a = FLT_MAX;
+            }
+            node = &path->nodes[destination_connection->node_indices[1]];
+            if ((((u64)1 << packet->current_route) &
+                 (node->route_membership_mask & ~node->route_boundary_mask)) !=
+                0) {
+              destination_b = FLT_MAX;
+            }
+          }
+          if ((connection->traversal_flags[packet->path_info.direction] &
+               0x40000000) == 0) {
+            if (destination_a != FLT_MAX &&
+                endpoint_distances[packet->path_info.direction == 0] !=
+                    FLT_MAX) {
+              candidate = AIPathNodeDistanceToPathNode(
+                  packet->path_info.path,
+                  connection->node_indices[packet->path_info.direction == 0],
+                  destination_connection->node_indices[0],
+                  packet->current_route, 0);
+              if (candidate != FLT_MAX) {
+                candidate +=
+                    endpoint_distances[packet->path_info.direction == 0] +
+                    destination_a;
+              }
+            } else {
+              candidate = FLT_MAX;
+            }
+            if (candidate < best_distance) {
+              best_distance = candidate;
+              goal_index = destination_connection->node_indices[0];
+              direction = packet->path_info.direction;
+              packet->flags &= ~0x100000;
+            }
+            if (destination_b != FLT_MAX &&
+                endpoint_distances[packet->path_info.direction == 0] !=
+                    FLT_MAX) {
+              candidate = AIPathNodeDistanceToPathNode(
+                  packet->path_info.path,
+                  connection->node_indices[packet->path_info.direction == 0],
+                  destination_connection->node_indices[1],
+                  packet->current_route, 0);
+              if (candidate != FLT_MAX) {
+                candidate +=
+                    endpoint_distances[packet->path_info.direction == 0] +
+                    destination_b;
+              }
+            } else {
+              candidate = FLT_MAX;
+            }
+            if (candidate < best_distance) {
+              best_distance = candidate;
+              goal_index = destination_connection->node_indices[1];
+              direction = packet->path_info.direction;
+              packet->flags &= ~0x100000;
+            }
+          }
+          if ((connection->traversal_flags[0 == packet->path_info.direction] &
+               0x40000000) == 0) {
+            if (destination_a != FLT_MAX &&
+                endpoint_distances[packet->path_info.direction] != FLT_MAX) {
+              candidate = AIPathNodeDistanceToPathNode(
+                  packet->path_info.path,
+                  connection->node_indices[packet->path_info.direction],
+                  destination_connection->node_indices[0],
+                  packet->current_route, 0);
+              if (candidate != FLT_MAX) {
+                candidate += destination_a +
+                             endpoint_distances[packet->path_info.direction];
+              }
+            } else {
+              candidate = FLT_MAX;
+            }
+            if (candidate < best_distance) {
+              best_distance = candidate;
+              goal_index = destination_connection->node_indices[0];
+              direction = packet->path_info.direction == 0;
+              packet->flags &= ~0x100000;
+            }
+            if (destination_b != FLT_MAX &&
+                endpoint_distances[packet->path_info.direction] != FLT_MAX) {
+              candidate = AIPathNodeDistanceToPathNode(
+                  packet->path_info.path,
+                  connection->node_indices[packet->path_info.direction],
+                  destination_connection->node_indices[1],
+                  packet->current_route, 0);
+              if (candidate != FLT_MAX) {
+                candidate = candidate +
+                            (destination_b +
+                             endpoint_distances[packet->path_info.direction]);
+              }
+            } else {
+              candidate = FLT_MAX;
+            }
+            if (candidate < best_distance) {
+              best_distance = candidate;
+              goal_index = destination_connection->node_indices[1];
+              direction = packet->path_info.direction == 0;
+              packet->flags &= ~0x100000;
+            }
+          }
+          if ((packet->flags & 0x100000) == 0) {
+            break;
+          }
+          if (packet->current_route != 0xff) {
+            attempted_routes |= 1u << packet->current_route;
+          }
+          AISysFindRoute((AIRoutePacketView *)packet);
+          if ((attempted_routes & (1u << packet->current_route)) != 0) {
+            return;
+          }
+          destination_a = AIPathFabs(packet->fallback_path_info.distance *
+                                     destination_connection->distance);
+          destination_b =
+              AIPathFabs((1.0f - packet->fallback_path_info.distance) *
+                         destination_connection->distance);
+        }
+        packet->goal_path_node = &path->nodes[goal_index];
+        AISysCharacterSetPathCnx(packet, &object->position, connection,
+                                 direction);
+        previous = NULL;
+        next = GetNextConnection(packet, &direction);
+        if (next != NULL) {
+          do {
+            if (next == previous ||
+                WithinConnection(system, &packet->terrain_origin,
+                                 packet->path_info.path, next, checks,
+                                 packet->path_info.connection,
+                                 packet->current_route, object->object_id, NULL,
+                                 object->collision_radius, 0) == 0 ||
+                connection == destination_connection) {
+              break;
+            }
+            connection = next;
+            previous = next;
+            AISysCharacterSetPathCnx(packet, &object->position, next,
+                                     direction);
+            if (packet->path_info.connection != next ||
+                packet->path_info.direction != direction) {
+              break;
+            }
+            next = GetNextConnection(packet, &direction);
+          } while (next != NULL);
+        } else {
+          // The signed flags are widened to 64 bits (cdq) for this test.
+          flags = (destination_connection->traversal_flags[0] |
+                   destination_connection->traversal_flags[1]) &
+                  ~0x20000000;
+          if (((u64)flags & 0xd8000000) == 0 &&
+              (flags == 0 || (packet->capabilities & flags) != 0) &&
+              WithinConnection(system, &packet->terrain_origin,
+                               packet->path_info.path, destination_connection,
+                               checks, packet->path_info.connection,
+                               packet->current_route, object->object_id, NULL,
+                               object->collision_radius, 0) != 0) {
+            AISysCharacterSetPathCnx(packet, &object->position,
+                                     destination_connection, 0);
+          }
+        }
+      }
+    }
+    if (g_unk00ad6954 != 0) {
+      if (connection != destination_connection) {
+        packet->flags |= 0x20000000;
+      }
+      if (((i32 (*)(AIPACKET *, APIOBJECT *, i32))g_unk00ad6954)(packet, object,
+                                                                 checks) != 0) {
+        packet->flags |= 0x80000;
+        packet->flags |= 0x40000000;
+        return;
+      }
+    }
+    connection = packet->path_info.connection;
+    flags = connection->traversal_flags[packet->path_info.direction];
+    if ((flags & 0xd8000000) != 0) {
+      packet->movement_destination =
+          path->nodes[connection->node_indices[packet->path_info.direction]]
+              .position;
+      packet->flags |= 0x400000;
+      packet->movement_stopping_distance = 0.0f;
+      packet->frame_state =
+          connection->traversal_flags[packet->path_info.direction];
+      return;
+    }
+    if (connection == destination_connection &&
+        (packet->current_route == 0xff ||
+         (((u64)1 << packet->current_route) &
+          (destination_connection->route_mask)) != 0)) {
+      if (!packet->path_info.on_path || packet->movement_parameter == 0.0f) {
+        packet->movement_stopping_distance = packet->fallback_stopping_distance;
+        packet->movement_destination = packet->fallback_destination;
+        return;
+      }
+      if (distance_squared <
+          packet->movement_parameter * packet->movement_parameter) {
+        if (diverted == 0) {
+          position = &object->position;
+          packet->movement_destination = *position;
+          packet->movement_stopping_distance = 0.0f;
+          return;
+        }
+        if ((packet->navigation_flags & 4) != 0) {
+          packet->fallback_destination = saved_destination;
+          packet->fallback_stopping_distance = saved_stopping_distance;
+          packet->movement_parameter = saved_parameter;
+          packet->fallback_path_info = saved_path_info;
+          AIMoveChooseExitNodePath((BugRouteCtx6ac580 *)system,
+                                   (BugRouteObj6ac580 *)packet);
+          FUN_006ac700((Unk6ac700 *)packet);
+        }
+      }
+      distance_squared = NuFsqrt(distance_squared);
+      NuVecScale(&difference, &difference,
+                 packet->movement_parameter / distance_squared);
+      packet->movement_destination.x =
+          packet->fallback_destination.x - difference.x;
+      packet->movement_destination.y = packet->fallback_destination.y;
+      packet->movement_destination.z =
+          packet->fallback_destination.z - difference.z;
+      if (packet->movement_parameter > packet->fallback_stopping_distance) {
+        packet->movement_stopping_distance = 0.0f;
+      } else {
+        packet->movement_stopping_distance = packet->fallback_stopping_distance;
+      }
+      return;
+    }
+    shared = NULL;
+    if (connection->node_indices[0] ==
+        destination_connection->node_indices[0]) {
+      shared = &path->nodes[connection->node_indices[0]];
+      direction = 0;
+    } else if (connection->node_indices[0] ==
+               destination_connection->node_indices[1]) {
+      shared = &path->nodes[connection->node_indices[0]];
+      direction = 1;
+    } else if (connection->node_indices[1] ==
+               destination_connection->node_indices[0]) {
+      shared = &path->nodes[connection->node_indices[1]];
+      direction = 0;
+    } else if (connection->node_indices[1] ==
+               destination_connection->node_indices[1]) {
+      shared = &path->nodes[connection->node_indices[1]];
+      direction = 1;
+    }
+
+    if (shared != NULL && (packet->current_route == 0xff ||
+                           (((u64)1 << packet->current_route) &
+                            (destination_connection->route_mask)) != 0 ||
+                           (((u64)1 << packet->current_route) &
+                            (shared->route_boundary_mask)) != 0)) {
+      next = destination_connection;
+    } else {
+      next = GetNextConnection(packet, &direction);
+    }
+    if (next != NULL) {
+      next_flags = next->traversal_flags[direction];
+      if ((next_flags & ~(u64)0x20000000) != 0) {
+        if ((next_flags & 0xd8000000) != 0) {
+          packet->movement_destination = object->position;
+          packet->flags |= 0x400000;
+          packet->movement_stopping_distance = 0.0f;
+          packet->frame_state = next->traversal_flags[direction];
+          return;
+        }
+        if ((packet->capabilities & next_flags) == 0) {
+          packet->flags |= 0x00600000u;
+          packet->frame_state = next->traversal_flags[direction];
+          next = NULL;
+        } else {
+          packet->navigation_flags |= 1;
+        }
+      }
+      if (next != NULL) {
+        if (next == destination_connection) {
+          target_2 = packet->fallback_destination;
+        } else {
+          target_2 = path->nodes[next->node_indices[direction]].position;
+          packet->flags |= 0x80000;
+        }
+        if (WithinConnection(system, &target_2, packet->path_info.path,
+                             connection, checks, packet->path_info.connection,
+                             packet->current_route, object->object_id, NULL,
+                             object->collision_radius, 0) != 0) {
+          packet->movement_destination = target_2;
+          packet->movement_stopping_distance = 0.0f;
+          return;
+        }
+        if (CalculateIntersection(system, packet, object, connection, next) !=
+            0) {
+          use_left = 0;
+
+          if ((packet->flags & 0x40) != 0) {
+            NuVecSub(&delta, &packet->left_diversion, &object->position);
+            angle = NuAtan2D(delta.x, delta.z);
+            NuVecSub(&delta, &target_2, &object->position);
+            angle_2 = NuAtan2D(delta.x, delta.z);
+            if (NuAngSub(angle_2, angle) < 0) {
+              target_2 = packet->left_diversion;
+              packet->flags |= 0x80000;
+              use_left = 1;
+            }
+          }
+          if (!use_left && (packet->flags & 0x20) != 0) {
+            NuVecSub(&delta, &packet->right_diversion, &object->position);
+            angle = NuAtan2D(delta.x, delta.z);
+            NuVecSub(&delta, &target_2, &object->position);
+            angle_2 = NuAtan2D(delta.x, delta.z);
+            if (NuAngSub(angle_2, angle) > 0) {
+              target_2 = packet->right_diversion;
+              packet->flags |= 0x80000;
+            }
+          }
+        } else {
+          target_2 = path->nodes[next->node_indices[direction]].position;
+        }
+        packet->movement_stopping_distance = 0.0f;
+        packet->movement_destination = target_2;
+        return;
+      }
+    }
+    packet->movement_destination =
+        path->nodes[packet->path_info.connection
+                        ->node_indices[packet->path_info.direction == 0]]
+            .position;
+    packet->movement_stopping_distance = 0.0f;
+
+    if (NuVecDistSqr(&packet->movement_destination, &object->position, &delta) <
+        1.0f) {
+      packet->movement_destination = object->position;
+    }
+    packet->flags |= 0x400000;
   }
 }
 

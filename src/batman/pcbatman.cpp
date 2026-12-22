@@ -578,7 +578,7 @@ void FUN_006f5b20(i32 a, i32 b, void *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 
-// STUB: LEGOBATMAN 0x00404f30
+// FUNCTION: LEGOBATMAN 0x00404f30
 void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
                                      f32 brightness, f32 alpha,
                                      f32 deadzone_value) {
@@ -600,14 +600,14 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
   FUN_006f5b20(14, 5, material);
   colour = ScaleAlpha(opacity, (a << 24) | 0xc8c8c8);
   NuPrim2DAddCLR(colour);
-  NuPrim2DAddXYZ(x, y, z);
+  NuPrim2DAddXYZ(x - width, y, z);
   NuPrim2DAddCLR(colour);
-  NuPrim2DAddXYZ(x, y, z);
+  NuPrim2DAddXYZ(x + width, y, z);
   u32 major = ScaleAlpha(opacity, (a << 24) | 0xffc864);
   u32 minor = ScaleAlpha(opacity, (a << 24) | 0xff9678);
-  f32 tall = (f32)(height * 0.800000011920929);
+  height = (f32)(height * 0.800000011920929);
   for (i32 i = 0; i < 20; ++i) {
-    f32 tick = tall;
+    f32 tick = height;
     colour = major;
     if (i & 3) {
       tick = half_height;
@@ -624,17 +624,17 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
     offset += step;
   }
   NuPrimFlushCount();
-  f32 radius = (f32)(width * deadzone_value / 100.0);
+  offset = (f32)(width * deadzone_value / 100.0);
   colour = ScaleColour(brightness, opacity, 0x400000c8);
   FUN_006f5b20(13, 5, material);
   NuPrim2DAddCLR(colour);
-  NuPrim2DAddXYZ(x - radius, y - half_height, z);
+  NuPrim2DAddXYZ(x - offset, y - half_height, z);
   NuPrim2DAddCLR(colour);
-  NuPrim2DAddXYZ(x - radius, y + half_height, z);
+  NuPrim2DAddXYZ(x - offset, y + half_height, z);
   NuPrim2DAddCLR(colour);
-  NuPrim2DAddXYZ(x + radius, y - half_height, z);
+  NuPrim2DAddXYZ(x + offset, y - half_height, z);
   NuPrim2DAddCLR(colour);
-  NuPrim2DAddXYZ(x + radius, y + half_height, z);
+  NuPrim2DAddXYZ(x + offset, y + half_height, z);
   NuPrimFlushCount();
 }
 

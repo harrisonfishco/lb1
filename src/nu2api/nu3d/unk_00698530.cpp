@@ -536,12 +536,12 @@ void Unk699740Interp::printAttributes(Unk699740Out *out) {
   out->FUN_00699f20("};\r\n");
 }
 
-// STUB: LEGOBATMAN 0x006990b0
+// FUNCTION: LEGOBATMAN 0x006990b0
 void Unk699740Interp::printVaryings(Unk699740Out *out) {
   i32 i;
   i32 colors;
   i32 allocated;
-  colors = allocated = 0;
+  allocated = colors = 0;
   bool overflow = false;
   i32 used[16] = {0};
   const char *names[16] = {
@@ -589,15 +589,16 @@ void Unk699740Interp::printVaryings(Unk699740Out *out) {
         out->FUN_00699f50(colors++);
         out->FUN_00699f20(g_str0086fbc8);
         addSymbol(v->text, v->text, false);
+        ++allocated;
         break;
       }
     case 13: {
       i32 slot = -1;
       for (i32 j = 0; j < texcoord_count; ++j) {
         if (used[j] == 0) {
-          slot = j;
           used[j] += g_unk0086f9d0[v->index];
           ++allocated;
+          slot = j;
           break;
         }
       }
@@ -621,6 +622,7 @@ void Unk699740Interp::printVaryings(Unk699740Out *out) {
       out->FUN_00699f20(v->text);
       out->FUN_00699f20(": POSITION;\r\n");
       addSymbol(v->text, v->text, false);
+      ++allocated;
       break;
     case 3:
       out->FUN_00699f20("\t#define ");
@@ -632,6 +634,7 @@ void Unk699740Interp::printVaryings(Unk699740Out *out) {
       out->FUN_00699f20(v->text);
       out->FUN_00699f20(": POSITION1;\r\n");
       addSymbol(v->text, v->text, false);
+      ++allocated;
       break;
     case 4:
       out->FUN_00699f20("\t#define ");

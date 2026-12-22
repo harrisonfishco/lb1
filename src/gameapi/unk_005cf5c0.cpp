@@ -58,17 +58,6 @@ static void Unk005cf690(char *obj) {
   }
 }
 
-// Keeps Unk005cf690 alive and static until its callers (0x5d0fb4, 0x5d184f)
-// are in this file.
-void Unk_InlineUser_005cf690(char *a, char *b, i32 c) {
-  if (c) {
-    Unk005cf690(a);
-  }
-  if (c > 1) {
-    Unk005cf690(b);
-  }
-}
-
 struct Unk5cf760Obj;
 void FUN_00645490(Unk5cf760Obj *o);
 void PlayJumpSfx(void *object_, i32 type);
@@ -227,46 +216,164 @@ struct Unk5cfc30Obj {
 
 extern i32 (*g_unk00abe2e4)(Unk5cfc30Obj *);
 
+struct CharacterConfig {
+  char pad0[0xc0];
+  f32 jump_speed; // 0xc0
+  char padc4[4];
+  f32 jump_height;       // 0xc8
+  f32 second_jump_speed; // 0xcc
+  char padd0[4];
+  f32 second_jump_height; // 0xd4
+  char padd8[4];
+  f32 jump_hold_duration; // 0xdc
+  char pade0[0x13c - 0xe0];
+  u32 flags_13c;
+  char pad140[4];
+  u32 flags_144;
+  u32 flags_148;
+  char pad14c[0x22b - 0x14c];
+  u8 hover_fall_mode; // 0x22b
+};
+
+struct CharacterData {
+  char pad0[4];
+  u32 model_flags; // 0x4
+  char pad8[0x24 - 8];
+  CharacterConfig *config; // 0x24
+};
+
+struct JumpPad {
+  void *bound_pad; // 0x0
+  char pad4[4];
+  u32 pressed; // 0x8
+  char padc[0x28 - 0xc];
+  f32 input_magnitude; // 0x28
+};
+
+struct JumpVehicle {
+  char pad0[0x14];
+  u8 flags_14;
+};
+
 struct GameObject_s {
   char pad0[8];
-  char anim_packet[0x54 - 8];
-  char *character_data;
+  char anim_packet[0x50 - 8];
+  Unk005cfd70Res *character_model; // 0x50
+  CharacterData *character_data;   // 0x54
   u16 facing_angle;
   u16 movement_facing_angle;
   V3_5cfa30 position;
-  char pad68[0xa8 - 0x68];
+  V3_5cfa30 velocity; // 0x68
+  char pad74[0x80 - 0x74];
+  V3_5cfa30 collision_position; // 0x80
+  V3_5cfa30 start_position;     // 0x8c
+  char pad98[0xa8 - 0x98];
   f32 origin_scale;
-  char padac[0x246 - 0xac];
+  char padac[0x17c - 0xac];
+  f32 collision_min_y; // 0x17c
+  char pad180[0x1e0 - 0x180];
+  f32 bounds_half_height; // 0x1e0
+  char pad1e4[0x1fc - 0x1e4];
+  u32 flags_1fc;
+  char pad200[0x220 - 0x200];
+  f32 water_height; // 0x220
+  char pad224[0x246 - 0x224];
   u16 movement_angle;
-  char pad248[0x418 - 0x248];
+  char pad248[0x24d - 0x248];
+  u8 ground_flags; // 0x24d
+  char pad24e;
+  i8 ground_layer; // 0x24f
+  char pad250;
+  i8 context_251;
+  u8 is_underwater; // 0x252
+  u8 b253;
+  char pad254[0x418 - 0x254];
   i32 path_target;
   char pad41c[0x480 - 0x41c];
   u32 ai_flags;
   char pad484[0x94c - 0x484];
   V3_5cfa30 external_force;
   V3_5cfa30 launch_origin;
-  char pad964[0x98c - 0x964];
+  char pad964[0x978 - 0x964];
+  f32 jump_press_timer; // 0x978
+  char pad97c[0x98c - 0x97c];
   f32 context_timer;
   char pad990[0x998 - 0x990];
   f32 context_duration;
-  char pad99c[0x9bc - 0x99c];
+  char pad99c[0x9a4 - 0x99c];
+  f32 jump_start_height; // 0x9a4
+  i32 targets_9a8[3];    // 0x9a8
+  char pad9b4[0x9bc - 0x9b4];
   V3_5cfa30 *big_jump_destination;
   char pad9c0[0x9d0 - 0x9c0];
   i16 context_animation;
-  char pad9d2[0x9d9 - 0x9d2];
+  char pad9d2[0x9d7 - 0x9d2];
+  u8 landing_followup; // 0x9d7
+  char pad9d8;
   u8 context_phase;
   u8 big_jump_animation;
   i8 character_context;
-  char pad9dc[0x9e4 - 0x9dc];
+  char pad9dc[0x9de - 0x9dc];
+  i8 b9de;
+  u8 action_movement_state; // 0x9df
+  u8 jump_sequence;         // 0x9e0
+  char pad9e1[0x9e4 - 0x9e1];
   u32 context_variant_flags;
-  char pad9e8[0x1410 - 0x9e8];
+  char pad9e8[0x9f8 - 0x9e8];
+  char mini_anim_packet[0x112c - 0x9f8]; // 0x9f8
+  JumpPad *pad;                          // 0x112c
+  char pad1130[0x1144 - 0x1130];
+  JumpVehicle *vehicle; // 0x1144
+  char pad1148[0x11b8 - 0x1148];
+  void *airborne_collision_target; // 0x11b8
+  char pad11bc[0x11c0 - 0x11bc];
+  f32 ground_contact_grace_timer; // 0x11c0
+  f32 jump_reentry_timer;         // 0x11c4
+  f32 airborne_input_timer;       // 0x11c8
+  char pad11cc[0x11d4 - 0x11cc];
+  f32 communicate_blend; // 0x11d4
+  char pad11d8[0x11e4 - 0x11d8];
+  f32 delayed_turn_timer; // 0x11e4
+  char pad11e8[0x1204 - 0x11e8];
+  f32 quick_shoot_timer; // 0x1204
+  char pad1208[0x1210 - 0x1208];
+  f32 jump_variant_timer; // 0x1210
+  f32 jump_chain_timer;   // 0x1214
+  char pad1218[0x123c - 0x1218];
+  f32 fall_animation_timer; // 0x123c
+  char pad1240[0x127c - 0x1240];
+  f32 f127c;
+  char pad1280[0x12f8 - 0x1280];
+  u16 current_input_angle; // 0x12f8
+  char pad12fa[0x130c - 0x12fa];
+  u32 flags_130c;
+  u32 flags_1310;
+  char pad1314[0x131c - 0x1314];
+  u8 jump_variant_state; // 0x131c
+  char pad131d[0x1324 - 0x131d];
+  u8 action_suppressed; // 0x1324
+  char pad1325[0x132a - 0x1325];
+  u8 slam_effect; // 0x132a
+  char pad132b[0x140c - 0x132b];
+  u32 flags_140c;
   u32 flags_1410;
-  char pad1414[0x1434 - 0x1414];
+  u32 flags_1414;
+  u32 flags_1418;
+  char pad141c[0x1434 - 0x141c];
   f32 big_jump_height;
   char pad1438[0x1524 - 0x1438];
   f32 character_bottom;
-  char pad1528[0x15b0 - 0x1528];
+  char pad1528[0x1570 - 0x1528];
+  f32 fall_acceleration_timer; // 0x1570
+  char pad1574[0x159c - 0x1574];
+  i16 terrain_contact_mask; // 0x159c
+  char pad159e[0x15b0 - 0x159e];
   i16 id;
+  char pad15b2[0x15c0 - 0x15b2];
+  u8 contact_count; // 0x15c0
+  char pad15c1[0x1640 - 0x15c1];
+  i16 jump_animation; // 0x1640
+  i16 land_animation; // 0x1642
 };
 void Player_ClearContext(GameObject_s *obj, i32 mode);
 void Player_ResetContexts(GameObject_s *obj);
@@ -282,7 +389,7 @@ i32 StartBigJump(GameObject_s *object, V3_5cfa30 *destination, i32 mode,
   if (g_unk009604a0 == -1) {
     return 0;
   }
-  if ((*(u32 *)(object->character_data + 4) & 0x200000) != 0) {
+  if ((object->character_data->model_flags & 0x200000) != 0) {
     return 0;
   }
   Player_ClearContext(object, 0);
@@ -784,11 +891,18 @@ void FUN_005d0400(char *obj) {
   }
 }
 
-struct ClimbEnt005d0ab0 {
+struct Unk005c2250TerLayer {
   u32 flags;
-  char pad[24];
+  u32 pad4[6];
 };
-extern ClimbEnt005d0ab0 ClimbTypes[];
+// GLOBAL: LEGOBATMAN 0x0096274c
+extern Unk005c2250TerLayer g_unk0096274c[];
+struct ClimbTypeEnt {
+  u32 flags;
+  char pad4[0x18];
+};
+// GLOBAL: LEGOBATMAN 0x009623cc
+extern ClimbTypeEnt ClimbTypes[];
 extern f32 g_unk00960bc8;
 extern f32 g_unk00960bcc;
 // GLOBAL: LEGOBATMAN 0x00961a40
@@ -970,6 +1084,880 @@ extern i16 (*g_unk00960bd8)(char *);
 extern void (*g_unk00abe2e0)(char *);
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
+struct SplashObjView;
+struct Unk0063a5a0View;
+struct Unk5a6520Obj;
+struct Unk5e7900Obj;
+struct Unk5f9090View;
+struct Unk00607140Obj;
+struct Unk659fb0Obj;
+struct APIDEBRISSYS_s;
+struct GAMEPAD_s;
+extern "C" int abs(int);
+i32 qrand(void);
+i32 RotDiff(u16 current, u16 target);
+i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
+                     i32 count, u16 z_rotation, u16 y_rotation);
+f32 AnimListFrame(void *model, i32 animation, i32 frame);
+i32 Unk_AnimState(Unk5e7900Obj *c, f32 *out);
+u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
+void StartQuickShoot(GameObject_s *o, i32 action);
+void UpdateLastSafePosition(GameObject_s *object);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+void FUN_005a0300(i32 sfx_id, char *obj, nuvec_s *position, i32 unused);
+u8 Unk5a6520_TestBits(Unk5a6520Obj *obj, u8 mask);
+void FUN_005a6750(char *t, char *o);
+void Unk_005d52f0(i32 id);
+void FUN_005f9090(Unk5f9090View *o, i32 flag);
+i32 Unk_00607140(Unk00607140Obj *obj, i32 flag);
+void FastWeaponOut(GameObject_s *object, i32 force_sound);
+void FastWeaponIn(GameObject_s *object, i32 force_sound);
+void FUN_0063a5a0(Unk0063a5a0View *o, u8 v);
+void FUN_0063a620(char *obj);
+void FUN_00659fb0(Unk659fb0Obj *obj);
+void FUN_00439bf0(SplashObjView *obj, nuvec_s *pos, i32 flag);
+// GLOBAL: LEGOBATMAN 0x0095f730
+extern u32 g_unk0095f730;
+// GLOBAL: LEGOBATMAN 0x00960488
+extern i32 g_unk00960488;
+// GLOBAL: LEGOBATMAN 0x00960498
+extern i32 g_unk00960498;
+// GLOBAL: LEGOBATMAN 0x009604a8
+extern i32 g_unk009604a8;
+// GLOBAL: LEGOBATMAN 0x009604ac
+extern i32 g_unk009604ac;
+// GLOBAL: LEGOBATMAN 0x009604d0
+extern i32 LEGOCONTEXT_WEAPONIN;
+// GLOBAL: LEGOBATMAN 0x009604d4
+extern i32 LEGOCONTEXT_WEAPONOUT;
+// GLOBAL: LEGOBATMAN 0x00960508
+extern i32 g_unk00960508;
+// GLOBAL: LEGOBATMAN 0x0096050c
+extern i32 g_unk0096050c;
+// GLOBAL: LEGOBATMAN 0x00960510
+extern i32 g_unk00960510;
+// GLOBAL: LEGOBATMAN 0x00960514
+extern i32 g_unk00960514;
+// GLOBAL: LEGOBATMAN 0x00960518
+extern i32 g_unk00960518;
+// GLOBAL: LEGOBATMAN 0x00960534
+extern i32 g_unk00960534;
+// GLOBAL: LEGOBATMAN 0x00960558
+extern i32 LEGOCONTEXT_TECHNO;
+// GLOBAL: LEGOBATMAN 0x00960bc4
+extern f32 g_unk00960bc4;
+// GLOBAL: LEGOBATMAN 0x00960e18
+extern i32 g_unk00960e18;
+// GLOBAL: LEGOBATMAN 0x00960e98
+extern i32 g_unk00960e98;
+// GLOBAL: LEGOBATMAN 0x009618bc
+extern i16 g_unk009618bc;
+// GLOBAL: LEGOBATMAN 0x009618c4
+extern i16 g_unk009618c4;
+// GLOBAL: LEGOBATMAN 0x0096194c
+extern i16 g_unk0096194c;
+// GLOBAL: LEGOBATMAN 0x00961950
+extern i16 g_unk00961950;
+// GLOBAL: LEGOBATMAN 0x009619b8
+extern i16 g_unk009619b8;
+// GLOBAL: LEGOBATMAN 0x009619c0
+extern i16 g_unk009619c0;
+// GLOBAL: LEGOBATMAN 0x009619c4
+extern i16 g_unk009619c4;
+// GLOBAL: LEGOBATMAN 0x009619c8
+extern i16 g_unk009619c8;
+// GLOBAL: LEGOBATMAN 0x009619cc
+extern i16 g_unk009619cc;
+// GLOBAL: LEGOBATMAN 0x009619d0
+extern i16 g_unk009619d0;
+// GLOBAL: LEGOBATMAN 0x009619d4
+extern i16 g_unk009619d4;
+// GLOBAL: LEGOBATMAN 0x009619d8
+extern i16 g_unk009619d8;
+// GLOBAL: LEGOBATMAN 0x009619dc
+extern i16 g_unk009619dc;
+// GLOBAL: LEGOBATMAN 0x00abe2c4
+extern f32 g_unk00abe2c4;
+// GLOBAL: LEGOBATMAN 0x00abe2c8
+extern i32 g_unk00abe2c8;
+// GLOBAL: LEGOBATMAN 0x00abe2d0
+extern i32 g_unk00abe2d0;
+// GLOBAL: LEGOBATMAN 0x00abe2d4
+extern i32 g_unk00abe2d4;
+// GLOBAL: LEGOBATMAN 0x00abe2d8
+extern i32 (*g_unk00abe2d8)(GameObject_s *);
+// GLOBAL: LEGOBATMAN 0x00abe2dc
+extern void (*g_unk00abe2dc)(GameObject_s *);
+// GLOBAL: LEGOBATMAN 0x00abe2e8
+extern i32 (*g_unk00abe2e8)(GameObject_s *, i32);
+// GLOBAL: LEGOBATMAN 0x00abe2ec
+extern i32 (*g_unk00abe2ec)(GameObject_s *);
+
+// from saga-pc legoapi/jumping.cpp JumpCode
+static inline bool ReachesSecondJumpHeight(GameObject_s *object) {
+  return g_unk00abe2d0 != 0 || object->velocity.y > 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x005d0dd0
+void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
+              u32 animation_set, i32 action_pressed, i32 action_held,
+              i32 hit_effect) {
+  WORLDINFO_s *world;
+  i32 player_flag;
+  i32 flip_kind;
+  i32 force_flip;
+  f32 frame;
+  if (FUN_005d0ab0((char *)object)) {
+    return;
+  }
+  if ((object->flags_1310 & 0x8000) != 0) {
+    return;
+  }
+  force_flip = -1;
+  world = WorldInfo_CurrentlyActive();
+  flip_kind = 0;
+  player_flag = (object->flags_1fc >> 7) & 1;
+  if (player_flag != 0 || (object->flags_140c & 0x1000) != 0) {
+    if (g_unk00961954 != -1 &&
+        object->character_model->list[g_unk00961954] != 0) {
+      flip_kind = 1;
+    } else if ((animation_set & 2) != 0 && g_unk0096194c != -1 &&
+               object->character_model->list[g_unk0096194c] != 0) {
+      flip_kind = 2;
+    }
+  }
+  if (object->jump_reentry_timer > 0.0f) {
+    object->jump_reentry_timer -= FRAMETIME;
+  }
+  if (object->jump_chain_timer > 0.0f) {
+    object->jump_chain_timer -= FRAMETIME;
+  }
+
+  if (object->character_context != -1 &&
+      (object->character_context == g_unk00960504 ||
+       object->character_context == g_unk00960508 ||
+       object->character_context == g_unk0096050c ||
+       object->character_context == g_unk00960510 ||
+       object->character_context == g_unk00960514 ||
+       object->character_context == g_unk00960518 ||
+       object->character_context == g_unk00960520)) {
+    if (object->f127c != 0.0f) {
+      object->character_context = -1;
+    }
+    if (object->character_context == g_unk00960514) {
+      if ((object->context_variant_flags & 0x40) == 0) {
+        frame = AnimListFrame(object->character_model,
+                              object->context_animation, 0);
+        if (frame > 0.0f) {
+          f32 *time =
+              AnimPlaying(object->anim_packet, object->context_animation, 1, 0);
+          if (time != 0 && *time >= frame) {
+            if ((object->character_data->model_flags & 8) != 0) {
+              FUN_0063a5a0((Unk0063a5a0View *)object, 1);
+            } else {
+              Unk005cf690((char *)object);
+            }
+          }
+        }
+      }
+    } else if (object->character_context == g_unk00960520 &&
+               object->context_phase == 0) {
+      if ((f32)Unk_AnimState((Unk5e7900Obj *)object, &frame) == 2.0f) {
+        object->context_phase = 1;
+      }
+    }
+    if (object->character_context == g_unk00960520 &&
+        object->context_phase == 1 && object->landing_followup == 1 &&
+        object->ground_flags != 0) {
+      goto jump_takeoff;
+    }
+    if (jump_pressed != 0 &&
+        (g_unk00960514 == -1 || object->character_context != g_unk00960514) &&
+        (g_unk00960518 == -1 || object->character_context != g_unk00960518) &&
+        (g_unk00960520 == -1 || object->character_context != g_unk00960520)) {
+      goto jump_takeoff;
+    }
+    if (((object->flags_1fc >> 7) & 1) != 0 &&
+        object->pad->input_magnitude > 0.0f &&
+        (object->flags_1310 & 0x4000) == 0 && object->landing_followup == 0 &&
+        g_unk00960520 != -1 && object->character_context == g_unk00960520 &&
+        object->context_phase == 1) {
+      object->character_context = -1;
+      return;
+    }
+    if (object->pad->input_magnitude > 0.0f &&
+        (object->flags_1310 & 0x4000) == 0 &&
+        (((object->flags_1fc >> 7) & 1) != 0 ||
+         object->character_context != g_unk00960504 ||
+         object->context_animation == -1 ||
+         (object->context_animation != g_unk009618d4 &&
+          object->context_animation != g_unk009618d8 &&
+          object->context_animation != g_unk009619a8 &&
+          object->context_animation != g_unk009619ac &&
+          object->context_animation != g_unk009619b0)) &&
+        (g_unk00960514 == -1 || object->character_context != g_unk00960514) &&
+        (g_unk00960518 == -1 || object->character_context != g_unk00960518) &&
+        (g_unk00960520 == -1 || object->character_context != g_unk00960520 ||
+         ((object->character_data->config->flags_144 & 0x80000000) != 0 &&
+          !(object->context_phase == 1 && object->landing_followup == 0)))) {
+      object->character_context = -1;
+      return;
+    }
+    if (object->character_context == g_unk00960520) {
+      if (jump_pressed != 0) {
+        object->landing_followup = 1;
+      } else if (action_pressed != 0 && g_unk009619d0 != -1 &&
+                 object->character_model->list[g_unk009619d0] != 0) {
+        object->landing_followup = 2;
+      }
+    }
+    object->context_timer -= FRAMETIME;
+    if (object->context_timer <= 0.0f) {
+      if (g_unk00abe2dc != 0) {
+        g_unk00abe2dc(object);
+      }
+      if (object->character_context == g_unk00960520) {
+        if (object->landing_followup == 2) {
+          object->action_suppressed = 0;
+          object->facing_angle = object->movement_facing_angle =
+              object->movement_angle =
+                  GamePad_InputAngle(object, (GAMEPAD_s *)object->pad);
+          StartQuickShoot(object, g_unk009619d0);
+          object->quick_shoot_timer = 0.1f;
+          return;
+        }
+        if (object->landing_followup == 1 && object->ground_flags != 0) {
+          goto jump_takeoff;
+        }
+        object->character_context = -1;
+        return;
+      }
+      if (g_unk00960514 != -1 && object->character_context == g_unk00960514 &&
+          (object->context_variant_flags & 0x40) == 0 &&
+          (object->character_data->model_flags & 8) != 0) {
+        FUN_0063a5a0((Unk0063a5a0View *)object, 1);
+      }
+      if ((object->character_context == g_unk00960514 ||
+           object->character_context == g_unk00960518) &&
+          action_held != 0) {
+        FUN_0063a620((char *)object);
+        return;
+      }
+      object->character_context = -1;
+    } else if (object->character_context == g_unk00960518) {
+      i32 count = ParticlesPerSecond(25.0f, FRAMETIME);
+      V3_5cfa30 start;
+      V3_5cfa30 end;
+      FUN_005cfc30((Unk5cfc30Obj *)object, &start, &end);
+      AddGameDebrisRot(*(APIDEBRISSYS_s **)((char *)world + 0x138), hit_effect,
+                       (nuvec_s *)&start, ParticlesPerSecond(20.0f, FRAMETIME),
+                       0, 0);
+      while (count > 0) {
+        const f32 t = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f));
+        V3_5cfa30 position;
+        position.x = (end.x - start.x) * t + start.x;
+        position.y = (end.y - start.y) * t + start.y;
+        position.z = (end.z - start.z) * t + start.z;
+        AddGameDebrisRot(*(APIDEBRISSYS_s **)((char *)world + 0x138),
+                         hit_effect, (nuvec_s *)&position, 1, 0, 0);
+        --count;
+      }
+    }
+  } else if (g_unk0096049c != -1 &&
+             object->character_context == g_unk0096049c) {
+    if ((object->context_variant_flags & 0x1000) != 0) {
+      object->flags_1310 |= 0x40000;
+    }
+    if (jump_pressed != 0) {
+      object->jump_press_timer = 0.25f;
+    } else if (object->jump_press_timer > 0.0f) {
+      object->jump_press_timer -= FRAMETIME;
+    }
+    if ((object->flags_130c & 0x400000) != 0 && jump_held == 0) {
+      object->flags_130c &= ~0x400000;
+    }
+    if (object->velocity.y < 0.0f) {
+      object->airborne_collision_target = 0;
+    }
+    if (object->action_movement_state == 5 && object->jump_variant_state == 2 &&
+        object->jump_variant_timer > 0.0f) {
+      object->jump_variant_timer -= FRAMETIME;
+      if (object->jump_variant_timer <= 0.0f) {
+        object->jump_variant_state = 3;
+      }
+    }
+    object->context_timer += FRAMETIME;
+    if (object->action_movement_state == 8 &&
+        (object->context_variant_flags & 0x8000) == 0 &&
+        object->character_model->list[object->context_animation] != 0 &&
+        object->context_timer >= object->context_duration &&
+        g_unk009619c8 != -1 &&
+        object->character_model->list[g_unk009619c8] != 0) {
+      object->context_variant_flags |= 0x8000;
+    }
+    if ((object->action_movement_state == 8 ||
+         object->action_movement_state == 2 ||
+         object->action_movement_state == 0) &&
+        object->context_timer >= 2.0f &&
+        object->position.y >= object->start_position.y &&
+        object->ground_flags == 0) {
+      object->character_context = -1;
+      object->jump_reentry_timer = 0.0f;
+      object->fall_animation_timer = 0.2f;
+      return;
+    }
+
+    if ((object->action_movement_state == 5 &&
+         ((object->ground_flags & 1) != 0 ||
+          (player_flag == 0 && object->contact_count != 0 &&
+           object->jump_variant_state == 3))) ||
+        (object->action_movement_state != 5 && object->ground_flags != 0 &&
+         object->context_timer >= (f64)0.1f) ||
+        ((object->action_movement_state == 4 ||
+          object->action_movement_state == 3) &&
+         object->context_timer >= 2.5f)) {
+      i32 restart_jump = 0;
+      i32 no_judder = 0;
+      i32 land_sfx;
+      if (player_flag != 0) {
+        object->flags_140c |= 0x8000;
+      }
+      if (jump_held != 0 && (object->flags_130c & 0x400000) == 0 &&
+          object->action_movement_state != 3 &&
+          object->action_movement_state != 4 &&
+          object->action_movement_state != 5 &&
+          object->action_movement_state != 8) {
+        if ((object->action_movement_state == 1 &&
+             object->pad->input_magnitude > 0.0f &&
+             (object->flags_130c & 0x800000) != 0 &&
+             abs(RotDiff(object->movement_facing_angle,
+                         object->current_input_angle)) > 0x6aaa) ||
+            (object->action_movement_state == 2 &&
+             object->pad->input_magnitude > 0.0f &&
+             (object->flags_130c & 0x800000) != 0 &&
+             abs(RotDiff(object->movement_facing_angle,
+                         object->current_input_angle)) < 0x1555)) {
+          force_flip = 1;
+        }
+        restart_jump = 1;
+      }
+      land_sfx = 0;
+      if (object->action_movement_state == 3) {
+        if (g_unk00960514 != -1 && g_unk009619b8 != -1 &&
+            object->character_model->list[g_unk009619b8] != 0) {
+          if ((object->character_data->config->flags_13c & 0x800000) != 0) {
+            GameCam_Judder(GameCam, 0.5f, 0, &object->collision_position);
+          }
+          NewRumble(object->pad->bound_pad, 0.3f, 0);
+          object->character_context = (i8)g_unk00960514;
+          object->context_animation = g_unk009619b8;
+          object->context_timer = AnimDuration(
+              object->id, object->context_animation, 0.0f, 0.0f, 1);
+          object->context_variant_flags &= ~0x40;
+          object->jump_reentry_timer = 0.0f;
+          if (!restart_jump) {
+            ResetAnimPacket(object->anim_packet, -1);
+          }
+          if ((object->character_data->config->flags_148 & 0x200) != 0 &&
+              (object->flags_1418 & 0x400000) == 0) {
+            if (object->ground_flags != 0) {
+              PlayLandSfx(object, 0, 0);
+            }
+            land_sfx = -1;
+          } else {
+            land_sfx = 1;
+          }
+          if ((object->character_data->model_flags & 8) == 0 &&
+              AnimListFrame(object->character_model, object->context_animation,
+                            0) == 0.0f) {
+            Unk005cf690((char *)object);
+          }
+          no_judder = 1;
+        } else {
+          if ((object->character_data->model_flags & 8) == 0) {
+            FUN_0063a750((char *)object, object->targets_9a8[0], g_unk00965608,
+                         g_unk00965608);
+          }
+          object->character_context = -1;
+          object->jump_reentry_timer = 0.2f;
+          if (object->action_movement_state == 5) {
+            object->jump_chain_timer = g_unk00abe2c4;
+          }
+        }
+      } else if (object->action_movement_state == 4 && g_unk00960518 != -1 &&
+                 g_unk009619c0 != -1 &&
+                 object->character_model->list[g_unk009619c0] != 0) {
+        GameCam_Judder(GameCam, 0.5f, 0, &object->collision_position);
+        NewRumble(object->pad->bound_pad, 0.75f, 0);
+        object->slam_effect = (u8)hit_effect;
+        if (g_unk00abe2e8 != 0) {
+          object->slam_effect = (u8)g_unk00abe2e8(object, hit_effect);
+        }
+        object->character_context = (i8)g_unk00960518;
+        object->context_animation = g_unk009619c0;
+        object->context_timer =
+            AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
+        if (object->context_timer <= 0.0f) {
+          object->context_timer = 0.75f;
+        }
+        object->jump_reentry_timer = 0.0f;
+        if (!restart_jump) {
+          ResetAnimPacket(object->anim_packet, -1);
+          ResetMiniAnimPacket(object->mini_anim_packet, -1);
+        }
+        land_sfx = 2;
+        no_judder = 1;
+      } else if (object->action_movement_state == 2 && g_unk00960510 != -1 &&
+                 g_unk009618cc != -1 &&
+                 object->character_model->list[g_unk009618cc] != 0) {
+        if ((object->context_variant_flags & 0x2000) == 0) {
+          object->movement_angle += 0x8000;
+          object->facing_angle += 0x8000;
+          object->movement_facing_angle += 0x8000;
+          if (!restart_jump) {
+            ResetAnimPacket(object->anim_packet, -1);
+          }
+        }
+        object->jump_reentry_timer = 0.0f;
+        if (object->pad->input_magnitude == 0.0f) {
+          object->character_context = (i8)g_unk00960510;
+          if ((object->context_variant_flags & 0x2000) != 0 &&
+              g_unk00961950 != -1 &&
+              object->character_model->list[g_unk00961950] != 0) {
+            object->context_animation = g_unk00961950;
+          } else {
+            object->context_animation = g_unk009618cc;
+          }
+          object->context_timer = AnimDuration(
+              object->id, object->context_animation, 0.0f, 0.0f, 1);
+        } else {
+          object->character_context = -1;
+        }
+      } else if (object->action_movement_state == 1 && g_unk0096050c != -1 &&
+                 g_unk00961950 != -1 &&
+                 object->character_model->list[g_unk00961950] != 0) {
+        object->jump_reentry_timer = 0.0f;
+        if (object->pad->input_magnitude == 0.0f) {
+          object->character_context = (i8)g_unk0096050c;
+          object->context_animation = g_unk00961950;
+          object->context_timer = AnimDuration(
+              object->id, object->context_animation, 0.0f, 0.0f, 1);
+          if (!restart_jump) {
+            ResetAnimPacket(object->anim_packet, -1);
+          }
+        } else {
+          object->character_context = -1;
+        }
+      } else if (object->action_movement_state == 8 && g_unk00960520 != -1 &&
+                 object->character_model->list[g_unk009619cc] != 0) {
+        NewRumble(object->pad->bound_pad, 0.4f, 0);
+        object->character_context = (i8)g_unk00960520;
+        object->context_phase = 0;
+        object->context_animation = g_unk009619cc;
+        object->context_timer =
+            AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 1);
+        object->context_variant_flags &= ~0x40;
+        object->jump_reentry_timer = 0.0f;
+        if (!restart_jump) {
+          ResetAnimPacket(object->anim_packet, -1);
+        }
+        land_sfx = 4;
+        object->landing_followup = 0;
+        if (jump_held != 0 && (object->flags_130c & 0x400000) == 0) {
+          object->landing_followup = 1;
+        } else if (action_held != 0 && g_unk009619d0 != -1 &&
+                   object->character_model->list[g_unk009619d0] != 0) {
+          object->landing_followup = 2;
+        }
+      } else if (object->action_movement_state == 0 &&
+                 object->jump_sequence > 1 && g_unk00960508 != -1 &&
+                 ((((object->context_variant_flags >> 14) & 1) == 0 &&
+                   g_unk009618c0 != -1 &&
+                   object->character_model->list[g_unk009618c0] != 0) ||
+                  (((object->context_variant_flags >> 14) & 1) != 0 &&
+                   ((g_unk009618c0 != -1 &&
+                     object->character_model->list[g_unk009618c0] != 0) ||
+                    (g_unk009618c4 != -1 &&
+                     object->character_model->list[g_unk009618c4] != 0))))) {
+        object->jump_reentry_timer = 0.0f;
+        if (object->pad->input_magnitude == 0.0f) {
+          if (object->fall_animation_timer >= (f64)0.2f &&
+              (object->context_variant_flags & 0x80000) == 0) {
+            FUN_005cfe60((char *)object, -1);
+            no_judder = 1;
+          } else {
+            object->character_context = (i8)g_unk00960508;
+            if (((object->context_variant_flags >> 14) & 1) != 0 &&
+                g_unk009618c4 != -1 &&
+                object->character_model->list[g_unk009618c4] != 0) {
+              object->context_animation = g_unk009618c4;
+            } else if (g_unk00ac757c != 0 && g_unk00ac757c((char *)object, 0) &&
+                       g_unk009619e0 != -1 &&
+                       object->character_model->list[g_unk009619e0] != 0) {
+              object->context_animation = g_unk009619e0;
+            } else {
+              object->context_animation = g_unk009618c0;
+            }
+            object->context_timer = AnimDuration(
+                object->id, object->context_animation, 0.0f, 0.0f, 1);
+            if (!restart_jump) {
+              ResetAnimPacket(object->anim_packet, -1);
+            }
+          }
+        } else {
+          object->character_context = -1;
+        }
+      } else if ((object->action_movement_state == 0 ||
+                  object->action_movement_state == 6 ||
+                  object->action_movement_state == 7 ||
+                  object->action_movement_state == 9) &&
+                 g_unk00960504 != -1 && object->land_animation != -1 &&
+                 object->character_model->list[object->land_animation] != 0 &&
+                 object->pad->input_magnitude == 0.0f) {
+        if (object->fall_animation_timer >= (f64)0.2f &&
+            (object->context_variant_flags & 0x80000) == 0) {
+          FUN_005cfe60((char *)object, -1);
+          no_judder = 1;
+        } else {
+          object->character_context = (i8)g_unk00960504;
+          if (g_unk00ac757c != 0 && g_unk00ac757c((char *)object, 0) &&
+              g_unk009619dc != -1 &&
+              object->character_model->list[g_unk009619dc] != 0) {
+            object->context_animation = g_unk009619dc;
+          } else {
+            object->context_animation = object->land_animation;
+          }
+          object->context_timer = AnimDuration(
+              object->id, object->context_animation, 0.0f, 0.0f, 1);
+          if (object->jump_sequence > 1) {
+            object->jump_reentry_timer = 0.0f;
+          } else {
+            object->jump_reentry_timer = 0.2f;
+          }
+          if (!restart_jump) {
+            ResetAnimPacket(object->anim_packet, -1);
+          }
+        }
+      } else {
+        object->character_context = -1;
+        object->jump_reentry_timer = 0.2f;
+        if (object->action_movement_state == 5) {
+          object->jump_chain_timer = g_unk00abe2c4;
+        }
+      }
+      PlayLandSfx(object, land_sfx, 0);
+      if (!no_judder &&
+          (object->character_data->config->flags_13c & 0x800000) != 0) {
+        GameCam_Judder(0, 0.25f, 0, 0);
+        NewRumble(object->pad->bound_pad, 0.3f, 0);
+      }
+      if (restart_jump) {
+        UpdateLastSafePosition(object);
+        goto jump_takeoff;
+      }
+      return;
+    }
+    if (((action_pressed != 0 &&
+          ((object->character_data->config->flags_148 >> 9) & 1) == 0) ||
+         ((object->pad->pressed & g_unk0095f730) != 0 &&
+          ((object->character_data->config->flags_148 >> 9) & 1) != 0 &&
+          (object->flags_1418 & 0x400000) == 0)) &&
+        object->velocity.y > -1.25f && (object->flags_1418 & 0x20000) == 0 &&
+        (object->context_variant_flags & 0x40000) == 0 &&
+        ((((object->character_data->config->flags_148 >> 9) & 1) != 0 &&
+          (object->flags_1418 & 0x400000) == 0) ||
+         object->character_data->config->hover_fall_mode != 0 ||
+         (object->character_data->model_flags & 8) != 0) &&
+        object->action_movement_state == 0 &&
+        (object->context_variant_flags & 0x8000) == 0 &&
+        object->jump_sequence < 2 && g_unk009619b4 != -1 &&
+        object->character_model->list[g_unk009619b4] != 0) {
+      object->targets_9a8[0] = 0;
+      object->targets_9a8[1] = 0;
+      object->targets_9a8[2] = 0;
+      if ((object->character_data->model_flags & 8) != 0) {
+        FUN_005d0bf0((char *)object, 0.0f, object->bounds_half_height);
+      } else {
+        FUN_005d0bf0((char *)object, 0.0f,
+                     object->velocity.y > 0.0f
+                         ? object->character_data->config->second_jump_height
+                         : 0.0f);
+      }
+      return;
+    }
+    if (g_unk00abe2d4 != 0 && (animation_set & 0x10) != 0 &&
+        action_pressed != 0 && object->velocity.y > -1.25f &&
+        (object->context_variant_flags & 0x48000) == 0 &&
+        (object->flags_1418 & 0x20000) == 0 &&
+        ((object->action_movement_state == 0 &&
+          (object->jump_sequence == 2 ||
+           (object->character_data->config->flags_148 & 0x40000) != 0)) ||
+         object->action_movement_state == 1 ||
+         object->action_movement_state == 2) &&
+        g_unk009619bc != -1 &&
+        object->character_model->list[g_unk009619bc] != 0) {
+      if (FUN_005d02a0((char *)object, g_unk00960bdc) != 0) {
+        FUN_005a0300(0, (char *)object, 0, 0);
+        if (object->action_movement_state == 1 ||
+            object->action_movement_state == 2) {
+          ResetAnimPacket(object->anim_packet, -1);
+          if (object->action_movement_state == 2 &&
+              (object->context_variant_flags & 0x2000) == 0) {
+            object->movement_angle += 0x8000;
+            object->facing_angle += 0x8000;
+            object->movement_facing_angle += 0x8000;
+          }
+        }
+        return;
+      }
+    }
+    if (jump_pressed != 0 && (animation_set & 8) != 0 &&
+        (object->context_variant_flags & 0x40000) == 0 &&
+        (object->flags_1418 & 0x20000) == 0 &&
+        object->action_movement_state == 0 && object->jump_sequence < 2 &&
+        object->velocity.y > -1.25f) {
+      if (g_unk00960488 != -1 && object->character_context == g_unk00960488) {
+        return;
+      }
+      if ((object->character_data->config->flags_144 & 0x2000000) != 0) {
+        object->jump_variant_timer = 0.0f;
+        object->character_context = -1;
+        object->jump_variant_state = 1;
+        FastWeaponOut(object, 1);
+        return;
+      }
+      if ((animation_set & 0x110) == 0 &&
+          (object->character_data->config->flags_13c & 0x40400000) == 0) {
+        return;
+      }
+      if ((animation_set & 0x100) != 0) {
+        FUN_005cf890((char *)object, g_unk00960bc4, 1);
+        if ((object->flags_1fc & 0x80) != 0) {
+          Unk_005d52f0(g_unk00960e18);
+        }
+      } else if ((animation_set & 0x200) != 0) {
+        FUN_005cf890((char *)object,
+                     object->character_data->config->jump_height, 0);
+      } else if (ReachesSecondJumpHeight(object)) {
+        FUN_005cf890((char *)object,
+                     object->character_data->config->second_jump_height, 0);
+      } else {
+        object->velocity.y = 0.0f;
+      }
+      if (g_unk00abe2ec != 0 && g_unk00abe2ec(object) &&
+          FUN_005d0350((char *)object)) {
+        return;
+      }
+      object->jump_sequence++;
+      object->context_variant_flags |= 0x4000;
+      if ((animation_set & 0x110) != 0 ||
+          (object->character_data->config->flags_13c & 0x400000) != 0) {
+        object->action_movement_state = 0;
+        if (g_unk009618bc != -1 &&
+            object->character_model->list[g_unk009618bc] != 0) {
+          object->context_animation = g_unk009618bc;
+        } else if (g_unk00ac757c != 0 && g_unk00ac757c((char *)object, 0) &&
+                   g_unk009619d8 != -1 &&
+                   object->character_model->list[g_unk009619d8] != 0) {
+          object->context_animation = g_unk009619d8;
+        } else if (g_unk009618b8 != -1 &&
+                   object->character_model->list[g_unk009618b8] != 0) {
+          object->context_animation = g_unk009618b8;
+        } else {
+          object->context_animation = object->jump_animation;
+        }
+        Unk_005d52f0(g_unk00960e98);
+      } else if ((object->character_data->config->flags_13c & 0x40000000) !=
+                     0 &&
+                 (object->flags_1418 & 0x20000) == 0) {
+        object->action_movement_state = 8;
+        if (g_unk009619c4 != -1 &&
+            object->character_model->list[g_unk009619c4] != 0) {
+          object->context_animation = g_unk009619c4;
+          object->context_duration = AnimDuration(
+              object->id, object->context_animation, 0.0f, 0.0f, 1);
+        } else {
+          object->context_duration = 0.5f;
+        }
+        object->context_variant_flags &= ~0x8000;
+      }
+      object->context_timer = 0.0f;
+      object->flags_130c |= 0x400000;
+      PlayJumpSfx(object, 1);
+      if ((animation_set & 0x10) == 0) {
+        object->context_variant_flags |= 0x1000;
+      }
+    }
+  } else if ((animation_set & 0x80) == 0 && g_unk0096049c != -1 &&
+             object->f127c == 0.0f && object->fall_acceleration_timer <= 0.0f &&
+             (jump_pressed != 0 ||
+              ((object->flags_140c & 0x1000) != 0 && flip_kind != 0)) &&
+             (object->ground_flags != 0 ||
+              object->ground_contact_grace_timer > 0.0f) &&
+             ((CInfo[object->character_context].flags & 0x1000) != 0 ||
+              (LEGOCONTEXT_TECHNO != -1 &&
+               object->character_context == LEGOCONTEXT_TECHNO &&
+               Unk5a6520_TestBits((Unk5a6520Obj *)object->big_jump_destination,
+                                  8)) ||
+              (((object->flags_1fc >> 7) & 1) != 0 && g_unk009604ac != -1 &&
+               object->character_context == g_unk009604ac &&
+               object->b9de == -1) ||
+              (((object->flags_1fc >> 7) & 1) != 0 && g_unk00960534 != -1 &&
+               object->character_context == g_unk00960534 &&
+               Unk_00607140((Unk00607140Obj *)object, 0)) ||
+              ((object->flags_1fc & 0x80) != 0 && g_unk009604a8 != -1 &&
+               object->character_context == g_unk009604a8 &&
+               (g_unk009618c8 == -1 ||
+                object->character_model->list[g_unk009618c8] == 0))) &&
+             ((animation_set & 4) == 0 ||
+              (!(object->jump_chain_timer > 0.0f) &&
+               (object->is_underwater == 0 ||
+                object->communicate_blend == 0.0f)))) {
+  jump_takeoff:
+    if ((object->character_data->config->flags_144 & 0x2000) != 0) {
+      return;
+    }
+    if (g_unk00abe2d8 != 0 && g_unk00abe2d8(object)) {
+      return;
+    }
+    if (LEGOCONTEXT_TECHNO != -1 &&
+        object->character_context == LEGOCONTEXT_TECHNO) {
+      GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+      if (object->big_jump_destination != 0) {
+        FUN_005a6750((char *)object->big_jump_destination, 0);
+      }
+    }
+    FUN_00659fb0((Unk659fb0Obj *)object);
+    if ((object->context_251 == 5 || object->context_251 == 4) &&
+        object->vehicle != 0 && (object->vehicle->flags_14 & 0x40) != 0 &&
+        object->character_context == g_unk00960498) {
+      return;
+    }
+    if (g_unk00abe2c8 != 0 && (object->flags_1fc & 0x80) != 0) {
+      Unk_005d52f0(g_unk00960e18);
+    }
+    if (LEGOCONTEXT_WEAPONOUT != -1 &&
+        object->character_context == LEGOCONTEXT_WEAPONOUT) {
+      FastWeaponOut(object, 0);
+    } else if (LEGOCONTEXT_WEAPONIN != -1 &&
+               object->character_context == LEGOCONTEXT_WEAPONIN) {
+      FastWeaponIn(object, 0);
+    }
+    if (object->ground_flags != 0) {
+      object->flags_1414 |= 0x80000000;
+    }
+    if (object->jump_reentry_timer <= 0.0f) {
+      object->jump_sequence = 0;
+    }
+    if (flip_kind == 0 ||
+        (!(object->delayed_turn_timer > 0.0f) && force_flip != 1 &&
+         (object->flags_140c & 0x1000) == 0)) {
+      if ((animation_set & 4) != 0) {
+        object->action_movement_state = 5;
+      } else {
+        object->action_movement_state = 0;
+      }
+      if (g_unk00ac757c != 0 && g_unk00ac757c((char *)object, 0) &&
+          g_unk009619d4 != -1 &&
+          object->character_model->list[g_unk009619d4] != 0) {
+        object->context_animation = g_unk009619d4;
+      } else {
+        object->context_animation = object->jump_animation;
+      }
+      object->jump_start_height = object->collision_min_y;
+      if ((animation_set & 1) == 0) {
+        object->jump_sequence = 0;
+      }
+      object->jump_sequence++;
+      if (object->jump_sequence > 1) {
+        if (g_unk00ac757c != 0 && g_unk00ac757c((char *)object, 0) &&
+            g_unk009619d8 != -1 &&
+            object->character_model->list[g_unk009619d8] != 0) {
+          object->context_animation = g_unk009619d8;
+        } else if (g_unk009618b8 != -1 &&
+                   object->character_model->list[g_unk009618b8] != 0) {
+          object->context_animation = g_unk009618b8;
+        } else {
+          object->context_animation = object->jump_animation;
+        }
+        object->velocity.y = object->character_data->config->second_jump_speed;
+        ResetAnimPacket(object->anim_packet, object->context_animation);
+        object->context_variant_flags &= ~0x4000;
+        if ((animation_set & 0x100) != 0) {
+          FUN_005cf890((char *)object, g_unk00960bc4, 1);
+          if ((object->flags_1fc & 0x80) != 0) {
+            Unk_005d52f0(g_unk00960e18);
+          }
+        }
+      } else {
+        if ((animation_set & 0x40) != 0 &&
+            (object->context_animation == -1 ||
+             object->character_model->list[object->context_animation] == 0)) {
+          object->context_animation = g_unk009618d0;
+        }
+        if (object->action_movement_state != 5) {
+          ResetAnimPacket(object->anim_packet, object->context_animation);
+        }
+        if ((object->flags_1418 & 0x20000) != 0) {
+          object->velocity.y = 0.85f;
+        } else {
+          object->velocity.y = object->character_data->config->jump_speed;
+          if ((animation_set & 0x101) == 0x100) {
+            FUN_005cf890((char *)object, g_unk00960bc4, 1);
+            if ((object->flags_1fc & 0x80) != 0) {
+              Unk_005d52f0(g_unk00960e18);
+            }
+          }
+        }
+      }
+    } else {
+      if (flip_kind == 1 && FUN_005d0080((char *)object)) {
+        return;
+      }
+      object->action_movement_state = 1;
+      object->context_animation = g_unk0096194c;
+      ResetAnimPacket(object->anim_packet, object->context_animation);
+      object->velocity.y = object->character_data->config->second_jump_speed;
+    }
+    object->character_context = (i8)g_unk0096049c;
+    object->context_timer = 0.0f;
+    object->context_variant_flags &= ~0x11000;
+    if (object->action_movement_state == 1 && g_unk0096194c != -1 &&
+        object->character_model->list[g_unk0096194c] != 0) {
+      object->context_animation = g_unk0096194c;
+    }
+    object->flags_130c |= 0x400000;
+    object->ground_flags = 0;
+    object->terrain_contact_mask = 0;
+    object->delayed_turn_timer = 0.0f;
+    object->context_variant_flags &= ~0xc0000;
+    if ((animation_set & 4) != 0) {
+      object->jump_variant_timer =
+          object->character_data->config->jump_hold_duration;
+      if ((object->flags_1fc & 0x80) == 0) {
+        object->jump_variant_timer = object->jump_variant_timer * 1.5f;
+      }
+      object->jump_variant_state = 1;
+    }
+    object->airborne_input_timer = 0.0f;
+    object->airborne_collision_target = 0;
+    object->context_variant_flags &= ~0x8000;
+    PlayJumpSfx(object, object->jump_sequence > 1);
+    object->jump_press_timer = 0.0f;
+    object->flags_1310 &= ~0x800000;
+    if (object->ground_layer >= 0 && object->ground_layer < 0x11 &&
+        (g_unk0096274c[object->ground_layer].flags & 8) != 0 &&
+        object->collision_min_y < object->water_height && object->b253 != 0) {
+      FUN_00439bf0((SplashObjView *)object,
+                   (nuvec_s *)&object->collision_position, 1);
+    } else if (object->ground_layer == 6 &&
+               (object->flags_1418 & 0x10000000) != 0 &&
+               (object->character_data->config->flags_13c & 0x4000000) != 0) {
+      FUN_005f9090((Unk5f9090View *)object, 1);
+    }
+  }
+}
 
 // from saga-pc legoapi/jumping.cpp BigJumpCode
 // FUNCTION: LEGOBATMAN 0x005d2c50

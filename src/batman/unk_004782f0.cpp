@@ -1704,15 +1704,15 @@ extern i32 GOLDBRICKPOINTS;
 void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
                   u32 colour, f32 animation, f32 animation_duration);
 
-// STUB: LEGOBATMAN 0x0047d990
+// FUNCTION: LEGOBATMAN 0x0047d990
 void FUN_0047d990(Unk47e300State *stage, Unk47d990Packet *packet, i32 current) {
   if (current == 0 || stage->state <= 0) {
     return;
   }
   f32 brick_scale = 0.0f;
   f32 count_scale = 0.0f;
-  f32 count_alpha = 0.0f;
   f32 title_scale = 0.0f;
+  f32 count_alpha = 0.0f;
   f32 title_alpha = 0.0f;
   i32 count_angle = 0;
   i32 title_angle = 0;
@@ -1782,10 +1782,11 @@ void FUN_0047d990(Unk47e300State *stage, Unk47d990Packet *packet, i32 current) {
     title_angle = 0;
     count_alpha = 1.0f;
     count_scale = 1.0f;
-    brick_scale = 1.0f;
     if (stage->time < 0.5f) {
       brick_scale =
           NuSinApprox((i32)(stage->time / 0.5f * 32768.0)) * 0.25 + 1.0;
+    } else {
+      brick_scale = 1.0f;
     }
     break;
   case 8:
@@ -1795,10 +1796,11 @@ void FUN_0047d990(Unk47e300State *stage, Unk47d990Packet *packet, i32 current) {
                       1.0) *
                          0.5);
     title_angle = (u16) * (i32 *)&g_unk009c61fc;
-    title_alpha = count_alpha;
     count_angle = (u16) - *(i32 *)&g_unk009c61fc;
-    title_scale = title_alpha;
-    brick_scale = title_scale;
+    title_alpha = count_alpha;
+    count_scale = count_alpha;
+    title_scale = count_alpha;
+    brick_scale = count_alpha;
     break;
   }
   i32 displayed = packet->displayed;
@@ -1825,9 +1827,10 @@ void FUN_0047d990(Unk47e300State *stage, Unk47d990Packet *packet, i32 current) {
                  ((u32)(count_alpha * 255.0) << 24) | 0xc8ff, 0.0f, 0.0f);
   }
   if (g_unk009c59cc[0x7bd6] > 0x3c) {
+    static const f32 phase = 1.0f;
     FUN_00635e30(*packet->total,
                  (g_unk00943808 - g_unk0094380c) * title_alpha + g_unk0094380c,
-                 g_unk009cca78, 1, 1.0f, 0xff, 0xbf, 0);
+                 g_unk009cca78, 1, phase, 0xff, 0xbf, 0);
   }
 }
 

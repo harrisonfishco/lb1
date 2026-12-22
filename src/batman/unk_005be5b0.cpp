@@ -489,6 +489,447 @@ void GameObjectOrigin(GameObject_s *object) {
   }
 }
 
+struct RotationGameCharacter {
+  u8 pad0[0x20];
+  f32 min_x; // 0x20
+  f32 min_z; // 0x24
+  f32 max_x; // 0x28
+  f32 max_z; // 0x2c
+  u8 pad30[0xbc - 0x30];
+  f32 hover_height; // 0xbc
+  u8 padc0[0x13c - 0xc0];
+  union {
+    u32 flags13c; // 0x13c
+    struct {
+      u32 pad13c_0 : 21;
+      u32 four_point_suspension : 1; // 0x200000
+    };
+  };
+  u8 pad140[0x14c - 0x140];
+  u32 flags14c; // 0x14c
+};
+
+struct RotationCharacterData {
+  i32 name_id;
+  u32 model_flags; // 0x04
+  u8 pad8[0x24 - 8];
+  RotationGameCharacter *game_character; // 0x24
+};
+
+struct RotationTechno {
+  u8 pad0[0x5e];
+  u8 b5e; // 0x5e
+};
+
+struct RotationSuspension {
+  f32 height;
+  f32 velocity;
+};
+
+// GameObject_s with the fields only GameObjectRotation uses (saga names).
+struct RotationObject {
+  u8 pad0[0x54];
+  RotationCharacterData *character_data; // 0x54
+  u8 pad58[0x5c - 0x58];
+  nuvec_s position; // 0x5c
+  u8 pad68[0x80 - 0x68];
+  nuvec_s collision_position; // 0x80
+  nuvec_s start_position;     // 0x8c
+  u8 pad98[0xa8 - 0x98];
+  f32 scale; // 0xa8
+  u8 padac[0x178 - 0xac];
+  nuvec_s collision_min; // 0x178
+  u8 pad184[0x1dc - 0x184];
+  f32 bounds_radius;      // 0x1dc
+  f32 bounds_half_height; // 0x1e0
+  u8 pad1e4[0x1fc - 0x1e4];
+  u8 flags_1fc; // 0x1fc
+  u8 pad1fd[0x21c - 0x1fd];
+  f32 floor_height; // 0x21c
+  u8 pad220[0x244 - 0x220];
+  u16 pitch_angle;    // 0x244
+  u16 movement_angle; // 0x246
+  u16 roll_angle;     // 0x248
+  u8 pad24a[0x24c - 0x24a];
+  i8 player_index; // 0x24c
+  i8 ground_flags; // 0x24d
+  u8 pad24e[0x24f - 0x24e];
+  i8 ground_layer; // 0x24f
+  u8 pad250[0x251 - 0x250];
+  i8 surface; // 0x251
+  u8 pad252[0x92c - 0x252];
+  RotationSuspension suspension[4]; // 0x92c
+  u8 pad94c[0x9bc - 0x94c];
+  RotationTechno *techno; // 0x9bc
+  u8 pad9c0[0x9c8 - 0x9c0];
+  u16 saved_pitch; // 0x9c8
+  u8 pad9ca[0x9cc - 0x9ca];
+  u16 saved_roll; // 0x9cc
+  u8 pad9ce[0x9d0 - 0x9ce];
+  i16 context_animation; // 0x9d0
+  u8 pad9d2[0x9d9 - 0x9d2];
+  u8 context_phase; // 0x9d9
+  u8 pad9da[0x9db - 0x9da];
+  i8 character_context; // 0x9db
+  u8 pad9dc[0x9e4 - 0x9dc];
+  u32 flags_9e4; // 0x9e4
+  u8 pad9e8[0x1120 - 0x9e8];
+  nuvec_s suspension_normal; // 0x1120
+  u8 pad112c[0x144c - 0x112c];
+  nuvec_s surface_normal; // 0x144c
+  u8 pad1458[0x1524 - 0x1458];
+  f32 bottom; // 0x1524
+  u8 pad1528[0x159e - 0x1528];
+  u16 shadow_pitch;      // 0x159e
+  u16 shadow_roll;       // 0x15a0
+  u16 surface_pitch;     // 0x15a2
+  u16 surface_roll;      // 0x15a4
+  u16 tilt_target_pitch; // 0x15a6
+  u16 tilt_target_roll;  // 0x15a8
+  u8 pad15aa[0x15c2 - 0x15aa];
+  u8 movement_mode; // 0x15c2
+};
+
+struct Unk631040Obj;
+void Unk631040(Unk631040Obj *obj, f32 *m, nuvec_s *out);
+f32 FUN_004b8940(void *obj, f32 *out);
+void FUN_005adf10(char *obj, f32 *out);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+i32 RotDiff(u16 current, u16 target);
+u16 SeekRot(u16 current, u16 target, f32 rate);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 VehicleArea;
+// GLOBAL: LEGOBATMAN 0x00aca580
+extern i32 g_unk00aca580;
+// GLOBAL: LEGOBATMAN 0x00aca588
+extern i32 g_unk00aca588;
+// GLOBAL: LEGOBATMAN 0x00960574
+extern i32 g_unk00960574;
+// GLOBAL: LEGOBATMAN 0x00960588
+extern i32 g_unk00960588;
+// GLOBAL: LEGOBATMAN 0x009604e0
+extern i32 g_unk009604e0;
+// GLOBAL: LEGOBATMAN 0x009604e4
+extern i32 g_unk009604e4;
+// GLOBAL: LEGOBATMAN 0x009604e8
+extern i32 g_unk009604e8;
+// GLOBAL: LEGOBATMAN 0x009604ec
+extern i32 g_unk009604ec;
+// GLOBAL: LEGOBATMAN 0x009604f0
+extern i32 g_unk009604f0;
+// GLOBAL: LEGOBATMAN 0x009604f4
+extern i32 g_unk009604f4;
+// GLOBAL: LEGOBATMAN 0x009604f8
+extern i32 g_unk009604f8;
+// GLOBAL: LEGOBATMAN 0x009618d0
+extern i16 LEGOACT_FALL;
+// GLOBAL: LEGOBATMAN 0x00961a88
+extern i16 g_unk00961a88;
+// GLOBAL: LEGOBATMAN 0x009623cc
+extern u32 g_unk009623cc[][7];
+// GLOBAL: LEGOBATMAN 0x00aa0560
+extern i16 temp_xrot;
+// GLOBAL: LEGOBATMAN 0x00aa055c
+extern i16 temp_zrot;
+// GLOBAL: LEGOBATMAN 0x00ab056c
+extern nuvec_s v000;
+
+// from saga legoapi/items/base/game_object.cpp
+// FUNCTION: LEGOBATMAN 0x005bf600
+void GameObjectRotation(RotationObject *object, i32 mode) {
+  RotationGameCharacter *game;
+  u16 x;
+  u16 z;
+  u16 target_x;
+  u16 target_z;
+  u32 flags;
+  i32 vehicle;
+  i32 magnet = 0;
+  i32 surface_slide = 0;
+  i32 sliding;
+  i32 grapple;
+  i32 alignment;
+  i32 reflection;
+  nuvec_s direction;
+
+  if (object->character_data->game_character->four_point_suspension) {
+    nuvec_s normal;
+    nuvec_s corner[3];
+    nuvec_s first_edge;
+    nuvec_s second_edge;
+    nuvec_s points[4];
+    nuvec_s offsets[4];
+    nuvec_s base;
+    nuvec_s sample;
+    RotationSuspension *suspension = object->suspension;
+    f32 drop = object->position.y - object->start_position.y;
+    f32 rate = drop / (const f32 &)FRAMETIME;
+    f32 gravity = (VehicleArea != 0 ? -10.0f : -5.0f) * (const f32 &)FRAMETIME;
+    f32 height;
+    f32 size;
+    f32 width;
+    i32 index;
+    Unk631040((Unk631040Obj *)object, (f32 *)offsets, NULL);
+    size = NuFabs(object->character_data->game_character->min_z -
+                  object->character_data->game_character->max_z);
+    width = NuFabs(object->character_data->game_character->min_x -
+                   object->character_data->game_character->max_x);
+    if (width > size)
+      size = width;
+    size *= 0.5;
+    base.x = object->position.x;
+    base.y = object->bottom * object->scale + object->position.y;
+    base.z = object->position.z;
+    for (index = 0; index < 4; ++index, ++suspension) {
+      NuVecRotateY(&points[index], &offsets[index], object->movement_angle);
+      NuVecAdd(&points[index], &points[index], &base);
+      sample.x = points[index].x;
+      sample.y = base.y;
+      sample.z = points[index].z;
+      height = GameShadow((GameObject_s *)object, &sample, size, -1);
+      if (height == 2000000.0f) {
+        suspension->height = base.y;
+        suspension->velocity = drop / (const f32 &)FRAMETIME;
+      } else {
+        suspension->height = suspension->height + drop;
+        suspension->velocity = suspension->velocity + gravity;
+        suspension->height += suspension->velocity * (const f32 &)FRAMETIME;
+        if (suspension->height < height) {
+          suspension->height = height;
+          suspension->velocity = rate;
+        }
+        height = base.y - object->bounds_radius * 2.0f;
+        if (suspension->height < height) {
+          suspension->height = height;
+          suspension->velocity = rate;
+        } else {
+          height = object->bounds_radius * 3.0 + base.y;
+          if (suspension->height > height) {
+            suspension->height = height;
+            suspension->velocity = rate;
+          }
+        }
+      }
+      corner[0].x = points[index].x;
+      corner[0].y = suspension->height;
+      corner[0].z = points[index].z;
+    }
+    normal = v000;
+    for (index = 0; index < 4;) {
+      i32 next_index = (index + 1) % 4;
+      i32 after_index = (next_index + 1) % 4;
+      corner[0].x = points[index].x;
+      corner[0].y = object->suspension[index].height;
+      corner[0].z = points[index].z;
+      corner[1].x = points[next_index].x;
+      corner[1].y = object->suspension[next_index].height;
+      corner[1].z = points[next_index].z;
+      corner[2].x = points[after_index].x;
+      corner[2].y = object->suspension[after_index].height;
+      corner[2].z = points[after_index].z;
+      NuVecSub(&first_edge, &corner[1], &corner[0]);
+      NuVecSub(&second_edge, &corner[2], &corner[0]);
+      NuVecCross(&first_edge, &first_edge, &second_edge);
+      NuVecAdd(&normal, &normal, &first_edge);
+      index++;
+    }
+    NuVecScale(&normal, &normal, 0.25f);
+    if (normal.y > 0.0f)
+      NuVecNorm(&object->suspension_normal, &normal);
+  }
+
+  if (g_unk00960574 != -1 && object->character_context == g_unk00960574)
+    vehicle = 1;
+  else
+    vehicle = 0;
+
+  if (g_unk00aca588 != 0 &&
+      (object->character_data->game_character->flags14c & 0x2000) != 0 &&
+      !vehicle) {
+    if (object->surface >= 0 && object->surface < 0x20 &&
+        (g_unk009623cc[object->surface][0] & 0x200) != 0)
+      surface_slide = 1;
+    else if (g_unk009604f8 != -1 && object->character_context == g_unk009604f8)
+      surface_slide = 1;
+    else
+      return;
+  } else if (g_unk00aca580 != 0 && g_unk00960588 != -1 &&
+             object->character_context == g_unk00960588 &&
+             (object->flags_9e4 & 0x200) != 0 &&
+             (object->flags_9e4 & 0x40) != 0) {
+    return;
+  }
+
+  if ((object->flags_1fc & 4) == 0) {
+    if (object->character_data->game_character->four_point_suspension &&
+        !vehicle) {
+      FindAnglesZX(&object->suspension_normal, &object->surface_pitch,
+                   &object->surface_roll);
+    } else if (object->surface_normal.x != 0.0f ||
+               object->surface_normal.y != 1.0f ||
+               object->surface_normal.z != 0.0f) {
+      FindAnglesZX(&object->surface_normal, &object->surface_pitch,
+                   &object->surface_roll);
+    } else {
+      object->surface_roll = 0;
+      object->surface_pitch = 0;
+    }
+  }
+
+  temp_xrot = object->surface_pitch;
+  temp_zrot = object->surface_roll;
+  x = temp_xrot;
+  z = temp_zrot;
+  game = object->character_data->game_character;
+  flags = game->flags13c;
+  sliding = (flags & 0x200) != 0 && g_unk009604f8 != -1 &&
+            object->character_context == g_unk009604f8;
+  grapple = g_unk009604e0 != -1 && object->character_context != -1 &&
+            (object->character_context == g_unk009604e0 ||
+             object->character_context == g_unk009604e4 ||
+             object->character_context == g_unk009604e8) &&
+            object->context_phase == 0;
+  if (object->character_context != -1 &&
+      (object->character_context == g_unk009604ec ||
+       object->character_context == g_unk009604f0 ||
+       object->character_context == g_unk009604f4) &&
+      (g_unk00961a88 == -1 || object->context_animation != g_unk00961a88) &&
+      (LEGOACT_FALL == -1 || object->context_animation != LEGOACT_FALL) &&
+      object->techno != NULL) {
+    if ((object->techno->b5e & 4) != 0)
+      magnet = 1;
+    else if ((flags & 0x10000000) != 0)
+      magnet = 1;
+  }
+
+  alignment = 0;
+  if (object->movement_mode == 2 &&
+      (((object->character_data->model_flags & 0x100) != 0 && !vehicle) ||
+       ((flags & 0x200000) != 0 && !vehicle) || surface_slide || sliding)) {
+    f32 hover = (object->character_data->model_flags & 0x2000) != 0
+                    ? FUN_004b8940(object, NULL)
+                    : game->hover_height;
+    if (hover > 0.0f) {
+      if (object->floor_height != 2000000.0f) {
+        f32 limit = 2.5 * hover;
+        f32 fraction = object->collision_min.y - object->floor_height;
+        if (fraction < hover) {
+          fraction = 1.0f;
+        } else if (limit > fraction) {
+          fraction = 1.0f - (fraction - hover) / (limit - hover);
+        } else {
+          fraction = 0.0f;
+        }
+        x = (u16)((f32)RotDiff(0, temp_xrot) * fraction);
+        z = (u16)((f32)RotDiff(0, temp_zrot) * fraction);
+      } else {
+        x = z = 0;
+      }
+      alignment = 2;
+    } else if (object->ground_flags != 0 ||
+               (object->character_data->game_character->four_point_suspension &&
+                !vehicle) ||
+               surface_slide || sliding) {
+      alignment = 1;
+      if (object->character_data->game_character->four_point_suspension &&
+          GameObjectNearFloor((GameObject_s *)object, 3.0f, NULL))
+        alignment = 2;
+    } else if ((object->character_data->model_flags & 0x100) != 0 &&
+               (g_unk00960574 == 0 ||
+                object->character_context != g_unk00960574) &&
+               object->character_data->game_character->hover_height == 0.0f &&
+               (object->character_data->game_character->flags13c & 0x100) !=
+                   0 &&
+               object->floor_height != 2000000.0f) {
+      f32 vertical_gap = object->collision_min.y - object->floor_height;
+      if (vertical_gap < object->bounds_half_height)
+        alignment = 1;
+    }
+  }
+
+  reflection = (object->character_data->model_flags & 0x2000) != 0 &&
+               object->character_data->game_character->hover_height > 0.0f &&
+               (object->ground_layer == 7 || object->ground_layer == 0x10) &&
+               object->player_index == -1;
+
+  if (mode == 1) {
+    object->shadow_pitch = x;
+    object->shadow_roll = z;
+    if (alignment != 0) {
+      if (magnet) {
+        if ((g_unk00961a88 != -1 &&
+             object->context_animation == g_unk00961a88) ||
+            (LEGOACT_FALL != -1 && object->context_animation == LEGOACT_FALL)) {
+          object->pitch_angle = 0;
+          object->roll_angle = 0;
+        } else {
+          object->pitch_angle = object->saved_pitch;
+          object->roll_angle = object->saved_roll;
+        }
+      } else if (grapple) {
+        FUN_005adf10((char *)object, (f32 *)&direction);
+        NuVecSub(&direction, &direction, &object->collision_position);
+        FindAnglesZX(&direction, &object->pitch_angle, &object->roll_angle);
+      } else if (reflection) {
+        object->pitch_angle = object->tilt_target_pitch;
+        object->roll_angle = object->tilt_target_roll;
+      } else if (!(alignment == 2 ||
+                   object->surface_normal.y > NuCosApprox(0x2000))) {
+        object->pitch_angle = 0;
+        object->roll_angle = 0;
+      } else {
+        object->pitch_angle = x;
+        object->roll_angle = z;
+      }
+    } else {
+      object->pitch_angle = object->roll_angle = 0;
+    }
+  } else if (mode == 2) {
+    if (object->shadow_pitch != object->surface_pitch)
+      object->shadow_pitch = SeekRot(object->shadow_pitch, x, 8.0f);
+    if (object->shadow_roll != object->surface_roll)
+      object->shadow_roll = SeekRot(object->shadow_roll, z, 8.0f);
+    if (object->movement_mode == 2) {
+      if (magnet) {
+        if ((g_unk00961a88 != -1 &&
+             object->context_animation == g_unk00961a88) ||
+            (LEGOACT_FALL != -1 && object->context_animation == LEGOACT_FALL)) {
+          object->pitch_angle = target_x = 0;
+          object->roll_angle = target_z = 0;
+        } else {
+          target_x = object->saved_pitch;
+          target_z = object->saved_roll;
+        }
+      } else if (grapple) {
+        FUN_005adf10((char *)object, (f32 *)&direction);
+        NuVecSub(&direction, &direction, &object->collision_position);
+        FindAnglesZX(&direction, &target_x, &target_z);
+      } else if (reflection) {
+        target_x = object->tilt_target_pitch;
+        target_z = object->tilt_target_roll;
+      } else if (alignment == 2 ||
+                 (alignment != 0 &&
+                  object->surface_normal.y > NuCosApprox(0x2000))) {
+        target_x = x;
+        target_z = z;
+      } else {
+        target_z = 0;
+        target_x = 0;
+      }
+
+      if (object->pitch_angle != target_x)
+        object->pitch_angle = SeekRot(object->pitch_angle, target_x, 8.0f);
+      if (object->roll_angle != target_z)
+        object->roll_angle = SeekRot(object->roll_angle, target_z, 8.0f);
+    }
+  }
+}
+
 struct nugscn_s;
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 

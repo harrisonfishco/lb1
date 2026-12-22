@@ -106,15 +106,19 @@ struct CHARACTERMODEL_s {
 };
 
 struct APICHARACTERMODEL {
-  u16 model_id;                // 0x00
-  u8 flags;                    // 0x02
+  u16 model_id; // 0x00
+  union {
+    u8 flags;
+    u8 area : 1;
+  }; // 0x02
   u8 field_0x3;                // 0x03
   void *hierarchy;             // 0x04
   void **model_data_a;         // 0x08
   void **model_data_b;         // 0x0c
   void **model_data_c;         // 0x10
   u8 points_of_interest[0x50]; // 0x14
-  u8 pad64[0x6c - 0x64];
+  i32 geometry_size;           // 0x64
+  i32 animation_size;          // 0x68
 };
 
 struct APICHARDATA {
@@ -1665,14 +1669,6 @@ static void *FUN_00598eb0(char *name, void *block, i32 flag, i32 tag,
   return 0;
 }
 
-// Keeps FUN_00598eb0 alive and static until its callers are in this file.
-void Unk_InlineUser_00598eb0(char **names, i32 *block, i32 flag, i32 tag,
-                             void **out) {
-  out[0] = FUN_00598eb0(names[0], block, tag, block[0], flag);
-  out[1] = FUN_00598eb0(names[1], block + 1, flag, tag, block[1]);
-  out[2] = FUN_00598eb0(names[2], block + 2, block[2], flag, tag);
-}
-
 void *FUN_00737880(char *name, i32 *block, i32 tag);
 i32 NuFileExists(char *name);
 
@@ -1768,13 +1764,6 @@ go:
     tab->a[e->idx] = e;
 }
 
-// Keeps FUN_005990d0 alive and static until its caller (0x599a20) is in this
-// file.
-void Unk_InlineUser_005990d0(i32 *block, char *str, Unk5990d0Tab *tab,
-                             Unk5990d0Entry *e, i32 flag, i32 tag, char *str2) {
-  FUN_005990d0(block, str, tab, e, flag, tag, str2);
-}
-
 // FUNCTION: LEGOBATMAN 0x00599260
 static void FUN_00599260(char *sys, char *name, char *h, u16 tag,
                          Unk599260Idx *idx, i32 flag) {
@@ -1802,11 +1791,350 @@ static void FUN_00599260(char *sys, char *name, char *h, u16 tag,
   }
 }
 
-// Keeps FUN_00599260 alive and static until its caller is in this file.
-void Unk_InlineUser_00599260(char **names, char **h, Unk599260Idx **idx,
-                             char *sys, i32 flag) {
-  FUN_00599260(sys, names[0], h[0], idx[0]->index, idx[0], flag);
-  FUN_00599260(sys, names[1], h[1], idx[1]->index, idx[1], flag);
+extern "C" int NuFileExtConvert(char *dest, char *path, i32 size);
+void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
+                    i32 alignment);
+i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
+i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
+                         i32 *size);
+i32 NuFilePakSetItemRequired(void *hdr_ptr, i32 item_handle, i32 required);
+i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf);
+i32 NuFilePakCondense(void *hdr_ptr);
+void *FUN_00732530(char *path, VARIPTR *buf, VARIPTR buf_end);
+void *NuHGobjGetPOI(void *object, u8 index);
+void FUN_00595e80(...);
+void FUN_00595e90(...);
+
+// GLOBAL: LEGOBATMAN 0x00a9474c
+extern i32 g_unk00a9474c;
+// GLOBAL: LEGOBATMAN 0x00a94750
+extern i32 g_unk00a94750;
+// GLOBAL: LEGOBATMAN 0x00a94754
+extern i32 (*RedirectAnimFn)(char *dir, void *list, CHARACTERANIM_s *animation,
+                             char *path);
+// GLOBAL: LEGOBATMAN 0x00a94758
+extern void *RedirectAnimList;
+// GLOBAL: LEGOBATMAN 0x0095ea68
+extern char RedirectAnimDir[];
+
+// FUNCTION: LEGOBATMAN 0x00599350
+void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
+                            VARIPTR *buffer, VARIPTR buffer_end,
+                            i32 area_models, void *pak_buffer,
+                            void *pak_buffer_end, i32 state) {
+  char animation_extension[0x20];
+  char deformation_extension[0x20];
+  char path[0x100];
+  char directory[0x40];
+  char remap[0x40];
+  char pak_path[0x100];
+  char directory_pack[0x100];
+  char model_pack[0x100];
+  VARIPTR scratch;
+  VARIPTR scratch_end;
+  APICHARACTERMODEL *model;
+  CHARACTERDATA *character;
+  CHARACTERANIM_s *animation;
+  i32 model_index;
+  i32 animation_id;
+  i32 model_id;
+  i32 i;
+  i32 item;
+  i32 found;
+  i32 size;
+  u32 start;
+  void *pak;
+  void *data;
+
+  scratch_end.void_ptr = pak_buffer_end;
+  NuFileExtConvert(animation_extension, ".an3", 10);
+  NuStrCpy(deformation_extension, ".bsa");
+  if (g_unk00a94744 == 0)
+    g_unk00a94744 = NuStrLen(animation_extension);
+  if (g_unk00a94748 == 0)
+    g_unk00a94748 = NuStrLen(deformation_extension);
+  if (g_unk00a9474c == 0) {
+    APIResetCharacterRemap();
+    model = apicharsys->models;
+    for (model_index = 0; model_index < apicharsys->permanent_model_count;
+         ++model_index, ++model) {
+      for (animation_id = 0; animation_id < apicharsys->model_id_capacity;
+           ++animation_id) {
+        if ((model->model_data_b[animation_id] != 0 ||
+             model->model_data_c[animation_id] != 0) &&
+            (((CHARACTERANIM_s *)model->model_data_a[animation_id])->flags &
+             1) == 0) {
+          model->model_data_a[animation_id] = 0;
+          model->model_data_b[animation_id] = 0;
+          model->model_data_c[animation_id] = 0;
+        }
+      }
+    }
+    for (model_index = apicharsys->permanent_model_count;
+         model_index < apicharsys->model_capacity; ++model_index, ++model)
+      model->hierarchy = 0;
+    apicharsys->loaded_model_count = apicharsys->permanent_model_count;
+  }
+  g_unk00a9474c = 0;
+  if (list == 0)
+    return;
+  while ((model_id = list->model_id) != -1 &&
+         apicharsys->loaded_model_count < apicharsys->model_capacity) {
+    character = (CHARACTERDATA *)&apicharsys->char_data[model_id];
+    NuStrCpy(directory, "chars\\");
+    NuStrCat(directory, character->dir);
+    NuStrCat(directory, "\\");
+    if (apicharsys->playermodelids[model_id] != -1) {
+      FUN_00595e90(character->name);
+      ++list;
+      continue;
+    }
+    if (area_models != 0 && list->load != 0)
+      FUN_00595e90(character->name);
+    else
+      FUN_00595e90(character->name);
+    model = &apicharsys->models[apicharsys->loaded_model_count];
+    APICharacterModelReset(model);
+    start = buffer->addr;
+    NuStrCpy(path, directory);
+    NuStrCpy(directory_pack, directory);
+    NuStrCat(path, character->name);
+    NuStrCat(directory_pack, character->dir);
+    NuStrCpy(model_pack, path);
+    NuStrCat(model_pack, ".fpk");
+    NuStrCat(directory_pack, ".fpk");
+    buffer->addr = (buffer->addr + 3) & ~3;
+    NuStrCat(path, ".ghg");
+    model->hierarchy = FUN_00732530(path, buffer, buffer_end);
+    if (model->hierarchy == 0) {
+      ++list;
+      continue;
+    }
+    model->geometry_size = buffer->addr - start;
+    for (i = 0; i < 20; ++i)
+      ((void **)model->points_of_interest)[i] =
+          NuHGobjGetPOI(model->hierarchy, (u8)i);
+    start = buffer->addr;
+    if (g_unk00a94750 == 0 && list->load != 0) {
+      NuStrCpy(pak_path, directory_pack);
+      scratch.void_ptr = pak_buffer;
+      if (pak_buffer != 0)
+        pak = NuFilePakLoad(pak_path, &scratch, scratch_end, 4);
+      else
+        pak = NuFilePakLoad(pak_path, buffer, buffer_end, 4);
+      if (pak == 0) {
+        NuStrCpy(pak_path, model_pack);
+        if (pak_buffer != 0) {
+          scratch.void_ptr = pak_buffer;
+          pak = NuFilePakLoad(pak_path, &scratch, scratch_end, 4);
+        } else {
+          pak = NuFilePakLoad(pak_path, buffer, buffer_end, 4);
+        }
+      }
+      if (pak != 0) {
+        animation = area_models != 0 && list->load != 0
+                        ? ((CHARACTERDATA *)&apicharsys->char_data[model_id])
+                              ->animations
+                        : 0;
+        for (; animation != 0 && animation->name != 0; ++animation) {
+          if ((animation->flags & 0x400) == 0 &&
+              ((append != 0 && (animation->flags & 1) != 0) ||
+               (append == 0 && (animation->flags & 1) == 0))) {
+            if ((animation->flags & 4) != 0 &&
+                model->model_data_b[animation->animation_id] == 0) {
+              if (RedirectAnimFn == 0 ||
+                  RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation,
+                                 path) == 0) {
+                NuStrCpy(path, directory);
+                NuStrCat(path, animation->name);
+              }
+              NuStrCat(path, animation_extension);
+              found = FUN_00598e00(path, remap, 0);
+              if (found != 0) {
+                model->model_data_b[animation->animation_id] = (void *)found;
+              } else {
+                item = NuFilePakGetItem(pak, path);
+                if (item != 0) {
+                  NuFilePakSetItemRequired(pak, item, 1);
+                } else {
+                  NuStrCpy(path, "chars\\commonanims\\");
+                  NuStrCat(path, animation->name);
+                  NuStrCat(path, animation_extension);
+                  found = FUN_00598e00(path, remap, 0);
+                  if (found != 0) {
+                    model->model_data_b[animation->animation_id] =
+                        (void *)found;
+                  } else {
+                    item = NuFilePakGetItem(pak, path);
+                    if (item != 0)
+                      NuFilePakSetItemRequired(pak, item, 1);
+                  }
+                }
+              }
+            }
+            if ((animation->flags & 8) != 0 &&
+                model->model_data_c[animation->animation_id] == 0) {
+              if (RedirectAnimFn == 0 ||
+                  RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation,
+                                 path) == 0) {
+                NuStrCpy(path, directory);
+                NuStrCat(path, animation->name);
+              }
+              NuStrCat(path, deformation_extension);
+              found = FUN_00598e00(path, remap, 1);
+              if (found != 0) {
+                model->model_data_c[animation->animation_id] = (void *)found;
+              } else {
+                item = NuFilePakGetItem(pak, path);
+                if (item != 0) {
+                  NuFilePakSetItemRequired(pak, item, 1);
+                } else {
+                  NuStrCpy(path, "chars\\commonanims\\");
+                  NuStrCat(path, animation->name);
+                  NuStrCat(path, deformation_extension);
+                  found = FUN_00598e00(path, remap, 1);
+                  if (found != 0) {
+                    model->model_data_c[animation->animation_id] =
+                        (void *)found;
+                  } else {
+                    item = NuFilePakGetItem(pak, path);
+                    if (item != 0)
+                      NuFilePakSetItemRequired(pak, item, 1);
+                  }
+                }
+              }
+            }
+            if (model->model_data_a[animation->animation_id] == 0 &&
+                (model->model_data_b[animation->animation_id] != 0 ||
+                 model->model_data_c[animation->animation_id] != 0))
+              model->model_data_a[animation->animation_id] = animation;
+          }
+        }
+        if (pak_buffer != 0)
+          NuFilePakCondenseTo(pak, buffer);
+        else
+          buffer->addr -= NuFilePakCondense(pak);
+        animation = area_models != 0 && list->load != 0
+                        ? ((CHARACTERDATA *)&apicharsys->char_data[model_id])
+                              ->animations
+                        : 0;
+        for (; animation != 0 && animation->name != 0; ++animation) {
+          if ((animation->flags & 0x400) == 0 &&
+              ((append != 0 && (animation->flags & 1) != 0) ||
+               (append == 0 && (animation->flags & 1) == 0))) {
+            if ((animation->flags & 4) != 0 &&
+                model->model_data_b[animation->animation_id] == 0) {
+              if (RedirectAnimFn == 0 ||
+                  RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation,
+                                 path) == 0) {
+                NuStrCpy(path, directory);
+                NuStrCat(path, animation->name);
+              }
+              NuStrCat(path, animation_extension);
+              item = NuFilePakGetItem(pak, path);
+              if (item != 0 &&
+                  NuFilePakGetItemInfo(pak, item, &data, &size) != 0) {
+                FUN_00599260((char *)model, path, (char *)data, (u16)size,
+                             (Unk599260Idx *)animation, append);
+              } else {
+                NuStrCpy(path, "chars\\commonanims\\");
+                NuStrCat(path, animation->name);
+                NuStrCat(path, animation_extension);
+                item = NuFilePakGetItem(pak, path);
+                if (item != 0 &&
+                    NuFilePakGetItemInfo(pak, item, &data, &size) != 0)
+                  FUN_00599260((char *)model, path, (char *)data, (u16)size,
+                               (Unk599260Idx *)animation, append);
+              }
+            }
+            if ((animation->flags & 8) != 0 &&
+                model->model_data_c[animation->animation_id] == 0) {
+              if (RedirectAnimFn == 0 ||
+                  RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation,
+                                 path) == 0) {
+                NuStrCpy(path, directory);
+                NuStrCat(path, animation->name);
+              }
+              NuStrCat(path, deformation_extension);
+              item = NuFilePakGetItem(pak, path);
+              if (item != 0 &&
+                  NuFilePakGetItemInfo(pak, item, &data, &size) != 0) {
+                model->model_data_c[animation->animation_id] =
+                    FUN_00598eb0(path, data, append, size, 1);
+              } else {
+                NuStrCpy(path, "chars\\commonanims\\");
+                NuStrCat(path, animation->name);
+                NuStrCat(path, deformation_extension);
+                item = NuFilePakGetItem(pak, path);
+                if (item != 0 &&
+                    NuFilePakGetItemInfo(pak, item, &data, &size) != 0)
+                  model->model_data_c[animation->animation_id] =
+                      FUN_00598eb0(path, data, append, size, 1);
+              }
+            }
+            if (model->model_data_a[animation->animation_id] == 0 &&
+                (model->model_data_b[animation->animation_id] != 0 ||
+                 model->model_data_c[animation->animation_id] != 0))
+              model->model_data_a[animation->animation_id] = animation;
+          }
+        }
+      }
+    }
+    animation =
+        area_models != 0 && list->load != 0
+            ? ((CHARACTERDATA *)&apicharsys->char_data[model_id])->animations
+            : 0;
+    for (; animation != 0 && animation->name != 0; ++animation) {
+      if ((animation->flags & 0x400) == 0 &&
+          ((append != 0 && (animation->flags & 1) != 0) ||
+           (append == 0 && (animation->flags & 1) == 0))) {
+        if ((animation->flags & 4) != 0 &&
+            model->model_data_b[animation->animation_id] == 0) {
+          if (RedirectAnimFn == 0 ||
+              RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation,
+                             path) == 0) {
+            NuStrCpy(path, directory);
+            NuStrCat(path, animation->name);
+          }
+          NuStrCat(path, animation_extension);
+          model->model_data_b[animation->animation_id] =
+              FUN_00598f60(path, (i32 *)buffer, append, buffer_end.addr, 0);
+        }
+        if ((animation->flags & 8) != 0 &&
+            model->model_data_c[animation->animation_id] == 0) {
+          if (RedirectAnimFn == 0 ||
+              RedirectAnimFn(RedirectAnimDir, RedirectAnimList, animation,
+                             path) == 0) {
+            NuStrCpy(path, directory);
+            NuStrCat(path, animation->name);
+          }
+          NuStrCat(path, deformation_extension);
+          model->model_data_c[animation->animation_id] =
+              FUN_00598f60(path, (i32 *)buffer, append, buffer_end.addr, 1);
+        }
+        if (model->model_data_a[animation->animation_id] == 0 &&
+            (model->model_data_b[animation->animation_id] != 0 ||
+             model->model_data_c[animation->animation_id] != 0))
+          model->model_data_a[animation->animation_id] = animation;
+        FUN_005990d0((i32 *)buffer, animation_extension, (Unk5990d0Tab *)model,
+                     (Unk5990d0Entry *)animation, append, buffer_end.addr,
+                     deformation_extension);
+      }
+    }
+    if (buffer->addr >= buffer_end.addr)
+      FUN_00595e80((buffer->addr - buffer_end.addr) / 1024, character->name);
+    model->model_id = (u16)model_id;
+    model->area = area_models != 0 && list->load != 0 ? 1 : 0;
+    model->animation_size = buffer->addr - start;
+    apicharsys->playermodelids[model_id] = (i16)apicharsys->loaded_model_count;
+    if (append != 0) {
+      ++apicharsys->permanent_model_count;
+      character->model_flags |= 2;
+    }
+    ++apicharsys->loaded_model_count;
+    model->field_0x3 = (u8)state;
+    ++list;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x0059a050

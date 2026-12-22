@@ -1218,6 +1218,905 @@ void CollideGameObjects(WORLDINFO_s *world) {
                       collision_maximums, Collide2Objects);
 }
 
+struct GAMEMESSAGE_s;
+typedef struct ADDGAMEMSG_s {
+  char *text;       // 0x00
+  void *position;   // 0x04
+  void *target;     // 0x08
+  f32 scale;        // 0x0c
+  f32 target_scale; // 0x10
+  u8 red;           // 0x14
+  u8 green;         // 0x15
+  u8 blue;          // 0x16
+  u8 alpha;         // 0x17
+  u32 flags;        // 0x18
+  f32 duration;     // 0x1c
+  f32 delay;        // 0x20
+  u32 pad24;
+  void *p28; // 0x28
+  u32 pad2c[3];
+  void (*end_fn)(GAMEMESSAGE_s *); // 0x38
+  u32 pad3c[4];
+  i8 player; // 0x4c
+  u8 b4d;
+  u16 w4e;
+} ADDGAMEMSG;
+
+// UpdateGameObjects: the game object and character config as this function
+// reads them.
+struct UgoObj;
+struct UgoCfg {
+  u8 pad0[0x13c - 0x0];
+  u32 flags13c; // 0x13c
+  u8 pad1[0x14c - 0x140];
+  u32 flags14c; // 0x14c
+  u8 pad2[0x180 - 0x150];
+  f32 update_distance[4]; // 0x180
+  u8 update_interval[4];  // 0x190
+  u8 pad3[0x21a - 0x194];
+  i8 ride_locator; // 0x21a
+  u8 pad4[0x22b - 0x21b];
+  u8 variant; // 0x22b
+  u8 pad5[0x237 - 0x22c];
+  u8 b237; // 0x237
+};
+struct UgoCharData {
+  u8 pad0[0x4 - 0x0];
+  u32 model_flags; // 0x4
+  u8 pad1[0x24 - 0x8];
+  UgoCfg *cfg; // 0x24
+  u8 pad2[0x3c - 0x28];
+  f32 model_scale; // 0x3c
+  u8 pad3[0x4c - 0x40];
+};
+struct UgoGroup {
+  u8 pad0[0x50 - 0x0];
+  u8 flags; // 0x50
+  u8 pad1[0x54 - 0x51];
+};
+struct UgoSock {
+  u8 pad0[0x1 - 0x0];
+  i8 index;    // 0x1
+  i16 segment; // 0x2
+  u8 pad1[0x38 - 0x4];
+};
+struct UgoLocator {
+  u8 pad0[0x30 - 0x0];
+  nuvec_s pos; // 0x30
+  u8 pad1[0x40 - 0x3c];
+};
+struct UgoObj {
+  u8 pad0[0x50 - 0x0];
+  char *p50;       // 0x50
+  UgoCharData *cd; // 0x54
+  u8 pad1[0x5c - 0x58];
+  nuvec_s position; // 0x5c
+  nuvec_s velocity; // 0x68
+  u8 pad2[0x80 - 0x74];
+  nuvec_s v80; // 0x80
+  nuvec_s v8c; // 0x8c
+  u8 pad3[0xa8 - 0x98];
+  f32 scale; // 0xa8
+  u8 pad4[0x190 - 0xac];
+  nuvec_s upper_position; // 0x190
+  u8 pad5[0x1dc - 0x19c];
+  f32 radius; // 0x1dc
+  f32 height; // 0x1e0
+  u8 pad6[0x1f8 - 0x1e4];
+  u32 flags1f8; // 0x1f8
+  union {
+    u32 flags1fc;
+    struct {
+      u32 : 14;
+      u32 jumping : 1;
+    };
+  }; // 0x1fc
+  u8 pad7[0x24a - 0x200];
+  i16 platform;    // 0x24a
+  i8 player_index; // 0x24c
+  i8 b24d;         // 0x24d
+  u8 pad8[0x254 - 0x24e];
+  u8 drawn; // 0x254
+  u8 pad9[0x257 - 0x255];
+  u8 dead; // 0x257
+  u8 pad10[0x259 - 0x258];
+  u8 index; // 0x259
+  u8 pad11[0x3d4 - 0x25a];
+  UgoGroup *group; // 0x3d4
+  u8 pad12[0x870 - 0x3d8];
+  UgoSock sock; // 0x870
+  u8 pad13[0x9d9 - 0x8a8];
+  u8 b9d9; // 0x9d9
+  u8 pad14[0x9db - 0x9da];
+  i8 context; // 0x9db
+  u8 pad15[0x9e8 - 0x9dc];
+  f32 f9e8; // 0x9e8
+  u8 pad16[0x9ed - 0x9ec];
+  u8 b9ed; // 0x9ed
+  u8 pad17[0x9f4 - 0x9ee];
+  u8 sock_angles[4]; // 0x9f4
+  u8 pad18[0xb88 - 0x9f8];
+  struct COINPACKET_s *coin_packet; // 0xb88
+  u8 pad19[0xb98 - 0xb8c];
+  UgoLocator locator[21]; // 0xb98
+  u8 pad20[0x10f0 - 0x10d8];
+  nuvec_s screen_position; // 0x10f0
+  u8 pad21[0x112c - 0x10fc];
+  char *pad112c;          // 0x112c
+  UgoSock *previous_sock; // 0x1130
+  u8 pad22[0x1158 - 0x1134];
+  void *p1158; // 0x1158
+  u8 pad23[0x11d0 - 0x115c];
+  f32 f11d0; // 0x11d0
+  u8 pad24[0x11f4 - 0x11d4];
+  f32 f11f4; // 0x11f4
+  f32 f11f8; // 0x11f8
+  f32 f11fc; // 0x11fc
+  f32 f1200; // 0x1200
+  u8 pad25[0x120c - 0x1204];
+  f32 f120c; // 0x120c
+  u8 pad26[0x1260 - 0x1210];
+  f32 arrow_blend; // 0x1260
+  u8 pad27[0x1278 - 0x1264];
+  f32 f1278; // 0x1278
+  u8 pad28[0x1284 - 0x127c];
+  f32 f1284;              // 0x1284
+  f32 f1288;              // 0x1288
+  nuvec_s reset_velocity; // 0x128c
+  u8 pad29[0x130a - 0x1298];
+  u16 looping_sfx; // 0x130a
+  union {
+    u32 flags130c;
+    struct {
+      u32 : 5;
+      u32 b130c_5 : 1;
+    };
+  }; // 0x130c
+  u32 flags1310; // 0x1310
+  u8 pad30[0x133c - 0x1314];
+  f32 f133c; // 0x133c
+  u8 pad31[0x137c - 0x1340];
+  void *movement_spline; // 0x137c
+  u8 pad32[0x13c4 - 0x1380];
+  void *p13c4; // 0x13c4
+  u8 pad33[0x13e4 - 0x13c8];
+  f32 f13e4; // 0x13e4
+  u8 pad34[0x140c - 0x13e8];
+  u32 flags140c; // 0x140c
+  u8 pad35[0x1414 - 0x1410];
+  u32 flags1414; // 0x1414
+  u32 : 16;
+  u32 b1418_16 : 1; // 0x1418
+  u8 pad36[0x152c - 0x141c];
+  f32 collision_scale; // 0x152c
+  u8 pad37[0x1534 - 0x1530];
+  f32 f1534; // 0x1534
+  u8 pad38[0x153c - 0x1538];
+  f32 death_timer; // 0x153c
+  f32 death_delay; // 0x1540
+  u8 pad39[0x154c - 0x1544];
+  f32 flicker_time; // 0x154c
+  u8 pad40[0x1560 - 0x1550];
+  f32 scale_override; // 0x1560
+  u8 pad41[0x15b0 - 0x1564];
+  i16 type15b0; // 0x15b0
+  u8 pad42[0x15b6 - 0x15b2];
+  i16 room; // 0x15b6
+  u8 pad43[0x15c1 - 0x15b8];
+  u8 b15c1; // 0x15c1
+  u8 pad44[0x15f4 - 0x15c2];
+  void (*move_fn)(UgoObj *object); // 0x15f4
+  u8 pad45[0x1604 - 0x15f8];
+  f32 ai_elapsed;         // 0x1604
+  nuvec_s saved_position; // 0x1608
+  f32 ai_vvel;            // 0x1614
+  u8 pad46[0x1628 - 0x1618];
+  u8 *trigger_set; // 0x1628
+  u8 pad47[0x1648 - 0x162c];
+};
+// GLOBAL: LEGOBATMAN 0x009ce749
+extern i8 g_unk009ce749;
+// GLOBAL: LEGOBATMAN 0x009ce74a
+extern i8 g_unk009ce74a;
+// GLOBAL: LEGOBATMAN 0x00ab3708
+extern f32 g_unk00ab3708;
+// GLOBAL: LEGOBATMAN 0x00ab370c
+extern f32 g_unk00ab370c;
+// GLOBAL: LEGOBATMAN 0x00acb6b4
+extern f32 g_unk00acb6b4[2];
+// GLOBAL: LEGOBATMAN 0x0093af74
+extern f32 g_unk0093af74;
+// GLOBAL: LEGOBATMAN 0x009cf40c
+extern i32 g_unk009cf40c;
+// GLOBAL: LEGOBATMAN 0x00936e68
+extern i8 (*g_unk00936e68)[4];
+extern i32 g_9c59d4;
+extern char g_937260[];
+struct CHEAT_s;
+i32 Cheat_IsOn(CHEAT_s *cheat);
+u64 Cheats_CheckFlags(u64 flags);
+extern f32 g_unk009657e0;
+// GLOBAL: LEGOBATMAN 0x009657e4
+extern f32 g_unk009657e4;
+// GLOBAL: LEGOBATMAN 0x00aca208
+extern i32 g_unk00aca208;
+extern i32 HIGHGAMEOBJECT;
+extern GameObject_s *g_unk00ab364c;
+extern GameObject_s *Player[8];
+// GLOBAL: LEGOBATMAN 0x0093ae58
+extern i32 g_unk0093ae58;
+extern CHARCONTEXTINFO *CInfo;
+struct GAMECAMERA_s;
+extern GAMECAMERA_s *GameCam;
+// GLOBAL: LEGOBATMAN 0x009c5b30
+extern f32 g_unk009c5b30;
+// GLOBAL: LEGOBATMAN 0x009c5b34
+extern f32 g_unk009c5b34;
+extern i32 g_unk00960574;
+extern i32 g_unk00ab0938;
+extern i32 FreePlay;
+extern i32 g_unk00aca574;
+// GLOBAL: LEGOBATMAN 0x009cb0cc
+extern f32 g_unk009cb0cc;
+// GLOBAL: LEGOBATMAN 0x00942e38
+extern f32 g_unk00942e38;
+// GLOBAL: LEGOBATMAN 0x00942e3c
+extern f32 g_unk00942e3c;
+extern nuvec_s plr_lastpos;
+extern f32 g_unk00a97d70;
+extern i32 g_unk009cca68;
+// GLOBAL: LEGOBATMAN 0x00a96003
+extern i8 g_unk00a96003;
+extern char *g_unk00936e70;
+// GLOBAL: LEGOBATMAN 0x00960c98
+extern ADDGAMEMSG AddGameMsg_Default;
+// GLOBAL: LEGOBATMAN 0x0093ae60
+extern f32 g_unk0093ae60;
+extern f32 g_unk00a96028;
+extern f32 g_unk00a96020;
+extern GameObject_s *g_unk009c9f58;
+extern GameObject_s *g_unk009c9f5c;
+extern f32 g_unk009c9f60;
+extern i32 g_unk009c9f64;
+extern u8 g_unk00960694[][3];
+extern u8 *MissionSys;
+extern f32 FRAMETIME;
+extern u32 PickupFlickerFrame;
+
+struct RUMBLE_PACKET_RESOURCE;
+struct Obj005dfad0;
+void FUN_005dfad0(Obj005dfad0 *obj);
+f32 SeekLinearF(f32 current, f32 target, f32 rate);
+void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound);
+struct Unk_WorldInfo5220Entry;
+Unk_WorldInfo5220Entry *GizmoPickups_Collide(WORLDINFO_s *world,
+                                             GameObject_s *object, i32 unused);
+struct NUGSCN_s;
+i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
+struct Unk4b7950Arg;
+struct Unk4d9290;
+struct LgoObj;
+struct TechnoFlagView;
+struct TECHNO_s;
+struct SOCKSYS_s;
+struct SOCKPOSITION_s;
+typedef struct MISSIONSYS_s MISSIONSYS;
+typedef struct MISSIONDATA_s MISSIONDATA;
+MISSIONDATA *Mission_Active(MISSIONSYS *ms);
+void FUN_004b7950(Unk4b7950Arg *self);
+void SetPlayer(void);
+void FUN_00449ff0(void);
+void GameAntinode_Update(void *sys);
+TECHNO_s *Technos_FindControllingTechno(GameObject_s *object);
+void SetFlicker(GameObject_s *object, f32 duration);
+void MovePlayer_NETWORK(GameObject_s *object);
+void MovePlayer(GameObject_s *object);
+void FUN_0041f150(GameObject_s *object);
+void PowerupTimerTick(char *object);
+void Jump_AvgPlayerValue(void);
+void TerrainPlayer(GameObject_s *object);
+void FUN_00424090(char *object);
+void FUN_004b8eb0(GameObject_s *object);
+void FUN_004cff80(GameObject_s *object);
+void FUN_004d9290(Unk4d9290 *object);
+void GameObjectOrigin(GameObject_s *object);
+void UpdateLastSafePosition(GameObject_s *object);
+void ReleaseTakeOver(GameObject_s *object, i32 unk);
+i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
+void ScaleGameObject(GameObject_s *object);
+void GameObjectDimensions(GameObject_s *object);
+i32 Techno_GetFlag25(TechnoFlagView *object);
+void AddSurfaceRipples(GameObject_s *object);
+void FUN_00439850(char *object);
+void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count, f32 *mtx);
+void FUN_0041eb50(GameObject_s *object);
+void Doors_Check(WORLDINFO_s *world, GameObject_s *object);
+i32 FUN_004de700(char *object);
+void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index);
+void ResetCoinPacket(COINPACKET_s *packet);
+void UpdateRumble(RUMBLE_PACKET_RESOURCE *rumble);
+void ComplexSockPosition(SOCKSYS_s *sock_sys, nuvec_s *position, i32 sock,
+                         i32 segment, SOCKPOSITION_s *result);
+void ComplexSockAngles(u8 *angles);
+void LightGameObject(LgoObj *object, void *lights);
+void *AddGameMsg(ADDGAMEMSG *message);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void GameAudio_PlaySfxById(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void PlaySfx(char *name, nuvec_s *position);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+void RememberPlayerIDs(i32 a, i32 b, i32 c);
+i32 TagCode(GameObject_s *to, GameObject_s *from, i32 a, i32 b, i32 c);
+float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+#define UGO_GAME(object) ((GameObject_s *)(object))
+
+static __forceinline void UgoTickTimers(UgoObj *object) {
+  if (object->f11d0 > 0.0f)
+    object->f11d0 -= FRAMETIME;
+  if (object->f11f4 > 0.0f)
+    object->f11f4 -= FRAMETIME;
+  if (object->f11f8 > 0.0f)
+    object->f11f8 -= FRAMETIME;
+  if (object->f11fc > 0.0f)
+    object->f11fc -= FRAMETIME;
+  if (object->f1200 > 0.0f)
+    object->f1200 -= FRAMETIME;
+}
+
+static __forceinline void UgoMove(UgoObj *object) {
+  if (object->move_fn != 0)
+    object->move_fn(object);
+  else if (object->movement_spline != 0)
+    FUN_0041f150(UGO_GAME(object));
+  else
+    MovePlayer(UGO_GAME(object));
+}
+
+static __forceinline void UgoUpdateRoom(WORLDINFO_s *world, UgoObj *object) {
+  if ((object->flags140c & 0x4000000) && !(object->flags1fc & 4)) {
+    object->room = -1;
+    if ((object->flags140c & 0x8000000) && world->scn140 != 0)
+      object->room = NuPortalWhichRoom((NUGSCN_s *)world->scn140, &object->v80);
+  }
+}
+
+static __forceinline void UgoTerrain(UgoObj *object) {
+  TerrainPlayer(UGO_GAME(object));
+  object->saved_position = object->position;
+  object->ai_vvel =
+      NuFdiv(object->position.y - object->v8c.y, object->ai_elapsed);
+}
+
+static __forceinline i32 UgoMustDie(UgoObj *object) {
+  return g_unk00aca574 == 0 && object->context == g_unk00960574 &&
+         (object->cd->model_flags & 0x2000) &&
+         !(object->cd->cfg->flags14c & 0x6000);
+}
+
+static __forceinline void UgoDie(UgoObj *object) {
+  ReleaseTakeOver(UGO_GAME(object), 0);
+  FUN_0043de90(UGO_GAME(object), -1, -1, 1, 0.0f, 0, 0, 0.0f);
+  KillGameObject(UGO_GAME(object), 2, 0);
+}
+
+static __forceinline void UgoScale(UgoObj *object) {
+  object->collision_scale =
+      object->dead == 1 ? 1.0f - object->death_timer / object->death_delay
+                        : 1.0f;
+  if (object->scale_override != 1000000000.0f)
+    object->collision_scale = object->scale_override;
+  object->scale = object->cd->model_scale * object->collision_scale;
+  ScaleGameObject(UGO_GAME(object));
+  GameObjectDimensions(UGO_GAME(object));
+}
+
+static __forceinline i32 UgoInPhase(UgoObj *object, i32 context) {
+  return object->context == context && object->b9d9 == 1;
+}
+
+static __forceinline i32 UgoCanCollect(UgoObj *object) {
+  return object->context != 0x2b && !UgoInPhase(object, 0xf) &&
+         !UgoInPhase(object, 0x68);
+}
+
+static __forceinline void UgoEndUpdate(UgoObj *object) {
+  if (object->b15c1 < 0xff)
+    object->b15c1++;
+  NuCameraTransformScreenClip((f32 *)&object->screen_position,
+                              (f32 *)&object->v80, 1, 0);
+  FUN_0043d6a0((Unk43d6a0Obj *)object);
+}
+
+static __forceinline void UgoRidePosition(UgoObj *object, nuvec_s *position) {
+  i32 locator = object->cd->cfg->ride_locator;
+  if (locator != -1 && *(i32 *)(object->p50 + 0x14 + locator * 4) != 0)
+    *position = object->locator[locator].pos;
+  else
+    *position = object->upper_position;
+}
+
+// STUB: LEGOBATMAN 0x00441740
+void UpdateGameObjects(WORLDINFO_s *world) {
+  nuvec_s position;
+  nuvec_s delta;
+  ADDGAMEMSG message;
+  char text[128];
+  UgoObj *object;
+  i32 i;
+  i32 first = 0;
+  i32 second = 0;
+
+  for (i = 0; i < 8; i++) {
+    if (Player[i] != 0 &&
+        (((UgoObj *)Player[i])->cd->cfg->flags13c & 0x1000000)) {
+      if (((UgoObj *)Player[i])->cd->cfg->b237 == g_unk009ce749)
+        first = 1;
+      else if (((UgoObj *)Player[i])->cd->cfg->b237 == g_unk009ce74a)
+        second = 1;
+      break;
+    }
+  }
+  if (first) {
+    if (g_unk00ab3708 < 1.0f) {
+      g_unk00ab3708 += FRAMETIME;
+      if (g_unk00ab3708 > 1.0f)
+        g_unk00ab3708 = 1.0f;
+    }
+  } else if (g_unk00ab3708 > 0.0f) {
+    g_unk00ab3708 -= FRAMETIME;
+    if (g_unk00ab3708 < 0.0f)
+      g_unk00ab3708 = 0.0f;
+  }
+  if (second) {
+    if (g_unk00ab370c < 1.0f) {
+      g_unk00ab370c += FRAMETIME;
+      if (g_unk00ab370c > 1.0f)
+        g_unk00ab370c = 1.0f;
+    }
+  } else if (g_unk00ab370c > 0.0f) {
+    g_unk00ab370c -= FRAMETIME;
+    if (g_unk00ab370c < 0.0f)
+      g_unk00ab370c = 0.0f;
+  }
+  g_unk00acb6b4[0] = g_unk00acb6b4[1] = 0.0f;
+
+  SetPlayer();
+  g_unk0093af74 = 1.0f;
+  g_unk009cf40c = 0;
+  if (Cheat_IsOn((CHEAT_s *)g_937260)) {
+    i32 setting = g_unk00936e68[g_9c59d4][3];
+    if (setting == 1)
+      g_unk0093af74 *= 0.5;
+    else if (setting == -1)
+      g_unk0093af74 *= 2.0;
+  }
+  g_unk009657e0 = SeekLinearF(g_unk009657e0,
+                              (f32)(qrand() * (1.0f / 65535.0f) * 0.5 + 0.75),
+                              (f32)(FRAMETIME * 2.0));
+  if (g_unk009657e0 == g_unk009657e4)
+    g_unk009657e4 = (f32)(qrand() * (1.0f / 65535.0f) * 0.5 + 0.75);
+  g_unk00aca208 = 0;
+
+  object = (UgoObj *)g_unk00ab364c;
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+    if (!(object->flags1fc & 1) || !(object->flags1fc & 0x1000))
+      continue;
+    if (object->flags1414 & 0x40)
+      object->ai_elapsed = 0.0f;
+    object->ai_elapsed += FRAMETIME;
+    u32 interval = 1;
+    if (g_unk0093ae58 != 0 && (object->flags1f8 & 0x400)) {
+      if ((object->flags140c & 0x80000000) || (object->flags1414 & 0x100) ||
+          (CInfo[object->context].flags & 0x200) || object->platform != -1 ||
+          (object->p1158 != 0 && object->context == 0x3b)) {
+        object->flags1414 |= 0x80;
+        interval = 1;
+      } else if (Technos_FindControllingTechno(UGO_GAME(object)) != 0) {
+        object->flags1414 |= 0x80;
+        interval = 1;
+      } else if (object->trigger_set != 0 && (object->trigger_set[0x250] & 2)) {
+        object->flags1414 |= 0x80;
+        interval = 1;
+      } else if (object->group != 0 && (object->group->flags & 8)) {
+        object->flags1414 |= 0x80;
+        interval = 1;
+      } else if (world->p2ad8[object->room] == 0 || object->drawn == 0) {
+        interval = 10;
+        object->flags1414 &= ~0x80;
+      } else if (object->b24d == 0) {
+        object->flags1414 |= 0x80;
+        interval = 1;
+      } else {
+        f32 distance = NuVecDistSqr(&object->v80,
+                                    (nuvec_s *)((u8 *)GameCam + 0x11c), &delta);
+        for (i32 tier = 0; tier < 4; ++tier) {
+          if (object->cd->cfg->update_interval[tier] == 0)
+            break;
+          if (object->cd->cfg->update_distance[tier] *
+                  object->cd->cfg->update_distance[tier] <
+              distance) {
+            interval = object->cd->cfg->update_interval[tier];
+            break;
+          }
+        }
+        if (interval == 1)
+          object->flags1414 |= 0x80;
+        else
+          object->flags1414 &= ~0x80;
+      }
+    } else {
+      object->flags1414 |= 0x80;
+    }
+    if ((object->index + PickupFlickerFrame) % interval == 0) {
+      object->flags1414 |= 0x40;
+      if ((object->flags1f8 & 0x400) && !(object->flags1f8 & 0x40000))
+        object->position = object->saved_position;
+    } else {
+      object->flags1414 &= ~0x40;
+    }
+  }
+
+  GameAntinode_Update(*(void **)((u8 *)world + 0x5280));
+  FUN_00449ff0();
+
+  object = (UgoObj *)g_unk00ab364c;
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+    if (!(object->flags1fc & 1) || !(object->flags1fc & 0x1000) ||
+        !(object->flags1f8 & 0x400))
+      continue;
+    object->jumping = object->context == 0;
+    f32 flicker = object->flicker_time - FRAMETIME;
+    object->flicker_time = flicker;
+    if (flicker < -1.0f)
+      SetFlicker(UGO_GAME(object), 0.0f);
+    UgoTickTimers(object);
+    object->f133c = 1.0f;
+    if (object->flags1f8 & 0x40000) {
+      MovePlayer_NETWORK(UGO_GAME(object));
+    } else if (object->flags1414 & 0x40) {
+      f32 frame_time = FRAMETIME;
+      FRAMETIME = object->ai_elapsed;
+      object->b130c_5 = 0;
+      if (object->f1534 > 0.0f)
+        object->f1534 -= FRAMETIME;
+      object->f1278 = 0.0f;
+      UgoMove(object);
+      UgoUpdateRoom(world, object);
+      FRAMETIME = frame_time;
+    }
+    if (object->cd->cfg->variant == 5) {
+      if (object->drawn != 0) {
+        if (!(object->flags1414 & 0x800) && g_unk009c5b30 <= 0.0f) {
+          PlaySfx("veh_tie_by", &object->v80);
+          g_unk009c5b30 = (f32)(qrand() * (1.0f / 65535.0f) * 0.5 + 0.5);
+        }
+      } else if ((object->flags1414 & 0x800) && g_unk009c5b34 <= 0.0f) {
+        PlaySfx("veh_tie_by", &object->v80);
+        g_unk009c5b34 = (f32)(qrand() * (1.0f / 65535.0f) * 0.5 + 0.5);
+      }
+    }
+    if ((i16)object->looping_sfx >= 0)
+      GameAudio_PlaySfxById((i16)object->looping_sfx, &object->v80, 0, 0);
+  }
+
+  for (i = 0; i < 8; i++) {
+    object = (UgoObj *)Player[i];
+    if (object == 0 || !(object->flags1fc & 1) || !(object->flags1fc & 0x1000))
+      continue;
+    object->b130c_5 =
+        g_unk00aca574 != 0 && g_unk00ab0938 != 0 &&
+        (object->player_index == 0 || object->player_index == 1) &&
+        !(object->flags1fc & 0x80);
+    if (object->f120c > 0.0f)
+      object->f120c -= FRAMETIME;
+    if (object->f9e8 > 0.0f)
+      object->f9e8 -= FRAMETIME;
+    if (object->f1534 > 0.0f)
+      object->f1534 -= FRAMETIME;
+    PowerupTimerTick((char *)object);
+    if ((object->flags1fc & 0x80) &&
+        (object->f1278 > 0.0f || Cheats_CheckFlags(0x1000) ||
+         (object->cd->cfg->flags14c & 0x2000000)))
+      FUN_005dfad0((Obj005dfad0 *)object);
+    object->flags1414 &= ~0x40000000;
+    if (object->f133c < 1.0f)
+      object->f133c = SeekLinearF(object->f133c, 1.0f, FRAMETIME);
+    f32 decay = 1.0f;
+    if (object->flicker_time > 0.0f && (object->flags1fc & 0x80) &&
+        Cheat_IsOn((CHEAT_s *)g_937260)) {
+      i32 setting = g_unk00936e68[g_9c59d4][2];
+      if (setting == 1)
+        decay = 2.0f;
+      else if (setting == -1)
+        decay = 0.5f;
+    }
+    f32 flicker = object->flicker_time - FRAMETIME * decay;
+    object->flicker_time = flicker;
+    if (flicker < -1.0f)
+      SetFlicker(UGO_GAME(object), 0.0f);
+    UgoTickTimers(object);
+    object->jumping = object->context == 0;
+    if (object->flags1f8 & 0x40000) {
+      MovePlayer_NETWORK(UGO_GAME(object));
+    } else {
+      if (object->flags1fc & 0x80) {
+        if (*(i32 *)object->pad112c != 0) {
+          UpdateRumble((RUMBLE_PACKET_RESOURCE *)(object->pad112c + 0x40));
+          Player_ToggleCharacter(UGO_GAME(object), 0, 1);
+        }
+      } else if (FreePlay != 0) {
+        Player_ToggleCharacter(UGO_GAME(object), 0, 0);
+      }
+      UgoMove(object);
+    }
+    UgoUpdateRoom(world, object);
+  }
+  g_unk009cb0cc = -1000.0f;
+  Jump_AvgPlayerValue();
+
+  object = (UgoObj *)g_unk00ab364c;
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+    if ((object->flags1fc & 1) && (object->flags1fc & 0x1000) &&
+        (object->flags1f8 & 0x400)) {
+      if (!object->b1418_16) {
+        if (object->flags1414 & 0x40) {
+          f32 frame_time = FRAMETIME;
+          FRAMETIME = object->ai_elapsed;
+          UgoTerrain(object);
+          FRAMETIME = frame_time;
+        } else {
+          FUN_004b8eb0(UGO_GAME(object));
+          FUN_004cff80(UGO_GAME(object));
+          FUN_004d9290((Unk4d9290 *)object);
+          if (!(object->flags1f8 & 0x40000)) {
+            object->position.x += object->velocity.x * FRAMETIME;
+            object->position.y += object->ai_vvel * FRAMETIME;
+            object->position.z += object->velocity.z * FRAMETIME;
+          } else {
+            GameObjectOrigin(UGO_GAME(object));
+          }
+        }
+      }
+      FUN_00424090((char *)object);
+      object->p13c4 = 0;
+      if (world->sock_sys != 0 && (object->flags140c & 0x40000)) {
+        ComplexSockPosition((SOCKSYS_s *)world->sock_sys, &object->position,
+                            object->sock.index, object->sock.segment,
+                            (SOCKPOSITION_s *)&object->sock);
+        ComplexSockAngles(object->sock_angles);
+      } else {
+        object->sock.segment = -1;
+        object->sock.index = -1;
+      }
+      if (UgoMustDie(object))
+        object->flags1414 |= 0x20;
+      UpdateLastSafePosition(UGO_GAME(object));
+      if (UgoMustDie(object))
+        UgoDie(object);
+      UgoScale(object);
+      if (object->dead == 0 && UgoCanCollect(object) &&
+          Techno_GetFlag25((TechnoFlagView *)object))
+        GizmoPickups_Collide(world, UGO_GAME(object), 1);
+      AddSurfaceRipples(UGO_GAME(object));
+      UgoEndUpdate(object);
+    }
+    object->flags140c &= ~0x1f;
+    if (object->f13e4 > 0.0f)
+      object->f13e4 -= FRAMETIME;
+  }
+
+  g_unk00942e38 = 0.0f;
+  for (i = 0; i < 8; i++) {
+    object = (UgoObj *)Player[i];
+    if (object == 0 || !(object->flags1fc & 1) || !(object->flags1fc & 0x1000))
+      continue;
+    if (g_unk00aca574 != 0 || (object->cd->model_flags & 0x2000)) {
+      object->reset_velocity = object->velocity;
+      object->f1284 =
+          NuFsqrt(object->reset_velocity.x * object->reset_velocity.x +
+                  object->reset_velocity.y * object->reset_velocity.y +
+                  object->reset_velocity.z * object->reset_velocity.z);
+    }
+    if (!object->b1418_16)
+      UgoTerrain(object);
+    FUN_00424090((char *)object);
+    object->p13c4 = 0;
+    if (g_unk00aca574 != 0 || (object->cd->model_flags & 0x2000))
+      object->f1288 = NuFsqrt(object->velocity.x * object->velocity.x +
+                              object->velocity.y * object->velocity.y +
+                              object->velocity.z * object->velocity.z);
+    if (object->previous_sock != 0)
+      *object->previous_sock = object->sock;
+    if (world->sock_sys != 0 &&
+        ((object->flags1fc & 0x80) || g_unk00aca574 != 0)) {
+      ComplexSockPosition((SOCKSYS_s *)world->sock_sys, &object->position,
+                          object->sock.index, object->sock.segment,
+                          (SOCKPOSITION_s *)&object->sock);
+      ComplexSockAngles(object->sock_angles);
+    } else {
+      object->sock.segment = -1;
+      object->sock.index = -1;
+      if (object->previous_sock != 0) {
+        object->previous_sock->segment = -1;
+        object->previous_sock->index = -1;
+      }
+    }
+    if (object == (UgoObj *)Player[0]) {
+      if (object->sock.index != -1)
+        g_unk00942e38 = *(f32 *)(*(u8 **)world->sock_sys +
+                                 object->sock.index * 0x184 + 0x70);
+      g_unk00942e3c = g_unk00942e38;
+      if (g_unk009cb0cc != -1000.0f)
+        g_unk00942e38 = g_unk009cb0cc;
+    }
+    if (UgoMustDie(object))
+      object->flags1414 |= 0x20;
+    UpdateLastSafePosition(UGO_GAME(object));
+    if (UgoMustDie(object))
+      UgoDie(object);
+    if (object->sock.index != -1) {
+      plr_lastpos = object->v8c;
+      if (object->previous_sock != 0 && object->previous_sock->index == -1)
+        *object->previous_sock = object->sock;
+    } else {
+      plr_lastpos = object->position;
+    }
+    FUN_0041eb50(UGO_GAME(object));
+    Doors_Check(world, UGO_GAME(object));
+    UgoScale(object);
+    if ((object->flags1fc & 0x80) && g_unk00a97d70 == 0.0f &&
+        FUN_004de700((char *)object))
+      g_unk009cca68 |= 1 << object->player_index;
+    UpdateCoinPacket(object->coin_packet, (object->flags1fc >> 7) & 1,
+                     object->player_index);
+    if ((object->flags1fc & 0x80) && object->dead == 0 && UgoCanCollect(object))
+      GizmoPickups_Collide(world, UGO_GAME(object), 1);
+    else
+      ResetCoinPacket(object->coin_packet);
+    AddSurfaceRipples(UGO_GAME(object));
+    FUN_00439850((char *)object);
+    UgoEndUpdate(object);
+  }
+
+  i32 start;
+  if (g_unk00a96003 == -1)
+    start = 0;
+  else
+    start = g_unk00a96003 * HIGHGAMEOBJECT / 3;
+  object = (UgoObj *)g_unk00ab364c;
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+    if (world->p2ad8[object->room] == 0 || !(object->flags1fc & 1) ||
+        !(object->flags1fc & 0x1000))
+      continue;
+    f32 target = (object->flags1310 & 2) ? 1.0f : 0.0f;
+    object->arrow_blend =
+        SeekLinearF(object->arrow_blend, target, FRAMETIME + FRAMETIME);
+    if (object->drawn == 0)
+      continue;
+    if (i >= start && i < HIGHGAMEOBJECT)
+      LightGameObject((LgoObj *)object, (void *)world->rtl_set);
+    if (object->arrow_blend > 0.0f) {
+      UgoRidePosition(object, &position);
+      f32 height = (f32)(object->height * 0.5);
+      if (height < (f64)0.21f)
+        height = 0.21f;
+      position.y += height;
+      u8 id = object->index & 7;
+      u16 phase_base = (u16)(id << 13);
+      f32 amplitude = (f32)(object->radius * (f64)0.05f);
+      position.x =
+          NuSinApprox((u16)(i32)(NuFmod(g_unk00a96020, 1.5f) / 1.5 * 65536.0) +
+                      phase_base) *
+              amplitude +
+          position.x;
+      position.y = NuSinApprox((u16)(i32)(NuFmod(g_unk00a96020, 1.174f) /
+                                          (f64)1.174f * 65536.0) +
+                               phase_base) *
+                       (amplitude * 0.75) +
+                   position.y;
+      position.z = NuSinApprox((u16)(i32)(NuFmod(g_unk00a96020, 1.259f) /
+                                          (f64)1.259f * 65536.0) +
+                               phase_base) *
+                       amplitude +
+                   position.z;
+      NuStrCpy(text, g_unk00936e70);
+      message = AddGameMsg_Default;
+      message.scale = g_unk0093ae60;
+      message.text = text;
+      message.position = &position;
+      u16 phase = (u16)(i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0 * 65536.0);
+      message.alpha =
+          (u8)(i32)((NuSinApprox(phase) * 24.0 + 104.0) * object->arrow_blend);
+      message.flags = 0x1083;
+      message.player = 4;
+      AddGameMsg(&message);
+    }
+  }
+  CollideGameObjects(world);
+
+  if (g_unk009c9f64 != 0) {
+    i32 result = 0;
+    UgoObj *to = (UgoObj *)g_unk009c9f58;
+    UgoObj *from;
+    if (to != 0 && (from = (UgoObj *)g_unk009c9f5c) != 0 && to != from &&
+        (to->flags1fc & 1) && (to->flags1fc & 0x1000) && to->dead == 0 &&
+        !(to->b9ed & 2) && (from->flags1fc & 1) && (from->flags1fc & 0x1000) &&
+        from->dead == 0 && !(from->b9ed & 2)) {
+      result = TagCode(UGO_GAME(to), UGO_GAME(from), 0, 0, 1);
+      if (result == 1) {
+        GameAudio_PlaySfx(0x33, &((UgoObj *)g_unk009c9f58)->v80, 0, 0);
+        GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+        RememberPlayerIDs(
+            0, Player[0] != 0 ? ((UgoObj *)Player[0])->type15b0 : -1,
+            Player[1] != 0 ? ((UgoObj *)Player[1])->type15b0 : -1);
+        ((UgoObj *)g_unk009c9f58)->f120c = 2.0f;
+        ((UgoObj *)g_unk009c9f5c)->f120c = 2.0f;
+      }
+    }
+    if (result != 2) {
+      g_unk009c9f58 = 0;
+      g_unk009c9f60 = 0.0f;
+      g_unk009c9f5c = 0;
+      g_unk009c9f64 = 0;
+    }
+  } else if (g_unk009c9f60 > 0.0f) {
+    g_unk009c9f60 -= FRAMETIME;
+    UgoObj *to;
+    UgoObj *from;
+    if (g_unk009c9f60 < 0.0f || (to = (UgoObj *)g_unk009c9f58) == 0 ||
+        (from = (UgoObj *)g_unk009c9f5c) == 0 || !(to->flags1fc & 1) ||
+        !(to->flags1fc & 0x1000) || to->dead != 0 || (to->b9ed & 2) ||
+        !(from->flags1fc & 1) || !(from->flags1fc & 0x1000) ||
+        from->dead != 0 || (from->b9ed & 2)) {
+      g_unk009c9f60 = 0.0f;
+      g_unk009c9f58 = 0;
+      g_unk009c9f5c = 0;
+      g_unk009c9f64 = 0;
+    }
+  }
+
+  i32 show[2];
+  show[0] = 0;
+  show[1] = 0;
+  if ((g_unk00ab0938 != 0 ||
+       (WORLD->area != 0 &&
+        ((*(u32 *)((u8 *)WORLD->area + 0x7c) & 4) | 0x100) == 4)) &&
+      Player[0] != 0 && (((UgoObj *)Player[0])->flags1fc & 0x80) &&
+      Player[1] != 0 && (((UgoObj *)Player[1])->flags1fc & 0x80)) {
+    show[0] = show[1] = 1;
+  }
+  for (i = 0; i < 2; ++i) {
+    object = (UgoObj *)Player[i];
+    if (object == 0 || show[i] == 0 || object->dead != 0)
+      continue;
+    if (object->f120c > 0.0f && g_unk00ab0938 == 0)
+      continue;
+    if (show[i] == 2) {
+      UgoRidePosition(object, &position);
+      position.y = (f32)(object->height * 0.5 + position.y);
+    } else {
+      position.x = object->v80.x;
+      position.y = (f32)(object->height * 1.5 + object->v80.y);
+      position.z = object->v80.z;
+    }
+    message = AddGameMsg_Default;
+    message.scale = 0.666f;
+    message.text = g_unk00936e70;
+    message.position = &position;
+    message.red = g_unk00960694[i][0];
+    message.green = g_unk00960694[i][1];
+    message.blue = g_unk00960694[i][2];
+    i32 phase = (i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0 * 65536.0);
+    message.alpha = (u8)(i32)(NuSinApprox(phase) * 48.0 + 80.0);
+    message.flags = 0x83;
+    message.player = 4;
+    AddGameMsg(&message);
+  }
+  if (MissionSys != 0 && Mission_Active((MISSIONSYS *)MissionSys) != 0 &&
+      *(i32 *)(MissionSys + 4) != 0)
+    FUN_004b7950((Unk4b7950Arg *)MissionSys);
+}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005c39c0
 static f32 NuVecMagInline(f32 *v);
@@ -3200,29 +4099,6 @@ typedef struct HEARTPOS_s {
   u32 pad10;
   i32 index; // 0x14, into WORLD->lev_objs
 } HEARTPOS;
-
-typedef struct ADDGAMEMSG_s {
-  char *text;       // 0x00
-  void *position;   // 0x04
-  void *target;     // 0x08
-  f32 scale;        // 0x0c
-  f32 target_scale; // 0x10
-  u8 red;           // 0x14
-  u8 green;         // 0x15
-  u8 blue;          // 0x16
-  u8 alpha;         // 0x17
-  u32 flags;        // 0x18
-  f32 duration;     // 0x1c
-  f32 delay;        // 0x20
-  u32 pad24;
-  void *p28; // 0x28
-  u32 pad2c[3];
-  void (*end_fn)(GAMEMESSAGE_s *); // 0x38
-  u32 pad3c[4];
-  i8 player; // 0x4c
-  u8 b4d;
-  u16 w4e;
-} ADDGAMEMSG;
 
 // GLOBAL: LEGOBATMAN 0x00960c98
 extern ADDGAMEMSG AddGameMsg_Default;

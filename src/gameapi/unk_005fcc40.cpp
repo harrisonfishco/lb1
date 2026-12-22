@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
+#include <stdlib.h>
 
 // FUNCTION: LEGOBATMAN 0x005fcc40
 static f32 NuFabs(f32 f);
@@ -75,20 +76,21 @@ void Unk_InlineUser_005fcc40(f32 *v, f32 a, i32 i) {
 #include <stddef.h>
 
 typedef struct ZIPUP_s {
-  numtx_s lower_mtx;      // 0x00
-  numtx_s upper_mtx;      // 0x40
-  char name[0x10];        // 0x80
-  nuvec_s lower_position; // 0x90
-  nuvec_s hook_origin;    // 0x9c
-  nuvec_s upper_position; // 0xa8
-  u16 hook_x_rotation;    // 0xb4
-  u16 hook_y_rotation;    // 0xb6
-  nuvec_s hook_position;  // 0xb8
-  u8 padc4[0xdc - 0xc4];
-  GameObject_s *occupant; // 0xdc
-  u8 pade0[0xe2 - 0xe0];
-  u16 direction;    // 0xe2
-  u16 facing_angle; // 0xe4
+  numtx_s lower_mtx;             // 0x00
+  numtx_s upper_mtx;             // 0x40
+  char name[0x10];               // 0x80
+  nuvec_s lower_position;        // 0x90
+  nuvec_s hook_origin;           // 0x9c
+  nuvec_s upper_position;        // 0xa8
+  u16 hook_x_rotation;           // 0xb4
+  u16 hook_y_rotation;           // 0xb6
+  nuvec_s hook_position;         // 0xb8
+  nuvec_s rider_start_offset;    // 0xc4
+  nuvec_s rider_target_position; // 0xd0
+  GameObject_s *occupant;        // 0xdc
+  u16 pitch_adjustment;          // 0xe0
+  u16 direction;                 // 0xe2
+  u16 facing_angle;              // 0xe4
   u8 pade6[0xe8 - 0xe6];
   u16 config0 : 1;
   u16 config1 : 1;
@@ -128,11 +130,19 @@ typedef struct ZIPUPSTATE_s {
   u16 marker;          // 0x08
   u16 marker_alt;      // 0x0a
   nuvec_s hook_offset; // 0x0c
-  u8 pad18[0x28 - 0x18];
-  f32 hook_z; // 0x28
-  f32 hook_y; // 0x2c
-  u32 flags;  // 0x30
-  i16 sfx;    // 0x34
+  f32 f18;             // 0x18
+  f32 f1c;             // 0x1c
+  f32 f20;             // 0x20
+  f32 f24;             // 0x24
+  f32 hook_z;          // 0x28
+  f32 hook_y;          // 0x2c
+  union {
+    u32 flags; // 0x30
+    struct {
+      u32 flat_hook : 1; // 0x30 bit 0
+    };
+  };
+  i16 sfx; // 0x34
 } ZIPUPSTATE;
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
@@ -488,6 +498,551 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
   return result;
 }
 
+// ZipUp_MoveCode's view of the player.
+struct ZipUpMoveObj {
+  u8 pad0[8];
+  u8 anim_packet[0x50 - 8]; // 0x08
+  Unk_GameObject50 *model;  // 0x50
+  struct {
+    u8 pad0[4];
+    u32 model_flags; // 0x04
+    u8 pad8[0x24 - 8];
+    struct {
+      u8 pad0[0xc4];
+      f32 jump_duration; // 0xc4
+      u8 padc8[0x144 - 0xc8];
+      u32 flags144;
+      u32 flags148;
+    } *game_character; // 0x24
+  } *character_data;   // 0x54
+  u16 yaw58;           // 0x58
+  u16 facing_angle;    // 0x5a
+  nuvec_s position;    // 0x5c
+  nuvec_s velocity;    // 0x68
+  u8 pad74[0x80 - 0x74];
+  nuvec_s collision_position; // 0x80
+  nuvec_s previous_collision; // 0x8c
+  u8 pad98[0xac - 0x98];
+  f32 collision_radius; // 0xac
+  u8 padb0[0xb4 - 0xb0];
+  f32 scaled_height; // 0xb4
+  u8 padb8[0x190 - 0xb8];
+  nuvec_s upper_position; // 0x190
+  nuvec_s lower_position; // 0x19c
+  u8 pad1a8[0x1fc - 0x1a8];
+  u32 b1fc_0 : 7;
+  u32 player_active : 1; // 0x1fc bit 7
+  u32 b1fc_8 : 24;
+  u8 pad200[0x246 - 0x200];
+  u16 movement_angle; // 0x246
+  u8 pad248[0x24d - 0x248];
+  u8 ground_flags; // 0x24d
+  u8 pad24e[0x94c - 0x24e];
+  nuvec_s entry;   // 0x94c
+  nuvec_s start;   // 0x958
+  nuvec_s swing;   // 0x964
+  nuvec_s landing; // 0x970
+  u8 pad97c[0x98c - 0x97c];
+  f32 context_timer; // 0x98c
+  u8 pad990[0x998 - 0x990];
+  f32 context_duration; // 0x998
+  u8 pad99c[0x9a0 - 0x99c];
+  f32 airborne_action_timer; // 0x9a0
+  u8 pad9a4[0x9bc - 0x9a4];
+  ZIPUP *zipup; // 0x9bc
+  u8 pad9c0[0x9c8 - 0x9c0];
+  i16 saved_pitch; // 0x9c8
+  u8 pad9ca[0x9d0 - 0x9ca];
+  i16 context_animation; // 0x9d0
+  u8 pad9d2[0x9d9 - 0x9d2];
+  u8 context_phase; // 0x9d9
+  u8 pad9da;
+  i8 character_context; // 0x9db
+  u8 pad9dc[0x9df - 0x9dc];
+  u8 action_movement_state; // 0x9df
+  u8 pad9e0[0x9e4 - 0x9e0];
+  u32 b9e4_0 : 5;
+  u32 on_zipup : 1; // 0x9e4 bit 5
+  u32 b9e4_6 : 1;   // 0x9e4 bit 6
+  u32 b9e4_7 : 2;
+  u32 b9e4_9 : 1; // 0x9e4 bit 9
+  u32 b9e4_10 : 22;
+  u8 pad9e8[0x112c - 0x9e8];
+  Unk_GameObject112c *input; // 0x112c
+  u8 pad1130[0x11c4 - 0x1130];
+  f32 f11c4; // 0x11c4
+  u8 pad11c8[0x123c - 0x11c8];
+  f32 fall_animation_timer; // 0x123c
+  u8 pad1240[0x131c - 0x1240];
+  u8 jump_variant_state; // 0x131c
+  u8 pad131d[0x1418 - 0x131d];
+  u32 b1418_0 : 22;
+  u32 b1418_22 : 1; // 0x1418 bit 22
+  u32 b1418_23 : 9;
+  u8 pad141c[0x1420 - 0x141c];
+  u8 use_action; // 0x1420
+  u8 pad1421[0x1440 - 0x1421];
+  nuvec_s target_velocity; // 0x1440
+  u8 pad144c[0x15b0 - 0x144c];
+  i16 id; // 0x15b0
+  u8 pad15b2[0x1642 - 0x15b2];
+  i16 land_animation; // 0x1642
+};
+
+i32 FUN_005cfd10(char *obj);
+i32 FUN_005cfe60(char *obj, i32 action);
+void FUN_005cf760(char *obj, i32 type, i32 sfx);
+i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
+                 f32 height, f32 duration_scale, i32 animation, i32 use_dest);
+i32 FUN_004019ba(void *obj, i32 context);
+i32 GameAudio_GetPlrSfxBits(void *object_ptr);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void PlayJumpSfx(GameObject_s *object, i32 type);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
+i32 RotDiff(u16 current, u16 target);
+i32 SuperWeirdo(GameObject_s *object);
+unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+void Unk_005d52f0(i32 id);
+void SetHeadTarget(GameObject_s *object, nuvec_s *target, i8 flag, f32 a, f32 b,
+                   f32 c);
+void FastWeaponOut(GameObject_s *object, i32 force_sound);
+void SetWeaponIn(GameObject_s *object);
+f32 NuVecXZDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
+f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
+f32 AnimListFrame(void *model, i32 animation, i32 frame);
+f32 AnimEndFrame(void *model, i32 animation);
+f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                 f32 end_frame, i32 subtract_blend_out);
+
+extern f32 FRAMETIME;
+extern nuvec_s v000;
+extern nuvec_s v001;
+// GLOBAL: LEGOBATMAN 0x0096055c
+extern i32 g_unk0096055c; // the zipup special move
+// GLOBAL: LEGOBATMAN 0x00960ddc
+extern i32 g_unk00960ddc; // the zipup hint
+// GLOBAL: LEGOBATMAN 0x009619e4
+extern i16 g_unk009619e4;
+// GLOBAL: LEGOBATMAN 0x00961a1c
+extern i16 g_unk00961a1c;
+// GLOBAL: LEGOBATMAN 0x00961a20
+extern i16 g_unk00961a20;
+// GLOBAL: LEGOBATMAN 0x00961a24
+extern i16 g_unk00961a24;
+
+// GLOBAL: LEGOBATMAN 0x00962b60
+static f32 ZipUpRiderOffsetScale = 0.9f;
+// GLOBAL: LEGOBATMAN 0x00962b64
+static f32 ZipUpRiderHeight = 0.5f;
+// GLOBAL: LEGOBATMAN 0x00962b68
+static f32 ZipUpSwingDuration = 1.5f;
+
+// The original's NuASin returns i16; the shared header's copy returns i32, so
+// call it through the i16 signature.
+static inline i16 NuACos(f32 cosine) {
+  return 0x4000 - ((i16 (*)(f32))NuASin)(cosine);
+}
+
+static inline i32 ZipUpFree(ZIPUP *zipup) {
+  if (zipup == NULL) {
+    return 0;
+  }
+  if (zipup->config0 && zipup->in_use) {
+    return 0;
+  }
+  return 1;
+}
+
+// saga ZipUp_MoveCode
+// STUB: LEGOBATMAN 0x005fd990
+void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
+                  u32 jump_pressed) {
+  ZipUpMoveObj *object;
+  nuvec_s delta;
+  nuvec_s offset;
+  nuvec_s end_offset;
+  nuvec_s direction;
+  ZIPUP *zipup;
+  nuvec_s *hook;
+  nuvec_s *destination;
+  i32 endpoint;
+  i32 player_active;
+
+  if (g_unk0096055c == -1) {
+    return;
+  }
+  object = (ZipUpMoveObj *)object_;
+  if (object->character_context == g_unk0096055c) {
+    if (object->action_movement_state == 1) {
+      f32 *playing;
+      f32 fraction;
+
+      playing = NULL;
+      if (((void **)object->model->p0c)[object->context_animation] == NULL ||
+          (playing = AnimPlaying(object->anim_packet, object->context_animation,
+                                 1, 0)) != NULL) {
+        object->context_timer += FRAMETIME;
+        if (object->context_timer >= object->context_duration) {
+          object->context_timer = object->context_duration;
+        }
+      }
+      object->velocity = v000;
+      switch (object->context_phase) {
+      case 0:
+        if (playing != NULL && *playing > 0.0f) {
+          f32 frame;
+
+          frame = AnimListFrame(object->model, object->context_animation, 0);
+          if (frame > 1.0f &&
+              frame < AnimEndFrame(object->model, object->context_animation)) {
+            fraction = (*playing - 1.0f) / (frame - 1.0f);
+            if (fraction > 1.0f) {
+              fraction = 1.0f;
+            }
+          } else {
+            fraction = object->context_timer / object->context_duration;
+          }
+        } else {
+          fraction = object->context_timer / object->context_duration;
+        }
+        NuVecSub(&delta, &object->start, &object->entry);
+        NuVecScale(&delta, &delta, fraction);
+        NuVecAdd(&object->position, &object->entry, &delta);
+        if (object->context_timer >= object->context_duration) {
+          object->context_phase = 1;
+          object->context_animation = g_unk00961a20;
+          object->context_timer = 0.0f;
+          object->context_duration = AnimDuration(
+              object->id, object->context_animation, 0.0f, 0.0f, 0);
+          if (object->context_duration <= 0.0f) {
+            object->context_duration = 1.0f;
+          }
+          GameAudio_PlaySfx(0x70, &object->collision_position,
+                            GameAudio_GetPlrSfxBits(object), 0);
+          NewBuzzFrames(object->input->pad0, 2, 0);
+        }
+        break;
+      case 1:
+        fraction = object->context_timer / object->context_duration;
+        NuVecSub(&delta, &object->swing, &object->start);
+        NuVecScale(&delta, &delta, fraction);
+        NuVecAdd(&object->position, &object->start, &delta);
+        if (object->context_timer >= object->context_duration) {
+          object->context_phase = 2;
+          object->context_animation = g_unk00961a24;
+          object->context_timer = 0.0f;
+          object->context_duration = AnimDuration(
+              object->id, object->context_animation, 0.0f, 0.0f, 0);
+          if (object->context_duration <= 0.0f) {
+            object->context_duration = 1.0f;
+          }
+          PlayJumpSfx(object_, 0);
+        }
+        break;
+      case 2:
+        fraction = object->context_timer / object->context_duration;
+        NuVecSub(&delta, &object->landing, &object->swing);
+        NuVecScale(&delta, &delta, fraction);
+        NuVecAdd(&object->position, &object->swing, &delta);
+        if (object->context_timer >= object->context_duration) {
+          if (!object->zipup->has_upper) {
+            f32 ground;
+
+            ground = GameShadow(NULL, &object->position, 0.0f, -1);
+            if (ground != 2000000.0 && object->position.y - ground > 0.5) {
+              object->ground_flags = 0;
+              NuVecSub(&object->velocity, &object->position,
+                       &object->previous_collision);
+              NuVecScale(&object->velocity, &object->velocity,
+                         1.0f / FRAMETIME);
+              object->f11c4 = 0.0f;
+              object->fall_animation_timer = 0.2f;
+              object->character_context = -1;
+              object->velocity.y = -2.0f;
+              return;
+            }
+          }
+          object->ground_flags = 2;
+          object->velocity.x = 0.0f;
+          object->velocity.y = -2.0f;
+          object->velocity.z = 0.0f;
+          object->character_context = -1;
+          if (object->input->f28 == 0.0f) {
+            FUN_005cfe60((char *)object, object->land_animation);
+          }
+        }
+        break;
+      }
+      return;
+    }
+    zipup = object->zipup;
+    hook = &zipup->hook_origin;
+    destination = object->context_phase == 0 ? &zipup->upper_position
+                                             : &zipup->lower_position;
+    if (!zipup->config0) {
+      if (NuVecDistSqr(&object->position, hook, NULL) < 0.1f * 0.1f ||
+          object->context_timer >= 5.0f) {
+        FUN_005cf760((char *)object, 6, -1);
+        GameAudio_PlaySfx(0x82, &object->collision_position, 0, 0);
+        object->facing_angle = object->yaw58 = object->movement_angle =
+            NuAtan2D(destination->x - object->position.x,
+                     destination->z - object->position.z);
+        object->airborne_action_timer =
+            NuVecXZDist(&object->position, destination, NULL) /
+            object->character_data->game_character->jump_duration;
+        object->velocity.x =
+            NuSinApprox(object->facing_angle) * object->airborne_action_timer;
+        object->velocity.z =
+            NuCosApprox(object->facing_angle) * object->airborne_action_timer;
+        object->on_zipup = 0;
+        object->zipup->in_use = 0;
+        object->zipup = NULL;
+        return;
+      }
+    }
+    zipup = object->zipup;
+    if (!object->zipup->active || !object->zipup->visible ||
+        !object->zipup->in_use || !object->on_zipup) {
+      object->on_zipup = 0;
+      object->character_context = -1;
+      zipup->in_use = 0;
+      object->zipup = NULL;
+      return;
+    }
+    if (zipup->config0) {
+      if (object->context_timer >= ZipUpSwingDuration) {
+        object->context_timer = 0.0f;
+        object->character_context = -1;
+        object->zipup->occupant = NULL;
+        object->on_zipup = 0;
+        object->zipup->in_use = 0;
+        object->fall_animation_timer = 0.2f;
+        object->zipup = NULL;
+        object->saved_pitch = 0;
+        object->target_velocity = v000;
+        object->target_velocity.y = -1.0f;
+        object->velocity = v000;
+        object->velocity.y = -1.0f;
+        GameAudio_PlaySfx(0x82, &object->collision_position, 0, 0);
+        return;
+      }
+      zipup->b9 = 1;
+      if (zipup->b9) {
+        u16 axis;
+        u16 end_angle;
+        i32 difference;
+        u16 half;
+        f32 normalized_time;
+        f32 pitch_adjustment;
+        i32 swing_pitch;
+
+        axis =
+            NuAtan2D(zipup->rider_start_offset.x, zipup->rider_start_offset.z);
+        NuVecSub(&end_offset, destination, hook);
+        end_offset.y += ZipUpRiderHeight;
+        end_angle = NuAtan2D(end_offset.x, end_offset.z);
+        difference = abs(0x8000 - (u16)RotDiff(axis, end_angle));
+        half = (u16)(difference * 0.5);
+        if (axis > 0x8000) {
+          axis += half;
+        } else {
+          axis -= half;
+        }
+        offset = zipup->rider_start_offset;
+        NuVecRotateY(&offset, &offset, (u16)-axis);
+        normalized_time = object->context_timer / ZipUpSwingDuration;
+        pitch_adjustment = zipup->pitch_adjustment;
+        swing_pitch =
+            (i32)((1.0f -
+                   (NuCosApprox(-(i32)(normalized_time * -32768.0)) + 1.0f) *
+                       0.5) *
+                  pitch_adjustment);
+        NuVecRotateX(&zipup->rider_target_position, &offset, swing_pitch);
+        NuVecRotateY(&zipup->rider_target_position,
+                     &zipup->rider_target_position, axis);
+        zipup->rider_target_position.y *=
+            1.0f - (1.0f - NuSinApprox(0x2000)) *
+                       NuSinApprox((i32)(normalized_time * 32768.0));
+        NuVecAdd(&zipup->rider_target_position, hook,
+                 &zipup->rider_target_position);
+      }
+      {
+        f32 old_time;
+
+        old_time = object->context_timer;
+        object->context_timer += FRAMETIME;
+        if (old_time < (f32)(ZipUpSwingDuration * 0.5f - 0.2f) &&
+            object->context_timer >= (f32)(ZipUpSwingDuration * 0.5f - 0.2f)) {
+          GameAudio_PlaySfx(0x81, &object->collision_position, 0, 0);
+        }
+      }
+    } else {
+      object->context_timer += FRAMETIME;
+      GameAudio_PlaySfx(0x80, &object->collision_position, 0, 0);
+    }
+    return;
+  }
+  if (!FUN_005cfd10((char *)object) && !FUN_004019ba(object, g_unk0096055c)) {
+    return;
+  }
+  player_active = object->player_active;
+  if (!player_active && object->use_action != 4) {
+    return;
+  }
+  if ((object->character_data->model_flags & 0x100000) == 0) {
+    if (!player_active) {
+      return;
+    }
+    if (!SuperWeirdo(object_)) {
+      if ((object->character_data->model_flags & 8) == 0 ||
+          (object->character_data->game_character->flags144 & 0x8000000) != 0 ||
+          !Cheats_CheckFlags(0x800000)) {
+        return;
+      }
+    }
+  }
+  zipup = (ZIPUP *)FUN_005fd7a0(
+      (Unk5fd7a0World *)g_unk00960894, &object->lower_position,
+      object->collision_radius, NULL, &endpoint, (u8 *)object);
+  if (FUN_004019ba(object, g_unk0096055c)) {
+    object->context_timer -= FRAMETIME;
+    if (object->context_timer <= 0.0f) {
+      object->character_context = -1;
+    }
+  }
+  if (zipup == NULL) {
+    return;
+  }
+  if ((special_pressed != 0 ||
+       (zipup->config5 && jump_pressed != 0 &&
+        abs(RotDiff(object->facing_angle,
+                    NuAtan2D(zipup->hook_origin.x - object->position.x,
+                             zipup->hook_origin.z - object->position.z))) <
+            0x4000) ||
+       FUN_004019ba(object, g_unk0096055c)) &&
+      ZipUpFree(zipup)) {
+    if ((object->character_data->model_flags & 0x100000) == 0) {
+      destination =
+          endpoint == 0 ? &zipup->upper_position : &zipup->lower_position;
+      if (StartBigJump(object_, destination, 0, 0.5f, 1.0f, 0, 0)) {
+        object->b9e4_9 = 1;
+      }
+      return;
+    }
+    if (object->player_active) {
+      Unk_005d52f0(g_unk00960ddc);
+    }
+    object->character_context = (i8)g_unk0096055c;
+    object->zipup = zipup;
+    zipup->occupant = object_;
+    object->on_zipup = 1;
+    object->zipup->in_use = 1;
+    if ((object->character_data->game_character->flags148 & 0x200) != 0 &&
+        !object->b1418_22) {
+      object->action_movement_state = 1;
+      SetWeaponIn(object_);
+      GameAudio_PlaySfx(0x6f, &object->collision_position,
+                        GameAudio_GetPlrSfxBits(object), 0);
+      object->context_phase = 0;
+      object->context_animation = g_unk00961a1c;
+      object->context_timer = 0.0f;
+      object->context_duration =
+          AnimDuration(object->id, object->context_animation, 0.0f, 0.0f, 0);
+      if (object->context_duration <= 0.0f) {
+        object->context_duration = 0.5f;
+      }
+      object->b9e4_6 = 0;
+      NuVecRotateY(&direction, &v001,
+                   endpoint == 0 ? object->zipup->facing_angle
+                                 : object->zipup->facing_angle + 0x8000);
+      object->entry = object->position;
+      NuVecScale(&delta, &direction, ZipUp_State->f18);
+      NuVecAdd(&object->start,
+               &(&object->zipup->lower_position)[endpoint != 0 ? 2 : 0],
+               &delta);
+      if (zipup->config5 && !ZipUp_State->flat_hook) {
+        object->start.y = zipup->hook_origin.y - ZipUp_State->hook_y;
+      }
+      object->start.y += ZipUp_State->f1c;
+      NuVecScale(&delta, &direction, ZipUp_State->f20 - ZipUp_State->f18);
+      NuVecAdd(&object->swing, &object->start, &delta);
+      if (zipup->config5 && !ZipUp_State->flat_hook) {
+        object->swing.y = zipup->hook_origin.y - ZipUp_State->hook_y;
+      }
+      object->swing.y += ZipUp_State->f24;
+      object->landing = (&object->zipup->lower_position)[endpoint != 0 ? 0 : 2];
+      object->landing.y = endpoint == 0 ? zipup->upper_ground_height
+                                        : zipup->lower_ground_height;
+      object->facing_angle = NuAtan2D(object->landing.x - object->start.x,
+                                      object->landing.z - object->start.z);
+      object->ground_flags = 0;
+    } else {
+      nuvec_s *start;
+      nuvec_s *heading;
+      f32 dx;
+      f32 dz;
+      i32 angle;
+      i32 pitch;
+      u16 yaw;
+
+      zipup = object->zipup;
+      object->action_movement_state = 0;
+      object->context_animation = g_unk009619e4;
+      hook = &zipup->hook_origin;
+      if (endpoint == 0) {
+        object->context_phase = 0;
+        start = &zipup->lower_position;
+        destination = &zipup->upper_position;
+      } else {
+        object->context_phase = 1;
+        start = &zipup->upper_position;
+        destination = &zipup->lower_position;
+      }
+      heading = start->x == hook->x && start->z == hook->z ? destination : hook;
+      object->facing_angle =
+          NuAtan2D(heading->x - start->x, heading->z - start->z);
+      object->velocity.y = 0.0f;
+      object->context_timer = 0.0f;
+      GameAudio_PlaySfx(0x7f, &object->upper_position, 0, 0);
+      FastWeaponOut(object_, 0);
+      object->jump_variant_state = 0;
+      dx = hook->x - start->x;
+      dz = hook->z - start->z;
+      angle = NuAtan2D(hook->y - start->y, NuFsqrt(dx * dx + dz * dz));
+      pitch = 0x4000 - abs(angle);
+      object->saved_pitch = angle < 0 ? -pitch : pitch;
+      if (!object->zipup->config0) {
+        return;
+      }
+      NuVecSub(&object->zipup->rider_start_offset, start, hook);
+      NuVecSub(&end_offset, destination, hook);
+      end_offset.y = (f32)(end_offset.y + ZipUpRiderHeight);
+      object->zipup->rider_start_offset.x =
+          (f32)(object->zipup->rider_start_offset.x * ZipUpRiderOffsetScale);
+      object->zipup->rider_start_offset.y *= ZipUpRiderOffsetScale;
+      object->zipup->rider_start_offset.y +=
+          ZipUpRiderHeight * object->scaled_height;
+      object->zipup->rider_start_offset.z *= ZipUpRiderOffsetScale;
+      yaw = NuAtan2D(object->zipup->rider_start_offset.x,
+                     object->zipup->rider_start_offset.z);
+      offset = object->zipup->rider_start_offset;
+      NuVecRotateY(&offset, &offset, -yaw);
+      NuVecRotateY(&end_offset, &end_offset, -yaw);
+      NuVecNorm(&offset, &offset);
+      NuVecNorm(&end_offset, &end_offset);
+      object->zipup->pitch_adjustment =
+          NuACos(offset.z * end_offset.z + offset.y * end_offset.y);
+      object->zipup->rider_target_position = object->zipup->rider_start_offset;
+      NuVecAdd(&object->zipup->rider_target_position, hook,
+               &object->zipup->rider_target_position);
+    }
+  } else {
+    SetHeadTarget(object_, &zipup->hook_origin, 5, 2.0f, 1.0f, 2.0f);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005fead0
 static void FUN_005fead0(Unk5fead0Obj *obj, nuvec_s *out) {
   i32 joint;
@@ -529,9 +1084,6 @@ void ZipUps_Update(void *world_ptr, void *unused, f32 dt) {
     }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x0096055c
-extern i32 g_unk0096055c; // the zipup special move
 
 // FUNCTION: LEGOBATMAN 0x005fed80
 void ZipUp_Release(GameObject_s *obj) {

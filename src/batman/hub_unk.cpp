@@ -2820,7 +2820,7 @@ struct PC_DEVICE_BACKEND { // size 0x700
 
 // 0: 4:3, 1: 16:9, 2: 16:10, 3: custom.
 // FUNCTION: LEGOBATMAN 0x00492c30
-f32 PC_DEVICE_BACKEND::GetActiveAspect() {
+inline f32 PC_DEVICE_BACKEND::GetActiveAspect() {
   switch (g_unk0094c070) {
   case 0:
     return 4.0f / 3.0f;
@@ -3872,6 +3872,413 @@ void FUN_0049b2e0(i32 area, i32 a, i32 b) {
   g_unk009c96b0 = area;
 }
 
+enum HubFreePlayMenuMode {
+  FREEPLAY_MENU_OPENING,
+  FREEPLAY_MENU_CHOOSING,
+  FREEPLAY_MENU_CANCELLED,
+  FREEPLAY_MENU_CONFIRMED,
+  FREEPLAY_MENU_STARTING
+};
+// GLOBAL: LEGOBATMAN 0x009c98d8
+extern APICHARACTERMODELLIST HubFreePlayDrawList[];
+// GLOBAL: LEGOBATMAN 0x0093ea50
+extern f32 HubFreePlayFinalSize;
+// GLOBAL: LEGOBATMAN 0x0093ea54
+extern f32 HubFreePlayBigY;
+// GLOBAL: LEGOBATMAN 0x0093ea58
+extern f32 HubFreePlayBigSize;
+// GLOBAL: LEGOBATMAN 0x0093ea5c
+extern f32 HubFreePlayNameY;
+// GLOBAL: LEGOBATMAN 0x0093ea60
+extern f32 HubFreePlayNameSize;
+// GLOBAL: LEGOBATMAN 0x0093ea64
+extern i32 HubFreePlayNameAlign;
+// GLOBAL: LEGOBATMAN 0x00965954
+extern f32 g_unk00965954; // icon dx
+// GLOBAL: LEGOBATMAN 0x00965958
+extern f32 g_unk00965958; // icon dy
+// GLOBAL: LEGOBATMAN 0x00965960
+extern f32 g_unk00965960; // icon size
+// GLOBAL: LEGOBATMAN 0x00965964
+extern f32 g_unk00965964; // collection y
+// GLOBAL: LEGOBATMAN 0x009cd878
+extern "C" i16 g_unk009cd878;
+// GLOBAL: LEGOBATMAN 0x009cda6c
+extern i16 g_unk009cda6c;
+// GLOBAL: LEGOBATMAN 0x009cd8c4
+extern i16 g_unk009cd8c4;
+// GLOBAL: LEGOBATMAN 0x009cda94
+extern i16 g_unk009cda94;
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern PC_DEVICE_BACKEND g_unk009d08d0;
+extern f32 g_unk00a97d70;
+extern i32 last_hub_area;
+struct Unk00640b80Collection;
+void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
+                     APICHARACTERMODELLIST_s *models, f32 alpha,
+                     i32 hide_selected);
+i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
+char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
+                      i32 use_file_name);
+
+// from saga-pc legogame/hub.cpp
+// FUNCTION: LEGOBATMAN 0x0049b440
+void HubDrawFreePlaySelect(void) {
+  f32 alpha;
+  f32 opacity;
+  f32 progress;
+  f32 base_size;
+  f32 target_size;
+  f32 eased;
+  f32 x;
+  f32 base_y;
+  HubCursorCollection *collection;
+  if (((HubFreeArea *)ADataList)[g_unk009c96b0].flags & 1) {
+    collection = (HubCursorCollection *)VehicleArea_GetCollection(
+        (AREADATA_s *)&((HubFreeArea *)ADataList)[g_unk009c96b0]);
+  } else {
+    collection = (HubCursorCollection *)&g_unk009c58b8;
+  }
+  if (g_unk00a97d70 > 0.0f) {
+    return;
+  }
+  if (g_unk009c9124 == FREEPLAY_MENU_OPENING) {
+    alpha = (f32)(g_unk009c90bc / (g_unk009c90a0 * .5));
+    if (alpha > 1.0f) {
+      alpha = 1.0f;
+    }
+    alpha = 1.0f - alpha;
+    if (alpha > 0.0f) {
+      if ((((HubFreeArea *)ADataList)[last_hub_area].flags & 0x100) != 0) {
+        HubDrawSuperBonusStats(
+            (HubStatsArea *)&((HubFreeArea *)ADataList)[last_hub_area], alpha);
+        HubDrawBonusModeMenu(0, alpha);
+      } else if ((((HubFreeArea *)ADataList)[last_hub_area].flags & 4) != 0) {
+        if (g_unk009c90a4 != 0) {
+          HubDrawArcadeStats(alpha);
+        } else {
+          HubDrawBonusStats(alpha, -1, g_unk009c9088, g_unk009c9170);
+        }
+        HubDrawBonusModeMenu(0, alpha);
+      } else {
+        FUN_00496b60(alpha, last_hub_area, -1);
+        HubDrawSelectModeMenu(0, alpha);
+      }
+    }
+  }
+  if (g_unk009c9124 != FREEPLAY_MENU_CONFIRMED &&
+      g_unk009c9124 != FREEPLAY_MENU_STARTING) {
+    if (g_unk009c9124 == FREEPLAY_MENU_CANCELLED) {
+      if (g_unk009c90bc >= g_unk009c90a0 - .10000000149011612) {
+        alpha = 0.0f;
+      } else {
+        alpha =
+            (f32)(1.0f - g_unk009c90bc / (g_unk009c90a0 - .10000000149011612));
+      }
+    } else {
+      alpha = 1.0f;
+    }
+    {
+      i32 model = PlayerID[0];
+      opacity = (g_unk00aca818[0] != 0 ? 1.0f : g_unk009437e8) * alpha;
+      if (g_unk009c96b8[0] > 0.0f) {
+        progress = g_unk009c96b8[0] / g_unk0093f584;
+        if (g_unk009c911c[0] == 0) {
+          progress = 1.0f - progress;
+        }
+        opacity *= progress;
+      } else if (g_unk009c911c[0] != 0) {
+        model = HubFreePlayModel[0];
+      }
+      if (opacity > 0.0f) {
+        FUN_0061f8f0(
+            model,
+            Player[0] != 0 ? *(IconDrawName **)((u8 *)Player[0] + 0x1144) : 0,
+            -g_unk00943814, STATSPOSY, 0.0f, g_unk00943810, 0x85, opacity,
+            opacity, 1, NULL);
+      }
+    }
+    {
+      i32 model = PlayerID[1];
+      opacity = (g_unk00aca818[1] != 0 ? 1.0f : g_unk009437e8) * alpha;
+      if (g_unk009c96b8[1] > 0.0f) {
+        progress = g_unk009c96b8[1] / g_unk0093f584;
+        if (g_unk009c911c[1] == 0) {
+          progress = 1.0f - progress;
+        }
+        opacity *= progress;
+      } else if (g_unk009c911c[1] != 0) {
+        model = HubFreePlayModel[1];
+      }
+      if (opacity > 0.0f) {
+        FUN_0061f8f0(
+            model,
+            Player[1] != 0 ? *(IconDrawName **)((u8 *)Player[1] + 0x1144) : 0,
+            g_unk00943814, STATSPOSY, 0.0f, g_unk00943810, 0x84, opacity,
+            opacity, 1, NULL);
+      }
+    }
+    if (g_unk009c9124 == FREEPLAY_MENU_CHOOSING) {
+      for (i32 player = 0; player < 2; ++player) {
+        const i32 other = (player + 1) & 1;
+        if (g_unk00aca818[player] == 0) {
+          continue;
+        }
+        i32 model = HubFreePlayModel[player];
+        if (Collection_Got(model) == 0) {
+          model = -1;
+        }
+        opacity = g_unk00aca818[player] != 0 ? 1.0f : g_unk009437e8;
+        if (g_unk009c96b8[player] <= 0.0f) {
+          opacity *= g_unk009c9104[player];
+        }
+        i32 frame;
+        f32 target_x;
+        if (player == 0) {
+          x = -.4f;
+          frame = 0x85;
+          target_x = -g_unk00943814;
+        } else {
+          x = .4f;
+          frame = 0x84;
+          target_x = g_unk00943814;
+        }
+        if (g_unk00aca818[other] == 0) {
+          x = 0.0f;
+        }
+        base_y = HubFreePlayBigY;
+        base_size = HubFreePlayBigSize;
+        if (g_unk00ab0578 != NULL && g_unk00ab0578[0xc] != 0) {
+          base_size = (f32)(base_size * .875);
+        }
+        f32 target_y = STATSPOSY;
+        target_size = g_unk00965960;
+        f32 text_alpha;
+        if (g_unk009c96b8[player] > 0.0f) {
+          progress = g_unk009c96b8[player] / g_unk0093f584;
+          if (g_unk009c911c[player] == 0) {
+            progress = 1.0f - progress;
+          }
+          eased =
+              (f32)(1.0 -
+                    (NuSinApprox(0x4000 - (i32)((1.0f - progress) * -32768.0)) +
+                     1.0) *
+                        .5);
+          text_alpha = progress;
+        } else {
+          eased = 0.0f;
+          if (g_unk009c911c[player] != 0) {
+            opacity = 0.0f;
+            text_alpha = 0.0f;
+          } else {
+            text_alpha = 1.0f;
+          }
+        }
+        if (opacity > 0.0f) {
+          FUN_0061f8f0(model, NULL, (target_x - x) * eased + x,
+                       (target_y - base_y) * eased + base_y, 0.0f,
+                       (target_size - base_size) * eased + base_size, frame,
+                       opacity, opacity, 1, NULL);
+        }
+        if (model != -1 && text_alpha > 0.0f) {
+          char name[128];
+          SmartTextEx(GameObj_GetName(model, NULL, name, 0), x,
+                      HubFreePlayNameY, 1.0f, HubFreePlayNameSize,
+                      HubFreePlayNameSize, HubFreePlayNameSize,
+                      HubFreePlayNameAlign, 255, 191, 0, 0.75f, 2, NULL, 0,
+                      (i32)(opacity * 128.0 * text_alpha));
+        }
+      }
+    }
+  }
+  APICHARACTERMODELLIST *list = HubFreePlayDrawList;
+  if (g_unk009c9124 == FREEPLAY_MENU_OPENING) {
+    list[0].model_id = HubFreePlayModel[0];
+    list[1].model_id = HubFreePlayModel[1];
+    list[2].model_id = -1;
+    base_y = -((1.0f - NuFabs(g_unk00965964)) + 1.0f);
+    const f32 y =
+        (g_unk00965964 - base_y) *
+            NuSinApprox((i32)(g_unk009c90bc / g_unk009c90a0 * 16384.0)) +
+        base_y;
+    Collection_Draw((Unk00640b80Collection *)collection, 0.0f, y,
+                    collection->scale, (APICHARACTERMODELLIST_s *)list, 1.0f,
+                    1);
+    HubDrawIconCursors(collection, 1, 1.0f, 1.0f);
+    return;
+  }
+  if (g_unk009c9124 == FREEPLAY_MENU_CHOOSING) {
+    list[0].model_id = HubFreePlayModel[0];
+    list[1].model_id = HubFreePlayModel[1];
+    list[2].model_id = -1;
+    Collection_Draw((Unk00640b80Collection *)collection, 0.0f, g_unk00965964,
+                    collection->scale, (APICHARACTERMODELLIST_s *)list, 1.0f,
+                    1);
+    HubDrawIconCursors(collection, 1, 1.0f, 1.0f);
+    i32 select[2];
+    i32 back[2];
+    i32 status[2];
+    for (i32 player = 0; player < 2; ++player) {
+      const i32 other = (player + 1) & 1;
+      status[player] = back[player] = select[player] = -1;
+      switch (g_unk009c911c[player]) {
+      case 0:
+        if (g_unk009c96b8[player] <= 0.0f) {
+          select[player] = g_unk009cd8bc;
+          back[player] = g_unk009cd878;
+          status[player] = g_unk009cda70;
+        }
+        break;
+      case 1:
+        if (g_unk009c96b8[player] <= 0.0f) {
+          select[player] = g_unk009cd898;
+          back[player] = g_unk009cd8a8;
+          status[player] = g_unk009cda6c;
+        }
+        break;
+      case 2:
+      case 3:
+        if (g_unk00aca818[other] != 0 &&
+            g_unk009c911c[other] < g_unk009c911c[player]) {
+          back[player] = g_unk009cd8c4;
+          status[player] = g_unk009cda94;
+        }
+        break;
+      }
+    }
+    DrawPlayerIconPrompts(HubMissionActive0, select[0], 1.0f, -1, back[0], -1,
+                          status[0], HubMissionActive1, select[1], 1.0f, -1,
+                          back[1], -1, status[1]);
+    return;
+  }
+  if (g_unk009c9124 != FREEPLAY_MENU_CONFIRMED &&
+      g_unk009c9124 != FREEPLAY_MENU_STARTING) {
+    if (g_unk009c9124 == FREEPLAY_MENU_CANCELLED) {
+      list[0].model_id = HubFreePlayModel[0];
+      list[1].model_id = HubFreePlayModel[1];
+      i32 count = 2;
+      for (i32 i = 0; i < fpcount; ++i) {
+        list[count++] = fplist[i];
+      }
+      list[count].model_id = -1;
+      f32 cursor_alpha;
+      if (g_unk009c90bc >= g_unk009c90a0 - .10000000149011612) {
+        alpha = cursor_alpha = 0.0f;
+      } else {
+        alpha = cursor_alpha =
+            (f32)(1.0f - g_unk009c90bc / (g_unk009c90a0 - .10000000149011612));
+      }
+      Collection_Draw((Unk00640b80Collection *)collection, 0.0f, g_unk00965964,
+                      collection->scale, (APICHARACTERMODELLIST_s *)list, alpha,
+                      1);
+      HubDrawIconCursors(collection, 1, 1.0f, cursor_alpha);
+      return;
+    }
+    return;
+  }
+  list[0].model_id = HubFreePlayModel[0];
+  list[1].model_id = HubFreePlayModel[1];
+  i32 count = 2;
+  list[count].model_id = -1;
+  for (i32 i = 0; i < fpcount; ++i) {
+    if (InModelList((APICHARACTERMODELLIST_s *)list, fplist[i].model_id,
+                    NULL) == 0) {
+      list[count++] = fplist[i];
+      list[count].model_id = -1;
+    }
+  }
+  list[count++].model_id = -1;
+  progress = g_unk009c90bc / g_unk009c90a0;
+  if (g_unk009c9124 == FREEPLAY_MENU_CONFIRMED) {
+    opacity = g_unk009c90bc < .800000011920929
+                  ? (f32)(1.0 - g_unk009c90bc / .800000011920929)
+                  : 0.0f;
+    Collection_Draw((Unk00640b80Collection *)collection, 0.0f, g_unk00965964,
+                    collection->scale, (APICHARACTERMODELLIST_s *)list, opacity,
+                    1);
+  }
+  --count;
+  f32 size = HubFreePlayFinalSize;
+  if (count > 8) {
+    size = (f32)(HubFreePlayFinalSize - (count - 8) * .019999999552965164);
+  }
+  if (size < .10000000149011612) {
+    size = .1f;
+  }
+  eased = size / g_unk00965960;
+  f32 dx = g_unk00965954 * eased;
+  if (g_unk00ab0578 != NULL && g_unk00ab0578[0xc] != 0) {
+    dx = (f32)(dx * ((f64)(4.0f / 3.0f) / g_unk009d08d0.GetActiveAspect()));
+  }
+  const f32 dy = (f32)(g_unk00965958 * eased * .5 * .875);
+  x = (f32) - ((count - 1) * dx * .5 * .5);
+  for (i32 i = 0; i < count; ++i, x = (f32)(x + dx * .5)) {
+    const i32 model = list[i].model_id;
+    f32 y = (i & 1) == 0 ? -dy : dy;
+    f32 draw_x;
+    f32 draw_size;
+    f32 draw_alpha;
+    i32 frame;
+    if (g_unk009c9124 == FREEPLAY_MENU_CONFIRMED) {
+      f32 source_x;
+      f32 opacity;
+      if (i == 0) {
+        source_x = -g_unk00943814;
+        base_y = STATSPOSY;
+        base_size = g_unk00965960;
+        opacity = g_unk00aca818[0] != 0 ? 1.0f : g_unk009437e8;
+        frame = 0x85;
+      } else if (i == 1) {
+        source_x = g_unk00943814;
+        base_y = STATSPOSY;
+        base_size = g_unk00965960;
+        opacity = g_unk00aca818[1] != 0 ? 1.0f : g_unk009437e8;
+        frame = 0x84;
+      } else {
+        const i32 index =
+            Collection_FindIndex(model, collection->list, collection->count);
+        if (index == -1) {
+          continue;
+        }
+        source_x = collection->list[index].grid_x;
+        base_y = collection->list[index].grid_y;
+        base_size = collection->scale * g_unk00965960;
+        if (g_unk00ab0578 != NULL && g_unk00ab0578[0xc] != 0) {
+          base_size = (f32)(base_size * .875);
+        }
+        opacity = 1.0f;
+        frame = 0x86;
+      }
+      target_size = size;
+      if (g_unk00ab0578 != NULL && g_unk00ab0578[0xc] != 0) {
+        target_size = (f32)(target_size * .875);
+      }
+      eased =
+          (f32)(1.0 -
+                (NuSinApprox(0x4000 - (i32)(progress * -32768.0)) + 1.0) * .5);
+      draw_x = (x - source_x) * eased + source_x;
+      y = (y - base_y) * eased + base_y;
+      draw_size = (target_size - base_size) * eased + base_size;
+      draw_alpha = (1.0f - opacity) * eased + opacity;
+    } else {
+      if (i == 0) {
+        frame = 0x85;
+      } else {
+        frame = i == 1 ? 0x84 : 0x86;
+      }
+      draw_x =
+          (f32)((1.0 - NuSinApprox(0x4000 - (i32)(progress * -16384.0))) * 2.0 +
+                x);
+      draw_size = size;
+      if (g_unk00ab0578 != NULL && g_unk00ab0578[0xc] != 0) {
+        draw_size = (f32)(draw_size * .875);
+      }
+      draw_alpha = 1.0f;
+    }
+    FUN_0061f8f0(model, NULL, draw_x, y, 0.0f, draw_size, frame, draw_alpha,
+                 draw_alpha, 1, NULL);
+  }
+}
 extern char g_unk009ca3c0[], g_unk009ca3cc[], g_unk009ca3d8[], g_unk009ca3e4[],
     g_unk009ca3f0[], g_unk009ca3fc[], g_unk009ca408[], g_unk009ca414[],
     g_unk009ca420[];

@@ -396,7 +396,7 @@ i32 FUN_00532210(u32 *out) {
   return ok;
 }
 
-// STUB: LEGOBATMAN 0x00532460
+// FUNCTION: LEGOBATMAN 0x00532460
 u32 FUN_00532460(void) {
   u32 v;
   i32 ok;
@@ -410,7 +410,7 @@ u32 FUN_00532460(void) {
   return v;
 }
 
-// STUB: LEGOBATMAN 0x00532494
+// FUNCTION: LEGOBATMAN 0x00532494
 i32 GetUnk0094e494() { return g_unk0094e494; }
 
 typedef void *(__stdcall *Unk0053249aLoadLibraryFn)(const char *);
@@ -461,7 +461,7 @@ i32 FUN_0053249a(void) {
   return g_unk0094e490;
 }
 
-// STUB: LEGOBATMAN 0x00532840
+// FUNCTION: LEGOBATMAN 0x00532840
 int Unk00532840(void) { return -3; }
 
 // FUNCTION: LEGOBATMAN 0x00532960

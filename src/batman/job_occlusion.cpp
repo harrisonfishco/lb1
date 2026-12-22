@@ -230,9 +230,7 @@ extern float g_unk00854238;
 
 // Projects each item's 4 points, builds a min/max pair per item and drops
 // the items whose box is outside clip space; returns the number kept.
-// STUB: LEGOBATMAN 0x0073c770
-// Byte-exact per match.py; stays a STUB because tools/symbols/manifest.tsv
-// only lists 537 B for this address (it runs on into the CRT code behind it).
+// FUNCTION: LEGOBATMAN 0x0073c770
 int JobOccUnk0073c770(JobOccVec **out, JobOccSrc *src, const float *m) {
   // The local names and their declaration order give the /Od stack slots.
   JobOccVec *numP; // corner being projected

@@ -477,7 +477,7 @@ Unk0069f030String &Unk0069f030String::erase(u32 pos, u32 n) {
   return *this;
 }
 
-// STUB: LEGOBATMAN 0x0069f110
+// FUNCTION: LEGOBATMAN 0x0069f110
 void StdString::FUN_0069f110(u32 n, u32 keep) {
   u32 newres = n | 15;
   if (newres > 0xfffffffe) {

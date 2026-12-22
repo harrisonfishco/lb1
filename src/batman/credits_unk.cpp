@@ -929,7 +929,7 @@ void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end, f32 clock,
                        0xff, 0xff, g_unk0085948c, g_unk0093fa50, box, 0,
                        (u8)(fade * 128.0), remaining, (u8)(blink ? '_' : ' '));
       remaining -= lens[i];
-      y = y - (box[5] + 0.08);
+      y = y - (box[5] + 0.08f);
     }
     if (typing == 0 && shown == total && g_unk009ca988 == 0 && blink != 0) {
       FUN_006c2fd0(cursor, g_unk0093fa14, g_unk0093fa18, 1.0f, g_unk0093fa58,

@@ -1644,7 +1644,7 @@ void GCutsceneSetCallback_ad759c(GCutsceneCallback fn);
 void GCutsceneSetCallback_ad75a4(GCutsceneCallback fn);
 void GCutsceneSetCallback_ad75a8(GCutsceneCallback fn);
 void GCutsceneSetCallback_ad75b4(GCutsceneCallback fn);
-void CutScene_Cb_0061bb10(int index, GCutscene *cs, float t, void *user);
+void CutScene_Cb_0061bb10(int index, GCutscene *cs, float t, i32 paused);
 void CutScene_Cb_0061b320(void *p);
 void CutScene_Cb_0061b750(void *p);
 void CutScene_Cb_0061b290(void *p);
@@ -1740,11 +1740,741 @@ void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix) {
   NuRndrEndReflectionRender();
 }
 
+struct CutDrawAnimConfig {
+  u32 pad0;
+  u8 flags; // 0x04: 2 cycle
+};
+
+struct CutDrawHier {
+  u8 pad0[0x168];
+  i32 layer_count; // 0x168
+  u8 pad16c[0x1a0 - 0x16c];
+  u8 suppress_shadow_points; // 0x1a0
+};
+
+struct CutDrawModel {
+  i16 model_id; // 0x00
+  u8 pad2[2];
+  CutDrawHier *hierarchy;                // 0x04
+  CutDrawAnimConfig **animation_configs; // 0x08
+  void **model_data_b;                   // 0x0c
+  void **model_data_c;                   // 0x10
+  void *points_of_interest[20];          // 0x14
+  u8 pad64[0x6c - 0x64];
+};
+
+struct CutDrawGameData { // size 0x240
+  i32 (*make_layer_list)(CutDrawModel *model, i16 *indices, u32 layer_mask);
+  u8 pad4[0x120 - 4];
+  f32 shadow_radius; // 0x120
+  u8 pad124[0x13c - 0x124];
+  u32 flags_13c; // 0x13c
+  u8 pad140[0x144 - 0x140];
+  u32 flags_144; // 0x144
+  u8 pad148[0x154 - 0x148];
+  i32 layer_mask_special; // 0x154
+  i32 layer_mask;         // 0x158
+  u8 pad15c[0x174 - 0x15c];
+  u32 shadow_locators; // 0x174
+  u8 pad178[0x1da - 0x178];
+  u8 blob_shadow_alpha; // 0x1da
+  u8 pad1db[0x214 - 0x1db];
+  i8 head_locator; // 0x214
+  u8 pad215;
+  i8 thingy_locator; // 0x216
+  u8 pad217[0x240 - 0x217];
+};
+
+struct CutDrawCharData { // size 0x48
+  u32 pad0;
+  u32 model_flags; // 0x04
+  u8 pad8[0x24 - 8];
+  CutDrawGameData *game_character; // 0x24
+  u8 pad28[0x30 - 0x28];
+  f32 collision_radius; // 0x30
+  u8 pad34[0x3c - 0x34];
+  f32 model_scale; // 0x3c
+  u8 flags;        // 0x40
+  u8 pad41[0x48 - 0x41];
+};
+
+struct CutDrawCharSys {
+  u8 pad0[0x18];
+  CutDrawModel *models;       // 0x18
+  i16 *playermodelids;        // 0x1c
+  CutDrawCharData *char_data; // 0x20
+};
+
+struct CutDrawSuit {
+  u8 pad0[0x14];
+  u32 flags; // 0x14
+  u32 pad18;
+  i32 layer_mask; // 0x1c
+};
+
+struct CutDrawObject {
+  u8 pad0[0x50];
+  CutDrawModel *character_model; // 0x50
+  u8 pad54[0x5c - 0x54];
+  NUVEC position; // 0x5c
+  u8 pad68[0xb8 - 0x68];
+  NUMTX transform; // 0xb8
+  u8 padf8[0x1144 - 0xf8];
+  CutDrawSuit *suit; // 0x1144
+  u8 pad1148[0x15b0 - 0x1148];
+  i16 character_id; // 0x15b0
+};
+
+struct CutDrawCharacter { // size 0x64
+  u8 pad0[0x48];
+  void *face_animation;  // 0x48
+  void *extra_animation; // 0x4c
+  u8 pad50[0x5c - 0x50];
+  u8 flags; // 0x5c: 2 model only, 0x10 shadow, 0x20 reflection
+  u8 animation_index;
+  u8 locator_count; // 0x5e
+  u8 pad5f;
+  u8 locator_index; // 0x60
+  u8 pad61[3];
+};
+
+struct CutDrawCharInst { // size 0x18
+  void *model;           // 0x00
+  f32 blend_progress;    // 0x04
+  u8 pad8[4];
+  f32 frame_a;          // 0x0c
+  f32 frame_b;          // 0x10
+  u8 flags;             // 0x14
+  u8 current_animation; // 0x15
+  u8 animation_a;       // 0x16
+  u8 animation_b;       // 0x17
+};
+
+struct CutDrawLocator { // size 0x64
+  u8 pad0[0x5a];
+  u8 joint_index; // 0x5a
+  u8 pad5b[0x64 - 0x5b];
+};
+
+struct CutDrawLocatorSys {
+  CutDrawLocator *locators;
+};
+
+struct CutDrawLocatorInst { // size 0x08
+  u32 pad[2];
+};
+
+struct CutDrawLocatorInstSys {
+  CutDrawLocatorInst *locators;
+};
+
+struct CutDrawScene {
+  u8 pad0[0x18];
+  CutDrawCharacter **characters;     // 0x18
+  CutDrawLocatorSys *locator_system; // 0x1c
+  u8 pad20[0x41 - 0x20];
+  u8 unknown_41; // 0x41
+};
+
+struct GCutscene {
+  u8 pad0[0x18];
+  NUMTX matrix;           // 0x18
+  CutDrawScene *cutscene; // 0x58
+  u8 pad5c[0x88 - 0x5c];
+  u8 flags_88; // 0x88
+  u8 pad89[0xa4 - 0x89];
+  CutDrawCharInst **character_instance;    // 0xa4
+  CutDrawLocatorInstSys *locator_instance; // 0xa8
+};
+
+struct CutDrawSystem {
+  void *cheat; // 0x00
+  u32 pad4;
+  i16 object_id;    // 0x08
+  u8 normal_layers; // 0x0a
+};
+
+struct CutDrawItem { // size 0x50
+  u8 pad0[0x1a];
+  i16 model_id; // 0x1a
+  u8 pad1c[0x50 - 0x1c];
+};
+struct CutDrawItemList {
+  CutDrawItem *items;
+};
+
+// GLOBAL: LEGOBATMAN 0x00acb7d8
+extern i32 (*g_unk00acb7d8)(CUTINFO_s *cut, CutDrawCharacter *character);
+// GLOBAL: LEGOBATMAN 0x00acb7ec
+extern i32 (*g_unk00acb7ec)(CutDrawWorld *world, CUTINFO_s *cut,
+                            i32 character_id);
+// GLOBAL: LEGOBATMAN 0x00966470
+extern i32 g_unk00966470;
+extern CutDrawItemList *g_unk00965a14;
+extern f32 g_unk00ad0c04;
+extern f32 g_unk00ad0c08;
+extern CutDrawGameData *g_unk00acb82c;
+extern i32 g_shadowMethod;
+extern "C" NUVEC ShadNorm;
+extern char *WORLD;
+extern i32 dco_id;
+extern f32 dco_reflectcoord;
+extern void *dco_gcdata;
+extern void *dco_cmodel;
+extern i32 dco_reflectaxis;
+
+void NuGCutCharAnimProcess(CutDrawCharacter *character, f32 frame,
+                           NUMTX *matrix, i32 *visible, u32 *animation_index,
+                           f32 *animation_rate, f32 *blend_time,
+                           f32 *start_frame, i32 *layer_mask);
+void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
+f32 NuVecNorm(NUVEC *out, NUVEC *v);
+void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
+i32 FUN_005e7ab0(i32 key);
+void FUN_00737d60(CutDrawHier *hierarchy, void *animation_a, f32 frame_a,
+                  void *animation_b, f32 frame_b, f32 blend, i32 override_count,
+                  void *overrides, NUMTX *matrices);
+void NuHGobjEvalAnim2(CutDrawHier *hierarchy, void *animation, f32 time,
+                      i32 override_count, void *overrides, NUMTX *matrices);
+void FUN_00713060(CutDrawHier *hierarchy, i32 override_count, void *overrides,
+                  NUMTX *matrices);
+void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, void *animation_a,
+                            f32 frame_a, void *animation_b, f32 frame_b,
+                            f32 blend);
+void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, void *animation, f32 frame);
+f32 AnimEndFrame(CutDrawModel *model, i32 animation);
+void FUN_0059a2c0(CutDrawModel *model, NUMTX *world, NUMTX *joints,
+                  NUVEC *positions, NUMTX *matrices);
+void EnableShadowMapRendering(i32 enable);
+void ResetShadowMapRendering(void);
+unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+i32 Cheat_IsOn(void *cheat);
+void SetZeroLights(void);
+void FUN_0063e330(void *position, f32 scale, void *set, void *buf);
+void FUN_0059b860(CutDrawHier *hierarchy, NUMTX *world, i32 render_count,
+                  i16 *indices, NUMTX *joints, void **weights,
+                  i32 render_flags);
+void SetUnk029f400c(u8 a, u8 b);
+i32 FUN_0073ab20(CutDrawHier *hierarchy, NUMTX *world, i32 render_count,
+                 i16 *indices, NUMTX *joints, void **weights, i32 render_flags);
+void CharScene_Draw(CutDrawWorld *world, i32 id, NUMTX *mtx,
+                    NUMTX *reflection_mtx);
+f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha);
+void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation);
+void FUN_007328a0(NUVEC *position, f32 radius, i32 alpha, i32 x_rotation,
+                  i32 y_rotation, i32 z_rotation);
+i32 NewShadowOnPlatform(void);
+f32 FindReflectionNoPlatforms(NUVEC *position);
+i32 MatrixReflection(NUMTX *matrix, i32 axis, f32 plane, f32 override_plane,
+                     NUMTX *out);
+void DrawObjectOnCharacter(void *world, void *object, i32 object_id,
+                           void *special, i32 locator, i32 second_locator,
+                           NUMTX *joints, i32 reflect, u32 layers,
+                           NUMTX *rotation, NUVEC *translation, f32 alpha,
+                           f32 scale, i32 extra, NUMTX *out);
+void *APICharacterLoaded(i32 id);
+i32 NuHGobjRndr(CutDrawHier *hierarchy, NUMTX *matrix, i32 count, i16 *layers);
+void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+void FUN_006d0ba0(GCutscene *inst, CutDrawLocatorSys *system,
+                  CutDrawLocatorInst *state, CutDrawLocator *locator, f32 frame,
+                  NUMTX *matrix, i32 paused);
+
+// FUNCTION: LEGOBATMAN 0x0061bb10
+void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
+  f32 animation_start_frame = 1.0f;
+  f32 reflection_height = 2000000.0f;
+  i32 visible;
+  i32 layer_mask = -1;
+  CutDrawObject *scene_object = NULL;
+  CutDrawWorld *world = (CutDrawWorld *)WorldInfo_CurrentlyActive();
+  CutDrawCharInst *instance = &cs->character_instance[0][index];
+  if (instance->model == NULL) {
+    return;
+  }
+  CutDrawScene *cutscene = cs->cutscene;
+  CutDrawCharacter *character = &cutscene->characters[0][index];
+  CUTSYS *cutscene_system = (CUTSYS *)world->cutscene_sys;
+  if (cutscene_system == NULL) {
+    return;
+  }
+
+  CUTINFO_s *cut = NULL;
+  for (i32 i = 0; i < cutscene_system->count && cut == NULL; ++i) {
+    CUTINFO_s *candidate = cutscene_system->records[i];
+    if ((GCutscene *)candidate->instance == cs) {
+      cut = candidate;
+    }
+  }
+
+  CutDrawModel *model;
+  i32 replacement_id;
+  if (cut != NULL && g_unk00acb7d8 != NULL &&
+      (replacement_id = g_unk00acb7d8(cut, character)) != -1 &&
+      ((CutDrawCharSys *)apicharsys)->playermodelids[replacement_id] != -1) {
+    model = &((CutDrawCharSys *)apicharsys)
+                 ->models[((CutDrawCharSys *)apicharsys)
+                              ->playermodelids[replacement_id]];
+  } else if ((character->flags & 2) != 0) {
+    model = (CutDrawModel *)instance->model;
+  } else {
+    scene_object = (CutDrawObject *)instance->model;
+    model = scene_object->character_model;
+  }
+  CutDrawHier *hierarchy = model->hierarchy;
+  if (hierarchy == NULL) {
+    return;
+  }
+
+  const i32 character_id = model->model_id;
+  CutDrawCharData *character_data =
+      &((CutDrawCharSys *)apicharsys)->char_data[character_id];
+  CutDrawGameData *game_data = character_data->game_character;
+  NUMTX world_matrix;
+  u32 animation_index;
+  f32 animation_rate;
+  f32 blend_time;
+  NuGCutCharAnimProcess(character, frame, &world_matrix, &visible,
+                        &animation_index, &animation_rate, &blend_time,
+                        &animation_start_frame, &layer_mask);
+  if (paused != 0) {
+    animation_rate = 0.0f;
+  }
+  f32 up_offset = 0.0f;
+  i32 extra_id = -1;
+  if (layer_mask == -1) {
+    if (((CutDrawSystem *)g_unk00963964)->normal_layers != 0) {
+      layer_mask = game_data->layer_mask;
+    } else {
+      layer_mask = game_data->layer_mask_special;
+    }
+    if (cut != NULL && (cut->flags & 0x80000) != 0) {
+      for (i32 i = 0; i < 8; ++i) {
+        CutDrawObject *object = (CutDrawObject *)Player[i];
+        if (object != NULL && object->character_id == character_id &&
+            (cut->suit_character == -1 ||
+             character_id == cut->suit_character)) {
+          object = (CutDrawObject *)Player[i];
+          if (object->suit != NULL && (object->suit->flags & 2) == 0) {
+            layer_mask = object->suit->layer_mask;
+            if ((object->suit->flags & 0x10) != 0) {
+              up_offset = g_unk00ad0c04;
+            } else if ((object->suit->flags & 0x40) != 0) {
+              up_offset = g_unk00ad0c08;
+            } else if ((object->suit->flags & 2) != 0) {
+              if (g_unk00966470 != -1) {
+                extra_id = g_unk00965a14->items[g_unk00966470].model_id;
+              }
+            }
+          }
+          break;
+        }
+      }
+    }
+  }
+  if ((cs->flags_88 & 0x80) != 0) {
+    NuMtxMul(&world_matrix, &world_matrix, &cs->matrix);
+  }
+  if (scene_object != NULL) {
+    scene_object->transform = world_matrix;
+    scene_object->position = *(NUVEC *)&world_matrix.m30;
+  }
+  NUVEC up;
+  if (up_offset != 0.0f && cut != NULL && (cut->flags & 0x100000) == 0) {
+    NuVecNorm(&up, (NUVEC *)&world_matrix.m10);
+    NuVecScale(&up, &up, up_offset);
+    NuVecAdd((NUVEC *)&world_matrix.m30, (NUVEC *)&world_matrix.m30, &up);
+  }
+  if (visible == 0) {
+    return;
+  }
+
+  i16 render_indices[32];
+  const i32 render_count =
+      game_data->make_layer_list(model, render_indices, layer_mask);
+  if (render_count < 1) {
+    return;
+  }
+
+  if (animation_index != instance->current_animation) {
+    if (!(blend_time > 0.0f) || instance->current_animation == 0xff) {
+      instance->animation_a = static_cast<u8>(animation_index);
+      if (animation_start_frame > 1.0f) {
+        instance->frame_a = animation_start_frame;
+      } else {
+        instance->frame_a = 1.0f;
+      }
+    } else {
+      if ((instance->flags & 1) != 0) {
+        instance->animation_a = instance->animation_b;
+        instance->frame_a = instance->frame_b;
+      } else if (instance->current_animation > 0) {
+        instance->animation_a = instance->current_animation;
+      } else {
+        instance->animation_a = static_cast<u8>(animation_index);
+        instance->frame_a = frame;
+      }
+      instance->animation_b = static_cast<u8>(animation_index);
+      if (animation_start_frame > 1.0f) {
+        instance->frame_b = animation_start_frame;
+      } else {
+        instance->frame_b = 1.0f;
+      }
+      if (instance->animation_b != instance->animation_a) {
+        instance->blend_progress = 0.0f;
+        instance->flags |= 1;
+      }
+    }
+    instance->current_animation = static_cast<u8>(animation_index);
+  }
+
+  if ((instance->flags & 1) != 0) {
+    if (blend_time <= 0.0f) {
+      instance->blend_progress = 1.0f;
+    } else {
+      instance->blend_progress += (1.0f / blend_time) * (FRAMETIME * 60.0f);
+    }
+    if (instance->blend_progress >= 1.0f) {
+      instance->blend_progress = 0.0f;
+      instance->frame_a = instance->frame_b;
+      instance->animation_a = instance->animation_b;
+      instance->flags ^= 1;
+    }
+  }
+
+  void *animation_a;
+  void *dwa_animation_a;
+  if (instance->animation_a == 0) {
+    instance->frame_a = frame;
+    animation_a = character->face_animation;
+    dwa_animation_a = character->extra_animation;
+  } else {
+    i32 current_animation = FUN_005e7ab0(instance->animation_a);
+    if (current_animation == -1) {
+      current_animation = instance->animation_a - 1;
+    }
+    animation_a = model->model_data_b[current_animation];
+    dwa_animation_a = model->model_data_c[current_animation];
+  }
+
+  NUMTX joint_matrices[64];
+  void **dwa;
+  f32 end_frame;
+  if ((instance->flags & 1) != 0) {
+    void *animation_b;
+    void *dwa_animation_b;
+    if (instance->animation_b == 0) {
+      instance->frame_b = frame;
+      animation_b = character->face_animation;
+      dwa_animation_b = character->extra_animation;
+    } else {
+      i32 current_animation = FUN_005e7ab0(instance->animation_b);
+      if (current_animation == -1) {
+        current_animation = instance->animation_b - 1;
+      }
+      animation_b = model->model_data_b[current_animation];
+      dwa_animation_b = model->model_data_c[current_animation];
+    }
+    if (animation_a != NULL) {
+      if (animation_b != NULL) {
+        FUN_00737d60(hierarchy, animation_a, instance->frame_a, animation_b,
+                     instance->frame_b, instance->blend_progress, 0, NULL,
+                     joint_matrices);
+      } else {
+        NuHGobjEvalAnim2(hierarchy, animation_a, instance->frame_a, 0, NULL,
+                         joint_matrices);
+      }
+    } else if (animation_b != NULL) {
+      NuHGobjEvalAnim2(hierarchy, animation_b, instance->frame_b, 0, NULL,
+                       joint_matrices);
+    } else {
+      FUN_00713060(hierarchy, 0, NULL, joint_matrices);
+    }
+
+    if (dwa_animation_a != NULL && dwa_animation_b != NULL) {
+      dwa = NuHGobjEvalDwaBlend2(render_count, render_indices, dwa_animation_a,
+                                 instance->frame_a, dwa_animation_b,
+                                 instance->frame_b, instance->blend_progress);
+    } else {
+      dwa = NULL;
+    }
+
+    if (animation_b != NULL && instance->animation_b != 0xff &&
+        instance->animation_b > 0 &&
+        (cut == NULL || cut != g_unk00acb71c || g_unk00acb788 == 0)) {
+      i32 current_animation = FUN_005e7ab0(instance->animation_b);
+      if (current_animation == -1) {
+        current_animation = instance->animation_b - 1;
+      }
+      end_frame = AnimEndFrame(model, current_animation);
+      instance->frame_b += FRAMETIME * 60.0f * animation_rate;
+      if (instance->frame_b > end_frame) {
+        CutDrawAnimConfig *animation_info =
+            model->animation_configs[current_animation];
+        if ((animation_info->flags & 2) != 0) {
+          instance->frame_b = instance->frame_b - end_frame + 1.0f;
+        } else {
+          instance->frame_b = end_frame;
+        }
+      }
+    }
+  } else {
+    if (animation_a != NULL) {
+      NuHGobjEvalAnim2(hierarchy, animation_a, instance->frame_a, 0, NULL,
+                       joint_matrices);
+    } else {
+      FUN_00713060(hierarchy, 0, NULL, joint_matrices);
+    }
+    if (dwa_animation_a != NULL) {
+      dwa = NuHGobjEvalDwaBlend(render_count, render_indices, dwa_animation_a,
+                                instance->frame_a);
+    } else {
+      dwa = NULL;
+    }
+  }
+
+  NUVEC locator_positions[20];
+  NUMTX locator_matrices[20];
+  NUMTX locator_parent;
+  FUN_0059a2c0(model, &world_matrix, joint_matrices, locator_positions,
+               locator_matrices);
+
+  if (animation_a != NULL && instance->animation_a != 0xff &&
+      instance->animation_a > 0 &&
+      (cut == NULL || cut != g_unk00acb71c || g_unk00acb788 == 0)) {
+    i32 current_animation = FUN_005e7ab0(instance->animation_a);
+    if (current_animation == -1) {
+      current_animation = instance->animation_a - 1;
+    }
+    end_frame = AnimEndFrame(model, current_animation);
+    instance->frame_a += FRAMETIME * 60.0f * animation_rate;
+    if (instance->frame_a > end_frame) {
+      CutDrawAnimConfig *animation_info =
+          model->animation_configs[current_animation];
+      if ((animation_info->flags & 2) != 0) {
+        instance->frame_a = instance->frame_a - end_frame + 1.0f;
+      } else {
+        instance->frame_a = end_frame;
+      }
+    }
+  }
+
+  EnableShadowMapRendering(0);
+  if (Cheats_CheckFlags(1) != 0) {
+    SetZeroLights();
+  } else {
+    FUN_0063e330(&world_matrix.m30, 1.0f, world->rtl_set, NULL);
+  }
+
+  if (g_unk00acb7ec != NULL && g_unk00acb7ec(world, cut, character_id) != 0) {
+    hierarchy->suppress_shadow_points = 1;
+  } else if ((character->flags & 0x20) == 0 &&
+             (character_data->model_flags & 0x10000) != 0 &&
+             (character->flags & 0x10) != 0) {
+    hierarchy->suppress_shadow_points = 0;
+  } else {
+    hierarchy->suppress_shadow_points = 1;
+  }
+
+  if ((game_data->flags_13c & 0x8000) != 0) {
+    FUN_0059b860(hierarchy, &world_matrix, render_count, render_indices,
+                 joint_matrices, dwa, character->flags & 8);
+  }
+  if (hierarchy->layer_count > 1) {
+    SetUnk029f400c(cutscene->unknown_41, 1);
+  }
+  FUN_0073ab20(hierarchy, &world_matrix, render_count, render_indices,
+               joint_matrices, dwa, character->flags & 8);
+
+  NUMTX *attachment_matrix = NULL;
+  if ((game_data->flags_144 & 0x400) != 0) {
+    i32 locator = game_data->thingy_locator;
+    if (locator != -1 && model->points_of_interest[locator] != NULL) {
+      attachment_matrix = &locator_matrices[locator];
+    } else {
+      attachment_matrix = &world_matrix;
+    }
+    CharScene_Draw(world, character_id, attachment_matrix, NULL);
+  }
+  ResetShadowMapRendering();
+
+  f32 ground_height = 2000000.0f;
+  i32 surface = -1;
+  i32 platform = -1;
+  i32 shadow_sampled = 0;
+  NUMTX shadow_matrix;
+  if (g_shadowMethod != 2 && (character->flags & 0x10) != 0 &&
+      g_unk00acb724 > 0 && (character_data->model_flags & 0x10000) == 0) {
+    i32 shadow_alpha;
+    if (game_data->blob_shadow_alpha < 0xff) {
+      shadow_alpha = game_data->blob_shadow_alpha;
+    } else {
+      shadow_alpha = g_unk00acb724;
+    }
+    if (shadow_alpha > 0) {
+      f32 shadow_radius;
+      f32 alpha;
+      u16 x_rotation;
+      u16 z_rotation;
+      if (game_data->shadow_locators != 0) {
+        if (game_data->shadow_radius < 99.0f) {
+          shadow_radius = game_data->shadow_radius;
+        } else {
+          shadow_radius =
+              character_data->model_scale * character_data->collision_radius;
+        }
+        if (shadow_radius > 0.0f) {
+          alpha = BlobShadowFade((NUVEC *)&world_matrix.m30, g_unk00acb780,
+                                 g_unk00acb7a0, 1.0f);
+          if (alpha > 0.0f) {
+            const f32 scaled_alpha = alpha * shadow_alpha;
+            for (i32 i = 0; i < 20; ++i) {
+              if ((game_data->shadow_locators & (1 << i)) != 0 &&
+                  model->points_of_interest[i] != NULL) {
+                NUVEC shadow_position;
+                shadow_position.x = locator_positions[i].x;
+                shadow_position.y =
+                    GameShadow(NULL, &locator_positions[i], g_unk009ca98c, -1);
+                shadow_position.z = locator_positions[i].z;
+                if (shadow_position.y != 2000000.0f && ShadNorm.y > 0.0f) {
+                  shadow_position.y += 0.005f;
+                  FindAnglesZX(&ShadNorm, &x_rotation, &z_rotation);
+                  FUN_007328a0(&shadow_position, shadow_radius,
+                               static_cast<i32>(scaled_alpha * ShadNorm.y),
+                               x_rotation, 0, z_rotation);
+                }
+              }
+            }
+          }
+        }
+      } else {
+        if (game_data->shadow_radius < 99.0f) {
+          shadow_radius = game_data->shadow_radius;
+        } else {
+          shadow_radius = character_data->model_scale *
+                          character_data->collision_radius * 2.0f;
+        }
+        if (shadow_radius > 0.0f) {
+          ground_height =
+              GameShadow(NULL, &world_matrix.m30, g_unk009ca98c, -1);
+          shadow_sampled = 1;
+          if (ground_height != 2000000.0f) {
+            platform = NewShadowOnPlatform();
+            surface = ShadowInfo();
+            if (ShadNorm.y > 0.0f) {
+              shadow_matrix.m30 = world_matrix.m30;
+              shadow_matrix.m31 = ground_height + 0.005f;
+              shadow_matrix.m32 = world_matrix.m32;
+              alpha = BlobShadowFade((NUVEC *)&shadow_matrix.m30, g_unk00acb780,
+                                     g_unk00acb7a0, ShadNorm.y);
+              if (alpha > 0.0f) {
+                FindAnglesZX(&ShadNorm, &x_rotation, &z_rotation);
+                FUN_007328a0(
+                    (NUVEC *)&shadow_matrix.m30, shadow_radius,
+                    static_cast<i32>(shadow_alpha * alpha * ShadNorm.y),
+                    x_rotation, 0, z_rotation);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if ((character->flags & 0x20) != 0 && (game_data->flags_13c & 0x8000) == 0 &&
+      NuVecDistSqr(&world_matrix.m30, (char *)GameCam + 0xe8, NULL) <
+          g_unk00acb730) {
+    if (shadow_sampled == 0) {
+      ground_height = GameShadow(NULL, &world_matrix.m30, g_unk009ca98c, -1);
+      if (ground_height != 2000000.0f) {
+        platform = NewShadowOnPlatform();
+        surface = ShadowInfo();
+      }
+    }
+    if (surface < 0 || surface > 31 || (TerSurface[surface].flags & 2) == 0) {
+      ground_height = 2000000.0f;
+    }
+    if (ground_height == 2000000.0f && platform != -1) {
+      ground_height = FindReflectionNoPlatforms((NUVEC *)&world_matrix.m30);
+    }
+    if (ground_height != 2000000.0f) {
+      NUMTX reflection_matrix;
+      reflection_height = ground_height;
+      if (MatrixReflection(&world_matrix, 2, ground_height,
+                           *(f32 *)(*(char **)(WORLD + 0x12c) + 0xd0),
+                           &reflection_matrix) != 0) {
+        NuRndrStartReflectionRender(0);
+        FUN_0073ab20(hierarchy, &reflection_matrix, render_count,
+                     render_indices, joint_matrices, dwa, character->flags & 8);
+        if (attachment_matrix != NULL) {
+          NUMTX attachment_reflection;
+          if (MatrixReflection(attachment_matrix, 2, ground_height,
+                               *(f32 *)(*(char **)(WORLD + 0x12c) + 0xd0),
+                               &attachment_reflection) != 0) {
+            CharScene_Draw(world, character_id, NULL, &attachment_reflection);
+          }
+        }
+        NuRndrEndReflectionRender();
+      }
+    }
+  }
+
+  if (((CutDrawSystem *)g_unk00963964)->object_id != -1 &&
+      ((CutDrawSystem *)g_unk00963964)->cheat != NULL &&
+      Cheat_IsOn(((CutDrawSystem *)g_unk00963964)->cheat) != 0) {
+    dco_id = character_id;
+    dco_gcdata = game_data;
+    dco_cmodel = model;
+    dco_reflectaxis = reflection_height != 2000000.0f ? 2 : 0;
+    dco_reflectcoord = reflection_height;
+    DrawObjectOnCharacter(NULL, NULL,
+                          ((CutDrawSystem *)g_unk00963964)->object_id, NULL,
+                          game_data->head_locator, -1, locator_matrices,
+                          reflection_height != 2000000.0f, layer_mask, NULL,
+                          NULL, 1.0f, 1.0f, 0, NULL);
+  }
+
+  if (extra_id != -1) {
+    CutDrawModel *extra_model = (CutDrawModel *)APICharacterLoaded(extra_id);
+    if (extra_model != NULL) {
+      i32 count = g_unk00acb82c[extra_id].make_layer_list(
+          extra_model, render_indices, layer_mask);
+      if (count > 0) {
+        NuHGobjRndr(extra_model->hierarchy, &world_matrix, count,
+                    render_indices);
+      }
+    }
+  }
+
+  if (character->locator_index != 0xff) {
+    CutDrawLocatorSys *locator_system = cutscene->locator_system;
+    CutDrawLocatorInstSys *locator_instance = cs->locator_instance;
+    for (i32 i = 0; i < character->locator_count; ++i) {
+      i32 locator_index = character->locator_index + i;
+      if (locator_system->locators[locator_index].joint_index == 0xff) {
+        FUN_006d0ba0(cs, locator_system,
+                     &locator_instance->locators[locator_index],
+                     &locator_system->locators[locator_index], frame,
+                     &world_matrix, paused);
+      } else {
+        NuMtxMulVU0(&locator_parent,
+                    &joint_matrices[locator_system->locators[locator_index]
+                                        .joint_index],
+                    &world_matrix);
+        FUN_006d0ba0(cs, locator_system,
+                     &locator_instance->locators[locator_index],
+                     &locator_system->locators[locator_index], frame,
+                     &locator_parent, paused);
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0061cc40
 void CutScenes_InitSystem(i32 system) {
   g_unk00963964 = system;
   Unk_006c9050((i32)&g_unk00963b88);
-  GCutsceneSetCallback_ad7590(CutScene_Cb_0061bb10);
+  GCutsceneSetCallback_ad7590((GCutsceneItemCallback)CutScene_Cb_0061bb10);
   GCutsceneSetCallback_ad759c((GCutsceneCallback)CutScene_Cb_0061a710);
   GCutsceneSetCallback_ad75a8(CutScene_Cb_0061b320);
   GCutsceneSetCallback_ad75a4(CutScene_Cb_0061b750);

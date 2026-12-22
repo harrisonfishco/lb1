@@ -1577,7 +1577,7 @@ void UnkPool00591f90::Free(int n) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00592080
+// FUNCTION: LEGOBATMAN 0x00592080
 void MemoryManager::RenderMemory() {
   char text[100];
   i32 initSize = initialSize + remaining;
@@ -1586,7 +1586,7 @@ void MemoryManager::RenderMemory() {
   sprintf(text, "Remaining = %i = %iK", remaining, remaining / 1024);
   DrawText(25.0f, 135.0f, text, 1.0f, 0xff00ff00);
   f32 y = 165.0f;
-  i32 poolTotal = 0;
+  i32 total = 0;
   for (i32 index = 0; index < 0x8b; index++) {
     if (pools[index] != 0) {
       i32 size = (index + 1) * 0x20;
@@ -1595,16 +1595,16 @@ void MemoryManager::RenderMemory() {
               bytes, bytes / 1024);
       DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
       y = y + 15.0;
-      poolTotal += bytes;
+      total += bytes;
     }
   }
   f32 fInit = (f32)initSize;
-  sprintf(text, "Total In Pools = %i = %iK = %i%%", poolTotal, poolTotal / 1024,
-          (i32)(poolTotal / fInit * 100.0));
+  sprintf(text, "Total In Pools = %i = %iK = %i%%", total, total / 1024,
+          (i32)(total / fInit * 100.0));
   DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
   y = y + 15.0;
   MemFreeNode *node = freeList;
-  i32 freeTotal = 0;
+  total = 0;
   i32 freeCount = 0;
   i32 largest = 0;
   i32 smallest = 0;
@@ -1620,13 +1620,13 @@ void MemoryManager::RenderMemory() {
         smallest = s;
       }
       node = node->next;
-      freeTotal += s;
+      total += s;
       freeCount++;
     } while (node != 0);
   }
   y = y + 15.0;
-  sprintf(text, "Total In Free Memory = %i = %iK = %i%% ( %i )", freeTotal,
-          freeTotal / 1024, (i32)(freeTotal / fInit * 100.0), freeCount);
+  sprintf(text, "Total In Free Memory = %i = %iK = %i%% ( %i )", total,
+          total / 1024, (i32)(total / fInit * 100.0), freeCount);
   DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
   sprintf(text, "Largest = %ib = %iK -- Smallest = %ib = %iK", largest,
           largest / 1024, smallest, smallest / 1024);

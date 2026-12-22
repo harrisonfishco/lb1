@@ -63,7 +63,7 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
 // from saga legoapi/items/objects/objectsall.cpp
-// STUB: LEGOBATMAN 0x0060ea60
+// FUNCTION: LEGOBATMAN 0x0060ea60
 void LevelObjects_InitForLevel(World0060ea60 *world) {
   world->giz_buffer = (world->giz_buffer + 3) & ~3;
   world->lev_objs = (LevelObject0060ea60 *)world->giz_buffer;
@@ -80,32 +80,26 @@ void LevelObjects_InitForLevel(World0060ea60 *world) {
       nugscn_s *scene;
       i32 overridden = 0;
       i32 found = 0;
-      i32 id = 0;
+      i32 id;
       switch (g_unk00aca8dc[i].kind) {
       case 1:
         scene = world->gscn;
         break;
       case 2:
-        scene = g_unk00a958c8;
-        if (scene == 0) {
-          scene = world->gscn;
-        }
+        scene = g_unk00a958c8 != 0 ? g_unk00a958c8 : world->gscn;
         break;
       case 3:
-        for (; !found && id < g_unk00acb820; id++) {
-          nugscn_s *icon = IconScene_FindById(id);
-          if (icon != 0 && NuSpecialFind(icon, &world->lev_objs[i].special,
-                                         g_unk00aca8dc[i].name, 1) != 0) {
+        for (id = 0; !found && id < g_unk00acb820; ++id) {
+          scene = IconScene_FindById(id);
+          if (scene != 0 && NuSpecialFind(scene, &world->lev_objs[i].special,
+                                          g_unk00aca8dc[i].name, 1) != 0) {
             found = 1;
           }
         }
         if (found) {
           goto resolved;
         }
-        scene = g_unk00a958cc;
-        if (scene == 0) {
-          scene = world->icons_gscn;
-        }
+        scene = g_unk00a958cc != 0 ? g_unk00a958cc : world->icons_gscn;
         break;
       case 4:
         scene = g_unk00a958b4;

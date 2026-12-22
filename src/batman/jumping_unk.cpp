@@ -4766,19 +4766,18 @@ void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav) {
   out[2] = spd * NuSinApprox(angle + 0x4000);
 }
 
-// STUB: LEGOBATMAN 0x004c3830
-static i32 GetBladeJoints(JObj *object, i32 blade, i32 joints[2],
+// FUNCTION: LEGOBATMAN 0x004c3830
+static i32 GetBladeJoints(JObj *object, i32 joints[2], i32 blade,
                           i32 *streak_blade) {
   i32 local_blade;
   if (object->origin_joint_ready == 0 ||
       (object->flags_130c & 0x20000000) == 0) {
     return 0;
   }
-  if (streak_blade == NULL) {
-    streak_blade = &local_blade;
-  }
+  i32 *out = streak_blade ? streak_blade : &local_blade;
+  streak_blade = out;
   *streak_blade = blade;
-  joints[0] = object->character_data->game_character->streak_joints[blade][0];
+  joints[0] = object->character_data->game_character->streak_joints[*out][0];
   if (joints[0] == -1 || object->character_model->poi[joints[0]] == NULL) {
     return 0;
   }
@@ -4831,8 +4830,6 @@ struct Unk4c4d10 {
   char pad9e0[0x131e - 0x9e0];
   u8 f131e;
 };
-
-extern "C" void FUN_004c3ab0(i32 a, i32 b);
 
 extern "C" i16 g_unk00941774[][8];
 extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
@@ -4900,12 +4897,520 @@ void FUN_004c3920(char *p) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004c4d10
+// Player/creature fields the sabre (weapon) streak code reads.
+struct StreakModel {
+  u32 pad0[5];
+  void *poi[0x40]; // 0x14
+};
+
+struct StreakData {
+  u8 pad0[0xac];
+  f32 walk_speed; // 0xac
+  f32 run_speed;  // 0xb0
+  u8 padb4[0x13c - 0xb4];
+  u32 flags_13c; // 0x13c
+  u8 pad140[0x200 - 0x140];
+  u8 streak_time[0x2b]; // 0x200
+  u8 variant;           // 0x22b
+};
+
+struct StreakCharData {
+  u32 pad0[9];
+  StreakData *game_character; // 0x24
+};
+
+struct StreakMatrix {
+  f32 rotation[12];
+  nuvec_s translation; // 0x30
+  f32 w;
+};
+
+struct StreakPad {
+  struct nupad_s *bound_pad;
+};
+
+struct StreakObj {
+  u8 pad0[0x39];
+  u8 anim_blending; // 0x39
+  u8 pad3a[0x50 - 0x3a];
+  StreakModel *character_model;   // 0x50
+  StreakCharData *character_data; // 0x54
+  u8 pad58[0x68 - 0x58];
+  nuvec_s velocity; // 0x68
+  u8 pad74[0x80 - 0x74];
+  nuvec_s collision_position; // 0x80
+  u8 pad8c[0x178 - 0x8c];
+  nuvec_s collision_min;  // 0x178
+  nuvec_s collision_max;  // 0x184
+  f32 pad190;             // 0x190
+  nuvec_s upper_position; // 0x194
+  nuvec_s lower_position; // 0x1a0
+  u8 pad1ac[0x1dc - 0x1ac];
+  f32 bounds_radius;      // 0x1dc
+  f32 bounds_half_height; // 0x1e0
+  u8 pad1e4[0x1fc - 0x1e4];
+  u32 in_use : 1; // 0x1fc
+  u32 push_immune : 1;
+  u32 flag_bits_2 : 5;
+  u32 player_active : 1;
+  u32 flag_bits_8 : 4;
+  u32 on_screen : 1;
+  u32 flag_bits_13 : 19;
+  f32 movement_direction_x; // 0x200
+  f32 pad204;
+  f32 movement_direction_z; // 0x208
+  u8 pad20c[0x246 - 0x20c];
+  u16 movement_angle; // 0x246
+  u8 pad248[0x24c - 0x248];
+  i8 player_index; // 0x24c
+  u8 pad24d[0x254 - 0x24d];
+  u8 model_draw_result; // 0x254
+  u8 pad255[0x257 - 0x255];
+  u8 dead; // 0x257
+  u8 pad258[0x9ac - 0x258];
+  void *blowup_target; // 0x9ac
+  u8 pad9b0[0x9d0 - 0x9b0];
+  i16 context_animation; // 0x9d0
+  u8 pad9d2[0x9d8 - 0x9d2];
+  u8 combo_stage;   // 0x9d8
+  u8 context_phase; // 0x9d9
+  u8 pad9da;
+  i8 character_context; // 0x9db
+  u8 pad9dc[0x9df - 0x9dc];
+  u8 action_movement_state; // 0x9df
+  u8 pad9e0[0xb98 - 0x9e0];
+  StreakMatrix locator_matrices[0x15]; // 0xb98
+  u8 pad10d8[0x112c - 0x10d8];
+  StreakPad *pad; // 0x112c
+  u8 pad1130[0x117c - 0x1130];
+  struct Unk5d7ee0Node *streaks[4][2]; // 0x117c
+  u8 pad119c[0x11d8 - 0x119c];
+  f32 weapon_scale; // 0x11d8
+  f32 pad11dc;
+  f32 sabre_collision_radius; // 0x11e0
+  u8 pad11e4[0x131e - 0x11e4];
+  u8 sabre_flags;  // 0x131e
+  u8 sabre_damage; // 0x131f
+  u8 pad1320[0x1330 - 0x1320];
+  i8 blade_states[4]; // 0x1330
+  u8 pad1334[0x140c - 0x1334];
+  u32 flags_140c; // 0x140c
+  u8 pad1410[0x1414 - 0x1410];
+  u32 flags_1414; // 0x1414
+  u8 pad1418[0x1420 - 0x1418];
+  u8 use_action; // 0x1420
+  u8 pad1421[0x1548 - 0x1421];
+  f32 reflection_height; // 0x1548
+  u8 pad154c[0x15b0 - 0x154c];
+  i16 id; // 0x15b0
+  u8 pad15b2[0x15c1 - 0x15b2];
+  u8 use_model_origin; // 0x15c1
+  u8 pad15c2;
+  u8 reflection_enabled; // 0x15c3
+  u8 pad15c4[0x1648 - 0x15c4];
+};
+
+struct StreakClass {
+  u8 pad0[0x1f4];
+  i8 blade_colour[4]; // 0x1f4
+  u8 pad1f8[0x240 - 0x1f8];
+};
+
+struct BladeInfo {
+  u8 pad0[4];
+  i16 hit_effect; // 0x4
+  u8 pad6[4];
+  u8 colour[3]; // 0xa
+  u8 pad0d[3];
+};
+
+struct SoundOwnerInfo {
+  u8 pad0[0xf4];
+  i16 sfx; // 0xf4
+};
+
+struct Unk5d7ee0Node;
+struct PART_s;
+struct GIZMOBLOWUP_s;
+struct bolt_s;
+struct BoltObj_s;
+struct APIDEBRISSYS_s;
+struct Deflector00435ea0;
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern StreakClass *g_unk00acb82c;
+// GLOBAL: LEGOBATMAN 0x00941770
+extern BladeInfo g_unk00941770[];
+// GLOBAL: LEGOBATMAN 0x00962144
+extern i32 g_unk00962144;
+// GLOBAL: LEGOBATMAN 0x009cb0d8
+extern i32 g_unk009cb0d8;
+// GLOBAL: LEGOBATMAN 0x009cb094
+extern f32 g_unk009cb094;
+// GLOBAL: LEGOBATMAN 0x00941728
+extern f32 ForceThrowGravity;
+// GLOBAL: LEGOBATMAN 0x0094172c
+extern f32 ForceThrowSpeed;
+i32 Cheat_PowerUpActive(i32 index);
+f32 StreakTimeFloatFromChar(u8 time);
+void FUN_005d7a10(nuvec_s *points, f32 duration, u32 colour,
+                  Unk5d7ee0Node **handle, i32 mode, void *owner);
+i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
+                              float y_radius_a, nuvec_s *position_b,
+                              float radius_b, float y_radius_b);
+i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
+                     i32 count, u16 z_rotation, u16 y_rotation);
+void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 d);
+i32 Player_HasDoubleWeaponDamage(GameObject_s *object);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
+                      i32 damage, GameObject_s *object, i32 hit_context);
+i32 GizmoBlowUp_Hit(BoltObj_s *owner, nuvec_s *points, i32 count, f32 radius,
+                    nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt_ptr,
+                    i32 as_bolt, u8 *hit_flags);
+PART_s *HitParts(GameObject_s *excluded_owner, nuvec_s *points, i32 point_count,
+                 f32 radius, nuvec_s *minimum, nuvec_s *maximum, u32 flags);
+void KillPart(PART_s *part, i32 reason);
+void FUN_00435ea0(PART_s *part, Deflector00435ea0 *object, f32 speed,
+                  f32 gravity, i32 deflect, i32 debris);
+void AiSetAlert(void *obj, nuvec_s *pos, int flag);
+u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
+
+// Weapon streaks, pushes and hits; saga LightSabreStreakCode.
+// FUNCTION: LEGOBATMAN 0x004c3ab0
+static void FUN_004c3ab0(StreakObj *object, i32 blade, i32 effect) {
+  i32 joints[2];
+  i32 streak_blade;
+  StreakData *data;
+  i32 joint_a;
+  i32 joint_b;
+  nuvec_s points[3];
+  nuvec_s difference;
+  nuvec_s minimum;
+  nuvec_s maximum;
+  nuvec_s direction;
+  f32 length;
+  f32 extent;
+  StreakObj *nearest;
+  i32 nearest_point;
+  f32 nearest_distance;
+  i32 i;
+  if (object->weapon_scale < 1.0f) {
+    return;
+  }
+  if ((object->character_context == 0 &&
+       (object->action_movement_state == 2 ||
+        object->action_movement_state == 4)) ||
+      object->character_context == 4 || object->character_context == 0x10 ||
+      object->character_context == 0xd || object->character_context == 0xe ||
+      (object->character_context == 0x1f && object->context_phase == 1) ||
+      (object->player_active && Cheat_PowerUpActive(object->player_index))) {
+    object->sabre_flags |= 2;
+  }
+  if (object->sabre_flags == 0) {
+    return;
+  }
+  if (!GetBladeJoints((JObj *)object, joints, blade, &streak_blade)) {
+    if (g_unk00962144 == 0) {
+      return;
+    }
+    joint_a = 0;
+    joint_b = 1;
+  } else {
+    joint_b = joints[1];
+    joint_a = joints[0];
+  }
+  object->blade_states[blade] = -1;
+  nuvec_s *source = &object->locator_matrices[joint_a].translation;
+  points[0] = *source;
+  source = &object->locator_matrices[joint_b].translation;
+  points[1] = *source;
+  if (g_unk009cb0d8 != 0 && (object->sabre_flags & 2) != 0) {
+    BladeInfo *info;
+    u32 packed;
+    if (object->player_index != -1 && Cheat_IsOn(&g_unk009370c0)) {
+      object->blade_states[blade] = 0;
+    } else if (object->player_index != -1 &&
+               FUN_00426f80((Unk426f80Obj *)object)) {
+      object->blade_states[blade] = 3;
+    } else {
+      object->blade_states[blade] =
+          g_unk00acb82c[object->id].blade_colour[blade];
+    }
+    info = &g_unk00941770[object->blade_states[blade]];
+    packed = 0xff000000u | info->colour[0] | (info->colour[1] << 8) |
+             (info->colour[2] << 16);
+    if (object->model_draw_result != 0) {
+      length = StreakTimeFloatFromChar(
+          object->character_data->game_character->streak_time[streak_blade]);
+      FUN_005d7a10(points, length, packed, &object->streaks[streak_blade][0], 0,
+                   object);
+      if (object->reflection_enabled != 0 &&
+          object->reflection_height != 2000000.0f) {
+        f32 plane = *(f32 *)(WORLD->p12c + 0xd0) != 2000000.0f
+                        ? *(f32 *)(WORLD->p12c + 0xd0)
+                        : object->reflection_height;
+        nuvec_s reflected[2] = {
+            {points[0].x, plane - (points[0].y - plane), points[0].z},
+            {points[1].x, plane - (points[1].y - plane), points[1].z}};
+        FUN_005d7a10(reflected, length, packed,
+                     &object->streaks[streak_blade][1], 1, object);
+      }
+    }
+  }
+  if (g_unk009cb0d8 == 0) {
+    object->sabre_flags &= ~1;
+  }
+  if ((object->sabre_flags & 7) == 0) {
+    return;
+  }
+  if (object->player_index != -1 && Cheat_IsOn(&g_unk009370c0)) {
+    effect = g_unk00941770[0].hit_effect;
+  } else if (object->player_index != -1 &&
+             FUN_00426f80((Unk426f80Obj *)object)) {
+    effect = g_unk00941770[3].hit_effect;
+  }
+  data = object->character_data->game_character;
+  if (data->variant == 6 && object->character_context == 5 &&
+      object->combo_stage == 2 && object->context_animation == 0x34 &&
+      object->character_model->poi[4] != NULL) {
+    points[0] = object->locator_matrices[4].translation;
+    NuVecAdd(&points[1], &points[0], &object->collision_position);
+    NuVecScale(&points[1], &points[1], 0.5f);
+  }
+  length = NuVecDist(&points[0], &points[1], &difference);
+  points[2].x = difference.x * 0.5f + points[1].x;
+  points[2].y = difference.y * 0.5f + points[1].y;
+  points[2].z = difference.z * 0.5f + points[1].z;
+  object->sabre_collision_radius = length * 0.25f;
+  extent = length * 1.5f;
+  minimum.x = points[2].x - extent;
+  minimum.y = points[2].y - extent;
+  minimum.z = points[2].z - extent;
+  maximum.x = points[2].x + extent;
+  maximum.y = points[2].y + extent;
+  maximum.z = points[2].z + extent;
+  if ((object->sabre_flags & 4) != 0) {
+    NuVecRotateY(&direction, &v001,
+                 (u16)(object->character_context == 0x10
+                           ? (u16)(object->movement_angle + 0x8000)
+                           : object->movement_angle));
+    NuVecScale(&difference, &direction, 0.2f);
+    NuVecAdd(&points[0], &object->collision_position, &difference);
+    NuVecScale(&difference, &direction, 0.5f);
+    NuVecAdd(&points[1], &object->collision_position, &difference);
+    NuVecScale(&difference, &direction, 0.35f);
+    NuVecAdd(&points[2], &object->collision_position, &difference);
+    if (object->character_context == 0xd) {
+      points[0].y = points[1].y = points[2].y =
+          (object->upper_position.x - object->lower_position.x) * 0.333f +
+          object->lower_position.x;
+    }
+    length = NuVecDist(&points[0], &points[1], &difference);
+    points[2].x = difference.x * 0.5f + points[1].x;
+    points[2].y = difference.y * 0.5f + points[1].y;
+    points[2].z = difference.z * 0.5f + points[1].z;
+    object->sabre_collision_radius = length * 0.25f;
+    extent = length * 1.5f;
+    minimum.x = points[2].x - extent;
+    minimum.y = points[2].y - extent;
+    minimum.z = points[2].z - extent;
+    maximum.x = points[2].x + extent;
+    maximum.y = points[2].y + extent;
+    maximum.z = points[2].z + extent;
+  }
+  if ((object->sabre_flags & 5) != 0) {
+    StreakObj *target;
+    nearest = NULL;
+    nearest_point = 0;
+    nearest_distance = 1000000.0f;
+    if (object->player_index != -1 && Cheat_IsOn(&g_unk009370c0)) {
+      effect = g_unk00941770[0].hit_effect;
+    } else if (object->player_index != -1 &&
+               FUN_00426f80((Unk426f80Obj *)object)) {
+      effect = g_unk00941770[3].hit_effect;
+    }
+    target = (StreakObj *)g_unk00ab364c;
+    for (i = 0; i < g_unk00ab3648; ++i, ++target) {
+      i32 point;
+      if (target == object || !target->in_use || !target->on_screen ||
+          target->use_model_origin < 2 || target->dead != 0 ||
+          target->character_context == 0x3b ||
+          target->character_context == 0x39 ||
+          target->character_context == 0x3c ||
+          (CInfo[target->character_context].flags & 0x8000) != 0) {
+        continue;
+      }
+      if ((target->character_data->game_character->flags_13c & 0x8000) != 0) {
+        continue;
+      }
+      if (g_unk00965618 == 0 && (object->flags_1414 & 0x4000) == 0 &&
+          (target->flags_1414 & 0x4000) != 0 && object->player_index >= 0 &&
+          target->player_index >= 0) {
+        continue;
+      }
+      if (maximum.x < target->collision_min.x ||
+          minimum.x > target->collision_max.x ||
+          maximum.z < target->collision_min.z ||
+          minimum.z > target->collision_max.z ||
+          maximum.y < target->collision_min.y ||
+          minimum.y > target->collision_max.y) {
+        continue;
+      }
+      for (point = 2; point >= 0; --point) {
+        f32 distance;
+        if (!SphereSphereOverlapScaleY(
+                &target->collision_position, target->bounds_radius,
+                target->bounds_half_height, &points[point],
+                object->sabre_collision_radius,
+                object->sabre_collision_radius)) {
+          continue;
+        }
+        if ((object->sabre_flags & 1) != 0) {
+          if (!target->push_immune &&
+              (target->character_data->game_character->flags_13c & 0x1040) ==
+                  0) {
+            f32 maximum_speed;
+            f32 magnitude_squared;
+            NuVecSub((f32 *)&difference, (f32 *)&target->collision_position,
+                     (f32 *)&object->collision_position);
+            if (difference.x == 0.0f && difference.z == 0.0f) {
+              difference.x = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
+              difference.z = (f32)(qrand() * (f64)(1.0f / 65535.0f) - 0.5);
+            }
+            NuVecNorm(&difference, &difference);
+            target->movement_direction_x =
+                target->character_data->game_character->walk_speed *
+                    difference.x +
+                target->velocity.x;
+            target->movement_direction_z =
+                target->velocity.z +
+                (target->character_data->game_character->walk_speed *
+                 difference.z);
+            maximum_speed = target->character_data->game_character->run_speed;
+            magnitude_squared =
+                target->movement_direction_x * target->movement_direction_x +
+                target->movement_direction_z * target->movement_direction_z;
+            if (magnitude_squared > maximum_speed * maximum_speed) {
+              length = maximum_speed / NuFsqrt(magnitude_squared);
+              target->movement_direction_x =
+                  length * target->movement_direction_x;
+              target->movement_direction_z =
+                  length * target->movement_direction_z;
+            }
+          }
+          AddGameDebrisRot((APIDEBRISSYS_s *)WORLD->p138, effect,
+                           &points[point], ParticlesPerSecond(10.0f, FRAMETIME),
+                           0, 0);
+          if (g_unk009cb094 <= 0.0f && object->anim_blending == 0 &&
+              object->character_context != 5 &&
+              object->character_context != 0x10 &&
+              object->character_context != 0xd &&
+              object->character_context != 0xe &&
+              !Jump_CheckFlags((FlagView *)object) &&
+              target->character_context != 5 &&
+              target->character_context != 0x10 &&
+              target->character_context != 0xd &&
+              target->character_context != 0xe &&
+              !Jump_CheckFlags((FlagView *)target)) {
+            GameAudio_PlaySfx(0x57, &points[point], 0, 0);
+            g_unk009cb094 =
+                (f32)((qrand() * (f64)(1.0f / 65535.0f)) * 0.3f + 0.3f);
+            NewRumble(object->pad->bound_pad,
+                      (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f), 0);
+            NewRumble(target->pad->bound_pad,
+                      (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f), 0);
+          }
+        }
+        distance = NuVecDistSqr(&object->collision_position,
+                                &target->collision_position, NULL);
+        if (distance < nearest_distance) {
+          nearest_distance = distance;
+          nearest = target;
+          nearest_point = point;
+        }
+      }
+    }
+    if (nearest != NULL && (object->sabre_flags & 4) != 0) {
+      AddGameDebris(WORLD->p138, effect, &points[nearest_point]);
+      if (!FUN_005dfb50((Obj005dfb50 *)nearest) &&
+          !Jump_CheckFlags((FlagView *)nearest)) {
+        i32 damage = object->sabre_damage;
+        if (damage > 0 && nearest->player_active) {
+          damage = 1;
+          if (object->player_active &&
+              Player_HasDoubleWeaponDamage((GameObject_s *)object)) {
+            damage = 2;
+          }
+        }
+        ObjHitObj((GameObject_s *)object, (GameObject_s *)nearest, damage,
+                  ObjHitObj_Flags(object) | 0x100, 0, 1);
+      } else {
+        NewRumble(object->pad->bound_pad, 0.5f, 0);
+        NewRumble(nearest->pad->bound_pad, 0.5f, 0);
+      }
+      return;
+    }
+    if ((object->player_active || (object->flags_140c & 0x400) != 0 ||
+         object->use_action == 5) &&
+        (object->sabre_flags & 4) != 0) {
+      if (!object->player_active && object->model_draw_result == 0) {
+        if (object->blowup_target != NULL) {
+          if (GizmoBlowupBlowup((GIZMOBLOWUP_s *)object->blowup_target, 1, -1,
+                                1, NULL, 1) &&
+              g_unk00962144 != 0) {
+            u8 *found = Unk_005f40d0((u8 *)object, 0x100000000ULL, 0, 1, 0);
+            if (found != NULL) {
+              i16 sfx = (*(SoundOwnerInfo **)(found + 8))->sfx;
+              if (sfx != -1) {
+                GameAudio_PlaySfxById(sfx, &object->collision_position, 0, 0);
+              }
+            }
+          }
+          AiSetAlert(object, &points[0], 1);
+        }
+        return;
+      }
+      if (GizmoBlowUp_Hit((BoltObj_s *)object, points, 3,
+                          object->sabre_collision_radius, &minimum, &maximum,
+                          NULL, 0, NULL)) {
+        for (i = 0; i < 3; ++i) {
+          AddGameDebris(WORLD->p138, effect, &points[i]);
+        }
+        NewRumble(object->pad->bound_pad, 0.75f, 0);
+        if (g_unk00962144 != 0) {
+          u8 *found = Unk_005f40d0((u8 *)object, 0x100000000ULL, 0, 1, 0);
+          if (found != NULL) {
+            i16 sfx = (*(SoundOwnerInfo **)(found + 8))->sfx;
+            if (sfx != -1) {
+              GameAudio_PlaySfxById(sfx, &object->collision_position, 0, 0);
+            }
+          }
+        }
+        return;
+      }
+    }
+  }
+  if ((object->sabre_flags & 6) != 0) {
+    PART_s *part =
+        HitParts((GameObject_s *)object, points, 3,
+                 object->sabre_collision_radius, &minimum, &maximum, 0x8000008);
+    if (part != NULL) {
+      if ((*(u32 *)((u8 *)part + 0x10c) & 8) == 0) {
+        KillPart(part, 0);
+      } else {
+        FUN_00435ea0(part, (Deflector00435ea0 *)object, ForceThrowSpeed,
+                     ForceThrowGravity, 0, effect);
+      }
+      AiSetAlert(object, &points[0], 0);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004c4d10
 static void FUN_004c4d10(Unk4c4d10 *p, i32 x) {
   if (p->f9db == 0 && p->f9df == 3) {
     p->f131e |= 2;
   }
-  FUN_004c3ab0(0, x);
+  FUN_004c3ab0((StreakObj *)p, 0, x);
 }
 
 i32 rtlDynamicSetPos(i32 id, nuvec_s *position);
@@ -5991,5 +6496,5 @@ i32 Unk_InlineUser_jumping_unk(JObj *o, i32 a, i32 *b, i32 *c) {
     return 2;
   if (BlockFindSpecialAttack(o) != NULL)
     return 3;
-  return GetBladeJoints(o, a, b, c);
+  return 0;
 }

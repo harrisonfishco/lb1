@@ -72,7 +72,7 @@ typedef struct GIZBUILDIT_s {
       u8 b76_0 : 1;
       u8 turn_off_when_complete : 1; // 0x76 bit 1
     };
-    i16 flags76; // 0x76
+    u16 flags76; // 0x76
   };
   i16 s78;         // 0x78
   i16 room_index;  // 0x7a
@@ -791,10 +791,11 @@ void EvalAnim(void *special, f32 frame, NUMTX *matrix, i32 flags);
 void NuMtxRotateY(NUMTX *m, i32 a);
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 
-// STUB: LEGOBATMAN 0x005cc3e0
+// FUNCTION: LEGOBATMAN 0x005cc3e0
 void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO_s *world) {
-  *(u16 *)((u8 *)buildit + 0x7e) =
-      (u16)((*(u16 *)((u8 *)buildit + 0x7e) & ~0x200u) | 3u);
+  buildit->active = 1;
+  buildit->visible = 1;
+  buildit->b9 = 0;
   buildit->start_position = buildit->position = buildit->v1c;
   buildit->bounds_radius = NuSinApprox(0x6000);
   if (buildit->parts != NULL &&
@@ -810,10 +811,10 @@ void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO_s *world) {
     } box;
     box.start_min.x = box.end_min.x = 1000000000.0f;
     box.start_max.x = box.end_max.x = -1000000000.0f;
-    box.start_max.y = box.end_max.y = -1000000000.0f;
-    box.start_max.z = box.end_max.z = -1000000000.0f;
     box.start_min.y = box.end_min.y = 1000000000.0f;
+    box.start_max.y = box.end_max.y = -1000000000.0f;
     box.start_min.z = box.end_min.z = 1000000000.0f;
+    box.start_max.z = box.end_max.z = -1000000000.0f;
     for (object = ((BUILDITANIMSET *)buildit->parts)->objects; object != NULL;
          object = object->next) {
       NUMTX evaluated;

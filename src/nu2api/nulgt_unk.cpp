@@ -2047,26 +2047,14 @@ extern i32 g_unk029f3f74;
 extern i32 g_unk029f3f78;
 extern i32 g_unk009a1e40;
 extern i32 g_unk009a1e44;
-// GLOBAL: LEGOBATMAN 0x029dcd34
-struct Unk029dcd34V {
-  f32 x, y, z;
-  u32 colour;
-  f32 u, v;
-};
-extern Unk029dcd34V **g_unk029dcd34;
-extern i32 g_unk029dcd40;
-extern i32 g_unk00b0bab8[];
-void Unk006ef3d0(i32 cs);
+// Two of the header's statics, renamed: this file also defines the global
+// NuPrim2DAddCLR (0x723fc0), and its NuASin returns i16.
+#define NuPrim2DAddCLR NuPrim2DAddCLRLocal
+#define NuASin NuASinI32
+#include "numath/nuinline_unk.h"
+#undef NuASin
+#undef NuPrim2DAddCLR
 void Unk006f5b20(i32 a, i32 b, void *c);
-extern u8 g_unk029dcc13;
-static void NuPrim2DAddCLRLocal(u32 c) {
-  if (g_unk029dcc13)
-    (*g_unk029dcd34)->colour = ((c >> 16) & 0xff) + ((c & 0xff) << 16) +
-                               (c & 0xff000000) + (c & 0xff00);
-  else
-    (*g_unk029dcd34)->colour = ((c >> 1) & 0x7f00) + ((c & 0xfe) << 15) +
-                               ((c >> 17) & 0x7f) + (c & 0xff000000);
-}
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void *NuScratchAlloc128(i32 size);
@@ -2352,7 +2340,7 @@ void FUN_007228d0(i32 paused) {
         NuPrim2DAddCLRLocal(
             (alphas[1 - (k & 1)] << 24) | ((blues[1 - (k & 1)] & 0xff) << 16) |
             ((greens[1 - (k & 1)] & 0xff) << 8) | (reds[1 - (k & 1)] & 0xff));
-        Unk029dcd34V *vertex = *g_unk029dcd34;
+        Unk029dcd34 *vertex = *g_unk029dcd34;
         vertex->u = tex_u[k];
         vertex->v = tex_v[k];
         NuPrim2DAddXYZ(vertices[k].x * ((f32)g_unk009a1e40 / g_unk029f3f74),
@@ -2624,7 +2612,7 @@ void FUN_007233b0(i32 paused) {
         Unk006f5b20(13, 7, (void *)g_unk029ee7f0);
         for (k = 0; k < 4; ++k) {
           NuPrim2DAddCLRLocal(e->color);
-          Unk029dcd34V *vertex = *g_unk029dcd34;
+          Unk029dcd34 *vertex = *g_unk029dcd34;
           vertex->u = tex_u[k];
           vertex->v = tex_v[k];
           NuPrim2DAddXYZ(vertices[k].x * ((f32)g_unk009a1e40 / g_unk029f3f74),
@@ -2722,7 +2710,7 @@ extern "C" void NuLgtSetArcMat(i32 mat, f32 a, f32 b, f32 c, f32 d) {
 // FUNCTION: LEGOBATMAN 0x00724040
 extern "C" void RenderPostClearScreen(void) {
   i32 restore_mode;
-  Unk029dcd34V *vertex;
+  Unk029dcd34 *vertex;
   ++g_unk029dcd40;
   Unk006ef3d0(1);
   Unk006f5b20(13, 7, NULL);
@@ -2750,6 +2738,480 @@ extern "C" void RenderPostClearScreen(void) {
   restore_mode = g_unk00b0bab8[g_unk029dcd40 - 1];
   --g_unk029dcd40;
   Unk006ef3d0(restore_mode);
+}
+
+#include "nu3d/nucamera.h"
+
+struct NU_POST_BLOOM_PARAMETERS { // size 0x54
+  i32 enabled;                    // 0x00
+  f32 near_angle;                 // 0x04
+  f32 near_scale;                 // 0x08
+  f32 far_angle;                  // 0x0c
+  f32 far_scale;                  // 0x10
+  f32 intensity;                  // 0x14
+  i32 clear_screen;               // 0x18
+  f32 blur_iterations;            // 0x1c
+  f32 blend;                      // 0x20
+  f32 threshold;                  // 0x24
+  i32 directional;                // 0x28
+  NUVEC direction;                // 0x2c
+  f32 direction_near_angle;       // 0x38
+  f32 direction_far_scale;        // 0x3c
+  f32 direction_far_angle;        // 0x40
+  f32 direction_near_scale;       // 0x44
+  f32 direction_bias;             // 0x48
+  f32 unknown_4c;                 // 0x4c
+  f32 unknown_50;                 // 0x50
+};
+
+// GLOBAL: LEGOBATMAN 0x029f3d20
+extern NUCAMERA global_camera;
+f32 NuVecDot(nuvec_s *a, nuvec_s *b);
+f32 NuPow(f32 x, f32 y);
+i16 NuASin(f32 sin);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00724140
+void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
+  f32 inv_col = 1.0f / (cols - 1);
+  f32 inv_row = 1.0f / (rows - 1);
+  f32 x0 = 0.0f * inv_row * 2.0f - 1.0f;
+  f32 y0 = 2.0f * (0.0f * inv_col) - 1.0f;
+  f32 y_start = y0;
+  f32 x1 = inv_row * 2.0f - 1.0f;
+  f32 y1 = inv_col * 2.0f - 1.0f;
+  f32 y_next = y1;
+  f32 step_y = 2.0f * inv_col;
+  f32 step_x = 2.0f * inv_row;
+  f32 near_scale = 128.0f * parameters->near_scale;
+  f32 far_scale = parameters->far_scale * 128.0f;
+  f32 near_angle = parameters->near_angle / 180.0f;
+  f32 far_angle = parameters->far_angle / 180.0f;
+  f32 angle_delta = far_angle - near_angle;
+  __declspec(align(16)) NUVEC4 direction;
+  f32 scale_delta = far_scale - near_scale;
+  NUCAMERA camera;
+  f32 brightness;
+  f32 half_fov;
+  // GLOBAL: LEGOBATMAN 0x009a7798
+  static i32 first = 1;
+  // GLOBAL: LEGOBATMAN 0x02a10c5c
+  static f32 saved_fov = 0;
+  // GLOBAL: LEGOBATMAN 0x02a10c58
+  static f32 adjacent = 0;
+  // GLOBAL: LEGOBATMAN 0x02a10c54
+  static i32 row = 0;
+  // GLOBAL: LEGOBATMAN 0x02a10c50
+  static i32 col = 0;
+  camera = global_camera;
+  if (first) {
+    saved_fov = camera.fov;
+    half_fov = saved_fov * 0.5f;
+    f32 sine = NuSinApprox((i32)(half_fov * 10430.378f));
+    adjacent =
+        1.0f / (sine / NuSinApprox(0x4000 - (i32)(half_fov * -10430.378f)));
+    first = 0;
+  }
+  if (saved_fov != camera.fov) {
+    half_fov = camera.fov * 0.5f;
+    f32 sine = NuSinApprox((i32)(half_fov * 10430.378f));
+    adjacent =
+        1.0f / (sine / NuSinApprox(0x4000 - (i32)(half_fov * -10430.378f)));
+    // The original writes the saved FOV back into this camera copy.
+    camera.fov = saved_fov;
+  }
+  camera.mtx.m30 = 0.0f;
+  camera.mtx.m31 = 0.0f;
+  camera.mtx.m32 = 0.0f;
+  camera.mtx.m33 = 1.0f;
+  ++g_unk029dcd40;
+  Unk006ef3d0(1);
+  for (row = 0; row < rows - 1; ++row) {
+    Unk006f5b20(14, 5, NULL);
+    for (col = 0; col < cols; ++col) {
+      {
+        u32 colour;
+        direction.x = x0;
+        direction.y = -y0 * camera.aspect;
+        direction.z = adjacent;
+        NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+        direction.w = 1.0f;
+        NuVecMtxTransform((nuvec_s *)&direction, (nuvec_s *)&direction,
+                          &camera.mtx);
+        NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+        direction.w = 1.0f;
+        brightness = direction.y * 0.5f + 0.5f;
+        if (brightness <= near_angle) {
+          brightness = near_scale * parameters->intensity;
+        } else if (brightness >= far_angle) {
+          brightness = far_scale * parameters->intensity;
+        } else {
+          brightness = ((brightness - near_angle) * scale_delta / angle_delta +
+                        near_scale) *
+                       parameters->intensity;
+        }
+        if (parameters->directional) {
+          f32 dot = NuVecDot(&parameters->direction, (nuvec_s *)&direction);
+          f32 angle = (i16)(0x4000 - NuASin(dot)) * 0.005493164f;
+          if (angle < parameters->direction_near_angle) {
+            brightness += 128.0f * parameters->direction_far_scale;
+          } else if (!(angle > parameters->direction_far_angle)) {
+            brightness +=
+                128.0f *
+                ((1.0f - NuPow((angle - parameters->direction_near_angle) /
+                                   (parameters->direction_far_angle -
+                                    parameters->direction_near_angle),
+                               parameters->direction_bias)) *
+                     (parameters->direction_far_scale -
+                      parameters->direction_near_scale) +
+                 parameters->direction_near_scale);
+          }
+        }
+        colour = ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) |
+                 ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
+                 (u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)128 << 24);
+        NuPrim2DAddCLRLocal(colour);
+        NuPrim2DAddXYZ(x0, y0 * -1.0f, 0.0f);
+      }
+      {
+        u32 colour;
+        direction.x = x1;
+        direction.y = -y0 * camera.aspect;
+        direction.z = adjacent;
+        NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+        direction.w = 1.0f;
+        NuVecMtxTransform((nuvec_s *)&direction, (nuvec_s *)&direction,
+                          &camera.mtx);
+        NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+        direction.w = 1.0f;
+        brightness = direction.y * 0.5f + 0.5f;
+        if (brightness <= near_angle) {
+          brightness = near_scale * parameters->intensity;
+        } else if (brightness >= far_angle) {
+          brightness = far_scale * parameters->intensity;
+        } else {
+          brightness = ((brightness - near_angle) * scale_delta / angle_delta +
+                        near_scale) *
+                       parameters->intensity;
+        }
+        if (parameters->directional) {
+          f32 dot = NuVecDot(&parameters->direction, (nuvec_s *)&direction);
+          f32 angle = (i16)(0x4000 - NuASin(dot)) * 0.005493164f;
+          if (angle < parameters->direction_near_angle) {
+            brightness += 128.0f * parameters->direction_far_scale;
+          } else if (!(angle > parameters->direction_far_angle)) {
+            brightness +=
+                128.0f *
+                ((1.0f - NuPow((angle - parameters->direction_near_angle) /
+                                   (parameters->direction_far_angle -
+                                    parameters->direction_near_angle),
+                               parameters->direction_bias)) *
+                     (parameters->direction_far_scale -
+                      parameters->direction_near_scale) +
+                 parameters->direction_near_scale);
+          }
+        }
+        colour = ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) |
+                 ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
+                 (u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)128 << 24);
+        NuPrim2DAddCLRLocal(colour);
+        NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
+      }
+      if (col != cols - 1) {
+        {
+          u32 colour;
+          direction.x = x0;
+          direction.y = -y0 * camera.aspect;
+          direction.z = adjacent;
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          NuVecMtxTransform((nuvec_s *)&direction, (nuvec_s *)&direction,
+                            &camera.mtx);
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          brightness = direction.y * 0.5f + 0.5f;
+          if (brightness <= near_angle) {
+            brightness = near_scale * parameters->intensity;
+          } else if (brightness >= far_angle) {
+            brightness = far_scale * parameters->intensity;
+          } else {
+            brightness =
+                ((brightness - near_angle) * scale_delta / angle_delta +
+                 near_scale) *
+                parameters->intensity;
+          }
+          if (parameters->directional) {
+            f32 dot = NuVecDot(&parameters->direction, (nuvec_s *)&direction);
+            f32 angle = (i16)(0x4000 - NuASin(dot)) * 0.005493164f;
+            if (angle < parameters->direction_near_angle) {
+              brightness += 128.0f * parameters->direction_far_scale;
+            } else if (!(angle > parameters->direction_far_angle)) {
+              brightness +=
+                  128.0f *
+                  ((1.0f - NuPow((angle - parameters->direction_near_angle) /
+                                     (parameters->direction_far_angle -
+                                      parameters->direction_near_angle),
+                                 parameters->direction_bias)) *
+                       (parameters->direction_far_scale -
+                        parameters->direction_near_scale) +
+                   parameters->direction_near_scale);
+            }
+          }
+          {
+            const u8 component = NuPrim2DAddCLR(0, 255, brightness);
+            colour = (component | (component << 8) | (component << 16) |
+                      ((u32)128 << 24));
+          }
+          NuPrim2DAddCLRLocal(colour);
+          NuPrim2DAddXYZ(x0, y0 * -1.0f, 0.0f);
+        }
+        {
+          u32 colour;
+          direction.x = x0;
+          direction.y = -y1 * camera.aspect;
+          direction.z = adjacent;
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          NuVecMtxTransform((nuvec_s *)&direction, (nuvec_s *)&direction,
+                            &camera.mtx);
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          brightness = direction.y * 0.5f + 0.5f;
+          if (brightness <= near_angle) {
+            brightness = near_scale * parameters->intensity;
+          } else if (brightness >= far_angle) {
+            brightness = far_scale * parameters->intensity;
+          } else {
+            brightness =
+                ((brightness - near_angle) * scale_delta / angle_delta +
+                 near_scale) *
+                parameters->intensity;
+          }
+          if (parameters->directional) {
+            f32 dot = NuVecDot(&parameters->direction, (nuvec_s *)&direction);
+            f32 angle = (i16)(0x4000 - NuASin(dot)) * 0.005493164f;
+            if (angle < parameters->direction_near_angle) {
+              brightness += 128.0f * parameters->direction_far_scale;
+            } else if (!(angle > parameters->direction_far_angle)) {
+              brightness +=
+                  128.0f *
+                  ((1.0f - NuPow((angle - parameters->direction_near_angle) /
+                                     (parameters->direction_far_angle -
+                                      parameters->direction_near_angle),
+                                 parameters->direction_bias)) *
+                       (parameters->direction_far_scale -
+                        parameters->direction_near_scale) +
+                   parameters->direction_near_scale);
+            }
+          }
+          {
+            const u8 component = NuPrim2DAddCLR(0, 255, brightness);
+            colour = (component | (component << 8) | (component << 16) |
+                      ((u32)128 << 24));
+          }
+          NuPrim2DAddCLRLocal(colour);
+          NuPrim2DAddXYZ(x0, y1 * -1.0f, 0.0f);
+        }
+        {
+          u32 colour;
+          direction.x = x1;
+          direction.y = -y0 * camera.aspect;
+          direction.z = adjacent;
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          NuVecMtxTransform((nuvec_s *)&direction, (nuvec_s *)&direction,
+                            &camera.mtx);
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          brightness = direction.y * 0.5f + 0.5f;
+          if (brightness <= near_angle) {
+            brightness = near_scale * parameters->intensity;
+          } else if (brightness >= far_angle) {
+            brightness = far_scale * parameters->intensity;
+          } else {
+            brightness =
+                ((brightness - near_angle) * scale_delta / angle_delta +
+                 near_scale) *
+                parameters->intensity;
+          }
+          if (parameters->directional) {
+            f32 dot = NuVecDot(&parameters->direction, (nuvec_s *)&direction);
+            f32 angle = (i16)(0x4000 - NuASin(dot)) * 0.005493164f;
+            if (angle < parameters->direction_near_angle) {
+              brightness += 128.0f * parameters->direction_far_scale;
+            } else if (!(angle > parameters->direction_far_angle)) {
+              brightness +=
+                  128.0f *
+                  ((1.0f - NuPow((angle - parameters->direction_near_angle) /
+                                     (parameters->direction_far_angle -
+                                      parameters->direction_near_angle),
+                                 parameters->direction_bias)) *
+                       (parameters->direction_far_scale -
+                        parameters->direction_near_scale) +
+                   parameters->direction_near_scale);
+            }
+          }
+          {
+            const u8 component = NuPrim2DAddCLR(0, 255, brightness);
+            colour = (component | (component << 8) | (component << 16) |
+                      ((u32)128 << 24));
+          }
+          NuPrim2DAddCLRLocal(colour);
+          NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
+        }
+        {
+          u32 colour;
+          direction.x = x1;
+          direction.y = -y1 * camera.aspect;
+          direction.z = adjacent;
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          NuVecMtxTransform((nuvec_s *)&direction, (nuvec_s *)&direction,
+                            &camera.mtx);
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          brightness = direction.y * 0.5f + 0.5f;
+          if (brightness <= near_angle) {
+            brightness = near_scale * parameters->intensity;
+          } else if (brightness >= far_angle) {
+            brightness = far_scale * parameters->intensity;
+          } else {
+            brightness =
+                ((brightness - near_angle) * scale_delta / angle_delta +
+                 near_scale) *
+                parameters->intensity;
+          }
+          if (parameters->directional) {
+            f32 dot = NuVecDot(&parameters->direction, (nuvec_s *)&direction);
+            f32 angle = (i16)(0x4000 - NuASin(dot)) * 0.005493164f;
+            if (angle < parameters->direction_near_angle) {
+              brightness += 128.0f * parameters->direction_far_scale;
+            } else if (!(angle > parameters->direction_far_angle)) {
+              brightness +=
+                  128.0f *
+                  ((1.0f - NuPow((angle - parameters->direction_near_angle) /
+                                     (parameters->direction_far_angle -
+                                      parameters->direction_near_angle),
+                                 parameters->direction_bias)) *
+                       (parameters->direction_far_scale -
+                        parameters->direction_near_scale) +
+                   parameters->direction_near_scale);
+            }
+          }
+          {
+            const u8 component = NuPrim2DAddCLR(0, 255, brightness);
+            colour = (component | (component << 8) | (component << 16) |
+                      ((u32)128 << 24));
+          }
+          NuPrim2DAddCLRLocal(colour);
+          NuPrim2DAddXYZ(x1, y1 * -1.0f, 0.0f);
+        }
+        {
+          u32 colour;
+          direction.x = x1;
+          direction.y = -y0 * camera.aspect;
+          direction.z = adjacent;
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          NuVecMtxTransform((nuvec_s *)&direction, (nuvec_s *)&direction,
+                            &camera.mtx);
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          brightness = direction.y * 0.5f + 0.5f;
+          if (brightness <= near_angle) {
+            brightness = near_scale * parameters->intensity;
+          } else if (brightness >= far_angle) {
+            brightness = far_scale * parameters->intensity;
+          } else {
+            brightness =
+                ((brightness - near_angle) * scale_delta / angle_delta +
+                 near_scale) *
+                parameters->intensity;
+          }
+          if (parameters->directional) {
+            f32 dot = NuVecDot(&parameters->direction, (nuvec_s *)&direction);
+            f32 angle = (i16)(0x4000 - NuASin(dot)) * 0.005493164f;
+            if (angle < parameters->direction_near_angle) {
+              brightness += 128.0f * parameters->direction_far_scale;
+            } else if (!(angle > parameters->direction_far_angle)) {
+              brightness +=
+                  128.0f *
+                  ((1.0f - NuPow((angle - parameters->direction_near_angle) /
+                                     (parameters->direction_far_angle -
+                                      parameters->direction_near_angle),
+                                 parameters->direction_bias)) *
+                       (parameters->direction_far_scale -
+                        parameters->direction_near_scale) +
+                   parameters->direction_near_scale);
+            }
+          }
+          {
+            const u8 component = NuPrim2DAddCLR(0, 255, brightness);
+            colour = (component | (component << 8) | (component << 16) |
+                      ((u32)128 << 24));
+          }
+          NuPrim2DAddCLRLocal(colour);
+          NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
+        }
+        {
+          u32 colour;
+          direction.x = x0;
+          direction.y = -y1 * camera.aspect;
+          direction.z = adjacent;
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          NuVecMtxTransform((nuvec_s *)&direction, (nuvec_s *)&direction,
+                            &camera.mtx);
+          NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
+          direction.w = 1.0f;
+          brightness = direction.y * 0.5f + 0.5f;
+          if (brightness <= near_angle) {
+            brightness = near_scale * parameters->intensity;
+          } else if (brightness >= far_angle) {
+            brightness = far_scale * parameters->intensity;
+          } else {
+            brightness =
+                ((brightness - near_angle) * scale_delta / angle_delta +
+                 near_scale) *
+                parameters->intensity;
+          }
+          if (parameters->directional) {
+            f32 dot = NuVecDot(&parameters->direction, (nuvec_s *)&direction);
+            f32 angle = (i16)(0x4000 - NuASin(dot)) * 0.005493164f;
+            if (angle < parameters->direction_near_angle) {
+              brightness += 128.0f * parameters->direction_far_scale;
+            } else if (!(angle > parameters->direction_far_angle)) {
+              brightness +=
+                  128.0f *
+                  ((1.0f - NuPow((angle - parameters->direction_near_angle) /
+                                     (parameters->direction_far_angle -
+                                      parameters->direction_near_angle),
+                                 parameters->direction_bias)) *
+                       (parameters->direction_far_scale -
+                        parameters->direction_near_scale) +
+                   parameters->direction_near_scale);
+            }
+          }
+          {
+            const u8 component = NuPrim2DAddCLR(0, 255, brightness);
+            colour = (component | (component << 8) | (component << 16) |
+                      ((u32)128 << 24));
+          }
+          NuPrim2DAddCLRLocal(colour);
+          NuPrim2DAddXYZ(x0, y1 * -1.0f, 0.0f);
+        }
+      }
+      y0 += step_y;
+      y1 += step_y;
+    }
+    NuPrimFlushCount();
+    y0 = y_start;
+    y1 = y_next;
+    x0 += step_x;
+    x1 += step_x;
+  }
+  --g_unk029dcd40;
+  Unk006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
 }
 
 extern u32 g_unk029f4638;

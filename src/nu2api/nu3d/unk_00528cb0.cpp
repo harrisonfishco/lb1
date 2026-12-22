@@ -38,7 +38,7 @@ extern const char *g_pcStringTable[40];
 // GLOBAL: LEGOBATMAN 0x009d58f0
 extern i32 g_pcStringsInit;
 
-// STUB: LEGOBATMAN 0x00528cd0
+// FUNCTION: LEGOBATMAN 0x00528cd0
 void PCInitStrings(void) {
   PCStringEntry *e = g_pcStrings_default;
 

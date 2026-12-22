@@ -337,7 +337,7 @@ void FUN_0070c860(Unk0072e970Anim *anim, f32 t, Unk0072e970Buf *buf, i32 a,
 void FUN_0072d000(Unk0072e970Buf *buf, Unk0072e970Obj *obj, void *a, void *b,
                   f32 *v, void *c);
 
-// STUB: LEGOBATMAN 0x0072e970
+// FUNCTION: LEGOBATMAN 0x0072e970
 void FUN_0072e970(Unk0072e970Obj *obj, Unk0072e970Anim *anim, f32 time,
                   void *a4, void *a5, void *a6, void *a7, void *a8) {
   Unk0072e970Buf buffer;
@@ -352,7 +352,10 @@ void FUN_0072e970(Unk0072e970Obj *obj, Unk0072e970Anim *anim, f32 time,
   buffer.joint_flags = (u8 *)NuScratchAlloc32(buffer.max_joints);
   buffer.joint_count = anim->count;
   adjusted_time = time - 1.0;
-  FUN_0070c860(anim, adjusted_time, &buffer, obj->f168, 0, obj);
+  // FUN_0072d530's joint range, with no first joint.
+  i32 first_joint = 0;
+  i32 count = first_joint != 0 ? first_joint + 1 : obj->f168;
+  FUN_0070c860(anim, adjusted_time, &buffer, count, first_joint, obj);
   if (a4 != NULL && JointProcAnimFn != NULL) {
     JointProcAnimFn(&buffer, obj, a4, a5);
   }

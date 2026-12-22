@@ -318,9 +318,7 @@ void ShaderParamSetValuesByIndex(ShaderParamTableView *table, i32 index,
   }
 }
 
-// STUB: LEGOBATMAN 0x00694740
-// close: match.py is exact (128 B) but the manifest records 137 B for this
-// address (the 9 B getter at 0x006947c0 folded into it).
+// FUNCTION: LEGOBATMAN 0x00694740
 void FUN_00694740(ShaderParamTableView *t, i32 index, i32 first_element,
                   i32 count, const f32 *values) {
   PC_SHADER_PARAMETER_LOCAL *p = &t->params[index];

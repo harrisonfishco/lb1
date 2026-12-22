@@ -560,67 +560,53 @@ void WMGrid::FUN_0051a1e0(const f32 *pos, i32 count, f32 alpha) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0051ab80
+// The material's colour scaled by k, or r, g, b if it cannot be read.
+static __forceinline u32 MtlColour(WMSquareMtl *mtl, u8 r, u8 g, u8 b, u8 a,
+                                   f64 k) {
+  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
+  if (mtl && !dyn) {
+    r = (u8)(mtl->r * k);
+    g = (u8)(mtl->g * k);
+    b = (u8)(mtl->b * k);
+  }
+  return (((a << 8) | b) << 8 | g) << 8 | r;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051ab80
 void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
   u8 al = (u8)(alpha * g_unk00851438);
   i32 sel = (a != 0 || b != 0);
   VuVec p = pos;
   WMSquareMtl *mtl = sel ? mtl9d8 : mtl9d4;
   if (mtl != 0) {
-    u8 c = 0xff;
-    u8 g = 0xff;
-    u8 bb = 0xff;
-    if (!DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl)) {
-      bb = (u8)(mtl->r * 255.0);
-      g = (u8)(mtl->g * 255.0);
-      c = (u8)(mtl->b * 255.0);
-    }
-    u32 color = (((al << 8) | c) << 8 | g) << 8 | bb;
+    u32 color = MtlColour(mtl, 0xff, 0xff, 0xff, al, 255.0);
     RenderSquare(p, g_unk00945f28, &color, mtl, depth);
   }
 }
 
-// STUB: LEGOBATMAN 0x0051ad50
+// FUNCTION: LEGOBATMAN 0x0051ad50
 void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
-  u8 c = 0xff;
-  u8 g = 0xff;
-  u8 b = 0xff;
   u8 a = (u8)(alpha * g_unk00851438);
   VuVec p = pos;
   WMSquareMtl *mtl = alt ? mtl9e0 : mtl9dc;
-  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-  if (mtl && !dyn) {
-    b = (u8)(mtl->r * 255.0);
-    g = (u8)(mtl->g * 255.0);
-    c = (u8)(mtl->b * 255.0);
+  {
+    u32 color = MtlColour(mtl, 0xff, 0xff, 0xff, a, 255.0);
+    RenderSquare(p, g_unk00945f28, &color, mtl, depth);
   }
-  u32 color = (((a << 8) | c) << 8 | g) << 8 | b;
-  RenderSquare(p, g_unk00945f28, &color, mtl, depth);
 }
 
 extern VuVec g_unk00945f10;
 
-// STUB: LEGOBATMAN 0x0051af00
+// FUNCTION: LEGOBATMAN 0x0051af00
 void WorldMap::RenderFadeLayer() {
   VuVec pos;
-  u32 color;
   if (!(f9a8 < 0.001f)) {
     WMSquareMtl *mtl = mtl2cc;
-    u8 c = 0;
-    u8 g = 0;
-    u8 bb = 0;
     pos.x = (f32)(g_unk00945f10.x * 0.5);
     pos.y = (f32)(g_unk00945f10.y * 0.5);
     pos.z = (f32)(g_unk00945f10.z * 0.5);
     u8 al = (u8)(f9a8 * g_unk00851438);
-    g = 0;
-    i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-    if (mtl != 0 && !dyn) {
-      bb = (u8)(mtl->r * 0.0);
-      g = (u8)(mtl->g * 0.0);
-      c = (u8)(mtl->b * 0.0);
-    }
-    color = (((al << 8) | c) << 8 | g) << 8 | bb;
+    u32 color = MtlColour(mtl, 0, 0, 0, al, 0.0);
     WMSquareMtl *m2 = mtl2cc;
     f32 depth_ = depth;
     FUN_005c4b20(&pos, Slot17(), 1.0f, &color, m2, depth_);

@@ -1745,7 +1745,7 @@ extern i32 g_unk00ac7390;
 // GLOBAL: LEGOBATMAN 0x009618e0
 extern i16 g_unk009618e0;
 
-// STUB: LEGOBATMAN 0x005dd240
+// FUNCTION: LEGOBATMAN 0x005dd240
 BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
                                     f32 extra_radius, f32 minimum_radius,
                                     i32 mode, i32 mask, i32 value, i32 require,
@@ -1758,7 +1758,7 @@ BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
   nuvec_s delta;
   i32 i;
   i32 behind;
-  BlowupOpponentObj *obj = (BlowupOpponentObj *)game_object;
+  BlowupOpponentObj *&obj = (BlowupOpponentObj *&)game_object;
   if (blowup == NULL)
     return NULL;
   g_unk00ac7380 = 0;

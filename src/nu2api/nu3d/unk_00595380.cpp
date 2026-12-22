@@ -3,6 +3,7 @@
 
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include <d3d9.h>
 
 // FUNCTION: LEGOBATMAN 0x00595380
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -377,77 +378,46 @@ extern const double g_unk0085f330;
 extern f32 g_unk0095e97c;
 extern u8 g_unk0095e940[];
 
-struct Unk595ba0Dev;
-struct Unk595ba0Vt {
-  char pad0[0xe4];
-  void(__stdcall *SetRenderState)(Unk595ba0Dev *, i32, i32);
-  char pad1[0x104 - 0xe8];
-  void(__stdcall *SetTexture)(Unk595ba0Dev *, i32, void *);
-  char pad2[0x114 - 0x108];
-  void(__stdcall *SetSamplerState)(Unk595ba0Dev *, i32, i32, i32);
-  char pad3[0x14c - 0x118];
-  void(__stdcall *DrawPrimitiveUP)(Unk595ba0Dev *, i32, i32, void *, i32);
-  char pad4[0x15c - 0x150];
-  void(__stdcall *SetDecl)(Unk595ba0Dev *, Unk595Obj *);
-  char pad5[0x1ac - 0x160];
-  void(__stdcall *SetPixelShader)(Unk595ba0Dev *, Unk595Obj *);
-  char pad6[0x1b4 - 0x1b0];
-  void(__stdcall *SetPSConst)(Unk595ba0Dev *, i32, void *, i32);
-};
-struct Unk595ba0Dev {
-  Unk595ba0Vt *vt;
-  void SetRenderState(i32 a, i32 b) { vt->SetRenderState(this, a, b); }
-  void SetTexture(i32 a, void *b) { vt->SetTexture(this, a, b); }
-  void SetSamplerState(i32 a, i32 b, i32 c) {
-    vt->SetSamplerState(this, a, b, c);
-  }
-  void DrawPrimitiveUP(i32 a, i32 b, void *c, i32 e) {
-    vt->DrawPrimitiveUP(this, a, b, c, e);
-  }
-  void SetDecl(Unk595Obj *o) { vt->SetDecl(this, o); }
-  void SetPixelShader(Unk595Obj *o) { vt->SetPixelShader(this, o); }
-  void SetPSConst(i32 a, void *b, i32 c) { vt->SetPSConst(this, a, b, c); }
-};
 struct Unk595ba0Vtx {
   f32 x, y, z, w, u, v;
 };
 
-// STUB: LEGOBATMAN 0x00595ba0
-void FUN_00595ba0(Unk595ba0Dev *d, char *obj, i32 a, i32 b, f32 x, f32 y,
+// FUNCTION: LEGOBATMAN 0x00595ba0
+void FUN_00595ba0(IDirect3DDevice9 *d, char *obj, i32 a, i32 b, f32 x, f32 y,
                   f32 sx, f32 sy, f32 level) {
   void **slot = (void **)(obj + *(i32 *)(obj + 0x54) * 0x20);
   i32 i;
   Unk595ba0Vtx vtx[4];
   for (i = 0; i < 4; i++) {
-    d->SetSamplerState(i, 5, 2);
-    d->SetSamplerState(i, 6, 2);
-    d->SetSamplerState(i, 1, 3);
-    d->SetSamplerState(i, 2, 3);
-    d->SetSamplerState(i, 3, 3);
+    d->SetSamplerState(i, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+    d->SetSamplerState(i, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+    d->SetSamplerState(i, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+    d->SetSamplerState(i, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+    d->SetSamplerState(i, D3DSAMP_ADDRESSW, D3DTADDRESS_CLAMP);
   }
-  d->SetRenderState(7, 0);
-  d->SetRenderState(0xe, 0);
-  d->SetRenderState(0x16, 1);
-  d->SetTexture(0, *(void **)(obj + 0xc8));
-  d->SetTexture(1, *(void **)(obj + 0xcc));
-  d->SetTexture(2, *(void **)(obj + 0xd0));
+  d->SetRenderState(D3DRS_ZENABLE, 0);
+  d->SetRenderState(D3DRS_ZWRITEENABLE, 0);
+  d->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+  d->SetTexture(0, *(IDirect3DTexture9 **)(obj + 0xc8));
+  d->SetTexture(1, *(IDirect3DTexture9 **)(obj + 0xcc));
+  d->SetTexture(2, *(IDirect3DTexture9 **)(obj + 0xd0));
   g_unk0095e97c = level;
-  d->SetPSConst(0, g_unk0095e940, 4);
+  d->SetPixelShaderConstantF(0, (f32 *)g_unk0095e940, 4);
   if (slot[7] != 0) {
-    d->SetTexture(3, *(void **)(obj + 0xd4));
-    d->SetPixelShader(g_unk00a9472c);
+    d->SetTexture(3, *(IDirect3DTexture9 **)(obj + 0xd4));
+    d->SetPixelShader((IDirect3DPixelShader9 *)g_unk00a9472c);
     goto blend;
   }
-  d->SetPixelShader(g_unk00a94728);
+  d->SetPixelShader((IDirect3DPixelShader9 *)g_unk00a94728);
   if (level >= g_unk0085f330) {
-    d->SetRenderState(0x1b, 0);
+    d->SetRenderState(D3DRS_ALPHABLENDENABLE, 0);
   } else {
   blend:
-    d->SetRenderState(0x1b, 1);
-    d->SetRenderState(0x13, 5);
-    d->SetRenderState(0x14, 6);
+    d->SetRenderState(D3DRS_ALPHABLENDENABLE, 1);
+    d->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    d->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
   }
-  d->SetDecl(g_unk00a94730);
+  d->SetVertexDeclaration((IDirect3DVertexDeclaration9 *)g_unk00a94730);
   vtx[0].x = x;
   vtx[0].y = y;
   vtx[0].z = 0.0f;
@@ -463,7 +433,7 @@ void FUN_00595ba0(Unk595ba0Dev *d, char *obj, i32 a, i32 b, f32 x, f32 y,
   vtx[3] = vtx[1];
   vtx[3].y = vtx[2].y;
   vtx[3].v = vtx[2].v;
-  d->DrawPrimitiveUP(5, 2, vtx, 0x18);
+  d->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vtx, 0x18);
   d->SetTexture(0, 0);
   d->SetTexture(1, 0);
   d->SetTexture(2, 0);

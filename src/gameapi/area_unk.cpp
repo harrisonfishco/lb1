@@ -2,11 +2,14 @@
 
 #include "area_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numusic/numusic_unk.h"
 #include "gameapi_types.h"
 #include <stdio.h>
 
@@ -43,13 +46,16 @@ extern NUGSCN *area_scene;
 extern NUGSCN *vehicle_scene;
 
 typedef struct LEVELDATA_s {
-  u32 pad0[0x64 / 4];
-  u32 flags; // 0x64
+  char dir[0x40];  // 0x00
+  char name[0x24]; // 0x40
+  u32 flags;       // 0x64
   u8 pad68[0xab - 0x68];
   i8 area_index; // 0xab
   u8 padac[0xd8 - 0xac];
   i8 area_level_index; // 0xd8
-  u8 padd9[0x150 - 0xd9];
+  u8 padd9[0x130 - 0xd9];
+  i32 music_tracks[3][2]; // 0x130
+  u8 pad148[0x150 - 0x148];
 } LEVELDATA;
 
 // GLOBAL: LEGOBATMAN 0x00aca894
@@ -1318,13 +1324,504 @@ static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max,
   }
 }
 
-// Keeps AddToModelList alive and static until its caller (0x005fb430) is in
-// this file.
-void Unk_InlineUser_005fb300(APICHARACTERMODELLIST_s **lists, i32 **counts,
-                             i32 max, i32 id, i32 type, AreaExtraModel *extra,
-                             u8 flag) {
-  AddToModelList(lists[0], counts[0], max, id, type, extra, flag);
-  AddToModelList(lists[1], counts[1], max, id, type, extra, flag);
+typedef struct AreaModelEntry {
+  i16 id;
+  u8 flag;
+  u8 attr;
+} AreaModelEntry;
+
+// Stand-in for 0x005facd0 (lives in unk_005fa140.cpp): gives Area_Configure
+// its register convention.
+static void Area_ShuffleModelList(AreaModelEntry *list, i32 count) {
+  AreaModelEntry tmp[48];
+  i32 i;
+  i32 n;
+  AreaModelEntry *out;
+
+  NuMemCpy(tmp, list, count * 4);
+  n = 0;
+  for (i = 0; i < count; i++) {
+    if (tmp[i].attr & 0x10) {
+      list[n] = tmp[i];
+      n++;
+    }
+  }
+  i = 0;
+  if (0 < count) {
+    out = list + n;
+    do {
+      if ((tmp[i].attr & 0x10) == 0) {
+        *out = tmp[i];
+        out++;
+      }
+      i++;
+    } while (i < count);
+  }
+}
+
+typedef struct SUPERCOUNTER {
+  u8 data[0x51c];
+} SUPERCOUNTER;
+
+void SuperCounterConfig_Reset(SUPERCOUNTER *counter);
+i32 SuperCounterConfig_ParseLine(SUPERCOUNTER *counter, NUFPAR *parser);
+
+struct AreaConfigView {
+  char dir[0x40];           // 0x00
+  char file[0x20];          // 0x40
+  i16 levels[0xe];          // 0x60
+  u32 flags;                // 0x7c
+  f32 object_scale;         // 0x80
+  u8 index;                 // 0x84
+  u8 level_count;           // 0x85
+  u8 pad86;                 // 0x86
+  u8 super_counter_count;   // 0x87
+  void *super_counters;     // 0x88
+  u16 challenge_trial_time; // 0x8c
+  u8 pad8e[2];
+  i16 area_music; // 0x90
+  u8 pad92[0x98 - 0x92];
+  i32 story_coins;    // 0x98
+  i32 freeplay_coins; // 0x9c
+  u8 pada0[3];
+  u8 alternative_count; // 0xa3
+  void *alternatives;   // 0xa4
+  u8 pada8[0xb8 - 0xa8];
+  f32 icon_scale; // 0xb8
+};
+
+#define AreaList ((AreaConfigView *)ADataList)
+
+struct AreaLevelLoad {
+  i16 level;  // 0x0
+  i16 first;  // 0x2
+  i16 second; // 0x4
+  u8 story : 1;
+  u8 freeplay : 1;
+};
+
+struct AreaAlternative {
+  i16 character;
+  i16 alternative;
+};
+
+struct AreaMissionData {
+  i16 find_character;
+};
+
+struct AreaMissionSys {
+  u32 pad0;
+  AreaMissionData *mission; // 0x4
+  u8 pad8[0x1f - 8];
+  u8 party_count; // 0x1f
+  i16 party[1];   // 0x20
+};
+
+struct GIZAIMESSAGESYS_s;
+struct GIZAIMESSAGE_s {
+  u8 pad0[0x2c];
+  i8 output_values[8]; // 0x2c
+  i8 output_count;     // 0x34
+  u8 pad35;
+  u16 flags; // 0x36
+};
+
+GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
+                                  GIZAIMESSAGE_s *message);
+// GLOBAL: LEGOBATMAN 0x00ad210c
+extern GIZAIMESSAGESYS_s *gizaimessagesys;
+
+struct NuPadUnk006dd5b0;
+void NuPadUnk006dd5b0(struct NuPadUnk006dd5b0 *p);
+NUFPAR *NuFParCreate(char *filename);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParGetInt(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
+LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
+i32 CharIDFromName(char *name);
+void *Mission_Active(void *ms);
+
+// GLOBAL: LEGOBATMAN 0x00acd7f8
+extern void *MissionSys;
+// GLOBAL: LEGOBATMAN 0x00acb7e4
+extern i32 g_unk00acb7e4;
+// GLOBAL: LEGOBATMAN 0x00a95900
+extern i32 AreaMusic;
+// GLOBAL: LEGOBATMAN 0x00a958bc
+extern VARIPTR g_unk00a958bc;
+// GLOBAL: LEGOBATMAN 0x00aca270
+extern i32 Area_PlayerModelCount;
+// GLOBAL: LEGOBATMAN 0x00aca274
+extern i16 Area_PlayerIDList[];
+// GLOBAL: LEGOBATMAN 0x00aca288
+extern APICHARACTERMODELLIST_s Area_StoryModelList[];
+// GLOBAL: LEGOBATMAN 0x00aca488
+extern i32 Area_StoryModelCount;
+// GLOBAL: LEGOBATMAN 0x00aca350
+extern APICHARACTERMODELLIST_s Area_FreePlayModelList[];
+// GLOBAL: LEGOBATMAN 0x00aca414
+extern i32 Area_FreePlayModelCount;
+// GLOBAL: LEGOBATMAN 0x00aca490
+extern APICHARACTERMODELLIST_s Area_MissionModelList[];
+// GLOBAL: LEGOBATMAN 0x00aca484
+extern i32 Area_MissionModelCount;
+// GLOBAL: LEGOBATMAN 0x00aca210
+extern AreaLevelLoad LevelLoad[];
+// GLOBAL: LEGOBATMAN 0x00aca480
+extern i32 LevelLoadCount;
+
+// FUNCTION: LEGOBATMAN 0x005fb430
+void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
+  i32 index;
+  i32 level_index;
+  Area_PlayerModelCount = 0;
+  Area_PlayerModelList[0].model_id = -1;
+  Area_StoryModelCount = 0;
+  Area_StoryModelList[0].model_id = -1;
+  Area_FreePlayModelCount = 0;
+  Area_FreePlayModelList[0].model_id = -1;
+  Area_MissionModelCount = 0;
+  Area_MissionModelList[0].model_id = -1;
+  LevelLoad[0].level = -1;
+  LevelLoadCount = 0;
+
+  if (area != -1) {
+    AreaMusic = AreaList[area].area_music;
+    AreaList[area].super_counters = 0;
+    AreaList[area].super_counter_count = 0;
+    AreaList[area].alternatives = 0;
+    AreaList[area].alternative_count = 0;
+  } else {
+    AreaMusic = -1;
+  }
+
+  if (Mission_Active(MissionSys) != 0 &&
+      ((AreaMissionSys *)MissionSys)->party_count > 0) {
+    i16 mission_characters[48];
+    NuMemCpy(mission_characters, ((AreaMissionSys *)MissionSys)->party,
+             ((AreaMissionSys *)MissionSys)->party_count * sizeof(i16));
+    const u8 shuffle_count = ((AreaMissionSys *)MissionSys)->party_count;
+    if (shuffle_count > 2) {
+      for (index = 0; index < shuffle_count * 3; ++index) {
+        const i32 first =
+            qrand() /
+            (0xffff / ((AreaMissionSys *)MissionSys)->party_count + 1);
+        const i32 second =
+            (qrand() /
+                 (0xffff / (((AreaMissionSys *)MissionSys)->party_count - 1) +
+                  1) +
+             first) %
+            ((AreaMissionSys *)MissionSys)->party_count;
+        const i16 held = mission_characters[first];
+        mission_characters[first] = mission_characters[second];
+        mission_characters[second] = held;
+      }
+    }
+    for (index = 0; index < ((AreaMissionSys *)MissionSys)->party_count;
+         ++index) {
+      if (Area_MissionModelCount < 0x30) {
+        Area_MissionModelList[Area_MissionModelCount].model_id =
+            mission_characters[index];
+        Area_MissionModelList[Area_MissionModelCount].load = 1;
+        ++Area_MissionModelCount;
+      }
+      if (Area_PlayerModelCount < 8) {
+        Area_PlayerModelList[Area_PlayerModelCount].model_id =
+            mission_characters[index];
+        Area_PlayerModelList[Area_PlayerModelCount].load = 1;
+        ++Area_PlayerModelCount;
+      }
+    }
+    if (Area_MissionModelCount < 0x30) {
+      Area_MissionModelList[Area_MissionModelCount].model_id =
+          ((AreaMissionSys *)MissionSys)->mission->find_character;
+      Area_MissionModelList[Area_MissionModelCount].load = 1;
+      ++Area_MissionModelCount;
+    }
+    Area_MissionModelList[Area_MissionModelCount].model_id = -1;
+  }
+
+  char path[128];
+  if (area != -1) {
+    NuStrCpy(path, "levels\\");
+    NuStrCat(path, AreaList[area].dir);
+    NuStrCat(path, "\\");
+    NuStrCat(path, AreaList[area].file);
+    NuStrCat(path, ".txt");
+  } else {
+    NuStrCpy(path, "levels\\");
+    NuStrCat(path, LDataList[param].dir);
+    NuStrCat(path, "\\");
+    NuStrCat(path, LDataList[param].name);
+    NuStrCat(path, ".txt");
+  }
+
+  NUFPAR *fp = NuFParCreate(path);
+  if (fp == 0) {
+    Area_PlayerModelList[0].model_id = s[0];
+    Area_PlayerModelList[0].load = 1;
+    Area_PlayerModelList[1].model_id = s[1];
+    Area_PlayerModelList[1].load = 1;
+    Area_PlayerModelList[2].model_id = -1;
+    Area_PlayerModelCount = 2;
+    Area_StoryModelList[0].model_id = Area_PlayerModelList[0].model_id;
+    Area_StoryModelList[0].load = 1;
+    Area_StoryModelList[1].model_id = Area_PlayerModelList[1].model_id;
+    Area_StoryModelList[1].load = 1;
+    Area_StoryModelList[2].model_id = -1;
+    Area_StoryModelCount = 2;
+    Area_PlayerIDList[0] = Area_PlayerModelList[0].model_id;
+    Area_PlayerIDList[1] = Area_PlayerModelList[1].model_id;
+    Area_PlayerIDList[2] = -1;
+    return;
+  }
+
+  SUPERCOUNTER counters[10];
+  AreaAlternative alternatives[16];
+  i32 in_counter = 0;
+  i32 counter_count = 0;
+  i32 alternative_count = 0;
+  while (NuFParGetLine(fp) != 0) {
+    if (NuFParGetWord(fp) == 0) {
+      continue;
+    }
+    if (in_counter != 0) {
+      i32 result = SuperCounterConfig_ParseLine(&counters[counter_count], fp);
+      if (result != 0) {
+        if (result == 2) {
+          ++counter_count;
+        }
+        in_counter = 0;
+      }
+    } else if (NuStrICmp(fp->word_buf, "supercounter_start") == 0) {
+      if (counter_count < 10) {
+        SuperCounterConfig_Reset(&counters[counter_count]);
+        in_counter = 1;
+      }
+    } else if (NuStrICmp(fp->word_buf, "character") == 0) {
+      if (NuFParGetWord(fp) == 0) {
+        continue;
+      }
+      const i32 character_id = CharIDFromName(fp->word_buf);
+      if (character_id == -1 || NuFParGetWord(fp) == 0) {
+        continue;
+      }
+      if (NuStrICmp(fp->word_buf, "player") == 0) {
+        if (Area_MissionModelCount == 0) {
+          AddToModelList(Area_PlayerModelList, &Area_PlayerModelCount, 8,
+                         character_id, 1, models, 0);
+        }
+        AddToModelList(Area_StoryModelList, &Area_StoryModelCount, 0x30,
+                       character_id, 1, models, 0);
+      } else if (NuStrICmp(fp->word_buf, "resident") == 0) {
+        u8 flags = 0;
+        while (NuFParGetWord(fp) != 0) {
+          if (NuStrICmp(fp->word_buf, "expendable") == 0) {
+            flags |= 1;
+          } else if (NuStrICmp(fp->word_buf, "boss") == 0) {
+            flags |= 0x10;
+          }
+        }
+        AddToModelList(Area_StoryModelList, &Area_StoryModelCount, 0x30,
+                       character_id, 1, models, 0);
+        AddToModelList(Area_FreePlayModelList, &Area_FreePlayModelCount, 0x30,
+                       character_id, 1, models, flags);
+        AddToModelList(Area_MissionModelList, &Area_MissionModelCount, 0x30,
+                       character_id, 1, models, 0);
+      } else if (NuStrICmp(fp->word_buf, "cutscene") == 0) {
+        i32 add = 1;
+        i32 load_type = 0;
+        while (NuFParGetWord(fp) != 0) {
+          if (NuStrICmp(fp->word_buf, "load_anims_anyway") == 0) {
+            load_type = 2;
+          } else if (g_unk00acb7e4 != 0 &&
+                     NuStrICmp(fp->word_buf, "alternative") == 0) {
+            if (NuFParGetWord(fp) != 0) {
+              const i32 other = CharIDFromName(fp->word_buf);
+              if (other != -1 &&
+                  InModelList(Area_StoryModelList, other, 0) != 0 &&
+                  alternative_count < 16) {
+                alternatives[alternative_count].character = (i16)character_id;
+                alternatives[alternative_count].alternative = (i16)other;
+                ++alternative_count;
+                add = 0;
+              }
+            }
+          }
+        }
+        if (add != 0) {
+          AddToModelList(Area_StoryModelList, &Area_StoryModelCount, 0x30,
+                         character_id, load_type, models, 0);
+        }
+      }
+    } else if (NuStrICmp(fp->word_buf, "streaming") == 0) {
+      if (LevelLoadCount >= 12 || NuFParGetWord(fp) == 0) {
+        continue;
+      }
+      if (NuStrICmp(fp->word_buf, "story_only") == 0) {
+        LevelLoad[LevelLoadCount].story = 1;
+        LevelLoad[LevelLoadCount].freeplay = 0;
+        if (NuFParGetWord(fp) == 0) {
+          continue;
+        }
+        goto found_word;
+      }
+      if (NuStrICmp(fp->word_buf, "freeplay_only") == 0) {
+        LevelLoad[LevelLoadCount].story = 0;
+        LevelLoad[LevelLoadCount].freeplay = 1;
+        if (NuFParGetWord(fp) == 0) {
+          continue;
+        }
+      } else {
+        LevelLoad[LevelLoadCount].story = 1;
+        LevelLoad[LevelLoadCount].freeplay = 1;
+      }
+    found_word:
+      Level_FindByName(fp->word_buf, &level_index);
+      if (level_index == -1 || LDataList[level_index].area_index != area) {
+        continue;
+      }
+      for (index = 0; index < LevelLoadCount; ++index) {
+        if (LevelLoad[index].level == level_index &&
+            LevelLoad[index].story == LevelLoad[LevelLoadCount].story &&
+            LevelLoad[index].freeplay == LevelLoad[LevelLoadCount].freeplay) {
+          break;
+        }
+      }
+      if (index != LevelLoadCount) {
+        continue;
+      }
+      LevelLoad[LevelLoadCount].level = (i16)level_index;
+      if (NuFParGetWord(fp) == 0) {
+        continue;
+      }
+      Level_FindByName(fp->word_buf, &level_index);
+      if (level_index == -1 || LDataList[level_index].area_index != area) {
+        continue;
+      }
+      LevelLoad[LevelLoadCount].first = (i16)level_index;
+      LevelLoad[LevelLoadCount].second = -1;
+      if (NuFParGetWord(fp) != 0) {
+        Level_FindByName(fp->word_buf, &level_index);
+        if (level_index != -1 && LDataList[level_index].area_index == area) {
+          LevelLoad[LevelLoadCount].second = (i16)level_index;
+        }
+      }
+      if (LevelLoad[LevelLoadCount].second == -1) {
+        LevelLoad[LevelLoadCount].second = LevelLoad[LevelLoadCount].first;
+      }
+      ++LevelLoadCount;
+    } else if (area != -1 && NuStrICmp(fp->word_buf, "music") == 0) {
+      if (NuFParGetWord(fp) != 0) {
+        AreaConfigView *area_data = &AreaList[area];
+        const i32 quiet = music_man.GetTrackHandle(1, fp->word_buf);
+        const i32 action = music_man.GetTrackHandle(2, fp->word_buf);
+        const i32 silence = music_man.GetTrackHandle(32, fp->word_buf);
+        for (index = 0; index < area_data->level_count; ++index) {
+          if ((LDataList[area_data->levels[index]].flags & 0xe2) == 2) {
+            LDataList[area_data->levels[index]].music_tracks[0][0] = quiet;
+            LDataList[area_data->levels[index]].music_tracks[1][0] = action;
+            LDataList[area_data->levels[index]].music_tracks[2][0] = silence;
+            LDataList[area_data->levels[index]].music_tracks[0][1] = quiet;
+            LDataList[area_data->levels[index]].music_tracks[1][1] = action;
+            LDataList[area_data->levels[index]].music_tracks[2][1] = silence;
+          }
+        }
+      }
+    } else if (NuStrICmp(fp->word_buf, "AIMessage") == 0) {
+      if (NuFParGetWord(fp) != 0) {
+        GIZAIMESSAGE_s *message =
+            CheckGizAIMessage(gizaimessagesys, fp->word_buf, 0);
+        if (message != 0) {
+          message->flags |= 1;
+          while (NuFParGetWord(fp) != 0) {
+            char *output = NuStrIStr(fp->word_buf, "output");
+            if (output != 0) {
+              i32 slot = NuAToI(output + 6);
+              if (NuFParGetWord(fp) != 0 && (u32)slot <= 7) {
+                message->output_values[slot] = (i8)NuAToI(fp->word_buf);
+                if (slot + 1 > message->output_count) {
+                  message->output_count = (i8)(slot + 1);
+                }
+              }
+            }
+          }
+        }
+      }
+    } else if (area != -1 && NuStrICmp(fp->word_buf, "story_coins") == 0) {
+      AreaList[area].story_coins = NuFParGetInt(fp);
+    } else if (area != -1 && NuStrICmp(fp->word_buf, "freeplay_coins") == 0) {
+      AreaList[area].freeplay_coins = NuFParGetInt(fp);
+    } else if (area != -1 && NuStrICmp(fp->word_buf, "timetrial_time") == 0) {
+      AreaList[area].challenge_trial_time = (u16)NuFParGetInt(fp);
+    } else if (NuStrICmp(fp->word_buf, "change_mass") != 0 &&
+               NuStrICmp(fp->word_buf, "mass") != 0) {
+      if (NuStrICmp(fp->word_buf, "icon_scale") == 0) {
+        AreaList[area].icon_scale = NuFParGetFloat(fp);
+      }
+    } else {
+      AreaList[area].object_scale = NuFParGetFloat(fp);
+    }
+  }
+  NuPadUnk006dd5b0((struct NuPadUnk006dd5b0 *)fp);
+
+  if (Area_PlayerModelCount == 0) {
+    i32 player_id;
+    if (Area_StoryModelList[0].model_id != -1) {
+      player_id = Area_StoryModelList[0].model_id;
+    } else if (Area_FreePlayModelList[0].model_id != -1) {
+      player_id = Area_FreePlayModelList[0].model_id;
+    } else {
+      player_id = s[0];
+    }
+    if (player_id != -1) {
+      Area_PlayerModelList[0].model_id = (i16)player_id;
+      Area_PlayerModelList[0].load = 0;
+      Area_PlayerModelList[1].model_id = (i16)player_id;
+      Area_PlayerModelList[1].load = 0;
+      Area_PlayerModelList[2].model_id = -1;
+      Area_PlayerModelCount = 2;
+    }
+  } else if (Area_PlayerModelCount == 1) {
+    Area_PlayerModelList[1].model_id = Area_PlayerModelList[0].model_id;
+    Area_PlayerModelList[1].load = 1;
+    Area_PlayerModelCount = 2;
+  }
+
+  Area_PlayerModelList[Area_PlayerModelCount].model_id = -1;
+  Area_StoryModelList[Area_StoryModelCount].model_id = -1;
+  Area_FreePlayModelList[Area_FreePlayModelCount].model_id = -1;
+  Area_MissionModelList[Area_MissionModelCount].model_id = -1;
+  Area_ShuffleModelList((AreaModelEntry *)Area_StoryModelList,
+                        Area_StoryModelCount);
+  Area_ShuffleModelList((AreaModelEntry *)Area_FreePlayModelList,
+                        Area_FreePlayModelCount);
+  Area_ShuffleModelList((AreaModelEntry *)Area_MissionModelList,
+                        Area_MissionModelCount);
+  for (index = 0; index < Area_PlayerModelCount; ++index) {
+    Area_PlayerIDList[index] = Area_PlayerModelList[index].model_id;
+  }
+  Area_PlayerIDList[index] = -1;
+
+  if (area != -1) {
+    if (counter_count > 0) {
+      g_unk00a958bc.addr = (g_unk00a958bc.addr + 3) & ~3u;
+      AreaList[area].super_counters = (void *)g_unk00a958bc.addr;
+      NuMemCpy(AreaList[area].super_counters, counters,
+               counter_count * sizeof(SUPERCOUNTER));
+      AreaList[area].super_counter_count = (u8)counter_count;
+      g_unk00a958bc.addr += counter_count * sizeof(SUPERCOUNTER);
+    }
+    if (alternative_count > 0) {
+      g_unk00a958bc.addr = (g_unk00a958bc.addr + 3) & ~3u;
+      AreaList[area].alternatives = (void *)g_unk00a958bc.addr;
+      NuMemCpy(AreaList[area].alternatives, alternatives,
+               alternative_count * sizeof(AreaAlternative));
+      AreaList[area].alternative_count = (u8)alternative_count;
+      g_unk00a958bc.addr += alternative_count * sizeof(AreaAlternative);
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005fc2b0

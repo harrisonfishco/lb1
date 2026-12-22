@@ -577,7 +577,7 @@ static inline f32 Ani3GetBlend6(u32 bits, i32 sub_key) {
    ((keys)[1] >> 12))
 
 // from saga-pc nu2api/nu3d_includes.cpp (CalcValue1648)
-// STUB: LEGOBATMAN 0x0070bd00
+// FUNCTION: LEGOBATMAN 0x0070bd00
 f32 FUN_0070bd00(char *data, i32 quarter, i32 stride, f32 fraction,
                  ANI3_SCALEMIN *scale_min) {
   u16 *keys;

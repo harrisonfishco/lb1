@@ -192,11 +192,12 @@ struct MGO_Group_s {
   MGO_Member_s *leader; // 0x00
   u8 pad4[7 - 4];
   u8 member_count; // 0x07
-  u8 pad8[0xc - 8];
+  u8 count_across; // 0x08
+  u8 pad9[0xc - 9];
   MGO_Member_s *members[16]; // 0x0c
-  u8 pad4c[0x50 - 0x4c];
-  u32 flags;         // 0x50
-  MGO_Row_s rows[4]; // 0x54
+  u32 member_is_alive;       // 0x4c
+  u32 flags;                 // 0x50
+  MGO_Row_s rows[4];         // 0x54
 };
 struct MGO_Obj_s {
   u8 pad0[0x54];
@@ -207,7 +208,11 @@ struct MGO_Obj_s {
   nuvec_s velocity;      // 0x68
   u8 pad74[0x80 - 0x74];
   nuvec_s v80; // 0x80
-  u8 pad8c[0x1e8 - 0x8c];
+  nuvec_s v8c; // 0x8c
+  u8 pad98[0x190 - 0x98];
+  nuvec_s upper_position; // 0x190
+  nuvec_s lower_position; // 0x19c
+  u8 pad1a8[0x1e8 - 0x1a8];
   unsigned __int64 collide_mask; // 0x1e8
   unsigned __int64 contact_mask; // 0x1f0
   u32 flags1f8;                  // 0x1f8
@@ -234,19 +239,34 @@ struct MGO_Obj_s {
   void *locator; // 0x338
   u8 pad33c[0x344 - 0x33c];
   u8 creature_set; // 0x344
-  u8 pad345[0x3c8 - 0x345];
+  u8 pad345[0x364 - 0x345];
+  u32 u364; // 0x364
+  u8 pad368[0x36c - 0x368];
+  u32 u36c;         // 0x36c
+  f32 alert_timer;  // 0x370
+  u32 alert_target; // 0x374
+  u8 pad378[0x37c - 0x378];
+  u32 u37c;      // 0x37c
+  f32 metric380; // 0x380
+  u8 pad384[0x3c8 - 0x384];
   u8 creature_index; // 0x3c8
   u8 pad3c9[0x3ce - 0x3c9];
   u8 reset_mode; // 0x3ce
   u8 pad3cf[0x3d4 - 0x3cf];
   MGO_Group_s *group; // 0x3d4
   u8 group_index;     // 0x3d8
-  u8 pad3d9[0x444 - 0x3d9];
+  u8 pad3d9;
+  u8 group_row; // 0x3da
+  u8 pad3db[0x444 - 0x3db];
   void *respawn_locator; // 0x444
-  u8 pad448[0x494 - 0x448];
+  u8 pad448[0x480 - 0x448];
+  u32 flags480; // 0x480
+  u8 pad484[0x494 - 0x484];
   u32 respawn_count; // 0x494
   f32 spawn_delay;   // 0x498
-  u8 pad49c[0x9db - 0x49c];
+  u8 pad49c[0x9a8 - 0x49c];
+  MGO_Obj_s *force_target; // 0x9a8
+  u8 pad9ac[0x9db - 0x9ac];
   i8 context; // 0x9db
   u8 pad9dc[0x112c - 0x9dc];
   Unk_GameObject112c *p112c; // 0x112c
@@ -255,15 +275,26 @@ struct MGO_Obj_s {
   u8 pad1150[0x1158 - 0x1150];
   MGO_Obj_s *rider;         // 0x1158
   MGO_Obj_s *last_takeover; // 0x115c
-  u8 pad1160[0x1321 - 0x1160];
+  u8 pad1160[0x11b8 - 0x1160];
+  MGO_Obj_s *collision_target; // 0x11b8
+  u8 pad11bc[0x1304 - 0x11bc];
+  u16 lean_angle; // 0x1304
+  u8 pad1306[0x130c - 0x1306];
+  u32 flags130c; // 0x130c
+  u8 pad1310[0x131d - 0x1310];
+  u8 weapon_draw_state; // 0x131d
+  u8 pad131e[0x1321 - 0x131e];
   u8 shield_hitpoints; // 0x1321
   u8 shield_state;     // 0x1322
-  u8 pad1323[0x13c0 - 0x1323];
+  u8 pad1323[0x13bc - 0x1323];
+  MGO_Obj_s *reciprocal_target;      // 0x13bc
   void (*tag_callback)(MGO_Obj_s *); // 0x13c0
   u8 pad13c4[0x13c8 - 0x13c4];
   unsigned __int64 mask13c8; // 0x13c8
   unsigned __int64 mask13d0; // 0x13d0
-  u8 pad13d8[0x140c - 0x13d8];
+  u32 u13d8;                 // 0x13d8
+  f32 f13dc;                 // 0x13dc
+  u8 pad13e0[0x140c - 0x13e0];
   union {
     u32 flags140c; // 0x140c
     struct {
@@ -273,7 +304,9 @@ struct MGO_Obj_s {
     };
   };
   u32 flags1410; // 0x1410
-  u8 pad1414[0x1534 - 0x1414];
+  u8 pad1414[0x1418 - 0x1414];
+  u32 flags1418; // 0x1418
+  u8 pad141c[0x1534 - 0x141c];
   f32 f1534; // 0x1534
   u8 pad1538[0x153c - 0x1538];
   f32 death_timer;        // 0x153c
@@ -281,10 +314,16 @@ struct MGO_Obj_s {
   f32 invulnerable_timer; // 0x1544
   u8 pad1548[0x1574 - 0x1548];
   void *hat; // 0x1574
-  u8 pad1578[0x15c6 - 0x1578];
+  u8 pad1578[0x15b0 - 0x1578];
+  i16 id; // 0x15b0
+  u8 pad15b2[0x15c6 - 0x15b2];
   u8 hitpoints;  // 0x15c6
-  u8 current_hp; // 0x15c7
-  u8 pad15c8[0x1648 - 0x15c8];
+  i8 current_hp; // 0x15c7
+  u8 pad15c8[0x15e8 - 0x15c8];
+  u32 u15e8; // 0x15e8
+  u8 pad15ec[0x1608 - 0x15ec];
+  nuvec_s saved_position; // 0x1608
+  u8 pad1614[0x1648 - 0x1614];
 };
 
 // GLOBAL: LEGOBATMAN 0x00ab3648
@@ -321,6 +360,7 @@ void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 struct Vec3_004a3fc0;
 struct Obj_004a3fc0;
 void Obj_GetSlotPos_004a3fc0(Obj_004a3fc0 *o, Vec3_004a3fc0 *out);
+void PlaySfx(char *name, struct nuvec_s *position);
 void TakeOverGameObject(struct GameObject_s *rider,
                         struct GameObject_s *vehicle, i32 blend_camera,
                         i32 immediate);
@@ -596,6 +636,489 @@ void FUN_0043acd0(void) {
       ProcessAIScript(MGO_SYS, object);
     }
   }
+}
+
+// KillGameObject's own types: LB1 offsets only.
+struct TORPEDOPACKET {
+  u8 count; // 0x00
+  u8 pad1[0x3c - 1];
+  nuvec_s positions[1]; // 0x3c
+};
+struct EXPLOSION {
+  u8 pad0[8];
+  GameObject_s *object; // 0x08
+  u8 pad0c[0x1c - 0xc];
+  f32 time;     // 0x1c
+  f32 duration; // 0x20
+  u8 pad24[0x38 - 0x24];
+};
+struct BOLT {
+  u8 pad0[4];
+  GameObject_s *owner; // 0x04
+  u8 pad8[0x102 - 8];
+  u8 active; // 0x102
+  u8 pad103[0x138 - 0x103];
+};
+struct DETONATOR_s;
+struct DETWORLD_s;
+struct CHEAT_s;
+struct GAMECAMERA_s;
+struct APIDEBRISSYS_s;
+struct LightingWorld_s;
+struct SnakeObject_s;
+struct GRAPPLE;
+struct Unk006be0e0Proc;
+struct Unk4c6fa0Obj;
+
+// GLOBAL: LEGOBATMAN 0x0093ae64
+extern i32 g_unk0093ae64;
+// GLOBAL: LEGOBATMAN 0x00aca418
+extern i32 g_unk00aca418;
+// GLOBAL: LEGOBATMAN 0x009ca95c
+extern i32 g_unk009ca95c;
+// GLOBAL: LEGOBATMAN 0x00936408
+extern i16 g_unk00936408;
+// GLOBAL: LEGOBATMAN 0x009363fc
+extern i16 g_unk009363fc;
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *GameCam;
+// GLOBAL: LEGOBATMAN 0x009652cc
+extern f32 AreaPickupScale;
+// GLOBAL: LEGOBATMAN 0x00936f60
+extern CHEAT_s g_unk00936f60;
+// GLOBAL: LEGOBATMAN 0x00ab056c
+extern nuvec_s v000;
+// GLOBAL: LEGOBATMAN 0x009c5a14
+extern f32 g_unk009c5a14;
+// GLOBAL: LEGOBATMAN 0x00ab08a0
+extern void (*g_unk00ab08a0)(GameObject_s *object);
+// GLOBAL: LEGOBATMAN 0x00ac75c0
+extern BOLT Bolt[32];
+// GLOBAL: LEGOBATMAN 0x00a361b0
+extern PART_s *Part;
+// GLOBAL: LEGOBATMAN 0x0095e148
+extern i32 MAXPARTS;
+// GLOBAL: LEGOBATMAN 0x00aca018
+extern EXPLOSION Explosion[8];
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 VehicleArea;
+// GLOBAL: LEGOBATMAN 0x0093a4c4
+extern i32 g_unk0093a4c4[2];
+
+DETONATOR_s *Detonator_FindCharacterDetonator(GameObject_s *character);
+void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char);
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+void Unk_00535c90(void);
+GRAPPLE *DynamicGrapple_Detach(void *object);
+void Shards_HandleLostObj(WORLDINFO_s *world, GameObject_s *obj);
+void Move_CANNON(GameObject_s *object);
+void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
+                      float speed);
+EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
+                        GameObject_s *object, i32 effect, i32 flags, i32 b);
+i32 Cheat_IsOn(CHEAT_s *cheat);
+void PlayDieSfx(GameObject_s *object);
+void PlayerRumblePulse(GameObject_s *object);
+i32 AddGameDebrisMomentum(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
+                          nuvec_s *emitter_momentum,
+                          nuvec_s *particle_momentum);
+void AddPartDebris(PARTDEBRISSYS *sys, i32 index, nuvec_s *position);
+void BlowUpSnakeBody(SnakeObject_s *object);
+void LightingWorldFreeBuf(LightingWorld_s *w);
+void LoseHitPoints(GameObject_s *obj, i32 count);
+void LoseHat(GameObject_s *object);
+void Player_ClearContext(GameObject_s *object, i32 mode);
+void Player_ResetContexts(GameObject_s *object);
+i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
+                                 i16 z_rotation, i16 y_rotation);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
+void FUN_004c6fa0(Unk4c6fa0Obj *obj, i32 arg);
+i32 qrand(void);
+void DebFreeInstantly(i32 *handle);
+
+// STUB: LEGOBATMAN 0x0043b970
+i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
+  MGO_Obj_s *object = (MGO_Obj_s *)obj;
+  nuvec_s momentum;
+  nuvec_s position;
+  i32 debris[4];
+  i32 requested_reason;
+  i32 terminal_kill;
+  MGO_Obj_s *rider;
+  MGO_Group_s *group;
+  MGO_Obj_s *candidate;
+  PART_s *part;
+  i32 i;
+  terminal_kill = 0;
+  if (g_unk0093ae64) {
+    requested_reason = reason;
+    if (reason == 5) {
+      reason = 4;
+    }
+    if (object->b1fc & 0x80) {
+      ++g_unk00aca418;
+      ++g_unk009ca95c;
+    }
+    if (object->id == g_unk00936408) {
+      DETONATOR_s *det = Detonator_FindCharacterDetonator(obj);
+      if (det) {
+        Detonator_Explode((DETWORLD_s *)WorldInfo_CurrentlyActive(), det, 1);
+      }
+    }
+    ((void (*)(nuvec_s *, i32))Unk_00535c90)(&object->upper_position, 0);
+    ((void (*)(nuvec_s *, i32))Unk_00535c90)(&object->v80, 0);
+    ((void (*)(nuvec_s *, i32))Unk_00535c90)(&object->lower_position, 0);
+    DynamicGrapple_Detach(obj);
+    Shards_HandleLostObj(g_unk00960894, obj);
+    i32 part_debris = -1;
+    memset(debris, -1, sizeof(debris));
+    if (reason != 4) {
+      if (object->p54->model_flags & 0x4000000) {
+        debris[0] = 0x26;
+        debris[1] = 0x27;
+        debris[2] = 0x28;
+      } else if (*(void **)((u8 *)object->p54 + 0x18) == (void *)Move_CANNON) {
+        debris[0] = 0x28;
+        debris[1] = 0x3d;
+      } else if (*(u8 *)((u8 *)object->p54->p24 + 0x144) & 8) {
+        GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
+        NewRumbleAllPlayers(1.0f, 0.1f, 0, 0);
+        AddExplosion(&object->v80, (f32)((f64)AreaPickupScale * 0.6f), 0.5f,
+                     NULL, -1, 0x27, -1);
+        if (Cheat_IsOn(&g_unk00936f60)) {
+          debris[0] = 0x40;
+          debris[1] = 0x41;
+          PlaySfx("exp_thermalDet", &object->v80);
+        } else {
+          if (g_unk00960894 && g_unk00960894->area &&
+              (*(u8 *)((u8 *)g_unk00960894->area + 0x7c) & 4)) {
+            debris[0] = 0x6d;
+            debris[1] = 0x24;
+            debris[2] = 0x7b;
+          } else {
+            debris[0] = 0x78;
+            debris[1] = 0x79;
+            debris[2] = 0x7a;
+          }
+          part_debris = 1;
+          PlaySfx("exp_thermalDet", &object->v80);
+        }
+      } else if (object->id == g_unk009363fc) {
+        GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
+        NewRumbleAllPlayers(0.35f, 0.0f, 2, 0);
+        GameAudio_PlaySfx(0x83, &object->v80, 0, 0);
+      }
+      if (object->context != 0x2b) {
+        PlayDieSfx(obj);
+      }
+      if (object->b1fc & 0x80) {
+        PlayerRumblePulse(obj);
+      }
+      if (object->p54->model_flags & 0x2000) {
+        momentum.x = (f32)((f64)object->velocity.x * 0.5);
+        momentum.y = object->velocity.y * 0.5;
+        momentum.z = object->velocity.z * 0.5;
+      } else {
+        momentum = v000;
+      }
+      for (i = 0; i < 4; ++i) {
+        if (debris[i] != -1) {
+          if (object->p54->model_flags & 0x2000) {
+            AddGameDebrisMomentum((APIDEBRISSYS_s *)g_unk00960894->p138,
+                                  debris[i], &object->v80, &momentum,
+                                  &momentum);
+          } else {
+            AddGameDebris(g_unk00960894->p138, debris[i], &object->v80);
+          }
+        }
+      }
+      if (part_debris != -1) {
+        AddPartDebris(*(PARTDEBRISSYS **)((u8 *)g_unk00960894 + 0x13c),
+                      part_debris, &object->v80);
+      }
+      BlowUpSnakeBody((SnakeObject_s *)obj);
+    } else {
+      LightingWorldFreeBuf((LightingWorld_s *)obj);
+    }
+    if (object->context == 0x2b) {
+      object->context = -1;
+    }
+    if (reason == 4) {
+      reason = 2;
+      terminal_kill = 1;
+    }
+    if (!(object->p54->model_flags & 0x2000)) {
+      object->velocity.x = 0.0f;
+      object->velocity.z = 0.0f;
+    } else {
+      object->velocity.x = (f32)((f64)object->velocity.x * 0.5);
+      object->velocity.y = (f32)(0.5 * ((f64)object->velocity.y));
+      object->velocity.z = object->velocity.z * 0.5;
+    }
+    if (reason == 3) {
+      reason = 2;
+    }
+    object->dead = (u8)reason;
+    if (object->current_hp > 0 && requested_reason != 4 &&
+        requested_reason != 5) {
+      LoseHitPoints(obj, object->current_hp);
+    }
+    object->current_hp = 0;
+    if (object->context == 7 || object->weapon_draw_state == 1) {
+      object->flags130c |= 0x80000;
+    } else if (object->context == 6 || object->weapon_draw_state == 2) {
+      object->flags130c &= ~0x80000;
+    }
+    LoseHat(obj);
+    rider = object->rider;
+    Player_ClearContext(obj, 1);
+    if (rider != NULL && terminal_kill != 0) {
+      KillGameObject((GameObject_s *)rider, 4, 0);
+    }
+    Player_ResetContexts(obj);
+    object->flags1418 &= ~0x4000;
+    if (object->b1fc & 0x80) {
+      if (object->torpedo != NULL) {
+        while (object->torpedo->count > 0) {
+          AddVariableShotDebrisEffect(
+              *(i32 *)(*(u8 **)((u8 *)g_unk00960894->p138 + 8) + 0x2a8),
+              &object->torpedo->positions[object->torpedo->count], 30, 0, 0);
+          --object->torpedo->count;
+        }
+      }
+      GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+      if (!(object->flags1f8 & 0x40000)) {
+        if (object->last_takeover != NULL &&
+            (object->last_takeover->rider == NULL ||
+             object->last_takeover->rider == object)) {
+          Obj_GetSlotPos_004a3fc0((Obj_004a3fc0 *)object->last_takeover,
+                                  (Vec3_004a3fc0 *)&position);
+          object->saved_position = object->position = object->v8c = position;
+        } else {
+          SetToLastSafePos(obj);
+        }
+      }
+      GameObjectOrigin(obj);
+      FUN_006b6c40((AISYS *)MGO_SYS, (APIOBJECT *)obj,
+                   (AIPACKET *)object->process290, 0xff, 1);
+    }
+    object->death_timer = 0.0f;
+    if (object->dead != 2) {
+      object->dead = 1;
+      if (object->dead != 2) {
+        object->dead = 1;
+      }
+    }
+    if (object->dead == 1) {
+      object->v8c = object->position;
+    }
+    switch ((i8)object->dead) {
+    case 2:
+      object->death_delay = 0.0f;
+      break;
+    default:
+      object->death_delay = 0.5f;
+      break;
+    }
+    if (object->death_delay <= 0.0f) {
+      object->lean_angle = 0;
+    }
+    if (AIScriptSetBaseScriptStateByName((Unk006be0e0Proc *)object->process290,
+                                         "BeenKilled")) {
+      ProcessAIScript(MGO_SYS, object);
+    }
+    group = object->group;
+    if (group != NULL) {
+      group->member_is_alive &=
+          ~(u32)((unsigned __int64)1 << object->group_index);
+      MGO_Row_s *row = &object->group->rows[object->group_row];
+      row->is_alive &= ~(u8)((unsigned __int64)1
+                             << (object->group_index -
+                                 object->group_row * group->count_across));
+      group = object->group;
+      if (group->leader == (MGO_Member_s *)object) {
+        group->leader = NULL;
+        group = object->group;
+        if (group->flags & 4) {
+          for (i = group->member_count - 1; i >= 0; --i) {
+            if (group->members[i] != NULL) {
+              candidate = group->members[i]->owner;
+              if (object != candidate && (candidate->flags1fc & 1) != 0 &&
+                  (candidate->flags1fc & 0x1000) != 0 && candidate->dead == 0) {
+                group->leader = (MGO_Member_s *)candidate;
+                break;
+              }
+            }
+          }
+        } else {
+          for (i = 0; i < object->group->member_count; ++i) {
+            group = object->group;
+            if (group->members[i] == NULL) {
+              continue;
+            }
+            candidate = group->members[i]->owner;
+            if (candidate != NULL) {
+              if (object != candidate && (candidate->flags1fc & 1) != 0 &&
+                  (candidate->flags1fc & 0x1000) != 0 && candidate->dead == 0) {
+                object->group->leader = (MGO_Member_s *)candidate;
+                break;
+              }
+            } else {
+              group->members[i] = NULL;
+            }
+          }
+        }
+      }
+    }
+    object->flags480 &= ~0x1000;
+    object->alert_timer = 1000000000.0f;
+    object->metric380 = 1000000000.0f;
+    object->u364 = 0;
+    object->u36c = 0;
+    object->u37c = 0;
+    object->mask270 = 0;
+    object->mask13c8 = 0;
+    object->u15e8 = 0;
+    if ((object->b1fc & 0x80) && object->alert_target != 0) {
+      g_unk009c5a14 = 2.5f;
+    }
+    object->flags480 &= ~0x4000;
+    object->f13dc = 0.0f;
+    object->alert_target = 0;
+    object->u13d8 = 0;
+    if (object->reciprocal_target != NULL) {
+      object->reciprocal_target->reciprocal_target = NULL;
+      object->reciprocal_target = NULL;
+    }
+    if (g_unk00ab08a0 != NULL) {
+      g_unk00ab08a0(obj);
+    }
+    candidate = (MGO_Obj_s *)Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
+      if ((candidate->flags1fc & 1) == 0 ||
+          (candidate->flags1fc & 0x1000) == 0 || candidate == object) {
+        continue;
+      }
+      if (candidate->context == 0x1b && candidate->force_target == object) {
+        FUN_004c6fa0((Unk4c6fa0Obj *)candidate, 0);
+      }
+      if (candidate->force_target == object) {
+        candidate->force_target = NULL;
+      }
+      if (candidate->collision_target == object) {
+        candidate->collision_target = NULL;
+      }
+    }
+    if (object->b24c == -1) {
+      for (i = 0; i < 32; ++i) {
+        if (Bolt[i].active != 0 && Bolt[i].owner == obj) {
+          Bolt[i].owner = NULL;
+        }
+      }
+      part = Part;
+      for (i = 0; i < MAXPARTS; ++i, ++part) {
+        if ((part->flags148 & 1) != 0 && part->objd4 == obj) {
+          part->objd4 = NULL;
+        }
+      }
+      if (Explosion[0].time < Explosion[0].duration &&
+          Explosion[0].object == obj) {
+        Explosion[0].object = NULL;
+      }
+      if (Explosion[1].time < Explosion[1].duration &&
+          Explosion[1].object == obj) {
+        Explosion[1].object = NULL;
+      }
+      if (Explosion[2].time < Explosion[2].duration &&
+          Explosion[2].object == obj) {
+        Explosion[2].object = NULL;
+      }
+      if (Explosion[3].time < Explosion[3].duration &&
+          Explosion[3].object == obj) {
+        Explosion[3].object = NULL;
+      }
+      if (Explosion[4].time < Explosion[4].duration &&
+          Explosion[4].object == obj) {
+        Explosion[4].object = NULL;
+      }
+      if (Explosion[5].time < Explosion[5].duration &&
+          Explosion[5].object == obj) {
+        Explosion[5].object = NULL;
+      }
+      if (Explosion[6].time < Explosion[6].duration &&
+          Explosion[6].object == obj) {
+        Explosion[6].object = NULL;
+      }
+      if (Explosion[7].time < Explosion[7].duration &&
+          Explosion[7].object == obj) {
+        Explosion[7].object = NULL;
+      }
+    }
+    if (terminal_kill != 0 && object->b24c == -1) {
+      if (requested_reason == 5) {
+        object->flags1fc &= ~0x1000;
+        object->reset_mode = 4;
+      } else {
+        i32 persistent = object->respawnable;
+        i32 respawn = 0;
+        MGO_Creature_s *creature = NULL;
+        if ((object->flags1f8 & 0x4000) != 0 &&
+            (object->flags1f8 & 0x400) != 0) {
+          creature = &MGO_SYS->creatures[object->creature_index];
+          respawn = object->respawn_at_origin;
+          if (!persistent) {
+            u32 limit;
+            if (creature->max_respawn_count != -1 &&
+                object->respawn_locator == NULL) {
+              limit =
+                  creature->min_respawn_count +
+                  ((creature->max_respawn_count - creature->min_respawn_count) *
+                   (g_unk009c59cc[1] - 1)) /
+                      9 +
+                  1;
+            } else {
+              limit = object->respawn_count + 1;
+            }
+            if (object->respawn_count < limit) {
+              persistent = 1;
+              respawn = 1;
+            }
+          }
+        }
+        if (persistent) {
+          if (respawn && creature != NULL) {
+            object->flags1fc &= ~0x1000;
+            object->reset_mode = 1;
+            f32 delay = (f32)(1.0 - ((f64)g_unk009c59cc[1] - 1.0) / 9.0);
+            object->spawn_delay = delay;
+            if (creature->min_respawn_time > 0.0f &&
+                creature->max_respawn_time > 0.0f) {
+              object->spawn_delay = creature->max_respawn_time * delay +
+                                    creature->min_respawn_time * (1.0f - delay);
+            } else {
+              object->spawn_delay = (f32)(qrand() * (f64)(1.0f / 65535.0f) *
+                                          2.0 * (f64)object->spawn_delay);
+            }
+          } else {
+            object->invulnerable_timer = 1.0f;
+          }
+        } else {
+          object->flags1fc &= ~0x1000;
+          object->reset_mode = 4;
+        }
+      }
+    }
+    if (object->torpedo != NULL && object->b24c == -1) {
+      FreeTorpedoPacket(&object->torpedo);
+      object->torpedo = NULL;
+    }
+    if (VehicleArea != 0 && (object->b24c == 0 || object->b24c == 1)) {
+      DebFreeInstantly(&g_unk0093a4c4[object->b24c]);
+    }
+  }
+  return 1;
 }
 
 struct PTH_Tab_s {

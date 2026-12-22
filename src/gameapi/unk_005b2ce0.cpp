@@ -1404,7 +1404,7 @@ i32 FUN_00402685(char *a, char *b, i32 c, i32 d, i32 e, i32 f);
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 
-// STUB: LEGOBATMAN 0x005b63c0
+// FUNCTION: LEGOBATMAN 0x005b63c0
 void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL || world->spinners == NULL)
@@ -1429,14 +1429,12 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
     NuMtxRotateY(&matrix, spinner->s82 + spinner->s7c);
     NuMtxTranslate(&matrix, &spinner->position);
     spinner->mtx = matrix;
-    i32 arm, angle;
-    for (arm = 0, angle = 0; arm < spinner->type; ++arm) {
+    for (i32 arm = 0; arm < spinner->type; ++arm) {
       NuMtxSetRotationY(&matrix, 0);
       NuMtxRotateY(&matrix, spinner->s82 + spinner->s7c);
-      NuMtxRotateY(&matrix, angle);
+      NuMtxRotateY(&matrix, arm * step);
       NuMtxTranslate(&matrix, &spinner->position);
       spinner->arms[arm].mtx = matrix;
-      angle += step;
     }
     if (GameAnimSet_GetVisibility((GAMEANIMSET_s *)spinner->parts) == 0)
       spinner->flagsaa |= 0x20;
@@ -1487,8 +1485,8 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
         NewRumble(player->p112c->pad0, 0.8f, 0);
     }
     if (output != -1) {
-      if (spinner->f90 == 0.0f && !(spinner->uflagsaa & 0x32) &&
-          (spinner->flags84 & 8) &&
+      if (spinner->f90 == 0.0f && !spinner->paused &&
+          !(spinner->uflagsaa & 0x30) && (spinner->flags84 & 8) &&
           (!(spinner->flags84 & 0x400) ||
            ((GAMEANIMSET_s *)spinner->parts)->state != 2))
         SpinnerSeekOutput(spinner, output);

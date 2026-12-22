@@ -1614,7 +1614,7 @@ extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
 static inline void RtlVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
 
 // from saga-pc gameapi/rtl.cpp (rtlLoadSet)
-// STUB: LEGOBATMAN 0x0058bd60
+// FUNCTION: LEGOBATMAN 0x0058bd60
 void *FUN_0058bd60(const char *path, u32 *buffer, void *buffer_end) {
   RTL_SET *set;
   i32 i;
