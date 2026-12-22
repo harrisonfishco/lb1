@@ -419,39 +419,44 @@ numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 void NuMtxInv(numtx_s *m, numtx_s *m0);
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
-// STUB: LEGOBATMAN 0x00660250
+// FUNCTION: LEGOBATMAN 0x00660250
 static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
-  TurretResetObj *o;
+  TurretResetObj *object;
+  TurretResetObjData *data;
+  numtx_s *primary;
+  numtx_s *secondary;
 
-  t->b12e = t->b12f;
   t->flags13a |= 6;
+  t->b12e = t->b12f;
   t->fired = 0;
-  t->obj1c = NULL;
-  t->obj20 = NULL;
-  if (t->set == NULL)
+  memset(&t->obj1c, 0, 8);
+  if (t->set == NULL) {
     return;
-  for (o = t->set->objects; o != NULL; o = o->next) {
-    TurretResetObjData *d = o->data;
-    if (d->kind == 1)
-      t->obj1c = o;
-    else if (d->kind == 2)
-      t->obj20 = o;
-    d->plat = -1;
-    if (world->f2964 != 0 && NuSpecialExistsFn((nuhspecial_s *)o->special)) {
-      d->plat =
-          FindPlatInst(NuSpecialGetInstanceix((nuhspecial_s *)o->special));
-      if (d->plat != -1)
+  }
+  for (object = t->set->objects; object != NULL; object = object->next) {
+    data = object->data;
+    if (data->kind == 1) {
+      t->obj1c = object;
+    } else if (data->kind == 2) {
+      t->obj20 = object;
+    }
+    data->plat = -1;
+    if (world->f2964 != 0 &&
+        NuSpecialExistsFn((nuhspecial_s *)object->special)) {
+      data->plat = (i16)FindPlatInst(
+          NuSpecialGetInstanceix((nuhspecial_s *)object->special));
+      if (data->plat != -1) {
         t->flags13a |= 0x200;
+      }
     }
   }
   t->s10e = world->scn140 != NULL
                 ? NuPortalWhichRoom(world->scn140, &t->position)
                 : -1;
   if (t->flags108 & 2) {
-    nuvec_s *p = &t->v30;
-    *p = t->position;
-    GameAnimSet_GetAveragePos(t->set, p, 0, 1, 1);
-    t->v3c = *p;
+    t->v30 = t->position;
+    GameAnimSet_GetAveragePos(t->set, &t->v30, 0, 1, 1);
+    t->v3c = t->v30;
   }
   if (t->flags108 & 0x800) {
     t->ff0 = t->fec;
@@ -462,10 +467,10 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
       NuSpecialExistsFn((nuhspecial_s *)t->obj1c->special) &&
       t->obj20 != NULL &&
       NuSpecialExistsFn((nuhspecial_s *)t->obj20->special)) {
-    numtx_s *m = NuSpecialGetMtx((nuhspecial_s *)t->obj1c->special);
-    NuMtxInv((numtx_s *)t->mtx,
-             NuSpecialGetMtx((nuhspecial_s *)t->obj20->special));
-    NuMtxMul((numtx_s *)t->mtx, m, (numtx_s *)t->mtx);
+    primary = NuSpecialGetMtx((nuhspecial_s *)t->obj1c->special);
+    secondary = NuSpecialGetMtx((nuhspecial_s *)t->obj20->special);
+    NuMtxInv((numtx_s *)t->mtx, secondary);
+    NuMtxMul((numtx_s *)t->mtx, primary, (numtx_s *)t->mtx);
   }
 }
 

@@ -1066,14 +1066,15 @@ static CUTSYS *CutScenesLoadListed(struct nugscn_s *gscn1,
     }
     buf->void_ptr = mark;
   }
-  if (sys->count <= 0) {
-    buf->void_ptr = initial;
-    return NULL;
+  if (sys->count > 0) {
+    sys->records = (CUTINFO_s **)buf->void_ptr;
+    i32 size = sys->count * sizeof(CUTINFO_s *);
+    NuMemCpy(sys->records, entries, size);
+    buf->addr = (buf->addr + sys->count * size + 3) & ~3U;
+    return sys;
   }
-  sys->records = (CUTINFO_s **)buf->void_ptr;
-  NuMemCpy(sys->records, entries, sys->count * 4);
-  buf->addr = (buf->addr + sys->count * 4 * sys->count + 3) & ~3U;
-  return sys;
+  buf->void_ptr = initial;
+  return NULL;
 }
 
 // STUB: LEGOBATMAN 0x0061aa60

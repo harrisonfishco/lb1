@@ -3149,6 +3149,22 @@ i32 PlatformChecks(i32 count, NUVEC *movement) {
   return count;
 }
 
+typedef union SyFloatBits {
+  f32 value;
+  u32 bits;
+} SyFloatBits;
+
+#define SY_FABS_STORE(destination, source)                                     \
+  do {                                                                         \
+    SyFloatBits storage;                                                       \
+    u32 bits;                                                                  \
+    storage.value = (source);                                                  \
+    bits = storage.bits;                                                       \
+    bits &= 0x7fffffff;                                                        \
+    storage.bits = bits;                                                       \
+    (destination) = storage.value;                                             \
+  } while (0)
+
 // STUB: LEGOBATMAN 0x005829c0
 void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags,
                           i32 object_index, f32 radius, f32 collision_radius,
@@ -3179,33 +3195,34 @@ void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags,
   TerI = (SyQuery *)NuScratchAlloc32(sizeof(SyQuery));
   TerI->object_scale = object_scale;
   TerI->object_scale_sq = object_scale * object_scale;
-  f32 value = NuFdiv(1.0f, object_scale);
-  TerI->inverse_object_scale = value;
-  TerI->inverse_object_scale_sq = value * value;
+  f32 inverse = NuFdiv(1.0f, object_scale);
+  TerI->inverse_object_scale = inverse;
+  TerI->inverse_object_scale_sq = inverse * inverse;
   TerI->collision_radius = collision_radius;
-  value = NuFdiv(1.0f, collision_radius);
-  TerI->inverse_collision_radius = value;
+  inverse = NuFdiv(1.0f, collision_radius);
+  TerI->inverse_collision_radius = inverse;
   TerI->collision_radius_sq = collision_radius * collision_radius;
   castnum = -1;
 
-  value = position->x;
-  TerI->position.x = value;
-  TerI->start_position.x = value;
-  value = collision_radius * object_scale + position->y;
-  TerI->position.y = value;
-  TerI->start_position.y = value;
-  value = position->z;
-  TerI->position.z = value;
-  TerI->start_position.z = value;
-  value = movement->x;
-  TerI->movement.x = value;
-  TerI->start_movement.x = value;
-  value = movement->y;
-  TerI->movement.y = value;
-  TerI->start_movement.y = value;
-  value = movement->z;
-  TerI->movement.z = value;
-  TerI->start_movement.z = value;
+  SyFloatBits value;
+  value.value = position->x;
+  TerI->position.x = value.value;
+  TerI->start_position.x = value.value;
+  value.value = collision_radius * object_scale + position->y;
+  TerI->position.y = value.value;
+  TerI->start_position.y = value.value;
+  value.value = position->z;
+  TerI->position.z = value.value;
+  TerI->start_position.z = value.value;
+  value.value = movement->x;
+  TerI->movement.x = value.value;
+  TerI->start_movement.x = value.value;
+  value.value = movement->y;
+  TerI->movement.y = value.value;
+  TerI->start_movement.y = value.value;
+  value.value = movement->z;
+  TerI->movement.z = value.value;
+  TerI->start_movement.z = value.value;
   TerI->flags &= ~1u;
   TerI->radius = radius;
   TerI->separation_epsilon = 0.005f;
@@ -3216,16 +3233,25 @@ void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags,
   ScanTerrain(1, terrain_mask, scan_flags != 0 ? 0x40 : 0);
 
   if (hit_flags[1] != 0) {
-    if (NuFabs(movement->x) < radius && NuFabs(movement->y) < radius &&
-        NuFabs(movement->z) < radius && platinrange == 0) {
-      NuScratchRelease();
-      terrhitflags |= 2;
-      ShadNorm.x = 0.0f;
-      ShadNorm.y = 1.0f;
-      ShadNorm.z = 0.0f;
-      TerrShapeAdjCnt = 0;
-      TerImpactData = 0;
-      return;
+    f32 absolute_x;
+    SY_FABS_STORE(absolute_x, movement->x);
+    if (absolute_x < radius) {
+      f32 absolute_y;
+      SY_FABS_STORE(absolute_y, movement->y);
+      if (absolute_y < radius) {
+        f32 absolute_z;
+        SY_FABS_STORE(absolute_z, movement->z);
+        if (absolute_z < radius && platinrange == 0) {
+          NuScratchRelease();
+          terrhitflags |= 2;
+          ShadNorm.x = 0.0f;
+          ShadNorm.y = 1.0f;
+          ShadNorm.z = 0.0f;
+          TerrShapeAdjCnt = 0;
+          TerImpactData = 0;
+          return;
+        }
+      }
     }
   }
 

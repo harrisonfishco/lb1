@@ -1575,18 +1575,30 @@ i32 OccluderSet::SortByDepth(const void *left, const void *right) {
   return records[a].depth < records[b].depth ? -1 : 1;
 }
 
+struct VuVec00704400 {
+  f32 x, y, z, w;
+};
+
+static f32 VuVecDot00704400(const VuVec00704400 &a, const VuVec00704400 &b) {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+struct __declspec(align(16)) OccluderVec00704400 : NUVEC {
+  OccluderVec00704400(const NUVEC &v) : NUVEC(v) {}
+};
+
+static inline void OccluderCross00704400(NUVEC *dst,
+                                         const OccluderVec00704400 &a,
+                                         const OccluderVec00704400 &b) {
+  NuVecCross(dst, (NUVEC *)&a, (NUVEC *)&b);
+}
+
 // STUB: LEGOBATMAN 0x00704400
 bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
   if (!queries_prepared || valid_count == 0) {
     return false;
   }
-  __declspec(align(16)) NUVEC4 normal;
-  NUVEC cross;
-  NUVEC delta;
-  i32 i;
-  f32 screen_radius;
   NUVEC4 projected;
-  i32 limit;
   NuVec4MtxTransform(&projected, center, &projection_matrix);
   if (projected.w < radius) {
     return false;
@@ -1594,9 +1606,9 @@ bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
   projected.x /= projected.w;
   projected.y /= projected.w;
   projected.z /= projected.w;
-  screen_radius = radius / projected.w;
-  limit = static_cast<i32>(count) > 100 ? 100 : static_cast<i32>(count);
-  for (i = 0; i != limit; ++i) {
+  f32 screen_radius = radius / projected.w;
+  i32 limit = static_cast<i32>(count) > 100 ? 100 : static_cast<i32>(count);
+  for (i32 i = 0; i != limit; ++i) {
     if (indices[i] == 0xffffffffu) {
       continue;
     }
@@ -1610,9 +1622,11 @@ bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
         projected.y + screen_radius < record.min_y) {
       continue;
     }
-    OccluderCross(&cross, record.transformed[2] - record.transformed[0],
-                  record.transformed[1] - record.transformed[0]);
+    NUVEC cross;
+    OccluderCross00704400(&cross, record.transformed[2] - record.transformed[0],
+                          record.transformed[1] - record.transformed[0]);
     bool clockwise = cross.z > 0.0f;
+    __declspec(align(16)) NUVEC4 normal;
     normal.z = normal.w = 0.0f;
     i32 edge;
     for (edge = 0; edge != 4; ++edge) {
@@ -1628,11 +1642,12 @@ bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
       normal.y = -(second.x - first.x);
       NuVecNorm((NUVEC *)&normal, (NUVEC *)&normal);
       normal.z = normal.w = 0.0f;
+      __declspec(align(16)) NUVEC4 delta;
       delta.x = projected.x - first.x;
       delta.y = projected.y - first.y;
       delta.z = 0.0f;
       f32 distance =
-          normal.x * delta.x + normal.y * delta.y + normal.z * delta.z;
+          VuVecDot00704400(*(VuVec00704400 *)&normal, *(VuVec00704400 *)&delta);
       if (distance - screen_radius < 0.0) {
         break;
       }

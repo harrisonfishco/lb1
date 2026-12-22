@@ -232,12 +232,13 @@ bool __stdcall ShaderLexicalReaderNext(ShaderCompilerBufferAllocator *input,
     return true;
   }
   u8 token = (u8)*p;
-  if ((i32)((ShaderLexicalClasses[token] >> 1) & 1) == 1) {
+  ShaderLexClassBits bits = ((ShaderLexClassBits *)ShaderLexicalClasses)[token];
+  if (bits.digit) {
     do {
       ++*cursor;
       ++p;
     } while (*cursor < input->length &&
-             (i32)((ShaderLexicalClasses[(u8)*p] >> 1) & 1) == 1);
+             ((ShaderLexClassBits *)ShaderLexicalClasses)[(u8)*p].digit);
     slice->length = *cursor - first;
     return true;
   }

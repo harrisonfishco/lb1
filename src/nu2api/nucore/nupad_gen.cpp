@@ -1565,10 +1565,7 @@ void NuUnicodeToAscii(char *dst, const unsigned short *src) {
   ((unsigned char)((c) - 'A') <= 'Z' - 'A' ||                                  \
    (unsigned char)((c) + 0x40) <= 0x1f)
 
-// Register choice only (cl/dl swapped in the inner loop); logic verified.
 // STUB: LEGOBATMAN 0x006dc1d0
-// Second compare loop: the original keeps the pattern char in cl and
-// folds through al; ours swaps the two (2 bytes longer).
 int NuStrICmpWC(char *pattern, char *text, char *wildcard) {
   int index;
   char a, b;
@@ -1603,15 +1600,14 @@ int NuStrICmpWC(char *pattern, char *text, char *wildcard) {
   } else if (wildcard != NULL) {
     *wildcard = '\0';
   }
-  while (*pattern != '\0') {
-    a = NuToUpper((unsigned char)*pattern);
-    b = NuToUpper((unsigned char)*text);
+  while (*pattern) {
+    a = NuToUpper(*pattern);
+    b = NuToUpper(*text++);
     if (a > b)
       return 1;
     if (a < b)
       return -1;
     ++pattern;
-    ++text;
   }
   return 0;
 }
@@ -5890,18 +5886,16 @@ void NuRDPSetMultiCharTokens(char *tokens) {
 // byte.
 static unsigned int NuPPGetBit(unsigned int *bits, unsigned char **src) {
   unsigned int bit;
-  *bits += *bits;
+  *bits <<= 1;
   bit = (*bits >> 8) & 1;
-  *bits &= 0xff;
-  if (*bits == 0) {
-    *bits = bit + *(*src)++ * 2;
-    bit = (*bits >> 8) & 1;
+  if ((*bits &= 0xff) == 0) {
+    *bits = bit + (*(*src)++ << 1);
+    return (*bits >> 8) & 1;
   }
   return bit;
 }
 
-// RNC method 2 decoder (saga NuPPUnpack). Close: loop layout differs (ours
-// 932 B vs 948 B), see brain/fn/006d4c20.md.
+// RNC method 2 decoder (saga NuPPUnpack).
 // STUB: LEGOBATMAN 0x006d4c20
 extern "C" void NuPPUnpack(void *source, void *destination) {
   unsigned char *src;
@@ -5926,20 +5920,25 @@ extern "C" void NuPPUnpack(void *source, void *destination) {
   stack_top -= 2;
   *(unsigned short *)stack_top = 0;
   dst = (unsigned char *)destination;
-  bits = *src++ * 4 + 2;
+  bits = *src++;
+  bits = bits * 4 + 2;
   for (;;) {
     bits += bits;
     bit = (bits >> 8) & 1;
-    while (bit == 0) {
+    if (bit == 0) {
       first = *src++;
       *dst++ = first;
       bits += bits;
       bit = (bits >> 8) & 1;
+      if (bit == 0) {
+        goto literal;
+      }
     }
     bits &= 0xff;
     if (bits == 0) {
       bits = bit + *src++ * 2;
       if ((bits & 0x100) == 0) {
+      literal:
         first = *src++;
         *dst++ = first;
         continue;

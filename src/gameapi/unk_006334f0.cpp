@@ -790,7 +790,7 @@ static void GizmoPickup_Init(WORLDINFO_s *world,
   pickup->state = (pickup->state & ~0x40) | 0x20;
 }
 
-// STUB: LEGOBATMAN 0x00634c70
+// FUNCTION: LEGOBATMAN 0x00634c70
 // 2 instructions: type_index/type_d compare loads get edx/ecx swapped.
 void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   for (i32 i = 0; i < GizmoPickupSys->count; i++) {
@@ -806,6 +806,7 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   if (pickup != NULL) {
     GIZMOPICKUPPROGRESS *progress = (GIZMOPICKUPPROGRESS *)progress_ptr;
     for (i32 i = 0; i < world->p5220->count; i++, pickup++) {
+      i8 value27;
       GizmoPickup_Init(world, pickup);
       if (progress != NULL && i < 0x200) {
         i32 word = i / 32;
@@ -819,8 +820,8 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
       } else if (pickup->b15 & 1) {
         pickup->state &= ~6;
       }
-      if (GizmoPickupSys->type_b != -1 &&
-          pickup->type_index == GizmoPickupSys->type_b) {
+      value27 = GizmoPickupSys->type_b;
+      if (value27 != -1 && pickup->type_index == value27) {
         if (SuperStory != 0) {
           pickup->state |= 0x40;
         } else if (g_unk00aca8fc != NULL) {
@@ -840,7 +841,7 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
         }
       }
       if (GizmoPickupSys->type_d != -1 &&
-          GizmoPickupSys->type_d == pickup->type_index) {
+          pickup->type_index == GizmoPickupSys->type_d) {
         if (SuperStory != 0 || (g_unk00aca594 != NULL &&
                                 (g_unk00aca594[world->i124 * 12 + 7] & 1)))
           pickup->state |= 0x100;

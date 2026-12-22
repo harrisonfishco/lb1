@@ -1850,7 +1850,7 @@ static f32 EnforceSockYLimits(f32 y, SOCKPOSITION *position,
   return y;
 }
 
-// STUB: LEGOBATMAN 0x006826d0
+// FUNCTION: LEGOBATMAN 0x006826d0
 i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position,
                   i32 socket_changed, NUVEC *player_camera_positions,
                   NUVEC *player_positions, i32 player_count,
@@ -1883,6 +1883,7 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position,
   f32 projection_y;
   f32 lateral_ratio;
   i32 have_limit;
+  i32 changed = socket_changed;
   u16 pitch;
   u16 yaw;
   NUVEC scratch;
@@ -1911,7 +1912,7 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position,
   NuVecScale(&average_camera_position, &average_camera_position, working_scale);
   NuVecScale(&average_player_position, &average_player_position, working_scale);
 
-  if (player_count == 2 && socket_changed == 0) {
+  if (player_count == 2 && changed == 0) {
     PerspectMidPoint(camera_target, &player_camera_positions[0],
                      &player_camera_positions[1], fallback_camera_position);
   } else {
@@ -2163,6 +2164,7 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position,
 
       if (!(sock->look_ratio_xz == 1.0f && sock->look_ratio_y == 1.0f &&
             sock->look_ahead_segments == 0)) {
+        f32 target_z;
         if (sock->look != NULL) {
           SockSysPointAlongSpline(&look_position, sock->look,
                                   candidate->segment, candidate->next_segment,
@@ -2213,8 +2215,9 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position,
         accumulated_target.y =
             ((f64)camera_target->y - look_position.y) * sock->look_ratio_y +
             look_position.y + accumulated_target.y;
+        target_z = camera_target->z;
         accumulated_target.z =
-            ((f64)camera_target->z - look_position.z) * sock->look_ratio_xz +
+            ((f64)target_z - look_position.z) * sock->look_ratio_xz +
             look_position.z + accumulated_target.z;
       } else {
         NuVecAdd(&accumulated_target, &accumulated_target, camera_target);

@@ -1591,15 +1591,13 @@ void NuMtxAlignY(numtx_s *m, nuvec_s *v) {
   m->m22 = (m->m00 * m->m11) - (m->m01 * m->m10);
 }
 
-// NuVecCross on matrix rows, on the members so no row pointer is formed.
-#define MTX_CROSS(o, a, b)                                                     \
-  {                                                                            \
-    f32 cy = (m->a##2 * m->b##0) - (m->a##0 * m->b##2);                        \
-    f32 cz = m->a##0 * m->b##1 - m->a##1 * m->b##0;                            \
-    m->o##0 = m->a##1 * m->b##2 - m->a##2 * m->b##1;                           \
-    m->o##1 = cy;                                                              \
-    m->o##2 = cz;                                                              \
-  }
+// The const casts pick this file's NuVecCross, which gets inlined, over the
+// non-const prototype of the header.
+#define NUMTX_GET_ROW_VEC(mtx, row) ((nuvec_s *)&((mtx)[0].m##row##0))
+#define NUMTX_CROSS_ROWS(o, a, b)                                              \
+  NuVecCross(NUMTX_GET_ROW_VEC(m, o),                                          \
+             (const nuvec_s *)NUMTX_GET_ROW_VEC(m, a),                         \
+             (const nuvec_s *)NUMTX_GET_ROW_VEC(m, b))
 
 // from saga-pc nu2api/numath_includes.cpp
 // STUB: LEGOBATMAN 0x006878f0
@@ -1608,35 +1606,34 @@ void NuMtxAlignZ(numtx_s *m, nuvec_s *v) {
   f32 yLenSq = (m->m10 * m->m10) + (m->m11 * m->m11) + (m->m12 * m->m12);
   f32 zLenSq = (m->m20 * m->m20) + (m->m21 * m->m21) + (m->m22 * m->m22);
 
-  f32 len = NuFsqrt(NuFdiv(zLenSq, v->x * v->x + v->y * v->y + v->z * v->z));
-  m->m20 = v->x * len;
-  m->m21 = v->y * len;
-  m->m22 = v->z * len;
+  f32 len = NuFsqrt(NumathIncludesFdiv(zLenSq, NuVecMagSqr(v)));
+  NuVecScale(NUMTX_GET_ROW_VEC(m, 2), v, len);
 
-  if (NuFabs(m->m11 * m->m21 + m->m10 * m->m20 + m->m12 * m->m22) >
-      0.86602540378f) {
-    MTX_CROSS(m1, m2, m0);
-    len = NuFsqrt(NuFdiv(yLenSq, (m->m10 * m->m10) + (m->m11 * m->m11) +
-                                     (m->m12 * m->m12)));
+  if (NumathIncludesFabs(
+          NuVecDot(NUMTX_GET_ROW_VEC(m, 1), NUMTX_GET_ROW_VEC(m, 2))) >
+      0.86602540378f /* cos(30 deg) */) {
+    NUMTX_CROSS_ROWS(1, 2, 0);
+    len = NuFsqrt(NumathIncludesFdiv(
+        yLenSq, (m->m10 * m->m10) + (m->m11 * m->m11) + (m->m12 * m->m12)));
     m->m10 = m->m10 * len;
     m->m11 = m->m11 * len;
     m->m12 = m->m12 * len;
-    MTX_CROSS(m0, m1, m2);
-    len = NuFsqrt(
-        NuFdiv(xLenSq, m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02));
+    NUMTX_CROSS_ROWS(0, 1, 2);
+    len = NuFsqrt(NumathIncludesFdiv(xLenSq, m->m00 * m->m00 + m->m01 * m->m01 +
+                                                 m->m02 * m->m02));
     m->m00 = m->m00 * len;
     m->m01 = m->m01 * len;
     m->m02 = m->m02 * len;
   } else {
-    MTX_CROSS(m0, m1, m2);
-    len = NuFsqrt(
-        NuFdiv(xLenSq, m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02));
+    NUMTX_CROSS_ROWS(0, 1, 2);
+    len = NuFsqrt(NumathIncludesFdiv(xLenSq, m->m00 * m->m00 + m->m01 * m->m01 +
+                                                 m->m02 * m->m02));
     m->m00 = m->m00 * len;
     m->m01 = m->m01 * len;
     m->m02 = m->m02 * len;
-    MTX_CROSS(m1, m2, m0);
-    len = NuFsqrt(
-        NuFdiv(yLenSq, m->m10 * m->m10 + m->m11 * m->m11 + m->m12 * m->m12));
+    NUMTX_CROSS_ROWS(1, 2, 0);
+    len = NuFsqrt(NumathIncludesFdiv(yLenSq, m->m10 * m->m10 + m->m11 * m->m11 +
+                                                 m->m12 * m->m12));
     m->m10 = m->m10 * len;
     m->m11 = m->m11 * len;
     m->m12 = m->m12 * len;

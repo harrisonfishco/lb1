@@ -193,7 +193,7 @@ typedef struct TERRAIN_AXIS_FREEDOM_SHAPE {
 typedef struct PLATSKININFO {
   void *matrix;
   void *skin_data;
-  void *matrix_data; // 0x08
+  struct nuvec4_s *matrix_data; // 0x08
   f32 scale;
   void *terrain_data; // 0x10
   i16 terrain_group;
@@ -1364,16 +1364,15 @@ void SphereDraw(NUVEC *centre, f32 radius, f32 vertical_scale) {
 // STUB: LEGOBATMAN 0x00566770
 NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position,
                    f32 weight, i32 mode) {
-  NUVEC4 point;
+  NUVEC4 points[2];
   NUMTX matrix;
-  NUVEC4 *rows;
   switch (mode) {
   case 1:
-    point.x = position->x;
-    point.y = position->y;
-    point.z = position->z;
-    point.w = 1.0f;
-    NuVec4MtxTransformVU0(&point, &point, info->matrix);
+    points[0].x = position->x;
+    points[0].y = position->y;
+    points[0].z = position->z;
+    points[0].w = 1.0f;
+    NuVec4MtxTransformVU0(&points[0], &points[0], info->matrix);
     break;
   default:
     if (weight < 0.0f) {
@@ -1383,93 +1382,90 @@ NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position,
     }
     if (weight > 1.0f)
       weight = 1.0f;
-    point.x = position->x;
-    point.y = position->y;
-    rows = info->matrix_data;
-    if (rows != NULL)
+    points[0].x = points[1].x = position->x;
+    points[0].y = points[1].y = position->y;
+    if (info->matrix_data != NULL)
       weight = (i32)(weight * 8.0 + 0.5) * 0.125;
     else
-      weight = (i32)(weight * 10.0 + 0.5) / 10.0;
-    point.z = position->z - info->scale * weight;
-    point.w = 1.0f;
-    if (rows != NULL) {
+      weight = (i32)(weight * 10.0 + 0.5) / 10.0f;
+    points[0].z = points[1].z = position->z - info->scale * weight;
+    points[0].w = points[1].w = 1.0f;
+    if (info->matrix_data != NULL) {
       i32 sample = (i32)(weight * -8.0);
-      matrix.m00 = rows[-sample].x;
-      matrix.m01 = rows[-sample].y;
-      matrix.m02 = rows[-sample].z;
-      matrix.m03 = rows[-sample].w;
-      matrix.m10 = rows[11 - sample].x;
-      matrix.m11 = rows[11 - sample].y;
-      matrix.m12 = rows[11 - sample].z;
-      matrix.m13 = rows[11 - sample].w;
-      matrix.m20 = rows[22 - sample].x;
-      matrix.m21 = rows[22 - sample].y;
-      matrix.m22 = rows[22 - sample].z;
-      matrix.m23 = rows[22 - sample].w;
-      matrix.m30 = rows[33 - sample].x;
-      matrix.m31 = rows[33 - sample].y;
-      matrix.m32 = rows[33 - sample].z;
-      matrix.m33 = rows[33 - sample].w;
+      matrix.m00 = info->matrix_data[-sample].x;
+      matrix.m01 = info->matrix_data[-sample].y;
+      matrix.m02 = info->matrix_data[-sample].z;
+      matrix.m03 = info->matrix_data[-sample].w;
+      matrix.m10 = info->matrix_data[11 - sample].x;
+      matrix.m11 = info->matrix_data[11 - sample].y;
+      matrix.m12 = info->matrix_data[11 - sample].z;
+      matrix.m13 = info->matrix_data[11 - sample].w;
+      matrix.m20 = info->matrix_data[22 - sample].x;
+      matrix.m21 = info->matrix_data[22 - sample].y;
+      matrix.m22 = info->matrix_data[22 - sample].z;
+      matrix.m23 = info->matrix_data[22 - sample].w;
+      matrix.m30 = info->matrix_data[33 - sample].x;
+      matrix.m31 = info->matrix_data[33 - sample].y;
+      matrix.m32 = info->matrix_data[33 - sample].z;
+      matrix.m33 = info->matrix_data[33 - sample].w;
     } else {
-      NUMTX *start = info->matrix;
+      f32 sine = NuSinApprox((i32)(weight * 32768.0));
       TERRAIN_SKIN_BLEND *blend = info->skin_data;
-      i32 angle = (i32)(weight * 32768.0);
-#define SIN_LUT NuTrigTable[angle >> 1 & 0x7fff]
+      NUMTX *start = info->matrix;
       matrix.m00 =
           (weight * blend->end_matrix.m00 + start->m00 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.x + 1.0f);
+          (sine * blend->row_amplitude.x + 1.0f);
       matrix.m01 =
           (weight * blend->end_matrix.m01 + start->m01 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.x + 1.0f);
+          (sine * blend->row_amplitude.x + 1.0f);
       matrix.m02 =
           (weight * blend->end_matrix.m02 + start->m02 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.x + 1.0f);
+          (sine * blend->row_amplitude.x + 1.0f);
       matrix.m03 =
           (weight * blend->end_matrix.m03 + start->m03 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.x + 1.0f);
+          (sine * blend->row_amplitude.x + 1.0f);
       matrix.m10 =
           (weight * blend->end_matrix.m10 + start->m10 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.y + 1.0f);
+          (sine * blend->row_amplitude.y + 1.0f);
       matrix.m11 =
           (weight * blend->end_matrix.m11 + start->m11 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.y + 1.0f);
+          (sine * blend->row_amplitude.y + 1.0f);
       matrix.m12 =
           (weight * blend->end_matrix.m12 + start->m12 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.y + 1.0f);
+          (sine * blend->row_amplitude.y + 1.0f);
       matrix.m13 =
           (weight * blend->end_matrix.m13 + start->m13 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.y + 1.0f);
+          (sine * blend->row_amplitude.y + 1.0f);
       matrix.m20 =
           (weight * blend->end_matrix.m20 + start->m20 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.z + 1.0f);
+          (sine * blend->row_amplitude.z + 1.0f);
       matrix.m21 =
           (weight * blend->end_matrix.m21 + start->m21 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.z + 1.0f);
+          (sine * blend->row_amplitude.z + 1.0f);
       matrix.m22 =
           (weight * blend->end_matrix.m22 + start->m22 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.z + 1.0f);
+          (sine * blend->row_amplitude.z + 1.0f);
       matrix.m23 =
           (weight * blend->end_matrix.m23 + start->m23 * (1.0f - weight)) *
-          (SIN_LUT * blend->row_amplitude.z + 1.0f);
+          (sine * blend->row_amplitude.z + 1.0f);
       matrix.m30 = weight * blend->end_matrix.m30 +
                    start->m30 * (1.0f - weight) +
-                   SIN_LUT * blend->translation_amplitude.x;
+                   sine * blend->translation_amplitude.x;
       matrix.m31 = weight * blend->end_matrix.m31 +
                    start->m31 * (1.0f - weight) +
-                   SIN_LUT * blend->translation_amplitude.y;
+                   sine * blend->translation_amplitude.y;
       matrix.m32 = weight * blend->end_matrix.m32 +
                    start->m32 * (1.0f - weight) +
-                   SIN_LUT * blend->translation_amplitude.z;
+                   sine * blend->translation_amplitude.z;
       matrix.m33 =
           weight * blend->end_matrix.m33 + start->m33 * (1.0f - weight);
-#undef SIN_LUT
     }
-    NuVec4MtxTransformVU0(&point, &point, &matrix);
+    NuVec4MtxTransformVU0(&points[0], &points[0], &matrix);
     break;
   }
-  result->x = point.x;
-  result->y = point.y;
-  result->z = point.z;
+  result->x = points[0].x;
+  result->y = points[0].y;
+  result->z = points[0].z;
   return result;
 }
 
@@ -5931,10 +5927,6 @@ i32 NewRayCastHitWallSpline(void) { return TerI->shape_adjusted; }
 i32 HitTerrain(void);
 
 // STUB: LEGOBATMAN 0x00572be0
-// two scheduling diffs: the `position` load lands in the NuFdiv join block,
-// and TerI after HitTerrain goes to ecx (orig eax) with the ShadNorm copy
-// registers rotated. Not HitTerrain (in the TU now, no change); maybe
-// ScanTerrain (not written yet, same TU).
 i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
   plathitid = -1;
   TerrPolyObj = -1;
@@ -5950,7 +5942,11 @@ i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
   TerI->inverse_object_scale_sq = 1.0f;
   TerrOverRideScan = NULL;
   TerI->collision_radius = radius;
-  TerI->inverse_collision_radius = NuFdiv(1.0f, radius);
+  if (radius == 0.0f) {
+    TerI->inverse_collision_radius = 0.0f;
+  } else {
+    TerI->inverse_collision_radius = NuFdiv(1.0f, radius);
+  }
   TerI->collision_radius_sq = radius * radius;
   TerI->start_position.x = TerI->position.x = position->x;
   TerI->start_position.y = TerI->position.y = position->y;

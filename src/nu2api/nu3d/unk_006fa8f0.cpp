@@ -3,6 +3,7 @@
 // the PC NuDeferredFilterGen.
 
 #include "../nucore/common.h"
+#include "nucamera.h"
 #include <stdexcept>
 #include <xutility>
 
@@ -295,9 +296,8 @@ extern void (*g_unk029dcd08)(void);
 extern i32 g_unk029dcac4;
 // GLOBAL: LEGOBATMAN 0x029ee87c
 extern i32 g_unk029ee87c;
-struct Unk006f16d0Cursor;
 // GLOBAL: LEGOBATMAN 0x029f3d18
-extern Unk006f16d0Cursor *g_unk029f3d18;
+extern VARIPTR *g_unk029f3d18;
 // GLOBAL: LEGOBATMAN 0x00b05ffc
 extern char g_unk00b05ffc[];
 // GLOBAL: LEGOBATMAN 0x029f3f80
@@ -657,7 +657,7 @@ i32 NuRndrSwapScreen(i32 mode) {
   NuPostFiltersResetAll();
   Unk_007207c0();
   FUN_007216d0();
-  g_unk029f3d18 = (Unk006f16d0Cursor *)g_unk00b05ffc;
+  g_unk029f3d18 = (VARIPTR *)g_unk00b05ffc;
   g_unk029ee87c = g_unk029dcac4;
   if (!g_unk029f3f84)
     g_unk029f3f80++;
@@ -719,9 +719,6 @@ struct ParticleChunk {
   i8 command;
   ParticleChunk *next;
 };
-struct Unk006f16d0Cursor {
-  u8 *p;
-};
 struct Unk_VtObj2;
 struct PartPacket_s;
 
@@ -757,7 +754,7 @@ extern DebrisPartHeader *NuDebrisLastHeader;
 // GLOBAL: LEGOBATMAN 0x02996158
 extern Unk_VtObj2 *NuDebrisVertexBuffers[];
 // GLOBAL: LEGOBATMAN 0x029f3d18
-extern Unk006f16d0Cursor *g_unk029f3d18;
+extern VARIPTR *g_unk029f3d18;
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp (NuRndrParticleGroup)
 // STUB: LEGOBATMAN 0x006fb1e0
@@ -765,6 +762,12 @@ void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
                   NUMTX *matrix, i32 particle_type, f32 a, f32 b, f32 c,
                   f32 near_clip) {
   DebrisPartHeader *header = (DebrisPartHeader *)header_p;
+  ParticleChunk *chunk;
+  ParticleChunk *data;
+  i32 count;
+  i32 done;
+  i32 command;
+  ParticleChunk *next;
   if (header == NULL) {
     NuDebrisLastHeader = NULL;
     return;
@@ -773,7 +776,8 @@ void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
     return;
   }
   if (header != NuDebrisLastHeader) {
-    Unk7162f0Block camera;
+    NUCAMERA camera;
+    VARIPTR *buffer;
     DebrisPacket *packet;
     if (material->lighting != 2 || material->vertex_colour == 0) {
       material->lighting = 2;
@@ -785,19 +789,19 @@ void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
     } else {
       NuRndr_DebrisMtx = *g_unk_029dcd0c;
     }
-    GetUnk7162f0(&camera);
-    const NUMTX *m = (const NUMTX *)&camera;
-    NuRndr_DebrisPlane.x = m->m20;
-    NuRndr_DebrisPlane.y = m->m21;
-    NuRndr_DebrisPlane.z = m->m22;
+    GetUnk7162f0((Unk7162f0Block *)&camera);
+    NuRndr_DebrisPlane.x = camera.mtx.m20;
+    NuRndr_DebrisPlane.y = camera.mtx.m21;
+    NuRndr_DebrisPlane.z = camera.mtx.m22;
     NuRndr_DebrisPlane.w =
-        -(m->m30 * m->m20 + m->m31 * m->m21 + m->m32 * m->m22);
+        -(camera.mtx.m30 * camera.mtx.m20 + camera.mtx.m31 * camera.mtx.m21 +
+          camera.mtx.m32 * camera.mtx.m22);
     header->last_render_time = time;
-    g_unk029f3d18->p = (u8 *)(((u32)g_unk029f3d18->p + 15) & ~15);
-    Unk006f16d0Cursor *buffer = g_unk029f3d18;
-    packet = (DebrisPacket *)buffer->p;
-    buffer->p += sizeof(*packet);
-    packet->use_system_memory = (u8)NuDebrisUseSystemMemory;
+    g_unk029f3d18->addr = (g_unk029f3d18->addr + 15) & ~15;
+    buffer = g_unk029f3d18;
+    packet = (DebrisPacket *)buffer->void_ptr;
+    buffer->addr = (u32)(packet + 1);
+    packet->use_system_memory = NuDebrisUseSystemMemory;
     packet->buffer_index = NuDebrisCurrentBufferIndex;
     packet->first_vertex = (i32)NuDebrisCurrentVertexCount;
     packet->material = material;
@@ -812,13 +816,13 @@ void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
     AddParticleGroupToDisplayList((PartPacket_s *)NuDebrisCurrentPacket);
     NuDebrisLastHeader = header;
   }
-  i32 done = 0;
-  i32 count = 0;
-  ParticleChunk *chunk = (ParticleChunk *)chunks;
-  ParticleChunk *data = (ParticleChunk *)chunks;
+  done = 0;
+  count = 0;
+  chunk = (ParticleChunk *)chunks;
+  data = (ParticleChunk *)chunks;
   while (done == 0) {
-    i32 command = chunk->command;
-    ParticleChunk *next = chunk->next;
+    command = (i8)chunk->command;
+    next = chunk->next;
     switch (command) {
     case 0x4e:
       if (next != NULL) {

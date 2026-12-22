@@ -1898,17 +1898,14 @@ struct Unk006f3890Tex {
 extern Unk006f3890Tex g_Unk029dd080[16];
 Unk006f3890Tex *NuTextureGetDimensions(i32 tex_id);
 
-static inline i32 Unk006f3890Index(Unk006f3890Tex *t) {
-  return t - g_Unk029dd080;
-}
-
 // STUB: LEGOBATMAN 0x006f3890
 void *FUN_006f3890(i32 tex_id) {
-  Unk006f3890Tex *t = NuTextureGetDimensions(tex_id);
-  if ((u32)Unk006f3890Index(t) > 15) {
-    return 0;
+  Unk006f3890Tex *texture = NuTextureGetDimensions(tex_id);
+  u32 index = (u32)(texture - g_Unk029dd080);
+  if (index > 15) {
+    return NULL;
   }
-  return t->f80;
+  return texture->f80;
 }
 
 struct Unk6f3990Tex {

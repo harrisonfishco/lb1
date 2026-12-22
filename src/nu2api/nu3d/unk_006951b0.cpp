@@ -209,9 +209,8 @@ void ShaderManagerHLSL::BuildPrecompiledShader(i32 flags, i32 selector,
     index = shader->state;
     FUN_00694660((Obj00694660 *)shader);
   } else {
-    i32 free_index;
-    shader = (NuShaderObject *)((Unk00692f20Mgr *)this)->Alloc(&free_index);
-    index = free_index;
+    shader = (NuShaderObject *)((Unk00692f20Mgr *)this)->Alloc(&flags);
+    index = flags;
   }
   PCShaderObjectInitHLSLPc((struct nushaderobject_s *)shader, &key, index,
                            vertex_text, vertex_length, pixel_text, pixel_length,

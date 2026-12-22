@@ -1689,16 +1689,16 @@ void FUN_006ae750(void *unused, Unk6ae750Self *self, Unk6aecb0Tgt *target,
   self->flags |= 0x400;
 }
 
-// STUB: LEGOBATMAN 0x006ae860
+// FUNCTION: LEGOBATMAN 0x006ae860
 void FUN_006ae860(AISYS *system, AIPACKET *packet, APIOBJECT *object,
                   i32 checks) {
   NUVEC difference;
   i32 node_index;
   i32 node_index_2;
-  AIPATHCNX *target;
+  AIPATHNODE *node;
   i32 start;
   i32 index;
-  AIPATHNODE *node;
+  AIPATHCNX *target;
   AIPATHNODE *node_2;
   f32 distance;
   i32 angle;
@@ -1732,7 +1732,8 @@ void FUN_006ae860(AISYS *system, AIPACKET *packet, APIOBJECT *object,
           } else {
             packet->movement_target_direction = 1;
           }
-          if (target->traversal_flags[packet->movement_target_direction] == 0) {
+          if (packet->movement_target
+                  ->traversal_flags[packet->movement_target_direction] == 0) {
             break;
           }
         }
@@ -1754,9 +1755,9 @@ void FUN_006ae860(AISYS *system, AIPACKET *packet, APIOBJECT *object,
           &packet->path_info.path
                ->nodes[packet->path_info.connection
                            ->node_indices[packet->path_info.direction == 0]];
-      packet->movement_stopping_distance = 0.0f;
       packet->movement_destination = packet->goal_path_node->position;
       packet->movement_target = 0;
+      packet->movement_stopping_distance = 0.0f;
     } else {
       packet->movement_destination =
           packet->path_info.path
@@ -3721,30 +3722,34 @@ static char *PBCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end) {
   return dst;
 }
 
+static __forceinline void *
+AIScriptBufferAllocOrWarn(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
+  void *ret = 0;
+  if (buf != 0 && buf_end != 0) {
+    if (buf->addr + size < buf_end->addr) {
+      ret = (void *)((buf->addr + 15) & ~15);
+      buf->addr = ((buf->addr + 15) & ~15) + size;
+      memset(ret, 0, size);
+    } else {
+      Unk_006a10a0();
+    }
+  } else {
+    Unk_006a10a0();
+  }
+  return ret;
+}
+
 // STUB: LEGOBATMAN 0x006b3020
 void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak,
                               char *filename, char *path, VARIPTR *buffer,
                               VARIPTR *end) {
   struct nufpar_s *parser = PBOpenParser(pak, filename, path);
-  VARIPTR *final_end = end;
   char script_name[64];
   char *extension;
   AISCRIPT_s *script;
   if (parser != 0) {
     if (*script_ref == 0) {
-      void *ret = 0;
-      if (buffer != 0 && final_end != 0) {
-        if (buffer->addr + 0x5c < final_end->addr) {
-          ret = (void *)((buffer->addr + 15) & ~15);
-          buffer->addr = ((buffer->addr + 15) & ~15) + 0x5c;
-          memset(ret, 0, 0x5c);
-        } else {
-          Unk_006a10a0();
-        }
-      } else {
-        Unk_006a10a0();
-      }
-      script = (AISCRIPT_s *)ret;
+      script = (AISCRIPT_s *)AIScriptBufferAllocOrWarn(buffer, end, 0x5c);
       *script_ref = script;
       if (script != 0) {
         memset(script, 0, 0x5c);
@@ -3753,10 +3758,10 @@ void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak,
         if (extension != 0) {
           *extension = 0;
         }
-        (*script_ref)->name = PBCopyString(script_name, buffer, final_end);
+        (*script_ref)->name = PBCopyString(script_name, buffer, end);
       }
     }
-    PBLoadBody(buffer, final_end, parser, *script_ref);
+    PBLoadBody(buffer, end, parser, *script_ref);
     NuFParDestroy(parser);
   } else if (g_unk00ad4524 == 1) {
     Unk_006a10b0(filename);

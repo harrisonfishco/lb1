@@ -1129,37 +1129,51 @@ void MoveSplinePosition(SPLINEPOS_s *position, f32 distance) {
   position->along = (fraction + position->segment) / (points - 1);
 }
 
-#if 0
-f32 NuVecNorm(NUVEC *v, NUVEC *v0);
-
-f32 NuTrigTable[NUTRIGTABLE_COUNT];
-
-// from saga legoapi/misc/utilities.cpp
-// STUB: LEGOBATMAN 0x005b0e00
-// heavy x87 (axis-angle rotation with double temporaries); not attempted
+// FUNCTION: LEGOBATMAN 0x005b0e00
 void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis) {
-    NuVecNorm(axis, axis);
-    const f32 cosine = NuTrigTable[((static_cast<u32>(angle) + 0x4000) >> 1) & 0x7fff];
-    const f32 sine = NuTrigTable[angle >> 1];
-    const f32 complement = 1.0f - cosine;
-    const f32 x = axis->x;
-    const f32 y = axis->y;
-    const f32 z = axis->z;
-    const NUVEC source = *vector;
-    const f32 tx = complement * x;
-    const f32 ty = complement * y;
-    const f32 tz = complement * z;
-    const f32 xy = tx * y;
-    const f32 xz = tx * z;
-    const f32 yz = ty * z;
-    const f32 sx = sine * x;
-    const f32 sy = sine * y;
-    const f32 sz = z * sine;
-    vector->x = ((tx * x + cosine) * source.x + 0.0f) + (xy - sz) * source.y + (xz + sy) * source.z;
-    vector->y = ((xy + sz) * source.x + 0.0f) + (y * ty + cosine) * source.y + (yz - sx) * source.z;
-    vector->z = ((xz - sy) * source.x + 0.0f) + (sx + yz) * source.y + (tz * z + cosine) * source.z;
+  f32 cosine;
+  f32 sine;
+  nuvec_s result;
+  f64 complement;
+  f64 tx;
+  f64 ty;
+  f64 tz;
+  f64 xy;
+  f64 xz;
+  f64 yz;
+  f64 sx;
+  f64 sy;
+  f64 sz;
+  NuVecNorm(axis, axis);
+  cosine = NuSinApprox(angle + 0x4000);
+  sine = NuSinApprox(angle);
+  f64 c = cosine;
+  complement = 1.0 - c;
+  tx = axis->x * complement;
+  xy = axis->y * tx;
+  sz = axis->z * sine;
+  xz = axis->z * tx;
+  sy = sine * axis->y;
+  result.x = 0.0;
+  result.x += (axis->x * tx + cosine) * vector->x;
+  result.x += (xy - sz) * vector->y;
+  result.x += (sy + xz) * vector->z;
+  ty = axis->y * complement;
+  yz = axis->z * ty;
+  sx = axis->x * sine;
+  result.y = 0.0;
+  result.y += (xy + sz) * vector->x;
+  result.y += (axis->y * ty + cosine) * vector->y;
+  result.y += (yz - sx) * vector->z;
+  tz = axis->z * complement;
+  result.z = 0.0;
+  result.z += (xz - sy) * vector->x;
+  result.z += (sx + yz) * vector->y;
+  result.z += (axis->z * tz + cosine) * vector->z;
+  vector->x = result.x;
+  vector->y = result.y;
+  vector->z = result.z;
 }
-#endif
 
 // FUNCTION: LEGOBATMAN 0x005b0f40
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {

@@ -1663,21 +1663,28 @@ int FUN_00728340(Unk00731760Scene *scene, int id) {
 
 void NuTexUnk006e61e0(NUNATIVETEX *tex);
 
-static void NuTexDecRef(NUNATIVETEX *t) {
-  if (t != 0) {
-    (*(volatile i32 *)&t->ref_count)--;
+static inline void NuTexRemoveReference(i32 tex_id) {
+  NUNATIVETEX *tex = NuTextureGetDimensions(tex_id);
+  if (tex != 0) {
+    --tex->ref_count;
   }
+}
+
+static inline i32 NuTexGetRefCount(i32 tex_id) {
+  NUNATIVETEX *tex = NuTextureGetDimensions(tex_id);
+  if (tex != 0) {
+    return tex->ref_count;
+  }
+  return 0;
 }
 
 // STUB: LEGOBATMAN 0x00728460
 void NuTexRelease(i32 tex_id) {
-  NUNATIVETEX *tex;
-  if (tex_id > 0 && (tex = g_unk029f1884[tex_id - 1]) != 0 &&
-      tex->ref_count > 0) {
-    NuTexDecRef(tex);
-  } else {
+  if (NuTexGetRefCount(tex_id) <= 0) {
     NuTexUnk006e61e0(g_unk029f1884[tex_id - 1]);
     g_unk029f1884[tex_id - 1] = 0;
+  } else {
+    NuTexRemoveReference(tex_id);
   }
 }
 

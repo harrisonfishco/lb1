@@ -1530,19 +1530,28 @@ struct RtlIndexGrid { // size 0x28
 
 // from saga-pc gameapi/rtl.cpp (IndexLights)
 // STUB: LEGOBATMAN 0x0058ba30
-void FUN_0058ba30(RTL_SET *set, u32 *buffer, void *buffer_end) {
+void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
   RTL_LIGHT *light;
+  f32 minimum_x;
+  f32 maximum_x;
+  f32 maximum_z;
+  f32 minimum_z;
+  i32 column;
+  i32 row;
+  i32 index;
   i32 count;
+  RtlIndexGrid *grid;
   f32 size_x;
   f32 size_z;
+  i8 *indices;
 
-  RtlIndexGrid *grid = (RtlIndexGrid *)*buffer;
-  *buffer += sizeof(RtlIndexGrid);
+  grid = (RtlIndexGrid *)buffer->void_ptr;
+  buffer->addr += sizeof(RtlIndexGrid);
   memset(grid, 0, sizeof(*grid));
-  f32 minimum_x = FLT_MAX;
-  f32 maximum_x = -FLT_MAX;
-  f32 minimum_z = FLT_MAX;
-  f32 maximum_z = -FLT_MAX;
+  minimum_x = FLT_MAX;
+  maximum_x = -FLT_MAX;
+  minimum_z = FLT_MAX;
+  maximum_z = -FLT_MAX;
   for (light = set->lights; light->type != 0; ++light) {
     minimum_x = MIN(minimum_x, light->position.x - light->outer_radius);
     maximum_x = MAX(maximum_x, light->position.x + light->outer_radius);
@@ -1562,32 +1571,31 @@ void FUN_0058ba30(RTL_SET *set, u32 *buffer, void *buffer_end) {
   }
   if (size_x > size_z) {
     grid->width = 16;
-    count = (i32)((size_z * 16.0) / size_x) + 1;
+    count = (i32)((size_z * 16.0f) / size_x) + 1;
     grid->depth = count > 16 ? 16 : count;
-    grid->scale = 16.0 / size_x;
+    grid->scale = 16.0f / size_x;
   } else {
     grid->depth = 16;
-    count = (i32)((size_x * 16.0) / size_z) + 1;
+    count = (i32)((size_x * 16.0f) / size_z) + 1;
     grid->width = count > 16 ? 16 : count;
-    grid->scale = 16.0 / size_z;
+    grid->scale = 16.0f / size_z;
   }
 
-  grid->cells = (i8 **)((*buffer + 3) & ~3u);
-  *buffer = (*buffer + 3) & ~3u;
-  *buffer += grid->width * grid->depth * sizeof(i8 *);
+  grid->cells = (i8 **)((buffer->addr + 3) & ~3u);
+  buffer->addr = (buffer->addr + 3) & ~3u;
+  buffer->addr += grid->width * grid->depth * sizeof(char *);
 
-  for (i32 row = 0; row < grid->depth; ++row) {
+  for (row = 0; row < grid->depth; ++row) {
     minimum_z = (f32)(row) / grid->scale - grid->offset_z;
     maximum_z = (f32)(row + 1) / grid->scale - grid->offset_z;
-    for (i32 column = 0; column < grid->width; ++column) {
-      grid->cells[row * grid->width + column] = (i8 *)*buffer;
-      ++*buffer;
-      i8 *indices = grid->cells[row * grid->width + column];
+    for (column = 0; column < grid->width; ++column) {
+      grid->cells[row * grid->width + column] = (i8 *)buffer->void_ptr;
+      ++buffer->addr;
+      indices = grid->cells[row * grid->width + column];
       *indices = 0;
       minimum_x = (f32)(column) / grid->scale - grid->offset_x;
       maximum_x = (f32)(column + 1) / grid->scale - grid->offset_x;
-      light = set->lights;
-      for (i32 index = 0; light->type != 0; ++index, ++light) {
+      for (index = 0, light = set->lights; light->type != 0; ++index, ++light) {
         if (light->type == 5 ||
             !(light->position.x + light->outer_radius < minimum_x ||
               light->position.x - light->outer_radius > maximum_x ||
@@ -1595,7 +1603,7 @@ void FUN_0058ba30(RTL_SET *set, u32 *buffer, void *buffer_end) {
               light->position.z - light->outer_radius > maximum_z)) {
           ++*indices;
           indices[*indices] = (i8)index;
-          ++*buffer;
+          ++buffer->addr;
         }
       }
     }
@@ -1670,7 +1678,7 @@ void *FUN_0058bd60(const char *path, u32 *buffer, void *buffer_end) {
   }
   set->header = g_unk0095e234;
   *buffer += sizeof(*set);
-  FUN_0058ba30(set, buffer, buffer_end);
+  FUN_0058ba30(set, (VARIPTR *)buffer, buffer_end);
   return set;
 }
 

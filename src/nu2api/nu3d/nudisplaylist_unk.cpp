@@ -1381,13 +1381,14 @@ void Unk73b470Shadows::FUN_0073b470(Unk73b470Scene *scene) {
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
-// STUB: LEGOBATMAN 0x0073b9c0
+// FUNCTION: LEGOBATMAN 0x0073b9c0
 void Unk0073a920::FUN_0073b9c0() {
   PCEffectTexView *tex = g_unk009d0fbc;
   i32 mode = g_unk029dcc24;
+  UnkRenderTexFilter *b = g_unk009d0fc4;
   UnkRenderTexFilter *a = g_unk009d0fc0;
   UnkRenderTexFilter *c = g_unk009d0ff8 != 0 ? g_unk009d0ff8 : g_unk009d0fc8;
-  UnkRenderTexFilter *b = g_unk009d0fc4;
+  i32 width;
   NuMovieGrabClear(0x800, 0, 1.0f);
   char ok = (char)Run((i32)a, (i32)c);
   FUN_006f49e0(mode);
@@ -1407,7 +1408,8 @@ void Unk0073a920::FUN_0073b9c0() {
   i32 h = 0;
   Unk_006ea580(&w, &h);
   i32 filter;
-  if (PCGraphicsEffectTextureWidth((UnkGraphicsRenderTexture *)b) == w &&
+  width = PCGraphicsEffectTextureWidth((UnkGraphicsRenderTexture *)b);
+  if (width == w &&
       PCGraphicsEffectTextureHeight((UnkGraphicsRenderTexture *)b) == h) {
     filter = 1;
   } else {

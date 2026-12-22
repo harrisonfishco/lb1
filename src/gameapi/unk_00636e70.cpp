@@ -75,12 +75,14 @@ extern Unk006370f0Ent g_unk00acda50[];
 Unk636f40World *WorldInfo_CurrentlyActive(void);
 void *FUN_006663a0(void *o, void *src, f32 r);
 
-// STUB: LEGOBATMAN 0x00636f40
+// FUNCTION: LEGOBATMAN 0x00636f40
 void FUN_00636f40(f32 *pos, f32 r) {
   if (pos != 0) {
     if (g_unk00acde90 < 16) {
       i32 i = g_unk00acde90;
-      *(Unk636f40V3 *)&g_unk00acda50[i] = *(Unk636f40V3 *)pos;
+      Unk636f40V3 *temp2 = (Unk636f40V3 *)&g_unk00acda50[i];
+
+      *temp2 = *(Unk636f40V3 *)pos;
       g_unk00acda50[i].r = r;
       f32 r2 = r * r;
       g_unk00acde90 = i + 1;
@@ -338,14 +340,14 @@ struct Unk00637430Obj {
 };
 f32 AnimSpeedZ(void *model, i32 animation);
 
-// STUB: LEGOBATMAN 0x00637430
+// FUNCTION: LEGOBATMAN 0x00637430
 i32 FUN_00637430(Unk00637430Obj *o) {
   f32 speed;
   u16 a = o->anim;
-  if ((i16)a != -1 && o->model->tab[(i16)a] != 0) {
+  if ((i16)a != -1 && o->model->tab[(i16)o->anim] != 0) {
     Unk00637430Model *m = o->model;
-    speed = AnimSpeedZ(m, (i16)a);
-  } else if (a == (u16)g_unk00961a68) {
+    speed = AnimSpeedZ(m, (i16)o->anim);
+  } else if (o->anim == (u16)g_unk00961a68) {
     speed = o->mid->in24->fac;
   } else {
     speed = 0.0f;

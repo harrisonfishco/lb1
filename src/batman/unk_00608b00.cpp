@@ -817,30 +817,30 @@ i32 FUN_0060a190(void *world_ptr, void *block_ptr, nuvec_s *position,
 }
 
 // STUB: LEGOBATMAN 0x0060a2f0
-// Matches except `excluded`: the original keeps it in ebp (push/pop ebp), ours
-// compares against the stack slot.
+// Loop matches; the tail does not. The ternary return is only there to give
+// `excluded` a second use, which puts it in ebp as the original does.
 i32 FUN_0060a2f0(void *world_ptr, void *block, nuvec_s *position,
                  i32 excluded) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   i32 count = world->pushblock_count;
-  i32 skip = excluded;
   i32 i;
   for (i = 0; i < count; ++i) {
     PUSHBLOCK *other;
     f32 x;
     f32 y;
     f32 z;
-    if (i != skip) {
-      other = &world->pushblocks[i];
-      if ((other->flags & 0x02000300u) != 0) {
-        nuvec_s *p = other->position;
-        x = p->x - position->x;
-        y = p->y - position->y;
-        z = p->z - position->z;
-        if (x * x + y * y + z * z <= (f64)0.0025000002f) {
-          return 1;
-        }
-      }
+    if (i == excluded) {
+      continue;
+    }
+    other = &world->pushblocks[i];
+    if ((other->flags & 0x02000300u) == 0) {
+      continue;
+    }
+    x = other->position->x - position->x;
+    y = other->position->y - position->y;
+    z = other->position->z - position->z;
+    if (x * x + y * y + z * z <= (f64)0.0025000002f) {
+      return i == excluded ? 0 : 1;
     }
   }
   return 0;
