@@ -290,6 +290,119 @@ i32 Puzzle_GetVisibility(GIZMO *gizmo) {
   return 0;
 }
 
+struct Unk676780Obj {
+  char pad0[0x50];
+  f32 f50;
+  u16 f54;
+  char pad56[0x62 - 0x56];
+  signed char grid[9]; // 0x62
+  char pad6b[0x8a - 0x6b];
+  signed char f8a;
+  signed char f8b;
+  signed char f8c;
+  signed char f8d;
+  signed char f8e;
+  signed char f8f;
+  signed char f90;
+  signed char f91;
+};
+
+struct Unk6768e0Obj {
+  u8 pad0[0x62];
+  u8 dst[9];
+  u8 src[4][9];
+};
+
+extern i32 g_unk00968a7c; // GLOBAL: LEGOBATMAN 0x00968a7c
+
+// Stand-in for 0x00676780 (lives in sfx_unk.cpp): gives FUN_00678950 its
+// register convention.
+static void Unk_PuzzleStep(Unk676780Obj *o, i32 dir) {
+  if (o == NULL) {
+    return;
+  }
+  signed char oldc = o->f8c;
+  signed char oldb = o->f8d;
+  if (g_unk00968a7c != 0) {
+    if (dir == 0) {
+    dec_c:
+      o->f8c = o->f8c - 1 > 0 ? o->f8c - 1 : 0;
+    } else if (dir == 1) {
+      o->f8c = o->f8c + 1 < 2 ? o->f8c + 1 : 2;
+    } else if (dir == 2) {
+      goto dec_d;
+    } else if (dir == 3) {
+      o->f8d = o->f8d + 1 < 2 ? o->f8d + 1 : 2;
+    } else {
+      return;
+    }
+  } else {
+    if (dir == 0) {
+      o->f8c = o->f8c + 1 < 2 ? o->f8c + 1 : 2;
+    } else if (dir == 1) {
+      goto dec_c;
+    } else if (dir == 2) {
+      o->f8d = o->f8d + 1 < 2 ? o->f8d + 1 : 2;
+    } else if (dir == 3) {
+    dec_d:
+      o->f8d = o->f8d - 1 > 0 ? o->f8d - 1 : 0;
+    } else {
+      return;
+    }
+  }
+  if (o->f8c == oldc && o->f8d == oldb) {
+    return;
+  }
+  i32 idx = o->f8d * 3 + o->f8c;
+  o->f8e = oldc;
+  o->f8f = oldb;
+  o->f91 = o->grid[idx];
+  o->f90 = o->f8a;
+  o->f8b = idx;
+  o->grid[idx] = o->grid[o->f8a];
+  o->grid[o->f90] = o->f91;
+  o->f91 = -1;
+  o->f50 = 0.0f;
+}
+
+// Stand-in for 0x00676940 (lives in sfx_unk.cpp): gives FUN_00678950 its
+// register convention.
+static __declspec(noinline) void Unk_StoreSlot(Unk6768e0Obj *o, u32 slot) {
+  if (o != NULL && slot <= 3) {
+    o->src[slot][0] = o->dst[0];
+    o->src[slot][1] = o->dst[1];
+    o->src[slot][2] = o->dst[2];
+    o->src[slot][3] = o->dst[3];
+    o->src[slot][4] = o->dst[4];
+    o->src[slot][5] = o->dst[5];
+    o->src[slot][6] = o->dst[6];
+    o->src[slot][7] = o->dst[7];
+    o->src[slot][8] = o->dst[8];
+  }
+}
+
+static __forceinline void Unk_PuzzleScramble(Unk676780Obj *o, i32 count) {
+  i32 saved = 0;
+  for (i32 n = 0; n < count; n++) {
+    Unk_PuzzleStep(o, qrand() / 21846);
+    if (saved < 3 && n > 0) {
+      Unk_StoreSlot((Unk6768e0Obj *)o, saved);
+      saved++;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00678950
+void Unk_00678950(void *unused, Unk676780Obj *o) {
+  if (o != NULL) {
+    for (i32 i = 0; i < 9; i++)
+      o->grid[i] = i;
+    o->f54 &= 0xfffb;
+    o->f50 = 0.0f;
+    Unk_PuzzleScramble(o, 0x40);
+  }
+}
+
 // GLOBAL: LEGOBATMAN 0x00968a64
 static char *Puzzle_Prefix = "PZL_";
 

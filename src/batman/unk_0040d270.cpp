@@ -98,6 +98,60 @@ static i32 FUN_0040d5f0(Group40d5f0 *g, i32 id) {
   return 0;
 }
 
+struct CHEAT_s;
+i32 Cheat_IsOn(CHEAT_s *cheat);
+// GLOBAL: LEGOBATMAN 0x00937300
+extern CHEAT_s g_unk00937300;
+// GLOBAL: LEGOBATMAN 0x00a96020
+extern f32 g_unk00a96020;
+// GLOBAL: LEGOBATMAN 0x00a96024
+extern f32 g_unk00a96024;
+
+struct Slot40d670 {
+  void *object;
+  u8 type;
+  u8 lost;
+  u8 pad6[0x14 - 6];
+};
+
+struct Batarang40d670 {
+  Slot40d670 slots[18];
+  u8 pad168[0x170 - 0x168];
+  f32 f170;
+  u8 pad174[0x188 - 0x174];
+  u8 count;
+};
+
+// FUNCTION: LEGOBATMAN 0x0040d670
+static i32 FUN_0040d670(Batarang40d670 *b, void *selected, i32 type) {
+  i32 limit = 5;
+  if (selected == 0)
+    return 0;
+  if (Cheat_IsOn(&g_unk00937300))
+    limit = 10;
+  if (b->count >= limit) {
+    if ((i32)(g_unk00a96020 / (f64)0.2f) == (i32)(g_unk00a96024 / (f64)0.2f))
+      return 1;
+    for (i32 i = 0; i < b->count - 1; i++)
+      b->slots[i] = b->slots[i + 1];
+    b->count--;
+  }
+  b->slots[b->count].object = selected;
+  b->slots[b->count].type = (u8)type;
+  b->slots[b->count].lost = 0;
+  b->count++;
+  b->f170 = g_unk00a96020;
+  return 2;
+}
+
+// Keeps FUN_0040d670 alive and static until its caller (0x0040d7a0) is in this
+// file.
+i32 Unk_InlineUser_0040d670(Batarang40d670 **pb, void **sel, i32 *type) {
+  Batarang40d670 *b = *pb;
+  i32 r = FUN_0040d670(b, sel[0], type[0]);
+  return r + FUN_0040d670(b, sel[1], type[1]) + b->count;
+}
+
 // FUNCTION: LEGOBATMAN 0x0040e190
 i32 Unk_SelectIndex_0040e190(Unk0040e190Obj *obj) {
   Unk0040e190Inner *inner = obj->ref->inner;
@@ -107,6 +161,90 @@ i32 Unk_SelectIndex_0040e190(Unk0040e190Obj *obj) {
     return i;
   }
   return inner->v219;
+}
+
+struct BatarangSlot40e1e0 {
+  nuvec_s *object;
+  u8 type;
+  u8 lost;
+  char pad6[2];
+  nuvec_s fallback;
+};
+struct BatarangView40e1e0 {
+  union {
+    BatarangSlot40e1e0 slots[10];
+    struct {
+      char pad0[0xc8];
+      nuvec_s position;
+      nuvec_s velocity;
+    } state;
+  };
+  char pade0[0x164 - 0xe0];
+  char *owner;
+  char pad168[0x16c - 0x168];
+  f32 flightTime;
+  char pad170[0x188 - 0x170];
+  u8 count;
+  u8 inFlight;
+  u8 currentTarget;
+};
+
+i32 Cheat_IsOn(CHEAT_s *cheat);
+extern CHEAT_s g_unk00937320;
+extern WORLDINFO_s *WORLD;
+void FUN_005a2f40(char *object);
+void Unk_005d52f0(i32 id);
+i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
+
+// FUNCTION: LEGOBATMAN 0x0040e1e0
+void FUN_0040e1e0(char *object, i32 mode) {
+  (*(BatarangView40e1e0 **)(object + 0x1148))->owner = object;
+  (*(BatarangView40e1e0 **)(object + 0x1148))->inFlight = 1;
+  (*(BatarangView40e1e0 **)(object + 0x1148))->currentTarget = 0;
+  (*(BatarangView40e1e0 **)(object + 0x1148))->flightTime = 0.0f;
+  f32 scale = Cheat_IsOn(&g_unk00937320) ? 2.0f : 1.0f;
+  (*(BatarangView40e1e0 **)(object + 0x1148))->state.velocity.x =
+      (f32)(NuSinApprox(*(u16 *)(object + 0x5a)) * 4.0 * scale);
+  (*(BatarangView40e1e0 **)(object + 0x1148))->state.velocity.y =
+      (f32)(*(f32 *)(object + 0x6c) * 0.5);
+  (*(BatarangView40e1e0 **)(object + 0x1148))->state.velocity.z =
+      (f32)(NuSinApprox(*(u16 *)(object + 0x5a) + 0x4000) * 4.0 * scale);
+  FUN_005a2f40(object);
+  Unk_005d52f0(0x19b);
+  (*(BatarangView40e1e0 **)(object + 0x1148))->state.position =
+      *(nuvec_s *)(object + 0x80);
+  if (*(u8 *)(object + 0x1310) & 0x20) {
+    i32 i = Unk_SelectIndex_0040e190((Unk0040e190Obj *)object);
+    if (i != -1 &&
+        ((Unk0040e190Slots *)*(char **)(object + 0x50))->slots[i] != 0) {
+      (*(BatarangView40e1e0 **)(object + 0x1148))->state.position =
+          *(nuvec_s *)(object + 0xbc8 + i * 0x40);
+    }
+  }
+  if ((*(BatarangView40e1e0 **)(object + 0x1148))->count == 0 && mode == 2) {
+    FUN_0040d7a0(WORLD, object, 1);
+    if ((*(BatarangView40e1e0 **)(object + 0x1148))->count == 0) {
+      (*(BatarangView40e1e0 **)(object + 0x1148))
+          ->slots[(*(BatarangView40e1e0 **)(object + 0x1148))->count]
+          .fallback.x = (f32)(NuSinApprox(*(u16 *)(object + 0x5a)) * 2.0 +
+                              *(f32 *)(object + 0x80));
+      (*(BatarangView40e1e0 **)(object + 0x1148))
+          ->slots[(*(BatarangView40e1e0 **)(object + 0x1148))->count]
+          .fallback.y = *(f32 *)(object + 0x84);
+      (*(BatarangView40e1e0 **)(object + 0x1148))
+          ->slots[(*(BatarangView40e1e0 **)(object + 0x1148))->count]
+          .fallback.z =
+          (f32)(NuSinApprox(*(u16 *)(object + 0x5a) + 0x4000) * 2.0 +
+                *(f32 *)(object + 0x88));
+      BatarangView40e1e0 *b = *(BatarangView40e1e0 **)(object + 0x1148);
+      b->slots[b->count].object = &b->slots[b->count].fallback;
+      b = *(BatarangView40e1e0 **)(object + 0x1148);
+      b->slots[b->count].type = 3;
+      b = *(BatarangView40e1e0 **)(object + 0x1148);
+      b->slots[b->count].lost = 0;
+      (*(BatarangView40e1e0 **)(object + 0x1148))->count++;
+    }
+  }
 }
 
 struct nuvec_s40eee0 {
@@ -368,6 +506,73 @@ static void FUN_0040eb00(Unk40eb00Plr *plr, i32 arg) {
     _AddVariableShotDebrisEffect(((Unk40eb00Mid *)WORLD->p138)->p8->e370, arg,
                                  3, 0, 0);
   }
+}
+
+struct numtx_s;
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+float NuVecDot(nuvec_s *a, nuvec_s *b);
+f32 NuVecMag(nuvec_s *v);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuMtxSetIdentity(numtx_s *m);
+void FUN_006858d0(numtx_s *m, i32 angle, nuvec_s *axis);
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+i32 Cheat_IsOn(CHEAT_s *cheat);
+extern CHEAT_s g_unk00937320;
+
+struct BatarangRicochet40eb80 {
+  char pad0[0xd4];
+  nuvec_s velocity;
+  char pade0[0x158 - 0xe0];
+  nuvec_s normal;
+  char pad164[4];
+  f32 timer;
+  char pad16c[0x18b - 0x16c];
+  i8 count;
+  u8 flags;
+};
+
+// STUB: LEGOBATMAN 0x0040eb80
+i32 FUN_0040eb80(BatarangRicochet40eb80 *batarang, nuvec_s *normal) {
+  if (batarang == 0 || normal == 0)
+    return 0;
+  u32 step = Cheat_IsOn(&g_unk00937320) ? 25 : 10;
+  if (batarang->count > 4) {
+    batarang->flags &= ~1;
+    --batarang->count;
+    *(nuvec_s40eee0 *)&batarang->normal = v000;
+    return 0;
+  }
+  batarang->flags |= 1;
+  batarang->normal = *normal;
+  ++batarang->count;
+  batarang->timer = 0.0f;
+  nuvec_s original = batarang->velocity;
+  nuvec_s reflected = batarang->velocity;
+  nuvec_s axis;
+  NuVecCross(&axis, &batarang->normal, &reflected);
+  NuVecNorm(&axis, &axis);
+  f32 rotation[16];
+  NuMtxSetIdentity((numtx_s *)rotation);
+  f32 magnitudes = NuVecMag(&batarang->normal) * NuVecMag(&reflected);
+  f32 cosine = NuFdiv(NuVecDot(&batarang->normal, &reflected), magnitudes);
+  i32 angle = (i16)(0x4000 - NuASin(cosine));
+  FUN_006858d0((numtx_s *)rotation, 0x8000 - angle * 2, &axis);
+  NuVecMtxRotate(&reflected, &reflected, (numtx_s *)rotation);
+  f32 speed = NuVecNorm(&original, &original);
+  NuVecNorm(&reflected, &reflected);
+  NuVecAdd(&reflected, &reflected, &original);
+  NuVecNorm(&reflected, &reflected);
+  NuVecScale(&reflected, &reflected, (f32)(speed * (f64)0.8f));
+  batarang->velocity.x =
+      SeekLinearF(batarang->velocity.x, reflected.x, (f32)step);
+  batarang->velocity.y =
+      SeekLinearF(batarang->velocity.y, reflected.y, (f32)step);
+  batarang->velocity.z =
+      SeekLinearF(batarang->velocity.z, reflected.z, (f32)step);
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0040eee0

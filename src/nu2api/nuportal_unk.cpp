@@ -11,6 +11,7 @@
 #include "nucore/nustring.h"
 #include "numath/nufloat.h"
 #include "numath/nuplane.h"
+#include "numath/nutrig_unk.h"
 
 enum { NUPORTAL_FLAG_ACTIVE = 1 };
 
@@ -1064,6 +1065,100 @@ static void transposeClipPlanes(NUPORTAL_FRUSTUM *frustum) {
   frustum->transposed_planes[31] = planes[7].d;
 }
 
+struct NuPortalLocalViewPos {
+  f32 pad[12];
+  f32 m30, m31, m32;
+};
+extern NuPortalLocalViewPos NuPortalLocalView;
+extern NUCAMERA *NuPortalCamera;
+void NuVec4Mtx4Transform(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// STUB: LEGOBATMAN 0x00718e30
+static NUPORTAL_FRUSTUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum,
+                                       i16 room_id) {
+  NUPORTAL_FRUSTUM *frustum = allocateFrustrum(4);
+  f32 half_angle;
+  f32 tangent;
+  f32 horizontal_tangent;
+  f32 edge;
+  f32 squared;
+  f32 inverse_length;
+  NUVEC4 camera_position;
+  NUPLANE *planes;
+  u32 phase;
+
+  frustum->minimum = *minimum;
+  frustum->maximum = *maximum;
+  frustum->room_id = room_id;
+  planes = frustum->planes;
+  half_angle = NuPortalCamera->fov * 0.5f;
+  phase = (u32)(half_angle * 10430.3779296875);
+  tangent = NuSinApprox(phase) / NuCosApprox(phase);
+  horizontal_tangent = tangent / NuPortalCamera->aspect;
+  edge = minimum->y * tangent;
+  squared = edge * edge + 1.0f;
+  inverse_length = 1.0f / NuFsqrt(squared);
+  planes[2].a = 0.0f;
+  planes[2].b = inverse_length;
+  planes[2].c = -edge * inverse_length;
+  planes[2].d = 0.0f;
+  edge = maximum->y * tangent;
+  squared = edge * edge + 1.0f;
+  inverse_length = 1.0f / NuFsqrt(squared);
+  planes[3].a = 0.0f;
+  planes[3].b = -inverse_length;
+  planes[3].c = edge * inverse_length;
+  planes[3].d = 0.0f;
+  edge = maximum->x * horizontal_tangent;
+  squared = edge * edge + 1.0f;
+  inverse_length = 1.0f / NuFsqrt(squared);
+  planes[0].a = -inverse_length;
+  planes[0].b = 0.0f;
+  planes[0].c = edge * inverse_length;
+  planes[0].d = 0.0f;
+  edge = minimum->x * horizontal_tangent;
+  squared = edge * edge + 1.0f;
+  inverse_length = 1.0f / NuFsqrt(squared);
+  planes[1].a = inverse_length;
+  planes[1].b = 0.0f;
+  planes[1].c = -edge * inverse_length;
+  planes[1].d = 0.0f;
+  camera_position.x = NuPortalLocalView.m30;
+  camera_position.y = NuPortalLocalView.m31;
+  camera_position.z = NuPortalLocalView.m32;
+  NuVec4Mtx4Transform((NUVEC4 *)&planes[0], (NUVEC4 *)&planes[0],
+                      (NUMTX *)&NuPortalLocalView);
+  planes[0].d =
+      -(planes[0].a * camera_position.x + planes[0].b * camera_position.y +
+        planes[0].c * camera_position.z);
+  NuVec4Mtx4Transform((NUVEC4 *)&planes[1], (NUVEC4 *)&planes[1],
+                      (NUMTX *)&NuPortalLocalView);
+  planes[1].d =
+      -(planes[1].a * camera_position.x + planes[1].b * camera_position.y +
+        planes[1].c * camera_position.z);
+  NuVec4Mtx4Transform((NUVEC4 *)&planes[2], (NUVEC4 *)&planes[2],
+                      (NUMTX *)&NuPortalLocalView);
+  planes[2].d =
+      -(planes[2].a * camera_position.x + planes[2].b * camera_position.y +
+        planes[2].c * camera_position.z);
+  NuVec4Mtx4Transform((NUVEC4 *)&planes[3], (NUVEC4 *)&planes[3],
+                      (NUMTX *)&NuPortalLocalView);
+  planes[3].d =
+      -(planes[3].a * camera_position.x + planes[3].b * camera_position.y +
+        planes[3].c * camera_position.z);
+  transposeClipPlanes(frustum);
+  return frustum;
+}
+// Keeps buildFrustrum alive and static until its callers (0x00731180,
+// 0x00731560) are in this file.
+NUPORTAL_FRUSTUM *Unk_InlineUser_00718e30(NUVEC *a, NUVEC *b, i16 r) {
+  return buildFrustrum(a, b, r);
+}
+NUPORTAL_FRUSTUM *Unk_InlineUser2_00718e30(NUVEC *a, NUVEC *b) {
+  return buildFrustrum(a, b, -2);
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00719110
 static i32 clipPortalAgainstFrustrum(NUGSCN *scene, i16 room_id,
@@ -1180,11 +1275,6 @@ i32 Unk_InlineUser_00731180(NUPORTAL_FRUSTUM *frustum, NUPORTAL *portal) {
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
 f32 NuVecNorm(NUVEC *out, NUVEC *v);
-struct NuPortalLocalViewPos {
-  f32 pad[12];
-  f32 m30, m31, m32;
-};
-extern NuPortalLocalViewPos NuPortalLocalView;
 // FUNCTION: LEGOBATMAN 0x00719530
 // from saga-pc nu2api/nu3d_includes.cpp
 static NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id) {

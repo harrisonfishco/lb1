@@ -272,6 +272,100 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
   return AddGameMsg(&message);
 }
 
+extern f32 g_unk00a95fe0;
+
+// FUNCTION: LEGOBATMAN 0x005d36c0
+void UpdateGameMessages(void) {
+  AGMSlot *message = (AGMSlot *)GameMsgs;
+  void (*callback)(void *);
+  f32 progress;
+  u32 flags;
+  i32 index;
+  for (index = 0; index < 128; ++index, ++message) {
+    if (message->active == 0) {
+      continue;
+    }
+    if (message->expired != 0) {
+      callback = message->end_fn;
+      message->active = 0;
+      if (callback != NULL && message->b103 == 0) {
+        callback(message);
+      }
+      continue;
+    }
+    if ((message->flags & 0x80) != 0) {
+      message->expired = 1;
+      message->elapsed = message->duration = 1.0f;
+    }
+    if (message->f_d0 > 0.0f) {
+      message->f_d0 -= g_unk00a95fe0;
+      if (message->f_d0 <= 0.0f) {
+        callback = (void (*)(void *))message->w104;
+        if (callback != NULL) {
+          callback(message);
+        }
+      }
+      continue;
+    }
+    if (!(message->elapsed < message->duration)) {
+      continue;
+    }
+    message->elapsed = message->elapsed + g_unk00a95fe0;
+    if (message->elapsed >= message->duration) {
+      callback = message->end_fn;
+      message->elapsed = message->duration;
+      message->expired = 1;
+      if (callback != NULL && message->b103 != 0) {
+        callback(message);
+      }
+    }
+    flags = message->flags;
+    if ((flags & 0x50) != 0) {
+      f32 ratio = message->elapsed / message->duration;
+      if ((flags & 0x100) != 0) {
+        progress = 1.0f - NuSinApprox(0x4000 - (i32)(ratio * -16384.0));
+      } else if ((flags & 0x200) != 0) {
+        progress = NuSinApprox((i32)(ratio * 16384.0));
+      } else if ((flags & 0x400) != 0) {
+        progress = NuSinApprox((i32)(ratio * 32768.0));
+      } else if ((flags & 0x800) != 0) {
+        progress = 1.0f - NuSinApprox((i32)(ratio * 32768.0));
+      } else {
+        progress = ratio;
+      }
+      if ((flags & 0x10) != 0) {
+        message->position.x =
+            (message->target_position.x - message->position_a.x) * progress +
+            message->position_a.x;
+        message->position.y =
+            (message->target_position.y - message->position_a.y) * progress +
+            message->position_a.y;
+        message->position.z =
+            (message->target_position.z - message->position_a.z) * progress +
+            message->position_a.z;
+      }
+      if ((flags & 0x40) != 0) {
+        message->scale_start =
+            (message->target_scale - message->scale_initial) * progress +
+            message->scale_initial;
+      }
+    }
+    if ((flags & 0x8000) != 0) {
+      message->alpha =
+          (u8)(NuSinApprox(0x4000 - (i32)(message->elapsed / message->duration *
+                                          -16384.0)) *
+               message->f8);
+    } else if ((flags & 0x4000) != 0) {
+      message->alpha =
+          (u8)((1.0f - message->elapsed / message->duration) * message->f8);
+    }
+    callback = (void (*)(void *))message->w108;
+    if (callback != NULL) {
+      callback(message);
+    }
+  }
+}
+
 struct GameObject_s;
 
 typedef struct DETONATOR_s {
@@ -388,6 +482,137 @@ void FUN_005d39a0(f32 *cam, f32 *dir, f32 *normal) {
         e->f69 = 1;
       }
       e->screen[2] = 1.0f;
+    }
+  }
+}
+
+struct nuhspecial_s;
+i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
+                      f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
+                      nuhspecial_s *special, i32 rotate_order, f32 alpha);
+i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
+                             f32 scale_z, u16 rotate_x, u16 rotate_y,
+                             u16 rotate_z, nuhspecial_s *special,
+                             i32 rotate_order);
+void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+                  i32 alignment, i32 red, i32 green, i32 blue, i32 alpha);
+
+// GLOBAL: LEGOBATMAN 0x00ac6efc
+extern nuhspecial_s *(*g_unk00ac6efc)(void *message);
+
+// FUNCTION: LEGOBATMAN 0x005d3ab0
+void DrawGameMessages(void) {
+  AGMSlot *message = (AGMSlot *)GameMsgs;
+  i32 index;
+  for (index = 0; index < 128; ++index, ++message) {
+    u32 flags;
+    f32 progress;
+    f32 scale;
+    nuvec_s position;
+    if (message->active == 0) {
+      continue;
+    }
+    if (message->pff != 0 && (message->flags & 0x40000) == 0) {
+      continue;
+    }
+    if (message->f_d0 > 0.0f) {
+      continue;
+    }
+    if (!(message->elapsed < message->duration) && message->expired == 0) {
+      continue;
+    }
+
+    flags = message->flags;
+    f32 ratio = message->elapsed / message->duration;
+    if ((flags & 0x100) != 0) {
+      progress = 1.0f - NuSinApprox(0x4000 - (i32)(ratio * -16384.0));
+    } else if ((flags & 0x200) != 0) {
+      progress = NuSinApprox((i32)(ratio * 16384.0));
+    } else if ((flags & 0x400) != 0) {
+      progress = NuSinApprox((i32)(ratio * 32768.0));
+    } else if ((flags & 0x800) != 0) {
+      progress = 1.0f - NuSinApprox((i32)(ratio * 32768.0));
+    } else {
+      progress = ratio;
+    }
+
+    scale = (flags & 5) == 5 ? message->scale_current : message->scale_start;
+    position = message->start_position;
+    if (message->parameter_d4 != 0.0f && message->pff == 0) {
+      if (position.x < -message->parameter_d4) {
+        position.x = -message->parameter_d4;
+      } else if (position.x > message->parameter_d4) {
+        position.x = message->parameter_d4;
+      }
+      if (position.y < -message->parameter_d4) {
+        position.y = -message->parameter_d4;
+      } else if (position.y > message->parameter_d4) {
+        position.y = message->parameter_d4;
+      }
+    }
+
+    if ((flags & 8) != 0) {
+      if (message->w10c != 0) {
+        ((void (*)(void *))message->w10c)(message);
+      }
+      position.x =
+          position.x + (message->target_position.x - position.x) * progress;
+      position.y =
+          position.y + (message->target_position.y - position.y) * progress;
+      position.z =
+          position.z + (message->target_position.z - position.z) * progress;
+    }
+    if ((message->flags & 0x20) != 0) {
+      scale += (message->target_scale - scale) * progress;
+    }
+    position.x += message->c4;
+    position.z += message->c8;
+
+    if (message->w110 != 0) {
+      ((void (*)(void *, nuvec_s *, f32))message->w110)(message, &position,
+                                                        scale);
+      continue;
+    }
+
+    if (NuSpecialExistsFn(message->special) != 0) {
+      u32 draw_flags = message->flags;
+      if ((draw_flags & 0x20000) != 0) {
+        DrawPanel3DObjectNoAlpha(position.x, position.y, position.z, scale,
+                                 scale, scale, message->e0, message->e2,
+                                 message->e4, (nuhspecial_s *)message->special,
+                                 2);
+      } else {
+        f32 alpha =
+            (draw_flags & 0x10000) != 0 ? message->alpha * 0.0078125 : 1.0f;
+        DrawPanel3DObject(position.x, position.y, position.z, scale, scale,
+                          scale, message->e0, message->e2, message->e4,
+                          (nuhspecial_s *)message->special, 2, alpha);
+      }
+      if (g_unk00ac6efc != NULL) {
+        nuhspecial_s *extra = g_unk00ac6efc(message);
+        if (extra != NULL && NuSpecialExistsFn(extra) != 0) {
+          u32 extra_flags = message->flags;
+          if ((extra_flags & 0x20000) != 0) {
+            DrawPanel3DObjectNoAlpha(position.x, position.y, position.z, scale,
+                                     scale, scale, message->e0, message->e2,
+                                     message->e4, extra, 2);
+          } else {
+            f32 alpha = (extra_flags & 0x10000) != 0
+                            ? message->alpha * 0.0078125
+                            : 1.0f;
+            DrawPanel3DObject(position.x, position.y, position.z, scale, scale,
+                              scale, message->e0, message->e2, message->e4,
+                              extra, 2, alpha);
+          }
+        }
+      }
+    } else {
+      char *text = message->text != NULL ? message->text : message->text_buffer;
+      if (text != NULL) {
+        FUN_006c2fd0(text, position.x, position.y, position.z, scale, scale,
+                     scale, message->b100, message->red, message->green,
+                     message->blue, message->alpha);
+      }
     }
   }
 }

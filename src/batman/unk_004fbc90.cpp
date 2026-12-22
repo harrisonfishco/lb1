@@ -28,6 +28,25 @@ static i32 NuASin(f32 sin);
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004fbfc0
 static f32 NuCosApprox(i32 angle);
+
+struct numtx_s;
+void FUN_006921e0(numtx_s *m, i32 *a);
+
+// FUNCTION: LEGOBATMAN 0x004fbfe0
+static void FUN_004fbfe0(numtx_s *m, i32 x, i32 y) {
+  i32 angles[3];
+
+  angles[0] = x;
+  angles[1] = y;
+  FUN_006921e0(m, angles);
+}
+
+// Keeps FUN_004fbfe0 alive and static until its caller is in this file.
+void Unk_InlineUser_004fbfe0(numtx_s *m, i32 *a, i32 *b) {
+  FUN_004fbfe0(m, a[0], b[0]);
+  FUN_004fbfe0(m, a[1], b[1]);
+}
+
 // FUNCTION: LEGOBATMAN 0x004fc010
 static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x004fc030
@@ -330,6 +349,189 @@ extern Unk004fcca0Obj *Player;
 extern Unk004fcca0Obj *g_ab3964;
 extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
+struct TorpObj {
+  char pad0[0x50];
+  char *f50; // 0x50
+  char *f54; // 0x54
+  char pad58[0x5c - 0x58];
+  NUVEC position; // 0x5c
+  char pad68[0x80 - 0x68];
+  NUVEC collision_position; // 0x80
+  char pad8c[0x1dc - 0x8c];
+  f32 radius; // 0x1dc
+  char pad1e0[0x1fc - 0x1e0];
+  u32 flags1fc; // 0x1fc
+  char pad200[0x246 - 0x200];
+  u16 angle; // 0x246
+  char pad248[0x24c - 0x248];
+  i8 player_index; // 0x24c
+  char pad24d[0x257 - 0x24d];
+  u8 dead; // 0x257
+};
+struct TorpObjTail {
+  char pad0[0x114c];
+  TORPEDOPACKET *packet; // 0x114c
+  char pad1150[0x1306 - 0x1150];
+  i16 lean; // 0x1306
+  char pad1308[0x130c - 0x1308];
+  u8 f130c; // 0x130c
+  char pad130d[0x1323 - 0x130d];
+  u8 f1323; // 0x1323
+  char pad1324[0x15b0 - 0x1324];
+  u16 model; // 0x15b0
+};
+
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00944ffc
+extern f32 g_unk00944ffc;
+// GLOBAL: LEGOBATMAN 0x00945000
+extern f32 g_unk00945000;
+
+extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+extern "C" f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+i32 NuAngAdd(i32 a, i32 b);
+void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
+u16 SeekRot(u16 current, u16 target, f32 rate);
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, u16 a, u16 b, void *c);
+
+// STUB: LEGOBATMAN 0x004fc590
+void Torpedo_UpdateJobbies(struct GameObject_s *object) {
+  TorpObjTail *o = (TorpObjTail *)object;
+  TorpObj *head = (TorpObj *)object;
+  NUVEC position;
+  NUVEC direction;
+  f32 distance;
+  f32 distance_squared;
+  f32 scale;
+  f32 cos_y;
+  u16 target_z;
+  u16 target_y;
+  i32 index;
+  i32 phase;
+
+  if (o->packet->steal_timer > 0.0f) {
+    o->packet->steal_timer -= FRAMETIME;
+    if (o->packet->steal_timer < 0.0f) {
+      o->packet->steal_timer = 0.0f;
+    }
+  }
+
+  for (index = 0; index < o->packet->count; ++index) {
+    cos_y = NuCosApprox(o->packet->pickup_flags[index]);
+    if (o->model == g_unk009364fc &&
+        *(u32 *)((char *)g_unk00960894 + 0x12c) == g_unk009ca8c0) {
+      i32 locator = *(i8 *)(*(char **)(head->f54 + 0x24) + o->f1323 + 0x1ee);
+      if (locator >= 0 && *(i32 *)(head->f50 + locator * 4 + 0x14) != 0) {
+        position = *(NUVEC *)((char *)object + locator * 0x40 + 0xbc8);
+      }
+    } else {
+      if (o->model == g_unk00936474) {
+        i32 angle = head->angle + 0x8000;
+        distance = -(head->radius * (f64)1.2f);
+        f64 height = head->collision_position.y;
+        position.y =
+            (f32)(height -
+                  NuSinApprox((i32)(angle * (1.0 / 65536.0) * 360.0)) * 2.0f);
+      } else {
+        distance = (f32)(index * head->radius * 1.25 + head->radius * 3.0);
+        position.y =
+            (f32)(NuSinApprox(o->packet->pickup_flags[index]) * distance +
+                  head->collision_position.y - (f64)0.075f);
+      }
+      position.x =
+          NuSinApprox(o->packet->pickup_data[index]) * cos_y * distance +
+          head->collision_position.x;
+      position.z =
+          NuCosApprox(o->packet->pickup_data[index]) * cos_y * distance +
+          head->collision_position.z;
+    }
+
+    if (o->packet->pickup_timer < (f64)0.4f && index + 1 == o->packet->count) {
+      NuVecSub(&direction, &position, &o->packet->pickup_positions[index]);
+      phase = (i32)(o->packet->pickup_timer / (f64)0.4f * -32768.0);
+      scale = (f32)(1.0 - (NuSinApprox(0x4000 - phase) + 1.0) * 0.5);
+      NuVecScale(&direction, &direction, scale);
+      NuVecAdd(&o->packet->pickup_positions[index],
+               &o->packet->pickup_positions[index], &direction);
+    } else {
+      o->packet->pickup_positions[index] = position;
+    }
+
+    if (index != 0) {
+      target_z = (u16)o->packet->pickup_data[index - 1];
+      target_y = (u16)o->packet->pickup_flags[index - 1];
+    } else {
+      target_z = (u16)NuAngAdd(head->angle, 0x8000);
+      target_y = (u16)-o->lean;
+    }
+    o->packet->pickup_data[index] =
+        SeekRot((u16)o->packet->pickup_data[index], target_z, 5.0f);
+    o->packet->pickup_flags[index] =
+        SeekRot((u16)o->packet->pickup_flags[index], target_y, 5.0f);
+
+    if (index != 0) {
+      NuVecSub(&direction, &o->packet->pickup_positions[index],
+               &o->packet->pickup_positions[index - 1]);
+      GetRotationAngles(&direction, &target_y, &target_z);
+      AddVariableShotDebrisEffectTimed1(
+          *(i32 *)(*(char **)((char *)g_unk00960894->p138 + 8) + 0x53c),
+          &o->packet->pickup_positions[index - 1], 90, FRAMETIME, target_y,
+          target_z, NULL);
+    } else {
+      AddVariableShotDebrisEffectTimed1(
+          *(i32 *)(*(char **)((char *)g_unk00960894->p138 + 8) + 0x53c),
+          &head->position, 90, FRAMETIME,
+          (u16)(o->packet->pickup_flags[0] - 0x4000),
+          (u16)(o->packet->pickup_data[0] - 0x4000), NULL);
+    }
+  }
+
+  if ((o->packet->flags & 0x20) == 0 || o->packet->count == 0 ||
+      head->player_index != -1) {
+    return;
+  }
+
+  for (index = 0; index < 2; ++index) {
+    TorpObj *player = (TorpObj *)(&Player)[index];
+    if (player == NULL || (player->flags1fc & 0x1000) == 0 ||
+        player->dead != 0 || (player->flags1fc & 0x80) == 0 ||
+        (((TorpObjTail *)player)->f130c & 0x20) != 0) {
+      continue;
+    }
+    if (((TorpObjTail *)player)->packet->count >= 5 ||
+        ((TorpObjTail *)player)->packet->steal_timer != 0.0f) {
+      continue;
+    }
+    distance_squared =
+        NuVecXZDistSqr(&o->packet->pickup_positions[o->packet->count - 1],
+                       &player->collision_position, &direction);
+    if (distance_squared < g_unk00945000 * g_unk00945000) {
+      ((TorpObjTail *)(&Player)[index])
+          ->packet
+          ->pickup_positions[((TorpObjTail *)(&Player)[index])->packet->count] =
+          o->packet->pickup_positions[o->packet->count - 1];
+      ((TorpObjTail *)(&Player)[index])
+          ->packet
+          ->pickup_data[((TorpObjTail *)(&Player)[index])->packet->count] =
+          o->packet->pickup_data[o->packet->count - 1];
+      ((TorpObjTail *)(&Player)[index])
+          ->packet
+          ->pickup_flags[((TorpObjTail *)(&Player)[index])->packet->count] =
+          o->packet->pickup_flags[o->packet->count - 1];
+      ++((TorpObjTail *)(&Player)[index])->packet->count;
+      ((TorpObjTail *)(&Player)[index])->packet->pickup_timer = 0.0f;
+      ((TorpObjTail *)(&Player)[index])->packet->pickup_state = 1;
+      --o->packet->count;
+      ((TorpObjTail *)(&Player)[index])->packet->steal_timer = g_unk00944ffc;
+      return;
+    }
+  }
+}
+
 // STUB: LEGOBATMAN 0x004fcca0
 void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
                    u8 *out_type, i32 unused, u32 mask, Unk004fcca0Obj *self) {
@@ -423,6 +625,202 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
   return 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x00ab056c
+extern NUVEC v000;
+
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" f32 NuVecDot(NUVEC *a, NUVEC *b);
+extern "C" void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+extern "C" void NuVecMtxRotate(NUVEC *out, NUVEC *v, numtx_s *m);
+extern "C" void NuMtxSetIdentity(numtx_s *m);
+void FUN_006858d0(numtx_s *m, i32 angle, NUVEC *axis);
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, u16 a, u16 b, void *c);
+
+struct TorpBoltOwner {
+  char pad0[0x80];
+  NUVEC position; // 0x80
+  char pad8c[0x964 - 0x8c];
+  f32 f964; // 0x964
+  char pad968[0x114c - 0x968];
+  TORPEDOPACKET *packet; // 0x114c
+};
+struct TorpBolt {
+  char pad0[4];
+  TorpBoltOwner *owner; // 0x04
+  f32 orientation[16];  // 0x08
+  char pad48[0x88 - 0x48];
+  NUVEC position; // 0x88
+  char pad94[0xa0 - 0x94];
+  NUVEC velocity;  // 0xa0
+  NUVEC direction; // 0xac
+  char padb8[0xc8 - 0xb8];
+  f32 time;     // 0xc8
+  f32 speed;    // 0xcc
+  f32 lifetime; // 0xd0
+  char padd4[4];
+  f32 collision_radius; // 0xd8
+  char paddc[0xf0 - 0xdc];
+  i32 target_arg;  // 0xf0
+  u32 target_mask; // 0xf4
+  char padf8[0x108 - 0xf8];
+  NUVEC bounds_min; // 0x108
+  NUVEC bounds_max; // 0x114
+};
+struct TorpBoltType {
+  char pad0[0x14];
+  f32 lifetime; // 0x14
+};
+
+float SeekLinearF(float current, float target, float step);
+void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
+u16 SeekRot(u16 current, u16 target, f32 rate);
+struct BoltTypeKw_s *BoltType_FindByName(char *name, struct BTWorld_s *world);
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+// GLOBAL: LEGOBATMAN 0x009450dc
+extern f32 g_unk009450dc;
+
+// FUNCTION: LEGOBATMAN 0x004fd180
+void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
+  TorpBoltType *type = (TorpBoltType *)BoltType_FindByName(
+      *(char **)bolt, (struct BTWorld_s *)g_unk00960894);
+  u16 target_y;
+  u16 target_x;
+  void *target;
+  u8 target_type;
+  i32 angles[3];
+  NUVEC delta;
+  u16 current_x;
+  f32 range;
+  f32 seek;
+  f32 matrix[16];
+  u16 current_y;
+  f32 height;
+  nuvec_s *target_position = NULL;
+  f32 time;
+  f32 lifetime_now;
+
+  if (packet == NULL || (packet->flags & 8) != 0) {
+    return;
+  }
+  time = bolt->time;
+  lifetime_now = bolt->lifetime;
+  range = bolt->speed * (lifetime_now - time);
+  if (packet->target != NULL) {
+    target_type = packet->target_type;
+    target = packet->target;
+  } else {
+    target = Unk_004fcca0((Unk004fcca0World *)g_unk00960894, &bolt->position,
+                          range * range, &target_type, bolt->target_arg,
+                          bolt->target_mask, (Unk004fcca0Obj *)bolt->owner);
+  }
+  if (target != NULL) {
+    switch (target_type) {
+    case 1:
+      target_position = (nuvec_s *)((char *)target + 0x58);
+      break;
+    case 2:
+      target_position = NuSpecialGetDrawPos(
+          (nuhspecial_s *)(*(char **)((char *)target + 0x1c) + 4));
+      break;
+    case 3:
+      target_position = (nuvec_s *)((char *)target + 0x28);
+      break;
+    case 4:
+      target_position = (nuvec_s *)((char *)target + 0x80);
+      break;
+    }
+    if (target_position != NULL) {
+      NuVecSub(&delta, target_position, &bolt->position);
+    } else {
+      delta = v000;
+    }
+    height = (f32)(delta.y + (f64)0.1f);
+    delta.y = 0.0f;
+    f32 travel_time = (f32)(NuVecMag(&delta) / bolt->speed + (f64)0.05f);
+    if (bolt->time == 0.0f) {
+      bolt->velocity.y = -2.0f;
+    } else if ((!(bolt->time < 0.5f) || bolt->owner == NULL ||
+                !(bolt->owner->f964 <= 0.0f)) &&
+               (packet->flags & 0x10) == 0) {
+      FindAnglesXY(&bolt->velocity, &current_x, &current_y);
+      bolt->velocity.x = 0.0f;
+      bolt->velocity.y = 0.0f;
+      bolt->velocity.z = bolt->speed;
+      delta.y = height;
+      NuVecNorm(&delta, &delta);
+      FindAnglesXY(&delta, &target_x, &target_y);
+      seek = (f32)((NuCosApprox((i32)(bolt->time / type->lifetime * 16384.0 +
+                                      32768.0)) +
+                    1.0) *
+                   (bolt->time * 25.0));
+      target_x = SeekRot(current_x, target_x, seek);
+      target_y = SeekRot(current_y, target_y, seek);
+      NuMtxSetIdentity((numtx_s *)matrix);
+      angles[0] = target_x;
+      angles[1] = target_y;
+      FUN_006921e0((numtx_s *)matrix, angles);
+      NuVecMtxRotate(&bolt->velocity, &bolt->velocity, (numtx_s *)matrix);
+      NuVecNorm(&bolt->direction, &bolt->velocity);
+      f64 lifetime = (f64)bolt->time + (f64)travel_time;
+      if (bolt->lifetime < lifetime && (packet->flags & 8) == 0) {
+        bolt->lifetime = (f32)lifetime;
+      }
+    }
+    packet->flags |= 4;
+    packet->target = target;
+    packet->target_type = target_type;
+  } else if (bolt->time == 0.0f) {
+    bolt->velocity.y = (f32)(bolt->velocity.y - 2.0);
+  } else if (!(bolt->time < 0.5f) && bolt->owner != NULL) {
+    NuVecDist(&bolt->owner->position, &bolt->position, &delta);
+    bolt->velocity.y =
+        SeekLinearF(bolt->velocity.y, delta.y, FRAMETIME * g_unk009450dc);
+  }
+}
+
+static __inline u16 TorpedoACos(f32 ratio) { return 0x4000 - NuASin(ratio); }
+
+// STUB: LEGOBATMAN 0x004fd6b0
+void Torpedo_Ricochet(TorpBolt *bolt, TORPEDOPACKET *packet) {
+  NUVEC axis;
+  f32 matrix[16];
+  f32 lengths;
+  f32 dot;
+  f32 ratio;
+  f64 velocity_length;
+  i32 angle;
+
+  if (bolt == NULL || packet == NULL) {
+    return;
+  }
+  if ((packet->flags & 8) != 0 && packet->ricochet_time == 0.0f) {
+    NuVecCross(&axis, &packet->ricochet_position, &bolt->velocity);
+    NuVecNorm(&axis, &axis);
+    NuMtxSetIdentity((numtx_s *)matrix);
+    velocity_length = NuVecMag(&bolt->velocity);
+    lengths = (f32)(NuVecMag(&packet->ricochet_position) * velocity_length);
+    dot = NuVecDot(&packet->ricochet_position, &bolt->velocity);
+    ratio = NuFdiv(dot, lengths);
+    angle = (i16)TorpedoACos(ratio);
+    FUN_006858d0((numtx_s *)matrix, 2 * (0x4000 - angle), &axis);
+    NuVecMtxRotate(&bolt->velocity, &bolt->velocity, (numtx_s *)matrix);
+    NuVecScale(&bolt->velocity, &bolt->velocity, 0.8f);
+    bolt->speed = (f32)(bolt->speed * (f64)0.8f);
+    AddVariableShotDebrisEffectTimed1(
+        *(i32 *)(*(char **)((char *)g_unk00960894->p138 + 8) + 0x2a8),
+        &bolt->position, 60, FRAMETIME, 0, 0, NULL);
+    packet->ricochet_time += FRAMETIME;
+    packet->flags |= 0x10;
+  } else if ((packet->flags & 8) != 0 && packet->ricochet_time < (f64)0.2f) {
+    packet->ricochet_time += FRAMETIME;
+  } else if ((packet->flags & 8) != 0) {
+    packet->flags &= ~0x18;
+    packet->ricochet_position = v000;
+  }
+  bolt->lifetime = (f32)(bolt->time + (f64)0.0001f);
+}
+
 struct Unk004fd8e0Obj {
   char pad0[1];
   u8 f1;
@@ -458,6 +856,57 @@ void Unk_004fd8e0(Unk004fd8e0Owner *owner, Unk004fd8e0Obj *o) {
       }
     }
     o->f1 = 1;
+  }
+}
+
+void *FUN_00508720();
+void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet);
+void Bolt_End(struct bolt_s *bolt, i32 run_callback);
+i32 FUN_005eb160(struct bolt_s *bolt, NUVEC *points, NUVEC *minimum,
+                 NUVEC *maximum, f32 radius, i32 flags);
+
+// STUB: LEGOBATMAN 0x004fda20
+void Torpedo_UpdateBolt(TorpBolt *bolt) {
+  TORPEDOPACKET *packet;
+  f32 radius;
+
+  packet = bolt->owner != NULL && bolt->owner->packet != NULL
+               ? bolt->owner->packet
+               : (TORPEDOPACKET *)FUN_00508720();
+  if (packet == NULL) {
+    return;
+  }
+
+  HomeNearestTorpTarget(bolt, packet);
+
+  if (packet->target != NULL) {
+    nuvec_s *target =
+        Unk_004fc480((char *)packet->target, &radius, packet->target_type);
+    if (target != NULL) {
+      NUVEC diff;
+      NuVecSub(&diff, target, &bolt->position);
+      f64 r = radius;
+      if (NuVecMagSqr(&diff) < r * r) {
+        Bolt_End((struct bolt_s *)bolt, 1);
+      }
+    }
+  }
+
+  if (bolt->time >= bolt->lifetime && (packet->flags & 8) != 0) {
+    NUVEC offset;
+    NUVEC points;
+    offset.x = offset.y = 0.0f;
+    offset.z = bolt->collision_radius * 2.0f;
+    NuVecMtxRotate(&offset, &offset, (numtx_s *)bolt->orientation);
+    NuVecSub(&points, &bolt->position, &offset);
+    if (!FUN_005eb160((struct bolt_s *)bolt, &points, &bolt->bounds_min,
+                      &bolt->bounds_max, bolt->collision_radius, 0)) {
+      Torpedo_Ricochet(bolt, packet);
+    }
+  }
+
+  if (bolt->time > 20.0f) {
+    Bolt_End((struct bolt_s *)bolt, 1);
   }
 }
 

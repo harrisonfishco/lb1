@@ -538,6 +538,103 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET *set, nuvec_s *position,
   return 1;
 }
 
+void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
+void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
+extern "C" f32 NuFsqrt(f32 f);
+
+// FUNCTION: LEGOBATMAN 0x00604320
+i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET *set, nuvec_s *centre,
+                                   f32 *radius, f32 *radius_xz,
+                                   i32 frame_selection, i32 include_animated,
+                                   i32 include_static) {
+  GAMEANIMOBJ *obj;
+  nuvec_s minimum;
+  nuvec_s maximum;
+  i32 found = 0;
+  nuvec_s low;
+  nuvec_s high;
+  nuvec_s half;
+  nuvec_s object_centre;
+  f32 object_radius;
+  numtx_s matrix;
+
+  if (set != NULL && centre != NULL && set->object_count != 0) {
+    minimum.x = 1.0e9f;
+    minimum.y = 1.0e9f;
+    minimum.z = 1.0e9f;
+    maximum.x = -1.0e9f;
+    maximum.y = -1.0e9f;
+    maximum.z = -1.0e9f;
+    for (obj = set->objects; obj != NULL; obj = obj->next) {
+      if (obj->f0 & 1)
+        continue;
+      if (obj->instance_anim != NULL) {
+        if (!include_animated)
+          continue;
+        f32 frame;
+        switch (frame_selection) {
+        case 0:
+          frame = obj->start_frame;
+          break;
+        case 1:
+          frame = obj->end_frame;
+          break;
+        default:
+          frame = obj->instance_anim->ltime;
+          break;
+        }
+        EvalAnim(&obj->special, frame, &matrix, 1);
+      } else {
+        if (!include_static)
+          continue;
+        matrix = *NuSpecialGetDrawMtx(&obj->special);
+      }
+      NuSpecialGetRadius(&obj->special, &object_centre, &object_radius);
+      object_radius *= 0.75;
+      NuVecMtxTransform(&object_centre, &object_centre, &matrix);
+      low.x = object_centre.x - object_radius;
+      low.y = object_centre.y - object_radius;
+      low.z = object_centre.z - object_radius;
+      if (low.x < minimum.x)
+        minimum.x = low.x;
+      if (low.y < minimum.y)
+        minimum.y = low.y;
+      if (low.z < minimum.z)
+        minimum.z = low.z;
+      high.x = object_centre.x + object_radius;
+      high.y = object_centre.y + object_radius;
+      high.z = object_centre.z + object_radius;
+      if (high.x > maximum.x)
+        maximum.x = high.x;
+      if (high.y > maximum.y)
+        maximum.y = high.y;
+      if (high.z > maximum.z)
+        maximum.z = high.z;
+      found = 1;
+    }
+    if (found) {
+      centre->x = (minimum.x + maximum.x) * 0.5f;
+      centre->y = (minimum.y + maximum.y) * 0.5f;
+      centre->z = (minimum.z + maximum.z) * 0.5f;
+      if (radius != NULL) {
+        half.x = (maximum.x - minimum.x) * 0.5f;
+        half.y = (maximum.y - minimum.y) * 0.5f;
+        half.z = (maximum.z - minimum.z) * 0.5f;
+        *radius = half.x * half.x + half.y * half.y + half.z * half.z;
+        *radius = NuFsqrt(*radius);
+        if (radius_xz != NULL)
+          *radius_xz = NuFsqrt(half.x * half.x + half.z * half.z);
+      } else if (radius_xz != NULL) {
+        half.x = (maximum.x - minimum.x) * 0.5f;
+        half.z = (maximum.z - minimum.z) * 0.5f;
+        *radius_xz = NuFsqrt(half.x * half.x + half.z * half.z);
+      }
+      return 1;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00604730
 i32 GameAnimSet_ResetUnk00604730(GAMEANIMSET *set) {
   GAMEANIMOBJ *obj;
@@ -930,6 +1027,108 @@ void GameAnimSet_DrawReflection(GAMEANIMSET *set, i32 axis, f32 offset,
     }
   }
   NuRndrEndReflectionRender();
+}
+
+// STUB: LEGOBATMAN 0x006050c0
+void GameAnimSys_Update(GAMEANIMSYS *system) {
+  GAMEANIMSET *set;
+  GAMEANIMSET *next_set;
+  GAMEANIMOBJ *obj;
+  f32 direction;
+  f32 previous;
+
+  if (system == NULL)
+    return;
+  set = (GAMEANIMSET *)NuListGetHead(&system->stopped);
+  while (set != NULL) {
+    next_set = (GAMEANIMSET *)NuListGetNext(&system->stopped, &set->links);
+    set->flags &= ~0xa;
+    NuListRemove(&set->system->stopped, &set->links);
+    set = next_set;
+  }
+  set = (GAMEANIMSET *)NuListGetHead(&system->active);
+  while (set != NULL) {
+    next_set = (GAMEANIMSET *)NuListGetNext(&system->active, &set->links);
+    i32 was_playing = set->flags & 1;
+    set->flags &= ~3;
+    set->state = 0;
+    i32 any_no_visi_test = 0;
+    i32 all_forward = 1;
+    i32 all_at_start = 1;
+    i32 all_at_end = 1;
+    for (obj = set->objects; obj != NULL; obj = obj->next) {
+      if (obj->check_visibility && !NuSpecialGetVisibilityFn(&obj->special))
+        continue;
+      if (NuSpecialGetNoVisiTestFn(&obj->special))
+        any_no_visi_test = 1;
+      if (obj->instance_anim != NULL) {
+        direction = obj->start_frame > obj->end_frame ? -1.0f : 1.0f;
+        previous = obj->instance_anim->ltime;
+        if (obj->end_frame * direction <=
+            obj->instance_anim->ltime * direction) {
+          if (obj->instance_anim->tfactor * direction < 0.0) {
+            obj->instance_anim->ltime = obj->end_frame;
+          } else if (obj->instance_anim->repeating) {
+            f32 overshoot = obj->instance_anim->ltime - obj->end_frame;
+            obj->instance_anim->ltime = overshoot + obj->start_frame;
+          } else {
+            obj->instance_anim->ltime = obj->end_frame;
+            obj->instance_anim->playing = 0;
+          }
+        } else if (obj->instance_anim->ltime * direction <=
+                   obj->start_frame * direction) {
+          if (obj->instance_anim->tfactor * direction > 0.0) {
+            obj->instance_anim->ltime = obj->start_frame;
+          } else if (obj->instance_anim->repeating) {
+            f32 overshoot = obj->start_frame - obj->instance_anim->ltime;
+            obj->instance_anim->ltime = obj->end_frame - overshoot;
+          } else {
+            obj->instance_anim->ltime = obj->start_frame;
+            obj->instance_anim->playing = 0;
+          }
+        } else if (set->fc != 0.0f) {
+          if (obj->instance_anim->tfactor >= 0.0f) {
+            if (obj->instance_anim->ltime > set->fc) {
+              obj->instance_anim->ltime = set->fc;
+              obj->instance_anim->tfactor = 0.0f;
+            }
+          } else if (obj->instance_anim->ltime < set->fc) {
+            obj->instance_anim->ltime = set->fc;
+            obj->instance_anim->tfactor = 0.0f;
+          }
+        }
+        if (previous != obj->instance_anim->ltime)
+          EvalAnim2(&obj->special, obj->instance_anim->ltime);
+        if (obj->instance_anim->playing) {
+          set->flags |= 1;
+          if (obj->instance_anim->tfactor * direction < 0.0)
+            all_forward = 0;
+        }
+        if (obj->instance_anim->ltime * direction >
+            obj->start_frame * direction)
+          all_at_start = 0;
+        if (obj->instance_anim->ltime * direction < obj->end_frame * direction)
+          all_at_end = 0;
+      }
+    }
+    if ((set->flags & 1) != any_no_visi_test) {
+      for (obj = set->objects; obj != NULL; obj = obj->next)
+        NuSpecialSetNoVisiTest(&obj->special, set->flags & 1);
+    }
+    if (set->flags & 1) {
+      set->state = all_forward ? 1 : 3;
+    } else {
+      if (all_at_end)
+        set->state = 2;
+      else if (!all_at_start)
+        set->state = 4;
+      if (was_playing)
+        GameAnimSet_StopUnk00603c90(set);
+      else
+        GameAnimSet_RemoveFromSystemListUnk00603db0(set);
+    }
+    set = next_set;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006054d0

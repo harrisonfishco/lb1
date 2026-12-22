@@ -32,6 +32,58 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x00589030
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+struct V3 {
+  f32 x, y, z;
+};
+void FUN_006eaf90(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5);
+void FUN_006eb080(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5);
+// GLOBAL: LEGOBATMAN 0x029f1b4c
+extern V3 g_unk029f1b4c;
+// GLOBAL: LEGOBATMAN 0x029f1b58
+extern V3 g_unk029f1b58;
+// GLOBAL: LEGOBATMAN 0x029f1b64
+extern V3 g_unk029f1b64;
+// GLOBAL: LEGOBATMAN 0x029f1b70
+extern V3 g_unk029f1b70;
+// GLOBAL: LEGOBATMAN 0x029f1b7c
+extern V3 g_unk029f1b7c;
+// GLOBAL: LEGOBATMAN 0x029f1b88
+extern V3 g_unk029f1b88;
+// GLOBAL: LEGOBATMAN 0x029f1b94
+extern V3 g_unk029f1b94;
+// GLOBAL: LEGOBATMAN 0x029f1ba0
+extern V3 g_unk029f1ba0;
+// GLOBAL: LEGOBATMAN 0x029f1bac
+extern V3 g_unk029f1bac;
+// GLOBAL: LEGOBATMAN 0x029f1bb8
+extern V3 g_unk029f1bb8;
+// GLOBAL: LEGOBATMAN 0x029f1bc4
+extern V3 g_unk029f1bc4;
+// GLOBAL: LEGOBATMAN 0x029f1bd0
+extern V3 g_unk029f1bd0;
+
+// FUNCTION: LEGOBATMAN 0x00588d90
+static void FUN_00588d90(V3 *q0, V3 *q1, V3 *q2, V3 *q3, V3 *q4, V3 *q5) {
+  g_unk029f1b4c = *q0;
+  g_unk029f1b58 = *q2;
+  g_unk029f1b64 = *q4;
+  g_unk029f1b70 = *q1;
+  g_unk029f1b7c = *q3;
+  g_unk029f1b88 = *q5;
+  FUN_006eaf90(q0, q1, q2, q3, q4, q5);
+}
+
+// FUNCTION: LEGOBATMAN 0x00588e50
+static void FUN_00588e50(V3 *q0, V3 *q1, V3 *q2, V3 *q3, V3 *q4, V3 *q5) {
+  g_unk029f1b94 = *q0;
+  g_unk029f1ba0 = *q2;
+  g_unk029f1bac = *q4;
+  g_unk029f1bb8 = *q1;
+  g_unk029f1bc4 = *q3;
+  g_unk029f1bd0 = *q5;
+  FUN_006eb080(q0, q1, q2, q3, q4, q5);
+}
+
 // gameapi/, file unknown (between terrain.c and rtleditor.cpp by link order).
 
 // GLOBAL: LEGOBATMAN 0x0095e230
@@ -957,7 +1009,8 @@ struct RtlDynLightUnk {
   f32 f84;
   i16 w88;
 };
-extern u16 rtl_uid_unk;
+// GLOBAL: LEGOBATMAN 0x0095e248
+static u16 rtl_uid_unk;
 struct nulstnode_s;
 nulstnode_s *NuLstAllocTail(struct nulsthdr_s *list);
 void NuVecRotateX(NUVEC *v, NUVEC *v0, i32 a);
@@ -1461,6 +1514,171 @@ void FUN_0058b970(Unk0058b970Elem *e) {
   memset(e, 0, 0x4c);
 }
 
+// Lookup grid stored behind an RTL_SET by FUN_0058ba30.
+struct RtlIndexGrid { // size 0x28
+  i32 enabled;        // 0x00
+  u32 pad04[2];
+  i32 width;    // 0x0c
+  i32 depth;    // 0x10
+  f32 scale;    // 0x14
+  f32 offset_x; // 0x18
+  f32 offset_z; // 0x1c
+  i8 **cells;   // 0x20
+  u32 pad24;
+};
+
+#include <float.h>
+#ifndef MIN
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#endif
+
+// from saga-pc gameapi/rtl.cpp (IndexLights)
+// STUB: LEGOBATMAN 0x0058ba30
+void FUN_0058ba30(RTL_SET *set, u32 *buffer, void *buffer_end) {
+  RTL_LIGHT *light;
+  i32 count;
+  f32 size_x;
+  f32 size_z;
+
+  RtlIndexGrid *grid = (RtlIndexGrid *)*buffer;
+  *buffer += sizeof(RtlIndexGrid);
+  memset(grid, 0, sizeof(*grid));
+  f32 minimum_x = FLT_MAX;
+  f32 maximum_x = -FLT_MAX;
+  f32 minimum_z = FLT_MAX;
+  f32 maximum_z = -FLT_MAX;
+  for (light = set->lights; light->type != 0; ++light) {
+    minimum_x = MIN(minimum_x, light->position.x - light->outer_radius);
+    maximum_x = MAX(maximum_x, light->position.x + light->outer_radius);
+    minimum_z = MIN(minimum_z, light->position.z - light->outer_radius);
+    maximum_z = MAX(maximum_z, light->position.z + light->outer_radius);
+  }
+
+  if (minimum_x > maximum_x || minimum_z > maximum_z) {
+    return;
+  }
+  grid->offset_x = -minimum_x;
+  grid->offset_z = -minimum_z;
+  size_x = maximum_x - minimum_x;
+  size_z = maximum_z - minimum_z;
+  if (size_x <= 0.0f || size_z <= 0.0f) {
+    return;
+  }
+  if (size_x > size_z) {
+    grid->width = 16;
+    count = (i32)((size_z * 16.0) / size_x) + 1;
+    grid->depth = count > 16 ? 16 : count;
+    grid->scale = 16.0 / size_x;
+  } else {
+    grid->depth = 16;
+    count = (i32)((size_x * 16.0) / size_z) + 1;
+    grid->width = count > 16 ? 16 : count;
+    grid->scale = 16.0 / size_z;
+  }
+
+  grid->cells = (i8 **)((*buffer + 3) & ~3u);
+  *buffer = (*buffer + 3) & ~3u;
+  *buffer += grid->width * grid->depth * sizeof(i8 *);
+
+  for (i32 row = 0; row < grid->depth; ++row) {
+    minimum_z = (f32)(row) / grid->scale - grid->offset_z;
+    maximum_z = (f32)(row + 1) / grid->scale - grid->offset_z;
+    for (i32 column = 0; column < grid->width; ++column) {
+      grid->cells[row * grid->width + column] = (i8 *)*buffer;
+      ++*buffer;
+      i8 *indices = grid->cells[row * grid->width + column];
+      *indices = 0;
+      minimum_x = (f32)(column) / grid->scale - grid->offset_x;
+      maximum_x = (f32)(column + 1) / grid->scale - grid->offset_x;
+      light = set->lights;
+      for (i32 index = 0; light->type != 0; ++index, ++light) {
+        if (light->type == 5 ||
+            !(light->position.x + light->outer_radius < minimum_x ||
+              light->position.x - light->outer_radius > maximum_x ||
+              light->position.z + light->outer_radius < minimum_z ||
+              light->position.z - light->outer_radius > maximum_z)) {
+          ++*indices;
+          indices[*indices] = (i8)index;
+          ++*buffer;
+        }
+      }
+    }
+  }
+  grid->enabled = 1;
+}
+
+// GLOBAL: LEGOBATMAN 0x0095e234
+extern i32 g_unk0095e234;
+// GLOBAL: LEGOBATMAN 0x00851084
+extern const f32 g_unk00851084;
+void Unk_00588c70(char *path);
+extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
+
+static inline void RtlVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
+
+// from saga-pc gameapi/rtl.cpp (rtlLoadSet)
+// STUB: LEGOBATMAN 0x0058bd60
+void *FUN_0058bd60(const char *path, u32 *buffer, void *buffer_end) {
+  RTL_SET *set;
+  i32 i;
+  *buffer = (*buffer + 3) & ~3u;
+  set = (RTL_SET *)*buffer;
+  memset(set, 0, sizeof(*set));
+  NuFileLoadBuffer((char *)path, (void *)*buffer, (u32)buffer_end - *buffer);
+  switch (set->header) {
+  case 1:
+    Unk_00588c70((char *)path);
+    break;
+  case 2:
+    set->legacy_fog[0].radius = g_unk00851084;
+    RtlVecClear(&set->legacy_fog[0].position);
+    set->legacy_fog[0].type = 1;
+    for (i = 1; i < 32; ++i) {
+      set->legacy_fog[i].type = 0;
+    }
+  case 3:
+    i = 32;
+    while (i--) {
+      set->fog[i] = set->legacy_fog[i];
+    }
+    for (i = 64; i < 128; ++i) {
+      set->lights[i].type = 0;
+    }
+  case 4:
+    for (i = 0; i < 128; ++i) {
+      set->lights[i].next_index = -1;
+      set->lights[i].previous_index = -1;
+      set->lights[i].modifier = 0;
+      set->lights[i].intensity = 1.0f;
+    }
+  case 5:
+    for (i = 0; i < 32; ++i) {
+      if (set->fog[i].type != 0) {
+        *(f32 *)&set->fog[i].unknown_40[0] = 0.0f;
+        *(f32 *)&set->fog[i].unknown_40[4] = 1.0f;
+      }
+    }
+    for (i = 0; i < 32; ++i) {
+      set->fog[i].unknown_19[0] = set->fog[i].depth_of_field_fstop <= 220;
+    }
+  case 6:
+  default:
+    for (i = 0; i < 128; ++i) {
+      set->lights[i].uid = rtl_uid_unk++;
+      if (rtl_uid_unk == 0) {
+        rtl_uid_unk = 1;
+      }
+      set->lights[i].chain_lights = set->lights;
+    }
+    break;
+  }
+  set->header = g_unk0095e234;
+  *buffer += sizeof(*set);
+  FUN_0058ba30(set, buffer, buffer_end);
+  return set;
+}
+
 struct Unk58bf70Vec {
   f32 x, y, z;
 };
@@ -1680,40 +1898,6 @@ extern i32 dat_029f1be0;
 extern i32 dat_029f1be4;
 extern i32 dat_029f1be8;
 extern i32 dat_029f1bfc;
-
-struct V3 {
-  f32 x, y, z;
-};
-void FUN_006eaf90(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5);
-void FUN_006eb080(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5);
-extern V3 g_unk029f1b4c, g_unk029f1b58, g_unk029f1b64, g_unk029f1b70,
-    g_unk029f1b7c, g_unk029f1b88;
-extern V3 g_unk029f1b94, g_unk029f1ba0, g_unk029f1bac, g_unk029f1bb8,
-    g_unk029f1bc4, g_unk029f1bd0;
-
-// Stand-in for 0x588e50 (lives in another file): gives FUN_0058c4b0 its
-// register convention.
-static void FUN_00588e50(V3 *q0, V3 *q1, V3 *q2, V3 *q3, V3 *q4, V3 *q5) {
-  g_unk029f1b94 = *q0;
-  g_unk029f1ba0 = *q2;
-  g_unk029f1bac = *q4;
-  g_unk029f1bb8 = *q1;
-  g_unk029f1bc4 = *q3;
-  g_unk029f1bd0 = *q5;
-  FUN_006eb080(q0, q1, q2, q3, q4, q5);
-}
-
-// Stand-in for 0x588d90 (lives in another file): gives FUN_0058c440 its
-// register convention.
-static void FUN_00588d90(V3 *q0, V3 *q1, V3 *q2, V3 *q3, V3 *q4, V3 *q5) {
-  g_unk029f1b4c = *q0;
-  g_unk029f1b58 = *q2;
-  g_unk029f1b64 = *q4;
-  g_unk029f1b70 = *q1;
-  g_unk029f1b7c = *q3;
-  g_unk029f1b88 = *q5;
-  FUN_006eaf90(q0, q1, q2, q3, q4, q5);
-}
 
 extern "C" i32 dat_029f1b40;
 extern "C" i32 dat_029f1b44;
@@ -2018,19 +2202,23 @@ struct RtlSrchView {
   u16 f6a;
   u32 pad1[(0x84 - 0x6c) / 4];
   void *f84;
-  u32 pad2[(0x94 - 0x88) / 4];
+  NUVEC f88;
   f32 f94;
-  u32 pad3[(0xac - 0x98) / 4];
+  NUVEC f98;
+  f32 fa4;
+  f32 fa8;
   u16 fac;
   u16 pad4b;
-  u32 pad4[(0x2ec - 0xb0) / 4];
+  u32 pad4[(0x2cc - 0xb0) / 4];
+  NUVEC f2cc;
+  f32 f2d8;
+  u32 pad5[(0x2ec - 0x2dc) / 4];
 };
 extern char DAT_0086841c[];
 void FUN_0058bf70(void *a, i32 b);
 void FUN_0058cc00(void *a, void *b, void *c, i32 d, i32 e, void *f, i32 g,
                   i32 h);
 static void FUN_0058c560(char *view, nuvec_s *ref, numtx_s *mtx, f32 scale);
-void FUN_0058dad0(void);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, const char *value);
 void NuTimeBarSlotEnd(i32 bar, i32 slot);
 
@@ -2214,6 +2402,53 @@ void FUN_0058cc00(void *a, void *b, void *c, i32 d, i32 e, void *f, i32 g,
               (nuvec_s *)((char *)data + 0x2dc));
 }
 
+void NuVecLerp(nuvec_s *out, nuvec_s *a, nuvec_s *b, f32 t);
+
+// GLOBAL: LEGOBATMAN 0x0095e238
+extern f32 g_unk0095e238;
+// GLOBAL: LEGOBATMAN 0x0095e23c
+extern NUVEC g_unk0095e23c;
+extern f32 g_unk00a37484;
+f32 NuRandFloat(void);
+
+// from saga-pc gameapi/rtl.cpp (rtlCalcShadow)
+// FUNCTION: LEGOBATMAN 0x0058dad0
+static void FUN_0058dad0(RtlSrchView *data) {
+  if (data->f84 != 0 && g_unk00a37484 != 0.0f &&
+      (*((u8 *)data->f84 + 0x58) == 3 || *((u8 *)data->f84 + 0x58) == 8)) {
+    data->f88.x += (NuRandFloat() - 0.5) * g_unk0095e23c.x;
+    data->f88.y += (NuRandFloat() - 0.5) * g_unk0095e23c.y;
+    data->f88.z += (NuRandFloat() - 0.5) * g_unk0095e23c.z;
+  }
+
+  if (data->f94 != 0.0f) {
+    NuVecNorm((nuvec_s *)&data->f88, (nuvec_s *)&data->f88);
+  }
+
+  if (data->fa8 != 0.0f) {
+    if (data->fa8 == 1.0f) {
+      data->f98 = data->f2cc;
+      data->fa4 = data->f2d8;
+      data->fa8 = 0.999f;
+    }
+
+    if (data->f98.x == 0.0f && data->f98.y == 0.0f && data->f98.z == 0.0f) {
+      data->f2cc = data->f88;
+    } else {
+      NuVecLerp((nuvec_s *)&data->f2cc, (nuvec_s *)&data->f98,
+                (nuvec_s *)&data->f88, data->fa8);
+    }
+    NuVecNorm((nuvec_s *)&data->f2cc, (nuvec_s *)&data->f2cc);
+    data->f2d8 = data->fa4 * data->fa8 + (1.0f - data->fa8) * data->f94;
+    data->fa8 = 0.0f > data->fa8 - g_unk00a37484 * g_unk0095e238
+                    ? 0.0f
+                    : data->fa8 - g_unk00a37484 * g_unk0095e238;
+  } else {
+    data->f2cc = data->f88;
+    data->f2d8 = data->f94;
+  }
+}
+
 // STUB: LEGOBATMAN 0x0058dce0
 void FUN_0058dce0(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f,
                   i32 g) {
@@ -2237,7 +2472,7 @@ void FUN_0058dce0(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f,
     FUN_0058cc00(a, p, c, 0, 0, e, 0, g);
   }
   FUN_0058c560((char *)p, (nuvec_s *)c, (numtx_s *)d, f);
-  FUN_0058dad0();
+  FUN_0058dad0(p);
   NuTimeBarSlotEnd(0, 6);
 }
 
@@ -2652,7 +2887,100 @@ struct Unk0058f090 {
 Unk0058f070 *Unk0058f070Make() { return new Unk0058f070; }
 Unk0058f090 *Unk0058f090Make() { return new Unk0058f090; }
 
-i32 edrtlBurnoutLoadSet(char *, BURN_SET *);
+extern "C" void EdFileSetMedia(i32 media);
+extern "C" i32 EdFileOpen(char *filepath, i32 mode);
+extern "C" void EdFileSetReadWrongEndianess(i32 value);
+extern "C" i32 EdFileReadInt(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" i32 EdFileClose(void);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+
+// from saga-pc gameapi/rtl.cpp (edrtlBurnoutLoadSet)
+// FUNCTION: LEGOBATMAN 0x0058ed80
+i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set) {
+  i32 i;
+  i32 max_version;
+  i32 version;
+  i32 count;
+  i32 slot;
+  max_version = 5;
+  if (!set) {
+    return 0;
+  }
+  EdFileSetMedia(1);
+  if (EdFileOpen(filename, 0)) {
+    EdFileSetReadWrongEndianess(1);
+    version = EdFileReadInt();
+    if (version > max_version) {
+      EdFileSetReadWrongEndianess(0);
+      EdFileClose();
+      return 0;
+    }
+    count = EdFileReadInt();
+    set->parameters.threshold = EdFileReadFloat();
+    set->parameters.intensity = EdFileReadFloat();
+    set->parameters.dispersion = EdFileReadFloat();
+    if (version >= 2) {
+      set->normal_rate = EdFileReadFloat();
+      set->overshoot_rate = EdFileReadFloat();
+      set->overshoot_cutin = EdFileReadFloat();
+      set->overshoot_amount = EdFileReadFloat();
+      if (version == 2) {
+        set->overshoot_amount = set->overshoot_amount - 1.0;
+      }
+      set->overbright_cap = EdFileReadFloat();
+      set->overdark_cap = EdFileReadFloat();
+    } else {
+      set->normal_rate = 1.0f;
+      set->overshoot_rate = 4.0f;
+      set->overshoot_cutin = 0.2f;
+      set->overshoot_amount = 0.5f;
+      set->overbright_cap = 1.9f;
+      set->overdark_cap = 0.0f;
+    }
+    if (set->active_count + count > 32) {
+      count = 32 - set->active_count;
+    }
+    slot = 0;
+    for (i = 0; i < count; ++i) {
+      while (set->burnouts[slot].active && slot < 32) {
+        ++slot;
+      }
+      if (slot < 32) {
+        set->burnouts[slot].active = 1;
+        EdFileReadNuVec((nuvec_s *)&set->burnouts[slot].position);
+        set->burnouts[slot].threshold = EdFileReadFloat();
+        set->burnouts[slot].intensity = EdFileReadFloat();
+        set->burnouts[slot].flare = EdFileReadFloat();
+        set->burnouts[slot].radius = EdFileReadFloat();
+        set->burnouts[slot].falloff = EdFileReadFloat();
+        set->active_count = set->active_count + 1;
+      }
+    }
+    if (version >= 5) {
+      set->parameters.start_angle = EdFileReadFloat();
+      set->parameters.min_intensity = EdFileReadFloat();
+      set->parameters.end_angle = EdFileReadFloat();
+      set->parameters.max_intensity = EdFileReadFloat();
+      set->parameters.fragment_glow = EdFileReadFloat();
+      set->parameters.source_available = EdFileReadInt();
+      set->parameters.source_direction_x = EdFileReadFloat();
+      set->parameters.source_direction_y = EdFileReadFloat();
+      set->parameters.source_direction_z = EdFileReadFloat();
+      set->parameters.source_inner_radius = EdFileReadFloat();
+      set->parameters.source_inner_intensity = EdFileReadFloat();
+      set->parameters.source_outer_radius = EdFileReadFloat();
+      set->parameters.source_outer_intensity = EdFileReadFloat();
+      set->parameters.source_falloff_power = EdFileReadFloat();
+    }
+    EdFileSetReadWrongEndianess(0);
+    EdFileClose();
+    set->snap_next = 1;
+    set->selected_index = -1;
+    return 1;
+  }
+  return 0;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp

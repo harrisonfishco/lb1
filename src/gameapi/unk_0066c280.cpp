@@ -47,7 +47,8 @@ typedef struct TELEPORT_s {
   u8 visible : 1; // 0xb0
   u8 enabled : 1; // 0xb0 bit 1
   u8 active : 1;  // 0xb0 bit 2, occupied
-  u8 padb1[0xc0 - 0xb1];
+  u8 padb1[0xb4 - 0xb1];
+  nuhspecial_s special_b4; // 0xb4
   nuhspecial_s special_c0; // 0xc0
   nuhspecial_s special_cc; // 0xcc
   nuhspecial_s special_d8; // 0xd8
@@ -296,6 +297,70 @@ void FUN_0066ca00(WORLDINFO_s *world) {
 
 extern WORLDINFO_s *WORLD;
 
+extern i32 NuSpecialExistsFn(void *sp);
+int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+// GLOBAL: LEGOBATMAN 0x00ad2614
+extern i32 g_unk00ad2614;
+
+struct TpFindObj {
+  u8 pad0[0xac];
+  f32 radius; // 0xac
+  u8 padb0[0x19c - 0xb0];
+  nuvec_s pos; // 0x19c
+};
+
+// FUNCTION: LEGOBATMAN 0x0066cc20
+TELEPORT *FUN_0066cc20(TpFindObj *object, f32 range, TELEPORT *only) {
+  TELEPORT *t = WORLD->teleports;
+  if (t == NULL) {
+    return NULL;
+  }
+  TELEPORT *best = NULL;
+  f32 radius_sq = object->radius * 2.0f;
+  radius_sq *= radius_sq;
+  f32 best_dist = 100000000.0f;
+  for (i32 i = 0; i < WORLD->teleport_count; i++, t++) {
+    if (only != NULL) {
+      t = only;
+      i = WORLD->teleport_count;
+    }
+    if (t->active || !t->enabled) {
+      continue;
+    }
+    if (NuSpecialExistsFn(&t->special_b4)) {
+      nuinstanim_s *anim = NuSpecialGetInstAnim(&t->special_b4);
+      if (anim != NULL) {
+        if ((anim->flags50 & 1) || anim->ltime == 1.0f) {
+          continue;
+        }
+      } else if (NuSpecialGetVisibilityFn(&t->special_b4)) {
+        continue;
+      }
+    }
+    i32 range_flag = t->sae & 2;
+    f32 dist = NuVecDistSqr(&object->pos, &t->v40, 0);
+    if ((range != 0.0f ? dist < range : dist < (f64)(0.35f * 0.35f)) &&
+        (best == NULL || dist < best_dist)) {
+      best_dist = dist;
+      best = t;
+      g_unk00ad2614 = 0;
+    }
+    if (t->sae & 1) {
+      continue;
+    }
+    dist = NuVecDistSqr(&object->pos, &t->v64, 0);
+    if (((range != 0.0f && dist < range) ||
+         (range_flag ? dist < (f64)(0.35f * 0.35f) : dist < radius_sq)) &&
+        (best == NULL || dist < best_dist)) {
+      best_dist = dist;
+      best = t;
+      g_unk00ad2614 = 1;
+    }
+  }
+  return best;
+}
+
 struct TeleportE8 {
   char pad0[0xe8];
   i32 f_e8;
@@ -342,6 +407,33 @@ static void FUN_0066ce30(Obj0066ce30 *o, i32 *a, i32 *b) {
       *b = 2;
     }
   }
+}
+
+struct CHARACTERMODEL_s;
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
+f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// GLOBAL: LEGOBATMAN 0x00851400
+extern const f32 g_unk00851400;
+
+// FUNCTION: LEGOBATMAN 0x0066cec0
+static void FUN_0066cec0(char *o, i32 to, i32 from) {
+  if ((*(i32 ***)(o + 0x50))[3][*(i16 *)(o + 0x9d0)] != 0) {
+    f32 speed =
+        AnimSpeedZ(*(CHARACTERMODEL_s **)(o + 0x50), *(i16 *)(o + 0x9d0));
+    if (speed != 0.0f) {
+      *(f32 *)(o + 0x998) =
+          NuVecXZDist((nuvec_s *)(*(char **)(o + 0x9bc) + to * 12 + 0x40),
+                      (nuvec_s *)(*(char **)(o + 0x9bc) + from * 12 + 0x40),
+                      0) /
+          NuFabs(speed);
+      return;
+    }
+  }
+  if (*(u8 *)(*(char **)(o + 0x9bc) + 0xae) & 4)
+    *(f32 *)(o + 0x998) = g_unk00851400;
+  else
+    *(f32 *)(o + 0x998) = 1.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0066cf70
@@ -436,8 +528,6 @@ struct Unk0062c540Obj;
 struct Unk0062c540Target;
 // GLOBAL: LEGOBATMAN 0x009604a4
 extern i32 g_unk009604a4;
-// GLOBAL: LEGOBATMAN 0x00ad2614
-extern i32 g_unk00ad2614;
 // GLOBAL: LEGOBATMAN 0x00960dc0
 extern i32 g_unk00960dc0;
 // GLOBAL: LEGOBATMAN 0x00960dc4
@@ -468,28 +558,6 @@ char *FUN_0066cc20(char *o, f32 d, void *t);
 extern nuvec_s g_unkab056c;
 
 #define O66D(T, off) (*(T *)(o + (off)))
-
-struct CHARACTERMODEL_s;
-f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
-f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
-// Stand-in for 0x0066cec0: gives FUN_0066d190 its register convention.
-static void FUN_0066cec0(char *o, i32 to, i32 from) {
-  if (O66D(i32 ***, 0x50)[3][O66D(i16, 0x9d0)] != 0) {
-    f32 speed = AnimSpeedZ(O66D(CHARACTERMODEL_s *, 0x50), O66D(i16, 0x9d0));
-    if (speed != 0.0f) {
-      char *t = O66D(char *, 0x9bc);
-      O66D(f32, 0x998) = NuVecXZDist((nuvec_s *)(t + from * 12 + 0x40),
-                                     (nuvec_s *)(t + to * 12 + 0x40), 0) /
-                         NuFabs(speed);
-      return;
-    }
-  }
-  if (*(u8 *)(O66D(char *, 0x9bc) + 0xae) & 4)
-    O66D(f32, 0x998) = 3.0f;
-  else
-    O66D(f32, 0x998) = 1.0f;
-}
 
 // STUB: LEGOBATMAN 0x0066d190
 void FUN_0066d190(char *o, i32 arg2) {

@@ -574,6 +574,39 @@ void FUN_0071b8c0(i32 *pos, f32 *uv, i32 count, u32 colour, void *material) {
   FUN_006ef210();
 }
 
+// FUNCTION: LEGOBATMAN 0x0071b990
+void FUN_0071b990(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
+                  u32 *colours, void *material) {
+  f64 k = 0.0625;
+  f32 fx = (f32)(x * k);
+  f32 fy = (f32)(y * k);
+  f32 fw = (f32)(w * k);
+  f32 fh = (f32)(h * k);
+  PrimVtx_s *o;
+  FUN_006f5b20(13, 7, material);
+  FUN_006fda90(colours[0]);
+  o = g_unk029dcd34->vertex_ptr;
+  o->u = u0;
+  o->v = v0;
+  NuPrim2DAddXYZ(fx, fy, 0.0f);
+  FUN_006fda90(colours[1]);
+  o = g_unk029dcd34->vertex_ptr;
+  o->u = u1;
+  o->v = v0;
+  NuPrim2DAddXYZ(fx + fw, fy, 0.0f);
+  FUN_006fda90(colours[2]);
+  o = g_unk029dcd34->vertex_ptr;
+  o->u = u0;
+  o->v = v1;
+  NuPrim2DAddXYZ(fx, fy + fh, 0.0f);
+  FUN_006fda90(colours[3]);
+  o = g_unk029dcd34->vertex_ptr;
+  o->u = u1;
+  o->v = v1;
+  NuPrim2DAddXYZ(fx + fw, fy + fh, 0.0f);
+  FUN_006ef210();
+}
+
 #define SET_COLOUR_INLINE(col)                                                 \
   if (g_unk029dcc13) {                                                         \
     *(u32 *)&g_unk029dcd34->vertex_ptr->c =                                    \
@@ -634,6 +667,45 @@ void NuRndrSphereMtx(void *matrix, u32 colour, i32 segments, void *material) {
     FUN_006ef240();
     theta += step;
   }
+}
+
+#define BOX_VTX(px, py_, pz_)                                                  \
+  FUN_006fda90(packed);                                                        \
+  {                                                                            \
+    f32 py = (py_);                                                            \
+    f32 pz = (pz_);                                                            \
+    g_unk029dcd34->vertex_ptr->x = (px);                                       \
+    g_unk029dcd34->vertex_ptr->y = py;                                         \
+    g_unk029dcd34->vertex_ptr->z = pz;                                         \
+    g_unk029dcd34->vertex_ptr++;                                               \
+    g_unk029dcd38++;                                                           \
+  }
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0071bef0
+void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
+                       u32 colour) {
+  u32 packed = colour;
+  FUN_006f5cc0(15, 5, 0, matrix);
+  BOX_VTX(minimum->x, minimum->y, minimum->z)
+  BOX_VTX(minimum->x, maximum->y, minimum->z)
+  BOX_VTX(maximum->x, maximum->y, minimum->z)
+  BOX_VTX(maximum->x, minimum->y, minimum->z)
+  BOX_VTX(minimum->x, minimum->y, minimum->z)
+  BOX_VTX(minimum->x, minimum->y, maximum->z)
+  BOX_VTX(minimum->x, maximum->y, maximum->z)
+  BOX_VTX(maximum->x, maximum->y, maximum->z)
+  BOX_VTX(maximum->x, minimum->y, maximum->z)
+  BOX_VTX(minimum->x, minimum->y, maximum->z)
+  FUN_006ef240();
+  FUN_006f5cc0(14, 5, 0, matrix);
+  BOX_VTX(minimum->x, maximum->y, minimum->z)
+  BOX_VTX(minimum->x, maximum->y, maximum->z)
+  BOX_VTX(maximum->x, maximum->y, minimum->z)
+  BOX_VTX(maximum->x, maximum->y, maximum->z)
+  BOX_VTX(maximum->x, minimum->y, minimum->z)
+  BOX_VTX(maximum->x, minimum->y, maximum->z)
+  FUN_006ef240();
 }
 
 struct __declspec(align(16)) BoxCorner {
@@ -1068,6 +1140,43 @@ void NuRndrSphereEx(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale,
                       centre->z + lower_radius * FUN_006fd120(angle), colour);
     }
   }
+}
+
+// Same layout as RndrVtx3d_s, without its char array (which would add a
+// security cookie).
+struct Unk71dce0Vtx {
+  f32 x, y, z;
+  u32 pad0[3];
+  u32 colour;
+  f32 u, v;
+};
+
+// FUNCTION: LEGOBATMAN 0x0071dce0
+void FUN_0071dce0(f32 x, f32 y, f32 z, f32 size) {
+  Unk71dce0Vtx line[2];
+  line[0].colour = 0xffffffff;
+  line[1].colour = 0xffffffff;
+  line[0].x = x - size;
+  line[0].y = y;
+  line[0].z = z;
+  line[1].x = x + size;
+  line[1].y = y;
+  line[1].z = z;
+  NuRndrLine3d((RndrVtx3d_s *)line, 0, 0);
+  line[0].x = x;
+  line[0].y = y - size;
+  line[0].z = z;
+  line[1].x = x;
+  line[1].y = y + size;
+  line[1].z = z;
+  NuRndrLine3d((RndrVtx3d_s *)line, 0, 0);
+  line[0].x = x;
+  line[0].y = y;
+  line[0].z = z - size;
+  line[1].x = x;
+  line[1].y = y;
+  line[1].z = z + size;
+  NuRndrLine3d((RndrVtx3d_s *)line, 0, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x0071ddc0

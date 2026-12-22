@@ -5,6 +5,7 @@
 #include "../../nu2api/nucore/nustring.h"
 #include <float.h>
 #include <stddef.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "../../nu2api/nufile/nufpar.h"
@@ -91,6 +92,8 @@ void NuMemCpy(unsigned char *dst, unsigned char *src, int n);
 // Lone `ret`s in the shipped build (debug reports compiled out). Static and
 // empty: calls vanish until one passes a pointer (xConst), then stay.
 static void AIDebugUnk006a10a0(...) {}
+static void AIDebugUnk006a10b0(...) {}
+static void AIDebugUnk006a10c0(...) {}
 
 static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
   void *ret = 0;
@@ -142,6 +145,8 @@ extern VARIPTR *load_buff;
 extern VARIPTR *load_endbuff;
 // GLOBAL: LEGOBATMAN 0x00ad44f8
 extern AISCRIPT *load_aiscript;
+// GLOBAL: LEGOBATMAN 0x00ad450c
+extern NULISTHDR *load_conditionshdr;
 
 typedef i32 nurdpgetvarfn(char *expr, f32 *float_out, i32 *int_out);
 f32 NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn);
@@ -187,6 +192,8 @@ struct Unk6a1c90Script {
   i32 f8;
 };
 extern Unk6a1c90Cur *g_unk00ad44fc;
+// GLOBAL: LEGOBATMAN 0x00ad4524
+extern i32 g_unk00ad4524;
 void FUN_006a10a0(i32 a, char *b, i32 c);
 void FUN_006a10b0(i32 a, char *b, i32 c);
 
@@ -216,11 +223,229 @@ static void FUN_006a1c90(Unk6a1c90Cond *cond, Unk6a1c90Parser *parser) {
   }
 }
 
-// Keeps FUN_006a1c90 alive and static until its caller (0x006a1d90) is in this
+struct AIConditionEntryView {
+  char *name;
+  u8 pad4[8];
+};
+// GLOBAL: LEGOBATMAN 0x00ad4500
+extern AIConditionEntryView *ai_script_conditions;
+// GLOBAL: LEGOBATMAN 0x0099dd28
+extern AIConditionEntryView ai_builtin_conditions[];
+
+// Stand-in for 0x006a1830 (lives in aistate_unk.cpp): gives FUN_006a1d90 its
+// register convention.
+static AIConditionEntryView *AIConditionFind(char *name) {
+  AIConditionEntryView *c;
+
+  c = ai_script_conditions;
+  if (c != NULL && c->name != NULL) {
+    do {
+      if (NuStrICmp(name, c->name) == 0)
+        return c;
+      c++;
+    } while (c->name != NULL);
+  }
+  for (c = ai_builtin_conditions; c->name != NULL; c++) {
+    if (NuStrICmp(name, c->name) == 0)
+      return c;
+  }
+  return NULL;
+}
+
+struct AIParseCondition {
+  NULISTLNK list_node;
+  f32 value;                        // 0x08
+  u8 comparison;                    // 0x0c
+  i8 param_index;                   // 0x0d
+  u16 flags;                        // 0x0e
+  char *expression;                 // 0x10
+  char *argument;                   // 0x14
+  i32 initialized_argument;         // 0x18
+  AIConditionEntryView *definition; // 0x1c
+  u8 pad20[8];
+  void *parameter_condition; // 0x28
+};
+
+// FUNCTION: LEGOBATMAN 0x006a1d90
+static void FUN_006a1d90(NUFPAR *parser_, i32 *complex_idx) {
+  Unk6a1c90Parser *parser = (Unk6a1c90Parser *)parser_;
+  AIConditionEntryView *definition;
+  AIParseCondition *cond;
+  char *param;
+  i32 i;
+
+  NuFParGetWord(parser_);
+
+  definition = AIConditionFind(parser->word_buf);
+  if (definition != NULL) {
+    cond = (AIParseCondition *)AIScriptBufferAlloc(load_buff, load_endbuff,
+                                                   sizeof(AIParseCondition));
+    if (cond == NULL) {
+      return;
+    }
+
+    memset(cond, 0, sizeof(AIParseCondition));
+
+    NuListAppendUnk006d40f0(load_conditionshdr, &cond->list_node);
+
+    cond->definition = definition;
+
+    NuFParGetWord(parser_);
+
+    if (NuStrICmp(parser->word_buf, "=") == 0 ||
+        NuStrICmp(parser->word_buf, "==") == 0) {
+      cond->comparison = 0;
+    } else if (NuStrICmp(parser->word_buf, "<") == 0) {
+      cond->comparison = 1;
+    } else if (NuStrICmp(parser->word_buf, ">") == 0) {
+      cond->comparison = 2;
+    } else if (NuStrICmp(parser->word_buf, "<=") == 0) {
+      cond->comparison = 3;
+    } else if (NuStrICmp(parser->word_buf, ">=") == 0) {
+      cond->comparison = 4;
+    } else if (NuStrICmp(parser->word_buf, "!=") == 0) {
+      cond->comparison = 5;
+    } else {
+      cond->argument =
+          AIScriptCopyString(parser->word_buf, load_buff, load_endbuff);
+
+      NuFParGetWord(parser_);
+
+      if (NuStrICmp(parser->word_buf, "=") == 0 ||
+          NuStrICmp(parser->word_buf, "==") == 0) {
+        cond->comparison = 0;
+      } else if (NuStrICmp(parser->word_buf, "<") == 0) {
+        cond->comparison = 1;
+      } else if (NuStrICmp(parser->word_buf, ">") == 0) {
+        cond->comparison = 2;
+      } else if (NuStrICmp(parser->word_buf, "<=") == 0) {
+        cond->comparison = 3;
+      } else if (NuStrICmp(parser->word_buf, ">=") == 0) {
+        cond->comparison = 4;
+      } else if (NuStrICmp(parser->word_buf, "!=") == 0) {
+        cond->comparison = 5;
+      }
+    }
+
+    NuFParGetWord(parser_);
+
+    if (cond->parameter_condition == NULL) {
+      param = NuStrIStr(parser->word_buf, "param");
+      if (param != NULL) {
+        cond->param_index = NuAToI(param);
+
+        if (cond->param_index >= 0 && cond->param_index < 4) {
+          cond->flags |= 4;
+        }
+      } else {
+        for (i = 0; i < 4; i++) {
+          char *param_name = load_aiscript->params[i].name;
+
+          if (param_name != NULL &&
+              NuStrICmp(param_name, parser->word_buf) == 0) {
+            cond->param_index = i;
+            cond->flags |= 4;
+            break;
+          }
+        }
+      }
+
+      if (!(cond->flags & 4)) {
+        for (i = 0; i < aiscript_const_curr; i++) {
+          char *const_name = aiscript_const[i].name;
+
+          if (const_name != NULL &&
+              NuStrICmp(const_name, parser->word_buf) == 0) {
+            cond->value = aiscript_const[i].default_val;
+            break;
+          }
+        }
+
+        if (i == aiscript_const_curr) {
+          cond->value = AiParseExpression(parser->word_buf);
+
+          if (g_unk00ad4530 != 0) {
+            cond->flags |= 8;
+            VARIPTR *buf = load_buff;
+            cond->param_index = (*complex_idx)++;
+            cond->expression =
+                AIScriptCopyString(parser->word_buf, buf, load_endbuff);
+          }
+        }
+      }
+    }
+
+    FUN_006a1c90((Unk6a1c90Cond *)cond, parser);
+  } else if (g_unk00ad4524 == 1) {
+    AIDebugUnk006a10c0(parser->word_buf, load_aiscript->name,
+                       g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"?");
+  } else {
+    AIDebugUnk006a10a0(parser->word_buf, load_aiscript->name,
+                       g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"?");
+  }
+}
+
+// Keeps FUN_006a1d90 alive and static until its caller (0x006b2aa0) is in this
 // file.
-void Unk_InlineUser_006a1c90(Unk6a1c90Cond **conds, Unk6a1c90Parser *parser) {
-  FUN_006a1c90(conds[0], parser);
-  FUN_006a1c90(conds[1], parser);
+void Unk_InlineUser_006a1d90(NUFPAR **parsers, i32 *complex_idx) {
+  FUN_006a1d90(parsers[0], complex_idx);
+  FUN_006a1d90(parsers[1], complex_idx);
+}
+
+i32 NuFilePakGetItem(void *pak, char *name);
+i32 NuFilePakGetItemInfo(void *pak, i32 item, void **addr, i32 *size);
+i32 NuMemFileOpen(void *buf, i32 size, i32 mode);
+NUFPAR *NuFParOpen(i32 file);
+NUFPAR *NuFParCreate(char *filename);
+
+// GLOBAL: LEGOBATMAN 0x00ad68dc
+extern i32 g_unk00ad68dc;
+
+// STUB: LEGOBATMAN 0x006a21a0
+static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path) {
+  char script_name[64];
+  char filepath[128];
+  char *extension;
+  i32 item;
+  i32 size;
+  void *data;
+  i32 file;
+  NuStrCpy(script_name, filename);
+  extension = NuStrIStr(script_name, ".scp");
+  if (extension != NULL) {
+    *extension = '\0';
+    sprintf(filepath, "%s\\%s", path, filename);
+    if (pak != NULL) {
+      item = NuFilePakGetItem(pak, filename);
+      if (item != 0) {
+        NuFilePakGetItemInfo(pak, item, &data, &size);
+        file = NuMemFileOpen(data, size, 0);
+        if (file != 0) {
+          return NuFParOpen(file);
+        }
+        AIDebugUnk006a10c0(filename);
+      } else if (g_unk00ad4524 == 1) {
+        AIDebugUnk006a10c0(filename);
+      } else {
+        AIDebugUnk006a10a0(filename);
+      }
+      if (g_unk00ad68dc != 0) {
+        if (g_unk00ad4524 == 1) {
+          AIDebugUnk006a10b0(filename);
+        } else {
+          AIDebugUnk006a10a0(filename);
+        }
+      }
+    }
+    return NuFParCreate(filepath);
+  }
+  return NULL;
+}
+
+// Keeps AIScriptOpenParser alive and static until its caller (0x006b3020) is in
+// this file.
+NUFPAR *Unk_InlineUser_006a21a0(void *pak, char *filename, char *path) {
+  return AIScriptOpenParser(pak, filename, path);
 }
 
 // keyword "PARAM" in table 0x0099dce0
@@ -371,8 +596,43 @@ struct AICondBDView {
   void *next_state;      // 0x24
 };
 AISTATE *AIStateFind(char *name, AISCRIPT *script);
-void FUN_006a28d0(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
-                  VARIPTR *buf_end);
+struct AIActionCopyView {
+  NULISTLNK list_node;
+  char **params;    // 0x08
+  i32 param_count;  // 0x0c
+  void *definition; // 0x10
+};
+
+// FUNCTION: LEGOBATMAN 0x006a28d0
+static void FUN_006a28d0(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
+                         VARIPTR *buf_end) {
+  AIActionCopyView *src_action;
+  i32 i;
+
+  src_action = (AIActionCopyView *)NuListGetHead(src);
+  while (src_action != NULL) {
+    AIActionCopyView *dst_action;
+
+    dst_action = (AIActionCopyView *)AIScriptBufferAlloc(
+        buf, buf_end, sizeof(AIActionCopyView));
+    if (dst_action != NULL) {
+      dst_action->params = (char **)AIScriptBufferAlloc(
+          buf, buf_end, src_action->param_count * sizeof(char *));
+      dst_action->param_count = src_action->param_count;
+
+      for (i = 0; i < dst_action->param_count; i++) {
+        dst_action->params[i] =
+            AIScriptCopyString(src_action->params[i], buf, buf_end);
+      }
+
+      dst_action->definition = src_action->definition;
+
+      NuListAppendUnk006d40f0(dst, &dst_action->list_node);
+    }
+
+    src_action = (AIActionCopyView *)NuListGetNext(src, &src_action->list_node);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006a2a60
 static AISTATE *FUN_006a2a60(VARIPTR *buffer_in, AISTATE *source_state,
@@ -501,6 +761,188 @@ i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
+extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
+
+struct AIInitCondition;
+struct AIInitConditionDef {
+  u8 pad0[8];
+  void *(*init_fn)(AISYS_s *sys, void *argument, AISCRIPT *script);
+};
+struct AIInitCondition {
+  NULISTLNK list_node;
+  u8 pad8[0xc];
+  void *argument;                 // 0x14
+  void *initialized_argument;     // 0x18
+  AIInitConditionDef *definition; // 0x1c
+  u8 pad20[8];
+  AIInitCondition *parameter_condition; // 0x28
+};
+
+// FUNCTION: LEGOBATMAN 0x006a2ee0
+static void AIScriptFindRefScripts(AISYS_s *sys, AISCRIPT *script) {
+  AIREFSCRIPT *ref;
+  AIREFSCRIPT *next;
+  AIInitCondition *condition;
+  AISTATE *state;
+
+  if (sys == NULL || !script) {
+    return;
+  }
+
+  for (ref = (AIREFSCRIPT *)NuListGetHead(&script->ref_scripts); ref != NULL;
+       ref = next) {
+    next = (AIREFSCRIPT *)NuListGetNext(&script->ref_scripts, &ref->list_node);
+
+    if (!(*((u8 *)sys + 0x1692) & 4) || ref->script == NULL) {
+      ref->script = AIScriptFind(sys, ref->name, 1, ref->check_level_scripts,
+                                 ref->check_global_scripts);
+    }
+
+    if (ref->script != NULL && ref->script != script) {
+      ref->return_state = AIStateFind(ref->return_state_name, script);
+      if (ref->return_state == NULL && ref->return_state_name != NULL) {
+        if (g_unk00ad4524 == 1) {
+          AIDebugUnk006a10b0(ref->return_state_name, script->name);
+        } else {
+          AIDebugUnk006a10a0(ref->return_state_name, script->name);
+        }
+      }
+
+      condition = (AIInitCondition *)NuListGetHead(&ref->conditions);
+      while (condition != NULL) {
+        if (condition->definition->init_fn != NULL) {
+          condition->initialized_argument = (*condition->definition->init_fn)(
+              sys, condition->argument, script);
+        }
+        condition = (AIInitCondition *)NuListGetNext(&ref->conditions,
+                                                     &condition->list_node);
+      }
+    } else {
+      NuListRemove(&script->ref_scripts, &ref->list_node);
+    }
+  }
+
+  state = (AISTATE *)NuListGetHead(&script->states);
+  while (state != NULL) {
+    ref = (AIREFSCRIPT *)NuListGetHead(&state->ref_scripts);
+    while (ref != NULL) {
+      next = (AIREFSCRIPT *)NuListGetNext(&state->ref_scripts, &ref->list_node);
+
+      if (!(*((u8 *)sys + 0x1692) & 4) || ref->script == NULL) {
+        ref->script = AIScriptFind(sys, ref->name, 1, ref->check_level_scripts,
+                                   ref->check_global_scripts);
+      }
+
+      if (ref->script == NULL || ref->script == script) {
+        NuListRemove(&script->ref_scripts, &ref->list_node);
+      }
+
+      ref->return_state = AIStateFind(ref->return_state_name, script);
+      if (ref->return_state == NULL && ref->return_state_name != NULL) {
+        if (g_unk00ad4524 == 1) {
+          AIDebugUnk006a10b0(ref->return_state_name, script->name, state->name);
+        } else {
+          AIDebugUnk006a10a0(ref->return_state_name, script->name, state->name);
+        }
+      }
+
+      condition = (AIInitCondition *)NuListGetHead(&ref->conditions);
+      while (condition != NULL) {
+        if (condition->definition->init_fn != NULL) {
+          condition->initialized_argument = (*condition->definition->init_fn)(
+              sys, condition->argument, script);
+        }
+        condition = (AIInitCondition *)NuListGetNext(&ref->conditions,
+                                                     &condition->list_node);
+      }
+
+      ref = next;
+    }
+
+    state = (AISTATE *)NuListGetNext(&script->states, &state->list_node);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006a3140
+void AIScriptInitConditions(AISYS_s *sys) {
+  AISCRIPT *script;
+  AISTATE *state;
+  AIInitCondition *condition;
+  AIInitCondition *parameter_condition;
+
+  NuListGetHead(&global_aiscripts);
+
+  if (sys != NULL) {
+    script = (AISCRIPT *)NuListGetHead(&sys->scripts);
+
+    while (script != NULL) {
+      state = (AISTATE *)NuListGetHead(&script->states);
+
+      while (state != NULL) {
+        condition = (AIInitCondition *)NuListGetHead(&state->conditions);
+
+        while (condition != NULL) {
+          if (condition->definition->init_fn != NULL) {
+            condition->initialized_argument = (*condition->definition->init_fn)(
+                sys, condition->argument, script);
+          }
+
+          parameter_condition = condition->parameter_condition;
+          if (parameter_condition != NULL &&
+              parameter_condition->definition != NULL &&
+              parameter_condition->definition->init_fn != NULL) {
+            condition->parameter_condition->initialized_argument =
+                (*parameter_condition->definition->init_fn)(
+                    sys, parameter_condition->argument, script);
+          }
+
+          condition = (AIInitCondition *)NuListGetNext(&state->conditions,
+                                                       &condition->list_node);
+        }
+
+        state = (AISTATE *)NuListGetNext(&script->states, &state->list_node);
+      }
+
+      script->base_state = AIStateFind("Base", script);
+
+      AIScriptFindRefScripts(sys, script);
+
+      script = (AISCRIPT *)NuListGetNext(&sys->scripts, &script->list_node);
+    }
+  }
+
+  script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
+
+  while (script != NULL) {
+    state = (AISTATE *)NuListGetHead(&script->states);
+
+    while (state != NULL) {
+      condition = (AIInitCondition *)NuListGetHead(&state->conditions);
+
+      while (condition != NULL) {
+        if (condition->definition->init_fn != NULL) {
+          if (sys == NULL || !(*((u8 *)sys + 0x1692) & 4) ||
+              condition->initialized_argument == NULL) {
+            condition->initialized_argument = (*condition->definition->init_fn)(
+                sys, condition->argument, script);
+          }
+        }
+
+        condition = (AIInitCondition *)NuListGetNext(&state->conditions,
+                                                     &condition->list_node);
+      }
+
+      state = (AISTATE *)NuListGetNext(&script->states, &state->list_node);
+    }
+
+    script->base_state = AIStateFind("Base", script);
+
+    AIScriptFindRefScripts(sys, script);
+
+    script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006a3300
 void AIScriptForceParamReEval(AISCRIPTPROCESS *processor) {
   i32 index;
@@ -626,11 +1068,6 @@ i32 FindAnimIX(void *character_data, char *name);
 
 // from saga gameapi/ai/aisys/aisys.cpp
 AISTATE *AIStateFind(char *name, AISCRIPT *script);
-
-// GLOBAL: LEGOBATMAN 0x00ad4524
-extern i32 g_unk00ad4524;
-// Lone `ret`s in the shipped build (debug reports compiled out).
-void AIDebugUnk006a10b0(...);
 
 struct AIUnk6a3a20Inner {
   char pad0[0x7c];
@@ -1789,8 +2226,6 @@ typedef struct AIACTIONMACRO_s {
   NULISTHDR actions; // 0xc
 } AIACTIONMACRO;
 
-// GLOBAL: LEGOBATMAN 0x00ad450c
-extern NULISTHDR *load_conditionshdr;
 // GLOBAL: LEGOBATMAN 0x00ad4510
 extern NULISTHDR *load_actionshdr;
 // GLOBAL: LEGOBATMAN 0x00ad4514

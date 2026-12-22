@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 
 // FUNCTION: LEGOBATMAN 0x0065e670
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -26,7 +27,7 @@ i32 FUN_0065e6c0(char *p, i32 i) {
 }
 
 struct IndexEntryView {
-  i32 pad0;
+  char *name;
   i32 *idx;
 };
 extern i32 g_unk00967968;
@@ -49,7 +50,8 @@ void IndexEntriesInit(IndexEntryView *entries) {
 
 struct VtxSet0065e720 {
   i16 count;
-  char pad0[6];
+  i16 stride;
+  char *name;
   char *verts;
 };
 
@@ -57,6 +59,8 @@ struct SpecialObj0065e720 {
   VtxSet0065e720 *src;
   VtxSet0065e720 *dst;
   char special[12];
+  i16 index;
+  i16 pad16;
 };
 
 extern "C" int NuSpecialExistsFn(void *sp);
@@ -73,6 +77,148 @@ static void SpecialTransformVerts_0065e720(SpecialObj0065e720 *o) {
       }
     }
   }
+}
+
+union variptr_u;
+struct nugscn_s;
+struct nuhspecial_s;
+
+struct WORLDINFO_s {
+  char pad0[0x140];
+  nugscn_s *scene;
+  char pad144[0x481c - 0x144];
+  SpecialObj0065e720 *splines;
+  i32 spline_count;
+};
+
+extern "C" void EdFileSetMedia(i32 media);
+extern "C" i32 EdFileOpen(char *filepath, i32 mode);
+extern "C" i32 EdFileClose(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" i32 EdFileReadInt(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" char EdFileReadChar(void);
+void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
+extern "C" int NuSPrintf(char *buf, char *fmt, ...);
+extern "C" void *memset(void *dst, int c, unsigned int n);
+
+// GLOBAL: LEGOBATMAN 0x00967964
+extern char *g_unk00967964;
+
+// FUNCTION: LEGOBATMAN 0x0065e780
+i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
+                      variptr_u *buf_end) {
+  world->splines = 0;
+  world->spline_count = 0;
+  EdFileSetMedia(1);
+  if (EdFileOpen(path, 0)) {
+    i32 len = NuStrLen(g_unk00967964);
+    for (i32 c = 0; c < len; c++) {
+      if (g_unk00967964[c] != EdFileReadChar()) {
+        EdFileClose();
+        return 0;
+      }
+    }
+
+    i32 version = EdFileReadInt();
+    i32 count = EdFileReadInt();
+    EdFileReadInt();
+    EdFileReadInt();
+    world->splines = (SpecialObj0065e720 *)GameBufferAlloc(
+        buf, buf_end, count * sizeof(SpecialObj0065e720));
+
+    for (i32 i = 0; i < count; i++) {
+      EdFileReadChar();
+      i32 name_length = EdFileReadInt();
+      i32 points = EdFileReadInt();
+
+      world->splines[i].src = (VtxSet0065e720 *)GameBufferAlloc(
+          buf, buf_end, sizeof(VtxSet0065e720));
+      world->splines[i].src->name =
+          (char *)GameBufferAlloc(buf, buf_end, name_length);
+      world->splines[i].src->count = points;
+      world->splines[i].src->verts =
+          (char *)GameBufferAlloc(buf, buf_end, points * 12);
+      world->splines[i].src->stride = 12;
+
+      for (i32 j = 0; j < name_length; j++) {
+        world->splines[i].src->name[j] = EdFileReadChar();
+      }
+
+      if (version >= 2) {
+        char special_name[256] = "";
+        i32 n = EdFileReadShort();
+        for (i32 k = 0; k < n; k++) {
+          special_name[k] = EdFileReadChar();
+        }
+
+        i32 has_offset;
+        if (n != 0 && NuSpecialFind(world->scene,
+                                    (nuhspecial_s *)world->splines[i].special,
+                                    special_name, 0)) {
+          has_offset = 1;
+          world->splines[i].dst = (VtxSet0065e720 *)GameBufferAlloc(
+              buf, buf_end, sizeof(VtxSet0065e720));
+          world->splines[i].dst->name = (char *)GameBufferAlloc(
+              buf, buf_end, NuStrLen("_offset") + name_length);
+          NuSPrintf(world->splines[i].dst->name, "%s_offset",
+                    world->splines[i].src->name);
+          world->splines[i].dst->count = points;
+          world->splines[i].dst->verts =
+              (char *)GameBufferAlloc(buf, buf_end, points * 12);
+          world->splines[i].dst->stride = 12;
+        } else {
+          has_offset = 0;
+        }
+
+        NuSpecialGetDrawMtx(world->splines[i].special);
+        for (i32 p = 0; p < world->splines[i].src->count; p++) {
+          nuvec_s *v = has_offset
+                           ? &((nuvec_s *)world->splines[i].dst->verts)[p]
+                           : &((nuvec_s *)world->splines[i].src->verts)[p];
+          v->x = EdFileReadFloat();
+          v->y = EdFileReadFloat();
+          v->z = EdFileReadFloat();
+        }
+        if (has_offset) {
+          SpecialTransformVerts_0065e720(&world->splines[i]);
+        }
+      } else {
+        for (i32 p = 0; p < world->splines[i].src->count; p++) {
+          ((nuvec_s *)world->splines[i].src->verts)[p].x = EdFileReadFloat();
+          ((nuvec_s *)world->splines[i].src->verts)[p].y = EdFileReadFloat();
+          ((nuvec_s *)world->splines[i].src->verts)[p].z = EdFileReadFloat();
+        }
+      }
+
+      if (version >= 3) {
+        char type_length = EdFileReadChar();
+        char type_name[128];
+        memset(type_name, 0, sizeof(type_name));
+        world->splines[i].index = 0;
+        if (type_length > 0) {
+          EdFileRead(type_name, type_length);
+          for (i32 t = 0; g_unk00ad1fc8[t].name; t++) {
+            if (NuStrICmp(g_unk00ad1fc8[t].name, type_name) == 0) {
+              world->splines[i].index = *(i16 *)g_unk00ad1fc8[t].idx;
+              break;
+            }
+          }
+        }
+      } else {
+        world->splines[i].index = 0;
+      }
+
+      world->spline_count++;
+    }
+
+    EdFileClose();
+    return count;
+  }
+  world->splines = 0;
+  return 0;
 }
 
 extern "C" void *NuSpecialGetInstAnim(void *sp);

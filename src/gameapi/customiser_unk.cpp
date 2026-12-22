@@ -639,6 +639,8 @@ struct Mtl006111a0 {
   char pad60[0x10];
   f32 f70;
   i16 f74;
+  char pad76[0x9a - 0x76];
+  u8 f9a;
 };
 
 // GLOBAL: LEGOBATMAN 0x00acacf0
@@ -1418,6 +1420,139 @@ u64 Cheats_CheckFlags(u64 flags);
 void PartStop_Flickerer(void *);
 void FUN_005f7bb0(void *);
 void FUN_005f7d00(void *);
+
+struct ModelRef006125f0 {
+  i16 id;
+  i16 pad2;
+};
+struct Hier006125f0 {
+  char pad0[0xc];
+  Mtl006111a0 **materials;
+  i32 material_count;
+};
+struct Model006125f0 {
+  i32 pad0;
+  Hier006125f0 *hierarchy;
+  char pad8[0x6c - 8];
+};
+struct ApiChars006125f0 {
+  char pad0[0x18];
+  Model006125f0 *models;
+  i16 *tab;
+};
+struct Special006125f0 {
+  void *scene;
+  void *special;
+  void *instance;
+};
+struct Res006125f0 {
+  void *scene;
+  Special006125f0 special;
+  i32 original_tex;
+  i32 tex;
+  i32 pad18;
+  i32 material_index;
+  Model006125f0 *model;
+};
+extern "C" void *NuGScnRead(u32 *buf, u32 buf_end, char *path);
+
+// from saga-pc legoapi/customiser.cpp (Customiser_LoadAccessories)
+// STUB: LEGOBATMAN 0x006125f0
+void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
+  ModelRef006125f0 *models = (ModelRef006125f0 *)list;
+  Model006125f0 *model;
+  i32 id;
+  i32 side;
+  i32 cat;
+  char piece_name[0x80];
+  char path[0x80];
+  if (g_unk00acad34 == NULL) {
+    return;
+  }
+  if (mode == 2) {
+    Unk0060ff40((u32 *)buf, buf_end);
+    return;
+  }
+  id = models != NULL ? models->id : g_unk00acad34->id_a;
+  while (id != -1) {
+    if (id == g_unk00acad34->id_a) {
+      side = 0;
+    } else if (id == g_unk00acad34->id_b) {
+      side = 1;
+    } else {
+      goto next;
+    }
+    {
+      model = &((ApiChars006125f0 *)apicharsys)
+                   ->models[((ApiChars006125f0 *)apicharsys)->tab[id]];
+      Res006125f0 *res = (Res006125f0 *)&g_unk00aca988[side * 11];
+      for (cat = 0; cat < 11; cat++, res++) {
+        memset(res, 0, sizeof(*res));
+        Cust006111a0 *c = (Cust006111a0 *)g_unk00acad34;
+        if (c->cats[cat]->name == NULL || c->counts[cat] <= 0) {
+          continue;
+        }
+        res->model = model;
+        u16 piece = ((u16 *)Unk_0060ff90(side, 0))[cat];
+        NuStrCpy(piece_name,
+                 ((Cust006111a0 *)g_unk00acad34)->sets[cat][piece].name);
+        NuStrCpy(path, "chars\\weirdo\\");
+        NuStrCat(path, ((Cust006111a0 *)g_unk00acad34)->cats[cat]->name);
+        NuStrCat(path, "\\");
+        NuStrCat(path, piece_name);
+        if (((Cust006111a0 *)g_unk00acad34)->cats[cat]->uses_special != 0) {
+          NuStrCat(path, ".gsc");
+          if (mode == 3) {
+            res->scene = (void *)Customiser_Lookup_00610ce0(id, cat);
+          } else {
+            res->scene = NuGScnRead((u32 *)buf, buf_end, path);
+          }
+          if (res->scene != NULL) {
+            NuSpecialFind(res->scene, (i32 *)&res->special, piece_name, 1);
+          }
+        } else if (((Cust006111a0 *)g_unk00acad34)->cats[cat]->material_tag !=
+                   -1) {
+          NuStrCat(path, ".pnt");
+          if (mode == 3) {
+            res->tex = Customiser_Lookup_00610d60(id, cat);
+          } else {
+            res->tex =
+                FUN_006e6060(path, (variptr_u *)buf, *(variptr_u *)&buf_end);
+          }
+          if (res->tex != 0) {
+            for (i32 i = 0; i < model->hierarchy->material_count; i++) {
+              if (model->hierarchy->materials[i]->f9a ==
+                  ((Cust006111a0 *)g_unk00acad34)->cats[cat]->material_tag) {
+                res->material_index = i;
+                if (mode != 0) {
+                  res->original_tex =
+                      ((Chars006115a0 *)g_unk00acad34)->v[side * 11 + cat];
+                } else {
+                  res->original_tex = model->hierarchy->materials[i]->f74;
+                }
+                model->hierarchy->materials[i]->f74 = (i16)res->tex;
+                NuMtlUpdate(model->hierarchy->materials[i]);
+              }
+            }
+          }
+        }
+      }
+    }
+  next:
+    if (models != NULL) {
+      models++;
+      id = models->id;
+    } else {
+      if (id != g_unk00acad34->id_a) {
+        break;
+      }
+      id = g_unk00acad34->id_b;
+    }
+  }
+  if (mode != 3) {
+    g_unk00acacf4 |= 1;
+  }
+}
 
 // STUB: LEGOBATMAN 0x00612960
 void FUN_00612960(Obj00612960 *o, i32 a, i32 b, f32 off) {

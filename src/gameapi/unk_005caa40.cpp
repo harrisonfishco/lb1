@@ -177,6 +177,104 @@ GameObject_s *Unk_InlineUser_005cabd0(GIZBUILDIT *buildit) {
   return BuildItFindActiveBuilder(buildit);
 }
 
+extern "C" {
+f32 NuVecDot(nuvec_s *a, nuvec_s *b);
+void NuMtxGetXAxis(NUMTX *m, nuvec_s *axis);
+void NuMtxGetYAxis(NUMTX *m, nuvec_s *axis);
+void NuMtxGetZAxis(NUMTX *m, nuvec_s *axis);
+void NuVecRotateY(nuvec_s *out, nuvec_s *v, i32 angle);
+f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *delta);
+NUMTX *NuSpecialGetDrawMtx(void *special);
+void NuSpecialSetDrawMtx(void *special, NUMTX *mtx);
+}
+// GLOBAL: LEGOBATMAN 0x00abe208
+extern i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position,
+                                        nuvec_s *result, u16 *angle);
+
+// GLOBAL: LEGOBATMAN 0x0095fd20
+extern nuvec_s g_unk0095fd20;
+
+// FUNCTION: LEGOBATMAN 0x005cac20
+static f32 FUN_005cac20(nuvec_s *axis) {
+  nuvec_s normal;
+  f32 vertical;
+  NuVecNorm(&normal, axis);
+  vertical = NuFabs(NuVecDot(&normal, &g_unk0095fd20));
+  f32 product =
+      (1.0f - NuSinApprox(0x4000 - (i32)(vertical * -16384.0))) * vertical;
+  f32 factor = 1.0f - product;
+  return factor;
+}
+
+// Keeps FUN_005cac20 alive until FUN_005cd5d0 is matched.
+i32 Unk_InlineUser_005cac20(NUMTX *m, f32 angle) {
+  nuvec_s axis;
+  NuMtxGetXAxis(m, &axis);
+  i32 x = (i32)(angle * FUN_005cac20(&axis));
+  NuMtxGetYAxis(m, &axis);
+  i32 y = (i32)(angle * FUN_005cac20(&axis));
+  NuMtxGetZAxis(m, &axis);
+  return x + y + (i32)(angle * FUN_005cac20(&axis));
+}
+
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+
+// The nearest build-it in reach. mode 1: only ones nobody is building;
+// mode 2: any.
+// FUNCTION: LEGOBATMAN 0x005cac90
+GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 mode) {
+  if (world->giz_buildit_sys == NULL || player == NULL) {
+    return NULL;
+  }
+  nuvec_s position = player->v80;
+  f32 lower_y = player->lower_position.y;
+  f32 upper_y = player->upper_position.y;
+  f32 nearest_distance = 1000000.0f;
+  GIZBUILDIT *nearest = NULL;
+  nuvec_s direction;
+  NuVecRotateY(&direction, &v001, (u16)player->facing_angle);
+  GIZBUILDIT *buildit = world->giz_buildit_sys->buildits;
+  for (i32 i = 0; i < world->giz_buildit_sys->count; i++, buildit++) {
+    if (mode != 2) {
+      if (!buildit->visible || !buildit->active ||
+          ((u8 *)buildit->parts)[9] == 0) {
+        continue;
+      }
+      if (mode == 1) {
+        if (buildit->build_state != 0 || g_unk009604c8 == -1) {
+          continue;
+        }
+        i32 p;
+        for (p = 0; p < 8; p++) {
+          GameObject_s *object = Player[p];
+          if (object != NULL && object->b9db == g_unk009604c8 &&
+              object->techno == (TECHNO_s *)buildit) {
+            break;
+          }
+        }
+        if (p < 8) {
+          continue;
+        }
+      }
+    }
+    f32 height = buildit->b75 / 100.0 * buildit->bounds_radius;
+    if (upper_y < buildit->start_position.y - height ||
+        lower_y > buildit->start_position.y + height) {
+      continue;
+    }
+    f32 radius = buildit->bounds_radius + (f64)0.3f;
+    nuvec_s delta;
+    f32 distance = NuVecXZDistSqr(&buildit->start_position, &position, &delta);
+    radius = radius * radius;
+    if (distance < radius && distance < nearest_distance) {
+      nearest_distance = distance;
+      nearest = buildit;
+    }
+  }
+  return nearest;
+}
+
 // FUNCTION: LEGOBATMAN 0x005caef0
 int IsByte71Two(Byte71View *p) {
   if (p && p->v == 2)
@@ -245,6 +343,55 @@ void NuRndrEndReflectionRender(void);
 }
 i32 MatrixReflection(NUMTX *matrix, i32 axis, f32 plane, f32 override_plane,
                      NUMTX *out);
+
+// Flies a piece towards its place while the player builds.
+// FUNCTION: LEGOBATMAN 0x005caf90
+void FUN_005caf90(GIZBUILDIT *buildit, BuildItPiece *piece) {
+  BuildItAnimData *data = piece->data;
+  f32 progress = 1.0f - NuFdiv(buildit->step_timer, buildit->step_duration);
+  NUMTX *draw;
+  NUMTX result;
+  NUMTX from;
+  NUMTX to;
+  NUQUAT rotation;
+  NUQUAT from_rotation;
+  NUQUAT to_rotation;
+  nuvec_s from_position;
+  nuvec_s to_position;
+  nuvec_s position;
+  if (GizBuildit_AutoBuildPosFn != NULL) {
+    draw = NuSpecialGetDrawMtx(&piece->special);
+    GizBuildit_AutoBuildPosFn(NULL, &buildit->start_position, &position, NULL);
+    draw->m30 = position.x;
+    draw->m31 = position.y;
+    draw->m32 = position.z;
+  } else {
+    draw = NuSpecialGetDrawMtx(&piece->special);
+  }
+  if (progress > 0.0f) {
+    from = *draw;
+    from.m30 = from.m31 = from.m32 = 0.0f;
+    to = data->end_mtx;
+    to.m30 = to.m31 = to.m32 = 0.0f;
+    NuMtxToQuat(&from, &from_rotation);
+    NuMtxToQuat(&to, &to_rotation);
+    NuQuatSlerp(&rotation, &from_rotation, &to_rotation, progress);
+    NuQuatToMtx(&rotation, &result);
+    from_position = *(nuvec_s *)&draw->m30;
+    to_position = *(nuvec_s *)&data->end_mtx.m30;
+    result.m30 = (to_position.x - from_position.x) * progress + from_position.x;
+    result.m31 = (to_position.y - from_position.y) * progress +
+                 from_position.y +
+                 NuSinApprox((i32)(progress * 32768.0)) * (f64)0.1f;
+    result.m32 = (to_position.z - from_position.z) * progress + from_position.z;
+    *draw = result;
+  }
+  if (buildit->p18 != NULL) {
+    data->draw_mtx = *draw;
+  } else {
+    NuSpecialSetDrawMtx(&piece->special, draw);
+  }
+}
 
 // STUB: LEGOBATMAN 0x005cb1f0
 void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection) {

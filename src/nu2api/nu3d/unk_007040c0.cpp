@@ -6,6 +6,7 @@
 
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
+#include "../nucore/nuthread.h"
 #include "../numath/numtx.h"
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
@@ -2148,6 +2149,173 @@ void OcclusionManager::AddOccluder(const NUVEC *min, const NUVEC *max,
 void OcclusionManager::RenderZPass() const {
   if (initialized && enabled) {
     current_set->RenderOccluders(true);
+  }
+}
+
+// What 0x00727b60 (lives in numtl_unk.cpp) reads.
+struct NUMTL_PS;
+void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
+extern i32 g_unk029f45f4;
+extern i32 g_unk029f44ac;
+extern NUMTL_PS **g_unk029f44b0;
+extern u8 *g_unk029ee864;
+extern i32 g_unk029f189c;
+extern i32 numtl_renderplane;
+
+struct MtlPSFlags1f0 {
+  u32 lo : 18;
+  u32 is_2d : 1;
+  u32 hi : 13;
+};
+
+static void NuErrorUnk006fceb0(...) {}
+
+// Keeps the calls to the empty hook alive.
+void Unk_HookUser_006fceb0_007040c0(void *p) { NuErrorUnk006fceb0(p); }
+
+// Stand-in for 0x00727b60 (lives in numtl_unk.cpp): gives OccluderSet::Init
+// its register convention.
+static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 is_3d, i32 count,
+                                                   u32 plane) {
+  NUMTL_PS *m = NULL;
+  NUMTL_PS *prev = NULL;
+  i32 i;
+  if (count > 0) {
+    i32 planebits = (plane & 0xff) << 4;
+    i32 n = count;
+    do {
+      u8 *p = NULL;
+      u8 *q = g_unk029ee864;
+      for (i = 0; i < g_unk029f189c; i++) {
+        if (!(*q & 1) && *(i32 *)(q + 0x3c) == 0) {
+          p = g_unk029ee864 + i * 0x2c4;
+          break;
+        }
+        q += 0x2c4;
+      }
+      if (p == NULL) {
+        NuErrorUnk006fceb0();
+      }
+      m = (NUMTL_PS *)p;
+      memset(p, 0, 0x2c4);
+      *(f32 *)(p + 0x54) = 1.0f;
+      *(f32 *)(p + 0x58) = 1.0f;
+      *(f32 *)(p + 0x5c) = 1.0f;
+      *(f32 *)(p + 0x70) = 1.0f;
+      *(u32 *)(p + 0x44) |= 0x10;
+      *(u16 *)p = (*(u16 *)p & 0xf00f) | planebits | 5;
+      *(u32 *)(p + 0x40) = (*(u32 *)(p + 0x40) & 0xbf9e2fd0) | 0x3f962010;
+      if (is_3d != 0) {
+        NuThreadCriticalSectionBegin(g_unk029f45f4);
+        if (g_unk029f44ac == 0x80) {
+          NuErrorUnk006fceb0();
+        } else {
+          g_unk029f44b0[g_unk029f44ac] = m;
+          g_unk029f44ac++;
+          NuThreadCriticalSectionEnd(g_unk029f45f4);
+        }
+      } else {
+        *(u32 *)(p + 0x44) |= 0x800000;
+      }
+      ((MtlPSFlags1f0 *)(p + 0x1f0))->is_2d = is_3d == 0;
+      *(NUMTL_PS **)(p + 0x30) = prev;
+      prev = m;
+    } while (--n != 0);
+  }
+  NuMtlCreatePS(m, is_3d);
+  return m;
+}
+
+extern struct numtl_s *g_unk029f3e60;
+extern struct numtl_s *g_unk029f3e64;
+extern struct numtl_s *g_unk029f3e68;
+extern struct numtl_s *g_unk029f3e6c;
+
+struct MtlShaderDescBlob {
+  u32 w[0x82];
+};
+// The same 0x208 bytes; the char arrays give Init its /GS cookie.
+struct OccluderShaderDesc {
+  u32 flags;          // 0x000
+  u32 diffuse_map_id; // 0x004
+  char pad8[0x13c - 8];
+  u32 vertex_format; // 0x13c
+  char pad140[0x208 - 0x140];
+};
+struct MtlColourView;
+void NuMtlSetShaderDesc(MtlColourView *mtl, MtlShaderDescBlob *src);
+typedef struct numtl_s NUMTL;
+extern "C" void NuMtlUpdatePS(NUMTL *material);
+
+// The fields of a material OccluderSet::Init sets.
+struct OccluderMtlView {
+  u8 pad0[0x40];
+  u32 alpha_mode : 4;
+  u32 attribs4 : 8;
+  u32 cull_mode : 2;
+  u32 z_mode : 2;
+  u32 attribs16 : 3;
+  u32 alpha_write : 1;
+  u32 attribs20 : 12;
+  u8 pad44[0x2c0 - 0x44];
+  u16 version; // 0x2c0
+};
+
+static inline void OccluderMtlUpdate(struct numtl_s *material) {
+  NuMtlUpdatePS(material);
+  ((OccluderMtlView *)material)->version++;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0072a940
+void OccluderSet::Init(u32 max_occluders, VARIPTR *buffer, VARIPTR buffer_end) {
+  capacity = max_occluders;
+  count = 0;
+  valid_count = 0;
+  occluders = (PC_OCCLUDER_RECORD *)((buffer->addr + 15) & ~15);
+  buffer->addr = (buffer->addr + 15) & ~15;
+  buffer->addr += capacity * 0xa0;
+  indices = (u32 *)((buffer->addr + 3) & ~3);
+  buffer->addr = (buffer->addr + 3) & ~3;
+  buffer->addr += capacity * sizeof(u32);
+  if (g_unk029f3e60 == NULL) {
+    g_unk029f3e60 = (struct numtl_s *)FUN_00727b60(1, 1, numtl_renderplane);
+    g_unk029f3e64 = (struct numtl_s *)FUN_00727b60(0, 1, numtl_renderplane);
+    g_unk029f3e68 = (struct numtl_s *)FUN_00727b60(0, 1, numtl_renderplane);
+    g_unk029f3e6c = (struct numtl_s *)FUN_00727b60(1, 1, numtl_renderplane);
+    OccluderShaderDesc desc2d;
+    memset(&desc2d, 0, sizeof(desc2d));
+    desc2d.flags = 0x1000;
+    desc2d.diffuse_map_id = 0;
+    desc2d.vertex_format |= 0x40001;
+    NuMtlSetShaderDesc((MtlColourView *)g_unk029f3e64,
+                       (MtlShaderDescBlob *)&desc2d);
+    ((OccluderMtlView *)g_unk029f3e64)->z_mode = 0;
+    ((OccluderMtlView *)g_unk029f3e64)->alpha_mode = 13;
+    ((OccluderMtlView *)g_unk029f3e64)->alpha_write = 0;
+    ((OccluderMtlView *)g_unk029f3e64)->cull_mode = 2;
+    OccluderMtlUpdate(g_unk029f3e64);
+    OccluderShaderDesc desc3d;
+    memset(&desc3d, 0, sizeof(desc3d));
+    desc3d.flags = 0x1000;
+    desc3d.diffuse_map_id = 0;
+    desc3d.vertex_format |= 1;
+    NuMtlSetShaderDesc((MtlColourView *)g_unk029f3e60,
+                       (MtlShaderDescBlob *)&desc3d);
+    ((OccluderMtlView *)g_unk029f3e60)->z_mode = 0;
+    ((OccluderMtlView *)g_unk029f3e60)->alpha_mode = 13;
+    ((OccluderMtlView *)g_unk029f3e60)->alpha_write = 0;
+    ((OccluderMtlView *)g_unk029f3e60)->cull_mode = 2;
+    OccluderMtlUpdate(g_unk029f3e60);
+    ((OccluderMtlView *)g_unk029f3e68)->z_mode = 1;
+    ((OccluderMtlView *)g_unk029f3e68)->alpha_mode = 1;
+    ((OccluderMtlView *)g_unk029f3e68)->cull_mode = 2;
+    OccluderMtlUpdate(g_unk029f3e68);
+    ((OccluderMtlView *)g_unk029f3e6c)->z_mode = 1;
+    ((OccluderMtlView *)g_unk029f3e6c)->alpha_mode = 1;
+    ((OccluderMtlView *)g_unk029f3e6c)->cull_mode = 2;
+    OccluderMtlUpdate(g_unk029f3e6c);
   }
 }
 

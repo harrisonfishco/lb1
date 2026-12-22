@@ -2,6 +2,7 @@
 // between pcbatman.cpp and pcapi.cpp by link order, file name unproven.
 
 #include <stdio.h>
+#include <string.h>
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -171,6 +172,490 @@ extern InputRemapClass *g_inputRemap;
 extern char g_pcInputName[];
 // FUNCTION: LEGOBATMAN 0x00523740
 void FUN_00523740(void) { g_inputRemap->FUN_00522d00(); }
+namespace pcfull {
+
+struct PC_INPUT_SAMPLE {
+  u8 analog[8];
+  u32 buttons;
+};
+
+struct PC_INPUT_RAW_SAMPLE {
+  i16 axes[32];
+  u8 buttons[132];
+};
+
+struct PC_INPUT_MOUSE_RUNTIME {
+  u8 motion[0x48];
+  u8 clear_end;
+  u8 port_activity[14];
+  u8 unknown_57;
+  i32 custom_bindings_active;
+};
+
+struct PC_INPUT_CAPTURE {
+  i8 kind[3];
+  u8 unknown_03;
+  i16 value[3];
+};
+
+struct PC_INPUT_COMMAND {
+  i8 active;
+  i8 axis;
+  i8 button;
+  u8 unknown_03;
+  u16 value;
+};
+
+struct PC_INPUT_DEVICE {
+  u8 unknown_00[0x28];
+  u8 action_keys_active;
+  u8 unknown_29[0xee - 0x29];
+  struct {
+    u16 first;
+    u16 second;
+  } reset_pairs[32];
+  u8 unknown_16e[2];
+  PC_INPUT_SAMPLE sample;
+};
+
+struct PC_INPUT_RUNTIME {
+  u8 primary[0x2700];
+  u8 secondary[0x2700];
+  i32 pending_binding;
+  u32 read_mask;
+  u32 action_mask;
+  u32 completed_mask;
+  u8 keyboard_polled;
+  u8 mouse_polled;
+  u8 suppress_key_1;
+  char blocked_keys[33];
+  PC_INPUT_DEVICE devices[14];
+  PC_INPUT_MOUSE_RUNTIME mouse;
+  u8 auxiliary_bindings[0x200];
+  u8 unknown_6558[0x10];
+  i32 axis_threshold;
+  i32 motion_threshold;
+  f32 ramp_seconds;
+  u8 capture_available;
+  u8 unknown_6575;
+  PC_INPUT_CAPTURE staged_capture[14];
+  u8 unknown_6602[2];
+  i32 preferred_key;
+  i32 captured_port;
+  PC_INPUT_CAPTURE captures[14];
+  u8 unknown_6698[0x82];
+  u8 first_mouse;
+  u8 unknown_671b;
+  PC_INPUT_RAW_SAMPLE raw_sample;
+  i8 keyboard_ui_override;
+  u8 mouse_ui_override;
+  u8 unknown_67e2[2];
+  i32 shutdown_state;
+  i32 replay_frame;
+  i32 replay_length;
+  PC_INPUT_COMMAND commands[32];
+  u8 *keyboard_state;
+
+  PC_INPUT_RUNTIME();
+  i32 UpdateMouse();
+  void CaptureBinding(i32 port);
+  void ApplyMouseAxis(PC_INPUT_SAMPLE *sample);
+  i32 TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 valid,
+                        PC_INPUT_RAW_SAMPLE *raw,
+                        PC_INPUT_MOUSE_RUNTIME *motion, u8 **keys);
+  i32 SampleDevice(i32 port, PC_INPUT_RAW_SAMPLE *sample);
+  void InitKeyboardProfiles();
+};
+
+} // namespace pcfull
+
+struct PC_INPUT_RUNTIME {
+  void InitializeDefaultRecords();
+};
+struct Unk0051ccb0 {
+  void FUN_0051ccb0();
+};
+
+// GLOBAL: LEGOBATMAN 0x008514cc
+extern const f32 g_unk008514cc;
+// GLOBAL: LEGOBATMAN 0x009cff54
+extern void (*g_unk009cff54)(void *);
+// GLOBAL: LEGOBATMAN 0x009cfae8
+extern char *g_unk009cfae8;
+// GLOBAL: LEGOBATMAN 0x009cfb1c
+extern char *g_unk009cfb1c;
+// GLOBAL: LEGOBATMAN 0x0094aa98
+extern char *g_unk0094aa98;
+extern char g_unk00945f80[];
+extern char g_unk00946060[];
+extern char g_unk00946140[];
+extern char g_unk00946220[];
+extern char g_unk00946300[];
+extern char g_unk009463e0[];
+extern char g_unk009464c0[];
+extern char g_unk009465a0[];
+extern char g_unk00946680[];
+extern char g_unk00946760[];
+extern char g_unk00946840[];
+extern char g_unk00946920[];
+extern char g_unk00946a00[];
+extern char g_unk00946ae0[];
+extern char g_unk00946bc0[];
+extern char g_unk00946ca0[];
+extern char g_unk00947058[];
+extern char g_unk00947410[];
+extern char g_unk009477c8[];
+extern char g_unk00947b80[];
+extern char g_unk00947ef8[];
+extern char g_unk00948270[];
+extern char g_unk009485e8[];
+extern char g_unk00948960[];
+extern char g_unk00948cd8[];
+extern char g_unk00949090[];
+extern char g_unk00949448[];
+extern char g_unk00949800[];
+extern char g_unk00949bb8[];
+extern char g_unk00949f70[];
+extern char g_unk0094a328[];
+extern char g_unk0094a6e0[];
+i32 NuLanguageGet(void);
+
+#define SET_TEXT_INPUT_TABLES(names, labels)                                   \
+  g_unk009cfae8 = names;                                                       \
+  g_unk009cfb1c = names;                                                       \
+  g_unk0094aa98 = labels;                                                      \
+  break
+
+// STUB: LEGOBATMAN 0x00523750
+pcfull::PC_INPUT_RUNTIME::PC_INPUT_RUNTIME() {
+  memset(devices, 0, sizeof(devices));
+  memset(primary, 0, sizeof(primary));
+  memset(secondary, 0, sizeof(secondary));
+  memset(&mouse, 0, 0x48);
+  keyboard_state = NULL;
+  memset(&raw_sample, 0, sizeof(raw_sample));
+  memset(auxiliary_bindings, 0, sizeof(auxiliary_bindings));
+  for (i32 i = 0; i < 32; ++i) {
+    commands[i].active = 0;
+    commands[i].button = -1;
+    commands[i].axis = -1;
+    commands[i].value = 0;
+  }
+  shutdown_state = 0;
+  ((Unk0051ccb0 *)this)->FUN_0051ccb0();
+  pending_binding = -1;
+  first_mouse = 1;
+  action_mask = 0;
+  completed_mask = 0;
+  for (i32 j = 0; j < 14; ++j) {
+    mouse.port_activity[j] = 0;
+    captures[j].kind[2] = 0;
+    captures[j].kind[0] = 0;
+    captures[j].kind[1] = 0;
+    staged_capture[j].kind[2] = 0;
+    staged_capture[j].kind[0] = 0;
+    staged_capture[j].kind[1] = 0;
+  }
+  captured_port = -1;
+  keyboard_ui_override = 0;
+  preferred_key = 0;
+  mouse.custom_bindings_active = 0;
+  suppress_key_1 = 0;
+  blocked_keys[0] = '\xff';
+  for (i32 k = 0; k < 14; ++k) {
+    for (i32 m = 0; m < 32; ++m) {
+      devices[k].reset_pairs[m].first = 0;
+      devices[k].reset_pairs[m].second = 0;
+    }
+  }
+  ramp_seconds = g_unk008514cc;
+  axis_threshold = 0x1fff;
+  motion_threshold = 32;
+  read_mask = 0;
+  keyboard_polled = 0;
+  mouse_polled = 0;
+  mouse_ui_override = 0;
+  ((::PC_INPUT_RUNTIME *)this)->InitializeDefaultRecords();
+  if (g_unk009cff54) {
+    g_unk009cff54(this);
+  }
+  InitKeyboardProfiles();
+  switch (NuLanguageGet()) {
+  case 2:
+    SET_TEXT_INPUT_TABLES(g_unk00945f80, g_unk00946ca0);
+  case 0:
+    SET_TEXT_INPUT_TABLES(g_unk00946060, g_unk00947410);
+  case 5:
+    SET_TEXT_INPUT_TABLES(g_unk009465a0, g_unk00947b80);
+  case 7:
+    SET_TEXT_INPUT_TABLES(g_unk00946680, g_unk00947ef8);
+  case 4:
+    SET_TEXT_INPUT_TABLES(g_unk00946760, g_unk00948270);
+  case 6:
+    SET_TEXT_INPUT_TABLES(g_unk00946840, g_unk009485e8);
+  case 10:
+    SET_TEXT_INPUT_TABLES(g_unk00946920, g_unk00948960);
+  case 17:
+    SET_TEXT_INPUT_TABLES(g_unk00946ae0, g_unk00949448);
+  case 16:
+    SET_TEXT_INPUT_TABLES(g_unk00946a00, g_unk00949090);
+  case 15:
+    SET_TEXT_INPUT_TABLES(g_unk00946bc0, g_unk009477c8);
+  case 8:
+    SET_TEXT_INPUT_TABLES(g_unk00946140, g_unk00948cd8);
+  case 9:
+    SET_TEXT_INPUT_TABLES(g_unk009464c0, g_unk00949bb8);
+  case 18:
+    SET_TEXT_INPUT_TABLES(g_unk009464c0, g_unk00949800);
+  case 11:
+    SET_TEXT_INPUT_TABLES(g_unk00946220, g_unk00949f70);
+  case 12:
+    SET_TEXT_INPUT_TABLES(g_unk00946300, g_unk0094a328);
+  case 13:
+    SET_TEXT_INPUT_TABLES(g_unk009463e0, g_unk0094a6e0);
+  default:
+    SET_TEXT_INPUT_TABLES(g_unk00945f80, g_unk00947058);
+  }
+}
+
+#undef SET_TEXT_INPUT_TABLES
+
+struct PcDiDeviceCaps {
+  u32 size;
+  u32 flags;
+  u32 device_type;
+  u32 axes;
+  u32 buttons;
+  u32 povs;
+  u32 rest[5];
+};
+struct PcDiProperty {
+  u32 size;
+  u32 header_size;
+  u32 object;
+  u32 how;
+  u32 data;
+};
+struct PcDiDevice;
+struct PcDiDeviceVtbl {
+  u8 pad00[0xc];
+  i32(__stdcall *get_capabilities)(PcDiDevice *, PcDiDeviceCaps *);
+  u8 pad10[0x18 - 0x10];
+  i32(__stdcall *set_property)(PcDiDevice *, const void *,
+                               const PcDiProperty *);
+  i32(__stdcall *acquire)(PcDiDevice *);
+  u8 pad20[0x2c - 0x20];
+  i32(__stdcall *set_format)(PcDiDevice *, const void *);
+  u8 pad30[0x34 - 0x30];
+  i32(__stdcall *set_cooperative_level)(PcDiDevice *, void *, u32);
+};
+struct PcDiDevice {
+  PcDiDeviceVtbl *methods;
+};
+struct DiInstance;
+struct PcDiFactory;
+typedef i32(__stdcall *PcDiEnumCallback)(const DiInstance *, void *);
+struct PcDiFactory {
+  virtual i32 __stdcall QueryInterface(const void *iid, void **out);
+  virtual u32 __stdcall AddRef();
+  virtual u32 __stdcall Release();
+  virtual i32 __stdcall CreateDevice(const void *guid, PcDiDevice **device,
+                                     void *outer);
+  virtual i32 __stdcall EnumDevices(u32 device_class, PcDiEnumCallback callback,
+                                    void *context, u32 flags);
+};
+struct PcKeyboardOwner {
+  f32 rescan_interval;
+  i32 rescan_count;
+  f32 rescan_timer;
+  i32 device_count;
+  u8 pad10[0x20 - 0x10];
+  PcDiDevice *mouse;
+  void *keyboard;
+  u8 pad28[0x30 - 0x28];
+  PcDiFactory *factory;
+  i32 mouse_axes;
+  i32 mouse_buttons;
+};
+
+// GLOBAL: LEGOBATMAN 0x009d0888
+extern PcKeyboardOwner nu_keyboard_owner;
+// GLOBAL: LEGOBATMAN 0x009cff58
+extern u8 nu_keyboard_device_flags;
+// GLOBAL: LEGOBATMAN 0x0094d3a0
+extern i32 g_unk0094d3a0;
+// GLOBAL: LEGOBATMAN 0x009d02a9
+extern signed char g_pcInputUnk009d02a9;
+// GLOBAL: LEGOBATMAN 0x009cff8c
+extern i32 PcXInputDeviceCount;
+// GLOBAL: LEGOBATMAN 0x0094aa9c
+extern i32 PcInputSelectedPort;
+// GLOBAL: LEGOBATMAN 0x00851af4
+extern const f32 g_unk00851af4;
+// GLOBAL: LEGOBATMAN 0x008a70d4
+extern const u8 g_unk008a70d4[16];
+// GLOBAL: LEGOBATMAN 0x008a6f74
+extern const u8 g_unk008a6f74[16];
+// GLOBAL: LEGOBATMAN 0x0090a0bc
+extern u8 g_unk0090a0bc[];
+
+extern "C" i32 __stdcall DirectInput8Create(void *instance, u32 version,
+                                            const void *iid, void **out,
+                                            void *outer);
+extern i32 __stdcall InputEnumDevices(const DiInstance *instance, void *unused);
+void PcInput_EnableKeyboards(const i16 *keys, i32 count);
+f32 NuTimeGetFrameTime(void);
+i32 NuPadUnk006d5df0(i32 player);
+
+struct Unk009d0888Obj {
+  u8 *Fn51eb90();
+};
+struct RsOwner {
+  void RescanDevices();
+};
+struct Unk00521550Obj {
+  u32 Fn(i32 a, u32 b);
+};
+
+static inline i32 PcInput_OutputEnabled() {
+  return !(nu_keyboard_device_flags & 4) && g_unk0094d3a0;
+}
+
+static inline i32 PcInput_PortIsKeyboard(i32 port) {
+  return port >= 10 && port < 14;
+}
+
+// STUB: LEGOBATMAN 0x00523c30
+i32 InputRemapClass::FUN_00523c30(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry,
+                                  u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons,
+                                  u8 *unknown, i32 *flags) {
+  pcfull::PC_INPUT_RUNTIME *runtime = (pcfull::PC_INPUT_RUNTIME *)this;
+  i32 valid = 0;
+  if (PcInput_PortIsKeyboard(port) &&
+      !runtime->devices[port].action_keys_active) {
+    return 0;
+  }
+  if (!runtime->keyboard_polled) {
+    if (nu_keyboard_owner.rescan_count > 0) {
+      nu_keyboard_owner.rescan_timer =
+          (f32)((f64)nu_keyboard_owner.rescan_timer - NuTimeGetFrameTime());
+      if (nu_keyboard_owner.rescan_timer <= 0.0f) {
+        nu_keyboard_owner.rescan_timer += nu_keyboard_owner.rescan_interval;
+        --nu_keyboard_owner.rescan_count;
+        ((RsOwner *)&nu_keyboard_owner)->RescanDevices();
+      }
+    }
+    if (!runtime->keyboard_polled) {
+      runtime->keyboard_polled = 1;
+      runtime->keyboard_state =
+          ((Unk009d0888Obj *)&nu_keyboard_owner)->Fn51eb90();
+    }
+  }
+  runtime->UpdateMouse();
+  pcfull::PC_INPUT_SAMPLE *sample = &runtime->devices[port].sample;
+  if (!(runtime->read_mask & (1u << port))) {
+    runtime->read_mask |= 1u << port;
+    valid = runtime->SampleDevice(port, &runtime->raw_sample);
+    if ((runtime->action_mask & (1u << port)) && valid) {
+      runtime->CaptureBinding(port);
+    }
+    runtime->TranslateBindings(port, sample, valid, &runtime->raw_sample,
+                               &runtime->mouse, &runtime->keyboard_state);
+    if ((port == 10 || port == 12) && !runtime->keyboard_ui_override) {
+      runtime->ApplyMouseAxis(sample);
+    }
+    if (runtime->keyboard_ui_override && valid) {
+      if (PcInput_PortIsKeyboard(port)) {
+        sample->buttons = 0;
+      }
+      i32 linked = NuPadUnk006d5df0(g_pcInputUnk009d02a9);
+      if (port == linked || (linked == -1 && PcInput_PortIsKeyboard(port))) {
+        sample->buttons =
+            ((Unk00521550Obj *)runtime)->Fn(port, sample->buttons);
+      }
+    }
+  }
+  *buttons = sample->buttons;
+  if (PcInput_OutputEnabled()) {
+    *lx = sample->analog[0];
+    *ly = sample->analog[1];
+    *rx = sample->analog[2];
+    *ry = sample->analog[3];
+    *l1 = sample->analog[4];
+    *l2 = sample->analog[5];
+    *r1 = sample->analog[6];
+    *r2 = sample->analog[7];
+  } else {
+    *lx = 0x80;
+    *ly = 0x80;
+    *rx = 0x80;
+    *ry = 0x80;
+    *l1 = 0x80;
+    *l2 = 0x80;
+    *r1 = 0x80;
+    *r2 = 0x80;
+    *buttons = 0;
+  }
+  *unknown = 0;
+  *flags = 0;
+  return valid;
+}
+
+struct Unk00528e60Obj {
+  void FUN_00523ea0(i32 a, i32 b);
+};
+
+// STUB: LEGOBATMAN 0x00523ea0
+void Unk00528e60Obj::FUN_00523ea0(i32 a, i32 b) {
+  PcKeyboardOwner *owner = (PcKeyboardOwner *)this;
+  void *window = (void *)a;
+  void *instance = (void *)b;
+  DirectInput8Create(instance, 0x800, g_unk008a70d4, (void **)&owner->factory,
+                     NULL);
+  owner->factory->CreateDevice(g_unk008a6f74, &owner->mouse, NULL);
+  {
+    PcDiDeviceCaps capabilities;
+    capabilities.size = sizeof(capabilities);
+    owner->mouse->methods->get_capabilities(owner->mouse, &capabilities);
+    if (capabilities.flags & 1) {
+      owner->mouse_axes = capabilities.axes;
+      owner->mouse_buttons = capabilities.buttons;
+      owner->mouse->methods->set_cooperative_level(owner->mouse, window, 5);
+      owner->mouse->methods->set_format(owner->mouse, g_unk0090a0bc);
+      PcDiProperty property;
+      property.header_size = 16;
+      property.size = sizeof(property);
+      property.how = 0;
+      property.object = 0;
+      property.data = 0;
+      owner->mouse->methods->set_property(owner->mouse, (const void *)2,
+                                          &property);
+      property.size = sizeof(property);
+      property.header_size = 16;
+      property.object = 0;
+      property.how = 0;
+      property.data = 16;
+      owner->mouse->methods->set_property(owner->mouse, (const void *)1,
+                                          &property);
+      owner->mouse->methods->acquire(owner->mouse);
+    } else {
+      owner->mouse_axes = 0;
+      owner->mouse_buttons = 0;
+    }
+  }
+  g_inputRemap = (InputRemapClass *)new pcfull::PC_INPUT_RUNTIME;
+  PcInput_EnableKeyboards(NULL, 0);
+  PcDiFactory *f = owner->factory;
+  PcXInputDeviceCount = 0;
+  owner->device_count = 0;
+  f->EnumDevices(3, InputEnumDevices, NULL, 1);
+  owner->factory->EnumDevices(2, InputEnumDevices, NULL, 1);
+  owner->factory->EnumDevices(4, InputEnumDevices, NULL, 1);
+  nu_keyboard_owner.rescan_interval = g_unk00851af4;
+  nu_keyboard_owner.rescan_timer = g_unk00851af4;
+  PcInputSelectedPort = -1;
+  nu_keyboard_owner.rescan_count = 3;
+}
 
 // FUNCTION: LEGOBATMAN 0x00524070
 extern "C" i32 NuPadReadOutputs(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry,

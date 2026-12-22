@@ -1942,6 +1942,9 @@ struct PC_INPUT_RUNTIME {
                     i32 key);
   void CaptureBinding(i32 port);
   void ApplyMouseAxis(PC_INPUT_SAMPLE *sample);
+  i32 ButtonName(i32 device, i32 button, char *destination, i32 custom,
+                 i32 custom_index, i32 use_callback, i32 alternate_labels,
+                 char *delimiters);
   i32 TranslateBindings(i32 port, PC_INPUT_SAMPLE *out, i32 valid,
                         PC_INPUT_RAW_SAMPLE *raw,
                         PC_INPUT_MOUSE_RUNTIME *motion, u8 **keys);
@@ -2190,6 +2193,219 @@ struct Fwd521f40View {
 extern u8 PcInputAxisRemap[16];
 // GLOBAL: LEGOBATMAN 0x009d02cc
 extern u32 PcInputAxisRemapInitialized;
+
+struct TextLabels005219d0 {
+  char *indexed_names[4];      // 0x00
+  char *button_prefix;         // 0x10
+  char *axis_negative;         // 0x14
+  char *axis_positive;         // 0x18
+  char *axis_format;           // 0x1c
+  char *axis_names[29];        // 0x20
+  char *direction_positive[3]; // 0x94
+  char *direction_negative[3]; // 0xa0
+  char *hat_names[3];          // 0xac
+  char *hat_format;            // 0xb8
+  char *unknown_name;          // 0xbc
+};
+extern void (*g_unk009cff88)(i32 code, char *text);
+extern TextLabels005219d0 *g_unk009cfb1c;
+extern TextLabels005219d0 *g_unk009cfae8;
+extern u8 g_unk0094aaa0[];
+extern i8 g_unk0094ba50[];
+extern i8 g_unk0094ba40[];
+extern char **g_unk0094aa98;
+extern const char g_str00851479[];
+int NuStrLen(const char *s);
+int NuLanguageGet(void);
+extern "C" int sprintf(char *, const char *, ...);
+
+// STUB: LEGOBATMAN 0x005219d0
+i32 pcfull::PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button,
+                                         char *destination, i32 custom,
+                                         i32 custom_index, i32 use_callback,
+                                         i32 alternate_labels,
+                                         char *delimiters) {
+  i32 open = 0;
+  i32 close = 0;
+  if (button >= 256) {
+    if (g_unk009cff88 != NULL) {
+      g_unk009cff88(button, destination);
+    } else {
+      NuStrCpy(destination, "GFX?");
+    }
+    return 1;
+  }
+  TextLabels005219d0 *labels =
+      alternate_labels != 0 ? g_unk009cfae8 : g_unk009cfb1c;
+  i32 simple = device < 4;
+  if (delimiters != NULL && delimiters[0] != 0 && delimiters[1] != 0) {
+    open = delimiters[0];
+    close = delimiters[1];
+    if (open != 0) {
+      *destination++ = (char)open;
+    }
+  }
+  i32 type;
+  i32 value;
+  if (custom != 0) {
+    type = auxiliary_bindings[custom_index][button].kind;
+    value = auxiliary_bindings[custom_index][button].value;
+  } else {
+    type = devices[device].bindings[button].kind;
+    value = devices[device].bindings[button].value;
+  }
+  if (keyboard_ui_override != 0 && mouse.custom_bindings_active == 0 &&
+      ((u32)(device - 10) <= 3 || device < 0) && g_unk0094aaa0[button] > 0) {
+    type = PC_BINDING_KEY;
+    value = g_unk0094aaa0[button];
+  }
+  i32 expected = 2;
+  switch (type) {
+  case PC_BINDING_JOYSTICK_BUTTON: {
+    char text[20];
+    *destination = 0;
+    if (simple != 0) {
+      if (g_unk009cff88 != NULL && use_callback != 0) {
+        g_unk009cff88(value, text);
+        if (text[0] != 0) {
+          if (open != 0) {
+            --destination;
+          }
+          NuStrCpy(destination, text);
+          return 1;
+        }
+      }
+      if (value <= 10) {
+        NuStrCpy(destination, labels->indexed_names[g_unk0094ba50[value]]);
+        break;
+      }
+    }
+    if ((u32)(value - 128) <= 3) {
+      NuStrCpy(destination, labels->indexed_names[value - 128]);
+    } else {
+      sprintf(destination, "%s %d", labels->button_prefix, value + 1);
+    }
+    break;
+  }
+  case PC_BINDING_JOYSTICK_AXIS_REVERSED:
+    expected = 1;
+  case PC_BINDING_JOYSTICK_AXIS: {
+    if (value < 0) {
+      break;
+    }
+    pcfull::PC_INPUT_COMMAND *command = &commands[button];
+    if (command->active == 3 && type == PC_BINDING_JOYSTICK_AXIS) {
+      expected = 3;
+    }
+    if (simple != 0 && value < 8) {
+      char text[2];
+      text[0] = g_str00851479[0];
+      text[1] = 0;
+      value = value * 2;
+      if (command->active == expected) {
+        value += 1;
+      }
+      *destination = 0;
+      if (g_unk009cff88 != NULL) {
+        if (value == 13 || value == 14) {
+          g_unk009cff88(11, text);
+        } else if (value == 15 || value == 12) {
+          g_unk009cff88(10, text);
+        }
+        if (text[0] != 0) {
+          if (open != 0) {
+            --destination;
+          }
+          NuStrCpy(destination, text);
+          return 1;
+        }
+      }
+      NuStrCpy(destination, labels->indexed_names[g_unk0094ba40[value]]);
+    } else if (value < 6) {
+      if (command->active == expected) {
+        sprintf(destination, "%s %s", labels->axis_names[value],
+                labels->axis_positive);
+      } else {
+        sprintf(destination, "%s %s", labels->axis_names[value],
+                labels->axis_negative);
+      }
+    } else {
+      i32 reversed = NuLanguageGet() == 0x10;
+      if (command->active == expected) {
+        if (reversed == 0) {
+          sprintf(destination, labels->axis_format, value,
+                  labels->axis_positive);
+        } else {
+          sprintf(destination, labels->axis_format, labels->axis_positive,
+                  value);
+        }
+      } else {
+        if (reversed == 0) {
+          sprintf(destination, labels->axis_format, value,
+                  labels->axis_negative);
+        } else {
+          sprintf(destination, labels->axis_format, labels->axis_negative,
+                  value);
+        }
+      }
+    }
+    break;
+  }
+  case 12:
+    if (commands[button].active == 1) {
+      NuStrCpy(destination, labels->direction_positive[0]);
+    } else {
+      NuStrCpy(destination, labels->direction_negative[0]);
+    }
+    break;
+  case 13:
+    if (commands[button].active == 1) {
+      NuStrCpy(destination, labels->direction_positive[1]);
+    } else {
+      NuStrCpy(destination, labels->direction_negative[1]);
+    }
+    break;
+  case PC_BINDING_MOUSE_BUTTON:
+    if ((u32)value <= 2) {
+      NuStrCpy(destination, labels->hat_names[value]);
+    } else {
+      sprintf(destination, labels->hat_format, value + 1);
+    }
+    break;
+  case PC_BINDING_MOUSE_AXIS_REVERSED:
+    if ((u32)value <= 2) {
+      if (commands[button].active == 2 || commands[button].active == 3) {
+        NuStrCpy(destination, labels->direction_positive[value]);
+      } else {
+        NuStrCpy(destination, labels->direction_negative[value]);
+      }
+    }
+    break;
+  case PC_BINDING_MOUSE_AXIS:
+    if ((u32)value <= 2) {
+      if (commands[button].active == 2 || commands[button].active == 3) {
+        NuStrCpy(destination, labels->direction_negative[value]);
+      } else {
+        NuStrCpy(destination, labels->direction_positive[value]);
+      }
+    }
+    break;
+  case PC_BINDING_KEY:
+    if (value >= 1) {
+      NuStrCpy(destination, g_unk0094aa98[value]);
+    }
+    break;
+  default:
+    NuStrCpy(destination, labels->unknown_name);
+    break;
+  }
+  if (close != 0) {
+    i32 length = NuStrLen(destination);
+    destination[length] = (char)close;
+    destination[length + 1] = 0;
+  }
+  return 0;
+}
 
 // STUB: LEGOBATMAN 0x00521f40
 void Fwd521f40View::AssignBinding(i32 action, i32 port, i32 kind, i32 value,

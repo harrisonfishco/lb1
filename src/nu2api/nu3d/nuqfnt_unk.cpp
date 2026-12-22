@@ -1665,6 +1665,11 @@ fail:
   return 0;
 }
 
+// STUB: LEGOBATMAN 0x00732510
+extern "C" void *_NuGScnRead(u32 *buf, u32 end, char *path) {
+  return FUN_00731b70(path, buf, end, 0);
+}
+
 struct Unk00732530Obj {
   char pad0[0xc];
   int *items;

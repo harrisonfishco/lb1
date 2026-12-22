@@ -192,6 +192,51 @@ Unk_EdStreamDtorB::~Unk_EdStreamDtorB() {}
 // FUNCTION: LEGOBATMAN 0x00795f20
 i32 EdStream::HasFlags(i32 mask) { return (flags & mask) != 0; }
 
+// The pool allocator (layout as in gameapi_types.h).
+struct ChainNodeB {
+  ChainNodeB *next;
+};
+static __forceinline i32 PoolMax(i32 a, i32 b) { return a > b ? a : b; }
+struct ChainOwnerB {
+  i32 count;              // 0x00
+  i32 peak;               // 0x04
+  i32 flag8;              // 0x08
+  i32 bucket_count[0x8b]; // 0x0c
+  u8 pad_0x238[0x20];
+  ChainNodeB *bucket[0x8b]; // 0x258
+  char *Alloc(i32 size, i32 clear, i32 a3, i32 a4);
+  void Unlink(char *arg, i32 unused);
+  void Release(ChainNodeB *node, i32 size, char keep);
+
+  // Release() with a constant size, as inlined into the class deletes.
+  __forceinline void Free(void *p, i32 size) {
+    if (p != NULL) {
+      Unlink((char *)p, size);
+      i32 index = (size - 1) / 32;
+      ((ChainNodeB *)p)->next = bucket[index];
+      bucket[index] = (ChainNodeB *)p;
+      count++;
+      bucket_count[index]++;
+    }
+  }
+
+  // A string block with its capacity (rounded up to 32) in the first byte.
+  __forceinline void AllocString(char *&out, i32 size) {
+    i32 last = PoolMax(size - 1, 0);
+    out = Alloc(size, 1,
+                (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi"
+                      "\\edlevel\\edstring.cpp",
+                0x28);
+    *out = (char)((last / 32 + 1) * 32);
+  }
+};
+// GLOBAL: LEGOBATMAN 0x02a125cc
+extern ChainOwnerB *g_unk02a125cc;
+
+// Pool delete of a 0x60-byte class.
+// FUNCTION: LEGOBATMAN 0x00795fd0
+void Unk_00795fd0(void *p) { g_unk02a125cc->Free(p, 0x60); }
+
 // Empty virtual bodies of the BaseEditor vtable (0x90aca8), as members of a
 // local struct.
 struct Unk_BaseEditorBodies {
@@ -253,6 +298,10 @@ void Unk_BaseEditorBodies::V12() {}
 
 // FUNCTION: LEGOBATMAN 0x00796230
 char *Placeable::GetParams() { return params.data ? params.data + 1 : NULL; }
+
+// Pool delete of a 0x20-byte class.
+// FUNCTION: LEGOBATMAN 0x007962d0
+void Unk_007962d0(void *p) { g_unk02a125cc->Free(p, 0x20); }
 
 // Empty virtual bodies of the vtable at 0x90ae1c.
 struct Unk_SubSystemBodies {
@@ -802,13 +851,6 @@ void *LevelEditor::FindScene(char *name) {
   return NULL;
 }
 
-struct ChainNodeB;
-struct ChainOwnerB {
-  void Release(ChainNodeB *node, i32 size, char keep);
-};
-// GLOBAL: LEGOBATMAN 0x02a125cc
-extern ChainOwnerB *g_unk02a125cc;
-
 struct Unk00798d40String {
   u8 *data;
   ~Unk00798d40String();
@@ -830,6 +872,71 @@ void Unk_Vt90b3b0Bodies::V7(i32) {}
 Unk00798d40String::~Unk00798d40String() {
   if (data != NULL)
     g_unk02a125cc->Release((ChainNodeB *)data, *data, 0);
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00798d60
+void EdString::Set(const char *value) {
+  if (value != NULL) {
+    u32 size = NuStrLen(value) + 2;
+    if (data != NULL && size > *(u8 *)data) {
+      g_unk02a125cc->Release((ChainNodeB *)data, *(u8 *)data, 0);
+      data = NULL;
+    }
+    if (data == NULL) {
+      g_unk02a125cc->AllocString(data, size);
+    }
+    NuStrNCpy(data + 1, value, 250);
+  } else if (data != NULL) {
+    g_unk02a125cc->Release((ChainNodeB *)data, *(u8 *)data, 0);
+    data = NULL;
+  }
+}
+
+// Interface whose matrix getters (slots 6 and 8) the functions below wrap.
+struct Unk_MtxSourceView {
+  virtual void V0() = 0;
+  virtual void V1() = 0;
+  virtual void V2() = 0;
+  virtual void V3() = 0;
+  virtual void V4() = 0;
+  virtual void V5() = 0;
+  virtual void V6(NUMTX *m) = 0;
+  virtual void V7() = 0;
+  virtual void V8(NUMTX *m) = 0;
+
+  void Unk798e20(VuVec *out);
+  void Unk798e60(NUVEC *v);
+  void Unk798e90(VuVec *out);
+  void Unk798ed0(NUVEC *v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00798e20
+void Unk_MtxSourceView::Unk798e20(VuVec *out) {
+  __declspec(align(16)) NUMTX m;
+  V6(&m);
+  VuVecCopy(*out, *(VuVec *)&m.m30);
+}
+
+// FUNCTION: LEGOBATMAN 0x00798e60
+void Unk_MtxSourceView::Unk798e60(NUVEC *v) {
+  __declspec(align(16)) NUMTX m;
+  V6(&m);
+  NuMtxTranslate(&m, v);
+}
+
+// FUNCTION: LEGOBATMAN 0x00798e90
+void Unk_MtxSourceView::Unk798e90(VuVec *out) {
+  __declspec(align(16)) NUMTX m;
+  V8(&m);
+  VuVecCopy(*out, *(VuVec *)&m.m30);
+}
+
+// FUNCTION: LEGOBATMAN 0x00798ed0
+void Unk_MtxSourceView::Unk798ed0(NUVEC *v) {
+  __declspec(align(16)) NUMTX m;
+  V8(&m);
+  NuMtxTranslate(&m, v);
 }
 
 // from saga-pc editor/edlevelall.cpp
@@ -927,12 +1034,73 @@ Placeable *PlaceableHelper::Find(char *name) {
   return NULL;
 }
 
+// Value type ids registered by the class editor.
+// GLOBAL: LEGOBATMAN 0x02a125d8
+extern i32 g_unk02a125d8; // "Char"
+// GLOBAL: LEGOBATMAN 0x02a125dc
+extern i32 g_unk02a125dc; // "Short"
+// GLOBAL: LEGOBATMAN 0x02a125e4
+extern i32 g_unk02a125e4; // "Int64"
+// GLOBAL: LEGOBATMAN 0x02a125e8
+extern i32 g_unk02a125e8; // "Float"
+
+// Stores an integer source value as the given member type.
+// FUNCTION: LEGOBATMAN 0x007992a0
+void Unk007992a0(i32 type, void *dst, i32 unused, void *src, i32 size) {
+  if (type == g_unk02a125d8) {
+    *(char *)dst = *(char *)src;
+  } else if (type == g_unk02a125dc) {
+    *(i16 *)dst = *(i16 *)src;
+  } else if (type == g_unk02a125e4) {
+    *(__int64 *)dst = *(i32 *)src;
+  } else if (type == g_unk02a125e8) {
+    *(f32 *)dst = (f32) * (i32 *)src;
+  }
+}
+
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
 // LB1 draw-range test on a point (camera distance against a threshold).
 i32 Unk00796a50(VuVec *point);
 // EdDrawLineSegment
 void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour);
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00796d40
+void Unk00796d40(NUVEC *a, NUVEC *b, i32 colour) {
+  if (Unk796a50(a) && Unk796a50(b)) {
+    if (NewPrim == EDDRAW_PRIM_PENDING) {
+      Unk006f5cc0(0xe, 5, EdDrawMtl[NewMtl], NewMtx);
+      NewPrim = EDDRAW_PRIM_LINES;
+    }
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZInline(a->x, a->y, a->z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZInline(b->x, b->y, b->z);
+  }
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00796e40
+void Unk00796e40(NUVEC *position, f32 size, i32 colour) {
+  if (Unk796a50(position)) {
+    VuVec start;
+    __declspec(align(16)) VuVec end;
+    start.y = end.y = position->y;
+    start.z = end.z = position->z;
+    start.x = position->x - size;
+    end.x = position->x + size;
+    Unk00796d40(&start.xyz, &end.xyz, colour);
+    start.x = end.x = position->x;
+    start.y = position->y - size;
+    end.y = position->y + size;
+    Unk00796d40(&start.xyz, &end.xyz, colour);
+    start.y = end.y = position->y;
+    start.z = position->z - size;
+    end.z = position->z + size;
+    Unk00796d40(&start.xyz, &end.xyz, colour);
+  }
+}
 
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00796f20
@@ -1113,6 +1281,83 @@ void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
   }
 }
 
+static inline VuVec VuVecMake(f32 x, f32 y, f32 z, f32 w) {
+  VuVec v;
+  v.x = x;
+  v.y = y;
+  v.z = z;
+  v.w = w;
+  return v;
+}
+
+// from saga-pc editor/edlevelall.cpp _EdDrawLineSphere
+// FUNCTION: LEGOBATMAN 0x00797690
+void EdDrawLineSphere(NUVEC *center, f32 radius, f32 scale, i32 colour) {
+  NUVEC *center_local = center;
+  VuVec first;
+  __declspec(align(16)) VuVec second;
+  f64 radius_squared;
+  f32 first_radius;
+  f32 second_radius;
+  f32 first_height;
+  f32 second_height;
+  i32 latitude;
+  i32 angle;
+  f32 cosine;
+  f32 sine;
+  if (Unk796a50(center_local)) {
+    radius_squared = radius * radius;
+    for (latitude = 0; latitude < 8; latitude++) {
+      if (latitude < 4) {
+        first_radius = NuSinApprox(latitude * 0x1000) * radius;
+      } else {
+        first_radius = NuSinApprox((8 - latitude) * 0x1000) * radius;
+      }
+      if (latitude < 3) {
+        second_radius = NuSinApprox((latitude + 1) * 0x1000) * radius;
+      } else {
+        second_radius = NuSinApprox((7 - latitude) * 0x1000) * radius;
+      }
+      first_height =
+          NuFsqrt((f32)(radius_squared - first_radius * first_radius)) * scale;
+      second_height =
+          NuFsqrt((f32)(radius_squared - second_radius * second_radius)) *
+          scale;
+      if (latitude > 4) {
+        first_height = -first_height;
+      }
+      if (latitude > 3) {
+        second_height = -second_height;
+      }
+      first_height += center_local->y;
+      second_height += center_local->y;
+      for (angle = 0; angle < 0x10000; angle += 0x2000) {
+        cosine = NuCosApprox(angle);
+        sine = NuSinApprox(angle);
+        VuVecCopy(first,
+                  VuVecMake(center_local->x + first_radius * cosine,
+                            first_height, center_local->z + first_radius * sine,
+                            1.0f));
+        VuVecCopy(second,
+                  VuVecMake(center_local->x + second_radius * cosine,
+                            second_height,
+                            center_local->z + second_radius * sine, 1.0f));
+        Unk00796d40(&first.xyz, &second.xyz, colour);
+        if (latitude != 0) {
+          VuVecCopy(
+              second,
+              VuVecMake(
+                  center_local->x + first_radius * NuCosApprox(angle + 0x2000),
+                  first_height,
+                  center_local->z + first_radius * NuSinApprox(angle + 0x2000),
+                  1.0f));
+          Unk00796d40(&first.xyz, &second.xyz, colour);
+        }
+      }
+    }
+  }
+}
+
 static inline i32 VuAngleDifference(i32 from, i32 to) {
   i32 difference = (from - to) & 0xffff;
   if (difference >= 0x8000) {
@@ -1191,15 +1436,6 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle,
     EdDrawPolyTri(center, (nuvec_s *)&first, (nuvec_s *)&second, colour);
     angle = next_angle;
   } while (remaining > 0);
-}
-
-static inline VuVec VuVecMake(f32 x, f32 y, f32 z, f32 w) {
-  VuVec v;
-  v.x = x;
-  v.y = y;
-  v.z = z;
-  v.w = w;
-  return v;
 }
 
 void NuPrimFlushCount2(void);

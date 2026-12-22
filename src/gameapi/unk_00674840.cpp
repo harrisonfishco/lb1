@@ -42,3 +42,62 @@ void FUN_006748a0(const char *name, char *bik, char *sub) {
     NuStrCat(sub, ".sub");
   }
 }
+
+// The movie player's state (set here, read by the per-frame callback).
+// GLOBAL: LEGOBATMAN 0x00ad2a40
+extern f32 g_unk00ad2a40;
+// GLOBAL: LEGOBATMAN 0x00ad2a44
+extern i32 g_unk00ad2a44;
+// GLOBAL: LEGOBATMAN 0x00ad2a48
+extern i32 (*g_unk00ad2a48)(void);
+// GLOBAL: LEGOBATMAN 0x00ad2a4c
+extern f32 g_unk00ad2a4c;
+extern i32 g_unk00a28b4c;
+
+void FUN_00674960();
+i32 FUN_005a39b0(void);
+void NuSoundMgrUnk00536140();
+void FUN_005360e0();
+i32 NuFmvPlayV(i32 option, ...);
+
+// FUNCTION: LEGOBATMAN 0x00674a00
+i32 FUN_00674a00(const char *name, void *buffer, void **end, f32 frameTime,
+                 i32 (*callback)(void), f32 volume) {
+  char bik[0x80];
+  char sub[0x80];
+
+  g_unk00ad2a44 = 0;
+  if (name == 0)
+    return 0;
+  FUN_006748a0(name, bik, sub);
+
+  char buf[0x40];
+  NuStrCpy(buf, name);
+  if (NuStrICmp(buf, "demointro") == 0 && g_a96070 != 0) {
+    NuStrCat(buf, "_pal");
+  }
+  NuStrCpy(bik, "movies\\");
+  NuStrCat(bik, buf);
+  NuStrCat(bik, ".bik");
+  NuStrCpy(sub, "movies\\");
+  NuStrCat(sub, buf);
+  NuStrCat(sub, ".sub");
+
+  if (g_unk00a28b4c == 0) {
+    NuSoundMgrUnk00536140();
+    FUN_005360e0();
+  }
+  g_unk00ad2a40 = 0.0f;
+  g_unk00ad2a48 = callback;
+  f32 vol = volume;
+  g_unk00ad2a4c = frameTime;
+  if (callback == 0)
+    g_unk00ad2a48 = FUN_005a39b0;
+
+  if (buffer != 0 && end != 0 &&
+      NuFmvPlayV(2, bik, 3, 4, 2, 7, FUN_00674960, 10, 0, 14, &vol, 8, buffer,
+                 *end, 5, sub, 1) != 0) {
+    return g_unk00ad2a44 != 0 ? 1 : 2;
+  }
+  return 0;
+}

@@ -166,6 +166,56 @@ struct ShopObj {
 extern ShopSrc *g_unk009c58ec;
 extern u16 g_unk009c58f2;
 
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+i32 NuAtan2D(f32 dx, f32 dy);
+void *NuSplineFind(void *scene, char *name);
+
+struct Unk4e5b70Spline {
+  i16 count;
+  char pad2[6];
+  nuvec_s *pts;
+};
+
+struct Unk4e5b70Shop {
+  char pad0[0xc90];
+  Unk4e5b70Spline *top;
+  Unk4e5b70Spline *bottom;
+  Unk4e5b70Spline *codes;
+  char padc9c[0xfc0 - 0xc9c];
+  nuvec_s shelf_pos[6];
+  nuvec_s sub_pos[7];
+  char pad105c[0x13f4 - 0x105c];
+  u16 angle;
+};
+
+// FUNCTION: LEGOBATMAN 0x004e5b70
+static __declspec(noinline) void FUN_004e5b70(char *name) {
+  Unk4e5b70Shop *s = (Unk4e5b70Shop *)((ShopArg *)g_unk00960894)->p;
+  if (s == 0)
+    return;
+  s->top = (Unk4e5b70Spline *)NuSplineFind(g_unk00960894->scn140, name);
+  s->bottom = (Unk4e5b70Spline *)NuSplineFind(g_unk00960894->scn140, name);
+  s->codes = (Unk4e5b70Spline *)NuSplineFind(g_unk00960894->scn140, name);
+  if (s->top == 0 || s->bottom == 0 || s->codes == 0)
+    return;
+  i32 n1 = s->top->count;
+  i32 n2 = s->bottom->count;
+  i32 i;
+  nuvec_s first;
+  nuvec_s last;
+  nuvec_s d;
+  memset(s->sub_pos, 0, sizeof(s->sub_pos));
+  memset(s->shelf_pos, 0, sizeof(s->shelf_pos));
+  for (i = 0; i < n1; i++)
+    s->shelf_pos[i] = s->top->pts[i];
+  for (i = 0; i < n2; i++)
+    s->sub_pos[i] = s->bottom->pts[i];
+  first = s->top->pts[0];
+  last = s->top->pts[n1];
+  NuVecSub(&d, &last, &first);
+  s->angle = (u16)NuAtan2D(d.x, d.z);
+}
+
 // STUB: LEGOBATMAN 0x004e5d80
 void FUN_004e5d80(ShopObj *o) {
   i32 i = 0;
@@ -486,11 +536,34 @@ static void Shop_DrawItem(char *item, f32 *pos, f32 scale, f32 alpha,
   }
 }
 
-// Keeps Shop_DrawItem alive and static until its caller is in this file.
-void Unk_InlineUser_004e6d80(char *item, f32 *pos, f32 scale, f32 alpha,
-                             i32 opaque, u16 rot) {
-  Shop_DrawItem(item, pos, scale, alpha, opaque, 0.0f, 0, rot, 0);
-  Shop_DrawItem(item + 0x74, pos + 3, alpha, scale, 0, 1.0f, rot, 0, rot);
+// GLOBAL: LEGOBATMAN 0x00943e7c
+extern f32 g_unk00943e7c;
+// GLOBAL: LEGOBATMAN 0x00943e80
+extern f32 g_unk00943e80;
+// GLOBAL: LEGOBATMAN 0x00943e84
+extern f32 g_unk00943e84;
+// GLOBAL: LEGOBATMAN 0x009ccd98
+extern f32 g_unk009ccd98;
+
+// FUNCTION: LEGOBATMAN 0x004e6e80
+void FUN_004e6e80(char *s) {
+  Shop_DrawItem(s + 0x9bc, (f32 *)(s + 0xfc0), *(f32 *)(s + 0x10f4), 1.0f, 1,
+                *(f32 *)(s + 0x10ac) + g_unk00943e84, 0, *(u16 *)(s + 0x13f4),
+                0);
+  FUN_004e6a00(s + 0xa30, (f32 *)(s + 0xfcc), *(f32 *)(s + 0x10f8),
+               *(f32 *)(s + 0x10b0) + g_unk009ccd98, 0, *(u16 *)(s + 0x13f4),
+               0);
+  Shop_DrawItem(s + 0xaa4, (f32 *)(s + 0xfd8), *(f32 *)(s + 0x10fc), 1.0f, 1,
+                *(f32 *)(s + 0x10b4) + g_unk00943e80, 0, *(u16 *)(s + 0x13f4),
+                0);
+  FUN_004e6c90(s + 0x54, (f32 *)(s + 0xfe4), *(f32 *)(s + 0x1100),
+               *(f32 *)(s + 0x10b8) + g_unk00943e7c, 0, *(u16 *)(s + 0x13f4), 0,
+               0.0f);
+  Shop_DrawItem(s + 0xb18, (f32 *)(s + 0xfe4), *(f32 *)(s + 0x1100), 1.0f, 0,
+                *(f32 *)(s + 0x10b8) + g_unk00943e7c, 0, *(u16 *)(s + 0x13f4),
+                0);
+  Shop_DrawItem(s + 0xb8c, (f32 *)(s + 0xff0), *(f32 *)(s + 0x1104), 1.0f, 1,
+                *(f32 *)(s + 0x10bc), 0, *(u16 *)(s + 0x13f4), 0);
 }
 
 struct Unk5d51e0Hint;
@@ -559,50 +632,7 @@ struct Unk4e70a0V3 {
   u32 x, y, z;
 };
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-struct Unk4e5b70Spline {
-  i16 count;
-  char pad2[6];
-  Unk4e70a0V3 *pts;
-};
-
-// Stand-in for 0x4e5b70 (lives in another file): gives the shop camera setup
-// in FUN_004e70a0 its register convention.
-static __declspec(noinline) void FUN_004e5b70(char *name) {
-  char *s = ((ShopArg *)g_unk00960894)->p;
-  if (s == 0)
-    return;
-  void *scene = *(void **)((char *)g_unk00960894 + 0x140);
-  Unk4e5b70Spline *a = (Unk4e5b70Spline *)NuSplineFind(scene, name);
-  *(Unk4e5b70Spline **)(s + 0xc90) = a;
-  scene = *(void **)((char *)g_unk00960894 + 0x140);
-  *(void **)(s + 0xc94) = NuSplineFind(scene, name);
-  scene = *(void **)((char *)g_unk00960894 + 0x140);
-  *(void **)(s + 0xc98) = NuSplineFind(scene, name);
-  Unk4e5b70Spline *c90 = *(Unk4e5b70Spline **)(s + 0xc90);
-  Unk4e5b70Spline *c94 = *(Unk4e5b70Spline **)(s + 0xc94);
-  if (c90 != 0 && c94 != 0 && *(void **)(s + 0xc98) != 0) {
-    i32 n1 = c90->count;
-    i32 n2 = c94->count;
-    i32 i;
-    nuvec_s first;
-    nuvec_s last;
-    nuvec_s d;
-    memset(s + 0x1008, 0, 0x54);
-    memset(s + 0xfc0, 0, 0x48);
-    for (i = 0; i < n1; i++)
-      ((Unk4e70a0V3 *)(s + 0xfc0))[i] =
-          (*(Unk4e5b70Spline **)(s + 0xc90))->pts[i];
-    for (i = 0; i < n2; i++)
-      ((Unk4e70a0V3 *)(s + 0x1008))[i] =
-          (*(Unk4e5b70Spline **)(s + 0xc94))->pts[i];
-    *(Unk4e70a0V3 *)&first = (*(Unk4e5b70Spline **)(s + 0xc90))->pts[0];
-    *(Unk4e70a0V3 *)&last = (*(Unk4e5b70Spline **)(s + 0xc90))->pts[n1];
-    NuVecSub(&d, &last, &first);
-    *(u16 *)(s + 0x13f4) = (u16)NuAtan2D(d.x, d.z);
-  }
-}
 u32 CRC_ProcessStringIgnoreCase(const char *str);
 i32 CutScenePlayer_GetId_0061d740(void);
 void *CutScenePlayer_Active_0061d730(void);
@@ -1751,12 +1781,6 @@ static int FUN_004ecaa0(int x, char *p) {
   return 0;
 }
 
-// Keeps FUN_004ecaa0 alive and static until its caller (0x004ef8e0) is in this
-// file.
-int Unk_InlineUser_004ecaa0(int x, char *p, char *q) {
-  return FUN_004ecaa0(x, p) + FUN_004ecaa0(x + 1, q);
-}
-
 // FUNCTION: LEGOBATMAN 0x004ecb50
 void Unk004ecb50() {
   if (g_unk009ccd14 != 0) {
@@ -2731,6 +2755,67 @@ i32 FUN_004ef7a0(i32 a) {
   g_unk009ccc10 = 0x4ec990;
   g_unk009ccc88 = (void (*)())0x4e8f50;
   return 1;
+}
+
+extern f32 g_unk00943d34, g_unk00943d38;
+extern f32 g_unk009ccc28;
+extern i32 g_unk009ccc2c, g_unk009ccd20;
+
+// STUB: LEGOBATMAN 0x004ef8e0
+i32 FUN_004ef8e0(i32 x) {
+  char *s = *(char **)(WORLD + 0x53b0);
+  if (s == 0) {
+    return 1;
+  }
+  FUN_004e5d80((ShopObj *)s);
+  g_unk009ccbe8 = 0.0f;
+  g_unk009ccbec = 0.4f;
+  g_unk009ccbf0 = 0.8f;
+  g_unk009ccbf8 = 0.8f;
+  g_unk009ccbfc = 0.4f;
+  g_unk009ccc00 = 0.0f;
+  if (g_unk009ccbe4 < 1.0f) {
+    g_unk009ccbe4 += FRAMETIME * 2.0f;
+    if (g_unk009ccbe4 > 1.0f) {
+      g_unk009ccbe4 = 1.0f;
+    }
+  }
+  g_unk009ccc28 = SeekLinearF(g_unk009ccc28, 1.0f, (f32)(FRAMETIME * 3.0));
+  *(f32 *)(s + 0x106c) = g_unk00943d34;
+  *(f32 *)(s + 0x1068) = g_unk00943d38;
+  if (g_unk009ccc38 == 0 || g_unk00acb6c0 != 0) {
+    if (g_unk00acb6c0 != 0) {
+      g_unk00acb6c0 = 0;
+      g_unk009ccc38 = (Unk4ecaa0Fn)g_unk009ccc34;
+      for (i32 i = 0; i < 3; i++) {
+        g_unk009ccd00[i] = (Unk4ecaa0Fn)(&g_unk009ccc3c)[i];
+        g_unk009ccc18[i] = (void (*)())(&g_unk009ccc94)[i];
+      }
+      g_unk009ccc10 = g_unk009ccc0c;
+      g_unk009ccce8 = g_unk009ccc30;
+      *(f32 *)(s + 0x1104) = *(f32 *)(s + 0x13e0);
+      g_unk009ccc88 = (void (*)())g_unk009ccd10;
+      *(f32 *)(s + 0x10bc) = *(f32 *)(s + 0x13e4);
+      g_unk009ccc90 = g_unk009ccc24;
+      g_unk009ccca4 = g_unk009ccc8c;
+    } else {
+      i32 picked = g_unk009ccd20;
+      *(f32 *)(s + 0x132c) = 0.001f;
+      *(i32 *)(s + 0x13ec) = 0;
+      *(f32 *)(s + 0x1328) = 0.001f;
+      *(i32 *)(s + 0x1330) = 0;
+      g_unk009ccc38 = (Unk4ecaa0Fn)0x4eef50;
+      g_unk009ccc2c = 1;
+      g_unk009ccce8 = picked;
+      g_unk009ccd20 = 0;
+      g_unk009ccc88 = (void (*)())0x4e8b10;
+      g_unk009ccca4 = 0;
+      g_unk009ccd00[0] = 0;
+      g_unk009ccc18[0] = 0;
+      g_unk009ccc90 = 0;
+    }
+  }
+  return FUN_004ecaa0(x, s) != 0;
 }
 
 struct InteractiveDisplayManager {

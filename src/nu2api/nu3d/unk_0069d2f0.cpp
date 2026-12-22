@@ -203,6 +203,74 @@ ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
   return operand;
 }
 
+// TCS layout: Tokenizer::Token is the lexical slice.
+struct Tokenizer {
+  typedef ShaderLexicalSlice Token;
+};
+
+struct GraphBuilder {
+  static i32 convertToSemantic(Tokenizer::Token const &token);
+};
+
+// name from the Mac build
+// FUNCTION: LEGOBATMAN 0x0069d8c0
+i32 GraphBuilder::convertToSemantic(Tokenizer::Token const &token) {
+  ShaderLexicalSlice &slice = const_cast<ShaderLexicalSlice &>(token);
+  if (slice.Equals("default"))
+    return 1;
+  if (slice.Equals("strict"))
+    return 0xd;
+  if (slice.Equals("semantic_default"))
+    return 1;
+  if (slice.Equals("semantic_position"))
+    return 2;
+  if (slice.Equals("semantic_position1"))
+    return 3;
+  if (slice.Equals("semantic_vpos"))
+    return 4;
+  if (slice.Equals("semantic_normal"))
+    return 5;
+  if (slice.Equals("semantic_tangent"))
+    return 6;
+  if (slice.Equals("semantic_binormal"))
+    return 7;
+  if (slice.Equals("semantic_bitangent"))
+    return 7;
+  if (slice.Equals("semantic_tangent1"))
+    return 8;
+  if (slice.Equals("semantic_colorx"))
+    return 9;
+  if (slice.Equals("semantic_color0"))
+    return 0xa;
+  if (slice.Equals("semantic_color1"))
+    return 0xb;
+  if (slice.Equals("semantic_fog"))
+    return 0xc;
+  if (slice.Equals("semantic_texcoordx"))
+    return 0xd;
+  if (slice.Equals("semantic_texcoord0"))
+    return 0xe;
+  if (slice.Equals("semantic_texcoord1"))
+    return 0xf;
+  if (slice.Equals("semantic_texcoord2"))
+    return 0x10;
+  if (slice.Equals("semantic_texcoord3"))
+    return 0x11;
+  if (slice.Equals("semantic_texcoord4"))
+    return 0x12;
+  if (slice.Equals("semantic_texcoord5"))
+    return 0x13;
+  if (slice.Equals("semantic_texcoord6"))
+    return 0x14;
+  if (slice.Equals("semantic_texcoord7"))
+    return 0x15;
+  if (slice.Equals("semantic_blendIndices0"))
+    return 0x16;
+  if (slice.Equals("semantic_blendWeight0"))
+    return 0x17;
+  return slice.Equals("semantic_index") ? 0x18 : 0;
+}
+
 #include <new>
 
 // SYNTHETIC: LEGOBATMAN 0x0069d3e0 std::bad_alloc::`scalar deleting destructor'

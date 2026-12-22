@@ -61,10 +61,45 @@ void FUN_00692d10(i32 id, RndrSizePacket *p);
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 void NuRndrResetStreamBuffer(void);
+// GLOBAL: LEGOBATMAN 0x00b1bf68
 extern void *g_stream_b1bf68;
+// GLOBAL: LEGOBATMAN 0x029d1074
 extern void *g_stream_29d1074;
+// GLOBAL: LEGOBATMAN 0x029dcc54
 extern i32 g_stream_29dcc54;
+// GLOBAL: LEGOBATMAN 0x029dcc58
 extern i32 g_stream_29dcc58;
+// GLOBAL: LEGOBATMAN 0x00b05ffc
+extern char g_unk00b05ffc[];
+// GLOBAL: LEGOBATMAN 0x02993f78
+extern u32 g_stream_used_2993f78;
+// GLOBAL: LEGOBATMAN 0x029d1060
+extern u32 g_stream_max_used_29d1060;
+void Unk_006e40d0(void);
+extern "C" __declspec(dllimport) void __stdcall DebugBreak(void);
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// 0x006ebc00: matches byte for byte, but is not a function start in
+// tools/symbols yet.
+void NuRndrSwapStreamBuffers(void) {
+  switch (g_stream_29dcc58) {
+  case 0:
+    g_stream_used_2993f78 = *(u32 *)g_unk00b05ffc - (u32)g_stream_29d1074;
+    break;
+  case 1:
+    g_stream_used_2993f78 = *(u32 *)g_unk00b05ffc - (u32)g_stream_b1bf68;
+    break;
+  }
+  if (g_stream_used_2993f78 > g_stream_max_used_29d1060) {
+    g_stream_max_used_29d1060 = g_stream_used_2993f78;
+  }
+  if (g_stream_used_2993f78 > (u32)g_stream_29dcc54) {
+    Unk_006e40d0();
+    DebugBreak();
+  }
+  g_stream_29dcc58 = (g_stream_29dcc58 + 1) % 2;
+  NuRndrResetStreamBuffer();
+}
 
 // STUB: LEGOBATMAN 0x006ebc80
 void NuRndrStreamInit(i32 size, u32 *cursor) {
@@ -863,7 +898,10 @@ void Unk_006ed680(void) {}
 
 struct VpDevView {
   i32 x, y, width, height, min_z, max_z;
-  i32 rest[10];
+  f32 unk18, unk1c;
+  f32 clip_min_x, clip_min_y, clip_max_x, clip_max_y;
+  f32 projection_scale_x, projection_scale_y;
+  f32 scissor_scale_x, scissor_scale_y;
 };
 struct VpRestoreViewport {
   i32 x, y;
@@ -912,6 +950,130 @@ void NuVpBuildScalingTemplate(void) {
   NuCameraScalingTemplate.m31 = (f32)(0.0 + (f64)height * NuQFntHalfScale);
   NuCameraScalingTemplate.m32 = min_z;
   NuCameraScalingTemplate.m33 = 1.0f;
+}
+
+// GLOBAL: LEGOBATMAN 0x029d1278
+extern f32 g_unk029d1278;
+// GLOBAL: LEGOBATMAN 0x00b0bab0
+extern f32 g_unk00b0bab0;
+// GLOBAL: LEGOBATMAN 0x00b0baf8
+extern f32 g_unk00b0baf8;
+// GLOBAL: LEGOBATMAN 0x00b1bf6c
+extern f32 g_unk00b1bf6c;
+// GLOBAL: LEGOBATMAN 0x029f3f74
+extern i32 g_unk029f3f74;
+// GLOBAL: LEGOBATMAN 0x029f3f78
+extern i32 g_unk029f3f78;
+// GLOBAL: LEGOBATMAN 0x009a7220
+extern numtx_s g_unk009a7220;
+void BeginUnk009d58f4Section(void);
+void EndUnk009d58f4Section(void);
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp (NuVpUpdate)
+// STUB: LEGOBATMAN 0x006ed9a0
+void FUN_006ed9a0(void) {
+  VpRestoreViewport viewport;
+  i32 x;
+  i32 y;
+  i32 width;
+  i32 height;
+  i32 right;
+  i32 bottom;
+  i32 limit_x;
+  i32 limit_y;
+  i32 clipped_left;
+  i32 clipped_top;
+  f32 rounded_width;
+  f32 rounded_height;
+  f32 reciprocal;
+  if (vport_inval_29de424 == 0) {
+    return;
+  }
+  clipped_left = 0;
+  clipped_top = 0;
+  g_unk029d1278 = 1.0f;
+  g_unk00b1bf6c = 0.0f;
+  g_unk00b0baf8 = 0.0f;
+  g_unk00b0bab0 = 1.0f;
+  viewport = *(VpRestoreViewport *)&vpCurrent_29e3ae0;
+  width = vpCurrent_29e3ae0.width;
+  height = vpCurrent_29e3ae0.height;
+  x = vpCurrent_29e3ae0.x;
+  y = vpCurrent_29e3ae0.y;
+  limit_x = (i32)((u32)g_unk029f3f74 << 4);
+  limit_y = (i32)((u32)g_unk029f3f78 << 4);
+  right = (i32)((u32)x + (u32)width);
+  bottom = (i32)((u32)y + (u32)height);
+  if (right < 0 || x >= limit_x || bottom < 0 || y >= limit_y) {
+    x = y = width = height = 0;
+  } else {
+    if (x < 0) {
+      width = right;
+      x = 0;
+      clipped_left = 1;
+    }
+    if (right > limit_x) {
+      width = (i32)((u32)width + (u32)limit_x - (u32)right);
+    }
+    if (y < 0) {
+      height = bottom;
+      y = 0;
+      clipped_top = 1;
+    }
+    if (bottom > limit_y) {
+      height = (i32)((u32)height + (u32)limit_y - (u32)bottom);
+    }
+    if (width <= 0 || height <= 0) {
+      x = y = width = height = 0;
+    } else {
+      rounded_width = (f32)width;
+      g_unk029d1278 = (f64)vpCurrent_29e3ae0.width / rounded_width;
+      rounded_height = (f32)height;
+      g_unk00b0bab0 = (f64)vpCurrent_29e3ae0.height / rounded_height;
+      g_unk00b1bf6c =
+          (f64)(i32)((u32)vpCurrent_29e3ae0.width - (u32)width) / rounded_width;
+      g_unk00b0baf8 = -(f32)(i32)((u32)vpCurrent_29e3ae0.height - (u32)height) /
+                      rounded_height;
+      if (clipped_left != 0) {
+        g_unk00b1bf6c = -g_unk00b1bf6c;
+      }
+      if (clipped_top != 0) {
+        g_unk00b0baf8 = -g_unk00b0baf8;
+      }
+    }
+  }
+  viewport.x = (u32)(x >> 4);
+  viewport.y = (u32)(y >> 4);
+  viewport.width = (u32)(width >> 4);
+  viewport.height = (u32)(height >> 4);
+  vport_inval_29de424 = 0;
+  BeginUnk009d58f4Section();
+  NuVpSubmit(&viewport);
+  EndUnk009d58f4Section();
+  NuMtxSetIdentity(&g_unk009a7220);
+  NuVpBuildScalingTemplate();
+  if (vpCurrent_29e3ae0.clip_min_x == 0.0f &&
+      vpCurrent_29e3ae0.clip_max_x == 1.0f) {
+    vpCurrent_29e3ae0.projection_scale_x = 1.0f;
+    vpCurrent_29e3ae0.scissor_scale_x =
+        (f64)vpCurrent_29e3ae0.width * (1.0 / 65536.0);
+  } else {
+    reciprocal = (f32)(1.0 / ((f64)vpCurrent_29e3ae0.clip_max_x -
+                              (f64)vpCurrent_29e3ae0.clip_min_x));
+    vpCurrent_29e3ae0.scissor_scale_x = reciprocal;
+    vpCurrent_29e3ae0.projection_scale_x = vpCurrent_29e3ae0.scissor_scale_x;
+  }
+  if (vpCurrent_29e3ae0.clip_min_y == 0.0f &&
+      vpCurrent_29e3ae0.clip_max_y == 1.0f) {
+    vpCurrent_29e3ae0.projection_scale_y = 1.0f;
+    vpCurrent_29e3ae0.scissor_scale_y =
+        (f64)vpCurrent_29e3ae0.height * (1.0 / 65536.0);
+  } else {
+    reciprocal = (f32)(1.0 / ((f64)vpCurrent_29e3ae0.clip_max_y -
+                              (f64)vpCurrent_29e3ae0.clip_min_y));
+    vpCurrent_29e3ae0.scissor_scale_y = reciprocal;
+    vpCurrent_29e3ae0.projection_scale_y = vpCurrent_29e3ae0.scissor_scale_y;
+  }
 }
 
 struct RPV_PREFIX {
@@ -1459,6 +1621,97 @@ void NuRndrParticleSetRepeat(NUVEC *position) {
   position->z = NuRndrDebBase.z + repeat.z * NuRndrDebRange.z;
 }
 
+struct PC_PARTICLE_SHAPE_KEY {
+  NUVEC position;
+  NUVEC texture_offset;
+  NUVEC extent;
+  u32 unk24;
+};
+struct PC_PARTICLE_SHAPE {
+  char unk00[0x10];
+  f32 gravity;
+  char unk14[0x38];
+  PC_PARTICLE_SHAPE_KEY keys[64];
+};
+struct PC_PARTICLE_LAUNCH {
+  NUVEC position;
+  f32 start_time;
+  NUVEC velocity;
+  f32 key_rate;
+};
+struct DebrisPlane {
+  f32 x, y, z, w;
+};
+// GLOBAL: LEGOBATMAN 0x00b097c8
+extern NUMTX NuRndr_DebrisMtx;
+// GLOBAL: LEGOBATMAN 0x00b111d8
+extern DebrisPlane NuRndr_DebrisPlane;
+void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp (NuRndrParticleDraw)
+// FUNCTION: LEGOBATMAN 0x006ee7d0
+void FUN_006ee7d0(i32 unused0, PC_PARTICLE_SHAPE *shape,
+                  PC_PARTICLE_LAUNCH *launches, f32 time, NUMTX *matrix,
+                  i32 unused1, f32 plane_limit, i32 type) {
+  PC_PARTICLE_LAUNCH *launch = &launches[1];
+  PC_PARTICLE_SHAPE_KEY *frames = shape->keys;
+  i32 count = 32;
+  for (i32 i = 0; i != count; i++, ++launch) {
+    f32 age = time - launch->start_time;
+    u32 key = (u32)(age * launch->key_rate);
+    if (key < 0x3f) {
+      f32 blend = age * launch->key_rate - key;
+      PC_PARTICLE_SHAPE_KEY *first = &frames[key];
+      NUVEC position;
+      NUVEC rotated;
+      position.x = launch->velocity.x * age + launch->position.x;
+      position.y = launch->velocity.y * age + launch->position.y +
+                   shape->gravity * age * age * 0.945f;
+      position.z = launch->velocity.z * age + launch->position.z;
+      rotated.x = matrix->m00 * position.x + matrix->m10 * position.y +
+                  matrix->m20 * position.z;
+      rotated.y = matrix->m01 * position.x + matrix->m11 * position.y +
+                  matrix->m21 * position.z;
+      rotated.z = matrix->m02 * position.x + matrix->m12 * position.y +
+                  matrix->m22 * position.z;
+      NuRndr_DebrisMtx.m30 = matrix->m30 + rotated.x;
+      NuRndr_DebrisMtx.m31 = matrix->m31 + rotated.y;
+      NuRndr_DebrisMtx.m32 = matrix->m32 + rotated.z;
+      if (type == 6 || type == 7) {
+        NuRndrParticleSetRepeat((NUVEC *)&NuRndr_DebrisMtx.m30);
+      }
+      f32 distance = NuRndr_DebrisPlane.y * NuRndr_DebrisMtx.m31 +
+                     NuRndr_DebrisPlane.x * NuRndr_DebrisMtx.m30 +
+                     NuRndr_DebrisPlane.z * NuRndr_DebrisMtx.m32 +
+                     NuRndr_DebrisPlane.w;
+      if (distance < plane_limit) {
+        continue;
+      }
+      NUVEC offset;
+      NUVEC extent;
+      NUVEC texture_offset;
+      offset.x =
+          first[1].position.x * blend + first->position.x * (1.0f - blend);
+      offset.y =
+          first[1].position.y * blend + first->position.y * (1.0f - blend);
+      offset.z =
+          first[1].position.z * blend + first->position.z * (1.0f - blend);
+      extent.x = first[1].extent.x * blend + first->extent.x * (1.0f - blend);
+      extent.y = first[1].extent.y * blend + first->extent.y * (1.0f - blend);
+      extent.z = first[1].extent.z * blend + first->extent.z * (1.0f - blend);
+      texture_offset.x = first[1].texture_offset.x * blend +
+                         first->texture_offset.x * (1.0f - blend);
+      texture_offset.y = first[1].texture_offset.y * blend +
+                         first->texture_offset.y * (1.0f - blend);
+      texture_offset.z = first[1].texture_offset.z * blend +
+                         first->texture_offset.z * (1.0f - blend);
+      NuVecMtxTransform(&offset, &offset, &NuRndr_DebrisMtx);
+      NuVecMtxTransform(&extent, &extent, &NuRndr_DebrisMtx);
+      NuVecMtxTransform(&texture_offset, &texture_offset, &NuRndr_DebrisMtx);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006ef210
 void NuPrimFlushCount(void) {
   *g_unk029dcd3c = g_unk029dcd38;
@@ -1653,6 +1906,111 @@ struct NUMTL_PS {
   u32 vertex_format;
 };
 void NuShaderMtlDescInit(void *shader);
+struct NUPLANE;
+struct NUPORTALSPHERE {
+  char pad0[0x10];
+};
+typedef struct NUGSCNROOM_s { // size 0x18
+  i16 *instance_indices;      // 0x00
+  NUPLANE *planes;            // 0x04
+  i16 *portal_indices;        // 0x08
+  i16 instance_count;         // 0x0c
+} NUGSCNROOM;
+typedef struct NUPORTAL_FRUSTUM {
+  f32 transposed_planes[32]; // 0x00
+  NUPLANE *planes;           // 0x80
+  char pad84[0x9c - 0x84];
+  i16 plane_count; // 0x9c
+} NUPORTAL_FRUSTUM;
+struct PortalBox {
+  f32 center[4];
+  f32 extent[4];
+};
+struct PortalDisplayList {
+  char pad0[0x48];
+  u8 *visibility_flags; // 0x48
+  char pad4c[0x74 - 0x4c];
+  u32 render_flags; // 0x74
+  char pad78[0x88 - 0x78];
+  u8 *portal_visibility_overrides; // 0x88
+};
+struct PortalScene {
+  char pad0[0xf8];
+  NUPORTALSPHERE *portal_spheres; // 0xf8
+  PortalBox *portal_boxes;        // 0xfc
+  char pad100[0x110 - 0x100];
+  PortalDisplayList *display_list; // 0x110
+};
+struct Unk718ba0Obj;
+i32 FUN_00718ba0(f32 *center, f32 *extent, Unk718ba0Obj *frustum);
+i32 clipTestSphere(NUPORTALSPHERE *sphere, NUPORTAL_FRUSTUM *frustum);
+i32 clipTestBox(NUVEC *minimum, NUVEC *maximum, NUPLANE *planes,
+                i32 plane_count);
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// STUB: LEGOBATMAN 0x006ef5e0
+void FUN_006ef5e0(PortalScene *scene, NUGSCNROOM *room,
+                  NUPORTAL_FRUSTUM *frustum) {
+  PortalDisplayList *display = scene->display_list;
+  if (display != NULL && (display->render_flags & 0x4000) != 0) {
+    for (i16 i = 0; i < room->instance_count; ++i) {
+      u32 index = room->instance_indices[i];
+      u32 byte_index = index >> 3;
+      u32 bit = index & 7;
+      if (((NuPortalVisibilityBits[byte_index] >> bit) & 1) != 0) {
+        continue;
+      }
+      display = scene->display_list;
+      if (((display->portal_visibility_overrides[byte_index] >> bit) & 1) !=
+          0) {
+        NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+      } else {
+        u8 flags = display->visibility_flags[index];
+        if ((flags & 1) != 0) {
+          if ((flags & 8) != 0) {
+            NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+          } else if (FUN_00718ba0(scene->portal_boxes[index].center,
+                                  scene->portal_boxes[index].extent,
+                                  (Unk718ba0Obj *)frustum) != 0) {
+            NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+          }
+        }
+      }
+    }
+  } else {
+    for (i16 j = 0; j < room->instance_count; ++j) {
+      u32 index = room->instance_indices[j];
+      u32 byte_index = index >> 3;
+      u32 bit = index & 7;
+      if (((NuPortalVisibilityBits[byte_index] >> bit) & 1) != 0) {
+        continue;
+      }
+      display = scene->display_list;
+      if (((display->portal_visibility_overrides[byte_index] >> bit) & 1) !=
+          0) {
+        NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+        continue;
+      }
+      if ((display->visibility_flags[index] & 8) != 0) {
+        NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+        continue;
+      }
+      switch (clipTestSphere(&scene->portal_spheres[index], frustum)) {
+      case 1:
+        NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+        break;
+      case 2:
+        if (clipTestBox((NUVEC *)scene->portal_boxes[index].center,
+                        (NUVEC *)scene->portal_boxes[index].extent,
+                        frustum->planes, frustum->plane_count) != 0) {
+          NuPortalVisibilityBits[byte_index] |= (u8)(1 << bit);
+        }
+        break;
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006ef800
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d) {
   NuShaderMtlDescInit(mtl->shader);

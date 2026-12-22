@@ -110,29 +110,58 @@ struct Unk5955b0Lock {
   void *bits;
 };
 
-// Stand-in for 0x005955b0 (lives in another file): gives FUN_00595670 its
-// register convention.
+struct Unk5955b0Com {
+  virtual void __stdcall v00();
+  virtual void __stdcall v01();
+  virtual void __stdcall v02();
+  virtual void __stdcall v03();
+  virtual void __stdcall v04();
+  virtual void __stdcall v05();
+  virtual void __stdcall v06();
+  virtual void __stdcall v07();
+  virtual void __stdcall v08();
+  virtual void __stdcall v09();
+  virtual void __stdcall v10();
+  virtual void __stdcall v11();
+  virtual void __stdcall v12();
+  virtual void __stdcall v13();
+  virtual void __stdcall v14();
+  virtual void __stdcall v15();
+  virtual void __stdcall v16();
+  virtual void __stdcall v17();
+  virtual void __stdcall v18();
+  virtual void __stdcall v19();
+  virtual void __stdcall v20();
+  virtual void __stdcall v21();
+  virtual void __stdcall v22();
+  virtual i32 __stdcall CreateTexture(i32 w, i32 h, i32 levels, i32 usage,
+                                      i32 fmt, i32 pool, void **out,
+                                      void *shared);
+};
+
+// FUNCTION: LEGOBATMAN 0x005955b0
 static i32 FUN_005955b0(Unk595670Dev *dev, i32 w, i32 h, i32 usage, i32 fmt,
                         i32 pool, i32 c, Unk5955b0Tex **out, void **p1, i32 *p2,
                         i32 *src) {
   Unk5955b0Tex *tex = 0;
-  if (dev->vt->CreateTexture(dev, w, h, 1, usage, fmt, pool, (void **)&tex, 0) <
-      0) {
-    if (tex != 0)
-      tex->vt->release(tex);
-    return 0;
+  if (((Unk5955b0Com *)dev)
+          ->CreateTexture(w, h, 1, usage, fmt, pool, (void **)&tex, 0) >= 0) {
+    Unk5955b0Lock r;
+    *out = tex;
+    *src = w * h * c;
+    if (p1 != 0 && p2 != 0) {
+      if (tex->vt->lock(tex, 0, &r, 0, 0) < 0)
+        goto fail;
+      *p2 = r.pitch;
+      *p1 = r.bits;
+      tex->vt->unlock(tex, 0);
+    }
+    return 1;
   }
-  Unk5955b0Lock r;
-  *out = tex;
-  *src = w * h * c;
-  if (p1 != 0 && p2 != 0) {
-    if (tex->vt->lock(tex, 0, &r, 0, 0) < 0)
-      return 0;
-    *p2 = r.pitch;
-    *p1 = r.bits;
-    tex->vt->unlock(tex, 0);
-  }
-  return 1;
+  if (tex != 0)
+    tex->vt->release(tex);
+fail:
+  return 0;
 }
 
 struct Unk595670Surf {

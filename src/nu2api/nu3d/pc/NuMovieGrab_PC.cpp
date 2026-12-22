@@ -157,6 +157,90 @@ i32 PcGeometryBackendAvailable(void) {
   return PCDeviceHardwareVertexProcessingPC >= 4;
 }
 
+struct MovieVtx {
+  f32 x, y, z, rhw;
+  u32 color;
+  f32 u, v;
+};
+
+struct MovieVB;
+struct MovieVBVtbl {
+  void *pad0[2];
+  u32(__stdcall *Release)(MovieVB *);
+  void *pad1[8];
+  i32(__stdcall *Lock)(MovieVB *, u32, u32, void **, u32);
+  i32(__stdcall *Unlock)(MovieVB *);
+};
+struct MovieVB {
+  MovieVBVtbl *vtbl;
+};
+
+extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 pool,
+                                           u32 fvf, void *out);
+extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
+                                          i32 pool, void **resource,
+                                          void **shared_handle);
+
+struct Unk_VtObj;
+i32 FUN_00531520(Unk_VtObj *o);
+struct Unk_VtObj2;
+void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
+
+struct GeomStripEntry { // size 0x78
+  u8 pad0[0x18];
+  i32 segments; // 0x18
+  u8 pad1c[0x78 - 0x1c];
+};
+struct GeomStripDesc {
+  i32 f0;
+  i32 count; // 0x04
+  i32 f8;
+  GeomStripEntry *entries; // 0x0c
+};
+struct GeomStrip {
+  GeomStripDesc *desc; // 0x00
+  u8 pad4[0x18 - 4];
+  void *instances; // 0x18
+  void *vertices;  // 0x1c
+  void *indices;   // 0x20
+};
+struct GeomStripVtx { // size 0x10
+  f32 u, v;
+  f32 pad8[2];
+};
+
+// Creates the instance, strip vertex and strip index buffers.
+// FUNCTION: LEGOBATMAN 0x006e90b0
+i32 FUN_006e90b0(GeomStrip *g, i32 count) {
+  g->instances = 0;
+  PCDeviceCreateVertexBuffer(count * 0x50, 0x208, 0, 0, &g->instances);
+  i32 segments = g->desc ? g->desc->entries[g->desc->count - 1].segments : 5;
+  i32 nverts = segments * 2 + 2;
+  PCDeviceCreateVertexBuffer(nverts * 0x10, 0, 0, 0, &g->vertices);
+  GeomStripVtx *verts = 0;
+  FUN_005314f0(0, 0, (i32)&verts, 0, (Unk_VtObj2 *)g->vertices);
+  for (i32 i = 0; i < nverts; i++) {
+    verts[i].u = (f32)(i - 1) / (f32)(nverts - 3);
+    if (verts[i].u < 0.0f) {
+      verts[i].u = 0.0f;
+    }
+    if (verts[i].u > 1.0f) {
+      verts[i].u = 1.0f;
+    }
+    verts[i].v = (i & 1) == 0 ? 0.5f : -0.5f;
+  }
+  FUN_00531520((Unk_VtObj *)g->vertices);
+  PCDeviceCreateIndexBuffer(nverts * 2, 0, 0x65, 0, &g->indices, 0);
+  u16 *idx;
+  MovieVB *ib = (MovieVB *)g->indices;
+  ib->vtbl->Lock(ib, 0, 0, (void **)&idx, 0);
+  for (i32 j = 0; j < nverts; j++) {
+    idx[j] = (u16)j;
+  }
+  ((MovieVB *)g->indices)->vtbl->Unlock((MovieVB *)g->indices);
+  return 1;
+}
+
 #include "../../numath/nuvec4.h"
 
 #include "../../numath/nuvec.h"
@@ -757,26 +841,7 @@ extern "C" void PCDeviceDrawPrimitive(i32 type, u32 start, u32 count);
 extern void *g_unk009d0fb4;
 extern void *g_unk029dcc30;
 
-struct MovieVtx {
-  f32 x, y, z, rhw;
-  u32 color;
-  f32 u, v;
-};
-
-struct MovieVB;
-struct MovieVBVtbl {
-  void *pad0[2];
-  u32(__stdcall *Release)(MovieVB *);
-  void *pad1[8];
-  i32(__stdcall *Lock)(MovieVB *, u32, u32, void **, u32);
-  i32(__stdcall *Unlock)(MovieVB *);
-};
-struct MovieVB {
-  MovieVBVtbl *vtbl;
-};
 extern MovieVB *g_unk029dcc30_vb;
-extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 pool,
-                                           u32 fvf, void *out);
 extern u32 g_unk009d0a10;
 extern u32 g_unk009d0a14;
 

@@ -17,6 +17,7 @@ void Unk_InlineUser_005e23d0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../nu2api/numath/nuvec.h"
 
 #include <stddef.h>
+#include <stdlib.h>
 
 // TCS layout, from saga-pc legoapi/actions/movement/climbing.h
 typedef struct climb_slot_s {   // size 0x20
@@ -56,7 +57,86 @@ extern i16 ClimbAlt;
 // GLOBAL: LEGOBATMAN 0x009619a4
 extern i16 ClimbOverride;
 
+// GLOBAL: LEGOBATMAN 0x0096171c
 extern f32 g_unk0096171c;
+
+struct LedgeObj_s {
+  char pad0[0x5c];
+  nuvec_s position; // 0x5c
+  char pad68[0x80 - 0x68];
+  nuvec_s collision_position; // 0x80
+  char pad8c[0x194 - 0x8c];
+  f32 upper_y; // 0x194
+  char pad198[0x1dc - 0x198];
+  f32 radius; // 0x1dc
+  char pad1e0[0x224 - 0x1e0];
+  f32 roof_height; // 0x224
+  char pad228[0x8a8 - 0x228];
+  nuvec_s contact_position; // 0x8a8
+  nuvec_s contact_normal;   // 0x8b4
+  signed char surface;      // 0x8c0
+  char pad8c1[0x15c0 - 0x8c1];
+  u8 contact_count; // 0x15c0
+};
+
+i32 NuAtan2D(f32 dx, f32 dy);
+i32 RotDiff(u16 current, u16 target);
+f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 flags);
+// GLOBAL: LEGOBATMAN 0x009623cc
+extern u32 g_unk009623cc[][7];
+// GLOBAL: LEGOBATMAN 0x009f7a44
+extern nuvec_s ShadNorm;
+// GLOBAL: LEGOBATMAN 0x009ca98c
+extern f32 g_unk009ca98c;
+
+// FUNCTION: LEGOBATMAN 0x005e23f0
+static i32 LedgeTerrain_Attach(LedgeObj_s *object, u16 facing,
+                               nuvec_s *position, u16 *wall_angle) {
+  if (object->contact_count == 0)
+    return 0;
+  if (object->surface >= 0 && object->surface < 32 &&
+      (g_unk009623cc[object->surface][0] & 0x581) != 0)
+    return 0;
+  if (object->contact_position.y <= object->collision_position.y - (f64)0.05f)
+    return 0;
+  if (NuFabs(object->contact_normal.y) > NuSinApprox(0x6000))
+    return 0;
+  *wall_angle = NuAtan2D(object->contact_normal.x, object->contact_normal.z);
+  if (abs(RotDiff(facing, *wall_angle)) < 0x4000)
+    return 0;
+  u16 inward = *wall_angle + 0x8000;
+  f32 distance = object->radius + g_unk0096171c;
+  position->x = NuSinApprox(inward) * distance + object->position.x;
+  position->y = object->upper_y;
+  position->z = NuSinApprox(inward + 0x4000) * distance + object->position.z;
+  f32 height = GameShadow(0, position, g_unk009ca98c, -1);
+  if (height == 2000000.0f || ShadNorm.y < NuSinApprox(0x4aaa))
+    return 0;
+  f32 difference = position->y - height;
+  if (difference > (f64)0.025f || difference < (f64)-0.1f)
+    return 0;
+  if (object->roof_height != 2000000.0f && height > object->roof_height)
+    return 0;
+  position->y = height;
+  return 1;
+}
+
+// Keeps LedgeTerrain_Attach alive and static until its callers (0x005e25e0,
+// 0x005e2860) are in this file.
+void Unk_InlineUser_005e23f0(LedgeObj_s *o, u16 facing, nuvec_s *out) {
+  nuvec_s position;
+  u16 wall_angle;
+  if (LedgeTerrain_Attach(o, *(u16 *)(o->pad0 + 0x5a), &position,
+                          &wall_angle) != 0) {
+    *out = position;
+    *(u16 *)(o->pad0 + 0x5a) = wall_angle;
+  }
+  if (LedgeTerrain_Attach(o, facing, &position, &wall_angle) != 0) {
+    *out = position;
+    *(u16 *)(o->pad0 + 0x5a) = wall_angle;
+  }
+}
 
 struct Unk005e2c60Obj {
   char pad0[0x5a];
@@ -619,8 +699,8 @@ WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void FUN_005cf890(char *obj, f32 a, i32 b);
-i32 FUN_0065f4b0(void *world, nuvec_s *pos, i32 a, nuvec_s *out, i32 id,
-                 f32 *dist);
+void *FUN_0065f4b0(void *ctx, nuvec_s *pos, f32 *dist, nuvec_s *pt, i32 mode,
+                   void **entry);
 i32 ClimbType_Allowed(void *obj, u32 type);
 
 // STUB: LEGOBATMAN 0x005e3850
@@ -831,9 +911,10 @@ try_enter:
     o->v958 = o->v8a8;
     FindAnglesXY(&o->v94c, &o->a9c8, 0);
     o->f68 = o->f70 = zero;
-    if (FUN_0065f4b0(WORLD, &o->pos80, 0, &hitv, g_unk00ad1fdc, &dist) &&
+    void *entry;
+    if (FUN_0065f4b0(WORLD, &o->pos80, &dist, 0, g_unk00ad1fdc, &entry) &&
         dist < 0.2) {
-      o->surf = *(void **)&hitv;
+      o->surf = entry;
     } else {
       o->surf = 0;
     }
@@ -992,6 +1073,114 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input, f32 scale) {
     o->vel.y = PushingTowardsAngle(input, o->angle) * speed + o->vel.y;
   }
   return 1;
+}
+
+struct Unk5e4500Pad {
+  char pad0[8];
+  u32 buttons; // 0x08
+};
+struct Unk5e4500Ref {
+  char pad0[0x14];
+  u8 b14;
+};
+struct Unk5e4500Obj {
+  char pad0[0x6c];
+  f32 vel_y; // 0x6c
+  char pad70[0x80 - 0x70];
+  nuvec_s pos; // 0x80
+  char pad8c[0x24d - 0x8c];
+  u8 b24d;
+  char pad24e[0x250 - 0x24e];
+  u8 b250;
+  char pad251[0x8b4 - 0x251];
+  nuvec_s normal; // 0x8b4
+  u8 b8c0;
+  char pad8c1[0x94c - 0x8c1];
+  nuvec_s v94c; // 0x94c
+  char pad958[0x964 - 0x958];
+  nuvec_s v964; // 0x964
+  char pad970[0x98c - 0x970];
+  f32 f98c;
+  char pad990[0x998 - 0x990];
+  f32 f998;
+  char pad99c[0x9c8 - 0x99c];
+  u16 a9c8;
+  char pad9ca[0x9d0 - 0x9ca];
+  i16 anim; // 0x9d0
+  char pad9d2[0x9db - 0x9d2];
+  i8 b9db;
+  char pad9dc;
+  u8 b9dd;
+  char pad9de[0x112c - 0x9de];
+  Unk5e4500Pad *input; // 0x112c, ClimbInfo_s in the other views
+  char pad1130[0x1144 - 0x1130];
+  Unk5e4500Ref *p1144;
+  char pad1148[0x1578 - 0x1148];
+  void *surf; // 0x1578
+  char pad157c[0x15c0 - 0x157c];
+  u8 b15c0;
+};
+
+// GLOBAL: LEGOBATMAN 0x00960498
+extern i32 g_unk00960498;
+// GLOBAL: LEGOBATMAN 0x00961908
+extern i16 g_unk00961908;
+
+// FUNCTION: LEGOBATMAN 0x005e4500
+void FUN_005e4500(Unk5e4500Obj *o) {
+  if (g_unk00960498 == -1)
+    return;
+  if (o->b9db == g_unk00960498) {
+    if ((o->input->buttons & g_unk0095f728) != 0) {
+      o->vel_y = 0.0f;
+      o->b9db = -1;
+      return;
+    }
+    if (o->b24d != 0) {
+      o->b9db = -1;
+      return;
+    }
+    if (o->b250 != o->b9dd) {
+      o->vel_y = 0.0f;
+      o->b9db = -1;
+      return;
+    }
+    if (o->b9dd == 5 && o->p1144 != 0 && (o->p1144->b14 & 0x40) != 0) {
+      o->a9c8 = 0;
+      ClimbObj_SelectAnim((ClimbObj_s *)o);
+      Unk_AdjustVec_005e3730((char *)o, &o->v964);
+      return;
+    }
+    if (((ClimbInfo_s *)o->input)->f28 > 0.0f && g_unk0096190c != -1)
+      o->anim = g_unk0096190c;
+    else
+      o->anim = g_unk00961908;
+    if (o->b15c0 != 0 && o->b8c0 == o->b9dd) {
+      o->f998 = 0.25f;
+      o->v94c = o->normal;
+      return;
+    }
+    o->f998 -= g_unk00a95fe0;
+    if (o->f998 <= 0.0f)
+      o->b9db = -1;
+    return;
+  }
+  if (o->b24d != 0 || o->b15c0 == 0 || !ClimbType_Allowed(o, (i8)o->b8c0) ||
+      !(o->normal.y < -NuSinApprox(0x6000)))
+    return;
+  if (o->b9db != -1 && !(g_unk00960494 != -1 && o->b9db == g_unk00960494) &&
+      !(g_unk0096049c != -1 && o->b9db == g_unk0096049c && o->f98c >= 0.1f))
+    return;
+  o->b9db = g_unk00960498;
+  o->f998 = 0.25f;
+  o->anim = g_unk00961908;
+  o->b9dd = o->b8c0;
+  o->v94c = o->normal;
+  f32 dist;
+  void *entry;
+  if (FUN_0065f4b0(WORLD, &o->pos, &dist, 0, g_unk00ad1fdc, &entry) != 0 &&
+      dist < 0.2f)
+    o->surf = entry;
 }
 
 // FUNCTION: LEGOBATMAN 0x005e4790

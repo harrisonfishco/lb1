@@ -14,7 +14,8 @@ typedef struct GIZTURRET_s {
   u32 pad0[2];
   char name[0x10]; // 0x08
   void *parts;     // 0x18
-  u8 pad1c[0x24 - 0x1c];
+  char *anim1c;    // 0x1c, primary anim object (special at +4)
+  u8 pad20[0x24 - 0x20];
   nuvec_s position; // 0x24
   nuvec_s v30;      // 0x30
   nuvec_s v3c;      // 0x3c
@@ -70,6 +71,8 @@ typedef struct GIZTURRET_s {
   u16 b9 : 1;
   u16 b10 : 1;
   u16 b11 : 1;
+  u16 b12 : 1;
+  u16 b13 : 1;
 } GIZTURRET_s;
 
 typedef struct GIZTURRETSYS_s {
@@ -77,6 +80,7 @@ typedef struct GIZTURRETSYS_s {
   void *pool;           // 0x04
   u16 count;            // 0x08
   u16 max;              // 0x0a
+  i8 opponent_cursor;   // 0x0c
 } GIZTURRETSYS_s;
 
 typedef struct GIZTURRETPROGRESS_s {
@@ -601,6 +605,110 @@ void Unk_InlineUser_006616b0(GIZTURRET_s *turret, nuvec_s *position) {
 f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern f32 g_unk00851344;
 
+struct TurretCandidateData {
+  u32 pad0;
+  u32 model_flags; // 0x04
+};
+
+struct TurretCandidate {
+  u8 pad0[0x54];
+  TurretCandidateData *data; // 0x54
+  u8 pad58[0x80 - 0x58];
+  nuvec_s collision_position; // 0x80
+  u8 pad8c[0x1fc - 0x8c];
+  u32 b0_6 : 7; // 0x1fc
+  u32 player_active : 1;
+  u8 pad200[0x1158 - 0x200];
+  void *rider; // 0x1158
+};
+
+struct TurretApiObject {
+  TurretCandidate *owner;
+};
+
+// The turret's opponent fields.
+struct TurretOpponentView {
+  u8 pad0[0xe4];
+  TurretCandidate *opponent; // 0xe4
+  u8 pade8[0x12c - 0xe8];
+  u8 opponent_type; // 0x12c
+};
+
+// FUNCTION: LEGOBATMAN 0x00661750
+void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count,
+                                  TurretApiObject **goodies, i32 baddy_count,
+                                  TurretApiObject **baddies) {
+  f32 selected_distance = g_unk00851344;
+  TurretCandidate *selected = NULL;
+  GIZTURRET_s *turret;
+  TurretApiObject **candidates;
+  i32 count;
+
+  if (system == NULL || system->count == 0)
+    return;
+  if (++system->opponent_cursor >= system->count)
+    system->opponent_cursor = 0;
+  turret = &system->turrets[system->opponent_cursor];
+  if (turret->b0)
+    return;
+  ((TurretOpponentView *)turret)->opponent = NULL;
+  if (!turret->visible || !turret->active || turret->b3 || turret->b4 ||
+      turret->b5)
+    return;
+  if ((turret->flags108 & 4) || turret->b13) {
+    count = baddy_count;
+    candidates = baddies;
+  } else {
+    count = goody_count;
+    candidates = goodies;
+  }
+  if (count == 0 || candidates == NULL)
+    return;
+  for (i32 i = 0; i < count; ++i) {
+    TurretCandidate *candidate = candidates[i]->owner;
+    if (!(turret->flags108 & 0x4000) &&
+        (candidate->data->model_flags & 0x80000))
+      continue;
+    if ((turret->flags108 & 0x20) && candidate->rider == NULL)
+      continue;
+    f32 distance =
+        NuVecDistSqr(&candidate->collision_position, &turret->v30, NULL);
+    if (!(distance < turret->fec * turret->fec))
+      continue;
+    if (!GizTurretPointWithinBounds(turret, &candidate->collision_position))
+      continue;
+    if (turret->flags108 & 0x10) {
+      if (selected != NULL) {
+        u32 droid = candidate->data->model_flags & 0x10;
+        if (!droid || (selected->data->model_flags & 0x10)) {
+          if (droid != (selected->data->model_flags & 0x10))
+            continue;
+          if (!(distance < selected_distance))
+            continue;
+        }
+      }
+    } else if (turret->flags108 & 8) {
+      if (selected != NULL) {
+        u32 active = candidate->player_active;
+        if (!active || selected->player_active) {
+          if (active != selected->player_active)
+            continue;
+          if (!(distance < selected_distance))
+            continue;
+        }
+      }
+    } else if (!(distance < selected_distance)) {
+      continue;
+    }
+    selected = candidate;
+    selected_distance = distance;
+  }
+  if (selected != NULL) {
+    ((TurretOpponentView *)turret)->opponent = selected;
+    ((TurretOpponentView *)turret)->opponent_type = 0;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00661940
 GIZTURRET_s *GizTurret_FindNearest(GIZTURRETSYS_s *system, nuvec_s *position,
                                    GameObject_s *, f32 *distance, i32) {
@@ -997,6 +1105,293 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
   return 1;
 }
 
+struct TurretTargetSet {
+  i32 pad0;
+  i32 count; // 0x04
+  i32 pad8;
+  GIZMO *gizmos; // 0x0c
+};
+struct TurretTargetBoltType {
+  u8 pad0[0x58];
+  unsigned __int64 flags; // 0x58
+  u8 pad60[0x64 - 0x60];
+  f32 near_distance; // 0x64
+  f32 mid_distance;  // 0x68
+  u16 near_angle;    // 0x6c
+  u16 mid_angle;     // 0x6e
+  u16 far_angle;     // 0x70
+};
+struct TurretTargetObject {
+  u8 pad0[0x1150];
+  GIZMO *collision_target; // 0x1150
+};
+struct BTWorld_s;
+struct BoltTypeKw_s;
+BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+i32 NuAtan2D(f32 dx, f32 dy);
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+
+// FUNCTION: LEGOBATMAN 0x006621a0
+GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance,
+                                    nuvec_s *output_position,
+                                    nuvec_s *output_velocity,
+                                    TurretTargetObject *object, nuvec_s *origin,
+                                    nuvec_s *direction, f32 radius,
+                                    f32 range_squared, i32 directional,
+                                    i32 planar, i32 bolt_id) {
+  TurretTargetBoltType *type = (TurretTargetBoltType *)BoltType_FindByID(
+      bolt_id, (BTWorld_s *)g_unk00960894);
+  nuvec_s *previous_position = 0;
+  nuvec_s *best_position = 0;
+  GIZMO *gizmo;
+  GIZTURRET_s *turret;
+  nuvec_s *position;
+  GIZMO *best;
+  GIZMO *previous;
+  f32 best_distance;
+  nuvec_s direction_copy;
+  nuvec_s delta;
+  nuvec_s minimum;
+  nuvec_s maximum;
+  f32 distance;
+  f32 dot;
+  u16 target_angle;
+  i32 index;
+  if (set != 0 && type != 0) {
+    best_distance = 1000000000.0f;
+    best = 0;
+    previous = 0;
+    direction_copy = *direction;
+    minimum.x = origin->x - radius;
+    minimum.z = origin->z - radius;
+    maximum.x = origin->x + radius;
+    maximum.z = origin->z + radius;
+    if (directional != 0 && (type->flags & 0x20000) != 0) {
+      direction_copy.y = 0.0f;
+      NuVecNorm(&direction_copy, &direction_copy);
+    }
+    gizmo = set->gizmos;
+    for (index = 0; index < set->count; ++index, ++gizmo) {
+      turret = (GIZTURRET_s *)gizmo->object;
+      if (!turret->visible || !turret->active || turret->b4 || turret->b5 ||
+          turret->anim1c == 0 || (turret->flags108 & 0x280000)) {
+        continue;
+      }
+      position = NuSpecialGetDrawPos(turret->anim1c + 4);
+      if (position == 0) {
+        continue;
+      }
+      if (position->x < minimum.x || position->x > maximum.x ||
+          position->z < minimum.z || position->z > maximum.z) {
+        continue;
+      }
+      if (planar == 0) {
+        distance = NuVecDistSqr(position, origin, &delta);
+      } else {
+        distance = NuVecXZDistSqr(position, origin, &delta);
+      }
+      if (!(distance < range_squared)) {
+        continue;
+      }
+      if (directional == 0) {
+        NuVecRotateY(
+            &direction_copy, &v001,
+            NuAtan2D(position->x - origin->x, position->z - origin->z));
+      }
+      if ((type->flags & 0x20000) != 0) {
+        delta.y = 0.0f;
+      }
+      NuVecNorm(&delta, &delta);
+      dot = NuVecDot(&delta, &direction_copy);
+      if (distance < type->near_distance && directional != 0) {
+        target_angle = type->near_angle;
+      } else if (type->mid_distance > distance) {
+        target_angle = type->mid_angle;
+      } else {
+        target_angle = type->far_angle;
+      }
+      if (!(dot > NuSinApprox(target_angle + 0x4000)) ||
+          !(distance < best_distance)) {
+        continue;
+      }
+      if (object != 0 && gizmo == object->collision_target) {
+        previous = gizmo;
+        previous_position = position;
+      } else {
+        best_distance = distance;
+        best = gizmo;
+        best_position = position;
+      }
+    }
+    if (best != 0) {
+      *output_position = *best_position;
+      *output_distance = best_distance;
+      output_velocity->x = 0.0f;
+      output_velocity->y = 0.0f;
+      output_velocity->z = 0.0f;
+      return best;
+    }
+    if (previous != 0) {
+      *output_position = *previous_position;
+      *output_distance = 1000000000.0f;
+      output_velocity->x = 0.0f;
+      output_velocity->y = 0.0f;
+      output_velocity->z = 0.0f;
+      return previous;
+    }
+  }
+  return 0;
+}
+
+struct BoltHitOwner {
+  u8 pad0[0x24c];
+  i8 player_index; // 0x24c
+};
+struct BoltHitBolt {
+  u8 pad0[4];
+  BoltHitOwner *owner; // 0x04
+  u8 pad8[0x88 - 8];
+  nuvec_s position; // 0x88
+  u8 pad94[0xac - 0x94];
+  nuvec_s direction; // 0xac
+  u8 padb8[0xf0 - 0xb8];
+  unsigned __int64 flags; // 0xf0
+  u8 padf8[0x103 - 0xf8];
+  u8 type_id; // 0x103
+};
+struct BoltHitBoltType {
+  u8 pad0[0x3a];
+  u8 damage; // 0x3a
+};
+struct BoltHitPad {
+  nupad_s *bound_pad;
+};
+struct BoltHitObject {
+  u8 pad0[0x80];
+  nuvec_s collision_position; // 0x80
+  u8 pad8c[0x112c - 0x8c];
+  BoltHitPad *pad; // 0x112c
+};
+struct GizTurretBoltSys {
+  u8 pad0[0xc];
+  void (*stop_targeting)(void *object, nuvec_s *points, i32 a); // 0x0c
+};
+// GLOBAL: LEGOBATMAN 0x00962094
+extern GizTurretBoltSys *BoltSys;
+struct BTWorld_s;
+struct bolt_s;
+struct BoltTypeKw_s;
+BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
+unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
+f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
+                           u8 *processed);
+void GameCam_HitJudder(void);
+void NewRumble(nupad_s *pad, f32 strength, i32 frames);
+
+// FUNCTION: LEGOBATMAN 0x00662530
+i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
+                       BoltHitObject *object, nuvec_s *points, i32 point_count,
+                       f32 radius, nuvec_s *minimum, nuvec_s *maximum,
+                       BoltHitBolt *bolt, i32 hit_type, u8 *hit_flags) {
+  GIZTURRET_s *turret;
+  GIZTURRET_s *best = 0;
+  nuvec_s *centre;
+  nuvec_s normal;
+  f32 turret_radius;
+  f32 distance;
+  f32 best_distance = 1000000000.0f;
+  i32 index;
+  i32 point;
+  i32 damage;
+  if (system != 0) {
+    turret = system->turrets;
+    for (index = 0; index < system->count; ++index, ++turret) {
+      if (!turret->visible || !turret->active || turret->b4 || turret->b5 ||
+          turret->anim1c == 0 || turret->b9) {
+        continue;
+      }
+      turret_radius =
+          NuSpecialGetOriginRadius((nuhspecial_s *)(turret->anim1c + 4));
+      centre = NuSpecialGetDrawPos(turret->anim1c + 4);
+      if (maximum->x < centre->x - turret_radius) {
+        continue;
+      }
+      if (minimum->x > centre->x + turret_radius) {
+        continue;
+      }
+      if (maximum->z < centre->z - turret_radius) {
+        continue;
+      }
+      if (minimum->z > centre->z + turret_radius) {
+        continue;
+      }
+      if (maximum->y < centre->y - turret_radius) {
+        continue;
+      }
+      if (minimum->y > centre->y + turret_radius) {
+        continue;
+      }
+      for (point = point_count - 1; point >= 0; --point) {
+        if (SphereSphereOverlap(centre, turret_radius, &points[point],
+                                radius) != 0) {
+          distance = NuVecDistSqr(object != 0 ? &object->collision_position
+                                              : &points[point],
+                                  centre, 0);
+          if (distance < best_distance) {
+            best_distance = distance;
+            best = turret;
+          }
+          break;
+        }
+      }
+    }
+  }
+  if (best != 0) {
+    if (best->flags108 & 0x100000) {
+      damage = 0;
+    } else if ((best->flags108 & 0x80000) && !(bolt->flags & 0x400000000ui64)) {
+      damage = 0;
+    } else if (hit_type == 2 || hit_type == 7) {
+      damage = -1;
+    } else {
+      damage = 1;
+      if (bolt != 0) {
+        damage = ((BoltHitBoltType *)BoltType_FindByID(
+                      bolt->type_id, (BTWorld_s *)g_unk00960894))
+                     ->damage;
+        if (Cheats_CheckFlags(2) && (bolt->flags & 3)) {
+          damage *= 2;
+        }
+      }
+    }
+    BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
+    if (GizTurrets_Hit(world, best, &bolt->position,
+                       bolt->owner != 0 ? bolt->owner->player_index : -1,
+                       damage) != 0) {
+      if (object != 0) {
+        NewRumble(object->pad->bound_pad, 0.4f, 0);
+        GameCam_HitJudder();
+      }
+    } else {
+      NuVecSub(&normal, &best->position, &bolt->position);
+      NuVecNorm(&normal, &normal);
+      Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->direction, &normal,
+                            hit_flags);
+    }
+    if (BoltSys->stop_targeting != 0) {
+      BoltSys->stop_targeting(object, points, 1);
+    }
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00662870
 i32 TurretSumCounts(TurretOwnerView *owner) {
   i32 sum = 0;
@@ -1175,8 +1570,6 @@ void Unk_InlineUser_gizturret_unk(f32 *v, f32 a, i32 i) {
 void GizTurrets_LateUpdate(void *world, void *sys, f32 dt);
 void GizTurrets_Draw(void *world, void *sys, f32 dt);
 void GizTurrets_BoltHitPlat(void);
-void GizTurrets_GetBestBoltTarget(void);
-void GizTurrets_BoltHit(void);
 void GizTurrets_StoreProgress(void *world, void *sys, void *progress);
 void GizTurrets_Reset(void *world, void *sys, void *progress);
 void *GizTurrets_ReserveBufferSpace(void *world);

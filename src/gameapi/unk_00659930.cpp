@@ -199,24 +199,6 @@ void FUN_00659c10(Unk659c10Obj *obj) {
   }
 }
 
-// FUNCTION: LEGOBATMAN 0x00659cc0
-i32 FUN_00659cc0(void *a, Unk00659cc0Data *data, void **out) {
-  void **dst = out;
-  if (dst == 0) {
-    dst = (void **)&out;
-  }
-  if (g_unk00ad1d58 == 0 || (*dst = g_unk00ad1d58(a, data)) != 0) {
-    if (GizmoGetOutput(g_unk00960894->gizmoSys,
-                       GizmoFindByData(g_unk00960894->gizmoSys,
-                                       obstacle_gizmotype_id, data),
-                       0, 1) == 0 ||
-        data->f_c4 != 0) {
-      return 1;
-    }
-  }
-  return 0;
-}
-
 struct Unk659d40Model {
   char pad0[0xc];
   void **anims; // 0x0c
@@ -252,6 +234,32 @@ struct Unk659d40Obj {
   u8 b15c0;
 };
 
+// FUNCTION: LEGOBATMAN 0x00659c90
+static void FUN_00659c90(Unk659d40Obj *obj) {
+  if ((obj->f54->f24->f14c & 4) == 0) {
+    obj->f5a = obj->f58 = obj->f246 = obj->f5a + 0x8000;
+  }
+  obj->b9db = (i8)0xff;
+}
+
+// FUNCTION: LEGOBATMAN 0x00659cc0
+i32 FUN_00659cc0(void *a, Unk00659cc0Data *data, void **out) {
+  void **dst = out;
+  if (dst == 0) {
+    dst = (void **)&out;
+  }
+  if (g_unk00ad1d58 == 0 || (*dst = g_unk00ad1d58(a, data)) != 0) {
+    if (GizmoGetOutput(g_unk00960894->gizmoSys,
+                       GizmoFindByData(g_unk00960894->gizmoSys,
+                                       obstacle_gizmotype_id, data),
+                       0, 1) == 0 ||
+        data->f_c4 != 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 // GLOBAL: LEGOBATMAN 0x00961924
 extern i16 g_unk00961924;
 // GLOBAL: LEGOBATMAN 0x00857e00
@@ -264,18 +272,6 @@ extern f32 g_unk008510a4;
 extern f32 FRAMETIME;
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 f32 AnimSpeedZ(void *model, i32 animation);
-
-// Stand-in for 0x659c90 (lives in another file): gives FUN_00659d40 and
-// FUN_00659fb0 its register convention.
-static void FUN_00659c90(Unk659d40Obj *obj) {
-  if ((obj->f54->f24->f14c & 4) == 0) {
-    u16 w = obj->f5a + 0x8000;
-    obj->f246 = w;
-    obj->f58 = w;
-    obj->f5a = w;
-  }
-  obj->b9db = (i8)0xff;
-}
 
 // STUB: LEGOBATMAN 0x00659d40
 i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {

@@ -30,7 +30,8 @@ typedef struct TUBE_s {
   u8 reversed : 1; // 0x44 bit 3
   u8 b4 : 1;       // 0x44 bit 4
   u8 b5 : 1;       // 0x44 bit 5
-  u8 pad45[0x50 - 0x45];
+  u8 pad45[0x48 - 0x45];
+  u32 occupied_object_masks[2]; // 0x48
 } TUBE;
 
 typedef struct TUBEPROGRESS_s {
@@ -517,6 +518,120 @@ int FUN_005e5a20(Unk5e5a20Obj *o) {
     return 1;
   }
   return 0;
+}
+
+struct TubeCharModel {
+  u8 pad0[4];
+  u8 flags4;
+};
+struct TubeObj {
+  u8 pad0[0x54];
+  TubeCharModel *model; // 0x54
+  u8 pad58[0x80 - 0x58];
+  nuvec_s pos; // 0x80
+  u8 pad8c[0x1fc - 0x8c];
+  u32 flags1fc; // 0x1fc
+  f32 move_x;   // 0x200
+  u8 pad204[4];
+  f32 move_z; // 0x208
+  u8 pad20c[0x257 - 0x20c];
+  u8 dead; // 0x257
+  u8 pad258;
+  u8 object_id; // 0x259
+  u8 pad25a[0x8b4 - 0x25a];
+  nuvec_s contact_normal; // 0x8b4
+  u8 pad8c0[0x13c4 - 0x8c0];
+  nuvec_s *context_target; // 0x13c4
+  u8 pad13c8[0x15b0 - 0x13c8];
+  i16 id; // 0x15b0
+  u8 pad15b2[0x15c0 - 0x15b2];
+  u8 contact_count; // 0x15c0
+  u8 pad15c1[0x1648 - 0x15c1];
+};
+struct GAMECHARACTERDATA_s {
+  u8 pad0[0x144];
+  u32 flags144;
+  u8 pad148[0x240 - 0x148];
+};
+extern GAMECHARACTERDATA_s *GCDataList;
+struct CableTargetView;
+extern CableTargetView *g_unk00ab364c;
+extern i32 HIGHGAMEOBJECT;
+i32 NuAtan2D(f32 dx, f32 dy);
+i32 GameAudio_GetPlrSfxBits(void *object_ptr);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+
+static __forceinline f32 TubesFabs(f32 f) {
+  u32 bits = *(u32 *)&f & 0x7fffffff;
+  return *(f32 *)&bits;
+}
+
+// from saga-pc legoapi/tubes.cpp (Tubes_Update)
+// STUB: LEGOBATMAN 0x005e5a80
+void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  TUBE *tube;
+  i32 i;
+  i32 j;
+  if (world == NULL || world->tubes == NULL) {
+    return;
+  }
+  tube = world->tubes;
+  for (i = 0; i < world->tube_count; ++i, ++tube) {
+    if (NuSpecialExistsFn((nuhspecial_s *)tube->special)) {
+      tube->position = *NuSpecialGetDrawPos((nuhspecial_s *)tube->special);
+    }
+    if (tube->f40 > 0.0f) {
+      tube->f40 -= dt;
+    }
+    if (tube->f40 < 0.0f) {
+      tube->f40 = 0.0f;
+    }
+    if (tube->b2 && tube->active && tube->visible) {
+      TubeObj *object;
+      GameAudio_PlaySfx(0x41, &tube->position, 0, 0);
+      object = (TubeObj *)g_unk00ab364c;
+      for (j = 0; j < HIGHGAMEOBJECT; ++j, ++object) {
+        f32 distance;
+        f32 tx;
+        f32 tz;
+        f32 inverse;
+        u16 angle;
+        if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
+            object->dead != 0 || !(object->model->flags4 & 0x10) ||
+            (GCDataList[object->id].flags144 & 0x100000)) {
+          continue;
+        }
+        if (FUN_005e5570((Unk5e5570Obj *)object, tube, &distance, 0) == 0) {
+          continue;
+        }
+        nuvec_s *object_pos = &object->pos;
+        tx = tube->position.x - object_pos->x;
+        tz = tube->position.z - object_pos->z;
+        angle = (u16)NuAtan2D(tx, tz);
+        object->move_x = NuSinApprox(angle);
+        object->move_z = NuSinApprox(angle + 0x4000);
+        object->context_target = &tube->position;
+        if (BitsObj005e57f0Test((BitsObj005e57f0 *)tube, object->object_id) !=
+                0 ||
+            object->contact_count == 0 || !(distance < 0.1224999949336052)) {
+          continue;
+        }
+        if (TubesFabs(object->contact_normal.y) < NuSinApprox(0x78e3)) {
+          inverse = 1.0f / NuFsqrt(distance);
+          tx *= inverse;
+          tz *= inverse;
+          if (tx * object->contact_normal.x + tz * object->contact_normal.z <
+              -NuSinApprox(0x471c)) {
+            GameAudio_PlaySfx(0x41, object_pos, GameAudio_GetPlrSfxBits(object),
+                              0);
+            BitsObj005e57f0Set((BitsObj005e57f0 *)tube, object->object_id);
+          }
+        }
+      }
+    }
+    memset(tube->occupied_object_masks, 0, sizeof(tube->occupied_object_masks));
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005e5d70

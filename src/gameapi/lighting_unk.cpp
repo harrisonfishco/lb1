@@ -47,6 +47,7 @@ static i32 LightingSetAmbientLight(NUVEC *ambient) {
   return NuRndrSetAmbientLightPS(ambient);
 }
 
+// FUNCTION: LEGOBATMAN 0x0063d9e0
 static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0,
                                   NUVEC *direction1, NUVEC *colour1,
                                   NUVEC *direction2, NUVEC *colour2) {
@@ -256,6 +257,68 @@ void SetLevelLights(void *set, f32 scale) {
   ambient.z = LevelLightingAmbient[2] * scale;
   ambient.w = 128.0f;
   NuRndrSetAmbientLightSpecular(&ambient);
+}
+
+// GLOBAL: LEGOBATMAN 0x009657e8
+extern NUVEC PanelLightingColours[3];
+// GLOBAL: LEGOBATMAN 0x0096580c
+extern NUVEC g_unk0096580c;
+// GLOBAL: LEGOBATMAN 0x00965818
+extern NUVEC g_unk00965818;
+// GLOBAL: LEGOBATMAN 0x00965824
+extern NUVEC g_unk00965824;
+// GLOBAL: LEGOBATMAN 0x00965830
+extern NUVEC PanelLightingAmbient;
+// GLOBAL: LEGOBATMAN 0x00965854
+extern NUVEC g_unk00965854;
+// GLOBAL: LEGOBATMAN 0x029f1bdc
+extern NUVEC g_unk029f1bdc;
+// GLOBAL: LEGOBATMAN 0x029f1be8
+extern i32 g_unk029f1be8;
+// GLOBAL: LEGOBATMAN 0x029f1bfc
+extern i32 g_unk029f1bfc;
+i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
+
+static __forceinline i32 LightingSetSpecularLight(NUVEC *direction,
+                                                  NUVEC4 *intensity) {
+  g_unk029f1bdc = *direction;
+  g_unk029f1be8 = 0;
+  g_unk029f1bfc = 0;
+  return NuRndrSetSpecularLightPS(direction, intensity);
+}
+
+static __forceinline void PanelLightScale(NUVEC *out, const NUVEC *in, f32 s) {
+  out->x = in->x * s;
+  out->y = in->y * s;
+  out->z = in->z * s;
+}
+
+// from saga-pc legoapi/lighting.cpp SetPanelLights
+// FUNCTION: LEGOBATMAN 0x0063e140
+void FUN_0063e140(f32 intensity) {
+  NUVEC colours[3];
+  NUVEC ambient;
+  NUVEC *selected_colours;
+  NUVEC *selected_ambient;
+  intensity *= 0.5;
+  if (intensity != 1.0f) {
+    i32 i = 0;
+    do {
+      PanelLightScale(&colours[i], &PanelLightingColours[i], intensity);
+      i++;
+    } while (i < 3);
+    PanelLightScale(&ambient, &PanelLightingAmbient, intensity);
+    selected_colours = colours;
+    selected_ambient = &ambient;
+  } else {
+    selected_colours = PanelLightingColours;
+    selected_ambient = &PanelLightingAmbient;
+  }
+  ZeroLightSetupPrivate(&g_unk0096580c, &selected_colours[0], &g_unk00965818,
+                        &selected_colours[1], &g_unk00965824,
+                        &selected_colours[2]);
+  LightingSetAmbientLight(selected_ambient);
+  LightingSetSpecularLight(&g_unk00965854, NULL);
 }
 
 // FUNCTION: LEGOBATMAN 0x0063e260
@@ -606,17 +669,195 @@ static i32 FUN_0063f480(nuvec_s *out, f32 *min_val) {
   return n;
 }
 
-// Keeps FUN_0063f480 alive and static until its caller (0x0063f580) is in this
-// file.
-void Unk_InlineUser_0063f480(f32 *sink) {
-  nuvec_s centre;
-  f32 min_val;
-  FUN_0063f480(&centre, &min_val);
-  sink[0] = centre.x;
-  sink[1] = centre.y;
-  sink[2] = centre.z;
-  sink[3] = min_val;
+struct ShadowEditor_s {
+  nuvec_s direction;      // 0x00
+  f32 secondary_strength; // 0x0c
+  f32 spread;             // 0x10
+  f32 falloff;            // 0x14
+  f32 bias;               // 0x18
+  f32 softness;           // 0x1c
+  f32 distance20;         // 0x20
+  f32 distance24;         // 0x24
+  char pad28[0x34 - 0x28];
+  f32 height_offset; // 0x34
+};
+
+struct ShadowLevel_s {
+  char pad0[0x64];
+  u32 flags; // 0x64
+  char pad68[0xd4 - 0x68];
+  i32 mode; // 0xd4
+};
+
+struct ShadowArea_s {
+  char pad0[0x7c];
+  u32 flags; // 0x7c
+};
+
+struct ShadowWorld_s {
+  char pad0[0x12c];
+  ShadowLevel_s *current_level; // 0x12c
+  ShadowArea_s *area;           // 0x130
+  char pad134[0x5284 - 0x134];
+  ShadowEditor_s *shadow_editor; // 0x5284
+};
+
+#define SHADOW_WORLD ((ShadowWorld_s *)WORLD)
+#define SHADOW_LIGHT ((Unk63dc90Obj *)PCShadowCurrentLight)
+
+struct Unk736ba0 {
+  void FUN_00736ba0(void *camera, f32 *splits, i32 count);
+};
+
+f32 FUN_0068fd60(f32 value, f32 power);
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+// GLOBAL: LEGOBATMAN 0x0096592c
+extern nuvec_s g_unk0096592c;
+// GLOBAL: LEGOBATMAN 0x00965938
+extern f32 g_unk00965938;
+// GLOBAL: LEGOBATMAN 0x0096593c
+extern f32 g_unk0096593c;
+// GLOBAL: LEGOBATMAN 0x00965940
+extern f32 g_unk00965940;
+// GLOBAL: LEGOBATMAN 0x00965944
+extern f32 g_unk00965944;
+// GLOBAL: LEGOBATMAN 0x00965948
+extern f32 g_unk00965948;
+// GLOBAL: LEGOBATMAN 0x0096594c
+extern f32 g_unk0096594c;
+// GLOBAL: LEGOBATMAN 0x00a96128
+extern void *g_unk00a96128;
+// GLOBAL: LEGOBATMAN 0x00ad0bd0
+extern i32 g_unk00ad0bd0;
+
+// from saga-pc legoapi/lighting.cpp SetShadowLight
+// STUB: LEGOBATMAN 0x0063f580
+void SetShadowLight(void) {
+  nuvec_s center;
+  nuvec_s target;
+  nuvec_s eye;
+  nuvec_s direction;
+  nuvec_s camera_position;
+  __declspec(align(16)) NUVEC4 view_direction;
+  f32 secondary_strength;
+  void *camera;
+  if (g_unk00acb71c != 0) {
+    NUMTX *current = (NUMTX *)NuCameraGetAxes2();
+    center.x = (f64)current->m20 * 2.0 + current->m30;
+    center.y = (f64)current->m21 * 2.0 + current->m31;
+    center.z = (f64)current->m22 * 2.0 + current->m32;
+    g_unk0096594c = -2.0f;
+  } else {
+    if (Players_AveragePos(&center, 0) == 0) {
+      if (PCShadowCurrentLight != NULL) {
+        ((ShadowLightView *)PCShadowCurrentLight)->flag = 0;
+      }
+      return;
+    }
+    g_unk0096594c = SHADOW_WORLD->shadow_editor->height_offset;
+  }
+  ((ShadowLightView *)PCShadowCurrentLight)->flag = 1;
+  if (SHADOW_WORLD->shadow_editor == NULL) {
+    ((ShadowLightView *)PCShadowCurrentLight)->flag = 0;
+    return;
+  }
+  switch (SHADOW_WORLD->current_level->mode) {
+  case 0:
+    ((ShadowLightView *)PCShadowCurrentLight)->flag = 1;
+    break;
+  case 2:
+    ((ShadowLightView *)PCShadowCurrentLight)->flag = 0;
+    break;
+  }
+  target.x = center.x;
+  target.y = g_unk0096594c + center.y;
+  target.z = center.z;
+  i32 alternate = SHADOW_WORLD != NULL && SHADOW_WORLD->area != NULL &&
+                  (SHADOW_WORLD->area->flags & 0x100) != 0 &&
+                  (SHADOW_WORLD->current_level->flags & 0x400) == 0;
+  if (g_unk00acb71c != 0) {
+    direction = SHADOW_WORLD->shadow_editor->direction;
+    secondary_strength = SHADOW_WORLD->shadow_editor->secondary_strength;
+    eye = center;
+    eye.x -= g_unk00965948 * direction.x;
+    eye.y -= g_unk00965948 * direction.y;
+    eye.z -= g_unk00965948 * direction.z;
+  } else if (FUN_0063f480(&direction, &secondary_strength) != 0 &&
+             secondary_strength >= 0.0f) {
+    NuVecAdd(&direction, &direction, &SHADOW_WORLD->shadow_editor->direction);
+    NuVecNorm(&direction, &direction);
+    eye = center;
+    eye.x -= g_unk00965948 * direction.x;
+    eye.y -= g_unk00965948 * direction.y;
+    eye.z -= g_unk00965948 * direction.z;
+  } else {
+    eye = *(nuvec_s *)((char *)g_unk0095f624 + 0x11c);
+    eye.x = (f64)eye.x - 1.2000000476837158;
+    eye.y = g_unk00965944;
+    eye.z = (f64)eye.z - 1.5;
+  }
+  if (alternate) {
+    secondary_strength = 0.5f;
+  }
+  if (g_unk00acb71c != 0) {
+    char *game_cam = (char *)g_unk0095f624;
+    f32 forward_y = *(f32 *)(game_cam + 0xdc);
+    f32 forward_z = *(f32 *)(game_cam + 0xe0);
+    view_direction.x = *(f32 *)(game_cam + 0xd8);
+    view_direction.y = forward_y;
+    view_direction.z = forward_z;
+    view_direction.w = 1.0f;
+    camera_position = *(nuvec_s *)(game_cam + 0xe8);
+    camera = g_unk00a96128;
+  } else {
+    NuVecSub((nuvec_s *)&view_direction,
+             (nuvec_s *)((char *)g_unk0095f624 + 0x128),
+             (nuvec_s *)((char *)g_unk0095f624 + 0x11c));
+    camera_position = *(nuvec_s *)((char *)g_unk0095f624 + 0x11c);
+    camera = g_unk00a96128;
+  }
+  NuVecNorm((nuvec_s *)&view_direction, (nuvec_s *)&view_direction);
+  view_direction.w = 1.0f;
+  f64 weight =
+      1.0 < 1.0 + (f64)view_direction.y ? 1.0 : 1.0 + (f64)view_direction.y;
+  NuVecDist(&camera_position, &target, 0);
+  f32 weight32 = weight;
+  FUN_0068fd60(weight32, g_unk00965940);
+  f32 splits[3];
+  if (g_unk00acb71c != 0) {
+    splits[0] = *(f32 *)((char *)g_unk00a96128 + 0x4c);
+    splits[1] = SHADOW_WORLD->shadow_editor->distance20;
+  } else {
+    splits[0] = g_unk0096593c;
+    splits[1] = SHADOW_WORLD->shadow_editor->distance20;
+  }
+  g_unk00ad0bd0 = 1;
+  f32 parameter = SHADOW_WORLD->shadow_editor->secondary_strength;
+  if (alternate) {
+    parameter = secondary_strength;
+  }
+  SHADOW_LIGHT->SetParam(0, parameter);
+  SHADOW_LIGHT->SetParam(1, SHADOW_WORLD->shadow_editor->spread);
+  SHADOW_LIGHT->SetParam(2, SHADOW_WORLD->shadow_editor->falloff);
+  SHADOW_LIGHT->SetParam(12, SHADOW_WORLD->shadow_editor->softness);
+  SHADOW_LIGHT->SetParam(9, SHADOW_WORLD->shadow_editor->bias);
+  SHADOW_LIGHT->SetParam(6, g_unk00965938);
+  SHADOW_LIGHT->SetParam(17, SHADOW_WORLD->shadow_editor->softness);
+  SHADOW_LIGHT->SetParam(15, SHADOW_WORLD->shadow_editor->bias);
+  SHADOW_LIGHT->SetParam(8, g_unk00965938);
+  SHADOW_LIGHT->SetParam(19, SHADOW_WORLD->shadow_editor->distance24 <
+                                     SHADOW_WORLD->shadow_editor->distance20
+                                 ? SHADOW_WORLD->shadow_editor->distance24
+                                 : SHADOW_WORLD->shadow_editor->distance20);
+  SHADOW_LIGHT->SetParam(20, SHADOW_WORLD->shadow_editor->distance20);
+  ((Light63dba0 *)PCShadowCurrentLight)
+      ->SetLookAt((f32 *)&eye, (f32 *)&center, (i32)&g_unk0096592c);
+  ((Unk736ba0 *)PCShadowCurrentLight)->FUN_00736ba0(camera, splits, 2);
 }
+
+#undef SHADOW_WORLD
+#undef SHADOW_LIGHT
 
 // FUNCTION: LEGOBATMAN 0x0063f540
 void ShadowLightSetFlag(ShadowObjView *obj) {
@@ -917,6 +1158,191 @@ int DivCeil(int a, int b) {
   return q;
 }
 
+// GLOBAL: LEGOBATMAN 0x00965954
+extern f32 g_unk00965954; // icon dx
+// GLOBAL: LEGOBATMAN 0x00965958
+extern f32 g_unk00965958; // icon dy
+// GLOBAL: LEGOBATMAN 0x00965960
+extern f32 g_unk00965960; // icon size
+// GLOBAL: LEGOBATMAN 0x009631a8
+extern i32 g_unk009631a8; // neutral frame
+// GLOBAL: LEGOBATMAN 0x009631ac
+extern i32 g_unk009631ac; // green frame
+// GLOBAL: LEGOBATMAN 0x009631b0
+extern i32 g_unk009631b0; // blue frame
+// GLOBAL: LEGOBATMAN 0x00a95ff8
+extern f32 g_unk00a95ff8;
+// GLOBAL: LEGOBATMAN 0x00a97d70
+extern f32 g_unk00a97d70; // fade
+// GLOBAL: LEGOBATMAN 0x00ab0578
+extern char *g_unk00ab0578;
+// GLOBAL: LEGOBATMAN 0x00ad0bfc
+extern i32 g_unk00ad0bfc;
+// GLOBAL: LEGOBATMAN 0x00ad0c00
+extern void (*g_unk00ad0c00)(i16 *ids);
+
+struct PC_DEVICE_BACKEND {
+  f32 GetActiveAspect();
+};
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern PC_DEVICE_BACKEND g_unk009d08d0;
+
+struct Unk00640b80Collection {
+  COLLECTID *list;
+  u16 columns; // 0x04
+  u16 count;   // 0x06
+  u8 pad8[0x14 - 0x8];
+  u16 layout_count; // 0x14
+};
+
+struct APICHARACTERMODELLIST_s;
+struct IconDrawName;
+i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
+float NuFmod(float a, float b);
+void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
+                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
+
+static __forceinline u32 Unk00640b80Neighbours(i32 col, i32 row,
+                                               const i32 *selected_x,
+                                               const i32 *selected_y) {
+  u32 neighbours = 0;
+  i32 i = 0;
+  do {
+    i32 cx = selected_x[i];
+    if (cx != -1) {
+      i32 cy = selected_y[i];
+      if (cy != -1) {
+        if (col == cx && (row == cy - 1 || row == cy + 1)) {
+          neighbours |= 1;
+        } else if (row == cy && (col == cx - 1 || col == cx + 1)) {
+          neighbours |= 1;
+        } else if ((col == cx - 1 && row == cy - 1) ||
+                   (col == cx - 1 && row == cy + 1) ||
+                   (col == cx + 1 && row == cy - 1) ||
+                   (col == cx + 1 && row == cy + 1)) {
+          neighbours |= 2;
+        } else if ((col == cx && (row == cy - 2 || row == cy + 2)) ||
+                   (row == cy && (col == cx - 2 || col == cx + 2))) {
+          neighbours |= 4;
+        }
+      }
+    }
+  } while (++i < 2);
+  return neighbours;
+}
+
+// from saga-pc legoapi/collection.cpp Collection_Draw
+// STUB: LEGOBATMAN 0x00640b80
+void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
+                     APICHARACTERMODELLIST_s *models, f32 alpha,
+                     i32 hide_selected) {
+  f32 dx = g_unk00965954 * scale;
+  f32 dy = g_unk00965958 * scale;
+  f32 size = g_unk00965960 * scale;
+  i32 saved = g_unk00ad0bfc;
+  g_unk00ad0bfc = 0;
+  if (collection->list == 0 || g_unk00a97d70 > 0.0f) {
+    return;
+  }
+  i32 columns = collection->columns;
+  i32 count = collection->count;
+  if (columns <= 0 || count <= 0) {
+    return;
+  }
+  i32 rows = DivCeil(count, columns);
+  i32 layout_rows = DivCeil(collection->layout_count, columns);
+  if (g_unk00ab0578 != 0 && g_unk00ab0578[0xc] != 0) {
+    dx = (f32)(1.3333333730697632 / g_unk009d08d0.GetActiveAspect() * dx);
+    size = (f32)(size * .875);
+  }
+  i32 found = 0;
+  i32 selected_x[2];
+  i32 selected_y[2];
+  selected_x[0] = selected_x[1] = -1;
+  selected_y[0] = selected_y[1] = -1;
+  if (models != 0 && g_unk00ad0c00 != 0) {
+    i16 ids[2] = {-1, -1};
+    g_unk00ad0c00(ids);
+    if (ids[0] != -1 || ids[1] != -1) {
+      for (i32 row = 0; row < rows; ++row) {
+        for (i32 col = 0; col < columns; ++col) {
+          if (found != 2 && row * columns + col < count) {
+            i16 id = collection->list[row * columns + col].id;
+            if (id == ids[0] || id == ids[1]) {
+              selected_x[found] = col;
+              selected_y[found] = row;
+              ++found;
+            }
+          }
+        }
+      }
+    }
+  }
+  if (alpha > 1.0f) {
+    alpha = 1.0f;
+  }
+  f32 py = (f32)(y - (layout_rows - 1) * dy * .5);
+  f32 first_x = (f32)(x - (columns - 1) * dx * .5);
+  for (i32 row = 0; row < rows; ++row) {
+    f32 px = first_x;
+    for (i32 col = 0; col < columns; ++col, px += dx) {
+      i32 index = row * columns + col;
+      if (index < count) {
+        COLLECTID *item = &collection->list[index];
+        i32 id = item->id;
+        item->grid_x = px;
+        item->grid_y = py;
+        if (!(alpha <= 0.0f)) {
+          f32 opacity = 1.0f;
+          i32 frame = g_unk009631a8;
+          i32 model_index;
+          if (models != 0 && InModelList(models, id, &model_index) != 0) {
+            if (hide_selected != 0) {
+              continue;
+            }
+            if (model_index == 0) {
+              frame = g_unk009631b0;
+              opacity =
+                  (f32)(NuSinApprox((i32)(g_unk00a95ff8 * 65536.0)) * .125 +
+                        .375);
+            } else if (model_index == 1) {
+              frame = g_unk009631ac;
+              opacity =
+                  (f32)(NuSinApprox((i32)(g_unk00a95ff8 * 65536.0)) * .125 +
+                        .375);
+            } else {
+              opacity = .25f;
+            }
+          }
+          if (Collection_Got(id) == 0 || saved != 0) {
+            opacity = (f32)(opacity * .25);
+            id = -1;
+          }
+          opacity *= alpha;
+          if (opacity > 0.0f) {
+            u32 neighbours =
+                Unk00640b80Neighbours(col, row, selected_x, selected_y);
+            if (neighbours & 1) {
+              opacity = (f32)(opacity * .3330000042915344);
+            } else if (neighbours & 2) {
+              opacity = (f32)(opacity * .5);
+            } else if (neighbours & 4) {
+              opacity = (f32)(opacity * .6660000085830688);
+            }
+            if ((item->can_buy & 1) == 0 ||
+                !(NuFmod(g_unk00a95ff8, .25f) < 0.125f)) {
+              FUN_0061f8f0(id, 0, px, py, .002f, size, frame, opacity, opacity,
+                           1, 0);
+            }
+          }
+        }
+      }
+    }
+    py += dy;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00641800
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00641820
@@ -1082,6 +1508,7 @@ struct SnakeBitsView {
   f32 scale;
   u16 count;
 };
+// GLOBAL: LEGOBATMAN 0x00966530
 extern f32 g_unk00966530;
 i32 NuAngAdd(i32 a, i32 b);
 void FUN_006921e0(NUMTX *m, i32 *a);
@@ -1124,6 +1551,173 @@ void FUN_00641da0(LightingWorld_s *w) {
   }
 }
 #undef SBP
+
+struct SnakeSegment_s {
+  NUVEC position;
+  i32 unk0c;
+  i32 yaw;   // 0x10
+  i32 pitch; // 0x14
+};
+
+struct SnakeBody_s {
+  SnakeSegment_s segments[11];
+  f32 scale;         // 0x108
+  u16 segment_count; // 0x10c
+  u16 pad10e;
+};
+
+struct SnakeObject_s {
+  u8 pad0[0x530];
+  u8 lighting_packet[0x15f0 - 0x530]; // 0x530
+  SnakeBody_s *snake_body;            // 0x15f0
+};
+
+struct PART_s;
+
+struct SnakeAddPart_s {
+  NUMTX *matrix; // 0x00
+  i32 pad04;
+  NUVEC *velocity; // 0x08
+  i32 pad0c[2];
+  f32 start_radius; // 0x14
+  f32 end_radius;   // 0x18
+  f32 gravity;      // 0x1c
+  i32 pad20;
+  nuhspecial_s *special; // 0x24
+  i32 pad28;
+  u32 flags; // 0x2c
+  i32 pad30[3];
+  void (*impact_fn)(PART_s *); // 0x3c
+  i32 pad40[4];
+  void (*stop_fn)(PART_s *); // 0x50
+  i32 pad54;
+  void (*draw_fn)(PART_s *); // 0x58
+  i32 pad5c[16];
+  f32 time_step; // 0x9c
+  i32 padA0;
+  void *lighting_data; // 0xa4
+  i32 padA8[12];
+};
+
+extern "C" void g_unk005f7cc0(PART_s *part);
+extern "C" void FUN_005f7d00(PART_s *part);
+void FUN_005f7bb0(PART_s *part);
+void SetKillPartMom(NUVEC *momentum);
+PART_s *AddPart(SnakeAddPart_s *params);
+// GLOBAL: LEGOBATMAN 0x0095e070
+extern SnakeAddPart_s Default_ADDPART;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 g_unk00a95fe0;
+// GLOBAL: LEGOBATMAN 0x00966534
+extern f32 g_unk00966534;
+
+static __forceinline void SnakeMtxSetRotationXY(NUMTX *m, i32 pitch, i32 yaw) {
+  i32 ang[3];
+  ang[0] = pitch;
+  ang[1] = yaw;
+  FUN_006921e0(m, ang);
+}
+
+// from saga-pc legoapi/snake.cpp BlowUpSnakeBody
+// FUNCTION: LEGOBATMAN 0x00641f00
+void BlowUpSnakeBody(SnakeObject_s *object) {
+  i32 index;
+  NUMTX matrix;
+  NUVEC scale;
+  NUVEC momentum;
+  SnakeAddPart_s params;
+  if (object == NULL || object->snake_body == NULL) {
+    return;
+  }
+  for (index = 0; index < object->snake_body->segment_count; ++index) {
+    SnakeMtxSetRotationXY(
+        &matrix, object->snake_body->segments[index].pitch,
+        NuAngAdd(object->snake_body->segments[index].yaw, 0x8000));
+    if (object->snake_body->scale != 1.0f) {
+      scale.x = scale.y = scale.z = object->snake_body->scale;
+      NuMtxPreScale(&matrix, &scale);
+    }
+    matrix.m30 = matrix.m30 + object->snake_body->segments[index].position.x;
+    matrix.m31 = (object->snake_body->scale * g_unk00966530) +
+                 object->snake_body->segments[index].position.y + matrix.m31;
+    matrix.m32 = object->snake_body->segments[index].position.z + matrix.m32;
+    i32 special_index =
+        index == object->snake_body->segment_count - 1 ? 2 : index % 2;
+    nuhspecial_s *special = &snake_hspecials[special_index];
+    if (NuSpecialExistsFn(special)) {
+      SetKillPartMom(&momentum);
+      momentum.y += g_unk00966534;
+      params = Default_ADDPART;
+      params.matrix = &matrix;
+      params.velocity = &momentum;
+      params.start_radius = 0.1f;
+      params.end_radius = 0.1f;
+      params.gravity = -5.0f;
+      params.special = special;
+      params.time_step = g_unk00a95fe0;
+      params.lighting_data = &object->lighting_packet;
+      params.flags = 0x90;
+      params.stop_fn = g_unk005f7cc0;
+      params.draw_fn = FUN_005f7d00;
+      params.impact_fn = FUN_005f7bb0;
+      AddPart(&params);
+    }
+  }
+  if (object->snake_body != NULL) {
+    memset(object->snake_body, 0, sizeof(*object->snake_body));
+    object->snake_body = NULL;
+  }
+}
+
+// from saga-pc legoapi/snake.cpp SnakeBeenHit
+// FUNCTION: LEGOBATMAN 0x00642150
+void SnakeBeenHit(SnakeObject_s *object) {
+  i32 i;
+  NUMTX matrix;
+  NUVEC scale;
+  NUVEC momentum;
+  SnakeAddPart_s params;
+  if (object == NULL || object->snake_body == NULL ||
+      object->snake_body->segment_count <= 2) {
+    return;
+  }
+  for (i = 0; i < 2; ++i) {
+    i32 index = object->snake_body->segment_count - i - 1;
+    SnakeMtxSetRotationXY(
+        &matrix, object->snake_body->segments[index].pitch,
+        NuAngAdd(object->snake_body->segments[index].yaw, 0x8000));
+    if (object->snake_body->scale != 1.0f) {
+      scale.x = scale.y = scale.z = object->snake_body->scale;
+      NuMtxPreScale(&matrix, &scale);
+    }
+    matrix.m30 += object->snake_body->segments[index].position.x;
+    matrix.m31 += object->snake_body->segments[index].position.y +
+                  object->snake_body->scale * g_unk00966530;
+    matrix.m32 += object->snake_body->segments[index].position.z;
+    i32 special_index =
+        index == object->snake_body->segment_count - 1 ? 2 : index % 2;
+    nuhspecial_s *special = &snake_hspecials[special_index];
+    if (NuSpecialExistsFn(special)) {
+      SetKillPartMom(&momentum);
+      momentum.y += g_unk00966534;
+      params = Default_ADDPART;
+      params.matrix = &matrix;
+      params.velocity = &momentum;
+      params.start_radius = 0.1f;
+      params.end_radius = 0.1f;
+      params.gravity = -5.0f;
+      params.special = special;
+      params.time_step = g_unk00a95fe0;
+      params.lighting_data = &object->lighting_packet;
+      params.flags = 0x90;
+      params.stop_fn = g_unk005f7cc0;
+      params.draw_fn = FUN_005f7d00;
+      params.impact_fn = FUN_005f7bb0;
+      AddPart(&params);
+    }
+  }
+  object->snake_body->segment_count -= 2;
+}
 
 // FUNCTION: LEGOBATMAN 0x006423a0
 void Particles_Load(WORLDINFO_s *world, char **debris_name, i32 count,

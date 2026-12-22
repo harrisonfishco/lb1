@@ -2,6 +2,7 @@
 // gamemenuall.cpp); after AIBugPit.cpp, before apisave.c. File name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -465,9 +466,105 @@ void MenuRememberCursor(MENU *menu) {
 }
 
 extern i32 g_menuback_sfx;
+// GLOBAL: LEGOBATMAN 0x00ad7304
 extern i32 MenuA;
+// GLOBAL: LEGOBATMAN 0x00ad72e8
 extern i32 MenuValidated;
+// GLOBAL: LEGOBATMAN 0x00ad72c8
+extern i32 MenuStopDraw;
+// GLOBAL: LEGOBATMAN 0x00ad7300
+extern f32 MenuAlpha;
+// GLOBAL: LEGOBATMAN 0x00ad7338
+extern i32 CurrentMenuId;
 typedef void (*MENUEXITFN)(MENU *);
+
+// FUNCTION: LEGOBATMAN 0x006bf620
+MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused) {
+  MENU *menu = 0;
+  i32 index;
+  i32 selected = -1;
+  i32 previous_index;
+  FUN_0051fd10(1);
+  CurrentMenuId = menu_id;
+  for (index = 0; index < MenusUsed; index++) {
+    if ((i32)MenuInfo[index].data[0] == menu_id) {
+      selected = index;
+      break;
+    }
+  }
+  ((MENU *)&GameMenu[GameMenuLevel])->state_bc = 0;
+  previous_index = ((MENU *)&GameMenu[GameMenuLevel])->menu;
+  MenuRememberCursor((MENU *)&GameMenu[GameMenuLevel]);
+  if (selected != -1) {
+    GameMenuLevel++;
+    if (GameMenuLevel >= 10) {
+      GameMenuLevel--;
+    }
+    menu = (MENU *)&GameMenu[GameMenuLevel];
+    menu->menu_time = 0.0f;
+    menu->time_04 = 0.0f;
+    menu->first_column = 0;
+    menu->first_row = 0;
+    menu->last_column = 0;
+    menu->last_row = 0;
+    menu->state = 0;
+    menu->draw_item = 0;
+    menu->state_b8 = 1;
+    menu->state_b4 = 1;
+    menu->state_b0 = 0;
+    menu->state_c0 = 0;
+    menu->enter_state = 0;
+    menu->previous_menu = (i8)previous_index;
+    menu->menu = (i16)selected;
+    MenuStopDraw = 1;
+    if ((i32)MenuInfo[menu->menu].data[0] != -1 &&
+        ((MENUEXITFN)MenuInfo[menu->menu].data[2]) != 0) {
+      ((MENUEXITFN)MenuInfo[menu->menu].data[2])(menu);
+    }
+    menu->last_row = (i16)((i16)menu->draw_item - 1);
+    MenuStopDraw = 0;
+    if (menu_y >= menu->first_row && menu_y <= menu->last_row) {
+      menu->selected_row = (i16)menu_y;
+    } else {
+      menu->selected_row = 0;
+    }
+    menu->selected_column = 0;
+    if (((MENUEXITFN)MenuInfo[menu->menu].data[1]) != 0) {
+      ((MENUEXITFN)MenuInfo[menu->menu].data[1])(menu);
+    }
+    if (MenuInfo[menu->menu].memory_x != -1) {
+      menu->selected_column = MenuInfo[menu->menu].memory_x;
+    }
+    if (menu->selected_column < menu->first_column) {
+      menu->selected_column = menu->first_column;
+    } else if (menu->selected_column > menu->last_column) {
+      menu->selected_column = menu->last_column;
+    }
+    if (menu_y >= menu->first_row && menu_y <= menu->last_row) {
+      menu->selected_row = (i16)menu_y;
+    } else {
+      if (MenuInfo[menu->menu].memory_y != -1) {
+        menu->selected_row = MenuInfo[menu->menu].memory_y;
+      }
+      if (menu->selected_row < menu->first_row) {
+        menu->selected_row = menu->first_row;
+      } else if (menu->selected_row > menu->last_row) {
+        menu->selected_row = menu->last_row;
+      }
+    }
+    menu->menu_time = 0.0f;
+    menu->time_04 = 0.0f;
+    menu->flags_17 = -1;
+    menu->transition_duration = 0.0f;
+    menu->transition_time = 0.0f;
+  } else {
+    ((MENU *)&GameMenu[GameMenuLevel])->menu = -1;
+  }
+  MenuAlpha = 0.0f;
+  MenuA = 0;
+  MenuValidated = 0;
+  return menu;
+}
 // FUNCTION: LEGOBATMAN 0x006bf8a0
 void BackupMenu(void) {
   i32 level = GameMenuLevel;
@@ -600,6 +697,89 @@ extern "C" void MenuRequestSave(void) {
   memcard_saveneeded = 1;
   memcard_savestarted = 0;
   memcard_savefailed = 0;
+}
+
+// GLOBAL: LEGOBATMAN 0x0099efd8
+extern i32 SAVESIZE;
+// GLOBAL: LEGOBATMAN 0x0099efdc
+extern i32 SAVESIZE_ADDITIONAL;
+// GLOBAL: LEGOBATMAN 0x00969014
+extern i32 saveload_freespace;
+// GLOBAL: LEGOBATMAN 0x00969010
+extern i32 saveload_cardtype;
+// GLOBAL: LEGOBATMAN 0x00969018
+extern i32 saveload_cardformatted;
+// GLOBAL: LEGOBATMAN 0x00ad3440
+extern i32 saveload_filecorrupt;
+// GLOBAL: LEGOBATMAN 0x00ad342c
+extern i32 saveload_savepresent;
+// GLOBAL: LEGOBATMAN 0x00ad742c
+extern i32 memcard_slotsused;
+// GLOBAL: LEGOBATMAN 0x00ad72d4
+extern i32 MenuSaveOccurred;
+// GLOBAL: LEGOBATMAN 0x00ad7404
+extern i32 memcard_cardchanged;
+// GLOBAL: LEGOBATMAN 0x00ad7320
+extern i32 Menu_DisableCancel;
+// GLOBAL: LEGOBATMAN 0x00ad72ec
+extern i32 Menu_InSaveFlow;
+// GLOBAL: LEGOBATMAN 0x00ad72fc
+extern i32 Menu_LastFlow;
+// GLOBAL: LEGOBATMAN 0x00ad7324
+extern i32 lastslot;
+// GLOBAL: LEGOBATMAN 0x00ad7328
+extern i32 slideright;
+// GLOBAL: LEGOBATMAN 0x00ad732c
+extern i32 slideleft;
+// GLOBAL: LEGOBATMAN 0x0099e42c
+extern char *apitxt_SAVEGAME;
+
+// STUB: LEGOBATMAN 0x006c0240
+void MenuEnterSave(MENU *menu) {
+  MenuSaveOccurred = 0;
+  memcard_cardchanged = 0;
+  Menu_DisableCancel = 0;
+  Menu_InSaveFlow = 1;
+  Menu_LastFlow = 2;
+  lastslot = 0;
+  if (SAVESLOTS <= 6) {
+    menu->last_column = (i16)(SAVESLOTS - 1);
+    for (i32 i = 0; i < SAVESLOTS; i++) {
+      if (saveload_slotused[i] == 0) {
+        menu->selected_column = (i16)i;
+        lastslot = menu->selected_column;
+        break;
+      }
+    }
+  } else {
+    menu->last_column = (i16)memcard_slotsused;
+    if (memcard_slotsused == SAVESLOTS ||
+        saveload_freespace < SAVESIZE_ADDITIONAL) {
+      --menu->last_column;
+    }
+    menu->selected_column = menu->last_column;
+    lastslot = menu->selected_column;
+  }
+  menu->state = 2;
+  slideright = 0;
+  slideleft = 0;
+  NuStrCpy(MenuHeader, apitxt_SAVEGAME);
+  menu->last_row = 1;
+  g_unk00ad69cc = g_unk00ad7352;
+  header_r = MENUHEADERR;
+  header_g = MENUHEADERG;
+  if (saveload_cardtype != 2) {
+    NewMenu(0x3ea, -1, -1);
+  } else if (saveload_filecorrupt != 0) {
+    NewMenu(0x3fc, -1, -1);
+  } else if (saveload_cardformatted == 0) {
+    NewMenu(0x3ee, 1, -1);
+  } else if (saveload_savepresent == 0 && saveload_freespace < SAVESIZE) {
+    NewMenu(0x3eb, -1, -1);
+  } else if (Menu_InHeaderSave != 0) {
+    memcard_slot = -1;
+    NewMenu(0x3f0, 1, -1);
+  }
 }
 
 // from saga-pc gameapi/gamemenuall.cpp

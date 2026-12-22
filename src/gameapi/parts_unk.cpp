@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include <stddef.h>
 
+#include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_types.h"
 #include "gameapi_types.h"
@@ -151,6 +152,64 @@ extern i32 g_unk0095dec8;
 void DebReAlloc(DsKey *key, i32 particle_count);
 void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
+
+// GLOBAL: LEGOBATMAN 0x008513fc
+extern f32 g_unk008513fc;
+extern f32 globaltime;
+extern f32 panelglobaltime;
+extern f32 debris_time_increment;
+extern f32 debris_thinning_level;
+extern i32 forced_debris_thinning;
+f32 NuFmin(f32 a, f32 b);
+f32 NuFmax(f32 a, f32 b);
+void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time,
+                          DEBRIS_INFO *effect, DEBRISKEY *key, i32 finite);
+
+// from saga-pc gameapi/gameliball.cpp DebrisPopulateInstance
+// FUNCTION: LEGOBATMAN 0x0057dd70
+void FUN_0057dd70(i32 handle, f32 duration) {
+  if (duration < 0.0f || handle == -1)
+    return;
+  DEBRISKEY *key = (DEBRISKEY *)g_unk00a28cc0 + handle;
+  DEBRIS_INFO *effect = ((DEBRIS_INFO **)g_unk00a28cb8)[key->effect_index];
+  if (effect->frequency == 0.0)
+    return;
+  if (duration == 0.0f)
+    duration = effect->particle_lifetime;
+  f32 end_time;
+  f32 emission_time;
+  if (effect->time_group == 4) {
+    end_time = panelglobaltime + debris_time_increment;
+    emission_time = panelglobaltime - duration;
+  } else {
+    end_time = globaltime + debris_time_increment;
+    emission_time = globaltime - duration;
+  }
+  // Set only when chunks are (re)allocated, yet read below either way.
+  f32 thin;
+  if (key->previous_allocated_chunk_count == 0) {
+    thin = forced_debris_thinning != 0
+               ? debris_thinning_level
+               : NuFmin(effect->thinning, debris_thinning_level);
+    f32 frequency = (f32)effect->frequency;
+    if (NuFdiv(frequency, thin) < g_unk008513fc)
+      thin = NuFmax(1.0f, NuFdiv(frequency, g_unk008513fc));
+    DebReAlloc((DsKey *)key, (i32)NuFdiv((f32)effect->max_particles, thin));
+  }
+  key->finite = 1;
+  if (key->allocated_chunk_count <= 0)
+    return;
+  f32 interval = 1.0f / ((f32)effect->frequency / thin);
+  key->emission_epoch = emission_time;
+  f32 time = emission_time + interval;
+  i32 count = 0;
+  while (time < end_time && ++count < 1000) {
+    DEBRISPARTICLE *particle = key->generator(key, effect, time);
+    if (effect->process_spheres != 0 && particle != 0)
+      DebrisProcessSpheres(particle, time, effect, key, 0);
+    time = key->emission_epoch + interval;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x0057dfd0
 void DebrisShift(NUMTX *transform) {
@@ -1861,53 +1920,259 @@ i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain,
   return -1;
 }
 
-// parked 0x00580ce0 UpdateTotalPtls (takes its argument in esi; inexpressible
-// without inline asm) does not compile yet: C2065: 'DEBRIS_INFO' : undeclared
-// identifier
-#if 0
+// GLOBAL: LEGOBATMAN 0x00851130
+extern const f64 g_unk00851130;
+
 // from saga-pc gameapi/gameliball.cpp
-void UpdateTotalPtls(DEBRIS_INFO *effect) {
-        f32 active = 0.0f;
-        f32 elapsed = 0.0f;
-        f64 emission;
-        f32 ratio;
-        i32 i;
-        if (effect->particle_lifetime > ActionSnapWeightedRandomZero) {
-            emission = (f64)effect->emission_period_random + effect->emission_period;
-            do {
-                f32 remaining = effect->particle_lifetime - elapsed;
-                if (remaining < emission) {
-                    active += remaining;
-                    elapsed += remaining;
-                } else {
-                    active += emission;
-                    elapsed += emission;
-                }
-                remaining = effect->particle_lifetime - elapsed;
-                if (remaining < effect->emission_pause) {
-                    elapsed += remaining;
-                } else {
-                    elapsed += effect->emission_pause;
-                }
-            } while (elapsed < effect->particle_lifetime);
-        }
-        /* Native68d080 spills the ratio to DWORD before multiplying frequency. */
-        ratio = active / elapsed;
-        effect->max_particles = (i16)(i32)(effect->frequency * ratio * effect->particle_lifetime);
-        if (effect->max_particles < 1) {
-            effect->max_particles = 1;
-        }
-        effect->max_particles = (i16)(effect->max_particles * (effect->trail_count + 1));
-        for (i = 0; i < 512; ++i) {
-            i32 id = edpp_ptls[i].instance_id;
-            if (id != -1 && id != EDPP_SHELVED) {
-                if (debtab[debkeydata[id].effect_index] == effect) {
-                    DebReAlloc(&debkeydata[id], effect->max_particles);
-                }
-            }
-        }
+// FUNCTION: LEGOBATMAN 0x00580ce0
+static void UpdateTotalPtls(DEBRIS_INFO *effect) {
+  f32 active = 0.0f;
+  f32 elapsed = 0.0f;
+  if (effect->particle_lifetime > g_unk00851130) {
+    f64 emission =
+        (f64)effect->emission_period_random + effect->emission_period;
+    do {
+      f32 remaining = effect->particle_lifetime - elapsed;
+      if (remaining < emission) {
+        active += remaining;
+        elapsed += remaining;
+      } else {
+        active += emission;
+        elapsed += emission;
+      }
+      remaining = effect->particle_lifetime - elapsed;
+      if (remaining < effect->emission_pause) {
+        elapsed += remaining;
+      } else {
+        elapsed += effect->emission_pause;
+      }
+    } while (elapsed < effect->particle_lifetime);
+  }
+  f32 ratio = active / elapsed;
+  effect->max_particles =
+      (i16)(i32)(effect->frequency * ratio * effect->particle_lifetime);
+  if (effect->max_particles < 1) {
+    effect->max_particles = 1;
+  }
+  effect->max_particles =
+      (i16)(effect->max_particles * (i16)(effect->trail_count + 1));
+  for (i32 i = 0; i < 512; ++i) {
+    i32 id = edpp_ptls[i].instance_id;
+    if (id != -1 && id != 99999) {
+      if (((DEBRIS_INFO **)debtab)[debkeydata[id].effect_index] == effect) {
+        DebReAlloc((DsKey *)&debkeydata[id], effect->max_particles);
+      }
     }
-#endif
+  }
+}
+
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
+void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version,
+                              i8 category);
+extern i32 edpp_page_used[8];
+extern i32 edpp_instances_used;
+extern i32 EDPP_MAX_TYPES;
+// GLOBAL: LEGOBATMAN 0x00a2954c
+extern i32 EdppUseMemcard;
+// GLOBAL: LEGOBATMAN 0x00a29558
+extern i32 edpp_types_used;
+// GLOBAL: LEGOBATMAN 0x00a29554
+extern i32 edpp_num_orphans;
+// GLOBAL: LEGOBATMAN 0x00a28d10
+extern i32 EdppTypesError;
+// GLOBAL: LEGOBATMAN 0x00a28cbc
+extern DEBRIS_INFO *effecttypes;
+
+// STUB: LEGOBATMAN 0x00580e30
+i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene) {
+  i32 page;
+  i32 n;
+  i32 version;
+  i32 requested;
+  i32 skipped = 0;
+  i8 original_flag = flag;
+  i32 type_index;
+  DEBRIS_INFO discarded;
+  i32 page_index = -1;
+  if (flag == 6) {
+    flag = 1;
+  } else if (flag == 0) {
+    page_index = 0;
+  } else if (flag == 5) {
+    page_index = 1;
+  }
+  if (page_index == -1) {
+    for (page = 2; page < 8; ++page) {
+      if (edpp_page_used[page] == 0) {
+        page_index = page;
+        break;
+      }
+    }
+    if (page_index == -1) {
+      return -1;
+    }
+  }
+  if (EdppUseMemcard) {
+    EdFileSetMedia(2);
+  } else {
+    EdFileSetMedia(1);
+  }
+  if (EdFileOpen(path, 0) == 0) {
+    return -1;
+  }
+  type_index = 1;
+  EdFileSetReadWrongEndianess(1);
+  version = EdFileReadInt();
+  if (version < 5 || version > 42) {
+    goto bad_version;
+  }
+  edpp_page_used[page_index] = 1;
+  EdppPageScenes[page_index] = scene;
+
+  requested = EdFileReadInt();
+  if (requested + edpp_types_used > EDPP_MAX_TYPES) {
+    skipped = requested + edpp_types_used - EDPP_MAX_TYPES;
+    requested = EDPP_MAX_TYPES - edpp_types_used;
+    EdppTypesError = 300;
+  }
+  for (n = 0; n < requested; n++) {
+    while (((DEBRIS_INFO **)debtab)[type_index] != NULL) {
+      type_index++;
+    }
+    FileLoadSingleEffectType(&effecttypes[type_index], version, flag);
+    effecttypes[type_index].page = (u8)page_index;
+    effecttypes[type_index].native_data = NULL;
+    effecttypes[type_index].last_render_time = 0.0f;
+    ((DEBRIS_INFO **)debtab)[type_index] = &effecttypes[type_index];
+    UpdateTotalPtls(((DEBRIS_INFO **)debtab)[type_index]);
+    edpp_types_used++;
+  }
+  for (n = 0; n < skipped; ++n) {
+    FileLoadSingleEffectType(&discarded, version, flag);
+  }
+
+  if (original_flag == 1 || original_flag == 2) {
+    i32 index;
+    i32 instances = EdFileReadInt();
+    if (instances + edpp_instances_used > 512) {
+      instances = 512 - edpp_instances_used;
+    }
+    edpp_num_orphans = 0;
+    index = 0;
+    for (n = 0; n < instances; ++n) {
+      while (edpp_ptls[index].instance_id != -1) {
+        ++index;
+      }
+      edpp_ptls[index].page = (i8)page_index;
+      edpp_ptls[index].position.x = EdFileReadFloat();
+      edpp_ptls[index].position.y = EdFileReadFloat();
+      edpp_ptls[index].position.z = EdFileReadFloat();
+      if (version < 7) {
+        edpp_ptls[index].rotation_z = 0;
+        edpp_ptls[index].rotation_y = 0;
+        edpp_ptls[index].emitter_rotation_z = (i16)EdFileReadInt();
+        edpp_ptls[index].emitter_rotation_y = (i16)EdFileReadInt();
+      } else {
+        edpp_ptls[index].rotation_z = EdFileReadShort();
+        edpp_ptls[index].rotation_y = EdFileReadShort();
+        edpp_ptls[index].emitter_rotation_z = EdFileReadShort();
+        edpp_ptls[index].emitter_rotation_y = EdFileReadShort();
+      }
+      if (version >= 22) {
+        edpp_ptls[index].emitter_rotation_x = EdFileReadShort();
+      } else {
+        edpp_ptls[index].emitter_rotation_x = 0;
+      }
+      if (version >= 34) {
+        edpp_ptls[index].start_offset = EdFileReadFloat();
+      } else if (version >= 8) {
+        edpp_ptls[index].start_offset = (f32)(EdFileReadInt() / 60.0);
+      } else {
+        edpp_ptls[index].start_offset = 0.0f;
+      }
+      EdFileRead(edpp_ptls[index].name, 16);
+      edpp_ptls[index].instance_id = 99999;
+      edpp_ptls[index].effect_index =
+          LookupDebrisEffectPageOnly(edpp_ptls[index].name, (char)page_index);
+      if (edpp_ptls[index].effect_index == -1) {
+        ++edpp_num_orphans;
+      }
+      if (version >= 9) {
+        edpp_ptls[index].switch_type = EdFileReadInt();
+        edpp_ptls[index].switch_id = EdFileReadInt();
+        edpp_ptls[index].switch_variable = EdFileReadFloat();
+      } else {
+        edpp_ptls[index].switch_type = 0;
+        edpp_ptls[index].switch_id = -1;
+        edpp_ptls[index].switch_variable = 0.0f;
+      }
+      if (version >= 12) {
+        edpp_ptls[index].reflection_rotation_z = EdFileReadShort();
+        edpp_ptls[index].reflection_rotation_y = EdFileReadShort();
+        edpp_ptls[index].reflection_offset = EdFileReadFloat();
+      } else {
+        edpp_ptls[index].reflection_rotation_z = 0;
+        edpp_ptls[index].reflection_rotation_y = 0;
+        edpp_ptls[index].reflection_offset = 0.0f;
+      }
+      if (version >= 13) {
+        edpp_ptls[index].reflection_bounce = EdFileReadFloat();
+      } else {
+        edpp_ptls[index].reflection_bounce = 0.9f;
+      }
+      if (version >= 15) {
+        edpp_ptls[index].render_group = EdFileReadShort();
+      } else {
+        edpp_ptls[index].render_group = 0;
+      }
+      if (version >= 27) {
+        edpp_ptls[index].render_priority = EdFileReadUnsignedShort();
+        edpp_ptls[index].dynamic_priority = EdFileReadChar();
+      } else {
+        edpp_ptls[index].render_priority = 20000;
+        if (edpp_ptls[index].effect_index != -1) {
+          u8 particle_type =
+              ((DEBRIS_INFO **)debtab)[edpp_ptls[index].effect_index]
+                  ->particle_type;
+          if (particle_type == 2) {
+            edpp_ptls[index].render_priority = 40000;
+          } else if (particle_type == 3) {
+            edpp_ptls[index].render_priority = 30000;
+          } else if (particle_type == 0) {
+            edpp_ptls[index].render_priority = 20000;
+          } else if (particle_type == 7) {
+            edpp_ptls[index].render_priority = 10000;
+          }
+        }
+        edpp_ptls[index].dynamic_priority = 0;
+      }
+      if (version >= 36) {
+        edpp_ptls[index].detail_levels = EdFileReadChar();
+      } else {
+        edpp_ptls[index].detail_levels = 7;
+      }
+      if (version >= 38) {
+        edpp_ptls[index].facing_mode = EdFileReadChar();
+        edpp_ptls[index].facing_rotation_x = EdFileReadShort();
+        edpp_ptls[index].facing_rotation_y = EdFileReadShort();
+      } else {
+        edpp_ptls[index].facing_mode = 0;
+        edpp_ptls[index].facing_rotation_x = 0;
+        edpp_ptls[index].facing_rotation_y = 0;
+      }
+      ++edpp_instances_used;
+    }
+  }
+  EdFileSetReadWrongEndianess(0);
+  EdFileClose();
+  return page_index;
+bad_version:
+  EdFileSetReadWrongEndianess(0);
+  EdFileClose();
+  return -1;
+}
 
 i32 LookupDebrisEffectPageIgnore(char *name, i32 page, i32 ignore);
 struct DebKeyView {

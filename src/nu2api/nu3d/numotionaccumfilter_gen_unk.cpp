@@ -32,6 +32,7 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
   virtual void initResources();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
+  virtual void render();
 
   nueffecttex_s *accumulation_texture; // 0x0c
   i32 f10;                             // 0x10
@@ -74,6 +75,146 @@ void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {
 // FUNCTION: LEGOBATMAN 0x007013a0
 void NuMotionAccumFilterGen::destroyTextureResources() {
   Unk006e47f0(accumulation_texture);
+}
+
+f32 NuPowCached(f32 x, f32 y);
+struct IDirect3DVertexShader9;
+struct IDirect3DPixelShader9;
+extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader);
+extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader);
+extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
+                                                 u32 count);
+extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
+
+struct UnkRenderTexFilter;
+struct UnkRenderTexWrap;
+struct UnkGraphicsRenderTexture;
+struct PCEffectTexView;
+struct Unk006f4a80Tex;
+void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
+                                            i32 first, i32 second, i32 third);
+void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
+                                          i32 second);
+u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
+void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
+void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
+void FUN_006f49e0(i32 mode);
+void FUN_006f4a80(Unk006f4a80Tex *color, Unk006f4a80Tex *depth, u32 level);
+void FUN_006e84a0();
+
+// GLOBAL: LEGOBATMAN 0x009d0fbc
+extern PCEffectTexView *g_unk009d0fbc;
+// GLOBAL: LEGOBATMAN 0x029dcc24
+extern i32 g_unk029dcc24;
+// GLOBAL: LEGOBATMAN 0x00b09808
+extern u32 g_unk00b09808[][2];
+extern void *g_nutex_029dcbec;
+extern void *g_nutex_029dcbf0;
+
+struct MotionAccumShaders {
+  IDirect3DVertexShader9 *vertex;
+  IDirect3DPixelShader9 *pixel;
+};
+
+static inline void MotionAccumSetShaders(MotionAccumShaders *shaders) {
+  if (shaders != 0) {
+    if (g_nutex_029dcbec != shaders->vertex) {
+      PCDeviceSetVertexShader(shaders->vertex);
+      g_nutex_029dcbec = shaders->vertex;
+    }
+    if (g_nutex_029dcbf0 != shaders->pixel) {
+      PCDeviceSetPixelShader(shaders->pixel);
+      g_nutex_029dcbf0 = shaders->pixel;
+    }
+  } else {
+    PCDeviceSetVertexShader(0);
+    PCDeviceSetPixelShader(0);
+    g_nutex_029dcbec = 0;
+    g_nutex_029dcbf0 = 0;
+  }
+}
+
+static inline void MotionAccumBindTexture(PCEffectTexView *texture, u32 stage) {
+  if (texture != 0) {
+    u32 *t =
+        PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)texture);
+    if (g_unk00b09808[stage][0] != t[0] || g_unk00b09808[stage][1] != t[1]) {
+      PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler((
+                                           UnkGraphicsRenderTexture *)texture));
+    }
+  }
+  PCGraphicsBindEffectTexture(texture, stage);
+}
+
+// By reference: the member is re-read for each call.
+template <class T>
+static inline void MotionAccumSetSampling(T *const &texture) {
+  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)texture, 1, 1,
+                                         0);
+  PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)texture, 2, 2);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x007013b0
+void NuMotionAccumFilterGen::render() {
+  i32 saved = g_unk029dcc24;
+  PCEffectTexView *color = g_unk009d0fbc;
+  f32 weights[256];
+  f32 sum = 0.0f;
+  i32 i;
+  for (i = 0; i < f10; i++) {
+    f32 position = (f32)(i + 1) / f10;
+    weights[i] = NuPowCached(position, f18);
+    sum += weights[i];
+  }
+  for (i = 0; i < f10; i++) {
+    weights[i] *= 1.0f / sum;
+  }
+  sum = 0.0f;
+  for (i = 0; i < f10; i++) {
+    sum += weights[i];
+    weights[i] /= sum;
+  }
+  i32 divisor = frames;
+  if (divisor > 1) {
+    for (i = 0; i < f10; i++) {
+      weights[i] /= divisor;
+    }
+  }
+  if (++current_frame == mode) {
+    current_frame = 0;
+  }
+  MotionAccumSetShaders((MotionAccumShaders *)program);
+  f32 params[4];
+  params[1] = 0.0f;
+  params[2] = 0.0f;
+  params[3] = 0.0f;
+  params[0] = weights[current_frame / frames];
+  PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
+  MotionAccumSetSampling(color);
+  MotionAccumBindTexture(color, 0);
+  MotionAccumSetSampling(accumulation_texture);
+  MotionAccumBindTexture((PCEffectTexView *)accumulation_texture, 1);
+  FUN_006f4a80((Unk006f4a80Tex *)accumulation_texture, 0, 0);
+  PCDeviceSetRenderState(0x16, 1);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(7, 0);
+  PCDeviceSetRenderState(0x34, 0);
+  FUN_006e84a0();
+  MotionAccumSetShaders((MotionAccumShaders *)program);
+  PCDeviceSetPixelShaderConstantsF(0x8a, params, 1);
+  MotionAccumSetSampling(color);
+  MotionAccumBindTexture((PCEffectTexView *)accumulation_texture, 0);
+  MotionAccumSetSampling(accumulation_texture);
+  MotionAccumBindTexture((PCEffectTexView *)accumulation_texture, 1);
+  FUN_006f49e0(saved);
+  PCDeviceSetRenderState(0x16, 1);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(7, 0);
+  PCDeviceSetRenderState(0x34, 0);
+  FUN_006e84a0();
 }
 
 extern f32 g_unk00adf690;

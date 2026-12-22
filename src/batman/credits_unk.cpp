@@ -729,6 +729,81 @@ static void FUN_004a7a80(char *save, char *owner) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00963244
+extern i32 LevSafePlatID[2];
+// GLOBAL: LEGOBATMAN 0x009c9fd0
+extern i32 g_unk009c9fd0[8];
+// GLOBAL: LEGOBATMAN 0x009c9ff0
+extern i32 g_unk009c9ff0[4];
+// GLOBAL: LEGOBATMAN 0x009ca128
+extern i32 g_unk009ca128[8];
+// GLOBAL: LEGOBATMAN 0x009ca148
+extern i32 g_unk009ca148[2];
+// GLOBAL: LEGOBATMAN 0x009ca154
+extern i32 g_unk009ca154;
+// GLOBAL: LEGOBATMAN 0x009ca160
+extern i32 g_unk009ca160[8];
+// GLOBAL: LEGOBATMAN 0x009ca180
+extern i32 g_unk009ca180[12];
+// GLOBAL: LEGOBATMAN 0x009ca1bc
+extern i32 g_unk009ca1bc[8];
+// GLOBAL: LEGOBATMAN 0x009ca1e0
+extern i32 g_unk009ca1e0[16];
+// GLOBAL: LEGOBATMAN 0x009ca220
+extern i32 g_unk009ca220;
+// GLOBAL: LEGOBATMAN 0x009ca22c
+extern i32 g_unk009ca22c[4];
+// GLOBAL: LEGOBATMAN 0x009ca23c
+extern i32 g_unk009ca23c[8];
+// GLOBAL: LEGOBATMAN 0x009ca264
+extern i32 g_unk009ca264[8];
+// GLOBAL: LEGOBATMAN 0x009ca284
+extern i32 g_unk009ca284[4];
+// GLOBAL: LEGOBATMAN 0x009ca29c
+extern i32 g_unk009ca29c[8];
+// GLOBAL: LEGOBATMAN 0x009ca2bc
+extern i32 g_unk009ca2bc[8];
+// GLOBAL: LEGOBATMAN 0x009ca2dc
+extern i32 g_unk009ca2dc[8];
+// GLOBAL: LEGOBATMAN 0x009ca95c
+extern i32 g_unk009ca95c;
+// GLOBAL: LEGOBATMAN 0x00aca82c
+extern i32 g_unk00aca82c[4];
+// GLOBAL: LEGOBATMAN 0x00aca880
+extern i32 g_unk00aca880[4];
+// GLOBAL: LEGOBATMAN 0x00ad52d0
+extern char g_unk00ad52d0[0x1600];
+
+// FUNCTION: LEGOBATMAN 0x004a7b80
+void ClearLevData(void) {
+  memset(g_unk00aca880, 0, sizeof(g_unk00aca880));
+  memset(g_unk00aca82c, 0, sizeof(g_unk00aca82c));
+  memset(&g_unk_00aca840, 0, 0x40);
+  memset(g_unk009ca22c, 0, sizeof(g_unk009ca22c));
+  memset(g_unk009ca300, 0, 0x420);
+  memset(g_unk00ad52d0, 0, sizeof(g_unk00ad52d0));
+  memset(g_unk009c9ff0, 0, sizeof(g_unk009c9ff0));
+  memset(g_unk009ca160, 0, sizeof(g_unk009ca160));
+  memset(g_unk009ca2bc, 0, sizeof(g_unk009ca2bc));
+  memset(g_unk009ca1e0, 0, sizeof(g_unk009ca1e0));
+  memset(g_unk009c9fd0, 0, sizeof(g_unk009c9fd0));
+  memset(g_unk009ca1bc, 0, sizeof(g_unk009ca1bc));
+  memset(g_unk009ca264, 0, sizeof(g_unk009ca264));
+  memset(g_unk009ca2dc, 0, sizeof(g_unk009ca2dc));
+  memset(g_unk009ca23c, 0, sizeof(g_unk009ca23c));
+  memset(g_unk009ca128, 0, sizeof(g_unk009ca128));
+  memset(g_unk009ca180, 0, sizeof(g_unk009ca180));
+  memset(g_unk009ca284, 0, sizeof(g_unk009ca284));
+  memset(g_unk009ca29c, 0, sizeof(g_unk009ca29c));
+  g_unk009ca148[1] = -1;
+  g_unk009ca148[0] = -1;
+  g_unk009ca154 = 0;
+  g_unk009ca95c = 0;
+  LevSafePlatID[1] = -1;
+  LevSafePlatID[0] = -1;
+  g_unk009ca220 = 0;
+}
+
 struct Unk4a7e70Dialog {
   char pad0[0xa0];
   i16 first_line;
@@ -1319,6 +1394,44 @@ void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
   g_unk009cabbc = AnimDuration(g_unk0093fa60, g_unk0093fa64, 0.0f, 0.0f, 1);
 }
 
+// GLOBAL: LEGOBATMAN 0x009c90c0
+extern Unk4a64e0Entry Hub_ModelList[];
+// GLOBAL: LEGOBATMAN 0x00aca490
+extern Unk4a64e0Entry g_unk00aca490[];
+// GLOBAL: LEGOBATMAN 0x00aca288
+extern Unk4a64e0Entry g_unk00aca288[];
+void *Mission_Active(void *ms);
+
+// FUNCTION: LEGOBATMAN 0x004a9250
+static void FUN_004a9250(i32 area, Unk4a64e0Entry **list,
+                         Unk4a64e0Entry **story) {
+  if (area != -1 && (g_unk00aca554_ad[area].flags & 0x40)) {
+    *list = Hub_ModelList;
+  } else if (FreePlay != 0) {
+    *list = g_unk009ca018;
+  } else if (Mission_Active(NULL) != NULL) {
+    *list = g_unk00aca490;
+  } else {
+    *list = g_unk00aca288;
+  }
+  if (area != -1 && (g_unk00aca554_ad[area].flags & 0x40)) {
+    *story = Hub_ModelList;
+  } else if (Mission_Active(NULL) != NULL) {
+    *story = g_unk00aca490;
+  } else {
+    *story = g_unk00aca288;
+  }
+}
+
+// Keeps FUN_004a9250 alive and static until its caller (0x004a9310) is in
+// this file.
+void Unk_InlineUser_004a9250(i32 area) {
+  Unk4a64e0Entry *list;
+  Unk4a64e0Entry *story;
+  FUN_004a9250(area, &list, &story);
+  FUN_004a9250(-1, &list, &story);
+}
+
 // FUNCTION: LEGOBATMAN 0x004a9b20
 void FUN_004a9b20() {
   for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
@@ -1737,6 +1850,62 @@ static void DemoLevelPath(char *dst) {
     }
   } else {
     NuStrCat(dst, Text_GetLanguagePath(Text_Language));
+  }
+}
+
+// GLOBAL: LEGOBATMAN 0x0093fa24
+extern f32 g_unk0093fa24;
+// GLOBAL: LEGOBATMAN 0x009ca720
+extern numtx_s g_unk009ca720;
+// GLOBAL: LEGOBATMAN 0x00ad1a60
+extern f32 g_unk00ad1a60;
+// GLOBAL: LEGOBATMAN 0x00ad1a6c
+extern i32 g_unk00ad1a6c;
+void NuMtxPreScale(numtx_s *m, nuvec_s *s);
+void NuMtxPreRotateZ(numtx_s *m, i32 a);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
+
+// FUNCTION: LEGOBATMAN 0x004aafa0
+void Credits_Draw_Game(WORLDINFO_s *world) {
+  if (Credits_SpecialCount > 0 && g_unk_00aca840 > 0.0f && g_unk00ad1a6c == 0) {
+    f32 time = g_unk00ad1a60;
+    f32 duration;
+    f32 alpha;
+    Credits_GetInfo(&duration, NULL, &alpha);
+    alpha = g_unk0093fa24 * g_unk_00aca840 * alpha;
+    duration -= 1.0f;
+    f32 interval = (f32)(((f64)duration - 1.0) / Credits_SpecialCount);
+    f32 picture_duration = interval + 1.0f;
+    for (i32 i = 0; i < Credits_SpecialCount; ++i) {
+      f64 hold_duration = (f64)picture_duration - 1.0;
+      f32 start = interval * i + 1.0;
+      f32 hold_end = start + hold_duration;
+      f32 end = start + picture_duration;
+      if (time > start) {
+        f32 fade;
+        f32 fade_in_end = start + 1.0f;
+        if (time < fade_in_end) {
+          fade = time - start;
+        } else if (time < hold_end) {
+          fade = 1.0f;
+        } else if (time < end) {
+          fade = 1.0f - (time - hold_end);
+        } else {
+          fade = 0.0f;
+        }
+        fade *= alpha;
+        if (fade > 0.0f && NuSpecialExistsFn(&Credits_Specials[i]) != 0) {
+          f32 progress = (f32)(((f64)time - start) / ((f64)end - start));
+          NUMTX matrix = g_unk009ca720;
+          NUVEC scale;
+          scale.x = scale.y = scale.z = progress * 0.2f + 1.1f;
+          NuMtxPreScale(&matrix, &scale);
+          NuMtxPreRotateZ(&matrix, (i32)(progress * 1092.0 - 546.0));
+          matrix.m31 = progress * 0.15f - 0.075f;
+          NuSpecialDrawAtAlpha(&Credits_Specials[i], &matrix, fade);
+        }
+      }
+    }
   }
 }
 

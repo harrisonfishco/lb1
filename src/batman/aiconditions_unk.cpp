@@ -182,6 +182,183 @@ void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, int flag) {
   g_unk009c5ffc = g_alertConstA;
 }
 
+struct Ai445230Data {
+  u32 f0;
+  u32 f4;
+};
+struct Ai445230Obj {
+  u8 pad0[0x54];
+  Ai445230Data *data; // 0x54
+  u8 pad58[0x1f8 - 0x58];
+  u32 flags1f8; // 0x1f8
+  u32 flags1fc; // 0x1fc
+  u8 pad200[0x257 - 0x200];
+  u8 dead; // 0x257
+  u8 pad258;
+  u8 object_id; // 0x259
+  u8 pad25a[0x270 - 0x25a];
+  u64 awareness; // 0x270
+  u8 pad278[0x364 - 0x278];
+  void *opponent;              // 0x364
+  f32 opponent_metric;         // 0x368
+  void *nearest_opponent;      // 0x36c
+  f32 nearest_opponent_metric; // 0x370
+  void *pending_nearest;       // 0x374
+  f32 pending_nearest_metric;  // 0x378
+  void *pending_opponent;      // 0x37c
+  f32 pending_opponent_metric; // 0x380
+  u8 pad384[0x480 - 0x384];
+  u32 ai_flags; // 0x480
+  u8 pad484[0x1158 - 0x484];
+  void *takeover_source; // 0x1158
+  u8 pad115c[0x13c8 - 0x115c];
+  u64 seen_opponents; // 0x13c8
+  u8 pad13d0[0x13d8 - 0x13d0];
+  void *alert_target; // 0x13d8
+  u8 pad13dc[0x1410 - 0x13dc];
+  u32 flags1410; // 0x1410
+  u8 pad1414[0x1574 - 0x1414];
+  Ai445230Data *disguise; // 0x1574
+  u8 pad1578[0x1648 - 0x1578];
+};
+extern struct Unk449f70Obj *g_unk00ab364c;
+extern i32 g_unk00ab3648;
+extern GameObject_s *Player[8];
+extern i32 FreePlay;
+extern i32 g_unk00936e34;
+extern i32 party_cant_be_under_cover;
+
+static __forceinline u32 AiBaddieFlags(Ai445230Data *data) {
+  return data->f4 & 0x204;
+}
+
+static __forceinline u32 AiPartyFlags(Ai445230Data *const &data) {
+  if (g_unk00960894->area != NULL &&
+      !(*(u32 *)((u8 *)g_unk00960894->area + 0x7c) & 0x4000)) {
+    return ~(data->f4 >> 2) & 1;
+  }
+  return data->f4 & 0x204;
+}
+
+// Makes the two sides forget each other and works out whether the party is
+// under cover (saga-pc MakeBaddiesForgetAboutParty).
+// STUB: LEGOBATMAN 0x00445230
+void FUN_00445230(i32 check_hostility) {
+  i32 player_count;
+  i32 baddie_count;
+  baddie_count = 0;
+  player_count = 0;
+  Ai445230Obj *baddies[64];
+  Ai445230Obj *party[64];
+  Ai445230Obj **baddie_cursor = baddies;
+  Ai445230Obj **party_cursor = party;
+  Ai445230Obj *object = (Ai445230Obj *)g_unk00ab364c;
+  i32 count = g_unk00ab3648;
+  i32 i;
+  i32 j;
+  for (i = 0; i < count; ++i, ++object) {
+    if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
+        object->dead != 0) {
+      continue;
+    }
+    if ((object->flags1f8 & 1) != 0) {
+      ++player_count;
+      *party_cursor++ = object;
+    } else if ((object->flags1f8 & 4) == 0) {
+      ++baddie_count;
+      *baddie_cursor++ = object;
+    }
+  }
+  if (check_hostility != 0) {
+    for (i = 0; i < baddie_count; ++i) {
+      for (j = 0; j < player_count; ++j) {
+        if ((party[j]->awareness & ((u64)1 << baddies[i]->object_id)) != 0 &&
+            (((u64 *)((Unk443cf0World *)g_unk00960894)
+                  ->f29d0)[party[j]->object_id + 1] &
+             ((u64)1 << baddies[i]->object_id)) != 0) {
+          return;
+        }
+      }
+    }
+  }
+  for (i = 0; i < baddie_count; ++i) {
+    for (j = 0; j < player_count; ++j) {
+      party[j]->awareness &= ~((u64)1 << baddies[i]->object_id);
+      baddies[i]->awareness &= ~((u64)1 << party[j]->object_id);
+    }
+  }
+  object = (Ai445230Obj *)g_unk00ab364c;
+  for (i = 0; i < g_unk00ab3648; ++i, ++object) {
+    if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
+        object->dead != 0) {
+      continue;
+    }
+    object->pending_nearest = NULL;
+    object->pending_nearest_metric = 1000000000.0f;
+    object->ai_flags &= ~0x5800;
+    object->opponent = NULL;
+    object->opponent_metric = 1000000000.0f;
+    object->nearest_opponent = NULL;
+    object->nearest_opponent_metric = 1000000000.0f;
+    object->pending_opponent = NULL;
+    object->pending_opponent_metric = 1000000000.0f;
+    object->awareness = 0;
+    object->seen_opponents = 0;
+    object->alert_target = NULL;
+  }
+  party_under_cover = 0;
+  g_alertObjA = NULL;
+  g_unk009c5ffc = 0.0f;
+  if (party_cant_be_under_cover != 0) {
+    return;
+  }
+  if (g_unk00936e34 != 0) {
+    party_under_cover = 1;
+    for (GameObject_s **pp = Player; (i32)pp < (i32)(Player + 8); pp++) {
+      Ai445230Obj *player = (Ai445230Obj *)*pp;
+      if (player == NULL || (player->flags1fc & 1) == 0 ||
+          (player->flags1fc & 0x1000) == 0 || player->dead != 0 ||
+          (player->flags1410 & 0x10000000) != 0) {
+        continue;
+      }
+      Ai445230Data *disguise = player->disguise;
+      if (disguise != NULL && AiPartyFlags(disguise) != 0) {
+        continue;
+      }
+      if ((FreePlay != 0 ||
+           (*(u32 *)((u8 *)g_unk00960894->current_level + 0x64) & 0x1000000)) &&
+          AiPartyFlags(player->data) != 0 && player->takeover_source == NULL) {
+        continue;
+      }
+      if ((player->data->f4 & 0x80000) == 0) {
+        party_under_cover = 0;
+      }
+    }
+    return;
+  }
+  i32 all_under_cover = 1;
+  for (GameObject_s **pp = Player; (i32)pp < (i32)(Player + 8); pp++) {
+    Ai445230Obj *player = (Ai445230Obj *)*pp;
+    if (player == NULL || (player->flags1fc & 1) == 0 ||
+        (player->flags1fc & 0x1000) == 0 || player->dead != 0 ||
+        (player->flags1410 & 0x10000000) != 0) {
+      continue;
+    }
+    if ((player->disguise != NULL && AiBaddieFlags(player->disguise) != 0) ||
+        ((FreePlay != 0 ||
+          (*(u32 *)((u8 *)g_unk00960894->current_level + 0x64) & 0x1000000)) &&
+         AiBaddieFlags(player->data) != 0 && player->takeover_source == NULL)) {
+      party_under_cover = 1;
+    }
+    if ((player->data->f4 & 0x80000) == 0) {
+      all_under_cover = 0;
+    }
+  }
+  if (all_under_cover != 0) {
+    party_under_cover = 1;
+  }
+}
+
 struct Ai445Entry {
   char pad0[0xe];
   u8 b0e;
@@ -3199,6 +3376,232 @@ void FUN_004483e0(char *o, i32 first, i32 last) {
   last--;
   for (i32 i = first - 1; i <= last; i++) {
     ((u32 *)(o + 0x24))[i / 32] |= 1 << (i % 32);
+  }
+}
+
+struct Ai448540Connection {
+  u32 traversal_flags[2]; // 0x0
+  u8 pad8[0x16 - 8];
+  u8 open; // 0x16
+  u8 pad17[0x1c - 0x17];
+  f32 level; // 0x1c
+};
+struct Ai448540Controller {
+  NULISTLNK links;                // 0x0
+  Ai448540Connection *connection; // 0x8
+  union {
+    void *target; // 0xc
+    u8 *target_bytes;
+    Unk4483e0Special *special;
+    i32 fake_animation_id;
+    f32 level;
+  };
+  u8 pad10[0x18 - 0x10];
+  i32 gizmo_output;  // 0x18
+  u32 on_flags;      // 0x1c
+  u32 off_flags;     // 0x20
+  i32 on_frames[32]; // 0x24
+  u8 target_type;    // 0xa4
+  u8 path_index;     // 0xa5
+  u16 flags_word;    // 0xa6
+};
+struct Ai448540Scene {
+  u8 pad0[8];
+  f32 duration; // 0x8
+};
+struct Ai448540Cutscene {
+  u8 pad0[0x58];
+  Ai448540Scene *scene; // 0x58
+  u8 pad5c[0x90 - 0x5c];
+  f32 current_frame; // 0x90
+};
+struct Ai448540Instance {
+  u8 pad0[0x4c];
+  f32 ltime; // 0x4c
+  u8 pad50[0x5c - 0x50];
+  u16 index; // 0x5c
+};
+struct Ai448540Obstacle {
+  u8 pad0[0x34];
+  i32 *anim_set; // 0x34, state at 0x18
+};
+struct GIZMOSYS_s;
+struct GIZMO_s;
+struct Giz004875b0;
+i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
+i32 Giz_Check_004875b0(Giz004875b0 *g);
+extern "C++" i32 NuSpecialGetVisibilityFn(nuhspecial_s *special);
+extern float g_unk009c5fe0[];
+
+// Updates which path connections the controllers have opened (saga-pc
+// AIPathCnxControlSysUpdate).
+// STUB: LEGOBATMAN 0x00448540
+void FUN_00448540(Ai447fb0System *system) {
+  Ai448540Controller *controller;
+  i32 end;
+  i32 frame;
+  Ai448540Instance *animation;
+  Ai448540Cutscene *cut;
+  i32 active;
+  u16 flags;
+  if (system == NULL) {
+    return;
+  }
+  controller = (Ai448540Controller *)NuListGetHead(&system->active);
+  while (controller != NULL) {
+    controller->flags_word &= (u16)~0x20u;
+    active = 1;
+    switch (controller->target_type) {
+    case 0:
+      if ((controller->flags_word & 4) != 0 &&
+          NuSpecialGetVisibilityFn((nuhspecial_s *)&controller->target) == 0) {
+        active = 0;
+        break;
+      }
+      animation = (Ai448540Instance *)NuSpecialGetInstAnim(&controller->target);
+      if (animation == NULL) {
+        goto frame_one;
+      }
+      if (controller->special->anims[animation->index] == NULL) {
+        goto frame_one;
+      }
+      end = (i32)NuAnimEndFrame_0070b990(
+          controller->special->anims[animation->index]);
+      if (end > 1024) {
+        end = 1024;
+      }
+      frame = (i32)animation->ltime;
+      if (frame < 1) {
+      frame_one:
+        frame = 1;
+      } else if (frame > end) {
+        frame = end;
+      }
+      --frame;
+      active = controller->on_frames[frame / 32] & (1 << (frame % 32));
+      break;
+    case 1:
+      cut = (Ai448540Cutscene *)controller->target;
+      end = (i32)cut->scene->duration;
+      if (end > 1024) {
+        end = 1024;
+      }
+      frame = (i32)cut->current_frame;
+      if (frame < 1) {
+        frame = 1;
+      } else if (frame > end) {
+        frame = end;
+      }
+      --frame;
+      active = controller->on_frames[frame / 32] & (1 << (frame % 32));
+      break;
+    case 2:
+      if (controller->target_bytes[0x71] != 2) {
+        active = 0;
+      }
+      break;
+    case 3:
+      if (GizmoGetOutput((GIZMOSYS_s *)g_unk00960894->gizmoSys2b0c,
+                         (GIZMO_s *)controller->target,
+                         controller->gizmo_output, 1) == 0) {
+        active = 0;
+      }
+      break;
+    case 4:
+      if ((controller->target_bytes[0xa8] & 8) != 0) {
+        if ((*(u32 *)(controller->target_bytes + 0xa0) & 0x20000000) != 0) {
+          active = 0;
+        }
+      } else if ((controller->target_bytes[0xa0] & 1) != 0) {
+        active = 0;
+      }
+      break;
+    case 5:
+      end = (i32)g_unk009c5b50[controller->fake_animation_id];
+      if (end > 1024) {
+        end = 1024;
+      }
+      frame = (i32)g_unk009c5fe0[controller->fake_animation_id];
+      if (frame < 1) {
+        frame = 1;
+      } else if (frame > end) {
+        frame = end;
+      }
+      --frame;
+      active = controller->on_frames[frame / 32] & (1 << (frame % 32));
+      break;
+    case 6:
+      if ((controller->target_bytes[0xa] & 2) == 0) {
+        active = 0;
+      }
+      break;
+    case 7:
+      if (Giz_Check_004875b0((Giz004875b0 *)controller->target) == 0) {
+        active = 0;
+      }
+      break;
+    case 8:
+      if (((Ai448540Obstacle *)controller->target)->anim_set[6] != 2) {
+        active = 0;
+      }
+      break;
+    case 9: {
+      u16 zipup_flags = *(u16 *)(controller->target_bytes + 0xe8);
+      if ((zipup_flags & 0x40) == 0 || (zipup_flags & 0x80) == 0) {
+        active = 0;
+      }
+      break;
+    }
+    case 10: {
+      u16 state = *(u16 *)(controller->target_bytes + 0x1e);
+      if ((state & 1) == 0 || (state & 2) == 0) {
+        active = 0;
+      }
+      break;
+    }
+    case 11:
+      if (*(u16 *)(controller->target_bytes + 0x70) != 1) {
+        active = 0;
+      }
+      break;
+    case 12:
+      if (controller->level <= controller->connection->level) {
+        active = 0;
+      }
+      break;
+    }
+    if (active != 0) {
+      controller->flags_word |= 0x20;
+      controller->connection->open = (u8)((controller->flags_word >> 3) & 1);
+      controller->connection->traversal_flags[controller->flags_word & 1] &=
+          ~controller->off_flags;
+      controller->connection->traversal_flags[controller->flags_word & 1] |=
+          controller->on_flags;
+      flags = controller->flags_word;
+      if ((flags & 2) != 0) {
+        controller->connection->traversal_flags[(u8)~flags & 1] &=
+            ~controller->off_flags;
+        controller->connection
+            ->traversal_flags[(u8)~controller->flags_word & 1] |=
+            controller->on_flags;
+      }
+    } else {
+      controller->connection->open = (u8)((controller->flags_word >> 4) & 1);
+      controller->connection->traversal_flags[controller->flags_word & 1] &=
+          ~controller->on_flags;
+      controller->connection->traversal_flags[controller->flags_word & 1] |=
+          controller->off_flags;
+      flags = controller->flags_word;
+      if ((flags & 2) != 0) {
+        controller->connection->traversal_flags[(u8)~flags & 1] &=
+            ~controller->on_flags;
+        controller->connection
+            ->traversal_flags[(u8)~controller->flags_word & 1] |=
+            controller->off_flags;
+      }
+    }
+    controller = (Ai448540Controller *)NuListGetNext(&system->active,
+                                                     &controller->links);
   }
 }
 

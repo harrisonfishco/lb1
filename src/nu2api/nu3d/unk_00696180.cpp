@@ -352,6 +352,75 @@ ShaderCompilerBufferAllocator::AppendStr(const char *str) {
   return *this;
 }
 
+class PreInterpretor {
+public:
+  struct Variable {
+    i32 type;
+    char pad4[8];
+    const char *name;
+    i32 semantic;                // 0x10
+    const char *custom_semantic; // 0x14
+    const char *getSemanticString() const;
+  };
+  char pad0[0xa7c];
+  ShaderCompilerBufferAllocator a7c;
+  const char *getDefineMarker(const Variable &v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00697cf0
+const char *PreInterpretor::Variable::getSemanticString() const {
+  switch (semantic) {
+  case 0:
+    return custom_semantic;
+  case 1:
+    return "DEFAULT";
+  case 2:
+    return "POSITION";
+  case 3:
+    return "POSITION1";
+  case 4:
+    return "VPOS";
+  case 5:
+    return "NORMAL";
+  case 6:
+    return "TANGENT";
+  case 7:
+    return "BINORMAL";
+  case 8:
+    return "TANGENT1";
+  case 9:
+    return "COLORX";
+  case 10:
+    return "COLOR0";
+  case 11:
+    return "COLOR1";
+  case 12:
+    return "FOG";
+  case 13:
+    return "TEXCOORDX";
+  case 14:
+    return "TEXCOORD0";
+  case 15:
+    return "TEXCOORD1";
+  case 16:
+    return "TEXCOORD2";
+  case 17:
+    return "TEXCOORD3";
+  case 20:
+    return "TEXCOORD6";
+  case 21:
+    return "TEXCOORD7";
+  case 22:
+    return "BLENDINDICES0";
+  case 23:
+    return "BLENDWEIGHT0";
+  case 24:
+    return "INDEX";
+  default:
+    return "INVALID";
+  }
+}
+
 struct NuPadUnk006d7400 {
   char pad[0x10];
   ~NuPadUnk006d7400();
@@ -536,18 +605,6 @@ struct Table698350 {
   Named698350 *items[0x15e];
   i32 count;
   Named698350 *Find(const char *name);
-};
-
-class PreInterpretor {
-public:
-  struct Variable {
-    i32 type;
-    char pad4[8];
-    const char *name;
-  };
-  char pad0[0xa7c];
-  ShaderCompilerBufferAllocator a7c;
-  const char *getDefineMarker(const Variable &v);
 };
 
 // FUNCTION: LEGOBATMAN 0x006981a0

@@ -381,7 +381,10 @@ struct Unk432480Obj {
   u32 f1418;
 };
 struct Unk432480World {
-  char pad0[0x2bf8];
+  char pad0[0x12c];
+  char *level;
+  void *area;
+  char pad134[0x2bf8 - 0x134];
   AISYS_s *aiSys;
 };
 
@@ -1010,6 +1013,230 @@ void Cheats_UnlockFlagged_00434e90() {
   *(i32 *)((char *)g_unk009c59cc + 0x7ba8) = -1;
   *(i32 *)((char *)g_unk009c59cc + 0x7bac) = -1;
   *(i32 *)((char *)g_unk009c59cc + 0x7bb0) = -1;
+}
+
+struct CoinPacket00434f60 {
+  char pad0[8];
+  i16 lastCoin;
+};
+struct Player00434f60 {
+  char pad0[0xb88];
+  CoinPacket00434f60 *coinPacket;
+  char padb8c[0x1410 - 0xb8c];
+  u32 flags1410;
+};
+struct CoinType00434f60 {
+  char pad0[0xd];
+  u8 randomCount;
+  char pade[0x10 - 0xe];
+  i16 firstModel;
+  char pad12[0x3c - 0x12];
+};
+struct Object00434f60 {
+  char pad0[0x1fc];
+  u32 flags1fc;
+  char pad200[0x1410 - 0x200];
+  u32 flags1410;
+  char pad1414[0x1648 - 0x1414];
+};
+
+extern GameObject_s *Player[8];
+extern Object00434f60 *g_unk00ab364c;
+extern i32 HIGHGAMEOBJECT;
+// GLOBAL: LEGOBATMAN 0x0093e348
+extern CoinType00434f60 g_unk0093e348[];
+extern f32 g_unk009cb090;
+extern i32 g_unk009c5a10;
+extern i32 g_unk00aca424, g_unk00aca42c, g_unk00aca434;
+// GLOBAL: LEGOBATMAN 0x00aca438
+extern i32 g_unk00aca438;
+extern i32 g_unk00aca89c;
+
+void MenuReset(void);
+void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
+                 i32 snap_to_surface);
+f32 FUN_004b9f70(void);
+void Jump_AvgPlayerValue();
+void SetPlayer();
+i32 GetRandomCoinType();
+void GameFog_Reset(void);
+struct UnkShadowObj;
+void ConfigureComplexShadow(UnkShadowObj *object);
+
+// FUNCTION: LEGOBATMAN 0x00434f60
+void FUN_00434f60() {
+  i32 i;
+  Player00434f60 **players = (Player00434f60 **)Player;
+  if (g_unk00960894->level[0x64] & 2) {
+    MenuReset();
+  }
+  for (i = 0; i < 8; ++i) {
+    if (players[i] != 0 && (players[i]->flags1410 & 0x10000000) == 0) {
+      ResetPlayer((char *)players[i], 1, 0, 1);
+    }
+  }
+  f32 speed = FUN_004b9f70();
+  if (speed > g_unk009cb090) {
+    g_unk009cb090 = speed;
+  }
+  Jump_AvgPlayerValue();
+  SetPlayer();
+  g_unk00aca42c = g_unk00960894->area != 0 ? g_unk00aca424 : 0;
+  g_unk00aca438 = g_unk00aca434;
+  g_unk00aca89c = 0;
+  g_unk009c5a10 = 0;
+  for (i = 0; i < 2; ++i) {
+    if (players[i] != 0 && players[i]->coinPacket != 0) {
+      CoinType00434f60 *type = &g_unk0093e348[GetRandomCoinType()];
+      players[i]->coinPacket->lastCoin = type->firstModel;
+      if (type->randomCount > 0) {
+        players[i]->coinPacket->lastCoin +=
+            (i16)(qrand() / (0xffff / type->randomCount + 1));
+      }
+    }
+  }
+  Object00434f60 *object = g_unk00ab364c;
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+    if ((object->flags1fc & 1) != 0 && (object->flags1fc & 0x1000) != 0) {
+      object->flags1410 |= 0x800;
+    }
+  }
+  GameFog_Reset();
+  ConfigureComplexShadow(0);
+}
+
+struct nuhspecial_s;
+struct GAMECAMERA_s;
+struct PART_s;
+
+struct Owner00435ea0 {
+  char pad0[0x68];
+  nuvec_s velocity;
+  char pad74[0x80 - 0x74];
+  nuvec_s position;
+  char pad8c[0x24c - 0x8c];
+  i8 playerIndex;
+};
+
+struct PART_s {
+  NUMTX transform;
+  char pad40[0xd4 - 0x40];
+  Owner00435ea0 *owner;
+  char padd8[0xe4 - 0xd8];
+  f32 radius;
+  char pade8[0x10c - 0xe8];
+  u32 flags;
+  char pad110[0x142 - 0x110];
+  i16 type;
+  char pad144[0x14c - 0x144];
+  nuhspecial_s *special;
+  char pad150[0x1b8 - 0x150];
+  void (*deflectFn)(PART_s *part);
+  char pad1bc[0x228 - 0x1bc];
+  i32 forceFlags;
+};
+
+struct ADDPART_s {
+  NUMTX *matrix; // 0x00
+  u32 pad4;
+  nuvec_s *velocity;   // 0x08
+  GameObject_s *owner; // 0x0c
+  u32 pad10;
+  f32 startRadius; // 0x14
+  f32 pad18;
+  f32 gravity; // 0x1c
+  u32 pad20;
+  nuhspecial_s *special; // 0x24
+  i32 partId;            // 0x28
+  u32 flags;             // 0x2c
+  u32 pad30[4];
+  void (*collisionFn)(PART_s *part); // 0x40
+  u32 pad44[(0x9c - 0x44) / 4];
+  f32 timeStep; // 0x9c
+  u32 pada0[(0xd8 - 0xa0) / 4];
+};
+
+struct Deflector00435ea0 {
+  char pad0[0x5a];
+  u16 facingAngle;
+  char pad5c[0x1fc - 0x5c];
+  u8 flags1fc;
+  char pad1fd[0x9db - 0x1fd];
+  i8 context;
+  char pad9dc[0x112c - 0x9dc];
+  void **pad;
+};
+
+extern ADDPART_s Default_ADDPART;
+
+void KillPart(PART_s *part, i32 reason);
+PART_s *AddPart(ADDPART_s *parameters);
+void PartCollide_3D(PART_s *part);
+void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
+void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+i32 ObjHitObj_Flags(GameObject_s *object);
+struct Unk63a200Obj;
+i32 FUN_0063a200(Unk63a200Obj *obj);
+void NewRumble(void *pad, f32 strength, i32 a);
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    nuvec_s *source);
+void FUN_004c3920(char *p);
+
+// FUNCTION: LEGOBATMAN 0x00435ea0
+void FUN_00435ea0(PART_s *part, Deflector00435ea0 *object, f32 speed,
+                  f32 gravity, i32 deflect, i32 debris) {
+  NUMTX matrix = part->transform;
+  u32 flags = part->flags;
+  i32 type = part->type;
+  Owner00435ea0 *owner = part->owner;
+  nuhspecial_s *special = part->special;
+  f32 radius = part->radius;
+  nuvec_s velocity;
+  ADDPART_s params;
+  KillPart(part, 0);
+  if (deflect != 0 && owner != 0) {
+    if ((object->flags1fc & 0x80) != 0 && owner->playerIndex == -1) {
+      Jump_CalcLaunchVel((f32 *)&velocity, (f32 *)&matrix.m30,
+                         (f32 *)&owner->position, (f32 *)&owner->velocity,
+                         speed, gravity);
+    } else {
+      velocity.x = velocity.y = 0.0f;
+      velocity.z = 2.0f;
+      NuVecRotateX(&velocity, &velocity,
+                   (i32)(qrand() * (1.0f / 65535.0f) * -5461.0f));
+      NuVecRotateY((Vec433c40 *)&velocity, (Vec433c40 *)&velocity,
+                   (i32)(qrand() * (1.0f / 65535.0f) * 10922.0f +
+                         (object->facingAngle - 0x1555)));
+    }
+    params = Default_ADDPART;
+    params.matrix = &matrix;
+    params.velocity = &velocity;
+    params.startRadius = radius;
+    params.gravity = gravity;
+    params.partId = type;
+    params.special = special;
+    params.flags = flags;
+    params.owner = (GameObject_s *)object;
+    params.collisionFn = PartCollide_3D;
+    params.timeStep = FRAMETIME;
+    PART_s *deflected = AddPart(&params);
+    if (deflected != 0) {
+      deflected->forceFlags = ObjHitObj_Flags((GameObject_s *)object);
+      if (part->deflectFn != 0) {
+        part->deflectFn(deflected);
+      }
+    }
+  }
+  if (object != 0) {
+    if (object->context == 0x18) {
+      FUN_0063a200((Unk63a200Obj *)object);
+    }
+    NewRumble(*object->pad, 0.75f, 0);
+    GameCam_Judder((GAMECAMERA_s *)GameCam, -0.2f, 0, 0);
+    if (debris != -1) {
+      FUN_004c3920((char *)object);
+    }
+  }
 }
 
 extern char *g_unk00ab3960;

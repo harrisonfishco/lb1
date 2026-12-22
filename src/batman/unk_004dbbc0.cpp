@@ -4,7 +4,9 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec.h"
 #include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x004dbbc0
@@ -320,7 +322,6 @@ void PanelAddWobble(f32 *value) {
   }
 }
 
-struct NUVEC;
 struct NUGSPLINE;
 i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end,
                       NUVEC *a, i32 b);
@@ -478,6 +479,216 @@ extern i32 g_unk00ad1168[];
 extern i32 g_unk00ad6974;
 extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 
+struct PanelObjView_004dfc30 {
+  u8 pad0[0x1fc];
+  u8 b1fc;
+  u8 pad1fd[0x24c - 0x1fd];
+  u8 player_slot; // 0x24c
+  u8 pad24d[0x257 - 0x24d];
+  char b257;
+  u8 pad258[0x1158 - 0x258];
+  void *takeover_source; // 0x1158
+  u8 pad115c[0x140c - 0x115c];
+  u32 flags140c; // 0x140c
+  u8 pad1410[0x1544 - 0x1410];
+  f32 invulnerable_timer; // 0x1544
+  u8 pad1548[0x15b0 - 0x1548];
+  i16 type15b0; // 0x15b0
+  u8 pad15b2[0x15c6 - 0x15b2];
+  u8 max_hitpoints;       // 0x15c6
+  signed char current_hp; // 0x15c7
+};
+struct HeartSlot_004ddc80 {
+  f32 x, y, z;
+  f32 scale;
+  f32 alpha;
+  i32 object;
+};
+struct PanelOptions_004ddc80 {
+  u8 pad0[0xc];
+  u8 widescreen;
+};
+struct nuhspecial_s;
+i32 GetMenuID();
+void NuMtxSetScale(numtx_s *m, nuvec_s *s);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha);
+
+extern i32 g_unk009ccadc;
+// GLOBAL: LEGOBATMAN 0x009606b0
+extern f32 g_unk009606b0;
+// GLOBAL: LEGOBATMAN 0x009606b4
+extern f32 g_unk009606b4;
+// GLOBAL: LEGOBATMAN 0x00943874
+extern f32 g_unk00943874;
+// GLOBAL: LEGOBATMAN 0x009c59fc
+extern u8 g_unk009c59fc;
+// GLOBAL: LEGOBATMAN 0x00ab0578
+extern PanelOptions_004ddc80 *g_unk00ab0578;
+// GLOBAL: LEGOBATMAN 0x00ab3990
+extern i32 g_unk00ab3990;
+// GLOBAL: LEGOBATMAN 0x009364d0
+extern i16 g_unk009364d0;
+// GLOBAL: LEGOBATMAN 0x009ca870
+extern void *g_unk009ca870;
+// GLOBAL: LEGOBATMAN 0x009453e8
+extern i32 g_unk009453e8;
+// GLOBAL: LEGOBATMAN 0x009cca74
+extern f32 g_unk009cca74;
+// GLOBAL: LEGOBATMAN 0x009ccac4
+extern f32 g_unk009ccac4;
+extern f32 g_unk00a95ff0;
+// GLOBAL: LEGOBATMAN 0x009606c8
+extern HeartSlot_004ddc80 g_unk009606c8;
+// GLOBAL: LEGOBATMAN 0x009606e0
+extern HeartSlot_004ddc80 g_unk009606e0;
+extern u32 g_unk009606f8;
+
+// from saga-pc legogame/panel.cpp DrawHitPoints
+// STUB: LEGOBATMAN 0x004ddc80
+i32 FUN_004ddc80(PanelObjView_004dfc30 *obj, f32 x, f32 y, f32 scale,
+                 f32 scale_factor, i32 alignment, f32 alpha, i32 pulse_enabled,
+                 void *slot_pointer) {
+  HeartSlot_004ddc80 *slot = (HeartSlot_004ddc80 *)slot_pointer;
+  i32 two_rows;
+  if ((obj->flags140c & 0x80000000) != 0) {
+    two_rows = g_unk009ccadc != 0;
+    g_unk009ccadc = 0;
+  } else {
+    two_rows = 0;
+  }
+  i32 heart;
+  if (obj->takeover_source != 0) {
+    if (WORLD != 0 && WORLD->f130 != 0 && (WORLD->f130->flags & 0x40) != 0) {
+      return 0;
+    }
+    heart = 0xac;
+  } else {
+    heart = 0xab;
+  }
+  if (*(u8 *)(WORLD->level_objects + heart * 16 + 0xe) == 0) {
+    return 0;
+  }
+  i32 result = 1;
+  if (slot != 0) {
+    slot->object = -1;
+  }
+  i32 hitpoints;
+  i32 current;
+  if (obj->max_hitpoints > 0) {
+    hitpoints = obj->max_hitpoints;
+    current = obj->current_hp;
+    if (g_unk00ab3990 != 0 && (obj->b1fc & 0x80) != 0 &&
+        obj->takeover_source == 0) {
+      i32 odd = (hitpoints & 1) != 0 && hitpoints == current ? 0 : current & 1;
+      current = current / 2 + odd;
+      hitpoints = (hitpoints & 1) != 0 ? hitpoints / 2 + 1 : hitpoints / 2;
+    } else if (obj->type15b0 == g_unk009364d0 && WORLD->f12c == g_unk009ca870 &&
+               g_unk009453e8 > 0) {
+      hitpoints = hitpoints / g_unk009453e8;
+      current = current % g_unk009453e8 != 0 ? current / g_unk009453e8 + 1
+                                             : current / g_unk009453e8;
+    }
+  } else {
+    hitpoints = 1;
+    current = 1;
+  }
+  if (two_rows != 0 && hitpoints < 2) {
+    two_rows = 0;
+  }
+  i32 transitioning;
+  if ((obj->player_slot == 0 || obj->player_slot == 1) && hitpoints > 1 &&
+      obj->b257 != 0 && obj->invulnerable_timer > 0.0f &&
+      obj->invulnerable_timer < 1.0f) {
+    transitioning = 1;
+    current = (i32)((1.0f - obj->invulnerable_timer) * (f32)obj->max_hitpoints);
+  } else {
+    transitioning = 0;
+  }
+  f32 spacing = g_unk009606b0 * scale;
+  if (GetMenuID() == 4) {
+    if (g_unk009c59fc != 0) {
+      spacing *= g_unk00943874;
+    }
+  } else if (g_unk00ab0578 != 0 && g_unk00ab0578->widescreen != 0) {
+    spacing *= g_unk00943874;
+  }
+  if (alignment == 0) {
+    if (two_rows != 0) {
+      x -= (f32)(hitpoints / 2 - 1) * spacing * 0.5;
+    } else {
+      x -= (f32)(hitpoints - 1) * spacing * 0.5;
+    }
+  } else if (alignment == 8) {
+    spacing = -spacing;
+  }
+  nuvec_s translation;
+  nuvec_s object_scale;
+  nuvec_s scaled;
+  f32 row_offset = g_unk009606b4 * scale;
+  f32 row_y = y;
+  translation.y = g_unk009ccac4 * y;
+  scaled.z = scale;
+  object_scale.z = scale;
+  f32 start_x = x;
+  for (i32 i = 0; i < hitpoints; i++) {
+    numtx_s matrix;
+    f32 draw_alpha;
+    if (two_rows == 1 && i >= hitpoints / 2) {
+      two_rows = 2;
+      translation.y -= row_offset;
+      row_y -= row_offset;
+      x = start_x;
+    }
+    translation.z = 1.001f;
+    object_scale.y = scale;
+    object_scale.x = scale;
+    if (i < current) {
+      draw_alpha = 1.0f;
+      if (pulse_enabled != 0 && transitioning == 0 && current > 0 &&
+          i == current - 1) {
+        f32 pulse = i == 0 && current == 1 ? 0.5f : 0.2f;
+        f64 base = pulse;
+        pulse = (f32)(base - (NuFmod(g_unk00a95ff0, 0.5f) * 2.0f) * base);
+        pulse = pulse + 1.0;
+        object_scale.x *= pulse;
+        object_scale.y *= pulse;
+        translation.z = 0.999f;
+      }
+    } else {
+      draw_alpha = 0.5f;
+    }
+    draw_alpha = (f32)(0.99 < draw_alpha * alpha ? 0.99 : draw_alpha * alpha);
+    if (slot != 0) {
+      if (i < current) {
+        slot->x = x;
+        slot->object = heart;
+        slot->y = row_y;
+        result = 2;
+        slot->z = translation.z;
+        slot->scale = object_scale.x;
+        slot->alpha = draw_alpha;
+      }
+    }
+    if (slot == 0 || slot == &g_unk009606c8 || slot == &g_unk009606e0 ||
+        slot == (HeartSlot_004ddc80 *)&g_unk009606f8) {
+      if (scale_factor != 1.0f) {
+        scaled.x = object_scale.x * scale_factor;
+        scaled.y = object_scale.y * scale_factor;
+        NuMtxSetScale(&matrix, &scaled);
+      } else {
+        NuMtxSetScale(&matrix, &object_scale);
+      }
+      translation.x = g_unk009cca74 * x;
+      NuMtxTranslate(&matrix, &translation);
+      DrawPanel3DObjectMtx((nuhspecial_s *)(WORLD->level_objects + heart * 16),
+                           &matrix, draw_alpha);
+    }
+    x += spacing;
+  }
+  return result;
+}
+
 // FUNCTION: LEGOBATMAN 0x004de370
 void FUN_004de370(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores) {
   i32 in_arcade = g_unk00ad1178 != 0 &&
@@ -559,15 +770,6 @@ void Panel_Clear() {
   Arcade_ResetPanel();
 }
 
-struct PanelObjView_004dfc30 {
-  u8 pad0[0x1fc];
-  u8 b1fc;
-  u8 pad1fd[0x257 - 0x1fd];
-  char b257;
-  u8 pad258[0x15b0 - 0x258];
-  i16 type15b0;
-};
-
 extern f64 g_unk00851018;
 extern f32 g_unk009cca6c;
 extern i32 g_unk009ccae0;
@@ -580,8 +782,6 @@ extern f32 g_unk00a97d70;
 extern u32 g_unk009606f8;
 void FUN_0061f8f0(i32 id, i32 zero, f32 x, f32 y, f32 z, f32 scale, i32 a,
                   f32 alpha0, f32 alpha1, i32 one, void *special);
-void FUN_004ddc80(PanelObjView_004dfc30 *obj, f32 a, f32 y, f32 size, f32 b,
-                  i32 c, f32 alpha, i32 d, void *e);
 
 // FUNCTION: LEGOBATMAN 0x004dfc30
 static i32 FUN_004dfc30(PanelObjView_004dfc30 *obj,

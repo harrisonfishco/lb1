@@ -249,25 +249,107 @@ struct Unk699740Out {
   void FUN_00699f20(const char *s);
 };
 struct Unk699740Var {
-  i32 type;
+  u32 type;
   i32 index;
   i32 id;
   const char *text;
   i32 kind;
-  char pad14[0xc];
+  u32 pad14;
+  i32 vertex_register; // 0x18
+  i32 pixel_register;  // 0x1c
   const char *getSemanticString() const;
   i32 flag;
 };
+struct Unk699740Uniform {
+  char pad0[0x14];
+  i32 register_index; // 0x14
+};
+struct ShaderUniformRecord;
+ShaderUniformRecord *NuShaderUniformGetByString(const char *name);
 class Unk699740Interp {
 public:
   const char *getDefineMarker(const Unk699740Var &v);
   void addSymbol(const char *name, const char *value, bool constant);
   void Emit(Unk699740Out *out);
   void EmitDefines(Unk699740Out *out);
+  void printUniforms(Unk699740Out *out);
+  void printAttributes(Unk699740Out *out);
+  void printVaryings(Unk699740Out *out);
+  void Expand(struct Unk6999b0Node *node, Unk699740Out *out);
   i32 FUN_00697f40(const char *name);
   char pad0[0x57c];
   Unk699740Var *vars[0x104];
-  i32 count;
+  i32 count; // 0x98c
+  char pad990[0xa57 - 0x990];
+  u8 emit_semantics;           // 0xa57
+  u8 emit_registers;           // 0xa58
+  u8 emit_centroid;            // 0xa59
+  const char *register_format; // 0xa5c
+  u32 pada60;
+  i32 profile; // 0xa64
+  u32 pada68;
+  i32 output_stage; // 0xa6c
+};
+
+struct VirtualStackAllocator { // size 0x10
+  u8 owns_memory;
+  u8 *cursor; // 0x4
+  u8 *end;
+  u8 *base;
+};
+char *ShaderCloneArenaString(const char *source, VirtualStackAllocator *arena);
+struct ShaderSourceNode { // size 0x24
+  char pad0[0x24];
+  ShaderSourceNode(u32, i32, i32, const char *, i32, const char *, i32,
+                   i32) throw();
+};
+struct Unk00698450Entry;
+struct Unk00698450Table {
+  Unk00698450Entry *Find(const char *name, i32 key);
+  Unk00698450Entry *FindFlagged(const char *name);
+  void InsertSorted(Unk00698450Entry *entry);
+};
+
+// Node of the parsed shader source; the union members depend on kind.
+struct Unk6999b0Node {
+  i32 kind;            // 0x0
+  Unk6999b0Node *next; // 0x4
+  union {
+    struct {
+      Unk6999b0Node *if_true;         // 0x8
+      Unk6999b0Node *if_false;        // 0xc
+      ShaderConditionNode *condition; // 0x10
+    } branch;
+    struct {
+      const char *name;  // 0x8
+      const char *value; // 0xc
+    } definition;
+    struct {
+      u32 flags;                   // 0x8
+      i32 type;                    // 0xc
+      i32 array_count;             // 0x10
+      const char *name;            // 0x14
+      i32 semantic;                // 0x18
+      const char *custom_semantic; // 0x1c
+      i32 vertex_register;         // 0x20
+      i32 pixel_register;          // 0x24
+    } declaration;
+    struct {
+      u32 flags;        // 0x8
+      i32 alias_depth;  // 0xc
+      const char *name; // 0x10
+    } reference;
+    struct {
+      u8 enabled; // 0x8
+    } toggle;
+    struct {
+      u32 flags; // 0x8
+    } emit;
+    struct {
+      const char *bytes; // 0x8
+      i32 count;         // 0xc
+    } text;
+  };
 };
 extern const char g_str0086fbc8[];
 extern const char *g_unk0099ac20[];
@@ -294,10 +376,8 @@ static __forceinline char *PoolCopy698b10(Table698350 *t, const char *s) {
   return p;
 }
 
-// FUNCTION: LEGOBATMAN 0x00698b10
-void Unk699740Interp::addSymbol(const char *name, const char *value,
-                                bool constant) {
-  Table698350 *t = (Table698350 *)this;
+static __forceinline void AddSymbol698b10(Table698350 *t, const char *name,
+                                          const char *value, bool constant) {
   Named698350 *e = t->Find(name);
   if (e != NULL) {
     e->value = value != NULL ? PoolCopy698b10(t, value) : NULL;
@@ -321,6 +401,120 @@ void Unk699740Interp::addSymbol(const char *name, const char *value,
   t->count++;
 }
 
+// FUNCTION: LEGOBATMAN 0x00698b10
+void Unk699740Interp::addSymbol(const char *name, const char *value,
+                                bool constant) {
+  AddSymbol698b10((Table698350 *)this, name, value, constant);
+}
+
+#include <stdio.h>
+
+// FUNCTION: LEGOBATMAN 0x00698c30
+void Unk699740Interp::printUniforms(Unk699740Out *out) {
+  for (i32 i = 0; i < count; i++) {
+    Unk699740Var *v = vars[i];
+    u32 flags;
+    if (!(emit_centroid && ((flags = v->type) & 0x4020) == 0x4020)) {
+      flags = v->type;
+      bool uniform = (flags >> 5) & 1;
+      if (!uniform || v->flag <= 0 ||
+          ((Table698350 *)this)->Find(v->text) != NULL) {
+        continue;
+      }
+    }
+    bool unavailable =
+        output_stage == 0 ? (flags & 0x2000) == 0 : (flags & 0x1000) == 0;
+    const char *marker = getDefineMarker(*v);
+    out->FUN_00699f20(g_str0086fb18);
+    out->FUN_00699f20(marker);
+    out->FUN_00699f20(g_str0086fb14);
+    AddSymbol698b10((Table698350 *)this, marker, 0, false);
+    if (v->index == 0x15) {
+      continue;
+    }
+    const char *shared =
+        !unavailable && emit_semantics && (v->type & 0x4020) == 0x4020
+            ? "shared "
+            : "";
+    char array_suffix[0x40];
+    if (v->id >= 0) {
+      sprintf(array_suffix, "[%d] ", v->id);
+    } else if (v->id == -2) {
+      sprintf(array_suffix, "[%d] ", FUN_00697f40(v->text));
+    } else {
+      array_suffix[0] = 0;
+    }
+    const char *separator;
+    const char *semantic;
+    if (emit_registers) {
+      separator = ": ";
+      semantic = v->getSemanticString();
+    } else {
+      separator = "";
+      semantic = "";
+    }
+    char register_suffix[0x40];
+    bool uniform = (v->type >> 5) & 1;
+    if (!unavailable && uniform) {
+      i32 index = output_stage == 0 ? v->vertex_register : v->pixel_register;
+      Unk699740Uniform *record =
+          (Unk699740Uniform *)NuShaderUniformGetByString(v->text);
+      if (record != NULL) {
+        index = record->register_index;
+      }
+      if (index >= 0 && (profile == 4 || profile == 5)) {
+        sprintf(register_suffix, register_format, index);
+      } else {
+        register_suffix[0] = 0;
+      }
+    } else {
+      register_suffix[0] = 0;
+    }
+    const char *type_name = g_unk0099ac20[v->index];
+    out->FUN_00699f20(shared);
+    out->FUN_00699f20("uniform ");
+    out->FUN_00699f20(type_name);
+    out->FUN_00699f20(g_str00859b14);
+    out->FUN_00699f20(v->text);
+    out->FUN_00699f20(array_suffix);
+    out->FUN_00699f20(separator);
+    out->FUN_00699f20(semantic);
+    out->FUN_00699f20(register_suffix);
+    out->FUN_00699f20(g_str0086fbc8);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00698f50
+void Unk699740Interp::printAttributes(Unk699740Out *out) {
+  out->FUN_00699f20("struct VertexInput { \r\n");
+  for (i32 i = 0; i < count; i++) {
+    Unk699740Var *v = vars[i];
+    if (v->type == 0x2010 && v->flag > 0) {
+      char array_suffix[0x40];
+      if (v->id >= 0) {
+        sprintf(array_suffix, "[%d] ", v->id);
+      } else {
+        array_suffix[0] = 0;
+      }
+      const char *marker = getDefineMarker(*v);
+      out->FUN_00699f20("\t#define ");
+      out->FUN_00699f20(marker);
+      out->FUN_00699f20(g_str0086fb14);
+      addSymbol(marker, 0, false);
+      const char *type_name = g_unk0099ac20[v->index];
+      out->FUN_00699f20("\t");
+      out->FUN_00699f20(type_name);
+      out->FUN_00699f20(g_str00859b14);
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(array_suffix);
+      out->FUN_00699f20(": ");
+      out->FUN_00699f20(v->getSemanticString());
+      out->FUN_00699f20(g_str0086fbc8);
+    }
+  }
+  out->FUN_00699f20("};\r\n");
+}
+
 // FUNCTION: LEGOBATMAN 0x00699740
 void Unk699740Interp::Emit(Unk699740Out *out) {
   for (i32 i = 0; i < count; i++) {
@@ -338,8 +532,6 @@ void Unk699740Interp::Emit(Unk699740Out *out) {
     }
   }
 }
-
-#include <stdio.h>
 
 // FUNCTION: LEGOBATMAN 0x00699820
 void Unk699740Interp::EmitDefines(Unk699740Out *out) {
@@ -370,6 +562,120 @@ void Unk699740Interp::EmitDefines(Unk699740Out *out) {
       out->FUN_00699f20(g_str0086fbc8);
     }
   }
+}
+
+#include <new>
+
+// STUB: LEGOBATMAN 0x006999b0
+void Unk699740Interp::Expand(Unk6999b0Node *node, Unk699740Out *out) {
+  Unk699740Out *&active_output = *(Unk699740Out **)((char *)this + 0xa8c);
+  u8 &output_suppressed = *(u8 *)((char *)this + 0xa55);
+  Unk699740Out *saved_output = active_output;
+  active_output = out;
+  while (node != NULL) {
+    switch (node->kind) {
+    case 0: {
+      i32 value;
+      ShaderConditionNode *condition = node->branch.condition;
+      if (((ShaderCompilerDictionary *)this)
+              ->EvaluateCondition(condition, &value) &&
+          value != 0) {
+        Expand(node->branch.if_true, out);
+      } else if (node->branch.if_false != NULL) {
+        Expand(node->branch.if_false, out);
+      }
+      break;
+    }
+    case 1:
+      addSymbol(node->definition.name, node->definition.value, false);
+      if (!output_suppressed && out != NULL) {
+        const char *value =
+            node->definition.value != NULL ? node->definition.value : "";
+        out->FUN_00699f20(g_str0086fb18);
+        out->FUN_00699f20(node->definition.name);
+        out->FUN_00699f20(g_str00859b14);
+        out->FUN_00699f20(value);
+        out->FUN_00699f20(g_str0086fb14);
+      }
+      break;
+    case 2:
+      if (out != NULL) {
+        out->FUN_00699f20("#undef ");
+        out->FUN_00699f20(node->definition.name);
+        out->FUN_00699f20(g_str0086fb14);
+      }
+      break;
+    case 3:
+      if (((Unk00698450Table *)this)
+              ->Find(node->declaration.name, node->declaration.flags) == NULL) {
+        VirtualStackAllocator *arena =
+            (VirtualStackAllocator *)((char *)this + 0xa44);
+        const char *name =
+            ShaderCloneArenaString(node->declaration.name, arena);
+        const char *custom = node->declaration.custom_semantic != NULL
+                                 ? ShaderCloneArenaString(
+                                       node->declaration.custom_semantic, arena)
+                                 : NULL;
+        void *storage = (void *)(((u32)arena->cursor + 0xf) & ~0xf);
+        arena->cursor = (u8 *)storage + sizeof(ShaderSourceNode);
+        ((Unk00698450Table *)this)
+            ->InsertSorted((Unk00698450Entry *)new (storage) ShaderSourceNode(
+                node->declaration.flags, node->declaration.type,
+                node->declaration.array_count, name, node->declaration.semantic,
+                custom, node->declaration.vertex_register,
+                node->declaration.pixel_register));
+      }
+      break;
+    case 4: {
+      const char *name = node->reference.name;
+      i32 depth = node->reference.alias_depth;
+      for (i32 i = 0; i < depth; i++) {
+        name = ((Table698350 *)this)->Find(name)->value;
+      }
+      Unk699740Var *definition = (Unk699740Var *)((Unk00698450Table *)this)
+                                     ->Find(name, node->reference.flags);
+      bool uniform = (node->reference.flags >> 5) & 1;
+      if (definition == NULL && uniform) {
+        definition =
+            (Unk699740Var *)((Unk00698450Table *)this)->FindFlagged(name);
+      }
+      if (definition != NULL) {
+        definition->flag++;
+        const char *marker = getDefineMarker(*definition);
+        addSymbol(marker, 0, false);
+      }
+      break;
+    }
+    case 5:
+      output_suppressed = node->toggle.enabled == 0;
+      break;
+    case 6:
+      if (out != NULL) {
+        u32 flags = node->emit.flags;
+        bool uniform = (flags >> 5) & 1;
+        if (uniform) {
+          printUniforms(out);
+        } else if (flags == 0x2010) {
+          printAttributes(out);
+        } else if (flags == 0x3008) {
+          printVaryings(out);
+        } else if (flags == 0x2002) {
+          Emit(out);
+        } else if (flags == 0x1004) {
+          EmitDefines(out);
+        }
+      }
+      break;
+    case 7:
+      if (out != NULL) {
+        ((ShaderCompilerBufferAllocator *)out)
+            ->AppendBytes(node->text.bytes, node->text.count);
+      }
+      break;
+    }
+    node = node->next;
+  }
+  active_output = saved_output;
 }
 
 // FUNCTION: LEGOBATMAN 0x00699cc0

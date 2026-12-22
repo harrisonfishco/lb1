@@ -3,6 +3,7 @@
 
 #include "../../nu2api/nucore/common.h"
 #include "../../nu2api/nucore/numem.h"
+#include "../../nu2api/nucore/nustring.h"
 #include "edref_unk.h"
 #include "edtools_types.h"
 
@@ -13,6 +14,9 @@ struct EdType {
   void (*serialise)(); // 0x8
   void (*extra)();     // 0xc
 };
+
+typedef void (*EdTypeSerialiseFn)(EdStream &stream, void *data, i32 size,
+                                  i32 count);
 
 // theRegistry's type table.
 // GLOBAL: LEGOBATMAN 0x009a9308
@@ -82,18 +86,52 @@ struct EdTypeAlias {
   char *type_name;
 };
 
-// theRegistry (0x009a92f0), only the fields RegisterBaseTypes touches.
+struct EdClass;
+struct EdClassInterface;
+
+struct EdObjectNotifier {
+  virtual void NotifyCreateObject(void *object, EdClass *object_class,
+                                  void *source, i32 index, i32 context,
+                                  i32 flags) = 0;
+  virtual void NotifyDestroyObject(void *object, EdClass *object_class,
+                                   i32 index, i32 flags) = 0;
+  virtual void NotifyDefunctObject(void *object, EdClass *object_class,
+                                   i32 flags) = 0;
+  virtual void NotifyReviveObject(void *object, EdClass *object_class,
+                                  i32 flags) = 0;
+};
+
+// theRegistry (0x009a92f0), only the fields this file touches.
 struct EdRegistry {
   u8 pad0[0x18];
-  EdType *types; // 0x18
-  u8 pad1c[4];
-  EdTypeAlias *aliases; // 0x20
-  u8 pad24[0x38 - 0x24];
+  EdType *types;                        // 0x18
+  EdClass *classes;                     // 0x1c
+  EdTypeAlias *aliases;                 // 0x20
+  EdObjectNotifier **notifiers;         // 0x24
+  i32 (*create_object_guid)(i32 flags); // 0x28
+  u8 pad2c[0x38 - 0x2c];
   i32 type_count; // 0x38
-  u8 pad3c[0x48 - 0x3c];
+  u8 pad3c[0x40 - 0x3c];
+  i32 class_count; // 0x40
+  u8 pad44[4];
   i32 alias_count; // 0x48
+  i32 notifier_cap;
+  i32 notifier_count; // 0x50
 
   void RegisterBaseTypes();
+  void *CreateObject(EdClassInterface *object_interface, void *source,
+                     i32 index, i32 guid, i32 flags);
+  void DestroyObject(EdClassInterface *object_interface, void *object,
+                     i32 index, i32 flags);
+  void NotifyCreateObject(void *object, EdClass *object_class, void *source,
+                          i32 index, i32 context, i32 flags);
+  void NotifyDestroyObject(void *object, EdClass *object_class, i32 index,
+                           i32 flags);
+  void NotifyReviveObject(void *object, EdClass *object_class, i32 flags) {
+    for (i32 i = 0; i < notifier_count; i++) {
+      notifiers[i]->NotifyReviveObject(object, object_class, flags);
+    }
+  }
   i32 RegisterType(char *name, i32 size, void (*serialise)(), void (*extra)()) {
     i32 index = type_count++;
     EdType *type = &types[index];
@@ -165,13 +203,332 @@ void EdRegistry::RegisterBaseTypes() {
   RegisterAlias("VuMtx", "Mtx");
 }
 
+#include <stddef.h>
 #include <string.h>
 
-#include <stddef.h>
+// GLOBAL: LEGOBATMAN 0x009a92f0
+extern EdRegistry theRegistry;
+// theLevelEditor's "destroying objects" flag.
+// GLOBAL: LEGOBATMAN 0x02a126cd
+extern u8 g_unk02a126cd;
 
-// TCS layout, from saga-pc editor/edlevelall.cpp
+// LB1 view of the editor object-class interface (saga EdClassInterface).
+struct EdClassInterface {
+  virtual ~EdClassInterface();
+  virtual void ClearLevel(i32);
+  virtual void Flush();
+  virtual i32 GetNumObjects();
+  virtual void *GetNextObject(void *object);
+  virtual void *CreateObject(void *data, i32 index, i32 flags);
+  virtual void DestroyObject(void *object, i32 flags);
+  virtual void DefunctObject(void *object);
+  virtual void ReviveObject(void *object);
+  virtual void SetObjectGuid(void *object, i32 guid);
+  virtual void v10();
+  virtual void v11();
+  virtual void v12();
+  virtual void v13();
+  virtual void v14();
+  virtual void v15();
+  virtual void v16();
+  virtual void v17();
+  virtual void v18();
+  virtual void v19();
+  virtual void v20();
+  virtual void v21();
+  virtual void v22();
+  virtual void v23();
+  virtual void v24();
+  virtual void v25();
+  virtual void SerialiseObject(EdStream &stream, void *object);
 
-// TCS layout, from saga-pc editor/edlevelall.h
+  EdClass *object_class; // 0x4
+};
+
+struct EdCreatedObject {
+  u8 pad0[8];
+  u32 flags; // 0x8
+};
+
+struct EdDefunctListEntry {
+  EdDefunctListEntry *next;     // 0x0
+  EdDefunctListEntry *previous; // 0x4
+  EdClass *object_class;        // 0x8
+  void *object;                 // 0xc
+};
+
+struct EdDefunctList {
+  EdDefunctListEntry *first; // 0x0
+  EdDefunctListEntry *last;  // 0x4
+  i32 count;                 // 0x8
+
+  void Remove(EdDefunctListEntry *entry) {
+    if (entry->next != NULL)
+      entry->next->previous = entry->previous;
+    else
+      last = entry->previous;
+    if (entry->previous != NULL)
+      entry->previous->next = entry->next;
+    else
+      first = entry->next;
+    entry->next = NULL;
+    entry->previous = NULL;
+    count--;
+  }
+
+  void ReviveAll(i32 flags);
+};
+
+// LB1's EdStream has one more member than edtools_types.h: the flags are at
+// 0x20.
+struct EdStreamState : EdStream {
+  i32 state_flags; // 0x20
+};
+
+struct EdMember {
+  void *object;     // 0x0
+  EdRef *reference; // 0x4
+};
+
+#define EDREF_ATTR_CLASS 0x80000000
+#define EDREF_ATTR_NOT_IN_STATE 0x400000
+#define EDREF_ATTR_NOT_IN_FILE 0x10000000
+
+struct EdRefList {
+  void *vtable; // 0x0
+  EdRef *first; // 0x4
+  EdRef *last;  // 0x8
+  i32 count;    // 0xc
+
+  void Append(EdRef *item) {
+    item->next = NULL;
+    item->previous = last;
+    if (last != NULL)
+      last->next = item;
+    last = item;
+    if (first == NULL)
+      first = item;
+    count++;
+  }
+};
+
+struct EdClass {     // size 0x28
+  char *name;        // 0x0
+  i32 flags;         // 0x4
+  EdRefList members; // 0x8
+  u8 pad18[0x24 - 0x18];
+  EdClassInterface *object_interface; // 0x24
+
+  void SerialiseObject(EdStream &stream, void *object);
+  void CopyObject(void *destination, void *source);
+  void AddType(EdRef *member);
+  i32 GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count,
+                       i32 capacity);
+  EdRef *FindTypeRef(char *member_name, i32 recursive);
+  EdRef *FindTypeRef(i32 attributes, i32 recursive);
+  i32 FindMember(EdMember *result, void *object, i32 attributes, i32 recursive);
+};
+
+static inline EdClass *GetClass(i32 id) {
+  if (id >= 0 && id < theRegistry.class_count)
+    return &theRegistry.classes[id];
+  return 0;
+}
+
+static inline i32 EdStreamIncludesMember(EdStream &stream, EdRef *member) {
+  i32 result = 1;
+  if (static_cast<EdStreamState &>(stream).state_flags &
+      EDREF_ATTR_NOT_IN_STATE) {
+    if (member->attributes & EDREF_ATTR_NOT_IN_STATE)
+      result = 0;
+  } else {
+    if (member->attributes & EDREF_ATTR_NOT_IN_FILE)
+      result = 0;
+  }
+  return result;
+}
+
+// FUNCTION: LEGOBATMAN 0x0079da20
+void *EdRegistry::CreateObject(EdClassInterface *object_interface, void *source,
+                               i32 index, i32 guid, i32 flags) {
+  if (guid == 0 && create_object_guid != NULL &&
+      object_interface->object_class != NULL &&
+      (object_interface->object_class->flags & 0x100000)) {
+    guid = create_object_guid(flags);
+  }
+  void *object = object_interface->CreateObject(source, index, flags);
+  if (object != NULL) {
+    if (flags & 8)
+      static_cast<EdCreatedObject *>(object)->flags |= 0x10000000;
+    object_interface->SetObjectGuid(object, guid);
+    if (!(flags & 2)) {
+      NotifyCreateObject(object, object_interface->object_class, source, index,
+                         guid, flags);
+    }
+  }
+  return object;
+}
+
+// FUNCTION: LEGOBATMAN 0x0079dac0
+void EdRegistry::DestroyObject(EdClassInterface *object_interface, void *object,
+                               i32 index, i32 flags) {
+  g_unk02a126cd = 1;
+  if (object != NULL) {
+    if (!(flags & 2)) {
+      NotifyDestroyObject(object, object_interface->object_class, index, flags);
+    }
+    object_interface->DestroyObject(object, flags);
+  }
+  g_unk02a126cd = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0079db30
+void EdDefunctList::ReviveAll(i32 flags) {
+  for (EdDefunctListEntry *entry = first; entry != NULL; entry = first) {
+    entry->object_class->object_interface->ReviveObject(entry->object);
+    if (!(flags & 2)) {
+      theRegistry.NotifyReviveObject(entry->object, entry->object_class, flags);
+    }
+    Remove(entry);
+    delete entry;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0079dc50
+void EdClass::SerialiseObject(EdStream &stream, void *object) {
+  if (stream.BeginBlock("Object") == NULL)
+    return;
+  if (object != NULL) {
+    u8 data[256];
+    for (EdRef *member = members.first; member != NULL; member = member->next) {
+      if (!EdStreamIncludesMember(stream, member))
+        continue;
+      if (member->attributes & EDREF_ATTR_CLASS) {
+        EdClass *member_class = GetClass(member->type_id);
+        member_class->SerialiseObject(stream, member->GetMemberObject(object));
+      } else {
+        EdType *type = GetType(member->type_id);
+        i32 type_size = member->size > 0 ? member->size : type->size;
+        if (stream.mode == 2) {
+          member->GetMemberData(object, member->type_id, data, sizeof(data));
+        }
+        ((EdTypeSerialiseFn)type->serialise)(stream, data, type_size, -1);
+        if (stream.mode == 1) {
+          member->SetMemberData(object, member->type_id, data, sizeof(data),
+                                NULL);
+        }
+      }
+    }
+    if (object_interface != NULL) {
+      object_interface->SerialiseObject(stream, object);
+    }
+  }
+  stream.EndBlock();
+}
+
+// FUNCTION: LEGOBATMAN 0x0079de20
+void EdClass::CopyObject(void *destination, void *source) {
+  for (EdRef *member = members.first; member != NULL; member = member->next) {
+    if (member->attributes & 0x1800000)
+      continue;
+    if (member->attributes & EDREF_ATTR_CLASS) {
+      EdClass *member_class = GetClass(member->type_id);
+      void *source_member = member->GetMemberObject(source);
+      void *destination_member = member->GetMemberObject(destination);
+      member_class->CopyObject(destination_member, source_member);
+    } else {
+      u8 data[256];
+      member->GetMemberData(source, member->type_id, data, sizeof(data));
+      member->SetMemberData(destination, member->type_id, data, sizeof(data),
+                            NULL);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0079df00
+void EdClass::AddType(EdRef *member) {
+  members.Append(member);
+  flags |= member->attributes & 0x17a;
+  if (member->attributes & EDREF_ATTR_CLASS) {
+    flags |= GetClass(member->type_id)->flags & 0x17a;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0079df90
+i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count,
+                              i32 capacity) {
+  i32 result = 0;
+  if (count < capacity) {
+    stream_classes[count] = this - theRegistry.classes;
+    count++;
+  }
+  for (EdRef *member = members.first; member != NULL; member = member->next) {
+    if (!(member->attributes & EDREF_ATTR_CLASS))
+      continue;
+    if (!EdStreamIncludesMember(stream, member))
+      continue;
+    GetClass(member->type_id)
+        ->GetStreamClasses(stream, stream_classes, count, capacity);
+    result = 1;
+  }
+  return result;
+}
+
+// FUNCTION: LEGOBATMAN 0x0079e040
+EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
+  for (EdRef *member = members.first; member != NULL; member = member->next) {
+    if (member->attributes & EDREF_ATTR_CLASS) {
+      if (recursive) {
+        EdRef *reference =
+            GetClass(member->type_id)->FindTypeRef(member_name, 1);
+        if (reference != NULL)
+          return reference;
+      } else if (NuStrICmp(member->name, member_name) == 0) {
+        return member;
+      }
+    } else if (NuStrICmp(member->name, member_name) == 0) {
+      return member;
+    }
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x0079e0c0
+EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
+  for (EdRef *member = members.first; member != NULL; member = member->next) {
+    if (member->attributes & EDREF_ATTR_CLASS) {
+      if (recursive) {
+        EdRef *reference =
+            GetClass(member->type_id)->FindTypeRef(attributes, 1);
+        if (reference != NULL)
+          return reference;
+      }
+    } else if (member->attributes & attributes) {
+      return member;
+    }
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x0079e170
+i32 EdClass::FindMember(EdMember *result, void *object, i32 attributes,
+                        i32 recursive) {
+  for (EdRef *member = members.first; member != NULL; member = member->next) {
+    if (member->attributes & EDREF_ATTR_CLASS) {
+      if (recursive) {
+        EdClass *member_class = GetClass(member->type_id);
+        void *member_object = member->GetMemberObject(object);
+        if (member_class->FindMember(result, member_object, attributes, 1))
+          return 1;
+      }
+    } else if (member->attributes & attributes) {
+      result->object = object;
+      result->reference = member;
+      return 1;
+    }
+  }
+  return 0;
+}
 
 // TCS layout, from saga-pc editor/edlevelall.h
 class EditorSettings { // size 0xc
@@ -190,3 +547,12 @@ void EditorSettings::Serialise(EdStream &stream) {
   stream.SerialiseBuffer(&cursor_radius, sizeof(cursor_radius), 1);
   stream.SerialiseBuffer(&snap_terrain, sizeof(snap_terrain), 1);
 }
+
+struct Unk_0079e270 {
+  u8 pad0[0x18];
+  i32 unk18;
+  i32 *Unk_0079e270_Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079e270
+i32 *Unk_0079e270::Unk_0079e270_Get() { return &unk18; }

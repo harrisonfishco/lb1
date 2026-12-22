@@ -4,6 +4,8 @@
 #include "../../nu2api/nucore/common.h"
 #include <math.h>
 #include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 #include <windows.h>
 
 #include "../../nu2api/nu2api_types.h"
@@ -16,6 +18,8 @@
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 extern CD3DCoreGrabView g_d3dCoreGrab;
+// GLOBAL: LEGOBATMAN 0x0094c070
+extern i32 g_unk0094c070;
 
 // FUNCTION: LEGOBATMAN 0x00529d40
 void FUN_00529d40(int width, int height) {
@@ -94,31 +98,36 @@ public:
   u32 FUN_0052bec0();
   void FUN_0052ddc0(char skip);
   void FUN_0052df40(u32 color);
+  void FUN_0052e2d0();
 
   u8 pad0[4];
   IDirect3D9 *d3d;          // 0x004
   IDirect3DDevice9 *device; // 0x008
   u8 padc[0x10 - 0xc];
   u8 caps[0x130]; // 0x010, D3DCAPS9
-  u8 pad140[0x178 - 0x140];
+  u32 back_width; // 0x140
+  u8 pad144[0x178 - 0x144];
   D3DVIEWPORT9 viewport; // 0x178
   u8 pad190[0x1ac - 0x190];
   u8 identifier[0x450]; // 0x1ac, D3DADAPTER_IDENTIFIER9
   u8 pad5fc[0x608 - 0x5fc];
   D3DDISPLAYMODE desktop_mode; // 0x608
   i32 mode_count;              // 0x618
-  u8 pad61c[4];
-  i32 current_mode;    // 0x620
-  i32 nominal_aspect;  // 0x624
-  f32 aspect;          // 0x628
-  i32 nominal_aspect2; // 0x62c
-  f32 aspect2;         // 0x630
+  D3DDISPLAYMODE *modes;       // 0x61c
+  i32 current_mode;            // 0x620
+  i32 nominal_aspect;          // 0x624
+  f32 aspect;                  // 0x628
+  i32 nominal_aspect2;         // 0x62c
+  f32 aspect2;                 // 0x630
   u8 pad634[0x65c - 0x634];
   u8 flags65c; // 0x65c
   u8 pad65d[0x668 - 0x65d];
   i32 next_mode; // 0x668
-  u8 pad66c[0x68c - 0x66c];
-  void *position_uv_declaration; // 0x68c
+  u8 next_vsync; // 0x66c
+  u8 pad66d[3];
+  i32 next_multisample; // 0x670
+  u8 pad674[0x68c - 0x674];
+  IDirect3DVertexDeclaration9 *position_uv_declaration; // 0x68c
   void *vb690;
   void *vb694;
   void *grid_vertex_buffer; // 0x698
@@ -138,8 +147,8 @@ public:
   u32 f6d8;
   u32 f6dc;
   u32 f6e0;
-  u8 pad6e4[0x6e8 - 0x6e4];
-  IDirect3DSurface9 *back_buffer; // 0x6e8
+  IDirect3DVertexDeclaration9 *screen_uv_declaration; // 0x6e4
+  IDirect3DSurface9 *back_buffer;                     // 0x6e8
   u32 f6ec;
   u8 pad6f0[4];
   u32 f6f4;
@@ -147,7 +156,8 @@ public:
   u32 f6fc;
   u8 pad700[4];
   u32 f704;
-  u8 pad708[0x724 - 0x708];
+  u8 pad708[0x720 - 0x708];
+  IDirect3DSurface9 *current_surface;   // 0x720
   IDirect3DSurface9 *depth_surface_724; // 0x724
   u8 pad728[4];
   IDirect3DSurface9 *depth_surface_72c; // 0x72c
@@ -373,6 +383,145 @@ u16 PC_EFFECT_SURFACE::GetWidth() { return width; }
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0052a310
 u16 PC_EFFECT_SURFACE::GetHeight() { return height; }
+
+// The whole CD3DCore layout as its constructor writes it.
+struct CD3DCoreInit {
+  u32 f0;
+  u32 d3d;               // 0x004
+  u32 device;            // 0x008
+  i32 adapter;           // 0x00c
+  u8 caps[0x130];        // 0x010
+  u8 parameters[0x38];   // 0x140
+  D3DVIEWPORT9 viewport; // 0x178
+  u8 pad190[0x1a8 - 0x190];
+  u32 f1a8;
+  u8 identifier[0x44c]; // 0x1ac
+  u32 device_type;      // 0x5f8
+  u32 creation_flags;   // 0x5fc
+  u8 f600;
+  u32 present_result;          // 0x604
+  D3DDISPLAYMODE desktop_mode; // 0x608
+  u32 mode_count;              // 0x618
+  void *modes;                 // 0x61c
+  u32 current_mode;            // 0x620
+  u32 aspect_mode;             // 0x624
+  f32 aspect;                  // 0x628
+  u32 aspect_mode2;            // 0x62c
+  f32 aspect2;                 // 0x630
+  u8 f634;
+  u32 multisample_index; // 0x638
+  u8 multisample_tested; // 0x63c
+  i32 quality[5];        // 0x640
+  u8 pad654[4];
+  u32 f658;
+  u32 f65c;
+  u32 f660;
+  u8 requested_windowed;      // 0x664
+  u32 next_mode;              // 0x668
+  u8 next_vsync;              // 0x66c
+  u32 next_multisample;       // 0x670
+  u16 requested_target_count; // 0x674
+  u8 pad676[0x68c - 0x676];
+  u32 buffers[12];        // 0x68c
+  u32 grid_rows;          // 0x6bc
+  u32 grid_columns;       // 0x6c0
+  u32 counts[10];         // 0x6c4
+  u32 textures[4];        // 0x6ec
+  u32 target_surfaces[4]; // 0x6fc
+  i32 target_kinds[4];    // 0x70c
+  u16 target_count;       // 0x71c
+  u32 surfaces[4];        // 0x720
+  u32 target_cache[4];    // 0x730
+  i32 f740;               // 0x740
+  u32 f744;
+  u32 f748;
+  u32 f74c;
+  u8 f750;
+  u8 f751;
+
+  CD3DCoreInit();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a350
+CD3DCoreInit::CD3DCoreInit() {
+  aspect = 1.3333334f;
+  aspect2 = 1.3333334f;
+  d3d = 0;
+  device = 0;
+  adapter = -1;
+  f1a8 = 0;
+  device_type = 1;
+  creation_flags = 0;
+  f600 = 0;
+  present_result = 0;
+  mode_count = 0;
+  modes = 0;
+  current_mode = 0;
+  aspect_mode = 0;
+  aspect_mode2 = 0;
+  f634 = 0;
+  multisample_index = 0;
+  multisample_tested = 0;
+  f65c = 0;
+  f660 = 0;
+  requested_windowed = 1;
+  next_mode = 0;
+  next_vsync = 0;
+  next_multisample = 0;
+  requested_target_count = 1;
+  buffers[0] = 0;
+  buffers[1] = 0;
+  buffers[2] = 0;
+  buffers[3] = 0;
+  buffers[4] = 0;
+  buffers[5] = 0;
+  buffers[6] = 0;
+  buffers[7] = 0;
+  buffers[8] = 0;
+  buffers[9] = 0;
+  buffers[10] = 0;
+  buffers[11] = 0;
+  grid_rows = 1;
+  grid_columns = 1;
+  counts[0] = 0;
+  counts[1] = 0;
+  counts[2] = 0;
+  counts[3] = 0;
+  counts[4] = 0;
+  counts[5] = 0;
+  counts[6] = 0;
+  counts[7] = 0;
+  counts[8] = 0;
+  counts[9] = 0;
+  target_count = 1;
+  surfaces[0] = 0;
+  surfaces[1] = 0;
+  surfaces[2] = 0;
+  surfaces[3] = 0;
+  f744 = 0;
+  f748 = 0;
+  f74c = 0;
+  f750 = 1;
+  f751 = 0;
+  memset(identifier, 0, sizeof(identifier));
+  memset(caps, 0, sizeof(caps));
+  memset(parameters, 0, sizeof(parameters));
+  memset(&viewport, 0, sizeof(viewport));
+  memset(&desktop_mode, 0, sizeof(desktop_mode));
+  *(i32 *)(parameters + 0x20) = requested_windowed;
+  for (i32 i = 1; i != 5; ++i) {
+    quality[i] = -1;
+  }
+  quality[0] = 0;
+  f658 = 0;
+  for (i32 j = 0; j != 4; ++j) {
+    textures[j] = 0;
+    target_surfaces[j] = 0;
+    target_kinds[j] = -1;
+    target_cache[j] = 0;
+  }
+  f740 = -1;
+}
 
 // TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h; only the field the
 // getter below reads is kept (full struct starts the CD3DCore globals).
@@ -1186,6 +1335,82 @@ void CD3DCore::FUN_0052bb90(i32 index, IDirect3DSurface9 *surface) {
       device->SetRenderTarget(index, surface);
     }
   }
+}
+
+struct ID3DXBuffer : public IUnknown {
+  virtual void *STDMETHODCALLTYPE GetBufferPointer() = 0;
+  virtual DWORD STDMETHODCALLTYPE GetBufferSize() = 0;
+};
+extern "C" HRESULT WINAPI D3DXSaveSurfaceToFileInMemory(
+    ID3DXBuffer **buffer, i32 format, IDirect3DSurface9 *surface,
+    const PALETTEENTRY *palette, const RECT *rect);
+void NuMemCpy(void *destination, const void *source, u32 count);
+extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+
+// Screenshot as an in-memory BMP, returning its size.
+// FUNCTION: LEGOBATMAN 0x0052bbf0
+int CD3DCoreGrabView::Unk0052bbf0(int width, int height, void **bitmap) {
+  CD3DCore *core = (CD3DCore *)this;
+  if (width == 0) {
+    width = core->back_width;
+  }
+  if (height == 0) {
+    f32 aspect;
+    switch (g_unk0094c070) {
+    case 0:
+      aspect = 1.3333334f;
+      break;
+    case 1:
+      aspect = 1.7777778f;
+      break;
+    case 2:
+      aspect = 1.6f;
+      break;
+    case 3:
+      aspect = core->aspect2;
+      break;
+    default:
+      aspect = 1.3333334f;
+      break;
+    }
+    height = (u32)((f32)(u32)width / aspect);
+  }
+  u32 size = 0;
+  IDirect3DSurface9 *target = NULL;
+  IDirect3DSurface9 *copy = NULL;
+  ID3DXBuffer *buffer;
+  if (SUCCEEDED(core->device->CreateRenderTarget(width, height, D3DFMT_A8R8G8B8,
+                                                 D3DMULTISAMPLE_NONE, 0, FALSE,
+                                                 &target, NULL)) &&
+      target != NULL) {
+    if (SUCCEEDED(core->device->CreateOffscreenPlainSurface(
+            width, height, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &copy, NULL)) &&
+        copy != NULL &&
+        SUCCEEDED(core->device->StretchRect(core->current_surface, NULL, target,
+                                            NULL, D3DTEXF_LINEAR)) &&
+        SUCCEEDED(core->device->GetRenderTargetData(target, copy))) {
+      buffer = NULL;
+      if (SUCCEEDED(
+              D3DXSaveSurfaceToFileInMemory(&buffer, 0, copy, NULL, NULL))) {
+        *bitmap =
+            NuMemAllocFn(buffer->GetBufferSize(), ".\\d3dCore.cpp", 0xc70);
+        NuMemCpy(*bitmap, buffer->GetBufferPointer(), buffer->GetBufferSize());
+        size = buffer->GetBufferSize();
+      }
+    }
+  }
+  if (target != NULL) {
+    target->Release();
+    target = NULL;
+  }
+  if (copy != NULL) {
+    copy->Release();
+    copy = NULL;
+  }
+  if (buffer != NULL) {
+    buffer->Release();
+  }
+  return size;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052be50
@@ -2075,6 +2300,71 @@ void CD3DCoreRes::FUN_0052e230() {
   }
   g_unkadf658 = v;
   BuildDeviceFromResolution(1);
+}
+
+extern "C" void
+PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements,
+                                IDirect3DVertexDeclaration9 **decl);
+// GLOBAL: LEGOBATMAN 0x0094c04c
+extern i32 g_unk0094c04c;
+// GLOBAL: LEGOBATMAN 0x0094c050
+extern i32 g_unk0094c050;
+// GLOBAL: LEGOBATMAN 0x0094c064
+extern u32 g_unk0094c064;
+// GLOBAL: LEGOBATMAN 0x0094c068
+extern u8 g_unk0094c068;
+// GLOBAL: LEGOBATMAN 0x0094c06c
+extern i32 g_unk0094c06c;
+// GLOBAL: LEGOBATMAN 0x0094dff0
+extern D3DVERTEXELEMENT9 g_unk0094dff0[];
+// GLOBAL: LEGOBATMAN 0x0094e020
+extern D3DVERTEXELEMENT9 g_unk0094e020[];
+
+// STUB: LEGOBATMAN 0x0052e2d0
+void CD3DCore::FUN_0052e2d0() {
+  u32 total = d3d->GetAdapterModeCount(0, D3DFMT_X8R8G8B8);
+  D3DDISPLAYMODE *all_modes = new D3DDISPLAYMODE[total];
+  *(i32 *)this = 0;
+  u32 minimum_width = 640;
+  u32 minimum_height = 480;
+  if (g_shadowMethod == 2 || g_unk0094c0a8 == 2) {
+    minimum_width = 800;
+    minimum_height = 600;
+  }
+
+  mode_count = 0;
+  for (u32 i = 0; i != total; ++i) {
+    d3d->EnumAdapterModes(0, D3DFMT_X8R8G8B8, i, &all_modes[i]);
+    if (all_modes[i].Width >= minimum_width &&
+        all_modes[i].Height >= minimum_height &&
+        all_modes[i].RefreshRate >= 60 && all_modes[i].RefreshRate <= 120 &&
+        (all_modes[i].Width < 1600 || all_modes[i].RefreshRate <= 85)) {
+      ++mode_count;
+    } else {
+      memset(&all_modes[i], 0, sizeof(D3DDISPLAYMODE));
+    }
+  }
+
+  qsort(all_modes, total, sizeof(D3DDISPLAYMODE), PCGraphicsModeCompare);
+  modes = new D3DDISPLAYMODE[mode_count];
+  NuMemCpy(modes, all_modes, mode_count * sizeof(D3DDISPLAYMODE));
+  delete all_modes;
+  if (g_unk0094c0bb != 0 && g_unk0094c06c != 6) {
+    g_unk0094c06c = 0;
+  }
+  i32 selected = FindNearestMode(g_unk0094c04c, g_unk0094c050, g_unk0094c064);
+  if (selected < mode_count) {
+    next_mode = selected;
+  } else {
+    next_mode = current_mode;
+  }
+  next_vsync = g_unk0094c068;
+  next_multisample = g_unk0094c06c;
+  ((CD3DCoreRes *)this)->BuildDeviceFromResolution(1);
+  PCDeviceSetRenderState(D3DRS_ZENABLE, 1);
+  PCDeviceSetRenderState(D3DRS_LIGHTING, 0);
+  PCDeviceCreateVertexDeclaration(g_unk0094dff0, &position_uv_declaration);
+  PCDeviceCreateVertexDeclaration(g_unk0094e020, &screen_uv_declaration);
 }
 
 i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture);

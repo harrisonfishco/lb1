@@ -121,6 +121,70 @@ extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x009451c8
 extern i16 g_unk009451c8;
 
+struct Tf450Item {
+  char pad0[0x58];
+  nuvec_s pos;
+  char pad64[0xa0 - 0x64];
+  u32 flags;
+  u8 fa4;
+  char pada5[0x122 - 0xa5];
+  u16 f122_0 : 1;
+  u16 layer : 2;
+  char pad124[0x12c - 0x124];
+};
+struct Tf450World {
+  char pad0[0x5228];
+  i32 count;
+  char pad522c[4];
+  Tf450Item *items;
+};
+
+// FUNCTION: LEGOBATMAN 0x004ff450
+static Tf450Item *FUN_004ff450(FzObj *obj, Tf450World *world, f32 *range,
+                               f32 radius) {
+  Tf450Item *found;
+  Tf450Item *item;
+  nuvec_s dir;
+  nuvec_s d;
+  nuvec_s lo;
+  nuvec_s hi;
+  f32 dist;
+  i32 i;
+  found = 0;
+  if (range == 0) {
+    return 0;
+  }
+  item = world->items;
+  NuVecRotateY(&dir, &v001, obj->f5a);
+  if (item != 0) {
+    NuVecRotateY(&dir, &v001, obj->f5a);
+    lo.x = obj->v80.x - radius;
+    lo.y = obj->v80.y - radius;
+    lo.z = obj->v80.z - radius;
+    hi.x = radius + obj->v80.x;
+    hi.y = obj->v80.y + radius;
+    hi.z = radius + obj->v80.z;
+    for (i = 0; i < world->count; i++) {
+      if ((item->flags & 1) == 0 && (item->flags & 0x800000) != 0 &&
+          (item->flags & 0x8000) != 0 && (item->fa4 & 0x10) != 0 &&
+          (item->layer == 0 || item->layer == obj->f54->ch->f237) &&
+          !(item->pos.x < lo.x) && !(item->pos.x > hi.x) &&
+          !(item->pos.z < lo.z) && !(item->pos.z > hi.z) &&
+          !(item->pos.y < lo.y) && !(item->pos.y > hi.y)) {
+        dist = NuVecDistSqr(&item->pos, &obj->v80, &d);
+        if (dist < *range) {
+          if (d.x * dir.x + d.z * dir.z > 0.0) {
+            *range = dist;
+            found = item;
+          }
+        }
+      }
+      item++;
+    }
+  }
+  return found;
+}
+
 // FUNCTION: LEGOBATMAN 0x004ff6d0
 static FzItem *Transform_FindFreezeObstacleTarget(FzObj *obj, FzWorld *world,
                                                   f32 *out, f32 radius) {
@@ -543,69 +607,6 @@ extern u16 g_unk00936440;
 extern i32 g_unk00960e9c;
 // GLOBAL: LEGOBATMAN 0x00960ed4
 extern i32 g_unk00960ed4;
-struct Tf450Item {
-  char pad0[0x58];
-  nuvec_s pos;
-  char pad64[0xa0 - 0x64];
-  u32 flags;
-  u8 fa4;
-  char pada5[0x122 - 0xa5];
-  u8 f122;
-  char pad123[0x12c - 0x123];
-};
-struct Tf450World {
-  char pad0[0x5228];
-  i32 count;
-  char pad522c[4];
-  Tf450Item *items;
-};
-// Stand-in for 0x004ff450 (lives elsewhere): gives FUN_00500590 its register
-// convention.
-static Tf450Item *FUN_004ff450(FzObj *obj, Tf450World *world, f32 *range,
-                               f32 radius) {
-  Tf450Item *found;
-  Tf450Item *item;
-  nuvec_s dir;
-  nuvec_s d;
-  nuvec_s lo;
-  nuvec_s hi;
-  f32 dist;
-  i32 i;
-  found = 0;
-  if (range == 0) {
-    return 0;
-  }
-  item = world->items;
-  NuVecRotateY(&dir, &v001, obj->f5a);
-  if (item != 0) {
-    NuVecRotateY(&dir, &v001, obj->f5a);
-    lo.x = obj->v80.x - radius;
-    lo.y = obj->v80.y - radius;
-    lo.z = obj->v80.z - radius;
-    hi.x = radius + obj->v80.x;
-    hi.y = obj->v80.y + radius;
-    hi.z = radius + obj->v80.z;
-    for (i = 0; i < world->count; i++) {
-      if ((item->flags & 1) == 0 && (item->flags & 0x800000) != 0 &&
-          (item->flags & 0x8000) != 0 && (item->fa4 & 0x10) != 0 &&
-          (((item->f122 >> 1) & 3) == 0 ||
-           ((item->f122 >> 1) & 3) == obj->f54->ch->f237) &&
-          !(item->pos.x < lo.x) && !(item->pos.x > hi.x) &&
-          !(item->pos.z < lo.z) && !(item->pos.z > hi.z) &&
-          !(item->pos.y < lo.y) && !(item->pos.y > hi.y)) {
-        dist = NuVecDistSqr(&item->pos, &obj->v80, &d);
-        if (dist < *range) {
-          if (d.x * dir.x + d.z * dir.z > 0.0) {
-            *range = dist;
-            found = item;
-          }
-        }
-      }
-      item++;
-    }
-  }
-  return found;
-}
 // STUB: LEGOBATMAN 0x00500590
 void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
   f32 range;

@@ -101,6 +101,21 @@ void Unk_InlineUser_006843c0(NuVec4Sse *out, f32 s0, f32 s1, NuVec4Sse *a,
   NuVec4Sse_ScaleAdd(out, s0, s1, a, b);
 }
 
+// FUNCTION: LEGOBATMAN 0x00684400
+static NuVec4Sse NuVec4SseLerp(const __m128 *left, const __m128 *right,
+                               f32 factor) {
+  NuVec4Sse result;
+  result.v = _mm_add_ps(
+      _mm_mul_ps(_mm_sub_ps(*right, *left), _mm_set1_ps(factor)), *left);
+  return result;
+}
+
+// Keeps NuVec4SseLerp alive and static until its caller is in this file.
+void Unk_InlineUser_00684400(NuVec4Sse *out, const __m128 *a, const __m128 *b,
+                             f32 t) {
+  *out = NuVec4SseLerp(a, b, t);
+}
+
 // FUNCTION: LEGOBATMAN 0x00684430
 static void NuVec4SseNormalise(NuVec4Sse *out, NuVec4Sse *src) {
   __m128 a = src->v;
@@ -1573,6 +1588,58 @@ void NuMtxAlignY(numtx_s *m, nuvec_s *v) {
   m->m22 = (m->m00 * m->m11) - (m->m01 * m->m10);
 }
 
+// NuVecCross on matrix rows, on the members so no row pointer is formed.
+#define MTX_CROSS(o, a, b)                                                     \
+  {                                                                            \
+    f32 cy = (m->a##2 * m->b##0) - (m->a##0 * m->b##2);                        \
+    f32 cz = m->a##0 * m->b##1 - m->a##1 * m->b##0;                            \
+    m->o##0 = m->a##1 * m->b##2 - m->a##2 * m->b##1;                           \
+    m->o##1 = cy;                                                              \
+    m->o##2 = cz;                                                              \
+  }
+
+// from saga-pc nu2api/numath_includes.cpp
+// STUB: LEGOBATMAN 0x006878f0
+void NuMtxAlignZ(numtx_s *m, nuvec_s *v) {
+  f32 xLenSq = (m->m00 * m->m00) + (m->m01 * m->m01) + (m->m02 * m->m02);
+  f32 yLenSq = (m->m10 * m->m10) + (m->m11 * m->m11) + (m->m12 * m->m12);
+  f32 zLenSq = (m->m20 * m->m20) + (m->m21 * m->m21) + (m->m22 * m->m22);
+
+  f32 len = NuFsqrt(NuFdiv(zLenSq, v->x * v->x + v->y * v->y + v->z * v->z));
+  m->m20 = v->x * len;
+  m->m21 = v->y * len;
+  m->m22 = v->z * len;
+
+  if (NuFabs(m->m11 * m->m21 + m->m10 * m->m20 + m->m12 * m->m22) >
+      0.86602540378f) {
+    MTX_CROSS(m1, m2, m0);
+    len = NuFsqrt(NuFdiv(yLenSq, (m->m10 * m->m10) + (m->m11 * m->m11) +
+                                     (m->m12 * m->m12)));
+    m->m10 = m->m10 * len;
+    m->m11 = m->m11 * len;
+    m->m12 = m->m12 * len;
+    MTX_CROSS(m0, m1, m2);
+    len = NuFsqrt(
+        NuFdiv(xLenSq, m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02));
+    m->m00 = m->m00 * len;
+    m->m01 = m->m01 * len;
+    m->m02 = m->m02 * len;
+  } else {
+    MTX_CROSS(m0, m1, m2);
+    len = NuFsqrt(
+        NuFdiv(xLenSq, m->m00 * m->m00 + m->m01 * m->m01 + m->m02 * m->m02));
+    m->m00 = m->m00 * len;
+    m->m01 = m->m01 * len;
+    m->m02 = m->m02 * len;
+    MTX_CROSS(m1, m2, m0);
+    len = NuFsqrt(
+        NuFdiv(yLenSq, m->m10 * m->m10 + m->m11 * m->m11 + m->m12 * m->m12));
+    m->m10 = m->m10 * len;
+    m->m11 = m->m11 * len;
+    m->m12 = m->m12 * len;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00687f10
 void NuMtxAddR(numtx_s *m, numtx_s *m0, numtx_s *m1) {
   m->m00 = m0->m00 + m1->m00;
@@ -2425,6 +2492,47 @@ void NuQuatHermiteInterpolation(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2,
 }
 
 // from saga-pc nu2api/numath_includes.cpp
+// STUB: LEGOBATMAN 0x00689ef0
+void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
+  NUQUAT to_prime;
+  f32 scale;
+  f32 omega;
+  f32 sin_omega;
+  f32 from_factor;
+  f32 to_factor;
+
+  scale = from->x * to->x + from->y * to->y + from->z * to->z + from->w * to->w;
+
+  if (scale < 0.0f) {
+    scale = -scale;
+    to_prime.x = -to->x;
+    to_prime.y = -to->y;
+    to_prime.z = -to->z;
+    to_prime.w = -to->w;
+  } else {
+    to_prime.x = to->x;
+    to_prime.y = to->y;
+    to_prime.z = to->z;
+    to_prime.w = to->w;
+  }
+
+  if (1.0f - scale > (f64)1e-05f) {
+    omega = (f32)(i16)(0x4000 - NuASin(scale));
+    sin_omega = NuSinApprox((i32)omega);
+    from_factor = NuFdiv(NuSinApprox((i32)((1.0f - t) * omega)), sin_omega);
+    to_factor = NuFdiv(NuSinApprox((i32)(t * omega)), sin_omega);
+  } else {
+    from_factor = 1.0f - t;
+    to_factor = t;
+  }
+
+  out->x = from->x * from_factor + to_prime.x * to_factor;
+  out->y = from->y * from_factor + to_prime.y * to_factor;
+  out->z = from->z * from_factor + to_prime.z * to_factor;
+  out->w = from->w * from_factor + to_prime.w * to_factor;
+}
+
+// from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0068a0d0
 extern "C" void NuQuatBlend(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, f32 blendA,
                             f32 blendB) {
@@ -2513,6 +2621,68 @@ extern "C" void NuQuatNeg2(NUQUAT *out, NUQUAT *in) {
   out->y = -in->y;
   out->z = -in->z;
   out->w = -in->w;
+}
+
+// from saga-pc nu2api/numath_includes.cpp
+// STUB: LEGOBATMAN 0x0068a430
+void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
+  __m128 source = _mm_load_ps(&from->x);
+  __m128 target = _mm_load_ps(&to->x);
+  __m128 end;
+  f32 dot = NuVec4SseDot((NuVec4Sse *)&target, (NuVec4Sse *)&source);
+
+  if (dot < 0.0f) {
+    dot = -dot;
+    NuVec4SseNegate((NuVec4Sse *)&end, (NuVec4Sse *)&target);
+  } else {
+    end = target;
+  }
+
+  if (dot > 0.85f) {
+    ((NuVec4Sse *)out)->v =
+        _mm_add_ps(_mm_mul_ps(_mm_sub_ps(end, source), _mm_set1_ps(t)), source);
+    NuVec4SseNormalise((NuVec4Sse *)out, (NuVec4Sse *)out);
+  } else {
+    f32 a;
+    f32 b;
+    f32 angle;
+    f32 inverse_sine;
+    f32 u;
+    f32 v;
+    f32 sin_u;
+    f32 sin_v;
+    f32 from_factor;
+    f32 to_factor;
+
+    dot = dot < 0.995f ? dot : 0.995f;
+    a = 2.2184808254241943 + (dot * 0.223403662443161) * dot;
+    b = dot * 2.4418842792510986;
+    angle = 1.5707963705062866 + (NuFsqrt(a - b) - NuFsqrt(a + b)) +
+            dot * 0.6391287446022034;
+    inverse_sine = 1.0f / NuFsqrt(1.0f - dot * dot);
+    u = (1.0f - t) * angle - 1.5707963705062866;
+    u = u * u;
+    v = t * angle - 1.5707963705062866;
+    v = v * v;
+    sin_u = 0.9999999403953552 +
+            (((u * 2.3154014343163e-05 - 0.0013853708514943719) * u +
+              0.04166358336806297) *
+                 u -
+             0.4999990463256836) *
+                u;
+    sin_v = 0.9999999403953552 +
+            (((v * 2.3154014343163e-05 - 0.0013853708514943719) * v +
+              0.04166358336806297) *
+                 v -
+             0.4999990463256836) *
+                v;
+    from_factor = sin_u * inverse_sine;
+    to_factor = sin_v * inverse_sine;
+    source = _mm_load_ps(&from->x);
+    ((NuVec4Sse *)out)->v =
+        _mm_add_ps(_mm_mul_ps(_mm_load1_ps(&from_factor), source),
+                   _mm_mul_ps(_mm_load1_ps(&to_factor), end));
+  }
 }
 
 // from saga-pc nu2api/numath_includes.cpp

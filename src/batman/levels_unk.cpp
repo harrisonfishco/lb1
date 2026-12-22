@@ -2,6 +2,7 @@
 
 #include "../gameapi/area_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
+#include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
@@ -4018,6 +4019,27 @@ void ShopComputer::FUN_00517290() {
   }
 }
 
+i32 *GetUnk00943d74Ptr();
+// GLOBAL: LEGOBATMAN 0x0085f674
+extern const f32 g_unk0085f674; // 0.1f
+
+// FUNCTION: LEGOBATMAN 0x00517c00
+void ShopComputer::FUN_00517c00() {
+  if (menu == &menu_data[4]) {
+    f32 depth_f = depth;
+    ShopTextVec off;
+    ShopTextVec pos;
+    off.x = g_unk00945d60 * depth_f;
+    off.y = g_unk00945d64 * depth_f;
+    off.z = depth_f * g_unk00945d68;
+    pos.x = g_unk00945df0 + off.x;
+    pos.y = g_unk00945df4 + off.y;
+    pos.z = g_unk00945df8 + off.z;
+    FUN_005155a0((char *)GetUnk00943d74Ptr(), &pos.x, g_unk0085f674,
+                 FUN_004e8b50());
+  }
+}
+
 struct Unk517cd0Menu {
   char pad0[8];
   f32 f8;
@@ -4424,6 +4446,10 @@ extern LEVELOBJECT *ObjTabList;
 // GLOBAL: LEGOBATMAN 0x00aca8e8
 extern i32 EXTRALEVELOBJECTCOUNT;
 
+void *FUN_0065ecb0(WORLDINFO_s *world, char *name);
+// GLOBAL: LEGOBATMAN 0x00aca554
+extern AREADATA *g_unk00aca554_ad;
+
 struct LEVELSPLINE {
   struct nugscn_s **scene;
   const char *name;
@@ -4460,6 +4486,77 @@ void LevelSplines_InitForGame(LEVELSPLINE *splines) {
     }
     ++LEVELSPLINECOUNT;
   }
+}
+
+// GLOBAL: LEGOBATMAN 0x00acb6bc
+extern i32 RenderHubFromCutscenePlayer;
+
+struct Unk60f100Mission;
+Unk60f100Mission *Mission_Active(void *ms);
+nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
+
+// from saga legoapi/levels.cpp
+// FUNCTION: LEGOBATMAN 0x0060e6d0
+void LevelSplines_InitForLevel(WORLDINFO_s *world) {
+  char name[64];
+  i32 i;
+  u32 size;
+// WORLDINFO +0x2b08, saga camera_splines.
+#define splines (*(nugspline_s ***)world->pad6)
+
+  world->buf104.addr = (world->buf104.addr + 3u) & ~3u;
+  splines = (nugspline_s **)world->buf104.void_ptr;
+  size = LEVELSPLINECOUNT * sizeof(*splines);
+  world->buf104.addr += size;
+  memset(splines, 0, size);
+  if (LevSplList == NULL) {
+    return;
+  }
+  for (i = 0; i < LEVELSPLINECOUNT; ++i) {
+    nugscn_s *scene;
+    nugspline_s *spline;
+    if ((LevSplList[i].area != -1 && world->i124 != LevSplList[i].area) ||
+        (LevSplList[i].level != -1 &&
+         world->level_idx != LevSplList[i].level)) {
+      continue;
+    }
+    scene =
+        *(LevSplList[i].scene != NULL ? LevSplList[i].scene : &world->scn140);
+    if (scene != NULL) {
+      splines[i] =
+          (nugspline_s *)FUN_0065ecb0(world, (char *)LevSplList[i].name);
+      if (splines[i] != NULL) {
+        if (LevSplList[i].min_points > 0 &&
+            splines[i]->length < LevSplList[i].min_points) {
+          splines[i] = NULL;
+        } else if (LevSplList[i].max_points > 0 &&
+                   LevSplList[i].max_points >= LevSplList[i].min_points &&
+                   splines[i]->length > LevSplList[i].max_points) {
+          splines[i] = NULL;
+        }
+      }
+    }
+    if (levspl_i_start != -1) {
+      name[0] = '\0';
+      if (Mission_Active(NULL) != NULL) {
+        NuStrCpy(name, "bounty_start");
+      } else if (world->i124 != -1 &&
+                 (g_unk00aca554_ad[world->i124].flags & 0x40) &&
+                 RenderHubFromCutscenePlayer != 0) {
+        NuStrCpy(name, "shop_start");
+      }
+      if (name[0] != '\0') {
+        spline = NuSplineFind(scene, name);
+        if (spline != NULL && spline->length >= 2) {
+          splines[levspl_i_start] = spline;
+          if (levspl_i_startcam != -1) {
+            splines[levspl_i_startcam] = NULL;
+          }
+        }
+      }
+    }
+  }
+#undef splines
 }
 
 // GLOBAL: LEGOBATMAN 0x00963198

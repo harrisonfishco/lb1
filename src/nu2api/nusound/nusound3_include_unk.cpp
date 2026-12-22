@@ -244,6 +244,111 @@ void FUN_005a0960(Unk5a08a0Obj *o, i32 same, Unk5a0960Flag *f, i32 flag) {
   }
 }
 
+struct MusicPlayer005a0af0 {
+  u8 pad0[0x257];
+  u8 dead; // 0x257
+  u8 pad258[0x364 - 0x258];
+  MusicPlayer005a0af0 *nearest_opponent; // 0x364
+  f32 nearest_opponent_metric;           // 0x368
+  u8 pad36c[0x374 - 0x36c];
+  MusicPlayer005a0af0 *opponent; // 0x374
+};
+struct MusicCutInfo005a0af0 {
+  u8 pad0[0xf4];
+  i16 skip_level; // 0xf4
+};
+struct MusicLevel005a0af0 {
+  u8 pad0[0x64];
+  u32 flags; // 0x64
+  u8 pad68[0x150 - 0x68];
+};
+struct MusicOptions005a0af0 {
+  u8 pad0[7];
+  u8 music_enabled; // 7
+};
+
+extern i32 (*g_unk00a95da0)(void);
+extern i32 g_unk009cca68;
+extern MusicPlayer005a0af0 *g_unk00ab3960[];
+extern i32 g_unk00ab093c;
+extern f32 g_unk00a95fe0;
+extern f32 sticky_attack_timeout[];
+extern MusicCutInfo005a0af0 *g_unk00acb71c;
+extern MusicLevel005a0af0 *g_unk00aca894;
+
+i32 Cheat_PowerUpActive(i32 index);
+void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta);
+
+// FUNCTION: LEGOBATMAN 0x005a0af0
+// from saga-pc ProcessMusicChanges (legoapi/audio.cpp)
+void ProcessMusicChanges(Unk5a08a0Obj *level, MusicOptions005a0af0 *options) {
+  i32 *a;
+  i32 *c;
+  i32 *b;
+  if (g_unk00a95da0 != 0) {
+    g_unk00a95ab4 = g_unk00a95da0();
+  } else if (g_unk009cca68 != 0) {
+    g_unk00a95ab4 = 1;
+  } else if (Cheat_PowerUpActive(-1) != 0) {
+    g_unk00a95ab4 = 1;
+  } else if (g_unk00ab3960[0] != 0 &&
+             (g_unk00ab3960[0]->opponent != 0 ||
+              (g_unk00ab3960[0]->nearest_opponent != 0 &&
+               g_unk00ab3960[0]->nearest_opponent->dead == 0 &&
+               g_unk00ab3960[0]->nearest_opponent_metric < 3.0f))) {
+    g_unk00a95ab4 = 1;
+  } else if (g_unk00ab3960[1] != 0 &&
+             (g_unk00ab3960[1]->opponent != 0 ||
+              (g_unk00ab3960[1]->nearest_opponent != 0 &&
+               g_unk00ab3960[1]->nearest_opponent->dead == 0 &&
+               g_unk00ab3960[1]->nearest_opponent_metric < 3.0f))) {
+    g_unk00a95ab4 = 1;
+  } else {
+    g_unk00a95ab4 = 0;
+  }
+  if (g_unk00a95d9c != 0) {
+    g_unk00a95aac = g_unk00a95d9c();
+  } else {
+    g_unk00a95aac = 0;
+  }
+  if (g_unk00ab093c == 0 && g_unk00a95d98 > 0.0f) {
+    g_unk00a95d98 -= g_unk00a95fe0;
+  }
+  if (g_unk00a95d94 != g_unk00a95ab4 && g_unk00a95d98 <= 0.0f) {
+    g_unk00a95d94 = g_unk00a95ab4;
+    g_unk00a95d98 = sticky_attack_timeout[g_unk00a95ab4];
+  }
+  if (g_unk00acb71c != 0) {
+    MusicCutInfo005a0af0 *cut = g_unk00acb71c;
+    if (cut->skip_level != -1 &&
+        (g_unk00aca894[cut->skip_level].flags & 1) != 0) {
+      level = (Unk5a08a0Obj *)&g_unk00aca894[cut->skip_level];
+    }
+  }
+  FUN_005a08a0(level, &a, &b, &c, 0);
+  music_man.SelectTrackByHandle(1, a[g_unk00a95aac]);
+  music_man.SelectTrackByHandle(2, b[g_unk00a95aac]);
+  music_man.SelectTrackByHandle(0x20, c[g_unk00a95aac]);
+  if (options->music_enabled == 0) {
+    music_man.PlayTrack(0x20);
+  } else if (g_unk00a95d94 != 0) {
+    if (music_man.GetTrackHandle(2, 0) != -1)
+      music_man.PlayTrack(2);
+    else if (music_man.GetTrackHandle(1, 0) != -1)
+      music_man.PlayTrack(1);
+    else
+      music_man.PlayTrack(0x20);
+  } else {
+    if (music_man.GetTrackHandle(1, 0) != -1)
+      music_man.PlayTrack(1);
+    else if (music_man.GetTrackHandle(2, 0) != -1)
+      music_man.PlayTrack(2);
+    else
+      music_man.PlayTrack(0x20);
+  }
+  NuMusic_Process_005380f0(&music_man, g_unk00a95fe0);
+}
+
 // FUNCTION: LEGOBATMAN 0x005a0dc0
 void MusicClearAll(void) {
   g_unk00a95d98 = 0.0f;

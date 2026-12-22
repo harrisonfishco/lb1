@@ -121,6 +121,159 @@ struct Obj00694660 {
   ComLike *b;
 };
 
+struct D3dxUnknown {
+  virtual long __stdcall QueryInterface(const void *iid, void **object);
+  virtual u32 __stdcall AddRef();
+  virtual u32 __stdcall Release();
+};
+struct D3dxBuffer : public D3dxUnknown {
+  virtual void *__stdcall GetBufferPointer();
+};
+struct ID3DXConstantTable : public D3dxUnknown {};
+
+struct NUSHADEROBJECT;
+struct IDirect3DVertexShader9;
+struct IDirect3DPixelShader9;
+struct PCShaderObjectView {
+  char pad0[0x5a4];
+  IDirect3DVertexShader9 *vertex_shader; // 0x5a4
+  IDirect3DPixelShader9 *pixel_shader;   // 0x5a8
+};
+
+extern "C" long __stdcall
+D3DXCompileShader(const char *source, u32 length, const void *defines,
+                  void *include, const char *function_name, const char *profile,
+                  u32 flags, D3dxBuffer **shader, D3dxBuffer **errors,
+                  ID3DXConstantTable **constants);
+extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" void PCDeviceCreateVertexShader(const unsigned long *function,
+                                           IDirect3DVertexShader9 **shader);
+extern "C" void PCDeviceCreatePixelShader(const unsigned long *function,
+                                          IDirect3DPixelShader9 **shader);
+void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index,
+                        const char *vertex_source, i32 vertex_length,
+                        const char *pixel_source, i32 pixel_length,
+                        i32 version);
+void PCShaderProbeHLSLConstants(NUSHADEROBJECT *shader,
+                                ID3DXConstantTable *vertex_constants,
+                                ID3DXConstantTable *pixel_constants);
+int bgProcIsBgThread(void);
+u8 PcGetFlag009d58f8(void);
+
+// FUNCTION: LEGOBATMAN 0x006943f0
+void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index,
+                              const char *vertex_source, i32 vertex_length,
+                              const char *pixel_source, i32 pixel_length,
+                              i32 version) {
+  NuShaderObjectInit(shader, key, index, vertex_source, vertex_length,
+                     pixel_source, pixel_length, version);
+  D3dxBuffer *vertex_code = NULL;
+  D3dxBuffer *pixel_code = NULL;
+  D3dxBuffer *errors = NULL;
+  ID3DXConstantTable *vertex_constants = NULL;
+  ID3DXConstantTable *pixel_constants = NULL;
+  const char *vertex_profile;
+  const char *pixel_profile;
+  u32 flags;
+  switch (version) {
+  case 1:
+    vertex_profile = "vs_1_1";
+    pixel_profile = "ps_1_1";
+    break;
+  case 2:
+    vertex_profile = "vs_2_0";
+    pixel_profile = "ps_2_0";
+    break;
+  case 3:
+    vertex_profile = "vs_2_a";
+    pixel_profile = "ps_2_a";
+    break;
+  default:
+    vertex_profile = "vs_3_0";
+    pixel_profile = "ps_3_0";
+    break;
+  }
+  flags = 0x200;
+  if (version < 2) {
+    flags = 0x10200;
+  }
+  if (D3DXCompileShader(vertex_source, vertex_length, NULL, NULL,
+                        "vertexProgram", vertex_profile, flags, &vertex_code,
+                        &errors, &vertex_constants) != 0) {
+    if (vertex_code != NULL) {
+      vertex_code->Release();
+      vertex_code = NULL;
+    }
+    if (errors != NULL) {
+      errors->Release();
+      errors = NULL;
+    }
+    if (vertex_constants != NULL) {
+      vertex_constants->Release();
+    }
+    return;
+  }
+  if (pixel_source != NULL) {
+    if (D3DXCompileShader(pixel_source, pixel_length, NULL, NULL,
+                          "fragmentProgram", pixel_profile, flags, &pixel_code,
+                          &errors, &pixel_constants) != 0) {
+      errors->GetBufferPointer();
+      if (vertex_code != NULL) {
+        vertex_code->Release();
+        vertex_code = NULL;
+      }
+      if (pixel_code != NULL) {
+        pixel_code->Release();
+        pixel_code = NULL;
+      }
+      if (errors != NULL) {
+        errors->Release();
+        errors = NULL;
+      }
+      if (pixel_constants != NULL) {
+        pixel_constants->Release();
+      }
+      return;
+    }
+  }
+  BeginUnk009d58f4Section();
+  PCDeviceCreateVertexShader(
+      (const unsigned long *)vertex_code->GetBufferPointer(),
+      &((PCShaderObjectView *)shader)->vertex_shader);
+  EndUnk009d58f4Section();
+  if (pixel_source != NULL) {
+    if (bgProcIsBgThread() && PcGetFlag009d58f8()) {
+      Sleep(10);
+    }
+    BeginUnk009d58f4Section();
+    PCDeviceCreatePixelShader(
+        (const unsigned long *)pixel_code->GetBufferPointer(),
+        &((PCShaderObjectView *)shader)->pixel_shader);
+    EndUnk009d58f4Section();
+  }
+  PCShaderProbeHLSLConstants(shader, vertex_constants, pixel_constants);
+  if (vertex_code != NULL) {
+    vertex_code->Release();
+    vertex_code = NULL;
+  }
+  if (pixel_code != NULL) {
+    pixel_code->Release();
+    pixel_code = NULL;
+  }
+  if (errors != NULL) {
+    errors->Release();
+    errors = NULL;
+  }
+  if (vertex_constants != NULL) {
+    vertex_constants->Release();
+    vertex_constants = NULL;
+  }
+  if (pixel_constants != NULL) {
+    pixel_constants->Release();
+    pixel_constants = NULL;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00694660
 void FUN_00694660(Obj00694660 *o) {
   BeginUnk009d58f4Section();
@@ -265,8 +418,6 @@ struct NuShaderObjectUnk {
 void NuShaderObjectUnk::Unk00694b80() { FUN_00694290(this); }
 
 void FUN_00693c70(u32 *key, ShaderMtlDescFilter *filter, i32 c);
-void Create_Bink_shaders(void *s, u32 *key, u32 k, i32 c, i32 d, i32 e, i32 f,
-                         i32 g);
 
 struct Unk694f70Slot {
   char pad0[0x5ac];
@@ -280,7 +431,159 @@ struct Unk694f70Mgr {
   u32 pad1[2];
   u32 b1[2];
   bool Build(ShaderMtlDescFilter *filter, bool c, Unk694f70Slot *slot, u32 key);
+  void AdaptDescriptor(struct AdaptDesc *desc, struct AdaptMaterial *material);
 };
+
+struct AdaptDesc {
+  u32 flags; // 0x00
+  char pad4[0x38 - 4];
+  i32 lightmap_tid1; // 0x38
+  char pad3c[0x88 - 0x3c];
+  f32 shininess; // 0x88
+  char pad8c[0x13c - 0x8c];
+  u32 vertex_format; // 0x13c
+  char pad140[0x1b4 - 0x140];
+  u8 bits1b4_low : 4; // 0x1b4
+  u8 count1b4 : 3;
+  u8 bit1b4 : 1;
+  char pad1b5[3];
+  u32 layer_flags;  // 0x1b8
+  u32 layer_flags2; // 0x1bc
+};
+struct AdaptMaterial {
+  char pad0[0x40];
+  u32 attribs; // 0x40
+};
+
+// after saga-pc nu2api/ShaderObjectKey_pc.cpp
+// FUNCTION: LEGOBATMAN 0x00694be0
+void Unk694f70Mgr::AdaptDescriptor(AdaptDesc *desc, AdaptMaterial *material) {
+  if ((desc->vertex_format & 0x4000000) != 0) {
+    desc->layer_flags |= 0x80000000;
+    desc->flags |= 0x200000;
+  }
+  desc->flags &= 0xffbfffff;
+  desc->layer_flags &= 0xfffdffff;
+  switch (*(i32 *)((char *)gen + 0xc70)) {
+  case 3:
+    desc->flags &= 0xff77dffb;
+    desc->layer_flags &= 0xe7fadffb;
+    break;
+  case 2:
+    desc->flags &= 0xff7efffb;
+    desc->layer_flags &= 0xbffbfffb;
+    if ((desc->flags & 0x20) != 0) {
+      desc->flags &= ~8;
+      desc->layer_flags &= ~8;
+    }
+    if ((desc->flags & 0x20) != 0) {
+      desc->flags &= 0xfffdffff;
+      desc->layer_flags &= 0xffff7fff;
+    }
+    if ((desc->flags & 0x20) != 0) {
+      desc->flags &= ~3;
+      desc->layer_flags &= ~3;
+    }
+    if ((desc->flags & 0x20000) != 0 || (desc->layer_flags & 0x8000) != 0) {
+      desc->flags &= ~8;
+      desc->layer_flags &= ~8;
+    }
+    if ((desc->flags & 3) != 0) {
+      desc->flags &= 0xbfffffef;
+      desc->layer_flags &= 0xfdffffef;
+    }
+    if ((desc->flags & 2) != 0) {
+      desc->flags = (desc->flags & ~2) | 1;
+      desc->layer_flags = (desc->layer_flags & ~2) | 1;
+    }
+    if ((desc->flags & 0x60) == 0x60) {
+      desc->flags &= ~1;
+      desc->layer_flags &= ~1;
+    }
+    if ((desc->flags & 0x80) != 0) {
+      desc->flags &= ~1;
+      desc->layer_flags &= ~1;
+    }
+    if ((desc->flags & 0x25) == 0x25) {
+      desc->flags &= ~1;
+      desc->layer_flags &= ~1;
+    }
+    if ((desc->flags & 1) != 0 && desc->lightmap_tid1 != 0) {
+      desc->flags &= ~1;
+      desc->layer_flags &= ~1;
+    }
+    desc->flags &= 0xffff9bff;
+    desc->layer_flags &= 0xffff9bff;
+    if ((desc->layer_flags & 8) != 0 && (desc->layer_flags & 0x80000) != 0) {
+      desc->layer_flags &= ~3;
+    }
+    desc->flags &= 0xfdffffef;
+    desc->layer_flags &= 0xffefffef;
+    if ((desc->flags & 0x49) == 0x49) {
+      desc->flags &= ~1;
+      desc->layer_flags &= ~1;
+    }
+    if ((desc->flags & 0x100) != 0 && (desc->flags & 8) != 0) {
+      desc->flags &= ~8;
+      desc->layer_flags &= ~8;
+    }
+    if ((desc->flags & 0x80201000) == 0x80201000) {
+      desc->flags &= ~9;
+      desc->layer_flags &= ~9;
+    }
+    desc->flags &= 0xfff7ffff;
+    desc->layer_flags &= 0xe7feffff;
+    desc->layer_flags2 &= 0xffffffe7;
+    if ((desc->layer_flags2 & 0x1000) != 0) {
+      desc->layer_flags &= ~0x20;
+    }
+    if (desc->count1b4 > 0 || (desc->bit1b4 > 0) > 0) {
+      desc->flags &= ~8;
+      desc->layer_flags &= ~8;
+    }
+    break;
+  case 1: {
+    bool layer = (desc->layer_flags & 0x400) != 0;
+    if ((desc->layer_flags & 0x20000200) == 0) {
+      desc->flags &= ~0x400;
+      desc->layer_flags &= ~0x400;
+    }
+    if (layer && (desc->layer_flags & 0x400) == 0 &&
+        (material->attribs & 0x700000) != 0x100000) {
+      material->attribs &= 0x807fffff;
+    }
+    if ((desc->flags & 0x4000) != 0) {
+      desc->shininess = (f32)(desc->shininess * (f64)0.4f);
+    }
+    desc->layer_flags &= 0xffff9ffc;
+    desc->flags &= 0xffff9ffc;
+    if ((desc->flags & 0x10000) == 0) {
+      if ((desc->flags & 0x20) != 0) {
+        desc->flags &= ~8;
+        desc->layer_flags &= ~8;
+      }
+    } else {
+      desc->flags &= ~0x20;
+      desc->layer_flags &= ~0x20;
+    }
+    if ((desc->flags & 3) != 0) {
+      desc->flags &= ~8;
+      desc->layer_flags &= ~8;
+    }
+    desc->flags &= 0xf916fffb;
+    desc->layer_flags &= 0x27c8fffb;
+    if ((desc->layer_flags & 0x4000000) != 0) {
+      desc->flags &= ~0x28;
+      desc->layer_flags &= ~0x28;
+    }
+    break;
+  }
+  }
+  if (*((char *)gen + 0xc6c) != 0) {
+    desc->flags &= 0xfffffbd7;
+    desc->layer_flags &= 0xfffffbd7;
+  }
+}
 
 // STUB: LEGOBATMAN 0x00694f70
 bool Unk694f70Mgr::Build(ShaderMtlDescFilter *filter, bool c,
@@ -293,8 +596,9 @@ bool Unk694f70Mgr::Build(ShaderMtlDescFilter *filter, bool c,
   u32 *ps = b1;
   u32 *vs = b0;
   gen->buildShaderCode(filter, (StringBuffer *)vs, (StringBuffer *)ps);
-  Create_Bink_shaders(slot, &key2, key, vs[0], b0[1], ps[0], b1[1],
-                      *(i32 *)((char *)gen + 0xc70));
+  PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)slot, &key2, key,
+                           (const char *)vs[0], b0[1], (const char *)ps[0],
+                           b1[1], *(i32 *)((char *)gen + 0xc70));
   struct Bits {
     u32 b0 : 1;
     u32 b1 : 1;

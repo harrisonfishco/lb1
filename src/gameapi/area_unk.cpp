@@ -335,7 +335,15 @@ i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 extern i32 MAXPARTS;
 
 struct Part8380 {
-  char pad0[0x148];
+  char pad0[0x30];
+  nuvec_s position; // 0x30
+  char pad3c[0x80 - 0x3c];
+  nuvec_s velocity; // 0x80
+  char pad8c[0xd4 - 0x8c];
+  void *owner; // 0xd4
+  char padd8[0x10c - 0xd8];
+  u32 flags10c; // 0x10c
+  char pad110[0x148 - 0x110];
   u8 flags148;
   char pad149[7];
   char special150[0x250 - 0x150];
@@ -366,6 +374,54 @@ i32 FUN_005f7d00(PART_s *part) {
     }
   }
   return result;
+}
+
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center,
+                        f32 radius_squared, f32 *distance_squared);
+
+// FUNCTION: LEGOBATMAN 0x005f7d90
+Part8380 *FUN_005f7d90(void *owner, nuvec_s *position, f32 radius, u32 flags,
+                       f32 range) {
+  f32 radius_squared = radius * radius;
+  Part8380 *nearest = 0;
+  Part8380 *part = Part;
+  f32 nearest_distance = range > 0.0f ? range : 100.0f;
+  f32 distance;
+  i32 i;
+  for (i = 0; i < MAXPARTS; ++i, ++part) {
+    if ((part->flags148 & 1) == 0 || part->owner == owner ||
+        (part->flags10c & flags) != flags) {
+      continue;
+    }
+    if (range > 0.0f) {
+      distance = NuVecDistSqr(&part->position, position, 0);
+      if (distance < nearest_distance) {
+        nearest_distance = distance;
+        nearest = part;
+      }
+    } else {
+      f32 speed = NuVecMag(&part->velocity);
+      if (speed != 0.0f) {
+        nuvec_s direction;
+        f32 reciprocal = 1.0f / speed;
+        f32 half_speed;
+        f32 limit;
+        NuVecScale(&direction, &part->velocity, reciprocal);
+        half_speed = speed * 0.5;
+        distance = NuVecDistSqr(&part->position, position, 0);
+        limit = half_speed * half_speed;
+        if (distance < limit &&
+            LineIntersectSphere(&part->position, &direction, position,
+                                radius_squared, 0)) {
+          nearest_distance = distance;
+          nearest = part;
+        }
+      }
+    }
+  }
+  return nearest;
 }
 
 extern nuvec_s g_unk0095fd20;
@@ -400,6 +456,106 @@ void FUN_005f7f40(nuvec_s *out, nuvec_s *normal, f32 scale) {
     out->z = qrand() * (1.0f / 65535.0f) * 2.0f - 1.0f;
     NuVecScale(out, out, AreaPickupScale);
   }
+}
+
+struct BoltTypeKw_s;
+struct BTWorld_s;
+BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
+float NuVecDot(nuvec_s *a, nuvec_s *b);
+float NuVecNorm(nuvec_s *out, nuvec_s *v);
+i32 NuAtan2D(f32 dx, f32 dy);
+extern nuvec_s v001;
+extern WORLDINFO_s *g_unk00960894;
+
+struct BoltTypeTargetView {
+  u8 pad0[0x58];
+  u64 flags58; // 0x58
+  u8 pad60[4];
+  f32 near_dist;  // 0x64
+  f32 mid_dist;   // 0x68
+  u16 near_angle; // 0x6c
+  u16 mid_angle;  // 0x6e
+  u16 far_angle;  // 0x70
+};
+
+struct TargeterView {
+  u8 pad0[0x1150];
+  Part8380 *collision_target; // 0x1150
+};
+
+// FUNCTION: LEGOBATMAN 0x005f80c0
+Part8380 *FUN_005f80c0(TargeterView *object, nuvec_s *position,
+                       nuvec_s *direction, f32 radius, f32 range_squared,
+                       i32 directional, i32 bolt_id) {
+  Part8380 *previous = 0;
+  nuvec_s aim = *direction;
+  nuvec_s delta;
+  nuvec_s minimum;
+  nuvec_s maximum;
+  BoltTypeTargetView *bolt = (BoltTypeTargetView *)BoltType_FindByID(
+      bolt_id, (BTWorld_s *)g_unk00960894);
+  Part8380 *part = Part;
+  Part8380 *best = 0;
+  f32 nearest_distance = range_squared;
+  f32 distance;
+  f32 dot;
+  u16 angle;
+  i32 i;
+  minimum.x = position->x - radius;
+  minimum.z = position->z - radius;
+  maximum.x = position->x + radius;
+  maximum.z = position->z + radius;
+  if (directional != 0) {
+    aim = *direction;
+    if ((bolt->flags58 & 0x20000) != 0) {
+      aim.y = 0.0f;
+      NuVecNorm(&aim, &aim);
+    }
+  }
+  for (i = 0; i < MAXPARTS; ++i, ++part) {
+    if ((part->flags148 & 1) == 0 ||
+        ((part->flags10c & 0x8000000) == 0 && (part->flags10c & 0xa) != 0xa)) {
+      continue;
+    }
+    if (part->position.x < minimum.x || part->position.x > maximum.x ||
+        part->position.z < minimum.z || part->position.z > maximum.z) {
+      continue;
+    }
+    distance = NuVecDistSqr(&part->position, position, &delta);
+    if (!(distance < range_squared)) {
+      continue;
+    }
+    if (directional == 0) {
+      NuVecRotateY(&aim, &v001,
+                   NuAtan2D(part->position.x - position->x,
+                            part->position.z - position->z));
+    }
+    if ((bolt->flags58 & 0x20000) != 0) {
+      delta.y = 0.0f;
+    }
+    NuVecNorm(&delta, &delta);
+    dot = NuVecDot(&delta, &aim);
+    if (distance < bolt->near_dist && directional != 0) {
+      angle = bolt->near_angle;
+    } else if (bolt->mid_dist > distance) {
+      angle = bolt->mid_angle;
+    } else {
+      angle = bolt->far_angle;
+    }
+    if (!(dot > NuCosApprox(angle)) || !(distance < nearest_distance)) {
+      continue;
+    }
+    if (part == object->collision_target) {
+      previous = part;
+    } else {
+      nearest_distance = distance;
+      best = part;
+    }
+  }
+  if (best == 0 && previous != 0) {
+    best = previous;
+  }
+  return best;
 }
 
 // FUNCTION: LEGOBATMAN 0x005f8380

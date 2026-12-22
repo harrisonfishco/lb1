@@ -100,6 +100,8 @@ typedef struct GIZOBSTACLE_s {
       u32 b18 : 1; // bit 18
       u32 b19 : 1; // bit 19
       u32 b20 : 1; // bit 20
+      u32 b21 : 1;
+      u32 b22 : 1; // bit 22
     };
   };
 } GIZOBSTACLE;
@@ -524,9 +526,56 @@ f32 GameAnimSet_GetCurrentFrame(GAMEANIMOBJ *set);
 f32 GameAnimSet_GetMinFrameUnk00604cb0(GAMEANIMOBJ *set);
 f32 GameAnimSet_GetMaxFrameUnk00604cc0(GAMEANIMOBJ *set);
 void FUN_006048f0(GAMEANIMOBJ *set, f32 frame, f32 a, f32 b);
-// Register-convention helpers (todo): ecx = position / player, edx = obstacle.
-i32 __fastcall FUN_005b7840(void *pos);
-i32 __fastcall FUN_005b7900(char *player, GIZOBSTACLE *obstacle);
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+
+// FUNCTION: LEGOBATMAN 0x005b7840
+static i32 FUN_005b7840(GIZOBSTACLE *obstacle, nuvec_s *position) {
+  nuvec_s local;
+  if (obstacle->bc5 != 5 && obstacle->bc5 != 6)
+    return 1;
+  NuVecSub(&local, position, &obstacle->position2);
+  NuVecRotateY(&local, &local, -(u16)obstacle->sb8);
+  if (local.x > obstacle->v84.x)
+    return 0;
+  if (local.x < -obstacle->v84.x)
+    return 0;
+  if (local.y > obstacle->v84.y)
+    return 0;
+  if (local.y < 0.0f)
+    return 0;
+  if (local.z > obstacle->v84.z)
+    return 0;
+  if (local.z < -obstacle->v84.z)
+    return 0;
+  return 1;
+}
+
+// STUB: LEGOBATMAN 0x005b7900
+static i32 FUN_005b7900(GIZOBSTACLE *obstacle, char *object) {
+  if ((i8)obstacle->bc6 >= 0) {
+    if ((*(u8 *)(object + 0x24d) == 0 &&
+         !(*(u32 *)(object + 0x1414) & 0x80000000)) ||
+        *(u8 *)(object + 0x251) != obstacle->bc6)
+      return 0;
+    if (!obstacle->b22)
+      return 1;
+  }
+  if (!(obstacle->flags90 & 0x10) && !obstacle->b22)
+    return 1;
+  if (*(u8 *)(object + 0x24d) == 0 && !(*(u32 *)(object + 0x1414) & 0x80000000))
+    return 0;
+  i16 id = *(i16 *)(object + 0x24a);
+  if (id >= 0 && obstacle->parts != NULL && (obstacle->flags & 0x8000)) {
+    for (char *node = (char *)obstacle->parts->object_data; node != NULL;
+         node = *(char **)node) {
+      u8 *data = *(u8 **)(node + 0x24);
+      if (*(u16 *)(data + 2) == (u16)id)
+        return (*data & 4) ? -1 : 1;
+    }
+  }
+  return 0;
+}
 
 // STUB: LEGOBATMAN 0x005b79c0
 void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
@@ -560,7 +609,7 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
           !(fl & 0x400000)) {
         void *cp = (char *)g_unk0095f624 + 0x11c;
         f32 dist = NuVecDistSqr(&obstacle->position2, (nuvec_s *)cp, 0);
-        if (dist < best && FUN_005b7840(cp)) {
+        if (dist < best && FUN_005b7840(obstacle, (nuvec_s *)cp)) {
           best = dist;
           winner = cp;
         }
@@ -573,7 +622,8 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
           }
           f32 dist = NuVecDistSqr(&obstacle->position2,
                                   GizObstacle_Triggers[i].pos, 0);
-          if (dist < best && FUN_005b7840(GizObstacle_Triggers[i].pos)) {
+          if (dist < best &&
+              FUN_005b7840(obstacle, GizObstacle_Triggers[i].pos)) {
             best = dist;
             winner = GizObstacle_Triggers[i].pos;
           }
@@ -646,10 +696,10 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
         if (!(dist < obstacle->f58 * obstacle->f58)) {
           continue;
         }
-        if (!FUN_005b7840(pos)) {
+        if (!FUN_005b7840(obstacle, (nuvec_s *)pos)) {
           continue;
         }
-        i32 n = FUN_005b7900(o, obstacle);
+        i32 n = FUN_005b7900(obstacle, o);
         if (!n) {
           continue;
         }
@@ -676,7 +726,8 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
         if (!(dist < obstacle->f58 * obstacle->f58)) {
           continue;
         }
-        if (!FUN_005b7840(pos) || !FUN_005b7900(o, obstacle)) {
+        if (!FUN_005b7840(obstacle, (nuvec_s *)pos) ||
+            !FUN_005b7900(obstacle, o)) {
           continue;
         }
         if (g_unk00ab06dc && g_unk00ab06dc(obstacle, o, 0)) {

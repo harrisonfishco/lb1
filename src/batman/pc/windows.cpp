@@ -346,3 +346,120 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lp) {
     return 0;
   }
 }
+
+struct HINSTANCE__;
+struct HWND__;
+struct PC_WNDCLASSEXA {
+  u32 cbSize;
+  u32 style;
+  i32(__stdcall *lpfnWndProc)(void *hwnd, u32 msg, u32 wparam, u32 lparam);
+  i32 cbClsExtra;
+  i32 cbWndExtra;
+  HINSTANCE__ *hInstance;
+  void *hIcon;
+  void *hCursor;
+  void *hbrBackground;
+  const char *lpszMenuName;
+  const char *lpszClassName;
+  void *hIconSm;
+};
+struct PC_MSG {
+  u32 data[7];
+};
+struct PC_RECT {
+  i32 left;
+  i32 top;
+  i32 right;
+  i32 bottom;
+};
+__declspec(dllimport) void *__stdcall LoadIconA(HINSTANCE__ *instance,
+                                                const char *name);
+__declspec(dllimport) void *__stdcall LoadCursorA(HINSTANCE__ *instance,
+                                                  const char *name);
+__declspec(dllimport) u16 __stdcall
+RegisterClassExA(const PC_WNDCLASSEXA *window_class);
+__declspec(dllimport) i32 __stdcall MessageBoxA(HWND__ *hwnd, const char *text,
+                                                const char *caption, u32 type);
+__declspec(dllimport) i32 __stdcall AdjustWindowRect(PC_RECT *rect, u32 style,
+                                                     i32 menu);
+__declspec(dllimport) HWND__ *__stdcall
+CreateWindowExA(u32 ex_style, const char *class_name, const char *window_name,
+                u32 style, i32 x, i32 y, i32 width, i32 height, HWND__ *parent,
+                void *menu, HINSTANCE__ *instance, void *param);
+__declspec(dllimport) i32 __stdcall ShowWindow(HWND__ *hwnd, i32 show);
+__declspec(dllimport) i32 __stdcall UpdateWindow(HWND__ *hwnd);
+__declspec(dllimport) i32 __stdcall SendMessageA(HWND__ *hwnd, u32 msg,
+                                                 u32 wparam, void *lparam);
+extern "C" void *memset(void *dst, int value, unsigned int size);
+i32 NuPCCreateWindowFromHWnd(HWND__ *hwnd, i32 show);
+// GLOBAL: LEGOBATMAN 0x009d1154
+extern PC_WNDCLASSEXA g_pcWindowClass;
+// GLOBAL: LEGOBATMAN 0x009d1184
+extern PC_MSG g_pcWindowMessage;
+// GLOBAL: LEGOBATMAN 0x009d0a30
+extern i32 g_unk009d0a30;
+// GLOBAL: LEGOBATMAN 0x009d0ed8
+extern i32 g_unk009d0ed8;
+// GLOBAL: LEGOBATMAN 0x009d0edc
+extern i32 g_unk009d0edc;
+// GLOBAL: LEGOBATMAN 0x0094c05c
+extern i32 g_unk0094c05c;
+// GLOBAL: LEGOBATMAN 0x0094c060
+extern i32 g_unk0094c060;
+// GLOBAL: LEGOBATMAN 0x0094d3a4
+extern i32 g_unk0094d3a4;
+
+// from saga-pc nu2api/pc_window.cpp (CreateGameWindow)
+// FUNCTION: LEGOBATMAN 0x00528460
+i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource) {
+  void *icon = LoadIconA(instance, (const char *)(u32)(u16)icon_resource);
+  memset(&g_pcWindowMessage, 0, sizeof(g_pcWindowMessage));
+  g_pcWindowClass.cbSize = sizeof(g_pcWindowClass);
+  g_pcWindowClass.style = 3;
+  g_pcWindowClass.lpfnWndProc = FUN_00528060;
+  g_pcWindowClass.cbClsExtra = 0;
+  g_pcWindowClass.cbWndExtra = 0;
+  g_pcWindowClass.hInstance = instance;
+  g_pcWindowClass.hIcon = icon;
+  g_pcWindowClass.hIconSm = icon;
+  g_pcWindowClass.hCursor = LoadCursorA(0, (const char *)0x7f00);
+  g_pcWindowClass.hbrBackground = (void *)6;
+  g_pcWindowClass.lpszMenuName = 0;
+  g_pcWindowClass.lpszClassName = "TTalesWindow";
+  if (!RegisterClassExA(&g_pcWindowClass)) {
+    MessageBoxA(0, "Window Registration Failed!", "Error!", 0x30);
+    return 0;
+  }
+  u32 style = g_unk009d0a30 == 1 ? 0xcf0000 : 0x90000000;
+  PC_RECT rect;
+  rect.left = g_unk0094c05c;
+  rect.top = g_unk0094c060;
+  i32 width = g_unk0094c054;
+  i32 height = g_unk0094c058;
+  if (rect.left < 0) {
+    rect.left = (u32)(g_unk009d0ed8 - width) >> 1;
+  }
+  if (rect.top < 0) {
+    rect.top = (u32)(g_unk009d0edc - height) >> 1;
+  }
+  rect.right = rect.left + width;
+  rect.bottom = rect.top + height;
+  AdjustWindowRect(&rect, style, 0);
+  rect.right -= rect.left;
+  rect.bottom -= rect.top;
+  HWND__ *window = CreateWindowExA(
+      0, "TTalesWindow", (const char *)g_unk0094d3a4, style, rect.left,
+      rect.top, rect.right, rect.bottom, 0, 0, instance, 0);
+  if (!window) {
+    MessageBoxA(window, "Window Creation Failed!", "Error!", 0x30);
+    return 0;
+  }
+  i32 result = NuPCCreateWindowFromHWnd(window, show);
+  if (result == 1) {
+    ShowWindow(window, show);
+    UpdateWindow(window);
+  }
+  SendMessageA(window, 0x80, 1, icon);
+  SendMessageA(window, 0x80, 0, icon);
+  return result;
+}

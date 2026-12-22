@@ -25,12 +25,50 @@ public:
     u32 flags13c;
     u8 pad140[0x74];
     u8 flags1b4;
+    u8 pad1b5[3];
+    u32 flags1b8;
   };
   Desc *desc;
   u32 pad4;
   i32 count;
   u32 padc;
   u8 filtered;
+  u8 pad11[5];
+  u8 flag16;
+
+  // Force-inlined copies of the layer tests GetVertexFlags expands.
+  __forceinline bool LayerPresent(i32 layer) {
+    switch (layer) {
+    case 0:
+      return true;
+    case 1:
+      return (desc->flags1b8 & 0x40) && ((u8 *)desc)[0x44] != 0xff;
+    case 2:
+      return (desc->flags1b8 & 0x80) && ((u8 *)desc)[0x45] != 0xff;
+    case 3:
+      return (desc->flags1b8 & 0x100) && ((u8 *)desc)[0x46] != 0xff;
+    default:
+      return false;
+    }
+  }
+  __forceinline bool LayerUsed(i32 layer) {
+    if (layer != 0 && count <= 1)
+      return false;
+    if (filtered)
+      return LayerPresent(layer) && layer == 0 && (desc->flags1b4 & 1);
+    return LayerPresent(layer);
+  }
+  __forceinline bool EnoughLayers(i32 layer) {
+    if (filtered && (desc->flags1b4 & 0xf) == 0)
+      return false;
+    return LayerUsed(layer) && (i32)((desc->flags13c >> 9) & 3) >= layer;
+  }
+  __forceinline bool LayerVertexFlag8(i32 layer) {
+    if ((filtered && (desc->flags1b4 & 0xf) == 0) || layer != 0)
+      return false;
+    return (desc->flags13c >> 8) & 1 ? true : false;
+  }
+  u32 GetVertexFlags();
 
   bool UnfilteredHasLayer(i32 layer);
   __declspec(noinline) bool HasLayer(i32 layer);
@@ -56,6 +94,36 @@ i32 PC_SHADER_MATERIAL_FILTER::HasEnoughLayers(i32 layer) {
     return 1;
   }
   return 0;
+}
+
+// STUB: LEGOBATMAN 0x006936b0
+u32 PC_SHADER_MATERIAL_FILTER::GetVertexFlags() {
+  u32 v = desc->flags13c;
+  u32 result = 0;
+  if ((u8)(v >> 18) & 1)
+    result = 1;
+  u32 colour0 = (v >> 16) & 1;
+  if ((colour0 || (v & 0x20000)) && !(v & 0x400000))
+    result |= 2;
+  if (EnoughLayers(1))
+    result |= 4;
+  if (EnoughLayers(2))
+    result |= 8;
+  if (EnoughLayers(3))
+    result |= 0x10;
+  if ((colour0 || (v & 0x20000)) && (v & 0x400000))
+    result |= 0x40;
+  if ((u8)(v >> 19) & 1)
+    result |= 0x80;
+  if ((u8)(v >> 24) & 1)
+    result |= 0x100;
+  if ((u8)(v >> 25) & 1)
+    result |= 0x400;
+  if (!filtered && !flag16 && (u8)(desc->flags1b8 >> 31))
+    result |= 0x800;
+  if (LayerVertexFlag8(0))
+    result |= 0x1000;
+  return result;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

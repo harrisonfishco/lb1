@@ -401,3 +401,108 @@ void FUN_006595f0(TRAFFICANIMSYS_s *sys) {
     }
   }
 }
+
+struct TrafficGScene {
+  u8 pad0[0x74];
+  i32 num_rooms; // 0x74
+};
+struct TrafficRoomWorld {
+  u8 pad0[0x140];
+  TrafficGScene *current_gscn; // 0x140
+  u8 pad144[0x2ad8 - 0x144];
+  u8 *rooms_visible; // 0x2ad8
+};
+struct TrafficDrawAnim {
+  nuhspecial_s special; // 0x00
+  u8 padc[0x20 - 0xc];
+  f32 room_frame_interval; // 0x20
+  f32 y_offset;            // 0x24
+  u8 pad28[0x38 - 0x28];
+  u8 rooms[0x101]; // 0x38
+  u8 disabled;     // 0x139
+};
+struct TrafficDrawLink {
+  i32 f0;
+  i32 f4;
+  TrafficDrawAnim *anim;
+  f32 frame;
+  i8 vehicle_index;
+};
+struct numtx_s;
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+struct WORLDINFO_s;
+extern WORLDINFO_s *g_unk00960894;
+extern f64 g_unk00851088;
+// GLOBAL: LEGOBATMAN 0x009674d4
+extern i32 g_unk009674d4;
+
+// FUNCTION: LEGOBATMAN 0x00659770
+void FUN_00659770(TRAFFICANIMSYS_s *sys) {
+  i32 room;
+  TMtx matrix;
+  if (sys == NULL) {
+    return;
+  }
+
+  if (g_unk009674d4 != 0) {
+    TrafficDrawLink *instance;
+    u32 visible_rooms = 0;
+    for (room = 0;
+         room < ((TrafficRoomWorld *)g_unk00960894)->current_gscn->num_rooms &&
+         room < 32;
+         ++room) {
+      if (((TrafficRoomWorld *)g_unk00960894)->rooms_visible[room] != 0) {
+        visible_rooms |= 1U << room;
+      }
+    }
+
+    NULISTHDR *active = (NULISTHDR *)((char *)sys + 0x77d8);
+    instance = (TrafficDrawLink *)NuListGetHead(active);
+    while (instance != NULL) {
+      i32 frame_index = (i32)((instance->frame - g_unk00851088) /
+                              instance->anim->room_frame_interval);
+      if (frame_index < 256) {
+        u32 animation_rooms;
+        u8 r = instance->anim->rooms[frame_index];
+        if (r == 0xff) {
+          animation_rooms = 0xffffffff;
+        } else {
+          animation_rooms = 1U << r;
+        }
+        r = instance->anim->rooms[frame_index + 1];
+        if (r == 0xff) {
+          animation_rooms = 0xffffffff;
+        } else {
+          animation_rooms |= 1U << r;
+        }
+
+        if (animation_rooms == 0xffffffff ||
+            (visible_rooms & animation_rooms) != 0) {
+          EvalAnim(&instance->anim->special, instance->frame, &matrix, 1);
+          matrix.m[3][1] += instance->anim->y_offset;
+          NuSpecialDrawAt((nuhspecial_s *)((char *)sys + 0x5000) +
+                              instance->vehicle_index,
+                          (numtx_s *)&matrix);
+        }
+      }
+
+      instance =
+          (TrafficDrawLink *)NuListGetNext(active, (TrafficLink *)instance);
+    }
+  } else {
+    NULISTHDR *active = (NULISTHDR *)((char *)sys + 0x77d8);
+    TrafficDrawLink *instance = (TrafficDrawLink *)NuListGetHead(active);
+    while (instance != NULL) {
+      TrafficDrawAnim *animation = instance->anim;
+      if (animation->disabled == 0) {
+        EvalAnim(&animation->special, instance->frame, &matrix, 1);
+        matrix.m[3][1] += instance->anim->y_offset;
+        NuSpecialDrawAt((nuhspecial_s *)((char *)sys + 0x5000) +
+                            instance->vehicle_index,
+                        (numtx_s *)&matrix);
+      }
+      instance =
+          (TrafficDrawLink *)NuListGetNext(active, (TrafficLink *)instance);
+    }
+  }
+}

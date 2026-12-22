@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x0063feb0
 static f32 NuSinApprox(i32 angle);
@@ -37,11 +38,13 @@ struct CollectEntry_s {
   char pad2[0x1c - 2];
 };
 struct GCDataView_s {
-  char pad0[0x1c8];
+  char pad0[0x13c];
+  u32 f13c;
+  char pad140[0x1c8 - 0x140];
   i16 s1c8;
   char pad1ca[0x240 - 0x1ca];
 };
-extern CollectEntry_s *g_unk00ad0bf4;
+static CollectEntry_s *g_unk00ad0bf4;
 extern GCDataView_s *GCDataList;
 
 // FUNCTION: LEGOBATMAN 0x0063ff70
@@ -197,7 +200,7 @@ struct Unk640420View {
   u8 b16;               // 0x16
 };
 
-// STUB: LEGOBATMAN 0x00640420
+// FUNCTION: LEGOBATMAN 0x00640420
 void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f) {
   i32 i;
   i32 n;
@@ -213,6 +216,103 @@ void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f) {
   for (i = 0; i < c->count_y; i++) {
     GCDataList[c->list[i].id].s1c8 = (u16)i;
   }
+}
+
+struct APICHARDATA_s {
+  u8 pad0[4];
+  u32 model_flags; // 0x04
+  u8 pad8[0x48 - 8];
+};
+struct APICHARSYS_s {
+  u8 pad0[0x20];
+  APICHARDATA_s *char_data; // 0x20
+};
+struct CDATA48_s {
+  u8 pad0[4];
+  u32 model_flags; // 0x04
+  u8 pad8[0x48 - 8];
+};
+extern APICHARSYS_s *apicharsys;
+extern CDATA48_s *CDataList;
+extern i32 CHARCOUNT;
+
+struct UnkCollection4f7920 {
+  COLLECTID *list; // 0x00
+  u16 columns;     // 0x04
+  u16 count;       // 0x06
+  void *title;     // 0x08
+  char *name;      // 0x0c
+  f32 scale;       // 0x10
+  u16 unlisted;    // 0x14
+  u8 flags;        // 0x16
+};
+
+// FUNCTION: LEGOBATMAN 0x006404a0
+void FUN_006404a0(char *name, void *title, UnkCollection4f7920 *collection,
+                  i32 model_mask, i32 excluded_mask, i32 game_mask,
+                  i32 require_buyable, i32 columns, VARIPTR *buffer,
+                  VARIPTR *buffer_end, i32 use_all, f32 scale,
+                  i32 (*check)(i32)) {
+  collection->list = (COLLECTID *)((buffer->addr + 3) & ~3u);
+  collection->columns = (u16)columns;
+  if (collection->columns < 1) {
+    collection->columns = 1;
+  }
+  collection->count = 0;
+  collection->unlisted = 0;
+  collection->name = name;
+  collection->title = title;
+  collection->scale = scale;
+  collection->flags &= ~1;
+  if (use_all == 0) {
+    for (i32 i = 0; i < g_unk00ad0bf0; i++) {
+      i32 id = ((COLLECTID *)g_unk00ad0bf4)[i].id;
+      if (excluded_mask != 0 &&
+          (apicharsys->char_data[id].model_flags & excluded_mask) != 0) {
+        continue;
+      }
+      if (require_buyable != 0 &&
+          (((COLLECTID *)g_unk00ad0bf4)[i].can_buy & 2) == 0) {
+        continue;
+      }
+      if (game_mask != 0 && (GCDataList[id].f13c & game_mask) != game_mask) {
+        continue;
+      }
+      if (check != 0 && check(id) == 0) {
+        continue;
+      }
+      if (model_mask != 0 &&
+          (CDataList[id].model_flags & model_mask) != model_mask) {
+        continue;
+      }
+      collection->list[collection->count] = ((COLLECTID *)g_unk00ad0bf4)[i];
+      if ((collection->list[collection->count].can_buy & 1) == 0) {
+        collection->unlisted++;
+      }
+      collection->count++;
+    }
+  } else {
+    for (i32 i = 0; i < CHARCOUNT; i++) {
+      if (excluded_mask != 0 &&
+          (apicharsys->char_data[i].model_flags & excluded_mask) != 0) {
+        continue;
+      }
+      if (game_mask != 0 && (GCDataList[i].f13c & game_mask) != game_mask) {
+        continue;
+      }
+      if (model_mask != 0 &&
+          (CDataList[i].model_flags & model_mask) != model_mask) {
+        continue;
+      }
+      memset(&collection->list[collection->count], 0, sizeof(COLLECTID));
+      collection->list[collection->count].id = (i16)i;
+      if ((collection->list[collection->count].can_buy & 1) == 0) {
+        collection->unlisted++;
+      }
+      collection->count++;
+    }
+  }
+  buffer->void_ptr = collection->list + collection->count;
 }
 
 // from saga-pc legoapi/collection.cpp

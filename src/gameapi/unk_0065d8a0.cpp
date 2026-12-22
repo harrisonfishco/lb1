@@ -152,6 +152,217 @@ void FUN_0065dc50(Unk65dc50Box *b) {
   }
 }
 
+typedef struct antinodesys_s {
+  u8 unknown_00[4];        // 0x00
+  struct antinode_s *used; // 0x04
+  struct antinode_s *free; // 0x08
+  void *world;             // 0x0c
+  u8 unknown_10[4];
+  i32 count; // 0x14
+} ANTINODESYS;
+
+// TCS layout, from saga-pc legoapi/gameantinode.cpp
+typedef struct antinode_s { // size 0x40
+  NUVEC position;           // 0x00
+  f32 radius;               // 0x0c
+  f32 min_y;                // 0x10
+  f32 max_y;                // 0x14
+  f32 extent_x;             // 0x18
+  f32 extent_z;             // 0x1c
+  f32 remaining_time;       // 0x20
+  u32 user_data[3];         // 0x24
+  u16 angle;                // 0x30
+  u8 shape;                 // 0x32
+  u8 grid_min_x;            // 0x33
+  u8 grid_min_z;            // 0x34
+  u8 grid_max_x;            // 0x35
+  u8 grid_max_z;            // 0x36
+  u8 reserved_37;           // 0x37
+  struct antinode_s *next;  // 0x38
+  u8 unknown_3c[4];         // 0x3c
+} ANTINODE;
+
+void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node);
+
+struct AntWorld {
+  char pad0[0x14c];
+  NUVEC level_min; // 0x14c
+  NUVEC level_max; // 0x158
+};
+
+// from saga-pc legoapi/gameantinode.cpp
+// FUNCTION: LEGOBATMAN 0x0065da20
+void GameAntinode_FindGridPosition(void *opaque_world, NUVEC *position,
+                                   f32 radius_x, f32 radius_z, u8 *min_x,
+                                   u8 *min_z, u8 *max_x, u8 *max_z) {
+  AntWorld *world = (AntWorld *)opaque_world;
+  f32 cell_x = (world->level_max.x - world->level_min.x) * (1.0 / 64.0);
+  f32 cell_z = (world->level_max.z - world->level_min.z) * (1.0 / 64.0);
+  f32 offset;
+  if (min_x != NULL) {
+    offset = position->x - radius_x - world->level_min.x;
+    offset = NuFdiv(offset, cell_x);
+    *min_x = (u8)offset;
+    if (*min_x > 63) {
+      *min_x = 63;
+    }
+  }
+  if (max_x != NULL) {
+    offset = position->x + radius_x - world->level_min.x;
+    offset = NuFdiv(offset, cell_x);
+    *max_x = (u8)offset;
+    if (*max_x > 63) {
+      *max_x = 63;
+    }
+  }
+  if (min_z != NULL) {
+    offset = position->z - radius_z - world->level_min.z;
+    offset = NuFdiv(offset, cell_z);
+    *min_z = (u8)offset;
+    if (*min_z > 63) {
+      *min_z = 63;
+    }
+  }
+  if (max_z != NULL) {
+    offset = position->z + radius_z - world->level_min.z;
+    offset = NuFdiv(offset, cell_z);
+    *max_z = (u8)offset;
+    if (*max_z > 63) {
+      *max_z = 63;
+    }
+  }
+}
+
+struct AntObject { // size 0x1648
+  char pad0[0x80];
+  NUVEC collision_position; // 0x80
+  char pad8c[0x1fc - 0x8c];
+  u32 flags; // 0x1fc
+  char pad200[0x257 - 0x200];
+  u8 dead; // 0x257
+  char pad258[0x1530 - 0x258];
+  f32 collision_radius; // 0x1530
+  char pad1534[0x1648 - 0x1534];
+};
+
+struct AntActiveNode {
+  char pad0[0x10];
+  f32 min_y; // 0x10
+  char pad14[4];
+  f32 max_y; // 0x18
+  char pad1c[0x38 - 0x1c];
+  i32 rotation; // 0x38
+  char pad3c[4];
+  f32 base_radius; // 0x40
+  f32 base_height; // 0x44
+  u8 pad48;
+  u8 game_flags; // 0x49
+  u8 type;       // 0x4a
+  char pad4b[5];
+  u32 excluded_character_types[2]; // 0x50
+};
+
+struct AIANTINODE;
+AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *position, f32 radius);
+struct Unk00419830Vec;
+void *GetUnk00936168();
+Unk00419830Vec *GetUnk0093616cPtr();
+
+// GLOBAL: LEGOBATMAN 0x00ab3648
+extern i32 HIGHGAMEOBJECT;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern char *g_unk00ab364c;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00ad1dc8
+extern u64 GameAntinodeGrid[64];
+
+// from saga-pc legoapi/gameantinode.cpp
+// FUNCTION: LEGOBATMAN 0x0065de00
+void GameAntinode_Update(void *opaque_system) {
+  ANTINODESYS *system = (ANTINODESYS *)opaque_system;
+  ANTINODE *node;
+  ANTINODE *next;
+  u8 min_x;
+  u8 min_z;
+  u8 max_x;
+  u8 max_z;
+  i32 i;
+  i32 x;
+  i32 z;
+  i32 found;
+  i32 object_count;
+  AntObject *object;
+  AntActiveNode *active;
+  f32 remaining;
+  if (!system) {
+    return;
+  }
+  memset(GameAntinodeGrid, 0, 64 * sizeof(u64));
+  object_count = HIGHGAMEOBJECT;
+  object = (AntObject *)g_unk00ab364c;
+  for (i = 0; i < object_count; ++i, ++object) {
+    if (!(object->flags & 0x1000) || object->dead) {
+      continue;
+    }
+    GameAntinode_FindGridPosition(
+        system->world, &object->collision_position, object->collision_radius,
+        object->collision_radius, &min_x, &min_z, &max_x, &max_z);
+    for (x = 0; x < max_x - min_x + 1; ++x) {
+      for (z = 0; z < max_z - min_z + 1; ++z) {
+        GameAntinodeGrid[min_x + x] |= (u64)1 << (min_z + z);
+      }
+    }
+  }
+  if (GetUnk00936168() != NULL) {
+    NUVEC *target = (NUVEC *)GetUnk0093616cPtr();
+    GameAntinode_FindGridPosition(system->world, target, .1f, .1f, &min_x,
+                                  &min_z, &max_x, &max_z);
+    for (x = 0; x < max_x - min_x + 1; ++x) {
+      for (z = 0; z < max_z - min_z + 1; ++z) {
+        GameAntinodeGrid[min_x + x] |= (u64)1 << (min_z + z);
+      }
+    }
+  }
+  for (node = system->used; node; node = next) {
+    next = node->next;
+    if (node->remaining_time > 0.0f) {
+      remaining = node->remaining_time - FRAMETIME;
+      node->remaining_time = remaining;
+      if (remaining <= 0.0f) {
+        GameAntinode_UnregisterAntiNode(system, node);
+        continue;
+      }
+    }
+    found = 0;
+    for (x = 0; x < node->grid_max_x - node->grid_min_x + 1 && !found; ++x) {
+      for (z = 0; z < node->grid_max_z - node->grid_min_z + 1 && !found; ++z) {
+        if (GameAntinodeGrid[node->grid_min_x + x] &
+            ((u64)1 << (node->grid_min_z + z))) {
+          found = 1;
+        }
+      }
+    }
+    if (found) {
+      active = (AntActiveNode *)AIAntinodeCreateSingleFrame(&node->position,
+                                                            node->radius);
+      if (active) {
+        active->base_radius = node->extent_x;
+        active->base_height = node->extent_z;
+        active->type = node->shape;
+        active->min_y = node->min_y;
+        active->max_y = node->max_y;
+        active->rotation = node->angle;
+        active->excluded_character_types[0] = node->user_data[1];
+        active->excluded_character_types[1] = node->user_data[2];
+        if (node->reserved_37 & 1) {
+          active->game_flags |= 8;
+        }
+      }
+    }
+  }
+}
+
 // from saga-pc legoapi/gameantinode.cpp
 // FUNCTION: LEGOBATMAN 0x0065e120
 void GameAntiNodeData_Init(void *opaque_data, nuhspecial_s *special) {
@@ -222,36 +433,6 @@ void GameAntiNodeData_Read(void *opaque_data) {
   data->shape = (u8)EdFileReadChar();
   data->mode = (u8)EdFileReadChar();
 }
-
-typedef struct antinodesys_s {
-  u8 unknown_00[4];        // 0x00
-  struct antinode_s *used; // 0x04
-  struct antinode_s *free; // 0x08
-  void *world;             // 0x0c
-  u8 unknown_10[4];
-  i32 count; // 0x14
-} ANTINODESYS;
-
-// TCS layout, from saga-pc legoapi/gameantinode.cpp
-typedef struct antinode_s { // size 0x40
-  NUVEC position;           // 0x00
-  f32 radius;               // 0x0c
-  f32 min_y;                // 0x10
-  f32 max_y;                // 0x14
-  f32 extent_x;             // 0x18
-  f32 extent_z;             // 0x1c
-  f32 remaining_time;       // 0x20
-  u32 user_data[3];         // 0x24
-  u16 angle;                // 0x30
-  u8 shape;                 // 0x32
-  u8 grid_min_x;            // 0x33
-  u8 grid_min_z;            // 0x34
-  u8 grid_max_x;            // 0x35
-  u8 grid_max_z;            // 0x36
-  u8 reserved_37;           // 0x37
-  struct antinode_s *next;  // 0x38
-  u8 unknown_3c[4];         // 0x3c
-} ANTINODE;
 
 // TCS layout, from saga-pc legoapi/gameantinode.cpp
 typedef struct antinode_data_s { // size 0x24

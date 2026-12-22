@@ -99,6 +99,7 @@ struct TagWorld00637c00 {
   char pad0[0x12c];
   TagWorldInner00637c00 *p12c;
 };
+// GLOBAL: LEGOBATMAN 0x00acde98
 extern TagEntry00637c00 g_unk00acde98[8];
 extern i32 g_unk00ace068;
 extern TagWorld00637c00 *WORLD;
@@ -346,6 +347,101 @@ void FUN_00637cf0(void) {
   }
 }
 
+// g_unk00acde98 as the take-over restore pass sees it.
+struct TakeOver00637e50 {
+  GameObject_s *object; // 0x00
+  NUVEC position;       // 0x04
+  i32 heading;          // 0x10
+  char script_name[16]; // 0x14
+  i16 character_id;     // 0x24
+  u8 source_creature;   // 0x26
+  u8 registered_level;  // 0x27
+  u8 current_level;     // 0x28
+  u8 hitpoints;         // 0x29
+  u8 contact_index;     // 0x2a
+  u8 pad2b;
+};
+
+struct nugspline_s;
+struct DynPathInfo;
+struct DynGroup;
+struct PLAYERITEMTYPE_s;
+struct AIPATHINFO;
+GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
+                           char *script_name, DynPathInfo *path_info,
+                           DynGroup *group, i32 set_on_surface,
+                           nugspline_s *spline, NUVEC *spline_offset,
+                           i32 spline_mode, i32 creature_set,
+                           PLAYERITEMTYPE_s *item);
+void KillGameObject(GameObject_s *object, i32 reason, i32 a);
+void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle,
+                     AIPATHINFO *path_info, i32 set_on_surface);
+void InitPlayerAI(char *object);
+void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle,
+                        i32 blend_camera, i32 immediate);
+
+// FUNCTION: LEGOBATMAN 0x00637e50
+void FUN_00637e50(i32 restore_progress) {
+  if (netclient != 0)
+    return;
+  i32 level = WORLD->p12c->b_d8;
+  TakeOver00637e50 *takeover = (TakeOver00637e50 *)g_unk00acde98;
+  for (i32 i = 0; i < g_unk00ace068; ++i) {
+    if (restore_progress != 0 || takeover[i].current_level != level)
+      takeover[i].object = 0;
+    if (takeover[i].contact_index != 0xff)
+      takeover[i].current_level = (u8)level;
+    if (takeover[i].registered_level == level) {
+      if (takeover[i].object == 0) {
+        if (takeover[i].source_creature == 0xff) {
+          if (takeover[i].current_level == level) {
+            takeover[i].object =
+                FUN_00448f80(takeover[i].character_id, &takeover[i].position,
+                             takeover[i].heading, takeover[i].script_name, 0, 0,
+                             1, 0, 0, 0, 0, 0);
+          }
+        } else {
+          GameObject_s *candidate = (GameObject_s *)g_unk00ab364c;
+          for (i32 j = 0; j < g_unk00ab3648; ++j, ++candidate) {
+            if (candidate->b3c8 == takeover[i].source_creature) {
+              takeover[i].object = candidate;
+              break;
+            }
+          }
+        }
+      }
+      if (takeover[i].object != 0 && takeover[i].current_level != level) {
+        KillGameObject(takeover[i].object, 5, 0);
+        takeover[i].object = 0;
+      }
+    } else if (takeover[i].current_level == level && takeover[i].object == 0) {
+      takeover[i].object = FUN_00448f80(
+          takeover[i].character_id, &takeover[i].position, takeover[i].heading,
+          takeover[i].script_name, 0, 0, 1, 0, 0, 0, 0, 0);
+    }
+    if (takeover[i].object != 0) {
+      takeover[i].object->current_hp = takeover[i].hitpoints;
+      GameObject_s *controller;
+      if (!(takeover[i].contact_index != 0xff &&
+            (controller = (GameObject_s *)Player[takeover[i].contact_index]) !=
+                0)) {
+        SnapCreaturePos(takeover[i].object, &takeover[i].position,
+                        takeover[i].heading, 0, 1);
+      } else {
+        takeover[i].object->b257 = 0;
+        takeover[i].object->flags1fc |= 0x1000;
+        takeover[i].object->flags1fc |= 1;
+        takeover[i].object->b3ce = 2;
+        SnapCreaturePos(takeover[i].object, &controller->position,
+                        controller->u246,
+                        (AIPATHINFO *)((char *)controller + 0x3e8), 1);
+        InitPlayerAI((char *)controller);
+        TakeOverGameObject(controller, takeover[i].object, 0, 1);
+      }
+    }
+  }
+}
+
 // from saga-pc legoapi/tagging.cpp
 // FUNCTION: LEGOBATMAN 0x00638080
 void Tag_ResetTransfers(void) {
@@ -415,6 +511,63 @@ void FUN_006380a0(Unk006380a0Src *s, Unk006380a0Player *p) {
         f32 a = s->f17c;
         pt->y = a + (s->f188 - a) * r;
       }
+    }
+  }
+}
+
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *particle_orientation);
+extern f32 FRAMETIME;
+
+static inline void TagGetPoint(char *obj, NUVEC *out, f32 fraction) {
+  out->x = *(f32 *)(obj + 0x80);
+  out->z = *(f32 *)(obj + 0x88);
+  f32 bottom = *(f32 *)(obj + 0x17c);
+  out->y = (*(f32 *)(obj + 0x188) - bottom) * fraction + bottom;
+}
+
+// from saga-pc legoapi/tagging.cpp Tag_UpdateTransfers
+// STUB: LEGOBATMAN 0x006381c0
+void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
+  TAG_TRANSFER *transfer = Tag_Transfer;
+  for (i32 player = 0; player < 2; ++player, ++transfer) {
+    if (Player[player] == 0) {
+      transfer->elapsed = Tag_TransferResetTimer;
+      continue;
+    }
+    if (!(transfer->elapsed < Tag_TransferResetTimer))
+      continue;
+    f32 elapsed = FRAMETIME + transfer->elapsed;
+    transfer->elapsed = elapsed;
+    if (elapsed > Tag_TransferResetTimer) {
+      transfer->elapsed = Tag_TransferResetTimer;
+      continue;
+    }
+    f32 phase = elapsed + elapsed;
+    for (i32 particle = 0; particle < 3; ++particle) {
+      NUVEC from;
+      NUVEC to;
+      TagGetPoint((char *)transfer->source, &from,
+                  transfer->height_fraction[particle]);
+      TagGetPoint(Player[player], &to, transfer->height_fraction[particle]);
+      if (particle == 1) {
+        phase = NuSinApprox((i32)(phase * 16384.0));
+      } else if (particle == 2) {
+        phase = 1.0f - NuSinApprox((i32)(phase * 16384.0 + 16384.0));
+      }
+      to.x = from.x + (to.x - from.x) * phase;
+      to.y = from.y + (to.y - from.y) * phase;
+      f32 target_z = to.z;
+      to.z = from.z + (target_z - from.z) * phase;
+      if (particle == 1) {
+        to.y += NuSinApprox((i32)(phase * 65536.0)) * (f64)0.005f;
+      } else if (particle == 2) {
+        to.y += NuSinApprox(0x4000 - (i32)(phase * -32768.0)) * (f64)0.01f;
+      }
+      AddVariableShotDebrisEffectTimed1(player == 0 ? effect0 : effect1, &to,
+                                        count, FRAMETIME, 0, 0, 0);
+      transfer->previous[particle] = to;
     }
   }
 }

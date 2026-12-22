@@ -6,6 +6,7 @@
 #include "../nucore/nufile.h"
 #include "../nucore/nustring.h"
 #include "../nucore/nuthread.h"
+#include "../nufile/nufpar.h"
 #include "../numath/nufloat.h"
 #include "../numath/nurand.h"
 #include "../numath/nutrig.h"
@@ -522,6 +523,12 @@ static u32 nta_sig_on = 0;
 
 static u32 nta_sig_old = 0;
 
+extern u16 script_mask;
+
+static u16 nta_script_mask = 0;
+
+static i32 nta_iframetime = 0;
+
 // FUNCTION: LEGOBATMAN 0x007121a0
 NuTexAnmProg *NuTexAnimProgReadScript(char *path, VARIPTR *buffer, VARIPTR end,
                                       i32 fps) {
@@ -532,6 +539,148 @@ NuTexAnmProg *NuTexAnimProgReadScript(char *path, VARIPTR *buffer, VARIPTR end,
     NuFileClose(file);
   }
   return program;
+}
+
+__int64 NuFileSize(char *filepath);
+void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
+                    i32 alignment);
+i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
+i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
+                         i32 *size);
+int NuMemFileOpen(void *buf, int buf_size, int mode);
+char *NuStrRChr(char *s, char c);
+NUFPAR *NuFParOpen(int file_handle);
+NUFPAR *NuFParCreate(char *filename);
+int NuFParGetLine(NUFPAR *parser);
+int NuFParGetWord(NUFPAR *parser);
+void NuFParClose(NUFPAR *parser);
+struct NuPadUnk006dd5b0;
+void NuPadUnk006dd5b0(struct NuPadUnk006dd5b0 *p); // NuFParDestroy
+// 0x006fced0: empty, but called with an argument, so a variadic static.
+static void NuDebugUnk006fced0(...) {}
+// GLOBAL: LEGOBATMAN 0x009a6e90
+extern i32 g_nuTexAnimUsePakFile;
+// GLOBAL: LEGOBATMAN 0x029f3f54
+extern i32 g_unk029f3f54;
+
+// FUNCTION: LEGOBATMAN 0x007121e0
+// from saga-pc nu2api/nu3d_includes.cpp (NuTexAnimProgReadCFG)
+i32 NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
+  VARIPTR cursor;
+  if (g_nuTexAnimUsePakFile != 0) {
+    char filename[128];
+    NuStrCpy(filename, path);
+    char *extension = NuStrRChr(filename, '.');
+    if (extension != NULL) {
+      *extension = '\0';
+    }
+    NuStrCat(filename, ".pak");
+    i32 size = (i32)NuFileSize(filename);
+    if (size == -1 || size == 0) {
+      return -1;
+    }
+    VARIPTR list;
+    list.addr = (end.addr - size) & ~15;
+    cursor = list;
+    void *pak = NuFilePakLoad(filename, &cursor, end, 16);
+    if (pak != NULL) {
+      char *name = NuStrRChr(path, '/');
+      if (name == NULL) {
+        name = NuStrRChr(path, '\\');
+      }
+      name = name == NULL ? path : name + 1;
+      NuStrCpy(filename, name);
+      extension = NuStrRChr(filename, '.');
+      if (extension != NULL) {
+        *extension = '\0';
+      }
+      NuStrCat(filename, ".cfg");
+
+      i32 item = NuFilePakGetItem(pak, filename);
+      if (item == 0) {
+        extension = NuStrRChr(filename, '.');
+        if (extension != NULL) {
+          *extension = '\0';
+        }
+        NuStrCat(filename, ".txt");
+        item = NuFilePakGetItem(pak, filename);
+        if (item == 0) {
+          NuErrorUnk006fceb0(filename);
+        }
+      }
+      void *data;
+      NuFilePakGetItemInfo(pak, item, &data, &size);
+      int file = NuMemFileOpen(data, size, 0);
+      if (file != 0) {
+        NUFPAR *parser = NuFParOpen(file);
+        if (parser != NULL) {
+          *--list.char_ptr = '\0';
+          while (NuFParGetLine(parser)) {
+            NuFParGetWord(parser);
+            if (*parser->word_buf == '\0') {
+              NuErrorUnk006fceb0(parser->line_num);
+            }
+            name = NuStrRChr(parser->word_buf, '/');
+            if (name == NULL) {
+              name = NuStrRChr(parser->word_buf, '\\');
+            }
+            name = name == NULL ? parser->word_buf : name + 1;
+            list.char_ptr -= NuStrLen(name) + 1;
+            NuStrCpy(list.char_ptr, name);
+          }
+          NuFParClose(parser);
+        }
+        NuFileClose(file);
+      }
+      for (cursor = list; *cursor.char_ptr != '\0';
+           cursor.char_ptr += NuStrLen(cursor.char_ptr) + 1) {
+        item = NuFilePakGetItem(pak, cursor.char_ptr);
+        if (item != 0) {
+          NuFilePakGetItemInfo(pak, item, &data, &size);
+          file = NuMemFileOpen(data, size, 0);
+          if (file != 0) {
+            if (NuTexAnimProgParseFile(file, buffer, list, 0) == 0) {
+              NuDebugUnk006fced0(cursor.char_ptr);
+            }
+            NuFileClose(file);
+          }
+        } else {
+          NuDebugUnk006fced0(cursor.char_ptr);
+        }
+      }
+      return 0;
+    }
+    if (g_unk029f3f54 != 0) {
+      NuErrorUnk006fceb0(path);
+    } else {
+      NuDebugUnk006fced0(path);
+    }
+    buffer->addr = (buffer->addr + 15) & ~15;
+  }
+
+  VARIPTR list;
+  list.char_ptr = end.char_ptr - 1;
+  NUFPAR *parser = NuFParCreate(path);
+  if (parser != NULL) {
+    *list.char_ptr = '\0';
+    while (NuFParGetLine(parser)) {
+      NuFParGetWord(parser);
+      if (*parser->word_buf == '\0') {
+        NuErrorUnk006fceb0(parser->line_num);
+      }
+      list.char_ptr -= NuStrLen(parser->word_buf) + 1;
+      NuStrCpy(list.char_ptr, parser->word_buf);
+    }
+    NuPadUnk006dd5b0((struct NuPadUnk006dd5b0 *)parser);
+  }
+  for (cursor = list; *cursor.char_ptr != '\0';
+       cursor.char_ptr += NuStrLen(cursor.char_ptr) + 1) {
+    if (NuTexAnimProgReadScript(cursor.char_ptr, buffer, list, 0) == 0) {
+      NuDebugUnk006fced0(cursor.char_ptr);
+    }
+  }
+  buffer->addr = (buffer->addr + 15) & ~15;
+  return 0;
 }
 
 struct TexAnmDataB712620 {
@@ -588,6 +737,214 @@ void TexAnmResetByID_712620(i32 id, TexAnmObj712620 *skip) {
   }
 }
 
+struct NURAND;
+i32 NuRand(NURAND *rand);
+// GLOBAL: LEGOBATMAN 0x029ee874
+extern NURAND g_texanim_rand;
+
+struct Unk007126c0Material {
+  u8 pad00[0x74];
+  u16 tex_id; // 0x74
+  u8 pad76[0xb8 - 0x76];
+  i32 diffuse_map_tex_id; // 0xb8
+};
+
+#define UNK_007126C0_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define UNK_007126C0_MIN(a, b) ((a) < (b) ? (a) : (b))
+
+// STUB: LEGOBATMAN 0x007126c0
+// from saga-pc nu2api/nu3d_includes.cpp (NuTexAnimEnvProc)
+void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
+  NuTexAnmProg *program = (NuTexAnmProg *)env->program;
+  if (program == NULL || (program->mask & nta_script_mask) == 0) {
+    return;
+  }
+  Unk007126c0Material *material = (Unk007126c0Material *)env->material;
+  if ((nta_sig_off & program->offMask) != 0) {
+    for (i32 i = 0; i < 32; ++i) {
+      if ((nta_sig_off & program->offMask & (1 << i)) != 0) {
+        env->instruction_index = program->offSignal[i];
+        env->wait_remaining = 0;
+        env->call_depth = 0;
+        env->loop_depth = 0;
+        break;
+      }
+    }
+  }
+  if ((nta_sig_on & program->onMask) != 0) {
+    for (i32 i = 0; i < 32; ++i) {
+      if ((nta_sig_on & program->onMask & (1 << i)) != 0) {
+        env->instruction_index = program->onSignal[i];
+        env->wait_remaining = 0;
+        env->call_depth = 0;
+        env->loop_depth = 0;
+        break;
+      }
+    }
+  }
+  if (env->wait_remaining != 0) {
+    env->wait_remaining -= nta_iframetime;
+  }
+  if (env->wait_remaining <= 0) {
+    for (;;) {
+      switch (program->ops[env->instruction_index]) {
+      case 7:
+        env->wait_base = program->ops[env->instruction_index + 1];
+        env->wait_random = program->ops[env->instruction_index + 2];
+        env->instruction_index += 3;
+        continue;
+      case 9:
+        env->instruction_index = program->ops[env->instruction_index + 1];
+        continue;
+      case 11:
+        if (TextureAnimationConditionPrivate(
+                program->ops[env->instruction_index + 1], env->texture_index,
+                program->ops[env->instruction_index + 2])) {
+          env->instruction_index = program->ops[env->instruction_index + 3];
+        } else {
+          env->instruction_index += 4;
+        }
+        continue;
+      case 10:
+        if (env->call_depth >= 16) {
+          NuErrorUnk006fceb0(env->instruction_index);
+        }
+        env->return_stack[env->call_depth] = env->instruction_index + 2;
+        ++env->call_depth;
+        env->instruction_index = program->ops[env->instruction_index + 1];
+        continue;
+      case 12:
+        if (env->call_depth == 0) {
+          NuErrorUnk006fceb0(env->instruction_index);
+        }
+        --env->call_depth;
+        env->instruction_index = env->return_stack[env->call_depth];
+        continue;
+      case 13:
+        if (env->loop_depth >= 16) {
+          NuErrorUnk006fceb0(env->instruction_index);
+        }
+        env->loop_counts[env->loop_depth] =
+            program->ops[env->instruction_index + 1];
+        if (program->ops[env->instruction_index + 2] != 0) {
+          env->loop_counts[env->loop_depth] +=
+              NuRand(&g_texanim_rand) %
+              program->ops[env->instruction_index + 2];
+        }
+        env->instruction_index += 3;
+        env->loop_starts[env->loop_depth] = env->instruction_index;
+        ++env->loop_depth;
+        continue;
+      case 14:
+        if (env->loop_depth == 0) {
+          NuErrorUnk006fceb0(env->instruction_index);
+        }
+        if (env->loop_counts[env->loop_depth - 1] == 0) {
+          --env->loop_depth;
+          ++env->instruction_index;
+        } else {
+          env->instruction_index = env->loop_starts[env->loop_depth - 1];
+          --env->loop_counts[env->loop_depth - 1];
+        }
+        continue;
+      case 15:
+        if (env->loop_depth == 0) {
+          NuErrorUnk006fceb0(env->instruction_index);
+        }
+        if (!TextureAnimationConditionPrivate(
+                program->ops[env->instruction_index + 1], env->texture_index,
+                program->ops[env->instruction_index + 2]) &&
+            env->loop_counts[env->loop_depth - 1] != 0) {
+          env->instruction_index = env->loop_starts[env->loop_depth - 1];
+          --env->loop_counts[env->loop_depth - 1];
+        } else {
+          env->instruction_index += 3;
+          --env->loop_depth;
+        }
+        continue;
+      case 17:
+        TexAnmResetByID_712620(program->ops[env->instruction_index + 1],
+                               (TexAnmObj712620 *)env);
+        env->instruction_index += 2;
+        continue;
+      case 0:
+        env->texture_index = program->ops[env->instruction_index + 1];
+        material->tex_id = env->texture_ids[env->texture_index];
+        material->diffuse_map_tex_id =
+            env->texture_index[env->texture_ids] & 0x7fff;
+        env->instruction_index += 2;
+        env->wait_remaining += env->wait_base;
+        if (env->wait_random != 0) {
+          env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+        }
+        break;
+      case 1:
+        env->texture_index =
+            NuRand(&g_texanim_rand) % program->ops[env->instruction_index + 1];
+        material->tex_id = env->texture_ids[env->texture_index];
+        material->diffuse_map_tex_id =
+            env->texture_index[env->texture_ids] & 0x7fff;
+        env->instruction_index += 2;
+        env->wait_remaining += env->wait_base;
+        if (env->wait_random != 0) {
+          env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+        }
+        break;
+      case 2:
+        env->texture_index = UNK_007126C0_MIN(
+            program->ops[env->instruction_index + 3],
+            UNK_007126C0_MAX(program->ops[env->instruction_index + 2],
+                             env->texture_index +
+                                 program->ops[env->instruction_index + 1]));
+        material->tex_id = env->texture_ids[env->texture_index];
+        material->diffuse_map_tex_id =
+            env->texture_index[env->texture_ids] & 0x7fff;
+        env->instruction_index += 4;
+        env->wait_remaining += env->wait_base;
+        if (env->wait_random != 0) {
+          env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+        }
+        break;
+      case 3: {
+        i32 range = program->ops[env->instruction_index + 2] -
+                    program->ops[env->instruction_index + 1];
+        i32 texture = NuRand(&g_texanim_rand) % (range + 1);
+        texture += program->ops[env->instruction_index + 1];
+        env->texture_index = UNK_007126C0_MIN(
+            program->ops[env->instruction_index + 4],
+            UNK_007126C0_MAX(program->ops[env->instruction_index + 3],
+                             env->texture_index + texture));
+        material->tex_id = env->texture_ids[env->texture_index];
+        material->diffuse_map_tex_id =
+            env->texture_index[env->texture_ids] & 0x7fff;
+        env->instruction_index += 5;
+        env->wait_remaining += env->wait_base;
+        if (env->wait_random != 0) {
+          env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+        }
+        break;
+      }
+      case 4:
+        env->wait_remaining += program->ops[env->instruction_index + 1];
+        if (program->ops[env->instruction_index + 2] != 0) {
+          env->wait_remaining += NuRand(&g_texanim_rand) %
+                                 program->ops[env->instruction_index + 2];
+        }
+        env->instruction_index += 3;
+        break;
+      case 16:
+        break;
+      default:
+        continue;
+      }
+      break;
+    }
+  }
+  if (env->wait_remaining < 0) {
+    env->wait_remaining = 0;
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00712c70
@@ -633,12 +990,6 @@ void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
 
 void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment);
-
-extern u16 script_mask;
-
-static u16 nta_script_mask = 0;
-
-static i32 nta_iframetime = 0;
 
 static i32 nutexanm_critical_section = -1;
 
@@ -770,6 +1121,60 @@ TEXTURE_ANIMATION *NuTexAnimFind(TEXTURE_ANIMATION *animation,
     animation = animation->next;
   }
   return NULL;
+}
+
+void NuMtxSetRotateXYZVU0(NUMTX *m, const NUANGVEC *angles);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+// GLOBAL: LEGOBATMAN 0x029f3eec
+extern NUANGVEC g_unk029f3eec;
+
+// STUB: LEGOBATMAN 0x00713060
+// from saga-pc nu2api/nu3d_includes.cpp (NuHGobjEval)
+void FUN_00713060(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
+                  NUMTX *matrices) {
+  NUHGOBJ_JOINT_OVERRIDE *overrides = (NUHGOBJ_JOINT_OVERRIDE *)override_data;
+  NUHGOBJ_JOINT_OVERRIDE *override_by_joint[256];
+  u8 i;
+  if (override_count != 0) {
+    memset(override_by_joint, 0,
+           object->joint_count * sizeof(override_by_joint[0]));
+    for (i = 0; i < override_count; ++i) {
+      if (overrides[i].joint_index < object->joint_override_map_count) {
+        u8 joint = object->joint_override_map[overrides[i].joint_index];
+        if (joint != 0xff) {
+          override_by_joint[joint] = &overrides[i];
+        }
+      }
+    }
+  }
+  for (i = 0; i < object->joint_count; ++i) {
+    NUMTX *output = &matrices[i];
+    NUMTX *local;
+    NUMTX transformed;
+    NUMTX rotation;
+    if (override_count != 0 && override_by_joint[i] != NULL) {
+      NUHGOBJ_JOINT_OVERRIDE *item = override_by_joint[i];
+      NUANGVEC angles;
+      transformed = object->bind_matrices[i];
+      local = &transformed;
+      angles.x = (i32)(item->rotation.x * 10430.3779296875);
+      angles.y = (i32)(item->rotation.y * 10430.3779296875);
+      angles.z = (i32)(item->rotation.z * 10430.3779296875);
+      NuMtxSetRotateXYZVU0(&rotation, &angles);
+      NuMtxTranslate(&rotation, &item->translation);
+      NuMtxMulVU0(local, &rotation, local);
+    } else {
+      local = &object->bind_matrices[i];
+    }
+    if (object->joints[i].parent_index == 0xff) {
+      *output = *local;
+    } else {
+      NuMtxMulVU0(output, local, &matrices[object->joints[i].parent_index]);
+    }
+  }
+  g_unk029f3eec.x = 0;
+  g_unk029f3eec.y = 0;
+  g_unk029f3eec.z = 0;
 }
 
 struct DwaTime {
@@ -1263,6 +1668,134 @@ void FUN_007142e0(f32 *out, void *vu0m, Unk7142e0Mtx *m) {
   out[2] = m->r[0][2] * v[0] + m->r[1][2] * v[1] + m->r[2][2] * v[2] + m->t[2];
   out[3] = 1.0f;
   NuVec4MtxTransformVU0(out, out, vu0m);
+}
+
+struct PC_HG_SHADOW_ELLIPSE { // size 0x30
+  u8 pad00[4];
+  i32 flags; // 0x04
+  u8 pad08[0x30 - 8];
+};
+struct PC_HG_SHADOW_CYLINDER { // size 0x40
+  u8 pad00[4];
+  i32 flags; // 0x04
+  u8 pad08[0x40 - 8];
+};
+struct PC_HG_SHADOW_GROUP { // size 0x10
+  PC_HG_SHADOW_ELLIPSE *ellipses;
+  PC_HG_SHADOW_CYLINDER *cylinders;
+  u8 pad08[4];
+  u8 ellipse_count;
+  u8 cylinder_count;
+  u8 pad0e;
+  u8 joint_index;
+};
+// GLOBAL: LEGOBATMAN 0x009a7750
+extern i32 g_unk009a7750; // saga: PCShadowSurfaceSamplingEnabled
+i32 FUN_006f2490(NUVEC *mins, NUVEC *maxs, NUMTX *mtx, f32 r, i32 z);
+
+// STUB: LEGOBATMAN 0x007143f0
+// from saga-pc nu2api/nu3d_includes.cpp (NuHGobjRndrRandShadowSurfacePoints)
+i32 FUN_007143f0(NUHGOBJ_EVAL *object, NUMTX *world, NUMTX *joints, i32 count,
+                 NUVEC *positions, i32 exclusion_mask) {
+  i32 i;
+  i32 total;
+  PC_HG_SHADOW_GROUP *group;
+  i16 counts[256];
+  i32 index;
+  NUMTX combined;
+  f32 point[4];
+  i32 matrix_ready;
+  i32 n;
+
+  if (g_unk009a7750 == 0) {
+    return 0;
+  }
+  if (FUN_006f2490(&object->bounds_min, &object->bounds_max, world, 0.0f, 0) ==
+      0) {
+    return 0;
+  }
+  group = object->shadow_groups;
+  if (group != NULL && object->suppress_shadow_points == 0) {
+    total = 0;
+    for (; group->joint_index != 255; ++group) {
+      for (i = 0; i < group->ellipse_count; ++i) {
+        if ((group->ellipses[i].flags & 1) == 0) {
+          ++total;
+        }
+      }
+      for (i = 0; i < group->cylinder_count; ++i) {
+        if ((group->cylinders[i].flags & 1) == 0) {
+          ++total;
+        }
+      }
+    }
+    if (total == 0) {
+      return 1;
+    }
+    for (i = 0; i < total; ++i) {
+      counts[i] = 0;
+    }
+    for (i = 0; i < count; ++i) {
+      ++counts[(qrand() >> 8) % total];
+    }
+    index = 0;
+    for (group = object->shadow_groups; group->joint_index != 255; ++group) {
+      if (count != 0) {
+        matrix_ready = 0;
+        for (i = 0; i < group->ellipse_count; ++i) {
+          if (exclusion_mask != 0 &&
+              (group->ellipses[i].flags & exclusion_mask) != 0) {
+            continue;
+          }
+          i16 *slot = &counts[index];
+          if (*slot != 0) {
+            if (matrix_ready == 0) {
+              NuMtxMulVU0(&combined, &joints[group->joint_index], world);
+              matrix_ready = 1;
+            }
+            if (*slot > 0) {
+              NUVEC *out = &positions[count];
+
+              n = *slot;
+              count -= n;
+              do {
+                FUN_007141c0(point, &combined,
+                             (Unk7142e0Mtx *)&group->ellipses[i]);
+                *--out = *(NUVEC *)point;
+              } while (--n != 0);
+            }
+          }
+          ++index;
+        }
+        for (i = 0; i < group->cylinder_count; ++i) {
+          if (exclusion_mask != 0 &&
+              (group->ellipses[i].flags & exclusion_mask) != 0) {
+            continue;
+          }
+          i16 *slot = &counts[index];
+          if (*slot != 0) {
+            if (matrix_ready == 0) {
+              NuMtxMulVU0(&combined, &joints[group->joint_index], world);
+              matrix_ready = 1;
+            }
+            if (*slot > 0) {
+              NUVEC *out = &positions[count];
+
+              n = *slot;
+              count -= n;
+              do {
+                FUN_007142e0(point, &combined,
+                             (Unk7142e0Mtx *)&group->cylinders[i]);
+                *--out = *(NUVEC *)point;
+              } while (--n != 0);
+            }
+          }
+          ++index;
+        }
+      }
+    }
+  }
+  return 1;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

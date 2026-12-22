@@ -47,10 +47,14 @@ public:
 struct Obj00694660;
 void FUN_00694660(Obj00694660 *o);
 
-struct Unk695380Slot {
+// The vector iterators construct and destroy these with 0x694b70/0x694b80.
+struct NuShaderObject {
   i32 state;
-  char pad[0x5ac];
-  ~Unk695380Slot() {}
+  i32 refs;
+  char pad[0x5a8];
+  NuShaderObject();
+  ~NuShaderObject();
+  void AddRef() { refs++; }
 };
 
 struct ShaderCompilerBufferAllocator {
@@ -58,23 +62,101 @@ struct ShaderCompilerBufferAllocator {
   i32 length;
   i32 capacity;
   char pad[4];
+  ShaderCompilerBufferAllocator(i32 size, bool owns);
   ~ShaderCompilerBufferAllocator();
 };
 
+struct VirtualStackAllocator { // size 0x10
+  char *start;
+  char *cursor;
+  char *end;
+  char pad0c[4];
+  void *Alloc(i32 size) {
+    char *memory = (char *)((u32)(cursor + 0xf) & 0xfffffff0);
+    cursor = memory + size;
+    return memory;
+  }
+};
+
+struct Unk69a610VSA;
+
+class Unk69a610Obj {
+public:
+  Unk69a610Obj(Unk69a610VSA &a, int lang);
+  virtual ~Unk69a610Obj();
+};
+
+struct UnkNameList {
+  char pad0[0xa34];
+  void FUN_00697f00(const char *name, i32 value);
+};
+
+class HLSLShaderBuilder : public Unk69a610Obj {
+public:
+  HLSLShaderBuilder(VirtualStackAllocator &a)
+      : Unk69a610Obj((Unk69a610VSA &)a, 0) {}
+  virtual void SetIncludeDirectories(const char *dirs);
+  virtual void SetSaveDirectory(const char *dir);
+  virtual void SetProfile(i32 profile, i32 major, i32 minor);
+  virtual void SetForceMode(i32 force);
+
+  void *operator new(size_t size, VirtualStackAllocator &a) throw() {
+    return a.Alloc(size);
+  }
+  void operator delete(void *, VirtualStackAllocator &) throw() {}
+
+  char pad04[0x20c - 4];
+  UnkNameList dictionary;
+  char padc40[0xcc0 - 0x20c - 0xa34];
+};
+
+struct ShaderBuildView {
+  bool compileInto(void *a, void *b);
+};
+
+// The uber shader source and its length.
+// GLOBAL: LEGOBATMAN 0x0096a100
+extern char g_unk0096a100[];
+// GLOBAL: LEGOBATMAN 0x009d10c4
+extern i32 g_unk009d10c4;
+extern u8 g_unk009d10c8;
+
 struct Unk695380Base {
+  NuShaderObject slots[1000];
+  i32 current;
+  i32 f163788;
+  Unk695380Base() {
+    f163788 = 0;
+    current = -1;
+    slots[0].AddRef();
+  }
   virtual ~Unk695380Base() {}
 };
 
-struct Unk695380Mgr : Unk695380Base {
-  Unk695380Slot slots[1000];
-  char padc[12];
+struct ShaderManagerHLSL : Unk695380Base {
+  HLSLShaderBuilder *compiler;
   ShaderCompilerBufferAllocator a;
   ShaderCompilerBufferAllocator b;
-  ~Unk695380Mgr();
+  ShaderManagerHLSL(VirtualStackAllocator &allocator);
+  ~ShaderManagerHLSL();
 };
 
+// FUNCTION: LEGOBATMAN 0x006951f0
+ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator)
+    : a(0x10000, true), b(0x10000, true) {
+  compiler = new (allocator) HLSLShaderBuilder(allocator);
+  compiler->SetSaveDirectory("C:\\genShaders");
+  compiler->SetIncludeDirectories(
+      "./shaders;../nu2api/shaderBuilder;C:\\projects\\nu2api\\shaderBuilder");
+  ((ShaderBuildView *)compiler)->compileInto(g_unk0096a100, (void *)0x3088b);
+  compiler->SetProfile(g_unk009d10c4, 8, 2);
+  compiler->dictionary.FUN_00697f00("skinMatrix", 8);
+  compiler->dictionary.FUN_00697f00("blendShapes", 8);
+  compiler->SetForceMode(g_unk009d10c8);
+}
+
 // STUB: LEGOBATMAN 0x00695380
-Unk695380Mgr::~Unk695380Mgr() {
+ShaderManagerHLSL::~ShaderManagerHLSL() {
   for (i32 i = 0; i < 1000; i++) {
     if (slots[i].state >= 0) {
       FUN_00694660((Obj00694660 *)&slots[i]);
@@ -84,13 +166,14 @@ Unk695380Mgr::~Unk695380Mgr() {
 
 struct Unk695430Mgr {
   char pad0[4];
-  Unk695380Slot slots[1000];
+  NuShaderObject slots[1000];
   char pad1[0x16378c - 4 - 1000 * 0x5b0];
   char *dev;
   void *FUN_00692f20(u32 *key);
   void FUN_00695430(u32 a, u32 b, i32 c, i32 d, i32 e, i32 f);
   void FUN_006954e0(u32 idx, f32 *data);
   void FUN_00695610(u32 idx, u32 off, f32 *data);
+  void FUN_00695760(u32 idx, u32 first, i32 count, f32 *data);
   void FUN_00695920(u32 idx, u32 first, i32 count, f32 *data);
 };
 void FUN_00693b10(u32 *out, u32 a, u32 b);
@@ -107,7 +190,7 @@ void Unk695430Mgr::FUN_00695430(u32 a, u32 b, i32 c, i32 d, i32 e, i32 f) {
   void *p = NULL;
   for (; i < 1000; i++) {
     if (key == *kp) {
-      Unk695380Slot *s = &slots[i];
+      NuShaderObject *s = &slots[i];
       if (s != NULL) {
         k = *(u32 *)s;
         FUN_00694660((Obj00694660 *)s);
@@ -221,6 +304,52 @@ void Unk695430Mgr::FUN_00695610(u32 idx, u32 off, f32 *data) {
   case 3:
     PCDeviceSetVertexShaderConstantsF(e->reg + off, src, e->kind);
     PCDeviceSetPixelShaderConstantsF(e->reg + off, src, e->kind);
+    break;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00695760
+void Unk695430Mgr::FUN_00695760(u32 idx, u32 first, i32 count, f32 *data) {
+  Unk6954e0Ent *e = &g_unk0099af10[idx];
+  f32 tmp[16][16];
+  if (*(i32 *)(dev + 0xc70) != 4) {
+    if (e->mode != 0 || FUN_006930a0() == 0) {
+      if (e->count <= 4) {
+        memcpy(e->data, data, e->count << 4);
+      } else {
+        FUN_006930a0();
+      }
+    }
+    if (e->mode == 0 || e->mode == 2) {
+      if (FUN_006930a0() != 0 &&
+          *(i16 *)(FUN_006930a0() + idx * 12 + 0x1c) >= 0) {
+        ShaderParamSetValuesByIndex(FUN_006930a0(), idx, first, count, data);
+      }
+    }
+    return;
+  }
+  f32 *src;
+  if (e->kind == 4) {
+    f32 *matrices = data;
+    for (i32 i = 0; i < count; i++) {
+      NuMtxTranspose(tmp[i], matrices);
+      matrices += 16;
+    }
+    first *= 4;
+    src = tmp[0];
+  } else {
+    src = data;
+  }
+  switch (e->flags & 3) {
+  case 1:
+    PCDeviceSetVertexShaderConstantsF(e->reg + first, src, e->kind * count);
+    break;
+  case 2:
+    PCDeviceSetPixelShaderConstantsF(e->reg + first, src, e->kind * count);
+    break;
+  case 3:
+    PCDeviceSetVertexShaderConstantsF(e->reg + first, src, e->kind * count);
+    PCDeviceSetPixelShaderConstantsF(e->reg + first, src, e->kind * count);
     break;
   }
 }
@@ -385,7 +514,6 @@ struct ShaderUniformRecord {
   u8 pad1c[0x5c - 0x1c];
 };
 extern ShaderUniformRecord ShaderUniformRecords[118];
-extern i32 g_unk009d10c4;
 extern "C" PC_SHADER_PARAMETER_LOCAL *
 PCShaderAllocateParameter(PC_SHADER_PARAMETER_LOCAL *base, i32 index);
 

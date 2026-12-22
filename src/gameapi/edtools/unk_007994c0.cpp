@@ -328,6 +328,8 @@ void EdRegistry::NotifyReviveObject(void *object, EdClass *object_class,
 struct EdRefAttribute : EdRef {
   i32 GetAttributeData(void *object, i32 attribute, i32 requested_type,
                        void *data, i32 data_size);
+  i32 SetAttributeData(void *object, i32 attribute, i32 requested_type,
+                       void *data, i32 data_size);
 };
 
 void NuMemCpy(void *destination, const void *source, u32 count);
@@ -352,6 +354,25 @@ i32 EdRefAttribute::GetAttributeData(void *object, i32 attribute,
       return 1;
     }
     GetMemberData(object, requested_type, data, data_size);
+    return 1;
+  }
+  return 0;
+}
+
+// saga: EdRef::SetAttributeData
+// FUNCTION: LEGOBATMAN 0x00799570
+i32 EdRefAttribute::SetAttributeData(void *object, i32 attribute,
+                                     i32 requested_type, void *data,
+                                     i32 data_size) {
+  if (attributes & attribute) {
+    if ((attribute & 8) && type_id == g_unk02a12604) {
+      __declspec(align(16)) EdMatrixValue matrix;
+      GetMemberData(object, g_unk02a12604, &matrix, 0);
+      NuMemCpy(&matrix.m[12], data, 0x10);
+      SetMemberData(object, g_unk02a12604, &matrix, 0, 0);
+      return 1;
+    }
+    SetMemberData(object, requested_type, data, data_size, 0);
     return 1;
   }
   return 0;
@@ -539,6 +560,8 @@ public:
   void GetCurrentTransform(f32 *out);
   void SetInitialPosition(const EdVec4 &position);
   void SetCurrentPosition(const EdVec4 &position);
+  void GetInitialPosition(EdVec4 &out) const;
+  void GetCurrentPosition(EdVec4 &out) const;
   void Render(const f32 *matrix) const;
   void Unk_0079a060(f32 *out);
   void Unk_0079a210(i32, i32);
@@ -598,6 +621,13 @@ void SceneInstance::GetCurrentTransform(f32 *out) {
   NuMtxCopyInline(out, current_transform.m);
 }
 
+// FUNCTION: LEGOBATMAN 0x0079a0c0
+void SceneInstance::GetInitialPosition(EdVec4 &out) const {
+  __declspec(align(16)) EdVec4 position;
+  EdCopyVec4(position, *(const EdVec4 *)&initial_transform[12]);
+  EdCopyVec4(out, position);
+}
+
 // FUNCTION: LEGOBATMAN 0x0079a1f0
 void SceneInstance::Render(const f32 *) const {
   NuSpecialDrawAt(const_cast<nuhspecial_s *>(&special),
@@ -617,6 +647,13 @@ void Unk0079a230View::Unk_0079a230(i32 a) { v58(a); }
 void SceneInstance::SetInitialPosition(const EdVec4 &position) {
   EdCopyVec4(current_transform.translation, position);
   current_transform.translation.w = 1.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x0079a150
+void SceneInstance::GetCurrentPosition(EdVec4 &out) const {
+  __declspec(align(16)) EdVec4 position;
+  EdCopyVec4(position, current_transform.translation);
+  EdCopyVec4(out, position);
 }
 
 // FUNCTION: LEGOBATMAN 0x0079a1b0
@@ -1250,6 +1287,67 @@ SplinePointList::~SplinePointList() {
   }
 }
 
+struct ChainNodeB {
+  ChainNodeB *next;
+};
+
+static inline void EdPoolPush(ChainNodeB **head, ChainNodeB *node) {
+  node->next = *head;
+  *head = node;
+}
+
+// ChainOwnerB::Release with the 0x60-byte bucket (index 2) of SplineKnot and
+// SplineObject folded in.
+static inline void EdPoolDelete(ChainOwnerB *pool, void *memory) {
+  if (memory == NULL)
+    return;
+  pool->Unlink((char *)memory, 0x60);
+  EdPoolPush(&pool->bucket[2], (ChainNodeB *)memory);
+  pool->count++;
+  pool->bucket_count[2]++;
+}
+
+struct SplineKnot {
+  SplineKnot *next;     // 0x0
+  SplineKnot *previous; // 0x4
+  static void operator delete(void *memory) {
+    EdPoolDelete(g_unk02a125cc, memory);
+  }
+};
+
+// saga: CSList<SplineKnot>
+struct SplineKnotList {
+  SplineKnot *first; // 0x0
+  SplineKnot *last;  // 0x4
+  i32 count;         // 0x8
+  void Remove(SplineKnot *entry) {
+    if (entry->next != NULL) {
+      entry->next->previous = entry->previous;
+    } else {
+      last = entry->previous;
+    }
+    if (entry->previous != NULL) {
+      entry->previous->next = entry->next;
+    } else {
+      first = entry->next;
+    }
+    entry->next = NULL;
+    entry->previous = NULL;
+    count--;
+  }
+  ~SplineKnotList();
+};
+
+// saga: SplineKnotList::~SplineKnotList
+// FUNCTION: LEGOBATMAN 0x0079ca70
+SplineKnotList::~SplineKnotList() {
+  SplineKnot *knot;
+  while ((knot = first) != NULL) {
+    Remove(knot);
+    delete knot;
+  }
+}
+
 // GLOBAL: LEGOBATMAN 0x02a125bf
 extern u8 g_Placeable_CurrentLedFile;
 
@@ -1393,6 +1491,26 @@ void EdPositionObject::GetPositionA(EdVec4 *out) {
 void EdPositionObject::GetPositionB(EdVec4 *out) {
   EdCopyVec4(*out, *(EdVec4 *)position);
 }
+
+// saga: SplineObject; vtable 0x90af8c, size 0x60 (only the members with
+// destructors are declared).
+class SplineObject : public PlaceableDtorView {
+public:
+  virtual ~SplineObject();
+  static void operator delete(void *memory) {
+    EdPoolDelete(g_unk02a125cc, memory);
+  }
+
+  u32 unknown_14[3];      // 0x14
+  SplineKnotList knots;   // 0x20
+  SplinePointList points; // 0x2c
+  u32 unknown_38[10];     // 0x38
+};
+
+// FUNCTION: LEGOBATMAN 0x0079cd20
+SplineObject::~SplineObject() {}
+
+// SYNTHETIC: LEGOBATMAN 0x0079cd90 SplineObject::`scalar deleting destructor'
 
 // SYNTHETIC: LEGOBATMAN 0x0079cde0 Unk0079cde0Obj::`scalar deleting destructor'
 

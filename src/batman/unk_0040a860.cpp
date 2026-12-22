@@ -586,6 +586,88 @@ ADDGIZMOTYPE *Attractos_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
+struct Unk0040c0d0Shard {
+  char name[0x10];       // 0x00
+  nuvec_s position;      // 0x10
+  nuvec_s draw_position; // 0x1c
+  f32 screen_x;          // 0x28
+  f32 screen_y;          // 0x2c
+  char pad30[0x36 - 0x30];
+  u16 angle_x; // 0x36
+  u16 angle_z; // 0x38
+  char pad3a[0x3c - 0x3a];
+  u8 active : 1;  // 0x3c
+  u8 visible : 1; // 0x3c bit 1
+  u8 spinning : 1;
+  u8 collected : 1;
+  u8 drawn : 1;
+  char pad3d[0x54 - 0x3d];
+};
+
+// GLOBAL: LEGOBATMAN 0x0009be5dc
+extern i32 g_unk009be5dc;
+u64 Cheats_CheckFlags(u64 flags);
+void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 angle);
+void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *out);
+i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
+                         f32 scale_y, i32 flags, i32 mask);
+
+// STUB: LEGOBATMAN 0x0040c0d0
+static Unk0040c0d0Shard *FUN_0040c0d0(WORLDINFO_s *world, GameObject_s *obj) {
+  Unk0040c0d0Shard *shard = (Unk0040c0d0Shard *)world->shards;
+  if (shard == NULL) {
+    return NULL;
+  }
+  i32 all = Cheats_CheckFlags(0x80000000) != 0 && g_unk009be5dc != 0;
+  f32 range = Cheats_CheckFlags(0x80000000) != 0 ? 0.25f : 0.15f;
+  f32 best = 64.0f;
+  Unk0040c0d0Shard *nearest = NULL;
+  NUVEC delta;
+  for (i32 i = 0; i < world->shard_count; ++i, ++shard) {
+    if (shard->active && shard->visible && shard->drawn && !shard->spinning &&
+        !shard->collected) {
+      f32 dx;
+      f32 dy;
+      if (all || ((dx = NuFabs(shard->screen_x -
+                               *(f32 *)((char *)obj + 0x94c))) < range &&
+                  (dy = NuFabs(shard->screen_y - obj->f950)) < range)) {
+        f32 distance = NuVecDistSqr(&shard->position, &obj->v80, &delta);
+        if (distance < best) {
+          best = distance;
+          nearest = shard;
+        }
+      }
+    }
+  }
+  Unk0040c0d0Shard *result = nearest;
+  if (nearest != NULL) {
+    NUVEC origin;
+    NUVEC target;
+    NUVEC ray;
+    origin.x = obj->v80.x;
+    origin.y = ((f64)obj->upper_position.y + (f64)obj->v80.y) * 0.5;
+    origin.z = obj->v80.z;
+    target.z = 0.0f;
+    target.x = 0.0f;
+    target.y = 0.05f;
+    if (nearest->angle_z != 0) {
+      NuVecRotateZ(&target, &target, nearest->angle_z);
+    }
+    if (nearest->angle_x != 0) {
+      NuVecRotateX(&target, &target, nearest->angle_x);
+    }
+    NuVecAdd(&target, &target, &nearest->position);
+    NuVecSub(&ray, &target, &origin);
+    if (NewRayCastScaleYMask(&origin, &ray, 0.0f, 1.0f, 0, 0x1f) != 0) {
+      result = NULL;
+    }
+  }
+  return result;
+}
+
 struct Unk0040c410Target {
   char pad0[0x64];
   f32 x;
@@ -871,8 +953,6 @@ static void FUN_0040c990(Unk0040c990Obj *obj) {
 
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x0009be5dc
-extern i32 g_unk009be5dc;
 // GLOBAL: LEGOBATMAN 0x00851084
 extern const f32 g_unk00851084;
 // GLOBAL: LEGOBATMAN 0x008510d4
@@ -883,7 +963,6 @@ i32 AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
 void NewBuzzFrames(void *pad, i32 frames, i32 c);
 void Unk_005d52f0(i32 id);
 f32 SeekValF(f32 current, f32 target, f32 rate);
-char *FUN_0040c0d0(char *obj);
 i32 FUN_005cfd10(char *obj);
 i32 NuAtan2D(f32 dx, f32 dy);
 u64 Cheats_CheckFlags(u64 flags);
@@ -999,7 +1078,7 @@ void FUN_0040ca00(WORLDINFO_s *world, char *obj) {
         *(f32 *)(obj + 0x94c) += *(f32 *)(obj + 0x958) * FRAMETIME;
         *(f32 *)(obj + 0x950) += r * FRAMETIME;
       }
-      char *shard = FUN_0040c0d0((char *)world);
+      char *shard = (char *)FUN_0040c0d0(world, (GameObject_s *)obj);
       if (shard != 0) {
         f32 dz = *(f32 *)(shard + 0x18) - *(f32 *)(obj + 0x88);
         f32 dx = *(f32 *)(shard + 0x10) - *(f32 *)(obj + 0x80);

@@ -351,6 +351,22 @@ static i32 NuFileWriteBlockHeader(i32 file, void *data, void *data2) {
   return g_unk029e6518 - 1;
 }
 
+u32 NuFileWriteUnsignedInt(i32 file, u32 value);
+
+// FUNCTION: LEGOBATMAN 0x00708d50
+static i32 FUN_00708d50(u32 size, u32 *extra, i32 file, const char *tag) {
+  char buf[12];
+  *(u32 *)buf = *(const u32 *)tag;
+  *(u32 *)(buf + 4) = size;
+  if (extra)
+    *(u32 *)(buf + 8) = *extra;
+  NuFileWrite(file, buf, 4);
+  NuFileWriteUnsignedInt(file, *(u32 *)(buf + 4));
+  if (extra)
+    NuFileWrite(file, buf + 8, 4);
+  return g_unk029e6518;
+}
+
 __int64 NuFileSeek(i32 file, __int64 offset, i32 whence);
 
 // FUNCTION: LEGOBATMAN 0x00708dc0
@@ -385,6 +401,24 @@ static void Unk_WriteHeader(i32 file, Unk708e10Data *s) {
   NuFileWriteUnsignedInt(file, s->i);
   NuFileWriteUnsignedInt(file, s->j);
   NuFileWriteUnsignedInt(file, s->k);
+}
+
+// FUNCTION: LEGOBATMAN 0x00708ec0
+static void FUN_00708ec0(i32 file, u32 *header) {
+  NuFileWriteInt(file, header[0]);
+  NuFileWriteInt(file, header[1]);
+  NuFileWriteInt(file, header[2]);
+  NuFileWriteInt(file, header[3]);
+  NuFileWriteInt(file, header[4]);
+  NuFileWriteInt(file, header[5]);
+  NuFileWriteInt(file, header[6]);
+  NuFileWriteInt(file, header[7]);
+  NuFileWriteInt(file, header[8]);
+  NuFileWriteInt(file, header[9]);
+  NuFileWriteInt(file, header[10]);
+  NuFileWriteInt(file, header[11]);
+  NuFileWriteInt(file, header[12]);
+  NuFileWriteInt(file, header[13]);
 }
 
 i32 NuFileWriteShort(i32 file, i16 value);
@@ -434,40 +468,6 @@ struct numoviegrabinfo_s {
 i32 NuMovieGrabAttachFrameBuffer(numoviegrabinfo_s *info);
 void NuMovieGrabDetachFrameBuffer(numoviegrabinfo_s *info);
 i32 NuMovieGrabGetFrame(numoviegrabinfo_s *info);
-u32 NuFileWriteUnsignedInt(i32 file, u32 value);
-
-// Stand-in for 0x00708d50: gives NuMovieGrabFrame its register convention.
-static i32 FUN_00708d50(u32 size, u32 *extra, i32 file, const char *tag) {
-  char buf[12];
-  *(u32 *)buf = *(const u32 *)tag;
-  *(u32 *)(buf + 4) = size;
-  if (extra)
-    *(u32 *)(buf + 8) = *extra;
-  NuFileWrite(file, buf, 4);
-  NuFileWriteUnsignedInt(file, *(u32 *)(buf + 4));
-  if (extra)
-    NuFileWrite(file, buf + 8, 4);
-  return g_unk029e6518;
-}
-
-// Stand-in for 0x00708ec0: gives FUN_00709550 its register convention.
-static void FUN_00708ec0(u32 *header, i32 file) {
-  NuFileWriteInt(file, header[0]);
-  NuFileWriteInt(file, header[1]);
-  NuFileWriteInt(file, header[2]);
-  NuFileWriteInt(file, header[3]);
-  NuFileWriteInt(file, header[4]);
-  NuFileWriteInt(file, header[5]);
-  NuFileWriteInt(file, header[6]);
-  NuFileWriteInt(file, header[7]);
-  NuFileWriteInt(file, header[8]);
-  NuFileWriteInt(file, header[9]);
-  NuFileWriteInt(file, header[10]);
-  NuFileWriteInt(file, header[11]);
-  NuFileWriteInt(file, header[12]);
-  NuFileWriteInt(file, header[13]);
-}
-
 // GLOBAL: LEGOBATMAN 0x029f1940
 extern numoviegrabinfo_s g_unk029f1940;
 // GLOBAL: LEGOBATMAN 0x029f1898
@@ -680,7 +680,7 @@ void FUN_00709550(void) {
   avih[11] = 0;
   avih[12] = 0;
   avih[13] = 0;
-  FUN_00708ec0(avih, g_unk029f1898);
+  FUN_00708ec0(g_unk029f1898, avih);
   NuFileSeek(g_unk029f1898, g_unk029f1a18, 0);
   strh.i[0] = 0x73646976;
   strh.i[1] = g_unk029f3eb8 != 0 ? 0x67706a6d : 0x20424944;

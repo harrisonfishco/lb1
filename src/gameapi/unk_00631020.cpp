@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include <stddef.h>
 
 // FUNCTION: LEGOBATMAN 0x00631020
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -329,13 +330,15 @@ struct Unk631670Obj {
   Unk631670Mid *mid;
   u16 f58;
   u16 f5a;
-  char pad5c[0x68 - 0x5c];
+  nuvec_s position;
   f32 f68;
   char pad6c[0x70 - 0x6c];
   f32 f70;
   char pad74[0x80 - 0x74];
   nuvec_s pos;
-  char pad8c[0x1fc - 0x8c];
+  char pad8c[0x1dc - 0x8c];
+  f32 radius;
+  char pad1e0[0x1fc - 0x1e0];
   u32 flags1fc;
   char pad200[0x246 - 0x200];
   u16 f246;
@@ -344,7 +347,9 @@ struct Unk631670Obj {
   u8 b24d;
   char pad24e[0x254 - 0x24e];
   u8 b254;
-  char pad255[0x98c - 0x255];
+  char pad255[0x257 - 0x255];
+  u8 dead;
+  char pad258[0x98c - 0x258];
   f32 f98c;
   char pad990[0x998 - 0x990];
   f32 f998;
@@ -368,6 +373,9 @@ struct Unk631670Obj {
   f32 f1464;
   char pad1468[4];
   f32 f146c;
+  char pad1470[0x1640 - 0x1470];
+  i16 anim;
+  char pad1642[0x1648 - 0x1642];
 };
 
 extern i32 g_unk009604ac;
@@ -453,6 +461,86 @@ i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
     }
   }
   return 0;
+}
+
+struct CHARCONTEXTINFO_s {
+  u8 pad0[8];
+  unsigned __int64 flags;
+};
+typedef struct CHARCONTEXTINFO_s CHARCONTEXTINFO;
+struct WORLDINFO_s {
+  char pad0[0x12c];
+  void *f12c;
+};
+extern CHARCONTEXTINFO *CInfo;
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x009ca8cc
+extern void *g_unk009ca8cc;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern Unk631670Obj *g_unk00ab364c;
+// GLOBAL: LEGOBATMAN 0x00ab3648
+extern i32 g_unk00ab3648;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+struct GameObject_s;
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 a,
+              i32 b, i32 c);
+void FUN_005cf760(char *obj, i32 type, i32 sfx);
+void NewRumble(nupad_s *pad, f32 strength, i32 frames);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
+float NuVecNorm(nuvec_s *out, nuvec_s *v);
+float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// FUNCTION: LEGOBATMAN 0x00631960
+void FUN_00631960(Unk631670Obj *object) {
+  Unk631670Obj *nearest = NULL;
+  if (object->b9db != g_unk00960590) {
+    return;
+  }
+  f32 nearest_distance = 1000000000.0f;
+  Unk631670Obj *candidate = g_unk00ab364c;
+  for (i32 i = 0; i < g_unk00ab3648; i++, candidate++) {
+    if ((candidate->flags1fc & 1) == 0 || (candidate->flags1fc & 0x1000) == 0 ||
+        candidate->dead != 0 || (candidate->mid->inner->f13c & 0x1000) == 0 ||
+        (CInfo[candidate->b9db].flags & 0x8000) != 0) {
+      continue;
+    }
+    f32 radius = object->radius + candidate->radius + (f64)0.1f;
+    f32 distance = NuVecDistSqr(&object->pos, &candidate->pos, NULL);
+    if (distance < radius * radius && (object->flags1fc & 0x80) == 0) {
+      object->f98c = 0.0f;
+      return;
+    }
+    if (distance < nearest_distance && candidate != object) {
+      nearest_distance = distance;
+      nearest = candidate;
+    }
+  }
+  object->f98c += FRAMETIME;
+  if (object->f98c >= object->f998) {
+    if (g_unk00960894->f12c == g_unk009ca8cc && nearest != NULL &&
+        (object->flags1fc & 0x80) == 0) {
+      ObjHitObj((GameObject_s *)nearest, (GameObject_s *)object, 10, 1, 0, 1);
+    } else {
+      object->b9db = -1;
+      if (object->tab->slots[object->anim] != 0) {
+        FUN_005cf760((char *)object, 0, -1);
+        if (nearest != NULL && (object->flags1fc & 0x80) != 0) {
+          nuvec_s direction;
+          NuVecSub(&direction, &object->position, &nearest->position);
+          direction.y = 0.0f;
+          NuVecNorm(&direction, &direction);
+          NuVecScale(&direction, &direction, 12.0f);
+          NuVecAdd((nuvec_s *)&object->f68, (nuvec_s *)&object->f68,
+                   &direction);
+        }
+      }
+    }
+  } else {
+    NewRumble(*object->pads, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.4f), 0);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00631be0

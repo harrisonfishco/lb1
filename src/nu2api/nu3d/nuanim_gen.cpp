@@ -568,6 +568,64 @@ static inline f32 Ani3GetBlend6(u32 bits, i32 sub_key) {
   return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
 }
 
+// The fifth 12-bit sample of a type 5 key, spread over the high nibbles of
+// the other three.
+#define ANI3_1648_LAST_KEY(keys)                                               \
+  ((((keys)[2] & 0xf000) >> 8) | (((keys)[3] & 0xf000) >> 4) |                 \
+   ((keys)[1] >> 12))
+
+// from saga-pc nu2api/nu3d_includes.cpp (CalcValue1648)
+// 0x0070bd00: matches byte for byte (560 B with its jump table), but
+// tools/symbols has no 560 B entry yet.
+f32 FUN_0070bd00(char *data, i32 quarter, i32 stride, f32 fraction,
+                 ANI3_SCALEMIN *scale_min) {
+  u16 *keys;
+  u16 *next;
+  i32 start;
+  i32 tangent;
+  i32 next_value;
+  f32 a;
+  f32 b;
+  f32 value;
+  f32 result = 0.0f;
+
+  keys = (u16 *)data;
+  next = (u16 *)(data + stride);
+  switch (quarter) {
+  case 0:
+    start = keys[1] & 0xfff;
+    tangent = (keys[2] & 0xfff) - start;
+    value = (tangent * fraction + start) / 4095.0;
+    result = (value * (*next - keys[0]) + keys[0]) * scale_min->scale +
+             scale_min->minimum;
+    break;
+  case 1:
+    start = keys[2] & 0xfff;
+    tangent = (keys[3] & 0xfff) - start;
+    value = (tangent * fraction + start) / 4095.0;
+    result = (value * (*next - keys[0]) + keys[0]) * scale_min->scale +
+             scale_min->minimum;
+    break;
+  case 2:
+    start = keys[3] & 0xfff;
+    tangent = ANI3_1648_LAST_KEY(keys) - start;
+    value = (tangent * fraction + start) / 4095.0;
+    result = (value * (*next - keys[0]) + keys[0]) * scale_min->scale +
+             scale_min->minimum;
+    break;
+  case 3:
+    next_value = *next;
+    a = ANI3_1648_LAST_KEY(keys) * (f32)(next_value - keys[0]) / 4095.0 +
+        keys[0];
+    b = (f32)(((u16 *)data)[stride] - next_value) * (f32)(next[1] & 0xfff) /
+            4095.0 +
+        next_value;
+    result = ((b - a) * fraction + a) * scale_min->scale + scale_min->minimum;
+    break;
+  }
+  return result;
+}
+
 // A type 6 key (4 bytes: an 8-bit value plus four 6-bit blend weights) mixed
 // with the next key `stride` bytes on, at `quarter`/4 of the way.
 // FUNCTION: LEGOBATMAN 0x0070bf70
@@ -1914,6 +1972,233 @@ f32 NuSpecialGetAnimEndFrame(SpecialEndView *special) {
   return (f32)fallback_table->end_frame_lookup[animation_index - 1].end_frame;
 }
 
+static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
+  dst[0] = src[0];
+  dst[1] = src[1];
+  dst[2] = src[2];
+  dst[3] = src[3];
+  dst[4] = src[4];
+  dst[5] = src[5];
+  dst[6] = src[6];
+  dst[7] = src[7];
+  dst[8] = src[8];
+  dst[9] = src[9];
+  dst[10] = src[10];
+  dst[11] = src[11];
+  dst[12] = src[12];
+  dst[13] = src[13];
+  dst[14] = src[14];
+  dst[15] = src[15];
+}
+
+typedef void (*Unk0072d000RootFn)(NUMTX *matrix, void *data, NUVEC *values,
+                                  NUVEC *out, NUVEC *translation, f32 blend);
+typedef void (*Unk0072d000JointFn)(NUMTX *matrix, void *data, void *extra);
+// GLOBAL: LEGOBATMAN 0x029f3eec
+extern Unk0072d000JointFn g_unk029f3eec;
+// GLOBAL: LEGOBATMAN 0x029f3ef0
+extern void **g_unk029f3ef0;
+// GLOBAL: LEGOBATMAN 0x029f3ef4
+extern i32 *g_unk029f3ef4;
+// GLOBAL: LEGOBATMAN 0x02a10c68
+extern NUVEC g_unk02a10c68[256];
+void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+void FUN_0072c870(void *stream, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
+                  NUMTX *matrices, Unk0072d000RootFn root_fn,
+                  NUVEC *root_translation, void *root_data);
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuAnimBuffEvaluate_3)
+// STUB: LEGOBATMAN 0x0072d000
+void FUN_0072d000(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, NUMTX *matrices,
+                  Unk0072d000RootFn root_fn, NUVEC *root_translation,
+                  void *root_data) {
+  void *callback_data[256];
+  ANI3_BUFFER *current;
+  ANI3_JOINT *joint;
+  NUHGOBJ_EVAL_JOINT *hierarchy_joint;
+  NUVEC *scale;
+  NUVEC *parent_scale;
+  NUVEC inverse;
+  NUVEC translation;
+  NUVEC root_values;
+  NUVEC rotation;
+  NUANGVEC angles;
+  NUMTX *matrix;
+  i32 index;
+  i32 count;
+  i32 parent;
+  u8 flags;
+  u8 *joint_flags;
+  ANI3_BUFFER *requested = buffer;
+
+  current = buffer != NULL ? buffer : (ANI3_BUFFER *)globalbuffer;
+  if (current->use_quaternions != 0) {
+    FUN_0072c870(NULL, current, object, matrices, root_fn, root_translation,
+                 root_data);
+    return;
+  }
+  if (g_unk029f3ef0 != NULL && g_unk029f3ef4 != NULL) {
+    memset(callback_data, 0, object->joint_count * sizeof(void *));
+    for (index = 0; g_unk029f3ef0[index] != NULL; ++index) {
+      if (g_unk029f3ef4[index] >= 0 &&
+          g_unk029f3ef4[index] < object->joint_override_map_count) {
+        parent = object->joint_override_map[g_unk029f3ef4[index]];
+        if (parent != 255) {
+          callback_data[parent] = g_unk029f3ef0[index];
+        }
+      }
+    }
+  }
+  g_unk02a10c68[255].x = g_unk02a10c68[255].y = g_unk02a10c68[255].z = 1.0f;
+  matrix = matrices;
+  hierarchy_joint = object->joints;
+  joint = current->joints;
+  count = requested->joint_count;
+  if (count > object->joint_count) {
+    count = object->joint_count;
+  }
+  root_values.x = root_values.y = root_values.z = 0.0f;
+  joint_flags = current->joint_flags;
+  scale = g_unk02a10c68;
+  for (index = 0; index < count;
+       ++index, ++matrix, ++joint, ++scale, ++hierarchy_joint) {
+    parent = hierarchy_joint->parent_index;
+    flags = *joint_flags++;
+    if ((flags & 1) != 0) {
+      rotation.x = joint->rotation.x;
+      rotation.y = joint->rotation.y;
+      rotation.z = joint->rotation.z;
+      angles.x = (i32)(rotation.x * 10430.3779296875);
+      angles.y = (i32)(rotation.y * 10430.3779296875);
+      angles.z = (i32)(rotation.z * 10430.3779296875);
+      NuMtxSetRotateXYZVU0(matrix, &angles);
+      if ((flags & 0x20) != 0) {
+        NuMtxMulRVU0(matrix, matrix, &hierarchy_joint->bind_matrix);
+      }
+    } else {
+      if ((flags & 0x20) != 0) {
+        NuMtxCopyRaw((f32 *)matrix, (f32 *)&hierarchy_joint->bind_matrix);
+      } else {
+        NuMtxCopyRaw((f32 *)matrix, (f32 *)&vumtx_identity);
+      }
+    }
+    if ((flags & 8) != 0) {
+      scale->x = joint->scale.x;
+      scale->y = joint->scale.y;
+      scale->z = joint->scale.z;
+      NuMtxPreScaleVU0(matrix, scale);
+      parent_scale = &g_unk02a10c68[parent];
+      scale->x = parent_scale->x * scale->x;
+      scale->y = parent_scale->y * scale->y;
+      scale->z = parent_scale->z * scale->z;
+    } else {
+      *scale = g_unk02a10c68[object->joints[index].parent_index];
+    }
+    if ((flags & 0x10) != 0) {
+      parent_scale = &g_unk02a10c68[parent];
+      if (parent_scale->x != 0.0f && parent_scale->y != 0.0f &&
+          parent_scale->z != 0.0f) {
+        inverse.x = 1.0f / parent_scale->x;
+        inverse.y = 1.0f / parent_scale->y;
+        inverse.z = 1.0f / parent_scale->z;
+        scale->x *= inverse.x;
+        scale->y *= inverse.y;
+        scale->z *= inverse.z;
+      } else {
+        inverse.x = inverse.y = inverse.z = 0.0f;
+        scale->x = scale->y = scale->z = 0.0f;
+      }
+      NuMtxScaleVU0(matrix, &inverse);
+    }
+    if ((flags & 2) != 0) {
+      translation.x = joint->translation.x;
+      translation.y = joint->translation.y;
+      translation.z = joint->translation.z;
+      root_values.x = translation.x;
+      root_values.y = translation.y;
+      root_values.z = -translation.z;
+      NuMtxTranslate(matrix, &translation);
+    }
+    matrix->m02 = -matrix->m02;
+    matrix->m12 = -matrix->m12;
+    matrix->m20 = -matrix->m20;
+    matrix->m21 = -matrix->m21;
+    matrix->m23 = -matrix->m23;
+    matrix->m32 = -matrix->m32;
+    if (root_fn != NULL) {
+      root_fn(matrix, root_data, &root_values, &root_values, root_translation,
+              0.0f);
+      root_fn = NULL;
+    }
+    if (parent == 255) {
+      if ((flags & 0x40) != 0) {
+        scale->x = scale->y = scale->z = 1.0f;
+      }
+    } else {
+      NuMtxMulVU0(matrix, matrix, &matrices[parent]);
+    }
+    if (g_unk029f3eec != NULL && callback_data[index] != NULL) {
+      g_unk029f3eec(matrix, callback_data[index], NULL);
+    }
+  }
+  for (; index < object->joint_count; ++index, ++matrix) {
+    matrix->m00 = vumtx_identity.m00;
+    matrix->m01 = vumtx_identity.m01;
+    matrix->m02 = vumtx_identity.m02;
+    matrix->m03 = vumtx_identity.m03;
+    matrix->m10 = vumtx_identity.m10;
+    matrix->m11 = vumtx_identity.m11;
+    matrix->m12 = vumtx_identity.m12;
+    matrix->m13 = vumtx_identity.m13;
+    matrix->m20 = vumtx_identity.m20;
+    matrix->m21 = vumtx_identity.m21;
+    matrix->m22 = vumtx_identity.m22;
+    matrix->m23 = vumtx_identity.m23;
+    matrix->m30 = vumtx_identity.m30;
+    matrix->m31 = vumtx_identity.m31;
+    matrix->m32 = vumtx_identity.m32;
+    matrix->m33 = vumtx_identity.m33;
+  }
+  g_unk029f3eec = NULL;
+  g_unk029f3ef0 = NULL;
+  g_unk029f3ef4 = NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x0072d530
+void FUN_0072d530(ANI3_BUFFER *buffer, ANI3_PLAYHEADER *anim, f32 frame,
+                  i32 blend_anim, f32 blend, i32 first_joint, void *object,
+                  ANI3_JOINT *out) {
+  i32 count;
+  NUHGOBJ_EVAL *eval = (NUHGOBJ_EVAL *)object;
+  if (buffer == NULL) {
+    buffer = (ANI3_BUFFER *)globalbuffer;
+  }
+  buffer->joint_count = anim->node_count;
+  if (first_joint != 0) {
+    count = findrange(eval, first_joint) + 1;
+  } else {
+    count = eval->joint_count;
+  }
+  count -= first_joint;
+  if (blend_anim != 0) {
+    FUN_0070c860(anim, frame - 1.0f, buffer, count, first_joint, eval);
+    if (out != NULL) {
+      out->translation.x = buffer->joints->translation.x;
+      out->translation.y = buffer->joints->translation.y;
+      out->translation.z = -buffer->joints->translation.z;
+      out->rotation.x = buffer->joints->rotation.x;
+      out->rotation.y = buffer->joints->rotation.y;
+      out->rotation.z = buffer->joints->rotation.z;
+      out->scale.x = buffer->joints->scale.x;
+      out->scale.y = buffer->joints->scale.y;
+      out->scale.z = buffer->joints->scale.z;
+    }
+  } else {
+    FUN_0070d900(anim, frame - 1.0f, buffer, blend, count, first_joint,
+                 (f32 *)out, eval);
+  }
+}
+
 struct Unk0072d640Anim {
   char pad0[0x34];
   unsigned char *node_flags;
@@ -2530,6 +2815,143 @@ QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer,
   return result;
 }
 
+#include "../numath/nuinline_unk.h"
+
+// The original calls this header static at every site in this TU.
+static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
+
+struct PrimMtl;
+// GLOBAL: LEGOBATMAN 0x029f3f2c
+extern f32 g_unk029f3f2c;
+void FUN_006ef3d0(i32 mode);
+void FUN_006f5cc0(u32 primitive_type, u32 vertex_format, PrimMtl *material,
+                  NUMTX *matrix);
+void FUN_006f5b20(u32 primitive_type, u32 vertex_format, PrimMtl *material);
+u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+void NuPrimFlushCount(void);
+void NuPrimFlushCount2(void);
+
+#define QFNT_VERTEX(colour, X, Y, Z, U, V)                                     \
+  do {                                                                         \
+    NuPrim2DAddCLR(colour);                                                    \
+    NuPrim2DAddUVInline(U, V);                                                 \
+    NuPrim2DAddXYZInline(X, Y, Z);                                             \
+  } while (0)
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuQFntPrintCharW)
+// STUB: LEGOBATMAN 0x0072e430
+void NuQFntPrintCharW(VUFNT *fontp, u16 *text, u32 flags) {
+  QfVufnt *font = (QfVufnt *)fontp;
+  QfRender *render_data = font->platform_data;
+  f32 x = render_data->x;
+  f32 y = render_data->y;
+  f32 z = render_data->z;
+  f32 inverse_texture_width;
+  f32 inverse_texture_height;
+  f32 height;
+  f32 space_width;
+  u32 colour;
+  u32 is_3d;
+  u16 character;
+
+  if (text != NULL) {
+    if (font->material->texture_id > 0) {
+      inverse_texture_width =
+          1.0f / g_unk029f1884[font->material->texture_id - 1]->width;
+      inverse_texture_height =
+          1.0f / g_unk029f1884[font->material->texture_id - 1]->height;
+    } else {
+      inverse_texture_width = 1.0f;
+      inverse_texture_height = 1.0f;
+    }
+
+    height = font->height * *font->y_scale;
+    if (g_unk029f3f2c != 0.0f) {
+      space_width = g_unk029f3f2c * *font->x_scale;
+    } else {
+      space_width = font->space_width * *font->x_scale;
+    }
+
+    g_unk029dcd40++;
+    FUN_006ef3d0(0);
+    is_3d = flags & 4;
+    if (is_3d) {
+      FUN_006f5cc0(12, 7, (PrimMtl *)font->material,
+                   (NUMTX *)font->platform_data->pad);
+    } else {
+      FUN_006f5b20(16, 7, (PrimMtl *)font->material);
+    }
+
+    colour = render_data->colour;
+    while ((character = *text) != 0) {
+      QfVufntChar *glyph = &font->glyphs[character];
+      ++text;
+      f32 glyph_width =
+          character == 0x20 ? space_width : glyph->width * *font->x_scale;
+      f32 advance = glyph_width;
+      f32 left;
+      f32 top;
+      f32 bottom;
+
+      if (is_3d) {
+        bottom = y;
+        top = y - height;
+      } else {
+        top = y;
+        bottom = y + height;
+      }
+      left = x;
+      if ((flags & 1) != 0 && (u16)(character - 0x30) <= 9) {
+        i16 zero_index = (i16)NuQFntEncodeUnicodeChar(fontp, 0x30);
+        QfVufntChar *zero = &font->glyphs[zero_index];
+        f32 digit_width = zero->width * *font->x_scale;
+        left = (digit_width - glyph_width) + x;
+        advance = digit_width;
+      }
+      f32 right = left + glyph_width;
+      if (character != 0x20) {
+        if (is_3d) {
+          f32 u1 = (glyph->width + glyph->x) * inverse_texture_width;
+          f32 u0 = inverse_texture_width * glyph->x;
+          f32 v0 = inverse_texture_height * glyph->y;
+          f32 v1 = (glyph->y + font->height) * inverse_texture_height;
+          QFNT_VERTEX(colour, left, top, z, u0, v1);
+          QFNT_VERTEX(colour, right, top, z, u1, v1);
+          QFNT_VERTEX(colour, right, bottom, z, u1, v0);
+          QFNT_VERTEX(colour, right, bottom, z, u1, v0);
+          QFNT_VERTEX(colour, left, bottom, z, u0, v0);
+          QFNT_VERTEX(colour, left, top, z, u0, v1);
+        } else {
+          f32 u0;
+          f32 v0;
+          f32 u1;
+          f32 v1;
+          NuPrim2DAddCLR(colour);
+          v0 = inverse_texture_height * glyph->y;
+          u0 = inverse_texture_width * glyph->x;
+          NuPrim2DAddUVInline(u0, v0);
+          NuPrim2DAddXYZ(left, top, 0.0f);
+          NuPrim2DAddCLR(colour);
+          v1 = (glyph->y + font->height) * inverse_texture_height;
+          u1 = (glyph->x + glyph->width) * inverse_texture_width;
+          NuPrim2DAddUVInline(u1, v1);
+          NuPrim2DAddXYZ(right, bottom, 0.0f);
+        }
+      }
+      x = x + font->ic_gap * *font->x_scale + advance;
+    }
+
+    if (is_3d) {
+      NuPrimFlushCount2();
+    } else {
+      NuPrimFlushCount();
+    }
+    g_unk029dcd40--;
+    FUN_006ef3d0(g_unk00b0bab8[g_unk029dcd40]);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0072f040
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
   g_unk029f2b40 = alpha;
@@ -2680,14 +3102,16 @@ extern f32 g_unk029e3b14;
 extern f32 g_unk009a7090[16];
 
 struct Unk0072fd90Cam {
-  char pad0[0x40];
+  NUMTX mtx;
   f32 f40;
-  char pad44[4];
+  f32 f44;
   f32 f48;
   f32 f4c;
   f32 f50;
   f32 f54;
   f32 f58;
+  char pad5c[4];
+  NUVEC scale;
 };
 
 // STUB: LEGOBATMAN 0x0072fd90
@@ -2709,6 +3133,212 @@ void FUN_0072fd90(NUMTX *out, NUMTX *in, Unk0072fd90Cam *cam, i32 flag) {
     g_unk009a7090[15] = 0.0f;
   }
   NuMtxMulVU0(out, in, (NUMTX *)g_unk009a7090);
+}
+
+// GLOBAL: LEGOBATMAN 0x029e3b18
+extern f32 g_unk029e3b18;
+// GLOBAL: LEGOBATMAN 0x029e3b1c
+extern f32 g_unk029e3b1c;
+// GLOBAL: LEGOBATMAN 0x02a11910
+extern f32 g_unk02a11910[16];
+
+// Scissor clip matrix: rebuilds the cached projection unless `fast` is set.
+// FUNCTION: LEGOBATMAN 0x0072feb0
+void FUN_0072feb0(NUMTX *out, NUMTX *view, Unk0072fd90Cam *cam, i32 fast) {
+  if (fast == 0) {
+    f32 far_clip;
+    f32 near_clip;
+    if (cam->f58 == 0.0f) {
+      far_clip = cam->f50 - g_unk009a6ecc;
+    } else {
+      far_clip = cam->f58 - g_unk009a6ecc;
+    }
+    if (cam->f54 == 0.0f) {
+      near_clip = cam->f4c;
+    } else {
+      near_clip = cam->f54;
+    }
+    f32 half_fov = cam->f40 * 0.5;
+    i32 angle = (i32)(half_fov * 10430.3779296875);
+    f32 cotangent = NuSinApprox(angle + 0x4000) / NuSinApprox(angle);
+    f32 horizontal = cam->f48 * g_unk029e3b18 * cotangent;
+    memset(g_unk02a11910, 0, sizeof(g_unk02a11910));
+    g_unk02a11910[0] = horizontal;
+    g_unk02a11910[5] = g_unk029e3b1c * cotangent;
+    g_unk02a11910[10] = (far_clip + near_clip) / (far_clip - near_clip);
+    g_unk02a11910[11] = 1.0f;
+    g_unk02a11910[14] = far_clip * -2.0 * near_clip / (far_clip - near_clip);
+  }
+  NuMtxMulVU0(out, view, (NUMTX *)g_unk02a11910);
+}
+
+struct Unk0072ffc0Occlusion {
+  u8 initialized;
+  u8 enabled;
+  char pad2[0x152];
+  struct Set {
+    char pad0[0x14];
+    u8 queries_prepared;
+  } *current_set;
+};
+
+i32 NuAtan2D(f32 dx, f32 dy);
+void Unk_006edfe0(void);
+void FUN_006ed9a0(void);
+void FUN_006922f0(NUMTX *m, NUMTX *m0);
+void NuMtxInv(NUMTX *m, NUMTX *m0);
+void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
+void NuMtxSetPerspectiveUnk(f32 *m, f32 fov, f32 aspect, f32 n, f32 f);
+void NuMtxSetOrthoUnk(f32 *m, f32 a, f32 b, f32 n, f32 f);
+NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b);
+void FUN_00715310();
+int Unk_ReturnZero_006edfd0(void);
+i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
+void FUN_006eb340(void);
+// GLOBAL: LEGOBATMAN 0x009a6ed0
+extern NUMTX vmtx;
+// GLOBAL: LEGOBATMAN 0x009a6f10
+extern NUMTX g_unk009a6f10;
+// GLOBAL: LEGOBATMAN 0x009a6f90
+extern NUMTX g_unk009a6f90;
+// GLOBAL: LEGOBATMAN 0x009a6fd0
+extern NUMTX g_unk009a6fd0;
+// GLOBAL: LEGOBATMAN 0x009a7010
+extern NUMTX g_unk009a7010;
+// GLOBAL: LEGOBATMAN 0x009a7050
+extern NUMTX g_unk009a7050;
+// GLOBAL: LEGOBATMAN 0x009a70d0
+extern NUMTX g_unk009a70d0;
+// GLOBAL: LEGOBATMAN 0x009a7110
+extern NUMTX g_unk009a7110;
+// GLOBAL: LEGOBATMAN 0x009a7150
+extern NUMTX g_unk009a7150;
+// GLOBAL: LEGOBATMAN 0x029f19d8
+extern NUMTX g_unk029f19d8;
+// GLOBAL: LEGOBATMAN 0x029f3394
+extern NUMTX g_unk029f3394;
+// GLOBAL: LEGOBATMAN 0x029f3fb0
+extern i32 g_unk029f3fb0;
+// GLOBAL: LEGOBATMAN 0x029f3fbc
+extern i32 g_unk029f3fbc;
+// GLOBAL: LEGOBATMAN 0x029f3fc0
+extern i32 g_unk029f3fc0;
+// GLOBAL: LEGOBATMAN 0x029f3414
+extern f32 zy;
+// GLOBAL: LEGOBATMAN 0x029e640c
+extern f32 zx;
+// GLOBAL: LEGOBATMAN 0x029e3c6c
+extern f32 g_unk029e3c6c;
+// GLOBAL: LEGOBATMAN 0x029edc9c
+extern f32 g_unk029edc9c;
+// GLOBAL: LEGOBATMAN 0x009a1e48
+extern i32 g_unk009a1e48;
+// GLOBAL: LEGOBATMAN 0x009a1e4c
+extern i32 g_unk009a1e4c;
+// GLOBAL: LEGOBATMAN 0x029f3f74
+extern i32 g_unk029f3f74;
+// GLOBAL: LEGOBATMAN 0x029f3f78
+extern i32 g_unk029f3f78;
+// GLOBAL: LEGOBATMAN 0x029f1be8
+extern i32 g_unk029f1be8;
+// GLOBAL: LEGOBATMAN 0x029f1bfc
+extern i32 g_unk029f1bfc;
+// GLOBAL: LEGOBATMAN 0x009a7330
+extern Unk0072ffc0Occlusion g_unk009a7330;
+
+// from saga-pc nu2api/nu3d_includes.cpp (NuCameraSetEx)
+// FUNCTION: LEGOBATMAN 0x0072ffc0
+void FUN_0072ffc0(Unk0072fd90Cam *camera, i32 fast) {
+  Unk0072fd90Cam *global_camera = (Unk0072fd90Cam *)&g_unk029f3d20;
+  *global_camera = *camera;
+  ((void (*)(i32))Unk_006edfe0)(
+      NuAtan2D(-global_camera->mtx.m20, -global_camera->mtx.m22));
+  if (fast == 0) {
+    FUN_006ed9a0();
+  }
+  if (g_unk029f3fb0 == 0) {
+    FUN_006922f0(&vmtx, &global_camera->mtx);
+    NuMtxScaleVU0(&vmtx, &global_camera->scale);
+  } else {
+    NUMTX mirror;
+    NUMTX camera_inverse;
+    NUMTX reflection_inverse;
+    NuMtxCopyRaw((f32 *)&mirror, (f32 *)&vumtx_identity);
+    mirror.m11 = -1.0f;
+    NuMtxInv(&camera_inverse, &global_camera->mtx);
+    NuMtxInv(&reflection_inverse, &g_unk029f3394);
+    vmtx = reflection_inverse;
+    if (g_unk029f3fb0 == 1) {
+      NuMtxMul(&vmtx, &vmtx, &mirror);
+    }
+    NuMtxMul(&vmtx, &vmtx, &g_unk029f3394);
+    NuMtxMul(&vmtx, &vmtx, &camera_inverse);
+  }
+  if (fast == 0) {
+    if (global_camera->f44 == 0.0f) {
+      NuMtxSetPerspectiveUnk((f32 *)&g_unk009a6f10, global_camera->f40,
+                             global_camera->f48, global_camera->f4c,
+                             global_camera->f50);
+    } else {
+      NuMtxSetOrthoUnk((f32 *)&g_unk009a6f10, global_camera->f44,
+                       global_camera->f48, global_camera->f4c,
+                       global_camera->f50);
+    }
+  }
+  FUN_0072fd90(&g_unk009a7050, &vmtx, global_camera, fast);
+  if (g_unk029f3fbc != g_unk029f3fc0) {
+    fast = 0;
+    g_unk029f3fc0 = g_unk029f3fbc;
+  }
+  if (g_unk029f3fbc != 0) {
+    FUN_0072fd90(&g_unk009a7010, &vmtx, global_camera, fast);
+  } else {
+    FUN_0072feb0(&g_unk009a7010, &vmtx, global_camera, fast);
+  }
+  g_unk009a6f90 = g_unk029f19d8;
+  NuMtxMulH(&g_unk009a6fd0, &vmtx, &g_unk009a6f10);
+  NuMtxMulH(&g_unk009a70d0, &g_unk009a6fd0, &g_unk009a6f90);
+  NuMtxMulH(&g_unk009a7110, &g_unk009a6f10, &g_unk009a6f90);
+  if (fast == 0) {
+    f32 half_fov = (f32)((f64)global_camera->f40 * 0.5);
+    i32 angle = (i32)((f64)half_fov * 10430.3779296875);
+    f32 side;
+    f32 squared;
+    f32 reciprocal;
+    zy = NuSinApprox(angle) / NuSinApprox(angle + 0x4000);
+    zx = zy / global_camera->f48;
+    g_unk029e3c6c = g_unk009a1e48 * zx / g_unk029f3f74;
+    g_unk029edc9c = zy * g_unk009a1e4c / g_unk029f3f78;
+    g_unk009a7150.m02 = 0.0f;
+    g_unk009a7150.m12 = NuSinApprox(angle + 0x4000);
+    g_unk009a7150.m22 = NuSinApprox(angle);
+    g_unk009a7150.m32 = 0.0f;
+    g_unk009a7150.m03 = 0.0f;
+    g_unk009a7150.m13 = -g_unk009a7150.m12;
+    g_unk009a7150.m23 = g_unk009a7150.m22;
+    g_unk009a7150.m33 = 0.0f;
+    side = (g_unk009a7150.m22 / g_unk009a7150.m12) / camera->f48;
+    squared = side * side + 1.0;
+    reciprocal = 1.0f / NuFsqrt(squared);
+    g_unk009a7150.m00 = -reciprocal;
+    g_unk009a7150.m10 = 0.0f;
+    g_unk009a7150.m20 = reciprocal * side;
+    g_unk009a7150.m30 = 0.0f;
+    g_unk009a7150.m11 = 0.0f;
+    g_unk009a7150.m01 = reciprocal;
+    g_unk009a7150.m21 = g_unk009a7150.m20;
+    g_unk009a7150.m31 = 0.0f;
+    FUN_00715310();
+  }
+  ((int (*)(NUMTX *, NUMTX *, NUMTX *))Unk_ReturnZero_006edfd0)(
+      &g_unk009a70d0, &g_unk009a7050, &g_unk009a7010);
+  g_unk029f1be8 = 1;
+  g_unk029f1bfc = 0;
+  NuRndrSetSpecularLightPS(NULL, NULL);
+  FUN_006eb340();
+  if (g_unk009a7330.initialized != 0 && g_unk009a7330.enabled != 0) {
+    g_unk009a7330.current_set->queries_prepared = 0;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x007303c0

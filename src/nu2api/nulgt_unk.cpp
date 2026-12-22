@@ -1549,77 +1549,174 @@ typedef struct nurndrlibstate_s { // size 0x34
 
 void NuDisplayListResetStateCache(NURNDRLIBSTATE *state);
 
-// (parked, not compiled) 0x00721f10
-// does not compile yet: C2061: syntax error : identifier 'NUMTX'
-#if 0
-// from saga-pc nu2api/nu3d_includes.cpp
-void DisplayListProcessLightmappedPC(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **output, NUMTX *matrix,
-                                                void **packet, f32 alpha) {
-        NuDisplayListStreamCursor->addr = (NuDisplayListStreamCursor->addr + 15) & ~15u;
-        VARIPTR *buffer = NuDisplayListLinkItems(list, 3);
-        void *next = geometry->next;
-        void *lightmap = geometry[-2].next;
-        list->items->type = geometry[-2].type;
-        list->items->id = NUDLISTITEM_CALL;
-        list->items->next = lightmap;
-        list->items++;
-        output[0] = list->items - 1;
-        void *transform =
-            DisplayListCreateGeomTransformPS(buffer, matrix, list->scene->display_materials[list->material_id], next, *packet);
-        *packet = transform;
-        list->items->type = NUDLIST_TRANSFORM_REF;
-        list->items->id = NUDLISTITEM_CALL;
-        list->items->next = transform;
-        list->items++;
-        output[1] = list->items - 1;
-        list->items->type = NUDLIST_GEOMCALL;
-        list->items->id = NUDLISTITEM_CALL;
-        list->items->next = next;
-        list->items++;
-        output[2] = list->items - 1;
-        DisplayListSetAlphaPS(output[1], output[2], alpha);
-    }
-#endif
+struct Unk006f16d0Item;
+struct DLVari;
+struct DLMtx;
+struct DLVec;
+struct SkinCursor;
+struct SkinWeights;
+struct SkinGeometry;
+struct Unk006f1c80Obj;
+struct Unk006f1cd0Obj;
+struct numtx_s;
 
-// (parked, not compiled) 0x007220f0
-// does not compile yet: C2061: syntax error : identifier 'NUMTX'
-#if 0
-// from saga-pc nu2api/nu3d_includes.cpp
-void DisplayListProcessFaceonPC(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **output, NUMTX *matrix,
-                                           f32 alpha) {
-        VARIPTR *buffer = NuDisplayListLinkItems(list, 2);
-        void *packet = DisplayListCreateFaceonTransformPS(buffer, matrix, list->scene->display_materials[list->material_id],
-                                                          Nu3dIncludesItemGetNext(geometry));
-        output[0] = Nu3dIncludesAppendItem(list, NUDLIST_FACEON_TRANSFORM, packet);
-        packet = NuDisplayListPrepareFaceonPS(buffer, Nu3dIncludesItemGetNext(geometry), matrix);
-        output[1] = Nu3dIncludesAppendItem(list, NUDLIST_FACEON, packet);
-        DisplayListSetAlphaPS(output[0], output[1], alpha);
-    }
-#endif
+VARIPTR *NuDisplayListLinkItems(Unk006f16d0Item *item, i32 count);
+void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
+                                       void *material, void *geometry,
+                                       void *existing);
+i32 Unk_006f18b0(i32 a, i32 b, i32 c);
+void *FUN_006f18c0(SkinCursor *buffer, numtx_s *skin, SkinWeights *weights,
+                   SkinGeometry *geometry_in, void **render_geometry,
+                   void *unused);
+DLMtx *FUN_006f17b0(DLVari *buffer, DLMtx *matrix, DLVec *vec, i32 *flag);
+i32 Unk_006f1b10(i32 a, i32 b, i32 c);
+void NuSetInnerClamped(Unk006f1c80Obj *obj, i32 b, f32 v);
+void Unk_006f1cd0(Unk006f1cd0Obj *obj, i32 b, i32 c);
 
-// (parked, not compiled) 0x00722190
-// does not compile yet: C2061: syntax error : identifier 'NUMTX'
-#if 0
+static __forceinline NUDISPLAYLISTITEM *
+DisplayListAppendCall(NUDISPLAYLIST *list, u8 type, void *next) {
+  list->items->type = type;
+  list->items->id = 3;
+  list->items->next = next;
+  list->items++;
+  return list->items - 1;
+}
+
+static __forceinline void *DisplayListItemGetNext(NUDISPLAYLISTITEM *item) {
+  return item->next;
+}
+
+#define DisplayListMaterial(list)                                              \
+  (((NUDISPLAY_LIST_VIEW *)(list)->scene)                                      \
+       ->display_materials[(list)->material_id])
+
+#define DisplayListSetAlphaPS(first, last, alpha)                              \
+  NuSetInnerClamped((Unk006f1c80Obj *)(first), (i32)(last), alpha)
+
+#define DisplayListSetShadowCasterFlagPS(first, last, shadow)                  \
+  Unk_006f1cd0((Unk006f1cd0Obj *)(first), (i32)(last), shadow)
+
+// FUNCTION: LEGOBATMAN 0x00721e50
+static void DisplayListProcessGeomPC(NUDISPLAYLIST *list,
+                                     NUDISPLAYLISTITEM *geometry,
+                                     NUDISPLAYLISTITEM **output, void *matrix,
+                                     void **packet, f32 alpha, i32 shadow) {
+  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 2);
+  void *next = geometry->next;
+  void *prepared = (void *)Unk_006f18b0((i32)buffer, (i32)next,
+                                        (i32)DisplayListMaterial(list));
+  void *transform = DisplayListCreateGeomTransformPS(
+      (DLVari *)buffer, (DLMtx *)matrix, DisplayListMaterial(list), prepared,
+      *packet);
+  *packet = transform;
+  output[0] = DisplayListAppendCall(list, 0x8c, transform);
+  output[1] = DisplayListAppendCall(list, 0x82, prepared);
+  DisplayListSetAlphaPS(output[0], output[1], alpha);
+  DisplayListSetShadowCasterFlagPS(output[0], output[1], shadow);
+}
+
+// FUNCTION: LEGOBATMAN 0x00721f10
+static void DisplayListProcessLightmappedPC(NUDISPLAYLIST *list,
+                                            NUDISPLAYLISTITEM *geometry,
+                                            NUDISPLAYLISTITEM **output,
+                                            void *matrix, void **packet,
+                                            f32 alpha) {
+  *g_unk029f3d18 = (char *)(((u32)*g_unk029f3d18 + 15) & ~15);
+  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 3);
+  void *next = geometry->next;
+  void *lightmap = geometry[-2].next;
+  output[0] = DisplayListAppendCall(list, geometry[-2].type, lightmap);
+  void *transform = DisplayListCreateGeomTransformPS(
+      (DLVari *)buffer, (DLMtx *)matrix, DisplayListMaterial(list), next,
+      *packet);
+  *packet = transform;
+  output[1] = DisplayListAppendCall(list, 0x8c, transform);
+  output[2] = DisplayListAppendCall(list, 0x82, next);
+  DisplayListSetAlphaPS(output[1], output[2], alpha);
+}
+
+// FUNCTION: LEGOBATMAN 0x00721ff0
+static void DisplayListProcessSkinPC(NUDISPLAYLIST *list,
+                                     NUDISPLAYLISTITEM *geometry,
+                                     NUDISPLAYLISTITEM **output, void *matrix,
+                                     void **packet, numtx_s *skin,
+                                     void *weights, i32 shadow) {
+  *g_unk029f3d18 = (char *)(((u32)*g_unk029f3d18 + 15) & ~15);
+  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 3);
+  void *next = geometry->next;
+  void *render_geometry;
+  void *skin_packet =
+      FUN_006f18c0((SkinCursor *)buffer, skin, (SkinWeights *)weights,
+                   (SkinGeometry *)next, &render_geometry, output + 2);
+  void *transform = DisplayListCreateGeomTransformPS(
+      (DLVari *)buffer, (DLMtx *)matrix, DisplayListMaterial(list),
+      render_geometry, *packet);
+  *packet = transform;
+  output[0] = DisplayListAppendCall(list, 0x8c, transform);
+  output[1] = DisplayListAppendCall(list, 0x99, skin_packet);
+  output[1] = DisplayListAppendCall(list, 0x98, render_geometry);
+  DisplayListSetAlphaPS(output[0], output[1], 1.0f);
+  DisplayListSetShadowCasterFlagPS(output[0], output[1], shadow);
+}
+
+// FUNCTION: LEGOBATMAN 0x007220f0
+static void DisplayListProcessFaceonPC(NUDISPLAYLIST *list,
+                                       NUDISPLAYLISTITEM *geometry,
+                                       NUDISPLAYLISTITEM **output, void *matrix,
+                                       f32 alpha) {
+  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 2);
+  void *packet = FUN_006f17b0((DLVari *)buffer, (DLMtx *)matrix,
+                              (DLVec *)DisplayListMaterial(list),
+                              (i32 *)DisplayListItemGetNext(geometry));
+  output[0] = DisplayListAppendCall(list, 0x90, packet);
+  packet = (void *)Unk_006f1b10(
+      (i32)buffer, (i32)DisplayListItemGetNext(geometry), (i32)matrix);
+  output[1] = DisplayListAppendCall(list, 0x8f, packet);
+  DisplayListSetAlphaPS(output[0], output[1], alpha);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-void DisplayListProcessSpecialItemPC(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, i32 index,
-                                                NUDISPLAYLISTITEM **output, NUMTX *matrix, void **packet, NUMTX *skin, void *weights,
-                                                f32 alpha, i32 shadow) {
-        if (geometry->type != NUDLIST_FACEON) {
-            if (skin == NULL) {
-                if ((material->shader.flags & 0x80000000u) != 0 && index > 1 &&
-                    (geometry[-2].type == NUDLIST_LIGHTMAP || geometry[-2].type == 0xae || geometry[-2].type == 0xaf)) {
-                    DisplayListProcessLightmappedPC(list, geometry, output, matrix, packet, alpha);
-                } else {
-                    DisplayListProcessGeomPC(list, geometry, output, matrix, packet, alpha, shadow);
-                }
-            } else {
-                DisplayListProcessSkinPC(list, geometry, output, matrix, packet, skin, weights, shadow);
-            }
-        } else {
-            DisplayListProcessFaceonPC(list, geometry, output, matrix, alpha);
-        }
+// FUNCTION: LEGOBATMAN 0x00722190
+static void DisplayListProcessSpecialItemPC(
+    NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry,
+    i32 index, NUDISPLAYLISTITEM **output, void *matrix, void **packet,
+    numtx_s *skin, void *weights, f32 alpha, i32 shadow) {
+  if (geometry->type != 0x8f) {
+    if (skin == NULL) {
+      if ((*(u32 *)((u8 *)material + 0xb4) & 0x80000000u) != 0 && index > 1 &&
+          (geometry[-2].type == 0xb0 || geometry[-2].type == 0xae ||
+           geometry[-2].type == 0xaf)) {
+        DisplayListProcessLightmappedPC(list, geometry, output, matrix, packet,
+                                        alpha);
+      } else {
+        DisplayListProcessGeomPC(list, geometry, output, matrix, packet, alpha,
+                                 shadow);
+      }
+    } else {
+      DisplayListProcessSkinPC(list, geometry, output, matrix, packet, skin,
+                               weights, shadow);
     }
-#endif
+  } else {
+    DisplayListProcessFaceonPC(list, geometry, output, matrix, alpha);
+  }
+}
+
+// Keeps DisplayListProcessSpecialItemPC alive and static until its callers
+// (0x0073a000, 0x0073a020) are in this file.
+void Unk_InlineUser_00722190(NUMTL *material, NUDISPLAYLIST *list,
+                             NUDISPLAYLISTITEM *geometry, i32 count,
+                             NUDISPLAYLISTITEM **output, numtx_s *matrix,
+                             void **packet, numtx_s *skin, void *weights,
+                             f32 alpha) {
+  for (i32 i = 0; i < count; i++) {
+    DisplayListProcessSpecialItemPC(material, list, &geometry[i], i, output,
+                                    &matrix[i], packet, skin, weights, alpha,
+                                    0);
+    DisplayListProcessSpecialItemPC(material, &list[i], &geometry[i], i, output,
+                                    matrix, packet, skin, weights, alpha, 1);
+  }
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

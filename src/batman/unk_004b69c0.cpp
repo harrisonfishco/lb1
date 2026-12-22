@@ -47,7 +47,7 @@ void MenuReset(void);
 void ResetTimer(TIMER *timer, f32 reset_time);
 
 // FUNCTION: LEGOBATMAN 0x004b6a10
-void EndMissionsMenu() {
+__declspec(noinline) void EndMissionsMenu() {
   LevLock[3] = 1;
   LevTime[3] = 0.6f;
   MenuRememberCursor(&GameMenu[g_unk0099e384]);
@@ -88,8 +88,10 @@ struct MS_MISSION {
   u8 pad12[6];
 };
 struct MS_ACTIVE {
-  u8 pad00[0x12];
-  i8 index;
+  u8 pad00[2];
+  i16 level; // 0x02
+  u8 pad04[0xe];
+  i8 index; // 0x12
 };
 struct MS_SYS {
   MS_MISSION *missions;
@@ -111,6 +113,131 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                           f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                           u8 green, u8 blue, f32 max_width, i32 max_lines);
+
+struct MS_PAD {
+  u32 buttons_pressed; // 0x00
+  u32 pad04;
+  u32 stick_pressed; // 0x08
+  u8 pad0c[0x60 - 0xc];
+};
+struct MS_LDATA {
+  u8 pad[0x150];
+};
+// GLOBAL: LEGOBATMAN 0x00a96390
+extern MS_PAD MissionPads[2];
+// GLOBAL: LEGOBATMAN 0x00aca818
+extern u8 MissionPacket[]; // [0..1] active_player, [2..3] selected
+#define MissionActivePlayer MissionPacket
+#define MissionSelected(i) MissionPacket[(i) + 2]
+// GLOBAL: LEGOBATMAN 0x0095f778
+extern u32 g_unk0095f778;
+// GLOBAL: LEGOBATMAN 0x0095f77c
+extern u32 g_unk0095f77c;
+// GLOBAL: LEGOBATMAN 0x0095f748
+extern u32 g_unk0095f748;
+// GLOBAL: LEGOBATMAN 0x0095f74c
+extern u32 g_unk0095f74c;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00ab0884
+extern i32 NextArea_FreePlay;
+// GLOBAL: LEGOBATMAN 0x00ab0894
+extern i32 FreePlay;
+// GLOBAL: LEGOBATMAN 0x00aca894
+extern MS_LDATA *LDataList;
+// GLOBAL: LEGOBATMAN 0x00aca89c
+extern MS_LDATA *NewLData;
+static f32 MissionsAlpha;        // 0x009cb020
+static f32 MissionIconScale[20]; // 0x009caf30
+
+void InitMission(MISSIONSYS *system, i32 index);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+
+// FUNCTION: LEGOBATMAN 0x004b6c00
+void MenuUpdateMissions(MENU *menu) {
+  i32 previous = MissionMenuSelection;
+  i32 right = 0;
+  i32 left = 0;
+  i32 start = 0;
+  i32 cancel = 0;
+  i32 player = 0;
+  i32 index;
+  if (MissionSys == 0) {
+    cancel = 1;
+  }
+  for (; player < 2; ++player) {
+    MS_PAD *pad;
+    if (start != 0 || cancel != 0) {
+      break;
+    }
+    if (MissionActivePlayer[player] == 0) {
+      continue;
+    }
+    pad = &MissionPads[player];
+    if (pad->buttons_pressed & g_unk0095f778) {
+      if (MissionActivePlayer[0] == 0 || MissionActivePlayer[1] == 0) {
+        start = 1;
+      } else if (MissionSelected(player) == 0) {
+        MissionSelected(player) = 1;
+        if (MissionSelected(0) != 0 && MissionSelected(1) != 0) {
+          start = 1;
+        } else {
+          GameAudio_PlaySfx(0x43, 0, 0, 0);
+        }
+      }
+    } else if (pad->buttons_pressed & g_unk0095f77c) {
+      if (MissionActivePlayer[0] == 0 || MissionActivePlayer[1] == 0 ||
+          MissionSelected(player) == 0) {
+        cancel = 1;
+      } else {
+        MissionSelected(player) = 0;
+        GameAudio_PlaySfx(0x44, 0, 0, 0);
+      }
+    } else if (MissionSelected(0) == 0 && MissionSelected(1) == 0) {
+      if ((pad->stick_pressed & g_unk0095f748) != 0 ||
+          (pad->buttons_pressed & g_unk0095f748) != 0) {
+        left = 1;
+      } else if ((pad->stick_pressed & g_unk0095f74c) != 0 ||
+                 (pad->buttons_pressed & g_unk0095f74c) != 0) {
+        right = 1;
+      }
+    }
+  }
+  if (start != 0) {
+    InitMission((MISSIONSYS *)MissionSys, MissionMenuSelection);
+    GameAudio_PlaySfx(0x43, 0, 0, 0);
+    NextArea_FreePlay = 0;
+    FreePlay = 0;
+    NewLData = &LDataList[MissionSys->active_mission->level];
+  } else if (cancel != 0) {
+    GameAudio_PlaySfx(0x44, 0, 0, 0);
+    EndMissionsMenu();
+  } else if (left != 0) {
+    if (MissionMenuSelection > 0) {
+      --MissionMenuSelection;
+    }
+  } else if (right != 0 &&
+             MissionMenuSelection < ((MISSIONSYS *)MissionSys)->count - 1) {
+    ++MissionMenuSelection;
+  }
+  if (MissionMenuSelection != previous) {
+    GameAudio_PlaySfx(0x42, 0, 0, 0);
+    MissionsAlpha = 0.0f;
+  } else {
+    MissionsAlpha += FRAMETIME * 2.0f;
+    if (MissionsAlpha > 1.0f) {
+      MissionsAlpha = 1.0f;
+    }
+  }
+  if (MissionSys != 0) {
+    for (index = 0; index < ((MISSIONSYS *)MissionSys)->count; ++index) {
+      MissionIconScale[index] =
+          SeekValF(MissionIconScale[index],
+                   index == MissionMenuSelection ? 1.0f : 0.0f, 5.0f);
+    }
+    UpdateMissionIconX((MISSIONSYS *)MissionSys, 0);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x004b76b0
 void MenuDrawEndMission(MENU *menu) {

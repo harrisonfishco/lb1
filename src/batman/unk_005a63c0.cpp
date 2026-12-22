@@ -172,6 +172,44 @@ void Techno_InitPickups(PickupWorld *world) {
   }
 }
 
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NewTerrPlatformsOff(void);
+f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+void NuMtxSetRotationY(numtx_s *m, i32 a);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+int qrand(void);
+// GLOBAL: LEGOBATMAN 0x009ca98c
+extern f32 g_unk009ca98c;
+// GLOBAL: LEGOBATMAN 0x009f7a44
+extern "C" nuvec_s ShadNorm;
+
+// FUNCTION: LEGOBATMAN 0x005a6e40
+static void FUN_005a6e40(TECHNO *t) {
+  t->v5c = *(nuvec_s *)((char *)t->type + 4);
+  NuVecRotateY(&t->v5c, &t->v5c, (u16)t->s7c);
+  NuVecAdd(&t->v5c, &t->v5c, &t->position);
+  NewTerrPlatformsOff();
+  f32 h = GameShadow(NULL, &t->v5c, g_unk009ca98c, -1);
+  t->v5c.y = h;
+  if (h != 2000000.0f) {
+    t->v5c.y = h + 0.005f;
+    FindAnglesZX(&ShadNorm, &t->s7e, &t->s80);
+  }
+  t->f68 = 0.0f;
+  t->active = 1;
+  t->visible = 1;
+  t->b2 = 0;
+  t->done = (t->i84 & 2) == 0;
+  t->s88 = qrand();
+  NuStrCpy(t->name8c, t->name9c);
+  t->fbc = 0.0f;
+  t->fc0 = 0.0f;
+  NuMtxSetRotationY((numtx_s *)t, (u16)t->s7c);
+  NuMtxTranslate((numtx_s *)t, &t->position);
+}
+
 // FUNCTION: LEGOBATMAN 0x005a6fe0
 void Techno_Activate(GIZMO *gizmo, i32 active) {
   if (gizmo != NULL)
@@ -212,45 +250,6 @@ struct Unk5a7010World {
   TECHNO *ents;
   i32 count;
 };
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NewTerrPlatformsOff(void);
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
-void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-int qrand(void);
-// GLOBAL: LEGOBATMAN 0x009ca98c
-extern f32 g_unk009ca98c;
-// GLOBAL: LEGOBATMAN 0x009f7a44
-extern "C" nuvec_s ShadNorm;
-
-// Stand-in for 0x5a6e40 (lives in no file yet): gives FUN_005a7010 its register
-// convention.
-static void FUN_005a6e40(TECHNO *t) {
-  nuvec_s *p = &t->v5c;
-  *p = *(nuvec_s *)((char *)t->type + 4);
-  NuVecRotateY(p, p, (u16)t->s7c);
-  NuVecAdd(p, p, &t->position);
-  NewTerrPlatformsOff();
-  f32 h = GameShadow(NULL, p, g_unk009ca98c, -1);
-  p->y = h;
-  if (h != 2000000.0f) {
-    p->y = h + 0.005;
-    FindAnglesZX(&ShadNorm, &t->s7e, &t->s80);
-  }
-  t->f68 = 0.0f;
-  t->active = 1;
-  t->visible = 1;
-  t->b2 = 0;
-  t->done = (t->i84 & 2) == 0;
-  t->s88 = qrand();
-  NuStrCpy(t->name8c, t->name9c);
-  t->fbc = 0.0f;
-  t->fc0 = 0.0f;
-  NuMtxSetRotationY((numtx_s *)t, (u16)t->s7c);
-  NuMtxTranslate((numtx_s *)t, &t->position);
-}
 // FUNCTION: LEGOBATMAN 0x005a7010
 void FUN_005a7010(Unk5a7010World *world, i32 unused, u32 *mask) {
   if (world) {

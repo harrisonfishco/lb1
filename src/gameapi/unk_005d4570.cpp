@@ -1,6 +1,8 @@
 // gameapi/unk_005d4570.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../batman/leveldata_unk.h"
+#include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -379,5 +381,84 @@ void Unk_005d5330(Unk005d5330View *h) {
   if (h != NULL && h->f16 == 0 && h->f14 != 0) {
     h->f16 = 1;
     Hint_SaveGameState((HINT *)h);
+  }
+}
+
+struct MISSIONSYS_s;
+struct MISSIONDATA_s;
+MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
+WORLDINFO_s *WorldInfo_CurrentlyActive();
+i32 GetMenuID();
+float SeekLinearF(float current, float target, float step);
+
+// GLOBAL: LEGOBATMAN 0x00960d94
+extern i32 g_unk00960d94;
+extern i32 CUTSTOPGAME;
+extern i32 MiniCutCam;
+extern i32 g_unk00ab0898;
+extern i32 BonusArea;
+extern i32 ChallengeMode;
+extern f32 g_unk00a97d70;
+extern f32 g_unk00aca890;
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00acb6c4
+extern i32 (*g_unk00acb6c4)(void);
+// GLOBAL: LEGOBATMAN 0x00ac6f44
+extern f32 (*g_unk00ac6f44)(void);
+
+// from saga-pc legoapi/hint.cpp (Hint_Process)
+// STUB: LEGOBATMAN 0x005d5360
+void FUN_005d5360(f32 elapsed) {
+  i32 available = 1;
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  HINT *hint;
+  f32 target;
+  f32 step;
+
+  if (hintsys.hints == NULL) {
+    return;
+  }
+
+  if (g_unk00960d94 == 0 || CUTSTOPGAME != 0 || MiniCutCam == 1 ||
+      MiniCutCam == 2 || MiniCutCam == 3 || g_unk00ab0898 != 0 ||
+      BonusArea != 0 ||
+      (world->area != NULL && (*(u32 *)((char *)world->area + 0x7c) & 0x104)) ||
+      GetMenuID() != -1 || g_unk00a97d70 != 0.0f ||
+      (world->area != NULL && (*((u8 *)world->area + 0x7c) & 0x40) &&
+       g_unk00acb6c4 != NULL && g_unk00acb6c4() != 0)) {
+    available = 0;
+  }
+  if (ChallengeMode != 0 || Mission_Active(NULL) != NULL ||
+      g_unk00aca890 > 0.0f) {
+    available = 0;
+  }
+  if (g_unk00a97d70 != 0.0f) {
+    available = 0;
+  }
+
+  for (hint = hintsys.hints; hint->id != -1; ++hint) {
+    if (hintsys.active_hint != hint && hint->cooldown > 0.0f) {
+      hint->cooldown -= elapsed;
+    }
+    if (available && hintsys.active_hint == NULL && hint->unknown_15[1] == 0 &&
+        hint->update_fn != NULL && hint->update_fn(hint) != 0 &&
+        !(hint->cooldown > 0.0f) && hint->unknown_15[1] != 1 &&
+        (!(world->current_level->flags & 0x1000000) || (hint->flags & 4))) {
+      FUN_005d51e0((Unk5d51e0Hint *)hint, 0, 0);
+    }
+  }
+
+  target = g_unk00aca890 > 0.0f
+               ? 0.0f
+               : (g_unk00ac6f44 != NULL ? g_unk00ac6f44() : 1.0f);
+  step = FRAMETIME * 3.0;
+  hintsys.alpha = SeekLinearF(hintsys.alpha, target, step);
+  hint = hintsys.active_hint;
+  if (hint != NULL) {
+    hintsys.display_elapsed += elapsed;
+    if (hint->display_duration > 0.0f &&
+        hintsys.display_elapsed >= hint->display_duration) {
+      hintsys.active_hint = NULL;
+    }
   }
 }

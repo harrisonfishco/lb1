@@ -299,3 +299,113 @@ void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
     DeactivateCharacter(name);
   }
 }
+
+struct Techno00482aa0 {
+  u8 pad0[0x82];
+  u8 movement;    // 0x82
+  u8 target_mode; // 0x83
+  u8 pad84[0x8b - 0x84];
+  u8 f8b_0 : 3;
+  u8 complete : 1;
+  u8 f8b_4 : 4;
+  char target_name[0x10]; // 0x8c
+  u8 pad9c[0xb8 - 0x9c];
+  void *controlled; // 0xb8
+};
+struct Operator00482aa0 {
+  u8 pad0[0x9db];
+  u8 character_context; // 0x9db
+};
+struct GizWorld00482aa0 {
+  u8 pad0[0x2b0c];
+  void *gizmo_sys; // 0x2b0c
+};
+struct GameObject_s;
+struct GAMEPAD_s;
+struct GAMECAMERA_s;
+struct TechnoTarget_s;
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *GameCam;
+i32 Techno_FindOperator(void *target, GAMEPAD_s **pad,
+                        GameObject_s **operator_object);
+void *FUN_005a65a0(TechnoTarget_s *techno);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+
+// FUNCTION: LEGOBATMAN 0x00482aa0
+void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params,
+                               i32 count) {
+  char *techno_name = 0;
+  char *target_name = 0;
+  char old_name[16] = "";
+  i32 target_kind = 0;
+  Operator00482aa0 *operator_object = 0;
+  u8 movement = 0xff;
+  for (i32 index = 0; index < count; ++index) {
+    char *value = NuStrIStr(params[index], "techno=");
+    if (value != 0) {
+      techno_name = value + NuStrLen("techno=");
+    } else if ((value = NuStrIStr(params[index], "target=")) != 0) {
+      target_name = value + NuStrLen("target=");
+    } else if (NuStrICmp(value, "Move_Waggle") == 0) {
+      movement = 1;
+    } else if (NuStrICmp(value, "Move_Spin") == 0) {
+      movement = 2;
+    } else if (NuStrICmp(value, "Move_Horizontal") == 0) {
+      movement = 4;
+    } else if (NuStrICmp(value, "Move_Vertical") == 0) {
+      movement = 3;
+    } else if (NuStrICmp(value, "Move_Hold") == 0) {
+      movement = 0;
+    } else if (NuStrICmp(params[index], "GIZMO") == 0) {
+      target_kind = 3;
+    } else if (NuStrICmp(params[index], "HSPECIAL") == 0) {
+      target_kind = 2;
+    } else if (NuStrICmp(params[index], "CREATURE") == 0) {
+      target_kind = 1;
+    } else if (NuStrICmp(params[index], "NO_TARGET") == 0) {
+      target_kind = -1;
+    }
+  }
+  if (techno_name == 0 || (target_name == 0 && target_kind != -1)) {
+    return;
+  }
+  void **gizmo = (void **)GizmoFindByName(
+      ((GizWorld00482aa0 *)WORLD)->gizmo_sys,
+      GizmoGetTypeIDByName(((GizWorld00482aa0 *)WORLD)->gizmo_sys, "Techno"),
+      techno_name);
+  Techno00482aa0 *techno = (Techno00482aa0 *)(gizmo != 0 ? *gizmo : 0);
+  if (techno == 0) {
+    return;
+  }
+  if (movement != 0xff) {
+    techno->movement = movement;
+  }
+  if (target_kind == -1) {
+    Techno_FindOperator(techno->controlled, 0,
+                        (GameObject_s **)&operator_object);
+    techno->controlled = 0;
+    NuStrCpy(techno->target_name, "");
+    techno->complete = 0;
+    techno->target_mode = 0;
+    if (operator_object != 0) {
+      operator_object->character_context = 0xff;
+    }
+  }
+  void *old_controlled = techno->controlled;
+  NuStrCpy(old_name, techno->target_name);
+  i32 old_complete = techno->complete;
+  techno->controlled = 0;
+  NuStrNCpy(techno->target_name, target_name, sizeof(techno->target_name));
+  techno->target_mode = (u8)target_kind;
+  techno->complete = 0;
+  GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+  if (FUN_005a65a0((TechnoTarget_s *)techno) == 0) {
+    techno->target_mode = 0;
+    if (FUN_005a65a0((TechnoTarget_s *)techno) == 0) {
+      NuStrCpy(techno->target_name, old_name);
+      techno->complete = old_complete;
+      techno->target_mode = (u8)target_kind;
+      techno->controlled = old_controlled;
+    }
+  }
+}

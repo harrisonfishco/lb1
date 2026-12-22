@@ -5,9 +5,11 @@
 #include "../../numath/nuinline_unk.h"
 #include "../../numath/numtx_inline_unk.h"
 #include "../../numath/nutrig_unk.h"
+#include "../../numath/nuvec4.h"
 #include "../nu3d_types.h"
 #include "pc_types.h"
 #include <d3d9.h>
+#include <stdio.h>
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -1059,6 +1061,175 @@ i32 NuTexImageSizeMips(i32 type, i32 width, i32 height, i32 mips) {
   return size;
 }
 
+static void PCGraphicsError(...);
+__int64 NuFilePos(int file);
+__int64 NuFileSeek(int file, __int64 offset, int whence);
+
+struct NuTexBmpColour {
+  u8 blue, green, red, reserved;
+};
+struct NuTexBmpFileHeader { // 2 + the 14 file bytes
+  u16 pad;
+  u16 type;
+  u32 size;
+  u16 reserved1;
+  u16 reserved2;
+  u32 data_offset;
+};
+struct NuTexBmpInfoHeader { // 40
+  u32 size;
+  i32 width;
+  i32 height;
+  u16 planes;
+  u16 bit_count;
+  u32 compression;
+  u32 image_size;
+  i32 x_pels;
+  i32 y_pels;
+  u32 colours_used;
+  u32 colours_important;
+};
+struct NuTexBmp { // 0x24
+  i32 type;
+  i32 width;
+  i32 height;
+  i32 mips;
+  u8 *data;    // 0x10
+  u8 *palette; // 0x14
+  i32 unk18[3];
+};
+
+// GLOBAL: LEGOBATMAN 0x029dddf0
+extern char g_unk029dddf0[];
+// GLOBAL: LEGOBATMAN 0x029dde70
+extern NuTexBmpColour g_unk029dde70[256];
+
+// STUB: LEGOBATMAN 0x006e6490
+i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
+  i32 file;
+  NuTexBmpFileHeader file_header;
+  NuTexBmpInfoHeader info_header;
+  i32 palette_size;
+  i32 width;
+  i32 height;
+  i32 levels;
+  i32 row_size;
+  i32 size;
+  u8 *row;
+  u8 *top;
+  u8 *bottom;
+  NuTexBmpColour swapped;
+  u8 blue;
+  i32 i;
+
+  file = NuFileOpen(path, 0);
+  if (file != 0) {
+    if (bitmap != NULL) {
+      memset(bitmap, 0, sizeof(*bitmap));
+      NuFilePos(file);
+      NuFileRead(file, &file_header.type, 14);
+      NuFileRead(file, &info_header, sizeof(info_header));
+      switch (info_header.bit_count) {
+      case 32:
+        bitmap->type = 3;
+        palette_size = 0;
+        break;
+      case 24:
+        bitmap->type = 2;
+        palette_size = 0;
+        break;
+      case 4:
+        bitmap->type = 4;
+        palette_size = 0x40;
+        NuFileRead(file, g_unk029dde70, 0x40);
+        for (i = 0; i < 0x10; i++) {
+          swapped = g_unk029dde70[i];
+          blue = swapped.blue;
+          swapped.blue = swapped.red;
+          swapped.red = blue;
+          g_unk029dde70[i] = swapped;
+        }
+        break;
+      case 8:
+        bitmap->type = 5;
+        palette_size = 0x400;
+        NuFileRead(file, g_unk029dde70, 0x400);
+        for (i = 0; i < 0x100; i++) {
+          swapped = g_unk029dde70[i];
+          blue = swapped.blue;
+          swapped.blue = swapped.red;
+          swapped.red = blue;
+          g_unk029dde70[i] = swapped;
+        }
+        break;
+      default:
+        PCGraphicsError(info_header.bit_count, path);
+        break;
+      }
+      width = info_header.width;
+      height = info_header.height;
+      bitmap->width = width;
+      bitmap->height = height;
+      bitmap->mips = mips;
+      row_size = (NuTexFormatBpp(bitmap->type) * width + 7) / 8;
+      mips++;
+      size = 0;
+      do {
+        size += NuTexFormatBpp(bitmap->type) * height * width / 8;
+        width >>= 1;
+        height >>= 1;
+      } while (--mips != 0);
+      bitmap->data = (u8 *)NuMemAllocFn(
+          size,
+          "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
+          "nutex_pc.cpp",
+          0x1c3);
+      if (palette_size != 0) {
+        bitmap->palette = (u8 *)NuMemAllocFn(
+            palette_size,
+            "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
+            "nutex_pc.cpp",
+            0x1c6);
+      } else {
+        bitmap->palette = NULL;
+      }
+      _flushall();
+      NuFileSeek(file, file_header.data_offset, 0);
+      NuFileRead(file, bitmap->data,
+                 NuTexFormatBpp(bitmap->type) * bitmap->height * bitmap->width /
+                     8);
+      row = (u8 *)NuMemAllocFn(
+          row_size,
+          "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
+          "nutex_pc.cpp",
+          0x1ce);
+      top = bitmap->data;
+      bottom =
+          top +
+          NuTexFormatBpp(bitmap->type) * bitmap->height * bitmap->width / 8 -
+          row_size;
+      while (bottom > top) {
+        memcpy(row, top, row_size);
+        memcpy(top, bottom, row_size);
+        memcpy(bottom, row, row_size);
+        top += row_size;
+        bottom -= row_size;
+      }
+      NuMemFreeFn(row,
+                  "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
+                  "nutex_pc.cpp",
+                  0x1dd);
+      if (palette_size != 0) {
+        memcpy(bitmap->palette, g_unk029dde70, palette_size);
+      }
+    }
+    NuFileClose(file);
+    return 1;
+  }
+  sprintf(g_unk029dddf0, "Cannot open file: %s", path);
+  return 0;
+}
+
 struct NuTexUnk006e6880Tex {
   char pad0[0x7c];
   IDirect3DTexture9 *d3dtex;
@@ -1204,12 +1375,165 @@ void NuTexUnk006e6ba0() {
   g_nutex_029dcbdc = 0;
 }
 
+float NuRandFloatSeeded(unsigned int *seed);
+void NuMtxInvR(numtx_s *m, numtx_s *m0);
+void NuMtxScale(numtx_s *m, nuvec_s *s);
+f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, NUMTX *m);
+
+// The fields of NUMTL the water table update reads.
+struct WaterMaterial {
+  u8 pad00[0x60];
+  f32 transform_scale; // 0x60
+  u8 pad64[0x6c - 0x64];
+  f32 amplitude; // 0x6c
+};
+
+// GLOBAL: LEGOBATMAN 0x029dcbe0
+extern WaterMaterial *g_nutex_029dcbe0;
+// GLOBAL: LEGOBATMAN 0x029dcbe4
+extern i32 g_nutex_029dcbe4;
+// GLOBAL: LEGOBATMAN 0x00ad31b8
+extern i32 g_unk00ad31b8;
+// GLOBAL: LEGOBATMAN 0x009a18bc
+extern f32 g_unk009a18bc;
+// GLOBAL: LEGOBATMAN 0x009a18c0
+extern f32 g_unk009a18c0;
+// GLOBAL: LEGOBATMAN 0x029be638
+extern NUVEC4 g_unk029be638[32];
+// GLOBAL: LEGOBATMAN 0x029f3d20
+extern NUMTX CameraMtx;
+
+// FUNCTION: LEGOBATMAN 0x006e6bc0
+void FUN_006e6bc0(f32 time, i32 unused, WaterMaterial *material) {
+  NUMTX matrix;
+  NUVEC scale;
+  u32 seed;
+  f32 radius;
+  i32 i;
+  scale.x = 0.5f;
+  scale.y = 0.5f;
+  scale.z = 0.5f;
+  if (g_nutex_029dcbe0 == NULL) {
+    g_nutex_029dcbe0 = material;
+  }
+  if (g_nutex_029dcbe4 != g_unk00ad31b8) {
+    g_unk009a18c0 += material->transform_scale * g_unk009a18bc;
+  }
+  if (g_nutex_029dcbe0 == material && g_nutex_029dcbe4 == g_unk00ad31b8) {
+    return;
+  }
+  g_nutex_029dcbe4 = g_unk00ad31b8;
+  g_nutex_029dcbe0 = material;
+  NuMtxInvR(&matrix, &CameraMtx);
+  NuMtxScale(&matrix, &scale);
+  matrix.m03 = matrix.m13 = matrix.m23 = 0.0f;
+  seed = 0x11;
+  radius = material->amplitude * time;
+  NuRandFloatSeeded(&seed);
+  for (i = 0; i < 32; ++i) {
+    NUVEC point;
+    NUVEC transformed;
+    f64 speed =
+        (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.8f) * g_unk009a18c0;
+    point.x = NuRandFloatSeeded(&seed) * (f64)6.283f + speed;
+    point.x = NuSinApprox((i32)(point.x * (f64)10430.378f)) * radius;
+    point.y = 0.0f;
+    speed = (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.7f) * g_unk009a18c0;
+    point.z = NuRandFloatSeeded(&seed) * (f64)6.283f + speed;
+    point.z = NuSinApprox((i32)(point.z * (f64)10430.378f)) * radius;
+    NuVecMtxTransformH(&transformed, &point, &matrix);
+    g_unk029be638[i].x = transformed.x;
+    g_unk029be638[i].y = transformed.y;
+    g_unk029be638[i].z = 1.0f;
+    g_unk029be638[i].w = point.x;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006e6d80
 void NuTexUnk006e6d80() {
   if (g_nutex_029dcbe8) {
     g_nutex_029dcbe8->Release();
     g_nutex_029dcbe8 = 0;
   }
+}
+
+// ID3DXEffect, down to the one method used here.
+struct WaterEffect;
+struct WaterEffectVt {
+  u8 pad00[0x90];
+  i32(__stdcall *SetVectorArray)(WaterEffect *, const char *, const void *,
+                                 u32);
+};
+struct WaterEffect {
+  WaterEffectVt *vt;
+};
+struct WaterSurface {
+  u8 pad00[0x3c];
+  i32 first_vertex; // 0x3c
+};
+struct WaterGeom {
+  u8 pad00[0x10];
+  i32 vertex_count; // 0x10
+  u8 pad14[0x2c - 0x14];
+  WaterSurface *surface; // 0x2c
+  u8 pad30[0x48 - 0x30];
+  void *vertex_buffer; // 0x48
+  u8 pad4c[0x6c - 0x4c];
+  i32 stream_format; // 0x6c
+};
+struct WaterVertex { // 0x24
+  NUVEC position;
+  u8 pad0c[0x24 - 0xc];
+};
+struct Unk_VtObj2;
+struct Unk_VtObj;
+void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
+i32 FUN_00531520(Unk_VtObj *o);
+void BeginUnk009d58f4Section(void);
+void EndUnk009d58f4Section(void);
+extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
+                                           u32 vertex_format, i32 pool,
+                                           void **resource);
+extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
+                                        u32 stride);
+
+// STUB: LEGOBATMAN 0x006e6da0
+void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom,
+                               WaterEffect *effect) {
+  WaterVertex *vertices;
+  f32 *indices;
+  f32 *index;
+  WaterVertex *vertex;
+  i32 i;
+  effect->vt->SetVectorArray(effect, "mtxWaterTable", g_unk029be638, 32);
+  if (g_nutex_029dcbe8 == NULL) {
+    PCDeviceCreateVertexBuffer(0x17700, 0x208, 0, 0,
+                               (void **)&g_nutex_029dcbe8);
+  }
+  BeginUnk009d58f4Section();
+  FUN_005314f0(geom->surface->first_vertex * 0x24, geom->vertex_count * 0x24,
+               (i32)&vertices, 0, (Unk_VtObj2 *)geom->vertex_buffer);
+  FUN_005314f0(0, 0, (i32)&indices, 0x2000, (Unk_VtObj2 *)g_nutex_029dcbe8);
+  index = indices;
+  vertex = vertices;
+  for (i = 0; i < geom->vertex_count; ++i) {
+    f32 x = vertex[i].position.x;
+    f32 z = vertex[i].position.z;
+    u32 cell_x = (u32)x;
+    u32 cell_z = (u32)z;
+    u32 seed = (((cell_z << 2) ^ cell_x) << 3) ^ (cell_z * cell_x);
+    index[i] = (f32)(((i32)(NuRandFloatSeeded(&seed) * 1.5 + z) +
+                      (i32)(NuRandFloatSeeded(&seed) * 1.5 + x)) &
+                     0x1f);
+  }
+  FUN_00531520((Unk_VtObj *)geom->vertex_buffer);
+  FUN_00531520((Unk_VtObj *)g_nutex_029dcbe8);
+  if (geom->stream_format == 0x400 || geom->stream_format == 0x480) {
+    PCDeviceSetStreamSource(2, g_nutex_029dcbe8, 0, 4);
+  } else {
+    PCDeviceSetStreamSource(1, g_nutex_029dcbe8, 0, 4);
+  }
+  EndUnk009d58f4Section();
 }
 
 // FUNCTION: LEGOBATMAN 0x006e6fa0
@@ -1300,6 +1624,77 @@ void NuTexSetViewport(int x, int y, int w, int h) {
   g_nutex_viewport.MinZ = 0.0f;
   g_nutex_viewport.MaxZ = 1.0f;
   D3DUnk00531110(&g_nutex_viewport);
+}
+
+void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
+void NuMtxSetScale(numtx_s *m, nuvec_s *s);
+void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
+void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
+                            f32 *zFar);
+void NuMtxGetFrustumD3D(NUMTX *matrix, f32 *left, f32 *right, f32 *bottom,
+                        f32 *top, f32 *z_near_out, f32 *z_far_out);
+extern "C" void FUN_00692d10(i32 a, i32 b);
+// GLOBAL: LEGOBATMAN 0x009a18e4
+extern f32 g_unk009a18e4;
+// GLOBAL: LEGOBATMAN 0x009a1a18
+extern f32 g_unk009a1a18;
+// GLOBAL: LEGOBATMAN 0x009a1a1c
+extern f32 g_unk009a1a1c;
+// GLOBAL: LEGOBATMAN 0x009a1a20
+extern f32 g_unk009a1a20;
+// GLOBAL: LEGOBATMAN 0x009a1a24
+extern f32 g_unk009a1a24;
+// GLOBAL: LEGOBATMAN 0x029de270
+extern NUMTX g_unk029de270;
+// GLOBAL: LEGOBATMAN 0x029de2b0
+extern NUMTX g_unk029de2b0;
+// GLOBAL: LEGOBATMAN 0x029de2f0
+extern NUMTX g_unk029de2f0;
+
+// FUNCTION: LEGOBATMAN 0x006e7280
+void FUN_006e7280(NUMTX *view, NUMTX *projection) {
+  NUVEC scale;
+  NUVEC translation;
+  scale.z = 1.0f;
+  translation.z = translation.y = translation.x = 0.0f;
+  scale.x = g_unk009a1a18;
+  scale.y = g_unk009a1a1c;
+  NuMtxSetScale(&g_unk029de2f0, &scale);
+  translation.x = g_unk009a1a20;
+  translation.y = g_unk009a1a24;
+  NuMtxSetTranslation(&g_unk029de2b0, &translation);
+  NuMtxMulH(&g_unk029de270, projection, &g_unk029de2f0);
+  NuMtxMulH(&g_unk029de270, &g_unk029de270, &g_unk029de2b0);
+  *(NUMTX *)&g_unk00b109d0 = *view;
+  *(NUMTX *)&g_unk029965b0 = g_unk029de270;
+  NUMTX view_inverse;
+  NuMtxInvH(&view_inverse, (NUMTX *)&g_unk00b109d0);
+  NUVEC4 *origin = (NUVEC4 *)&g_unk0299659c;
+  origin->x = view_inverse.m30 / view_inverse.m33;
+  origin->y = view_inverse.m31 / view_inverse.m33;
+  origin->z = view_inverse.m32 / view_inverse.m33;
+  origin->w = g_unk009a18e4;
+  FUN_00692d10(0x59, (i32)&g_unk0299659c);
+  NuMtxMulH((NUMTX *)&g_unk00b08080, (NUMTX *)&g_unk00b109d0,
+            (NUMTX *)&g_unk029965b0);
+  NuMtxInvH((NUMTX *)&g_unk029965f8, (NUMTX *)&g_unk00b08080);
+  FUN_00692d10(0x12, (i32)&g_unk00b109d0);
+  FUN_00692d10(0x13, (i32)&g_unk00b08080);
+  f32 fovy;
+  f32 aspect;
+  f32 z_near;
+  f32 z_far;
+  NuMtxGetPerspectiveD3D((NUMTX *)&g_unk029965b0, &fovy, &aspect, &z_near,
+                         &z_far);
+  NUVEC4 depth = {z_near, z_far, z_far - z_near,
+                  1.0f / ((NUMTX *)&g_unk029965b0)->m22};
+  FUN_00692d10(0x45, (i32)&depth);
+  NUVEC4 frustum;
+  NuMtxGetFrustumD3D((NUMTX *)&g_unk029965b0, &frustum.x, &frustum.y,
+                     &frustum.z, &frustum.w, &z_near, &z_far);
+  frustum.y -= frustum.x;
+  frustum.w -= frustum.z;
+  FUN_00692d10(0x46, (i32)&frustum);
 }
 
 // Keeps the header-static copies above alive until their real callers are
@@ -1725,6 +2120,99 @@ static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
 i32 Unk_InlineUser_006e7a30(VUCHARIDX *map, i32 slot, u16 c, u16 g) {
   slot = NuQFntMapAdd(map, slot, c, g);
   return NuQFntMapAdd(map, slot, g, c);
+}
+
+// The fields of NUMTL the font material set-up writes.
+struct numtl_s {
+  u8 pad00[0x40];
+  u32 attribs;  // 0x40
+  u32 attribs2; // 0x44
+  u8 pad48[0x54 - 0x48];
+  f32 diffuse_r; // 0x54
+  f32 diffuse_g; // 0x58
+  f32 diffuse_b; // 0x5c
+  u8 pad60[0x70 - 0x60];
+  f32 opacity;    // 0x70
+  i16 texture_id; // 0x74
+};
+
+struct nuqfnt_render_data_s { // size 0x58
+  u32 colour;                 // 0x00
+  u8 pad04[0x50 - 4];
+  f32 x_scale; // 0x50
+  f32 y_scale; // 0x54
+};
+
+struct numtl_s *NuMtlCreateEx(i32 count, u32 plane);
+void NuMtlUpdate(struct numtl_s *mtl);
+i32 NuTexGetWidth(i32 tex_id);
+i32 NuTexGetHeight(i32 tex_id);
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e7a60
+static i32 NuQFntAtlasReadPS(VUFNT *font, i32 texture_id, i32 flags, i32 plane,
+                             VARIPTR *buffer, VARIPTR end) {
+  struct nuqfnt_render_data_s *platform;
+  struct numtl_s *material;
+
+  NuTexGetWidth(texture_id);
+  NuTexGetHeight(texture_id);
+  buffer->addr = (buffer->addr + 15) & ~15U;
+  font->platform_data = (struct nuqfnt_render_data_s *)buffer->void_ptr;
+  buffer->addr += sizeof(struct nuqfnt_render_data_s);
+  platform = font->platform_data;
+  font->x_scale = &platform->x_scale;
+  font->y_scale = &platform->y_scale;
+  font->color_abgr = &platform->colour;
+  font->material = NuMtlCreateEx(1, plane);
+  if (font->material != NULL) {
+    font->material->diffuse_r = 1.0f;
+    font->material->diffuse_g = 1.0f;
+    font->material->diffuse_b = 1.0f;
+    font->material->attribs = (font->material->attribs & ~0x1000U) | 0x2000U;
+    font->material->attribs |= 0xc000U;
+    font->material->opacity = 1.0f;
+    font->material->attribs = (font->material->attribs & ~14U) | 1U;
+    font->material->attribs |= 0x40000U;
+    font->material->texture_id = (i16)texture_id;
+    material = font->material;
+    if (flags & 8) {
+      material->attribs2 &= ~4U;
+    } else {
+      material->attribs2 |= 4U;
+    }
+    font->material->attribs = (font->material->attribs & ~0x10000U) | 0x20000U;
+    if (flags & 2) {
+      font->material->attribs &= ~15U;
+    } else {
+      font->material->attribs = (font->material->attribs & ~14U) | 1U;
+    }
+    if (flags & 0x40) {
+      font->material->attribs &= ~0xc000U;
+    } else if (flags & 0x20) {
+      font->material->attribs = (font->material->attribs & ~0x8000U) | 0x4000U;
+    } else {
+      font->material->attribs |= 0xc000U;
+    }
+    if (flags & 4) {
+      font->material->attribs = (font->material->attribs & ~0x20U) | 0x10U;
+    } else if (flags & 0x10) {
+      font->material->attribs = (font->material->attribs & ~0x10U) | 0x20U;
+    } else {
+      font->material->attribs &= ~0x30U;
+    }
+    NuMtlUpdate(font->material);
+    return 1;
+  }
+  return 0;
+}
+
+// Keeps NuQFntAtlasReadPS alive and static until its caller (0x6e7bf0) is in
+// this file.
+void Unk_InlineUser_006e7a60(VUFNT *font, i32 texture_id, i32 flags, i32 plane,
+                             VARIPTR *buffer, VARIPTR end) {
+  NuQFntAtlasReadPS(font, texture_id, flags, plane, buffer, end);
+  NuQFntAtlasReadPS(font, texture_id + 1, flags, plane, buffer, end);
 }
 
 // name is a pairing hint (saga-pc-guess): verify

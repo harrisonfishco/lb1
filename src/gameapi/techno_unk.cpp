@@ -366,7 +366,10 @@ struct Unk5a9860Ent {
   u8 pad0[0x1c];
   u8 b1c;
   u8 pad1d;
-  u16 flags1e;
+  u16 active : 1;
+  u16 visible : 1;
+  u16 disabled : 1;
+  u16 rest : 13;
   u8 pad20[0x28 - 0x20];
   f32 f28;
   u8 pad2c[4];
@@ -401,11 +404,67 @@ extern GRAPPLE DynamicGrapple[4];
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-// Stand-in for 0x005a9860 (lives in another file): gives FUN_005a9ab0 its
-// register convention.
-__declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e0, i32 count,
+extern f32 g_unk008510a4;
+
+// STUB: LEGOBATMAN 0x005a9860
+__declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
                                               nuvec_s *pos, Unk5a9860Tech *t,
-                                              void **out, f32 *dist, i32 one);
+                                              void **out, f32 *dist, i32 one) {
+  nuvec_s v;
+  for (i32 i = 0; i < count; ++i, ++e) {
+    f32 d;
+    if (t != 0 || one != 0) {
+      if (!e->visible || !e->active)
+        continue;
+      if (t != 0) {
+        if (e->b1c != 0 && e->p54 == 0)
+          continue;
+        if (e->disabled) {
+          if (FindTwoGameObjects(0, (i32)e, 0, 0) >= 2)
+            continue;
+          if (e->pp198 != 0) {
+            Unk5a9830Inner *in = *e->pp198;
+            if (in != 0 && (in->flags & 0x4000) != 0 && (in->flags & 1) == 0)
+              continue;
+          }
+          if (t->flags1fc & 0x80) {
+            if (t->b24d != 0 && !(t->flags1310 & 0x800000))
+              continue;
+            if (!(t->f6c <= 0.0f) && !(t->flags1310 & 0x800000))
+              continue;
+            if (t->b9db != -1) {
+              if (g_unk0096049c == -1 || t->b9db != g_unk0096049c)
+                continue;
+              if (!(t->f98c >= g_unk008510a8))
+                continue;
+            }
+          }
+        }
+        u32 bit = (t->flags1310 >> 0x17) & 1;
+        if (!((!bit && t->p190.y < e->f40) || (bit && t->p190.y < e->p30.y)))
+          continue;
+        if (!((e->disabled &&
+               t->p190.y > e->p30.y - (e->f50 + g_unk008510a8)) ||
+              (!e->disabled && t->f84 > e->f28)))
+          continue;
+        NuVecSub(&v, &t->p190, &e->p30);
+        NuVecRotateY(&v, &v, -*(i32 *)((u8 *)g_unk0095f624 + 0x1fc));
+        f32 side = NuFabs(v.z);
+        if (!(side < g_unk008510a4))
+          continue;
+        d = v.x * v.x;
+      } else {
+        d = NuVecDistSqr(pos, &e->p30, 0);
+      }
+    } else {
+      d = NuVecDistSqr(pos, &e->p30, 0);
+    }
+    if (*dist > d) {
+      *dist = d;
+      *out = e;
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x005a9ab0
 void *FUN_005a9ab0(Unk5a9b80Obj *obj, void *pos, Unk5a9ab0Tech *t,
@@ -1287,78 +1346,6 @@ i32 FUN_005aae80(void) {
     }
   }
   return 0;
-}
-
-static void FUN_005a9860(Unk5a9860Ent *e0, i32 count, nuvec_s *pos,
-                         Unk5a9860Tech *t, void **out, f32 *dist, i32 one) {
-  Unk5a9860Ent *e = e0;
-  i32 n = count;
-  for (; n > 0; n--, e++) {
-    f32 d;
-    if (t == 0 && one == 0) {
-      d = NuVecDistSqr(pos, &e->p30, 0);
-    } else {
-      u16 fl = e->flags1e;
-      if (!(fl & 2) || !(fl & 1))
-        continue;
-      if (t == 0) {
-        d = NuVecDistSqr(pos, &e->p30, 0);
-      } else {
-        if (e->b1c != 0 && e->p54 == 0)
-          continue;
-        if (fl & 4) {
-          if (FindTwoGameObjects(0, (i32)e, 0, 0) >= 2)
-            continue;
-          if (Unk5a9830((Unk5a9830Obj *)e) != 0)
-            continue;
-          if (t->flags1fc & 0x80) {
-            if (t->b24d != 0 && !(t->flags1310 & 0x800000))
-              continue;
-            if (t->f6c > 0.0f && !(t->flags1310 & 0x800000))
-              continue;
-            if (t->b9db != -1) {
-              if (g_unk0096049c == -1 || t->b9db != g_unk0096049c)
-                continue;
-              if (t->f98c < g_unk008510a8)
-                continue;
-            }
-          }
-        }
-        u32 bit = (t->flags1310 >> 0x17) & 1;
-        if (bit == 0) {
-          if (!(e->f40 > t->p190.y))
-            continue;
-        } else {
-          if (!(e->p30.y > t->p190.y))
-            continue;
-        }
-        u32 c = (fl >> 2) & 1;
-        if (c) {
-          if (!((e->p30.y - (e->f50 + g_unk008510a8)) < t->p190.y))
-            continue;
-        } else {
-          if (!(e->f28 < t->f84))
-            continue;
-        }
-        nuvec_s v;
-        NuVecSub(&v, &t->p190, &e->p30);
-        NuVecRotateY(&v, &v, -*(i32 *)((u8 *)g_unk0095f624 + 0x1fc));
-        u32 zb = *(u32 *)&v.z & 0x7fffffff;
-        if (!(0.5f > *(f32 *)&zb))
-          continue;
-        d = v.x * v.x;
-        if (!(*dist > d))
-          continue;
-        *dist = d;
-        *out = e;
-        continue;
-      }
-    }
-    if (*dist > d) {
-      *dist = d;
-      *out = e;
-    }
-  }
 }
 
 extern f32 FRAMETIME;

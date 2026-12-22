@@ -50,3 +50,58 @@ i32 PlayerItems_GetSlotValue(Unk415bc0Obj *obj, i32 fallback) {
   }
   return fallback;
 }
+
+struct nuvec_s;
+struct GAMECAMERA_s;
+struct GameObject_s;
+struct EXPLOSION;
+struct Unk415d00World {
+  char pad0[0x138];
+  void *debris;      // 0x138
+  void *part_debris; // 0x13c
+};
+
+// GLOBAL: LEGOBATMAN 0x00960894
+extern Unk415d00World *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *GameCam;
+// GLOBAL: LEGOBATMAN 0x008510a4
+extern const f32 g_unk008510a4;
+
+i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
+void AddPartDebris(void *sys, i32 index, nuvec_s *position);
+void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flags);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
+                      f32 speed);
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    nuvec_s *source);
+void PlaySfx(char *name, nuvec_s *position);
+i32 qrand(void);
+EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
+                        GameObject_s *object, i32 effect, i32 flags, i32 b);
+
+// FUNCTION: LEGOBATMAN 0x00415d00
+EXPLOSION *FUN_00415d00(nuvec_s *position, i32 flags, f32 radius) {
+  AddGameDebris(g_unk00960894->debris, 0x26, position);
+  AddGameDebris(g_unk00960894->debris, 0x27, position);
+  AddGameDebris(g_unk00960894->debris, 0x28, position);
+  AddPartDebris(g_unk00960894->part_debris, 0, position);
+  NewRumbleAllPlayers(g_unk008510a4, 0.0f, 2, 0);
+  GameAudio_PlaySfx(0x86, position, 0, 0);
+  f32 strength = g_unk008510a4;
+  if (flags & 0x1000) {
+    radius *= 1.75;
+    strength = 0.875f;
+    f32 side = qrand() < 0x8000 ? -1.0f : 1.0f;
+    GameCam_Judder(GameCam, side + side, 2, position);
+    GameCam_NewShake(GameCam, 2.0f, 1.0f, 1.0f);
+    PlaySfx("exp_thermalDet", position);
+  } else {
+    GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
+  }
+  if (radius > 0.0f)
+    return AddExplosion(position, radius, strength, 0, -1, (u16)flags | 0x40,
+                        -1);
+  return 0;
+}

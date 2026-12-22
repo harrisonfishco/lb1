@@ -2979,3 +2979,169 @@ void CC_stun_die_chance(NUFPAR *parser) {
 void CC_hover_time(NUFPAR *parser) {
   charconfig.runtime->hover_time = NuFabs(NuFParGetFloat(parser));
 }
+
+struct CharData00629270 {
+  char pad0[8];
+  char *dir;
+  char *name;
+  char pad10[0x48 - 0x10];
+};
+struct CharSys00629270 {
+  char pad0[0x1c];
+  i16 *playermodelids;
+};
+extern CharData00629270 *CDataList;
+extern CharSys00629270 *apicharsys;
+extern variptr_u superbuffer_end;
+extern variptr_u things_buffer;
+extern variptr_u things_buffer_end;
+extern i32 g_unk00963fc4;
+extern i32 g_unk00acd754;
+
+void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
+                    i32 alignment);
+i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
+i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
+                         i32 *size);
+i32 RedirectTextFile(char *text, char *filename, i32 name_size, i32 *char_id);
+void Unk_00620780(void);
+void Unk_00620790(void);
+// Custom register convention in the original (buf_end in ecx, perm in edx).
+i32 __fastcall FUN_00628a70(variptr_u *buf_end, i32 perm, i32 id,
+                            i32 redirect_id, char *directory, char *filename,
+                            variptr_u *buf, char *data, i32 size, i32 load,
+                            NUFPCOMJMP *game_keywords);
+
+// Stand-in for the empty 0x00620790 as seen with an argument.
+__declspec(noinline) static void CharConfigPakDiagnostic(char *path) {}
+
+// STUB: LEGOBATMAN 0x00629270
+void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
+  i32 size;
+  void *address;
+  void *pak;
+  char path[256];
+  char filename[256];
+  char directory[256];
+  char original_path[256];
+  g_unk00acb85c = permanent;
+  if (g_unk00963fc4 != 0 && permanent != 0) {
+    VARIPTR cursor;
+    cursor.addr = superbuffer_end.addr - 0x100000;
+    pak = NuFilePakLoad("chars\\charstxt.fpk", &cursor, superbuffer_end, 4);
+  } else {
+    pak = NULL;
+  }
+  CharData00629270 *character = CDataList;
+  for (i32 id = 0; id < CHARCOUNT; ++id, ++character) {
+    i32 item;
+    i32 result;
+    i32 end;
+    char saved;
+    if (permanent == 0 && apicharsys->playermodelids[id] == -1) {
+      continue;
+    }
+    NuStrCpy(path, "chars\\");
+    NuStrCat(path, character->dir);
+    NuStrCat(path, "\\");
+    NuStrCpy(directory, path);
+    NuStrCat(path, character->name);
+    NuStrCat(path, ".txt");
+    NuStrCpy(filename, character->name);
+    NuStrCat(filename, ".txt");
+    NuStrCpy(original_path, path);
+    i32 redirect_id = -1;
+    if (pak != NULL) {
+      CharConfigPakDiagnostic(path);
+      item = NuFilePakGetItem(pak, path);
+      if (item != 0) {
+        Unk_00620790();
+        if (NuFilePakGetItemInfo(pak, item, &address, &size) != 0 && size > 0) {
+          end = size;
+          saved = ((char *)address)[end];
+          ((char *)address)[end] = 0;
+          size = Text_StripComments((char *)address, ConfigBuffer, 1);
+          ((char *)address)[end] = saved;
+          if (size <= 0) {
+            continue;
+          }
+          result =
+              RedirectTextFile((char *)address, filename, 64, &redirect_id);
+          if (result != 0) {
+            NuStrCat(filename, ".txt");
+            NuStrCpy(path, directory);
+            NuStrCat(path, filename);
+            item = NuFilePakGetItem(pak, path);
+            if (item == 0 ||
+                NuFilePakGetItemInfo(pak, item, &address, &size) == 0 ||
+                size <= 0) {
+              result = 0;
+            } else {
+              end = size;
+              saved = ((char *)address)[end];
+              ((char *)address)[end] = 0;
+              size = Text_StripComments((char *)address, ConfigBuffer, 1);
+              ((char *)address)[end] = saved;
+              if (size <= 0) {
+                result = 0;
+              }
+            }
+          }
+          if (size > 0) {
+            result = FUN_00628a70(&things_buffer_end, 1, id, redirect_id, NULL,
+                                  NULL, &things_buffer, ConfigBuffer, size, 0,
+                                  game_keywords);
+          }
+        } else {
+          Unk_00620790();
+          continue;
+        }
+      } else {
+        CharConfigPakDiagnostic(path);
+        continue;
+      }
+    } else {
+      if (permanent != 0) {
+        result =
+            FUN_00628a70(&things_buffer_end, 1, id, -1, directory, filename,
+                         &things_buffer, NULL, 0, 1, game_keywords);
+      } else {
+        result = FUN_00628a70(NULL, 0, id, -1, directory, filename, NULL, NULL,
+                              0, 1, game_keywords);
+      }
+    }
+    if (result != 2) {
+      continue;
+    }
+    if (pak != NULL) {
+      item = NuFilePakGetItem(pak, original_path);
+      if (item == 0 || NuFilePakGetItemInfo(pak, item, &address, &size) == 0 ||
+          size <= 0) {
+        continue;
+      }
+      end = size;
+      saved = ((char *)address)[end];
+      ((char *)address)[end] = 0;
+      size = Text_StripComments((char *)address, ConfigBuffer, 1);
+      ((char *)address)[end] = saved;
+      if (size <= 0) {
+        continue;
+      }
+      g_unk00acd754 = 1;
+      FUN_00628a70(&things_buffer_end, 0, id, redirect_id, NULL, NULL,
+                   &things_buffer, ConfigBuffer, size, 0, game_keywords);
+    } else {
+      g_unk00acd754 = 1;
+      if (permanent != 0) {
+        FUN_00628a70(&things_buffer_end, 1, id, redirect_id, directory,
+                     filename, &things_buffer, NULL, 0, 0, game_keywords);
+      } else {
+        FUN_00628a70(NULL, 0, id, redirect_id, directory, filename, NULL, NULL,
+                     0, 0, game_keywords);
+      }
+    }
+  }
+  if (g_unk00acd764 > 0) {
+    Unk_00620780();
+  }
+}

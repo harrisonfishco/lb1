@@ -482,7 +482,7 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
 }
 
 // STUB: LEGOBATMAN 0x005fead0
-static void FUN_005fead0(Unk5fead0Obj *obj, f32 *out) {
+static void FUN_005fead0(Unk5fead0Obj *obj, nuvec_s *out) {
   Unk5fead0Inner *in = obj->mid->inner;
   i32 idx = in->idx20a;
   if ((idx == -1 || obj->tbl->flag[idx] == 0 || obj->flag258 == 0) &&
@@ -490,19 +490,12 @@ static void FUN_005fead0(Unk5fead0Obj *obj, f32 *out) {
        obj->flag258 == 0) &&
       ((idx = in->idx1ec) == -1 || obj->tbl->flag[idx] == 0 ||
        obj->flag258 == 0)) {
-    out[0] = obj->x80;
-    out[1] = obj->yb0 + obj->y84;
-    out[2] = obj->z88;
+    out->x = obj->x80;
+    out->y = obj->yb0 + obj->y84;
+    out->z = obj->z88;
     return;
   }
-  *(Unk5fead0Vec *)out = *(Unk5fead0Vec *)((char *)obj + idx * 64 + 0xbc8);
-}
-
-// Keeps FUN_005fead0 alive and static until its caller (0x005ffe80) is in this
-// file.
-void Unk_InlineUser_005fead0(Unk5fead0Obj *obj, f32 *a, f32 *b) {
-  FUN_005fead0(obj, a);
-  FUN_005fead0(obj, b);
+  *out = *(nuvec_s *)((char *)obj + idx * 64 + 0xbc8);
 }
 
 // FUNCTION: LEGOBATMAN 0x005feb80
@@ -968,7 +961,8 @@ void NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
                           void *material);
 
 // STUB: LEGOBATMAN 0x005ffa50
-void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl) {
+void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t,
+                  f32 g, f32 spacing, f32 width) {
   f32 m[16];
   nuvec_s d;
   u16 ax, az;
@@ -1025,4 +1019,45 @@ void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl) {
   NuMtxRotateXInline(m, ax);
   NuMtxTranslate((numtx_s *)m, start);
   NuRndrTriStrip3dClip(vtx, 10, m, mtl);
+}
+
+struct CableTargetView;
+extern CableTargetView *g_unk00ab364c;
+extern i32 HIGHGAMEOBJECT;
+// GLOBAL: LEGOBATMAN 0x00960560
+extern i32 g_unk00960560;
+
+// STUB: LEGOBATMAN 0x005ffe80
+void FUN_005ffe80() {
+  Unk5ffa50Vtx vtx[3];
+  GameObject_s *obj = (GameObject_s *)g_unk00ab364c;
+
+  for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++obj) {
+    if (g_unk0096055c != -1 && obj->b9db == g_unk0096055c) {
+      if (obj->b9df == 0) {
+        FUN_005fead0((Unk5fead0Obj *)obj, (nuvec_s *)vtx[0].pos);
+        vtx[0].col = 0xffffffff;
+        *(nuvec_s *)vtx[1].pos = ((ZIPUP *)obj->techno)->hook_position;
+        if (obj->f98c < (f64)0.2f) {
+          f32 fraction = (f32)(obj->f98c / (f64)0.2f);
+          vtx[1].pos[0] =
+              (vtx[1].pos[0] - vtx[0].pos[0]) * fraction + vtx[0].pos[0];
+          vtx[1].pos[1] =
+              (vtx[1].pos[1] - vtx[0].pos[1]) * fraction + vtx[0].pos[1];
+          vtx[1].pos[2] =
+              (vtx[1].pos[2] - vtx[0].pos[2]) * fraction + vtx[0].pos[2];
+        }
+        vtx[1].col = 0xff808080;
+        FUN_005ffa50((nuvec_s *)vtx[0].pos, (nuvec_s *)vtx[1].pos, 1.0f,
+                     g_unk00aca5b0, obj->f98c, 0.2f, 3.5f, 1.0f);
+      }
+    } else if (g_unk00960560 != -1 && obj->b9db == g_unk00960560) {
+      vtx[0].col = 0xffffffff;
+      vtx[1].col = 0xff808080;
+      *(nuvec_s *)vtx[1].pos = *(nuvec_s *)((char *)obj + 0x94c);
+      FUN_005fead0((Unk5fead0Obj *)obj, (nuvec_s *)vtx[0].pos);
+      FUN_005ffa50((nuvec_s *)vtx[0].pos, (nuvec_s *)vtx[1].pos, 1.0f,
+                   g_unk00aca5b0, obj->f98c, 0.2f, 3.5f, 1.0f);
+    }
+  }
 }

@@ -193,12 +193,6 @@ static i32 LoopCountLoopingInputs(FLOWBOX *loop, u8 checksum) {
   return count;
 }
 
-// Keeps LoopCountLoopingInputs alive, emitted out-of-line with the
-// original's convention, until its real caller (0x655240) is matched.
-void Unk_InlineUser_00653720(FLOWBOX *loop, u8 checksum) {
-  LoopCountLoopingInputs(loop, checksum);
-}
-
 struct FLOWBOXGIZMO {
   void *gizmo;
   char *name;
@@ -404,6 +398,38 @@ extern "C" void CheckIfParentsFinished(GIZFLOW *system, FLOWBOX *box) {
   }
 }
 
+void GizmoActivateReverse(void *gizmo_sys, void *gizmo, i32 reverse,
+                          i32 visibility, i32 c);
+
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x00653c20
+static void FlowBoxActivationFeedback(GIZFLOW *system, FLOWBOX *box) {
+  FLOWBOXGIZMODATA *data;
+  i32 i;
+  if (box->parent_count != 0) {
+    for (i = 0; i < box->parent_count; ++i) {
+      FLOWBOX *parent = box->parents[i];
+      if (!flowbox_callbacks[parent->type].check_output(
+              system, parent, box->output_indices[i])) {
+        goto parent_failed;
+      }
+    }
+  }
+  data = (FLOWBOXGIZMODATA *)box->data;
+  for (i = 0; i < data->gizmo_count; ++i) {
+    GizmoActivateReverse(system->gizmo_sys, data->gizmos[i]->gizmo, 0,
+                         box->reverse_invisible, 1);
+  }
+  return;
+
+parent_failed:
+  data = (FLOWBOXGIZMODATA *)box->data;
+  for (i = 0; i < data->gizmo_count; ++i) {
+    GizmoActivateReverse(system->gizmo_sys, data->gizmos[i]->gizmo, 1,
+                         box->reverse_invisible, 1);
+  }
+}
+
 // from saga-pc legoapi/gizflow.cpp
 // FUNCTION: LEGOBATMAN 0x00653ce0
 void PerformActionFlowBox(GIZFLOW *system, FLOWBOX *box) {
@@ -429,6 +455,90 @@ void PerformActionFlowBox(GIZFLOW *system, FLOWBOX *box) {
 // FUNCTION: LEGOBATMAN 0x00653d30
 i32 CheckOutputActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
   return box->finished;
+}
+
+// Checksum of the current loop-input walk; 0 is skipped on wrap.
+// GLOBAL: LEGOBATMAN 0x00967060
+extern u8 g_unk00967060;
+
+static __forceinline void MarkParentsReversed(FLOWBOX *box) {
+  i32 i;
+  box->state_flags |= 0x120;
+  for (i = 0; i < box->parent_count; ++i) {
+    if (box->parents[i]->type == 1) {
+      box->parents[i]->state_flags |= 0x200;
+    }
+    if (box->parents[i]->type == 0 && box->parents[i]->reverse) {
+      box->parents[i]->state_flags |= 0x100;
+      box->parents[i]->state_flags |= 0x20;
+    }
+  }
+}
+
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x00653d40
+void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
+  FLOWBOXGIZMODATA *data;
+  i32 i;
+
+  if (box->triggered) {
+    FlowBoxActivationFeedback(system, box);
+  }
+  if (!box->enabled ||
+      !flowbox_callbacks[box->type].process(system, box, frame)) {
+    return;
+  }
+  u16 state_flags = box->state_flags;
+  if ((state_flags & 0x400) != 0 && (state_flags & 0x800) != 0) {
+    box->state_flags = state_flags & (u16)~0x400;
+  }
+  box->state_flags = (u16)((box->state_flags & (u16)~1) | 0x802);
+
+  if (box->type == 0) {
+    if (box->end_invisible || box->end_deactivated) {
+      if (box->child_count == 0) {
+        data = (FLOWBOXGIZMODATA *)box->data;
+        if (box->end_invisible) {
+          for (i = 0; i < data->gizmo_count; ++i) {
+            GizmoSetVisibility(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
+          }
+        } else if (box->end_deactivated) {
+          for (i = 0; i < data->gizmo_count; ++i) {
+            GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
+          }
+        }
+        box->state_flags &= (u16)~0x20;
+      } else {
+        box->state_flags |= 0x20;
+      }
+    }
+    if ((box->state_flags & 0xc0) != 0) {
+      MarkParentsReversed(box);
+    }
+  }
+  if (box->type != 0) {
+    CheckIfParentsFinished(system, box);
+  }
+  if (box->type == 1) {
+    FLOWBOXCONDITION *condition = (FLOWBOXCONDITION *)box->data;
+    if (condition != NULL && condition->operation == 4) {
+      for (i = 0; i < box->child_count; ++i) {
+        if (++g_unk00967060 == 0) {
+          g_unk00967060 = 2;
+        }
+        ResetForLoopEx(system, box, box->children[i], g_unk00967060);
+      }
+    }
+  }
+  for (i = 0; i < box->child_count; ++i) {
+    box->children[i]->state_flags |= 1;
+  }
+  for (i = 0; i < box->child_count; ++i) {
+    if (box->children[i]->last_process_frame != frame || box->type == 1) {
+      box->children[i]->last_process_frame = frame;
+      ProcessFlowBox(system, box->children[i], frame);
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00654020
@@ -750,7 +860,7 @@ void Unk_InlineUser_gizflow_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-void ProcessFlowBox(struct GIZFLOW *system, FLOWBOX *box, u8 output);
+void ProcessFlowBox(struct GIZFLOW *system, FLOWBOX *box, u8 frame);
 
 struct GIZVIEW {
   u8 pad0[6];
@@ -761,6 +871,83 @@ void GizmoSetVisibility(void *gizmo_sys, void *gizmo, i32 visible, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x00654e20
 void SetGizActionDefs(GIZACTIONDEFN_s *defs) { gizactiondefs = defs; }
+
+typedef void nufpcomfn(NUFPAR *parser);
+nufpcomfn *NuFParSetInterpreterErrorHandler(nufpcomfn *fn);
+i32 NuFileOpen(char *path, i32 mode);
+void NuFileClose(i32 file);
+NUFPAR *NuFParOpen(i32 file_handle);
+void NuFParClose(NUFPAR *parser);
+void Unk_00653440(char *path);
+
+// GLOBAL: LEGOBATMAN 0x00ad1bdc
+extern i32 load_nflowboxes;
+// GLOBAL: LEGOBATMAN 0x00966e9c
+extern u8 cfgtab_gitcount[];
+// GLOBAL: LEGOBATMAN 0x00966eac
+extern u8 cfgtab_git[];
+
+// from saga-pc legoapi/gizflow.cpp
+// STUB: LEGOBATMAN 0x00654e30
+// Register swap only: the original keeps flow in esi and path/parser in edi,
+// ours loads path into esi early and keeps flow in edi.
+GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer,
+                     VARIPTR *end) {
+  FLOWREMAP remaps[96];
+  GIZFLOW *flow = NULL;
+
+  numRemaps = 0;
+  remap = remaps;
+  load_buff = buffer;
+  load_endbuff = end;
+  load_nflowboxes = 0;
+  NuFParSetInterpreterErrorHandler(NULL);
+  i32 file = NuFileOpen(path, 0);
+  if (file != 0) {
+    NUFPAR *parser = NuFParOpen(file);
+    if (parser != NULL) {
+      NuFParPushCom(parser, cfgtab_gitcount);
+      while (NuFParGetLine(parser)) {
+        NuFParGetWord(parser);
+        NuFParInterpretWord(parser);
+      }
+      NuFParClose(parser);
+    }
+    if (load_nflowboxes != 0) {
+      NUFPAR *parser = NuFParOpen(file);
+      if (parser != NULL) {
+        flow = (GIZFLOW *)GizmoBufferAlloc(load_buff, load_endbuff,
+                                           sizeof(GIZFLOW));
+        if (flow != NULL) {
+          flow->flowbox_count = load_nflowboxes;
+          flow->gizmo_sys = gizmo_sys;
+          flow->flowboxes = (FLOWBOX *)GizmoBufferAlloc(
+              load_buff, load_endbuff, load_nflowboxes * sizeof(FLOWBOX));
+          load_gizflow = (GIZFLOW_s *)flow;
+          load_flowbox = (FLOWBOX_s *)flow->flowboxes;
+          NuFParPushCom(parser, cfgtab_git);
+          while (NuFParGetLine(parser)) {
+            NuFParGetWord(parser);
+            NuFParInterpretWord(parser);
+          }
+        }
+        NuFParClose(parser);
+        if (load_nflowboxes != 0) {
+          Unk_00653440(path);
+        }
+      }
+    }
+    NuFileClose(file);
+  }
+  load_buff = NULL;
+  load_endbuff = NULL;
+  load_gizflow = NULL;
+  load_flowbox = NULL;
+  if (flow != NULL) {
+    flow->pointers_need_reset = 1;
+  }
+  return flow;
+}
 
 // FUNCTION: LEGOBATMAN 0x00655000
 void ResetGizFlowPointers(GIZFLOW *system) {
@@ -827,6 +1014,96 @@ void FUN_00655110(char *src, unsigned int *dst) {
       dst[0x3d + w] |= bit;
     if (*(unsigned short *)p & 0x400)
       dst[0x51 + w] |= bit;
+  }
+}
+
+extern i32 FreePlay;
+
+struct FLOWPROGRESS {
+  i32 valid;            // 0x000
+  u32 enabled[20];      // 0x004
+  u32 triggered[20];    // 0x054
+  u32 finished[20];     // 0x0a4
+  u32 latched[20];      // 0x0f4
+  u32 output_state[20]; // 0x144
+};
+
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x00655240
+void ResetGizFlow(GIZFLOW *system, FLOWPROGRESS *progress) {
+  FLOWBOX *box;
+  i32 i;
+  if (system == NULL) {
+    return;
+  }
+  box = system->flowboxes;
+  system->frame = 0;
+  ResetGizFlowPointers(system);
+  for (i = 0; i < system->flowbox_count; ++i, ++box) {
+    box->state_flags &= (u16)~0x20;
+    box->last_process_frame = 0;
+
+    if (progress != NULL && progress->valid != 0) {
+      i32 word = i / 32;
+      u32 bit = 1 << (i & 31);
+      box->enabled = (progress->enabled[word] & bit) != 0;
+      box->triggered = (progress->triggered[word] & bit) != 0;
+      box->finished = (progress->finished[word] & bit) != 0;
+      box->latched = (progress->latched[word] & bit) != 0;
+      box->output_state = (progress->output_state[word] & bit) != 0;
+      if (box->type == 1 && ((FLOWBOXCONDITION *)box->data)->operation == 4) {
+        if (++g_unk00967060 == 0) {
+          g_unk00967060 = 2;
+        }
+        box->loop_parent_count = (u8)LoopCountLoopingInputs(box, g_unk00967060);
+      }
+      continue;
+    }
+
+    box->state_flags &= (u16) ~(2 | 0x20 | 0x100);
+    if (box->type == 1 && ((FLOWBOXCONDITION *)box->data)->operation == 4) {
+      if (++g_unk00967060 == 0) {
+        g_unk00967060 = 2;
+      }
+      box->loop_parent_count = (u8)LoopCountLoopingInputs(box, g_unk00967060);
+      box->state_flags |= 0x400;
+      if (box->parent_count == box->loop_parent_count) {
+        box->state_flags |= 0x801;
+      } else {
+        box->state_flags &= (u16)~1;
+      }
+    } else if (box->parent_count != 0) {
+      box->state_flags &= (u16)~1;
+    } else {
+      box->state_flags |= 1;
+    }
+
+    if (flowbox_callbacks[box->type].reset != NULL &&
+        (box->state_flags & 0x1000) == 0) {
+      flowbox_callbacks[box->type].reset(system, box);
+    }
+    if (box->type == 0 &&
+        (((box->state_flags & 0x4000) == 0 && FreePlay == 0) ||
+         ((box->state_flags & 0x2000) == 0 && FreePlay != 0))) {
+      FLOWBOXGIZMODATA *data = (FLOWBOXGIZMODATA *)box->data;
+      i32 j;
+      for (j = 0; j < data->gizmo_count; ++j) {
+        GizmoSetVisibility(system->gizmo_sys, data->gizmos[j]->gizmo, 0, 1);
+      }
+    } else if ((box->state_flags & 1) == 0 && (box->state_flags & 4) != 0 &&
+               box->type == 0) {
+      FLOWBOXGIZMODATA *data = (FLOWBOXGIZMODATA *)box->data;
+      i32 j;
+      for (j = 0; j < data->gizmo_count; ++j) {
+        GizmoSetVisibility(system->gizmo_sys, data->gizmos[j]->gizmo, 0, 1);
+      }
+    }
+  }
+  box = system->flowboxes;
+  for (i = 0; i < system->flowbox_count; ++i, ++box) {
+    if ((box->state_flags & 0xc0) != 0 && (box->state_flags & 0x100) != 0) {
+      MarkParentsReversed(box);
+    }
   }
 }
 

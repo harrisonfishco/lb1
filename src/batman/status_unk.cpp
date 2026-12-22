@@ -34,17 +34,30 @@ static f32 NuSinApprox(i32 angle);
 static f32 NuCosApprox(i32 angle);
 
 struct STATUS_STAGE_s {
-  u8 pad0[0x20];
+  u8 pad0[0xc];
+  i32 type; // 0x0c
+  u8 pad10[0x20 - 0x10];
   i32 state;    // 0x20
   f32 timer;    // 0x24
   f32 duration; // 0x28
 };
 
 struct STATUSPACKET_s {
-  u8 pad0[0x6c];
+  u8 pad0[0x28];
+  i32 *score; // 0x28
+  u8 pad2c[0x6c - 0x2c];
   f32 f6c; // 0x6c
-  u8 pad1[0xc6 - 0x70];
+  u8 pad1[0x84 - 0x70];
+  i32 reward_score; // 0x84
+  u8 pad88[0xa8 - 0x88];
+  u32 fa8; // 0xa8
+  u8 pad2[0xb2 - 0xac];
+  u8 mission_state;   // 0xb2
+  u8 challenge_state; // 0xb3
+  u8 padb4[0xc6 - 0xb4];
   char bc6; // 0xc6
+  u8 padc7[0x138 - 0xc7];
+  STATUS_STAGE_s *stage; // 0x138
 };
 
 void SetDrawGoldBrick(STATUSPACKET_s *packet, i32 draw);
@@ -98,6 +111,81 @@ extern u8 g_unk00966b5c;
 extern u8 g_unk00ad1a08;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **g_unk00a957f8;
+
+// GLOBAL: LEGOBATMAN 0x00aca450
+extern u32 g_unk00aca450;
+
+// STUB: LEGOBATMAN 0x0047e7a0
+void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+  f32 previous = stage->timer;
+  if (stage->state >= 0) {
+    stage->timer = elapsed + stage->timer;
+  }
+  switch (stage->state) {
+  case -1:
+    return;
+  case 0:
+    stage->duration = 0.15f;
+    stage->state = 1;
+    g_unk009c6210 = 0;
+    g_unk009c61f8 = packet->fa8;
+    break;
+  case 1:
+    if (stage->timer >= stage->duration) {
+      g_unk009c6210++;
+      stage->timer = 0.0f;
+    }
+    if (g_unk009c6210 < 10) {
+      break;
+    }
+    stage->timer = 0.0f;
+    stage->duration = 3.0f;
+    stage->state = 2;
+    g_unk009c6210 = 0;
+    do {
+      if ((g_unk009c61f8 & (1 << g_unk009c6210)) == 0 &&
+          (g_unk00aca450 & (1 << g_unk009c6210)) != 0) {
+        stage->timer = 0.0f;
+        PlaySfx("LegoClicks", 0);
+        g_unk009c6214 = 0;
+        break;
+      }
+      g_unk009c6210++;
+    } while (g_unk009c6210 < 10);
+    if (g_unk009c6210 == 10) {
+      stage->duration = 1.0f;
+      stage->state = 3;
+      stage->timer = 0.0f;
+    }
+    break;
+  case 2:
+    if (previous < 2.5f && stage->timer >= 2.5f) {
+      NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+    } else if (stage->timer > stage->duration) {
+      g_unk009c61f8 |= 1 << g_unk009c6210;
+      for (g_unk009c6210++; g_unk009c6210 < 10; g_unk009c6210++) {
+        if ((g_unk009c61f8 & (1 << g_unk009c6210)) == 0 &&
+            (g_unk00aca450 & (1 << g_unk009c6210)) != 0) {
+          stage->timer = 0.0f;
+          PlaySfx("LegoClicks", 0);
+          g_unk009c6214 = 0;
+          break;
+        }
+      }
+    }
+    if (g_unk009c6210 == 10) {
+      stage->duration = 1.0f;
+      stage->state = 3;
+      stage->timer = 0.0f;
+    }
+    break;
+  case 3:
+    if (stage->timer > stage->duration) {
+      FUN_0064d030((i32)packet);
+    }
+    break;
+  }
+}
 
 // STUB: LEGOBATMAN 0x0047ea60
 void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
@@ -272,6 +360,86 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       FUN_0061f8f0(id, name, x, y, 0.0f, 0.2f, 0x86, r, r, 1, 0);
     }
     return;
+  }
+}
+
+// GLOBAL: LEGOBATMAN 0x009c61fc
+extern u16 g_unk009c61fc;
+// GLOBAL: LEGOBATMAN 0x009cca78
+extern f32 g_unk009cca78;
+
+// STUB: LEGOBATMAN 0x0047ffe0
+void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+  switch (stage->state) {
+  case 0:
+    stage->state = 1;
+    stage->timer = 0.0f;
+    g_unk009c61fc = 0;
+    stage->duration = 4.5f;
+    break;
+  case 1: {
+    f32 previous;
+    f32 accumulated;
+    SetDrawGoldBrick(packet, 1);
+    previous = stage->timer;
+    accumulated = stage->timer + elapsed;
+    stage->timer = accumulated;
+    if (accumulated < 0.5f) {
+      g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
+    } else if (accumulated < 1.0f) {
+      g_unk009c61fc = 0;
+    } else if (accumulated < 1.5f) {
+      g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
+    } else if (accumulated > stage->duration - 0.5) {
+      g_unk009c61fc += (i16)((f64)elapsed * 65536.0 * 4.0);
+    } else {
+      g_unk009c61fc = 0;
+    }
+    if (accumulated >= stage->duration) {
+      if (packet->stage->type == 0x1a && packet->challenge_state == 2) {
+        *packet->score = packet->reward_score;
+      }
+      if (packet->stage->type == 0x17 && packet->mission_state == 2) {
+        *packet->score = packet->reward_score;
+      }
+      FUN_0064d030((i32)packet);
+      return;
+    }
+    if (previous < 0.5f && stage->timer >= 0.5f) {
+      if (packet->stage->type == 0x17 && packet->mission_state == 3) {
+        GameAudio_PlaySfx(0x45, 0, 0, 0);
+      } else if (packet->stage->type == 0x1a && packet->challenge_state == 3) {
+        GameAudio_PlaySfx(0x45, 0, 0, 0);
+      } else {
+        GameAudio_PlaySfx(0x3e, 0, 0, 0);
+      }
+      NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+      return;
+    }
+    if (previous < 1.5f && stage->timer >= 1.5f) {
+      if (packet->stage->type == 0x17 && packet->mission_state == 3) {
+        GameAudio_PlaySfx(0x45, 0, 0, 0);
+      } else if (packet->stage->type == 0x1a && packet->challenge_state == 3) {
+        GameAudio_PlaySfx(0x45, 0, 0, 0);
+      } else {
+        GameAudio_PlaySfx(0x3e, 0, 0, 0);
+      }
+      NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+      return;
+    }
+    if ((packet->stage->type == 0x1a && packet->challenge_state == 2) ||
+        (stage->type == 0x17 && packet->mission_state == 2)) {
+      f32 reward_end = stage->duration - 0.75;
+      if (previous < reward_end && stage->timer >= reward_end) {
+        g_unk009cca78 = 1.5f;
+        NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+        PlaySfx("Shop_BuyCheat", 0);
+      } else if (stage->timer >= 0.75f && stage->timer < reward_end) {
+        PlaySfx("PickupCoin", 0);
+      }
+    }
+    break;
+  }
   }
 }
 

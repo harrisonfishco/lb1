@@ -4349,9 +4349,111 @@ void AISysRegisterDefaultPathCnxTypes(void) {
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
+// GLOBAL: LEGOBATMAN 0x0099e298
+extern char *AiLevelPathName;
+
+extern "C" void EdFileSetMedia(i32 media);
+extern "C" void EdFileSetPakFile(void *pak);
+extern "C" i32 EdFileOpen(char *filepath, i32 mode);
+extern "C" i32 EdFileReadInt(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" i32 EdFileClose(void);
+void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size);
+void *AISysLoadPaths(u32 *cursor, i32 version, void *scene, u32 *end);
+
+// Stand-in for 0x6b5000 (AISysLoadPrivate, not yet ported; only the head of its
+// body): gives AISysLoadEx its register convention.
+static void *AISysLoadPrivate(void *pak, void *scene, char *directory,
+                              void *buffer, void *buffer_end, i32 storage_size,
+                              char *name, char *parameter,
+                              char *load_directory) {
+  char ai2_path[128];
+  char member_path[32];
+  u32 *system;
+  i32 is_open;
+
+  sprintf(ai2_path, "%sLevels\\%s\\%s\\%s.ai2", AiLevelPathName, load_directory,
+          parameter, name);
+  system =
+      (u32 *)AISysBufferAlloc((VARIPTR *)buffer, (VARIPTR *)buffer_end, 0x16a4);
+  if (system != NULL) {
+    memset(system, 0, 0x16a4);
+    system[3] = storage_size;
+    system[0] = (u32)AISysBufferAlloc((VARIPTR *)buffer, (VARIPTR *)buffer_end,
+                                      storage_size);
+    system[1] = *(u32 *)buffer;
+    memset((void *)system[0], 0, storage_size);
+    system[2] = system[0];
+    EdFileSetMedia(1);
+    is_open = 0;
+    if (pak != NULL) {
+      sprintf(member_path, "%s.ai2", name);
+      EdFileSetPakFile(pak);
+      is_open = EdFileOpen(member_path, 0);
+    }
+    if (is_open == 0) {
+      EdFileSetPakFile(NULL);
+      is_open = EdFileOpen(ai2_path, 0);
+    }
+    if (is_open != 0) {
+      i32 version = EdFileReadInt();
+      system[0x16a0 / 4] = (u32)scene;
+      system[0x21c / 4] =
+          (u32)AISysLoadPaths(system + 2, version, scene, system + 1);
+      if (version >= 4) {
+        system[0x240 / 4] = EdFileReadInt();
+        if (system[0x240 / 4] != 0) {
+          system[0x244 / 4] = (u32)AISysBufferAlloc((VARIPTR *)(system + 2),
+                                                    (VARIPTR *)(system + 1),
+                                                    system[0x240 / 4] * 0x40);
+          for (i32 index = 0; index < (i32)system[0x240 / 4]; ++index) {
+            char *area = (char *)system[0x244 / 4] + index * 0x40;
+            EdFileRead(area, 16);
+            *(f32 *)(area + 0x10) = EdFileReadFloat();
+            *(f32 *)(area + 0x14) = EdFileReadFloat();
+            *(f32 *)(area + 0x18) = EdFileReadFloat();
+            *(i16 *)(area + 0x1c) = EdFileReadShort();
+            *(u32 **)(area + 0x20) = system;
+            if (version > 19) {
+              area[0x24] = EdFileReadChar();
+            } else {
+              EdFileReadChar();
+            }
+          }
+        }
+      }
+      EdFileClose();
+    }
+    EdFileSetPakFile(NULL);
+    AIScriptLoadAllPakFile(pak, directory, (VARIPTR *)(system + 2),
+                           (VARIPTR *)(system + 1), (AISYS_s *)system);
+  }
+  return system;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b5cb0
 void *AISysLoadEx(void *buffer, void *buffer_end, int storage_size, void *scene,
                   char *directory, char *name, char *parameter,
-                  char *directory2);
+                  char *load_directory) {
+  VARIPTR pak_start = *(VARIPTR *)buffer_end;
+  void *pak = NULL;
+  char path[128];
+  if (ai_usepackfile != 0) {
+    i32 pak_size;
+    sprintf(path, "%sLevels\\%s\\%s\\ai.pak", AiLevelPathName, directory,
+            parameter);
+    pak_size = NuFileSize(path);
+    if (pak_size > 0) {
+      pak_start.addr = ((VARIPTR *)buffer_end)->addr - ((pak_size + 16) & ~15u);
+      pak = NuFilePakLoad(path, &pak_start, *(VARIPTR *)buffer_end, 16);
+    }
+  }
+  return AISysLoadPrivate(pak, scene, directory, buffer, buffer_end,
+                          storage_size, name, parameter, load_directory);
+}
 
 // FUNCTION: LEGOBATMAN 0x006b5db0
 void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,

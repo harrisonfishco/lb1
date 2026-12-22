@@ -1,9 +1,11 @@
 // nu2api/nu3d/unk_0069cae0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nucore/nuapi_unk.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
+#include "nucamera.h"
 #include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x0069cae0
@@ -12,6 +14,89 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_0069cae0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
+
+void NuMtxInvR(numtx_s *m, numtx_s *m0);
+void NuMtxScale(numtx_s *m, nuvec_s *s);
+f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, NUMTX *m);
+float NuRandFloatSeeded(unsigned int *seed);
+
+extern NUCAMERA global_camera;
+
+struct ShaderParamTableView {
+  u8 pad0[0x130];
+  i16 water_register; // 0x130: params[23]
+};
+void ShaderParamSetValuesByIndex(ShaderParamTableView *table, i32 index,
+                                 i32 first_element, i32 count,
+                                 const f32 *values);
+
+struct Unk0069cb00Material {
+  u8 pad0[0x60];
+  f32 transform_scale; // 0x60
+  u8 pad64[8];
+  f32 amplitude; // 0x6c
+};
+
+struct Unk0069cb00Water {
+  NUVEC xyz;
+  f32 w;
+  Unk0069cb00Water() {}
+};
+
+// GLOBAL: LEGOBATMAN 0x0099dad0
+extern f32 g_unk0099dad0;
+// GLOBAL: LEGOBATMAN 0x0099dad4
+extern f32 g_unk0099dad4;
+// GLOBAL: LEGOBATMAN 0x0099dad8
+extern i32 g_unk0099dad8;
+// GLOBAL: LEGOBATMAN 0x0099da20
+extern f32 g_unk0099da20;
+// GLOBAL: LEGOBATMAN 0x00ad4240
+extern Unk0069cb00Material *g_unk00ad4240;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nushaderobjectbase.cpp
+// FUNCTION: LEGOBATMAN 0x0069cb00
+void FUN_0069cb00(ShaderParamTableView *shader, Unk0069cb00Material *material) {
+  if (shader->water_register < 0)
+    return;
+  NUVEC scale = {0.5f, 0.5f, 0.5f};
+  // GLOBAL: LEGOBATMAN 0x00ad4040
+  static Unk0069cb00Water table[32];
+  if (g_unk0099dad8 != nuapi.frame_count)
+    g_unk0099dad4 = material->transform_scale * g_unk0099da20 + g_unk0099dad4;
+  if (g_unk00ad4240 != material || g_unk0099dad8 != nuapi.frame_count) {
+    NUMTX inverse;
+    NuMtxInvR(&inverse, &global_camera.mtx);
+    NuMtxScale(&inverse, &scale);
+    inverse.m03 = inverse.m13 = inverse.m23 = 0.0f;
+    u32 seed = 17;
+    const f32 amplitude = (f32)(material->amplitude * (f64)0.1f);
+    NuRandFloatSeeded(&seed);
+    for (i32 i = 0; i < 32; i++) {
+      NUVEC d;
+      f64 phase =
+          (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.8f) * g_unk0099dad4;
+      d.x = (f32)(NuRandFloatSeeded(&seed) * (f64)6.283f + phase);
+      d.x = NuSinApprox((i32)(d.x * 10430.3779296875)) * amplitude *
+            g_unk0099dad0;
+      phase =
+          (NuRandFloatSeeded(&seed) * (f64)0.8f + (f64)0.6f) * g_unk0099dad4;
+      d.y = (f32)(NuRandFloatSeeded(&seed) * (f64)5.717f + phase);
+      d.y = NuCosApprox(-(i32)(d.y * -10430.3779296875)) * amplitude *
+            g_unk0099dad0;
+      phase =
+          (NuRandFloatSeeded(&seed) * (f64)0.4f + (f64)0.7f) * g_unk0099dad4;
+      d.z = (f32)(NuRandFloatSeeded(&seed) * (f64)6.283f + phase);
+      d.z = NuSinApprox((i32)(d.z * 10430.3779296875)) * amplitude;
+      table[i].w = d.x / g_unk0099dad0;
+      NuVecMtxTransformH(&table[i].xyz, &d, &inverse);
+    }
+  }
+  ShaderParamSetValuesByIndex(shader, 23, 0, 32, (const f32 *)table);
+  g_unk00ad4240 = material;
+  g_unk0099dad8 = nuapi.frame_count;
+}
 
 // TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
 struct VirtualStackAllocator { // size 0x10

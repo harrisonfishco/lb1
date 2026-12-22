@@ -11,6 +11,157 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_00693bf0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
+#include "../nucore/numem.h"
+#include <string.h>
+
+// TCS layout, from saga-pc nu2api/nu3d/ShaderObjectKey.h: the parts the key
+// reads.
+class PC_SHADER_MATERIAL_FILTER {
+public:
+  struct Desc {
+    u8 pad0[0x34];
+    i32 lightmap_tid0; // 0x034
+    i32 lightmap_tid1; // 0x038
+    u8 pad3c[8];
+    u8 blend_ops[3]; // 0x044
+    u8 pad47;
+    i32 specular_tid; // 0x048
+    u8 pad4c[0xa9 - 0x4c];
+    u8 samplers[6]; // 0x0a9
+    u8 padaf[0x13c - 0xaf];
+    u32 flags13c; // 0x13c
+    u8 pad140[0x74];
+    u8 flags1b4; // 0x1b4
+    u8 pad1b5[3];
+    u32 flags1b8; // 0x1b8
+    u32 flags1bc; // 0x1bc
+    u8 pad1c0[0x1e4 - 0x1c0];
+    i32 extra_texture;       // 0x1e4
+    i32 environment_texture; // 0x1e8
+  };
+  Desc *desc; // 0x00
+  u32 pad4;
+  i32 count; // 0x08
+  u32 padc;
+  u8 filtered; // 0x10
+  u8 pad11;
+  u8 first_path;    // 0x12
+  u8 deferred_path; // 0x13
+  u8 second_path;   // 0x14
+  u8 pad15;
+  u8 flag16; // 0x16
+  u8 flag17; // 0x17
+  u8 pad18[4];
+  i32 parameter; // 0x1c
+
+  __forceinline bool LayerBit(i32 bit) {
+    return !filtered && ((desc->flags1b8 >> bit) & 1);
+  }
+  u32 GetVertexFlags();
+  bool HasLayer(i32 layer);
+};
+
+struct LayerCheck {
+  bool Check(i32 idx);
+};
+
+class CRC16 {
+public:
+  static u32 hash(const unsigned char *, i32);
+  static u32 hashInverse(const unsigned char *, i32);
+};
+extern u32 g_unk0099a98c;
+extern u32 g_unk0099a990;
+
+struct Unk693c70Key { // size 0x68
+  u8 b[0x2d];
+  u8 has_vertex_colour : 1; // 0x2d
+  u8 flag28 : 1;
+  u8 pad2e[0x68 - 0x2e];
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/ShaderObjectKey_pc.cpp
+// STUB: LEGOBATMAN 0x00693c70
+void FUN_00693c70(u32 *out, PC_SHADER_MATERIAL_FILTER *filter,
+                  i32 pixel_stage) {
+  PC_SHADER_MATERIAL_FILTER::Desc *desc = filter->desc;
+  Unk693c70Key key;
+  memset(&key, 0, sizeof(key));
+  key.b[0x14] = 1;
+  if (pixel_stage) {
+    *(u32 *)&key.b[0xc] = 0;
+    *(u32 *)&key.b[0x10] = 0;
+  } else {
+    *(u32 *)&key.b[0xc] = g_unk0099a98c;
+    *(u32 *)&key.b[0x10] = g_unk0099a990;
+  }
+  u64 layers;
+  if (filter->filtered) {
+    layers = 0x1000;
+  } else {
+    layers = *(u64 *)&desc->flags1b8 & ~0x00400000000001c0ui64;
+  }
+  NuMemCpy(&key.b[4], &layers, 8);
+  i32 vertex_flags = filter->GetVertexFlags();
+  key.b[0] = vertex_flags;
+  key.b[1] = vertex_flags >> 8;
+  key.b[2] = vertex_flags >> 16;
+  key.b[3] = vertex_flags >> 24;
+  key.b[0x21] = filter->first_path != 0;
+  key.b[0x23] = filter->second_path != 0;
+  key.b[0x22] = filter->deferred_path != 0;
+  key.b[0x15] =
+      filter->LayerBit(0) || filter->LayerBit(1) ? desc->samplers[0] : 0;
+  key.b[0x16] =
+      (bool)(!filter->filtered ? filter->desc->specular_tid > filter->parameter
+                               : 0)
+          ? desc->samplers[1]
+          : 0;
+  key.b[0x17] = ((LayerCheck *)filter)->Check(0) != 0;
+  key.b[0x18] = ((LayerCheck *)filter)->Check(1) ? desc->samplers[2] : 0;
+  key.b[0x19] = ((LayerCheck *)filter)->Check(2) ? desc->samplers[3] : 0;
+  key.b[0x1a] = ((LayerCheck *)filter)->Check(3) ? desc->samplers[4] : 0;
+  key.b[0x1b] = filter->LayerBit(13) || (!filter->filtered && !filter->flag16 &&
+                                         ((filter->desc->flags1b8 >> 14) & 1))
+                    ? desc->samplers[5]
+                    : 0;
+  key.b[0x1c] = filter->HasLayer(1) ? desc->blend_ops[0] : 0;
+  key.b[0x1d] = filter->HasLayer(2) ? desc->blend_ops[1] : 0;
+  key.b[0x1e] = filter->HasLayer(3) ? desc->blend_ops[2] : 0;
+  key.b[0x20] = 1;
+  key.b[0x1f] = 1;
+  if (filter->LayerBit(0) && filter->desc->lightmap_tid1 > filter->parameter) {
+    key.b[0x24] = 2;
+  } else {
+    key.b[0x24] = (filter->LayerBit(1) &&
+                   filter->desc->lightmap_tid1 > filter->parameter) != 0;
+  }
+  if (filter->LayerBit(20) && filter->desc->lightmap_tid0 > filter->parameter) {
+    key.b[0x25] = 2;
+  } else {
+    key.b[0x25] = (filter->LayerBit(20) &&
+                   filter->desc->lightmap_tid0 <= filter->parameter) != 0;
+  }
+  key.b[0x26] = filter->desc->extra_texture > 0;
+  key.b[0x27] = filter->desc->environment_texture > 0;
+  u8 filtered = filter->filtered;
+  key.b[0x28] = (filtered ? 0 : filter->desc->flags1b4 >> 7) ? 0x80 : 0;
+  key.b[0x28] |= (filtered ? 0 : (filter->desc->flags1b4 >> 4) & 7) << 4;
+  if (filtered) {
+    key.b[0x29] = 0;
+  } else {
+    key.b[0x29] = (filter->desc->flags1b8 >> 21) & 1;
+  }
+  key.b[0x2a] = filtered != 0;
+  key.b[0x2b] = (filter->desc->flags1bc >> 11) & 1;
+  key.b[0x2c] = filter->flag17 != 0;
+  key.has_vertex_colour = (desc->flags13c & 0xc) ? 1 : 0;
+  key.flag28 = desc->flags13c >> 28;
+  *out = (i16)CRC16::hashInverse((const unsigned char *)&key, 0x68) << 16;
+  *out |= (u16)CRC16::hash((const unsigned char *)&key, 0x68);
+}
+
 // TCS layout, from saga-pc nu2api/nu3d/nushaderobject.h
 struct PC_SHADER_PARAMETER_LOCAL { // size 0xc
   i16 register_index;              // 0x0

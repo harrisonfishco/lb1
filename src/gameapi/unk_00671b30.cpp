@@ -126,6 +126,45 @@ void __stdcall Vec_SetRandomZ(NuVecAng_s *v) {
   v->x = 0.0f;
 }
 
+extern f32 FRAMETIME;
+i32 RotDiff(u16 current, u16 target);
+
+struct CustomPieceAnim {
+  f32 duration;      // 0x0
+  f32 elapsed;       // 0x4
+  f32 hold_time;     // 0x8
+  u16 start_angle;   // 0xc
+  u16 target_angle;  // 0xe
+  u16 current_angle; // 0x10
+};
+
+// FUNCTION: LEGOBATMAN 0x00672070
+void __stdcall UpdateCustomPieceAnim(CustomPieceAnim *anim, u16 minimum,
+                                     u16 maximum) {
+  if (anim->elapsed < anim->duration) {
+    anim->elapsed += FRAMETIME;
+    if (anim->elapsed >= anim->duration) {
+      anim->elapsed = anim->duration;
+      anim->hold_time = qrand() * 1.5259021893143654e-05 * 0.5 + 0.5;
+    }
+    f32 s =
+        NuSinApprox(0x4000 - (i32)(anim->elapsed / anim->duration * -32768.0));
+    f64 difference = RotDiff(anim->start_angle, anim->target_angle);
+    anim->current_angle =
+        (u16)(difference * (1.0 - (s + 1.0) * 0.5) + anim->start_angle);
+  } else {
+    anim->hold_time -= FRAMETIME;
+    if (anim->hold_time <= 0.0f) {
+      anim->start_angle = anim->current_angle;
+      f64 difference = RotDiff(minimum, maximum);
+      anim->target_angle =
+          (u16)(qrand() * 1.5259021893143654e-05 * difference + minimum);
+      anim->elapsed = 0.0f;
+      anim->duration = qrand() * 1.5259021893143654e-05 + 1.0;
+    }
+  }
+}
+
 struct NameFlag00672220 {
   const char *name;
   u32 a;
@@ -442,6 +481,69 @@ void Cls00672540::Fn(i32 i) {
   }
 }
 
+enum MenuItemType {
+  MENUITEM_HAT,
+  MENUITEM_HAIR,
+  MENUITEM_HEAD,
+  MENUITEM_WEAPON,
+  MENUITEM_SPECIAL,
+  MENUITEM_ARMS,
+  MENUITEM_HANDS,
+  MENUITEM_CAPE,
+  MENUITEM_BODY,
+  MENUITEM_UNDERPANTS,
+  MENUITEM_LEGS,
+  MENUITEM_RANDOM,
+  MENUITEM_NAME,
+  MENUITEM_SWAP,
+  MENUITEM_TEST,
+  MENUITEM_EXIT
+};
+
+struct CustomiserInternal {
+  static char *__stdcall MenuGetItemName(MenuItemType type);
+  i32 FindSetFromName(char *name);
+};
+
+// FUNCTION: LEGOBATMAN 0x00672790
+char *__stdcall CustomiserInternal::MenuGetItemName(MenuItemType type) {
+  switch (type) {
+  case MENUITEM_HAT:
+    return "Hat";
+  case MENUITEM_HAIR:
+    return "Hair";
+  case MENUITEM_HEAD:
+    return "Head";
+  case MENUITEM_WEAPON:
+    return "Weapon";
+  case MENUITEM_SPECIAL:
+    return "Special";
+  case MENUITEM_ARMS:
+    return "Arms";
+  case MENUITEM_HANDS:
+    return "Hands";
+  case MENUITEM_CAPE:
+    return "Cape";
+  case MENUITEM_BODY:
+    return "Body";
+  case MENUITEM_UNDERPANTS:
+    return "Underpants";
+  case MENUITEM_LEGS:
+    return "Legs";
+  case MENUITEM_RANDOM:
+    return "[Random]";
+  case MENUITEM_NAME:
+    return "[Name]";
+  case MENUITEM_SWAP:
+    return "[Swap]";
+  case MENUITEM_TEST:
+    return "[Test]";
+  case MENUITEM_EXIT:
+    return "[Exit]";
+  }
+  return "!UNKNOWN!";
+}
+
 extern char g_flag_00aca818;
 extern char g_flag_00aca819;
 
@@ -649,10 +751,6 @@ extern Cd00672ed0 *CDataList;
 
 i16 FUN_005ee0f0(char *name);
 void *PlayerItemType_FindFromIx(i32 ix);
-
-struct CustomiserInternal {
-  i32 FindSetFromName(char *name);
-};
 
 // FUNCTION: LEGOBATMAN 0x00672c60
 i32 CustomiserInternal::FindSetFromName(char *name) {

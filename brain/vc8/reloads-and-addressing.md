@@ -85,3 +85,7 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
   and drop the `previous` local. TextInputSetKeyboardOverride 0x51f370 (saga-pc
   `SetKeyboardUiOverride`, PCInput.cpp:1678) needed it to get the original's
   `value`->ecx / old byte->edx; casts, types and compare order alone did not move it.
+- [confirmed] **A field or call result read before the other arguments and the callee
+  pointer** was a local assigned in the statement before the call. Written inside the
+  argument list, VC8 moves other loads ahead of it (`void *next = geometry->next;` in
+  0x00721e50 and 0x00721ff0, `bolt` in 0x004d57f0).

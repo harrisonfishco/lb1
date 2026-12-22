@@ -21,6 +21,7 @@ void Unk_InlineUser_00651200(f32 *v, f32 a, i32 i) {
 }
 
 #include <stddef.h>
+#include <stdio.h>
 
 extern f32 CreditsAlpha;
 
@@ -30,7 +31,9 @@ static f32 Credits_Duration = 120.0f;
 
 struct CreditsType {
   const char *name;
-  i32 data[5];
+  i32 data[3];
+  f32 width; // 0x10
+  i32 data14;
 };
 
 extern CreditsType CreditsTypes[6];
@@ -55,7 +58,7 @@ struct CreditsEntry {
   char *name;
   f32 x, y, z;
   u8 b10, b11, b12, b13, b14;
-  char pad15;
+  signed char type; // 0x15
   u16 flags;
 };
 
@@ -133,6 +136,75 @@ void Credits_Init(void) {
   if (LastLData != STATUS_LDATA) {
     BackDrop_ResetColours();
   }
+}
+
+struct WORLDINFO_s;
+struct TextFontView;
+struct TextResetView;
+i32 Text_SelectFont(TextFontView *t);
+void TextResetState_0059ef00(TextResetView *view);
+extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                            f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                            u8 green, u8 blue, f32 max_width, i32 max_lines,
+                            void *message_box, i32 suppress_draw, i32 alpha);
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x00ad1a64
+extern f32 CreditsSize;
+extern void *Game_CompletionSave;
+extern i32 COMPLETIONPOINTS;
+
+// FUNCTION: LEGOBATMAN 0x00651cd0
+static void FUN_00651cd0(CreditsEntry *credit, f32 time) {
+  char percentage[32];
+  f32 x;
+  if (CreditsFlag == 0) {
+    x = time / Credits_Duration * CreditsSize;
+    while (credit->name != NULL) {
+      if (x >= credit->y && x <= credit->y + (f64)2.2f) {
+        f32 y = (f32)(-1.0 - (credit->y - x));
+        i32 alpha = (i32)(credit->b13 * CreditsAlpha);
+        i32 red, green, blue;
+        if (credit->flags & 1) {
+          Text_SelectFont((TextFontView *)g_unk00960894);
+          red = green = blue = 255;
+        } else {
+          red = credit->b10;
+          green = credit->b11;
+          blue = credit->b12;
+        }
+        SmartTextEx(credit->name, credit->x, y, 1.0f, credit->z, credit->z,
+                    credit->z, credit->b14, red, green, blue,
+                    CreditsTypes[credit->type].width, 1, NULL, 0, alpha);
+        if (credit->flags & 1) {
+          TextResetState_0059ef00((TextResetView *)g_unk00960894);
+        }
+      }
+      credit++;
+    }
+  } else {
+    i32 points = Game_CompletionSave != NULL ? *(u16 *)Game_CompletionSave : 0;
+    sprintf(percentage, "%.1f%%", (f64)(points * 100) / COMPLETIONPOINTS);
+    x = 0.0f;
+    if (CreditsFlag == 1) {
+      x = (f32)((f64)0.1f + (x - (f64)0.1f) * CreditsAlpha);
+    } else if (CreditsFlag == 3) {
+      x = (f32)(x - (1.0 - CreditsAlpha) * (f64)0.1f);
+    }
+    i32 alpha = (i32)(CreditsAlpha * 128.0);
+    Text_SelectFont((TextFontView *)g_unk00960894);
+    alpha = (i32)(alpha * 0.25);
+    SmartTextEx(percentage, x, 0.0f, 1.0f, 1.75f, 1.75f, 1.75f, 0, 255, 191, 0,
+                1.7f, 1, NULL, 0, alpha);
+    TextResetState_0059ef00((TextResetView *)g_unk00960894);
+  }
+}
+
+// Keeps FUN_00651cd0 alive and static until its caller (0x651f30) is in this
+// file.
+void Unk_InlineUser_00651cd0(CreditsEntry *credit, f32 time) {
+  FUN_00651cd0(credit, time);
+  FUN_00651cd0(credit, time);
 }
 
 // from saga-pc legoapi/credits.cpp

@@ -51,15 +51,6 @@ static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
               control_b.z * control_b_weight + end->z * end_weight;
 }
 
-// Keeps StreakBezierPointPrivate alive, emitted out-of-line with the
-// original's convention, until its real caller (0x5d7a10) is matched.
-void Unk_InlineUser_005d78d0(NUVEC *result, NUVEC *start, NUVEC *end,
-                             NUVEC *start_tangent, NUVEC *end_tangent,
-                             i32 negate_start, i32 negate_end, f32 amount) {
-  StreakBezierPointPrivate(result, start, end, start_tangent, end_tangent,
-                           negate_start, negate_end, amount);
-}
-
 struct Unk5d83f0A {
   Unk5d83f0A *next;
   Unk5d83f0A *prev;
@@ -85,17 +76,175 @@ extern Unk5d83f0B *g_unk00ac6f5c;
 struct Unk5d7ee0Child {
   Unk5d7ee0Child *next;
   Unk5d7ee0Child *prev;
-  char pad8[0xdc];
+  NUVEC position;
+  NUVEC previous_position;
+  NUVEC start_tangent;
+  NUVEC end_tangent;
+  NUVEC positions[7];
+  NUVEC tangents[7];
+  i32 segment_count;
   f32 time;
 };
 struct Unk5d7ee0Node {
   Unk5d7ee0Node *next;
   Unk5d7ee0Node *prev;
   Unk5d7ee0Child *child;
-  char padC[4];
+  char padC[2];
+  u8 flags;
   int f10;
   Unk5d7ee0Node **f14;
+  u32 colour;
+  void *owner;
 };
+
+extern f32 FRAMETIME;
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecAddScale(nuvec_s *v, nuvec_s *v0, nuvec_s *v1, f32 k);
+float NuVecNorm(nuvec_s *out, nuvec_s *v);
+
+static inline Unk5d7ee0Node *StreakHeaderAlloc005d7a10(void) {
+  Unk5d7ee0Node *header = (Unk5d7ee0Node *)g_unk00ac6f60;
+  if (header != 0) {
+    g_unk00ac6f60 = (Unk5d83f0A *)header->next;
+    Unk5d7ee0Node *used = g_unk00ac6f64;
+    header->next = used;
+    if (used != 0)
+      used->prev = header;
+    header->prev = 0;
+    g_unk00ac6f64 = header;
+    header->child = 0;
+  }
+  return header;
+}
+
+static inline void StreakNodeAlloc005d7a10(Unk5d7ee0Node *header) {
+  Unk5d7ee0Child *node = (Unk5d7ee0Child *)g_unk00ac6f5c;
+  if (node != 0) {
+    g_unk00ac6f5c = (Unk5d83f0B *)node->next;
+    Unk5d7ee0Child *first = header->child;
+    node->next = first;
+    if (first != 0)
+      first->prev = node;
+    node->prev = 0;
+    header->child = node;
+  }
+}
+
+// from saga-pc legoapi/streaks.cpp AddStreakPoints
+// STUB: LEGOBATMAN 0x005d7a10
+void FUN_005d7a10(NUVEC *points, f32 duration, u32 colour,
+                  Unk5d7ee0Node **handle, i32 mode, void *owner) {
+  NUVEC incoming;
+  NUVEC outgoing;
+  NUVEC edge_a;
+  NUVEC edge_b;
+  i32 index;
+  Unk5d7ee0Node *header = *handle;
+  if (header == 0) {
+    header = StreakHeaderAlloc005d7a10();
+    if (header->f14 != 0) {
+      *header->f14 = 0;
+      header->f14 = 0;
+    }
+    header->f14 = handle;
+    *handle = header;
+    header->colour = colour;
+    header->flags = (u8)mode;
+    header->owner = owner;
+  }
+  if (header->owner != owner) {
+    *handle = 0;
+    FUN_005d7a10(points, duration, colour, handle, mode, owner);
+    return;
+  }
+  header->f10 = 1;
+  header->colour = colour;
+  StreakNodeAlloc005d7a10(header);
+  if (header->child == 0)
+    return;
+  header->child->position = points[0];
+  header->child->previous_position = points[1];
+  header->child->time = duration;
+  if (header->child->next == 0)
+    return;
+  Unk5d7ee0Child *node = header->child;
+  Unk5d7ee0Child *older = node->next;
+  NuVecSub(&node->start_tangent, &older->position, &node->position);
+  NuVecSub(&header->child->end_tangent, &header->child->next->previous_position,
+           &header->child->previous_position);
+  NuVecScale(&header->child->start_tangent, &header->child->start_tangent,
+             0.33333334f);
+  NuVecScale(&header->child->end_tangent, &header->child->end_tangent,
+             0.33333334f);
+  node = header->child;
+  older = node->next;
+  if (older->next != 0) {
+    NuVecSub(&incoming, &older->position, &node->position);
+    NuVecSub(&outgoing, &older->next->position, &older->position);
+    NuVecAddScale(&header->child->next->start_tangent, &incoming, &outgoing,
+                  0.5f);
+    node = header->child;
+    older = node->next;
+    NuVecSub(&incoming, &older->previous_position, &node->previous_position);
+    NuVecSub(&outgoing, &older->next->previous_position,
+             &older->previous_position);
+    NuVecAddScale(&header->child->next->end_tangent, &incoming, &outgoing,
+                  0.5f);
+    NuVecScale(&header->child->next->start_tangent,
+               &header->child->next->start_tangent, 0.33333334f);
+    NuVecScale(&header->child->next->end_tangent,
+               &header->child->next->end_tangent, 0.33333334f);
+    for (index = 1; index < header->child->next->next->segment_count; ++index) {
+      f32 position = (f32)index;
+      Unk5d7ee0Child *newer = header->child->next;
+      Unk5d7ee0Child *segment = newer->next;
+      f32 amount = (1.0f / (f32)segment->segment_count) * position;
+      StreakBezierPointPrivate(&segment->positions[index - 1], &newer->position,
+                               &segment->position, &newer->start_tangent,
+                               &segment->start_tangent, 0, 1, amount);
+      newer = header->child->next;
+      segment = newer->next;
+      amount = (1.0f / (f32)segment->segment_count) * position;
+      StreakBezierPointPrivate(&segment->tangents[index - 1],
+                               &newer->previous_position,
+                               &segment->previous_position, &newer->end_tangent,
+                               &segment->end_tangent, 0, 1, amount);
+    }
+  } else {
+    NuVecSub(&older->start_tangent, &older->position, &node->position);
+    NuVecSub(&older->end_tangent, &older->previous_position,
+             &node->previous_position);
+    NuVecScale(&header->child->next->start_tangent,
+               &header->child->next->start_tangent, 0.33333334f);
+    NuVecScale(&header->child->next->end_tangent,
+               &header->child->next->end_tangent, 0.33333334f);
+  }
+  node = header->child;
+  NuVecSub(&edge_a, &node->previous_position, &node->position);
+  NuVecSub(&edge_b, &header->child->next->previous_position,
+           &header->child->next->position);
+  NuVecNorm(&edge_a, &edge_a);
+  NuVecNorm(&edge_b, &edge_b);
+  f64 count = FRAMETIME * 60.0;
+  count += count;
+  header->child->next->segment_count = (i32)(8.0 > count ? count : 8.0);
+  for (index = 1; index < header->child->next->segment_count; ++index) {
+    f32 position = (f32)index;
+    Unk5d7ee0Child *newer = header->child;
+    Unk5d7ee0Child *segment = newer->next;
+    f32 amount = (1.0f / (f32)segment->segment_count) * position;
+    StreakBezierPointPrivate(&segment->positions[index - 1], &newer->position,
+                             &segment->position, &newer->start_tangent,
+                             &segment->start_tangent, 0, 1, amount);
+    newer = header->child;
+    segment = newer->next;
+    amount = (1.0f / (f32)segment->segment_count) * position;
+    StreakBezierPointPrivate(&segment->tangents[index - 1],
+                             &newer->previous_position,
+                             &segment->previous_position, &newer->end_tangent,
+                             &segment->end_tangent, 0, 1, amount);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x005d7ee0
 void FUN_005d7ee0(f32 dt) {
@@ -156,6 +305,72 @@ void FUN_005d7ee0(f32 dt) {
   }
 }
 
+struct Unk5d7fe0Vtx {
+  NUVEC position;
+  NUVEC normal;
+  u32 colour;
+  f32 u;
+  f32 v;
+};
+struct Unk5d8480Mtl;
+// GLOBAL: LEGOBATMAN 0x00ac6f6c
+extern Unk5d8480Mtl *g_unk00ac6f6c;
+// GLOBAL: LEGOBATMAN 0x00ac6f54
+extern Unk5d8480Mtl *g_unk00ac6f54;
+// GLOBAL: LEGOBATMAN 0x00961054
+extern f32 g_unk00961054;
+i32 NuRndrStrip3d(void *vertices, i32 count, void *matrix, void *material);
+
+#define STREAK_MAX(a, b) ((a) > (b) ? (a) : (b))
+#define STREAK_ALPHA(c, t)                                                     \
+  (((f64)(i32)((c) >> 24) * STREAK_MAX(0.0f, t) * g_unk00961054) > 255.0       \
+       ? 255.0                                                                 \
+       : ((f64)(i32)((c) >> 24) * STREAK_MAX(0.0f, t) * g_unk00961054))
+
+// from saga-pc legoapi/streaks.cpp DrawStreaks
+// STUB: LEGOBATMAN 0x005d7fe0
+void FUN_005d7fe0(void) {
+  Unk5d7fe0Vtx vertices[256];
+  for (Unk5d7ee0Node *header = g_unk00ac6f64; header; header = header->next) {
+    i32 vertex_count = 0;
+    u32 colour;
+    for (Unk5d7ee0Child *node = header->child; node != 0; node = node->next) {
+      colour = header->colour;
+      ((u8 *)&colour)[3] = (u8)STREAK_ALPHA(colour, node->time);
+      vertices[vertex_count].position = node->position;
+      vertices[vertex_count].u = 0.01f;
+      vertices[vertex_count].colour = colour;
+      vertices[vertex_count + 1].position = node->previous_position;
+      vertices[vertex_count + 1].u = 0.99f;
+      vertices[vertex_count + 1].colour = colour;
+      vertex_count += 2;
+      if (node->next != 0) {
+        for (i32 index = 1; index < node->next->segment_count; ++index) {
+          colour = header->colour;
+          ((u8 *)&colour)[3] = (u8)STREAK_ALPHA(colour, node->time);
+          vertices[vertex_count].position = node->next->positions[index - 1];
+          vertices[vertex_count].u = 0.01f;
+          vertices[vertex_count].colour = colour;
+          ++vertex_count;
+          colour = header->colour;
+          ((u8 *)&colour)[3] = (u8)STREAK_ALPHA(colour, node->time);
+          vertices[vertex_count].position = node->next->tangents[index - 1];
+          vertices[vertex_count].u = 1.01f;
+          vertices[vertex_count].colour = colour;
+          ++vertex_count;
+        }
+      }
+    }
+    for (i32 index = 0; index < vertex_count; index += 2) {
+      f32 v = (f32)((f64)index / (f32)vertex_count * (f64)0.99f);
+      vertices[index].v = v;
+      vertices[index + 1].v = v;
+    }
+    NuRndrStrip3d(vertices, vertex_count, 0,
+                  header->flags != 0 ? g_unk00ac6f54 : g_unk00ac6f6c);
+  }
+}
+
 // STUB: LEGOBATMAN 0x005d83f0
 void FUN_005d83f0(void) {
   Unk5d83f0B *b;
@@ -202,8 +417,6 @@ i32 FUN_006e6060(char *path, u32 *cursor, void *tex);
 extern const f32 g_unk00850fac;
 extern u32 g_unk00ac6f68_u;
 extern u32 g_unk00ac6f50_u;
-extern Unk5d8480Mtl *g_unk00ac6f6c;
-extern Unk5d8480Mtl *g_unk00ac6f54;
 
 // STUB: LEGOBATMAN 0x005d8480
 void FUN_005d8480(u32 *cursor, void *tex, char *path) {

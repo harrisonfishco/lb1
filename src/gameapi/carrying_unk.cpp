@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nufloat.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
+#include <string.h>
 
 // GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;
@@ -165,7 +166,7 @@ void MiniKits_Init(VARIPTR *buffer, VARIPTR *end) {
 
 extern char g_unk0096683c[];
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
-nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
+extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 
 // FUNCTION: LEGOBATMAN 0x00647050
 void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf,
@@ -372,6 +373,7 @@ void Unk_InlineUser_carrying_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
+#include "../batman/worldinfo_unk.h"
 #include <stddef.h>
 
 extern "C" void NuRndrEndReflectionRender(void);
@@ -419,6 +421,85 @@ void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis,
   }
 }
 
+struct GameCharData00647430 {
+  u8 pad0[0x144];
+  u32 flags; // 0x144
+  u8 pad148[0x240 - 0x148];
+};
+struct MiniKitList00647430 {
+  i16 id; // 0x00
+  u8 pad2[0x1c - 2];
+};
+struct MiniKitCollection00647430 {
+  MiniKitList00647430 *list; // 0x00
+  u8 pad4[2];
+  u16 count; // 0x06
+};
+// GLOBAL: LEGOBATMAN 0x00acb82c
+extern GameCharData00647430 *g_unk00acb82c;
+// GLOBAL: LEGOBATMAN 0x00ad10cc
+extern i32 g_unk00ad10cc;
+// GLOBAL: LEGOBATMAN 0x00a958bc
+extern i32 g_unk00a958bc;
+// GLOBAL: LEGOBATMAN 0x00a958c0
+extern variptr_u g_unk00a958c0;
+// GLOBAL: LEGOBATMAN 0x00ad1158
+extern MINIKIT **Char_MiniKit;
+void *APICharacterLoaded(i32 character_id);
+
+// from saga-pc legoapi/minikits.cpp (CharacterMiniKits_Load)
+// FUNCTION: LEGOBATMAN 0x00647430
+void FUN_00647430(MiniKitCollection00647430 *collection, char *world,
+                  variptr_u *buf, variptr_u *buf_end) {
+  i32 i;
+  i32 id;
+  u32 table_size;
+  char path[256];
+  if (Char_MiniKit == NULL) {
+    return;
+  }
+  g_unk00ad10cc = g_unk00a958bc;
+  for (i = 0; i < CHARCOUNT; ++i) {
+    Char_MiniKit[i] = NULL;
+  }
+  buf->addr = (buf->addr + 3) & ~3;
+  *(MINIKIT ***)(world + 0x29c8) = (MINIKIT **)buf->addr;
+  table_size = CHARCOUNT * sizeof(MINIKIT *);
+  memset(*(MINIKIT ***)(world + 0x29c8), 0, table_size);
+  buf->addr += table_size;
+  for (i = 0; i < collection->count; ++i) {
+    id = collection->list[i].id;
+    if ((g_unk00acb82c[id].flags & 0x400000) != 0 ||
+        APICharacterLoaded(id) == NULL) {
+      continue;
+    }
+    (*(MINIKIT ***)(world + 0x29c8))[id] = (MINIKIT *)buf->addr;
+    buf->addr += 0x18;
+    NuStrCpy(path, "chars\\minikits\\");
+    NuStrCat(path, CDataList[id].file);
+    NuStrCat(path, "\\");
+    NuStrCat(path, CDataList[id].file);
+    NuStrCat(path, ".gsc");
+    buf->addr = (buf->addr + 3) & ~3;
+    if (i >= 18) {
+      (*(MINIKIT ***)(world + 0x29c8))[id]->gscn =
+          NuGScnRead((variptr_u *)&g_unk00a958bc, g_unk00a958c0, path);
+    } else {
+      (*(MINIKIT ***)(world + 0x29c8))[id]->gscn =
+          NuGScnRead(buf, *buf_end, path);
+    }
+    (*(MINIKIT ***)(world + 0x29c8))[id]->id = (i16)id;
+    if ((*(MINIKIT ***)(world + 0x29c8))[id]->gscn != 0) {
+      MiniKit_InitPieces((*(MINIKIT ***)(world + 0x29c8))[id], 10, buf,
+                         buf_end);
+      Char_MiniKit[id] = (*(MINIKIT ***)(world + 0x29c8))[id];
+    } else {
+      (*(MINIKIT ***)(world + 0x29c8))[id] = NULL;
+      buf->addr -= 0x18;
+    }
+  }
+}
+
 struct AreaData006477f0 {
   char pad0[0x7c];
   u32 flags;
@@ -441,9 +522,6 @@ struct Unk647660Obj {
   char pad2985[0x29c8 - 0x2985];
   i32 **p29c8;
 };
-extern i32 *g_unk00ad1158;
-extern i32 g_unk00ad10cc;
-extern i32 g_unk00a958bc;
 void FUN_007325c0(void *p);
 
 // FUNCTION: LEGOBATMAN 0x00647660
@@ -457,13 +535,13 @@ void Unk647660_Free(Unk647660Obj *o) {
   }
   if (o->p29c8) {
     if (o->f130 && (o->f130->flags & 5) == 5) {
-      if (g_unk00ad1158) {
+      if (Char_MiniKit) {
         for (i = 0; i < CHARCOUNT; i++) {
           if (o->p29c8[i] && *o->p29c8[i]) {
             FUN_007325c0((void *)*o->p29c8[i]);
             *o->p29c8[i] = 0;
           }
-          g_unk00ad1158[i] = 0;
+          Char_MiniKit[i] = 0;
         }
         g_unk00a958bc = g_unk00ad10cc;
       }
@@ -490,6 +568,90 @@ int AreaCheck_006477f0(char *p, u32 mask) {
     }
   }
   return 1;
+}
+
+i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
+                             f32 scale_z, u16 rotate_x, u16 rotate_y,
+                             u16 rotate_z, nuhspecial_s *special,
+                             i32 rotate_order);
+extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                       f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                       u8 green, u8 blue);
+WORLDINFO_s *WorldInfo_CurrentlyActive();
+float NuFmod(float a, float b);
+extern i32 ChallengeMode;
+// GLOBAL: LEGOBATMAN 0x009631bc
+extern i32 g_unk009631bc;
+extern i32 g_unk009631c0;
+// GLOBAL: LEGOBATMAN 0x009631c4
+extern i32 g_unk009631c4;
+// GLOBAL: LEGOBATMAN 0x009631c8
+extern i32 g_unk009631c8;
+// GLOBAL: LEGOBATMAN 0x0096681c
+extern f32 g_unk0096681c;
+// GLOBAL: LEGOBATMAN 0x00966820
+extern f32 g_unk00966820;
+// GLOBAL: LEGOBATMAN 0x00966824
+extern f32 g_unk00966824;
+// GLOBAL: LEGOBATMAN 0x00966828
+extern f32 g_unk00966828;
+extern f32 g_unk0096682c;
+// GLOBAL: LEGOBATMAN 0x00966830
+extern f32 g_unk00966830;
+// GLOBAL: LEGOBATMAN 0x00966834
+extern f32 g_unk00966834;
+// GLOBAL: LEGOBATMAN 0x00966838
+extern f32 g_unk00966838;
+
+// from saga-pc legoapi/minikits.cpp (_DrawMiniKitCount)
+// FUNCTION: LEGOBATMAN 0x00647850
+void DrawMiniKitCount(f32 time, f32 scale, i32 amount, i32 total) {
+  i32 ids[3];
+  ids[1] = -1;
+  ids[2] = -1;
+  if (ChallengeMode != 0) {
+    ids[0] = g_unk009631bc;
+  } else {
+    ids[0] = g_unk009631c0;
+    ids[1] = g_unk009631c4;
+    ids[2] = g_unk009631c8;
+  }
+  if (ids[0] == -1 || time <= 0.0f) {
+    return;
+  }
+  f32 factor = NuSinApprox((i32)(time * 16384.0));
+  f32 x = (g_unk0096681c - g_unk00966824) * factor + g_unk00966824;
+  f32 y = (((g_unk00966820 - g_unk00966828))) * factor + g_unk00966828;
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  for (i32 i = 0; i < 3; i++) {
+    if (world->lev_objs[ids[i]].active != 0) {
+      u16 pitch;
+      u16 angle;
+      u16 roll;
+      if (i == 0) {
+        angle = (u16)(i32)(NuFmod(g_unk00a95ff0, 4.0f) * 0.25 * 65536.0);
+        pitch = (u16)(i32)(NuSinApprox(angle * 2) * 1820.0);
+        roll = 0;
+      } else {
+        angle = 0;
+        pitch = 0;
+        if (i == 1) {
+          roll = (u16)(i32)(NuFmod(g_unk00a95ff0, 15.0f) / 15.0 * -65536.0);
+        } else {
+          roll = (u16)(i32)(NuFmod(g_unk00a95ff0, 15.0f) / 15.0 * 65536.0);
+        }
+      }
+      factor = g_unk0096682c * scale;
+      DrawPanel3DObjectNoAlpha(x, y + g_unk00966830, 1.0f, factor, factor,
+                               factor, pitch, angle, roll,
+                               &world->lev_objs[ids[i]].special, 2);
+    }
+  }
+  char text[32];
+  sprintf(text, "%i/%i", amount, total);
+  factor = g_unk00966834 * scale;
+  Text3D(text, x, y + g_unk00966838, 1.0f, factor, factor, factor, 0, 255, 0,
+         127);
 }
 
 struct Unk00647eb0Msg {

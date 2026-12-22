@@ -546,6 +546,158 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   NewBuzzFrames(*TAT(object, 0x112c, void **), 2, 0);
 }
 
+struct ANIMPACKET_s;
+struct CHARACTERMODEL_s;
+extern "C" f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target,
+                            i32 source);
+extern "C" f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                            f32 end_frame, i32 flag);
+PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
+// GLOBAL: LEGOBATMAN 0x008515b0
+extern const f32 g_unk008515b0;
+// GLOBAL: LEGOBATMAN 0x009364fc
+extern u16 g_unk009364fc;
+// GLOBAL: LEGOBATMAN 0x0095f730
+extern u32 g_unk0095f730;
+i32 SuperWeirdo(GameObject_s *object);
+
+static __forceinline void ThermalDetonator_StartThrow(GameObject_s *object) {
+  TAT(object, 0x9db, i8) = 0x2e;
+  if (TAT(object, 0x131c, u8) == 1) {
+    TAT(object, 0x9d0, i16) = 0x6f;
+  } else if (TAT(object, 0x130c, u32) & 0x80000) {
+    TAT(object, 0x9d0, i16) = 0x6e;
+  } else {
+    TAT(object, 0x9d0, i16) = 0x65;
+  }
+  if (TAT(TAT(object, 0x50, char *), 0xc, void **)[TAT(object, 0x9d0, i16)] ==
+      0) {
+    TAT(object, 0x9d0, i16) = 0x65;
+  }
+  if (AnimPlaying((ANIMPACKET_s *)((char *)object + 8), TAT(object, 0x9d0, i16),
+                  1, 1) != 0) {
+    ResetAnimPacket((ANIMPACKET_s *)((char *)object + 8), -1);
+  }
+  TAT(object, 0x9e4, u32) &= ~0x40;
+  if (TAT(TAT(object, 0x50, char *), 0xc, void **)[TAT(object, 0x9d0, i16)] !=
+      0) {
+    TAT(object, 0x98c, f32) = AnimDuration(
+        TAT(object, 0x15b0, i16), TAT(object, 0x9d0, i16), 0.0f, 0.0f, 1);
+  } else {
+    TAT(object, 0x98c, f32) = 1.0f;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004fb2d0
+i32 FUN_004fb2d0(GameObject_s *object) {
+  i32 result = 0;
+  if (TAT(object, 0x9db, i8) == 0x2e) {
+    f32 *frame = 0;
+    if (TAT(TAT(object, 0x50, char *), 0xc, void **)[TAT(object, 0x9d0, i16)] ==
+            0 ||
+        (frame = AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
+                             TAT(object, 0x9d0, i16), 1, 0)) != 0) {
+      TAT(object, 0x98c, f32) -= FRAMETIME;
+      if (TAT(object, 0x98c, f32) <= 0.0f) {
+        TAT(object, 0x9db, i8) = -1;
+        if (!(TAT(object, 0x9e4, u32) & 0x40)) {
+          TAT(object, 0x1310, u32) |= 0x20000;
+        }
+      } else if (!(TAT(object, 0x9e4, u32) & 0x40)) {
+        if (TAT(TAT(object, 0x50, char *), 0xc,
+                void **)[TAT(object, 0x9d0, i16)] != 0) {
+          f32 release = AnimListFrame(TAT(object, 0x50, CHARACTERMODEL_s *),
+                                      TAT(object, 0x9d0, i16), 2);
+          if (frame != 0 && *frame > 0.0f && *frame >= release) {
+            TAT(object, 0x1310, u32) |= 0x20000;
+          }
+        } else if (TAT(object, 0x98c, f32) < 0.5f) {
+          TAT(object, 0x1310, u32) |= 0x20000;
+        }
+      }
+      if (TAT(object, 0x1310, u32) & 0x20000) {
+        TAT(object, 0x9e4, u32) |= 0x40;
+      }
+    }
+  } else if (((WORLDINFO_s *)WORLD)->lev_objs[0xd0].active != 0 &&
+             (TAT(object, 0x1fc, u8) & 0x80) &&
+             (TAT(TAT(object, 0x112c, char *), 8, u32) & g_unk0095f730) &&
+             ((TAT(TAT(object, 0x54, char *), 4, u32) & 0x1000000) ||
+              SuperWeirdo(object)) &&
+             (TAT(object, 0x24d, u8) != 0 || TAT(object, 0x131c, u8) == 1)) {
+    i8 context = TAT(object, 0x9db, i8);
+    if (context == -1 || context == 6 || context == 7 ||
+        (TAT(CInfo, context * 16 + 8, u64) & 4)) {
+      PART_s *part = FindPart(0, 0, object);
+      if (part != 0) {
+        if (!(part->flags148 & 2) || part->f100 > 1.0f) {
+          KillPart(part, 0);
+          result = 1;
+        }
+      } else {
+        ThermalDetonator_StartThrow(object);
+      }
+    }
+  }
+  return result;
+}
+
+// STUB: LEGOBATMAN 0x004fb660
+i32 FUN_004fb660(GameObject_s *object, i32 alt) {
+  i32 result = 0;
+  if (TAT(object, 0x9db, i8) == 0x2e) {
+    f32 *frame = 0;
+    if (TAT(TAT(object, 0x50, char *), 0xc, void **)[TAT(object, 0x9d0, i16)] ==
+            0 ||
+        (frame = AnimPlaying((ANIMPACKET_s *)((char *)object + 8),
+                             TAT(object, 0x9d0, i16), 1, 0)) != 0) {
+      TAT(object, 0x98c, f32) -= FRAMETIME;
+      if (TAT(object, 0x98c, f32) <= 0.0f) {
+        TAT(object, 0x9db, i8) = -1;
+        if (!(TAT(object, 0x9e4, u32) & 0x40)) {
+          TAT(object, 0x1310, u32) |= 0x20000;
+        }
+      } else if (!(TAT(object, 0x9e4, u32) & 0x40)) {
+        if (TAT(TAT(object, 0x50, char *), 0xc,
+                void **)[TAT(object, 0x9d0, i16)] != 0) {
+          f32 release = AnimListFrame(TAT(object, 0x50, CHARACTERMODEL_s *),
+                                      TAT(object, 0x9d0, i16), 2);
+          if (frame != 0 && *frame > 0.0f && *frame >= release) {
+            TAT(object, 0x1310, u32) |= 0x20000;
+          }
+        } else if (TAT(object, 0x98c, f32) < 1.5f) {
+          TAT(object, 0x1310, u32) |= 0x20000;
+        }
+      }
+      if (TAT(object, 0x1310, u32) & 0x20000) {
+        TAT(object, 0x9e4, u32) |= 0x40;
+      }
+    }
+  } else if (((WORLDINFO_s *)WORLD)->lev_objs[0xd0].active != 0 &&
+             (TAT(object, 0x15b0, u16) == g_unk009364fc ||
+              (TAT(TAT(TAT(object, 0x54, char *), 0x24, char *), 0x144, u8) &
+               2)) &&
+             TAT(object, 0x9db, i8) < 1) {
+    PART_s *part = FindPart(0, 0, object);
+    if (part != 0) {
+      if (alt == 0) {
+        if ((part->flags148 & 2) || part->f100 > 15.0) {
+          KillPart(part, 0);
+          result = 1;
+        }
+      } else if ((part->flags148 & 2) && part->f100 > g_unk008515b0) {
+        KillPart(part, 0);
+        result = 1;
+      }
+    } else if (TAT(TAT(object, 0x112c, char *), 8, u32) & g_unk0095f730) {
+      ThermalDetonator_StartThrow(object);
+    }
+  }
+  return result;
+}
+
 // FUNCTION: LEGOBATMAN 0x004fb9c0
 GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
   f32 range_sq = range * range;

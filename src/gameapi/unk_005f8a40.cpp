@@ -109,6 +109,152 @@ void FUN_005f8b30() {
   g_unkaca1e8 = a;
 }
 
+struct GameObject_s;
+
+// The fields of GameObject_s the surface functions touch.
+struct SurfaceObjView {
+  char pad0[0x54];
+  char *character_data;
+  char pad58[0x5c - 0x58];
+  nuvec_s position;
+  char pad68[0x21c - 0x68];
+  f32 floor_height;
+  f32 water_height;
+  f32 roof_height;
+  char pad228[0x24f - 0x228];
+  i8 ground_layer;
+  i8 roof_surface_id;
+  u8 jump_animation_state;
+  u8 in_water;
+  u8 water_intersects;
+  char pad254[0x132c - 0x254];
+  u8 raw_surface_id;
+  char pad132d[0x1418 - 0x132d];
+  u32 flags1418_0 : 28;
+  u32 flag_surface6 : 1;
+  u32 flags1418_29 : 3;
+  char pad141c[0x144c - 0x141c];
+  nuvec_s surface_normal;
+  nuvec_s water_normal;
+  char pad1464[0x1548 - 0x1464];
+  f32 reflection_height;
+  char pad154c[0x159e - 0x154c];
+  i16 shadow_pitch;
+  i16 shadow_roll;
+  i16 surface_pitch;
+  i16 surface_roll;
+  i16 tilt_target_pitch;
+  i16 tilt_target_roll;
+  char pad15aa[0x15b8 - 0x15aa];
+  i16 terrain_platform_id;
+  char pad15ba[0x15c3 - 0x15ba];
+  u8 reflection_enabled;
+};
+
+extern "C" i32 ShadowInfo(void);
+extern "C" i32 EShadowInfo(void);
+extern "C" i32 ShadowRoofInfo(void);
+extern "C" i32 NewShadowOnPlatform(void);
+extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
+extern "C" f32 EShadY;       // C data in terrain.c (Mac: _EShadY)
+extern f32 ShadRoofY;
+extern nuvec_s EShadNorm;
+extern nuvec_s g_unk0095fd20;
+extern u32 g_unk009623b4;
+extern u32 g_unk00aca1f0;
+extern i32 BonusArea;
+extern i32 g_unk00aca574;
+extern i16 temp_zrot;
+extern u16 g_unk00aa0560;
+// GLOBAL: LEGOBATMAN 0x00aca1fc
+extern void (*g_unk00aca1fc)(GameObject_s *obj);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+
+// from saga-pc legoapi/surfaces.cpp (GetSurfaceInfo)
+// FUNCTION: LEGOBATMAN 0x005f8be0
+void FUN_005f8be0(GameObject_s *game_object, i32 update_fields,
+                  f32 floor_height) {
+  SurfaceObjView *object = (SurfaceObjView *)game_object;
+  i32 raw_surface;
+  i32 surface_index;
+
+  if (floor_height != 2000000.0) {
+    surface_index = ShadowInfo();
+    raw_surface = surface_index;
+    if (surface_index < 0 || surface_index >= 32) {
+      surface_index = 0;
+    }
+    object->reflection_enabled = 2;
+    if ((*(u32 *)(*(char **)(object->character_data + 0x24) + 0x13c) &
+         0x8000) == 0 &&
+        (g_unk009623cc[surface_index].flags & 2) != 0) {
+      object->reflection_height = floor_height;
+    } else {
+      object->reflection_height = 2000000.0f;
+    }
+    object->terrain_platform_id = (i16)NewShadowOnPlatform();
+  } else {
+    surface_index = 0;
+    raw_surface = 0;
+    object->reflection_height = 2000000.0f;
+    object->reflection_enabled = 0;
+    object->terrain_platform_id = -1;
+  }
+
+  if (update_fields != 0) {
+    object->raw_surface_id = (u8)raw_surface;
+    if (object->floor_height == 2000000.0) {
+      object->jump_animation_state = (u8)surface_index;
+      object->surface_normal = g_unk0095fd20;
+    } else {
+      object->jump_animation_state = (u8)surface_index;
+      object->surface_normal = ShadNorm;
+    }
+  }
+
+  object->water_height = EShadY;
+  if (object->water_height != 2000000.0) {
+    object->ground_layer = (i8)EShadowInfo();
+    if (g_unk00aca574 != 0 && BonusArea != 0 &&
+        (object->ground_layer == 7 || object->ground_layer == 16)) {
+      object->water_height = 2000000.0f;
+      object->ground_layer = -1;
+      object->water_normal = g_unk0095fd20;
+      object->tilt_target_pitch = 0;
+      object->tilt_target_roll = 0;
+    } else {
+      if (object->ground_layer < 0 || object->ground_layer >= 17) {
+        object->ground_layer = 0;
+      }
+      object->ground_layer &= ~((u8)g_unk00aca1f0 | (u8)g_unk009623b4 | 0x40);
+      FindAnglesZX(&EShadNorm, 0, 0);
+      object->water_normal = EShadNorm;
+      FindAnglesZX(&object->water_normal, 0, 0);
+      object->tilt_target_pitch = g_unk00aa0560;
+      object->tilt_target_roll = temp_zrot;
+    }
+  } else {
+    object->ground_layer = -1;
+    object->water_normal = g_unk0095fd20;
+    object->tilt_target_pitch = 0;
+    object->tilt_target_roll = 0;
+  }
+
+  object->roof_height = ShadRoofY;
+  if (object->roof_height != 2000000.0) {
+    object->roof_surface_id = (i8)ShadowRoofInfo();
+    if (object->roof_surface_id < 0 || object->roof_surface_id >= 32) {
+      object->roof_surface_id = 0;
+    }
+  } else {
+    object->roof_surface_id = -1;
+  }
+
+  if (g_unk00aca1fc != 0) {
+    g_unk00aca1fc(game_object);
+  }
+}
+
 struct Unk5f8e80View {
   char pad0[0x60];
   f32 f60;
@@ -294,6 +440,104 @@ i32 FindNameInTable2(const char *name) {
     }
   }
   return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005f9230
+u32 SurfaceBit_FindByName(char *name) {
+  if (NuStrICmp(name, "kill") == 0) {
+    return 1;
+  }
+  if (NuStrICmp(name, "water") == 0) {
+    return 8;
+  }
+  if (NuStrICmp(name, "reflect") == 0) {
+    return 2;
+  }
+  if (NuStrICmp(name, "dust") == 0) {
+    return 4;
+  }
+  if (NuStrICmp(name, "ripple") == 0) {
+    return 0x10;
+  }
+  if (NuStrICmp(name, "hot") == 0) {
+    return 0x20;
+  }
+  if (NuStrICmp(name, "unsafe") == 0) {
+    return 0x40;
+  }
+  if (NuStrICmp(name, "damage") == 0) {
+    return 0x80;
+  }
+  if (NuStrICmp(name, "conveyor") == 0) {
+    return 0x100;
+  }
+  if (NuStrICmp(name, "grabber") == 0) {
+    return 0x200;
+  }
+  if (NuStrICmp(name, "slippy") == 0) {
+    return 0x400;
+  }
+  if (NuStrICmp(name, "deflecto") == 0) {
+    return 0x800;
+  }
+  if (NuStrICmp(name, "detonator") == 0) {
+    return 0x1000;
+  }
+  if (NuStrICmp(name, "instantpush") == 0) {
+    return 0x2000;
+  }
+  if (NuStrICmp(name, "killnondroids") == 0) {
+    return 0x4000;
+  }
+  if (NuStrICmp(name, "killnonparty") == 0) {
+    return 0x8000;
+  }
+  if (NuStrICmp(name, "climb") == 0) {
+    return 0x10000;
+  }
+  if (NuStrICmp(name, "push") == 0 || NuStrICmp(name, "pushslippy") == 0) {
+    return 0x20000;
+  }
+  if (NuStrICmp(name, "trampoline") == 0) {
+    return 0x40000;
+  }
+  if (NuStrICmp(name, "phobiakill") == 0) {
+    return 0x80000;
+  }
+  if (NuStrICmp(name, "phobia1") == 0) {
+    return 0x100000;
+  }
+  if (NuStrICmp(name, "phobia2") == 0) {
+    return 0x200000;
+  }
+  if (NuStrICmp(name, "phobia3") == 0) {
+    return 0x400000;
+  }
+  if (NuStrICmp(name, "nowallshuffle") == 0) {
+    return 0x800000;
+  }
+  if (NuStrICmp(name, "shop") == 0) {
+    return 0x1000000;
+  }
+  if (NuStrICmp(name, "customiser") == 0) {
+    return 0x2000000;
+  }
+  if (NuStrICmp(name, "missions") == 0) {
+    return 0x4000000;
+  }
+  if (NuStrICmp(name, "levels") == 0) {
+    return 0x8000000;
+  }
+  if (NuStrICmp(name, "characters") == 0) {
+    return 0x10000000;
+  }
+  if (NuStrICmp(name, "cutscenes") == 0) {
+    return 0x20000000;
+  }
+  if (NuStrICmp(name, "extras") == 0) {
+    return 0x40000000;
+  }
+  return NuStrICmp(name, "codes") == 0 ? 0x80000000 : 0;
 }
 
 // STUB: LEGOBATMAN 0x005f9580
@@ -633,6 +877,60 @@ void FUN_005f9e70(char *obj, f32 *vec) {
       vec[0] *= s;
       vec[2] *= s;
     }
+  }
+}
+
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 flags);
+f32 FindReflectionNoPlatforms(nuvec_s *position);
+void FUN_005f8be0(GameObject_s *game_object, i32 update_fields,
+                  f32 floor_height);
+extern f32 g_unk009ca98c;
+
+// from saga-pc legoapi/surfaces.cpp (InitSurfaceInfo)
+// FUNCTION: LEGOBATMAN 0x005f9f20
+void FUN_005f9f20(GameObject_s *game_object) {
+  SurfaceObjView *object = (SurfaceObjView *)game_object;
+
+  object->floor_height =
+      GameShadow(game_object, &object->position, g_unk009ca98c, -1);
+  if (object->floor_height != 2000000.0) {
+    FUN_005f8be0(game_object, 1, object->floor_height);
+    FindAnglesZX(&object->surface_normal, 0, 0);
+    object->surface_pitch = g_unk00aa0560;
+    object->shadow_pitch = g_unk00aa0560;
+    object->surface_roll = temp_zrot;
+    object->shadow_roll = temp_zrot;
+  } else {
+    FUN_005f8be0(game_object, 0, object->floor_height);
+    object->jump_animation_state = 0;
+    object->raw_surface_id = 0;
+    object->surface_normal = g_unk0095fd20;
+  }
+
+  object->flag_surface6 = FUN_005f9060((Unk5f9060View *)object);
+  object->in_water = Obj_CheckSurfaceHeight((Obj005f8fb0 *)object);
+  object->water_intersects = Unk_005f9000((Unk5f9000View *)object);
+
+  object->water_height = 2000000.0f;
+  object->roof_height = 2000000.0f;
+  object->ground_layer = -1;
+  object->roof_surface_id = -1;
+  FUN_005f8be0(game_object, 1, object->floor_height);
+
+  if ((*(u32 *)(*(char **)(object->character_data + 0x24) + 0x13c) & 0x8000) ==
+          0 &&
+      object->reflection_height == 2000000.0 &&
+      object->terrain_platform_id != -1) {
+    f32 reflection = FindReflectionNoPlatforms(&object->position);
+    if (reflection != 2000000.0) {
+      object->reflection_height = reflection;
+      object->reflection_enabled = 2;
+    }
+  }
+
+  if (g_unk00aca1fc != 0) {
+    g_unk00aca1fc(game_object);
   }
 }
 

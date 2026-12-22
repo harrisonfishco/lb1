@@ -425,9 +425,17 @@ struct GameObject_s {
   f32 vel_x;   // 0x68
   f32 vel_y;   // 0x6c
   f32 vel_z;   // 0x70
-  u8 pad74[0x1fc - 0x74];
+  u8 pad74[0x8c - 0x74];
+  nuvec_s start_pos; // 0x8c
+  u8 pad98[0xa8 - 0x98];
+  f32 origin_scale; // 0xa8
+  u8 padac[0x1f8 - 0xac];
+  u32 flags1f8; // 0x1f8
   u32 flags1fc; // 0x1fc
-  u8 pad200[0x246 - 0x200];
+  f32 move_x;   // 0x200
+  f32 move_y;   // 0x204
+  f32 move_z;   // 0x208
+  u8 pad20c[0x246 - 0x20c];
   i16 angle246; // 0x246
   u8 pad248[5];
   u8 b24d; // 0x24d
@@ -437,10 +445,17 @@ struct GameObject_s {
   u8 packet[1]; // 0x290
   u8 pad291[0x3dc - 0x291];
   nuvec_s pos3dc; // 0x3dc
-  u8 pad3e8[0x131c - 0x3e8];
+  u8 pad3e8[0x9db - 0x3e8];
+  i8 context; // 0x9db
+  u8 pad9dc[0x131c - 0x9dc];
   u8 b131c; // 0x131c
   u8 pad131d[5];
   u8 b1322; // 0x1322
+  u8 pad1323[0x1418 - 0x1323];
+  u32 flags1418; // 0x1418
+  u8 pad141c[0x1524 - 0x141c];
+  f32 bottom; // 0x1524
+  f32 top;    // 0x1528
 };
 
 // Same layout as LEVELDATA_s, but the name Hub_ActivateDoorMenu mangles.
@@ -510,7 +525,8 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
 void NewGameMode(void);
 
 // STUB: LEGOBATMAN 0x006158f0
-void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object) {
+void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
+                  i32 mode) {
   HIDOORLEVEL_s *level;
   void *cutscene;
   i32 dest;
@@ -603,6 +619,111 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object) {
   g_unk00acaff8 = door;
   if (g_unk00acb084 != NULL) {
     g_unk00acb084(world, door);
+  }
+}
+
+typedef struct MISSIONSYS_s MISSIONSYS;
+typedef struct MISSIONDATA_s MISSIONDATA;
+MISSIONDATA *Mission_Active(MISSIONSYS *ms);
+float NuVecDot(nuvec_s *a, nuvec_s *b);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANE *plane);
+
+typedef i32 (*DoorCheckCallback)(WORLDINFO_s *world, DOOR_s *door,
+                                 GameObject_s *object);
+// GLOBAL: LEGOBATMAN 0x00acb074
+extern DoorCheckCallback g_unk00acb074;
+// GLOBAL: LEGOBATMAN 0x00960488
+extern i32 g_unk00960488;
+// GLOBAL: LEGOBATMAN 0x00960544
+extern i32 g_unk00960544;
+// GLOBAL: LEGOBATMAN 0x00960548
+extern i32 g_unk00960548;
+
+// from saga-pc legoapi/doors.cpp
+// STUB: LEGOBATMAN 0x00615d40
+void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
+  i32 allow = 1;
+  if (object->b257 != 0 ||
+      (g_unk00960488 != -1 && object->context == g_unk00960488) ||
+      g_unk00aca89c != NULL ||
+      (g_unk00960544 != -1 && object->context == g_unk00960544) ||
+      (g_unk00960548 != -1 && object->context == g_unk00960548)) {
+    return;
+  }
+  DOOR_s *door = WORLD->doors;
+  if (door == NULL || (object->flags1f8 & 0x40000) != 0) {
+    return;
+  }
+  if ((object->flags1418 & 0x800) != 0) {
+    allow = 0;
+  }
+  i32 two_players = Players[0] != NULL && (Players[0]->flags1fc & 0x80) != 0 &&
+                    Players[1] != NULL && (Players[1]->flags1fc & 0x80) != 0;
+  f32 centre_height =
+      (object->bottom + object->top) * object->origin_scale * 0.5;
+  NUVEC previous;
+  previous.x = object->start_pos.x;
+  previous.y = object->start_pos.y + centre_height;
+  previous.z = object->start_pos.z;
+  NUVEC current;
+  current.x = object->pos.x;
+  current.y = object->pos.y + centre_height;
+  current.z = object->pos.z;
+  i32 direction;
+  for (i32 index = 0; index < WORLD->door_count; ++index, ++door) {
+    if ((door->flags & 4) != 0 || door->active != 0) {
+      continue;
+    }
+    if (Mission_Active(NULL) != NULL && door->level != world->level_idx) {
+      continue;
+    }
+    NUVEC previous_offset;
+    NUVEC current_offset;
+    NuVecSub(&previous_offset, &previous, &door->pos);
+    NuVecSub(&current_offset, &current, &door->pos);
+    f32 previous_distance = NuVecDot(&door->normal, &previous_offset);
+    f32 current_distance = NuVecDot(&door->normal, &current_offset);
+    if (previous_distance < 0.0f && current_distance >= 0.0f) {
+      direction = 1;
+    } else if ((door->flags & 1) == 0 && previous_distance >= 0.0f &&
+               current_distance < 0.0f) {
+      direction = 2;
+    } else {
+      continue;
+    }
+    previous_distance = NuFabs(previous_distance);
+    current_distance = NuFabs(current_distance);
+    f32 ratio = previous_distance / (current_distance + previous_distance);
+    NUVEC intersection;
+    intersection.x = previous.x + (current.x - previous.x) * ratio;
+    intersection.y = previous.y + (current.y - previous.y) * ratio;
+    intersection.z = previous.z + (current.z - previous.z) * ratio;
+    if (NuPtInPoly(&intersection, &door->point0, &door->point1, &door->point3,
+                   &door->plane) == 0 &&
+        NuPtInPoly(&intersection, &door->point1, &door->opposite_midpoint,
+                   &door->point3, &door->plane) == 0) {
+      continue;
+    }
+    if ((((object->flags1fc >> 7) & 1) && allow) ||
+        (!((object->flags1fc >> 7) & 1) && (door->flags & 0x20) != 0 &&
+         ((door->flags & 0x10) == 0 || two_players))) {
+      if (g_unk00acb074 == NULL || !g_unk00acb074(world, door, object)) {
+        FUN_006158f0(world, door, object, 1);
+        return;
+      }
+    }
+    if (!(NuFabs(door->normal.y) < NuSinApprox(0x1555))) {
+      return;
+    }
+    object->pos = object->start_pos;
+    NUVEC block_normal = door->normal;
+    if (direction == 2) {
+      NuVecRotateY(&block_normal, &block_normal, 0x8000);
+    }
+    object->move_x = object->move_x - block_normal.x * 10.0;
+    object->move_z = object->move_z - block_normal.z * 10.0;
+    return;
   }
 }
 
@@ -1167,6 +1288,39 @@ void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
+extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                            f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                            u8 green, u8 blue, f32 max_width, i32 max_lines,
+                            void *message_box, i32 suppress_draw, i32 alpha);
+// GLOBAL: LEGOBATMAN 0x00a957f8
+extern char **TTab;
+
+// Draws the active minicam subtitles (saga-pc CutScene_DrawSubtitles shape).
+// FUNCTION: LEGOBATMAN 0x00616870
+void FUN_00616870(void) {
+  for (i32 i = 0; i < Minicam.subtitle_count; ++i) {
+    MINICAM_SUBTITLE_s *sub = &Minicam.subtitles[i];
+    if (sub->id != -1 && Minicam.time >= sub->start &&
+        Minicam.time <= sub->end) {
+      f32 alpha = 1.0f;
+      if (sub->f10[5] > 0.0f) {
+        f32 fade = sub->start + sub->f10[5];
+        if (Minicam.time < fade) {
+          alpha = (Minicam.time - sub->start) / (fade - sub->start);
+        } else {
+          fade = sub->end - sub->f10[5];
+          if (Minicam.time > fade) {
+            alpha = 1.0f - (Minicam.time - fade) / (sub->end - fade);
+          }
+        }
+      }
+      SmartTextEx(TTab[sub->id], sub->f10[0], sub->f10[1], 1.0f, sub->f10[2],
+                  sub->f10[3], 1.0f, sub->b6, sub->b2, sub->b3, sub->b4,
+                  sub->f10[4], 1, 0, 0, (i32)((f32)sub->b5 * alpha));
+    }
+  }
+}
+
 // from saga-pc legoapi/minicamcut.cpp
 // FUNCTION: LEGOBATMAN 0x006169d0
 void MiniCam_ChangeMode(i32 mode) {
@@ -1181,6 +1335,84 @@ void MiniCam_ChangeMode(i32 mode) {
     MiniCam.mode = MINICAM_MODE_STATIC;
   } else if (mode == MINICAM_MODE_SPLINE) {
     MiniCam.mode = MINICAM_MODE_SPLINE;
+  }
+}
+
+float SeekLinearF(float current, float target, float step);
+i32 RotDiff(u16 current, u16 target);
+u16 SeekRot(u16 current, u16 target, f32 rate);
+void PointAlongSpline(nugspline_s *spline, f32 along, NUVEC *position,
+                      u16 *angle, u16 *pitch, i32 looping);
+extern f32 g_unk00a95fe0;
+
+// from saga-pc legoapi/minicamcut.cpp
+// FUNCTION: LEGOBATMAN 0x00616a50
+void Minicam_AddDeltas(float duration) {
+  f32 fraction = NuFdiv(MiniCam.delta_time, duration);
+  if (fraction < 0.0f) {
+    fraction = 0.0f;
+  } else if (fraction > 1.0f) {
+    fraction = 1.0f;
+  }
+  switch (MiniCam.easing) {
+  case 1:
+    fraction = NuCosApprox((i32)(fraction * 16384.0f + 32768.0f)) + 1.0f;
+    break;
+  case 2:
+    fraction =
+        1.0f -
+        (NuSinApprox(0x4000 - (i32)(fraction * -32768.0f)) + 1.0f) * 0.5f;
+    break;
+  case 3:
+    fraction = NuCosApprox((i32)(fraction * 16384.0f + 49152.0f));
+    break;
+  case 4:
+    if (fraction < 0.5f) {
+      fraction = fraction + fraction;
+      fraction = NuSinApprox((i32)(fraction * 16384.0f)) * 0.5f;
+    } else if (fraction > 0.5f) {
+      fraction = (fraction - 0.5f) * 2.0f;
+      fraction =
+          (1.0f - NuSinApprox((i32)(fraction * 16384.0f + 16384.0f))) * 0.5f +
+          0.5f;
+    } else {
+      fraction = 0.5f;
+    }
+    break;
+  }
+  if (MiniCam.mode == MINICAM_MODE_FOLLOW) {
+    i32 pitch_delta = RotDiff(MiniCam.start_pitch, MiniCam.target_pitch);
+    i32 yaw_delta = RotDiff(MiniCam.start_yaw, MiniCam.target_yaw);
+    i32 roll_delta = RotDiff(MiniCam.start_roll, MiniCam.target_roll);
+    MiniCam.pitch = SeekRot(
+        MiniCam.pitch, (u16)(i32)(MiniCam.start_pitch + pitch_delta * fraction),
+        10.0f);
+    MiniCam.yaw =
+        SeekRot(MiniCam.yaw,
+                (u16)(i32)(MiniCam.start_yaw + yaw_delta * fraction), 10.0f);
+    MiniCam.roll =
+        SeekRot(MiniCam.roll,
+                (u16)(i32)(MiniCam.start_roll + roll_delta * fraction), 10.0f);
+    MiniCam.distance =
+        (MiniCam.target_distance - MiniCam.start_distance) * fraction +
+        MiniCam.start_distance;
+  } else if (MiniCam.mode == MINICAM_MODE_STATIC) {
+    MiniCam.position.x += MiniCam.position_velocity.x * g_unk00a95fe0;
+    MiniCam.position.y += MiniCam.position_velocity.y * g_unk00a95fe0;
+    MiniCam.position.z += MiniCam.position_velocity.z * g_unk00a95fe0;
+  } else if (MiniCam.mode == MINICAM_MODE_SPLINE) {
+    PointAlongSpline(MiniCam.position_spline, fraction, &MiniCam.position, NULL,
+                     NULL, 0);
+  }
+  MiniCam.focus_offset.x -= MiniCam.focus_velocity.x * g_unk00a95fe0;
+  MiniCam.focus_offset.y -= MiniCam.focus_velocity.y * g_unk00a95fe0;
+  MiniCam.focus_offset.z -= MiniCam.focus_velocity.z * g_unk00a95fe0;
+  if (MiniCam.focus != NULL) {
+    NUVEC target;
+    NuVecAdd(&target, MiniCam.focus, &MiniCam.focus_offset);
+    MiniCam.target.x = SeekLinearF(MiniCam.target.x, target.x, 10.0f);
+    MiniCam.target.y = SeekLinearF(MiniCam.target.y, target.y, 10.0f);
+    MiniCam.target.z = SeekLinearF(MiniCam.target.z, target.z, 10.0f);
   }
 }
 

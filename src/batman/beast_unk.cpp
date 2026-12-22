@@ -3,6 +3,8 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/sfx_unk.h"
+#include "../nu2api/nu3d/nuhspecial.h"
+#include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "batman_types.h"
 
@@ -25,6 +27,223 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
 
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
+
+struct Unk4cd9a0Ent {
+  char pad0[0x12c];
+  i32 f12c;
+};
+struct Unk4cd9a0Sys {
+  char pad0[8];
+  Unk4cd9a0Ent *ent;
+};
+struct PooLevObj {
+  nuhspecial_s special; // 0x00
+  i16 platform_id;      // 0x0c
+  u8 active;            // 0x0e
+  u8 pad0f;
+};
+struct Unk4cd9a0World {
+  char pad0[0x138];
+  Unk4cd9a0Sys *sys;
+  char pad13c[0x2b04 - 0x13c];
+  PooLevObj *lev_objs; // 0x2b04
+};
+extern Unk4cd9a0World *WORLD;
+extern f32 FRAMETIME;
+
+struct SmartBombPads {
+  nupad_s *bound_pad;
+  u32 buttons_held;    // 0x04
+  u32 buttons_pressed; // 0x08
+};
+// GLOBAL: LEGOBATMAN 0x0095f730
+extern u32 g_unk0095f730;
+
+struct PooGameCharData {
+  u8 pad0[0x148];
+  u32 flags148; // 0x148
+  u8 pad14c[0x21b - 0x14c];
+  i8 poo_locator; // 0x21b
+};
+struct PooTopData {
+  u8 pad0[0x24];
+  PooGameCharData *game_character; // 0x24
+};
+struct PooModel {
+  u8 pad0[0x14];
+  void *points_of_interest[1]; // 0x14
+};
+struct PooObj {
+  u8 pad0[0x50];
+  PooModel *model;  // 0x50
+  PooTopData *data; // 0x54
+  u8 pad58[0x80 - 0x58];
+  nuvec_s collision_position; // 0x80
+  u8 pad8c[0x1dc - 0x8c];
+  f32 radius; // 0x1dc
+  u8 pad1e0[0x1fc - 0x1e0];
+  u8 flags_1fc; // 0x1fc
+  u8 pad1fd[0x246 - 0x1fd];
+  u16 angle; // 0x246
+  u8 pad248[0x24c - 0x248];
+  i8 player_index; // 0x24c
+  u8 on_ground;    // 0x24d
+  u8 pad24e[0x98c - 0x24e];
+  f32 context_timer; // 0x98c
+  u8 pad990[0x998 - 0x990];
+  f32 duration; // 0x998
+  u8 pad99c[0x9d0 - 0x99c];
+  i16 context_anim; // 0x9d0
+  u8 pad9d2[0x9db - 0x9d2];
+  i8 context; // 0x9db
+  u8 pad9dc[0xb98 - 0x9dc];
+  numtx_s joint_matrices[16]; // 0xb98
+  u8 padf98[0x112c - 0xf98];
+  SmartBombPads *pad; // 0x112c
+  u8 pad1130[0x1228 - 0x1130];
+  f32 volume; // 0x1228
+  u8 pad122c[0x162c - 0x122c];
+  i16 anim162c; // 0x162c
+};
+struct PooAddPart {
+  numtx_s *matrix; // 0x00
+  u32 pad4;
+  nuvec_s *velocity; // 0x08
+  void *owner;       // 0x0c
+  u32 pad10;
+  f32 radius;  // 0x14
+  f32 radius2; // 0x18
+  f32 gravity; // 0x1c
+  u32 pad20;
+  nuhspecial_s *special; // 0x24
+  i32 id;                // 0x28
+  u32 flags;             // 0x2c
+  u32 pad30[8];
+  void (*draw_fn)(PART_s *part); // 0x50
+  u32 pad54;
+  void (*stop_fn)(PART_s *part); // 0x58
+  u32 pad5c[(0x9c - 0x5c) / 4];
+  f32 time_step; // 0x9c
+  u32 pada0[(0xb4 - 0xa0) / 4];
+  f32 fb4; // 0xb4
+  u32 padb8[(0xd8 - 0xb8) / 4];
+};
+// GLOBAL: LEGOBATMAN 0x0095e070
+extern PooAddPart Default_ADDPART;
+// GLOBAL: LEGOBATMAN 0x00963240
+extern i32 g_unk00963240;
+// GLOBAL: LEGOBATMAN 0x009cb078
+extern nuvec_s poopos[2];
+void PlaySfxAndSetVolume(char *name, nuvec_s *pos, f32 volume);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
+PART_s *AddPart(PooAddPart *params);
+PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
+i32 ObjHitObj_Flags(GameObject_s *object);
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+void PartDraw_Flickerer(PART_s *part);
+void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos, nuvec_s *vel,
+                f32 f, i32 d, f32 g, f32 h, GameObject_s *obj, i32 e, i32 k);
+
+// STUB: LEGOBATMAN 0x004ccf50
+void FUN_004ccf50(PooObj *object) {
+  if (g_unk00963240 != -1 && WORLD->lev_objs[g_unk00963240].active != 0) {
+    nuvec_s position;
+    i32 locator = object->data->game_character->poo_locator;
+    if (locator != -1 && object->model->points_of_interest[locator] != 0) {
+      position = *(nuvec_s *)((f32 *)&object->joint_matrices[locator] + 12);
+    } else {
+      i32 angle = object->angle;
+      position.x =
+          object->collision_position.x - NuSinApprox(angle) * object->radius;
+      position.y = object->collision_position.y;
+      position.z =
+          object->collision_position.z - NuCosApprox(angle) * object->radius;
+    }
+
+    if (object->context == 0x37) {
+      f32 previous = object->context_timer;
+      object->context_timer = object->context_timer + FRAMETIME;
+      if (object->context_timer >= object->duration) {
+        object->context = -1;
+      } else {
+        f32 half = object->duration * 0.5;
+        if (previous < half && object->context_timer >= half) {
+          PlaySfx("Lego_Poo", &position);
+          nuvec_s velocity;
+          velocity.x = (f32)qrand() * (f64)(1.0f / 65535.0f) - 0.5 -
+                       NuSinApprox(object->angle);
+          velocity.y = (f32)qrand() * (f64)(1.0f / 65535.0f) - 0.5;
+          velocity.z = (f32)qrand() * (f64)(1.0f / 65535.0f) - 0.5 -
+                       NuCosApprox(object->angle);
+          if (Cheat_IsOn(&g_unk00936f10[11])) {
+            nuvec_s direction;
+            NuVecNorm(&direction, &velocity);
+            f32 random = (f32)qrand() * (f64)(1.0f / 65535.0f);
+            i32 count = random < (f64)0.2f   ? 1000
+                        : random < (f64)0.8f ? 100
+                                             : 10;
+            AddPickups(count, 0, 0, 0, &position, &direction, 0.0f, -1, 1.0f,
+                       2000000.0f, 0, 0, 0);
+          }
+          if (Cheat_IsOn(&g_unk00936f10[1])) {
+            PooAddPart params = Default_ADDPART;
+            nuvec_s center;
+            numtx_s matrix;
+            NuMtxSetRotationXInline((f32 *)&matrix, qrand());
+            NuMtxRotateYInline((f32 *)&matrix, qrand());
+            NuMtxRotateZInline((f32 *)&matrix, qrand());
+            NuMtxTranslate(&matrix, &position);
+            params.matrix = &matrix;
+            params.velocity = &velocity;
+            NuSpecialGetRadius(&WORLD->lev_objs[g_unk00963240].special, &center,
+                               &params.radius);
+            params.radius2 = params.radius;
+            params.gravity = -6.0f;
+            params.id = g_unk00963240;
+            params.special = &WORLD->lev_objs[g_unk00963240].special;
+            params.time_step = FRAMETIME;
+            params.fb4 = 5.0f;
+            params.flags = 0x390;
+            params.owner = object;
+            params.draw_fn = PartDraw_Flickerer;
+            params.stop_fn = PartStop_Flickerer;
+            PART_s *part = AddPart(&params);
+            if (part != 0) {
+              *(PooObj **)((u8 *)part + 0xd4) = object;
+              *(i32 *)((u8 *)part + 0x228) =
+                  ObjHitObj_Flags((GameObject_s *)object);
+            }
+          }
+        }
+      }
+    } else if ((object->pad->buttons_pressed & g_unk0095f730) != 0 &&
+               (object->data->game_character->flags148 & 0x800) != 0 &&
+               object->context == -1 && object->on_ground != 0 &&
+               (object->flags_1fc & 0x80) != 0 &&
+               (Cheat_IsOn(&g_unk00936f10[1]) ||
+                Cheat_IsOn(&g_unk00936f10[11]))) {
+      object->context_timer = 0.0f;
+      object->context = 0x37;
+      object->context_anim = object->anim162c;
+      object->duration = 0.6f;
+    }
+
+    if (object->player_index != 0 && object->player_index != 1) {
+      object->volume = 0.0f;
+      return;
+    }
+    PART_s *part = FindPart(0, -1, object);
+    object->volume =
+        SeekLinearF(object->volume, part != 0 ? 1.0f : 0.0f, FRAMETIME);
+    if (object->volume > 0.0f) {
+      poopos[object->player_index] = position;
+      PlaySfxAndSetVolume("FliesLp", &poopos[object->player_index],
+                          object->volume);
+    }
+  }
+}
 
 struct BeastView {
   u8 pad0[0x42];
@@ -91,11 +310,18 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 struct Unk4cdef0Obj {
   char pad0[0x80];
   f32 v80[3];
-  char pad8c[0x94c - 0x8c];
+  char pad8c[0x200 - 0x8c];
+  nuvec_s velocity; // 0x200
+  char pad20c[0x244 - 0x20c];
+  u16 pitch_angle; // 0x244
+  u16 angle_246;
+  u16 roll_angle; // 0x248
+  char pad24a[0x94c - 0x24a];
   u32 v94c[3];
   char pad958[0x98c - 0x958];
   f32 f98c;
-  char pad990[0x9db - 0x990];
+  f32 f990;
+  char pad994[0x9db - 0x994];
   u8 b9db;
 };
 f32 NuVecDistSqr(void *a, void *b, void *d);
@@ -132,6 +358,82 @@ static void Jump_StartSfx(SfxView *o) {
   FUN_005a2f40((GameObject_s *)o);
 }
 
+struct SmartBombCharData {
+  u8 pad0[4];
+  u32 model_flags; // 0x04
+};
+struct SmartBombObj {
+  char pad0[0x54];
+  SmartBombCharData *character_data; // 0x54
+  char pad58[0x80 - 0x58];
+  nuvec_s collision_position; // 0x80
+  char pad8c[0x1fc - 0x8c];
+  u8 flags_1fc; // 0x1fc
+  char pad1fd[0x112c - 0x1fd];
+  SmartBombPads *pad; // 0x112c
+  char pad1130[0x11e8 - 0x1130];
+  f32 combo_input_timer; // 0x11e8
+  char pad11ec[0x15b0 - 0x11ec];
+  i16 id; // 0x15b0
+};
+struct GAMECAMERA_s;
+struct CollectEntry_s;
+struct EXPLOSION;
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *GameCam;
+// GLOBAL: LEGOBATMAN 0x009652cc
+extern f32 AreaPickupScale;
+// GLOBAL: LEGOBATMAN 0x008514cc
+extern const f32 g_unk008514cc;
+i32 Collection_FindIndex(i32 id, CollectEntry_s *list, i32 count);
+EXPLOSION *AddExplosion(nuvec_s *position, f32 radius, f32 strength,
+                        GameObject_s *object, i32 a, i32 flags, i32 b);
+void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    nuvec_s *source);
+void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
+                      f32 speed);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 a);
+
+// FUNCTION: LEGOBATMAN 0x004cd690
+static void SmartBombCode(SmartBombObj *object) {
+  SmartBombObj *self = object;
+  if (!Cheat_IsOn(&g_unk00936f10[22]) || (object->flags_1fc & 0x80) == 0 ||
+      (object->character_data->model_flags & 0x2000) == 0 ||
+      Collection_FindIndex(object->id, 0, 0) == -1) {
+    self->combo_input_timer = 0.0f;
+    return;
+  }
+  if (self->combo_input_timer == 0.0f) {
+    if ((object->pad->buttons_pressed & g_unk0095f730) != 0)
+      self->combo_input_timer += FRAMETIME;
+    return;
+  }
+  if ((object->pad->buttons_held & g_unk0095f730) == 0)
+    return;
+  i32 old_phase = (i32)((f64)self->combo_input_timer / (f64)0.2f);
+  self->combo_input_timer += FRAMETIME;
+  if (self->combo_input_timer >= 2.0f) {
+    self->combo_input_timer = 0.0f;
+    AddExplosion(&object->collision_position, (f32)((f64)AreaPickupScale * 7.5),
+                 1.0f, 0, -1, 0x4021, -1);
+    NewRumbleAllPlayers(1.0f, g_unk008514cc, 0, 0);
+    f32 sign = qrand() < 0x8000 ? -1.0f : 1.0f;
+    GameCam_Judder(GameCam, (f32)((f64)sign * 1.5), 2, 0);
+    GameCam_NewShake(GameCam, 2.0f, 1.0f, 1.0f);
+    GameAudio_PlaySfx(0x83, 0, 0, 0);
+  } else {
+    PlaySfxAndSetVolume("JForceUse", 0,
+                        (f32)((f64)self->combo_input_timer * 3.0 * 0.5));
+    if ((i32)((f64)self->combo_input_timer / (f64)0.2f) != old_phase)
+      NewBuzzFrames(object->pad->bound_pad, 2, 0);
+  }
+}
+
+// Keeps SmartBombCode alive and static until its caller (0x4d7ae0) is in this
+// file.
+void Unk_InlineUser_004cd690(SmartBombObj *object) { SmartBombCode(object); }
+
 struct Unk4cd9a0Obj {
   char pad0[0x80];
   f32 v80[3];
@@ -151,19 +453,6 @@ struct Unk4cd9a0Obj {
   char pad1550[0x15c7 - 0x1550];
   i8 b15c7;
 };
-struct Unk4cd9a0Ent {
-  char pad0[0x12c];
-  i32 f12c;
-};
-struct Unk4cd9a0Sys {
-  char pad0[8];
-  Unk4cd9a0Ent *ent;
-};
-struct Unk4cd9a0World {
-  char pad0[0x138];
-  Unk4cd9a0Sys *sys;
-};
-extern Unk4cd9a0World *WORLD;
 extern Unk4cd9a0Obj *Player[2];
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
@@ -204,6 +493,64 @@ static void FUN_004cd9a0(Unk4cd9a0Obj *obj) {
 // Keeps FUN_004cd9a0 alive and static until its caller (0x4d7ae0) is in this
 // file.
 void Unk_InlineUser_004cd9a0(Unk4cd9a0Obj *obj) { FUN_004cd9a0(obj); }
+
+struct NURAND_s;
+// GLOBAL: LEGOBATMAN 0x0095fd58
+extern NURAND_s GAMERAND;
+// GLOBAL: LEGOBATMAN 0x00942e98
+extern u8 disorientAxis;
+f32 NuFloatRand(NURAND_s *rand);
+u16 SeekRot(u16 current, u16 target, f32 rate);
+
+// FUNCTION: LEGOBATMAN 0x004cdb70
+void FUN_004cdb70(Unk4cdef0Obj *obj, void *destination) {
+  i32 elapsed = (i32)obj->f98c;
+  if (elapsed % 2 == 0) {
+    f32 seconds = (f32)elapsed;
+    if (obj->f990 != seconds) {
+      obj->f990 = seconds;
+      disorientAxis = 0;
+      while ((disorientAxis & 5) == 0) {
+        if (NuFloatRand(&GAMERAND) < 0.5f)
+          disorientAxis |= 1;
+        if (NuFloatRand(&GAMERAND) < 0.5f)
+          disorientAxis |= 2;
+        if (NuFloatRand(&GAMERAND) < 0.5f)
+          disorientAxis |= 4;
+      }
+    }
+  }
+
+  if ((disorientAxis & 1) != 0)
+    obj->pitch_angle =
+        SeekRot(obj->pitch_angle, (u16)(obj->pitch_angle + 0x4000), 3.0f);
+  if ((disorientAxis & 2) != 0)
+    obj->angle_246 =
+        SeekRot(obj->angle_246, (u16)(obj->angle_246 + 0x4000), 3.0f);
+  if ((disorientAxis & 4) != 0)
+    obj->roll_angle =
+        SeekRot(obj->roll_angle, (u16)(obj->roll_angle + 0x4000), 3.0f);
+
+  nuvec_s delta;
+  f32 distance_squared = NuVecDistSqr(obj->v80, obj->v94c, (void *)&delta);
+  f32 speed = 75.0 / (distance_squared / 6.0 + 1.0);
+  f32 ratio = (delta.x + (f64)0.01f) / (delta.z + (f64)0.01f);
+  nuvec_s velocity;
+  velocity.x = (1.0f - 1.0f / ratio) * speed;
+  velocity.y = 0.0f;
+  velocity.z = 1.0f / ratio * speed;
+  if (velocity.x > 100.0)
+    velocity.x = 100.0f;
+  else if (velocity.z > 100.0)
+    velocity.z = 100.0f;
+  if ((delta.x < 0.0f && velocity.x > 0.0f) ||
+      (delta.x > 0.0f && velocity.x < 0.0f))
+    velocity.x = -velocity.x;
+  if ((delta.z < 0.0f && velocity.z > 0.0f) ||
+      (delta.z > 0.0f && velocity.z < 0.0f))
+    velocity.z = -velocity.z;
+  obj->velocity = velocity;
+}
 
 // FUNCTION: LEGOBATMAN 0x004cdef0
 void FUN_004cdef0(Unk4cdef0Obj *obj, u32 *pos, f32 range) {

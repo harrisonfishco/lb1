@@ -121,7 +121,9 @@ void NuDeferredFilter::template_blurLuminanceMap() {
                         g_unk029f3e48);
 }
 
+#include <stdarg.h>
 #include <stddef.h>
+#include <vector>
 
 i32 NuRndrSwapScreen(i32 mode);
 
@@ -134,30 +136,226 @@ extern "C" i32 NuRndrSwapScreenEx(i32 mode, void (*callback)(void)) {
   return NuRndrSwapScreen(mode);
 }
 
+#include "../numath/numtx.h"
+
+struct numtl_s;
+typedef struct numtl_s NUMTL;
+void NuMtlUpdate(NUMTL *mtl);
+void NuMtxCalcDebrisFaceOn(NUMTX *m);
+
+struct DdMaterial {
+  u8 pad0[0x40];
+  u32 attribs_low : 16;
+  u32 lighting : 2;
+  u32 vertex_colour : 1;
+  u32 attribs_high : 13;
+  u8 pad44[0x99 - 0x44];
+  u8 kind;
+};
+
+struct Unk7162f0Block {
+  u32 d[27]; // starts with the camera matrix
+};
+void GetUnk7162f0(Unk7162f0Block *out);
+
+struct DebrisPlane {
+  f32 x, y, z, w;
+};
+struct DebrisPacket { // 0x14
+  u8 use_system_memory;
+  u8 pad1[3];
+  u32 buffer_index;
+  i32 first_vertex;
+  i32 vertex_count;
+  void *material;
+};
+struct DebrisPartHeader {
+  u8 pad0[0x14];
+  f32 last_render_time;
+};
+struct DebrisChunk;
+struct DebrisMaterial;
+struct DebrisVertex;
+struct ParticleChunk {
+  i8 command;
+  ParticleChunk *next;
+};
+struct Unk006f16d0Cursor {
+  u8 *p;
+};
+struct Unk_VtObj2;
+struct PartPacket_s;
+
+void BeginUnk009d58f4Section(void);
+void EndUnk009d58f4Section(void);
+void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
+void AddParticleGroupToDisplayList(PartPacket_s *group);
+void FUN_006f9d80(DebrisPartHeader *header, DebrisChunk *chunk,
+                  DebrisMaterial *material, f32 time, NUMTX *matrix,
+                  i32 particle_type, f32 unused_a, f32 unused_b, f32 unused_c,
+                  f32 near_clip);
+
+// GLOBAL: LEGOBATMAN 0x00b097c8
+extern NUMTX NuRndr_DebrisMtx;
+// GLOBAL: LEGOBATMAN 0x00b111d8
+extern DebrisPlane NuRndr_DebrisPlane;
+// GLOBAL: LEGOBATMAN 0x029dcd0c
+extern NUMTX *g_unk_029dcd0c; // NuRndr_DebrisRotMtxPtr
+// GLOBAL: LEGOBATMAN 0x029dcd10
+extern u32 NuDebrisCurrentBufferIndex;
+// GLOBAL: LEGOBATMAN 0x029dcd14
+extern i32 NuDebrisUseSystemMemory;
+// GLOBAL: LEGOBATMAN 0x029dcd18
+extern u32 NuDebrisCurrentVertexCount;
+// GLOBAL: LEGOBATMAN 0x029dcd1c
+extern i32 NuDebrisVertexBufferSize;
+// GLOBAL: LEGOBATMAN 0x029dcd24
+extern DebrisVertex *NuDebrisVertexData;
+// GLOBAL: LEGOBATMAN 0x029dcd28
+extern DebrisPacket *NuDebrisCurrentPacket;
+// GLOBAL: LEGOBATMAN 0x029dcd2c
+extern DebrisPartHeader *NuDebrisLastHeader;
+// GLOBAL: LEGOBATMAN 0x02996158
+extern Unk_VtObj2 *NuDebrisVertexBuffers[];
+// GLOBAL: LEGOBATMAN 0x029f3d18
+extern Unk006f16d0Cursor *g_unk029f3d18;
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp (NuRndrParticleGroup)
+// STUB: LEGOBATMAN 0x006fb1e0
+void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
+                  NUMTX *matrix, i32 particle_type, f32 a, f32 b, f32 c,
+                  f32 near_clip) {
+  DebrisPartHeader *header = (DebrisPartHeader *)header_p;
+  if (header == NULL) {
+    NuDebrisLastHeader = NULL;
+    return;
+  }
+  if (material == NULL || (material->kind == 0x97 && g_unk009d10c4 < 2)) {
+    return;
+  }
+  if (header != NuDebrisLastHeader) {
+    Unk7162f0Block camera;
+    DebrisPacket *packet;
+    if (material->lighting != 2 || material->vertex_colour == 0) {
+      material->lighting = 2;
+      material->vertex_colour = 1;
+      NuMtlUpdate((NUMTL *)material);
+    }
+    if (g_unk_029dcd0c == NULL) {
+      NuMtxCalcDebrisFaceOn(&NuRndr_DebrisMtx);
+    } else {
+      NuRndr_DebrisMtx = *g_unk_029dcd0c;
+    }
+    GetUnk7162f0(&camera);
+    const NUMTX *m = (const NUMTX *)&camera;
+    NuRndr_DebrisPlane.x = m->m20;
+    NuRndr_DebrisPlane.y = m->m21;
+    NuRndr_DebrisPlane.z = m->m22;
+    NuRndr_DebrisPlane.w =
+        -(m->m30 * m->m20 + m->m31 * m->m21 + m->m32 * m->m22);
+    header->last_render_time = time;
+    g_unk029f3d18->p = (u8 *)(((u32)g_unk029f3d18->p + 15) & ~15);
+    Unk006f16d0Cursor *buffer = g_unk029f3d18;
+    packet = (DebrisPacket *)buffer->p;
+    buffer->p += sizeof(*packet);
+    packet->use_system_memory = (u8)NuDebrisUseSystemMemory;
+    packet->buffer_index = NuDebrisCurrentBufferIndex;
+    packet->first_vertex = (i32)NuDebrisCurrentVertexCount;
+    packet->material = material;
+    packet->vertex_count = 0;
+    NuDebrisCurrentPacket = packet;
+    if (NuDebrisVertexData == NULL) {
+      BeginUnk009d58f4Section();
+      FUN_005314f0(0, NuDebrisVertexBufferSize, (i32)&NuDebrisVertexData,
+                   0x2000, NuDebrisVertexBuffers[NuDebrisUseSystemMemory]);
+      EndUnk009d58f4Section();
+    }
+    AddParticleGroupToDisplayList((PartPacket_s *)NuDebrisCurrentPacket);
+    NuDebrisLastHeader = header;
+  }
+  i32 done = 0;
+  i32 count = 0;
+  ParticleChunk *chunk = (ParticleChunk *)chunks;
+  ParticleChunk *data = (ParticleChunk *)chunks;
+  while (done == 0) {
+    i32 command = chunk->command;
+    ParticleChunk *next = chunk->next;
+    switch (command) {
+    case 0x4e:
+      if (next != NULL) {
+        FUN_006f9d80(header, (DebrisChunk *)data, (DebrisMaterial *)material,
+                     time, matrix, particle_type, a, b, c, near_clip);
+        data = next;
+        chunk = next;
+      }
+      break;
+    case 0x52:
+      FUN_006f9d80(header, (DebrisChunk *)data, (DebrisMaterial *)material,
+                   time, matrix, particle_type, a, b, c, near_clip);
+      done = 1;
+      break;
+    }
+    count++;
+    if (count > 0x100) {
+      break;
+    }
+  }
+}
+
 extern "C" void __cdecl __invalid_parameter_noinfo(void);
 
-struct Iter006fb4a0 {
-  void *cont;
+// MSVC8 _SECURE_SCL checked vector iterator: the base ctor zeroes the
+// container, the derived one validates the pointer and adopts it.
+struct IterBase006fb4a0 {
+  const void *cont;
+  IterBase006fb4a0() : cont(0) {}
+};
+
+struct Iter006fb4a0 : IterBase006fb4a0 {
   u32 ptr;
+  Iter006fb4a0(u32 p, u32 first, u32 last, const void *c) {
+    if (!(first <= p && p <= last)) {
+      __invalid_parameter_noinfo();
+    }
+    cont = c;
+    ptr = p;
+  }
 };
 
 struct Vec006fb4a0 {
   u32 pad0;
   u32 first;
   u32 last;
-  Iter006fb4a0 *Iterate(Iter006fb4a0 *out);
+  Iter006fb4a0 Begin();
+  Iter006fb4a0 End();
 };
 
-// STUB: LEGOBATMAN 0x006fb4a0
-Iter006fb4a0 *Vec006fb4a0::Iterate(Iter006fb4a0 *out) {
-  u32 p = first;
-  out->cont = 0;
-  if (!(p <= last)) {
-    __invalid_parameter_noinfo();
-  }
-  out->cont = this;
-  out->ptr = p;
-  return out;
+struct Vec006fb500 {
+  u32 pad0;
+  u32 first;
+  u32 last;
+  Iter006fb4a0 Begin();
+  Iter006fb4a0 End();
+};
+
+// FUNCTION: LEGOBATMAN 0x006fb4a0
+Iter006fb4a0 Vec006fb4a0::Begin() {
+  return Iter006fb4a0(first, first, last, this);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fb4d0
+Iter006fb4a0 Vec006fb4a0::End() {
+  return Iter006fb4a0(last, first, last, this);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fb500
+Iter006fb4a0 Vec006fb500::Begin() {
+  return Iter006fb4a0(first, first, last, this);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fb530
+Iter006fb4a0 Vec006fb500::End() {
+  return Iter006fb4a0(last, first, last, this);
 }
 
 struct VecTidy006fb7d0 {
@@ -181,6 +379,12 @@ struct Elem8_006fb5d0 {
 Elem8_006fb5d0 *CopyBackward8(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
                               Elem8_006fb5d0 *dest_end) {
   return stdext::unchecked_copy_backward(first, last, dest_end);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fb620
+Elem8_006fb5d0 *MoveBackward8(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
+                              Elem8_006fb5d0 *dest_end) {
+  return stdext::_Unchecked_move_backward(first, last, dest_end);
 }
 
 struct Unk006fb6a0Tag {
@@ -220,6 +424,24 @@ u32 *Unk006fb6e0Obj::Run(u32 *a, u32 b, u32 *c) {
   t.c = 0;
   FillPairs2(a, b, c, this, Unk006fbPtrCat(), t);
   return a + b * 2;
+}
+
+struct VecDtor006fb7a0 {
+  u32 pad0;
+  void *first;
+  void *last;
+  void *end;
+  ~VecDtor006fb7a0();
+};
+
+// FUNCTION: LEGOBATMAN 0x006fb7a0
+VecDtor006fb7a0::~VecDtor006fb7a0() {
+  if (first) {
+    operator delete(first);
+  }
+  first = 0;
+  last = 0;
+  end = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006fb7d0
@@ -335,6 +557,7 @@ struct Vec006fc060 {
   void FUN_006fba60(Vec006fc060 *wc, Pair006fc060 *wp, u32 n, u32 *val);
   Iter006fc060 *FUN_006fbf40(Iter006fc060 *out, Iter006fc060 where, u32 *val);
   void FUN_006fc060(u32 *val);
+  void FUN_006fc0f0(u32 *val);
 };
 
 inline Iter006fc060 Iter006fc060::operator+(int off) const {
@@ -519,4 +742,88 @@ void Vec006fc060::FUN_006fc060(u32 *val) {
   wi.cont = this;
   wi.ptr = w;
   FUN_006fbf40(&tmp, wi, val);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fc0f0
+void Vec006fc060::FUN_006fc0f0(u32 *val) {
+  if (Size() < Cap()) {
+    Pair006fc060 *w = last;
+    Unk006fb6a0Tag t;
+    t.c = 0;
+    FillPairs2((u32 *)w, 1, val, this, Unk006fbPtrCat(), t);
+    last = w + 1;
+    return;
+  }
+  Pair006fc060 *w = last;
+  if (first > w) {
+    __invalid_parameter_noinfo();
+  }
+  Iter006fc060 tmp;
+  Iter006fc060 wi;
+  wi.cont = this;
+  wi.ptr = w;
+  FUN_006fbfd0(&tmp, wi, val);
+}
+
+struct POST_SHADER_PROGRAM {
+  u32 vertex_shader;
+  u32 pixel_shader;
+  u32 pad8[2];
+};
+struct POST_SHADER_PROGRAM_POOL {
+  POST_SHADER_PROGRAM *Allocate(void);
+};
+
+// GLOBAL: LEGOBATMAN 0x029dd988
+extern POST_SHADER_PROGRAM_POOL PostShaderProgramPool;
+// A shader cache entry: {compiled shader, its token stream}.
+struct ShaderEntry006fc180 {
+  void *shader;
+  const u32 *tokens;
+};
+
+// GLOBAL: LEGOBATMAN 0x029dddb0
+extern std::vector<ShaderEntry006fc180> PostVertexShaderCache;
+// GLOBAL: LEGOBATMAN 0x029dddc0
+extern std::vector<ShaderEntry006fc180> PostPixelShaderCache;
+
+extern "C" void PCDeviceCreateVertexShader(const u32 *function, void **shader);
+extern "C" void PCDeviceCreatePixelShader(const u32 *function, void **shader);
+
+// STUB: LEGOBATMAN 0x006fc180
+i32 Unk006fc180(i32 count, va_list shaders) {
+  ShaderEntry006fc180 vertex = {0, va_arg(shaders, const u32 *)};
+  ShaderEntry006fc180 pixel = {0, va_arg(shaders, const u32 *)};
+  for (std::vector<ShaderEntry006fc180>::iterator i =
+           PostVertexShaderCache.begin();
+       i != PostVertexShaderCache.end(); ++i) {
+    if (i->tokens == vertex.tokens) {
+      vertex = *i;
+      break;
+    }
+  }
+  if (vertex.shader == 0) {
+    PCDeviceCreateVertexShader(vertex.tokens, &vertex.shader);
+    ((Vec006fc060 *)&PostVertexShaderCache)->FUN_006fc060((u32 *)&vertex);
+  }
+  for (std::vector<ShaderEntry006fc180>::iterator j =
+           PostPixelShaderCache.begin();
+       j != PostPixelShaderCache.end(); ++j) {
+    if (j->tokens == pixel.tokens) {
+      pixel = *j;
+      break;
+    }
+  }
+  if (pixel.shader == 0) {
+    PCDeviceCreatePixelShader(pixel.tokens, &pixel.shader);
+    ((Vec006fc060 *)&PostPixelShaderCache)->FUN_006fc0f0((u32 *)&pixel);
+  }
+  void *vertex_shader = vertex.shader;
+  if (vertex_shader == 0 || pixel.shader == 0) {
+    return 0;
+  }
+  POST_SHADER_PROGRAM *program = PostShaderProgramPool.Allocate();
+  program->vertex_shader = (u32)vertex_shader;
+  program->pixel_shader = (u32)pixel.shader;
+  return (i32)program;
 }

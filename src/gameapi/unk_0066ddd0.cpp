@@ -13,6 +13,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 void Unk_InlineUser_0066ddd0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 #include <stddef.h>
+#include <string.h>
 
 #include "../nu2api/numath/numtx.h"
 
@@ -92,4 +93,77 @@ extern "C" void edbobs_DrawCoordinateInfo(NUVEC *position, i32 x, i32 y) {
   NuQFntPrintEx(system_qfont, (x + 10) * 16, row, 0x10, "%.3f", position->x);
   NuQFntPrintEx(system_qfont, (x + 80) * 16, row, 0x10, "%.3f", position->y);
   NuQFntPrintEx(system_qfont, (x + 150) * 16, row, 0x10, "%.3f", position->z);
+}
+
+extern "C" char EdFileReadChar(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" i32 EdFileReadInt(void);
+
+typedef struct GAMEANIMPOOL_s {
+  u8 pad00[0xc];
+  void *free_objects; // 0x0c
+} GAMEANIMPOOL;
+
+typedef struct GAMEANIMOBJ_s { // size 0x28
+  u8 pad00[0x20];
+  u16 serialized_flags; // 0x20
+  u8 pad22[6];
+} GAMEANIMOBJ;
+
+typedef struct GAMEANIMSET_s {
+  u8 pad00[0x1c];
+  GAMEANIMPOOL *object_pool; // 0x1c
+} GAMEANIMSET;
+
+void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
+                   void *ptr, char *prefix, char *suffix, i32 d);
+void GameAnimSet_GetFrameRangeUnk00603ea0(GAMEANIMSET *set);
+
+// from saga-pc legoapi/edbobs.cpp (GizmoFileReadGameAnimSet)
+// FUNCTION: LEGOBATMAN 0x0066e2e0
+i32 FUN_0066e2e0(GAMEANIMSET *set, char *world,
+                 void (*read_data)(GAMEANIMOBJ *, u8), u8 version, char *prefix,
+                 char *suffix) {
+  i32 success = 1;
+  i32 i;
+  u8 file_version = EdFileReadChar();
+  u8 count = EdFileReadChar();
+  for (i = 0; i < count; ++i) {
+    char name[64];
+    i32 length = EdFileReadChar();
+    f32 start_frame;
+    f32 end_frame;
+    u32 flags;
+    GAMEANIMOBJ *object;
+    GAMEANIMOBJ missing;
+    if (length) {
+      EdFileRead(name, length);
+    }
+    start_frame = EdFileReadFloat();
+    end_frame = EdFileReadFloat();
+    flags = file_version > 1 ? EdFileReadInt() : 0;
+    if (!length) {
+      continue;
+    }
+    if (!set->object_pool || !set->object_pool->free_objects) {
+      success = 0;
+    }
+    object = (GAMEANIMOBJ *)FUN_00605570(
+        set, *(void **)(world + 0x140), name, start_frame, end_frame, 0,
+        *(void **)(world + 0x2b0c), prefix, suffix, 0);
+    if (!object) {
+      memset(&missing, 0, sizeof(missing));
+      object = &missing;
+    }
+    object->serialized_flags = flags;
+    if (read_data) {
+      read_data(object, version);
+    }
+    if (file_version < 3) {
+      object->serialized_flags &= ~2u;
+    }
+  }
+  GameAnimSet_GetFrameRangeUnk00603ea0(set);
+  return success;
 }

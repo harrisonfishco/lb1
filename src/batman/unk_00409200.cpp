@@ -40,6 +40,181 @@ extern u32 g_unk00960048, obstacle_gizmotype_id, spinner_gizmotype_id,
 char *FindGameObjectByOwner(char *a, char *skip, i32 c);
 i32 FUN_005a7b30(char *obj);
 
+struct nuvec_s {
+  f32 x, y, z;
+};
+struct GameObject_s;
+struct GIZMO_s;
+struct AISYS_s;
+struct AILOCATOR_s;
+struct AIPATHINFO_s;
+struct AIPATHSET_s;
+
+char *GizmoGetName(GIZMO_s *gizmo);
+AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
+void AISysGetPathPos2(AISYS_s *sys, nuvec_s *pos, AIPATHINFO_s *info,
+                      nuvec_s *out, AIPATHSET_s *path, i32 a);
+i32 NuAtan2D(f32 dx, f32 dy);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
+extern f32 g_unk009ca98c;
+
+struct Gizmo004092e0 {
+  void *object;
+  u8 pad4[2];
+  u8 type_id; // 0x6
+};
+struct PathInfo004092e0 {
+  void *path;
+  void *connection;
+};
+struct Locator004092e0 { // size 0x44
+  u8 pad0[0x10];
+  nuvec_s position;           // 0x10
+  i32 angle;                  // 0x1c
+  PathInfo004092e0 path_info; // 0x20
+  u8 pad28[0x44 - 0x28];
+};
+struct TriggerSet004092e0 {
+  u32 f0;
+  Gizmo004092e0 *gizmos[8];    // 0x4
+  Locator004092e0 locators[8]; // 0x24
+  u8 pad244[8];
+  u8 trigger_count; // 0x24c
+  u8 pad24d[3];
+  u8 flags; // 0x250
+};
+struct Lever004092e0 {
+  u8 pad0[0x40];
+  nuvec_s floor_position; // 0x40
+  u8 pad4c[0x68 - 0x4c];
+  nuvec_s position; // 0x68
+};
+struct Obstacle004092e0 {
+  u8 pad0[0x1c];
+  nuvec_s secondary_position; // 0x1c
+  u8 pad28[0xc5 - 0x28];
+  u8 mode; // 0xc5
+};
+struct Spinner004092e0 {
+  u8 pad0[0x5c];
+  nuvec_s position; // 0x5c
+};
+struct Force004092e0 {
+  u8 pad0[0x10];
+  nuvec_s file_position; // 0x10
+};
+struct Grapple004092e0 {
+  u8 pad0[0x24];
+  nuvec_s ground_position; // 0x24
+};
+
+#define SET_LOCATOR (set->locators[set->trigger_count])
+#define GET_PATH_POS                                                           \
+  AISysGetPathPos2(system, &SET_LOCATOR.position,                              \
+                   (AIPATHINFO_s *)&SET_LOCATOR.path_info,                     \
+                   &SET_LOCATOR.position, 0, 0xff)
+#define ADD_TRIGGER                                                            \
+  if (SET_LOCATOR.path_info.connection == 0)                                   \
+    return 0;                                                                  \
+  ++set->trigger_count;                                                        \
+  return 1;
+#define SHADOW_SNAP                                                            \
+  f32 height = GameShadow(0, &SET_LOCATOR.position, g_unk009ca98c, -1);        \
+  if (height != 2000000.0 && height > SET_LOCATOR.position.y)                  \
+    SET_LOCATOR.position.y = height;
+
+// from saga-pc legogame/aitrigger.cpp (AITriggerSetAddTrigger)
+// FUNCTION: LEGOBATMAN 0x004092e0
+i32 FUN_004092e0(AISYS_s *system, TriggerSet004092e0 *set,
+                 Gizmo004092e0 *gizmo) {
+  AILOCATOR_s *locator = 0;
+  if (system == 0 || set == 0 || (set->flags & 1) == 0 ||
+      set->trigger_count >= 8 || gizmo == 0)
+    return 0;
+
+  char *name = GizmoGetName((GIZMO_s *)gizmo);
+  if (name != 0)
+    locator = AIPathFindLocator(system, name);
+
+  if (gizmo->type_id == g_unk00960048) {
+    Lever004092e0 *lever = (Lever004092e0 *)gizmo->object;
+    set->gizmos[set->trigger_count] = gizmo;
+    if (locator != 0) {
+      SET_LOCATOR = *(Locator004092e0 *)locator;
+    } else {
+      SET_LOCATOR.position = lever->floor_position;
+      GET_PATH_POS;
+      SET_LOCATOR.angle = NuAtan2D(lever->position.x - lever->floor_position.x,
+                                   lever->position.z - lever->floor_position.z);
+    }
+    ADD_TRIGGER
+  } else if (gizmo->type_id == obstacle_gizmotype_id) {
+    Obstacle004092e0 *obstacle = (Obstacle004092e0 *)gizmo->object;
+    if (obstacle->mode != 1 && obstacle->mode != 2 && obstacle->mode != 5 &&
+        obstacle->mode != 6 && obstacle->mode != 7)
+      return 0;
+    set->gizmos[set->trigger_count] = gizmo;
+    if (locator != 0) {
+      SET_LOCATOR = *(Locator004092e0 *)locator;
+    } else {
+      SET_LOCATOR.position = obstacle->secondary_position;
+      GET_PATH_POS;
+    }
+    ADD_TRIGGER
+  } else if (gizmo->type_id == spinner_gizmotype_id) {
+    Spinner004092e0 *spinner = (Spinner004092e0 *)gizmo->object;
+    set->gizmos[set->trigger_count] = gizmo;
+    if (locator != 0) {
+      SET_LOCATOR = *(Locator004092e0 *)locator;
+    } else {
+      SET_LOCATOR.position = spinner->position;
+      GET_PATH_POS;
+    }
+    ADD_TRIGGER
+  } else if (gizmo->type_id == force_gizmotype_id) {
+    Force004092e0 *force = (Force004092e0 *)gizmo->object;
+    set->gizmos[set->trigger_count] = gizmo;
+    if (locator != 0) {
+      SET_LOCATOR = *(Locator004092e0 *)locator;
+    } else {
+      SET_LOCATOR.position = force->file_position;
+      SHADOW_SNAP
+      GET_PATH_POS;
+    }
+    ADD_TRIGGER
+  } else if (gizmo->type_id == grapple_gizmotype_id) {
+    Grapple004092e0 *grapple = (Grapple004092e0 *)gizmo->object;
+    set->gizmos[set->trigger_count] = gizmo;
+    if (locator != 0) {
+      SET_LOCATOR = *(Locator004092e0 *)locator;
+    } else {
+      SET_LOCATOR.position = grapple->ground_position;
+      SHADOW_SNAP
+      GET_PATH_POS;
+      set->gizmos[set->trigger_count] = gizmo;
+    }
+    ADD_TRIGGER
+  } else if (gizmo->type_id == g_unk0095fb5c) {
+    Spinner004092e0 *object = (Spinner004092e0 *)gizmo->object;
+    set->gizmos[set->trigger_count] = gizmo;
+    if (locator != 0) {
+      SET_LOCATOR = *(Locator004092e0 *)locator;
+    } else {
+      SET_LOCATOR.position = object->position;
+      SHADOW_SNAP
+      GET_PATH_POS;
+      set->gizmos[set->trigger_count] = gizmo;
+    }
+    ADD_TRIGGER
+  }
+  return 0;
+}
+#undef SET_LOCATOR
+#undef GET_PATH_POS
+#undef ADD_TRIGGER
+#undef SHADOW_SNAP
+
 // STUB: LEGOBATMAN 0x004098e0
 static i32 FUN_004098e0(char **o) {
   u32 t = *((u8 *)o + 6);
@@ -77,9 +252,6 @@ i32 Obj004099f0Check(Obj004099f0 *o, i32 v) {
   return 0;
 }
 
-struct nuvec_s {
-  f32 x, y, z;
-};
 struct LEVER_s;
 struct TechnoViewWorld;
 struct TechnoViewTech;

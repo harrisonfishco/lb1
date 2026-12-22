@@ -142,6 +142,15 @@ static void FUN_0069a500(char *buf, f32 v) { Unk_0073cd6b(buf, "%f", v); }
 // this file.
 void Unk_InlineUser_0069a500(char *buf, f32 v) { FUN_0069a500(buf, v); }
 
+// FUNCTION: LEGOBATMAN 0x0069a520
+static void FormatFloat2(char *buf, const f32 *v) {
+  Unk_0073cd6b2(buf, "float2(%f, %f)", v[0], v[1]);
+}
+
+// Keeps FormatFloat2 alive and static until its callers (0x69aa50...) are in
+// this file.
+void Unk_InlineUser_0069a520(char *buf, const f32 *v) { FormatFloat2(buf, v); }
+
 extern "C" int Unk_0073cd6b4(char *buf, const char *fmt, double a, double b,
                              double c, double d);
 

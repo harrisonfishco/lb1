@@ -1082,6 +1082,122 @@ void FUN_00727790(NUVEC *v) {
   }
 }
 
+// Shadow-volume packet queued per instance; a new sequence starts a new caster.
+struct Unk29e6960Packet {
+  NUMTX matrix;    // 0x00
+  char *ellipses;  // 0x40
+  char *cylinders; // 0x44
+  void **edges;    // 0x48
+  NUVEC direction; // 0x4c
+  f32 pad58;
+  f32 near_value;    // 0x5c
+  f32 far_value;     // 0x60
+  u8 ellipse_count;  // 0x64
+  u8 cylinder_count; // 0x65
+  u8 edge_count;     // 0x66
+  u8 sequence;       // 0x67
+};
+
+// GLOBAL: LEGOBATMAN 0x029e6960
+extern Unk29e6960Packet g_unk029e6960[];
+// GLOBAL: LEGOBATMAN 0x029f4630
+extern i32 g_unk029f4630;
+// GLOBAL: LEGOBATMAN 0x029f2b14
+extern i32 g_unk029f2b14;
+// GLOBAL: LEGOBATMAN 0x029f3d50
+extern NUVEC g_unk029f3d50;
+extern const f32 g_unk008514d0;
+
+struct Unk7258f0Cyl;
+struct Unk7272d0Face;
+struct nuvec4_s;
+void FUN_007258f0(Unk7258f0Cyl *cylinder, NUMTX *matrix, NUVEC *offset);
+void FUN_00726b80(NUVEC *axes, NUMTX *matrix, NUVEC *offset, f32 near_value,
+                  f32 far_value);
+void FUN_007272d0(NUMTX *matrix, Unk7272d0Face *face, nuvec4_s *verts,
+                  NUVEC *light);
+
+// FUNCTION: LEGOBATMAN 0x00727880
+void FUN_00727880() {
+  NUVEC offset;
+  f32 near_value;
+  f32 far_value;
+  f32 distance;
+  f32 low;
+  f32 high;
+  i32 visible = 0;
+  g_unk029f2b14 = 0;
+  i32 sequence = -1;
+  i32 mode = 1;
+  for (i32 i = 0; i < g_unk029f4630; i++) {
+    if (g_unk029e6960[i].sequence != sequence) {
+      sequence = g_unk029e6960[i].sequence;
+      low = 10000000.0f;
+      high = -10000000.0f;
+      near_value = g_unk029e6960[i].near_value;
+      far_value = g_unk029e6960[i].far_value;
+      distance = (g_unk029e6960[i].matrix.m30 - g_unk029f3d50.x) *
+                     (g_unk029e6960[i].matrix.m30 - g_unk029f3d50.x) +
+                 (g_unk029e6960[i].matrix.m31 - g_unk029f3d50.y) *
+                     (g_unk029e6960[i].matrix.m31 - g_unk029f3d50.y) +
+                 (g_unk029e6960[i].matrix.m32 - g_unk029f3d50.z) *
+                     (g_unk029e6960[i].matrix.m32 - g_unk029f3d50.z);
+      if (distance >= far_value * far_value) {
+        visible = 0;
+        continue;
+      }
+      visible = 1;
+      if (g_unk029e6960[i].direction.x >= 65536.0f) {
+        offset.x = 0.0f;
+        offset.y = g_unk008514d0;
+        offset.z = 0.0f;
+        FUN_00727790(&offset);
+        offset.y = -4.0f;
+        if (mode != 5 && g_unk029e6960[i].direction.z == 0.0f) {
+          mode = 5;
+        }
+        low = g_unk029e6960[i].direction.y;
+        high = g_unk029e6960[i].direction.z;
+      } else {
+        offset.x = g_unk029e6960[i].direction.x;
+        offset.y = g_unk029e6960[i].direction.y;
+        offset.z = g_unk029e6960[i].direction.z;
+        if (mode != 1) {
+          mode = 1;
+        }
+        FUN_00727790(&offset);
+        offset.x *= 4.0;
+        offset.y *= 4.0;
+        offset.z *= 4.0;
+      }
+      if (distance > near_value * near_value) {
+        distance = NuFsqrt(distance);
+      }
+    } else if (visible == 0) {
+      continue;
+    }
+    if (g_unk029e6960[i].cylinders != NULL) {
+      for (i32 j = 0; j < g_unk029e6960[i].cylinder_count; j++) {
+        FUN_007258f0((Unk7258f0Cyl *)(g_unk029e6960[i].cylinders + j * 0x40),
+                     &g_unk029e6960[i].matrix, &offset);
+      }
+    }
+    if (g_unk029e6960[i].ellipses != NULL) {
+      for (i32 j = 0; j < g_unk029e6960[i].ellipse_count; j++) {
+        FUN_00726b80((NUVEC *)(g_unk029e6960[i].ellipses + j * 0x30),
+                     &g_unk029e6960[i].matrix, &offset, low, high);
+      }
+    }
+    if (g_unk029e6960[i].edges != NULL) {
+      for (i32 j = 0; j < g_unk029e6960[i].edge_count; j++) {
+        FUN_007272d0(&g_unk029e6960[i].matrix,
+                     (Unk7272d0Face *)g_unk029e6960[i].edges[0],
+                     (nuvec4_s *)g_unk029e6960[i].edges[1], &offset);
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00727b40
 void NuMtlUpdate(NUMTL *mtl) {
   NuMtlUpdatePS(mtl);
@@ -1264,6 +1380,7 @@ extern int g_unk_009a7280;
 void SetUnk009a7280(int v) { g_unk_009a7280 = v; }
 
 #include <stddef.h>
+// GLOBAL: LEGOBATMAN 0x029ee878
 extern i32 g_unk029ee878;
 // GLOBAL: LEGOBATMAN 0x029f1aac
 extern i32 *g_unk029f1aac;
@@ -1458,6 +1575,47 @@ void NuTexAddReference(i32 tex_id, NUGSCN *scene) {
   if (tex != 0) {
     tex->ref_count++;
   }
+}
+
+struct Unk00731760Scene {
+  i32 *table;
+  i32 count;
+  NUNATIVETEX **texs;
+};
+
+static inline i32 NuTexChecksumEqual(const u8 *a, const u8 *b) {
+  for (i32 i = 0; i < 16; i++) {
+    if (a[i] != b[i])
+      return 0;
+  }
+  return 1;
+}
+
+// STUB: LEGOBATMAN 0x00728340
+int FUN_00728340(Unk00731760Scene *scene, int id) {
+  i32 tid = id;
+  id = 0;
+  u32 best = 0;
+  i32 idx = tid & 0x3fff;
+  if (!(tid & 0x4000))
+    return scene->table[tid];
+  if (g_unk029ee878 != 0) {
+    for (i32 i = 0; i != g_unk029ee878; i++) {
+      NUNATIVETEX *tex = g_unk029f1884[i];
+      if (tex != 0 && tex->ref_count >= 0) {
+        if (NuTexChecksumEqual(tex->checksum, scene->texs[idx]->checksum) &&
+            (u32)g_unk029f1aac[i] > best) {
+          id = i + 1;
+          best = g_unk029f1aac[i];
+        }
+      }
+    }
+    if (id != 0) {
+      NuTexAddReference(id, 0);
+      scene->table[idx] = id;
+    }
+  }
+  return id;
 }
 
 void NuTexUnk006e61e0(NUNATIVETEX *tex);

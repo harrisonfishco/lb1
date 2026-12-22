@@ -37,6 +37,8 @@ struct CABLE_s {
 extern GameObject_s *player;
 // GLOBAL: LEGOBATMAN 0x00ab3984
 extern GameObject_s *player2;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
 
 void GameCam_Blend(GAMECAMERA_s *cam, f32 time, f32 delay, i32 flags);
 
@@ -430,7 +432,131 @@ void FUN_00417720(void) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x009c54a4
 extern f32 g_cableUnk009c54a4;
+
+struct CableCharData {
+  u8 pad0[0x144];
+  u8 flags144; // 0x144
+};
+struct CableCharModel {
+  u8 pad0[0x24];
+  CableCharData *data; // 0x24
+};
+struct CableTargetView {
+  u8 pad0[0x54];
+  CableCharModel *model; // 0x54
+  u8 pad58[0x80 - 0x58];
+  nuvec_s pos; // 0x80
+  u8 pad8c[0x1fc - 0x8c];
+  u32 flags1fc; // 0x1fc
+  u8 pad200[0x257 - 0x200];
+  u8 dead; // 0x257
+  u8 pad258[0x9db - 0x258];
+  i8 context; // 0x9db
+  u8 pad9dc[0x1414 - 0x9dc];
+  u32 flags1414; // 0x1414
+  u8 pad1418[0x15b0 - 0x1418];
+  i16 id; // 0x15b0
+  u8 pad15b2[0x1648 - 0x15b2];
+};
+struct CableContextInfo {
+  u8 pad0[8];
+  unsigned __int64 flags; // 0x08
+};
+struct CableTargetWorld {
+  u8 pad0[0x12c];
+  i32 level;  // 0x12c
+  i32 level2; // 0x130
+};
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern CableTargetView *g_unk00ab364c;
+// GLOBAL: LEGOBATMAN 0x00ab3648
+extern i32 g_unk00ab3648;
+// GLOBAL: LEGOBATMAN 0x0094176c
+extern CableContextInfo *CInfo;
+// GLOBAL: LEGOBATMAN 0x00936e34
+extern i32 g_unk00936e34;
+// GLOBAL: LEGOBATMAN 0x009c5a04
+extern i32 g_unk009c5a04;
+extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+// GLOBAL: LEGOBATMAN 0x009ca8d8
+extern i32 g_unk009ca8d8;
+// GLOBAL: LEGOBATMAN 0x009364c4
+extern i16 g_unk009364c4;
+// GLOBAL: LEGOBATMAN 0x009ca864
+extern i32 g_unk009ca864;
+
+// FUNCTION: LEGOBATMAN 0x00418550
+GameObject_s *FUN_00418550(GameObject_s *source, nuvec_s *position,
+                           f32 radius) {
+  f32 radius_squared = radius * radius;
+  CableTargetView *nearest = 0;
+  CableTargetView *candidate = g_unk00ab364c;
+  f32 nearest_distance = 100000000.0f;
+  nuvec_s minimum;
+  nuvec_s maximum;
+  i32 i;
+  minimum.x = position->x - radius;
+  minimum.z = position->z - radius;
+  maximum.x = position->x + radius;
+  maximum.z = position->z + radius;
+  for (i = 0; i < g_unk00ab3648; ++i, ++candidate) {
+    if (candidate == (CableTargetView *)source ||
+        !(candidate->flags1fc & 0x1000) || candidate->dead ||
+        candidate == (CableTargetView *)Player[0] ||
+        candidate == (CableTargetView *)Player[1]) {
+      continue;
+    }
+    i8 context = candidate->context;
+    if (CInfo[context].flags & 0x8000) {
+      continue;
+    }
+    if (g_unk009c5a04 != 0) {
+      if (context == 0x3b || context == 0x17 || context == 0x41 ||
+          context == 0x3d) {
+        continue;
+      }
+    } else if (g_unk00936e34 != 0) {
+      i32 special = 0;
+      if (((CableTargetWorld *)g_unk00960894)->level2 == g_unk009ca8d8) {
+        special = 1;
+      }
+      if (context == 0x41 || context == 0x3d ||
+          (special && context != 0x17 &&
+           (candidate->model->data->flags144 & 0x40)) ||
+          (candidate->flags1414 & 0x1000)) {
+        continue;
+      }
+    } else {
+      if (context == 0x41 || context == 0x3d) {
+        continue;
+      }
+    }
+    if (!(candidate->model->data->flags144 & 1)) {
+      continue;
+    }
+    if (candidate->id == g_unk009364c4 &&
+        ((CableTargetWorld *)g_unk00960894)->level != g_unk009ca864) {
+      continue;
+    }
+    if (candidate->pos.x < minimum.x || candidate->pos.x > maximum.x ||
+        candidate->pos.z < minimum.z || candidate->pos.z > maximum.z) {
+      continue;
+    }
+    nuvec_s delta;
+    f32 distance = NuVecDistSqr(&candidate->pos, position, &delta);
+    if (candidate->model->data->flags144 & 8) {
+      distance *= 0.8f;
+    }
+    if (distance < radius_squared && distance < nearest_distance) {
+      nearest_distance = distance;
+      nearest = candidate;
+      g_cableUnk009c54a4 = distance;
+    }
+  }
+  return (GameObject_s *)nearest;
+}
 
 // FUNCTION: LEGOBATMAN 0x00418860
 f32 CableUnkGet009c54a4(void) { return g_cableUnk009c54a4; }
@@ -476,7 +602,6 @@ void CableInitScale(void) {
   g_unk00936044 = g_unk00936034 * g_unk009c54ac;
 }
 
-extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x009c54a0
 extern f32 g_cableUnk009c54a0;
 

@@ -90,6 +90,7 @@ public:
     u32 references;  // 0x4b0
 
     MessageData();
+    ~MessageData();
   };
 };
 
@@ -106,4 +107,20 @@ ThisReturner *ThisReturner::GetSelf() { return this; }
 NETMESSAGE::MessageData::MessageData() { references = 0; }
 
 // FUNCTION: LEGOBATMAN 0x004dbaa0
-void Unk_004dbaa0(void) {}
+NETMESSAGE::MessageData::~MessageData() {}
+
+// The static at 0x9cb360: its destructor drops every message's references.
+struct MessageDataPool {
+  NETMESSAGE::MessageData items[4];
+
+  ~MessageDataPool();
+};
+
+// FUNCTION: LEGOBATMAN 0x004dbb70
+MessageDataPool::~MessageDataPool() {
+  for (NETMESSAGE::MessageData *p = items; p != items + 4; ++p) {
+    if (p->references > 0) {
+      p->references = 0;
+    }
+  }
+}

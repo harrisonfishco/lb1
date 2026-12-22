@@ -1,6 +1,7 @@
 // gameapi/, file unknown: saga legoapi/render/core/screen.cpp
 // (NeedScreenGrab, DrawStillScreen), 0x5a5990..
 
+#include "../batman/leveldata_unk.h"
 #include "../nu2api/nu2api_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/numem.h"
@@ -167,8 +168,10 @@ void NuMtxSetScale(numtx_s *m, nuvec_s *s);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
+// GLOBAL: LEGOBATMAN 0x00a97c48
 extern nuhspecial_s FadeLoop_ObjHSpecial;
 
+// GLOBAL: LEGOBATMAN 0x00a97cf4
 extern struct NUGSCN_s *FadeLoop_ObjScene;
 
 // from saga-pc legoapi/screen.cpp
@@ -570,6 +573,296 @@ void GameFog_Reset(void) {
   GameFogDuration = 0.0f;
   GameFogSet = 0;
   GameFogTime = 0.0f;
+}
+struct GameFog_unk {
+  f32 colour_channels[4]; // 0x00
+  f32 start;              // 0x10
+  f32 end;                // 0x14
+  f32 density;            // 0x18
+  u32 colour;             // 0x1c
+  f32 low_quality_density;
+  f32 low_quality_colour_channels[4]; // 0x24
+  u32 low_quality_colour;             // 0x34
+  f32 f38;
+  f32 f3c;
+};
+struct FogSet_unk {
+  f32 start;               // 0x00
+  f32 end;                 // 0x04
+  u32 colour;              // 0x08
+  i32 low_quality_density; // 0x0c
+  u32 low_quality_colour;  // 0x10
+  u8 pad14[0x18 - 0x14];
+  u8 depth_of_field_fstop; // 0x18
+  u8 b19;                  // 0x19
+  u8 pad1a[0x2c - 0x1a];
+  f32 density; // 0x2c
+  u8 pad30[0x40 - 0x30];
+  f32 f40;
+  f32 f44;
+};
+struct FogWorld_unk {
+  u8 pad0[0x2af4];
+  char *rtl_set; // 0x2af4
+};
+struct FogCutStop_unk {
+  u8 pad0[0x50];
+  u8 flags; // 0x50
+};
+struct RtlLightView;
+RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos);
+struct Unk5a5330Flags;
+// GLOBAL: LEGOBATMAN 0x00acb71c
+extern Unk5a5330Flags *g_unk00acb71c; // CutStopInfo
+// GLOBAL: LEGOBATMAN 0x00acb714
+extern i32 CUTSTOPGAME;
+// GLOBAL: LEGOBATMAN 0x00a97c00
+GameFog_unk GameFogOld;
+// GLOBAL: LEGOBATMAN 0x00a97c60
+GameFog_unk GameFogNew;
+// GLOBAL: LEGOBATMAN 0x00a97ca0
+GameFog_unk GameFog;
+// GLOBAL: LEGOBATMAN 0x00a97c40
+extern f32 dof_fstop;
+// GLOBAL: LEGOBATMAN 0x0095f840
+extern f32 GameFogDefaultFStop;
+extern struct nucamera_s *pNuCam;
+
+// from saga-pc legoapi/screen.cpp
+// STUB: LEGOBATMAN 0x005a4850
+void GameFog_Update(FogWorld_unk *world) {
+  FogSet_unk *previous = (FogSet_unk *)GameFogSet;
+  FogSet_unk *fog;
+  if (world->rtl_set != NULL &&
+      !(CUTSTOPGAME != 0 && g_unk00acb71c != NULL &&
+        (((FogCutStop_unk *)g_unk00acb71c)->flags & 4) != 0))
+    fog = (FogSet_unk *)rtlFindNearestLight(world->rtl_set,
+                                            (NUVEC *)((char *)pNuCam + 0x30));
+  else
+    fog = NULL;
+  GameFogSet = fog;
+  if (GameFogSnap == 0 && fog != previous) {
+    GameFogTime = 0.0f;
+    GameFogDuration = 3.0f;
+    GameFogOld = GameFog;
+  }
+  if (GameFogSnap != 0 || fog != previous) {
+    if (fog != NULL) {
+      GameFogNew.colour_channels[0] = (f32)(fog->colour >> 24 & 0xff);
+      GameFogNew.colour_channels[1] = (f32)(fog->colour >> 16 & 0xff);
+      GameFogNew.colour_channels[2] = (f32)(fog->colour >> 8 & 0xff);
+      GameFogNew.colour_channels[3] = (f32)(fog->colour & 0xff);
+      GameFogNew.start = fog->start;
+      GameFogNew.end = fog->end;
+      GameFogNew.f38 = fog->f40;
+      GameFogNew.f3c = fog->f44;
+      GameFogNew.density = fog->density;
+      GameFogNew.low_quality_density = (f32)fog->low_quality_density;
+      GameFogNew.low_quality_colour_channels[0] =
+          (f32)(fog->low_quality_colour >> 24 & 0xff);
+      GameFogNew.low_quality_colour_channels[1] =
+          (f32)(fog->low_quality_colour >> 16 & 0xff);
+      GameFogNew.low_quality_colour_channels[2] =
+          (f32)(fog->low_quality_colour >> 8 & 0xff);
+      GameFogNew.low_quality_colour_channels[3] =
+          (f32)(fog->low_quality_colour & 0xff);
+    } else {
+      GameFogNew.colour_channels[0] = GameFogNew.colour_channels[1] =
+          GameFogNew.colour_channels[2] = GameFogNew.colour_channels[3] = 0.0f;
+      GameFogNew.start = 5.0f;
+      GameFogNew.end = 20.0f;
+      GameFogNew.density = 0.0f;
+      GameFogNew.low_quality_density = 0.0f;
+      GameFogNew.low_quality_colour_channels[0] =
+          GameFogNew.low_quality_colour_channels[1] =
+              GameFogNew.low_quality_colour_channels[2] =
+                  GameFogNew.low_quality_colour_channels[3] = 0.0f;
+      GameFogNew.f38 = 0.0f;
+      GameFogNew.f3c = 1.0f;
+    }
+  }
+  if (fog != NULL) {
+    dof_fstop = (f32)((f64)fog->depth_of_field_fstop / 10.0);
+    if (fog->b19 == 0)
+      dof_fstop = 23.0f;
+    else if (dof_fstop == 0.0f)
+      dof_fstop = GameFogDefaultFStop;
+  } else {
+    dof_fstop = GameFogDefaultFStop;
+  }
+  if (GameFogSnap != 0) {
+    GameFog = GameFogNew;
+    GameFogDuration = 0.0f;
+    GameFogTime = 0.0f;
+  } else {
+    if (GameFogTime < GameFogDuration) {
+      GameFogTime += FRAMETIME;
+      if (GameFogTime > GameFogDuration)
+        GameFogTime = GameFogDuration;
+    }
+    if (GameFogTime >= GameFogDuration) {
+      GameFog = GameFogNew;
+    } else {
+      f32 blend =
+          (f32)(1.0 -
+                ((f64)NuSinApprox(
+                     (i32)((f64)(GameFogTime / GameFogDuration) * 32768.0) +
+                     0x4000) +
+                 1.0) *
+                    0.5);
+      GameFog.colour_channels[0] =
+          GameFogOld.colour_channels[0] +
+          (GameFogNew.colour_channels[0] - GameFogOld.colour_channels[0]) *
+              blend;
+      GameFog.colour_channels[1] =
+          GameFogOld.colour_channels[1] +
+          (GameFogNew.colour_channels[1] - GameFogOld.colour_channels[1]) *
+              blend;
+      GameFog.colour_channels[2] =
+          GameFogOld.colour_channels[2] +
+          (GameFogNew.colour_channels[2] - GameFogOld.colour_channels[2]) *
+              blend;
+      GameFog.colour_channels[3] =
+          GameFogOld.colour_channels[3] +
+          (GameFogNew.colour_channels[3] - GameFogOld.colour_channels[3]) *
+              blend;
+      GameFog.start =
+          GameFogOld.start + (GameFogNew.start - GameFogOld.start) * blend;
+      GameFog.end = GameFogOld.end + (GameFogNew.end - GameFogOld.end) * blend;
+      GameFog.density = GameFogOld.density +
+                        (GameFogNew.density - GameFogOld.density) * blend;
+      GameFog.low_quality_density =
+          GameFogOld.low_quality_density +
+          (GameFogNew.low_quality_density - GameFogOld.low_quality_density) *
+              blend;
+      GameFog.low_quality_colour_channels[0] =
+          GameFogOld.low_quality_colour_channels[0] +
+          (GameFogNew.low_quality_colour_channels[0] -
+           GameFogOld.low_quality_colour_channels[0]) *
+              blend;
+      GameFog.low_quality_colour_channels[1] =
+          GameFogOld.low_quality_colour_channels[1] +
+          (GameFogNew.low_quality_colour_channels[1] -
+           GameFogOld.low_quality_colour_channels[1]) *
+              blend;
+      GameFog.low_quality_colour_channels[2] =
+          GameFogOld.low_quality_colour_channels[2] +
+          (GameFogNew.low_quality_colour_channels[2] -
+           GameFogOld.low_quality_colour_channels[2]) *
+              blend;
+      GameFog.low_quality_colour_channels[3] =
+          GameFogOld.low_quality_colour_channels[3] +
+          (GameFogNew.low_quality_colour_channels[3] -
+           GameFogOld.low_quality_colour_channels[3]) *
+              blend;
+    }
+  }
+  GameFogSnap = 0;
+  GameFog.colour =
+      ((((u32)GameFog.colour_channels[0] << 8) + (u32)GameFog.colour_channels[1]
+        << 8) +
+           (u32)GameFog.colour_channels[2]
+       << 8) +
+      (u32)GameFog.colour_channels[3];
+  GameFog.low_quality_colour =
+      ((((u32)GameFog.low_quality_colour_channels[0] << 8) +
+            (u32)GameFog.low_quality_colour_channels[1]
+        << 8) +
+           (u32)GameFog.low_quality_colour_channels[2]
+       << 8) +
+      (u32)GameFog.low_quality_colour_channels[3];
+}
+
+struct CutStopInfo_unk {
+  u8 pad0[0x70];
+  f32 camera_near_clip; // 0x70
+  u8 pad74[0xec - 0x74];
+  u16 camera_far_clip; // 0xec
+};
+struct LEVEL_DISPLAY_unk {
+  u8 pad0[4];
+  f32 near_clip; // 0x04
+  u16 far_clip;  // 0x08
+  u8 bg_red_top;
+  u8 bg_red_bottom;
+  u8 bg_green_top;
+  u8 bg_green_bottom;
+  u8 bg_blue_top;
+  u8 bg_blue_bottom;
+};
+struct WorldArea_unk {
+  u8 pad0[0x7c];
+  u8 flags; // 0x7c
+  u8 pad7d[0xbc - 0x7d];
+};
+struct WorldLevel_unk {
+  u8 pad0[0x124];
+  i32 area_index; // 0x124
+  u8 pad128[4];
+  LEVELDATA_s *current_level; // 0x12c
+  WorldArea_unk *area;        // 0x130
+};
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WorldLevel_unk *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x00aca8a8
+extern int g_unk00aca8a8; // TITLES_LDATA
+// GLOBAL: LEGOBATMAN 0x00aca8bc
+extern LEVELDATA_s *g_unk00aca8bc;
+// GLOBAL: LEGOBATMAN 0x00aca8c0
+extern LEVELDATA_s *g_unk00aca8c0;
+
+// from saga-pc legoapi/screen.cpp
+// STUB: LEGOBATMAN 0x005a4de0
+void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
+  CutStopInfo_unk *cut = (CutStopInfo_unk *)g_unk00acb71c;
+  if (cut != NULL && cut->camera_near_clip != 0.0f)
+    ((f32 *)pNuCam)[0x4c / 4] = cut->camera_near_clip;
+  else
+    ((f32 *)pNuCam)[0x4c / 4] = display->near_clip;
+  cut = (CutStopInfo_unk *)g_unk00acb71c;
+  if (cut != NULL && cut->camera_far_clip != 0)
+    ((f32 *)pNuCam)[0x50 / 4] = (f32)cut->camera_far_clip;
+  else
+    ((f32 *)pNuCam)[0x50 / 4] = (f32)display->far_clip;
+  if ((i32)g_unk00960894->current_level != g_unk00aca8a8 &&
+      (g_unk00960894->current_level->flags & 0x400) == 0 &&
+      g_unk00960894->current_level != g_unk00aca8bc &&
+      g_unk00960894->current_level != g_unk00aca8c0 &&
+      !(MainRenderTime < 1.0f)) {
+    colours[0] =
+        (((0xffff8000 | display->bg_blue_top) << 8 | display->bg_green_top)
+         << 8) |
+        display->bg_red_top;
+    colours[1] = (((0xffff8000 | display->bg_blue_bottom) << 8 |
+                   display->bg_green_bottom)
+                  << 8) |
+                 display->bg_red_bottom;
+    return;
+  }
+  BackDrop_UpdateColours(0);
+  i32 top_r = (i32)RenderBackdropTopR;
+  i32 top_g = (i32)RenderBackdropTopG;
+  i32 top_b = (i32)RenderBackdropTopB;
+  i32 bottom_r = (i32)RenderBackdropBottomR;
+  i32 bottom_g = (i32)RenderBackdropBottomG;
+  i32 bottom_b = (i32)RenderBackdropBottomB;
+  f32 alpha = 1.0f;
+  if (g_unk00a97d48 != NULL) {
+    g_unk00a97d48(&alpha);
+    if (alpha != 1.0f) {
+      top_r = (i32)(top_r * alpha);
+      top_g = (i32)(top_g * alpha);
+      top_b = (i32)(top_b * alpha);
+      bottom_r = (i32)(bottom_r * alpha);
+      bottom_g = (i32)(bottom_g * alpha);
+      bottom_b = (i32)(bottom_b * alpha);
+    }
+  }
+  colours[0] = (((0xffff8000 | (top_b & 0xff)) << 8 | (top_g & 0xff)) << 8) |
+               (top_r & 0xff);
+  colours[1] =
+      (((0xffff8000 | (bottom_b & 0xff)) << 8 | (bottom_g & 0xff)) << 8) |
+      (bottom_r & 0xff);
 }
 
 // GLOBAL: LEGOBATMAN 0x0094c070
@@ -1055,6 +1348,112 @@ extern f32 g_unk00a97d74;
 // GLOBAL: LEGOBATMAN 0x00ab05a4
 extern void *SolidMtl;
 
+// GLOBAL: LEGOBATMAN 0x00a97d9c
+extern i32 g_unk00a97d9c; // FadeSys.pending_type
+// GLOBAL: LEGOBATMAN 0x00a97d34
+extern i32 g_unk00a97d34; // pause_rndr_on
+// GLOBAL: LEGOBATMAN 0x00a97d58
+extern i32 g_unk00a97d58; // pause_rt
+// GLOBAL: LEGOBATMAN 0x00a97d5c
+extern i32 g_unk00a97d5c; // LevelCompletionFallbackFlagPC
+// GLOBAL: LEGOBATMAN 0x00a97d54
+extern i32 g_unk00a97d54; // old_pause_state
+// GLOBAL: LEGOBATMAN 0x00a97d30
+extern i32 g_unk00a97d30; // screendump
+// GLOBAL: LEGOBATMAN 0x00a97d68
+extern i32 (*g_unk00a97d68)(void); // PauseRenderOffFn
+// GLOBAL: LEGOBATMAN 0x0095f84c
+extern i32 g_unk0095f84c; // clear_screen_onstill
+// GLOBAL: LEGOBATMAN 0x00ab093c
+extern i32 g_unk00ab093c; // Paused
+// GLOBAL: LEGOBATMAN 0x00ab0950
+extern i32 g_unk00ab0950; // GAMEDEMO
+// GLOBAL: LEGOBATMAN 0x00ab39dc
+extern i32 g_unk00ab39dc; // waiting_for_level
+// GLOBAL: LEGOBATMAN 0x00ab39e0
+extern i32 g_unk00ab39e0;
+// GLOBAL: LEGOBATMAN 0x00acafd0
+extern i32 g_unk00acafd0;
+// GLOBAL: LEGOBATMAN 0x00acb7a4
+extern i32 g_unk00acb7a4;
+// GLOBAL: LEGOBATMAN 0x00aca89c
+extern LEVELDATA_s *g_unk00aca89c; // NewLData
+// GLOBAL: LEGOBATMAN 0x00aca898
+extern LEVELDATA_s *g_unk00aca898; // LastLData
+
+// from saga-pc legoapi/screen.cpp
+// STUB: LEGOBATMAN 0x005a5b50
+extern "C" void HandleStillRender(void) {
+  if (g_unk00a97d34 != 0 && g_unk00a97d9c == -1) {
+    NuRndrBeginScene(1);
+    if (MainRenderTime < 1.0f) {
+      if (back_rgba[0] == back_rgba[1])
+        NuRndrClear(0xf00, back_rgba[0], 1.0f);
+      else
+        NuRndrGradClear(0xf00, back_rgba[0], back_rgba[1], 1.0f);
+      BackDrop_Draw(1.0f - MainRenderTime, 0);
+    } else {
+      NuRndrClear(0x300, 0, 1.0f);
+    }
+    NuRndrEndScene();
+  }
+  if (g_unk00a97d5c != 2 && g_unk00a97d34 != 0 && g_unk00a97d58 != 0 &&
+      g_unk00a97d9c == -1)
+    DrawStillScreen(g_unk0095f84c);
+  i32 paused = g_unk00ab093c;
+  if (paused != 0) {
+    if (g_unk00a97d54 == 0 && g_unk00a97d9c == -1)
+      ScreenGrabNeeded = 1;
+  } else if (g_unk00a97d54 != 0) {
+    g_unk00a97d34 = 0;
+  }
+  g_unk00a97d54 = paused;
+  if (g_unk00ab39dc != -1 &&
+      (g_unk00acafd0 != 0 || g_unk00acb7a4 != 0 || g_unk00ab39e0 != 0)) {
+    g_unk00a97d34 = 1;
+  } else {
+    if (g_unk00aca89c != NULL) {
+      if (g_unk00aca89c == g_unk00aca8c0 && g_unk00aca898 == g_unk00aca8bc) {
+        g_unk00a97d34 = 1;
+        goto done;
+      }
+      if (g_unk00aca89c == g_unk00aca8bc && g_unk00960894->area_index != -1 &&
+          (g_unk00960894->area[g_unk00960894->area_index].flags & 2) != 0) {
+        g_unk00a97d34 = 1;
+        goto done;
+      }
+      if ((g_unk00aca89c == g_unk00aca8bc && g_unk00ab0950 != 0) ||
+          g_unk00aca89c == g_unk00aca8c0) {
+        g_unk00a97d34 = 1;
+        goto done;
+      }
+      if ((g_unk00aca89c->flags & 0x1000000) != 0 &&
+          g_unk00960894->area_index != -1 &&
+          (g_unk00960894->area[g_unk00960894->area_index].flags & 2) != 0) {
+        g_unk00a97d34 = 1;
+        goto done;
+      }
+    }
+    if (MainRenderTime > 0.0f && MainRenderTime < 1.0f) {
+      g_unk00a97d34 = 1;
+    } else if (g_unk00ab093c != 0 && ScreenGrabNeeded == 0) {
+      if (g_unk00a97d68 != NULL && g_unk00a97d68() != 0)
+        g_unk00a97d34 = 0;
+      else
+        g_unk00a97d34 = 1;
+    } else if (g_unk00a97d5c == 0 || g_unk00a97d5c == 1) {
+      g_unk00a97d34 = 0;
+    } else {
+      g_unk00a97d34 = 1;
+    }
+  }
+done:
+  if (g_unk00a97d30 != 0)
+    g_unk00a97d34 = 0;
+  g_unk00a97d5c = 0;
+  g_unk0095f84c = 1;
+}
+
 // STUB: LEGOBATMAN 0x005a5dc0
 extern "C" void DrawFadeScreenWipe(void) {
   i32 x = 0;
@@ -1226,6 +1625,53 @@ void FUN_005a6050(i32 frames) {
     NuRndrEndScene();
     NuFrameEnd();
   } while (--frames > 0);
+}
+
+// GLOBAL: LEGOBATMAN 0x00a95fe4
+extern f32 g_unk00a95fe4; // DEFAULTFRAMETIME
+void SetQFont2D();
+extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                       f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                       u8 green, u8 blue);
+float SeekLinearF(float current, float target, float step);
+
+// from saga-pc legoapi/screen.cpp (FadeLoop)
+// FUNCTION: LEGOBATMAN 0x005a6150
+void FadeLoop(char *text, i32 direction, f32 duration, void (*draw)(f32)) {
+  f32 alpha;
+  f32 target;
+  if (direction == 0) {
+    alpha = 0.0f;
+    target = 1.0f;
+  } else {
+    alpha = 1.0f;
+    target = 0.0f;
+  }
+  if (duration == 0.0f)
+    duration = 0.1f;
+  f32 rate = 1.0f / duration;
+  FRAMETIME = g_unk00a95fe4;
+  while (alpha != target) {
+    NuFrameBegin();
+    alpha = SeekLinearF(alpha, target, rate * FRAMETIME);
+    NuRndrBeginScene(1);
+    NuRndrClear(0xb00, 0, 1.0f);
+    if (FadeLoop_ObjScene != NULL)
+      FadeLoop_DrawObj(alpha);
+    if (text != NULL) {
+      SetQFont2D();
+      Text3D(text, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0, (u8)(alpha * 0.0),
+             (u8)(alpha * 191.0), (u8)(alpha * 255.0));
+    }
+    if (draw != NULL)
+      draw(alpha);
+    NuRndrEndScene();
+    FRAMETIME = NuFrameEnd();
+  }
+  if (direction == 1) {
+    FadeLoop_ObjScene = NULL;
+    FUN_005a6050(2);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005a63b0

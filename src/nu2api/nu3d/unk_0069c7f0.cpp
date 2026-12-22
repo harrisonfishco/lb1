@@ -5,6 +5,8 @@
 #include "../nucore/common.h"
 #include "../nucore/numem.h"
 #include "../numath/nuinline_unk.h"
+#include <stdio.h>
+#include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0069ae20
@@ -18,8 +20,46 @@ public:
   void addSymbol(char const *name, char const *value, bool constant);
 };
 
+struct ShaderParserNode;
+struct VirtualStackAllocator;
+
+class ShaderCompilerBufferAllocator {
+public:
+  void Resize(i32 size);
+
+  char *buffer; // 0x0
+  i32 length;   // 0x4
+  i32 capacity; // 0x8
+};
+
+class ShaderCompilerParser { // size 0x45c
+public:
+  ShaderCompilerParser();
+  ~ShaderCompilerParser();
+  void SetIncludeDirectories(const char *src);
+  ShaderParserNode *Parse(ShaderCompilerBufferAllocator *input, i32 offset,
+                          u8 emit, VirtualStackAllocator *memory);
+
+  u8 data[0x45c];
+};
+
+extern "C" void *NuDatGet(void);
+extern "C" void *NuDatSet(void *header);
+int NuFileOpen(char *path, int mode);
+__int64 NuFileOpenSize(int id);
+int NuFileRead(int file, void *buf, int size);
+void NuFileClose(int file);
+bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
+void Unk_0069a950(void);
+
 class ShaderBuilderGen {
 public:
+  u8 pad4[0x100];
+  char include_directories[0x100]; // 0x104
+
+  ShaderParserNode *ParseFile(const char *filename,
+                              ShaderCompilerBufferAllocator *input, i32 offset,
+                              VirtualStackAllocator *memory);
   virtual void Vfn0();
   virtual void Vfn1();
   virtual void Vfn2();
@@ -56,6 +96,50 @@ public:
 bool ShaderBuildView::compileInto(void *a, void *b) {
   result = compile(a, b, buf_ca0, 0x10400, buf_cb0);
   return result != 0;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/shader_compiler.cpp
+// STUB: LEGOBATMAN 0x0069aec0
+ShaderParserNode *
+ShaderBuilderGen::ParseFile(const char *filename,
+                            ShaderCompilerBufferAllocator *input, i32 offset,
+                            VirtualStackAllocator *memory) {
+  i32 position = 0;
+  void *dat = NuDatGet();
+  int file = 0;
+  NuDatSet(0);
+  char path[256];
+  char entry[256];
+  do {
+    if (!ShaderNextDirectory(include_directories, &position, entry))
+      break;
+    sprintf(path, "%s\\%s", entry, filename);
+    file = NuFileOpen(path, 0);
+  } while (file == 0);
+  NuDatSet(dat);
+  if (file == 0)
+    ((void (*)(const char *, ...))Unk_0069a950)(path, include_directories);
+  i32 size = (i32)NuFileOpenSize(file);
+  if (size <= 0) {
+    Unk_0069a950();
+    return 0;
+  }
+  i32 end = offset + size;
+  input->length = 0;
+  if (input->capacity < end)
+    input->Resize(end);
+  input->length = end;
+  char *data = input->buffer;
+  NuFileRead(file, data + offset, size);
+  NuFileClose(file);
+  char *prefix = input->buffer;
+  memset(prefix, 0x20, offset);
+  for (i32 i = 0; i < offset; i += 100)
+    input->buffer[i] = '\n';
+  ShaderCompilerParser parser;
+  parser.SetIncludeDirectories(entry);
+  return parser.Parse(input, offset, 1, memory);
 }
 
 // The filter overload, called non-virtually from HLSLShaderBuilder's

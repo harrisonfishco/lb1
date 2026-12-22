@@ -357,6 +357,53 @@ f32 NuPowCached(f32 x, f32 y) {
   return r;
 }
 
+static int NuLog10FirstTime = 1;
+static f32 *NuLog10Table;
+
+// FUNCTION: LEGOBATMAN 0x0068fed0
+// from saga-pc nu2api/numath_includes.cpp
+f32 NuLog10(f32 value) {
+  f32 exponent;
+  f32 counter;
+  f32 position;
+  f32 fraction;
+  i32 index;
+  if (NuLog10FirstTime) {
+    NuLog10Table = static_cast<f32 *>(NuMemAllocFn(36000, __FILE__, 810));
+    if (NuLog10Table == 0) {
+      return 0.0f;
+    }
+    for (counter = 1000.0f; counter <= 9999.0f; counter += 1.0f) {
+      f32 arg = (f32)(counter / 1000.0);
+      NuLog10Table[(i32)counter - 1000] = (f32)log10((double)arg);
+    }
+    NuLog10FirstTime = 0;
+  }
+  if (value <= 0.0f) {
+    return FLT_MAX;
+  }
+  exponent = 3.0f;
+  if (value >= 10000.0f) {
+    while (value > 10000.0f) {
+      value *= 0.1f;
+      exponent += 1.0f;
+    }
+  } else if (value < 1000.0f) {
+    while (value < 1000.0f) {
+      value *= 10.0f;
+      exponent -= 1.0f;
+    }
+  }
+  position = value - 1000.0f;
+  index = (i32)position;
+  fraction = position - index;
+  if (index < 8999) {
+    return NuLog10Table[index + 1] * fraction +
+           NuLog10Table[index] * (1.0f - fraction) + exponent;
+  }
+  return NuLog10Table[index] + exponent;
+}
+
 // FUNCTION: LEGOBATMAN 0x006900c0
 // from saga-pc nu2api/numath_includes.cpp
 f32 NuExp10(f32 value) {

@@ -81,8 +81,7 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name) {
 
 extern int special_debug;
 void FUN_006fced0(...);
-// Stand-in for 0x0070f0a0 (lives in this file's range, no model yet): gives
-// NuSpecialFindSubstr its register convention (dest in eax).
+// FUNCTION: LEGOBATMAN 0x0070f0a0
 static int NuSpecialFindMulti(nuhspecial_s *dest, nugscn_s *scene,
                               char *pattern, int capacity, int flags) {
   int count = 0;
