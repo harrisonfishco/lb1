@@ -1468,8 +1468,8 @@ struct Unk727f80Node {
 };
 i32 FUN_007a46d0(i32 a, i32 b);
 
-// STUB: LEGOBATMAN 0x00727f80
-void FUN_00727f80(Unk728050Obj *a, void *b) {
+// FUNCTION: LEGOBATMAN 0x00727f80
+static void FUN_00727f80(Unk728050Obj *a, void *b) {
   Unk727f80Mtl *src = (Unk727f80Mtl *)b;
   Unk727f80Node *node = (Unk727f80Node *)NuLstAlloc(g_unk029f4644);
   Unk727f80Mtl *m = (Unk727f80Mtl *)FUN_00727b60(1, 1, numtl_renderplane);

@@ -1122,8 +1122,8 @@ void FUN_00611640() {
   }
 }
 
-// STUB: LEGOBATMAN 0x00611850
-void FUN_00611850(i32 a, i32 b) {
+// FUNCTION: LEGOBATMAN 0x00611850
+static void FUN_00611850(i32 a, i32 b) {
   for (i32 i = 0; i < 2; i++) {
     if (a == -1 || i == a) {
       CustomiserChars *c = g_unk00acad34;

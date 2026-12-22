@@ -127,9 +127,9 @@ struct PooAddPart {
   i32 id;                // 0x28
   u32 flags;             // 0x2c
   u32 pad30[8];
-  void (*draw_fn)(PART_s *part); // 0x50
+  void (*stop_fn)(PART_s *part); // 0x50
   u32 pad54;
-  void (*stop_fn)(PART_s *part); // 0x58
+  i32 (*draw_fn)(PART_s *part); // 0x58
   u32 pad5c[(0x9c - 0x5c) / 4];
   f32 time_step; // 0x9c
   u32 pada0[(0xb4 - 0xa0) / 4];
@@ -150,12 +150,12 @@ PART_s *AddPart(PooAddPart *params);
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
 i32 ObjHitObj_Flags(GameObject_s *object);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-void PartDraw_Flickerer(PART_s *part);
+i32 FUN_005f7d00(PART_s *part);
 void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos, nuvec_s *vel,
                 f32 f, i32 d, f32 g, f32 h, GameObject_s *obj, i32 e, i32 k);
 
-// STUB: LEGOBATMAN 0x004ccf50
-void FUN_004ccf50(PooObj *object) {
+// FUNCTION: LEGOBATMAN 0x004ccf50
+static void FUN_004ccf50(PooObj *object) {
   if (g_unk00963240 != -1 && WORLD->lev_objs[g_unk00963240].active != 0) {
     nuvec_s position;
     i32 locator = object->data->game_character->poo_locator;
@@ -215,8 +215,8 @@ void FUN_004ccf50(PooObj *object) {
             params.fb4 = 5.0f;
             params.flags = 0x390;
             params.owner = object;
-            params.draw_fn = PartDraw_Flickerer;
-            params.stop_fn = PartStop_Flickerer;
+            params.stop_fn = PartStop_Poo;
+            params.draw_fn = FUN_005f7d00;
             PART_s *part = AddPart(&params);
             if (part != 0) {
               *(PooObj **)((u8 *)part + 0xd4) = object;
@@ -1319,3 +1319,7 @@ L_vel:
     }
   }
 }
+
+// Keeps FUN_004ccf50 alive and static until its caller (0x004d7ae0) is in this
+// file.
+void Unk_InlineUser_004ccf50(PooObj *object) { FUN_004ccf50(object); }

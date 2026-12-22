@@ -2956,8 +2956,8 @@ int qrand(void);
 
 // Random walk of the puzzle cursor: `count` steps, saving the first three
 // layouts after the cursor has moved.
-// STUB: LEGOBATMAN 0x006769a0
-void Unk_PuzzleShuffle(Unk676780Obj *o, i32 count) {
+// FUNCTION: LEGOBATMAN 0x006769a0
+static void Unk_PuzzleShuffle(Unk676780Obj *o, i32 count) {
   Unk676780Obj *p = o;
   i32 saved = 0;
   i32 i;
@@ -3436,4 +3436,10 @@ void Unk_InlineUser_sfx_unk(f32 *v, f32 a, i32 i) {
   v[2] = NuFabs(a);
   v[0] = NuSinApprox(i);
   v[1] = NuCosApprox(i);
+}
+
+// Keeps Unk_PuzzleShuffle alive and static until its caller is in this
+// file.
+void Unk_InlineUser_006769a0(Unk676780Obj *o, i32 count) {
+  Unk_PuzzleShuffle(o, count);
 }

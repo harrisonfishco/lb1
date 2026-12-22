@@ -2274,8 +2274,8 @@ static CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *FUN_006cbb40(CUT_SCENE_LOAD *scene,
   return instance;
 }
 
-// STUB: LEGOBATMAN 0x006cbcd0
-void GCutsceneFireItemCallback2(GCutscene *cs, float t, void *user) {
+// FUNCTION: LEGOBATMAN 0x006cbcd0
+static void GCutsceneFireItemCallback2(GCutscene *cs, float t, void *user) {
   GCutscene *c = cs;
   void *u = user;
   if (g_cutsceneCallback_ad758c) {
@@ -3630,8 +3630,8 @@ int FindUnk006ca380Item(Unk006ca380 *o, int type) {
 // Original hoists the ebx/ebp arg loads above the g_cb test; every shape
 // tried sinks them below it. Static twin with cs in ebx: 0x006cbcd0 (its
 // callers past 0x006d1000 prove gcutscn.cpp extends at least that far).
-// STUB: LEGOBATMAN 0x006cbd20
-void GCutsceneFireItemCallback(GCutscene *cs, float t, void *user) {
+// FUNCTION: LEGOBATMAN 0x006cbd20
+static void GCutsceneFireItemCallback(GCutscene *cs, float t, void *user) {
   if (g_cutsceneCallback_ad7590) {
     GCutsceneSeq *seq = cs->data->seq18;
     for (int i = 0; i < seq->count; i++)
@@ -4694,4 +4694,16 @@ void CutScriptExecute(CsNode *node, void *scene, CsSet *set) {
       FUN_006c8d40();
     }
   }
+}
+
+// Keeps GCutsceneFireItemCallback2 alive and static until its callers
+// (0x006d0eb0, 0x006d14e0) are in this file.
+void Unk_InlineUser_006cbcd0(GCutscene *cs, float t, void *user) {
+  GCutsceneFireItemCallback2(cs, t, user);
+}
+
+// Keeps GCutsceneFireItemCallback alive and static until its caller
+// (0x006d20a0) is in this file.
+void Unk_InlineUser_006cbd20(GCutscene *cs, float t, void *user) {
+  GCutsceneFireItemCallback(cs, t, user);
 }

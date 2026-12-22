@@ -885,9 +885,9 @@ extern const f32 g_unk0085aa44;
 // GLOBAL: LEGOBATMAN 0x0085aa48
 extern const f32 g_unk0085aa48;
 
-// STUB: LEGOBATMAN 0x004a7e70
-void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end, f32 clock,
-                  f32 duration) {
+// FUNCTION: LEGOBATMAN 0x004a7e70
+static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
+                         f32 clock, f32 duration) {
   char cursor[2] = "_";
   f32 fade;
   if (typing != 0) {
@@ -3825,3 +3825,10 @@ void FUN_004adf10(WORLDINFO_s *world) {
 #undef WF
 #undef LEVF
 #undef AREAF
+
+// Keeps FUN_004a7e70 alive and static until its caller (0x004ac000) is in this
+// file.
+void Unk_InlineUser_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
+                             f32 clock, f32 duration) {
+  FUN_004a7e70(d, typing, t, t_end, clock, duration);
+}

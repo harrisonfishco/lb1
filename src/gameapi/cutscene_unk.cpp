@@ -909,8 +909,8 @@ extern CutCharData *CDataList;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern CutPlayerObj *Player[8];
 
-// STUB: LEGOBATMAN 0x0061a460
-void *FUN_0061a460(char *name, i32 flag, i32 *out) {
+// FUNCTION: LEGOBATMAN 0x0061a460
+static void *FUN_0061a460(char *name, i32 flag, i32 *out) {
   CutWorld2 *world = (CutWorld2 *)CS_worldinfo;
   i32 i;
   if (out != NULL) {
