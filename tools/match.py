@@ -2,6 +2,7 @@
 """Compile annotated source and compare each function's bytes with the original.
 
     tools/match.py [-v] [ADDR|NAME ...] [src/path/file.cpp ...]
+    (a diff's listing cuts long runs of identical instructions; -v prints all)
     (ADDR with or without 0x; NAME = function name. Colour unless piped or NO_COLOR.)
 
 Scans src/**/*.c, *.cpp for reccmp-style annotations:
@@ -473,8 +474,11 @@ def hexcol(ins, other, side_diff):
             out.append(f"{byte:02x}")
     return "".join(out), 2 * len(ins["raw"])
 
-def show(orig, ours):
-    """Side-by-side, aligned like diff."""
+CONTEXT = 3  # equal rows a listing keeps on each side of a difference
+
+def show(orig, ours, full=False):
+    """Side-by-side, aligned like diff. Unless full, long runs of equal rows are
+    cut to CONTEXT rows around each difference."""
     import difflib
     sm = difflib.SequenceMatcher(a=[x["key"] for x in orig], b=[x["key"] for x in ours], autojunk=False)
     rows = []
@@ -490,7 +494,19 @@ def show(orig, ours):
     w = max((len(r[1]["text"]) for r in rows if r[1]), default=20)
     w = min(max(w, 24), 46)
     print(f"  {C['b']}{'ORIGINAL':<{8 + 2 + 22 + 1 + w}}   RECOMPILED{C['x']}")
-    for mark, o, c in rows:
+    differ = [k for k, r in enumerate(rows) if r[0] != "="]
+    shown = set(range(len(rows)))
+    if differ and not full:
+        shown = {k for d in differ for k in range(d - CONTEXT, d + CONTEXT + 1)}
+    skipped = 0
+    for k, (mark, o, c) in enumerate(rows):
+        # a lone hidden row is no longer than the line that would stand for it
+        if k not in shown and (k - 1 not in shown or k + 1 not in shown):
+            skipped += 1
+            continue
+        if skipped:
+            print(f"  {C['d']}... {skipped} same{C['x']}")
+            skipped = 0
         diff = mark != "="
         col = C["g"] if not diff else C["r"]
         def cell(ins, other):
@@ -502,6 +518,8 @@ def show(orig, ours):
             t = f"{C['b']}{text}{C['x']}" if diff else text
             return f"{C['d']}{ins['addr']:08x}{C['x']}  {hx}{' ' * max(0, 22 - n)} {t}{' ' * (w - len(text))}"
         print(f"  {cell(o, c)} {col}{C['b']}{mark}{C['x']} {cell(c, o)}")
+    if skipped:
+        print(f"  {C['d']}... {skipped} same{C['x']}")
 
 def load_names():
     """Original addresses -> names, for call targets and globals in the listing."""
@@ -625,7 +643,7 @@ def main(argv):
                        else f"{C['y']}{C['b']}STUB-DIFF{C['x']}")
                 print(f"{tag} {addr:08x} {len(code):5d} B  {sym}   {C['d']}[{src.relative_to(ROOT)}]{C['x']}")
                 if verbose or not ok:
-                    show(insns(orig, addr, len(orig), names=names), insns(code, addr, len(code), relocs=relocs))
+                    show(insns(orig, addr, len(orig), names=names), insns(code, addr, len(code), relocs=relocs), verbose)
                 continue
             total += len(code); matched += len(code) if ok else 0; bad += 0 if ok else 1
             tag = f"{C['g']}{C['b']}MATCH{C['x']}" if ok else f"{C['r']}{C['b']}DIFF {C['x']}"
@@ -633,7 +651,7 @@ def main(argv):
             if short:
                 print(f"  {C['y']}original is {osize} B, yours {len(code)} B: code missing at the end{C['x']}")
             if verbose or not ok:
-                show(insns(orig, addr, len(orig), names=names), insns(code, addr, len(code), relocs=relocs))
+                show(insns(orig, addr, len(orig), names=names), insns(code, addr, len(code), relocs=relocs), verbose)
     if seen == 0 and (only or only_names):
         die("no annotated function matches " + " ".join(argv))
     print(f"\n{matched}/{total} bytes matched, {bad} function(s) differ")
