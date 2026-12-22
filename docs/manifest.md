@@ -30,7 +30,7 @@ literal can be compared without the bytes being published.
 
 Built from the exe and `tools/symbols/functions.tsv` only: never from `src/`,
 so a PR can't change what it's checked against. `tools/symbols/starts.txt` lists
-the 3 starts nothing in the exe points at.
+the starts nothing in the exe points at, and the few the exe gets wrong.
 
 ## what a pass proves
 

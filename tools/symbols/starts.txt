@@ -1,6 +1,20 @@
 # Function starts no signal in tools/manifest.py starts() finds: nothing calls
 # or points at them, and the bytes before them aren't padding. Found while
 # matching; each one checked against the exe. One address per line.
+# A leading `-` takes away a start the signals get wrong.
+528d70  # setter of 16 floats, after 528cd0's jump table
+532494  # getter, right after the previous ret
+53249a  # hand-written asm, same
+532846  # hand-written asm, same
 533580  # oaAddResultValue
+537cb0  # after 537b10's jump table
 563210  # TerrFlush, right after the previous function's jump table
+58bf20  # after 58bd60's jump table
+62c810  # after 62c690's jump table
+6947c0  # getter, after 694740's jump table
+6b8d90  # after 6b8c30's jump table
 6e2520  # NuMemCheck
+70bf30  # after 70bd00's jump table
+73c8fa  # a lone ret after 73c770, the CRT follows
+-69f220  # 69f110's catch block, 16-aligned by chance
+-70bf20  # 70bd00's jump table

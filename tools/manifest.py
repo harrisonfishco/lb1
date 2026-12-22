@@ -164,7 +164,7 @@ def starts(pe, base):
     incremental-link thunk targets, code after int3 padding, pointers in data
     (vtables, callback tables), address immediates (callbacks), jmp rel32
     targets, code right after a ret, and tools/symbols/starts.txt (starts
-    none of these find). Game functions are 16-aligned (the CRT's and the
+    none of these find, and false ones). Game functions are 16-aligned (the CRT's and the
     thunks aren't, and calls to them don't cut), so other signals only count
     when aligned. src/
     annotations are deliberately not used: the manifest must cover functions
@@ -215,7 +215,12 @@ def starts(pe, base):
                     sig["data"].add(v)
     for line in open(ROOT / "tools/symbols/starts.txt"):
         line = line.split("#", 1)[0].strip()
-        if line:
+        if line.startswith("-"):  # not a start, whatever the signals say
+            wrong = int(line[1:], 16)
+            ghidra.pop(wrong, None)
+            for found in sig.values():
+                found.discard(wrong)
+        elif line:
             sig["extra"].add(int(line, 16))
     return ghidra, sig, hi
 
