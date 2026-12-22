@@ -2011,52 +2011,56 @@ extern "C" void NuRndrLine3d(nuvtx_tc1_s *verts, numtl_s *material, i32 a);
 // GLOBAL: LEGOBATMAN 0x0095fe40
 extern i32 g_unk0095fe40;
 
-extern double g_unk00851018;
-// STUB: LEGOBATMAN 0x005b2600
-// differs: register/slot allocation (orig keeps verts in ebx only for the
-// first segment, p0/p1 in ebx/ebp, u and c share a slot); bezier maths and
-// calls line up.
+// FUNCTION: LEGOBATMAN 0x005b2600
 void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused,
                     numtl_s *material) {
   nuvtx_tc1_s line[2];
-  if (count < 3)
+  nuvec_s previous;
+  nuvec_s middle;
+  i32 index;
+  nuvtx_tc1_s *current;
+  nuvtx_tc1_s *next;
+  if (count < 3) {
     return;
+  }
+  current = verts;
   line[0].colour = -1;
   line[1].colour = -1;
-  nuvec_s mid;
-  mid.x = (verts[0].pnt.x - start->x) * g_unk00851018 + start->x;
-  mid.y = (verts[0].pnt.y - start->y) * g_unk00851018 + start->y;
-  mid.z = (verts[0].pnt.z - start->z) * g_unk00851018 + start->z;
+  previous.x = ((f64)current->pnt.x - start->x) * 0.5 + start->x;
+  previous.y = ((f64)current->pnt.y - start->y) * 0.5 + start->y;
+  previous.z = ((f64)current->pnt.z - start->z) * 0.5 + start->z;
   line[0].pnt = *start;
-  line[1].pnt = mid;
+  line[1].pnt = previous;
   NuRndrLine3d(line, (numtl_s *)SolidMtl3D, 0);
-  f32 step = 1.0f / g_unk0095fe40;
-  nuvtx_tc1_s *p0 = verts;
-  i32 i;
-  for (i = 0; i < count - 1; i++) {
-    nuvtx_tc1_s *p1 = p0 + 1;
-    nuvec_s next;
-    next.x = (p1->pnt.x - p0->pnt.x) * g_unk00851018 + p0->pnt.x;
-    next.y = (p1->pnt.y - p0->pnt.y) * g_unk00851018 + p0->pnt.y;
-    next.z = (p1->pnt.z - p0->pnt.z) * g_unk00851018 + p0->pnt.z;
-    line[0].pnt = mid;
-    f32 t = 1.0f - step;
-    for (i32 j = 0; j < g_unk0095fe40; j++) {
-      f32 u = 1.0f - t;
-      f32 a = t * t;
-      f32 c = u * u;
-      f32 b = (t + t) * u;
-      line[1].pnt.x = mid.x * a + p0->pnt.x * b + next.x * c;
-      line[1].pnt.y = mid.y * a + p0->pnt.y * b + next.y * c;
-      line[1].pnt.z = mid.z * a + p0->pnt.z * b + next.z * c;
+  f32 step = 1.0 / g_unk0095fe40;
+  for (index = 0; index < count - 1; ++index) {
+    next = &verts[index + 1];
+    middle.x = ((f64)next->pnt.x - current->pnt.x) * 0.5 + current->pnt.x;
+    middle.y = ((f64)next->pnt.y - current->pnt.y) * 0.5 + current->pnt.y;
+    middle.z = ((f64)next->pnt.z - current->pnt.z) * 0.5 + current->pnt.z;
+    line[0].pnt = previous;
+    f32 phase = 1.0f - step;
+    for (i32 sample = 0; sample < g_unk0095fe40; ++sample, phase -= step) {
+      f32 complement = 1.0f - phase;
+      f32 phase_squared = phase * phase;
+      f32 complement_squared = complement * complement;
+      f64 mixed = 2.0f * phase * complement;
+      line[1].pnt.x =
+          ((f64)phase_squared * previous.x + current->pnt.x * mixed) +
+          (f64)complement_squared * middle.x;
+      line[1].pnt.y =
+          ((f64)phase_squared * previous.y + current->pnt.y * mixed) +
+          (f64)complement_squared * middle.y;
+      line[1].pnt.z =
+          ((f64)phase_squared * previous.z + current->pnt.z * mixed) +
+          (f64)complement_squared * middle.z;
       NuRndrLine3d(line, (numtl_s *)SolidMtl3D, 0);
       line[0] = line[1];
-      t -= step;
     }
-    mid = next;
-    p0 = p1;
+    previous = middle;
+    current = next;
   }
-  line[1].pnt = verts[i].pnt;
+  line[1].pnt = verts[index].pnt;
   NuRndrLine3d(line, (numtl_s *)SolidMtl3D, 0);
 }
 
