@@ -87,9 +87,11 @@ struct NuWGrp {
   f32 far_distance;
   u8 pad38[0x14];
 };
+// ref/saga-pc nu2api/nu3d/nuhspecial.h: the 12-byte special handle.
 struct NuWSpecial {
-  u32 scene;
-  u32 special;
+  void *scene;           // 0x00
+  void *special;         // 0x04
+  void *display_special; // 0x08
 };
 extern NuWGrp *g_nuWindCur;
 extern f32 g_nuWindCamX;
@@ -205,7 +207,7 @@ int FUN_0067d130(int a) {
   return FUN_0067c6b0(&s);
 }
 
-// STUB: LEGOBATMAN 0x0067d170
+// FUNCTION: LEGOBATMAN 0x0067d170
 void NuWindDraw(void) {
   i32 instance;
   i32 index;
@@ -216,17 +218,17 @@ void NuWindDraw(void) {
   f32 saved_m23;
   f32 saved_m33;
   f32 distance_squared;
-  u32 special[2];
-  special[1] = 0;
+  NuWSpecial special;
+  special.special = 0;
   group = (NuWGrp *)g_nuWindBuf;
   for (index = 0; index < g_nuWindCount; ++index, ++group) {
     if (group->in_use != 0 && group->visible != 0) {
       g_nuWindCur = group;
+      group->drawn = 0;
+      matrix = group->matrices;
       near_squared = group->near_distance * group->near_distance;
       far_squared = group->far_distance * group->far_distance;
-      group->drawn = 0;
-      for (instance = 0, matrix = group->matrices;
-           instance < group->matrix_count; ++instance, ++matrix) {
+      for (instance = 0; instance < group->matrix_count; ++instance, ++matrix) {
         saved_m23 = matrix->m23;
         saved_m33 = matrix->m33;
         matrix->m33 = 1.0f;
@@ -240,9 +242,9 @@ void NuWindDraw(void) {
           } else {
             matrix->m23 = 1.0e-11f;
           }
-          special[0] = (u32)group->scene;
-          special[1] = (u32)group->special;
-          if (NuSpecialDrawAt(special, matrix) != 0) {
+          special.scene = group->scene;
+          special.display_special = group->special;
+          if (NuSpecialDrawAt((u32 *)&special, matrix) != 0) {
             group->drawn = 1;
           }
         }
