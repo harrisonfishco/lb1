@@ -230,10 +230,10 @@ void NuWindUpdateArray(NuWVec **positions) {
   g_nuWindState0 += 501;
   g_nuWindState2 += 133;
   g_nuWindState1 += 377;
-  scale = NuSinApprox(g_nuWindState2);
-  wind.x = NuSinApprox(0x4000 - (i32)(scale * -8192.0f)) * 0.75f +
+  wind.x = NuSinApprox(0x4000 - (i32)(NuSinApprox(g_nuWindState2) * -8192.0f)) *
+               0.75f +
            NuSinApprox(g_nuWindState1 + 0x4000) * 0.15f;
-  wind.z = NuSinApprox((i32)(scale * 8192.0f)) * 0.75f -
+  wind.z = NuSinApprox((i32)(NuSinApprox(g_nuWindState2) * 8192.0f)) * 0.75f -
            NuSinApprox(g_nuWindState1) * 0.15f;
   any_interaction = 0;
   for (index = 0; index < g_nuWindCount; ++index, ++group) {

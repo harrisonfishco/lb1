@@ -481,7 +481,13 @@ extern i32 *g_unk00acb88c;
 extern char g_unk00acb894[][32];
 
 #define CCL ((CCList00621e10 *)g_unk00acb860)
-// STUB: LEGOBATMAN 0x00621e10
+static __inline CCEntry00621e10 *CCEntries00621e10() {
+  if (CCL != 0)
+    return CCL->entries;
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00621e10
 static void FUN_00621e10(CCEntry00621e10 *src, char *name) {
   g_unk00942cb0[*(i16 *)((char *)src + 8)].flags |= 0x40000;
   if (g_unk00acb874 & 0x40) {
@@ -495,15 +501,11 @@ static void FUN_00621e10(CCEntry00621e10 *src, char *name) {
     *dst = *src;
     g_unk00acb888++;
     *g_unk00acb88c += 0x28;
-  } else if (CCL != 0 && CCL->entries != 0) {
-    i32 i = 0;
-    if (CCL->entries[0].name != 0) {
-      do {
-        if (NuStrICmp(CCL->entries[i].name, name) == 0)
-          break;
-        i++;
-      } while (CCL->entries[i].name != 0);
-    }
+  } else if (CCL != 0 && CCEntries00621e10() != 0) {
+    i32 i;
+    for (i = 0; CCL->entries[i].name != 0; i++)
+      if (NuStrICmp(CCL->entries[i].name, name) == 0)
+        break;
     if (i < CCL->count && CCL->entries[i].name != 0) {
       CCEntry00621e10 *d = &CCL->entries[i];
       d->f4 = src->f4;

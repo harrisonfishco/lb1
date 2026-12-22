@@ -622,7 +622,7 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem) {
                 dir.z = NuSinApprox(a / 0x168 + 0x4000);
                 NuVecScale(&dir, &dir, 0.4f);
                 if (NewRayCastScaleYMask(&hit.v, &dir, 0.0f, 1.0f, 0,
-                                         g_unk00aca1f0 | g_unk009623b4 |
+                                         g_unk009623b4 | g_unk00aca1f0 |
                                              0x5f) != 0 &&
                     NewRayCastGetImpactTerrainType() == 5) {
                   m = NuVecMag(&dir);
@@ -635,19 +635,18 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem) {
                 a += 0x2d0000;
               } while (a < 0x1680000);
               if (bestd != 10.0f) {
-                ((u32 *)out)[0] = ((u32 *)&best)[0];
-                ((u32 *)out)[1] = ((u32 *)&best)[1];
+                *(nuvec_s *)out = best;
                 total++;
                 n++;
-                ((u32 *)out)[2] = ((u32 *)&best)[2];
                 out += 3;
               }
             } while (pos.done == 0);
             if (n != 0) {
+              i32 size = n * 0xc;
               *(u32 *)(w->tbl + w->tblcount * 0x54 + 0x4c) = *mem;
-              *mem += n * 0xc;
+              *mem += size;
               NuMemCpy(*(void **)(w->tbl + w->tblcount * 0x54 + 0x4c), buf,
-                       n * 0xc);
+                       size);
               *(i32 *)(w->tbl + w->tblcount * 0x54 + 0x50) = n;
               w->tblcount++;
             }

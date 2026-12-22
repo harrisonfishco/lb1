@@ -395,7 +395,7 @@ void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NuAtan2D(f32 dx, f32 dy);
 i32 qrand(void);
 
-// STUB: LEGOBATMAN 0x00631670
+// FUNCTION: LEGOBATMAN 0x00631670
 i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
   Unk631670Rec *rec;
   Unk631670Mid *mid;
@@ -421,16 +421,14 @@ i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
             (g_unk009618d0 != -1 && b->tab->slots[g_unk009618d0] != 0)) {
           nuvec_s d;
           u16 ang;
-          i16 id;
           Player_ClearContext(b, 0);
           Player_ResetContexts(b);
           b->b9db = (i8)g_unk00960590;
           if (g_unk00961ad0 == -1 || b->tab->slots[g_unk00961ad0] == 0) {
-            id = g_unk009618d0;
+            b->f9d0 = g_unk009618d0;
           } else {
-            id = g_unk00961ad0;
+            b->f9d0 = g_unk00961ad0;
           }
-          b->f9d0 = id;
           b->f68 = b->f68 * 0.5;
           b->f70 = 0.5 * b->f70;
           b->f98c = 0.0f;
@@ -446,10 +444,11 @@ i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
           } else {
             b->b9d9 = 0;
           }
+          i32 yaw = (u16)ang;
           if (g_unk00961ad0 == -1 || b->f9d0 != g_unk00961ad0) {
-            b->f246 = ang;
-            b->f58 = ang;
-            b->f5a = ang;
+            b->f246 = yaw;
+            b->f58 = yaw;
+            b->f5a = yaw;
           }
           b->f11e4 = 0.0f;
           NewBuzzFrames(*a->pads, 1, 0);

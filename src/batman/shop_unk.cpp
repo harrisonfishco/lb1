@@ -446,7 +446,7 @@ extern f32 g_unk00a96020;
 extern char *CDataList;
 extern char *WORLD;
 
-// STUB: LEGOBATMAN 0x004e6a00
+// FUNCTION: LEGOBATMAN 0x004e6a00
 static void FUN_004e6a00(char *item, f32 *pos, f32 scale, f32 ypush, u16 xrot,
                          u16 yrot, u16 zrot) {
   char *s = *(char **)(WORLD + 0x53b0);
@@ -490,13 +490,12 @@ static void FUN_004e6a00(char *item, f32 *pos, f32 scale, f32 ypush, u16 xrot,
         m[13] = m[13] + ypush;
         icon = *(i16 *)(CDataList + id * 0x48 + 0x16);
         if (icon != -1) {
-          char *q;
           if (unavail != 0) {
             icon = icon + 1;
           }
-          q = *(char **)(WORLD + 0x2b04) + icon * 16;
-          if (q[0xe] != 0) {
-            NuSpecialDrawAtAlpha(q, m, alpha);
+          if (((char *)((WORLDINFO_s *)WORLD)->lev_objs)[icon * 16 + 0xe]) {
+            NuSpecialDrawAtAlpha(
+                (char *)((WORLDINFO_s *)WORLD)->lev_objs + icon * 16, m, alpha);
           }
         }
       }

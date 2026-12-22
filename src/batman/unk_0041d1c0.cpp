@@ -339,9 +339,7 @@ void FUN_0041db30(GameObject_s *obj) {
 
 // Batman's version of saga legoapi/characters/core/players.cpp; Mac order
 // after ExtraCharacterFixUpAfterConfig and ResetPlayerPacket.
-// STUB: LEGOBATMAN 0x0041de50
-// all stores right but the 0x3b6/0x3b8 -1 pair: cl sinks them below the
-// 0x141c..0x1428 zero stores wherever they sit in the source.
+// FUNCTION: LEGOBATMAN 0x0041de50
 void ResetPlayerAI(GameObject_s *obj) {
   obj->f15d4 = 0.0f;
   obj->b480_5 = 0;
@@ -355,13 +353,11 @@ void ResetPlayerAI(GameObject_s *obj) {
   obj->b15cb = 0;
   obj->u15d0 = 0;
   obj->b15cc = 0;
-  obj->u141c = 0;
-  obj->u1420 = 0;
-  obj->u1424 = 0;
-  obj->u490 = 0;
-  obj->u1428 = 0;
   obj->s3b6 = -1;
   obj->s3b8 = -1;
+  memset(&obj->u141c, 0, 12);
+  obj->u490 = 0;
+  obj->u1428 = 0;
   memset((u8 *)obj + 0x3e8, 0, 0x1c);
   obj->b3cd = 0;
   obj->s3b4 = -1;
@@ -1009,7 +1005,7 @@ struct Unk41f150Obj {
   u8 movement_mode; // 0x15c2
 };
 
-// STUB: LEGOBATMAN 0x0041f150
+// FUNCTION: LEGOBATMAN 0x0041f150
 void FUN_0041f150(GameObject_s *obj) {
   Unk41f150Obj *object = (Unk41f150Obj *)obj;
   Unk41f150Pad *pad = object->pad;
@@ -1038,7 +1034,8 @@ void FUN_0041f150(GameObject_s *obj) {
     object->offscreen_time += FRAMETIME;
   }
   if (object->character_context == 0x2b) {
-    object->turn_braking += FRAMETIME;
+    f32 braking = object->turn_braking;
+    object->turn_braking = braking + FRAMETIME;
   }
 
   if ((f64)object->run_speed_override != 1000000000.0) {
@@ -1103,10 +1100,12 @@ void FUN_0041f150(GameObject_s *obj) {
     if (object->character_context != 0x2a &&
         object->character_context != 0x36 &&
         object->character_context != 0x3a) {
-      roll = (i32)(RotDiff(object->previous_movement_angle,
-                           object->movement_angle) *
-                   object->character_data->game_character->banking / FRAMETIME);
-      roll += (i32)(object->movement_spline_lateral_speed * g_unk00936914);
+      roll = (i32)((f32)(RotDiff(object->previous_movement_angle,
+                                 object->movement_angle) *
+                         object->character_data->game_character->banking) /
+                   FRAMETIME);
+      f32 lateral = object->movement_spline_lateral_speed;
+      roll += (i32)(lateral * g_unk00936914);
     } else {
       roll = 0;
     }
@@ -1245,16 +1244,15 @@ struct Unk423780Mid {
 Unk423780Mid *PlayerItems_GetMidIfSet(char *player);
 
 #define UNK423780_TBL (*(i32 **)(*(char **)(obj + 0x50) + 0xc))
-#define UNK423780_SET(slot, off)                                               \
-  {                                                                            \
-    i32 *t = UNK423780_TBL;                                                    \
-    i16 v = *(u16 *)(mid->f8 + (off));                                         \
-    if (v != -1 && t[v] != 0) {                                                \
-      *(i16 *)(obj + (slot)) = v;                                              \
-    }                                                                          \
+static __inline void Set423780(char *obj, i16 *slot, i16 v) {
+  if (v != -1 && UNK423780_TBL[v] != 0) {
+    *slot = v;
   }
+}
+#define UNK423780_SET(slot, off)                                               \
+  Set423780(obj, (i16 *)(obj + (slot)), *(u16 *)(mid->f8 + (off)));
 
-// STUB: LEGOBATMAN 0x00423780
+// FUNCTION: LEGOBATMAN 0x00423780
 void FUN_00423780(char *obj, i32 flag) {
   *(i16 *)(obj + 0x162c) = 1;
   *(i16 *)(obj + 0x162e) = 4;
@@ -1301,11 +1299,10 @@ void FUN_00423780(char *obj, i32 flag) {
   }
   char *h1148 = *(char **)(obj + 0x1148);
   if (h1148 != NULL && *(u8 *)(h1148 + 0x189) != 0) {
-    u8 t = *(u8 *)(obj + 0x9db);
     *(i16 *)(obj + 0x162c) = 0x97;
-    if (t == 0x6b && UNK423780_TBL[0x57c / 4] != 0) {
+    if (*(u8 *)(obj + 0x9db) == 0x6b && UNK423780_TBL[0x57c / 4] != 0) {
       *(i16 *)(obj + 0x162c) = 0xbb;
-    } else if (t == 0x6e && UNK423780_TBL[0x590 / 4] != 0) {
+    } else if (*(u8 *)(obj + 0x9db) == 0x6e && UNK423780_TBL[0x590 / 4] != 0) {
       *(i16 *)(obj + 0x162c) = 0x88;
     }
   } else {
@@ -1467,7 +1464,7 @@ struct Unk00424090Flags {
   u32 parity : 1;
 };
 
-// STUB: LEGOBATMAN 0x00424090
+// FUNCTION: LEGOBATMAN 0x00424090
 void FUN_00424090(char *obj) {
   f32 v18 = 1.0f;
   char *ch = *(char **)(obj + 0x112c);
@@ -1520,7 +1517,7 @@ void FUN_00424090(char *obj) {
   f32 m;
   if (mode == 0x2d && *(i32 *)(obj + 0x9bc) != 0) {
     m = GizBuildItMul(obj);
-  } else if (mode == 0x64 && *(i32 *)(obj + 0x9bc) != 0) {
+  } else if (*(u8 *)(obj + 0x9db) == 0x64 && *(i32 *)(obj + 0x9bc) != 0) {
     m = GizDig_GetSpeed(obj);
   } else if (((i8)mode == g_unk00960528 || (i8)mode == g_unk0096052c) &&
              *(u8 *)(obj + 0x9de) != 0) {
@@ -1560,16 +1557,19 @@ void FUN_00424090(char *obj) {
     }
     if (p != 0) {
       f32 dur = _AnimDuration(*(i16 *)(obj + 0x15b0), 0x5f, 0.0f, 0.0f, 0);
-      i32 n = (i32)(dur / (f64)0.3);
+      i32 n = (i32)(dur / (f64)0.3f);
       if (NuFmod(dur, 3.0f) > 0.15f)
         n++;
       i32 idx = qrand() / (0xffff / n + 1);
-      char *a8 = *(char **)(*(char **)(obj + 0x50) + 8);
-      i32 c1 = *(i8 *)(*(char **)(a8 + 0x17c) + 0xe);
-      char *ac = *(char **)(*(char **)(obj + 0x50) + 0xc);
-      f32 lim = idx * 0.3 * c1 + 1.0;
-      if ((f64)lim < NuAnimEndFrame(*(void **)(ac + 0x17c)))
-        *p = v18;
+      f32 lim =
+          *(i8 *)(*(char **)(*(char **)(*(char **)(obj + 0x50) + 8) + 0x17c) +
+                  0xe) *
+              0.3f * idx +
+          1.0f;
+      if ((f64)lim <
+          NuAnimEndFrame(
+              *(void **)(*(char **)(*(char **)(obj + 0x50) + 0xc) + 0x17c)))
+        *p = lim;
       ((Unk00424090Flags *)(obj + 0x130c))->parity = idx;
     }
   }

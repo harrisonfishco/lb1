@@ -32,10 +32,10 @@ struct IndexEntryView {
 };
 extern i32 g_unk00967968;
 extern i32 g_unk0096796c;
-extern IndexEntryView *g_unk00ad1fc8;
+static IndexEntryView *g_unk00ad1fc8;
 extern i32 g_unk00ad1fcc;
 
-// STUB: LEGOBATMAN 0x0065e6e0
+// FUNCTION: LEGOBATMAN 0x0065e6e0
 void IndexEntriesInit(IndexEntryView *entries) {
   i32 n = 0;
   g_unk00967968 = -2;

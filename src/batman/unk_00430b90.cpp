@@ -193,6 +193,8 @@ void AddPartDebris(void *sys, i32 index, f32 *position);
 
 // STUB: LEGOBATMAN 0x00430ff0
 void FUN_00430ff0(List00430f60 *l, f32 dt) {
+  Vec00430ff0 v;
+  Mtx00430ff0 m;
   if (l) {
     Slot00430f60 *p = l->items;
     for (i32 i = 0; i < l->count; i++, p++) {
@@ -200,8 +202,6 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
         f32 t = dt + p->f40;
         p->f40 = t;
         if (t > 2.0f) {
-          Vec00430ff0 v;
-          Mtx00430ff0 m;
           p->flags &= 0xfe;
           v.x = -1.0f;
           v.y = g_unk0085241c;
@@ -265,7 +265,7 @@ void FUN_00431190(List00430f60 *l) {
           ang = 0x71c;
         } else if (p->f40 < 0.54f) {
           f32 x = p->f40 - 0.4f;
-          a = NuSinApprox((i32)(x / 0.14 * 16384.0)) * 0.25;
+          a = NuSinApprox((i32)(x / 0.14f * 16384.0)) * 0.25;
           ang = 0x71c;
         } else if (p->f40 < 0.64f) {
           f32 x = p->f40 - 0.54f;

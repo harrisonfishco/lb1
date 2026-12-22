@@ -132,7 +132,7 @@ void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour,
   NuQFntSetCoordinateSystem(3);
 }
 
-// STUB: LEGOBATMAN 0x0064c930
+// FUNCTION: LEGOBATMAN 0x0064c930
 void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
                   u32 colour, f32 animation, f32 animation_duration) {
   char text[16];
@@ -174,7 +174,6 @@ void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
     f64 half_wave = wave * 0.5;
     f32 large_scale = (f32)(((f64)scale + 0.5) - half_wave);
     f32 small_scale = (f32)(((f64)scale - 0.5) + half_wave);
-    f32 current_width;
     f64 half_full_width;
     f64 current_center;
     sprintf(text, "/%i", total);
@@ -188,23 +187,21 @@ void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
     NuQFntPrintW(g_unk00ad7444, encoded);
     sprintf(text, "%i", current);
     Text3DStringEncode(text, encoded);
-    current_width =
+    f32 current_width =
         ((f32 (*)(VUFNT *, u16 *))FUN_007105a0)(g_unk00ad7444, encoded);
     NuQFntSetScale(g_unk00ad7444, large_scale, large_scale);
     current_center = (f64)current_width * 0.5 - half_full_width;
-    f32 large_x =
-        (f32)(current_center -
-              ((f32 (*)(VUFNT *, u16 *))FUN_007105a0)(g_unk00ad7444, encoded) *
-                  0.5);
-    NuQFntMove(g_unk00ad7444, large_x,
+    full_width = (f32)(current_center - ((f32 (*)(VUFNT *, u16 *))FUN_007105a0)(
+                                            g_unk00ad7444, encoded) *
+                                            0.5);
+    NuQFntMove(g_unk00ad7444, full_width,
                (f32)(-NuQFntHeight(g_unk00ad7444) * 0.5), 0.0f);
     NuQFntPrintW(g_unk00ad7444, encoded);
     NuQFntSetScale(g_unk00ad7444, small_scale, small_scale);
-    f32 small_x =
-        (f32)(current_center -
-              ((f32 (*)(VUFNT *, u16 *))FUN_007105a0)(g_unk00ad7444, encoded) *
-                  0.5);
-    NuQFntMove(g_unk00ad7444, small_x,
+    full_width = (f32)(current_center - ((f32 (*)(VUFNT *, u16 *))FUN_007105a0)(
+                                            g_unk00ad7444, encoded) *
+                                            0.5);
+    NuQFntMove(g_unk00ad7444, full_width,
                (f32)(-NuQFntHeight(g_unk00ad7444) * 0.5), 0.0f);
     NuQFntPrintW(g_unk00ad7444, encoded);
   } else {

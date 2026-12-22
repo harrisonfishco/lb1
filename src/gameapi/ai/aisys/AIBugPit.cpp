@@ -1337,7 +1337,7 @@ arrived:
   packet->movement_destination = packet->fallback_destination;
 }
 
-// STUB: LEGOBATMAN 0x006adc10
+// FUNCTION: LEGOBATMAN 0x006adc10
 void FUN_006adc10(i32 index) {
   __int64 hdr;
   Unk6ad660Dst dst;
@@ -1361,22 +1361,12 @@ void FUN_006adc10(i32 index) {
   if (((Unk6adc10Obj *)g_ad4394[index])->f21c > 15) {
     ((Unk6adc10Obj *)g_ad4394[index])->f21c = 15;
   }
-  Unk6ad660Vec *p;
-  i32 last;
   if (steps == -1) {
-    p = &((Unk6adc10Obj *)g_ad4394[index])->v104;
-    p->x = dst.v14.x;
-    p->y = dst.v14.y;
-    last = dst.v14.z;
+    ((Unk6adc10Obj *)g_ad4394[index])->v104 = dst.v14;
   } else {
-    Unk6ad660Vec *src =
-        (Unk6ad660Vec *)&((AIPathInfoW *)dst.p0)->path->nodes[steps].position;
-    p = &((Unk6adc10Obj *)g_ad4394[index])->v104;
-    p->x = src->x;
-    p->y = src->y;
-    last = src->z;
+    ((Unk6adc10Obj *)g_ad4394[index])->v104 =
+        *(Unk6ad660Vec *)&((AIPathInfoW *)dst.p0)->path->nodes[steps].position;
   }
-  p->z = last;
   g_ad4394[index] = 0;
   NuThreadCriticalSectionEnd(g_ad4364);
 }
@@ -2776,6 +2766,12 @@ void AIBugPitGridBase::CellOf(int index, int *ix, int *iz) {
 
 struct __declspec(align(16)) BugPitFrP {
   f32 x, y, z, w;
+  void Set(f32 ix, f32 iy, f32 iz) {
+    x = ix;
+    y = iy;
+    z = iz;
+    w = 1.0f;
+  }
   BugPitFrP &operator=(const BugPitFrP &o) {
     x = o.x;
     y = o.y;
@@ -2850,29 +2846,12 @@ void BugPitView::BuildFrustum(BugPitCamData *cam, BugPitFrP *lo, BugPitFrP *hi,
   f64 s = NuSinApprox(d) * 1.5;
   f32 t = s / NuSinApprox(d + 0x4000);
   f32 x = t / cam->aspect;
-  f32 far_d;
-  if (cam->far_dist > 500.0) {
-    far_d = 500.0f;
-  } else {
-    far_d = cam->far_dist;
-  }
-  far_d = far_d / 1.5;
-  out->near_pts[0].x = -x;
-  out->near_pts[0].y = -t;
-  out->near_pts[0].z = 1.5f;
-  out->near_pts[0].w = 1.0f;
-  out->near_pts[1].x = -x;
-  out->near_pts[1].y = t;
-  out->near_pts[1].z = 1.5f;
-  out->near_pts[1].w = 1.0f;
-  out->near_pts[2].x = x;
-  out->near_pts[2].y = t;
-  out->near_pts[2].z = 1.5f;
-  out->near_pts[2].w = 1.0f;
-  out->near_pts[3].x = x;
-  out->near_pts[3].y = -t;
-  out->near_pts[3].z = 1.5f;
-  out->near_pts[3].w = 1.0f;
+  f32 fd = cam->far_dist > 500.0 ? 500.0f : cam->far_dist;
+  f32 far_d = fd / 1.5;
+  out->near_pts[0].Set(-x, -t, 1.5f);
+  out->near_pts[1].Set(-x, t, 1.5f);
+  out->near_pts[2].Set(x, t, 1.5f);
+  out->near_pts[3].Set(x, -t, 1.5f);
   out->far_pts[0] = out->near_pts[0] * far_d;
   out->far_pts[1] = out->near_pts[1] * far_d;
   out->far_pts[2] = out->near_pts[2] * far_d;
@@ -5846,11 +5825,14 @@ struct AIACTION {
 extern void (*ScriptProcessFirstTimeActionFn)(AISYS_s *, AIPACKET_s *,
                                               AISCRIPTPROCESS_s *);
 
-// STUB: LEGOBATMAN 0x006b9ae0
+static inline void BugPitVecClear(NUVEC *v) {
+  v->z = 0.0f;
+  v->y = 0.0f;
+  v->x = 0.0f;
+}
+// FUNCTION: LEGOBATMAN 0x006b9ae0
 void FUN_006b9ae0(AISYS *system_, APIOBJECT *object, AIPACKET *packet_,
                   AISCRIPTPROCESS_s *processor, f32 elapsed) {
-  AISYS_s *system = (AISYS_s *)system_;
-  AIPACKET_s *packet = (AIPACKET_s *)packet_;
   i32 index;
   AIREFSCRIPT *reference;
   AIREFSCRIPT **reference_p;
@@ -5869,24 +5851,24 @@ void FUN_006b9ae0(AISYS *system_, APIOBJECT *object, AIPACKET *packet_,
                  (char *)NuListGetHead(&processor->script->states));
   }
   processor->script_timer += elapsed;
-  for (index = 0, reference_p = processor->active_refs;
-       index < processor->active_ref_count; index++, reference_p++) {
-    reference = *reference_p;
+  for (index = 0; index < processor->active_ref_count; index++) {
+    reference = processor->active_refs[index];
     if (NuListGetHead(&reference->conditions) != NULL &&
-        FUN_006b3ba0(1, system, &reference->conditions, packet, processor) ==
-            NULL) {
+        FUN_006b3ba0(1, (AISYS_s *)system_, &reference->conditions,
+                     (AIPACKET_s *)packet_, processor) == NULL) {
       processor->active_ref_count = index;
       if (index != 0) {
-        AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0,
+        AIScriptProcessorInit((AISYS_s *)system_, (AIPACKET_s *)packet_,
+                              processor, NULL, NULL, NULL, 0,
                               processor->active_refs[index - 1]->script,
                               reference->return_state);
       } else {
         creature = packet_->creature_index == 0xff
                        ? NULL
                        : &system_->creatures[packet_->creature_index];
-        AIScriptProcessorInit(system, packet, processor, creature, NULL, NULL,
-                              0, processor->base_script,
-                              reference->return_state);
+        AIScriptProcessorInit((AISYS_s *)system_, (AIPACKET_s *)packet_,
+                              processor, creature, NULL, NULL, 0,
+                              processor->base_script, reference->return_state);
       }
       break;
     }
@@ -5897,14 +5879,16 @@ void FUN_006b9ae0(AISYS *system_, APIOBJECT *object, AIPACKET *packet_,
     reference = processor->active_refs[index];
     processor->active_ref_count = index;
     if (index != 0) {
-      AIScriptProcessorInit(system, packet, processor, NULL, NULL, NULL, 0,
+      AIScriptProcessorInit((AISYS_s *)system_, (AIPACKET_s *)packet_,
+                            processor, NULL, NULL, NULL, 0,
                             processor->active_refs[index - 1]->script,
                             reference->return_state);
     } else {
       creature = packet_->creature_index == 0xff
                      ? NULL
                      : &system_->creatures[packet_->creature_index];
-      AIScriptProcessorInit(system, packet, processor, creature, NULL, NULL, 0,
+      AIScriptProcessorInit((AISYS_s *)system_, (AIPACKET_s *)packet_,
+                            processor, creature, NULL, NULL, 0,
                             processor->base_script, reference->return_state);
     }
   }
@@ -5929,25 +5913,25 @@ void FUN_006b9ae0(AISYS *system_, APIOBJECT *object, AIPACKET *packet_,
           processor->action_data_5 = 0.0f;
           processor->action_data_7 = 0;
           processor->action_timer = 0.0f;
+          BugPitVecClear(&processor->action_pos);
           memset(&processor->path_info, 0, sizeof(processor->path_info));
-          processor->action_pos.z = 0.0f;
-          processor->action_pos.y = 0.0f;
-          processor->action_pos.x = 0.0f;
           if (packet_ != NULL) {
             *((u8 *)packet_ + 0x13f) = 0;
             packet_->goal_path_node = NULL;
             packet_->movement_instruction_parameter = 0.0f;
             packet_->movement_look_target = NULL;
             if (ScriptProcessFirstTimeActionFn != NULL) {
-              ScriptProcessFirstTimeActionFn(system, packet, processor);
+              ScriptProcessFirstTimeActionFn((AISYS_s *)system_,
+                                             (AIPACKET_s *)packet_, processor);
             }
           }
           processor->is_first_time_action = 0;
           first_time = 1;
         }
-        if (action->definition->eval_fn(system, processor, packet,
-                                        action->params, action->param_count,
-                                        first_time, elapsed) == 0) {
+        if (action->definition->eval_fn((AISYS_s *)system_, processor,
+                                        (AIPACKET_s *)packet_, action->params,
+                                        action->param_count, first_time,
+                                        elapsed) == 0) {
           break;
         }
       } else {
@@ -5961,7 +5945,7 @@ void FUN_006b9ae0(AISYS *system_, APIOBJECT *object, AIPACKET *packet_,
       }
     }
   }
-  if (FUN_006b9940(processor, system, packet) != 0) {
+  if (FUN_006b9940(processor, (AISYS_s *)system_, (AIPACKET_s *)packet_) != 0) {
     return;
   }
   old_interrupt_timer = processor->interrupt_timer;
@@ -5977,8 +5961,9 @@ void FUN_006b9ae0(AISYS *system_, APIOBJECT *object, AIPACKET *packet_,
     return;
   }
   if (processor->state != NULL) {
-    transition = FUN_006b3ba0(0, system, &processor->state->conditions, packet,
-                              processor);
+    transition =
+        FUN_006b3ba0(0, (AISYS_s *)system_, &processor->state->conditions,
+                     (AIPACKET_s *)packet_, processor);
     if (transition != NULL) {
       processor->unknown_flag_4 = transition->flags >> 1;
       FUN_006b9720((BugPitScriptOwner *)processor,

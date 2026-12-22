@@ -907,8 +907,7 @@ extern CutCharData *CDataList;
 extern CutPlayerObj *Player[8];
 
 // STUB: LEGOBATMAN 0x0061a460
-void *FUN_0061a460(char *name_in, i32 flag, i32 *out) {
-  char *name = name_in;
+void *FUN_0061a460(char *name, i32 flag, i32 *out) {
   CutWorld2 *world = (CutWorld2 *)CS_worldinfo;
   i32 i;
   if (out != NULL) {
@@ -947,7 +946,6 @@ void *FUN_0061a460(char *name_in, i32 flag, i32 *out) {
         }
       }
     }
-    return NULL;
   } else {
     i32 p = (i32)Player;
     do {
@@ -958,8 +956,8 @@ void *FUN_0061a460(char *name_in, i32 flag, i32 *out) {
       }
       p += 4;
     } while (p < (i32)&Player[8]);
-    return NULL;
   }
+  return NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x0061a680

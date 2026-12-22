@@ -551,7 +551,7 @@ static i32 FUN_005b7840(GIZOBSTACLE *obstacle, nuvec_s *position) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x005b7900
+// FUNCTION: LEGOBATMAN 0x005b7900
 static i32 FUN_005b7900(GIZOBSTACLE *obstacle, char *object) {
   if ((i8)obstacle->bc6 >= 0) {
     if ((*(u8 *)(object + 0x24d) == 0 &&
@@ -571,11 +571,12 @@ check:
     return 0;
   i16 id = *(i16 *)(object + 0x24a);
   if (id >= 0 && obstacle->parts != NULL && (obstacle->flags & 0x8000)) {
-    for (char *node = (char *)obstacle->parts->object_data; node != NULL;
-         node = *(char **)node) {
+    char *node = (char *)obstacle->parts->object_data;
+    while (node != NULL) {
       u8 *data = *(u8 **)(node + 0x24);
       if (*(u16 *)(data + 2) == (u16)id)
-        return (*data & 4) ? -1 : 1;
+        return (**(u8 **)(node + 0x24) & 4) ? -1 : 1;
+      node = *(char **)node;
     }
   }
   return 0;

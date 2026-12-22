@@ -2236,10 +2236,10 @@ void Bolt_Shoot(BoltObj_s *object, i32 type_id, i32 fire_flags) {
   i32 sound_count;
   BoltTypeKw_s *type;
   bolt_count = 0;
+  sound_count = 0;
   used_locator = 0;
   used_locators = 0;
   type = BoltType_FindByID(type_id, WORLD);
-  sound_count = 0;
   unsigned __int64 flags = type->flags;
   f32 speed = type->speed;
   f32 duration = type->duration;

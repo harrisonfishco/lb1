@@ -561,23 +561,18 @@ void WMGrid::FUN_0051a1e0(const f32 *pos, i32 count, f32 alpha) {
 
 // STUB: LEGOBATMAN 0x0051ab80
 void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
-  volatile u8 al = (u8)(alpha * g_unk00851438);
+  u8 al = (u8)(alpha * g_unk00851438);
   i32 sel = (a != 0 || b != 0);
   VuVec p = pos;
   WMSquareMtl *mtl = sel ? mtl9d8 : mtl9d4;
   if (mtl != 0) {
+    u8 c = 0xff;
+    u8 g = 0xff;
     u8 bb = 0xff;
-    volatile u8 d = bb;
-    u8 g;
-    i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-    u8 c;
-    if (!dyn) {
+    if (!DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl)) {
       bb = (u8)(mtl->r * 255.0);
       g = (u8)(mtl->g * 255.0);
       c = (u8)(mtl->b * 255.0);
-    } else {
-      c = d;
-      g = c;
     }
     u32 color = (((al << 8) | c) << 8 | g) << 8 | bb;
     RenderSquare(p, g_unk00945f28, &color, mtl, depth);

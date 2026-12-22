@@ -334,9 +334,7 @@ i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 void Unk_005b2480(WORLDINFO_s *world, nuvec_s *pos, i32 rx, i32 rz, f32 scale,
                   f32 alpha, i32 a, i32 b);
 
-// STUB: LEGOBATMAN 0x005ba620
-// code matches; frame layout differs (orig 0x14c: frames[] at 0x2c apart from
-// the f74 temp; ours 0x148 shares them)
+// FUNCTION: LEGOBATMAN 0x005ba620
 void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
   static i32 anim_ids[2] = {g_unk009631f4, g_unk009631f8};
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -347,6 +345,7 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
   numtx_s mtx_b;
   numtx_s mtx_c;
   numtx_s mtx_d;
+  nuvec_s pos;
   i32 i;
 
   if (!world->lev_objs[anim_ids[0]].active)
@@ -405,7 +404,7 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
                 lever->f74 = 0.0f;
               } else {
                 f32 wave = NuFabs(NuSinApprox(
-                    0x4000 - (i32)(lever->f74 / 0.15f * -32768.0f)));
+                    0x4000 - (i32)(-32768.0f * (lever->f74 / 0.15f))));
                 frame = (1.0f - wave) * 1.5f + 1.0f;
               }
             } else if (qrand() < 0x800) {
@@ -464,7 +463,6 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
       NuSpecialDrawAt(&world->lev_objs[status].special, &mtx_d);
 
     if (lever->fac > 0.0f) {
-      nuvec_s pos;
       Lever_GetAbsTargetPos(lever, &pos);
       Unk_005b2480(world, &pos, lever->s90, lever->s92, lever->fac, 1.0f, -1,
                    -1);

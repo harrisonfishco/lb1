@@ -277,7 +277,7 @@ void NuMtlUpdate(Unk649e40Mtl *mtl);
 i32 FUN_006e6060(void *a, u32 *cursor, i32 c);
 static Unk649e40Mtl *g_unk00ad11d4;
 
-// STUB: LEGOBATMAN 0x00649e40
+// FUNCTION: LEGOBATMAN 0x00649e40
 void FUN_00649e40(void *a, u32 *cursor, i32 *c) {
   g_unk00ad11d4 = 0;
   if (a != 0) {
@@ -287,13 +287,11 @@ void FUN_00649e40(void *a, u32 *cursor, i32 *c) {
       g_unk00ad11d4 = 0;
       return;
     }
-    Unk649e40Mtl *m = NuMtlCreate3D(1);
-    m->f70 = 1.0f;
-    u32 v = m->attrib;
-    v = (v & 0xfffe20d0) | 0x22010;
-    m->attrib = v;
-    m->tex_id = (u16)tex;
-    NuMtlUpdate(g_unk00ad11d4 = m);
+    g_unk00ad11d4 = NuMtlCreate3D(1);
+    g_unk00ad11d4->f70 = 1.0f;
+    g_unk00ad11d4->attrib = (g_unk00ad11d4->attrib & 0xfffe20d0) | 0x22010;
+    g_unk00ad11d4->tex_id = (u16)tex;
+    NuMtlUpdate(g_unk00ad11d4);
   }
 }
 

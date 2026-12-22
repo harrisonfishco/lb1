@@ -561,7 +561,7 @@ i32 FUN_0065e6a0(char *p, i32 i);
 i16 *FUN_0065e6c0(char *p, i32 i);
 extern i32 g_unk00ad1fd0;
 
-// STUB: LEGOBATMAN 0x00666610
+// FUNCTION: LEGOBATMAN 0x00666610
 void FUN_00666610(char *p) {
   if (p != 0) {
     char *s = *(char **)(p + 0x4818);
@@ -583,7 +583,8 @@ void FUN_00666610(char *p) {
               d[0] = b[0] - a[0];
               d[1] = b[1] - a[1];
               d[2] = b[2] - a[2];
-              *acc++ = NuSqrtSafe(d[1] * d[1] + d[0] * d[0] + d[2] * d[2]);
+              f64 dx = d[0];
+              *acc++ = NuSqrtSafe(dx * dx + d[1] * d[1] + d[2] * d[2]);
             }
           }
         }
@@ -1296,13 +1297,14 @@ static void FlockBounce_00667ba0(f32 *vec, f32 *vel, f32 *pos, f32 *s, f32 f) {
 static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
                                  sGizFlockSys *sys);
 
-// STUB: LEGOBATMAN 0x006691c0
+// FUNCTION: LEGOBATMAN 0x006691c0
 static void FUN_006691c0(f32 *q, f32 *p, f32 a, f32 b) {
   f32 d[3];
   a = a + b;
   d[0] = p[0] - q[0];
   d[2] = p[2] - q[2];
-  f32 len2 = d[2] * d[2] + d[0] * d[0];
+  f64 x = d[0];
+  f32 len2 = x * x + d[2] * d[2];
   if (len2 > FlockSq(a)) {
     a = a / NuSqrtSafe(len2);
     d[0] = d[0] * a;
@@ -1633,9 +1635,12 @@ struct Blk8 {
   i32 d;    // 0x1c
 };
 
-extern i16 g_unk00961adc; // GLOBAL: LEGOBATMAN 0x00961adc
-extern i16 g_unk00961a54; // GLOBAL: LEGOBATMAN 0x00961a54
-extern "C" f32 FRAMETIME; // GLOBAL: LEGOBATMAN 0x00a95fe0
+// GLOBAL: LEGOBATMAN 0x00961adc
+extern i16 g_unk00961adc;
+// GLOBAL: LEGOBATMAN 0x00961a54
+extern i16 g_unk00961a54;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern "C" f32 FRAMETIME;
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
 void UpdateMiniAnimPacket(CHARACTER_MODEL_LAYERS *model,
@@ -1667,8 +1672,10 @@ struct FlockPlayerView {
   u32 pad68[(0x1fc - 0x68) / 4];
   u32 flags; // 0x1fc
 };
-extern FlockPlayerView *g_unk00ab3960; // GLOBAL: LEGOBATMAN 0x00ab3960
-extern FlockPlayerView *g_unk00ab3964; // GLOBAL: LEGOBATMAN 0x00ab3964
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern FlockPlayerView *g_unk00ab3960;
+// GLOBAL: LEGOBATMAN 0x00ab3964
+extern FlockPlayerView *g_unk00ab3964;
 
 struct FlockCreatureView {
   nuvec_s pos; // 0x00
@@ -1705,7 +1712,7 @@ struct FlockDrawView {
 
 // Animates one flock's creature models (char special) or draws its creature
 // specials (extra special); the flock arrives in esi.
-// STUB: LEGOBATMAN 0x0066ad60
+// FUNCTION: LEGOBATMAN 0x0066ad60
 static void FUN_0066ad60(FlockDrawView *f) {
   Blk8 blks[5];
   ANIMPACKET_s full;
@@ -1713,7 +1720,6 @@ static void FUN_0066ad60(FlockDrawView *f) {
   nuvec_s d;
   FlockPlayerView *p1;
   FlockPlayerView *p2;
-  Blk8 *blk;
   MINIANIMPACKET_s *pk;
   FlockCreatureView *c;
   FlockCharModel *model;
@@ -1791,8 +1797,8 @@ static void FUN_0066ad60(FlockDrawView *f) {
                          pk, FRAMETIME * 30.0, 1.0f, FRAMETIME);
     AnimPacket_MiniToFull(pk, &full);
     for (i = 0; i < f->count; i++) {
-      c = f->creatures + i;
-      if ((c->flags & 1) && !(c->flags & 2)) {
+      if ((f->creatures[i].flags & 1) && !(f->creatures[i].flags & 2)) {
+        c = &f->creatures[i];
         NuMtxSetRotationY(&mtx, 0x8000 - (i32)(c->angle * -10430.3779296875));
         mtx.m30 = c->pos.x;
         mtx.m31 = c->pos.y;
@@ -1830,7 +1836,7 @@ static void FUN_0066ad60(FlockDrawView *f) {
     per = (i32)f->count / 5;
     b = 0;
     SetRndrBlock(&blks[0], 1);
-    for (i = 0, blk = &blks[0]; i < f->count; i++) {
+    for (i = 0; i < f->count; i++) {
       if ((c->flags & 1) && !(c->flags & 2)) {
         NuMtxSetRotationY(&mtx, 0x8000 - (i32)(c->angle * -10430.3779296875));
         mtx.m30 = c->pos.x;
@@ -1860,11 +1866,10 @@ static void FUN_0066ad60(FlockDrawView *f) {
           }
         }
         if (--per == 0) {
-          blk++;
           per = (i32)f->count / 5;
           b++;
           if (b < 5)
-            SetRndrBlock(blk, 1);
+            SetRndrBlock(&blks[b], 1);
         }
       }
       c++;
@@ -1891,8 +1896,7 @@ void FUN_0066b780(void *unused, u8 *sys) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0066b7f0
-// Register allocation: remaining/flocks swap ebx and esi.
+// FUNCTION: LEGOBATMAN 0x0066b7f0
 static i32 GizFlock_AssignCreatures(WORLDINFO_s *world) {
   sGizFlockSys *sys;
   GIZFLOCKCREATURE *creature;
@@ -1908,11 +1912,13 @@ static i32 GizFlock_AssignCreatures(WORLDINFO_s *world) {
       sys->flocks[i].creatures = NULL;
       sys->flocks[i].creature_count = 0;
     } else {
-      sys->flocks[i].creatures = creature;
+      GIZFLOCK *flocks = sys->flocks;
+
+      flocks[i].creatures = creature;
       if (sys->flocks[i].creature_count > remaining)
         sys->flocks[i].creature_count = remaining;
-      remaining -= sys->flocks[i].creature_count;
       creature += sys->flocks[i].creature_count;
+      remaining -= sys->flocks[i].creature_count;
     }
   }
   return 1;

@@ -109,17 +109,14 @@ void FUN_00636f40(f32 *pos, f32 r) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00637020
+// FUNCTION: LEGOBATMAN 0x00637020
 void FUN_00637020(f32 *pos, f32 r, i32 extra) {
   if (pos != 0 && g_unk00acde94 < 32) {
-    i32 i = g_unk00acde94;
-    *(NUVEC *)&g_unk00acdb90[i].x = *(NUVEC *)pos;
-    g_unk00acdb90[i].r = r;
-    f32 r2 = r * r;
-    i32 ex = extra;
-    g_unk00acde94 = i + 1;
-    g_unk00acdb90[i].r2 = r2;
-    g_unk00acdb90[i].extra = ex;
+    *(NUVEC *)&g_unk00acdb90[g_unk00acde94].x = *(NUVEC *)pos;
+    g_unk00acdb90[g_unk00acde94].r = r;
+    g_unk00acdb90[g_unk00acde94].r2 = r * r;
+    g_unk00acdb90[g_unk00acde94].extra = extra;
+    g_unk00acde94++;
   }
 }
 
@@ -170,16 +167,17 @@ extern u32 g_unk009623cc[][7];
 extern i32 g_unk00960e34;
 void Unk_005d52f0(i32 id);
 
-// STUB: LEGOBATMAN 0x006370f0
+// FUNCTION: LEGOBATMAN 0x006370f0
 i32 Unk_006370f0(f32 *pos, Unk00637080Obj *o) {
   i32 n = g_unk00acde90;
   if (n != 0) {
     i32 i;
-    for (i = 0; i < n; i++) {
-      f32 dx = pos[0] - *(f32 *)&g_unk00acda50[i].x;
-      f32 dz = pos[2] - *(f32 *)&g_unk00acda50[i].z;
+    Unk006370f0Ent *e = g_unk00acda50;
+    for (i = 0; i < n; i++, e++) {
+      f32 dx = pos[0] - *(f32 *)&e->x;
+      f32 dz = pos[2] - *(f32 *)&e->z;
       f32 d = dx * dx + dz * dz;
-      if (d < g_unk00acda50[i].r2) {
+      if (d < e->r2) {
         if (o != 0 && Unk_00637080(o)) {
           if (*(i8 *)((char *)o + 0x251) >= 0 &&
               *(i8 *)((char *)o + 0x251) < 0x20 &&
@@ -267,13 +265,13 @@ void FUN_00637200(Unk637200Obj *o) {
   if (near == 0) {
     i32 n = g_unk00acde94;
     i32 i;
-    for (i = 0; i < n; i++) {
-      if ((g_unk00acdb90[i].extra & o->mid->info->mask) != 0) {
-        f32 dx = o->x80 - *(f32 *)&g_unk00acdb90[i].x;
-        f32 dz = o->z88 - *(f32 *)&g_unk00acdb90[i].z;
+    Unk00637020Entry *e = g_unk00acdb90;
+    for (i = 0; i < n; i++, e++) {
+      if ((e->extra & o->mid->info->mask) != 0) {
+        f32 dx = o->x80 - *(f32 *)&e->x;
+        f32 dz = o->z88 - *(f32 *)&e->z;
         f32 d = dx * dx + dz * dz;
-        if (d < g_unk00acdb90[i].r2 &&
-            *(f32 *)&g_unk00acdb90[i].y - o->f194 < (f64)0.1f) {
+        if (d < e->r2 && *(f32 *)&e->y - o->f194 < (f64)0.1f) {
           near = 1;
           break;
         }

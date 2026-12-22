@@ -665,7 +665,7 @@ void SlowWeaponIn(GameObject_s *object);
 void FastWeaponIn(GameObject_s *obj, i32 force_sound);
 void NuMtxSetIdentity(numtx_s *m);
 
-// STUB: LEGOBATMAN 0x0042ffd0
+// FUNCTION: LEGOBATMAN 0x0042ffd0
 void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
   ShockObj *obj = (ShockObj *)go;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
@@ -818,9 +818,10 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
       if ((cand->f1410 & 0x4000000) != 0 || cand == obj) {
         continue;
       }
-      if (FUN_0042f410((Unk0042f410Obj *)cand) == 0 &&
+      i32 can = FUN_0042f410((Unk0042f410Obj *)cand);
+      if (can == 0 &&
           ((obj->flags1fc & 0x80) == 0 || (cand->flags1fc & 1) == 0 ||
-           (cand->flags1fc & 0x1000) == 0 || cand->dead != 0 ||
+           (cand->flags1fc & 0x1000) == 0 || cand->dead != can ||
            cand->state == 0x17)) {
         continue;
       }

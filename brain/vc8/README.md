@@ -12,6 +12,7 @@ deeper than these cards, so read them first; each card links its matching
 note. Keep the cards for what's specific to LEGO Batman or not covered
 there, and offer saga-pc what's new to them.
 
+- [`near-miss.md`](near-miss.md): What closed functions that were a few instructions off, by what the diff shows.
 - [`x87.md`](x87.md): x87 code generation, float literals, float compares and conversions, and operand order.
 - [`branches-and-returns.md`](branches-and-returns.md): How if/else, ternaries, early returns and boolean expressions decide block layout, epilogue sharing and tail merging.
 - [`locals-and-frame.md`](locals-and-frame.md): Stack frame size, local ordering, dead parameter slots, and how local declarations change stores and addressing.

@@ -34,9 +34,7 @@ static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0059d900
-// close: ecx/eax picks for the *buffer stores, NuStrLen result move, and the
-// character compare/widening before NuPadUtf8Encode.
+// FUNCTION: LEGOBATMAN 0x0059d900
 void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
                               char **table, i32 count) {
   unsigned char *out = *buffer;
@@ -56,8 +54,10 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
           if (length > 0) {
             table[index] = (char *)out;
             do {
-              out = NuPadUtf8Encode(out, *word++);
-            } while (--length > 0);
+              out = NuPadUtf8Encode(out, *word);
+              word++;
+              length--;
+            } while (length > 0);
             *out++ = '\0';
           }
         }
@@ -89,10 +89,10 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
             if (length > 0) {
               table[index] = (char *)out;
               do {
-                unsigned short c = *word;
-                if (c < 0x80) {
-                  *out++ = (u8)c;
+                if (*word < 0x80) {
+                  *out++ = *word;
                 } else {
+                  unsigned short c = *word;
                   out = NuPadUtf8Encode(out, c);
                 }
                 ++word;

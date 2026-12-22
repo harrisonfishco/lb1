@@ -1334,7 +1334,7 @@ i32 CreateScaledEffect(i32 effect_index, f32 requested_scale) {
 
 void DebrisReColour(i32 index, i32 r, i32 g, i32 b);
 
-// STUB: LEGOBATMAN 0x0057c640
+// FUNCTION: LEGOBATMAN 0x0057c640
 i32 FUN_0057c640(i32 effect_index, i32 r, i32 g, i32 b) {
   i32 result;
   i32 i;
@@ -1373,8 +1373,11 @@ i32 FUN_0057c640(i32 effect_index, i32 r, i32 g, i32 b) {
       debtab[i]->particle_keys[7] = -1;
       DebrisReColour(i, r, g, b);
       copy = debtab[i];
-      copy->last_render_time =
-          copy->time_group == 4 ? panelglobaltime : globaltime;
+      if (copy->time_group == 4) {
+        copy->last_render_time = panelglobaltime;
+      } else {
+        copy->last_render_time = globaltime;
+      }
       debtab[i]->base_effect_index = effect_index;
       if (strlen(debtab[effect_index]->name) <= 12) {
         sprintf(debtab[i]->name, "%s%03d", debtab[effect_index]->name, i);
@@ -1389,7 +1392,7 @@ i32 FUN_0057c640(i32 effect_index, i32 r, i32 g, i32 b) {
   }
   if (result == 0) {
     Unk_00557d00(debtab[effect_index]->name);
-    return effect_index;
+    result = effect_index;
   }
   return result;
 }
@@ -2581,12 +2584,28 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index);
 
+// Slot order from the PC vtable at 0x0085d75c (src/batman/worldmap_unk.cpp).
 class InteractiveDisplay {
 public:
-  void InitializeLevel(WORLDINFO_s *world);
-  void InitializePerm(char *name, variptr_u *buffer, variptr_u *buffer_end);
+  virtual void InitializePerm(char *name, variptr_u *buffer,
+                              variptr_u *buffer_end); // 0
+  virtual void InitializeLevel(WORLDINFO_s *world);   // 1
+  virtual void ActivateLevel(WORLDINFO_s *world);     // 2
+  virtual void DumpLevel(WORLDINFO_s *world);         // 3
+  virtual i32 GetDoesLevelLoadRender() const;         // 4
+  virtual const char *GetClassNameA() const;          // 5
+  virtual i32 GetUsesStrobePattern() const;           // 6
+  virtual i32 GetUsesWhiteNoise() const;              // 7
+  virtual i32 GetUsesInterlacePattern() const;        // 8
+  virtual i32 GetUsesOverlayTexture() const;          // 9
+  virtual void Update(f32 dt);                        // 10
+  virtual void Render();                              // 11
+  virtual i32 ShouldUpdate() const;                   // 12
+  virtual i32 IsVisible() const;                      // 13
+  virtual i32 RenderWhenPaused() const;               // 14
+  virtual i32 IsCameraTarget() const;                 // 15
+  virtual i32 IsInteractiveMode() const;              // 16
 
-  void **vtable;
   u8 pad4[0x10 - 4];
   char level_name[0x224 - 0x10]; // 0x10
   u8 pad224[0x340 - 0x224];
@@ -2611,6 +2630,13 @@ public:
 
 class WorldMapBase : public InteractiveDisplay {
 public:
+  virtual f32 Slot17();                     // 17
+  virtual void InitializeItems(char *name); // 18
+  virtual void Slot19();
+  virtual void Slot20();
+  virtual void Slot21();
+  // 22: name of the i-th pointer special
+  virtual char *GetPointerSpecialName(WORLDINFO_s *world, int pointer) const;
   void InitializeLevel(WORLDINFO_s *world);
   void InitializePerm(char *name, variptr_u *buffer, variptr_u *buffer_end);
 
@@ -2631,8 +2657,6 @@ extern DynamicMaterialManager g_dynamicMaterialManager;
 extern i32 g_unk009c5a00;
 // GLOBAL: LEGOBATMAN 0x00968c74
 extern f32 g_unk00968c74;
-
-typedef void(__thiscall *WorldMapPermFn)(WorldMapBase *, char *);
 
 struct PUZZLE_s {
   u8 pad0[8];
@@ -3363,20 +3387,18 @@ i32 FUN_00678170(Unk678170Obj *o) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00679ca0
-// close: only the scheduling of the leading int/float member stores and the
-// name load differs (3 store orders tried)
+// FUNCTION: LEGOBATMAN 0x00679ca0
 void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
                                   variptr_u *buffer_end) {
   f8c0 = 1.0f;
   f8bc = 1.0f;
-  f934 = 0.5f;
   f8f4 = 2.0f;
+  f934 = 0.5f;
   f930 = 0.5f;
   f938 = 0.0f;
   i348 = 0;
   i8b0 = 0;
-  ((WorldMapPermFn)vtable[18])(this, name);
+  InitializeItems(name);
   InteractiveDisplay::InitializePerm(name, buffer, buffer_end);
   material = g_dynamicMaterialManager.GetMaterial(NULL, NULL, 2);
   f34c = 0.005f;
@@ -3388,10 +3410,6 @@ void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
   memset(pointer_mtls, 0, sizeof(pointer_mtls) + sizeof(p968));
   i340 = 1;
 }
-
-// vtable slot 22: name of the i-th pointer special
-typedef char *(__thiscall *WorldMapSpecialNameFn)(WorldMapBase *, WORLDINFO_s *,
-                                                  i32);
 
 // FUNCTION: LEGOBATMAN 0x00678ef0
 void WorldMapBase::InitializeLevel(WORLDINFO_s *world) {
@@ -3406,8 +3424,8 @@ void WorldMapBase::InitializeLevel(WORLDINFO_s *world) {
         "stuff/interactivedisplay/worldmap/map_pointers/map_pointers.gsc");
     NuMtlSetCurrentRenderPlane(plane);
     for (i32 i = 0; i < 3; i++) {
-      NuSpecialFind(pointer_scene, &special,
-                    ((WorldMapSpecialNameFn)vtable[22])(this, world, i), 0);
+      NuSpecialFind(pointer_scene, &special, GetPointerSpecialName(world, i),
+                    0);
       if (NuSpecialExistsFn(&special))
         pointer_mtls[i] = NuSpecialGetMtl(&special, 0);
     }

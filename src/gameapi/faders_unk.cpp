@@ -106,7 +106,7 @@ f32 NuSpecialGetAnimPos(nuhspecial_s *sp);
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
-// STUB: LEGOBATMAN 0x006559e0
+// FUNCTION: LEGOBATMAN 0x006559e0
 void DrawFaders(WORLDINFO_s *world) {
   FADER_s *fader = world->faders;
   i32 i;
@@ -114,9 +114,12 @@ void DrawFaders(WORLDINFO_s *world) {
     return;
   }
   for (i = 0; i < world->fader_count; ++i, ++fader) {
-    numtx_s matrix = *(NuSpecialExistsFn(&fader->draw_at) != 0
-                           ? NuSpecialGetDrawMtx(&fader->draw_at)
-                           : NuSpecialGetDrawMtx(&fader->special));
+    numtx_s matrix;
+    if (NuSpecialExistsFn(&fader->draw_at) != 0) {
+      matrix = *NuSpecialGetDrawMtx(&fader->draw_at);
+    } else {
+      matrix = *NuSpecialGetDrawMtx(&fader->special);
+    }
     f32 alpha;
     if (NuSpecialExistsFn(&fader->while_animating) != 0) {
       alpha = 1.0f - NuSpecialGetAnimPos(&fader->while_animating);

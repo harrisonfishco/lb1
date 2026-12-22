@@ -71,8 +71,8 @@ struct Unk5d7ee0Node;
 // GLOBAL: LEGOBATMAN 0x00ac6f64
 static Unk5d7ee0Node *g_unk00ac6f64 = 0;
 static Unk5d83f0B *g_unk00ac6f50;
-extern int g_unk00ac6f58;
-extern Unk5d83f0B *g_unk00ac6f5c;
+static int g_unk00ac6f58;
+static Unk5d83f0B *g_unk00ac6f5c;
 
 struct Unk5d7ee0Child {
   Unk5d7ee0Child *next;
@@ -372,7 +372,7 @@ void FUN_005d7fe0(void) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005d83f0
+// FUNCTION: LEGOBATMAN 0x005d83f0
 void FUN_005d83f0(void) {
   Unk5d83f0B *b;
   Unk5d83f0A *a = g_unk00ac6f68;
@@ -392,7 +392,7 @@ void FUN_005d83f0(void) {
     b[i].next = &b[i + 1];
     b[i].prev = &b[i - 1];
   }
-  b[127].next = 0;
+  b[i - 1].next = 0;
   b->prev = 0;
   g_unk00ac6f58 = 0;
   g_unk00ac6f5c = b;

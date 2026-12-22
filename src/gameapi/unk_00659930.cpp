@@ -493,7 +493,7 @@ void *GizObstacle_FindNearest(void *sys, nuvec_s *position, void *obj,
 i32 FUN_005cfd10(char *obj);
 void *AddGameMsg(Unk65a100Msg *message);
 
-// STUB: LEGOBATMAN 0x0065a100
+// FUNCTION: LEGOBATMAN 0x0065a100
 i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
   if (g_unk009604b8 == -1) {
     return 0;
@@ -504,101 +504,97 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
   Unk65a100Entry *e = &g_unk65a100_entries[obj->b24c];
   if (g_unk009604bc != -1 && obj->b9db == g_unk009604bc) {
     e->timer = 0.0f;
-    return 0;
-  }
-  if (obj->b9db == g_unk009604b8) {
+  } else if (obj->b9db == g_unk009604b8) {
     obj->f98c = obj->f98c + FRAMETIME;
     if (obj->f998 <= obj->f98c) {
       obj->b9db = (i8)0xff;
     }
-    return 0;
-  }
-  if ((obj->f1fc & 0x80) == 0 || (obj->f54->f24->flags13c & 0x800000) == 0 ||
-      FUN_005cfd10((char *)obj) == 0 || (CInfo[obj->b9db].flags & 0x2000)) {
+  } else if ((obj->f1fc & 0x80) == 0 ||
+             (obj->f54->f24->flags13c & 0x800000) == 0 ||
+             FUN_005cfd10((char *)obj) == 0 ||
+             (CInfo[obj->b9db].flags & 0x2000)) {
     e->timer = 0.0f;
-    return 0;
-  }
-  if (e->timer > 0.0f) {
-    e->timer = e->timer - FRAMETIME;
-  }
-  if (obj->b24d != 0 && e->timer > 0.0f && (input->f8 & g_unk0095f730)) {
-    obj->b9db = (i8)g_unk009604b8;
-    obj->f98c = 0.0f;
-    obj->f998 = 1.0f;
-    obj->f9d0 = g_unk009618ac;
-    obj->f5a = e->angle + 0x8000;
-    return 1;
-  }
-  i32 both = Players_BothActive();
-  if (obj->b24d != 0 && (!both || (i32)(g_unk00a9602c & 1) == (i32)obj->b24c)) {
-    nuvec_s a;
-    nuvec_s b;
-    a.x = obj->f5c;
-    a.y = obj->f1524 * obj->fa8 + obj->f60 + (obj->f188 - obj->f17c) * 0.5;
-    a.z = obj->f64;
-    b.x = NuSinApprox(obj->f5a) * (f64)0.3f;
-    b.y = 0.0f;
-    b.z = NuSinApprox(obj->f5a + 0x4000) * (f64)0.3f;
-    if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, 0, 0x1f)) {
-      i32 type = NewRayCastGetImpactTerrainType();
-      if (type == 0x1e || type == 0x1f) {
-        void *prev = e->timer > 0.0f ? e->obstacle : 0;
-        f32 dist;
-        NuVecAdd(&e->pos, &a, &b);
-        if (!GizSpinner_Find(g_unk00960894, &e->pos, 1)) {
-          Unk65a100Obstacle *ob = (Unk65a100Obstacle *)GizObstacle_FindNearest(
-              ((Unk65a100World *)g_unk00960894)->obstacles, &e->pos, obj, &dist,
-              7);
-          e->obstacle = ob;
-          if (ob && (ob->f94 & g_unk00ab06d4) &&
-              FUN_00659cc0(obj, (Unk00659cc0Data *)ob, 0) && dist < 5.0625f) {
-            e->timer = 0.4f;
-            if (e->obstacle == prev) {
-              e->timer = 0.3f;
-            }
-            e->plat_id = TerrainPlatId();
-            if (e->plat_id != -1) {
-              NewRayCastGetImpactNormal(&e->normal);
-              e->angle = NuAtan2D(e->normal.x, e->normal.z);
+  } else {
+    if (e->timer > 0.0f) {
+      e->timer = e->timer - FRAMETIME;
+    }
+    if (obj->b24d != 0 && e->timer > 0.0f && (input->f8 & g_unk0095f730)) {
+      obj->b9db = (i8)g_unk009604b8;
+      obj->f9d0 = g_unk009618ac;
+      obj->f98c = 0.0f;
+      obj->f998 = 1.0f;
+      obj->f5a = e->angle + 0x8000;
+      return 1;
+    }
+    i32 both = Players_BothActive();
+    if (obj->b24d != 0 &&
+        (!both || (i32)(g_unk00a9602c & 1) == (i32)obj->b24c)) {
+      nuvec_s a;
+      nuvec_s b;
+      a.x = obj->f5c;
+      a.y = obj->f1524 * obj->fa8 + obj->f60 + (obj->f188 - obj->f17c) * 0.5;
+      a.z = obj->f64;
+      b.x = NuSinApprox(obj->f5a) * (f64)0.3f;
+      b.y = 0.0f;
+      b.z = NuSinApprox(obj->f5a + 0x4000) * (f64)0.3f;
+      if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, 0, 0x1f)) {
+        i32 type = NewRayCastGetImpactTerrainType();
+        if (type == 0x1e || type == 0x1f) {
+          void *prev = e->timer > 0.0f ? e->obstacle : 0;
+          f32 dist;
+          NuVecAdd(&e->pos, &a, &b);
+          if (!GizSpinner_Find(g_unk00960894, &e->pos, 1)) {
+            Unk65a100Obstacle *ob =
+                (Unk65a100Obstacle *)GizObstacle_FindNearest(
+                    ((Unk65a100World *)g_unk00960894)->obstacles, &e->pos, obj,
+                    &dist, 7);
+            e->obstacle = ob;
+            if (ob && (ob->f94 & g_unk00ab06d4) &&
+                FUN_00659cc0(obj, (Unk00659cc0Data *)ob, 0) && dist < 5.0625f) {
+              e->timer = 0.4f;
+              if (e->obstacle == prev) {
+                e->timer = 0.3f;
+              }
+              e->plat_id = TerrainPlatId();
+              if (e->plat_id != -1) {
+                NewRayCastGetImpactNormal(&e->normal);
+                e->angle = NuAtan2D(e->normal.x, e->normal.z);
+              }
             }
           }
         }
       }
     }
+    if (e->timer > 0.0f) {
+      f32 ratio;
+      if (e->timer > 0.3f) {
+        ratio = 1.0 - (e->timer - (f64)0.3f) / (f64)0.1f;
+      } else if (e->timer > (f64)0.1f) {
+        ratio = 1.0f;
+      } else {
+        ratio = e->timer / (f64)0.1f;
+      }
+      if (ratio > 0.0f) {
+        Unk65a100Msg msg = AddGameMsg_Default;
+        msg.text = g_unk00a95800 ? g_unk00a95800 : g_unk0095eb6c;
+        msg.position = &e->pos;
+        msg.scale = 2.5f;
+        msg.flags = 0x87;
+        msg.b4f = 4;
+        if (both) {
+          msg.b4f = ((obj->b24c ? 2 : 8) | 4);
+        }
+        msg.red = g_unk00960694[obj->b24c][0];
+        msg.green = g_unk00960694[obj->b24c][1];
+        msg.blue = g_unk00960694[obj->b24c][2];
+        u8 s = (u8)(i32)(NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) *
+                                                2.0f * 65536.0)) *
+                             48.0 +
+                         80.0);
+        msg.alpha = (u8)(i32)(s * ratio);
+        AddGameMsg(&msg);
+      }
+    }
   }
-  if (!(e->timer > 0.0f)) {
-    return 0;
-  }
-  f32 ratio;
-  if (e->timer > 0.3f) {
-    ratio = 1.0 - (e->timer - (f64)0.3f) / (f64)0.1f;
-  } else if (e->timer > (f64)0.1f) {
-    ratio = 1.0f;
-    goto show;
-  } else {
-    ratio = e->timer / (f64)0.1f;
-  }
-  if (!(ratio > 0.0f)) {
-    return 0;
-  }
-show:
-  Unk65a100Msg msg = AddGameMsg_Default;
-  msg.text = g_unk00a95800 ? g_unk00a95800 : g_unk0095eb6c;
-  msg.position = &e->pos;
-  msg.scale = 2.5f;
-  msg.flags = 0x87;
-  msg.b4f = 4;
-  if (both) {
-    msg.b4f = ((obj->b24c ? 2 : 8) | 4);
-  }
-  msg.red = g_unk00960694[obj->b24c][0];
-  msg.green = g_unk00960694[obj->b24c][1];
-  msg.blue = g_unk00960694[obj->b24c][2];
-  u8 s = (u8)(i32)(NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f *
-                                          65536.0)) *
-                       48.0 +
-                   80.0);
-  msg.alpha = (u8)(i32)(s * ratio);
-  AddGameMsg(&msg);
   return 0;
 }

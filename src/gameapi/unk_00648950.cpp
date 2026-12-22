@@ -349,7 +349,7 @@ extern i32 EpCharKitTotal;
 // GLOBAL: LEGOBATMAN 0x00ad11bc
 extern i32 EpCompleteCount;
 
-// STUB: LEGOBATMAN 0x00648f60
+// FUNCTION: LEGOBATMAN 0x00648f60
 i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
   AreaSaveEntry00648de0 *saves = Game_AreaSave;
   i32 open = 0;
@@ -371,9 +371,8 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
       EpGoldBrickCount = 1;
     }
   }
-  EpLevelEntry *episode = &EDataList[episode_index];
-  for (i32 i = 0; i < episode->level_count; ++i) {
-    i32 id = episode->levels[i];
+  for (i32 i = 0; i < EDataList[episode_index].level_count; ++i) {
+    i32 id = EDataList[episode_index].levels[i];
     if (area_index != -1 && id != area_index) {
       continue;
     }

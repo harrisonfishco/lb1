@@ -107,19 +107,18 @@ extern f32 SPINFADETIME;
 // FUNCTION: LEGOBATMAN 0x00670d20
 void SetFramesToWait(u32 frames) { FRAMES_TO_WAIT = frames; }
 
-// STUB: LEGOBATMAN 0x00670d30
-// area/flags registers swapped (orig: area in ecx, "mov eax, ecx" for flags)
+// FUNCTION: LEGOBATMAN 0x00670d30
 void FadeSystem_PlayWipeSfx() {
   FDAREA_s *area = WORLD->area;
-  if (area == 0)
+  if (WORLD->area == 0)
     return;
-  if ((area->flags & 0x1000000) && g_unk00acb070 != 0)
+  if ((WORLD->area->flags & 0x1000000) && g_unk00acb070 != 0)
     return;
   if (g_unk00acb714 != 0)
     return;
-  if (area->flags & 0xe0)
+  if (WORLD->area->flags & 0xe0)
     return;
-  if (area == g_unk00aca8a8)
+  if (WORLD->area == g_unk00aca8a8)
     return;
   GameAudio_PlaySfx(0x40, 0, 0, 0);
 }

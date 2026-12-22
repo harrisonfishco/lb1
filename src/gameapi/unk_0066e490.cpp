@@ -73,14 +73,16 @@ u16 EdFileReadUnsignedShort();
 u8 EdFileReadUnsignedChar();
 
 // STUB: LEGOBATMAN 0x0066e4b0
-// loop head register swap: orig zero in ecx and plug_sys in eax, ours swapped.
+// loop head: orig keeps plug_sys in eax and zero in ecx, reload after store.
 i32 Plugs_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL || world->plug_sys == NULL || world->plug_sys->count != 0)
     return 0;
   i32 version = EdFileReadInt();
-  world->plug_sys->count = EdFileReadInt();
-  PLUG *plug = world->plug_sys->plugs;
+  i32 count = EdFileReadInt();
+  PLUGSYS *sys = world->plug_sys;
+  sys->count = count;
+  PLUG *plug = sys->plugs;
   for (i32 i = 0; i < world->plug_sys->count; i++, plug++) {
     plug->b3 = 0;
     plug->s20 = 0;
@@ -486,14 +488,13 @@ void *Plugs_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(PLUGPROGRESS));
 }
 
-// STUB: LEGOBATMAN 0x0066edc0
-// original pushes the memset's eax between the two mask stores; ours before.
+// FUNCTION: LEGOBATMAN 0x0066edc0
 void Plugs_ClearProgress(void *world, void *progress_ptr) {
   PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
   if (progress == NULL)
     return;
-  progress->visible_mask = 0xffffffff;
-  progress->active_mask = 0xffffffff;
+  memset(&progress->visible_mask, -1, sizeof(progress->visible_mask));
+  memset(&progress->active_mask, -1, sizeof(progress->active_mask));
   memset(progress->b48, -1, sizeof(progress->b48));
   memset(progress->b08, 0, sizeof(progress->b08));
 }

@@ -439,18 +439,18 @@ extern i32 g_unk029f45f4;
 extern DrawBucket007330f0 *g_unk029f4594[];
 void NuDisplayListDrawItems(void *items);
 
-// STUB: LEGOBATMAN 0x007330f0
+// FUNCTION: LEGOBATMAN 0x007330f0
 void DrawBucketFlush_007330f0(i32 idx, u8 flag) {
   NuThreadCriticalSectionBegin(g_unk029f45f4);
   DrawBucket007330f0 **slot = &g_unk029f4594[idx];
   i32 n;
   void **list;
   if (flag) {
-    n = (*slot)->n1;
-    list = (*slot)->l1;
+    n = (*&g_unk029f4594[idx])->n1;
+    list = (*&g_unk029f4594[idx])->l1;
   } else {
-    n = (*slot)->n0;
-    list = (*slot)->l0;
+    n = (*&g_unk029f4594[idx])->n0;
+    list = (*&g_unk029f4594[idx])->l0;
   }
   i32 i = 0;
   if (n != 0) {
@@ -460,7 +460,7 @@ void DrawBucketFlush_007330f0(i32 idx, u8 flag) {
     } while (i != n);
   }
   if (!flag) {
-    NuDisplayListDrawItems((char *)*slot + 0x10);
+    NuDisplayListDrawItems((char *)*&g_unk029f4594[idx] + 0x10);
   }
   NuThreadCriticalSectionEnd(g_unk029f45f4);
 }
@@ -1447,7 +1447,7 @@ void FUN_007340f0(i32 rows, i32 cols, Mtl7340f0 *material,
                   i32 use_pixel_offsets, BloomParams7340f0 *parameters) {
   f32 inv_col = 1.0f / (cols - 1);
   f32 inv_row = 1.0f / (rows - 1);
-  f32 x0 = 0.0f * inv_row * 2.0f - 1.0f;
+  f32 x0 = (0.0f * inv_row) * 2.0f - 1.0f;
   f32 y0 = 0.0f * inv_col * 2.0f - 1.0f;
   f32 y_start = y0;
   f32 x1 = inv_row * 2.0f - 1.0f;
@@ -3575,13 +3575,15 @@ int ClipLight738e60::FUN_00736250(ClipV4 *a, ClipV4 *b) {
   return 1 << best;
 }
 
-// STUB: LEGOBATMAN 0x00738e60
+// FUNCTION: LEGOBATMAN 0x00738e60
 int ClipLight738e60::FUN_00738e60(ClipV4 *a, ClipV4 *b) {
   i32 i = 0;
   if (g_unk0094c0a4 == 0 || g_shadowMethod != 2) {
     return 0;
   }
   __declspec(align(16)) ClipV4 mn;
+  i = 0;
+
   ClipV4 mx;
   ClipVec4Min(&mn, a, b);
   ClipVec4Max(&mx, a, b);
@@ -3955,14 +3957,15 @@ void FUN_006f4a80(void *color, void *depth, u32 level);
 void FUN_006ea560(char flag);
 void NuMovieGrabClear(u32 flags, u32 color, f32 z);
 
-// STUB: LEGOBATMAN 0x00739780
+// FUNCTION: LEGOBATMAN 0x00739780
 void Pass00739780::FUN_00739780(Set00739780 *set) {
   M16_00739780 saved_a = g_unkb109d0;
   M16_00739780 saved_b = g_unk029965b0;
+  Set00739780 *set_local = set;
   g_nutex_029dcbec = 0;
   g_nutex_029dcbf0 = 0;
   FUN_006930d0(0);
-  for (i32 i = 0; i < set->count; i++) {
+  for (i32 i = 0; i < set_local->count; i++) {
     FUN_006f4a80(color[i], depth[i], 0);
     if (g_unk009d1020 == 0) {
       FUN_006ea560(1);
@@ -3973,7 +3976,7 @@ void Pass00739780::FUN_00739780(Set00739780 *set) {
     PCDeviceSetRenderState(0x1b, 1);
     PCDeviceSetRenderState(7, 1);
     PCDeviceSetRenderState(0x17, 4);
-    FUN_00737410((ShadowSet00737410 *)set->sets[i]);
+    FUN_00737410((ShadowSet00737410 *)set_local->sets[i]);
     if (g_unk009d1020 == 0) {
       FUN_006ea560(0);
     }

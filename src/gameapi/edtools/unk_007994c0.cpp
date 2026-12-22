@@ -1398,22 +1398,20 @@ EdPlaceableDerived::EdPlaceableDerived() {
   unknown_34 = 0;
 }
 
+static inline void EdRow(f32 *r, f32 a, f32 b, f32 c, f32 d) {
+  r[0] = a;
+  r[1] = b;
+  r[2] = c;
+  r[3] = d;
+}
+
 // Translation matrix: identity with the position in the last row (matrix in
 // eax, position in ecx).
-// STUB: LEGOBATMAN 0x0079cb40
+// FUNCTION: LEGOBATMAN 0x0079cb40
 static void EdTranslationMatrix(f32 *m, nuvec_s *position) {
-  m[0] = 1.0f;
-  m[1] = 0.0f;
-  m[2] = 0.0f;
-  m[3] = 0.0f;
-  m[4] = 0.0f;
-  m[6] = 0.0f;
-  m[7] = 0.0f;
-  m[5] = 1.0f;
-  m[8] = 0.0f;
-  m[9] = 0.0f;
-  m[11] = 0.0f;
-  m[10] = 1.0f;
+  EdRow(m, 1.0f, 0.0f, 0.0f, 0.0f);
+  EdRow(m + 4, 0.0f, 1.0f, 0.0f, 0.0f);
+  EdRow(m + 8, 0.0f, 0.0f, 1.0f, 0.0f);
   f32 y = position->y;
   f32 z = position->z;
   m[12] = position->x;

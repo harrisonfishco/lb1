@@ -225,7 +225,7 @@ extern char g_unk009673a8[];
 // GLOBAL: LEGOBATMAN 0x00967410
 extern char g_unk00967410[];
 
-// STUB: LEGOBATMAN 0x00658260
+// FUNCTION: LEGOBATMAN 0x00658260
 void BackdropSys_Configure(BDWORLD_s *world, char *config) {
   world->backdrop_sys = 0;
   if (world->current_gscn == 0) {
@@ -271,7 +271,7 @@ void BackdropSys_Configure(BDWORLD_s *world, char *config) {
   }
   NuFParPushCom(parser, g_unk00967410);
   inside = 0;
-  i32 offset = 0;
+  i32 n = 0;
   while (NuFParGetLine(parser)) {
     if (NuFParGetWord(parser)) {
       if (inside) {
@@ -282,9 +282,8 @@ void BackdropSys_Configure(BDWORLD_s *world, char *config) {
         }
       } else if (NuStrICmp(parser->word_buf, "backdrop_start") == 0) {
         inside = 1;
-        g_unk00ad1bfc =
-            (BACKDROP_s *)((u8 *)world->backdrop_sys + 0xa00 + offset);
-        offset += 0x4ec;
+        g_unk00ad1bfc = &world->backdrop_sys->backdrops[n];
+        n++;
       }
     }
   }

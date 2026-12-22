@@ -1062,10 +1062,11 @@ void GameAnimSys_Update(GAMEANIMSYS *system) {
       if (NuSpecialGetNoVisiTestFn(&obj->special))
         any_no_visi_test = 1;
       if (obj->instance_anim != NULL) {
-        direction = obj->start_frame > obj->end_frame ? -1.0f : 1.0f;
+        f32 start = obj->start_frame;
+        direction = start > obj->end_frame ? -1.0f : 1.0f;
         previous = obj->instance_anim->ltime;
-        if (obj->end_frame * direction <=
-            obj->instance_anim->ltime * direction) {
+        if (obj->instance_anim->ltime * direction >=
+            obj->end_frame * direction) {
           if (obj->instance_anim->tfactor * direction < 0.0) {
             obj->instance_anim->ltime = obj->end_frame;
           } else if (obj->instance_anim->repeating) {

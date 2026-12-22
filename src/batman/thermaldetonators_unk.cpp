@@ -368,7 +368,7 @@ void FUN_004fa390(GameObject_s *object) {
 
 // Throws a spread of thermal detonators (mode 3: -spread..2*spread, mode 1:
 // 0..spread, in steps of `spread`) from level object `idx`.
-// STUB: LEGOBATMAN 0x004fa900
+// FUNCTION: LEGOBATMAN 0x004fa900
 void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
   nuvec_s movement;
   nuvec_s origin;
@@ -416,14 +416,14 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
   } else {
     NuMtxSetTranslation(&matrix, (nuvec_s *)((char *)object + 0x80));
   }
-  for (; cur < hi; cur += spread) {
+  for (f32 t = cur; t < hi; t += spread) {
     if (!(TAT(object, 0x1fc, u32) & 0x80) && TAT(object, 0x9db, u8) == 0x2e) {
       char *target = TAT(TAT(object, 4, char *), 0xe4, char *);
       if (target != NULL) {
-        if (cur < 0.0f || (cur == 0.0f && mode == 1)) {
+        if (t < 0.0f || (t == 0.0f && mode == 1)) {
           FUN_00401cb2((f32 *)&velocity, (f32 *)&matrix.m30,
                        (f32 *)(target + 0x80), (f32 *)&v000, speed, -7.5f);
-        } else if (cur == 0.0f) {
+        } else if (t == 0.0f) {
           velocity.z = -(3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
                          TAT(object, 0x70, f32));
           velocity.x = (4.5 * NuSinApprox(TAT(object, 0x5a, u16)) +
@@ -437,11 +437,10 @@ void FUN_004fa900(GameObject_s *object, i32 mode, f32 spread, i32 idx) {
                        2.0;
         }
       } else {
-        velocity.x = (4.5 * NuSinApprox(TAT(object, 0x5a, u16)) +
-                      TAT(object, 0x68, f32)) *
-                     cur;
+        velocity.x = 4.5 * NuSinApprox(TAT(object, 0x5a, u16)) * t +
+                     TAT(object, 0x68, f32) * t;
         velocity.y = 5.4f;
-        if (cur == 0.0f) {
+        if (t == 0.0f) {
           velocity.z = 3.0 * NuSinApprox(TAT(object, 0x5a, u16) + 0x4000) +
                        TAT(object, 0x70, f32);
         } else {

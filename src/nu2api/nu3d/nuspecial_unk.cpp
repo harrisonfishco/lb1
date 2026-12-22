@@ -348,7 +348,7 @@ void NuSpecialConstAlpha(int enabled, float alpha) {
                                   nuspecial_const_alpha, &nuspecial_const_tint);
 }
 
-// STUB: LEGOBATMAN 0x0070f480
+// FUNCTION: LEGOBATMAN 0x0070f480
 // one swap: orig zeroes ecx before the draw_state &= ~2, ours after.
 void NuSpecialConstTint(int enabled, nuvec_s *tint) {
   if (enabled != 0) {
@@ -356,9 +356,8 @@ void NuSpecialConstTint(int enabled, nuvec_s *tint) {
     nuspecial_const_tint = *tint;
     nuspecial_draw_state |= 2;
   } else {
-    enabled = 0;
+    nuspecial_const_tint_enabled = 0;
     nuspecial_draw_state &= ~2;
-    nuspecial_const_tint_enabled = enabled;
   }
   NuRndrSetConstColourUnk006eb920(nuspecial_const_alpha_enabled,
                                   nuspecial_const_tint_enabled,

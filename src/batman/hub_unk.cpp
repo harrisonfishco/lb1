@@ -2871,7 +2871,7 @@ struct HubAreaInfoView {
   char *obj;
 };
 
-// STUB: LEGOBATMAN 0x00499e80
+// FUNCTION: LEGOBATMAN 0x00499e80
 i32 Hub_GetAreaValue(i32 area) {
   HUBAREAINFO *info;
   i32 flags;
@@ -2886,7 +2886,7 @@ i32 Hub_GetAreaValue(i32 area) {
     if (bit != 0 && (flags & 0x4000) != 0) {
       return *(u8 *)(g_unk009c59cc + 0x7bdc);
     }
-    if (bit != 0 && (flags & 0x8000) != 0) {
+    if ((flags & 4) != 0 && (flags & 0x8000) != 0) {
       return *(u8 *)(g_unk009c59cc + 0x7bdd);
     }
   }

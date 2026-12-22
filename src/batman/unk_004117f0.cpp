@@ -117,7 +117,7 @@ extern nuvec_s v000;
     return 1;                                                                  \
   }
 
-// STUB: LEGOBATMAN 0x00411890
+// FUNCTION: LEGOBATMAN 0x00411890
 i32 FUN_00411890(GameObject_s *go) {
   char *o = (char *)go;
   char *e = UAT(o, 0x418, char *);
@@ -133,10 +133,11 @@ i32 FUN_00411890(GameObject_s *go) {
     char *s = UAT(o, 4, char *);
     if (UAT(UAT(s, 0x15c, char *), UAT(s, 0x160, u8) * 4, u32) &
         UAT(s, 0x1fc, u32) & 0x1000000) {
-      tp = (u32 *)(UAT(UAT(s, 0x15c, char *), (UAT(s, 0x160, u8) == 0) + 0x10,
+      char *g = UAT(go, 4, char *);
+      tp = (u32 *)(UAT(UAT(g, 0x15c, char *), (UAT(g, 0x160, u8) == 0) + 0x10,
                        u8) *
                        0x5c +
-                   4 + UAT(UAT(s, 0x158, char *), 0x7c, char *));
+                   4 + UAT(UAT(g, 0x158, char *), 0x7c, char *));
       TAIL_411890(tp)
     }
   }

@@ -2693,14 +2693,14 @@ struct Unk006cc7f0Out {
   void *b;
 };
 
-// STUB: LEGOBATMAN 0x006cc7f0
+// FUNCTION: LEGOBATMAN 0x006cc7f0
 static Unk006cc7f0Out *Unk006cc7f0(Unk006cc7f0Cnt *self, u8 **arena, i32 a) {
   i32 n = *self->count;
   Unk006cc7f0Out *o;
   if (arena) {
     o = (Unk006cc7f0Out *)(((u32)*arena + 0xf) & 0xfffffff0);
     *arena = (u8 *)o + 8;
-    o->b = 0;
+    memset(o, 0, sizeof(*o));
     o->a = a;
     o->b = *arena;
     *arena += n * 4;
@@ -4334,9 +4334,11 @@ void FUN_006cf820(INSTNUGCUTSCENE *instance, f32 frame) {
   NUVEC translation = *(NUVEC *)&g_unk00ad7490.m30;
   NUMTX look_at = *(NUMTX *)&g_unk00ad7490;
   NuMtxLookAtZ((numtx_s *)&look_at, (nuvec_s *)target->target);
-  f32 blend = 1.0f;
+  f32 blend;
   if (duration > 0.01f) {
     blend = (frame - target->start_frame) / duration;
+  } else {
+    blend = 1.0f;
   }
   if (blend > 1.0f || (blend >= 0.0f && reverse)) {
     blend = 1.0f - blend;

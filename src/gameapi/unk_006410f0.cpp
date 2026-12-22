@@ -88,13 +88,13 @@ char *Unk_FindItemByByte19(char key) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00641230
+// FUNCTION: LEGOBATMAN 0x00641230
 char *Unk_FindItemByIdsMask(i32 id, u32 mask) {
   ItemTable *t = g_itemTable;
   for (i32 i = 0; i < t->count; i++) {
     Item *p;
     if (id == -1 || (p = &((Item *)t->items)[i])->id0 == id || p->id1 == id) {
-      if ((((Item *)t->items)[i].flags & mask) == mask) {
+      if ((((Item *)g_itemTable->items)[i].flags & mask) == mask) {
         return (char *)&((Item *)t->items)[i];
       }
     }

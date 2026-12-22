@@ -782,26 +782,26 @@ struct Unk40c450Player {
 extern Unk40c450Player *Player[8];
 struct Unk40c450Ent {
   char pad0[0x63];
-  u8 flags;
+  u8 b0 : 1;
+  u8 b1 : 1;
+  u8 b2 : 1;
   nuvec_s pos;
   char pad70[0x7c - 0x70];
 };
 
-// STUB: LEGOBATMAN 0x0040c450
+// FUNCTION: LEGOBATMAN 0x0040c450
 i32 FUN_0040c450(Unk40c450Obj *o) {
   Unk40c450World *w = (Unk40c450World *)WorldInfo_CurrentlyActive();
   if (o->id == 0x1a3 && w->count != 0) {
-    char *list = w->list;
-    char *e;
+    Unk40c450Ent *e = (Unk40c450Ent *)w->list;
     i32 i;
-    for (i = 0, e = list + 0x63; i < w->count; i++, e += 0x7c) {
-      u8 fl = *e;
-      if ((fl & 1) && (fl & 2) && !(fl & 4)) {
+    for (i = 0; i < w->count; i++, e++) {
+      if (e->b0 && e->b1 && !e->b2) {
         for (i = 0; i < 8; i++) {
           Unk40c450Player *p = Player[i];
           if (p != 0 && (p->f1fc & 0x80) && p->f15ac != 0 && p->sub != 0 &&
               (p->sub->f14 & 0x80)) {
-            if (NuVecDistSqr(&p->pos, (nuvec_s *)(e + 1), 0) < 0.16f) {
+            if (NuVecDistSqr(&p->pos, &e->pos, 0) < 0.4f * 0.4f) {
               return 1;
             }
           }

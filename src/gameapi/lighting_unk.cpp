@@ -416,8 +416,6 @@ extern "C" PcShadowLightView *FUN_00735140(void);
 extern "C" void NuDynamicLightSetParameterf(void *light, i32 idx, f32 v);
 extern "C" void NuMtxSetOrthoBlend(f32 *mtx, f32 l, f32 r, f32 b, f32 t, f32 n,
                                    f32 f);
-extern const f32 g_unk0085aa48, g_unk00852334, g_unk008510bc, g_unk00851af4,
-    g_unk00867c08, g_unk0086e154, g_unk0085ca60, g_unk0086e150;
 
 struct LgoWorld140 {
   char pad0[0x20c];
@@ -843,24 +841,23 @@ void FUN_0063f0f0(void) {
   Unk_007149e0(&blk);
 }
 
-// STUB: LEGOBATMAN 0x0063f340
+// FUNCTION: LEGOBATMAN 0x0063f340
 void FUN_0063f340(void) {
   PcShadowLightView *l = FUN_00735140();
   *(PcShadowLightView **)&PCShadowCurrentLight = l;
   l->b5 = 0;
   ((PcShadowLightView *)PCShadowCurrentLight)->b6 = 1;
-  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0, g_unk0085aa48);
-  NuDynamicLightSetParameterf(PCShadowCurrentLight, 1, g_unk00852334);
-  NuDynamicLightSetParameterf(PCShadowCurrentLight, 2, g_unk008510bc);
-  NuDynamicLightSetParameterf(PCShadowCurrentLight, 3, g_unk00851af4);
-  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0xe, g_unk00867c08);
-  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0xb, g_unk00867c08);
-  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0x12, g_unk00867c08);
-  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0x10, g_unk00867c08);
-  NuMtxSetOrthoBlend((((PcShadowLightView *)PCShadowCurrentLight)->f0 = 0,
-                      ((PcShadowLightView *)PCShadowCurrentLight)->mtx),
-                     g_unk0086e150, g_unk0085ca60, g_unk0086e150, g_unk0085ca60,
-                     0.0f, g_unk0086e154);
+  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0, 0.85f);
+  NuDynamicLightSetParameterf(PCShadowCurrentLight, 1, 3.5f);
+  NuDynamicLightSetParameterf(PCShadowCurrentLight, 2, 0.4f);
+  NuDynamicLightSetParameterf(PCShadowCurrentLight, 3, 0.2f);
+  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0xe, 0.0001f);
+  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0xb, 0.0001f);
+  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0x12, 0.0001f);
+  NuDynamicLightSetParameterf(PCShadowCurrentLight, 0x10, 0.0001f);
+  PcShadowLightView *p = (PcShadowLightView *)PCShadowCurrentLight;
+  p->f0 = 0;
+  NuMtxSetOrthoBlend(p->mtx, -60.0f, 60.0f, -60.0f, 60.0f, 0.0f, 300.0f);
 }
 
 // FUNCTION: LEGOBATMAN 0x0063f480
@@ -2304,9 +2301,6 @@ have_angle:
 u16 SeekRot(u16 current, u16 target, f32 rate);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 SCSlot *FUN_00642b00(void *obj);
-extern f32 g_unk008590a8; // GLOBAL: LEGOBATMAN 0x008590a8
-extern f32 g_unk00851b4c; // GLOBAL: LEGOBATMAN 0x00851b4c
-extern f32 g_unk00851084; // GLOBAL: LEGOBATMAN 0x00851084
 
 // GLOBAL: LEGOBATMAN 0x00961984
 extern u16 g_unk00961984;
@@ -2431,15 +2425,15 @@ i32 FUN_006451c0(GameObject_s *obj, i32 target) {
   u8 mode = OF(obj, u8, 0x9d9);
   i16 r;
   if (mode == 0) {
-    r = SeekRot(OF(obj, u16, 0x58), OF(obj, u16, 0x5a), g_unk008590a8);
-    OF(obj, u16, 0x58) = r;
+    r = OF(obj, u16, 0x58) =
+        SeekRot(OF(obj, u16, 0x58), OF(obj, u16, 0x5a), 12.0f);
   } else if (mode == 5) {
     void *o = OF(obj, void *, 0x9a8);
     if (o != 0)
       OF(obj, u16, 0x5a) = NuAtan2D(OF(o, f32, 0x80) - OF(obj, f32, 0x80),
                                     OF(o, f32, 0x88) - OF(obj, f32, 0x88));
-    r = SeekRot(OF(obj, u16, 0x58), OF(obj, u16, 0x5a), g_unk00851b4c);
-    OF(obj, u16, 0x58) = r;
+    r = OF(obj, u16, 0x58) =
+        SeekRot(OF(obj, u16, 0x58), OF(obj, u16, 0x5a), 8.0f);
   } else {
     if (mode != 2 && mode != 3 && mode != 6)
       return 1;
@@ -2456,27 +2450,26 @@ i32 FUN_006451c0(GameObject_s *obj, i32 target) {
       if (OF(OF(obj, void *, 0x112c), f32, 0x28) > 0.0f)
         OF(obj, u16, 0x58) =
             TurnRot(a, target, (i32)(OF(obj, f32, 0x988) * 16384.0 * 8.0), 0);
-      r = SeekRot(OF(obj, u16, 0x246), OF(obj, u16, 0x58), g_unk00851084);
+      r = SeekRot(OF(obj, u16, 0x246), OF(obj, u16, 0x58), 10.0f);
       OF(obj, u16, 0x246) = r;
       OF(obj, u16, 0x5a) = OF(obj, u16, 0x58);
       return 0;
     }
-    i16 t;
-    void *o = OF(obj, void *, 0x9a8);
-    if ((OF(obj, u32, 0x9e4) & 0x400000) == 0 || o == 0) {
-      if (OF(OF(obj, void *, 0x112c), f32, 0x28) > 0.0f)
-        OF(obj, u16, 0x58) =
-            TurnRot(OF(obj, u16, 0x58), target,
-                    (i32)(OF(obj, f32, 0x988) * 16384.0 * 8.0), 0);
-      t = OF(obj, u16, 0x58);
-    } else {
+    void *o;
+    if ((OF(obj, u32, 0x9e4) & 0x400000) != 0 &&
+        (o = OF(obj, void *, 0x9a8)) != 0) {
       u16 a = NuAtan2D(OF(o, f32, 0x5c) - OF(obj, f32, 0x5c),
                        OF(o, f32, 0x64) - OF(obj, f32, 0x64));
-      t = TurnRot(OF(obj, u16, 0x58), a,
-                  (i32)(OF(obj, f32, 0x988) * 16384.0 * 8.0), 0);
-      OF(obj, u16, 0x58) = (u16)t;
+      OF(obj, u16, 0x58) = TurnRot(
+          OF(obj, u16, 0x58), a, (i32)(OF(obj, f32, 0x988) * 16384.0 * 8.0), 0);
+    } else {
+      if (OF(OF(obj, void *, 0x112c), f32, 0x28) > 0.0f) {
+        u16 cur = OF(obj, u16, 0x58);
+        OF(obj, u16, 0x58) =
+            TurnRot(cur, target, (i32)(OF(obj, f32, 0x988) * 16384.0 * 8.0), 0);
+      }
     }
-    r = SeekRot(OF(obj, u16, 0x246), t, g_unk00851084);
+    r = SeekRot(OF(obj, u16, 0x246), OF(obj, u16, 0x58), 10.0f);
     OF(obj, u16, 0x5a) = OF(obj, u16, 0x58);
   }
   OF(obj, u16, 0x246) = r;

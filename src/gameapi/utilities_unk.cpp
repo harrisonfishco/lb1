@@ -1565,9 +1565,7 @@ struct DcoLevel {
 struct DcoObject {
   u8 pad0[0x50];
   DcoModel *model; // 0x50
-  u8 pad54[0x12c - 0x54];
-  DcoLevel *level; // 0x12c
-  u8 pad130[0x1548 - 0x130];
+  u8 pad54[0x1548 - 0x54];
   f32 reflection_height; // 0x1548
   u8 pad154c[0x15c3 - 0x154c];
   u8 reflection_enabled; // 0x15c3
@@ -1613,7 +1611,7 @@ void NuMtxPreScaleU(numtx_s *m, f32 s);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
-// STUB: LEGOBATMAN 0x005b1940
+// FUNCTION: LEGOBATMAN 0x005b1940
 void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            i32 object_id, nuhspecial_s *special, i32 locator,
                            i32 second_locator, numtx_s *joints, i32 reflect,
@@ -1639,9 +1637,9 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
   u32 rotate_z = dco_prerotatez;
   dco_prerotatez = 0;
   if (object != NULL) {
+    model = object->model;
     axis = object->reflection_enabled;
     plane = object->reflection_height;
-    model = object->model;
   } else {
     if (dco_id == -1 || dco_gcdata == NULL || (model = dco_cmodel) == NULL) {
       return;
@@ -1729,8 +1727,10 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
   } else {
     NuSpecialDrawAt(special, mp);
   }
-  if (reflect && MatrixReflection(mp, axis, plane, object->level->reflection_y,
-                                  &reflected)) {
+  if (reflect &&
+      MatrixReflection(mp, axis, plane,
+                       ((DcoLevel *)world->current_level)->reflection_y,
+                       &reflected)) {
     NuRndrStartReflectionRender(0);
     if (use_alpha) {
       NuSpecialDrawAtAlpha(special, &reflected, alpha);

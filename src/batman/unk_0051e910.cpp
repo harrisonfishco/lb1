@@ -270,19 +270,25 @@ struct Unk0051ddb0View {
 
 i32 FUN_0073c990(f32 v);
 
-// STUB: LEGOBATMAN 0x0051da90
+static inline void PadAbs2(f32 a, f32 b, f32 &abs_a, f32 &abs_b) {
+  abs_b = NuFabs(b);
+  abs_a = NuFabs(a);
+}
+
+// FUNCTION: LEGOBATMAN 0x0051da90
 void __stdcall FUN_0051da90(i16 *x, i16 *y) {
   f32 vx = (f32)*x;
   f32 vy = (f32)*y;
-  f32 ax = NuFabs(vx);
-  f32 ay = NuFabs(vy);
-  f32 square = ax * ax + ay * ay;
+  f32 ay;
+  f32 ax;
+  PadAbs2(vy, vx, ay, ax);
+  f32 square = ay * ay + ax * ax;
   f32 magnitude = NuFsqrt(square);
   f32 ratio;
-  if (ax > ay) {
-    ratio = (f32)(32767.0 / ax);
-  } else if (ay != 0.0f) {
+  if (ay > ax) {
     ratio = (f32)(32767.0 / ay);
+  } else if (ax != 0.0f) {
+    ratio = (f32)(32767.0 / ax);
   } else {
     ratio = 1.0f;
   }
@@ -3610,9 +3616,9 @@ void pcfull::PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config,
     config->buttons[i][1] = 0;
   }
   for (i32 action = 0; action < shutdown_state; ++action) {
-    i32 button = commands[action].button;
     i32 active = commands[action].active;
     i32 axis = commands[action].axis;
+    i32 button = commands[action].button;
     i32 kind = bindings[action].kind;
     if (!kind) {
       continue;

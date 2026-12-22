@@ -305,7 +305,7 @@ extern i8 g_unk009ce749;
 // GLOBAL: LEGOBATMAN 0x009ce74a
 extern i8 g_unk009ce74a;
 
-// STUB: LEGOBATMAN 0x004ffbf0
+// FUNCTION: LEGOBATMAN 0x004ffbf0
 void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
   nuvec_s v;
   nuvec_s w;
@@ -324,8 +324,9 @@ void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
   if (kind == g_unk009ce749) {
     w = v;
     w.y = 0.0f;
+    // The original subtracts in 16 bits: its NuASin returns a u16 angle.
     i16 s = 0x4000;
-    s -= NuASin(
+    s -= ((u16 (*)(f32))NuASin)(
         (f32)((f64)NuVecDot(&w, &v) / ((f64)NuVecMag(&v) * (f64)NuVecMag(&w))));
     ang = s;
     if (v.y > 0.0f) {
@@ -641,17 +642,16 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
       obj->timer = t;
       if (obj->duration <= t) {
         if (obj->mode == 4) {
-          reached = 1;
           if ((obj->flags & 0x40) == 0) {
             done = 1;
           }
+          reached = 1;
         }
       }
     } else {
-      t = t - FRAMETIME;
+      obj->timer -= FRAMETIME;
       obj->state = 0xff;
       obj->glow_target = 0;
-      obj->timer = t;
       if (obj->mode == 5) {
         if (GameAnimSet_GetCompletionRatio(
                 (GAMEANIMSET *)((Tf590Obstacle *)obj->target)->set) < 0.5f) {
@@ -738,10 +738,10 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
   if (FUN_005cfd10((char *)obj) == 0 && obj->state != 0xa) {
     return;
   }
-  if (!((bool (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,
-                                                          0x25) &&
-      !((bool (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,
-                                                          0x24)) {
+  if (!((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,
+                                                         0x25) &&
+      !((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,
+                                                         0x24)) {
     return;
   }
   range = radius * radius;

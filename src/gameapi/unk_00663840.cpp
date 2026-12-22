@@ -407,8 +407,8 @@ void GizObstacle_StopLooping(GIZOBSTACLE_s *obstacle, i32 flag);
 void GizObstacle_JumpToStart(GIZOBSTACLE_s *obstacle);
 void GizObstacle_PlayForwards(GIZOBSTACLE_s *obstacle);
 void GizObstacle_SetTechnoControlled(GIZOBSTACLE_s *obstacle, f32 amount);
-GIZMO_s *GizmoFindByData(GIZMOSYS_s *sys, i32 type, void *data, i32 a, i32 b);
-i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo);
+GIZMO_s *GizmoFindByData(GIZMOSYS_s *sys, i32 type, void *data);
+i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 a, i32 b);
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 void FUN_005d52f0(i32 id);
 void PlaySfxById(i32 sfx_id, Unk664920Vec *position);
@@ -417,6 +417,13 @@ void ConstantRumble(Unk663fb0Obj *obj, f32 a, f32 b);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 a, f32 b, f32 c);
 void FUN_00663ad0_4(Unk663fb0Obj *obj, f32 scale, f32 intensity,
                     const char *text);
+
+static void Unk663fb0AddPos(Unk664920Vec *out, Unk664920Vec *a,
+                            Unk664920Mtx *m) {
+  out->x = a->x + m->x;
+  out->y = a->y + m->y;
+  out->z = a->z + m->z;
+}
 
 // STUB: LEGOBATMAN 0x00663fb0
 void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
@@ -444,8 +451,10 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
       obj->pos.y = SeekValF(obj->pos.y, tgt.y, 100.0f);
       obj->pos.z = SeekValF(obj->pos.z, tgt.z, 10.0f);
     }
+    Unk664920Vec *pp;
     obj->p10c8 = obj->pos;
-    obj->p5c = obj->pos;
+    pp = &obj->pos;
+    obj->p5c = *pp;
     obj->p5c.y = obj->pos.y - (obj->f1528 + obj->f1524) * obj->fa8 * 0.5;
     switch (obj->b9d9) {
     case 0: {
@@ -492,8 +501,8 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
         GizObstacle_StopLooping((GIZOBSTACLE_s *)e->obst, 1);
         return;
       }
-      inArea = 0;
       found = 1;
+      inArea = 0;
       pa = g_unk00ab3980;
       if (pa != 0 && g_unk00ab3984 != 0) {
         g_unk00ad2280 = 1;
@@ -514,8 +523,8 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
           } while (n != 0);
         }
         {
-          char *name = (char *)e->ref;
-          char *area = (char *)AISysFindArea(g_unk00960894->aiSys2bf8, name);
+          char *area =
+              (char *)AISysFindArea(g_unk00960894->aiSys2bf8, (char *)e->ref);
           if (area != 0 && *(char **)(area + 0x38) != 0) {
             i32 idx = (area - *(char **)(*(char **)(area + 0x38) + 0x244)) >> 6;
             if (((i64)(1 << idx) & other->mask) != 0) {
@@ -540,8 +549,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
         ang = (i32)(NuFmax(g_unk00967c48, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     32768.0);
         sh = NuSinApprox(ang + 0x4000);
-        sh = sh + 1.0;
-        GameCam_NewShake(GameCam, sh, 1.0f, 1.0f);
+        GameCam_NewShake(GameCam, sh + 1.0, 1.0f, 1.0f);
       } else {
         if ((obj->pad->f8 & g_unk0095f734) != 0) {
           obj->b9d9 = 3;
@@ -554,21 +562,19 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
         ang = (i32)(NuFmax(g_unk00967c48, g_unk00ad2278[obj->b24c]) * 16384.0 +
                     32768.0);
         sh = NuSinApprox(ang + 0x4000);
-        sh = sh + 1.0;
-        GameCam_NewShake(GameCam, sh, 1.0f, 1.0f);
+        GameCam_NewShake(GameCam, sh + 1.0, 1.0f, 1.0f);
       }
       if (e->b28 != 0 &&
           GizmoGetOutput(g_unk00960894->gizmoSys2b0c,
                          GizmoFindByData(g_unk00960894->gizmoSys2b0c,
-                                         obstacle_gizmotype_id, e->ref, 0,
-                                         1)) != 0) {
+                                         obstacle_gizmotype_id, e->ref),
+                         0, 1) != 0) {
         obj->b9d9 = 3;
       }
       return;
     }
     case 3: {
       f32 t;
-      Unk664920Vec *pp = &obj->pos;
       obj->flags1418 &= ~0x1000000;
       if (obj->s9d0 != e->anim20) {
         ResetAnimPacket((ANIMPACKET_s *)((char *)obj + 8), e->anim20);
@@ -582,8 +588,8 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
       if ((obj->flags1fc & 0x80) != 0 &&
           GizmoGetOutput(g_unk00960894->gizmoSys2b0c,
                          GizmoFindByData(g_unk00960894->gizmoSys2b0c,
-                                         obstacle_gizmotype_id, obj->f9bc, 0,
-                                         1)) == 0) {
+                                         obstacle_gizmotype_id, obj->f9bc),
+                         0, 1) == 0) {
         g_unk00ad2278[obj->b24c] =
             SeekLinearF(g_unk00ad2278[obj->b24c], -1.0f, FRAMETIME * 2.5);
         GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)obj->f9bc,
@@ -591,26 +597,25 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
       }
       t = obj->f98c - FRAMETIME;
       obj->f98c = t;
-      if (0.0f < t) {
-        return;
-      }
-      obj->f98c = 0.0f;
-      obj->b9db = -1;
-      e->owner = 0;
-      if ((obj->flags1fc & 0x80) != 0) {
-        if (GizmoGetOutput(g_unk00960894->gizmoSys2b0c,
-                           GizmoFindByData(g_unk00960894->gizmoSys2b0c,
-                                           obstacle_gizmotype_id, obj->f9bc, 0,
-                                           1)) != 0) {
-          e->b25 = 0;
-        } else if (e->obst != 0) {
-          GizObstacle_StopLooping((GIZOBSTACLE_s *)e->obst, 0);
-          GizObstacle_JumpToStart((GIZOBSTACLE_s *)e->obst);
-          GizObstacle_PlayForwards((GIZOBSTACLE_s *)e->obst);
+      if (t <= 0.0f) {
+        obj->f98c = 0.0f;
+        obj->b9db = -1;
+        e->owner = 0;
+        if ((obj->flags1fc & 0x80) != 0) {
+          if (GizmoGetOutput(g_unk00960894->gizmoSys2b0c,
+                             GizmoFindByData(g_unk00960894->gizmoSys2b0c,
+                                             obstacle_gizmotype_id, obj->f9bc),
+                             0, 1) != 0) {
+            e->b25 = 0;
+          } else if (e->obst != 0) {
+            GizObstacle_StopLooping((GIZOBSTACLE_s *)e->obst, 0);
+            GizObstacle_JumpToStart((GIZOBSTACLE_s *)e->obst);
+            GizObstacle_PlayForwards((GIZOBSTACLE_s *)e->obst);
+          }
         }
+        obj->p5c = tgt;
+        *pp = tgt;
       }
-      *pp = tgt;
-      obj->p5c = tgt;
       return;
     }
     }
@@ -623,17 +628,15 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
       return;
     }
     m = NuSpecialGetDrawMtx(e->special);
-    tgt.x = m->x + e->off.x;
-    tgt.y = m->y + e->off.y;
-    tgt.z = m->z + e->off.z;
-    d = NuVecDistSqr(&obj->pos, &tgt, &dd);
+    Unk663fb0AddPos(&tgt, &e->off, m);
+    d = NuVecDistSqr(&tgt, &obj->pos, &dd);
     if (!(d < e->radius)) {
       return;
     }
     if ((obj->pad->f8 & g_unk0095f734) != 0) {
       obj->b9db = g_unk00960594;
-      obj->f98c = 0.0f;
       obj->f9bc = e->ref;
+      obj->f98c = 0.0f;
       obj->b9d9 = 0;
       e->owner = obj;
       return;

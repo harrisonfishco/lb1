@@ -790,13 +790,14 @@ struct ClimbEnt005d0ab0 {
 extern ClimbEnt005d0ab0 ClimbTypes[];
 extern f32 g_unk00960bc8;
 extern f32 g_unk00960bcc;
-static i16 g_unk00961a40 = -1;
+// GLOBAL: LEGOBATMAN 0x00961a40
+extern i16 g_unk00961a40;
 void FUN_005cf890(char *obj, f32 a, i32 b);
 
 extern f32 AnimSpeedZ(void *model, i32 animation);
 extern f32 g_unk00abe2f0;
 
-// STUB: LEGOBATMAN 0x005d0910
+// FUNCTION: LEGOBATMAN 0x005d0910
 i32 FUN_005d0910(char *obj) {
   i32 anim = *(i16 *)(obj + 0x9d0);
   f32 speed;
@@ -833,7 +834,7 @@ i32 FUN_005d0910(char *obj) {
     } else {
       *(f32 *)(obj + 0x1444) = -0.375f;
     }
-    if (0.5f < *(f32 *)(obj + 0x98c)) {
+    if (*(f32 *)(obj + 0x98c) < 0.5f) {
       *(f32 *)(obj + 0x1444) =
           *(f32 *)(obj + 0x98c) * 2.0f * *(f32 *)(obj + 0x1444);
     }
@@ -841,7 +842,7 @@ i32 FUN_005d0910(char *obj) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x005d0ab0
+// FUNCTION: LEGOBATMAN 0x005d0ab0
 i32 FUN_005d0ab0(char *obj) {
   i32 g = g_unk0096049c;
   if (g == -1) {
@@ -859,9 +860,9 @@ i32 FUN_005d0ab0(char *obj) {
     Player_ClearContext((GameObject_s *)obj, 0);
     FUN_005cf760(obj, 0, -1);
     *(u32 *)(obj + 0x9e4) |= 0x40000;
-    i16 a = g_unk00961a40;
-    if (a != -1 && (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[a] != 0) {
-      *(i16 *)(obj + 0x9d0) = a;
+    if (g_unk00961a40 != -1 &&
+        (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[g_unk00961a40] != 0) {
+      *(i16 *)(obj + 0x9d0) = g_unk00961a40;
     }
     if ((*(u8 *)(obj + 0x1fc) & 0x80) &&
         !(*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f728) && !r) {
@@ -888,7 +889,7 @@ void SelectOpponent(void *obj, f32 range, f32 extra_radius, i32 mode,
                     i32 gizmo_first, void *ctx, u32 flags);
 void SetWeaponOut(void *object);
 
-// STUB: LEGOBATMAN 0x005d0bf0
+// FUNCTION: LEGOBATMAN 0x005d0bf0
 void FUN_005d0bf0(char *obj, f32 x, f32 y) {
   i32 g = g_unk0096049c;
   if (g == -1) {
@@ -904,10 +905,9 @@ void FUN_005d0bf0(char *obj, f32 x, f32 y) {
   f32 zero = 0.0f;
   *(u8 *)(obj + 0x9db) = (u8)g;
   *(u8 *)(obj + 0x9df) = 3;
-  i16 a = g_unk009619b4;
+  *(i16 *)(obj + 0x9d0) = g_unk009619b4;
   *(f32 *)(obj + 0x98c) = zero;
   *(u32 *)(obj + 0x9e4) &= 0xffffff7f;
-  *(i16 *)(obj + 0x9d0) = a;
   if (*(u8 *)(obj + 0x1fc) & 0x80) {
     *(u32 *)(obj + 0x140c) |= 0x8000;
   }

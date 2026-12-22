@@ -415,10 +415,32 @@ void FindAnglesZX(void *normal, u16 *x_rotation, u16 *z_rotation);
 void PlatInstRotate(i32 index, i32 rotate);
 void ResetMiniAnimPacket(void *packet, i32 animation);
 
-// STUB: LEGOBATMAN 0x00629fa0
+struct Ent629fa0 {
+  i16 id;
+  char pad0[0xc - 2];
+  i32 *tab;
+  char pad1[0x6c - 0x10];
+};
+struct Data629fa0 {
+  char pad0[0x234];
+  i8 c234;
+};
+struct Char629fa0 {
+  char pad0[0x24];
+  Data629fa0 *data;
+  char pad1[0x48 - 0x28];
+};
+struct Sys629fa0 {
+  char pad0[0x10];
+  i32 count;
+  char pad1[4];
+  Ent629fa0 *ents;
+  char pad2[4];
+  Char629fa0 *chars;
+};
+// FUNCTION: LEGOBATMAN 0x00629fa0
 static void FUN_00629fa0(char *o) {
   i32 i;
-  i32 off;
   i16 *pi;
   i32 n;
   f32 shadow;
@@ -450,52 +472,40 @@ static void FUN_00629fa0(char *o) {
   } while (n != 0);
   *(u16 *)(o + 0x16c) &= 0xc3ff;
   *(i16 *)(o + 0x1b8) = -1;
-  if (*(i32 *)(g_unk00a94740 + 0x10) > 0) {
-    off = 0;
-    do {
-      i16 s = *(i16 *)(off + *(char **)(g_unk00a94740 + 0x18));
-      if (*(i8 *)(*(char **)(*(char **)(g_unk00a94740 + 0x20) + 0x24 +
-                             s * 0x48) +
-                  0x234) == *(i8 *)(o + 0x1ba)) {
-        *(i16 *)(o + 0x1b8) = s;
-        if (g_unk00961b04 != -1 &&
-            *(i32 *)(*(char **)(*(char **)(g_unk00a94740 + 0x18) + 0xc + off) +
-                     g_unk00961b04 * 4) != 0) {
-          *(u16 *)(o + 0x16c) |= 0x400;
-        }
-        if (g_unk00961b08 != -1 &&
-            *(i32 *)(*(char **)(*(char **)(g_unk00a94740 + 0x18) + 0xc + off) +
-                     g_unk00961b08 * 4) != 0) {
-          *(u16 *)(o + 0x16c) |= 0x2000;
-        }
-        if (g_unk00961ae8 != -1 &&
-            *(i32 *)(*(char **)(*(char **)(g_unk00a94740 + 0x18) + 0xc + off) +
-                     g_unk00961ae8 * 4) != 0) {
-          *(u16 *)(o + 0x16c) |= 0x1000;
-        }
-        {
-          char *t;
-          if (g_unk00961aec != -1 &&
-              *(i32 *)((t = *(char **)(*(char **)(g_unk00a94740 + 0x18) + 0xc +
-                                       off)) +
-                       g_unk00961aec * 4) != 0 &&
-              g_unk00961af0 != -1 && *(i32 *)(t + g_unk00961af0 * 4) != 0 &&
-              g_unk00961af4 != -1 && *(i32 *)(t + g_unk00961af4 * 4) != 0) {
-            *(u16 *)(o + 0x16c) |= 0x800;
-            break;
-          }
-        }
+  for (i = 0; i < ((Sys629fa0 *)g_unk00a94740)->count; i++) {
+    i16 s = ((Sys629fa0 *)g_unk00a94740)->ents[i].id;
+    if (((Sys629fa0 *)g_unk00a94740)->chars[s].data->c234 ==
+        *(i8 *)(o + 0x1ba)) {
+      *(i16 *)(o + 0x1b8) = s;
+      if (g_unk00961b04 != -1 &&
+          ((Sys629fa0 *)g_unk00a94740)->ents[i].tab[g_unk00961b04] != 0) {
+        *(u16 *)(o + 0x16c) |= 0x400;
       }
-      i++;
-      off += 0x6c;
-    } while (i < *(i32 *)(g_unk00a94740 + 0x10));
+      if (g_unk00961b08 != -1 &&
+          ((Sys629fa0 *)g_unk00a94740)->ents[i].tab[g_unk00961b08] != 0) {
+        *(u16 *)(o + 0x16c) |= 0x2000;
+      }
+      if (g_unk00961ae8 != -1 &&
+          ((Sys629fa0 *)g_unk00a94740)->ents[i].tab[g_unk00961ae8] != 0) {
+        *(u16 *)(o + 0x16c) |= 0x1000;
+      }
+      if (g_unk00961aec != -1 &&
+          ((Sys629fa0 *)g_unk00a94740)->ents[i].tab[g_unk00961aec] != 0 &&
+          g_unk00961af0 != -1 &&
+          ((Sys629fa0 *)g_unk00a94740)->ents[i].tab[g_unk00961af0] != 0 &&
+          g_unk00961af4 != -1 &&
+          ((Sys629fa0 *)g_unk00a94740)->ents[i].tab[g_unk00961af4] != 0) {
+        *(u16 *)(o + 0x16c) |= 0x800;
+        break;
+      }
+    }
   }
-  ResetMiniAnimPacket(
-      o + 0x194,
-      ((*(u8 *)(*(i8 *)(o + 0x1ba) * 0x8c + 0x44 + g_unk00acd774) & 1) &&
-       (*(u16 *)(o + 0x16c) & 0x400))
-          ? g_unk00961b04
-          : g_unk00961ae4);
+  if ((*(u8 *)(*(i8 *)(o + 0x1ba) * 0x8c + 0x44 + g_unk00acd774) & 1) &&
+      (*(u16 *)(o + 0x16c) & 0x400)) {
+    ResetMiniAnimPacket(o + 0x194, g_unk00961b04);
+  } else {
+    ResetMiniAnimPacket(o + 0x194, g_unk00961ae4);
+  }
 }
 
 // Keeps FUN_00629fa0 alive and static until its callers (0x0062a250,
@@ -1011,7 +1021,7 @@ extern i16 DAT_00961b00;
 extern char DAT_00853230[];
 extern char DAT_00853264[];
 
-// STUB: LEGOBATMAN 0x0062b540
+// FUNCTION: LEGOBATMAN 0x0062b540
 static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
                         i16 *out2, i16 *out1) {
   if (a == 0 || door == 0 || out2 == 0 || out1 == 0) {
@@ -1019,19 +1029,17 @@ static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
   }
   *out1 = -1;
   *out2 = -1;
-  i16 v;
   if (door->type == SecurityDoorType_Find(DAT_00853230)) {
-    v = DAT_00961b00;
+    if (DAT_00961b00 != -1 && door->c1b8 >= 0 &&
+        apicharsys->ents[apicharsys->map[door->c1b8]].tab[DAT_00961b00] != 0) {
+      *out1 = DAT_00961b00;
+    }
   } else if (door->type == SecurityDoorType_Find(DAT_00853264)) {
-    v = DAT_00961af8;
-  } else {
-    goto next;
+    if (DAT_00961af8 != -1 && door->c1b8 >= 0 &&
+        apicharsys->ents[apicharsys->map[door->c1b8]].tab[DAT_00961af8] != 0) {
+      *out1 = DAT_00961af8;
+    }
   }
-  if (v != -1 && door->c1b8 >= 0 &&
-      apicharsys->ents[apicharsys->map[door->c1b8]].tab[v] != 0) {
-    *out1 = v;
-  }
-next:
   if (*out1 == -1 && DAT_00961ae4 != -1 && door->c1b8 >= 0 &&
       apicharsys->ents[apicharsys->map[door->c1b8]].tab[DAT_00961ae4] != 0) {
     *out1 = DAT_00961ae4;
@@ -1046,7 +1054,7 @@ next:
 }
 
 // FUNCTION: LEGOBATMAN 0x0062b680
-static i32 FUN_0062b680(SecDoorView_0062b680 *door, SecPlayer_0062b680 *pl) {
+static i32 FUN_0062b680(SecPlayer_0062b680 *pl, SecDoorView_0062b680 *door) {
   signed char t = door->type;
   if (SecurityDoorTypes[t].pad4[0] != 0) {
     SecChar_0062b680 *c = pl->l54->ch;
@@ -1072,7 +1080,7 @@ extern "C" f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 // Player in esi (custom convention), door on the stack.
-// STUB: LEGOBATMAN 0x0062b6e0
+// FUNCTION: LEGOBATMAN 0x0062b6e0
 static void FUN_0062b6e0(char *pl, char *door) {
   i16 anim;
   i16 alt;
@@ -1080,16 +1088,16 @@ static void FUN_0062b6e0(char *pl, char *door) {
   if (*(i16 *)(door + 0x16e) != 2) {
     return;
   }
-  if (FUN_0062b680((SecDoorView_0062b680 *)door, (SecPlayer_0062b680 *)pl)) {
+  if (FUN_0062b680((SecPlayer_0062b680 *)pl, (SecDoorView_0062b680 *)door)) {
     *(i16 *)(door + 0x16e) = 3;
     *(i32 *)(door + 0x15c) = 0;
     if (FUN_0062b540((SecDoorView_0062b540 *)door, (SecObj_0062b540 *)pl, &anim,
                      &alt) == 0) {
       return;
     }
+    *(u8 *)(pl + 0x9db) = (u8)g_unk0096059c;
     *(f32 *)(pl + 0x98c) = 0.0f;
     *(u32 *)(pl + 0x9e4) &= 0xffffffbf;
-    *(u8 *)(pl + 0x9db) = (u8)g_unk0096059c;
     *(i16 *)(pl + 0x9d0) = anim;
     *(char **)(pl + 0x9bc) = door;
     *(u8 *)(pl + 0x9df) = 0;
@@ -1117,9 +1125,9 @@ static void FUN_0062b6e0(char *pl, char *door) {
         (*(i32 **)(*(char **)(pl + 0x50) + 0xc))[ClimbDefault] != 0) {
       *(u8 *)(pl + 0x9db) = (u8)g_unk0096059c;
       *(char **)(pl + 0x9bc) = door;
+      *(i16 *)(pl + 0x9d0) = ClimbDefault;
       *(f32 *)(pl + 0x98c) = 0.0f;
       *(u32 *)(pl + 0x9e4) &= 0xffffffbf;
-      *(i16 *)(pl + 0x9d0) = ClimbDefault;
       *(u8 *)(pl + 0x9df) = 0;
       *(char **)(door + 0x15c) = pl;
       dur = _AnimDuration(*(i16 *)(pl + 0x15b0), *(i16 *)(pl + 0x9d0), 0.0f,
@@ -1128,8 +1136,8 @@ static void FUN_0062b6e0(char *pl, char *door) {
       if (dur <= 0.0f) {
         *(f32 *)(pl + 0x998) = 1.0f;
       }
-      *(i16 *)(pl + 0x5a) = *(i16 *)(door + 0x16a) + (i16)0x8000;
       *(char **)(door + 0x15c) = pl;
+      *(i16 *)(pl + 0x5a) = *(i16 *)(door + 0x16a) + (i16)0x8000;
     }
   }
   GameAudio_PlaySfx(0x45, 0, 0, 0);
@@ -1189,7 +1197,7 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
     if (*(char **)(o + 0x9bc) != 0) {
       *(u16 *)(*(char **)(o + 0x9bc) + 0x16c) |= 0x80;
       cur = *(char **)(o + 0x9bc);
-      if (FUN_0062b680((SecDoorView_0062b680 *)cur, (SecPlayer_0062b680 *)o)) {
+      if (FUN_0062b680((SecPlayer_0062b680 *)o, (SecDoorView_0062b680 *)cur)) {
         *(u16 *)(cur + 0x16c) |= 0x100;
       }
     }
@@ -1234,7 +1242,7 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
     *(u16 *)(res + 0x16c) |= 0x80;
     {
       u32 fl = *(u16 *)(res + 0x16c);
-      if (FUN_0062b680((SecDoorView_0062b680 *)res, (SecPlayer_0062b680 *)o)) {
+      if (FUN_0062b680((SecPlayer_0062b680 *)o, (SecDoorView_0062b680 *)res)) {
         *(u16 *)(res + 0x16c) = (u16)(fl | 0x100);
       }
     }

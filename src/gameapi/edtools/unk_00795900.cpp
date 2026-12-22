@@ -1389,7 +1389,7 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle,
       NuVecRotateY((nuvec_s *)&second, (nuvec_s *)&second, -next_angle);
       break;
     case 2:
-      Vec4Set(first, 0.0f * radius, radius, 0.0f * radius);
+      Vec4Set(first, 0.0f * radius, radius, (0.0f * radius));
       NuVecRotateZ((nuvec_s *)&first, (nuvec_s *)&first, -angle);
       Vec4Set(second, 0.0f * radius, radius, 0.0f * radius);
       NuVecRotateZ((nuvec_s *)&second, (nuvec_s *)&second, -next_angle);

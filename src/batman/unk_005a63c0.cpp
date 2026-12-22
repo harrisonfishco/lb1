@@ -729,7 +729,7 @@ void PlaySfxById(i32 sfx_id, nuvec_s *position);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void NewBuzzFrames(void *pad, i32 frames, i32);
 
-// STUB: LEGOBATMAN 0x005a7970
+// FUNCTION: LEGOBATMAN 0x005a7970
 i32 FUN_005a7970(Unk5a7970Obj *obj, i32 anim, f32 *out) {
   if (LEGOCONTEXT_TECHNO != -1 && obj->f9db == LEGOCONTEXT_TECHNO &&
       obj->ent != 0 && anim != -1 && obj->f9d0 == anim &&
@@ -742,8 +742,8 @@ i32 FUN_005a7970(Unk5a7970Obj *obj, i32 anim, f32 *out) {
     f32 val = obj->ent->f74;
     *out = val;
     if (!(obj->ent->f8b & 0x20)) {
-      if ((val < 0.0f && (kind == 0 || (obj->ent->f84 & 1))) ||
-          (val > 0.0f && kind == 2)) {
+      if (val < 0.0f ? (kind == 0 || (obj->ent->f84 & 1))
+                     : (val > 0.0f && kind == 2)) {
         PlaySfxById(obj->ent->anim->sfx, &obj->ent->pos);
         f32 a = *out;
         u32 bits = *(u32 *)&a;

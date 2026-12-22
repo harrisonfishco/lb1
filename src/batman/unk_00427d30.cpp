@@ -129,8 +129,8 @@ void FUN_00426270(void) {
   model = (i32)APICharacterLoaded(ents[0].id);
   if (model != 0) {
     ExtraModels_MakeList(ents, 1, g_unk009363ac, list, 4);
-    for (u16 *p = (u16 *)list; *p != 0xffff; p++) {
-      ents[n].id = *p;
+    for (i32 i = 0; (u16)list[i] != 0xffff; i++) {
+      ents[n].id = list[i];
       ents[n].flag = 1;
       n++;
     }

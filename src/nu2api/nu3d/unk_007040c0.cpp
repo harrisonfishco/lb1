@@ -999,7 +999,7 @@ void FUN_00707150(Unk7150Ctl *p, i32 level) {
     if (n == 1)
       w = 1.0f;
     else
-      w = (1.0f - fi / n) + fi / n * 0.0;
+      w = (1.0f - (fi / n)) + fi / n * 0.0;
     Unk707da0Mtx proj;
     if (p->mode == 1) {
       f32 scale;

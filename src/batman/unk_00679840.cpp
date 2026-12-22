@@ -268,12 +268,13 @@ void WorldMapBase::SetAreaOpenComplete(i32 area_id, i32 open, i32 complete) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00678e50
-// only the min/max compare operand order differs (cmp from, to; jl)
+// FUNCTION: LEGOBATMAN 0x00678e50
 f32 WorldMapBase::GetTotalDistance(int from, int to) {
   f32 total = 0.0f;
-  int lo = to > from ? from : to;
-  int hi = to < from ? from : to;
+  int hi = to;
+  int lo = from < hi ? from : hi;
+  if (from > hi)
+    hi = from;
   for (int i = lo; i < hi; i++) {
     if (locations[i].type != 2) {
       VuVec d = locations[i + 1].pos - locations[i].pos;
@@ -751,7 +752,7 @@ extern f32 g_unk0086efe0;
 // GLOBAL: LEGOBATMAN 0x00859b64
 extern f32 g_unk00859b64;
 
-// STUB: LEGOBATMAN 0x0067a3e0
+// FUNCTION: LEGOBATMAN 0x0067a3e0
 void WorldMapBase::ToggleInteractive(int a, int b) {
   i950 = -1;
   if (IsInteractiveMode() != 0) {
@@ -779,14 +780,14 @@ void WorldMapBase::ToggleInteractive(int a, int b) {
   if (b != 0)
     v930 = locations[location_idx].pos;
   camera_pos = GetDefaultCameraPosition();
-  v900.x = 0.0f;
-  v900.y = 0.0f;
-  v900.z = 0.0f;
-  v900.w = 1.0f;
-  f32 inv = 1.0f / zoom_interactive_max;
+  f32 *v = &v900.x;
+  v[0] = 0.0f;
+  v[1] = 0.0f;
+  v[2] = 0.0f;
+  v[3] = 1.0f;
   mode = 1;
   fade_mode = 1;
-  f920 = inv;
+  f920 = 1.0f / zoom_interactive_max;
   fade_end = 1.0f;
   fade_duration = g_unk0086efe0;
   fade_target = g_unk00859b64;

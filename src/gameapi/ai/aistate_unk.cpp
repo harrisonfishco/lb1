@@ -306,7 +306,7 @@ void FUN_006a61b0(void *v) { g_ad690c = v; }
 static void *g_ad6910;
 void FUN_006a61c0(void *v) { g_ad6910 = v; }
 
-static f32 (*g_ad692c)(struct APIOBJECT *);
+f32 (*g_ad692c)(struct APIOBJECT *);
 
 // FUNCTION: LEGOBATMAN 0x006a61d0
 void FUN_006a61d0(void *v) { g_ad692c = (f32 (*)(struct APIOBJECT *))v; }
@@ -2284,7 +2284,7 @@ void FUN_006a9e20(void *context, AIPATH *path, AIPATHNODE *node) {
       connection->horizontal_distance =
           NuVecXZDist(&node->position, &other->position, &delta);
     }
-    i32 angle = (i32)(NuAtan2(delta.x, delta.z) * 10430.378350470453);
+    i32 angle = (i32)(NuAtan2(delta.x, delta.z) * 10430.378f);
     connection->rotation = (i16)angle;
     if (connection->max_horizontal_distance != 0.0f) {
       if (connection->horizontal_distance >
@@ -2440,15 +2440,19 @@ __declspec(noinline) i32 WithinConnection(
     second_radius = second->radius;
   }
 
-  if (first->has_special != 0 &&
-      (path->updated_node_bits[connection->node_indices[0] / 8] &
-       (1 << (connection->node_indices[0] % 8))) == 0) {
-    FUN_006a9f40(context, path, first);
+  {
+    i32 index0 = connection->node_indices[0];
+    if (first->has_special != 0 &&
+        (path->updated_node_bits[(u32)index0 / 8] & (1 << (index0 % 8))) == 0) {
+      FUN_006a9f40(context, path, first);
+    }
   }
-  if (second->has_special != 0 &&
-      (path->updated_node_bits[connection->node_indices[1] / 8] &
-       (1 << (connection->node_indices[1] % 8))) == 0) {
-    FUN_006a9f40(context, path, second);
+  {
+    i32 index1 = connection->node_indices[1];
+    if (second->has_special != 0 &&
+        (path->updated_node_bits[(u32)index1 / 8] & (1 << (index1 % 8))) == 0) {
+      FUN_006a9f40(context, path, second);
+    }
   }
 
   delta.x = position->x - first->position.x;
@@ -2671,7 +2675,7 @@ i32 WithinConnection(void *context, NUVEC *position, AIPATH *path,
 f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
                               NUVEC *closest);
 
-// STUB: LEGOBATMAN 0x006aa980
+// FUNCTION: LEGOBATMAN 0x006aa980
 void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPathInfoW *info,
                        AIPATH *path, i32 checks, i32 search_all_paths,
                        f32 *nearest_distance_squared) {
@@ -2792,8 +2796,8 @@ void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPathInfoW *info,
             }
           }
         }
-        ++info->next_check;
       }
+      ++info->next_check;
       if (info->next_check >= info->path->node_count || inside_extents == 0) {
         info->next_check = 0;
         ++info->path_index;
@@ -3075,7 +3079,7 @@ u32 NuRandInt(void);
 
 static void AisysallVecZero(NUVEC *v) { v->z = v->y = v->x = 0.0f; }
 
-// STUB: LEGOBATMAN 0x006ab640
+// FUNCTION: LEGOBATMAN 0x006ab640
 i32 FUN_006ab640(AIGROUP *group, AIROW *row, AIROW *previous,
                  APIOBJECT *leader) {
   i32 i;
@@ -3172,8 +3176,8 @@ i32 FUN_006ab640(AIGROUP *group, AIROW *row, AIROW *previous,
   NuVecRotateY(&rotated, &offset, row->rotation);
   NuVecAdd(&centre, &rotated, &row->position);
   if (!row->is_turning) {
-    path = row->path_info.path;
     if (row->path_info.connection == row->next_connection) {
+      path = row->path_info.path;
       node = &path->nodes[row->path_info.connection
                               ->node_indices[row->path_info.direction == 0]];
       distance = NuVecXZDistSqr(&row->position, &node->position, &rotated);
@@ -3208,9 +3212,9 @@ i32 FUN_006ab640(AIGROUP *group, AIROW *row, AIROW *previous,
         return 1;
       }
     } else {
-      nodes = path->nodes;
-      node = &nodes[row->next_connection->node_indices[0]];
-      other = &nodes[row->next_connection->node_indices[1]];
+      next = row->next_connection;
+      node = &row->path_info.path->nodes[next->node_indices[0]];
+      other = &row->path_info.path->nodes[next->node_indices[1]];
       distance = FUN_00691540(&node->position, &other->position, &centre);
       if (distance <= group->radius * group->radius) {
         row->is_turning = 1;
@@ -3231,8 +3235,8 @@ i32 FUN_006ab640(AIGROUP *group, AIROW *row, AIROW *previous,
     } else {
       row->is_turning = 0;
       row->path_info.connection = row->next_connection;
-      row->next_connection = NULL;
       row->path_info.direction = row->next_direction;
+      row->next_connection = NULL;
     }
     row->rotation = NuAngAdd(difference, row->rotation);
     NuVecRotateY(&rotated, &offset, row->rotation);
@@ -3263,7 +3267,7 @@ i32 FUN_006ab640(AIGROUP *group, AIROW *row, AIROW *previous,
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x006abb60
+// FUNCTION: LEGOBATMAN 0x006abb60
 i32 FUN_006abb60(AIGROUP *group, AIROW *row, AIROW *previous,
                  APIOBJECT *leader) {
   i32 i;

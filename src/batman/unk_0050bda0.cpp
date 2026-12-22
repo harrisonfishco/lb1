@@ -117,10 +117,10 @@ extern i32 g_93e144;
 // GLOBAL: LEGOBATMAN 0x009cedb8
 extern i32 g_9cedb8;
 
-// STUB: LEGOBATMAN 0x0050c100
+// FUNCTION: LEGOBATMAN 0x0050c100
 void SlumsB_Init(WORLDINFO_s *world_) {
   Unk50c100World *world = (Unk50c100World *)world_;
-  char buf[16];
+  char buf[32];
   if (g_unk009ca264 == 0) {
     g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "DiscoComplete", 0);
   }
@@ -176,15 +176,13 @@ void SlumsB_Init(WORLDINFO_s *world_) {
   g_9c9fc0 = FUN_005cab70(world, "build_discoball");
   g_9c9fc4 = FUN_005cab70(world, "build_column1");
   g_9c9fc8 = FUN_005cab70(world, "build_column2");
-  Unk50c100Sp *sp = g_9cef1c;
-  void **gz = g_9cf3ec;
-  i32 i = 1;
-  for (i32 n = 3; n != 0; n--, sp++, i++, gz++) {
-    sprintf(buf, "disco_on_spin%d", i + 2);
-    NuSpecialFind(world->scene, sp, buf, 1);
+  i32 i;
+  for (i = 0; i < 3; i++) {
+    sprintf(buf, "disco_on_spin%d", i + 3);
+    NuSpecialFind(world->scene, &g_9cef1c[i], buf, 1);
     if (g_9cb33c == 0) {
-      sprintf(buf, "disco_off%d", i);
-      *gz = GizmoFindByName(world->gizmo_sys, g_93e144, buf);
+      sprintf(buf, "disco_off%d", i + 1);
+      g_9cf3ec[i] = GizmoFindByName(world->gizmo_sys, g_93e144, buf);
     }
   }
   g_9cedb8 = 0;

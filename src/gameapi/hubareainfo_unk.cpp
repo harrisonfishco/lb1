@@ -216,12 +216,12 @@ float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern GameObject_s *Player[8];
 
 // STUB: LEGOBATMAN 0x006183e0
-// nearest episode special to the given players (mask); orig loads the list via
-// eax and recomputes &info->sp2 per pass, ours keeps it as a second IV
+// nearest episode special to the given players (mask); orig tests the first
+// episode via eax and recomputes &info->sp2 per pass, ours keeps a second IV
 HUBEPISODEINFO *HubEpisodeInfo_FindNearestMapToPlayers(u32 players) {
   HUBEPISODEINFO *best = NULL;
   HUBEPISODEINFO *info = g_unk00acb6e8;
-  if (info != NULL) {
+  if (g_unk00acb6e8 != NULL) {
     f32 best_dist = 25.0f;
     for (; info->episode != -1; info++) {
       if (NuSpecialExistsFn((nuhspecial_s *)info->sp2)) {

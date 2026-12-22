@@ -69,12 +69,14 @@ struct Unk4b5f50Mid {
   char pad0[8];
   Unk4b5f50Inner *inner;
 };
+struct Unk4b5f50World {
+  char pad0[0x138];
+  Unk4b5f50Mid *mid;
+};
 struct Unk4b5f50Obj {
   char pad0[0x80];
   nuvec_s pos;
-  char pad8c[0x138 - 0x8c];
-  Unk4b5f50Mid *mid;
-  char pad13c[0x1298 - 0x13c];
+  char pad8c[0x1298 - 0x8c];
   i32 light;
 };
 extern "C++" i32 rtlDynamicEnable(i32 id, i32 enabled);
@@ -106,9 +108,9 @@ extern f32 Unk941540;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-// STUB: LEGOBATMAN 0x004b5f50
+// FUNCTION: LEGOBATMAN 0x004b5f50
 // Force-lightning bolt between two points: dynamic light, laser, debris at
-// each end. world (arg 1) is unused here.
+// each end.
 void FUN_004b5f50(void *world, Unk4b5f50Obj *obj, nuvec_s *a, nuvec_s *b,
                   f32 prob) {
   nuvec_s delta;
@@ -130,21 +132,23 @@ void FUN_004b5f50(void *world, Unk4b5f50Obj *obj, nuvec_s *a, nuvec_s *b,
   if (prob == 0.0f || prob < 2.5f) {
     NuLgtLaser(lightning_type, Unk941534, Unk941538, Unk94153c, a, &delta,
                0xff00f000, Unk941540, radius);
-  } else if ((f64)qrand() > (prob - 2.5) / 2.5 * 52428.8) {
+  } else if ((f64)qrand() > (prob - 2.5) / 2.5 * 52428.8f) {
     NuLgtLaser(lightning_type, Unk941534, Unk941538, Unk94153c, a, &delta,
                0xff00f000, Unk941540, radius);
   }
   ray = delta;
   if (NewRayCastScaleYMask(a, &ray, 0.0f, 1.0f, 0, 0)) {
     NuVecAdd(&hit, a, &ray);
-    AddVariableShotDebrisEffectTimed1(obj->mid->inner->effect, &hit, 60,
-                                      FRAMETIME, 0, 0, 0);
+    AddVariableShotDebrisEffectTimed1(
+        ((Unk4b5f50World *)world)->mid->inner->effect, &hit, 60, FRAMETIME, 0,
+        0, 0);
   }
   NuVecNeg(&ray, &delta);
   if (NewRayCastScaleYMask(b, &ray, 0.0f, 1.0f, 0, 0)) {
     NuVecAdd(&hit, b, &ray);
-    AddVariableShotDebrisEffectTimed1(obj->mid->inner->effect, &hit, 60,
-                                      FRAMETIME, 0, 0, 0);
+    AddVariableShotDebrisEffectTimed1(
+        ((Unk4b5f50World *)world)->mid->inner->effect, &hit, 60, FRAMETIME, 0,
+        0, 0);
   }
 }
 

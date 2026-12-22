@@ -376,7 +376,7 @@ static void FUN_004f3370(u32 index) {
   if (S.obj == 0 || S.target == 0 || (SOBJ->flags & 2) == 0) {
     return;
   }
-  f32 t = FRAMETIME + S.f20;
+  f32 t = S.f20 + FRAMETIME;
   S.f20 = t;
   if (S.state == 2) {
     if (*(u8 *)(S.target + 0x9db) != 0x54) {
@@ -446,7 +446,7 @@ static void FUN_004f3370(u32 index) {
       S.f28 = g_unk00851120;
       return;
     }
-    if (!(t <= g_unk00851120)) {
+    if (t > 2.0f) {
       S.state = 0;
       S.target = 0;
       SOBJ->flags &= 0xfffd;
@@ -506,7 +506,9 @@ extern Unk004f37e0CInfo *g_unk0094176c;
 #define PTR(o, off) (*(char **)((o) + (off)))
 
 // STUB: LEGOBATMAN 0x004f37e0
-void FUN_004f37e0(char *obj) {
+void FUN_004f37e0(void *w, GameObject_s *o2) {
+  char *obj = (char *)o2;
+  char *world = (char *)w;
   char *list2[0x100];
   char *list[0x40];
   nuvec_s dir, tmp, lo, hi;
@@ -531,15 +533,16 @@ void FUN_004f37e0(char *obj) {
         goto done;
     }
     GameAudio_PlaySfx(0x9d, (nuvec_s *)(obj + 0x80), 0, 0);
-    F32(obj, 0x98c) = FRAMETIME + F32(obj, 0x98c);
-    if (F32(obj, 0x998) < 0.2 &&
+    t = FRAMETIME;
+    F32(obj, 0x98c) = t + F32(obj, 0x98c);
+    if (F32(obj, 0x998) < 0.2f &&
         (*(u32 *)(PTR(obj, 0x112c) + 4) & g_unk0095f730))
       F32(obj, 0x998) = 0.2f;
     if ((F32(obj, 0x998) = t = F32(obj, 0x998) - FRAMETIME) <= 0.0f) {
       U8(obj, 0x9db) = 0xff;
       goto done;
     }
-    if (t < F32(obj, 0x988) && F32(obj, 0x98c) > F32(obj, 0x988)) {
+    if (F32(obj, 0x988) > 0.0f && F32(obj, 0x98c) > F32(obj, 0x988)) {
       U8(obj, 0x9db) = 0xff;
       goto done;
     }
@@ -547,12 +550,12 @@ void FUN_004f37e0(char *obj) {
       goto done;
     NuVecRotateY(&dir, &v001, U16(obj, 0x246));
     if (Cheat_IsOn(&g_unk00937270)) {
-      lo.x = F32(obj, 0x80) - 1.1;
-      lo.y = F32(obj, 0x84) - 1.1;
-      lo.z = F32(obj, 0x88) - 1.1;
-      hi.x = F32(obj, 0x80) + 1.1;
-      hi.y = F32(obj, 0x84) + 1.1;
-      hi.z = F32(obj, 0x88) + 1.1;
+      lo.x = F32(obj, 0x80) - 1.1f;
+      lo.y = F32(obj, 0x84) - 1.1f;
+      lo.z = F32(obj, 0x88) - 1.1f;
+      hi.x = F32(obj, 0x80) + 1.1f;
+      hi.y = F32(obj, 0x84) + 1.1f;
+      hi.z = F32(obj, 0x88) + 1.1f;
       n = 0;
       o = g_unk00ab364c;
       for (i = 0; i < g_unk00ab3648; i++, o += 0x1648) {
@@ -591,16 +594,16 @@ void FUN_004f37e0(char *obj) {
         }
       }
     }
-    g = PTR(obj, 0x5230);
+    g = PTR(world, 0x5230);
     if (g != 0) {
-      lo.x = F32(obj, 0x80) - 2.0;
-      lo.y = F32(obj, 0x84) - 2.0;
-      lo.z = F32(obj, 0x88) - 2.0;
-      hi.x = F32(obj, 0x80) + 2.0;
-      hi.y = F32(obj, 0x84) + 2.0;
-      hi.z = F32(obj, 0x88) + 2.0;
+      lo.x = F32(obj, 0x80) - 1.7f;
+      lo.y = F32(obj, 0x84) - 1.7f;
+      lo.z = F32(obj, 0x88) - 1.7f;
+      hi.x = F32(obj, 0x80) + 1.7f;
+      hi.y = F32(obj, 0x84) + 1.7f;
+      hi.z = F32(obj, 0x88) + 1.7f;
       n = 0;
-      for (i = 0; i < *(i32 *)(obj + 0x5228); i++, g += 0x12c) {
+      for (i = 0; i < *(i32 *)(world + 0x5228); i++, g += 0x12c) {
         u32 fl = *(u32 *)(g + 0xa0);
         if ((fl & 1) || !(fl & 0x800000) || !(fl & 0x4000) ||
             !(U8(g, 0xa4) & 0x40))
@@ -621,8 +624,9 @@ void FUN_004f37e0(char *obj) {
           list2[n++] = g;
       }
       if (n > 0 && ParticlesPerSecond(5.0f, FRAMETIME) > 0) {
-        GizmoBlowupBlowup((GIZMOBLOWUP_s *)list2[qrand() / (0xffff / n + 1)], 1,
-                          6, 1, 0, 1);
+        GIZMOBLOWUP_s *blowup =
+            (GIZMOBLOWUP_s *)list2[qrand() / (0xffff / n + 1)];
+        GizmoBlowupBlowup(blowup, 1, 6, 1, 0, 1);
         NewBuzzFrames(*(void **)PTR(obj, 0x112c), 2, 0);
         if (*(u8 *)(obj + 0x1fc) & 0x80)
           Unk_005d52f0(g_unk00960e1c);
@@ -630,19 +634,21 @@ void FUN_004f37e0(char *obj) {
     }
   } else if (U8(obj, 0x24d) != 0 && FUN_005cfd10(obj) != 0 &&
              (*(u32 *)(PTR(obj, 0x112c) + 8) & g_unk0095f730)) {
-    u16 id;
+    u16 id, id2;
     U8(obj, 0x9db) = 0x54;
     if (Cheat_IsOn(&g_unk00937280) && g_unk00961b14 != -1 &&
         *(i32 *)(PTR(PTR(obj, 0x50), 0xc) + g_unk00961b14 * 4) != 0) {
       id = g_unk00961b14;
+      id2 = g_unk00961b14;
       U8(obj, 0x9df) = 2;
     } else {
       id = g_unk00961b10;
+      id2 = g_unk00961b10;
       U8(obj, 0x9df) = 1;
     }
     F32(obj, 0x98c) = 0.0f;
     F32(obj, 0x998) = 0.3f;
-    U16(obj, 0x9d0) = id;
+    U16(obj, 0x9d0) = id2;
     U16(obj, 0x9d2) = id;
     if (*(u32 *)(PTR(PTR(obj, 0x54), 0x24) + 0x148) & 0x800000)
       F32(obj, 0x988) = 4.8f;

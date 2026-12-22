@@ -231,7 +231,7 @@ void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
                               0);
 }
 
-// STUB: LEGOBATMAN 0x004e3060
+// FUNCTION: LEGOBATMAN 0x004e3060
 void FUN_004e3060(char *actor, char *state, char *src, char *desc, f32 amount,
                   char *limit, u32 index) {
   char *world = (char *)WorldInfo_CurrentlyActive();
@@ -250,11 +250,12 @@ void FUN_004e3060(char *actor, char *state, char *src, char *desc, f32 amount,
   if ((fl & 0x80) == 0) {
     return;
   }
-  if (limit != NULL && *(f32 *)(limit + 0x100) > 0.0f) {
-    amount = NuFmin(*(f32 *)(limit + 0x100), amount);
-  }
+  f32 t = limit != NULL && *(f32 *)(limit + 0x100) > 0.0f
+              ? NuFmin(*(f32 *)(limit + 0x100), amount)
+              : amount;
+  amount = t;
   f32 scale;
-  if (amount < g_unk00851120) {
+  if (g_unk00851120 > amount) {
     scale = NuSinApprox(
         (i32)(amount * g_unk00851018 * g_unk00851418 + g_unk00851590) + 0x4000);
   } else {

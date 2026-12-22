@@ -87,7 +87,7 @@ void *FUN_00664ab0(void *world, char *player) {
   return result;
 }
 
-// STUB: LEGOBATMAN 0x00664c20
+// FUNCTION: LEGOBATMAN 0x00664c20
 void Unk_00664c20(char *o, i32 a, i32 *p) {
   f32 dur;
   f32 zero = 0.0f;
@@ -110,7 +110,7 @@ void Unk_00664c20(char *o, i32 a, i32 *p) {
     *(f32 *)(o + 0x98c) = g_unk008510a4;
   }
   *(f32 *)(o + 0x998) = *(f32 *)(o + 0x98c);
-  *(f32 *)(o + 0x970) = *(f32 *)(o + 0x98c);
+  *(f32 *)(o + 0x970) = zero;
   SuperCarry_PickUpBlowUp((GameObject_s *)o);
   Unk_005d52f0(g_unk00960eb4);
 }
@@ -159,13 +159,12 @@ void NewRumble(void *pad, f32 strength, i32 frames);
 void NewBuzz(void *pad, f32 duration, i32 frames);
 void GizmoBlowupAddDefaultExplosionDebris(void *position);
 
-// STUB: LEGOBATMAN 0x00664e00
+// FUNCTION: LEGOBATMAN 0x00664e00
 void FUN_00664e00(char *o) {
   char *blowup = *(char **)(o + 0x228);
   char *pl = *(char **)(o + 0xd4);
   f32 d[3];
   f32 dist;
-  u32 bits;
   char *pos;
   if (*(u8 *)(pl + 0x1fc) & 0x80) {
     NuSoundAddRumble(**(void ***)(pl + 0x112c), g_unk00851af4, 0, 0.0f,
@@ -182,9 +181,8 @@ void FUN_00664e00(char *o) {
     do {
       char *t = (char *)*p;
       if (t && (*(u8 *)(t + 0x1fc) & 0x80) && *(u8 *)(t + 0x257) == 0) {
-        dist = NuVecDist(t + 0x80, pos, d);
-        bits = *(u32 *)&dist & 0x7fffffff;
-        if (*(f32 *)&bits <
+        dist = NuFabs(NuVecDist(t + 0x80, pos, d));
+        if (dist <
             *(f32 *)((char *)*p + 0x1dc) + *(f32 *)(o + 0xe0) + g_unk008510a8) {
           ObjHitObj(pl, *p, 2, 0, 0, 1);
           NewRumble(**(void ***)(pl + 0x112c), g_unk008510a4, 0);

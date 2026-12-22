@@ -498,9 +498,7 @@ i32 FUN_00609660(Unk609660Src *src) {
 extern f32 g_unk00aca790;
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
-// STUB: LEGOBATMAN 0x006096c0
-// Same compare/branch logic as the original; only the order of the struct
-// copies (offset / minimum / maximum) differs. See brain/fn/006096c0.md.
+// FUNCTION: LEGOBATMAN 0x006096c0
 PUSHBLOCK *FUN_006096c0(void *world_ptr, void *block_ptr, i32 excluded,
                         PUSHBLOCK **support) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -525,12 +523,13 @@ PUSHBLOCK *FUN_006096c0(void *world_ptr, void *block_ptr, i32 excluded,
     if (NuSpecialGetVisibilityFn(&other->special) == 0) {
       continue;
     }
+    nuvec_s *other_position = other->position;
     nuvec_s offset = *position;
-    offset.x -= other->position->x;
-    offset.y -= other->position->y;
-    offset.z -= other->position->z;
-    nuvec_s maximum = other->bounds.max;
+    offset.x -= other_position->x;
+    offset.y -= other_position->y;
+    offset.z -= other_position->z;
     nuvec_s minimum = other->bounds.min;
+    nuvec_s maximum = other->bounds.max;
     minimum.x -= block->bounds.max.x;
     minimum.y -= block->bounds.max.y;
     minimum.z -= block->bounds.max.z;
@@ -1013,21 +1012,13 @@ i32 PushBlock_IsCompleteUnk0060bc90(PUSHBLOCK *block, i32 target) {
   return -1;
 }
 
-// STUB: LEGOBATMAN 0x0060bcd0
-// One jump differs: ours re-uses the output==0 jne, the original jumps
-// straight to the return-0 tail. Run 37 tried 14 shapes (early return,
-// if/else nesting, return-1 arms, a result local, ternary condition, `!`,
-// `>> output & 1`, two flat `&&` tests): none better than this one.
+// FUNCTION: LEGOBATMAN 0x0060bcd0
 i32 PushBlock_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   PUSHBLOCK *block = (PUSHBLOCK *)gizmo->object;
   if (block != NULL) {
-    if (output == 0) {
-      if (block->complete == 0)
-        return 0;
-    } else if ((block->complete & (1 << output)) == 0) {
-      return 0;
-    }
-    return 1;
+    if (PushBlock_IsCompleteUnk0060bc90(block, output) > 0)
+      return 1;
+    return 0;
   }
   return 0;
 }
@@ -1053,14 +1044,13 @@ void *PushBlocks_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(PUSHBLOCKPROGRESS));
 }
 
-// STUB: LEGOBATMAN 0x0060bd90
-// The three header stores interleave with the memset pushes differently.
+// FUNCTION: LEGOBATMAN 0x0060bd90
 void PushBlocks_ClearProgress(void *world, void *progress_ptr) {
   PUSHBLOCKPROGRESS *progress = (PUSHBLOCKPROGRESS *)progress_ptr;
   if (progress != NULL) {
-    progress->f14[0] = 0;
-    progress->f10[0] = -1;
-    progress->f18[0] = 0;
+    memset(progress->f14, 0, sizeof(progress->f14));
+    memset(progress->f10, -1, sizeof(progress->f10));
+    memset(progress->f18, 0, sizeof(progress->f18));
     memset(progress->pos[0], 0, 0);
     memset(progress->a0, 0, sizeof(progress->a0));
     memset(progress->pos[1], 0, sizeof(progress->pos[1]) * 2);

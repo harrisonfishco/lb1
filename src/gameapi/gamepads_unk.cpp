@@ -1914,7 +1914,7 @@ extern i32 g_unk00a963ec;
 extern i32 g_unk00a963f0;
 extern i32 g_unk00a97ba8;
 
-// STUB: LEGOBATMAN 0x005a39b0
+// FUNCTION: LEGOBATMAN 0x005a39b0
 i32 FUN_005a39b0(void) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   i32 skipped = 0;
@@ -1937,8 +1937,9 @@ i32 FUN_005a39b0(void) {
     skipped = 1;
   }
   Unk_0051fd20();
-  if (NuKeyboard_db(0x1c) != 0 || NuKeyboard_db(0x39) != 0 ||
-      0 != NuKeyboard_db(1)) {
+  if (NuKeyboard_db(0x1c) != 0 || NuKeyboard_db(0x39) != 0) {
+    skipped = 1;
+  } else if (0 != NuKeyboard_db(1)) {
     skipped = 1;
   }
   if (skipped != 0) {

@@ -438,7 +438,7 @@ void QuatInterpolateRotationMatrix(void *result, void *first, void *second,
                                    f32 t);
 void NewRumble(void *pad, f32 strength, i32 a);
 
-// STUB: LEGOBATMAN 0x00643720
+// FUNCTION: LEGOBATMAN 0x00643720
 i32 FUN_00643720(i32 key, i32 arg) {
   u32 sv[3];
   Unk642e40Mtx A;
@@ -454,8 +454,9 @@ i32 FUN_00643720(i32 key, i32 arg) {
   if (key == 0) {
     return 0;
   }
-  for (p = g_unk00ab364c + 0x9bc, i = 0; i < g_unk00ab3648; i++, p += 0x1648) {
-    b = p - 0x9bc;
+  for (i = 0; i < g_unk00ab3648; i++) {
+    b = g_unk00ab364c + i * 0x1648;
+    p = b + 0x9bc;
     if (!(*(i8 *)(p + 0x1f) == g_unk009604fc && *(i32 *)p == key)) {
       continue;
     }

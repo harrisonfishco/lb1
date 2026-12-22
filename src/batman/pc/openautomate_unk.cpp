@@ -222,9 +222,10 @@ extern "C" int oaGetNextCommand(struct oaCommand *command) {
 // buffer size: both as shipped.
 // STUB: LEGOBATMAN 0x00533710
 // orig keeps str in ebx and out in ebp, ours the other way round; str's home
-// in ebp is why ours takes it on the stack instead of in eax. 16 spellings
-// tried (size expression order, count/out/buf locals, loop forms, a second
-// str copy, statement order, non-const params): none moved it.
+// in ebp is why ours takes it on the stack instead of in eax. `size + 1` at
+// both uses gives the original's size arithmetic; count/out/buf locals, loop
+// forms, a second str copy, parameter order and non-const params did not move
+// the registers.
 static char *ReplaceAllUnk00533710(const char *find, const char *repl,
                                    const char *str) {
   size_t str_len = strlen(str);
@@ -234,8 +235,8 @@ static char *ReplaceAllUnk00533710(const char *find, const char *repl,
   const char *p;
   for (p = strstr(str, find); p != NULL; p = strstr(p + repl_len, find))
     count++;
-  size_t size = (repl_len - find_len) * count + str_len + 1;
-  char *buf = (char *)malloc(size);
+  size_t size = (repl_len - find_len) * count + str_len;
+  char *buf = (char *)malloc(size + 1);
   char *out = buf;
   for (p = strstr(str, find); p != NULL; p = strstr(str, find)) {
     size_t n = p - str;
@@ -245,7 +246,7 @@ static char *ReplaceAllUnk00533710(const char *find, const char *repl,
     memcpy(out, repl, repl_len);
     out += repl_len;
   }
-  strcpy_s(out, size, str);
+  strcpy_s(out, size + 1, str);
   return buf;
 }
 

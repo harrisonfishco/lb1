@@ -384,7 +384,7 @@ struct Unk5f9090View {
 
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 
-// STUB: LEGOBATMAN 0x005f9090
+// FUNCTION: LEGOBATMAN 0x005f9090
 void FUN_005f9090(Unk5f9090View *o, i32 flag) {
   f32 d = o->f220 - o->f21c;
   i32 r;
@@ -393,8 +393,8 @@ void FUN_005f9090(Unk5f9090View *o, i32 flag) {
   } else {
     r = 0;
   }
-  i32 sfx = flag == 0 ? (r != 0) * 2 + 0x65 : (r != 0) * 2 + 0x66;
-  GameAudio_PlaySfx(sfx, o->v80, 0, 0);
+  GameAudio_PlaySfx(flag == 0 ? (r ? 0x67 : 0x65) : (r ? 0x68 : 0x66), o->v80,
+                    0, 0);
 }
 
 extern f32 FRAMETIME;

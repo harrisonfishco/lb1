@@ -75,18 +75,24 @@ struct __declspec(align(16)) Vec3At514820 {
   Vec3At514820 Add(const Vec3At514820 &o);
 };
 
-// STUB: LEGOBATMAN 0x005145f0
+// FUNCTION: LEGOBATMAN 0x005145f0
 static void NuMtxMulInline(f32 *dst, f32 *a, f32 *b) {
   __declspec(align(16)) f32 t[16];
-  for (int r = 0; r < 4; r++) {
-    f32 *ar = a + r * 4;
-    if (r == 0 || r == 1 || r == 2 || r == 3) {
-    }
-    t[r * 4 + 0] = ar[0] * b[0] + ar[1] * b[4] + ar[2] * b[8] + ar[3] * b[12];
-    t[r * 4 + 1] = ar[0] * b[1] + ar[1] * b[5] + ar[2] * b[9] + ar[3] * b[13];
-    t[r * 4 + 2] = ar[0] * b[2] + ar[1] * b[6] + ar[2] * b[10] + ar[3] * b[14];
-    t[r * 4 + 3] = 0.0f;
-  }
+  t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
+  t[1] = a[1] * b[5] + a[0] * b[1] + a[2] * b[9] + a[3] * b[13];
+  t[2] = a[1] * b[6] + a[0] * b[2] + a[2] * b[10] + a[3] * b[14];
+  t[3] = 0.0f;
+  t[4] = a[5] * b[4] + b[0] * a[4] + a[6] * b[8] + b[12] * a[7];
+  t[5] = a[5] * b[5] + a[4] * b[1] + a[6] * b[9] + b[13] * a[7];
+  t[6] = a[5] * b[6] + a[4] * b[2] + a[6] * b[10] + b[14] * a[7];
+  t[7] = 0.0f;
+  t[8] = a[9] * b[4] + b[0] * a[8] + a[10] * b[8] + a[11] * b[12];
+  t[9] = a[9] * b[5] + a[8] * b[1] + a[10] * b[9] + a[11] * b[13];
+  t[10] = a[9] * b[6] + a[8] * b[2] + a[10] * b[10] + a[11] * b[14];
+  t[11] = 0.0f;
+  t[12] = a[13] * b[4] + b[0] * a[12] + a[14] * b[8] + a[15] * b[12];
+  t[13] = a[13] * b[5] + a[12] * b[1] + a[14] * b[9] + a[15] * b[13];
+  t[14] = a[13] * b[6] + a[12] * b[2] + a[14] * b[10] + a[15] * b[14];
   t[15] = 1.0f;
   NuMtxCopyInline(dst, t);
 }
@@ -128,8 +134,8 @@ void SeekSixAt514880::Update(f32 dt) {
     diff = SeekValF(cur[i], tgt[i], dt);
     cur[i] = diff;
     diff = diff - tgt[i];
-    f32 mag = NuFabs(diff);
-    if (g_c85caec > mag) {
+    f32 mag;
+    if ((mag = NuFabs(diff)) < g_c85caec) {
       tgt[i] = NuRandFloat();
     }
     if (cur[i] > bestVal) {

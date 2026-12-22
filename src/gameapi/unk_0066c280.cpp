@@ -52,13 +52,13 @@ typedef struct TELEPORT_s {
   nuhspecial_s special_c0; // 0xc0
   nuhspecial_s special_cc; // 0xcc
   nuhspecial_s special_d8; // 0xd8
-  u8 pade4[0xec - 0xe4];
-  numtx_s mtx[2]; // 0xec
-  u16 s16c;       // 0x16c
-  u16 s16e;       // 0x16e
-  u16 s170;       // 0x170
-  u16 s172;       // 0x172
-  f32 f174;       // 0x174
+  u16 rot[4];              // 0xe4
+  numtx_s mtx[2];          // 0xec
+  u16 s16c;                // 0x16c
+  u16 s16e;                // 0x16e
+  u16 s170;                // 0x170
+  u16 s172;                // 0x172
+  f32 f174;                // 0x174
 } TELEPORT;
 
 typedef struct TELEPORTPROGRESS_s {
@@ -72,7 +72,7 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 // GLOBAL: LEGOBATMAN 0x00967e74
 static char *Teleport_Prefix = "TLT_";
 // GLOBAL: LEGOBATMAN 0x00967e78
-i32 g_unk00967e78 = 2;
+static i32 g_unk00967e78 = 2;
 // GLOBAL: LEGOBATMAN 0x00967e7c
 static char *Teleport_OutputNames[2] = {"Occupied", "Not Occupied"};
 // GLOBAL: LEGOBATMAN 0x00967e84
@@ -131,8 +131,12 @@ TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
   return found;
 }
 
-// STUB: LEGOBATMAN 0x0066c3e0
-// register rotation from the second EdFileRead on (orig movsx eax, ours ecx).
+static inline void ReadString(char *s) {
+  i32 len = EdFileReadChar();
+  EdFileRead(s, len);
+}
+
+// FUNCTION: LEGOBATMAN 0x0066c3e0
 i32 Teleports_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   char name[0x40];
@@ -143,17 +147,15 @@ i32 Teleports_Load(void *world_ptr, void *unused) {
     world->teleport_count = 0;
     for (i32 i = 0; i < count; i++) {
       i32 failed = 0;
-      EdFileRead(t->name, EdFileReadChar());
-      EdFileRead(name, EdFileReadChar());
-      nugscn_s *scene = things_scene;
-      if (!NuSpecialFind(scene, &t->special_c0, name, 0))
+      ReadString(t->name);
+      ReadString(name);
+      if (!NuSpecialFind(things_scene, &t->special_c0, name, 0))
         failed = 1;
-      EdFileRead(name, EdFileReadChar());
+      ReadString(name);
       if (!NuSpecialFind(things_scene, &t->special_cc, name, 0))
         failed = 1;
-      EdFileRead(name, EdFileReadChar());
-      nugscn_s *scene2 = things_scene;
-      if (!NuSpecialFind(scene2, &t->special_d8, name, 0))
+      ReadString(name);
+      if (!NuSpecialFind(things_scene, &t->special_d8, name, 0))
         failed = 1;
       EdFileReadNuVec(&t->v40);
       EdFileReadNuVec(&t->v64);
@@ -446,28 +448,6 @@ void Teleports_ClearE8(WORLDINFO_s *world) {
   }
 }
 
-struct TpSpecial {
-  char d[0xc];
-};
-struct TpView {
-  u8 flags;
-  char pad1[0x1c - 1];
-  TpSpecial sp[2];
-  u16 rot[4];
-  numtx_s mtx[2];
-  char padbc[0xc4 - 0xbc];
-  f32 blend;
-  char pad_end[0x178 - 0xc8];
-};
-struct TpWorld {
-  char pad0[0x4790];
-  char *tps;
-  i32 count;
-};
-struct TpObj {
-  char pad0[0x1648 * 0 + 0x1c];
-  u8 f;
-};
 extern i32 g_unk00960544;
 extern i32 g_unk009cabf4;
 extern f32 FRAMETIME;
@@ -479,41 +459,42 @@ extern i32 NuSpecialExistsFn(void *sp);
 extern numtx_s *NuSpecialGetDrawMtx(void *sp);
 extern void NuMtxPreRotateX(numtx_s *m, i32 a);
 
-// STUB: LEGOBATMAN 0x0066cfc0
-void FUN_0066cfc0(TpWorld *w) {
-  TpView *t;
-  i32 i;
-  if (!w->tps)
-    return;
-  t = (TpView *)((char *)w->tps + 0xb0);
-  for (i = 0; i < WORLD->teleport_count; i++, t++) {
-    i32 j;
-    for (j = 0; j < 2; j++) {
-      t->rot[j] = SeekRot(t->rot[j], t->rot[j + 2], 5.0f);
-      if (NuSpecialExistsFn(&t->sp[j])) {
-        t->mtx[j] = *NuSpecialGetDrawMtx(&t->sp[j]);
-        NuMtxPreRotateX(&t->mtx[j], t->rot[j]);
+static inline void SpinPanel(u16 *rot, nuhspecial_s *sp, numtx_s *m) {
+  *rot = SeekRot(*rot, rot[2], 5.0f);
+  if (NuSpecialExistsFn(sp)) {
+    *m = *NuSpecialGetDrawMtx(sp);
+    NuMtxPreRotateX(m, *rot);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0066cfc0
+void FUN_0066cfc0(WORLDINFO_s *world) {
+  TELEPORT *t = world->teleports;
+  if (t != NULL) {
+    for (i32 i = 0; i < WORLD->teleport_count; i++, t++) {
+      for (i32 j = 0; j < 2; j++) {
+        SpinPanel(&t->rot[j], &(&t->special_cc)[j], &t->mtx[j]);
       }
-    }
-    if (g_unk00960544 != -1 && (t->flags & 4)) {
-      i32 k;
-      for (k = 0; k < HIGHGAMEOBJECT; k++) {
-        char *o = GAMEOBJECTS_unk + k * 0x1648;
-        if ((o[0x1fc] & 1) && o[0x9db] == g_unk00960544)
-          break;
+      if (g_unk00960544 != -1 && t->active) {
+        i32 k;
+        for (k = 0; k < HIGHGAMEOBJECT; k++) {
+          char *o = GAMEOBJECTS_unk + k * 0x1648;
+          if ((o[0x1fc] & 1) && o[0x9db] == g_unk00960544)
+            break;
+        }
+        if (k == HIGHGAMEOBJECT)
+          t->active = 0;
       }
-      if (k == HIGHGAMEOBJECT)
-        t->flags &= ~4;
+      f32 target;
+      if (g_unk009cabf4)
+        target = 1.0f;
+      else if (t->visible && t->enabled && !t->active)
+        target = 1.0f;
+      else
+        target = 0.0f;
+      if (t->f174 != target)
+        t->f174 = SeekLinearF(t->f174, target, (f32)(FRAMETIME * 4.0));
     }
-    f32 target;
-    if (g_unk009cabf4)
-      target = 1.0f;
-    else if ((t->flags & 1) && (t->flags & 2) && !(t->flags & 4))
-      target = 1.0f;
-    else
-      target = 0.0f;
-    if (t->blend != target)
-      t->blend = SeekLinearF(t->blend, target, (f32)(FRAMETIME * 4.0));
   }
 }
 

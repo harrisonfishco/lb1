@@ -442,7 +442,7 @@ extern i32 g_unk0096058c;
 // GLOBAL: LEGOBATMAN 0x00ac74fc
 extern u16 g_unk00ac74fc;
 
-// STUB: LEGOBATMAN 0x005e5850
+// FUNCTION: LEGOBATMAN 0x005e5850
 void FUN_005e5850(Unk5e5850Obj *obj, WORLDINFO_s *world) {
   i32 i;
   if (obj == 0 || (obj->flags1418 & 0x8000000) != 0) {
@@ -466,10 +466,9 @@ void FUN_005e5850(Unk5e5850Obj *obj, WORLDINFO_s *world) {
   if ((CInfo[obj->slot].flags & 0x400000) != 0) {
     return;
   }
-  i = 0;
   TUBE *t = world->tubes;
-  if (t != 0 && 0 < world->tube_count) {
-    do {
+  if (t != 0) {
+    for (i = 0; i < world->tube_count; i++, t++) {
       if (t->visible && t->active && !t->b2 &&
           (FUN_005e5570((Unk5e5570Obj *)obj, t, 0, 0) != 0 ||
            (obj->i9c0 == 5 && obj->i9c4 != 0))) {
@@ -491,9 +490,7 @@ void FUN_005e5850(Unk5e5850Obj *obj, WORLDINFO_s *world) {
         }
         return;
       }
-      i++;
-      t++;
-    } while (i < world->tube_count);
+    }
   }
 }
 

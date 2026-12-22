@@ -1134,11 +1134,12 @@ struct Unk004fe0c0Obj {
   i16 bolt_type; // 0x1600
 };
 
-// STUB: LEGOBATMAN 0x004fe0c0
+// FUNCTION: LEGOBATMAN 0x004fe0c0
 void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
   if (obj->packet == NULL) {
     return;
   }
+  f32 distance;
   if (obj->cooldown > 0.0f) {
     obj->cooldown -= FRAMETIME;
   }
@@ -1222,7 +1223,6 @@ void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
     obj->packet->pickup_timer = 0.0f;
     obj->packet->pickup_state = 0;
   } else if (obj->packet->count < maximum && (obj->f54->f24[0x144] & 4) != 0) {
-    f32 distance;
     Entry004919b0 *machine = FUN_004919b0((Owner004919b0 *)g_unk00960894,
                                           &obj->collision_position, &distance);
     if (machine != NULL && (machine->flags & 1) != 0 &&
@@ -1234,8 +1234,8 @@ void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
         if (distance < g_unk0093e824) {
           machine->flags |= 8;
         }
-        NewRumble(*obj->pad, (f32)((f64)qrand() * (1.0 / 65535.0) * (f64)0.4f),
-                  0);
+        NewRumble(*obj->pad,
+                  (f32)(qrand() * (f64)(1.0f / 65535.0f) * (f64)0.4f), 0);
         if (obj->packet->count < maximum) {
           NewBuzz(*obj->pad, 0.1f, 0);
           obj->packet->pickup_positions[obj->packet->count] = machine->pos;
@@ -1335,12 +1335,9 @@ void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
       break;
     }
     if (position != NULL) {
-      f32 scale;
-      if (g_unk00960894->area != 0) {
-        scale = *(f32 *)((char *)g_unk00960894->area + 0xb8);
-      } else {
-        scale = AreaPickupScale;
-      }
+      f64 scale = g_unk00960894->area != 0
+                      ? *(f32 *)((char *)g_unk00960894->area + 0xb8)
+                      : AreaPickupScale;
       void *message =
           AddGameMessage(g_unk00859b84, position, scale * g_unk00960ce8, 0,
                          0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);

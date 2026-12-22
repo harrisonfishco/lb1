@@ -225,7 +225,7 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r,
 
 #define SAVE_AT(off) ((u8 *)g_unk009c59cc + (off))
 
-// STUB: LEGOBATMAN 0x00431d80
+// FUNCTION: LEGOBATMAN 0x00431d80
 void InitGameBeforeConfig(void) {
   if (g_unk00a96070 != 0) {
     NuStrCpy(g_unk009cabdc, "BESLES-55135");
@@ -238,13 +238,12 @@ void InitGameBeforeConfig(void) {
   DEFAULTFPS = 1.0f / g_unk00a95fe4;
   g_unk00a95fe4 = 1.0f / 60.0f;
   g_unk00a9601c = 0.1f;
-  u32 cursor = (g_unk00a958a0 + 15) & ~15;
-  g_unk009c59cc = (EpisodeCheckGame *)cursor;
-  cursor += 0x7e18;
-  cursor = (cursor + 15) & ~15;
-  u8 *second = (u8 *)cursor;
-  cursor += 0x7e18;
-  g_unk00a958a0 = cursor;
+  g_unk00a958a0 = (g_unk00a958a0 + 15) & ~15;
+  g_unk009c59cc = (EpisodeCheckGame *)g_unk00a958a0;
+  g_unk00a958a0 += 0x7e18;
+  g_unk00a958a0 = (g_unk00a958a0 + 15) & ~15;
+  u8 *second = (u8 *)g_unk00a958a0;
+  g_unk00a958a0 += 0x7e18;
   g_unk009c59e0 = second;
   g_unk009c59d0 = SAVE_AT(0x7be8);
   SaveSystemInitialiseEx(6, GetGameU16_00431d70, g_unk009c59cc, 0x7e18, 1,

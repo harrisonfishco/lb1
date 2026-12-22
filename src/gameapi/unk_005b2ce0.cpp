@@ -511,16 +511,11 @@ typedef struct SPINNERANIMOBJ_s {
   f32 f1c; // 0x1c
 } SPINNERANIMOBJ;
 
-static inline f32 MaxFrameUnk(SPINNERANIMOBJ *obj) {
-  return obj->f18 > obj->f1c ? obj->f18 : obj->f1c;
-}
-static inline f32 MinFrameUnk(SPINNERANIMOBJ *obj) {
-  return obj->f18 < obj->f1c ? obj->f18 : obj->f1c;
+static inline SPINNERANIMOBJ *SpinnerAnimObj(SPINNER *spinner) {
+  return (SPINNERANIMOBJ *)spinner->anim_obj;
 }
 
-// STUB: LEGOBATMAN 0x005b4150
-// differs only by orig's `mov eax, ecx` before each min/max compare (the
-// compares read the anim object through eax, the selects through ecx).
+// FUNCTION: LEGOBATMAN 0x005b4150
 static i32 GizSpinner_WithinOutput(SPINNER *spinner) {
   SPINNERANIMOBJ *obj;
   SPINNERANIM *anim;
@@ -528,8 +523,12 @@ static i32 GizSpinner_WithinOutput(SPINNER *spinner) {
       (obj = (SPINNERANIMOBJ *)spinner->anim_obj) == NULL ||
       (anim = obj->anim) == NULL)
     return -1;
-  f32 hi = MaxFrameUnk(obj);
-  f32 lo = MinFrameUnk(obj);
+  f32 hi = SpinnerAnimObj(spinner)->f18 > SpinnerAnimObj(spinner)->f1c
+               ? obj->f18
+               : obj->f1c;
+  f32 lo = SpinnerAnimObj(spinner)->f18 < SpinnerAnimObj(spinner)->f1c
+               ? obj->f18
+               : obj->f1c;
   f32 range = hi - lo + 1.0f;
   f32 tolerance = range / 40.0f;
   i32 i;

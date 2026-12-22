@@ -898,16 +898,16 @@ void Unk590830Obj::InitItems() {
   }
 }
 
-// STUB: LEGOBATMAN 0x005908a0
+// FUNCTION: LEGOBATMAN 0x005908a0
 void Unk590830Obj::RunInit(i32 flag) {
-  Unk00590750Ent **ents[1];
+  Unk00590750Ent **p[1];
   if (!*((u8 *)this + 0x9c)) {
     InitItems();
   }
-  u32 n = Unk00590750(&ents[0], this);
+  u32 n = Unk00590750(&p[0], this);
   ((Unk0058f800Obj *)this)->SetB4(2);
   typedef void (*Fn)(Unk00590750Ent **, u32);
-  ((Fn)((i32 *)((Unk0058fce0Obj *)this)->GetF5b8())[1])(ents[0], n);
+  ((Fn)((i32 *)((Unk0058fce0Obj *)this)->GetF5b8())[1])(p[0], n);
   ((Unk0058f800Obj *)this)->SetB4(3);
   Unk_005902e0();
   if (flag) {
@@ -1011,13 +1011,13 @@ struct Unk005909e0Obj {
   void Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g);
 };
 
-// STUB: LEGOBATMAN 0x005909e0
+// FUNCTION: LEGOBATMAN 0x005909e0
 void Unk005909e0Obj::Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g) {
   Unk005909e0Block *block;
-  i32 id;
+  i32 ident;
   Unk005909e0Chunk *chunk;
   chunk = &chunks[index];
-  id = b;
+  ident = b;
   block = blocks[index];
   if (locked == 0) {
     chunk->size = AtlAlignUp<i32>(0x40, 0x10);
@@ -1038,7 +1038,7 @@ void Unk005909e0Obj::Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g) {
   }
   block->f28 = 0;
   block->f30 = c;
-  block->f4 = id;
+  block->f4 = ident;
   *(i64 *)&block->f18 = a;
   block->f8 = chunk->size;
   if (src != 0) {

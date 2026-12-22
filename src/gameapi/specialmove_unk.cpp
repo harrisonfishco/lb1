@@ -586,9 +586,10 @@ f32 *__fastcall FUN_0062ef90(SMObj0062ef90 *obj) {
   return 0;
 }
 
-static inline void SetAnim_0062f070(SMObj0062f070 *obj, i16 anim) {
-  obj->w42 = anim;
-  obj->w9d0 = anim;
+static inline void SetAnim_0062f070(SMObj0062f070 *obj, i16 anim, i16 other) {
+  u16 *p = &obj->w42;
+  *p = anim;
+  obj->w9d0 = other;
 }
 
 // STUB: LEGOBATMAN 0x0062f070
@@ -614,7 +615,7 @@ void SpecialMove_PickAnim_0062f070(SMObj0062f070 *obj) {
             return;
           }
         }
-        SetAnim_0062f070(obj, m->w2);
+        SetAnim_0062f070(obj, m->w2, m->w2);
       }
     }
   }
@@ -878,7 +879,7 @@ struct SMBit0View {
   u32 bit0 : 1;
 };
 
-// STUB: LEGOBATMAN 0x0062f750
+// FUNCTION: LEGOBATMAN 0x0062f750
 void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
   i32 i;
   char *o;
@@ -887,7 +888,6 @@ void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
   i32 has2;
   f32 dur;
   i32 ph;
-  f32 zero;
 
   if (a == 0 || b == 0 || idx < 0 || idx >= g_unk00acd804)
     return;
@@ -922,18 +922,16 @@ void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
       ph = 1;
   }
   *(u8 *)(a + 0x9db) = (u8)g_unk00960528;
-  *(u32 *)(a + 0x97c) = *(u32 *)(a + 0x80);
   *(u8 *)(a + 0x9de) = (u8)idx;
-  *(u32 *)(a + 0x980) = *(u32 *)(a + 0x84);
   *(char **)(a + 0x9a8) = b;
   *(i16 *)(a + 0x9d0) = phase;
-  *(u32 *)(a + 0x984) = *(u32 *)(a + 0x88);
-  *(f32 *)(a + 0x994) = dur;
-  *(u32 *)(a + 0x9e4) &= 0xbfbff93f;
-  *(f32 *)(a + 0x998) = dur;
+  *(nuvec_s *)(a + 0x97c) = *(nuvec_s *)(a + 0x80);
   *(u8 *)(a + 0x9d8) = *(u8 *)(move + 0x98);
   *(u8 *)(a + 0x9d6) = 0;
   *(u8 *)(a + 0x9da) = (u8)ph;
+  *(f32 *)(a + 0x994) = 0.0f;
+  *(u32 *)(a + 0x9e4) &= 0xbfbff93f;
+  *(f32 *)(a + 0x998) = 0.0f;
   *(f32 *)(a + 0x98c) = (f64)dur / FUN_0062f230(a);
   ((SMBit0View *)(a + 0x1310))->bit0 =
       (*(u32 *)(a + 0x130c) & 0x80000) || *(u8 *)(a + 0x131d) == 1 ? 1 : 0;
@@ -965,12 +963,12 @@ void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
       dur = AnimDuration(*(i16 *)(b + 0x15b0), phase, 0.0f, 0.0f, 1);
   }
   Player_ClearContext((GameObject_s *)b, 0);
-  *(u32 *)(b + 0x9e4) &= 0xffbffdff;
   *(u8 *)(b + 0x9db) = (u8)g_unk0096052c;
   *(u8 *)(b + 0x9de) = (u8)idx;
   *(char **)(b + 0x9a8) = a;
   *(i16 *)(b + 0x9d0) = phase;
   *(u8 *)(b + 0x9da) = (u8)ph;
+  *(u32 *)(b + 0x9e4) &= 0xffbffdff;
   *(f32 *)(b + 0x98c) = (f64)dur / FUN_0062f230(b);
   if (flag) {
     i32 ang;
@@ -978,7 +976,7 @@ void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
     ang = NuAtan2D(*(f32 *)(b + 0x5c) - *(f32 *)(a + 0x5c),
                    *(f32 *)(b + 0x64) - *(f32 *)(a + 0x64));
     *(i16 *)(a + 0x5a) = ang;
-    *(i16 *)(b + 0x5a) = (u32)ang + 0x8000;
+    *(u16 *)(b + 0x5a) = (u16)ang + 0x8000;
   }
   FUN_0062f420(*(i8 *)(b + 0x9de), a, (f32 *)(b + 0x97c));
 }
@@ -1086,14 +1084,14 @@ static __forceinline void SpecialMoveHitAround(char *obj, char *victim) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0062fd70
+// FUNCTION: LEGOBATMAN 0x0062fd70
 void FUN_0062fd70(char *obj) {
   if (g_unk0096052c != -1 && *(char *)(obj + 0x9db) == g_unk0096052c) {
-    char *other = *(char **)(obj + 0x9a8);
-    if (other == 0) {
+    if (*(char **)(obj + 0x9a8) == 0) {
       *(char *)(obj + 0x9db) = -1;
       return;
     }
+    char *other = *(char **)(obj + 0x9a8);
     char *move = (char *)SpecialMoves + *(char *)(obj + 0x9de) * 0x9c;
     f32 *anim = FUN_0062ef90((SMObj0062ef90 *)obj);
     if (anim != 0) {
@@ -1118,9 +1116,9 @@ void FUN_0062fd70(char *obj) {
             SpecialMoveHitAround(obj, other);
             FUN_0062fb60(obj);
           } else if (SpecialMoveObjFlag(obj, 0x80)) {
-            StunGameObject((*(char *)(obj + 0x9db) = -1, (GameObject_s *)obj),
-                           *(GameObject_s **)(obj + 0x9a8), g_unk00851400,
-                           0x80200);
+            *(char *)(obj + 0x9db) = -1;
+            StunGameObject((GameObject_s *)obj, *(GameObject_s **)(obj + 0x9a8),
+                           3.0f, 0x80200);
             return;
           }
           *(char *)(obj + 0x9db) = -1;
