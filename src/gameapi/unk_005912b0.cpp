@@ -19,8 +19,6 @@ void FUN_0058b970(char *light);
 
 extern ChainOwnerB *g_unk02a125cc;
 extern char g_unk02a125bf;
-extern f32 g_unk00851084;
-extern f32 g_unk00851070;
 extern i32 nuvec_zero[3];
 
 // STUB: LEGOBATMAN 0x0058f540
@@ -49,11 +47,11 @@ char *__stdcall RtlLightCreate(i32 a, i32 b, i32 c) {
           *(i32 *)(e + 0x28) = nuvec_zero[2];
           *(f32 *)(e + 0x1c) = g_unk0095e22c;
           *(i32 *)(e + 8) = 0x80808080;
-          *(f32 *)(e + 0x30) = *(f32 *)(e + 0) = g_unk00851084;
+          *(f32 *)(e + 0x30) = *(f32 *)(e + 0) = 10.0f;
           *(i32 *)(e + 0xc) = 0;
           *(i32 *)(e + 0x10) = 0;
           *(e + 0x18) = 1;
-          *(f32 *)(e + 0x34) = *(f32 *)(e + 4) = g_unk00851070;
+          *(f32 *)(e + 0x34) = *(f32 *)(e + 4) = 100.0f;
           *(f32 *)(e + 0x2c) = 0.0f;
           *(f32 *)(e + 0x3c) = 0.0f;
           *(f32 *)(e + 0x40) = 0.0f;

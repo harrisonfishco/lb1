@@ -701,12 +701,6 @@ extern i32 g_unk00aca588;
 extern i32 g_unk00960488;
 // GLOBAL: LEGOBATMAN 0x009604a0
 extern i32 g_unk009604a0;
-// GLOBAL: LEGOBATMAN 0x00858a78
-extern const f64 g_unk00858a78;
-// GLOBAL: LEGOBATMAN 0x00851338
-extern const f64 g_unk00851338;
-// GLOBAL: LEGOBATMAN 0x008510d4
-extern const f32 g_unk008510d4;
 // GLOBAL: LEGOBATMAN 0x00961ad4
 extern i16 g_unk00961ad4;
 // GLOBAL: LEGOBATMAN 0x009618d0
@@ -729,7 +723,8 @@ i32 FUN_005f9990(char *obj, i32 flag) {
       (g_unk009604a0 != -1 && *(i8 *)(obj + 0x9db) == g_unk009604a0)) {
     return 0;
   }
-  f32 lim = (*(f32 *)(obj + 0x188) - *(f32 *)(obj + 0x17c)) * g_unk00858a78;
+  f32 lim =
+      (*(f32 *)(obj + 0x188) - *(f32 *)(obj + 0x17c)) * 0.3330000042915344;
   f32 base =
       *(f32 *)(obj + 0x1524) * *(f32 *)(obj + 0xa8) + *(f32 *)(obj + 0x60);
   f32 sum = base + lim;
@@ -748,9 +743,8 @@ i32 FUN_005f9990(char *obj, i32 flag) {
     if (!ClimbTypeAllowed(*(i8 *)(obj + 0x8c0), obj)) {
       return ret;
     }
-    if (((*(u8 *)(obj + 0x24d) & 2) ||
-         (*(f32 *)(obj + 0x21c) != g_unk00851338 &&
-          base - *(f32 *)(obj + 0x21c) < lim)) &&
+    if (((*(u8 *)(obj + 0x24d) & 2) || (*(f32 *)(obj + 0x21c) != 2000000.0 &&
+                                        base - *(f32 *)(obj + 0x21c) < lim)) &&
         !ClimbTypeAllowed(*(i8 *)(obj + 0x251), obj)) {
       return ret;
     }
@@ -768,7 +762,7 @@ i32 FUN_005f9990(char *obj, i32 flag) {
     s = g_unk009618d0;
   }
   *(u32 *)(obj + 0x94c) = vx;
-  *(f32 *)(obj + 0x998) = g_unk008510d4;
+  *(f32 *)(obj + 0x998) = 0.25f;
   *(u32 *)(obj + 0x950) = vy;
   *(i16 *)(obj + 0x9d0) = s;
   *(u32 *)(obj + 0x954) = vz;
@@ -788,7 +782,7 @@ void FUN_005f9b90(char *obj) {
     u32 vx = *(u32 *)(obj + 0x144c);
     u32 vy = *(u32 *)(obj + 0x1450);
     u32 vz = *(u32 *)(obj + 0x1454);
-    *(f32 *)(obj + 0x998) = g_unk008510d4;
+    *(f32 *)(obj + 0x998) = 0.25f;
     *(u32 *)(obj + 0x94c) = vx;
     *(u32 *)(obj + 0x950) = vy;
     *(u32 *)(obj + 0x954) = vz;
@@ -798,7 +792,7 @@ void FUN_005f9b90(char *obj) {
     u32 vx = *(u32 *)(obj + 0x8b4);
     u32 vy = *(u32 *)(obj + 0x8b8);
     u32 vz = *(u32 *)(obj + 0x8bc);
-    *(f32 *)(obj + 0x998) = g_unk008510d4;
+    *(f32 *)(obj + 0x998) = 0.25f;
     *(u32 *)(obj + 0x94c) = vx;
     *(u32 *)(obj + 0x950) = vy;
     *(u32 *)(obj + 0x954) = vz;

@@ -2759,42 +2759,51 @@ void NuSpecialConstAlpha(int enabled, float alpha);
 i32 FUN_0073ab20(void *obj, int a2, int count, short *idx, int a5, int a6,
                  int a7);
 
-// STUB: LEGOBATMAN 0x0059b860
-void FUN_0059b860(char *obj, int a2, int count, short *idx, int a5, int a6,
-                  int a7) {
-  int first = 0;
-  int second = 0;
-  if (g_unk00a94774 != 1 && g_unk02a14dc0 != 0) {
-    if (count > 1) {
-      for (int i = 0; i < count; i++) {
-        if (idx[i] == 6) {
-          first = count - 1;
-          idx[i] = idx[count - 1];
-          count--;
-        }
-        if (idx[i] == 0) {
-          second = count - 1;
-          idx[i] = idx[count - 1];
-          count--;
-        }
+// FUNCTION: LEGOBATMAN 0x0059b860
+void FUN_0059b860(char *hierarchy, int world, int render_count, short *indices,
+                  int joints, int weights, int render_flags) {
+  i32 i;
+  i32 six;
+  i32 zero;
+  char *object;
+  i32 old;
+
+  six = 0;
+  zero = 0;
+  if (g_unk00a94774 == 1 || g_unk02a14dc0 == NULL) {
+    return;
+  }
+  if (render_count > 1) {
+    for (i = 0; i < render_count; ++i) {
+      if (indices[i] == 6) {
+        indices[i] = indices[render_count - 1];
+        six = render_count - 1;
+        --render_count;
+      }
+      if (indices[i] == 0) {
+        indices[i] = indices[render_count - 1];
+        zero = render_count - 1;
+        --render_count;
       }
     }
-    nurndr_forced_mtl = g_unk02a14dc0;
-    NuSpecialMtlMap(2, (void **)&g_unk02a14dc0);
-    int saved = (unsigned char)obj[0x1a0];
-    obj[0x1a0] = 1;
-    NuSpecialConstAlpha(1, 0.0f);
-    FUN_0073ab20(obj, a2, count, idx, a5, a6, a7);
-    NuSpecialConstAlpha(0, 0.0f);
-    NuSpecialMtlMap(0, 0);
-    nurndr_forced_mtl = 0;
-    obj[0x1a0] = saved;
-    if (first != 0) {
-      idx[first] = 6;
-    }
-    if (second != 0) {
-      idx[second] = 0;
-    }
+  }
+  nurndr_forced_mtl = g_unk02a14dc0;
+  NuSpecialMtlMap(2, (void **)&g_unk02a14dc0);
+  object = hierarchy;
+  old = (u8)object[0x1a0];
+  object[0x1a0] = 1;
+  NuSpecialConstAlpha(1, 0.0f);
+  FUN_0073ab20(hierarchy, world, render_count, indices, joints, weights,
+               render_flags);
+  NuSpecialConstAlpha(0, 0.0f);
+  NuSpecialMtlMap(0, NULL);
+  nurndr_forced_mtl = NULL;
+  object[0x1a0] = old;
+  if (six != 0) {
+    indices[six] = 6;
+  }
+  if (zero != 0) {
+    indices[zero] = 0;
   }
 }
 
@@ -3146,7 +3155,7 @@ struct EXTRAACTIONDATA_s {
 ACTIONINFO_s *APIActionInfo;
 
 // GLOBAL: LEGOBATMAN 0x00a94784
-EXTRAACTIONDATA_s *APIExtraActionData;
+static EXTRAACTIONDATA_s *APIExtraActionData = 0;
 
 // FUNCTION: LEGOBATMAN 0x0059c430
 void SetActionInfo(ACTIONINFO_s *action_info,
@@ -3171,29 +3180,26 @@ const char *ActionInfoName(i32 action) {
   return "?";
 }
 
-// STUB: LEGOBATMAN 0x0059c4b0
-// close: orig tests extra->name with cmp [esi],0 and reloads it for the
-// NuStrICmp call (check-then-reload); ours carries it in eax.
+// FUNCTION: LEGOBATMAN 0x0059c4b0
 i32 ActionFromName(const char *name) {
-  if (apicharsys == 0)
-    return -1;
+  i32 action;
+  EXTRAACTIONDATA_s *extra;
 
-  if (APIActionInfo != 0) {
-    for (i32 action = 0; action < apicharsys->model_id_capacity; ++action) {
-      if (NuStrICmp(APIActionInfo[action].name, name) == 0)
+  if (apicharsys == NULL) {
+    return -1;
+  }
+  if (APIActionInfo != NULL) {
+    for (action = 0; action < apicharsys->model_id_capacity; ++action) {
+      if (NuStrICmp(APIActionInfo[action].name, name) == 0) {
         return action;
+      }
     }
   }
-
   if (APIExtraActionData != NULL) {
-    EXTRAACTIONDATA_s *extra;
-    extra = APIExtraActionData;
-    if (extra->name != NULL) {
-      do {
-        if (NuStrICmp(extra->name, name) == 0)
-          return extra->action;
-        ++extra;
-      } while (extra->name != NULL);
+    for (extra = APIExtraActionData; extra->name != NULL; ++extra) {
+      if (NuStrICmp(extra->name, name) == 0) {
+        return extra->action;
+      }
     }
   }
   return -1;

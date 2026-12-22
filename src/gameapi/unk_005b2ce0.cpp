@@ -169,11 +169,6 @@ struct Unk5b2ff0Obj {
   f32 f2d8;
 };
 
-// GLOBAL: LEGOBATMAN 0x00851018
-extern const f64 g_unk00851018;
-// GLOBAL: LEGOBATMAN 0x008510e8
-extern const f64 g_unk008510e8;
-
 // STUB: LEGOBATMAN 0x005b2ff0
 static void FUN_005b2ff0(Unk5b2ff0Obj *o) {
   nuvec_s min, max, min2, max2;
@@ -195,9 +190,9 @@ static void FUN_005b2ff0(Unk5b2ff0Obj *o) {
   o->f2d8 = 1.0f;
   o->s8c = 0;
   o->s7c = cx;
-  o->f9c = (f32)(o->f94 * g_unk00851018);
+  o->f9c = (f32)(o->f94 * 0.5);
   o->ba8 = 1;
-  o->f94 = (f32)(o->f94 * g_unk008510e8);
+  o->f94 = (f32)(o->f94 * 0.4000000059604645);
   o->f98 = 0.0f;
 }
 

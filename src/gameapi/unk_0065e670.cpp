@@ -379,8 +379,6 @@ extern "C++" f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 f32 NuLineSegToPointDistSqrEx(nuvec_s *start, nuvec_s *end, nuvec_s *point,
                               nuvec_s *closest);
-// GLOBAL: LEGOBATMAN 0x00851344
-extern const f32 g_unk00851344;
 
 struct Unk65f200V {
   f32 x, y, z;
@@ -392,7 +390,7 @@ struct Unk65f200V {
 f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *outA, i32 *outB,
                  f32 *frac, f32 *frac2, f32 *total) {
   short *path = (short *)surf;
-  f32 best = g_unk00851344;
+  f32 best = 1000000000.0f;
   if (path != 0) {
     Unk65f200V closest;
     Unk65f200V prev, cur, c;
@@ -404,7 +402,7 @@ f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *outA, i32 *outB,
     i32 i = 1;
     i32 index = -1;
     char *data = *(char **)(path + 4);
-    closest.x = closest.y = closest.z = g_unk00851344;
+    closest.x = closest.y = closest.z = 1000000000.0f;
     prev = *(Unk65f200V *)data;
     if (1 < *path) {
       do {
@@ -484,12 +482,12 @@ struct Unk65f4b0Path {
 // Nearest point of one polyline to pos; returns the squared distance.
 static __forceinline f32 Unk65f4b0_ScanPath(Unk65f4b0Path *path, nuvec_s *pos,
                                             Unk65f200V *bestPt) {
-  f32 best = g_unk00851344;
+  f32 best = 1000000000.0f;
   Unk65f200V prev, cur, c, a, b;
   i32 index = -1;
   i32 i = 1;
   char *data = path->data;
-  bestPt->x = bestPt->y = bestPt->z = g_unk00851344;
+  bestPt->x = bestPt->y = bestPt->z = 1000000000.0f;
   prev = *(Unk65f200V *)data;
   if (1 < path->count) {
     do {
@@ -533,7 +531,7 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, f32 *outPt, i32 mode,
   if (obj == 0 || pos == 0 || mode == g_unk0096796c) {
     return 0;
   }
-  bestDist = g_unk00851344;
+  bestDist = 1000000000.0f;
   i32 n = *(i32 *)(obj + 0x30);
   if (*(char **)(ctx + 0x481c) != 0 && *(i32 *)(ctx + 0x4820) > 0) {
     i32 k;
@@ -543,7 +541,7 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, f32 *outPt, i32 mode,
           mode == *(i16 *)(*(char **)(ctx + 0x481c) + (i32)entry + 0x14)) {
         Unk65f4b0Path *path =
             *(Unk65f4b0Path **)(*(char **)(ctx + 0x481c) + (i32)entry);
-        f32 d = g_unk00851344;
+        f32 d = 1000000000.0f;
         Unk65f200V pt;
         if (path != 0) {
           d = Unk65f4b0_ScanPath(path, pos, &pt);

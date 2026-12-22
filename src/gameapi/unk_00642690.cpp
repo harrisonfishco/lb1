@@ -166,8 +166,6 @@ extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 // GLOBAL: LEGOBATMAN 0x00850ff8
 extern double g_unk00850ff8;
-// GLOBAL: LEGOBATMAN 0x00851018
-extern double g_unk00851018;
 
 // STUB: LEGOBATMAN 0x00642c00
 u32 FUN_00642c00(char *obj, void *special, u16 target, f32 *out, f32 *out2,
@@ -235,7 +233,7 @@ u32 FUN_00642c00(char *obj, void *special, u16 target, f32 *out, f32 *out2,
   }
   *size = NuFabs(b) + NuFabs(a);
   out2[0] = out[0];
-  out2[1] = (mx[1] - mn[1]) * g_unk00851018 + out[1];
+  out2[1] = (mx[1] - mn[1]) * 0.5 + out[1];
   out2[2] = out[2];
   return target;
 }
@@ -420,8 +418,6 @@ void FUN_006435c0(char *obj) {
 extern u16 g_unk00966754;
 // GLOBAL: LEGOBATMAN 0x00966758
 extern u16 g_unk00966758;
-// GLOBAL: LEGOBATMAN 0x008510a4
-extern f32 g_unk008510a4;
 // GLOBAL: LEGOBATMAN 0x008510a8
 extern double g_unk008510a8;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
@@ -440,8 +436,6 @@ extern i32 g_unk0096671c;
 extern i32 g_unk00ab3648;
 // GLOBAL: LEGOBATMAN 0x00ab364c
 extern char *g_unk00ab364c;
-// GLOBAL: LEGOBATMAN 0x00851108
-extern f32 g_unk00851108;
 void QuatInterpolateRotationMatrix(void *result, void *first, void *second,
                                    f32 t);
 void NewRumble(void *pad, f32 strength, i32 a);
@@ -499,14 +493,11 @@ i32 FUN_00643720(i32 key, i32 arg) {
           fc[12] = fc[13] = fc[14] = 0.0f;
           B = *(Unk642e40Mtx *)(b + idx * 0x40 + 0xb98);
           fb[12] = fb[13] = fb[14] = 0.0f;
-          QuatInterpolateRotationMatrix(&A, &C, &B, g_unk008510a4);
+          QuatInterpolateRotationMatrix(&A, &C, &B, 0.5f);
         }
-        fa[12] =
-            (*(f32 *)(b + idx * 0x40 + 0xbc8) + *(f32 *)&sv[0]) * g_unk00851018;
-        fa[13] =
-            (*(f32 *)(b + idx * 0x40 + 0xbcc) + *(f32 *)&sv[1]) * g_unk00851018;
-        fa[14] =
-            (*(f32 *)(b + idx * 0x40 + 0xbd0) + *(f32 *)&sv[2]) * g_unk00851018;
+        fa[12] = (*(f32 *)(b + idx * 0x40 + 0xbc8) + *(f32 *)&sv[0]) * 0.5;
+        fa[13] = (*(f32 *)(b + idx * 0x40 + 0xbcc) + *(f32 *)&sv[1]) * 0.5;
+        fa[14] = (*(f32 *)(b + idx * 0x40 + 0xbd0) + *(f32 *)&sv[2]) * 0.5;
       }
     } else {
       if (g_unk00966720 != 0) {
@@ -529,7 +520,7 @@ i32 FUN_00643720(i32 key, i32 arg) {
     FUN_00642b70(b);
     *(u32 *)(b + 0x130c) |= 0x2000000;
     *(u8 *)(b + 0x9db) = 0xff;
-    NewRumble(**(void ***)(b + 0x112c), g_unk00851108, 0);
+    NewRumble(**(void ***)(b + 0x112c), 0.6f, 0);
     FUN_005d9840((char *)&A.w[12], *(char **)(b + 0x9bc), 0, arg, 0);
     return 1;
   }
@@ -551,7 +542,7 @@ void FUN_00643aa0(char *obj, void *m, nuvec_s *out) {
   if ((d[2] + d[0]) * g_unk008510a8 <= d[1]) {
     deg = g_unk00966758;
   }
-  NuVecScale((nuvec_s *)d, (nuvec_s *)d, g_unk008510a4);
+  NuVecScale((nuvec_s *)d, (nuvec_s *)d, 0.5f);
   s9ca = *(u16 *)(obj + 0x9ca);
   mm[0] = -d[0];
   mm[1] = -d[1];
@@ -740,14 +731,11 @@ void FUN_00643ec0(char *obj, i32 mode) {
           fc[12] = fc[13] = fc[14] = 0.0f;
           B = *(Unk642e40Mtx *)(obj + idx * 0x40 + 0xb98);
           fb[12] = fb[13] = fb[14] = 0.0f;
-          QuatInterpolateRotationMatrix(&A, &C, &B, g_unk008510a4);
+          QuatInterpolateRotationMatrix(&A, &C, &B, 0.5f);
         }
-        fa[12] = (*(f32 *)(obj + idx * 0x40 + 0xbc8) + *(f32 *)&p[0]) *
-                 g_unk00851018;
-        fa[13] = (*(f32 *)(obj + idx * 0x40 + 0xbcc) + *(f32 *)&p[1]) *
-                 g_unk00851018;
-        fa[14] = (*(f32 *)(obj + idx * 0x40 + 0xbd0) + *(f32 *)&p[2]) *
-                 g_unk00851018;
+        fa[12] = (*(f32 *)(obj + idx * 0x40 + 0xbc8) + *(f32 *)&p[0]) * 0.5;
+        fa[13] = (*(f32 *)(obj + idx * 0x40 + 0xbcc) + *(f32 *)&p[1]) * 0.5;
+        fa[14] = (*(f32 *)(obj + idx * 0x40 + 0xbd0) + *(f32 *)&p[2]) * 0.5;
       }
     } else {
       if (g_unk00966720 != 0) {
@@ -825,7 +813,7 @@ void FUN_00643ec0(char *obj, i32 mode) {
   part.w[0xa8 / 4] = (u32)(obj + 0x530);
   *(f32 *)&part.w[0x1c / 4] = g_unk00966718;
   part.w[0xc / 4] = (u32)obj;
-  *(f32 *)&part.w[0x20 / 4] = g_unk008510a4;
+  *(f32 *)&part.w[0x20 / 4] = 0.5f;
   part.w[0x4c / 4] = (u32)&FUN_006435c0;
   part.w[0x3c / 4] = (u32)&FUN_006430b0;
   part.w[0x44 / 4] = (u32)&FUN_00643460;

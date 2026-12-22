@@ -518,15 +518,17 @@ void SetCameraMatrices(void) {
   SetCameraEffectMatrix();
 }
 
-// STUB: LEGOBATMAN 0x005a2500
-void FUN_005a2500(i32 a1, NUVEC *a, i32 a3, NUVEC *p, i32 a5, NUVEC *b,
-                  NUVEC *out) {
-  f32 d1 = NuVecDist(p, a, 0);
-  f32 d2 = NuVecDist(p, b, 0);
-  f32 t = d1 / (d2 + d1);
-  out->x = (b->x - a->x) * t + a->x;
-  out->y = (b->y - a->y) * t + a->y;
-  out->z = (b->z - a->z) * t + a->z;
+// FUNCTION: LEGOBATMAN 0x005a2500
+void FUN_005a2500(NUVEC *center, NUVEC *player_a, NUVEC *player_b,
+                  NUVEC *reference) {
+  f32 distances[2];
+  f32 blend;
+  distances[0] = NuVecDist(reference, player_a, 0);
+  distances[1] = NuVecDist(reference, player_b, 0);
+  blend = distances[0] / (distances[1] + distances[0]);
+  center->x = (player_b->x - player_a->x) * blend + player_a->x;
+  center->y = (player_b->y - player_a->y) * blend + player_a->y;
+  center->z = (player_b->z - player_a->z) * blend + player_a->z;
 }
 
 struct SndRec {

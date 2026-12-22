@@ -486,7 +486,7 @@ void FUN_00584270(char *p) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a3740c
-extern f32 partglobaltime;
+static f32 partglobaltime;
 
 // from saga gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00584300
@@ -636,7 +636,7 @@ extern i32 g_unk00a37414;
 // GLOBAL: LEGOBATMAN 0x00a36280
 extern PART_EMIT part_emits[40];
 // GLOBAL: LEGOBATMAN 0x00a3740c
-extern f32 partglobaltime;
+
 // GLOBAL: LEGOBATMAN 0x0095e15c
 extern u32 partseed;
 f32 NuRandFloatSeeded(u32 *seed);
@@ -763,7 +763,7 @@ f32 PARTGetTotalOffTime(i32 index) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00a3740c
-extern f32 partglobaltime;
+
 // GLOBAL: LEGOBATMAN 0x0095e15c
 extern u32 partseed;
 

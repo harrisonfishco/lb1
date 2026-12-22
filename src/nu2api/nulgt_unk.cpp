@@ -415,7 +415,8 @@ struct MtlView74 {
 struct MtlCursor {
   u8 *addr;
 };
-extern i32 g_unk009a7264;
+// GLOBAL: LEGOBATMAN 0x009a7264
+static i32 g_unk009a7264 = 8;
 extern "C" {
 void FUN_006f15e0(void *, i32);
 void FUN_006f15f0(void *, i32);
@@ -424,26 +425,51 @@ void FUN_006f1620(void *, void *);
 void FUN_006f1630(void *, void *);
 }
 
-// STUB: LEGOBATMAN 0x0071fd80
+static void Nu3dIncludesItemSetNext(NUDISPLAYLISTITEM *item, void *next) {
+  item->next = next;
+}
+
+static void Nu3dIncludesItemSetOp(NUDISPLAYLISTITEM *item, u8 op) {
+  switch (op) {
+  case 3:
+    item->id = 3;
+    break;
+  case 0:
+    item->id = 0;
+    break;
+  case 1:
+    item->id = 1;
+    break;
+  case 4:
+    item->id = 4;
+    break;
+  }
+}
+
+static void Nu3dIncludesItemInit(NUDISPLAYLISTITEM *item, u8 type, u8 op,
+                                 void *next) {
+  item->type = type;
+  Nu3dIncludesItemSetNext(item, next);
+  Nu3dIncludesItemSetOp(item, op);
+}
+
+// FUNCTION: LEGOBATMAN 0x0071fd80
 NUDISPLAYLISTITEM *NuDisplayListCreateMtlDlist(NUDISPLAYLISTITEM *unused,
                                                MtlView74 *material,
                                                MtlCursor *cursor, u8 *end) {
   NUDISPLAYLISTITEM *items = (NUDISPLAYLISTITEM *)cursor->addr;
+  MtlView74 *view = material;
   cursor->addr += 0x80;
-  items[0].type = 0x85;
-  items[0].next = items + g_unk009a7264 - 1;
-  items[0].id = 1;
-  FUN_006f15e0(items + 1, material->texture_id);
-  FUN_006f15f0(items + 2, material->texture_id);
+  Nu3dIncludesItemInit(&items[0], 0x85, 1, items + g_unk009a7264 - 1);
+  FUN_006f15e0(items + 1, view->texture_id);
+  FUN_006f15f0(items + 2, view->texture_id);
   NuDisplayListAddMaterialState(items + 3, material);
   FUN_006f1620(items + 4, material);
   FUN_006f1630(items + 5, material);
   items[6].next = items + g_unk009a7264 - 1;
   items[6].type = 0x8b;
   items[6].id = 1;
-  items[7].type = 0x84;
-  items[7].next = NULL;
-  items[7].id = 4;
+  Nu3dIncludesItemInit(&items[7], 0x84, 4, NULL);
   return items;
 }
 
@@ -1912,24 +1938,27 @@ void FUN_00722430(void) {
   }
 }
 
-// STUB: LEGOBATMAN 0x007226a0
+// FUNCTION: LEGOBATMAN 0x007226a0
 void NuDisplayListExecute(NUDISPLAYLISTITEM *item, void (**handlers)(void *)) {
-  for (;; item++) {
+  i32 done = 0;
+  while (!done) {
     switch (item->id) {
+    case 3: {
+      void (*handler)(void *) = handlers[item->type - 0x80];
+      if (handler != NULL) {
+        handler(item->next);
+      }
+    }
+    // fall through
     case 0:
+      ++item;
       break;
     case 1:
       item = (NUDISPLAYLISTITEM *)item->next;
-      continue;
-    case 3: {
-      void (*fn)(void *) = handlers[item->type - 128];
-      if (fn != NULL) {
-        fn(item->next);
-      }
       break;
-    }
     case 4:
-      return;
+      done = 1;
+      break;
     default:
       for (;;) {
       }

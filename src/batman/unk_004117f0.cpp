@@ -76,8 +76,6 @@ extern f32 g_unk00935988;
 extern i32 g_unk0093598c;
 // GLOBAL: LEGOBATMAN 0x00935990
 extern f32 g_unk00935990;
-// GLOBAL: LEGOBATMAN 0x00851018
-extern const f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x0095f728
 extern u32 g_unk0095f728;
 // GLOBAL: LEGOBATMAN 0x0095f730
@@ -655,8 +653,8 @@ i32 FUN_00413cf0(void *self, void *unused, void *p3) {
         d1 = NuVecXZDistSqr((nuvec_s *)c, (nuvec_s *)(p + 4), 0);
         d2 = NuVecXZDistSqr((nuvec_s *)c, (nuvec_s *)(n + 4), 0);
       }
-      if (d1 > UAT(UAT(go, 0x15d8, char *), 0x14, f32) + g_unk00851018 &&
-          d2 > UAT(n, 0x14, f32) + g_unk00851018) {
+      if (d1 > UAT(UAT(go, 0x15d8, char *), 0x14, f32) + 0.5 &&
+          d2 > UAT(n, 0x14, f32) + 0.5) {
         UAT(go, 0x15cb, u8) = 1;
         UAT(UAT(go, 0x112c, char *), 4, u32) |= g_unk0095f730;
         UAT(go, 0x3a0, f32) = 0.0f;
@@ -716,10 +714,6 @@ f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 i32 NuRndrLine3d(void *vertices, i32 a, i32 b);
-// GLOBAL: LEGOBATMAN 0x008513a0
-extern const f64 g_unk008513a0;
-// GLOBAL: LEGOBATMAN 0x00851568
-extern const f64 g_unk00851568;
 
 #define LF(i) (*(f32 *)&L[i])
 
@@ -743,16 +737,16 @@ void FUN_004148f0(f32 *pos, f32 size, f32 *tgt, u32 flags, u32 col) {
     L[6] = col;
     L[15] = col;
     NuRndrLine3d(L, 0, 0);
-    NuVecScale((nuvec_s *)L, (nuvec_s *)d, size * (f32)g_unk00851018);
+    NuVecScale((nuvec_s *)L, (nuvec_s *)d, size * (f32)0.5);
     LF(1) = 0.0f;
     NuVecAdd((nuvec_s *)L, (nuvec_s *)L, (nuvec_s *)pos);
     L[10] = ((u32 *)pos)[1];
-    LF(9) = pos[0] + size * d[2] * (f32)g_unk00851018;
-    LF(11) = pos[2] - d[0] * size * (f32)g_unk00851018;
+    LF(9) = pos[0] + size * d[2] * (f32)0.5;
+    LF(11) = pos[2] - d[0] * size * (f32)0.5;
     NuRndrLine3d(L, 0, 0);
     L[10] = ((u32 *)pos)[1];
-    LF(9) = pos[0] - size * d[2] * (f32)g_unk00851018;
-    LF(11) = size * d[0] * (f32)g_unk00851018 + pos[2];
+    LF(9) = pos[0] - size * d[2] * (f32)0.5;
+    LF(11) = size * d[0] * (f32)0.5 + pos[2];
     NuRndrLine3d(L, 0, 0);
     z = LF(2);
     y = LF(1);
@@ -762,49 +756,49 @@ void FUN_004148f0(f32 *pos, f32 size, f32 *tgt, u32 flags, u32 col) {
       LF(1) = 0.0f;
       NuVecAdd((nuvec_s *)L, (nuvec_s *)L, (nuvec_s *)pos);
       LF(10) = y;
-      LF(9) = sx + size * d[2] * (f32)g_unk00851018;
-      LF(11) = z - d[0] * size * (f32)g_unk00851018;
+      LF(9) = sx + size * d[2] * (f32)0.5;
+      LF(11) = z - d[0] * size * (f32)0.5;
       NuRndrLine3d(L, 0, 0);
       LF(10) = y;
-      LF(9) = sx - size * d[2] * (f32)g_unk00851018;
-      LF(11) = size * d[0] * (f32)g_unk00851018 + z;
+      LF(9) = sx - size * d[2] * (f32)0.5;
+      LF(11) = size * d[0] * (f32)0.5 + z;
       NuRndrLine3d(L, 0, 0);
       return;
     }
     if (flags & 4) {
-      LF(9) = LF(0) + size * d[2] * (f32)g_unk008513a0;
+      LF(9) = LF(0) + size * d[2] * (f32)0.25;
       sx = LF(0);
       LF(10) = LF(1);
-      LF(11) = LF(2) - d[0] * size * (f32)g_unk008513a0;
+      LF(11) = LF(2) - d[0] * size * (f32)0.25;
       NuRndrLine3d(L, 0, 0);
-      LF(9) = sx - size * d[2] * (f32)g_unk008513a0;
-      LF(11) = size * d[0] * (f32)g_unk008513a0;
+      LF(9) = sx - size * d[2] * (f32)0.25;
+      LF(11) = size * d[0] * (f32)0.25;
     } else if (flags & 8) {
-      LF(9) = LF(0) + size * d[2] * (f32)g_unk008513a0;
+      LF(9) = LF(0) + size * d[2] * (f32)0.25;
       sx = LF(0);
       LF(10) = LF(1);
-      LF(11) = LF(2) - d[0] * size * (f32)g_unk008513a0;
+      LF(11) = LF(2) - d[0] * size * (f32)0.25;
       NuRndrLine3d(L, 0, 0);
-      LF(9) = sx - size * d[2] * (f32)g_unk008513a0;
-      LF(11) = size * d[0] * (f32)g_unk008513a0;
+      LF(9) = sx - size * d[2] * (f32)0.25;
+      LF(11) = size * d[0] * (f32)0.25;
     } else if (flags & 0x10) {
       LF(10) = LF(1);
-      LF(9) = LF(0) + size * d[2] * (f32)g_unk008513a0;
+      LF(9) = LF(0) + size * d[2] * (f32)0.25;
       sx = LF(0);
-      LF(11) = LF(2) - d[0] * size * (f32)g_unk008513a0;
+      LF(11) = LF(2) - d[0] * size * (f32)0.25;
       NuRndrLine3d(L, 0, 0);
-      LF(9) = sx - size * d[2] * (f32)g_unk008513a0;
-      LF(11) = size * d[0] * (f32)g_unk008513a0;
+      LF(9) = sx - size * d[2] * (f32)0.25;
+      LF(11) = size * d[0] * (f32)0.25;
     } else {
       if ((flags & 0x40) == 0)
         return;
-      LF(9) = size * d[2] * (f32)g_unk008513a0 + LF(0);
+      LF(9) = size * d[2] * (f32)0.25 + LF(0);
       sx = LF(0);
       LF(10) = LF(1);
-      LF(11) = LF(2) - d[0] * size * (f32)g_unk00851568;
+      LF(11) = LF(2) - d[0] * size * (f32)0.15000000596046448;
       NuRndrLine3d(L, 0, 0);
-      LF(9) = sx - size * d[2] * (f32)g_unk008513a0;
-      LF(11) = size * d[0] * (f32)g_unk00851568;
+      LF(9) = sx - size * d[2] * (f32)0.25;
+      LF(11) = size * d[0] * (f32)0.15000000596046448;
     }
     LF(11) = LF(11) + z;
     LF(10) = y;
@@ -885,7 +879,7 @@ void FUN_004151c0(void *ent) {
     if (*grp != 0) {
       f32 v[9];
       i32 out;
-      f64 half = g_unk00851018;
+      f64 half = 0.5;
       v[6] = g_unk008515ec;
       v[3] = g_unk00851344;
       do {
@@ -930,7 +924,7 @@ void FUN_004151c0(void *ent) {
                       FUN_005e09e0(0, ent, &v[0], &v[6], &v[3], &out, 0, 0, 0);
                   void *n =
                       FUN_005e2180(UAT(ent, 0x4784, void *), e, 0xff, r1, 2);
-                  half = g_unk00851018;
+                  half = 0.5;
                   if (n != 0) {
                     UAT(n, 0xe, u8) = flag;
                     UAT(n, 8, i32) = r2;

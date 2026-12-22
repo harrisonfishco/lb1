@@ -37,78 +37,25 @@ typedef struct vufnt_s {
 } VUFNT;
 
 // GLOBAL: LEGOBATMAN 0x029f4640
-extern i32 g_nuMtlRenderPlane;
+extern i32 numtl_renderplane;
 
 void NuMemCpy(unsigned char *dst, unsigned char *src, int n);
-NUMTL *NuMtlCreateUnk00727b60(i32 is3d);
 void NuMtlUpdatePS(NUMTL *mtl);
 
-static inline i32 NuMtlSetCurrentRenderPlane(i32 plane) {
-  if (plane >= 0x18 || plane < 0)
-    Unk_006fceb0();
-  i32 old = g_nuMtlRenderPlane;
-  g_nuMtlRenderPlane = plane;
-  return old;
-}
-
-static inline void NuMtlUpdate(NUMTL *mtl) {
-  NuMtlUpdatePS(mtl);
-  mtl->version++;
-}
-
-// from saga nu2api/nu3d/nuqfnt.cpp
-// STUB: LEGOBATMAN 0x0072e150
-VUFNT *NuQFntDuplicate(VUFNT *font, i32 flags, i32 render_plane, VARIPTR *buf,
-                       VARIPTR *buf_end) {
-  if (font == NULL)
-    Unk_006fceb0();
-  VUFNT *duplicate = (VUFNT *)((buf->addr + 0xf) & ~0xf);
-  buf->void_ptr = duplicate;
-  buf->addr += font->size;
-
-  if (buf->addr < buf_end->addr) {
-    NuMemCpy((unsigned char *)duplicate, (unsigned char *)font, font->size);
-    duplicate->flags |= 1;
-    duplicate->glyphs += (u32)duplicate - (u32)font;
-    duplicate->unicode_map += (u32)duplicate - (u32)font;
-  }
-
-  i32 previous_render_plane = NuMtlSetCurrentRenderPlane(render_plane);
-  NUMTL *material = NuMtlCreateUnk00727b60((flags & 8) ? 1 : 0);
-  duplicate->mtl = material;
-  material->attribs = font->mtl->attribs;
-  duplicate->mtl->tex_id = font->mtl->tex_id;
-  duplicate->mtl->sort_pri = font->mtl->sort_pri;
-  duplicate->mtl->attribs.a = (duplicate->mtl->attribs.a & ~0x10000) | 0x20000;
-  if (flags & 8) {
-    duplicate->mtl->attribs.b &= ~0x800000;
-  }
-  if (flags & 0x40) {
-    duplicate->mtl->attribs.a &= ~0xc000;
-  }
-  NuMtlUpdate(duplicate->mtl);
-  NuMtlSetCurrentRenderPlane(previous_render_plane);
-  return duplicate;
-}
-
-void NuTimeBarInitEx(VARIPTR *buffer, VARIPTR end);
-
-void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z);
-extern VUFNT *g_unk029f3f30;
-extern i32 g_unk029f3f38;
-
+#include "../nucore/nuthread.h"
+extern i32 g_unk029f45f4;
+extern i32 g_unk029f44ac;
 struct QFntLoadMtl;
-struct QFntLoadView {
-  char pad0[0x2c];
-  void *p2c;
-  void *p30;
-  u32 glyphs;
-  u32 unicode_map;
-  char pad3c[0x40 - 0x3c];
-  QFntLoadMtl *mtl;
-  void *p44;
-  u32 p48;
-};
+extern QFntLoadMtl **g_unk029f44b0;
+extern u8 *g_unk029ee864;
+extern i32 g_unk029f189c;
+// Empty varargs diagnostic hooks (0x006fceb0, 0x006fced0): VC8 sees that they
+// clobber nothing.
+static void NuErrorUnk006fceb0(...) {}
+void Unk_HookUser_006fceb0(void *p) { NuErrorUnk006fceb0(p); }
+static void Unk_006fced0(...) {}
+void Unk_HookUser_006fced0(void *p) { Unk_006fced0(p); }
+
 struct QFntLoadMtl {
   char pad0[0x40];
   u32 word;
@@ -120,27 +67,15 @@ struct QFntLoadMtl {
   char pad3[0x2c0 - 0x76];
   u16 count;
 };
-extern "C" int sprintf(char *, const char *, ...);
-extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
-void *FUN_0072db50(char *name, u32 *cursor, u32 limit);
-i32 FUN_006e6060(char *path, u32 *cursor, u32 limit);
-struct NUMTL_PS;
-void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
-#include "../nucore/nuthread.h"
-extern i32 g_unk029f45f4;
-extern i32 g_unk029f44ac;
-extern QFntLoadMtl **g_unk029f44b0;
-extern u8 *g_unk029ee864;
-extern i32 g_unk029f189c;
-static void NuErrorUnk006fceb0(...) {}
-void Unk_HookUser_006fceb0(void *p) { NuErrorUnk006fceb0(p); }
 struct QFntMtlFlags1f0 {
   u32 lo : 18;
   u32 is_2d : 1;
   u32 hi : 13;
 };
-// Stand-in for 0x00727b60 (lives in numtl_unk.cpp): gives FUN_0072e270 its
-// register convention (count in ecx, plane in eax).
+struct NUMTL_PS;
+void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
+// Stand-in for 0x00727b60 (lives in numtl_unk.cpp): gives the NuQFnt functions
+// its register convention (count in ecx, plane in eax).
 static __declspec(noinline) QFntLoadMtl *FUN_00727b60(i32 is_3d, i32 count,
                                                       u32 plane) {
   QFntLoadMtl *m = NULL;
@@ -191,59 +126,169 @@ static __declspec(noinline) QFntLoadMtl *FUN_00727b60(i32 is_3d, i32 count,
   NuMtlCreatePS((NUMTL_PS *)m, is_3d);
   return m;
 }
-void FUN_00728460(int);
-void Unk_006fced0(char *name);
-void _NuMtlUpdatePS(void *mtl);
-// STUB: LEGOBATMAN 0x0072e270
-void *FUN_0072e270(char *name, char *tex_name, i32 unused, i32 unused2,
-                   u32 *cursor, u32 *limit) {
-  char path[0x400];
-  void *r = FUN_0072db50(name, cursor, *limit);
-  if (r != NULL) {
-    return r;
+
+static inline NUMTL *NuMtlCreate(i32 count) {
+  return (NUMTL *)FUN_00727b60(0, count, numtl_renderplane);
+}
+
+static inline NUMTL *NuMtlCreate3D(i32 count) {
+  return (NUMTL *)FUN_00727b60(1, count, numtl_renderplane);
+}
+
+static inline i32 NuMtlSetCurrentRenderPlane(i32 plane) {
+  i32 old;
+  if (plane >= 24 || plane < 0) {
+    NuErrorUnk006fceb0();
   }
-  u32 saved = *cursor;
-  *cursor = (saved + 15) & ~15U;
-  sprintf(path, "%s.qfn", name);
-  int n = NuFileLoadBuffer(path, (void *)*cursor, *limit - *cursor);
-  if (n != 0) {
-    QFntLoadView *font = (QFntLoadView *)*cursor;
-    font->glyphs += (u32)font;
-    font->unicode_map += (u32)font;
-    *cursor = (*cursor + n + 15) & ~15U;
-    font->p48 = *cursor;
-    *cursor += 0x58;
-    font->p2c = (char *)font->p48 + 0x50;
-    font->p30 = (char *)font->p48 + 0x54;
-    font->p44 = (void *)font->p48;
-    if (tex_name == NULL) {
-      sprintf(path, "%s", name);
+  old = numtl_renderplane;
+  numtl_renderplane = plane;
+  return old;
+}
+
+static inline void NuMtlUpdate(NUMTL *mtl) {
+  NuMtlUpdatePS(mtl);
+  mtl->version++;
+}
+
+// from saga nu2api/nu3d/nuqfnt.cpp
+// FUNCTION: LEGOBATMAN 0x0072e150
+VUFNT *NuQFntDuplicate(VUFNT *font, i32 flags, i32 plane, VARIPTR *buffer,
+                       VARIPTR *end) {
+  VUFNT *reader = font;
+  VUFNT *duplicate;
+  i32 previous_plane;
+  if (font == NULL) {
+    NuErrorUnk006fceb0();
+  }
+  duplicate = (VUFNT *)((buffer->addr + 15) & ~15U);
+  buffer->addr = (buffer->addr + 15) & ~15U;
+  buffer->addr += reader->size;
+  if (buffer->addr < end->addr) {
+    NuMemCpy((unsigned char *)duplicate, (unsigned char *)font, reader->size);
+    duplicate->flags |= 1;
+    duplicate->glyphs = duplicate->glyphs + (u32)duplicate - (u32)font;
+    duplicate->unicode_map =
+        duplicate->unicode_map + (u32)duplicate - (u32)font;
+  }
+  previous_plane = NuMtlSetCurrentRenderPlane(plane);
+  if (flags & 8) {
+    duplicate->mtl = NuMtlCreate3D(1);
+  } else {
+    duplicate->mtl = NuMtlCreate(1);
+  }
+  duplicate->mtl->attribs = font->mtl->attribs;
+  duplicate->mtl->tex_id = font->mtl->tex_id;
+  duplicate->mtl->sort_pri = font->mtl->sort_pri;
+  duplicate->mtl->attribs.a =
+      (duplicate->mtl->attribs.a & ~0x10000U) | 0x20000U;
+  if (flags & 8) {
+    duplicate->mtl->attribs.b &= ~0x800000U;
+  }
+  if (flags & 0x40) {
+    duplicate->mtl->attribs.a &= ~0xc000U;
+  }
+  NuMtlUpdate(duplicate->mtl);
+  NuMtlSetCurrentRenderPlane(previous_plane);
+  return duplicate;
+}
+
+void NuTimeBarInitEx(VARIPTR *buffer, VARIPTR end);
+
+void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z);
+extern VUFNT *g_unk029f3f30;
+extern i32 g_unk029f3f38;
+
+// The platform data NuQFntLoadPtr appends to a font.
+struct QFntRenderData {
+  u32 colour;
+  char pad4[0x50 - 4];
+  f32 x_scale;
+  f32 y_scale;
+};
+struct QFntLoadView {
+  char pad0[0x2c];
+  f32 *x_scale;
+  f32 *y_scale;
+  u32 glyphs;
+  u32 unicode_map;
+  char pad3c[0x40 - 0x3c];
+  QFntLoadMtl *mtl;
+  u32 *color_abgr;
+  QFntRenderData *platform_data;
+};
+extern "C" int sprintf(char *, const char *, ...);
+extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
+void *FUN_0072db50(char *name, u32 *cursor, u32 limit);
+i32 FUN_006e6060(char *path, u32 *cursor, u32 limit);
+void FUN_00728460(int);
+// FUNCTION: LEGOBATMAN 0x0072e270
+void *FUN_0072e270(char *name, char *texture_path, i32 flags, i32 plane,
+                   VARIPTR *buffer, VARIPTR *end) {
+  VARIPTR saved;
+  i32 texture_id;
+  char filename[1024];
+  QFntRenderData *platform;
+  QFntLoadView *reader;
+  i32 size;
+  QFntLoadView *font =
+      (QFntLoadView *)FUN_0072db50(name, (u32 *)buffer, end->addr);
+  u32 address;
+  char unused;
+  if (font != NULL) {
+    return font;
+  }
+  saved = *buffer;
+  buffer->addr = (buffer->addr + 15) & ~15U;
+  sprintf(filename, "%s.qfn", name);
+  address = buffer->addr;
+  size = NuFileLoadBuffer(filename, buffer->void_ptr, end->addr - address);
+  if (size != 0) {
+    u32 unicode_map;
+    u32 relocated;
+    font = (QFntLoadView *)buffer->void_ptr;
+    reader = font;
+    reader->glyphs = reader->glyphs + (u32)font;
+    relocated = reader->unicode_map + (u32)font;
+    unicode_map = relocated;
+    reader->unicode_map = unicode_map;
+    buffer->addr = (buffer->addr + size + 15) & ~15U;
+    platform = (QFntRenderData *)buffer->void_ptr;
+    reader->platform_data = platform;
+    buffer->addr += sizeof(*platform);
+    platform = reader->platform_data;
+    reader->x_scale = &platform->x_scale;
+    reader->y_scale = &platform->y_scale;
+    reader->color_abgr = &platform->colour;
+    if (texture_path == NULL) {
+      sprintf(filename, "%s", name);
     } else {
-      sprintf(path, "%s", tex_name);
+      sprintf(filename, "%s", texture_path);
     }
-    i32 tex = FUN_006e6060(path, cursor, *limit);
-    if (tex != 0) {
-      font->mtl = FUN_00727b60(0, 1, numtl_renderplane);
+    texture_id = FUN_006e6060(filename, (u32 *)buffer, end->addr);
+    if (texture_id != 0) {
+      font->mtl = (QFntLoadMtl *)NuMtlCreate(1);
       if (font->mtl != NULL) {
+        u32 attribs;
+        QFntLoadMtl *material;
         font->mtl->r = 1.0f;
         font->mtl->g = 1.0f;
         font->mtl->b = 1.0f;
-        font->mtl->word = (font->mtl->word & ~0x1000U) | 0x2000U;
-        font->mtl->word |= 0xc000U;
+        material = font->mtl;
+        material->word = (font->mtl->word & ~0x1000U) | 0x2000U;
+        attribs = font->mtl->word;
+        font->mtl->word = attribs | 0xc000U;
         font->mtl->opacity = 1.0f;
         font->mtl->word = (font->mtl->word & ~14U) | 1U;
         font->mtl->word |= 0x40000U;
-        font->mtl->tex = (i16)tex;
-        QFntLoadMtl *m = font->mtl;
-        _NuMtlUpdatePS(m);
-        m->count++;
+        font->mtl->tex = (i16)texture_id;
+        NuMtlUpdate((NUMTL *)font->mtl);
         return font;
       }
-      FUN_00728460(tex);
+      FUN_00728460(texture_id);
     }
   }
   Unk_006fced0(name);
-  *cursor = saved;
+  *buffer = saved;
   return NULL;
 }
 

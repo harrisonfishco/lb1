@@ -43,12 +43,19 @@ struct TRAFFICANIM_s {
   f32 spawn_timer; // 0x13c
 };
 
+struct NULISTHDR {
+  void *head;
+  void *tail;
+};
+
 struct TRAFFICANIMSYS_s {
   TRAFFICANIM_s animations[64]; // 0x0000
   nuhspecial_s vehicles[0x10];  // 0x5000
-  u8 pad50c0[0x77e0 - 0x50c0];
-  i8 animation_count; // 0x77e0
-  i8 vehicle_count;   // 0x77e1
+  u8 pad50c0[0x77d0 - 0x50c0];
+  NULISTHDR free_instances;   // 0x77d0
+  NULISTHDR active_instances; // 0x77d8
+  i8 animation_count;         // 0x77e0
+  i8 vehicle_count;           // 0x77e1
 };
 
 struct TRAFFICWORLD_s {
@@ -285,7 +292,6 @@ void TrafficAnimSys_Configure(TWorldView *world, char *config) {
   parse_worldinfo = NULL;
 }
 
-struct NULISTHDR;
 struct TrafficLink {
   i32 f0;
   i32 f4;
@@ -362,42 +368,66 @@ void FUN_00659480(char *sys) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006595f0
-void FUN_006595f0(TRAFFICANIMSYS_s *sys) {
-  if (sys == NULL) {
+static TrafficLink *TrafficAnimSys_Spawn(TRAFFICANIMSYS_s *system,
+                                         TRAFFICANIM_s *animation,
+                                         i32 vehicle_index, f32 frame) {
+  TrafficLink *instance = NULL;
+  if (system != NULL && animation != NULL && animation->vehicle_count != 0) {
+    instance = NuListGetHead(&system->free_instances);
+    if (instance != NULL) {
+      NuListRemove(&system->free_instances, instance);
+      NuListAppend(&system->active_instances, instance);
+      instance->time = frame;
+      if (vehicle_index < 0 || vehicle_index >= 0x10) {
+        vehicle_index = qrand() / (0xffff / animation->vehicle_count + 1);
+      }
+      instance->anim = animation;
+      instance->index = vehicle_index;
+    }
+  }
+  return instance;
+}
+
+static TrafficLink *TrafficAnimSys_Free(TRAFFICANIMSYS_s *system,
+                                        TrafficLink *instance) {
+  if (system != NULL && instance != NULL) {
+    NuListRemove(&system->active_instances, instance);
+    instance->f0 = 0;
+    NuListAppend(&system->free_instances, instance);
+  }
+  return instance;
+}
+
+// FUNCTION: LEGOBATMAN 0x006595f0
+void FUN_006595f0(TRAFFICANIMSYS_s *system) {
+  TrafficLink *instance;
+  TRAFFICANIM_s *animation;
+  i32 animation_index;
+  if (system == NULL) {
     return;
   }
-  NULISTHDR *active = (NULISTHDR *)((char *)sys + 0x77d8);
-  TrafficLink *link = NuListGetHead(active);
-  while (link != NULL) {
-    TrafficLink *next = NuListGetNext(active, link);
-    TRAFFICANIM_s *anim = link->anim;
-    f32 t = anim->tfactor * FRAMETIME * 60.0 + link->time;
-    link->time = t;
-    if (anim->lifetime < link->time) {
-      NuListRemove(active, link);
-      link->f0 = 0;
-      NuListAppend((NULISTHDR *)((char *)sys + 0x77d0), link);
+
+  instance = NuListGetHead(&system->active_instances);
+  while (instance != NULL) {
+    TrafficLink *next = NuListGetNext(&system->active_instances, instance);
+    TRAFFICANIM_s *animation = instance->anim;
+    instance->time += animation->tfactor * FRAMETIME * 60.0f;
+    if (instance->time > animation->lifetime) {
+      TrafficAnimSys_Free(system, instance);
     }
-    link = next;
+    instance = next;
   }
-  TRAFFICANIM_s *anim = sys->animations;
-  for (i32 i = 0; i < sys->animation_count; i++, anim++) {
-    f32 st = anim->spawn_timer - anim->tfactor * FRAMETIME * 60.0;
-    anim->spawn_timer = st;
-    if (st <= 0.0f) {
-      if (anim->vehicle_count != 0) {
-        link = NuListGetHead((NULISTHDR *)((char *)sys + 0x77d0));
-        if (link != NULL) {
-          NuListRemove((NULISTHDR *)((char *)sys + 0x77d0), link);
-          NuListAppend(active, link);
-          link->time = 0.0f;
-          link->index = (u8)(qrand() % (0xffff / anim->vehicle_count + 1));
-          link->anim = anim;
-        }
-      }
-      anim->spawn_timer = NuRandFloat() * (anim->rand_interval * 2.0f) +
-                          (anim->frame_interval - anim->rand_interval);
+
+  animation = system->animations;
+  for (animation_index = 0; animation_index < system->animation_count;
+       ++animation_index, ++animation) {
+    animation->spawn_timer -= animation->tfactor * FRAMETIME * 60.0f;
+    if (animation->spawn_timer <= 0.0f) {
+      TrafficAnimSys_Spawn(system, animation, -1, 0.0f);
+
+      animation->spawn_timer = animation->frame_interval -
+                               animation->rand_interval +
+                               animation->rand_interval * 2.0f * NuRandFloat();
     }
   }
 }

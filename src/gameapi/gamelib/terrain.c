@@ -518,107 +518,109 @@ void TerrainSetPlatConnectTol(f32 tolerance) { TerConTol = tolerance; }
 // FUNCTION: LEGOBATMAN 0x00562d20
 void TerrainSetWallDeflectYScale(f32 scale) { TerrWallDeflectYScale = scale; }
 
-void Unk_00557d10();
-// GLOBAL: LEGOBATMAN 0x009e8978
-void *TerrainCrashData;
+// Stand-in for 0x557d10 (lives in lsp.c): the unit's debug report, its print
+// compiled out. The store to its own parameter emits nothing but keeps every
+// call and its arguments.
+static void Unk_00557d10(const void *context, ...) {
+  const void **out = &context;
+  *out = 0;
+}
 
-// STUB: LEGOBATMAN 0x00562d30
+// FUNCTION: LEGOBATMAN 0x00562d30
 i32 ReadTerrain(unsigned char *base_path, i32 first_group, i16 **buffer,
                 TERRSET *terrain) {
-  TERRAIN_FILE_CHUNK *chunks;
+  char path[100];
   TERRAIN_FILE_CHUNK *chunk;
-  i32 size;
   i32 i;
   i32 group_count;
   i32 first;
   i32 j;
   TERRAIN_SPATIAL_NODE *node;
-  NUVEC *block;
   f32 min_x;
   f32 max_x;
   f32 min_z;
   f32 max_z;
-  char path[100];
 
-  TerrainCrashData = NULL;
+  crashdata = NULL;
   Unk_00557d10(buffer);
   strcpy(path, (char *)base_path);
   strcat(path, ".ter");
-  size = NuFileLoadBuffer(path, *buffer, 0x7fffffff);
-  Unk_00557d10(path, size);
-  if (size == 0) {
+  i = NuFileLoadBuffer(path, *buffer, 0x7fffffff);
+  Unk_00557d10(path, i);
+  if (i == 0) {
     return -1;
   }
 
-  chunks = (TERRAIN_FILE_CHUNK *)((u8 *)*buffer + 2 * *(u32 *)*buffer);
+  chunk = (TERRAIN_FILE_CHUNK *)((u8 *)*buffer + 2 * *(u32 *)*buffer);
   *buffer += 2;
   group_count = 0;
-  for (i = 0, chunk = chunks; i < chunks->chunk_count; i++, chunk++) {
-    if (chunk->field_0x16 == 0x1ca) {
+  for (i = 0; i < chunk->chunk_count; ++i) {
+    if (chunk[i].field_0x16 == 0x1ca) {
       Unk_00557d10(path);
     }
   }
-  terrain->file_version = chunks->version;
+  terrain->file_version = chunk->version;
   terrain->spatial_nodes = NULL;
-  for (i = 0, chunk = chunks; i < chunks->chunk_count; i++, chunk++) {
-    switch (chunk->chunk_type) {
+  for (i = 0; i < chunk->chunk_count; ++i) {
+    switch (chunk[i].chunk_type) {
     case 0:
     case 1:
-      terrain->groups[first_group].field_0x32 = chunk->field_0x32;
-      terrain->groups[first_group].chunk_type = chunk->chunk_type;
-      terrain->groups[first_group].scene_index = chunk->field_0x16;
-      group_count++;
-      terrain->groups[first_group].origin.x = chunk->origin.x;
-      terrain->groups[first_group].origin.y = chunk->origin.y;
-      terrain->groups[first_group].origin.z = chunk->origin.z;
+      terrain->groups[first_group].field_0x32 = chunk[i].field_0x32;
+      terrain->groups[first_group].chunk_type = chunk[i].chunk_type;
+      terrain->groups[first_group].scene_index = chunk[i].field_0x16;
+      ++group_count;
+      terrain->groups[first_group].origin.x = chunk[i].origin.x;
+      terrain->groups[first_group].origin.y = chunk[i].origin.y;
+      terrain->groups[first_group].origin.z = chunk[i].origin.z;
       terrain->groups[first_group].data = *buffer;
-      terrain->groups[first_group].platform_flags = chunk->field_0x2c;
-      first_group++;
+      terrain->groups[first_group].platform_flags = chunk[i].field_0x2c;
+      ++first_group;
       break;
     case 2:
       if (*(u32 *)*buffer == 0x12345678) {
-        *(void **)*buffer = terrain->spatial_nodes;
-        terrain->spatial_nodes = (u8 *)*buffer + 4;
-        ((TERRAIN_SPATIAL_NODE *)terrain->spatial_nodes)->point_count--;
+        *(TERRAIN_SPATIAL_NODE **)*buffer = terrain->spatial_nodes;
+        terrain->spatial_nodes = (TERRAIN_SPATIAL_NODE *)(*buffer + 2);
+        --((TERRAIN_SPATIAL_NODE *)terrain->spatial_nodes)->point_count;
       }
       break;
     case 3:
-      TerrainCrashData = *buffer;
+      crashdata = (u8 *)*buffer;
       break;
     }
-    *buffer += chunk->data_word_count;
+    *buffer += chunk[i].data_word_count;
   }
 
+  // Every block covers sixteen terrain cells and therefore seventeen boundary
+  // points. The X/Z bounds go in the unused Y of the first four points.
   for (node = terrain->spatial_nodes; node != NULL;
        node = ((TERRAIN_SPATIAL_NODE **)node)[-1]) {
     for (first = 0; first < node->point_count; first += 16) {
-      block = &node->points[first];
-      if (block[0].y == 2147483648.0f) {
+      if (node->points[first].y == 2147483648.0f) {
         continue;
       }
       if (first + 15 < node->point_count) {
-        min_x = max_x = block[0].x;
-        min_z = max_z = block[0].z;
+        min_x = max_x = node->points[first].x;
+        min_z = max_z = node->points[first].z;
         for (j = first + 1; j <= first + 16; ++j) {
-          if (min_x > node->points[j].x) {
+          if (node->points[j].x < min_x) {
             min_x = node->points[j].x;
           }
           if (node->points[j].x > max_x) {
             max_x = node->points[j].x;
           }
-          if (min_z > node->points[j].z) {
+          if (node->points[j].z < min_z) {
             min_z = node->points[j].z;
           }
           if (node->points[j].z > max_z) {
             max_z = node->points[j].z;
           }
         }
-        block[0].y = min_x;
-        block[1].y = max_x;
-        block[2].y = min_z;
-        block[3].y = max_z;
+        node->points[first].y = min_x;
+        node->points[first + 1].y = max_x;
+        node->points[first + 2].y = min_z;
+        node->points[first + 3].y = max_z;
       } else {
-        block[0].y = 2147483648.0f;
+        node->points[first].y = 2147483648.0f;
       }
     }
   }
@@ -1126,7 +1128,7 @@ void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index);
 void SphereDrawEx(NUVEC *centre, f32 radius, f32 vertical_scale, i32 colour);
 void NuVec4MtxTransformVU0(NUVEC4 *out, NUVEC4 *in, void *m);
 
-// STUB: LEGOBATMAN 0x00565490
+// FUNCTION: LEGOBATMAN 0x00565490
 void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index) {
   TERRAIN_PLATFORM *platform;
   i32 i;
@@ -1135,10 +1137,10 @@ void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index) {
   NUVEC *origin;
   i32 colour;
   f32 t;
-  i32 visible;
   i8 blue = (i8)(index & 0xf0);
   i8 green = (i8)(index << 4);
 
+  i32 visible = 1;
   if (CurTerr->platforms[CurTerr->groups[index].scene_index].instance_flags !=
       NULL) {
     if (CurTerr->platforms[CurTerr->groups[index].scene_index]
@@ -1146,15 +1148,14 @@ void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index) {
       visible = *CurTerr->platforms[CurTerr->groups[index].scene_index]
                      .instance_flags &
                 2;
-      if (!visible) {
-        return;
-      }
-    } else if (*CurTerr->platforms[CurTerr->groups[index].scene_index]
-                    .instance_flags &
-               1) {
-    } else {
-      return;
+    } else if ((*CurTerr->platforms[CurTerr->groups[index].scene_index]
+                     .instance_flags &
+                1) == 0) {
+      visible = 0;
     }
+  }
+  if (!visible) {
+    return;
   }
 
   for (i = 0; i < 4; ++i) {

@@ -369,7 +369,7 @@ void Unk4f5000(Unk4f5000Obj *obj) {
   }
 }
 
-extern void *g_unk009cd0c0;
+static void *g_unk009cd0c0;
 extern void FUN_004f5d40();
 
 extern i32 g_unk0095eb8c;

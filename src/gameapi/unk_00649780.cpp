@@ -275,7 +275,7 @@ struct Unk649e40Mtl {
 extern "C" Unk649e40Mtl *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(Unk649e40Mtl *mtl);
 i32 FUN_006e6060(void *a, u32 *cursor, i32 c);
-extern Unk649e40Mtl *g_unk00ad11d4;
+static Unk649e40Mtl *g_unk00ad11d4;
 
 // STUB: LEGOBATMAN 0x00649e40
 void FUN_00649e40(void *a, u32 *cursor, i32 *c) {

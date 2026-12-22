@@ -125,6 +125,7 @@ struct StdString {
   char *Myptr() { return cap >= 16 ? u.ptr : u.buf; }
   static void Assign(char &left, const char &right) { left = right; }
   void Eos(u32 n) { Assign(Myptr()[size = n], char()); }
+  StdString &assign(const char *s) { return assign(s, strlen(s)); }
   void Tidy(bool built, u32 newsize = 0) {
     if (built && cap >= 16) {
       operator delete(u.ptr);
@@ -1700,16 +1701,10 @@ LogicErrorLike *LogicErrorLike::Destroy(i32 flags) {
 // FUNCTION: LEGOBATMAN 0x006a0620
 ShaderCompilerParser::~ShaderCompilerParser() { ClearIncludes(); }
 
-// STUB: LEGOBATMAN 0x006a06a0
+// FUNCTION: LEGOBATMAN 0x006a06a0
 StdString::StdString(const char *s) {
-  const char *p = s;
-  cap = 15;
-  size = 0;
-  u.buf[0] = 0;
-  const char *first = p + 1;
-  do {
-  } while (*p++);
-  assign(s, p - first);
+  Tidy(false);
+  assign(s);
 }
 
 struct PtrVecIter {
@@ -1768,35 +1763,57 @@ void ThrowVectorTooLong() {
 LogicErrorLike::LogicErrorLike(const LogicErrorLike &o)
     : ExcBase070(o), msg(o.msg) {}
 
+struct PtrVecInsert;
+
+// MSVC8 <vector>'s checked iterator, as insert inlines it.
+struct PtrVecIt {
+  const PtrVecInsert *cont;
+  int **ptr;
+  PtrVecIt() {}
+  PtrVecIt(int **p, const PtrVecInsert *v);
+  PtrVecIt &operator+=(i32 off);
+  PtrVecIt operator+(i32 off) const {
+    PtrVecIt tmp = *this;
+    return tmp += off;
+  }
+  i32 operator-(const PtrVecIt &right) const {
+    if (!(cont != 0 && cont == right.cont)) {
+      _invalid_parameter_noinfo();
+    }
+    return ptr - right.ptr;
+  }
+};
+
 struct PtrVecInsert {
   char pad0[4];
   int **first;
   int **last;
   int **end;
-  void InsertN(ShaderVecIter where, u32 count, int *const &val);
-  ShaderVecIter insert(ShaderVecIter where, int *const &val);
-  // The checked-iterator parts of MSVC8 <vector> that insert inlines.
-  u32 Size() const { return first == 0 ? 0 : (u32)(last - first); }
-  ShaderVecIter At(int **ptr) {
-    if (ptr > last || ptr < first) {
-      _invalid_parameter_noinfo();
-    }
-    ShaderVecIter it;
-    it.container = this;
-    it.ptr = (char **)ptr;
-    return it;
-  }
-  ShaderVecIter Begin() { return At(first); }
-  u32 Offset(const ShaderVecIter &where, const ShaderVecIter &from) {
-    if (where.container == 0 || where.container != from.container) {
-      _invalid_parameter_noinfo();
-    }
-    return (int **)where.ptr - (int **)from.ptr;
-  }
+  void InsertN(PtrVecIt where, u32 count, int *const &val);
+  PtrVecIt insert(PtrVecIt where, int *const &val);
+  u32 size() const { return first == 0 ? 0 : last - first; }
+  PtrVecIt begin() { return PtrVecIt(first, this); }
 };
 
+inline PtrVecIt::PtrVecIt(int **p, const PtrVecInsert *v) : cont(v), ptr(p) {
+  if (!(v == 0 || (v->first <= p && p <= v->last))) {
+    _invalid_parameter_noinfo();
+  }
+}
+
+inline PtrVecIt &PtrVecIt::operator+=(i32 off) {
+  if (!(cont != 0)) {
+    _invalid_parameter_noinfo();
+  }
+  if (!(ptr + off <= cont->last && ptr + off >= cont->first)) {
+    _invalid_parameter_noinfo();
+  }
+  ptr += off;
+  return *this;
+}
+
 // FUNCTION: LEGOBATMAN 0x006a0850
-void PtrVecInsert::InsertN(ShaderVecIter where, u32 count, int *const &val) {
+void PtrVecInsert::InsertN(PtrVecIt where, u32 count, int *const &val) {
   ShaderParserIncludeVector *self = (ShaderParserIncludeVector *)this;
   ShaderParserInclude *tmp = (ShaderParserInclude *)val;
   u32 cap = first == 0 ? 0 : (u32)(end - first);
@@ -1850,12 +1867,11 @@ void PtrVecInsert::InsertN(ShaderVecIter where, u32 count, int *const &val) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006a0a20
-ShaderVecIter PtrVecInsert::insert(ShaderVecIter where, int *const &val) {
-  i32 off = Size() == 0 ? 0 : (i32)Offset(where, Begin());
-  InsertN(where, 1, val);
-  where = Begin();
-  return At((int **)where.ptr + off);
+// FUNCTION: LEGOBATMAN 0x006a0a20
+PtrVecIt PtrVecInsert::insert(PtrVecIt where, int *const &val) {
+  u32 off = size() == 0 ? 0 : where - begin();
+  InsertN(where, (u32)1, val);
+  return (begin() + off);
 }
 
 // FUNCTION: LEGOBATMAN 0x006a0ab0

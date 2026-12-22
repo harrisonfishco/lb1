@@ -239,7 +239,7 @@ f32 NuMotionAccumFilterGen::FUN_007017a0(i32 *out) {
 
 void Unk_006ea580(i32 *width, i32 *height);
 // GLOBAL: LEGOBATMAN 0x009a7680
-extern f32 g_unk009a7680;
+static f32 g_unk009a7680 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x02a109e0
 extern f32 g_unk02a109e0[16];
 

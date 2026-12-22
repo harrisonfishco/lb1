@@ -137,7 +137,7 @@ u8 ScreenGrabNeeded;
 // GLOBAL: LEGOBATMAN 0x00a97c54
 extern f32 MainRenderTime;
 // GLOBAL: LEGOBATMAN 0x00a97bfc
-extern numtl_s *pause_rndr_mtl;
+static numtl_s *pause_rndr_mtl;
 // GLOBAL: LEGOBATMAN 0x00a97db0
 extern i32 g_unk00a97db0; // screen rect x
 // GLOBAL: LEGOBATMAN 0x00a97db4
@@ -878,11 +878,9 @@ extern f32 g_unk00ad755c;
 f32 NuCameraFocalLenToFOV(f32 focal_length);
 void SetUnk0099efec(f32 a, f32 b);
 
-// GLOBAL: LEGOBATMAN 0x0085158c
-extern const f32 g_unk0085158c;
 #define CAMF(o) (((f32 *)pNuCam)[(o) / 4])
 // from saga-pc legoapi/screen.cpp (WidescreenCode)
-// STUB: LEGOBATMAN 0x005a5020
+// FUNCTION: LEGOBATMAN 0x005a5020
 void FUN_005a5020(i32 widescreen) {
   if (widescreen != 0) {
     f32 ratio = 1.3333334f;
@@ -935,7 +933,7 @@ void FUN_005a5020(i32 widescreen) {
     SetUnk0099efec((f32)((f64)1.3333334f / ratio), 1.0f);
   } else {
     f32 a;
-    CAMF(0x48) = a = g_unk0085158c;
+    CAMF(0x48) = a = 0.75f;
     if (!g_unk00ad7555) {
       CAMF(0x40) = a;
     } else if (g_unk00ad755c <= 0.0f) {

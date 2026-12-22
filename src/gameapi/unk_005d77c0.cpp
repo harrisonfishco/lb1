@@ -70,7 +70,7 @@ extern Unk5d83f0A *g_unk00ac6f60;
 struct Unk5d7ee0Node;
 // GLOBAL: LEGOBATMAN 0x00ac6f64
 static Unk5d7ee0Node *g_unk00ac6f64 = 0;
-extern Unk5d83f0B *g_unk00ac6f50;
+static Unk5d83f0B *g_unk00ac6f50;
 extern int g_unk00ac6f58;
 extern Unk5d83f0B *g_unk00ac6f5c;
 
@@ -415,11 +415,10 @@ struct Unk5d8480Mtl {
 extern "C" Unk5d8480Mtl *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(Unk5d8480Mtl *mtl);
 i32 FUN_006e6060(char *path, u32 *cursor, void *tex);
-extern const f32 g_unk00850fac;
 extern u32 g_unk00ac6f68_u;
 extern u32 g_unk00ac6f50_u;
 
-// STUB: LEGOBATMAN 0x005d8480
+// FUNCTION: LEGOBATMAN 0x005d8480
 void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f50_u = (*cursor + 3) & 0xfffffffc;
   g_unk00ac6f68_u = (g_unk00ac6f50_u + 0x7403) & 0xfffffffc;
@@ -436,7 +435,7 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f6c->flags40 |= 0x40000;
   *cursor = (*cursor + 3) & 0xfffffffc;
   g_unk00ac6f6c->b99 = 0x90;
-  g_unk00ac6f6c->f64 = g_unk00850fac;
+  g_unk00ac6f6c->f64 = 5.0f;
   g_unk00ac6f6c->s74 = FUN_006e6060(path, cursor, tex);
   g_unk00ac6f6c->flags270 |= 0x100000;
   g_unk00ac6f6c->flags270 |= 0x4000;
@@ -451,7 +450,7 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f54->flags40 = (g_unk00ac6f54->flags40 & 0xfffeffff) | 0x20000;
   g_unk00ac6f54->flags40 |= 0x40000;
   g_unk00ac6f54->b99 = 0x90;
-  g_unk00ac6f54->f64 = g_unk00850fac;
+  g_unk00ac6f54->f64 = 5.0f;
   g_unk00ac6f54->s76 = 1;
   g_unk00ac6f54->s74 = g_unk00ac6f6c->s74;
   NuMtlUpdate(g_unk00ac6f54);

@@ -13,13 +13,25 @@
 
 extern "C" void FUN_00691d10(i32 a, void *s);
 
-// STUB: LEGOBATMAN 0x004e5600
-static void FUN_004e5600(i32 x, i32 y, i32 a, i32 b) {
-  i32 s[3];
-  s[0] = x;
-  s[1] = y;
-  s[2] = b;
-  FUN_00691d10(a, s);
+struct Unk004e5600AngVec {
+  i32 x;
+  i32 y;
+  i32 z;
+};
+
+// FUNCTION: LEGOBATMAN 0x004e5600
+static void FUN_004e5600(i32 matrix, i32 x, i32 y, i32 z) {
+  Unk004e5600AngVec angles;
+  angles.x = x;
+  angles.y = y;
+  angles.z = z;
+  FUN_00691d10(matrix, &angles);
+}
+
+// Keeps FUN_004e5600 alive and static (its callers are not in this file).
+void Unk_InlineUser_004e5600(i32 *p) {
+  FUN_004e5600(p[0], p[1], p[2], p[3]);
+  FUN_004e5600(p[4], p[5], p[6], p[7]);
 }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).

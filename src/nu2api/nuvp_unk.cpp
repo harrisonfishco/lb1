@@ -250,13 +250,17 @@ void FUN_0071a970(u32 *p, i32 b) {
 
 int FUN_00716930(void *pts, int count, int m);
 
-i32 FUN_0071d6a0(void *, void *, void *, i32);
+struct RndrStripVtx_s;
+i32 FUN_0071d6a0(RndrStripVtx_s *, void *, void *, i32);
 
 struct PrimVtx_s {
   f32 x, y, z, c, u, v;
 };
 struct PrimStream_s {
-  PrimVtx_s *vertex_ptr;
+  union {
+    PrimVtx_s *vertex_ptr;
+    u32 addr;
+  };
 };
 extern PrimStream_s *g_unk029dcd34;
 extern i32 g_unk029dcd38;
@@ -1025,27 +1029,41 @@ extern "C" void NuRndrGrid(NUVEC *centre, NUVEC *size, i32 columns, i32 rows) {
 }
 
 struct RndrStripVtx_s {
-  f32 x, y, z;
-  u32 pad[3];
+  NUVEC position;
+  NUVEC normal;
   u32 colour;
   f32 u, v;
 };
 
-// STUB: LEGOBATMAN 0x0071d6a0
-i32 FUN_0071d6a0(void *vertices, void *material, void *matrix, i32 count) {
-  RndrStripVtx_s *vtx = (RndrStripVtx_s *)vertices;
+// FUNCTION: LEGOBATMAN 0x0071d6a0
+i32 FUN_0071d6a0(RndrStripVtx_s *vertices, void *material, void *matrix,
+                 i32 count) {
   i32 i;
   if (count == 0) {
     return 1;
   }
   FUN_006f5cc0(13, 7, material, matrix);
   for (i = 0; i < count; ++i) {
-    FUN_006fda90(vtx[i].colour);
-    f32 v = vtx[i].v;
-    PrimVtx_s *output = g_unk029dcd34->vertex_ptr;
-    output->u = vtx[i].u;
+    PrimVtx_s *output;
+    f32 u;
+    f32 v;
+    f32 x;
+    f32 y;
+    f32 z;
+    FUN_006fda90(vertices[i].colour);
+    u = vertices[i].u;
+    v = vertices[i].v;
+    output = g_unk029dcd34->vertex_ptr;
+    output->u = u;
     output->v = v;
-    GRID_VTX(vtx[i].x, vtx[i].y, vtx[i].z);
+    x = vertices[i].position.x;
+    y = vertices[i].position.y;
+    z = vertices[i].position.z;
+    g_unk029dcd34->vertex_ptr->x = x;
+    g_unk029dcd34->vertex_ptr->y = y;
+    g_unk029dcd34->vertex_ptr->z = z;
+    g_unk029dcd34->addr += sizeof(PrimVtx_s);
+    ++g_unk029dcd38;
   }
   FUN_006ef240();
   return 1;
@@ -1053,7 +1071,7 @@ i32 FUN_0071d6a0(void *vertices, void *material, void *matrix, i32 count) {
 
 // FUNCTION: LEGOBATMAN 0x0071d740
 i32 NuRndrStrip3d(void *vertices, i32 count, void *matrix, void *material) {
-  return FUN_0071d6a0(vertices, material, matrix, count);
+  return FUN_0071d6a0((RndrStripVtx_s *)vertices, material, matrix, count);
 }
 
 extern "C" f32 NuFsqrt(f32 f);

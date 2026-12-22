@@ -948,8 +948,6 @@ extern u32 g_unk009d0968;
 extern i32 g_unk009d10c4;
 // GLOBAL: LEGOBATMAN 0x00b08080
 extern Unk707da0Mtx g_unkb08080;
-// GLOBAL: LEGOBATMAN 0x00851130
-extern f64 g_unk00851130;
 struct Unk7150Shaders {
   IDirect3DVertexShader9 *vs;
   IDirect3DPixelShader9 *ps;
@@ -999,7 +997,7 @@ void FUN_00707150(Unk7150Ctl *p, i32 level) {
     if (n == 1)
       w = 1.0f;
     else
-      w = (1.0f - fi / n) + fi / n * g_unk00851130;
+      w = (1.0f - fi / n) + fi / n * 0.0;
     Unk707da0Mtx proj;
     if (p->mode == 1) {
       f32 scale;

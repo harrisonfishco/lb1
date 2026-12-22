@@ -420,7 +420,7 @@ char *ParseArgumentToken(char *p, char delim, char **out) {
 #include <errno.h>
 
 // GLOBAL: LEGOBATMAN 0x0094d3f4
-extern i32 g_unk0094d3f4;
+static i32 g_unk0094d3f4 = 1;
 // GLOBAL: LEGOBATMAN 0x009d1388
 extern char g_unk009d1388[];
 // GLOBAL: LEGOBATMAN 0x009d11a0

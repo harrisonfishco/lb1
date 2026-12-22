@@ -1464,7 +1464,7 @@ extern f32 g_unk009c96b8[2];
 // GLOBAL: LEGOBATMAN 0x0093f584
 extern f32 g_unk0093f584;
 // GLOBAL: LEGOBATMAN 0x0093ea68
-extern f32 g_unk0093ea68;
+static f32 g_unk0093ea68 = 0.16f;
 
 // STUB: LEGOBATMAN 0x004959d0
 void HubDrawIconCursors(HubCursorCollection *collection, i32 active_cursors,

@@ -22,7 +22,9 @@ extern char *fullslotname(i32);
 
 extern i32 saveload_slotcode[6];
 
-extern i32 saveload_slotused[6];
+// Defined here: PCSaveSlot only matches when the array is not extern.
+// GLOBAL: LEGOBATMAN 0x00ad33f0
+i32 saveload_slotused[6] = {0};
 
 #include <string.h>
 extern char g_savePath1[];
@@ -31,7 +33,7 @@ extern void PcCreateUserFolder(char *path);
 extern void _NuFileCreateDir(char *path);
 
 // STUB: LEGOBATMAN 0x0067af40
-void FUN_0067af40(char *unused) {
+void FUN_0067af40(i32 unused) {
   char *p;
   int i;
   char c;
@@ -141,20 +143,23 @@ i32 saveload_slotid = 0;
 i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash);
 
 struct PC_SAVE_HEADER {
-  i32 magic;
-  i32 version;
-  i32 size;
-  i32 reserved_0c;
-  i32 reserved_10;
-  i32 api_data_size;
-  char metadata[16];
-  char pad28[0x2028 - 0x28];
+  u32 magic;
+  u32 version;
+  u32 size;
+  u32 reserved_0c;
+  u32 reserved_10;
+  u32 api_data_size;
+  u8 metadata[16];
+  WCHAR title[1024];            // 0x28
+  WCHAR slot_caption[1024];     // 0x828
+  WCHAR reserved_caption[1024]; // 0x1028
+  WCHAR date_time[1024];        // 0x1828
 };
 
 extern "C++" i32 FUN_00529c10(void);
-extern "C++" i32 FUN_00529c20(void);
+extern "C++" void *FUN_00529c20(void);
 
-// STUB: LEGOBATMAN 0x0067b270
+// FUNCTION: LEGOBATMAN 0x0067b270
 i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
   PC_SAVE_HEADER header;
   char date_time[1024];
@@ -162,7 +167,7 @@ i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
   char *name;
   FILE *file;
   if (saveload_slotused[slot] == 0) {
-    FUN_0067af40((char *)slot);
+    FUN_0067af40(slot);
   }
   name = FUN_0067afa0(slot);
   file = fopen(name, "wb");
@@ -174,21 +179,18 @@ i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
   header.reserved_10 = 0;
   header.api_data_size = FUN_00529c10();
   NuMemCpy(header.metadata, g_unk009d1340, 16);
-  *(u16 *)(header.pad28 + 0x100c) = 0;
-  GetDateFormatA(LOCALE_USER_DEFAULT, 0, (SYSTEMTIME *)0, (LPCSTR)0, date_time,
-                 64);
+  header.reserved_caption[0] = 0;
+  GetDateFormatA(LOCALE_USER_DEFAULT, 0, NULL, NULL, date_time, 64);
   strcat(date_time, " ");
-  GetTimeFormatA(LOCALE_USER_DEFAULT, 0, (SYSTEMTIME *)0, (LPCSTR)0, time, 64);
+  GetTimeFormatA(LOCALE_USER_DEFAULT, 0, NULL, NULL, time, 64);
   strcat(date_time, time);
-  MultiByteToWideChar(0, 0, date_time, 1024, (LPWSTR)(header.pad28), 1024);
-  MultiByteToWideChar(0, 0, (char *)g_unk0094d3a4, 1024,
-                      (LPWSTR)(header.pad28 + 0x800), 1024);
+  MultiByteToWideChar(0, 0, date_time, 1024, header.date_time, 1024);
+  MultiByteToWideChar(0, 0, (char *)g_unk0094d3a4, 1024, header.title, 1024);
   sprintf(date_time, "Save Slot %d", slot);
-  MultiByteToWideChar(0, 0, date_time, 1024, (LPWSTR)(header.pad28 + 0x1000),
-                      1024);
+  MultiByteToWideChar(0, 0, date_time, 1024, header.slot_caption, 1024);
   fwrite(&header, sizeof(header), 1, file);
-  if (FUN_00529c20() != 0) {
-    fwrite((void *)FUN_00529c20(), FUN_00529c10(), 1, file);
+  if (FUN_00529c20() != NULL) {
+    fwrite(FUN_00529c20(), FUN_00529c10(), 1, file);
   }
   fwrite(buffer, size, 1, file);
   fwrite(&hash, 4, 1, file);

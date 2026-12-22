@@ -1605,7 +1605,7 @@ struct PadPlayerView {
   u8 pad0[0x1fc];
   u8 flags1fc;
 };
-i32 NuPadRead(void *pad, i32 a);
+i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
 // GLOBAL: LEGOBATMAN 0x00ab3988
 extern i32 g_unk00ab3988;
 // GLOBAL: LEGOBATMAN 0x00aca8c0
@@ -1655,7 +1655,7 @@ i32 ReadPad(i32 port) {
   gamepad->right_pressed = 0;
   gamepad->buttons_held = 0;
   gamepad->buttons_pressed = 0;
-  if (pad == 0 || NuPadRead(pad, 0) == 0) {
+  if (pad == 0 || GamePadReadBackend((struct FRAME_PAD *)pad, 0) == 0) {
     if (mode != 1) {
       mode = 0;
     }

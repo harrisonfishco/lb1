@@ -908,7 +908,7 @@ struct GIZAIMESSAGESYS_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00967b98
-extern char gizaimessage_prefix[];
+static char gizaimessage_prefix[5] = "msg_";
 
 extern "C" void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
@@ -1413,42 +1413,44 @@ i32 TurretSumCounts(TurretOwnerView *owner) {
 }
 
 // from saga legoapi/gizmo/base/gizmessage.cpp
-// STUB: LEGOBATMAN 0x006633c0
-// body right; orig gives the "return out" path its own /GS epilogue (with a
-// dead "mov esi, eax"), ours tail-merges it into the main one.
+// FUNCTION: LEGOBATMAN 0x006633c0
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
-                                  GIZAIMESSAGE_s *out) {
-  GIZAIMESSAGE_s *msg = 0;
-  char local[0x20];
-  if (sys != 0) {
-    msg = out;
-    if (out != 0)
-      return out;
-    if (name != 0) {
-      if (NuStrIStr((char *)name, gizaimessage_prefix) != 0) {
+                                  GIZAIMESSAGE_s *message) {
+  char local[32];
+  NULISTLNK *node = NULL;
+  if (sys != NULL) {
+    if (message != NULL) {
+      node = &message->links;
+    } else if (name != NULL) {
+      if (NuStrIStr((char *)name, gizaimessage_prefix) != NULL) {
         sprintf(local, "%s", name);
       } else {
-        if (NuStrLen(name) + NuStrLen(gizaimessage_prefix) + 1 >= 0x20)
-          return 0;
+        if (NuStrLen(name) + NuStrLen(gizaimessage_prefix) + 1 >=
+            (i32)sizeof(local)) {
+          return NULL;
+        }
         sprintf(local, "%s%s", gizaimessage_prefix, name);
       }
-      for (msg = (GIZAIMESSAGE_s *)NuListGetHead(&sys->active_list); msg != 0;
-           msg = (GIZAIMESSAGE_s *)NuListGetNext(&sys->active_list,
-                                                 &msg->links)) {
-        if (NuStrNICmp(local, msg->name, 0x20) == 0)
+
+      for (node = NuListGetHead(&sys->active_list); node != NULL;
+           node = NuListGetNext(&sys->active_list, node)) {
+        if (NuStrNICmp(local, ((GIZAIMESSAGE_s *)node)->name, sizeof(local)) ==
+            0) {
           break;
+        }
       }
-      if (msg != 0)
-        return msg;
-      msg = (GIZAIMESSAGE_s *)NuListGetHead(&sys->free_list);
-      if (msg != 0) {
-        NuLinkedListRemove(&sys->free_list, &msg->links);
-        NuLinkedListAppend(&sys->active_list, &msg->links);
-        NuStrNCpy(msg->name, local, 0x20);
+
+      if (node == NULL) {
+        node = NuListGetHead(&sys->free_list);
+        if (node != NULL) {
+          NuLinkedListRemove(&sys->free_list, node);
+          NuLinkedListAppend(&sys->active_list, node);
+          NuStrNCpy(((GIZAIMESSAGE_s *)node)->name, local, sizeof(local));
+        }
       }
     }
   }
-  return msg;
+  return (GIZAIMESSAGE_s *)node;
 }
 
 typedef struct GIZMOSYS_s GIZMOSYS;

@@ -599,14 +599,14 @@ struct Unk601750Obj {
 extern f32 g_unk008510bc;
 extern f32 g_unk0085d328;
 extern f32 g_unk00962c44;
-extern f32 g_unk00962db0;
+static f32 g_unk00962db0 = 0.5f;
 void FUN_005c1d80(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
                   i32 h);
 Unk601750Hit *FUN_0066e8b0(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
                            u32 mask, void *only);
 extern "C++" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-// STUB: LEGOBATMAN 0x00601750
+// FUNCTION: LEGOBATMAN 0x00601750
 void FUN_00601750(Unk601750Obj *obj, f32 dt) {
   char *info = obj->p220;
   nuvec_s *pos = &obj->pos;
@@ -614,7 +614,11 @@ void FUN_00601750(Unk601750Obj *obj, f32 dt) {
   nuvec_s probe = *pos;
   f32 dist;
   nuvec_s tmp;
-  probe.y = probe.y - 0.4;
+  double temp;
+  f32 temp3;
+  temp3 = probe.y;
+  temp = temp3 - (f64)0.4f;
+  probe.y = temp;
   FUN_005c1d80(&probe, g_unk008510bc, 0, 0, 0, 0, 0, g_unk0085d328, 1);
   f32 ground = GameShadow(0, pos, 1.0f, 0);
   nuvec_s probe2 = *pos;

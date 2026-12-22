@@ -59,7 +59,7 @@ struct SPECIALMOVE_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00acd800
-extern SPECIALMOVE_s *SpecialMoves;
+static SPECIALMOVE_s *SpecialMoves;
 
 // GLOBAL: LEGOBATMAN 0x00960528
 extern i32 LEGOCONTEXT_SPECIALMOVE;

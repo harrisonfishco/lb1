@@ -2563,13 +2563,13 @@ struct AnimIncSlot {
   char pad4[0x24];
 };
 // GLOBAL: LEGOBATMAN 0x00acb858
-extern i32 g_unk00acb858;
+static i32 g_unk00acb858;
 // GLOBAL: LEGOBATMAN 0x00acb886
 extern u16 g_unk00acb886;
 // GLOBAL: LEGOBATMAN 0x00acb890
 extern VARIPTR *g_unk00acb890;
 // GLOBAL: LEGOBATMAN 0x00acd760
-extern void *g_unk00acd760;
+static void *g_unk00acd760;
 // GLOBAL: LEGOBATMAN 0x00aa0568
 extern char ConfigBuffer[];
 NUFPAR *NuFParCreate(char *filename);

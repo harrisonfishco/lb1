@@ -87,18 +87,21 @@ f32 Unk_InlineUser_00684380(NuVec4Sse *o, NuVec4Sse *self) {
   return NuVec4SseDot(o, self);
 }
 
-// STUB: LEGOBATMAN 0x006843c0
-static void NuVec4Sse_ScaleAdd(NuVec4Sse *out, f32 s0, f32 s1, NuVec4Sse *a,
-                               NuVec4Sse *b) {
-  __m128 t = _mm_mul_ps(_mm_set1_ps(s0), a->v);
-  __m128 u = _mm_mul_ps(_mm_set1_ps(s1), b->v);
-  out->v = _mm_add_ps(t, u);
+// FUNCTION: LEGOBATMAN 0x006843c0
+static NUQUAT Unk_006843c0(const __m128 *left, const __m128 *right,
+                           f32 left_scale, f32 right_scale) {
+  __declspec(align(16)) NUQUAT result;
+  _mm_store_ps(&result.x,
+               _mm_add_ps(_mm_mul_ps(_mm_load1_ps(&left_scale), *left),
+                          _mm_mul_ps(_mm_load1_ps(&right_scale), *right)));
+  return result;
 }
 
-// Keeps NuVec4Sse_ScaleAdd alive and static until its caller is in this file.
-void Unk_InlineUser_006843c0(NuVec4Sse *out, f32 s0, f32 s1, NuVec4Sse *a,
-                             NuVec4Sse *b) {
-  NuVec4Sse_ScaleAdd(out, s0, s1, a, b);
+// Keeps Unk_006843c0 alive and static until its caller is in this file.
+void Unk_InlineUser_006843c0(NUQUAT *out, const __m128 *left,
+                             const __m128 *right, f32 left_scale,
+                             f32 right_scale) {
+  *out = Unk_006843c0(left, right, left_scale, right_scale);
 }
 
 // FUNCTION: LEGOBATMAN 0x00684400
@@ -1859,7 +1862,7 @@ void NuMtx24BitCorrection(NUMTX *correction, NUMTX *matrix) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// STUB: LEGOBATMAN 0x006886d0
+// FUNCTION: LEGOBATMAN 0x006886d0
 void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
   NUVEC ax;
   NUVEC ay;
@@ -1867,13 +1870,11 @@ void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
 
   NuVecSub(&az, center, eye);
   NuVecNorm(&az, &az);
-  ax.x = up->y * az.z - up->z * az.y;
-  ax.y = up->z * az.x - up->x * az.z;
-  ax.z = up->x * az.y - up->y * az.x;
+  // The const casts pick this file's NuVecCross, which gets inlined, over the
+  // non-const overload of nuinline_unk.h.
+  NuVecCross(&ax, (const nuvec_s *)up, (const nuvec_s *)&az);
   NuVecNorm(&ax, &ax);
-  ay.x = az.y * ax.z - az.z * ax.y;
-  ay.y = ax.x * az.z - az.x * ax.z;
-  ay.z = az.x * ax.y - az.y * ax.x;
+  NuVecCross(&ay, (const nuvec_s *)&az, (const nuvec_s *)&ax);
   NuVecNorm(&ay, &ay);
 
   mtx->m00 = ax.x;

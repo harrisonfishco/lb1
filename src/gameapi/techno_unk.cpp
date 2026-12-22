@@ -361,7 +361,6 @@ struct Unk5a9ab0Tech {
   u8 pad1e0[0x24d - 0x1e0];
   u8 b24d;
 };
-extern const f64 g_unk008510a8;
 struct Unk5a9860Ent {
   u8 pad0[0x1c];
   u8 b1c;
@@ -404,8 +403,6 @@ extern GRAPPLE DynamicGrapple[4];
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-extern f32 g_unk008510a4;
-
 // STUB: LEGOBATMAN 0x005a9860
 __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
                                               nuvec_s *pos, Unk5a9860Tech *t,
@@ -435,7 +432,7 @@ __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
             if (t->b9db != -1) {
               if (g_unk0096049c == -1 || t->b9db != g_unk0096049c)
                 continue;
-              if (!(t->f98c >= g_unk008510a8))
+              if (!(t->f98c >= 0.10000000149011612))
                 continue;
             }
           }
@@ -444,13 +441,13 @@ __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
         if (!((!bit && t->p190.y < e->f40) || (bit && t->p190.y < e->p30.y)))
           continue;
         if (!((e->disabled &&
-               t->p190.y > e->p30.y - (e->f50 + g_unk008510a8)) ||
+               t->p190.y > e->p30.y - (e->f50 + 0.10000000149011612)) ||
               (!e->disabled && t->f84 > e->f28)))
           continue;
         NuVecSub(&v, &t->p190, &e->p30);
         NuVecRotateY(&v, &v, -*(i32 *)((u8 *)g_unk0095f624 + 0x1fc));
         f32 side = NuFabs(v.z);
-        if (!(side < g_unk008510a4))
+        if (!(side < 0.5f))
           continue;
         d = v.x * v.x;
       } else {
@@ -845,19 +842,12 @@ extern i32 g_unk009631ec;
 extern i32 g_unk009cabf4;
 // GLOBAL: LEGOBATMAN 0x00869ef0
 extern f32 g_unk00869ef0;
-// GLOBAL: LEGOBATMAN 0x00869ef4
-extern f32 g_unk00869ef4;
-// GLOBAL: LEGOBATMAN 0x00859dc4
-extern f32 g_unk00859dc4;
-// GLOBAL: LEGOBATMAN 0x00851370
-extern const f64 g_unk00851370;
 // GLOBAL: LEGOBATMAN 0x0096274c
 extern u32 g_unk0096274c[][7];
 extern "C" f32 EShadY;
 extern "C" i32 EShadowInfo(void);
 struct nuvtx_tc1_s;
 struct numtl_s;
-extern const f64 g_unk00851338;
 struct Unk5a73d0World;
 void FloorTarget_Draw(Unk5a73d0World *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
@@ -890,7 +880,7 @@ static __declspec(noinline) void Unk5a9d00(i32 count, GRAPPLE *g, char *world) {
         if (g->active) {
           if (g->disabled && FindGameObjectByOwner((i32)g, 0, 0) == 0) {
             nuvec_s start = g->hook_position;
-            f32 a = g_unk00869ef4;
+            f32 a = 12.5f;
             if (g->b6 == 3) {
               a = g_unk00869ef0;
             }
@@ -905,16 +895,16 @@ static __declspec(noinline) void Unk5a9d00(i32 count, GRAPPLE *g, char *world) {
                              (numtl_s *)GrappleMtls[g->b6], a, b, g->b8);
             nuvec_s pos = g->rope_points[5].pos;
             pos.y = GameShadow(0, &pos, 0.0f, -1);
-            if (pos.y != g_unk00851338) {
+            if (pos.y != 2000000.0) {
               i32 layer = EShadowInfo();
-              if (EShadY == g_unk00851338 || (u32)layer > 0x10 ||
+              if (EShadY == 2000000.0 || (u32)layer > 0x10 ||
                   (g_unk0096274c[layer][0] & 1) == 0) {
-                pos.y = pos.y + g_unk00851370;
+                pos.y = pos.y + 0.004999999888241291;
                 u32 xr;
                 u32 zr;
                 FindAnglesZX(&ShadNorm, (u16 *)&xr, (u16 *)&zr);
                 FloorTarget_Draw((Unk5a73d0World *)world, &pos, xr, zr, 1.0f,
-                                 g_unk00859dc4, -1, -1);
+                                 0.333f, -1, -1);
               }
             }
           }
@@ -1019,18 +1009,6 @@ struct Unk5aa370Hdl {
 extern u32 g_unk0095fc2c;
 // GLOBAL: LEGOBATMAN 0x0095fd00
 extern f32 g_unk0095fd00;
-// GLOBAL: LEGOBATMAN 0x00869edc
-extern f32 g_unk00869edc;
-// GLOBAL: LEGOBATMAN 0x00869f08
-extern f32 g_unk00869f08;
-// GLOBAL: LEGOBATMAN 0x008510d4
-extern f32 g_unk008510d4;
-// GLOBAL: LEGOBATMAN 0x008510a8
-extern const f64 g_unk008510a8;
-// GLOBAL: LEGOBATMAN 0x00851460
-extern const f64 g_unk00851460;
-// GLOBAL: LEGOBATMAN 0x00851380
-extern const f64 g_unk00851380;
 // GLOBAL: LEGOBATMAN 0x009631c0
 extern i32 g_unk009631c0;
 // GLOBAL: LEGOBATMAN 0x00ab05a8
@@ -1079,11 +1057,11 @@ void FUN_005aa370(i32 a, i32 b) {
   if (*(u8 *)(obj + 0x9d9) > 0 && *(i8 *)(obj + 0x9db) == g_unk009604e0)
     return;
   id = *(u16 *)(obj + 0x9d0);
-  if (id == g_unk00961974 && g_unk00869edc > *(f32 *)(obj + 0x98c))
+  if (id == g_unk00961974 && 0.3f > *(f32 *)(obj + 0x98c))
     return;
   for (i = 0; i < 11; i++)
     vtx[i].color = g_unk0095fc2c;
-  if (id == g_unk00961974 && *(f32 *)(obj + 0x98c) > g_unk008510a8) {
+  if (id == g_unk00961974 && *(f32 *)(obj + 0x98c) > 0.10000000149011612) {
     cnt = Unk_005aa000(obj, out, (char *)g);
     hook = *(nuvec_s *)((char *)g + 0x30);
     anchor = out[0];
@@ -1092,7 +1070,7 @@ void FUN_005aa370(i32 a, i32 b) {
     d.z = hook.z - out[0].z;
     f32 len = NuFsqrt(d.x * d.x + d.y * d.y + d.z * d.z);
     NuVecNorm(&d, &d);
-    r = (g_unk00851460 - *(f32 *)(obj + 0x98c)) * (d.y / g_unk0095fd00);
+    r = (0.30000001192092896 - *(f32 *)(obj + 0x98c)) * (d.y / g_unk0095fd00);
     sc.x = d.x * r;
     sc.y = d.y * r;
     sc.z = d.z * r;
@@ -1122,25 +1100,25 @@ void FUN_005aa370(i32 a, i32 b) {
       vtx[k + i].pos = *(nuvec_s *)(gp + 0x5c + i * 0x24);
     start = *(nuvec_s *)(gp + 0x30);
     k += 6;
-    thick = g_unk00869ef4;
+    thick = 12.5f;
     if ((g->f1e & 0xc0) == 0xc0)
-      thick = g_unk00869f08;
+      thick = 21.875f;
     DrawRopeCurvedDC((nuvtx_tc1_s *)&start, (nuvtx_tc1_s *)vtx, k, 0,
                      (numtl_s *)GrappleMtls[(g->f1e >> 6) & 3], thick,
                      *(f32 *)(gp + 0x50), g->f1f);
     p = *(nuvec_s *)(gp + 0x110);
     p.y = GameShadow(0, &p, 0.0f, -1);
-    if (p.y != g_unk00851338) {
-      p.y = p.y + g_unk00851370;
+    if (p.y != 2000000.0) {
+      p.y = p.y + 0.004999999888241291;
       FindAnglesZX(&ShadNorm, &xr, &zr);
       FloorTarget_Draw((Unk5a73d0World *)g_unk00960894, &p, xr, zr, 1.0f,
-                       g_unk00859dc4, -1, -1);
+                       0.333f, -1, -1);
     }
     if (g_unk00a984d0 != 0 && g_unk009631c0 != -1 &&
         *(u8 *)(*(char **)((char *)g_unk00960894 + 0x2b04) +
                 g_unk009631c0 * 0x10 + 0xe) != 0) {
       p = vtx[0].pos;
-      n = FUN_0073c990(*(f32 *)(gp + 0x50) * g_unk00851380);
+      n = FUN_0073c990(*(f32 *)(gp + 0x50) * 4.0);
       i = 0;
       while (n > 0) {
         NuVecSub(&d, &p, &vtx[i + 1].pos);
@@ -1155,7 +1133,7 @@ void FUN_005aa370(i32 a, i32 b) {
             (nuhspecial_s *)(*(char **)((char *)g_unk00960894 + 0x2b04) +
                              g_unk009631c0 * 0x10),
             &m);
-        r = g_unk008510d4;
+        r = 0.25f;
         do {
           f32 dist = NuVecDist(&vtx[i + 1].pos, &p, &d);
           if (r <= dist) {
@@ -1350,20 +1328,9 @@ i32 FUN_005aae80(void) {
 
 extern f32 FRAMETIME;
 extern f32 g_unk00a96020;
-extern const f32 g_unk008510f4;
-extern const f32 g_unk00869f48;
-extern const f32 g_unk00869f38;
-extern const f64 g_unk00851bb8;
-extern const f64 g_unk00869f40;
-extern const f64 g_unk00869f30;
-extern const f64 g_unk008513d0;
-extern const f64 g_unk00851408;
-extern const f64 g_unk00851b68;
-extern const f64 g_unk00858a78;
 extern const f64 g_unk00869f28;
 extern f32 g_unk0095fc38[6];
 extern i32 g_unk009604c0;
-extern const f64 g_unk008522a0;
 f32 NuFmod(f32 a, f32 b);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 speed);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
@@ -1386,7 +1353,7 @@ void FUN_005aaf40(char *world) {
       g->hook_position = *dp;
       g->position = *dp;
       g->shadow_probe_position.x = g->hook_position.x;
-      g->shadow_probe_position.y = g->hook_position.y - g_unk008510a8;
+      g->shadow_probe_position.y = g->hook_position.y - 0.10000000149011612;
       g->shadow_probe_position.z = g->hook_position.z;
       g->ground_position.x = g->hook_position.x;
       g->ground_position.z = g->hook_position.z;
@@ -1411,31 +1378,30 @@ void FUN_005aaf40(char *world) {
       i32 a = 0;
       for (i32 i = 0; a < 0xc000;
            i++, a += 0x2000, c1 += 0x2666, c2 += 0x160b) {
-        f32 t = (i + 1) / g_unk008522a0;
+        f32 t = (i + 1) / 6.0;
         tp[i].x = v.x * t + g->hook_position.x;
         tp[i].y = v.y * t + g->hook_position.y;
         tp[i].z = v.z * t + g->hook_position.z;
         if (i < 5) {
-          f64 amp = t * g_unk00851b68;
-          tp[i].x = NuSinApprox((u16)(NuFmod(g_unk00a96020, g_unk008510f4) /
-                                      g_unk00851bb8 * g_unk008513d0) +
-                                a) *
-                        amp +
-                    tp[i].x;
-          tp[i].y = NuSinApprox((u16)(NuFmod(g_unk00a96020, g_unk00869f48) /
-                                      g_unk00869f40 * g_unk008513d0) +
+          f64 amp = t * 0.02500000037252903;
+          tp[i].x =
+              NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.5f) / 1.5 * 65536.0) +
+                          a) *
+                  amp +
+              tp[i].x;
+          tp[i].y = NuSinApprox((u16)(NuFmod(g_unk00a96020, 2.88f) /
+                                      2.880000114440918 * 65536.0) +
                                 c2) *
                         amp +
                     tp[i].y;
-          tp[i].z = NuSinApprox((u16)(NuFmod(g_unk00a96020, g_unk00869f38) /
-                                      g_unk00869f30 * g_unk008513d0) +
+          tp[i].z = NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.217f) /
+                                      1.2170000076293945 * 65536.0) +
                                 c1) *
                         amp +
                     tp[i].z;
           f32 av = NuFabs(v.y);
           f64 ty = tp[i].y;
-          tp[i].y =
-              ty - NuSinApprox(FUN_0073c990(t * g_unk00851408)) * (av / 6.0);
+          tp[i].y = ty - NuSinApprox(FUN_0073c990(t * 32768.0)) * (av / 6.0);
         }
       }
     } else {
@@ -1450,15 +1416,14 @@ void FUN_005aaf40(char *world) {
         i32 n = Unk_005aa000(sel, out, (char *)g);
         P = n == 2 ? out[1] : out[0];
       } else {
-        f32 a1 = g->rope_length * g_unk00858a78;
-        P.x = NuSinApprox((u16)(NuFmod(g_unk00a96020, g_unk008510f4) /
-                                g_unk00851bb8 * g_unk008513d0) +
+        f32 a1 = g->rope_length * 0.3330000042915344;
+        P.x = NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.5f) / 1.5 * 65536.0) +
                           ctr1) *
                   a1 +
               g->hook_position.x;
         P.y = g->hook_position.y - a1;
-        P.z = NuSinApprox((u16)(NuFmod(g_unk00a96020, g_unk00869f38) /
-                                g_unk00869f30 * g_unk008513d0) +
+        P.z = NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.217f) /
+                                1.2170000076293945 * 65536.0) +
                           ctr2) *
                   a1 +
               g->hook_position.z;
@@ -1471,7 +1436,7 @@ void FUN_005aaf40(char *world) {
         d.y *= inv;
         d.z *= inv;
         slack = g->rope_length - dist;
-        step = slack / g_unk008522a0;
+        step = slack / 6.0;
       } else {
         slack = 0.0f;
         step = 0.0f;
@@ -1482,14 +1447,14 @@ void FUN_005aaf40(char *world) {
         tp[j].y = d.y * u + P.y;
         tp[j].z = d.z * u + P.z;
         if (sel && slack > 0.0f) {
-          f32 amp = slack * g_unk008510a8 * ((j + 1) / g_unk008522a0);
-          tp[j].x = NuSinApprox((u16)(NuFmod(g_unk00a96020, g_unk008510f4) /
-                                      g_unk00851bb8 * g_unk008513d0) +
-                                ctr1) *
-                        amp +
-                    tp[j].x;
-          tp[j].z = NuSinApprox((u16)(NuFmod(g_unk00a96020, g_unk00869f38) /
-                                      g_unk00869f30 * g_unk008513d0) +
+          f32 amp = slack * 0.10000000149011612 * ((j + 1) / 6.0);
+          tp[j].x =
+              NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.5f) / 1.5 * 65536.0) +
+                          ctr1) *
+                  amp +
+              tp[j].x;
+          tp[j].z = NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.217f) /
+                                      1.2170000076293945 * 65536.0) +
                                 ctr2) *
                         amp +
                     tp[j].z;
@@ -1661,29 +1626,23 @@ struct Unk5aba20 {
   f32 Calc();
 };
 
-// GLOBAL: LEGOBATMAN 0x008510a8
-extern const f64 g_unk008510a8;
-// GLOBAL: LEGOBATMAN 0x00851338
-extern const f64 g_unk00851338;
-// GLOBAL: LEGOBATMAN 0x008522a0
-extern const f64 g_unk008522a0;
 // GLOBAL: LEGOBATMAN 0x00851018
 extern const f64 g_unk00851018;
 
 // FUNCTION: LEGOBATMAN 0x005aba20
 f32 Unk5aba20::Calc() {
-  f32 t = f188 - f17c + p9bc->f28 + g_unk008510a8;
+  f32 t = f188 - f17c + p9bc->f28 + 0.10000000149011612;
   f32 r;
-  if (p9bc->f28 != g_unk00851338) {
+  if (p9bc->f28 != 2000000.0) {
     r = p9bc->f40 - t;
     if (r < 0.0f) {
       r = 0.0f;
     }
   } else {
-    r = g_unk008522a0 - t;
+    r = 6.0 - t;
   }
   if (p9bc->flags1e & 4) {
-    f32 v = p9bc->f50 - (g_unk008510a8 + (f194 - f1a0) * g_unk00851018);
+    f32 v = p9bc->f50 - (0.10000000149011612 + (f194 - f1a0) * g_unk00851018);
     if (v < r) {
       r = v;
     }
@@ -1833,7 +1792,7 @@ static void Unk5abbd0(Unk5abbd0Obj *o) {
   }
   a = o->p9bc;
   if (a->c1c == 0 && o->c9d9 == 1) {
-    f32 d = a->f14 + g_unk008510a8 - o->f1a0;
+    f32 d = a->f14 + 0.10000000149011612 - o->f1a0;
     if (d > 0.0f) {
       f32 s = NuFsqrt(o->p54->p24->fb8 * g_unk0085ca08 * d);
       if (s > o->f6c) {

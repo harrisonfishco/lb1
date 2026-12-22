@@ -11,9 +11,9 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_00594d70(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
-extern i32 g_unk00a946a0;
+static i32 g_unk00a946a0;
 extern f32 g_unk00a946a4;
-extern f32 *g_unk00a946a8;
+static f32 *g_unk00a946a8;
 extern f32 *g_unk00a946ac;
 extern i32 g_unk00a946b0;
 extern f32 g_unk00adf664;

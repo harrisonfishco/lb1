@@ -3959,7 +3959,6 @@ i32 Action_CreateRider(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-extern f32 g_unk008514d0;
 void FUN_004bd190(void *a, void *b, u16 i, i32 j);
 i32 NuAToI(const char *s);
 
@@ -3987,7 +3986,7 @@ i32 Action_CreateCoupled(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   pos.x = 0.0f;
   pos.y = 0.0f;
   pos.z = 0.0f;
-  scale = g_unk008514d0;
+  scale = (-1.0f);
   obj = 0;
   main_script = "default";
   trailer_script = "default";
@@ -4069,7 +4068,7 @@ i32 Action_CreateCoupled(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                               set_on_surface, 0, 0, 0, creature_set, 0)) != 0 &&
       locator_set != 0)
     *(void **)((u8 *)trailer + 0x33c) = locator_set;
-  if (scale != g_unk008514d0) {
+  if (scale != (-1.0f)) {
     if (obj == 0)
       goto done;
     if (trailer != 0) {

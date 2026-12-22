@@ -953,12 +953,6 @@ static void FUN_0040c990(Unk0040c990Obj *obj) {
 
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-// GLOBAL: LEGOBATMAN 0x00851084
-extern const f32 g_unk00851084;
-// GLOBAL: LEGOBATMAN 0x008510d4
-extern const f32 g_unk008510d4;
-// GLOBAL: LEGOBATMAN 0x008514cc
-extern const f32 g_unk008514cc;
 i32 AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
 void NewBuzzFrames(void *pad, i32 frames, i32 c);
 void Unk_005d52f0(i32 id);
@@ -1008,7 +1002,7 @@ void FUN_0040ca00(WORLDINFO_s *world, char *obj) {
         *(u16 *)(obj + 0x15ac) -= 1;
         *(u8 *)(*(char **)(obj + 0x9bc) + 0x5f) += 1;
         *(f32 *)(obj + 0x998) = c;
-        *(f32 *)(*(char **)(obj + 0x9bc) + 0x74) = g_unk008514cc;
+        *(f32 *)(*(char **)(obj + 0x9bc) + 0x74) = 0.1f;
         NewBuzzFrames(**(void ***)(obj + 0x112c), 1, 0);
         char *b = *(char **)(obj + 0x9bc);
         if (*(u8 *)(b + 0x5f) == *(u8 *)(b + 0x5e)) {
@@ -1038,7 +1032,7 @@ void FUN_0040ca00(WORLDINFO_s *world, char *obj) {
     if (*(u8 *)(obj + 0x9d9) == 1) {
       f32 t = *(f32 *)(obj + 0x98c) + FRAMETIME;
       *(f32 *)(obj + 0x98c) = t;
-      if (t <= g_unk008510d4) {
+      if (t <= 0.25f) {
         return;
       }
       *(f32 *)(obj + 0x98c) = 0.0f;
@@ -1066,14 +1060,13 @@ void FUN_0040ca00(WORLDINFO_s *world, char *obj) {
       if (!(*(u32 *)(obj + 0x9e4) & 0x200)) {
         FUN_0040c920((Unk0040c920Obj *)obj);
       } else {
-        if (g_unk008510d4 > *(f32 *)(obj + 0x98c)) {
+        if (0.25f > *(f32 *)(obj + 0x98c)) {
           f32 u = *(f32 *)(obj + 0x98c) * 4.0;
           a = a * u;
           b = b * u;
         }
-        *(f32 *)(obj + 0x958) =
-            SeekValF(*(f32 *)(obj + 0x958), a, g_unk00851084);
-        f32 r = SeekValF(*(f32 *)(obj + 0x95c), b, g_unk00851084);
+        *(f32 *)(obj + 0x958) = SeekValF(*(f32 *)(obj + 0x958), a, 10.0f);
+        f32 r = SeekValF(*(f32 *)(obj + 0x95c), b, 10.0f);
         *(f32 *)(obj + 0x95c) = r;
         *(f32 *)(obj + 0x94c) += *(f32 *)(obj + 0x958) * FRAMETIME;
         *(f32 *)(obj + 0x950) += r * FRAMETIME;
@@ -1085,7 +1078,7 @@ void FUN_0040ca00(WORLDINFO_s *world, char *obj) {
         *(u16 *)(obj + 0x5a) = NuAtan2D(dx, dz);
         f32 rate;
         if (Cheats_CheckFlags(0x80000000) != 0) {
-          rate = g_unk00851084;
+          rate = 10.0f;
         } else {
           rate = g_unk00851400;
         }
@@ -1107,7 +1100,7 @@ void FUN_0040ca00(WORLDINFO_s *world, char *obj) {
       char *msg =
           (char *)AddGameMessage(g_unk008514a4, (nuvec_s *)(obj + 0x94c), 1.0f,
                                  0, 0.0f, ca, cb, cc, 0x1080, 0.0f);
-      if (msg != 0 && !(g_unk008510d4 <= *(f32 *)(obj + 0x98c))) {
+      if (msg != 0 && !(0.25f <= *(f32 *)(obj + 0x98c))) {
         *(u8 *)(msg + 0xf7) = (u8)((i32)(*(f32 *)(obj + 0x98c) * 4.0 * (i32) *
                                          (u8 *)(msg + 0xf7)));
       }

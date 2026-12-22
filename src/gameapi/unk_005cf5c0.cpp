@@ -386,7 +386,6 @@ extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
 struct GAMECAMERA_s;
 extern GAMECAMERA_s *GameCam;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, void *source);
-extern f32 g_unk008510a4;
 extern f32 g_unk008510bc;
 void NewRumble(void *pad, f32 strength, i32 a);
 
@@ -443,7 +442,7 @@ i32 FUN_005cfe60(char *obj, i32 action) {
       *(u32 *)(obj + 0x1310) = (flags & ~0x4000) | ((flags & 0x2000) << 1);
       if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) &
           0x800000) {
-        GameCam_Judder(GameCam, g_unk008510a4, 0, obj + 0x80);
+        GameCam_Judder(GameCam, 0.5f, 0, obj + 0x80);
         NewRumble(**(void ***)(obj + 0x112c), g_unk008510bc, 0);
       }
       return 1;
@@ -749,12 +748,11 @@ struct ClimbEnt005d0ab0 {
 extern ClimbEnt005d0ab0 ClimbTypes[];
 extern f32 g_unk00960bc8;
 extern f32 g_unk00960bcc;
-extern i16 g_unk00961a40;
+static i16 g_unk00961a40 = -1;
 void FUN_005cf890(char *obj, f32 a, i32 b);
 
 extern f32 AnimSpeedZ(void *model, i32 animation);
 extern f32 g_unk00abe2f0;
-extern f32 g_unk008510a4;
 
 // STUB: LEGOBATMAN 0x005d0910
 i32 FUN_005d0910(char *obj) {
@@ -793,7 +791,7 @@ i32 FUN_005d0910(char *obj) {
     } else {
       *(f32 *)(obj + 0x1444) = -0.375f;
     }
-    if (g_unk008510a4 < *(f32 *)(obj + 0x98c)) {
+    if (0.5f < *(f32 *)(obj + 0x98c)) {
       *(f32 *)(obj + 0x1444) =
           *(f32 *)(obj + 0x98c) * 2.0f * *(f32 *)(obj + 0x1444);
     }

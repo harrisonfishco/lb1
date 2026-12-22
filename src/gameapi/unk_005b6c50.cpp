@@ -1271,14 +1271,12 @@ extern char *WORLD;
 extern i16 g_unk0096193c;
 extern i32 g_unk00aca58c;
 extern u8 g_unk00ab0648;
-extern f32 g_unk0086a0ac;
-extern const f32 g_unk008513fc;
 
 // STUB: LEGOBATMAN 0x005b98a0
 i32 Unk5b98a0(void) {
   f32 limit = 0.0f;
   f32 d;
-  limit = g_unk0086a0ac;
+  limit = 9999.0f;
   char *p = (char *)Obj;
   if (g_unk0096193c != -1 && g_unk00aca58c == 0) {
     for (i32 i = 0; i < HIGHGAMEOBJECT; i++, p += 0x1648) {
@@ -1292,8 +1290,7 @@ i32 Unk5b98a0(void) {
         if (d < limit) {
           limit = d;
         }
-        if (o != NULL && (*(u8 *)((char *)o + 0xc8) & 1) &&
-            limit < g_unk008513fc) {
+        if (o != NULL && (*(u8 *)((char *)o + 0xc8) & 1) && limit < 4.0f) {
           g_unk00ab0648 = 0;
           return 1;
         }

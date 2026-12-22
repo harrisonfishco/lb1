@@ -84,9 +84,7 @@ typedef struct NUTIMEBAR { // partial layout
 } NUTIMEBAR;
 
 // GLOBAL: LEGOBATMAN 0x029f3fcc
-extern i32 g_nuTimeBarEnabled;
-// GLOBAL: LEGOBATMAN 0x029f1a64
-extern NUTIMEBAR *g_nuTimeBars[];
+static i32 g_nuTimeBarEnabled = 0;
 
 void NuTimeGet(NUTIME *t);
 
@@ -107,7 +105,8 @@ struct TbView {
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 void Unk_006fceb0(void);
-extern TbView *g_timeBarTable[16];
+// GLOBAL: LEGOBATMAN 0x029f1a60
+static TbView *g_timeBarTable[16] = {0};
 extern i32 g_timeBarEngineColours[];
 extern i32 g_timeBarDefaultColours[];
 
@@ -195,18 +194,7 @@ i32 NuTimeBarCreateSet(i32 *colours) {
   return CreateTimeBar(NULL, buffer, colours, 16);
 }
 
-// STUB: LEGOBATMAN 0x007177b0
-// the general path (set != -1 || slot != 0) matches byte-for-byte from the
-// saga-pc body; the special path (set == -1 && slot == 0) loop does not. The
-// original hoists &slot_count into esi and &toggle_flags into edx and keeps
-// timebar in edi (push esi/edi), reloading the field VALUES through those
-// cached addresses each iteration. VC8 will not reproduce that hoist from
-// natural source: `&timebar->field` locals get folded back to direct field
-// access (timebar lands in ecx, fields reloaded through it), and completing
-// the struct to saga-pc's full layout changes nothing (same offsets). The
-// hoist looks like a VC8 allocation quirk tied to the exact original source
-// form; the swarm's 5 attempts and 4 more here all left it as a STUB.
-#if 0
+// FUNCTION: LEGOBATMAN 0x007177b0
 void NuTimeBarSlotReset(i32 set, i32 slot) {
   TimeBarSet *timebar;
   if (g_nuTimeBarEnabled == 0) {
@@ -223,17 +211,16 @@ void NuTimeBarSlotReset(i32 set, i32 slot) {
     return;
   }
 
-  timebar = (TimeBarSet *)g_nuTimeBars[set];
+  timebar = (TimeBarSet *)g_timeBarTable[set + 1];
   timebar->toggle_flags[slot] ^= 1;
   timebar->accumulators[timebar->toggle_flags[slot] == 0][slot] = 0;
 }
-#endif
 
 // FUNCTION: LEGOBATMAN 0x00717840
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value) {
   NUTIMEBAR *b;
   if (g_nuTimeBarEnabled != 0) {
-    b = g_nuTimeBars[bar];
+    b = (NUTIMEBAR *)g_timeBarTable[bar + 1];
     NuTimeGet(&b->times[slot]);
     b->values[slot] = value;
   }
@@ -250,7 +237,7 @@ i32 NuTimeBarSlotEnd(i32 bar, i32 slot) {
   if (g_nuTimeBarEnabled == 0) {
     return 0;
   }
-  b = g_nuTimeBars[bar];
+  b = (NUTIMEBAR *)g_timeBarTable[bar + 1];
   NuTimeGet(&now);
   NuTimeSub(&diff, &now, &b->times[slot]);
   f32 us = NuTimeMicroSeconds(&diff);
@@ -262,7 +249,7 @@ i32 NuTimeBarSlotEnd(i32 bar, i32 slot) {
 void _NuTimeBarSlotSetEx(i32 bar, i32 slot, i32 a, i32 value) {
   NUTIMEBAR *b;
   if (g_nuTimeBarEnabled != 0) {
-    b = g_nuTimeBars[bar];
+    b = (NUTIMEBAR *)g_timeBarTable[bar + 1];
     b->buffers[3 - b->current[slot]][slot] = a;
     b->values[slot] = value;
   }
@@ -953,11 +940,15 @@ i32 clipTestBox(NUVEC *minimum, NUVEC *maximum, NUPLANE *planes,
 struct PortalMtx {
   f32 m[16];
 };
-extern PortalMtx NuPortalProjectionScratch;
-extern PortalMtx NuPortalProjectionInverse;
+// GLOBAL: LEGOBATMAN 0x02a10ba0
+PortalMtx NuPortalProjectionInverse = {0};
+// GLOBAL: LEGOBATMAN 0x02a10be0
+PortalMtx NuPortalProjectionScratch = {0};
 extern PortalMtx vpc_vport_mtx;
-extern NUVEC NuPortalBoundsOne;
-extern NUVEC NuPortalBoundsMinusOne;
+// GLOBAL: LEGOBATMAN 0x009695e0
+NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x009695ec
+NUVEC NuPortalBoundsMinusOne = {-1.0f, -1.0f, -1.0f};
 void NuMtxInvH(PortalMtx *mi, const PortalMtx *m0);
 f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, PortalMtx *m);
 void NuVecMax(NUVEC *v, NUVEC *v0, NUVEC *v1);
@@ -1207,8 +1198,17 @@ i32 Unk_InlineUser_00719110(NUGSCN *scene, i16 room_id, NUPORTAL *portal,
   return clipPortalAgainstFrustrum(scene, room_id, portal, frustum, next_room);
 }
 
-// STUB: LEGOBATMAN 0x00719380
-void computePortalExtents(NUPORTAL *portal, NUVEC *maximum, NUVEC *minimum) {
+static void Nu3dIncludesVecMin(NUVEC *result, NUVEC *a, NUVEC *b) {
+  NuVecMin(result, a, b);
+}
+
+static void Nu3dIncludesVecMax(NUVEC *result, NUVEC *a, NUVEC *b) {
+  NuVecMax(result, a, b);
+}
+
+// FUNCTION: LEGOBATMAN 0x00719380
+static void computePortalExtents(NUPORTAL *portal, NUVEC *maximum,
+                                 NUVEC *minimum) {
   i32 i;
   NuPortalProjectionScratch = vpc_vport_mtx;
   NuMtxInvH(&NuPortalProjectionInverse, &NuPortalProjectionScratch);
@@ -1218,8 +1218,8 @@ void computePortalExtents(NUPORTAL *portal, NUVEC *maximum, NUVEC *minimum) {
     NUVEC point;
     NuVecMtxTransformH(&point, &portal->vertices[i],
                        &NuPortalProjectionScratch);
-    NuVecMax(maximum, maximum, &point);
-    NuVecMin(minimum, minimum, &point);
+    Nu3dIncludesVecMax(maximum, maximum, &point);
+    Nu3dIncludesVecMin(minimum, minimum, &point);
   }
   NuVecMin(maximum, maximum, &NuPortalBoundsOne);
   NuVecMax(maximum, maximum, &NuPortalBoundsMinusOne);

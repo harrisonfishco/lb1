@@ -8,7 +8,10 @@
 #include "../nucore/nustring.h"
 #include "../nufile/nufpar.h"
 #include "../numath/nuinline_unk.h"
+#include "../numath/nuvec.h"
 #include "numusic_types.h"
+#include <float.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -921,68 +924,78 @@ extern "C" f32 numusicGetDuckVolume() {
 i32 NuSound3InitV(VARIPTR *, VARIPTR, i32, i32, ...);
 
 extern "C" int _NuSoundInitPS(int *params);
-extern float g_nuSoundListenerPos[3];
-extern float g_nuSoundUnk009e7be4[12];
-extern float g_nuSoundMaxFloat;
 
-// STUB: LEGOBATMAN 0x00537950
-int NuSoundInitV(int a, int b, int c, int key, ...) {
-  int params[10];
-  int *ap;
-  if (g_nuSoundInitialised) {
+// TCS layout, from saga-pc nu2api/numusic_gen.h
+struct PC_SOUND_INIT_CONFIG {
+  i32 cursor;
+  i32 end;
+  i32 device_parameter;
+  i32 sample_table;
+  i32 sample_capacity;
+  i32 option_14;
+  i32 option_18;
+  i32 option_1c;
+  i32 option_20;
+  i32 option_24;
+};
+
+// GLOBAL: LEGOBATMAN 0x009e7bd8
+extern NUVEC g_nuSoundListenerPos[5];
+
+// FUNCTION: LEGOBATMAN 0x00537950
+int NuSoundInitV(int cursor, int end, int device_parameter, int token, ...) {
+  PC_SOUND_INIT_CONFIG config;
+  va_list args;
+  i32 i;
+  if (g_nuSoundInitialised != 0) {
     return 1;
   }
-  params[0] = a;
-  params[1] = b;
-  params[2] = c;
-  params[3] = 0;
-  params[4] = 0x40;
-  params[5] = 0;
-  params[6] = 0x1fff;
-  params[7] = 1;
-  params[8] = 0;
-  params[9] = 0;
-  g_nuSoundListenerPos[0] = g_nuSoundMaxFloat;
-  g_nuSoundListenerPos[1] = g_nuSoundMaxFloat;
-  g_nuSoundListenerPos[2] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[0] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[1] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[2] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[3] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[4] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[5] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[6] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[7] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[8] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[9] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[10] = g_nuSoundMaxFloat;
-  g_nuSoundUnk009e7be4[11] = g_nuSoundMaxFloat;
-  ap = &key;
-  while (key != 0) {
-    switch (key) {
+  for (i = 0; i < 5; ++i) {
+    g_nuSoundListenerPos[i].x = FLT_MAX;
+    g_nuSoundListenerPos[i].y = FLT_MAX;
+    g_nuSoundListenerPos[i].z = FLT_MAX;
+  }
+  config.cursor = cursor;
+  config.end = end;
+  config.device_parameter = device_parameter;
+  config.sample_table = 0;
+  config.sample_capacity = 64;
+  config.option_14 = 0;
+  config.option_18 = 0x1fff;
+  config.option_1c = 1;
+  config.option_20 = 0;
+  config.option_24 = 0;
+  va_start(args, token);
+  while (token != 0) {
+    switch (token) {
     case 1:
-      params[3] = *++ap;
+      config.sample_table = va_arg(args, i32);
       break;
     case 2:
-      params[4] = *++ap + 0x10;
+      config.sample_capacity = va_arg(args, i32) + 16;
       break;
     case 3:
-      params[5] = *++ap;
+      config.option_14 = va_arg(args, i32);
       break;
     case 4:
-      params[6] = *++ap;
+      config.option_18 = va_arg(args, i32);
       break;
     case 5:
-      params[7] = *++ap;
+      config.option_1c = va_arg(args, i32);
       break;
     case 6:
-      params[8] = *++ap;
-      params[9] = *++ap;
+      config.option_20 = va_arg(args, i32);
+      // Case 6 consumes two consecutive values.
+      config.option_24 = va_arg(args, i32);
+      break;
+    case 11:
+      config.option_24 = va_arg(args, i32);
       break;
     }
-    key = *++ap;
+    token = va_arg(args, i32);
   }
-  return _NuSoundInitPS(params);
+  va_end(args);
+  return _NuSoundInitPS((int *)&config);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1007,7 +1020,6 @@ extern "C" i32 NuSound3InitDefault(SFX_FILE_INFO *samples) {
 
 f32 NuExp10(f32 x);
 
-#include <stdarg.h>
 struct UnkNuSoundRequest;
 void NuSoundUnk00535780(UnkNuSoundRequest *req);
 

@@ -6261,24 +6261,42 @@ static int hexcodetoint(char c) {
   }
 }
 
-static int isnum(char c) { return (unsigned char)(c - '0') <= 9; }
+static int isnum(char c) {
+  switch (c) {
+  case '0':
+  case '1':
+  case '2':
+  case '3':
+  case '4':
+  case '5':
+  case '6':
+  case '7':
+  case '8':
+  case '9':
+    return 1;
+  default:
+    return 0;
+  }
+}
 
-// STUB: LEGOBATMAN 0x006db510
-// Close: switch char in dl/ecx (ours cl/edx), the hex loop shifts in ebx
-// (ours in memory), and the digit loop is not rotated in the original.
+// FUNCTION: LEGOBATMAN 0x006db510
 static void get_tok_rdpi(RDPICTXT *ctx) {
-  char var_name_buf[256];
-  int var_name_pos;
+  char variable[256];
+  int length;
+  nurdpgetvarfn *get_variable;
 
   for (;;) {
     if (ctx->buf[ctx->pos] == '\0') {
       ctx->cur_tok = 7;
       return;
     }
-    if (ctx->buf[ctx->pos] != ' ' && ctx->buf[ctx->pos] != '\t')
+    if (ctx->buf[ctx->pos] != ' ' && ctx->buf[ctx->pos] != '\t') {
       break;
+    }
+    // The original increments the whitespace byte, not the position.
     ctx->buf[ctx->pos]++;
   }
+
   switch (ctx->buf[ctx->pos]) {
   case ';':
     ctx->cur_tok = 7;
@@ -6330,8 +6348,9 @@ static void get_tok_rdpi(RDPICTXT *ctx) {
   case '=':
     ctx->cur_tok = 16;
     ctx->pos++;
-    if (ctx->buf[ctx->pos] == '=')
+    if (ctx->buf[ctx->pos] == '=') {
       ctx->pos++;
+    }
     return;
   case '>':
     ctx->cur_tok = 19;
@@ -6370,7 +6389,7 @@ static void get_tok_rdpi(RDPICTXT *ctx) {
     ctx->cur_tok = 8;
     ctx->cur_val = 0;
     while (ishexnum(ctx->buf[ctx->pos])) {
-      ctx->cur_val <<= 4;
+      ctx->cur_val *= 16;
       ctx->cur_val += hexcodetoint(ctx->buf[ctx->pos]);
       ctx->pos++;
     }
@@ -6387,11 +6406,9 @@ static void get_tok_rdpi(RDPICTXT *ctx) {
   case '9':
     ctx->cur_tok = 8;
     ctx->cur_val = 0;
-    for (;;) {
-      if (!isnum(ctx->buf[ctx->pos]))
-        return;
+    while (isnum(ctx->buf[ctx->pos])) {
       ctx->cur_val *= 10;
-      ctx->cur_val += ctx->buf[ctx->pos] - 0x30;
+      ctx->cur_val += ctx->buf[ctx->pos] - '0';
       ctx->pos++;
     }
     return;
@@ -6447,18 +6464,18 @@ static void get_tok_rdpi(RDPICTXT *ctx) {
   case 'x':
   case 'y':
   case 'z':
-    var_name_pos = 0;
+    length = 0;
     while (NuIsAlNum(ctx->buf[ctx->pos])) {
-      var_name_buf[var_name_pos] = ctx->buf[ctx->pos];
-      ctx->pos++;
-      var_name_pos++;
+      variable[length++] = ctx->buf[ctx->pos++];
     }
-    var_name_buf[var_name_pos] = '\0';
-    if (ctx->get_var_fn == 0)
-      Unk006d24b0(var_name_buf);
+    variable[length] = '\0';
+    get_variable = ctx->get_var_fn;
+    if (get_variable == 0) {
+      Unk006d24b0(variable);
+    }
     ctx->cur_val = 0;
     ctx->cur_tok = 8;
-    (*ctx->get_var_fn)(var_name_buf, 0, &ctx->cur_val);
+    get_variable(variable, 0, &ctx->cur_val);
     return;
   default:
     return;

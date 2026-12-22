@@ -912,7 +912,10 @@ public:
 
 // EdMessage / EdTrace: 0x7958f0 takes strings, 0x7958e0 nothing; both are
 // cdecl and empty in the release build.
-void Unk007958f0(char *a, ...);
+// Stand-in for 0x007958f0 (lives in batman/job_occlusion.cpp): the callers
+// keep registers across the call only when they see the body is empty. Not
+// static, or the arguments are dropped.
+void Unk007958f0(char *a, ...) {}
 void Unk007958e0(...);
 
 template <class T, i32 N> class EdStack {
@@ -1034,6 +1037,12 @@ struct EdRefAttribute : EdRef {
 struct EdMember { // size 0x8
   void *object;
   EdRefAttribute *reference;
+
+  __forceinline i32 GetAttributeValue(i32 attribute, i32 requested_type,
+                                      void *data, i32 data_size) {
+    return reference->GetAttributeData(object, attribute, requested_type, data,
+                                       data_size);
+  }
 };
 
 struct EdClass;
@@ -1057,6 +1066,18 @@ struct EdClass { // size 0x28
   void SerialiseObject(EdStream &stream, void *object);
   void CopyObject(void *destination, void *source);
   void *FindObject(char *object_name);
+
+  // saga-pc's EdClass::GetAttributeData with 0x7994f0 left out of line.
+  __forceinline i32 ForwardAttributeData(void *object, i32 attribute,
+                                         i32 requested_type, void *data,
+                                         i32 data_size) {
+    EdMember member;
+    if (FindMember(&member, object, attribute, 1)) {
+      return member.GetAttributeValue(attribute, requested_type, data,
+                                      data_size);
+    }
+    return 0;
+  }
 
   __forceinline i32 GetAttributeData(void *object, i32 attribute,
                                      i32 requested_type, void *data,
@@ -1896,7 +1917,7 @@ void KnotHelper::DestroyObject(void *object, i32) {
   }
 }
 
-// STUB: LEGOBATMAN 0x007a00d0
+// FUNCTION: LEGOBATMAN 0x007a00d0
 i32 EdInputStream::SerialiseString(char *text, i32 count) {
   i32 length;
   char buffer[256];
@@ -1999,20 +2020,16 @@ char const *EdFileOutputStream::BeginBlock(char const *name) {
   return name;
 }
 
-// STUB: LEGOBATMAN 0x007a06f0
+// FUNCTION: LEGOBATMAN 0x007a06f0
 i32 ClassObject::GetAttributeData(i32 attribute, i32 requested_type, void *data,
                                   i32 data_size) {
-  EdMember member;
   if (reference != NULL &&
       reference->GetAttributeData(object, attribute, requested_type, data,
                                   data_size)) {
     return 1;
   }
-  if (ed_class->FindMember(&member, object, attribute, 1)) {
-    return member.reference->GetAttributeData(member.object, attribute,
-                                              requested_type, data, data_size);
-  }
-  return 0;
+  return ed_class->ForwardAttributeData(object, attribute, requested_type, data,
+                                        data_size);
 }
 
 struct EdViewItem : public CSListLink<EdViewItem> { // size 0x20
@@ -2198,20 +2215,25 @@ static __forceinline f32 VuVecMagnitude(VuVec &vector) {
   return NuFsqrt(squared);
 }
 
-// STUB: LEGOBATMAN 0x007a0c10
+static inline VuVec operator-(const VuVec &a, const VuVec &b) {
+  VuVec difference;
+  difference.x = a.x - b.x;
+  difference.y = a.y - b.y;
+  difference.z = a.z - b.z;
+  return difference;
+}
+
+// FUNCTION: LEGOBATMAN 0x007a0c10
 i32 ClassObjectList::GetAveragePosition(VuVec &average, f32 &radius) {
+  VuVec positions[64];
+  __declspec(align(16)) f32 radii[64];
+  i32 count = 0;
   average.x = 0.0f;
   average.y = 0.0f;
   average.z = 0.0f;
   average.w = 1.0f;
-  i32 count = 0;
-  __declspec(align(16)) VuVec positions[64];
-  f32 radii[64];
-  for (ClassObjectListEntry *entry = first; entry != NULL;
+  for (ClassObjectListEntry *entry = first; entry != NULL && count < 64;
        entry = entry->next) {
-    if (count >= 64) {
-      break;
-    }
     if (entry->object.GetAttributeData(8, g_unk02a125fc, &positions[count],
                                        0)) {
       average.x += positions[count].x;
@@ -2228,15 +2250,14 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average, f32 &radius) {
     average.y *= scale;
     average.z *= scale;
     radius = 0.0f;
-    for (i32 index = 0; index < count; index++) {
-      VuVec delta;
-      VuVec *position = &positions[index];
-      delta.x = average.x - position->x;
-      delta.y = average.y - position->y;
-      delta.z = average.z - position->z;
-      f32 distance = radii[index] + VuVecMagnitude(delta);
-      if (distance > radius) {
-        radius = distance;
+    for (i32 i = 0; i < count; i++) {
+      VuVec difference;
+      VuVecCopy(difference, average - positions[i]);
+      f32 length =
+          NuFsqrt(difference.y * difference.y + difference.x * difference.x +
+                  difference.z * difference.z);
+      if (radii[i] + length > radius) {
+        radius = radii[i] + length;
       }
     }
   }

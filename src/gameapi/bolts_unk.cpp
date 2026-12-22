@@ -854,9 +854,9 @@ struct BTWorld_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ac7590
-extern nugscn_s *BT_scene;
+static nugscn_s *BT_scene = 0;
 // GLOBAL: LEGOBATMAN 0x00ac75a8
-extern BTWorld_s *BT_worldinfo;
+static BTWorld_s *BT_worldinfo = 0;
 // GLOBAL: LEGOBATMAN 0x00ac75ac
 extern i32 g_unk00ac75ac;
 // GLOBAL: LEGOBATMAN 0x00ac75a4
@@ -1213,7 +1213,7 @@ void *GameBufferAlloc(void *buf, void *buf_end, i32 size);
 // GLOBAL: LEGOBATMAN 0x00ab057c
 extern i32 g_unk00ab057c;
 
-// STUB: LEGOBATMAN 0x005e9790
+// FUNCTION: LEGOBATMAN 0x005e9790
 void BoltSys_Init(char *path, BTSys_s *system, void *buf, void *buf_end) {
   i32 file;
   i32 count;

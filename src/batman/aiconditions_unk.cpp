@@ -3105,22 +3105,29 @@ struct NuListLnkView;
 void NuListAppend(NuListHdrView *list, NuListLnkView *node);
 void NuListRemove(NuListHdrView *list, NuListLnkView *node);
 
+struct Unk447f30Slot {
+  NULISTLNK links; // 0x0
+  u8 pad8[0xa8 - 0x8];
+};
 struct Unk447f30View {
-  i32 count;
-  char *items;
-  i32 list[4];
+  i32 capacity;               // 0x0
+  Unk447f30Slot *controllers; // 0x4
+  NULISTHDR available;        // 0x8
+  NULISTHDR active;           // 0x10
 };
 
-// STUB: LEGOBATMAN 0x00447f30
-void FUN_00447f30(Unk447f30View *o) {
-  if (o != NULL) {
-    i32 i;
-    memset(o->list, 0, sizeof(o->list));
-    memset(o->items, 0, o->count * 0xa8);
-    for (i = 0; i < o->count; i++) {
-      NuListAppend((NuListHdrView *)o->list,
-                   (NuListLnkView *)(o->items + i * 0xa8));
-    }
+// FUNCTION: LEGOBATMAN 0x00447f30
+void FUN_00447f30(Unk447f30View *system) {
+  i32 index;
+  if (system == NULL) {
+    return;
+  }
+  memset(&system->available, 0, sizeof(system->available));
+  memset(&system->active, 0, sizeof(system->active));
+  memset(system->controllers, 0, (u32)system->capacity * sizeof(Unk447f30Slot));
+  for (index = 0; index < system->capacity; ++index) {
+    NuListAppend((NuListHdrView *)&system->available,
+                 (NuListLnkView *)&system->controllers[index].links);
   }
 }
 
@@ -4873,31 +4880,48 @@ GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0044c960
-// close: opponent load is hoisted above the flags early-out in orig, and the
-// target-distance/length locals land in swapped stack slots
-i32 PartyMemberInWay(GameObject_s *object, GameObject_s *opponent) {
-  nuvec_s difference, direction;
-  if (object->flags1f8 & 5)
+// FUNCTION: LEGOBATMAN 0x0044c960
+static i32 PartyMemberInWay(GameObject_s *object, GameObject_s *opponent) {
+  nuvec_s difference;
+  nuvec_s direction;
+  f32 target_distance;
+  f32 length;
+  f32 inverse;
+  f32 radius;
+  f32 radius_squared;
+  i32 index;
+  GameObject_s *member;
+  if ((object->flags1f8 & 5) != 0) {
     return 0;
-  f32 target_distance = NuVecDistSqr(&opponent->v80, &object->v80, &difference);
-  f32 length = NuFsqrt(target_distance);
-  NuVecScale(&direction, &difference, length != 0.0f ? 1.0f / length : 0.0f);
-  for (i32 index = 0; index < 8; index++) {
-    GameObject_s *member = Player[index];
-    if (member == 0 || !(member->flags1fc & 1) ||
-        !(member->flags1fc & 0x1000) || member == object || member == opponent)
+  }
+  target_distance = NuVecDistSqr(&opponent->v80, &object->v80, &difference);
+  length = NuFsqrt(target_distance);
+  inverse = NuFdiv(1.0f, length);
+  NuVecScale(&direction, &difference, inverse);
+  for (index = 0; index < 8; index++) {
+    member = Player[index];
+    if (member == NULL || (member->flags1fc & 1) == 0 ||
+        (member->flags1fc & 0x1000) == 0 || member == object ||
+        member == opponent) {
       continue;
+    }
     if (NuVecDistSqr(&object->v80, &member->v80, &difference) <
         target_distance) {
       member = Player[index];
-      f32 radius = 0.125f + member->radius;
+      radius = (f32)(member->radius + 0.125);
+      radius_squared = radius * radius;
       if (LineIntersectSphere(&object->v80, &direction, &member->v80,
-                              radius * radius, 0))
+                              radius_squared, NULL) != 0) {
         return 1;
+      }
     }
   }
   return 0;
+}
+// Keeps PartyMemberInWay alive and static until its callers (0x00459330,
+// 0x00459fb0) are in this file.
+i32 Unk_InlineUser_0044c960(GameObject_s *a, GameObject_s *b, GameObject_s *c) {
+  return PartyMemberInWay(a, b) + PartyMemberInWay(a, c);
 }
 
 struct Unk44cf80A {
@@ -4987,23 +5011,24 @@ AILOCATOR *LocalGetRandomLocator(AILOCATOR **locators, i32 count,
   return result;
 }
 
-// STUB: LEGOBATMAN 0x0044cd40
-AILOCATOR *LocalGetNearestLocator(AILOCATOR **locators, i32 count,
-                                  f32 clip_radius, nuvec_s *position,
-                                  f32 max_distance, i32 outside_camera,
-                                  f32 max_delta_y, f32 min_delta_y) {
+// FUNCTION: LEGOBATMAN 0x0044cd40
+static AILOCATOR *LocalGetNearestLocator(AILOCATOR **locators, i32 count,
+                                         f32 clip_radius, nuvec_s *position,
+                                         f32 max_distance, i32 outside_camera,
+                                         f32 max_delta_y, f32 min_delta_y) {
   f32 nearest_distance;
   i32 candidates[64];
   i32 candidate_count;
   i32 i;
   i32 nearest;
-  AILOCATOR *result = NULL;
+  AILOCATOR *result;
   nuvec_s delta;
   f32 distance;
   nearest = -1;
   candidate_count = 0;
-  if (max_distance == 1000000000.0) {
-    nearest_distance = g_unk00851344;
+  result = NULL;
+  if (max_distance == 1000000000.0f) {
+    nearest_distance = 1000000000.0f;
   } else {
     nearest_distance = max_distance * max_distance;
   }
@@ -5031,8 +5056,8 @@ AILOCATOR *LocalGetNearestLocator(AILOCATOR **locators, i32 count,
     for (i = 0; i < candidate_count; ++i) {
       distance =
           NuVecDistSqr(position, &locators[candidates[i]]->position, &delta);
-      if ((min_delta_y == 1000000000.0 || !(delta.y < min_delta_y)) &&
-          (max_delta_y == 1000000000.0 || !(delta.y > max_delta_y)) &&
+      if ((min_delta_y == 1000000000.0f || !(delta.y < min_delta_y)) &&
+          (max_delta_y == 1000000000.0f || !(delta.y > max_delta_y)) &&
           distance < nearest_distance) {
         nearest_distance = distance;
         nearest = i;
@@ -5044,6 +5069,16 @@ AILOCATOR *LocalGetNearestLocator(AILOCATOR **locators, i32 count,
     }
   }
   return result;
+}
+// Keeps LocalGetNearestLocator alive and static until its caller (0x00475e40)
+// is in this file.
+AILOCATOR *Unk_InlineUser_0044cd40(AILOCATOR **l, i32 n, f32 r, nuvec_s *p,
+                                   f32 d, i32 o, f32 hi, f32 lo) {
+  AILOCATOR *a = LocalGetNearestLocator(l, n, r, p, d, o, hi, lo);
+  if (a == NULL) {
+    a = LocalGetNearestLocator(l, n, r, p, d, o, hi, lo);
+  }
+  return a;
 }
 
 // FUNCTION: LEGOBATMAN 0x0044cf80

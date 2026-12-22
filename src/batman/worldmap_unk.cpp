@@ -407,7 +407,6 @@ struct WMSquare {
 };
 
 extern const f64 g_unk00851438;
-extern const f64 g_unk00850fd8;
 extern f32 g_unk00945f28;
 
 // Raw view of WorldMap for the pointer-frame grid.
@@ -507,9 +506,9 @@ void WMGrid::FUN_0051a1e0(const f32 *pos, i32 count, f32 alpha) {
       }
       if (mtl != 0 &&
           !DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl)) {
-        r = (u8)(mtl->r * g_unk00850fd8);
-        gr = (u8)(mtl->g * g_unk00850fd8);
-        b = (u8)(mtl->b * g_unk00850fd8);
+        r = (u8)(mtl->r * 255.0);
+        gr = (u8)(mtl->g * 255.0);
+        b = (u8)(mtl->b * 255.0);
       }
       FUN_005c47e0(va, vb, (((alp << 8 | b) << 8 | gr) << 8) | r, mtl, depth,
                    0);
@@ -551,9 +550,9 @@ void WMGrid::FUN_0051a1e0(const f32 *pos, i32 count, f32 alpha) {
     mtl = count >= 0 ? mtl9c8 : mtl9c4;
     if (mtl != 0 &&
         !DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl)) {
-      r = (u8)(mtl->r * g_unk00850fd8);
-      gr = (u8)(mtl->g * g_unk00850fd8);
-      b = (u8)(mtl->b * g_unk00850fd8);
+      r = (u8)(mtl->r * 255.0);
+      gr = (u8)(mtl->g * 255.0);
+      b = (u8)(mtl->b * 255.0);
     }
     color = (((a0 << 8 | b) << 8 | gr) << 8) | r;
     RenderSquare(v100, g_unk00945f28, &color, mtl, depth);
@@ -573,9 +572,9 @@ void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
     i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
     u8 c;
     if (!dyn) {
-      bb = (u8)(mtl->r * g_unk00850fd8);
-      g = (u8)(mtl->g * g_unk00850fd8);
-      c = (u8)(mtl->b * g_unk00850fd8);
+      bb = (u8)(mtl->r * 255.0);
+      g = (u8)(mtl->g * 255.0);
+      c = (u8)(mtl->b * 255.0);
     } else {
       c = d;
       g = c;
@@ -596,9 +595,9 @@ void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
   i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
   u8 c;
   if (mtl && !dyn) {
-    b = (u8)(mtl->r * g_unk00850fd8);
-    g = (u8)(mtl->g * g_unk00850fd8);
-    c = (u8)(mtl->b * g_unk00850fd8);
+    b = (u8)(mtl->r * 255.0);
+    g = (u8)(mtl->g * 255.0);
+    c = (u8)(mtl->b * 255.0);
   } else {
     c = d;
     g = c;
@@ -952,9 +951,9 @@ void WorldMap::RenderPointer() {
   g = r;
   b = r;
   if (mtl != 0 && !dyn) {
-    r = (u8)(mtl->r * g_unk00850fd8);
-    g = (u8)(mtl->g * g_unk00850fd8);
-    b = (u8)(mtl->b * g_unk00850fd8);
+    r = (u8)(mtl->r * 255.0);
+    g = (u8)(mtl->g * 255.0);
+    b = (u8)(mtl->b * 255.0);
   }
   color = (((0x3c00 | b) << 8 | g) << 8) | r;
   RenderSquare(pos, size + size, &color, mtl994, depth);
@@ -995,9 +994,9 @@ void WorldMap::RenderPointer() {
         g = r;
         b = r;
         if (mtl != 0 && !dyn) {
-          r = (u8)(mtl->r * g_unk00850fd8);
-          g = (u8)(mtl->g * g_unk00850fd8);
-          b = (u8)(mtl->b * g_unk00850fd8);
+          r = (u8)(mtl->r * 255.0);
+          g = (u8)(mtl->g * 255.0);
+          b = (u8)(mtl->b * 255.0);
         }
         color = (((0x5a00 | b) << 8 | g) << 8) | r;
         c.x = n.x + m.x;
@@ -1031,9 +1030,9 @@ void WorldMap::RenderPointer() {
   g = r;
   b = r;
   if (mtl != 0 && !dyn) {
-    r = (u8)(mtl->r * g_unk00850fd8);
-    g = (u8)(mtl->g * g_unk00850fd8);
-    b = (u8)(mtl->b * g_unk00850fd8);
+    r = (u8)(mtl->r * 255.0);
+    g = (u8)(mtl->g * 255.0);
+    b = (u8)(mtl->b * 255.0);
   }
   color = (((0x2000 | b) << 8 | g) << 8) | r;
   yy = (f32)(vt[0x18](this) + (f64)0.01f);

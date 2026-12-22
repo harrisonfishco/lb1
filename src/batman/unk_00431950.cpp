@@ -825,8 +825,6 @@ extern void (*g_ac6f40)();
 extern i32 g_aca560;
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern char *g_aca554;
-// GLOBAL: LEGOBATMAN 0x00853998
-extern f32 g_853998;
 // GLOBAL: LEGOBATMAN 0x009363b0
 extern i16 g_9363b0;
 // GLOBAL: LEGOBATMAN 0x009363b2
@@ -901,22 +899,22 @@ void FUN_00434120() {
         (f32) * (u16 *)(g_aca554 + i * 0xbc + 0x8c);
   }
   g = (char *)g_unk009c59cc;
-  *(f32 *)(g + 0x7b38) = g_853998;
+  *(f32 *)(g + 0x7b38) = 3600.0f;
   *(i32 *)(g + 0x7b3c) = 100000;
   g = (char *)g_unk009c59cc;
-  *(f32 *)(g + 0x7b44) = g_853998;
+  *(f32 *)(g + 0x7b44) = 3600.0f;
   *(i32 *)(g + 0x7b48) = 100000;
   g = (char *)g_unk009c59cc;
-  *(f32 *)(g + 0x7b50) = g_853998;
+  *(f32 *)(g + 0x7b50) = 3600.0f;
   *(i32 *)(g + 0x7b54) = 100000;
   g = (char *)g_unk009c59cc;
-  *(f32 *)(g + 0x7b5c) = g_853998;
+  *(f32 *)(g + 0x7b5c) = 3600.0f;
   *(i32 *)(g + 0x7b60) = 100000;
   g = (char *)g_unk009c59cc;
-  *(f32 *)(g + 0x7b68) = g_853998;
+  *(f32 *)(g + 0x7b68) = 3600.0f;
   *(i32 *)(g + 0x7b6c) = 100000;
   g = (char *)g_unk009c59cc;
-  *(f32 *)(g + 0x7b74) = g_853998;
+  *(f32 *)(g + 0x7b74) = 3600.0f;
   *(i32 *)(g + 0x7b78) = 100000;
   FUN_006145d0();
   if (g_9363b0 != -1) {

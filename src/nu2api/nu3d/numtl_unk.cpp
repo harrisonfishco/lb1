@@ -386,15 +386,22 @@ struct PS {
   u32 d[9];
 };
 struct MtlView {
-  short in_use : 1;
-  short flag_02 : 1;
-  short flag_04 : 1;
-  short flag_08 : 1;
-  short sort_layer : 8;
-  short rest : 4;
+  union {
+    u16 flags;
+    struct {
+      i16 in_use : 1;
+      i16 flag_02 : 1;
+      i16 flag_04 : 1;
+      i16 flag_08 : 1;
+      i16 sort_layer : 8;
+    };
+  };
   u16 unknown_002;
   PS print_stream;
-  u32 r28, r2c, r30, r34, r38, r3c;
+  u32 r28, r2c;
+  MtlView *next;
+  u32 r34, r38;
+  void *display_list;
   char pad[0x2c4 - 0x40];
 };
 
@@ -655,32 +662,35 @@ tail:
   PCDeviceSetRenderState(0x34, 0);
 }
 
-// STUB: LEGOBATMAN 0x006f0050
-void fun_00601630(NUMTL *material, NUMTL *source) {
-  MtlView *m = (MtlView *)material;
-  u16 in_use = m->in_use;
-  u16 flag_02 = m->flag_02;
-  u16 flag_04 = m->flag_04;
-  u16 flag_08 = m->flag_08;
-  u16 sort_layer = m->sort_layer;
-  u16 unknown_002 = m->unknown_002;
-  PS ps = m->print_stream;
-  u32 r28 = m->r28, r2c = m->r2c, r30 = m->r30, r34 = m->r34, r38 = m->r38,
-      r3c = m->r3c;
-  *m = *(MtlView *)source;
-  m->in_use = in_use;
-  m->flag_02 = flag_02;
-  m->flag_04 = flag_04;
-  m->flag_08 = flag_08;
-  m->sort_layer = sort_layer;
-  m->unknown_002 = unknown_002;
-  m->print_stream = ps;
-  m->r28 = r28;
-  m->r2c = r2c;
-  m->r30 = r30;
-  m->r34 = r34;
-  m->r38 = r38;
-  m->r3c = r3c;
+// FUNCTION: LEGOBATMAN 0x006f0050
+void fun_00601630(MtlView *material, MtlView *source) {
+  u16 in_use = material->in_use;
+  u16 flag_02 = material->flag_02;
+  u16 flag_04 = material->flag_04;
+  u16 flag_08 = material->flag_08;
+  u16 sort_layer = material->sort_layer;
+  u16 unknown_002 = material->unknown_002;
+  PS print_stream = material->print_stream;
+  u32 r28 = material->r28;
+  u32 r2c = material->r2c;
+  MtlView *next = material->next;
+  u32 r34 = material->r34;
+  u32 r38 = material->r38;
+  void *display_list = material->display_list;
+  *material = *source;
+  material->in_use = in_use;
+  material->flag_02 = flag_02;
+  material->flag_04 = flag_04;
+  material->flag_08 = flag_08;
+  material->sort_layer = sort_layer;
+  material->unknown_002 = unknown_002;
+  material->print_stream = print_stream;
+  material->r28 = r28;
+  material->r2c = r2c;
+  material->next = next;
+  material->r34 = r34;
+  material->r38 = r38;
+  material->display_list = display_list;
 }
 
 // FUNCTION: LEGOBATMAN 0x006f01e0

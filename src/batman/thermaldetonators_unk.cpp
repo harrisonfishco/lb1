@@ -555,8 +555,6 @@ extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                             f32 end_frame, i32 flag);
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
-// GLOBAL: LEGOBATMAN 0x008515b0
-extern const f32 g_unk008515b0;
 // GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 g_unk009364fc;
 // GLOBAL: LEGOBATMAN 0x0095f730
@@ -644,7 +642,7 @@ i32 FUN_004fb2d0(GameObject_s *object) {
   return result;
 }
 
-// STUB: LEGOBATMAN 0x004fb660
+// FUNCTION: LEGOBATMAN 0x004fb660
 i32 FUN_004fb660(GameObject_s *object, i32 alt) {
   i32 result = 0;
   if (TAT(object, 0x9db, i8) == 0x2e) {
@@ -687,7 +685,7 @@ i32 FUN_004fb660(GameObject_s *object, i32 alt) {
           KillPart(part, 0);
           result = 1;
         }
-      } else if ((part->flags148 & 2) && part->f100 > g_unk008515b0) {
+      } else if ((part->flags148 & 2) && part->f100 > 20.0f) {
         KillPart(part, 0);
         result = 1;
       }

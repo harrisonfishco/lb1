@@ -1466,7 +1466,7 @@ struct Unk535f30Mgr {
   void Unk005348d0(int i);
 };
 extern int g_unk009e6e00;
-extern int g_unk009e6e04;
+static int g_unk009e6e04;
 extern int g_unk009e6e08;
 extern float g_unk00adf688;
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);

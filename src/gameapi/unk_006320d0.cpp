@@ -306,14 +306,6 @@ i32 FUN_006326e0(List006326a0 *list, Big006326e0 *e) {
   return -1;
 }
 
-// GLOBAL: LEGOBATMAN 0x008510e8
-extern const f64 g_unk008510e8;
-// GLOBAL: LEGOBATMAN 0x0086e000
-extern const f64 g_unk0086e000;
-// GLOBAL: LEGOBATMAN 0x008513fc
-extern f32 g_unk008513fc;
-// GLOBAL: LEGOBATMAN 0x008510d4
-extern const f32 g_unk008510d4;
 // GLOBAL: LEGOBATMAN 0x00966644
 extern i32 g_unk00966644;
 struct Rail00632800Ent {
@@ -331,50 +323,50 @@ void ConstantRumble(void *obj, f32 a, f32 b);
 i32 GetSfxId(const char *name);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
-// STUB: LEGOBATMAN 0x00632800
+// FUNCTION: LEGOBATMAN 0x00632800
 void DrawRailSparks(List006326a0 *list, i32 index, char *obj) {
   u32 mask = 0;
   DrawRailSparksWorld *world =
       (DrawRailSparksWorld *)WorldInfo_CurrentlyActive();
-  if (list != 0 && index >= 0 && index <= list->count && obj != 0) {
-    char *e;
-    if (*(f32 *)(list->entries + index * 0xa84 + 0xa70) > g_unk008510e8) {
-      mask = 0xc;
-    } else {
-      e = list->entries + index * 0xa84;
-      if (*(f32 *)(e + 0xa70) < g_unk0086e000) {
-        mask = 3;
-      }
-    }
+  if (!(list != 0 && index >= 0 && index <= list->count && obj != 0))
+    return;
+  char *e;
+  if (*(f32 *)(list->entries + index * 0xa84 + 0xa70) > 0.4000000059604645) {
+    mask = 0xc;
+  } else {
     e = list->entries + index * 0xa84;
-    if (g_unk008513fc < ((Rail00632800Ent *)e)->f7c) {
-      mask |= 6;
+    if (*(f32 *)(e + 0xa70) < (-0.4000000059604645)) {
+      mask = 3;
     }
-    if ((mask & 1) && *(i32 *)(*(char **)(obj + 0x50) + 0x1c) != 0) {
-      AddVariableShotDebrisEffectTimed1(
-          *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-          (f32 *)(obj + 0xc48), 0x28, FRAMETIME, 0, 0, 0);
-    }
-    if ((mask & 2) && *(i32 *)(*(char **)(obj + 0x50) + 0x20) != 0) {
-      AddVariableShotDebrisEffectTimed1(
-          *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-          (f32 *)(obj + 0xc88), 0x28, FRAMETIME, 0, 0, 0);
-    }
-    if ((mask & 4) && *(i32 *)(*(char **)(obj + 0x50) + 0x24) != 0) {
-      AddVariableShotDebrisEffectTimed1(
-          *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-          (f32 *)(obj + 0xcc8), 0x28, FRAMETIME, 0, 0, 0);
-    }
-    if ((mask & 8) && *(i32 *)(*(char **)(obj + 0x50) + 0x28) != 0) {
-      AddVariableShotDebrisEffectTimed1(
-          *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
-          (f32 *)(obj + 0xd08), 0x28, FRAMETIME, 0, 0, 0);
-    }
-    if (mask != 0) {
-      ConstantRumble(obj, g_unk008510d4, 0.0f);
-      PlaySfxById(GetSfxId("sparks"), (nuvec_s *)(obj + 0x5c));
-      PlaySfxById(GetSfxId("minecart_wheels_squeal"), (nuvec_s *)(obj + 0x5c));
-    }
+  }
+  e = list->entries + index * 0xa84;
+  if (((Rail00632800Ent *)e)->f7c > 4.0f) {
+    mask |= 6;
+  }
+  if ((mask & 1) && *(i32 *)(*(char **)(obj + 0x50) + 0x1c) != 0) {
+    AddVariableShotDebrisEffectTimed1(
+        *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
+        (f32 *)(obj + 0xc48), 0x28, FRAMETIME, 0, 0, 0);
+  }
+  if ((mask & 2) && *(i32 *)(*(char **)(obj + 0x50) + 0x20) != 0) {
+    AddVariableShotDebrisEffectTimed1(
+        *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
+        (f32 *)(obj + 0xc88), 0x28, FRAMETIME, 0, 0, 0);
+  }
+  if ((mask & 4) && *(i32 *)(*(char **)(obj + 0x50) + 0x24) != 0) {
+    AddVariableShotDebrisEffectTimed1(
+        *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
+        (f32 *)(obj + 0xcc8), 0x28, FRAMETIME, 0, 0, 0);
+  }
+  if ((mask & 8) && *(i32 *)(*(char **)(obj + 0x50) + 0x28) != 0) {
+    AddVariableShotDebrisEffectTimed1(
+        *(i32 *)(*(char **)(world->p138 + 8) + g_unk00966644 * 0x14),
+        (f32 *)(obj + 0xd08), 0x28, FRAMETIME, 0, 0, 0);
+  }
+  if (mask != 0) {
+    ConstantRumble(obj, 0.25f, 0.0f);
+    PlaySfxById(GetSfxId("sparks"), (nuvec_s *)(obj + 0x5c));
+    PlaySfxById(GetSfxId("minecart_wheels_squeal"), (nuvec_s *)(obj + 0x5c));
   }
 }
 
@@ -390,26 +382,6 @@ extern f32 g_unk009651ec;
 extern f32 g_unk009651f0;
 // GLOBAL: LEGOBATMAN 0x009652b0
 extern f32 g_unk009652b0;
-// GLOBAL: LEGOBATMAN 0x00851b4c
-extern f32 g_unk00851b4c;
-// GLOBAL: LEGOBATMAN 0x00851b50
-extern f32 g_unk00851b50;
-// GLOBAL: LEGOBATMAN 0x008514d0
-extern f32 g_unk008514d0;
-// GLOBAL: LEGOBATMAN 0x008590a8
-extern f32 g_unk008590a8;
-// GLOBAL: LEGOBATMAN 0x00853958
-extern f32 g_unk00853958;
-// GLOBAL: LEGOBATMAN 0x00851084
-extern f32 g_unk00851084;
-// GLOBAL: LEGOBATMAN 0x0085ee40
-extern f32 g_unk0085ee40;
-// GLOBAL: LEGOBATMAN 0x00867ee0
-extern f32 g_unk00867ee0;
-// GLOBAL: LEGOBATMAN 0x00852290
-extern const f64 g_unk00852290;
-// GLOBAL: LEGOBATMAN 0x00858a78
-extern const f64 g_unk00858a78;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern char *g_unk00ab3960;
 // GLOBAL: LEGOBATMAN 0x00960894
@@ -480,8 +452,8 @@ i32 MovePlayer_Rails(GameObject_s *obj_) {
       f32 f_old = ((Unk632a00Ent *)sp)->f;
       EN->g = SeekLinearF(EN->g, fa, g_unk009651e4 * FRAMETIME * NuFabs(fa));
       EN->g = SeekLinearF(EN->g, 0.0f, g_unk009651e8 * FRAMETIME);
-      EN->f = SeekValF(EN->f, EN->g, g_unk00851b4c);
-      if (f_old != 0.0f && EN->f < g_unk0085ee40 && EN->f > g_unk00867ee0) {
+      EN->f = SeekValF(EN->f, EN->g, 8.0f);
+      if (f_old != 0.0f && EN->f < 0.0005f && EN->f > (-0.0005f)) {
         PlaySfxById(GetSfxId("minecart_rail_clunk"), (nuvec_s *)(obj + 0x5c));
         EN->f = 0.0f;
       }
@@ -490,7 +462,7 @@ i32 MovePlayer_Rails(GameObject_s *obj_) {
         EN->i = fb * -g_unk009652b0;
         EN->i = SeekLinearF(EN->i, 0.0f, g_unk009651f0 * FRAMETIME);
         EN->h = SeekValF(EN->h, EN->i, t);
-        EN->h = SeekValF(EN->h, g_unk008513fc, g_unk009651f0);
+        EN->h = SeekValF(EN->h, 4.0f, g_unk009651f0);
         if (EN->h < 0.0f) {
           EN->h = 0.0f;
         }
@@ -500,8 +472,8 @@ i32 MovePlayer_Rails(GameObject_s *obj_) {
       NuVecDist((nuvec_s *)(obj + 0x80), (nuvec_s *)(g_unk00ab3960 + 0x80), &d);
       NuVecRotateY(&d, &d, *(u16 *)(obj + 0x246));
       EN->g = SeekLinearF(EN->g, 0.0f, x);
-      EN->f = SeekValF(EN->f, EN->g, g_unk00851b4c);
-      EN->i = g_unk00851b50;
+      EN->f = SeekValF(EN->f, EN->g, 8.0f);
+      EN->i = 6.0f;
       EN->i = SeekLinearF(EN->i, 0.0f, g_unk009651f0 * FRAMETIME);
       EN->h = SeekValF(EN->h, EN->i, x);
       if (EN->h < 0.0f) {
@@ -514,25 +486,25 @@ i32 MovePlayer_Rails(GameObject_s *obj_) {
       if (d.z < 0.0f) {
         EN->g = SeekLinearF(EN->g, 1.0f, x);
       } else {
-        EN->g = SeekLinearF(EN->g, g_unk008514d0, x);
+        EN->g = SeekLinearF(EN->g, (-1.0f), x);
       }
-      EN->f = SeekValF(EN->f, EN->g, g_unk00851b4c);
+      EN->f = SeekValF(EN->f, EN->g, 8.0f);
       if (d.x < 0.0f) {
         EN->i = g_unk009652b0;
         EN->i = SeekLinearF(EN->i, 0.0f, g_unk009651f0 * FRAMETIME);
         EN->h = SeekValF(EN->h, EN->i, x);
-        EN->h = SeekValF(EN->h, g_unk008590a8, g_unk009651f0);
+        EN->h = SeekValF(EN->h, 12.0f, g_unk009651f0);
       } else {
         EN->i = -g_unk009652b0;
         EN->i = SeekLinearF(EN->i, 0.0f, g_unk009651f0 * FRAMETIME);
         EN->h = SeekValF(EN->h, EN->i, x);
-        EN->h = SeekValF(EN->h, g_unk00853958, g_unk009651f0);
+        EN->h = SeekValF(EN->h, 9.0f, g_unk009651f0);
       }
       if (EN->h < 0.0f) {
         EN->h = 0.0f;
       }
     }
-    if (!(EN->flags & 4) && (EN->flags & 2) && g_unk00851084 < EN->h) {
+    if (!(EN->flags & 4) && (EN->flags & 2) && 10.0f < EN->h) {
       EN->flags |= 4;
     }
     *(u32 *)(obj + 0x1fc) |= 0x20;
@@ -545,7 +517,7 @@ i32 MovePlayer_Rails(GameObject_s *obj_) {
         if (1.0f > x) {
           if (NuSpecialExistsFn((nuhspecial_s *)((char *)sp + 0xc))) {
             sp = (nuhspecial_s *)((char *)sp + 0xc);
-            x = (f32)(NuSpecialGetAnimEndFrame(sp) + (x - g_unk00852290));
+            x = (f32)(NuSpecialGetAnimEndFrame(sp) + (x - 2.0));
           } else {
             x = 1.0f;
           }
@@ -575,7 +547,7 @@ i32 MovePlayer_Rails(GameObject_s *obj_) {
       *(nuvec_s *)(obj + 0x5c) = *(nuvec_s *)(obj + 0x10c8);
       *(nuvec_s *)(obj + 0x1b4) = *(nuvec_s *)(obj + 0x10c8);
       NuVecRotateY(&v1, &v1, *(u16 *)(obj + 0x246) + 0x4000);
-      NuVecScale(&v1, &v1, (f32)(EN->f * g_unk00858a78));
+      NuVecScale(&v1, &v1, (f32)(EN->f * 0.3330000042915344));
       NuVecAdd((nuvec_s *)(obj + 0x5c), (nuvec_s *)(obj + 0x5c), &v1);
       NuVecNeg(&neg, (nuvec_s *)(obj + 0x1440));
       NuMtxPreTranslate(&mtx, &neg);

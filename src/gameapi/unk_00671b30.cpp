@@ -943,7 +943,6 @@ void PlaySfx(char *name, nuvec_s *position);
 void NewBuzzFrames(void *pad, i32 frames, i32 a);
 void FUN_00611850(i32 x, i32 y);
 extern void *g_unk00a96388[];
-extern f32 g_unk0086ed20;
 struct Ent00673ef0 {
   char pad0[0x3a];
   u8 b3a;
@@ -1400,7 +1399,7 @@ void Cls00673ef0::RandomizeCharacter(i32 i) {
   }
   ((Ent00673ef0 *)FUN_0060ff90(i, 0))->b3a = (u8)b;
   FUN_00611850(i, 1);
-  f188[i] = g_unk0086ed20;
+  f188[i] = 4.0f;
 }
 
 struct Cls00674010 {
@@ -1539,7 +1538,7 @@ void Cls00674230::Fn(i32 i, i32 d) {
     }
     i16 *e = (i16 *)FUN_0060ff90(i, 0);
     e[c] = (i16)r;
-    f188[i] = g_unk0086ed20;
+    f188[i] = 4.0f;
   } else {
     i32 n;
     for (n = 0; n < f2c[i]; n++) {

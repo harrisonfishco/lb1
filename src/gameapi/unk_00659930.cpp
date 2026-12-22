@@ -262,12 +262,6 @@ i32 FUN_00659cc0(void *a, Unk00659cc0Data *data, void **out) {
 
 // GLOBAL: LEGOBATMAN 0x00961924
 extern i16 g_unk00961924;
-// GLOBAL: LEGOBATMAN 0x00857e00
-extern f32 g_unk00857e00;
-// GLOBAL: LEGOBATMAN 0x0085cc50
-extern f32 g_unk0085cc50;
-// GLOBAL: LEGOBATMAN 0x008510a4
-extern f32 g_unk008510a4;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
@@ -289,21 +283,21 @@ i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
         obj->f9d0 = g_unk0096192c;
         speed = AnimSpeedZ(obj->f50, g_unk0096192c);
       } else {
-        speed = g_unk008510a4;
+        speed = 0.5f;
       }
     } else if (a < -lim) {
       if (g_unk00961928 != -1 && obj->f50->anims[g_unk00961928] != 0) {
         obj->f9d0 = g_unk00961928;
         speed = -AnimSpeedZ(obj->f50, g_unk00961928);
       } else {
-        speed = g_unk00857e00;
+        speed = (-0.5f);
       }
     } else {
       speed = 0.0f;
       if ((f64)b < NuSinApprox(0x5555)) {
         obj->f9d0 = g_unk00961924;
         obj->f998 = obj->f998 + FRAMETIME;
-        if (obj->f998 > g_unk0085cc50) {
+        if (obj->f998 > 0.075f) {
           FUN_00659c90(obj);
           obj->f998 = 0.0f;
           return 0;
@@ -497,14 +491,6 @@ extern Unk65a100Msg AddGameMsg_Default;
 extern u8 g_unk00960694[][3];
 // GLOBAL: LEGOBATMAN 0x00ab06d4
 extern u32 g_unk00ab06d4;
-// GLOBAL: LEGOBATMAN 0x0086e968
-extern f32 g_unk0086e968;
-// GLOBAL: LEGOBATMAN 0x008510bc
-extern f32 g_unk008510bc;
-// GLOBAL: LEGOBATMAN 0x00851124
-extern f32 g_unk00851124;
-// GLOBAL: LEGOBATMAN 0x008510cc
-extern f32 g_unk008510cc;
 
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 c, f32 d, i32 e,
                                     i32 f);
@@ -577,11 +563,10 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
               7);
           e->obstacle = ob;
           if (ob && (ob->f94 & g_unk00ab06d4) &&
-              FUN_00659cc0(obj, (Unk00659cc0Data *)ob, 0) &&
-              dist < g_unk0086e968) {
-            e->timer = g_unk008510bc;
+              FUN_00659cc0(obj, (Unk00659cc0Data *)ob, 0) && dist < 5.0625f) {
+            e->timer = 0.4f;
             if (e->obstacle == prev) {
-              e->timer = g_unk00851124;
+              e->timer = 0.3f;
             }
             e->plat_id = TerrainPlatId();
             if (e->plat_id != -1) {
@@ -597,7 +582,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
     return 0;
   }
   f32 ratio;
-  if (e->timer > g_unk00851124) {
+  if (e->timer > 0.3f) {
     ratio = 1.0 - (e->timer - (f64)0.3f) / (f64)0.1f;
   } else if (e->timer > (f64)0.1f) {
     ratio = 1.0f;
@@ -612,7 +597,7 @@ show:
   Unk65a100Msg msg = AddGameMsg_Default;
   msg.text = g_unk00a95800 ? g_unk00a95800 : g_unk0095eb6c;
   msg.position = &e->pos;
-  msg.scale = g_unk008510cc;
+  msg.scale = 2.5f;
   msg.flags = 0x87;
   msg.b4f = 4;
   if (both) {
@@ -621,8 +606,8 @@ show:
   msg.red = g_unk00960694[obj->b24c][0];
   msg.green = g_unk00960694[obj->b24c][1];
   msg.blue = g_unk00960694[obj->b24c][2];
-  u8 s = (u8)(i32)(NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, g_unk008510a4) *
-                                          2.0f * 65536.0)) *
+  u8 s = (u8)(i32)(NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f *
+                                          65536.0)) *
                        48.0 +
                    80.0);
   msg.alpha = (u8)(i32)(s * ratio);

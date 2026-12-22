@@ -2823,80 +2823,179 @@ extern "C" void *NuPtrBlockFix(void *block);
 i32 Unk_AddNativeTex(void *tex);
 QFntLoadResult *FUN_0072d980(void *a, i32 b, i32 c, i32 d, void *e, i32 f);
 
-struct RndrMtl;
-RndrMtl *FUN_00727b60(i32 a, i32 plane, i32 c);
-struct QMtl {
-  char pad0[0x40];
+// Local view of the material at its used offsets.
+struct Mtl727b60 {
+  u16 in_use : 1;
+  u16 unk_bit1 : 1;
+  u16 flag_04 : 1;
+  u16 unk_bit3 : 1;
+  u16 sort_layer : 8;
+  u16 unk_bits12 : 4;
+  char pad0[0x30 - 2];
+  Mtl727b60 *next;
+  char pad1[0x3c - 0x34];
+  void *display_list;
   u32 word;
-  char pad1[0x54 - 0x44];
-  f32 r, g, b;
-  char pad2[0x70 - 0x60];
+  u32 word2;
+  char pad2[0x54 - 0x48];
+  f32 diffuse_r, diffuse_g, diffuse_b;
+  char pad3[0x70 - 0x60];
   f32 opacity;
-  i16 tex;
-  char pad3[0x2c0 - 0x76];
-  u16 count;
+  i16 texture_id;
+  char pad4[0x1f0 - 0x76];
+  u32 flags1f0_lo : 18;
+  u32 is_2d : 1;
+  u32 flags1f0_hi : 13;
+  char pad5[0x2c0 - 0x1f4];
+  u16 version;
+  u16 pad6;
 };
+
+extern Mtl727b60 *g_unk029ee864;
+extern i32 g_unk029f189c;
+extern i32 g_unk029f45f4;
+extern i32 g_unk029f44ac;
+extern Mtl727b60 **g_unk029f44b0;
+struct NUMTL_PS;
+void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
+extern "C" void NuThreadCriticalSectionBegin(i32 cs);
+extern "C" void NuThreadCriticalSectionEnd(i32 cs);
+extern "C" void NuMtlUpdatePS(Mtl727b60 *material);
+void FUN_006fceb0(void);
+
+static void Nu3dIncludesMtlSetDefaults(Mtl727b60 *mtl) {
+  mtl->diffuse_r = 1.0f;
+  mtl->diffuse_g = 1.0f;
+  mtl->diffuse_b = 1.0f;
+  mtl->opacity = 1.0f;
+  mtl->word = (mtl->word & 0xbf9e2fd0) | 0x3f962010;
+  mtl->word2 |= 0x10;
+}
+
+// Stand-in for 0x00727b60 (lives in numtl_unk.cpp): gives the callers here its
+// register convention.
+static Mtl727b60 *FUN_00727b60(i32 count, u32 render_plane, i32 is_3d) {
+  Mtl727b60 *next = NULL;
+  Mtl727b60 *mtl;
+  i32 i;
+  for (i = 0; i < count; ++i) {
+    i32 j;
+    mtl = NULL;
+    for (j = 0; j < g_unk029f189c; ++j) {
+      if (g_unk029ee864[j].in_use == 0 &&
+          g_unk029ee864[j].display_list == NULL) {
+        mtl = &g_unk029ee864[j];
+        break;
+      }
+    }
+    if (mtl == NULL) {
+      FUN_006fceb0();
+    }
+    memset(mtl, 0, sizeof(*mtl));
+    Nu3dIncludesMtlSetDefaults(mtl);
+    mtl->sort_layer = render_plane;
+    mtl->in_use = 1;
+    mtl->flag_04 = 1;
+    if (is_3d != 0) {
+      NuThreadCriticalSectionBegin(g_unk029f45f4);
+      if (g_unk029f44ac == 0x80) {
+        NuThreadCriticalSectionEnd(g_unk029f45f4);
+        FUN_006fceb0();
+      } else {
+        g_unk029f44b0[g_unk029f44ac++] = mtl;
+        NuThreadCriticalSectionEnd(g_unk029f45f4);
+      }
+    } else {
+      mtl->word2 |= 0x800000;
+    }
+    mtl->is_2d = is_3d == 0;
+    mtl->next = next;
+    next = mtl;
+  }
+  NuMtlCreatePS((NUMTL_PS *)mtl, is_3d);
+  return mtl;
+}
+
+static inline void NuMtlUpdate(Mtl727b60 *material) {
+  NuMtlUpdatePS(material);
+  ++material->version;
+}
+
 struct QDesc {
   u32 pad0;
   u32 flags;
   char pad1[0x14 - 8];
-  i32 map;
+  i32 diffuse_map_ids[1];
   char pad2[0x24 - 0x18];
-  u32 colour;
+  u32 diffuse_colours[1];
   char pad3[0x2c - 0x28];
-  f32 scale;
+  f32 default_scale;
   char pad4[0x14c - 0x30];
-  u32 vfmt;
+  u32 vertex_format;
   char pad5[0x1c0 - 0x150];
-  u32 layer;
+  u32 layer_flags;
   char pad6[0x208 - 0x1c4];
+};
+struct NUQFNT_RENDER_DATA {
+  u32 colour;
+  char pad0[0x50 - 4];
+  f32 x_scale;
+  f32 y_scale;
 };
 struct QFntW {
   char pad0[0x2c];
-  void *p2c;
-  void *p30;
+  f32 *x_scale;
+  f32 *y_scale;
   char pad1[0x3c - 0x34];
-  i32 hdr;
-  QMtl *material;
-  void *p44;
-  u32 p48;
+  void *hdr;
+  Mtl727b60 *material;
+  u32 *color_abgr;
+  NUQFNT_RENDER_DATA *platform_data;
 };
-void FUN_006efa60(QMtl *m, QDesc *d);
-void _NuMtlUpdatePS(QMtl *mtl);
+struct QBuffer {
+  u32 addr;
+};
+struct MtlColourView;
+struct MtlShaderDescBlob;
+void NuMtlSetShaderDesc(MtlColourView *mtl, MtlShaderDescBlob *src);
 
 // STUB: LEGOBATMAN 0x0072d980
-QFntLoadResult *FUN_0072d980(void *a, i32 b, i32 c, i32 d, void *e, i32 f) {
+QFntLoadResult *FUN_0072d980(void *font, i32 texture_id, i32 flags, i32 plane,
+                             void *buffer_in, i32 end) {
   QDesc description;
-  QFntW *font = (QFntW *)a;
-  u32 *buffer = (u32 *)e;
-  font->material = (QMtl *)FUN_00727b60(1, numtl_renderplane, 0);
-  font->material->r = 1.0f;
-  font->material->g = 1.0f;
-  font->material->b = 1.0f;
-  font->material->word = (font->material->word & ~0x1000U) | 0x2000U;
-  font->material->word |= 0xc000U;
-  font->material->opacity = 1.0f;
-  font->material->word = (font->material->word & ~14U) | 1U;
-  font->material->word |= 0x40000U;
-  font->material->tex = (i16)c;
-  font->material->word = (font->material->word & ~0x200U) | 0x100U;
-  font->material->word = (font->material->word & ~0x800U) | 0x400U;
+  QFntW *reader = (QFntW *)font;
+  NUQFNT_RENDER_DATA *platform;
+  QBuffer *buffer = (QBuffer *)buffer_in;
+  reader->material = FUN_00727b60(1, numtl_renderplane, 0);
+  reader->material->diffuse_r = 1.0f;
+  reader->material->diffuse_g = 1.0f;
+  reader->material->diffuse_b = 1.0f;
+  reader->material->word = (reader->material->word & ~0x1000U) | 0x2000U;
+  reader->material->word |= 0xc000U;
+  reader->material->opacity = 1.0f;
+  reader->material->word = (reader->material->word & ~14U) | 1U;
+  reader->material->word |= 0x40000U;
+  reader->material->texture_id = (i16)texture_id;
+  reader->material->word = (reader->material->word & ~0x200U) | 0x100U;
+  reader->material->word = (reader->material->word & ~0x800U) | 0x400U;
   memset(&description, 0, sizeof(description));
-  description.scale = 1.0f;
-  description.layer |= 0x1000;
+  description.default_scale = 1.0f;
+  description.layer_flags |= 0x1000;
   description.flags = 0x1000;
-  description.map = c;
-  description.colour = 0xffffffff;
-  description.vfmt = (description.vfmt & ~0x3000U) | 0x40901U;
-  FUN_006efa60(font->material, &description);
-  _NuMtlUpdatePS(font->material);
-  font->material->count++;
-  font->p48 = (*buffer + 15) & ~15U;
-  *buffer = ((*buffer + 15) & ~15U) + 0x58;
-  font->p44 = (void *)font->p48;
-  font->p2c = (char *)font->p48 + 0x50;
-  font->p30 = (char *)font->p48 + 0x54;
-  font->hdr = 0;
+  description.diffuse_map_ids[0] = texture_id;
+  description.diffuse_colours[0] = 0xffffffff;
+  description.vertex_format = (description.vertex_format & ~0x3000U) | 0x40901U;
+  NuMtlSetShaderDesc((MtlColourView *)reader->material,
+                     (MtlShaderDescBlob *)&description);
+  NuMtlUpdate(reader->material);
+  platform = (NUQFNT_RENDER_DATA *)((buffer->addr + 15) & ~15U);
+  reader->platform_data = platform;
+  buffer->addr = ((buffer->addr + 15) & ~15U) + sizeof(*platform);
+  platform = reader->platform_data;
+  reader->x_scale = &platform->x_scale;
+  reader->y_scale = &platform->y_scale;
+  reader->color_abgr = &platform->colour;
+  reader->hdr = NULL;
   return 0;
 }
 
@@ -3353,34 +3452,25 @@ void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
 
 extern NUMTX g_unk029f3d20;
 
-struct RndrMtl {
-  char pad0[0x40];
-  u32 word;
-  u32 word2;
-  char pad1[0x2c0 - 0x48];
-  u16 count;
-};
-extern RndrMtl *g_unk029f3f94;
-extern RndrMtl *g_unk029f3f98;
-RndrMtl *FUN_00727b60(i32 a, i32 plane, i32 c);
-void _NuMtlUpdatePS(RndrMtl *mtl, i32 a);
-void FUN_006fceb0(void);
+// GLOBAL: LEGOBATMAN 0x029f3f94
+static Mtl727b60 *g_unk029f3f94 = 0;
+// GLOBAL: LEGOBATMAN 0x029f3f98
+static Mtl727b60 *g_unk029f3f98 = 0;
 void RenderPostViewportReset(void);
 
 // STUB: LEGOBATMAN 0x0072f140
 void NuRndrInitGeneric(void) {
-  i32 saved_plane = numtl_renderplane;
+  i32 saved_plane = (i32)numtl_renderplane;
   numtl_renderplane = 22;
   if (g_unk029f3f94 == NULL) {
-    RndrMtl *material;
+    Mtl727b60 *material;
     g_unk029f3f94 = FUN_00727b60(1, numtl_renderplane, 0);
     material = g_unk029f3f94;
     material->word = (material->word & 0xff9fbff2u) | 0x00108002;
-    _NuMtlUpdatePS(g_unk029f3f94, 0);
-    material->count += 1;
+    NuMtlUpdate(g_unk029f3f94);
   }
   if (g_unk029f3f98 == NULL) {
-    RndrMtl *material;
+    Mtl727b60 *material;
     g_unk029f3f98 = FUN_00727b60(1, numtl_renderplane, 0);
     material = g_unk029f3f98;
     material->word2 &= ~3u;
@@ -3865,7 +3955,7 @@ void NuMtxCalcDebrisFaceOn(NUMTX *m) {
 
 extern char g_unk029f1a60[0x40];
 extern i32 g_nuTimeBarEnabled;
-extern RndrMtl *g_unk029f3fdc;
+extern Mtl727b60 *g_unk029f3fdc;
 void Unk_006fceb0(void);
 
 struct TbView {
@@ -3960,10 +4050,9 @@ void FUN_00730810(i32 a, i32 b) {
   memset(g_unk029f1a60, 0, 0x40);
   CreateTimeBar((VARIPTR *)a, *(VARIPTR *)&b, NULL, 10);
   CreateTimeBar((VARIPTR *)a, *(VARIPTR *)&b, NULL, 0x10);
-  RndrMtl *material = FUN_00727b60(1, numtl_renderplane, 0);
+  Mtl727b60 *material = FUN_00727b60(1, numtl_renderplane, 0);
   g_unk029f3fdc = material;
   material->word = (material->word & 0xfffffff2u) | 2;
-  _NuMtlUpdatePS(material, 0);
-  material->count += 1;
+  NuMtlUpdate(material);
   g_nuTimeBarEnabled = 1;
 }

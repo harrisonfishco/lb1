@@ -8,7 +8,7 @@ nulstnode_s *NuLstGetNext(nulst_s *list, nulstnode_s *node);
 // GLOBAL: LEGOBATMAN 0x00b03c68
 nulst_s *bgProcList;
 // GLOBAL: LEGOBATMAN 0x00b058c0
-nulstnode_s *bgProcActive;
+static nulstnode_s *bgProcActive = 0;
 
 // FUNCTION: LEGOBATMAN 0x006e2af0
 nulstnode_s *bgGetProcActive(void) {
@@ -144,15 +144,14 @@ BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size) {
 void NuLstFree(nulstnode_s *node);
 void NuFmvCriticalSection(int unk, int enter);
 
-#define BGACTIVE ((BGPROCREQ *)bgProcActive)
-typedef void bgprocfn(BGPROCREQ *req);
+// The request being run is read through volatile: the main thread flags it.
+#define BGACTIVE ((volatile BGPROCREQ *)bgProcActive)
+typedef void bgprocfn(volatile BGPROCREQ *req);
 
 // GLOBAL: LEGOBATMAN 0x00b058cc
 extern volatile int g_bgFrozen;
 
-// STUB: LEGOBATMAN 0x006e2cc0
-// The original reads bgProcActive twice for `->done = 1` (load/or/store)
-// yet keeps it for the fn test; volatile pointee gets the first, not both.
+// FUNCTION: LEGOBATMAN 0x006e2cc0
 static DWORD WINAPI bgThreadMain(LPVOID param) {
   WaitForSingleObject(g_bgWorkToDoEvent, INFINITE);
   EnterCriticalSection(&g_bgCritSec);
@@ -166,7 +165,7 @@ static DWORD WINAPI bgThreadMain(LPVOID param) {
     }
     if (bgProcActive) {
       NuFmvCriticalSection(0, 1);
-      ((volatile BGPROCREQ *)bgProcActive)->done = 1;
+      BGACTIVE->done = 1;
       if (BGACTIVE->fn)
         ((bgprocfn *)BGACTIVE->fn)(BGACTIVE);
       if (BGACTIVE->param)
@@ -217,23 +216,27 @@ volatile int g_bgFrozen;
 // GLOBAL: LEGOBATMAN 0x00b058d0
 volatile int g_bgFreezing;
 
-// STUB: LEGOBATMAN 0x006e2ef0
-// Only diff: the original pushes edi at entry, ours inside the loop.
-void bgProcAbortAll(void) {
-  BGPROCREQ *req;
-  BGPROCREQ *next;
-
-  req = (BGPROCREQ *)NuLstGetNext(bgProcList, bgProcActive);
-  while (req) {
-    next = (BGPROCREQ *)NuLstGetNext(bgProcList, (nulstnode_s *)req);
-    req->abort = 1;
-    if (req->param)
-      ((bgprocfn *)req->param)(req);
-    NuLstFree((nulstnode_s *)req);
-    req = next;
+// FUNCTION: LEGOBATMAN 0x006e2ef0
+void bgProcCancelPending(void) {
+  BGPROCREQ *info = (BGPROCREQ *)NuLstGetNext(bgProcList, bgProcActive);
+  do {
+    BGPROCREQ *next;
+    bgprocfn *ack_fn;
+    if (info == 0) {
+      break;
+    }
+    next = (BGPROCREQ *)NuLstGetNext(bgProcList, (nulstnode_s *)info);
+    info->abort = 1;
+    ack_fn = (bgprocfn *)info->param;
+    if (ack_fn != 0) {
+      ack_fn(info);
+    }
+    NuLstFree((nulstnode_s *)info);
+    info = next;
+  } while (info != 0);
+  if (bgProcActive != 0) {
+    BGACTIVE->abort = 1;
   }
-  if (bgProcActive)
-    ((volatile BGPROCREQ *)bgProcActive)->abort = 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006e2f70

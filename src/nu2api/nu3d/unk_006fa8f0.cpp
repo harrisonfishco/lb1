@@ -1068,13 +1068,14 @@ struct Iter006fc060 {
   Vec006fc060 *cont;
   Pair006fc060 *ptr;
   Iter006fc060() {}
-  Iter006fc060(Vec006fc060 *c, Pair006fc060 *p) : cont(c), ptr(p) {}
+  Iter006fc060(Pair006fc060 *p, Vec006fc060 *c);
   int operator-(const Iter006fc060 &r) const {
     if (cont == 0 || cont != r.cont) {
       __invalid_parameter_noinfo();
     }
     return ptr - r.ptr;
   }
+  Iter006fc060 &operator+=(int off);
   Iter006fc060 operator+(int off) const;
 };
 
@@ -1085,27 +1086,36 @@ struct Vec006fc060 {
   Pair006fc060 *end;
   u32 Size() { return first == 0 ? 0 : (u32)(last - first); }
   u32 Cap() { return first == 0 ? 0 : (u32)(end - first); }
-  Iter006fc060 Begin() {
-    if (first > last) {
-      __invalid_parameter_noinfo();
-    }
-    return Iter006fc060(this, first);
-  }
-  void FUN_006fbcc0(Vec006fc060 *wc, Pair006fc060 *wp, u32 n, u32 *val);
-  Iter006fc060 *FUN_006fbfd0(Iter006fc060 *out, Iter006fc060 where, u32 *val);
-  void FUN_006fba60(Vec006fc060 *wc, Pair006fc060 *wp, u32 n, u32 *val);
-  Iter006fc060 *FUN_006fbf40(Iter006fc060 *out, Iter006fc060 where, u32 *val);
+  Iter006fc060 Begin() { return Iter006fc060(first, this); }
+  void FUN_006fbcc0(Iter006fc060 where, u32 n, u32 *val);
+  Iter006fc060 FUN_006fbfd0(Iter006fc060 where, u32 *val);
+  void FUN_006fba60(Iter006fc060 where, u32 n, u32 *val);
+  Iter006fc060 FUN_006fbf40(Iter006fc060 where, u32 *val);
   void FUN_006fc060(u32 *val);
   void FUN_006fc0f0(u32 *val);
 };
 
-inline Iter006fc060 Iter006fc060::operator+(int off) const {
-  Iter006fc060 r = *this;
-  if (r.ptr + off > r.cont->last || r.ptr + off < r.cont->first) {
+inline Iter006fc060::Iter006fc060(Pair006fc060 *p, Vec006fc060 *c) : ptr(p) {
+  if (!(c == 0 || (c->first <= p && p <= c->last))) {
     __invalid_parameter_noinfo();
   }
-  r.ptr += off;
-  return r;
+  cont = c;
+}
+
+inline Iter006fc060 Iter006fc060::operator+(int off) const {
+  Iter006fc060 r = *this;
+  return r += off;
+}
+
+inline Iter006fc060 &Iter006fc060::operator+=(int off) {
+  if (cont == 0) {
+    __invalid_parameter_noinfo();
+  }
+  if (ptr + off > cont->last || ptr + off < cont->first) {
+    __invalid_parameter_noinfo();
+  }
+  ptr += off;
+  return *this;
 }
 
 struct POST_VERTEX_SHADER_CACHE_ENTRY {
@@ -1126,8 +1136,8 @@ struct Pair8 {
 void FUN_006fa470(Pair8 *first, Pair8 *last, const Pair8 *value);
 
 // STUB: LEGOBATMAN 0x006fba60
-void Vec006fc060::FUN_006fba60(Vec006fc060 *wc, Pair006fc060 *wp, u32 n,
-                               u32 *val) {
+void Vec006fc060::FUN_006fba60(Iter006fc060 where, u32 n, u32 *val) {
+  Pair006fc060 *wp = where.ptr;
   Pair006fc060 tmp = *(Pair006fc060 *)val;
   u32 cap = Cap();
   if (n != 0) {
@@ -1185,8 +1195,8 @@ Elem8_006fb5d0 *CopyBackward8b(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
                                Elem8_006fb5d0 *dest_end);
 
 // STUB: LEGOBATMAN 0x006fbcc0
-void Vec006fc060::FUN_006fbcc0(Vec006fc060 *wc, Pair006fc060 *wp, u32 n,
-                               u32 *val) {
+void Vec006fc060::FUN_006fbcc0(Iter006fc060 where, u32 n, u32 *val) {
+  Pair006fc060 *wp = where.ptr;
   Pair006fc060 tmp = *(Pair006fc060 *)val;
   u32 cap = Cap();
   if (n != 0) {
@@ -1239,27 +1249,18 @@ void Vec006fc060::FUN_006fbcc0(Vec006fc060 *wc, Pair006fc060 *wp, u32 n,
   }
 }
 
-// STUB: LEGOBATMAN 0x006fbf40
-Iter006fc060 *Vec006fc060::FUN_006fbf40(Iter006fc060 *out, Iter006fc060 where,
-                                        u32 *val) {
-  u32 off;
-  if (Size() == 0) {
-    off = 0;
-  } else {
-    off = where - Begin();
-  }
-  FUN_006fba60(where.cont, where.ptr, 1, val);
-  *out = Begin() + off;
-  return out;
+// FUNCTION: LEGOBATMAN 0x006fbf40
+Iter006fc060 Vec006fc060::FUN_006fbf40(Iter006fc060 where, u32 *val) {
+  u32 off = Size() == 0 ? 0 : where - Begin();
+  FUN_006fba60(where, 1, val);
+  return Begin() + off;
 }
 
-// STUB: LEGOBATMAN 0x006fbfd0
-Iter006fc060 *Vec006fc060::FUN_006fbfd0(Iter006fc060 *out, Iter006fc060 where,
-                                        u32 *val) {
+// FUNCTION: LEGOBATMAN 0x006fbfd0
+Iter006fc060 Vec006fc060::FUN_006fbfd0(Iter006fc060 where, u32 *val) {
   u32 off = Size() == 0 ? 0 : where - Begin();
-  FUN_006fbcc0(where.cont, where.ptr, 1, val);
-  *out = Begin() + off;
-  return out;
+  FUN_006fbcc0(where, 1, val);
+  return Begin() + off;
 }
 
 // FUNCTION: LEGOBATMAN 0x006fc060
@@ -1276,11 +1277,10 @@ void Vec006fc060::FUN_006fc060(u32 *val) {
   if (first > w) {
     __invalid_parameter_noinfo();
   }
-  Iter006fc060 tmp;
   Iter006fc060 wi;
   wi.cont = this;
   wi.ptr = w;
-  FUN_006fbf40(&tmp, wi, val);
+  FUN_006fbf40(wi, val);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fc0f0
@@ -1297,11 +1297,10 @@ void Vec006fc060::FUN_006fc0f0(u32 *val) {
   if (first > w) {
     __invalid_parameter_noinfo();
   }
-  Iter006fc060 tmp;
   Iter006fc060 wi;
   wi.cont = this;
   wi.ptr = w;
-  FUN_006fbfd0(&tmp, wi, val);
+  FUN_006fbfd0(wi, val);
 }
 
 struct POST_SHADER_PROGRAM {

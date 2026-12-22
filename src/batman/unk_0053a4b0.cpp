@@ -1029,7 +1029,7 @@ static u32 __stdcall SoundQueueThread(void *context) {
   return ((SoundQueue *)context)->Run();
 }
 
-extern i32 g_unk009e7c18;
+static i32 g_unk009e7c18;
 extern i32(__stdcall *g_unk02a1794c)(i32, i32, i32, i32);
 extern i32(__stdcall *g_unk02a17948)(i32, i32, void *, void *, i32, void *);
 extern i32(__stdcall *g_unk02a17940)(i32);

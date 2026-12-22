@@ -23,8 +23,6 @@ struct Unk58f350ChainOwner {
 extern Unk58f350ChainOwner *g_unk02a125cc;
 extern signed char g_unk02a125bf;
 extern f32 g_unk0095e228;
-extern f32 g_unk008510a4;
-extern f32 g_unk008514cc;
 struct Unk58f350IV3 {
   i32 a, b, c;
 };
@@ -85,8 +83,8 @@ Unk58f350Light *Unk0058f4b0Set::Create(i32 a, i32 b, i32 c) {
           e->w60 = 0;
           e->w5a = 0;
           e->w5c = 0;
-          e->f38 = e->f34 = e->f30 = g_unk008510a4;
-          e->f50 = e->f4c = e->f48 = e->f44 = g_unk008514cc;
+          e->f38 = e->f34 = e->f30 = 0.5f;
+          e->f50 = e->f4c = e->f48 = e->f44 = 0.1f;
           e->f64 = e->f54 = 0.0f;
           e->dir = g_unk00969610;
           NuVecRotateX(&e->dir, &e->dir, 0);

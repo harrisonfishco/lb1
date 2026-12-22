@@ -117,14 +117,24 @@ i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s,
   return 0;
 }
 
-void NuVecInvMtxRotateTranslate(NUVEC *out, NUVEC *v, NUMTX *m);
+// Same bytes as 0x00684810, so the linker folds the two (/OPT:ICF).
+// BoundingBoxToLine only schedules its second call right when the body is in
+// this file.
+__declspec(noinline) void NuVecInvMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m) {
+  f32 x = v->x - m->m30;
+  f32 y = v->y - m->m31;
+  f32 z = v->z - m->m32;
+  out->x = x * m->m00 + y * m->m01 + z * m->m02;
+  out->y = x * m->m10 + y * m->m11 + z * m->m12;
+  out->z = x * m->m20 + y * m->m21 + z * m->m22;
+}
 i32 NuPointRelToBoundingBox(NUVEC *point, NUVEC *maximum, NUVEC *minimum);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuClipXPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 void NuClipYPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 void NuClipZPlane(NUVEC *out, NUVEC *point, NUVEC *direction, f32 *plane);
 // from saga-pc nu2api/numath_includes.cpp
-// STUB: LEGOBATMAN 0x00690740
+// FUNCTION: LEGOBATMAN 0x00690740
 i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
                       NUVEC *start, NUVEC *end, f32 expansion,
                       NUVEC *intersection) {
@@ -141,13 +151,12 @@ i32 BoundingBoxToLine(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
   hi.x = maximum->x + expansion;
   hi.y = maximum->y + expansion;
   hi.z = maximum->z + expansion;
-  NuVecInvMtxRotateTranslate(&a, start, matrix);
+  NuVecInvMtxTransform(&a, start, matrix);
   ca = NuPointRelToBoundingBox(&a, &hi, &lo);
   if (!ca && !intersection) {
     return 1;
   }
-  NUVEC *e = end;
-  NuVecInvMtxRotateTranslate(&hit, e, matrix);
+  NuVecInvMtxTransform(&hit, end, matrix);
   cb = NuPointRelToBoundingBox(&hit, &hi, &lo);
   if (!cb && !intersection) {
     return 1;

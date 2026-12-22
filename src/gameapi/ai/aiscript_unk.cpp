@@ -546,11 +546,9 @@ void xDeriveFromScript(NUFPAR *parser) {
     load_aiscript->is_derived = 1;
 }
 
-// STUB: LEGOBATMAN 0x006a2730
-// close: orig pushes ebx and loads buf before the NuListGetHead call; ours
-// does it after the empty-list check. Rest lines up.
-void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
-                            VARIPTR *buf_end) {
+// FUNCTION: LEGOBATMAN 0x006a2730
+static void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf,
+                                   VARIPTR *buf_end) {
   AICONDITION *src_cond;
   src_cond = (AICONDITION *)NuListGetHead(src);
   while (src_cond != 0) {

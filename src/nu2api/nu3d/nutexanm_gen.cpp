@@ -1180,25 +1180,47 @@ void FUN_00713060(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
 struct DwaTime {
   i32 a, b, c, d, e, f;
 };
+union DwaCell {
+  f32 constant;
+  void *encoded;
+};
 struct DwaAnim {
   char pad0[6];
   i16 curve_count;
   char pad1[4];
-  char *curves;
-  char *types;
+  DwaCell *curves;
+  signed char *types;
+};
+struct DwaAnimHeader {
+  u32 magic;
+  u16 node_count;
+};
+struct DwaWeightBlock {
+  u32 unknown_00[2];
+  f32 values[128];
 };
 extern void FUN_0070b060(DwaAnim *anim, f32 frame, DwaTime *t);
 extern f32 FUN_0070a8b0(void *cell, DwaTime *t, i32 type);
 extern void *NuRndrAllocDWABlock(i32 count);
 extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
-extern int NuAnimNumNodes(void *animation);
+// Stand-in for 0x0070b930 (lives in nuanim_gen.cpp): lets the blend
+// evaluators keep values in edx across the call. Unnamed namespace, not static:
+// static would pass the argument in eax.
+namespace {
+__declspec(noinline) int NuAnimNumNodes(void *animation) {
+  DwaAnimHeader *header = (DwaAnimHeader *)animation;
+  if ((header->magic & 0xffffff00) == 0x414e4900)
+    return header->node_count;
+  return *(short *)((unsigned char *)animation + 4);
+}
+} // namespace
 
 // STUB: LEGOBATMAN 0x007133c0
 void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
                            f32 frame) {
   DwaTime time;
   f32 *cells = NULL;
-  char *types = NULL;
+  signed char *types = NULL;
   i32 render;
   void **result = NULL;
   if (animation != NULL && count != 0) {
@@ -1248,17 +1270,17 @@ void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation,
   return result;
 }
 
-// STUB: LEGOBATMAN 0x00713520
+// FUNCTION: LEGOBATMAN 0x00713520
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
                             f32 frame_a, DwaAnim *animation_b, f32 frame_b,
                             f32 blend) {
   DwaTime time_a;
   DwaTime time_b;
-  void **result = NULL;
-  f32 *cells_a = NULL;
-  f32 *cells_b = NULL;
-  char *types_a = NULL;
-  char *types_b = NULL;
+  DwaWeightBlock **result = NULL;
+  DwaCell *cells_a = NULL;
+  DwaCell *cells_b = NULL;
+  signed char *types_a = NULL;
+  signed char *types_b = NULL;
   i32 render;
   if ((animation_a != NULL || animation_b != NULL) && count != 0) {
     if (animation_a != NULL) {
@@ -1270,7 +1292,7 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
     if (indices == NULL) {
       count = 1;
     }
-    result = NuRndrCreateBlendShapeDWAPointers(count);
+    result = (DwaWeightBlock **)NuRndrCreateBlendShapeDWAPointers(count);
     memset(result, 0, ((u32)count * 4 + 15u) >> 4);
     if (result != NULL) {
       for (render = 0; render < count; ++render) {
@@ -1279,7 +1301,7 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
         i32 count_b;
         i32 curves;
         i32 curve;
-        f32 *weights;
+        DwaWeightBlock *weights;
         if (indices != NULL) {
           node = indices[render];
           if (node < 0) {
@@ -1290,20 +1312,20 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
         }
         if (animation_a != NULL && node < NuAnimNumNodes(animation_a)) {
           count_a = animation_a->curve_count;
-          cells_a = (f32 *)animation_a->curves + count_a * node;
+          cells_a = &animation_a->curves[count_a * node];
           types_a = &animation_a->types[count_a * node];
         } else {
           count_a = 0;
         }
         if (animation_b != NULL && node < NuAnimNumNodes(animation_b)) {
           count_b = animation_b->curve_count;
-          cells_b = (f32 *)animation_b->curves + count_b * node;
+          cells_b = &animation_b->curves[count_b * node];
           types_b = &animation_b->types[count_b * node];
         } else {
           count_b = 0;
         }
         curves = count_a > count_b ? count_a : count_b;
-        weights = (f32 *)NuRndrAllocDWABlock(curves);
+        weights = (DwaWeightBlock *)NuRndrAllocDWABlock(curves);
         result[render] = weights;
         if (weights == NULL) {
           continue;
@@ -1314,7 +1336,7 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
           if (curve < count_a) {
             value_a =
                 types_a[curve] == 0
-                    ? cells_a[curve]
+                    ? cells_a[curve].constant
                     : FUN_0070a8b0(&cells_a[curve], &time_a, types_a[curve]);
           } else {
             value_a = 0.0f;
@@ -1322,17 +1344,17 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
           if (curve < count_b) {
             value_b =
                 types_b[curve] == 0
-                    ? cells_b[curve]
+                    ? cells_b[curve].constant
                     : FUN_0070a8b0(&cells_b[curve], &time_b, types_b[curve]);
           } else {
             value_b = 0.0f;
           }
-          weights[2 + curve] = value_b * blend + value_a * (1.0f - blend);
+          weights->values[curve] = value_b * blend + value_a * (1.0f - blend);
         }
       }
     }
   }
-  return result;
+  return (void **)result;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

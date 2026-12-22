@@ -1078,8 +1078,10 @@ extern "C" i32 PcInputFindActionForMasks(u32 buttons, u32 axes) {
 
 struct nupad_s;
 int NuPadRead(struct nupad_s *pad);
-// STUB: LEGOBATMAN 0x0051f220
-int NuPadRead(void *pad) { return NuPadRead((struct nupad_s *)pad); }
+// FUNCTION: LEGOBATMAN 0x0051f220
+i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored) {
+  return NuPadRead((struct nupad_s *)pad);
+}
 
 // FUNCTION: LEGOBATMAN 0x0051f2e0
 void Unk_0051f2e0(void) {}
@@ -1252,7 +1254,7 @@ extern "C" i32 PcInputCapturedPort(void) {
 
 // FUNCTION: LEGOBATMAN 0x0051f980
 extern "C" i32 PcInput_PortIsKeyboard(i32 port) {
-  return (u32)(port - 10) <= 3;
+  return port >= 10 && port <= 13;
 }
 
 // FUNCTION: LEGOBATMAN 0x0051f9a0
@@ -1505,7 +1507,7 @@ void InputRemapClass::DebugSaveMappingAsText(char *dir,
   }
 }
 
-// STUB: LEGOBATMAN 0x00520120
+// FUNCTION: LEGOBATMAN 0x00520120
 i32 PC_INPUT_RUNTIME_AVAILVIEW::BindingAvailable(i32 bank, i32 bank_count,
                                                  i32 kind, i32 value) {
   i32 port;
@@ -1517,7 +1519,7 @@ i32 PC_INPUT_RUNTIME_AVAILVIEW::BindingAvailable(i32 bank, i32 bank_count,
   i32 action;
 
   port = auxiliary_ports[bank];
-  if (!(port >= 10 && port <= 13)) {
+  if (!PcInput_PortIsKeyboard(port)) {
     return 1;
   }
   if (kind == 7) {
@@ -3677,7 +3679,7 @@ void pcfull::PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config,
   config->key = saved_key;
 }
 
-// STUB: LEGOBATMAN 0x0051d800
+// FUNCTION: LEGOBATMAN 0x0051d800
 void pcfull::PC_INPUT_RUNTIME::InstallConfig(PC_INPUT_CONFIG *config, i32 port,
                                              i32 key, i32 auxiliary,
                                              i32 auxiliary_port) {
@@ -3688,11 +3690,11 @@ void pcfull::PC_INPUT_RUNTIME::InstallConfig(PC_INPUT_CONFIG *config, i32 port,
   } else {
     bindings = devices[port].bindings;
   }
-  devices[port].config_present = config ? 1 : 0;
+  devices[port].config_present = config != NULL;
   devices[port].config_dirty = 0;
   for (i32 i = 0; i < 32; ++i) {
-    bindings[i].value = 0;
     bindings[i].kind = PC_BINDING_NONE;
+    bindings[i].value = 0;
   }
   if (config != NULL) {
     devices[port].config_installed = 1;
@@ -3738,17 +3740,21 @@ void pcfull::PC_INPUT_RUNTIME::InstallConfig(PC_INPUT_CONFIG *config, i32 port,
           }
         }
         if ((u32)button <= 15 && binding->kind == PC_BINDING_NONE) {
-          u8 kind = config->buttons[button][0];
-          u8 value = config->buttons[button][1];
+          i32 kind = config->buttons[button][0];
+          i32 value = config->buttons[button][1];
           switch (kind) {
           case PC_BINDING_JOYSTICK_BUTTON:
           case PC_BINDING_JOYSTICK_AXIS:
           case PC_BINDING_JOYSTICK_AXIS_REVERSED:
+            binding->value = value;
+            binding->kind = kind;
+            break;
+          case PC_BINDING_MOUSE_BUTTON:
           case PC_BINDING_MOUSE_AXIS:
           case PC_BINDING_MOUSE_AXIS_REVERSED:
           case PC_BINDING_KEY:
-            binding->kind = kind;
             binding->value = value;
+            binding->kind = kind;
             break;
           }
         }

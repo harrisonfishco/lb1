@@ -1888,7 +1888,7 @@ extern i32 rtltimer1;
 extern f32 rtltimer1adv;
 void NuTimeBarSlotReset(i32 a, i32 b);
 
-__inline void NuVecClear(NUVEC *v);
+static __inline void NuVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
 
 struct NUVEC4;
 extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction,
@@ -2568,8 +2568,8 @@ i32 FUN_0058df00(void *a, Unk58df00View *p, void *obj, void *v) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-// STUB: LEGOBATMAN 0x0058e140
-void RtlApplyModifiersToChainPrivate(RTL_LIGHT *light) {
+// FUNCTION: LEGOBATMAN 0x0058e140
+static void RtlApplyModifiersToChainPrivate(RTL_LIGHT *light) {
   const NUVEC zero = {0.0f, 0.0f, 0.0f};
   RTL_LIGHT *source;
   if (light->chain_lights != NULL && light->next_index != -1) {
@@ -2594,6 +2594,14 @@ void RtlApplyModifiersToChainPrivate(RTL_LIGHT *light) {
       source = &light->chain_lights[source->next_index];
     }
     NuVecNorm(&light->direction, &light->direction);
+  }
+}
+
+// Keeps RtlApplyModifiersToChainPrivate alive and static until its caller is in
+// this file.
+void Unk_InlineUser_0058e140(RTL_LIGHT *light) {
+  if (light->next_index != -1 && light->previous_index == -1) {
+    RtlApplyModifiersToChainPrivate(light);
   }
 }
 

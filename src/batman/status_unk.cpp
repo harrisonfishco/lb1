@@ -88,9 +88,9 @@ struct Unk47ea60Table {
 };
 
 // GLOBAL: LEGOBATMAN 0x009c6210
-extern i32 g_unk009c6210;
+static i32 g_unk009c6210;
 // GLOBAL: LEGOBATMAN 0x009c61f8
-extern u32 g_unk009c61f8;
+static u32 g_unk009c61f8;
 // GLOBAL: LEGOBATMAN 0x009c6214
 extern i32 g_unk009c6214;
 // GLOBAL: LEGOBATMAN 0x009c6218

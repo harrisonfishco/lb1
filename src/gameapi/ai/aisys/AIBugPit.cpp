@@ -3957,8 +3957,6 @@ struct AICONDITIONDEF {
 
 // GLOBAL: LEGOBATMAN 0x00ad4538
 extern f32 g_unk00ad4538;
-// GLOBAL: LEGOBATMAN 0x0085eab8
-extern const f32 g_unk0085eab8;
 // STUB: LEGOBATMAN 0x006b2650
 i32 FUN_006b2650(AISYS_s *system, AISCRIPTPROCESS_s *processor,
                  AIPACKET_s *packet, AICONDITION *condition, i32 stack_index) {
@@ -4001,7 +3999,7 @@ i32 FUN_006b2650(AISYS_s *system, AISCRIPTPROCESS_s *processor,
   case 0:
     magnitude.value = g_unk00ad4538 - comparison_value;
     absolute.bits = magnitude.bits & 0x7fffffff;
-    if (!(g_unk0085eab8 < absolute.value)) {
+    if (!(1e-05f < absolute.value)) {
       return 1;
     }
     break;
@@ -4028,7 +4026,7 @@ i32 FUN_006b2650(AISYS_s *system, AISCRIPTPROCESS_s *processor,
   case 5:
     magnitude.value = g_unk00ad4538 - comparison_value;
     absolute.bits = magnitude.bits & 0x7fffffff;
-    if (g_unk0085eab8 < absolute.value) {
+    if (1e-05f < absolute.value) {
       return 1;
     }
     break;

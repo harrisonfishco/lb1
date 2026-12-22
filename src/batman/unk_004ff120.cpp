@@ -12,8 +12,12 @@ static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x004ff180
 static i32 NuASin(f32 sin);
 
-// STUB: LEGOBATMAN 0x004ff310
-short FUN_004ff310(f32 c) { return (short)(0x4000 - NuASin(c)); }
+// saga-pc's NuACos. The original's NuASin returns i16; the shared header's
+// copy returns i32, so call it through the i16 signature.
+// FUNCTION: LEGOBATMAN 0x004ff310
+extern "C" i16 FUN_004ff310(f32 cos) {
+  return 0x4000 - ((i16 (*)(f32))NuASin)(cos);
+}
 
 // FUNCTION: LEGOBATMAN 0x004ff340
 static f32 NuSinApprox(i32 angle);

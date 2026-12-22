@@ -4285,12 +4285,10 @@ f32 NearestPlayerView::NearestPlayerDist() {
   return a;
 }
 
-extern f64 g_unk00851018;
 extern f64 g_unk0085e5e0;
 extern f64 g_unk008543d8;
 extern f64 g_unk0086a1e8;
 extern f64 g_unk00866ad0;
-extern f64 g_unk00851528;
 f32 *NuCameraGetAxes(void);
 i32 FUN_0073c990(f64 v);
 
@@ -4300,17 +4298,16 @@ struct __declspec(align(16)) Unk005c63c0V {
 
 // STUB: LEGOBATMAN 0x005c63c0
 void __stdcall FUN_005c63c0(f32 *m, f32 *out) {
-  f32 s1 =
-      NuSinApprox(0x4000 - (i32)((f32)(NuCameraGetAxes()[16] * g_unk00851018) *
-                                 g_unk0085e5e0));
-  f32 r = NuSinApprox((i32)((f32)(NuCameraGetAxes()[16] * g_unk00851018) *
-                            g_unk008543d8)) /
-          s1;
+  f32 s1 = NuSinApprox(
+      0x4000 - (i32)((f32)(NuCameraGetAxes()[16] * 0.5) * g_unk0085e5e0));
+  f32 r =
+      NuSinApprox((i32)((f32)(NuCameraGetAxes()[16] * 0.5) * g_unk008543d8)) /
+      s1;
   Unk005c63c0V v[2];
   v[0].x = r * g_unk0086a1e8;
   v[0].y = r;
   v[1].x = r * g_unk00866ad0;
-  v[1].y = r * g_unk00851528;
+  v[1].y = r * (-1.0);
   f32 *p = &v[0].x;
   m[0] = p[0];
   m[1] = p[1];
@@ -4459,13 +4456,11 @@ void InteractiveDisplay::Unk005c6df0(f32 *pos, f32 *target) {
     f32 t = sub0d0.Unk00401e97();
     f32 s1, d;
     t = t > 0.01f ? t : 0.01f;
-    s1 = NuSinApprox(
-        0x4000 -
-        (i32)((f32)(NuCameraGetAxes()[16] * g_unk00851018) * g_unk0085e5e0));
-    d = (f64)t /
-        (NuSinApprox((i32)((f32)(NuCameraGetAxes()[16] * g_unk00851018) *
-                           g_unk008543d8)) /
-         s1 * 2.0);
+    s1 = NuSinApprox(0x4000 -
+                     (i32)((f32)(NuCameraGetAxes()[16] * 0.5) * g_unk0085e5e0));
+    d = (f64)t / (NuSinApprox((i32)((f32)(NuCameraGetAxes()[16] * 0.5) *
+                                    g_unk008543d8)) /
+                  s1 * 2.0);
     f32 s = f220 * d;
     IDVEC2_s w;
     f32 tmp[3];
@@ -4790,19 +4785,19 @@ void InteractiveDisplay::UpdateInGameSurfaceData() {
   vd0[2] = d[2];
   vd0[3] = d[3];
   if (i230 != 0) {
-    v1c0[0] = v1c0[0] * g_unk00851528;
-    v1c0[1] = v1c0[1] * g_unk00851528;
-    v1c0[2] = v1c0[2] * g_unk00851528;
-    vc0[0] = vc0[0] * g_unk00851528;
-    vc0[1] = vc0[1] * g_unk00851528;
-    vc0[2] = vc0[2] * g_unk00851528;
+    v1c0[0] = v1c0[0] * (-1.0);
+    v1c0[1] = v1c0[1] * (-1.0);
+    v1c0[2] = v1c0[2] * (-1.0);
+    vc0[0] = vc0[0] * (-1.0);
+    vc0[1] = vc0[1] * (-1.0);
+    vc0[2] = vc0[2] * (-1.0);
   }
   d[0] = vd0[0] + vc0[0];
   d[1] = vd0[1] + vc0[1];
   d[2] = vd0[2] + vc0[2];
-  t[0] = d[0] * g_unk00851018;
-  t[1] = d[1] * g_unk00851018;
-  t[2] = d[2] * g_unk00851018;
+  t[0] = d[0] * 0.5;
+  t[1] = d[1] * 0.5;
+  t[2] = d[2] * 0.5;
   c[0] = vb0[0] + t[0];
   c[1] = vb0[1] + t[1];
   c[2] = vb0[2] + t[2];

@@ -69,15 +69,16 @@ struct AntSys_s {
   AntNode_s *nodes;
   char pad4[4];
   AntNode_s *free;
-  i32 cap;
+  void *world;
   i32 capacity;
   char pad14[4];
 };
-struct AntVari_s {
+union AntVari_s {
   u32 addr;
+  void *void_ptr;
 };
 
-// STUB: LEGOBATMAN 0x0065d920
+// FUNCTION: LEGOBATMAN 0x0065d920
 void *GameAntnode_CreateSys(void *world, AntVari_s *buffer, AntVari_s *end,
                             i32 count) {
   u32 node_bytes = (u32)count * sizeof(AntNode_s);
@@ -89,12 +90,12 @@ void *GameAntnode_CreateSys(void *world, AntVari_s *buffer, AntVari_s *end,
   if (count == 0 || buffer->addr + total_bytes > end->addr) {
     return NULL;
   }
-  memset((void *)buffer->addr, 0, total_bytes);
-  system = (AntSys_s *)buffer->addr;
+  memset(buffer->void_ptr, 0, total_bytes);
+  system = (AntSys_s *)buffer->void_ptr;
   buffer->addr += sizeof(AntSys_s);
-  system->nodes = (AntNode_s *)buffer->addr;
-  system->cap = count;
+  system->nodes = (AntNode_s *)buffer->void_ptr;
   system->capacity = count;
+  system->world = world;
   system->free = system->nodes;
   node = system->nodes;
   for (i = 1; i < system->capacity - 1; ++i) {

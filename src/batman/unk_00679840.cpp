@@ -794,8 +794,6 @@ void WorldMapBase::ToggleInteractive(int a, int b) {
   Unk00679170(0.0f);
 }
 
-// GLOBAL: LEGOBATMAN 0x008515b0
-extern f32 g_unk008515b0;
 WMAREA_s *Area_FindByName(char *name, i32 *unk);
 
 struct WorldMapInfoView {
@@ -805,7 +803,7 @@ struct WorldMapInfoView {
   i32 count; // 0x870
 };
 
-// STUB: LEGOBATMAN 0x0067a590
+// FUNCTION: LEGOBATMAN 0x0067a590
 void WorldMapBase::parse_location(NUFPAR *fp) {
   WorldMapBase *map = pCurrentLoadDataMap;
   WorldMapInfoView *info = (WorldMapInfoView *)&map->i360;
@@ -817,16 +815,18 @@ void WorldMapBase::parse_location(NUFPAR *fp) {
   tmp.v10.z = 0.0f;
   tmp.v10.y = 0.0f;
   tmp.v10.x = 0.0f;
-  tmp.f24 = g_unk008515b0;
+  tmp.f24 = 20.0f;
   tmp.scale = 1.0f;
   info->count++;
   tmp.area = 0;
   tmp.complete = 0;
   tmp.open = 0;
   tmp.type = 0;
-  tmp.scaling = 0;
+  tmp.open = 0;
+  tmp.complete = 0;
   tmp.i2c = -1;
   tmp.id = -1;
+  tmp.scaling = 0;
   *loc = tmp;
   loc->i44 = (i32)map;
   while (NuFParGetWord(fp) != 0) {

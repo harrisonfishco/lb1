@@ -64,15 +64,21 @@ void Unk_006c9030(void) {}
 
 struct numtx_s;
 void NuMtxSetIdentity(numtx_s *m);
-extern i32 g_unk00ad74d0;
-extern i32 g_unk00ad7534;
+struct ListNodeView {
+  ListNodeView *next;
+  ListNodeView *prev;
+};
+// GLOBAL: LEGOBATMAN 0x00ad74d0
+static ListNodeView *g_listA_ad74d0 = 0;
+// GLOBAL: LEGOBATMAN 0x00ad7534
+static ListNodeView *g_listB_ad7534 = 0;
 extern i32 g_unk00ad75c4;
 extern numtx_s g_unk00ad75f0;
 
 // FUNCTION: LEGOBATMAN 0x006c9050
 void Unk_006c9050(i32 v) {
-  g_unk00ad74d0 = 0;
-  g_unk00ad7534 = 0;
+  g_listA_ad74d0 = 0;
+  g_listB_ad7534 = 0;
   g_unk00ad75c4 = v;
   NuMtxSetIdentity(&g_unk00ad75f0);
 }
@@ -116,34 +122,17 @@ void CutSceneRemapFocus(CsLoad *scene, CsVariptr *buffer) {
   }
 }
 
-struct ListNodeView {
-  ListNodeView *next;
-  ListNodeView *prev;
-};
-extern ListNodeView *g_listA_ad74d0;
-extern ListNodeView *g_listB_ad7534;
-
-static inline void ListPushFront(ListNodeView *&head, ListNodeView *n) {
-  n->next = head;
-  if (head != 0) {
-    head->prev = n;
-  }
-  n->prev = 0;
-  head = n;
-}
-
-// STUB: LEGOBATMAN 0x006c91b0
+// FUNCTION: LEGOBATMAN 0x006c91b0
 void ListMoveAllToFront(void) {
-  ListNodeView *cur = g_listA_ad74d0;
-  if (cur != 0) {
-    ListNodeView *head = g_listB_ad7534;
-    do {
-      ListNodeView *n = cur;
-      cur = cur->next;
-      ListPushFront(head, n);
-    } while (cur != 0);
-    g_listB_ad7534 = head;
-    g_listA_ad74d0 = cur;
+  while (g_listA_ad74d0 != NULL) {
+    ListNodeView *set = g_listA_ad74d0;
+    g_listA_ad74d0 = set->next;
+    set->next = g_listB_ad7534;
+    if (g_listB_ad7534 != NULL) {
+      g_listB_ad7534->prev = set;
+    }
+    set->prev = NULL;
+    g_listB_ad7534 = set;
   }
 }
 
