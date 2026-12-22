@@ -488,39 +488,38 @@ extern int NumQuatPushes;
 extern unsigned char QuatPushes[4];
 void FUN_0072d530(Unk0072e970Buf *buf, Unk0072ee60Anim *anim, f32 t, i32 a,
                   f32 b, i32 c, Unk0072e970Obj *obj, f32 *v);
-void FUN_0070d900(Unk0072ee60Anim *anim, f32 t, u32 *count, f32 w, i32 a, i32 b,
-                  Unk0072e970Buf *buf, Unk0072e970Obj *obj);
+void FUN_0070d900(Unk0072ee60Anim *anim, f32 t, Unk0072e970Buf *buf, f32 w,
+                  i32 a, i32 b, f32 *out, Unk0072e970Obj *obj);
 
 // STUB: LEGOBATMAN 0x0072ee60
 void FUN_0072ee60(Unk0072e970Obj *obj, Unk0072ee60Anim *a1, f32 t1,
                   Unk0072ee60Anim *a2, f32 t2, f32 w, void *a4, void *a5,
                   void *a6, void *a7, void *a8) {
   Unk0072e970Buf buf;
-  __declspec(align(16)) f32 v[3];
-  u32 count;
+  NUVEC root;
+  __declspec(align(16)) f32 blend[12];
   buf.max_joints = globalbuffer->count;
   buf.joint_count = 0;
   void *p = NuScratchAlloc32((buf.max_joints + 1) * 0x30);
   buf.joints = (void *)(((u32)p + 0xf) & ~0xf);
   buf.joint_flags = (u8 *)NuScratchAlloc32(buf.max_joints);
-  v[2] = 0.0f;
-  v[1] = 0.0f;
-  v[0] = 0.0f;
+  root.x = root.y = root.z = 0.0f;
   unsigned char prev = ForceEulerToQuat;
   unsigned char nv = (a1->flag | a2->flag) & 1 | prev;
   if (NumQuatPushes < 4) {
-    QuatPushes[NumQuatPushes++] = prev;
+    QuatPushes[NumQuatPushes++] = ForceEulerToQuat;
     ForceEulerToQuat = nv;
   } else {
     Unk_006fceb0();
   }
-  FUN_0072d530(&buf, a1, t1, 1, 0.0f, 0, obj, v);
-  count = a2->count;
-  FUN_0070d900(a2, (f32)(t2 - 1.0), &count, w, obj->f168, 0, &buf, obj);
+  FUN_0072d530(&buf, a1, t1, 1, 0.0f, 0, obj, blend);
+  buf.joint_count = a2->count;
+  f32 adjusted = t2 - 1.0;
+  FUN_0070d900(a2, adjusted, &buf, w, obj->f168, 0, blend, obj);
   if (a4 != NULL && JointProcAnimFn != NULL) {
     JointProcAnimFn(&buf, obj, a4, a5);
   }
-  FUN_0072d000(&buf, obj, a6, a7, v, a8);
+  FUN_0072d000(&buf, obj, a6, a7, &root.x, a8);
   NuScratchRelease();
   NuScratchRelease();
   if (NumQuatPushes != 0) {

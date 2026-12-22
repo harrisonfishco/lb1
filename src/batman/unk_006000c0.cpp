@@ -196,9 +196,9 @@ extern u32 g_unk0095f778;
 // GLOBAL: LEGOBATMAN 0x0095f77c
 extern u32 g_unk0095f77c;
 
-// STUB: LEGOBATMAN 0x006001c0
-// x87 constant stack order differs (orig keeps -1.0 on top, fxch to 0.3)
+// FUNCTION: LEGOBATMAN 0x006001c0
 void InteractiveDisplayManager::UpdateInputs() {
+  static const f32 deadzone = 0.3f;
   f4c = f50 = 0.0f;
   i54 = i58 = 0;
   for (i32 i = 0; i < 2; i++) {
@@ -212,9 +212,11 @@ void InteractiveDisplayManager::UpdateInputs() {
         f32 x = g_unk00a96388[i].pad->analog_left_x * 0.0078125 - 1.0;
         f32 y = g_unk00a96388[i].pad->analog_left_y * 0.0078125 - 1.0;
         y *= -1.0;
-        if (NuFabs(x) < 0.3f)
+        f32 ax = NuFabs(x);
+        if (ax < deadzone)
           x = 0.0f;
-        if (NuFabs(y) < 0.3f)
+        f32 ay = NuFabs(y);
+        if (ay < deadzone)
           y = 0.0f;
         if (g_unk00a96388[i].pad->held & g_unk0095f740)
           f50 = f50 + 1.0f;

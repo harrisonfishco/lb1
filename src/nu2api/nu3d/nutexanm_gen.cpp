@@ -1585,13 +1585,16 @@ extern f32 global_windspeed;
 // GLOBAL: LEGOBATMAN 0x009a6e94
 extern f32 global_windscale;
 
+static __inline f32 Unk00713f50Phase(u32 seed) {
+  return NuRandFloatSeeded(&seed) * 3.142f * 2.0;
+}
+
 // STUB: LEGOBATMAN 0x00713f50
 static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale,
                                   i32 wind_speed) {
   f32 amplitude = (f32)(((f64)wind_scale / 65535.0) * global_windscale);
   f32 speed = (f32)(((f64)wind_speed / 65535.0) * global_windspeed);
-  u32 seed = (u32)wind_speed;
-  f32 random_phase = NuRandFloatSeeded(&seed) * 3.142f * 2.0;
+  f32 random_phase = Unk00713f50Phase(wind_speed);
   f32 phase = (f32)(g_unk00adf694 * 30.0) * speed + random_phase;
   f32 sin_half =
       (f32)(FUN_006fd120((i32)(((f32)(phase * (f64)2.1f)) * 10430.3779296875)) *
@@ -2191,11 +2194,19 @@ struct Unk714f20Cam {
   u8 lightBits;
 };
 
+struct Unk714f20Col {
+  u32 r, g, b;
+  f32 a;
+};
+struct Unk714f20Mtx {
+  f32 m[16];
+};
+
 struct Unk714f20Light {
   i32 type;
   u8 active;
   char pad5[0x1b];
-  u32 col[4];
+  Unk714f20Col col;
   char pad30[0x10];
   f32 nearDist;
   f32 farDist;
@@ -2203,7 +2214,7 @@ struct Unk714f20Light {
   f32 pos[3];
   f32 spot;
   char padac[0xe4 - 0xac];
-  u32 mtx[16];
+  Unk714f20Mtx mtx;
 };
 
 i32 Unk_006ff520(void);
@@ -2212,69 +2223,70 @@ void FUN_00692d10(i32 id, void *data);
 
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
+struct Unk714f20Vec {
+  f32 x, y, z, w;
+};
+struct Unk714f20Spot {
+  Unk714f20Vec pos;
+  Unk714f20Col col;
+  f32 extra[4];
+  Unk714f20Mtx mtx;
+};
+struct Unk714f20Buf {
+  Unk714f20Vec pointPos[4];
+  Unk714f20Col pointCol[4];
+  f32 pointExtra[4];
+  Unk714f20Spot spot;
+};
 // GLOBAL: LEGOBATMAN 0x02a10a60
-extern char g_unk02a10a60[0x100];
-// GLOBAL: LEGOBATMAN 0x02a10adc
-extern f32 g_unk02a10adc[];
-// GLOBAL: LEGOBATMAN 0x02a10af0
-extern f32 g_unk02a10af0[9];
-// GLOBAL: LEGOBATMAN 0x02a10b20
-extern u32 g_unk02a10b20[16];
+extern Unk714f20Buf g_unk02a10a60;
 
 // STUB: LEGOBATMAN 0x00714f20
-void FUN_00714f20(Unk714f20Cam *cam) {
+void FUN_00714f20(i32 a, f32 *v) {
+  Unk714f20Cam *cam = (Unk714f20Cam *)a;
   if (cam != 0 && g_unk029dcc24 == 1 && (cam->flags & 0xf) != 0) {
     u32 mode = (cam->flags >> 14) & 3;
     if (mode != 0 && mode != 2) {
       i32 count = Unk_006ff520();
       Unk714f20Light **lights = Unk_006ff530();
-      u8 bits = cam->lightBits;
-      i32 maxPoint = (bits >> 4) & 7;
-      u8 spotBit = bits & 0x80;
-      i32 maxSpot = 0 < spotBit;
       i32 nPoint = 0;
       i32 nSpot = 0;
-      memset(g_unk02a10a60, 0, 0x100);
-      char *p = g_unk02a10a60 + 4;
+      i32 maxPoint = (cam->lightBits >> 4) & 7;
+      u8 spotBit = cam->lightBits & 0x80;
+      i32 maxSpot = 0 < spotBit;
+      memset(&g_unk02a10a60, 0, sizeof(g_unk02a10a60));
       for (i32 i = 0; i != count; i++) {
         Unk714f20Light *l = lights[i];
         if (l != 0 && l->active != 0) {
           if (l->type == 1) {
             if (nPoint < maxPoint) {
+              g_unk02a10a60.pointPos[nPoint].x = l->pos[0];
+              g_unk02a10a60.pointPos[nPoint].y = l->pos[1];
+              g_unk02a10a60.pointPos[nPoint].z = l->pos[2];
+              g_unk02a10a60.pointPos[nPoint].w = l->nearDist;
+              g_unk02a10a60.pointCol[nPoint] = l->col;
+              g_unk02a10a60.pointCol[nPoint].a =
+                  1.0f / (l->farDist - l->nearDist);
+              g_unk02a10a60.pointExtra[nPoint] = l->spot;
               nPoint++;
-              *(f32 *)(p - 4) = l->pos[0];
-              *(f32 *)(p + 0) = l->pos[1];
-              *(f32 *)(p + 4) = l->pos[2];
-              *(f32 *)(p + 8) = l->nearDist;
-              *(u32 *)(p + 0x3c) = l->col[0];
-              *(u32 *)(p + 0x40) = l->col[1];
-              *(u32 *)(p + 0x44) = l->col[2];
-              *(u32 *)(p + 0x48) = l->col[3];
-              *(f32 *)(p + 0x48) = 1.0f / (l->farDist - l->nearDist);
-              g_unk02a10adc[nPoint] = l->spot;
-              p += 0x10;
             }
           } else if (l->type == 2 && nSpot < maxSpot) {
-            g_unk02a10af0[0] = l->pos[0];
+            g_unk02a10a60.spot.pos.x = l->pos[0];
+            g_unk02a10a60.spot.pos.y = l->pos[1];
+            g_unk02a10a60.spot.pos.z = l->pos[2];
+            g_unk02a10a60.spot.pos.w = l->nearDist;
+            g_unk02a10a60.spot.col = l->col;
+            g_unk02a10a60.spot.col.a = 1.0f / (l->farDist - l->nearDist);
+            g_unk02a10a60.spot.extra[0] = l->spot;
+            g_unk02a10a60.spot.mtx = l->mtx;
             nSpot++;
-            g_unk02a10af0[1] = l->pos[1];
-            g_unk02a10af0[2] = l->pos[2];
-            g_unk02a10af0[3] = l->nearDist;
-            *(u32 *)&g_unk02a10af0[4] = l->col[0];
-            *(u32 *)&g_unk02a10af0[5] = l->col[1];
-            *(u32 *)&g_unk02a10af0[6] = l->col[2];
-            *(u32 *)&g_unk02a10af0[7] = l->col[3];
-            g_unk02a10af0[7] = 1.0f / (l->farDist - l->nearDist);
-            g_unk02a10af0[8] = l->spot;
-            for (i32 k = 0; k < 16; k++)
-              g_unk02a10b20[k] = l->mtx[k];
           }
         }
       }
       if (nPoint != 0)
-        FUN_00692d10(0x65, g_unk02a10a60);
+        FUN_00692d10(0x65, &g_unk02a10a60);
       if (nSpot != 0)
-        FUN_00692d10(0x69, g_unk02a10af0);
+        FUN_00692d10(0x69, &g_unk02a10a60.spot);
     }
   }
 }

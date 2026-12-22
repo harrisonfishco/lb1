@@ -48,7 +48,7 @@ struct Unk664ab0Vec {
   f32 x, y, z;
 };
 
-// STUB: LEGOBATMAN 0x00664ab0
+// FUNCTION: LEGOBATMAN 0x00664ab0
 void *FUN_00664ab0(void *world, char *player) {
   i32 i;
   f32 best = 100000.0f;
@@ -67,14 +67,12 @@ void *FUN_00664ab0(void *world, char *player) {
           Unk664ab0Vec dir;
           f32 radius;
           f32 d = NuVecDistSqr(entry + 0x40, player + 0x80, &diff);
-          g_unk00ab0648 = 1;
-          if (!(d < 4.0f))
-            g_unk00ab0648 = 0;
+          g_unk00ab0648 = d < 4.0f;
           if (best > d) {
             radius = *(f32 *)(player + 0x1dc) + (f64)0.35f;
             if (d < radius * radius) {
               NuVecRotateY(&dir, g_unk0095fd2c, *(u16 *)(player + 0x58));
-              if (dir.x * diff.x + dir.z * diff.z > 0.0f) {
+              if (diff.x * dir.x + diff.z * dir.z > 0.0f) {
                 best = d;
                 result = entry;
               }

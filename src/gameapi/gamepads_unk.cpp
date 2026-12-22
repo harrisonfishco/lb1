@@ -88,27 +88,20 @@ extern u32 g_unk00ab8eb4;
 // GLOBAL: LEGOBATMAN 0x00ab8eb8
 extern u32 g_unk00ab8eb8;
 
-// STUB: LEGOBATMAN 0x0059f030
+// FUNCTION: LEGOBATMAN 0x0059f030
 void SetupWorldBuffers(i32 size, i32 mode) {
   if (size <= 0x100000) {
     size = 0x100000;
   }
-  u32 base = g_unk00a958b8;
-  u32 end = size + base;
+  u32 end = size + g_unk00a958b8;
   g_unk00a958c0 = end;
   g_unk00ab3ae8 = end;
   g_unk00ab3aec = end;
   if (mode == 1) {
-    g_unk00ab3af0 = g_unk00ab8eb8;
-    g_unk00ab8eb0 = g_unk00ab8eb8;
-    g_unk00ab8eb4 = g_unk00ab8eb8;
-    return;
-  }
-  {
-    u32 mid = ((g_unk00ab8eb8 - end) >> 1) + end;
-    g_unk00ab3af0 = mid;
-    g_unk00ab8eb0 = mid;
-    g_unk00ab8eb4 = mid;
+    g_unk00ab8eb4 = g_unk00ab8eb0 = g_unk00ab3af0 = g_unk00ab8eb8;
+  } else {
+    g_unk00ab8eb4 = g_unk00ab8eb0 = g_unk00ab3af0 =
+        ((g_unk00ab8eb8 - end) >> 1) + end;
   }
 }
 
@@ -2070,7 +2063,7 @@ extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
 // GLOBAL: LEGOBATMAN 0x0095ff24
-extern u8 g_unk0095ff24;
+extern i32 g_unk0095ff24;
 // GLOBAL: LEGOBATMAN 0x00960e00
 extern i32 g_unk00960e00;
 // GLOBAL: LEGOBATMAN 0x00a97dbc
@@ -2080,50 +2073,49 @@ extern f64 g_unk008513f0;
 // GLOBAL: LEGOBATMAN 0x0085158c
 extern f32 g_unk0085158c;
 
-// STUB: LEGOBATMAN 0x005a6750
+// FUNCTION: LEGOBATMAN 0x005a6750
 // Per-frame update of a techno's analogue control value (t+0x74) from the
 // controlling object's pad.
 void FUN_005a6750(char *t, char *o) {
-  f32 v = -1.0f;
-  i32 linked = 0;
-  bool hold = false;
   *(f32 *)(t + 0x74) = 0.0f;
+  i32 linked = 0;
+  i32 hold = 0;
   if (o != 0) {
     if ((o[0x1fc] & 0x80) == 0 && o[0x1420] == 2) {
       *(f32 *)(t + 0x74) = 1.0f;
     } else {
       i32 **gizmo = *(i32 ***)(t + 0xb8);
       if (gizmo != 0 && t[0x83] == 3 && ((u8 *)gizmo)[6] == g_unk0095ff24) {
-        linked = *(i32 *)(*(char **)(*(char **)gizmo + 0x34) + 0x18);
-        if ((t[0x84] & 1) == 0 && *(char *)(*(char **)gizmo + 0xc4) == 4) {
-          hold = true;
+        char *g = *(char **)gizmo;
+        linked = *(i32 *)(*(char **)(g + 0x34) + 0x18);
+        if ((t[0x84] & 1) == 0 && g[0xc4] == 4) {
+          hold = 1;
         }
       }
-      char *pad = *(char **)(o + 0x112c);
-      switch (t[0x82]) {
+      switch (*(u8 *)(t + 0x82)) {
       case 0: {
-        u32 m = *(u32 *)(pad + 4) & (g_unk0095f72c | g_unk0095f730);
-        if (m == g_unk0095f730) {
+        u32 b = g_unk0095f730;
+        u32 m = *(u32 *)(*(char **)(o + 0x112c) + 4) & (g_unk0095f72c | b);
+        if (m == b) {
           *(f32 *)(t + 0x74) = 1.0f;
-        } else if (m != g_unk0095f72c) {
-          if (hold && linked != 0) {
-            t[0x8b] |= 0x20;
-            *(f32 *)(t + 0x74) = v;
-          }
-        } else {
+        } else if (m == g_unk0095f72c) {
           *(f32 *)(t + 0x74) = -1.0f;
           if ((t[0x84] & 1) == 0) {
             FUN_005d52f0(g_unk00960e00);
           }
+        } else if (hold && linked != 0) {
+          *(f32 *)(t + 0x74) = -1.0f;
+          t[0x8b] |= 0x20;
         }
         break;
       }
       case 1:
-        *(f32 *)(t + 0x74) = (pad[0x5a] & 8) == 0 ? 0.0f : 1.0f;
+        *(f32 *)(t + 0x74) = (*(char **)(o + 0x112c))[0x5a] & 8 ? 1.0f : 0.0f;
         break;
       case 2:
         if ((*(u8 *)(*(char **)(t + 0x78) + 0x12) & 0x10) != 0) {
-          u32 m = *(u32 *)(pad + 4) & (g_unk0095f72c | g_unk0095f730);
+          u32 m = *(u32 *)(*(char **)(o + 0x112c) + 4) &
+                  (g_unk0095f72c | g_unk0095f730);
           if (m == g_unk0095f730) {
             *(f32 *)(t + 0x74) = 1.0f;
           } else if (m == g_unk0095f72c) {
@@ -2134,7 +2126,7 @@ void FUN_005a6750(char *t, char *o) {
           }
         }
         if (*(f32 *)(t + 0x74) == 0.0f) {
-          f32 a = *(f32 *)(pad + 0x3c);
+          f32 a = *(f32 *)(*(char **)(o + 0x112c) + 0x3c);
           *(f32 *)(t + 0x74) = a;
           if (a == 0.0f && hold && linked != 0) {
             t[0x8b] |= 0x20;
@@ -2146,10 +2138,10 @@ void FUN_005a6750(char *t, char *o) {
         }
         break;
       case 3:
-        *(f32 *)(t + 0x74) = *(f32 *)(pad + 0x30);
+        *(f32 *)(t + 0x74) = *(f32 *)(*(char **)(o + 0x112c) + 0x30);
         break;
       case 4:
-        *(f32 *)(t + 0x74) = *(f32 *)(pad + 0x2c);
+        *(f32 *)(t + 0x74) = *(f32 *)(*(char **)(o + 0x112c) + 0x2c);
         break;
       }
     }
@@ -2162,27 +2154,26 @@ void FUN_005a6750(char *t, char *o) {
   }
   if (t[0x83] == 3 && (*(u8 *)(*(char **)(t + 0xb8) + 6)) == g_unk0095ff24) {
     char *g = **(char ***)(t + 0xb8);
-    f32 value;
     if (t[0x82] == 2 && o != 0 && (o[0x24c] == 0 || o[0x24c] == 1)) {
       f32 step;
-      char *pad = *(char **)(o + 0x112c);
-      if (((*(u8 *)(*(char **)(t + 0x78) + 0x12) & 0x10) == 0 ||
-           (*(u32 *)(pad + 4) & (g_unk0095f72c | g_unk0095f730)) == 0) &&
-          *(f32 *)(pad + 0x3c) == 0.0f) {
-        step = FRAMETIME + FRAMETIME;
-      } else {
+      if (((*(u8 *)(*(char **)(t + 0x78) + 0x12) & 0x10) != 0 &&
+           (*(u32 *)(*(char **)(o + 0x112c) + 4) &
+            (g_unk0095f72c | g_unk0095f730)) != 0) ||
+          *(f32 *)(*(char **)(o + 0x112c) + 0x3c) != 0.0f) {
         step = FRAMETIME * g_unk008513f0;
+      } else {
+        step = FRAMETIME + FRAMETIME;
       }
       g_unk00a97dbc[o[0x24c]] =
           SeekLinearF(g_unk00a97dbc[o[0x24c]], *(f32 *)(t + 0x74), step);
-      value = g_unk00a97dbc[o[0x24c]];
+      GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)g,
+                                      g_unk00a97dbc[o[0x24c]]);
     } else {
-      value = *(f32 *)(t + 0x74);
+      GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)g, *(f32 *)(t + 0x74));
     }
-    GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)g, value);
     if (g[0xc4] != 4 && o != 0 && *(i32 *)(*(char **)(g + 0x34) + 0x18) == 2) {
       o[0x9db] = -1;
-      if (0.0f < *(f32 *)(t + 0x6c)) {
+      if (*(f32 *)(t + 0x6c) > 0.0f) {
         GameCam_Blend(GameCam, g_unk0085158c, 0.0f, 1);
       }
       if ((t[0x84] & 8) != 0) {

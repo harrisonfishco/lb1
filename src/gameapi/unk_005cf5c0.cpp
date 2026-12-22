@@ -533,7 +533,7 @@ extern i32 g_unk0095f728;
 i32 CurrentAnim(void *packet);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, void *source);
 
-// STUB: LEGOBATMAN 0x005d0160
+// FUNCTION: LEGOBATMAN 0x005d0160
 void FUN_005d0160(char *obj) {
   if (g_unk009604d8 != -1) {
     if (*(i8 *)(obj + 0x9db) == g_unk009604d8) {
@@ -541,6 +541,7 @@ void FUN_005d0160(char *obj) {
           !(*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f728)) {
         *(u32 *)(obj + 0x130c) &= ~0x400000;
       }
+      *(f32 *)(obj + 0x98c) = *(f32 *)(0x98c + obj);
       if ((*(i32 **)(*(char **)(obj + 0x50) + 0xc))[*(i16 *)(obj + 0x9d0)] !=
               0 &&
           CurrentAnim(obj + 8) != *(i16 *)(obj + 0x9d0)) {

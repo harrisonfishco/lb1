@@ -1597,41 +1597,34 @@ struct LevelEditor {
   struct SceneEntry {
     char name[0x20];
     u32 unknown_20[0x20];
-    u32 value;         // 0xa0
-    u32 flags;         // 0xa4
+    u32 value;     // 0xa0
+    i32 flag0 : 1; // 0xa4
+    i32 flag1 : 2;
+    i32 flag3 : 1;
   } scenes[0x20];      // 0x34
   BaseEditor *editors; // 0x1534
   void Flush();
-  i32 AddScene(char *name, u32 value, u32 flag);
+  i32 AddScene(char *name, u32 value, u32 flag, u32 extra);
 };
 
-// STUB: LEGOBATMAN 0x0079d0b0
-i32 LevelEditor::AddScene(char *name, u32 value, u32 flag) {
-  i32 i = 0;
+// FUNCTION: LEGOBATMAN 0x0079d0b0
+i32 LevelEditor::AddScene(char *name, u32 value, u32 flag, u32 extra) {
   i32 found = -1;
-  if (i < reset_pending) {
-    do {
-      if (NuStrICmp(scenes[i].name, name) == 0) {
-        scenes[i].value = value;
-        scenes[i].flags =
-            scenes[i].flags & 0xfffffff6 | (flag & 1) | (flag & 1) * 8;
-        found = i;
-      }
-      i++;
-    } while (i < reset_pending);
-    if (found != -1)
-      goto notify;
+  for (i32 i = 0; i < reset_pending; i++) {
+    if (NuStrICmp(scenes[i].name, name) == 0) {
+      scenes[i].value = value;
+      scenes[i].flag0 = flag;
+      scenes[i].flag3 = flag;
+      found = i;
+    }
   }
-  i = reset_pending;
-  if (i < 0x20) {
-    found = i;
-    reset_pending = i + 1;
-    NuStrNCpy(scenes[i].name, name, 0x20);
-    scenes[i].value = value;
-    scenes[i].flags =
-        scenes[i].flags & 0xfffffff6 | (flag & 1) | (flag & 1) * 8;
+  if (found == -1 && reset_pending < 0x20) {
+    found = reset_pending++;
+    NuStrNCpy(scenes[found].name, name, 0x20);
+    scenes[found].value = value;
+    scenes[found].flag0 = flag;
+    scenes[found].flag3 = flag;
   }
-notify:
   for (BaseEditor *editor = editors; editor != NULL; editor = editor->next)
     editor->unknown_slot6(found);
   return found;

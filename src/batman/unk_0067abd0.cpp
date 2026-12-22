@@ -72,14 +72,23 @@ public:
   i32 angles[3];         // 0x968
 };
 
-// STUB: LEGOBATMAN 0x0067abf0
+static __forceinline u32 RingColour(PointerMtl_s *mtl, u8 bl, u8 g, u8 r,
+                                    u8 al) {
+  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
+  if (mtl != 0 && !dyn) {
+    bl = (u8)(r * mtl->r);
+    g = (u8)(r * mtl->g);
+    r = (u8)(r * mtl->b);
+  }
+  return ((al << 8 | r) << 8 | g) << 8 | bl;
+}
+
+// FUNCTION: LEGOBATMAN 0x0067abf0
 void PointerDisplay::Unk0067abf0(f32 scale, f32 alpha) {
   if (enabled != 0) {
-    f32 r = radius;
     PointerVec_s a = (const PointerVec_s &)pos;
-    f64 px = a.x;
-    f64 rd = r;
-    a.x = px - rd / GetDisplayAspectRatio();
+    f32 r = radius;
+    a.x = a.x - (f64)r / GetDisplayAspectRatio();
     PointerVec_s b = (const PointerVec_s &)pos;
     a.y = a.y - radius;
     a.z = 0.0f;
@@ -91,24 +100,14 @@ void PointerDisplay::Unk0067abf0(f32 scale, f32 alpha) {
     b.w = 1.0f;
     u8 base = (u8)(alpha * 255.0);
     static const f32 tbl[3] = {1.0f, 0.5f, 0.8f};
-    i32 p = (i32)tbl;
-    i32 m = (i32)mtls;
     f64 sc = scale * 128.0;
-    do {
+    for (i32 i = 0; i < 3; i++) {
       f32 depth = f22c;
-      PointerMtl_s *mtl = *(PointerMtl_s **)m;
-      u8 al = (u8)((i16)(i64)(*(f32 *)p * sc) / g_unk00968de4);
-      u8 r = base, g = base, bl = base;
-      i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-      if (mtl != 0 && !dyn) {
-        bl = (u8)(base * mtl->r);
-        g = (u8)(base * mtl->g);
-        r = (u8)(base * mtl->b);
-      }
-      Unk005c47e0(&a, &b, ((al << 8 | r) << 8 | g) << 8 | bl, mtl, depth,
-                  *(i32 *)(m + 12));
-      m += 4;
-      p += 4;
-    } while (p < (i32)tbl + 12);
+      PointerMtl_s *mtl = mtls[i];
+      Unk005c47e0(&a, &b,
+                  RingColour(mtl, base, base, base,
+                             (i16)(i64)(tbl[i] * sc) / g_unk00968de4),
+                  mtls[i], depth, angles[i]);
+    }
   }
 }

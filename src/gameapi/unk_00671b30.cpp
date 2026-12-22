@@ -285,21 +285,14 @@ ok:
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x00672310
+// FUNCTION: LEGOBATMAN 0x00672310
 u32 Unk672310View::Mask(u16 *idx, i32 sel, i32 unused, i32 mode) {
   u32 r = 0;
-  u8 *id = inner->ids;
-  char **t = inner->tbl;
-  for (i32 i = 0; i < 11; i++, id++, t++) {
-    if (*id != 0xff && !((*t)[idx[i] * 0x2c + 0x12] & 0x40)) {
-      if (mode == 0) {
-        if (i != sel) {
-          r |= 1 << *id;
-        }
-      } else if (mode == 1) {
-        if (i == sel) {
-          r |= 1 << *id;
-        }
+  for (i32 i = 0; i < 11; i++) {
+    if (inner->ids[i] != 0xff &&
+        !(inner->tbl[i][idx[i] * 0x2c + 0x12] & 0x40)) {
+      if ((mode == 0 && i != sel) || (mode == 1 && i == sel)) {
+        r |= 1 << inner->ids[i];
       }
     }
   }
@@ -356,15 +349,13 @@ i32 Unk6723e0View::Select(i32 arg) {
   if (p1 && (q->flags1fc & 0x80)) {
     return arg;
   }
-  if (p1) {
-    v = f7c;
-    if ((v && arg == 1) || (!v && arg == 0)) {
+  if (p1 > 0) {
+    if ((f7c && arg == 1) || (!f7c && arg == 0)) {
       return 0;
     }
   }
-  if (q->flags1fc & 0x80) {
-    v = f7c;
-    if ((v && arg == 0) || (!v && arg == 1)) {
+  if (Player[1]->Bit7()) {
+    if ((f7c && arg == 0) || (!f7c && arg == 1)) {
       return 1;
     }
   }
@@ -500,7 +491,10 @@ enum MenuItemType {
   MENUITEM_EXIT
 };
 
+struct Unk672870Vec;
+
 struct CustomiserInternal {
+  void FUN_00672980(Unk672870Vec *pos, f32 value, i32 count);
   static char *__stdcall MenuGetItemName(MenuItemType type);
   i32 FindSetFromName(char *name);
 };
@@ -546,6 +540,7 @@ char *__stdcall CustomiserInternal::MenuGetItemName(MenuItemType type) {
 
 extern char g_flag_00aca818;
 extern char g_flag_00aca819;
+extern u8 g_unk00aca818[];
 
 struct Unk672870Vec {
   f32 x, y, z, w;
@@ -598,7 +593,7 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
 extern char *g_unk00936e6c;
 
 // STUB: LEGOBATMAN 0x00672980
-void __stdcall FUN_00672980(Unk672870Vec *pos, f32 value, i32 count) {
+void CustomiserInternal::FUN_00672980(Unk672870Vec *pos, f32 value, i32 count) {
   if (count <= 10) {
     Unk672870Al fwd, right, up;
     FUN_00672870(pos, (Unk672870Vec *)&fwd, (Unk672870Vec *)&right,
@@ -841,30 +836,27 @@ i32 Cls00672e50::Fn(i32 start, i32 cat, i32 step) {
   return start;
 }
 
-// STUB: LEGOBATMAN 0x00672ed0
+// FUNCTION: LEGOBATMAN 0x00672ed0
 i32 Cls00672ed0::Fn(i32 x) {
   Ent00672ed0 *e = FUN_0060ff90(x, 0);
   i32 v = -1;
-  if (e->b3a != 0) {
-    Rec00672ed0 *r = &p4->t2c[e->w0];
-    if (!(r->f12 & 0x20) && !(p4->t34[e->w4].f12 & 1)) {
-      v = r->s6;
-      if (v == -1) {
-        v = r->s4;
-      }
+  if (e->b3a != 0 && !(p4->t2c[e->w0].f12 & 0x20) &&
+      !(p4->t34[e->w4].f12 & 1)) {
+    v = p4->t2c[e->w0].s6;
+    if (v == -1) {
+      v = p4->t2c[e->w0].s4;
     }
   }
   if (v == -1) {
-    Rec00672ed0 *q = &p4->t30[e->w2];
-    v = q->s6;
+    v = p4->t30[e->w2].s6;
     if (v == -1) {
-      v = q->s4;
-      if (v == -1) {
-        return g_unk009631b8;
-      }
+      v = p4->t30[e->w2].s4;
     }
   }
-  return CDataList[v].s16;
+  if (v != -1) {
+    return CDataList[v].s16;
+  }
+  return g_unk009631b8;
 }
 
 #include <stdlib.h>
@@ -1014,31 +1006,30 @@ void Cls00673370::FUN_00673130(i32 a, i32 b) {
     return;
   }
   Slot00673130 *s = (Slot00673130 *)((char *)this + a * 0x60);
-  if (b == 0) {
-    s->timer = g_unk0086ed4c;
-  } else {
+  if (b != 0) {
     s->timer = 0.0f;
     nuvec_s *v = &((Pl00673130 *)Player[idx])->pos;
     NuVec4Set(s->pos, v->x, v->y, v->z, 1.0f);
     NuVec4Copy(s->tgt, s->pos);
-    i32 n = 0;
     i32 g = g_unk00acaea4[a * 3];
     i32 cur = ((Pl00673130 *)Player[idx])->a58 - 0x8000;
-    i32 step = g <= cur ? -0x10000 : 0x10000;
-    i32 d = -cur;
+    i32 step = g > cur ? 0x10000 : -0x10000;
+    i32 n = 0;
     do {
-      i32 nd = d - step;
-      n++;
       i32 nc = cur + step;
-      if (NuFabs((f32)(d + g)) <= NuFabs((f32)(nd + g))) {
+      n++;
+      f32 dn = NuFabs((f32)(g - nc));
+      f32 dc = NuFabs((f32)(g - cur));
+      if (dn >= dc) {
         break;
       }
       cur = nc;
-      d = nd;
     } while (n < 100);
     i32 r = NuRandFloat() > 0.5f ? 0x10000 : -0x10000;
     *(i32 *)((char *)this + (a * 3 + 0xf) * 0x20) = cur + r;
     s->val = cur + r;
+  } else {
+    s->timer = g_unk0086ed4c;
   }
   FUN_00427de0(Player[idx], s->f190, ((Pl00673130 *)Player[idx])->f15b0, 0);
   ((Pl00673130 *)Player[idx])->pos = s->v1a0;
@@ -1093,62 +1084,64 @@ typedef struct numtx_s numtx_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
+struct Item00673420 {
+  char pad0[0x12];
+  u8 bits0 : 6;
+  u8 none : 1;
+  u8 bit7 : 1;
+  char pad13[0x2c - 0x13];
+};
+
+struct Tab00673420 {
+  char pad[0x2c];
+  Item00673420 *tab[11];
+};
+
+Ent00672ed0 *FUN_0060ff90(i32 x, i32 y);
+
+static __inline i32 Unk_None00673420(Tab00673420 *t, i32 type, i32 pl) {
+  return t->tab[type][((u16 *)FUN_0060ff90(pl, 0))[type]].none;
+}
+
 struct Cls00673420 {
   char pad0[4];
-  struct {
-    char pad[0x2c];
-    char *tab[11];
-  } *p4;
+  Tab00673420 *p4;
   char *MenuGetItemName(i32 type);
   void MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl);
 };
 
-// STUB: LEGOBATMAN 0x00673420
+// FUNCTION: LEGOBATMAN 0x00673420
 void Cls00673420::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl) {
   __declspec(align(16)) f32 cam[16];
-  f32 col[4];
   __declspec(align(16)) f32 m1[16];
-  __declspec(align(16)) f32 m2[16];
   __declspec(align(16)) f32 m3[16];
   nuhspecial_s h;
   char name[32];
   NuMtxCopyInline(cam, (f32 *)(GameCam + 0xb8));
-  col[0] = g_unk00968670[0];
-  col[1] = g_unk00968670[1];
-  col[2] = g_unk00968670[2];
-  col[3] = 1.0f;
-  char *fmt;
+  NuMtxSetTransInline(cam, g_unk00968670);
+  i32 none = 0;
   if (type < 11) {
-    char *p4 = (char *)this->p4;
-    u16 *e = (u16 *)FUN_0060ff90(pl, 0);
-    if (((*(u8 *)(e[type] * 0x2c + 0x12 + *(i32 *)(p4 + 0x2c + type * 4)) >>
-          6) &
-         1) != 0) {
-      if (type != 7) {
-        NuSPrintf(name, "%s_None", g_unk00968568[type]);
-        goto found;
-      }
-      fmt = "MenuIcon_NoCape";
-      goto print;
-    }
+    none = Unk_None00673420(p4, type, pl);
   }
-  fmt = g_unk00968568[type];
-print:
-  NuSPrintf(name, fmt);
-found:
+  if (none) {
+    if (type == 7) {
+      NuSPrintf(name, "MenuIcon_NoCape");
+    } else {
+      NuSPrintf(name, "%s_None", g_unk00968568[type]);
+    }
+  } else {
+    NuSPrintf(name, g_unk00968568[type]);
+  }
   if (NuSpecialFind(*(nugscn_s **)(WORLD + 0x52ec), &h, name, 1) != 0) {
     MtxCopy_00671d10(m1, g_unk00969630);
     m1[0] = scale;
     m1[5] = scale;
     m1[10] = scale;
     m1[15] = 1.0f;
-    MtxMul_00671e10(m3, cam, m1);
-    MtxCopy_00671d10(m2, g_unk00969630);
-    m2[12] = pos->x;
-    m2[13] = pos->y;
-    m2[14] = pos->z;
-    m2[15] = 1.0f;
-    NuSpecialDrawAtAlpha(&h, (numtx_s *)m2, 1.0f);
+    MtxMul_00671e10(m3, m1, cam);
+    MtxCopy_00671d10(m1, m3);
+    NuMtxSetTransInline(m1, (f32 *)pos);
+    NuSpecialDrawAtAlpha(&h, (numtx_s *)m1, 1.0f);
     return;
   }
   AddGameMessage(MenuGetItemName(type), pos, 0.15f, 0, 0.0f, 255, 255, 255,
@@ -1309,61 +1302,45 @@ void Cls00673be0::Fn(i32 a) {
     return;
   }
   ((Cls00672540 *)this)->Fn(a);
-  i32 n = 0;
-  for (i32 k = 0; k < 16; k++) {
-    n += f80[k];
-  }
-  f32 p0[3];
-  p0[0] = ((f32 *)&g_unk00acae30[a])[0];
-  p0[1] = ((f32 *)&g_unk00acae30[a])[1];
-  p0[2] = ((f32 *)&g_unk00acae30[a])[2];
-  f32 camx = *(f32 *)(GameCam + 0x11c);
-  f32 camz = *(f32 *)(GameCam + 0x124);
-  f32 ang =
-      (f32)(NuAtan2(camx - p0[0], camz - p0[2]) * 180.0 / 3.1415927410125732);
+  i32 n = ((Unk6723b0View *)this)->Sum();
+  Unk672870Al p0;
+  Unk672870Al pos;
+  f32 *src = (f32 *)&g_unk00acae30[a];
+  p0.x = src[0];
+  p0.y = src[1];
+  p0.z = src[2];
+  pos.x = *(f32 *)(GameCam + 0x11c);
+  pos.z = *(f32 *)(GameCam + 0x124);
+  Unk672870Al dir;
+  dir.x = pos.x - p0.x;
+  dir.z = pos.z - p0.z;
+  f32 ang = (f32)(NuAtan2(dir.x, dir.z) * 180.0 / 3.1415927410125732);
   f32 base = (f32)(ang + f64[a] * 360.0 / n);
-  if (n <= 0) {
-    return;
-  }
-  i32 a1 = (i32)(base * 182.04444885253906);
-  i32 a2 = (i32)(ang * -182.04444885253906);
-  f32 y = (f32)(p0[1] + 0.2f);
-  i32 acc = 0;
   for (i32 j = 0; j < n; j++) {
-    i32 ang1 = a1 - acc / n;
-    f32 pos[3];
-    pos[0] = p0[0] + (f32)(NuSinApprox(ang1) * 0.225f);
-    pos[2] = p0[2] + (f32)(NuSinApprox(ang1 + 0x4000) * 0.225f);
-    pos[1] = y;
-    i32 idx = 0;
-    i32 seen = 0;
-    for (; idx < 16; idx++) {
-      if (f80[idx] != 0) {
-        if (seen == j) {
-          break;
-        }
-        seen++;
-      }
-    }
-    i32 d = -(a2 + ang1) & 0xffff;
+    i32 ang1 = (i32)(base * 182.04444885253906) - j * 0x10000 / n;
+    pos.x = NuSinApprox(ang1) * 0.225f;
+    pos.z = NuSinApprox(ang1 + 0x4000) * 0.225f;
+    pos.x = p0.x + pos.x;
+    pos.y = p0.y + 0.2f;
+    pos.z = p0.z + pos.z;
+    i32 idx = ((Unk6723b0View *)this)->FindNth(j);
+    i32 d = -((i32)(ang * -182.04444885253906) + ang1) & 0xffff;
     if (d >= 0x8000) {
       d -= 0x10000;
     }
-    f32 t = (f32)(d * 1.52587890625e-05 * 8.0 + 0.5);
-    if (t < 0.0f) {
-      t = 0.0f;
-    } else if (t > 1.0f) {
-      t = 1.0f;
-    }
-    f32 w = NuFabs(NuSinApprox(0x4000 - (i32)(t * -32768.0)));
-    f32 s = (f32)((1.0f - w) * 0.7f + 0.8f);
-    ((Cls00673420 *)this)
-        ->MenuDrawItem((nuvec_s *)pos, (f32)(s * 0.16f), idx, a);
+    f32 t = d * (1.0f / 65536.0f);
+    t = t * 8.0f;
+    t = t + 0.5f;
+    t = !(t > 0.0f) ? 0.0f : t < 1.0f ? t : 1.0f;
+    f32 w = NuFabs(NuSinApprox(0x4000 - (i32)(t * -32768.0f)));
+    f32 s = 1.0f - w;
+    s = s * 0.7f + 0.8f;
+    ((Cls00673420 *)this)->MenuDrawItem((nuvec_s *)&pos, s * 0.16f, idx, a);
     if (((Unk672520View *)this)->Get(a) == idx &&
         Customiser_GetSlotState_00610300(a) == 0) {
-      FUN_00672980((Unk672870Vec *)pos, (f32)(s * 0.034f), idx);
+      ((CustomiserInternal *)this)
+          ->FUN_00672980((Unk672870Vec *)&pos, s * 0.034f, idx);
     }
-    acc += 0x10000;
   }
 }
 
@@ -1548,14 +1525,15 @@ void Cls00674230::Fn(i32 i, i32 d) {
     }
     char *p = (char *)FUN_0060ff90(i, 0) + f2c[i] + 0x18;
     char ch = *p;
-    i32 k;
-    for (k = 0; k < 0x26; k++) {
-      if (g_unk0086ed24[k] == ch) {
+    i32 j;
+    for (j = 0; j < 0x26; j++) {
+      if (g_unk0086ed24[j] == ch) {
         break;
       }
     }
-    if (k >= 0x26) {
-      k = 0;
+    i32 k = 0;
+    if (j < 0x26) {
+      k = j;
     }
     k += d;
     if (k < 0) {
@@ -1587,6 +1565,13 @@ struct Cls00674420 {
   void Fn();
 };
 
+static __inline i32 Unk_Slot00674420(i32 k, i32 solo) {
+  if ((!g_unk00aca818[0] || !g_unk00aca818[1]) && solo != 0) {
+    return (k + 1) % 2;
+  }
+  return k;
+}
+
 // STUB: LEGOBATMAN 0x00674420
 void Cls00674420::Fn() {
   u32 held = g_unk0095f72c;
@@ -1598,19 +1583,15 @@ void Cls00674420::Fn() {
   g_unk00ad29f4[2] = 0.0f;
   g_unk00ad29f4[1] = 0.0f;
   g_unk00ad29f4[0] = 0.0f;
-  i32 k = 0;
-  u32 *p = (u32 *)&g_unk00a96388[2];
-  do {
+  for (i32 k = 0; k != 2; k++) {
+    u32 *p = (u32 *)&g_unk00a96388[2] + k * 0x18;
     u32 b = p[-1] | p[1];
     u32 a = p[2] | p[0];
-    i32 sl = k;
-    if ((!g_flag_00aca818 || !g_flag_00aca819) && f7c != 0) {
-      sl = (k + 1) % 2;
-    }
+    i32 sl = Unk_Slot00674420(k, f7c);
     if (Customiser_GetSlotState_00610300(sl) == 0) {
       f74[sl] = 0.0f;
     }
-    if ((&g_flag_00aca818)[k] != 0) {
+    if (g_unk00aca818[k] != 0) {
       if ((a & g_unk0095f740) != 0 || (b & g_unk0095f740) != 0) {
         ((Cls00674230 *)this)->Fn(sl, 1);
       } else if ((a & g_unk0095f744) != 0 || (b & g_unk0095f744) != 0) {
@@ -1633,9 +1614,7 @@ void Cls00674420::Fn() {
         GameAudio_PlaySfx(0x44, (nuvec_s *)&g_unk00acae30[sl], 0, 0);
       }
     }
-    k++;
-    p += 0x18;
-  } while ((i32)p < 0xa96450);
+  }
 }
 
 struct Pl00674610 {

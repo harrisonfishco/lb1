@@ -194,20 +194,20 @@ u32 ovcb_read(void *ptr, u32 size, u32 nmemb, void *datasource) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0053ae70
-// SEEK_END: orig adds size + pos then offset; ours adds offset first
+// FUNCTION: LEGOBATMAN 0x0053ae70
 i32 ovcb_seek(void *datasource, __int64 offset, i32 whence) {
+  long long offset_local = offset;
   OggReader *reader = (OggReader *)datasource;
   if (reader->mem != 0) {
     if (whence == 0)
       return reader->mem_pos = (u32)offset;
     if (whence == 1) {
-      u32 pos = reader->mem_pos + (u32)offset;
+      u32 pos = reader->mem_pos + (u32)offset_local;
       reader->mem_pos = pos;
       return pos;
     }
     if (whence == 2) {
-      u32 pos = reader->mem->size + reader->mem_pos + (u32)offset;
+      u32 pos = reader->mem->size + reader->mem_pos + (u32)offset_local;
       reader->mem_pos = pos;
       return pos;
     }

@@ -34,7 +34,8 @@ void Unk_InlineUser_0050bda0(f32 *v, f32 a, i32 i) {
 // Keeps the NuASin copy above alive.
 i32 Unk_InlineUser_NuASin_0050be00(f32 a) { return NuASin(a); }
 
-extern i32 g_unk009cf408;
+// GLOBAL: LEGOBATMAN 0x009cf408
+static i32 g_unk009cf408 = 0;
 
 extern char g_unk009cf404;
 // FUNCTION: LEGOBATMAN 0x0050c0f0
@@ -276,50 +277,50 @@ struct Unk0050db90Obj;
 struct Unk0050db90Tgt;
 extern Unk0050db90Obj *g_unk009c9fd0;
 extern Unk0050db90Tgt *g_unk009ca264;
-extern Unk0050d450Area *g_unk009ca160;
-extern Unk0050d450Area *g_unk009ca164;
-extern Unk0050d450Area *g_unk009ca168;
+// The three hover-hack areas, 0x9ca160..0x9ca168.
+extern Unk0050d450Area *g_unk009ca160[3];
 extern void *gizaimessagesys;
 Unk0050db90Obj *GetNamedGameObject(void *sys, char *name);
 Unk0050db90Tgt *CheckGizAIMessage(void *sys, const char *name, void *msg);
 Unk0050d450Area *AISysFindArea(void *sys, char *name);
 
-// STUB: LEGOBATMAN 0x0050d450
+// FUNCTION: LEGOBATMAN 0x0050d450
 void SlumsD_Update(WORLDINFO_s *world_) {
-  Unk0050d450World *world = (Unk0050d450World *)world_;
+  // By reference: the original never reuses the parameter's stack slot.
+  Unk0050d450World *&world = (Unk0050d450World *&)world_;
   if (g_unk009c9fd0 == 0) {
     g_unk009c9fd0 = GetNamedGameObject(world->aiSys, "killermoth_BOSS");
   }
   if (g_unk009ca264 == 0) {
     g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "BossPhase", 0);
   }
-  if (g_unk009ca160 == 0) {
-    g_unk009ca160 = AISysFindArea(world->aiSys, "AREA_HOVERHACK");
+  if (g_unk009ca160[0] == 0) {
+    g_unk009ca160[0] = AISysFindArea(world->aiSys, "AREA_HOVERHACK");
   }
-  if (g_unk009ca164 == 0) {
-    g_unk009ca164 = AISysFindArea(world->aiSys, "AREA_HOVERHACKR");
+  if (g_unk009ca160[1] == 0) {
+    g_unk009ca160[1] = AISysFindArea(world->aiSys, "AREA_HOVERHACKR");
   }
-  if (g_unk009ca168 == 0) {
-    g_unk009ca168 = AISysFindArea(world->aiSys, "AREA_HOVERHACKL");
+  if (g_unk009ca160[2] == 0) {
+    g_unk009ca160[2] = AISysFindArea(world->aiSys, "AREA_HOVERHACKL");
   }
   Unk0050d450Msg *msg = (Unk0050d450Msg *)g_unk009ca264;
   if (msg != 0 && msg->f28 == 2.0f) {
     Unk0050d450Boss *boss = (Unk0050d450Boss *)g_unk009c9fd0;
-    if (boss != 0 && g_unk009ca160 != 0 && g_unk009ca160->f38 != 0 &&
-        g_unk009ca164 != 0 && g_unk009ca164->f38 != 0 && g_unk009ca168 != 0 &&
-        g_unk009ca168->f38 != 0) {
+    if (boss != 0 && g_unk009ca160[0] != 0 && g_unk009ca160[0]->f38 != 0 &&
+        g_unk009ca160[1] != 0 && g_unk009ca160[1]->f38 != 0 &&
+        g_unk009ca160[2] != 0 && g_unk009ca160[2]->f38 != 0) {
       __int64 mask = boss->mask;
       g_unk009cf408 = 0;
-      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca160 -
-                             (Unk0050d450Slot *)g_unk009ca160->f38->f244))) {
+      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca160[0] -
+                             (Unk0050d450Slot *)g_unk009ca160[0]->f38->f244))) {
         g_unk009cf408 = 1;
       }
-      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca164 -
-                             (Unk0050d450Slot *)g_unk009ca164->f38->f244))) {
+      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca160[1] -
+                             (Unk0050d450Slot *)g_unk009ca160[1]->f38->f244))) {
         g_unk009cf408 = 1;
       }
-      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca168 -
-                             (Unk0050d450Slot *)g_unk009ca168->f38->f244))) {
+      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca160[2] -
+                             (Unk0050d450Slot *)g_unk009ca160[2]->f38->f244))) {
         g_unk009cf408 = 1;
       }
     }

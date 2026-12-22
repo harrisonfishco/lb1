@@ -168,11 +168,11 @@ void LightFlickerOverlay::Update(f32 dt) {
     f340 = v;
     f34c = 0.0f;
     v = v / f344;
-    if (v >= 1.0f) {
+    if (!(v < 1.0f)) {
       v = 1.0f;
       f340 = 0.0f;
       f344 = 0.0f;
-    } else if (v <= 0.0f) {
+    } else if (!(v > 0.0f)) {
       v = 0.0f;
     }
     v = (1.0f - NuFabs(NuSinApprox(0x4000 - (i32)(v * -32768.0)))) * f348;
@@ -188,12 +188,10 @@ void LightFlickerOverlay::Update(f32 dt) {
       __declspec(align(16)) Unk512150Vec pos = g_945a70;
       GetUnk716ae0(&pos);
       i32 r = NuRandInt();
-      f32 s1 = NuSinApprox(r);
-      f32 s2 = NuSinApprox(r + 0x4000);
-      f32 k = (f64)0.2f / f348;
-      pos.x += s1 * k;
-      pos.y += 0.0 * k;
-      pos.z += s2 * k;
+      Unk512150Vec d;
+      NuVec4Set(&d.x, NuSinApprox(r), 0.0f, NuSinApprox(r + 0x4000), 1.0f);
+      NuVecScaleInline(&d.x, &d.x, (f64)0.2f / f348);
+      NuVecAddInline(&pos.x, &pos.x, &d.x);
       GameAudio_PlaySfx(0x83, &pos, 0, 0);
     }
   }

@@ -384,88 +384,89 @@ struct Unk65f200V {
   f32 x, y, z;
 };
 
-// STUB: LEGOBATMAN 0x0065f200
+// FUNCTION: LEGOBATMAN 0x0065f200
 // Nearest point on a polyline path: returns the squared distance, writes the
 // closest point, the two bracketing node indices and the path fractions.
 f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *outA, i32 *outB,
                  f32 *frac, f32 *frac2, f32 *total) {
   short *path = (short *)surf;
+  if (path == 0)
+    return 1000000000.0f;
+  Unk65f200V closest;
+  Unk65f200V prev, cur, c;
+  Unk65f200V segA0, segA1;
+  f32 bestSeg;
+  f32 bestAcc;
+  i32 index = -1;
+  closest.z = closest.y = closest.x = 1000000000.0f;
+  char *data = *(char **)(path + 4);
+  prev = *(Unk65f200V *)data;
+  f32 seg = 0.0f;
+  f32 acc = 0.0f;
   f32 best = 1000000000.0f;
-  if (path != 0) {
-    Unk65f200V closest;
-    Unk65f200V prev, cur, c;
-    Unk65f200V segA0, segA1, segB0, segB1;
-    f32 seg = 0.0f;
-    f32 bestSeg;
-    f32 bestAcc;
-    f32 acc = 0.0f;
-    i32 i = 1;
-    i32 index = -1;
-    char *data = *(char **)(path + 4);
-    closest.x = closest.y = closest.z = 1000000000.0f;
-    prev = *(Unk65f200V *)data;
-    if (1 < *path) {
-      do {
-        data += path[1];
-        cur = *(Unk65f200V *)data;
-        f32 d = NuLineSegToPointDistSqrEx((nuvec_s *)&prev, (nuvec_s *)&cur,
-                                          pos, (nuvec_s *)&c);
-        if (frac2 != 0 || frac != 0 || total != 0) {
-          seg = NuVecDist((nuvec_s *)&prev, (nuvec_s *)&cur, 0);
-        }
-        if (d < best) {
-          closest = c;
-          bestSeg = seg;
-          bestAcc = acc;
-          index = i - 1;
-          segA0 = prev;
-          segA1 = cur;
-          best = d;
-        }
-        acc += seg;
-        prev = cur;
-        i++;
-      } while (i < *path);
-    }
-    if (out != 0) {
-      *(Unk65f200V *)out = closest;
-    }
-    if (total != 0) {
-      *total = acc;
-    }
-    if (index != -1) {
-      f32 d;
-      f32 d0 = NuVecDistSqr((nuvec_s *)&closest, (nuvec_s *)&segA0, 0);
-      f32 d1 = NuVecDistSqr((nuvec_s *)&closest, (nuvec_s *)&segA1, 0);
-      if (d1 <= d0) {
-        if (outA != 0) {
-          *outA = index + 1;
-        }
-        if (outB != 0) {
-          *outB = index;
-        }
-        if (frac2 == 0 && frac == 0) {
-          return best;
-        }
-        d = bestSeg - NuVecDist((nuvec_s *)&segA1, (nuvec_s *)&closest, 0);
-      } else {
-        if (outA != 0) {
-          *outA = index;
-        }
-        if (outB != 0) {
-          *outB = index + 1;
-        }
-        if (frac2 == 0 && frac == 0) {
-          return best;
-        }
-        d = NuVecDist((nuvec_s *)&segA0, (nuvec_s *)&closest, 0);
+  i32 i = 1;
+  if (1 < *path) {
+    do {
+      data += path[1];
+      cur = *(Unk65f200V *)data;
+      f32 d = NuLineSegToPointDistSqrEx((nuvec_s *)&prev, (nuvec_s *)&cur, pos,
+                                        (nuvec_s *)&c);
+      if (frac2 != 0 || frac != 0 || total != 0) {
+        seg = NuVecDist((nuvec_s *)&prev, (nuvec_s *)&cur, 0);
       }
-      if (frac != 0) {
-        *frac = d / bestSeg;
+      if (d < best) {
+        best = d;
+        closest = c;
+        bestSeg = seg;
+        bestAcc = acc;
+        index = i - 1;
+        segA0 = prev;
+        segA1 = cur;
       }
-      if (frac2 != 0) {
-        *frac2 = (d + bestAcc) / acc;
-        return best;
+      acc += seg;
+      prev = cur;
+      i++;
+    } while (i < *path);
+  }
+  if (out != 0) {
+    *(Unk65f200V *)out = closest;
+  }
+  if (total != 0) {
+    *total = acc;
+  }
+  if (index != -1) {
+    if (NuVecDistSqr((nuvec_s *)&closest, (nuvec_s *)&segA0, 0) <
+        NuVecDistSqr((nuvec_s *)&closest, (nuvec_s *)&segA1, 0)) {
+      if (outA != 0) {
+        *outA = index;
+      }
+      if (outB != 0) {
+        *outB = index + 1;
+      }
+      if (frac2 != 0 || frac != 0) {
+        f32 d = NuVecDist((nuvec_s *)&segA0, (nuvec_s *)&closest, 0);
+        if (frac != 0) {
+          *frac = d / bestSeg;
+        }
+        if (frac2 != 0) {
+          *frac2 = (d + bestAcc) / acc;
+        }
+      }
+    } else {
+      if (outA != 0) {
+        *outA = index + 1;
+      }
+      if (outB != 0) {
+        *outB = index;
+      }
+      if (frac2 != 0 || frac != 0) {
+        f32 d = bestSeg - NuVecDist((nuvec_s *)&segA1, (nuvec_s *)&closest, 0);
+        if (frac != 0) {
+          *frac = d / bestSeg;
+        }
+        if (frac2 != 0) {
+          *frac2 = (d + bestAcc) / acc;
+        }
       }
     }
   }

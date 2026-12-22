@@ -1456,15 +1456,15 @@ static void Hook_006fced0(...) {}
 void Unk_HookUser_006fced0(void *p) { Hook_006fced0(p); }
 
 // STUB: LEGOBATMAN 0x00719950
-i32 FUN_00719950(Unk719950Table *tbl, u8 *idx, f32 t, u8 *out) {
+i32 FUN_00719950(Unk719950Table *tbl, u8 *idx, u8 *out, f32 t) {
   i32 changed = 0;
   if (*idx < tbl->count && tbl->times[*idx] <= t) {
     do {
       *out = tbl->values[*idx];
-      *idx += 1;
-      changed = 1;
+      *idx = *idx + 1;
+      changed++;
     } while (*idx < tbl->count && tbl->times[*idx] <= t);
-    return changed;
+    return changed != 0;
   }
   if (*idx != 0 && tbl->times[*idx - 1] > t) {
     do {

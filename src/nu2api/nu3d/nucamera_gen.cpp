@@ -700,41 +700,50 @@ extern "C" f32 NuCameraCalcRootFStop(f32 focal_length, f32 aperture) {
   return NuFsqrt(ratio);
 }
 
-extern double g_unk00851130;
+struct __declspec(align(16)) VuVec {
+  VuVec() {}
+  VuVec(f32 x, f32 y, f32 z) : x(x), y(y), z(z) {}
+  VuVec &operator=(const VuVec &v) {
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    return *this;
+  }
+  VuVec operator+(const VuVec &v) const {
+    return VuVec(x + v.x, y + v.y, z + v.z);
+  }
+  VuVec operator*(f32 s) const { return VuVec(x * s, y * s, z * s); }
+  f32 x, y, z, w;
+};
 
-// STUB: LEGOBATMAN 0x00717030
+// FUNCTION: LEGOBATMAN 0x00717030
 void FUN_00717030(f32 x, f32 y, NUVEC *out_near, NUVEC *out_far,
                   NUCAMERA *cam) {
-  __declspec(align(16)) NUVEC a;
-  NUVEC b, c, d, e;
-  f32 t, s;
+  NUVEC a, b;
   if (cam == 0) {
     cam = (NUCAMERA *)&g_unk029f3d20;
   }
-  i32 ang = (i32)((f32)(cam->fov * g_unk00851018) * 10430.3779296875);
-  s = NuSinApprox(ang);
-  t = s / NuSinApprox(ang + 0x4000);
-  b.x = (t * (f32)(x * g_unk00852290 - 1.0)) / cam->aspect;
-  b.y = (f32)(1.0 - y * g_unk00852290) * t;
-  a.x = b.x * cam->near_clip;
-  a.y = b.y * cam->near_clip;
+  f32 half = cam->fov * 0.5;
+  i32 ang = (i32)(half * 10430.3779296875);
+  f32 s = NuSinApprox(ang);
+  f32 t = s / NuSinApprox(ang + 0x4000);
+  f32 vx = (x * 2.0 - 1.0) * t / cam->aspect;
+  f32 vy = (1.0 - y * 2.0) * t;
+  a.x = vx * cam->near_clip;
+  a.y = vy * cam->near_clip;
   a.z = cam->near_clip;
-  b.x = cam->far_clip * b.x;
-  b.y = b.y * cam->far_clip;
+  b.x = vx * cam->far_clip;
+  b.y = vy * cam->far_clip;
   b.z = cam->far_clip;
-  if (0.0f < cam->unknown_44) {
-    c.x = cam->unknown_44 * (f32)(x - g_unk00851018);
-    c.y = -((f32)(y - g_unk00851018) * cam->unknown_44 * cam->aspect);
+  if (cam->unknown_44 > 0.0f) {
+    VuVec c, d;
+    c.x = cam->unknown_44 * (x - 0.5);
+    c.y = -((y - 0.5) * cam->unknown_44 * cam->aspect);
     c.z = cam->near_clip;
-    s = (f32)(g_unk00851130 * cam->far_clip);
-    d.x = s;
-    d.y = s;
-    d.z = s;
-    e.x = d.x + c.x;
-    e.y = d.y + c.y;
-    e.z = d.z + c.z;
-    a = c;
-    b = e;
+    a = *(NUVEC *)&c;
+    d = VuVec(0.0f, 0.0f, 1.0f) * cam->far_clip;
+    d = d + c;
+    b = *(NUVEC *)&d;
   }
   NuVecMtxTransform(out_near, &a, (NUMTX *)cam);
   NuVecMtxTransform(out_far, &b, (NUMTX *)cam);

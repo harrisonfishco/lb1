@@ -871,7 +871,7 @@ void FUN_005e6150(Unk5e6150Obj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
 MoveGlowPart *FindPartBySpecial(nuhspecial_s *special);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 current, i32 a);
 void AlertSurroundingCreatures(GameObject_s *obj, nuvec_s *pos, i32 a);
-void FUN_005d52f0(i32 id);
+void Unk_005d52f0(i32 id);
 // Out-of-line helpers behind ILT thunks (0x4013ca etc. target 0x443e60, ...).
 MoveGlowPart *FUN_00487670(MoveObj *object, MoveThrowForce *force, f32 speed,
                            f32 gravity, i32 a);
@@ -1034,7 +1034,7 @@ static void ForceThrowCode(MoveObj *object, i32 pressed) {
   object->force_heading =
       FUN_00487520(&object->position, object->gizforce_target);
   if (object->flags_1fc & 0x80) {
-    FUN_005d52f0(Unk00960e5c);
+    Unk_005d52f0(Unk00960e5c);
   }
 }
 
@@ -1385,72 +1385,58 @@ extern i32 g_unk00960ec8;
 // GLOBAL: LEGOBATMAN 0x009c61d4
 extern u32 g_unk009c61d4;
 
-// STUB: LEGOBATMAN 0x004cc1e0
+// FUNCTION: LEGOBATMAN 0x004cc1e0
 void FUN_004cc1e0(GameObject_s *object, i32 flag) {
   GameObject_s *a;
   GameObject_s *b;
-  CABLE_s *cable;
   i16 type;
-  if ((object->b9db != -1 && object->b9db != 'K') || object->cable157c != 0 ||
-      (object->b24c != -1 && (object->b1fc & 0x80) == 0)) {
-    ForceGlowCode((MoveObj *)object, 0xc6);
-    return;
-  }
-  nuvec_s *pos = &object->v80;
-  a = FUN_00418550(object, pos, g_unk00936040 * 0.9f);
-  b = (GameObject_s *)Unk_00418870((char *)object, (i32)pos,
-                                   g_unk00936040 * 0.9f);
-  if (a == 0 && b == 0) {
-    ForceGlowCode((MoveObj *)object, 0xc6);
-    return;
-  }
-  object->flags1310 |= 0x40;
-  if (flag == 0 || (WORLD->current_level == g_unk009ca8c0 &&
-                    object->type15b0 == g_unk00936458)) {
-    if (a != 0) {
-      if ((a->p54->p24->flags144 & 8) != 0) {
-        g_unk009c61d4 = g_unk009c61d4 & ~4u | 8;
+  if ((object->b9db == -1 || object->b9db == 'K') && object->cable157c == 0 &&
+      (object->b24c == -1 || (object->b1fc & 0x80) != 0)) {
+    nuvec_s *pos = &object->v80;
+    a = FUN_00418550(object, pos, g_unk00936040 * 0.9f);
+    b = (GameObject_s *)Unk_00418870((char *)object, (i32)pos,
+                                     g_unk00936040 * 0.9f);
+    if (a != 0 || b != 0) {
+      object->flags1310 |= 0x40;
+      if (flag == 0 || (WORLD->current_level == g_unk009ca8c0 &&
+                        object->type15b0 == g_unk00936458)) {
+        if (a != 0) {
+          if ((a->p54->p24->flags144 & 8) != 0) {
+            g_unk009c61d4 = g_unk009c61d4 & ~4u | 8;
+          } else {
+            g_unk009c61d4 = g_unk009c61d4 & ~8u | 4;
+          }
+          *(u8 *)((char *)object + 0xb83) = 6;
+          *(GameObject_s **)((char *)object + 0xb68) = a;
+        }
+        if (b != 0) {
+          *(GameObject_s **)((char *)object + 0xb68) = b;
+          *(u8 *)((char *)object + 0xb83) = 7;
+        }
       } else {
-        g_unk009c61d4 = g_unk009c61d4 & ~8u | 4;
+        if (g_unk00936e34 != 0) {
+          if (b != 0) {
+            object->cable157c = CreateCable2(object, b, 1, 4);
+          } else if (a != 0) {
+            object->cable157c = CreateCable(object, a, 1, 4);
+          }
+        } else {
+          object->cable157c = CreateCable(object, a, 1, 0);
+        }
+        type = object->type15b0;
+        if (type == g_unk00936448 || type == g_unk00936444) {
+          if ((a->p54->p24->flags144 & 8) != 0) {
+            Unk_005d52f0(g_unk00960ebc);
+          } else {
+            Unk_005d52f0(g_unk00960ec0);
+          }
+        } else if (type == g_unk00936470) {
+          Unk_005d52f0(g_unk00960ec8);
+        } else if (type == g_unk009364cc || type == g_unk00936504) {
+          Unk_005d52f0(g_unk00960ec4);
+        }
       }
-      *(u8 *)((char *)object + 0xb83) = 6;
-      *(GameObject_s **)((char *)object + 0xb68) = a;
     }
-    if (b != 0) {
-      *(GameObject_s **)((char *)object + 0xb68) = b;
-      *(u8 *)((char *)object + 0xb83) = 7;
-    }
-    ForceGlowCode((MoveObj *)object, 0xc6);
-    return;
-  }
-  if (g_unk00936e34 != 0) {
-    if (b != 0) {
-      object->cable157c = CreateCable2(object, b, 1, 4);
-    } else if (a != 0) {
-      object->cable157c = CreateCable(object, a, 1, 4);
-    }
-  } else {
-    object->cable157c = CreateCable(object, a, 1, 0);
-  }
-  type = object->type15b0;
-  if (type == g_unk00936448 || type == g_unk00936444) {
-    if ((a->p54->p24->flags144 & 8) != 0) {
-      FUN_005d52f0(g_unk00960ebc);
-    } else {
-      FUN_005d52f0(g_unk00960ec0);
-    }
-    ForceGlowCode((MoveObj *)object, 0xc6);
-    return;
-  }
-  if (type == g_unk00936470) {
-    FUN_005d52f0(g_unk00960ec8);
-    ForceGlowCode((MoveObj *)object, 0xc6);
-    return;
-  }
-  if (type == g_unk009364cc || type == g_unk00936504) {
-    FUN_005d52f0(g_unk00960ec4);
-    ForceGlowCode((MoveObj *)object, 0xc6);
-    return;
   }
   ForceGlowCode((MoveObj *)object, 0xc6);
 }
@@ -1956,60 +1942,56 @@ static void Unk_004cab90(MvAnim004cab90 *o) {
   if (GetAnimBlendMode() == 1) {
     return;
   }
-  i16 none = -1;
   i16 b = o->s1302;
-  if (b == none && o->req42 != o->cur40) {
-    i16 req = o->req42;
-    i16 cur = o->cur40;
-    u32 rf = APIActionInfo[req].flags;
-    if (((rf & 7) != 0 || req == 1 || req == 0x19) &&
-        (APIActionInfo[cur].flags & 7) != 0 && (rf & 4) == 0) {
+  if (b == -1 && o->req42 != o->cur40) {
+    u32 rf = APIActionInfo[o->req42].flags;
+    if (((rf & 7) != 0 || o->req42 == 1 || o->req42 == 0x19) &&
+        (APIActionInfo[o->cur40].flags & 7) != 0 && (rf & 4) == 0) {
       i16 pend = o->s1300;
-      if (pend != none) {
+      if (pend != -1) {
         f32 t = o->f1218 - FRAMETIME;
         o->f1218 = t;
-        if (t > 0.0f) {
-          o->req42 = pend;
+        if (t <= 0.0f) {
+          o->s1300 = -1;
         } else {
-          o->s1300 = none;
+          o->req42 = pend;
         }
       } else {
         o->f1218 = 0.1f;
         if (o->b39 == 0) {
-          if (cur == 3 && (req == 0 || req == 4 || req == 1)) {
-            o->req42 = cur;
-            o->s1300 = cur;
-          } else if (cur == 0x17 &&
-                     (req == 0x40 || req == 0x3f || req == 0x19)) {
-            o->req42 = cur;
-            o->s1300 = cur;
+          if ((o->cur40 == 3 &&
+               (o->req42 == 0 || o->req42 == 4 || o->req42 == 1)) ||
+              (o->cur40 == 0x17 &&
+               (o->req42 == 0x40 || o->req42 == 0x3f || o->req42 == 0x19))) {
+            o->req42 = o->cur40;
+            o->s1300 = o->cur40;
           }
         }
       }
     } else {
       o->f1218 = 0.1f;
-      o->s1300 = none;
+      o->s1300 = -1;
     }
   } else {
     o->f1218 = 0.1f;
-    o->s1300 = none;
+    o->s1300 = -1;
   }
-  if (o->s1300 == none && o->req42 != o->cur40) {
-    i16 req = o->req42;
+  if (o->s1300 == -1 && o->req42 != o->cur40) {
     i16 cur = o->cur40;
-    u32 rf = APIActionInfo[req].flags;
+    u32 rf = APIActionInfo[o->req42].flags;
     if ((rf & 7) != 0 && (cur == 1 || cur == 0x19) && (rf & 4) == 0) {
-      if (b != none) {
+      if (b != -1) {
         f32 t = o->f121c - FRAMETIME;
         o->f121c = t;
-        if (t > 0.0f) {
-          o->req42 = b;
-        } else {
+        if (t <= 0.0f) {
           o->f121c = -1.0f;
+        } else {
+          o->req42 = b;
         }
       } else {
         o->f1218 = 0.1f;
-        if (o->b39 == 0 && (cur == 1 || cur == 0x19) && (rf & 3) != 0) {
+        if (o->b39 == 0 && (cur == 1 || cur == 0x19) &&
+            (APIActionInfo[o->req42].flags & 3) != 0) {
           o->req42 = cur;
           o->s1302 = cur;
         }
@@ -2017,7 +1999,7 @@ static void Unk_004cab90(MvAnim004cab90 *o) {
       return;
     }
   }
-  o->s1302 = none;
+  o->s1302 = -1;
   o->f121c = 0.1f;
 }
 
@@ -2617,74 +2599,61 @@ extern i32 g_unk009c6000;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 g_unk00a95fe0;
 
-// STUB: LEGOBATMAN 0x004ccc30
+// FUNCTION: LEGOBATMAN 0x004ccc30
 static void FUN_004ccc30(char *o) {
   i32 a = 0;
   i32 b = 0;
-  u32 flags;
-  nuvec_s d;
   if (*(i32 *)(*(char **)(*(char **)(o + 0x50) + 0xc) + 0x684) != 0 &&
-      *(char *)(o + 0x24c) == -1 &&
-      ((flags = *(u32 *)(o + 0x1f8)) & 0x10000) == 0) {
-    if (*(i16 *)(o + 0x15b0) == g_unk00936400 ||
-        *(char *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x22b) == '\n') {
+      *(char *)(o + 0x24c) == -1 && (*(u32 *)(o + 0x1f8) & 0x10000) == 0) {
+    if (*(i16 *)(o + 0x15b0) == g_unk00936400)
       a = 1;
-    }
-    char *world = (char *)WORLD;
-    if (*(char **)(world + 0x130) == 0 ||
-        (*(u32 *)(*(char **)(world + 0x130) + 0x7c) & 0x8000) == 0) {
-      if ((flags & 1) != 0) {
+    else if (*(char *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x22b) == '\n')
+      a = 1;
+    if (WORLD->area != 0 &&
+        (*(u32 *)((char *)WORLD->area + 0x7c) & 0x8000) != 0) {
+      if ((*(u32 *)(o + 0x1f8) & 5) == 0)
         a = 0;
-        goto after;
-      }
-    } else if ((flags & 5) == 0) {
+    } else if (*(u32 *)(o + 0x1f8) & 1) {
       a = 0;
-      goto after;
     }
-    if (a && g_unk009c6000 != 0 &&
-        *(char *)(*(char **)(world + 0x2ad8) + *(i16 *)(o + 0x15b6)) != 0) {
+    if (a && g_unk009c6000 != 0 && WORLD->p2ad8[*(i16 *)(o + 0x15b6)] != 0) {
+      nuvec_s d;
       d.x = g_unk009c5fd4 - *(f32 *)(o + 0x80);
       if (d.x < *(f32 *)(o + 0x234)) {
         d.z = g_unk009c5fdc - *(f32 *)(o + 0x88);
         if (d.z < *(f32 *)(o + 0x234)) {
           d.y = g_unk009c5fd8 - *(f32 *)(o + 0x84);
-          if (d.y < *(f32 *)(o + 0x238) && *(f32 *)(o + 0x23c) < d.y &&
-              d.z * d.z + d.x * d.x <
-                  *(f32 *)(o + 0x234) * *(f32 *)(o + 0x234)) {
-            b = 1;
+          if (d.y < *(f32 *)(o + 0x238) && d.y > *(f32 *)(o + 0x23c)) {
+            f32 dist = d.x * d.x + d.z * d.z;
+            if (dist < *(f32 *)(o + 0x234) * *(f32 *)(o + 0x234))
+              b = 1;
           }
         }
       }
     }
   }
-after:
-  if (*(char *)(o + 0x9db) != 'y') {
-    if (a && FUN_005cfd10(o) != 0) {
-      i32 idx = *(char *)(o + 0x9db) * 0x10;
-      if ((*(u32 *)((char *)CInfo + idx + 8) & 0x8000) == 0 &&
-          (*(u32 *)((char *)CInfo + idx + 0xc) & 0x400) == 0 && b) {
-        *(i16 *)(o + 0x9d0) = 0x1a1;
-        *(char *)(o + 0x9db) = 0x79;
-        f32 r = (f32)(((f64)NuRandFloat() * g_unk00851018 + g_unk00851088) *
-                      g_unk00942e94);
-        *(f32 *)(o + 0x998) = r;
-        *(f32 *)(o + 0x98c) = r;
+  if (*(char *)(o + 0x9db) == 'y') {
+    if (a) {
+      if (b) {
+        *(f32 *)(o + 0x98c) = *(f32 *)(o + 0x998);
+        return;
       }
+      *(f32 *)(o + 0x98c) -= g_unk00a95fe0;
+      if (!(*(f32 *)(o + 0x98c) < 0.0f))
+        return;
     }
-    return;
+    *(char *)(o + 0x9db) = -1;
+  } else if (a && FUN_005cfd10(o) != 0) {
+    if ((CInfo[*(char *)(o + 0x9db)].flags & 0x8000) == 0 &&
+        (CInfo[*(char *)(o + 0x9db)].flags & 0x40000000000ULL) == 0 && b) {
+      *(i16 *)(o + 0x9d0) = 0x1a1;
+      *(char *)(o + 0x9db) = 0x79;
+      f32 r = (f32)(((f64)NuRandFloat() * g_unk00851018 + g_unk00851088) *
+                    g_unk00942e94);
+      *(f32 *)(o + 0x998) = r;
+      *(f32 *)(o + 0x98c) = r;
+    }
   }
-  if (a) {
-    if (b) {
-      *(i32 *)(o + 0x98c) = *(i32 *)(o + 0x998);
-      return;
-    }
-    f32 t = *(f32 *)(o + 0x98c) - g_unk00a95fe0;
-    *(f32 *)(o + 0x98c) = t;
-    if (0.0f <= t) {
-      return;
-    }
-  }
-  *(char *)(o + 0x9db) = -1;
 }
 
 void KeepWeaponOut(GameObject_s *object);

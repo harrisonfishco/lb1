@@ -400,7 +400,7 @@ extern Unk432480World *g_unk00960894;
 // GLOBAL: LEGOBATMAN 0x00ab0894
 extern i32 FreePlay;
 
-// STUB: LEGOBATMAN 0x00432480
+// FUNCTION: LEGOBATMAN 0x00432480
 void InitPartyCharacterScript(Unk432480Obj *obj, i32 flag) {
   char buf[32];
   u32 f;
@@ -416,16 +416,20 @@ void InitPartyCharacterScript(Unk432480Obj *obj, i32 flag) {
   if (FreePlay != 0) {
     if (AIScriptFind(g_unk00960894->aiSys, "Freeplay", 0, 1, 0) != 0) {
       sprintf(buf, "Freeplay");
-    } else if (AIScriptFind(g_unk00960894->aiSys, "party", 0, 1, 0) != 0) {
-      sprintf(buf, "party");
     } else {
-      sprintf(buf, "GeneralParty");
+      if (AIScriptFind(g_unk00960894->aiSys, "party", 0, 1, 0) != 0)
+        sprintf(buf, "party");
+      else
+        sprintf(buf, "GeneralParty");
     }
   } else if (Mission_Active(0) != 0) {
     if (AIScriptFind(g_unk00960894->aiSys, "Mission", 0, 1, 0) != 0) {
       sprintf(buf, "Mission");
     } else {
-      goto party;
+      if (AIScriptFind(g_unk00960894->aiSys, "party", 0, 1, 0) != 0)
+        sprintf(buf, "party");
+      else
+        sprintf(buf, "GeneralParty");
     }
   } else {
     if (AIScriptFind(g_unk00960894->aiSys, obj->chr->scriptName, 0, 1, 0) !=
@@ -435,12 +439,11 @@ void InitPartyCharacterScript(Unk432480Obj *obj, i32 flag) {
       f = obj->chr->flags4;
       if ((f & 8) != 0)
         sprintf(buf, "Jedi");
-      else if ((i8)f < 0)
+      else if ((f & 0x80) != 0)
         sprintf(buf, "Blaster");
       else
         sprintf(buf, "NoWeapon");
       if (AIScriptFind(g_unk00960894->aiSys, buf, 0, 1, 0) == 0) {
-      party:
         if (AIScriptFind(g_unk00960894->aiSys, "party", 0, 1, 0) != 0)
           sprintf(buf, "party");
         else
@@ -451,9 +454,12 @@ void InitPartyCharacterScript(Unk432480Obj *obj, i32 flag) {
 init:
   obj->f290 = 0;
   obj->f2f4 = 0;
-  AIScriptProcessorInit(g_unk00960894->aiSys, &obj->f290, &obj->f290, 0, buf,
-                        (obj->f1fc & 0x1000) == 0 ? (void *)"InActive" : 0, 1,
-                        0, 0);
+  if (obj->f1fc & 0x1000)
+    AIScriptProcessorInit(g_unk00960894->aiSys, &obj->f290, &obj->f290, 0, buf,
+                          0, 1, 0, 0);
+  else
+    AIScriptProcessorInit(g_unk00960894->aiSys, &obj->f290, &obj->f290, 0, buf,
+                          (void *)"InActive", 1, 0, 0);
 }
 
 extern i32 VehicleArea;
@@ -1025,7 +1031,9 @@ struct CheatDef00434630 {
 };
 struct Cheat00434630 {
   CheatDef00434630 *def;
-  char pad4[0x1c - 4];
+  char pad4[0xf - 4];
+  i8 area; // -1: none
+  char pad10[0x1c - 0x10];
 };
 // Points per kind: 0 super story, 1 area, 2 character, 3 mission, 4 cheat,
 // 5 hint, 6 gold brick.
@@ -1266,31 +1274,29 @@ void FUN_004eced0(i32 n);
 
 void FUN_004ecea0(i32 n);
 
-// STUB: LEGOBATMAN 0x00434da0
+// FUNCTION: LEGOBATMAN 0x00434da0
 void FUN_00434da0() {
   i32 n = 0;
   for (i32 i = 0; i < CheatSystem->count; i++) {
-    char *c = *(char **)((char *)CheatSystem->entries + i * 0x1c);
-    if (c && !((*(u64 *)(c + 8)) & 0x1000000)) {
+    CheatDef00434630 *c = ((Cheat00434630 *)CheatSystem->entries)[i].def;
+    if (c && !(c->flags & 0x1000000)) {
       UnlockCheat(i);
       FUN_004ecea0(n);
-      char *e = (char *)CheatSystem->entries + i * 0x1c + 0xf;
-      if (*e != -1) {
-        struct Flag {
-          u8 bits;
-          u8 pad[11];
-        };
-        if (!(((Flag *)((char *)g_unk009c59cc + 0x77df))[*e].bits & 1)) {
-          ((Flag *)((char *)g_unk009c59cc + 0x77df))[*e].bits |= 1;
+      if (((Cheat00434630 *)CheatSystem->entries)[i].area != -1) {
+        if (!(GAME_00434630
+                  ->areas[((Cheat00434630 *)CheatSystem->entries)[i].area]
+                  .flags &
+              1)) {
+          GAME_00434630->areas[((Cheat00434630 *)CheatSystem->entries)[i].area]
+              .flags |= 1;
         }
       }
       n++;
     }
   }
-  i32 m1 = -1;
-  *(i32 *)((char *)g_unk009c59cc + 0x7b98) = m1;
-  *(i32 *)((char *)g_unk009c59cc + 0x7b9c) = m1;
-  *(i32 *)((char *)g_unk009c59cc + 0x7ba0) = m1;
+  for (i32 k = 6; k < 9; k++) {
+    GAME_00434630->hintBits[k] = -1;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00434e90

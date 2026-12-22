@@ -286,6 +286,7 @@ void Unk004198d0(void) {}
 
 #include <stdlib.h>
 i32 RotDiff(u16 current, u16 target);
+extern double g_unk00850ff8;
 
 struct Unk00419f90Obj {
   char pad0[0x246];
@@ -555,22 +556,19 @@ void FUN_004199a0(void) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00419f90
+// FUNCTION: LEGOBATMAN 0x00419f90
 i32 FUN_00419f90(Unk00419f90Obj *o) {
   if (o->f1325 != 0) {
     u16 a = o->f896;
     u16 b = o->f246;
     i32 d = RotDiff(a, b);
     signed char t = o->f9db;
-    f64 k = 0.8;
+    f64 k = g_unk00850ff8;
     i32 r = abs(d) < 0x4000;
-    if (t == 0x2a) {
-      if (o->f98c < o->f998 * k)
-        r = 1 - r;
-    } else if (t == 0x4b && o->f9d9 == 2) {
-      if (o->f988 < k)
-        r = 1 - r;
-    }
+    if (t == 0x2a && o->f98c < o->f998 * k)
+      r = 1 - r;
+    else if (o->f9db == 0x4b && o->f9d9 == 2 && o->f988 < k)
+      r = 1 - r;
     return r;
   }
   return 0;

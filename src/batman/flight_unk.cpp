@@ -10,6 +10,10 @@
 typedef struct FLIGHTWORLD_s WORLDINFO;
 
 typedef struct GIZAIMESSAGE_s GIZAIMESSAGE;
+struct GIZAIMESSAGE_s {
+  u8 pad0[0x28];
+  f32 value; // 0x28
+};
 typedef struct GIZAIMESSAGESYS_s GIZAIMESSAGESYS;
 
 typedef struct FLIGHTOBJ_s {
@@ -42,23 +46,38 @@ typedef struct FLIGHTP138_s {
 struct V3 {
   f32 x, y, z;
 };
+struct FLIGHTTURRET {
+  u8 pad0[0xe4];
+  V3 *pe4; // 0xe4
+  u8 pade8[0xf8 - 0xe8];
+  f32 ff8; // 0xf8
+  u8 padfc[0x12c - 0xfc];
+  u8 b12c; // 0x12c
+  u8 b12d; // 0x12d
+  u8 pad12e[0x13a - 0x12e];
+  u16 flags; // 0x13a
+};
+struct FLIGHTBLOWUP {
+  u8 pad0[0xa0];
+  u32 flags; // 0xa0
+};
 struct FLIGHTTURRETENT {
-  void *turret; // 0x00
-  void *blowup; // 0x04
-  u16 count;    // 0x08
-  V3 *vecs;     // 0x0c
-  u16 zero;     // 0x10
-  u8 pad12[0x18 - 0x12];
+  FLIGHTTURRET *turret; // 0x00
+  FLIGHTBLOWUP *blowup; // 0x04
+  u16 count;            // 0x08
+  u16 index;            // 0x0a
+  V3 *vecs;             // 0x0c
+  u16 state;            // 0x10
+  f32 timer;            // 0x14
 };
 
 typedef struct FLIGHTDATA_s {
-  i32 count;                 // 0x00
-  FLIGHTTURRETENT ent[3];    // 0x04
-  i32 vcount;                // 0x4c
-  V3 vecs[10];               // 0x50
-  GIZAIMESSAGE *mad_turret1; // 0xc8
-  GIZAIMESSAGE *mad_turret2; // 0xcc
-  FLIGHTOBJ *boss_chopper;   // 0xd0
+  i32 count;                   // 0x00
+  FLIGHTTURRETENT ent[3];      // 0x04
+  i32 vcount;                  // 0x4c
+  V3 vecs[10];                 // 0x50
+  GIZAIMESSAGE *mad_turret[2]; // 0xc8
+  FLIGHTOBJ *boss_chopper;     // 0xd0
 } FLIGHTDATA;
 
 typedef struct FLIGHTWORLD_s {
@@ -122,102 +141,109 @@ void Flight_Reset(WORLDINFO *world) {
     NuSPrintf(name, "turret%d", i);
     void *sys = *(void **)((char *)world + 0x47cc);
     if (sys != 0) {
-      e->turret = GizTurret_FindByName(sys, name);
+      e->turret = (FLIGHTTURRET *)GizTurret_FindByName(sys, name);
       if (e->turret != 0) {
         NuSPrintf(name, "scare_bup%d", i);
-        e->blowup = GizmoBlowUp_FindByName(world, name);
+        e->blowup = (FLIGHTBLOWUP *)GizmoBlowUp_FindByName(world, name);
         if (e->blowup != 0) {
           e->count = (u16)FlightData.vcount;
           e->vecs = FlightData.vecs;
-          e->zero = 0;
+          e->state = 0;
           FlightData.count++;
-          *((u8 *)e->turret + 0x12d) = g_unk00961c48;
+          e->turret->b12d = g_unk00961c48;
         }
       }
     }
   }
 }
 
-// STUB: LEGOBATMAN 0x005111f0
+// GLOBAL: LEGOBATMAN 0x009ca8c0
+extern void *g_unk009ca8c0;
+// GLOBAL: LEGOBATMAN 0x009c5828
+extern i32 MiniCutCam;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00961c4c
+extern u8 g_unk00961c4c;
+// GLOBAL: LEGOBATMAN 0x00961c54
+extern i16 g_unk00961c54;
+// GLOBAL: LEGOBATMAN 0x00961c58
+extern i16 g_unk00961c58;
+
+// FUNCTION: LEGOBATMAN 0x005111f0
 void Flight_Update(WORLDINFO *world) {
-  ((u32 *)&FlightData)[1] = 1;
-  ((u32 *)&FlightData)[2] = 2;
-  ((u32 *)&FlightData)[3] = 3;
-  ((u32 *)&FlightData)[4] = 4;
-  ((u32 *)&FlightData)[5] = 5;
-  ((u32 *)&FlightData)[6] = 6;
-  ((u32 *)&FlightData)[7] = 7;
-  ((u32 *)&FlightData)[8] = 8;
-  ((u32 *)&FlightData)[9] = 9;
-  ((u32 *)&FlightData)[10] = 10;
-  ((u32 *)&FlightData)[11] = 11;
-  ((u32 *)&FlightData)[12] = 12;
-  ((u32 *)&FlightData)[13] = 13;
-  ((u32 *)&FlightData)[14] = 14;
-  ((u32 *)&FlightData)[15] = 15;
-  ((u32 *)&FlightData)[16] = 16;
-  ((u32 *)&FlightData)[17] = 17;
-  ((u32 *)&FlightData)[18] = 18;
-  ((u32 *)&FlightData)[19] = 19;
-  ((u32 *)&FlightData)[20] = 20;
-  ((u32 *)&FlightData)[21] = 21;
-  ((u32 *)&FlightData)[22] = 22;
-  ((u32 *)&FlightData)[23] = 23;
-  ((u32 *)&FlightData)[24] = 24;
-  ((u32 *)&FlightData)[25] = 25;
-  ((u32 *)&FlightData)[26] = 26;
-  ((u32 *)&FlightData)[27] = 27;
-  ((u32 *)&FlightData)[28] = 28;
-  ((u32 *)&FlightData)[29] = 29;
-  ((u32 *)&FlightData)[30] = 30;
-  ((u32 *)&FlightData)[31] = 31;
-  ((u32 *)&FlightData)[32] = 32;
-  ((u32 *)&FlightData)[33] = 33;
-  ((u32 *)&FlightData)[34] = 34;
-  ((u32 *)&FlightData)[35] = 35;
-  ((u32 *)&FlightData)[36] = 36;
-  ((u32 *)&FlightData)[37] = 37;
-  ((u32 *)&FlightData)[38] = 38;
-  ((u32 *)&FlightData)[39] = 39;
-  ((u32 *)&FlightData)[40] = 40;
-  ((u32 *)&FlightData)[41] = 41;
-  ((u32 *)&FlightData)[42] = 42;
-  ((u32 *)&FlightData)[43] = 43;
-  ((u32 *)&FlightData)[44] = 44;
-  ((u32 *)&FlightData)[45] = 45;
-  ((u32 *)&FlightData)[46] = 46;
-  ((u32 *)&FlightData)[47] = 47;
-  ((u32 *)&FlightData)[48] = 48;
-  ((u32 *)&FlightData)[49] = 49;
-  ((u32 *)&FlightData)[50] = 50;
-  ((u32 *)&FlightData)[51] = 51;
-  ((u32 *)&FlightData)[52] = 52;
-  ((u32 *)&FlightData)[53] = 53;
-  ((u32 *)&FlightData)[54] = 54;
-  ((u32 *)&FlightData)[55] = 55;
-  ((u32 *)&FlightData)[56] = 56;
-  ((u32 *)&FlightData)[57] = 57;
-  ((u32 *)&FlightData)[58] = 58;
-  ((u32 *)&FlightData)[59] = 59;
-  ((u32 *)&FlightData)[60] = 60;
-  ((u32 *)&FlightData)[61] = 61;
-  ((u32 *)&FlightData)[62] = 62;
-  ((u32 *)&FlightData)[63] = 63;
-  ((u32 *)&FlightData)[64] = 64;
-  ((u32 *)&FlightData)[65] = 65;
-  ((u32 *)&FlightData)[66] = 66;
-  ((u32 *)&FlightData)[67] = 67;
-  ((u32 *)&FlightData)[68] = 68;
-  ((u32 *)&FlightData)[69] = 69;
-  ((u32 *)&FlightData)[70] = 70;
-  ((u32 *)&FlightData)[71] = 71;
-  ((u32 *)&FlightData)[72] = 72;
-  ((u32 *)&FlightData)[73] = 73;
-  ((u32 *)&FlightData)[74] = 74;
-  ((u32 *)&FlightData)[75] = 75;
-  ((u32 *)&FlightData)[0x80] = 1;
-  ((u16 *)&FlightData)[0x100] = 1;
-  ((u16 *)&FlightData)[0x102] = 1;
+  // GLOBAL: LEGOBATMAN 0x0085eb30
+  static f32 wait = 0.3f;
+  FLIGHTTURRETENT *e = FlightData.ent;
+  for (u32 i = 0; i < FlightData.count; i++, e++) {
+    if (e->turret == NULL)
+      break;
+    if (e->state == 0) {
+      if (e->blowup != NULL && (e->blowup->flags & 1) &&
+          (e->turret->flags & 2)) {
+        e->state = 1;
+        e->timer = 0.0f;
+        e->turret->flags |= 4;
+        e->turret->flags &= ~0x20;
+        e->turret->flags &= ~8;
+        e->turret->flags |= 0x1000;
+        e->turret->flags |= 0x2000;
+        e->turret->b12d = g_unk00961c4c;
+        e->index = 0;
+        if (world->area == (void *)g_unk009ca8b8) {
+          e->turret->flags |= 1;
+        } else if (world->area == g_unk009ca8c0 && !MiniCutCam && i < 2 &&
+                   FlightData.mad_turret[i] != NULL) {
+          FlightData.mad_turret[i]->value = 1.0f;
+          if (FlightData.ent[i ^ 1].blowup != NULL) {
+            FlightData.ent[i ^ 1].blowup->flags &= ~0x800000;
+            if (FlightData.ent[i ^ 1].turret != NULL)
+              FlightData.ent[i ^ 1].turret->flags &= ~2;
+          }
+        }
+      }
+    } else if (e->state == 1) {
+      if (e->blowup != NULL) {
+        if (world->area == g_unk009ca8c0) {
+          if (!(e->turret->flags & 0x20)) {
+            if (i < 2 && FlightData.mad_turret[i] != NULL &&
+                FlightData.mad_turret[i]->value == 2.0f) {
+              FlightData.mad_turret[i]->value = 3.0f;
+              e->turret->flags &= ~0x1000;
+              if (FlightData.boss_chopper != NULL)
+                FlightData.boss_chopper->s1600 = g_unk00961c58;
+            }
+          } else {
+            e->state = 2;
+            if (FlightData.boss_chopper != NULL)
+              FlightData.boss_chopper->s1600 = g_unk00961c54;
+            if (FlightData.ent[i ^ 1].blowup != NULL) {
+              FlightData.ent[i ^ 1].blowup->flags |= 0x800000;
+              if (FlightData.ent[i ^ 1].turret != NULL)
+                FlightData.ent[i ^ 1].turret->flags |= 2;
+            }
+          }
+        } else if (!(e->blowup->flags & 1)) {
+          e->state = 0;
+          e->turret->flags &= ~1;
+          e->turret->flags &= ~0x2000;
+          FlightData.ent[i].turret->b12d = g_unk00961c48;
+        } else if (world->area == (void *)g_unk009ca8b8) {
+          e->timer -= FRAMETIME;
+          if (e->timer <= 0.0f) {
+            e->timer = wait;
+            e->turret->pe4 = &e->vecs[e->index];
+            e->turret->b12c = 2;
+            e->turret->flags |= 0x40;
+            e->turret->ff8 = 0.0f;
+            e->index++;
+            if (e->index >= e->count)
+              e->index = 0;
+          }
+        }
+      }
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005115b0
@@ -249,9 +275,6 @@ void Flight_C_Init(WORLDINFO *world) {
 
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS *gizaimessagesys;
-// GLOBAL: LEGOBATMAN 0x00961c54
-extern i16 g_unk00961c54;
-
 GIZAIMESSAGE *CheckGizAIMessage(GIZAIMESSAGESYS *sys, char const *name,
                                 GIZAIMESSAGE *message);
 FLIGHTOBJ *AIFindObjectUnk0044c930(void *ai_sys, char *name);
@@ -259,8 +282,10 @@ FLIGHTOBJ *AIFindObjectUnk0044c930(void *ai_sys, char *name);
 // FUNCTION: LEGOBATMAN 0x00511650
 void Flight_C_Reset(WORLDINFO *world) {
   Flight_Reset(world);
-  FlightData.mad_turret1 = CheckGizAIMessage(gizaimessagesys, "MadTurret1", 0);
-  FlightData.mad_turret2 = CheckGizAIMessage(gizaimessagesys, "MadTurret2", 0);
+  FlightData.mad_turret[0] =
+      CheckGizAIMessage(gizaimessagesys, "MadTurret1", 0);
+  FlightData.mad_turret[1] =
+      CheckGizAIMessage(gizaimessagesys, "MadTurret2", 0);
   FlightData.boss_chopper =
       AIFindObjectUnk0044c930(world->ai_sys, "policeBossChopper");
   if (FlightData.boss_chopper != NULL)
@@ -269,9 +294,6 @@ void Flight_C_Reset(WORLDINFO *world) {
 
 // GLOBAL: LEGOBATMAN 0x00960894
 extern FLIGHTWORLD *WORLD;
-// GLOBAL: LEGOBATMAN 0x00a95fe0
-extern f32 FRAMETIME;
-
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);

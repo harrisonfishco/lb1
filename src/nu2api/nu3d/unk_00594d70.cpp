@@ -53,6 +53,7 @@ void _NuFmvInitSubtitles(char *filename, u8 **mem, SubEntry00594dc0 *buf) {
   from_strings = 0;
   g_unk00a946b0 = (i32)buf;
   g_unk00a946a0 = 0;
+  SubEntry00594dc0 *top = buf;
   if (filename != 0) {
     SubParser00594dc0 *p = _NuFParCreate(filename);
     if (p != 0) {
@@ -66,23 +67,22 @@ void _NuFmvInitSubtitles(char *filename, u8 **mem, SubEntry00594dc0 *buf) {
           FUN_006d3e80(p, &pos);
         }
       }
-      SubEntry00594dc0 *e = buf - 1;
       _NuFParGetLine(p);
       while (*p->line != 0) {
-        e->time = _NuFParGetFloatRDP(p);
+        buf--;
+        buf->time = _NuFParGetFloatRDP(p);
         _NuFParGetWord(p);
         if (from_strings != 0) {
-          e->text = _NuStringTableGetByName(p->word);
+          buf->text = _NuStringTableGetByName(p->word);
         } else {
           char *src = p->word;
           char *dst = (char *)*mem;
           *mem = (u8 *)(dst + _NuStrLen(src) + 1);
           _NuStrCpy(dst, src);
-          e->text = dst;
+          buf->text = dst;
         }
         _NuFParGetLine(p);
         g_unk00a946a0++;
-        e--;
       }
       NuFParDestroy(p);
       i32 n = g_unk00a946a0;
@@ -91,7 +91,7 @@ void _NuFmvInitSubtitles(char *filename, u8 **mem, SubEntry00594dc0 *buf) {
         *mem = (u8 *)(dst + n);
         g_unk00a946a8 = (f32 *)dst;
         for (i32 i = 0; i < n; i++) {
-          dst[i] = buf[-1 - i];
+          dst[i] = top[-1 - i];
         }
         g_unk00a946ac = g_unk00a946a8;
       }
@@ -99,7 +99,7 @@ void _NuFmvInitSubtitles(char *filename, u8 **mem, SubEntry00594dc0 *buf) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00594f50
+// FUNCTION: LEGOBATMAN 0x00594f50
 void FUN_00594f50(f32 dt) {
   if (g_unk00a946a0 == 0) {
     return;
@@ -133,8 +133,9 @@ void FUN_00594f50(f32 dt) {
         break;
       }
     }
-    if (p < base + cnt * 2 && n >= 0 && *p <= g_unk00a946a4) {
-      g_unk00a946ac = p;
+    if (p < base + cnt * 2 && *p <= g_unk00a946a4) {
+      // Both arms are p: the dead count of skipped entries stays only this way.
+      g_unk00a946ac = n > 0 ? p : p;
     }
   }
 }

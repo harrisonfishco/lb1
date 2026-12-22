@@ -783,16 +783,14 @@ extern f32 g_unk00963fb0;
 extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
                             HOSEMTL_s *material, u32 colour, f32 d);
 
-// STUB: LEGOBATMAN 0x00620160
+// FUNCTION: LEGOBATMAN 0x00620160
 void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, HOSEMTL_s *mtl, f32 width) {
   nuvec_s in[4];
   __declspec(align(16)) f32 out[4][4];
   i8 *loc;
   i32 n;
   i32 i;
-  f32 one = 1.0f;
-
-  if (data != 0 && mtx != 0 && one <= width) {
+  if (data != 0 && mtx != 0 && !(width < 1.0f)) {
     if (mtl == 0)
       mtl = g_hoseMtl;
     loc = (i8 *)&data->hose_locator;
@@ -807,10 +805,12 @@ void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, HOSEMTL_s *mtl, f32 width) {
       }
       if (n >= 3) {
         for (i = 0; i < n; i++) {
-          out[i][0] = in[i].x;
-          out[i][1] = in[i].y;
-          out[i][2] = in[i].z;
-          out[i][3] = one;
+          nuvec_s *p = &in[i];
+          f32 *o = out[i];
+          o[0] = p->x;
+          o[1] = p->y;
+          o[2] = p->z;
+          o[3] = 1.0f;
         }
         NuRndrCurve(out[0], n, 3, g_unk00851084, g_unk00963fb0, mtl, -1, 0.0f);
       }

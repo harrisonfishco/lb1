@@ -841,7 +841,7 @@ extern i32 g_unk0096048c;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern u32 g_unkab056c[3];
 
-// STUB: LEGOBATMAN 0x005e1230
+// FUNCTION: LEGOBATMAN 0x005e1230
 i32 FUN_005e1230(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, i32 angle) {
   i32 has8 = g_unk009618f8 != -1 && obj->model->anims[g_unk009618f8] != 0;
   obj->f9bc = a;
@@ -851,9 +851,8 @@ i32 FUN_005e1230(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, i32 angle) {
   } else {
     if (g_unk0096049c != -1 && (i8)obj->b9db == g_unk0096049c &&
         g_unk009619c4 != -1 && obj->s9d0 == g_unk009619c4) {
-      i32 anim = g_unk009618f4;
       obj->s9d0 = g_unk009618f4;
-      obj->f988 = AnimDuration(obj->s15b0, anim, 0.0f, 0.0f, 1);
+      obj->f988 = AnimDuration(obj->s15b0, obj->s9d0, 0.0f, 0.0f, 1);
       ResetAnimPacket(&obj->f8, -1);
       obj->f9e4 |= 0x200;
       goto done;
@@ -865,7 +864,7 @@ i32 FUN_005e1230(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, i32 angle) {
       f32 dur = AnimDuration(obj->s15b0, g_unk009618f4, frame, 0.0f, 1);
       if (dur > 0.0f) {
         obj->s9d0 = g_unk009618f4;
-        ResetAnimPacket(&obj->f8, g_unk009618f4);
+        ResetAnimPacket(&obj->f8, obj->s9d0);
         obj->f9e4 |= 0x200;
         obj->f988 = dur;
         obj->f8 = frame;
@@ -873,14 +872,13 @@ i32 FUN_005e1230(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, i32 angle) {
       }
     }
   }
-  obj->f9e4 &= 0xfffffdff;
   obj->s9d0 = g_unk009618fc;
+  obj->f9e4 &= 0xfffffdff;
   ResetAnimPacket(&obj->f8, -1);
   goto done;
 use8:
-  i32 anim8 = g_unk009618f8;
   obj->s9d0 = g_unk009618f8;
-  obj->f988 = AnimDuration(obj->s15b0, anim8, 0.0f, 0.0f, 1);
+  obj->f988 = AnimDuration(obj->s15b0, obj->s9d0, 0.0f, 0.0f, 1);
   obj->f9e4 |= 0x200;
   ResetAnimPacket(&obj->f8, -1);
 done:
@@ -889,8 +887,8 @@ done:
   obj->f6c = g_unkab056c[1];
   obj->f70 = g_unkab056c[2];
   FUN_005e0870((Unk5e0870Obj *)obj, pos, (u16)(angle + 0x8000));
-  obj->f58 = obj->f5a;
   *(u16 *)((char *)obj + 0x246) = obj->f5a;
+  obj->f58 = obj->f5a;
   NewBuzzFrames(obj->pad112c->pad, 2, 0);
   PlayGruntSfx(obj);
   return 0;

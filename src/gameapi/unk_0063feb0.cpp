@@ -352,87 +352,85 @@ extern i32 g_unk00ab096c;
 extern Rec6 *g_unk00ab09b0;
 extern i32 g_unk00ab09b4;
 
-// STUB: LEGOBATMAN 0x00640760
-COLLECTID *Collection_GetUnlocked(i32 id) {
+static __forceinline i32 Collection_IsUnlocked(CollectEntry_s *list, i32 idx,
+                                               i32 id) {
   i32 total;
-  i32 idx;
-  i32 n;
-  CollectEntry_s *list;
   COLLECTID *e;
-  i32 r;
-  n = g_unk00ad0bf0;
-  list = g_unk00ad0bf4;
-  idx = Collection_FindIndex(id, list, n);
-  if (idx == -1) {
-    return 0;
-  }
   if (Game_CharacterSave && (Game_CharacterSave[id] & 2)) {
-    return (COLLECTID *)g_unk00ad0bf4 + idx;
+    return 1;
   }
   e = (COLLECTID *)list + idx;
   switch (e->type) {
   case 0:
-    return (COLLECTID *)g_unk00ad0bf4 + idx;
+    return 1;
   case 2: {
     i32 a = (signed char)e->area_index;
     if (a == -1) {
       return 0;
     }
-    r = Game_AreaSave[a].b3;
-    break;
+    if (!Game_AreaSave[a].b3) {
+      return 0;
+    }
+    return 1;
   }
-  case 3: {
+  case 12: {
     i32 a = (signed char)e->area_index;
     if (g_unk00ab096c == 0 || g_unk00ab09b0 == 0 || a >= g_unk00ab09b4) {
-      return (COLLECTID *)g_unk00ad0bf4 + idx;
+      return 1;
     }
-    r = g_unk00ab09b0[a].b4 & 1;
-    break;
+    return g_unk00ab09b0[a].b4 & 1;
   }
-  case 4:
+  case 3:
     if (FUN_00648e40(0, &total) != total) {
       return 0;
     }
-    return (COLLECTID *)g_unk00ad0bf4 + idx;
-  case 5:
+    return 1;
+  case 4:
     if (FUN_00648e40(1, &total) != total) {
       return 0;
     }
-    return (COLLECTID *)g_unk00ad0bf4 + idx;
-  case 6:
+    return 1;
+  case 5:
     if (FUN_00648e40(1, 0) <= 0) {
       return 0;
     }
-    return (COLLECTID *)g_unk00ad0bf4 + idx;
-  case 7:
+    return 1;
+  case 6:
     if (FUN_00648e40(2, &total) != total) {
       return 0;
     }
-    return (COLLECTID *)g_unk00ad0bf4 + idx;
-  case 8:
+    return 1;
+  case 7:
     if (FUN_00648e40(2, 0) <= 0) {
       return 0;
     }
-    return (COLLECTID *)g_unk00ad0bf4 + idx;
-  case 9:
-    r = AreaCheck_006477f0((char *)Game_AreaSave, 0);
-    break;
-  case 11:
+    return 1;
+  case 10:
     if (Game_CompletionSave == 0) {
       return 0;
     }
     if ((u16)Game_CompletionSave->b2 < e->gold_bricks) {
       return 0;
     }
+    return 1;
+  case 11:
+    return Game_100PercentComplete();
+  case 8:
+    return AreaCheck_006477f0((char *)Game_AreaSave, 0);
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00640760
+COLLECTID *Collection_GetUnlocked(i32 id) {
+  i32 idx;
+  i32 n;
+  CollectEntry_s *list;
+  n = g_unk00ad0bf0;
+  list = g_unk00ad0bf4;
+  idx = Collection_FindIndex(id, list, n);
+  if (idx != -1 && Collection_IsUnlocked(list, idx, id)) {
     return (COLLECTID *)g_unk00ad0bf4 + idx;
-  case 12:
-    r = Game_100PercentComplete();
-    break;
-  default:
-    return 0;
   }
-  if (r == 0) {
-    return 0;
-  }
-  return (COLLECTID *)g_unk00ad0bf4 + idx;
+  return 0;
 }

@@ -2629,11 +2629,11 @@ void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2) {
   if (filename == 0) {
     return;
   }
+  i32 n = 0;
   NUFPAR *fp = NuFParCreate(filename);
   if (fp == 0) {
     return;
   }
-  i32 n = 0;
   while (NuFParGetLine(fp)) {
     if (n >= 0x30) {
       break;
@@ -2658,14 +2658,13 @@ void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2) {
       if (Text_StripComments(ConfigBuffer, ConfigBuffer, 1) > 0) {
         AnimIncEntry *e = &list[g_unk00acb858];
         NuStrCpy(e->name, names[k]);
-        e = &list[g_unk00acb858];
         mem->addr = (mem->addr + 3) & ~3;
-        e->data = mem->void_ptr;
-        e->count = 0;
+        list[g_unk00acb858].data = mem->void_ptr;
+        list[g_unk00acb858].count = 0;
         memset(&g_unk00acb860, 0, 0x1ef4);
         g_unk00acb874 = (g_unk00acb874 & ~2) | 0x41;
         g_unk00acb888 = 0;
-        g_unk00acb870 = (CCEntry00621e10 *)e->data;
+        g_unk00acb870 = (CCEntry00621e10 *)list[g_unk00acb858].data;
         g_unk00acb88c = (i32 *)mem;
         g_unk00acb890 = mem2;
         g_unk00acb886 = 0xffff;

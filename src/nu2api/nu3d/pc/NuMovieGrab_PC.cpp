@@ -83,38 +83,37 @@ struct MovieGrabThreads {
 // GLOBAL: LEGOBATMAN 0x029f1ab0
 extern MovieGrabThreads g_movieGrabThreads;
 extern i32(__stdcall *g_unk02a17948)(i32, i32, void *, void *, i32, i32);
-i32 FUN_006e8f40(i32 *handles, i32 n);
+i32 FUN_006e8f40(i32 n, i32 *handles);
 
-// GLOBAL: LEGOBATMAN 0x02a179c4
-extern i32(__stdcall *g_unk02a179c4)(i32, i32 *, i32, i32, i32);
-// GLOBAL: LEGOBATMAN 0x02a179c0
-extern i32(__stdcall *const g_unk02a179c0)(i32, i32 *);
-// GLOBAL: LEGOBATMAN 0x02a17954
-extern i32(__stdcall *g_unk02a17954)(i32);
 void Unk_006e40d0(void);
+extern "C" __declspec(dllimport) unsigned long __stdcall
+WaitForMultipleObjectsEx(unsigned long, void *const *, int, unsigned long, int);
+extern "C" __declspec(dllimport) int __stdcall
+GetExitCodeThread(void *, unsigned long *);
+extern "C" __declspec(dllimport) int __stdcall CloseHandle(void *);
 
-// Waits for the worker thread handles (MsgWaitForMultipleObjects, then
-// GetExitCodeThread/CloseHandle style checks); 0 on failure.
-// STUB: LEGOBATMAN 0x006e8f40
-i32 FUN_006e8f40(i32 *handles, i32 n) {
+// Waits for the worker threads and closes their handles; 0 on failure.
+// FUNCTION: LEGOBATMAN 0x006e8f40
+i32 FUN_006e8f40(i32 n, i32 *handles) {
   if (n > 1) {
-    if (g_unk02a179c4(n, handles, 1, -1, 1)) {
+    if (WaitForMultipleObjectsEx(n, (void *const *)handles, 1, 0xffffffff, 1)) {
       Unk_006e40d0();
       return 0;
     }
-  }
-  for (i32 i = 0; i < n; i++) {
-    i32 code;
-    if (g_unk02a179c0(handles[i], &code) == 0x103 ||
-        !g_unk02a17954(handles[i])) {
-      Unk_006e40d0();
-      return 0;
+    for (i32 i = 0; i < n; i++) {
+      i32 code;
+      if (GetExitCodeThread((void *)handles[i], (unsigned long *)&code) ==
+              0x103 ||
+          !CloseHandle((void *)handles[i])) {
+        Unk_006e40d0();
+        return 0;
+      }
     }
   }
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x006e8fc0
+// FUNCTION: LEGOBATMAN 0x006e8fc0
 i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
                           u32(__stdcall *fn)(void *)) {
   i32 n = g_movieGrabThreads.count;
@@ -128,9 +127,11 @@ i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
   i32 count = 0;
   i32 pos = 0;
   for (i32 i = 0; i < g_movieGrabThreads.count; i++) {
-    g_movieGrabThreads.chunks[i].f4 = pos;
-    pos += chunk;
+
     g_movieGrabThreads.chunks[i].fc = -1;
+    g_movieGrabThreads.chunks[i].f4 = pos;
+    pos = pos += chunk;
+
     if (pos > end) {
       g_movieGrabThreads.chunks[i].f0 = -1;
       g_movieGrabThreads.chunks[i].f4 = 0;
@@ -147,7 +148,7 @@ i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
         g_unk02a17948(0, 0, (void *)fn, &g_movieGrabThreads.chunks[i], 0, 0);
   }
   fn(&g_movieGrabThreads.chunks[0]);
-  return FUN_006e8f40(&g_movieGrabThreads.handles[1], count - 1) != 0;
+  return FUN_006e8f40(count - 1, &g_movieGrabThreads.handles[1]) != 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1081,48 +1082,51 @@ extern i32 g_unk029f4630;
 extern void *g_unk029dcc40;
 void FUN_00727880(i32 a, i32 b);
 
-// STUB: LEGOBATMAN 0x006ea9b0
+// FUNCTION: LEGOBATMAN 0x006ea9b0
 void FUN_006ea9b0() {
-  i32 z = 0;
-  if (g_unk0094c0a4 != z && g_shadowMethod == 1 && g_unk029f4630 != z) {
-    FUN_00727880(0x80, z);
-    PCDeviceSetVertexShader(0);
-    PCDeviceSetPixelShader(0);
-    PCDeviceSetTexture(0, 0);
-    PCDeviceSetWorldIdentity();
-    PCDeviceSetVertexDeclaration(g_unk029dcc40);
-    PCDeviceSetRenderState(0xe, z);
-    PCDeviceSetRenderState(7, 1);
-    PCDeviceSetRenderState(0x17, 4);
-    PCDeviceSetRenderState(0xf, z);
-    PCDeviceSetRenderState(0x1b, 1);
-    PCDeviceSetRenderState(0x13, 1);
-    PCDeviceSetRenderState(0x14, 2);
-    g_d3dCoreGrab.FUN_0052bb00(1, 1, 0);
-    PCDeviceSetRenderState(0x34, 1);
-    PCDeviceSetRenderState(0xb9, 0);
-    PCDeviceSetRenderState(0x38, 8);
-    PCDeviceSetRenderState(0x37, 1);
-    PCDeviceSetRenderState(0x35, 1);
-    PCDeviceSetRenderState(0x36, 1);
-    PCDeviceSetRenderState(0x39, 0xff);
-    PCDeviceSetRenderState(0x3a, 0xff);
-    PCDeviceSetRenderState(0x3b, 0xff);
-    PCDeviceSetRenderState(0x16, 2);
-    PCDeviceSetRenderState(0x36, 4);
-    FUN_006ea930();
-    PCDeviceSetRenderState(0x16, 3);
-    PCDeviceSetRenderState(0x36, 5);
-    FUN_006ea930();
-    PCDeviceSetRenderState(0x1b, 0);
-    g_d3dCoreGrab.FUN_0052bb00(0, 0, 0);
-    MovieGrab_SetupQuadState();
-    PCDeviceSetRenderState(7, 1);
-    PCDeviceSetRenderState(0x34, 0);
-    PCDeviceSetRenderState(0xe, 1);
-    PCDeviceSetRenderState(0x1b, 0);
-    PCDeviceSetRenderState(0x16, 3);
+  if (!g_unk0094c0a4 || g_shadowMethod != 1 || !g_unk029f4630) {
+    g_unk029f4630 = 0;
+    g_unk029f4634 = 0;
+    g_unk029f463c = 0;
+    return;
   }
+  FUN_00727880(0x80, 0);
+  PCDeviceSetVertexShader(0);
+  PCDeviceSetPixelShader(0);
+  PCDeviceSetTexture(0, 0);
+  PCDeviceSetWorldIdentity();
+  PCDeviceSetVertexDeclaration(g_unk029dcc40);
+  PCDeviceSetRenderState(0xe, 0);
+  PCDeviceSetRenderState(7, 1);
+  PCDeviceSetRenderState(0x17, 4);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 1);
+  PCDeviceSetRenderState(0x13, 1);
+  PCDeviceSetRenderState(0x14, 2);
+  g_d3dCoreGrab.FUN_0052bb00(1, 1, 0);
+  PCDeviceSetRenderState(0x34, 1);
+  PCDeviceSetRenderState(0xb9, 0);
+  PCDeviceSetRenderState(0x38, 8);
+  PCDeviceSetRenderState(0x37, 1);
+  PCDeviceSetRenderState(0x35, 1);
+  PCDeviceSetRenderState(0x36, 1);
+  PCDeviceSetRenderState(0x39, 0xff);
+  PCDeviceSetRenderState(0x3a, 0xff);
+  PCDeviceSetRenderState(0x3b, 0xff);
+  PCDeviceSetRenderState(0x16, 2);
+  PCDeviceSetRenderState(0x36, 4);
+  FUN_006ea930();
+  PCDeviceSetRenderState(0x16, 3);
+  PCDeviceSetRenderState(0x36, 5);
+  FUN_006ea930();
+  PCDeviceSetRenderState(0x1b, 0);
+  g_d3dCoreGrab.FUN_0052bb00(0, 0, 0);
+  MovieGrab_SetupQuadState();
+  PCDeviceSetRenderState(7, 1);
+  PCDeviceSetRenderState(0x34, 0);
+  PCDeviceSetRenderState(0xe, 1);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(0x16, 3);
   g_unk029f463c = 0;
   g_unk029f4634 = 0;
   g_unk029f4630 = 0;
@@ -1418,104 +1422,98 @@ void FUN_006eb340(void) {
   }
 }
 
-struct Unk6eb4c0Vec4 {
-  f32 x, y, z, w;
-};
 struct Unk6eb4c0Out {
-  f32 a[3];
-  f32 one;
-  Unk6eb4c0Vec4 b[3];
-  Unk6eb4c0Vec4 c[3];
-  Unk6eb4c0Vec4 d[3];
-  Unk6eb4c0Vec4 e[3];
-  u32 m[16];
-  u32 t[3];
+  VuVec pos;
+  VuVec a[3];
+  VuVec b[3];
+  VuVec c[3];
+  VuVec d[3];
+  numtx_s mtx;
+  NUVEC t;
 };
+struct Unk6eb4c0Src {
+  u8 pad0[0x28];
+  NUVEC pos;  // 0x28
+  NUVEC b[3]; // 0x34
+  NUVEC a[3]; // 0x58
+  NUVEC d[3]; // 0x7c
+  NUVEC c[3]; // 0xa0
+  u8 pad_c4[0x180 - 0xc4];
+  numtx_s mtx; // 0x180
+  NUVEC t;     // 0x1c0
+};
+struct RndrGlobal;
 
-// STUB: LEGOBATMAN 0x006eb4c0
-void FUN_006eb4c0(char *o) {
-  Unk6eb4c0Out *out;
+// FUNCTION: LEGOBATMAN 0x006eb4c0
+void *FUN_006eb4c0(RndrGlobal *g) {
+  Unk6eb4c0Src *o = (Unk6eb4c0Src *)g;
+  NuDisplayListStreamCursor->addr =
+      (NuDisplayListStreamCursor->addr + 0xf) & ~0xfU;
+  DLVertexGroupCursor *cursor = NuDisplayListStreamCursor;
+  Unk6eb4c0Out *out = (Unk6eb4c0Out *)cursor->void_ptr;
+  cursor->addr += sizeof(Unk6eb4c0Out);
+  out->pos.x = o->pos.x;
+  out->pos.y = o->pos.y;
+  out->pos.z = o->pos.z;
+  out->pos.w = 1.0f;
   i32 i;
-  *g_unk029f3d18 = (u32 *)(((u32)*g_unk029f3d18 + 15) & ~15);
-  u32 **g = g_unk029f3d18;
-  out = (Unk6eb4c0Out *)*g;
-  *g = (u32 *)((char *)out + 0x11c);
-  out->a[0] = *(f32 *)(o + 0x28);
-  out->a[1] = *(f32 *)(o + 0x2c);
-  out->a[2] = *(f32 *)(o + 0x30);
-  out->one = 1.0f;
-  {
-    f32 *dp = (f32 *)out + 5;
-    f32 *sp = (f32 *)(o + 0x5c);
-    for (i = 3; i != 0; i--) {
-      dp[-1] = sp[-1];
-      dp[0] = sp[0];
-      dp[1] = sp[1];
-      dp[2] = 1.0f;
-      ((u32 *)dp)[7] = ((u32 *)sp)[-13];
-      ((u32 *)dp)[8] = ((u32 *)sp)[-12];
-      u32 t = ((u32 *)sp)[-11];
-      dp[10] = 1.0f;
-      ((u32 *)dp)[9] = t;
-      dp += 4;
-      sp += 3;
-    }
+  for (i = 0; i != 3; i++) {
+    out->a[i].x = o->a[i].x;
+    out->a[i].y = o->a[i].y;
+    out->a[i].z = o->a[i].z;
+    out->a[i].w = 1.0f;
+    out->b[i].xyz = o->b[i];
+    out->b[i].w = 1.0f;
   }
-  {
-    f32 *dp = (f32 *)out + 0x1d;
-    f32 *sp = (f32 *)(o + 0xa4);
-    for (i = 3; i != 0; i--) {
-      dp[-1] = sp[-1];
-      dp[0] = sp[0];
-      dp[1] = sp[1];
-      dp[2] = 1.0f;
-      ((u32 *)dp)[7] = ((u32 *)sp)[-13];
-      ((u32 *)dp)[8] = ((u32 *)sp)[-12];
-      u32 t = ((u32 *)sp)[-11];
-      dp[10] = 1.0f;
-      ((u32 *)dp)[9] = t;
-      dp += 4;
-      sp += 3;
-    }
+  for (i = 0; i != 3; i++) {
+    out->c[i].x = o->c[i].x;
+    out->c[i].y = o->c[i].y;
+    out->c[i].z = o->c[i].z;
+    out->c[i].w = 1.0f;
+    out->d[i].xyz = o->d[i];
+    out->d[i].w = 1.0f;
   }
-  for (i = 0; i < 16; i++)
-    out->m[i] = *(u32 *)(o + 0x180 + i * 4);
-  out->t[0] = *(u32 *)(o + 0x1c0);
-  out->t[1] = *(u32 *)(o + 0x1c4);
-  out->t[2] = *(u32 *)(o + 0x1c8);
+  out->mtx = o->mtx;
+  out->t = o->t;
+  return out;
 }
 
-// STUB: LEGOBATMAN 0x006eb5c0
-void FUN_006eb5c0(char *o) {
+// FUNCTION: LEGOBATMAN 0x006eb5c0
+void *FUN_006eb5c0(char *o) {
+  NuDisplayListStreamCursor->addr =
+      (NuDisplayListStreamCursor->addr + 0xf) & ~0xfU;
   DLVertexGroupCursor *cursor = NuDisplayListStreamCursor;
-  cursor->addr = (cursor->addr + 0xf) & ~0xfU;
-  cursor = NuDisplayListStreamCursor;
+  void *packet = cursor->void_ptr;
   *cursor->u32_ptr = *(u8 *)(o + 0x1d9);
   cursor->addr += sizeof(u32);
+  f32 *&p = cursor->f32_ptr;
+  f32 **c = &p;
   if (*(u8 *)(o + 0x1d9) != 0) {
-    *cursor->f32_ptr = *(f32 *)(o + 0x1dc);
+    *(*c)++ = *(f32 *)(o + 0x1dc);
   } else {
-    *cursor->f32_ptr = 1.0f;
+    *(*c)++ = 1.0f;
   }
-  cursor->f32_ptr++;
   if (*(u8 *)(o + 0x1da) != 0) {
-    *cursor->f32_ptr++ = *(f32 *)(o + 0x1e4);
-    *cursor->f32_ptr++ = *(f32 *)(o + 0x1e8);
-    *cursor->f32_ptr++ = *(f32 *)(o + 0x1ec);
+    *(*c)++ = *(f32 *)(o + 0x1e4);
+    *(*c)++ = *(f32 *)(o + 0x1e8);
+    *(*c)++ = *(f32 *)(o + 0x1ec);
   } else {
-    *cursor->f32_ptr++ = 1.0f;
-    *cursor->f32_ptr++ = 1.0f;
-    *cursor->f32_ptr++ = 1.0f;
+    *(*c)++ = 1.0f;
+    *(*c)++ = 1.0f;
+    *(*c)++ = 1.0f;
   }
+  return packet;
 }
 
-// STUB: LEGOBATMAN 0x006eb650
-void FUN_006eb650(char *o) {
+// FUNCTION: LEGOBATMAN 0x006eb650
+void *FUN_006eb650(char *o) {
+  NuDisplayListStreamCursor->addr =
+      (NuDisplayListStreamCursor->addr + 0xf) & ~0xfU;
   DLVertexGroupCursor *cursor = NuDisplayListStreamCursor;
-  cursor->addr = (cursor->addr + 0xf) & ~0xfU;
-  cursor = NuDisplayListStreamCursor;
+  void *packet = cursor->void_ptr;
   *cursor->u32_ptr = *(u32 *)(o + 0x280);
   cursor->addr += sizeof(u32);
+  return packet;
 }
 
 // FUNCTION: LEGOBATMAN 0x006eb680

@@ -825,7 +825,7 @@ struct Unk62acf0World {
 extern const f32 g_unk00851344;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-// STUB: LEGOBATMAN 0x0062acf0
+// FUNCTION: LEGOBATMAN 0x0062acf0
 Unk62acf0Entry *FUN_0062acf0(Unk62acf0World *world, nuvec_s *pos, i32 mode,
                              f32 *out, i32 id1, i32 id2) {
   f32 best = g_unk00851344;
@@ -833,7 +833,6 @@ Unk62acf0Entry *FUN_0062acf0(Unk62acf0World *world, nuvec_s *pos, i32 mode,
   Unk62acf0Entry *e;
   Unk62acf0List *list;
   i32 i;
-  i = 0;
   result = 0;
   if (world == 0)
     return 0;
@@ -841,7 +840,7 @@ Unk62acf0Entry *FUN_0062acf0(Unk62acf0World *world, nuvec_s *pos, i32 mode,
   if (list == 0)
     return 0;
   e = list->entries;
-  for (; i < list->count; i++, e++) {
+  for (i = 0; i < list->count; i++, e++) {
     f32 d;
     if (id1 != -1 && e->f1ba != id1)
       continue;
@@ -1193,12 +1192,12 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
     return;
   }
   if (*(i8 *)(o + 0x9db) == g_unk0096059c) {
-    char *cur;
-    if (*(char **)(o + 0x9bc) != 0) {
-      *(u16 *)(*(char **)(o + 0x9bc) + 0x16c) |= 0x80;
-      cur = *(char **)(o + 0x9bc);
+    Unk62acf0Entry *cur = *(Unk62acf0Entry **)(o + 0x9bc);
+    if (cur != 0) {
+      cur->flags16c |= 0x80;
+      cur = *(Unk62acf0Entry **)(o + 0x9bc);
       if (FUN_0062b680((SecPlayer_0062b680 *)o, (SecDoorView_0062b680 *)cur)) {
-        *(u16 *)(cur + 0x16c) |= 0x100;
+        cur->flags16c |= 0x100;
       }
     }
     if ((*(i32 **)(*(char **)(o + 0x50) + 0xc))[*(i16 *)(o + 0x9d0)] == 0 ||
@@ -1207,7 +1206,7 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
       t = *(f32 *)(o + 0x98c) + t;
       *(f32 *)(o + 0x98c) = t;
       if (*(f32 *)(o + 0x998) <= t) {
-        *(u8 *)(o + 0x9db) = 0xff;
+        *(i8 *)(o + 0x9db) = -1;
         return;
       }
       if (playing != 0) {
@@ -1235,23 +1234,21 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
     if (res == 0) {
       return;
     }
-    rad = rad * rad;
-    if (rad <= d) {
+    f32 dist = d;
+    rad *= rad;
+    if (dist >= rad) {
       return;
     }
     *(u16 *)(res + 0x16c) |= 0x80;
-    {
-      u32 fl = *(u16 *)(res + 0x16c);
-      if (FUN_0062b680((SecPlayer_0062b680 *)o, (SecDoorView_0062b680 *)res)) {
-        *(u16 *)(res + 0x16c) = (u16)(fl | 0x100);
-      }
+    if (FUN_0062b680((SecPlayer_0062b680 *)o, (SecDoorView_0062b680 *)res)) {
+      *(u16 *)(res + 0x16c) |= 0x100;
     }
     if (carry == 0) {
       return;
     }
     rad = *(f32 *)(o + 0x1dc) + g_unk008513a0;
-    rad = rad * rad;
-    if (rad <= d) {
+    rad *= rad;
+    if (dist >= rad) {
       return;
     }
     if (*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f730) {

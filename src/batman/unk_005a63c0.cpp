@@ -425,31 +425,29 @@ void NuMtxSetRotationX(void *m, i32 a);
 void NuMtxSetRotationY(void *m, i32 a);
 void NuMtxSetRotationZ(void *m, i32 a);
 
-// STUB: LEGOBATMAN 0x005a7310
+// FUNCTION: LEGOBATMAN 0x005a7310
 // ent in ecx and index in eax: custom convention, reproduces only as a static
 // function with a caller in this file.
 static void FUN_005a7310(Unk5a73d0Ent *ent, i32 index, void *mtx) {
-  i32 off = index * 0x14;
+  i32 off = index * sizeof(Unk5a73d0SlotA);
+  i8 axis = ent->type->a[index].axis;
   char *slot = (char *)ent->type + off;
-  i8 axis = *(i8 *)(slot + 0x1e);
   if (axis != 0) {
-    i16 turn = *(u8 *)(slot + 0x1f);
-    char *s;
+    u16 turn;
     if (axis < 0) {
-      turn = -(i16)(turn * ent->s88);
+      turn = -(*(u8 *)(slot + 0x1f) * ent->s88);
     } else {
-      turn = turn * ent->s88;
+      turn = *(u8 *)(slot + 0x1f) * ent->s88;
     }
-    s = (char *)ent->type + off;
-    u16 angle = turn + *(u16 *)(s + 0x20);
-    if (*(i8 *)(s + 0x1e) == 1) {
-      NuMtxSetRotationX(mtx, angle);
+    turn += ent->type->a[index].angle;
+    if (ent->type->a[index].axis == 1) {
+      NuMtxSetRotationX(mtx, turn);
     } else if (axis == 2) {
-      NuMtxSetRotationY(mtx, angle);
+      NuMtxSetRotationY(mtx, turn);
     } else {
-      NuMtxSetRotationZ(mtx, angle);
+      NuMtxSetRotationZ(mtx, turn);
     }
-    NuMtxTranslate(mtx, (nuvec_s *)((char *)ent->type + off + 0x24));
+    NuMtxTranslate(mtx, &ent->type->a[index].v);
   } else {
     NuMtxSetTranslation(mtx, (nuvec_s *)(slot + 0x24));
   }
@@ -460,22 +458,25 @@ void FloorTarget_Draw(Unk5a73d0World *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
 
-static i32 Unk5a73d0_Wants(Unk5a73d0Player *p, u16 flags) {
+static i32 Unk5a73d0_Wants(Unk5a73d0Player *p, Unk5a73d0Ent *ent) {
   if (p == 0)
     return 0;
+  u16 flags = ent->type->f12;
   if (flags & 2) {
     if (p->link != 0 && (p->link->b14 & 0x20))
       return 1;
-    return (p->mid->rec->f13c & 1) != 0;
+    if (p->mid->rec->f13c & 1)
+      return 1;
+    return 0;
   }
-  if ((i8)flags >= 0)
+  if (!(flags & 0x80))
     return 1;
-  return (p->mid->rec->f148 & 0x4000000) != 0;
+  if (p->mid->rec->f148 & 0x4000000)
+    return 1;
+  return 0;
 }
 
 // STUB: LEGOBATMAN 0x005a73d0
-// FUN_005a7310 takes the entry in ecx and the index in eax (not reproducible
-// from C), so this is written with stack arguments.
 void FUN_005a73d0(Unk5a73d0World *world) {
   Unk5a73d0Ent *ent = world->ents;
   f32 mtx[16];
@@ -485,21 +486,23 @@ void FUN_005a73d0(Unk5a73d0World *world) {
     return;
   NuFmod(g_unk00a96028, 0.5f);
   pulse =
-      NuSinApprox((i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f * 65536.0)) * 0.15 +
-      0.85;
+      NuSinApprox((i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f * 65536.0)) * 0.15f +
+      0.85f;
   for (n = 0; n < world->count; n++, ent++) {
     if (!(ent->flags8b & 2))
       continue;
     for (i = 0; i < 4; i++) {
       if (i != 3 || (ent->flags8b & 0x10)) {
-        i16 id = ent->type->a[i].id;
+        i32 off = i * sizeof(Unk5a73d0SlotA);
+        i16 id = *(i16 *)((char *)ent->type + off + 0x1c);
         if (id != -1 && world->specials[id].active) {
           FUN_005a7310(ent, i, mtx);
-          NuSpecialDrawAt(&world->specials[ent->type->a[i].id], mtx);
-          i32 id16 = ent->type->id16;
-          if (i == 3 && (ent->flags8b & 1) && id16 != -1 &&
-              world->specials[id16].active) {
-            NuSpecialDrawAtAlpha(&world->specials[id16], mtx, pulse);
+          NuSpecialDrawAt(
+              &world->specials[*(i16 *)((char *)ent->type + off + 0x1c)], mtx);
+          if (i == 3 && (ent->flags8b & 1)) {
+            i32 id16 = ent->type->id16;
+            if (id16 != -1 && world->specials[id16].active)
+              NuSpecialDrawAtAlpha(&world->specials[id16], mtx, pulse);
           }
         }
       }
@@ -521,8 +524,8 @@ void FUN_005a73d0(Unk5a73d0World *world) {
       }
     }
     if (ent->fc0 > 0.0f) {
-      if (Unk5a73d0_Wants(g_unk00ab3960, ent->type->f12) ||
-          Unk5a73d0_Wants(g_unk00ab3964, ent->type->f12)) {
+      if (Unk5a73d0_Wants(g_unk00ab3960, ent) ||
+          Unk5a73d0_Wants(g_unk00ab3964, ent)) {
         FloorTarget_Draw(world, &ent->p5c, ent->s7e, ent->s80, ent->fc0, 1.0f,
                          -1, -1);
       }

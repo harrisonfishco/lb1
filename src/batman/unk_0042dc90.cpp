@@ -658,13 +658,10 @@ i32 CurrentAnim(void *packet);
 static __declspec(noinline) void FUN_0042ddb0(Unk42ddb0 *o) {
   Unk42ddb0Fl *fl = o->f54;
   o->f9db = 0x23;
-  i16 t = (i16)(fl->f4 >> 11);
+  o->f9d0 = fl->f4 >> 11;
+  o->f9d0 = ~o->f9d0 & 4 | 1;
   o->f98c = 0.0f;
   o->f998 = 0.5f;
-  t = ~t;
-  t &= 4;
-  t |= 1;
-  o->f9d0 = t;
 }
 
 // FUNCTION: LEGOBATMAN 0x0042de00

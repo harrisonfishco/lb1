@@ -998,7 +998,6 @@ void CD3DCore::FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth,
   f32 half;
   f32 w;
   f32 r;
-  f32 tmp[4];
   __declspec(align(16)) f32 m[16];
   f64 t;
   f32 *p;
@@ -1008,37 +1007,39 @@ void CD3DCore::FUN_0052b470(f32 *mtx, f32 fov, f32 width, f32 depth,
     half = (f32)(fov * g_unk00851018);
     ang = (i32)(half * g_unk00856f30);
     t = NuSinApprox(ang) * depth;
-    lock = 0;
     half = (f32)(t / NuSinApprox(ang + 0x4000));
     w = half * width;
     r = farDepth / depth;
+    lock = 0;
     FUN_005314f0(0, 0, (i32)&lock, 0x2000,
                  *(Unk_VtObj2 **)((u8 *)this + 0x6b8));
     v = lock;
-    v[0] = -w;
-    v[1] = -half;
-    v[2] = depth;
-    v[3] = 1.0f;
-    v[7] = 1.0f;
-    v[4] = -w;
-    v[5] = half;
-    v[6] = depth;
-    v[8] = w;
-    v[9] = half;
-    v[10] = depth;
-    v[0xb] = 1.0f;
-    v[0xf] = 1.0f;
-    v[0xc] = w;
-    v[0xd] = -half;
-    v[0xe] = depth;
-    NuVecScaleInline(tmp, v, r);
-    NuVec4Copy(v + 0x10, tmp);
-    NuVecScaleInline(tmp, v + 4, r);
-    NuVec4Copy(v + 0x14, tmp);
-    NuVecScaleInline(tmp, v + 8, r);
-    NuVec4Copy(v + 0x18, tmp);
-    NuVecScaleInline(tmp, v + 0xc, r);
-    NuVec4Copy(v + 0x1c, tmp);
+    ((NUVEC4 *)v)[0].SetXYZW(-w, -half, depth, 1.0f);
+    ((NUVEC4 *)v)[1].SetXYZW(-w, half, depth, 1.0f);
+    ((NUVEC4 *)v)[2].SetXYZW(w, half, depth, 1.0f);
+    ((NUVEC4 *)v)[3].SetXYZW(w, -half, depth, 1.0f);
+    {
+      f32 t0[4];
+      NuVecScaleInline(t0, v, r);
+      NuVec4Copy(v + 0x10, t0);
+    }
+    {
+      f32 t1[4];
+      t1[0] = r * v[4];
+      t1[1] = v[5] * r;
+      t1[2] = v[6] * r;
+      NuVec4Copy(v + 0x14, t1);
+    }
+    {
+      f32 t2[4];
+      NuVecScaleInline(t2, v + 8, r);
+      NuVec4Copy(v + 0x18, t2);
+    }
+    {
+      f32 t3[4];
+      NuVecScaleInline(t3, v + 0xc, r);
+      NuVec4Copy(v + 0x1c, t3);
+    }
     p = v;
     n = 8;
     do {
@@ -1158,7 +1159,6 @@ extern i32 g_unk009d10c4;
 // STUB: LEGOBATMAN 0x0052b8b0
 void CD3DCore::FUN_0052b8b0() {
   Unk52b8b0View *v = (Unk52b8b0View *)this;
-  i32 mode;
   u32 n;
   i32 a8;
   ((Unk52b8b0Settings *)&g_PCSettings)->SetFlag(true);
@@ -1172,12 +1172,10 @@ void CD3DCore::FUN_0052b8b0() {
   g_unk0094c0b7 = 1;
   g_unk0094c0b9 = 0;
   if (g_unk0094c0bb != 0) {
-    mode = 2;
-    g_shadowMethod = mode;
-    a8 = mode;
+    g_shadowMethod = 2;
+    a8 = 2;
     g_unk0094c0a8 = a8;
   } else {
-    mode = 1;
     g_shadowMethod = 1;
     if (a8 == 2) {
       a8 = 1;
@@ -1190,9 +1188,8 @@ void CD3DCore::FUN_0052b8b0() {
     g_unk0094c098 = 0;
     g_unk0094c0b3 = 0;
   }
-  if (g_unk009d10c4 <= 2) {
-    if (mode > 1) {
-      mode = 1;
+  if (g_unk009d10c4 < 3) {
+    if (g_shadowMethod > 1) {
       g_shadowMethod = 1;
     }
     g_unk0094c099 = 0;
@@ -1203,7 +1200,7 @@ void CD3DCore::FUN_0052b8b0() {
     }
   }
   if (v->f638 != 0) {
-    if (mode > 1) {
+    if (g_shadowMethod > 1) {
       g_shadowMethod = 0;
     }
     g_unk0094c099 = 0;
@@ -1415,25 +1412,26 @@ i32 CD3DCore::FUN_0052be50() {
 i32 FUN_0053249a();
 void FUN_0053251a(i32 code, char *msg);
 i32 FUN_00532526(i32 handle, u32 *info);
-i32 FUN_0053253e(char *buf, u32 *out);
-i32 FUN_00532538(char *buf, u32 *out);
+i32 FUN_0053253e(u32 *buf, u32 *out);
+i32 FUN_00532538(u32 *buf, u32 *out);
 i32 FUN_00532688(void *dev, u32 *a);
 i32 FUN_0053267c(void *dev, u32 *b);
 i32 FUN_00532682(void *dev, i32 v);
 
 struct Unk52bec0Info {
   u32 ver;
-  u32 rest[34];
+  u32 drvVersion;
+  u32 bldChangeListNum;
+  char szBuildBranchString[64];
+  char szAdapterString[64];
 };
 
-// STUB: LEGOBATMAN 0x0052bec0
+// FUNCTION: LEGOBATMAN 0x0052bec0
 u32 CD3DCore::FUN_0052bec0() {
-  char buf2[256];
-  char buf1[256];
+  u32 buf2[64];
+  u32 buf1[64];
   char msg[64];
   Unk52bec0Info info;
-  u32 a[4];
-  u32 b[3];
   u32 x;
   u32 y;
   u32 r;
@@ -1442,7 +1440,7 @@ u32 CD3DCore::FUN_0052bec0() {
     FUN_0053251a(r, msg);
     return 1;
   }
-  memset(info.rest, 0, 0x88);
+  memset(&info.drvVersion, 0, 0x88);
   info.ver = 0x1008c;
   r = FUN_00532526(0, (u32 *)&info);
   if (r != 0) {
@@ -1460,12 +1458,8 @@ u32 CD3DCore::FUN_0052bec0() {
     return 1;
   }
   if (y < x) {
-    a[1] = r;
-    a[2] = r;
-    a[3] = r;
-    b[0] = r;
-    b[1] = r;
-    b[2] = r;
+    u32 a[4] = {0};
+    u32 b[3] = {0};
     a[0] = 0x10010;
     r = FUN_00532688(device, a);
     if (r != 0) {
@@ -2049,7 +2043,6 @@ void CD3DCore::FUN_0052d130(RtView *rt, i32 index) {
   i32 w;
   i32 h;
   char *p = (char *)this;
-  IDirect3DSurface9 *s;
   if (rt && rt->surface) {
     if (rt->p0) {
       SetUnk6e5270Value(rt->p0);
@@ -2071,14 +2064,13 @@ void CD3DCore::FUN_0052d130(RtView *rt, i32 index) {
     if (*(i32 *)(p + 0x638) != 0) {
       FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6e8));
       PCDeviceSetRenderState(0xa8, 0);
-      s = *(IDirect3DSurface9 **)(p + 0x6e8);
+      *(IDirect3DSurface9 **)(p + 0x720) = *(IDirect3DSurface9 **)(p + 0x6e8);
     } else {
       SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6ec));
       FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6fc));
       PCDeviceSetRenderState(0xa8, 0);
-      s = *(IDirect3DSurface9 **)(p + 0x6fc);
+      *(IDirect3DSurface9 **)(p + 0x720) = *(IDirect3DSurface9 **)(p + 0x6fc);
     }
-    *(IDirect3DSurface9 **)(p + 0x720) = s;
     w = *(i32 *)(p + 0x140);
     g_unk029f3f74 = w;
     h = *(i32 *)(p + 0x144);
@@ -2086,9 +2078,9 @@ void CD3DCore::FUN_0052d130(RtView *rt, i32 index) {
     g_unk029f3f78 = h;
     g_unk0968f64 = h / 2;
     FUN_0052b7b0();
-  } else {
-    FUN_0052bb90(index, 0);
+    return;
   }
+  FUN_0052bb90(index, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x0052d240

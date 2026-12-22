@@ -1817,9 +1817,9 @@ void DrawMenu(i32 paused) {
   menu->draw_offset = 0.0f;
   menu->draw_item = menu->first_row;
   MenuValidated = 1;
+  centre = (f32)((f64)(menu->last_row - menu->first_row) * g_unk0099e3cc * 0.5);
   menu->paused = paused;
   MenuHeader[0] = 0;
-  centre = (f32)((f64)(menu->last_row - menu->first_row) * g_unk0099e3cc * 0.5);
   menu->centre_offset = centre;
   menu->draw_x = 0.0f;
   menu->draw_y = -centre;
@@ -1834,13 +1834,13 @@ void DrawMenu(i32 paused) {
     headerdrawfn();
   }
   if (MenuAlpha >= g_menuPromptAlphaMin && g_enableButtonPrompts != 0) {
-    u8 alpha =
-        (u8)(i32)(NuSinApprox((i32)((MenuAlpha - g_menuPromptAlphaMin) /
-                                    (1.0f - g_menuPromptAlphaMin) * 16384.0)) *
-                  128.0);
-    DrawMenuButtonPrompts(MenuInfo[menu->menu].confirm_prompt,
-                          MenuInfo[menu->menu].cancel_prompt, 1, MENUNORMALR,
-                          MENUNORMALG, MENUNORMALB, alpha);
+    DrawMenuButtonPrompts(
+        MenuInfo[menu->menu].confirm_prompt, MenuInfo[menu->menu].cancel_prompt,
+        1, MENUNORMALR, MENUNORMALG, MENUNORMALB,
+        (i32)(NuSinApprox((i32)((MenuAlpha - g_menuPromptAlphaMin) /
+                                (1.0f - g_menuPromptAlphaMin) * 16384.0)) *
+              128.0) &
+            0xff);
   }
 }
 

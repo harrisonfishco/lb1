@@ -243,18 +243,18 @@ static f32 g_unk009a7680 = 0.5f;
 // GLOBAL: LEGOBATMAN 0x02a109e0
 extern f32 g_unk02a109e0[16];
 
-// STUB: LEGOBATMAN 0x00701810
+// FUNCTION: LEGOBATMAN 0x00701810
 f32 *NuMotionAccumFilterGen::FUN_00701810() {
-  i32 n = frames;
-  if (n <= 1)
+  if (frames <= 1)
     return 0;
+  f32 t;
   f32 dx = 0.0f;
   f32 dy = 0.0f;
-  i32 cf = current_frame;
-  i32 idx = cf % n;
+  i32 idx = current_frame % frames;
+  i32 n = frames;
   if (n == 1) {
-  } else if (n == 2) {
-    switch (cf % (n * 2)) {
+  } else if (frames == 2) {
+    switch (current_frame % (frames * 2)) {
     case 0:
       dx = -g_unk009a7680;
       dy = g_unk009a7680;
@@ -264,16 +264,22 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
       dy = -g_unk009a7680;
       break;
     case 2:
-      dx = dy = -g_unk009a7680;
+      t = -g_unk009a7680;
+      dx = t;
+      dy = t;
       break;
-    case 3:
-      dx = dy = g_unk009a7680;
-      break;
+    case 3: {
+      f32 v = g_unk009a7680;
+      dx = v;
+      dy = v;
+    } break;
     }
-  } else if (n == 3) {
-    switch (cf % (n * 2)) {
+  } else if (frames == 3) {
+    switch (current_frame % (frames * 2)) {
     case 0:
-      dx = dy = -g_unk009a7680;
+      t = -g_unk009a7680;
+      dx = t;
+      dy = t;
       break;
     case 1:
       dx = g_unk009a7680;
@@ -287,42 +293,52 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
       dx = -g_unk009a7680;
       dy = g_unk009a7680;
       break;
-    case 4:
-      dx = dy = g_unk009a7680;
-      break;
+    case 4: {
+      f32 v = g_unk009a7680;
+      dx = v;
+      dy = v;
+    } break;
     case 5:
       dx = 0.0f;
       dy = -g_unk009a7680;
       break;
     }
-  } else if (n == 4) {
+  } else if (frames == 4) {
     switch (idx) {
     case 0:
       dx = -g_unk009a7680;
       dy = g_unk009a7680;
       break;
-    case 1:
-      dx = dy = g_unk009a7680;
-      break;
+    case 1: {
+      f32 v = g_unk009a7680;
+      dx = v;
+      dy = v;
+    } break;
     case 2:
-      dx = dy = -g_unk009a7680;
+      t = -g_unk009a7680;
+      dx = t;
+      dy = t;
       break;
     case 3:
       dx = g_unk009a7680;
       dy = -g_unk009a7680;
       break;
     }
-  } else if (n == 8) {
+  } else if (frames == 8) {
     switch (idx) {
     case 0:
       dx = -g_unk009a7680;
       dy = g_unk009a7680;
       break;
-    case 1:
-      dx = dy = g_unk009a7680;
-      break;
+    case 1: {
+      f32 v = g_unk009a7680;
+      dx = v;
+      dy = v;
+    } break;
     case 2:
-      dx = dy = -g_unk009a7680;
+      t = -g_unk009a7680;
+      dx = t;
+      dy = t;
       break;
     case 3:
       dx = g_unk009a7680;
@@ -345,7 +361,7 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
       dy = g_unk009a7680 * -2.0;
       break;
     }
-  } else if (n == 16) {
+  } else if (frames == 16) {
     switch (idx) {
     case 0:
       dx = -g_unk009a7680;
@@ -359,9 +375,11 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
       dx = 0.0f;
       dy = g_unk009a7680;
       break;
-    case 3:
-      dx = dy = g_unk009a7680;
-      break;
+    case 3: {
+      f32 v = g_unk009a7680;
+      dx = v;
+      dy = v;
+    } break;
     case 4:
       dx = g_unk009a7680;
       dy = 0.0f;
@@ -375,7 +393,9 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
       dy = -g_unk009a7680;
       break;
     case 7:
-      dx = dy = -g_unk009a7680;
+      t = -g_unk009a7680;
+      dx = t;
+      dy = t;
       break;
     case 8:
       dx = g_unk009a7680 * -2.0;
@@ -389,24 +409,29 @@ f32 *NuMotionAccumFilterGen::FUN_00701810() {
       dx = 0.0f;
       dy = g_unk009a7680 + g_unk009a7680;
       break;
-    case 11:
-      dx = dy = g_unk009a7680 + g_unk009a7680;
-      break;
+    case 11: {
+      f32 v = g_unk009a7680 + g_unk009a7680;
+      dx = v;
+      dy = v;
+    } break;
     case 12:
       dx = g_unk009a7680 + g_unk009a7680;
       dy = 0.0f;
       break;
     case 13:
-      dx = g_unk009a7680 + g_unk009a7680;
+      t = g_unk009a7680;
+      dx = g_unk009a7680 + t;
       dy = g_unk009a7680 * -2.0;
       break;
     case 14:
       dx = 0.0f;
       dy = g_unk009a7680 * -2.0;
       break;
-    case 15:
-      dx = dy = g_unk009a7680 * -2.0;
-      break;
+    case 15: {
+      f32 v = g_unk009a7680 * -2.0;
+      dx = v;
+      dy = v;
+    } break;
     }
   }
   u32 w = 0;

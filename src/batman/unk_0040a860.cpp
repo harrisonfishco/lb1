@@ -848,11 +848,11 @@ void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
 void NuMtxToQuat(numtx_s *m, NUQUAT *q);
 void NuQuatToMtx(NUQUAT *quat, numtx_s *out);
 
-// STUB: LEGOBATMAN 0x0040c550
+// FUNCTION: LEGOBATMAN 0x0040c550
 void FUN_0040c550(Unk40c550Obj *obj) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (obj != NULL && obj->f72 && !obj->f71 && obj->f70) {
-    f32 dist;
+    f32 len;
     f32 ratio;
     ATTRACTO *nearest;
     Unk40c550Mtx3 *m;
@@ -877,7 +877,7 @@ void FUN_0040c550(Unk40c550Obj *obj) {
     best = g_unk00851344;
     ATTRACTO *attracto = world->attractos;
     for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
-      dist = NuVecDistSqr(&obj->pos, &attracto->pos, NULL);
+      f32 dist = NuVecDistSqr(&obj->pos, &attracto->pos, NULL);
       if (dist < best) {
         best = dist;
         nearest = attracto;
@@ -907,8 +907,8 @@ void FUN_0040c550(Unk40c550Obj *obj) {
       }
       if (ratio > 0.0f) {
         NuLgtLaser(0, 0.0001f, 0.02f, 0.001f, &top, &d,
-                   ((i32)(qrand() * 0.0019531548023223877) << 24) | 0xf0, 0.2f,
-                   NuVecDist(p, &top, &d));
+                   ((i64)(qrand() * 0.0019531548023223877) << 24) | 0xf0, 0.2f,
+                   len = NuVecDist(p, &top, &d));
       }
       NuSpecialDrawAt(&entry->special, &mtx);
     }

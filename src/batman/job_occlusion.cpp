@@ -340,7 +340,7 @@ struct JobOccItem {
   unsigned char b[0x20];
 };
 
-// STUB: LEGOBATMAN 0x0073bbc0
+// FUNCTION: LEGOBATMAN 0x0073bbc0
 // The local names and their declaration order are chosen for their stack
 // slots: /Od orders the slots by name hash, then by declaration.
 void JobOccRun(JobOccJob *job) {
@@ -378,14 +378,13 @@ void JobOccRun(JobOccJob *job) {
   for (j = 0; j < numEntries && n < limit; j++) {
     while (!JobOccGetBit(pos, (const unsigned char *)bit))
       pos++;
-    switch (
-        +(signed char)JobOccGet2Bits((const unsigned char *)occlusion, pos)) {
-    case 1:
+    int state =
+        (signed char)JobOccGet2Bits((const unsigned char *)occlusion, pos);
+    if (state == 1) {
       if (JobOccUnk0073c1f0((const float *)&pBox[j * 2],
                             (const float *)countBuf, (void *)buffer,
                             (unsigned int)keptData))
         JobOccSet2Bits((unsigned char *)occlusion, pos, 0);
-      break;
     }
     n++;
     pos++;

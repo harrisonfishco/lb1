@@ -1002,9 +1002,6 @@ struct Unk006fb800Tag {
 };
 u32 *CopyPairs(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
                Unk006fb800Tag t);
-// _Insert_n's calls, where the uninitialised tag aliases the count argument.
-u32 *CopyPairs(u32 *first, u32 *last, u32 *dest, void *self, u32 *c,
-               Unk006fb800Tag t);
 
 struct Unk006fb800Obj {
   __declspec(noinline) u32 *Run(u32 *a, u32 *b, u32 *c);
@@ -1018,8 +1015,6 @@ u32 *Unk006fb800Obj::Run(u32 *a, u32 *b, u32 *c) {
 }
 
 u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
-                Unk006fb800Tag t);
-u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *self, u32 *c,
                 Unk006fb800Tag t);
 
 struct Unk006fb830Obj {
@@ -1091,6 +1086,10 @@ struct Vec006fc060 {
   u32 Size() { return first == 0 ? 0 : (u32)(last - first); }
   u32 Cap() { return first == 0 ? 0 : (u32)(end - first); }
   Iter006fc060 Begin() { return Iter006fc060(first, this); }
+  Pair006fc060 *Umove006fba60(Pair006fc060 *f, Pair006fc060 *l,
+                              Pair006fc060 *dest);
+  Pair006fc060 *Umove006fbcc0(Pair006fc060 *f, Pair006fc060 *l,
+                              Pair006fc060 *dest);
   void FUN_006fbcc0(Iter006fc060 where, u32 n, u32 *val);
   Iter006fc060 FUN_006fbfd0(Iter006fc060 where, u32 *val);
   void FUN_006fba60(Iter006fc060 where, u32 n, u32 *val);
@@ -1139,58 +1138,75 @@ struct Pair8 {
 };
 void FUN_006fa470(Pair8 *first, Pair8 *last, const Pair8 *value);
 
-// STUB: LEGOBATMAN 0x006fba60
+// The two are std::vector<8-byte T>::_Insert_n of VC8's <vector>, with _Umove
+// written again here: it is inlined on the growing path only.
+__forceinline Pair006fc060 *Vec006fc060::Umove006fba60(Pair006fc060 *f,
+                                                       Pair006fc060 *l,
+                                                       Pair006fc060 *dest) {
+  Unk006fb800Tag t;
+  t.c = 0;
+  return (Pair006fc060 *)CopyPairs((u32 *)f, (u32 *)l, (u32 *)dest, this,
+                                   Unk006fbPtrCat(), t);
+}
+
+__forceinline Pair006fc060 *Vec006fc060::Umove006fbcc0(Pair006fc060 *f,
+                                                       Pair006fc060 *l,
+                                                       Pair006fc060 *dest) {
+  Unk006fb800Tag t;
+  t.c = 0;
+  return (Pair006fc060 *)CopyPairs2((u32 *)f, (u32 *)l, (u32 *)dest, this,
+                                    Unk006fbPtrCat(), t);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fba60
 void Vec006fc060::FUN_006fba60(Iter006fc060 where, u32 n, u32 *val) {
-  Pair006fc060 *wp = where.ptr;
   Pair006fc060 tmp = *(Pair006fc060 *)val;
   u32 cap = Cap();
-  if (n != 0) {
-    if (0x1fffffffu - Size() < n) {
-      FUN_006fb8c0();
-    }
+  if (n == 0) {
+  } else if (0x1fffffffu - Size() < n) {
+    FUN_006fb8c0();
+  } else if (cap < Size() + n) {
+    cap = 0x1fffffff - cap / 2 < cap ? 0 : cap + cap / 2;
     if (cap < Size() + n) {
-      cap = (0x1fffffff - (cap >> 1) < cap) ? 0 : cap + (cap >> 1);
-      if (cap < Size() + n) {
-        cap = Size() + n;
-      }
-      Pair006fc060 *nv = (Pair006fc060 *)std::_Allocate(
-          cap, (POST_VERTEX_SHADER_CACHE_ENTRY *)0);
-      Unk006fb800Tag t;
-      u32 *p;
-      try {
-        t.c = 0;
-        p = CopyPairs((u32 *)first, (u32 *)wp, (u32 *)nv, this, (u32 *)n, t);
-        p = ((Unk006fb6a0Obj *)this)->Run(p, n, (u32 *)&tmp);
-        t.c = 0;
-        CopyPairs((u32 *)wp, (u32 *)last, p, this, (u32 *)n, t);
-        n += Size();
-      } catch (...) {
-        operator delete(nv);
-        throw;
-      }
-      if (first) {
-        operator delete(first);
-      }
-      end = nv + cap;
-      last = nv + n;
-      first = nv;
-      return;
+      cap = Size() + n;
     }
-    Pair006fc060 *l = last;
-    if ((u32)(l - wp) < n) {
-      ((Unk006fb800Obj *)this)->Run((u32 *)wp, (u32 *)l, (u32 *)(wp + n));
+    Pair006fc060 *nv = (Pair006fc060 *)std::_Allocate(
+        cap, (POST_VERTEX_SHADER_CACHE_ENTRY *)0);
+    Pair006fc060 *p = nv;
+    try {
+      p = Umove006fba60(first, where.ptr, nv);
+      p = (Pair006fc060 *)((Unk006fb6a0Obj *)this)
+              ->Run((u32 *)p, n, (u32 *)&tmp);
+      Umove006fba60(where.ptr, last, p);
+    } catch (...) {
+      operator delete(nv);
+      throw;
+    }
+    n += Size();
+    if (first) {
+      operator delete(first);
+    }
+    end = nv + cap;
+    last = nv + n;
+    first = nv;
+  } else if ((u32)(last - where.ptr) < n) {
+    ((Unk006fb800Obj *)this)
+        ->Run((u32 *)where.ptr, (u32 *)last, (u32 *)(where.ptr + n));
+    try {
       ((Unk006fb6a0Obj *)this)
-          ->Run((u32 *)last, n - (u32)(last - wp), (u32 *)&tmp);
+          ->Run((u32 *)last, n - (u32)(last - where.ptr), (u32 *)&tmp);
       last += n;
-      FUN_006fa470((Pair8 *)wp, (Pair8 *)(last - n), (Pair8 *)&tmp);
-      return;
+      FUN_006fa470((Pair8 *)where.ptr, (Pair8 *)(last - n), (Pair8 *)&tmp);
+    } catch (...) {
+      throw;
     }
-    Pair006fc060 *src = l - n;
+  } else {
+    Pair006fc060 *oldend = last;
     last = (Pair006fc060 *)((Unk006fb800Obj *)this)
-               ->Run((u32 *)src, (u32 *)l, (u32 *)l);
-    CopyBackward8((Elem8_006fb5d0 *)wp, (Elem8_006fb5d0 *)src,
-                  (Elem8_006fb5d0 *)l);
-    FUN_006fa470((Pair8 *)wp, (Pair8 *)(wp + n), (Pair8 *)&tmp);
+               ->Run((u32 *)(oldend - n), (u32 *)oldend, (u32 *)last);
+    CopyBackward8((Elem8_006fb5d0 *)where.ptr, (Elem8_006fb5d0 *)(oldend - n),
+                  (Elem8_006fb5d0 *)oldend);
+    FUN_006fa470((Pair8 *)where.ptr, (Pair8 *)(where.ptr + n), (Pair8 *)&tmp);
   }
 }
 
@@ -1198,58 +1214,55 @@ void FUN_006fa4a0(Pair8 *first, Pair8 *last, const Pair8 *value);
 Elem8_006fb5d0 *CopyBackward8b(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
                                Elem8_006fb5d0 *dest_end);
 
-// STUB: LEGOBATMAN 0x006fbcc0
+// FUNCTION: LEGOBATMAN 0x006fbcc0
 void Vec006fc060::FUN_006fbcc0(Iter006fc060 where, u32 n, u32 *val) {
-  Pair006fc060 *wp = where.ptr;
   Pair006fc060 tmp = *(Pair006fc060 *)val;
   u32 cap = Cap();
-  if (n != 0) {
-    if (0x1fffffffu - Size() < n) {
-      FUN_006fb940();
-    }
+  if (n == 0) {
+  } else if (0x1fffffffu - Size() < n) {
+    FUN_006fb940();
+  } else if (cap < Size() + n) {
+    cap = 0x1fffffff - cap / 2 < cap ? 0 : cap + cap / 2;
     if (cap < Size() + n) {
-      cap = (0x1fffffff - (cap >> 1) < cap) ? 0 : cap + (cap >> 1);
-      if (cap < Size() + n) {
-        cap = Size() + n;
-      }
-      Pair006fc060 *nv =
-          (Pair006fc060 *)std::_Allocate(cap, (Unk006f33b0Entry *)0);
-      Unk006fb800Tag t;
-      u32 *p;
-      try {
-        t.c = 0;
-        p = CopyPairs2((u32 *)first, (u32 *)wp, (u32 *)nv, this, (u32 *)n, t);
-        p = ((Unk006fb6e0Obj *)this)->Run(p, n, (u32 *)&tmp);
-        t.c = 0;
-        CopyPairs2((u32 *)wp, (u32 *)last, p, this, (u32 *)n, t);
-        n += Size();
-      } catch (...) {
-        operator delete(nv);
-        throw;
-      }
-      if (first) {
-        operator delete(first);
-      }
-      end = nv + cap;
-      last = nv + n;
-      first = nv;
-      return;
+      cap = Size() + n;
     }
-    Pair006fc060 *l = last;
-    if ((u32)(l - wp) < n) {
-      ((Unk006fb830Obj *)this)->Run((u32 *)wp, (u32 *)l, (u32 *)(wp + n));
+    Pair006fc060 *nv =
+        (Pair006fc060 *)std::_Allocate(cap, (Unk006f33b0Entry *)0);
+    Pair006fc060 *p = nv;
+    try {
+      p = Umove006fbcc0(first, where.ptr, nv);
+      p = (Pair006fc060 *)((Unk006fb6e0Obj *)this)
+              ->Run((u32 *)p, n, (u32 *)&tmp);
+      Umove006fbcc0(where.ptr, last, p);
+    } catch (...) {
+      operator delete(nv);
+      throw;
+    }
+    n += Size();
+    if (first) {
+      operator delete(first);
+    }
+    end = nv + cap;
+    last = nv + n;
+    first = nv;
+  } else if ((u32)(last - where.ptr) < n) {
+    ((Unk006fb830Obj *)this)
+        ->Run((u32 *)where.ptr, (u32 *)last, (u32 *)(where.ptr + n));
+    try {
       ((Unk006fb6e0Obj *)this)
-          ->Run((u32 *)last, n - (u32)(last - wp), (u32 *)&tmp);
+          ->Run((u32 *)last, n - (u32)(last - where.ptr), (u32 *)&tmp);
       last += n;
-      FUN_006fa4a0((Pair8 *)wp, (Pair8 *)(last - n), (Pair8 *)&tmp);
-      return;
+      FUN_006fa4a0((Pair8 *)where.ptr, (Pair8 *)(last - n), (Pair8 *)&tmp);
+    } catch (...) {
+      throw;
     }
-    Pair006fc060 *src = l - n;
+  } else {
+    Pair006fc060 *oldend = last;
     last = (Pair006fc060 *)((Unk006fb830Obj *)this)
-               ->Run((u32 *)src, (u32 *)l, (u32 *)l);
-    CopyBackward8b((Elem8_006fb5d0 *)wp, (Elem8_006fb5d0 *)src,
-                   (Elem8_006fb5d0 *)l);
-    FUN_006fa4a0((Pair8 *)wp, (Pair8 *)(wp + n), (Pair8 *)&tmp);
+               ->Run((u32 *)(oldend - n), (u32 *)oldend, (u32 *)last);
+    CopyBackward8b((Elem8_006fb5d0 *)where.ptr, (Elem8_006fb5d0 *)(oldend - n),
+                   (Elem8_006fb5d0 *)oldend);
+    FUN_006fa4a0((Pair8 *)where.ptr, (Pair8 *)(where.ptr + n), (Pair8 *)&tmp);
   }
 }
 

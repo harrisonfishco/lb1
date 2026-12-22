@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include <stdlib.h>
 
 // FUNCTION: LEGOBATMAN 0x00642690
 static f32 NuFabs(f32 f);
@@ -165,73 +166,59 @@ void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 // GLOBAL: LEGOBATMAN 0x00850ff8
 extern double g_unk00850ff8;
 
-// STUB: LEGOBATMAN 0x00642c00
+// FUNCTION: LEGOBATMAN 0x00642c00
 u32 FUN_00642c00(char *obj, void *special, u16 target, f32 *out, f32 *out2,
                  i16 *rot, f32 *size) {
-  f32 mn[3];
-  f32 mx[3];
-  f32 d[3];
-  f32 lim;
-  f32 cmp;
-  f32 a;
-  f32 b;
-  i32 diff;
-  i16 s;
+  nuvec_s mn;
+  nuvec_s mx;
+  nuvec_s d;
   if (out == 0 || out2 == 0 || rot == 0 || size == 0) {
     return 0;
   }
-  NuSpecialGetBounds(special, (nuvec_s *)mn, (nuvec_s *)mx);
+  NuSpecialGetBounds(special, &mn, &mx);
   i32 raw = RotDiff(*(u16 *)(obj + 0x5a), target);
-  diff = (raw ^ (raw >> 31)) - (raw >> 31);
+  i32 diff = abs(raw);
   if (diff < 0x2000) {
     *rot = 0;
-  } else if (diff <= 0x6000) {
-    *rot = (i16)((((raw >= 0) - 1) & 0x8000) + 0x4000);
-  } else {
+  } else if (diff > 0x6000) {
     *rot = (i16)0x8000;
-  }
-  NuVecSub((nuvec_s *)d, (nuvec_s *)mx, (nuvec_s *)mn);
-  s = *(i16 *)(obj + 0x9ca);
-  if (s == 0x4000 || s == -0x4000) {
-    lim = d[0] * g_unk00850ff8;
-    cmp = d[2];
   } else {
-    lim = d[2] * g_unk00850ff8;
-    cmp = d[0];
+    u16 r = raw < 0 ? 0xc000 : 0x4000;
+    *rot = r;
   }
-  if (cmp < lim) {
+  NuVecSub(&d, &mx, &mn);
+  i16 s = *(i16 *)(obj + 0x9ca);
+  if (s == 0x4000 || s == -0x4000) {
+    if (d.x * g_unk00850ff8 > d.z) {
+      *(i16 *)(obj + 0x9ca) = s + 0x4000;
+    }
+  } else if (d.z * g_unk00850ff8 > d.x) {
     *(i16 *)(obj + 0x9ca) = s + 0x4000;
   }
-  s = *rot;
-  if (s == 0) {
+  if (*rot == 0) {
     out[0] = 0.0f;
-    out[1] = -mn[1];
-    out[2] = -mn[2];
-    a = mn[2];
-    b = mx[2];
-  } else if (s == (i16)0x8000) {
+    out[1] = -mn.y;
+    out[2] = -mn.z;
+    *size = NuFabs(mn.z) + NuFabs(mx.z);
+  } else if (*rot == -0x8000) {
     out[0] = 0.0f;
-    out[1] = -mn[1];
-    out[2] = mx[2];
-    a = mn[2];
-    b = mx[2];
-  } else if (s == -0x4000) {
+    out[1] = -mn.y;
+    out[2] = mx.z;
+    *size = NuFabs(mn.z) + NuFabs(mx.z);
+  } else if (*rot == -0x4000) {
     out[0] = 0.0f;
-    out[1] = -mn[1];
-    out[2] = mx[0];
-    a = mn[0];
-    b = mx[0];
+    out[1] = -mn.y;
+    out[2] = mx.x;
+    *size = NuFabs(mn.x) + NuFabs(mx.x);
   } else {
     *rot = 0x4000;
     out[0] = 0.0f;
-    out[1] = -mn[1];
-    out[2] = -mn[0];
-    a = mn[0];
-    b = mx[0];
+    out[1] = -mn.y;
+    out[2] = -mn.x;
+    *size = NuFabs(mn.x) + NuFabs(mx.x);
   }
-  *size = NuFabs(b) + NuFabs(a);
   out2[0] = out[0];
-  out2[1] = (mx[1] - mn[1]) * 0.5 + out[1];
+  out2[1] = (mx.y - mn.y) * 0.5 + out[1];
   out2[2] = out[2];
   return target;
 }
@@ -526,57 +513,57 @@ i32 FUN_00643720(i32 key, i32 arg) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00643aa0
+// FUNCTION: LEGOBATMAN 0x00643aa0
 void FUN_00643aa0(char *obj, void *m, nuvec_s *out) {
-  f32 d[3];
-  f32 mm[6];
-  f32 v[3];
-  u16 s9ca;
-  i32 deg;
+  nuvec_s v;
+  nuvec_s mn;
+  nuvec_s mx;
+  nuvec_s d;
   NuVecRotateY(out, (nuvec_s *)(obj + 0x94c), *(u16 *)(obj + 0x246));
   NuSpecialGetBounds((char *)*(char **)(*(char **)(obj + 0x9bc) + 0xb0) + 0x30,
-                     (nuvec_s *)mm, (nuvec_s *)(mm + 3));
-  NuVecSub((nuvec_s *)d, (nuvec_s *)(mm + 3), (nuvec_s *)mm);
-  deg = g_unk00966754;
-  if ((d[2] + d[0]) * g_unk008510a8 <= d[1]) {
+                     &mn, &mx);
+  NuVecSub(&d, &mx, &mn);
+  i32 deg;
+  if ((d.x + d.z) * g_unk008510a8 > d.y) {
+    deg = g_unk00966754;
+  } else {
     deg = g_unk00966758;
   }
-  NuVecScale((nuvec_s *)d, (nuvec_s *)d, 0.5f);
-  s9ca = *(u16 *)(obj + 0x9ca);
-  mm[0] = -d[0];
-  mm[1] = -d[1];
-  mm[2] = -d[2];
-  mm[3] = d[0];
-  mm[4] = d[1];
-  mm[5] = d[2];
-  deg = (i16)deg;
+  NuVecScale(&d, &d, 0.5f);
+  u16 s9ca = *(u16 *)(obj + 0x9ca);
+  mn.x = -d.x;
+  mn.y = -d.y;
+  mn.z = -d.z;
+  mx.x = d.x;
+  mx.y = d.y;
+  mx.z = d.z;
   if (s9ca == 0) {
-    NuMtxSetRotationX(m, (deg * -0x10000) / 0x168);
-    NuVecMtxTransform((nuvec_s *)v, (nuvec_s *)(mm + 3), m);
-    NuVecSub((nuvec_s *)v, (nuvec_s *)v, (nuvec_s *)(mm + 3));
-    NuVecRotateY((nuvec_s *)v, (nuvec_s *)v, *(u16 *)(obj + 0x246));
+    NuMtxSetRotationX(m, ((i16)deg * -0x10000) / 0x168);
+    NuVecMtxTransform(&v, &mx, m);
+    NuVecSub(&v, &v, &mx);
+    NuVecRotateY(&v, &v, *(u16 *)(obj + 0x246));
+    NuVecAdd(out, out, &v);
   } else if (s9ca == 0x4000) {
-    NuMtxSetRotationZ(m, (deg * -0x10000) / 0x168);
-    mm[1] = mm[4];
-    NuVecMtxTransform((nuvec_s *)v, (nuvec_s *)mm, m);
-    NuVecSub((nuvec_s *)v, (nuvec_s *)v, (nuvec_s *)mm);
-    NuVecRotateY((nuvec_s *)v, (nuvec_s *)v, *(u16 *)(obj + 0x246) - 0xc000);
+    NuMtxSetRotationZ(m, ((i16)deg * -0x10000) / 0x168);
+    mn.y = mx.y;
+    NuVecMtxTransform(&v, &mn, m);
+    NuVecSub(&v, &v, &mn);
+    NuVecRotateY(&v, &v, *(u16 *)(obj + 0x246) - 0xc000);
+    NuVecAdd(out, out, &v);
+  } else if (s9ca == 0x8000) {
+    NuMtxSetRotationX(m, ((i16)deg * 0x10000) / 0x168);
+    mn.y = mx.y;
+    NuVecMtxTransform(&v, &mn, m);
+    NuVecSub(&v, &v, &mn);
+    NuVecRotateY(&v, &v, *(u16 *)(obj + 0x246) - 0x8000);
+    NuVecAdd(out, out, &v);
   } else {
-    i32 r = (deg * 0x10000) / 0x168;
-    if (s9ca == 0x8000) {
-      NuMtxSetRotationX(m, r);
-      mm[1] = mm[4];
-      NuVecMtxTransform((nuvec_s *)v, (nuvec_s *)mm, m);
-      NuVecSub((nuvec_s *)v, (nuvec_s *)v, (nuvec_s *)mm);
-      NuVecRotateY((nuvec_s *)v, (nuvec_s *)v, *(u16 *)(obj + 0x246) - 0x8000);
-    } else {
-      NuMtxSetRotationZ(m, r);
-      NuVecMtxTransform((nuvec_s *)v, (nuvec_s *)(mm + 3), m);
-      NuVecSub((nuvec_s *)v, (nuvec_s *)v, (nuvec_s *)(mm + 3));
-      NuVecRotateY((nuvec_s *)v, (nuvec_s *)v, *(u16 *)(obj + 0x246) - 0x4000);
-    }
+    NuMtxSetRotationZ(m, ((i16)deg * 0x10000) / 0x168);
+    NuVecMtxTransform(&v, &mx, m);
+    NuVecSub(&v, &v, &mx);
+    NuVecRotateY(&v, &v, *(u16 *)(obj + 0x246) - 0x4000);
+    NuVecAdd(out, out, &v);
   }
-  NuVecAdd(out, out, (nuvec_s *)v);
   NuMtxRotateY(m, s9ca);
 }
 

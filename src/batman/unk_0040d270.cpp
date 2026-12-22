@@ -1053,6 +1053,10 @@ struct Unk40f480Sys {
   char pad522c[4];
   char *ents;
 };
+static inline void SetBit40f480(u32 *m, i32 i) { m[i >> 5] |= 1 << (i & 0x1f); }
+static inline void ClearBit40f480(u32 *m, i32 i) {
+  m[i >> 5] &= ~(1 << (i & 0x1f));
+}
 struct Unk40f480Obj {
   char pad0[0x80];
   char pos[12];
@@ -1063,7 +1067,7 @@ extern f32 g_unk00851344;
 extern i32 g_unk00a9606c;
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-// STUB: LEGOBATMAN 0x0040f480
+// FUNCTION: LEGOBATMAN 0x0040f480
 void Unk_0040f480(Unk40f480Sys *sys, Unk40f480Obj *obj) {
   f32 best = g_unk00851344;
   char *bestEnt = 0;
@@ -1071,15 +1075,15 @@ void Unk_0040f480(Unk40f480Sys *sys, Unk40f480Obj *obj) {
   u32 *mask = obj->mask;
   if (mask != 0) {
     char *e = sys->ents;
-    if (e != 0 && sys->count > 0) {
+    if (e != 0) {
       for (i32 i = 0; i < sys->count; i++, e += 0x12c) {
         if (e[0x123] & 1) {
-          mask[i >> 5] |= 1 << (i & 0x1f);
+          SetBit40f480(mask, i);
         } else {
           u32 fl = *(u32 *)(e + 0xa0);
           if (!(fl & 1) && (fl & 0x800000) && (fl & 0x4000)) {
             if ((fl & 0x8000) && (e[0xa4] & 1)) {
-              u32 u = ((u32 *)obj->mask)[i];
+              u32 u = obj->mask[i + 0x10];
               f32 v = (f32)u;
               if (v < best) {
                 best = v;
@@ -1088,9 +1092,7 @@ void Unk_0040f480(Unk40f480Sys *sys, Unk40f480Obj *obj) {
               }
             }
           } else {
-            u32 bit = 1 << (i & 0x1f);
-            u32 *w = &mask[i >> 5];
-            *w &= ~bit;
+            ClearBit40f480(mask, i);
           }
         }
       }
@@ -1099,19 +1101,14 @@ void Unk_0040f480(Unk40f480Sys *sys, Unk40f480Obj *obj) {
           f32 x, y, z;
         } tmp;
         mask[bestIdx + 0x10] = g_unk00a9606c;
-        u32 bit = 1 << (bestIdx & 0x1f);
-        u32 *w = &mask[bestIdx >> 5];
-        *w &= ~bit;
+        ClearBit40f480(mask, bestIdx);
         NuVecSub((nuvec_s *)&tmp, (nuvec_s *)(bestEnt + 0x58),
                  (nuvec_s *)obj->pos);
-        if (NewRayCastScaleYMask((nuvec_s *)obj->pos, (nuvec_s *)&tmp, 0.0f,
-                                 1.0f, 0, 0)) {
-          if (*(i16 *)(bestEnt + 0x10e) != -1 &&
-              TerrainPlatId() == *(i16 *)(bestEnt + 0x10e))
-            *w |= bit;
-        } else {
-          *w |= bit;
-        }
+        if (!NewRayCastScaleYMask((nuvec_s *)obj->pos, (nuvec_s *)&tmp, 0.0f,
+                                  1.0f, 0, 0) ||
+            (*(i16 *)(bestEnt + 0x10e) != -1 &&
+             TerrainPlatId() == *(i16 *)(bestEnt + 0x10e)))
+          SetBit40f480(mask, bestIdx);
       }
     }
   }

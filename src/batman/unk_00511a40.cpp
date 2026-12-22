@@ -76,65 +76,48 @@ struct Unk00511b40 {
   void Update(f32 dt);
 };
 
-// STUB: LEGOBATMAN 0x00511b40
+// FUNCTION: LEGOBATMAN 0x00511b40
 void Unk00511b40::Update(f32 dt) {
-  i32 i = 0;
-  f32 d;
-  f32 t;
-  if (count > 0) {
-    do {
-      fvals[i] = SeekValF(fvals[i], i == f20 ? g_unk00859ad4 : g_unk00945924,
-                          dt * g_unk00945a0c);
-      i++;
-    } while (i < count);
+  for (i32 i = 0; i < count; i++) {
+    fvals[i] = SeekValF(fvals[i], i == f20 ? g_unk00859ad4 : g_unk00945924,
+                        dt * g_unk00945a0c);
   }
-  bool cond;
-  i32 s = state;
-  switch (s) {
+  switch (state) {
   case 1:
-    t = f1c - dt * 5.0;
-    f1c = t;
-    d = t < g_unk00851130 ? 0.0f : t;
-    f1c = d;
-    if (d == 0.0f && (f64)0.999f <= f8)
+    f1c = f1c - dt * 5.0;
+    f1c = f1c < g_unk00851130 ? 0.0f : f1c;
+    if (f1c == 0.0f && (f64)0.999f <= f8)
       state = 0;
     fc = 1.0f;
     break;
   case 3:
     f1c = 0.0f;
     fc = 1.0f;
-    if (s != 3)
-      break;
-    cond = f8 < (f64)0.999f;
-    goto tail;
+    if (state == 3 && f8 >= (f64)0.999f)
+      state = 0;
+    break;
   case 2:
-    t = 5.0 * dt + f1c;
-    f1c = t;
-    d = g_unk00851088 < t ? 1.0f : t;
-    f1c = d;
-    if (d == 1.0f && f8 <= g_unk0085caec)
+    f1c = 5.0 * dt + f1c;
+    f1c = g_unk00851088 < f1c ? 1.0f : f1c;
+    if (f1c == 1.0f && f8 <= g_unk0085caec)
       state = 0;
     fc = 0.0f;
     break;
   case 4:
     fc = 0.0f;
-    if (s != 4)
-      break;
-    cond = g_unk0085caec < f8;
-  tail:
-    if (!cond)
+    if (state == 4 && f8 <= g_unk0085caec)
       state = 0;
     break;
   }
   f8 = SeekValF(f8, fc, dt * 1000.0);
-  d = (f32)(1.0 / (f32)count * (f32)f20);
+  f32 inv = 1.0f / (f32)count;
+  f32 d = inv * (f32)f20;
   f14 = d;
-  t = d - f18;
-  if (fabs(t) <= fabs(t - 1.0)) {
-    if (fabs(t + 1.0) < fabs(t))
-      f18 = f18 - 1.0;
-  } else {
-    f18 = f18 + 1.0;
+  f32 t = d - f18;
+  if (NuFabs(t - 1.0f) < NuFabs(t)) {
+    f18 = f18 + 1.0f;
+  } else if (NuFabs(t + 1.0f) < NuFabs(t)) {
+    f18 = f18 - 1.0f;
   }
   f18 = SeekValF(f18, d, g_unk00945a08 * dt);
 }

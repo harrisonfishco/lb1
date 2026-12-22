@@ -913,18 +913,14 @@ DETONATOR_s *Detonator_FindOldest(GameObject_s *owner, f32 range) {
   return oldest;
 }
 
-// STUB: LEGOBATMAN 0x005d5c20
-// close: orig walks flags (+0x29) and character (+0x34) with two separate
-// pointer IVs and an extra callee-saved reg; ours folds them into one.
+// FUNCTION: LEGOBATMAN 0x005d5c20
 DETONATOR_s *Detonator_FindCharacterDetonator(GameObject_s *character) {
   if (Detonator != 0) {
-    i32 count = Detonator->count;
     DETONATOR_s *list = Detonator->detonators;
-    for (i32 i = 0; i < count; i++) {
-      if ((list[i].flags & 1) != 0) {
-        if (list[i].character == character)
-          return &list[i];
-      }
+    DETONATOR_s *det = list;
+    for (i32 i = 0; i < Detonator->count; i++, det++) {
+      if ((det->flags & 1) && list[i].character == character)
+        return &list[i];
     }
   }
   return 0;
@@ -1167,21 +1163,18 @@ void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 
-// STUB: LEGOBATMAN 0x005d5f70
+// FUNCTION: LEGOBATMAN 0x005d5f70
 i32 Unk5d5f70Obj::FUN_005d5f70() {
   NUVEC b;
   NUVEC a;
   i32 z = 0;
   a = p->pos;
   b.x = b.y = 0.0f;
-  b.z = p->f1dc + 0.1;
+  b.z = p->f1dc + 0.1f;
   NuVecRotateY(&b, &b, angle);
-  if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, z, z)) {
-    z++;
-    IgnoreWallSplines = 0;
-    return z;
-  }
-  IgnoreWallSplines = z;
+  if (NewRayCastScaleYMask(&a, &b, 0.0f, 1.0f, z, z))
+    z = 1;
+  IgnoreWallSplines = 0;
   return z;
 }
 

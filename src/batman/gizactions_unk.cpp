@@ -385,7 +385,7 @@ char *NuSpecialGetInstAnim(nuhspecial_s *sp);
 void FUN_00632630(void *list, i32 index, void *special);
 void SetEntryFlag1(void *list, i32 index, i32 on);
 
-// STUB: LEGOBATMAN 0x00484c00
+// FUNCTION: LEGOBATMAN 0x00484c00
 void GizActions_SetRailSpecial(void *flow, void *box, char **params,
                                i32 count) {
   char *name = 0;
@@ -396,7 +396,8 @@ void GizActions_SetRailSpecial(void *flow, void *box, char **params,
   for (i32 i = 0; i < count; i++) {
     char *s = NuStrIStr(params[i], "playerid");
     if (s != 0) {
-      player_id = NuAToI(s + NuStrLen("playerid") + 1);
+      s += NuStrLen("playerid") + 1;
+      player_id = NuAToI(s);
     } else if ((s = NuStrIStr(params[i], "special")) != 0) {
       i32 len = NuStrLen("special");
       name = s + len + 1;
@@ -424,7 +425,7 @@ void FUN_0063fc80(void *o, void *s, i32 id);
 void Unk_0063fc20(void *o, void *v);
 void Light_SetBit0(void *l, i32 on);
 
-// STUB: LEGOBATMAN 0x00484f20
+// FUNCTION: LEGOBATMAN 0x00484f20
 void GizActions_SetRTL(void *flow, void *box, char **params, i32 count) {
   nuvec_s color;
   i32 id = -1;
@@ -434,15 +435,19 @@ void GizActions_SetRTL(void *flow, void *box, char **params, i32 count) {
   for (i32 i = 0; i < count; i++) {
     s = NuStrIStr(params[i], "rtl_id");
     if (s != 0) {
-      id = NuAToI(s + NuStrLen("rtl_id") + 1);
+      s += NuStrLen("rtl_id") + 1;
+      id = NuAToI(s);
     } else if ((s = NuStrIStr(params[i], "r=")) != 0) {
-      color.x = NuAToF(s + NuStrLen("r") + 1);
+      s += NuStrLen("r") + 1;
+      color.x = NuAToF(s);
       have_color = 1;
     } else if ((s = NuStrIStr(params[i], "g=")) != 0) {
-      color.y = NuAToF(s + NuStrLen("g") + 1);
+      s += NuStrLen("g") + 1;
+      color.y = NuAToF(s);
       have_color = 1;
     } else if ((s = NuStrIStr(params[i], "b=")) != 0) {
-      color.z = NuAToF(s + NuStrLen("b") + 1);
+      s += NuStrLen("b") + 1;
+      color.z = NuAToF(s);
       have_color = 1;
     } else if (NuStrIStr(params[i], "TRUE") != 0) {
       on = 0;

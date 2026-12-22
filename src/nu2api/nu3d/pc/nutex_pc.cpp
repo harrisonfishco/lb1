@@ -1247,14 +1247,16 @@ u32 NuTexUnk006e6880(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h,
     ret = *offset + 0x7f;
     u32 size = w * h * 4;
     *offset = (ret & 0xffffff80) + size;
-    memcpy((void *)(ret & 0xffffff80), lr.pBits, size);
+    ret &= 0xffffff80;
+    memcpy((void *)ret, lr.pBits, size);
     break;
   }
   case 1: {
-    u32 size = w * h * 16;
     ret = *offset + 0x7f;
-    *offset = size + (ret & 0xffffff80);
-    memcpy((void *)(ret & 0xffffff80), lr.pBits, size);
+    u32 size = w * h * 16;
+    *offset = (ret & 0xffffff80) + size;
+    ret &= 0xffffff80;
+    memcpy((void *)ret, lr.pBits, size);
     break;
   }
   }
@@ -1292,79 +1294,71 @@ extern "C" void PCDeviceCreateTextureFromMemoryEx(
 void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
                   IDirect3DTexture9 **out) {
   i32 format = 0;
+  u32 skip = 0;
   *out = 0;
   i32 type = info->fmt;
-  if ((type != 1 && type != 2 && type != 6) || info->w <= 16 || info->h <= 16) {
+  if ((type == 1 || type == 2 || type == 6) && info->w > 16 && info->h > 16) {
+    if (g_unk0094c074 == 0) {
+      skip = 1;
+    }
+    u32 levels = tex->mips < 1 ? 1 : tex->mips;
+    const char *src = tex->data;
+    switch (type) {
+    case 1:
+    case 2:
+      format = 0x31545844;
+      break;
+    case 6:
+      format = 0x35545844;
+      break;
+    default:
+      Unk_006e40d0();
+      break;
+    }
+    if (skip >= levels) {
+      skip = 0;
+    }
+    BeginUnk009d58f4Section();
+    u32 w = tex->w >> skip < 1 ? 1 : tex->w >> skip;
+    u32 h = tex->h >> skip < 1 ? 1 : tex->h >> skip;
+    PCDeviceCreateTexture(h, w, levels - skip, 0, format, 1, (void **)out);
+    EndUnk009d58f4Section();
+    if (bgProcIsBgThread() != 0 && PcGetFlag009d58f8() != 0) {
+      Sleep(10);
+    }
+    u32 hh = tex->h;
+    u32 ww = tex->w;
+    for (u32 i = 0; i != levels; i++) {
+      u32 bh = hh >> 2 < 1 ? 1 : hh >> 2;
+      u32 bw = ww >> 2 < 1 ? 1 : ww >> 2;
+      u32 row = bh * (format == 0x31545844 ? 8 : 16);
+      if (i < skip) {
+        src += row * bw;
+      } else {
+        D3DLOCKED_RECT lr;
+        BeginUnk009d58f4Section();
+        HRESULT hr = (*out)->LockRect(i - skip, &lr, 0, 0);
+        EndUnk009d58f4Section();
+        if (hr >= 0) {
+          char *dst = (char *)lr.pBits;
+          for (u32 n = 0; n < bw; n++) {
+            memcpy(dst, src, row);
+            src += row;
+            dst += lr.Pitch;
+          }
+          BeginUnk009d58f4Section();
+          (*out)->UnlockRect(i - skip);
+          EndUnk009d58f4Section();
+        }
+      }
+      hh = hh >> 1 < 1 ? 1 : hh >> 1;
+      ww = ww >> 1 < 1 ? 1 : ww >> 1;
+    }
+  } else {
     BeginUnk009d58f4Section();
     PCDeviceCreateTextureFromMemoryEx(tex, size, -3, -3, -1, 0, 0, 1, -1, -1, 0,
                                       0, 0, (void **)out);
     EndUnk009d58f4Section();
-    return;
-  }
-  u32 skip = g_unk0094c074 == 0;
-  u32 levels = tex->mips;
-  const char *src = tex->data;
-  if (levels == 0) {
-    levels = 1;
-  }
-  if (type > 0 && type < 3) {
-    format = 0x31545844;
-  } else if (type == 6) {
-    format = 0x35545844;
-  } else {
-    Unk_006e40d0();
-  }
-  if (levels <= skip) {
-    skip = 0;
-  }
-  BeginUnk009d58f4Section();
-  u32 w = tex->w >> skip;
-  if (w == 0) {
-    w = 1;
-  }
-  u32 h = tex->h >> skip;
-  if (h == 0) {
-    h = 1;
-  }
-  PCDeviceCreateTexture(h, w, levels - skip, 0, format, 1, (void **)out);
-  EndUnk009d58f4Section();
-  if (bgProcIsBgThread() != 0 && PcGetFlag009d58f8() != 0) {
-    Sleep(10);
-  }
-  u32 hh = tex->h;
-  u32 ww = tex->w;
-  i32 level = -(i32)skip;
-  for (u32 i = 0; i != levels; i++, level++) {
-    u32 bh = hh >> 2;
-    if (bh == 0) {
-      bh = 1;
-    }
-    u32 bw = ww >> 2;
-    if (bw == 0) {
-      bw = 1;
-    }
-    u32 row = ((format != 0x31545844) * 8 + 8) * bh;
-    if (i < skip) {
-      src += row * bw;
-    } else {
-      D3DLOCKED_RECT lr;
-      BeginUnk009d58f4Section();
-      HRESULT hr = (*out)->LockRect(level, &lr, 0, 0);
-      EndUnk009d58f4Section();
-      char *dst = (char *)lr.pBits;
-      if (hr >= 0) {
-        for (u32 n = bw; n != 0; n--) {
-          memcpy(dst, src, row);
-          src += row;
-          dst += lr.Pitch;
-        }
-        BeginUnk009d58f4Section();
-        (*out)->UnlockRect(level);
-        EndUnk009d58f4Section();
-      }
-    }
-    hh >>= 1;
-    ww >>= 1;
   }
 }
 

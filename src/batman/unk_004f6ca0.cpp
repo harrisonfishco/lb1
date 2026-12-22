@@ -392,7 +392,7 @@ struct BatIdentChar {
 };
 extern int g_unk00944150;
 extern BatIdentChar g_unk00944158b[4];
-extern int g_unk009cd0b8;
+static int g_unk009cd0b8;
 extern void *g_unk009ccf08;
 extern void *g_unk009ccf0c;
 extern void *g_unk009ccefc;
@@ -537,9 +537,10 @@ void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004f5440
+static __inline void *AsPtr_004f5440(i32 x) { return (void *)x; }
+// FUNCTION: LEGOBATMAN 0x004f5440
 static void LoadPermData(u32 *p, i32 end) {
-  char buf[0x7c];
+  char buf[0x80];
   if (g_unk00944150 != 0) {
     g_unk009cd0b8 = 1;
     *p = (*p + 3) & ~3;
@@ -549,17 +550,18 @@ static void LoadPermData(u32 *p, i32 end) {
       g_unk00944150 = 0;
     } else {
       g_unk009cd0b8 = 2;
-      for (BatIdentChar *c = g_unk00944158b; c < &g_unk00944158b[4]; c++) {
+      for (i32 i = 0; i < 4; i++) {
+        BatIdentChar *c = &g_unk00944158b[i];
         *p = (*p + 3) & ~3;
         NuStrCpy(buf, "chars\\");
         NuStrCat(buf, c->dir);
         NuStrCat(buf, "\\");
         NuStrCat(buf, c->file);
         NuStrCat(buf, ".ghg");
-        c->result = FUN_00732530(buf, p, (void *)end);
+        c->result = FUN_00732530(buf, p, AsPtr_004f5440(end));
       }
-      *p = (*p + 3) & ~3;
       g_unk009cd0b8 = 3;
+      *p = (*p + 3) & ~3;
       void *scn =
           _NuGScnRead(p, end, "levels\\ttbatident\\ttbatident\\ttbatident.gsc");
       g_unk009ccef8 = scn;
@@ -569,10 +571,12 @@ static void LoadPermData(u32 *p, i32 end) {
         g_unk00944150 = 0;
       } else {
         g_unk009cd0b8 = 4;
-        g_unk009ccefc = FUN_0058bd60(
-            "levels\\ttbatident\\ttbatident\\ttbatident.rtl", p, (void *)end);
-        g_unk009ccf00 = edrtlBurnoutLoad(
-            "levels\\ttbatident\\ttbatident\\ttbatident.bur", p, (void *)end);
+        g_unk009ccefc =
+            FUN_0058bd60("levels\\ttbatident\\ttbatident\\ttbatident.rtl", p,
+                         AsPtr_004f5440(end));
+        g_unk009ccf00 =
+            edrtlBurnoutLoad("levels\\ttbatident\\ttbatident\\ttbatident.bur",
+                             p, AsPtr_004f5440(end));
         g_unk009cd078 = 775.0f;
         g_unk009cd07c = 790.0f;
         g_unk009cd098 = 0;
@@ -649,7 +653,7 @@ void FUN_004f5d40() {
 }
 
 extern f32 g_unk00944148, g_unk0094414c, g_unk0094419c, g_unk00944198;
-extern void *g_unk009cced8;
+extern volatile i32 g_unk009cced8; // set by the loading thread
 extern char *g_unk00944154;
 extern i32 g_unk009ccf04;
 extern i32 g_unk00a28b4c, g_unk00a28b50;
@@ -665,14 +669,14 @@ extern void FUN_006d1e40(i32 a, i32 b, f32 c);
 extern i32 instNuGCutSceneIsFinished(void *cutscene);
 extern void FUN_006d1200(void *cutscene);
 
-// STUB: LEGOBATMAN 0x004f5740
+// FUNCTION: LEGOBATMAN 0x004f5740
 void Unk_004f5740(f32 a, f32 b) {
   f32 p;
   if (g_unk00944150 == 0) {
     return;
   }
   if (g_unk009cd0b8 == 5 && g_unk009cced8 != 0 &&
-      a >= (p = g_unk0094414c + 5.0 + g_unk00944148 + g_unk00944148) &&
+      a >= (p = g_unk00944148 + 5.0 + g_unk00944148 + g_unk0094414c) &&
       b >= (p = g_unk00944148 + 4.0 + g_unk00944148 + g_unk0094414c)) {
     FUN_006cf0c0(g_unk009ccf0c);
     instNuGCutSceneStart(g_unk009ccf0c);
@@ -695,12 +699,12 @@ void Unk_004f5740(f32 a, f32 b) {
   if (g_unk009cd0b8 == 6) {
     rtlFrameUpdate(g_unk00a95fe0);
     g_unk009ccf60 = g_unk009ccf60 + g_unk00a95fe0;
-    if (g_unk009ccf04 == 0 || music_man.GetStatus(0x10, 0) == 4 ||
-        3.0f <= g_unk009ccf60) {
+    if (g_unk009ccf04 != 0 && music_man.GetStatus(0x10, 0) != 4 &&
+        g_unk009ccf60 < 3.0f) {
+      *(f32 *)((char *)g_unk009ccf0c + 0x98) = 0.0f;
+    } else {
       g_unk009ccf04 = 0;
       *(f32 *)((char *)g_unk009ccf0c + 0x98) = g_unk009ccf68 * g_unk00a95fe0;
-    } else {
-      *(f32 *)((char *)g_unk009ccf0c + 0x98) = 0.0f;
     }
     if (g_unk009ccef8 != 0) {
       FUN_00738160(g_unk009ccef8, g_unk00a95fe0 * 60.0);
@@ -708,7 +712,7 @@ void Unk_004f5740(f32 a, f32 b) {
     FUN_006d1e40(0, 0, 1.0f);
     if (instNuGCutSceneIsFinished(g_unk009ccf0c) != 0) {
       g_unk009cd0b8 = 7;
-    } else if (g_unk00944198 <= g_unk009ccf60) {
+    } else if (g_unk009ccf60 >= g_unk00944198) {
       g_unk009cd0b4 = g_unk009cd0b4 + g_unk00a95fe0;
       if ((g_unk00a96390 & g_unk0095f750) != 0 ||
           (g_unk00a963f0 & g_unk0095f750) != 0) {
@@ -724,7 +728,7 @@ void Unk_004f5740(f32 a, f32 b) {
   if (g_unk009cd0b8 == 7) {
     g_unk009cd0bc = g_unk009cd0bc + g_unk00a95fe0;
   }
-  if (!(g_unk0094419c < 0.0f)) {
+  if (g_unk0094419c >= 0.0f) {
     g_unk0094419c = g_unk0094419c + g_unk00a95fe0;
   }
 }
@@ -848,11 +852,9 @@ void Unk_004f5e40(void) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004f6180
+// FUNCTION: LEGOBATMAN 0x004f6180
 static int FindSpecialMtx_004f6180(SpecialSlot *out, SpecialMtx *mtx) {
-  out->v[0] = 0;
-  out->v[1] = 0;
-  out->v[2] = 0;
+  memset(out, 0, sizeof(*out));
   if (g_unk009cd0c8 != 0 &&
       NuSpecialFind(g_unk009cd0c8, out, g_unk00944078, 1) != 0) {
     *mtx = *NuSpecialGetDrawMtx(out);
@@ -2109,7 +2111,7 @@ void Unk_004f7d80(i32 show_legal) {
   g_unk00a958fc = ConfigureMusic("audio\\music.txt", THINGS_BUF, THINGS_END);
   SfxSetFileTable((SFX_FILE_INFO *)g_unk00a958fc);
   InitSfx(THINGS_BUF, things_buffer_end, "Audio\\Audio.cfg");
-  g_unk009cced8 = (void *)1;
+  g_unk009cced8 = 1;
   FUN_005a5470((i32)THINGS_BUF, *(i32 *)THINGS_END);
   g_unk009cb1ec = GameBufferAlloc(THINGS_BUF, THINGS_END, 0x80);
   g_unk009cb1e4 = GameBufferAlloc(THINGS_BUF, THINGS_END, 0x80);

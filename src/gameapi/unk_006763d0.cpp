@@ -141,7 +141,7 @@ struct PuzzleView {
   u8 b90;
 };
 
-// STUB: LEGOBATMAN 0x00678280
+// FUNCTION: LEGOBATMAN 0x00678280
 void Puzzle_InitShadow(PUZZLE *puzzle) {
   PuzzleView *v = (PuzzleView *)puzzle;
   char order[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, -1};
@@ -169,20 +169,19 @@ void Puzzle_InitShadow(PUZZLE *puzzle) {
     v->b8c = 1;
     v->b8d = 1;
     v->b90 = 0;
-    *(i32 *)&v->b86[0] = -1;
+    memset(&v->b86[0], -1, 4);
     for (i32 i = 0; i < 4; i++) {
-      i32 k = (char)(qrand() % (0xffff / n + 1));
+      char k = (char)(qrand() / (0xffff / n + 1));
       v->b86[i] = order[k];
-      if (k < n)
-        memcpy(&order[k], &order[k + 1], n - k);
+      for (i32 j = k; j < n; j++)
+        order[j] = order[j + 1];
       n--;
     }
     v->s56 = 0;
   }
 }
 
-// STUB: LEGOBATMAN 0x006784c0
-// The b6 |= insert keeps the char in dx (orig ax); all else matches.
+// FUNCTION: LEGOBATMAN 0x006784c0
 i32 Puzzles_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   nuvec_s offset = v000;
@@ -199,7 +198,8 @@ i32 Puzzles_Load(void *world_ptr, void *unused) {
   world->puzzle_sys->count = 0;
   puzzle = world->puzzle_sys->puzzles;
   for (i = 0; i < count; i++, puzzle++) {
-    EdFileRead(puzzle->name, EdFileReadChar());
+    i32 len = EdFileReadChar();
+    EdFileRead(puzzle->name, len);
     EdFileReadNuVec(&puzzle->pos);
     puzzle->f4c = EdFileReadFloat();
     puzzle->b6 |= (u8)EdFileReadChar();

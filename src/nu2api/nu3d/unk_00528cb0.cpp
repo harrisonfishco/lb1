@@ -46,17 +46,17 @@ void PCInitStrings(void) {
   case 3:
     e = g_pcStrings_lang3;
     break;
-  case 4:
-    e = g_pcStrings_lang4;
-    break;
   case 5:
     e = g_pcStrings_lang5;
     break;
-  case 6:
-    e = g_pcStrings_lang6;
+  case 4:
+    e = g_pcStrings_lang4;
     break;
   case 7:
     e = g_pcStrings_lang7;
+    break;
+  case 6:
+    e = g_pcStrings_lang6;
     break;
   case 10:
     e = g_pcStrings_lang10;

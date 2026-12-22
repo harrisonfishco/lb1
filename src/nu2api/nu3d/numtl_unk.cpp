@@ -582,54 +582,38 @@ struct Unk006efcf0Obj {
 void FUN_006efcf0(Unk006efcf0Obj *obj) {
   char *mtl = Unk_006930b0(obj->f1f4);
   char a = (obj->f9c & 0xffffff) != 0;
-  u32 x;
-  u32 y;
 
   if ((obj->f270 & 0x2000) != 0) {
     g_d3dCoreGrab.FUN_0052bb00(1, 1, 0);
-    x = 1;
-  } else {
-    if ((obj->f40 & 0xf) == 0) {
-      g_d3dCoreGrab.FUN_0052bb00(a, 0, 0);
-      g_d3dCoreGrab.FUN_0052bb00((~*(u32 *)(mtl + 0x5ac) & 2) >> 1, 0, 1);
-      x = (~*(u32 *)(mtl + 0x5ac) & 8) >> 3;
-      g_d3dCoreGrab.FUN_0052bb00(x, x, 3);
-      y = (*(u32 *)(mtl + 0x5ac) & 0x20) >> 5;
-      x = y;
-      goto tail;
-    }
-    if ((obj->f26e & 1) == 0) {
-      g_d3dCoreGrab.FUN_0052bb00(a, 1, 0);
-      g_d3dCoreGrab.FUN_0052bb00((~*(u32 *)(mtl + 0x5ac) & 2) >> 1, 0, 1);
-      g_d3dCoreGrab.FUN_0052bb00((~*(u32 *)(mtl + 0x5ac) & 8) >> 3, 1, 3);
-      x = 1;
-      y = (*(u32 *)(mtl + 0x5ac) & 0x20) >> 5;
-      goto tail;
-    }
+    g_d3dCoreGrab.FUN_0052bb00(1, 1, 1);
+    g_d3dCoreGrab.FUN_0052bb00(1, 1, 3);
+    g_d3dCoreGrab.FUN_0052bb00(1, 1, 4);
+  } else if ((obj->f40 & 0xf) == 0) {
+    g_d3dCoreGrab.FUN_0052bb00(a, 0, 0);
+    g_d3dCoreGrab.FUN_0052bb00((~*(u32 *)(mtl + 0x5ac) & 2) >> 1, 0, 1);
+    u32 x = (~*(u32 *)(mtl + 0x5ac) & 8) >> 3;
+    g_d3dCoreGrab.FUN_0052bb00(x, x, 3);
+    u32 y = (*(u32 *)(mtl + 0x5ac) & 0x20) >> 5;
+    g_d3dCoreGrab.FUN_0052bb00(y, y, 4);
+  } else if ((obj->f26e & 1) != 0) {
     g_d3dCoreGrab.FUN_0052bb00(a, 1, 0);
-    x = 0;
+    g_d3dCoreGrab.FUN_0052bb00(1, 0, 1);
+    g_d3dCoreGrab.FUN_0052bb00(1, 1, 3);
+    g_d3dCoreGrab.FUN_0052bb00(1, 1, 4);
+  } else {
+    g_d3dCoreGrab.FUN_0052bb00(a, 1, 0);
+    g_d3dCoreGrab.FUN_0052bb00((~*(u32 *)(mtl + 0x5ac) & 2) >> 1, 0, 1);
+    g_d3dCoreGrab.FUN_0052bb00((~*(u32 *)(mtl + 0x5ac) & 8) >> 3, 1, 3);
+    g_d3dCoreGrab.FUN_0052bb00((*(u32 *)(mtl + 0x5ac) & 0x20) >> 5, 1, 4);
   }
-  g_d3dCoreGrab.FUN_0052bb00(1, x, 1);
-  g_d3dCoreGrab.FUN_0052bb00(1, 1, 3);
-  y = 1;
-  x = 1;
-tail:
-  g_d3dCoreGrab.FUN_0052bb00(y, x, 4);
-  if (g_unk0094c0bb == 0) {
-    PCDeviceSetRenderState(0x34, 0);
-    if ((obj->f270 & 0x100) != 0) {
-      g_d3dCoreGrab.FUN_0052bb00(0, 0, 0);
+  if (g_unk0094c0bb != 0) {
+    u32 f = obj->f270;
+    if ((f & 0x100000) != 0) {
+      PCDeviceSetRenderState(0x34, 0);
       return;
     }
-    g_d3dCoreGrab.FUN_0052bb00(0, 1, 0);
-    return;
-  }
-  x = obj->f270;
-  if ((x & 0x100000) == 0) {
-    i32 lvl = (i32)(obj->f130 / 100.0 * 15.0 + 0.5);
-    if (lvl > 0xf) {
-      lvl = 0xf;
-    }
+    i32 v = (i32)(obj->f130 / 100.0 * 15.0 + 0.5);
+    i32 lvl = v > 0xf ? 0xf : v;
     if (obj->f1b4 > 0.0f) {
       if (obj->f1b4 > 0.6666667f) {
         lvl |= 0x30;
@@ -639,27 +623,34 @@ tail:
         lvl |= 0x10;
       }
     }
-    y = (x >> 0x16) & 1;
+    u32 y = (f >> 0x16) & 1;
     if (y != 0) {
       lvl |= 0x40;
     }
-    if ((x & 0x100) != 0) {
+    if ((f & 0x100) != 0) {
       lvl |= 0x80;
     }
-    if ((obj->f40 & 0xf) == 0 || y != 0) {
-      PCDeviceSetRenderState(0x34, 1);
-      PCDeviceSetRenderState(0xb9, 0);
-      PCDeviceSetRenderState(0x38, 8);
-      PCDeviceSetRenderState(0x37, 3);
-      PCDeviceSetRenderState(0x35, 1);
-      PCDeviceSetRenderState(0x36, 1);
-      PCDeviceSetRenderState(0x39, lvl);
-      PCDeviceSetRenderState(0x3a, -1);
-      PCDeviceSetRenderState(0x3b, -1);
+    if ((obj->f40 & 0xf) != 0 && y == 0) {
+      PCDeviceSetRenderState(0x34, 0);
       return;
     }
+    PCDeviceSetRenderState(0x34, 1);
+    PCDeviceSetRenderState(0xb9, 0);
+    PCDeviceSetRenderState(0x38, 8);
+    PCDeviceSetRenderState(0x37, 3);
+    PCDeviceSetRenderState(0x35, 1);
+    PCDeviceSetRenderState(0x36, 1);
+    PCDeviceSetRenderState(0x39, lvl);
+    PCDeviceSetRenderState(0x3a, -1);
+    PCDeviceSetRenderState(0x3b, -1);
+  } else {
+    PCDeviceSetRenderState(0x34, 0);
+    if ((obj->f270 & 0x100) != 0) {
+      g_d3dCoreGrab.FUN_0052bb00(0, 0, 0);
+    } else {
+      g_d3dCoreGrab.FUN_0052bb00(0, 1, 0);
+    }
   }
-  PCDeviceSetRenderState(0x34, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x006f0050
@@ -1249,7 +1240,9 @@ void Unk_HookUser_006fceb0(void *p) { NuErrorUnk006fceb0(p); }
 struct NUMTL_PS;
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 extern i32 g_unk029f45f4;
+// GLOBAL: LEGOBATMAN 0x029f44ac
 extern i32 g_unk029f44ac;
+// GLOBAL: LEGOBATMAN 0x029f44b0
 extern NUMTL_PS **g_unk029f44b0;
 
 extern u8 *g_unk029ee864;
@@ -1328,7 +1321,7 @@ static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 is_3d, i32 count,
   return (NUMTL_PS *)mtl;
 }
 
-// STUB: LEGOBATMAN 0x00727cc0
+// FUNCTION: LEGOBATMAN 0x00727cc0
 static NUMTL_PS *FUN_00727cc0(i32 unused, u32 *pool, i32 is_3d) {
   NUMTL_PS *m = (NUMTL_PS *)((*pool + 0xf) & ~0xf);
   *pool = ((*pool + 0xf) & ~0xf) + 0x2c4;
@@ -1338,9 +1331,9 @@ static NUMTL_PS *FUN_00727cc0(i32 unused, u32 *pool, i32 is_3d) {
   *(f32 *)(b + 0x58) = 1.0f;
   *(f32 *)(b + 0x5c) = 1.0f;
   *(f32 *)(b + 0x70) = 1.0f;
-  *(u32 *)(b + 0x44) |= 0x10;
-  *(u16 *)b &= 0xfffb;
   *(u32 *)(b + 0x40) = (*(u32 *)(b + 0x40) & 0xbf9e2fd0) | 0x3f962010;
+  *(u32 *)(b + 0x44) |= 0x10;
+  *(i16 *)b &= ~4;
   if (is_3d != 0) {
     NuThreadCriticalSectionBegin(g_unk029f45f4);
     if (g_unk029f44ac == 0x80) {
@@ -1483,10 +1476,9 @@ void FUN_00727f80(Unk728050Obj *a, void *b) {
   node->mtl = m;
   node->src = src;
   node->key = ((Unk727f80Mtl *)a)->key;
-  i32 t2c = m->f2c;
-  i32 t28 = m->f28;
-  *m = *src;
-  m->f2c = t2c;
+  i32 t2c = node->mtl->f2c;
+  i32 t28 = node->mtl->f28;
+  *node->mtl = *src;
   if (src->key != ((Unk727f80Mtl *)a)->key) {
     node->mtl->s1f4 = 0;
     node->mtl->s1f6 = 0;
@@ -1496,8 +1488,9 @@ void FUN_00727f80(Unk728050Obj *a, void *b) {
   node->mtl->f28 = t28;
   *(u16 *)node->mtl |= 1;
   node->mtl->f2bc = FUN_007a46d0(node->mtl->key, 0);
-  NuMtlUpdatePS((NUMTL *)node->mtl);
-  node->mtl->s2c0 += 1;
+  Unk727f80Mtl *u = node->mtl;
+  NuMtlUpdatePS((NUMTL *)u);
+  u->s2c0 += 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00728050
@@ -1782,40 +1775,34 @@ struct Unk72b080 {
   void Init(u32 *mem, u32 end);
 };
 
-extern f32 g_unk00868414;
-
-// STUB: LEGOBATMAN 0x0072b080
+// FUNCTION: LEGOBATMAN 0x0072b080
 void Unk72b080::Init(u32 *mem, u32 end) {
   f2cc = 0;
-  *mem = (*mem + 0xf) & 0xfffffff0;
-  u8 *hdr = (u8 *)*mem;
-  *mem += 0x20;
-  *mem = (*mem + 0xf) & 0xfffffff0;
-  u8 *base = (u8 *)*mem;
-  *mem += 0x88;
-  for (i32 i = 0; i < 2; i++) {
-    bufs[i] = (Unk72b080Buf *)(base + i * 0x44);
-    hdr[i * 0x10] = 0x8d;
-    *(u32 *)(hdr + i * 0x10 + 4) = 0;
-    hdr[i * 0x10 + 1] = 1;
+  u8 *hdr = (u8 *)((*mem + 0xf) & 0xfffffff0);
+  *mem = ((*mem + 0xf) & 0xfffffff0) + 0x20;
+  u8 *base = (u8 *)((*mem + 0xf) & 0xfffffff0);
+  *mem = ((*mem + 0xf) & 0xfffffff0) + 0x88;
+  for (i32 i = 0; i < 2; i++, hdr += 0x10, base += 0x44) {
+    bufs[i] = (Unk72b080Buf *)base;
+    hdr[0] = 0x8d;
+    *(u32 *)(hdr + 4) = 0;
+    hdr[1] = 1;
     memset(bufs[i], 0, 0x44);
-    bufs[i]->f10 = hdr + i * 0x10;
-    bufs[i]->f14 = hdr + i * 0x10;
+    bufs[i]->f10 = hdr;
+    bufs[i]->f14 = hdr;
     bufs[i]->f8 = srcs[i];
     Unk72b080Buf *bf = bufs[i];
     FUN_006eaf10(bf->f8);
     bf->f14 = bf->f10;
   }
-  f32 mn = g_unk008675bc;
-  minv[0] = mn;
-  minv[1] = mn;
-  minv[2] = mn;
-  minv[3] = mn;
-  f32 mx = g_unk00868414;
-  maxv[0] = mx;
-  maxv[1] = mx;
-  maxv[2] = mx;
-  maxv[3] = mx;
+  minv[0] = 3.402823466e+38f;
+  minv[1] = 3.402823466e+38f;
+  minv[2] = 3.402823466e+38f;
+  minv[3] = 3.402823466e+38f;
+  maxv[0] = -3.402823466e+38f;
+  maxv[1] = -3.402823466e+38f;
+  maxv[2] = -3.402823466e+38f;
+  maxv[3] = -3.402823466e+38f;
 }
 
 struct Unk005909e0Obj {

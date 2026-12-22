@@ -296,8 +296,7 @@ struct Unk004fcca0World {
 };
 struct CInfoEntry {
   char pad0[8];
-  u32 f8; // 0x08
-  char padc[4];
+  u64 f8; // 0x08
 };
 // 0x1648-byte game objects
 struct Unk004fcca0Info {
@@ -540,11 +539,9 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
   f32 best;
   f32 d;
   i32 i;
-  u64 m64;
   if (world->count == 0) {
     return 0;
   }
-  m64 = mask;
   result = 0;
   type = 0;
   best = radius;
@@ -553,11 +550,12 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
       Unk004fcca0Ent *e = &world->list[i];
       if ((e->fa0 & 0x4000) && (e->fa0 & 0x8000) && !(e->fa0 & 1) &&
           (e->fa0 & 0x800000) && (e->fa4 & 0x1000000)) {
-        u32 t = e->f126;
-        if ((t & 7) == 0 || ((t &= 7) == g_unk009ce590 && (m64 & 0x40) != 0) ||
-            (t == g_unk009ce591 && (m64 & 0x80) != 0) ||
-            (t == g_unk009ce592 && (m64 & 0x100) != 0) ||
-            (t == g_unk009ce593 && (m64 & 0x200) != 0)) {
+        u16 t = e->f126;
+        if ((t & 7) == 0 ||
+            ((t &= 7) == g_unk009ce590 && *(u64 *)&mask & 0x40) ||
+            (t == g_unk009ce591 && *(u64 *)&mask & 0x80) ||
+            (t == g_unk009ce592 && *(u64 *)&mask & 0x100) ||
+            (t == g_unk009ce593 && *(u64 *)&mask & 0x200)) {
           nuvec_s tmp;
           d = NuVecDistSqr((nuvec_s *)e->pos, pos, &tmp);
           if (d < best) {
@@ -569,17 +567,19 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
       }
     }
   }
-  for (i = 0; i < HIGHGAMEOBJECT; i++) {
-    Unk004fcca0Obj *p = (Unk004fcca0Obj *)&Obj[i];
+  Unk004fcca0Obj *p = (Unk004fcca0Obj *)Obj;
+  for (i = 0; i < HIGHGAMEOBJECT; i++, p++) {
     if ((p->f1fc & 0x1000) && p->f257 == 0) {
       if (world->f12c == g_unk009ca8c0) {
         if (self == 0 || self->f15b0 != g_unk009364fc || MiniCutCam != 0 ||
-            p->f24c == -1 || ((u64)CInfo[p->f9db].f8 & 0x8000) != 0) {
+            p->f24c == -1) {
+          continue;
+        }
+        if ((CInfo[p->f9db].f8 & 0x8000) != 0) {
           continue;
         }
       } else {
-        if (p == Player || p == g_ab3964 ||
-            ((u64)CInfo[p->f9db].f8 & 0x8000) != 0 ||
+        if (p == Player || p == g_ab3964 || (CInfo[p->f9db].f8 & 0x8000) != 0 ||
             !(p->f54->f24[0x144] & 0x20) ||
             (p->f15b0 == g_unk009364c4 && !(p->f1310 & 0x20000000))) {
           continue;
@@ -588,7 +588,7 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
       {
         nuvec_s tmp;
         d = NuVecDistSqr((nuvec_s *)p->pos80, pos, &tmp);
-        if (radius > d && best > d) {
+        if (d < radius && d < best) {
           best = d;
           result = p;
           type = 4;
@@ -597,17 +597,19 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
     }
   }
   if (WORLD->area != 0 && world->anims != 0) {
-    Unk004fcca0AnimList *l = world->anims;
-    for (i = 0; i < l->count; i++) {
-      Unk004fcca0Anim *q = &l->items[i];
-      if ((q->f13a & 4) && (q->f13a & 2) && !(q->f13a & 0x30) && q->f1c != 0 &&
-          (self != 0 && self->f15b0 == g_unk009364fc ? MiniCutCam == 0
-                                                     : (q->f108 & 0x80000))) {
+    Unk004fcca0Anim *q = world->anims->items;
+    for (i = 0; i < world->anims->count; i++, q++) {
+      if ((q->f13a & 4) && (q->f13a & 2) && !(q->f13a & 0x30) && q->f1c != 0) {
+        if (self != 0 && self->f15b0 == g_unk009364fc) {
+          if (!MiniCutCam)
+            continue;
+        } else if (!(q->f108 & 0x80000))
+          continue;
         nuvec_s *p = NuSpecialGetDrawPos((nuhspecial_s *)(q->f1c + 4));
         if (p != 0) {
           nuvec_s tmp;
           d = NuVecDistSqr(p, pos, &tmp);
-          if (best > d) {
+          if (d < best) {
             best = d;
             result = q;
             type = 2;
@@ -924,7 +926,13 @@ void FUN_005d52f0(i32 id);
 
 struct Unk004fdce0Obj {
   char pad0[0x1fc];
-  u32 f1fc; // 0x1fc
+  union {
+    u32 f1fc; // 0x1fc
+    struct {
+      u32 f1fc_low : 7;
+      u32 player_active : 1;
+    };
+  };
   char pad1[0x114c - 0x200];
   char *f114c; // 0x114c
   char pad2[0x15b0 - 0x1150];
@@ -933,44 +941,32 @@ struct Unk004fdce0Obj {
   i16 f1600; // 0x1600
 };
 
-// STUB: LEGOBATMAN 0x004fdce0
+// FUNCTION: LEGOBATMAN 0x004fdce0
 void FUN_004fdce0(Unk004fdce0Obj *obj) {
   nuvec_s pos;
   f32 m[16];
   Unk004fdce0Bolt *bolt;
-  i32 id;
   u16 angle;
-  u32 bit;
   nuvec_s dir;
-  char *src;
-  src = obj->f114c + (*(u8 *)obj->f114c + 4) * 0xc;
-  *(u32 *)&pos.x = *(u32 *)(src + 0);
-  *(u32 *)&pos.y = *(u32 *)(src + 4);
-  *(u32 *)&pos.z = *(u32 *)(src + 8);
-  angle = (u16)g_unk00962094->shoot_direction((char *)obj, &dir, 0);
+  pos = *(nuvec_s *)(obj->f114c + (*(u8 *)obj->f114c + 4) * 0xc);
+  angle = g_unk00962094->shoot_direction((char *)obj, &dir, 0);
   NuMtxSetRotationYInline(m, angle);
+  bolt = 0;
   if (obj->f1600 >= 0) {
     bolt = FUN_005ebf50((char *)obj, &pos, m, obj->f1600, 0);
-  } else {
-    u16 model = obj->f15b0;
-    if (WORLD != 0 && WORLD->area != 0 &&
-        (*((u8 *)WORLD->area + 0x7c) & 4) != 0) {
-      id = g_unk00961c0c;
-    } else if (model == g_unk009364c0) {
-      id = g_unk00961c38;
-    } else if (model == g_unk00936474) {
-      id = g_unk00961c3c;
-    } else if (model == g_unk0093648c) {
-      id = g_unk00961c40;
-    } else if (model == g_unk009364c4 || model == g_unk00936548) {
-      id = g_unk00961c44;
-    } else {
-      goto fallback;
-    }
-    bolt = FUN_005ebf50((char *)obj, &pos, m, id, 0);
+  } else if (WORLD != 0 && WORLD->area != 0 &&
+             (*((u8 *)WORLD->area + 0x7c) & 4) != 0) {
+    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c0c, 0);
+  } else if (obj->f15b0 == g_unk009364c0) {
+    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c38, 0);
+  } else if (obj->f15b0 == g_unk00936474) {
+    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c3c, 0);
+  } else if (obj->f15b0 == g_unk0093648c) {
+    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c40, 0);
+  } else if (obj->f15b0 == g_unk009364c4 || obj->f15b0 == g_unk00936548) {
+    bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c44, 0);
   }
   if (bolt == 0) {
-  fallback:
     bolt = FUN_005ebf50((char *)obj, &pos, m, g_unk00961c10, 0);
   }
   if (bolt != 0) {
@@ -979,12 +975,9 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
   }
   obj->f114c[0]--;
   obj->f114c[1] |= 2;
-  bit = (obj->f1fc >> 7) & 1;
-  if (bit != 0 && obj->f15b0 == g_unk0093648c) {
+  if (obj->player_active && obj->f15b0 == g_unk0093648c) {
     FUN_005d52f0(0x1f2);
-    return;
-  }
-  if (bit != 0 && obj->f15b0 == g_unk00936474) {
+  } else if (obj->player_active && obj->f15b0 == g_unk00936474) {
     FUN_005d52f0(0x1ed);
   }
 }
@@ -1162,8 +1155,7 @@ void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
   } else {
     obj->packet->flags &= ~2;
   }
-  if (fire != 0 &&
-      (obj->f9db == -1 || (*(u64 *)&CInfo[obj->f9db].f8 & 0x20) != 0) &&
+  if (fire != 0 && (obj->f9db == -1 || (CInfo[obj->f9db].f8 & 0x20) != 0) &&
       obj->cooldown <= 0.0f && obj->dead == 0 &&
       (obj->packet->flags & 2) == 0 && obj->packet->pickup_timer >= (f64)0.4f &&
       (obj->player_index == -1 || (obj->flags1fc & 0x80) != 0) &&

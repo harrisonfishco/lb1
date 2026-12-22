@@ -1242,8 +1242,8 @@ void Unk_00494f30(void) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00495d20
-void FUN_00495d20(WORLDINFO_s *wi) { Customiser::LoadAll(wi); }
+// FUNCTION: LEGOBATMAN 0x00495d20
+void FUN_00495d20(WORLDINFO_s *wi, i32 unused) { Customiser::LoadAll(wi); }
 
 extern "C" void *memset(void *, int, unsigned int);
 // Raw view of the hub's WORLDINFO_s: only what the mini-kit code touches.
@@ -1538,50 +1538,68 @@ void HubDrawIconCursors(HubCursorCollection *collection, i32 active_cursors,
   }
 }
 
-// STUB: LEGOBATMAN 0x004961e0
-// index in eax in the original; callers are in another file.
+struct HubMiniKit {
+  nuvec_s position;      // 0x00
+  f32 scale;             // 0x0c
+  f32 scale_target;      // 0x10
+  i32 phase_x;           // 0x14
+  i32 rate_x;            // 0x18
+  i32 phase_y;           // 0x1c
+  i32 rate_y;            // 0x20
+  i32 phase_z;           // 0x24
+  i32 rate_z;            // 0x28
+  i32 phase_rotation;    // 0x2c
+  i32 rate_rotation;     // 0x30
+  u16 rotation;          // 0x34
+  u16 rotation_velocity; // 0x36
+  u16 tilt;              // 0x38
+  u16 target_rotation;   // 0x3a
+  u8 displayed_count;    // 0x3c
+  u8 target_count;       // 0x3d
+  u8 pad3e[2];
+  nuvec_s center; // 0x40
+  nuvec_s min;    // 0x4c
+  nuvec_s max;    // 0x58
+  f32 radius;     // 0x64
+  f32 height;     // 0x68
+  f32 offset_x;   // 0x6c
+  f32 offset_z;   // 0x70
+  f32 velocity_x; // 0x74
+  f32 velocity_z; // 0x78
+  f32 glow;       // 0x7c
+};
+
+// FUNCTION: LEGOBATMAN 0x004961e0
+// index in eax in the original.
 static i32 Unk_004961e0(i32 idx, HubMkWorld *w) {
-  i32 id = *(i16 *)(ADataList + idx * 0xbc + 0x92);
-  if (id != -1 && w->area_entries != 0) {
-    f32 *e = (f32 *)((char *)w->area_entries + idx * 0x80);
-    HUBAREAINFO *info = HubAreaInfo_FindFromAreaIndex(idx);
-    char *c = CDataList + id * 0x48;
-    f32 a = *(f32 *)(c + 0x34);
-    f32 b = *(f32 *)(c + 0x38);
-    f32 r = *(f32 *)(c + 0x30);
-    f32 h;
-    f32 x;
-    f32 z;
-    f32 y;
-    f32 e3;
-    i32 t;
-    f32 s1;
-    e[0x19] = r;
-    h = (b - a) / (r + r);
-    e[0x1a] = h;
-    x = e[0x1b] + e[0];
-    e[0x10] = x;
-    z = e[0x1c] + e[2];
-    e[0x12] = z;
-    y = (b + a) * 0.5 + e[1];
-    e[0x11] = y;
-    e3 = e[3];
-    t = FUN_0073c990(e3 * -32768.0);
-    s1 = NuSinApprox(0x4000 - t);
-    y = (f32)((1.0 - (s1 + 1.0) * 0.5) * g_unk0096685c + y);
-    y = NuSinApprox(*(i32 *)&e[0xb]) * 0.025f * e3 + y;
-    e[0x11] = y;
-    e[0x11] = y + (info ? *(f32 *)((char *)info + 0x14) : 0.0f);
-    e[0x13] = x - r;
-    e[0x16] = r + x;
-    h = h * r;
-    e[0x14] = e[0x11] - h;
-    e[0x17] = h + e[0x11];
-    e[0x15] = z - r;
-    e[0x18] = z + r;
-    return 1;
+  const i32 id = *(i16 *)(ADataList + idx * 0xbc + 0x92);
+  if (id == -1 || w->area_entries == 0) {
+    return 0;
   }
-  return 0;
+  HubMiniKit *kit = &((HubMiniKit *)w->area_entries)[idx];
+  HUBAREAINFO *info = HubAreaInfo_FindFromAreaIndex(idx);
+  const f32 bottom = *(f32 *)(CDataList + id * 0x48 + 0x34);
+  const f32 top = *(f32 *)(CDataList + id * 0x48 + 0x38);
+  const f32 radius = *(f32 *)(CDataList + id * 0x48 + 0x30);
+  kit->radius = radius;
+  const f32 height = (top - bottom) / (radius * 2.0);
+  kit->height = height;
+  kit->center.x = kit->offset_x + kit->position.x;
+  kit->center.z = kit->offset_z + kit->position.z;
+  kit->center.y = (top + bottom) * 0.5 + kit->position.y;
+  const f32 scale = kit->scale;
+  kit->center.y +=
+      (1.0 - (NuSinApprox(0x4000 - (i32)(scale * -32768.0)) + 1.0) * 0.5) *
+      g_unk0096685c;
+  kit->center.y += NuSinApprox(kit->phase_rotation) * 0.025f * scale;
+  kit->center.y += info ? *(f32 *)((char *)info + 0x14) : 0.0f;
+  kit->min.x = kit->center.x - radius;
+  kit->max.x = kit->center.x + radius;
+  kit->min.y = kit->center.y - height * radius;
+  kit->max.y = kit->center.y + height * radius;
+  kit->min.z = kit->center.z - radius;
+  kit->max.z = kit->center.z + radius;
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x004963e0
@@ -2628,15 +2646,13 @@ void Unk_00499250(void) {
                         g_unk009cda70);
 }
 
-// STUB: LEGOBATMAN 0x004998e0
+// FUNCTION: LEGOBATMAN 0x004998e0
 void Hub_MakeModelList(AREADATA_s *area) {
   i32 count;
   i32 *pair;
   i16 extra[16];
-  i32 end = -1;
-  i32 idx = g_unk00aca8c4;
 
-  if (idx > end) {
+  if (g_unk00aca8c4 > -1) {
     if (g_unk00960684[0] < 0) {
       g_unk00960684[0] = g_unk009363bc;
     }
@@ -2663,8 +2679,8 @@ void Hub_MakeModelList(AREADATA_s *area) {
         g_unk0096068c[0] = g_unk00936434;
       }
     }
-    if (NuStrIStr((char *)(HubLDataBytes + idx * 0x150 + 0x40), "batcave_f") !=
-        0) {
+    if (NuStrIStr((char *)(HubLDataBytes + g_unk00aca8c4 * 0x150 + 0x40),
+                  "batcave_f") != 0) {
       pair = g_unk0096068c;
     } else {
       pair = g_unk00960684;
@@ -2675,13 +2691,13 @@ void Hub_MakeModelList(AREADATA_s *area) {
       PlayerID[1] = pair[1];
     }
   }
-  Hub_ModelList[1].load = 1;
-  Hub_ModelList[0].load = 1;
   if (NuStrIStr((char *)(HubLDataBytes + g_unk00aca8c4 * 0x150 + 0x40),
                 "batcave_a") != 0) {
+    Hub_ModelList[0].load = 1;
+    Hub_ModelList[1].load = 1;
+    count = 4;
     Hub_ModelList[2].load = 1;
     Hub_ModelList[3].load = 1;
-    count = 4;
     if (g_unk00acb6c0 == 2) {
       Hub_ModelList[0].model_id = g_unk0096068c[0];
       Hub_ModelList[1].model_id = g_unk0096068c[1];
@@ -2694,6 +2710,8 @@ void Hub_MakeModelList(AREADATA_s *area) {
       Hub_ModelList[3].model_id = g_unk0096068c[1];
     }
   } else {
+    Hub_ModelList[0].load = 1;
+    Hub_ModelList[1].load = 1;
     Hub_ModelList[0].model_id = PlayerID[0];
     Hub_ModelList[1].model_id = PlayerID[1];
     count = 2;
@@ -2703,7 +2721,7 @@ void Hub_MakeModelList(AREADATA_s *area) {
         *(APICHARACTERMODELLIST_s **)((u8 *)area + 0xac);
     if (entry != 0 && count < 16) {
       do {
-        if (entry->model_id == end) {
+        if (entry->model_id == -1) {
           break;
         }
         Hub_ModelList[count].model_id = entry->model_id;
@@ -2714,24 +2732,24 @@ void Hub_MakeModelList(AREADATA_s *area) {
       } while (count < 16);
     }
   }
-  Hub_ModelList[count].model_id = end;
+  Hub_ModelList[count].model_id = -1;
   ExtraModels_MakeList(Hub_ModelList, count, g_unk009363ac, extra, 16);
-  if (extra[0] != end) {
+  if (extra[0] != -1) {
     i16 *p = extra;
-    while (count < 16) {
+    do {
+      if (count >= 16) {
+        break;
+      }
       Hub_ModelList[count].model_id = *p;
       Hub_ModelList[count].load = 1;
       count++;
       p++;
-      if (*p == end) {
-        break;
-      }
-    }
+    } while (*p != -1);
   }
-  Hub_ModelList[count].model_id = end;
+  Hub_ModelList[count].model_id = -1;
   g_unk00ab36f8[0] = Hub_ModelList[0].model_id;
   g_unk00ab36f8[1] = Hub_ModelList[1].model_id;
-  g_unk00ab36f8[2] = end;
+  g_unk00ab36f8[2] = -1;
 }
 
 struct HubCharInfo {
@@ -3865,36 +3883,6 @@ struct MINIKIT {
   HubMkPiece *pieces; // 4
   u8 piece_count;     // 8
 };
-struct HubMiniKit {
-  u8 pad0[0xc];
-  f32 scale;             // 0x0c
-  f32 scale_target;      // 0x10
-  i32 phase_x;           // 0x14
-  i32 rate_x;            // 0x18
-  i32 phase_y;           // 0x1c
-  i32 rate_y;            // 0x20
-  i32 phase_z;           // 0x24
-  i32 rate_z;            // 0x28
-  i32 phase_rotation;    // 0x2c
-  i32 rate_rotation;     // 0x30
-  u16 rotation;          // 0x34
-  u16 rotation_velocity; // 0x36
-  u16 tilt;              // 0x38
-  u16 target_rotation;   // 0x3a
-  u8 displayed_count;    // 0x3c
-  u8 target_count;       // 0x3d
-  u8 pad3e[2];
-  nuvec_s center; // 0x40
-  nuvec_s min;    // 0x4c
-  nuvec_s max;    // 0x58
-  f32 radius;     // 0x64
-  f32 height;     // 0x68
-  f32 offset_x;   // 0x6c
-  f32 offset_z;   // 0x70
-  f32 velocity_x; // 0x74
-  f32 velocity_z; // 0x78
-  f32 glow;       // 0x7c
-};
 struct Unk009c96b4 {
   u8 pad0[0x28];
   f32 f28;
@@ -4139,19 +4127,17 @@ char *FUN_0049d190(i32 area, i32 mode) {
   if (count > 1)
     for (i = 0; i < count - 1; i++) {
       for (j = 0; j < count - 1; j++) {
-        char *p = list[j];
-        char *q = list[j + 1];
-        if (*(u8 *)(p + 0x7a) > *(u8 *)(q + 0x7a)) {
-          u8 t = *(u8 *)(p + 0x7a);
-          *(u8 *)(p + 0x7a) = *(u8 *)(q + 0x7a);
-          *(u8 *)(q + 0x7a) = t;
+        if (*(u8 *)(list[j] + 0x7a) > *(u8 *)(list[j + 1] + 0x7a)) {
+          i32 t = *(u8 *)(list[j] + 0x7a);
+          *(u8 *)(list[j] + 0x7a) = *(u8 *)(list[j + 1] + 0x7a);
+          *(u8 *)(list[j + 1] + 0x7a) = t;
         }
       }
     }
-  u8 v = *(u8 *)(g_unk009c59cc + area * 12 + 0x77dc);
   for (i = 0; i < count; i++) {
-    if (v < *(u8 *)(list[i] + 0x7a) &&
-        (i == 0 || v >= *(u8 *)(list[i - 1] + 0x7a))) {
+    u8 *v = (u8 *)(g_unk009c59cc + area * 12 + 0x77dc);
+    if (*v < *(u8 *)(list[i] + 0x7a) &&
+        (i == 0 || *v >= *(u8 *)(list[i - 1] + 0x7a))) {
       if (mode == 0) {
         if (i == 0)
           return g_unk009ca3c0;
@@ -4176,11 +4162,11 @@ char *FUN_0049d190(i32 area, i32 mode) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0049e300
+// FUNCTION: LEGOBATMAN 0x0049e300
 void Hub_UpdateKit(void) {
-  i32 cancel = 0;
-  i32 right = 0;
   i32 left = 0;
+  i32 right = 0;
+  i32 cancel = 0;
   if (g_unk009c9704 != 0) {
     g_unk009c9700 = 0;
     g_unk009c9704 = 0;
@@ -4192,13 +4178,14 @@ void Hub_UpdateKit(void) {
       if (g_unk00aca818[i] == 0) {
         continue;
       }
-      HubPadView *pad = &g_unk00a9638c[i];
-      u32 held = pad->held;
-      if ((held & g_unk0095f738) != 0 && (g_unk0095f73c & held) == 0) {
+      if ((g_unk00a9638c[i].held & g_unk0095f738) != 0 &&
+          (g_unk00a9638c[i].held & g_unk0095f73c) == 0) {
         left++;
-      } else if ((g_unk0095f73c & held) != 0 && (held & g_unk0095f738) == 0) {
+      } else if ((g_unk00a9638c[i].held & g_unk0095f73c) != 0 &&
+                 (g_unk00a9638c[i].held & g_unk0095f738) == 0) {
         right++;
       }
+      HubPadView *pad = &g_unk00a9638c[i];
       if ((pad->pressed & g_unk0095f77c) != 0) {
         if ((g_unk00aca594[g_unk009c910c * 12 + 7] & 4) != 0 &&
             g_unk009c9708 != 0) {
@@ -4226,8 +4213,8 @@ void Hub_UpdateKit(void) {
       }
     }
   }
-  i32 prev = g_unk009c96ec;
-  i32 idx = prev;
+  i32 idx = g_unk009c96ec;
+  i32 prev = idx;
   if (left != 0 && right == 0) {
     g_unk009c96f8 = -1.0f;
     i32 n = 0;
@@ -4385,7 +4372,7 @@ struct Unk49e860Vec4 {
   }
 };
 
-// STUB: LEGOBATMAN 0x0049e860
+// FUNCTION: LEGOBATMAN 0x0049e860
 void FUN_0049e860(i32 mode) {
   if (g_unk00936940 != -1) {
     FUN_00401370(mode);
@@ -4403,35 +4390,34 @@ void FUN_0049e860(i32 mode) {
     memcpy(m, dm, 64);
     NUVEC4 *tail = (NUVEC4 *)&m[12];
     *tail = g_unk0093f630;
-    __declspec(align(16)) NUVEC4 src =
-        mode == 2 ? g_unk0093f600 : g_unk0093f5e0;
+    NUVEC4 src = i == 2 ? g_unk0093f600 : g_unk0093f5e0;
     NUVEC4 out;
     NuVecMtxTransform((nuvec_s *)&out, (nuvec_s *)&src, (numtx_s *)m);
-    NUVEC4 t;
-    t.x = out.x;
-    t.y = out.y;
-    t.z = out.z;
-    t.w = out.w;
-    NuVecNorm((nuvec_s *)&t, (nuvec_s *)&t);
-    t.w = 1.0f;
-    i32 a = (i16)(0x4000 - NuASin(t.x));
-    i32 sign = t.w < 0.0f ? 1 : -1;
-    i32 yaw = sign * a + ((mode >= 2) - 1 & 0x8000);
-    slots[i].obj->u246 = (u16)yaw;
-    slots[i].obj->facing_angle = (i16)yaw;
-    slots[i].obj->yaw58 = (u16)yaw;
+    NuVec4Copy(&src.x, &out.x);
+    NuVecNorm((nuvec_s *)&src, (nuvec_s *)&src);
+    src.w = 1.0f;
+    i32 a = (i16)(0x4000 - ((i16 (*)(f32))NuASin)(src.x));
+    i32 yaw = (src.z < 0.0f ? 1 : -1) * a + (i >= 2 ? 0 : 0x8000);
+    slots[i].obj->u246 = yaw;
+    slots[i].obj->facing_angle = yaw;
+    slots[i].obj->yaw58 = yaw;
     static Unk49e860Vec4 offs[3] = {Unk49e860Vec4(0.0f, -0.15f, -0.45f, 1.0f),
                                     Unk49e860Vec4(0.0f, -0.25f, 0.15f, 1.0f),
                                     Unk49e860Vec4(0.1f, -0.1f, -0.65f, 1.0f)};
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
     FUN_00492720((nuvec_s *)m, yaw);
-    f32 v2[4];
-    NuVecMtxTransform((nuvec_s *)v2, (nuvec_s *)&offs[i], (numtx_s *)m);
-    f32 *dmf = (f32 *)dm;
-    f32 *pos = &slots[i].obj->position.x;
-    pos[0] = v2[0] + dmf[12];
-    pos[1] = v2[1] + dmf[13];
-    pos[2] = v2[2] + dmf[14];
+    NUVEC4 off = *(NUVEC4 *)&offs[i];
+    NUVEC4 res;
+    NuVecMtxTransform((nuvec_s *)&res, (nuvec_s *)&off, (numtx_s *)m);
+    NuVec4Copy(&off.x, &res.x);
+    NUVEC4 pos;
+    pos.x = dm->m30;
+    pos.y = dm->m31;
+    pos.z = dm->m32;
+    pos.x += off.x;
+    pos.y += off.y;
+    pos.z += off.z;
+    slots[i].obj->position = *(nuvec_s *)&pos;
   }
 }
 

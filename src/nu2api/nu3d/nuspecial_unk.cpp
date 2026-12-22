@@ -480,13 +480,15 @@ void NuSpecialSetOnScreen(nuhspecial_s *special, int enabled) {
     special->display_special->flags &= ~4;
 }
 
-// STUB: LEGOBATMAN 0x0070f780
-// register pick only: orig keeps the handle in ecx, ours in eax.
+// FUNCTION: LEGOBATMAN 0x0070f780
 int NuSpecialGetOnScreenFn(nuhspecial_s *special) {
-  nuspecial_s *legacy;
-  if (special->scene == 0 || (legacy = special->special) == 0)
-    return 1;
-  return legacy->instance->on_screen;
+  if (special->scene) {
+    if (special->special)
+      return special->special->instance->on_screen;
+    if (special->display_special)
+      return 1;
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0070f7b0

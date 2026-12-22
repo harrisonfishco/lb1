@@ -221,11 +221,6 @@ extern "C" int oaGetNextCommand(struct oaCommand *command) {
 // search restarts repl's length past each hit, and strcpy_s gets the whole
 // buffer size: both as shipped.
 // STUB: LEGOBATMAN 0x00533710
-// orig keeps str in ebx and out in ebp, ours the other way round; str's home
-// in ebp is why ours takes it on the stack instead of in eax. `size + 1` at
-// both uses gives the original's size arithmetic; count/out/buf locals, loop
-// forms, a second str copy, parameter order and non-const params did not move
-// the registers.
 static char *ReplaceAllUnk00533710(const char *find, const char *repl,
                                    const char *str) {
   size_t str_len = strlen(str);
@@ -241,10 +236,9 @@ static char *ReplaceAllUnk00533710(const char *find, const char *repl,
   for (p = strstr(str, find); p != NULL; p = strstr(str, find)) {
     size_t n = p - str;
     memcpy(out, str, n);
-    out += n;
     str = p + find_len;
-    memcpy(out, repl, repl_len);
-    out += repl_len;
+    memcpy(out + n, repl, repl_len);
+    out += n + repl_len;
   }
   strcpy_s(out, size + 1, str);
   return buf;
@@ -289,9 +283,7 @@ static int LoadPluginUnk00533810() {
 
 // Splits "path;init" (with %20 decoded) into the two buffers. The decoded
 // copy leaks.
-// STUB: LEGOBATMAN 0x00533a00
-// Matches (init_str in eax, path in ebx) except the ReplaceAll call, which
-// waits on ReplaceAllUnk00533710's convention.
+// FUNCTION: LEGOBATMAN 0x00533a00
 static int ParseInitStringUnk00533a00(const char *init_str, char *path,
                                       char *rest) {
   char *s = ReplaceAllUnk00533710("%20", " ", init_str);

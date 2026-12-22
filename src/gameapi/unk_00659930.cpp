@@ -255,7 +255,7 @@ extern f32 FRAMETIME;
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 f32 AnimSpeedZ(void *model, i32 animation);
 
-// STUB: LEGOBATMAN 0x00659d40
+// FUNCTION: LEGOBATMAN 0x00659d40
 i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
   u16 ang = obj->f5a;
   obj->f1440 = NuSinApprox(ang);
@@ -273,6 +273,7 @@ i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
       } else {
         speed = 0.5f;
       }
+      obj->f998 = 0.0f;
     } else if (a < -lim) {
       if (g_unk00961928 != -1 && obj->f50->anims[g_unk00961928] != 0) {
         obj->f9d0 = g_unk00961928;
@@ -280,9 +281,10 @@ i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
       } else {
         speed = (-0.5f);
       }
+      obj->f998 = 0.0f;
     } else {
-      speed = 0.0f;
       if ((f64)b < NuSinApprox(0x5555)) {
+        speed = 0.0f;
         obj->f9d0 = g_unk00961924;
         obj->f998 = obj->f998 + FRAMETIME;
         if (obj->f998 > 0.075f) {
@@ -290,24 +292,19 @@ i32 FUN_00659d40(Unk659d40Obj *obj, u16 input) {
           obj->f998 = 0.0f;
           return 0;
         }
-        goto after;
+      } else {
+        speed = 0.0f;
+        obj->f9d0 = g_unk00961924;
+        obj->f998 = 0.0f;
       }
-      obj->f9d0 = g_unk00961924;
     }
   } else {
     speed = 0.0f;
     obj->f9d0 = g_unk00961924;
+    obj->f998 = 0.0f;
   }
-  obj->f998 = 0.0f;
-after:
   if (obj->b9db == g_unk009604a4 && obj->b15c0 == 0) {
-    if ((obj->f54->f24->f14c & 4) == 0) {
-      u16 w = obj->f5a + 0x8000;
-      obj->f246 = w;
-      obj->f58 = w;
-      obj->f5a = w;
-    }
-    obj->b9db = (i8)0xff;
+    FUN_00659c90(obj);
   }
   if (speed != 0.0f) {
     obj->f1440 = NuSinApprox(side) * speed + obj->f1440;
@@ -336,32 +333,25 @@ extern Unk659fb0Info *CInfo;
 extern i32 g_unk009604bc;
 void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
 
-// STUB: LEGOBATMAN 0x00659fb0
+static __inline void EndForce_00659fb0(Unk659fb0Obj *obj) {
+  obj->f1250 = 0.0f;
+  obj->b9db = -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00659fb0
 void FUN_00659fb0(Unk659fb0Obj *obj) {
-  f32 zero = 0.0f;
   i32 id = obj->b9db;
   if (CInfo[id].flags & 0x2000) {
     if (g_unk009604bc != -1 && id == g_unk009604bc) {
-      GameCam_Blend(0, 0.5f, zero, 1);
-      obj->f1250 = 0.0f;
-      *(u8 *)&obj->b9db = 0xff;
-      return;
-    }
-    if (g_unk009604b4 != -1 && id == g_unk009604b4) {
+      GameCam_Blend(0, 0.5f, 0.0f, 1);
+    } else if (g_unk009604b4 != -1 && id == g_unk009604b4) {
       if (obj->f9bc && (obj->f9bc->faa & 0x80)) {
-        GameCam_Blend(0, 1.0f, zero, 1);
-        obj->f1250 = 0.0f;
-        *(u8 *)&obj->b9db = 0xff;
-        return;
+        GameCam_Blend(0, 1.0f, 0.0f, 1);
       }
     } else if (g_unk009604a4 != -1 && id == g_unk009604a4) {
       FUN_00659c90((Unk659d40Obj *)obj);
-      obj->f1250 = 0.0f;
-      *(u8 *)&obj->b9db = 0xff;
-      return;
     }
-    *(u8 *)&obj->b9db = 0xff;
-    obj->f1250 = 0.0f;
+    EndForce_00659fb0(obj);
   }
 }
 

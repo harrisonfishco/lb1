@@ -498,12 +498,11 @@ struct SMMove2_s {
 };
 extern i32 g_unk00960528;
 
-// STUB: LEGOBATMAN 0x0062eed0
-static u32 FUN_0062eed0(SMObjView2_s *obj) {
+// FUNCTION: LEGOBATMAN 0x0062eed0
+u32 FUN_0062eed0(SMObjView2_s *obj) {
   if (obj != 0 && obj->b9db == g_unk00960528) {
-    i32 i = obj->move9de;
-    SMMove2_s *m = (SMMove2_s *)SpecialMoves + i;
-    i32 a = m->anim;
+    i32 a = ((SMMove2_s *)SpecialMoves)[obj->move9de].anim;
+    SMMove2_s *m = (SMMove2_s *)SpecialMoves + obj->move9de;
     if (a != -1 && obj->list50->c[a] != 0 &&
         (obj->b39 == 0 || (i16)obj->w40 == a || obj->w40 == m->w0)) {
       return obj->list50->anims[a]->flags4 & 2;
@@ -1131,71 +1130,72 @@ void FUN_0062fd70(char *obj) {
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-// STUB: LEGOBATMAN 0x0062ffc0
+// FUNCTION: LEGOBATMAN 0x0062ffc0
 void FUN_0062ffc0(char *obj) {
   nuvec_s v = *(nuvec_s *)(obj + 0x80);
-  char *move = (char *)SpecialMoves + *(char *)(obj + 0x9de) * 0x9c;
+  SPECIALMOVE_s *move = &SpecialMoves[*(i8 *)(obj + 0x9de)];
   f32 *anim = FUN_0062ef90((SMObj0062ef90 *)obj);
-  f32 speed;
+  f32 a;
+  f32 b;
+  i32 c1 = 0;
+  i32 c2 = 0;
   if (anim != 0) {
     f32 t = *anim;
-    if (*(i16 *)(move + 0x8c) != -1) {
-      i32 key = *(i16 *)(move + 0x8e);
-      if ((f32)key < FRAMETIME + t && t < (f32)key &&
-          *(char *)(move + 0x98) == -1)
+    if ((i16)move->sfx != -1) {
+      if ((i16)move->sfx_delay < FRAMETIME + t && (i16)move->sfx_delay > t &&
+          move->next_phase == -1)
         FUN_005a0200(obj);
     }
-    f32 a = 0.0f;
-    f32 b;
     i32 m = *(char *)(obj + 0x9de);
-    if (m >= 0 && m < g_unk00acd804) {
-      a = *(f32 *)((char *)SpecialMoves + m * 0x9c + 0x60);
-      b = *(f32 *)((char *)SpecialMoves + m * 0x9c + 0x64);
+    if (m >= 0 && m < SpecialMoveCount) {
+      a = SpecialMoves[m].attacker_speed_x;
+      b = SpecialMoves[m].attacker_speed_z;
     }
-    bool c1;
-    if (a == 0.0f || t <= (f32) * (u8 *)(move + 0x78) ||
-        (f32) * (u8 *)(move + 0x79) <= t)
-      c1 = false;
-    else
-      c1 = true;
-    bool c2;
-    if (b == 0.0f || t <= (f32) * (u8 *)(move + 0x7a) ||
-        (f32) * (u8 *)(move + 0x7b) <= t)
-      c2 = false;
-    else
-      c2 = true;
-    if (c1) {
-      v.x = a * *(f32 *)(obj + 0x1568);
-    } else {
-      if (!c2)
-        goto idle;
-      v.x = 0.0f;
-    }
-    v.y = *(f32 *)(obj + 0x1444);
-    v.z = c2 ? b * *(f32 *)(obj + 0x1568) : 0.0f;
-    NuVecRotateY((nuvec_s *)(obj + 0x1440), &v, *(u16 *)(obj + 0x5a));
-    if (*(f32 *)(*(char **)(obj + 0x112c) + 0x28) <= 0.0f)
-      return;
-    if (FUN_0062eed0((SMObjView2_s *)obj) == 0)
-      return;
-  } else {
-  idle:
-    if (*(f32 *)(*(char **)(obj + 0x112c) + 0x28) <= 0.0f ||
-        FUN_0062eed0((SMObjView2_s *)obj) == 0) {
-      *(f32 *)(obj + 0x1440) = 0.0f;
-      *(f32 *)(obj + 0x68) = 0.0f;
-      *(f32 *)(obj + 0x1448) = 0.0f;
-      *(f32 *)(obj + 0x70) = 0.0f;
-      return;
-    }
+    c1 = a != 0.0f && t > (f32)move->start_attacker_trans_x &&
+         t < (f32)move->end_attacker_trans_x;
+    c2 = b != 0.0f && t > (f32)move->start_attacker_trans_z &&
+         t < (f32)move->end_attacker_trans_z;
   }
-  speed = AnimSpeedZ(
-      *(CHARACTERMODEL_s **)(obj + 0x50),
-      *(i16 *)((char *)SpecialMoves + *(char *)(obj + 0x9de) * 0x9c + 4));
-  if (speed <= 0.0f)
-    speed = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xac);
-  *(f32 *)(obj + 0x1440) = NuSinApprox(*(u16 *)(obj + 0x246)) * speed;
-  *(f32 *)(obj + 0x1448) = NuSinApprox(*(u16 *)(obj + 0x246) + 0x4000) * speed;
+  if (c1 || c2) {
+    if (c1)
+      v.x = a * *(f32 *)(obj + 0x1568);
+    else
+      v.x = 0.0f;
+    v.y = *(f32 *)(obj + 0x1444);
+    if (c2)
+      v.z = b * *(f32 *)(obj + 0x1568);
+    else
+      v.z = 0.0f;
+    NuVecRotateY((nuvec_s *)(obj + 0x1440), &v, *(u16 *)(obj + 0x5a));
+    if (*(f32 *)(*(char **)(obj + 0x112c) + 0x28) > 0.0f &&
+        FUN_0062eed0((SMObjView2_s *)obj) != 0) {
+      f32 speed =
+          AnimSpeedZ(*(CHARACTERMODEL_s **)(obj + 0x50),
+                     SpecialMoves[*(i8 *)(obj + 0x9de)].attacker_move_action);
+      if (speed <= 0.0f)
+        speed = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xac);
+      *(f32 *)(obj + 0x1440) = NuSinApprox(*(u16 *)(obj + 0x246)) * speed;
+      *(f32 *)(obj + 0x1448) =
+          NuSinApprox(*(u16 *)(obj + 0x246) + 0x4000) * speed;
+    }
+    return;
+  }
+  if (*(f32 *)(*(char **)(obj + 0x112c) + 0x28) > 0.0f &&
+      FUN_0062eed0((SMObjView2_s *)obj) != 0) {
+    f32 speed =
+        AnimSpeedZ(*(CHARACTERMODEL_s **)(obj + 0x50),
+                   SpecialMoves[*(i8 *)(obj + 0x9de)].attacker_move_action);
+    if (speed <= 0.0f)
+      speed = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xac);
+    *(f32 *)(obj + 0x1440) = NuSinApprox(*(u16 *)(obj + 0x246)) * speed;
+    *(f32 *)(obj + 0x1448) =
+        NuSinApprox(*(u16 *)(obj + 0x246) + 0x4000) * speed;
+  } else {
+    *(f32 *)(obj + 0x1440) = 0.0f;
+    *(f32 *)(obj + 0x68) = 0.0f;
+    *(f32 *)(obj + 0x1448) = 0.0f;
+    *(f32 *)(obj + 0x70) = 0.0f;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006302c0

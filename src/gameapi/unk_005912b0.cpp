@@ -1173,21 +1173,27 @@ struct Alloc00590df0 {
   FreeNode00590df0 *head;
   char pad0c[0x248];
   char flag;
-  int Bit() { return flag ? 0x10 : 0; }
-  int Bit2() { return !flag ? 0 : 0x10; }
+  int Bit() {
+    if (flag)
+      return 0x10;
+    return 0;
+  }
+  int Bit2() {
+    if (flag)
+      return 0x10;
+    return 0;
+  }
   char *Alloc(i32 n);
   i32 Free(char *ptr, i32 n);
 };
 
 // STUB: LEGOBATMAN 0x00590ca0
 i32 Alloc00590df0::Free(char *ptr, i32 n) {
-  i32 m = n - 1;
-  m &= (m <= 0) - 1;
-  i32 b1 = Bit();
-  i32 b2 = Bit2();
-  u32 size = (((m / 32) + 1) * 16 + b1) * 2 + b2;
-  FreeNode00590df0 *node = (FreeNode00590df0 *)(ptr - (Bit() + Bit2()));
   FreeNode00590df0 *cur = head;
+  i32 m = n - 1 > 0 ? n - 1 : 0;
+  i32 b1 = Bit();
+  u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + Bit2();
+  FreeNode00590df0 *node = (FreeNode00590df0 *)(ptr - (Bit() + Bit2()));
   FreeNode00590df0 *end;
   FreeNode00590df0 *nx;
   u32 sz;
@@ -1206,21 +1212,22 @@ i32 Alloc00590df0::Free(char *ptr, i32 n) {
     return node->size - Bit() * 2 - Bit2();
   }
   nx = cur->next;
-  for (;;) {
+  do {
+    if (node == (FreeNode00590df0 *)((char *)cur + cur->size) && end == nx) {
+      sz = nx->size + cur->size + size;
+      cur->next = nx->next;
+      cur->size = sz;
+      return sz - Bit() * 2 - Bit2();
+    }
     if (node == (FreeNode00590df0 *)((char *)cur + cur->size)) {
-      if (end == nx) {
-        sz = nx->size + cur->size + size;
-        cur->next = nx->next;
-        cur->size = sz;
-      } else {
-        sz = cur->size + size;
-        cur->size = sz;
-      }
+      sz = cur->size + size;
+      cur->size = sz;
       return sz - Bit() * 2 - Bit2();
     }
     if (nx == 0) {
       cur->next = node;
       node->next = 0;
+      node->size = size;
       break;
     }
     if (end == nx) {
@@ -1233,25 +1240,22 @@ i32 Alloc00590df0::Free(char *ptr, i32 n) {
     if (end < nx) {
       cur->next = node;
       node->next = nx;
+      node->size = size;
       break;
     }
     cur = nx;
     nx = nx->next;
-  }
-  node->size = size;
+  } while (cur != 0);
   return size - Bit() * 2 - Bit2();
 }
 
 // STUB: LEGOBATMAN 0x00590df0
 char *Alloc00590df0::Alloc(i32 n) {
-  FreeNode00590df0 *prev = 0;
-  FreeNode00590df0 *cur;
-  i32 m = n - 1;
-  m &= (m <= 0) - 1;
+  i32 m = n - 1 > 0 ? n - 1 : 0;
   i32 b1 = Bit();
-  i32 b2 = Bit2();
-  u32 size = (((m / 32) + 1) * 16 + b1) * 2 + b2;
-  cur = head;
+  u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + Bit2();
+  FreeNode00590df0 *cur = head;
+  FreeNode00590df0 *prev = 0;
   while (cur != 0) {
     if (cur->size > size) {
       u32 rem = cur->size - size;
@@ -1281,12 +1285,12 @@ char *Alloc00590df0::Alloc(i32 n) {
   if (head == 0) {
     tail = 0;
   }
-  if (cur == 0) {
-    return 0;
+  if (cur != 0) {
+    NuMemCpy((char *)cur + Bit(), g_unk00868040, Bit());
+    NuMemCpy((char *)cur - Bit2() + size, g_unk00868040, Bit());
+    return (char *)cur + Bit() + Bit2();
   }
-  NuMemCpy((char *)cur + Bit(), g_unk00868040, Bit());
-  NuMemCpy((char *)cur - Bit2() + size, g_unk00868040, Bit());
-  return (char *)cur + Bit() + Bit2();
+  return 0;
 }
 
 struct MemTypeEntry {

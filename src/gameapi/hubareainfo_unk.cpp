@@ -92,39 +92,36 @@ void HubAreaInfo_Set(HUBAREAINFO *info) { g_unk00acb6e4 = info; }
 // FUNCTION: LEGOBATMAN 0x006180b0
 HUBAREAINFO *HubAreaInfo_Get() { return g_unk00acb6e4; }
 
-// STUB: LEGOBATMAN 0x006180c0
-// the original walks the list with a pointer to +4 (esi = info + 4)
+// FUNCTION: LEGOBATMAN 0x006180c0
 void HubAreaInfo_Init(WORLDINFO_s *world) {
   HUBAREAINFO *info = g_unk00acb6e4;
   if (info != NULL && info->area != NULL) {
+    HUBAREAINFO *e = info;
     do {
-      info->gizmo_ptr =
-          info->gizmo != NULL
-              ? GizmoFindByName(world->gizmoSys2b0c, -1, info->gizmo)
-              : NULL;
-      info->gizmo2_ptr =
-          info->gizmo2 != NULL
-              ? GizmoFindByName(world->gizmoSys2b0c, -1, info->gizmo2)
-              : NULL;
-      info->camera_gizmo = NULL;
-      info->camera_spline = NULL;
-      if (info->camera != NULL) {
+      e->gizmo_ptr = e->gizmo != NULL
+                         ? GizmoFindByName(world->gizmoSys2b0c, -1, e->gizmo)
+                         : NULL;
+      e->gizmo2_ptr = e->gizmo2 != NULL
+                          ? GizmoFindByName(world->gizmoSys2b0c, -1, e->gizmo2)
+                          : NULL;
+      e->camera_gizmo = NULL;
+      e->camera_spline = NULL;
+      if (e->camera != NULL) {
         char name[32];
-        info->camera_gizmo =
-            GizmoFindByName(world->gizmoSys2b0c, -1, info->camera);
-        NuSPrintf(name, "cam_%s", info->camera);
-        info->camera_spline = NuSplineFind(world->scn140, name);
-        if (info->camera_spline != NULL && info->camera_spline->len < 2)
-          info->camera_spline = NULL;
+        e->camera_gizmo = GizmoFindByName(world->gizmoSys2b0c, -1, e->camera);
+        NuSPrintf(name, "cam_%s", e->camera);
+        e->camera_spline = NuSplineFind(world->scn140, name);
+        if (e->camera_spline != NULL && e->camera_spline->len < 2)
+          e->camera_spline = NULL;
       }
-      info->areadata = Area_FindByName(info->area, NULL);
-      if (info->special != NULL)
-        NuSpecialFind(world->scn140, (nuhspecial_s *)info->sp_dummy,
-                      info->special, 1);
+      e->areadata = Area_FindByName(e->area, NULL);
+      if (e->special != NULL)
+        NuSpecialFind(world->scn140, (nuhspecial_s *)e->sp_dummy, e->special,
+                      1);
       else
-        memset(info->sp_dummy, 0, sizeof(info->sp_dummy));
-      info++;
-    } while (info->area != NULL);
+        memset(e->sp_dummy, 0, sizeof(e->sp_dummy));
+      e++;
+    } while (e->area != NULL);
   }
 }
 
@@ -157,55 +154,50 @@ void HubEpisodeInfo_Set(HUBEPISODEINFO *info) { g_unk00acb6e8 = info; }
 // FUNCTION: LEGOBATMAN 0x00618280
 HUBEPISODEINFO *HubEpisodeInfo_Get() { return g_unk00acb6e8; }
 
-// STUB: LEGOBATMAN 0x00618290
-// same +4 loop-pointer bias as HubAreaInfo_Init (esi = info + 4); otherwise
-// identical
+// FUNCTION: LEGOBATMAN 0x00618290
 void HubEpisodeInfo_Init(WORLDINFO_s *world) {
   HUBEPISODEINFO *info = g_unk00acb6e8;
   if (info != NULL && info->episode != -1) {
+    HUBEPISODEINFO *e = info;
     do {
-      if (info->episode >= 0 && info->episode < g_unk00ad11c4)
-        info->level = &g_unk00ad11c0[info->episode];
+      if (e->episode >= 0 && e->episode < g_unk00ad11c4)
+        e->level = &g_unk00ad11c0[e->episode];
       else
-        info->level = NULL;
-      info->gizmo_ptr =
-          info->gizmo != NULL
-              ? GizmoFindByName(world->gizmoSys2b0c, -1, info->gizmo)
-              : NULL;
-      if (info->special != NULL)
-        NuSpecialFind(world->scn140, (nuhspecial_s *)info->sp, info->special,
-                      1);
+        e->level = NULL;
+      e->gizmo_ptr = e->gizmo != NULL
+                         ? GizmoFindByName(world->gizmoSys2b0c, -1, e->gizmo)
+                         : NULL;
+      if (e->special != NULL)
+        NuSpecialFind(world->scn140, (nuhspecial_s *)e->sp, e->special, 1);
       else
-        memset(info->sp, 0, sizeof(info->sp));
-      if (info->special2 != NULL)
-        NuSpecialFind(world->scn140, (nuhspecial_s *)info->sp2, info->special2,
-                      1);
+        memset(e->sp, 0, sizeof(e->sp));
+      if (e->special2 != NULL)
+        NuSpecialFind(world->scn140, (nuhspecial_s *)e->sp2, e->special2, 1);
       else
-        memset(info->sp2, 0, sizeof(info->sp2));
-      info->spline_ptr = info->spline != NULL
-                             ? NuSplineFind(world->scn140, info->spline)
-                             : NULL;
-      info++;
-    } while (info->episode != -1);
+        memset(e->sp2, 0, sizeof(e->sp2));
+      e->spline_ptr =
+          e->spline != NULL ? NuSplineFind(world->scn140, e->spline) : NULL;
+      e++;
+    } while (e->episode != -1);
   }
 }
 
-// STUB: LEGOBATMAN 0x00618380
-// the original reloads info->episode at every use; ours keeps it in cx
+// FUNCTION: LEGOBATMAN 0x00618380
 HUBEPISODEINFO *HubEpisodeInfo_FindFromEpisodeIndex(i32 index) {
   if (index < 0)
     return NULL;
   HUBEPISODEINFO *info = g_unk00acb6e8;
   if (info != NULL && info->episode != -1) {
+    HUBEPISODEINFO *e = info;
     do {
-      if (info->level != NULL) {
-        if (info->level->episode == info->episode && info->episode == index)
-          return info;
-      } else if (info->episode >= g_unk00ad11c4 && info->episode == index) {
-        return info;
+      if (e->level != NULL) {
+        if (e->level->episode == e->episode && e->episode == index)
+          return e;
+      } else if (e->episode >= g_unk00ad11c4 && e->episode == index) {
+        return e;
       }
-      info++;
-    } while (info->episode != -1);
+      e++;
+    } while (e->episode != -1);
   }
   return NULL;
 }
@@ -315,9 +307,7 @@ extern i32 g_unk0096057c;
 // GLOBAL: LEGOBATMAN 0x00960580
 extern i32 g_unk00960580;
 
-// STUB: LEGOBATMAN 0x00618580
-// register allocation only: orig keeps flags in ecx and mask in edx (so the
-// out path reloads TerSurface and ors an immediate 0x10); ours swaps them.
+// FUNCTION: LEGOBATMAN 0x00618580
 u32 Hub_CanStartMenu(u32 mask, u32 *out) {
   u32 players = 0;
   i32 i;
@@ -347,7 +337,7 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
     if ((u32)surface < 32 && (mask & flags)) {
       players |= 1 << i;
       if (out != NULL)
-        *out |= TerSurface[surface].flags & mask;
+        *out |= TerSurface[obj->surface].flags & mask;
     }
   }
   return players;

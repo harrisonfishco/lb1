@@ -1186,7 +1186,7 @@ extern f32 g_unk00ab0850;
 // GLOBAL: LEGOBATMAN 0x008510d4
 extern f32 g_unk008510d4;
 
-// STUB: LEGOBATMAN 0x004e07b0
+// FUNCTION: LEGOBATMAN 0x004e07b0
 void FUN_004e07b0(i16 *ids, u8 *flags, f32 *alphas, i32 count, void *normal,
                   void *special) {
   i32 i = 0;
@@ -1200,8 +1200,9 @@ void FUN_004e07b0(i16 *ids, u8 *flags, f32 *alphas, i32 count, void *normal,
     if (special != 0 && NuSpecialExistsFn((nuhspecial_s *)special) != 0) {
       has_special = 1;
     }
-    step = g_unk00943880 * g_unk00943878;
-    icon_scale = g_unk00943878 * g_unk009606c4;
+
+    icon_scale = g_unk00943880 * g_unk00943878;
+    step = g_unk00943878 * g_unk009606c4;
     base = g_unk00943808;
     y = base;
     if (TrueHeroBarActive() > 0) {

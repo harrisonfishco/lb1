@@ -656,25 +656,24 @@ f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
 }
 
 // STUB: LEGOBATMAN 0x0070c110
-void FUN_0070c110(unsigned char *data, int off, int idx, float *scale,
+void FUN_0070c110(unsigned char *data, int quarter, int stride, float *scale,
                   float *out0, float *out1) {
   unsigned int bits = *(unsigned int *)data;
   unsigned int ulo = bits & 0xff;
   bits >>= 8;
-  unsigned int w2 = *(unsigned int *)(data + off);
+  unsigned int w2 = *(unsigned int *)(data + stride);
   unsigned int uhi = w2 & 0xff;
-  int sh = idx * 6;
+  int sh = quarter * 6;
   float hi = (float)uhi;
   float lo = (float)ulo;
-  float range = hi - lo;
   float t = (float)((bits >> sh) & 0x3f) * (double)0.01587302f;
-  *out0 = (t * range + lo) * scale[0] + scale[1];
-  if (idx < 3) {
+  *out0 = (t * (hi - lo) + lo) * scale[0] + scale[1];
+  if (quarter < 3) {
     float t2 = (float)((bits >> (sh + 6)) & 0x3f) * (double)0.01587302f;
-    *out1 = (t2 * range + lo) * scale[0] + scale[1];
+    *out1 = (t2 * (hi - lo) + lo) * scale[0] + scale[1];
   } else {
     float t3 = (float)((w2 >> 8) & 0x3f) * (double)0.01587302f;
-    *out1 = (t3 * ((float)data[idx * 2] - hi) + hi) * scale[0] + scale[1];
+    *out1 = (t3 * ((float)data[stride * 2] - hi) + hi) * scale[0] + scale[1];
   }
 }
 // GLOBAL: LEGOBATMAN 0x029f3e01
@@ -939,16 +938,16 @@ i32 FUN_0070c860(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   curve_types = anim->curve_types;
   scale_min = anim->scale_min;
   fraction = frame - whole;
-  stride = anim->key_stride;
   quarter = whole & 3;
+  stride = anim->key_stride;
   constants = (u16 *)anim->constants - 16;
   keys = anim->keys + whole / 4 * stride;
   count = joint_count;
   if (anim->node_count < count) {
     count = anim->node_count;
   }
-  joint_flags = buffer->joint_flags + first_joint;
   end_flags = node_flags + first_joint;
+  joint_flags = buffer->joint_flags + first_joint;
   for (; node_flags < end_flags; ++node_flags) {
     flags = *node_flags;
     for (group = 0; group < 3; ++group) {
@@ -1579,7 +1578,7 @@ i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0070dd40
+// FUNCTION: LEGOBATMAN 0x0070dd40
 void FUN_0070dd40(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node,
                   char *curve_mask) {
   i32 curve_count;
@@ -1616,13 +1615,13 @@ void FUN_0070dd40(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node,
   }
   whole_key = (i32)frame;
   types = anim->curve_types;
-  force_zero = (u8 *)(types + anim->node_count * anim->curve_count);
+  quarter = whole_key & 3;
   stride = anim->key_stride;
   fraction = frame - whole_key;
+  force_zero = (u8 *)(types + anim->node_count * anim->curve_count);
   constants = anim->constants;
   curve_constants = (u16 *)constants + anim->constant_index - 16;
   scale_min = anim->scale_min;
-  quarter = whole_key & 3;
   keys = anim->keys + whole_key / 4 * stride;
   for (n = 0; n < node; ++n) {
     for (curve = 0; curve < curve_count; ++curve) {
@@ -1667,7 +1666,7 @@ void FUN_0070dd40(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node,
     switch (type) {
     case 6:
       *values =
-          FUN_0070bf70((char *)keys, quarter, stride, key_fraction, scale_min);
+          FUN_0070bf70((char *)keys, quarter, stride, fraction, scale_min);
       keys += 4;
       ++scale_min;
       break;
@@ -1681,9 +1680,10 @@ void FUN_0070dd40(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node,
       *values = (f32)constants[keys[quarter]];
       keys += 4;
       break;
-    case 10:
-      *(i32 *)values =
-          constants[keys[quarter] + 1] | (constants[keys[quarter]] << 16);
+    case 10: {
+      u8 key = keys[quarter];
+      *(i32 *)values = constants[key + 1] | (constants[key] << 16);
+    }
       keys += 4;
       break;
     default:
@@ -3029,7 +3029,7 @@ static void Unk_006fcec0(...) {}
 
 void Unk_HookUser_006fcec0(void *p) { Unk_006fcec0(p); }
 
-// STUB: LEGOBATMAN 0x0072db50
+// FUNCTION: LEGOBATMAN 0x0072db50
 QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit) {
   char path[0x404];
   if (!NuStrFixExtPlatform(path, name, "fnt", 0x400, "pc")) {
@@ -3042,8 +3042,9 @@ QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit) {
       return 0;
     u32 size = (u32)NuFileOpenSize(file);
     u32 old = *cursor;
-    const char *buf = (const char *)((old + 0x1f) & 0xffffffe0);
-    *cursor = (u32)buf + size;
+    *cursor = (old + 0x1f) & 0xffffffe0;
+    const char *buf = (const char *)*cursor;
+    *cursor += size;
     if (*cursor > limit) {
       *cursor = old;
       return 0;

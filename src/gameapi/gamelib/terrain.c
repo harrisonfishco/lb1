@@ -1719,13 +1719,13 @@ void DerotateMovementVector(void) {
 }
 
 // STUB: LEGOBATMAN 0x00567390
-// frame: orig keeps cos in one local and sin/rotated_z in the dead `source`
-// parameter slot (8-byte frame); ours uses three locals (12 bytes).
+// frame: orig keeps cos in a local and sin, rotated_z in the dead `source`
+// parameter slot (8-byte frame); ours never stores sin.
 void RotateVec(NUVEC *source, NUVEC *destination) {
   TerrainQuery_s *query = TerI;
   i32 pitch = (i32)query->movement_pitch;
   f32 cos_pitch = NuCosApprox(pitch);
-  f32 sin_pitch = NuSinApprox(pitch);
+  f64 sin_pitch = NuSinApprox(pitch);
   f32 rotated_z = source->y * sin_pitch + source->z * cos_pitch;
   destination->y = source->y * cos_pitch - source->z * sin_pitch;
   destination->z = rotated_z * NuCosApprox((i32)query->movement_yaw) -

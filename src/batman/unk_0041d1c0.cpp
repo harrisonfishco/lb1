@@ -627,33 +627,22 @@ void FUN_0041e5a0(char *obj, i32 mode, i32 anim) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0041e6f0
+// FUNCTION: LEGOBATMAN 0x0041e6f0
 void FUN_0041e6f0(i32 *out, i32 *count, i32 a, i32 b, Set41e6f0 *set) {
   i32 i;
-  if (out == 0) {
-    return;
-  }
-  if (count == 0) {
-    return;
-  }
-  *count = 0;
-  for (i = 0; i < 0x1a3; i++) {
-    u32 fl;
-    if (set->present[i] == 0) {
-      continue;
-    }
-    fl = set->items[i]->flags;
-    if ((fl & 0x10) == 0) {
-      continue;
-    }
-    if (a == b) {
-      if ((fl & 0x200000) == 0) {
-        continue;
+  if (out != 0 && count != 0) {
+    *count = 0;
+    for (i = 0; i < 0x1a3; i++) {
+      if (set->present[i] != 0 && (set->items[i]->flags & 0x10) != 0) {
+        if (a == b) {
+          if ((set->items[i]->flags & 0x200000) != 0) {
+            out[(*count)++] = i;
+          }
+        } else if ((set->items[i]->flags & 0x200000) == 0) {
+          out[(*count)++] = i;
+        }
       }
-    } else if ((fl & 0x200000) != 0) {
-      continue;
     }
-    out[(*count)++] = i;
   }
 }
 
@@ -709,23 +698,22 @@ struct CharAnimEnt41e930 {
 // GLOBAL: LEGOBATMAN 0x00942cb0
 extern CharAnimEnt41e930 *g_unk00942cb0;
 
-// STUB: LEGOBATMAN 0x0041e930
+// FUNCTION: LEGOBATMAN 0x0041e930
 // UpdateCharacterIdle; LB1 has no weapon-idle special case, 0x162c holds the
 // forced default idle (-1 when none).
 void FUN_0041e930(char *obj) {
   i32 alternate = 0x19;
   i32 default_idle;
-  i16 requested;
+  i32 anim;
   if (*(i32 *)(obj + 0x50) == 0) {
     return;
   }
-  requested = *(i16 *)(obj + 0x42);
-  if ((u16)requested != 1 && requested != alternate) {
+  if (*(i16 *)(obj + 0x42) != 1 && *(i16 *)(obj + 0x42) != alternate) {
     default_idle = *(i16 *)(obj + 0x162c);
-  } else if ((u16)requested == 1 && *(i16 *)(obj + 0x40) == alternate) {
+  } else if (*(i16 *)(obj + 0x42) == 1 && *(i16 *)(obj + 0x40) == alternate) {
     default_idle = 1;
-  } else if (requested == alternate && *(i16 *)(obj + 0x40) == 1) {
-    default_idle = alternate;
+  } else if (*(i16 *)(obj + 0x42) == alternate && *(i16 *)(obj + 0x40) == 1) {
+    default_idle = *(i16 *)(obj + 0x42);
   } else {
     default_idle = -1;
   }
@@ -733,13 +721,13 @@ void FUN_0041e930(char *obj) {
     FUN_0041e5a0(obj, 1, default_idle);
     return;
   }
-  if ((u16)requested == 1) {
+  if (*(i16 *)(obj + 0x42) == 1) {
     *(f32 *)(obj + 0x280) = *(f32 *)(obj + 0x280) + FRAMETIME;
     *(f32 *)(obj + 0x284) = *(f32 *)(obj + 0x284) + FRAMETIME;
     if (*(f32 *)(obj + 0x284) >= *(f32 *)(obj + 0x288) ||
         ((g_unk00942cb0[*(i16 *)(obj + 0x28c)].flags & 0x20000) != 0 &&
          *(i16 *)(obj + 0x162c) != *(i16 *)(obj + 0x28c))) {
-      if (*(i16 *)(obj + 0x28c) == requested) {
+      if (*(i16 *)(obj + 0x28c) == *(i16 *)(obj + 0x42)) {
         FUN_0041e790(obj, 1);
       } else {
         FUN_0041e5a0(obj, 1, 1);
@@ -748,14 +736,15 @@ void FUN_0041e930(char *obj) {
     *(i16 *)(obj + 0x42) = *(i16 *)(obj + 0x28c);
     return;
   }
-  if (requested == alternate) {
+  anim = *(i16 *)(obj + 0x42);
+  if (anim == alternate) {
     *(f32 *)(obj + 0x280) = *(f32 *)(obj + 0x280) + FRAMETIME;
     *(f32 *)(obj + 0x284) = *(f32 *)(obj + 0x284) + FRAMETIME;
     if (*(f32 *)(obj + 0x284) >= *(f32 *)(obj + 0x288)) {
-      if (*(i16 *)(obj + 0x28c) == alternate) {
-        FUN_0041e790(obj, alternate);
+      if (*(i16 *)(obj + 0x28c) == anim) {
+        FUN_0041e790(obj, anim);
       } else {
-        FUN_0041e5a0(obj, 1, alternate);
+        FUN_0041e5a0(obj, 1, anim);
       }
     }
     *(i16 *)(obj + 0x42) = *(i16 *)(obj + 0x28c);
@@ -1578,38 +1567,37 @@ void FUN_00424090(char *obj) {
   AddFootSteps(obj);
 }
 
-// STUB: LEGOBATMAN 0x00424630
-static __declspec(noinline) void FUN_00424630(i32 *out, i32 a, i32 b, i32 c,
-                                              char *obj, i32 d, i32 *out2) {
+static __forceinline void Set_00424630(i32 *out, char *obj, i32 x, i32 y) {
+  out[1] = x;
+  out[2] = y;
+  if (*(u32 *)(obj + 0x130c) & 0x200000)
+    out[3] = y;
+}
+
+// FUNCTION: LEGOBATMAN 0x00424630
+static __declspec(noinline) void FUN_00424630(char *obj, i32 *out, i32 a, i32 b,
+                                              i32 c, i32 d, i32 *out2) {
   if (a == 0 && b == 0 && c == 0 && d == 0)
     return;
   *out2 = 0xc;
   *out = 0xc;
-  i32 v;
   if (a != 0) {
     if (*(u8 *)(obj + 0x257) != 0)
       return;
-    out[1] = 0x5a;
-    v = 0x5b;
+    Set_00424630(out, obj, 0x5a, 0x5b);
   } else if (b != 0) {
     if (*(u8 *)(obj + 0x257) != 0)
       return;
-    out[1] = 0x5c;
-    v = 0x5d;
+    Set_00424630(out, obj, 0x5c, 0x5d);
   } else if (c != 0) {
     if (*(u8 *)(obj + 0x257) != 0)
       return;
-    out[1] = 0x5e;
-    v = 0x5f;
+    Set_00424630(out, obj, 0x5e, 0x5f);
   } else {
     if (d == 0 || *(u8 *)(obj + 0x257) != 0)
       return;
-    out[1] = 0x60;
-    v = 0x61;
+    Set_00424630(out, obj, 0x60, 0x61);
   }
-  out[2] = v;
-  if (*(u32 *)(obj + 0x130c) & 0x200000)
-    out[3] = v;
 }
 
 struct AnimModelView {
@@ -1680,11 +1668,6 @@ extern f32 g_unk0096586c;
 extern f32 g_unk00965870;
 // GLOBAL: LEGOBATMAN 0x00ac9ffc
 extern void (*g_unkac9ffc)(char *, Unk424a20Mtx *, char *, f32);
-extern f32 g_unk008510a4;
-extern f32 g_unk008514cc;
-extern f64 g_unk00851018;
-extern f64 g_unk008513d0;
-extern "C" i32 FUN_0073c990(f32 v);
 f32 NuFmod(f32 a, f32 b);
 void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            i32 object_id, nuhspecial_s *special, i32 locator,
@@ -1693,6 +1676,25 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            f32 alpha, f32 scale, i32 extra, numtx_s *out);
 void FUN_00691d10(Unk424a20Mtx *out, char *src);
 extern "C" void FUN_0063e9b0(char *obj);
+
+static __forceinline i32 PulsePeriod_00424720(char *n, f32 *period) {
+  char *p = At<char *>(n, 8);
+  if (At<i16>(p, 0xc8) == 0x57) {
+    if (At<f32>(n, 0x20) < 1.0f) {
+      *period = 0.1f;
+      return 1;
+    }
+    if (At<f32>(n, 0x20) < 3.0f) {
+      *period = 0.5f;
+      return 1;
+    }
+  } else if ((At<u64>(p, 0x30) & 1) != 0 && (At<u8>(n, 0x25) & 1) == 0 &&
+             At<u8>(n, 0x24) <= 2) {
+    *period = At<u8>(n, 0x24) == 1 ? 0.5f : 1.0f;
+    return 1;
+  }
+  return 0;
+}
 
 // Draws the objects in a game object's effect list (register convention:
 // the owner is in edi).
@@ -1704,8 +1706,8 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
          n = (char *)NuListGetNext(list, (NULISTLNK *)n)) {
       char *q = At<char *>(n, 0x14);
       if (At<u8>(n, 0x26) == 0) {
-        if (q != 0 ? At<f32>(n, 0x1c) == At<f32>(q, 0x1c)
-                   : At<f32>(n, 0x1c) == 0.0f) {
+        if (q != 0 ? At<f32>(n, 0x1c) != At<f32>(q, 0x1c)
+                   : At<f32>(n, 0x1c) != 0.0f) {
           q = At<char *>(n, 8) + 0x5c;
         }
       }
@@ -1714,58 +1716,44 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
                              At<i16>(q, 0) + 0x1dc);
         u8 qflags = At<u8>(q, 0x20);
         nuvec_s *translation = 0;
-        Unk424a20Mtx *rotation = 0;
         Unk424a20Mtx rot;
         Unk424a20Mtx out;
         f32 period;
         if (qflags & 1) {
           translation = (nuvec_s *)(q + 4);
         }
+        Unk424a20Mtx *rotation = 0;
         if (qflags & 2) {
           FUN_00691d10(&rot, q + 0x10);
           rotation = &rot;
         }
-        char *p = At<char *>(n, 8);
-        f32 age = At<f32>(n, 0x20);
         i32 pulse = 0;
-        i32 go = 0;
-        if (At<i16>(p, 0xc8) == 0x57) {
-          if (age < 1.0f) {
-            period = g_unk008514cc;
-            go = 1;
-          } else if (age < g_unk00851400) {
-            period = g_unk008510a4;
-            go = 1;
-          }
-        } else if (((At<u32>(p, 0x30) & 1) | pulse) != 0 &&
-                   (At<u8>(n, 0x25) & 1) == 0 && At<u8>(n, 0x24) <= 2) {
-          period = At<u8>(n, 0x24) == 1 ? g_unk008510a4 : 1.0f;
-          go = 1;
-        }
-        if (go != 0) {
+        if (PulsePeriod_00424720(n, &period)) {
           pulse = 1;
-          f32 s = (NuSinApprox(FUN_0073c990(NuFmod(g_unk00a96028, period) /
-                                            period * g_unk008513d0)) +
+          f32 s = (NuSinApprox((i32)(NuFmod(g_unk00a96028, period) / period *
+                                     65536.0f)) +
                    1.0f) *
-                  g_unk00851018;
-          f32 r = 1.0f - s;
-          g_unk00965868 = s + s + r;
-          g_unk0096586c = r + s * g_unk00851018;
-          g_unk00965870 = g_unk0096586c;
+                  0.5f;
+          f64 r = 1.0f - s;
+          f64 d = s;
+          g_unk00965868 = d + s + r;
+          g_unk00965870 = r + s * 0.5f;
+          g_unk0096586c = r + s * 0.5f;
           FUN_0063e9b0(obj);
         }
         DrawObjectOnCharacter((WORLDINFO_s *)WORLD, (GameObject_s *)obj, -1,
-                              (nuhspecial_s *)(p + 0x100), locator, -1,
-                              (numtx_s *)(obj + 0xb98), 0, At<u32>(obj, 0x1584),
-                              (numtx_s *)rotation, translation, 1.0f,
-                              At<f32>(n, 0x1c), 1, (numtx_s *)&out);
+                              (nuhspecial_s *)(At<char *>(n, 8) + 0x100),
+                              locator, -1, (numtx_s *)(obj + 0xb98), 0,
+                              At<u32>(obj, 0x1584), (numtx_s *)rotation,
+                              translation, 1.0f, At<f32>(n, 0x1c), 1,
+                              (numtx_s *)&out);
         if (g_unkac9ffc != 0) {
-          g_unkac9ffc(obj, &out, p, At<f32>(n, 0x20));
+          g_unkac9ffc(obj, &out, At<char *>(n, 8), At<f32>(n, 0x20));
         }
         if (pulse != 0) {
           FUN_0063e9b0(obj);
         }
-        if (((At<u32>(At<char *>(n, 8), 0x30) & 1) | 0) != 0 &&
+        if ((At<u64>(At<char *>(n, 8), 0x30) & 1) != 0 &&
             At<u8>(n, 0x26) == 2) {
           NuVecMtxTransform((nuvec_s *)(obj + 0xb2c),
                             (nuvec_s *)(At<char *>(n, 8) + 0x50),
@@ -2249,11 +2237,6 @@ static __declspec(noinline) void FUN_00425c60(GameObject_s *obj, i32 reflect) {
 }
 
 extern i16 g_unk009363e0;
-extern f64 g_unk008510a8;
-extern f64 g_unk008522d0;
-extern f64 g_unk008522c0;
-extern f64 g_unk00851408;
-extern f64 g_unk00851048;
 void NuMtxScaleU(Unk424a20Mtx *m, f32 s);
 void NuMtxRotateX(Unk424a20Mtx *m, i32 a);
 void NuMtxRotateY(Unk424a20Mtx *m, i32 a);
@@ -2267,44 +2250,41 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
 void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                   i32 anim, u16 angle, nuvec_s *pos, u32 layers,
                   GameObject_s *obj, nuhspecial_s *special, f32 extra_scale) {
-  f32 last;
-  f32 start;
   if (slot == g_unk009363e0) {
     f32 *cur = AnimPlaying(packet, anim, 0, 0);
     if (cur != 0) {
-      start = AnimListFrame(model, anim, 0);
+      f32 start = AnimListFrame(model, anim, 0);
       if (start >= 1.0f) {
-        last = AnimListFrame(model, anim, 1);
-        if (last >= start && start < *cur && *cur < last) {
-          last = (*cur - start) / (last - start);
+        f32 end = AnimListFrame(model, anim, 1);
+        if (end >= start && start < *cur && *cur < end) {
+          f32 last = (*cur - start) / (end - start);
           nuvec_s scaling;
           Unk424a20Mtx m;
-          if (g_unk008510a8 > last) {
-            scaling.x = last / g_unk008510a8;
-          } else if (g_unk008522d0 > last) {
+          if (last < 0.1f) {
+            scaling.x = last / 0.1f;
+          } else if (last < 0.9f) {
             scaling.x = 1.0f;
           } else {
-            scaling.x = 1.0f - (last - g_unk008522d0) / g_unk008510a8;
+            scaling.x = 1.0f - (last - 0.9f) / 0.1f;
           }
           scaling.y = scaling.z = scaling.x;
           NuMtxSetScale(&m, &scaling);
           if (extra_scale != 0.0f) {
             NuMtxScaleU(&m, extra_scale);
           }
-          NuMtxRotateX(&m, (u16)(i32)(last * g_unk008522c0));
+          NuMtxRotateX(&m, (u16)(i32)(last * -65536.0f));
           NuMtxRotateY(&m, angle);
           NuMtxTranslate(&m, pos);
-          m.m[13] =
-              FUN_0073c990(m.m[13] * g_unk00851408) * g_unk00851048 + m.m[13];
-          if (special != 0) {
+          m.m[13] = NuSinApprox((i32)(m.m[13] * 32768.0f)) * 0.2f + m.m[13];
+          if (special == 0) {
+            DrawObjectOnCharacter((WORLDINFO_s *)WORLD, obj, 0xda, 0, 0, -1,
+                                  (numtx_s *)&m, At<u8>(obj, 0x15c4),
+                                  At<u32>(obj, 0x1584), 0, 0, 1.0f, 1.0f, 0, 0);
+          } else {
             DrawObjectOnCharacter((WORLDINFO_s *)WORLD, obj, -1, special, 0, -1,
                                   (numtx_s *)&m, 0, layers, 0, 0, 1.0f, 1.0f, 0,
                                   0);
-            return;
           }
-          DrawObjectOnCharacter((WORLDINFO_s *)WORLD, obj, 0xda, 0, 0, -1,
-                                (numtx_s *)&m, At<u8>(obj, 0x15c4),
-                                At<u32>(obj, 0x1584), 0, 0, 1.0f, 1.0f, 0, 0);
         }
       }
     }
@@ -2328,7 +2308,7 @@ i32 Unk_Caller_00420770(i32 i, char *o, f32 *p) {
 }
 void Unk_Caller_00424630(i32 *out, i32 a, i32 b, i32 c, char *obj, i32 d,
                          i32 *out2) {
-  FUN_00424630(out, a, b, c, obj, d, out2);
+  FUN_00424630(obj, out, a, b, c, d, out2);
 }
 void Unk_Caller_00425c60(GameObject_s *o, i32 r) { FUN_00425c60(o, r); }
 void Unk_Caller_00420680(char *obj) { FUN_00420680(obj); }

@@ -2042,7 +2042,7 @@ struct Unk5dda90View {
   GIZMOBLOWUP_s **list;
 };
 
-// STUB: LEGOBATMAN 0x005dda90
+// FUNCTION: LEGOBATMAN 0x005dda90
 GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
                             u32 require, u32 exclude) {
   nuvec_s dirv;
@@ -2050,12 +2050,11 @@ GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
   GIZMOBLOWUP_s *found;
   GIZMOBLOWUP_s *blowup;
   f32 best;
-  f32 min_x, min_z, max_x, max_z;
+  nuvec_s min, max;
   i32 count;
   i32 i;
   f32 r2;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  i = 0;
   if (world == NULL || world->gizmo_blowups == NULL || dir == NULL)
     return NULL;
   dirv = *(nuvec_s *)dir;
@@ -2063,32 +2062,32 @@ GIZMOBLOWUP_s *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
     dirv.y = 0.0f;
     NuVecNorm(&dirv, &dirv);
   }
-  count = ((Unk5dda90View *)world)->list_count;
-  if (count < 1)
-    count = world->gizmo_blowup_count;
+  count = ((Unk5dda90View *)world)->list_count > 0
+              ? ((Unk5dda90View *)world)->list_count
+              : world->gizmo_blowup_count;
   blowup = world->gizmo_blowups;
   found = NULL;
   r2 = radius * radius;
-  min_x = pos[0] - radius;
-  min_z = pos[2] - radius;
-  max_x = pos[0] + radius;
-  max_z = radius + pos[2];
+  min.x = pos[0] - radius;
+  min.z = pos[2] - radius;
+  max.x = pos[0] + radius;
+  max.z = radius + pos[2];
   best = g_unk00851344;
-  for (; i < count; i++, blowup++) {
+  for (i = 0; i < count; i++, blowup++) {
     u32 flags;
     if (((Unk5dda90View *)world)->list_count != 0)
       blowup = ((Unk5dda90View *)world)->list[i];
     if ((require & blowup->draw_flags) != 0 &&
         (exclude & blowup->draw_flags) == 0 &&
         ((flags = blowup->flags) & 1) == 0 && (flags & 0x8800000) != 0 &&
-        (flags & 0x4000) != 0 && min_x <= blowup->f58.x &&
-        blowup->f58.x <= max_x && min_z <= blowup->f58.z &&
-        blowup->f58.z <= max_z) {
+        (flags & 0x4000) != 0 && !(blowup->f58.x < min.x) &&
+        !(blowup->f58.x > max.x) && !(blowup->f58.z < min.z) &&
+        !(blowup->f58.z > max.z)) {
       f32 d;
-      if (xz == 0)
-        d = NuVecDistSqr(&blowup->f58, (nuvec_s *)pos, &diff);
-      else
+      if (xz != 0)
         d = NuVecXZDistSqr(&blowup->f58, (nuvec_s *)pos, &diff);
+      else
+        d = NuVecDistSqr(&blowup->f58, (nuvec_s *)pos, &diff);
       if (d < best && d < r2) {
         if (xz != 0)
           diff.y = 0.0f;

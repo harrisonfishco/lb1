@@ -279,12 +279,12 @@ void NuThreadCriticalSectionEnd(i32 cs) {
     LeaveCriticalSection(&g_nuCritSecs[cs]);
 }
 
-// Original computes setne into cl, then mov al, cl; ours sets al directly.
 // STUB: LEGOBATMAN 0x006e39f0
 u8 NuIsCriticalSectionLocked(i32 cs) {
+  i32 locked;
   if (cs >= 1 && cs <= 12) {
-    LONG lock = g_nuCritSecs[cs].LockCount;
-    return lock == g_nuCritSecUnlocked ? 0 : 1;
+    locked = g_nuCritSecs[cs].LockCount != g_nuCritSecUnlocked;
+    return locked;
   }
   return 1;
 }

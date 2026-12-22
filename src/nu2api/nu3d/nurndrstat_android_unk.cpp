@@ -1232,70 +1232,56 @@ void Unk_006ede20(void) {
   i32 n;
   u32 *mem;
   u32 extra;
-  i32 *out;
 
   *g_unk029f3d18 = (*g_unk029f3d18 + 0xf) & 0xfffffff0;
   mem = g_unk029f3d18;
   n = 0;
-  idx = -1;
-  i = 0;
   extra = g_unk029ee87c;
-  if (g_unk029df988 != n) {
-    Unk6ede20Slot *s = g_unk029e3dfc;
-    do {
-      if (s->active != n) {
-        idx = i;
-        if (i != -1) {
-          goto have;
-        }
-        break;
-      }
-      i++;
-      s++;
-    } while (i != g_unk029df988);
+  idx = -1;
+  for (i = 0; i != g_unk029df988; i++) {
+    if (g_unk029e3dfc[i].active) {
+      idx = i;
+      break;
+    }
   }
-  if (g_unk0094c0a8 >= 2) {
-    goto done;
-  }
-  idx = 0;
-have:
-  if (nuspecial_shadow_manager != (void *)n || g_unk029e6404 != n) {
-    i = 0;
-    if (g_unk029e6404 != n) {
-      do {
+  if (idx != -1 || g_unk0094c0a8 < 2) {
+    if (idx < 0) {
+      idx = 0;
+    }
+    if (nuspecial_shadow_manager || g_unk029e6404) {
+      for (i = 0; i != g_unk029e6404; i++) {
         count = 0;
         Unk_0073a5e0(g_unk029e6384[i], mem, extra, &g_unk029dcb28[n], &count);
         n += count;
-        i++;
-      } while (i != g_unk029e6404);
-    }
-    if (nuspecial_shadow_manager != 0 && g_shadowsEnabled != 0 &&
-        g_shadowMethod == 2) {
-      out = &g_unk029e3dfc[idx].flag10;
-      count = 0;
-      Unk_0073a5e0(nuspecial_shadow_manager, mem, extra, out, &count);
-      if (count == 0) {
+      }
+      i32 *out;
+      if (nuspecial_shadow_manager && g_shadowsEnabled && g_shadowMethod == 2) {
+        out = &g_unk029e3dfc[idx].flag10;
+        count = 0;
+        Unk_0073a5e0(nuspecial_shadow_manager, mem, extra, out, &count);
+        if (count == 0) {
+          *out = 0;
+        }
+      } else {
+        out = &g_unk029e3dfc[idx].flag10;
         *out = 0;
       }
+      g_unk029e3dfc[idx].items = g_unk029dcb28;
+      g_unk029e3dfc[idx].count = n;
+      if (n <= 0 && *out == 0) {
+        g_unk029e3dfc[idx].active = 0;
+      } else {
+        g_unk029e3dfc[idx].active = 1;
+      }
     } else {
-      out = &g_unk029e3dfc[idx].flag10;
-      *out = 0;
-    }
-    g_unk029e3dfc[idx].items = g_unk029dcb28;
-    g_unk029e3dfc[idx].count = n;
-    if (n <= 0 && *out == 0) {
       g_unk029e3dfc[idx].active = 0;
-    } else {
-      g_unk029e3dfc[idx].active = 1;
     }
-  } else {
-    g_unk029e3dfc[idx].active = 0;
   }
-done:
-  if (g_unk0094c0a8 != 1 || idx == -1 ||
-      (g_unk029dcc12 = 1, g_unk029e3dfc[idx].count < 1)) {
-    g_unk029dcc12 = 0;
+  if (g_unk0094c0a8 == 1 && idx != -1 &&
+      (g_unk029dcc12 = 1, g_unk029e3dfc[idx].count > 0)) {
+    return;
   }
+  g_unk029dcc12 = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006edfd0

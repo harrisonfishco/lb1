@@ -354,27 +354,26 @@ void WorldMapBase::Unk00679170(f32 dt) {
   f220 = g_unk0086f028;
 }
 
-static inline f32 WMMin(f32 a, f32 b) { return a > b ? b : a; }
-static inline f32 WMLerp(f32 a, f32 b, f32 t) { return a + (b - a) * t; }
+static inline f32 WMLerp(f32 a, f32 b, f32 t) {
+  f32 p = (b - a) * t;
+  return a + p;
+}
 
-// STUB: LEGOBATMAN 0x006792c0
+// FUNCTION: LEGOBATMAN 0x006792c0
 void WorldMapBase::UpdateFade(f32 dt) {
   i32 s = fade_mode;
   if (s == 1 || s == 2) {
-    f32 a = (s == 2) ? fade_from : fade_end;
+    f32 a = (fade_mode == 2) ? fade_from : fade_end;
     f32 z = 0.0f;
     f32 b = (s == 1) ? fade_from : z;
     dt = fade_target + dt;
     fade_target = dt;
-    if (!(fade_duration > dt))
-      dt = fade_duration;
-    fade_target = dt;
-    if (dt > z) {
-      f32 r = dt / fade_duration;
+    f32 t = fade_duration > dt ? dt : fade_duration;
+    fade_target = t;
+    if (!(t < z)) {
+      f32 r = t / fade_duration;
       alpha = r;
-      if (s == 2)
-        r = 1.0f - r;
-      r = WMLerp(b, a, r);
+      r = WMLerp(b, a, s == 2 ? 1.0f - r : r);
       alpha = r;
       if (r == z && s == 2) {
         mode = 0;
@@ -395,19 +394,17 @@ i32 IsBonusArea(WMAREA_s *area) {
   return area->b8e < 0;
 }
 
-static inline f32 WMMax(f32 a, f32 b) { return a < b ? b : a; }
-
-// STUB: LEGOBATMAN 0x006793f0
-// orig keeps separate x87 copies of the 1.0/0.0 clamp constants; ours merges
+// FUNCTION: LEGOBATMAN 0x006793f0
 void WorldMapBase::UpdateLocationNodesScale(f32 dt, i32 reset) {
   for (i32 i = 0; i < location_count; i++) {
+    f32 *s = &locations[i].scale;
     if (reset) {
-      locations[i].scale = 0.0f;
+      *s = 0.0f;
       locations[i].scaling = 0;
     } else if (locations[i].scaling != 0) {
-      locations[i].scale += dt / 0.075f;
-      locations[i].scale = WMMin(locations[i].scale, 1.0f);
-      locations[i].scale = WMMax(locations[i].scale, 0.0f);
+      *s += dt / 0.075f;
+      *s = 1.0f < *s ? 1.0f : *s;
+      *s = 0.0f > *s ? 0.0f : *s;
     }
   }
 }
@@ -448,14 +445,12 @@ extern const f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x00852290
 extern const f64 g_unk00852290;
 
-static inline VuVec WMScaleD(const f32 *a, f64 s) {
-  return VuVec((f32)(a[0] * s), (f32)(a[1] * s), (f32)(a[2] * s));
-}
-static inline VuVec WMScaleF(const VuVec &a, f32 s) {
-  return VuVec(a.x * s, a.y * s, a.z * s);
+static inline f32 WMBlend(f32 x, f32 t) {
+  f32 p = (f32)((1.0 - t * g_unk00852290) * x);
+  return p + t;
 }
 
-// STUB: LEGOBATMAN 0x006795e0
+// FUNCTION: LEGOBATMAN 0x006795e0
 VuVec WorldMapBase::GetDefaultCameraPosition() const {
   f32 zmax = zoom_interactive_max;
   VuVec half;
@@ -466,11 +461,11 @@ VuVec WorldMapBase::GetDefaultCameraPosition() const {
   v.x = half.x * zmax;
   v.y = half.y * zmax;
   v.z = half.z * zmax;
-  f32 s = (f32)((f64)v.x / ((WorldMapBase *)this)->Unk00000044());
+  v.x = (f32)((f64)v.x / ((WorldMapBase *)this)->Unk00000044());
   VuVec r = v930;
-  r.x = (f32)((1.0 - s * g_unk00852290) * r.x + s);
-  r.y = (f32)((1.0 - v.x * g_unk00852290) * r.y + v.x);
-  r.z = r.z + v.y;
+  r.x = WMBlend(r.x, v.x);
+  r.y = WMBlend(r.y, v.y);
+  r.z = r.z + v.z;
   return r;
 }
 

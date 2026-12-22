@@ -105,15 +105,17 @@ struct Unk426270Spec {
   u8 padf;
 };
 
-// STUB: LEGOBATMAN 0x00426270
+// FUNCTION: LEGOBATMAN 0x00426270
 void FUN_00426270(void) {
   Unk426270Ent ents[5];
   i32 model;
   i16 list[4];
+
+  ents[1].id = -1;
   ents[0].id = (i16)g_unk00963c54;
   i32 first = ents[0].id;
   g_unk00a94750 = g_unk00963fc4 == 0;
-  ents[1].id = -1;
+
   ents[2].id = -1;
   ents[3].id = -1;
   ents[4].id = -1;

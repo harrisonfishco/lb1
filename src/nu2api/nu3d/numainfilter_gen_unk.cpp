@@ -964,31 +964,29 @@ extern Unk006ff7c0Filter18 *g_unk029f3e18;
 extern NuPostFilterGen *g_unk029f3e1c;
 extern NuPostFilterGen *g_unk029f3e20;
 
-// STUB: LEGOBATMAN 0x006ff1a0
+static __inline void Mark6ff1a0(char *base, char *b) {
+  if (*b == 0) {
+    *(i32 *)(base + 0x58) += 1;
+    *b = 1;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006ff1a0
 void FUN_006ff1a0(i32 flag) {
-  char *base;
-  char *b;
   if ((g_unk029f1960 & flag) == 0) {
     return;
   }
   switch (flag) {
-  case 8:
-    base = (char *)g_unk029f3e04;
-    b = base + 0x54;
-    goto common;
   case 4:
-    base = (char *)g_unk029f3e04;
-    b = base + 0x55;
-  common:
-    if (*b == 0) {
-      *(i32 *)(base + 0x58) += 1;
-      *b = 1;
-    }
+    Mark6ff1a0((char *)g_unk029f3e04, &((char *)g_unk029f3e04)[0x55]);
     return;
-  case 0x10:
+  case 8:
+    Mark6ff1a0((char *)g_unk029f3e04, &((char *)g_unk029f3e04)[0x54]);
+    return;
+  case 0x20:
     g_unk029f3e08->enabled = true;
     break;
-  case 0x20:
+  case 0x10:
     g_unk029f3e0c->enabled = true;
     break;
   case 0x40:

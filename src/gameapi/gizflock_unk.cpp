@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "sfx_unk.h"
 
@@ -118,31 +119,26 @@ extern u8 g_unk00ad2590;
 
 extern "C" f64 FUN_00742510(f64 x);
 
-// STUB: LEGOBATMAN 0x00665c00
-static void NuVec3NormaliseUnk(const f32 *src, f32 *dst) {
+// FUNCTION: LEGOBATMAN 0x00665c00
+static f32 NuVec3NormaliseUnk(const f32 *src, f32 *dst) {
   f32 len2 = src[0] * src[0] + src[1] * src[1] + src[2] * src[2];
-  f32 len;
+  f32 len = NuSqrtSafe(len2);
   f32 scale;
-  if (!(len2 > 0.000001f)) {
-    len = 0.0f;
-    scale = 0.0f;
+  if (len > 0.000001f) {
+    scale = 1.0f / len;
   } else {
-    len = (f32)sqrt(len2);
-    if (!(len > 0.000001f)) {
-      scale = 0.0f;
-    } else {
-      scale = 1.0f / len;
-    }
+    scale = 0.0f;
   }
   dst[0] = src[0] * scale;
   dst[1] = src[1] * scale;
   dst[2] = src[2] * scale;
+  return len;
 }
 
 // Keeps NuVec3NormaliseUnk alive and static until its caller (0x00667c60) is in
 // this file.
-void Unk_InlineUser_00665c00(const f32 *src, f32 *dst) {
-  NuVec3NormaliseUnk(src, dst);
+f32 Unk_InlineUser_00665c00(const f32 *src, f32 *dst) {
+  return NuVec3NormaliseUnk(src, dst);
 }
 
 // FUNCTION: LEGOBATMAN 0x00665ee0
@@ -232,7 +228,9 @@ typedef struct sGizFlock {
   u32 char_special : 1;  // 0x18 bit 17
   u32 flags_hi : 14;
   nuvec_s position; // 0x1c
-  u8 pad28[0x34 - 0x28];
+  u8 pad28[0x2c - 0x28];
+  f32 f2c; // 0x2c
+  u8 pad30[0x34 - 0x30];
   f32 f34[4]; // 0x34
   f32 f44[4]; // 0x44
   u16 w54;    // 0x54
@@ -264,11 +262,15 @@ typedef struct sGizFlock {
   nuvec_s v194; // 0x194
   f32 f1a0;     // 0x1a0
   nuvec_s v1a4; // 0x1a4
-  u8 pad1b0[0x1d0 - 0x1b0];
+  nuvec_s v1b0; // 0x1b0
+  u16 w1bc;     // 0x1bc
+  u8 pad1be[0x1c4 - 0x1be];
+  nuvec_s v1c4; // 0x1c4
   u16 b0 : 1;
   u16 active : 1;    // 0x1d0 bit 1
   u16 triggered : 1; // 0x1d0 bit 2
   u16 finished : 1;  // 0x1d0 bit 3
+  u16 b4 : 1;        // 0x1d0 bit 4
   u8 pad1d2[0x1d4 - 0x1d2];
 } GIZFLOCK;
 
@@ -1175,63 +1177,79 @@ f32 Unk_InlineUser_006690a0(f32 *o, f32 *d, f32 *c, f32 a, f32 x, f32 y) {
          FlockRayCircleExit_006690a0(c + 3, d + 3, o + 3, x, a, y);
 }
 
+static __inline void FlockSetX_00669500(FlockVecF *p, f64 x, const f32 *u) {
+  p->x = x;
+  p->z = x * u[2] / u[0];
+}
+static __inline void FlockSetZ_00669500(FlockVecF *p, f64 z, const f32 *u) {
+  p->x = u[0] * z / u[2];
+  p->z = z;
+}
+static __inline void FlockScale_00669280(FlockVecF *p, const f32 *u, f32 s) {
+  p->x = u[0] * s;
+  p->z = u[2] * s;
+}
+static __inline f32 FlockSqr_00669280(f32 a) {
+  f32 r = a * a;
+  return r;
+}
+
 // 3D form of FlockRayBox_00669280 (y is carried, never clipped).
 // original takes u/a/b in ecx/eax/esi.
-// STUB: LEGOBATMAN 0x006677c0
-static f32 FlockRayBox3_006677c0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
+// FUNCTION: LEGOBATMAN 0x006677c0
+static f32 FlockRayBox3_006677c0(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
                                  f32 margin) {
-  nuvec_s half = *(nuvec_s *)ext;
-  f32 hx = half.x + margin;
-  f32 hz = half.y + margin;
-  f32 dx = a[0] - b[0];
-  f32 dy = a[1] - b[1];
-  f32 dz = a[2] - b[2];
-  f32 d2 = dx * dx + dy * dy + dz * dz;
-  f32 m = hz < hx ? hx : hz;
+  FlockVecF p;
+  FlockVecF h = *(FlockVecF *)ext;
+  h.x += margin;
+  h.z += margin;
+  FlockVecF d;
+  d.x = a[0] - b[0];
+  d.y = a[1] - b[1];
+  d.z = a[2] - b[2];
+  f32 d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+  f32 m = h.x > h.z ? h.x : h.z;
   f32 s = m * (f64)1.4142135f + len;
-  f32 e0, e1, e2, d_a, d_b;
-  if (s * s <= d2) {
-    return g_unk00851344;
-  }
-  e0 = u[0] * len + dx;
-  e1 = u[1] * len + dy;
-  e2 = u[2] * len + dz;
-  if (-hx > dx && e0 < -hx) {
-    return g_unk00851344;
-  }
-  if (dx > hx && e0 > hx) {
-    return g_unk00851344;
-  }
-  if (-hz > dz && e2 < -hz) {
-    return g_unk00851344;
-  }
-  if (dz > hz && e2 > hz) {
-    return g_unk00851344;
-  }
-  if (u[0] > 0.0f) {
-    if (dx < 0.0f) {
-      e0 = -hx - dx;
-      e2 = e0 * u[2] / u[0];
+  if (d2 < FlockSqr_00669280(s)) {
+    p.x = u[0] * len;
+    p.y = u[1] * len;
+    p.z = u[2] * len;
+    p.x += d.x;
+    p.y += d.y;
+    p.z += d.z;
+    if ((-h.x > d.x && p.x < -h.x) || (d.x > h.x && p.x > h.x) ||
+        (-h.z > d.z && p.z < -h.z) || (d.z > h.z && p.z > h.z)) {
+      return g_unk00851344;
     }
-  } else if (dx > 0.0f) {
-    e0 = hx - dx;
-    e2 = e0 * u[2] / u[0];
-  }
-  d_a = e1 * e1 + e0 * e0 + e2 * e2;
-  if (u[2] > 0.0f) {
-    if (dz < 0.0f) {
-      e2 = -hz - dz;
-      e0 = u[0] * e2 / u[2];
+    if (u[0] > 0.0f) {
+      if (d.x < 0.0f) {
+        FlockSetX_00669500(&p, -h.x - d.x, u);
+      }
+    } else if (d.x > 0.0f) {
+      FlockSetX_00669500(&p, h.x - d.x, u);
     }
-  } else if (dz > 0.0f) {
-    e2 = hz - dz;
-    e0 = u[0] * e2 / u[2];
+    f32 d_a = p.x * p.x + p.y * p.y + p.z * p.z;
+    if (u[2] > 0.0f) {
+      if (d.z < 0.0f) {
+        FlockSetZ_00669500(&p, -h.z - d.z, u);
+      }
+    } else if (d.z > 0.0f) {
+      FlockSetZ_00669500(&p, h.z - d.z, u);
+    }
+    f32 d_b = p.x * p.x + p.y * p.y + p.z * p.z;
+    return d_a < d_b ? d_a : d_b;
   }
-  d_b = e0 * e0 + e1 * e1 + e2 * e2;
-  if (d_b > d_a) {
-    return d_a;
-  }
-  return d_b;
+  return g_unk00851344;
+}
+
+static __inline void FlockSetZ_00667aa0(FlockVecF *p, f32 z, const f32 *u) {
+  p->x = u[0] * (p->z = z) / u[2];
+}
+
+static __inline void FlockSetX_00667aa0(FlockVecF *p, f32 x, const f32 *u) {
+  p->x = x;
+  p->y = 0.0f;
+  p->z = x * u[2] / u[0];
 }
 
 // 669500 without the near-parallel early out. Original takes u/a/b in
@@ -1245,24 +1263,27 @@ static f32 FlockRayBox2_00667aa0(f32 *ext, f32 *u, f32 *b, f32 *a, f32 margin) {
   FlockVecF d;
   d.x = a[0] - b[0];
   d.z = a[2] - b[2];
-  p.x = (u[0] < 0.0f ? -h.x : h.x) - d.x;
-  p.z = p.x * u[2] / u[0];
-  f32 d_a = p.x * p.x + p.z * p.z;
-  p.z = (u[2] < 0.0f ? -h.z : h.z) - d.z;
-  p.x = u[0] * p.z / u[2];
-  f32 d_b = p.x * p.x + p.z * p.z;
-  if (d_b > d_a) {
-    return d_a;
+  if (u[0] < 0.0f) {
+    FlockSetX_00667aa0(&p, -h.x - d.x, u);
+  } else {
+    FlockSetX_00667aa0(&p, h.x - d.x, u);
   }
-  return d_b;
+  f32 d_a = NuVecMagSqrInline(&p.x);
+  if (u[2] < 0.0f) {
+    FlockSetZ_00667aa0(&p, -h.z - d.z, u);
+  } else {
+    FlockSetZ_00667aa0(&p, h.z - d.z, u);
+  }
+  f32 d_b = NuVecMagSqrInline(&p.x);
+  return d_a < d_b ? d_a : d_b;
 }
 
 // Keeps FlockRayBox3_006677c0 alive and static until its caller (0x00667c60)
 // is in this file.
 f32 Unk_InlineUser_006677c0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
                             f32 margin) {
-  return FlockRayBox3_006677c0(u, a, b, ext, len, margin) +
-         FlockRayBox3_006677c0(u + 3, a + 3, b + 3, ext + 3, margin, len);
+  return FlockRayBox3_006677c0(b, ext, u, a, len, margin) +
+         FlockRayBox3_006677c0(b + 3, ext + 3, u + 3, a + 3, len, margin);
 }
 
 // FUNCTION: LEGOBATMAN 0x00667ba0
@@ -1323,71 +1344,58 @@ void Unk_InlineUser_006691c0(f32 *p, f32 *q, f32 a, f32 b) {
 // Squared distance along (u * len) from point a-b to the entry face of an
 // xz box of half extents ext[0..1] + margin; g_unk00851344 on a miss.
 // original takes u/a/b in ecx/edx/esi.
-// STUB: LEGOBATMAN 0x00669280
-static f32 FlockRayBox_00669280(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
+// FUNCTION: LEGOBATMAN 0x00669280
+static f32 FlockRayBox_00669280(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
                                 f32 margin) {
-  nuvec_s half = *(nuvec_s *)ext;
-  f32 hx = half.x + margin;
-  f32 hz = half.y + margin;
-  f32 dx = a[0] - b[0];
-  f32 dz = a[2] - b[2];
-  f32 d2 = dx * dx + dz * dz;
-  f32 m = hz < hx ? hx : hz;
+  FlockVecF p;
+  FlockVecF h = *(FlockVecF *)ext;
+  h.x += margin;
+  h.z += margin;
+  FlockVecF d;
+  d.x = a[0] - b[0];
+  d.z = a[2] - b[2];
+  f32 d2 = d.x * d.x + d.z * d.z;
+  f32 m = h.x > h.z ? h.x : h.z;
   f32 s = m * (f64)1.4142135f + len;
-  f32 e0, e1, d_a, d_b;
-  if (s * s <= d2) {
-    return g_unk00851344;
-  }
-  e0 = u[0] * len + dx;
-  e1 = u[2] * len + dz;
-  if (-hx > dx && e0 < -hx) {
-    return g_unk00851344;
-  }
-  if (dx > hx && e0 > hx) {
-    return g_unk00851344;
-  }
-  if (-hz > dz && e1 < -hz) {
-    return g_unk00851344;
-  }
-  if (dz > hz && e1 > hz) {
-    return g_unk00851344;
-  }
-  if (u[0] > 0.0f) {
-    if (dx < 0.0f) {
-      e0 = -hx - dx;
-      e1 = e0 * u[2] / u[0];
+  if (d2 < FlockSqr_00669280(s)) {
+    FlockScale_00669280(&p, u, len);
+    p.x += d.x;
+    p.z += d.z;
+    if ((-h.x > d.x && p.x < -h.x) || (d.x > h.x && p.x > h.x) ||
+        (-h.z > d.z && p.z < -h.z) || (d.z > h.z && p.z > h.z)) {
+      return g_unk00851344;
     }
-  } else if (dx > 0.0f) {
-    e0 = hx - dx;
-    e1 = e0 * u[2] / u[0];
-  }
-  d_a = e0 * e0 + e1 * e1;
-  if (u[2] > 0.0f) {
-    if (dz < 0.0f) {
-      e1 = -hz - dz;
-      e0 = u[0] * e1 / u[2];
+    if (u[0] > 0.0f) {
+      if (d.x < 0.0f) {
+        FlockSetX_00669500(&p, -h.x - d.x, u);
+      }
+    } else if (d.x > 0.0f) {
+      FlockSetX_00669500(&p, h.x - d.x, u);
     }
-  } else if (dz > 0.0f) {
-    e1 = hz - dz;
-    e0 = u[0] * e1 / u[2];
+    f32 d_a = p.x * p.x + p.z * p.z;
+    if (u[2] > 0.0f) {
+      if (d.z < 0.0f) {
+        FlockSetZ_00669500(&p, -h.z - d.z, u);
+      }
+    } else if (d.z > 0.0f) {
+      FlockSetZ_00669500(&p, h.z - d.z, u);
+    }
+    f32 d_b = p.x * p.x + p.z * p.z;
+    return d_a < d_b ? d_a : d_b;
   }
-  d_b = e0 * e0 + e1 * e1;
-  if (d_b > d_a) {
-    return d_a;
-  }
-  return d_b;
+  return g_unk00851344;
 }
 // Keeps FlockRayBox_00669280 alive and static until its caller (0x006696e0)
 // is in this file.
 f32 Unk_InlineUser_00669280(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
                             f32 margin) {
-  return FlockRayBox_00669280(u, a, b, ext, len, margin) +
-         FlockRayBox_00669280(u + 3, a + 3, b + 3, ext + 3, margin, len);
+  return FlockRayBox_00669280(b, ext, u, a, len, margin) +
+         FlockRayBox_00669280(b + 3, ext + 3, u + 3, a + 3, len, margin);
 }
 
 // Like FlockRayBox_00669280 but with a single entry face pick per axis, and a
 // near-parallel early out. Original takes u/a/b in ecx/edx/esi.
-// STUB: LEGOBATMAN 0x00669500
+// FUNCTION: LEGOBATMAN 0x00669500
 static f32 FlockRayBox2_00669500(f32 *ext, f32 *u, f32 *b, f32 *a, f32 margin) {
   FlockVecF p;
   FlockVecF h = *(FlockVecF *)ext;
@@ -1399,16 +1407,19 @@ static f32 FlockRayBox2_00669500(f32 *ext, f32 *u, f32 *b, f32 *a, f32 margin) {
   if (NuFabs(u[2] + u[0]) < (f64)0.0001f) {
     return g_unk00851344;
   }
-  p.x = (u[0] < 0.0f ? -h.x : h.x) - d.x;
-  p.z = p.x * u[2] / u[0];
-  f32 d_a = p.x * p.x + p.z * p.z;
-  p.z = (u[2] < 0.0f ? -h.z : h.z) - d.z;
-  p.x = u[0] * p.z / u[2];
-  f32 d_b = p.x * p.x + p.z * p.z;
-  if (d_b > d_a) {
-    return d_a;
+  if (u[0] < 0.0f) {
+    FlockSetX_00669500(&p, -h.x - d.x, u);
+  } else {
+    FlockSetX_00669500(&p, h.x - d.x, u);
   }
-  return d_b;
+  f32 d_a = p.x * p.x + p.z * p.z;
+  if (u[2] < 0.0f) {
+    FlockSetZ_00669500(&p, -h.z - d.z, u);
+  } else {
+    FlockSetZ_00669500(&p, h.z - d.z, u);
+  }
+  f32 d_b = p.x * p.x + p.z * p.z;
+  return d_a < d_b ? d_a : d_b;
 }
 
 // Keeps FlockRayHit, FlockRayBox2_00667aa0 and FlockBounce_00667ba0 alive and
@@ -1475,9 +1486,6 @@ extern Boid0066b400 g_unk00ad2288[32]; // GLOBAL: LEGOBATMAN 0x00ad2288
 extern i32 g_unk00ad2588;              // GLOBAL: LEGOBATMAN 0x00ad2588
 extern i32 g_unk00ab3648;              // GLOBAL: LEGOBATMAN 0x00ab3648
 extern char *g_unk00ab364c;            // GLOBAL: LEGOBATMAN 0x00ab364c
-extern f32 g_unk008514d0;              // GLOBAL: LEGOBATMAN 0x008514d0
-extern f64 g_unk008513f0;              // GLOBAL: LEGOBATMAN 0x008513f0
-extern char g_unk0086ea94[];           // GLOBAL: LEGOBATMAN 0x0086ea94
 void FUN_006696e0(void *a, void *flock);
 void FUN_00667c60(void *a, void *flock);
 #define GFO(p, T, o) (*(T *)((char *)(p) + (o)))
@@ -1485,113 +1493,95 @@ void FUN_00667c60(void *a, void *flock);
 // STUB: LEGOBATMAN 0x0066b400
 static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
                                  sGizFlockSys *sys) {
-  char *p = (char *)flocks + 0x1d0;
-  if (flocks == 0 || count == 0)
+  if (flocks == NULL)
     return;
-  i32 n = g_unk00ab3648;
-  f32 one = g_unk008514d0;
-  do {
-    u16 fl = GFO(p, u16, 0);
-    if ((fl & 2) != 0) {
-      if ((fl & 0xc) == 0) {
-        if ((fl & 0x10) != 0 && 0 < n) {
-          i32 i = 0;
-          char *o = g_unk00ab364c + 0x88;
-          do {
-            u8 m = GFO(p, u8, -0x3f);
-            if ((GFO(o, u32, 0x174) & 0x1000) != 0 && GFO(o, u8, 0x1cf) == 0 &&
-                ((m & 1) == 0 || GFO(o, i8, 0x1c4) != -1) &&
-                ((m & 2) == 0 || (GFO(o, u8, 0x170) & 1) != 0) &&
-                ((m & 4) == 0 ||
-                 (GFO(GFO(o, char *, -0x34), u32, 4) & 0x2000) != 0)) {
-              f32 dx = GFO(o, f32, -8) - GFO(p, f32, -0x20);
-              f32 dy = GFO(o, f32, -4) - GFO(p, f32, -0x1c);
-              f32 dz = GFO(o, f32, 0) - GFO(p, f32, -0x18);
-              f32 r = GFO(p, f32, -0x30);
-              if (dx * dx + dy * dy + dz * dz < r * r &&
-                  (GFO(p, u8, -0x40) != 4 && GFO(p, u8, -0x40) != 5 ||
-                   (GFO(p, f32, -0x20) - GFO(p, f32, -0x2c) <=
-                        GFO(o, f32, -8) &&
-                    GFO(o, f32, -8) <=
-                        GFO(p, f32, -0x2c) + GFO(p, f32, -0x20) &&
-                    GFO(p, f32, -0x18) - GFO(p, f32, -0x24) <= GFO(o, f32, 0) &&
-                    GFO(o, f32, 0) <= GFO(p, f32, -0x24) + GFO(p, f32, -0x18) &&
-                    GFO(p, f32, -0x1c) - GFO(p, f32, -0x28) <=
-                        GFO(o, f32, -4) &&
-                    GFO(o, f32, -4) <=
-                        GFO(p, f32, -0x28) + GFO(p, f32, -0x1c)))) {
-                GFO(p, u16, 0) = fl | 5;
-                n = g_unk00ab3648;
-                break;
-              }
-            }
-            i++;
-            o += 0x1648;
-          } while (i < n);
+  GIZFLOCK *flock = flocks;
+  for (i32 n = 0; n < count; n++, flock++) {
+    u16 *fl = (u16 *)((char *)flock + 0x1d0);
+    if ((*fl & 2) == 0)
+      continue;
+    if ((*fl & 0xc) == 0) {
+      if ((*fl & 0x10) != 0) {
+        for (i32 i = 0; i < g_unk00ab3648; i++) {
+          GameObject_s *obj = (GameObject_s *)g_unk00ab364c + i;
+          if ((obj->flags1fc & 0x1000) == 0 || obj->b257 != 0)
+            continue;
+          u8 mask = flock->b191;
+          if ((mask & 1) != 0 && obj->b24c == -1)
+            continue;
+          if ((mask & 2) != 0 && (obj->flags1f8 & 1) == 0)
+            continue;
+          if ((mask & 4) != 0 && (obj->p54->model_flags & 0x2000) == 0)
+            continue;
+          nuvec_s d;
+          NuVecSubInline(&d.x, &obj->v80.x, &flock->v1b0.x);
+          if (NuVecMagSqrInline(&d.x) < flock->f1a0 * flock->f1a0 &&
+              (flock->b190 != 4 && flock->b190 != 5 ||
+               !(obj->v80.x < flock->v1b0.x - flock->v1a4.x ||
+                 obj->v80.x > flock->v1a4.x + flock->v1b0.x ||
+                 obj->v80.z < flock->v1b0.z - flock->v1a4.z ||
+                 obj->v80.z > flock->v1a4.z + flock->v1b0.z ||
+                 obj->v80.y < flock->v1b0.y - flock->v1a4.y ||
+                 obj->v80.y > flock->v1a4.y + flock->v1b0.y))) {
+            *fl |= 5;
+            break;
+          }
         }
-      } else {
-        i32 k = 0;
-        g_unk00ad2588 = 0;
-        if ((GFO(p, u32, -0x1b8) & 0x200) != 0 && 0 < n) {
-          Boid0066b400 *b = g_unk00ad2288;
-          u32 *o = (u32 *)(g_unk00ab364c + 0x1fc);
-          do {
-            if ((*o & 1) != 0 && (*o & 0x1000) != 0 && GFO(o, u8, 0x5b) == 0) {
-              b->kind = 0;
-              b->pos[0] = GFO(o, f32, -0x17c);
-              b->pos[1] = GFO(o, f32, -0x178);
-              b->pos[2] = GFO(o, f32, -0x174);
-              if ((GFO(p, u8, -0x1b8) & 2) == 0)
-                b->pos[1] = GFO(p, f32, -0x1a4);
-              b->kind = 0;
-              b->scale = GFO(o, f32, -0x150) * g_unk008513f0;
-              b->w = 1.0f;
-              u32 gf = GFO(p, u32, -0x1b8);
-              if ((GFO(o, u8, -4) & 1) == 0) {
-                if ((gf & 0x400) == 0) {
-                  if ((gf & 0x1000) != 0) {
-                    b->kind = 2;
-                    b->scale = GFO(p, f32, -0x44) * b->scale;
-                    b->w = one;
-                  }
-                } else {
-                  b->kind = 1;
-                  b->scale = GFO(p, f32, -0x48) * b->scale;
-                  b->w = 1.0f;
-                }
-              } else if ((gf & 0x800) != 0) {
-                b->kind = 1;
-                b->scale = GFO(p, f32, -0x48) * b->scale;
-                b->w = 1.0f;
-              } else if ((gf & 0x2000) != 0) {
-                b->kind = 2;
-                b->scale = GFO(p, f32, -0x44) * b->scale;
-                b->w = one;
-              }
-              k++;
-              b++;
-            }
-            o += 0x592;
-            n--;
-            g_unk00ad2588 = k;
-          } while (n != 0);
-        }
-        if (GFO(p, u16, -0x14) != 0)
-          GameAudio_PlaySfxById(GetSfxId(g_unk0086ea94), (nuvec_s *)(p - 0xc),
-                                0, 0);
-        if ((GFO(p, u8, -0x1b8) & 2) == 0)
-          FUN_006696e0(sys, p - 0x1d0);
-        else
-          FUN_00667c60(sys, p - 0x1d0);
-        n = g_unk00ab3648;
-        one = g_unk008514d0;
       }
+    } else {
+      i32 k = 0;
+      g_unk00ad2588 = 0;
+      if ((flock->flags_lo & 0x200) != 0) {
+        Boid0066b400 *b = g_unk00ad2288;
+        for (i32 i = 0; i < g_unk00ab3648; i++) {
+          GameObject_s *obj = (GameObject_s *)g_unk00ab364c + i;
+          if ((obj->flags1fc & 1) != 0 && (obj->flags1fc & 0x1000) != 0 &&
+              obj->b257 == 0) {
+            b->kind = 0;
+            *(nuvec_s *)b->pos = obj->v80;
+            if ((flock->flags_lo & 2) == 0)
+              b->pos[1] = flock->f2c;
+            b->kind = 0;
+            b->scale = obj->collision_radius * 3.0;
+            b->w = 1.0f;
+            if ((obj->flags1f8 & 1) != 0) {
+              if ((flock->flags_lo & 0x800) != 0) {
+                b->kind = 1;
+                b->scale = flock->f188 * b->scale;
+                b->w = 1.0f;
+              } else if ((flock->flags_lo & 0x2000) != 0) {
+                b->kind = 2;
+                b->scale = flock->f18c * b->scale;
+                b->w = -1.0f;
+              }
+            } else {
+              if ((flock->flags_lo & 0x400) != 0) {
+                b->kind = 1;
+                b->scale = flock->f188 * b->scale;
+                b->w = 1.0f;
+              } else if ((flock->flags_lo & 0x1000) != 0) {
+                b->kind = 2;
+                b->scale = flock->f18c * b->scale;
+                b->w = -1.0f;
+              }
+            }
+            k++;
+            b++;
+          }
+          g_unk00ad2588 = k;
+        }
+      }
+      if (flock->w1bc != 0)
+        GameAudio_PlaySfxById(GetSfxId("Bat_Swarm"), &flock->v1c4, 0, 0);
+      if (flock->flags_lo & 2)
+        FUN_00667c60(sys, flock);
+      else
+        FUN_006696e0(sys, flock);
     }
-    p += 0x1d4;
-    count--;
-  } while (count != 0);
+  }
 }
-// STUB: LEGOBATMAN 0x0066b740
+
+// FUNCTION: LEGOBATMAN 0x0066b740
 void GizFlock_UpdateAllBoids(void *unused, sGizFlockSys *sys) {
   u8 *p = (u8 *)sys;
   if (*(u16 *)(p + 4) != 0) {
@@ -1939,15 +1929,17 @@ struct GizFlockAllocOwner {
   GizFlockAlloc *alloc;
 };
 
-// STUB: LEGOBATMAN 0x0066b8b0
+// FUNCTION: LEGOBATMAN 0x0066b8b0
 static GIZFLOCKCREATURE *FUN_0066b8b0(GizFlockAllocOwner *owner, u16 *out) {
   GizFlockAlloc *a;
   GIZFLOCKCREATURE *creature;
   i16 remaining;
   i32 i;
 
-  if (owner == NULL || (a = owner->alloc) == NULL ||
-      (creature = a->creatures) == NULL)
+  if (owner == NULL || (a = owner->alloc) == NULL)
+    return NULL;
+  creature = a->creatures;
+  if (creature == NULL)
     return NULL;
   remaining = a->max_creatures;
   i = a->next;

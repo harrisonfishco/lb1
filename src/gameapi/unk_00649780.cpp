@@ -700,7 +700,7 @@ f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 // GLOBAL: LEGOBATMAN 0x008514cc
 extern const f32 g_unk008514cc;
 
-// STUB: LEGOBATMAN 0x0064ad30
+// FUNCTION: LEGOBATMAN 0x0064ad30
 // Keeps the player's position on the rope: moves pos onto the rope line, clamps
 // the distance along it to [lim, length - lim] (a is the walk direction) and
 // reports whether the clamped position is out of range. The original takes pos
@@ -722,25 +722,17 @@ static i32 FUN_0064ad30(nuvec_s *origin, f32 a, char *obj, nuvec_s *pos,
   } else {
     lim = g_unk008514cc;
   }
-  if (a > 0.0f) {
-    if (d > rope->length - lim)
-      d = (f32)((rope->length - lim) + g_unk008510a8);
-  } else if (a < 0.0f) {
-    if (lim > d)
-      d = (f32)(lim - g_unk008510a8);
-  }
+  if (a > 0.0f && d > rope->length - lim)
+    d = (f32)((rope->length - lim) + g_unk008510a8);
+  else if (a < 0.0f && lim > d)
+    d = (f32)(lim - g_unk008510a8);
   NuVecScale(pos, &rope->dir, d);
   NuVecAdd(pos, pos, &rope->position);
   NuVecSub(&tmp, origin, &rope->position);
   d = NuVecDot(&tmp, &rope->dir);
-  if (a < 0.0f) {
-    if (lim >= d)
-      return 0;
-    return 1;
-  }
-  if (a <= 0.0f)
-    return 1;
-  return rope->length - lim > d;
+  if (a < 0.0f && lim >= d || a > 0.0f && rope->length - lim <= d)
+    return 0;
+  return 1;
 }
 
 struct SfxObj_s {
@@ -790,7 +782,7 @@ extern f32 g_unk00851120;
 // non-input (auto-walk) variant that releases the rope when blocked.
 static i32 FUN_0064aed0(char *o, i32 flag) {
   i32 ret = 1;
-  if ((*(f32 *)(*(char **)(o + 0x112c) + 0x28) <= 0.0f &&
+  if ((!(*(f32 *)(*(char **)(o + 0x112c) + 0x28) > 0.0f) &&
        !(*(TIGHTROPE **)(o + 0x9bc))->steep) ||
       (g_unk00961a7c != -1 && *(i16 *)(o + 0x9d0) == g_unk00961a7c)) {
     if (flag == 0 && !(*(TIGHTROPE **)(o + 0x9bc))->steep) {
@@ -802,7 +794,6 @@ static i32 FUN_0064aed0(char *o, i32 flag) {
     f32 *pos = (f32 *)(o + 0x958);
     f32 input;
     f32 mul;
-    i16 angle;
     nuvec_s step;
     if ((*(TIGHTROPE **)(o + 0x9bc))->steep) {
       step = (*(TIGHTROPE **)(o + 0x9bc))->dir;
@@ -818,10 +809,10 @@ static i32 FUN_0064aed0(char *o, i32 flag) {
     }
     f32 sine = NuSinApprox(g_unk00966a80 * 0x10000 / 0x168 + 0x4000);
     if (input > sine && g_unk00961a84 != -1) {
-      angle = (*(TIGHTROPE **)(o + 0x9bc))->angle;
+      *(u16 *)(o + 0x5a) = (*(TIGHTROPE **)(o + 0x9bc))->angle;
       mul = 1.0f;
     } else if (input < -sine && g_unk00961a84 != -1) {
-      angle = (*(TIGHTROPE **)(o + 0x9bc))->angle + 0x8000;
+      *(u16 *)(o + 0x5a) = (*(TIGHTROPE **)(o + 0x9bc))->angle + 0x8000;
       mul = -1.0f;
     } else {
       if (flag == 0 && !(*(TIGHTROPE **)(o + 0x9bc))->steep) {
@@ -829,12 +820,12 @@ static i32 FUN_0064aed0(char *o, i32 flag) {
       }
       return 1;
     }
-    *(i16 *)(o + 0x5a) = angle;
     f32 speed;
     if (flag == 0) {
       if (!(*(TIGHTROPE **)(o + 0x9bc))->steep) {
         *(i16 *)(o + 0x9d0) = g_unk00961a84;
-        speed = AnimSpeedZ(*(CHARACTERMODEL_s **)(o + 0x50), g_unk00961a84);
+        speed =
+            AnimSpeedZ(*(CHARACTERMODEL_s **)(o + 0x50), *(i16 *)(o + 0x9d0));
       } else {
         speed = g_unk00851120;
       }
@@ -855,7 +846,7 @@ static i32 FUN_0064aed0(char *o, i32 flag) {
     } else if (ret == 0) {
       TightRope_Release((GameObject_s *)o);
       *(u32 *)(o + 0x1310) |= 0x1000000;
-      i16 saved = *(i16 *)(o + 0x9d0);
+      i32 saved = *(i16 *)(o + 0x9d0);
       *(u8 *)(o + 0x9db) = 0xff;
       Unk005cf920(o);
       *(u32 *)(o + 0x9e4) &= 0xffff7fff;
@@ -1261,7 +1252,7 @@ void FUN_0064b630(char *o, i32 jump) {
 }
 
 i32 qrand(void);
-// STUB: LEGOBATMAN 0x0064bfd0
+// FUNCTION: LEGOBATMAN 0x0064bfd0
 i32 FUN_0064bfd0(char *o) {
   nuvec_s a;
   if ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) & 0x80000) ==
@@ -1279,15 +1270,13 @@ i32 FUN_0064bfd0(char *o) {
   f32 t = *(f32 *)(o + 0x988) / rope->length;
   if (t > 1.0f)
     t = 1.0f;
-  f32 d = NuFabs(t - 0.5);
-  f64 r1 = 0.5 * ((f64)qrand() * 1.5259021893143654e-05 - 0.5);
-  *(f32 *)(o + 0x1440) = NuSinApprox((u16)ang) * r1 + *(f32 *)(o + 0x1440);
-  *(f32 *)(o + 0x1444) =
-      *(f32 *)(o + 0x1444) - (f64)qrand() * 1.5259021893143654e-05 * 0.5;
-  f32 c = NuSinApprox((u16)ang + 0x4000);
-  *(f32 *)(o + 0x1448) =
-      *(f32 *)(o + 0x1448) +
-      c * ((f64)qrand() * 1.5259021893143654e-05 - 0.5) * 0.5;
+  t = NuFabs(t - 0.5);
+  f32 &d = t;
+  *(f32 *)(o + 0x1440) +=
+      NuSinApprox(ang) * (((f64)qrand() * 1.5259021893143654e-05 - 0.5) * 0.5);
+  *(f32 *)(o + 0x1444) -= (f64)qrand() * 1.5259021893143654e-05 * 0.5;
+  *(f32 *)(o + 0x1448) +=
+      NuCosApprox(ang) * (((f64)qrand() * 1.5259021893143654e-05 - 0.5) * 0.5);
   *(f32 *)(o + 0x1444) -=
       (f32)((f32)((f32)((f32)(0.5 - d) * 2.0f) * (f64)0.1f) *
             (f32)(*(TIGHTROPE **)(o + 0x9bc))->users);

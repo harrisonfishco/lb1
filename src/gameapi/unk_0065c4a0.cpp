@@ -127,7 +127,6 @@ extern i16 g_unk00961a94;
 extern i16 g_unk00961a98;
 extern i16 g_unk00961aa0;
 extern i16 (*g_unk00ad1dc4)(void *);
-extern f32 g_unk00851af4;
 struct Obj65c720Tab {
   char pad0[0xc];
   i32 *tbl;
@@ -171,44 +170,36 @@ static f32 Unk_0065c6a0(char *obj) {
   return t;
 }
 
-// STUB: LEGOBATMAN 0x0065c720
+// FUNCTION: LEGOBATMAN 0x0065c720
 void FUN_0065c720(Obj65c720 *p) {
   if (p->f964 > 0.0f) {
     p->f998 = 0.0f;
-    i16 a = g_unk00961aa0;
-    if (a != -1 && p->p50->tbl[a] != 0) {
-    } else {
-      a = g_unk00961a98;
-      if (a != -1 && p->p50->tbl[a] != 0) {
-      } else {
-        a = g_unk00961a94;
-      }
-    }
-    p->f9d0 = a;
+    if (g_unk00961aa0 != -1 && p->p50->tbl[g_unk00961aa0] != 0)
+      p->f9d0 = g_unk00961aa0;
+    else if (g_unk00961a98 != -1 && p->p50->tbl[g_unk00961a98] != 0)
+      p->f9d0 = g_unk00961a98;
+    else
+      p->f9d0 = g_unk00961a94;
   } else {
     if (p->f998 > 0.0f) {
       if (AnimPlaying((ANIMPACKET_s *)p->pkt, p->f9d0, 0, 0))
         p->f998 = p->f998 - FRAMETIME;
     } else {
-      i16 a;
-      f32 t;
-      if (p->p112c->f28 > 0.0f && (a = g_unk00961a98) != -1 &&
-          p->p50->tbl[a] != 0) {
-        t = g_unk00851124;
+      if (p->p112c->f28 > 0.0f && g_unk00961a98 != -1 &&
+          p->p50->tbl[g_unk00961a98] != 0) {
+        p->f9d0 = g_unk00961a98;
+        p->f998 = 0.3f;
       } else {
-        a = g_unk00961a94;
-        t = g_unk00851af4;
+        p->f9d0 = g_unk00961a94;
+        p->f998 = 0.2f;
       }
-      p->f998 = t;
-      p->f9d0 = a;
     }
     if (p->p50->tbl[p->f9d0] == 0) {
       if (g_unk00ad1dc4)
         p->f9d0 = g_unk00ad1dc4(p);
       if ((u16)p->f9d0 == 0xffff || p->p50->tbl[p->f9d0] == 0) {
-        i16 b = g_unk009618d0;
-        p->f9d0 = b;
-        if ((u16)b == 0xffff || p->p50->tbl[b] == 0)
+        p->f9d0 = g_unk009618d0;
+        if (p->f9d0 == -1 || p->p50->tbl[p->f9d0] == 0)
           p->f9d0 = ClimbDefault;
       }
     }

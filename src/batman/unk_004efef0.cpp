@@ -650,14 +650,15 @@ i32 FUN_00401c58(char *model, void *animation, numtx_s *matrix,
 
 // STUB: LEGOBATMAN 0x004f1550
 void FUN_004f1550(SIGNAL *s, f32 scale) {
+  i32 special;
   u32 flags = 0;
-  i32 special = -1;
+  special = -1;
   Unk4f1550Anim anim = {0.0f};
   Unk4f1550Mtx m;
+  char *model = NULL;
+  char *cd = NULL;
   char *model2 = NULL;
   Unk4f1550Mtx mtxs[20] = {};
-  char *cd = NULL;
-  char *model = NULL;
   nuvec_s pos;
   nuvec_s sv;
   f32 h;
@@ -694,11 +695,11 @@ void FUN_004f1550(SIGNAL *s, f32 scale) {
   } else if (s->b74 == 'r') {
     u16 a = g_unk009363c0;
     u16 t;
-    if (a != 0xffff && (t = apicharsys->model_ids[(i16)a]) != 0xffff) {
-      char *c1 = CDataList + (i16)a * 0x48;
-      model = (char *)apicharsys->models + (i16)t * 0x6c;
+    if (a != 0xffff && (i16)(t = apicharsys->model_ids[(i16)a]) != -1) {
       cd = CDataList + g_unk009363bc * 0x48;
-      h = *(f32 *)(c1 + 0x38) - *(f32 *)(c1 + 0x34);
+      model = (char *)apicharsys->models + (i16)t * 0x6c;
+      h = *(f32 *)(CDataList + (i16)a * 0x48 + 0x38) -
+          *(f32 *)(CDataList + (i16)a * 0x48 + 0x34);
       if (*(u8 *)(s->item8c + 0x4c) == 9) {
         special = 0x4a;
       }
@@ -708,7 +709,7 @@ void FUN_004f1550(SIGNAL *s, f32 scale) {
         return;
       }
       t = apicharsys->model_ids[(i16)a];
-      if (t == 0xffff) {
+      if ((i16)t == -1) {
         return;
       }
       cd = CDataList + (i16)a * 0x48;
@@ -761,10 +762,9 @@ void FUN_004f1550(SIGNAL *s, f32 scale) {
     }
     m = mtxs[k];
     if (special != -1) {
-      LEVEL_OBJECT_RUNTIME_s *objs = g_unk00960894->lev_objs;
-      LEVEL_OBJECT_RUNTIME_s *sp = &objs[special];
-      if (sp->active != 0) {
-        NuSpecialDrawAt(&sp->special, (numtx_s *)&m);
+      if (g_unk00960894->lev_objs[special].active != 0) {
+        NuSpecialDrawAt(&g_unk00960894->lev_objs[special].special,
+                        (numtx_s *)&m);
       }
     }
   }

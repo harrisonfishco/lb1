@@ -548,11 +548,11 @@ void FUN_006f1e80(NUCAMERA *cam);
 // GLOBAL: LEGOBATMAN 0x0093fa38
 extern f32 g_unk0093fa38;
 
-// STUB: LEGOBATMAN 0x004a72d0
-void Titles_Draw(void) {
+// FUNCTION: LEGOBATMAN 0x004a72d0
+void Titles_Draw(void *world) {
   NUMTX saved;
   f32 savedFov;
-  f32 alpha = g_unk009ca260 * g_unk009cadec *
+  f32 alpha = g_unk009cadec * g_unk009ca260 *
               (1.0f - NuSinApprox(0x4000 - (i32)(g_unk009ca25c * -16384.0)));
 
   if (alpha <= 0.0f)
@@ -562,30 +562,34 @@ void Titles_Draw(void) {
   g_unk00a96128->mtx = numtx_identity;
   g_unk00a96128->fov = 0.75f;
   FUN_006f1e80(g_unk00a96128);
-  TitleFade *e = g_unk0093fa28;
-  nuhspecial_s *sp = g_unk009ca300;
-  do {
-    if (NuSpecialExistsFn(sp) != 0) {
-      f32 px = 0.0f, py = 0.5f, pz = 1.0f, a = 1.0f;
-      if (g_unk00a96020 < e->t1) {
-        f32 f = 1.0f;
-        if (e->t0 <= g_unk00a96020) {
+  for (i32 i = 0; i < 2; i++) {
+    if (NuSpecialExistsFn(&g_unk009ca300[i]) != 0) {
+      NUVEC pos;
+      pos.x = 0.0f;
+      pos.y = 0.5f;
+      pos.z = 1.0f;
+      f32 a;
+      if (g_unk00a96020 < g_unk0093fa28[i].t1) {
+        f32 f;
+        if (g_unk00a96020 < g_unk0093fa28[i].t0)
+          f = 1.0f;
+        else if (g_unk00a96020 < g_unk0093fa28[i].t1)
+          f = 1.0f - NuSinApprox((i32)((g_unk00a96020 - g_unk0093fa28[i].t0) /
+                                       (g_unk0093fa38 - g_unk0093fa28[i].t0) *
+                                       16384.0));
+        else
           f = 0.0f;
-          if (g_unk00a96020 < e->t1)
-            f = 1.0f - NuSinApprox((i32)((g_unk00a96020 - e->t0) /
-                                         (g_unk0093fa38 - e->t0) * 16384.0));
-        }
-        px = e->x * f + 0.0;
-        py = e->y * f + 0.5;
-        pz = e->z * f + 1.0f;
+        pos.x = g_unk0093fa28[i].x * f + 0.0;
+        pos.y = g_unk0093fa28[i].y * f + 0.5;
+        pos.z = g_unk0093fa28[i].z * f + 1.0f;
         a = 1.0f - f;
+      } else {
+        a = 1.0f;
       }
-      DrawPanel3DObject(px, py, pz, 0.6f, 0.6f, 0.6f, 0, 0, 0, sp, 0,
-                        a * alpha);
+      DrawPanel3DObject(pos.x, pos.y, pos.z, 0.6f, 0.6f, 0.6f, 0, 0, 0,
+                        &g_unk009ca300[i], 0, a * alpha);
     }
-    e++;
-    sp++;
-  } while (e < &g_unk0093fa28[2]);
+  }
   g_unk00a96128->mtx = saved;
   g_unk00a96128->fov = savedFov;
   FUN_006f1e80(g_unk00a96128);
@@ -2109,7 +2113,7 @@ extern LEVELDATA_s *LDataList;
 extern i32 LEVELCOUNT;
 extern i32 TitleSeqTracks[6];
 void Titles_Init(void);
-void Titles_Draw(void);
+void Titles_Draw(void *world);
 void UpdateStatusScreen(void);
 void DrawStatusScreen(void);
 void Credits_Load(void);

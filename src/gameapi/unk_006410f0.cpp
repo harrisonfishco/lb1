@@ -200,27 +200,24 @@ extern i32 g_unk00ad0c0c;
 void FUN_00641450(Unk641450Obj *o) {
   if (o->f1fc & 0x80) {
     i32 state = g_unk00ad0c0c;
+    i32 id;
     if (state == 0) {
       g_unk00ad0c0c = 1;
       g_unk00966474 = o->inner->b4c;
       g_unk00966478 = o->s15b0;
+      id = g_unk00960db0;
+    } else if (o->inner && state == 1 && o->inner->b4c != g_unk00966474) {
+      g_unk00ad0c0c = 2;
+      id = g_unk00960db4;
+    } else if (state == 1) {
       Unk_005d52f0(g_unk00960db0);
       return;
-    }
-    if (o->inner) {
-      if (state == 1 && o->inner->b4c != g_unk00966474) {
-        g_unk00ad0c0c = 2;
-        Unk_005d52f0(g_unk00960db4);
-        return;
-      }
-    }
-    if (state == 1) {
-      Unk_005d52f0(g_unk00960db0);
+    } else if (state == 2) {
+      id = g_unk00960db4;
+    } else {
       return;
     }
-    if (state == 2) {
-      Unk_005d52f0(g_unk00960db4);
-    }
+    Unk_005d52f0(id);
   }
 }
 

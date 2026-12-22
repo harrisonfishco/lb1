@@ -60,7 +60,11 @@ extern i32 g_unk009c5a60; // saga: come_from_an_editor
 
 void AddGizmo(GIZMOSYS *gizmo_sys, i32 type_id, void *a, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-void GameAnimSet_SetVisibility(void *anim_set, i32 visible);
+struct GAMEANIMSET_s;
+void GameAnimSet_SetVisibility(struct GAMEANIMSET_s *set, i32 visible);
+i32 GameAnimSet_ResetUnk00604730(struct GAMEANIMSET_s *set);
+i32 GameAnimSet_Play(struct GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
+void GameAnimSet_EvalAnim(struct GAMEANIMSET_s *set);
 
 char EdFileReadChar();
 i16 EdFileReadShort();
@@ -150,7 +154,8 @@ void GizmoBombGen_Activate(GIZMO *gizmo, i32 active) {
 void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL && gizmo->object != NULL) {
     GIZBOMBGEN *bomb_generator = (GIZBOMBGEN *)gizmo->object;
-    GameAnimSet_SetVisibility(bomb_generator->anim_set, visible);
+    GameAnimSet_SetVisibility((GAMEANIMSET_s *)bomb_generator->anim_set,
+                              visible);
     bomb_generator->visible = visible != 0;
   }
 }
@@ -212,7 +217,19 @@ extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x009c6234
 extern void *BombGenerator_PlayerBomb[2];
 
-struct GAMEANIMSET_s;
+typedef struct GAMEANIMOBJLINK_s {
+  struct GAMEANIMOBJLINK_s *next; // 0x00
+  nuhspecial_s special;           // 0x04
+  u8 pad10[0x24 - 0x10];
+  i16 *data; // 0x24
+} GAMEANIMOBJLINK;
+
+struct GAMEANIMSET_s {
+  u8 pad0[0x18];
+  i32 state; // 0x18
+  u8 pad1c[0x24 - 0x1c];
+  GAMEANIMOBJLINK *objects; // 0x24
+};
 struct DynPathInfo;
 struct DynGroup;
 struct nugspline_s;
@@ -234,9 +251,22 @@ GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
                      u8 flags);
 
+// GLOBAL: LEGOBATMAN 0x009cb33c
+extern i32 netclient;
+// GLOBAL: LEGOBATMAN 0x00ab3988
+extern i32 PLAYERCOUNT;
+struct CHEAT_s;
+// GLOBAL: LEGOBATMAN 0x00936f60
+extern CHEAT_s g_unk00936f60;
+struct APIDEBRISSYS_s;
+i32 Cheat_IsOn(CHEAT_s *cheat);
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
+
 static __forceinline i32 Unk_DragBombModel() {
-  i32 ground = id_DRAGBOMBGROUND;
   i16 *ids = apicharsys->playermodelids;
+  i32 ground = id_DRAGBOMBGROUND;
   if (ids[ground] != -1)
     return ground;
   if (ids[id_DRAGBOMBAIR] != -1)
@@ -321,8 +351,85 @@ void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004858d0
-void FUN_004858d0() {}
+static inline void Unk_HideAnimSet(GAMEANIMSET_s *set) {
+  GAMEANIMOBJLINK *obj;
+  for (obj = set->objects; obj != NULL; obj = obj->next) {
+    if (!(*obj->data & 1))
+      NuSpecialSetVisibility(&obj->special, 0);
+  }
+}
+
+static __forceinline i32 Unk_PlayerNearBombGenerator(GIZBOMBGEN *generator) {
+  f32 range = generator->f34 * generator->f34;
+  for (i32 i = 0; i < PLAYERCOUNT; i++) {
+    GameObject_s *player = Player[i];
+    if (player != NULL && (player->flags1fc & 1) &&
+        (player->flags1fc & 0x1000) &&
+        NuVecXZDistSqr(&generator->v1c, &player->v80, NULL) < range)
+      return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x004858d0
+void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
+  if (system != NULL) {
+    if (system->reset) {
+      FUN_00485540(system, (GIZBOMBGENPROGRESS *)system->progress);
+      system->reset = 0;
+    }
+    GIZBOMBGEN *generator = system->bomb_generators;
+    for (i32 i = 0; i < system->count; i++, generator++) {
+      if (!generator->visible || !generator->active ||
+          generator->anim_set == NULL)
+        continue;
+      if (generator->bomb != NULL) {
+        Unk_HideAnimSet((GAMEANIMSET_s *)generator->anim_set);
+        if (generator->bomb->b257 != 0 ||
+            !(generator->bomb->flags1fc & 0x1000)) {
+          generator->bomb = NULL;
+          GameAnimSet_ResetUnk00604730((GAMEANIMSET_s *)generator->anim_set);
+          GameAnimSet_EvalAnim((GAMEANIMSET_s *)generator->anim_set);
+          GameAnimSet_SetVisibility((GAMEANIMSET_s *)generator->anim_set, 1);
+        }
+      } else {
+        if (!(generator->f34 > 0.0f) || Unk_PlayerNearBombGenerator(generator))
+          GameAnimSet_Play((GAMEANIMSET_s *)generator->anim_set, 1.0f, 1);
+        if (((GAMEANIMSET_s *)generator->anim_set)->state == 2) {
+          nuvec_s position;
+          GameAnimSet_GetAveragePos((GAMEANIMSET_s *)generator->anim_set,
+                                    &position, 2, 1, 1);
+          if (netclient == 0) {
+            i32 model = Unk_DragBombModel();
+            if (model == id_DRAGBOMBSPACE) {
+              generator->bomb =
+                  FUN_00448f80(model, &position, 0, "dragbombbonus", NULL, NULL,
+                               1, NULL, NULL, 0, 0, NULL);
+            } else {
+              generator->bomb =
+                  FUN_00448f80(model, &position, 0, "dragbomb", NULL, NULL, 1,
+                               NULL, NULL, 0, 0, NULL);
+            }
+            if (Cheat_IsOn(&g_unk00936f60)) {
+              AddGameDebris((APIDEBRISSYS_s *)world->p138, 0x40, &position);
+              AddGameDebris((APIDEBRISSYS_s *)world->p138, 0x41, &position);
+            }
+          }
+        }
+      }
+    }
+  }
+  for (i32 i = 0; i < 2; i++) {
+    BombGenerator_PlayerBomb[i] = NULL;
+    GameObject_s *player = Player[i];
+    if (player != NULL && player->cable157c != NULL &&
+        player->cable157c->target != NULL &&
+        (player->cable157c->target->p54->p24->flags144 & 8))
+      BombGenerator_PlayerBomb[i] = player->cable157c->target;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00485c50
 i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
@@ -407,8 +514,6 @@ void GizBombGens_StoreProgress(void *world, void *system_ptr,
       progress->active_masks[word] &= ~mask;
   }
 }
-
-void GizBombGens_Update(void *world, void *system, f32 dt);
 
 // GLOBAL: LEGOBATMAN 0x0093e064
 i32 bombgen_gizmotype_id = -1;

@@ -2436,19 +2436,20 @@ i32 pcfull::PC_INPUT_RUNTIME::ButtonName(i32 device, i32 button,
 void Fwd521f40View::AssignBinding(i32 action, i32 port, i32 kind, i32 value,
                                   i32 unused, i32 auxiliary, i32 bank,
                                   u32 excluded) {
-  AssignBindingBinding *bindings =
-      auxiliary ? auxiliary_bindings[bank] : devices[port].bindings;
-  i32 positive;
-  i32 negative;
-  i32 active = commands[action].active;
-  i32 simple = (u32)port <= 3;
-  if (kind == 5 || kind == 6) {
-    positive = 5;
-    negative = 6;
+  i32 simple;
+  AssignBindingBinding *bindings;
+  if (auxiliary) {
+    simple = (u32)port <= 3;
+    bindings = auxiliary_bindings[bank];
   } else {
-    positive = 2;
-    negative = 3;
+    simple = (u32)port <= 3;
+    bindings = devices[port].bindings;
   }
+  AssignBindingCommand *command = &commands[action];
+  i32 active = command->active;
+  bool mouse = kind == 5 || kind == 6;
+  i32 negative = mouse ? 6 : 3;
+  i32 positive = mouse ? 5 : 2;
   if (!(PcInputAxisRemapInitialized & 1)) {
     PcInputAxisRemapInitialized |= 1;
     PcInputAxisRemap[10] = (u8)positive;
@@ -2473,7 +2474,6 @@ void Fwd521f40View::AssignBinding(i32 action, i32 port, i32 kind, i32 value,
   if (active == 3) {
     bindings[action].kind = (u8)kind;
     bindings[action].value = (u16)value;
-    AssignBindingCommand *cmd = commands;
     i32 i = 0;
     do {
       i32 other_kind = bindings[i].kind;
@@ -2486,24 +2486,22 @@ void Fwd521f40View::AssignBinding(i32 action, i32 port, i32 kind, i32 value,
         if (other_kind == positive) {
           index += 2;
         }
-        if (cmd->active == 2) {
+        if (commands[i].active == 2) {
           ++index;
         }
-        if (cmd->active == 3) {
+        if (commands[i].active == 3) {
           index += 8;
         }
         u8 remapped_kind = PcInputAxisRemap[index];
         bindings[i].kind = remapped_kind;
         bindings[i].value = (u16)(remapped_kind ? value : 0);
       }
-      ++i;
-      ++cmd;
-    } while (i < 32);
+    } while (++i < 32);
     return;
   }
-  if (kind == positive && active == 2) {
+  if (positive == kind && active == 2) {
     kind = positive;
-  } else if (kind == negative && active == 1) {
+  } else if (negative == kind && active == 1) {
     kind = positive;
   } else {
     kind = negative;

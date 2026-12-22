@@ -80,6 +80,7 @@ void LevelObjects_InitForLevel(World0060ea60 *world) {
       nugscn_s *scene;
       i32 overridden = 0;
       i32 found = 0;
+      i32 id = 0;
       switch (g_unk00aca8dc[i].kind) {
       case 1:
         scene = world->gscn;
@@ -91,7 +92,7 @@ void LevelObjects_InitForLevel(World0060ea60 *world) {
         }
         break;
       case 3:
-        for (i32 id = 0; id < g_unk00acb820 && !found; id++) {
+        for (; !found && id < g_unk00acb820; id++) {
           nugscn_s *icon = IconScene_FindById(id);
           if (icon != 0 && NuSpecialFind(icon, &world->lev_objs[i].special,
                                          g_unk00aca8dc[i].name, 1) != 0) {

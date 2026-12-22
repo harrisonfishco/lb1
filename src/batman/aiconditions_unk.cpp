@@ -2551,33 +2551,32 @@ static void FUN_00446470(Ai446470Obj *o) {
   }
   surfs = o->surf;
   if (surfs != NULL) {
-    Ai446470Node *nodes = o->conn->nodes;
-    u8 side = o->f3f0;
-    u8 *idx = (u8 *)o->f3ec;
-    Ai446470Node *bn = &nodes[idx[side + 0x10]];
-    a = &nodes[idx[(side == 0) + 0x10]].pos;
+    u8 *nodes = (u8 *)o->conn->nodes;
+    u8 *an = nodes + ((u8 *)o->f3ec)[(o->f3f0 == 0) + 0x10] * 0x5c;
+    u8 *bn0 = nodes + ((u8 *)o->f3ec)[o->f3f0 + 0x10] * 0x5c;
+    Ai446470Node *bn = (Ai446470Node *)bn0;
+    a = (nuvec_s *)(an + 4);
     FUN_0065f200(*surfs, a, NULL, &near_a, NULL, NULL, NULL, NULL);
-    FUN_0065f200(*o->surf, &bn->pos, NULL, &near_b, NULL, NULL, NULL, NULL);
+    FUN_0065f200(*surfs, &bn->pos, NULL, &near_b, NULL, NULL, NULL, NULL);
     FUN_0065f200(*o->surf, from, NULL, &near_from, NULL, NULL, NULL, NULL);
     p = NULL;
     surf = *o->surf;
     if (near_a > near_b) {
-      if (near_from < surf->count - 1)
-        p = &surf->verts[near_from + 1];
+      if (near_from < (*o->surf)->count - 1)
+        p = &(*o->surf)->verts[near_from + 1];
     } else if (near_a < near_b) {
       if (near_from > 0)
-        p = &surf->verts[near_from - 1];
+        p = &(*o->surf)->verts[near_from - 1];
     }
     if (p != NULL) {
       o->pos3a4.x = p->x;
       o->pos3a4.y = p->y;
       o->pos3a4.z = p->z;
+      o->f3a0 = 0.0f;
     } else {
-      *(u32 *)&o->pos3a4.x = *(u32 *)&a->x;
-      *(u32 *)&o->pos3a4.y = *(u32 *)&a->y;
-      *(u32 *)&o->pos3a4.z = *(u32 *)&a->z;
+      o->pos3a4 = *a;
+      o->f3a0 = 0.0f;
     }
-    o->f3a0 = 0.0f;
   } else {
     o->f394 = o->climb->impact_x + o->climb->normal.x;
     o->f398 = o->f60;
@@ -6832,17 +6831,15 @@ void *Condition_NeutralInTriggerAreaInit(AISYS_s *sys, char *name,
   return name != NULL ? AISysFindArea(sys, name) : NULL;
 }
 
-// STUB: LEGOBATMAN 0x00452ff0
-// close: orig copies data through eax into ebp and keeps the object count in
-// ebx; ours allocates edi/ebp the other way round.
+// FUNCTION: LEGOBATMAN 0x00452ff0
 f32 Condition_NeutralInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                    AIPACKET_s *packet, char *str, void *data) {
   // 0xa4: the process's current trigger area.
   AIAREA_s *area =
       data != NULL ? (AIAREA_s *)data : ((AIAREA_s **)process)[0xa4 / 4];
   if (area != NULL) {
-    for (i32 index = 0; index < HIGHGAMEOBJECT; index++) {
-      GameObject_s *obj = &Obj[index];
+    GameObject_s *obj = Obj;
+    for (i32 index = 0; index < HIGHGAMEOBJECT; index++, obj++) {
       if ((obj->flags1fc & 1) && (obj->flags1fc & 0x1000) && obj->b257 == 0 &&
           !(obj->flags1fc & 0x80) && (obj->flags1f8 & 4) &&
           (obj->area_mask & (1 << (area - area->owner->areas))) != 0)

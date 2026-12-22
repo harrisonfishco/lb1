@@ -2496,37 +2496,32 @@ void FUN_00581730(i32 count) {
       g_unk00a29564 = end;
     }
   }
-  if (i < end) {
-    for (; i < end; i++) {
-      i32 *h = &edpp_ptls[i].instance_id;
-      if (*h != -1 && g_unk00a0fa1c[edpp_ptls[i].page] != 0 &&
-          edpp_ptls[i].effect_index != -1 &&
-          ((i32 *)debtab)[edpp_ptls[i].effect_index] != 0) {
-        f32 dist = 0.0f;
-        Unk581730Eff *e = 0;
-        if (g_unk009e8954[edpp_ptls[i].page] != 0) {
-          if (Unk_a28c9c_camera != 0) {
-            dist = NuVecDist(&edpp_ptls[i].position, Unk_a28c9c_camera, 0);
-          }
-          e = ((Unk581730Eff **)debtab)[edpp_ptls[i].effect_index];
+  for (; i < end; i++) {
+    if (edpp_ptls[i].instance_id != -1 &&
+        g_unk00a0fa1c[edpp_ptls[i].page] != 0 &&
+        edpp_ptls[i].effect_index != -1 &&
+        ((i32 *)debtab)[edpp_ptls[i].effect_index] != 0) {
+      Unk581730Eff *e = 0;
+      f32 dist = 0.0f;
+      if (g_unk009e8954[edpp_ptls[i].page] != 0) {
+        if (Unk_a28c9c_camera != 0) {
+          dist = NuVecDist(&edpp_ptls[i].position, Unk_a28c9c_camera, 0);
         }
-        if (*h == 99999) {
-          if (g_unk009e8954[edpp_ptls[i].page] == 0 ||
-              (dist >= e->f34 && !(e->f38 > 0.0f && dist > e->f38))) {
-            *h = -1;
-            edppStartSingleEffect(i);
-            if (*h == -1) {
-              *h = 99999;
-            }
+        e = ((Unk581730Eff **)debtab)[edpp_ptls[i].effect_index];
+      }
+      if (edpp_ptls[i].instance_id == 99999) {
+        if (g_unk009e8954[edpp_ptls[i].page] == 0 ||
+            (dist >= e->f34 && !(e->f38 > 0.0f && dist > e->f38))) {
+          edpp_ptls[i].instance_id = -1;
+          edppStartSingleEffect(i);
+          if (edpp_ptls[i].instance_id == -1) {
+            edpp_ptls[i].instance_id = 99999;
           }
-        } else if (g_unk009e8954[edpp_ptls[i].page] != 0) {
-          if (dist < e->f34) {
-            DebFree(h);
-            *h = 99999;
-          } else if (e->f38 > 0.0f && e->f38 < dist) {
-            DebFree(h);
-            *h = 99999;
-          }
+        }
+      } else if (g_unk009e8954[edpp_ptls[i].page] != 0) {
+        if (dist < e->f34 || (e->f38 > 0.0f && e->f38 < dist)) {
+          DebFree(&edpp_ptls[i].instance_id);
+          edpp_ptls[i].instance_id = 99999;
         }
       }
     }

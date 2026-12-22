@@ -215,9 +215,7 @@ void FUN_0048bf10(void *unused, char *obj) {
   }
 }
 
-extern f64 g_unk00851408;
 extern f32 g_unk0093e5b8;
-i32 FUN_0073c990(f32 v);
 
 extern f32 g_unk0094381c, g_unk00943820, g_unk00943818, g_unk00851120,
     g_unk009cca80;
@@ -529,19 +527,15 @@ void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
   GameAudio_PlaySfx(0x38, position, 3, 0);
 }
 
-// STUB: LEGOBATMAN 0x0048d120
+// FUNCTION: LEGOBATMAN 0x0048d120
 void FUN_0048d120(char *o) {
-  struct V3 {
-    f32 x, y, z;
-  };
-  V3 a = *(V3 *)(o + 0xc8);
-  f32 a0 = a.x, a1 = a.y, a2 = a.z;
   char *t = *(char **)(o + 0xd8);
   f32 s = 1.0f - *(f32 *)(o + 0x100) / g_unk0093e5b4;
-  *(f32 *)(o + 0x30) = a0 + (*(f32 *)(t + 0x80) - a0) * s;
-  f32 w = NuSinApprox(FUN_0073c990((f32)(s * g_unk00851408))) * g_unk0093e5b8;
-  *(f32 *)(o + 0x34) = a1 + (*(f32 *)(t + 0x84) - a1) * s + w;
-  *(f32 *)(o + 0x38) = a2 + (*(f32 *)(t + 0x88) - a2) * s;
+  nuvec_s a = *(nuvec_s *)(o + 0xc8);
+  *(f32 *)(o + 0x30) = a.x + (*(f32 *)(t + 0x80) - a.x) * s;
+  *(f32 *)(o + 0x34) = a.y + (*(f32 *)(t + 0x84) - a.y) * s +
+                       NuSinApprox((i32)(s * 32768.0)) * g_unk0093e5b8;
+  *(f32 *)(o + 0x38) = a.z + (*(f32 *)(t + 0x88) - a.z) * s;
 }
 
 // FUNCTION: LEGOBATMAN 0x0048d210

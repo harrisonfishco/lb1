@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x00648950
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -39,7 +40,9 @@ i32 NuFParGetInt(EpNufpar *parser);
 void NuFParDestroy(EpNufpar *parser);
 EpArea *Area_FindByName(char *name, i32 *indexDest);
 }
-void Unk_00648940(char *);
+// Stand-in for the empty report function at 0x00648940 (arcade_unk.cpp): the
+// callers keep ecx across it, so it is visible and variadic here.
+static void Unk_00648940(...) {}
 
 // STUB: LEGOBATMAN 0x00648970
 EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
@@ -103,8 +106,7 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
                      found == 0 &&
                      area_slot < episode_base[prior_episode_index].area_count;
                      area_slot++) {
-                  if (((i16 *)&episode_base[prior_episode_index])[area_slot +
-                                                                  2] ==
+                  if (episode_base[prior_episode_index].area_ids[area_slot] ==
                       area_index) {
                     found = 1;
                     break;
@@ -140,13 +142,7 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
     } else if (NuStrICmp(parser->word, "episode_start") == 0 &&
                episode_count < max_count) {
       in_episode = 1;
-      ((u32 *)episode)[0] = 0;
-      ((u32 *)episode)[1] = 0;
-      ((u32 *)episode)[2] = 0;
-      ((u32 *)episode)[3] = 0;
-      ((u32 *)episode)[4] = 0;
-      ((u32 *)episode)[5] = 0;
-      ((u32 *)episode)[6] = 0;
+      memset(episode, 0, 0x1c);
       episode->area_count = 0;
       episode->regular_areas = 0;
       episode->name_id = -1;

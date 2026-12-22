@@ -342,11 +342,12 @@ f32 SeekValF(f32 current, f32 target, f32 rate);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 i32 GetMenuID();
 
-// STUB: LEGOBATMAN 0x00519f60
+// FUNCTION: LEGOBATMAN 0x00519f60
 void WorldMap::RenderTrueHeroInfo(f32 dt) {
   VuVec pos;
   f32 target;
-  WMLOCATION_s *loc = GetLocation(area954);
+  void *area = area954;
+  WMLOCATION_s *loc = GetLocation(area);
   if ((i32)loc != i9b4) {
     if (loc != 0) {
       FUN_005c40b0(&pos, loc);
@@ -581,21 +582,17 @@ void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
 
 // STUB: LEGOBATMAN 0x0051ad50
 void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
-  volatile u8 a = (u8)(alpha * g_unk00851438);
+  u8 c = 0xff;
+  u8 g = 0xff;
+  u8 b = 0xff;
+  u8 a = (u8)(alpha * g_unk00851438);
   VuVec p = pos;
   WMSquareMtl *mtl = alt ? mtl9e0 : mtl9dc;
-  u8 b = 0xff;
-  volatile u8 d = b;
-  u8 g;
   i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-  u8 c;
   if (mtl && !dyn) {
     b = (u8)(mtl->r * 255.0);
     g = (u8)(mtl->g * 255.0);
     c = (u8)(mtl->b * 255.0);
-  } else {
-    c = d;
-    g = c;
   }
   u32 color = (((a << 8) | c) << 8 | g) << 8 | b;
   RenderSquare(p, g_unk00945f28, &color, mtl, depth);
@@ -609,26 +606,23 @@ void WorldMap::RenderFadeLayer() {
   u32 color;
   if (!(f9a8 < 0.001f)) {
     WMSquareMtl *mtl = mtl2cc;
+    u8 c = 0;
+    u8 g = 0;
     u8 bb = 0;
-    volatile u8 d = bb;
     pos.x = (f32)(g_unk00945f10.x * 0.5);
     pos.y = (f32)(g_unk00945f10.y * 0.5);
     pos.z = (f32)(g_unk00945f10.z * 0.5);
-    volatile u8 al = (u8)(f9a8 * g_unk00851438);
+    u8 al = (u8)(f9a8 * g_unk00851438);
     i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-    u8 g;
-    u8 c;
     if (mtl != 0 && !dyn) {
       bb = (u8)(mtl->r * 0.0);
       g = (u8)(mtl->g * 0.0);
       c = (u8)(mtl->b * 0.0);
-    } else {
-      c = d;
-      g = c;
     }
     color = (((al << 8) | c) << 8 | g) << 8 | bb;
+    WMSquareMtl *m2 = mtl2cc;
     f32 depth_ = depth;
-    FUN_005c4b20(&pos, Slot17(), 1.0f, &color, mtl2cc, depth_);
+    FUN_005c4b20(&pos, Slot17(), 1.0f, &color, m2, depth_);
   }
 }
 
@@ -1182,7 +1176,7 @@ extern char *g_unk00945f64[];
 char *GetNamedGameObject(void *aisys, char *name);
 i32 Episode_CountOpenAreas(i32 episode, i32 filter);
 
-// STUB: LEGOBATMAN 0x0051b540
+// FUNCTION: LEGOBATMAN 0x0051b540
 void WorldMap::Update(f32 dt) {
   for (i32 i = 0; i < g_unk00aca560; i++) {
     ((WorldMapBase *)this)
@@ -1194,14 +1188,14 @@ void WorldMap::Update(f32 dt) {
   ((WorldMapBase *)this)->Update(dt);
   RenderTrueHeroInfo(dt);
   for (i32 j = 0; j < location_count; j++) {
+    WMLOCATION_s *loc = beacons[j].location;
     WMBEACON_s *b = &beacons[j];
-    WMLOCATION_s *loc = b->location;
     if (loc->area != 0 && j != current_location &&
         (loc->open != 0 || loc->complete != 0)) {
-      f32 t = (f32)(1.0 - b->f4 * 0.85);
+      f32 t = 1.0f - b->f4 * (1.0 - 0.15f);
       b->f4 = t * FRAMETIME + b->f4;
       b->f8 = b->f8 + FRAMETIME;
-      if (1.0f < b->f4) {
+      if (b->f4 > 1.0f) {
         i32 k = b->i10;
         b->f4 = 0.0f;
         if (k < 2) {
@@ -1216,9 +1210,9 @@ void WorldMap::Update(f32 dt) {
         }
         b->f8 = 0.0f;
       }
-      if (IsInteractiveMode() != 0 && b->f4 == 0.0f) {
+      if (IsInteractiveMode() != 0 && beacons[j].f4 == 0.0f) {
         VuVec pos;
-        FUN_005c40b0(&pos, b->location);
+        FUN_005c40b0(&pos, beacons[j].location);
         GameAudio_PlaySfx(0xc1, &pos, 0, 0);
       }
     }

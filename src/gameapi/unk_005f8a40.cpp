@@ -564,7 +564,13 @@ extern "C" double fabs(double);
 i32 FUN_005f91b0(char *name);
 i32 FUN_005f91f0(char *name);
 
-// STUB: LEGOBATMAN 0x005f95d0
+// NuFabs through an f32 result: a frame slot of its own.
+static __inline f32 Abs5f95d0(f32 f) {
+  f32 rv;
+  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+  return rv;
+}
+// FUNCTION: LEGOBATMAN 0x005f95d0
 void Surfaces_ConfigureOverrides(char *world, char *buffer) {
   bool have_tables = g_unk00aca200 != 0;
   *(char **)(world + 0x5390) = 0;
@@ -635,8 +641,7 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
           }
         }
       } else if (NuStrICmp(fp->word, "friction") == 0) {
-        f32 f = NuFParGetFloat(fp);
-        *(f32 *)(ent + 0x10) = (f32)fabs((f64)f);
+        *(f32 *)(ent + 0x10) = Abs5f95d0(NuFParGetFloat(fp));
       } else if (NuStrICmp(fp->word, "debris") == 0) {
         if (NuFParGetWord(fp) != 0) {
           *(i16 *)(ent + 0x18) =
@@ -725,24 +730,17 @@ i32 FUN_005f9990(char *obj, i32 flag) {
     vx = *(u32 *)(obj + 0x144c);
     vy = *(u32 *)(obj + 0x1450);
     vz = *(u32 *)(obj + 0x1454);
-  } else {
-    if (*(i8 *)(obj + 0x15c0) == 0) {
-      return ret;
-    }
-    if (*(f32 *)(obj + 0x8ac) >= sum) {
-      return ret;
-    }
-    if (!ClimbTypeAllowed(*(i8 *)(obj + 0x8c0), obj)) {
-      return ret;
-    }
-    if (((*(u8 *)(obj + 0x24d) & 2) || (*(f32 *)(obj + 0x21c) != 2000000.0 &&
-                                        base - *(f32 *)(obj + 0x21c) < lim)) &&
-        !ClimbTypeAllowed(*(i8 *)(obj + 0x251), obj)) {
-      return ret;
-    }
+  } else if (*(i8 *)(obj + 0x15c0) != 0 && sum > *(f32 *)(obj + 0x8ac) &&
+             ClimbTypeAllowed(*(i8 *)(obj + 0x8c0), obj) &&
+             (!((*(u8 *)(obj + 0x24d) & 2) ||
+                (*(f32 *)(obj + 0x21c) != 2000000.0 &&
+                 base - *(f32 *)(obj + 0x21c) < lim)) ||
+              ClimbTypeAllowed(*(i8 *)(obj + 0x251), obj))) {
     vx = *(u32 *)(obj + 0x8b4);
     vy = *(u32 *)(obj + 0x8b8);
     vz = *(u32 *)(obj + 0x8bc);
+  } else {
+    return ret;
   }
   ret = 1;
   FUN_004b63e0((Unk4b63e0View *)obj);

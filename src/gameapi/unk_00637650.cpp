@@ -128,17 +128,17 @@ void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 // GLOBAL: LEGOBATMAN 0x00960544
 extern i32 g_unk00960544;
 
-// STUB: LEGOBATMAN 0x00637710
+// FUNCTION: LEGOBATMAN 0x00637710
 // Returns the cached target slot in obj+0x9ef (and clears it), otherwise scans
 // the object table round-robin from obj+0x259 for the next valid target and
 // returns its obj+0x24c; -1 when none qualifies.
 i32 FUN_00637710(char *obj) {
   i32 n = g_unk00ab3648 - 1;
   i32 idx = *(u8 *)(obj + 0x259);
-  u8 cached = *(u8 *)(obj + 0x9ef);
-  if (cached != 0xff) {
-    *(u8 *)(obj + 0x9ef) = 0xff;
-    return (i8)cached;
+  if (*(i8 *)(obj + 0x9ef) != -1) {
+    u16 r = *(i8 *)(obj + 0x9ef);
+    *(i8 *)(obj + 0x9ef) = -1;
+    return (i16)r;
   }
   if (n > 0) {
     do {
@@ -153,7 +153,7 @@ i32 FUN_00637710(char *obj) {
       if (!(flags & 1) || !(flags & 0x1000))
         continue;
       if (*(u8 *)(o + 0x257) != 0 || *(u8 *)(o + 0x24c) == 0xff ||
-          *(i8 *)(o + 0x1fc) < 0)
+          (flags & 0x80))
         continue;
       if ((g_unk00ace070 & 1) && *(u8 *)(o + 0x254) == 0)
         continue;
@@ -163,11 +163,11 @@ i32 FUN_00637710(char *obj) {
         continue;
       if (g_unk00ace06c > 0.0f) {
         f64 range = g_unk00ace06c;
-        f32 dist = NuVecDistSqr((NUVEC *)(o + 0x5c), (NUVEC *)(obj + 0x5c), 0);
-        if (range * range < dist)
+        if (NuVecDistSqr((NUVEC *)(o + 0x5c), (NUVEC *)(obj + 0x5c), 0) >
+            range * range)
           continue;
       }
-      if (g_unk00960544 == -1 || *(i8 *)(o + 0x9db) == g_unk00960544)
+      if (g_unk00960544 == -1 || *(i8 *)(o + 0x9db) != g_unk00960544)
         return *(i8 *)(o + 0x24c);
     } while (n > 0);
   }

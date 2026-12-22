@@ -672,18 +672,30 @@ i32 Unk_ShadowSegmentClip_Caller(const SscVec *start, const SscVec *end,
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
 
-// STUB: LEGOBATMAN 0x00706c90
+struct Unk706c90Light {
+  f32 m[4][4];
+  f32 a[4];
+  f32 b[4];
+  f32 c[4];
+};
+struct Unk706c90 {
+  char pad0[0x15c];
+  Unk706c90Light lights[8];
+};
+// FUNCTION: LEGOBATMAN 0x00706c90
 void FUN_00706c90(char *p) {
   PCDeviceSetPixelShaderConstantsF(0x85, (f32 *)(p + 0x12c), 1);
   PCDeviceSetPixelShaderConstantsF(0x86, (f32 *)(p + 0x13c), 1);
   PCDeviceSetPixelShaderConstantsF(0x88, (f32 *)(p + 0x14c), 1);
   for (i32 i = 0; i < *(i32 *)(p + 0x124); i++) {
-    f32 *e = (f32 *)(p + 0x19c) + i * 28;
-    u32 r = 0x89 + i * 7;
-    PCDeviceSetPixelShaderConstantsF(r, e - 16, 4);
-    PCDeviceSetPixelShaderConstantsF(r + 4, e, 1);
-    PCDeviceSetPixelShaderConstantsF(r + 5, e + 4, 1);
-    PCDeviceSetPixelShaderConstantsF(r + 6, e + 8, 1);
+    PCDeviceSetPixelShaderConstantsF(0x89 + i * 7,
+                                     &((Unk706c90 *)p)->lights[i].m[0][0], 4);
+    PCDeviceSetPixelShaderConstantsF(0x8d + i * 7,
+                                     ((Unk706c90 *)p)->lights[i].a, 1);
+    PCDeviceSetPixelShaderConstantsF(0x8e + i * 7,
+                                     ((Unk706c90 *)p)->lights[i].b, 1);
+    PCDeviceSetPixelShaderConstantsF(0x8f + i * 7,
+                                     ((Unk706c90 *)p)->lights[i].c, 1);
   }
 }
 struct UnkGraphicsRenderTexture;
@@ -876,13 +888,15 @@ void NuMtxInvH(Unk707da0Mtx *mi, Unk707da0Mtx *m0);
 struct Unk707840Face {
   Unk707da0Mtx m; // 0x0
   u8 pad40[0xc0 - 0x40];
-  i32 f0c0;
+  f32 f0c0;
   f32 f0c4;
   u8 pad0c8[0x2d0 - 0xc8];
 };
 struct Unk707840Light {
   i32 type; // 0x0
-  u8 pad4[0x60 - 4];
+  u8 pad4;
+  u8 f05;
+  u8 pad6[0x60 - 6];
   Unk707da0Mtx m60;
   u8 pada0[0xe0 - 0xa0];
   Unk707da0Mtx me0;
@@ -895,7 +909,7 @@ struct Unk707840Light {
   f32 f174;
   u8 pad178[8];
   Unk707840Face faces[5]; // 0x180
-  u8 pad1050[0x1268 - 0x1050];
+  u8 padf90[0x1268 - 0xf90];
   f32 f1268;
 };
 struct Unk707840View {
@@ -905,11 +919,9 @@ struct Unk707840View {
 };
 struct Unk707840Entry {
   Unk707da0Mtx m;
-  f32 v[8];
-  i32 f08;
-  f32 f09;
-  f32 f10;
-  f32 f11;
+  f32 a[4];
+  f32 b[4];
+  f32 c[4];
 };
 struct Unk707840Dest {
   u8 pad0[0x20];
@@ -1161,21 +1173,19 @@ void FUN_00707150(Unk7150Ctl *p, i32 level) {
   PCDeviceSetRenderState(0x34, 0);
 }
 
-// STUB: LEGOBATMAN 0x00707840
+// FUNCTION: LEGOBATMAN 0x00707840
 static void FUN_00707840(Unk707840Dest *dest, Unk707840Light *light, i32 face) {
   Unk707da0Mtx inv;
   Unk707da0Mtx tmp;
   Unk707da0Mtx bias;
   i32 i;
-  NUVEC *dir = (NUVEC *)&dest->f12c;
-  f32 f;
+  NUVEC *dir;
   f32 far_plane;
-  Unk707840Face *light_face = light->faces;
   Unk707840Face *src;
-  Unk707840Entry *entry;
   if (light->type == 0) {
     NuMtxInv(&inv, &light->me0);
     dest->f12c = 0.0f;
+    dir = (NUVEC *)&dest->f12c;
     dest->f130 = 0.0f;
     dest->f134 = -1.0f;
     dest->f138 = 0.0f;
@@ -1188,13 +1198,13 @@ static void FUN_00707840(Unk707840Dest *dest, Unk707840Light *light, i32 face) {
     };
     *(V4 *)&dest->f12c = *(V4 *)&dest->f20;
   }
-  dest->f13c = light->f160;
-  if (light->f164 <= 0.0f) {
-    f = 0.0f;
+  // Both arms are the same in the original: the flag is still tested.
+  if (light->f05) {
+    dest->f13c = light->f160;
   } else {
-    f = 1.0f / light->f164;
+    dest->f13c = light->f160;
   }
-  dest->f140 = f;
+  dest->f140 = light->f164 > 0.0f ? 1.0f / light->f164 : 0.0f;
   dest->f144 = 1.0f - light->f168;
   dest->f148 = light->f16c;
   far_plane = dest->count == 1 ? 1000.0f : light->f1268;
@@ -1218,32 +1228,26 @@ static void FUN_00707840(Unk707840Dest *dest, Unk707840Light *light, i32 face) {
   bias.f[13] = 0.5f;
   bias.f[14] = 0.5f;
   bias.f[15] = 1.0f;
-  entry = dest->entries;
   for (i = 0; i < dest->count; i++) {
     Unk707840View *view = dest->views[i];
-    src = light_face;
-    if (light->type == 1) {
-      src = &light->faces[face];
-    }
+    src = light->type == 1 ? &light->faces[face] : &light->faces[i];
     NuMtxInv(&tmp, &src->m);
-    NuMtxTranspose(&entry->m, &view->m50);
+    NuMtxTranspose(&dest->entries[i].m, &view->m50);
     FUN_00692930(&inv, &tmp, &view->m10);
     FUN_00692930(&inv, &inv, &bias);
     NuMtxInvH(&inv, &inv);
-    light_face++;
-    entry->v[0] = inv.f[2];
-    entry->v[1] = inv.f[6];
-    entry->v[2] = inv.f[10];
-    entry->v[3] = inv.f[14];
-    entry->v[4] = inv.f[3];
-    entry->v[5] = inv.f[7];
-    entry->v[6] = inv.f[11];
-    entry->v[7] = inv.f[15];
-    entry->f08 = src->f0c0;
-    entry->f09 = 1.0f - src->f0c4;
-    entry->f10 = light->f170;
-    entry->f11 = 1.0f / (light->f174 - light->f170);
-    entry++;
+    dest->entries[i].a[0] = inv.f[2];
+    dest->entries[i].a[1] = inv.f[6];
+    dest->entries[i].a[2] = inv.f[10];
+    dest->entries[i].a[3] = inv.f[14];
+    dest->entries[i].b[0] = inv.f[3];
+    dest->entries[i].b[1] = inv.f[7];
+    dest->entries[i].b[2] = inv.f[11];
+    dest->entries[i].b[3] = inv.f[15];
+    dest->entries[i].c[0] = src->f0c0;
+    dest->entries[i].c[1] = 1.0f - src->f0c4;
+    dest->entries[i].c[2] = light->f170;
+    dest->entries[i].c[3] = 1.0f / (light->f174 - light->f170);
   }
 }
 
@@ -1255,25 +1259,34 @@ void Unk_InlineUser_00707840(Unk707840Light *light, Unk707840Dest *dest,
   FUN_00707840(dest, light, -1);
 }
 
-// STUB: LEGOBATMAN 0x00707cb0
+// FUNCTION: LEGOBATMAN 0x00707cb0
 static void BuildLookMtx_00707cb0(Unk707da0Mtx *m, NUVEC *a, NUVEC *b,
                                   Unk707da0Mtx *out) {
+  Unk707da0Mtx inv;
+  NuMtxSetIdentity(m);
   NUVEC *r0 = (NUVEC *)&m->f[0];
   NUVEC *r1 = (NUVEC *)&m->f[4];
   NUVEC *r2 = (NUVEC *)&m->f[8];
-  Unk707da0Mtx inv;
-  NUVEC c, t, n;
-  NuMtxSetIdentity(m);
-  NuVecNeg(&n, a);
-  *r1 = n;
-  NuVecCross(&c, b, r1);
-  t = c;
-  NuVecCross(&c, r1, &t);
-  *r2 = c;
-  NuVecNorm(&n, r2);
-  *r2 = n;
-  NuVecCross(&c, r1, r2);
-  *r0 = c;
+  NUVEC v;
+  NuVecNeg(&v, a);
+  *r1 = v;
+  NuVecCross(&v, b, r1);
+  NUVEC up = v;
+  {
+    NUVEC n;
+    NuVecCross(&n, r1, &up);
+    *r2 = n;
+  }
+  {
+    NUVEC n;
+    NuVecNorm(&n, r2);
+    *r2 = n;
+  }
+  {
+    NUVEC n;
+    NuVecCross(&n, r1, r2);
+    *r0 = n;
+  }
   NuMtxInv(&inv, m);
   *out = inv;
 }

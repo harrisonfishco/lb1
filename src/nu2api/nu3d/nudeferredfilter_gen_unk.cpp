@@ -766,14 +766,9 @@ extern "C" i32 NuMovieGrabFrame(void) {
       g_unk029f3ea0 = 1;
     return 1;
   }
-  {
-    if (g_unk029f1898 == 0) {
-      if (g_unk029f3eb4 == 0)
-        return 0;
-      NuMovieGrabBegin();
-      if (g_unk029f1898 == 0)
-        return 0;
-    }
+  if (g_unk029f1898 == 0 && g_unk029f3eb4 != 0)
+    NuMovieGrabBegin();
+  if (g_unk029f1898 != 0) {
     if (g_unk029f3eb4 == 0) {
       FUN_00709550();
       return 0;
@@ -786,19 +781,22 @@ extern "C" i32 NuMovieGrabFrame(void) {
       NuMovieGrabGetFrame(&g_unk029f1940);
       if (g_unk029f1940.size % 2 != 0)
         g_unk029f1940.size++;
-      g_unk029ee7a4[g_unk029e3ad0] =
-          NuFilePos(g_unk029f1898) - g_unk029f18a0[g_unk029e6518 - 1] - 4;
-      g_unk029edc94[g_unk029e3ad0] = g_unk029f1940.size;
-      FUN_00708d50(g_unk029f1940.size, 0, g_unk029f1898, "00dc");
+      i32 n = g_unk029e3ad0 * 4;
+      i32 pos = NuFilePos(g_unk029f1898);
+      file = g_unk029f1898;
+      *(u32 *)((char *)g_unk029ee7a4 + n) =
+          pos - g_unk029f18a0[g_unk029e6518 - 1] - 4;
+      *(u32 *)((char *)g_unk029edc94 + n) = g_unk029f1940.size;
+      FUN_00708d50(g_unk029f1940.size, 0, file, "00dc");
       NuFileWrite(g_unk029f1898,
                   (char *)g_unk029f1940.buffer +
-                      g_unk029f1940.height * g_unk029f1940.width * 3,
+                      g_unk029f1940.width * g_unk029f1940.height * 3,
                   g_unk029f1940.size);
       g_unk029e3ad0++;
       return 1;
     }
-    g_unk029ee7a4[g_unk029e3ad0] =
-        NuFilePos(g_unk029f1898) - g_unk029f18a0[g_unk029e6518 - 1] - 4;
+    i32 pos = NuFilePos(g_unk029f1898);
+    g_unk029ee7a4[g_unk029e3ad0] = pos - g_unk029f18a0[g_unk029e6518 - 1] - 4;
     NuMovieGrabGetFrame(&g_unk029f1940);
     FUN_00708d50(g_unk009a2354 * g_unk009a2350 * 3, 0, g_unk029f1898, "00db");
     NuFileWrite(g_unk029f1898, g_unk029f1940.buffer,
@@ -806,4 +804,7 @@ extern "C" i32 NuMovieGrabFrame(void) {
     g_unk029e3ad0++;
     return 1;
   }
+  if (g_unk029f3eb4 != 0)
+    NuMovieGrabBegin();
+  return 0;
 }

@@ -99,7 +99,7 @@ static inline f32 TeleMin(f32 a, f32 b) {
   return b;
 }
 
-// STUB: LEGOBATMAN 0x0066c2c0
+// FUNCTION: LEGOBATMAN 0x0066c2c0
 TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
                                nuvec_s *out_pos) {
   f32 best = g_unk00851344;
@@ -122,7 +122,9 @@ TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
     *out_dist = best;
   }
   if (out_pos && found) {
-    if (NuVecDistSqr(pos, &found->v70, 0) > NuVecDistSqr(pos, &found->v7c, 0)) {
+    f32 a = NuVecDistSqr(pos, &found->v70, 0);
+    f32 b = NuVecDistSqr(pos, &found->v7c, 0);
+    if (b < a) {
       *out_pos = found->v7c;
     } else {
       *out_pos = found->v70;

@@ -556,13 +556,18 @@ void FUN_005e2e90(Unk5e2e90World *w) {
   }
 }
 
+struct Unk5e3410Ent {
+  char pad0[0x4c];
+  nuvec_s *pts; // 0x4c
+  i32 n;        // 0x50
+};
 struct Unk5e30f0World {
   char pad0[0x481c];
   Unk5e2e90Ent *ents; // 0x481c
   i32 count;          // 0x4820
   u32 pad4824[(0x53a4 - 0x4824) / 4];
-  char *tbl;    // 0x53a4
-  i32 tblcount; // 0x53a8
+  Unk5e3410Ent *tbl; // 0x53a4
+  i32 tblcount;      // 0x53a8
 };
 struct Unk5e30f0Pos {
   u32 w0;
@@ -595,7 +600,7 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem) {
   f32 *out;
   if (w->tbl == 0) {
     *mem = (*mem + 3) & 0xfffffffc;
-    w->tbl = (char *)*mem;
+    w->tbl = (Unk5e3410Ent *)*mem;
     *mem += 0x2a0;
     memset(w->tbl, 0, 0x2a0);
     w->tblcount = 0;
@@ -643,11 +648,11 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem) {
             } while (pos.done == 0);
             if (n != 0) {
               i32 size = n * 0xc;
-              *(u32 *)(w->tbl + w->tblcount * 0x54 + 0x4c) = *mem;
+              *(u32 *)((char *)w->tbl + w->tblcount * 0x54 + 0x4c) = *mem;
               *mem += size;
-              NuMemCpy(*(void **)(w->tbl + w->tblcount * 0x54 + 0x4c), buf,
-                       size);
-              *(i32 *)(w->tbl + w->tblcount * 0x54 + 0x50) = n;
+              NuMemCpy(*(void **)((char *)w->tbl + w->tblcount * 0x54 + 0x4c),
+                       buf, size);
+              *(i32 *)((char *)w->tbl + w->tblcount * 0x54 + 0x50) = n;
               w->tblcount++;
             }
           }
@@ -688,74 +693,54 @@ extern f32 g_unk0096172c;
 // STUB: LEGOBATMAN 0x005e3410
 void FUN_005e3410(Unk5e30f0World *w) {
   f32 rate = g_unk00a95fe0 / (f64)(1.0f / 60.0f);
-  char **p;
   i32 i;
-  f32 best;
-  i32 off;
+  i32 j;
   nuvec_s tmp;
   if (g_unk00acb714 != 0)
     return;
   FUN_005e2e90((Unk5e2e90World *)w);
   if (w->tblcount == 0)
     return;
-  i = 0;
-  if (0 < w->tblcount) {
-    off = 0;
-    do {
-      if (NuRandFloat() <
-          *(i32 *)(w->tbl + off + 0x50) * 0.0078125 * (f64)0.8f * rate) {
-        char *t2 = w->tbl;
-        i32 k = (i32)(NuRandFloat() * *(i32 *)(t2 + off + 0x50));
-        AddVariableShotDebrisEffectTimed1(
-            ((Unk5e2e90World *)w)->p138->effects[g_unk0096664c * 5],
-            (f32 *)(*(char **)(t2 + off + 0x4c) + k * 0xc), 0x35, g_unk00a95fe0,
-            0, 0, 0);
-      }
-      i++;
-      off += 0x54;
-    } while (i < w->tblcount);
+  for (i = 0; i < w->tblcount; i++) {
+    if (NuRandFloat() < w->tbl[i].n * 0.0078125 * (f64)0.8f * rate) {
+      Unk5e3410Ent *e = &w->tbl[i];
+      i32 k = (i32)(NuRandFloat() * e->n);
+      AddVariableShotDebrisEffectTimed1(
+          ((Unk5e2e90World *)w)->p138->effects[g_unk0096664c * 5],
+          (f32 *)&e->pts[k], 0x35, g_unk00a95fe0, 0, 0, 0);
+    }
   }
-  p = g_unk00ab3960;
-  do {
-    char *o = *p;
+  for (j = 0; j < 8; j++) {
+    char *o = g_unk00ab3960[j];
     if (o != 0 && (*(u8 *)(o + 0x1fc) & 0x80) != 0 &&
         *(i8 *)(o + 0x9db) != g_unk00960494 && g_unk00ac74f4 != 0 &&
         g_unk00ac74f4(o) != 0) {
-      i = 0;
-      best = g_unk00851344;
-      if (0 < w->tblcount) {
-        off = 0;
-        do {
-          f32 d = NuVecDist(*(nuvec_s **)(off + 0x4c + w->tbl),
-                            (nuvec_s *)(*p + 0x80), &tmp);
+      f32 best = g_unk00851344;
+      for (i = 0; i < w->tblcount; i++) {
+        f32 d = NuVecDist(w->tbl[i].pts, (nuvec_s *)(g_unk00ab3960[j] + 0x80),
+                          &tmp);
+        if (d < best)
+          best = d;
+        if (w->tbl[i].n != 1) {
+          Unk5e3410Ent *e = &w->tbl[i];
+          d = NuVecDist(&e->pts[e->n - 1], (nuvec_s *)(g_unk00ab3960[j] + 0x80),
+                        &tmp);
           if (d < best)
             best = d;
-          if (*(i32 *)(off + 0x50 + w->tbl) != 1) {
-            char *t = off + w->tbl;
-            d = NuVecDist((nuvec_s *)(*(char **)(t + 0x4c) +
-                                      *(i32 *)(t + 0x50) * 0xc - 0xc),
-                          (nuvec_s *)(*p + 0x80), &tmp);
-            if (d < best)
-              best = d;
-          }
-          i++;
-          off += 0x54;
-        } while (i < w->tblcount);
+        }
       }
       if (best < g_unk00961724) {
-        f32 s;
         if (best <= 0.0f)
           best = g_unk00867c08;
-        s = NuFmax((f32)0.05f / best, g_unk0085caec);
-        s = NuFmin(g_unk00851af4, s);
-        FUN_005e2de0((Unk5e2de0A *)w, (Unk5e2de0B *)*p, s);
+        f32 s =
+            NuFmin(g_unk00851af4, NuFmax((f32)(0.05f / best), g_unk0085caec));
+        FUN_005e2de0((Unk5e2de0A *)w, (Unk5e2de0B *)g_unk00ab3960[j], s);
         if (best < g_unk00961728)
-          ConstantRumble(*p, (1.0f - best / g_unk00961728) * g_unk0096172c,
-                         0.0f);
+          ConstantRumble(g_unk00ab3960[j],
+                         (1.0f - best / g_unk00961728) * g_unk0096172c, 0.0f);
       }
     }
-    p++;
-  } while (p < &g_unk00ab3960[8]);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005e36d0
@@ -1483,24 +1468,6 @@ struct World005e4c60 {
   CLIMB_SYSTEM *climb;
 };
 
-static __forceinline CLIMB_SLOT *ClimbFind005e4c60(CLIMB_SYSTEM *s,
-                                                   AIPATHCNX *connection) {
-  i32 i;
-  for (i = 0; i < s->count; i++) {
-    if (s->objects[i].connection == connection) {
-      return &s->objects[i];
-    }
-  }
-  return 0;
-}
-
-static __forceinline CLIMB_SLOT *ClimbAlloc005e4c60(CLIMB_SYSTEM *s) {
-  if (s->count < s->capacity) {
-    return &s->objects[s->count++];
-  }
-  return 0;
-}
-
 struct ClimbType_s {
   u32 flags; // 0x00
   u8 pad4[0x1c - 4];
@@ -1597,12 +1564,18 @@ void FUN_005e4b30(Unk5e4b30World *w) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005e4c60
+// FUNCTION: LEGOBATMAN 0x005e4c60
 void FUN_005e4c60(World005e4c60 *world, AIPATHCNX *connection,
                   ClimbInfo005e4c60 *info) {
   if (world != 0 && world->f2bf8 != 0 && world->climb != 0) {
     if (connection != 0 && info != 0) {
-      CLIMB_SLOT *object = ClimbFind005e4c60(world->climb, connection);
+      CLIMB_SLOT *object = 0;
+      for (i32 i = 0; i < world->climb->count; i++) {
+        if (world->climb->objects[i].connection == connection) {
+          object = &world->climb->objects[i];
+          break;
+        }
+      }
       if (object == 0) {
         if (world->climb->count < world->climb->capacity) {
           object = &world->climb->objects[world->climb->count++];

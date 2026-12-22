@@ -45,8 +45,6 @@ struct World00501100 {
 };
 typedef Slot005010c0 Obj00501100;
 extern i32 g_unk009ce758, g_unk009ce75c;
-extern f32 g_unk0085e098, g_unk0085e0ac;
-extern i32 g_unk0085e09c_i, g_unk0085e0a0_i, g_unk0085e0a4_i;
 extern i32 g_unk0085e0b0;
 int NuSpecialFind(void *scene, void *out, char *name, i32 flags);
 Obj00501100 *FUN_0072afd0(void);
@@ -66,9 +64,43 @@ static __forceinline void Vec4Set_005010c0(f32 *dst, f32 x, f32 y, f32 z,
   dst[3] = t[3];
 }
 
-// STUB: LEGOBATMAN 0x00501100
+// GLOBAL: LEGOBATMAN 0x0085e098
+static f32 g_unk0085e098 = 2.0f;
+// GLOBAL: LEGOBATMAN 0x0085e09c
+static V3_005010c0 g_unk0085e09c = {2.0f, 2.0f, 1.0f};
+// GLOBAL: LEGOBATMAN 0x0085e0ac
+static f32 g_unk0085e0ac = 0.82f;
+
+static __forceinline i16 Angle_005010c0(f32 sine) {
+  i16 a = 0x4000;
+  a -= ((u16 (*)(f32))NuASin)(sine);
+  return a;
+}
+
+static __forceinline void Aim_005010c0(Slot005010c0 **light,
+                                       const V3_005010c0 &colour, f32 sine) {
+  *(V3_005010c0 *)(*light)->v48 = colour;
+  Slot005010c0 *o = *light;
+  o->f38 = (f32)Angle_005010c0(sine) * 0.0054931640625;
+  o->f40 = 1.0f;
+}
+
+static __forceinline void Vec4SetP_005010c0(Slot005010c0 **o, f32 x, f32 y,
+                                            f32 z, f32 w) {
+  __declspec(align(16)) f32 t[4];
+  t[0] = x;
+  t[1] = y;
+  t[2] = z;
+  t[3] = w;
+  f32 *dst = (*o)->a;
+  dst[0] = t[0];
+  dst[1] = t[1];
+  dst[2] = t[2];
+  dst[3] = t[3];
+}
+
+// FUNCTION: LEGOBATMAN 0x00501100
 void FUN_00501100(World00501100 *world) {
-  V3_005010c0 p;
   memset(&g_unk009ce750, 0, 16);
   NuSpecialFind(world->scn140, &g_unk009ce754, "Big_T", 0);
   if (NuSpecialExistsFn(&g_unk009ce754)) {
@@ -77,17 +109,11 @@ void FUN_00501100(World00501100 *world) {
     g_unk009ce750->b6 = 0;
     g_unk009ce750->i0 = 2;
     V3_005010c0 *pos = NuSpecialGetPos(&g_unk009ce754);
-    p.x = pos->x;
-    p.y = pos->y;
-    p.z = pos->z;
-    Vec4Set_005010c0(g_unk009ce750->a, p.x, p.y, p.z, 1.0f);
-    *(V3_005010c0 *)g_unk009ce750->v48 = *(V3_005010c0 *)&g_unk0085e09c_i;
+    Vec4SetP_005010c0(&g_unk009ce750, pos->x, pos->y, pos->z, 1.0f);
+    Aim_005010c0(&g_unk009ce750, g_unk0085e09c, g_unk0085e0ac);
     Slot005010c0 *o = g_unk009ce750;
-    i16 a = 0x4000 - (i16)NuASin(g_unk0085e0ac);
-    o->f38 = (f32)a * 0.0054931640625;
-    o->f40 = 1.0f;
-    g_unk009ce750->f30 = 1.0f;
-    g_unk009ce750->f34 = g_unk0085e098;
+    o->f30 = 1.0f;
+    o->f34 = g_unk0085e098;
   }
 }
 
@@ -200,7 +226,7 @@ extern Unk005014a0Obj *g_aabGhosts[7];
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-// STUB: LEGOBATMAN 0x005014a0
+// FUNCTION: LEGOBATMAN 0x005014a0
 void Unk_005014a0(Unk005014a0World *world) {
   u8 a, b, c, d, e;
   u8 fa, fb, fc, fd, fe;
@@ -211,16 +237,16 @@ void Unk_005014a0(Unk005014a0World *world) {
   if (world == 0 || (lst = world->f5220) == 0) {
     return;
   }
-  b = 0;
-  d = 0;
   fa = 0;
   fb = 0;
   fc = 0;
   fd = 0;
   fe = 0;
   a = 0;
-  c = b;
-  e = d;
+  b = 0;
+  c = 0;
+  d = 0;
+  e = 0;
   for (pp = g_ab3960; (i32)pp < (i32)&g_ab3960[8]; pp++) {
     Unk005014a0Obj *p = *pp;
     if (p != 0 && (p->f1fc & 0x1000) && p->b257 == 0 && p->b24c >= 0 &&
@@ -260,10 +286,10 @@ void Unk_005014a0(Unk005014a0World *world) {
     e = g_unk009ce74f;
   }
   g_unk009ce780 = fa;
-  g_unk009ce74f = fe;
   g_unk009ce74d = fb;
   g_unk009ce74e = fc;
   g_unk009ce74c = fd;
+  g_unk009ce74f = fe;
   if (e | d | c | b | a) {
     Unk005014a0Ent *ent = lst->items;
     for (i = 0; ent != 0; i++, ent++) {
@@ -286,28 +312,28 @@ void Unk_005014a0(Unk005014a0World *world) {
     }
   }
   for (gi = 0; gi < g_aabGhostCount; gi++) {
-    Unk005014a0Obj *g = g_aabGhosts[gi];
-    if (g == 0) {
+    if (g_aabGhosts[gi] == 0) {
       break;
     }
-    if ((g->f1fc & 0x1000) && g->b254 != 0 && g->b24d != 0 &&
-        g->f228 > (f64)0.1f) {
+    if ((g_aabGhosts[gi]->f1fc & 0x1000) && g_aabGhosts[gi]->b254 != 0 &&
+        g_aabGhosts[gi]->b24d != 0 && g_aabGhosts[gi]->f228 > (f64)0.1f) {
       i32 id;
       f32 dir[3];
-      if (g->f2a4 == 1.0f) {
+      if (g_aabGhosts[gi]->f2a4 == 1.0f) {
         id = 0x2d;
-      } else if (g->f2a4 == 2.0f) {
+      } else if (g_aabGhosts[gi]->f2a4 == 2.0f) {
         id = 0x2a;
       } else {
         id = 0x2c;
       }
-      NuVecNeg((nuvec_s *)dir, (nuvec_s *)((char *)g + 0x68));
-      if (g->f228 != 1.0f) {
-        NuVecScale((nuvec_s *)dir, (nuvec_s *)dir, 1.0f / g->f228);
+      NuVecNeg((nuvec_s *)dir, (nuvec_s *)((char *)g_aabGhosts[gi] + 0x68));
+      if (g_aabGhosts[gi]->f228 > 1.0f) {
+        NuVecScale((nuvec_s *)dir, (nuvec_s *)dir,
+                   1.0f / g_aabGhosts[gi]->f228);
       }
-      AddVariableShotDebrisEffectTimed5(WORLD->p138->entries[id].effect,
-                                        (nuvec_s *)g->pos5c, 0, (nuvec_s *)dir,
-                                        0x20, FRAMETIME, 0, 0, 0, 0);
+      AddVariableShotDebrisEffectTimed5(
+          WORLD->p138->entries[id].effect, (nuvec_s *)g_aabGhosts[gi]->pos5c, 0,
+          (nuvec_s *)dir, 0x20, FRAMETIME, 0, 0, 0, 0);
     }
   }
 }

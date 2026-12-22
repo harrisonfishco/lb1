@@ -205,33 +205,37 @@ struct Unk71f3f0View {
 
 // One cell holds x in its integer part and z in its fraction.
 static __forceinline void Unk71f3f0Decode(f32 cell, nuvec_s *out) {
-  f32 floor = NuFloorF(cell);
-  out->z = ((cell - floor) - g_unk00851018) * 2.0f;
-  out->x = floor * g_unk0085ad50 - g_unk00851088;
+  out->x = NuFloorF(cell);
+  out->z = ((cell - out->x) - g_unk00851018) * 2.0f;
+  out->x = out->x * g_unk0085ad50 - g_unk00851088;
 }
 
 static __forceinline f32 Unk71f3f0Frac(f64 value) {
   return value - NuFloorF(value);
 }
 
-static __forceinline void Unk71f3f0Lookup(f32 *table, f32 *out, f32 u, f32 v) {
+static __forceinline void Unk71f3f0Lerp(nuvec_s *d, nuvec_s *a, nuvec_s *b,
+                                        f32 s) {
+  d->x = a->x * (1.0f - s) + b->x * s;
+  d->z = a->z * (1.0f - s) + b->z * s;
+}
+
+static __forceinline void Unk71f3f0Lookup(f32 *table, f32 *out, nuvec_s uv) {
+  f32 u = uv.x;
+  f32 v = uv.y;
   nuvec_s c0, c1, c2, c3;
   i32 iy = (i32)(v * g_unk008982a0);
   i32 ix = (i32)(u * g_unk008982a0);
   f32 *p = table - (((iy << 8) + ix) << 2);
-  Unk71f3f0Decode(p[0], &c0);
-  Unk71f3f0Decode(p[1], &c1);
-  Unk71f3f0Decode(p[2], &c2);
-  Unk71f3f0Decode(p[3], &c3);
+  Unk71f3f0Decode(*p++, &c0);
+  Unk71f3f0Decode(*p++, &c1);
+  Unk71f3f0Decode(*p++, &c2);
+  Unk71f3f0Decode(*p++, &c3);
   f32 s = Unk71f3f0Frac(u * g_unk00898298);
-  f32 t = 1.0f - s;
-  f32 xa = c0.x * t + s * c1.x;
-  f32 za = c0.z * t + s * c1.z;
-  f32 xb = c2.x * t + s * c3.x;
-  f32 zb = c2.z * t + c3.z * s;
+  Unk71f3f0Lerp(&c1, &c0, &c1, s);
+  Unk71f3f0Lerp(&c0, &c2, &c3, s);
   f32 w = Unk71f3f0Frac(v * g_unk00898298);
-  out[0] = xa * (1.0f - w) + xb * w;
-  out[2] = (1.0f - w) * za + zb * w;
+  Unk71f3f0Lerp((nuvec_s *)out, &c1, &c0, w);
   out[1] = 0.0f;
 }
 
@@ -239,15 +243,16 @@ static __forceinline void Unk71f3f0Lookup(f32 *table, f32 *out, f32 u, f32 v) {
 void FUN_0071f3f0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b) {
   if (obj != 0 && obj->idx >= 0 && obj->slots[obj->idx] >= 0) {
     f64 h = obj->scale * g_unk00851018;
-    f32 u = (a + h) / obj->scale + obj->off;
-    f32 v = (h + b) / obj->scale + obj->off;
-    if (u >= 1.0f) {
-      u = NuFmod(u, 1.0f);
+    nuvec_s uv;
+    uv.x = (a + h) / obj->scale + obj->off;
+    uv.y = (h + b) / obj->scale + obj->off;
+    if (uv.x >= 1.0f) {
+      uv.x = NuFmod(uv.x, 1.0f);
     }
-    if (v >= 1.0f) {
-      v = NuFmod(v, 1.0f);
+    if (uv.y >= 1.0f) {
+      uv.y = NuFmod(uv.y, 1.0f);
     }
-    Unk71f3f0Lookup(obj->tab40, out, u, v);
+    Unk71f3f0Lookup(obj->tab40, out, uv);
     return;
   }
   out[0] = 0.0f;
@@ -259,15 +264,16 @@ void FUN_0071f3f0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b) {
 void FUN_0071f6b0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b) {
   if (obj != 0 && obj->idx >= 0 && obj->slots[obj->idx] >= 0) {
     f64 h = obj->scale * g_unk00851018;
-    f32 u = (a + h) / obj->scale + obj->off;
-    f32 v = (h + b) / obj->scale + obj->off;
-    if (u >= 1.0f) {
-      u = NuFmod(u, 1.0f);
+    nuvec_s uv;
+    uv.x = (a + h) / obj->scale + obj->off;
+    uv.y = (h + b) / obj->scale + obj->off;
+    if (uv.x >= 1.0f) {
+      uv.x = NuFmod(uv.x, 1.0f);
     }
-    if (v >= 1.0f) {
-      v = NuFmod(v, 1.0f);
+    if (uv.y >= 1.0f) {
+      uv.y = NuFmod(uv.y, 1.0f);
     }
-    Unk71f3f0Lookup(obj->tab44, out, u, v);
+    Unk71f3f0Lookup(obj->tab44, out, uv);
     return;
   }
   out[0] = 0.0f;
@@ -1331,7 +1337,7 @@ struct Unk007213d0 {
 
 extern void FUN_006f1c80(void *a, void *b, f32 v);
 
-// STUB: LEGOBATMAN 0x007213d0
+// FUNCTION: LEGOBATMAN 0x007213d0
 static void FUN_007213d0(Unk007213d0 *self) {
   if (self->vals == NULL) {
     return;
@@ -1340,18 +1346,19 @@ static void FUN_007213d0(Unk007213d0 *self) {
   u16 *cnt = self->counts;
   i32 groups = (self->count + 15) / 16;
   i32 i = 0;
-  for (i32 g = 0; g < groups; g++, p += 4) {
-    if (*(i32 *)p == 0) {
+  for (i32 g = 0; g < groups; g++) {
+    if (((i32 *)p)[g] == 0) {
       i += 16;
       continue;
     }
     for (i32 k = 0; k < 4; k++) {
-      u8 b = p[k];
+      u8 b = p[g * 4 + k];
       for (i32 sh = 0; sh < 8; sh += 2) {
+        u32 *idx = self->entries[i].idx;
         f32 v = self->vals[i];
         if ((b >> sh) & 3) {
           for (i32 s = 0; s < cnt[i]; s++) {
-            char *q = self->verts + self->entries[i].idx[s] * 16;
+            char *q = self->verts + idx[s] * 16;
             FUN_006f1c80(q - 0x10, q, v);
           }
         }

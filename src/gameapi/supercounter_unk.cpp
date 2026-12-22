@@ -509,24 +509,30 @@ void FUN_00652bf0(char *obj, u16 *mask, i32 n) {
 }
 
 extern i32 HIGHGAMEOBJECT;
-extern char *Obj;
+struct Obj00652d00 {
+  char pad0[0x1fc];
+  u32 flags;
+  char pad200[0x15b0 - 0x200];
+  i16 type;
+  char pad15b2[0x1648 - 0x15b2];
+};
+extern Obj00652d00 *Obj;
 
-// STUB: LEGOBATMAN 0x00652d00
+// FUNCTION: LEGOBATMAN 0x00652d00
 void FUN_00652d00(char *base, u16 *mask, i32 count) {
   if (base == NULL || mask == NULL || count < 1) {
     return;
   }
-  for (i32 k = 0; k < count; k++, base += 0x51c, mask += 3) {
-    for (i32 i = 0; i < *(u16 *)(base + 0x514); i++) {
-      if ((1 << (i % 16)) & mask[i / 16]) {
-        i32 v = *(i16 *)(base + 0x2e + i * 0x34);
+  SUPERCOUNTER *counter = (SUPERCOUNTER *)base;
+  for (i32 k = 0; k < count; k++, counter++, mask += 3) {
+    for (i32 i = 0; i < counter->count; i++) {
+      if (mask[i / 16] & (1 << (i % 16))) {
+        i32 v = counter->pickups[i].character;
         if (v != -1) {
           for (i32 j = 0; j < HIGHGAMEOBJECT; j++) {
-            u32 *flags = (u32 *)(Obj + j * 0x1648 + 0x1fc);
-            if ((*(u8 *)flags & 1) &&
-                *(i16 *)(Obj + j * 0x1648 + 0x15b0) == v) {
-              *flags &= ~1u;
-              *(u32 *)(Obj + j * 0x1648 + 0x1fc) &= ~0x1000u;
+            if ((Obj[j].flags & 1) && Obj[j].type == v) {
+              Obj[j].flags &= ~1u;
+              Obj[j].flags &= ~0x1000u;
             }
           }
         }

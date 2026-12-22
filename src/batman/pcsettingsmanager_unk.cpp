@@ -984,15 +984,15 @@ struct PcCfgView {
   void FUN_00524d80(void *a, int b, u8 c);
 };
 
-// STUB: LEGOBATMAN 0x00524d80
+// FUNCTION: LEGOBATMAN 0x00524d80
 void PcCfgView::FUN_00524d80(void *a, int b, u8 c) {
   f408 = c;
   if (!c) {
     PcCreateUserFolder(path);
     strcat(path, "pcconfig.txt");
   }
-  f47e = c;
   p404 = a;
+  f47e = b;
   FUN_00524140();
 }
 

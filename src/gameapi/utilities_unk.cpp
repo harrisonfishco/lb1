@@ -1757,7 +1757,7 @@ void CreateUsefulMaterials(void) {
 }
 
 struct Unk5b1ec0Ent {
-  f32 x, m, y;
+  NUVEC pos;
   f32 pad[13];
 };
 struct Unk5b1ec0Tab {
@@ -1805,7 +1805,7 @@ struct Unk5b1ec0Msg {
   u32 pad24;
   void *p28;
   u32 pad2c[2];
-  u32 f34;
+  f32 f34;
   void *end_fn;
   u32 pad3c[4];
   i8 player;
@@ -1820,82 +1820,63 @@ extern Unk5b1ec0Msg AddGameMsg_Default;
 extern i32 g_unk009604c0;
 void *AddGameMsg(Unk5b1ec0Msg *message);
 
-#define UNK5B1EC0_ACC(e)                                                       \
-  if (present[e]) {                                                            \
-    n++;                                                                       \
-    sumx = ents[e].x + sumx;                                                   \
-    sumy = ents[e].y + sumy;                                                   \
-    if (ents[e].m > maxz)                                                      \
-      maxz = ents[e].m;                                                        \
-  }
-
-// STUB: LEGOBATMAN 0x005b1ec0
+// FUNCTION: LEGOBATMAN 0x005b1ec0
 void FUN_005b1ec0(Unk5b1ec0Obj *obj, char *text, u32 colour, u8 flag, f32 scale,
                   f32 dz) {
-  Unk5b1ec0Msg msg;
-  f32 pos[3];
-  f32 sumx, sumy, maxz;
-  f32 factor;
-  i32 n, g;
-  Unk5b1ec0Area *area;
-  u8 c1, c2, c3;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  msg = AddGameMsg_Default;
-  area = (Unk5b1ec0Area *)world->area;
-  if (area == 0) {
-    factor = 1.0f;
-  } else {
-    factor = area->fb8;
-  }
-  c1 = (i32)colour >> 8;
-  c2 = (i32)colour >> 16;
-  c3 = (i32)colour >> 24;
+  Unk5b1ec0Msg msg = AddGameMsg_Default;
+  Unk5b1ec0Area *area = (Unk5b1ec0Area *)world->area;
+  f32 factor = area ? area->fb8 : 1.0f;
+  f32 size = (factor + factor) * scale;
+  u8 r = colour;
+  u8 g = (i32)colour >> 8;
+  u8 b = (i32)colour >> 16;
+  u8 a = (i32)colour >> 24;
+  NUVEC pos;
   if (obj->f1158 != 0 && g_unk009604c0 != -1 &&
       obj->f1158->b9db == g_unk009604c0) {
     obj = obj->f1158;
   }
-  pos[0] = obj->f190;
-  pos[1] = obj->f1528 * obj->fa8 + obj->f60 + 0.05;
-  pos[2] = obj->f198;
+  pos.x = obj->f190;
+  pos.y = obj->f1528 * obj->fa8 + obj->f60 + 0.05f;
+  pos.z = obj->f198;
   if (obj->b1310 & 0x20) {
-    sumy = 0.0f;
-    sumx = 0.0f;
-    n = 0;
-    maxz = obj->f84;
-    Unk5b1ec0Ent *ents = obj->ents;
-    i32 *present = obj->tab->present;
-    for (g = 4; g != 0; g--) {
-      UNK5B1EC0_ACC(0)
-      UNK5B1EC0_ACC(1)
-      UNK5B1EC0_ACC(2)
-      UNK5B1EC0_ACC(3)
-      UNK5B1EC0_ACC(4)
-      present += 5;
-      ents += 5;
+    NUVEC sum;
+    sum.x = sum.z = 0.0f;
+    i32 n = 0;
+    sum.y = obj->f84;
+    for (i32 i = 0; i < 20; i++) {
+      if (obj->tab->present[i]) {
+        n++;
+        sum.x += obj->ents[i].pos.x;
+        sum.z += obj->ents[i].pos.z;
+        if (obj->ents[i].pos.y > sum.y) {
+          sum.y = obj->ents[i].pos.y;
+        }
+      }
     }
     if (n > 0) {
-      factor = 1.0f / (f32)n;
-      pos[0] = (factor * sumx + pos[0]) * 0.5;
-      pos[2] = (pos[2] + sumy * factor) * 0.5;
-      pos[1] = 0.5 * (pos[1] + maxz + 0.05);
+      f32 inv = 1.0f / n;
+      pos.x = (sum.x * inv + pos.x) * 0.5f;
+      pos.z = (sum.z * inv + pos.z) * 0.5f;
+      pos.y = (sum.y + 0.05f + pos.y) * 0.5f;
     }
   }
-  pos[1] = pos[1] + dz;
+  pos.y += dz;
   msg = AddGameMsg_Default;
-  msg.f34 = 0;
+  msg.f34 = 0.0f;
+  msg.scale = size;
+  msg.position = &pos;
+  msg.green = g;
+  msg.blue = b;
+  msg.alpha = a;
   msg.b4e = 2;
-  msg.red = (u8)colour;
+  msg.red = r;
   msg.b4f = flag;
   msg.text = text;
   msg.flags = 0x1087;
-  msg.position = pos;
-  msg.scale = (factor + factor) * scale;
-  msg.green = c1;
-  msg.blue = c2;
-  msg.alpha = c3;
   AddGameMsg(&msg);
 }
-#undef UNK5B1EC0_ACC
 
 // GLOBAL: LEGOBATMAN 0x00aca578
 extern i32 BonusArea;

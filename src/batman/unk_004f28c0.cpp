@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <math.h>
+#include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x004f28c0
 static f32 NuFabs(f32 f);
@@ -37,12 +38,12 @@ struct Unk004f2bc0Slot {
   char *obj;
   i32 a;
   f32 b;
+  char p0c[8];
   u16 c;
-  char pad[0x30 - 0x12];
+  char pad[0x30 - 0x16];
 };
 extern Unk004f2bc0Slot g_unk009cce68[2];
-extern f32 g_unk00850fa4, g_unk008514cc, g_unk008570a4, g_unk0085caec,
-    g_unk00851400, g_unk008510a4, g_unk008510f4, g_unk00851120, g_unk008515b0;
+extern f32 g_unk00851120;
 struct Unk3f {
   f32 x, y, z;
 };
@@ -83,29 +84,28 @@ f32 FUN_004f29c0(f32 value) {
   return angle;
 }
 
-// STUB: LEGOBATMAN 0x004f2bc0
+// FUNCTION: LEGOBATMAN 0x004f2bc0
 void FUN_004f2bc0(char *world) {
-  for (Unk004f2bc0Slot *slot = g_unk009cce68; slot < g_unk009cce68 + 2;
-       slot++) {
+  for (i32 i = 0; i < 2; i++) {
     char *o = FUN_0066b920(world, 10);
-    slot->obj = o;
+    g_unk009cce68[i].obj = o;
     if (o == 0)
       continue;
-    slot->c = 0;
-    slot->b = 0.0f;
-    slot->a = 0;
+    g_unk009cce68[i].c = 0;
+    g_unk009cce68[i].b = 0.0f;
+    g_unk009cce68[i].a = 0;
     *(f32 *)(o + 0x84) = 0.0f;
     *(u16 *)(o + 0x54) = *(u16 *)(o + 0x14);
     *(u16 *)(o + 0x1d0) &= 0xfff0;
-    *(f32 *)(o + 0x90) = g_unk00850fa4;
-    *(f32 *)(o + 0x9c) = g_unk00850fa4;
+    *(f32 *)(o + 0x90) = 0.8f;
+    *(f32 *)(o + 0x9c) = 0.8f;
     *(u8 *)(o + 0x190) = 1;
-    *(f32 *)(o + 0x98) = g_unk00850fa4;
+    *(f32 *)(o + 0x98) = 0.8f;
     *(u32 *)(o + 0x18) = 0x1a007;
-    *(f32 *)(o + 0x94) = g_unk00850fa4;
+    *(f32 *)(o + 0x94) = 0.8f;
     *(u32 *)(o + 0x88) = 0;
     *(u32 *)(o + 0x8c) = 0;
-    *(f32 *)(o + 0xa0) = g_unk008514cc;
+    *(f32 *)(o + 0xa0) = 0.1f;
     *(u16 *)(o + 0xa8) = 0;
     *(u32 *)(o + 0xa4) = 0;
     *(f32 *)(o + 0x34) = 1.0f;
@@ -114,28 +114,24 @@ void FUN_004f2bc0(char *world) {
     *(u32 *)(o + 0xb0) = 0;
     *(f32 *)(o + 0x3c) = 1.0f;
     *(f32 *)(o + 0x40) = 1.0f;
-    *(f32 *)(o + 0x58) = g_unk008570a4;
-    *(f32 *)(o + 0x5c) = g_unk008570a4;
-    *(f32 *)(o + 0x60) = g_unk008570a4;
-    *(f32 *)(o + 0x64) = g_unk0085caec;
-    *(f32 *)(o + 0x68) = g_unk008570a4;
-    *(f32 *)(o + 0x6c) = g_unk00851400;
-    *(f32 *)(o + 0x70) = g_unk008510a4;
-    *(f32 *)(o + 0x74) = g_unk008510f4;
-    *(f32 *)(o + 0x78) = g_unk008510a4;
-    *(f32 *)(o + 0x7c) = 1.0f;
+    *(f32 *)(o + 0x58) = 0.01f;
+    *(f32 *)(o + 0x5c) = 0.01f;
+    *(f32 *)(o + 0x60) = 0.0f;
+    *(f32 *)(o + 0x64) = 0.001f;
+    *(f32 *)(o + 0x68) = 0.01f;
+    *(f32 *)(o + 0x6c) = 3.0f;
+    *(f32 *)(o + 0x70) = 0.5f;
+    *(f32 *)(o + 0x74) = 1.5f;
+    *(f32 *)(o + 0x78) = 0.5f;
+    *(f32 *)(o + 0x7c) = 0.1f;
     *(f32 *)(o + 0xb4) = 1.0f;
     *(f32 *)(o + 0x1a0) = 1.0f;
-    *(f32 *)(o + 0x1a4) = g_unk0095fd38.x;
-    *(f32 *)(o + 0x1a8) = g_unk0095fd38.y;
-    *(f32 *)(o + 0x1ac) = g_unk0095fd38.z;
-    *(f32 *)(o + 0x18c) = g_unk00851120;
-    *(f32 *)(o + 0x188) = g_unk00851120;
-    *(u32 *)(o + 0xbc) = 0;
-    *(u32 *)(o + 0xc0) = 0;
-    *(u32 *)(o + 0xc4) = 0;
+    *(Unk3f *)(o + 0x1a4) = g_unk0095fd38;
+    *(f32 *)(o + 0x18c) = 2.0f;
+    *(f32 *)(o + 0x188) = 0.0f;
+    memset(o + 0xbc, 0, 12);
     Unk006661b0(world, (nuhspecial_s *)(o + 0xbc), (char *)0x85d3a4);
-    *(f32 *)(o + 0xc8) = g_unk008515b0;
+    *(f32 *)(o + 0xc8) = 20.0f;
   }
 }
 
@@ -211,76 +207,56 @@ struct Unk004f2da0Obj {
   f32 f74; // 0x74
 };
 
-// STUB: LEGOBATMAN 0x004f2da0
+// FUNCTION: LEGOBATMAN 0x004f2da0
 static void FUN_004f2da0(char *target) {
-  i32 n = 0;
-  if (target != 0) {
-    i32 k = 0;
-    Unk004f3110Slot *p = &g_unk009cce50[0];
-    do {
-      if (p->obj == 0) {
-        return;
+  if (target == 0)
+    return;
+  i32 k;
+  for (k = 0; k < 2; k++) {
+    if (g_unk009cce50[k].obj == 0)
+      return;
+    if (g_unk009cce50[k].target == 0)
+      break;
+    if (g_unk009cce50[k].target == target &&
+        (*(u8 *)(g_unk009cce50[k].obj + 0x1d0) & 2) != 0)
+      return;
+  }
+  if (k != 2) {
+    g_unk009cce50[k].f20 = 0.0f;
+    g_unk009cce50[k].target = target;
+    Unk004f2da0Obj *o = (Unk004f2da0Obj *)g_unk009cce50[k].obj;
+    g_unk009cce50[k].f28 = g_unk00851120;
+    g_unk009cce50[k].state = 1;
+    g_unk009cce50[k].index = 0;
+    g_unk009cce50[k].best_dist = g_unk00851344;
+    g_unk009cce50[k].pos = *(nuvec_s *)(g_unk0095f624 + 0x11c);
+    g_unk009cce50[k].pos.y += g_unk008510a8;
+    g_unk009cce50[k].pos.x += NuRandFloat() * 2.0f - 1.0f;
+    o->v28 = g_unk009cce50[k].pos;
+    o->f70 = 0.1f;
+    o->f74 = 0.5f;
+    for (i32 j = 0; j < o->count; j++) {
+      o->parts[j].pos = g_unk009cce50[k].pos;
+      nuvec_s r;
+      r.x = NuRandFloat() * 2.0f - 1.0f;
+      r.y = NuRandFloat() * 2.0f - 1.0f;
+      r.z = NuRandFloat() * 2.0f - 1.0f;
+      f32 dot = NuVecDot(&r, &v001);
+      f32 ang = g_unk00850f88 - FUN_004f29c0(dot);
+      o->parts[j].angle = ang;
+      if (r.x < 0.0f) {
+        o->parts[j].angle = g_unk0085d3b8 - o->parts[j].angle;
       }
-      if (p->target == 0) {
-        break;
-      }
-      if (p->target == target && (*(u8 *)(p->obj + 0x1d0) & 2) != 0) {
-        return;
-      }
-      p++;
-      k++;
-    } while (p < &g_unk009cce50[2]);
-    if (k != 2) {
-      g_unk009cce50[k].f20 = 0.0f;
-      g_unk009cce50[k].target = target;
-      Unk004f2da0Obj *o = (Unk004f2da0Obj *)g_unk009cce50[k].obj;
-      g_unk009cce50[k].f28 = g_unk00851120;
-      g_unk009cce50[k].state = 1;
-      g_unk009cce50[k].index = 0;
-      g_unk009cce50[k].best_dist = g_unk00851344;
-      g_unk009cce50[k].pos = *(nuvec_s *)(g_unk0095f624 + 0x11c);
-      g_unk009cce50[k].pos.y = g_unk009cce50[k].pos.y + g_unk008510a8;
-      f64 t0 = NuRandFloat();
-      g_unk009cce50[k].pos.x =
-          (t0 + t0 - g_unk00851088) + g_unk009cce50[k].pos.x;
-      o->v28 = g_unk009cce50[k].pos;
-      o->f70 = g_unk008514cc;
-      o->f74 = g_unk008510a4;
-      if (o->count != 0) {
-        i32 j = 0;
-        do {
-          Unk004f2da0Part *e = (Unk004f2da0Part *)((char *)o->parts + n);
-          e->pos = g_unk009cce50[k].pos;
-          nuvec_s r;
-          f64 t1 = NuRandFloat();
-          r.x = t1 + t1 - g_unk00851088;
-          f64 t2 = NuRandFloat();
-          r.y = t2 + t2 - g_unk00851088;
-          f64 t3 = NuRandFloat();
-          r.z = t3 + t3 - g_unk00851088;
-          ((Unk004f2da0Part *)((char *)o->parts + n))->angle =
-              g_unk00850f88 - FUN_004f29c0(NuVecDot(&r, &v001));
-          if (r.x < 0.0f) {
-            ((Unk004f2da0Part *)((char *)o->parts + n))->angle =
-                g_unk0085d3b8 -
-                ((Unk004f2da0Part *)((char *)o->parts + n))->angle;
-          }
-          ((Unk004f2da0Part *)((char *)o->parts + n))->dir = r;
-          ((Unk004f2da0Part *)((char *)o->parts + n))->f1c = o->f6c;
-          j++;
-          ((Unk004f2da0Part *)((char *)o->parts + n))->f2c = 0.0f;
-          ((Unk004f2da0Part *)((char *)o->parts + n))->f30 = 0.0f;
-          ((Unk004f2da0Part *)((char *)o->parts + n))->f34 = 0.0f;
-          ((Unk004f2da0Part *)((char *)o->parts + n))->f28 = 0;
-          ((Unk004f2da0Part *)((char *)o->parts + n))->f20 = 0.0f;
-          n += 0x38;
-        } while (j < o->count);
-      }
+      o->parts[j].dir = r;
+      o->parts[j].f1c = o->f6c;
+      o->parts[j].f2c = 0.0f;
+      o->parts[j].f30 = 0.0f;
+      o->parts[j].f34 = 0.0f;
+      o->parts[j].f28 = 0;
+      o->parts[j].f20 = 0.0f;
     }
   }
 }
-
-void Unk_Caller_004f2da0(char *t) { FUN_004f2da0(t); }
 
 struct Unk004f3070Obj {
   char p00[0x1c];

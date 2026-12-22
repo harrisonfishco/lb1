@@ -516,12 +516,15 @@ void CS_nextcutscene_inplayablelevel(NUFPAR *parser) {
 }
 
 typedef struct LEVELDATA_s {
-  u8 pad0[0x62];
-  i16 hub_level; // 0x62
-  u32 flags;     // 0x64
+  u8 pad0[0x40];
+  char name[0x22]; // 0x40
+  i16 hub_level;   // 0x62
+  u32 flags;       // 0x64
   u8 pad68[0xa9 - 0x68];
   u8 blob_shadow_alpha; // 0xa9
-  u8 padaa[0xd9 - 0xaa];
+  i8 episode;           // 0xaa
+  i8 area;              // 0xab
+  u8 padac[0xd9 - 0xac];
   u8 blob_shadow_fadenear; // 0xd9
   u8 blob_shadow_fadefar;  // 0xda
   u8 paddb[2];
@@ -1492,16 +1495,18 @@ void CutScenes_Destroy(CUTSYS *system) {
   }
 }
 
-// TCS layout, from saga-pc legoapi/cutscenes/cutscenes.h
-typedef struct cut_player_clip_config_s { // size 0x44
+// names from saga-pc legoapi/cutscenes/cutscenes.h
+typedef struct cut_player_clip_config_s { // size 0x48
   i16 level_id;                           // 0x00
   u8 type;                                // 0x02
   i8 guest_episode;                       // 0x03
   char name[64];                          // 0x04
+  i16 text_id;                            // 0x44
+  i8 movie;                               // 0x46
+  i8 b47;                                 // 0x47
 } CUT_PLAYER_CLIP_CONFIG;
 
-// TCS layout, from saga-pc legoapi/cutscenes/cutscenes.h
-typedef struct CUT_PLAYER_ACTIVE { // size 0x20
+typedef struct CUT_PLAYER_ACTIVE { // size 0x28
   CUT_PLAYER_CLIP_CONFIG *clips;   // 0x00
   CUT_PLAYER_CLIP_CONFIG *active;  // 0x04
   u16 clip_count;                  // 0x08
@@ -1511,6 +1516,8 @@ typedef struct CUT_PLAYER_ACTIVE { // size 0x20
   i16 *midtro_text;                // 0x14
   i16 *outro_text;                 // 0x18
   i16 *ending_text;                // 0x1c
+  i16 *text20;                     // 0x20
+  i16 *text24;                     // 0x24
 } CUT_PLAYER_ACTIVE;
 
 extern struct CUT_PLAYER_ACTIVE *CutScenePlayer;
@@ -1831,69 +1838,68 @@ void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 // STUB: LEGOBATMAN 0x0061ce10
 void FUN_0061ce10(void *p) {
   CutFadeCut *c = (CutFadeCut *)p;
-  f32 alpha;
-  f32 len;
-  f32 start;
-  f32 end;
+  struct {
+    f32 value, start, end;
+  } s;
   if (g_unk00a97cf0 == 0) {
     return;
   }
   if (c->down > 0.0f) {
-    len = c->fps * c->down;
-    start = c->scene->end - len;
-    if (start < c->inst->frame) {
-      alpha = (c->inst->frame - start) / len;
-      if (alpha > 1.0f) {
-        alpha = 1.0f;
+    s.value = c->fps * c->down;
+    s.start = c->scene->end - s.value;
+    if (c->inst->frame > s.start) {
+      s.value = (c->inst->frame - s.start) / s.value;
+      if (s.value > 1.0f) {
+        s.value = 1.0f;
       }
-      if (alpha == 0.0f) {
+      if (s.value == 0.0f) {
         return;
       }
-      FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(alpha * 128.0) << 24,
+      FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24,
                    g_unk00a97cf0);
       return;
     }
   }
   if (c->up > 0.0f) {
-    len = c->fps * c->up;
-    end = len + 1.0f;
-    if (c->inst->frame < end) {
-      alpha = 1.0f - (c->inst->frame - 1.0f) / len;
-      if (alpha < 0.0f || alpha == 0.0f) {
+    s.value = c->fps * c->up;
+    s.end = s.value + 1.0f;
+    bool fading = c->inst->frame < s.end;
+    if (fading) {
+      s.value = 1.0f - (c->inst->frame - 1.0f) / s.value;
+      if (s.value < 0.0f || s.value == 0.0f) {
         return;
       }
-      FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(alpha * 128.0) << 24,
+      FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24,
                    g_unk00a97cf0);
       return;
     }
   }
   for (i32 i = 0; i < 2; i++) {
     if (c->types[i] == 0) {
-      f32 t0 = c->fades[i][0];
-      f32 t1 = c->fades[i][1];
-      f32 t2 = c->fades[i][2];
-      f32 t3 = c->fades[i][3];
-      if (t0 >= 1.0f && t1 >= 1.0f && t2 >= 1.0f && t3 >= 1.0f && t0 <= t1 &&
-          t1 <= t2 && t2 <= t3) {
-        f32 cur = c->inst->frame;
-        if (cur >= 1.0f && cur >= t0 && cur <= t3) {
-          if (t0 < t1 && cur < t1) {
-            alpha = (cur - t0) / (t1 - t0);
-            if (alpha == 0.0f) {
+      struct {
+        f32 time, r, g, b;
+      } f;
+      if ((f.time = c->fades[i][0]) >= 1.0f && (f.r = c->fades[i][1]) >= 1.0f &&
+          (f.g = c->fades[i][2]) >= 1.0f && (f.b = c->fades[i][3]) >= 1.0f &&
+          f.r >= f.time && f.r <= f.g && f.b >= f.g) {
+        s.value = c->inst->frame;
+        if (s.value >= f.time && s.value <= f.b) {
+          if (f.time < f.r && s.value < f.r) {
+            s.value = (s.value - f.time) / (f.r - f.time);
+            if (s.value == 0.0f) {
               return;
             }
-          } else if (t1 < t2 && cur < t2) {
-            alpha = 1.0f;
+          } else if (f.r < f.g && s.value < f.g) {
+            s.value = 1.0f;
+          } else if (f.b > f.g && f.b > s.value) {
+            s.value = 1.0f - (s.value - f.g) / (f.b - f.g);
+            if (s.value == 0.0f) {
+              return;
+            }
           } else {
-            if (t3 <= t2 || t3 <= cur) {
-              return;
-            }
-            alpha = 1.0f - (cur - t2) / (t3 - t2);
-            if (alpha == 0.0f) {
-              return;
-            }
+            return;
           }
-          FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(alpha * 128.0) << 24,
+          FUN_0071af80(0, 0, 0x2800, 0xe00, (u32)(s.value * 128.0) << 24,
                        g_unk00a97cf0);
           return;
         }
@@ -2107,6 +2113,12 @@ struct FadeSystem {
   i32 SetFade(FADETYPE const &type, u32 frames);
 };
 extern FadeSystem g_unk00a97d6c;
+struct Unk61d8d0Ent {
+  i16 area;
+  char pad02[0x44];
+  i8 b46;
+  char b47;
+};
 struct Unk61d8d0Table {
   char *entries;
   char *cur;
@@ -2138,7 +2150,7 @@ extern "C" i32 Game_100PercentComplete();
 i32 Episode_CountOpenAreas(void *list, i32 *num_done);
 extern char *EDataList;
 
-// STUB: LEGOBATMAN 0x0061d770
+// FUNCTION: LEGOBATMAN 0x0061d770
 i32 FUN_0061d770(i32 index) {
   Unk61d8d0Table *t = g_unk00acb804;
   if (t != NULL && index >= 0 && index < t->count) {
@@ -2155,7 +2167,7 @@ i32 FUN_0061d770(i32 index) {
       u8 bl = (k != 1) + 1;
       for (i32 i = 0; i < EPISODECOUNT; i++) {
         char *ep = (char *)EDataList + i * 0x20;
-        if (ep[0x1b] & bl) {
+        if ((u8)ep[0x1b] & bl) {
           if (Episode_CountOpenAreas(ep, 0) == 0)
             return 0;
         }
@@ -2172,19 +2184,14 @@ i32 FUN_0061d770(i32 index) {
       }
       if (a == -1)
         return 0;
-      Unk61d770Area *ar = (Unk61d770Area *)ADataList + a;
-      if (ar->f7c & 2) {
-        i32 x = ar->f8e;
+      if (((Unk61d770Area *)ADataList)[a].f7c & 2) {
+        i32 x = ((Unk61d770Area *)ADataList)[a].f8e;
         if (x == -1)
           return 0;
-        if (Episode_CountOpenAreas((char *)EDataList + x * 0x20, 0) == 0)
-          return 0;
-        return 2;
-      }
-      Unk61d770Save *s = Game_AreaSave;
-      if (s != NULL) {
-        if (s[a].b3 != 0)
-          return 1;
+        if (Episode_CountOpenAreas((char *)EDataList + x * 0x20, 0) != 0)
+          return 2;
+      } else if (Game_AreaSave != NULL && Game_AreaSave[a].b3 != 0) {
+        return 1;
       }
       return 0;
     }
@@ -2193,22 +2200,28 @@ i32 FUN_0061d770(i32 index) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0061d8d0
+static __inline void Unk61d8d0Fade(i32 n) {
+  FADETYPE type;
+  type.type = n;
+  g_unk00a97d6c.SetFade(type, 2);
+}
+
+// FUNCTION: LEGOBATMAN 0x0061d8d0
 i32 FUN_0061d8d0(i32 index) {
   Unk61d8d0Table *t = g_unk00acb804;
   if (t != NULL && index >= 0 && index < t->count) {
-    char *e = t->entries + index * 0x48;
-    if (e[0x46] != -1) {
+    if (((Unk61d8d0Ent *)t->entries)[index].b46 != -1) {
       g_unk00aca89c = *(i32 *)(WORLD + 0x12c);
-      g_unk009686d4 = (i8)t->entries[index * 0x48 + 0x46];
+      t = g_unk00acb804;
+      g_unk009686d4 = ((Unk61d8d0Ent *)t->entries)[index].b46;
     } else {
       FADETYPE type;
-      FUN_0060f100(&LDataList[*(i16 *)e], -1, -1, 1);
+      FUN_0060f100(&LDataList[((Unk61d8d0Ent *)t->entries)[index].area], -1, -1,
+                   1);
       t = g_unk00acb804;
-      t->cur = t->entries + index * 0x48;
+      t->cur = (char *)&((Unk61d8d0Ent *)t->entries)[index];
       t->padA = 1;
-      type.type = 6;
-      g_unk00a97d6c.SetFade(type, 2);
+      Unk61d8d0Fade(6);
       g_unk00ab0884 = 0;
       FreePlay = 0;
       return 1;
@@ -2217,78 +2230,121 @@ i32 FUN_0061d8d0(i32 index) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0061d990
-// does not compile yet: C2065: 'TTab' : undeclared identifier
-#if 0
-// from saga-pc legoapi/cutscenes.cpp
+extern char **TTab;
+extern i16 *g_unk00a9581c;
+
+struct CutEpisodeData_unk { // size 0x20
+  i16 name_id;              // 0x00
+  i16 text_id;              // 0x02
+  u8 pad4[0x1c];
+};
+
+// FUNCTION: LEGOBATMAN 0x0061d990
 void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode) {
-        CUT_PLAYER_CLIP_CONFIG *clips;
-        i32 area_id;
-        i32 episode;
-        if (CutScenePlayer == NULL) {
-            if (title != NULL) {
-                NuStrCpy(title, "?");
-            }
-            if (subtitle != NULL) {
-                NuStrCpy(subtitle, "?");
-            }
-            return;
-        }
-        if (title != NULL) {
-            if (CutScenePlayer->clip_text != NULL) {
-                sprintf(title, TTab[*CutScenePlayer->clip_text], id + 1);
-            } else {
-                sprintf(title, "Clip %i", id + 1);
-            }
-            if (mode != 0) {
-                clips = CutScenePlayer->clips;
-                switch (clips[id].type) {
-                    case 0:
-                        if (CutScenePlayer->intro_text != NULL) {
-                            NuStrCat(title, " - ");
-                            NuStrCat(title, TTab[*CutScenePlayer->intro_text]);
-                        }
-                        break;
-                    case 1:
-                        if (CutScenePlayer->midtro_text != NULL) {
-                            NuStrCat(title, " - ");
-                            NuStrCat(title, TTab[*CutScenePlayer->midtro_text]);
-                        }
-                        break;
-                    case 2:
-                        if (CutScenePlayer->outro_text != NULL) {
-                            NuStrCat(title, " - ");
-                            NuStrCat(title, TTab[*CutScenePlayer->outro_text]);
-                        }
-                        break;
-                    case 3:
-                        if (CutScenePlayer->ending_text != NULL) {
-                            NuStrCat(title, " - ");
-                            NuStrCat(title, TTab[*CutScenePlayer->ending_text]);
-                        }
-                        break;
-                }
-            }
-        }
-        if (subtitle != NULL) {
-            area_id = LDataList[CutScenePlayer->clips[id].id_id].area_index;
-            if (area_id == -1) {
-                NuStrCpy(subtitle, "?");
-                return;
-            }
-            if ((ADataList[area_id].flags & AREAFLAG_ENDING_AREA) != 0) {
-                episode = (i8)LDataList[CutScenePlayer->clips[id].id_id].episode;
-                if (episode == -1) {
-                    NuStrCpy(subtitle, "?");
-                    return;
-                }
-                NuStrCpy(subtitle, TTab[EDataList[episode].text_id]);
-            } else {
-                NuStrCpy(subtitle, TTab[ADataList[area_id].name_id]);
-            }
-        }
+  char buf[0x40];
+  if (CutScenePlayer == NULL) {
+    if (title != NULL) {
+      NuStrCpy(title, "?");
     }
-#endif
+    if (subtitle != NULL) {
+      NuStrCpy(subtitle, "?");
+    }
+    return;
+  }
+  CUT_PLAYER_CLIP_CONFIG *clip = &CutScenePlayer->clips[id];
+  if (mode != 0 && (clip->movie != -1 ||
+                    (clip->text_id != -1 && TTab[clip->text_id] != NULL &&
+                     clip->type != 4 && clip->type != 5))) {
+    mode = 0;
+  }
+  i16 *clip_text = CutScenePlayer->clip_text;
+  if (clip_text != NULL) {
+    NuStrCpy(buf, TTab[*clip_text]);
+  } else {
+    NuStrCpy(buf, "Clip %i");
+  }
+  if (title != NULL) {
+    NuSPrintf(title, buf, id + 1);
+    if (clip->type == 6) {
+      NuStrCat(title, " - Debug");
+    } else if (mode != 0) {
+      switch (clip->type) {
+      case 0:
+        if (CutScenePlayer->intro_text != NULL) {
+          NuStrCat(title, " - ");
+          NuStrCat(title, TTab[*CutScenePlayer->intro_text]);
+        }
+        break;
+      case 1:
+        if (CutScenePlayer->midtro_text != NULL) {
+          NuStrCat(title, " - ");
+          NuStrCat(title, TTab[*CutScenePlayer->midtro_text]);
+        }
+        break;
+      case 2:
+        if (CutScenePlayer->outro_text != NULL) {
+          NuStrCat(title, " - ");
+          NuStrCat(title, TTab[*CutScenePlayer->outro_text]);
+        }
+        break;
+      case 3:
+        if (CutScenePlayer->ending_text != NULL) {
+          NuStrCat(title, " - ");
+          NuStrCat(title, TTab[*CutScenePlayer->ending_text]);
+        }
+        break;
+      case 4:
+        if (CutScenePlayer->text20 != NULL) {
+          NuStrCat(title, " - ");
+          NuStrCat(title, TTab[*CutScenePlayer->text20]);
+        }
+        break;
+      case 5:
+        if (CutScenePlayer->text24 != NULL) {
+          NuStrCat(title, " - ");
+          NuStrCat(title, TTab[*CutScenePlayer->text24]);
+        }
+        break;
+      }
+    }
+  }
+  if (subtitle != NULL) {
+    if (clip->text_id != -1 && TTab[clip->text_id] != NULL) {
+      NuStrCpy(subtitle, TTab[clip->text_id]);
+    } else if (clip->movie != -1) {
+      NuSPrintf(subtitle, "'%s'", clip->name);
+      return;
+    } else {
+      LEVELDATA *levels = LDataList;
+      i32 id2 = clip->level_id;
+      i32 area = levels[id2].area;
+      LEVELDATA *level = &LDataList[id2];
+      if (area != -1) {
+        if (ADataList[area].flags & 2) {
+          i32 episode = level->episode;
+          if (episode != -1) {
+            i32 text = ((CutEpisodeData_unk *)EDataList)[episode].text_id;
+            if (text != 0 &&
+                (g_unk00a9581c == NULL || text != *g_unk00a9581c) &&
+                TTab[text] != NULL) {
+              NuStrCpy(subtitle, TTab[text]);
+              return;
+            }
+          }
+        } else {
+          // levels[12] doubles as the area's name id
+          i32 text = ADataList[area].levels[12];
+          if (text != -1 && (g_unk00a9581c == NULL || text != *g_unk00a9581c) &&
+              TTab[text] != NULL) {
+            NuStrCpy(subtitle, TTab[text]);
+            return;
+          }
+        }
+      }
+      NuStrCpy(subtitle, level->name);
+    }
+  }
+}
 
 // from saga-pc legoapi/cutscenes.cpp
 // FUNCTION: LEGOBATMAN 0x0061dca0

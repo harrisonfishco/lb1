@@ -361,13 +361,13 @@ i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
     f32 dz = player->z80 - tube->position.z;
     f32 d2 = dx * dx + dz * dz;
     f32 r = player->radius + tube->radius;
-    if (d2 <= r * r) {
-      if (out != 0) {
-        *out = d2;
-      }
-      return 1;
+    if (d2 > r * r) {
+      return 0;
     }
-    return 0;
+    if (out != 0) {
+      *out = d2;
+    }
+    return 1;
   }
   NUVEC4 pos;
   NUVEC4 delta;
@@ -389,10 +389,11 @@ i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
   if (dot < 0.0f || tube->height < dot) {
     return 0;
   }
-  if (tube->radius <
+  f32 dist =
       ((NUVEC4 &)(delta - *(NUVEC4 *)FUN_004b8380((Unk4b8340Vec *)&pos, dot,
                                                   (Unk4b8340Vec *)&dir)))
-          .Length()) {
+          .Length();
+  if (dist > tube->radius) {
     return 0;
   }
   return 1;

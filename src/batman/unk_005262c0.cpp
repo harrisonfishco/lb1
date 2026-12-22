@@ -441,7 +441,6 @@ extern i32 g_unk0094c0c4;
 // STUB: LEGOBATMAN 0x00526b40
 void NuPCProcessCommandLineArguments(char *cmd) {
   i32 i;
-  i32 n;
   char c;
   g_unk0094d3f4 = 1;
   GetModuleFileNameA(GetModuleHandleA(0), g_unk009d1388, 0x104);
@@ -458,53 +457,12 @@ void NuPCProcessCommandLineArguments(char *cmd) {
     return;
   }
   do {
-    char *p = cmd;
-    while (*p == ' ') {
-      p++;
-    }
-    n = 0;
+    char *p = (char *)SkipArgumentSpaces(cmd);
     if (*p == '"') {
-      p++;
-      g_unk009d11a0[g_unk0094d3f4] = p;
-      if (*p != 0) {
-        do {
-          if (*p == '"') {
-            *p = 0;
-            p++;
-            break;
-          }
-          p++;
-          n++;
-        } while (*p != 0);
-        if (n == 0) {
-          g_unk009d11a0[g_unk0094d3f4] = 0;
-        }
-      } else {
-        g_unk009d11a0[g_unk0094d3f4] = 0;
-      }
+      cmd = ParseArgumentToken(p, '"', &g_unk009d11a0[g_unk0094d3f4]);
     } else {
-      if (*p == ' ') {
-        p++;
-      }
-      g_unk009d11a0[g_unk0094d3f4] = p;
-      if (*p != 0) {
-        do {
-          if (*p == ' ') {
-            *p = 0;
-            p++;
-            break;
-          }
-          p++;
-          n++;
-        } while (*p != 0);
-        if (n == 0) {
-          g_unk009d11a0[g_unk0094d3f4] = 0;
-        }
-      } else {
-        g_unk009d11a0[g_unk0094d3f4] = 0;
-      }
+      cmd = ParseArgumentToken(p, ' ', &g_unk009d11a0[g_unk0094d3f4]);
     }
-    cmd = p;
     if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-RelaunchMCE") == 0) {
       g_unk009d1354 = 1;
     } else if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "-NoFocus_Pause") == 0) {
@@ -513,18 +471,15 @@ void NuPCProcessCommandLineArguments(char *cmd) {
                0) {
       g_unk009d1334 = 1;
     } else if (NuStrIStr(g_unk009d11a0[g_unk0094d3f4], "/timeout:") != 0) {
-      char **slot;
       i32 t;
-      i32 cmpres = NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "/timeout:");
-      slot = &g_unk009d11a0[g_unk0094d3f4];
-      if (cmpres == 0) {
-        cmd = ParseArgumentToken(cmd, ' ', slot);
+      if (NuStrICmp(g_unk009d11a0[g_unk0094d3f4], "/timeout:") == 0) {
+        cmd = ParseArgumentToken(cmd, ' ', &g_unk009d11a0[g_unk0094d3f4]);
       } else {
-        *slot += 9;
+        g_unk009d11a0[g_unk0094d3f4] += 9;
       }
       t = 0x5a;
-      if (*slot != 0) {
-        t = NuAToI(*slot);
+      if (g_unk009d11a0[g_unk0094d3f4] != 0) {
+        t = NuAToI(g_unk009d11a0[g_unk0094d3f4]);
       }
       if (errno == ERANGE || t > 0x5a || t < 0) {
         t = 0x5a;

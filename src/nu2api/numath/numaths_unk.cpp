@@ -243,29 +243,26 @@ void NuMtxVecToEulerXYZ(NUVEC *, NUVEC *, NUANG *, NUANG *, NUANG *);
 
 #include "./nutrig_unk.h"
 
-// STUB: LEGOBATMAN 0x00690dc0
+static __inline void NuMtxRotateAng(NUANG angle, f32 x, f32 z, f32 *rx,
+                                    f32 *rz) {
+  f32 sine = NuSinApprox(angle);
+  f32 cosine = NuSinApprox(angle + 0x4000);
+  *rx = x * cosine - z * sine;
+  *rz = x * sine + z * cosine;
+}
+
+// FUNCTION: LEGOBATMAN 0x00690dc0
 void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y,
                         NUANG *z) {
   NUVEC XVec2;
   NUVEC ZVec2;
-  f32 sine, cosine;
-  NUANG angle = NuAtan2D(XVec->y, XVec->x);
-  *z = angle;
-  angle = -angle;
-  f64 term = XVec->x * NuSinApprox(angle + 0x4000);
-  XVec2.x = term - XVec->y * NuSinApprox(angle);
+  *z = NuAtan2D(XVec->y, XVec->x);
+  NuMtxRotateAng(-*z, XVec->x, XVec->y, &XVec2.x, &XVec2.y);
   XVec2.z = XVec->z;
-  f32 zx = ZVec->x;
-  f32 zy = ZVec->y;
-  sine = NuSinApprox(angle);
-  cosine = NuSinApprox(angle + 0x4000);
-  ZVec2.x = zx * cosine - zy * sine;
-  ZVec2.y = zx * sine + zy * cosine;
+  NuMtxRotateAng(-*z, ZVec->x, ZVec->y, &ZVec2.x, &ZVec2.y);
   ZVec2.z = ZVec->z;
-  angle = -NuAtan2D(XVec2.z, XVec2.x);
-  *y = angle;
-  term = ZVec2.z * NuSinApprox(angle + 0x4000);
-  ZVec2.z = ZVec2.x * NuSinApprox(angle) + term;
+  *y = -NuAtan2D(XVec2.z, XVec2.x);
+  NuMtxRotateAng(*y, ZVec2.x, ZVec2.z, &ZVec2.x, &ZVec2.z);
   *x = -NuAtan2D(ZVec2.y, ZVec2.z);
 }
 

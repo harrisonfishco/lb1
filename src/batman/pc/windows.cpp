@@ -192,8 +192,8 @@ extern "C" void PcQuitToWindows(void) {
   exit(0);
 }
 
-typedef i32(__stdcall *PcWindowCallback)(void *hwnd, u32 msg, u32 wparam,
-                                         u32 lparam, i32 *handled);
+typedef i32(__cdecl *PcWindowCallback)(void *hwnd, u32 msg, u32 wparam,
+                                       u32 lparam, i32 *handled);
 struct Unk0051e910 {
   void Set(float a, int b);
 };
@@ -239,19 +239,21 @@ extern "C" __declspec(noreturn) void __cdecl _exit(int);
 i32 FUN_0052fee0();
 extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void PcKeyUp(i32 scan_code);
-void FUN_0051fbf0(i32 scan_code);
+extern "C" void PcKeyDown(i32 scan_code);
 
 // STUB: LEGOBATMAN 0x00528060
-i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lp) {
-  u32 lparam = lp;
+i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
   for (i32 i = 0; i < g_pcWindowCallbackCount; i++) {
-    lp = 0;
-    i32 r = g_pcWindowCallbacks[i](hwnd, msg, wparam, lparam, (i32 *)&lp);
-    if (lp != 0) {
+    i32 handled = 0;
+    i32 r = g_pcWindowCallbacks[i](hwnd, msg, wparam, lparam, &handled);
+    if (handled != 0) {
       return r;
     }
   }
   switch (msg) {
+  case 8:
+    g_unk0094d3a0 = 0;
+    return 0;
   case 3: {
     u32 w = (u16)lparam;
     u32 h = lparam >> 16;
@@ -276,24 +278,9 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lp) {
     g_unk00ad31bc = 1;
     FUN_00527f00();
     _exit(0);
-  case 6:
-    if ((u16)wparam != 0) {
-      g_unk0094d3a0 = 1;
-      if (FUN_0052fee0()) {
-        return 0;
-      }
-      if (g_unk009d1370 == 1) {
-        SetCursor(g_unk009d1170);
-        PCDeviceShowCursor(1);
-        return 0;
-      }
-      SetCursor(0);
-      PCDeviceShowCursor(0);
-      return 0;
-    }
-    goto lost;
   case 0x1c:
     if (wparam != 0) {
+    activate:
       g_unk0094d3a0 = 1;
       if (FUN_0052fee0()) {
         return 0;
@@ -307,7 +294,14 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lp) {
       PCDeviceShowCursor(0);
       return 0;
     }
-    goto lost;
+  case 6:
+    if ((u16)wparam != 0) {
+      goto activate;
+    }
+    goto inactive;
+  inactive:
+    g_unk0094d3a0 = 0;
+    return 0;
   case 0x20:
     if (FUN_0052fee0()) {
       return 0;
@@ -320,15 +314,11 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lp) {
     SetCursor(0);
     PCDeviceShowCursor(0);
     return 0;
-  case 8:
-  lost:
-    g_unk0094d3a0 = 0;
-    return 0;
   case 0x101:
-    PcKeyUp((((i32)lparam >> 1 & 0xff80ffff) | lparam) >> 16 & 0xff);
+    PcKeyUp((i32)(((i32)lparam >> 1 & 0xff80ffff) | lparam) >> 16 & 0xff);
     return 0;
   case 0x100:
-    FUN_0051fbf0((((i32)lparam >> 1 & 0xff80ffff) | lparam) >> 16 & 0xff);
+    PcKeyDown((i32)(((i32)lparam >> 1 & 0xff80ffff) | lparam) >> 16 & 0xff);
     return 0;
   default:
     return DefWindowProcA(hwnd, msg, wparam, lparam);
@@ -342,7 +332,7 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lp) {
     return 1;
   case 0x200:
     g_pcMouseX = (f32)(u16)lparam / (f32)g_unk0094d3c0;
-    g_pcMouseY = (f32)(lparam >> 16) / (f32)g_unk0094d3c4;
+    g_pcMouseY = (f32)(u16)(lparam >> 16) / (f32)g_unk0094d3c4;
     return 0;
   }
 }

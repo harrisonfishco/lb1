@@ -232,24 +232,22 @@ struct Unk532160Buf {
 // STUB: LEGOBATMAN 0x00532160
 static i32 FUN_00532160(u32 *out) {
   Unk532160Buf b;
-  i32 zero = 0;
   b.in[0] = 0x10;
   b.in[1] = 0x400134;
-  b.in[2] = zero;
-  b.in[3] = zero;
+  b.in[2] = 0;
+  b.in[3] = 0;
   b.in[4] = 0x40;
   b.in[5] = 1;
-  memset(b.out, zero, 0x140);
-  void *dc =
-      g_unk_02a17818("DISPLAY", (void *)zero, (void *)zero, (void *)zero);
+  // one dword short of b.out
+  memset(&b.in[0x13], 0, 0x140);
+  void *dc = g_unk_02a17818("DISPLAY", 0, 0, 0);
   i32 r = g_unk_02a17814(dc, 0x7306, 0x50, b.in, 0x140, b.out);
   g_unk_02a1781c(dc);
-  if (r == zero) {
-    u32 v = b.out[1];
-    *out = v;
+  if (r == 0) {
+    *out = b.out[1];
     return 1;
   }
-  return r - r;
+  return 0;
 }
 
 extern "C" __declspec(dllimport) void *__stdcall LoadLibraryA(const char *name);
@@ -331,7 +329,7 @@ static i32 FUN_00532060(u32 *adapter, Unk532060OpenFn open,
 // STUB: LEGOBATMAN 0x00532210
 i32 FUN_00532210(u32 *out) {
   u32 adapter = 0;
-  u32 vidpn;
+  u32 vidpn = 0;
   void *user32 = LoadLibraryA("user32.dll");
   if (user32 == 0) {
     printf("ERROR: Could Not Load user32.dll\n");
@@ -353,7 +351,7 @@ i32 FUN_00532210(u32 *out) {
       (Unk532210EscapeFn)GetProcAddress(gdi32, "D3DKMTEscape");
   Unk532060OpenFn open =
       (Unk532060OpenFn)GetProcAddress(gdi32, "D3DKMTOpenAdapterFromHdc");
-  if (escape == 0 || open == 0) {
+  if (open == 0 || escape == 0) {
     printf("ERROR: \n");
     if (escape == 0) {
       printf("\tCould Not Find D3DKMTEscape in gdi32.dll\n");
@@ -370,15 +368,10 @@ i32 FUN_00532210(u32 *out) {
     return 0;
   }
   Unk532210Buf buf;
-  Unk532210Escape esc;
-  i32 ok = 1;
-  memset(&buf, 0, 0x218);
+  memset(&buf, 0, sizeof(buf));
   buf.w[0x35] = 0x140;
   buf.w[0x36] = 0x140;
-  esc.device = 0;
-  esc.type = 0;
-  esc.context = 0;
-  esc.flags = 0;
+  Unk532210Escape esc = {0};
   buf.w[0] = 0x80;
   buf.w[1] = 0x10000;
   buf.w[2] = 0x3000003;
@@ -391,13 +384,14 @@ i32 FUN_00532210(u32 *out) {
   buf.w[0x26] = 1;
   esc.adapter = (void *)adapter;
   esc.data = &buf;
-  esc.size = 0x218;
+  esc.size = sizeof(buf);
+  i32 ok = 1;
   if (escape(&esc) >= 0) {
     *out = buf.w[0x36];
   } else {
     ok = 0;
   }
-  FreeLibrary((void *)adapter);
+  FreeLibrary(user32);
   FreeLibrary(gdi32);
   return ok;
 }

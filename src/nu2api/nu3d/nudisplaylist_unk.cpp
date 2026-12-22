@@ -395,21 +395,20 @@ struct Unk73a5e0Light {
   u32 pad1c;
   nuvec_s dir; // 0x20
   u32 pad2c;
-  f32 f30;     // 0x30
-  f32 f34;     // 0x34
-  f32 f38;     // 0x38
-  f32 f3c;     // 0x3c
-  f32 f40;     // 0x40
-  i32 i44;     // 0x44
-  i32 i48;     // 0x48
-  i32 i4c;     // 0x4c
-  i32 i50;     // 0x50
-  f32 f54;     // 0x54
-  f32 f58;     // 0x58
-  f32 f5c;     // 0x5c
-  numtx_s m60; // 0x60
-  numtx_s me0; // 0xe0
-  numtx_s m120;
+  f32 f30;        // 0x30
+  f32 f34;        // 0x34
+  f32 f38;        // 0x38
+  f32 f3c;        // 0x3c
+  f32 f40;        // 0x40
+  i32 i44;        // 0x44
+  nuvec_s colour; // 0x48
+  f32 f54;        // 0x54
+  f32 f58;        // 0x58
+  f32 f5c;        // 0x5c
+  numtx_s m60;    // 0x60
+  numtx_s ma0;    // 0xa0
+  numtx_s me0;    // 0xe0
+  numtx_s m120;   // 0x120
 };
 
 struct Unk73a5e0Out {
@@ -432,14 +431,12 @@ struct Unk73a5e0Out {
   numtx_s inv; // 0x58
   u8 b98;      // 0x98
   u8 pad99[3];
-  i32 i9c;      // 0x9c
-  i32 ia0;      // 0xa0
-  i32 ia4;      // 0xa4
-  f32 fa8;      // 0xa8
-  f32 fac;      // 0xac
-  f32 fb0;      // 0xb0
-  nuvec_s v_b4; // 0xb4
-  f32 fc0;      // 0xc0
+  nuvec_s colour; // 0x9c
+  f32 fa8;        // 0xa8
+  f32 fac;        // 0xac
+  f32 fb0;        // 0xb0
+  nuvec_s v_b4;   // 0xb4
+  f32 fc0;        // 0xc0
   f32 fc4, fc8, fcc, fd0, fd4, fd8, fdc, fe0;
   numtx_s sm; // 0xe4
   char padx[0x23c - 0x124];
@@ -453,6 +450,18 @@ extern i32 g_unk00adf71c;
 extern char g_unk0094c0a4;
 // GLOBAL: LEGOBATMAN 0x0094c09c
 extern i32 g_shadowMethod;
+
+static inline void NuVecScaleInline(nuvec_s *out, nuvec_s *v, f32 s) {
+  out->x = v->x * s;
+  out->y = v->y * s;
+  out->z = v->z * s;
+}
+
+static inline void NuVecAddInline(nuvec_s *out, nuvec_s *a, nuvec_s *b) {
+  out->x = a->x + b->x;
+  out->y = a->y + b->y;
+  out->z = a->z + b->z;
+}
 
 void FUN_00739020(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
                   i32 *out);
@@ -470,17 +479,17 @@ void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
                   i32 *out) {
   __declspec(align(16)) nuvec_s a;
-  nuvec_s b;
+  __declspec(align(16)) nuvec_s b;
   Unk73a5e0Out *d;
   if (light->b4 == 0) {
     *out = 0;
     return;
   }
-  i32 type = light->type;
-  if (type == 0 && light->b6 == 0) {
-    *out = type;
+  if (light->type == 0 && light->b6 == 0) {
+    *out = 0;
     return;
   }
+  i32 type = light->type;
   if (type == 1) {
     FUN_00739020(light, cursor, arg, arr, out);
     return;
@@ -490,15 +499,11 @@ void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
     return;
   }
   if (type == 2) {
-    f32 r = light->f34 * 0.5;
-    f32 ox = r * light->dir.x;
-    f32 oy = light->dir.y * r;
-    f32 oz = r * light->dir.z;
-    a.x = light->pos.x + ox;
-    a.y = light->pos.y + oy;
-    a.z = light->pos.z + oz;
+    NuVecScaleInline(&b, &light->dir, light->f34 * 0.5);
+    NuVecAddInline(&a, &light->pos, &b);
     b = a;
-    if (NuCameraSphereCulled(&b, 0.5 * light->f34, &numtx_identity) != 0)
+    f32 len = light->f34;
+    if (NuCameraSphereCulled(&b, 0.5 * len, &numtx_identity) != 0)
       return;
   }
   d = (Unk73a5e0Out *)(((u32)*cursor + 0xf) & 0xfffffff0);
@@ -518,21 +523,19 @@ void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
     d->f4c = light->f3c;
     d->i54 = light->i44;
   }
-  d->i9c = light->i48;
-  d->ia0 = light->i4c;
-  d->ia4 = light->i50;
+  d->colour = light->colour;
   d->fa8 = light->f54;
   d->fac = light->f58;
-  d->b98 = 0;
   d->fb0 = light->f5c;
+  d->b98 = 0;
   if (light->type == 2)
     NuMtxInv(&d->inv, &light->me0);
   if (light->b5 != 0) {
     d->v_b4 = d->tpos;
     d->fc0 = 1.0f / (d->f44 - d->f40);
-    d->fc4 = d->i9c;
-    d->fc8 = d->ia0;
-    d->fcc = d->ia4;
+    d->fc4 = d->colour.x;
+    d->fc8 = d->colour.y;
+    d->fcc = d->colour.z;
     d->fd0 = d->f40;
     d->fd4 = d->fb0;
     d->fd8 = d->fa8;

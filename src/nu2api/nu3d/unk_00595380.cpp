@@ -83,14 +83,7 @@ void FUN_00595520(int a, char *p, unsigned char flag) {
   }
 }
 
-struct Unk595670Vtbl {
-  char pad0[0x5c];
-  i32(__stdcall *CreateTexture)(void *dev, i32 w, i32 h, i32 levels, i32 usage,
-                                i32 fmt, i32 pool, void **out, void *shared);
-};
-struct Unk595670Dev {
-  Unk595670Vtbl *vt;
-};
+struct Unk595670Dev;
 struct Unk595670Rel {
   Unk595520Vtbl *vt;
 };
@@ -177,96 +170,89 @@ struct Unk595670Ent {
   Unk595670EntE e[4];
 };
 
+struct Unk595670Obj {
+  Unk595670Surf surf[2];
+  i32 count;
+  i32 w0;
+  i32 h0;
+  i32 w1;
+  i32 h1;
+  i32 pad54;
+  Unk595670Ent ent[2];
+  i32 size[4];
+  Unk595670Rel *tex[4];
+};
+
+static __forceinline i32 Unk_CreateTex(Unk595670Dev *dev, i32 w, i32 h,
+                                       Unk595670Rel **out, i32 *size) {
+  Unk595670Rel *tex = 0;
+  if (((Unk5955b0Com *)dev)
+          ->CreateTexture(w, h, 1, 0x200, 0x32, 0, (void **)&tex, 0) >= 0) {
+    *out = tex;
+    *size = w * h;
+    return 1;
+  }
+  if (tex != 0)
+    tex->vt->release(tex);
+  return 0;
+}
+
 // STUB: LEGOBATMAN 0x00595670
 i32 FUN_00595670(Unk595670Dev *dev, char *obj, u8 flag) {
-  Unk595670Rel *tex;
-  i32 w, h;
-  i32 i;
+  Unk595670Obj *o = (Unk595670Obj *)obj;
   if (flag == 0) {
-    for (i = 0; i < *(i32 *)(obj + 0x40); i++) {
-      Unk595670Surf *sf = &((Unk595670Surf *)obj)[i];
-      Unk595670Ent *ent = &((Unk595670Ent *)(obj + 0x58))[i];
-      sf->slot[0] = 0;
-      sf->slot[2] = 0;
-      sf->slot[1] = 0;
-      sf->slot[3] = 0;
-      if (ent->e[0].present != 0 &&
-          FUN_005955b0(dev, *(i32 *)(obj + 0x44), *(i32 *)(obj + 0x48), 0, 0x32,
-                       2, 1, (Unk5955b0Tex **)&sf->slot[0],
-                       (void **)&ent->e[0].p1, &ent->e[0].p2,
-                       (i32 *)&sf->src[0]) == 0)
+    for (i32 i = 0; i < o->count; i++) {
+      o->surf[i].slot[0] = 0;
+      o->surf[i].slot[2] = 0;
+      o->surf[i].slot[1] = 0;
+      o->surf[i].slot[3] = 0;
+      if (o->ent[i].e[0].present != 0 &&
+          FUN_005955b0(dev, o->w0, o->h0, 0, 0x32, 2, 1,
+                       (Unk5955b0Tex **)&o->surf[i].slot[0],
+                       (void **)&o->ent[i].e[0].p1, &o->ent[i].e[0].p2,
+                       (i32 *)&o->surf[i].src[0]) == 0)
         goto fail;
-      if (ent->e[1].present != 0 &&
-          FUN_005955b0(dev, *(i32 *)(obj + 0x4c), *(i32 *)(obj + 0x50), 0, 0x32,
-                       2, 1, (Unk5955b0Tex **)&sf->slot[1],
-                       (void **)&ent->e[1].p1, &ent->e[1].p2,
-                       (i32 *)&sf->src[1]) == 0)
+      if (o->ent[i].e[1].present != 0 &&
+          FUN_005955b0(dev, o->w1, o->h1, 0, 0x32, 2, 1,
+                       (Unk5955b0Tex **)&o->surf[i].slot[1],
+                       (void **)&o->ent[i].e[1].p1, &o->ent[i].e[1].p2,
+                       (i32 *)&o->surf[i].src[1]) == 0)
         goto fail;
-      if (ent->e[2].present != 0 &&
-          FUN_005955b0(dev, *(i32 *)(obj + 0x4c), *(i32 *)(obj + 0x50), 0, 0x32,
-                       2, 1, (Unk5955b0Tex **)&sf->slot[2],
-                       (void **)&ent->e[2].p1, &ent->e[2].p2,
-                       (i32 *)&sf->src[2]) == 0)
+      if (o->ent[i].e[2].present != 0 &&
+          FUN_005955b0(dev, o->w1, o->h1, 0, 0x32, 2, 1,
+                       (Unk5955b0Tex **)&o->surf[i].slot[2],
+                       (void **)&o->ent[i].e[2].p1, &o->ent[i].e[2].p2,
+                       (i32 *)&o->surf[i].src[2]) == 0)
         goto fail;
-      if (ent->e[3].present != 0 &&
-          FUN_005955b0(dev, *(i32 *)(obj + 0x44), *(i32 *)(obj + 0x48), 0, 0x32,
-                       2, 1, (Unk5955b0Tex **)&sf->slot[3],
-                       (void **)&ent->e[3].p1, &ent->e[3].p2,
-                       (i32 *)&sf->src[3]) == 0)
+      if (o->ent[i].e[3].present != 0 &&
+          FUN_005955b0(dev, o->w0, o->h0, 0, 0x32, 2, 1,
+                       (Unk5955b0Tex **)&o->surf[i].slot[3],
+                       (void **)&o->ent[i].e[3].p1, &o->ent[i].e[3].p2,
+                       (i32 *)&o->surf[i].src[3]) == 0)
         goto fail;
     }
   }
-  *(u32 *)(obj + 0xc8) = 0;
-  *(u32 *)(obj + 0xd0) = 0;
-  *(u32 *)(obj + 0xcc) = 0;
-  *(u32 *)(obj + 0xd4) = 0;
-  if (*(i32 *)(obj + 0x58) != 0) {
-    h = *(i32 *)(obj + 0x48);
-    w = *(i32 *)(obj + 0x44);
-    tex = 0;
-    if (dev->vt->CreateTexture(dev, w, h, 1, 0x200, 0x32, 0, (void **)&tex, 0) <
-        0)
-      goto release;
-    *(Unk595670Rel **)(obj + 0xc8) = tex;
-    *(i32 *)(obj + 0xb8) = w * h;
-  }
-  if (*(i32 *)(obj + 0x64) != 0) {
-    h = *(i32 *)(obj + 0x50);
-    w = *(i32 *)(obj + 0x4c);
-    tex = 0;
-    if (dev->vt->CreateTexture(dev, w, h, 1, 0x200, 0x32, 0, (void **)&tex, 0) <
-        0)
-      goto release;
-    *(Unk595670Rel **)(obj + 0xcc) = tex;
-    *(i32 *)(obj + 0xbc) = w * h;
-  }
-  if (*(i32 *)(obj + 0x70) != 0) {
-    h = *(i32 *)(obj + 0x50);
-    w = *(i32 *)(obj + 0x4c);
-    tex = 0;
-    if (dev->vt->CreateTexture(dev, w, h, 1, 0x200, 0x32, 0, (void **)&tex, 0) <
-        0)
-      goto release;
-    *(Unk595670Rel **)(obj + 0xd0) = tex;
-    *(i32 *)(obj + 0xc0) = w * h;
-  }
-  if (*(i32 *)(obj + 0x7c) != 0) {
-    h = *(i32 *)(obj + 0x48);
-    w = *(i32 *)(obj + 0x44);
-    tex = 0;
-    if (dev->vt->CreateTexture(dev, w, h, 1, 0x200, 0x32, 0, (void **)&tex, 0) <
-        0) {
-    release:
-      if (tex != 0)
-        tex->vt->release(tex);
-    fail:
-      FUN_00595520((i32)dev, obj, flag);
-      return 0;
-    }
-    *(Unk595670Rel **)(obj + 0xd4) = tex;
-    *(i32 *)(obj + 0xc4) = w * h;
-  }
+  Unk595670Rel **t = o->tex;
+  t[0] = 0;
+  t[2] = 0;
+  t[1] = 0;
+  t[3] = 0;
+  if (o->ent[0].e[0].present != 0 &&
+      !Unk_CreateTex(dev, o->w0, o->h0, &o->tex[0], &o->size[0]))
+    goto fail;
+  if (o->ent[0].e[1].present != 0 &&
+      !Unk_CreateTex(dev, o->w1, o->h1, &o->tex[1], &o->size[1]))
+    goto fail;
+  if (o->ent[0].e[2].present != 0 &&
+      !Unk_CreateTex(dev, o->w1, o->h1, &o->tex[2], &o->size[2]))
+    goto fail;
+  if (o->ent[0].e[3].present != 0 &&
+      !Unk_CreateTex(dev, o->w0, o->h0, &o->tex[3], &o->size[3]))
+    goto fail;
   return 1;
+fail:
+  FUN_00595520((i32)dev, (char *)o, flag);
+  return 0;
 }
 
 struct Unk595910Obj;
@@ -427,7 +413,7 @@ struct Unk595ba0Vtx {
 
 // STUB: LEGOBATMAN 0x00595ba0
 void FUN_00595ba0(Unk595ba0Dev *d, char *obj, i32 a, i32 b, f32 x, f32 y,
-                  f32 scale, f32 unused, f32 level) {
+                  f32 sx, f32 sy, f32 level) {
   void **slot = (void **)(obj + *(i32 *)(obj + 0x54) * 0x20);
   i32 i;
   Unk595ba0Vtx vtx[4];
@@ -449,18 +435,16 @@ void FUN_00595ba0(Unk595ba0Dev *d, char *obj, i32 a, i32 b, f32 x, f32 y,
   if (slot[7] != 0) {
     d->SetTexture(3, *(void **)(obj + 0xd4));
     d->SetPixelShader(g_unk00a9472c);
+    goto blend;
+  }
+  d->SetPixelShader(g_unk00a94728);
+  if (level >= g_unk0085f330) {
+    d->SetRenderState(0x1b, 0);
+  } else {
+  blend:
     d->SetRenderState(0x1b, 1);
     d->SetRenderState(0x13, 5);
     d->SetRenderState(0x14, 6);
-  } else {
-    d->SetPixelShader(g_unk00a94728);
-    if (g_unk0085f330 < level) {
-      d->SetRenderState(0x1b, 1);
-      d->SetRenderState(0x13, 5);
-      d->SetRenderState(0x14, 6);
-    } else {
-      d->SetRenderState(0x1b, 0);
-    }
   }
   d->SetDecl(g_unk00a94730);
   vtx[0].x = x;
@@ -469,24 +453,15 @@ void FUN_00595ba0(Unk595ba0Dev *d, char *obj, i32 a, i32 b, f32 x, f32 y,
   vtx[0].w = 1.0f;
   vtx[0].u = 0.0f;
   vtx[0].v = 0.0f;
-  vtx[1].x = (f32)a * scale + x;
-  vtx[1].y = y;
-  vtx[1].z = 0.0f;
-  vtx[1].w = 1.0f;
+  vtx[1] = vtx[0];
+  vtx[2] = vtx[0];
+  vtx[1].x = (f32)a * sx + x;
   vtx[1].u = 1.0f;
-  vtx[1].v = 0.0f;
-  vtx[2].x = x;
-  vtx[2].y = (f32)b * scale + y;
-  vtx[2].z = 0.0f;
-  vtx[2].w = 1.0f;
-  vtx[2].u = 0.0f;
+  vtx[2].y = (f32)b * sy + y;
   vtx[2].v = 1.0f;
-  vtx[3].x = vtx[1].x;
+  vtx[3] = vtx[1];
   vtx[3].y = vtx[2].y;
-  vtx[3].z = 0.0f;
-  vtx[3].w = 1.0f;
-  vtx[3].u = 1.0f;
-  vtx[3].v = 1.0f;
+  vtx[3].v = vtx[2].v;
   d->DrawPrimitiveUP(5, 2, vtx, 0x18);
   d->SetTexture(0, 0);
   d->SetTexture(1, 0);

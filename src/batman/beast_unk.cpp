@@ -266,28 +266,33 @@ struct BeastView {
   u16 a1632;
 };
 
-static __forceinline i32 Beast_HasAnim(i32 *table, i16 anim) {
-  return table[anim] != 0;
+static __inline i32 Beast_HasAnim(i32 *table, i16 anim) {
+  if (table[anim] != 0)
+    return 1;
+  return 0;
 }
 
-// STUB: LEGOBATMAN 0x004cd5e0
+// FUNCTION: LEGOBATMAN 0x004cd5e0
 static void Beast_ChooseAnim(BeastView *obj) {
   i32 *table = *(i32 **)(obj->p50 + 0xc);
   u16 a = obj->a1630;
   u16 b = obj->a1632;
   i32 has_a = Beast_HasAnim(table, a);
   i32 has_b = Beast_HasAnim(table, b);
-  if (has_a) {
-    if (has_b) {
-      u8 *p24 = *(u8 **)(obj->p54 + 0x24);
-      if (*(f32 *)(obj->p112c + 0x28) >
-          (*(f32 *)(p24 + 0xb0) + *(f32 *)(p24 + 0xac)) * 0.5)
-        obj->anim = b;
-      else
-        obj->anim = a;
-    } else
-      obj->anim = a;
-  } else if (has_b)
+  if (has_a && !has_b) {
+    obj->anim = a;
+    return;
+  }
+  if (!has_a) {
+    if (has_b)
+      obj->anim = b;
+    return;
+  }
+  u8 *p24 = *(u8 **)(obj->p54 + 0x24);
+  if (*(f32 *)(obj->p112c + 0x28) <=
+      (*(f32 *)(p24 + 0xb0) + *(f32 *)(p24 + 0xac)) * 0.5)
+    obj->anim = a;
+  else
     obj->anim = b;
 }
 

@@ -104,6 +104,17 @@ extern i32 FRAMES_TO_WAIT;
 // GLOBAL: LEGOBATMAN 0x009684a8
 extern f32 SPINFADETIME;
 
+// GLOBAL: LEGOBATMAN 0x00968498
+extern i32 g_unk00968498; // spin wipe mode
+// GLOBAL: LEGOBATMAN 0x0096849c
+extern i32 g_unk0096849c; // spin wipe copy count
+// GLOBAL: LEGOBATMAN 0x009684a0
+extern f32 g_unk009684a0; // spin wipe delay between copies
+// GLOBAL: LEGOBATMAN 0x009684a4
+extern f32 g_unk009684a4; // spin wipe angle in degrees
+
+void FUN_0071b8c0(i32 *pos, f32 *uv, i32 count, u32 colour, void *material);
+
 // FUNCTION: LEGOBATMAN 0x00670d20
 void SetFramesToWait(u32 frames) { FRAMES_TO_WAIT = frames; }
 
@@ -456,8 +467,49 @@ void StillScreen::DrawFade() {
   }
 }
 
-// STUB: LEGOBATMAN 0x006716d0
-void DrawSpinScreen() {}
+// FUNCTION: LEGOBATMAN 0x006716d0
+void DrawSpinScreen(i32 clear, f32 t) {
+  FDMTL_s *mtl = Unk005a5ab0();
+  NuRndrBeginScene(1);
+  if (clear != 0)
+    NuRndrClear(0x500, 0, 1.0f);
+  Unk0071af80(0, 0, 0x2800, 0xe00, 0x80000000, 0);
+  i32 pos[8];
+  f32 uv[8] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f};
+  t = NuCosApprox((i32)(t * 16384.0 + 32768.0)) + 1.0;
+  i32 x, y, w, h;
+  for (i32 i = g_unk0096849c; i > 0; i--) {
+    f32 f = t - (f32)i * g_unk009684a0;
+    f32 s = 1.0f - f;
+    if (g_unk00968498 == 1) {
+      x = -320 - (i32)(f * -320.0);
+      y = -112 - (i32)(f * -112.0);
+      w = (i32)(s * 640.0);
+      h = (i32)(s * 224.0);
+    } else if (g_unk00968498 == 2) {
+      x = -320;
+      y = -112;
+      w = 640;
+      h = 224;
+    }
+    i32 angle = (i32)(f * g_unk009684a4 * 65536.0 / 360.0);
+    f32 c = NuCosApprox(angle);
+    f32 sn = NuSinApprox(angle);
+    pos[0] = (i32)((f32)x * c - (f32)y * sn + 320.0);
+    pos[1] = (i32)((f32)x * sn + (f32)y * c + 112.0);
+    pos[2] = (i32)((f32)(x + w) * c - (f32)y * sn + 320.0);
+    pos[3] = (i32)((f32)(x + w) * sn + (f32)y * c + 112.0);
+    pos[4] = (i32)((f32)x * c - (f32)(y + h) * sn + 320.0);
+    pos[5] = (i32)((f32)x * sn + (f32)(y + h) * c + 112.0);
+    pos[6] = (i32)((f32)(x + w) * c - (f32)(y + h) * sn + 320.0);
+    pos[7] = (i32)((f32)(x + w) * sn + (f32)(y + h) * c + 112.0);
+    for (i32 k = 0; k < 8; k++)
+      pos[k] <<= 4;
+    mtl->alpha = 1.0f - (f32)i * 0.1f;
+    FUN_0071b8c0(pos, uv, 4, ((0x80u / i) << 24) | 0x808080, mtl);
+  }
+  NuRndrEndScene();
+}
 
 // FUNCTION: LEGOBATMAN 0x00671a10
 void SpinWipe::Init(FADEINFO_s *info) { this->info = info; }
