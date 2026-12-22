@@ -1016,10 +1016,8 @@ void FUN_005e3850(Unk5e3850Obj *o) {
         o->s9d0 = g_unk00961918;
       }
     } else {
-      i32 d = RotDiff(o->angle, GamePad_InputAngle((GameObject_s *)o, o->info));
-      if (d < 0) {
-        d = -d;
-      }
+      i32 d = abs(
+          RotDiff(o->angle, GamePad_InputAngle((GameObject_s *)o, o->info)));
       if (d > 0x4000) {
         o->s9d0 = g_unk00961918;
       } else {

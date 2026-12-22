@@ -1061,77 +1061,8 @@ void FUN_0064b630(char *o, i32 jump) {
     }
     if (!(*(u8 *)(o + 0x1fc) & 0x80) && !(*(u32 *)(o + 0x1414) & 0x20000))
       return;
-    nuvec_s pos;
-    TIGHTROPE *rope = FUN_00649c50(o, g_unk00960894, &pos);
-    if (rope == 0)
+    if (FUN_0064b1f0(o, g_unk00960894, 1) == 0)
       return;
-    if (*(u8 *)(o + 0x1313) & 1)
-      return;
-    *(u8 *)(o + 0x9db) = (u8)g_unk009604ec;
-    *(TIGHTROPE **)(o + 0x9bc) = rope;
-    u32 low = ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) &
-                0x80000) != 0 ||
-               rope->steep)
-                  ? 1
-                  : 0;
-    *(u32 *)(o + 0x9e4) ^= ((low << 11) ^ *(u32 *)(o + 0x9e4)) & 0x800;
-    if (rope->steep) {
-      *(i16 *)(o + 0x9d0) = g_unk00961ad4;
-    } else {
-      i16 walk = g_unk00961a7c;
-      if (walk != -1 && (*(void ***)(*(char **)(o + 0x50) + 0xc))[walk] != 0 &&
-          ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) &
-            0x80000) == 0 ||
-           !(pos.y <=
-             (*(f32 *)(o + 0x194) - *(f32 *)(o + 0x1a0)) * g_unk008513a0 +
-                 *(f32 *)(o + 0x1a0)))) {
-        *(i16 *)(o + 0x9d0) = walk;
-        *(f32 *)(o + 0x98c) =
-            AnimDuration(*(i16 *)(o + 0x15b0), walk, 0.0f, 0.0f, 1);
-      } else {
-        *(i16 *)(o + 0x9d0) = g_unk00961a80;
-      }
-    }
-    if ((i8) * (u8 *)(o + 0x9db) == g_unk009604f0) {
-      i16 alt = g_unk00961b1c;
-      if ((*(void ***)(*(char **)(o + 0x50) + 0xc))[alt] != 0)
-        *(i16 *)(o + 0x9d0) = alt;
-    }
-    *(f32 *)(o + 0x958) = pos.x;
-    *(f32 *)(o + 0x95c) = pos.y;
-    *(f32 *)(o + 0x960) = pos.z;
-    i32 diff = RotDiff(rope->angle, *(u16 *)(o + 0x5a));
-    if (diff < 0)
-      diff = -diff;
-    rope = *(TIGHTROPE **)(o + 0x9bc);
-    if (diff > 0x4000)
-      *(u16 *)(o + 0x5a) = rope->angle + 0x8000;
-    else
-      *(u16 *)(o + 0x5a) = rope->angle;
-    *(f32 *)(o + 0x988) = NuVecXZDist(&pos, (nuvec_s *)rope, 0);
-    rope = *(TIGHTROPE **)(o + 0x9bc);
-    f32 horiz = NuFsqrt(rope->dir.x * rope->dir.x + rope->dir.z * rope->dir.z);
-    i32 slope = NuAtan2D(rope->dir.y, horiz);
-    nuvec_s nrm;
-    NuVecRotateX(&nrm, &g_unk0095fd20, -slope);
-    NuVecRotateY(&nrm, &nrm, rope->angle);
-    FindAnglesZX(&nrm, (u16 *)(o + 0x9c8), (u16 *)(o + 0x9cc));
-    nuvec_s *off = (nuvec_s *)(o + 0x964);
-    if ((*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x13c) &
-         0x10000000) &&
-        !(*(TIGHTROPE **)(o + 0x9bc))->steep) {
-      nrm.x = 0.0f;
-      nrm.y = *(f32 *)(o + 0x194) - *(f32 *)(o + 0x1a0);
-      nrm.z = 0.0f;
-      NuVecRotateZ(off, &nrm, *(u16 *)(o + 0x9cc));
-      NuVecRotateX(off, off, *(u16 *)(o + 0x9c8));
-      NuVecSub(off, &nrm, off);
-    } else {
-      *off = g_unk00ab056c;
-    }
-    rope->users++;
-    if (g_unk00960dac != -1 && (*(u8 *)(o + 0x1fc) & 0x80))
-      Unk_005d52f0(g_unk00960dac);
     *(f32 *)(o + 0x954) = 0.0f;
     *(u8 *)(o + 0x9da) = 0;
     *(f32 *)(o + 0x950) = 0.0f;

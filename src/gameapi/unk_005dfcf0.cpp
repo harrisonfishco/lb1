@@ -22,6 +22,7 @@ void Unk_InlineUser_005dfcf0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct LEDGETYPE_s {
@@ -1171,9 +1172,7 @@ void FUN_005e1490(void *world, u8 *o) {
   if (OB(u32, 0x1310) & 0x400000)
     return;
   if (!(OB(u32, 0x1fc) & 0x80) && OB(i32, 0x141c) == 0) {
-    i32 d = RotDiff((u16)(OB(u16, 0x246) + 0x8000), (u16)angle);
-    if (d < 0)
-      d = -d;
+    i32 d = abs(RotDiff((u16)(OB(u16, 0x246) + 0x8000), (u16)angle));
     if (d > 0x2000)
       return;
   }

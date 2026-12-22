@@ -732,8 +732,11 @@ void FUN_0066d190(char *o, i32 arg2) {
       O66D(i8, 0x9db) = (i8)g_unk00960544;
       O66D(char *, 0x9bc) = tgt;
       *(u8 *)(tgt + 0xb0) |= 4;
-      O66D(u32, 0x9e4) ^=
-          (((g_unk00ad2614 == 0) << 10) ^ O66D(u32, 0x9e4)) & 0x400;
+      struct Bits66d {
+        u32 pad : 10;
+        u32 b10 : 1;
+      };
+      ((Bits66d *)&O66D(u32, 0x9e4))->b10 = g_unk00ad2614 == 0;
       PlayGruntSfx((GameObject_s *)o);
       GameCam_Blend(0, 0.5f, 0.0f, 1);
       if (O66D(u8, 0x1fc) & 0x80) {
