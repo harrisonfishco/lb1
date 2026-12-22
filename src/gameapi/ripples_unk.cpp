@@ -159,7 +159,10 @@ struct RIPPLE_SET {
   RIPPLE_NODE *oldest;    // 0x10
 };
 
-extern RIPPLE_NODE **eraselist;
+// GLOBAL: LEGOBATMAN 0x00ad1bf4
+static RIPPLE_NODE **eraselist = 0;
+// GLOBAL: LEGOBATMAN 0x00ad1bf8
+static i32 RippleEraseCount = 0;
 
 // FUNCTION: LEGOBATMAN 0x00655e90
 static void SetupMainPoolPtrs(RIPPLE_NODE *nodes, i32 count) {
@@ -308,10 +311,18 @@ static void RippleFreeNode(RIPPLE_SET *set, RIPPLE_NODE *node) {
 }
 
 extern f32 FRAMETIME;
-extern RIPPLE_NODE **eraselist;
-extern i32 RippleEraseCount;
 
-// STUB: LEGOBATMAN 0x00656220
+/* Frees an expired node, moving the oldest mark past it first. */
+static void RippleErase(RIPPLE_SET *set, RIPPLE_NODE *node) {
+  if (set != NULL && node != NULL) {
+    if (node == set->oldest) {
+      set->oldest = set->oldest->next;
+    }
+    RippleFreeNode(set, node);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00656220
 void UpdateRippleSet(RIPPLE_SET *set) {
   RIPPLE_NODE *node;
   RIPPLE_NODE *next;
@@ -320,7 +331,6 @@ void UpdateRippleSet(RIPPLE_SET *set) {
     return;
   }
   node = set->newest;
-  i32 count = RippleEraseCount;
   for (i = 0; i < set->active_count; ++i) {
     if (node == NULL) {
       continue;
@@ -332,6 +342,8 @@ void UpdateRippleSet(RIPPLE_SET *set) {
       } else {
         f32 ratio = node->age / node->lifetime;
         u16 flags = node->flags;
+        /* Existing original reader labels: +50 is animated size,
+         * +54 base size, +5c current colour, +60 initial colour. */
         if ((flags & 1) != 0) {
           node->initial_size = node->size + (node->growth - node->size) * ratio;
         }
@@ -359,18 +371,13 @@ void UpdateRippleSet(RIPPLE_SET *set) {
       }
       node->age += FRAMETIME;
     } else {
-      eraselist[count++] = node;
+      eraselist[RippleEraseCount++] = node;
     }
     node = next;
   }
-  for (i = 0; i < count; ++i) {
+  for (i = 0; i < RippleEraseCount; ++i) {
     node = eraselist[i];
-    if (node != NULL) {
-      if (node == set->oldest) {
-        set->oldest = node->next;
-      }
-      RippleFreeNode(set, node);
-    }
+    RippleErase(set, node);
     eraselist[i] = NULL;
   }
   RippleEraseCount = 0;

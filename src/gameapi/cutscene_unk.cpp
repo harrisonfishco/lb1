@@ -1619,21 +1619,21 @@ void CutScene_Cb_0061b750(void *p);
 void CutScene_Cb_0061b290(void *p);
 void CutScene_Cb_0061b9d0(void *p);
 
+// GLOBAL: LEGOBATMAN 0x00ad7578
 extern int g_cutSceneLoadingInstance_ad7578;
-extern int g_streamCutIssued_acb7fc;
+// GLOBAL: LEGOBATMAN 0x00acb7fc
+extern volatile int g_streamCutIssued_acb7fc;
 void bgLoadStreamCutScene_0061b970(void *);
 void bgAckStreamCutScene_0061b960(void *);
 void *bgPostRequest(void *fn, void *param, void *data, int size);
 void NuGCutSceneSysPostBackgroundLoad_006c91b0();
 
-// STUB: LEGOBATMAN 0x0061b990
+// FUNCTION: LEGOBATMAN 0x0061b990
 void CutScenes_BGLoadManager() {
-  if (g_cutSceneLoadingInstance_ad7578 != 0) {
-    if (g_streamCutIssued_acb7fc == 0) {
-      g_streamCutIssued_acb7fc = 1;
-      bgPostRequest((void *)bgLoadStreamCutScene_0061b970,
-                    (void *)bgAckStreamCutScene_0061b960, 0, 0);
-    }
+  if (g_cutSceneLoadingInstance_ad7578 != 0 && g_streamCutIssued_acb7fc == 0) {
+    g_streamCutIssued_acb7fc = 1;
+    bgPostRequest((void *)bgLoadStreamCutScene_0061b970,
+                  (void *)bgAckStreamCutScene_0061b960, 0, 0);
   }
   NuGCutSceneSysPostBackgroundLoad_006c91b0();
 }
