@@ -2116,12 +2116,6 @@ static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
   return slot + 1;
 }
 
-// Keeps NuQFntMapAdd alive (emitted out-of-line) until 0x6e7bf0 is matched.
-i32 Unk_InlineUser_006e7a30(VUCHARIDX *map, i32 slot, u16 c, u16 g) {
-  slot = NuQFntMapAdd(map, slot, c, g);
-  return NuQFntMapAdd(map, slot, g, c);
-}
-
 // The fields of NUMTL the font material set-up writes.
 struct numtl_s {
   u8 pad00[0x40];
@@ -2207,14 +2201,6 @@ static i32 NuQFntAtlasReadPS(VUFNT *font, i32 texture_id, i32 flags, i32 plane,
   return 0;
 }
 
-// Keeps NuQFntAtlasReadPS alive and static until its caller (0x6e7bf0) is in
-// this file.
-void Unk_InlineUser_006e7a60(VUFNT *font, i32 texture_id, i32 flags, i32 plane,
-                             VARIPTR *buffer, VARIPTR end) {
-  NuQFntAtlasReadPS(font, texture_id, flags, plane, buffer, end);
-  NuQFntAtlasReadPS(font, texture_id + 1, flags, plane, buffer, end);
-}
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e7bc0
@@ -2226,6 +2212,263 @@ int NuQFntMapCompare(const void *a, const void *b) {
     return -1;
   }
   return left != right;
+}
+
+int NuStrLenW(const unsigned short *s);
+unsigned char NuToUpper(unsigned char c);
+extern "C" void qsort(void *base, size_t count, size_t size,
+                      int (*compare)(const void *, const void *));
+
+static inline NuTexBmp *NuTexCreateBmp(char *path) {
+  NuTexBmp *bitmap =
+      (NuTexBmp *)NuMemAllocFn(sizeof(NuTexBmp), __FILE__, 0x20f);
+  if (!_NuTexReadBitmapMM2(path, 0, bitmap)) {
+    NuMemFreeFn(bitmap, __FILE__, 0x213);
+    return NULL;
+  }
+  return bitmap;
+}
+
+static inline void NuQFntScanReset(void) {
+  NuQFntScanY = 0;
+  NuQFntScanX = 0;
+}
+
+static inline u16 NuQFntMapLookup(VUCHARIDX *map, i32 count, u16 unicode) {
+  for (u16 i = 0; i < count; i++) {
+    if (map[i].unicode == unicode) {
+      return map[i].index;
+    }
+  }
+  return 0xffff;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// STUB: LEGOBATMAN 0x006e7bf0
+VUFNT *NuQFntCreateFromBmp(char *path, i32 cell_height, i32 baseline,
+                           i32 key_colour, u16 *text, i32 flags, i32 plane,
+                           VARIPTR *buffer, VARIPTR end) {
+  f32 width;
+  f32 y;
+  f32 x;
+  i32 max_count;
+  i32 count;
+  NUTEXBMP *bitmap;
+  VUCHARIDX map[808];
+  VUFNTCHAR glyphs[750];
+  NuTex *texture;
+  VUFNT *font;
+  i32 index;
+  i32 next;
+  i32 c;
+  i32 size;
+  u16 glyph;
+  i32 texture_id;
+  u16 *str;
+
+  font = NULL;
+  NuStrLenW(text);
+  memset(glyphs, 0, sizeof(glyphs));
+  memset(map, 0xff, sizeof(map));
+  bitmap = (NUTEXBMP *)NuTexCreateBmp(path);
+  if (bitmap != NULL) {
+    if (bitmap->type != 5) {
+      if (bitmap->type != 3) {
+        PCGraphicsError();
+      }
+    } else {
+      for (c = 0; c < 256; c++) {
+        if (c == key_colour) {
+          bitmap->palette[c * 4 + 3] = 0;
+        } else {
+          ((u32 *)bitmap->palette)[c] |= 0x7f000000;
+        }
+      }
+    }
+
+    NuQFntScanReset();
+    max_count = 0;
+    index = 1;
+    for (str = text; *str != 0; str++) {
+      // Skip the slots that characters with their own fixed slot occupy.
+      if (index == ' ') {
+        index = '!';
+      }
+      if (index == '!') {
+        index = '"';
+      }
+      if (index == '%') {
+        index = '&';
+      }
+      if (index == '?') {
+        index = '@';
+      }
+      if (index == '.') {
+        index = '/';
+      }
+      if (index == ',') {
+        index = '-';
+      }
+      if (index == '0') {
+        index = ':';
+      }
+      if (index == 'A') {
+        index = '[';
+      }
+      if (index == 'a') {
+        index = '{';
+      }
+      if (index == '[') {
+        index = '\\';
+      }
+      if (index == ']') {
+        index = '^';
+      }
+      if (*str == ' ') {
+        continue;
+      }
+      if ((*str >= 'a' && *str <= 'z') || (*str >= 'A' && *str <= 'Z') ||
+          (*str >= '0' && *str <= '9') || *str == '!' || *str == '?' ||
+          *str == '.' || *str == ',' || *str == '%' || *str == '[' ||
+          *str == ']') {
+        if (bitmap->type == 5) {
+          NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
+        } else {
+          NuQFntNextGlyph32(bitmap, cell_height, &x, &y, &width);
+        }
+        glyphs[*str].x = x;
+        glyphs[*str].y = y;
+        glyphs[*str].width = width;
+        next = NuQFntMapAdd(map, *str, *str, *str);
+      } else {
+        if (bitmap->type == 5) {
+          NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
+        } else {
+          NuQFntNextGlyph32(bitmap, cell_height, &x, &y, &width);
+        }
+        glyphs[index].x = x;
+        glyphs[index].y = y;
+        glyphs[index].width = width;
+        index = NuQFntMapAdd(map, index, *str, (u16)index);
+        next = index + 1;
+      }
+      if (max_count <= next) {
+        max_count = next;
+      }
+    }
+
+    glyphs[' '].x = 0.0f;
+    glyphs[' '].y = 0.0f;
+    glyphs[' '].width = (f32)(cell_height >> 2);
+    count = max_count;
+    map[' '].unicode = ' ';
+    map[' '].index = ' ';
+
+    // Lower case letters without a cell borrow the upper case glyph.
+    for (c = 'a'; c <= 'z'; c++) {
+      if (map[c].unicode == 0xffff) {
+        glyph = NuQFntMapLookup(map, count, NuToUpper((u8)c));
+        if (glyph != 0xffff) {
+          NuQFntMapAdd(map, c, (u16)c, glyph);
+          if (max_count <= c) {
+            max_count = c;
+          }
+        }
+      }
+    }
+    // Accented lower case letters fall back to their upper case forms.
+    for (c = 0xe0; c <= 0xff; c++) {
+      if (NuQFntMapLookup(map, index, (u16)c) == 0xffff) {
+        glyph = NuQFntMapLookup(map, count, NuToUpper((u8)c));
+        if (glyph != 0xffff) {
+          index = NuQFntMapAdd(map, index, (u16)c, glyph);
+        }
+      }
+    }
+    // Curly quotes reuse the apostrophe.
+    if (NuQFntMapLookup(map, index, 0x91) == 0xffff) {
+      glyph = NuQFntMapLookup(map, count, '\'');
+      if (glyph != 0xffff) {
+        index = NuQFntMapAdd(map, index, 0x91, glyph);
+      }
+    }
+    if (NuQFntMapLookup(map, index, 0x92) == 0xffff) {
+      glyph = NuQFntMapLookup(map, count, '\'');
+      if (glyph != 0xffff) {
+        index = NuQFntMapAdd(map, index, 0x92, glyph);
+      }
+    }
+    if (index <= 'z') {
+      index = '{';
+    }
+    qsort(map, index, sizeof(VUCHARIDX), NuQFntMapCompare);
+
+    texture = (NuTex *)buffer->void_ptr;
+    buffer->addr += 0x80;
+    memset(texture, 0, 0x80);
+    texture->width = bitmap->width;
+    texture->height = bitmap->height;
+    PCDeviceCreateTexture(bitmap->width, bitmap->height, bitmap->mips, 0, 0x15,
+                          1, (void **)&texture->d3dtex);
+    texture_id = Unk_AddNativeTex(texture);
+    if (texture_id == 0) {
+      PCGraphicsError();
+    }
+    D3DLOCKED_RECT locked;
+    IDirect3DTexture9 *resource = NuTextureGetDimensions(texture_id)->d3dtex;
+    if (resource->LockRect(0, &locked, NULL, 0) >= 0) {
+      u8 *source = bitmap->data;
+      i32 row_size = bitmap->width * 4;
+      u8 *destination = (u8 *)locked.pBits;
+      for (i32 row = 0; row < bitmap->height; row++) {
+        memcpy(destination, source, row_size);
+        destination += locked.Pitch;
+        source += row_size;
+      }
+      resource = NuTextureGetDimensions(texture_id)->d3dtex;
+      resource->UnlockRect(0);
+    }
+    NuMemFreeFn(bitmap->data,
+                "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
+                "nuqfnt_PC.cpp",
+                0x264);
+    NuMemFreeFn(bitmap,
+                "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
+                "nuqfnt_PC.cpp",
+                0x265);
+    NuTexGetWidth(texture_id);
+    NuTexGetHeight(texture_id);
+
+    font = (VUFNT *)((buffer->addr + 15) & ~15U);
+    buffer->addr = ((buffer->addr + 15) & ~15U) + sizeof(VUFNT);
+    memset(font, 0, sizeof(VUFNT));
+    font->glyph_count = count;
+    font->height = (f32)cell_height;
+    font->unicode_count = index;
+    font->legacy_font = NULL;
+    font->baseline = (f32)baseline;
+    font->ic_gap = 0.0f;
+    font->space_width = glyphs[' '].width;
+
+    buffer->addr = (buffer->addr + 15) & ~15U;
+    font->glyphs = (VUFNTCHAR *)buffer->void_ptr;
+    buffer->addr += font->glyph_count * sizeof(VUFNTCHAR);
+    memcpy(font->glyphs, glyphs, font->glyph_count * sizeof(VUFNTCHAR));
+    for (size = font->glyph_count * sizeof(VUFNTCHAR); size & 15; size += 4) {
+      *(u32 *)buffer->void_ptr = 0;
+      buffer->addr += 4;
+    }
+
+    buffer->addr = (buffer->addr + 15) & ~15U;
+    font->unicode_map = (VUCHARIDX *)buffer->void_ptr;
+    buffer->addr += font->unicode_count * sizeof(VUCHARIDX);
+    memcpy(font->unicode_map, map, font->unicode_count * sizeof(VUCHARIDX));
+    buffer->addr = (buffer->addr + 15) & ~15U;
+    font->size = buffer->addr - (u32)font;
+    NuQFntAtlasReadPS(font, texture_id, flags, plane, buffer, end);
+  }
+  return font;
 }
 
 struct PcEffectTextureInfo {

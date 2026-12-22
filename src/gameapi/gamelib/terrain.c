@@ -73,7 +73,8 @@ enum {
   TERRAIN_SURFACE_CLASS_WALL_OVERRIDE = 4,
   TERRAIN_IMPACT_RESULT_WALL = 1,
   TERRAIN_IMPACT_RESULT_GROUND = 2,
-  TERRAIN_IMPACT_RESULT_STATIC_WALL = 16
+  TERRAIN_IMPACT_RESULT_STATIC_WALL = 16,
+  TERRAIN_CHUNK_GROUP_SECONDARY = 1
 };
 
 typedef struct TERRAIN_SPHERE {
@@ -81,9 +82,16 @@ typedef struct TERRAIN_SPHERE {
   f32 radius;
 } TERRAIN_SPHERE;
 
+typedef struct TERRAIN_IMPACT_RECORD {
+  NUVEC position;
+  NUVEC normal;    // 0x0c
+  u8 material[2];  // 0x18
+  u8 flags;        // 0x1a
+  u8 normal_flags; // 0x1b
+} TERRAIN_IMPACT_RECORD;
+
 typedef struct TerrainQuery_s {
-  u8 flags;
-  u8 pad_0x001[3];
+  u32 flags;
   NUVEC start_position;           // 0x04
   NUVEC start_movement;           // 0x10
   NUVEC position;                 // 0x1c
@@ -336,6 +344,8 @@ TERRSET *CurTerr;
 static TerrainQuery_s *TerI;
 // GLOBAL: LEGOBATMAN 0x009e89c4
 i32 terrhitflags;
+// GLOBAL: LEGOBATMAN 0x009eae94
+NUVEC TerrWallNorm;
 // GLOBAL: LEGOBATMAN 0x009eaea8
 static TERRPICKUPSET *PickupTerr;
 // GLOBAL: LEGOBATMAN 0x00a0f9c8
@@ -387,7 +397,7 @@ static void *g_unk_00a0f84c[8]; // edpp page argument
 // GLOBAL: LEGOBATMAN 0x0095df4c
 i32 g_unk_0095df4c;
 // GLOBAL: LEGOBATMAN 0x00a29578
-static void *TerImpactData;
+static TERRAIN_IMPACT_RECORD *TerImpactData;
 // GLOBAL: LEGOBATMAN 0x00a0fa40
 static i32 *TerImpactDataCount;
 // GLOBAL: LEGOBATMAN 0x00a0fa3c
@@ -4656,10 +4666,8 @@ void PlatformConnect(char *track_id, NUVEC *position_delta,
 // FUNCTION: LEGOBATMAN 0x00570050
 void TerrainWallAng(f32 value) { wallover = value; }
 
-// parked (no annotation): 0x00570060
-// does not compile yet: TerrainQuery_s view lacks fields; platform flag/track
-// enums
-#if 0
+// from saga-pc gameapi/gameliball.cpp
+// STUB: LEGOBATMAN 0x00570060
 void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
   f32 walkable_normal_y = 0.0f;
   TERRAIN_TRACK_SLOT *track;
@@ -4694,8 +4702,7 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
     }
 
     if (query->terrain_group_index >= 0 &&
-        (surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) ==
-            TERRAIN_SURFACE_CLASS_WALL_OVERRIDE) {
+        ((surface->normal_flags >> 2) & 0x1f) == 1) {
       query->position.x += query->movement_normal.x * (f64)0.0015f;
       query->position.z += query->movement_normal.z * (f64)0.0015f;
       walkable_normal_y = 1.1f;
@@ -4719,29 +4726,22 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
   case TERRAIN_HIT_TYPE_VERTEX:
   case TERRAIN_HIT_TYPE_SPHERE:
     if (!(query->terrain_group_index >= 0 &&
-          (query->surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) ==
-              TERRAIN_SURFACE_CLASS_WALL_OVERRIDE)) {
+          ((query->surface->normal_flags >> 2) & 0x1f) == 1)) {
       walkable_normal_y = 0.707f;
     }
     // Fall through to the shared first-normal response.
-  case TERRAIN_HIT_TYPE_FACE: {
-    f64 travelled_x;
-    f64 travelled_y;
-    f64 travelled_z;
+  case TERRAIN_HIT_TYPE_FACE:
     query->hit_time -= query->separation_epsilon;
     if (query->hit_time < 0.0f) {
       query->hit_time = 0.0f;
     }
 
-    travelled_x = query->movement.x * query->hit_time;
-    query->position.x += travelled_x;
-    travelled_y = query->movement.y * query->hit_time;
-    query->position.y += travelled_y;
-    travelled_z = query->movement.z * query->hit_time;
-    query->position.z += travelled_z;
-    query->movement.x -= travelled_x;
-    query->movement.y -= travelled_y;
-    query->movement.z -= travelled_z;
+    query->position.x += query->movement.x * query->hit_time;
+    query->position.y += query->movement.y * query->hit_time;
+    query->position.z += query->movement.z * query->hit_time;
+    query->movement.x -= query->movement.x * query->hit_time;
+    query->movement.y -= query->movement.y * query->hit_time;
+    query->movement.z -= query->movement.z * query->hit_time;
 
     if (query->impact_normal.y < walkable_normal_y) {
       hit_flags[0] = 0;
@@ -4767,9 +4767,9 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
         track = AllocTerrId();
         CurTrackInfo = track;
         track->id = query->hit_flags;
-        track->flags = TERRAIN_TRACK_FLAG_NONE;
+        track->flags = 0;
         track->platform_index = 0;
-        track->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
+        track->platform_contact_state = 0;
       }
       track->wall_contact_state = TERRAIN_TRACK_CONTACT_ACTIVE;
       track->impact_normal = query->impact_normal;
@@ -4786,15 +4786,13 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
       if ((query->terrain_group_index != -1 &&
            CurTerr->groups[query->terrain_group_index].chunk_type ==
                TERRAIN_CHUNK_GROUP_SECONDARY)) {
-        TERRAIN_PLATFORM_FLAG_COLLIDE D;
         CurTerr
             ->platforms[CurTerr->groups[query->terrain_group_index].scene_index]
-            .flags |=
+            .hit = 1;
       }
     }
     query->flags &= ~TERRAIN_QUERY_FLAG_PREVIOUS_NORMAL;
     break;
-  }
   case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_CYLINDER:
   case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_VERTEX:
   case TERRAIN_HIT_TYPE_SECOND_NORMAL | TERRAIN_HIT_TYPE_SPHERE:
@@ -4808,11 +4806,12 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
               response_normal.z * query->previous_movement_normal.z <
           0.0) {
         NUVEC corrected_normal;
+        f32 correction_alignment;
         FullDeflect(&response_normal, &query->previous_movement_normal,
                     &corrected_normal);
-        f32 correction_alignment = corrected_normal.x * response_normal.x +
-                                   corrected_normal.y * response_normal.y +
-                                   corrected_normal.z * response_normal.z;
+        correction_alignment = corrected_normal.x * response_normal.x +
+                               corrected_normal.y * response_normal.y +
+                               corrected_normal.z * response_normal.z;
         if (correction_alignment > 0.25f) {
           response_normal.x = corrected_normal.x / correction_alignment;
           response_normal.y = corrected_normal.y / correction_alignment;
@@ -4841,9 +4840,9 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
         track = AllocTerrId();
         CurTrackInfo = track;
         track->id = query->hit_flags;
-        track->flags = TERRAIN_TRACK_FLAG_NONE;
+        track->flags = 0;
         track->platform_index = 0;
-        track->platform_contact_state = TERRAIN_TRACK_CONTACT_NONE;
+        track->platform_contact_state = 0;
       }
       track->wall_contact_state = TERRAIN_TRACK_CONTACT_ACTIVE;
       track->impact_normal = query->impact_normal;
@@ -4877,32 +4876,32 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
 
   if (TerImpactData != NULL && *TerImpactDataCount < TerImpactDataMax &&
       query->hit_type != TERRAIN_HIT_TYPE_NONE) {
-    TERRAIN_IMPACT_RECORD *records = ((TERRAIN_IMPACT_RECORD *)(TerImpactData));
-    i32 *count = TerImpactDataCount;
-    records[*count].position.x =
+    TerImpactData[*TerImpactDataCount].position.x =
         query->position.x - query->movement_normal.x * query->collision_radius;
-    records[*count].position.y =
+    TerImpactData[*TerImpactDataCount].position.y =
         (query->position.y -
          query->movement_normal.y * query->collision_radius) *
         query->object_scale;
-    records[*count].position.z =
+    TerImpactData[*TerImpactDataCount].position.z =
         query->position.z - query->movement_normal.z * query->collision_radius;
-    records[*count].normal = query->movement_normal;
+    TerImpactData[*TerImpactDataCount].normal = query->movement_normal;
     if (query->surface != NULL) {
-      records[*count].material[0] = query->surface->material[0];
-      records[*count].material[1] = query->surface->material[1];
-      records[*count].flags = query->surface->flags;
-      records[*count].normal_flags = query->surface->normal_flags;
+      TerImpactData[*TerImpactDataCount].material[0] =
+          query->surface->material[0];
+      TerImpactData[*TerImpactDataCount].material[1] =
+          query->surface->material[1];
+      TerImpactData[*TerImpactDataCount].flags = query->surface->flags;
+      TerImpactData[*TerImpactDataCount].normal_flags =
+          query->surface->normal_flags;
     } else if (TerrWallInfo != 0) {
-      records[*count].material[0] = TerrWallTab[0];
-      records[*count].material[1] = TerrWallTab[1];
-      records[*count].flags = 0;
-      records[*count].normal_flags = 0;
+      TerImpactData[*TerImpactDataCount].material[0] = TerrWallTab[0];
+      TerImpactData[*TerImpactDataCount].material[1] = TerrWallTab[1];
+      TerImpactData[*TerImpactDataCount].flags = 0;
+      TerImpactData[*TerImpactDataCount].normal_flags = 0;
     }
-    ++*count;
+    ++*TerImpactDataCount;
   }
 }
-#endif
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x005708d0

@@ -868,7 +868,8 @@ i32 Cls00672ed0::Fn(i32 x) {
 }
 
 #include <stdlib.h>
-extern f32 g_unk009686c0;
+// GLOBAL: LEGOBATMAN 0x009686c0
+static f32 g_unk009686c0 = 1.0f;
 extern f32 g_unk00ad2a20[];
 extern f32 g_unk0086ede8[];
 struct Vec00674140 {
@@ -1454,7 +1455,7 @@ void Cls00674010::Fn(i32 i) {
   GameAudio_PlaySfx(0x43, (nuvec_s *)&g_unk00acae30[i], 0, 0);
 }
 
-// STUB: LEGOBATMAN 0x00674140
+// FUNCTION: LEGOBATMAN 0x00674140
 void Cls00674140::Fn(i32 i, i32 d) {
   if (Customiser_GetSlotState_00610300(i) == 0) {
     f74[i] = 0.0f;

@@ -1352,6 +1352,380 @@ i32 FUN_004e8d90(i32 kind, i32 idx) {
   return r;
 }
 
+// GLOBAL: LEGOBATMAN 0x009ccbd8
+extern i32 g_unk009ccbd8;
+// GLOBAL: LEGOBATMAN 0x009ccbd0
+extern f32 g_unk009ccbd0;
+// GLOBAL: LEGOBATMAN 0x009ccbe8
+extern f32 g_unk009ccbe8;
+// GLOBAL: LEGOBATMAN 0x009ccbec
+extern f32 g_unk009ccbec;
+// GLOBAL: LEGOBATMAN 0x009ccbf0
+extern f32 g_unk009ccbf0;
+// GLOBAL: LEGOBATMAN 0x009ccbf8
+extern f32 g_unk009ccbf8;
+// GLOBAL: LEGOBATMAN 0x009ccbfc
+extern f32 g_unk009ccbfc;
+// GLOBAL: LEGOBATMAN 0x009ccc00
+extern f32 g_unk009ccc00;
+// GLOBAL: LEGOBATMAN 0x00850fa4
+extern f32 g_unk00850fa4;
+
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+
+// Shifts the sub-shelf one item right and slides the items across
+// (MoveSubItemsRight in saga).
+// FUNCTION: LEGOBATMAN 0x004e94e0
+static i32 FUN_004e94e0(char *shop, char *pos, char *grid, i32 count) {
+  i32 *ids = (i32 *)grid;
+  V3 *positions = (V3 *)pos;
+  f32 t;
+  f32 phase;
+  f32 reverse_phase;
+  if (*(f32 *)(shop + 0x1328) <= 0.0f) {
+    for (i32 i = 0; i < 6; ++i) {
+      ids[i] = ids[i + 1];
+    }
+    ++ids[6];
+    if (ids[6] >= count) {
+      ids[6] = 0;
+    }
+    positions[0] = ((V3 *)(shop + 0x1008))[0];
+    positions[1] = ((V3 *)(shop + 0x1008))[1];
+    positions[2] = ((V3 *)(shop + 0x1008))[2];
+    positions[3] = ((V3 *)(shop + 0x1008))[3];
+    positions[4] = ((V3 *)(shop + 0x1008))[4];
+    positions[5] = ((V3 *)(shop + 0x1008))[5];
+    positions[6] = ((V3 *)(shop + 0x1008))[6];
+    *(f32 *)(shop + 0x1328) = 0.0f;
+    g_unk009ccc04 = g_unk009ccc14;
+    g_unk009ccbd8 = 0;
+    g_unk009ccd0c = g_unk009cccfc;
+    g_unk009ccbd0 = g_unk009ccc14;
+    *(f32 *)(shop + 0x1070) = *(f32 *)(shop + 0x106c);
+    *(f32 *)(shop + 0x1074) = *(f32 *)(shop + 0x1068);
+    *(f32 *)(shop + 0x1078) = *(f32 *)(shop + 0x106c);
+    g_unk009ccbe8 = 0.0f;
+    g_unk009ccbec = g_unk008510bc;
+    g_unk009ccbf0 = g_unk00850fa4;
+    g_unk009ccbf8 = g_unk00850fa4;
+    g_unk009ccbfc = g_unk008510bc;
+    g_unk009ccc00 = 0.0f;
+    return 1;
+  }
+  t = 1.0f - *(f32 *)(shop + 0x1328) / *(f32 *)(shop + 0x132c);
+  phase = t;
+  reverse_phase = 1.0f - t;
+  t = 1.0f - (NuSinApprox(0x4000 - (i32)((f64)t * -32768.0)) + 1.0f) * 0.5f;
+  V3 *shelf = (V3 *)(shop + 0x1008);
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[1].x = shelf[1].x + (shelf[0].x - shelf[1].x) * t;
+  positions[1].y = shelf[1].y + (shelf[0].y - shelf[1].y) * t;
+  positions[1].z = shelf[1].z + (shelf[0].z - shelf[1].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[2].x = shelf[2].x + (shelf[1].x - shelf[2].x) * t;
+  positions[2].y = shelf[2].y + (shelf[1].y - shelf[2].y) * t;
+  positions[2].z = shelf[2].z + (shelf[1].z - shelf[2].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[3].x = shelf[3].x + (shelf[2].x - shelf[3].x) * t;
+  positions[3].y = shelf[3].y + (shelf[2].y - shelf[3].y) * t;
+  positions[3].z = shelf[3].z + (shelf[2].z - shelf[3].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[4].x = shelf[4].x + (shelf[3].x - shelf[4].x) * t;
+  positions[4].y = shelf[4].y + (shelf[3].y - shelf[4].y) * t;
+  positions[4].z = shelf[4].z + (shelf[3].z - shelf[4].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[5].x = shelf[5].x + (shelf[4].x - shelf[5].x) * t;
+  positions[5].y = shelf[5].y + (shelf[4].y - shelf[5].y) * t;
+  positions[5].z = shelf[5].z + (shelf[4].z - shelf[5].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[6].x = shelf[6].x + (shelf[5].x - shelf[6].x) * t;
+  positions[6].y = shelf[6].y + (shelf[5].y - shelf[6].y) * t;
+  positions[6].z = shelf[6].z + (shelf[5].z - shelf[6].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  g_unk009ccd0c = g_unk009cccfc + (g_unk009ccc14 - g_unk009cccfc) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  g_unk009ccbd0 = g_unk009ccc14 + (g_unk009cccfc - g_unk009ccc14) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  *(f32 *)(shop + 0x1074) =
+      *(f32 *)(shop + 0x1068) +
+      (*(f32 *)(shop + 0x106c) - *(f32 *)(shop + 0x1068)) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  *(f32 *)(shop + 0x1078) =
+      *(f32 *)(shop + 0x106c) +
+      (*(f32 *)(shop + 0x1068) - *(f32 *)(shop + 0x106c)) * t;
+  g_unk009ccbe8 = reverse_phase;
+  g_unk009ccc00 = phase;
+  return 0;
+}
+
+// Shifts the sub-shelf one item left and slides the items across
+// (MoveSubItemsLeft in saga).
+// FUNCTION: LEGOBATMAN 0x004e9d70
+static i32 FUN_004e9d70(char *shop, char *pos, char *grid, i32 count) {
+  i32 *ids = (i32 *)grid;
+  V3 *positions = (V3 *)pos;
+  f32 t;
+  f32 phase;
+  f32 reverse_phase;
+  if (*(f32 *)(shop + 0x1328) <= 0.0f) {
+    for (i32 i = 6; i > 0; --i) {
+      ids[i] = ids[i - 1];
+    }
+    --ids[0];
+    if (ids[0] < 0) {
+      ids[0] = count - 1;
+    }
+    positions[0] = ((V3 *)(shop + 0x1008))[0];
+    positions[1] = ((V3 *)(shop + 0x1008))[1];
+    positions[2] = ((V3 *)(shop + 0x1008))[2];
+    positions[3] = ((V3 *)(shop + 0x1008))[3];
+    positions[4] = ((V3 *)(shop + 0x1008))[4];
+    positions[5] = ((V3 *)(shop + 0x1008))[5];
+    positions[6] = ((V3 *)(shop + 0x1008))[6];
+    *(f32 *)(shop + 0x1328) = 0.0f;
+    g_unk009ccc04 = g_unk009ccc14;
+    g_unk009ccbd8 = 0;
+    g_unk009ccd0c = g_unk009cccfc;
+    g_unk009ccbd0 = g_unk009ccc14;
+    *(f32 *)(shop + 0x1070) = *(f32 *)(shop + 0x106c);
+    *(f32 *)(shop + 0x1074) = *(f32 *)(shop + 0x1068);
+    *(f32 *)(shop + 0x1078) = *(f32 *)(shop + 0x106c);
+    g_unk009ccbe8 = 0.0f;
+    g_unk009ccbec = g_unk008510bc;
+    g_unk009ccbf0 = g_unk00850fa4;
+    g_unk009ccbf8 = g_unk00850fa4;
+    g_unk009ccbfc = g_unk008510bc;
+    g_unk009ccc00 = 0.0f;
+    return 1;
+  }
+  t = 1.0f - *(f32 *)(shop + 0x1328) / *(f32 *)(shop + 0x132c);
+  phase = t;
+  reverse_phase = 1.0f - t;
+  t = 1.0f - (NuSinApprox(0x4000 - (i32)((f64)t * -32768.0)) + 1.0f) * 0.5f;
+  V3 *shelf = (V3 *)(shop + 0x1008);
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[5].x = shelf[5].x + (shelf[6].x - shelf[5].x) * t;
+  positions[5].y = shelf[5].y + (shelf[6].y - shelf[5].y) * t;
+  positions[5].z = shelf[5].z + (shelf[6].z - shelf[5].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[4].x = shelf[4].x + (shelf[5].x - shelf[4].x) * t;
+  positions[4].y = shelf[4].y + (shelf[5].y - shelf[4].y) * t;
+  positions[4].z = shelf[4].z + (shelf[5].z - shelf[4].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[3].x = shelf[3].x + (shelf[4].x - shelf[3].x) * t;
+  positions[3].y = shelf[3].y + (shelf[4].y - shelf[3].y) * t;
+  positions[3].z = shelf[3].z + (shelf[4].z - shelf[3].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[2].x = shelf[2].x + (shelf[3].x - shelf[2].x) * t;
+  positions[2].y = shelf[2].y + (shelf[3].y - shelf[2].y) * t;
+  positions[2].z = shelf[2].z + (shelf[3].z - shelf[2].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[1].x = shelf[1].x + (shelf[2].x - shelf[1].x) * t;
+  positions[1].y = shelf[1].y + (shelf[2].y - shelf[1].y) * t;
+  positions[1].z = shelf[1].z + (shelf[2].z - shelf[1].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[0].x = shelf[0].x + (shelf[1].x - shelf[0].x) * t;
+  positions[0].y = shelf[0].y + (shelf[1].y - shelf[0].y) * t;
+  positions[0].z = shelf[0].z + (shelf[1].z - shelf[0].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  g_unk009ccc04 = g_unk009ccc14 + (g_unk009cccfc - g_unk009ccc14) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  g_unk009ccd0c = g_unk009cccfc + (g_unk009ccc14 - g_unk009cccfc) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  *(f32 *)(shop + 0x1070) =
+      *(f32 *)(shop + 0x106c) +
+      (*(f32 *)(shop + 0x1068) - *(f32 *)(shop + 0x106c)) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  *(f32 *)(shop + 0x1074) =
+      *(f32 *)(shop + 0x1068) +
+      (*(f32 *)(shop + 0x106c) - *(f32 *)(shop + 0x1068)) * t;
+  g_unk009ccbe8 = phase;
+  g_unk009ccc00 = reverse_phase;
+  return 0;
+}
+
+// Shifts the grid down one row and slides the items across.
+// FUNCTION: LEGOBATMAN 0x004ea600
+static i32 FUN_004ea600(char *shop, char *pos, char *grid, i32 count) {
+  i32 *ids = (i32 *)grid;
+  V3 *positions = (V3 *)pos;
+  f32 t;
+  f32 reverse_phase;
+  f32 phase;
+  if (*(f32 *)(shop + 0x1328) <= 0.0f) {
+    for (i32 i = 0; i < 6; ++i) {
+      ids[i] = ids[i + 1] + 5;
+      if (ids[i] >= count) {
+        ids[i] = ids[i - 1] - 5;
+      }
+    }
+    if (ids[0] != ids[3] - 3) {
+      ids[0] = ids[3] - 3;
+    }
+    if (ids[6] != ids[3] + 3) {
+      ids[6] = ids[3] + 3;
+    }
+    positions[0] = ((V3 *)(shop + 0x1008))[0];
+    positions[1] = ((V3 *)(shop + 0x1008))[1];
+    positions[2] = ((V3 *)(shop + 0x1008))[2];
+    positions[3] = ((V3 *)(shop + 0x1008))[3];
+    positions[4] = ((V3 *)(shop + 0x1008))[4];
+    positions[5] = ((V3 *)(shop + 0x1008))[5];
+    positions[6] = ((V3 *)(shop + 0x1008))[6];
+    *(f32 *)(shop + 0x1328) = 0.0f;
+    g_unk009ccc04 = g_unk009ccc14;
+    g_unk009ccbd8 = 0;
+    g_unk009ccd0c = g_unk009cccfc;
+    g_unk009ccbd0 = g_unk009ccc14;
+    *(f32 *)(shop + 0x1070) = *(f32 *)(shop + 0x106c);
+    *(f32 *)(shop + 0x1074) = *(f32 *)(shop + 0x1068);
+    *(f32 *)(shop + 0x1078) = *(f32 *)(shop + 0x106c);
+    g_unk009ccbe8 = 0.0f;
+    g_unk009ccbec = g_unk008510bc;
+    g_unk009ccbf0 = g_unk00850fa4;
+    g_unk009ccbf8 = g_unk00850fa4;
+    g_unk009ccbfc = g_unk008510bc;
+    g_unk009ccc00 = 0.0f;
+    return 1;
+  }
+  t = 1.0f - *(f32 *)(shop + 0x1328) / *(f32 *)(shop + 0x132c);
+  phase = t;
+  reverse_phase = 1.0f - t;
+  t = 1.0f - (NuSinApprox(0x4000 - (i32)((f64)t * -32768.0)) + 1.0f) * 0.5f;
+  V3 *shelf = (V3 *)(shop + 0x1008);
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[1].x = shelf[1].x + (shelf[0].x - shelf[1].x) * t;
+  positions[1].y = shelf[1].y + (shelf[0].y - shelf[1].y) * t;
+  positions[1].z = shelf[1].z + (shelf[0].z - shelf[1].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[2].x = shelf[2].x + (shelf[1].x - shelf[2].x) * t;
+  positions[2].y = shelf[2].y + (shelf[1].y - shelf[2].y) * t;
+  positions[2].z = shelf[2].z + (shelf[1].z - shelf[2].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[3].x = shelf[3].x + (shelf[2].x - shelf[3].x) * t;
+  positions[3].y = shelf[3].y + (shelf[2].y - shelf[3].y) * t;
+  positions[3].z = shelf[3].z + (shelf[2].z - shelf[3].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[4].x = shelf[4].x + (shelf[3].x - shelf[4].x) * t;
+  positions[4].y = shelf[4].y + (shelf[3].y - shelf[4].y) * t;
+  positions[4].z = shelf[4].z + (shelf[3].z - shelf[4].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[5].x = shelf[5].x + (shelf[4].x - shelf[5].x) * t;
+  positions[5].y = shelf[5].y + (shelf[4].y - shelf[5].y) * t;
+  positions[5].z = shelf[5].z + (shelf[4].z - shelf[5].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[6].x = shelf[6].x + (shelf[5].x - shelf[6].x) * t;
+  positions[6].y = shelf[6].y + (shelf[5].y - shelf[6].y) * t;
+  positions[6].z = shelf[6].z + (shelf[5].z - shelf[6].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  g_unk009ccd0c = g_unk009cccfc + (g_unk009ccc14 - g_unk009cccfc) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  g_unk009ccbd0 = g_unk009ccc14 + (g_unk009cccfc - g_unk009ccc14) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  *(f32 *)(shop + 0x1074) =
+      *(f32 *)(shop + 0x1068) +
+      (*(f32 *)(shop + 0x106c) - *(f32 *)(shop + 0x1068)) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  *(f32 *)(shop + 0x1078) =
+      *(f32 *)(shop + 0x106c) +
+      (*(f32 *)(shop + 0x1068) - *(f32 *)(shop + 0x106c)) * t;
+  g_unk009ccbe8 = reverse_phase;
+  g_unk009ccc00 = phase;
+  return 0;
+}
+
+// Shifts the grid up one row and slides the items across.
+// FUNCTION: LEGOBATMAN 0x004eaf10
+static i32 FUN_004eaf10(char *shop, char *pos, char *grid) {
+  i32 *ids = (i32 *)grid;
+  V3 *positions = (V3 *)pos;
+  f32 t;
+  f32 phase;
+  f32 reverse_phase;
+  if (*(f32 *)(shop + 0x1328) <= 0.0f) {
+    for (i32 i = 6; i > 0; --i) {
+      ids[i] = ids[i - 1] - 5;
+      if (ids[i] < 0) {
+        ids[i] = ids[i + 1] + 5;
+      }
+    }
+    if (ids[0] != ids[3] - 3) {
+      ids[0] = ids[3] - 3;
+    }
+    if (ids[6] != ids[3] + 3) {
+      ids[6] = ids[3] + 3;
+    }
+    positions[0] = ((V3 *)(shop + 0x1008))[0];
+    positions[1] = ((V3 *)(shop + 0x1008))[1];
+    positions[2] = ((V3 *)(shop + 0x1008))[2];
+    positions[3] = ((V3 *)(shop + 0x1008))[3];
+    positions[4] = ((V3 *)(shop + 0x1008))[4];
+    positions[5] = ((V3 *)(shop + 0x1008))[5];
+    positions[6] = ((V3 *)(shop + 0x1008))[6];
+    *(f32 *)(shop + 0x1328) = 0.0f;
+    g_unk009ccc04 = g_unk009ccc14;
+    g_unk009ccbd8 = 0;
+    g_unk009ccd0c = g_unk009cccfc;
+    g_unk009ccbd0 = g_unk009ccc14;
+    *(f32 *)(shop + 0x1070) = *(f32 *)(shop + 0x106c);
+    *(f32 *)(shop + 0x1074) = *(f32 *)(shop + 0x1068);
+    *(f32 *)(shop + 0x1078) = *(f32 *)(shop + 0x106c);
+    g_unk009ccbe8 = 0.0f;
+    g_unk009ccbec = g_unk008510bc;
+    g_unk009ccbf0 = g_unk00850fa4;
+    g_unk009ccbf8 = g_unk00850fa4;
+    g_unk009ccbfc = g_unk008510bc;
+    g_unk009ccc00 = 0.0f;
+    return 1;
+  }
+  t = 1.0f - *(f32 *)(shop + 0x1328) / *(f32 *)(shop + 0x132c);
+  phase = t;
+  reverse_phase = 1.0f - t;
+  t = 1.0f - (NuSinApprox(0x4000 - (i32)((f64)t * -32768.0)) + 1.0f) * 0.5f;
+  V3 *shelf = (V3 *)(shop + 0x1008);
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[5].x = shelf[5].x + (shelf[6].x - shelf[5].x) * t;
+  positions[5].y = shelf[5].y + (shelf[6].y - shelf[5].y) * t;
+  positions[5].z = shelf[5].z + (shelf[6].z - shelf[5].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[4].x = shelf[4].x + (shelf[5].x - shelf[4].x) * t;
+  positions[4].y = shelf[4].y + (shelf[5].y - shelf[4].y) * t;
+  positions[4].z = shelf[4].z + (shelf[5].z - shelf[4].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[3].x = shelf[3].x + (shelf[4].x - shelf[3].x) * t;
+  positions[3].y = shelf[3].y + (shelf[4].y - shelf[3].y) * t;
+  positions[3].z = shelf[3].z + (shelf[4].z - shelf[3].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[2].x = shelf[2].x + (shelf[3].x - shelf[2].x) * t;
+  positions[2].y = shelf[2].y + (shelf[3].y - shelf[2].y) * t;
+  positions[2].z = shelf[2].z + (shelf[3].z - shelf[2].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[1].x = shelf[1].x + (shelf[2].x - shelf[1].x) * t;
+  positions[1].y = shelf[1].y + (shelf[2].y - shelf[1].y) * t;
+  positions[1].z = shelf[1].z + (shelf[2].z - shelf[1].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  positions[0].x = shelf[0].x + (shelf[1].x - shelf[0].x) * t;
+  positions[0].y = shelf[0].y + (shelf[1].y - shelf[0].y) * t;
+  positions[0].z = shelf[0].z + (shelf[1].z - shelf[0].z) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  g_unk009ccc04 = g_unk009ccc14 + (g_unk009cccfc - g_unk009ccc14) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  g_unk009ccd0c = g_unk009cccfc + (g_unk009ccc14 - g_unk009cccfc) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  *(f32 *)(shop + 0x1070) =
+      *(f32 *)(shop + 0x106c) +
+      (*(f32 *)(shop + 0x1068) - *(f32 *)(shop + 0x106c)) * t;
+  t = MAX(0.0f, MIN(t, 1.0f));
+  *(f32 *)(shop + 0x1074) =
+      *(f32 *)(shop + 0x1068) +
+      (*(f32 *)(shop + 0x106c) - *(f32 *)(shop + 0x1068)) * t;
+  g_unk009ccbe8 = phase;
+  g_unk009ccc00 = reverse_phase;
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x004eb810
 void FUN_004eb810(char *s) {
   i32 a, b;
@@ -1390,8 +1764,6 @@ void FUN_004eb810(char *s) {
     g_unk009ccbe4 = 0.0f;
 }
 
-// GLOBAL: LEGOBATMAN 0x009ccbd8
-extern i32 g_unk009ccbd8;
 // GLOBAL: LEGOBATMAN 0x009ccbe0
 extern f32 g_unk009ccbe0;
 // GLOBAL: LEGOBATMAN 0x00943cd8
@@ -1404,16 +1776,10 @@ extern f32 g_unk00943ce0;
 extern f32 g_unk00943cf0;
 // GLOBAL: LEGOBATMAN 0x00943cf4
 extern f32 g_unk00943cf4;
-// GLOBAL: LEGOBATMAN 0x009ccbe8
-extern f32 g_unk009ccbe8;
-// GLOBAL: LEGOBATMAN 0x009ccc00
-extern f32 g_unk009ccc00;
 // GLOBAL: LEGOBATMAN 0x009ccc04
 extern f32 g_unk009ccc04;
 // GLOBAL: LEGOBATMAN 0x009ccd0c
 extern f32 g_unk009ccd0c;
-// GLOBAL: LEGOBATMAN 0x009ccbd0
-extern f32 g_unk009ccbd0;
 // GLOBAL: LEGOBATMAN 0x00960af4
 extern char **g_unk00960af4;
 // GLOBAL: LEGOBATMAN 0x00aca894
@@ -2015,9 +2381,6 @@ i32 FUN_004ed1e0(i32 index, i32 *out) {
   return *(u16 *)(*(char **)(p + 0xc7c) + index * 0x74 + 0x60);
 }
 
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-#define MIN(a, b) ((a) < (b) ? (a) : (b))
-
 struct Unk5d51e0Hint;
 struct Unk4e94e0Row {
   u32 w[21];
@@ -2029,58 +2392,6 @@ void GameCam_Blend(GAMECAMERA_s *cam, f32 duration, f32 curve, i32 mode);
 extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);
 extern i32 g_unk009ccce8;
 extern i32 g_unk009ccd30;
-// Stand-ins for 0x4e94e0, 0x4e9d70, 0x4ea600 and 0x4eaf10 (live in another
-// file): give the shop menu callback their register convention (shop in esi).
-static __declspec(noinline) i32 FUN_004e94e0(char *shop, char *pos, char *grid,
-                                             i32 count) {
-  if (0.0f < *(f32 *)(shop + 0x1328))
-    return 0;
-  i32 *ring = (i32 *)grid;
-  for (i32 i = 0; i < 6; i++)
-    ring[i] = ring[i + 1];
-  if (++ring[6] >= count)
-    ring[6] = 0;
-  *(Unk4e94e0Row *)pos = *(Unk4e94e0Row *)(shop + 0x1008);
-  *(f32 *)(shop + 0x1328) = 0.0f;
-  return 1;
-}
-static __declspec(noinline) i32 FUN_004e9d70(char *shop, char *pos, char *grid,
-                                             i32 count) {
-  if (0.0f < *(f32 *)(shop + 0x1328))
-    return 0;
-  i32 *ring = (i32 *)grid;
-  for (i32 i = 6; i > 0; i--)
-    ring[i] = ring[i - 1];
-  if (--ring[0] < 0)
-    ring[0] = count - 1;
-  *(Unk4e94e0Row *)pos = *(Unk4e94e0Row *)(shop + 0x1008);
-  *(f32 *)(shop + 0x1328) = 0.0f;
-  return 1;
-}
-static __declspec(noinline) i32 FUN_004ea600(char *shop, char *pos, char *grid,
-                                             i32 count) {
-  if (0.0f < *(f32 *)(shop + 0x1328))
-    return 0;
-  i32 *ring = (i32 *)grid;
-  for (i32 i = 0; i < 6; i++)
-    ring[i] = ring[i + 1];
-  if ((ring[6] += 6) >= count)
-    ring[6] -= count;
-  *(Unk4e94e0Row *)pos = *(Unk4e94e0Row *)(shop + 0x1008);
-  *(f32 *)(shop + 0x1328) = 0.0f;
-  return 1;
-}
-static __declspec(noinline) i32 FUN_004eaf10(char *shop, char *pos,
-                                             char *grid) {
-  if (0.0f < *(f32 *)(shop + 0x1328))
-    return 0;
-  i32 *ring = (i32 *)grid;
-  for (i32 i = 6; i > 0; i--)
-    ring[i] = ring[i - 1];
-  *(Unk4e94e0Row *)pos = *(Unk4e94e0Row *)(shop + 0x1008);
-  *(f32 *)(shop + 0x1328) = 0.0f;
-  return 1;
-}
 void FUN_004022fc(char *shop);
 void FUN_005d50f0(i16 id, f32 duration, f32 repeat);
 void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3);
@@ -2097,22 +2408,12 @@ extern f32 g_unk00ac6f38;
 extern i32 g_unk00960a28;
 // GLOBAL: LEGOBATMAN 0x00960a2c
 extern i16 g_unk00960a2c[];
-// GLOBAL: LEGOBATMAN 0x009ccbec
-extern f32 g_unk009ccbec;
-// GLOBAL: LEGOBATMAN 0x009ccbf0
-extern f32 g_unk009ccbf0;
-// GLOBAL: LEGOBATMAN 0x009ccbf8
-extern f32 g_unk009ccbf8;
-// GLOBAL: LEGOBATMAN 0x009ccbfc
-extern f32 g_unk009ccbfc;
 // GLOBAL: LEGOBATMAN 0x00851124
 extern f32 g_unk00851124;
 // GLOBAL: LEGOBATMAN 0x00851108
 extern f32 g_unk00851108;
 // GLOBAL: LEGOBATMAN 0x008510bc
 extern f32 g_unk008510bc;
-// GLOBAL: LEGOBATMAN 0x00850fa4
-extern f32 g_unk00850fa4;
 // GLOBAL: LEGOBATMAN 0x0085d0f8
 extern f32 g_unk0085d0f8;
 // GLOBAL: LEGOBATMAN 0x009ccca0
@@ -2717,6 +3018,167 @@ void FUN_004eebe0(void) {
   }
 }
 
+extern i32 g_unk009ccdb0, g_unk009ccdb4, g_unk009ccc2c, g_unk009ccd20;
+
+// STUB: LEGOBATMAN 0x004eef50
+i32 FUN_004eef50(i32 x) {
+  char *s = *(char **)(WORLD + 0x53b0);
+  i32 entry = g_unk009ccce8;
+  i32 picked = entry;
+  i32 selection = -1;
+  i32 cancel = 0;
+  if (s == 0) {
+    return 0;
+  }
+  ShopStickEdges in;
+  ShopStickEdges_Get(&in);
+  if (*(f32 *)(s + 0x1328) >= 0.0f) {
+    *(f32 *)(s + 0x1328) -= FRAMETIME;
+    g_unk009ccbe4 = 0.0f;
+  }
+  if (*(i32 *)(s + 0x13ec) != 0) {
+    g_unk009ccbe4 = 0.0f;
+  }
+  g_unk009ccdb4 = 0;
+  Hint_CancelCurrent();
+  *(f32 *)(s + 0xfbc) = 0.2f;
+  if (*(f32 *)(s + 0x1328) < 0.0f) {
+    if (in.pressed[0]) {
+      picked = g_unk009ccce8 - 1;
+      if (picked < 0) {
+        picked = 5;
+      }
+    } else if (in.pressed[1]) {
+      picked = g_unk009ccce8 + 1;
+      if (picked >= 6) {
+        picked = 0;
+      }
+    } else if (in.menu_a) {
+      selection = g_unk009ccce8;
+    } else if (in.menu_b) {
+      cancel = 1;
+    }
+  }
+  if (picked != entry) {
+    g_unk009ccdb0 = 0;
+    g_unk009ccd20 = g_unk009ccce8;
+    g_unk009ccce8 = picked;
+    if (picked < 0) {
+      g_unk009ccce8 = 0;
+    } else if (picked > 5) {
+      g_unk009ccce8 = 5;
+    }
+    *(f32 *)(s + 0x132c) = 0.001f;
+    *(f32 *)(s + 0x1328) = 0.001f;
+    *(i32 *)(s + 0x1330) = 0;
+    GameAudio_PlaySfx(0x42, 0, 0, 0);
+    g_unk009ccbe4 = 0.0f;
+    GameCam_Blend(g_unk0095f624, 0.3f, 0.0f, 1);
+  }
+  if (selection != -1) {
+    if (selection != g_unk009ccce8) {
+      g_unk009ccce8 = selection;
+      GameAudio_PlaySfx(0x42, 0, 0, 0);
+      g_unk009ccbe4 = 0.0f;
+    }
+    *(f32 *)(s + 0x132c) = 0.001f;
+    *(f32 *)(s + 0x1328) = 0.001f;
+    *(i32 *)(s + 0x1330) = 0;
+    g_unk009ccd20 = g_unk009ccce8;
+    g_unk009ccce8 = -1;
+    g_unk009ccdb0 = 1;
+    GameAudio_PlaySfx(0x43, 0, 0, 0);
+    GameCam_Blend(g_unk0095f624, 0.6f, 0.0f, 1);
+    g_unk009ccbe4 = 0.0f;
+  }
+  if (cancel != 0) {
+    *(f32 *)(s + 0x132c) = 0.001f;
+    *(i32 *)(s + 0x13ec) = 1;
+    *(f32 *)(s + 0x1328) = 0.001f;
+    *(i32 *)(s + 0x1330) = 0;
+    g_unk009ccd20 = g_unk009ccce8;
+    g_unk009ccce8 = -1;
+    GameAudio_PlaySfx(0x44, 0, 0, 0);
+  }
+  if (*(f32 *)(s + 0x1328) >= 0.0f) {
+    i32 last = g_unk009ccd20;
+    if ((last != g_unk009ccce8 || g_unk009ccc2c != 0) && g_unk009ccdb0 == 0) {
+      f32 phase = *(f32 *)(s + 0x1328) / *(f32 *)(s + 0x132c);
+      f32 factor = 1.0f - phase;
+      factor = (f32)(1.0 -
+                     ((f64)NuSinApprox(0x4000 - (i32)((f64)factor * -32768.0)) +
+                      1.0) *
+                         0.5);
+      f32 forward =
+          (f32)(1.0 - ((f64)NuSinApprox(0x4000 - (i32)((f64)phase * -32768.0)) +
+                       1.0) *
+                          0.5);
+      if (last != -1 && last <= 6) {
+        factor = MAX(0.0f, MIN(factor, 1.0f));
+        *(f32 *)(s + 0x10f4 + last * 4) = (*(f32 *)(s + 0x10c4 + last * 4) -
+                                           *(f32 *)(s + 0x10dc + last * 4)) *
+                                              factor +
+                                          *(f32 *)(s + 0x10dc + last * 4);
+        forward = MAX(0.0f, MIN(forward, 1.0f));
+        *(f32 *)(s + 0x10ac + last * 4) = (*(f32 *)(s + 0x107c + last * 4) -
+                                           *(f32 *)(s + 0x1094 + last * 4)) *
+                                              forward +
+                                          *(f32 *)(s + 0x1094 + last * 4);
+      }
+      if (g_unk009ccce8 != -1 && last != -1) {
+        factor = MAX(0.0f, MIN(factor, 1.0f));
+        *(f32 *)(s + 0x10f4 + g_unk009ccce8 * 4) =
+            (*(f32 *)(s + 0x10dc + g_unk009ccce8 * 4) -
+             *(f32 *)(s + 0x10c4 + g_unk009ccce8 * 4)) *
+                factor +
+            *(f32 *)(s + 0x10c4 + g_unk009ccce8 * 4);
+        forward = MAX(0.0f, MIN(forward, 1.0f));
+        *(f32 *)(s + 0x10ac + g_unk009ccce8 * 4) =
+            (*(f32 *)(s + 0x1094 + g_unk009ccce8 * 4) -
+             *(f32 *)(s + 0x107c + g_unk009ccce8 * 4)) *
+                forward +
+            *(f32 *)(s + 0x107c + g_unk009ccce8 * 4);
+      }
+    }
+  } else {
+    g_unk009ccc2c = 0;
+  }
+  if (g_unk009ccdb0 != 0 && *(f32 *)(s + 0x1328) <= 0.0f) {
+    g_unk009ccbe0 = 0.0f;
+    g_unk009ccce8 = g_unk009ccd20;
+    g_unk009ccdb0 = 0;
+    g_unk009ccc90++;
+    if (*(u8 *)(s + g_unk009ccce8 * 0x74 + 0xa1e) == 3) {
+      g_unk009ccd00[g_unk009ccc90] = g_unk009ccc38;
+      *(f32 *)(s + 0x132c) = 0.001f;
+      *(f32 *)(s + 0x1328) = 0.001f;
+      *(i32 *)(s + 0x13e8) = 1;
+      *(i32 *)(s + 0x1330) = 0;
+      *(i32 *)(s + 0x1320) = 0;
+      g_unk009ccd20 = -1;
+      g_unk009ccc38 = (Unk4ecaa0Fn)0x4ee0a0;
+      g_unk009ccc18[++g_unk009ccca4] = g_unk009ccc88;
+      g_unk009ccc88 = (void (*)())0x4e68c0;
+      g_unk009ccc10 = (i32)FUN_004eebe0;
+    } else {
+      *(f32 *)(s + 0x132c) = 0.001f;
+      *(i32 *)(s + 0x13e8) = 1;
+      *(f32 *)(s + 0x1328) = 0.001f;
+      *(i32 *)(s + 0x1330) = 0;
+      g_unk009ccd00[g_unk009ccc90] = g_unk009ccc38;
+      g_unk009ccc38 = (Unk4ecaa0Fn)0x4ed2d0;
+      g_unk009ccc18[++g_unk009ccca4] = g_unk009ccc88;
+      g_unk009ccc88 = (void (*)())0x4e8f50;
+      g_unk009ccc10 = 0x4ec990;
+    }
+  }
+  if (*(i32 *)(s + 0x13ec) != 0 && *(f32 *)(s + 0x1328) < 0.0f) {
+    g_unk009ccc38 = 0;
+    return 0;
+  }
+  return 2;
+}
+
 // STUB: LEGOBATMAN 0x004ef7a0
 i32 FUN_004ef7a0(i32 a) {
   char *p = *(char **)(WORLD + 0x53b0);
@@ -2804,7 +3266,7 @@ i32 FUN_004ef8e0(i32 x) {
       *(i32 *)(s + 0x13ec) = 0;
       *(f32 *)(s + 0x1328) = 0.001f;
       *(i32 *)(s + 0x1330) = 0;
-      g_unk009ccc38 = (Unk4ecaa0Fn)0x4eef50;
+      g_unk009ccc38 = FUN_004eef50;
       g_unk009ccc2c = 1;
       g_unk009ccce8 = picked;
       g_unk009ccd20 = 0;

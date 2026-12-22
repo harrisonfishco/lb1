@@ -68,7 +68,8 @@ struct Unk5d83f0B {
 extern Unk5d83f0A *g_unk00ac6f68;
 extern Unk5d83f0A *g_unk00ac6f60;
 struct Unk5d7ee0Node;
-extern Unk5d7ee0Node *g_unk00ac6f64;
+// GLOBAL: LEGOBATMAN 0x00ac6f64
+static Unk5d7ee0Node *g_unk00ac6f64 = 0;
 extern Unk5d83f0B *g_unk00ac6f50;
 extern int g_unk00ac6f58;
 extern Unk5d83f0B *g_unk00ac6f5c;
@@ -328,7 +329,7 @@ i32 NuRndrStrip3d(void *vertices, i32 count, void *matrix, void *material);
        : ((f64)(i32)((c) >> 24) * STREAK_MAX(0.0f, t) * g_unk00961054))
 
 // from saga-pc legoapi/streaks.cpp DrawStreaks
-// STUB: LEGOBATMAN 0x005d7fe0
+// FUNCTION: LEGOBATMAN 0x005d7fe0
 void FUN_005d7fe0(void) {
   Unk5d7fe0Vtx vertices[256];
   for (Unk5d7ee0Node *header = g_unk00ac6f64; header; header = header->next) {

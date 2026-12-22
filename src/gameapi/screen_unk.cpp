@@ -487,10 +487,12 @@ struct Unk005a4620Obj {
   char *specials;
 };
 extern i32 FUN_0070f130(void *a, void *buf, i32 b, i32 c, i32 d);
-extern i32 g_unk00a97da4;
-extern i32 g_unk00a97da8;
+// GLOBAL: LEGOBATMAN 0x00a97da4
+static i32 g_unk00a97da4 = 0;
+// GLOBAL: LEGOBATMAN 0x00a97da8
+static i32 g_unk00a97da8 = 0;
 
-// STUB: LEGOBATMAN 0x005a4620
+// FUNCTION: LEGOBATMAN 0x005a4620
 void Unk_LoadSpecials(Unk005a4620Obj *obj, i32 arg) {
   i32 buf[0xc0];
   if (obj->specials == 0) {

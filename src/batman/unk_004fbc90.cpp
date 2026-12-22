@@ -1048,6 +1048,315 @@ extern i32 g_unk00961c40;
 // GLOBAL: LEGOBATMAN 0x00961c44
 extern i32 g_unk00961c44;
 
+struct BoltSlotFind;
+BoltSlotFind *FUN_005e8620(i32 type, nuvec_s *pos, void *owner);
+struct nupad_s;
+struct CHEAT_s;
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void NewRumble(nupad_s *pad, float strength, i32);
+void NewBuzz(nupad_s *pad, float duration, i32);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
+i32 Cheat_IsOn(CHEAT_s *cheat);
+i32 qrand(void);
+void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
+                                 i16 z_rotation, i16 y_rotation);
+// GLOBAL: LEGOBATMAN 0x00961c0c
+extern i32 g_unk00961c0c;
+void *AddGameMessage(char *text, nuvec_s *position, float scale,
+                     nuvec_s *target_position, float target_scale,
+                     unsigned char red, unsigned char green, unsigned char blue,
+                     u32 flags, float duration);
+struct Owner004919b0;
+struct Entry004919b0 {
+  char pad0[0x10];
+  nuvec_s pos; // 0x10
+  f32 f1c;     // 0x1c
+  char pad20[0x28 - 0x20];
+  u16 type; // 0x28
+  char pad2a[0x2d - 0x2a];
+  u8 flags; // 0x2d
+  char pad2e[2];
+};
+Entry004919b0 *FUN_004919b0(Owner004919b0 *owner, nuvec_s *pos, f32 *out_dist);
+void FUN_005d4220(void);
+// GLOBAL: LEGOBATMAN 0x009371d0
+extern CHEAT_s g_unk009371d0;
+// GLOBAL: LEGOBATMAN 0x0093e824
+extern f32 g_unk0093e824;
+// GLOBAL: LEGOBATMAN 0x009c8fe8
+extern f32 g_unk009c8fe8;
+// GLOBAL: LEGOBATMAN 0x009652cc
+extern f32 AreaPickupScale;
+// GLOBAL: LEGOBATMAN 0x00960ce8
+extern f32 g_unk00960ce8;
+// GLOBAL: LEGOBATMAN 0x00859b84
+extern char g_unk00859b84[];
+
+struct Unk004fe0c0Info {
+  char pad0[4];
+  u8 f4; // 0x04
+  char pad5[0x24 - 5];
+  u8 *f24; // 0x24, byte at +0x144
+};
+struct Unk004fe0c0Obj {
+  char pad0[0x54];
+  Unk004fe0c0Info *f54; // 0x54
+  char pad58[0x5c - 0x58];
+  NUVEC position; // 0x5c
+  char pad68[0x80 - 0x68];
+  NUVEC collision_position; // 0x80
+  char pad8c[0x1fc - 0x8c];
+  union {
+    u32 flags1fc; // 0x1fc
+    struct {
+      u32 flags1fc_low : 7;
+      u32 player_active : 1;
+    };
+  };
+  char pad200[0x24c - 0x200];
+  i8 player_index; // 0x24c
+  char pad24d[0x257 - 0x24d];
+  u8 dead; // 0x257
+  char pad258[0x9db - 0x258];
+  i8 f9db; // 0x9db
+  char pad9dc[0xb6c - 0x9dc];
+  f32 target_timer; // 0xb6c
+  char padb70[0x112c - 0xb70];
+  nupad_s **pad; // 0x112c
+  char pad1130[0x114c - 0x1130];
+  TORPEDOPACKET *packet; // 0x114c
+  char pad1150[0x1208 - 0x1150];
+  f32 cooldown; // 0x1208
+  char pad120c[0x130c - 0x120c];
+  u32 f130c; // 0x130c
+  char pad1310[0x1323 - 0x1310];
+  u8 f1323; // 0x1323
+  char pad1324[0x140c - 0x1324];
+  u32 f140c; // 0x140c
+  char pad1410[0x15b0 - 0x1410];
+  u16 model; // 0x15b0
+  char pad15b2[0x1600 - 0x15b2];
+  i16 bolt_type; // 0x1600
+};
+
+// STUB: LEGOBATMAN 0x004fe0c0
+void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
+  if (obj->packet == NULL) {
+    return;
+  }
+  if (obj->cooldown > 0.0f) {
+    obj->cooldown -= FRAMETIME;
+  }
+  if (obj->bolt_type >= 0 && FUN_005e8620(obj->bolt_type, 0, obj) != 0) {
+    obj->packet->flags |= 2;
+  } else if (g_unk00960894 != 0 && g_unk00960894->area != 0 &&
+             (*((u8 *)g_unk00960894->area + 0x7c) & 4) != 0 &&
+             FUN_005e8620(g_unk00961c0c, 0, obj) != 0) {
+    obj->packet->flags |= 2;
+  } else if (FUN_005e8620(g_unk00961c38, 0, obj) != 0) {
+    obj->packet->flags |= 2;
+  } else if (FUN_005e8620(g_unk00961c3c, 0, obj) != 0) {
+    obj->packet->flags |= 2;
+  } else if (FUN_005e8620(g_unk00961c40, 0, obj) != 0) {
+    obj->packet->flags |= 2;
+  } else if (FUN_005e8620(g_unk00961c44, 0, obj) != 0) {
+    obj->packet->flags |= 2;
+  } else if (FUN_005e8620(g_unk00961c34, 0, obj) != 0) {
+    obj->packet->flags |= 2;
+  } else {
+    obj->packet->flags &= ~2;
+  }
+  if (fire != 0 &&
+      (obj->f9db == -1 || (*(u64 *)&CInfo[obj->f9db].f8 & 0x20) != 0) &&
+      obj->cooldown <= 0.0f && obj->dead == 0 &&
+      (obj->packet->flags & 2) == 0 && obj->packet->pickup_timer >= (f64)0.4f &&
+      (obj->player_index == -1 || (obj->flags1fc & 0x80) != 0) &&
+      obj->packet->count > 0 && obj->packet->pickup_timer >= (f64)0.4f) {
+    if (obj->model == g_unk009364fc &&
+        *(u32 *)((char *)g_unk00960894 + 0x12c) == g_unk009ca8c0) {
+      obj->f1323 ^= 1;
+    }
+    GameAudio_PlaySfx(0xc8, &obj->collision_position, 0, 0);
+    NewRumble(*obj->pad, 0.25f, 0);
+    NewBuzzFrames(*obj->pad, 2, 0);
+    obj->f130c |= 0x10000000;
+    obj->cooldown = fire_cooldown;
+    obj->f140c |= 0x8000;
+    obj->packet->ricochet_count = 0;
+    if (obj->player_active && obj->model == g_unk0093648c) {
+      FUN_005d52f0(0x1f2);
+    } else if (obj->player_active && obj->model == g_unk00936474) {
+      FUN_005d52f0(0x1ed);
+    } else if (obj->player_active && obj->model == g_unk009364c0) {
+      FUN_005d52f0(0x1ee);
+    } else if (obj->player_active && obj->model == g_unk009364c4) {
+      FUN_005d52f0(0x1f0);
+    }
+  }
+  i32 maximum = obj->model == g_unk00936474 ? 1 : 3;
+  while (obj->packet->count > maximum) {
+    if (g_unk00960894 != 0 && g_unk00960894->area != 0 &&
+        (*((u8 *)g_unk00960894->area + 0x7c) & 4) != 0) {
+      AddVariableShotDebrisEffect(
+          *(i32 *)(*(char **)((char *)g_unk00960894->p138 + 8) + 0x2bc),
+          &obj->packet->pickup_positions[obj->packet->count], 30, 0, 0);
+    } else {
+      AddVariableShotDebrisEffect(
+          *(i32 *)(*(char **)((char *)g_unk00960894->p138 + 8) + 0x2a8),
+          &obj->packet->pickup_positions[obj->packet->count], 30, 0, 0);
+    }
+    --obj->packet->count;
+  }
+  if (obj->packet->pickup_timer < (f64)0.4f) {
+    obj->packet->pickup_timer += FRAMETIME;
+    if (obj->packet->pickup_timer >= (f64)0.4f) {
+      obj->packet->pickup_state = 0;
+    }
+  } else if (obj->model == g_unk00936474 && (obj->flags1fc & 0x80) != 0 &&
+             obj->cooldown <= 0.0f && obj->dead == 0 &&
+             (obj->packet->flags & 2) == 0 && obj->packet->count < maximum) {
+    obj->packet->pickup_positions[obj->packet->count] = obj->position;
+    ++obj->packet->count;
+    obj->packet->pickup_timer = 0.0f;
+  } else if (Cheat_IsOn(&g_unk009371d0) != 0 && (obj->flags1fc & 0x80) != 0 &&
+             obj->cooldown <= 0.0f && obj->dead == 0 &&
+             (obj->packet->flags & 2) == 0 && obj->packet->count < maximum &&
+             (obj->f54->f24[0x144] & 4) != 0) {
+    obj->packet->pickup_positions[obj->packet->count] = obj->position;
+    ++obj->packet->count;
+    obj->packet->pickup_timer = 0.0f;
+    obj->packet->pickup_state = 0;
+  } else if (obj->packet->count < maximum && (obj->f54->f24[0x144] & 4) != 0) {
+    f32 distance;
+    Entry004919b0 *machine = FUN_004919b0((Owner004919b0 *)g_unk00960894,
+                                          &obj->collision_position, &distance);
+    if (machine != NULL && (machine->flags & 1) != 0 &&
+        (machine->type == 0 ||
+         (machine->type == 1 && (obj->f54->f4 & 4) == 0) ||
+         (machine->type == 2 && (obj->f54->f4 & 4) != 0))) {
+      if (distance < g_unk0093e824 ||
+          ((machine->flags & 8) != 0 && distance < g_unk009c8fe8)) {
+        if (distance < g_unk0093e824) {
+          machine->flags |= 8;
+        }
+        NewRumble(*obj->pad, (f32)((f64)qrand() * (1.0 / 65535.0) * (f64)0.4f),
+                  0);
+        if (obj->packet->count < maximum) {
+          NewBuzz(*obj->pad, 0.1f, 0);
+          obj->packet->pickup_positions[obj->packet->count] = machine->pos;
+          ++obj->packet->count;
+          machine->f1c = 0.0f;
+          obj->packet->pickup_timer = 0.0f;
+          obj->packet->pickup_state = 0;
+        }
+      }
+      if (distance >= g_unk009c8fe8) {
+        machine->flags &= ~8;
+      }
+    }
+  }
+  Torpedo_UpdateJobbies((struct GameObject_s *)obj);
+  if (obj->packet->count == 0) {
+    return;
+  }
+  BoltTypeKw_s *type;
+  if (obj->bolt_type >= 0) {
+    type = BoltType_FindByID(obj->bolt_type, (BTWorld_s *)g_unk00960894);
+  } else if (g_unk00960894 != 0 && g_unk00960894->area != 0 &&
+             (*((u8 *)g_unk00960894->area + 0x7c) & 4) != 0) {
+    type = BoltType_FindByID(g_unk00961c0c, (BTWorld_s *)g_unk00960894);
+  } else if (obj->model == g_unk009364c0) {
+    type = BoltType_FindByID(g_unk00961c38, (BTWorld_s *)g_unk00960894);
+  } else if (obj->model == g_unk00936474) {
+    type = BoltType_FindByID(g_unk00961c3c, (BTWorld_s *)g_unk00960894);
+  } else if (obj->model == g_unk0093648c) {
+    type = BoltType_FindByID(g_unk00961c40, (BTWorld_s *)g_unk00960894);
+  } else if (obj->model == g_unk009364c4 || obj->model == g_unk00936548) {
+    type = BoltType_FindByID(g_unk00961c44, (BTWorld_s *)g_unk00960894);
+  } else {
+    return;
+  }
+  if (type == NULL) {
+    return;
+  }
+  f32 range = *(f32 *)((char *)type + 0x14) * *(f32 *)((char *)type + 0x10);
+  range *= range;
+  void *target;
+  u8 target_type;
+  if ((obj->packet->flags & 2) != 0 && obj->packet->target != NULL) {
+    target = obj->packet->target;
+    target_type = obj->packet->target_type;
+  } else {
+    target = Unk_004fcca0((Unk004fcca0World *)g_unk00960894, &obj->position,
+                          range, &target_type, *(i32 *)((char *)type + 0x58),
+                          *(u32 *)((char *)type + 0x5c), (Unk004fcca0Obj *)obj);
+  }
+  if (target != NULL) {
+    if (target == obj->packet->target) {
+      f32 timer = FRAMETIME + obj->target_timer;
+      obj->target_timer = timer;
+      if (obj->target_timer > 0.25f) {
+        obj->target_timer = 0.25f;
+      }
+    } else if (!(obj->target_timer > 0.0f) || obj->packet->target == NULL) {
+      obj->packet->target = target;
+      obj->packet->target_type = target_type;
+      obj->target_timer = 0.0f;
+    } else {
+      f32 timer = obj->target_timer - 2.0f * FRAMETIME;
+      obj->target_timer = timer;
+      if (timer < 0.0f) {
+        obj->target_timer = 0.0f;
+      }
+    }
+  } else if ((obj->packet->flags & 6) == 0) {
+    if (obj->target_timer > 0.0f) {
+      f32 timer = obj->target_timer - 2.0f * FRAMETIME;
+      obj->target_timer = timer;
+      if (timer < 0.0f) {
+        obj->target_timer = 0.0f;
+      }
+    } else {
+      obj->packet->target = NULL;
+      obj->packet->target_type = 0;
+    }
+  }
+  if ((obj->flags1fc & 0x80) != 0 && obj->packet->target != NULL &&
+      obj->target_timer > 0.0f) {
+    nuvec_s *position = NULL;
+    switch (obj->packet->target_type) {
+    case 1:
+      position = (nuvec_s *)((char *)obj->packet->target + 0x58);
+      break;
+    case 2:
+      position = NuSpecialGetDrawPos(
+          (nuhspecial_s *)(*(char **)((char *)obj->packet->target + 0x1c) + 4));
+      break;
+    case 3:
+      position = (nuvec_s *)((char *)obj->packet->target + 0x28);
+      break;
+    case 4:
+      position = (nuvec_s *)((char *)obj->packet->target + 0x80);
+      break;
+    }
+    if (position != NULL) {
+      f32 scale;
+      if (g_unk00960894->area != 0) {
+        scale = *(f32 *)((char *)g_unk00960894->area + 0xb8);
+      } else {
+        scale = AreaPickupScale;
+      }
+      void *message =
+          AddGameMessage(g_unk00859b84, position, scale * g_unk00960ce8, 0,
+                         0.0f, 0xff, 0, 0xff, 0x10c7, 0.0f);
+      if (message != NULL) {
+        ((char *)message)[0x102] = 4;
+        *(void **)((char *)message + 0x110) = (void *)FUN_005d4220;
+      }
+    }
+  }
+}
+
 struct Unk004fecd0Obj {
   char pad0[0x246];
   u16 f246; // 0x246

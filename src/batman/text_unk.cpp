@@ -592,6 +592,253 @@ void TextCrawl_Init(TEXTCRAWL *crawl, i32 id, i32 reset) {
   }
 }
 
+struct TextCrawlArea { // size 0xbc
+  char pad0[0x78];
+  i16 name_id; // 0x78
+  char pad7a[2];
+  i32 flags; // 0x7c
+  char pad80[0x8e - 0x80];
+  i8 episode_index; // 0x8e
+  i8 area_index;    // 0x8f
+  char pad90[0xa0 - 0x90];
+  i16 text_id;        // 0xa0
+  u8 paragraph_count; // 0xa2
+  char pada3[0xbc - 0xa3];
+};
+struct TextCrawlEpisode { // size 0x20
+  i16 name_id;            // 0x0
+  i16 text_id;            // 0x2
+  char pad4[0x20 - 4];
+};
+struct TextCrawlMission {
+  char pad0[4];
+  i16 name_id; // 0x4
+  i16 text_id; // 0x6
+};
+struct MISSIONSYS_s;
+
+TextCrawlMission *Mission_Active(MISSIONSYS_s *ms);
+NUMTX *NuCameraGetAxes2(void);
+void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
+void NuQFntSet(VUFNT *font);
+void NuQFntSetMtx(VUFNT *font, NUMTX *mtx);
+void NuQFntPushPrintMode(u32 mode);
+void NuQFntPopPrintMode(void);
+i32 NuQFntSetCoordinateSystem(i32 mode);
+void NuQFntSetColour(VUFNT *font, u32 colour);
+void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale);
+f32 NuQFntStringWidthUnk(VUFNT *font, u16 *str);
+void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
+void NuQFntPrintW(VUFNT *font, u16 *text);
+f32 NuQFntHeight(VUFNT *font);
+
+// GLOBAL: LEGOBATMAN 0x00aca554
+extern TextCrawlArea *ADataList;
+// GLOBAL: LEGOBATMAN 0x00ad11c0
+extern TextCrawlEpisode *EDataList;
+// GLOBAL: LEGOBATMAN 0x00ad1178
+extern i32 g_unk00ad1178;
+// GLOBAL: LEGOBATMAN 0x0093f57c
+extern i32 Arcade_TextCrawlID;
+// GLOBAL: LEGOBATMAN 0x0093f580
+extern i32 Arcade_TextCrawlParagraphs;
+// GLOBAL: LEGOBATMAN 0x00a95894
+extern u32 TextCrawlRed;
+// GLOBAL: LEGOBATMAN 0x0095ebc4
+extern u32 TextCrawlGreen;
+// GLOBAL: LEGOBATMAN 0x0095ebc0
+extern u32 TextCrawlBlue;
+// GLOBAL: LEGOBATMAN 0x0095eba4
+extern f32 TextCrawlScaleX;
+// GLOBAL: LEGOBATMAN 0x0095eba8
+extern f32 TextCrawlScaleY;
+// GLOBAL: LEGOBATMAN 0x0095ebac
+extern f32 TextCrawlLineWidth;
+// GLOBAL: LEGOBATMAN 0x0095ebb0
+extern f32 TextCrawlLineSpacing;
+
+// from saga-pc legoapi/text.cpp
+// STUB: LEGOBATMAN 0x0059e210
+void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
+  TextCrawlArea *area;
+  TextCrawlMission *mission;
+  i32 body_text_id;
+  i32 episode_index;
+  i32 area_index;
+  i32 paragraph_count;
+  char *lines[4];
+  char chapter_buffer[0x40];
+  NUMTX matrix;
+  f32 colour_scale;
+  f32 alpha_scale;
+  f32 y;
+  i32 red;
+  i32 green;
+  u32 colour;
+  u16 encoded[1024];
+  i32 i;
+
+  if (TextCrawlCurrent == NULL || QFont3DZ == NULL) {
+    return;
+  }
+  NuQFntSetJustifiedTolerances(1.2f, 1.2f);
+  if (paragraphs == 0 && TextCrawlTime >= 60.0) {
+    return;
+  }
+  if (TextCrawlCurrent->area != -1) {
+    area = &ADataList[TextCrawlCurrent->area];
+    body_text_id = area->text_id;
+    episode_index = area->episode_index;
+    area_index = area->area_index;
+  } else {
+    area = NULL;
+    body_text_id = -1;
+    area_index = -1;
+    episode_index = -1;
+  }
+  lines[0] = NULL;
+  lines[1] = NULL;
+  lines[2] = NULL;
+  lines[3] = NULL;
+  paragraph_count = 0;
+  if (text != NULL) {
+    lines[0] = text;
+    body_text_id = -1;
+  } else {
+    mission = Mission_Active(NULL);
+    if (mission != NULL) {
+      i32 name_id = mission->name_id;
+      if (name_id != -1 && TTab[name_id] != NULL) {
+        lines[3] = TTab[name_id];
+      }
+      body_text_id = mission->text_id;
+      paragraph_count = 3;
+    } else if (g_unk00ad1178 != 0) {
+      if (area != NULL && area->name_id != -1) {
+        lines[3] = TTab[area->name_id];
+      }
+      body_text_id = Arcade_TextCrawlID;
+      paragraph_count = Arcade_TextCrawlParagraphs;
+    } else if (episode_index != -1) {
+      if (EDataList[episode_index].name_id != -1) {
+        lines[0] = TTab[EDataList[episode_index].name_id];
+      }
+      if (EDataList[episode_index].text_id != -1) {
+        lines[1] = TTab[EDataList[episode_index].text_id];
+      }
+      if (area_index != -1) {
+        if (area->flags & 4) {
+          if (area->flags & 1) {
+            if (TextCrawlCurrent->vehicle_bonus_text != NULL) {
+              lines[2] = TTab[*TextCrawlCurrent->vehicle_bonus_text];
+            }
+          } else {
+            if (TextCrawlCurrent->character_bonus_text != NULL) {
+              lines[2] = TTab[*TextCrawlCurrent->character_bonus_text];
+            }
+          }
+        } else {
+          if (TextCrawlCurrent->heading_text != NULL) {
+            sprintf(chapter_buffer, "%s %i",
+                    TTab[*TextCrawlCurrent->heading_text], area_index + 1);
+            lines[2] = chapter_buffer;
+          }
+        }
+        if (area->name_id != -1) {
+          lines[3] = TTab[area->name_id];
+        }
+      }
+    } else if (area != NULL && area->name_id != -1) {
+      lines[3] = TTab[area->name_id];
+    }
+  }
+  TextCrawlTime += dt;
+  if (TextCrawlTime >= 60.0) {
+    if (paragraphs == 0) {
+      return;
+    }
+    TextCrawlTime = 0.0f;
+  }
+  NuMtxMul(&matrix, &TextCrawlMatrix, NuCameraGetAxes2());
+  NuQFntSet(QFont3DZ);
+  NuQFntSetMtx(QFont3DZ, &matrix);
+  NuQFntPushPrintMode(4);
+  NuQFntSetCoordinateSystem(4);
+  alpha_scale = 128.0f;
+  red = TextCrawlRed;
+  green = TextCrawlGreen;
+  if (paragraphs == 0 && TextCrawlTime >= 55.0) {
+    colour_scale = (f32)(1.0 - (TextCrawlTime - 55.0) / 5.0);
+    alpha_scale = (f32)(128.0 * colour_scale);
+    green = (i32)(TextCrawlGreen * colour_scale);
+    red = (i32)(TextCrawlRed * colour_scale);
+  }
+  colour = ((((((u32)(alpha_scale * alpha) << 8) | (u8)red) << 8) | (u8)green)
+            << 8) |
+           (u8)TextCrawlBlue;
+  NuQFntSetColour(QFont3DZ, colour);
+  y = (f32)(TextCrawlTime * (f64)0.4f - 4.5);
+  if (lines[0] != NULL) {
+    if (text != NULL && NuStrCmp(text, "?") == 0) {
+      NuQFntSetScale(QFont3DZ, (f32)(TextCrawlScaleX * 2.0),
+                     (f32)(TextCrawlScaleY * 3.0));
+    } else {
+      NuQFntSetScale(QFont3DZ, TextCrawlScaleX, TextCrawlScaleY);
+    }
+    Text3DStringEncode(lines[0], encoded);
+    NuQFntMove(QFont3DZ, (f32)(-NuQFntStringWidthUnk(QFont3DZ, encoded) * 0.5),
+               y, 0.0f);
+    NuQFntPrintW(QFont3DZ, encoded);
+    y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
+  }
+  if (lines[1] != NULL) {
+    NuQFntSetScale(QFont3DZ, TextCrawlScaleX, (f32)(TextCrawlScaleY * 2.0));
+    Text3DStringEncode(lines[1], encoded);
+    NuQFntMove(QFont3DZ, (f32)(-NuQFntStringWidthUnk(QFont3DZ, encoded) * 0.5),
+               y, 0.0f);
+    NuQFntPrintW(QFont3DZ, encoded);
+    y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
+  }
+  if (lines[2] != NULL) {
+    NuQFntSetScale(QFont3DZ, TextCrawlScaleX, TextCrawlScaleY);
+    Text3DStringEncode(lines[2], encoded);
+    NuQFntMove(QFont3DZ, (f32)(-NuQFntStringWidthUnk(QFont3DZ, encoded) * 0.5),
+               y, 0.0f);
+    NuQFntPrintW(QFont3DZ, encoded);
+    y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
+  }
+  if (lines[3] != NULL) {
+    NuQFntSetScale(QFont3DZ, TextCrawlScaleX, (f32)(TextCrawlScaleY * 2.0));
+    Text3DStringEncode(lines[3], encoded);
+    NuQFntMove(QFont3DZ, (f32)(-NuQFntStringWidthUnk(QFont3DZ, encoded) * 0.5),
+               y, 0.0f);
+    NuQFntPrintW(QFont3DZ, encoded);
+    y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
+  }
+  if (body_text_id != -1) {
+    NuQFntSetScale(QFont3DZ, TextCrawlScaleX, TextCrawlScaleY);
+    if (paragraph_count == 0) {
+      if (area != NULL) {
+        paragraph_count = area->paragraph_count;
+      } else {
+        paragraph_count = TextCrawlCurrent->paragraph_count;
+      }
+    }
+    for (i = 0; i < paragraph_count; i++) {
+      if (TTab[body_text_id + i] == NULL || *TTab[body_text_id + i] == '\0') {
+        break;
+      }
+      Text3DStringEncode(TTab[body_text_id + i], encoded);
+      y += NuQFntPrintJustifiedW(
+          QFont3DZ, encoded, (f32)(-TextCrawlLineWidth * 0.5), y, 0.0f,
+          TextCrawlScaleX, TextCrawlScaleY, TextCrawlLineWidth,
+          TextCrawlLineSpacing, colour, &matrix);
+      y += NuQFntHeight(QFont3DZ);
+    }
+  }
+  NuQFntPopPrintMode();
+}
+
 struct TextResetView {
   char pad0[0x53ac];
   i32 enabled;

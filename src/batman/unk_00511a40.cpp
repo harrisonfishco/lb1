@@ -17,7 +17,8 @@ struct Unk00511aa0Arena {
   u32 cur;
 };
 
-extern const f32 g_unk00945924;
+// GLOBAL: LEGOBATMAN 0x00945924
+static f32 g_unk00945924 = 0.8f;
 
 struct Unk00511aa0 {
   u32 *vals;
@@ -32,7 +33,7 @@ struct Unk00511aa0 {
   void Init(Unk00511aa0Arena *arena, i32 n, u32 value);
 };
 
-// STUB: LEGOBATMAN 0x00511aa0
+// FUNCTION: LEGOBATMAN 0x00511aa0
 void Unk00511aa0::Init(Unk00511aa0Arena *arena, i32 n, u32 value) {
   i32 i;
   arena->cur = (arena->cur + 0xf) & 0xfffffff0;

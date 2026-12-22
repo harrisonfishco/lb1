@@ -3,6 +3,7 @@
 
 #include "../nucore/common.h"
 #include "../numath/nufloat.h"
+#include "../numath/nutrig_unk.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -1709,6 +1710,200 @@ void FUN_006ee7d0(i32 unused0, PC_PARTICLE_SHAPE *shape,
       NuVecMtxTransform(&extent, &extent, &NuRndr_DebrisMtx);
       NuVecMtxTransform(&texture_offset, &texture_offset, &NuRndr_DebrisMtx);
     }
+  }
+}
+
+struct DEBRIS_KEY {
+  f32 time;
+  f32 value;
+};
+struct DEBRIS_COLOUR_KEY {
+  f32 time;
+  u8 red, green, blue, pad;
+};
+struct DEBRIS_INFO {
+  u8 fields_000[0xa0];
+  f32 gravity;                       // 0x0a0
+  u8 fields_0a4[0xb0 - 0xa4];        // 0x0a4
+  f32 jib_x_frequency;               // 0x0b0
+  f32 jib_x_amplitude;               // 0x0b4
+  f32 jib_y_frequency;               // 0x0b8
+  f32 jib_y_amplitude;               // 0x0bc
+  DEBRIS_COLOUR_KEY colour_keys[8];  // 0x0c0
+  DEBRIS_KEY alpha_keys[8];          // 0x100
+  u8 fields_140[0x150 - 0x140];      // 0x140
+  DEBRIS_KEY height_keys[8];         // 0x150
+  DEBRIS_KEY width_keys[8];          // 0x190
+  u8 fields_1d0[0x1d8 - 0x1d0];      // 0x1d0
+  DEBRIS_KEY rotation_keys[8];       // 0x1d8
+  u8 fields_218[0x298 - 0x218];      // 0x218
+  f32 texture_u0;                    // 0x298
+  f32 texture_v0;                    // 0x29c
+  f32 texture_u1;                    // 0x2a0
+  f32 texture_v1;                    // 0x2a4
+  debris_part_header_s *native_data; // 0x2a8
+};
+// GLOBAL: LEGOBATMAN 0x00a28cac
+extern debris_part_header_s **DmaDebTypes;
+// GLOBAL: LEGOBATMAN 0x0095ded8
+extern i32 EDPP_MAX_DMADEBTYPES;
+// GLOBAL: LEGOBATMAN 0x009eaeec
+extern i32 freeDmaDebType;
+void Unk_006e40e0(void);
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp (GenericDebinfoDmaTypeUpdate)
+// STUB: LEGOBATMAN 0x006eea60
+void FUN_006eea60(DEBRIS_INFO *effect) {
+  if (effect->native_data == NULL) {
+    if (freeDmaDebType >= EDPP_MAX_DMADEBTYPES) {
+      Unk_006e40e0();
+      return;
+    }
+    effect->native_data = DmaDebTypes[freeDmaDebType++];
+  }
+
+  debris_part_header_s *header = effect->native_data;
+  header->gravity = effect->gravity;
+  header->texture_u0 =
+      (f32)((u32)effect->texture_u0 & 0x1ff) * (f64)(1.0f / 255.0f);
+  header->texture_v0 =
+      (f32)((u32)effect->texture_v0 & 0x1ff) * (f64)(1.0f / 255.0f);
+  header->texture_u1 =
+      (f32)((u32)effect->texture_u1 & 0x1ff) * (f64)(1.0f / 255.0f);
+  header->texture_v1 =
+      (f32)((u32)effect->texture_v1 & 0x1ff) * (f64)(1.0f / 255.0f);
+
+  f32 width;
+  f32 height;
+  f32 rotation;
+  f32 alpha;
+  f32 red;
+  f32 green;
+  f32 blue;
+  f32 time;
+  f32 duration;
+  f32 elapsed;
+  f32 wave_x;
+  f32 wave_y;
+  f32 position_x;
+  f32 position_y;
+  f32 texture_x;
+  f32 texture_y;
+  f32 edge_x;
+  f32 edge_y;
+  i32 i;
+  for (i32 frame_index = 0; frame_index < 64; ++frame_index) {
+    rotation = height = width = 0.0f;
+    red = green = blue = alpha = 0.0f;
+    time = (f32)frame_index / 64.0f;
+    for (i = 0; i < 7; ++i) {
+      if (effect->height_keys[i].time <= time &&
+          time <= effect->height_keys[i + 1].time) {
+        duration =
+            effect->height_keys[i + 1].time - effect->height_keys[i].time;
+        elapsed = time - effect->height_keys[i].time;
+        height = elapsed == 0.0f ? effect->height_keys[i].value
+                                 : effect->height_keys[i].value +
+                                       (effect->height_keys[i + 1].value -
+                                        effect->height_keys[i].value) *
+                                           (elapsed / duration);
+        break;
+      }
+    }
+    for (i = 0; i < 7; ++i) {
+      if (effect->width_keys[i].time <= time &&
+          time <= effect->width_keys[i + 1].time) {
+        duration = effect->width_keys[i + 1].time - effect->width_keys[i].time;
+        elapsed = time - effect->width_keys[i].time;
+        width = elapsed == 0.0f ? effect->width_keys[i].value
+                                : effect->width_keys[i].value +
+                                      (effect->width_keys[i + 1].value -
+                                       effect->width_keys[i].value) *
+                                          (elapsed / duration);
+        break;
+      }
+    }
+    for (i = 0; i < 7; ++i) {
+      if (effect->rotation_keys[i].time <= time &&
+          time <= effect->rotation_keys[i + 1].time) {
+        duration =
+            effect->rotation_keys[i + 1].time - effect->rotation_keys[i].time;
+        elapsed = time - effect->rotation_keys[i].time;
+        rotation = elapsed == 0.0f ? effect->rotation_keys[i].value
+                                   : effect->rotation_keys[i].value +
+                                         (effect->rotation_keys[i + 1].value -
+                                          effect->rotation_keys[i].value) *
+                                             (elapsed / duration);
+        break;
+      }
+    }
+    wave_x = NuSinApprox((i32)(effect->jib_x_frequency * time * 65536.0)) *
+             effect->jib_x_amplitude;
+    wave_y = NuSinApprox((i32)(effect->jib_y_frequency * time * 65536.0)) *
+             effect->jib_y_amplitude;
+    DEBRIS_PARTICLE_FRAME *frame = &effect->native_data->frames[frame_index];
+    rotation -= 16384.0;
+    f32 cosine = NuSinApprox((i32)rotation + 0x4000);
+    f64 width_cosine = (width * 0.25) * cosine;
+    f32 sine = NuSinApprox((i32)rotation);
+    position_x = wave_x - ((height * 0.25) * sine + width_cosine);
+    position_y = (width * 0.25) * sine - (height * 0.25) * cosine + wave_y;
+    texture_x = width_cosine - (height * 0.25) * sine + wave_x;
+    texture_y = wave_y - ((width * 0.25) * sine + (height * 0.25) * cosine);
+    edge_x = (height * 0.5) * sine;
+    edge_y = (height * 0.5) * cosine;
+    frame->position.x = texture_x * (1.0 / 2048.0);
+    frame->position.y = texture_y * (1.0 / 2048.0);
+    frame->position.z = 0.0f;
+    frame->texture_offset.x = position_x * (1.0 / 2048.0);
+    frame->texture_offset.y = position_y * (1.0 / 2048.0);
+    frame->texture_offset.z = 0.0f;
+    frame->extent.x = (position_x + edge_x) * (1.0 / 2048.0);
+    frame->extent.y = (position_y + edge_y) * (1.0 / 2048.0);
+    frame->extent.z = 0.0f;
+    for (i = 0; i < 7; ++i) {
+      if (effect->colour_keys[i].time <= time &&
+          time <= effect->colour_keys[i + 1].time) {
+        duration =
+            effect->colour_keys[i + 1].time - effect->colour_keys[i].time;
+        elapsed = time - effect->colour_keys[i].time;
+        if (elapsed == 0.0f) {
+          red = effect->colour_keys[i].red;
+          green = effect->colour_keys[i].green;
+          blue = effect->colour_keys[i].blue;
+        } else {
+          red = effect->colour_keys[i].red +
+                (effect->colour_keys[i + 1].red - effect->colour_keys[i].red) *
+                    (elapsed / duration);
+          green =
+              effect->colour_keys[i].green + (effect->colour_keys[i + 1].green -
+                                              effect->colour_keys[i].green) *
+                                                 (elapsed / duration);
+          blue =
+              effect->colour_keys[i].blue +
+              (effect->colour_keys[i + 1].blue - effect->colour_keys[i].blue) *
+                  (elapsed / duration);
+        }
+        break;
+      }
+    }
+    for (i = 0; i < 7; ++i) {
+      if (effect->alpha_keys[i].time <= time &&
+          time <= effect->alpha_keys[i + 1].time) {
+        duration = effect->alpha_keys[i + 1].time - effect->alpha_keys[i].time;
+        elapsed = time - effect->alpha_keys[i].time;
+        alpha = elapsed == 0.0f ? effect->alpha_keys[i].value
+                                : effect->alpha_keys[i].value +
+                                      (effect->alpha_keys[i + 1].value -
+                                       effect->alpha_keys[i].value) *
+                                          (elapsed / duration);
+        break;
+      }
+    }
+    alpha += alpha;
+    alpha = alpha < 255.0 ? alpha : 255.0f;
+    frame->colour =
+        ((((u32)alpha << 8 | (u32)red) << 8 | (u32)green) << 8) | (u32)blue;
   }
 }
 

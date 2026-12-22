@@ -684,8 +684,10 @@ extern "C" void ConfigureJoystickRanges(void *device) {
   input->SetProperty(*(const CjrGuid *)4, &range.header);
 }
 
-extern u8 g_nuKeyboardPages[0x200];
-extern i8 g_nuKeyboardPageIndex;
+// GLOBAL: LEGOBATMAN 0x009cfb50
+static u8 g_nuKeyboardPages[0x200] = {0};
+// GLOBAL: LEGOBATMAN 0x009cff51
+static i8 g_nuKeyboardPageIndex = 0;
 
 struct Unk0051e8b0Obj {
   f32 f0;
@@ -698,11 +700,11 @@ struct Unk0051e8b0Obj {
   char p1[0x3c - 0x2c];
   i32 i3c;
   u8 b40;
-  Unk0051e8b0Obj *Init();
+  Unk0051e8b0Obj();
 };
 
-// STUB: LEGOBATMAN 0x0051e8b0
-Unk0051e8b0Obj *Unk0051e8b0Obj::Init() {
+// FUNCTION: LEGOBATMAN 0x0051e8b0
+Unk0051e8b0Obj::Unk0051e8b0Obj() {
   f0 = 0.0f;
   f8 = 0.0f;
   b40 = 1;
@@ -714,7 +716,6 @@ Unk0051e8b0Obj *Unk0051e8b0Obj::Init() {
   g_nuKeyboardPageIndex = 0;
   memset(g_nuKeyboardPages, 0, 0x100);
   memset(g_nuKeyboardPages + 0x100, 0, 0x100);
-  return this;
 }
 
 // FUNCTION: LEGOBATMAN 0x0051e910
@@ -732,7 +733,10 @@ i32 NuPadGetPort(i32 player);
 
 // from saga-pc nu2api/PCInput.cpp; mouse.position[0] at 0x62fc+0x30 (PCInput.h)
 class InputRemapClass;
-extern InputRemapClass *g_inputRemap; // 0x009cfaf4, declared again further down
+// static in saga-pc too; pcsettingsmanager_unk.cpp, which also uses it, belongs
+// to the same original file
+// GLOBAL: LEGOBATMAN 0x009cfaf4
+static InputRemapClass *g_inputRemap = 0;
 
 struct Unk0051ee50MouseRuntime {
   u8 pad[0x632c];
@@ -839,7 +843,6 @@ extern i32 g_unk009cff60;
 extern i32 g_unk009cff90;
 extern i32 g_unk009cff94;
 extern i32 g_unk009d08b4; // key count
-extern u8 g_nuKeyboardPages[0x200];
 
 struct RsKeyboardVt {
   char p0[0x1c];
@@ -1426,11 +1429,6 @@ extern "C" i32 PcKeyboardKeyAutoRepeat(i32 key) {
 extern "C" i32 NuKeyboard(i32 key) {
   return (i8)g_nuKeyboardPages[g_nuKeyboardPageIndex * 0x100 + key];
 }
-
-// from saga-pc nu2api/PCInput.cpp
-class InputRemapClass;
-extern InputRemapClass
-    *g_inputRemap; // defined in pcsettingsmanager_unk.cpp, 0x009cfaf4
 
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051fe20
@@ -2829,27 +2827,30 @@ struct NuKeyboardActionState {
   NuKbRecView records[14];
   char pad1[0x6608 - 0x4e5c - 14 * 0x17c];
   i32 fallback_action;
-  __forceinline void EnableKeyboards(const i16 *keys, i32 count) {
-    i32 recognized = 0;
-    for (i32 i = 0; i < count; ++i) {
-      i32 key = keys[i];
-      if ((u32)(key - 10) <= 3) {
-        recognized = 1;
-        records[key].active = recognized;
-      }
-    }
-    if (!recognized) {
-      i32 key = 10;
-      if (fallback_action != 0) {
-        key = 11;
-      }
-      records[key].active = 1;
+};
+// FUNCTION: LEGOBATMAN 0x00522720
+void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
+  NuKeyboardActionState *state;
+  i32 i;
+  i32 recognized;
+
+  state = (NuKeyboardActionState *)g_inputRemap;
+  recognized = 0;
+  for (i = 0; i < count; ++i) {
+    i32 key;
+    key = keys[i];
+    if ((u32)(key - 10) <= 3) {
+      recognized = 1;
+      state->records[key].active = 1;
     }
   }
-};
-// STUB: LEGOBATMAN 0x00522720
-void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
-  ((NuKeyboardActionState *)g_inputRemap)->EnableKeyboards(keys, count);
+  if (!recognized) {
+    i32 key = 10;
+    if (state->fallback_action != 0) {
+      key = 11;
+    }
+    state->records[key].active = 1;
+  }
 }
 
 struct RsCom;
@@ -2891,7 +2892,7 @@ extern "C" i32 __stdcall XInputGetCapabilities(u32 port, u32 flags, void *caps);
 struct DiInstance;
 extern i32 __stdcall InputEnumDevices(const DiInstance *instance, void *unused);
 // GLOBAL: LEGOBATMAN 0x009cff8c
-extern i32 PcXInputDeviceCount;
+static i32 PcXInputDeviceCount = 0;
 extern RsCom *g_nuKeyboardDevice;
 
 void PC_INPUT_RUNTIME::AddInputRecord(i32 a, i32 b, i32 c, i32 d) {
@@ -3059,7 +3060,7 @@ void BindCfgView::BindPreferredConfig(i32 mask, i32 port) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005233f0
+// FUNCTION: LEGOBATMAN 0x005233f0
 void RsOwner::RescanDevices() {
   RsDevice *devices = ((RsRuntime *)g_inputRemap)->devices;
   RsRuntime *runtime = (RsRuntime *)g_inputRemap;

@@ -122,20 +122,247 @@ static i32 LedgeTerrain_Attach(LedgeObj_s *object, u16 facing,
   return 1;
 }
 
-// Keeps LedgeTerrain_Attach alive and static until its callers (0x005e25e0,
-// 0x005e2860) are in this file.
-void Unk_InlineUser_005e23f0(LedgeObj_s *o, u16 facing, nuvec_s *out) {
+struct ANIMPACKET_s;
+
+struct Unk5e25e0Pad {
+  u8 pad0[8];
+  u32 buttons_pressed; // 0x08
+  u8 padc[0x28 - 0xc];
+  f32 magnitude; // 0x28
+};
+
+struct Unk5e25e0Gravity {
+  u8 pad0[0xb8];
+  f32 gravity; // 0xb8
+};
+
+struct Unk5e25e0Data {
+  u8 pad0[0x24];
+  Unk5e25e0Gravity *game; // 0x24
+};
+
+struct Unk5e25e0Model {
+  u8 pad0[0xc];
+  void **slots; // 0x0c
+};
+
+struct Unk5e25e0Obj {
+  u8 pad0[8];
+  u8 packet[0x50 - 8];   // 0x08
+  Unk5e25e0Model *model; // 0x50
+  Unk5e25e0Data *data;   // 0x54
+  u8 pad58[0x5a - 0x58];
+  u16 facing;       // 0x5a
+  nuvec_s position; // 0x5c
+  nuvec_s velocity; // 0x68
+  u8 pad74[0x1fc - 0x74];
+  u8 b1fc; // 0x1fc
+  u8 pad1fd[0x24d - 0x1fd];
+  u8 ground; // 0x24d
+  u8 pad24e[0x94c - 0x24e];
+  nuvec_s external_force; // 0x94c
+  nuvec_s launch_origin;  // 0x958
+  u8 pad964[0x988 - 0x964];
+  f32 hover_target; // 0x988
+  f32 timer;        // 0x98c
+  u8 pad990[0x998 - 0x990];
+  f32 duration; // 0x998
+  u8 pad99c[0x9a4 - 0x99c];
+  f32 jump_start_height; // 0x9a4
+  u8 pad9a8[0x9d0 - 0x9a8];
+  i16 animation; // 0x9d0
+  u8 pad9d2[0x9d9 - 0x9d2];
+  u8 phase; // 0x9d9
+  u8 pad9da;
+  i8 context; // 0x9db
+  u8 pad9dc[0x112c - 0x9dc];
+  Unk5e25e0Pad *pad; // 0x112c
+  u8 pad1130[0x1310 - 0x1130];
+  u32 flags1310; // 0x1310
+  u8 pad1314[0x1420 - 0x1314];
+  u8 b1420; // 0x1420
+  u8 pad1421[0x15b0 - 0x1421];
+  i16 id; // 0x15b0
+};
+
+// GLOBAL: LEGOBATMAN 0x00960490
+extern i32 g_unk00960490;
+// GLOBAL: LEGOBATMAN 0x00960494
+extern i32 g_unk00960494;
+// GLOBAL: LEGOBATMAN 0x0096049c
+extern i32 g_unk0096049c;
+// GLOBAL: LEGOBATMAN 0x009618f4
+extern i16 g_unk009618f4;
+// GLOBAL: LEGOBATMAN 0x009618fc
+extern i16 g_unk009618fc;
+// GLOBAL: LEGOBATMAN 0x00961900
+extern i16 g_unk00961900;
+// GLOBAL: LEGOBATMAN 0x00961904
+extern i16 g_unk00961904;
+// GLOBAL: LEGOBATMAN 0x00961718
+extern i32 g_unk00961718;
+// GLOBAL: LEGOBATMAN 0x0095f728
+extern u32 g_unk0095f728;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00ab056c
+extern nuvec_s v000;
+
+void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
+void FUN_005cf760(char *obj, i32 type, i32 sfx);
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                 f32 end_frame, i32 subtract_blend_out);
+extern "C" f32 AnimSpeedZ(void *model, i32 animation);
+u16 GamePad_InputAngle(GameObject_s *object, void *pad);
+f32 PushingTowardsAngle(u16 input_angle, u16 direction);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+// STUB: LEGOBATMAN 0x005e25e0
+void FUN_005e25e0(GameObject_s *object) {
+  Unk5e25e0Obj *o = (Unk5e25e0Obj *)object;
   nuvec_s position;
+  nuvec_s offset;
   u16 wall_angle;
-  if (LedgeTerrain_Attach(o, *(u16 *)(o->pad0 + 0x5a), &position,
-                          &wall_angle) != 0) {
-    *out = position;
-    *(u16 *)(o->pad0 + 0x5a) = wall_angle;
+  i16 animation;
+  if (g_unk00960490 == -1)
+    return;
+  if (o->context == g_unk00960490 && !(o->b1fc & 0x80) && o->b1420 != 6)
+    o->context = -1;
+  if (o->context == g_unk00960490) {
+    f32 travelled;
+    u16 input;
+    u16 sideways;
+    f32 push;
+    f32 threshold;
+    f32 speed;
+    if (o->b1fc & 0x80)
+      GameObjectSetCanUse(object, 0, 6, 0, 1.0f);
+    if (o->pad->buttons_pressed & g_unk0095f728) {
+      f32 height;
+      FUN_005cf760((char *)o, 0, -1);
+      o->flags1310 |= 0x8000;
+      height = o->external_force.y + (f64)0.1f - o->jump_start_height;
+      if (height > 0.0f)
+        o->velocity.y = NuFsqrt(o->data->game->gravity * -2.0 * height);
+      return;
+    }
+    if (o->ground & 2) {
+      o->context = -1;
+      return;
+    }
+    if (o->phase != 0 || o->animation != g_unk009618f4 ||
+        AnimPlaying((ANIMPACKET_s *)o->packet, o->animation, 1, 0) != 0)
+      o->timer = o->timer + FRAMETIME;
+    if (o->phase == 0 && o->timer >= o->hover_target)
+      o->phase = 1;
+    if (LedgeTerrain_Attach((LedgeObj_s *)o, o->facing, &position,
+                            &wall_angle) != 0) {
+      nuvec_s delta;
+      delta.x = o->external_force.x;
+      delta.z = o->external_force.z;
+      o->facing = wall_angle + 0x8000;
+      o->launch_origin = position;
+      o->external_force.x = o->position.x;
+      o->external_force.y = position.y;
+      o->external_force.z = o->position.z;
+      o->duration = 0.25f;
+      delta.x = o->external_force.x - delta.x;
+      delta.z = o->external_force.z - delta.z;
+      travelled = NuFsqrt(delta.x * delta.x + delta.z * delta.z);
+    } else {
+      o->duration -= FRAMETIME;
+      if (o->duration <= 0.0f) {
+        o->context = -1;
+        return;
+      }
+      travelled = 0.0f;
+    }
+    if (o->phase == 0)
+      return;
+    if (o->pad->magnitude > 0.0f) {
+      input = GamePad_InputAngle(object, o->pad);
+      sideways = o->facing + 0x4000;
+      push = PushingTowardsAngle(input, sideways);
+      threshold = NuSinApprox(0x6aaa);
+      if (push > threshold) {
+        if (g_unk00961904 != -1 && o->model->slots[g_unk00961904] != 0) {
+          o->animation = g_unk00961904;
+          speed = NuFabs(AnimSpeedZ(o->model, o->animation));
+        } else {
+          if (g_unk00961718 != 0)
+            return;
+          speed = 0.5f;
+        }
+      } else if (push < -threshold) {
+        if (g_unk00961900 != -1 && o->model->slots[g_unk00961900] != 0) {
+          o->animation = g_unk00961900;
+          speed = -NuFabs(AnimSpeedZ(o->model, o->animation));
+        } else {
+          if (g_unk00961718 != 0)
+            return;
+          speed = -0.5f;
+        }
+      } else {
+        goto idle;
+      }
+      if (speed == 0.0f)
+        return;
+      if (g_unk00961718 != 0 &&
+          AnimPlaying((ANIMPACKET_s *)o->packet, o->animation, 1, 0) == 0)
+        return;
+      if (speed < 0.0f)
+        travelled = -travelled;
+      offset.x = NuSinApprox(sideways) * (FRAMETIME * speed + travelled);
+      offset.y = 0.0f;
+      offset.z =
+          NuSinApprox(sideways + 0x4000) * (FRAMETIME * speed + travelled);
+      NuVecAdd(&o->external_force, &o->external_force, &offset);
+      NuVecAdd(&o->launch_origin, &o->launch_origin, &offset);
+    } else {
+    idle:
+      o->animation = g_unk009618fc;
+    }
+    return;
   }
-  if (LedgeTerrain_Attach(o, facing, &position, &wall_angle) != 0) {
-    *out = position;
-    *(u16 *)(o->pad0 + 0x5a) = wall_angle;
+  if (o->ground != 0 || !(o->velocity.y <= 0.0f))
+    return;
+  if (g_unk00961718 != 0 &&
+      (g_unk009618fc == -1 || o->model->slots[g_unk009618fc] == 0))
+    return;
+  if (o->context != -1 &&
+      !(g_unk00960494 != -1 && o->context == g_unk00960494) &&
+      !(g_unk0096049c != -1 && o->context == g_unk0096049c &&
+        o->timer >= (f64)0.1f))
+    return;
+  if (!(o->b1fc & 0x80) && o->b1420 != 6)
+    return;
+  if (!(o->pad->magnitude > 0.0f))
+    return;
+  if (LedgeTerrain_Attach((LedgeObj_s *)o, GamePad_InputAngle(object, o->pad),
+                          &position, &wall_angle) == 0)
+    return;
+  o->context = g_unk00960490;
+  o->velocity = v000;
+  o->timer = 0.0f;
+  o->phase = 0;
+  animation = g_unk009618f4;
+  if (animation != -1 && o->model->slots[animation] != 0) {
+    o->hover_target =
+        AnimDuration(o->id, o->animation = animation, 0.0f, 0.0f, 1);
+  } else {
+    animation = g_unk009618fc;
+    o->hover_target = 0.1f;
+    o->animation = animation;
+    ResetAnimPacket((ANIMPACKET_s *)o->packet, animation);
   }
+  o->external_force.x = o->position.x;
+  o->external_force.y = position.y;
+  o->external_force.z = o->position.z;
+  o->facing = wall_angle + 0x8000;
+  o->launch_origin = position;
+  o->duration = 0.25f;
 }
 
 struct Unk005e2c60Obj {

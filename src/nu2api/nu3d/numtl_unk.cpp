@@ -1372,7 +1372,7 @@ typedef struct nunativetex_s {
   i32 platform;
 } NUNATIVETEX;
 // GLOBAL: LEGOBATMAN 0x029f1884
-extern NUNATIVETEX **g_unk029f1884;
+static NUNATIVETEX **g_unk029f1884 = 0;
 
 extern int g_unk_009a7280;
 
@@ -1383,7 +1383,7 @@ void SetUnk009a7280(int v) { g_unk_009a7280 = v; }
 // GLOBAL: LEGOBATMAN 0x029ee878
 extern i32 g_unk029ee878;
 // GLOBAL: LEGOBATMAN 0x029f1aac
-extern i32 *g_unk029f1aac;
+static i32 *g_unk029f1aac = 0;
 // GLOBAL: LEGOBATMAN 0x029e6510
 extern i32 g_unk029e6510;
 void NuTexUpdateSize(NUNATIVETEX *tex);
@@ -1509,7 +1509,7 @@ void NuMtlInitDefault(char *m) {
   *(i32 *)(m + 0x118) = -1;
 }
 
-// STUB: LEGOBATMAN 0x00728170
+// FUNCTION: LEGOBATMAN 0x00728170
 void NuTexInitEx(VARIPTR *buffer, i32 count) {
   NUNATIVETEX **list;
   i32 *order;

@@ -2710,6 +2710,307 @@ void CharConfig_ClearGCDataFlagsOnAll(u32 flags) {
     g_unk00acb82c[i].gcdata_flags &= ~flags;
 }
 
+struct CCAnim00628a70 {
+  char *name; // 0x00
+  u8 pad4[4];
+  i16 action_id; // 0x08
+  u8 pada[0x28 - 0xa];
+};
+
+// No byte arrays here: /GS would move the array of these up beside the cookie.
+struct CCEffect00628a70 {
+  i16 character_id; // 0x00
+  i16 f2;
+  i32 f4[10];
+};
+
+struct CCData00628a70 {
+  u8 pad0[4];
+  u32 model_flags; // 0x04
+  u8 pad8[0x10 - 8];
+  CCAnim00628a70 *animations; // 0x10
+  u16 animation_count;        // 0x14
+  u8 pad16[0x24 - 0x16];
+  CHARCONFIG_RUNTIME_s *runtime; // 0x24
+  CCEffect00628a70 *effects;     // 0x28
+  u8 pad2c[0x48 - 0x2c];
+};
+
+struct CCRuntime00628a70 {
+  u8 pad0[8];
+  i8 *layer_lookup; // 0x08
+  char *names;      // 0x0c
+  i32 name_count;   // 0x10
+};
+
+// The parser state at 0x00acb860.
+struct CCState00628a70 {
+  CCData00628a70 *character;     // 0x00
+  CHARCONFIG_RUNTIME_s *runtime; // 0x04
+  CCLAYER *layer_scratch;        // 0x08
+  u8 named_layers;               // 0x0c
+  u8 padd[3];
+  CCAnim00628a70 *animations; // 0x10
+  union {
+    u32 flags;
+    struct {
+      u32 flags_low : 7;
+      u32 permanent : 1;
+    };
+  }; // 0x14
+  i32 effect_count; // 0x18
+  i32 f1c;
+  CCEffect00628a70 *effect_scratch; // 0x20
+  i16 character_id;                 // 0x24
+  i16 source_id;                    // 0x26
+  u16 animation_count;              // 0x28
+  u8 pad2a[2];
+  VARIPTR *arena;                // 0x2c
+  VARIPTR *arena_end;            // 0x30
+  char animation_names[246][32]; // 0x34
+};
+
+#define CCS (*(CCState00628a70 *)&g_unk00acb860)
+
+struct CharData00629270;
+extern CharData00629270 *CDataList;
+#define CCDATA ((CCData00628a70 *)CDataList)
+
+// GLOBAL: LEGOBATMAN 0x00a98558
+extern char MiniBuffer[];
+// GLOBAL: LEGOBATMAN 0x00964030
+extern char ConfigChar_Keywords[];
+// GLOBAL: LEGOBATMAN 0x00963fc8
+extern f32 vehicle_timebase_dist[4];
+// GLOBAL: LEGOBATMAN 0x00963fd8
+extern i32 vehicle_timebase_nframes[4];
+// GLOBAL: LEGOBATMAN 0x00acd754
+extern i32 g_unk00acd754;
+
+i32 CharIDFromName(char *name);
+char *GCData_FindName(char *name);
+i32 NuFParPushCom2(NUFPAR *parser, void *commands, void *commands2);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+void Unk_00620780(void);
+
+// Stand-in for 0x00620b30 (lives in definedlocators_unk.cpp): gives its callers
+// its register convention.
+static i32 RedirectTextFile(char *text, char *filename, i32 name_size,
+                            i32 *char_id) {
+  i32 result = 0;
+  NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);
+  if (parser != 0) {
+    while (NuFParGetLine(parser) != 0) {
+      if (Text_StripComments(parser->line_buf, parser->line_buf, 1) == 0)
+        continue;
+      if (NuFParGetWord(parser) == 0)
+        continue;
+      if (NuStrICmp(parser->word_buf, "txt_file") == 0) {
+        if (result == 0 && NuFParGetWord(parser) != 0 &&
+            NuStrLen(parser->word_buf) < name_size) {
+          NuStrCpy(filename, parser->word_buf);
+          result = 1;
+          *char_id = CharIDFromName(filename);
+        }
+      } else if (result != 0) {
+        NuFParDestroy(parser);
+        return 2;
+      }
+    }
+    NuFParDestroy(parser);
+  }
+  return result;
+}
+
+// STUB: LEGOBATMAN 0x00628a70
+static i32 FUN_00628a70(i32 character_id, i32 source_id, char *directory,
+                        char *filename, VARIPTR *arena, VARIPTR *arena_end,
+                        i32 permanent, char *text, i32 text_length,
+                        i32 redirect, NUFPCOMJMP *game_keywords) {
+  i32 copy_id = source_id;
+  i32 redirected = 0;
+  CCData00628a70 *character = &CCDATA[character_id];
+  char redirected_name[64];
+  char path[128];
+  CCEffect00628a70 effects[33];
+  CCLAYER layers[32];
+  NUFPAR *parser;
+  char *buffer;
+  i32 length;
+  i32 i;
+  i32 bit;
+  i32 layer;
+  if (text != NULL) {
+    buffer = text;
+    length = text_length;
+  } else {
+    if (directory == NULL) {
+      goto done;
+    }
+    NuStrCpy(path, directory);
+    NuStrCat(path, filename);
+    buffer = MiniBuffer;
+    memset(buffer, 0, 0x8000);
+    length = NuFileLoadBuffer(path, buffer, 0x8000);
+    if (length <= 0) {
+      goto done;
+    }
+    MiniBuffer[length] = 0;
+    length = Text_StripComments(MiniBuffer, MiniBuffer, 1);
+    if (length <= 0) {
+      goto done;
+    }
+    if (redirect != 0) {
+      redirected = RedirectTextFile(MiniBuffer, redirected_name,
+                                    sizeof(redirected_name), &copy_id);
+      if (redirected != 0) {
+        NuStrCpy(path, directory);
+        NuStrCat(path, redirected_name);
+        NuStrCat(path, ".txt");
+        length = NuFileLoadBuffer(path, MiniBuffer, 0x8000);
+        if (length > 0) {
+          MiniBuffer[length] = 0;
+          length = Text_StripComments(MiniBuffer, MiniBuffer, 1);
+        } else {
+          redirected = 0;
+        }
+      }
+    }
+  }
+  if (length <= 0) {
+    goto done;
+  }
+
+  memset(&CCS, 0, sizeof(CCState00628a70));
+  CCS.character_id = (i16)character_id;
+  CCS.source_id = -1;
+  CCS.character = character;
+  CCS.runtime = character->runtime;
+  CCS.permanent = permanent;
+  CCS.effect_scratch = effects;
+  CCS.arena = arena;
+  CCS.arena_end = arena_end;
+  memset(effects, 0, sizeof(effects));
+  CCS.named_layers = 0;
+  CCS.layer_scratch = layers;
+  if (CCS.runtime->layers == NULL && (character->model_flags & 1) == 0 &&
+      arena != NULL && arena_end != NULL) {
+    CCS.runtime->layers = layers;
+    CCS.runtime->layer_count = 0;
+    CCS.flags |= 4;
+  } else {
+    CCS.named_layers = CCS.runtime->layer_count > 0;
+  }
+  if (CCS.character->animations == NULL && CCS.arena != NULL &&
+      CCS.arena_end != NULL) {
+    if (copy_id != -1 && CCDATA[copy_id].animations != NULL) {
+      CCS.source_id = (i16)copy_id;
+      CCS.character->animations = CCDATA[copy_id].animations;
+      CCS.character->animation_count = CCDATA[copy_id].animation_count;
+      CCS.character->effects = CCDATA[copy_id].effects;
+      CCS.flags &= ~0x40;
+    } else {
+      CCS.arena->addr = (CCS.arena->addr + 3) & ~3u;
+      CCS.character->animations = (CCAnim00628a70 *)CCS.arena->addr;
+      CCS.flags |= 0x40;
+    }
+  }
+  CCS.animations = CCS.character->animations;
+  for (i = 0; i < 4; ++i) {
+    CCS.runtime->awkward_locator[i] = -1;
+  }
+  parser = NuFParCreateMem("character", buffer, 0xffff);
+  if (parser != NULL) {
+    NuFParPushCom2(parser, ConfigChar_Keywords, game_keywords);
+    while (NuFParGetLine(parser) != 0) {
+      if (NuFParGetWord(parser) != 0) {
+        NuFParInterpretWord(parser);
+      }
+    }
+    NuFParDestroy(parser);
+  }
+  CCS.character->model_flags |= 1;
+  if ((CCS.flags & 8) != 0 && (CCS.flags & 0x10) == 0) {
+    CCS.runtime->turn_rate_2 = CCS.runtime->turn_rate_1;
+  }
+  if ((CCS.flags & 0x20) == 0 && (CCS.character->model_flags & 0x2000) != 0) {
+    for (i = 0; i < 4; ++i) {
+      CCS.runtime->ai_update_distance[i] = vehicle_timebase_dist[i];
+      CCS.runtime->ai_update_interval[i] = (u8)vehicle_timebase_nframes[i];
+    }
+  }
+  CharConfig_CalculateJumpStats(CCS.runtime->jump_speed,
+                                CCS.runtime->air_gravity,
+                                (float *)((char *)CCS.runtime + 0xc4),
+                                (float *)((char *)CCS.runtime + 0xc8));
+  CharConfig_CalculateJumpStats(CCS.runtime->jump_2_speed,
+                                CCS.runtime->air_gravity,
+                                (float *)((char *)CCS.runtime + 0xd0),
+                                (float *)((char *)CCS.runtime + 0xd4));
+  if ((CCS.flags & 0x40) != 0) {
+    CCS.character->animation_count = CCS.animation_count;
+    CCS.character->animations[CCS.animation_count].name = NULL;
+    CCS.character->animations[CCS.animation_count].action_id = -1;
+    CCS.animation_count++;
+    CCS.arena->addr = (u32)(character->animations + CCS.animation_count);
+    for (i = 0; i < CCS.animation_count - 1; ++i) {
+      if (((CCRuntime00628a70 *)CCS.runtime)->names == NULL) {
+        ((CCRuntime00628a70 *)CCS.runtime)->names = (char *)CCS.arena->addr;
+        ((CCRuntime00628a70 *)CCS.runtime)->name_count = 0;
+      }
+      char *name = GCData_FindName(CCS.animation_names[i]);
+      if (name != NULL) {
+        CCS.character->animations[i].name = name;
+      } else {
+        NuStrCpy((char *)CCS.arena->addr, CCS.animation_names[i]);
+        CCS.character->animations[i].name = (char *)CCS.arena->addr;
+        CCS.arena->char_ptr += NuStrLen(CCS.character->animations[i].name) + 1;
+        ((CCRuntime00628a70 *)CCS.runtime)->name_count++;
+      }
+    }
+    if (CCS.effect_count > 0) {
+      effects[CCS.effect_count++].character_id = -1;
+      CCS.arena->addr = (CCS.arena->addr + 3) & ~3u;
+      CCS.character->effects = (CCEffect00628a70 *)CCS.arena->addr;
+      NuMemCpy(CCS.character->effects, effects,
+               CCS.effect_count * sizeof(CCEffect00628a70));
+      CCS.arena->addr += CCS.effect_count * sizeof(CCEffect00628a70);
+    }
+  }
+  if ((CCS.flags & 4) != 0) {
+    if (CCS.runtime->layer_count <= 0) {
+      CCS.runtime->layers = NULL;
+      CCS.runtime->layer_count = 0;
+    } else {
+      CCS.arena->addr = (CCS.arena->addr + 3) & ~3u;
+      CCS.runtime->layers = (CCLAYER *)CCS.arena->addr;
+      CCS.arena->addr += CCS.runtime->layer_count * sizeof(CCLAYER);
+      NuMemCpy(CCS.runtime->layers, CCS.layer_scratch,
+               CCS.runtime->layer_count * sizeof(CCLAYER));
+      ((CCRuntime00628a70 *)CCS.runtime)->layer_lookup = (i8 *)CCS.arena->addr;
+      CCS.arena->addr += 32;
+      for (bit = 0; bit < 32; ++bit) {
+        for (layer = 0; layer < CCS.runtime->layer_count; ++layer) {
+          if (CCS.runtime->layers[layer].mask_bit == bit) {
+            ((CCRuntime00628a70 *)CCS.runtime)->layer_lookup[bit] = (i8)layer;
+          }
+        }
+      }
+    }
+  }
+  if (CCS.arena != NULL && CCS.arena_end != NULL &&
+      CCS.arena->addr >= CCS.arena_end->addr) {
+    Unk_00620780();
+  }
+done:
+  g_unk00acd754 = 0;
+  return redirected;
+}
+
+#undef CCDATA
+#undef CCS
+
 // FUNCTION: LEGOBATMAN 0x00620c40
 void CC_name_id(NUFPAR *parser) {
   g_unk00acb860->name_id = NuFParGetInt(parser);
@@ -3003,14 +3304,7 @@ void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
 i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
 i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
                          i32 *size);
-i32 RedirectTextFile(char *text, char *filename, i32 name_size, i32 *char_id);
-void Unk_00620780(void);
 void Unk_00620790(void);
-// Custom register convention in the original (buf_end in ecx, perm in edx).
-i32 __fastcall FUN_00628a70(variptr_u *buf_end, i32 perm, i32 id,
-                            i32 redirect_id, char *directory, char *filename,
-                            variptr_u *buf, char *data, i32 size, i32 load,
-                            NUFPCOMJMP *game_keywords);
 
 // Stand-in for the empty 0x00620790 as seen with an argument.
 __declspec(noinline) static void CharConfigPakDiagnostic(char *path) {}
@@ -3088,8 +3382,8 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
             }
           }
           if (size > 0) {
-            result = FUN_00628a70(&things_buffer_end, 1, id, redirect_id, NULL,
-                                  NULL, &things_buffer, ConfigBuffer, size, 0,
+            result = FUN_00628a70(id, redirect_id, NULL, NULL, &things_buffer,
+                                  &things_buffer_end, 1, ConfigBuffer, size, 0,
                                   game_keywords);
           }
         } else {
@@ -3102,11 +3396,10 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
       }
     } else {
       if (permanent != 0) {
-        result =
-            FUN_00628a70(&things_buffer_end, 1, id, -1, directory, filename,
-                         &things_buffer, NULL, 0, 1, game_keywords);
+        result = FUN_00628a70(id, -1, directory, filename, &things_buffer,
+                              &things_buffer_end, 1, NULL, 0, 1, game_keywords);
       } else {
-        result = FUN_00628a70(NULL, 0, id, -1, directory, filename, NULL, NULL,
+        result = FUN_00628a70(id, -1, directory, filename, NULL, NULL, 0, NULL,
                               0, 1, game_keywords);
       }
     }
@@ -3128,15 +3421,15 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
         continue;
       }
       g_unk00acd754 = 1;
-      FUN_00628a70(&things_buffer_end, 0, id, redirect_id, NULL, NULL,
-                   &things_buffer, ConfigBuffer, size, 0, game_keywords);
+      FUN_00628a70(id, redirect_id, NULL, NULL, &things_buffer,
+                   &things_buffer_end, 0, ConfigBuffer, size, 0, game_keywords);
     } else {
       g_unk00acd754 = 1;
       if (permanent != 0) {
-        FUN_00628a70(&things_buffer_end, 1, id, redirect_id, directory,
-                     filename, &things_buffer, NULL, 0, 0, game_keywords);
+        FUN_00628a70(id, redirect_id, directory, filename, &things_buffer,
+                     &things_buffer_end, 1, NULL, 0, 0, game_keywords);
       } else {
-        FUN_00628a70(NULL, 0, id, redirect_id, directory, filename, NULL, NULL,
+        FUN_00628a70(id, redirect_id, directory, filename, NULL, NULL, 0, NULL,
                      0, 0, game_keywords);
       }
     }

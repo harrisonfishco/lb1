@@ -881,16 +881,14 @@ void NuFParClose(NUFPAR *parser);
 void Unk_00653440(char *path);
 
 // GLOBAL: LEGOBATMAN 0x00ad1bdc
-extern i32 load_nflowboxes;
+static i32 load_nflowboxes = 0;
 // GLOBAL: LEGOBATMAN 0x00966e9c
 extern u8 cfgtab_gitcount[];
 // GLOBAL: LEGOBATMAN 0x00966eac
 extern u8 cfgtab_git[];
 
 // from saga-pc legoapi/gizflow.cpp
-// STUB: LEGOBATMAN 0x00654e30
-// Register swap only: the original keeps flow in esi and path/parser in edi,
-// ours loads path into esi early and keeps flow in edi.
+// FUNCTION: LEGOBATMAN 0x00654e30
 GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer,
                      VARIPTR *end) {
   FLOWREMAP remaps[96];

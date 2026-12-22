@@ -662,6 +662,294 @@ void MenuRepeat(i32 *held, i32 *repeat, f32 *repeat_time, u8 *repeat_count,
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00ad72d8
+extern i32 MenuResult;
+// GLOBAL: LEGOBATMAN 0x00ad7310
+extern f32 menu_pulsate_speed;
+// GLOBAL: LEGOBATMAN 0x00ad730c
+extern i32 menu_pulsate_angle;
+// GLOBAL: LEGOBATMAN 0x00ad7314
+extern f32 menu_pulsate;
+// GLOBAL: LEGOBATMAN 0x00ad734c
+extern f32 sfx_wait;
+// GLOBAL: LEGOBATMAN 0x0099e3a4
+extern f32 g_menuPromptAlphaMin;
+// GLOBAL: LEGOBATMAN 0x00ad733c
+extern i32 MenuSuppressUpHeld;
+// GLOBAL: LEGOBATMAN 0x00ad7340
+extern i32 MenuSuppressDownHeld;
+// GLOBAL: LEGOBATMAN 0x00ad7344
+extern i32 MenuSuppressLeftHeld;
+// GLOBAL: LEGOBATMAN 0x00ad7348
+extern i32 MenuSuppressRightHeld;
+// GLOBAL: LEGOBATMAN 0x0099e390
+extern i32 MENUSFX_MENUMOVE;
+
+typedef void (*MENUUPDATEFN)(MENU *menu);
+
+struct nuvec_s;
+void PlaySfxById(i32 sfx_id, nuvec_s *position);
+
+// FUNCTION: LEGOBATMAN 0x006bfaf0
+i32 FUN_006bfaf0(u32 primary_held, u32 primary_pressed, u32 alternate_held,
+                 u32 alternate_pressed, f32 elapsed, u32 confirm_mask,
+                 u32 cancel_mask, u32 start_mask, u32 select_mask) {
+  i32 previous_item = 0;
+  MENU *menu;
+  u32 held;
+  u32 pressed;
+  i32 up_pressed;
+  i32 down_pressed;
+  i32 left_pressed;
+  i32 right_pressed;
+  i32 up_held;
+  i32 down_held;
+  i32 left_held;
+  i32 right_held;
+  i32 confirm_pressed;
+  i32 cancel_pressed;
+  u32 start_pressed;
+  u32 select_pressed;
+  u32 action_04_pressed;
+  u32 action_08_pressed;
+  i32 output_up_pressed;
+  i32 output_down_pressed;
+  i32 column_count;
+  i32 row_count;
+  i32 row_clamped;
+  i16 first_column;
+  i16 last_column;
+  i16 first_row;
+  i16 last_row;
+
+  MenuResult = 0;
+  if (MenuValidated == 0) {
+    return 0;
+  }
+
+  menu = (MENU *)&GameMenu[GameMenuLevel];
+  if (MenuFadeEnabled != 0) {
+    if (MenuAlpha < 1.0f) {
+      MenuAlpha += elapsed + elapsed;
+      if (MenuAlpha > 1.0f) {
+        MenuAlpha = 1.0f;
+      }
+    }
+  } else {
+    MenuAlpha = 1.0f;
+  }
+
+  MenuA = (i32)(NuSinApprox((i32)(MenuAlpha * 16384.0)) * 128.0);
+
+  if (menu_pulsate_speed > 0.0f) {
+    menu_pulsate_angle += (i32)(elapsed * 65536.0 * menu_pulsate_speed);
+    menu_pulsate = (NuSinApprox(menu_pulsate_angle) + 1.0) * 0.5;
+  } else {
+    menu_pulsate = 0.0f;
+  }
+  MenuSFX = -1;
+  if (sfx_wait > 0.0f) {
+    sfx_wait -= elapsed;
+  }
+  if (menu->menu == -1) {
+    return 0;
+  }
+
+  held = primary_held;
+  pressed = primary_pressed;
+  if ((held & 0xf000) == 0) {
+    held |= alternate_held;
+  }
+  if ((pressed & 0xf000) == 0) {
+    pressed |= alternate_pressed;
+  }
+
+  if (MenuAlpha < g_menuPromptAlphaMin) {
+    held = 0;
+    pressed = 0;
+  }
+
+  up_pressed = pressed & 0x1000;
+  down_pressed = pressed & 0x4000;
+  left_pressed = pressed & 0x8000;
+  right_pressed = pressed & 0x2000;
+  up_held = held & 0x1000;
+  if (MenuSuppressUpHeld != 0) {
+    if (up_held != 0) {
+      up_held = 0;
+    } else {
+      MenuSuppressUpHeld = 0;
+    }
+  }
+  down_held = held & 0x4000;
+  if (MenuSuppressDownHeld != 0) {
+    if (down_held != 0) {
+      down_held = 0;
+    } else {
+      MenuSuppressDownHeld = 0;
+    }
+  }
+  left_held = held & 0x8000;
+  if (MenuSuppressLeftHeld != 0) {
+    if (left_held != 0) {
+      left_held = 0;
+    } else {
+      MenuSuppressLeftHeld = 0;
+    }
+  }
+  right_held = held & 0x2000;
+  if (MenuSuppressRightHeld != 0) {
+    if (right_held != 0) {
+      right_held = 0;
+    } else {
+      MenuSuppressRightHeld = 0;
+    }
+  }
+
+  action_04_pressed = pressed & 4;
+  action_08_pressed = pressed & 8;
+  confirm_pressed = pressed & confirm_mask;
+  cancel_pressed = pressed & cancel_mask;
+  start_pressed = pressed & start_mask;
+  select_pressed = pressed & select_mask;
+  if (menu->time_04 == 0.0f) {
+    confirm_pressed = cancel_pressed = 0;
+  }
+
+  if (up_pressed != 0 && down_pressed != 0) {
+    up_pressed = down_pressed = 0;
+  }
+  if (left_pressed != 0 && right_pressed != 0) {
+    left_pressed = right_pressed = 0;
+  }
+  if (up_held != 0 && down_held != 0) {
+    up_held = down_held = 0;
+  }
+  if (left_held != 0 && right_held != 0) {
+    left_held = right_held = 0;
+  }
+  if (action_04_pressed != 0 && action_08_pressed != 0) {
+    action_04_pressed = action_08_pressed = 0;
+  }
+
+  output_up_pressed = up_pressed;
+  output_down_pressed = down_pressed;
+  if (menu->input_disabled != 0) {
+    up_pressed = 0;
+    down_pressed = 0;
+    start_pressed = 0;
+    confirm_pressed = 0;
+    cancel_pressed = 0;
+  }
+
+  MenuRepeat(&up_held, &up_pressed, &menu->repeat_up_time,
+             &menu->repeat_up_count, 0.1f, elapsed);
+  MenuRepeat(&down_held, &down_pressed, &menu->repeat_down_time,
+             &menu->repeat_down_count, 0.1f, elapsed);
+  MenuRepeat(&left_held, &left_pressed, &menu->repeat_left_time,
+             &menu->repeat_left_count, 0.1f, elapsed);
+  MenuRepeat(&right_held, &right_pressed, &menu->repeat_right_time,
+             &menu->repeat_right_count, 0.1f, elapsed);
+
+  first_column = menu->first_column;
+  last_column = menu->last_column;
+  column_count = last_column - first_column + 1;
+  first_row = menu->first_row;
+  last_row = menu->last_row;
+  row_count = last_row - first_row + 1;
+  if (menu->transition_time < menu->transition_duration) {
+    confirm_pressed = cancel_pressed = 0;
+    menu->transition_time += elapsed;
+    if (menu->transition_time >= menu->transition_duration) {
+      menu->transition_time = menu->transition_duration;
+      if (menu->flags_17 != -1) {
+        NewMenu(menu->flags_17, -1, -1);
+      }
+    }
+  } else {
+    row_clamped = 0;
+    previous_item = menu->selected_row;
+    if (menu->selected_row < first_row) {
+      menu->selected_row = first_row;
+      row_clamped = 1;
+    } else if (menu->selected_row > last_row) {
+      menu->selected_row = last_row;
+      row_clamped = 1;
+    } else if (*(u8 *)&MenuInfo[menu->menu].data2 != 0) {
+      if (down_pressed != 0) {
+        if (++menu->selected_row > last_row) {
+          menu->selected_row = first_row;
+        }
+      } else if (up_pressed != 0) {
+        if (--menu->selected_row < first_row) {
+          menu->selected_row = last_row;
+        }
+      }
+    } else if (down_pressed != 0 && menu->selected_row < last_row) {
+      ++menu->selected_row;
+    } else if (up_pressed != 0 && menu->selected_row > first_row) {
+      --menu->selected_row;
+    }
+    if (menu->selected_row != previous_item) {
+      menu->time_04 = 0.0f;
+      if (row_clamped == 0) {
+        MenuSFX = MENUSFX_MENUMOVE;
+      }
+    }
+    if (menu->state == 1 || (menu->state == 2 && menu->selected_row == 0) ||
+        (menu->state == 3 && menu->selected_row != last_row)) {
+      previous_item = menu->selected_column;
+      if (menu->selected_column < menu->first_column) {
+        menu->selected_column = menu->first_column;
+      } else if (menu->selected_column > menu->last_column) {
+        menu->selected_column = menu->last_column;
+      }
+      if (right_pressed != 0 && menu->selected_column < menu->last_column) {
+        ++menu->selected_column;
+      } else if (left_pressed != 0 &&
+                 menu->selected_column > menu->first_column) {
+        --menu->selected_column;
+      }
+      if (menu->selected_column != previous_item) {
+        MenuSFX = MENUSFX_MENUMOVE;
+        menu->time_04 = 0.0f;
+      }
+    }
+  }
+  menu->selected_item = menu->selected_row;
+  menu->selected_item_column = menu->selected_column;
+  menu->previous_item = previous_item;
+  menu->buttons_held = held;
+  menu->buttons_pressed = pressed;
+  menu->column_count = column_count;
+  menu->row_count = row_count;
+  menu->up_pressed = output_up_pressed;
+  menu->down_pressed = output_down_pressed;
+  menu->left_pressed = left_pressed;
+  menu->right_pressed = right_pressed;
+  menu->confirm_pressed = confirm_pressed;
+  menu->cancel_pressed = cancel_pressed;
+  menu->up_held = up_held;
+  menu->down_held = down_held;
+  menu->left_held = left_held;
+  menu->right_held = right_held;
+  menu->start_pressed = start_pressed;
+  menu->select_pressed = select_pressed;
+  menu->action_04_pressed = action_04_pressed;
+  menu->action_08_pressed = action_08_pressed;
+  menu->menu_time += elapsed;
+  menu->time_04 += elapsed;
+
+  if ((MENUUPDATEFN)MenuInfo[menu->menu].data[3] != 0) {
+    ((MENUUPDATEFN)MenuInfo[menu->menu].data[3])(menu);
+  }
+  if (MenuSFX != -1 && menu->input_disabled == 0) {
+    PlaySfxById(MenuSFX, 0);
+    MenuSFX = -1;
+  }
+  return MenuResult;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c01d0

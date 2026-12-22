@@ -349,7 +349,7 @@ extern u8 g_shadowsEnabled;
 struct nulight_s;
 
 // GLOBAL: LEGOBATMAN 0x00ad0bcc
-extern nulight_s *PCShadowCurrentLight;
+static nulight_s *PCShadowCurrentLight = 0;
 
 void NuSpecialAddShadowLight(nulight_s *light);
 
@@ -513,6 +513,213 @@ void LightGameObject(LgoObj *object, void *set) {
   object->flags &= ~0x800u;
 }
 
+struct Unk63e9b0GameChar {
+  char pad0[0x13c];
+  u32 f13c;
+  char pad140[4];
+  u32 f144;
+};
+struct Unk63e9b0CharData {
+  char pad0[0x24];
+  Unk63e9b0GameChar *game_character;
+};
+struct Unk63e9b0Obj {
+  char pad0[0x54];
+  Unk63e9b0CharData *character_data;
+  char pad58[0x1fc - 0x58];
+  u8 f1fc;
+  char pad1fd[0x24c - 0x1fd];
+  signed char f24c;
+  char pad24d[0x257 - 0x24d];
+  u8 dead;
+  char pad258[0x5e0 - 0x258];
+  nuvec_s pk_intensity[3];
+  nuvec_s pk_direction[3];
+  nuvec_s pk_ambient;
+  char pad634[0x81c - 0x634];
+  nuvec_s st_ambient;
+  nuvec_s st_intensity[3];
+  nuvec_s st_direction[3];
+  char pad870[0x120c - 0x870];
+  f32 f120c;
+  char pad1210[0x1260 - 0x1210];
+  f32 f1260;
+  char pad1264[0x1534 - 0x1264];
+  f32 f1534;
+  char pad1538[0x154c - 0x1538];
+  f32 f154c;
+  char pad1550[0x15c6 - 0x1550];
+  u8 f15c6;
+  signed char f15c7;
+};
+struct Unk63e9b0Owner {
+  Unk63e9b0Obj *owner;
+};
+
+i32 qrand(void);
+unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+
+// GLOBAL: LEGOBATMAN 0x00965868
+extern f32 g_unk00965868;
+// GLOBAL: LEGOBATMAN 0x0096586c
+extern f32 g_unk0096586c;
+// GLOBAL: LEGOBATMAN 0x00965870
+extern f32 g_unk00965870;
+// GLOBAL: LEGOBATMAN 0x00965844
+extern f32 g_unk00965844;
+// GLOBAL: LEGOBATMAN 0x00ad0bb4
+extern f32 g_unk00ad0bb4;
+// GLOBAL: LEGOBATMAN 0x00ad0bb8
+extern f32 g_unk00ad0bb8;
+// GLOBAL: LEGOBATMAN 0x00965840
+extern i32 g_unk00965840;
+// GLOBAL: LEGOBATMAN 0x00ad0bc0
+extern i32 (*g_unk00ad0bc0)(Unk63e9b0Obj *);
+// GLOBAL: LEGOBATMAN 0x00ad0bbc
+extern f32 g_unk00ad0bbc;
+// GLOBAL: LEGOBATMAN 0x00965848
+extern f32 g_unk00965848;
+// GLOBAL: LEGOBATMAN 0x0096584c
+extern f32 g_unk0096584c;
+// GLOBAL: LEGOBATMAN 0x00a96028
+extern f32 g_unk00a96028;
+// GLOBAL: LEGOBATMAN 0x0096583c
+extern i32 g_unk0096583c;
+// GLOBAL: LEGOBATMAN 0x009657e0
+extern f32 g_unk009657e0;
+
+// FUNCTION: LEGOBATMAN 0x0063e9b0
+extern "C" void FUN_0063e9b0(Unk63e9b0Owner *object) {
+  Unk63e9b0Obj *owner = object->owner;
+  nuvec_s ambient;
+  nuvec_s intensity[3];
+  nuvec_s direction[3];
+  f32 red;
+  f32 green;
+  f32 blue;
+  i32 index;
+  if (Cheats_CheckFlags(1) != 0) {
+    SetZeroLights();
+    return;
+  }
+  if (owner->dead != 0) {
+    SetLights(&owner->pk_intensity[0], &owner->pk_direction[0],
+              &owner->pk_intensity[1], &owner->pk_direction[1],
+              &owner->pk_intensity[2], &owner->pk_direction[2],
+              &owner->pk_ambient);
+    return;
+  }
+  red = green = blue = 1.0f;
+  ambient = owner->st_ambient;
+  intensity[0] = owner->st_intensity[0];
+  direction[0] = owner->st_direction[0];
+  intensity[1] = owner->st_intensity[1];
+  direction[1] = owner->st_direction[1];
+  intensity[2] = owner->st_intensity[2];
+  direction[2] = owner->st_direction[2];
+  if (g_unk00965868 == 1.0f && g_unk0096586c == 1.0f && g_unk00965870 == 1.0f) {
+    if (owner->f154c > 0.0f) {
+      f32 flash = (f32)(owner->f154c / (f64)0.4f);
+      if (owner->character_data->game_character->f144 & 0x10000000) {
+        flash = (f32)(flash + 1.0);
+        red = flash;
+        green = flash;
+        blue = flash;
+      } else {
+        red = (f32)(((f64)g_unk00965844 - 1.0) * flash + 1.0);
+        green = (f32)(((f64)g_unk00ad0bb4 - 1.0) * flash + 1.0);
+        blue = (f32)(((f64)g_unk00ad0bb8 - 1.0) * flash + 1.0);
+      }
+    } else if (g_unk00965840 != 0 && (owner->f1fc & 0x80) &&
+               owner->f120c > 0.0f &&
+               (owner->f120c >= 2.0f ||
+                (f64)NuFmod(owner->f120c, 0.4f) >= (f64)0.2f)) {
+      if (owner->f24c == 1) {
+        red = 1.7f;
+        green = 2.0f;
+        blue = 1.4f;
+      } else {
+        red = 1.4f;
+        green = 1.85f;
+        blue = 2.0f;
+      }
+    } else if ((owner->character_data->game_character->f13c & 0x8000) &&
+               !(owner->f1fc & 0x80)) {
+      red = 1.4f;
+      green = 1.85f;
+      blue = 2.0f;
+    } else if (g_unk00ad0bc0 != NULL && g_unk00ad0bc0(owner) != 0) {
+      f32 flicker = qrand() < 0x8000 ? 1.0f : 0.25f;
+      if (owner->character_data->game_character->f144 & 0x10000000) {
+        blue = flicker + flicker;
+        red = green = blue;
+      } else {
+        red = g_unk00ad0bbc * flicker;
+        green = g_unk00965848 * flicker;
+        blue = g_unk0096584c * flicker;
+      }
+    } else if (owner->f1260 > 0.0f) {
+      i32 angle = (i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f * 65536.0);
+      red = green = blue =
+          (f32)(NuSinApprox(angle) * (owner->f1260 * 0.5) + 1.0);
+    } else if (g_unk0096583c != 0 && (owner->f1fc & 0x80) &&
+               owner->f15c7 == 1 && owner->f15c6 > 1 && owner->f154c < -0.5f) {
+      f32 flash =
+          (f32)((1.0 - NuSinApprox(0x4000 - (i32)(((1.0f - -owner->f154c) +
+                                                   (1.0f - -owner->f154c)) *
+                                                  -65536.0))) *
+                0.5 * (f64)0.333f);
+      red = (f32)(((f64)g_unk00965844 - 1.0) * flash + 1.0);
+      green = (f32)(((f64)g_unk00ad0bb4 - 1.0) * flash + 1.0);
+      blue = (f32)(((f64)g_unk00ad0bb8 - 1.0) * flash + 1.0);
+    } else if (owner->f1534 > 0.0f && owner->f24c != -1) {
+      u16 angle =
+          (u16)(NuFmod((f32)(2.5 - owner->f1534), 0.5f) * 2.0f * 65536.0);
+      red = green = blue = (f32)(NuSinApprox(angle) + 1.0);
+    }
+  } else {
+    red = g_unk00965868;
+    green = g_unk0096586c;
+    blue = g_unk00965870;
+    g_unk00965868 = g_unk0096586c = g_unk00965870 = 1.0f;
+  }
+  if (owner->character_data->game_character->f13c & 0x8000) {
+    red *= g_unk009657e0;
+    if (red > 2.0f) {
+      red = 2.0f;
+    }
+    green *= g_unk009657e0;
+    if (green > 2.0f) {
+      green = 2.0f;
+    }
+    blue *= g_unk009657e0;
+    if (blue > 2.0f) {
+      blue = 2.0f;
+    }
+  }
+  if (red != 1.0f) {
+    ambient.x *= red;
+    for (index = 0; index < 3; ++index) {
+      intensity[index].x *= red;
+    }
+  }
+  if (green != 1.0f) {
+    ambient.y *= green;
+    for (index = 0; index < 3; ++index) {
+      intensity[index].y *= green;
+    }
+  }
+  if (blue != 1.0f) {
+    ambient.z *= blue;
+    for (index = 0; index < 3; ++index) {
+      intensity[index].z *= blue;
+    }
+  }
+  ZeroLightSetupPrivate(&direction[0], &intensity[0], &direction[1],
+                        &intensity[1], &direction[2], &intensity[2]);
+  LightingSetAmbientLight(&ambient);
+}
+
 struct Unk63f0f0Block {
   i32 active;
   f32 f1;
@@ -526,6 +733,7 @@ i32 Players_AveragePos(nuvec_s *position, void *socket_position);
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern "C" f32 FUN_00716f20(f32 x);
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
+nuvec_s *NuCameraGetAxes(void);
 nuvec_s *NuCameraGetAxes2(void);
 void NuVecInvMtxRotateTranslate_00692400(nuvec_s *out, nuvec_s *v, nuvec_s *m);
 void Unk_007149e0(Unk63f0f0Block *src);
@@ -715,7 +923,7 @@ extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 // GLOBAL: LEGOBATMAN 0x0096592c
 extern nuvec_s g_unk0096592c;
 // GLOBAL: LEGOBATMAN 0x00965938
-extern f32 g_unk00965938;
+static f32 g_unk00965938 = 5.0f;
 // GLOBAL: LEGOBATMAN 0x0096593c
 extern f32 g_unk0096593c;
 // GLOBAL: LEGOBATMAN 0x00965940
@@ -732,7 +940,7 @@ extern void *g_unk00a96128;
 extern i32 g_unk00ad0bd0;
 
 // from saga-pc legoapi/lighting.cpp SetShadowLight
-// STUB: LEGOBATMAN 0x0063f580
+// FUNCTION: LEGOBATMAN 0x0063f580
 void SetShadowLight(void) {
   nuvec_s center;
   nuvec_s target;
@@ -743,7 +951,7 @@ void SetShadowLight(void) {
   f32 secondary_strength;
   void *camera;
   if (g_unk00acb71c != 0) {
-    NUMTX *current = (NUMTX *)NuCameraGetAxes2();
+    NUMTX *current = (NUMTX *)NuCameraGetAxes();
     center.x = (f64)current->m20 * 2.0 + current->m30;
     center.y = (f64)current->m21 * 2.0 + current->m31;
     center.z = (f64)current->m22 * 2.0 + current->m32;

@@ -334,9 +334,10 @@ struct StatusPacket64 {
   u8 mission;
   char padb4[0xbc - 0xb4];
   u32 flags;
-  char padc0[0xc3 - 0xc0];
+  char padc0[0xc2 - 0xc0];
+  u8 minikit_current; // 0xc2
   u8 minikit_max;
-  char padc4;
+  u8 minikit_count; // 0xc4
   u8 stage_count;
   i8 current;
   char padc7[0xc9 - 0xc7];
@@ -1371,6 +1372,169 @@ void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src) {
   g_unk00ad18c0 = src[6];
   g_unk00ad18c4 = src[7];
   g_unk00ad191c = ((f32 *)src)[8];
+}
+
+// One minikit model set of the world, 0x18 each from 0x2994.
+struct StatusMiniKitSet64 {
+  void *scene;
+  StatusPiece64 *pieces;
+  u8 piece_count;
+  char pad9[0x18 - 9];
+};
+struct StatusWorldMiniKitSets64 {
+  char pad0[0x2994];
+  StatusMiniKitSet64 minikit[1];
+};
+// GLOBAL: LEGOBATMAN 0x00ad15ac
+extern i32 g_unk00ad15ac;
+float NuFmod(float a, float b);
+struct Unk47e300Player;
+
+// FUNCTION: LEGOBATMAN 0x00650790
+void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,
+                  i32 max_pieces, Unk47e300Player *player, f32 phase,
+                  i32 area) {
+  StatusPacket64 *packet = (StatusPacket64 *)player;
+  if (((StatusWorldMiniKitSets64 *)g_unk00960894)->minikit[area].scene == 0 ||
+      ((StatusWorldMiniKitSets64 *)g_unk00960894)->minikit[area].pieces == 0) {
+    return;
+  }
+  NUVEC offset = v000;
+  NUVEC done;
+  done.x = done.y = done.z = scale;
+  NUVEC growing;
+  growing.x = growing.y = growing.z = collected_scale;
+  switch (((StatusWorldMiniKitSets64 *)g_unk00960894)
+              ->minikit[area]
+              .pieces[g_unk00ad15ac]
+              .direction) {
+  case 0:
+    offset.x += NuSinApprox((i32)(phase * 32768.0)) * g_unk00966b74;
+    break;
+  case 1:
+    offset.x -= NuSinApprox((i32)(phase * 32768.0)) * g_unk00966b74;
+    break;
+  case 2:
+    offset.y += NuSinApprox((i32)(phase * 32768.0)) * g_unk00966b74;
+    break;
+  case 3:
+    offset.y -= NuSinApprox((i32)(phase * 32768.0)) * g_unk00966b74;
+    break;
+  case 4:
+    offset.z -= NuSinApprox((i32)(phase * 32768.0)) * g_unk00966b74;
+    break;
+  case 5:
+    offset.z += NuSinApprox((i32)(phase * 32768.0)) * g_unk00966b74;
+    break;
+  }
+  for (i32 index = 0; index < packet->minikit_count; index++) {
+    if (index >= ((StatusWorldMiniKitSets64 *)g_unk00960894)
+                     ->minikit[area]
+                     .piece_count ||
+        index >= max_pieces) {
+      break;
+    }
+    StatusMtx64 matrix = ((StatusWorldMiniKitSets64 *)g_unk00960894)
+                             ->minikit[area]
+                             .pieces[index]
+                             .matrix;
+    if (index >= packet->minikit_current) {
+      NuMtxScale((numtx_s *)&matrix, (nuvec_s *)&growing);
+      f32 reveal = index == packet->minikit_current ? g_unk00ad1280 : 1.0f;
+      reveal = NuCosApprox((i32)(reveal * 16384.0 + 49152.0));
+      switch (((StatusWorldMiniKitSets64 *)g_unk00960894)
+                  ->minikit[area]
+                  .pieces[index]
+                  .direction) {
+      case 0:
+        matrix.m[3][0] -= (((StatusWorldMiniKitSets64 *)g_unk00960894)
+                                   ->minikit[area]
+                                   .pieces[index]
+                                   .direction_index *
+                               0.025f +
+                           0.25) *
+                          reveal;
+        break;
+      case 1:
+        matrix.m[3][0] += (((StatusWorldMiniKitSets64 *)g_unk00960894)
+                                   ->minikit[area]
+                                   .pieces[index]
+                                   .direction_index *
+                               0.025f +
+                           0.25) *
+                          reveal;
+        break;
+      case 2:
+        matrix.m[3][1] -= (((StatusWorldMiniKitSets64 *)g_unk00960894)
+                                   ->minikit[area]
+                                   .pieces[index]
+                                   .direction_index *
+                               0.025f +
+                           0.25) *
+                          reveal;
+        break;
+      case 3:
+        matrix.m[3][1] += (((StatusWorldMiniKitSets64 *)g_unk00960894)
+                                   ->minikit[area]
+                                   .pieces[index]
+                                   .direction_index *
+                               0.025f +
+                           0.25) *
+                          reveal;
+        break;
+      case 4:
+        matrix.m[3][2] += (((StatusWorldMiniKitSets64 *)g_unk00960894)
+                                   ->minikit[area]
+                                   .pieces[index]
+                                   .direction_index *
+                               0.025f +
+                           0.25) *
+                          reveal;
+        break;
+      case 5:
+        matrix.m[3][2] -= (((StatusWorldMiniKitSets64 *)g_unk00960894)
+                                   ->minikit[area]
+                                   .pieces[index]
+                                   .direction_index *
+                               0.025f +
+                           0.25) *
+                          reveal;
+        break;
+      }
+    } else {
+      NuMtxScale((numtx_s *)&matrix, (nuvec_s *)&done);
+    }
+    if (index <= g_unk00ad15ac) {
+      matrix.m[3][0] += offset.x;
+      matrix.m[3][1] += offset.y;
+      matrix.m[3][2] += offset.z;
+    }
+    NuMtxRotateYInline(&matrix.m[0][0],
+                       (u16)(NuFmod(g_unk00a96020, 2.0f) * 0.5 * 65536.0));
+    NuMtxRotateZInline(&matrix.m[0][0],
+                       (u16)(NuSinApprox((u16)(NuFmod(g_unk00a96020, 2.24f) /
+                                               2.24f * 65536.0)) *
+                             2730.0));
+    NuMtxRotateXInline(&matrix.m[0][0],
+                       (u16)(NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.87f) /
+                                               1.87f * 65536.0)) *
+                                 2730.0 -
+                             5461.0));
+    StatusWorldMiniKitSets64 *world = (StatusWorldMiniKitSets64 *)g_unk00960894;
+    matrix.m[3][0] += g_unk009cca74 * x;
+    matrix.m[3][1] += g_unk009ccac4 * y;
+    matrix.m[3][2] += z;
+    if (index < 10) {
+      g_unk00ad15b0[index].matrix = matrix;
+      g_unk00ad15b0[index].piece = &world->minikit[area].pieces[index];
+      g_unk00ad15b0[index].active = 1;
+    }
+    if (((StatusWorldObjects64 *)world)->objects[g_unk00967730].exists != 0) {
+      DrawPanel3DObjectMtxNoAlpha(
+          (nuhspecial_s *)&world->minikit[area].pieces[index],
+          (numtx_s *)&matrix);
+    }
+  }
 }
 
 // GLOBAL: LEGOBATMAN 0x00a95fe0

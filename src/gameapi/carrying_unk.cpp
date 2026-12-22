@@ -323,6 +323,176 @@ void FUN_00645660(Unk645660Obj *obj) {
   }
 }
 
+struct Unk006458d0Techno {
+  numtx_s mtx; // 0x00
+  u8 pad40[0x58 - 0x40];
+  nuvec_s v58; // 0x58
+  u8 pad64[0xb0 - 0x64];
+  char *type; // 0xb0, special lives at +0x30
+};
+
+// The carry slot of unk_00642690.cpp (g_unk00ad1080).
+struct Unk00ad1080 {
+  u8 active;
+  u8 b1;
+  u8 pad2[2];
+  f32 f4;
+  GameObject_s *p[2];
+  i32 f10;
+  nuvec_s v14;
+};
+
+// GLOBAL: LEGOBATMAN 0x00966720
+extern i32 g_unk00966720;
+// GLOBAL: LEGOBATMAN 0x0096671c
+extern i32 g_unk0096671c;
+// GLOBAL: LEGOBATMAN 0x00966750
+extern i32 g_unk00966750;
+// GLOBAL: LEGOBATMAN 0x00ab0598
+extern i32 dco_locatorposonly;
+// GLOBAL: LEGOBATMAN 0x009ca98c
+extern f32 g_unk009ca98c;
+struct WORLDINFO_s;
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *g_unk00960894;
+
+Unk00ad1080 *FUN_00642b00(void *key);
+void FUN_00643aa0(char *obj, void *m, nuvec_s *out);
+void FUN_00643d10(char *obj, f32 *out, f32 offset);
+void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+void NuMtxSetIdentity(numtx_s *m);
+void NuMtxRotateX(numtx_s *m, i32 a);
+void NuMtxRotateY(numtx_s *m, i32 a);
+void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
+                                   f32 fraction);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
+void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
+                           i32 object_id, nuhspecial_s *special, i32 locator,
+                           i32 second_locator, numtx_s *joints, i32 reflect,
+                           u32 layers, numtx_s *rotation, nuvec_s *translation,
+                           f32 scale, f32 scale_y, i32 flags, numtx_s *out);
+
+// FUNCTION: LEGOBATMAN 0x006458d0
+void FUN_006458d0(GameObject_s *obj) {
+  if (!(obj->flags130c & 0x2000000)) {
+    if (LEGOCONTEXT_SUPERCARRY == -1 || obj->b9db != LEGOCONTEXT_SUPERCARRY)
+      return;
+    if (!((obj->b9d9 == 0 && (obj->flags9e4 & 0x40)) ||
+          (obj->b9d9 == 1 && !(obj->flags9e4 & 0x40)) || obj->b9d9 == 2 ||
+          obj->b9d9 == 3 || obj->b9d9 == 6 || obj->b9d9 == 7 ||
+          (obj->b9d9 == 4 && !(obj->flags9e4 & 0x40)) ||
+          (obj->b9d9 == 5 && !(obj->flags9e4 & 0x40))))
+      return;
+  }
+  Unk00ad1080 *slot = FUN_00642b00(obj);
+  numtx_s mtx;
+  nuvec_s off;
+  nuvec_s v;
+  if (g_unk00966720 != 0) {
+    FUN_00643aa0((char *)obj, &mtx, &off);
+    if (slot != 0) {
+      nuvec_s pos;
+      GameObject_s *other = slot->p[0] != obj ? slot->p[0] : slot->p[1];
+      NuVecSub(&v, (nuvec_s *)((char *)obj + 0xc08),
+               (nuvec_s *)((char *)obj + 0xbc8));
+      NuVecScale(&v, &v, 0.5f);
+      NuVecAdd(&v, (nuvec_s *)((char *)obj + 0xbc8), &v);
+      if (slot->b1 == 0) {
+        pos.y = v.y;
+        f32 len = slot->f4 + (f64)0.1f;
+        f32 c = NuSinApprox(obj->u246 + 0x4000);
+        f32 s = NuSinApprox(obj->u246);
+        pos.x = 0.0f * c + v.x + len * s;
+        pos.z = len * c + v.z - 0.0f * s;
+        pos.y = GameShadow(0, &pos, g_unk009ca98c, 0);
+        slot->v14 = pos;
+      } else {
+        NuVecSub(&pos, (nuvec_s *)((char *)other + 0xc08),
+                 (nuvec_s *)((char *)other + 0xbc8));
+        NuVecScale(&pos, &pos, 0.5f);
+        NuVecAdd(&pos, (nuvec_s *)((char *)other + 0xbc8), &pos);
+      }
+      f32 ratio = (v.y - pos.y) / slot->f4;
+      g_unk00966750 = (i16)NuASin(ratio);
+      off.y -= (v.y - pos.y) * 0.5;
+      NuMtxRotateX(&mtx, g_unk00966750);
+      ((Unk006458d0Techno *)obj->techno)->v58 = pos;
+      ((Unk006458d0Techno *)obj->techno)->v58.y = v.y;
+      ((Unk006458d0Techno *)obj->techno)->mtx = mtx;
+    }
+  } else {
+    mtx = numtx_identity;
+    nuvec_s *r = (nuvec_s *)((char *)obj + 0x94c);
+    *(nuvec_s *)&mtx.m00 = r[0];
+    *(nuvec_s *)&mtx.m10 = r[1];
+    *(nuvec_s *)&mtx.m20 = r[2];
+  }
+  if (g_unk0096671c != 0) {
+    NuMtxRotateY(&mtx, obj->u246);
+    if (obj->b9d9 != 0)
+      ((Unk006458d0Techno *)obj->techno)->mtx = mtx;
+    dco_locatorposonly = 1;
+  }
+  if (obj->b9d9 == 0 && obj->techno != 0 && (obj->flags9e4 & 0x40)) {
+    numtx_s from;
+    numtx_s to;
+    nuvec_s pos;
+    Unk006458d0Techno *techno = (Unk006458d0Techno *)obj->techno;
+    pos = *(nuvec_s *)&techno->mtx.m30;
+    NuMtxSetIdentity(&from);
+    techno = (Unk006458d0Techno *)obj->techno;
+    *(nuvec_s *)&from.m00 = *(nuvec_s *)&techno->mtx.m00;
+    *(nuvec_s *)&from.m10 = *(nuvec_s *)&techno->mtx.m10;
+    *(nuvec_s *)&from.m20 = *(nuvec_s *)&techno->mtx.m20;
+    FUN_00643d10((char *)obj, &v.x, 0.0f);
+    NuVecAdd(&v, &v, &off);
+    to = mtx;
+    to.m30 = to.m31 = to.m32 = 0.0f;
+    f32 t;
+    if (*(f32 *)((char *)obj + 0x970) <= 0.0f) {
+      t = 1.0f;
+    } else {
+      if (*(f32 *)((char *)obj + 0x970) > 0.25f) {
+        f32 lo = *(f32 *)((char *)obj + 0x970) - 0.25;
+        t = 1.0f - (obj->f98c - lo) / (*(f32 *)((char *)obj + 0x970) - lo);
+      } else {
+        t = 1.0f - obj->f98c / *(f32 *)((char *)obj + 0x970);
+      }
+      if (t > 1.0f)
+        t = 1.0f;
+    }
+    QuatInterpolateRotationMatrix(&mtx, &from, &to, t);
+    mtx.m30 = (v.x - pos.x) * t + pos.x;
+    mtx.m31 = NuSinApprox((i32)(t * 32768.0)) * (f64)0.1f +
+              ((v.y - pos.y) * t + pos.y);
+    mtx.m32 = (v.z - pos.z) * t + pos.z;
+    NuSpecialDrawAt(
+        (nuhspecial_s *)(((Unk006458d0Techno *)obj->techno)->type + 0x30),
+        &mtx);
+  } else if (slot != 0) {
+    if ((slot->b1 != 0 && slot->p[0] == obj) || slot->b1 == 0) {
+      char *data = *(char **)((char *)obj->p54 + 0x24);
+      DrawObjectOnCharacter(
+          g_unk00960894, obj, -1,
+          (nuhspecial_s *)(((Unk006458d0Techno *)obj->techno)->type + 0x30),
+          *(signed char *)(data + 0x208), *(signed char *)(data + 0x209),
+          (numtx_s *)obj->locator_mtx, *(u8 *)((char *)obj + 0x15c4),
+          obj->u1584, &mtx, &off, 1.0f, 1.0f, 0, 0);
+    }
+  } else {
+    char *data = *(char **)((char *)obj->p54 + 0x24);
+    DrawObjectOnCharacter(
+        g_unk00960894, obj, -1,
+        (nuhspecial_s *)(((Unk006458d0Techno *)obj->techno)->type + 0x30),
+        *(signed char *)(data + 0x208), *(signed char *)(data + 0x209),
+        (numtx_s *)obj->locator_mtx, *(u8 *)((char *)obj + 0x15c4), obj->u1584,
+        &mtx, &off, 1.0f, 1.0f, 0, 0);
+  }
+  dco_locatorposonly = 0;
+}
+
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
 // STUB: LEGOBATMAN 0x00647150
 // logic and layout right; orig pushes esi only after the gscn test (cmp

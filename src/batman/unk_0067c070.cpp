@@ -65,7 +65,11 @@ u8 *NuWindAllocateGrp(void) {
 }
 
 struct NuWMtx {
-  char pad0[0x2c];
+  u8 pad0[0x10];
+  f32 m10;
+  f32 m11;
+  f32 m12;
+  u8 pad1c[0x10];
   f32 m23;
   f32 m30;
   f32 m31;
@@ -113,7 +117,8 @@ struct NuWNewGrp {
   struct {
     f32 x, y, z;
   } center;
-  u8 pad1c[2];
+  u8 drawn;
+  u8 visible;
   i16 matrix_count;
   f32 value20;
   f32 value24;
@@ -195,16 +200,247 @@ NuWNewGrp *NuWindCreateMtx(NuWSrc *source, NuWMtx *matrices, i16 count,
   return group;
 }
 
+struct NuWVec {
+  f32 x, y, z;
+};
+
+// from saga-pc nu2api/nuwind.c
+// STUB: LEGOBATMAN 0x0067c6b0
+void NuWindUpdateArray(NuWVec **positions) {
+  i32 instance;
+  i32 index;
+  i32 object;
+  i32 any_interaction;
+  i32 closest;
+  f32 scale;
+  f32 contact_height;
+  f32 contact_radius;
+  f32 contact_x;
+  f32 contact_z;
+  NuWMtx *matrix;
+  NuWNewGrp *group;
+  f32 closest_squared;
+  f32 squared;
+  f32 target_x;
+  f32 target_z;
+  NuWVec wind;
+  i32 nearby[8];
+
+  group = (NuWNewGrp *)g_nuWindBuf;
+  g_nuWindState0 += 501;
+  g_nuWindState2 += 133;
+  g_nuWindState1 += 377;
+  scale = NuSinApprox(g_nuWindState2);
+  wind.x = NuSinApprox(0x4000 - (i32)(scale * -8192.0f)) * 0.75f +
+           NuCosApprox(g_nuWindState1) * 0.15f;
+  wind.z = NuSinApprox((i32)(scale * 8192.0f)) * 0.75f -
+           NuSinApprox(g_nuWindState1) * 0.15f;
+  any_interaction = 0;
+  for (index = 0; index < g_nuWindCount; ++index, ++group) {
+    if (group->in_use != 0) {
+      if ((group->center.x - g_nuWindCamX) * (group->center.x - g_nuWindCamX) +
+              (group->center.y - g_nuWindCamY) *
+                  (group->center.y - g_nuWindCamY) +
+              (group->center.z - g_nuWindCamZ) *
+                  (group->center.z - g_nuWindCamZ) <
+          group->extended_radius_squared) {
+        group->visible = 1;
+        if (group->drawn != 0 && group->value20 > 0.0f) {
+          matrix = group->matrices;
+          if (group->flags != 0) {
+            for (object = 0; object < 8; ++object) {
+              if (positions[object] == 0) {
+                nearby[object] = 0;
+              } else if ((group->center.x - positions[object]->x) *
+                                 (group->center.x - positions[object]->x) +
+                             (group->center.y - positions[object]->y) *
+                                 (group->center.y - positions[object]->y) +
+                             (group->center.z - positions[object]->z) *
+                                 (group->center.z - positions[object]->z) <
+                         group->radius_squared) {
+                nearby[object] = 1;
+                any_interaction = 1;
+              } else {
+                nearby[object] = 0;
+              }
+            }
+          }
+          if (group->flags == 0 || any_interaction == 0) {
+            for (instance = 0; instance < group->matrix_count;
+                 ++instance, ++matrix) {
+              target_x =
+                  matrix->m33 * wind.x *
+                  (NuSinApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
+                                     g_nuWindState0)) *
+                       0.5f +
+                   1.0f);
+              target_z =
+                  matrix->m33 * wind.z *
+                  (NuCosApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
+                                     g_nuWindState0)) *
+                       0.5f +
+                   1.0f);
+              matrix->m10 += (target_x - matrix->m10) * 0.2f;
+              matrix->m12 += (target_z - matrix->m12) * 0.2f;
+              scale = 1.0f - NuFsqrt(matrix->m10 * matrix->m10 +
+                                     matrix->m12 * matrix->m12) *
+                                 0.35f;
+              if (scale < 0.05f) {
+                scale = 0.05f;
+              }
+              matrix->m10 *= scale;
+              matrix->m12 *= scale;
+              matrix->m23 = 1.0f / scale;
+              if (scale < 0.19f) {
+                scale = 0.19f;
+              }
+              matrix->m11 = (matrix->m33 / group->value20) * scale;
+            }
+          } else {
+            for (instance = 0; instance < group->matrix_count;
+                 ++instance, ++matrix) {
+              closest = -1;
+              closest_squared = 1000000.0f;
+              for (object = 0; object < 8; ++object) {
+                if (positions[object] != 0) {
+                  squared = (matrix->m30 - positions[object]->x) *
+                                (matrix->m30 - positions[object]->x) +
+                            (matrix->m32 - positions[object]->z) *
+                                (matrix->m32 - positions[object]->z);
+                  if (squared < closest_squared) {
+                    closest_squared = squared;
+                    closest = object;
+                  }
+                }
+              }
+              if (closest == -1) {
+                break;
+              }
+              if (positions[closest]->y - matrix->m31 >
+                  (group->value24 * matrix->m33) / group->value20) {
+                contact_radius = 0.0f;
+                contact_height = (matrix->m33 * 0.2f) / group->value20;
+              } else {
+                contact_radius = 0.45f;
+                if (positions[closest]->y - matrix->m31 < 0.0f) {
+                  contact_height = (matrix->m33 * 0.2f) / group->value20;
+                } else {
+                  contact_height =
+                      (((positions[closest]->y - matrix->m31) * 0.5f + 0.2f) *
+                       matrix->m33) /
+                      group->value20;
+                }
+              }
+              matrix->m10 *= matrix->m23;
+              matrix->m12 *= matrix->m23;
+              contact_x = (matrix->m10 * contact_height + matrix->m30) -
+                          positions[closest]->x;
+              contact_z = (matrix->m12 * contact_height + matrix->m32) -
+                          positions[closest]->z;
+              scale = contact_x * contact_x + contact_z * contact_z;
+              if (scale >= contact_radius * contact_radius) {
+                target_x =
+                    matrix->m33 * wind.x *
+                    (NuSinApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
+                                       g_nuWindState0)) *
+                         0.5f +
+                     1.0f);
+                target_z =
+                    matrix->m33 * wind.z *
+                    (NuCosApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
+                                       g_nuWindState0)) *
+                         0.5f +
+                     1.0f);
+                contact_x = (target_x - matrix->m10) * 0.2f;
+                contact_z = (target_z - matrix->m12) * 0.2f;
+                scale = contact_x * contact_x + contact_z * contact_z;
+                if (scale > 0.000144f) {
+                  scale = 0.012f / NuFsqrt(scale);
+                  contact_x *= scale;
+                  contact_z *= scale;
+                }
+                matrix->m10 += contact_x;
+                matrix->m12 += contact_z;
+              } else {
+                if (scale == 0.0f) {
+                  contact_x = contact_radius;
+                  contact_z = 0.0f;
+                } else {
+                  scale = contact_radius / NuFsqrt(scale);
+                  contact_x *= scale;
+                  contact_z *= scale;
+                }
+                contact_x = (0.3f * ((positions[closest]->x + contact_x) -
+                                     matrix->m30)) /
+                            contact_height;
+                contact_z = (0.3f * ((positions[closest]->z + contact_z) -
+                                     matrix->m32)) /
+                            contact_height;
+                scale = contact_x * contact_x + contact_z * contact_z;
+                if (scale > 0.25f) {
+                  scale = 0.5f / NuFsqrt(scale);
+                  contact_x *= scale;
+                  contact_z *= scale;
+                }
+                contact_x =
+                    (contact_x - matrix->m10) * group->contact_stiffness;
+                contact_z =
+                    (contact_z - matrix->m12) * group->contact_stiffness;
+                scale = contact_x * contact_x + contact_z * contact_z;
+                if (scale > group->max_bend_squared) {
+                  scale = group->max_bend / NuFsqrt(scale);
+                  contact_x *= scale;
+                  contact_z *= scale;
+                }
+                matrix->m10 += contact_x;
+                matrix->m12 += contact_z;
+                target_x =
+                    matrix->m33 * wind.x *
+                    (NuSinApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
+                                       g_nuWindState0)) *
+                         0.5f +
+                     1.0f);
+                target_z =
+                    matrix->m33 * wind.z *
+                    (NuCosApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
+                                       g_nuWindState0)) *
+                         0.5f +
+                     1.0f);
+                matrix->m10 += (target_x - matrix->m10) * 0.05f;
+                matrix->m12 += (target_z - matrix->m12) * 0.05f;
+              }
+              scale = 1.0f - NuFsqrt(matrix->m10 * matrix->m10 +
+                                     matrix->m12 * matrix->m12) *
+                                 0.35f;
+              if (scale < 0.05f) {
+                scale = 0.05f;
+              }
+              matrix->m10 *= scale;
+              matrix->m12 *= scale;
+              matrix->m23 = 1.0f / scale;
+              if (scale < 0.19f) {
+                scale = 0.19f;
+              }
+              matrix->m11 = (matrix->m33 / group->value20) * scale;
+            }
+          }
+        }
+      } else {
+        group->visible = 0;
+      }
+    }
+  }
+}
+
 struct Unk67d130Args {
   int v[8];
 };
-int FUN_0067c6b0(Unk67d130Args *a);
 
 // FUNCTION: LEGOBATMAN 0x0067d130
-int FUN_0067d130(int a) {
+void FUN_0067d130(int a) {
   Unk67d130Args s = {0};
   s.v[0] = a;
-  return FUN_0067c6b0(&s);
+  NuWindUpdateArray((NuWVec **)s.v);
 }
 
 // FUNCTION: LEGOBATMAN 0x0067d170

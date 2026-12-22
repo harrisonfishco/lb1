@@ -3008,9 +3008,9 @@ void AIScriptOpenPakFileParse(AISCRIPT_s **script, void *pak, char *name,
 
 // also annotated in gameapi/ai/aiscript_unk.cpp (same TU: 0x6a19a0..0x6b3370)
 // GLOBAL: LEGOBATMAN 0x00ad44f0
-extern VARIPTR *load_buff;
+static VARIPTR *load_buff = 0;
 // GLOBAL: LEGOBATMAN 0x00ad44f4
-extern VARIPTR *load_endbuff;
+static VARIPTR *load_endbuff = 0;
 // GLOBAL: LEGOBATMAN 0x00ad44f8
 extern AISCRIPT_s *load_aiscript;
 // GLOBAL: LEGOBATMAN 0x00ad4518
@@ -3498,7 +3498,55 @@ static char *XRefCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end) {
   return dst;
 }
 
-// STUB: LEGOBATMAN 0x006b3370
+struct XMacro {
+  NULISTLNK list_node;
+  char *name;
+  NULISTHDR nodes; // conditions or actions
+};
+
+// keyword "CONDITIONMACRO" in table 0x0099dce0
+// FUNCTION: LEGOBATMAN 0x006b3160
+void xConditionMacro(struct nufpar_s *parser) {
+  XMacro *macro;
+
+  if (NuFParGetWord(parser) == 0)
+    return;
+  VARIPTR *buf = load_buff;
+  VARIPTR *buf_end = load_endbuff;
+  macro = (XMacro *)XRefBufferAlloc(buf, buf_end, sizeof(XMacro));
+  if (macro == 0)
+    return;
+  memset(macro, 0, sizeof(XMacro));
+  macro->name = AIScriptCopyString(parser->word_buf, buf, buf_end);
+  NuListAppend((NULISTHDR *)((char *)load_aiscript + 0x4c), &macro->list_node);
+  load_conditionshdr = &macro->nodes;
+  condition_has_no_goto = 1;
+  xConditions(parser);
+  load_conditionshdr = 0;
+  condition_has_no_goto = 0;
+}
+
+// keyword "ACTIONMACRO" in table 0x0099dce0
+// FUNCTION: LEGOBATMAN 0x006b3230
+void xActionMacro(struct nufpar_s *parser) {
+  XMacro *macro;
+
+  if (NuFParGetWord(parser) == 0)
+    return;
+  VARIPTR *buf = load_buff;
+  VARIPTR *buf_end = load_endbuff;
+  macro = (XMacro *)XRefBufferAlloc(buf, buf_end, sizeof(XMacro));
+  if (macro == 0)
+    return;
+  memset(macro, 0, sizeof(XMacro));
+  macro->name = AIScriptCopyString(parser->word_buf, buf, buf_end);
+  NuListAppend((NULISTHDR *)((char *)load_aiscript + 0x54), &macro->list_node);
+  load_actionshdr = &macro->nodes;
+  xActions(parser);
+  load_actionshdr = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b3370
 void xRefScript(struct nufpar_s *parser) {
   XRefScript *reference;
   VARIPTR saved_buffer;

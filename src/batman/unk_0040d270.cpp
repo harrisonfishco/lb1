@@ -144,12 +144,290 @@ static i32 FUN_0040d670(Batarang40d670 *b, void *selected, i32 type) {
   return 2;
 }
 
-// Keeps FUN_0040d670 alive and static until its caller (0x0040d7a0) is in this
-// file.
-i32 Unk_InlineUser_0040d670(Batarang40d670 **pb, void **sel, i32 *type) {
-  Batarang40d670 *b = *pb;
-  i32 r = FUN_0040d670(b, sel[0], type[0]);
-  return r + FUN_0040d670(b, sel[1], type[1]) + b->count;
+struct Unk40f6a0V {
+  f32 x, y, z;
+};
+extern "C" f32 NuVecDistSqr(Unk40f6a0V *a, Unk40f6a0V *b, Unk40f6a0V *d);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
+                         f32 scale_y, i32 scan_flags, u32 terrain_mask);
+i32 TerrainPlatId(void);
+
+typedef struct DETONATOR_s {
+  nuvec_s pos;  // 0x00
+  nuvec_s v0c;  // 0x0c
+  f32 screen_x; // 0x18
+  f32 screen_y; // 0x1c
+  u8 pad20[0x29 - 0x20];
+  u8 flags; // 0x29
+  u8 pad2a[0x30 - 0x2a];
+  f32 timer; // 0x30
+  u8 pad34[0x60 - 0x34];
+} DETONATOR_s;
+DETONATOR_s *DetonatorSys_GetList(int *count);
+
+struct Ctx40d7a0Inner {
+  u8 pad0[0x14c];
+  u32 pad_bits : 17;
+  u32 any_side : 1;
+};
+struct Blowup40d7a0 {
+  u8 pad0[0x4c];
+  f32 screen_x; // 0x4c
+  f32 screen_y; // 0x50
+  u8 pad54[4];
+  nuvec_s mid; // 0x58
+  u8 pad64[0xa0 - 0x64];
+  u32 status; // 0xa0
+  u8 ba4;     // 0xa4
+  u8 pada5[0x10e - 0xa5];
+  i16 platform; // 0x10e
+  u8 pad110[0x123 - 0x110];
+  u8 b123; // 0x123
+  u8 pad124[0x12c - 0x124];
+};
+struct Level40d7a0 {
+  u8 pad0[0x7c];
+  u8 b7c;
+};
+struct World40d7a0 {
+  u8 pad0[0x12c];
+  i32 level; // 0x12c
+  Level40d7a0 *p130;
+  u8 pad134[0x5228 - 0x134];
+  i32 blowup_count;      // 0x5228
+  u8 pad522c[4];         // 0x522c
+  Blowup40d7a0 *blowups; // 0x5230
+};
+
+extern WORLDINFO_s *WORLD;
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+// GLOBAL: LEGOBATMAN 0x0094176c
+extern CHARCONTEXTINFO *CInfo;
+// GLOBAL: LEGOBATMAN 0x009363b4
+extern i16 g_unk009363b4;
+// GLOBAL: LEGOBATMAN 0x009363b8
+extern i16 g_unk009363b8;
+// GLOBAL: LEGOBATMAN 0x00936410
+extern i16 g_unk00936410;
+// GLOBAL: LEGOBATMAN 0x00936418
+extern i16 g_unk00936418;
+// GLOBAL: LEGOBATMAN 0x00936420
+extern i16 g_unk00936420;
+// GLOBAL: LEGOBATMAN 0x009ca814
+extern i32 g_unk009ca814;
+// GLOBAL: LEGOBATMAN 0x009ca870
+extern i32 g_unk009ca870;
+// GLOBAL: LEGOBATMAN 0x009ca878
+extern i32 g_unk009ca878;
+// GLOBAL: LEGOBATMAN 0x00851130
+extern const f64 g_unk00851130;
+
+static __forceinline i32 Unk_WorldFlag_0040d7a0(void) {
+  if (WORLD && ((World40d7a0 *)WORLD)->p130 &&
+      (((World40d7a0 *)WORLD)->p130->b7c & 0x40))
+    return 1;
+  return 0;
+}
+static __forceinline i32 Unk_IsBat_0040d7a0(GameObject_s *o) {
+  i32 r;
+  if (o->type15b0 == g_unk009363b4 || o->type15b0 == g_unk009363b8)
+    r = 1;
+  else
+    r = 0;
+  return r;
+}
+static __forceinline i32 Unk_IsTarget_0040d7a0(GameObject_s *o) {
+  i32 r;
+  if (o->type15b0 == g_unk00936418 || o->type15b0 == g_unk00936410 ||
+      o->type15b0 == g_unk00936420)
+    r = 1;
+  else
+    r = 0;
+  return r;
+}
+static __forceinline i32 Unk_AnySide_0040d7a0(GameObject_s *o) {
+  return ((Ctx40d7a0Inner *)o->p54->p24)->any_side;
+}
+
+// STUB: LEGOBATMAN 0x0040d7a0
+i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
+  World40d7a0 *world = (World40d7a0 *)w;
+  GameObject_s *object = (GameObject_s *)obj;
+  nuvec_s delta;
+  Batarang40d670 *batarang = *(Batarang40d670 **)(obj + 0x1148);
+  i32 selected_type = -1;
+  i32 platform = -1;
+  nuvec_s forward;
+  nuvec_s selected_position;
+  nuvec_s origin;
+  nuvec_s ray;
+  void *selected;
+  f32 selected_distance;
+  f32 nearest_distance;
+  f32 distance;
+  GameObject_s *nearest_object;
+  GameObject_s *first_object;
+  GameObject_s *candidate;
+  i32 i;
+  NuVecRotateY(&forward, &v001, (u16)object->facing_angle);
+  selected = 0;
+  selected_distance = 64.0f;
+  first_object = 0;
+  nearest_object = 0;
+  nearest_distance = 16.0f;
+  candidate = Obj;
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
+    if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000) ||
+        candidate->b257 != 0 || (CInfo[candidate->b9db].flags & 0x8000) ||
+        candidate->b254 == 0 || candidate == object || candidate->b24c != -1 ||
+        candidate->b9db == 0x3b || candidate->b9db == 0x39 ||
+        candidate->b9db == 0x3c)
+      continue;
+    if (!Unk_AnySide_0040d7a0(candidate) &&
+        !(Unk_WorldFlag_0040d7a0() & Unk_IsBat_0040d7a0(object) &
+          Unk_IsTarget_0040d7a0(candidate)) &&
+        ((object->flags1f8 & 0x10004) ||
+         !((candidate->flags1f8 ^ object->flags1f8) & 0x10001)))
+      continue;
+    if (FUN_0040d5f0((Group40d5f0 *)batarang, (i32)candidate))
+      continue;
+    if (world->level == g_unk009ca814 && (candidate->flags140c & 0x80000000))
+      continue;
+    if (world->level == g_unk009ca878 && (candidate->flags140c & 0x80000000))
+      continue;
+    if (world->level == g_unk009ca870 && (candidate->flags140c & 0x80000000) &&
+        candidate->b9db == 0x5b)
+      continue;
+    if (automatic != 0) {
+      distance = NuVecDistSqr((Unk40f6a0V *)&candidate->v80,
+                              (Unk40f6a0V *)&object->v80, (Unk40f6a0V *)&delta);
+      if (!(delta.x * forward.x + delta.z * forward.z > g_unk00851130))
+        continue;
+      if (distance < nearest_distance) {
+        nearest_distance = distance;
+        nearest_object = candidate;
+      }
+    } else {
+      if (NuFabs(*(f32 *)((char *)candidate + 0x10f0) -
+                 *(f32 *)((char *)batarang + 0xe0)) < (f64)0.1f &&
+          NuFabs(*(f32 *)((char *)candidate + 0x10f4) -
+                 *(f32 *)((char *)batarang + 0xe4)) < (f64)0.2f &&
+          NuVecDistSqr((Unk40f6a0V *)&candidate->v80,
+                       (Unk40f6a0V *)&object->v80,
+                       (Unk40f6a0V *)&delta) < 64.0f) {
+        first_object = candidate;
+        break;
+      }
+    }
+  }
+  if (nearest_object != 0 && nearest_distance < 64.0f) {
+    selected_distance = nearest_distance;
+    first_object = nearest_object;
+  }
+  if (first_object != 0) {
+    selected = first_object;
+    selected_position.x = first_object->v80.x;
+    selected_type = 0;
+    platform = -1;
+    selected_position.y =
+        (f32)((first_object->upper_position.y + first_object->v80.y) * 0.5);
+    selected_position.z = first_object->v80.z;
+  }
+  if (automatic == 0) {
+    i32 count;
+    DETONATOR_s *detonator = DetonatorSys_GetList(&count);
+    if (detonator != 0) {
+      for (i = 0; i < count; ++i, ++detonator) {
+        if (!(detonator->flags & 1) || !(detonator->flags & 2) ||
+            detonator->timer == 0.0f)
+          continue;
+        if (FUN_0040d5f0((Group40d5f0 *)batarang, (i32)detonator))
+          continue;
+        if (NuFabs(detonator->screen_x - *(f32 *)((char *)batarang + 0xe0)) <
+                (f64)0.1f &&
+            NuFabs(detonator->screen_y - *(f32 *)((char *)batarang + 0xe4)) <
+                (f64)0.1f) {
+          distance = NuVecDistSqr((Unk40f6a0V *)&detonator->v0c,
+                                  (Unk40f6a0V *)&object->v80, 0);
+          if (distance < selected_distance) {
+            selected_distance = distance;
+            selected_position = detonator->v0c;
+            selected = detonator;
+            selected_type = 1;
+            platform = -1;
+          }
+        }
+      }
+    }
+  }
+  Blowup40d7a0 *blowup = 0;
+  Blowup40d7a0 *nearest_blowup = 0;
+  Blowup40d7a0 *candidate_blowup = world->blowups;
+  nearest_distance = 16.0f;
+  for (i = 0; i < world->blowup_count; ++i, ++candidate_blowup) {
+    // the original tests the object-loop pointer here, not `object`
+    if (*(u32 **)((char *)candidate + 0xb94)) {
+      if (!((*(u32 **)((char *)candidate + 0xb94))[i >> 5] & (1 << (i & 0x1f))))
+        continue;
+    } else {
+      if ((candidate_blowup->status & 1) ||
+          !(candidate_blowup->status & 0x800000) ||
+          !(candidate_blowup->status & 0x4000) ||
+          !(candidate_blowup->status & 0x8000) || !(candidate_blowup->ba4 & 1))
+        continue;
+    }
+    if (FUN_0040d5f0((Group40d5f0 *)batarang, (i32)candidate_blowup))
+      continue;
+    if (automatic != 0) {
+      distance = NuVecDistSqr((Unk40f6a0V *)&candidate_blowup->mid,
+                              (Unk40f6a0V *)&object->v80, (Unk40f6a0V *)&delta);
+      if (!(delta.x * forward.x + delta.z * forward.z > g_unk00851130))
+        continue;
+      if (distance < nearest_distance) {
+        nearest_distance = distance;
+        nearest_blowup = candidate_blowup;
+      }
+    } else {
+      if (NuFabs(candidate_blowup->screen_x -
+                 *(f32 *)((char *)batarang + 0xe0)) < (f64)0.1f &&
+          NuFabs(candidate_blowup->screen_y -
+                 *(f32 *)((char *)batarang + 0xe4)) < (f64)0.1f &&
+          NuVecDistSqr((Unk40f6a0V *)&candidate_blowup->mid,
+                       (Unk40f6a0V *)&object->v80,
+                       (Unk40f6a0V *)&delta) < selected_distance) {
+        blowup = candidate_blowup;
+        break;
+      }
+    }
+  }
+  if (nearest_blowup != 0 && nearest_distance < selected_distance) {
+    blowup = nearest_blowup;
+  }
+  if (blowup != 0) {
+    selected_position = blowup->mid;
+    selected = blowup;
+    selected_type = 2;
+    platform = blowup->platform;
+  }
+  if (selected != 0) {
+    if (!(selected_type == 2 && (((Blowup40d7a0 *)selected)->b123 & 1))) {
+      origin.x = object->v80.x;
+      origin.y = (f32)((object->upper_position.y + object->v80.y) * 0.5);
+      origin.z = object->v80.z;
+      NuVecSub(&ray, &selected_position, &origin);
+      if (NewRayCastScaleYMask(&origin, &ray, 0.0f, 1.0f, 0, 0x1f) != 0 &&
+          (platform == -1 || TerrainPlatId() != platform))
+        return 0;
+      if (selected_type == -1)
+        return 0;
+    }
+    if (FUN_0040d670(batarang, selected, selected_type) == 2)
+      return 1;
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0040e190
@@ -727,9 +1005,6 @@ void FUN_0040f450(Obj0040f450 *o) {
   }
 }
 
-struct Unk40f6a0V {
-  f32 x, y, z;
-};
 struct Unk40f6a0Obj {
   u8 pad0[0x80];
   Unk40f6a0V pos80;

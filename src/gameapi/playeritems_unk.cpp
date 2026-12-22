@@ -23,7 +23,7 @@ struct PLAYERITEMTYPESYS_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ac9ff0
-extern PLAYERITEMTYPESYS_s *PlayerItemTypeSys;
+static PLAYERITEMTYPESYS_s *PlayerItemTypeSys = 0;
 
 // FUNCTION: LEGOBATMAN 0x005ed990
 static void Unk005ed990(...) {}
@@ -301,7 +301,7 @@ struct Unk5edf00Type {
   char padFC[0x118 - 0xfc];
 };
 
-// STUB: LEGOBATMAN 0x005edf00
+// FUNCTION: LEGOBATMAN 0x005edf00
 void FUN_005edf00(BTWorld_s *world) {
   if (g_unk009629c4 != -1) {
     PLAYERITEMTYPESYS_s *area =

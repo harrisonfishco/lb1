@@ -7,6 +7,8 @@
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 
+#include <intrin.h>
+
 extern u8 PCDeviceStateCacheEnabled;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -24,6 +26,172 @@ struct PC_DEVICE_STATE_CACHE {
 PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() { Invalidate(); }
 
 extern i32 g_unk0094e494;
+
+struct CpuVendorWords {
+  i32 word0;
+  i32 word1;
+  i32 word2;
+};
+
+// GLOBAL: LEGOBATMAN 0x009d6c60
+extern i32 CpuVendor;
+// GLOBAL: LEGOBATMAN 0x009d6c64
+extern u32 CpuHas3dNow;
+// GLOBAL: LEGOBATMAN 0x009d6c68
+extern u32 CpuHasSse;
+// GLOBAL: LEGOBATMAN 0x009d6c6c
+extern u32 CpuHasSse2;
+// GLOBAL: LEGOBATMAN 0x009d6c70
+extern u32 CpuExtendedLeafMax;
+// GLOBAL: LEGOBATMAN 0x009d6c74
+extern u32 CpuExtendedFeatures;
+// GLOBAL: LEGOBATMAN 0x009d6c7c
+extern i32 CpuHasCpuid;
+// GLOBAL: LEGOBATMAN 0x009d6c80
+extern i32 CpuBasicLeafMax;
+// GLOBAL: LEGOBATMAN 0x009d6c84
+extern u32 CpuProcessorType;
+// GLOBAL: LEGOBATMAN 0x009d6c88
+extern u32 CpuFamily;
+// GLOBAL: LEGOBATMAN 0x009d6c8c
+extern u32 CpuModel;
+// GLOBAL: LEGOBATMAN 0x009d6c90
+extern u32 CpuStepping;
+// GLOBAL: LEGOBATMAN 0x009d6c94
+extern u8 CpuBrandIndex;
+// GLOBAL: LEGOBATMAN 0x009d6c9c
+extern u32 CpuHasFpu;
+// GLOBAL: LEGOBATMAN 0x009d6ca0
+extern u32 CpuHasVme;
+// GLOBAL: LEGOBATMAN 0x009d6ca4
+extern u32 CpuHasDe;
+// GLOBAL: LEGOBATMAN 0x009d6ca8
+extern u32 CpuHasPse;
+// GLOBAL: LEGOBATMAN 0x009d6cac
+extern u32 CpuHasTsc;
+// GLOBAL: LEGOBATMAN 0x009d6cb0
+extern u32 CpuHasMsr;
+// GLOBAL: LEGOBATMAN 0x009d6cb4
+extern u32 CpuHasPae;
+// GLOBAL: LEGOBATMAN 0x009d6cb8
+extern u32 CpuHasMce;
+// GLOBAL: LEGOBATMAN 0x009d6cbc
+extern u32 CpuHasCx8;
+// GLOBAL: LEGOBATMAN 0x009d6cc0
+extern u32 CpuHasApic;
+// GLOBAL: LEGOBATMAN 0x009d6cc4
+extern u32 CpuHasMtrr;
+// GLOBAL: LEGOBATMAN 0x009d6cc8
+extern u32 CpuHasPge;
+// GLOBAL: LEGOBATMAN 0x009d6ccc
+extern u32 CpuHasMca;
+// GLOBAL: LEGOBATMAN 0x009d6cd0
+extern u32 CpuHasCmov;
+// GLOBAL: LEGOBATMAN 0x009d6cd4
+extern u32 CpuHasMmx;
+// GLOBAL: LEGOBATMAN 0x009d6d08
+extern i32 CpuFeaturesDetected;
+// GLOBAL: LEGOBATMAN 0x0094e440
+extern CpuVendorWords CpuVendorAmd;
+// GLOBAL: LEGOBATMAN 0x0094e450
+extern CpuVendorWords CpuVendorCyrix;
+// GLOBAL: LEGOBATMAN 0x0094e460
+extern CpuVendorWords CpuVendorName;
+// GLOBAL: LEGOBATMAN 0x0094e470
+extern CpuVendorWords CpuVendorNoCpuid;
+// GLOBAL: LEGOBATMAN 0x0094e480
+extern CpuVendorWords CpuVendorIntel;
+
+static inline i32 CpuVendorIs(const i32 *regs, const CpuVendorWords &v) {
+  return regs[1] == v.word0 && regs[3] == v.word1 && regs[2] == v.word2;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCalls.cpp
+// STUB: LEGOBATMAN 0x005318c0
+extern "C" void CpuDetectFeatures(void) {
+  u32 flags = __readeflags();
+  __writeeflags(flags ^ 0x200000);
+  if (__readeflags() == flags) {
+    CpuHasCpuid = 0;
+    CpuBasicLeafMax = 0;
+    CpuVendorName = CpuVendorNoCpuid;
+  } else {
+    int regs[4];
+    CpuHasCpuid = 1;
+    __cpuid(regs, 0);
+    CpuBasicLeafMax = regs[0];
+    CpuVendorName.word0 = regs[1];
+    CpuVendorName.word1 = regs[3];
+    CpuVendorName.word2 = regs[2];
+    if (CpuVendorIs(regs, CpuVendorIntel)) {
+      CpuVendor = 1;
+    } else if (CpuVendorIs(regs, CpuVendorAmd)) {
+      CpuVendor = 2;
+    } else if (CpuVendorIs(regs, CpuVendorCyrix)) {
+      CpuVendor = 3;
+    } else {
+      CpuVendor = 0;
+    }
+    if (regs[0] != 0) {
+      __cpuid(regs, 1);
+      u32 sig = regs[0];
+      u32 features = regs[3];
+      CpuProcessorType = (sig & 0x3000) >> 12;
+      CpuFamily = (sig & 0xf00) >> 8;
+      CpuModel = (sig & 0xf0) >> 4;
+      CpuStepping = sig & 0xf;
+      CpuBrandIndex = (u8)regs[1];
+      CpuHasFpu = features & 1;
+      CpuHasVme = (features & 2) >> 1;
+      CpuHasFpu = features & 1;
+      CpuHasDe = (features & 4) >> 2;
+      CpuHasPse = (features & 8) >> 3;
+      CpuHasTsc = (features & 0x10) >> 4;
+      CpuHasMsr = (features & 0x20) >> 5;
+      CpuHasPae = (features & 0x40) >> 6;
+      CpuHasMce = (features & 0x80) >> 7;
+      CpuHasCx8 = (features & 0x100) >> 8;
+      CpuHasApic = (features & 0x200) >> 9;
+      CpuHasMtrr = (features & 0x1000) >> 12;
+      CpuHasPge = (features & 0x2000) >> 13;
+      CpuHasMca = (features & 0x4000) >> 14;
+      CpuHasCmov = (features & 0x8000) >> 15;
+      CpuHasMmx = (features & 0x800000) >> 23;
+      if (CpuVendor == 1) {
+        CpuHasSse = (features & 0x2000000) >> 25;
+        CpuHasSse2 = (features & 0x4000000) >> 26;
+      } else if (CpuVendor == 2) {
+        CpuHasSse = (features & 0x2000000) >> 25;
+        __cpuid(regs, 0x80000000);
+        CpuExtendedLeafMax = regs[0];
+        if (regs[0] != 0) {
+          __cpuid(regs, 0x80000001);
+          CpuExtendedFeatures = regs[3];
+          CpuHas3dNow = (CpuExtendedFeatures & 0x80000000) >> 31;
+        }
+      } else if (CpuVendor == 3) {
+        __cpuid(regs, 0x80000000);
+        CpuExtendedLeafMax = regs[0];
+        if (regs[0] >= (int)0x80000000 && CpuExtendedLeafMax >= 0x80000001) {
+          __cpuid(regs, 0x80000001);
+          CpuExtendedFeatures = regs[3];
+        }
+      }
+    }
+  }
+  // The OS must also save the SSE registers: probe with an SSE instruction that
+  // faults without that support (the original runs `orps xmm0,xmm0`, which no
+  // intrinsic keeps alive).
+  if (CpuVendor == 2 && CpuHasSse != 0) {
+    __try {
+      _mm_setcsr(_mm_getcsr());
+    } __except (1) { // EXCEPTION_EXECUTE_HANDLER
+      CpuHasSse = 0;
+    }
+  }
+  CpuFeaturesDetected = 1;
+}
 
 struct Unk00531ff0VersionInfo {
   u32 size;
@@ -250,6 +418,54 @@ u32 FUN_00532460(void) {
 
 // STUB: LEGOBATMAN 0x00532494
 i32 GetUnk0094e494() { return g_unk0094e494; }
+
+typedef void *(__stdcall *Unk0053249aLoadLibraryFn)(const char *);
+typedef void *(__stdcall *Unk0053249aGetProcFn)(void *, const char *);
+typedef i32 (*Unk0053249aInitFn)(void);
+typedef void *(*Unk0053249aLookupFn)(const char *);
+struct Unk0053249aImport {
+  void *fn;
+  const char *name;
+};
+extern Unk0053249aLoadLibraryFn g_unk_02a17928;
+extern Unk0053249aGetProcFn g_unk_02a17924;
+// GLOBAL: LEGOBATMAN 0x02a1b000
+extern char g_unk02a1b000[];
+// GLOBAL: LEGOBATMAN 0x02a1b00a
+extern char g_unk02a1b00a[];
+// GLOBAL: LEGOBATMAN 0x0150e828
+extern char g_unk0150e828[];
+// GLOBAL: LEGOBATMAN 0x0094e490
+extern i32 g_unk0094e490;
+// GLOBAL: LEGOBATMAN 0x0094e498
+extern Unk0053249aImport g_unk0094e498[];
+
+// STUB: LEGOBATMAN 0x0053249a
+i32 FUN_0053249a(void) {
+  g_unk0094e490 = -2;
+  void *library = g_unk_02a17928(g_unk02a1b000);
+  if (library != 0) {
+    Unk0053249aLookupFn lookup =
+        (Unk0053249aLookupFn)g_unk_02a17924(library, g_unk02a1b00a);
+    if (lookup != 0) {
+      Unk0053249aInitFn init = (Unk0053249aInitFn)lookup(g_unk0150e828);
+      if (init != 0 && init() >= 0) {
+        g_unk0094e490 = 0;
+        g_unk0094e494 = -3;
+        for (Unk0053249aImport *entry = g_unk0094e498; entry->name != 0;
+             entry++) {
+          void *fn = lookup(entry->name);
+          if (fn != 0) {
+            entry->fn = fn;
+          }
+        }
+      } else {
+        g_unk0094e490 = -1;
+      }
+    }
+  }
+  return g_unk0094e490;
+}
 
 // STUB: LEGOBATMAN 0x00532840
 int Unk00532840(void) { return -3; }

@@ -31,7 +31,9 @@ struct GAMEANIMOBJ_s {
   u32 special[3];      // 0x04, nuhspecial_s
   void *p10;           // 0x10
   void *p14;           // 0x14
-  u8 pad18[0x24 - 0x18];
+  u8 pad18[0x20 - 0x18];
+  u8 flags20; // 0x20
+  u8 pad21[0x24 - 0x21];
   void *object_data; // 0x24
 };
 
@@ -49,10 +51,11 @@ struct GIZDIG_s {
   nuvec_s v28;             // 0x28
   GAMEANIMSET_s *anim_set; // 0x34
   void *p38;               // 0x38
-  u8 pad3c[0x44 - 0x3c];
-  f32 f44; // 0x44
-  f32 f48; // 0x48
-  f32 f4c; // 0x4c
+  void *p3c;               // 0x3c
+  void *p40;               // 0x40
+  f32 f44;                 // 0x44
+  f32 f48;                 // 0x48
+  f32 f4c;                 // 0x4c
   u8 pad50[0x58 - 0x50];
   u32 flags58; // 0x58
   u8 pad5c[0x70 - 0x5c];
@@ -1308,4 +1311,204 @@ void FUN_0063ca10(Unk63ca10Obj *o) {
       }
     }
   }
+}
+
+struct Unk0063d1f0Pool {
+  u8 pad0[8];
+  GAMEANIMOBJ_s *objects; // 0x08
+};
+struct Unk0063d1f0Sys {
+  void *p0;              // 0x00
+  GIZDIG_s **visible;    // 0x04
+  u8 pad8[0x10 - 8];     // 0x08
+  u16 visible_count;     // 0x10
+  u8 pad12[0x14 - 0x12]; // 0x12
+  Unk0063d1f0Pool *pool; // 0x14
+};
+struct Unk0063d1f0Los {
+  u32 clear_bits[0x30 / 4]; // 0x00
+  u32 queried_at[1];        // 0x30
+};
+struct Unk0063d1f0Object {
+  u8 pad0[0x5a];
+  u16 angle; // 0x5a
+  u8 pad5c[0x80 - 0x5c];
+  nuvec_s position; // 0x80
+  u8 pad8c[0xb90 - 0x8c];
+  Unk0063d1f0Los *los; // 0xb90
+  u8 padb94[0x161c - 0xb94];
+  GIZDIG_s *target;             // 0x161c
+  GAMEANIMOBJ_s *target_object; // 0x1620
+};
+struct Unk0063d1f0Target {
+  GIZDIG_s *dig;       // 0x00
+  GAMEANIMOBJ_s *anim; // 0x04
+  f32 distance;        // 0x08
+  i32 index;           // 0x0c
+};
+
+// GLOBAL: LEGOBATMAN 0x00acedd8
+extern Unk0063d1f0Target g_unk00acedd8[];
+// GLOBAL: LEGOBATMAN 0x00a9606c
+extern i32 g_unk00a9606c;
+
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
+                                    f32 radius, f32 scale_y, i32 scan_flags,
+                                    u32 terrain_mask);
+extern "C" i32 TerrainPlatId(void);
+
+// from saga legogame/gizforce.cpp: GizForce_FindBestForceTarget
+// STUB: LEGOBATMAN 0x0063d1f0
+i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
+  Unk0063d1f0Los *los;
+  Unk0063d1f0Target *best = NULL;
+  Unk0063d1f0Target *oldest = NULL;
+  Unk0063d1f0Target *record;
+  f32 best_distance = 1000000000.0f;
+  f32 oldest_time = 1000000000.0f;
+  f32 distance;
+  i32 count = 0;
+  i32 i;
+  i32 visible;
+  nuvec_s delta;
+  nuvec_s direction;
+  nuvec_s facing;
+
+  if (system == NULL) {
+    return 0;
+  }
+  if (object == NULL) {
+    return 0;
+  }
+  object->target = NULL;
+  object->target_object = NULL;
+  facing.x = NuSinApprox(object->angle);
+  facing.z = NuSinApprox(object->angle + 0x4000);
+
+  for (i = 0; i < system->visible_count; ++i) {
+    GIZDIG_s *dig = system->visible[i];
+    if (!dig->visible || !dig->active || dig->u70 != 0 ||
+        dig->anim_set == NULL || dig->p3c != NULL || dig->p40 != NULL) {
+      continue;
+    }
+    if (GizDig_ObjAnimComplete((DigUserView_s *)dig)) {
+      continue;
+    }
+    if (Unk0063c2e0((Unk0063c2e0A *)dig, (Unk0063c2e0B *)object)) {
+      continue;
+    }
+    distance = NuVecDistSqr(&dig->v28, &object->position, &delta);
+    if (distance > dig->f44 * dig->f44) {
+      continue;
+    }
+    if (dig->flags58 & 0x400) {
+      GAMEANIMOBJ_s *animation;
+      for (animation = dig->anim_set->objects; animation != NULL;
+           animation = animation->next) {
+        if (animation->flags20 & 1) {
+          continue;
+        }
+        nuvec_s *draw_position =
+            NuSpecialGetDrawPos((nuhspecial_s *)animation->special);
+        distance = NuVecDistSqr(draw_position, &object->position, &delta);
+        if (delta.x * facing.x + delta.z * facing.z < 0.0) {
+          continue;
+        }
+        g_unk00acedd8[count].distance = distance;
+        g_unk00acedd8[count].dig = dig;
+        g_unk00acedd8[count].anim = animation;
+        g_unk00acedd8[count].index = animation - system->pool->objects;
+        ++count;
+      }
+    } else {
+      if (delta.x * facing.x + delta.z * facing.z < 0.0) {
+        continue;
+      }
+      g_unk00acedd8[count].distance = distance;
+      g_unk00acedd8[count].dig = dig;
+      g_unk00acedd8[count].anim = NULL;
+      g_unk00acedd8[count].index =
+          dig->anim_set->objects != NULL
+              ? dig->anim_set->objects - system->pool->objects
+              : -1;
+      ++count;
+    }
+  }
+
+  los = object->los;
+  if (los != NULL) {
+    for (i = 0; i < count; ++i) {
+      f32 time = (f32)los->queried_at[g_unk00acedd8[i].index];
+      if (time < oldest_time) {
+        oldest_time = time;
+        oldest = &g_unk00acedd8[i];
+      }
+    }
+    if (oldest != NULL) {
+      los->queried_at[oldest->index] = g_unk00a9606c;
+      visible = 1;
+      if (oldest->dig->flags58 & 0x800) {
+        object->los->clear_bits[oldest->index >> 5] &=
+            ~(1u << (oldest->index & 31));
+        if (oldest->anim != NULL) {
+          nuvec_s *draw_position =
+              NuSpecialGetDrawPos((nuhspecial_s *)oldest->anim->special);
+          NuVecSub(&direction, draw_position, &object->position);
+          if (NewRayCastScaleYMask(&object->position, &direction, 0.0f, 1.0f, 0,
+                                   0) != 0) {
+            if (TerrainPlatId() == -1 ||
+                (i16)((Unk0063c2e0Data *)oldest->anim->object_data)->id !=
+                    TerrainPlatId()) {
+              visible = 0;
+            }
+          }
+        } else {
+          GAMEANIMOBJ_s *animation;
+          NuVecSub(&direction, &oldest->dig->position, &object->position);
+          if (NewRayCastScaleYMask(&object->position, &direction, 0.0f, 1.0f, 0,
+                                   0) != 0) {
+            if (!(oldest->dig->flags & 0x200) || TerrainPlatId() == -1) {
+              visible = 0;
+            } else {
+              for (animation = oldest->dig->anim_set->objects;
+                   animation != NULL; animation = animation->next) {
+                if ((i16)((Unk0063c2e0Data *)animation->object_data)->id ==
+                    TerrainPlatId()) {
+                  break;
+                }
+              }
+              if (animation == NULL) {
+                visible = 0;
+              }
+            }
+          }
+        }
+      }
+      if (visible) {
+        object->los->clear_bits[oldest->index >> 5] |= 1u
+                                                       << (oldest->index & 31);
+      }
+    }
+  }
+
+  los = object->los;
+  for (i = 0; i < count; ++i) {
+    record = &g_unk00acedd8[i];
+    if (los != NULL && record->index != -1 &&
+        !(los->clear_bits[record->index >> 5] & (1u << (record->index & 31)))) {
+      continue;
+    }
+    if (record->distance < best_distance) {
+      best_distance = record->distance;
+      best = record;
+    }
+  }
+  if (best != NULL) {
+    object->target = best->dig;
+    object->target_object = best->anim;
+  }
+  return 0;
 }

@@ -142,7 +142,7 @@ i32 NuFParGetInt(NUFPAR *parser);
 // GLOBAL: LEGOBATMAN 0x00ad44f0
 extern VARIPTR *load_buff;
 // GLOBAL: LEGOBATMAN 0x00ad44f4
-extern VARIPTR *load_endbuff;
+static VARIPTR *load_endbuff = 0;
 // GLOBAL: LEGOBATMAN 0x00ad44f8
 extern AISCRIPT *load_aiscript;
 // GLOBAL: LEGOBATMAN 0x00ad450c
@@ -2214,26 +2214,6 @@ i32 Action_SetMoveRadius(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-typedef struct AICONDITIONMACRO_s {
-  NULISTLNK list_node;
-  char *name;           // 0x8
-  NULISTHDR conditions; // 0xc
-} AICONDITIONMACRO;
-
-typedef struct AIACTIONMACRO_s {
-  NULISTLNK list_node;
-  char *name;        // 0x8
-  NULISTHDR actions; // 0xc
-} AIACTIONMACRO;
-
-// GLOBAL: LEGOBATMAN 0x00ad4510
-extern NULISTHDR *load_actionshdr;
-// GLOBAL: LEGOBATMAN 0x00ad4514
-extern i32 condition_has_no_goto;
-
-void xConditions(NUFPAR *parser);
-void xActions(NUFPAR *parser);
-
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 // GLOBAL: LEGOBATMAN 0x00ad436c
 extern NULISTHDR global_aiscripts2;
@@ -2281,50 +2261,4 @@ i32 FUN_006a5c40(AISYS_s *sys, char *name) {
     }
   }
   return 1;
-}
-
-// keyword "CONDITIONMACRO" in table 0x0099dce0
-// STUB: LEGOBATMAN 0x006b3160
-// blocked on AIScriptCopyString's convention (buf_end in ebx).
-void xConditionMacro(NUFPAR *parser) {
-  AICONDITIONMACRO *macro;
-
-  if (NuFParGetWord(parser) == 0)
-    return;
-  VARIPTR *buf_end = load_endbuff;
-  VARIPTR *buf = load_buff;
-  macro = (AICONDITIONMACRO *)AIScriptBufferAlloc(buf, buf_end,
-                                                  sizeof(AICONDITIONMACRO));
-  if (macro == NULL)
-    return;
-  memset(macro, 0, sizeof(AICONDITIONMACRO));
-  macro->name = AIScriptCopyString(parser->word_buf, buf, buf_end);
-  NuListAppendUnk006d40f0(&load_aiscript->condition_macros, &macro->list_node);
-  load_conditionshdr = &macro->conditions;
-  condition_has_no_goto = 1;
-  xConditions(parser);
-  load_conditionshdr = NULL;
-  condition_has_no_goto = 0;
-}
-
-// keyword "ACTIONMACRO" in table 0x0099dce0
-// STUB: LEGOBATMAN 0x006b3230
-// blocked on AIScriptCopyString's convention (buf_end in ebx).
-void xActionMacro(NUFPAR *parser) {
-  AIACTIONMACRO *macro;
-
-  if (NuFParGetWord(parser) == 0)
-    return;
-  VARIPTR *buf_end = load_endbuff;
-  VARIPTR *buf = load_buff;
-  macro =
-      (AIACTIONMACRO *)AIScriptBufferAlloc(buf, buf_end, sizeof(AIACTIONMACRO));
-  if (macro == NULL)
-    return;
-  memset(macro, 0, sizeof(AIACTIONMACRO));
-  macro->name = AIScriptCopyString(parser->word_buf, buf, buf_end);
-  NuListAppendUnk006d40f0(&load_aiscript->action_macros, &macro->list_node);
-  load_actionshdr = &macro->actions;
-  xActions(parser);
-  load_actionshdr = NULL;
 }

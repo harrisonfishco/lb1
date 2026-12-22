@@ -5292,6 +5292,320 @@ struct Unk0063a5a0View;
 void FUN_0063a5a0(Unk0063a5a0View *o, u8 v);
 void NewRumble(struct nupad_s *pad, f32 strength, i32 frames);
 
+extern f32 _AnimStopFrame(void *model, i32 anim);
+extern void _AnimListFrameArray(void *model, i32 anim, f32 *frames);
+u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
+struct Unk0063a2a0Obj;
+void FUN_0063a2a0(Unk0063a2a0Obj *obj);
+void SlowWeaponOut(GameObject_s *object);
+void SlowWeaponIn(GameObject_s *object);
+void FastWeaponIn(GameObject_s *object, i32 force_sound);
+// GLOBAL: LEGOBATMAN 0x00962144
+extern i32 g_unk00962144;
+// GLOBAL: LEGOBATMAN 0x00942e58
+extern f32 g_unk00942e58;
+// GLOBAL: LEGOBATMAN 0x00942e5c
+extern f32 g_unk00942e5c;
+
+#define OF(T, off) (*(T *)((char *)object + (off)))
+#define ANIMS ((void **)object->character_model->model_data_b)
+// The hit strength is passed as a whole int here.
+#define COMBO_HIT(o, v)                                                        \
+  ((void (*)(Unk0063a5a0View *, i32))FUN_0063a5a0)((Unk0063a5a0View *)(o), (v))
+
+// FUNCTION: LEGOBATMAN 0x004c5860
+static void FUN_004c5860(JObj *object, i32 action_pressed, i32 action_held,
+                         i32 jump_pressed, i32 special_pressed) {
+  if ((object->flags_1fc & 0x80) != 0 && object->character_context == 5 &&
+      object->combo_stage == 2 && (object->context_flags & 0x40) != 0 &&
+      (object->pad->input_magnitude > 0.0f || action_pressed) &&
+      Unk_AnimState(object, 0)) {
+    object->character_context = 0xff;
+  }
+  object->context_flags &= ~2;
+  if (object->character_context == 5) {
+    if (g_unk00962144 != 0) {
+      u8 *found = Unk_005f40d0((u8 *)object, 0x100000000ULL, 0, 1, 0);
+      if (found != NULL) {
+        found[0x27] |= 2;
+      }
+    }
+    object->flags_140c |= 0x8000;
+    if ((object->context_flags & 4) != 0) {
+      if ((action_pressed || OF(u8, 0x9d6)) && object->combo_stage < 2) {
+        switch (object->combo_stage) {
+        case 1:
+          FUN_004c0900(object, 1.0f, 1, 0);
+          object->context_flags &= ~4;
+          object->combo_stage = 2;
+          FUN_005a0300(-1, (char *)object, 0, 1);
+          NewRumble(*(struct nupad_s **)object->pad, 0.35f, 0);
+          if (OF(u8, 0x9d4) == 1) {
+            if ((object->flags_130c & 0x40) != 0 &&
+                ANIMS[OF(i16, 0x9d2) + 4] == NULL) {
+              object->flags_130c &= ~0x40;
+            }
+            OF(u8, 0x9d4) = (object->flags_130c & 0x40) != 0 ? 4 : 3;
+          } else {
+            if ((object->flags_130c & 0x40) != 0 &&
+                ANIMS[OF(i16, 0x9d2) + 6] == NULL) {
+              object->flags_130c &= ~0x40;
+            }
+            if ((object->flags_130c & 0x40) != 0) {
+              OF(u8, 0x9d4) = 6;
+              NewRumble(*(struct nupad_s **)object->pad, 0.6f, 0);
+              Unk_PlaySfx59((char *)object);
+            } else {
+              OF(u8, 0x9d4) = 5;
+            }
+          }
+          object->context_animation = OF(i16, 0x9d2) + OF(u8, 0x9d4);
+          OF(u8, 0x9d6) = 0;
+          object->flags_130c |= 0x40;
+          object->context_flags &= ~0x50;
+          break;
+        case 0:
+          FUN_004c0900(object, 1.0f, 1, 0);
+          object->context_flags &= ~4;
+          object->combo_stage = 1;
+          FUN_005a0300(-1, (char *)object, 0, 1);
+          if ((object->flags_130c & 0x40) != 0 &&
+              ANIMS[OF(i16, 0x9d2) + 2] == NULL) {
+            object->flags_130c &= ~0x40;
+          }
+          if ((object->flags_130c & 0x40) != 0) {
+            OF(u8, 0x9d4) = 2;
+            NewRumble(*(struct nupad_s **)object->pad, 0.5f, 0);
+            Unk_PlaySfx59((char *)object);
+          } else {
+            OF(u8, 0x9d4) = 1;
+            NewRumble(*(struct nupad_s **)object->pad, 0.35f, 0);
+          }
+          object->context_animation = OF(i16, 0x9d2) + OF(u8, 0x9d4);
+          OF(u8, 0x9d6) = 0;
+          object->flags_130c |= 0x40;
+          object->context_flags &= ~0x50;
+          break;
+        }
+      } else {
+        OF(f32, 0x11e8) -= FRAMETIME;
+        if (OF(f32, 0x11e8) <= 0.0f) {
+          object->character_context = 0xff;
+          object->context_flags |= 2;
+          if (action_held) {
+            FUN_0063a620((char *)object);
+          }
+        } else if (object->combo_stage < 2 && jump_pressed &&
+                   ANIMS[0x12] != NULL) {
+          FUN_004c0900(object, 1.0f, 0, 1);
+          FUN_004c1990((GameObject_s *)object, 0);
+        }
+      }
+      goto combo_finished;
+    }
+    if (OF(i16, 0x3e) == object->context_animation && OF(u8, 0x39) == 0 &&
+        OF(i16, 0x42) == object->context_animation &&
+        (object->combo_stage == 2 || (OF(u8, 0x38) & 1) != 0)) {
+      if (object->combo_stage == 2) {
+        i32 previous_hit = (object->context_flags & 0x40) != 0;
+        f32 frames[4];
+        f32 *time =
+            _AnimPlaying((char *)object + 8, object->context_animation, 1, 0);
+        _AnimListFrameArray(object->character_model, object->context_animation,
+                            frames);
+        if ((object->context_flags & 0x40) == 0) {
+          f32 frame = frames[0];
+          if (frame > 0.0f && OF(f32, 8) >= frame) {
+            COMBO_HIT(object, OF(u8, 0x9d4) == 6 ? 3 : 1);
+          }
+        }
+        if ((object->context_flags & 0x10) == 0) {
+          f32 stop = _AnimStopFrame(object->character_model,
+                                    object->context_animation);
+          if (stop > 0.0f && *time >= stop) {
+            object->context_flags |= 0x18;
+          }
+        }
+        if ((OF(u8, 0x38) & 1) != 0) {
+          object->context_flags |= 2;
+          object->character_context = 0xff;
+        } else {
+          f32 blend = *(f32 *)((*(char ***)((char *)object->character_model +
+                                            8))[object->context_animation] +
+                               0x14);
+          if (blend > 0.0f &&
+              _AnimDuration(object->id, object->context_animation, OF(f32, 8),
+                            0.0f, 0) < blend) {
+            object->context_flags |= 2;
+            object->character_context = 0xff;
+          }
+        }
+        OF(u8, 0x131e) |= 2;
+        if ((object->context_flags & 0x40) == 0 &&
+            (((object->context_flags & 8) != 0 &&
+              _AnimListFrame(object->character_model, object->context_animation,
+                             0) == 0.0f) ||
+             (object->context_flags & 2) != 0)) {
+          COMBO_HIT(object, OF(u8, 0x9d4) == 6 ? 3 : 1);
+        }
+        if (object->character_context == 0xff && action_held) {
+          FUN_0063a620((char *)object);
+        }
+        if ((object->context_flags & 0x40) != 0 && !previous_hit) {
+          f32 strength = OF(u8, 0x9d4) == 6 ? 0.7f : 0.35f;
+          NewRumble(*(struct nupad_s **)object->pad, strength, 0);
+        }
+      } else if ((OF(u8, 0x38) & 1) != 0) {
+        object->context_flags |= 4;
+        OF(f32, 0x11e8) = g_unk00942e58;
+        FUN_0063a2a0((Unk0063a2a0Obj *)object);
+        OF(u8, 0x131e) |= 2;
+        if ((object->context_flags & 0x40) == 0) {
+          FUN_0063a5a0((Unk0063a5a0View *)object, 1);
+        }
+      }
+      goto combo_finished;
+    }
+    {
+      i32 can_queue = 0;
+      f32 *time =
+          _AnimPlaying((char *)object + 8, object->context_animation, 1, 0);
+      if (time != NULL) {
+        if ((object->context_flags & 0x40) == 0) {
+          f32 frame = _AnimListFrame(object->character_model,
+                                     object->context_animation, 0);
+          if (frame > 0.0f && *time >= frame) {
+            COMBO_HIT(object, OF(u8, 0x9d4) == 2 ? 2 : 1);
+          }
+        }
+        if ((object->context_flags & 0x10) == 0) {
+          f32 frame = _AnimStopFrame(object->character_model,
+                                     object->context_animation);
+          if (frame > 0.0f && *time >= frame) {
+            object->context_flags |= 0x10;
+          }
+        }
+        f32 remaining = _AnimDuration(object->id, object->context_animation,
+                                      *time, 0.0f, 0);
+        if (remaining < g_unk00942e5c) {
+          object->flags_130c |= 0x200000;
+          can_queue = 1;
+        }
+      }
+      if (action_pressed && !OF(u8, 0x9d6)) {
+        if (can_queue) {
+          OF(u8, 0x131e) |= 3;
+          OF(u8, 0x9d6) = 1;
+          goto combo_finished;
+        }
+        object->flags_130c &= ~0x40;
+      }
+      OF(u8, 0x131e) |= 3;
+    }
+  } else {
+    if (g_unk00962144 != 0) {
+      return;
+    }
+    if (action_pressed && object->character_context != 0x15 &&
+        object->character_context != 0x5a &&
+        object->character_context != 0x13 &&
+        object->character_context != 0x2e) {
+      i32 player_active = (object->flags_1fc & 0x80) != 0;
+      if (!(!player_active && (object->character_context == 6 ||
+                               object->character_context == 7)) &&
+          object->character_context != 8 && object->character_context != 0x1b &&
+          object->character_context != 0x2d &&
+          object->character_context != 0x64 &&
+          object->character_context != 0xf &&
+          object->character_context != 0x68 &&
+          object->character_context != 0x27 &&
+          object->character_context != 0x28 &&
+          object->character_context != 0x59 &&
+          object->character_context != 0x30 &&
+          object->character_context != 0x3d &&
+          object->character_context != 0x43 &&
+          object->character_context != 0x4a &&
+          object->character_context != 0x4b) {
+        if ((object->flags_130c & 0x80000) == 0) {
+          if (object->pad131d == 0 && object->b24d != 0 &&
+              object->pad->input_magnitude == 0.0f &&
+              ANIMS[OF(i16, 0x1636)] != NULL &&
+              (object->character_context == 0xff ||
+               object->character_context == 1 ||
+               object->character_context == 2 ||
+               object->character_context == 4 ||
+               object->character_context == 3)) {
+            SlowWeaponOut((GameObject_s *)object);
+            return;
+          }
+          FastWeaponOut(object, 1);
+          return;
+        }
+        if ((object->flags_130c & 4) == 0 &&
+            (player_active || object->pad131d == 0) && object->b24d != 0 &&
+            (object->character_context == 0xff ||
+             object->character_context == 1 || object->character_context == 2 ||
+             object->character_context == 4 || object->character_context == 3 ||
+             object->character_context == 6 ||
+             object->character_context == 7)) {
+          SetWeaponOut(object);
+          if (object->incoming_bolt != NULL || object->incoming_melee != NULL ||
+              object->incoming_special != NULL ||
+              object->incoming_part != NULL) {
+            if (FUN_004c1a90(object)) {
+              goto combo_finished;
+            }
+          }
+          if ((object->flags_1fc & 0x80) != 0 ||
+              ((OF(u8, 0x1418) & 0x10) == 0 &&
+               (object->character_data->model_flags & 4) != 0) ||
+              (object->flags_140c & 0x4000) != 0) {
+            FUN_004c56e0((char *)object);
+          }
+        }
+        goto combo_finished;
+      }
+    }
+    if (((OF(u8 *, 0x112c)[0x5a] & 4) != 0 || special_pressed) &&
+        (object->flags_130c & 0x80000) != 0 && object->pad131d == 0 &&
+        object->character_context != 6 && object->character_context != 7 &&
+        object->character_context != 0x12 &&
+        object->character_context != 0x1b &&
+        object->character_context != 0x1d &&
+        !(object->character_context == 0 &&
+          (object->b9df == 3 || object->b9df == 4)) &&
+        object->character_context != 0xd && object->character_context != 0xe &&
+        object->character_context != 0x2e &&
+        (object->flags_130c & 0x4000000) == 0 &&
+        !Jump_CheckFlags((FlagView *)object) &&
+        object->character_context != 8 && object->character_context != 0x1b &&
+        object->character_context != 0x1d) {
+      if (object->b24d != 0 && object->pad->input_magnitude == 0.0f &&
+          ANIMS[OF(i16, 0x1634)] != NULL &&
+          (object->character_context == 0xff ||
+           (CInfo[(i8)object->character_context].flags & 4) != 0)) {
+        SlowWeaponIn((GameObject_s *)object);
+      } else {
+        FastWeaponIn((GameObject_s *)object, 1);
+      }
+    }
+  }
+combo_finished:
+  if (OF(f32, 0x11d8) == 1.0f && (object->flags_130c & 0x200000) == 0 &&
+      object->character_context == 5 && (object->context_flags & 4) != 0) {
+    object->flags_130c |= 0x200000;
+  }
+}
+#undef COMBO_HIT
+#undef ANIMS
+#undef OF
+
+// Keeps FUN_004c5860 alive and static until its caller (0x4d8b60) is in this
+// file.
+void Unk_InlineUser_004c5860(JObj *object, i32 a, i32 b, i32 c, i32 d) {
+  FUN_004c5860(object, a, b, c, d);
+}
+
 // FUNCTION: LEGOBATMAN 0x004c65f0
 static void FUN_004c65f0(JObj *object, i32 pressed, i32 held) {
   char *o = (char *)object;

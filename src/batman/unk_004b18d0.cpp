@@ -583,7 +583,7 @@ void MenuEnterNewGame(MENU *menu) {
 // GLOBAL: LEGOBATMAN 0x009cae54
 extern i32 g_unk009cae54;
 // GLOBAL: LEGOBATMAN 0x00941054
-extern f32 g_unk00941054;
+static f32 g_unk00941054 = -0.5f;
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 g_unk00ad11c4;
 struct Unk00ad11c0 {
@@ -609,7 +609,7 @@ extern "C" i16 g_unk009cd884;
 extern "C" i32 g_unk00ab0950;
 extern "C" void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
 
-// STUB: LEGOBATMAN 0x004b32d0
+// FUNCTION: LEGOBATMAN 0x004b32d0
 void FUN_004b32d0(MENU *menu) {
   i32 menu_alpha = (i32)((f32)MenuA * g_unk009cadec);
   if (MenuLoadOccurred != 0 || g_unk009cae54 != 0) {

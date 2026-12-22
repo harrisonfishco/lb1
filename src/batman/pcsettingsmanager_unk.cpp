@@ -487,7 +487,7 @@ extern i32 g_unk0094d3a0;
 // GLOBAL: LEGOBATMAN 0x009d02a9
 extern signed char g_pcInputUnk009d02a9;
 // GLOBAL: LEGOBATMAN 0x009cff8c
-extern i32 PcXInputDeviceCount;
+static i32 PcXInputDeviceCount = 0;
 // GLOBAL: LEGOBATMAN 0x0094aa9c
 extern i32 PcInputSelectedPort;
 // GLOBAL: LEGOBATMAN 0x00851af4
@@ -605,7 +605,7 @@ struct Unk00528e60Obj {
   void FUN_00523ea0(i32 a, i32 b);
 };
 
-// STUB: LEGOBATMAN 0x00523ea0
+// FUNCTION: LEGOBATMAN 0x00523ea0
 void Unk00528e60Obj::FUN_00523ea0(i32 a, i32 b) {
   PcKeyboardOwner *owner = (PcKeyboardOwner *)this;
   void *window = (void *)a;

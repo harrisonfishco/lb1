@@ -332,7 +332,10 @@ i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj) {
 }
 
 extern char g_unk009623b8[], g_unk00962738[];
-extern u8 *g_unk00aca200, *g_unk00aca204;
+// GLOBAL: LEGOBATMAN 0x00aca200
+static u8 *g_unk00aca200 = 0;
+// GLOBAL: LEGOBATMAN 0x00aca204
+static u8 *g_unk00aca204 = 0;
 
 struct Unk5f9060View {
   char pad0[0x60];
@@ -540,7 +543,7 @@ u32 SurfaceBit_FindByName(char *name) {
   return NuStrICmp(name, "codes") == 0 ? 0x80000000 : 0;
 }
 
-// STUB: LEGOBATMAN 0x005f9580
+// FUNCTION: LEGOBATMAN 0x005f9580
 void CopyTables_005f9580(u8 **cursor) {
   u8 *p = (u8 *)(((u32)*cursor + 3) & ~3);
   *cursor = p;

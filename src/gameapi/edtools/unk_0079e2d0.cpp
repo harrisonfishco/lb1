@@ -9,6 +9,7 @@
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../gameapi_types.h"
 #include "edref_unk.h"
+#include <d3d9.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -513,6 +514,11 @@ struct EdType { // size 0x10
   void (*extra)();                                                        // 0xc
 };
 
+struct EdNameMapping {
+  char *source;
+  char *destination;
+};
+
 struct EdRegistry { // size 0x60
   static void *operator new(size_t, void *memory) { return memory; }
   EdRegistry() {
@@ -525,13 +531,16 @@ struct EdRegistry { // size 0x60
   i32 unknown_08;
   i32 unknown_0c;
   u32 unknown_10[2];
-  EdType *types;         // 0x18
-  EdClassEntry *classes; // 0x1c
-  u32 unknown_20[6];
+  EdType *types;           // 0x18
+  EdClassEntry *classes;   // 0x1c
+  EdNameMapping *mappings; // 0x20
+  u32 unknown_24[5];
   i32 type_count; // 0x38
   u32 unknown_3c;
   i32 class_count; // 0x40
-  u32 unknown_44[4];
+  u32 unknown_44;
+  i32 mapping_count; // 0x48
+  u32 unknown_4c[2];
   CSList<EdClass> unknown_54; // 0x54
 
   void GetStreamClassMapping(EdStream &stream, i32 *mapping, i32 &count,
@@ -3316,6 +3325,240 @@ void EdRegistry::Serialise(EdStream &stream) {
   }
 }
 
+void Unk_007958e0();
+
+// The class-facing view of an object interface.
+struct EdObjectClassView {
+  virtual void Unk00();
+  virtual void Unk04();
+  virtual void Unk08();
+  virtual void Unk0c();
+  virtual void *GetNextObject(void *current);
+  virtual void *CreateObject(void *source, i32 attributes, i32 context);
+  virtual void Unk18();
+  virtual void Unk1c();
+  virtual void Unk20();
+  virtual void Unk24(void *object, i32 hook_result);
+
+  EdClass *object_class; // 0x04
+};
+
+static __forceinline EdClass *FindClass(EdRegistry *registry, char *name) {
+  for (i32 index = 0; index < registry->class_count; index++) {
+    if (NuStrICmp(registry->classes[index].name, name) == 0) {
+      return (EdClass *)&registry->classes[index];
+    }
+  }
+  return NULL;
+}
+
+static __forceinline char *MapClassName(EdRegistry *registry, char *name) {
+  for (i32 index = 0; index < registry->mapping_count; index++) {
+    if (NuStrICmp(registry->mappings[index].source, name) == 0) {
+      return registry->mappings[index].destination;
+    }
+  }
+  return name;
+}
+
+static __forceinline void *CreateClassObject(EdObjectClassView *interface_view,
+                                             void *source, i32 context) {
+  i32 hook_result = 0;
+  if (g_unk009a9318 != NULL && interface_view->object_class != NULL &&
+      (interface_view->object_class->flags & 0x100000) != 0) {
+    hook_result = g_unk009a9318(context);
+  }
+  void *object = interface_view->CreateObject(source, 4, context);
+  if (object != NULL) {
+    interface_view->Unk24(object, hook_result);
+  }
+  return object;
+}
+
+static __forceinline void
+NotifyCreateClassObject(void *object, EdClass *object_class, i32 flags) {
+  for (i32 client = 0; client < g_unk009a9340; client++) {
+    g_unk009a9314[client]->Unk00(object, (i32)object_class, 0, 0, 0, flags);
+  }
+}
+
+// STUB: LEGOBATMAN 0x007a3b70
+void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
+  i32 object_flags;
+  i32 layer_mask;
+  char object_name[256];
+  i32 object_count;
+  i32 count;
+  i32 index;
+  void *object;
+
+  if (stream.mode == 2) {
+    count = 0;
+    for (index = 0; index < class_count; index++) {
+      EdClassEntry *object_class = &classes[index];
+      if (object_class->object_interface == NULL) {
+        continue;
+      }
+      if (!EdStreamIncludesClass(stream, object_class)) {
+        continue;
+      }
+      count++;
+    }
+    stream.SerialiseBuffer(&count, sizeof(count), 1);
+    for (index = 0; index < class_count; index++) {
+      EdClass *object_class = (EdClass *)&classes[index];
+      if (object_class->object_interface == NULL) {
+        continue;
+      }
+      if (!EdStreamIncludesClass(stream, (EdClassEntry *)object_class)) {
+        continue;
+      }
+      stream.BeginBlock("ObjectList");
+      stream.SerialiseString(&object_class->name);
+      object_count = 0;
+      for (object = ((EdObjectClassView *)object_class->object_interface)
+                        ->GetNextObject(NULL);
+           object != NULL;
+           object = ((EdObjectClassView *)object_class->object_interface)
+                        ->GetNextObject(object)) {
+        if (IsStreamObject(stream, object_class, object)) {
+          object_count++;
+        }
+      }
+      stream.SerialiseBuffer(&object_count, sizeof(object_count), 1);
+      for (object = ((EdObjectClassView *)object_class->object_interface)
+                        ->GetNextObject(NULL);
+           object != NULL;
+           object = ((EdObjectClassView *)object_class->object_interface)
+                        ->GetNextObject(object)) {
+        if (!IsStreamObject(stream, object_class, object)) {
+          continue;
+        }
+        stream.BeginBlock("Object");
+        object_flags = 0;
+        object_class->GetAttributeData(object, 1, g_unk02a125e0, &object_flags,
+                                       0);
+        stream.SerialiseBuffer(&object_flags, sizeof(object_flags), 1);
+        layer_mask = 0;
+        object_class->GetAttributeData(object, 0x200, g_unk02a125d8,
+                                       &layer_mask, 0);
+        stream.SerialiseBuffer(&layer_mask, sizeof(layer_mask), 1);
+        if ((object_flags & 0x2000000) != 0 ||
+            (object_class->flags & 0x4000000) != 0) {
+          object_class->GetAttributeData(object, 4, g_unk02a125f0, object_name,
+                                         sizeof(object_name));
+          stream.SerialiseString(object_name, sizeof(object_name));
+        }
+        object_class->SerialiseObject(stream, object);
+        stream.EndBlock();
+      }
+      stream.EndBlock();
+    }
+  }
+
+  if (stream.mode == 1) {
+    if (stream.version > 3) {
+      stream.SerialiseBuffer(&count, sizeof(count), 1);
+      for (index = 0; index < count; index++) {
+        if (stream.BeginBlock("ObjectList") != NULL) {
+          char class_name[128];
+          stream.SerialiseString(class_name, sizeof(class_name));
+          EdClass *source_class = FindClass(source, class_name);
+          EdClass *object_class =
+              FindClass(this, MapClassName(this, source_class->name));
+          if (object_class != NULL && object_class->object_interface != NULL) {
+            stream.SerialiseBuffer(&object_count, sizeof(object_count), 1);
+            if (object_count > 0 &&
+                NuStrICmp(object_class->name, "aiscript") == 0) {
+              Unk_007958e0();
+              object_count = 0;
+            }
+            for (i32 object_index = 0; object_index < object_count;
+                 object_index++) {
+              if (stream.version > 5) {
+                stream.BeginBlock("Object");
+              }
+              stream.SerialiseBuffer(&object_flags, sizeof(object_flags), 1);
+              layer_mask = 0;
+              if (stream.version > 5) {
+                stream.SerialiseBuffer(&layer_mask, sizeof(layer_mask), 1);
+              }
+              if (layer_mask != 0 && (unknown_0c & layer_mask) == 0) {
+                unknown_10[0]++;
+              } else {
+                if (object_flags & 0x2000000) {
+                  stream.SerialiseString(object_name, sizeof(object_name));
+                  object = object_class->FindObject(object_name);
+                } else if (object_class->flags & 0x4000000) {
+                  stream.SerialiseString(object_name, sizeof(object_name));
+                  object = object_class->FindObject(object_name);
+                  object = object != NULL
+                               ? CreateClassObject(
+                                     (EdObjectClassView *)
+                                         object_class->object_interface,
+                                     object, 6)
+                               : NULL;
+                } else {
+                  object = CreateClassObject(
+                      (EdObjectClassView *)object_class->object_interface, NULL,
+                      6);
+                }
+                object_class->SerialiseObject(stream, object, source_class,
+                                              source);
+                if (object != NULL) {
+                  NotifyCreateClassObject(object, object_class, 4);
+                }
+              }
+              if (stream.version > 5) {
+                stream.EndBlock();
+              }
+            }
+          }
+        }
+        stream.EndBlock();
+      }
+    } else {
+      for (index = 0; index < source->class_count; index++) {
+        EdClass *source_class = source->GetClass(index);
+        EdClass *object_class =
+            FindClass(this, MapClassName(this, source_class->name));
+        if (object_class != NULL && object_class->object_interface != NULL) {
+          if (stream.BeginBlock("ObjectList") != NULL) {
+            stream.SerialiseBuffer(&object_count, sizeof(object_count), 1);
+            for (i32 object_index = 0; object_index < object_count;
+                 object_index++) {
+              stream.SerialiseBuffer(&object_flags, sizeof(object_flags), 1);
+              if (object_flags & 0x2000000) {
+                stream.SerialiseString(object_name, sizeof(object_name));
+                object = object_class->FindObject(object_name);
+              } else if (object_class->flags & 0x4000000) {
+                stream.SerialiseString(object_name, sizeof(object_name));
+                object = object_class->FindObject(object_name);
+                object =
+                    object != NULL
+                        ? CreateClassObject((EdObjectClassView *)
+                                                object_class->object_interface,
+                                            object, 2)
+                        : NULL;
+              } else {
+                object = CreateClassObject(
+                    (EdObjectClassView *)object_class->object_interface, NULL,
+                    2);
+              }
+              object_class->SerialiseObject(stream, object, source_class,
+                                            source);
+              if (object != NULL) {
+                NotifyCreateClassObject(object, object_class, 0);
+              }
+            }
+          }
+          stream.EndBlock();
+        }
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x007a4520
 void ClassEditorView::Serialise(EdStream &stream) {
   if (stream.mode == 2) {
@@ -3359,4 +3602,313 @@ Unk007a4660Entry *Unk_007a4660(const Unk007a4660Entry *key,
   }
   *found = 0;
   return first;
+}
+
+// GLOBAL: LEGOBATMAN 0x009d10c4
+extern i32 g_unk009d10c4;
+// GLOBAL: LEGOBATMAN 0x02a141a8
+extern i32 g_unk02a141a8;
+// GLOBAL: LEGOBATMAN 0x02a141b0
+extern Unk007a4660Entry g_unk02a141b0[];
+
+void BeginUnk009d58f4Section(void);
+void EndUnk009d58f4Section(void);
+extern "C" void
+PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements,
+                                IDirect3DVertexDeclaration9 **decl);
+
+static __forceinline void Unk007a46d0ElementSet(D3DVERTEXELEMENT9 *element,
+                                                i32 stream, i32 offset,
+                                                i32 type, i32 usage,
+                                                i32 usage_index) {
+  element->Stream = stream;
+  element->Offset = offset;
+  element->Type = type;
+  element->Method = 0;
+  element->Usage = usage;
+  element->UsageIndex = usage_index;
+}
+
+// Returns the cached vertex declaration for a vertex format descriptor,
+// building it on first use.
+// STUB: LEGOBATMAN 0x007a46d0
+i32 FUN_007a46d0(i32 a, i32 b) {
+  u32 descriptor = a;
+  i32 *stride = (i32 *)b;
+  Unk007a4660Entry key = {descriptor, 0, 0};
+  u8 found = 0;
+  Unk007a4660Entry *record =
+      Unk_007a4660(&key, g_unk02a141b0, g_unk02a141a8, &found);
+  if (!found) {
+    D3DVERTEXELEMENT9 elements[24];
+    i32 position;
+    i32 normal;
+    i32 tangent;
+    i32 binormal;
+    i32 diffuse;
+    i32 specular;
+    i32 texture_mode;
+    i32 half_texture_mode;
+    i32 weights;
+    i32 colour2;
+    i32 skinned;
+    i32 instanced;
+    i32 element_count;
+    i32 offset;
+    i32 offset1;
+    NuMemCpy(record + 1, record,
+             (g_unk02a141a8 - (record - g_unk02a141b0)) * sizeof(*record));
+    ++g_unk02a141a8;
+    if (descriptor & 0x10000000) {
+      position = 2;
+    } else {
+      position = descriptor & 1;
+    }
+    if ((descriptor & 8) != 0 || (descriptor & 0x880000) != 0) {
+      normal = 2;
+    } else {
+      normal = (descriptor >> 2) & 1;
+    }
+    if ((descriptor & 0x20) != 0 || (descriptor & 0x1000000) != 0) {
+      tangent = 2;
+    } else {
+      tangent = (descriptor >> 4) & 1;
+    }
+    if ((descriptor & 0x80) != 0 || (descriptor & 0x2000000) != 0) {
+      binormal = 2;
+    } else {
+      binormal = (descriptor >> 6) & 1;
+    }
+    diffuse = (descriptor >> 8) & 1;
+    specular = (descriptor & 0x600) != 0;
+    if ((descriptor >> 27) & 1) {
+      texture_mode = 0;
+    } else {
+      texture_mode = (descriptor >> 11) & 7;
+    }
+    if ((descriptor >> 27) & 1) {
+      half_texture_mode = (descriptor >> 11) & 7;
+    } else {
+      half_texture_mode = 0;
+    }
+    weights = (descriptor & 0x8000) ? 2 : (descriptor >> 14) & 1;
+    colour2 = (descriptor & 0x20000) ? 2 : (descriptor >> 16) & 1;
+    instanced = (descriptor >> 22) & 1;
+    skinned = (descriptor >> 26) & 1;
+    element_count = 0;
+    offset = 0;
+    offset1 = 0;
+    switch (position) {
+    case 1:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_POSITION, 0);
+      ++element_count;
+      offset += 12;
+      break;
+    case 2:
+      Unk007a46d0ElementSet(&elements[element_count], 1, offset,
+                            D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_POSITION, 0);
+      ++element_count;
+      Unk007a46d0ElementSet(&elements[element_count], 2, offset1,
+                            D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_POSITION, 1);
+      ++element_count;
+      offset1 += 12;
+      break;
+    }
+    switch (normal) {
+    case 1:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_NORMAL, 0);
+      ++element_count;
+      offset += 12;
+      break;
+    case 2:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_NORMAL, 0);
+      if (g_unk009d10c4 <= 1) {
+        elements[element_count].Type = D3DDECLTYPE_D3DCOLOR;
+      }
+      ++element_count;
+      offset += 4;
+      break;
+    }
+    switch (tangent) {
+    case 1:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_TANGENT, 0);
+      ++element_count;
+      offset += 12;
+      break;
+    case 2:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_TANGENT, 0);
+      if (g_unk009d10c4 <= 1) {
+        elements[element_count].Type = D3DDECLTYPE_D3DCOLOR;
+      }
+      ++element_count;
+      offset += 4;
+      break;
+    }
+    switch (binormal) {
+    case 1:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_TANGENT, 1);
+      ++element_count;
+      offset += 12;
+      break;
+    case 2:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_TANGENT, 1);
+      if (g_unk009d10c4 <= 1) {
+        elements[element_count].Type = D3DDECLTYPE_D3DCOLOR;
+      }
+      ++element_count;
+      offset += 4;
+      break;
+    }
+    if (diffuse) {
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_COLOR, 0);
+      ++element_count;
+      offset += 4;
+    }
+    if (specular) {
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_COLOR, 1);
+      ++element_count;
+      offset += 4;
+    }
+    switch (texture_mode) {
+    case 1:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, 0);
+      ++element_count;
+      offset += 8;
+      break;
+    case 2:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT4, D3DDECLUSAGE_TEXCOORD, 0);
+      ++element_count;
+      offset += 16;
+      break;
+    case 3:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT4, D3DDECLUSAGE_TEXCOORD, 0);
+      ++element_count;
+      offset += 16;
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_TEXCOORD, 1);
+      ++element_count;
+      offset += 8;
+      break;
+    case 4:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT4, D3DDECLUSAGE_TEXCOORD, 0);
+      ++element_count;
+      offset += 16;
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT4, D3DDECLUSAGE_TEXCOORD, 1);
+      ++element_count;
+      offset += 16;
+      break;
+    }
+    switch (half_texture_mode) {
+    case 1:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT16_2, D3DDECLUSAGE_TEXCOORD, 0);
+      ++element_count;
+      offset += 4;
+      break;
+    case 2:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_TEXCOORD, 0);
+      ++element_count;
+      offset += 8;
+      break;
+    case 3:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_TEXCOORD, 0);
+      ++element_count;
+      offset += 8;
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT16_2, D3DDECLUSAGE_TEXCOORD, 1);
+      ++element_count;
+      offset += 4;
+      break;
+    case 4:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_TEXCOORD, 0);
+      ++element_count;
+      offset += 8;
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT16_4, D3DDECLUSAGE_TEXCOORD, 1);
+      ++element_count;
+      offset += 8;
+      break;
+    }
+    switch (weights) {
+    case 1:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT2, D3DDECLUSAGE_BLENDWEIGHT, 0);
+      ++element_count;
+      offset += 8;
+      break;
+    case 2:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_BLENDWEIGHT, 0);
+      if (g_unk009d10c4 <= 1) {
+        elements[element_count].Type = D3DDECLTYPE_D3DCOLOR;
+      }
+      ++element_count;
+      offset += 4;
+      break;
+    }
+    switch (colour2) {
+    case 1:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_BLENDINDICES, 0);
+      ++element_count;
+      offset += 12;
+      break;
+    case 2:
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_UBYTE4, D3DDECLUSAGE_BLENDINDICES, 0);
+      if (g_unk009d10c4 <= 1) {
+        elements[element_count].Type = D3DDECLTYPE_D3DCOLOR;
+      }
+      ++element_count;
+      offset += 4;
+      break;
+    }
+    if (skinned) {
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_UBYTE4N, D3DDECLUSAGE_TEXCOORD, 6);
+      if (g_unk009d10c4 <= 1) {
+        elements[element_count].Type = D3DDECLTYPE_D3DCOLOR;
+      }
+      ++element_count;
+      offset += 4;
+      Unk007a46d0ElementSet(&elements[element_count], 0, offset,
+                            D3DDECLTYPE_D3DCOLOR, D3DDECLUSAGE_TEXCOORD, 7);
+      ++element_count;
+      offset += 4;
+    }
+    if (instanced == 1) {
+      Unk007a46d0ElementSet(&elements[element_count], 1, offset1,
+                            D3DDECLTYPE_FLOAT3, D3DDECLUSAGE_POSITION, 1);
+      ++element_count;
+    }
+    Unk007a46d0ElementSet(&elements[element_count], 0xff, 0, D3DDECLTYPE_UNUSED,
+                          0, 0);
+    record->key = descriptor;
+    BeginUnk009d58f4Section();
+    PCDeviceCreateVertexDeclaration(
+        elements, (IDirect3DVertexDeclaration9 **)&record->unknown_04);
+    EndUnk009d58f4Section();
+    record->unknown_08 = offset;
+  }
+  if (stride != NULL) {
+    *stride = record->unknown_08;
+  }
+  return record->unknown_04;
 }

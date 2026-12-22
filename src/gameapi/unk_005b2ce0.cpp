@@ -53,6 +53,7 @@ void Unk_InlineUser_2_unk_005b2ce0(f32 *v, f32 a, i32 i) {
 // Spinner_RegisterGizmo 0x5b6b00); callbacks named by their RegisterGizmo
 // slot.
 
+#include "../batman/batman_types.h"
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
@@ -93,7 +94,8 @@ typedef struct SPINNER_s {
   u16 s8c; // 0x8c
   u8 pad8e[2];
   f32 f90; // 0x90
-  u8 pad94[0xa0 - 0x94];
+  u8 pad94[0x9c - 0x94];
+  f32 f9c; // 0x9c, half extent
   f32 fa0; // 0xa0
   u8 pada4[0xa8 - 0xa4];
   u8 num_outputs; // 0xa8
@@ -116,7 +118,8 @@ typedef struct SPINNER_s {
   SPINNERARM arms[8]; // 0xb0
   f32 f2d0;           // 0x2d0
   f32 f2d4;           // 0x2d4
-  u8 pad2d8[0x2e0 - 0x2d8];
+  f32 f2d8;           // 0x2d8, spring-back speed
+  i32 i2dc;           // 0x2dc, frame the animation is driven to
   f32 output_frames[(0x304 - 0x2e0) / 4]; // 0x2e0
   struct SpinnerAntiNode *antinode;       // 0x304
   nuhspecial_s special308;                // 0x308
@@ -419,7 +422,9 @@ struct Unk_GameAnimSetNode {
 struct GAMEANIMSET_s {
   u8 pad0[8];
   u8 object_count; // 0x08
-  u8 pad9[0x18 - 9];
+  u8 pad9;
+  u8 b0a; // 0x0a
+  u8 padb[0x18 - 0xb];
   i32 state; // 0x18
   u8 pad1c[0x24 - 0x1c];
   Unk_GameAnimSetNode *nodes; // 0x24
@@ -1137,6 +1142,205 @@ i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   return 0;
 }
 
+i32 NuAtan2D(f32 dx, f32 dy);
+extern "C" f32 NuFsqrt(f32 f);
+i32 qrand(void);
+f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set);
+void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
+void GameCam_Judder(struct GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    nuvec_s *source);
+// GLOBAL: LEGOBATMAN 0x0094176c
+extern CHARCONTEXTINFO *CInfo;
+// GLOBAL: LEGOBATMAN 0x009c5828
+extern i32 MiniCutCam;
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern struct GAMECAMERA_s *GameCam;
+
+// FUNCTION: LEGOBATMAN 0x005b5ae0
+void GizSpinner_Update(SPINNER *spinner) {
+  u32 flags = spinner->flags84;
+  i32 no_judder = flags & 0x10;
+  flags &= ~0x10;
+  i32 nudge_positive = flags & 0x100;
+  i32 nudge_negative = flags & 0x200;
+  flags &= ~0x300;
+  spinner->flags84 = flags;
+  i32 stopped = 0;
+  if (flags & 0x20) {
+    GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+    stopped = 1;
+  }
+  nuvec_s minimum;
+  nuvec_s maximum;
+  minimum.x = spinner->position.x - spinner->f9c;
+  maximum.x = spinner->f9c + spinner->position.x;
+  minimum.z = spinner->position.z - spinner->f9c;
+  maximum.z = spinner->f9c + spinner->position.z;
+  if (!(spinner->flags84 & 0xc)) {
+    GameObject_s *object = Obj;
+    for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, ++object) {
+      if (!(object->flags1fc & 1) || !(object->flags1fc & 0x1000) ||
+          object->b257 != 0 || (object->flags130c & 0x20) ||
+          (CInfo[object->b9db].flags & 0x40000000) ||
+          (CInfo[object->b9db].flags & 0x8000) ||
+          minimum.x > object->collision_max.x ||
+          maximum.x < object->collision_min.x ||
+          minimum.z > object->collision_max.z ||
+          maximum.z < object->collision_min.z)
+        continue;
+      f32 radius = (f32)(object->radius + (spinner->f9c + 0.5));
+      f32 dx = object->position.x - spinner->position.x;
+      f32 dz = object->position.z - spinner->position.z;
+      f32 radius_squared = radius * radius;
+      if (!(dx * dx + dz * dz < radius_squared))
+        continue;
+      u16 radial = dx != 0.0f || dz != 0.0f ? NuAtan2D(dx, dz) : qrand();
+      u16 movement;
+      f32 speed;
+      if (object->velocity.x == 0.0f && object->velocity.z == 0.0f) {
+        movement = object->yaw58;
+        speed = object->p54->p24->tiptoe_speed;
+      } else {
+        movement = NuAtan2D(object->velocity.x, object->velocity.z);
+        speed = NuFsqrt(object->velocity.x * object->velocity.x +
+                        object->velocity.z * object->velocity.z);
+        if (speed < object->p54->p24->tiptoe_speed)
+          speed = object->p54->p24->tiptoe_speed;
+        else if (speed < object->p54->p24->run_speed)
+          speed = object->p54->p24->run_speed;
+      }
+      if (RotDiff(radial, movement) < 0)
+        radial += 0xcaab;
+      else
+        radial += 0x3555;
+      object->velocity.x = NuSinApprox(radial) * speed;
+      object->velocity.z = NuCosApprox(radial) * speed;
+    }
+  }
+  if (stopped) {
+    spinner->b89 = 0xff;
+    spinner->f70 =
+        GameAnimSet_GetCompletionRatio((GAMEANIMSET_s *)spinner->parts);
+    return;
+  } else {
+    i32 previous_state = spinner->b8a;
+    i32 direction = 0;
+    SPINNERANIMOBJ *obj = (SPINNERANIMOBJ *)spinner->anim_obj;
+    if (obj != NULL && ((GAMEANIMSET_s *)spinner->parts)->state != 2 &&
+        spinner->i2dc != 0) {
+      if (obj->f18 < obj->f1c) {
+        if (obj->anim->frame >= spinner->i2dc)
+          direction = 1;
+      } else if (obj->f18 > obj->f1c) {
+        if (obj->anim->frame <= spinner->i2dc)
+          direction = -1;
+      } else {
+        direction = 0;
+      }
+    }
+    f32 play_speed;
+    if (spinner->f90 > 0.0f) {
+      f32 remaining = spinner->f90 - FRAMETIME;
+      spinner->f90 = remaining;
+      if (remaining <= 0.0f) {
+        spinner->s7c = spinner->s7e;
+        GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+        spinner->f90 = 0.0f;
+      } else {
+        f32 phase = (f32)(1.0 - remaining * 4.0);
+        f32 blend = NuSinApprox((i32)(phase * 16384.0));
+        i32 difference = RotDiff(spinner->s80, spinner->s7e);
+        if ((spinner->flags84 & 1) && difference < 0)
+          difference += 0x10000;
+        else if (!(spinner->flags84 & 1) && difference > 0)
+          difference -= 0x10000;
+        spinner->s7c = (u16)(difference * blend + spinner->s80);
+      }
+    } else if (direction != 0) {
+      if ((spinner->flags84 & 6) != 0 && (spinner->flags84 & 6) != 6)
+        spinner->s7c +=
+            (u16)(spinner->f2d8 / spinner->f78 * (FRAMETIME * 5461.0));
+      else
+        spinner->s7c +=
+            (u16)(spinner->f2d8 / spinner->f78 * (FRAMETIME * -5461.0));
+      if ((direction > 0 && !(spinner->flags84 & 4)) ||
+          (direction < 0 && (spinner->flags84 & 4)))
+        play_speed =
+            ((GAMEANIMSET_s *)spinner->parts)->state == 2 ? 0.0f : spinner->f78;
+      else
+        play_speed =
+            GameAnimSet_IsAnimationReset((GAMEANIMSET_s *)spinner->parts)
+                ? 0.0f
+                : -spinner->f78;
+      if (play_speed != 0.0f)
+        GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, play_speed, 1);
+      else
+        GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+    } else if (spinner->b89 != 0xff && MiniCutCam == 0) {
+      if ((spinner->b89 == 0x1e && !(spinner->flags84 & 4)) ||
+          (spinner->b89 != 0x1e && (spinner->flags84 & 4)))
+        play_speed =
+            ((GAMEANIMSET_s *)spinner->parts)->state == 2 ? 0.0f : spinner->f78;
+      else
+        play_speed =
+            GameAnimSet_IsAnimationReset((GAMEANIMSET_s *)spinner->parts)
+                ? 0.0f
+                : -spinner->f78;
+      if (play_speed != 0.0f)
+        GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, play_speed, 1);
+      else
+        GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+    } else if ((spinner->uflagsaa & 0x10) &&
+               (!(spinner->flags84 & 0x400) ||
+                ((GAMEANIMSET_s *)spinner->parts)->state != 2) &&
+               spinner->f90 <= 0.0f) {
+      if (spinner->f90 > -0.0f) {
+        spinner->f90 -= FRAMETIME;
+        GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+      } else {
+        if (GameAnimSet_IsAnimationReset((GAMEANIMSET_s *)spinner->parts)) {
+          play_speed = 0.0f;
+        } else {
+          play_speed = -spinner->f2d8;
+          if ((spinner->flags84 & 6) != 0 && (spinner->flags84 & 6) != 6)
+            spinner->s7c +=
+                (u16)(spinner->f2d8 / spinner->f78 * (FRAMETIME * -5461.0));
+          else
+            spinner->s7c +=
+                (u16)(spinner->f2d8 / spinner->f78 * (FRAMETIME * 5461.0));
+        }
+        if (play_speed != 0.0f)
+          GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, play_speed, 1);
+        else
+          GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+      }
+    } else if ((((GAMEANIMSET_s *)spinner->parts)->b0a & 1) ||
+               (spinner->flags84 & 0x40)) {
+      GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+      spinner->flags84 &= ~0x40;
+    }
+    numtx_s matrix;
+    NuMtxSetRotationYInline((f32 *)&matrix, spinner->s7c);
+    if (nudge_positive)
+      NuMtxRotateYInline((f32 *)&matrix, 0x222);
+    else if (nudge_negative)
+      NuMtxRotateYInline((f32 *)&matrix, -0x222);
+    NuMtxTranslate(&matrix, &spinner->position);
+    spinner->b8a = GameAnimSet_IsAnimationReset((GAMEANIMSET_s *)spinner->parts)
+                       ? 0
+                       : (((GAMEANIMSET_s *)spinner->parts)->state == 2) + 1;
+    if (!no_judder && previous_state == 1 && spinner->b8a != 1) {
+      NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
+      GameCam_Judder(GameCam, -0.2f, 0, NULL);
+      GameAudio_PlaySfx(0x4c, &spinner->position, 0, 0);
+      spinner->flags84 |= 0x2000;
+    }
+  }
+  spinner->b89 = 0xff;
+  spinner->f70 =
+      GameAnimSet_GetCompletionRatio((GAMEANIMSET_s *)spinner->parts);
+}
+
 i32 GizSpinner_Load(void *world, void *unused);
 void GizSpinners_Update(void *world, void *unused, f32 dt);
 void GizSpinner_Draw(void *world, void *unused, f32 dt);
@@ -1188,7 +1392,6 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 i32 FUN_00402685(char *a, char *b, i32 c, i32 d, i32 e, i32 f);
-void FUN_005b5ae0(SPINNER *spinner);
 // GLOBAL: LEGOBATMAN 0x00ab3980
 extern GameObject_s *player;
 
@@ -1265,7 +1468,7 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
         spinner->flags84 &= ~0x20;
       }
     }
-    FUN_005b5ae0(spinner);
+    GizSpinner_Update(spinner);
     i32 output = GizSpinner_WithinOutput(spinner);
     if (!spinner->baa_6 && output != -1 && spinner->f2d4 > 0.0f) {
       spinner->f2d0 = spinner->f2d4;

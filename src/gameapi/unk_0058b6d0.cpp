@@ -97,7 +97,7 @@ extern struct nulsthdr_s *rtl_dynamic_pool;
 // GLOBAL: LEGOBATMAN 0x00a3746c
 extern int rtl_dynamic_max;
 // GLOBAL: LEGOBATMAN 0x00a37470
-extern int rtl_dynamic_cnt;
+static int rtl_dynamic_cnt = 0;
 
 struct nulnkhdr_s *NuLstGetByIdx(struct nulsthdr_s *list, int index);
 void NuLstFree(struct nulnkhdr_s *node);
@@ -1016,7 +1016,7 @@ nulstnode_s *NuLstAllocTail(struct nulsthdr_s *list);
 void NuVecRotateX(NUVEC *v, NUVEC *v0, i32 a);
 void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
-// STUB: LEGOBATMAN 0x0058b120
+// FUNCTION: LEGOBATMAN 0x0058b120
 int RtlDynamicAllocUnk(void) {
   RtlDynLightUnk *light;
   if (rtl_dynamic_pool == 0) {

@@ -3,6 +3,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -77,6 +78,10 @@ extern i32 g_unk00acad64;
 struct WORLDINFO_s;
 class Customiser {
 public:
+  static void Configure(char *filename, variptr_u *buffer,
+                        variptr_u *buffer_end, i32 first_character,
+                        i32 second_character, i32 menu_id, i32 special_index,
+                        i32 camera_index, i32 (*weapon_from_name)(char *));
   static i32 HasChangedSinceSave();
   static void MenuEnd();
   static void MenuSaveAndExit();
@@ -320,6 +325,275 @@ struct CData00610c80 {
   char pad1[0x48 - 0x14];
 };
 extern CData00610c80 *CDataList;
+
+struct CustomPiece00610360 {
+  char *name;
+  i16 character_id;
+  i16 icon_character_id;
+  i16 weapon_model;
+  i16 part_slots[3];
+  i8 bonus_group;
+  i8 variant;
+  u16 flags;
+  u32 name_flags_a;
+  u32 name_flags_b;
+  char pad1c[0x28 - 0x1c];
+  i32 all_minikits;
+};
+struct CustomSet00963510 {
+  const char *name;
+  i32 f4;
+  i32 f8;
+};
+struct Customiser00610360 {
+  CustomSet00963510 *categories[11];
+  CustomPiece00610360 *piece_sets[11];
+  i32 piece_counts[11];
+  i16 character_ids[2];
+  char pad88[0x170 - 0x88];
+  i8 locator_indices[12];
+  i8 layer_indices[12];
+  char pad188[0xda4 - 0x188];
+  i16 default_pieces[2][12];
+  f32 x_offsets[11];
+  f32 y_offsets[11];
+  f32 z_offsets[11];
+};
+// GLOBAL: LEGOBATMAN 0x00963510
+extern CustomSet00963510 g_unk00963510[11];
+extern i32 g_unk00963504;
+extern i32 g_unk00963508;
+extern i32 g_unk0096350c;
+struct CustomiserInternal {
+  void MenuDrawNames();
+  i32 FindSetFromName(char *name);
+  void FUN_00672220(CustomPiece00610360 *piece, NUFPAR *parser);
+};
+i32 CharIDFromName(char *name);
+i32 CharVariant_Find(char *name);
+void NuFParDestroy(NUFPAR *parser);
+NUFPAR *NuFParCreate(char *filename);
+int NuFParGetLine(NUFPAR *parser);
+int NuFParGetWord(NUFPAR *parser);
+i32 NuFParGetInt(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
+int NuStrCpy(char *dst, const char *src);
+int NuStrLen(const char *s);
+int NuAToI(const char *s);
+void NuMemCpy(void *destination, const void *source, u32 count);
+
+// STUB: LEGOBATMAN 0x00610360
+void Customiser::Configure(char *filename, variptr_u *buffer,
+                           variptr_u *buffer_end, i32 first_character,
+                           i32 second_character, i32 menu_id, i32 special_index,
+                           i32 camera_index, i32 (*weapon_from_name)(char *)) {
+  NUFPAR *parser;
+  i32 category;
+  i32 index;
+  i32 locators[11];
+  i32 layers[11];
+  f32 x_offsets[11];
+  f32 y_offsets[11];
+  f32 z_offsets[11];
+  u8 categories[440];
+  CustomPiece00610360 pieces[440];
+  char *names;
+  i32 count;
+
+  g_unk00963504 = menu_id;
+  g_unk00963508 = special_index;
+  g_unk0096350c = camera_index;
+  if (first_character == -1 && second_character == -1) {
+    return;
+  }
+  if (g_unk00acad34 != NULL) {
+    return;
+  }
+  g_unk00acad30 = NULL;
+  parser = NuFParCreate(filename);
+  if (parser == NULL) {
+    return;
+  }
+
+  for (category = 0; category < 11; category++) {
+    x_offsets[category] = y_offsets[category] = z_offsets[category] = 0.0f;
+  }
+  for (category = 0; category < 11; category++) {
+    locators[category] = layers[category] = -1;
+  }
+  memset(pieces, 0, sizeof(pieces));
+  names = buffer->char_ptr;
+  count = 0;
+  while (count < 440) {
+    if (NuFParGetLine(parser) == 0) {
+      break;
+    }
+    if (NuFParGetWord(parser) == 0) {
+      break;
+    }
+    category = ((CustomiserInternal *)&g_unk00acad30)
+                   ->FindSetFromName(parser->word_buf);
+    if (category != -1 && NuFParGetWord(parser) != 0) {
+      CustomPiece00610360 *piece = &pieces[count];
+      piece->weapon_model = -1;
+      piece->character_id = -1;
+      piece->icon_character_id = -1;
+      piece->part_slots[0] = -1;
+      piece->part_slots[1] = -1;
+      piece->part_slots[2] = -1;
+      piece->bonus_group = -1;
+      piece->variant = -1;
+      piece->name = names;
+      piece->flags = 0;
+      piece->name_flags_a = 0;
+      piece->name_flags_b = 0;
+      piece->all_minikits = 0;
+      categories[count] = category;
+      NuStrCpy(names, parser->word_buf);
+      names += NuStrLen(parser->word_buf) + 1;
+      NuStrLen(parser->word_buf);
+      if (g_unk00963510[category].name == NULL && weapon_from_name != NULL) {
+        piece->weapon_model = weapon_from_name(piece->name);
+      }
+      while (NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buf, "from") == 0) {
+          if (NuFParGetWord(parser) != 0) {
+            piece->character_id = CharIDFromName(parser->word_buf);
+          }
+        } else if (NuStrICmp(parser->word_buf, "icon_from") == 0) {
+          if (NuFParGetWord(parser) != 0) {
+            piece->icon_character_id = CharIDFromName(parser->word_buf);
+          }
+        } else if (NuStrICmp(parser->word_buf, "from_variant") == 0) {
+          if (NuFParGetWord(parser) != 0) {
+            piece->variant = CharVariant_Find(parser->word_buf);
+          }
+        } else if (NuStrICmp(parser->word_buf, "no_hat") == 0) {
+          piece->flags |= 1;
+        } else if (NuStrICmp(parser->word_buf, "hat_off") == 0) {
+          piece->flags |= 0x20;
+        } else if (NuStrICmp(parser->word_buf, "part_off") == 0) {
+          piece->flags |= 0x40;
+        } else if (NuStrICmp(parser->word_buf, "helmet") == 0) {
+          piece->flags |= 2;
+        } else if (NuStrICmp(parser->word_buf, "big_head") == 0) {
+          piece->flags |= 4;
+        } else if (NuStrICmp(parser->word_buf, "big_hat") == 0) {
+          piece->flags |= 8;
+        } else if (NuStrICmp(parser->word_buf, "not_demo") == 0) {
+          piece->flags |= 0x10;
+        } else if (NuStrICmp(parser->word_buf, "100_percent") == 0) {
+          if (NuFParGetWord(parser) != 0) {
+            i32 side = NuAToI(parser->word_buf);
+            if (side == 1) {
+              piece->flags |= 0x80;
+            } else if (side == 2) {
+              piece->flags |= 0x100;
+            }
+          }
+        } else if (NuStrICmp(parser->word_buf, "default") == 0) {
+          if (NuFParGetWord(parser) != 0) {
+            i32 side = NuAToI(parser->word_buf);
+            if (side == 1) {
+              piece->flags |= 0x200;
+            } else if (side == 2) {
+              piece->flags |= 0x400;
+            }
+          }
+        } else if (NuStrICmp(parser->word_buf, "allminikits_hero") == 0) {
+          piece->all_minikits = 1;
+        } else if (NuStrICmp(parser->word_buf, "allminikits_villain") == 0) {
+          piece->all_minikits = 2;
+        } else {
+          ((CustomiserInternal *)&g_unk00acad30)->FUN_00672220(piece, parser);
+        }
+      }
+      count++;
+    } else if (NuStrICmp(parser->word_buf, "locator") == 0) {
+      if (NuFParGetWord(parser) != 0) {
+        category = ((CustomiserInternal *)&g_unk00acad30)
+                       ->FindSetFromName(parser->word_buf);
+        if (category != -1) {
+          locators[category] = NuFParGetInt(parser);
+          if (locators[category] < 0 || locators[category] >= 20) {
+            locators[category] = -1;
+          }
+          while (NuFParGetWord(parser) != 0) {
+            if (NuStrICmp(parser->word_buf, "xoffset") == 0) {
+              x_offsets[category] = NuFParGetFloat(parser);
+            } else if (NuStrICmp(parser->word_buf, "yoffset") == 0) {
+              y_offsets[category] = NuFParGetFloat(parser);
+            } else if (NuStrICmp(parser->word_buf, "zoffset") == 0) {
+              z_offsets[category] = NuFParGetFloat(parser);
+            }
+          }
+        }
+      }
+    } else if (NuStrICmp(parser->word_buf, "layer") == 0) {
+      if (NuFParGetWord(parser) != 0) {
+        category = ((CustomiserInternal *)&g_unk00acad30)
+                       ->FindSetFromName(parser->word_buf);
+        if (category != -1) {
+          layers[category] = NuFParGetInt(parser);
+          if (layers[category] < 0 || layers[category] >= 32) {
+            layers[category] = -1;
+          }
+        }
+      }
+    }
+  }
+  NuFParDestroy(parser);
+  if (count != 0) {
+    Customiser00610360 *customiser;
+    buffer->addr = ((u32)names + 3) & ~3u;
+    customiser = (Customiser00610360 *)buffer->void_ptr;
+    g_unk00acad34 = (CustomiserChars *)customiser;
+    memset(customiser, 0, sizeof(*customiser));
+    buffer->addr = (buffer->addr + sizeof(*customiser) + 3) & ~3u;
+    customiser->character_ids[0] = first_character;
+    customiser->character_ids[1] = second_character;
+    for (category = 0; category < 11; category++) {
+      CustomPiece00610360 *output;
+      customiser->categories[category] = &g_unk00963510[category];
+      customiser->piece_sets[category] =
+          (CustomPiece00610360 *)buffer->void_ptr;
+      customiser->locator_indices[category] = locators[category];
+      customiser->layer_indices[category] = layers[category];
+      customiser->piece_counts[category] = 0;
+      customiser->x_offsets[category] = x_offsets[category];
+      output = customiser->piece_sets[category];
+      customiser->y_offsets[category] = y_offsets[category];
+      customiser->z_offsets[category] = z_offsets[category];
+      for (index = 0; index < count; index++) {
+        if (categories[index] == category) {
+          NuMemCpy(output, &pieces[index], sizeof(*output));
+          customiser->piece_counts[category]++;
+          output++;
+        }
+      }
+      if (customiser->piece_counts[category] > 0) {
+        buffer->addr = ((u32)output + 3) & ~3u;
+      }
+    }
+    for (category = 0; category < 11; category++) {
+      i32 first_found = 0;
+      i32 second_found = 0;
+      for (index = 0; index < customiser->piece_counts[category]; index++) {
+        if (first_found && second_found) {
+          break;
+        }
+        if (customiser->piece_sets[category][index].flags & 0x200) {
+          customiser->default_pieces[0][category] = index;
+          first_found = 1;
+        }
+        if (customiser->piece_sets[category][index].flags & 0x400) {
+          customiser->default_pieces[1][category] = index;
+          second_found = 1;
+        }
+      }
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00610c80
 void Customiser_ClearFlags_00610c80(i32 keep) {
@@ -1275,9 +1549,6 @@ extern i16 g_unk009cda70;
 
 struct Unk672520View {
   i32 Get(i32 i);
-};
-struct CustomiserInternal {
-  void MenuDrawNames();
 };
 void FUN_0061f8f0(i32 id, void *name, f32 x, f32 y, f32 z, f32 scale,
                   i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,

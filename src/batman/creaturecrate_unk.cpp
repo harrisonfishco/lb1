@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
+#include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0043a820
@@ -150,6 +151,448 @@ void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {
       p->f21c = arg3;
       obj->f1fc &= ~0x1000;
       obj->b3ce = 3;
+    }
+  }
+}
+
+// ManageGameObjects (FUN_0043acd0) locals: LB1 offsets only.
+struct TORPEDOPACKET;
+struct MGO_Area_s {
+  u8 pad0[0x40];
+};
+struct MGO_Creature_s {
+  u8 pad0[0x54];
+  u8 count; // 0x54
+  u8 pad55[0x74 - 0x55];
+  MGO_Area_s *activate_area; // 0x74
+  u8 pad78[0x84 - 0x78];
+  u8 activation_difficulty; // 0x84
+  i8 min_respawn_count;     // 0x85
+  i8 max_respawn_count;     // 0x86
+  u8 activation_type;       // 0x87
+  f32 min_respawn_time;     // 0x88
+  f32 max_respawn_time;     // 0x8c
+  f32 start_stagger;        // 0x90
+  u8 pad94[0xa8 - 0x94];
+};
+struct MGO_Sys_s {
+  u8 pad0[0x224];
+  MGO_Creature_s *creatures; // 0x224
+  u8 pad228[0x244 - 0x228];
+  MGO_Area_s *areas; // 0x244
+};
+struct MGO_Obj_s;
+struct MGO_Member_s {
+  MGO_Obj_s *owner;
+};
+struct MGO_Row_s {
+  u8 pad0[0x31];
+  u8 is_alive; // 0x31
+  u8 pad32[0x38 - 0x32];
+};
+struct MGO_Group_s {
+  MGO_Member_s *leader; // 0x00
+  u8 pad4[7 - 4];
+  u8 member_count; // 0x07
+  u8 pad8[0xc - 8];
+  MGO_Member_s *members[16]; // 0x0c
+  u8 pad4c[0x50 - 0x4c];
+  u32 flags;         // 0x50
+  MGO_Row_s rows[4]; // 0x54
+};
+struct MGO_Obj_s {
+  u8 pad0[0x54];
+  Unk_GameObject54 *p54; // 0x54
+  u16 yaw58;             // 0x58
+  u16 facing_angle;      // 0x5a
+  nuvec_s position;      // 0x5c
+  nuvec_s velocity;      // 0x68
+  u8 pad74[0x80 - 0x74];
+  nuvec_s v80; // 0x80
+  u8 pad8c[0x1e8 - 0x8c];
+  unsigned __int64 collide_mask; // 0x1e8
+  unsigned __int64 contact_mask; // 0x1f0
+  u32 flags1f8;                  // 0x1f8
+  union {
+    u32 flags1fc; // 0x1fc
+    struct {
+      u32 : 13;
+      u32 b1fc_13 : 1;
+    };
+    u8 b1fc;
+  };
+  u8 pad200[0x246 - 0x200];
+  u16 u246; // 0x246
+  u8 pad248[0x24c - 0x248];
+  i8 b24c; // 0x24c
+  u8 pad24d[0x257 - 0x24d];
+  u8 dead; // 0x257
+  u8 pad258;
+  u8 index; // 0x259
+  u8 pad25a[0x270 - 0x25a];
+  unsigned __int64 mask270; // 0x270
+  u8 pad278[0x290 - 0x278];
+  u8 process290[0x338 - 0x290];
+  void *locator; // 0x338
+  u8 pad33c[0x344 - 0x33c];
+  u8 creature_set; // 0x344
+  u8 pad345[0x3c8 - 0x345];
+  u8 creature_index; // 0x3c8
+  u8 pad3c9[0x3ce - 0x3c9];
+  u8 reset_mode; // 0x3ce
+  u8 pad3cf[0x3d4 - 0x3cf];
+  MGO_Group_s *group; // 0x3d4
+  u8 group_index;     // 0x3d8
+  u8 pad3d9[0x444 - 0x3d9];
+  void *respawn_locator; // 0x444
+  u8 pad448[0x494 - 0x448];
+  u32 respawn_count; // 0x494
+  f32 spawn_delay;   // 0x498
+  u8 pad49c[0x9db - 0x49c];
+  i8 context; // 0x9db
+  u8 pad9dc[0x112c - 0x9dc];
+  Unk_GameObject112c *p112c; // 0x112c
+  u8 pad1130[0x114c - 0x1130];
+  TORPEDOPACKET *torpedo; // 0x114c
+  u8 pad1150[0x1158 - 0x1150];
+  MGO_Obj_s *rider;         // 0x1158
+  MGO_Obj_s *last_takeover; // 0x115c
+  u8 pad1160[0x1321 - 0x1160];
+  u8 shield_hitpoints; // 0x1321
+  u8 shield_state;     // 0x1322
+  u8 pad1323[0x13c0 - 0x1323];
+  void (*tag_callback)(MGO_Obj_s *); // 0x13c0
+  u8 pad13c4[0x13c8 - 0x13c4];
+  unsigned __int64 mask13c8; // 0x13c8
+  unsigned __int64 mask13d0; // 0x13d0
+  u8 pad13d8[0x140c - 0x13d8];
+  union {
+    u32 flags140c; // 0x140c
+    struct {
+      u32 : 24;
+      u32 respawnable : 1;
+      u32 respawn_at_origin : 1;
+    };
+  };
+  u32 flags1410; // 0x1410
+  u8 pad1414[0x1534 - 0x1414];
+  f32 f1534; // 0x1534
+  u8 pad1538[0x153c - 0x1538];
+  f32 death_timer;        // 0x153c
+  f32 death_delay;        // 0x1540
+  f32 invulnerable_timer; // 0x1544
+  u8 pad1548[0x1574 - 0x1548];
+  void *hat; // 0x1574
+  u8 pad1578[0x15c6 - 0x1578];
+  u8 hitpoints;  // 0x15c6
+  u8 current_hp; // 0x15c7
+  u8 pad15c8[0x1648 - 0x15c8];
+};
+
+// GLOBAL: LEGOBATMAN 0x00ab3648
+extern i32 HIGHGAMEOBJECT;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern GameObject_s *Obj;
+// GLOBAL: LEGOBATMAN 0x009c5b58
+extern u8 aicreature_sets_alive[16];
+// GLOBAL: LEGOBATMAN 0x009cb340
+extern i32 g_unk009cb340;
+// GLOBAL: LEGOBATMAN 0x009c59cc
+extern u8 *g_unk009c59cc;
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern GameObject_s *player;
+// GLOBAL: LEGOBATMAN 0x00966620
+extern i32 g_unk00966620;
+
+struct AISYS;
+struct APIOBJECT;
+struct AIPACKET;
+struct AISCRIPTPROCESS_s;
+void FUN_006b9ae0(AISYS *system, APIOBJECT *object, AIPACKET *packet,
+                  AISCRIPTPROCESS_s *processor, f32 elapsed);
+void FUN_006b6c40(AISYS *system, APIOBJECT *object, AIPACKET *packet,
+                  i32 checks, i32 ground);
+void ResetAICreature(GameObject_s *object, AISYS_s *system);
+void ResetPlayerMoves(char *object);
+void AiClear144(void *p);
+void FreeTorpedoPacket(TORPEDOPACKET **packet);
+void RemoveGameObject(GameObject_s *object, i32 unused);
+void SetToLastSafePos(GameObject_s *object);
+void GameObjectOrigin(GameObject_s *object);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
+struct Vec3_004a3fc0;
+struct Obj_004a3fc0;
+void Obj_GetSlotPos_004a3fc0(Obj_004a3fc0 *o, Vec3_004a3fc0 *out);
+void TakeOverGameObject(struct GameObject_s *rider,
+                        struct GameObject_s *vehicle, i32 blend_camera,
+                        i32 immediate);
+
+static __forceinline void RemoveAIObject(MGO_Obj_s *object) {
+  if (object->group) {
+    i32 alive = 0;
+    i32 j;
+    for (j = 0; j < 4; ++j) {
+      if (object->group->rows[j].is_alive) {
+        alive = 1;
+        break;
+      }
+    }
+    if (!alive) {
+      AiClear144(object->group);
+    } else {
+      for (j = 0; j < object->group->member_count; ++j) {
+        if (object->group->members[j] == (MGO_Member_s *)object)
+          object->group->members[j] = 0;
+      }
+    }
+  }
+  FreeTorpedoPacket(&object->torpedo);
+  RemoveGameObject((GameObject_s *)object, 1);
+}
+
+static __forceinline void ProcessAIScript(MGO_Sys_s *system,
+                                          MGO_Obj_s *object) {
+  FUN_006b9ae0((AISYS *)system, (APIOBJECT *)object,
+               (AIPACKET *)object->process290,
+               (AISCRIPTPROCESS_s *)object->process290, FRAMETIME);
+}
+
+#define MGO_SYS ((MGO_Sys_s *)g_unk00960894->aiSys2bf8)
+
+// STUB: LEGOBATMAN 0x0043acd0
+void FUN_0043acd0(void) {
+  i32 i;
+  i32 j;
+  MGO_Obj_s *object = (MGO_Obj_s *)Obj;
+  memset(aicreature_sets_alive, 0, sizeof(aicreature_sets_alive));
+  for (i = 0; i < HIGHGAMEOBJECT; ++i) {
+    MGO_Obj_s *candidate = &object[i];
+    if ((candidate->flags1fc & 0x1000) != 0 && candidate->dead == 0 &&
+        candidate->creature_set != 0)
+      ++aicreature_sets_alive[candidate->creature_set - 1];
+  }
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+    if ((object->flags1fc & 1) == 0)
+      continue;
+    if ((object->flags1f8 & 0x40000) == 0) {
+      if ((object->flags1fc & 0x1000) == 0) {
+        if (object->creature_index == 0xff) {
+          if (object->reset_mode == 1) {
+            object->spawn_delay -= FRAMETIME;
+            if (object->spawn_delay <= 0.0f) {
+              object->flags1fc |= 0x1000;
+              object->spawn_delay = 0.0f;
+              object->reset_mode = 2;
+            }
+          } else if (object->reset_mode != 3) {
+            if ((object->flags1f8 & 0x4000) == 0) {
+              RemoveAIObject(object);
+            } else {
+              ProcessAIScript(MGO_SYS, object);
+            }
+          }
+        } else {
+          MGO_Sys_s *system = MGO_SYS;
+          MGO_Creature_s *creature = &system->creatures[object->creature_index];
+          switch (object->reset_mode) {
+          case 0:
+            switch (creature->activation_type) {
+            case 0:
+              if (g_unk009c59cc[1] >= creature->activation_difficulty)
+                ResetAICreature((GameObject_s *)object, (AISYS_s *)system);
+              else
+                object->reset_mode = 4;
+              break;
+            case 1:
+              if (creature->activate_area != 0) {
+                if (player != 0) {
+                  i32 area = creature->activate_area - system->areas;
+                  unsigned __int64 mask = (unsigned __int64)1 << area;
+                  if ((player->area_mask & mask) != 0) {
+                    if (g_unk009c59cc[1] >= creature->activation_difficulty) {
+                      if (creature->count > 1 &&
+                          creature->start_stagger > 0.0f &&
+                          object->group_index != 0) {
+                        object->spawn_delay =
+                            (f32)object->group_index * creature->start_stagger;
+                        object->reset_mode = 1;
+                      } else {
+                        ResetAICreature((GameObject_s *)object,
+                                        (AISYS_s *)system);
+                      }
+                    } else {
+                      object->reset_mode = 4;
+                    }
+                  }
+                }
+              } else {
+                creature->activation_type = 0;
+              }
+              break;
+            case 2:
+              if (g_unk009c59cc[1] >= creature->activation_difficulty)
+                ProcessAIScript(system, object);
+              break;
+            }
+            break;
+          case 1: {
+            MGO_Group_s *group = object->group;
+            if (group != 0 && (group->flags & 2) == 0)
+              break;
+            i32 alive = 1;
+            if (creature->activation_type == 1) {
+              if (player == 0 ||
+                  (player->area_mask &
+                   ((unsigned __int64)1
+                    << (i32)(creature->activate_area - system->areas))) == 0 ||
+                  g_unk009c59cc[1] < creature->activation_difficulty)
+                alive = 0;
+            }
+            if (alive) {
+              object->spawn_delay -= FRAMETIME;
+              if (object->spawn_delay <= 0.0f) {
+                if (group != 0) {
+                  void *locator = object->locator;
+                  void *respawn_locator = object->respawn_locator;
+                  for (j = 0; j < object->group->member_count; ++j) {
+                    if (object->group->members[j] != 0) {
+                      MGO_Obj_s *target = object->group->members[j]->owner;
+                      target->spawn_delay = 0.0f;
+                      target->locator = locator;
+                      target->respawn_locator = respawn_locator;
+                      ResetAICreature((GameObject_s *)target,
+                                      (AISYS_s *)MGO_SYS);
+                      if (object->group->leader == 0)
+                        object->group->leader = object->group->members[j];
+                    }
+                  }
+                  object->group->flags &= ~8;
+                  object->group->flags &= ~4;
+                } else {
+                  object->spawn_delay = 0.0f;
+                  ResetAICreature((GameObject_s *)object, (AISYS_s *)MGO_SYS);
+                }
+              }
+            } else if (creature->count > 1 && creature->start_stagger > 0.0f) {
+              object->spawn_delay =
+                  (f32)object->group_index * creature->start_stagger;
+            }
+            break;
+          }
+          }
+        }
+      } else if (object->dead != 0) {
+        if (object->tag_callback != 0) {
+          object->tag_callback(object);
+          object->tag_callback = 0;
+        }
+        if (object->invulnerable_timer > 0.0f) {
+          object->invulnerable_timer -= FRAMETIME;
+          if (object->invulnerable_timer <= 0.0f) {
+            object->invulnerable_timer = 0.0f;
+            SetToLastSafePos((GameObject_s *)object);
+            GameObjectOrigin((GameObject_s *)object);
+            object->velocity.x = object->velocity.z = 0.0f;
+            object->velocity.y = -0.1f;
+            object->u246 = object->yaw58 = object->facing_angle;
+            u32 saved_flags = object->b1fc_13;
+            ResetPlayerMoves((char *)object);
+            object->dead = 0;
+            object->b1fc_13 = saved_flags;
+            object->current_hp = object->hitpoints;
+            object->shield_hitpoints = *((u8 *)object->p54->p24 + 0x227);
+            object->shield_state = 4;
+            object->hat = 0;
+            if (NuSpecialExistsFn(
+                    (nuhspecial_s *)((u8 *)object->p54->p24 + 0x14)))
+              object->hat = object->p54;
+            object->flags1410 |= 0x800;
+            object->context = -1;
+            if (object->b24c != -1) {
+              object->f1534 = 2.5f;
+              AddGameDebris(g_unk00960894->p138, g_unk00966620, &object->v80);
+              if (object->b1fc & 0x80) {
+                i32 sfx = (f32)qrand() * (1.0 / 65535.0) < 0.5 ? 0x34 : 0x35;
+                GameAudio_PlaySfx(sfx, &object->v80, 0, 0);
+                NewBuzzFrames(object->p112c->pad0, 1, 0);
+              }
+            }
+            FUN_006b6c40((AISYS *)g_unk00960894->aiSys2bf8, (APIOBJECT *)object,
+                         (AIPACKET *)object->process290, 0xff, 1);
+            MGO_Obj_s *vehicle = object->last_takeover;
+            if (vehicle != 0 &&
+                (vehicle->rider == 0 || vehicle->rider == object) &&
+                (vehicle->flags1fc & 0x1000) != 0 && vehicle->context != 0x2b &&
+                vehicle->dead == 0) {
+              Obj_GetSlotPos_004a3fc0((Obj_004a3fc0 *)vehicle,
+                                      (Vec3_004a3fc0 *)&object->position);
+              TakeOverGameObject((GameObject_s *)object,
+                                 (GameObject_s *)object->last_takeover, 0, 1);
+            }
+          }
+        } else {
+          if ((object->death_timer += FRAMETIME) >= object->death_delay) {
+            object->death_timer = object->death_delay;
+            MGO_Obj_s *other = (MGO_Obj_s *)Obj;
+            for (j = 0; j < HIGHGAMEOBJECT; ++j, ++other) {
+              other->contact_mask &= ~object->collide_mask;
+              other->mask270 &= ~((unsigned __int64)1 << object->index);
+              other->mask13c8 &= ~((unsigned __int64)1 << object->index);
+              other->mask13d0 &= ~((unsigned __int64)1 << object->index);
+            }
+            if ((object->flags1f8 & 0x4000) != 0) {
+              if ((object->flags1f8 & 0x400) == 0) {
+                object->invulnerable_timer = 2.0f;
+              } else {
+                MGO_Creature_s *creature =
+                    &MGO_SYS->creatures[object->creature_index];
+                u32 persistent = object->respawnable;
+                u32 respawn = object->respawn_at_origin;
+                if (!persistent) {
+                  u32 limit;
+                  if (creature->max_respawn_count != -1 &&
+                      object->respawn_locator == 0) {
+                    limit = creature->min_respawn_count +
+                            (g_unk009c59cc[1] - 1) *
+                                (creature->max_respawn_count -
+                                 creature->min_respawn_count) /
+                                9 +
+                            1;
+                  } else {
+                    limit = object->respawn_count + 1;
+                  }
+                  if (object->respawn_count < limit) {
+                    persistent = 1;
+                    respawn = 1;
+                  }
+                }
+                if (!persistent) {
+                  object->flags1fc &= ~0x1000;
+                  object->reset_mode = 4;
+                } else if (respawn) {
+                  object->flags1fc &= ~0x1000;
+                  object->reset_mode = 1;
+                  object->spawn_delay =
+                      1.0 - ((f64)g_unk009c59cc[1] - 1.0) / 9.0;
+                  object->spawn_delay =
+                      creature->max_respawn_time * object->spawn_delay +
+                      creature->min_respawn_time * (1.0f - object->spawn_delay);
+                } else {
+                  object->invulnerable_timer = 1.0f;
+                }
+              }
+            } else if (object->respawnable) {
+              object->invulnerable_timer = 1.0f;
+            } else {
+              RemoveAIObject(object);
+            }
+          }
+        }
+      }
+    } else if (g_unk009cb340 != 0 && (object->flags1fc & 0x1000) == 0 &&
+               object->creature_index == 0xff && object->reset_mode != 1 &&
+               object->reset_mode != 3 && (object->flags1f8 & 0x4000) != 0) {
+      ProcessAIScript(MGO_SYS, object);
     }
   }
 }

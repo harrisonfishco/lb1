@@ -964,6 +964,307 @@ struct CheatSysView434e90 {
 };
 extern CheatSysView434e90 *CheatSystem;
 
+struct AreaSave00434630 {
+  u8 trueHero[2];
+  u8 open;
+  u8 complete;
+  u8 pad4[2];
+  u8 minikit;
+  u8 flags; // 1: red brick, 2: challenge
+  f32 time;
+};
+struct EpisodeSave00434630 {
+  u8 superStory;
+  u8 pad1[0xc - 1];
+};
+struct Game00434630 {
+  char pad0[0x77d8];
+  AreaSave00434630 areas[(0x7b40 - 0x77d8) / 0xc];
+  char pad7b34[(0x7b40 - 0x77d8) % 0xc];
+  EpisodeSave00434630 episodes[5];
+  char pad7b7c[4];
+  u32 hintBits[9];
+  u32 goldBrickBits[(0x7bd4 - 0x7ba4) / 4];
+  u16 completionPoints;
+  u8 goldBricks;
+  char pad7bd7[0x7bdc - 0x7bd7];
+  u8 trueHeroCount[2];
+  char pad7bde[0x7cb0 - 0x7bde];
+  u8 missions[1];
+};
+#define GAME_00434630 ((Game00434630 *)g_unk009c59cc)
+
+struct AreaData00434630 {
+  char pad0[0x7c];
+  u32 flags;
+  char pad80[0x8c - 0x80];
+  u16 trialTime;
+  char pad8e[0xbc - 0x8e];
+};
+struct CollectId00434630 {
+  i16 id;
+  char pad2[6];
+  u8 flags;
+  char pad9[0x1c - 9];
+};
+struct Collection00434630 {
+  CollectId00434630 *list;
+  u16 pad4;
+  u16 count;
+};
+struct MissionSys00434630 {
+  char pad0[0x1c];
+  u8 count;
+};
+struct Hint00434630 {
+  u16 id;
+  u8 type;
+  char pad3[5];
+  u32 price;
+};
+struct CheatDef00434630 {
+  char pad0[8];
+  u64 flags;
+};
+struct Cheat00434630 {
+  CheatDef00434630 *def;
+  char pad4[0x1c - 4];
+};
+// Points per kind: 0 super story, 1 area, 2 character, 3 mission, 4 cheat,
+// 5 hint, 6 gold brick.
+struct PointInfo00434630 {
+  i32 total[7];
+  i32 got[7];
+};
+// GLOBAL: LEGOBATMAN 0x009c5a1c
+extern PointInfo00434630 g_unk009c5a1c;
+// GLOBAL: LEGOBATMAN 0x00ad0bd8
+extern Collection00434630 g_unk00ad0bd8;
+// GLOBAL: LEGOBATMAN 0x00acd7f8
+extern MissionSys00434630 *g_unk00acd7f8;
+// GLOBAL: LEGOBATMAN 0x009ccca0
+extern i32 g_unk009ccca0;
+// GLOBAL: LEGOBATMAN 0x009ccd18
+extern Hint00434630 *g_unk009ccd18;
+// GLOBAL: LEGOBATMAN 0x00ab08d0
+extern i32 g_unk00ab08d0; // points per character
+// GLOBAL: LEGOBATMAN 0x00ab08d4
+extern i32 g_unk00ab08d4; // points per super story
+// GLOBAL: LEGOBATMAN 0x00ab08d8
+extern i32 g_unk00ab08d8; // points per super bonus
+// GLOBAL: LEGOBATMAN 0x00ab08dc
+extern i32 g_unk00ab08dc; // points per time trial
+// GLOBAL: LEGOBATMAN 0x00ab08e0
+extern i32 g_unk00ab08e0; // points per story
+// GLOBAL: LEGOBATMAN 0x00ab08e4
+extern i32 g_unk00ab08e4; // points per challenge
+// GLOBAL: LEGOBATMAN 0x00ab08e8
+extern i32 g_unk00ab08e8; // points per minikit
+// GLOBAL: LEGOBATMAN 0x00ab08ec
+extern i32 g_unk00ab08ec; // points per true hero
+// GLOBAL: LEGOBATMAN 0x00ab08f0
+extern i32 g_unk00ab08f0; // points per red brick
+// GLOBAL: LEGOBATMAN 0x00ab08f4
+extern i32 g_unk00ab08f4; // points per mission
+// GLOBAL: LEGOBATMAN 0x00ab08f8
+extern i32 g_unk00ab08f8; // points per cheat
+// GLOBAL: LEGOBATMAN 0x00ab08fc
+extern i32 g_unk00ab08fc; // points per hint
+// GLOBAL: LEGOBATMAN 0x00ab0900
+extern i32 g_unk00ab0900; // points per gold brick
+// GLOBAL: LEGOBATMAN 0x00ab0908
+extern i32 g_unk00ab0908; // gold bricks in the shop
+// GLOBAL: LEGOBATMAN 0x00ab090c
+extern i32 g_unk00ab090c; // both true hero bricks count
+// GLOBAL: LEGOBATMAN 0x00ab0910
+extern i32 g_unk00ab0910; // gold brick for story
+// GLOBAL: LEGOBATMAN 0x00ab0914
+extern i32 g_unk00ab0914; // gold brick for minikit
+// GLOBAL: LEGOBATMAN 0x00ab0918
+extern i32 g_unk00ab0918; // gold brick for true hero
+// GLOBAL: LEGOBATMAN 0x00ab091c
+extern i32 EpisodeGoldBrickForSuperBonus;
+// GLOBAL: LEGOBATMAN 0x00ab0920
+extern i32 EpisodeGoldBrickForSuperStory;
+// GLOBAL: LEGOBATMAN 0x00ab0924
+extern i32 g_unk00ab0924; // gold brick for challenge
+// GLOBAL: LEGOBATMAN 0x00ab0928
+extern i32 g_unk00ab0928; // gold brick for time trial
+// GLOBAL: LEGOBATMAN 0x00ab092c
+extern i32 g_unk00ab092c; // gold brick for mission
+void AddToCompletionPoints(u32 points);
+void AddToGoldBricks();
+i32 CheatUnlocked(i32 cheat);
+i32 Collection_Got(i32 id);
+i32 FUN_006409e0(i32 id);
+int AreaCheck_006477f0(char *p, u32 mask);
+
+// Recalculates the completion points and gold bricks of the whole save.
+// FUNCTION: LEGOBATMAN 0x00434630
+void FUN_00434630() {
+  i32 i;
+  AreaData00434630 *area;
+  GAME_00434630->completionPoints = 0;
+  GAME_00434630->goldBricks = 0;
+  for (i = 0; i < 2; i++) {
+    GAME_00434630->trueHeroCount[i] = 0;
+  }
+  memset(g_unk009c5a1c.total, 0, sizeof(g_unk009c5a1c.total));
+  memset(g_unk009c5a1c.got, 0, sizeof(g_unk009c5a1c.got));
+  if (AreaCheck_006477f0((char *)GAME_00434630->areas, 0) != 0) {
+    FUN_006409e0(-1);
+  }
+  for (i = 0; i < g_unk00ad0bd8.count; i++) {
+    if (g_unk00ad0bd8.list[i].flags & 4) {
+      g_unk009c5a1c.total[2] += g_unk00ab08d0;
+      if (Collection_Got(g_unk00ad0bd8.list[i].id) != 0) {
+        AddToCompletionPoints(g_unk00ab08d0);
+        g_unk009c5a1c.got[2] += g_unk00ab08d0;
+      }
+    }
+  }
+  area = (AreaData00434630 *)g_aca554;
+  for (i = 0; i < g_aca560; i++, area++) {
+    if ((area->flags & 0x62) || (area->flags & 0x2000)) {
+      continue;
+    }
+    if (area->flags & 0x100) {
+      g_unk009c5a1c.total[1] += g_unk00ab08d8;
+      if (GAME_00434630->areas[i].complete != 0) {
+        AddToCompletionPoints(g_unk00ab08d8);
+        g_unk009c5a1c.got[1] += g_unk00ab08d8;
+        if (EpisodeGoldBrickForSuperBonus != 0) {
+          AddToGoldBricks();
+        }
+      }
+    } else if (area->flags & 4) {
+      g_unk009c5a1c.total[1] += g_unk00ab08dc;
+      if (GAME_00434630->areas[i].time < (f32)area->trialTime) {
+        AddToCompletionPoints(g_unk00ab08dc);
+        g_unk009c5a1c.got[1] += g_unk00ab08dc;
+        if (g_unk00ab0928 != 0) {
+          AddToGoldBricks();
+        }
+      }
+    } else {
+      g_unk009c5a1c.total[1] += g_unk00ab08e0;
+      if (GAME_00434630->areas[i].complete != 0) {
+        AddToCompletionPoints(g_unk00ab08e0);
+        g_unk009c5a1c.got[1] += g_unk00ab08e0;
+        if (g_unk00ab0910 != 0 && !(area->flags & 0x800)) {
+          AddToGoldBricks();
+        }
+      }
+      if (area->flags & 0x10) {
+        g_unk009c5a1c.total[1] += g_unk00ab08e8;
+        if (GAME_00434630->areas[i].minikit != 0) {
+          AddToCompletionPoints(g_unk00ab08e8);
+          g_unk009c5a1c.got[1] += g_unk00ab08e8;
+          if (g_unk00ab0914 != 0) {
+            AddToGoldBricks();
+          }
+        }
+        if (g_unk00ab090c != 0) {
+          g_unk009c5a1c.total[1] += g_unk00ab08ec;
+          if (GAME_00434630->areas[i].trueHero[0] != 0) {
+            AddToCompletionPoints(g_unk00ab08ec);
+            g_unk009c5a1c.got[1] += g_unk00ab08ec;
+            if (g_unk00ab0918 != 0) {
+              AddToGoldBricks();
+            }
+          }
+          g_unk009c5a1c.total[1] += g_unk00ab08ec;
+          if (GAME_00434630->areas[i].trueHero[1] != 0) {
+            g_unk009c5a1c.got[1] += g_unk00ab08ec;
+            AddToCompletionPoints(g_unk00ab08ec);
+            if (g_unk00ab0918 != 0) {
+              AddToGoldBricks();
+            }
+          }
+        } else {
+          g_unk009c5a1c.total[1] += g_unk00ab08ec;
+          if (GAME_00434630->areas[i].trueHero[0] != 0 ||
+              GAME_00434630->areas[i].trueHero[1] != 0) {
+            if (area->flags & 0x4000) {
+              GAME_00434630->trueHeroCount[0]++;
+            } else if (area->flags & 0x8000) {
+              GAME_00434630->trueHeroCount[1]++;
+            }
+            g_unk009c5a1c.got[1] += g_unk00ab08ec;
+            AddToCompletionPoints(g_unk00ab08ec);
+            if (g_unk00ab0918 != 0) {
+              AddToGoldBricks();
+            }
+          }
+        }
+        g_unk009c5a1c.total[1] += g_unk00ab08f0;
+        if (GAME_00434630->areas[i].flags & 1) {
+          g_unk009c5a1c.got[1] += g_unk00ab08f0;
+          AddToCompletionPoints(g_unk00ab08f0);
+        }
+        g_unk009c5a1c.total[1] += g_unk00ab08e4;
+        if (GAME_00434630->areas[i].flags & 2) {
+          g_unk009c5a1c.got[1] += g_unk00ab08e4;
+          AddToCompletionPoints(g_unk00ab08e4);
+          if (g_unk00ab0924 != 0) {
+            AddToGoldBricks();
+          }
+        }
+      }
+    }
+  }
+  if (g_unk00acd7f8 != 0) {
+    for (i = 0; i < g_unk00acd7f8->count; i++) {
+      g_unk009c5a1c.total[3] += g_unk00ab08f4;
+      if (GAME_00434630->missions[i] != 0) {
+        g_unk009c5a1c.got[3] += g_unk00ab08f4;
+        AddToCompletionPoints(g_unk00ab08f4);
+        if (g_unk00ab092c != 0) {
+          AddToGoldBricks();
+        }
+      }
+    }
+  }
+  for (i = 0; i < g_ad11c4; i++) {
+    g_unk009c5a1c.total[0] += g_unk00ab08d4;
+    if (GAME_00434630->episodes[i].superStory != 0) {
+      g_unk009c5a1c.got[0] += g_unk00ab08d4;
+      AddToCompletionPoints(g_unk00ab08d4);
+      if (EpisodeGoldBrickForSuperStory != 0) {
+        AddToGoldBricks();
+      }
+    }
+  }
+  for (i = 0; i < CheatSystem->count; i++) {
+    if (!(((Cheat00434630 *)CheatSystem->entries)[i].def->flags & 0x1000000)) {
+      g_unk009c5a1c.total[4] += g_unk00ab08f8;
+      if (CheatUnlocked(i) != 0) {
+        g_unk009c5a1c.got[4] += g_unk00ab08f8;
+        AddToCompletionPoints(g_unk00ab08f8);
+      }
+    }
+  }
+  for (i = 0; i < g_unk009ccca0; i++) {
+    if (g_unk009ccd18[i].price > 0 && g_unk009ccd18[i].type != 3 &&
+        g_unk009ccd18[i].type != 4) {
+      g_unk009c5a1c.total[5] += g_unk00ab08fc;
+      if (GAME_00434630->hintBits[i / 32] & (1ULL << (i % 32))) {
+        g_unk009c5a1c.got[5] += g_unk00ab08fc;
+        AddToCompletionPoints(g_unk00ab08fc);
+      }
+    }
+  }
+  for (i = 0; i < g_unk00ab0908; i++) {
+    g_unk009c5a1c.total[6] += g_unk00ab0900;
+    if (GAME_00434630->goldBrickBits[i / 32] & (1ULL << (i % 32))) {
+      // The original counts these with the hints, not in got[6].
+      g_unk009c5a1c.got[5] += g_unk00ab0900;
+      AddToCompletionPoints(g_unk00ab0900);
+      AddToGoldBricks();
+    }
+  }
+}
+
 void FUN_004eced0(i32 n);
 
 void FUN_004ecea0(i32 n);
@@ -1105,6 +1406,536 @@ void FUN_00434f60() {
   ConfigureComplexShadow(0);
 }
 
+struct RS_SCN;
+struct RS_PROG;
+struct WORLDINFO_s;
+struct CutWorld;
+struct CamResetView;
+struct Unk63fd30Owner;
+struct List00656910 {
+  void Reset();
+};
+struct RippleResetView;
+struct GRVWorld;
+struct Unk00655990Obj;
+struct level_sfx_pulse_prefix_s;
+struct GAMEANIMSYS_s;
+struct GIZMOSYS_s;
+struct Unk5edc20World;
+struct PlatWorld;
+struct Unk639100Sys;
+struct Obj00636110;
+struct GIZFLOW;
+struct FLOWPROGRESS;
+struct SUPERCOUNTER;
+struct List006323a0;
+struct List00430f30;
+struct cutsys_s;
+struct OPTIONSSAVE_s;
+struct Unk006be0e0Proc;
+struct GIZMOBLOWUPTYPE_s;
+struct RIPPLE_SET;
+struct nuhspecial_s {
+  void *scene;
+  void *special;
+  void *display;
+};
+
+struct Level00435140 {
+  char pad0[0x64];
+  u32 flags64;
+  char pad68[0x70 - 0x68];
+  void (*reset)(WORLDINFO_s *world);
+  char pad74[0xd8 - 0x74];
+  i8 index;
+};
+struct Area00435140 {
+  char pad0[0x7c];
+  u32 flags;
+};
+struct Progress00435140 {
+  char pad0[0x2800];
+  u32 flags;
+  char pad2804[0x2c28 - 0x2804];
+  char flow[1];
+};
+struct Splines00435140 {
+  void *s[24];
+};
+struct ObjectSys00435140 {
+  char pad0[0x210];
+  u32 flags;
+};
+struct World00435140 {
+  char pad0[0x11c];
+  i32 resetFlags;
+  char pad120[0x12c - 0x120];
+  Level00435140 *level;
+  Area00435140 *area;
+  Progress00435140 *progress;
+  char pad138[0x140 - 0x138];
+  RS_SCN *scene;
+  char pad144[0x2968 - 0x144];
+  GAMEANIMSYS_s *gameAnimSys;
+  char pad296c[0x29d0 - 0x296c];
+  ObjectSys00435140 *objectSys;
+  char pad29d4[0x2af0 - 0x29d4];
+  cutsys_s *cutSys;
+  char pad2af4[0x2b08 - 0x2af4];
+  Splines00435140 *splines;
+  GIZMOSYS_s *gizmoSys;
+  GIZFLOW *gizFlow;
+  char pad2b14[0x2bec - 0x2b14];
+  Unk639100Sys *platforms;
+  char pad2bf0[0x2bf8 - 0x2bf0];
+  AISYS_s *aiSys;
+  char pad2bfc[0x4788 - 0x2bfc];
+  char *p4788;
+  char pad478c[0x51c4 - 0x478c];
+  level_sfx_pulse_prefix_s *pulses;
+  char pad51c8[0x5234 - 0x51c8];
+  i32 blowupTargets;
+  char pad5238[0x528c - 0x5238];
+  List006323a0 *list528c;
+  char pad5290[0x52f0 - 0x5290];
+  char *traffic;
+  u8 *backdrop;
+  char pad52f8[0x5300 - 0x52f8];
+  List00430f30 *list5300;
+  i32 beltActive;
+  char pad5308[0x53b4 - 0x5308];
+  List00656910 *list53b4;
+};
+struct Object00435140 {
+  char pad0[0x1fc];
+  u32 flags1fc;
+  char pad200[0x1158 - 0x200];
+  void *rider;
+  char pad115c[0x1322 - 0x115c];
+  u8 hitPoints;
+  char pad1323[0x1534 - 0x1323];
+  f32 spawnTimer;
+};
+
+#define WORLD00435140 ((World00435140 *)g_unk00960894)
+#define WORLDINFO00435140 ((WORLDINFO_s *)g_unk00960894)
+#define PLAYERS00435140 ((Object00435140 **)Player)
+
+// GLOBAL: LEGOBATMAN 0x009c5a14
+extern f32 g_unk009c5a14;
+extern i32 g_unk00aca8f8;
+extern u32 ResetBits;
+extern f32 g_unk00acb07c;
+extern i32 texanimbits;
+extern i32 g_unk00a28b4c;
+extern f32 g_unk00a96020, g_unk00a95fa4;
+struct TIMER_s;
+extern TIMER PauseTimer;
+extern TIMER_s g_unk00a9600c;
+// GLOBAL: LEGOBATMAN 0x009c59e4
+extern nuvec_s g_unk009c59e4;
+// GLOBAL: LEGOBATMAN 0x00ad10bc
+extern i32 g_unk00ad10bc;
+extern f32 DEFAULT_MOVE_RANGE;
+extern f32 g_unk009c5ffc;
+extern u32 g_unk009623b4;
+// GLOBAL: LEGOBATMAN 0x009c5ff8
+extern i32 g_unk009c5ff8;
+extern f32 drop_back_in_timer;
+extern i32 g_unk009c6000;
+// GLOBAL: LEGOBATMAN 0x009c6004
+extern f32 g_unk009c6004;
+extern u32 g_unk00aca1f0;
+// GLOBAL: LEGOBATMAN 0x00aca1f4
+extern u32 g_unk00aca1f4;
+extern u8 g_unk00aca1f8;
+extern RIPPLE_SET *g_unk009c5b24;
+extern f32 chattersfxwait;
+// GLOBAL: LEGOBATMAN 0x009c5b30
+extern f32 g_unk009c5b30;
+// GLOBAL: LEGOBATMAN 0x009c5b34
+extern f32 g_unk009c5b34;
+extern i32 last_chatter_sfx;
+// GLOBAL: LEGOBATMAN 0x0093a4c8
+extern i32 g_unk0093a4c8;
+extern f32 g_unk00aca890;
+// GLOBAL: LEGOBATMAN 0x0093a4c4
+extern i32 g_unk0093a4c4;
+// GLOBAL: LEGOBATMAN 0x00aca908
+extern i32 g_unk00aca908;
+extern i32 g_unk00aca8c8;
+extern i32 g_unk00aca458;
+extern f32 g_unk00aca83c;
+// GLOBAL: LEGOBATMAN 0x00ad08c8
+extern u8 g_unk00ad08c8[0x2ec];
+extern i32 g_unk009c5a58;
+extern i32 party_under_cover;
+extern i32 nbaddies_can_see_players;
+// GLOBAL: LEGOBATMAN 0x009c5b54
+extern i32 g_unk009c5b54;
+// GLOBAL: LEGOBATMAN 0x009c5b4c
+extern i32 g_unk009c5b4c;
+extern f32 g_unk_00aca844, g_unk_00aca840;
+extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
+extern GIZMOBLOWUPTYPE_s *g_unk00ac73a0;
+// GLOBAL: LEGOBATMAN 0x009c5a54
+extern i32 g_unk009c5a54;
+// GLOBAL: LEGOBATMAN 0x009ca1b0
+extern u32 g_unk009ca1b0[2];
+extern nuhspecial_s g_unk009ca300[];
+extern i32 g_unk00936e34;
+// GLOBAL: LEGOBATMAN 0x009c59f4
+extern u8 g_unk009c59f4;
+// GLOBAL: LEGOBATMAN 0x009c59f5
+extern u8 g_unk009c59f5;
+// GLOBAL: LEGOBATMAN 0x009c59f6
+extern u8 g_unk009c59f6;
+extern i32 g_unk009c5a60;
+extern i32 g_unk00acb070;
+extern i32 g_unk00acafd0;
+extern void *g_unk00acb7a8;
+// GLOBAL: LEGOBATMAN 0x009c5a5c
+extern i32 g_unk009c5a5c;
+extern f32 g_unk00936944;
+extern const f32 g_unk008514cc;
+extern i32 LookAtBoth;
+extern SUPERCOUNTER *g_unk00ab096c;
+extern i32 g_unk00aca574;
+extern i32 WeaponInOut_NoAIJediSfx;
+extern i32 g_unk009c90a4;
+
+void FUN_004a77e0(i32 index, char *src);
+void ResetScene(RS_SCN *scene, RS_PROG *progress);
+void GizmoBlowupVisibilityOverrides(WORLDINFO_s *world);
+void SetTexAnimSignals(void);
+void CutScenes_Reset(CutWorld *world);
+void FUN_005360e0();
+void Unk006323a0(List006323a0 *list);
+void FUN_00612090();
+void FUN_005f8b30();
+void FUN_005d83f0(void);
+extern "C" void Bolts_Reset();
+void Unk_0040e990(void);
+void Detonators_Reset();
+void PartsClear(void);
+void ResetExplosions(void);
+void ResetShoveSystem(void);
+void FUN_006374f0(i32 a, i32 b);
+void Panel_Clear();
+void FUN_005a26f0(CamResetView *cam);
+void ClearUnk5d31f0Slots(void);
+void Tag_ResetTransfers(void);
+void Hint_Reset(void);
+void Hint_CancelCurrent(void);
+void FUN_00659480(char *sys);
+void Backdrop_initLists(u8 *obj);
+void Pulses_Reset(level_sfx_pulse_prefix_s *system);
+void Unk_00535b70(void);
+void Unk_ClearShort_004e27e0(void);
+void FUN_0063fd30(Unk63fd30Owner *owner);
+void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed);
+void ResetRepeatSfx(void);
+void SurfaceMaskOn(u32 *surface_mask);
+void FUN_005f8b20(int *p);
+void RippleReset(RippleResetView *v);
+void Grabber_Reset(GRVWorld *world);
+void HideAllFaderSpecials(Unk00655990Obj *obj);
+void GizmoSysClearLevelProgress(void *world, i32 progress_index);
+void FUN_006054d0(GAMEANIMSYS_s *system, i32 index);
+void GizmoSysReset(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index);
+void List00430f30ClearFlag(List00430f30 *l);
+GIZMOBLOWUPTYPE_s *GizmoBlowup_FindType(char *name, WORLDINFO_s *world);
+void Unk_SetPair_004dfe10(i32 a, i32 b);
+void ClearForceBack();
+void FUN_0041e3e0();
+void GameAISysReset(AISYS_s *system);
+void FUN_00637e50(i32 restore_progress);
+void AIScriptInitConditions(AISYS_s *sys);
+void InitPlayerAI(char *object);
+void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop,
+                             unsigned __int64 mask);
+void FUN_005f52c0(GameObject_s *obj, i32 current);
+i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
+void FUN_005f4b50(Unk5edc20World *world);
+void FUN_00445230(i32 check_hostility);
+void ResetRadios(void);
+void FUN_00636520(PlatWorld *world);
+void SuperCounter_InitItems_00652680(u8 *wp);
+void FUN_00409230(char *p);
+void FUN_0040a6b0(char *a, char *objs);
+int NuSpecialExistsFn(nuhspecial_s *sp);
+void FUN_004f2bc0(char *world);
+void FUN_00639100(Unk639100Sys *sys);
+void SetDefaultAudioOptions005a0700(i32 a, OPTIONSSAVE_s *options);
+void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6);
+void *CutScene_QueueRequest(void *info, cutsys_s *system, char *name);
+void Cheats_Reset(void);
+void Cheats_TurnOff(i32 cheat);
+void FUN_00636110(Obj00636110 *w);
+void Unk_0061b560(void);
+void oneAtOnce_SetNumAttackers(i32 attackers);
+void ResetGizFlow(GIZFLOW *system, FLOWPROGRESS *progress);
+void CreditsClearDebris(char *obj);
+void Credits_FillFlags(char *p);
+void FUN_00652d00(char *base, u16 *mask, i32 count);
+void SetUnk00637680(i32 mode, f32 a, i32 b);
+
+// STUB: LEGOBATMAN 0x00435140
+void CheckResetBits() {
+  i32 i;
+  g_unk009c5a14 = 0.0f;
+  g_unk00aca8f8 = 0;
+  if ((ResetBits & 0x20) != 0 && WORLD00435140->level->index != -1) {
+    FUN_004a77e0(WORLD00435140->level->index, (char *)g_unk00960894);
+  }
+  Cheats_Reset();
+  g_unk00acb07c = 0.0f;
+  if (WORLD00435140->progress != 0) {
+    ResetScene(WORLD00435140->scene, (RS_PROG *)WORLD00435140->progress);
+    WORLD00435140->progress->flags |= 1;
+  }
+  GizmoBlowupVisibilityOverrides(WORLDINFO00435140);
+  texanimbits = 0;
+  SetTexAnimSignals();
+  SetTexAnimSignals();
+  CutScenes_Reset((CutWorld *)g_unk00960894);
+  if (g_unk00a28b4c == 0) {
+    FUN_005360e0();
+  }
+  if ((ResetBits & 0x40) == 0) {
+    FUN_00434f60();
+  }
+  if (g_unk00a28b4c == 0) {
+    FUN_005360e0();
+  }
+  Unk006323a0(WORLD00435140->list528c);
+  FUN_00612090();
+  FUN_005f8b30();
+  FUN_005d83f0();
+  Bolts_Reset();
+  Unk_0040e990();
+  if ((ResetBits & 1) != 0) {
+    Detonators_Reset();
+  }
+  PartsClear();
+  ResetExplosions();
+  ResetShoveSystem();
+  FUN_006374f0(-1, -1);
+  Panel_Clear();
+  FUN_005a26f0((CamResetView *)GameCam);
+  ClearUnk5d31f0Slots();
+  Tag_ResetTransfers();
+  Hint_Reset();
+  Hint_CancelCurrent();
+  FUN_00659480(WORLD00435140->traffic);
+  Backdrop_initLists(WORLD00435140->backdrop);
+  Pulses_Reset(WORLD00435140->pulses);
+  Unk_00535b70();
+  ResetTimer((TIMER *)&g_unk00a96020, 0.0f);
+  ResetTimer((TIMER *)&g_unk00a95fa4, 0.0f);
+  ResetTimer(&PauseTimer, 0.0f);
+  ResetTimer((TIMER *)&g_unk00a9600c, 0.0f);
+  Unk_ClearShort_004e27e0();
+  memset(&g_unk009c59e4, 0, sizeof(g_unk009c59e4));
+  if (WORLD00435140->list53b4 != 0) {
+    WORLD00435140->list53b4->Reset();
+  }
+  FUN_0063fd30((Unk63fd30Owner *)g_unk00960894);
+  g_unk00ad10bc = 0;
+  if ((ResetBits & 0x20) != 0 && g_unk00acd7f8 != 0) {
+    ResetTimer((TIMER *)((char *)g_unk00acd7f8 + 8), 0.0f);
+  }
+  Hint_SetHintFromId(-1, 0, 0);
+  ResetRepeatSfx();
+  DEFAULT_MOVE_RANGE = 0.0f;
+  g_unk009c5ffc = 0.0f;
+  g_unk009c5ff8 = 0;
+  drop_back_in_timer = 0.0f;
+  g_unk009c6000 = 0;
+  g_unk009c6004 = 0.0f;
+  SurfaceMaskOn(&g_unk009623b4);
+  FUN_005f8b20((int *)&g_unk00aca1f0);
+  FUN_005f8b20((int *)&g_unk00aca1f4);
+  FUN_005f8b20((int *)&g_unk00aca1f8);
+  RippleReset((RippleResetView *)g_unk009c5b24);
+  Grabber_Reset((GRVWorld *)g_unk00960894);
+  HideAllFaderSpecials((Unk00655990Obj *)g_unk00960894);
+  chattersfxwait = 3.0f;
+  g_unk009c5b30 = 1.0f;
+  g_unk009c5b34 = 1.0f;
+  last_chatter_sfx = -1;
+  g_unk0093a4c8 = -1;
+  g_unk0093a4c4 = -1;
+  g_unk00aca890 = 0.0f;
+  g_unk00aca83c =
+      g_unk00aca908 != 0 && (WORLD00435140->level->flags64 & 0x1000000) != 0
+          ? 3.0f
+      : g_unk00aca8c8 != 0 && (g_unk00aca458 & 1) == 0 ? 3.0f
+                                                       : 0.0f;
+  memset(g_unk00ad08c8, 0, sizeof(g_unk00ad08c8));
+  party_under_cover = 0;
+  nbaddies_can_see_players = 0;
+  g_unk009c5b54 = 0;
+  g_unk009c5b4c = 0;
+  if (g_unk009c5a58 != 0) {
+    g_unk_00aca844 = 0.0f;
+    g_unk_00aca840 = 0.0f;
+  }
+  if (WORLD00435140->objectSys != 0) {
+    WORLD00435140->objectSys->flags &= ~1;
+  }
+  if ((ResetBits & 0x20) != 0) {
+    GizmoSysClearLevelProgress(g_unk00960894, WORLD00435140->level->index);
+  }
+  FUN_006054d0(WORLD00435140->gameAnimSys, WORLD00435140->level->index);
+  GizmoSysReset(WORLD00435140->gizmoSys, g_unk00960894,
+                WORLD00435140->level->index);
+  List00430f30ClearFlag(WORLD00435140->list5300);
+  g_unk00ac739c = GizmoBlowup_FindType("red_brick", WORLDINFO00435140);
+  g_unk00ac73a0 = GizmoBlowup_FindType("Mushroom", WORLDINFO00435140);
+  if ((ResetBits & 1) != 0) {
+    Unk_SetPair_004dfe10(0, 0);
+    ClearForceBack();
+    FUN_0041e3e0();
+    GameAISysReset(WORLD00435140->aiSys);
+    FUN_00637e50(1);
+    AIScriptInitConditions(WORLD00435140->aiSys);
+    for (i = 0; i < 8; ++i) {
+      if (PLAYERS00435140[i] == 0) {
+        continue;
+      }
+      InitPlayerAI((char *)Player[i]);
+      PlayerItems_RemoveItems(Player[i], 1, 1, 0, 0);
+      FUN_005f52c0(Player[i], 1);
+      InitPartyCharacterScript((Unk432480Obj *)Player[i], 0);
+      if (FreePlay == 0 && Mission_Active(0) == 0 &&
+          PLAYERS00435140[i]->rider == 0 &&
+          AIScriptSetBaseScriptStateByName(
+              (Unk006be0e0Proc *)((char *)Player[i] + 0x290), "InActive") !=
+              0) {
+        PLAYERS00435140[i]->flags1fc &= ~0x1000;
+      } else {
+        InitPartyCharacterScript((Unk432480Obj *)Player[i], 1);
+      }
+    }
+  } else {
+    FUN_00637e50(0);
+  }
+  FUN_005f4b50((Unk5edc20World *)g_unk00960894);
+  if (g_unk009c5a54 != 0) {
+    FUN_00445230(0);
+  }
+  if ((ResetBits & 2) != 0) {
+    for (i = 0; i < 8; ++i) {
+      if (PLAYERS00435140[i] != 0) {
+        PLAYERS00435140[i]->hitPoints = 4;
+      }
+    }
+  }
+  if ((ResetBits & 4) != 0) {
+    for (i = 0; i < 8; ++i) {
+      if (PLAYERS00435140[i] != 0) {
+        if ((PLAYERS00435140[i]->flags1fc & 0x80) != 0) {
+          PLAYERS00435140[i]->spawnTimer = 2.5f;
+        } else {
+          PLAYERS00435140[i]->spawnTimer = 0.0f;
+        }
+      }
+    }
+  }
+  ResetRadios();
+  FUN_00636520((PlatWorld *)g_unk00960894);
+  SuperCounter_InitItems_00652680((u8 *)g_unk00960894);
+  FUN_00409230(WORLD00435140->p4788);
+  FUN_0040a6b0((char *)g_unk00960894, WORLD00435140->p4788);
+  if ((ResetBits & 0x10) != 0) {
+    for (i = 0; i < 8; ++i) {
+      if (PLAYERS00435140[i] != 0) {
+        ResetPlayer((char *)Player[i], 1, 0, 0);
+      }
+    }
+    g_unk009cb090 = FUN_004b9f70();
+  }
+  memset(g_unk009ca1b0, 0, sizeof(g_unk009ca1b0));
+  for (i = 0; i < 88; ++i) {
+    if (NuSpecialExistsFn(&g_unk009ca300[i]) != 0) {
+      g_unk009ca1b0[(u32)i >> 5] |= (unsigned __int64)1 << (i & 31);
+    }
+  }
+  WORLD00435140->blowupTargets = 0;
+  if (WORLD00435140->level->reset != 0) {
+    WORLD00435140->level->reset(WORLDINFO00435140);
+  }
+  if (g_unk00936e34 != 0) {
+    FUN_004f2bc0((char *)g_unk00960894);
+  }
+  FUN_00639100(WORLD00435140->platforms);
+  SetDefaultAudioOptions005a0700((i32)g_unk00960894,
+                                 (OPTIONSSAVE_s *)((char *)g_unk009c59cc + 4));
+  g_unk009c59f4 = ((u8 *)g_unk009c59cc)[8];
+  g_unk009c59f5 = ((u8 *)g_unk009c59cc)[9];
+  g_unk009c59f6 = ((u8 *)g_unk009c59cc)[10];
+  if (WORLD00435140->progress != 0 &&
+      (WORLD00435140->progress->flags & 2) == 0 &&
+      WORLD00435140->splines->s[1] != 0 && g_unk00acb070 == 0 &&
+      g_unk00acafd0 == 0 && g_unk009c5a60 == 0) {
+    FUN_006170b0((i32)WORLD00435140->splines->s[1], 0.0f, 2.0f, 0.0f, 1.0f, 0,
+                 1);
+  }
+  g_unk00acb070 = 0;
+  g_unk009c5a60 = 0;
+  if (g_unk00acb7a8 != 0) {
+    ((void (*)(void *, cutsys_s *, char *, i32))CutScene_QueueRequest)(
+        g_unk00acb7a8, WORLD00435140->cutSys, 0, 0);
+    g_unk00acb7a8 = 0;
+  }
+  if (BonusArea != 0) {
+    Cheats_TurnOff(1);
+  }
+  FUN_00636110((Obj00636110 *)g_unk00960894);
+  ResetBits = 0;
+  g_unk009c5a58 = 0;
+  g_unk009c5a5c = 0;
+  Unk_0061b560();
+  if (g_unk00a28b4c == 0) {
+    FUN_005360e0();
+  }
+  g_unk00936944 = g_unk008514cc;
+  WORLD00435140->resetFlags = 1;
+  LookAtBoth = 0;
+  oneAtOnce_SetNumAttackers(1);
+  if (WORLD00435140->progress != 0 &&
+      (WORLD00435140->progress->flags & 2) != 0) {
+    WORLD00435140->beltActive = (WORLD00435140->progress->flags >> 2) & 1;
+  }
+  if (WORLD00435140->progress != 0) {
+    ResetGizFlow(WORLD00435140->gizFlow,
+                 (FLOWPROGRESS *)WORLD00435140->progress->flow);
+  } else {
+    ResetGizFlow(WORLD00435140->gizFlow, 0);
+  }
+  CreditsClearDebris((char *)WORLD00435140->progress);
+  Credits_FillFlags((char *)WORLD00435140->progress);
+  FUN_00652d00((char *)g_unk00ab096c, (u16 *)((char *)g_unk009c59cc + 0x7e10),
+               1);
+  if (WORLD00435140->area != 0 && (WORLD00435140->area->flags & 0x40) != 0) {
+    SetUnk00637680(3, 1.0f, 0x1e);
+  } else if (g_unk00aca574 != 0) {
+    SetUnk00637680(2, 0.0f, 0xc);
+  } else {
+    SetUnk00637680(2, 7.5f, 0xe);
+  }
+  WeaponInOut_NoAIJediSfx = 0;
+  g_unk009c90a4 = 0;
+  if (WORLD00435140->area != 0 && (WORLD00435140->area->flags & 0x10) != 0 &&
+      g_unk00aca42c < g_unk00aca424) {
+    g_unk00aca42c = g_unk00aca424;
+    if (g_unk00aca424 > 10) {
+      g_unk00aca42c = 10;
+    }
+  }
+}
+
 struct nuhspecial_s;
 struct GAMECAMERA_s;
 struct PART_s;
@@ -1119,21 +1950,44 @@ struct Owner00435ea0 {
 };
 
 struct PART_s {
-  NUMTX transform;
-  char pad40[0xd4 - 0x40];
+  union {
+    NUMTX transform;
+    struct {
+      char pad0[0x30];
+      nuvec_s position; // 0x30
+    };
+  };
+  char pad40[0x80 - 0x40];
+  nuvec_s velocity; // 0x80
+  char pad8c[0xd4 - 0x8c];
   Owner00435ea0 *owner;
   char padd8[0xe4 - 0xd8];
   f32 radius;
-  char pade8[0x10c - 0xe8];
+  char pade8[0xfc - 0xe8];
+  f32 scaleTime; // 0xfc
+  char pad100[0x10c - 0x100];
   u32 flags;
-  char pad110[0x142 - 0x110];
+  i32 pickupData; // 0x110
+  i32 pickupFlags;
+  char pad118[0x13e - 0x118];
+  u16 rotationY; // 0x13e
+  char pad140[0x142 - 0x140];
   i16 type;
-  char pad144[0x14c - 0x144];
+  char pad144[0x148 - 0x144];
+  u8 state; // 0x148
+  char pad149[0x14c - 0x149];
   nuhspecial_s *special;
   char pad150[0x1b8 - 0x150];
   void (*deflectFn)(PART_s *part);
-  char pad1bc[0x228 - 0x1bc];
+  char pad1bc[0x214 - 0x1bc];
+  u16 damage;    // 0x214
+  i8 playerMask; // 0x216
+  i8 hostility;  // 0x217
+  char pad218[0x21a - 0x218];
+  u8 state21a; // 0x21a
+  char pad21b[0x228 - 0x21b];
   i32 forceFlags;
+  char pad22c[0x250 - 0x22c];
 };
 
 struct ADDPART_s {
@@ -1181,6 +2035,8 @@ void NewRumble(void *pad, f32 strength, i32 a);
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
                     nuvec_s *source);
 void FUN_004c3920(char *p);
+struct Unk004fc450Obj;
+i32 Unk_004fc450(Unk004fc450Obj *obj);
 
 // FUNCTION: LEGOBATMAN 0x00435ea0
 void FUN_00435ea0(PART_s *part, Deflector00435ea0 *object, f32 speed,
@@ -1245,6 +2101,312 @@ extern const f32 g_unk00851af4;
 void NewBuzz(void *pad, f32 duration, i32 a);
 void NewRumble(void *pad, f32 strength, i32 a);
 
+struct GameCharacter00436170 {
+  char pad0[0xb0];
+  f32 runSpeed; // 0xb0
+  char padb4[0x13c - 0xb4];
+  u32 flags; // 0x13c
+};
+
+struct CharData00436170 {
+  u32 pad0;
+  u32 modelFlags; // 0x04
+  char pad8[0x24 - 0x08];
+  GameCharacter00436170 *game; // 0x24
+};
+
+struct Torpedo00436170 {
+  u8 count;
+  char pad1[2];
+  u8 state; // 0x03
+  char pad4[4];
+  f32 timer; // 0x08
+  char padc[0x14 - 0x0c];
+  i32 data[5];          // 0x14
+  i32 flags[5];         // 0x28
+  nuvec_s positions[5]; // 0x3c
+};
+
+struct Object00436170 {
+  char pad0[0x54];
+  CharData00436170 *data; // 0x54
+  char pad58[0x5c - 0x58];
+  nuvec_s position; // 0x5c
+  nuvec_s velocity; // 0x68
+  char pad74[0x80 - 0x74];
+  nuvec_s origin; // 0x80
+  char pad8c[0xa4 - 0x8c];
+  f32 scaledRadius; // 0xa4
+  char pada8[0xac - 0xa8];
+  f32 collisionRadius; // 0xac
+  char padb0[0x178 - 0xb0];
+  nuvec_s collisionMin; // 0x178
+  nuvec_s collisionMax; // 0x184
+  char pad190[0x1e0 - 0x190];
+  f32 height; // 0x1e0
+  char pad1e4[0x1f8 - 0x1e4];
+  u32 flags1f8;
+  u32 flags1fc;
+  f32 moveX; // 0x200
+  char pad204[0x208 - 0x204];
+  f32 moveZ; // 0x208
+  char pad20c[0x24c - 0x20c];
+  i8 playerIndex; // 0x24c
+  char pad24d[0x257 - 0x24d];
+  u8 dead; // 0x257
+  u8 pad258;
+  u8 objectId; // 0x259
+  char pad25a[0x9db - 0x25a];
+  i8 context; // 0x9db
+  char pad9dc[0x112c - 0x9dc];
+  void **pad; // 0x112c
+  char pad1130[0x114c - 0x1130];
+  Torpedo00436170 *torpedo; // 0x114c
+  char pad1150[0x11cc - 0x1150];
+  f32 shieldScale; // 0x11cc
+  char pad11d0[0x130c - 0x11d0];
+  u8 flags130c; // 0x130c
+  char pad130d[0x1321 - 0x130d];
+  u8 shieldHitpoints; // 0x1321
+  char pad1322[0x1334 - 0x1322];
+  i8 blade; // 0x1334
+  char pad1335[0x15c6 - 0x1335];
+  u8 maxHitpoints; // 0x15c6
+  i8 hitpoints;    // 0x15c7
+  char pad15c8[0x1648 - 0x15c8];
+};
+
+struct Pickup00436170 {
+  char pad0[0x16];
+  u8 variant; // 0x16
+  char pad17[0x25 - 0x17];
+  u8 type; // 0x25
+  char pad26[0x2c - 0x26];
+};
+
+// GLOBAL: LEGOBATMAN 0x00a361b0
+extern PART_s *Part;
+// GLOBAL: LEGOBATMAN 0x0094172c
+extern f32 ForceThrowSpeed;
+extern f32 ForceThrowGravity;
+extern CHARCONTEXTINFO *CInfo;
+extern GameObject_s *Obj;
+
+struct FlagView;
+struct Unk5f04d0Obj;
+struct Unk659fb0Obj;
+struct Obj005dfb50;
+struct PowerObjView;
+struct Unk0048dd90Obj;
+struct BOLT_s;
+u32 Jump_CheckFlags(FlagView *o);
+i32 FUN_005f04d0(Unk5f04d0Obj *p, i32 v);
+void FUN_0065bac0(char *p);
+void FUN_00659fb0(Unk659fb0Obj *obj);
+i32 FUN_005dfb50(Obj005dfb50 *obj);
+void ReleaseBuildIt(GameObject_s *player, i32 blend);
+void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
+                  BOLT_s *bolt);
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
+              u16 flags, i32 probe, i32 context);
+i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
+                              float y_radius_a, nuvec_s *position_b,
+                              float radius_b, float y_radius_b);
+float NuVecNorm(nuvec_s *out, nuvec_s *v);
+i32 NuAtan2D(f32 dx, f32 dy);
+void FUN_0048db00(PowerObjView *obj, nuvec_s *pos);
+void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation);
+void FUN_0048dd90(i32 id, Unk0048dd90Obj *o);
+void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
+                             i32 type_index, i32 model_variant,
+                             GameObject_s *object, i32 ignored);
+
+// STUB: LEGOBATMAN 0x00436170
+void FUN_00436170(PART_s *part, i32 threeDimensional) {
+  i32 i;
+  i32 slot;
+  i32 count;
+  Torpedo00436170 *torpedo;
+  nuvec_s minimum;
+  nuvec_s maximum;
+  nuvec_s direction;
+  Pickup00436170 pickup;
+  Object00436170 *object;
+
+  minimum.x = part->position.x - part->radius;
+  maximum.x = part->radius + part->position.x;
+  minimum.y = part->position.y - part->radius;
+  maximum.y = part->radius + part->position.y;
+  minimum.z = part->position.z - part->radius;
+  maximum.z = part->radius + part->position.z;
+  object = (Object00436170 *)Obj;
+  slot = (i32)(((u8 *)part - (u8 *)Part) / sizeof(PART_s));
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+    if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
+        object->dead != 0) {
+      continue;
+    }
+    if ((CInfo[object->context].flags & 0x8000) != 0 ||
+        (object->flags130c & 0x20) != 0) {
+      continue;
+    }
+    if (part->playerMask == 0 || (part->state21a & 4) != 0) {
+      if (object == (Object00436170 *)part->owner) {
+        if (part->scaleTime < 0.5f) {
+          continue;
+        }
+      } else if (object->playerIndex != -1 && part->scaleTime < 0.25f) {
+        continue;
+      }
+    } else if ((part->flags & 0x8000) == 0 &&
+               (Object00436170 *)part->owner == object) {
+      continue;
+    }
+    if (object->context == 0x3b || object->context == 0x39 ||
+        object->context == 0x3c) {
+      continue;
+    }
+    if ((part->flags & 0x4000) != 0 && part->hostility == object->objectId) {
+      continue;
+    }
+    if ((part->flags & 4) != 0 && (object->flags1fc & 0x80) == 0) {
+      continue;
+    }
+    if (minimum.x > object->collisionMax.x ||
+        maximum.x < object->collisionMin.x ||
+        minimum.z > object->collisionMax.z ||
+        maximum.z < object->collisionMin.z) {
+      continue;
+    }
+    if (threeDimensional != 0) {
+      if ((object->data->modelFlags & 0x2000) == 0 ||
+          (part->flags & 0x40) == 0) {
+        if (minimum.y > object->collisionMax.y ||
+            maximum.y < object->collisionMin.y) {
+          continue;
+        }
+      }
+    }
+    if ((part->state21a & 4) != 0) {
+      FUN_005f04d0((Unk5f04d0Obj *)part, (i32)object);
+      continue;
+    }
+    if ((part->state21a & 0x20) != 0) {
+      ((void (*)(PART_s *, Object00436170 *))FUN_0065bac0)(part, object);
+      continue;
+    }
+    if ((part->flags & 0x40) == 0) {
+      if ((object->data->game->flags & 0x8000) != 0) {
+        continue;
+      }
+      if (!SphereSphereOverlapScaleY(&part->position, part->radius,
+                                     part->radius, &object->origin,
+                                     object->collisionRadius, object->height)) {
+        continue;
+      }
+      if (!((part->state & 2) != 0 && (part->flags & 0x1000008) == 0x1000008)) {
+        KillPart(part, 1);
+      }
+      if ((part->flags & 8) != 0 &&
+          !((part->flags & 0x1000000) != 0 && (part->state & 2) != 0) &&
+          ((object->flags1fc & 0x80) != 0 || (part->flags & 0x800000) == 0)) {
+        if (Jump_CheckFlags((FlagView *)object)) {
+          i32 effect =
+              object->blade != -1 ? (&g_unk00941774)[object->blade * 8] : -1;
+          FUN_00435ea0(part, (Deflector00435ea0 *)object, ForceThrowSpeed,
+                       ForceThrowGravity, 0, effect);
+        } else {
+          GameCam_Judder((GAMECAMERA_s *)GameCam, g_unk00851af4, 0, 0);
+          ReleaseBuildIt((GameObject_s *)object, 0);
+          FUN_00659fb0((Unk659fb0Obj *)object);
+          if (object->shieldScale >= 1.0f) {
+            ObjHitShield((GameObject_s *)part->owner, (GameObject_s *)object,
+                         object->shieldHitpoints, 0);
+          } else if (FUN_005dfb50((Obj005dfb50 *)object)) {
+            NewRumble(*((Object00436170 *)part->owner)->pad, 0.5f, 0);
+            NewRumble(*object->pad, 0.5f, 0);
+          } else {
+            ((i32 (*)(GameObject_s *, GameObject_s *, i32, i32, i32,
+                      i32))ObjHitObj)(
+                (part->flags & 0x10000) != 0 ? 0 : (GameObject_s *)part->owner,
+                (GameObject_s *)object, part->damage, part->forceFlags, 0, 1);
+          }
+        }
+      }
+      if (object->dead != 0 || (object->flags1fc & 2) != 0) {
+        continue;
+      }
+      if ((part->state & 1) == 0) {
+        f32 speed = object->data->game->runSpeed;
+        if (object->scaledRadius > 1.0f) {
+          speed /= object->scaledRadius;
+        }
+        NuVecNorm(&direction, &part->velocity);
+        object->velocity.x += direction.x * speed;
+        object->velocity.z += direction.z * speed;
+      }
+      if ((part->flags & 0x2000000) != 0 &&
+          ((part->flags & 0x4000000) == 0 || (part->state & 2) != 0)) {
+        u16 angle = NuAtan2D(object->position.x - part->position.x,
+                             object->position.z - part->position.z);
+        object->moveX = NuSinApprox(angle) * object->data->game->runSpeed;
+        object->moveZ = NuCosApprox(angle) * object->data->game->runSpeed;
+      }
+    } else {
+      if ((part->state & 2) == 0) {
+        if (!(part->type == 0xaa && part->scaleTime >= 0.5f &&
+              (VehicleArea != 0 ||
+               (object->hitpoints > 0 &&
+                object->hitpoints < object->maxHitpoints)))) {
+          if (part->type == 0xaa) {
+            continue;
+          }
+          if (!(part->scaleTime >= (slot % 11) * (f64)0.05f + 0.75)) {
+            continue;
+          }
+        }
+      }
+      if ((object->flags1f8 & 0x40000) != 0) {
+        KillPart(part, 2);
+        continue;
+      }
+      if (part->type == 0xaa) {
+        ((void (*)(Object00436170 *, nuvec_s *, i32))FUN_0048db00)(
+            object, &part->position, 1);
+        KillPart(part, 2);
+      } else if (part->type == 0xb2) {
+        ((void (*)(Object00436170 *, nuvec_s *, u16, i32))FUN_0048ba20)(
+            object, &part->position, part->rotationY, 1);
+        KillPart(part, 2);
+      } else if (part->playerMask == 3) {
+        if ((object->data->modelFlags & 0x2000) == 0) {
+          continue;
+        }
+        if (object->torpedo == 0) {
+          continue;
+        }
+        torpedo = object->torpedo;
+        count = torpedo->count;
+        if (count < Unk_004fc450((Unk004fc450Obj *)object)) {
+          torpedo->positions[count] = part->position;
+          object->torpedo->data[object->torpedo->count] = part->pickupData;
+          object->torpedo->flags[object->torpedo->count] = part->pickupFlags;
+          ++object->torpedo->count;
+          object->torpedo->timer = 0.0f;
+          object->torpedo->state = 0;
+          KillPart(part, 2);
+        }
+      } else {
+        FUN_0048dd90(part->type, (Unk0048dd90Obj *)&pickup);
+        GizmoPickup_CollectCoin((WORLDINFO_s *)WORLD, &part->position,
+                                pickup.type, pickup.variant,
+                                (GameObject_s *)object, 1);
+        KillPart(part, 2);
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00436ad0
 void FUN_00436ad0(char *obj, i32 mode) {
   if (mode == 1) {
@@ -1268,8 +2430,7 @@ void FUN_00436ad0(char *obj, i32 mode) {
 
 extern "C" char *ADataList;
 extern "C" i32 AREACOUNT;
-extern "C" void FUN_00434630(char *world);
-extern "C" void FUN_00496420(void);
+extern "C" void FUN_00496420(char *world);
 
 // FUNCTION: LEGOBATMAN 0x00436c80
 void FUN_00436c80(i32 flag) {
@@ -1290,7 +2451,7 @@ void FUN_00436c80(i32 flag) {
   ((char *)g_unk009c59cc)[3] = 1;
   if (WORLD != 0 && *(i32 *)(WORLD + 0x12c) != 0 &&
       (*(u32 *)(*(char **)(WORLD + 0x12c) + 0x64) & 0x1000000) != 0) {
-    FUN_00434630(WORLD);
+    FUN_00496420(WORLD);
   }
-  FUN_00496420();
+  FUN_00434630();
 }

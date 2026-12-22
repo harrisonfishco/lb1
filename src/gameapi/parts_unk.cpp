@@ -5,6 +5,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec4.h"
 #include "../nu2api/numusic/numusic_types.h"
 #include "gameapi_types.h"
 
@@ -1259,163 +1260,219 @@ extern i32 edanim_page_used[8];
 extern i32 edanim_page_on[8];
 extern RiaScene *edanim_page_scene[8];
 
-// parked 0x0057fac0 edanimUpdateObjects (saga body differs from LB1: no
-// video-mode divide, i16 angles) does not compile yet: C2011: 'nuinstanim_s' :
-// 'struct' type redefinition
-#if 0
-// from saga gameapi/gameliball.cpp
+// Flags and lap time of nuinstanim_s, read as one dword here.
+struct EdAnimInstView {
+  u8 pad0[0x4c];
+  f32 ltime; // 0x4c
+  u32 flags; // 0x50
+};
+
+i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore);
+float edanimPlayerAnimDistance(i32 parameter_index);
+void edanimParticleDestroy(i32 parameter_index, i32 particle_index);
+void edanimSoundDestroy(i32 parameter_index, i32 sound_index);
+void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position,
+                                       NUVEC *momentum, i32 count, f32 time,
+                                       NUMTX *emitter_orientation,
+                                       NUMTX *particle_orientation);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+void NuMtxInvRSS(numtx_s *inverse, numtx_s *matrix);
+void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
+void NuMtxRotateZ(numtx_s *m, i32 a);
+void NuMtxRotateY(numtx_s *m, i32 a);
+extern numtx_s numtx_identity;
+extern NUVEC nuvec_zero;
+// GLOBAL: LEGOBATMAN 0x009eaeac
+extern i32 edanim_sound_mode;
+// GLOBAL: LEGOBATMAN 0x00a29588
+extern i32 g_unk00a29588;
+
+static f32 EdAnimFabs(f32 value) {
+  f32 result;
+  *(u32 *)&result = *(u32 *)&value & 0x7fffffff;
+  return result;
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0057fac0
 void edanimUpdateObjects(f32 elapsed) {
-        NUINSTANIM *animation;
-        nuhspecial_s special;
-        f32 seconds;
-        NUMTX orientation;
-        i32 index;
-        i32 particle_index;
-        i32 sound_index;
-        i32 play;
-        seconds = NuVideoGetMode() == 3 ? elapsed / 50.0f : elapsed / 60.0f;
-        for (index = 0; index < 64; ++index) {
-            if (AnimParams[index].instance_id == -1 || edanim_page_on[AnimParams[index].page] == 0) {
-                continue;
-            }
-            animation = NULL;
-            if (edanim_page_scene[AnimParams[index].page] != NULL) {
-                NuGScnGetSpecial(&special, edanim_page_scene[AnimParams[index].page], AnimParams[index].instance_id);
-                animation = (NUINSTANIM *)NuSpecialGetInstAnim(&special);
-                NuSpecialGetInstanceix(&special);
-            }
-            if (animation != NULL) {
-                switch (AnimParams[index].control_mode) {
-                    case EDANIM_CONTROL_SWITCH:
-                        animation->flags &= ~NUINSTANIM_FLAG_PLAYING;
-                        if (AnimParams[index].control_switch != -1 && debris_object_switches[AnimParams[index].control_switch] != 0) {
-                            animation->flags |= NUINSTANIM_FLAG_PLAYING;
-                        }
-                        break;
-                    case EDANIM_CONTROL_SWITCH_ONE_CYCLE:
-                        animation->flags &= ~NUINSTANIM_FLAG_REPEATING;
-                        if (AnimParams[index].control_switch != -1 && debris_object_switches[AnimParams[index].control_switch] != 0 &&
-                            (animation->flags & NUINSTANIM_FLAG_PLAYING) == 0) {
-                            animation->ltime = 1.0f;
-                            animation->flags = (animation->flags & ~6U) | NUINSTANIM_FLAG_PLAYING;
-                        }
-                        break;
-                    case EDANIM_CONTROL_SWITCH_CONTINUOUS:
-                        animation->flags |= NUINSTANIM_FLAG_REPEATING;
-                        if (AnimParams[index].control_switch != -1 && debris_object_switches[AnimParams[index].control_switch] != 0) {
-                            animation->flags |= NUINSTANIM_FLAG_PLAYING;
-                        }
-                        break;
-                    case EDANIM_CONTROL_PROXIMITY:
-                        if (edanimPlayerAnimDistance(index) < AnimParams[index].control_distance) {
-                            animation->flags |= NUINSTANIM_FLAG_PLAYING;
-                        } else {
-                            animation->flags &= ~NUINSTANIM_FLAG_PLAYING;
-                        }
-                        break;
-                    case EDANIM_CONTROL_PROXIMITY_ONE_CYCLE:
-                        animation->flags &= ~NUINSTANIM_FLAG_REPEATING;
-                        if (edanimPlayerAnimDistance(index) < AnimParams[index].control_distance &&
-                            (animation->flags & NUINSTANIM_FLAG_PLAYING) == 0) {
-                            animation->ltime = 1.0f;
-                            animation->flags = (animation->flags & ~6U) | NUINSTANIM_FLAG_PLAYING;
-                        }
-                        break;
-                    case EDANIM_CONTROL_PROXIMITY_CONTINUOUS:
-                        animation->flags |= NUINSTANIM_FLAG_REPEATING;
-                        if (edanimPlayerAnimDistance(index) < AnimParams[index].control_distance) {
-                            animation->flags |= NUINSTANIM_FLAG_PLAYING;
-                        }
-                        break;
-                    case EDANIM_CONTROL_OVERRIDE_NO_ANIM:
-                        animation->ltime = 1.0f;
-                        animation->flags &= ~NUINSTANIM_FLAG_PLAYING;
-                        break;
-                    case EDANIM_CONTROL_OVERRIDE_PLAY:
-                        animation->flags |= NUINSTANIM_FLAG_PLAYING;
-                        break;
-                    case EDANIM_CONTROL_OVERRIDE_PLAY_CONTINUOUS:
-                        animation->flags |= NUINSTANIM_FLAG_PLAYING | NUINSTANIM_FLAG_REPEATING;
-                        break;
-                }
-                if (index == edanim_nearest_param_id && (edanim_particle_mode != 0 || edanim_sound_mode != 0)) {
-                    animation->ltime = 1.0f;
-                }
-            }
-            if (NuSpecialGetVisibilityFn(&special) != 0) {
-                for (particle_index = 0; particle_index < AnimParams[index].effect_count; ++particle_index) {
-                    if (AnimParams[index].effect_ids[particle_index] != -1 &&
-                        debtab[AnimParams[index].effect_ids[particle_index]] != NULL) {
-                        if (AnimParams[index].effect_flags[particle_index] == 0 ||
-                            (animation != NULL && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0)) {
-                            NUMTX matrix;
-                            NUVEC position;
-                            NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
-                            NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
-                            position = *(NUVEC *)AnimParams[index].effect_positions[particle_index];
-                            NuVecMtxTransform(&position, &position, &matrix);
-                            orientation = NuMtxSetIdentityTemplate;
-                            NuMtxRotateZ(&orientation, AnimParams[index].effect_angles[particle_index]);
-                            NuMtxRotateY(&orientation, AnimParams[index].effect_angle_ranges[particle_index]);
-                            NuMtxMul(&matrix, &orientation, &matrix);
-                            AddVariableShotDebrisEffectTimed3(AnimParams[index].effect_ids[particle_index], &position,
-                                                              &APIObjectZeroMomentumPC, AnimParams[index].effect_intervals[particle_index],
-                                                              seconds, &matrix, &NuMtxSetIdentityTemplate);
-                        }
-                    } else if (AnimParams[index].effect_names[particle_index][0] != 0) {
-                        AnimParams[index].effect_ids[particle_index] =
-                            LookupDebrisEffectPageIgnore(AnimParams[index].effect_names[particle_index], 0, 0);
-                        if (AnimParams[index].effect_ids[particle_index] == -1) {
-                            edanimParticleDestroy(index, particle_index);
-                            --particle_index;
-                        }
-                    }
-                }
-                for (sound_index = 0; sound_index < AnimParams[index].sound_count; ++sound_index) {
-                    if (AnimParams[index].sound_ids[sound_index] != -1) {
-                        play = -1;
-                        if (AnimParams[index].sound_flags[sound_index] == 1) {
-                            if ((i32)((f64)EdAnimLocalFrameCount + (f64)elapsed) / (i32)AnimParams[index].sound_values[sound_index] >
-                                EdAnimLocalFrameCount / (i32)AnimParams[index].sound_values[sound_index]) {
-                                play = AnimParams[index].sound_ids[sound_index];
-                            }
-                        } else if (animation != NULL) {
-                            if (animation->ltime >= AnimParams[index].sound_values[sound_index] &&
-                                AnimParams[index].sound_values[sound_index] > AnimParams[index].previous_time) {
-                                play = AnimParams[index].sound_ids[sound_index];
-                            }
-                            if ((animation->flags & 0x10) != 0 && animation->ltime <= AnimParams[index].sound_values[sound_index] &&
-                                AnimParams[index].sound_values[sound_index] < EdAnimFabs(AnimParams[index].previous_time)) {
-                                play = AnimParams[index].sound_ids[sound_index];
-                            }
-                        }
-                        if (play != -1) {
-                            NUMTX matrix;
-                            NUVEC position;
-                            NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
-                            NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
-                            /* Uses the completed particle-loop index here. */
-                            position = AnimParams[index].sound_positions[particle_index];
-                            NuVecMtxTransform(&position, &position, &matrix);
-                        }
-                    } else if (AnimParams[index].sound_names[sound_index][0] != 0) {
-                        AnimParams[index].sound_ids[sound_index] = -1;
-                        edanimSoundDestroy(index, sound_index);
-                        --sound_index;
-                    }
-                }
-            }
-            if (animation != NULL) {
-                if ((animation->flags & 0x10) != 0) {
-                    AnimParams[index].previous_time = -animation->ltime;
-                } else {
-                    AnimParams[index].previous_time = animation->ltime;
-                }
-            }
-        }
-        EdAnimLocalFrameCount += (i32)elapsed;
+  EdAnimInstView *animation;
+  nuhspecial_s special;
+  i32 index;
+  i32 particle_index;
+  i32 sound_index;
+  i32 play;
+
+  for (index = 0; index < 64; ++index) {
+    if (AnimParams[index].instance_id == -1 ||
+        edanim_page_on[AnimParams[index].page] == 0) {
+      continue;
     }
-#endif
+    animation = NULL;
+    if (edanim_page_scene[AnimParams[index].page] != NULL) {
+      Unk_00719c90((PortalRefOut *)&special,
+                   edanim_page_scene[AnimParams[index].page],
+                   AnimParams[index].instance_id);
+      animation = (EdAnimInstView *)NuSpecialGetInstAnim(&special);
+      NuSpecialGetInstanceix(&special);
+    }
+    if (animation != NULL) {
+      switch (AnimParams[index].control_mode) {
+      case 1:
+        animation->flags &= ~1;
+        if (AnimParams[index].control_switch != -1 &&
+            debris_object_switches[AnimParams[index].control_switch] != 0) {
+          animation->flags |= 1;
+        }
+        break;
+      case 2:
+        animation->flags &= ~8;
+        if (AnimParams[index].control_switch != -1 &&
+            debris_object_switches[AnimParams[index].control_switch] != 0 &&
+            (animation->flags & 1) == 0) {
+          animation->ltime = 1.0f;
+          animation->flags = (animation->flags & ~6U) | 1;
+        }
+        break;
+      case 3:
+        animation->flags |= 8;
+        if (AnimParams[index].control_switch != -1 &&
+            debris_object_switches[AnimParams[index].control_switch] != 0) {
+          animation->flags |= 1;
+        }
+        break;
+      case 4:
+        if (edanimPlayerAnimDistance(index) <
+            AnimParams[index].control_distance) {
+          animation->flags |= 1;
+        } else {
+          animation->flags &= ~1;
+        }
+        break;
+      case 5:
+        animation->flags &= ~8;
+        if (edanimPlayerAnimDistance(index) <
+                AnimParams[index].control_distance &&
+            (animation->flags & 1) == 0) {
+          animation->ltime = 1.0f;
+          animation->flags = (animation->flags & ~6U) | 1;
+        }
+        break;
+      case 6:
+        animation->flags |= 8;
+        if (edanimPlayerAnimDistance(index) <
+            AnimParams[index].control_distance) {
+          animation->flags |= 1;
+        }
+        break;
+      case 10:
+        animation->ltime = 1.0f;
+        animation->flags &= ~1;
+        break;
+      case 11:
+        animation->flags |= 1;
+        break;
+      case 12:
+        animation->flags |= 9;
+        break;
+      }
+      if (index == edanim_nearest_param_id &&
+          (edanim_particle_mode != 0 || edanim_sound_mode != 0)) {
+        animation->ltime = 1.0f;
+      }
+    }
+    if (NuSpecialGetVisibilityFn(&special) != 0) {
+      for (particle_index = 0; particle_index < AnimParams[index].effect_count;
+           ++particle_index) {
+        if (AnimParams[index].effect_ids[particle_index] != -1 &&
+            debtab[AnimParams[index].effect_ids[particle_index]] != NULL) {
+          if (AnimParams[index].effect_flags[particle_index] == 0 ||
+              (animation != NULL && (animation->flags & 1) != 0)) {
+            NUMTX matrix;
+            NUVEC position;
+            NUMTX orientation;
+            NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
+            NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
+            position =
+                *(NUVEC *)AnimParams[index].effect_positions[particle_index];
+            NuVecMtxTransform(&position, &position, &matrix);
+            orientation = numtx_identity;
+            NuMtxRotateZ(&orientation,
+                         AnimParams[index].effect_angles[particle_index]);
+            NuMtxRotateY(&orientation,
+                         AnimParams[index].effect_angle_ranges[particle_index]);
+            NuMtxMul(&matrix, &orientation, &matrix);
+            AddVariableShotDebrisEffectTimed3(
+                AnimParams[index].effect_ids[particle_index], &position,
+                &nuvec_zero, AnimParams[index].effect_intervals[particle_index],
+                elapsed, &matrix, &numtx_identity);
+          }
+        } else if (AnimParams[index].effect_names[particle_index][0] != 0) {
+          i8 page = g_unk009f78a0[AnimParams[index].page];
+          AnimParams[index].effect_ids[particle_index] =
+              LookupDebrisEffectPageIgnore(
+                  AnimParams[index].effect_names[particle_index], page, 0);
+          if (AnimParams[index].effect_ids[particle_index] == -1) {
+            edanimParticleDestroy(index, particle_index);
+            --particle_index;
+          }
+        }
+      }
+      for (sound_index = 0; sound_index < AnimParams[index].sound_count;
+           ++sound_index) {
+        if (AnimParams[index].sound_ids[sound_index] != -1) {
+          play = -1;
+          if (AnimParams[index].sound_flags[sound_index] == 1) {
+            if ((i32)(g_unk00a29588 + elapsed) /
+                    (i32)AnimParams[index].sound_values[sound_index] >
+                g_unk00a29588 /
+                    (i32)AnimParams[index].sound_values[sound_index]) {
+              play = AnimParams[index].sound_ids[sound_index];
+            }
+          } else if (animation != NULL) {
+            if (animation->ltime >=
+                    AnimParams[index].sound_values[sound_index] &&
+                AnimParams[index].sound_values[sound_index] >
+                    AnimParams[index].previous_time) {
+              play = AnimParams[index].sound_ids[sound_index];
+            }
+            if ((animation->flags & 0x10) != 0 &&
+                animation->ltime <=
+                    AnimParams[index].sound_values[sound_index] &&
+                AnimParams[index].sound_values[sound_index] <
+                    EdAnimFabs(AnimParams[index].previous_time)) {
+              play = AnimParams[index].sound_ids[sound_index];
+            }
+          }
+          if (play != -1) {
+            NUMTX matrix;
+            NUVEC position;
+            NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
+            NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
+            // Uses the completed particle-loop index.
+            position = AnimParams[index].sound_positions[particle_index];
+            NuVecMtxTransform(&position, &position, &matrix);
+          }
+        } else if (AnimParams[index].sound_names[sound_index][0] != 0) {
+          AnimParams[index].sound_ids[sound_index] = -1;
+          edanimSoundDestroy(index, sound_index);
+          --sound_index;
+        }
+      }
+    }
+    if (animation != NULL) {
+      if ((animation->flags & 0x10) != 0) {
+        AnimParams[index].previous_time = -animation->ltime;
+      } else {
+        AnimParams[index].previous_time = animation->ltime;
+      }
+    }
+  }
+  g_unk00a29588 += (i32)elapsed;
+}
 
 // from saga-pc gameapi/gameliball.cpp
 // STUB: LEGOBATMAN 0x00580130
@@ -2174,7 +2231,7 @@ bad_version:
   return -1;
 }
 
-i32 LookupDebrisEffectPageIgnore(char *name, i32 page, i32 ignore);
+i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore);
 struct DebKeyView {
   char pad0[0x2d0];
   i32 switch_type;
@@ -2292,7 +2349,7 @@ void edppStartSingleEffect(i32 index) {
 
 void DebFreeInstantly(i32 *);
 
-i32 LookupDebrisEffectPageIgnore(char *name, i32 page, i32 ignore);
+i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore);
 void DebFree(i32 *);
 extern i32 g_unk00a29564;
 
@@ -2609,395 +2666,592 @@ void TerrainPlatformOldUpdate(void) {
   }
 }
 
-// parked 0x00581ec0 PlatformChecks (needs terrain.c types: TerrainQuery_s,
-// CurTrackInfo, TERRAIN_GROUP) does not compile yet: C2146: syntax error :
-// missing ';' before identifier 'scan_words'
-#if 0
-// from saga gameapi/gameliball.cpp
-i32 PlatformChecks(i32 count, NUVEC *movement) {
-        TerrainQuery_s *old_query = TerI;
-        if (old_query->scan_list == NULL || *static_cast<i16 *>(old_query->scan_list) == 0 || CurTrackInfo == NULL ||
-            CurTrackInfo->platform_contact_state == 0 || TerConTol == 0.0f) {
-            return count;
-        }
-        TerrainQuery_s *query = static_cast<TerrainQuery_s *>(NuScratchAlloc32(sizeof(TerrainQuery_s)));
-        i16 *input = static_cast<i16 *>(old_query->scan_list);
-        TerI = query;
-        i16 *output = reinterpret_cast<i16 *>(TerI->scan_list_storage);
-        while (*input > 0) {
-            output[0] = input[0];
-            i32 remaining = input[0];
-            output[1] = input[1];
-            output += 2;
-            input += 2;
-            for (; remaining > 0; --remaining) {
-                *output++ = *input++;
-                *output++ = *input++;
-            }
-        }
-        output[0] = 0;
-        output[1] = 0;
-        TerI->collision_radius = old_query->collision_radius;
-        TerI->object_scale = old_query->object_scale;
-        TerI->inverse_object_scale_sq = old_query->inverse_object_scale_sq;
-        TerI->inverse_collision_radius = old_query->inverse_collision_radius;
-        TerI->separation_epsilon = old_query->separation_epsilon;
-        TerI->inverse_object_scale = old_query->inverse_object_scale;
-        TerI->compare_epsilon = old_query->compare_epsilon;
-        TerI->collision_radius_sq = old_query->collision_radius_sq;
-        TerI->object_scale_sq = old_query->object_scale_sq;
-        TerI->platform_position = old_query->position;
-        if (CurTrackInfo != NULL && (CurTrackInfo->flags & TERRAIN_TRACK_FLAG_CONNECTED)) {
-            TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[CurTrackInfo->platform_index];
-            if (platform->flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
-                NuMtxInvRSS(&tertempmat, reinterpret_cast<NUMTX *>(platform));
-                tertempvec4.x = old_query->position.x - CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix.m30;
-                tertempvec4.y = (old_query->position.y - TerI->collision_radius) * TerI->object_scale -
-                                CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix.m31;
-                tertempvec4.z = old_query->position.z - CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix.m32;
-                tertempvec4.w = 1.0f;
-                NuVec4MtxTransformVU0(&tertempvec4, &tertempvec4, &tertempmat);
-                NuVec4MtxTransformVU0(&tertempvec4, &tertempvec4, CurrentTerrain->platforms[CurTrackInfo->platform_index].scene_object);
-                TerI->platform_position.x = tertempvec4.x;
-                TerI->platform_position.y = TerI->inverse_object_scale * tertempvec4.y + TerI->collision_radius;
-                TerI->platform_position.z = tertempvec4.z;
-            } else {
-                TerI->platform_position.x += CurrentTerrain->platforms[CurTrackInfo->platform_index].scene_object->m30 -
-                                             CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix.m30;
-                TerI->platform_position.y += (CurrentTerrain->platforms[CurTrackInfo->platform_index].scene_object->m31 -
-                                              CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix.m31) *
-                                             old_query->inverse_object_scale;
-                TerI->platform_position.z += CurrentTerrain->platforms[CurTrackInfo->platform_index].scene_object->m32 -
-                                             CurrentTerrain->platforms[CurTrackInfo->platform_index].previous_matrix.m32;
-            }
-        }
-        TerI->platform_normal = TerI->platform_position;
-        TerI->movement.x = 0.0f;
-        TerI->movement.z = 0.0f;
-        TerI->position = TerI->platform_position;
-        const f32 tolerance = TerConTol;
-        TerI->position.y += tolerance;
-        TerI->movement.y = tolerance * -2.0;
-        DerotateMovementVector();
-        f32 saved_epsilon = TerI->separation_epsilon;
-        TerI->separation_epsilon = 0.0f;
-        HitTerrain();
-        StorePlatImpact();
-        TerI->separation_epsilon = saved_epsilon;
-        TerrainImpactNorm();
-        u8 flags[2];
-        TerrainImpactPlatform(flags);
-        if (TerI->hit_type != 0) {
-            ShadNorm = TerI->impact_normal;
-        }
-        TerI->platform_position.y = TerI->position.y - TerI->collision_radius;
-        TerI = old_query;
-        if (query->hit_type == 0 ||
-            DebrisFabs(query->platform_normal.y - query->platform_position.y - old_query->collision_radius) > TerConTol * 0.5 ||
-            query->movement_normal.y < 0.707f) {
-            NuScratchRelease();
-            return count;
-        }
-        {
-            TERRAIN_GROUP *group = &CurrentTerrain->groups[query->terrain_group_index];
-            i32 platform_index = group->scene_index;
-            if (movement->y > TerConTol * 0.5) {
-                TERRAIN_PLATFORM *platform = &CurrentTerrain->platforms[platform_index];
-                if (movement->y > TerConTol * 0.5 + platform->scene_object->m31 - platform->previous_matrix.m31) {
-                    NuScratchRelease();
-                    TerI = old_query;
-                    return count;
-                }
-            }
-            if (query->movement_normal.y >= 0.707f && query->terrain_group_index >= 0 && group->chunk_type == 1) {
-                CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
-            }
-            old_query->platform_position.x = query->platform_position.x;
-            if (CurrentTerrain->platforms[CurTrackInfo->platform_index].flags & TERRAIN_PLATFORM_FLAG_ROTATING) {
-                old_query->platform_position.y = old_query->collision_radius + query->platform_position.y;
-            } else {
-                old_query->platform_position.y = old_query->collision_radius + query->platform_position.y + (f64)0.0025f;
-            }
-            const f32 platform_z = query->platform_position.z;
-            old_query->platform_position.z = platform_z;
-            NUVEC direction;
-            direction.x = old_query->platform_position.x - old_query->position.x;
-            direction.y = old_query->platform_position.y - old_query->position.y;
-            direction.z = platform_z - old_query->position.z;
-            f32 distance = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
-            direction.x = TerrainDivideNonzeroPC(direction.x, distance);
-            direction.y = TerrainDivideNonzeroPC(direction.y, distance);
-            direction.z = TerrainDivideNonzeroPC(direction.z, distance);
-            NUVEC previous_position = TerI->position;
-            i32 clear = TerrainPlatformMoveCheck(&TerI->platform_position, &TerI->platform_normal, platform_index, 1, 0);
-            if (TerI->hit_type != 0 && TerI->terrain_group_index >= 0) {
-                TERRAIN_GROUP *hit_group = &CurrentTerrain->groups[TerI->terrain_group_index];
-                if (hit_group->chunk_type == 1) {
-                    CurTrackInfo->platform_index = hit_group->scene_index;
-                }
-                if (TerI->platform_normal.y * direction.y + TerI->platform_normal.x * direction.x + TerI->platform_normal.z * direction.z <
-                    TerrainOpposingContactThreshold) {
-                    clear = 1;
-                }
-            }
-            --count;
-            if (clear == 0) {
-                if (count > 0) {
-                    const f32 travelled = (TerI->position.x - previous_position.x) * direction.x +
-                                          (TerI->position.y - previous_position.y) * direction.y +
-                                          (TerI->position.z - previous_position.z) * direction.z;
-                    if (distance > travelled && FullDeflectTest(&TerI->platform_normal, &direction, &TerI->platform_position)) {
-                        const f32 dot = TerI->platform_position.y * direction.y + TerI->platform_position.x * direction.x +
-                                        TerI->platform_position.z * direction.z;
-                        if (dot > 0.0f) {
-                            const f32 fraction = (distance - travelled) / dot;
-                            if (fraction < (f64)0.8f) {
-                                TerI->platform_position.x = TerI->platform_position.x * fraction + TerI->position.x;
-                                TerI->platform_position.y = TerI->platform_position.y * fraction + TerI->position.y;
-                                TerI->platform_position.z = TerI->platform_position.z * fraction + TerI->position.z;
-                            }
-                        }
-                    }
-                }
-            } else {
-                TerrPoly = query->surface;
-                TerI->position = TerI->platform_position;
-                if (movement->y < 0.0f) {
-                    FullDeflect(&ShadNorm, &TerI->movement, &TerI->movement);
-                    FullDeflect(&ShadNorm, movement, movement);
-                } else {
-                    TerI->movement.y *= (f64)0.75f;
-                }
-                TerI->hit_flags[1] = 1;
-                PlatformConnect(reinterpret_cast<char *>(old_query->hit_flags), &old_query->movement, movement,
-                                CurrentTerrain->groups[query->terrain_group_index].scene_index);
-            }
-            NuScratchRelease();
-            TerI = old_query;
-            return count;
-        }
-    }
-#endif
+// Local views of terrain.c's types for NewTerrainScaleYMask.
+struct SyShape {
+  char pad0[0x48];
+  NUVEC normals[2]; // 0x48
+  u8 material[2];   // 0x60
+  u8 flags;         // 0x62
+  u8 normal_flags;  // 0x63
+};
+struct SyQuery {
+  u32 flags;                      // 0x00
+  NUVEC start_position;           // 0x04
+  NUVEC start_movement;           // 0x10
+  NUVEC position;                 // 0x1c
+  NUVEC movement;                 // 0x28
+  u8 scan_result;                 // 0x34
+  u8 shape_adjusted;              // 0x35
+  i16 object_index;               // 0x36
+  f32 radius;                     // 0x38
+  f32 horizontal_movement_length; // 0x3c
+  u8 *hit_flags;                  // 0x40
+  char pad44[0x50 - 0x44];
+  f32 collision_radius;         // 0x50
+  f32 collision_radius_sq;      // 0x54
+  f32 inverse_collision_radius; // 0x58
+  f32 object_scale;             // 0x5c
+  f32 object_scale_sq;          // 0x60
+  f32 inverse_object_scale;     // 0x64
+  f32 inverse_object_scale_sq;  // 0x68
+  i16 terrain_group_index;      // 0x6c
+  char pad6e[0x88 - 0x6e];
+  u8 hit_type; // 0x88
+  char pad89[0x8c - 0x89];
+  void *scan_list;  // 0x8c
+  SyShape *surface; // 0x90
+  char pad94[0xa0 - 0x94];
+  f32 separation_epsilon;  // 0xa0
+  f32 compare_epsilon;     // 0xa4
+  NUVEC movement_normal;   // 0xa8
+  NUVEC impact_normal;     // 0xb4
+  NUVEC platform_position; // 0xc0
+  NUVEC platform_normal;   // 0xcc
+  char padd8[0x148 - 0xd8];
+  i16 scan_list_storage[(0x948 - 0x148) / 2]; // 0x148
+};
+struct SyGroup {
+  char pad0[0x2c];
+  i32 chunk_type;  // 0x2c
+  i16 scene_index; // 0x30
+  i16 field_0x32;
+  f32 radius; // 0x34
+};
+struct SyPlatform {
+  NUMTX previous_matrix; // 0x00
+  NUMTX *scene_object;   // 0x40
+  char pad44[0x4c - 0x44];
+  u32 rotating : 1; // 0x4c
+  u32 hit : 1;
+  char pad50[0x6c - 0x50];
+};
+struct SyTrackSlot {
+  void *id;
+  i16 platform_index; // 0x04
+  u8 flags;           // 0x06
+  u8 pad7;
+  i16 platform_contact_state; // 0x08
+  char pada[0x18 - 0xa];
+};
+struct SyTerrain {
+  SyGroup *groups; // 0x00
+  char pad4[0x68 - 4];
+  SyPlatform *platforms; // 0x68
+  char pad6c[0x198 - 0x6c];
+  SyTrackSlot track_slots[64]; // 0x198
+};
+struct SyLastImpact {
+  NUVEC position;
+  f32 hit_type;
+};
+#define SY_TERRAIN ((SyTerrain *)CurrentTerrain)
 
-// parked 0x005829c0 NewTerrainScaleYMask (needs terrain.c types and ~12
-// callees) does not compile yet: C2146: syntax error : missing ';' before
-// identifier 'scan_words'
-#if 0
-// from saga gameapi/gameliball.cpp
-extern "C" void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags, i32 object_index, f32 radius, f32 collision_radius,
-                                     f32 object_scale, i32 embedded_retry, i32 scan_flags, i32 terrain_mask) {
-    TerrPolyInfo.material[0] = 0;
-    TerrPolyInfo.material[1] = 0;
-    TerrPolyInfo.flags = 0;
-    TerrPolyInfo.normal_flags = 0;
-    TerrImpact = 0;
-    plathitid = -1;
-    TerrPolyObj = -1;
-    TerrPoly = 0;
-    TerrWallInfo = 0;
-    PlatCrush = 0;
-    terrhitflags = 0;
-    castnum = -1;
+// The statics below are terrain.c's; static here too because the original
+// keeps TerI in a register across the float stores, which an extern blocks.
+// GLOBAL: LEGOBATMAN 0x009e9564
+static SyQuery *TerI;
+// GLOBAL: LEGOBATMAN 0x00a0f7e8
+static SyShape TerrPolyInfo;
+// GLOBAL: LEGOBATMAN 0x009e9530
+static i16 TerrImpact;
+// GLOBAL: LEGOBATMAN 0x009f7800
+static i32 plathitid;
+// GLOBAL: LEGOBATMAN 0x009f7a54
+static i32 TerrPolyObj;
+// GLOBAL: LEGOBATMAN 0x00a0f9c8
+static SyShape *TerrPoly;
+// GLOBAL: LEGOBATMAN 0x009e894f
+static u8 TerrWallInfo;
+// GLOBAL: LEGOBATMAN 0x009e9538
+static i32 PlatCrush;
+// GLOBAL: LEGOBATMAN 0x009e89c4
+extern i32 terrhitflags;
+// GLOBAL: LEGOBATMAN 0x00a28b08
+static i16 castnum;
+// GLOBAL: LEGOBATMAN 0x00a29578
+static void *TerImpactData;
+// GLOBAL: LEGOBATMAN 0x00a0f7d0
+static SyLastImpact TerrLastImpact;
+// GLOBAL: LEGOBATMAN 0x00a0f8c8
+static SyTrackSlot *CurTrackInfo;
+// GLOBAL: LEGOBATMAN 0x00a0fa48
+static SyShape **TerrOverRideScan;
+// GLOBAL: LEGOBATMAN 0x009e8980
+static i32 platinrange;
+// GLOBAL: LEGOBATMAN 0x009f7a44
+extern "C" NUVEC ShadNorm;
+// GLOBAL: LEGOBATMAN 0x00a0f8c0
+static i32 TerrShapeAdjCnt;
+// GLOBAL: LEGOBATMAN 0x00a0f874
+static f32 wallover;
+// GLOBAL: LEGOBATMAN 0x009e81b8
+extern NUVEC TerrImpactPos;
+// GLOBAL: LEGOBATMAN 0x00a0fa10
+extern NUVEC TerrImpactNormal;
 
-    if (CurrentTerrain == NULL) {
-        TerImpactData = 0;
-        return;
-    }
+extern "C" void *NuScratchAlloc32(i32 size);
+extern "C" void NuScratchRelease(void);
+void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags);
+i32 PlatformChecks(i32 count, NUVEC *movement);
+void DerotateMovementVector(void);
+i32 HitTerrain(void);
+void TerrainImpactNorm(void);
+void StorePlatImpact(void);
+void NewTerrStoreAnyInfo(void);
+i32 TerrainPlatformEmbedded(NUVEC *movement);
+i32 TerrShapeSideStep(NUVEC *position, NUVEC *movement, u8 *hit_flags);
+void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags);
 
-    TerrLastImpact.hit_type = 0.0f;
-    CurTrackInfo = ScanTerrId(hit_flags);
-    TerrOverRideScan = 0;
-
-    TerI = static_cast<TerrainQuery_s *>(NuScratchAlloc32(sizeof(TerrainQuery_s)));
-    TerI->object_scale = object_scale;
-    TerI->object_scale_sq = object_scale * object_scale;
-    f32 inverse = TerrainDivideNonzeroPC(1.0f, object_scale);
-    TerI->inverse_object_scale = inverse;
-    TerI->inverse_object_scale_sq = inverse * inverse;
-    TerI->collision_radius = collision_radius;
-    inverse = TerrainDivideNonzeroPC(1.0f, collision_radius);
-    TerI->inverse_collision_radius = inverse;
-    TerI->collision_radius_sq = collision_radius * collision_radius;
-    castnum = -1;
-
-    TERRAIN_FLOAT_BITS value;
-    value.value = position->x;
-    TerI->position.x = value.value;
-    TerI->start_position.x = value.value;
-    value.value = collision_radius * object_scale + position->y;
-    TerI->position.y = value.value;
-    TerI->start_position.y = value.value;
-    value.value = position->z;
-    TerI->position.z = value.value;
-    TerI->start_position.z = value.value;
-    value.value = movement->x;
-    TerI->movement.x = value.value;
-    TerI->start_movement.x = value.value;
-    value.value = movement->y;
-    TerI->movement.y = value.value;
-    TerI->start_movement.y = value.value;
-    value.value = movement->z;
-    TerI->movement.z = value.value;
-    TerI->start_movement.z = value.value;
-    TerI->flags &= ~1u;
-    TerI->radius = radius;
-    TerI->separation_epsilon = 0.005f;
-    TerI->object_index = static_cast<i16>(object_index);
-    TerI->hit_flags = hit_flags;
-    TerI->compare_epsilon = 0.000005f;
-    TerI->scan_result = 0;
-    ScanTerrain(1, terrain_mask, scan_flags != 0 ? 0x40 : 0);
-
-    if (hit_flags[1] != 0) {
-        f32 absolute_x;
-        NU_FABS_STORE(absolute_x, movement->x);
-        if (absolute_x < radius) {
-            f32 absolute_y;
-            NU_FABS_STORE(absolute_y, movement->y);
-            if (absolute_y < radius) {
-                f32 absolute_z;
-                NU_FABS_STORE(absolute_z, movement->z);
-                if (absolute_z < radius && platinrange == 0) {
-                    NuScratchRelease();
-                    terrhitflags |= 2;
-                    ShadNorm.x = 0.0f;
-                    ShadNorm.y = 1.0f;
-                    ShadNorm.z = 0.0f;
-                    TerrShapeAdjCnt = 0;
-                    TerImpactData = 0;
-                    return;
-                }
-            }
-        }
-    }
-
-    TerI->position.y = TerI->inverse_object_scale * TerI->position.y;
-    TerI->movement.y = TerI->inverse_object_scale * TerI->movement.y;
-    hit_flags[0] = 0;
-    hit_flags[1] = 0;
-
-    i32 resolved;
-    i32 scan_count = PlatformChecks(6, movement);
-    do {
-        DerotateMovementVector();
-        HitTerrain();
-        TerrainImpactNorm();
-        StorePlatImpact();
-
-        resolved = 0;
-        if (TerI->hit_type > TERRAIN_HIT_TYPE_SECOND_NORMAL && TerI->terrain_group_index != -1 &&
-            CurrentTerrain->groups[TerI->terrain_group_index].chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-            --scan_count;
-            NewTerrStoreAnyInfo();
-            NUVEC before = TerI->position;
-            i32 embedded = TerrainPlatformEmbedded(movement);
-            if (embedded == 0 && (before.x != TerI->position.x || before.y != TerI->position.y || before.z != TerI->position.z)) {
-                resolved = 1;
-            }
-        }
-
-        if (resolved == 0) {
-            --scan_count;
-            if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE && TerI->terrain_group_index >= 0) {
-                ShadNorm = TerI->impact_normal;
-
-                TERRAIN_POLYGON_INFO *surface = TerI->surface;
-                f32 wall_limit;
-                if (surface != NULL) {
-                    wall_limit = surface->normals[0].y * TerI->movement_normal.y + surface->normals[0].x * TerI->movement_normal.x +
-                                 surface->normals[0].z * TerI->movement_normal.z;
-                } else {
-                    wall_limit = 0.707f;
-                }
-
-                TERRAIN_GROUP *group = &CurrentTerrain->groups[TerI->terrain_group_index];
-                if (group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-                    wall_limit =
-                        (TerI->hit_type & TERRAIN_HIT_TYPE_CLASS_MASK) > TERRAIN_HIT_TYPE_FACE && (f64)0.95f > wall_limit ? 0.98f : 0.707f;
-                } else {
-                    wall_limit = TerI->shape_adjusted != 0 ? 1.1f : -1.1f;
-                }
-
-                if (wallover != 0.0f) {
-                    wall_limit = wallover;
-                }
-                if ((TerI->hit_type & TERRAIN_HIT_TYPE_CLASS_MASK) != TERRAIN_HIT_TYPE_FACE) {
-                    wall_limit = 0.707f;
-                }
-                if (surface != NULL && TerI->terrain_group_index >= 0 &&
-                    (surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) == TERRAIN_SURFACE_CLASS_WALL_OVERRIDE) {
-                    TerI->position.x += TerI->movement_normal.x * (f64)0.001f;
-                    TerI->position.z += TerI->movement_normal.z * (f64)0.001f;
-                    wall_limit = 1.1f;
-                }
-
-                if (TerI->impact_normal.y >= wall_limit && group->chunk_type == TERRAIN_CHUNK_GROUP_SECONDARY) {
-                    CurrentTerrain->platforms[group->scene_index].flags |= TERRAIN_PLATFORM_FLAG_COLLIDED;
-                }
-            }
-
-            if (TerrShapeAdjCnt != 0) {
-                if (TerrShapeSideStep(position, movement, hit_flags) != 0) {
-                    TerrainImpact(position, movement, hit_flags);
-                }
-            } else {
-                TerrainImpact(position, movement, hit_flags);
-            }
-
-            TerrLastImpact.position.x = TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
-            TerrLastImpact.position.y = (TerI->position.y - TerI->movement_normal.y * TerI->collision_radius) * TerI->object_scale;
-            TerrLastImpact.position.z = TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
-            TerrLastImpact.hit_type = static_cast<f32>(static_cast<i32>(TerI->hit_type));
-        }
-
-        if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE) {
-            TerrImpact = TerI->surface == NULL ? 2 : 1;
-            TerrImpactPos.x = TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
-            TerrImpactPos.y = (TerI->position.y - TerI->movement_normal.y * TerI->collision_radius) * TerI->object_scale;
-            TerrImpactPos.z = TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
-            TerrImpactNormal = TerI->impact_normal;
-        }
-    } while (TerI->hit_type != TERRAIN_HIT_TYPE_NONE && scan_count > 0 &&
-             TerI->movement_normal.y * TerI->movement_normal.y + TerI->movement_normal.x * TerI->movement_normal.x +
-                     TerI->movement_normal.z * TerI->movement_normal.z <=
-                 1.5);
-
-    if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE) {
-        position->x = TerI->position.x;
-        position->y = TerI->position.y * TerI->object_scale - TerI->collision_radius * TerI->object_scale;
-        position->z = TerI->position.z;
-    } else if (scan_count > 3 && hit_flags[0] == 0 && hit_flags[1] == 0 && embedded_retry != 0) {
-        TerI->position.x = position->x;
-        TerI->position.y = TerI->inverse_object_scale * position->y + TerI->collision_radius + (f64)0.003f;
-        TerI->position.z = position->z;
-        TerI->movement.x = 0.0f;
-        TerI->movement.y = -0.007f;
-        TerI->movement.z = 0.0f;
-        DerotateMovementVector();
-        HitTerrain();
-        if (TerI->hit_type != TERRAIN_HIT_TYPE_NONE &&
-            (TerI->terrain_group_index < 0 ||
-             (TerI->surface->normal_flags & TERRAIN_SURFACE_CLASS_MASK) != TERRAIN_SURFACE_CLASS_WALL_OVERRIDE)) {
-            TerrainImpactNorm();
-            ShadNorm = TerI->impact_normal;
-            TerI->start_movement.x = movement->x;
-            TerI->start_movement.y = movement->y;
-            TerI->start_movement.z = movement->z;
-            TerrainImpact(position, movement, hit_flags);
-            position->x = TerI->position.x;
-            position->y = TerI->position.y * TerI->object_scale - TerI->collision_radius * TerI->object_scale;
-            position->z = TerI->position.z;
-            movement->x = TerI->start_movement.x;
-            movement->y = TerI->start_movement.y;
-            movement->z = TerI->start_movement.z;
-        }
-    }
-
-    NuScratchRelease();
-    TerrShapeAdjCnt = 0;
-    TerImpactData = 0;
+static inline SyTrackSlot *SyScanTerrId(void *id) {
+  i32 i;
+  if (CurrentTerrain == NULL)
+    return NULL;
+  for (i = 0; i < 64; i++) {
+    if (SY_TERRAIN->track_slots[i].id == id)
+      return &SY_TERRAIN->track_slots[i];
+  }
+  return NULL;
 }
-#endif
+
+// GLOBAL: LEGOBATMAN 0x0095df74
+static f32 TerConTol = 0.1f;
+// GLOBAL: LEGOBATMAN 0x009f7a58
+extern NUMTX tertempmat;
+// GLOBAL: LEGOBATMAN 0x009e956c
+extern nuvec4_s tertempvec4;
+
+void FullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
+i32 FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result);
+void PlatformConnect(char *track_id, NUVEC *position_delta,
+                     NUVEC *movement_delta, i32 platform_index);
+i32 TerrainImpactPlatform(unsigned char *hit_flags);
+i32 TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal, i32 platform_index,
+                             i32 resolve_impact, i32 keep_embedded_disabled);
+extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m);
+
+// STUB: LEGOBATMAN 0x00581ec0
+i32 PlatformChecks(i32 count, NUVEC *movement) {
+  if (TerI->scan_list == NULL || *(i16 *)TerI->scan_list == 0 ||
+      CurTrackInfo == NULL || CurTrackInfo->platform_contact_state == 0 ||
+      TerConTol == 0.0f) {
+    return count;
+  }
+  SyQuery *old_query = TerI;
+  SyQuery *query = (SyQuery *)NuScratchAlloc32(sizeof(SyQuery));
+  i16 *input = (i16 *)old_query->scan_list;
+  TerI = query;
+  i16 *output = TerI->scan_list_storage;
+  while (*input > 0) {
+    i32 remaining = output[0] = input[0];
+    output[1] = input[1];
+    output += 2;
+    input += 2;
+    for (; remaining > 0; --remaining) {
+      *output++ = *input++;
+      *output++ = *input++;
+    }
+  }
+  output[0] = 0;
+  output[1] = 0;
+  TerI->collision_radius = old_query->collision_radius;
+  TerI->object_scale = old_query->object_scale;
+  TerI->inverse_object_scale_sq = old_query->inverse_object_scale_sq;
+  TerI->inverse_collision_radius = old_query->inverse_collision_radius;
+  TerI->separation_epsilon = old_query->separation_epsilon;
+  TerI->inverse_object_scale = old_query->inverse_object_scale;
+  TerI->compare_epsilon = old_query->compare_epsilon;
+  TerI->collision_radius_sq = old_query->collision_radius_sq;
+  TerI->object_scale_sq = old_query->object_scale_sq;
+  TerI->platform_position = old_query->position;
+  if (CurTrackInfo != NULL && (CurTrackInfo->flags & 1)) {
+    if (SY_TERRAIN->platforms[CurTrackInfo->platform_index].rotating) {
+      NuMtxInvRSS(
+          &tertempmat,
+          (NUMTX *)&SY_TERRAIN->platforms[CurTrackInfo->platform_index]);
+      tertempvec4.x = old_query->position.x -
+                      SY_TERRAIN->platforms[CurTrackInfo->platform_index]
+                          .previous_matrix.m30;
+      tertempvec4.y = (old_query->position.y - TerI->collision_radius) *
+                          TerI->object_scale -
+                      SY_TERRAIN->platforms[CurTrackInfo->platform_index]
+                          .previous_matrix.m31;
+      tertempvec4.z = old_query->position.z -
+                      SY_TERRAIN->platforms[CurTrackInfo->platform_index]
+                          .previous_matrix.m32;
+      tertempvec4.w = 1.0f;
+      NuVec4MtxTransformVU0(&tertempvec4, &tertempvec4, &tertempmat);
+      NuVec4MtxTransformVU0(
+          &tertempvec4, &tertempvec4,
+          SY_TERRAIN->platforms[CurTrackInfo->platform_index].scene_object);
+      TerI->platform_position.x = tertempvec4.x;
+      TerI->platform_position.y =
+          TerI->inverse_object_scale * tertempvec4.y + TerI->collision_radius;
+      TerI->platform_position.z = tertempvec4.z;
+    } else {
+      TerI->platform_position.x +=
+          SY_TERRAIN->platforms[CurTrackInfo->platform_index]
+              .scene_object->m30 -
+          SY_TERRAIN->platforms[CurTrackInfo->platform_index]
+              .previous_matrix.m30;
+      TerI->platform_position.y +=
+          (SY_TERRAIN->platforms[CurTrackInfo->platform_index]
+               .scene_object->m31 -
+           SY_TERRAIN->platforms[CurTrackInfo->platform_index]
+               .previous_matrix.m31) *
+          old_query->inverse_object_scale;
+      TerI->platform_position.z +=
+          SY_TERRAIN->platforms[CurTrackInfo->platform_index]
+              .scene_object->m32 -
+          SY_TERRAIN->platforms[CurTrackInfo->platform_index]
+              .previous_matrix.m32;
+    }
+  }
+  TerI->platform_normal = TerI->platform_position;
+  TerI->movement.x = 0.0f;
+  TerI->movement.z = 0.0f;
+  TerI->position = TerI->platform_position;
+  TerI->position.y += TerConTol;
+  TerI->movement.y = TerConTol * -2.0;
+  DerotateMovementVector();
+  f32 saved_epsilon = TerI->separation_epsilon;
+  TerI->separation_epsilon = 0.0f;
+  HitTerrain();
+  StorePlatImpact();
+  TerI->separation_epsilon = saved_epsilon;
+  TerrainImpactNorm();
+  u8 flags[2];
+  TerrainImpactPlatform(flags);
+  if (TerI->hit_type != 0) {
+    ShadNorm = TerI->impact_normal;
+  }
+  TerI->platform_position.y = TerI->position.y - TerI->collision_radius;
+  TerI = old_query;
+  if (query->hit_type == 0 ||
+      NuFabs(query->platform_normal.y - query->platform_position.y -
+             old_query->collision_radius) > TerConTol * 0.5 ||
+      query->movement_normal.y < 0.707f) {
+    NuScratchRelease();
+    return count;
+  }
+  SyGroup *group = &SY_TERRAIN->groups[query->terrain_group_index];
+  i32 platform_index = group->scene_index;
+  if (movement->y > TerConTol * 0.5 &&
+      movement->y >
+          TerConTol * 0.5 +
+              SY_TERRAIN->platforms[platform_index].scene_object->m31 -
+              SY_TERRAIN->platforms[platform_index].previous_matrix.m31) {
+    NuScratchRelease();
+    return count;
+  }
+  if (query->movement_normal.y >= 0.707f && query->terrain_group_index >= 0 &&
+      group->chunk_type == 1) {
+    SY_TERRAIN->platforms[group->scene_index].hit = 1;
+  }
+  old_query->platform_position.x = query->platform_position.x;
+  if (SY_TERRAIN->platforms[CurTrackInfo->platform_index].rotating) {
+    old_query->platform_position.y =
+        old_query->collision_radius + query->platform_position.y;
+  } else {
+    old_query->platform_position.y =
+        old_query->collision_radius + query->platform_position.y + (f64)0.0025f;
+  }
+  const f32 platform_z = query->platform_position.z;
+  old_query->platform_position.z = platform_z;
+  NUVEC direction;
+  direction.x = old_query->platform_position.x - old_query->position.x;
+  direction.y = old_query->platform_position.y - old_query->position.y;
+  direction.z = platform_z - old_query->position.z;
+  f32 distance = NuFsqrt(direction.x * direction.x + direction.y * direction.y +
+                         direction.z * direction.z);
+  direction.x = NuFdiv(direction.x, distance);
+  direction.y = NuFdiv(direction.y, distance);
+  direction.z = NuFdiv(direction.z, distance);
+  NUVEC previous_position;
+  previous_position.x = TerI->position.x;
+  previous_position.y = TerI->position.y;
+  previous_position.z = TerI->position.z;
+  i32 clear = TerrainPlatformMoveCheck(
+      &TerI->platform_position, &TerI->platform_normal, platform_index, 1, 0);
+  if (TerI->hit_type != 0 && TerI->terrain_group_index >= 0) {
+    SyGroup *hit_group = &SY_TERRAIN->groups[TerI->terrain_group_index];
+    if (hit_group->chunk_type == 1) {
+      CurTrackInfo->platform_index = hit_group->scene_index;
+    }
+    if (TerI->platform_normal.y * direction.y +
+            TerI->platform_normal.x * direction.x +
+            TerI->platform_normal.z * direction.z <
+        -(f64)0.7f) {
+      clear = 1;
+    }
+  }
+  --count;
+  if (clear == 0) {
+    if (count > 0) {
+      const f32 travelled =
+          (TerI->position.x - previous_position.x) * direction.x +
+          (TerI->position.y - previous_position.y) * direction.y +
+          (TerI->position.z - previous_position.z) * direction.z;
+      if (distance > travelled &&
+          FullDeflectTest(&TerI->platform_normal, &direction,
+                          &TerI->platform_position)) {
+        const f32 dot = TerI->platform_position.y * direction.y +
+                        TerI->platform_position.x * direction.x +
+                        TerI->platform_position.z * direction.z;
+        if (dot > 0.0f) {
+          const f32 fraction = (distance - travelled) / dot;
+          if (fraction < (f64)0.8f) {
+            TerI->platform_position.x =
+                TerI->platform_position.x * fraction + TerI->position.x;
+            TerI->platform_position.y =
+                TerI->platform_position.y * fraction + TerI->position.y;
+            TerI->platform_position.z =
+                TerI->platform_position.z * fraction + TerI->position.z;
+          }
+        }
+      }
+    }
+  } else {
+    TerrPoly = query->surface;
+    TerI->position = TerI->platform_position;
+    if (movement->y < 0.0f) {
+      FullDeflect(&ShadNorm, &TerI->movement, &TerI->movement);
+      FullDeflect(&ShadNorm, movement, movement);
+    } else {
+      TerI->movement.y *= (f64)0.75f;
+    }
+    TerI->hit_flags[1] = 1;
+    PlatformConnect((char *)old_query->hit_flags, &old_query->movement,
+                    movement,
+                    SY_TERRAIN->groups[query->terrain_group_index].scene_index);
+  }
+  NuScratchRelease();
+  TerI = old_query;
+  return count;
+}
+
+// STUB: LEGOBATMAN 0x005829c0
+void NewTerrainScaleYMask(NUVEC *position, NUVEC *movement, u8 *hit_flags,
+                          i32 object_index, f32 radius, f32 collision_radius,
+                          f32 object_scale, i32 embedded_retry, i32 scan_flags,
+                          i32 terrain_mask) {
+  TerrPolyInfo.material[0] = 0;
+  TerrPolyInfo.material[1] = 0;
+  TerrPolyInfo.flags = 0;
+  TerrPolyInfo.normal_flags = 0;
+  TerrImpact = 0;
+  plathitid = -1;
+  TerrPolyObj = -1;
+  TerrPoly = 0;
+  TerrWallInfo = 0;
+  PlatCrush = 0;
+  terrhitflags = 0;
+  castnum = -1;
+
+  if (CurrentTerrain == NULL) {
+    TerImpactData = 0;
+    return;
+  }
+
+  TerrLastImpact.hit_type = 0.0f;
+  CurTrackInfo = SyScanTerrId(hit_flags);
+  TerrOverRideScan = 0;
+
+  TerI = (SyQuery *)NuScratchAlloc32(sizeof(SyQuery));
+  TerI->object_scale = object_scale;
+  TerI->object_scale_sq = object_scale * object_scale;
+  f32 value = NuFdiv(1.0f, object_scale);
+  TerI->inverse_object_scale = value;
+  TerI->inverse_object_scale_sq = value * value;
+  TerI->collision_radius = collision_radius;
+  value = NuFdiv(1.0f, collision_radius);
+  TerI->inverse_collision_radius = value;
+  TerI->collision_radius_sq = collision_radius * collision_radius;
+  castnum = -1;
+
+  value = position->x;
+  TerI->position.x = value;
+  TerI->start_position.x = value;
+  value = collision_radius * object_scale + position->y;
+  TerI->position.y = value;
+  TerI->start_position.y = value;
+  value = position->z;
+  TerI->position.z = value;
+  TerI->start_position.z = value;
+  value = movement->x;
+  TerI->movement.x = value;
+  TerI->start_movement.x = value;
+  value = movement->y;
+  TerI->movement.y = value;
+  TerI->start_movement.y = value;
+  value = movement->z;
+  TerI->movement.z = value;
+  TerI->start_movement.z = value;
+  TerI->flags &= ~1u;
+  TerI->radius = radius;
+  TerI->separation_epsilon = 0.005f;
+  TerI->object_index = (i16)object_index;
+  TerI->hit_flags = hit_flags;
+  TerI->compare_epsilon = 0.000005f;
+  TerI->scan_result = 0;
+  ScanTerrain(1, terrain_mask, scan_flags != 0 ? 0x40 : 0);
+
+  if (hit_flags[1] != 0) {
+    if (NuFabs(movement->x) < radius && NuFabs(movement->y) < radius &&
+        NuFabs(movement->z) < radius && platinrange == 0) {
+      NuScratchRelease();
+      terrhitflags |= 2;
+      ShadNorm.x = 0.0f;
+      ShadNorm.y = 1.0f;
+      ShadNorm.z = 0.0f;
+      TerrShapeAdjCnt = 0;
+      TerImpactData = 0;
+      return;
+    }
+  }
+
+  TerI->position.y = TerI->inverse_object_scale * TerI->position.y;
+  TerI->movement.y = TerI->inverse_object_scale * TerI->movement.y;
+  hit_flags[0] = 0;
+  hit_flags[1] = 0;
+
+  i32 resolved;
+  i32 scan_count = PlatformChecks(6, movement);
+  do {
+    DerotateMovementVector();
+    HitTerrain();
+    TerrainImpactNorm();
+    StorePlatImpact();
+
+    resolved = 0;
+    if (TerI->hit_type > 16 && TerI->terrain_group_index != -1 &&
+        SY_TERRAIN->groups[TerI->terrain_group_index].chunk_type == 1) {
+      --scan_count;
+      NewTerrStoreAnyInfo();
+      NUVEC before = TerI->position;
+      i32 embedded = TerrainPlatformEmbedded(movement);
+      if (embedded == 0 &&
+          (before.x != TerI->position.x || before.y != TerI->position.y ||
+           before.z != TerI->position.z)) {
+        resolved = 1;
+      }
+    }
+
+    if (resolved == 0) {
+      --scan_count;
+      if (TerI->hit_type != 0 && TerI->terrain_group_index >= 0) {
+        ShadNorm = TerI->impact_normal;
+
+        SyShape *surface = TerI->surface;
+        f32 wall_limit;
+        if (surface != NULL) {
+          wall_limit = surface->normals[0].y * TerI->movement_normal.y +
+                       surface->normals[0].x * TerI->movement_normal.x +
+                       surface->normals[0].z * TerI->movement_normal.z;
+        } else {
+          wall_limit = 0.707f;
+        }
+
+        SyGroup *group = &SY_TERRAIN->groups[TerI->terrain_group_index];
+        if (group->chunk_type == 1) {
+          wall_limit = (TerI->hit_type & 15) > 1 && (f64)0.95f > wall_limit
+                           ? 0.98f
+                           : 0.707f;
+        } else {
+          wall_limit = TerI->shape_adjusted != 0 ? 1.1f : -1.1f;
+        }
+
+        if (wallover != 0.0f) {
+          wall_limit = wallover;
+        }
+        if ((TerI->hit_type & 15) != 1) {
+          wall_limit = 0.707f;
+        }
+        if (surface != NULL && TerI->terrain_group_index >= 0 &&
+            (surface->normal_flags & 0x7c) == 4) {
+          TerI->position.x += TerI->movement_normal.x * (f64)0.001f;
+          TerI->position.z += TerI->movement_normal.z * (f64)0.001f;
+          wall_limit = 1.1f;
+        }
+
+        if (TerI->impact_normal.y >= wall_limit && group->chunk_type == 1) {
+          SY_TERRAIN->platforms[group->scene_index].hit = 1;
+        }
+      }
+
+      if (TerrShapeAdjCnt != 0) {
+        if (TerrShapeSideStep(position, movement, hit_flags) != 0) {
+          TerrainImpact(position, movement, hit_flags);
+        }
+      } else {
+        TerrainImpact(position, movement, hit_flags);
+      }
+
+      TerrLastImpact.position.x =
+          TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
+      TerrLastImpact.position.y =
+          (TerI->position.y -
+           TerI->movement_normal.y * TerI->collision_radius) *
+          TerI->object_scale;
+      TerrLastImpact.position.z =
+          TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
+      TerrLastImpact.hit_type = (f32)(i32)TerI->hit_type;
+    }
+
+    if (TerI->hit_type != 0) {
+      TerrImpact = TerI->surface == NULL ? 2 : 1;
+      TerrImpactPos.x =
+          TerI->position.x - TerI->movement_normal.x * TerI->collision_radius;
+      TerrImpactPos.y = (TerI->position.y -
+                         TerI->movement_normal.y * TerI->collision_radius) *
+                        TerI->object_scale;
+      TerrImpactPos.z =
+          TerI->position.z - TerI->movement_normal.z * TerI->collision_radius;
+      TerrImpactNormal = TerI->impact_normal;
+    }
+  } while (TerI->hit_type != 0 && scan_count > 0 &&
+           TerI->movement_normal.y * TerI->movement_normal.y +
+                   TerI->movement_normal.x * TerI->movement_normal.x +
+                   TerI->movement_normal.z * TerI->movement_normal.z <=
+               1.5);
+
+  if (TerI->hit_type != 0) {
+    position->x = TerI->position.x;
+    position->y = TerI->position.y * TerI->object_scale -
+                  TerI->collision_radius * TerI->object_scale;
+    position->z = TerI->position.z;
+  } else if (scan_count > 3 && hit_flags[0] == 0 && hit_flags[1] == 0 &&
+             embedded_retry != 0) {
+    TerI->position.x = position->x;
+    TerI->position.y = TerI->inverse_object_scale * position->y +
+                       TerI->collision_radius + (f64)0.003f;
+    TerI->position.z = position->z;
+    TerI->movement.x = 0.0f;
+    TerI->movement.y = -0.007f;
+    TerI->movement.z = 0.0f;
+    DerotateMovementVector();
+    HitTerrain();
+    if (TerI->hit_type != 0 && (TerI->terrain_group_index < 0 ||
+                                (TerI->surface->normal_flags & 0x7c) != 4)) {
+      TerrainImpactNorm();
+      ShadNorm = TerI->impact_normal;
+      TerI->start_movement.x = movement->x;
+      TerI->start_movement.y = movement->y;
+      TerI->start_movement.z = movement->z;
+      TerrainImpact(position, movement, hit_flags);
+      position->x = TerI->position.x;
+      position->y = TerI->position.y * TerI->object_scale -
+                    TerI->collision_radius * TerI->object_scale;
+      position->z = TerI->position.z;
+      movement->x = TerI->start_movement.x;
+      movement->y = TerI->start_movement.y;
+      movement->z = TerI->start_movement.z;
+    }
+  }
+
+  NuScratchRelease();
+  TerrShapeAdjCnt = 0;
+  TerImpactData = 0;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp

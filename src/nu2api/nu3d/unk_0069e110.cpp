@@ -120,6 +120,18 @@ struct StdString {
   StdString &assign(const char *s, u32 n);
   StdString &FUN_006a0190(const StdString &s, u32 off, u32 n);
   void FUN_0069f110(u32 n, u32 keep);
+
+  // Inlined xstring helpers of FUN_0069f110.
+  char *Myptr() { return cap >= 16 ? u.ptr : u.buf; }
+  static void Assign(char &left, const char &right) { left = right; }
+  void Eos(u32 n) { Assign(Myptr()[size = n], char()); }
+  void Tidy(bool built, u32 newsize = 0) {
+    if (built && cap >= 16) {
+      operator delete(u.ptr);
+    }
+    cap = 15;
+    Eos(newsize);
+  }
 };
 
 void operator delete(void *p);
@@ -474,26 +486,17 @@ void StdString::FUN_0069f110(u32 n, u32 keep) {
     try {
       p = std::_Allocate<char>(newres + 1, 0);
     } catch (...) {
-      if (cap >= 16) {
-        operator delete(u.ptr);
-      }
-      cap = 15;
-      size = 0;
-      u.buf[0] = 0;
+      Tidy(true);
       throw;
     }
   }
   if (keep > 0) {
-    memcpy_s(p, newres + 1, cap >= 16 ? u.ptr : u.buf, keep);
+    memcpy_s(p, newres + 1, Myptr(), keep);
   }
-  if (cap >= 16) {
-    operator delete(u.ptr);
-  }
-  u.buf[0] = 0;
+  Tidy(true);
   u.ptr = p;
   cap = newres;
-  size = keep;
-  (cap >= 16 ? p : u.buf)[keep] = 0;
+  Eos(keep);
 }
 
 // FUNCTION: LEGOBATMAN 0x0069f2a0
@@ -711,6 +714,8 @@ struct ShaderLexicalSlice {
 
   ShaderLexicalSlice(const char *b, i32 n) : begin(b), length(n) {}
   bool Equals(const char *text);
+  bool StartsWith(const char *text);
+  i32 AsInteger(i32 skipped_prefix);
   char *HeapCopy();
   char *ArenaCopy(VirtualStackAllocator *arena);
 };
@@ -754,6 +759,10 @@ struct ShaderParserNode {
   int pad0;
   ShaderParserNode *next;
 };
+union ShaderParseValue {
+  i32 value;
+  u8 byte;
+};
 struct VirtualStackAllocator;
 class ShaderCompilerParser { // size 0x45c
 public:
@@ -776,7 +785,7 @@ public:
   void ClearIncludes();
   void FlushText();
   void BeginElse();
-  void AddFlagNode(u8 flag);
+  void AddFlagNode(ShaderParseValue flag);
   void AddValueNode(int value);
   void AddTextNode(const char *text);
   void AddCmdNode(int a, int b, const char *text);
@@ -816,7 +825,7 @@ struct ShaderParserTextNode {
 };
 
 // FUNCTION: LEGOBATMAN 0x0069ea40
-void ShaderCompilerParser::AddFlagNode(u8 flag) {
+void ShaderCompilerParser::AddFlagNode(ShaderParseValue flag) {
   FlushText();
   VirtualStackAllocator *a = arena;
   int p = (a->cursor + 3) & ~3;
@@ -826,7 +835,7 @@ void ShaderCompilerParser::AddFlagNode(u8 flag) {
     n = (ShaderParserTextNode *)p;
     n->type = 5;
     n->next = NULL;
-    n->flag = flag;
+    n->flag = flag.byte;
   } else {
     n = NULL;
   }
@@ -1048,6 +1057,322 @@ void ShaderCompilerParser::AddCmdNode(int a, int b, const char *text) {
     *tail = (ShaderParserNode *)n;
   }
   tail = &((ShaderParserNode *)n)->next;
+}
+
+namespace Tokenizer {
+struct Token;
+}
+struct GraphBuilder {
+  static i32 convertToSemantic(Tokenizer::Token const &token);
+};
+extern "C" u32 ShaderDeclarationFlags(u8 shared, u8 vertex, u8 pixel);
+
+// from saga-pc nu2api/shader_parser.cpp
+// STUB: LEGOBATMAN 0x0069f350
+void ShaderCompilerParser::ParseDeclaration(
+    ShaderCompilerBufferAllocator *input, i32 *cursor) {
+  char temporary[200];
+  VirtualStackAllocator memory(temporary, sizeof(temporary));
+  ShaderParseValue count;
+  count.value = -1;
+  i32 vertex = -1;
+  i32 pixel = -1;
+  i32 state = 0;
+  union {
+    u32 value;
+    struct {
+      u32 low : 5;
+      u32 uniform : 1;
+    } bits;
+  } flags;
+  flags.value = 1;
+  i32 type = 0;
+  i32 depth = 0;
+  char *name = NULL;
+  char *custom = NULL;
+  i32 semantic = 1;
+  u8 shared = 0;
+  ShaderLexicalSlice token(NULL, 0);
+  while (state != 26 &&
+         ((ShaderLexicalReader *)lexical_state)->Next(input, cursor, &token)) {
+    switch (state) {
+    case 0:
+      if (token.Equals("nu2_use")) {
+        state = 2;
+      } else if (token.Equals("nu2_declare")) {
+        state = 7;
+      } else if (token.Equals("nu2_anchorPoint")) {
+        state = 22;
+      } else if (token.Equals("nu2_showDefine")) {
+        state = 1;
+      } else {
+        token.Equals("nu2_debug");
+        state = 26;
+      }
+      break;
+    case 1:
+      if (token.Equals("true")) {
+        count.byte = 1;
+        AddFlagNode(count);
+      } else {
+        if (token.Equals("false")) {
+          count.byte = 0;
+        }
+        AddFlagNode(count);
+      }
+      state = 26;
+      break;
+    case 2:
+      if (token.Equals("(")) {
+        state = 3;
+      } else {
+        state = 26;
+      }
+      break;
+    case 3:
+      if (token.Equals("vs_local")) {
+        flags.value = 0x2002;
+      } else if (token.Equals("fs_local")) {
+        flags.value = 0x1004;
+      } else if (token.Equals("varying")) {
+        flags.value = 0x3008;
+      } else if (token.Equals("attribute")) {
+        flags.value = 0x2010;
+      } else if (token.Equals("uniform")) {
+        flags.value = 0x3020;
+      } else {
+        state = 26;
+        break;
+      }
+      state = 4;
+      break;
+    case 4:
+      token.Equals(",");
+      state = 5;
+      break;
+    case 5:
+      if (token.Equals("*")) {
+        ++depth;
+      } else {
+        name = token.ArenaCopy(&memory);
+        state = 6;
+      }
+      break;
+    case 6:
+      if (token.Equals(")")) {
+        AddCmdNode(flags.value, depth, name);
+      }
+      state = 26;
+      break;
+    case 7:
+      token.Equals("(");
+      state = 8;
+      break;
+    case 8:
+      if (token.Equals("vs_local")) {
+        flags.value = 0x2002;
+        state = 12;
+      } else if (token.Equals("fs_local")) {
+        flags.value = 0x1004;
+        state = 12;
+      } else if (token.Equals("varying")) {
+        flags.value = 0x3008;
+        state = 12;
+      } else if (token.Equals("attribute")) {
+        flags.value = 0x2010;
+        state = 12;
+      } else if (token.Equals("uniform")) {
+        flags.value = 0x3020;
+        state = 10;
+      } else if (token.Equals("shared")) {
+        state = 9;
+        shared = 1;
+      } else {
+        state = 26;
+      }
+      break;
+    case 9:
+      if (token.Equals("uniform")) {
+        flags.value = 0x3020;
+        state = 10;
+      } else {
+        state = 26;
+      }
+      break;
+    case 10:
+      if (token.Equals(",")) {
+        flags.value = 0x3020 | (shared ? 0x4000 : 0);
+        state = 13;
+      } else {
+        if (token.StartsWith("vreg")) {
+          vertex = token.AsInteger(4);
+        } else if (token.StartsWith("freg")) {
+          pixel = token.AsInteger(4);
+        }
+        state = 11;
+      }
+      break;
+    case 11:
+      if (token.Equals(",")) {
+        flags.value = ShaderDeclarationFlags(shared, vertex >= 0, pixel >= 0);
+        state = 13;
+      } else {
+        if (token.StartsWith("vreg")) {
+          vertex = token.AsInteger(4);
+        } else if (token.StartsWith("freg")) {
+          pixel = token.AsInteger(4);
+        }
+        state = 12;
+      }
+      break;
+    case 12:
+      token.Equals(",");
+      if (flags.bits.uniform) {
+        flags.value = ShaderDeclarationFlags(shared, vertex >= 0, pixel >= 0);
+      }
+      state = 13;
+      break;
+    case 13:
+      if (token.Equals("1")) {
+        type = 1;
+      } else if (token.Equals("2")) {
+        type = 3;
+      } else if (token.Equals("3")) {
+        type = 4;
+      } else if (token.Equals("4")) {
+        type = 5;
+      } else if (token.Equals("float")) {
+        type = 1;
+      } else if (token.Equals("float1")) {
+        type = 2;
+      } else if (token.Equals("float2")) {
+        type = 3;
+      } else if (token.Equals("float3")) {
+        type = 4;
+      } else if (token.Equals("float4")) {
+        type = 5;
+      } else if (token.Equals("float3x3")) {
+        type = 6;
+      } else if (token.Equals("float4x4")) {
+        type = 7;
+      } else if (token.Equals("half")) {
+        type = 8;
+      } else if (token.Equals("half1")) {
+        type = 9;
+      } else if (token.Equals("half2")) {
+        type = 10;
+      } else if (token.Equals("half3")) {
+        type = 11;
+      } else if (token.Equals("half4")) {
+        type = 12;
+      } else if (token.Equals("half3x3")) {
+        type = 13;
+      } else if (token.Equals("half4x4")) {
+        type = 14;
+      } else if (token.Equals("bool")) {
+        type = 15;
+      } else if (token.Equals("hook")) {
+        type = 21;
+      } else if (token.Equals("int")) {
+        type = 16;
+      } else if (token.Equals("sampler")) {
+        type = 18;
+      } else if (token.Equals("sampler1D")) {
+        type = 17;
+      } else if (token.Equals("sampler2D")) {
+        type = 18;
+      } else if (token.Equals("sampler3D")) {
+        type = 19;
+      } else if (token.Equals("samplerCUBE")) {
+        type = 20;
+      }
+      state = type != 0 ? 14 : 26;
+      break;
+    case 14:
+      if (token.Equals("[")) {
+        state = 15;
+      } else if (token.Equals(",")) {
+        state = 18;
+      } else {
+        state = 26;
+      }
+      break;
+    case 15:
+      if (token.Equals("]")) {
+        count.value = -2;
+        state = 17;
+      } else {
+        count.value = token.AsInteger(0);
+        state = 16;
+      }
+      break;
+    case 16:
+      if (token.Equals("]")) {
+        state = 17;
+      } else {
+        state = 26;
+      }
+      break;
+    case 17:
+      if (token.Equals(",")) {
+        state = 18;
+      } else {
+        state = 26;
+      }
+      break;
+    case 18:
+      name = token.ArenaCopy(&memory);
+      state = 19;
+      break;
+    case 19:
+      token.Equals(",");
+      state = 20;
+      break;
+    case 20:
+      semantic =
+          GraphBuilder::convertToSemantic(*(Tokenizer::Token const *)&token);
+      if (semantic == 0) {
+        custom = token.ArenaCopy(&memory);
+      }
+      state = 21;
+      break;
+    case 21:
+      if (token.Equals(")")) {
+        ((ShaderParseBigOwner *)this)
+            ->PushBig(flags.value, type, (const char *)count.value, (u32)name,
+                      semantic, custom, vertex, pixel);
+      }
+      state = 26;
+      break;
+    case 22:
+      token.Equals("(");
+      state = 23;
+      break;
+    case 23:
+      if (token.Equals("uniform")) {
+        flags.value = 0x3020;
+      } else if (token.Equals("attribute")) {
+        flags.value = 0x2010;
+      } else if (token.Equals("varying")) {
+        flags.value = 0x3008;
+      } else if (token.Equals("vs_local")) {
+        flags.value = 0x2002;
+      } else if (token.Equals("fs_local")) {
+        flags.value = 0x1004;
+      } else {
+        state = 26;
+        break;
+      }
+      state = 24;
+      break;
+    case 24:
+      if (token.Equals(")")) {
+        AddValueNode(flags.value);
+      }
+      state = 26;
+      break;
+    }
+  }
 }
 
 struct ShaderParserBlobNode {

@@ -1070,11 +1070,11 @@ struct NuPortalLocalViewPos {
   f32 m30, m31, m32;
 };
 extern NuPortalLocalViewPos NuPortalLocalView;
-extern NUCAMERA *NuPortalCamera;
+static NUCAMERA *NuPortalCamera = 0;
 void NuVec4Mtx4Transform(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x00718e30
+// FUNCTION: LEGOBATMAN 0x00718e30
 static NUPORTAL_FRUSTUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum,
                                        i16 room_id) {
   NUPORTAL_FRUSTUM *frustum = allocateFrustrum(4);

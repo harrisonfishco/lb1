@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "anim_unk.h"
 #include "gameapi_types.h"
+#include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0062ddd0
@@ -17,13 +18,44 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0062de80
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// 0x9c bytes per special move; only the phase byte is evidenced.
+// 0x9c bytes per special move (fields as SpecialMoves_Configure parses them).
 struct SPECIALMOVE_s {
-  u8 pad00[0x77];
-  u8 layer_bits; // 0x77
-  u8 pad78[0x98 - 0x78];
-  i8 next_phase; // 0x98, -1 = single phase
-  u8 pad99[0x9c - 0x99];
+  i16 attacker_action;       // 0x00
+  i16 victim_action;         // 0x02
+  i16 attacker_move_action;  // 0x04
+  i16 victim_move_action;    // 0x06
+  u32 attacker_bits[11];     // 0x08
+  u32 victim_bits[11];       // 0x34
+  f32 attacker_speed_x;      // 0x60
+  f32 attacker_speed_z;      // 0x64
+  f32 victim_speed_x;        // 0x68
+  f32 victim_speed_z;        // 0x6c
+  f32 distance_apart;        // 0x70
+  u16 flags;                 // 0x74
+  u8 percent_chance;         // 0x76
+  u8 layer_bits;             // 0x77
+  u8 start_attacker_trans_x; // 0x78
+  u8 end_attacker_trans_x;   // 0x79
+  u8 start_attacker_trans_z; // 0x7a
+  u8 end_attacker_trans_z;   // 0x7b
+  u8 start_victim_trans_x;   // 0x7c
+  u8 end_victim_trans_x;     // 0x7d
+  u8 start_victim_trans_z;   // 0x7e
+  u8 end_victim_trans_z;     // 0x7f
+  u8 b80;
+  u8 b81;
+  u8 start_attacker_rot_y; // 0x82
+  u8 end_attacker_rot_y;   // 0x83
+  i32 d84;
+  i32 attacker_rot_dist_y; // 0x88
+  u16 sfx;                 // 0x8c
+  u16 sfx_delay;           // 0x8e
+  f32 min_duration;        // 0x90
+  f32 max_duration;        // 0x94
+  i8 next_phase;           // 0x98, -1 = single phase
+  u8 fps;                  // 0x99
+  u8 kill_victim_frame;    // 0x9a
+  u8 doomed_sfx;           // 0x9b
 };
 
 // GLOBAL: LEGOBATMAN 0x00acd800
@@ -166,13 +198,258 @@ static void SpecialMove_ConfigParticipant(NUFPAR *parser, u32 *bits,
   }
 }
 
-// Keeps SpecialMove_ConfigParticipant alive and static until its caller
-// (0x62e4d0) is in this file.
-void Unk_InlineUser_0062df90(NUFPAR *parser, char *m) {
-  SpecialMove_ConfigParticipant(parser, (u32 *)(m + 8), (i16 *)m,
-                                (i16 *)(m + 4));
-  SpecialMove_ConfigParticipant(parser, (u32 *)(m + 0x34), (i16 *)(m + 2),
-                                (i16 *)(m + 6));
+NUFPAR *NuFParCreate(char *filename);
+void NuFParDestroy(NUFPAR *parser);
+i32 NuFParGetLine(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
+i32 NuFParGetInt(NUFPAR *parser);
+i32 GetSfxId(const char *name);
+void Unk_0062ddc0(void);
+
+struct SPECIALMOVEFIXUP_s {
+  char *name; // 0x00
+  u16 *id;    // 0x04
+};
+
+// GLOBAL: LEGOBATMAN 0x00acd804
+extern i32 SpecialMoveCount;
+
+// STUB: LEGOBATMAN 0x0062e360
+void SpecialMoves_Configure(char *filename, variptr_u *buffer,
+                            variptr_u *buffer_end, SPECIALMOVEFIXUP_s *fixup) {
+  SPECIALMOVE_s *move;
+  u16 *id;
+  NUFPAR *parser;
+  i32 i;
+  SpecialMoves = 0;
+  SpecialMoveCount = 0;
+  parser = NuFParCreate(filename);
+  if (parser == 0) {
+    ((void (*)(char *))Unk_0062ddc0)(filename);
+    return;
+  }
+  buffer->addr = (buffer->addr + 3) & ~3;
+  SpecialMoves = (SPECIALMOVE_s *)buffer->void_ptr;
+  while (NuFParGetLine(parser)) {
+    if (!NuFParGetWord(parser) ||
+        NuStrICmp(parser->word_buf, "specialmove_start") != 0)
+      continue;
+    move = &SpecialMoves[SpecialMoveCount];
+    memset(move->attacker_bits, 0, 7 * sizeof(u32));
+    move->attacker_action = -1;
+    move->victim_action = -1;
+    move->attacker_move_action = -1;
+    move->victim_move_action = -1;
+    memset(move->victim_bits, 0, 7 * sizeof(u32));
+    move->flags = 0;
+    move->distance_apart = 0.0f;
+    move->end_attacker_trans_x = 0xff;
+    move->attacker_speed_x = 0.0f;
+    move->end_attacker_trans_z = 0xff;
+    move->attacker_speed_z = 0.0f;
+    move->start_attacker_trans_x = 0;
+    move->victim_speed_x = 0.0f;
+    move->start_attacker_trans_z = 0;
+    move->victim_speed_z = 0.0f;
+    move->end_victim_trans_x = 0xff;
+    move->min_duration = 0.0f;
+    move->end_victim_trans_z = 0xff;
+    move->max_duration = 8.0f;
+    move->sfx_delay = 0;
+    move->sfx = -1;
+    move->next_phase = -1;
+    move->fps = 0;
+    move->kill_victim_frame = 0xff;
+    move->doomed_sfx = 0xff;
+    move->layer_bits = 0;
+    move->b80 = 0;
+    move->b81 = 0xff;
+    move->start_attacker_rot_y = 0;
+    move->end_attacker_rot_y = 0xff;
+    move->d84 = 0;
+    move->attacker_rot_dist_y = 0;
+    id = 0;
+    move->percent_chance = 100;
+    while (NuFParGetLine(parser) && NuFParGetWord(parser)) {
+      if (NuStrICmp(parser->word_buf, "specialmove_end") == 0) {
+        u8 attacker = 0;
+        u8 victim = 0;
+        for (i = 0; i < 7; i++) {
+          if (move->attacker_bits[i])
+            attacker = 1;
+          if (move->victim_bits[i])
+            victim = 1;
+          if (attacker && victim)
+            break;
+        }
+        if (attacker && move->attacker_action != -1 && victim &&
+            move->victim_action != -1) {
+          if (id)
+            *id = SpecialMoveCount;
+          SpecialMoveCount++;
+        }
+        break;
+      } else if (NuStrICmp(parser->word_buf, "attacker") == 0) {
+        SpecialMove_ConfigParticipant(parser, move->attacker_bits,
+                                      &move->attacker_action,
+                                      &move->attacker_move_action);
+      } else if (NuStrICmp(parser->word_buf, "victim") == 0) {
+        SpecialMove_ConfigParticipant(parser, move->victim_bits,
+                                      &move->victim_action,
+                                      &move->victim_move_action);
+      } else if (NuStrICmp(parser->word_buf, "distance_apart") == 0) {
+        move->distance_apart = NuFParGetFloat(parser);
+      } else if (NuStrICmp(parser->word_buf, "kill_victim_at_end") == 0) {
+        move->flags |= 2;
+      } else if (NuStrICmp(parser->word_buf, "kill_victim_at_release") == 0) {
+        move->flags |= 4;
+      } else if (NuStrICmp(parser->word_buf, "flash_victim_at_attack_end") ==
+                 0) {
+        move->flags |= 8;
+      } else if (NuStrICmp(parser->word_buf, "throw_kill_parts_up") == 0) {
+        move->flags |= 0x10;
+      } else if (NuStrICmp(parser->word_buf, "can_always_do") == 0) {
+        move->flags |= 1;
+      } else if (NuStrICmp(parser->word_buf, "can_use_on_boss") == 0) {
+        move->flags |= 0x1000;
+      } else if (NuStrICmp(parser->word_buf, "victim_ignores_attacks") == 0) {
+        move->flags |= 0x20;
+      } else if (NuStrICmp(parser->word_buf, "last_opponent_only") == 0) {
+        move->flags |= 0x40;
+      } else if (NuStrICmp(parser->word_buf, "stun_victim_at_end") == 0) {
+        move->flags |= 0x80;
+      } else if (NuStrICmp(parser->word_buf, "ai_only") == 0) {
+        move->flags |= 0x800;
+      } else if (NuStrICmp(parser->word_buf, "attacker_speed_x") == 0) {
+        move->attacker_speed_x = NuFParGetFloat(parser);
+      } else if (NuStrICmp(parser->word_buf, "attacker_speed_z") == 0) {
+        move->attacker_speed_z = NuFParGetFloat(parser);
+      } else if (NuStrICmp(parser->word_buf, "victim_speed_x") == 0) {
+        move->victim_speed_x = NuFParGetFloat(parser);
+      } else if (NuStrICmp(parser->word_buf, "victim_speed_z") == 0) {
+        move->victim_speed_z = NuFParGetFloat(parser);
+      } else if (NuStrICmp(parser->word_buf, "start_victim_trans_x") == 0) {
+        move->start_victim_trans_x = NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "end_victim_trans_x") == 0) {
+        move->end_victim_trans_x = NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "start_victim_trans_z") == 0) {
+        move->start_victim_trans_z = NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "end_victim_trans_z") == 0) {
+        move->end_victim_trans_z = NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "start_victim_trans") == 0) {
+        move->start_victim_trans_z = move->start_victim_trans_x =
+            NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "end_victim_trans") == 0) {
+        move->end_victim_trans_z = move->end_victim_trans_x =
+            NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "start_attacker_trans_x") == 0) {
+        move->start_attacker_trans_x = NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "end_attacker_trans_x") == 0) {
+        move->end_attacker_trans_x = NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "start_attacker_trans_z") == 0) {
+        move->start_attacker_trans_z = NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "end_attacker_trans_z") == 0) {
+        move->end_attacker_trans_z = NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "start_attacker_trans") == 0) {
+        move->start_attacker_trans_z = move->start_attacker_trans_x =
+            NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "end_attacker_trans") == 0) {
+        move->end_attacker_trans_z = move->end_attacker_trans_x =
+            NuFParGetInt(parser);
+      } else if (NuStrICmp(parser->word_buf, "percent_chance") == 0) {
+        move->percent_chance = NuFParGetInt(parser);
+        if (move->percent_chance > 100)
+          move->percent_chance = 100;
+      } else if (NuStrICmp(parser->word_buf, "sfx") == 0) {
+        if (NuFParGetWord(parser))
+          move->sfx = GetSfxId(parser->word_buf);
+        else
+          move->sfx = 1;
+      } else if (NuStrICmp(parser->word_buf, "sfx_delay") == 0) {
+        if (NuFParGetWord(parser))
+          move->sfx_delay = (i32)(NuAToF(parser->word_buf) * 100.0);
+      } else if (NuStrICmp(parser->word_buf, "doomed_sfx") == 0) {
+        if (NuFParGetWord(parser))
+          move->doomed_sfx = NuAToI(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "name") == 0) {
+        if (NuFParGetWord(parser)) {
+          i = 0;
+          if (fixup) {
+            while (fixup[i].name) {
+              if (NuStrICmp(fixup[i].name, parser->word_buf) == 0) {
+                id = fixup[i].id;
+                break;
+              }
+              i++;
+            }
+          }
+        }
+      } else if (NuStrICmp(parser->word_buf, "button") == 0) {
+        if (NuFParGetWord(parser)) {
+          if (NuStrICmp(parser->word_buf, "special") == 0)
+            move->flags |= 0x200;
+          else if (NuStrICmp(parser->word_buf, "auto") == 0)
+            move->flags |= 0x400;
+        }
+      } else if (NuStrICmp(parser->word_buf, "phase") == 0) {
+        if (NuFParGetWord(parser))
+          move->next_phase = NuAToI(parser->word_buf) - 1;
+      } else if (NuStrICmp(parser->word_buf, "min_duration") == 0) {
+        if (NuFParGetWord(parser))
+          move->min_duration = NuAToF(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "max_duration") == 0) {
+        if (NuFParGetWord(parser))
+          move->max_duration = NuAToF(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "fps") == 0) {
+        if (NuFParGetWord(parser))
+          move->fps = NuAToI(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "kill_victim_frame") == 0) {
+        if (NuFParGetWord(parser))
+          move->kill_victim_frame = NuAToI(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "extra_layer") == 0) {
+        if (NuFParGetWord(parser))
+          move->layer_bits |= 1 << NuAToI(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "start_attacker_rot_y") == 0) {
+        if (NuFParGetWord(parser))
+          move->start_attacker_rot_y = NuAToI(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "end_attacker_rot_y") == 0) {
+        if (NuFParGetWord(parser))
+          move->end_attacker_rot_y = NuAToI(parser->word_buf);
+      } else if (NuStrICmp(parser->word_buf, "attacker_rot_dist_y") == 0) {
+        if (NuFParGetWord(parser))
+          move->attacker_rot_dist_y = (NuAToI(parser->word_buf) << 16) / 360;
+      }
+    }
+    if (move->end_attacker_trans_x != -1 &&
+        move->end_attacker_trans_x < move->start_attacker_trans_x) {
+      u8 t = move->end_attacker_trans_x;
+      move->end_attacker_trans_x = move->start_attacker_trans_x;
+      move->start_attacker_trans_x = t;
+    }
+    if (move->end_attacker_trans_z != -1 &&
+        move->end_attacker_trans_z < move->start_attacker_trans_z) {
+      u8 t = move->end_attacker_trans_z;
+      move->end_attacker_trans_z = move->start_attacker_trans_z;
+      move->start_attacker_trans_z = t;
+    }
+    if (move->end_victim_trans_x != -1 &&
+        move->end_victim_trans_x < move->start_victim_trans_x) {
+      u8 t = move->end_victim_trans_x;
+      move->end_victim_trans_x = move->start_victim_trans_x;
+      move->start_victim_trans_x = t;
+    }
+    if (move->end_victim_trans_z != -1 &&
+        move->end_victim_trans_z < move->start_victim_trans_z) {
+      u8 t = move->end_victim_trans_z;
+      move->end_victim_trans_z = move->start_victim_trans_z;
+      move->start_victim_trans_z = t;
+    }
+  }
+  NuFParDestroy(parser);
+  if (SpecialMoveCount > 0)
+    buffer->void_ptr = SpecialMoves + SpecialMoveCount;
+  else
+    SpecialMoves = 0;
 }
 
 struct SMAnimView_s {

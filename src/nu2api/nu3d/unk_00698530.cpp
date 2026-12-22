@@ -247,7 +247,10 @@ bool ShaderCompilerDictionary::EvaluateCondition(ShaderConditionNode *node,
 struct Unk699740Out {
   char pad0[0x10];
   void FUN_00699f20(const char *s);
+  void FUN_00699f50(i32 v);
 };
+const char *ShaderRegisterComponents(i32 first, i32 count);
+extern i32 g_unk0086f9d0[];
 struct Unk699740Var {
   u32 type;
   i32 index;
@@ -288,7 +291,10 @@ public:
   u32 pada60;
   i32 profile; // 0xa64
   u32 pada68;
-  i32 output_stage; // 0xa6c
+  i32 output_stage;         // 0xa6c
+  i32 texcoord_count;       // 0xa70
+  i32 color_count;          // 0xa74
+  const char *profile_name; // 0xa78
 };
 
 struct VirtualStackAllocator { // size 0x10
@@ -509,6 +515,170 @@ void Unk699740Interp::printAttributes(Unk699740Out *out) {
       out->FUN_00699f20(array_suffix);
       out->FUN_00699f20(": ");
       out->FUN_00699f20(v->getSemanticString());
+      out->FUN_00699f20(g_str0086fbc8);
+    }
+  }
+  out->FUN_00699f20("};\r\n");
+}
+
+// STUB: LEGOBATMAN 0x006990b0
+void Unk699740Interp::printVaryings(Unk699740Out *out) {
+  i32 i;
+  i32 allocated;
+  i32 colors;
+  allocated = colors = 0;
+  bool overflow = false;
+  i32 used[16] = {0};
+  const char *names[16] = {
+      "texcoord0",  "texcoord1",  "texcoord2",  "texcoord3",
+      "texcoord4",  "texcoord5",  "texcoord6",  "texcoord7",
+      "texcoord8",  "texcoord9",  "texcoord10", "texcoord11",
+      "texcoord12", "texcoord13", "texcoord14", "texcoord15"};
+  out->FUN_00699f20("struct VertexOutput { \r\n");
+  for (i = 0; i < count; ++i) {
+    Unk699740Var *v = vars[i];
+    if (v->type != 0x3008 || v->flag <= 0) {
+      continue;
+    }
+    const char *marker = getDefineMarker(*v);
+    out->FUN_00699f20("\t#define ");
+    out->FUN_00699f20(marker);
+    out->FUN_00699f20(g_str0086fb14);
+    addSymbol(marker, 0, false);
+    switch (v->kind) {
+    case 12:
+      out->FUN_00699f20("\t#define ");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(" vout._");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(g_str0086fb14);
+      out->FUN_00699f20("\tfloat _");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(": FOG;\r\n");
+      addSymbol(v->text, v->text, false);
+      ++allocated;
+      break;
+    case 9:
+      if (colors < color_count) {
+        out->FUN_00699f20("\t#define ");
+        out->FUN_00699f20(v->text);
+        out->FUN_00699f20(" vout._");
+        out->FUN_00699f20(v->text);
+        out->FUN_00699f20(g_str0086fb14);
+        const char *type_name = g_unk0099ac20[v->index];
+        out->FUN_00699f20("\t");
+        out->FUN_00699f20(type_name);
+        out->FUN_00699f20(" _");
+        out->FUN_00699f20(v->text);
+        out->FUN_00699f20(": COLOR");
+        out->FUN_00699f50(colors++);
+        out->FUN_00699f20(g_str0086fbc8);
+        addSymbol(v->text, v->text, false);
+        break;
+      }
+    case 13: {
+      i32 slot = -1;
+      for (i32 j = 0; j < texcoord_count; ++j) {
+        if (used[j] == 0) {
+          used[j] += g_unk0086f9d0[v->index];
+          ++allocated;
+          slot = j;
+          break;
+        }
+      }
+      i32 size = g_unk0086f9d0[v->index];
+      out->FUN_00699f20("\t#define ");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(" vout.");
+      out->FUN_00699f20(names[slot]);
+      out->FUN_00699f20(ShaderRegisterComponents(used[slot] - size, size));
+      out->FUN_00699f20(g_str0086fb14);
+      addSymbol(v->text, v->text, false);
+      break;
+    }
+    case 2:
+      out->FUN_00699f20("\t#define ");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(" vout._");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(g_str0086fb14);
+      out->FUN_00699f20("\tfloat4 _");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(": POSITION;\r\n");
+      addSymbol(v->text, v->text, false);
+      break;
+    case 3:
+      out->FUN_00699f20("\t#define ");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(" vout._");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(g_str0086fb14);
+      out->FUN_00699f20("\tfloat4 _");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(": POSITION1;\r\n");
+      addSymbol(v->text, v->text, false);
+      break;
+    case 4:
+      out->FUN_00699f20("\t#define ");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(" vout._");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(g_str0086fb14);
+      out->FUN_00699f20("\tfloat4 _");
+      out->FUN_00699f20(v->text);
+      out->FUN_00699f20(": VPOS;\r\n");
+      addSymbol(v->text, v->text, false);
+      break;
+    }
+  }
+  for (i = 0; i < count; ++i) {
+    Unk699740Var *v = vars[i];
+    if (v->type != 0x3008 || v->flag <= 0 || v->kind != 1) {
+      continue;
+    }
+    i32 slot = -1;
+    if (!overflow) {
+      for (i32 j = 0; j < texcoord_count; ++j) {
+        if (used[j] == 0) {
+          used[j] += g_unk0086f9d0[v->index];
+          ++allocated;
+          slot = j;
+          break;
+        }
+      }
+      overflow = slot == -1 || allocated >= 11;
+    }
+    if (slot == -1) {
+      i32 size = g_unk0086f9d0[v->index];
+      for (i32 j = 0; j < 16; ++j) {
+        if (4 - used[j] >= size) {
+          used[j] += size;
+          slot = j;
+          break;
+        }
+      }
+    }
+    i32 size = g_unk0086f9d0[v->index];
+    out->FUN_00699f20("\t#define ");
+    out->FUN_00699f20(v->text);
+    out->FUN_00699f20(" vout.");
+    const char *alias = names[slot];
+    out->FUN_00699f20(alias);
+    out->FUN_00699f20(ShaderRegisterComponents(used[slot] - size, size));
+    out->FUN_00699f20(g_str0086fb14);
+    addSymbol(v->text, alias, false);
+  }
+  const char *type_names[4] = {"float1", "float2", "float3", "float4"};
+  for (i = 0; i < 16; ++i) {
+    i32 size = used[i];
+    if (size > 0) {
+      out->FUN_00699f20("\t");
+      out->FUN_00699f20(type_names[size - 1]);
+      out->FUN_00699f20(" texcoord");
+      out->FUN_00699f50(i);
+      out->FUN_00699f20(": TEXCOORD");
+      out->FUN_00699f50(i);
+      out->FUN_00699f20(profile_name);
       out->FUN_00699f20(g_str0086fbc8);
     }
   }

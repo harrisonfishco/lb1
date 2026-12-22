@@ -414,24 +414,179 @@ i32 __stdcall FUN_006e94b0(Unk006e94b0Arg *a) {
   return 1;
 }
 
+// TCS layout, from saga-pc nu2api/nu3d_pc_includes.cpp
+struct PC_GEOMETRY_INPUT {       // size 0x70
+  PC_GEOMETRY_CORNER corners[4]; // 0x00
+  NUVEC basis_weights;           // 0x40
+  u32 pad4c;
+  f32 output_w[4];     // 0x50
+  i32 skin_indices[3]; // 0x60
+  u8 skin_weights[4];  // 0x6c
+};
+struct PC_GEOMETRY_GROUP { // size 0xc
+  u32 element_count;       // 0x0
+  u32 first_element;       // 0x4
+  u32 transform_index;     // 0x8
+};
+struct PC_DYNAMIC_GEOMETRY {
+  u32 pad0[2];
+  u32 matrix_count; // 0x08
+  u32 padc[2];
+  NUMTX *matrices; // 0x14
+};
+
 struct Unk006e9c90Arg {
   char pad0[8];
   i32 f8;
+  PC_GEOMETRY_INPUT *elements; // 0x0c
+  PC_GEOMETRY_GROUP *groups;   // 0x10
 };
 struct Unk006e9c90Item {
   i32 v;
   i32 pad[3];
 };
-extern i32 g_unk029f1b14;
+extern PC_DYNAMIC_GEOMETRY *g_unk029f1b14;
 extern Unk006e9c90Arg *g_unk029f1b18;
 extern i32 g_unk029f1b1c;
 extern Unk006e9c90Item g_unk029f1ad0[];
-i32 __stdcall FUN_006e9550(void *a);
+extern PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8;
 void FUN_006e8fc0(i32 a, i32 b, i32 c, i32(__stdcall *fn)(void *));
+void NuVecMtxTransform(struct nuvec_s *out, struct nuvec_s *v,
+                       struct numtx_s *m);
+void NuVecScale(struct nuvec_s *out, struct nuvec_s *v, float s);
+
+static void fun_005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
+  result.x = a.x + b.x;
+  result.y = a.y + b.y;
+  result.z = a.z + b.z;
+}
+
+static void PcVecScale(NUVEC &result, const NUVEC &v, f32 scale) {
+  result.x = v.x * scale;
+  result.y = v.y * scale;
+  result.z = v.z * scale;
+}
+
+// Thread job: places the surface quads of groups start..end on their triangle
+// (weighted sum of its three vertex matrices), skinning the corners first.
+// STUB: LEGOBATMAN 0x006e9550
+i32 __stdcall FUN_006e9550(void *arg) {
+  Unk006e94b0Arg *a = (Unk006e94b0Arg *)arg;
+  u32 done = 0;
+  for (u32 i = a->start; i < a->end; ++i) {
+    PC_GEOMETRY_GROUP *group = &g_unk029f1b18->groups[i];
+    NUMTX *matrices = (NUMTX *)g_nuInstSurfGeomUnk029f3ecc;
+    u32 *tri = &g_unk029f1b04->tris[group->transform_index * 3];
+    NUMTX *m[3];
+    m[0] = &matrices[tri[0]];
+    m[1] = &matrices[tri[1]];
+    m[2] = &matrices[tri[2]];
+    for (u32 element = 0; element < group->element_count; ++element) {
+      PC_GEOMETRY_INPUT *input =
+          &g_unk029f1b18->elements[group->first_element + element];
+      PC_GEOMETRY_OUTPUT *output =
+          &g_nuInstSurfGeomUnk029f3ed8[g_unk029f1b1c + group->first_element +
+                                       element];
+      PC_GEOMETRY_BASIS_VECTOR p00;
+      PC_GEOMETRY_BASIS_VECTOR p01;
+      PC_GEOMETRY_BASIS_VECTOR p02;
+      PC_GEOMETRY_BASIS_VECTOR partial0;
+      PC_GEOMETRY_BASIS_VECTOR row0;
+      PcVecScale(p02.xyz, *(NUVEC *)&m[2]->m00, input->basis_weights.z);
+      PcVecScale(p01.xyz, *(NUVEC *)&m[1]->m00, input->basis_weights.y);
+      PcVecScale(p00.xyz, *(NUVEC *)&m[0]->m00, input->basis_weights.x);
+      fun_005f74e0(partial0.xyz, p00.xyz, p01.xyz);
+      fun_005f74e0(row0.xyz, partial0.xyz, p02.xyz);
+      PC_GEOMETRY_BASIS_VECTOR p10;
+      PC_GEOMETRY_BASIS_VECTOR p11;
+      PC_GEOMETRY_BASIS_VECTOR p12;
+      PC_GEOMETRY_BASIS_VECTOR partial1;
+      PC_GEOMETRY_BASIS_VECTOR row1;
+      PcVecScale(p12.xyz, *(NUVEC *)&m[2]->m10, input->basis_weights.z);
+      PcVecScale(p11.xyz, *(NUVEC *)&m[1]->m10, input->basis_weights.y);
+      PcVecScale(p10.xyz, *(NUVEC *)&m[0]->m10, input->basis_weights.x);
+      fun_005f74e0(partial1.xyz, p10.xyz, p11.xyz);
+      fun_005f74e0(row1.xyz, partial1.xyz, p12.xyz);
+      PC_GEOMETRY_BASIS_VECTOR p20;
+      PC_GEOMETRY_BASIS_VECTOR p21;
+      PC_GEOMETRY_BASIS_VECTOR p22;
+      PC_GEOMETRY_BASIS_VECTOR partial2;
+      PC_GEOMETRY_BASIS_VECTOR row2;
+      PcVecScale(p22.xyz, *(NUVEC *)&m[2]->m20, input->basis_weights.z);
+      PcVecScale(p21.xyz, *(NUVEC *)&m[1]->m20, input->basis_weights.y);
+      PcVecScale(p20.xyz, *(NUVEC *)&m[0]->m20, input->basis_weights.x);
+      fun_005f74e0(partial2.xyz, p20.xyz, p21.xyz);
+      fun_005f74e0(row2.xyz, partial2.xyz, p22.xyz);
+      row2.x = -row2.x;
+      row2.y = -row2.y;
+      row2.z = -row2.z;
+      PC_GEOMETRY_BASIS_VECTOR cross;
+      NuVecCross(&cross.xyz, &row1.xyz, &row2.xyz);
+      PC_GEOMETRY_CORNER *corners = output->corners;
+      if (input->skin_indices[0] >= 0 && g_unk029f1b14->matrix_count > 1) {
+        corners[0] = input->corners[0];
+        for (i32 corner = 1; corner < 4; ++corner) {
+          NUVEC delta;
+          NuVecSub(&delta, &input->corners[corner].position,
+                   &input->corners[corner - 1].position);
+          corners[corner] = corners[corner - 1];
+          for (i32 j = 0; j < 3; ++j) {
+            i32 index = input->skin_indices[j];
+            if (index >= 0 && index < (i32)g_unk029f1b14->matrix_count) {
+              NUVEC transformed;
+              f32 weight = (f64)input->skin_weights[j] * (1.0f / 255.0f);
+              NuVecMtxTransform(
+                  &transformed, &delta,
+                  &g_unk029f1b14->matrices[index * 3 + corner - 1]);
+              NuVecScale(&transformed, &transformed, weight);
+              NuVecAdd(&corners[corner].position, &corners[corner].position,
+                       &transformed);
+            }
+          }
+        }
+      } else {
+        for (i32 corner = 0; corner < 4; ++corner) {
+          corners[corner] = input->corners[corner];
+        }
+      }
+      NUMTX matrix;
+      matrix.m00 = row2.x;
+      matrix.m01 = row2.y;
+      matrix.m02 = row2.z;
+      matrix.m03 = 0;
+      matrix.m10 = cross.x;
+      matrix.m11 = cross.y;
+      matrix.m12 = cross.z;
+      matrix.m13 = 0;
+      matrix.m20 = row1.x;
+      matrix.m21 = row1.y;
+      matrix.m22 = row1.z;
+      matrix.m23 = 0;
+      matrix.m30 = row0.x;
+      matrix.m31 = row0.y;
+      matrix.m32 = row0.z;
+      matrix.m33 = 1;
+      for (i32 corner = 0; corner < 4; ++corner) {
+        NuVecMtxTransform(&corners[corner].position, &corners[corner].position,
+                          &matrix);
+      }
+      output->basis_axis.x = row1.x;
+      output->basis_axis.y = row1.y;
+      output->basis_axis.z = row1.z;
+      output->distance_squared = 0;
+      for (i32 corner = 0; corner < 4; ++corner) {
+        corners[corner].w = input->output_w[corner];
+      }
+      ++done;
+    }
+  }
+  a->done = done;
+  return 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x006e9c90
 u8 FUN_006e9c90(i32 a, Unk006e9c90Arg *b, i32 *c) {
-  g_unk029f1b14 = a;
+  g_unk029f1b14 = (PC_DYNAMIC_GEOMETRY *)a;
   g_unk029f1b18 = b;
   g_unk029f1b1c = *c;
   FUN_006e8fc0(0, b->f8, 0x64, FUN_006e9550);
@@ -466,14 +621,10 @@ i32 PcUpdateGeometryDistances(PC_GEOMETRY_OUTPUT *output,
   return 1;
 }
 
-struct MovieGrabEntry50 {
-  i32 v[20];
-};
 struct MovieGrabSrc {
   char pad0[0xc];
   i32 *indices;
 };
-extern MovieGrabEntry50 *g_nuInstSurfGeomUnk029f3ed8;
 
 struct MovieSortElem {
   int a;
@@ -522,7 +673,7 @@ int MovieQuickSort(MovieSortElem *arr, int unused, int lo, int hi) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006ea120
-i32 NuMovieGrabCopyEntries(MovieGrabSrc *src, MovieGrabEntry50 *dest,
+i32 NuMovieGrabCopyEntries(MovieGrabSrc *src, PC_GEOMETRY_OUTPUT *dest,
                            i32 count) {
   i32 i;
   for (i = 0; i < count; ++i) {

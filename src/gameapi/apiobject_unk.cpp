@@ -715,10 +715,217 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
   }
 }
 
-// Keeps FUN_00596f10 alive and static until its caller is in this file.
-void Unk_InlineUser_00596f10(Unk596f10Obj **objs) {
-  FUN_00596f10(objs[0], objs[1]);
-  FUN_00596f10(objs[2], objs[3]);
+#include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig_unk.h"
+
+i32 NuAtan2D(f32 dx, f32 dy);
+struct APIOBJECT_s;
+
+// GLOBAL: LEGOBATMAN 0x0095ea60
+extern i32 g_unk0095ea60;
+// GLOBAL: LEGOBATMAN 0x00a9473c
+extern f32 (*g_unk00a9473c)(f32, f32, f32);
+// GLOBAL: LEGOBATMAN 0x00851084
+extern const f32 g_unk00851084;
+
+// FUNCTION: LEGOBATMAN 0x00597080
+i32 FUN_00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
+  GameObject_s *second = (GameObject_s *)second_api;
+  f32 value;
+  f32 distance = 0.0f;
+  i32 already_touching;
+  GameObject_s *first = (GameObject_s *)first_api;
+  f32 first_weight = 0.0f;
+  NUVEC *first_position = &first->v98;
+  NUVEC *second_position = &second->v98;
+  f32 first_dot;
+  f32 second_dot;
+  NUVEC normal;
+  NUVEC first_component;
+  NUVEC second_component;
+  NUVEC average;
+  f32 second_speed;
+  f32 first_speed;
+  f32 second_weight;
+  if ((U64_PAIR(first->collide_with) & U64_PAIR(second->collide_mask)) != 0 ||
+      (U64_PAIR(second->collide_with) & U64_PAIR(first->collide_mask)) != 0) {
+    already_touching = 1;
+  } else {
+    already_touching = 0;
+  }
+  U64_PAIR(first->collide_with) |= U64_PAIR(second->collide_mask);
+  U64_PAIR(second->collide_with) |= U64_PAIR(first->collide_mask);
+  value = first->scaled_radius + second->scaled_radius;
+  if (value > 0.0f) {
+    first_weight = first->scaled_radius / value * 2.0f;
+    second_weight = 2.0f - first_weight;
+  } else {
+    first_weight = second_weight = 1.0f;
+  }
+  if (g_unk0095ea60 > distance &&
+      ((first->flags1f8 & 0x100000) != 0 ||
+       (second->flags1f8 & 0x100000) != 0) &&
+      g_unk00a9473c != 0) {
+    f32 dx = second->position.x - first->position.x;
+    f32 dz = second->position.z - first->position.z;
+    u16 angle = (u16)(i32)((dx == 0.0f && dz == 0.0f) ? NuRandFloat() * 65536.0
+                                                      : NuAtan2D(dx, dz));
+    NUVEC push;
+    push.x = NuSinApprox(angle) * 1.5;
+    push.z = NuSinApprox(angle + 0x4000) * 1.5;
+    if (!second->dont_push) {
+      second->velocity.x =
+          g_unk00a9473c(second->velocity.x, push.x, g_unk00851084);
+      second->velocity.z =
+          g_unk00a9473c(second->velocity.z, push.z, g_unk00851084);
+      ((Unk596f10Obj *)second)->f200 = second->velocity.x;
+      ((Unk596f10Obj *)second)->f208 = second->velocity.z;
+    }
+    if (!first->dont_push) {
+      first->velocity.x =
+          g_unk00a9473c(first->velocity.x, -push.x, g_unk00851084);
+      first->velocity.z =
+          g_unk00a9473c(first->velocity.z, -push.z, g_unk00851084);
+      ((Unk596f10Obj *)first)->f200 = first->velocity.x;
+      ((Unk596f10Obj *)first)->f208 = first->velocity.z;
+    }
+    return already_touching ? 1 : 2;
+  }
+  if (already_touching == 0) {
+    if ((first->flags1f8 & 0x80) != 0) {
+      return 2;
+    }
+    if ((second->flags1f8 & 0x80) != 0) {
+      return 2;
+    }
+    if (NuFabs(second_position->x - first_position->x) < (f64)0.0001f &&
+        NuFabs(second_position->z - first_position->z) < (f64)0.0001f &&
+        NuFabs(first->previous_velocity.x) < (f64)0.0001f &&
+        NuFabs(first->previous_velocity.z) < (f64)0.0001f &&
+        NuFabs(second->previous_velocity.x) < (f64)0.0001f &&
+        NuFabs(second->previous_velocity.z) < (f64)0.0001f) {
+      FUN_00596f10((Unk596f10Obj *)first, (Unk596f10Obj *)second);
+      return 2;
+    }
+    normal.x = second_position->x - first_position->x;
+    normal.z = second_position->z - first_position->z;
+    distance = NuFsqrt(normal.x * normal.x + normal.z * normal.z);
+    if (distance == 0.0f) {
+      value = 0.0f;
+    } else {
+      value = 1.0f / distance;
+    }
+    normal.x *= value;
+    normal.z *= value;
+    first_speed =
+        NuFsqrt(first->previous_velocity.x * first->previous_velocity.x +
+                first->previous_velocity.z * first->previous_velocity.z);
+    if (first_speed == 0.0f) {
+      value = 0.0f;
+    } else {
+      value = 1.0f / first_speed;
+    }
+    first_component.x = first->previous_velocity.x * value;
+    first_component.z = first->previous_velocity.z * value;
+    second_speed =
+        NuFsqrt(second->previous_velocity.x * second->previous_velocity.x +
+                second->previous_velocity.z * second->previous_velocity.z);
+    if (second_speed == 0.0f) {
+      value = 0.0f;
+    } else {
+      value = 1.0f / second_speed;
+    }
+    second_component.x = second->previous_velocity.x * value;
+    second_component.z = second->previous_velocity.z * value;
+    first_dot = first_component.x * normal.x + first_component.z * normal.z;
+    second_dot = second_component.x * normal.x + second_component.z * normal.z;
+    value = first_dot * first_speed;
+    first_component.x = normal.x * value;
+    first_component.z = normal.z * value;
+    value = second_dot * second_speed;
+    second_component.x = normal.x * value;
+    second_component.z = normal.z * value;
+    if (first->dont_push && !second->dont_push) {
+      second->velocity.x +=
+          (first_component.x - second_component.x) * first_weight * 2.0;
+      second->velocity.z +=
+          (first_component.z - second_component.z) * first_weight * 2.0;
+    } else if (!first->dont_push && second->dont_push) {
+      first->velocity.x +=
+          (second_component.x - first_component.x) * second_weight * 2.0;
+      first->velocity.z +=
+          (second_component.z - first_component.z) * second_weight * 2.0;
+    } else {
+      first->velocity.x +=
+          (second_component.x - first_component.x) * second_weight;
+      first->velocity.z +=
+          (second_component.z - first_component.z) * second_weight;
+      second->velocity.x +=
+          (first_component.x - second_component.x) * first_weight;
+      second->velocity.z +=
+          (first_component.z - second_component.z) * first_weight;
+    }
+    ((Unk596f10Obj *)first)->f200 = first->velocity.x;
+    ((Unk596f10Obj *)first)->f208 = first->velocity.z;
+    ((Unk596f10Obj *)second)->f200 = second->velocity.x;
+    ((Unk596f10Obj *)second)->f208 = second->velocity.z;
+    return 2;
+  }
+  if ((first->flags1f8 & 0x80) != 0) {
+    return 1;
+  }
+  if ((second->flags1f8 & 0x80) != 0) {
+    return 1;
+  }
+  if (NuFabs(second_position->x - first_position->x) < (f64)0.0001f &&
+      NuFabs(second_position->z - first_position->z) < (f64)0.0001f &&
+      NuFabs(first->previous_velocity.x) < (f64)0.0001f &&
+      NuFabs(first->previous_velocity.z) < (f64)0.0001f &&
+      NuFabs(second->previous_velocity.x) < (f64)0.0001f &&
+      NuFabs(second->previous_velocity.z) < (f64)0.0001f) {
+    FUN_00596f10((Unk596f10Obj *)first, (Unk596f10Obj *)second);
+    return 1;
+  }
+  average.x = 0.5 * (first->previous_velocity.x + second->previous_velocity.x);
+  average.z = 0.5 * (first->previous_velocity.z + second->previous_velocity.z);
+  if (first_position->x != second_position->x ||
+      first_position->z != second_position->z) {
+    normal.x = second_position->x - first_position->x;
+    normal.z = second_position->z - first_position->z;
+    value = NuFdiv(1.0f, NuFsqrt(normal.x * normal.x + normal.z * normal.z));
+    normal.x *= value;
+    normal.z *= value;
+    if (normal.x == 0.0f && normal.z == 0.0f) {
+      FUN_00596f10((Unk596f10Obj *)first, (Unk596f10Obj *)second);
+      return 1;
+    }
+    value = NuFsqrt(average.x * average.x + average.z * average.z);
+    if (value < MINFORCEAPART) {
+      value = MINFORCEAPART;
+    } else if (value > MAXFORCEAPART) {
+      value = MAXFORCEAPART;
+    }
+    value = value * (3.0 / 2.1f);
+    normal.x *= value;
+    normal.z *= value;
+    if (first->dont_push && !second->dont_push) {
+      second->velocity.x = average.x + normal.x * 2.0;
+      second->velocity.z = average.z + normal.z * 2.0;
+    } else if (!first->dont_push && second->dont_push) {
+      first->velocity.x = average.x - normal.x * 2.0;
+      first->velocity.z = average.z - normal.z * 2.0;
+    } else {
+      first->velocity.x = average.x - normal.x;
+      first->velocity.z = average.z - normal.z;
+      second->velocity.x = average.x + normal.x;
+      second->velocity.z = average.z + normal.z;
+    }
+    ((Unk596f10Obj *)first)->f200 = first->velocity.x;
+    ((Unk596f10Obj *)first)->f208 = first->velocity.z;
+    ((Unk596f10Obj *)second)->f200 = second->velocity.x;
+    ((Unk596f10Obj *)second)->f208 = second->velocity.z;
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00597a90
@@ -994,6 +1201,363 @@ void (*APIObjPlaySfxByIdFn)(i32, nuvec_s *);
 // FUNCTION: LEGOBATMAN 0x00598230
 void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(i32, nuvec_s *)) {
   APIObjPlaySfxByIdFn = play_sfx;
+}
+
+struct Unk598240Effect {
+  i16 character_id;      // 0x00
+  i16 debris_id;         // 0x02
+  i16 action_id;         // 0x04
+  u8 bits_on;            // 0x06
+  u8 bits_off;           // 0x07
+  f32 frame[2];          // 0x08
+  u8 particle_rate;      // 0x10
+  u8 flags_0x11;         // 0x11
+  u8 pad12[2];           // 0x12
+  u32 flags;             // 0x14
+  u32 locators;          // 0x18
+  u8 pad1c[0x20 - 0x1c]; // 0x1c
+  u8 random;             // 0x20
+  u8 particle_count;     // 0x21
+  i16 sound_id;          // 0x22
+  f32 minimum;           // 0x24
+  f32 maximum;           // 0x28
+};
+
+struct Unk598240Object {
+  u8 pad000[0x50];
+  APICHARACTERMODEL *character_model; // 0x50
+  u8 pad054[0x5c - 0x54];
+  NUVEC position; // 0x5c
+  NUVEC velocity; // 0x68
+  u8 pad074[0x80 - 0x74];
+  NUVEC collision_position; // 0x80
+  NUVEC start_position;     // 0x8c
+  u8 pad098[0x17c - 0x98];
+  f32 bottom; // 0x17c
+  u8 pad180[0x21c - 0x180];
+  f32 floor_height; // 0x21c
+  f32 water_height; // 0x220
+  u8 pad224[0x228 - 0x224];
+  f32 velocity_magnitude;            // 0x228
+  f32 horizontal_velocity_magnitude; // 0x22c
+  u8 pad230[0x246 - 0x230];
+  u16 y_rotation; // 0x246
+  u8 pad248[0x24c - 0x248];
+  u8 player_slot;       // 0x24c
+  u8 ground_flags;      // 0x24d
+  u8 pad24e[4];         // 0x24e
+  u8 is_underwater;     // 0x252
+  u8 water_intersects;  // 0x253
+  u8 model_draw_result; // 0x254
+  u8 effect_flags;      // 0x255
+};
+
+void Unk_00528a10(void);
+
+// from saga-pc gameapi/apiobject.c (AddAnimEffects)
+// STUB: LEGOBATMAN 0x00598240
+void FUN_00598240(APICHARACTERMODEL *layers, void *character_data,
+                  ANIMPACKET_s *packet, NUMTX *locator_matrices,
+                  Unk598240Object *obj, Unk598240Effect *effect, i32 paused,
+                  f32 frametime, void (*footprint)(void *, void *, i32, i32),
+                  APIDEBRISSYS_s *debris_sys) {
+  i32 animation_id;
+  f32 animation_time;
+
+  if (paused != 0 || effect == 0) {
+    return;
+  }
+
+  if (packet->blending != 0 && packet->blend_animation_b >= 0 &&
+      packet->blend_animation_b < apicharsys->model_id_capacity &&
+      layers->model_data_b[packet->blend_animation_b] != 0) {
+    animation_id = packet->blend_animation_b;
+    animation_time = packet->blend_target_time;
+  } else if (packet->blending != 0 && packet->blend_animation_a >= 0 &&
+             packet->blend_animation_a < apicharsys->model_id_capacity &&
+             layers->model_data_b[packet->blend_animation_a] != 0) {
+    animation_id = packet->blend_animation_a;
+    animation_time = packet->blend_source_time;
+  } else if (packet->blending == 0 && packet->animation_index >= 0 &&
+             packet->animation_index < apicharsys->model_id_capacity &&
+             layers->model_data_b[packet->animation_index] != 0) {
+    animation_id = packet->animation_index;
+    animation_time = packet->current_time;
+  } else {
+    return;
+  }
+
+  for (; effect->character_id != -1; ++effect) {
+    i32 active;
+    i32 i;
+    i32 locator_count;
+    i32 position_count;
+    NUVEC position;
+    NUVEC locator_positions[20];
+    i32 locator_indices[20];
+
+    if (animation_id != effect->action_id) {
+      continue;
+    }
+
+    if (obj != 0) {
+      if ((effect->flags & 0x400) != 0 && obj->player_slot == 255) {
+        continue;
+      }
+      if ((effect->flags & 0x10) != 0 && (obj->ground_flags & 2) == 0) {
+        continue;
+      }
+      if ((effect->flags & 0x40) != 0 && obj->is_underwater != 0) {
+        continue;
+      }
+      if ((effect->flags & 0x20) != 0 && obj->is_underwater == 0) {
+        continue;
+      }
+      if ((effect->flags & 0x80) != 0 && obj->water_intersects == 0) {
+        continue;
+      }
+      if ((effect->flags & 0x3000000) != 0 &&
+          (obj->model_draw_result == 0 || (obj->ground_flags & 2) == 0)) {
+        continue;
+      }
+    } else if ((effect->flags & 0x3000000) != 0) {
+      continue;
+    }
+
+    active = 0;
+    if ((effect->flags & 4) != 0) {
+      if ((effect->flags_0x11 & 0x10) == 0 || packet->blending == 0) {
+        active = 1;
+      }
+    } else if ((effect->flags & 8) != 0) {
+      if (effect->frame[1] > 1.0f && effect->frame[1] < effect->frame[0]) {
+        active = animation_time >= effect->frame[0] ||
+                 animation_time <= effect->frame[1];
+      } else {
+        active =
+            animation_time >= effect->frame[0] &&
+            (effect->frame[1] <= 1.0f || (effect->frame[1] > effect->frame[0] &&
+                                          animation_time <= effect->frame[1]));
+      }
+    } else {
+      i32 event;
+      for (event = 0; event < 2; ++event) {
+        if (effect->frame[event] <= 1.0f) {
+          continue;
+        }
+        if ((packet->flags & 8) == 0) {
+          if (animation_time > effect->frame[event]) {
+            if (packet->previous_time <= effect->frame[event] ||
+                ((packet->flags & 2) != 0 &&
+                 packet->previous_time > animation_time)) {
+              active = 1;
+            }
+          } else if ((packet->flags & 2) != 0 &&
+                     packet->previous_time > animation_time &&
+                     packet->previous_time <= effect->frame[event]) {
+            active = 1;
+          }
+        } else if (animation_time < effect->frame[event]) {
+          if (packet->previous_time >= effect->frame[event]) {
+            active = 1;
+          }
+        } else if ((packet->flags & 2) != 0 &&
+                   packet->previous_time < animation_time &&
+                   packet->previous_time >= effect->frame[event]) {
+          active = 1;
+        }
+      }
+    }
+    if (active == 0) {
+      continue;
+    }
+
+    position.z = position.y = position.x = 0.0f;
+    locator_count = 0;
+    for (i = 0; i < 20; ++i) {
+      if ((effect->locators & (1 << i)) == 0 ||
+          ((void **)layers->points_of_interest)[i] == 0) {
+        continue;
+      }
+      locator_indices[locator_count] = i;
+      locator_positions[locator_count] = *(NUVEC *)&locator_matrices[i].m30;
+      if (locator_count == 0 || (effect->flags & 0x800) != 0) {
+        NuVecAdd(&position, &position, (NUVEC *)&locator_matrices[i].m30);
+      }
+      ++locator_count;
+    }
+    if (locator_count > 0 && (effect->flags & 0x800) != 0) {
+      NuVecScale(&position, &position, 1.0f / (f32)locator_count);
+    }
+    position_count = locator_count;
+    if ((effect->flags & 0x1000) != 0 && obj != 0) {
+      position.x = obj->position.x;
+      position.y = obj->bottom;
+      position.z = obj->position.z;
+      position_count = 1;
+      locator_count = 0;
+    }
+    if (obj != 0) {
+      if (position_count == 0) {
+        locator_positions[0] = obj->position;
+        position = obj->position;
+        position_count = 1;
+        if ((effect->flags & 0x2000) != 0 && obj->floor_height != 2000000.0) {
+          position.y = obj->floor_height + 0.005f;
+        } else if ((effect->flags & 0x4000) != 0 &&
+                   obj->water_height != 2000000.0) {
+          position.y = obj->water_height + 0.005f;
+        }
+      } else if ((effect->flags & 0x2000) != 0 &&
+                 obj->floor_height != 2000000.0) {
+        for (i = 0; i < locator_count; ++i) {
+          locator_positions[i].y = obj->floor_height + 0.005f;
+        }
+      } else if ((effect->flags & 0x4000) != 0 &&
+                 obj->water_height != 2000000.0) {
+        for (i = 0; i < locator_count; ++i) {
+          locator_positions[i].y = obj->water_height + 0.005f;
+        }
+      }
+    }
+
+    if (footprint != 0 && locator_count == 0 &&
+        (effect->flags & 0x3000000) != 0) {
+      footprint(&obj->position, obj, effect->flags & 0x1000000, 1);
+    } else if (footprint != 0 && position_count > 0 &&
+               (effect->flags & 0x3000000) != 0) {
+      for (i = 0; i < locator_count; ++i) {
+        i32 locator_index = locator_indices[i];
+        if (((void **)obj->character_model
+                 ->points_of_interest)[locator_index] != 0) {
+          footprint(&locator_matrices[locator_index], obj,
+                    effect->flags & 0x1000000, 0);
+        }
+      }
+    }
+
+    if (obj != 0) {
+      if (effect->bits_on != 0) {
+        obj->effect_flags |= effect->bits_on;
+      }
+      if (effect->bits_off != 0) {
+        obj->effect_flags &= ~effect->bits_off;
+      }
+    }
+    if (position_count > 0 && obj != 0 &&
+        (((effect->flags & 0x40) != 0 && obj->is_underwater != 0) ||
+         ((effect->flags & 0x20) != 0 && obj->is_underwater == 0))) {
+      continue;
+    }
+
+    if (obj != 0) {
+      if ((effect->flags & 0x100000) != 0) {
+        if (obj->velocity_magnitude < effect->minimum) {
+          goto checkpoint;
+        }
+      } else if ((effect->flags & 0x40000) != 0) {
+        if (obj->horizontal_velocity_magnitude < effect->minimum) {
+          goto checkpoint;
+        }
+      }
+      if ((effect->flags & 0x200000) != 0) {
+        if (obj->velocity_magnitude > effect->maximum) {
+          goto checkpoint;
+        }
+      } else if ((effect->flags & 0x80000) != 0) {
+        if (obj->horizontal_velocity_magnitude > effect->maximum) {
+          goto checkpoint;
+        }
+      }
+    }
+
+    if (position_count != 0 && debris_sys != 0 && effect->debris_id != -1 &&
+        effect->debris_id < debris_sys->capacity) {
+      if ((effect->flags & 1) != 0) {
+        i32 count =
+            effect->particle_rate > 0
+                ? ((effect->flags & 0x800000) != 0
+                       ? ParticlesPerSecond(effect->particle_rate, frametime)
+                       : ParticlesPerFrame(effect->particle_rate, frametime))
+                : effect->particle_count;
+        if (count < 0) {
+          count = 1;
+        }
+        if (count > 0 && (effect->random == 0 ||
+                          (i32)(NuRandInt() >> 16) <= (effect->random << 8))) {
+          if ((effect->flags & 0x1000) != 0) {
+            if ((effect->flags & 0x400000) != 0 && obj != 0) {
+              AddGameDebrisMom(debris_sys, effect->debris_id, &position, count,
+                               &obj->velocity);
+            } else {
+              AddGameDebrisRot(debris_sys, effect->debris_id, &position, count,
+                               0, 0);
+            }
+          } else {
+            u16 y_rotation = 0;
+            u16 z_rotation = 0;
+            if (obj != 0 && (effect->flags & 0x8000000) != 0 &&
+                (effect->flags_0x11 & 8) == 0) {
+              z_rotation = 0x4000;
+              y_rotation = obj->y_rotation + 0x4000;
+            }
+            if ((effect->flags & 0x800) != 0) {
+              if ((effect->flags & 0x400000) != 0 && obj != 0) {
+                AddGameDebrisMom(debris_sys, effect->debris_id, &position,
+                                 count, &obj->velocity);
+              } else {
+                AddGameDebrisRot(debris_sys, effect->debris_id, &position,
+                                 count, z_rotation, y_rotation);
+              }
+            } else if (locator_count != 0) {
+              for (i = 0; i < locator_count; ++i) {
+                if ((effect->flags & 0x400000) != 0 && obj != 0) {
+                  NUVEC velocity;
+                  NuVecSub(&velocity, &obj->position, &obj->start_position);
+                  NuVecScale(&velocity, &velocity, 1.0f / frametime);
+                  AddGameDebrisMom(debris_sys, effect->debris_id,
+                                   &locator_positions[i], count, &velocity);
+                } else if ((effect->flags & 0x4000000) != 0) {
+                  AddGameDebrisMtx(debris_sys, effect->debris_id,
+                                   &locator_positions[i], count,
+                                   &locator_matrices[i]);
+                } else {
+                  AddGameDebrisRot(debris_sys, effect->debris_id,
+                                   &locator_positions[i], count, z_rotation,
+                                   y_rotation);
+                }
+              }
+            } else {
+              if ((effect->flags & 0x400000) != 0 && obj != 0) {
+                AddGameDebrisMom(debris_sys, effect->debris_id, &position,
+                                 count, &obj->velocity);
+              } else {
+                AddGameDebrisRot(debris_sys, effect->debris_id, &position,
+                                 count, z_rotation, y_rotation);
+              }
+            }
+          }
+        }
+      } else if ((effect->flags & 0x1000) != 0) {
+        AddGameDebris(debris_sys, effect->debris_id, &position);
+      } else if ((effect->flags & 0x800) != 0) {
+        AddGameDebris(debris_sys, effect->debris_id, &position);
+      } else if (locator_count != 0) {
+        for (i = 0; i < position_count; ++i) {
+          AddGameDebris(debris_sys, effect->debris_id, &locator_positions[i]);
+        }
+      } else {
+        AddGameDebris(debris_sys, effect->debris_id, &position);
+      }
+    }
+  checkpoint:
+    Unk_00528a10();
+    if (APIObjPlaySfxByIdFn != 0 && obj != 0 && effect->sound_id != -1) {
+      APIObjPlaySfxByIdFn(effect->sound_id, (effect->flags & 0x8000) != 0
+                                                ? &obj->collision_position
+                                                : 0);
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00598d80
@@ -1421,6 +1985,7 @@ void FUN_0059a2c0(PoiLayersAt59a2c0 *layers, NUMTX *world, NUMTX *joints,
 }
 
 struct DwaAnim;
+// GLOBAL: LEGOBATMAN 0x0095ea64
 extern i32 (*MakeLayerList)(CHARACTER_MODEL_LAYERS *, i16 *, u32);
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a,
                             f32 frame_a, DwaAnim *animation_b, f32 frame_b,
@@ -2191,8 +2756,8 @@ extern int g_unk00a94774;
 extern void *nurndr_forced_mtl;
 void NuSpecialMtlMap(int count, void **materials);
 void NuSpecialConstAlpha(int enabled, float alpha);
-void FUN_0073ab20(void *obj, int a2, int count, short *idx, int a5, int a6,
-                  int a7);
+i32 FUN_0073ab20(void *obj, int a2, int count, short *idx, int a5, int a6,
+                 int a7);
 
 // STUB: LEGOBATMAN 0x0059b860
 void FUN_0059b860(char *obj, int a2, int count, short *idx, int a5, int a6,
@@ -2232,6 +2797,323 @@ void FUN_0059b860(char *obj, int a2, int count, short *idx, int a5, int a6,
     }
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x00a94760
+extern i32 drawcharactermodel_nobsa;
+// GLOBAL: LEGOBATMAN 0x00a94764
+extern i32 drawcharactermodel_noani;
+// GLOBAL: LEGOBATMAN 0x00a94768
+extern i32 drawcharactermodel_restpose;
+// GLOBAL: LEGOBATMAN 0x00a9476c
+extern i32 drawcharactermodel_keepmergeaction;
+// GLOBAL: LEGOBATMAN 0x00a94770
+extern i32 drawcharactermodel_locatorsupdated;
+// GLOBAL: LEGOBATMAN 0x00a94778
+extern void (*APIObjResetShadowMapRenderingFn)(void);
+// GLOBAL: LEGOBATMAN 0x00a9477c
+extern void (*APIObjEnableShadowMapRenderingFn)(void);
+// GLOBAL: LEGOBATMAN 0x00a94738
+extern f32 g_unk00a94738;
+// GLOBAL: LEGOBATMAN 0x0095ea48
+extern f32 g_unk0095ea48;
+// GLOBAL: LEGOBATMAN 0x0095ea4c
+extern f32 g_unk0095ea4c;
+// GLOBAL: LEGOBATMAN 0x0095ea50
+extern f32 g_unk0095ea50;
+// GLOBAL: LEGOBATMAN 0x0095ea54
+extern f32 g_unk0095ea54;
+// GLOBAL: LEGOBATMAN 0x0095ea58
+extern f32 g_unk0095ea58;
+// GLOBAL: LEGOBATMAN 0x029f3f60
+extern i32 g_unk029f3f60;
+
+i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
+                            i32 clip_screen);
+i32 FUN_007143f0(NUHGOBJ_EVAL *object, NUMTX *world, NUMTX *joints, i32 count,
+                 NUVEC *positions, i32 exclusion_mask);
+extern "C" void NuRndrStartReflectionRender(i32 value);
+extern "C" void NuRndrEndReflectionRender(void);
+
+struct Unk59b990Hier {
+  u8 pad000[0x1a0];
+  u8 suppress_shadow_points; // 0x1a0
+  u8 pad1a1[0x1ac - 0x1a1];
+  NUVEC bounds_min; // 0x1ac
+  NUVEC bounds_max; // 0x1b8
+};
+
+struct Unk59b990Obj {
+  u8 pad000[0x1f8];
+  u32 flags_1f8; // 0x1f8
+  u32 flags_1fc; // 0x1fc
+  u8 pad200[0x25a - 0x200];
+  u16 surface_effect_count; // 0x25a
+  u16 surface_effect_id;    // 0x25c
+};
+
+#define DWA(i) ((DwaAnim *)model->model_data_c[i])
+#define ANI(i) ((ANI3_HEADER *)model->model_data_b[i])
+#define CFGF(i) (model->animation_configs[i]->flags & 0x220)
+#define SIZEMAX(a, b) ((a) > (b) ? (a) : (b))
+
+// STUB: LEGOBATMAN 0x0059b990
+// from saga-pc gameapi/apiobject.c (APIDrawCharacterModel)
+i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
+                 void *matrix_ptr, void *secondary, void *reflection_ptr,
+                 void *positions_ptr, void *locators_ptr, void *object_ptr,
+                 u32 flags, void *joints_ptr, i32 joint_count, i32 paused,
+                 f32 frametime, void *output_ptr, void *callback_ptr,
+                 void *debris_ptr) {
+  NUMTX *matrix = (NUMTX *)matrix_ptr;
+  NUMTX *reflection = (NUMTX *)reflection_ptr;
+  nuvec_s *locator_positions = (nuvec_s *)positions_ptr;
+  NUMTX *locator_matrices = (NUMTX *)locators_ptr;
+  Unk59b990Obj *object = (Unk59b990Obj *)object_ptr;
+  NUHGOBJ_JOINT_OVERRIDE *joint_overrides =
+      (NUHGOBJ_JOINT_OVERRIDE *)joints_ptr;
+  CHARACTER_MODEL_LAYERS *model = (CHARACTER_MODEL_LAYERS *)model_ptr;
+  NUMTX *output_matrices = (NUMTX *)output_ptr;
+  void *callback = callback_ptr;
+  void *debris = debris_ptr;
+  ANIMPACKET_s *animation = (ANIMPACKET_s *)animation_ptr;
+  void **dwa = NULL;
+  i32 evaluate_only = 0;
+  i32 result;
+
+  drawcharactermodel_locatorsupdated = 0;
+  if (model == NULL) {
+    return 0;
+  }
+  if (animation != NULL) {
+    if (animation->overlay_animation != -1) {
+      if (MODOK(animation->requested_animation, model_data_b) &&
+          MODOK(animation->overlay_animation, model_data_b)) {
+        if (CFGF(animation->requested_animation) != 0 ||
+            CFGF(animation->overlay_animation) != 0) {
+          evaluate_only = 1;
+        }
+      }
+    } else if (animation->blending != 0 &&
+               MODOK(animation->blend_animation_a, model_data_b) &&
+               MODOK(animation->blend_animation_b, model_data_b)) {
+      if (CFGF(animation->blend_animation_a) != 0 ||
+          CFGF(animation->blend_animation_b) != 0) {
+        evaluate_only = 1;
+      }
+    } else if (animation->blending != 0 &&
+               MODOK(animation->blend_animation_b, model_data_b)) {
+      if (CFGF(animation->blend_animation_b) != 0) {
+        evaluate_only = 1;
+      }
+    } else if (animation->blending != 0 &&
+               MODOK(animation->blend_animation_a, model_data_b)) {
+      if (CFGF(animation->blend_animation_a) != 0) {
+        evaluate_only = 1;
+      }
+    } else if (animation->blending == 0 &&
+               MODOK(animation->animation_index, model_data_b)) {
+      if (CFGF(animation->animation_index) != 0) {
+        evaluate_only = 1;
+      }
+    }
+  }
+  result = 0;
+  if (matrix != NULL) {
+    Unk59b990Hier *hier = (Unk59b990Hier *)model->hierarchy;
+    NUVEC bounds_min = hier->bounds_min;
+    NUVEC bounds_max = hier->bounds_max;
+    f32 size = SIZEMAX(
+        SIZEMAX(bounds_max.x - bounds_min.x, bounds_max.y - bounds_min.y),
+        bounds_max.z - bounds_min.z);
+    if (size < g_unk0095ea48) {
+      size = g_unk0095ea48;
+    } else if (size > g_unk0095ea4c) {
+      size = g_unk0095ea4c;
+    }
+    f32 far_clip = g_unk00a94738;
+    if (size < g_unk0095ea50) {
+      far_clip *= 1.0f - (g_unk0095ea50 - size) * g_unk0095ea58;
+    } else if (size > g_unk0095ea54) {
+      far_clip *= (size - g_unk0095ea54) * g_unk0095ea58 + 1.0;
+    }
+    if ((object == NULL || (object->flags_1f8 & 0x200) == 0) &&
+        NuCameraClipTestExtents(&bounds_min, &bounds_max, matrix, far_clip,
+                                0) == 0 &&
+        (object == NULL || (object->flags_1fc & 0x200000) == 0)) {
+      if (evaluate_only == 0) {
+        goto cleanup;
+      }
+      evaluate_only = 1;
+    } else {
+      evaluate_only = 0;
+    }
+
+    i16 render_indices[32];
+    i32 render_count = MakeLayerList(model, render_indices, flags);
+    if (render_count < 1) {
+      goto cleanup;
+    }
+
+    if (evaluate_only == 0) {
+      if (animation != NULL && drawcharactermodel_nobsa == 0 &&
+          drawcharactermodel_restpose == 0) {
+        if (animation->blending != 0 &&
+            MODOK(animation->blend_animation_a, model_data_c) &&
+            MODOK(animation->blend_animation_b, model_data_c)) {
+          f32 fraction = animation->blend_elapsed / animation->blend_duration;
+          dwa = NuHGobjEvalDwaBlend2(
+              render_count, render_indices, DWA(animation->blend_animation_a),
+              animation->blend_source_time, DWA(animation->blend_animation_b),
+              animation->blend_target_time, fraction);
+        } else if (animation->blending != 0 &&
+                   MODOK(animation->blend_animation_b, model_data_c)) {
+          dwa = FUN_007133c0(render_count, render_indices,
+                             DWA(animation->blend_animation_b),
+                             animation->blend_target_time);
+        } else if (animation->blending != 0 &&
+                   MODOK(animation->blend_animation_a, model_data_c)) {
+          dwa = FUN_007133c0(render_count, render_indices,
+                             DWA(animation->blend_animation_a),
+                             animation->blend_source_time);
+        } else if (animation->blending == 0 &&
+                   MODOK(animation->animation_index, model_data_c)) {
+          dwa = FUN_007133c0(render_count, render_indices,
+                             DWA(animation->animation_index),
+                             animation->current_time);
+        } else {
+          dwa = NULL;
+        }
+      } else {
+        dwa = NULL;
+      }
+    }
+
+    if (animation != NULL && drawcharactermodel_noani == 0 &&
+        drawcharactermodel_restpose == 0) {
+      if (animation->overlay_animation != -1) {
+        if (MODOK(animation->requested_animation, model_data_b) &&
+            MODOK(animation->overlay_animation, model_data_b)) {
+          FUN_00737d60((i32)model->hierarchy,
+                       (u32 *)ANI(animation->requested_animation),
+                       animation->blend_source_time,
+                       (i32)ANI(animation->overlay_animation),
+                       animation->blend_source_time, animation->field_0x44,
+                       joint_count, (i32)joint_overrides, (i32)output_matrices);
+          goto evaluated;
+        }
+      } else if (animation->blending != 0 &&
+                 MODOK(animation->blend_animation_a, model_data_b) &&
+                 MODOK(animation->blend_animation_b, model_data_b)) {
+        f32 fraction = animation->blend_elapsed / animation->blend_duration;
+        FUN_00737d60((i32)model->hierarchy,
+                     (u32 *)ANI(animation->blend_animation_a),
+                     animation->blend_source_time,
+                     (i32)ANI(animation->blend_animation_b),
+                     animation->blend_target_time, fraction, joint_count,
+                     (i32)joint_overrides, (i32)output_matrices);
+        goto evaluated;
+      } else if (animation->blending != 0 &&
+                 MODOK(animation->blend_animation_b, model_data_b)) {
+        NuHGobjEvalAnim2(model->hierarchy, ANI(animation->blend_animation_b),
+                         animation->blend_target_time, joint_count,
+                         joint_overrides, output_matrices);
+        goto evaluated;
+      } else if (animation->blending != 0 &&
+                 MODOK(animation->blend_animation_a, model_data_b)) {
+        NuHGobjEvalAnim2(model->hierarchy, ANI(animation->blend_animation_a),
+                         animation->blend_source_time, joint_count,
+                         joint_overrides, output_matrices);
+        goto evaluated;
+      } else if (animation->blending == 0 &&
+                 MODOK(animation->animation_index, model_data_b)) {
+        NuHGobjEvalAnim2(model->hierarchy, ANI(animation->animation_index),
+                         animation->current_time, joint_count, joint_overrides,
+                         output_matrices);
+        goto evaluated;
+      }
+    }
+    FUN_00713060(model->hierarchy, joint_count, joint_overrides,
+                 output_matrices);
+  evaluated:
+    FUN_0059a2c0((PoiLayersAt59a2c0 *)model, matrix, output_matrices,
+                 locator_positions, locator_matrices);
+    drawcharactermodel_locatorsupdated = 1;
+
+    if (locator_matrices != NULL && paused == 0 && character_data != NULL &&
+        ((CHARACTERDATA *)character_data)->effects != NULL) {
+      FUN_00598240((APICHARACTERMODEL *)model, character_data, animation,
+                   locator_matrices, (Unk598240Object *)object,
+                   (Unk598240Effect *)((CHARACTERDATA *)apicharsys
+                                           ->char_data)[model->model_id]
+                       .effects,
+                   0, frametime, (void (*)(void *, void *, i32, i32))callback,
+                   (APIDEBRISSYS_s *)debris);
+    }
+
+    i32 render_flags = object == NULL || (object->flags_1f8 & 0x200) == 0;
+    if (object != NULL && apicharsys->set_creature_lights != NULL) {
+      ((void (*)(void *))apicharsys->set_creature_lights)(object);
+    }
+
+    if (evaluate_only == 0) {
+      if (object != NULL && (object->flags_1f8 & 0x20000) != 0) {
+        if (APIObjResetShadowMapRenderingFn != NULL) {
+          APIObjResetShadowMapRenderingFn();
+        }
+        FUN_0059b860((char *)model->hierarchy, (i32)matrix, render_count,
+                     render_indices, (i32)output_matrices, (i32)dwa,
+                     render_flags);
+        if (APIObjEnableShadowMapRenderingFn != NULL) {
+          APIObjEnableShadowMapRenderingFn();
+        }
+      }
+      result = FUN_0073ab20(model->hierarchy, (i32)matrix, render_count,
+                            render_indices, (i32)output_matrices, (i32)dwa,
+                            render_flags);
+      if (object != NULL && object->surface_effect_count != 0) {
+        NUVEC points[16];
+
+        if (object->surface_effect_count > 16) {
+          object->surface_effect_count = 16;
+        }
+        FUN_007143f0(model->hierarchy, matrix, output_matrices,
+                     object->surface_effect_count, points, 0);
+        for (i32 i = 0; i < object->surface_effect_count; i++) {
+          AddVariableShotDebrisEffect(object->surface_effect_id,
+                                      (nuvec_s *)&points[i], 1, 0, 0);
+        }
+        object->surface_effect_count = 0;
+      }
+      if (reflection != NULL) {
+        ((Unk59b990Hier *)model->hierarchy)->suppress_shadow_points = 1;
+        if (object == NULL || (object->flags_1f8 & 0x1000) == 0) {
+          g_unk029f3f60 = 1;
+        }
+        NuRndrStartReflectionRender(result);
+        FUN_0073ab20(model->hierarchy, (i32)reflection, render_count,
+                     render_indices, (i32)output_matrices, (i32)dwa,
+                     render_flags);
+        NuRndrEndReflectionRender();
+        if (object == NULL || (object->flags_1f8 & 0x1000) == 0) {
+          g_unk029f3f60 = 0;
+        }
+      }
+    }
+  }
+cleanup:
+  drawcharactermodel_nobsa = 0;
+  drawcharactermodel_noani = 0;
+  drawcharactermodel_restpose = 0;
+  if (animation != NULL && drawcharactermodel_keepmergeaction == 0) {
+    animation->overlay_animation = -1;
+  }
+  drawcharactermodel_keepmergeaction = 0;
+  return result;
+}
+#undef DWA
+#undef ANI
+#undef CFGF
+#undef SIZEMAX
 
 // FUNCTION: LEGOBATMAN 0x0059c3d0
 i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index) {

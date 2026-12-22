@@ -76,7 +76,7 @@ typedef struct SECURITYDOORTYPE_s {
 } SECURITYDOORTYPE;
 
 // GLOBAL: LEGOBATMAN 0x00acd774
-extern SECURITYDOORTYPE *SecurityDoorTypes;
+static SECURITYDOORTYPE *SecurityDoorTypes = 0;
 
 extern i32 g_unk00964b04;
 
@@ -256,7 +256,7 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
 }
 #undef DT
 
-// STUB: LEGOBATMAN 0x00629e10
+// FUNCTION: LEGOBATMAN 0x00629e10
 void SecurityDoor_CreatePlats(SECURITYDOOR *door) {
   i32 i = 0;
   char *obj = (char *)door;

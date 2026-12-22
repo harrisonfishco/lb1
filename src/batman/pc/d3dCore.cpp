@@ -32,7 +32,9 @@ void FUN_00529d40(int width, int height) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00529dd0
-void Unk_00529dd0(void) {}
+static void Unk_00529dd0(...) {}
+// The pointer argument makes VC8 keep the argument-less calls further down.
+void Unk_HookUser_00529dd0(void *p) { Unk_00529dd0(p); }
 
 // FUNCTION: LEGOBATMAN 0x00529de0
 void Unk_00529de0(void) {}
@@ -99,6 +101,7 @@ public:
   void FUN_0052ddc0(char skip);
   void FUN_0052df40(u32 color);
   void FUN_0052e2d0();
+  void BuildDeviceFromResolution(i32 reposition);
 
   u8 pad0[4];
   IDirect3D9 *d3d;          // 0x004
@@ -2145,6 +2148,395 @@ extern i32 g_shadowMethod;
 extern i32 g_unk0094c0a8;
 extern u8 g_unk0094c099, g_unk0094c09a;
 
+// GLOBAL: LEGOBATMAN 0x0094c04c
+extern i32 g_unk0094c04c;
+// GLOBAL: LEGOBATMAN 0x0094c050
+extern i32 g_unk0094c050;
+// GLOBAL: LEGOBATMAN 0x0094c054
+extern i32 g_unk0094c054;
+// GLOBAL: LEGOBATMAN 0x0094c058
+extern i32 g_unk0094c058;
+// GLOBAL: LEGOBATMAN 0x0094c05c
+extern i32 g_unk0094c05c;
+// GLOBAL: LEGOBATMAN 0x0094c060
+extern i32 g_unk0094c060;
+// GLOBAL: LEGOBATMAN 0x0094c064
+extern u32 g_unk0094c064;
+// GLOBAL: LEGOBATMAN 0x0094c068
+extern u8 g_unk0094c068;
+// GLOBAL: LEGOBATMAN 0x0094c06c
+extern i32 g_unk0094c06c;
+// GLOBAL: LEGOBATMAN 0x0094c078
+extern u8 g_unk0094c078;
+// GLOBAL: LEGOBATMAN 0x0094d3a0
+extern i32 g_unk0094d3a0;
+// GLOBAL: LEGOBATMAN 0x009d596c
+extern void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters);
+// GLOBAL: LEGOBATMAN 0x009d6970
+extern i32 g_unk009d6970;
+
+void FUN_00528eb0(void);
+void BeginUnk009d58f4Section(void);
+void EndUnk009d58f4Section(void);
+void FUN_00529c90(int mode);
+u32 FUN_00532460(void);
+void NuVideoSetBrightnessPS(void);
+extern "C" void PCDeviceEvictManagedResources();
+extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags,
+                              u32 colour, f32 depth, u32 stencil);
+extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
+extern "C" void PCDeviceSetSoftwareVertexProcessing(BOOL software);
+
+// CD3DCore as BuildDeviceFromResolution uses it.
+struct CD3DCoreBuildView {
+  i32 f0;
+  IDirect3D9 *d3d;            // 0x004
+  IDirect3DDevice9 *device;   // 0x008
+  u32 thread_id;              // 0x00c
+  D3DCAPS9 caps;              // 0x010
+  D3DPRESENT_PARAMETERS pp;   // 0x140
+  D3DVIEWPORT9 viewport;      // 0x178
+  D3DVIEWPORT9 full_viewport; // 0x190
+  u32 adapter;                // 0x1a8
+  u8 identifier[0x428];       // 0x1ac
+  u32 vendor_id;              // 0x5d4
+  u32 device_id;              // 0x5d8
+  u8 pad5dc[0x5f8 - 0x5dc];
+  D3DDEVTYPE device_type; // 0x5f8
+  u32 creation_flags;     // 0x5fc
+  u8 force_software;      // 0x600
+  u8 pad601[3];
+  HRESULT present_result;      // 0x604
+  D3DDISPLAYMODE desktop_mode; // 0x608
+  u32 mode_count;              // 0x618
+  D3DDISPLAYMODE *modes;       // 0x61c
+  i32 current_mode;            // 0x620
+  i32 nominal_aspect;          // 0x624
+  f32 aspect;                  // 0x628
+  i32 nominal_aspect2;         // 0x62c
+  f32 aspect2;                 // 0x630
+  u8 vsync;                    // 0x634
+  u8 pad635[3];
+  i32 multisample_index; // 0x638
+  u8 multisample_tested; // 0x63c
+  u8 pad63d[3];
+  i32 quality[5]; // 0x640
+  u8 pad654[4];
+  i32 render_target_flags; // 0x658
+  u8 pad65c[0x664 - 0x65c];
+  u8 requested_windowed; // 0x664
+  u8 pad665[3];
+  i32 next_mode; // 0x668
+  u8 next_vsync; // 0x66c
+  u8 pad66d[3];
+  i32 next_multisample;       // 0x670
+  u16 requested_target_count; // 0x674
+  u8 saved_windowed;          // 0x676
+  u8 pad677;
+  i32 saved_mode;         // 0x678
+  u8 saved_vsync;         // 0x67c
+  u8 pad67d[3];           //
+  i32 saved_multisample;  // 0x680
+  u16 saved_target_count; // 0x684
+  u8 pad686[2];
+  i32 saved_aspect; // 0x688
+  u8 pad68c[0x71c - 0x68c];
+  u16 target_count; // 0x71c
+  u8 pad71e[0x730 - 0x71e];
+  u32 target_cache[4]; // 0x730
+  i32 f740;            // 0x740
+  i32 f744;            // 0x744
+};
+
+// STUB: LEGOBATMAN 0x0052d450
+void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
+  CD3DCoreBuildView *s = (CD3DCoreBuildView *)this;
+  BeginUnk009d58f4Section();
+  s->thread_id = GetCurrentThreadId();
+  bool rebuild = true;
+  s->saved_windowed = s->pp.Windowed == 1;
+  s->saved_mode = s->current_mode;
+  s->saved_vsync = s->vsync;
+  s->saved_multisample = s->multisample_index;
+  s->saved_target_count = s->target_count;
+  s->saved_aspect = g_unk0094c070;
+  s->d3d->GetDeviceCaps(0, D3DDEVTYPE_HAL, &s->caps);
+  s->pp.hDeviceWindow = g_hwnd_0ad31c4;
+  s->pp.Windowed = s->requested_windowed;
+  s->pp.EnableAutoDepthStencil = 1;
+  s->pp.Flags = 2;
+  s->pp.SwapEffect = D3DSWAPEFFECT_DISCARD;
+  s->pp.BackBufferCount = 1;
+  s->pp.AutoDepthStencilFormat = D3DFMT_D24S8;
+  if (s->next_vsync != 0 && (s->caps.PresentationIntervals & 1) == 0) {
+    s->next_vsync = 0;
+  }
+  s->vsync = s->next_vsync;
+  if (s->vsync != 0) {
+    s->pp.PresentationInterval = 1;
+    s->pp.BackBufferCount = 2;
+  } else {
+    s->pp.PresentationInterval = 0x80000000;
+  }
+  if (s->pp.Windowed != 0 && reposition != 0) {
+    RECT r;
+    i32 window_y = g_unk0094c060;
+    i32 client_height = g_unk0094c058;
+    i32 window_x = g_unk0094c05c;
+    i32 client_width = g_unk0094c054;
+    r.left = window_x;
+    r.top = window_y;
+    r.right = client_width + window_x;
+    r.bottom = client_height + window_y;
+    AdjustWindowRect(&r, GetWindowLongA(g_hwnd_0ad31c4, GWL_STYLE), FALSE);
+    r.right -= r.left;
+    r.bottom -= r.top;
+    if (r.left < 0) {
+      r.left = ((i32)s->desktop_mode.Width - r.right) / 2;
+    }
+    if (r.top < 0) {
+      r.top = ((i32)s->desktop_mode.Height - r.bottom) / 2;
+    }
+    MoveWindow(g_hwnd_0ad31c4, r.left, r.top, r.right, r.bottom, TRUE);
+  }
+  if (s->d3d->CheckDeviceType(0, D3DDEVTYPE_HAL, s->modes[s->next_mode].Format,
+                              D3DFMT_A8R8G8B8, s->pp.Windowed) < 0) {
+    s->pp.BackBufferFormat = s->modes[s->next_mode].Format;
+  } else {
+    s->pp.BackBufferFormat = D3DFMT_A8R8G8B8;
+  }
+  s->pp.BackBufferWidth = s->modes[s->next_mode].Width;
+  s->pp.BackBufferHeight = s->modes[s->next_mode].Height;
+  s->pp.FullScreen_RefreshRateInHz = s->modes[s->next_mode].RefreshRate;
+  if (s->pp.Windowed != 0) {
+    s->pp.FullScreen_RefreshRateInHz = 0;
+  }
+  s->creation_flags = 0;
+  if (s->force_software == 0) {
+    s->creation_flags = D3DCREATE_PUREDEVICE;
+  }
+  if (g_unk0094c078 != 0) {
+    s->creation_flags |= D3DCREATE_MULTITHREADED;
+  }
+  if (s->force_software == 0) {
+    if (s->caps.VertexShaderVersion >= 0xfffe0101) {
+      s->creation_flags |= D3DCREATE_HARDWARE_VERTEXPROCESSING;
+    } else if ((s->caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) != 0) {
+      s->creation_flags |= D3DCREATE_MIXED_VERTEXPROCESSING;
+    } else {
+      s->creation_flags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+    }
+  } else {
+    s->creation_flags |= D3DCREATE_SOFTWARE_VERTEXPROCESSING;
+  }
+  s->device_type = D3DDEVTYPE_HAL;
+  s->adapter = 0;
+  s->d3d->GetAdapterIdentifier(0, 0, (D3DADAPTER_IDENTIFIER9 *)s->identifier);
+  if (!s->multisample_tested) {
+    for (i32 i = 0; i != 5; ++i) {
+      DWORD colour = 0;
+      DWORD depth = 0;
+      bool supported = true;
+      if (s->d3d->CheckDeviceMultiSampleType(
+              s->adapter, s->device_type, s->pp.BackBufferFormat,
+              s->pp.Windowed,
+              (D3DMULTISAMPLE_TYPE)PCGraphicsMultisampleTypes[i],
+              &colour) < 0) {
+        supported = false;
+      } else if (s->d3d->CheckDeviceMultiSampleType(
+                     s->adapter, s->device_type, s->pp.AutoDepthStencilFormat,
+                     s->pp.Windowed,
+                     (D3DMULTISAMPLE_TYPE)PCGraphicsMultisampleTypes[i],
+                     &depth) < 0) {
+        supported = false;
+      }
+      u32 maximum = colour > depth ? colour : depth;
+      if (maximum == 0) {
+        supported = false;
+      }
+      s->quality[i] = !(i == 1 && s->vendor_id == 0x10de &&
+                        (s->device_id == 0x312 || s->device_id == 0x311 ||
+                         s->device_id == 0x314 || s->device_id == 0x31a)) &&
+                              supported
+                          ? maximum - 1
+                          : -1;
+    }
+    s->quality[0] = 0;
+    s->render_target_flags = 0;
+    s->multisample_tested = 1;
+  }
+  if (s->multisample_tested && s->quality[s->next_multisample] != -1) {
+    s->multisample_index = s->next_multisample;
+  } else if (!s->multisample_tested || s->quality[s->multisample_index] == -1) {
+    s->multisample_index = 0;
+  }
+  s->pp.MultiSampleType =
+      (D3DMULTISAMPLE_TYPE)PCGraphicsMultisampleTypes[s->multisample_index];
+  s->pp.MultiSampleQuality = s->quality[s->multisample_index] < 0
+                                 ? 0
+                                 : s->quality[s->multisample_index];
+  FUN_0052ac00();
+  if (s->f744 != 0) {
+    s->pp.Flags &= ~2;
+    s->pp.EnableAutoDepthStencil = 0;
+  }
+  if (s->device == 0) {
+    g_unk009d6970 =
+        s->d3d->CreateDevice(s->adapter, s->device_type, s->pp.hDeviceWindow,
+                             s->creation_flags, &s->pp, &s->device);
+    i32 retries = 5;
+    while (g_unk009d6970 < 0 && retries != 0) {
+      Sleep(500);
+      --retries;
+      g_unk009d6970 =
+          s->d3d->CreateDevice(s->adapter, s->device_type, s->pp.hDeviceWindow,
+                               s->creation_flags, &s->pp, &s->device);
+    }
+    if (s->device == 0) {
+      s->pp.BackBufferWidth = 640;
+      s->pp.BackBufferHeight = 480;
+      s->pp.FullScreen_RefreshRateInHz = 60;
+      g_unk009d6970 =
+          s->d3d->CreateDevice(s->adapter, s->device_type, s->pp.hDeviceWindow,
+                               s->creation_flags, &s->pp, &s->device);
+      if (s->device == 0) {
+        switch (g_unk009d6970) {
+        case (i32)0x8876017c:
+          g_nuConsole.ExitNow("Out of Video Memory. Application will now exit");
+          break;
+        case (i32)0x88760868:
+          g_nuConsole.ExitNow("Lost d3d device. Application will now exit");
+          break;
+        case (i32)0x8876086a:
+          g_nuConsole.ExitNow(
+              "d3d device unavailable. Application will now exit");
+          break;
+        default:
+          g_nuConsole.SendD3DWarning(g_unk009d6970,
+                                     "Failed to create d3d device!");
+          g_nuConsole.ExitNow("Failed to create d3d device. Application will "
+                              "now exit.\nError = 0x%x",
+                              g_unk009d6970);
+          break;
+        }
+      }
+    }
+    i32 w = s->pp.BackBufferWidth;
+    g_unk029f3f74 = w;
+    i32 h = s->pp.BackBufferHeight;
+    g_unk0968f60 = w / 2;
+    g_unk029f3f78 = h;
+    g_unk0968f64 = h / 2;
+  } else if (g_unk0094d3a0 != 0) {
+    HRESULT cooperative = PCDeviceTestCooperativeLevel();
+    if (cooperative < 0) {
+      switch (cooperative) {
+      default:
+        Unk_00529dd0();
+        SendMessageA(g_hwnd_0ad31c4, WM_CLOSE, 0, 0);
+        break;
+      case (i32)0x88760869:
+        PCDeviceEvictManagedResources();
+        ((void (*)(i32))FUN_00528eb0)(0);
+        s->device->Reset(&s->pp);
+        FUN_00529c90(0);
+        rebuild = false;
+        break;
+      case (i32)0x88760868:
+        if (g_unk009d596c != 0) {
+          g_unk009d596c(&s->pp);
+        }
+        break;
+      case (i32)0x88760827:
+        Unk_00529dd0();
+        SendMessageA(g_hwnd_0ad31c4, WM_CLOSE, 0, 0);
+        break;
+      }
+    } else {
+      PCDeviceEvictManagedResources();
+      ((void (*)(i32))FUN_00528eb0)(1);
+      s->device->Reset(&s->pp);
+      i32 w = s->pp.BackBufferWidth;
+      g_unk029f3f74 = w;
+      i32 h = s->pp.BackBufferHeight;
+      g_unk0968f60 = w / 2;
+      g_unk029f3f78 = h;
+      g_unk0968f64 = h / 2;
+      FUN_00529c90(1);
+      rebuild = false;
+    }
+  }
+  i32 vendor_quality;
+  if (s->vendor_id == 0x10de) {
+    vendor_quality = FUN_0052bec0();
+  } else if (s->vendor_id != 0x1002 || (vendor_quality = FUN_00532460()) < 1) {
+    vendor_quality = 1;
+  }
+  g_unk0094c07c = vendor_quality;
+  s->multisample_index = 0;
+  for (i32 i = 0; i != 5; ++i) {
+    if (PCGraphicsMultisampleTypes[i] == (u32)s->pp.MultiSampleType) {
+      s->multisample_index = i;
+      break;
+    }
+  }
+  u32 height = s->pp.BackBufferHeight;
+  u32 width = s->pp.BackBufferWidth;
+  i32 aspect_mode = DetermineNominalAspectRatio(width, height);
+  s->nominal_aspect2 = aspect_mode;
+  s->aspect2 = (f32)width / (f32)height;
+  if (g_unk0094c070 != 3) {
+    aspect_mode = g_unk0094c070;
+  }
+  g_unkadf658 = aspect_mode;
+  s->current_mode =
+      FindNearestMode(s->pp.BackBufferWidth, s->pp.BackBufferHeight,
+                      s->pp.Windowed != 0 ? s->modes[s->next_mode].RefreshRate
+                                          : s->pp.FullScreen_RefreshRateInHz);
+  s->device->GetDeviceCaps(&s->caps);
+  if (rebuild) {
+    FUN_0052c230();
+  }
+  FUN_0052d040();
+  PCDeviceClear(0, 0, 1, 0, 1.0f, 0);
+  s->present_result = s->device->Present(0, 0, 0, 0);
+  FUN_0052ac00();
+  for (i32 i = 0; i != 8; ++i) {
+    PCDeviceSetSamplerState(i, D3DSAMP_MAGFILTER, 2);
+    PCDeviceSetSamplerState(i, D3DSAMP_MINFILTER, 2);
+    PCDeviceSetSamplerState(i, D3DSAMP_MIPFILTER, 2);
+  }
+  if (g_unk009d10c4 == 0) {
+    PCDeviceSetSoftwareVertexProcessing(0);
+  }
+  PCDeviceSetRenderState(D3DRS_MULTISAMPLEANTIALIAS, s->multisample_index != 0);
+  for (i32 i = 0; i != 4; ++i) {
+    s->target_cache[i] = 0;
+  }
+  s->f740 = -1;
+  g_unk0094c04c = g_unk029f3f74;
+  g_unk0094c050 = g_unk029f3f78;
+  if (s->pp.Windowed == 0) {
+    g_unk0094c064 = s->pp.FullScreen_RefreshRateInHz;
+  }
+  g_unk0094c068 = s->vsync;
+  g_unk0094c06c = s->multisample_index;
+  g_PCSettings.FUN_00524330();
+  s->full_viewport.X = 0;
+  s->full_viewport.Y = 0;
+  s->full_viewport.Width = g_unk029f3f74;
+  s->full_viewport.Height = g_unk029f3f78;
+  s->full_viewport.MinZ = 0.0f;
+  s->full_viewport.MaxZ = 1.0f;
+  s->requested_windowed = s->pp.Windowed == 1;
+  s->next_mode = s->current_mode;
+  s->next_vsync = s->vsync;
+  s->next_multisample = s->multisample_index;
+  s->requested_target_count = s->target_count;
+  NuVideoSetBrightnessPS();
+  EndUnk009d58f4Section();
+}
+
 // FUNCTION: LEGOBATMAN 0x0052ddc0
 void CD3DCore::FUN_0052ddc0(char skip) {
   char *p = (char *)this;
@@ -2305,16 +2697,6 @@ void CD3DCoreRes::FUN_0052e230() {
 extern "C" void
 PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements,
                                 IDirect3DVertexDeclaration9 **decl);
-// GLOBAL: LEGOBATMAN 0x0094c04c
-extern i32 g_unk0094c04c;
-// GLOBAL: LEGOBATMAN 0x0094c050
-extern i32 g_unk0094c050;
-// GLOBAL: LEGOBATMAN 0x0094c064
-extern u32 g_unk0094c064;
-// GLOBAL: LEGOBATMAN 0x0094c068
-extern u8 g_unk0094c068;
-// GLOBAL: LEGOBATMAN 0x0094c06c
-extern i32 g_unk0094c06c;
 // GLOBAL: LEGOBATMAN 0x0094dff0
 extern D3DVERTEXELEMENT9 g_unk0094dff0[];
 // GLOBAL: LEGOBATMAN 0x0094e020

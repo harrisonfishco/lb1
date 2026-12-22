@@ -64,11 +64,86 @@ struct PART_s {
   f32 f22c;
 };
 
-struct GameObject_s;
+struct nupad_s;
+
+struct AreaCharInfoView {
+  u8 pad000[0x13c];
+  u32 flags13c; // 0x13c
+  u8 pad140[0x236 - 0x140];
+  i8 b236; // 0x236
+};
+struct AreaCharDataView {
+  u8 pad00[4];
+  u32 model_flags; // 0x04
+  u8 pad08[0x24 - 8];
+  AreaCharInfoView *p24; // 0x24
+};
+struct AreaPadView {
+  nupad_s *pad0;
+};
+struct AreaDeflectView {
+  u8 pad00[0x14];
+  u8 b14; // 0x14
+};
+
+struct GameObject_s { // size 0x1648
+  u8 pad000[0x54];
+  AreaCharDataView *p54; // 0x54
+  u8 pad058[0x80 - 0x58];
+  nuvec_s v80; // 0x80
+  u8 pad08c[0x178 - 0x8c];
+  nuvec_s collision_min; // 0x178
+  nuvec_s collision_max; // 0x184
+  u8 pad190[0x1dc - 0x190];
+  f32 radius; // 0x1dc
+  f32 height; // 0x1e0
+  u8 pad1e4[4];
+  unsigned __int64 collide_mask; // 0x1e8
+  u8 pad1f0[8];
+  u32 flags1f8; // 0x1f8
+  union {
+    u32 flags1fc; // 0x1fc
+    u8 b1fc;
+  };
+  f32 f200; // 0x200
+  u8 pad204[4];
+  f32 f208; // 0x208
+  u8 pad20c[0x24c - 0x20c];
+  char b24c; // 0x24c
+  u8 pad24d[0x257 - 0x24d];
+  u8 b257; // 0x257
+  u8 pad258[0x9db - 0x258];
+  i8 b9db; // 0x9db
+  u8 pad9dc[0x112c - 0x9dc];
+  AreaPadView *p112c; // 0x112c
+  u8 pad1130[0x1144 - 0x1130];
+  AreaDeflectView *p1144; // 0x1144
+  u8 pad1148[0x11cc - 0x1148];
+  f32 f11cc; // 0x11cc
+  u8 pad11d0[0x1321 - 0x11d0];
+  u8 shield_hitpoints; // 0x1321
+  u8 pad1322[0x140c - 0x1322];
+  u32 flags140c; // 0x140c
+  u32 flags1410; // 0x1410
+  u8 pad1414[0x142c - 0x1414];
+  u32 invulnerable_except; // 0x142c
+  u8 pad1430[0x1534 - 0x1430];
+  f32 f1534; // 0x1534
+  u8 pad1538[0x154c - 0x1538];
+  f32 flicker_time; // 0x154c
+  u8 pad1550[0x15c7 - 0x1550];
+  i8 current_hp; // 0x15c7
+  u8 pad15c8[0x1648 - 0x15c8];
+};
 
 struct EXPLOSION {
-  i32 field_0x00;
-  i32 field_0x04;
+  union {
+    struct {
+      i32 field_0x00;
+      i32 field_0x04;
+    };
+    unsigned __int64 hit_mask; // collide_mask bits already hit
+  };
   GameObject_s *object;
   nuvec_s position;
   f32 field_0x18;
@@ -184,22 +259,294 @@ static void FUN_005f6eb0(Unk5f6eb0Obj *o) {
   }
 }
 
-// Keeps FUN_005f6eb0 alive and static until its callers (0x005f7570...) are
-// in this file.
-void Unk_InlineUser_005f6eb0(Unk5f6eb0Obj *a, Unk5f6eb0Obj *b, Unk5f6eb0Obj *c,
-                             Unk5f6eb0Obj *d) {
-  FUN_005f6eb0(a);
-  FUN_005f6eb0(b);
-  FUN_005f6eb0(c);
-  FUN_005f6eb0(d);
+extern f32 FRAMETIME;
+
+struct CHARCONTEXTINFO_s {
+  u8 pad0[8];
+  unsigned __int64 flags; // 0x08
+};
+// GLOBAL: LEGOBATMAN 0x0094176c
+extern CHARCONTEXTINFO_s *CInfo;
+// GLOBAL: LEGOBATMAN 0x00ab3648
+extern i32 g_unk00ab3648;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern GameObject_s *g_unk00ab364c;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+// GLOBAL: LEGOBATMAN 0x00ad1178
+extern i32 Arcade;
+// GLOBAL: LEGOBATMAN 0x00962244
+extern const f32 g_unk00962244;
+
+struct APIDEBRISSYS_s;
+struct BoltTypeKw_s;
+struct BTWorld_s;
+BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
+extern WORLDINFO_s *g_unk00960894;
+struct BoltObj_s;
+struct BOLT_s;
+struct bolt_s { // size 0x138
+  BoltTypeKw_s *type;
+  BoltObj_s *owner;
+  u32 pad008[(0x88 - 8) / 4];
+  nuvec_s position; // 0x88
+  u32 pad094[(0xf0 - 0x94) / 4];
+  unsigned __int64 flags; // 0xf0
+  u32 pad0f8[2];
+  u16 pad100;
+  u8 active;  // 0x102
+  u8 type_id; // 0x103
+  u32 pad104[(0x138 - 0x104) / 4];
+};
+typedef struct bolt_s BOLT;
+struct BoltPart_s;
+
+i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,
+                     i32 count, u16 z_rotation, u16 y_rotation);
+void NewRumble(nupad_s *pad, float strength, i32);
+i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
+                              float y_radius_a, nuvec_s *position_b,
+                              float radius_b, float y_radius_b);
+extern "C" f32 NuFsqrt(f32 f);
+i32 qrand(void);
+i32 Arcade_GetMode(u32 *flags);
+void Arcade_PlayerKilled(i32 player_index, i32 extra);
+void Arcade_PadLight(i32 p);
+void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
+                  BOLT_s *bolt);
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
+              i32 flags, i32 probe, i32 context);
+struct Obj005dfb50;
+i32 FUN_005dfb50(Obj005dfb50 *obj);
+i32 Player_HasInvincibility(GameObject_s *object);
+i32 GizmoBlowUp_Hit(BoltObj_s *owner, nuvec_s *points, i32 count, f32 radius,
+                    nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt_ptr,
+                    i32 as_bolt, u8 *hit_flags);
+BoltPart_s *Bolt_HitParts(BOLT *bolt, nuvec_s *points, nuvec_s *minimum,
+                          nuvec_s *maximum, f32 radius, i32 reason);
+
+// STUB: LEGOBATMAN 0x005f6f10
+void UpdateExplosion_Generic(EXPLOSION *explosion) {
+  f32 progress;
+  f32 radius;
+  f32 inverse;
+  f64 vertical_offset;
+  f32 squared;
+  f32 normalized;
+  u16 angle;
+  i32 hit_flags;
+  i32 i;
+  i32 count;
+  i32 hit_character = 0;
+  i32 damage;
+  i32 hit_type;
+  nuvec_s position;
+  nuvec_s maximum;
+  nuvec_s minimum;
+  nuvec_s points[3];
+  GameObject_s *target;
+  GameObject_s *source;
+  BOLT bolt;
+  f32 x;
+  f32 z;
+
+  progress = explosion->field_0x1c / explosion->field_0x20;
+  radius = explosion->field_0x18 * progress;
+  angle = explosion->field_0x2c;
+  if ((explosion->field_0x24 & 0x10) != 0) {
+    vertical_offset = (f64)progress * (f64)0.1f;
+    for (i = 0; i < 5; ++i) {
+      count = ParticlesPerSecond(40.0f, FRAMETIME);
+      position.x = radius * NuSinApprox(angle) + explosion->position.x;
+      position.y = vertical_offset + explosion->position.y;
+      position.z = radius * NuSinApprox(angle + 0x4000) + explosion->position.z;
+      AddGameDebrisRot(*(APIDEBRISSYS_s **)((u8 *)g_unk00960894 + 0x138),
+                       (i16)explosion->field_0x2e, &position, count, 0, 0);
+      angle += 0x3333;
+    }
+  }
+  minimum.x = explosion->position.x - radius;
+  minimum.z = explosion->position.z - radius;
+  maximum.x = radius + explosion->position.x;
+  maximum.z = radius + explosion->position.z;
+  minimum.y = explosion->position.y - radius;
+  maximum.y = radius + explosion->position.y;
+  if ((explosion->field_0x24 & 0x100) == 0) {
+    target = g_unk00ab364c;
+    for (i = 0; i < g_unk00ab3648; ++i, ++target) {
+      if ((target->flags1fc & 1) == 0 || (target->flags1fc & 0x1000) == 0 ||
+          target->b257 != 0) {
+        continue;
+      }
+      if ((CInfo[target->b9db].flags & 0x8000) != 0 ||
+          (CInfo[target->b9db].flags & 0x20000000) != 0) {
+        continue;
+      }
+      if ((target->p54->p24->flags13c & 0x8000) != 0) {
+        continue;
+      }
+      if ((explosion->field_0x24 & 0x80) != 0 &&
+          (target->p54->model_flags & 0x10) != 0) {
+        continue;
+      }
+      if ((explosion->field_0x24 & 0x4000) != 0 && target->b24c != -1) {
+        continue;
+      }
+      if ((explosion->field_0x24 & 0x20000) != 0 &&
+          target->p54->p24->b236 >= 0 &&
+          target->p54->p24->b236 == (i8)explosion->field_0x34 &&
+          (target->p1144 == 0 || (target->p1144->b14 & 4) != 0)) {
+        continue;
+      }
+      if ((explosion->field_0x24 & 8) == 0 &&
+          ((target->collide_mask & explosion->hit_mask) != 0 ||
+           explosion->object == target)) {
+        continue;
+      }
+      if (target->collision_min.x > maximum.x ||
+          target->collision_max.x < minimum.x ||
+          target->collision_min.y > maximum.y ||
+          target->collision_max.y < minimum.y ||
+          target->collision_min.z > maximum.z ||
+          target->collision_max.z < minimum.z) {
+        continue;
+      }
+      if (!SphereSphereOverlapScaleY(&target->v80, target->radius,
+                                     target->height, &explosion->position,
+                                     radius, radius)) {
+        continue;
+      }
+      if ((explosion->field_0x24 & 8) != 0) {
+        x = target->v80.x - explosion->position.x;
+        z = target->v80.z - explosion->position.z;
+        if (x == 0.0f && z == 0.0f) {
+          x = qrand() * (f64)(1.0f / 65535.0f) - 0.5;
+          z = qrand() * (f64)(1.0f / 65535.0f) - 0.5;
+        }
+        squared = x * x + z * z;
+        inverse = 1.0f / NuFsqrt(squared);
+        normalized = x * inverse;
+        target->f200 = normalized * g_unk00962244;
+        normalized = z * inverse;
+        target->f208 = normalized * g_unk00962244;
+      }
+      if (hit_character || (explosion->field_0x24 & 1) == 0) {
+        continue;
+      }
+      if ((target->collide_mask & explosion->hit_mask) != 0 ||
+          explosion->object == target || target->f1534 > 0.0f ||
+          ((target->flags1410 & 0x4000000) != 0 &&
+           (target->invulnerable_except & 0x200) == 0)) {
+        continue;
+      }
+      if (target->b24c != -1 && !(target->flicker_time <= 0.0f) &&
+          (explosion->field_0x24 & 0x2000) == 0) {
+        continue;
+      }
+      if (explosion->object != 0 &&
+          !(Arcade_GetMode(0) == 0 && (explosion->field_0x24 & 0x10010) != 0)) {
+        if ((target->b24c != -1 || explosion->object->b24c == -1) &&
+            (target->b24c == -1 ||
+             (explosion->object->b24c != -1 && target->f11cc != 1.0f)) &&
+            ((target->flags1f8 ^ explosion->object->flags1f8) & 1) == 0) {
+          continue;
+        }
+      }
+      explosion->hit_mask |= target->collide_mask;
+      if (target->f11cc >= (f64)0.99f) {
+        ObjHitShield(explosion->object, target, target->shield_hitpoints, 0);
+        if ((explosion->field_0x24 & 0x20) == 0) {
+          goto hit_done;
+        }
+      }
+      if (FUN_005dfb50((Obj005dfb50 *)target)) {
+        goto hit_done;
+      }
+      if ((target->b1fc & 0x80) != 0 && Player_HasInvincibility(target)) {
+        damage = 0;
+      } else if ((explosion->field_0x24 & 0x800) != 0 &&
+                 (target->flags140c & 0x80000000) == 0) {
+        damage = -1;
+      } else if ((explosion->field_0x24 & 0x20) != 0 &&
+                 (target->flags140c & 0x80000000) == 0 &&
+                 target->current_hp > 0) {
+        damage = -1;
+      } else {
+        damage = explosion->field_0x32;
+      }
+      source = explosion->object;
+      if (source == 0) {
+        if (explosion->field_0x33 == 0) {
+          source = Player[0];
+        } else if (explosion->field_0x33 == 1) {
+          source = Player[1];
+        }
+      }
+      hit_flags = explosion->field_0x28 | 0x200;
+      if (source != 0) {
+        hit_flags |= ObjHitObj_Flags(source);
+      }
+      if ((explosion->field_0x24 & 0x200) != 0) {
+        hit_flags |= 0x4000;
+      }
+      if (ObjHitObj(source, target, damage, hit_flags, 0, 1) == 2) {
+        if (source != 0) {
+          nupad_s *pad = source->p112c->pad0;
+          NewRumble(pad, 0.5f, 0);
+        }
+        ++explosion->field_0x30;
+        if ((explosion->field_0x24 & 0x200) != 0 &&
+            (explosion->field_0x33 == 0 || explosion->field_0x33 == 1) &&
+            Arcade != 0) {
+          if (target->b24c == 0 || target->b24c == 1) {
+            Arcade_PlayerKilled(target->b24c == 0, 0);
+          } else if (target->b24c == -1) {
+            Arcade_PadLight((i8)explosion->field_0x33);
+          }
+        }
+      }
+      FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
+    hit_done:
+      hit_character = 1;
+    }
+  }
+  if (!hit_character && (explosion->field_0x24 & 2) != 0) {
+    if ((explosion->field_0x24 & 0x10) != 0) {
+      hit_type = 3;
+    } else if ((explosion->field_0x24 & 0x100) != 0) {
+      hit_type = 7;
+    } else if ((explosion->field_0x24 & 0x200) != 0) {
+      hit_type = 8;
+    } else {
+      hit_type = (explosion->field_0x24 & 0x8000) != 0 ? 9 : 2;
+    }
+    if (GizmoBlowUp_Hit((BoltObj_s *)explosion->object, &explosion->position, 1,
+                        radius, &minimum, &maximum, 0, hit_type, 0)) {
+      FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
+      return;
+    }
+  }
+  if (!((explosion->field_0x24 & 0x100) == 0 &&
+        (explosion->field_0x24 & 4) != 0)) {
+    return;
+  }
+  bolt.owner = (BoltObj_s *)explosion->object;
+  bolt.active = 0;
+  bolt.flags = 0x200;
+  points[1] = explosion->position;
+  bolt.position = explosion->position;
+  bolt.type_id = 1;
+  bolt.type = BoltType_FindByID(1, (BTWorld_s *)g_unk00960894);
+  if (Bolt_HitParts(&bolt, points, &minimum, &maximum, radius, 0) != 0) {
+    FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
+  }
 }
 
-extern f32 FRAMETIME;
 struct ExplOwner5f7710 {
   char pad0[0x1fc];
   u32 flags_1fc;
 };
-void UpdateExplosion_Generic(EXPLOSION *e);
 
 // FUNCTION: LEGOBATMAN 0x005f7710
 void UpdateExplosions(void) {
@@ -458,14 +805,10 @@ void FUN_005f7f40(nuvec_s *out, nuvec_s *normal, f32 scale) {
   }
 }
 
-struct BoltTypeKw_s;
-struct BTWorld_s;
-BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 float NuVecDot(nuvec_s *a, nuvec_s *b);
 float NuVecNorm(nuvec_s *out, nuvec_s *v);
 i32 NuAtan2D(f32 dx, f32 dy);
 extern nuvec_s v001;
-extern WORLDINFO_s *g_unk00960894;
 
 struct BoltTypeTargetView {
   u8 pad0[0x58];

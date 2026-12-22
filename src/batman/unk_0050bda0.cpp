@@ -358,11 +358,12 @@ struct Unk0050db90Tgt {
   char pad0[0x28];
   f32 f28;
 };
-extern f32 g_unk009cf564;
+// GLOBAL: LEGOBATMAN 0x009cf564
+static f32 g_unk009cf564 = 0.0f;
 extern f32 g_unk00945724;
 extern f32 FRAMETIME;
 
-// STUB: LEGOBATMAN 0x0050db90
+// FUNCTION: LEGOBATMAN 0x0050db90
 void FUN_0050db90(Unk0050db90Obj *obj, Unk0050db90Out *out) {
   f32 t = 0.0f;
   if (g_unk009c9fd0 == 0 || obj == g_unk009c9fd0) {
