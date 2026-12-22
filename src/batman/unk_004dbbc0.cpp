@@ -873,7 +873,7 @@ i32 FUN_004ddc80(PanelObjView_004dfc30 *obj, f32 x, f32 y, f32 scale,
     } else {
       draw_alpha = 0.5f;
     }
-    draw_alpha = (f32)(0.99 < draw_alpha * alpha ? 0.99 : draw_alpha * alpha);
+    draw_alpha = 0.99f < draw_alpha * alpha ? 0.99f : draw_alpha * alpha;
     if (slot != 0) {
       if (i < current) {
         slot->x = x;

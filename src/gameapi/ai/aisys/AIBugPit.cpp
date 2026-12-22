@@ -8783,7 +8783,23 @@ struct BugPitFreePool {
   i32 Overflow(void *p, i32 size);
   void Reset(i32 a);
 
+  // Free() of one 0x120-byte BugPitData: bucket 8.
+  __forceinline void DeleteData(void *p) {
+    if (!p) {
+      return;
+    }
+    ((ChainOwner *)this)->Unlink((char *)p, 0x120);
+    void **head = &lists[8];
+    *(void **)p = *head;
+    *head = p;
+    total++;
+    counts[8]++;
+  }
+
   __forceinline void Free(void *p, i32 n) {
+    if (!p) {
+      return;
+    }
     i32 m = n - 1;
     i32 rounded = ((m <= 0 ? 0 : m) / 32 + 1) * 32;
     i32 m2 = rounded - 1;
@@ -8894,15 +8910,9 @@ void BugPitDataList::DestroyNode(BugPitRawBlock *&blk, BugPitData *&node) {
       n->cells[i] = 0;
     }
     i32 cnt = n->cellCount;
-    if (n->cells) {
-      pool->Free(n->cells, cnt * 4);
-    }
-    if (n->aux) {
-      pool->Free(n->aux, cnt * 12);
-    }
-    if (node) {
-      pool->Free(node, 0x120);
-    }
+    pool->Free(n->cells, cnt * 4);
+    pool->Free(n->aux, cnt * 12);
+    pool->DeleteData(node);
     node = 0;
   }
   if (blk) {

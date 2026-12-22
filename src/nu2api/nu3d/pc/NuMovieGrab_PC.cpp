@@ -370,14 +370,17 @@ extern Unk006e92e0Geom *g_unk029f1b04;
 
 // Accumulates per-vertex normal and tangent over a range of triangles
 // (vertices are 0x40 bytes: normal at +0x10, tangent at +0x20, v at +0x34).
-// STUB: LEGOBATMAN 0x006e92e0
+// FUNCTION: LEGOBATMAN 0x006e92e0
 i32 __stdcall FUN_006e92e0(Unk006e94b0Arg *a) {
   f32 e1[3], e2[3], n1[3], n2[3], c[3], t[3];
   for (u32 i = a->start; i < a->end; i++) {
-    u32 *tri = g_unk029f1b04->tris + i * 3;
-    char *v0 = g_nuInstSurfGeomUnk029f3ecc + tri[0] * 0x40;
-    char *v1 = g_nuInstSurfGeomUnk029f3ecc + tri[1] * 0x40;
-    char *v2 = g_nuInstSurfGeomUnk029f3ecc + tri[2] * 0x40;
+    struct Tri {
+      u32 a, b, c;
+    };
+    Tri tri = ((Tri *)g_unk029f1b04->tris)[i];
+    char *v0 = g_nuInstSurfGeomUnk029f3ecc + tri.a * 0x40;
+    char *v1 = g_nuInstSurfGeomUnk029f3ecc + tri.b * 0x40;
+    char *v2 = g_nuInstSurfGeomUnk029f3ecc + tri.c * 0x40;
     NuVecSub(e1, v1, v0);
     f32 dv1 = *(f32 *)(v1 + 0x34) - *(f32 *)(v0 + 0x34);
     NuVecSub(e2, v2, v1);

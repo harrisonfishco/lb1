@@ -414,7 +414,7 @@ void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode, KnObj *obj,
                        i32 variant, u16 xrot, u16 yrot, nuvec_s *velocity);
 void FUN_00612960(KnObj *obj, i32 animation, i32 mode, f32 vertical_scale);
 
-// STUB: LEGOBATMAN 0x0043de90
+// FUNCTION: LEGOBATMAN 0x0043de90
 void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp) {
@@ -443,7 +443,8 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
     layers = obj->layers1584;
   } else {
     obj->b1590 = 4;
-    layers = FUN_004269a0(obj->cd->gc->layer_mask_dead, obj);
+    layers = obj->cd->gc->layer_mask_dead;
+    layers = FUN_004269a0(layers, obj);
   }
   if (animation != -1) {
     layers = 1u << animation;
@@ -538,7 +539,8 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
     if ((obj->cd->gc->flags144 & 0x40000000) != 0) {
       layers = obj->layers1584;
     } else {
-      layers = FUN_004269a0(obj->cd->gc->layer_mask_dead, obj);
+      layers = obj->cd->gc->layer_mask_dead;
+      layers = FUN_004269a0(layers, obj);
     }
     if (animation != -1) {
       layers = 1u << animation;
@@ -613,9 +615,8 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
           variant = 2;
         }
       }
-    }
-    if (g_unk00960894->area == g_unk009ca938 ||
-        g_unk00960894->area == g_unk009ca900) {
+    } else if (g_unk00960894->area == g_unk009ca938 ||
+               g_unk00960894->area == g_unk009ca900) {
       variant = qrand() / 21846;
     }
     if (variant >= 0) {
@@ -3282,10 +3283,7 @@ void LoseHitPoints(GameObject_s *obj, i32 count) {
     x = -PANEL_HITPOINTSX;
     pos = &heart;
     type = 2;
-    if (coins)
-      y = bob;
-    else
-      y = PANEL_HEARTY + bob;
+    y = coins ? bob : PANEL_HEARTY + bob;
     size = HEARTSIZE;
     scale = 1.0f;
     if (Paused && pause_i_pad != player)
@@ -3295,10 +3293,7 @@ void LoseHitPoints(GameObject_s *obj, i32 count) {
     x = PANEL_HITPOINTSX;
     pos = &heart;
     type = 8;
-    if (coins)
-      y = bob;
-    else
-      y = PANEL_HEARTY + bob;
+    y = coins ? bob : PANEL_HEARTY + bob;
     size = HEARTSIZE;
     scale = 1.0f;
     if (Paused && pause_i_pad != player)
@@ -3745,11 +3740,11 @@ int FUN_005c4610(float *a, float *b) {
 void Unk_RotateScaledAround(f32 *v, f32 *c, i32 angle, f32 k) {
   v[0] -= c[0];
   v[1] -= c[1];
-  f32 xk = v[0] * k;
-  v[0] = xk;
+  v[0] *= k;
+  f32 xk = v[0];
   f32 a = NuSinApprox(angle + 0x4000);
   f32 b = NuSinApprox(angle);
-  f32 nx = v[0] * a - v[1] * b;
+  f32 nx = xk * a - v[1] * b;
   v[1] = v[0] * b + v[1] * a;
   v[0] = nx / k;
   v[0] = v[0] + c[0];
@@ -4373,9 +4368,10 @@ void InteractiveDisplay::RenderWhiteNoise(f32 alpha) const {
         pos.z = 0.0f;
         pos.w = y;
         size.x = pos.x + 1.0;
-        size.y = pos.y + (f64)0.02f;
+        f32 h = pos.y + (f64)0.02f;
+        size.y = h;
         size.z = pos.z + (f64)0.02f;
-        size.w = size.y;
+        size.w = h;
         Unk005c47e0(&pos, &size, colour, (numtl_s *)white_noise_mtl, f22c, 0);
       }
       p++;

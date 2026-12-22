@@ -8,6 +8,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
@@ -335,7 +336,6 @@ struct Unk4b8340Vec {
   f32 x, y, z;
 };
 Unk4b8340Vec *FUN_004b8380(Unk4b8340Vec *out, f32 s, Unk4b8340Vec *v);
-f32 NuSinApprox(i32 angle);
 
 // GLOBAL: LEGOBATMAN 0x00851130
 extern const f64 g_unk00851130;
@@ -565,7 +565,7 @@ static __forceinline f32 TubesFabs(f32 f) {
 }
 
 // from saga-pc legoapi/tubes.cpp (Tubes_Update)
-// STUB: LEGOBATMAN 0x005e5a80
+// FUNCTION: LEGOBATMAN 0x005e5a80
 void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   TUBE *tube;
@@ -615,7 +615,8 @@ void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
             object->contact_count == 0 || !(distance < 0.1224999949336052)) {
           continue;
         }
-        if (TubesFabs(object->contact_normal.y) < NuSinApprox(0x78e3)) {
+        f32 ny = TubesFabs(object->contact_normal.y);
+        if (ny < NuSinApprox(0x78e3)) {
           inverse = 1.0f / NuFsqrt(distance);
           tx *= inverse;
           tz *= inverse;

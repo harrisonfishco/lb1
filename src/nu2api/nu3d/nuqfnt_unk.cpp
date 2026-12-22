@@ -1290,7 +1290,7 @@ void FUN_007317d0(Unk007317d0Scene *s) {
   FUN_006f0c00(s);
 }
 
-// STUB: LEGOBATMAN 0x00731950
+// FUNCTION: LEGOBATMAN 0x00731950
 int FUN_00731950(Unk00731950List *list, int tid) {
   Unk00731950Tex *texture;
   i32 result = -1;
@@ -1329,9 +1329,10 @@ int FUN_00731950(Unk00731950List *list, int tid) {
               --ref_texture->refcnt;
             }
           }
-          i |= 0x4000;
+          result = i | 0x4000;
+        } else {
+          result = i;
         }
-        result = (i32)i;
         break;
       }
       if (result == -1) {

@@ -720,7 +720,7 @@ extern u16 cubeEdgeIndices[24];
 extern void *g_unk029e3c5c;
 void NuVecMtxTransform(BoxCorner *out, BoxCorner *v, BoxMtx *m);
 
-// STUB: LEGOBATMAN 0x0071c380
+// FUNCTION: LEGOBATMAN 0x0071c380
 void FUN_0071c380(NUVEC *min, NUVEC *max, BoxMtx *matrix, u32 colour) {
   BoxCorner corners[8];
   BoxMtx copy;
@@ -778,10 +778,19 @@ void FUN_0071c380(NUVEC *min, NUVEC *max, BoxMtx *matrix, u32 colour) {
     NuVecMtxTransform(&corners[i], &corners[i], &copy);
   }
   FUN_006f5cc0(12, 5, g_unk029e3c5c, 0);
+  u32 alpha = colour & 0xff000000;
   i32 off = 0;
   do {
     u16 idx = *(u16 *)((u8 *)g_unk00897b18 + off);
-    SET_COLOUR_INLINE(colour)
+    if (g_unk029dcc13) {
+      *(u32 *)&g_unk029dcd34->vertex_ptr->c = ((colour & 0xff) << 16) + alpha +
+                                              ((colour >> 16) & 0xff) +
+                                              (colour & 0xff00);
+    } else {
+      *(u32 *)&g_unk029dcd34->vertex_ptr->c = ((colour & 0xfe) << 15) + alpha +
+                                              ((colour >> 1) & 0x7f00) +
+                                              ((colour >> 17) & 0x7f);
+    }
     OCC_POS(&corners[(i16)idx]);
     off += 2;
   } while (off != 0x48);

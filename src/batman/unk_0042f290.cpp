@@ -207,6 +207,7 @@ struct Zap4e0Obj {
   i16 id;
   char pad15b2[0x1638 - 0x15b2];
   i16 shoot_anim;
+  char pad163a[0x1648 - 0x163a];
 };
 // GLOBAL: LEGOBATMAN 0x00937190
 extern char g_unk00937190;
@@ -255,12 +256,11 @@ void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NuVecRotateY(nuvec_s *out, nuvec_s *v, i32 a);
 extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-// STUB: LEGOBATMAN 0x0042f4e0
+// FUNCTION: LEGOBATMAN 0x0042f4e0
 void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
   f32 temp;
   i32 event = 0;
   nuvec_s end;
-  nuvec_s origin;
   nuvec_s offset;
   nuvec_s candpos;
   f32 nearest;
@@ -270,6 +270,7 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
   f32 *frame;
   Zap4e0Obj *target;
   if (obj->state == 0x16) {
+    nuvec_s origin;
     frame = AnimPlaying((ANIMPACKET_s *)obj->packet, obj->anim, 1, 0);
     if (frame == 0) {
       return;
@@ -277,11 +278,11 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
     target = obj->target;
     nuvec_s *zap_origin = (nuvec_s *)FUN_0042f3a0((Unk42f3a0 *)obj);
     if ((obj->flags & 0x40) == 0) {
-      temp = AnimListFrame((CHARACTERMODEL_s *)obj->model, obj->anim, 0);
-      if (temp >= 1.0f && *frame >= temp) {
+      f32 start = AnimListFrame((CHARACTERMODEL_s *)obj->model, obj->anim, 0);
+      if (start >= 1.0f && *frame >= start) {
         event = 1;
       }
-      if (!(temp >= 1.0f) || event != 0) {
+      if (!(start >= 1.0f) || event != 0) {
         obj->flags |= 0x40;
       }
       if ((obj->flags & 0x40) != 0) {
@@ -335,16 +336,20 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
             obj->light != -1) {
           signed char loc = obj->ch->game->locator;
           if (loc != -1) {
-            origin = *(nuvec_s *)(obj->locators + loc * 64);
+            nuvec_s *s = (nuvec_s *)(obj->locators + loc * 64);
+            ((i32 *)&origin)[0] = ((i32 *)&obj->locators[loc * 64])[0];
+            ((i32 *)&origin)[1] = ((i32 *)s)[1];
+            ((i32 *)&origin)[2] = ((i32 *)s)[2];
           } else {
-            origin = obj->pos190;
+            ((i32 *)&origin)[0] = ((i32 *)&obj->pos190)[0];
+            ((i32 *)&origin)[1] = ((i32 *)&obj->pos190)[1];
+            ((i32 *)&origin)[2] = ((i32 *)&obj->pos190)[2];
           }
           if (target != 0) {
             GetUnk4b5ed0Pos((Unk4b5ed0Obj *)target, (Unk4b5ed0Vec *)&end);
           } else {
-            end.x = 0.0f;
-            end.y = 0.0f;
-            end.z = 0.288f;
+            end.x = end.y = 0.0f;
+            end.z = 0.36f * 0.8f;
             offset.x =
                 (f32)((f64)0.1f - (f64)NuFloatRand(&GAMERAND) * (f64)0.2f);
             offset.y =
@@ -353,9 +358,10 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
                 (f32)((f64)0.1f - (f64)NuFloatRand(&GAMERAND) * (f64)0.2f);
             NuVecRotateY(&end, &end, obj->facing);
             NuVecAdd(&end, &end, &origin);
-            NuVecAdd(&origin, &origin, &offset);
+            NuVecAdd(&end, &end, &offset);
           }
-          FUN_004b5f50(WORLD, obj, &origin, &end, NuVecDist(&origin, &end, 0));
+          temp = NuVecDist(&origin, &end, 0);
+          FUN_004b5f50(WORLD, obj, &origin, &end, temp);
           if (event != 0) {
             if (target != 0) {
               AddGameDebris(WORLD->p138, 0x88, &end);
@@ -399,15 +405,20 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
       anim = 0x1a2;
     } else {
       anim = obj->shoot_anim;
-      if (table[anim] == 0 || anim == -1) {
+      if (table[obj->shoot_anim] == 0) {
+        return;
+      }
+      anim = obj->shoot_anim;
+      if (anim == -1) {
         return;
       }
     }
   }
   nearest = 0.36f;
-  NuVecRotateY(&offset, &v001, obj->angle);
   obj->target = 0;
+  NuVecRotateY(&offset, &v001, obj->angle);
   {
+    nuvec_s origin;
     Zap4e0Obj *cand = (Zap4e0Obj *)Obj;
     i32 index;
     for (index = 0; index < HIGHGAMEOBJECT; index++, cand++) {
@@ -430,22 +441,27 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
       {
         signed char loc = obj->ch->game->locator;
         if (loc != -1) {
-          origin = *(nuvec_s *)(obj->locators + loc * 64);
+          nuvec_s *s = (nuvec_s *)(obj->locators + loc * 64);
+          ((i32 *)&origin)[0] = ((i32 *)&obj->locators[loc * 64])[0];
+          ((i32 *)&origin)[1] = ((i32 *)s)[1];
+          ((i32 *)&origin)[2] = ((i32 *)s)[2];
         } else {
-          origin = obj->pos190;
+          ((i32 *)&origin)[0] = ((i32 *)&obj->pos190)[0];
+          ((i32 *)&origin)[1] = ((i32 *)&obj->pos190)[1];
+          ((i32 *)&origin)[2] = ((i32 *)&obj->pos190)[2];
         }
       }
       GetUnk4b5ed0Pos((Unk4b5ed0Obj *)cand, (Unk4b5ed0Vec *)&candpos);
-      temp = NuVecDistSqr(&candpos, &origin, &end);
-      if (temp < nearest && offset.z * end.z + offset.x * end.x > 0.0) {
-        nearest = temp;
+      f32 dsq = NuVecDistSqr(&candpos, &origin, &end);
+      if (dsq < nearest && offset.z * end.z + offset.x * end.x > 0.0) {
+        nearest = dsq;
         obj->target = cand;
       }
     }
   }
   obj->state = 0x16;
   obj->anim = anim;
-  obj->timer = AnimDuration(obj->id, anim, 0.0f, 0.0f, 1);
+  obj->timer = AnimDuration(obj->id, obj->anim, 0.0f, 0.0f, 1);
   obj->flags &= ~0x40;
   if (obj->target != 0) {
     FaceOpponent((GameObject_s *)obj, &obj->target->pos5c);

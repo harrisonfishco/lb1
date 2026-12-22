@@ -605,9 +605,9 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
   NuPrim2DAddXYZ(x, y, z);
   u32 major = ScaleAlpha(opacity, (a << 24) | 0xffc864);
   u32 minor = ScaleAlpha(opacity, (a << 24) | 0xff9678);
-  height = (f32)(height * 0.800000011920929);
+  f32 tall = (f32)(height * 0.800000011920929);
   for (i32 i = 0; i < 20; ++i) {
-    f32 tick = height;
+    f32 tick = tall;
     colour = major;
     if (i & 3) {
       tick = half_height;

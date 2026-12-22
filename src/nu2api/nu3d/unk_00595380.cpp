@@ -197,38 +197,39 @@ static __forceinline i32 Unk_CreateTex(Unk595670Dev *dev, i32 w, i32 h,
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00595670
+// FUNCTION: LEGOBATMAN 0x00595670
 i32 FUN_00595670(Unk595670Dev *dev, char *obj, u8 flag) {
   Unk595670Obj *o = (Unk595670Obj *)obj;
   if (flag == 0) {
     for (i32 i = 0; i < o->count; i++) {
-      o->surf[i].slot[0] = 0;
-      o->surf[i].slot[2] = 0;
-      o->surf[i].slot[1] = 0;
-      o->surf[i].slot[3] = 0;
+      Unk595670Surf *s = &o->surf[i];
+      s->slot[0] = 0;
+      s->slot[2] = 0;
+      s->slot[1] = 0;
+      s->slot[3] = 0;
       if (o->ent[i].e[0].present != 0 &&
           FUN_005955b0(dev, o->w0, o->h0, 0, 0x32, 2, 1,
-                       (Unk5955b0Tex **)&o->surf[i].slot[0],
+                       (Unk5955b0Tex **)&s->slot[0],
                        (void **)&o->ent[i].e[0].p1, &o->ent[i].e[0].p2,
-                       (i32 *)&o->surf[i].src[0]) == 0)
+                       (i32 *)&s->src[0]) == 0)
         goto fail;
       if (o->ent[i].e[1].present != 0 &&
           FUN_005955b0(dev, o->w1, o->h1, 0, 0x32, 2, 1,
-                       (Unk5955b0Tex **)&o->surf[i].slot[1],
+                       (Unk5955b0Tex **)&s->slot[1],
                        (void **)&o->ent[i].e[1].p1, &o->ent[i].e[1].p2,
-                       (i32 *)&o->surf[i].src[1]) == 0)
+                       (i32 *)&s->src[1]) == 0)
         goto fail;
       if (o->ent[i].e[2].present != 0 &&
           FUN_005955b0(dev, o->w1, o->h1, 0, 0x32, 2, 1,
-                       (Unk5955b0Tex **)&o->surf[i].slot[2],
+                       (Unk5955b0Tex **)&s->slot[2],
                        (void **)&o->ent[i].e[2].p1, &o->ent[i].e[2].p2,
-                       (i32 *)&o->surf[i].src[2]) == 0)
+                       (i32 *)&s->src[2]) == 0)
         goto fail;
       if (o->ent[i].e[3].present != 0 &&
           FUN_005955b0(dev, o->w0, o->h0, 0, 0x32, 2, 1,
-                       (Unk5955b0Tex **)&o->surf[i].slot[3],
+                       (Unk5955b0Tex **)&s->slot[3],
                        (void **)&o->ent[i].e[3].p1, &o->ent[i].e[3].p2,
-                       (i32 *)&o->surf[i].src[3]) == 0)
+                       (i32 *)&s->src[3]) == 0)
         goto fail;
     }
   }

@@ -45,7 +45,7 @@ public:
 };
 
 struct Obj00694660;
-void FUN_00694660(Obj00694660 *o);
+void FUN_00694660(Obj00694660 *o) throw();
 
 // The vector iterators construct and destroy these with 0x694b70/0x694b80.
 struct NuShaderObject {
@@ -161,7 +161,7 @@ ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator)
   compiler->SetForceMode(g_unk009d10c8);
 }
 
-// STUB: LEGOBATMAN 0x00695380
+// FUNCTION: LEGOBATMAN 0x00695380
 ShaderManagerHLSL::~ShaderManagerHLSL() {
   for (i32 i = 0; i < 1000; i++) {
     if (slots[i].state >= 0) {

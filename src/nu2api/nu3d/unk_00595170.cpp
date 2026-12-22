@@ -110,7 +110,7 @@ extern NUCAMERA g_unk00a946b8;
 // GLOBAL: LEGOBATMAN 0x00a94724
 extern u8 g_unk00a94724;
 
-// STUB: LEGOBATMAN 0x005951e0
+// FUNCTION: LEGOBATMAN 0x005951e0
 i32 Unk005951e0Obj::DrawWipe(void *material, f32 x_scale, f32 y_scale,
                              f32 alpha) {
   if (!g_unk00a94724) {
@@ -127,9 +127,9 @@ i32 Unk005951e0Obj::DrawWipe(void *material, f32 x_scale, f32 y_scale,
     NuSpecialConstAlpha(0, 0.0f);
     FUN_0070f480(0, 0);
     FUN_006f5b20(0x10, 7, material);
-    u8 g = (u8)(alpha * 127.0);
+    u32 colour = (u8)(alpha * 127.0);
+    colour |= (colour | ((0x7f00 | colour) << 8)) << 8;
     NuPrim2DAddUVInline(0.0f, 0.0f);
-    u32 colour = g | ((g | ((0x7f00 | g) << 8)) << 8);
     NuPrim2DAddCLR(colour);
     f64 dy = y_scale * 112.0;
     f64 dx = x_scale * 320.0;

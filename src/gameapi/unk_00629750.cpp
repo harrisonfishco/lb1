@@ -1184,13 +1184,13 @@ f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(void *model, i32 animation, i32 frame);
 i32 FUN_005cfd10(char *obj);
 
-// STUB: LEGOBATMAN 0x0062b9a0
+// FUNCTION: LEGOBATMAN 0x0062b9a0
 void FUN_0062b9a0(Unk62acf0World *world, char *o) {
-  i32 id2 = -1;
   f32 *playing = 0;
   if (g_unk0096059c == -1) {
     return;
   }
+  i32 id2 = -1;
   if (*(i8 *)(o + 0x9db) == g_unk0096059c) {
     Unk62acf0Entry *cur = *(Unk62acf0Entry **)(o + 0x9bc);
     if (cur != 0) {
@@ -1236,23 +1236,20 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
     }
     f32 dist = d;
     rad *= rad;
-    if (dist >= rad) {
-      return;
-    }
-    *(u16 *)(res + 0x16c) |= 0x80;
-    if (FUN_0062b680((SecPlayer_0062b680 *)o, (SecDoorView_0062b680 *)res)) {
-      *(u16 *)(res + 0x16c) |= 0x100;
-    }
-    if (carry == 0) {
-      return;
-    }
-    rad = *(f32 *)(o + 0x1dc) + g_unk008513a0;
-    rad *= rad;
-    if (dist >= rad) {
-      return;
-    }
-    if (*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f730) {
-      FUN_0062b6e0(o, res);
+    if (dist < rad) {
+      *(u16 *)(res + 0x16c) |= 0x80;
+      if (FUN_0062b680((SecPlayer_0062b680 *)o, (SecDoorView_0062b680 *)res)) {
+        *(u16 *)(res + 0x16c) |= 0x100;
+      }
+      if (carry != 0) {
+        rad = *(f32 *)(o + 0x1dc) + g_unk008513a0;
+        rad *= rad;
+        if (dist < rad) {
+          if (*(u32 *)(*(char **)(o + 0x112c) + 8) & g_unk0095f730) {
+            FUN_0062b6e0(o, res);
+          }
+        }
+      }
     }
   }
 }

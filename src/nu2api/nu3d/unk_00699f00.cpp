@@ -273,6 +273,14 @@ struct SCPAlloc {
   i32 len;
   i32 cap;
   void Resize(i32 size);
+  char *GetData() { return data; }
+  void Clear() { len = 0; }
+  void SetLength(i32 n) {
+    if (cap < n) {
+      Resize(n);
+    }
+    len = n;
+  }
 };
 struct SCPNode;
 struct SCPArena;
@@ -297,16 +305,12 @@ SCPNode *Unk69a6b0Obj::Run(const char *src, i32 len, SCPAlloc *buf, i32 off,
   if (len < 0) {
     len = (i32)strlen(src);
   }
-  i32 total = off + len;
-  buf->len = 0;
-  if (buf->cap < total) {
-    buf->Resize(total);
-  }
-  buf->len = total;
-  strncpy(buf->data + off, src, len);
-  memset(buf->data, 0x20, off);
+  buf->Clear();
+  buf->SetLength(off + len);
+  strncpy(buf->GetData() + off, src, len);
+  memset(buf->GetData(), 0x20, off);
   for (i32 i = 0; i < off; i += 100) {
-    buf->data[i] = 10;
+    buf->GetData()[i] = 10;
   }
   SCParser parser;
   parser.SetIncludeDirectories(dirs);

@@ -613,6 +613,7 @@ void WorldMap::RenderFadeLayer() {
     pos.y = (f32)(g_unk00945f10.y * 0.5);
     pos.z = (f32)(g_unk00945f10.z * 0.5);
     u8 al = (u8)(f9a8 * g_unk00851438);
+    g = 0;
     i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
     if (mtl != 0 && !dyn) {
       bb = (u8)(mtl->r * 0.0);

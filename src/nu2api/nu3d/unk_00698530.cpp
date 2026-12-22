@@ -539,9 +539,9 @@ void Unk699740Interp::printAttributes(Unk699740Out *out) {
 // STUB: LEGOBATMAN 0x006990b0
 void Unk699740Interp::printVaryings(Unk699740Out *out) {
   i32 i;
-  i32 allocated;
   i32 colors;
-  allocated = colors = 0;
+  i32 allocated;
+  colors = allocated = 0;
   bool overflow = false;
   i32 used[16] = {0};
   const char *names[16] = {
@@ -595,9 +595,9 @@ void Unk699740Interp::printVaryings(Unk699740Out *out) {
       i32 slot = -1;
       for (i32 j = 0; j < texcoord_count; ++j) {
         if (used[j] == 0) {
+          slot = j;
           used[j] += g_unk0086f9d0[v->index];
           ++allocated;
-          slot = j;
           break;
         }
       }
@@ -664,10 +664,9 @@ void Unk699740Interp::printVaryings(Unk699740Out *out) {
       overflow = slot == -1 || allocated >= 11;
     }
     if (slot == -1) {
-      i32 size = g_unk0086f9d0[v->index];
       for (i32 j = 0; j < 16; ++j) {
-        if (4 - used[j] >= size) {
-          used[j] += size;
+        if (4 - used[j] >= g_unk0086f9d0[v->index]) {
+          used[j] += g_unk0086f9d0[v->index];
           slot = j;
           break;
         }

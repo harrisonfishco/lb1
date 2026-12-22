@@ -1061,19 +1061,16 @@ NUVEC TerCrossProduct(NUVEC *a, NUVEC *b) {
 void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1,
                      i32 colour);
 
-// STUB: LEGOBATMAN 0x00564da0
+// FUNCTION: LEGOBATMAN 0x00564da0
 void TerrDraw(TERRAIN_SHAPE *terrain, i16 index) {
-  NUVEC *origin;
   i32 i;
   f32 t;
-  f64 x;
-  f64 y;
-  f64 z;
   u8 blue = index & 0x80;
   u8 green = index << 6;
 
   if (!(terrain->normals[1].y > 65535.0)) {
     for (i = 0; i <= 1; ++i) {
+      f32 end_z = terrain->vectors[3].z;
       t = (f32)i;
       NuRndrLine3dDbg(CurTerr->groups[index].origin.x + terrain->vectors[0].x +
                           (terrain->vectors[1].x - terrain->vectors[0].x) * t,
@@ -1086,7 +1083,7 @@ void TerrDraw(TERRAIN_SHAPE *terrain, i16 index) {
                       CurTerr->groups[index].origin.y + terrain->vectors[2].y +
                           (terrain->vectors[3].y - terrain->vectors[2].y) * t,
                       CurTerr->groups[index].origin.z + terrain->vectors[2].z +
-                          (terrain->vectors[3].z - terrain->vectors[2].z) * t,
+                          (end_z - terrain->vectors[2].z) * t,
                       (green << 8) + blue);
     }
     for (i = 0; i <= 1; ++i) {
@@ -1106,21 +1103,28 @@ void TerrDraw(TERRAIN_SHAPE *terrain, i16 index) {
                       (green << 8) + blue);
     }
   }
-  origin = &CurTerr->groups[index].origin;
-  z = (f64)origin->z + terrain->vectors[0].z;
-  y = (f64)origin->y + terrain->vectors[0].y;
-  x = (f64)origin->x + terrain->vectors[0].x;
-  NuRndrLine3dDbg(x, y, z, x + terrain->normals[0].x * (f64)0.4f,
-                  y + terrain->normals[0].y * (f64)0.4f,
-                  z + terrain->normals[0].z * (f64)0.4f, (green << 8) + blue);
+  NuRndrLine3dDbg((f64)CurTerr->groups[index].origin.x + terrain->vectors[0].x,
+                  (f64)CurTerr->groups[index].origin.y + terrain->vectors[0].y,
+                  (f64)CurTerr->groups[index].origin.z + terrain->vectors[0].z,
+                  (f64)CurTerr->groups[index].origin.x + terrain->vectors[0].x +
+                      terrain->normals[0].x * (f64)0.4f,
+                  (f64)CurTerr->groups[index].origin.y + terrain->vectors[0].y +
+                      terrain->normals[0].y * (f64)0.4f,
+                  (f64)CurTerr->groups[index].origin.z + terrain->vectors[0].z +
+                      terrain->normals[0].z * (f64)0.4f,
+                  (green << 8) + blue);
   if (terrain->normals[1].y < 65536.0) {
-    origin = &CurTerr->groups[index].origin;
-    z = (f64)origin->z + terrain->vectors[3].z;
-    y = (f64)origin->y + terrain->vectors[3].y;
-    x = (f64)origin->x + terrain->vectors[3].x;
-    NuRndrLine3dDbg(x, y, z, x + terrain->normals[1].x * (f64)0.4f,
-                    y + terrain->normals[1].y * (f64)0.4f,
-                    z + terrain->normals[1].z * (f64)0.4f, (green << 8) + blue);
+    NuRndrLine3dDbg(
+        (f64)CurTerr->groups[index].origin.x + terrain->vectors[3].x,
+        (f64)CurTerr->groups[index].origin.y + terrain->vectors[3].y,
+        (f64)CurTerr->groups[index].origin.z + terrain->vectors[3].z,
+        (f64)CurTerr->groups[index].origin.x + terrain->vectors[3].x +
+            terrain->normals[1].x * (f64)0.4f,
+        (f64)CurTerr->groups[index].origin.y + terrain->vectors[3].y +
+            terrain->normals[1].y * (f64)0.4f,
+        (f64)CurTerr->groups[index].origin.z + terrain->vectors[3].z +
+            terrain->normals[1].z * (f64)0.4f,
+        (green << 8) + blue);
   }
 }
 
@@ -1308,7 +1312,7 @@ void DrawMSitu(i32 index) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00566410
+// FUNCTION: LEGOBATMAN 0x00566410
 void SphereDrawEx(NUVEC *centre, f32 radius, f32 vertical_scale, i32 colour) {
   f64 radius_squared = radius * radius;
   f64 radius_scaled = radius * vertical_scale;
@@ -1342,14 +1346,13 @@ void SphereDrawEx(NUVEC *centre, f32 radius, f32 vertical_scale, i32 colour) {
     lower_y += radius_scaled + centre->y;
     upper_y += radius_scaled + centre->y;
     for (angle = 0; angle < 65536; angle += 2048) {
-      f32 s = NuSinApprox(angle);
-      f32 c = NuCosApprox(angle);
-      NuRndrLine3dDbg(centre->x + lower_radius * c, lower_y,
-                      centre->z + lower_radius * s,
-                      centre->x + upper_radius * c, upper_y,
-                      centre->z + upper_radius * s, colour);
+      NuRndrLine3dDbg(centre->x + lower_radius * NuCosApprox(angle), lower_y,
+                      centre->z + lower_radius * NuSinApprox(angle),
+                      centre->x + upper_radius * NuCosApprox(angle), upper_y,
+                      centre->z + upper_radius * NuSinApprox(angle), colour);
       NuRndrLine3dDbg(
-          centre->x + lower_radius * c, lower_y, centre->z + lower_radius * s,
+          centre->x + lower_radius * NuCosApprox(angle), lower_y,
+          centre->z + lower_radius * NuSinApprox(angle),
           centre->x + lower_radius * NuCosApprox(angle + 2048), lower_y,
           centre->z + lower_radius * NuSinApprox(angle + 2048), colour);
     }
@@ -5976,12 +5979,9 @@ i32 NewRayCastEx(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
 }
 
 // STUB: LEGOBATMAN 0x00572d90
-// saga-pc's body; same post-call register diffs as NewRayCast above. An i32
-// HitTerrain, `*=` and defining HitTerrain changed nothing: maybe needs
-// ScanTerrain defined in this TU first (brain/vc8/inlining-and-tu.md).
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask) {
-  f32 inverse_scale;
+  f32 movement_y;
   plathitid = -1;
   TerrPolyObj = -1;
   TerrPoly = NULL;
@@ -5993,12 +5993,9 @@ i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
   TerI->object_scale = scale_y;
   TerI->object_scale_sq = scale_y * scale_y;
   TerrOverRideScan = NULL;
-  if (scale_y != 0.0f)
-    inverse_scale = 1.0f / scale_y;
-  else
-    inverse_scale = 0.0f;
-  TerI->inverse_object_scale = inverse_scale;
-  TerI->inverse_object_scale_sq = inverse_scale * inverse_scale;
+  TerI->inverse_object_scale = scale_y != 0.0f ? NuFdiv(1.0f, scale_y) : 0.0f;
+  TerI->inverse_object_scale_sq =
+      TerI->inverse_object_scale * TerI->inverse_object_scale;
   TerI->collision_radius = radius;
   if (radius == 0.0f)
     TerI->inverse_collision_radius = 0.0f;
@@ -6017,7 +6014,8 @@ i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
   TerI->compare_epsilon = 0.00001f;
   ScanTerrain(1, terrain_mask, scan_flags != 0 ? 0x40 : 0);
   TerI->position.y *= TerI->inverse_object_scale;
-  TerI->movement.y *= TerI->inverse_object_scale;
+  movement_y = TerI->movement.y;
+  TerI->movement.y = movement_y * TerI->inverse_object_scale;
   DerotateMovementVector();
   HitTerrain();
   if (TerI->hit_type != 0) {

@@ -142,13 +142,15 @@ static __forceinline i32 Unk007023a0Gather(i32 m, i32 s) {
   return r;
 }
 
-// STUB: LEGOBATMAN 0x007023a0
-i32 FUN_007023a0(i32 *idx, u32 *mask) {
-  i32 i = *idx;
-  i32 m = g_unk009a22f0[i] & *mask;
+// FUNCTION: LEGOBATMAN 0x007023a0
+u8 FUN_007023a0(i32 *idx, u32 *mask) {
+  i32 i = *idx * 4;
+  i32 m = *(u32 *)((char *)g_unk009a22f0 + i) & *mask;
   if (m == 0)
     return m | 0xff;
-  return Unk007023a0Gather(m, g_unk009a2310[i]);
+  // Bound by reference so the helper's arithmetic is not narrowed to u8.
+  const i32 &r = Unk007023a0Gather(m, *(i32 *)((char *)g_unk009a2310 + i));
+  return r;
 }
 
 // Blends two 3x4-byte colour sets by *t (each set: three RGB triples at byte
@@ -162,7 +164,9 @@ void FUN_00702480(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
   u8 a = *f1;
   if (a) {
     if (*f2) {
-      o0[2] = (f32)c1[0] * w0 + (f32)c2[0] * w1;
+      f32 b1 = c1[0];
+      f32 b2 = c2[0];
+      o0[2] = b1 * w0 + b2 * w1;
       o0[1] = (f32)c1[1] * w0 + (f32)c2[1] * w1;
       o0[0] = (f32)c1[2] * w0 + (f32)c2[2] * w1;
       o1[2] = (f32)c1[4] * w0 + (f32)c2[4] * w1;
@@ -172,7 +176,8 @@ void FUN_00702480(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
       o2[1] = (f32)c1[9] * w0 + (f32)c2[9] * w1;
       o2[0] = (f32)c1[10] * w0 + (f32)c2[10] * w1;
     } else {
-      o0[2] = (f32)c1[0] * w0;
+      f32 b0 = c1[0];
+      o0[2] = b0 * w0;
       o0[1] = (f32)c1[1] * w0;
       o0[0] = (f32)c1[2] * w0;
       o1[2] = (f32)c1[4] * w0;
@@ -255,7 +260,9 @@ void FUN_00702860(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
   u8 a = *f1;
   if (a) {
     if (*f2) {
-      o0[2] = (f32)c1[0] * w0 + (f32)c2[0] * w1;
+      f32 b1 = c1[0];
+      f32 b2 = c2[0];
+      o0[2] = b1 * w0 + b2 * w1;
       o0[1] = (f32)c1[1] * w0 + (f32)c2[1] * w1;
       o0[0] = (f32)c1[2] * w0 + (f32)c2[2] * w1;
       o1[2] = (f32)c1[4] * w0 + (f32)c2[4] * w1;
@@ -265,7 +272,8 @@ void FUN_00702860(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
       o2[1] = (f32)c1[9] * w0 + (f32)c2[9] * w1;
       o2[0] = (f32)c1[10] * w0 + (f32)c2[10] * w1;
     } else {
-      o0[2] = (f32)c1[0] * w0;
+      f32 b0 = c1[0];
+      o0[2] = b0 * w0;
       o0[1] = (f32)c1[1] * w0;
       o0[0] = (f32)c1[2] * w0;
       o1[2] = (f32)c1[4] * w0;

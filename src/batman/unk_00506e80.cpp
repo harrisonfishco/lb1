@@ -410,19 +410,16 @@ extern f32 FRAMETIME;
 void FUN_005081e0(Unk5081e0World *world) {
   FUN_00507100();
   void *message = 0;
-  GameObject_s *boss = g_unk507d70_boss;
-  if (boss != 0) {
-    g_unk507d70_boss_state = *(i8 *)((u8 *)boss + 0x15c7);
+  if (g_unk507d70_boss != 0) {
+    g_unk507d70_boss_state = *(i8 *)((u8 *)g_unk507d70_boss + 0x15c7);
   } else {
     g_unk507d70_boss_state = 1;
   }
   Unk5081e0Player **player = g_unk5081e0_players;
   Unk5081e0Entry *entry = g_unk5081e0_entries;
-  i32 index = 0;
-  for (nuhspecial_s *searchlight = &g_unk5081e0_lights[3];
-       (i32)searchlight < (i32)(g_unk5081e0_lights + 6);
-       searchlight++, entry++, index++) {
-    nuhspecial_s *beam = searchlight - 3;
+  for (i32 index = 0; index < 3; index++, entry++) {
+    nuhspecial_s *beam = &g_unk5081e0_lights[index];
+    nuhspecial_s *searchlight = &g_unk5081e0_lights[index + 3];
     if (g_unk507d70_boss_state <= 1) {
       Unk5081e0Player *p = *player;
       if (p != 0 && p->f114c != 0 && *p->f114c != 0 &&
@@ -500,23 +497,20 @@ void FUN_005081e0(Unk5081e0World *world) {
     after:
       Unk5081e0Blowup *boss_blowup = g_unk5081e0_boss_blowup;
       if (boss_blowup != 0 && (boss_blowup->flags & 0x800)) {
-        boss = g_unk507d70_boss;
-        if (boss != 0) {
-          ObjHitObj(0, boss, 1, 1, 1, 1);
+        if (g_unk507d70_boss != 0) {
+          ObjHitObj(0, g_unk507d70_boss, 1, 1, 1, 1);
           g_unk5081e0_boss_blowup->flags &= 0xfffff7ff;
           entry->turret->fe4 = 0;
           entry->turret->flags &= 0xfffd;
           *(void **)((char *)entry->packet + 0x84) = 0;
         }
       }
-      boss = g_unk507d70_boss;
       player++;
     } else {
       Unk5081e0Blowup *blowup = g_unk5081e0_blowups[index];
-      if (blowup != 0 && (blowup->flags & 0x800) && boss != 0) {
-        ObjHitObj(0, boss, 1, 1, 1, 1);
+      if (blowup != 0 && (blowup->flags & 0x800) && g_unk507d70_boss != 0) {
+        ObjHitObj(0, g_unk507d70_boss, 1, 1, 1, 1);
         g_unk5081e0_blowups[index]->flags &= 0xfffff7ff;
-        boss = g_unk507d70_boss;
       }
     }
   }

@@ -2119,6 +2119,7 @@ void AddVariableShotPARTEffect(i32 effect_index, NUVEC *position, f32 rate,
         type->position_random.z;
     FUN_006928c0(&part_position, &part_position, orientation);
     NuVecAdd(&part_position, &part_position, position);
+    params.position = &part_position;
     velocity.x = velocity.z = 0.0f;
     velocity.y = type->speed;
     velocity.x +=
@@ -2132,7 +2133,6 @@ void AddVariableShotPARTEffect(i32 effect_index, NUVEC *position, f32 rate,
         type->velocity_random.z;
     FUN_006928c0(&velocity, &velocity, orientation);
     params.gravity = type->gravity;
-    params.position = &part_position;
     params.velocity = &velocity;
     params.bounce = type->bounce;
     if (type->variant_count == 0) {
@@ -2161,13 +2161,15 @@ void AddVariableShotPARTEffect(i32 effect_index, NUVEC *position, f32 rate,
     range = (f32)type->rotation_random[1];
     angle_y = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range +
                          type->rotation[1] - range);
+    params.rotation_parameters[2] = type->rotation[2];
+    params.rotation_parameters[5] = type->rotation_random[2];
     range = (f32)type->rotation_random[2];
     angle_z = (i16)(i32)(NuRandFloatSeeded(&partseed) * 2.0f * range +
                          type->rotation[2] - range);
-    for (axis = 0; axis < 3; ++axis) {
-      params.rotation_parameters[axis] = type->rotation[axis];
-      params.rotation_parameters[axis + 3] = type->rotation_random[axis];
-    }
+    params.rotation_parameters[0] = type->rotation[0];
+    params.rotation_parameters[3] = type->rotation_random[0];
+    params.rotation_parameters[4] = type->rotation_random[1];
+    params.rotation_parameters[1] = type->rotation[1];
     NuMtxRotateX(&matrix, angle_x);
     NuMtxRotateY(&matrix, angle_y);
     NuMtxRotateZ(&matrix, angle_z);

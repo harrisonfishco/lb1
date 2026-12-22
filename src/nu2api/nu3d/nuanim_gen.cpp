@@ -2313,7 +2313,7 @@ void FUN_0072c870(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
       }
     }
     if (scale->x != 1.0f || scale->y != 1.0f || scale->z != 1.0f) {
-      NuMtxPreScale(matrix, scale);
+      NuMtxPreScaleVU0(matrix, scale);
     }
     if ((flags & 2) != 0) {
       root_values.x = joint->translation.x;

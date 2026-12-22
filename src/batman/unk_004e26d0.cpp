@@ -148,7 +148,7 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
 #define DEBRIS_FX(off)                                                         \
   (*(i32 *)(*(char **)(*(char **)(g_unk00960894 + 0x138) + 8) + (off)))
 
-// STUB: LEGOBATMAN 0x004e2b10
+// FUNCTION: LEGOBATMAN 0x004e2b10
 void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
   numtx_s m;
   if (hit == NULL || src == NULL) {
@@ -195,17 +195,21 @@ void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
         AddVariableShotDebrisEffectTimed5(
             DEBRIS_FX(0x67c), (nuvec_s *)&m.m[12], (nuvec_s *)(owner + 0x68),
             NULL, g_unk009439c8, FRAMETIME, NULL, NULL, 0, 0);
-        return;
+      } else {
+        AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x690), (nuvec_s *)&m.m[12],
+                                          g_unk009439cc, FRAMETIME, 0, 0, 0);
       }
-    } else if (scale > 2.0f) {
-      AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x668), (nuvec_s *)&m.m[12],
-                                        g_unk009439c4, FRAMETIME, 0, 0, 0);
-      AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x67c), (nuvec_s *)&m.m[12],
-                                        g_unk009439c8, FRAMETIME, 0, 0, 0);
-      return;
+    } else {
+      if (scale > 2.0f) {
+        AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x668), (nuvec_s *)&m.m[12],
+                                          g_unk009439c4, FRAMETIME, 0, 0, 0);
+        AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x67c), (nuvec_s *)&m.m[12],
+                                          g_unk009439c8, FRAMETIME, 0, 0, 0);
+      } else {
+        AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x690), (nuvec_s *)&m.m[12],
+                                          g_unk009439cc, FRAMETIME, 0, 0, 0);
+      }
     }
-    AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x690), (nuvec_s *)&m.m[12],
-                                      g_unk009439cc, FRAMETIME, 0, 0, 0);
     return;
   }
   if (g_unk00963230 != -1 && (i16)type == g_unk00963230) {

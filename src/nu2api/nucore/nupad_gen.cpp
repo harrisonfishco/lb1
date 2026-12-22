@@ -6192,7 +6192,6 @@ void NuFrameLimitUnk006db310(void) {
   f32 secs;
   f32 per;
   f32 base;
-  f64 lim;
 
   switch (nuapi.video_swap_mode) {
   case 1:
@@ -6221,13 +6220,12 @@ void NuFrameLimitUnk006db310(void) {
     NuTimeGetChecked(&cur);
     NuTimeSubInl(&delta, &cur, &nuapi.time);
     secs = NuTimeSeconds(&delta);
-    if (secs > per * (f64)0.9f && secs < (lim = per * (f64)1.1f) &&
-        NuTimeSeconds(&delta) < lim) {
-      do {
+    if (secs > per * (1.0 - 0.1f) && secs < per * (1.0 + 0.1f)) {
+      while (NuTimeSeconds(&delta) < per * (1.0 + 0.1f)) {
         NuTimeSeconds(&delta);
         NuTimeGetChecked(&cur);
         NuTimeSubInl(&delta, &cur, &nuapi.time);
-      } while (NuTimeSeconds(&delta) < lim);
+      }
       nuapi.unk50 = g_unk009d5844;
       return;
     }

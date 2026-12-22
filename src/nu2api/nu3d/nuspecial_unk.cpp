@@ -365,37 +365,33 @@ void NuSpecialConstTint(int enabled, nuvec_s *tint) {
 }
 
 // from saga nu2api/nu3d/nuspecial.cpp
-// STUB: LEGOBATMAN 0x0070f510
-// close: logic matches; orig keeps the handle in eax and the legacy/display
-// pointers in ecx, ours swaps them (3 tries)
+// FUNCTION: LEGOBATMAN 0x0070f510
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible) {
   nuhspecial_s *special = (nuhspecial_s *)special_ptr;
-  if (special != NULL && special->scene != NULL) {
-    nuspecial_s *legacy = special->special;
-    if (legacy != NULL) {
-      if (legacy->instance != NULL)
-        legacy->instance->visible = visible;
-      if (visible != 0)
-        special->special->flags |= 0x200;
-      else
-        special->special->flags &= ~0x200;
-    } else {
-      NUDISPLAYSPECIAL *display = special->display_special;
-      if (display != NULL) {
-        if (visible != 0) {
-          display->flags |= 0x202;
-          if (special->scene->display_list->instance_visibility_enabled & 1)
-            *(special->scene->display_list->visibility_flags +
-              display->instance_ix) |= 1;
-        } else {
-          display->flags &= ~2;
-          special->display_special->flags &= ~0x200;
-          if (special->scene->display_list->instance_visibility_enabled & 1)
-            *(special->scene->display_list->visibility_flags +
-              display->instance_ix) &= ~1;
-        }
-      }
-    }
+  if (special == NULL || special->scene == NULL)
+    return;
+  if (special->special != NULL) {
+    if (special->special->instance != NULL)
+      special->special->instance->visible = visible;
+    if (visible != 0)
+      special->special->flags |= 0x200;
+    else
+      special->special->flags &= ~0x200;
+    return;
+  }
+  NUDISPLAYSPECIAL *display = special->display_special;
+  if (display == NULL)
+    return;
+  if (visible != 0) {
+    display->flags |= 0x202;
+    if (special->scene->display_list->instance_visibility_enabled & 1)
+      special->scene->display_list->visibility_flags[display->instance_ix] |= 1;
+  } else {
+    special->display_special->flags &= ~2;
+    special->display_special->flags &= ~0x200;
+    if (special->scene->display_list->instance_visibility_enabled & 1)
+      special->scene->display_list->visibility_flags[display->instance_ix] &=
+          ~1;
   }
 }
 

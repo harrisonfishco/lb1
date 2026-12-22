@@ -261,7 +261,8 @@ struct Mtl732d50 {
   u8 pad11[0x2f - 0x10];
 };
 struct Obj732d50 {
-  u32 pad0[2];
+  u32 pad0;
+  i32 id;              // 0x04
   Unk6eaf10 *o;        // 0x08
   char *mtl;           // 0x0c
   DynItem732a40 *head; // 0x10
@@ -314,11 +315,11 @@ extern i32 g_unk029f4530;
 extern void *g_unk029f4534[24];
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuDisplayListAddRenderScene)
-// STUB: LEGOBATMAN 0x00732d50
+// FUNCTION: LEGOBATMAN 0x00732d50
 i32 FUN_00732d50(void) {
-  *(u32 *)g_unk029f3d18 = (*(u32 *)g_unk029f3d18 + 15) & ~15u;
   i32 n = 0;
   void **list = NULL;
+  *(u32 *)g_unk029f3d18 = (*(u32 *)g_unk029f3d18 + 15) & ~15u;
   u32 *cursor = (u32 *)g_unk029f3d18;
   if (g_unk00adf6fc == 0) {
     list = (void **)*cursor;
@@ -365,9 +366,9 @@ i32 FUN_00732d50(void) {
                  (node->scene == NULL || (node->scene->flags & 6) != 0)) {
         i32 visible = 0;
         for (i32 k = 0; k < node->count; ++k) {
-          i32 id = *(i32 *)((char *)node->scene->objs[node->first + k] + 4);
+          Obj732d50 *obj = node->scene->objs[node->first + k];
           u8 *used = node->scene->material_used[(node->scene->flags >> 15) & 1];
-          if (((1 << (id % 8)) & used[id / 8]) != 0) {
+          if (((1 << (obj->id % 8)) & used[obj->id / 8]) != 0) {
             ++visible;
           }
         }
@@ -1460,7 +1461,7 @@ static void NuPrim2DAddUVInline(f32 u, f32 v) {
   vtx->v = v;
 }
 
-// STUB: LEGOBATMAN 0x007340f0
+// FUNCTION: LEGOBATMAN 0x007340f0
 void FUN_007340f0(i32 rows, i32 cols, Mtl7340f0 *material,
                   i32 use_pixel_offsets, BloomParams7340f0 *parameters) {
   f32 inv_col = 1.0f / (cols - 1);
@@ -1534,7 +1535,7 @@ void FUN_007340f0(i32 rows, i32 cols, Mtl7340f0 *material,
   for (row = 0; row < rows - 1; ++row) {
     const i32 strip_row = row > 0;
     FUN_006f5b20(13, 7, (PrimMtl *)material);
-    for (col = 0; col < cols; ++col) {
+    for (col = 0; col < cols; ++col, y0 += step_y) {
       NUVEC4 direction;
       f32 brightness;
       const f32 direction_y = ((1.0f + y0) - 1.0f) * -camera.aspect;
@@ -1635,15 +1636,13 @@ void FUN_007340f0(i32 rows, i32 cols, Mtl7340f0 *material,
       NuPrim2DAddUVInline((f32)(row + 1) * inv_row + pixelOffsetX,
                           ((f32)col * inv_col + pixelOffsetY) * 0.9f);
       NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
-      y0 += step_y;
     }
     NuPrimFlushCount();
     y0 = y_start;
     x0 += step_x;
     x1 += step_x;
   }
-  i32 restore_mode = g_unk00b0bab8[g_unk029dcd40 - 1];
-  g_unk029dcd40--;
+  i32 restore_mode = g_unk00b0bab8[--g_unk029dcd40];
   FUN_006ef3d0(restore_mode);
   RenderPostViewportPrefix = saved_prefix;
 }
@@ -1671,11 +1670,11 @@ void FUN_007349e0(u32 *buffer, i32 material_count) {
   MtlShaderDescBlob desc3d;
   PrimMtl *material;
   FUN_006fce60(buffer);
-  u32 addr = *buffer;
   g_unk029f189c = material_count;
-  PrimMtl *pool = (PrimMtl *)((addr + 15u) & ~15u);
+  u32 addr = *buffer;
+  g_unk029ee864 = (u8 *)((addr + 15u) & ~15u);
   *buffer = ((addr + 15u) & ~15u) + material_count * sizeof(PrimMtl);
-  g_unk029ee864 = (u8 *)pool;
+  PrimMtl *pool = (PrimMtl *)((addr + 15u) & ~15u);
   memset(pool, 0, material_count * sizeof(PrimMtl));
   g_unk029de420 = FUN_00727b60(1, 1, numtl_renderplane);
   g_unk029e3c5c = FUN_00727b60(1, 1, numtl_renderplane);
@@ -2895,7 +2894,7 @@ struct Gscn738160 {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuGScnUpdate)
-// STUB: LEGOBATMAN 0x00738160
+// FUNCTION: LEGOBATMAN 0x00738160
 void FUN_00738160(void *scene, f32 delta) {
   Gscn738160 *gscn = (Gscn738160 *)scene;
   u8 *matrix = gscn->matrices;
@@ -2953,10 +2952,13 @@ void FUN_00738160(void *scene, f32 delta) {
       if ((instance->flags & 4) == 0) {
         if (instance->ltime >= instance->interval + end_frame) {
           if ((instance->flags & 8) != 0) {
+            // Floored through a pointer: by name, the period is kept across
+            // the call.
+            f32 *repeats = &frame;
             frame = (instance->ltime - 1.0f) /
                     (instance->interval + end_frame - 1.0f);
-            f32 repeats = NuFloorF(frame);
-            f32 elapsed = (instance->interval + end_frame - 1.0f) * repeats;
+            *repeats = NuFloorF(frame);
+            f32 elapsed = (instance->interval + end_frame - 1.0f) * *repeats;
             instance->ltime -= elapsed;
             frame = instance->ltime;
           } else {
@@ -3057,22 +3059,17 @@ struct Unk729390 : NuPostFilterBase {
   Unk729390();
 };
 
+// The vtable pointer is stored after the members a constructor sets, so
+// those belong to a base class of the filter.
 struct PortSlot7386e0 {
+  PortSlot7386e0() : index(-1), manager(0) {}
   i32 index;
   void *manager;
 };
-struct NuMotionFilter : NuPostFilterBase {
-  __forceinline NuMotionFilter() : f_b8(0.0f) {
-    port_out.index = -1;
-    port_out.manager = 0;
-    port_color.index = -1;
-    port_color.manager = 0;
-    port_velocity.index = -1;
-    port_velocity.manager = 0;
-    port_depth.index = -1;
-    port_depth.manager = 0;
-    f_b0 = 1.0f;
-    f_b4 = 1.0f;
+struct NuMotionFilterBase7386e0 : NuPostFilterBase {
+  __forceinline NuMotionFilterBase7386e0() {
+    f_b0 = 0.0f;
+    f_b4 = 0.0f;
   }
   PortSlot7386e0 port_out;      // 0x08
   PortSlot7386e0 port_color;    // 0x10
@@ -3081,10 +3078,13 @@ struct NuMotionFilter : NuPostFilterBase {
   u8 pad28[0xb0 - 0x28];
   f32 f_b0;
   f32 f_b4;
+};
+struct NuMotionFilter : NuMotionFilterBase7386e0 {
+  __forceinline NuMotionFilter() : f_b8(1.0f) {}
   f32 f_b8;
 };
-struct NuMotionAccumFilter : NuPostFilterBase {
-  NuMotionAccumFilter()
+struct NuMotionAccumFilterBase7386e0 : NuPostFilterBase {
+  NuMotionAccumFilterBase7386e0()
       : f10(0), f14(1.0f), f18(0.0f), f1c(1), f20(0), f24(0), f28(0), f29(0) {}
   u8 pad08[0x10 - 0x8];
   i32 f10;
@@ -3097,16 +3097,18 @@ struct NuMotionAccumFilter : NuPostFilterBase {
   u8 f29;
   u8 pad2a[0xb0 - 0x2a];
 };
+struct NuMotionAccumFilter : NuMotionAccumFilterBase7386e0 {};
 struct NuSpeedBlurFilter : NuPostFilterBase {
   u8 pad08[0x20 - 0x8];
 };
-struct NuDeferredFilter : NuPostFilterBase {
-  NuDeferredFilter() : f38(0), f3c(0.0f) {}
+struct NuDeferredFilterBase7386e0 : NuPostFilterBase {
+  NuDeferredFilterBase7386e0() : f38(0), f3c(0.0f) {}
   u8 pad08[0x38 - 0x8];
   i32 f38;
   f32 f3c;
   u8 pad40[0x54 - 0x40];
 };
+struct NuDeferredFilter : NuDeferredFilterBase7386e0 {};
 struct Unk897c70Filter : NuPostFilterBase {
   u8 pad08[0x10 - 0x8];
 };
@@ -3158,7 +3160,7 @@ void InitPostFilterPrograms(u32 *a, i32 b, u32 w, u32 h);
 #define PFPTR g_unk029f464c
 #define PFALIGN (PFPTR = (PFPTR + 15) & ~15u)
 
-// STUB: LEGOBATMAN 0x007386e0
+// FUNCTION: LEGOBATMAN 0x007386e0
 void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
   u32 w = g_unk029f3f74;
   u32 h = g_unk029f3f78;
@@ -3258,7 +3260,7 @@ void FUN_007386e0(u32 flags, u32 *time, i32 arg2) {
   u32 now = *time;
   g_unk029f2d98 = now;
   now -= g_unk029df984;
-  Unk_006fced0((f64)now * 9.5367431640625e-07);
+  Unk_006fced0((f32)now * 9.5367431640625e-07);
   InitPostFilterPrograms(time, arg2, w, h);
   if (flags & 0xc) {
     g_unk029f3e04->initResources();

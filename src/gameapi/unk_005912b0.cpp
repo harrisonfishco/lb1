@@ -2270,16 +2270,20 @@ void Unk_00590bc0(i32 a, i32 b, i32 c, const char *d, const char *e);
 
 int NuAToI(const char *s);
 
-// STUB: LEGOBATMAN 0x00592eb0
+// FUNCTION: LEGOBATMAN 0x00592eb0
 void Unk00592f50Obj::Pack(u32 *out) {
   FUN_00592b00(0);
-  int a = NuAToI(name);
+  const char *t = name;
+  int a = NuAToI(t);
   FUN_00592b00(0);
-  int b = NuAToI(name);
+  t = name;
+  int b = NuAToI(t);
   FUN_00592b00(0);
-  int c = NuAToI(name);
+  t = name;
+  int c = NuAToI(t);
   FUN_00592b00(0);
-  int d = NuAToI(name);
+  t = name;
+  int d = NuAToI(t);
   *out = (((((a << 8) | (d & 0xff)) << 8) | (c & 0xff)) << 8) | (b & 0xff);
 }
 

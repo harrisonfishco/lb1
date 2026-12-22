@@ -1958,8 +1958,8 @@ void Jump_ContextSway(JObj *o, numtx_s *m) {
     }
     f32 s = NuSinApprox(0x4000 -
                         (i32)((1.0f - timer * (1.0f / quarter)) * -32768.0));
-    FUN_00686340(
-        m, (i16)(i32)((1.0 - (s + 1.0) * 0.5) * (((i32)g_943438 << 16) / 360)));
+    FUN_00686340(m, (i16)(i32)((1.0f - (s + 1.0f) * 0.5f) *
+                               (((i32)g_943438 << 16) / 360)));
   } else {
     f32 s = NuSinApprox(
         0x4000 -
@@ -4879,7 +4879,7 @@ static inline i32 DebrisType004c3920(char *p) {
 void FUN_004c3920(char *p) {
   nuvec_s v[3];
   i32 idx = DebrisType004c3920(p);
-  if (idx != -1 && p[0x258] != 0 && (*(u32 *)(p + 0x130c) & 0x20000000) != 0) {
+  if (p[0x258] != 0 && (*(u32 *)(p + 0x130c) & 0x20000000) != 0 && idx != -1) {
     char *q = *(char **)(*(char **)(p + 0x54) + 0x24);
     i32 a = (i8)q[0x1f8];
     if (a != -1) {

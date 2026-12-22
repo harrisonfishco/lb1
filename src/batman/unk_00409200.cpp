@@ -304,7 +304,6 @@ struct TechnoViewTech;
 i32 Lever_BeingPulled(LEVER_s *lever);
 i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno);
 extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-i32 FUN_00401870(char *obj, char *lever);
 i32 FUN_0040202c(char *obj, char *force);
 i32 FUN_004014d8(char *force);
 
@@ -340,6 +339,12 @@ extern const f32 g_unk00851344;
     U409_TRIG(i) = -1;                                                         \
   }
 
+struct SpinBits00409a20 {
+  u16 b0 : 1;
+  u16 b1 : 1;
+  u16 b2 : 1;
+};
+
 // STUB: LEGOBATMAN 0x00409a20
 // Per frame update of the AI trigger sets (32 sets of up to 8 trigger
 // gizmos): tracks which gizmos the players occupy, drops stale AI
@@ -358,8 +363,8 @@ void FUN_00409a20(char *sys) {
   for (si = 0; si < 32; si++, s += 0x254) {
     if (!(*(u8 *)(s + 0x250) & 1))
       continue;
-    complete = 0;
     has = 0;
+    complete = 0;
     if (*(char **)s != 0 && (*(u8 *)(*(char **)s + 0xa) & 2))
       complete = 1;
     for (i = 0; i < *(u8 *)(s + 0x24c); i++) {
@@ -386,7 +391,8 @@ void FUN_00409a20(char *sys) {
           if (Lever_BeingPulled((LEVER_s *)lever) && (u8)U409_TRIG(i) != 0xff) {
             char *obj = g_unk00ab364c + (i8)U409_TRIG(i) * 0x1648;
             u32 fl = *(u32 *)(obj + 0x1fc);
-            if (!((fl & 1) && (fl & 0x1000) && FUN_00401870(obj, lever)))
+            if (!((fl & 1) && (fl & 0x1000) &&
+                  Obj004099f0Check((Obj004099f0 *)obj, (i32)lever)))
               U409_UNASSIGN(i);
           }
         } else if (t == obstacle_gizmotype_id) {
@@ -411,7 +417,8 @@ void FUN_00409a20(char *sys) {
           }
         } else if (t == spinner_gizmotype_id) {
           char *sp = *gz;
-          if ((*(u16 *)(sp + 0xaa) & 6) || 1.0f == *(f32 *)(sp + 0x70) ||
+          SpinBits00409a20 *sb = (SpinBits00409a20 *)(sp + 0xaa);
+          if (sb->b1 || sb->b2 || *(f32 *)(sp + 0x70) == 1.0f ||
               (*(u8 *)(sp + 0x84) & 0x20)) {
             U409_OCC &= ~(1 << i);
           } else if (g_unk00ab3980[0x9db] == 0x28 &&
@@ -431,7 +438,9 @@ void FUN_00409a20(char *sys) {
             U409_OCC |= (1 << i);
           } else if (U409_OCC & (1 << i)) {
             U409_OCC &= ~(1 << i);
-          } else if (FUN_004014d8(fo)) {
+          } else {
+            if (!FUN_004014d8(fo))
+              continue;
             goto unassign_if_set;
           }
         } else if (t == grapple_gizmotype_id) {
@@ -451,7 +460,9 @@ void FUN_00409a20(char *sys) {
             U409_OCC |= (1 << i);
           } else if (U409_OCC & (1 << i)) {
             U409_OCC &= ~(1 << i);
-          } else if (FindGameObjectByOwner(ob, obj, 0)) {
+          } else {
+            if (!FindGameObjectByOwner(ob, obj, 0))
+              continue;
             goto unassign_if_set;
           }
         } else if (t == g_unk0095fb5c) {
@@ -501,10 +512,11 @@ void FUN_00409a20(char *sys) {
             FUN_004098e0(*(Gizmo004092e0 **)(s + 4 + i * 4))) {
           f32 best_dist = g_unk00851344;
           i32 best = -1;
-          char *loc = s + 0x24 + i * 0x44;
-          u16 routes = *(u16 *)(*(char **)(loc + 0x24) + 0x14);
+          // the locator's connection; position at -0x14, path at -4
+          char *loc = s + 0x48 + i * 0x44;
+          u16 routes = *(u16 *)(*(char **)loc + 0x14);
           if (routes != 0) {
-            char *path = *(char **)(loc + 0x20);
+            char *path = *(char **)(loc - 4);
             i32 r;
             for (r = 0; r < *(u8 *)(path + 0x14); r++) {
               if (((i64)routes & ((i64)1 << r)) != 0)
@@ -520,7 +532,7 @@ void FUN_00409a20(char *sys) {
               continue;
             u32 fl = *(u32 *)(obj + 0x1fc);
             if (!(fl & 1) || !(fl & 0x1000) || *(u8 *)(obj + 0x257) != 0 ||
-                (i8)fl < 0 || (*(u32 *)(obj + 0x1410) & 0x10000000))
+                (fl & 0x80) || (*(u32 *)(obj + 0x1410) & 0x10000000))
               continue;
             if (character_mask != 0 &&
                 (*(u64 *)(obj + 0x3c0) & character_mask) == 0)
@@ -548,7 +560,7 @@ void FUN_00409a20(char *sys) {
                 }
               }
             }
-            f32 d = NuVecDistSqr((nuvec_s *)(loc + 0x10),
+            f32 d = NuVecDistSqr((nuvec_s *)(loc - 0x14),
                                  (nuvec_s *)(obj + 0x3dc), &tmp);
             if (d < best_dist) {
               best_dist = d;

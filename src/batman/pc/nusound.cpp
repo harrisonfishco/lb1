@@ -498,7 +498,14 @@ struct Unk5346b0Obj {
 extern int g_unk0094d3a0;
 void Unk_00533c60(void);
 
-// STUB: LEGOBATMAN 0x005346b0
+inline unsigned char Unk5346b0Flag(Unk533e40Slot *s, int i) {
+  if (s != 0) {
+    return s[i].flag;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005346b0
 int Unk5346b0Obj::FUN_005346b0(int i, int flag) {
   int lo;
   int hi;
@@ -511,11 +518,7 @@ int Unk5346b0Obj::FUN_005346b0(int i, int flag) {
   if (g_unk0094d3a0 == 0) {
     return -1;
   }
-  if (slots != 0) {
-    if (slots[i].flag == 0) {
-      return -1;
-    }
-  } else {
+  if (Unk5346b0Flag(slots, i) == 0) {
     return -1;
   }
   if (flag != 0) {
@@ -611,14 +614,13 @@ struct Unk5347c0Obj {
 int FUN_0073c990(float v);
 void Unk_00533c40(void);
 
-// STUB: LEGOBATMAN 0x005347c0
+// FUNCTION: LEGOBATMAN 0x005347c0
 void Unk5347c0Obj::FUN_005347c0(int i, char b, float f, int v) {
-  int off = i * 0x34;
-  Unk5347c0Ent *e = (Unk5347c0Ent *)((char *)this + off);
-  Unk5347c0If *o = e->obj;
+  Unk5347c0If *o = ents[i].obj;
   if (o == 0) {
     return;
   }
+  Unk5347c0Ent *e = &ents[i];
   e->f18 = 0;
   if (b) {
     e->f18 = 1;
@@ -842,7 +844,6 @@ extern int g_nuSoundUnk009e6de4;
 extern HANDLE g_nuSoundThreadEvent;
 extern int g_nuSoundThreadRunning;
 
-void FUN_00533c40(void);
 // Stand-in for the empty 0x00533c60: a known body that clobbers nothing lets
 // FUN_00534c90 keep its record count across the call.
 static __declspec(noinline) void FUN_00533c60(void) {}
@@ -855,26 +856,25 @@ int NuSoundInitPS(UnkNuSoundInitParam *p) {
   *p->mem = (*p->mem + 3) & ~3;
   *p->mem += p->count * 0x40c;
   if (*p->mem > p->limit)
-    FUN_00533c40();
+    Unk_00533c40();
   memset(g_nuSoundChannels, 0, p->count * 0x40c);
   g_nuSoundUnk009e6de4 = p->count;
-  int z = 0;
-  if (p->f0c != z)
-    FUN_00534c90(p->f0c, z, z);
+  if (p->f0c)
+    FUN_00534c90(p->f0c, 0, 0);
   InitializeCriticalSection((CRITICAL_SECTION *)g_unk009e6db4);
   InitializeCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
   g_nuSoundThreadEvent = CreateEventA(0, 0, 0, "SpotManager Event");
   if (g_nuSoundThreadEvent) {
     g_nuSoundThreadRunning = (int)CreateThread(0, 0, FUN_00534e00, 0, 4, 0);
     if (!g_nuSoundThreadRunning) {
-      FUN_00533c60();
+      Unk_00533c60();
       CloseHandle(g_nuSoundThreadEvent);
       g_nuSoundThreadEvent = 0;
     }
     SetThreadPriority((HANDLE)g_nuSoundThreadRunning, -2);
     ResumeThread((HANDLE)g_nuSoundThreadRunning);
   } else {
-    FUN_00533c60();
+    Unk_00533c60();
   }
   g_nuSoundInitialised = 1;
   return 1;
@@ -1299,11 +1299,11 @@ void FUN_00534c90(int a, int b, int c) {
     ((Unk533eb0Mgr *)&g_nuSoundMgr)->FUN_00533eb0(0, 0, 1);
   else
     ((Unk534600Obj *)&g_nuSoundMgr)->FUN_00534600();
-  n = 0;
   g_nuSoundUnk009e6db0 = (Unk009e6db0Record *)rec;
   g_nuSoundUnk009e6dcc = 0;
   if (rec->f0c != -1) {
     Unk534c90Rec *p = rec;
+    n = 0;
     do {
       if (n >= g_nuSoundUnk009e6de4) {
         g_nuSoundUnk009e6dcc = n;

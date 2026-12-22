@@ -739,7 +739,7 @@ extern Unk006fe540Shaders *g_unk029f3e44;
 extern f32 g_unk02a10c60;
 
 // from saga-pc nu2api/nu3d_includes.cpp (PostBlurGaussianChain)
-// STUB: LEGOBATMAN 0x007296c0
+// FUNCTION: LEGOBATMAN 0x007296c0
 extern "C" void PostBlurGaussianChain(GraphicsRenderTexture *source,
                                       i32 source_lod,
                                       GraphicsRenderTexture *textures,
@@ -752,12 +752,9 @@ extern "C" void PostBlurGaussianChain(GraphicsRenderTexture *source,
     if (lod == 0) {
       input = source;
       input_lod = source_lod;
-    } else if (mip_chain) {
-      input = textures;
-      input_lod = first_lod + lod - 1;
     } else {
-      input = &textures[first_lod + lod - 1];
-      input_lod = 0;
+      input = mip_chain ? textures : &textures[first_lod + lod - 1];
+      input_lod = mip_chain ? first_lod + lod - 1 : 0;
     }
     GraphicsRenderTexture *output =
         mip_chain ? textures : &textures[first_lod + lod];

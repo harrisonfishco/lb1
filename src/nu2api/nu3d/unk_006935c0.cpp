@@ -75,13 +75,13 @@ public:
   i32 HasEnoughLayers(i32 layer);
 };
 
-// STUB: LEGOBATMAN 0x00693610
+// FUNCTION: LEGOBATMAN 0x00693610
 bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 layer) {
   if (layer != 0 && count <= 1)
     return false;
   bool r = UnfilteredHasLayer(layer);
   if (filtered)
-    return r && layer == 0 && (desc->flags1b4 & 1);
+    return r && (layer == 0 ? desc->flags1b4 & 1 : 0);
   return r;
 }
 

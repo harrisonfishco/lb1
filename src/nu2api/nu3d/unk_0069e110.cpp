@@ -1431,15 +1431,12 @@ bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text,
   if (*position >= text->length) {
     return false;
   }
-  const char *c = text->data + *position;
-  const char *end = text->data + text->length;
   i32 count = 0;
-  while (c < end) {
+  for (i32 i = *position; i < text->length; ++i) {
     ++count;
-    if (*c == '\n') {
+    if (text->data[i] == '\n') {
       break;
     }
-    ++c;
   }
   line->AppendBytes(text->data + *position, count);
   *position += count;

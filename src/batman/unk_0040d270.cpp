@@ -677,9 +677,8 @@ extern Unk0040e990Ent g_unk009be7dc[8];
 extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 
-// STUB: LEGOBATMAN 0x0040e830
+// FUNCTION: LEGOBATMAN 0x0040e830
 void FUN_0040e830(char *o) {
-  f32 dur;
   *(u32 *)(o + 0x9e4) &= 0xfffdffff;
   *(u8 *)(o + 0x9d9) = 1;
   if (*(char *)(o + 0x9db) == 0x4d) {
@@ -693,9 +692,9 @@ void FUN_0040e830(char *o) {
       *(i32 *)(*(char **)(*(char **)(o + 0x50) + 0xc) + 0x588) != 0) {
     *(i16 *)(o + 0x9d0) = 0x162;
   }
-  dur = AnimDuration(*(i16 *)(o + 0x15b0), *(i16 *)(o + 0x9d0), 0.0f, 0.0f, 1);
-  *(f32 *)(o + 0x998) = dur;
-  if (!(dur > 0.0f)) {
+  *(f32 *)(o + 0x998) =
+      AnimDuration(*(i16 *)(o + 0x15b0), *(i16 *)(o + 0x9d0), 0.0f, 0.0f, 1);
+  if (*(f32 *)(o + 0x998) <= 0.0f) {
     *(f32 *)(o + 0x998) = 0.5f;
   }
   *(u32 *)(o + 0x9e4) &= 0xffffffbf;
@@ -1809,6 +1808,10 @@ i32 qrand(void);
 i32 AvailableToPlayer(u32 a, u32 b, u32 c, i32 d, i32 (*e)(void *), i32 f);
 i32 FindGameMsgs(i32 a, i32 b, i32 c, i32 d, void *e, void **f);
 
+static __inline char *Unk410fe0Weapon(char *o) {
+  return SB_AT(o, 0x1144, char *);
+}
+
 // STUB: LEGOBATMAN 0x00410fe0
 void FUN_00410fe0(char *pl) {
   f32 target;
@@ -1832,13 +1835,12 @@ void FUN_00410fe0(char *pl) {
   }
   step = FRAMETIME * 3.0;
   g_unk009c3500 = SeekLinearF(g_unk009c3500, target, step);
-  n = 8;
-  e = g_unk009be678;
-  do {
+  for (n = 0, e = g_unk009be678; n < 8; n++, e++) {
     if (e->active) {
       f32 t;
       GameAudio_PlaySfx(0x7e, (char *)e + 0xc8, 0, 0);
-      e->timer = t = e->timer + FRAMETIME;
+      t = e->timer + FRAMETIME;
+      e->timer = e->timer + FRAMETIME;
       if (t >= 2.0f && t > 4.0f) {
         e->timer = 4.0f;
       }
@@ -1858,7 +1860,7 @@ void FUN_00410fe0(char *pl) {
             u8 c = SB_AT(o, 0x9db, u8);
             if (c == 0xff ||
                 ((c == 0x46 || c == 0x6b || c == 0x44 || c == 0x6e) &&
-                 c == 0xff)) {
+                 SB_AT(o, 0x9db, u8) == 0xff)) {
               if (AnimPlaying((ANIMPACKET_s *)(o + 8), 0x97, 1, 0) &&
                   SB_AT(SB_AT(SB_AT(e->owner, 0x50, char *), 0xc, char *),
                         0x260, i32) != 0) {
@@ -1900,7 +1902,7 @@ void FUN_00410fe0(char *pl) {
               FUN_00401cbc(tgt, e->owner, g_unk00935890, 0);
             } else if (SB_AT(pl, 0x12c, i32) == g_unk009ca80c &&
                        chr == g_unk00936438 &&
-                       (i32)SB_AT(tgt, 0x140c, u32) < 0 &&
+                       (SB_AT(tgt, 0x140c, u32) & 0x80000000) &&
                        SB_AT(tgt, 0x24c, u8) == 0xff &&
                        (SB_AT(e->owner, 0x1fc, u8) & 0x80)) {
               SB_AT(tgt, 0x140c, u32) |= 2;
@@ -1911,15 +1913,13 @@ void FUN_00410fe0(char *pl) {
               FUN_00401eb0(tgt);
             } else if (Cheat_IsOn(&g_unk00937310) ||
                        (Cheat_IsOn(&g_unk00937350) && e->owner != 0 &&
-                        SB_AT(e->owner, 0x1144, char *) != 0 &&
-                        (SB_AT(SB_AT(e->owner, 0x1144, char *), 0x14, u8) &
-                         1))) {
+                        Unk410fe0Weapon(e->owner) != 0 &&
+                        (SB_AT(Unk410fe0Weapon(e->owner), 0x14, u8) & 1))) {
               g_unk00ac7460 = 1;
               FUN_00402685(e->owner, tgt, -1, 0, 0, 1);
             } else if (Cheat_IsOn(&g_unk00937360) && e->owner != 0 &&
-                       SB_AT(e->owner, 0x1144, char *) != 0 &&
-                       (SB_AT(SB_AT(e->owner, 0x1144, char *), 0x14, u8) &
-                        0x10)) {
+                       Unk410fe0Weapon(e->owner) != 0 &&
+                       (SB_AT(Unk410fe0Weapon(e->owner), 0x14, u8) & 0x10)) {
               if (!FUN_0040137f(tgt, g_unk009612e4, e->owner)) {
                 FUN_00402685(e->owner, tgt, 1, 0, 0, 1);
               }
@@ -1934,8 +1934,7 @@ void FUN_00410fe0(char *pl) {
         }
       }
     }
-    e++;
-  } while (--n != 0);
+  }
   if (g_unk009c34fc != 0 && g_unk00ac73a8 == 0 &&
       AvailableToPlayer(0, 0x20000000, 0, -1, 0, 1) &&
       FindGameMsgs(8, 0, 0, -1, 0, 0) < 3) {
@@ -1951,9 +1950,9 @@ void FUN_00410fe0(char *pl) {
     }
     if (cnt > 0) {
       char *chosen;
-      pps = cnt > 1 ? cnt * 0.5 : 1.0f;
+      pps = cnt <= 1 ? 1.0f : cnt * 0.5;
       if (ParticlesPerSecond(pps, FRAMETIME) > 0) {
-        chosen = list[qrand() % (0xffff / cnt + 1)];
+        chosen = list[qrand() / (0xffff / cnt + 1)];
         if (!FUN_0040d5f0(0, (i32)chosen)) {
           msg = g_unk00960c98;
           msg.scale = g_unk00935888;

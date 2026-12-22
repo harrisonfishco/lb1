@@ -1429,8 +1429,8 @@ void GizSpinners_Update(void *world_ptr, void *unused, f32 dt) {
     NuMtxRotateY(&matrix, spinner->s82 + spinner->s7c);
     NuMtxTranslate(&matrix, &spinner->position);
     spinner->mtx = matrix;
-    i32 angle = 0;
-    for (i32 arm = 0; arm < spinner->type; ++arm) {
+    i32 arm, angle;
+    for (arm = 0, angle = 0; arm < spinner->type; ++arm) {
       NuMtxSetRotationY(&matrix, 0);
       NuMtxRotateY(&matrix, spinner->s82 + spinner->s7c);
       NuMtxRotateY(&matrix, angle);

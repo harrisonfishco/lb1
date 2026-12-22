@@ -72,7 +72,7 @@ static f32 pickedbing;
 NUVEC SubShelfPos[7] = {};
 
 #endif
-extern i32 g_unk009ccc10;
+static i32 g_unk009ccc10 = 0;
 // FUNCTION: LEGOBATMAN 0x004e5960
 bool FUN_004e5960() { return g_unk009ccc10 != 0; }
 void PlaySfx(char *name, nuvec_s *pos);
@@ -673,7 +673,7 @@ extern f32 g_unk009ccc04;
 // GLOBAL: LEGOBATMAN 0x009ccbd0
 extern f32 g_unk009ccbd0;
 // GLOBAL: LEGOBATMAN 0x009ccc30
-extern i32 g_unk009ccc30;
+static i32 g_unk009ccc30 = 0;
 // GLOBAL: LEGOBATMAN 0x008510bc
 extern f32 g_unk008510bc;
 // GLOBAL: LEGOBATMAN 0x00851104
@@ -1042,12 +1042,12 @@ extern "C" i32 FUN_0061d770(i32 idx);
 extern "C" void FUN_0061d8d0(i32 idx);
 extern "C" i32 thunk_FUN_00499cf0(void *world);
 typedef int (*Unk4ecaa0Fn)(int);
-extern Unk4ecaa0Fn g_unk009ccc38;
+static Unk4ecaa0Fn g_unk009ccc38 = 0;
 extern Unk4ecaa0Fn g_unk009ccd00[];
-extern int g_unk009ccc90;
+static int g_unk009ccc90 = 0;
 extern void (*g_unk009ccc18[])();
-extern int g_unk009ccca4;
-extern void (*g_unk009ccc88)();
+static int g_unk009ccca4 = 0;
+static void (*g_unk009ccc88)() = 0;
 extern i32 g_unk009ccd14;
 extern "C" i32 Collection_Got(i32 id);
 extern "C" i32 CheatUnlocked(i32 id);
@@ -1058,9 +1058,9 @@ extern i32 g_unk00acb820, g_unk00acb6c0, g_unk009c96e4;
 extern i32 g_unk00ab08d0, g_unk00ab08f8;
 extern u32 g_unk00acb6f0[3], g_unk00acb700[3], g_unk00943dd0[3];
 extern char *g_unk00ab3960, *g_unk00ab3964;
-extern i32 g_unk009ccc94[3], g_unk009ccc3c[3];
-extern i32 g_unk009ccc34, g_unk009ccd10, g_unk009ccc0c, g_unk009ccc30,
-    g_unk009ccc24, g_unk009ccc8c;
+static i32 g_unk009ccc94[3] = {0}, g_unk009ccc3c[3] = {0};
+static i32 g_unk009ccc34 = 0, g_unk009ccd10 = 0, g_unk009ccc0c = 0,
+           g_unk009ccc24 = 0, g_unk009ccc8c = 0;
 
 // STUB: LEGOBATMAN 0x004e8430
 i32 SelectSubItem(char *shop, char *items, i32 idx) {
@@ -2276,7 +2276,7 @@ void Unk004eced0(i32 index) {
 extern const f32 g_unk008510d4;
 extern f32 g_unk009ccbe0;
 extern f32 g_unk009ccd1c;
-extern i32 g_unk009ccd20;
+static i32 g_unk009ccd20 = 0;
 extern i32 g_unk009ccbd8;
 
 extern char *g_unk009c59cc;
@@ -3022,7 +3022,8 @@ void FUN_004eebe0(void) {
   }
 }
 
-extern i32 g_unk009ccdb0, g_unk009ccdb4, g_unk009ccc2c, g_unk009ccd20;
+static i32 g_unk009ccc2c = 0;
+extern i32 g_unk009ccdb0, g_unk009ccdb4;
 
 // STUB: LEGOBATMAN 0x004eef50
 i32 FUN_004eef50(i32 x) {
@@ -3225,9 +3226,8 @@ i32 FUN_004ef7a0(i32 a) {
 
 extern f32 g_unk00943d34, g_unk00943d38;
 extern f32 g_unk009ccc28;
-extern i32 g_unk009ccc2c, g_unk009ccd20;
 
-// STUB: LEGOBATMAN 0x004ef8e0
+// FUNCTION: LEGOBATMAN 0x004ef8e0
 i32 FUN_004ef8e0(i32 x) {
   char *s = *(char **)(WORLD + 0x53b0);
   if (s == 0) {
@@ -3257,13 +3257,13 @@ i32 FUN_004ef8e0(i32 x) {
         g_unk009ccd00[i] = (Unk4ecaa0Fn)g_unk009ccc3c[i];
         g_unk009ccc18[i] = (void (*)())g_unk009ccc94[i];
       }
+      g_unk009ccc88 = (void (*)())g_unk009ccd10;
+      g_unk009ccc90 = g_unk009ccc24;
+      g_unk009ccca4 = g_unk009ccc8c;
       g_unk009ccc10 = g_unk009ccc0c;
       g_unk009ccce8 = g_unk009ccc30;
       *(f32 *)(s + 0x1104) = *(f32 *)(s + 0x13e0);
-      g_unk009ccc88 = (void (*)())g_unk009ccd10;
       *(f32 *)(s + 0x10bc) = *(f32 *)(s + 0x13e4);
-      g_unk009ccc90 = g_unk009ccc24;
-      g_unk009ccca4 = g_unk009ccc8c;
     } else {
       i32 picked = g_unk009ccd20;
       *(f32 *)(s + 0x132c) = 0.001f;

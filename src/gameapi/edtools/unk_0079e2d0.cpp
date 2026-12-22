@@ -2017,12 +2017,9 @@ char const *EdFileInputStream::BeginBlock(char const *name) {
   return block_name;
 }
 
-// STUB: LEGOBATMAN 0x007a03f0
+// FUNCTION: LEGOBATMAN 0x007a03f0
 void EdFileInputStream::EndBlock() {
-  if (blocks.count < 1) {
-    Unk007958e0();
-  }
-  Block block = blocks.items[--blocks.count];
+  Block block = blocks.Pop();
   i32 end = block.position + block.size;
   if (NuFilePos(file) != end) {
     NuFileSeek(file, end, 0);

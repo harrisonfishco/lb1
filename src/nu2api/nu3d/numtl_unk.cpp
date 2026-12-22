@@ -1841,7 +1841,7 @@ struct Unk0072bd40Src {
   void *f12c;
 };
 
-// STUB: LEGOBATMAN 0x0072bd40
+// FUNCTION: LEGOBATMAN 0x0072bd40
 void FUN_0072bd40(Unk0072bd40Obj *obj) {
   __declspec(align(16)) f32 m[16];
   i32 n;
@@ -1866,7 +1866,7 @@ void FUN_0072bd40(Unk0072bd40Obj *obj) {
     g_unk029f82b0[15] = 1.0f;
     g_unk029f82b0[14] = -10.0f;
     n = (obj->count + 7) / 8;
-    sz = (n * 2 + 0xf) & ~0xf;
+    sz = (((obj->count + 7) / 8) * 2 + 0xf) & ~0xf;
     {
       f32 *s = (f32 *)&g_unk009a6fd0;
       m[0] = s[0];
@@ -2212,7 +2212,7 @@ Fix0072c220A *FUN_0072c220(Fix0072c220A *a, u32 base) {
   return a;
 }
 
-// STUB: LEGOBATMAN 0x0072c390
+// FUNCTION: LEGOBATMAN 0x0072c390
 AnimFixHdr0072c390 *FUN_0072c390(AnimFixHdr0072c390 *data, u32 delta,
                                  i32 external_delta, u32 flags) {
   AnimFixHdr0072c390 *anim;
@@ -2242,9 +2242,13 @@ AnimFixHdr0072c390 *FUN_0072c390(AnimFixHdr0072c390 *data, u32 delta,
       if (*((u8 *)(anim->curve_types + (u32)curve_index)) != 0) {
         slot = &((AnimFixKeys0072c390 **)anim->curves)[curve_index];
         AnimFixReloc0072c390(*(u32 *)slot, delta);
-        AnimFixReloc0072c390((*slot)->key_mask, delta);
-        AnimFixReloc0072c390((*slot)->key_offsets, delta);
-        AnimFixReloc0072c390((*slot)->key_data, delta);
+        AnimFixKeys0072c390 *keys = *slot;
+        keys->key_mask = (*slot)->key_mask ? keys->key_mask + delta : 0;
+        keys = *slot;
+        keys->key_offsets =
+            keys->key_offsets != 0 ? keys->key_offsets + delta : 0;
+        keys = *slot;
+        keys->key_data = keys->key_data != 0 ? keys->key_data + delta : 0;
       }
     }
   }

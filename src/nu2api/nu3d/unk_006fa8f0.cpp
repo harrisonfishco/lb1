@@ -398,6 +398,10 @@ static void FUN_006f9820(Unk00737dc0Scene *obj, char skip_post) {
   }
 }
 
+static __inline u32 Argb006fa950(u8 a, u8 r, u8 g, u8 b) {
+  return (((a << 24) | (r << 16)) | (g << 8)) + b;
+}
+
 // STUB: LEGOBATMAN 0x006fa950
 i32 NuRndrSwapScreen(i32 mode) {
   i32 first = -1;
@@ -405,7 +409,8 @@ i32 NuRndrSwapScreen(i32 mode) {
   i32 last3c = -1;
   bool capture =
       NuPostEffectIsInitialised(0x100) && g_unk0094c0b6 && g_unk0094c0b5;
-  g_unk029de408 += g_unk00adf688;
+  f32 time = g_unk00adf688;
+  g_unk029de408 += time;
   g_dwa_limit = 0xef00;
   g_dwa_count = 0x800;
   Unk_006ede20();
@@ -540,15 +545,15 @@ i32 NuRndrSwapScreen(i32 mode) {
 
     u32 height, width;
     switch (g_unk029dcc24) {
+    case 4:
+      width = ((NUNATIVETEX *)g_unk029dcc28_rt)->width;
+      height = ((NUNATIVETEX *)g_unk029dcc28_rt)->height;
+      break;
     case 1:
     case 2:
     case 3:
       width = g_unk009d0a10;
       height = g_unk009d0a14;
-      break;
-    case 4:
-      width = ((NUNATIVETEX *)g_unk029dcc28_rt)->width;
-      height = ((NUNATIVETEX *)g_unk029dcc28_rt)->height;
       break;
     default:
       Unk_006e40d0();
@@ -572,15 +577,17 @@ i32 NuRndrSwapScreen(i32 mode) {
         flags = 1;
       if (clear & 0x200)
         flags |= 6;
-      u32 ar = (s->colour[3] << 8) + s->colour[0];
+
       if (g_unk029dcc24 == 1) {
-        u32 colour = s->colour[2] + (((ar << 8) + s->colour[1]) << 8);
+        u32 colour = Argb006fa950(s->colour[3], s->colour[0], s->colour[1],
+                                  s->colour[2]);
         if (!g_unk0094c0bb)
           colour = (colour & 0xffffff) | 0x7f000000;
         g_d3dCoreGrab.FUN_0052df40(colour);
       } else {
         PCDeviceClear(0, 0, flags,
-                      s->colour[2] + (((ar << 8) + s->colour[1]) << 8),
+                      Argb006fa950(s->colour[3], s->colour[0], s->colour[1],
+                                   s->colour[2]),
                       s->depth, 0x60);
       }
     }
@@ -598,13 +605,13 @@ i32 NuRndrSwapScreen(i32 mode) {
         flags = 4;
       PCDeviceClear(0, 0, flags, 0, 0.0f, 0);
       switch (g_unk029dcc24) {
-      case 1:
-      case 2:
-        g_d3dCoreGrab.FUN_0052b0e0(g_unk029dcc24 == 2);
-        break;
       case 4:
         if (g_unk029dcc28_rt)
           g_unk029dcc28_rt->f34 = g_unk00adf68c;
+        break;
+      case 1:
+      case 2:
+        g_d3dCoreGrab.FUN_0052b0e0(g_unk029dcc24 == 2);
         break;
       }
       FUN_006ea9b0();
@@ -1335,6 +1342,12 @@ extern POST_SHADER_PROGRAM_POOL PostShaderProgramPool;
 struct ShaderEntry006fc180 {
   void *shader;
   const u32 *tokens;
+  void *Get() const {
+    if (shader) {
+      return shader;
+    }
+    return 0;
+  }
 };
 
 // GLOBAL: LEGOBATMAN 0x029dddb0
@@ -1345,7 +1358,7 @@ extern std::vector<ShaderEntry006fc180> PostPixelShaderCache;
 extern "C" void PCDeviceCreateVertexShader(const u32 *function, void **shader);
 extern "C" void PCDeviceCreatePixelShader(const u32 *function, void **shader);
 
-// STUB: LEGOBATMAN 0x006fc180
+// FUNCTION: LEGOBATMAN 0x006fc180
 i32 Unk006fc180(i32 count, va_list shaders) {
   ShaderEntry006fc180 vertex = {0, va_arg(shaders, const u32 *)};
   ShaderEntry006fc180 pixel = {0, va_arg(shaders, const u32 *)};
@@ -1373,8 +1386,8 @@ i32 Unk006fc180(i32 count, va_list shaders) {
     PCDeviceCreatePixelShader(pixel.tokens, &pixel.shader);
     ((Vec006fc060 *)&PostPixelShaderCache)->FUN_006fc0f0((u32 *)&pixel);
   }
-  void *vertex_shader = vertex.shader;
-  if (vertex_shader == 0 || pixel.shader == 0) {
+  void *vertex_shader = vertex.Get();
+  if (vertex_shader == 0 || pixel.Get() == 0) {
     return 0;
   }
   POST_SHADER_PROGRAM *program = PostShaderProgramPool.Allocate();

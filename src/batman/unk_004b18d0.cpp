@@ -1071,7 +1071,7 @@ extern i16 g_unk009cd898;
 // GLOBAL: LEGOBATMAN 0x009cd8a8
 extern i16 g_unk009cd8a8;
 
-// STUB: LEGOBATMAN 0x004b46c0
+// FUNCTION: LEGOBATMAN 0x004b46c0
 void FUN_004b46c0(MENU *menu) {
   i32 big = (i32)CanSaveAndExit((WORLDINFO_s *)WORLD);
   f32 k = 1.5f;
@@ -1087,28 +1087,28 @@ void FUN_004b46c0(MENU *menu) {
   } else if (g_unk00ab0950 != 0) {
     text = TTab[g_unk009cd92c];
     sub = TTab[g_unk009cd954];
-  } else if ((*(u32 *)(WORLD_V->p12c + 0x64) & 0x1000000) != 0) {
-    text = TTab[g_unk009cd880];
-    sub = TTab[g_unk009cd7c0];
-  } else {
+  } else if ((*(u32 *)(WORLD_V->p12c + 0x64) & 0x1000000) == 0) {
     text = TTab[idx];
-    if (g_unk00ad1178 == 0) {
-      if (g_unk00ab0898 == 0) {
-        sub = TTab[g_unk009cd954];
-      } else {
-        sub = TTab[g_unk009cd958];
-      }
-    } else {
+    if (g_unk00ad1178 != 0) {
       sub = 0;
       if (pause_i_pad != -1) {
-        if (HubArcadePointGoals[g_unk0093f558] <= 0 ||
-            g_unk00ad1168[pause_i_pad] <= g_unk00ad1168[pause_i_pad == 0]) {
-          sub = TTab[g_unk009cd800];
-        } else {
+        if (HubArcadePointGoals[g_unk0093f558] > 0 &&
+            g_unk00ad1168[pause_i_pad] < g_unk00ad1168[pause_i_pad == 0]) {
           sub = TTab[g_unk009cd7fc];
+        } else {
+          sub = TTab[g_unk009cd800];
         }
       }
+    } else {
+      if (g_unk00ab0898 != 0) {
+        sub = TTab[g_unk009cd958];
+      } else {
+        sub = TTab[g_unk009cd954];
+      }
     }
+  } else {
+    text = TTab[g_unk009cd880];
+    sub = TTab[g_unk009cd7c0];
   }
   if (g_unk00ad72c8 == 0) {
     SmartTextEx(text, g_unk00aca820,

@@ -249,3 +249,43 @@ the diff shows. Right: what the source was. All seen on the address given.
 - [confirmed] **A shared "pointer or 0" tail after a `switch`**: a `__forceinline` yes/no helper
   (0x00640760). A tail `jmp` that writes past the arguments: one more, unused parameter
   (0x004a72d0).
+- [confirmed] **`add 1` and another increment swapped at a loop's end**: only one of the two arrays
+  gets a pointer local, the other stays indexed (0x00595670).
+- [confirmed] **An element pointer computed late**: read `a[i].obj` into a local and return if it
+  is 0, and only then take `&a[i]` (0x005347c0).
+- [confirmed] **One EH state write too many in a destructor's loop**: `throw()` on the callee's
+  declaration (0x00695380).
+- [confirmed] **`cmp [mem],0`, then a load of the same field**: test through `(*slot)->f`, read
+  through a local `p = *slot`, taken afresh per field (0x0072c390).
+- [confirmed] **A size spilled early that ours computes again after a call**: write it out from the
+  source field, not from the local count (0x0072bd40).
+- [confirmed] **`mov ebx,esi; cmp ebx,-1`**: `r = i | FLAG; else r = i;`, not `i |= FLAG` (0x00731950).
+- [confirmed] **`+9` folds into a `lea`**: the file's own `Pop()` instead of its hand-inlined copy
+  (0x007a03f0). In general: look for the helper a matched sibling already uses (0x006f8a70).
+- [confirmed] **A long `||` chain with `return last;`**: one `if (x) return true;` each, the last too,
+  then `return false;` (0x006beea0).
+- [confirmed] **A tail `jmp` where ours has a call and `add esp`**: the locals whose address is taken
+  go in their own `{ }` block, the last call after it (0x006f49e0).
+- [confirmed] **`ecx` live across the pushes of a `__stdcall` call**: the callee is a member that
+  ignores `this` (0x00672980, 85.7 to 95.9).
+- [confirmed] **Stack slots of a `?:` value**: `y = c ? a : K + a;` instead of `if`/`else` (0x005c3310,
+  90 to 98.9). `w` of vectors loaded in another order: declare the vectors at the top (0x00705850).
+- [confirmed] **8-bit arithmetic of an inlined helper in a `u8` function**: `const i32 &r = helper();
+  return r;` (0x007023a0).
+- [confirmed] **A vtable store after a constructor's field stores**: those fields belong to a base
+  class with its own constructor (0x007386e0).
+- [confirmed] **A float's slot reused for a call's result**: `f32 *p = &x; *p = NuFloorF(x);`
+  (0x00738160).
+- [confirmed] **Saved fields in the wrong slots across a `memset`**: some of them are an array,
+  `u32 cd[2]; u32 a, b;` (0x006323a0).
+- [confirmed] **A loop pointer biased to the wrong field**: test `e->flags & 1` before copying `flags`
+  into a local (0x00632480); a sub-struct pointer for a block of fields (0x00658990).
+- [confirmed] **A dead second compare that ours folds away**: read the field again in it (0x00410fe0).
+- [confirmed] **A compare hoisted above an `if` chain, tails merged**: the same last call written in
+  every inner `else`, not once after the chain (0x004e2b10).
+- [confirmed] **A value kept in `edx` across a call**: the callee's `static` body is visible; include
+  its header instead of an `extern` (0x005e5a80).
+- [confirmed] **Arguments computed before the first statement**: no locals, the expressions straight
+  in the call (0x00564da0, 95 to 99.3).
+- [confirmed] **`eax` for every load where ours rotates**: one local reused for all of them
+  (0x00592eb0).

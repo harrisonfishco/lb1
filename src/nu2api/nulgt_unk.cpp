@@ -2095,7 +2095,7 @@ void FUN_007228d0(i32 paused) {
   i32 greens[2];
   i32 reds[2];
   i32 alphas[2];
-  f32 offset_x;
+  NUVEC offset;
   f32 dx;
   f32 dy;
   f32 dz;
@@ -2107,7 +2107,6 @@ void FUN_007228d0(i32 paused) {
   f64 next_fraction;
   f64 wobble_limit;
   NUVEC perpendicular;
-  f32 offset_y;
   f32 wobble_x;
   f32 wobble_y;
   if (paused) {
@@ -2278,16 +2277,16 @@ void FUN_007228d0(i32 paused) {
             (NuLgtLaserData[i].length - remaining) / NuLgtLaserData[i].length;
       }
     }
-    offset_x = width_scale * perpendicular.x;
-    offset_y = width_scale * perpendicular.y;
-    reds[0] = reds[1] = red;
-    greens[0] = greens[1] = green;
-    blues[0] = blues[1] = blue;
-    alphas[0] = alphas[1] = alpha;
-    vertices[1].x = vertices[4].x - offset_x;
-    vertices[1].y = vertices[4].y - offset_y;
-    vertices[3].x = vertices[4].x + offset_x;
-    vertices[3].y = vertices[4].y + offset_y;
+    offset.x = width_scale * perpendicular.x;
+    offset.y = width_scale * perpendicular.y;
+    reds[1] = reds[0] = red;
+    greens[1] = greens[0] = green;
+    blues[1] = blues[0] = blue;
+    alphas[1] = alphas[0] = alpha;
+    vertices[1].x = vertices[4].x - offset.x;
+    vertices[1].y = vertices[4].y - offset.y;
+    vertices[3].x = vertices[4].x + offset.x;
+    vertices[3].y = vertices[4].y + offset.y;
     vertices[1].z = vertices[4].z;
     vertices[3].z = vertices[4].z;
     remaining -= NuLgtLaserData[i].segment_length;
@@ -2335,14 +2334,15 @@ void FUN_007228d0(i32 paused) {
         wobble_y = wobble_y * perpendicular.y * NuLgtLaserData[i].width_wobble *
                    width_scale;
       } else {
-        wobble_x = wobble_y = 0.0f;
+        wobble_x = 0.0f;
+        wobble_y = 0.0f;
       }
-      offset_x = width_scale * perpendicular.x;
-      offset_y = width_scale * perpendicular.y;
-      vertices[0].x = vertices[5].x - offset_x + wobble_x;
-      vertices[0].y = vertices[5].y - offset_y + wobble_y;
-      vertices[2].x = vertices[5].x + offset_x + wobble_x;
-      vertices[2].y = vertices[5].y + offset_y + wobble_y;
+      offset.x = width_scale * perpendicular.x;
+      offset.y = width_scale * perpendicular.y;
+      vertices[0].x = vertices[5].x - offset.x + wobble_x;
+      vertices[0].y = vertices[5].y - offset.y + wobble_y;
+      vertices[2].x = vertices[5].x + offset.x + wobble_x;
+      vertices[2].y = vertices[5].y + offset.y + wobble_y;
       vertices[0].z = vertices[5].z;
       vertices[2].z = vertices[5].z;
       ++g_unk029dcd40;
@@ -3260,19 +3260,21 @@ struct Unk7272d0Face {
 
 void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
 
-// STUB: LEGOBATMAN 0x007272d0
+// FUNCTION: LEGOBATMAN 0x007272d0
 void FUN_007272d0(NUMTX *matrix, Unk7272d0Face *face, NUVEC4 *verts,
                   NUVEC *light) {
   u32 buf[0x100];
-  NUMTX *mat = (NUMTX *)(((u32)buf + 15) & ~15);
-  NUVEC4 *v = (NUVEC4 *)(mat + 1);
+  NUVEC4 *v = (NUVEC4 *)(((u32)buf + 15) & ~15);
+  NUMTX *mat = (NUMTX *)v;
+  v += 4;
+  *mat = *matrix;
   NUVEC4 *cursor;
   i32 j;
-  *mat = *matrix;
   i32 faces = *(i32 *)&verts[0].w;
   for (; faces > 0; faces--, face++) {
     *(NUVEC *)&v[0] = *(NUVEC *)face;
-    v[0].w = 1.0f;
+    f32 *w = &v[0].w;
+    *w = 1.0f;
     NuVec4MtxRotateVU0(&v[0], &v[0], mat);
     if (!(v[0].x * light->x + v[0].y * light->y + v[0].z * light->z > 0.0)) {
       cursor = verts;
@@ -3284,7 +3286,7 @@ void FUN_007272d0(NUMTX *matrix, Unk7272d0Face *face, NUVEC4 *verts,
       }
       for (j = face->count; j > 0; j--) {
         g_unk029f2b14 += 6;
-        *(NUVEC *)&v[0] = *(NUVEC *)cursor;
+        v[0] = *cursor;
         v[0].w = 1.0f;
         NuVec4MtxTransformVU0(&v[0], &v[0], mat);
         if (j == 1) {
@@ -3300,7 +3302,8 @@ void FUN_007272d0(NUMTX *matrix, Unk7272d0Face *face, NUVEC4 *verts,
         v[2].w = 1.0f;
         v[3].x = v[1].x + light->x;
         v[3].y = v[1].y + light->y;
-        v[3].z = v[1].z + light->z;
+        f32 lz = light->z;
+        v[3].z = v[1].z + lz;
         v[3].w = 1.0f;
         ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].x = v[0].x;
         ((Unk726b80Vtx *)g_unk029f4638)[g_unk029f4634 + 0].y = v[0].y;
@@ -3323,7 +3326,8 @@ void FUN_007272d0(NUMTX *matrix, Unk7272d0Face *face, NUVEC4 *verts,
         g_unk029f4634 += 6;
         cursor++;
       }
-      v[8] = v[1];
+      NUVEC4 *last = &v[8];
+      *last = v[1];
     }
     verts += face->count;
   }

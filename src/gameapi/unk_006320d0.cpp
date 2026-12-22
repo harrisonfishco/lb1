@@ -153,23 +153,24 @@ i32 RailSys_CreateRailCreature(RailSys00632230 *sys, char *obj, i32 arg) {
   return -1;
 }
 
-// STUB: LEGOBATMAN 0x006323a0
+// FUNCTION: LEGOBATMAN 0x006323a0
 void Unk006323a0(List006323a0 *list) {
   i32 i;
   if (list == 0) {
     return;
   }
   for (i = 0; i < list->count; i++) {
-    u32 b, d, c, a;
+    u32 cd[2];
+    u32 a, b;
     u8 flag;
-    c = list->entries[i].c;
-    d = list->entries[i].d;
-    flag = (u8)list->entries[i].flag;
+    cd[0] = list->entries[i].c;
+    cd[1] = list->entries[i].d;
     b = list->entries[i].b;
     a = list->entries[i].a;
+    flag = (u8)list->entries[i].flag;
     memset(&list->entries[i], 0, sizeof(Entry006323a0));
-    list->entries[i].c = c;
-    list->entries[i].d = d;
+    list->entries[i].c = cd[0];
+    list->entries[i].d = cd[1];
     list->entries[i].b = b;
     list->entries[i].a = a;
     list->entries[i].flag = flag;
@@ -213,19 +214,18 @@ extern const f64 g_unk008522b0;
 extern i32 HIGHGAMEOBJECT;
 extern Obj00632480 *g_objs00632480;
 
-// STUB: LEGOBATMAN 0x00632480
+// FUNCTION: LEGOBATMAN 0x00632480
 void FUN_00632480(List00632480 *list, f32 blend) {
   i32 i;
-  char *p;
   if (list == 0) {
     return;
   }
-  char *base = list->entries;
-  for (i = 0, p = base + 0xa80; i < list->count; i++, p += 0xa84) {
-    u32 flags = *(u32 *)p;
-    if (flags & 1) {
+  Entry00632480 *e = (Entry00632480 *)list->entries;
+  for (i = 0; i < list->count; i++, e++) {
+    if (e->flags & 1) {
+      u32 flags = e->flags;
       Obj00632480 *o;
-      i32 oi = *(i32 *)(p - 0x1c);
+      i32 oi = e->obj;
       if (oi != -1 && oi < HIGHGAMEOBJECT) {
         o = &g_objs00632480[oi];
       } else {
@@ -234,38 +234,36 @@ void FUN_00632480(List00632480 *list, f32 blend) {
       if (g_unk00a96060 > 0.0f) {
         if (o && (o->flags & 0x1000)) {
           if ((flags & 4) && o->b257) {
-            *(u32 *)p = flags & ~4;
+            e->flags = flags & ~4;
           } else {
-            i32 c = *(i32 *)(p - 0x18);
+            i32 c = e->chr;
             u16 m = apicharsys->map[c];
             if (m != 0xffff) {
               UpdateMiniAnimPacket(
                   (CHARACTERMODEL_s *)(apicharsys->models + (i16)m * 0x6c),
-                  (MINIANIMPACKET_s *)(p - 0xa68), FRAMETIME * g_unk008522b0,
-                  1.0f, blend);
+                  (MINIANIMPACKET_s *)e->pk1, FRAMETIME * g_unk008522b0, 1.0f,
+                  blend);
               UpdateMiniAnimPacket(
                   (CHARACTERMODEL_s *)(apicharsys->models +
                                        (i16)apicharsys->map[c] * 0x6c),
-                  (MINIANIMPACKET_s *)(p - 0xa44), FRAMETIME * g_unk008522b0,
-                  1.0f, blend);
+                  (MINIANIMPACKET_s *)e->pk2, FRAMETIME * g_unk008522b0, 1.0f,
+                  blend);
             }
           }
         } else {
-          *(u32 *)p = flags & ~1;
+          e->flags = flags & ~1;
         }
       }
     }
   }
 }
 
-// STUB: LEGOBATMAN 0x00632630
+// FUNCTION: LEGOBATMAN 0x00632630
 void SetEntryPos(EntryList00632630 *list, i32 index, u32 *pos) {
   if (list && index >= 0 && index <= list->count) {
     if (NuSpecialExistsFn((nuhspecial_s *)pos)) {
-      EntryPos00632630 *e = &list->entries[index];
-      e->prev = e->cur;
-      e = &list->entries[index];
-      e->cur = *(V3_00632630 *)pos;
+      list->entries[index].prev = list->entries[index].cur;
+      list->entries[index].cur = *(V3_00632630 *)pos;
     }
   }
 }

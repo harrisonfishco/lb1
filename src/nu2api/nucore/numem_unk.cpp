@@ -347,8 +347,17 @@ extern "C" void NuMemFreeFn(void *addr, const char *file, int line) {
     free(head);
 }
 
+static __forceinline MEMBLK_HEAD *NuMemNextBlock(MEMBLK_HEAD *p) {
+  p = p->succ;
+  if (p == (MEMBLK_HEAD *)0xfefefefe)
+    NuMemDebugUnk006e1b90();
+  if (p != 0 && p->succ == (MEMBLK_HEAD *)0xfefefefe)
+    NuMemDebugUnk006e1b90();
+  return p;
+}
+
 // STUB: LEGOBATMAN 0x006e23d0
-// Loop tail (corruption checks) and the push scratch register differ.
+// The first corruption check's jump and the push of size differ.
 extern "C" void NuMemDumpFn(int min_size) {
   MEMBLK_HEAD *p;
 
@@ -358,13 +367,7 @@ extern "C" void NuMemDumpFn(int min_size) {
       int size = p->size;
       if (size >= min_size)
         NuMemDebugUnk006e1bb0((char *)p + size + 0x2c, p->line, p->cnt, size);
-      p = p->succ;
-      if (p == (MEMBLK_HEAD *)0xfefefefe)
-        NuMemDebugUnk006e1b90();
-      if (p == 0)
-        break;
-      if (p->succ == (MEMBLK_HEAD *)0xfefefefe)
-        NuMemDebugUnk006e1b90();
+      p = NuMemNextBlock(p);
     } while (p != 0);
   }
   NuMemDebugUnk006e1bb0(totalloc);

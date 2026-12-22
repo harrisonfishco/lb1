@@ -1156,16 +1156,14 @@ extern u8 g_unk0094c0bb;
 // GLOBAL: LEGOBATMAN 0x009d10c4
 extern i32 g_unk009d10c4;
 
-// STUB: LEGOBATMAN 0x0052b8b0
+// FUNCTION: LEGOBATMAN 0x0052b8b0
 void CD3DCore::FUN_0052b8b0() {
   Unk52b8b0View *v = (Unk52b8b0View *)this;
   u32 n;
-  i32 a8;
   ((Unk52b8b0Settings *)&g_PCSettings)->SetFlag(true);
   g_unk0094c098 = 1;
   g_unk0094c099 = 1;
-  a8 = g_unk0094c0ac;
-  g_unk0094c0a8 = a8;
+  g_unk0094c0a8 = g_unk0094c0ac;
   g_unk0094c0b1 = 1;
   g_unk0094c0b3 = 1;
   g_unk0094c0b5 = 1;
@@ -1173,13 +1171,11 @@ void CD3DCore::FUN_0052b8b0() {
   g_unk0094c0b9 = 0;
   if (g_unk0094c0bb != 0) {
     g_shadowMethod = 2;
-    a8 = 2;
-    g_unk0094c0a8 = a8;
+    g_unk0094c0a8 = 2;
   } else {
     g_shadowMethod = 1;
-    if (a8 == 2) {
-      a8 = 1;
-      g_unk0094c0a8 = a8;
+    if (g_unk0094c0a8 == 2) {
+      g_unk0094c0a8 = 1;
     }
     g_unk0094c0b0 = 0;
     g_unk0094c099 = 0;
@@ -1188,14 +1184,13 @@ void CD3DCore::FUN_0052b8b0() {
     g_unk0094c098 = 0;
     g_unk0094c0b3 = 0;
   }
-  if (g_unk009d10c4 < 3) {
+  if (g_unk009d10c4 <= 2) {
     if (g_shadowMethod > 1) {
       g_shadowMethod = 1;
     }
     g_unk0094c099 = 0;
-    if (a8 >= 2) {
-      a8 = 1;
-      g_unk0094c0a8 = a8;
+    if (g_unk0094c0a8 >= 2) {
+      g_unk0094c0a8 = 1;
       g_unk0094c0b0 = 0;
     }
   }
@@ -1204,9 +1199,8 @@ void CD3DCore::FUN_0052b8b0() {
       g_shadowMethod = 0;
     }
     g_unk0094c099 = 0;
-    if (a8 >= 2) {
-      a8 = 0;
-      g_unk0094c0a8 = a8;
+    if (g_unk0094c0a8 >= 2) {
+      g_unk0094c0a8 = 0;
       g_unk0094c0b0 = 0;
     }
   }

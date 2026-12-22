@@ -99,6 +99,7 @@ struct Unk539a10 {
   char locka0[0x3f4 - 0xa0];
   i32 flag3f4;
   void Unlock();
+  void Release();
 };
 
 struct Unk539990 {
@@ -621,33 +622,12 @@ struct Unk539ac0 {
   void Create();
 };
 
-struct Unk539a60Obj;
-struct Unk539a60Vtbl {
-  char pad[0x30];
-  void(__stdcall *slot30)(Unk539a60Obj *, i32, i32, i32);
-};
-struct Unk539a60Obj {
-  Unk539a60Vtbl *vtbl;
-};
-struct Unk539a60 {
-  char pad0[8];
-  i32 mode;
-  char pad0c[0x54 - 0xc];
-  Unk539a60Obj *sub;
-  char pad58[0x88 - 0x58];
-  char lock88[0x18];
-  char locka0[0x3f4 - 0xa0];
-  i32 flag3f4;
-  void Release();
-};
-
-// STUB: LEGOBATMAN 0x00539a60
-void Unk539a60::Release() {
+// FUNCTION: LEGOBATMAN 0x00539a60
+void Unk539a10::Release() {
   if (this != NULL && flag3f4 != 0) {
     EnterCriticalSection((CRITICAL_SECTION *)locka0);
-    i32 m = mode;
-    if (m == 2 && sub != NULL) {
-      sub->vtbl->slot30(sub, 0, 0, 1);
+    if (mode == 2 && sub != NULL) {
+      sub->Play(0, 0, 1);
     }
     LeaveCriticalSection((CRITICAL_SECTION *)locka0);
     flag3f4 = 0;
@@ -709,7 +689,7 @@ void Unk539b10::Shutdown() {
   if (this != NULL) {
     if (state != 0) {
       if (flag3f4 != 0) {
-        ((Unk539a60 *)this)->Release();
+        ((Unk539a10 *)this)->Release();
       }
       if (state != 0) {
         ((Unk5393a0 *)this)->Push(3, 0);

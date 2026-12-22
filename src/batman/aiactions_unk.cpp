@@ -4071,7 +4071,7 @@ i32 Action_CreateRider(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 void FUN_004bd190(void *a, void *b, u16 i, i32 j);
 i32 NuAToI(const char *s);
 
-// STUB: LEGOBATMAN 0x0046dee0
+// FUNCTION: LEGOBATMAN 0x0046dee0
 i32 Action_CreateCoupled(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char **args, int argc, int flags,
                          f32 time) {
@@ -4122,7 +4122,8 @@ i32 Action_CreateCoupled(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       } else if ((s = NuStrIStr(args[i], "MBScript")) != 0) {
         main_script = s + 9;
       } else if ((s = NuStrIStr(args[i], "join_locator")) != 0) {
-        join_locator = NuAToI(s + NuStrLen("join_locator") + 1);
+        s += NuStrLen("join_locator") + 1;
+        join_locator = NuAToI(s);
       } else if ((s = NuStrIStr(args[i], "trailer")) != 0) {
         if (g_unk00ad68ec != 0 && g_unk00ad68fc != 0) {
           trailer_type = g_unk00ad68ec(s + 8);
@@ -4132,7 +4133,8 @@ i32 Action_CreateCoupled(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       } else if ((s = NuStrIStr(args[i], "TScript")) != 0) {
         trailer_script = s + 8;
       } else if ((s = NuStrIStr(args[i], "couple_point")) != 0) {
-        couple_point = NuAToI(s + NuStrLen("couple_point") + 1);
+        s += NuStrLen("couple_point") + 1;
+        couple_point = NuAToI(s);
       } else if ((s = NuStrIStr(args[i], "addtoset")) != 0) {
         creature_set = (i32)AIParamToFloat(process, s + 9);
       } else if ((s = NuStrIStr(args[i], "locator=")) != 0) {
@@ -4148,11 +4150,7 @@ i32 Action_CreateCoupled(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       }
       i++;
     } while (i < argc);
-    if (locator_set == 0) {
-      if (locator == 0)
-        goto owner_pos;
-      pos = *(nuvec_s *)((u8 *)locator + 0x10);
-    } else {
+    if (locator_set != 0) {
       AILOCATOR_s *first = 0;
       if (locator_set->locator_count != 0)
         first = (AILOCATOR_s *)((u8 *)((AssignLocatorAISys_s *)sys)->locators +
@@ -4160,6 +4158,10 @@ i32 Action_CreateCoupled(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       process->locator_set = locator_set;
       if (first != 0)
         pos = *(nuvec_s *)((u8 *)first + 0x10);
+    } else {
+      if (locator == 0)
+        goto owner_pos;
+      pos = *(nuvec_s *)((u8 *)locator + 0x10);
     }
   } else {
   owner_pos:
@@ -4192,10 +4194,10 @@ i32 Action_CreateCoupled(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     }
   }
   if (obj != 0 && trailer != 0 && join_locator != -1) {
-    if (couple_point < 0)
-      FUN_004bd190(obj, trailer, join_locator, -1);
-    else
+    if (couple_point > -1)
       FUN_004bd190(obj, trailer, join_locator, couple_point);
+    else
+      FUN_004bd190(obj, trailer, join_locator, -1);
   }
 done:
   if (dont_rotate)

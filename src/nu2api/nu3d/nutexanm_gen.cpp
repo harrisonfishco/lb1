@@ -2217,8 +2217,22 @@ struct Unk714f20Light {
   Unk714f20Mtx mtx;
 };
 
-i32 Unk_006ff520(void);
-Unk714f20Light **Unk_006ff530(void);
+struct NuPostFilterGen;
+extern NuPostFilterGen *g_unk029f3e08;
+
+// stand-ins for the two in numainfilter_gen_unk.cpp: VC8 keeps ecx across them
+static __declspec(noinline) i32 Unk_006ff520(void) {
+  if (g_unk029f3e08 != 0)
+    return *(i32 *)((char *)g_unk029f3e08 + 0x50);
+  return 0;
+}
+
+static __declspec(noinline) Unk714f20Light **Unk_006ff530(void) {
+  if (g_unk029f3e08 != 0)
+    return *(Unk714f20Light ***)((char *)g_unk029f3e08 + 0x4c);
+  return 0;
+}
+
 void FUN_00692d10(i32 id, void *data);
 
 // GLOBAL: LEGOBATMAN 0x029dcc24
@@ -2241,7 +2255,7 @@ struct Unk714f20Buf {
 // GLOBAL: LEGOBATMAN 0x02a10a60
 extern Unk714f20Buf g_unk02a10a60;
 
-// STUB: LEGOBATMAN 0x00714f20
+// FUNCTION: LEGOBATMAN 0x00714f20
 void FUN_00714f20(i32 a, f32 *v) {
   Unk714f20Cam *cam = (Unk714f20Cam *)a;
   if (cam != 0 && g_unk029dcc24 == 1 && (cam->flags & 0xf) != 0) {

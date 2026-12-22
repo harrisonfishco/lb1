@@ -1237,18 +1237,18 @@ void FUN_006a7440(AISYSV *system, APIOBJECT *player_1, APIOBJECT *player_2) {
     locator = system->locators;
     for (locator_index = 0; locator_index < system->locator_count;
          ++locator_index, ++locator) {
-      AIPATH *path = locator->path_info.path;
+      AIPathInfoW *info = &locator->path_info;
+      AIPATH *path = info->path;
       AIPATHCNX *connection;
       if (path != NULL &&
-          ((path->nodes[(connection = locator->path_info.connection)
-                            ->node_indices[0]]
+          ((path->nodes[(connection = info->connection)->node_indices[0]]
                 .runtime_flags &
             0x02) != 0 ||
            (path->nodes[connection->node_indices[1]].runtime_flags & 0x02) !=
                0)) {
-        AIPATHNODE *nodes = path->nodes;
-        AIPATHNODE *end = &nodes[connection->node_indices[1]];
-        NUVEC *start_position = &nodes[connection->node_indices[0]].position;
+        AIPATHNODE *start = &path->nodes[connection->node_indices[0]];
+        AIPATHNODE *end = &path->nodes[connection->node_indices[1]];
+        NUVEC *start_position = &start->position;
         NUVEC delta;
         NUVEC direction;
         NUVEC offset;
@@ -1260,10 +1260,9 @@ void FUN_006a7440(AISYSV *system, APIOBJECT *player_1, APIOBJECT *player_2) {
         if (locator->path_info.distance > 1.0f) {
           radius = end->radius;
         } else if (locator->path_info.distance < 0.0f) {
-          radius = nodes[connection->node_indices[0]].radius;
+          radius = start->radius;
         } else {
-          radius = (1.0f - locator->path_info.distance) *
-                       nodes[connection->node_indices[0]].radius +
+          radius = (1.0f - locator->path_info.distance) * start->radius +
                    end->radius * locator->path_info.distance;
         }
         direction_x = direction.x;
@@ -1274,7 +1273,7 @@ void FUN_006a7440(AISYSV *system, APIOBJECT *player_1, APIOBJECT *player_2) {
         NuVecAdd(&locator->position, &locator->position, &offset);
         NuVecScale(&offset, &direction, locator->path_info.width);
         NuVecAdd(&locator->position, &locator->position, &offset);
-        path_angle = (i32)(NuAtan2(delta.x, delta.z) * 10430.378350470453);
+        path_angle = (i32)(NuAtan2(delta.x, delta.z) * (f64)10430.378f);
         locator->rotation = NuAngAdd(path_angle, locator->rotation_offset);
       }
     }

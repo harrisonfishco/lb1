@@ -77,35 +77,43 @@ extern f32 g_unk00a96028;
 int NuStrCpy(char *dst, const char *src);
 void *AddGameMsg(Unk663ad0Msg *message);
 
-// STUB: LEGOBATMAN 0x00663ad0
+// FUNCTION: LEGOBATMAN 0x00663ad0
 void FUN_00663ad0(Unk663ad0Obj *obj, f32 scale, f32 intensity) {
   Unk663ad0Vec v;
   f32 s;
-  f32 m;
-  u16 ang;
   u16 a;
   Unk663ad0Msg msg;
   char buf[128];
   v = obj->pos;
   u8 b = obj->b259;
   v.y = obj->f1524 * obj->fa8 + obj->pos.y + (obj->f188 - obj->f17c);
-  s = obj->f1dc * 0.05;
-  b = b & 7;
-  a = b << 13;
-  ang = (u16)(i32)(NuFmod(GameTimeElapsed, 1.5f) / 1.5 * 65536.0);
-  v.x = NuSinApprox(ang + a) * s + v.x;
-  ang = (u16)(i32)(NuFmod(GameTimeElapsed, 1.174f) / 1.174f * 65536.0);
-  v.y = s * 0.75 * NuSinApprox(ang + a) + v.y;
-  ang = (u16)(i32)(NuFmod(GameTimeElapsed, 1.259f) / 1.259f * 65536.0);
-  v.z = NuSinApprox(ang + a) * s + v.z;
+  s = obj->f1dc * 0.05f;
+  b &= 7;
+  a = (u16)(b << 13);
+  v.x = NuSinApprox((u16)(i32)(NuFmod(GameTimeElapsed, 1.5f) / 1.5 * 65536.0) +
+                    a) *
+            s +
+        v.x;
+  v.y = s * 0.75 *
+            NuSinApprox(
+                (u16)(i32)(NuFmod(GameTimeElapsed, 1.174f) / 1.174f * 65536.0) +
+                a) +
+        v.y;
+  v.z =
+      NuSinApprox(
+          (u16)(i32)(NuFmod(GameTimeElapsed, 1.259f) / 1.259f * 65536.0) + a) *
+          s +
+      v.z;
   NuStrCpy(buf, g_unk00a95800);
   msg = AddGameMsg_Default;
   msg.scale = scale;
   msg.text = buf;
   msg.position = &v;
-  m = NuFmod(g_unk00a96028, 0.5f);
-  ang = (u16)(i32)((m + m) * 65536.0);
-  msg.alpha = (u8)(i32)((NuSinApprox(ang) * 24.0 + 104.0) * intensity);
+  msg.alpha = (u8)(i32)((NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) *
+                                                2.0 * 65536.0)) *
+                             24.0 +
+                         104.0) *
+                        intensity);
   msg.flags = 0x1083;
   msg.b4f = 4;
   AddGameMsg(&msg);

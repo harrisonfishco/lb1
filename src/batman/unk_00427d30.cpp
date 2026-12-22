@@ -1168,7 +1168,6 @@ static __declspec(noinline) void InitCreatureModelFlags(char *object) {
 
 // STUB: LEGOBATMAN 0x00427de0
 i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
-  GameObject_s *object_ = (GameObject_s *)object;
   nuvec_s velocity;
   Unk427de0Path path;
   u32 saved_locator;
@@ -1198,7 +1197,6 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
   lean_enabled = OF(u32, OF(char *, object, 0x54), 4) & 0x2000;
   FUN_00641ad0(object);
   OF(i16, object, 0x15b0) = (i16)id;
-  saved_flag = (OF(u32, object, 0x1fc) >> 13) & 1;
   OF(char *, object, 0x50) =
       OF(char *, apicharsys, 0x18) +
       OF(i16, OF(char *, apicharsys, 0x1c), id * 2) * 0x6c;
@@ -1206,6 +1204,7 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
   velocity = OF(nuvec_s, object, 0x68);
   health = OF(i8, object, 0x15c7);
   hitpoints = OF(u8, object, 0x15c6);
+  saved_flag = (OF(u32, object, 0x1fc) >> 13) & 1;
   saved_sprite = OF(i16, object, 0x15ce);
   OF(u32, object, 0x115c) = 0;
   OF(char *, object, 0x1144) = Unk_FindItemByIds(id);
@@ -1215,44 +1214,44 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
   saved_ai_flag = (OF(u32, object, 0x1410) >> 25) & 1;
   saved_locator = OF(u32, object, 0x143c);
   route = OF(u8, object, 0x3cc);
-  next_route = OF(u8, object, 0x3cd);
-  path = OF(Unk427de0Path, object, 0x3e8);
-  saved_frame = OF(u32, object, 0x490);
   saved_frame_state = OF(u32, object, 0x1428);
-  FUN_00401e88(object_);
+  path = OF(Unk427de0Path, object, 0x3e8);
+  next_route = OF(u8, object, 0x3cd);
+  saved_frame = OF(u32, object, 0x490);
+  FUN_00401e88((GameObject_s *)object);
   FUN_0040149c(object, 1);
-  FUN_005f3670(object_, 1, 0, 1, 0, 0);
-  FUN_005f52c0(object_, 0);
+  FUN_005f3670((GameObject_s *)object, 1, 0, 1, 0, 0);
+  FUN_005f52c0((GameObject_s *)object, 0);
   if (saved_sprite != -1) {
     OF(i16, object, 0x15ce) = (i16)saved_sprite;
   }
   OF(f32, object, 0x152c) = 1.0f;
-  OF(u8, object, 0x3cc) = route;
   OF(Unk427de0Flags, object, 0x1410).b25 = saved_ai_flag;
   OF(u32, object, 0x143c) = saved_locator;
   OF(u32, object, 0x1428) = saved_frame_state;
+  OF(u8, object, 0x3cc) = route;
   OF(Unk427de0Path, object, 0x3e8) = path;
-  OF(u8, object, 0x3cd) = next_route;
   OF(u32, object, 0x490) = saved_frame;
+  OF(u8, object, 0x3cd) = next_route;
   OF(u32, object, 0x1584) =
       OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x158);
   OF(u8, object, 0x1321) =
       OF(u8, OF(char *, OF(char *, object, 0x54), 0x24), 0x227);
   OF(u8, object, 0x1322) = 4;
-  Player_ClearContext(object_, 1);
-  FUN_00402716(object_);
+  Player_ClearContext((GameObject_s *)object, 1);
+  FUN_00402716((GameObject_s *)object);
   FUN_00401799(object);
   ResetAnimPacket(object + 8, -1);
-  Player_ResetContexts(object_);
+  Player_ResetContexts((GameObject_s *)object);
   GetTopBot(object);
   GameObjectDimensions(object);
   OF(f32, object, 0x120c) = 2.0f;
   OF(f32, object, 0x1234) = TOGGLEHOLDTIME;
   OF(u32, object, 0x1410) |= 0x800;
-  FUN_005f9f20(object_);
+  FUN_005f9f20((GameObject_s *)object);
   on_surface = Unk_005f8e80((Unk5f8e80View *)object, 1);
-  FUN_00401d43(object_);
-  FUN_00402162(object_);
+  FUN_00401d43((GameObject_s *)object);
+  FUN_00402162((GameObject_s *)object);
   OF(f32, object, 0x13fc) = 0.0f;
   OF(f32, object, 0x1400) = 0.0f;
   OF(u32, object, 0x1410) &= 0xff7fffff;
@@ -1264,14 +1263,14 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
     OF(u8, OF(char *, object, 0x114c), 0) = 0;
   }
   OF(f32, object, 0x11d8) =
-      (OF(u32, object, 0x130c) & 0x80000) != 0 ? 1.0f : 0.0f;
+      (OF(u32, object, 0x130c) & 0x80000) != 0 ? 1.0 : 0.0;
   OF(u8, object, 0x131d) = 0;
   if (on_surface == 0) {
     OF(f32, object, 0x6c) = velocity.y;
   } else {
     OF(f32, object, 0x11c0) = 0.2f;
   }
-  if (context == 0x33 && FUN_005f9990(object_, 0) != 0) {
+  if (context == 0x33 && FUN_005f9990((GameObject_s *)object, 0) != 0) {
     OF(f32, object, 0x68) = velocity.x;
     OF(f32, object, 0x70) = velocity.z;
   }

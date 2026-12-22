@@ -2405,7 +2405,7 @@ void *APICharacterLoaded(i32 id);
 void *NuHGobjGetPOI(void *object, u8 index);
 void *FUN_00732530(char *name, u32 *p, void *end);
 
-// STUB: LEGOBATMAN 0x0061dd40
+// FUNCTION: LEGOBATMAN 0x0061dd40
 void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
   CutLCWorld *world = (CutLCWorld *)w;
   CutLCListEntry list[17];
@@ -2413,7 +2413,7 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
   char path[0x80];
   i32 id = 0;
   NUFPAR *fp;
-  i32 count = 0;
+  i32 count;
   CutLCEntry *entry;
   world->entries = NULL;
   world->entry_count = 0;
@@ -2421,6 +2421,7 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
   if (fp == NULL) {
     return;
   }
+  count = 0;
   list[0].id = -1;
   entry = entries;
   while (NuFParGetLine(fp) != 0) {
@@ -2466,10 +2467,10 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
   NuFParDestroy(fp);
   world->buffptr = (world->buffptr + 3) & ~3U;
   world->entries = (void *)world->buffptr;
-  world->entry_count = count;
-  if (count > 0) {
-    NuMemCpy(world->entries, entries, count * sizeof(CutLCEntry));
-    world->buffptr += count * sizeof(CutLCEntry);
+  if ((world->entry_count = count) > 0) {
+    u32 size = count * sizeof(CutLCEntry);
+    NuMemCpy(world->entries, entries, size);
+    world->buffptr += size;
   }
 }
 

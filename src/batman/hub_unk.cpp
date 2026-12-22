@@ -2574,11 +2574,13 @@ void Unk_00499250(void) {
     }
     if (g_unk009c98cc != 0) {
       if (g_unk009c98cc == 1) {
-        f32 f = g_unk009c9764 / g_unk0093f924;
-        g_unk009c98d0 = f < 1.0f ? f : 1.0f;
+        g_unk009c98d0 = !(g_unk009c9764 / g_unk0093f924 < 1.0f)
+                            ? 1.0f
+                            : g_unk009c9764 / g_unk0093f924;
       } else {
-        f32 f = 1.0f - g_unk009c9764 / g_unk0093f924;
-        g_unk009c98d0 = f > 0.0f ? f : 0.0f;
+        g_unk009c98d0 = 0.0f < 1.0f - g_unk009c9764 / g_unk0093f924
+                            ? 1.0f - g_unk009c9764 / g_unk0093f924
+                            : 0.0f;
       }
       if (g_unk009c98d0 == 0.0f && g_unk009c98cc == 2) {
         g_unk009c98cc = 0;
@@ -2621,9 +2623,10 @@ void Unk_00499250(void) {
         blue = MENUENTRYB;
       }
       i32 a = g_unk00acb6c8->inner->areas[i];
-      char *ad = ADataList + a * 0xbc;
-      i32 id = *(i16 *)(ad + 0x78);
-      char *text = (id != -1 && TTab[id] != 0) ? TTab[id] : ad + 0x40;
+      HubFreeArea *areas = (HubFreeArea *)ADataList;
+      i32 id = *(i16 *)(areas[a].pad0 + 0x78);
+      char *text =
+          (id != -1 && TTab[id] != 0) ? TTab[id] : (char *)areas[a].pad0 + 0x40;
       i32 opacity = *(u8 *)(g_unk009c59cc + a * 12 + 0x77da) != 0 ? 0x80 : 0x20;
       SmartTextEx(text, 0.0f, y, 1.0f, 0.7f, 0.7f, 0.7f, 0, red, green, blue,
                   1.7f, 1, NULL, 0, (i32)(f32)opacity);
