@@ -47,7 +47,6 @@ extern int nuapi_forced_frame_time;
 extern int nuapi_padrec_buffersize;
 
 // The whole struct, for the memset (its fields are declared above).
-
 // STUB: LEGOBATMAN 0x006d5210
 // Our cl sinks the swap_mode=5 / multi_thread_render=1 stores below the
 // zero stores; the original keeps source order (any statement order).

@@ -271,34 +271,39 @@ struct Unk0051ddb0View {
 i32 FUN_0073c990(f32 v);
 
 // STUB: LEGOBATMAN 0x0051da90
-void __stdcall FUN_0051da90(i16 *px, i16 *py) {
-  f32 fx = (f32)*px;
-  f32 fy = (f32)*py;
-  u32 bx = *(u32 *)&fx & 0x7fffffff;
-  u32 by = *(u32 *)&fy & 0x7fffffff;
-  f32 ax = *(f32 *)&bx;
-  f32 ay = *(f32 *)&by;
-  f32 len = NuFsqrt(ax * ax + ay * ay);
-  f32 scale;
-  if (ay >= ax) {
-    scale = (ay != 0.0f) ? 32767.0f / ay : 1.0f;
+void __stdcall FUN_0051da90(i16 *x, i16 *y) {
+  f32 vx = (f32)*x;
+  f32 vy = (f32)*y;
+  f32 ax = NuFabs(vx);
+  f32 ay = NuFabs(vy);
+  f32 square = ax * ax + ay * ay;
+  f32 magnitude = NuFsqrt(square);
+  f32 ratio;
+  if (ax > ay) {
+    ratio = (f32)(32767.0 / ax);
+  } else if (ay != 0.0f) {
+    ratio = (f32)(32767.0 / ay);
   } else {
-    scale = 32767.0f / ax;
+    ratio = 1.0f;
   }
-  len = scale * len;
-  f32 k = len * 3.0517578125e-05;
-  fx *= k;
-  fy *= k;
-  if (fx < -32767.0f)
-    fx = -32767.0f;
-  if (fx > 32767.0f)
-    fx = 32767.0f;
-  if (fy > 32767.0f)
-    fy = 32767.0f;
-  if (fy < -32767.0f)
-    fy = -32767.0f;
-  *px = (i16)(i32)fx;
-  *py = (i16)(i32)fy;
+  f32 scale = ratio * magnitude;
+  ratio = (f32)(scale * 0.000030517578125);
+  vx = ratio * vx;
+  vy = ratio * vy;
+  if (vx < -32767.0) {
+    vx = -32767.0f;
+  }
+  if (vx > 32767.0) {
+    vx = 32767.0f;
+  }
+  if (vy < -32767.0) {
+    vy = -32767.0f;
+  }
+  if (vy > 32767.0) {
+    vy = 32767.0f;
+  }
+  *x = (i16)(i32)vx;
+  *y = (i16)(i32)vy;
 }
 
 // FUNCTION: LEGOBATMAN 0x0051ddb0
@@ -1605,40 +1610,43 @@ i32 SelectCfgView::SelectConfiguration(i32 port, i32 key, i32 auxiliary_index) {
 }
 
 struct Unk00520530View {
-  bool Fn(i32 a, i32 b);
+  u8 Fn(i32 port, i32 player_index);
 };
 
 // STUB: LEGOBATMAN 0x00520530
-bool Unk00520530View::Fn(i32 a, i32 b) {
+u8 Unk00520530View::Fn(i32 port, i32 player_index) {
   char *base = (char *)this;
   i32 ports[4];
-  i32 i;
-  for (i = 0; i < 3; i++) {
-    if (i != b) {
-      int port = NuPadUnk006d5df0(i);
-      ports[i] = port;
-      if (port >= 0) {
-        *(i32 *)(base + 0x6558 + i * 4) = port;
-        NuMemCpy(base + 0x6358 + i * 0x80, base + 0x4ea2 + port * 0x17c, 0x80);
-      }
+  for (i32 bank = 0; bank < 3; ++bank) {
+    if (bank == player_index) {
+      continue;
     }
+    i32 linked_port = ports[bank] = NuPadUnk006d5df0(bank);
+    if (linked_port < 0) {
+      continue;
+    }
+    *(i32 *)(base + 0x6558 + bank * 4) = linked_port;
+    NuMemCpy(base + 0x6358 + bank * 0x80, base + 0x4ea2 + linked_port * 0x17c,
+             0x80);
   }
   SelectCfgView *v = (SelectCfgView *)this;
-  PC_INPUT_CONFIG *config;
-  i32 bank = b;
-  i32 key = bank;
-  i32 port2 = a;
-  for (i32 attempt = 0; attempt < 3; attempt++) {
-    config = v->FindConfig(3, port2, key);
+  i32 key = player_index;
+  PC_INPUT_CONFIG *config = NULL;
+  i32 search_key = key;
+  for (i32 attempt = 0; attempt < 3; ++attempt) {
+    config = v->FindConfig(3, port, search_key);
     if (config != NULL) {
-      v->InstallConfig(config, port2, bank, 1, bank);
-      return v->ResolveAuxiliaryConflicts(bank, 3) == 0;
+      break;
     }
-    if (++key == 3) {
-      key = 0;
+    if (++search_key == 3) {
+      search_key = 0;
     }
   }
-  return false;
+  if (config == NULL) {
+    return 0;
+  }
+  v->InstallConfig(config, port, player_index, 1, player_index);
+  return v->ResolveAuxiliaryConflicts(player_index, 3) ? 0 : 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00520610
@@ -1696,8 +1704,6 @@ struct ShutRuntime {
   i32 shutdown_state;
 };
 extern ShutRuntime *g_shutRuntime; // 0x009cfaf4
-
-extern u8 g_unk009cfb00[];
 
 struct Unk00521550Obj {
   char p0[0x4e12];
@@ -2075,51 +2081,63 @@ i32 pcfull::PC_INPUT_RUNTIME::UpdateMouse() {
 
 // STUB: LEGOBATMAN 0x00521550
 u32 Unk00521550Obj::Fn(i32 a, u32 b) {
-  u32 r;
-  i32 p;
-  if ((u32)(a - 10) > 3) {
-    r = b;
-  } else {
-    r = 0;
+  if ((u32)(a - 10) <= 3) {
+    b = 0;
   }
-  p = g_nuKeyboardPageIndex << 8;
-  if (g_unk009cfb00[p + 0x6c])
-    r |= 0x40;
-  if (b6334)
-    r |= 0x40;
-  if (g_unk009cfb00[p + 0xec])
-    r |= 0x40;
-  if (g_unk009cfb00[p + 0x89])
-    r |= 0x40;
-  if (b6336)
-    r |= 0x40;
+  if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 0x1c]) {
+    b |= 0x40;
+  }
+  if (b6334) {
+    b |= 0x40;
+  }
+  if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 0x9c]) {
+    b |= 0x40;
+  }
+  if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 0x39]) {
+    b |= 0x40;
+  }
+  if (b6336) {
+    b |= 0x40;
+  }
   if (!b4e12) {
-    if ((u32)(a - 10) <= 3)
-      r &= ~0x800;
-    if (g_unk009cfb00[p + 0x51])
-      r |= 0x20;
+    if ((u32)(a - 10) <= 3) {
+      b &= ~0x800;
+    }
+    if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 1]) {
+      b |= 0x20;
+    }
   }
-  if (g_unk009cfb00[p + 0x5e])
-    r |= 0x20;
-  if (b6335)
-    r |= 0x20;
-  if (g_unk009cfb00[p + 0x8b])
-    r |= 0x80;
-  if (g_unk009cfb00[p + 0x8c])
-    r |= 0x10;
-  if (g_unk009cfb00[p + 0x11d])
-    r |= 0x2000;
-  if (g_unk009cfb00[p + 0x11b])
-    r |= 0x8000;
-  if (g_unk009cfb00[p + 0x120])
-    r |= 0x4000;
-  if (f631c < 0.0f)
-    r |= 0x4000;
-  if (g_unk009cfb00[p + 0x118])
-    r |= 0x1000;
-  if (f631c > 0.0f)
-    r |= 0x1000;
-  return r;
+  if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 0xe]) {
+    b |= 0x20;
+  }
+  if (b6335) {
+    b |= 0x20;
+  }
+  if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 0x3b]) {
+    b |= 0x80;
+  }
+  if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 0x3c]) {
+    b |= 0x10;
+  }
+  if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 0xcd]) {
+    b |= 0x2000;
+  }
+  if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 0xcb]) {
+    b |= 0x8000;
+  }
+  if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 0xd0]) {
+    b |= 0x4000;
+  }
+  if (f631c < 0.0f) {
+    b |= 0x4000;
+  }
+  if (g_nuKeyboardPages[g_nuKeyboardPageIndex * 256 + 0xc8]) {
+    b |= 0x1000;
+  }
+  if (f631c > 0.0f) {
+    b |= 0x1000;
+  }
+  return b;
 }
 
 struct SvcCaptureView {
@@ -2565,54 +2583,55 @@ struct Unk522300View {
   u8 skip[14];
   char pad6353[0x6576 - 0x6353];
   Unk522300Entry e[14];
-  __forceinline i32 FirstPressed(u32 mask, u8 flags, i32 *out1, i32 *out2,
-                                 i32 check) {
-    f4e08 = -1;
-    for (i32 i = 0; i < 14; i++) {
-      if (check != 0 && skip[i] != 0)
-        continue;
-      if (mask & (1 << i))
-        continue;
-      i32 v;
-      i32 w;
-      if ((u32)(i - 10) <= 3) {
-        if ((flags & 0x10) && e[i].b0) {
-          v = e[i].b0;
-          w = e[i].s0;
-        } else if ((flags & 8) && e[i].b1) {
-          v = e[i].b1;
-          w = e[i].s1;
-        } else if ((flags & 4) && e[i].b2) {
-          v = e[i].b2;
-          w = e[i].s2;
-        } else
-          continue;
-      } else {
-        if ((flags & 2) && e[i].b0) {
-          v = e[i].b0;
-          w = e[i].s0;
-        } else if ((flags & 1) && e[i].b2) {
-          v = e[i].b2;
-          w = e[i].s2;
-        } else
-          continue;
-      }
-      if (v == 0)
-        return -1;
-      if (out1)
-        *out1 = v;
-      if (out2)
-        *out2 = w;
-      return i;
-    }
-    return -1;
-  }
 };
 
 // STUB: LEGOBATMAN 0x00522300
-i32 Unk_00522300(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check) {
-  return ((Unk522300View *)g_inputRemap)
-      ->FirstPressed(mask, flags, out1, out2, check);
+i32 Unk_00522300(u32 excluded, u8 kinds, i32 *kind, i32 *value,
+                 i32 skip_active) {
+  Unk522300View *runtime = (Unk522300View *)g_inputRemap;
+  runtime->f4e08 = (u32)-1;
+  for (i32 port = 0; port < 14; ++port) {
+    if ((skip_active && runtime->skip[port]) || (excluded & (1u << port))) {
+      continue;
+    }
+    i32 selected_kind;
+    i32 selected_value;
+    if ((u32)(port - 10) <= 3) {
+      if ((kinds & 16) && runtime->e[port].b0) {
+        selected_kind = runtime->e[port].b0;
+        selected_value = runtime->e[port].s0;
+      } else if ((kinds & 8) && runtime->e[port].b1) {
+        selected_kind = runtime->e[port].b1;
+        selected_value = runtime->e[port].s1;
+      } else if ((kinds & 4) && runtime->e[port].b2) {
+        selected_kind = runtime->e[port].b2;
+        selected_value = runtime->e[port].s2;
+      } else {
+        continue;
+      }
+    } else {
+      if ((kinds & 2) && runtime->e[port].b0) {
+        selected_kind = runtime->e[port].b0;
+        selected_value = runtime->e[port].s0;
+      } else if ((kinds & 1) && runtime->e[port].b2) {
+        selected_kind = runtime->e[port].b2;
+        selected_value = runtime->e[port].s2;
+      } else {
+        continue;
+      }
+    }
+    if (!selected_kind) {
+      return -1;
+    }
+    if (kind != NULL) {
+      *kind = selected_kind;
+    }
+    if (value != NULL) {
+      *value = selected_value;
+    }
+    return port;
+  }
+  return -1;
 }
 
 // FUNCTION: LEGOBATMAN 0x005223f0

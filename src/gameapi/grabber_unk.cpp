@@ -13,71 +13,6 @@ struct GRABBERSYS_s {
   u8 active; // 0x692
 };
 
-// STUB: LEGOBATMAN 0x00600e90
-// does not compile yet: C2065: 'WORLDINFO' : undeclared identifier
-#if 0
-// from saga-pc legogame/grabber.cpp
-void Grabber_Configure(WORLDINFO *world, char *config) {
-    nuhspecial_s special;
-    NUFPAR *parser;
-    u8 active;
-    if (VehicleArea != 0 || (world->current_level->flags & (LEVEL_INTRO | LEVEL_MIDTRO | LEVEL_OUTRO)) != 0 || world->grabber != NULL) {
-        return;
-    }
-    if (NuSpecialFind(world->current_gscn, &special, "grabber", 1) == 0) {
-        return;
-    }
-    world->grabber = (GRABBER *)((world->giz_buffer.addr + 15) & ~15u);
-    world->giz_buffer.void_ptr = world->grabber + 1;
-    Grab_grabber = world->grabber;
-    Grab_grabber->special = special;
-    parser = NuFParCreateMem("grabbers", config, 0xffff);
-    if (parser == NULL) {
-        return;
-    }
-    NuFParPushCom(parser, GrabConfigData.keywords);
-    active = 0;
-    while (NuFParGetLine(parser) != 0) {
-        if (NuFParGetWord(parser) != 0) {
-            if (NuStrICmp(parser->word_buffer_ptr, "grabber_start") == 0) {
-                Grab_grabber->move_xy = 0;
-                Grab_grabber->radius = 0.5f;
-                Grab_grabber->speed = 1.0f;
-                Grab_grabber->flags &= ~GRABBER_ROTATE;
-                Grab_grabber->scale = 1.0f;
-                Grab_grabber->invert_x = 0;
-                Grab_grabber->flags |= GRABBER_SHADOW;
-                Grab_grabber->character_id = GrabMachineId;
-                active = 1;
-            } else if (NuStrICmp(parser->word_buffer_ptr, "grabber_end") == 0) {
-                break;
-            } else if (active != 0) {
-                NuFParInterpretWord(parser);
-            }
-        }
-    }
-    NuFParDestroy(parser);
-    if (Grab_grabber->character_id != -1) {
-        Grab_grabber->character_model = APICharacterLoaded(Grab_grabber->character_id);
-    } else {
-        Grab_grabber->character_model = NULL;
-    }
-    if (Grab_grabber->character_model != NULL) {
-        NuSpecialSetVisibility(&Grab_grabber->special, 0);
-    } else {
-        NuSpecialSetVisibility(&Grab_grabber->special, 1);
-        Grab_grabber->character_id = -1;
-    }
-    Grab_grabber->matrix = *NuSpecialGetDrawMtx(&Grab_grabber->special);
-    if (world->current_level == DEATHSTARRESCUEA_LDATA) {
-        Grab_grabber->matrix.m31 += GrabConfigData.level_y_offset;
-    }
-    PCByteCopy(&Grab_grabber->initial_position, &Grab_grabber->matrix.m30, sizeof(NUVEC));
-    NuSpecialFind(world->current_gscn, &Grab_grabber->shadow_special, "grabber_shadow", 1);
-    world->grabber->platform_id = -1;
-}
-#endif
-
 // FUNCTION: LEGOBATMAN 0x00601280
 i32 Grabber_IsActiveGrabber(GameObject_s *object) {
   GRABBERSYS_s *sys = WorldInfo_CurrentlyActive()->grabber_sys;
@@ -138,8 +73,17 @@ i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 
 // The grabber being configured by the Grab_ keyword parsers.
+struct APICHARACTERMODEL;
+
 struct GRABBER_s {
-  u8 pad0[0x614];
+  numtx_s matrix; // 0x000
+  u8 pad040[0x580 - 0x40];
+  NUVEC initial_position; // 0x580
+  u8 pad58c[0x5b0 - 0x58c];
+  APICHARACTERMODEL *character_model; // 0x5b0
+  u8 pad5b4[0x5fc - 0x5b4];
+  nuhspecial_s special;         // 0x5fc
+  nuhspecial_s shadow_special;  // 0x608
   char grab_sound_effect[0x3c]; // 0x614
   f32 scale;                    // 0x650
   f32 speed;                    // 0x654
@@ -147,8 +91,8 @@ struct GRABBER_s {
   u8 pad65c[0x674 - 0x65c];
   i32 grab_effect; // 0x674
   u8 pad678[0x67c - 0x678];
-  i16 character; // 0x67c
-  u8 pad67e[0x680 - 0x67e];
+  i16 character;   // 0x67c
+  i16 platform_id; // 0x67e
   i16 min_rot;     // 0x680
   i16 max_rot;     // 0x682
   i16 rot_min_cur; // 0x684
@@ -310,6 +254,96 @@ void Grab_sfx(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x00600e80
 void Grab_drop_when_disabled(NUFPAR *parser) { Grab_grabber->flags |= 0x1000; }
 
+// GLOBAL: LEGOBATMAN 0x00962c48
+extern char g_unk00962c48[];
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 g_unk00aca574;
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
+int NuFParGetLine(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+void NuMemCpy(void *destination, const void *source, u32 count);
+i32 GameAudio_GetSfxId(i32 sfx);
+
+// STUB: LEGOBATMAN 0x00600e90
+void Grabber_Configure(WORLDINFO_s *world, char *config) {
+  nuhspecial_s special;
+  NUFPAR *parser;
+  u8 active;
+  if (g_unk00aca574 != 0 || (world->current_level->flags & 0xe0) != 0 ||
+      world->grabber_sys != 0)
+    return;
+  if (NuSpecialFind(world->scn140, &special, "grabber", 1) == 0)
+    return;
+  world->grabber_sys = (GRABBERSYS_s *)((world->buf104.addr + 15) & ~15u);
+  world->buf104.void_ptr = (GRABBER_s *)world->grabber_sys + 1;
+  Grab_grabber = (GRABBER_s *)world->grabber_sys;
+  Grab_grabber->special = special;
+  parser = NuFParCreateMem("grabbers", config, 0xffff);
+  if (parser == 0)
+    return;
+  NuFParPushCom(parser, g_unk00962c48);
+  active = 0;
+  while (NuFParGetLine(parser) != 0) {
+    if (NuFParGetWord(parser) != 0) {
+      if (NuStrICmp(parser->word_buf, "grabber_start") == 0) {
+        Grab_grabber->move = 0;
+        Grab_grabber->radius = 0.5f;
+        Grab_grabber->speed = 1.0f;
+        Grab_grabber->flags &= ~0x10;
+        Grab_grabber->scale = 1.0f;
+        Grab_grabber->invert_x = 0;
+        Grab_grabber->flags |= 0x20;
+        active = 1;
+        Grab_grabber->character = g_unk00ad6900("grabbercontrol");
+        Grab_grabber->min_rot = 0;
+        Grab_grabber->max_rot = 0;
+        Grab_grabber->rot_min_cur = 0;
+        Grab_grabber->rot_max_cur = 0;
+        Grab_grabber->start_ang = 0;
+        Grab_grabber->show_grabber = 1;
+        Grab_grabber->active = 1;
+        Grab_grabber->grab_effect = -1;
+        Grab_grabber->flags &= ~0x800;
+        Grab_grabber->flags &= ~0x200;
+        Grab_grabber->sfx[0] = GameAudio_GetSfxId(0x89);
+        Grab_grabber->sfx[1] = GameAudio_GetSfxId(0x8a);
+        Grab_grabber->sfx[2] = GameAudio_GetSfxId(0x8b);
+        Grab_grabber->sfx[3] = GameAudio_GetSfxId(0x8c);
+        Grab_grabber->sfx[4] = GameAudio_GetSfxId(0x8d);
+        Grab_grabber->sfx[5] = GameAudio_GetSfxId(0x8e);
+        Grab_grabber->sfx[6] = GameAudio_GetSfxId(0x8f);
+      } else if (NuStrICmp(parser->word_buf, "grabber_end") == 0) {
+        break;
+      } else if (active != 0) {
+        NuFParInterpretWord(parser);
+      }
+    }
+  }
+  NuFParDestroy(parser);
+  if (Grab_grabber->character != -1)
+    Grab_grabber->character_model = APICharacterLoaded(Grab_grabber->character);
+  else
+    Grab_grabber->character_model = 0;
+  if (Grab_grabber->character_model != 0) {
+    NuSpecialSetVisibility(&Grab_grabber->special, 0);
+  } else {
+    NuSpecialSetVisibility(&Grab_grabber->special, 1);
+    Grab_grabber->character = -1;
+  }
+  Grab_grabber->matrix = *NuSpecialGetDrawMtx(&Grab_grabber->special);
+  NuMemCpy(&Grab_grabber->initial_position, &Grab_grabber->matrix.m30,
+           sizeof(NUVEC));
+  NuSpecialFind(world->scn140, &Grab_grabber->shadow_special, "grabber_shadow",
+                1);
+  ((GRABBER_s *)world->grabber_sys)->platform_id = -1;
+}
+
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_grabber_unk(f32 *v, f32 a, i32 i) {
@@ -354,7 +388,7 @@ struct GRVVictim {
   char pad990[0x998 - 0x990];
   f32 ctx_duration;
   char pad99c[0x9d0 - 0x99c];
-  u16 ctx_anim;
+  i16 ctx_anim;
   char pad9d2[0x9d9 - 0x9d2];
   u8 ctx_phase;
   char pad9da;
@@ -382,7 +416,7 @@ static void Grabber_GrabVictim(GRVVictim *victim) {
   Player_ClearContext((GameObject_s *)victim, 0);
   victim->b9db = g_unk0096054c;
   victim->ctx_anim = g_unk00961a4c;
-  if (victim->vmodel->anims[(i16)victim->ctx_anim] == 0)
+  if (victim->vmodel->anims[victim->ctx_anim] == 0)
     victim->ctx_anim = LEGOACT_FALL;
   NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
   victim->ctx_timer = 0.0f;

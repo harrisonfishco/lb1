@@ -258,9 +258,7 @@ extern nuvec_s g_unk0095fd20;
 
 // Batman's version of saga legoapi/characters/core/creature.cpp
 // ResetPlayerPacket (the original's character argument is unused).
-// STUB: LEGOBATMAN 0x0041db30
-// bytes identical except the 0x1128 store of the g_unk0095fd20 copy, which cl
-// sinks two fst slots below the original's position.
+// FUNCTION: LEGOBATMAN 0x0041db30
 void FUN_0041db30(GameObject_s *obj) {
   i32 i;
   obj->b9ed_lo = 0;
@@ -317,10 +315,12 @@ void FUN_0041db30(GameObject_s *obj) {
   At<f32>(obj, 0x1260) = 0.0f;
   At<f32>(obj, 0x1268) = 0.0f;
   At<nuvec_s>(obj, 0x1120) = g_unk0095fd20;
-  At<f32>(obj, 0x11f4) = 0.0f;
-  At<f32>(obj, 0x11f8) = 0.0f;
-  At<f32>(obj, 0x11fc) = 0.0f;
-  At<f32>(obj, 0x1200) = 0.0f;
+  // through a pointer: keeps the copy's last store ahead of these
+  f32 *v4 = &At<f32>(obj, 0x11f4);
+  v4[0] = 0.0f;
+  v4[1] = 0.0f;
+  v4[2] = 0.0f;
+  v4[3] = 0.0f;
   At<u32>(obj, 0x1310) &= 0xfe3fffffu;
   At<f32>(obj, 0x11e8) = 0.0f;
   At<i16>(obj, 0x130a) = -1;

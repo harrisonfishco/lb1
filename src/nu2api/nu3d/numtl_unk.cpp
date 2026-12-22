@@ -1262,56 +1262,70 @@ struct MtlPSFlags1f0 {
   u32 hi : 13;
 };
 
+// An entry of the material pool at 0x029ee864.
+struct MtlPoolEntry {
+  u16 in_use : 1;
+  u16 rest : 15;
+  u8 pad2[0x30 - 2];
+  MtlPoolEntry *next; // 0x30
+  u8 pad34[0x3c - 0x34];
+  void *display_list; // 0x3c
+  u32 attribs;        // 0x40
+  u32 attribs2;       // 0x44
+  u8 pad48[0x54 - 0x48];
+  f32 diffuse_r, diffuse_g, diffuse_b; // 0x54
+  u8 pad60[0x70 - 0x60];
+  f32 opacity; // 0x70
+  u8 pad74[0x1f0 - 0x74];
+  MtlPSFlags1f0 flags1f0; // 0x1f0
+  u8 pad1f4[0x2c4 - 0x1f4];
+};
+
 // STUB: LEGOBATMAN 0x00727b60
 static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 is_3d, i32 count,
                                                    u32 plane) {
-  NUMTL_PS *m = NULL;
-  NUMTL_PS *prev = NULL;
+  MtlPoolEntry *mtl = NULL;
+  MtlPoolEntry *next = mtl;
   i32 i;
-  if (count > 0) {
+  for (i = 0; i < count; ++i) {
     i32 planebits = (plane & 0xff) << 4;
-    i32 n = count;
-    do {
-      u8 *p = NULL;
-      u8 *q = g_unk029ee864;
-      for (i = 0; i < g_unk029f189c; i++) {
-        if (!(*q & 1) && *(i32 *)(q + 0x3c) == 0) {
-          p = g_unk029ee864 + i * 0x2c4;
-          break;
-        }
-        q += 0x2c4;
+    i32 j;
+    mtl = NULL;
+    for (j = 0; j < g_unk029f189c; ++j) {
+      if ((((MtlPoolEntry *)g_unk029ee864)[j].in_use) == 0 &&
+          ((MtlPoolEntry *)g_unk029ee864)[j].display_list == NULL) {
+        mtl = &((MtlPoolEntry *)g_unk029ee864)[j];
+        break;
       }
-      if (p == NULL) {
+    }
+    if (mtl == NULL) {
+      NuErrorUnk006fceb0();
+    }
+    memset(mtl, 0, sizeof(*mtl));
+    mtl->diffuse_r = 1.0f;
+    mtl->diffuse_g = 1.0f;
+    mtl->diffuse_b = 1.0f;
+    mtl->opacity = 1.0f;
+    mtl->attribs = (mtl->attribs & 0xbf9e2fd0) | 0x3f962010;
+    mtl->attribs2 |= 0x10;
+    *(u16 *)mtl = (*(u16 *)mtl & 0xf00f) | planebits | 5;
+    if (is_3d != 0) {
+      NuThreadCriticalSectionBegin(g_unk029f45f4);
+      if (g_unk029f44ac == 0x80) {
         NuErrorUnk006fceb0();
-      }
-      m = (NUMTL_PS *)p;
-      memset(p, 0, 0x2c4);
-      *(f32 *)(p + 0x54) = 1.0f;
-      *(f32 *)(p + 0x58) = 1.0f;
-      *(f32 *)(p + 0x5c) = 1.0f;
-      *(f32 *)(p + 0x70) = 1.0f;
-      *(u32 *)(p + 0x44) |= 0x10;
-      *(u16 *)p = (*(u16 *)p & 0xf00f) | planebits | 5;
-      *(u32 *)(p + 0x40) = (*(u32 *)(p + 0x40) & 0xbf9e2fd0) | 0x3f962010;
-      if (is_3d != 0) {
-        NuThreadCriticalSectionBegin(g_unk029f45f4);
-        if (g_unk029f44ac == 0x80) {
-          NuErrorUnk006fceb0();
-        } else {
-          g_unk029f44b0[g_unk029f44ac] = m;
-          g_unk029f44ac++;
-          NuThreadCriticalSectionEnd(g_unk029f45f4);
-        }
       } else {
-        *(u32 *)(p + 0x44) |= 0x800000;
+        g_unk029f44b0[g_unk029f44ac++] = (NUMTL_PS *)mtl;
+        NuThreadCriticalSectionEnd(g_unk029f45f4);
       }
-      ((MtlPSFlags1f0 *)(p + 0x1f0))->is_2d = is_3d == 0;
-      *(NUMTL_PS **)(p + 0x30) = prev;
-      prev = m;
-    } while (--n != 0);
+    } else {
+      mtl->attribs2 |= 0x800000;
+    }
+    mtl->flags1f0.is_2d = is_3d == 0;
+    mtl->next = next;
+    next = mtl;
   }
-  NuMtlCreatePS(m, is_3d);
-  return m;
+  NuMtlCreatePS((NUMTL_PS *)mtl, is_3d);
+  return (NUMTL_PS *)mtl;
 }
 
 // STUB: LEGOBATMAN 0x00727cc0

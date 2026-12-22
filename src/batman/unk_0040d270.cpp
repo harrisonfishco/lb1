@@ -225,6 +225,12 @@ extern i32 g_unk009ca878;
 // GLOBAL: LEGOBATMAN 0x00851130
 extern const f64 g_unk00851130;
 
+// NuFabs through an f32 result, as in saga-pc's batarang.cpp: 12 B more frame.
+static __forceinline f32 Unk_Fabs_0040d7a0(f32 f) {
+  f32 rv;
+  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+  return rv;
+}
 static __forceinline i32 Unk_WorldFlag_0040d7a0(void) {
   if (WORLD && ((World40d7a0 *)WORLD)->p130 &&
       (((World40d7a0 *)WORLD)->p130->b7c & 0x40))
@@ -268,8 +274,8 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
   f32 selected_distance;
   f32 nearest_distance;
   f32 distance;
-  GameObject_s *nearest_object;
   GameObject_s *first_object;
+  GameObject_s *nearest_object;
   GameObject_s *candidate;
   i32 i;
   NuVecRotateY(&forward, &v001, (u16)object->facing_angle);
@@ -311,10 +317,10 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
         nearest_object = candidate;
       }
     } else {
-      if (NuFabs(*(f32 *)((char *)candidate + 0x10f0) -
-                 *(f32 *)((char *)batarang + 0xe0)) < (f64)0.1f &&
-          NuFabs(*(f32 *)((char *)candidate + 0x10f4) -
-                 *(f32 *)((char *)batarang + 0xe4)) < (f64)0.2f &&
+      if (Unk_Fabs_0040d7a0(*(f32 *)((char *)candidate + 0x10f0) -
+                            *(f32 *)((char *)batarang + 0xe0)) < (f64)0.1f &&
+          Unk_Fabs_0040d7a0(*(f32 *)((char *)candidate + 0x10f4) -
+                            *(f32 *)((char *)batarang + 0xe4)) < (f64)0.2f &&
           NuVecDistSqr((Unk40f6a0V *)&candidate->v80,
                        (Unk40f6a0V *)&object->v80,
                        (Unk40f6a0V *)&delta) < 64.0f) {
@@ -346,10 +352,10 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
           continue;
         if (FUN_0040d5f0((Group40d5f0 *)batarang, (i32)detonator))
           continue;
-        if (NuFabs(detonator->screen_x - *(f32 *)((char *)batarang + 0xe0)) <
-                (f64)0.1f &&
-            NuFabs(detonator->screen_y - *(f32 *)((char *)batarang + 0xe4)) <
-                (f64)0.1f) {
+        if (Unk_Fabs_0040d7a0(detonator->screen_x -
+                              *(f32 *)((char *)batarang + 0xe0)) < (f64)0.1f &&
+            Unk_Fabs_0040d7a0(detonator->screen_y -
+                              *(f32 *)((char *)batarang + 0xe4)) < (f64)0.1f) {
           distance = NuVecDistSqr((Unk40f6a0V *)&detonator->v0c,
                                   (Unk40f6a0V *)&object->v80, 0);
           if (distance < selected_distance) {
@@ -391,10 +397,10 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
         nearest_blowup = candidate_blowup;
       }
     } else {
-      if (NuFabs(candidate_blowup->screen_x -
-                 *(f32 *)((char *)batarang + 0xe0)) < (f64)0.1f &&
-          NuFabs(candidate_blowup->screen_y -
-                 *(f32 *)((char *)batarang + 0xe4)) < (f64)0.1f &&
+      if (Unk_Fabs_0040d7a0(candidate_blowup->screen_x -
+                            *(f32 *)((char *)batarang + 0xe0)) < (f64)0.1f &&
+          Unk_Fabs_0040d7a0(candidate_blowup->screen_y -
+                            *(f32 *)((char *)batarang + 0xe4)) < (f64)0.1f &&
           NuVecDistSqr((Unk40f6a0V *)&candidate_blowup->mid,
                        (Unk40f6a0V *)&object->v80,
                        (Unk40f6a0V *)&delta) < selected_distance) {
@@ -573,39 +579,41 @@ struct Unk40e510 {
 };
 i32 FUN_0040e190(Unk40e510Inner *p);
 
-// STUB: LEGOBATMAN 0x0040e510
+// FUNCTION: LEGOBATMAN 0x0040e510
 static i32 FUN_0040e510(Unk40e510 *o, Vec3_40e510 *out, i32 idx) {
   if (o->f189 != 0 && o->f188 > 0 && idx == o->f188) {
-    Unk40e510Inner *p;
     *out = o->f164->pos80;
-    p = o->f164;
-    if (*(u8 *)((char *)p + 0x1310) & 0x20) {
-      i32 r = FUN_0040e190(p);
-      if (r != -1 && *(i32 *)(p->f50 + r + 5) != 0)
-        *out = *(Vec3_40e510 *)((char *)p + 0xbc8 + r * 64);
+    if (*(u8 *)((char *)o->f164 + 0x1310) & 0x20) {
+      Unk40e510Inner *p = o->f164;
+      i32 joint = FUN_0040e190(p);
+      if (joint != -1 && *(i32 *)(p->f50 + joint + 5) != 0) {
+        *out = *(Vec3_40e510 *)((char *)p + 0xbc8 + joint * 64);
+      }
     }
     return 1;
   }
-  if (idx < o->f188 && o->slots[idx].f5 == 0) {
-    Vec3_40e510 *src;
-    if (o->slots[idx].kind == 0) {
-      src = (Vec3_40e510 *)(o->slots[idx].ptr + 0x80);
-    copy:
-      *out = *src;
-      return 1;
-    }
-    if (o->slots[idx].kind == 1) {
-      src = (Vec3_40e510 *)(o->slots[idx].ptr + 0xc);
-      goto copy;
-    }
-    if (o->slots[idx].kind == 2) {
-      src = (Vec3_40e510 *)(o->slots[idx].ptr + 0x58);
-      goto copy;
-    }
-    if (o->slots[idx].kind == 3) {
-      src = (Vec3_40e510 *)o->slots[idx].ptr;
-      goto copy;
-    }
+  if (idx >= o->f188) {
+    return 0;
+  }
+  Unk40e510Slot *target = &o->slots[idx];
+  if (target->f5 != 0) {
+    return 0;
+  }
+  if (target->kind == 0) {
+    *out = *(Vec3_40e510 *)(target->ptr + 0x80);
+    return 1;
+  }
+  if (target->kind == 1) {
+    *out = *(Vec3_40e510 *)(target->ptr + 0xc);
+    return 1;
+  }
+  if (target->kind == 2) {
+    *out = *(Vec3_40e510 *)(target->ptr + 0x58);
+    return 1;
+  }
+  if (target->kind == 3) {
+    *out = *(Vec3_40e510 *)target->ptr;
+    return 1;
   }
   return 0;
 }

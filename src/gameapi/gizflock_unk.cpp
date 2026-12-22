@@ -978,33 +978,40 @@ struct Set00667340 {
   u16 count;
 };
 
-// STUB: LEGOBATMAN 0x00667340
+// FUNCTION: LEGOBATMAN 0x00667340
 void FUN_00667340(i32 enable, Set00667340 *set, u32 *bits) {
+  Rec00667340 *rec;
   i32 i;
-  u8 *p;
-  if (bits != 0 && set != 0) {
-    bits[0] = 0xffffffff;
-    bits[1] = 0xffffffff;
-    bits[2] = 0;
-    bits[3] = 0;
-    if (enable != 0 && set->count != 0) {
-      p = &set->recs[0].mask;
-      for (i = 0; i < set->count; i++, p += 0x1d4) {
-        i32 w = i / 32;
-        u32 bit = 1 << (i & 31);
-        if (!(*p & 1)) {
-          bits[w] &= ~bit;
-        }
-        if (!(*p & 2)) {
-          bits[w + 1] &= ~bit;
-        }
-        if (*p & 4) {
-          bits[w + 2] |= bit;
-        }
-        if (*p & 8) {
-          bits[w + 3] |= bit;
-        }
-      }
+  if (bits == NULL) {
+    return;
+  }
+  if (set == NULL) {
+    return;
+  }
+  bits[0] = 0xffffffffu;
+  bits[1] = 0xffffffffu;
+  bits[2] = 0;
+  bits[3] = 0;
+  if (enable == 0 || set->count == 0) {
+    return;
+  }
+  rec = set->recs;
+  for (i = 0; i < set->count; ++i, ++rec) {
+    i32 word;
+    u32 mask;
+    word = i / 32;
+    mask = 1u << (i & 31);
+    if (!(rec->mask & 1)) {
+      bits[word] &= ~mask;
+    }
+    if (!(rec->mask & 2)) {
+      bits[word + 1] &= ~mask;
+    }
+    if (rec->mask & 4) {
+      bits[word + 2] |= mask;
+    }
+    if (rec->mask & 8) {
+      bits[word + 3] |= mask;
     }
   }
 }
@@ -1046,21 +1053,21 @@ f32 Unk_InlineUser_006673f0(f32 *c, f32 *o, f32 *d, f32 a, f32 x, f32 y) {
          FlockRaySphere_006673f0(c + 3, o + 3, d + 3, x, a, y);
 }
 
-// STUB: LEGOBATMAN 0x00667530
-static f32 FlockRayHit(f32 *q, f32 *p, f32 *d, f32 a, f32 b, f32 c) {
+// FUNCTION: LEGOBATMAN 0x00667530
+static f32 FlockRayHit(f32 *q, f32 *p, f32 *d, f32 a, f32 x, f32 y) {
   f32 v[3];
-  f32 t = a + c;
-  if (b > t)
+  f32 t, w, len2, b, disc;
+  t = a + y;
+  if (x > t)
     return 0.1f;
-  v[0] = p[0] - q[0];
-  v[1] = p[1] - q[1];
-  v[2] = p[2] - q[2];
-  f32 len2 = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
-  if (len2 > FlockSq(t - b)) {
-    f32 dot = d[1] * v[1] + *d * v[0] + d[2] * v[2];
-    f32 disc = len2 - FlockSq(t);
-    disc = FlockSq(dot) - disc;
-    return NuSqrtSafe(disc) - dot;
+  NuVecSubInline(v, p, q);
+  len2 = NuVecMagSqrInline(v);
+  w = t - x;
+  if (len2 > FlockSq(w)) {
+    b = NuVecDotInline(v, d);
+    disc = len2 - FlockSq(t);
+    disc = FlockSq(b) - disc;
+    return NuSqrtSafe(disc) - b;
   }
   return g_unk00851344;
 }

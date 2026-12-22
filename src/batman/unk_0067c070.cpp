@@ -232,7 +232,7 @@ void NuWindUpdateArray(NuWVec **positions) {
   g_nuWindState1 += 377;
   scale = NuSinApprox(g_nuWindState2);
   wind.x = NuSinApprox(0x4000 - (i32)(scale * -8192.0f)) * 0.75f +
-           NuCosApprox(g_nuWindState1) * 0.15f;
+           NuSinApprox(g_nuWindState1 + 0x4000) * 0.15f;
   wind.z = NuSinApprox((i32)(scale * 8192.0f)) * 0.75f -
            NuSinApprox(g_nuWindState1) * 0.15f;
   any_interaction = 0;
@@ -270,14 +270,14 @@ void NuWindUpdateArray(NuWVec **positions) {
                  ++instance, ++matrix) {
               target_x =
                   matrix->m33 * wind.x *
-                  (NuSinApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
-                                     g_nuWindState0)) *
+                  (NuSinApprox((i32)((f32)g_nuWindState0 +
+                                     (matrix->m30 + matrix->m32) * 8192.0f)) *
                        0.5f +
                    1.0f);
               target_z =
                   matrix->m33 * wind.z *
-                  (NuCosApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
-                                     g_nuWindState0)) *
+                  (NuCosApprox((i32)((f32)g_nuWindState0 +
+                                     (matrix->m30 + matrix->m32) * 8192.0f)) *
                        0.5f +
                    1.0f);
               matrix->m10 += (target_x - matrix->m10) * 0.2f;
@@ -299,8 +299,8 @@ void NuWindUpdateArray(NuWVec **positions) {
           } else {
             for (instance = 0; instance < group->matrix_count;
                  ++instance, ++matrix) {
-              closest = -1;
               closest_squared = 1000000.0f;
+              closest = -1;
               for (object = 0; object < 8; ++object) {
                 if (positions[object] != 0) {
                   squared = (matrix->m30 - positions[object]->x) *
@@ -341,18 +341,18 @@ void NuWindUpdateArray(NuWVec **positions) {
               if (scale >= contact_radius * contact_radius) {
                 target_x =
                     matrix->m33 * wind.x *
-                    (NuSinApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
-                                       g_nuWindState0)) *
+                    (NuSinApprox((i32)((f32)g_nuWindState0 +
+                                       (matrix->m30 + matrix->m32) * 8192.0f)) *
                          0.5f +
                      1.0f);
                 target_z =
                     matrix->m33 * wind.z *
-                    (NuCosApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
-                                       g_nuWindState0)) *
+                    (NuCosApprox((i32)((f32)g_nuWindState0 +
+                                       (matrix->m30 + matrix->m32) * 8192.0f)) *
                          0.5f +
                      1.0f);
-                contact_x = (target_x - matrix->m10) * 0.2f;
-                contact_z = (target_z - matrix->m12) * 0.2f;
+                contact_x = 0.2f * (target_x - matrix->m10);
+                contact_z = 0.2f * (target_z - matrix->m12);
                 scale = contact_x * contact_x + contact_z * contact_z;
                 if (scale > 0.000144f) {
                   scale = 0.012f / NuFsqrt(scale);
@@ -396,14 +396,14 @@ void NuWindUpdateArray(NuWVec **positions) {
                 matrix->m12 += contact_z;
                 target_x =
                     matrix->m33 * wind.x *
-                    (NuSinApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
-                                       g_nuWindState0)) *
-                         0.5f +
-                     1.0f);
+                    (1.0f + (NuSinApprox(
+                                 (i32)((f32)g_nuWindState0 +
+                                       (matrix->m30 + matrix->m32) * 8192.0f)) *
+                             0.5f));
                 target_z =
                     matrix->m33 * wind.z *
-                    (NuCosApprox((i32)((matrix->m30 + matrix->m32) * 8192.0f +
-                                       g_nuWindState0)) *
+                    (NuCosApprox((i32)((f32)g_nuWindState0 +
+                                       (matrix->m30 + matrix->m32) * 8192.0f)) *
                          0.5f +
                      1.0f);
                 matrix->m10 += (target_x - matrix->m10) * 0.05f;

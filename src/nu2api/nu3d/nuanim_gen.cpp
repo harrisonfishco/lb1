@@ -3366,14 +3366,14 @@ void NuQFntPrintCharW(VUFNT *fontp, u16 *text, u32 flags) {
       ++text;
       f32 glyph_width =
           character == 0x20 ? space_width : glyph->width * *font->x_scale;
-      f32 advance = glyph_width;
       f32 left;
       f32 top;
       f32 bottom;
+      f32 right;
 
       if (is_3d) {
-        bottom = y;
         top = y - height;
+        bottom = y;
       } else {
         top = y;
         bottom = y + height;
@@ -3383,15 +3383,18 @@ void NuQFntPrintCharW(VUFNT *fontp, u16 *text, u32 flags) {
         i16 zero_index = (i16)NuQFntEncodeUnicodeChar(fontp, 0x30);
         QfVufntChar *zero = &font->glyphs[zero_index];
         f32 digit_width = zero->width * *font->x_scale;
-        left = (digit_width - glyph_width) + x;
-        advance = digit_width;
+        f32 offset = digit_width - glyph_width;
+        left = offset + x;
+        right = left + glyph_width;
+        glyph_width = digit_width;
+      } else {
+        right = left + glyph_width;
       }
-      f32 right = left + glyph_width;
       if (character != 0x20) {
         if (is_3d) {
-          f32 u1 = (glyph->width + glyph->x) * inverse_texture_width;
           f32 u0 = inverse_texture_width * glyph->x;
           f32 v0 = inverse_texture_height * glyph->y;
+          f32 u1 = (glyph->width + glyph->x) * inverse_texture_width;
           f32 v1 = (glyph->y + font->height) * inverse_texture_height;
           QFNT_VERTEX(colour, left, top, z, u0, v1);
           QFNT_VERTEX(colour, right, top, z, u1, v1);
@@ -3400,6 +3403,7 @@ void NuQFntPrintCharW(VUFNT *fontp, u16 *text, u32 flags) {
           QFNT_VERTEX(colour, left, bottom, z, u0, v0);
           QFNT_VERTEX(colour, left, top, z, u0, v1);
         } else {
+          struct Unk029dcd34 *vertex;
           f32 u0;
           f32 v0;
           f32 u1;
@@ -3407,16 +3411,20 @@ void NuQFntPrintCharW(VUFNT *fontp, u16 *text, u32 flags) {
           NuPrim2DAddCLR(colour);
           v0 = inverse_texture_height * glyph->y;
           u0 = inverse_texture_width * glyph->x;
-          NuPrim2DAddUVInline(u0, v0);
+          vertex = *g_unk029dcd34;
+          vertex->u = u0;
+          vertex->v = v0;
           NuPrim2DAddXYZ(left, top, 0.0f);
           NuPrim2DAddCLR(colour);
           v1 = (glyph->y + font->height) * inverse_texture_height;
           u1 = (glyph->x + glyph->width) * inverse_texture_width;
-          NuPrim2DAddUVInline(u1, v1);
+          vertex = *g_unk029dcd34;
+          vertex->u = u1;
+          vertex->v = v1;
           NuPrim2DAddXYZ(right, bottom, 0.0f);
         }
       }
-      x = x + font->ic_gap * *font->x_scale + advance;
+      x = x + font->ic_gap * *font->x_scale + glyph_width;
     }
 
     if (is_3d) {

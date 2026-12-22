@@ -105,20 +105,18 @@ struct Unk00ad1080 {
   char pad2[16];
 };
 
-// STUB: LEGOBATMAN 0x00642b00
+// FUNCTION: LEGOBATMAN 0x00642b00
 Unk00ad1080 *FUN_00642b00(void *key) {
   if (!key)
     return 0;
-  Unk00ad1080 *slots = (Unk00ad1080 *)g_unk00ad1080;
-  for (int i = 0; i < 2; i++) {
-    Unk00ad1080 *s = &slots[i];
-    if (s->active && (s->p[0] == key || s->p[1] == key)) {
-      return &slots[i];
-    }
+  for (i32 i = 0; i < 2; i++) {
+    if (((Unk00ad1080 *)g_unk00ad1080)[i].active &&
+        (((Unk00ad1080 *)g_unk00ad1080)[i].p[0] == key ||
+         ((Unk00ad1080 *)g_unk00ad1080)[i].p[1] == key))
+      return &((Unk00ad1080 *)g_unk00ad1080)[i];
   }
   return 0;
 }
-// write it here
 
 i32 FUN_005cfd10(char *obj);
 extern i32 (*g_unk00ad10a0)(char *);

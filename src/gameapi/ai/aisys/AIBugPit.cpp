@@ -8797,57 +8797,11 @@ void AIBugPitOwnerD::Release() {
   }
 }
 
-struct Unk006be820;
-struct Unk006be820Pool {
-  int count;
-  char pad4[0x10];
-  int count14;
-  char pad18[0x260 - 0x18];
-  void *freeHead;
-  void Unlink(char *arg, int unused);
-  void Delete(Unk006be820 *p) {
-    if (p) {
-      Unlink((char *)p, 0x60);
-      *(void **)p = freeHead;
-      freeHead = p;
-      count++;
-      count14++;
-    }
-  }
-};
-
-struct Unk006be820 {
-  void *next;
-  char pad4[0x28];
-  void *data;
-  int size;
-  unsigned char owned;
-  __declspec(noinline) void *Destroy(unsigned int flags);
-};
-
-// STUB: LEGOBATMAN 0x006be820
-void *Unk006be820::Destroy(unsigned int flags) {
-  if (owned) {
-    g_memPool->Free(data, size, 0);
-    data = 0;
-  }
-  if (flags & 1) {
-    if (this)
-      ((Unk006be820Pool *)g_memPool)->Delete(this);
-  }
-  return this;
-}
-
-struct Unk006be880 {
-  void *next;
-  char pad4[0x28];
-  void *data;
-  int size;
-  unsigned char owned;
-  __declspec(noinline) void *Destroy(unsigned int flags);
-};
-
 // Size-bucketed free-list pool (0x20-byte buckets) behind g_memPool.
+struct ChainOwner {
+  void Unlink(char *arg, i32 unused);
+};
+
 struct BugPitFreePool {
   i32 total;
   i32 maxSize;
@@ -8855,7 +8809,6 @@ struct BugPitFreePool {
   i32 counts[0x93];
   void *lists[0x8b];
 
-  void Unlink(char *p, i32 size);
   i32 Overflow(void *p, i32 size);
   void Reset(i32 a);
 
@@ -8864,7 +8817,7 @@ struct BugPitFreePool {
     i32 rounded = ((m <= 0 ? 0 : m) / 32 + 1) * 32;
     i32 m2 = rounded - 1;
     i32 bucket = (m2 <= 0 ? 0 : m2) / 32;
-    Unlink((char *)p, rounded);
+    ((ChainOwner *)this)->Unlink((char *)p, rounded);
     if (bucket < 0x8b) {
       *(void **)p = lists[bucket];
       lists[bucket] = p;
@@ -8877,6 +8830,54 @@ struct BugPitFreePool {
       }
     }
   }
+
+  // Free() of one 0x60-byte node: bucket 2.
+  __forceinline void DeleteNode(void *p) {
+    if (!p) {
+      return;
+    }
+    ((ChainOwner *)this)->Unlink((char *)p, 0x60);
+    void **head = &lists[2];
+    *(void **)p = *head;
+    *head = p;
+    total++;
+    counts[2]++;
+  }
+};
+
+struct Unk006be820Buf {
+  void *data;
+  int size;
+  unsigned char owned;
+  __forceinline void Release() {
+    if (owned) {
+      g_memPool->Free(data, size, 0);
+      data = 0;
+    }
+  }
+};
+
+struct Unk006be820 {
+  void *next;
+  char pad4[0x28];
+  Unk006be820Buf buf;
+  __declspec(noinline) void *Destroy(unsigned int flags);
+};
+
+// FUNCTION: LEGOBATMAN 0x006be820
+void *Unk006be820::Destroy(unsigned int flags) {
+  buf.Release();
+  if (flags & 1) {
+    ((BugPitFreePool *)g_memPool)->DeleteNode(this);
+  }
+  return this;
+}
+
+struct Unk006be880 {
+  void *next;
+  char pad4[0x28];
+  Unk006be820Buf buf;
+  __declspec(noinline) void *Destroy(unsigned int flags);
 };
 
 struct BugPitRawBlock {
@@ -8941,21 +8942,11 @@ void BugPitDataList::DestroyNode(BugPitRawBlock *&blk, BugPitData *&node) {
   g_memPool = saved;
 }
 
-// STUB: LEGOBATMAN 0x006be880
+// FUNCTION: LEGOBATMAN 0x006be880
 void *Unk006be880::Destroy(unsigned int flags) {
-  if (owned) {
-    g_memPool->Free(data, size, 0);
-    data = 0;
-  }
+  buf.Release();
   if (flags & 1) {
-    Unk006be820Pool *p = (Unk006be820Pool *)g_memPool;
-    if (this) {
-      p->Unlink((char *)this, 0x60);
-      next = p->freeHead;
-      p->freeHead = this;
-      p->count++;
-      p->count14++;
-    }
+    ((BugPitFreePool *)g_memPool)->DeleteNode(this);
   }
   return this;
 }

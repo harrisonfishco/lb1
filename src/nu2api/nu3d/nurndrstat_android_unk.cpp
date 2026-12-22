@@ -972,7 +972,7 @@ void BeginUnk009d58f4Section(void);
 void EndUnk009d58f4Section(void);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp (NuVpUpdate)
-// STUB: LEGOBATMAN 0x006ed9a0
+// FUNCTION: LEGOBATMAN 0x006ed9a0
 void FUN_006ed9a0(void) {
   VpRestoreViewport viewport;
   i32 x;
@@ -988,18 +988,22 @@ void FUN_006ed9a0(void) {
   f32 rounded_width;
   f32 rounded_height;
   f32 reciprocal;
-  if (vport_inval_29de424 == 0) {
+  switch (vport_inval_29de424) {
+  case 0: {
     return;
   }
+  }
+
+  viewport = *(VpRestoreViewport *)&vpCurrent_29e3ae0;
   clipped_left = 0;
   clipped_top = 0;
   g_unk029d1278 = 1.0f;
   g_unk00b1bf6c = 0.0f;
   g_unk00b0baf8 = 0.0f;
   g_unk00b0bab0 = 1.0f;
-  viewport = *(VpRestoreViewport *)&vpCurrent_29e3ae0;
-  width = vpCurrent_29e3ae0.width;
   height = vpCurrent_29e3ae0.height;
+  width = vpCurrent_29e3ae0.width;
+
   x = vpCurrent_29e3ae0.x;
   y = vpCurrent_29e3ae0.y;
   limit_x = (i32)((u32)g_unk029f3f74 << 4);

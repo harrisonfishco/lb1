@@ -1233,7 +1233,7 @@ f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern "C" f32 NuFsqrt(f32 f);
 
-// STUB: LEGOBATMAN 0x004c9100
+// FUNCTION: LEGOBATMAN 0x004c9100
 // from saga-pc legogame/move.cpp ForcePushed_SetTargetMom (LB1 is an older
 // build)
 i32 ForcePushed_SetTargetMom(MoveObj *object, f32 *seek_rate) {
@@ -1246,30 +1246,8 @@ i32 ForcePushed_SetTargetMom(MoveObj *object, f32 *seek_rate) {
   i32 index;
   u16 angle;
   if (source != NULL) {
-    if ((source->flags_e20 & 0x80) != 0 || (source->flags_e20 & 0x100) != 0) {
-      object->target_velocity_x = object->target_velocity_z = 0.0f;
-      if (source->character_context == 0x1b && source->context_phase == 1) {
-        vectors[0].x = source->external_force_x;
-        vectors[0].z = source->external_force_z;
-        distance_squared =
-            NuVecDistSqr(&vectors[0], &object->position, &vectors[1]);
-        if (!(ForcePushApproachInnerSquare > distance_squared)) {
-          if (distance_squared < 0.04f) {
-            distance_squared =
-                (f32)(((f64)NuFsqrt(distance_squared) - (f64)0.1f) / (f64)0.1f);
-          } else {
-            distance_squared = 1.0f;
-          }
-          if (distance_squared > 0.0f) {
-            NuVecNorm(&vectors[1], &vectors[1]);
-            NuVecScale((nuvec_s *)&object->target_velocity_x, &vectors[1],
-                       1.0f);
-          }
-        }
-        *seek_rate = 20.0f;
-        return 1;
-      }
-    } else {
+    if (!((source->flags_e20 & 0x80) != 0 ||
+          (source->flags_e20 & 0x100) != 0)) {
       if (object->action_movement_state == 4 &&
           Cheat_IsOn((CHEAT_s *)&g_unk00937060)) {
         angle = NuAtan2D(
@@ -1322,7 +1300,28 @@ i32 ForcePushed_SetTargetMom(MoveObj *object, f32 *seek_rate) {
                    object->collision_position.z - source->collision_position.z);
       object->target_velocity_x = NuSinApprox(angle) * ForcePush_Speed;
       object->target_velocity_z = NuSinApprox(angle + 0x4000) * ForcePush_Speed;
-      return 0;
+
+    } else {
+      object->target_velocity_x = object->target_velocity_z = 0.0f;
+      if (source->character_context == 0x1b && source->context_phase == 1) {
+        vectors[0].x = source->external_force_x;
+        vectors[0].z = source->external_force_z;
+        distance_squared =
+            NuVecDistSqr(&*vectors, &object->position, &vectors[1]);
+        if (!(ForcePushApproachInnerSquare > distance_squared)) {
+          distance_squared =
+              distance_squared < 0.2f * 0.2f
+                  ? (f32)((NuFsqrt(distance_squared) - 0.1f) / 0.1f)
+                  : 1.0f;
+          if (distance_squared > 0.0f) {
+            NuVecNorm(&vectors[1], &vectors[1]);
+            NuVecScale((nuvec_s *)&object->target_velocity_x, &vectors[1],
+                       1.0f);
+          }
+        }
+        *seek_rate = 20.0f;
+        return 1;
+      }
     }
   } else {
     object->target_velocity_x = object->target_velocity_z = 0.0f;

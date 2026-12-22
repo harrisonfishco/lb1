@@ -165,12 +165,12 @@ void Unk_InlineUser_0069a550(char *buf, f32 x, f32 y, f32 z, f32 w) {
   FormatFloat4(buf, x, y, z, w);
 }
 
-// STUB: LEGOBATMAN 0x0069a590
+// FUNCTION: LEGOBATMAN 0x0069a590
 static void FormatColour4(u32 colour, char *buf) {
-  Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", (u8)colour / 255.0,
-                (i32)((colour >> 8) & 0xff) / 255.0,
-                (i32)((colour >> 16) & 0xff) / 255.0,
-                (f32)(colour >> 24) / 255.0);
+  Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f,
+                (f32)((colour >> 8) & 0xff) / 255.0f,
+                (f32)((colour >> 16) & 0xff) / 255.0f,
+                (f32)((colour >> 24) & 0xff) / 255.0f);
 }
 
 // Keeps FormatColour4 alive and static until its caller (0x69aa50) is in this

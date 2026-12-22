@@ -97,6 +97,8 @@ void NuFParPopCom(NUFPAR *parser);
 
 // GLOBAL: LEGOBATMAN 0x009674d8
 extern u8 TrafficAnim_ConfigKeywords[];
+// GLOBAL: LEGOBATMAN 0x009674e8
+extern u8 g_unk009674e8[]; // the keywords of the whole system
 
 // FUNCTION: LEGOBATMAN 0x00658e80
 // The parse globals are file statics (Mac: local bss); as externs the count
@@ -203,7 +205,7 @@ void EvalAnim(nuhspecial_s *special, f32 frame, TMtx *m, i32 flag);
 u16 NuPortalWhichRoom(nugscn_s *scene, f32 *pos);
 extern "C" float NuAnimEndFrame_0070b990(void *animation_data);
 
-// STUB: LEGOBATMAN 0x00659110
+// FUNCTION: LEGOBATMAN 0x00659110
 void TrafficAnimSys_Configure(TWorldView *world, char *config) {
   NUFPAR *parser;
   VARIPTR old_buffer;
@@ -234,7 +236,7 @@ void TrafficAnimSys_Configure(TWorldView *world, char *config) {
   parse_worldinfo = (TRAFFICWORLD_s *)world;
   parse_trafficanimsys = sys;
   memset(&reference_trafficanim, 0, sizeof(reference_trafficanim));
-  NuFParPushCom(parser, TrafficAnim_ConfigKeywords);
+  NuFParPushCom(parser, g_unk009674e8);
   parsing = 0;
   while (NuFParGetLine(parser) != 0) {
     if (NuFParGetWord(parser) == 0) {
@@ -276,7 +278,7 @@ void TrafficAnimSys_Configure(TWorldView *world, char *config) {
         }
         *((i8 *)animation + 0x38 + frame) = -1;
         room = NuPortalWhichRoom(world->current_gscn, &matrix.m[3][0]);
-        if ((i16)room < 64) {
+        if ((int)(unsigned int)(i16)room < 64) {
           if ((i16)room >= 0) {
             *((i8 *)animation + 0x38 + frame) = (i8)room;
           }

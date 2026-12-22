@@ -20,20 +20,20 @@ struct Unk663300Pool {
   i32 count;
   Unk663300Item *items;
   NULISTHDR list;
-  i32 f10;
-  i32 f14;
+  NULISTHDR active;
 };
 
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 extern i32 g_unk00ad2110;
 
-// STUB: LEGOBATMAN 0x00663300
+// FUNCTION: LEGOBATMAN 0x00663300
 void Unk_InitPool663300(Unk663300Pool *p) {
-  i32 i = 0;
+  i32 i;
   if (p != 0) {
-    memset(&p->list, 0, sizeof(p->list) + sizeof(p->f10) + sizeof(p->f14));
+    memset(&p->list, 0, sizeof(p->list));
+    memset(&p->active, 0, sizeof(p->active));
     memset(p->items, 0, p->count * sizeof(Unk663300Item));
-    for (; i < p->count; i++) {
+    for (i = 0; i < p->count; i++) {
       NuListAppend(&p->list, (NULISTLNK *)&p->items[i]);
     }
   }

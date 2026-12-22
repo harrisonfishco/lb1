@@ -2627,7 +2627,7 @@ void CD3DCore::FUN_0052df40(u32 color) {
   FUN_0052ddc0(0);
 }
 
-// STUB: LEGOBATMAN 0x0052e170
+// FUNCTION: LEGOBATMAN 0x0052e170
 void CD3DCorePresent::FUN_0052e170(const RECT *a, const RECT *b, HWND c,
                                    const RGNDATA *d) {
   if (g_unk0094c0c8 != 0 && g_unk0094c0cc != 0) {
@@ -2641,20 +2641,19 @@ void CD3DCorePresent::FUN_0052e170(const RECT *a, const RECT *b, HWND c,
         BuildDeviceFromResolution(1);
       }
     } else {
-      i32 r = ((i32 (*)())Unk_00529dd0)();
-      if (r != (i32)0x88760827) {
+      Unk_00529dd0();
+      if (hr != (i32)0x88760827) {
         g_unk02a17b80(g_hwnd_0ad31c4, 0x10, 0, 0);
       } else {
         g_unk02a17b80(g_hwnd_0ad31c4, 0x10, 0, 0);
       }
     }
   }
-  f730 = -1;
-  f734 = -1;
-  f738 = -1;
-  f73c = -1;
-  f740 = -1;
+  for (i32 i = 0; i != 4; ++i) {
+    (&f730)[i] = -1;
+  }
   f0++;
+  f740 = -1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052e230

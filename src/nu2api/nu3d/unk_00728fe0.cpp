@@ -649,12 +649,12 @@ struct Unk7293f0Base {
   char pad04[8];
 };
 
-struct Unk7293f0 : Unk7293f0Base {
+struct __declspec(novtable) Unk7293f0 : Unk7293f0Base {
   virtual ~Unk7293f0();
   PC_EFFECT_SURFACE surface;
 };
 
-// STUB: LEGOBATMAN 0x007293f0
+// FUNCTION: LEGOBATMAN 0x007293f0
 Unk7293f0::~Unk7293f0() {}
 
 struct Unk729390Base {

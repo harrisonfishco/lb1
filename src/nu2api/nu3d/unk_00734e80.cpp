@@ -4008,7 +4008,7 @@ u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode);
 extern int nuspecial_shadowLightClipOverrides[4];
 extern int nuspecial_shadowLightHaveClipOverrides;
 
-// STUB: LEGOBATMAN 0x00739910
+// FUNCTION: LEGOBATMAN 0x00739910
 extern "C" i32 _NuSpecialClipTestShadowLights(ClipV3 *minimum, ClipV3 *maximum,
                                               i32 force) {
   i32 any = 0;
@@ -4026,6 +4026,7 @@ extern "C" i32 _NuSpecialClipTestShadowLights(ClipV3 *minimum, ClipV3 *maximum,
     ClipV4 min_copy;
     ClipV4 max_copy;
     for (i32 light = 0; light != nuspecial_nshadowlights; ++light) {
+      ClipLight738e60 *clip = (ClipLight738e60 *)nuspecial_shadowlights[light];
       *(ClipV3 *)&min_copy = *minimum;
       *(ClipV3 *)&max_copy = *maximum;
       ClipV4 min_box;
@@ -4038,8 +4039,7 @@ extern "C" i32 _NuSpecialClipTestShadowLights(ClipV3 *minimum, ClipV3 *maximum,
       min_box.y = min_copy.y;
       min_box.z = min_copy.z;
       min_box.w = min_copy.w;
-      i32 result = ((ClipLight738e60 *)nuspecial_shadowlights[light])
-                       ->FUN_00738e60(&min_box, &max_box);
+      i32 result = clip->FUN_00738e60(&min_box, &max_box);
       nuspecial_shadowLightClipOverrides[light] = result;
       if (result > 0) {
         any = 1;

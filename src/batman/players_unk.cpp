@@ -3626,7 +3626,7 @@ struct IDProj {
 
 float NuVecNorm(f32 *out, f32 *v);
 
-// STUB: LEGOBATMAN 0x005c40b0
+// FUNCTION: LEGOBATMAN 0x005c40b0
 void IDProj::Unk005c40b0(f32 *out, f32 *in) {
   f32 len = e[0] * e[0] + e[1] * e[1] + e[2] * e[2];
   if (f9c != 0.0f && fa0 != 0.0f && len != 0.0f) {
@@ -3635,19 +3635,21 @@ void IDProj::Unk005c40b0(f32 *out, f32 *in) {
     __declspec(align(16)) f32 a[4];
     NuVecScaleInline(v, d, in[1]);
     NuVecScaleInline(a, c, in[0]);
-    NuVecAddInline(p, v, a);
+    NuVecAddInline(p, a, v);
     NuVecSubInline(v, g, p);
     NuVecNorm(v, v);
     f32 inv = 1.0f / NuVecDotInline(v, e);
     NuVecScaleInline(v, v, inv);
-    NuVecAddInline(a, pos, p);
-    out[0] = a[0];
-    out[1] = a[1];
-    out[2] = a[2];
-    out[3] = a[3];
+    __declspec(align(16)) f32 r[4];
+    NuVecAddInline(r, pos, p);
+    out[0] = r[0];
+    out[1] = r[1];
+    out[2] = r[2];
+    out[3] = r[3];
     f32 f = (f64)0.05f + in[2] * (f64)0.05f;
-    NuVecScaleInline(p, v, f);
-    NuVecAddInline(out, out, p);
+    __declspec(align(16)) f32 q[4];
+    NuVecScaleInline(q, v, f);
+    NuVecAddInline(out, out, q);
     out[3] = 1.0f;
     return;
   }

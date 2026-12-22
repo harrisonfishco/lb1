@@ -54,8 +54,17 @@ public:
   u8 pad18[4];
   i32 parameter; // 0x1c
 
-  __forceinline bool LayerBit(i32 bit) {
-    return !filtered && ((desc->flags1b8 >> bit) & 1);
+  __forceinline u8 LayerBit(i32 bit) const {
+    return (u8)(filtered == 0 ? (desc->flags1b8 >> bit) & 1 : 0);
+  }
+  __forceinline u64 LayerFlags() const {
+    u64 flags = 0;
+    if (filtered) {
+      flags |= 0x1000;
+    } else {
+      flags = *(const u64 *)&desc->flags1b8 & ~0x00400000000001c0ui64;
+    }
+    return flags;
   }
   u32 GetVertexFlags();
   bool HasLayer(i32 layer);
@@ -73,37 +82,41 @@ public:
 extern u32 g_unk0099a98c;
 extern u32 g_unk0099a990;
 
-struct Unk693c70Key { // size 0x68
-  u8 b[0x2d];
-  u8 has_vertex_colour : 1; // 0x2d
-  u8 flag28 : 1;
-  u8 pad2e[0x68 - 0x2e];
+union Unk693c70Key { // size 0x68
+  u8 b[0x68];
+  struct {
+    u8 pad0[0xc];
+    u32 program_hash[2]; // 0x0c
+  } words;
+  struct {
+    u8 pad0[0x2d];
+    u8 has_vertex_colour : 1; // 0x2d
+    u8 flag28 : 1;
+  } bits;
 };
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey_pc.cpp
 // STUB: LEGOBATMAN 0x00693c70
+// ours keeps desc in ebx (spilled, frame 0x7c); original in ebp (frame 0x78).
 void FUN_00693c70(u32 *out, PC_SHADER_MATERIAL_FILTER *filter,
                   i32 pixel_stage) {
-  PC_SHADER_MATERIAL_FILTER::Desc *desc = filter->desc;
+  const PC_SHADER_MATERIAL_FILTER::Desc *desc = filter->desc;
   Unk693c70Key key;
+  u64 layers;
+  i32 vertex_flags;
   memset(&key, 0, sizeof(key));
   key.b[0x14] = 1;
   if (pixel_stage) {
-    *(u32 *)&key.b[0xc] = 0;
-    *(u32 *)&key.b[0x10] = 0;
+    key.words.program_hash[0] = 0;
+    key.words.program_hash[1] = 0;
   } else {
-    *(u32 *)&key.b[0xc] = g_unk0099a98c;
-    *(u32 *)&key.b[0x10] = g_unk0099a990;
+    key.words.program_hash[0] = g_unk0099a98c;
+    key.words.program_hash[1] = g_unk0099a990;
   }
-  u64 layers;
-  if (filter->filtered) {
-    layers = 0x1000;
-  } else {
-    layers = *(u64 *)&desc->flags1b8 & ~0x00400000000001c0ui64;
-  }
+  layers = filter->LayerFlags();
   NuMemCpy(&key.b[4], &layers, 8);
-  i32 vertex_flags = filter->GetVertexFlags();
+  vertex_flags = filter->GetVertexFlags();
   key.b[0] = vertex_flags;
   key.b[1] = vertex_flags >> 8;
   key.b[2] = vertex_flags >> 16;
@@ -113,11 +126,11 @@ void FUN_00693c70(u32 *out, PC_SHADER_MATERIAL_FILTER *filter,
   key.b[0x22] = filter->deferred_path != 0;
   key.b[0x15] =
       filter->LayerBit(0) || filter->LayerBit(1) ? desc->samplers[0] : 0;
-  key.b[0x16] =
-      (bool)(!filter->filtered ? filter->desc->specular_tid > filter->parameter
-                               : 0)
-          ? desc->samplers[1]
-          : 0;
+  key.b[0x16] = (u8)(filter->filtered == 0
+                         ? filter->desc->specular_tid > filter->parameter
+                         : 0)
+                    ? desc->samplers[1]
+                    : 0;
   key.b[0x17] = ((LayerCheck *)filter)->Check(0) != 0;
   key.b[0x18] = ((LayerCheck *)filter)->Check(1) ? desc->samplers[2] : 0;
   key.b[0x19] = ((LayerCheck *)filter)->Check(2) ? desc->samplers[3] : 0;
@@ -145,19 +158,19 @@ void FUN_00693c70(u32 *out, PC_SHADER_MATERIAL_FILTER *filter,
   }
   key.b[0x26] = filter->desc->extra_texture > 0;
   key.b[0x27] = filter->desc->environment_texture > 0;
-  u8 filtered = filter->filtered;
-  key.b[0x28] = (filtered ? 0 : filter->desc->flags1b4 >> 7) ? 0x80 : 0;
-  key.b[0x28] |= (filtered ? 0 : (filter->desc->flags1b4 >> 4) & 7) << 4;
-  if (filtered) {
+  key.b[0x28] = (filter->filtered ? 0 : filter->desc->flags1b4 >> 7) ? 0x80 : 0;
+  key.b[0x28] |= (filter->filtered ? 0 : (filter->desc->flags1b4 >> 4) & 7)
+                 << 4;
+  if (filter->filtered) {
     key.b[0x29] = 0;
   } else {
     key.b[0x29] = (filter->desc->flags1b8 >> 21) & 1;
   }
-  key.b[0x2a] = filtered != 0;
+  key.b[0x2a] = filter->filtered != 0;
   key.b[0x2b] = (filter->desc->flags1bc >> 11) & 1;
   key.b[0x2c] = filter->flag17 != 0;
-  key.has_vertex_colour = (desc->flags13c & 0xc) ? 1 : 0;
-  key.flag28 = desc->flags13c >> 28;
+  key.bits.has_vertex_colour = (desc->flags13c & 4) || (desc->flags13c & 8);
+  key.b[0x2d] = ((desc->flags13c >> 28) & 1) << 1 | key.bits.has_vertex_colour;
   *out = (i16)CRC16::hashInverse((const unsigned char *)&key, 0x68) << 16;
   *out |= (u16)CRC16::hash((const unsigned char *)&key, 0x68);
 }
@@ -241,17 +254,16 @@ struct numtx_s {
 };
 extern "C" void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 
-// STUB: LEGOBATMAN 0x00694140
+// FUNCTION: LEGOBATMAN 0x00694140
 void PC_SHADER_PARAMETER_LOCAL::SetMatrixValues(i32 first_element, i32 count,
                                                 const f32 *values) {
   numtx_s transposed[32];
   for (i32 i = 0; i < count; i++) {
     NuMtxTranspose(&transposed[i], (numtx_s *)values + i);
   }
-  i32 vector_count = (i8)register_count - first_element * 4;
-  if (count * 4 < vector_count) {
-    vector_count = count * 4;
-  }
+  i32 vector_count = count * 4 < (i8)register_count - first_element * 4
+                         ? count * 4
+                         : (i8)register_count - first_element * 4;
   if ((metadata & 0xf0000000u) == 0x10000000u) {
     PCDeviceSetVertexShaderConstantsF(register_index + first_element * 4,
                                       transposed[0].m, vector_count);

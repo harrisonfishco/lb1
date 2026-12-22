@@ -582,9 +582,14 @@ PUSHBLOCK *FUN_006096c0(void *world_ptr, void *block_ptr, i32 excluded,
 
 void NuSpecialUpdate(nuhspecial_s *special);
 
+// The other block's box as this function keeps it on its frame: max first.
+struct PUSHBOUNDSREV {
+  nuvec_s max;
+  nuvec_s min;
+};
+
 // STUB: LEGOBATMAN 0x00609a00
-// Logic matches; the other-block bounds locals sit in a different frame order
-// and the y adds load their operands the other way round. See
+// One spot: the x add loads delta->x before other_position->x. See
 // brain/fn/00609a00.md.
 void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
                   nuvec_s *delta) {
@@ -597,7 +602,8 @@ void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
     return;
   }
   position = block->position;
-  box = block->bounds;
+  box.min = block->bounds.min;
+  box.max = block->bounds.max;
   box.min.x += position->x;
   box.min.y += position->y;
   box.min.z += position->z;
@@ -607,7 +613,7 @@ void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
   for (index = 0; index < world->pushblock_count; ++index) {
     PUSHBLOCK *other;
     nuvec_s *other_position;
-    PUSHBOUNDS other_box;
+    PUSHBOUNDSREV other_box;
     PUSHBOUNDS test;
     if (index == excluded) {
       continue;
@@ -620,11 +626,12 @@ void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
     if (other_position->y <= position->y) {
       continue;
     }
-    other_box = other->bounds;
+    other_box.min = other->bounds.min;
+    other_box.max = other->bounds.max;
     test = box;
     test.min.x -= other_box.max.x;
     test.min.z -= other_box.max.z;
-    test.max.x -= other_box.min.x;
+    test.max.x = box.max.x - other_box.min.x;
     test.max.z -= other_box.min.z;
     if (g_unk00962f84 > 0.0f) {
       test.min.x = g_unk00962f84 + test.min.x;
@@ -823,7 +830,7 @@ i32 FUN_0060a2f0(void *world_ptr, void *block, nuvec_s *position,
     f32 z;
     if (i != skip) {
       other = &world->pushblocks[i];
-      if ((*(u32 *)((char *)other + 0xe4) & 0x02000300u) != 0) {
+      if ((other->flags & 0x02000300u) != 0) {
         nuvec_s *p = other->position;
         x = p->x - position->x;
         y = p->y - position->y;

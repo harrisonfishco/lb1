@@ -306,9 +306,14 @@ extern "C" void *NuMemReAllocFn(void *addr, int size, const char *file,
   return rv;
 }
 
-// STUB: LEGOBATMAN 0x006e2090
-// Same size and instructions; only the byte-compare tails of the inlined
-// memcmps load the two buffers in the other order.
+// Returning memcmp through a local gives the direct branch and loads the
+// block's mark before the expected one.
+static __forceinline int NuMemMarkDiffers(const char *mark, const char *want) {
+  int different = memcmp(mark, want, 12);
+  return different;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e2090
 extern "C" void NuMemFreeFn(void *addr, const char *file, int line) {
   MEMBLK_HEAD *head;
   MEMBLK_TAIL *tail;
@@ -321,10 +326,9 @@ extern "C" void NuMemFreeFn(void *addr, const char *file, int line) {
   }
   head = (MEMBLK_HEAD *)addr - 1;
   tail = (MEMBLK_TAIL *)((char *)addr + head->size);
-  int different;
-  if ((different = memcmp(tail->mark, blk_end, 12)) != 0)
+  if (NuMemMarkDiffers(tail->mark, blk_end) != 0)
     NuMemDebugUnk006e1bb0(file, line, tail);
-  if ((different = memcmp(head->mark, blk_hdr, 12)) != 0)
+  if (NuMemMarkDiffers(head->mark, blk_hdr) != 0)
     NuMemDebugUnk006e1bb0(file, line, head->mark);
   if (head->succ == 0 && head->prev == 0)
     NuMemDebugUnk006e1bb0(file, line);
@@ -455,7 +459,7 @@ void NuMemCheck(void) {}
 NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
   NUMEMDISCARDABLE *previous = NuMemSetDiscardable(0);
   NUMEMDISCARDABLE *pool = (NUMEMDISCARDABLE *)NuMemAllocFn(
-      size + sizeof(NUMEMDISCARDABLE), __FILE__, 0x7b);
+      size + sizeof(NUMEMDISCARDABLE), ".\\numem_gen.cpp", 0x7b);
   NuMemSetDiscardable(previous);
   if (pool != 0) {
     pool->capacity = size;

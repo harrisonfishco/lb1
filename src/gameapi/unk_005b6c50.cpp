@@ -558,11 +558,15 @@ static i32 FUN_005b7900(GIZOBSTACLE *obstacle, char *object) {
          !(*(u32 *)(object + 0x1414) & 0x80000000)) ||
         *(u8 *)(object + 0x251) != obstacle->bc6)
       return 0;
-    if (!obstacle->b22)
-      return 1;
+    if (obstacle->b22)
+      goto stand_on;
+  } else {
+  stand_on:
+    if ((obstacle->flags90 & 0x10) || obstacle->b22)
+      goto check;
   }
-  if (!(obstacle->flags90 & 0x10) && !obstacle->b22)
-    return 1;
+  return 1;
+check:
   if (*(u8 *)(object + 0x24d) == 0 && !(*(u32 *)(object + 0x1414) & 0x80000000))
     return 0;
   i16 id = *(i16 *)(object + 0x24a);

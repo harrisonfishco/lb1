@@ -21,8 +21,34 @@ extern ChainOwnerB *g_unk02a125cc;
 extern char g_unk02a125bf;
 extern i32 nuvec_zero[3];
 
-// STUB: LEGOBATMAN 0x0058f540
-char *__stdcall RtlLightCreate(i32 a, i32 b, i32 c) {
+struct RtlFog0058f540 {
+  f32 start;
+  f32 end;
+  u32 colour;
+  i32 low_quality_density;
+  i32 low_quality_colour;
+  i32 type;
+  u8 depth_of_field_fstop;
+  char pad19[0x1c - 0x19];
+  f32 radius;
+  i32 position[3];
+  f32 density;
+  f32 start_psp;
+  f32 end_psp;
+  u8 led_file;
+  char pad39[0x3c - 0x39];
+  f32 density_wii;
+  f32 f40;
+  f32 f44;
+  char pad48[0x4c - 0x48];
+};
+
+struct RtlSet0058f540 {
+  char pad0[0x4604];
+  RtlFog0058f540 fog[32];
+};
+
+static __forceinline RtlFog0058f540 *fogAlloc0058f540() {
   i32 slot = g_unk02a125bf;
   if (g_unk0095e39c[slot] == 0) {
     g_unk0095e39c[slot] =
@@ -32,39 +58,41 @@ char *__stdcall RtlLightCreate(i32 a, i32 b, i32 c) {
                              0x16d);
     *(i32 *)(g_unk0095e39c[slot] + 0x4f84) = 0;
   }
-  char *owner = g_unk0095e39c[slot];
-  g_unk00a37420 = owner;
-  if (owner != 0) {
-    i32 i = 0;
-    char *q = owner + 0x4618;
-    do {
-      if (*(i32 *)q == 0) {
-        char *e = owner + i * 0x4c + 0x4604;
-        if (e != 0) {
-          *(i32 *)(e + 0x14) = 1;
-          *(i32 *)(e + 0x20) = nuvec_zero[0];
-          *(i32 *)(e + 0x24) = nuvec_zero[1];
-          *(i32 *)(e + 0x28) = nuvec_zero[2];
-          *(f32 *)(e + 0x1c) = g_unk0095e22c;
-          *(i32 *)(e + 8) = 0x80808080;
-          *(f32 *)(e + 0x30) = *(f32 *)(e + 0) = 10.0f;
-          *(i32 *)(e + 0xc) = 0;
-          *(i32 *)(e + 0x10) = 0;
-          *(e + 0x18) = 1;
-          *(f32 *)(e + 0x34) = *(f32 *)(e + 4) = 100.0f;
-          *(f32 *)(e + 0x2c) = 0.0f;
-          *(f32 *)(e + 0x3c) = 0.0f;
-          *(f32 *)(e + 0x40) = 0.0f;
-          *(f32 *)(e + 0x44) = 1.0f;
-          *(e + 0x38) = g_unk02a125bf;
-        }
-        return e;
+  g_unk00a37420 = g_unk0095e39c[slot];
+  if (g_unk00a37420 != 0) {
+    for (i32 i = 0; i < 32; ++i) {
+      if (((RtlSet0058f540 *)g_unk00a37420)->fog[i].type == 0) {
+        return &((RtlSet0058f540 *)g_unk00a37420)->fog[i];
       }
-      i++;
-      q += 0x4c;
-    } while (i < 0x20);
+    }
   }
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0058f540
+char *__stdcall RtlLightCreate(i32 a, i32 b, i32 c) {
+  RtlFog0058f540 *fog = fogAlloc0058f540();
+  if (fog != 0) {
+    fog->type = 1;
+    fog->position[0] = nuvec_zero[0];
+    fog->position[1] = nuvec_zero[1];
+    fog->position[2] = nuvec_zero[2];
+    fog->radius = g_unk0095e22c;
+    fog->start = 10.0f;
+    fog->end = 100.0f;
+    fog->start_psp = 10.0f;
+    fog->end_psp = 100.0f;
+    fog->colour = 0x80808080;
+    fog->low_quality_density = 0;
+    fog->low_quality_colour = 0;
+    fog->density = 0.0f;
+    fog->density_wii = 0.0f;
+    fog->f40 = 0.0f;
+    fog->f44 = 1.0f;
+    fog->depth_of_field_fstop = 1;
+    fog->led_file = g_unk02a125bf;
+  }
+  return (char *)fog;
 }
 
 // FUNCTION: LEGOBATMAN 0x0058f640

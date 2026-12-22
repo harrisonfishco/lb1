@@ -51,7 +51,8 @@ void FUN_00694660(Obj00694660 *o);
 struct NuShaderObject {
   i32 state;
   i32 refs;
-  char pad[0x5a8];
+  u32 key;
+  char pad[0x5a4];
   NuShaderObject();
   ~NuShaderObject();
   void AddRef() { refs++; }
@@ -107,7 +108,9 @@ public:
 
   char pad04[0x20c - 4];
   UnkNameList dictionary;
-  char padc40[0xcc0 - 0x20c - 0xa34];
+  char padc40[0xc70 - 0x20c - 0xa34];
+  i32 profile;
+  char padc74[0xcc0 - 0xc74];
 };
 
 struct ShaderBuildView {
@@ -139,6 +142,9 @@ struct ShaderManagerHLSL : Unk695380Base {
   ShaderCompilerBufferAllocator b;
   ShaderManagerHLSL(VirtualStackAllocator &allocator);
   ~ShaderManagerHLSL();
+  void BuildPrecompiledShader(i32 flags, i32 selector, const char *vertex_text,
+                              i32 vertex_length, const char *pixel_text,
+                              i32 pixel_length);
 };
 
 // FUNCTION: LEGOBATMAN 0x006951f0
@@ -169,42 +175,47 @@ struct Unk695430Mgr {
   NuShaderObject slots[1000];
   char pad1[0x16378c - 4 - 1000 * 0x5b0];
   char *dev;
-  void *FUN_00692f20(u32 *key);
-  void FUN_00695430(u32 a, u32 b, i32 c, i32 d, i32 e, i32 f);
   void FUN_006954e0(u32 idx, f32 *data);
   void FUN_00695610(u32 idx, u32 off, f32 *data);
   void FUN_00695760(u32 idx, u32 first, i32 count, f32 *data);
   void FUN_00695920(u32 idx, u32 first, i32 count, f32 *data);
 };
-void FUN_00693b10(u32 *out, u32 a, u32 b);
-void Create_Bink_shaders(void *s, u32 *key, u32 k, i32 c, i32 d, i32 e, i32 f,
-                         i32 g);
+void FUN_00693b10(u32 *out, i32 a, i32 b);
+struct Unk00692f20Mgr {
+  Obj00694660 *Alloc(int *out_index);
+};
+void PCShaderObjectInitHLSLPc(struct nushaderobject_s *shader, const u32 *key,
+                              i32 index, const char *vertex_source,
+                              i32 vertex_length, const char *pixel_source,
+                              i32 pixel_length, i32 version);
 
 // STUB: LEGOBATMAN 0x00695430
-void Unk695430Mgr::FUN_00695430(u32 a, u32 b, i32 c, i32 d, i32 e, i32 f) {
+void ShaderManagerHLSL::BuildPrecompiledShader(i32 flags, i32 selector,
+                                               const char *vertex_text,
+                                               i32 vertex_length,
+                                               const char *pixel_text,
+                                               i32 pixel_length) {
   u32 key = 0;
-  FUN_00693b10(&key, a, b);
-  i32 i = 0;
-  u32 *kp = (u32 *)((char *)this + 0xc);
-  u32 k;
-  void *p = NULL;
-  for (; i < 1000; i++) {
-    if (key == *kp) {
-      NuShaderObject *s = &slots[i];
-      if (s != NULL) {
-        k = *(u32 *)s;
-        FUN_00694660((Obj00694660 *)s);
-        p = s;
-      }
+  FUN_00693b10(&key, flags, selector);
+  NuShaderObject *shader = NULL;
+  for (i32 i = 0; i < 1000; i++) {
+    if (key == slots[i].key) {
+      shader = &slots[i];
       break;
     }
-    kp = (u32 *)((char *)kp + 0x5b0);
   }
-  if (p == NULL) {
-    p = FUN_00692f20(&key);
-    k = key;
+  i32 index;
+  if (shader != NULL) {
+    index = shader->state;
+    FUN_00694660((Obj00694660 *)shader);
+  } else {
+    i32 free_index;
+    shader = (NuShaderObject *)((Unk00692f20Mgr *)this)->Alloc(&free_index);
+    index = free_index;
   }
-  Create_Bink_shaders(p, &key, k, c, d, e, f, *(i32 *)(dev + 0xc70));
+  PCShaderObjectInitHLSLPc((struct nushaderobject_s *)shader, &key, index,
+                           vertex_text, vertex_length, pixel_text, pixel_length,
+                           compiler->profile);
 }
 
 struct Unk6954e0Ent {

@@ -91,16 +91,18 @@ typedef struct nuwind_s { // size 0x38
 const f64 nu_wind_phase_scale = 1.0 / 256.0;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x0071f370
+// FUNCTION: LEGOBATMAN 0x0071f370
 void NuWindAnimate(NUWIND *wind, f32 frame_time) {
   if (wind != NULL) {
-    wind->phase += nu_wind_phase_scale * wind->phase_speed_scale * frame_time;
-    if (wind->phase >= 1.0f) {
-      wind->phase = NuFmod(wind->phase, 1.0f);
+    f32 phase =
+        (f32)(nu_wind_phase_scale * wind->phase_speed_scale * frame_time +
+              wind->phase);
+    wind->phase = phase;
+    if (phase >= 1.0f) {
+      wind->phase = NuFmod(phase, 1.0f);
     }
-    wind->accumulated_time = frame_time + wind->accumulated_time;
-    wind->scaled_accumulated_time =
-        wind->scale64 * frame_time + wind->scaled_accumulated_time;
+    wind->accumulated_time += frame_time;
+    wind->scaled_accumulated_time += wind->scale64 * frame_time;
   }
 }
 

@@ -174,7 +174,9 @@ struct Unk00648d80Area {
   u32 flags;
   char pad80[4];
   u8 index;
-  char pad85[0xbc - 0x85];
+  char pad85[0x8c - 0x85];
+  u16 time_trial_time;
+  char pad8e[0xbc - 0x8e];
 };
 struct Unk00648d80Obj {
   char pad0[4];
@@ -223,9 +225,16 @@ i32 FUN_00648d80(Unk00648d80Obj *o, u32 mask, u32 value) {
 }
 
 struct AreaSaveEntry00648de0 {
-  char pad0[3];
+  u8 story_complete;
+  u8 freeplay_complete;
+  u8 complete;
   char done;
-  char pad1[8];
+  u8 pad4;
+  u8 minikit_count;
+  u8 minikit_complete;
+  u8 red_brick_complete : 1;
+  u8 challenge_complete : 1;
+  f32 time_trial_time;
 };
 extern AreaSaveEntry00648de0 *Game_AreaSave;
 
@@ -283,111 +292,182 @@ i32 FUN_00648e40(u8 mask, i32 *total) {
   return done;
 }
 
+struct EpSaveEntry00648f60 {
+  char pad0[8];
+  u8 superstory_complete;
+  char pad9[3];
+};
+
+// GLOBAL: LEGOBATMAN 0x00ad11c8
+extern EpSaveEntry00648f60 *EpisodeSave;
+// GLOBAL: LEGOBATMAN 0x00ab090c
+extern i32 g_unk00ab090c; // both true hero bricks count
+// GLOBAL: LEGOBATMAN 0x00ab0910
+extern i32 g_unk00ab0910; // gold brick for story
+// GLOBAL: LEGOBATMAN 0x00ab0914
+extern i32 g_unk00ab0914; // gold brick for minikit
+// GLOBAL: LEGOBATMAN 0x00ab0918
+extern i32 g_unk00ab0918; // gold brick for true hero
+// GLOBAL: LEGOBATMAN 0x00ab091c
+extern i32 EpisodeGoldBrickForSuperBonus;
+// GLOBAL: LEGOBATMAN 0x00ab0920
+extern i32 EpisodeGoldBrickForSuperStory;
+// GLOBAL: LEGOBATMAN 0x00ab0924
+extern i32 g_unk00ab0924; // gold brick for challenge
+// GLOBAL: LEGOBATMAN 0x00ab0928
+extern i32 g_unk00ab0928; // gold brick for time trial
+// GLOBAL: LEGOBATMAN 0x00ad1180
+extern i32 EpBuildUpTotal;
+// GLOBAL: LEGOBATMAN 0x00ad1184
+extern i32 EpStoryBuildUpTotal;
+// GLOBAL: LEGOBATMAN 0x00ad1188
+extern i32 EpMiniKitTotal;
+// GLOBAL: LEGOBATMAN 0x00ad118c
+extern i32 EpBuildUpCount;
+// GLOBAL: LEGOBATMAN 0x00ad1190
+extern i32 EpCompleteTotal;
+// GLOBAL: LEGOBATMAN 0x00ad1194
+extern i32 EpGoldBrickCount;
+// GLOBAL: LEGOBATMAN 0x00ad1198
+extern i32 EpGoldBrickTotal;
+// GLOBAL: LEGOBATMAN 0x00ad119c
+extern i32 EpMiniKitCount;
+// GLOBAL: LEGOBATMAN 0x00ad11a0
+extern i32 EpStoryBuildUpCount;
+// GLOBAL: LEGOBATMAN 0x00ad11a4
+extern i32 EpRedBrickCount;
+// GLOBAL: LEGOBATMAN 0x00ad11a8
+extern i32 EpFreePlayBuildUpCount;
+// GLOBAL: LEGOBATMAN 0x00ad11ac
+extern i32 EpFreePlayBuildUpTotal;
+// GLOBAL: LEGOBATMAN 0x00ad11b0
+extern i32 EpRedBrickTotal;
+// GLOBAL: LEGOBATMAN 0x00ad11b4
+extern i32 EpCharKitCount;
+// GLOBAL: LEGOBATMAN 0x00ad11b8
+extern i32 EpCharKitTotal;
+// GLOBAL: LEGOBATMAN 0x00ad11bc
+extern i32 EpCompleteCount;
+
 // STUB: LEGOBATMAN 0x00648f60
-// does not compile yet: C2061: syntax error : identifier 'COLLECTION_AREA_SAVE'
-#if 0
-// from saga-pc legoapi/episodes.cpp
-i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index, COLLECTION_AREA_SAVE *saves) {
-    i32 open = 0;
-    EpCompleteCount = EpCompleteTotal = 0;
-    EpMiniKitCount = EpMiniKitTotal = 0;
-    EpCharKitCount = EpCharKitTotal = 0;
-    EpBuildUpCount = EpBuildUpTotal = 0;
-    EpStoryBuildUpCount = EpStoryBuildUpTotal = 0;
-    EpFreePlayBuildUpCount = EpFreePlayBuildUpTotal = 0;
-    EpRedBrickCount = EpRedBrickTotal = 0;
-    EpGoldBrickCount = EpGoldBrickTotal = 0;
-    if (episode_index == -1) {
-        return 0;
+i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
+  AreaSaveEntry00648de0 *saves = Game_AreaSave;
+  i32 open = 0;
+  EpCompleteCount = EpCompleteTotal = 0;
+  EpMiniKitCount = EpMiniKitTotal = 0;
+  EpCharKitCount = EpCharKitTotal = 0;
+  EpBuildUpCount = EpBuildUpTotal = 0;
+  EpStoryBuildUpCount = EpStoryBuildUpTotal = 0;
+  EpFreePlayBuildUpCount = EpFreePlayBuildUpTotal = 0;
+  EpRedBrickCount = EpRedBrickTotal = 0;
+  EpGoldBrickCount = EpGoldBrickTotal = 0;
+  if (episode_index < 0 || episode_index >= EPISODECOUNT) {
+    return 0;
+  }
+  if (EpisodeGoldBrickForSuperStory != 0) {
+    EpGoldBrickTotal = 1;
+    if (EpisodeSave != 0 &&
+        EpisodeSave[episode_index].superstory_complete != 0) {
+      EpGoldBrickCount = 1;
     }
-    if (EpisodeGoldBrickForSuperStory != 0) {
-        EpGoldBrickTotal = 1;
-        if (EpisodeSave != 0 && EpisodeSave[episode_index].superstory_complete != 0) {
-            EpGoldBrickCount = 1;
-        }
+  }
+  EpLevelEntry *episode = &EDataList[episode_index];
+  for (i32 i = 0; i < episode->level_count; ++i) {
+    i32 id = episode->levels[i];
+    if (area_index != -1 && id != area_index) {
+      continue;
     }
-    EPISODEDATA *episode = &EDataList[episode_index];
-    for (i32 i = 0; i < episode->area_count; ++i) {
-        i32 id = episode->area_ids[i];
-        if (area_index != -1 && id != area_index) {
-            continue;
-        }
-        if (&ADataList[id] == HUB_ADATA || (ADataList[id].flags & (AREAFLAG_ENDING_AREA | AREAFLAG_TEST_AREA)) != 0) {
-            continue;
-        }
-        if ((ADataList[id].flags & AREAFLAG_SUPER_BONUS) != 0) {
-            if (EpisodeGoldBrickForSuperBonus != 0) {
-                ++EpGoldBrickTotal;
-                if (saves[i].area_complete != 0) {
-                    ++EpGoldBrickCount;
-                }
-            }
-            continue;
-        }
-        if ((ADataList[id].flags & AREAFLAG_BONUS_AREA) != 0) {
-            ++EpGoldBrickTotal;
-            if ((f64)saves[id].challenge_time < (f64)ADataList[id].challenge_trial_time) {
-                ++EpGoldBrickCount;
-            }
-            continue;
-        }
-        COLLECTION_AREA_SAVE *save = &saves[id];
-        ++EpCompleteTotal;
-        EpMiniKitTotal += 10;
-        if (save->complete != 0) {
-            ++open;
-        }
+    if ((ADataList[id].flags & 0x62) != 0) {
+      continue;
+    }
+    if ((ADataList[id].flags & 0x100) != 0) {
+      if (EpisodeGoldBrickForSuperBonus != 0) {
         ++EpGoldBrickTotal;
-        if (save->area_complete != 0) {
-            ++EpCompleteCount;
-            ++EpGoldBrickCount;
+        if (saves[i].done != 0) {
+          ++EpGoldBrickCount;
         }
-        if ((ADataList[id].flags & AREAFLAG_MINIKIT) == 0) {
-            continue;
-        }
-        ++EpGoldBrickTotal;
-        if (save->minikit_complete != 0) {
-            ++EpGoldBrickCount;
-        }
-        EpMiniKitCount += save->minikit_count;
-        if (HubBothTrueJediGoldBricks != 0) {
-            ++EpBuildUpTotal;
-            ++EpGoldBrickTotal;
-            if (save->story_complete != 0) {
-                ++EpBuildUpCount;
-                ++EpGoldBrickCount;
-                ++EpStoryBuildUpCount;
-            }
-            ++EpBuildUpTotal;
-            ++EpGoldBrickTotal;
-            if (save->freeplay_complete != 0) {
-                ++EpBuildUpCount;
-                ++EpGoldBrickCount;
-                ++EpFreePlayBuildUpCount;
-            }
-        } else {
-            ++EpBuildUpTotal;
-            ++EpGoldBrickTotal;
-            if (save->story_complete != 0 || save->freeplay_complete != 0) {
-                ++EpBuildUpCount;
-                ++EpGoldBrickCount;
-            }
-        }
-        ++EpRedBrickTotal;
-        if (save->red_brick_complete != 0) {
-            ++EpRedBrickCount;
-        }
-        ++EpCharKitTotal;
-        if (EpisodeGoldBrickForChallenge != 0) {
-            ++EpGoldBrickTotal;
-        }
-        if (save->challenge_complete != 0) {
-            ++EpCharKitCount;
-            if (EpisodeGoldBrickForChallenge != 0) {
-                ++EpGoldBrickCount;
-            }
-        }
+      }
+      continue;
     }
-    return open;
+    if ((ADataList[id].flags & 4) != 0) {
+      if (g_unk00ab0928 != 0) {
+        ++EpGoldBrickTotal;
+        if (saves[id].time_trial_time < (f32)ADataList[id].time_trial_time) {
+          ++EpGoldBrickCount;
+        }
+      }
+      continue;
+    }
+    AreaSaveEntry00648de0 *save = &saves[id];
+    ++EpCompleteTotal;
+    EpMiniKitTotal += 10;
+    if (save->complete != 0) {
+      ++open;
+    }
+    if (g_unk00ab0910 != 0) {
+      ++EpGoldBrickTotal;
+    }
+    if (save->done != 0) {
+      ++EpCompleteCount;
+      if (g_unk00ab0910 != 0) {
+        ++EpGoldBrickCount;
+      }
+    }
+    if ((ADataList[id].flags & 0x10) == 0) {
+      continue;
+    }
+    if (g_unk00ab0914 != 0) {
+      ++EpGoldBrickTotal;
+      if (save->minikit_complete != 0) {
+        ++EpGoldBrickCount;
+      }
+    }
+    EpMiniKitCount += save->minikit_count;
+    if (g_unk00ab090c != 0) {
+      EpBuildUpTotal += 2;
+      if (g_unk00ab0918 != 0) {
+        EpGoldBrickTotal += 2;
+      }
+      if (save->story_complete != 0) {
+        ++EpBuildUpCount;
+        ++EpStoryBuildUpCount;
+        if (g_unk00ab0918 != 0) {
+          ++EpGoldBrickCount;
+        }
+      }
+      if (save->freeplay_complete != 0) {
+        ++EpStoryBuildUpCount;
+        ++EpBuildUpCount;
+        if (g_unk00ab0918 != 0) {
+          ++EpGoldBrickCount;
+        }
+      }
+    } else {
+      ++EpBuildUpTotal;
+      if (g_unk00ab0918 != 0) {
+        ++EpGoldBrickTotal;
+      }
+      if (save->story_complete != 0 || save->freeplay_complete != 0) {
+        ++EpBuildUpCount;
+        if (g_unk00ab0918 != 0) {
+          ++EpGoldBrickCount;
+        }
+      }
+    }
+    ++EpRedBrickTotal;
+    if (save->red_brick_complete) {
+      ++EpRedBrickCount;
+    }
+    ++EpCharKitTotal;
+    if (g_unk00ab0924 != 0) {
+      ++EpGoldBrickTotal;
+    }
+    if (save->challenge_complete) {
+      ++EpCharKitCount;
+      if (g_unk00ab0924 != 0) {
+        ++EpGoldBrickCount;
+      }
+    }
+  }
+  return open;
 }
-#endif

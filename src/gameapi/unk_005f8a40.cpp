@@ -347,11 +347,22 @@ struct Unk5f9000View {
 
 // STUB: LEGOBATMAN 0x005f9000
 i32 Unk_005f9000(Unk5f9000View *o) {
-  signed char t = o->f24f;
-  if ((t == 9 || (t >= 0 && t < 0x11 && (g_unk0096274c[t].flags & 8))) &&
-      !(o->f188 < o->f220) && !(o->f17c > o->f220))
-    return 1;
-  return 0;
+  char s = o->f24f;
+  if (s != 9) {
+    if (s < 0) {
+      return 0;
+    }
+    if (s >= 0x11) {
+      return 0;
+    }
+    if (!(g_unk0096274c[s].flags & 8)) {
+      return 0;
+    }
+  }
+  if (o->f188 < o->f220 || o->f17c > o->f220) {
+    return 0;
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x005f9060

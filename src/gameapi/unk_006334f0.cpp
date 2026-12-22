@@ -821,19 +821,17 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
       }
       if (GizmoPickupSys->type_b != -1 &&
           pickup->type_index == GizmoPickupSys->type_b) {
-        if (SuperStory != 0)
-          goto collected;
-        if (g_unk00aca8fc != NULL) {
+        if (SuperStory != 0) {
+          pickup->state |= 0x40;
+        } else if (g_unk00aca8fc != NULL) {
           for (i32 j = 0; j < g_unk00aca8fc[world->level_idx].count; j++) {
             if (NuStrICmp(pickup->name,
-                          g_unk00aca8fc[world->level_idx].names[j]) == 0)
-              goto collected;
+                          g_unk00aca8fc[world->level_idx].names[j]) == 0) {
+              pickup->state |= 0x40;
+              break;
+            }
           }
         }
-        goto check;
-      collected:
-        pickup->state |= 0x40;
-      check:
         if (!(pickup->state & 0x40)) {
           void *counter =
               SuperCounter_FindFromNameAndLevel(pickup->name, world, NULL);

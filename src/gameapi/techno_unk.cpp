@@ -397,13 +397,19 @@ struct Unk5a9860Tech {
   u8 pad990[0x9db - 0x990];
   i8 b9db;
   u8 pad9dc[0x1310 - 0x9dc];
-  u32 flags1310;
+  union {
+    u32 flags1310;
+    struct {
+      u32 : 23;
+      u32 bit23 : 1;
+    };
+  };
 };
 extern GRAPPLE DynamicGrapple[4];
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-// STUB: LEGOBATMAN 0x005a9860
+// FUNCTION: LEGOBATMAN 0x005a9860
 __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
                                               nuvec_s *pos, Unk5a9860Tech *t,
                                               void **out, f32 *dist, i32 one) {
@@ -437,8 +443,8 @@ __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
             }
           }
         }
-        u32 bit = (t->flags1310 >> 0x17) & 1;
-        if (!((!bit && t->p190.y < e->f40) || (bit && t->p190.y < e->p30.y)))
+        if (!((!t->bit23 && t->p190.y < e->f40) ||
+              (t->bit23 && t->p190.y < e->p30.y)))
           continue;
         if (!((e->disabled &&
                t->p190.y > e->p30.y - (e->f50 + 0.10000000149011612)) ||
@@ -450,13 +456,15 @@ __declspec(noinline) static void FUN_005a9860(Unk5a9860Ent *e, i32 count,
         if (!(side < 0.5f))
           continue;
         d = v.x * v.x;
-      } else {
-        d = NuVecDistSqr(pos, &e->p30, 0);
+        if (d < *dist) {
+          *dist = d;
+          *out = e;
+        }
+        continue;
       }
-    } else {
-      d = NuVecDistSqr(pos, &e->p30, 0);
     }
-    if (*dist > d) {
+    d = NuVecDistSqr(pos, &e->p30, 0);
+    if (d < *dist) {
       *dist = d;
       *out = e;
     }
@@ -925,31 +933,36 @@ void Unk_Caller_005a9d00(char *world, i32 count, GRAPPLE *g) {
   Unk5a9d00(count, g, world);
 }
 
-// STUB: LEGOBATMAN 0x005a9520
-// progress bit insert and the dynamic-grapple loop allocate differently.
+// FUNCTION: LEGOBATMAN 0x005a9520
 void Grapples_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GRAPPLEPROGRESS *progress = (GRAPPLEPROGRESS *)progress_ptr;
   if (world == NULL)
     return;
-  GRAPPLE *grapple = world->grapples;
+  GRAPPLE *grapple;
+  i32 index;
+  i32 word;
+  u32 bit;
+  grapple = world->grapples;
   if (grapple != NULL) {
-    for (i32 index = 0; index < world->grapple_count; index++, grapple++) {
+    for (index = 0; index < world->grapple_count; ++index, ++grapple) {
       Grapple_Reset(&world->grapples[index], &GrapplePointOffset);
       if (progress != NULL && index < 32) {
-        i32 word = index / 32;
-        grapple->visible = (progress->visible[word] & (1 << (index & 31))) != 0;
-        grapple->active = (progress->active[word] & (1 << (index & 31))) != 0;
+        word = index / 32;
+        bit = 1u << (index & 31);
+        grapple->visible = (progress->visible[word] & bit) != 0;
+        grapple->active = (progress->active[word] & bit) != 0;
       }
     }
   }
-  for (i32 i = 0; i < 4; i++) {
-    NuSPrintf(DynamicGrapple[i].name, "dynamic%i", i + 1);
-    DynamicGrapple[i].visible = 0;
-    DynamicGrapple[i].y_rotation = 0;
-    DynamicGrapple[i].attached_object = NULL;
-    DynamicGrapple[i].active = 1;
-    DynamicGrapple[i].has_terrain_platform = 1;
+  grapple = DynamicGrapple;
+  for (index = 0; index < 4; ++index, ++grapple) {
+    NuSPrintf(grapple->name, "dynamic%i", index + 1);
+    grapple->visible = 0;
+    grapple->y_rotation = 0;
+    grapple->active = 1;
+    grapple->attached_object = NULL;
+    grapple->has_terrain_platform = 1;
   }
 }
 

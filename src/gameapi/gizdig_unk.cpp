@@ -543,17 +543,18 @@ struct Unk0063b970Player {
 extern Unk0063b970Player *Player[8];
 float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-// STUB: LEGOBATMAN 0x0063b970
+// FUNCTION: LEGOBATMAN 0x0063b970
 static Unk0063b970Elem2 *FUN_0063b970(Unk0063b970Obj *obj, Unk0063b970Ctx *ctx,
                                       i32 mode, i32 id) {
-  if (ctx->sys == NULL || obj == NULL)
+  if (ctx->sys == NULL || obj == NULL) {
     return NULL;
-  nuvec_s vec = obj->pos;
-  f32 hi = obj->f1a0;
-  f32 lo = obj->f194;
-  f32 best = 1000000.0f;
+  }
+  nuvec_s position = obj->pos;
+  f32 lower_y = obj->f1a0;
+  f32 upper_y = obj->f194;
+  f32 nearest_distance = 1000000.0f;
+  Unk0063b970Elem2 *nearest = NULL;
   Unk0063b970Elem2 *e = ctx->sys->elems;
-  Unk0063b970Elem2 *result = NULL;
   for (i32 i = 0; i < ctx->sys->count; i++, e++) {
     if (id != -1 && id != e->h72 && id != 2)
       continue;
@@ -576,18 +577,19 @@ static Unk0063b970Elem2 *FUN_0063b970(Unk0063b970Obj *obj, Unk0063b970Ctx *ctx,
           continue;
       }
     }
-    f32 r = e->f6c;
-    if (lo < e->pos.y - r && hi <= e->pos.y + r) {
-      r = obj->f1dc + e->f6c;
-      f32 dist = NuVecXZDistSqr(&e->pos, &vec, NULL);
-      f32 r2 = r * r;
-      if (dist < r2 && best > dist) {
-        best = dist;
-        result = e;
-      }
+    f32 height = e->f6c;
+    if (upper_y < e->pos.y - height || lower_y > e->pos.y + height) {
+      continue;
+    }
+    f32 radius = obj->f1dc + e->f6c;
+    f32 distance = NuVecXZDistSqr(&e->pos, &position, NULL);
+    radius = radius * radius;
+    if (distance < radius && distance < nearest_distance) {
+      nearest_distance = distance;
+      nearest = e;
     }
   }
-  return result;
+  return nearest;
 }
 
 // FUNCTION: LEGOBATMAN 0x0063bb60

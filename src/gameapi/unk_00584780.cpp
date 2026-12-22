@@ -265,7 +265,7 @@ f32 NuVecMagSqr(NUVEC *v);
 extern f32 PARTSCALEUPTIME;
 
 // from saga gameapi/objectsall.cpp
-// STUB: LEGOBATMAN 0x005839c0
+// FUNCTION: LEGOBATMAN 0x005839c0
 void CastPart(PartX *part, f32 time) {
   i32 hit;
   f32 distance;
@@ -274,14 +274,16 @@ void CastPart(PartX *part, f32 time) {
   NUVEC cast_movement;
   part->active &= ~PART_STATE_IMPACT_PENDING;
   part->time_of_impact = time;
-  movement.x = time * part->velocity.x;
-  movement.y = (0.5 * part->gravity) * time * time + time * part->velocity.y;
+  movement.x = part->time_of_impact * part->velocity.x;
+  movement.y =
+      ((0.5 * part->gravity) * (time * time)) + time * part->velocity.y;
   movement.z = time * part->velocity.z;
   if (part->velocity.y > 0.0f && movement.y <= 0.0f) {
     time = -part->velocity.y / part->gravity;
     part->time_of_impact = time;
     movement.x = time * part->velocity.x;
-    movement.y = (0.5 * part->gravity) * time * time + time * part->velocity.y;
+    movement.y =
+        (0.5 * part->gravity) * (time * time) + time * part->velocity.y;
     movement.z = time * part->velocity.z;
   }
   distance = NuVecMagSqr(&movement);

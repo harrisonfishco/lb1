@@ -36,64 +36,71 @@ static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
 
 // STUB: LEGOBATMAN 0x0059d900
 // close: ecx/eax picks for the *buffer stores, NuStrLen result move, and the
-// u8 -> u16 -> int double movzx before NuPadUtf8Encode.
+// character compare/widening before NuPadUtf8Encode.
 void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
                               char **table, i32 count) {
   unsigned char *out = *buffer;
   NUFPAR *parser = NuFParCreate((char *)filename);
+  i32 index;
+  i32 length;
+
   if (parser != 0) {
     if (parser->is_utf16 != 0) {
       while (NuFParGetLineW(parser) != 0) {
-        i32 index = NuFParGetInt(parser);
-        if (index <= 0 || index >= count)
-          continue;
-        NuFParGetWordW(parser);
-        unsigned short *wide = (unsigned short *)parser->word_buf;
-        i32 length = NuStrLenW(wide);
-        if (length <= 0)
-          continue;
-        table[index] = (char *)out;
-        for (; length > 0; length--)
-          out = NuPadUtf8Encode(out, *wide++);
-        *out++ = 0;
+        index = NuFParGetInt(parser);
+        if (index > 0 && index < count) {
+          unsigned short *word;
+          NuFParGetWordW(parser);
+          word = (unsigned short *)parser->word_buf;
+          length = NuStrLenW(word);
+          if (length > 0) {
+            table[index] = (char *)out;
+            do {
+              out = NuPadUtf8Encode(out, *word++);
+            } while (--length > 0);
+            *out++ = '\0';
+          }
+        }
       }
     } else if (parser->is_utf8 != 0) {
       while (NuFParGetLine(parser) != 0) {
         NuFParGetWord(parser);
-        if (parser->word_buf[0] == 0)
-          continue;
-        i32 index = NuAToI(parser->word_buf);
-        if (index <= 0 || index >= count)
-          continue;
-        NuFParGetWord(parser);
-        if (Text_PlatformSpecificIgnore(parser))
-          continue;
-        i32 length = NuStrLen(parser->word_buf);
-        table[index] = (char *)out;
-        NuStrCpy((char *)out, parser->word_buf);
-        out += length + 1;
+        if (parser->word_buf[0] != '\0') {
+          index = NuAToI(parser->word_buf);
+          if (index > 0 && index < count) {
+            NuFParGetWord(parser);
+            if (Text_PlatformSpecificIgnore(parser) == 0) {
+              length = NuStrLen(parser->word_buf);
+              table[index] = (char *)out;
+              NuStrCpy((char *)out, parser->word_buf);
+              out += length + 1;
+            }
+          }
+        }
       }
     } else {
       while (NuFParGetLine(parser) != 0) {
-        i32 index = NuFParGetInt(parser);
-        if (index <= 0 || index >= count)
-          continue;
-        NuFParGetWord(parser);
-        if (Text_PlatformSpecificIgnore(parser))
-          continue;
-        char *word = parser->word_buf;
-        i32 length = NuStrLen(word);
-        if (length <= 0)
-          continue;
-        table[index] = (char *)out;
-        for (; length > 0; length--, word++) {
-          u8 character = (u8)*word;
-          if (character < 0x80)
-            *out++ = character;
-          else
-            out = NuPadUtf8Encode(out, character);
+        index = NuFParGetInt(parser);
+        if (index > 0 && index < count) {
+          NuFParGetWord(parser);
+          if (Text_PlatformSpecificIgnore(parser) == 0) {
+            u8 *word = (u8 *)parser->word_buf;
+            length = NuStrLen((char *)word);
+            if (length > 0) {
+              table[index] = (char *)out;
+              do {
+                unsigned short c = *word;
+                if (c < 0x80) {
+                  *out++ = (u8)c;
+                } else {
+                  out = NuPadUtf8Encode(out, c);
+                }
+                ++word;
+              } while (--length > 0);
+              *out++ = '\0';
+            }
+          }
         }
-        *out++ = 0;
       }
     }
     NuFParDestroy(parser);

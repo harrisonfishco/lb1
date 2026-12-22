@@ -377,8 +377,18 @@ HatFindPanel *FUN_0048f5f0(HatFindWorld *world, nuvec_s *pos, void *obj,
   return NULL;
 }
 
-// STUB: LEGOBATMAN 0x0048f750
+static inline nuvec_s *PanelGetTrackingPosition(GIZPANEL *panel,
+                                                nuvec_s *position) {
+  *position = panel->position;
+  return position;
+}
+
+// FUNCTION: LEGOBATMAN 0x0048f750
 void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
+  nuvec_s position;
+  nuvec_s direction;
+  u16 target_x;
+  u16 target_y;
   WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
   GIZPANELSYS *system = world->gizpanel_sys;
   GizPanelPlayer *nearest_player = NULL;
@@ -418,10 +428,8 @@ void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
         GizPanelPlayer *player = Player[player_index];
         if (player != NULL && (player->flags & 0x1000) != 0 &&
             player->dead == 0) {
-          nuvec_s position;
-          nuvec_s direction;
           f32 distance;
-          position = panel->position;
+          PanelGetTrackingPosition(panel, &position);
           distance = NuVecDistSqr(&position, &player->coll_pos, &direction);
           if (distance < nearest_distance && distance < maximum_distance) {
             nearest_distance = distance;
@@ -437,17 +445,15 @@ void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
     if (nearest_player != NULL) {
       u16 previous_x = panel->arm_pitch;
       u16 previous_y = panel->arm_roll;
-      u32 target_y;
-      u32 target_x;
-      FindAnglesXY(&nearest_direction, (u16 *)&target_x, (u16 *)&target_y);
-      *(u16 *)&target_y -= panel->y_rotation;
-      if (previous_y <= 0x4000 && (u16)(target_y - 0x4001) <= 0x7ffe) {
+      FindAnglesXY(&nearest_direction, &target_x, &target_y);
+      target_y -= panel->y_rotation;
+      if (previous_y <= 0x4000 && target_y > 0x4000 && target_y < 0xc000) {
         target_y = 0x4000;
       } else if (previous_y >= 0xc000 && target_y > 0x4000 &&
                  target_y < 0xc000) {
         target_y = 0xc000;
       }
-      if (previous_x <= 0x4000 && (u16)(target_x - 0x4001) <= 0x7ffe) {
+      if (previous_x <= 0x4000 && target_x > 0x4000 && target_x < 0xc000) {
         target_x = (u16)(panel->y_rotation + 0x4000);
       } else if (previous_x >= 0xc000 && target_x > 0x4000 &&
                  target_x < 0xc000) {

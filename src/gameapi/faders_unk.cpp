@@ -114,13 +114,9 @@ void DrawFaders(WORLDINFO_s *world) {
     return;
   }
   for (i = 0; i < world->fader_count; ++i, ++fader) {
-    nuhspecial_s *sp;
-    if (NuSpecialExistsFn(&fader->draw_at) != 0) {
-      sp = &fader->draw_at;
-    } else {
-      sp = &fader->special;
-    }
-    numtx_s matrix = *NuSpecialGetDrawMtx(sp);
+    numtx_s matrix = *(NuSpecialExistsFn(&fader->draw_at) != 0
+                           ? NuSpecialGetDrawMtx(&fader->draw_at)
+                           : NuSpecialGetDrawMtx(&fader->special));
     f32 alpha;
     if (NuSpecialExistsFn(&fader->while_animating) != 0) {
       alpha = 1.0f - NuSpecialGetAnimPos(&fader->while_animating);

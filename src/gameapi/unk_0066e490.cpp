@@ -487,8 +487,7 @@ void *Plugs_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
 }
 
 // STUB: LEGOBATMAN 0x0066edc0
-// the two mask stores are scheduled around the first memset's pushes
-// differently (stores first, stores after, memset form tried).
+// original pushes the memset's eax between the two mask stores; ours before.
 void Plugs_ClearProgress(void *world, void *progress_ptr) {
   PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
   if (progress == NULL)

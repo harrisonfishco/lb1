@@ -96,29 +96,28 @@ extern u32 g_unk00acaf90;
 
 extern i32 g_unk00acacf4;
 
-static __forceinline void CustomiserRowSetUnk(f32 *v, f32 x, f32 y, f32 z,
-                                              f32 w) {
-  v[0] = x;
-  v[1] = y;
-  v[2] = z;
-  v[3] = w;
-}
-
-// STUB: LEGOBATMAN 0x0060fb00
+// FUNCTION: LEGOBATMAN 0x0060fb00
 static void CustomiserEulerToMtxUnk(i32 *angles, f32 *m) {
-  f32 cx = NuSinApprox(angles[0] + 0x4000);
-  f32 sx = NuSinApprox(angles[0]);
-  f32 cy = NuSinApprox(angles[1] + 0x4000);
-  f32 sy = NuSinApprox(angles[1]);
-  f32 cz = NuSinApprox(angles[2] + 0x4000);
-  f32 sz = NuSinApprox(angles[2]);
-  m[0] = cx * cy;
-  m[1] = sx * cy;
-  m[2] = -sy;
-  CustomiserRowSetUnk(&m[4], cx * sy * sz - sx * cz, sx * sy * sz + cx * cz,
-                      cy * sz, m[7]);
-  CustomiserRowSetUnk(&m[8], cx * sy * cz + sx * sz, sx * sy * cz - cx * sz,
-                      cy * cz, m[11]);
+  f32 c0 = NuSinApprox(angles[0] + 0x4000);
+  f32 s0 = NuSinApprox(angles[0]);
+  f32 c1 = NuSinApprox(angles[1] + 0x4000);
+  f32 s1 = NuSinApprox(angles[1]);
+  f32 c2 = NuSinApprox(angles[2] + 0x4000);
+  f32 s2 = NuSinApprox(angles[2]);
+  m[0] = c1 * c2;
+  m[1] = c1 * s2;
+  m[2] = -s1;
+  volatile f32 t7 = m[7];
+  f64 s0s1 = s0 * s1;
+  m[4] = s0s1 * c2 - c0 * s2;
+  m[5] = c0 * c2 + s2 * s0s1;
+  m[6] = s0 * c1;
+  m[7] = t7;
+  volatile f32 t11 = m[11];
+  m[8] = c2 * (s1 * c0) + s2 * s0;
+  m[9] = s2 * (s1 * c0) - s0 * c2;
+  m[10] = c1 * c0;
+  m[11] = t11;
 }
 
 // STUB: LEGOBATMAN 0x0060fc10
@@ -1746,9 +1745,10 @@ extern "C" void *NuGScnRead(u32 *buf, u32 buf_end, char *path);
 void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
   ModelRef006125f0 *models = (ModelRef006125f0 *)list;
   Model006125f0 *model;
-  i32 id;
   i32 side;
   i32 cat;
+  i32 i;
+  i32 id;
   char piece_name[0x80];
   char path[0x80];
   if (g_unk00acad34 == NULL) {
@@ -1770,15 +1770,16 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
     {
       model = &((ApiChars006125f0 *)apicharsys)
                    ->models[((ApiChars006125f0 *)apicharsys)->tab[id]];
-      Res006125f0 *res = (Res006125f0 *)&g_unk00aca988[side * 11];
-      for (cat = 0; cat < 11; cat++, res++) {
+      for (cat = 0; cat < 11; ++cat) {
+        u16 piece;
+        Res006125f0 *res = &((Res006125f0 *)g_unk00aca988)[side * 11 + cat];
         memset(res, 0, sizeof(*res));
-        Cust006111a0 *c = (Cust006111a0 *)g_unk00acad34;
-        if (c->cats[cat]->name == NULL || c->counts[cat] <= 0) {
+        if (((Cust006111a0 *)g_unk00acad34)->cats[cat]->name == NULL ||
+            ((Cust006111a0 *)g_unk00acad34)->counts[cat] <= 0) {
           continue;
         }
         res->model = model;
-        u16 piece = ((u16 *)Unk_0060ff90(side, 0))[cat];
+        piece = ((u16 *)Unk_0060ff90(side, 0))[cat];
         NuStrCpy(piece_name,
                  ((Cust006111a0 *)g_unk00acad34)->sets[cat][piece].name);
         NuStrCpy(path, "chars\\weirdo\\");
@@ -1795,8 +1796,10 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
           if (res->scene != NULL) {
             NuSpecialFind(res->scene, (i32 *)&res->special, piece_name, 1);
           }
-        } else if (((Cust006111a0 *)g_unk00acad34)->cats[cat]->material_tag !=
-                   -1) {
+        } else {
+          if (((Cust006111a0 *)g_unk00acad34)->cats[cat]->material_tag == -1) {
+            continue;
+          }
           NuStrCat(path, ".pnt");
           if (mode == 3) {
             res->tex = Customiser_Lookup_00610d60(id, cat);
@@ -1804,21 +1807,24 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
             res->tex =
                 FUN_006e6060(path, (variptr_u *)buf, *(variptr_u *)&buf_end);
           }
-          if (res->tex != 0) {
-            for (i32 i = 0; i < model->hierarchy->material_count; i++) {
-              if (model->hierarchy->materials[i]->f9a ==
-                  ((Cust006111a0 *)g_unk00acad34)->cats[cat]->material_tag) {
-                res->material_index = i;
-                if (mode != 0) {
-                  res->original_tex =
-                      ((Chars006115a0 *)g_unk00acad34)->v[side * 11 + cat];
-                } else {
-                  res->original_tex = model->hierarchy->materials[i]->f74;
-                }
-                model->hierarchy->materials[i]->f74 = (i16)res->tex;
-                NuMtlUpdate(model->hierarchy->materials[i]);
-              }
+          if (res->tex == 0) {
+            continue;
+          }
+          for (i = 0; i < model->hierarchy->material_count; ++i) {
+            Mtl006111a0 *mtl = model->hierarchy->materials[i];
+            if (mtl->f9a !=
+                ((Cust006111a0 *)g_unk00acad34)->cats[cat]->material_tag) {
+              continue;
             }
+            res->material_index = i;
+            if (mode != 0) {
+              res->original_tex =
+                  ((Chars006115a0 *)g_unk00acad34)->v[side * 11 + cat];
+            } else {
+              res->original_tex = model->hierarchy->materials[i]->f74;
+            }
+            model->hierarchy->materials[i]->f74 = (i16)res->tex;
+            NuMtlUpdate(model->hierarchy->materials[i]);
           }
         }
       }

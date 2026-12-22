@@ -1059,9 +1059,9 @@ extern i32 g_unk00acb820, g_unk00acb6c0, g_unk009c96e4;
 extern i32 g_unk00ab08d0, g_unk00ab08f8;
 extern u32 g_unk00acb6f0[3], g_unk00acb700[3], g_unk00943dd0[3];
 extern char *g_unk00ab3960, *g_unk00ab3964;
-extern i32 g_unk009ccc94, g_unk009ccc98, g_unk009ccc9c, g_unk009ccc3c,
-    g_unk009ccc40, g_unk009ccc44, g_unk009ccc34, g_unk009ccd10, g_unk009ccc0c,
-    g_unk009ccc30, g_unk009ccc24, g_unk009ccc8c;
+extern i32 g_unk009ccc94[3], g_unk009ccc3c[3];
+extern i32 g_unk009ccc34, g_unk009ccd10, g_unk009ccc0c, g_unk009ccc30,
+    g_unk009ccc24, g_unk009ccc8c;
 
 // STUB: LEGOBATMAN 0x004e8430
 i32 SelectSubItem(char *shop, char *items, i32 idx) {
@@ -1147,13 +1147,13 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
     g_unk00acb700[0] = ((u32 *)p)[0];
     g_unk00acb700[1] = ((u32 *)p)[1];
     g_unk00acb700[2] = ((u32 *)p)[2];
-    g_unk009ccc94 = (i32)g_unk009ccc18[0];
-    g_unk009ccc3c = (i32)g_unk009ccd00[0];
+    g_unk009ccc94[0] = (i32)g_unk009ccc18[0];
+    g_unk009ccc3c[0] = (i32)g_unk009ccd00[0];
     g_unk009ccc34 = (i32)g_unk009ccc38;
-    g_unk009ccc98 = (i32)g_unk009ccc18[1];
-    g_unk009ccc40 = (i32)g_unk009ccd00[1];
-    g_unk009ccc9c = (i32)g_unk009ccc18[2];
-    g_unk009ccc44 = (i32)g_unk009ccd00[2];
+    g_unk009ccc94[1] = (i32)g_unk009ccc18[1];
+    g_unk009ccc3c[1] = (i32)g_unk009ccd00[1];
+    g_unk009ccc94[2] = (i32)g_unk009ccc18[2];
+    g_unk009ccc3c[2] = (i32)g_unk009ccd00[2];
     g_unk009ccd10 = (i32)g_unk009ccc88;
     g_unk009ccc0c = g_unk009ccc10;
     g_unk009ccc30 = g_unk009ccce8;
@@ -3260,8 +3260,8 @@ i32 FUN_004ef8e0(i32 x) {
       g_unk00acb6c0 = 0;
       g_unk009ccc38 = (Unk4ecaa0Fn)g_unk009ccc34;
       for (i32 i = 0; i < 3; i++) {
-        g_unk009ccd00[i] = (Unk4ecaa0Fn)(&g_unk009ccc3c)[i];
-        g_unk009ccc18[i] = (void (*)())(&g_unk009ccc94)[i];
+        g_unk009ccd00[i] = (Unk4ecaa0Fn)g_unk009ccc3c[i];
+        g_unk009ccc18[i] = (void (*)())g_unk009ccc94[i];
       }
       g_unk009ccc10 = g_unk009ccc0c;
       g_unk009ccce8 = g_unk009ccc30;

@@ -702,15 +702,12 @@ i32 GameAnimSet_GetVisibility(GAMEANIMSET_s *set);
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 extern f32 g_unk008510d4;
 
-// STUB: LEGOBATMAN 0x005b4870
+// FUNCTION: LEGOBATMAN 0x005b4870
 i32 FUN_005b4870(SpinnerAnimObj5b4870 *p, i32 dir) {
-  f32 speed;
-  u32 flags;
-  flags = p->flags;
-  if ((flags & 0x4000) && dir != 0x1e) {
+  if ((p->flags & 0x4000) != 0 && dir != 0x1e) {
     return 2;
   }
-  if ((flags & 0x8000) && dir != 0x1f) {
+  if ((p->flags & 0x8000) != 0 && dir != 0x1f) {
     return 2;
   }
   if (p->s7c != p->s7e || p->f90 > 0.0f || p->set == 0 || p->b89 != 0xff) {
@@ -719,48 +716,47 @@ i32 FUN_005b4870(SpinnerAnimObj5b4870 *p, i32 dir) {
   if (GameAnimSet_GetVisibility(p->set) != 2) {
     return 1;
   }
-  flags = p->flags;
-  if (dir == 0x1e) {
-    if (flags & 4) {
-      goto A;
+
+  f32 speed;
+  if ((dir == 0x1e && (p->flags & 4) == 0) ||
+      (dir != 0x1e && (p->flags & 4) != 0)) {
+    if (p->set->state == 2) {
+      return 2;
     }
-    goto B;
-  } else if (flags & 4) {
-    goto B;
-  }
-A:
-  if (GameAnimSet_IsAnimationReset(p->set)) {
-    return 2;
-  }
-  speed = -p->f78;
-  flags = p->flags;
-  if (dir == 0x1f) {
-    goto X;
-  }
-  goto Y;
-B:
-  if (p->set->state == 2) {
-    return 2;
-  }
-  speed = p->f78;
-  if (dir == 0x1e) {
-    goto Y;
-  }
-X:
-  if (flags & 2) {
-    flags &= ~1;
+    speed = p->f78;
+    if (dir == 0x1e) {
+      if ((p->flags & 2) != 0) {
+        p->flags |= 1;
+      } else {
+        p->flags &= ~1;
+      }
+    } else {
+      if ((p->flags & 2) == 0) {
+        p->flags |= 1;
+      } else {
+        p->flags &= ~1;
+      }
+    }
   } else {
-    flags |= 1;
+    if (GameAnimSet_IsAnimationReset(p->set) != 0) {
+      return 2;
+    }
+    speed = -p->f78;
+    if (dir == 0x1f) {
+      if ((p->flags & 2) == 0) {
+        p->flags |= 1;
+      } else {
+        p->flags &= ~1;
+      }
+    } else {
+      if ((p->flags & 2) != 0) {
+        p->flags |= 1;
+      } else {
+        p->flags &= ~1;
+      }
+    }
   }
-  goto done;
-Y:
-  if (flags & 2) {
-    flags |= 1;
-  } else {
-    flags &= ~1;
-  }
-done:
-  p->flags = flags;
+
   i32 step = 0x10000 / p->b8b;
   if (p->flags & 1) {
     p->s7e = p->s7c + step;

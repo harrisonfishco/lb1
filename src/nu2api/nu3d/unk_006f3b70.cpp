@@ -213,7 +213,7 @@ extern Unk6f0f50Arg *g_unk029dcde8[100];
 void FUN_00727b40(void *mtl);
 void FUN_00718560(void *scene, i32 depth);
 
-// STUB: LEGOBATMAN 0x006f0da0
+// FUNCTION: LEGOBATMAN 0x006f0da0
 void FUN_006f0da0(Unk006f0da0Scene *scene) {
   Unk006f0da0Native *native = scene->native;
   u8 dynamic = 0;
@@ -222,28 +222,23 @@ void FUN_006f0da0(Unk006f0da0Scene *scene) {
     geometry->index_buffer = (void **)g_unkb109b4[(u32)geometry->index_buffer];
     geometry->vertex_buffer =
         (void **)g_unkb109ac[(u32)geometry->vertex_buffer];
-    if (geometry->vertex_format != 0) {
-      if ((geometry->vertex_format & 0xf000) != 0) {
-        u32 k = 0;
-        if ((geometry->vertex_format & 0xfff) != 0) {
-          do {
-            u32 *slot = &geometry->remap[k];
-            if (*slot != 0xffffffff) {
-              *slot = (u32)g_unkb109ac[*slot];
-            } else {
-              *slot = 0;
-            }
-            ++k;
-          } while (k != (geometry->vertex_format & 0xfff));
+    if (geometry->vertex_format != 0 &&
+        (geometry->vertex_format & 0xf000) != 0) {
+      for (u32 k = 0; k != (geometry->vertex_format & 0xfff); ++k) {
+        u32 *slot = &geometry->remap[k];
+        if (*slot != 0xffffffff) {
+          *slot = (u32)g_unkb109ac[*slot];
+        } else {
+          *slot = 0;
         }
-      } else if (geometry->vertex_format != 0) {
-        dynamic = 1;
-        BeginUnk009d58f4Section();
-        PCDeviceCreateVertexBuffer(geometry->vertex_stride *
-                                       geometry->vertex_count,
-                                   0x208, 0, 0, &geometry->dynamic_buffer);
-        EndUnk009d58f4Section();
       }
+    } else if (geometry->vertex_format != 0) {
+      dynamic = 1;
+      BeginUnk009d58f4Section();
+      PCDeviceCreateVertexBuffer(geometry->vertex_stride *
+                                     geometry->vertex_count,
+                                 0x208, 0, 0, &geometry->dynamic_buffer);
+      EndUnk009d58f4Section();
     }
   }
   if (dynamic != 0) {
@@ -1878,7 +1873,6 @@ struct NuMainFilterGen : NuPostFilterGen {
 
 struct NuMainFilter : NuMainFilterGen {
   NuMainFilter();
-  ~NuMainFilter();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
   void Unk006f7b30(); // the shader model 1 render path
@@ -4545,8 +4539,7 @@ NuMainFilter::NuMainFilter() {
 // FUNCTION: LEGOBATMAN 0x006f7ab0
 bool NuMainFilterGen::isEnabled() { return active_filter_count != 0; }
 
-// STUB: LEGOBATMAN 0x006f7ac0
-NuMainFilter::~NuMainFilter() {}
+// SYNTHETIC: LEGOBATMAN 0x006f7ac0 NuMainFilter::~NuMainFilter
 
 struct Unk6f87d0Sampler3 {
   u32 low : 17;

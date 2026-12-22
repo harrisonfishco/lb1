@@ -371,8 +371,14 @@ struct ShaderParseBigOwner {
 void ShaderParseBigOwner::PushBig(u32 a1, u32 a2, const char *s1, u32 a4,
                                   u32 a5, const char *s2, u32 a7, u32 a8) {
   FlushText();
-  char *a = ShaderCloneArenaString(s1, (VirtualStackAllocator *)pool);
-  char *b = s2 ? ShaderCloneArenaString(s2, (VirtualStackAllocator *)pool) : 0;
+  char *a;
+  a = ShaderCloneArenaString(s1, (VirtualStackAllocator *)pool);
+  char *b;
+  if (s2) {
+    b = ShaderCloneArenaString(s2, (VirtualStackAllocator *)pool);
+  } else {
+    b = 0;
+  }
   ShaderParsePool *p = pool;
   u32 x = (p->cur + 3) & ~3u;
   p->cur = x + 0x28;

@@ -541,15 +541,13 @@ void FUN_005d0160(char *obj) {
           !(*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f728)) {
         *(u32 *)(obj + 0x130c) &= ~0x400000;
       }
-      i16 a = *(i16 *)(obj + 0x9d0);
-      if ((*(i32 **)(*(char **)(obj + 0x50) + 0xc))[a] != 0) {
-        if (CurrentAnim(obj + 8) != *(i16 *)(obj + 0x9d0)) {
-          return;
-        }
+      if ((*(i32 **)(*(char **)(obj + 0x50) + 0xc))[*(i16 *)(obj + 0x9d0)] !=
+              0 &&
+          CurrentAnim(obj + 8) != *(i16 *)(obj + 0x9d0)) {
+        return;
       }
-      f32 t = *(f32 *)(obj + 0x98c) - FRAMETIME;
-      *(f32 *)(obj + 0x98c) = t;
-      if (0.0f < t) {
+      *(f32 *)(obj + 0x98c) -= FRAMETIME;
+      if (!(*(f32 *)(obj + 0x98c) <= 0.0f)) {
         return;
       }
       *(u8 *)(obj + 0x9db) = 0xff;
@@ -561,10 +559,10 @@ void FUN_005d0160(char *obj) {
       if ((*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f728) &&
           !(*(u32 *)(obj + 0x130c) & 0x400000)) {
         FUN_005d0080(obj);
-        return;
+      } else {
+        *(f32 *)(obj + 0x68) = 0.0f;
+        *(f32 *)(obj + 0x70) = 0.0f;
       }
-      *(f32 *)(obj + 0x68) = 0.0f;
-      *(f32 *)(obj + 0x70) = 0.0f;
     }
   }
 }

@@ -5714,15 +5714,12 @@ static int isnumordot(char c) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x006dad60
-// Identifier loop only: the original spills p = &buf[pos] across the
-// GetMultiCharToken call; ours recomputes it from ctx->buf.
+// FUNCTION: LEGOBATMAN 0x006dad60
 static void get_tok_rdpf(RDPFCTXT *ctx) {
   char var_name_buf[256];
   float multiplier;
   int var_name_pos;
   int len;
-  char *p;
 
   while (1) {
     if (ctx->buf[ctx->pos] == '\0') {
@@ -5852,14 +5849,13 @@ static void get_tok_rdpf(RDPFCTXT *ctx) {
   case 'z':
     var_name_pos = 0;
     while (1) {
-      p = &ctx->buf[ctx->pos];
-      len = GetMultiCharToken(p);
+      len = GetMultiCharToken(&ctx->buf[ctx->pos]);
       if (len != 0) {
-        NuStrNCpy(&var_name_buf[var_name_pos], p, len + 1);
+        NuStrNCpy(&var_name_buf[var_name_pos], &ctx->buf[ctx->pos], len + 1);
         ctx->pos += len;
         var_name_pos += len;
-      } else if (NuIsAlNum(*p)) {
-        var_name_buf[var_name_pos] = *p;
+      } else if (NuIsAlNum(ctx->buf[ctx->pos])) {
+        var_name_buf[var_name_pos] = ctx->buf[ctx->pos];
         ctx->pos++;
         var_name_pos++;
       } else {

@@ -1445,12 +1445,9 @@ void FUN_005a2fb0(GameObject_s *object) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005a3020
-// close: orig stores the 1.25f argument before computing phase; ours after
-// (separate statements, assignment inside the call, += tried).
+// FUNCTION: LEGOBATMAN 0x005a3020
 void ConstantRumble(GameObject_s *object, float strength, float phase) {
-  phase += GameTimer.time_elapsed;
-  phase = NuFmod(phase, 1.25f);
+  phase = NuFmod(phase + GameTimer.time_elapsed, 1.25f);
   f32 weight;
   if (phase < 1.0f) {
     f32 s = NuSinUnk005a2970(0x4000 - (i32)(phase * -32768.0f));

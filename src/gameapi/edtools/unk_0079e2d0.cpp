@@ -844,6 +844,11 @@ struct MemoryBuffer { // size 0x10
   u32 used;           // 0x8
   u32 remaining;      // 0xc
 
+  MemoryBuffer() {
+    position = NULL;
+    end = NULL;
+  }
+
   void *Allocate(u32 size) {
     void *allocation = NULL;
     if (size < end->addr - position->addr) {
@@ -861,7 +866,7 @@ struct MemoryBuffer { // size 0x10
     position = start;
     end = limit;
     used = 0;
-    remaining = limit->addr - start->addr;
+    remaining = end->addr - position->addr;
   }
 };
 
@@ -920,7 +925,9 @@ public:
 // keep registers across the call only when they see the body is empty. Not
 // static, or the arguments are dropped.
 void Unk007958f0(char *a, ...) {}
-void Unk007958e0(...);
+// Stand-in for 0x007958e0 (lives in batman/job_occlusion.cpp), same reason.
+static void Unk007958e0(...) {}
+void Unk_HookUser_007958e0(void *p) { Unk007958e0(p); }
 
 template <class T, i32 N> class EdStack {
 public:
@@ -1412,7 +1419,7 @@ void SplineObject::GenLinearPoints() {
   }
 }
 
-// STUB: LEGOBATMAN 0x0079f100
+// FUNCTION: LEGOBATMAN 0x0079f100
 void SplineObject::GenBezierPoints() {
   i32 closing = 0;
   points.Clear();
@@ -1427,10 +1434,15 @@ void SplineObject::GenBezierPoints() {
                                   end->position, end->in_tangent);
     for (; distance < length; distance += step) {
       VuVec point;
+      f64 temp;
+      f32 temp2;
+
       BezierLinePos(point, start->position, start->out_tangent, end->position,
                     end->in_tangent, distance);
       DropPoint(point);
-      point.y += height;
+      temp2 = height;
+      temp = temp2;
+      point.y += temp;
       points.AddPoint(point);
     }
     distance -= length;
@@ -1978,7 +1990,7 @@ void EdFileInputStream::Open(i32 handle) {
   }
 }
 
-// STUB: LEGOBATMAN 0x007a0290
+// FUNCTION: LEGOBATMAN 0x007a0290
 char const *EdFileInputStream::BeginBlock(char const *name) {
   i32 position = NuFilePos(file);
   char *block_name;
@@ -3203,17 +3215,16 @@ i32 LevelEditor::Load(char *filename, VARIPTR *buffer, VARIPTR *buffer_end_in,
   return -1;
 }
 
-// STUB: LEGOBATMAN 0x007a33b0
+// FUNCTION: LEGOBATMAN 0x007a33b0
 i32 LevelEditor::LoadState(VARIPTR *buffer, VARIPTR *buffer_end_in,
                            VARIPTR *scratch_begin, VARIPTR *scratch_end,
                            VARIPTR *file_begin, VARIPTR *file_end) {
-  i32 result = 0;
+  i32 result;
   loading = 1;
   MemoryBuffer source;
-  source.position = NULL;
-  source.end = NULL;
   MemoryBuffer scratch;
   scratch.Set(scratch_begin, scratch_end);
+  result = 0;
   if (multi_load_active == 0) {
     theClassEditor.Unk796910(&source, &scratch);
   }

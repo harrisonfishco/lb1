@@ -292,12 +292,9 @@ int NuSpecialFind(nugscn_s *scene, Special006708d0 *out, char *name, i32 flags);
 int NuSpecialExistsFn(Special006708d0 *sp);
 nuvec_s *NuSpecialGetDrawPos(Special006708d0 *sp);
 
-// STUB: LEGOBATMAN 0x006708d0
+// FUNCTION: LEGOBATMAN 0x006708d0
 void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world) {
-  Special006708d0 special;
-  special.a = 0;
-  special.b = 0;
-  special.c = 0;
+  Special006708d0 special = {0};
   if (minicut == NULL)
     return;
   minicut->state = 0;

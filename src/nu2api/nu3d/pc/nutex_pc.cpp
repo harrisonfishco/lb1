@@ -1492,9 +1492,10 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
                                         u32 stride);
 
-// STUB: LEGOBATMAN 0x006e6da0
+// FUNCTION: LEGOBATMAN 0x006e6da0
 void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom,
                                WaterEffect *effect) {
+  u32 seed;
   WaterVertex *vertices;
   f32 *indices;
   f32 *index;
@@ -1516,7 +1517,8 @@ void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom,
     f32 z = vertex[i].position.z;
     u32 cell_x = (u32)x;
     u32 cell_z = (u32)z;
-    u32 seed = (((cell_z << 2) ^ cell_x) << 3) ^ (cell_z * cell_x);
+
+    seed = (((cell_z << 2) ^ cell_x) << 3) ^ (cell_z * cell_x);
     index[i] = (f32)(((i32)(NuRandFloatSeeded(&seed) * 1.5 + z) +
                       (i32)(NuRandFloatSeeded(&seed) * 1.5 + x)) &
                      0x1f);

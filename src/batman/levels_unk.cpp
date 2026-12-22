@@ -1276,7 +1276,13 @@ GIZAIMESSAGE_s *g_unk009ca264;
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 // GLOBAL: LEGOBATMAN 0x009ce9f0
-AILOCATOR_s *g_unk009ce9f0[4];
+static AILOCATOR_s *g_unk009ce9f0;
+// GLOBAL: LEGOBATMAN 0x009ce9f4
+static AILOCATOR_s *g_unk009ce9f4;
+// GLOBAL: LEGOBATMAN 0x009ce9f8
+static AILOCATOR_s *g_unk009ce9f8;
+// GLOBAL: LEGOBATMAN 0x009ce9fc
+static AILOCATOR_s *g_unk009ce9fc;
 // GLOBAL: LEGOBATMAN 0x009ce960
 extern nuhspecial_s g_unk009ce960;
 // GLOBAL: LEGOBATMAN 0x009ce994
@@ -1742,14 +1748,12 @@ void Fairground_C_Reset(WORLDINFO_s *wi) {
   g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "BossFightPhase", 0);
 }
 
-// STUB: LEGOBATMAN 0x005026f0
-// original defers one add esp,0x40 across the first six calls; ordering of the
-// stores differs
+// FUNCTION: LEGOBATMAN 0x005026f0
 void FortBloxHero_B_Init(WORLDINFO_s *wi) {
-  g_unk009ce9f0[0] = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_1");
-  g_unk009ce9f0[1] = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_2");
-  g_unk009ce9f0[2] = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_3");
-  g_unk009ce9f0[3] = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_4");
+  g_unk009ce9f0 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_1");
+  g_unk009ce9f4 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_2");
+  g_unk009ce9f8 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_3");
+  g_unk009ce9fc = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_4");
   NuSpecialFind(wi->scn140, &g_unk009ce960, "Coils_Lane1", 0);
   NuSpecialFind(wi->scn140, &g_unk009ce994, "Coils_Lane2", 0);
   NuSpecialFind(wi->scn140, &g_unk009ce7a4, "Coils_Lane3", 0);
@@ -1757,13 +1761,12 @@ void FortBloxHero_B_Init(WORLDINFO_s *wi) {
   g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "InLaserRoom", 0);
 }
 
-// STUB: LEGOBATMAN 0x00502b60
-// same stack-cleanup grouping difference as FortBloxHero_B_Init
+// FUNCTION: LEGOBATMAN 0x00502b60
 void FortBloxHero_B_Reset(WORLDINFO_s *wi) {
-  g_unk009ce9f0[0] = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_1");
-  g_unk009ce9f0[1] = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_2");
-  g_unk009ce9f0[2] = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_3");
-  g_unk009ce9f0[3] = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_4");
+  g_unk009ce9f0 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_1");
+  g_unk009ce9f4 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_2");
+  g_unk009ce9f8 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_3");
+  g_unk009ce9fc = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_4");
   NuSpecialFind(wi->scn140, &g_unk009ce960, "Coils_Lane1", 0);
   NuSpecialFind(wi->scn140, &g_unk009ce994, "Coils_Lane2", 0);
   NuSpecialFind(wi->scn140, &g_unk009ce7a4, "Coils_Lane3", 0);

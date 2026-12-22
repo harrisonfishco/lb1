@@ -642,8 +642,22 @@ extern i32 g_unk00960544;
 extern i32 g_unk00960548;
 
 // from saga-pc legoapi/doors.cpp
-// STUB: LEGOBATMAN 0x00615d40
+// FUNCTION: LEGOBATMAN 0x00615d40
 void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
+  DOOR_s *door;
+  NUVEC previous;
+  NUVEC current;
+  NUVEC previous_offset;
+  NUVEC current_offset;
+  NUVEC intersection;
+  NUVEC block_normal;
+  f32 centre_height;
+  f32 previous_distance;
+  f32 current_distance;
+  f32 ratio;
+  i32 index;
+  i32 direction;
+  i32 two_players;
   i32 allow = 1;
   if (object->b257 != 0 ||
       (g_unk00960488 != -1 && object->context == g_unk00960488) ||
@@ -652,39 +666,33 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
       (g_unk00960548 != -1 && object->context == g_unk00960548)) {
     return;
   }
-  DOOR_s *door = WORLD->doors;
+  door = WORLD->doors;
   if (door == NULL || (object->flags1f8 & 0x40000) != 0) {
     return;
   }
   if ((object->flags1418 & 0x800) != 0) {
     allow = 0;
   }
-  i32 two_players = Players[0] != NULL && (Players[0]->flags1fc & 0x80) != 0 &&
-                    Players[1] != NULL && (Players[1]->flags1fc & 0x80) != 0;
-  f32 centre_height =
-      (object->bottom + object->top) * object->origin_scale * 0.5;
-  NUVEC previous;
+  two_players = Players[0] != NULL && (Players[0]->flags1fc & 0x80) != 0 &&
+                Players[1] != NULL && (Players[1]->flags1fc & 0x80) != 0;
+  centre_height = (object->bottom + object->top) * object->origin_scale * 0.5;
   previous.x = object->start_pos.x;
   previous.y = object->start_pos.y + centre_height;
   previous.z = object->start_pos.z;
-  NUVEC current;
   current.x = object->pos.x;
   current.y = object->pos.y + centre_height;
   current.z = object->pos.z;
-  i32 direction;
-  for (i32 index = 0; index < WORLD->door_count; ++index, ++door) {
+  for (index = 0; index < WORLD->door_count; ++index, ++door) {
     if ((door->flags & 4) != 0 || door->active != 0) {
       continue;
     }
     if (Mission_Active(NULL) != NULL && door->level != world->level_idx) {
       continue;
     }
-    NUVEC previous_offset;
-    NUVEC current_offset;
     NuVecSub(&previous_offset, &previous, &door->pos);
     NuVecSub(&current_offset, &current, &door->pos);
-    f32 previous_distance = NuVecDot(&door->normal, &previous_offset);
-    f32 current_distance = NuVecDot(&door->normal, &current_offset);
+    previous_distance = NuVecDot(&door->normal, &previous_offset);
+    current_distance = NuVecDot(&door->normal, &current_offset);
     if (previous_distance < 0.0f && current_distance >= 0.0f) {
       direction = 1;
     } else if ((door->flags & 1) == 0 && previous_distance >= 0.0f &&
@@ -695,8 +703,7 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
     }
     previous_distance = NuFabs(previous_distance);
     current_distance = NuFabs(current_distance);
-    f32 ratio = previous_distance / (current_distance + previous_distance);
-    NUVEC intersection;
+    ratio = previous_distance / (current_distance + previous_distance);
     intersection.x = previous.x + (current.x - previous.x) * ratio;
     intersection.y = previous.y + (current.y - previous.y) * ratio;
     intersection.z = previous.z + (current.z - previous.z) * ratio;
@@ -718,7 +725,7 @@ void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
       return;
     }
     object->pos = object->start_pos;
-    NUVEC block_normal = door->normal;
+    block_normal = door->normal;
     if (direction == 2) {
       NuVecRotateY(&block_normal, &block_normal, 0x8000);
     }

@@ -1606,10 +1606,10 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            u32 layers, numtx_s *rotation, nuvec_s *translation,
                            f32 alpha, f32 scale, i32 extra, numtx_s *out) {
   DcoObject *object = (DcoObject *)gobj;
-  DcoModel *model;
-  f32 plane;
   i32 axis;
   i32 use_alpha;
+  f32 plane;
+  DcoModel *model;
   numtx_s local;
   numtx_s reflected;
   nuvec_s adjustment = v000;
@@ -1618,11 +1618,11 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
   if (mp == NULL) {
     mp = &local;
   }
-  i32 normalize = dco_normalize;
-  u32 rotate_z = dco_prerotatez;
   i32 position_only = dco_locatorposonly;
   dco_locatorposonly = 0;
+  i32 normalize = dco_normalize;
   dco_normalize = 0;
+  u32 rotate_z = dco_prerotatez;
   dco_prerotatez = 0;
   if (object != NULL) {
     axis = object->reflection_enabled;
@@ -1632,13 +1632,14 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
     if (dco_id == -1 || dco_gcdata == NULL || (model = dco_cmodel) == NULL) {
       return;
     }
-    axis = dco_reflectaxis;
     plane = dco_reflectcoord;
+    axis = dco_reflectaxis;
   }
   dco_id = -1;
   dco_reflectcoord = 2000000.0f;
   dco_gcdata = NULL;
   dco_cmodel = NULL;
+  dco_reflectaxis = 0;
   if (world == NULL) {
     world = WorldInfo_CurrentlyActive();
   }

@@ -117,42 +117,39 @@ f32 AiDistSqXZ(f32 *a, f32 *b) {
   return d.x * d.x + d.y * d.y + d.z * d.z;
 }
 
-struct ChainOwner100 {
-  void Unlink(char *arg, i32 unused);
+struct ChainNode {
+  ChainNode *next;
 };
-struct ChainPool100 {
-  i32 count;
-  char pad4[0x10];
-  i32 count2;
-  char pad18[0x248];
-  void **head;
+struct ChainOwner {
+  i32 count;              // 0x00
+  i32 peak;               // 0x04
+  i32 flag8;              // 0x08
+  i32 bucket_count[0x8b]; // 0x0c
+  u8 pad_0x238[0x20];
+  ChainNode *bucket[0x8b]; // 0x258
+  void Unlink(char *arg, i32 unused);
+
+  // Release with a constant size, as inlined into the pool deletes.
+  __forceinline void Free(void *p, i32 size) {
+    if (p != NULL) {
+      Unlink((char *)p, size);
+      i32 index = (size - 1) / 32;
+      ((ChainNode *)p)->next = bucket[index];
+      bucket[index] = (ChainNode *)p;
+      count++;
+      bucket_count[index]++;
+    }
+  }
 };
 struct GMemPool;
 extern GMemPool *g_memPool;
 
-// STUB: LEGOBATMAN 0x006a1740
-void Unk_006a1740(void **p) {
-  ChainPool100 *pool = (ChainPool100 *)g_memPool;
-  if (p) {
-    ((ChainOwner100 *)g_memPool)->Unlink((char *)p, 0x60);
-    *p = pool->head;
-    pool->head = p;
-    pool->count++;
-    pool->count2++;
-  }
-}
+// Pool delete of a 0x60-byte block.
+// FUNCTION: LEGOBATMAN 0x006a1740
+void Unk_006a1740(void *p) { ((ChainOwner *)g_memPool)->Free(p, 0x60); }
 
-// STUB: LEGOBATMAN 0x006a17a0
-void Unk_006a17a0(void **p) {
-  ChainPool100 *pool = (ChainPool100 *)g_memPool;
-  if (p) {
-    ((ChainOwner100 *)g_memPool)->Unlink((char *)p, 0x60);
-    *p = pool->head;
-    pool->head = p;
-    pool->count++;
-    pool->count2++;
-  }
-}
+// FUNCTION: LEGOBATMAN 0x006a17a0
+void Unk_006a17a0(void *p) { ((ChainOwner *)g_memPool)->Free(p, 0x60); }
 
 // 0x006a10a0 is a lone `ret` (debug report compiled out). Static and empty:
 // calls vanish until one passes a pointer, then stay.

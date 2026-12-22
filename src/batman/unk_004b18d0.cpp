@@ -979,7 +979,7 @@ struct WorldView {
 };
 #define WORLD_V ((WorldView *)WORLD)
 
-// STUB: LEGOBATMAN 0x004b40f0
+// FUNCTION: LEGOBATMAN 0x004b40f0
 void FUN_004b40f0(MENU *menu) {
   i32 both = Players_BothActive();
   if (g_unk009cae30 != 0) {
@@ -1001,20 +1001,19 @@ void FUN_004b40f0(MENU *menu) {
   if (both) {
     GameDrawMenuEntry(menu, TTab[g_unk009cd8d0]);
   }
-  i32 sel;
+  char *last_entry;
   if ((*(u32 *)(WORLD_V->p12c + 0x64) & 0x1000000) == 0) {
     if (GAMEDEMO != 0) {
-      sel = g_unk009cd928;
+      last_entry = TTab[g_unk009cd928];
     } else {
       i32 idx;
       FUN_0040200e(WORLD_V->p130, &idx, 0);
-      GameDrawMenuEntry(menu, TTab[idx]);
-      return;
+      last_entry = TTab[idx];
     }
   } else {
-    sel = g_unk009cd894;
+    last_entry = TTab[g_unk009cd894];
   }
-  GameDrawMenuEntry(menu, TTab[sel]);
+  GameDrawMenuEntry(menu, last_entry);
 }
 
 struct LEVELDATA_s;

@@ -468,26 +468,30 @@ bool FUN_00703350(Unk703350View *a, f32 *v, f32 *out) {
 extern const double g_unk00851018;
 extern const double g_unk00897da0;
 
-// STUB: LEGOBATMAN 0x00703430
+// FUNCTION: LEGOBATMAN 0x00703430
 void FUN_00703430(Unk703350View *a, f32 *v, f32 *out) {
+  const f32 lo = 0.5f;
+  const f64 half = 0.5;
+  const f64 hi = (f64)0.51f;
   NuVecMtxTransform((nuvec_s *)out, (nuvec_s *)v, (numtx_s *)a->mtx);
-  double lo = g_unk008510a4;
-  if (lo > out[0]) {
+  if (out[0] < lo) {
     out[0] = lo;
   } else {
-    double w = (f32)a->f88 * a->f80;
-    if (out[0] >= w - 0.5)
-      out[0] = w - (f64)0.51f;
+    f64 t = (f32)a->f88 * a->f80;
+    if (out[0] >= t - half) {
+      out[0] = (f32)(t - hi);
+    }
   }
-  out[0] = out[0] - 0.5;
-  if (lo > out[2]) {
+  out[0] = (f32)(out[0] - half);
+  if (out[2] < lo) {
     out[2] = lo;
   } else {
-    double w = (f32)a->f8c * a->f84;
-    if (out[2] >= w - 0.5)
-      out[2] = w - (f64)0.51f;
+    f64 t = (f32)a->f8c * a->f84;
+    if (out[2] >= t - half) {
+      out[2] = (f32)(t - hi);
+    }
   }
-  out[2] = out[2] - 0.5;
+  out[2] = (f32)(out[2] - half);
 }
 
 struct Unk703550View {

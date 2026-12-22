@@ -357,7 +357,7 @@ static __forceinline void ProcessAIScript(MGO_Sys_s *system,
 
 #define MGO_SYS ((MGO_Sys_s *)g_unk00960894->aiSys2bf8)
 
-// STUB: LEGOBATMAN 0x0043acd0
+// FUNCTION: LEGOBATMAN 0x0043acd0
 void FUN_0043acd0(void) {
   i32 i;
   i32 j;
@@ -452,6 +452,7 @@ void FUN_0043acd0(void) {
                 if (group != 0) {
                   void *locator = object->locator;
                   void *respawn_locator = object->respawn_locator;
+                  MGO_Group_s *temp49;
                   for (j = 0; j < object->group->member_count; ++j) {
                     if (object->group->members[j] != 0) {
                       MGO_Obj_s *target = object->group->members[j]->owner;
@@ -465,7 +466,8 @@ void FUN_0043acd0(void) {
                     }
                   }
                   object->group->flags &= ~8;
-                  object->group->flags &= ~4;
+                  temp49 = object->group;
+                  temp49->flags &= ~4;
                 } else {
                   object->spawn_delay = 0.0f;
                   ResetAICreature((GameObject_s *)object, (AISYS_s *)MGO_SYS);
@@ -510,7 +512,8 @@ void FUN_0043acd0(void) {
               object->f1534 = 2.5f;
               AddGameDebris(g_unk00960894->p138, g_unk00966620, &object->v80);
               if (object->b1fc & 0x80) {
-                i32 sfx = (f32)qrand() * (1.0 / 65535.0) < 0.5 ? 0x34 : 0x35;
+                i32 sfx =
+                    (f32)qrand() * (f64)(1.0f / 65535.0f) < 0.5 ? 0x34 : 0x35;
                 GameAudio_PlaySfx(sfx, &object->v80, 0, 0);
                 NewBuzzFrames(object->p112c->pad0, 1, 0);
               }

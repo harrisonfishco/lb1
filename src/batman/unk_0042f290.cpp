@@ -453,7 +453,7 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
   SetWeaponOut((GameObject_s *)obj);
 }
 
-// STUB: LEGOBATMAN 0x0042fe30
+// FUNCTION: LEGOBATMAN 0x0042fe30
 char *FUN_0042fe30(Unk42fe30 *o) {
   if (o->enabled != 0) {
     Unk42fe30Cfg *c = o->ref->cfg;
@@ -463,12 +463,13 @@ char *FUN_0042fe30(Unk42fe30 *o) {
       if (a == -1 || o->tab->v[a] == 0) {
         a = c->idxC;
         if (a == -1 || o->tab->v[a] == 0) {
-          return o->base;
+          goto fail;
         }
       }
     }
     return (char *)o + 0xbc8 + a * 64;
   }
+fail:
   return o->base;
 }
 

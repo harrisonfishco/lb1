@@ -1457,9 +1457,7 @@ struct Progress00435140 {
   char pad2804[0x2c28 - 0x2804];
   char flow[1];
 };
-struct Splines00435140 {
-  void *s[24];
-};
+struct nugspline_s;
 struct ObjectSys00435140 {
   char pad0[0x210];
   u32 flags;
@@ -1480,7 +1478,7 @@ struct World00435140 {
   char pad29d4[0x2af0 - 0x29d4];
   cutsys_s *cutSys;
   char pad2af4[0x2b08 - 0x2af4];
-  Splines00435140 *splines;
+  nugspline_s **splines;
   GIZMOSYS_s *gizmoSys;
   GIZFLOW *gizFlow;
   char pad2b14[0x2bec - 0x2b14];
@@ -1678,7 +1676,7 @@ void Credits_FillFlags(char *p);
 void FUN_00652d00(char *base, u16 *mask, i32 count);
 void SetUnk00637680(i32 mode, f32 a, i32 b);
 
-// STUB: LEGOBATMAN 0x00435140
+// FUNCTION: LEGOBATMAN 0x00435140
 void CheckResetBits() {
   i32 i;
   g_unk009c5a14 = 0.0f;
@@ -1875,10 +1873,12 @@ void CheckResetBits() {
   g_unk009c59f6 = ((u8 *)g_unk009c59cc)[10];
   if (WORLD00435140->progress != 0 &&
       (WORLD00435140->progress->flags & 2) == 0 &&
-      WORLD00435140->splines->s[1] != 0 && g_unk00acb070 == 0 &&
+      WORLD00435140->splines[1] != 0 && g_unk00acb070 == 0 &&
       g_unk00acafd0 == 0 && g_unk009c5a60 == 0) {
-    FUN_006170b0((i32)WORLD00435140->splines->s[1], 0.0f, 2.0f, 0.0f, 1.0f, 0,
-                 1);
+    // The spline is passed as a pointer: an (i32) cast lets VC8 keep the
+    // tested value instead of loading it again.
+    ((void (*)(nugspline_s *, f32, f32, f32, f32, i32, i32))FUN_006170b0)(
+        WORLD00435140->splines[1], 0.0f, 2.0f, 0.0f, 1.0f, 0, 1);
   }
   g_unk00acb070 = 0;
   g_unk009c5a60 = 0;
@@ -2219,17 +2219,22 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
                              i32 type_index, i32 model_variant,
                              GameObject_s *object, i32 ignored);
 
-// STUB: LEGOBATMAN 0x00436170
+// FUNCTION: LEGOBATMAN 0x00436170
 void FUN_00436170(PART_s *part, i32 threeDimensional) {
   i32 i;
   i32 slot;
   i32 count;
-  Torpedo00436170 *torpedo;
   nuvec_s minimum;
   nuvec_s maximum;
   nuvec_s direction;
   Pickup00436170 pickup;
   Object00436170 *object;
+  Object00436170 *api;
+  Torpedo00436170 *torpedo;
+  i8 context;
+  i32 effect;
+  f32 speed;
+  u16 angle;
 
   minimum.x = part->position.x - part->radius;
   maximum.x = part->radius + part->position.x;
@@ -2238,13 +2243,15 @@ void FUN_00436170(PART_s *part, i32 threeDimensional) {
   minimum.z = part->position.z - part->radius;
   maximum.z = part->radius + part->position.z;
   object = (Object00436170 *)Obj;
+  api = (Object00436170 *)Obj;
   slot = (i32)(((u8 *)part - (u8 *)Part) / sizeof(PART_s));
-  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-    if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
-        object->dead != 0) {
+  for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object, ++api) {
+    if ((api->flags1fc & 1) == 0 || (api->flags1fc & 0x1000) == 0 ||
+        api->dead != 0) {
       continue;
     }
-    if ((CInfo[object->context].flags & 0x8000) != 0 ||
+    context = object->context;
+    if ((CInfo[context].flags & 0x8000) != 0 ||
         (object->flags130c & 0x20) != 0) {
       continue;
     }
@@ -2253,34 +2260,30 @@ void FUN_00436170(PART_s *part, i32 threeDimensional) {
         if (part->scaleTime < 0.5f) {
           continue;
         }
-      } else if (object->playerIndex != -1 && part->scaleTime < 0.25f) {
+      } else if (api->playerIndex != -1 && part->scaleTime < 0.25f) {
         continue;
       }
     } else if ((part->flags & 0x8000) == 0 &&
                (Object00436170 *)part->owner == object) {
       continue;
     }
-    if (object->context == 0x3b || object->context == 0x39 ||
-        object->context == 0x3c) {
+    if (context == 0x3b || context == 0x39 || context == 0x3c) {
       continue;
     }
-    if ((part->flags & 0x4000) != 0 && part->hostility == object->objectId) {
+    if ((part->flags & 0x4000) != 0 && part->hostility == api->objectId) {
       continue;
     }
-    if ((part->flags & 4) != 0 && (object->flags1fc & 0x80) == 0) {
+    if ((part->flags & 4) != 0 && (api->flags1fc & 0x80) == 0) {
       continue;
     }
-    if (minimum.x > object->collisionMax.x ||
-        maximum.x < object->collisionMin.x ||
-        minimum.z > object->collisionMax.z ||
-        maximum.z < object->collisionMin.z) {
+    if (minimum.x > api->collisionMax.x || maximum.x < api->collisionMin.x ||
+        minimum.z > api->collisionMax.z || maximum.z < api->collisionMin.z) {
       continue;
     }
     if (threeDimensional != 0) {
-      if ((object->data->modelFlags & 0x2000) == 0 ||
-          (part->flags & 0x40) == 0) {
-        if (minimum.y > object->collisionMax.y ||
-            maximum.y < object->collisionMin.y) {
+      if ((api->data->modelFlags & 0x2000) == 0 || (part->flags & 0x40) == 0) {
+        if (minimum.y > api->collisionMax.y ||
+            maximum.y < api->collisionMin.y) {
           continue;
         }
       }
@@ -2294,12 +2297,12 @@ void FUN_00436170(PART_s *part, i32 threeDimensional) {
       continue;
     }
     if ((part->flags & 0x40) == 0) {
-      if ((object->data->game->flags & 0x8000) != 0) {
+      if ((api->data->game->flags & 0x8000) != 0) {
         continue;
       }
       if (!SphereSphereOverlapScaleY(&part->position, part->radius,
-                                     part->radius, &object->origin,
-                                     object->collisionRadius, object->height)) {
+                                     part->radius, &api->origin,
+                                     api->collisionRadius, api->height)) {
         continue;
       }
       if (!((part->state & 2) != 0 && (part->flags & 0x1000008) == 0x1000008)) {
@@ -2307,9 +2310,9 @@ void FUN_00436170(PART_s *part, i32 threeDimensional) {
       }
       if ((part->flags & 8) != 0 &&
           !((part->flags & 0x1000000) != 0 && (part->state & 2) != 0) &&
-          ((object->flags1fc & 0x80) != 0 || (part->flags & 0x800000) == 0)) {
+          ((api->flags1fc & 0x80) != 0 || (part->flags & 0x800000) == 0)) {
         if (Jump_CheckFlags((FlagView *)object)) {
-          i32 effect =
+          effect =
               object->blade != -1 ? (&g_unk00941774)[object->blade * 8] : -1;
           FUN_00435ea0(part, (Deflector00435ea0 *)object, ForceThrowSpeed,
                        ForceThrowGravity, 0, effect);
@@ -2331,40 +2334,39 @@ void FUN_00436170(PART_s *part, i32 threeDimensional) {
           }
         }
       }
-      if (object->dead != 0 || (object->flags1fc & 2) != 0) {
+      if (api->dead != 0 || (api->flags1fc & 2) != 0) {
         continue;
       }
       if ((part->state & 1) == 0) {
-        f32 speed = object->data->game->runSpeed;
-        if (object->scaledRadius > 1.0f) {
-          speed /= object->scaledRadius;
+        speed = api->data->game->runSpeed;
+        if (api->scaledRadius > 1.0f) {
+          speed /= api->scaledRadius;
         }
         NuVecNorm(&direction, &part->velocity);
-        object->velocity.x += direction.x * speed;
-        object->velocity.z += direction.z * speed;
+        api->velocity.x += direction.x * speed;
+        api->velocity.z += direction.z * speed;
       }
       if ((part->flags & 0x2000000) != 0 &&
           ((part->flags & 0x4000000) == 0 || (part->state & 2) != 0)) {
-        u16 angle = NuAtan2D(object->position.x - part->position.x,
-                             object->position.z - part->position.z);
-        object->moveX = NuSinApprox(angle) * object->data->game->runSpeed;
-        object->moveZ = NuCosApprox(angle) * object->data->game->runSpeed;
+        angle = NuAtan2D(api->position.x - part->position.x,
+                         api->position.z - part->position.z);
+        api->moveX = NuSinApprox(angle) * api->data->game->runSpeed;
+        api->moveZ = NuCosApprox(angle) * api->data->game->runSpeed;
       }
     } else {
       if ((part->state & 2) == 0) {
-        if (!(part->type == 0xaa && part->scaleTime >= 0.5f &&
-              (VehicleArea != 0 ||
-               (object->hitpoints > 0 &&
-                object->hitpoints < object->maxHitpoints)))) {
+        if (part->type != 0xaa || !(part->scaleTime >= 0.5f) ||
+            (VehicleArea == 0 && (object->hitpoints <= 0 ||
+                                  object->hitpoints >= object->maxHitpoints))) {
           if (part->type == 0xaa) {
             continue;
           }
-          if (!(part->scaleTime >= (slot % 11) * (f64)0.05f + 0.75)) {
+          if (!(part->scaleTime >= (f64)(slot % 11) * (f64)0.05f + 0.75)) {
             continue;
           }
         }
       }
-      if ((object->flags1f8 & 0x40000) != 0) {
+      if ((api->flags1f8 & 0x40000) != 0) {
         KillPart(part, 2);
         continue;
       }
@@ -2377,14 +2379,14 @@ void FUN_00436170(PART_s *part, i32 threeDimensional) {
             object, &part->position, part->rotationY, 1);
         KillPart(part, 2);
       } else if (part->playerMask == 3) {
-        if ((object->data->modelFlags & 0x2000) == 0) {
+        if ((api->data->modelFlags & 0x2000) == 0) {
           continue;
         }
         if (object->torpedo == 0) {
           continue;
         }
+        count = object->torpedo->count;
         torpedo = object->torpedo;
-        count = torpedo->count;
         if (count < Unk_004fc450((Unk004fc450Obj *)object)) {
           torpedo->positions[count] = part->position;
           object->torpedo->data[object->torpedo->count] = part->pickupData;

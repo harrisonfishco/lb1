@@ -410,33 +410,27 @@ Unk00589550Obj *Unk00589550Make() { return new Unk00589550Obj; }
 
 // SYNTHETIC: LEGOBATMAN 0x00589550 Unk00589550Obj::`scalar deleting destructor'
 
-struct ChainNode {
-  ChainNode *next;
-};
 struct ChainOwner {
-  i32 count;
-  char pad4[0xc];
-  i32 count2;
-  char pad14[0x248];
-  ChainNode *head;
   void Unlink(char *arg, i32 unused);
-  void Link(ChainNode *node) {
-    node->next = head;
-    head = node;
-  }
-  void Push(ChainNode *node) {
-    if (node) {
-      Unlink((char *)node, 0x40);
-      Link(node);
-      count++;
-      count2++;
-    }
-  }
 };
 extern ChainOwner *g_chain_owner;
 
-// STUB: LEGOBATMAN 0x00589590
-void ChainPush(ChainNode *node) { g_chain_owner->Push(node); }
+struct ChainPool : ChainOwnerB {
+  // Release() with a constant size, as inlined into the class deletes.
+  __forceinline void Free(void *p, i32 size) {
+    if (p != NULL) {
+      Unlink((char *)p, size);
+      i32 index = (size - 1) / 32;
+      ((ChainNodeB *)p)->next = bucket[index];
+      bucket[index] = (ChainNodeB *)p;
+      count++;
+      bucket_count[index]++;
+    }
+  }
+};
+
+// FUNCTION: LEGOBATMAN 0x00589590
+void ChainPush(void *p) { ((ChainPool *)g_unk02a125cc)->Free(p, 0x40); }
 
 #include <string.h>
 extern void *g_unk_vtbl_008680e4[];
@@ -1660,10 +1654,10 @@ void *FUN_0058bd60(const char *path, u32 *buffer, void *buffer_end) {
         *(f32 *)&set->fog[i].unknown_40[4] = 1.0f;
       }
     }
+  case 6:
     for (i = 0; i < 32; ++i) {
       set->fog[i].unknown_19[0] = set->fog[i].depth_of_field_fstop <= 220;
     }
-  case 6:
   default:
     for (i = 0; i < 128; ++i) {
       set->lights[i].uid = rtl_uid_unk++;

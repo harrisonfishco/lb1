@@ -582,21 +582,16 @@ void NuPrimFlushCount(void);
 void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
                                      f32 brightness, f32 alpha,
                                      f32 deadzone_value) {
-  f32 xmw, xpw, ymh, ypn;
   u32 colour = ScaleAlpha(alpha * opacity, 0x40c88080);
   FUN_006f5b20(13, 5, material);
   NuPrim2DAddCLR(colour);
-  ymh = y - height;
-  xmw = x - width;
-  NuPrim2DAddXYZ(xmw, ymh, z);
+  NuPrim2DAddXYZ(x - width, y - height, z);
   NuPrim2DAddCLR(colour);
-  ypn = y + height;
-  NuPrim2DAddXYZ(xmw, ypn, z);
+  NuPrim2DAddXYZ(x - width, y + height, z);
   NuPrim2DAddCLR(colour);
-  xpw = x + width;
-  NuPrim2DAddXYZ(xpw, ymh, z);
+  NuPrim2DAddXYZ(x + width, y - height, z);
   NuPrim2DAddCLR(colour);
-  NuPrim2DAddXYZ(xpw, ypn, z);
+  NuPrim2DAddXYZ(x + width, y + height, z);
   NuPrimFlushCount();
   f32 step = (f32)(width / 20.0);
   f32 half_height = (f32)(height * 0.5);

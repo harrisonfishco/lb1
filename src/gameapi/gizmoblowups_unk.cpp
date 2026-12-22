@@ -568,12 +568,13 @@ char *NuSpecialGetName(nuhspecial_s *sp);
 f32 NuAnimEndFrameOld(void *anim);
 void GameAntiNodeData_Init(void *data, nuhspecial_s *special);
 
-// STUB: LEGOBATMAN 0x005d9210
-// stores right; the original reloads `special` each loop pass, keeps -1 in
-// ebx for every store and shares the `return NULL` epilogue.
+// FUNCTION: LEGOBATMAN 0x005d9210
 GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special,
                                       i32 flags, i32 *result) {
-  for (i32 i = 0; i < world->gizmo_blowup_type_count; i++) {
+  i32 i;
+  GIZMOBLOWUPTYPE_s *type;
+  NUINSTANIM_UNK *anim;
+  for (i = 0; i < world->gizmo_blowup_type_count; ++i) {
     if (NuSpecialCompare(&world->gizmo_blowup_types[i].animated_special,
                          special) != 0 &&
         ((world->gizmo_blowup_types[i].animation_flags & 0x2000) ||
@@ -585,13 +586,17 @@ GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special,
   if (world->gizmo_blowup_type_count >=
       world->current_level->max_gizmoblowuptypes)
     return NULL;
-  GIZMOBLOWUPTYPE_s *type =
-      &world->gizmo_blowup_types[world->gizmo_blowup_type_count];
+  type = &world->gizmo_blowup_types[world->gizmo_blowup_type_count];
   if (special != NULL && NuSpecialExistsFn(special)) {
     type->animated_special = *special;
     NuStrCpy(type->name, NuSpecialGetName(&type->animated_special));
   }
-  memset(type->particle_types, 0xff, 7 * sizeof(i16));
+  for (i = 0; i < 2; ++i)
+    type->particle_types[i] = -1;
+  for (i = 4; i < 7; ++i)
+    type->particle_types[i] = -1;
+  for (i = 2; i < 4; ++i)
+    type->particle_types[i] = -1;
   type->effect_flags = 100;
   type->bff = 1;
   type->animation_flags = 0xc000;
@@ -599,7 +604,7 @@ GIZMOBLOWUPTYPE_s *GizmoBlowupTypeAdd(WORLDINFO_s *world, nuhspecial_s *special,
   if (flags != 0)
     type->animation_flags = 0xe000;
   type->animation_start_frame = 1.0f;
-  NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&type->animated_special);
+  anim = NuSpecialGetInstAnim(&type->animated_special);
   if (anim != NULL)
     type->animation_end_frame = NuAnimEndFrameOld((
         *(void ***)((u8 *)type->animated_special.scene + 0x54))[anim->anim_ix]);
@@ -1740,7 +1745,6 @@ extern i32 g_unk00ac7390;
 // GLOBAL: LEGOBATMAN 0x009618e0
 extern i16 g_unk009618e0;
 
-// from saga-pc legoapi/gizmoblowups.cpp (GizmoBlowUpOpponent)
 // STUB: LEGOBATMAN 0x005dd240
 BlowupTarget_s *GizmoBlowUpOpponent(GameObject_s *game_object, f32 range,
                                     f32 extra_radius, f32 minimum_radius,

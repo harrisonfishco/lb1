@@ -21,17 +21,18 @@ void Unk_InlineUser_00485150(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 // GizBombGen_RegisterGizmo 0x485e90); callbacks named by their
 // RegisterGizmo slot.
 
+#include "../gameapi/gameobject_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 
 typedef struct GIZBOMBGEN_s {
-  char name[0x10];  // 0x00
-  nuvec_s position; // 0x10
-  u8 pad1c[0x28 - 0x1c];
-  void *anim_set; // 0x28
-  i32 interval;   // 0x2c
-  u8 pad30[0x34 - 0x30];
-  f32 f34; // 0x34
+  char name[0x10];    // 0x00
+  nuvec_s position;   // 0x10
+  nuvec_s v1c;        // 0x1c, position at the last reset
+  void *anim_set;     // 0x28
+  i32 interval;       // 0x2c
+  GameObject_s *bomb; // 0x30
+  f32 f34;            // 0x34
   u8 pad38[0x3a - 0x38];
   u16 active : 1;  // 0x3a
   u16 visible : 1; // 0x3a bit 1
@@ -181,8 +182,144 @@ void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
   system->progress = progress_ptr;
 }
 
+struct CABLE_s {
+  GameObject_s *source; // 0x00
+  GameObject_s *target; // 0x04
+  u8 pad8[0x1d0 - 8];
+  f32 max_length; // 0x1d0
+};
+
+// View of APICHARACTERSYS_s.
+struct Unk485540CharSys {
+  u8 pad0[0x1c];
+  i16 *playermodelids; // 0x1c
+};
+
+// GLOBAL: LEGOBATMAN 0x00a94740
+extern Unk485540CharSys *apicharsys;
+// GLOBAL: LEGOBATMAN 0x009364a4
+extern i16 id_DRAGBOMBGROUND;
+// GLOBAL: LEGOBATMAN 0x009364a8
+extern i16 id_DRAGBOMBAIR;
+// GLOBAL: LEGOBATMAN 0x009364ac
+extern i16 id_DRAGBOMBWATER;
+// GLOBAL: LEGOBATMAN 0x009364b0
+extern i16 id_DRAGBOMBLAND;
+// GLOBAL: LEGOBATMAN 0x009364b4
+extern i16 id_DRAGBOMBSPACE;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+// GLOBAL: LEGOBATMAN 0x009c6234
+extern void *BombGenerator_PlayerBomb[2];
+
+struct GAMEANIMSET_s;
+struct DynPathInfo;
+struct DynGroup;
+struct nugspline_s;
+struct PLAYERITEMTYPE_s;
+
+void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
+i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position,
+                              i32 frame_selection, i32 include_animated,
+                              i32 include_static);
+i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
+                           char *script_name, DynPathInfo *path_info,
+                           DynGroup *group, i32 set_on_surface,
+                           struct nugspline_s *spline, NUVEC *spline_offset,
+                           i32 spline_mode, i32 creature_set,
+                           struct PLAYERITEMTYPE_s *item);
+CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
+                     u8 flags);
+
+static __forceinline i32 Unk_DragBombModel() {
+  i32 ground = id_DRAGBOMBGROUND;
+  i16 *ids = apicharsys->playermodelids;
+  if (ids[ground] != -1)
+    return ground;
+  if (ids[id_DRAGBOMBAIR] != -1)
+    return id_DRAGBOMBAIR;
+  if (ids[id_DRAGBOMBWATER] != -1)
+    return id_DRAGBOMBWATER;
+  if (ids[id_DRAGBOMBLAND] != -1)
+    return id_DRAGBOMBLAND;
+  if (ids[id_DRAGBOMBSPACE] != -1)
+    return id_DRAGBOMBSPACE;
+  return ground;
+}
+
+static inline void Unk_BombGeneratorReset(GIZBOMBGEN *generator,
+                                          GIZBOMBGENSYS *system) {
+  generator->active = 1;
+  generator->visible = 1;
+  if (generator->anim_set != NULL) {
+    GameAnimSet_EvaluateState((GAMEANIMSET_s *)generator->anim_set);
+    generator->v1c = generator->position;
+    GameAnimSet_GetAveragePos((GAMEANIMSET_s *)generator->anim_set,
+                              &generator->v1c, 0, 1, 1);
+  }
+  if (generator->bomb != NULL && system->kill_bombs_on_reset) {
+    KillGameObject(generator->bomb, 4, 0);
+  }
+  generator->bomb = NULL;
+}
+
 // STUB: LEGOBATMAN 0x00485540
-void FUN_00485540() {}
+void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
+  GIZBOMBGEN *generator = system->bomb_generators;
+  i32 index;
+  i32 shared_bomb;
+  for (index = 0; index < system->count; ++index, ++generator) {
+    Unk_BombGeneratorReset(generator, system);
+    if (progress != NULL && index < 96) {
+      i32 word = index / 32;
+      u32 mask = 1u << (index & 31);
+      generator->visible = (progress->visible_masks[word] & mask) != 0;
+      generator->active = (progress->active_masks[word] & mask) != 0;
+    }
+  }
+  shared_bomb = BombGenerator_PlayerBomb[0] != NULL &&
+                BombGenerator_PlayerBomb[0] == BombGenerator_PlayerBomb[1];
+  for (index = 0; index < 2; ++index) {
+    GameObject_s *player;
+    CABLE_s *cable;
+    GameObject_s *bomb;
+    player = Player[index];
+    if (player == NULL || (player->b1fc & 0x80) == 0 ||
+        BombGenerator_PlayerBomb[index] == NULL || player->cable157c != NULL) {
+      continue;
+    }
+    if (index != 0 && shared_bomb != 0 && Player[0]->cable157c != NULL &&
+        Player[0]->cable157c->target != NULL &&
+        (Player[0]->cable157c->target->p54->p24->flags144 & 8)) {
+      bomb = Player[0]->cable157c->target;
+    } else {
+      nuvec_s position;
+      position.x = 0.0f;
+      position.y = 0.0f;
+      position.z = -2.0f;
+      NuVecRotateY(&position, &position, Player[index]->u246);
+      NuVecAdd(&position, &position, &Player[index]->v80);
+      i32 model = Unk_DragBombModel();
+      if (model == id_DRAGBOMBSPACE) {
+        bomb = FUN_00448f80(model, &position, 0, "dragbombbonus", NULL, NULL, 0,
+                            NULL, NULL, 0, 0, NULL);
+      } else {
+        bomb = FUN_00448f80(model, &position, 0, "dragbomb", NULL, NULL, 0,
+                            NULL, NULL, 0, 0, NULL);
+      }
+    }
+    if (bomb != NULL) {
+      Player[index]->cable157c = CreateCable(Player[index], bomb, 0, 0);
+      cable = Player[index]->cable157c;
+      if (cable != NULL) {
+        cable->max_length = 1000000000.0f;
+      }
+    }
+  }
+}
 
 // STUB: LEGOBATMAN 0x004858d0
 void FUN_004858d0() {}

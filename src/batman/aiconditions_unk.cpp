@@ -6525,15 +6525,15 @@ f32 Condition_EitherPlayerSuperCarrying(AISYS_s *sys,
   return 0.0f;
 }
 
-// STUB: LEGOBATMAN 0x00452820
-// close: orig keeps a 0.0 result on the x87 stack across the checks and
-// fcom-s it against 0x98c; ours spills or reloads.
+// FUNCTION: LEGOBATMAN 0x00452820
 f32 Condition_IsContextAnimationFinished(AISYS_s *sys,
                                          AISCRIPTPROCESS_s *process,
                                          AIPACKET_s *packet, char *str,
                                          void *data) {
-  if (packet != NULL && packet->pd0 != NULL && packet->pd0->obj != NULL)
-    return packet->pd0->obj->f98c <= 0.0f;
+  if (packet != NULL && packet->pd0 != NULL && packet->pd0->obj != NULL &&
+      packet->pd0->obj->f98c <= 0.0f) {
+    return 1.0f;
+  }
   return 0.0f;
 }
 
