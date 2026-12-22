@@ -1560,16 +1560,16 @@ extern char g_getbutton_buf[];
 // GLOBAL: LEGOBATMAN 0x00851479
 extern const char g_str00851479[];
 extern "C" void *memset(void *, int, unsigned);
-// STUB: LEGOBATMAN 0x006c4020
-extern "C" char *_getbutton(int flag, int ctrl) {
+// FUNCTION: LEGOBATMAN 0x006c4020
+extern "C" char *_getbutton(int ctrl, int pad0, int pad1) {
   char a[32] = {g_str00851479[0]};
   char b[32] = {g_str00851479[0]};
   int p0 = NuPadUnk006d5df0(0);
   int p1 = NuPadUnk006d5df0(1);
-  if (flag != 0 && p0 >= 0) {
+  if (pad0 != 0 && p0 >= 0) {
     NuStrCpy(a, PcInput_GetInputName(p0, ctrl, 0, 0));
   }
-  if (ctrl != 0 && p1 >= 0) {
+  if (pad1 != 0 && p1 >= 0) {
     NuStrCpy(b, PcInput_GetInputName(p1, ctrl, 0, 0));
   }
   if (a[0] != 0 && b[0] != 0) {
