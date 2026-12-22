@@ -24,8 +24,12 @@ CACHE = match.ROOT / "build/fuzzy-cache.json"
 
 
 def score(code, relocs, orig, addr, names):
-    a = [i["key"] for i in match.insns(orig, addr, len(orig), names=names)]
-    b = [i["key"] for i in match.insns(code, addr, len(code), relocs=relocs)]
+    return ratio(match.insns(orig, addr, len(orig), names=names), match.insns(code, addr, len(code), relocs=relocs))
+
+
+def ratio(orig, ours):
+    """The score of two instruction lists from match.insns()."""
+    a, b = [i["key"] for i in orig], [i["key"] for i in ours]
     if not a or not b:
         return 0.0
     return 100.0 * difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()

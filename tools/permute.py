@@ -1,0 +1,502 @@
+#!/usr/bin/env python3
+"""Randomised source permuter for one function (decomp-permuter style), VC8 edition.
+
+    tools/permute.py 0x0040c450 [--minutes 3]       one function (address or name)
+    tools/permute.py --batch [--minutes 3]          every STUB scoring 95%+ (lane L2)
+    tools/permute.py 0x0040c450 --from-file f.cpp   start from the definition in f.cpp
+    make permute FUNC=0x0040c450
+
+Candidates are random stacks of 1-3 mutations (tools/mutate.py, saga-pc's rules;
+only natural, semantics-preserving ones: no unnatural, MATCH-EXCEPTION or unsafe kind) applied to the
+current source of the function. They are compiled a few per cl run in a reduced
+unit (tools/reduced.py), in parallel worker processes (`--workers`, default
+nproc - 2), and ranked as the loop ranks candidates: exact, then the fuzzy
+score, then fewer diffclass hunks. An exact result or a new best counts only
+after tools/loop/attempt.py's Judge has compiled it in a copy of the whole file;
+when no reduced unit gives the whole file's code, every candidate goes there.
+
+Search: improvements are always accepted, equal scores with probability
+`--neutral`, slightly worse ones rarely; after a stretch without a new best it
+restarts from the best or the original. When everything around the current text
+was tried it moves to another candidate as good as the best, and ends when there
+is none. An exact find is checked again in a
+fresh compile, then minimised: change hunks are reverted one at a time while the
+function stays exact. A non-exact best is returned only when it is strictly better
+than the start.
+
+search() is the entry point for the loop: it returns the whole function text
+ready for the loop's gate. Results go to build/permute/: `<addr>.patch` and one
+JSON line per function in journal.jsonl; with --batch, functions already in the
+journal are skipped. Nothing in src/ is changed.
+
+Ported from saga-pc's tools/matching/permute2.py (GPL-3.0,
+https://github.com/opensagadev/saga-pc): the search policy and the minimiser
+(hunks_of, rebuild, hunk_groups, minimise) are theirs; compiling and scoring
+go through the Judge instead of saga-pc's linked build, and the compiles run in
+parallel processes. Needs libclang's python bindings.
+"""
+import argparse
+import collections
+import copy
+import difflib
+import json
+import multiprocessing
+import os
+import random
+import re
+import shutil
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "loop"))
+import attempt  # noqa: E402
+import diffclass  # noqa: E402
+import fuzzy  # noqa: E402
+import match  # noqa: E402
+import mutate  # noqa: E402
+import reduced  # noqa: E402
+import rewrite  # noqa: E402
+
+OUT = match.BUILD / "permute"
+WORK = OUT / ("work-" + os.environ.setdefault("LB1_PERMUTE_ID", str(os.getpid())))
+WEIGHTS = ([1, 2, 3], [0.6, 0.3, 0.1])
+BATCH = 4  # candidates per cl run
+MISSES = 200  # repeats in a row that mean everything around the current text was tried
+STALE = 300  # candidates without a new best before a restart
+
+
+def key(r):
+    return (r["exact"], r["score"], -r["hunks"])
+
+
+# --- workers: one Judge each, one function ---------------------------------
+
+_job = None
+
+
+def _init(*job):
+    global _job
+    _job = Scorer(*job, WORK / str(os.getpid()))
+
+
+def _score(codes, floor):
+    return _job.batch(codes, floor)
+
+
+class Scorer:
+    """Scores texts of one function. fast() compiles the reduced unit when there is one
+    (tools/reduced.py); only full(), the whole file, may call anything exact."""
+
+    def __init__(self, judge, src, addr, name, text, symbol, unit, work):
+        self.judge, self.symbol, self.unit, self.work = judge, symbol, copy.copy(unit), work
+        self.args = (src, addr, name)
+        self.text = text
+        if unit:
+            self.unit.work = work / "unit"
+            self.unit.work.mkdir(parents=True, exist_ok=True)
+
+    def full(self, code):
+        return self.judge.evaluate(*self.args, code, self.work, text=self.text, symbol=self.symbol)
+
+    def fast(self, codes):
+        if not self.unit:
+            return [self.full(c) for c in codes]
+        return [self.judge.rank(self.args[1], *got) if got else {"error": "compile"}
+                for got in self.unit.compile(codes, self.symbol)]
+
+    def batch(self, codes, floor):
+        """Results for `codes`; whatever is exact or ranks above `floor` is measured in the whole file."""
+        return [self.full(code) if self.unit and "error" not in r and key(r) > floor else r
+                for code, r in zip(codes, self.fast(codes))]
+
+
+# --- minimiser (saga-pc permute2.py) ---------------------------------------
+
+def tokens(text):
+    return re.findall(r"\s+|\w+|\S", text)
+
+
+def lines(text):
+    return text.splitlines(True)
+
+
+def hunks_of(original, changed, split=tokens):
+    """Change hunks (i1, i2, j1, j2) from original to changed, at token level (or `split`)."""
+    head = 0
+    limit = min(len(original), len(changed))
+    while head < limit and original[head] == changed[head]:
+        head += 1
+    head = original.rfind("\n", 0, head) + 1
+    tail = 0
+    while tail < limit - head and original[-1 - tail] == changed[-1 - tail]:
+        tail += 1
+    cut = original.find("\n", len(original) - tail)
+    tail = len(original) - cut - 1 if 0 <= cut < len(original) - 1 else 0
+    tail = min(tail, len(original) - head, len(changed) - head)
+    ends = lambda text: [text[:head]] if head else []
+    a = ends(original) + split(original[head:len(original) - tail]) + ([original[len(original) - tail:]] if tail else [])
+    b = ends(changed) + split(changed[head:len(changed) - tail]) + ([changed[len(changed) - tail:]] if tail else [])
+    matcher = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    return a, b, [op for op in matcher.get_opcodes() if op[0] != "equal"]
+
+
+def rebuild(a, b, ops, keep):
+    """Original tokens with only the hunks in `keep` taken from `changed`."""
+    out, position = [], 0
+    for index, (_, i1, i2, j1, j2) in enumerate(ops):
+        out.extend(a[position:i1])
+        out.extend(b[j1:j2] if index in keep else a[i1:i2])
+        position = i2
+    out.extend(a[position:])
+    return "".join(out)
+
+
+def hunk_groups(a, b, ops, original):
+    """Hunks that only make sense together: a moved text (deleted here, inserted there) and
+    hunks that share an identifier the original does not have (a new local's declaration,
+    assignment and uses)."""
+    known = set(re.findall(r"[A-Za-z_]\w*", original))
+    parent = list(range(len(ops)))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(x, y):
+        parent[find(x)] = find(y)
+
+    inserted = ["".join(b[j1:j2]) for _, _, _, j1, j2 in ops]
+    deleted = ["".join(a[i1:i2]) for _, i1, i2, _, _ in ops]
+    owners = {}
+    for k, text in enumerate(inserted):
+        for name in set(re.findall(r"[A-Za-z_]\w*", text)) - known:
+            owners.setdefault(name, []).append(k)
+    for ks in owners.values():
+        for k in ks[1:]:
+            union(ks[0], k)
+    for p, removed in enumerate(deleted):
+        if re.search(r"[A-Za-z_]\w*", removed) and len(removed.strip()) >= 6:
+            for q, added in enumerate(inserted):
+                if q != p and added.strip() == removed.strip():
+                    union(p, q)
+    groups = {}
+    for k in range(len(ops)):
+        groups.setdefault(find(k), set()).add(k)
+    return list(groups.values())
+
+
+def _minimise_pass(score, original, found, good, split):
+    a, b, ops = hunks_of(original, found, split)
+    groups = hunk_groups(a, b, ops, original)
+    keep = set(range(len(ops)))
+    changed = True
+    while changed:
+        changed = False
+        for group in sorted(groups, key=len, reverse=True):
+            if not group <= keep:
+                continue
+            trial = keep - group
+            value = score(rebuild(a, b, ops, trial))
+            if value is not None and good(value):
+                keep = trial
+                changed = True
+        if changed:
+            continue
+        # Hunks that only work together without sharing a new name: revert neighbouring groups pairwise.
+        live = sorted((g for g in groups if g <= keep), key=min)
+        for first, second in zip(live, live[1:]):
+            if not (first | second) <= keep:
+                continue
+            trial = keep - first - second
+            value = score(rebuild(a, b, ops, trial))
+            if value is not None and good(value):
+                keep = trial
+                changed = True
+    return rebuild(a, b, ops, keep)
+
+
+def minimise(score, original, found, good):
+    """Revert groups of change hunks while `good(result)` holds: whole changed lines first,
+    then single tokens. `score(code)` is a result or None."""
+    current = _minimise_pass(score, original, found, good, lines)
+    return _minimise_pass(score, original, current, good, tokens)
+
+
+# --- search ----------------------------------------------------------------
+
+def locate(sel):
+    """(source, addr, name) of the FUNCTION or STUB that `sel` (address or name) selects."""
+    found = diffclass.targets([sel if isinstance(sel, str) else f"{sel:08x}"])
+    if not found:
+        raise ValueError(f"no annotated function matches {sel}")
+    if len({a for _, a, _, _ in found}) > 1:
+        raise ValueError(f"{sel} names several functions: " + ", ".join(f"{a:#x}" for _, a, _, _ in found))
+    src, addr, name, _ = found[0]
+    return src, addr, name
+
+
+def unified(src, a, b):
+    rel = src.relative_to(match.ROOT).as_posix()
+    return "".join(difflib.unified_diff(a.splitlines(True), b.splitlines(True), "a/" + rel, "b/" + rel))
+
+
+def search(addr, minutes, seed=0, workers=None, start_code=None, neutral=0.15, log=lambda m: None):
+    """Permute the function at `addr` (int, or name) for `minutes`.
+
+    {"exact", "source" (the whole function definition when exact, or when strictly better
+    than the start; else None), "score", "start", "tried",
+    "patch" (unified diff of the file, "" without a source), plus hunks, start_hunks,
+    gains {mutation kind: new bests it took part in}, path (kinds applied to the best), seconds, rate (candidates/s)}.
+    `start_code` replaces the function's current text as the starting point."""
+    src, addr, name = locate(addr)
+    raw = src.read_bytes()
+    if not raw.isascii():
+        raise ValueError(f"{src.name} is not ASCII; the permuter works on latin-1 text and would rewrite it")
+    original = raw.decode("latin-1")
+    start, opened, end = attempt.span(original, addr)
+    prefix, suffix = original[:start], original[end:]
+    first = start_code.strip("\n") if start_code is not None else original[start:end]
+    base = prefix + first + suffix
+    workers = workers or max(1, (os.cpu_count() or 3) - 2)
+    function = name.split("::")[-1]
+    began = time.time()
+    shutil.rmtree(WORK, ignore_errors=True)
+    judge = attempt.Judge()
+    init = judge.evaluate(src, addr, name, first, WORK / "main", text=base)
+    if "error" in init:
+        raise ValueError("the starting function does not compile (or is not in the object): " + init["error"])
+    log(f"start {init['score']}% hunks {init['hunks']} class {init['class']}")
+    if init["exact"]:
+        return {"exact": True, "source": first, "score": 100.0, "start": 100.0, "tried": 0, "patch": "", "hunks": 0,
+                "start_hunks": 0, "gains": {}, "path": [], "seconds": round(time.time() - began, 1), "rate": 0,
+                "duplicates": 0, "file": src.relative_to(match.ROOT).as_posix(), "name": name, "addr": f"{addr:#010x}"}
+    rng = random.Random(seed)
+    parser = mutate.Parser(src, rewrite.analysis_args(src))
+    tu = parser.parse(base)
+    obj = WORK / "main" / "out.obj"
+    symbol = judge.symbol(src, addr, name, obj)
+    try:
+        unit = reduced.Unit(src, base, start, start + len(first), tu, WORK / "unit")
+        unit.fit(first, symbol, attempt.read_function(obj, symbol))
+        log(f"reduced unit: {unit.kept} of {len(unit.defs)} functions")
+    except LookupError as e:
+        unit = None
+        log(f"compiling the full file: {e}")
+    before, after = reduced.hollow(tu, src, base, start, start + len(first))
+    job = (judge, src, addr, name, base, symbol, unit)
+    best_code, best, best_path = first, init, []
+    cur_text, cur, cur_path = base, init, []
+    seen, gains = {first}, collections.Counter()
+    sites_text, sites, location = None, [], None
+    deadline = time.time() + minutes * 60
+    tried = duplicates = stale = failed = 0
+    exact_code = None
+    pool = multiprocessing.get_context("fork").Pool(workers, _init, job)
+    flying = []
+    level = []  # (code, path) of untried starting points as good as the best
+    spent = None  # the text whose neighbours are used up
+    try:
+        while time.time() < deadline and exact_code is None:
+            batch, misses = [], 0
+            while len(flying) < 2 * workers and cur_text != spent and misses < MISSES:
+                if sites_text != cur_text:
+                    try:
+                        func = mutate.Function(parser.parse(before + cur_text[start:len(cur_text) - len(suffix)] + after),
+                                               cur_text, src, function, location,
+                                               offset=attempt.span(cur_text, addr)[1])
+                        location = func.location
+                        sites = [s for s in mutate.sites(func) if s.safe and s.kind not in mutate.EXCEPTION_KINDS]
+                        sites_text = cur_text
+                    except (ValueError, StopIteration, LookupError) as e:
+                        log(f"parse failed: {e}")
+                        failed += 1
+                        if best_code == first or failed > 20:
+                            raise ValueError(f"mutation engine cannot parse the function: {e}")
+                        cur_text, cur, cur_path = prefix + best_code + suffix, best, best_path
+                        sites_text = None
+                        location = None
+                        continue
+                if not sites:
+                    break
+                misses += 1
+                chosen = mutate.combine(rng, sites, rng.choices(*WEIGHTS)[0])
+                try:
+                    text = mutate.apply(cur_text, chosen)
+                except ValueError:
+                    continue
+                if not (text.startswith(prefix) and text.endswith(suffix)):
+                    continue
+                code = text[len(prefix):len(text) - len(suffix)]
+                if code in seen:
+                    duplicates += 1
+                    continue
+                seen.add(code)
+                misses = 0
+                batch.append((text, code, cur_path + [s.kind for s in chosen]))
+                if len(batch) == (BATCH if unit else 1):
+                    flying.append((pool.apply_async(_score, ([c for _, c, _ in batch], key(best))), batch))
+                    batch = []
+            if misses == MISSES:
+                spent = cur_text
+            if batch:
+                flying.append((pool.apply_async(_score, ([c for _, c, _ in batch], key(best))), batch))
+            if not flying:
+                if not level or duplicates > 2000 and duplicates > 5 * tried:
+                    break
+                code, cur_path = level.pop(rng.randrange(len(level)))
+                cur_text, cur = prefix + code + suffix, best
+                continue
+            done = [f for f in flying if f[0].ready()]
+            if not done:
+                time.sleep(0.01)
+                continue
+            for item in done:
+                flying.remove(item)
+            for result, (text, code, path) in ((r, c) for f in done for r, c in zip(f[0].get(), f[1])):
+                tried += 1
+                if "error" in result:
+                    continue
+                if result["exact"]:
+                    exact_code, best_code, best, best_path = code, code, result, path
+                    log(f"{tried:6} EXACT via {', '.join(path)}")
+                    gains.update(set(path[len(cur_path):]) or {path[-1]})
+                    break
+                if key(result) > key(cur):
+                    kinds = set(path[len(cur_path):]) or {path[-1]}
+                    cur_text, cur, cur_path = text, result, path
+                    if key(result) > key(best):
+                        best_code, best, best_path = code, result, path
+                        stale = 0
+                        level = []
+                        gains.update(kinds)
+                        log(f"{tried:6} best {result['score']}% hunks {result['hunks']} via "
+                            f"{', '.join(path[-3:])}")
+                    continue
+                if key(result) == key(best):
+                    level.append((code, path))
+                if key(result) == key(cur) and rng.random() < neutral:
+                    cur_text, cur, cur_path = text, result, path
+                elif result["score"] >= cur["score"] - 0.5 and rng.random() < 0.02:
+                    cur_text, cur, cur_path = text, result, path
+                stale += 1
+                if stale > STALE:
+                    stale = 0
+                    if rng.random() < 0.5:
+                        cur_text, cur, cur_path = prefix + best_code + suffix, best, best_path
+                    else:
+                        cur_text, cur, cur_path = base, init, []
+    finally:
+        pool.terminate()
+        pool.join()
+    searched = time.time() - began
+    final = None
+    scorer = Scorer(*job, WORK / "main")
+
+    def smallest(code, good):
+        """`code` minimised to what the whole file still finds good. The reduced unit may choose the
+        hunks; when the whole file disagrees with it, the whole file chooses them."""
+        for score in dict.fromkeys((scorer.fast if unit else None, scorer.full)):
+            if score is None:
+                continue
+            one = (lambda c: score([c])[0]) if score == scorer.fast else score
+            result = minimise(lambda c: None if "error" in (r := one(c)) else r, first, code, good)
+            check = scorer.full(result)
+            if "error" not in check and good(check):
+                return result, check
+        return code, scorer.full(code)
+
+    if exact_code is not None:
+        if not scorer.full(exact_code).get("exact"):
+            log("exact find does not reproduce in a fresh compile; dropped")
+            exact_code, best = None, init
+        else:
+            final, _ = smallest(exact_code, lambda r: r["exact"])
+            log(f"minimised: {len(hunks_of(first, exact_code)[2])} -> {len(hunks_of(first, final)[2])} hunks")
+    elif key(best) > key(init):
+        floor = key(best)
+        final, best = smallest(best_code, lambda r: key(r) >= floor)
+    shutil.rmtree(WORK, ignore_errors=True)
+    exact = exact_code is not None and final is not None
+    return {"exact": exact, "source": final, "score": 100.0 if exact else best["score"], "start": init["score"],
+            "tried": tried, "patch": unified(src, base, prefix + final + suffix) if final and final != first else "",
+            "hunks": 0 if exact else best["hunks"], "start_hunks": init["hunks"], "gains": dict(gains),
+            "path": best_path, "seconds": round(time.time() - began, 1),
+            "rate": round(tried / searched, 2), "duplicates": duplicates,
+            "file": src.relative_to(match.ROOT).as_posix(), "name": name, "addr": f"{addr:#010x}"}
+
+
+# --- command line ----------------------------------------------------------
+
+JOURNAL = OUT / "journal.jsonl"
+
+
+def journalled():
+    if not JOURNAL.is_file():
+        return set()
+    return {json.loads(l)["addr"] for l in JOURNAL.read_text().splitlines() if l.strip()}
+
+
+def near_exact():
+    """Addresses of every STUB scoring 95%+, best first: lane L2 of build/loop/lanes.tsv and any other."""
+    scores = fuzzy.stub_scores(match.orig_sizes().get)
+    lanes = match.BUILD / "loop" / "lanes.tsv"
+    if lanes.is_file():
+        for row in lanes.read_text().splitlines()[1:]:
+            c = row.split("\t")
+            if c[1] == "L2" and c[4] == "stub" and c[5]:
+                scores.setdefault(int(c[0], 16), float(c[5]))
+    return [a for a, s in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0])) if s >= 95]
+
+
+def run(sel, args, record):
+    log = lambda m: print(f"{time.strftime('%H:%M:%S')} [{sel}] {m}", file=sys.stderr, flush=True)
+    code = Path(args.from_file).read_text().strip("\n") if args.from_file else None
+    try:
+        r = search(sel, args.minutes, args.seed, args.workers, code, args.neutral, log)
+    except (ValueError, LookupError) as e:
+        r = {"addr": sel if isinstance(sel, str) else f"{sel:#010x}", "error": str(e)[:300]}
+    if record:
+        OUT.mkdir(parents=True, exist_ok=True)
+        if r.get("patch"):
+            patch = OUT / f"{int(r['addr'], 16):08x}.patch"
+            patch.write_text(r["patch"])
+            r["patch_file"] = patch.relative_to(match.ROOT).as_posix()
+        with JOURNAL.open("a") as f:
+            f.write(json.dumps({k: v for k, v in r.items() if k not in ("patch", "source")}) + "\n")
+    shown = {k: v for k, v in r.items() if k != "patch"}
+    print(json.dumps(shown), flush=True)
+    return r
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("func", nargs="?", help="address or name of a // FUNCTION: or // STUB:")
+    p.add_argument("--minutes", type=float, default=3.0, help="search time per function")
+    p.add_argument("--batch", action="store_true", help="every stub scoring 95%%+ not yet in the journal")
+    p.add_argument("--workers", type=int, help="compile processes (default nproc - 2)")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--neutral", type=float, default=0.15, help="probability of accepting an equal score")
+    p.add_argument("--from-file", help="start from the function definition in this file (not journalled)")
+    args = p.parse_args()
+    if bool(args.func) == args.batch:
+        p.error("name one function or use --batch")
+    if args.batch:
+        done = journalled()
+        todo = [a for a in near_exact() if f"{a:#010x}" not in done]
+        print(f"{len(todo)} functions to search ({len(done)} in {JOURNAL.relative_to(match.ROOT)})", flush=True)
+        for a in todo:
+            run(a, args, True)
+        return
+    r = run(args.func, args, not args.from_file)
+    if r.get("patch"):
+        print(r["patch"])
+    if r.get("exact") and r.get("source"):
+        print(r["source"])
+
+
+if __name__ == "__main__":
+    main()

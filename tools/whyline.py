@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Show each spot where a function differs from the original, with the source lines behind it.
+
+    tools/whyline.py 0x0041de50             # address or name of a // FUNCTION: or // STUB:
+    tools/whyline.py 0x0041de50 --context 2 # more equal instructions around each spot
+    make whyline FUNC=0x0041de50
+
+The file that defines the function is compiled again into build/whyline/ with
+the project flags plus `/FAsc` (assembly listing with source lines and code
+offsets). The function's bytes and relocations from that compile are compared
+with the normal build's (tools/match.py compile_tu); a mismatch is reported
+instead of being trusted.
+
+Original and rebuilt instructions are aligned like `diffclass.count_hunks`
+(register and stack offsets normalised). Each non-equal block is a spot; unless
+`--no-registers`, instructions that only differ in registers or stack offsets
+inside equal blocks are reported as spots too. For each spot the rebuilt
+side's code offsets are mapped to the listing's `; LINE : text` comments, so
+the output names the source lines that produced our side.
+
+Ported from saga-pc's tools/matching/whyline.py (GPL-3.0,
+https://github.com/opensagadev/saga-pc): listing parser, alignment and report
+are theirs; locating, compiling and reading the original go through
+tools/match.py and tools/diffclass.py here.
+"""
+import argparse
+import bisect
+import difflib
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import diffclass  # noqa: E402
+import match  # noqa: E402
+
+OUT = match.BUILD / "whyline"
+SOURCE_LINE = re.compile(r"^; (\d+)\s*:")
+FILE_LINE = re.compile(r"^; File (.+)$")
+CODE_LINE = re.compile(r"^  ([0-9a-f]{5,8})\t")
+
+
+def parse_listing(text, symbol):
+    """[(offset, file, [line numbers])] for `symbol`'s PROC in a /FAsc listing.
+
+    Each entry gives the source lines whose comments precede the code at `offset`.
+    Lines are attributed to the file named by the most recent `; File` comment.
+    """
+    entries, current_file, pending, inside = [], None, [], False
+    for line in text.splitlines():
+        found = FILE_LINE.match(line)
+        if found:
+            current_file = found.group(1).strip()
+            continue
+        if not inside:
+            if line.startswith(symbol + "\tPROC") or line.startswith(symbol + " PROC"):
+                inside, pending = True, []
+            continue
+        if line.startswith(symbol + "\tENDP") or line.startswith(symbol + " ENDP"):
+            break
+        found = SOURCE_LINE.match(line)
+        if found:
+            pending.append(int(found.group(1)))
+            continue
+        found = CODE_LINE.match(line)
+        if found and pending:
+            entries.append((int(found.group(1), 16), current_file, pending))
+            pending = []
+    return entries
+
+
+def lines_at(entries, offset):
+    """(file, lines) of the listing block containing `offset`."""
+    starts = [entry[0] for entry in entries]
+    index = bisect.bisect_right(starts, offset) - 1
+    if index < 0:
+        return None, []
+    return entries[index][1], entries[index][2]
+
+
+def compile_listing(src):
+    """Compile `src` with /FAsc; return (object path, listing path)."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    stem = OUT / src.relative_to(match.ROOT).as_posix().replace("/", "__")
+    obj, listing = Path(f"{stem}.obj"), Path(f"{stem}.cod")
+    obj.unlink(missing_ok=True)
+    result = match.cl(src, "/FAsc", f"/FaZ:{listing}", f"/FoZ:{obj}")
+    if result.returncode or not obj.is_file():
+        raise SystemExit("Compilation failed:\n" + (result.stdout + result.stderr)[-3000:])
+    return obj, listing
+
+
+def linker_name(obj, key):
+    """The symbol functions_in_obj() demangled to `key`: the listing's PROC name."""
+    binary = match.lief.COFF.parse(str(obj))  # held: lief frees it under a live symbol iterator
+    symbols = [s.name for s in binary.symbols if s.type == 32 and s.section_idx > 0]
+    demangled = match.demangle(symbols)
+    return next(s for s in symbols if demangled.get(s, s) == key)
+
+
+def spots(target, base, registers=True):
+    """[(tag, i1, i2, j1, j2)] differing blocks of two (mnemonic, operands) lists."""
+    left, right = diffclass.normalize(target, True, True), diffclass.normalize(base, True, True)
+    matcher = difflib.SequenceMatcher(None, left, right, autojunk=False)
+    result = []
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag != "equal":
+            result.append((tag, i1, i2, j1, j2))
+            continue
+        if not registers:
+            continue
+        raw_left, raw_right = diffclass.normalize(target[i1:i2]), diffclass.normalize(base[j1:j2])
+        start = None
+        for k in range(len(raw_left) + 1):
+            differs = k < len(raw_left) and raw_left[k] != raw_right[k]
+            if differs and start is None:
+                start = k
+            elif not differs and start is not None:
+                result.append(("regstack", i1 + start, i1 + k, j1 + start, j1 + k))
+                start = None
+    return result
+
+
+def report(target, base, entries, source_lines, context=1, registers=True, out=sys.stdout):
+    """`target` (original) and `base` (ours) are diffclass.instructions() lists."""
+    found = spots([i[1:3] for i in target], [i[1:3] for i in base], registers)
+    print(f"{len(found)} differing spots (original {len(target)} instructions, ours {len(base)})", file=out)
+    for number, (tag, i1, i2, j1, j2) in enumerate(found, 1):
+        anchor = base[j1][0] if j1 < len(base) else (base[-1][0] if base else 0)
+        offsets = [base[j][0] for j in range(j1, j2)] or [anchor]
+        files_lines = []
+        for offset in offsets:
+            name, lines = lines_at(entries, offset)
+            for line in lines:
+                if (name, line) not in files_lines:
+                    files_lines.append((name, line))
+        print(f"\n== spot {number} ({tag}) original +0x{target[min(i1, len(target) - 1)][0] if target else 0:x} / "
+              f"ours +0x{anchor:x}", file=out)
+        lo_t, lo_b = max(0, i1 - context), max(0, j1 - context)
+        rows_t = [(k, target[k]) for k in range(lo_t, min(len(target), i2 + context))]
+        rows_b = [(k, base[k]) for k in range(lo_b, min(len(base), j2 + context))]
+        width = max([len(i[3]) for _, i in rows_t] + [20])
+        for row in range(max(len(rows_t), len(rows_b))):
+            def cell(rows, start, end):
+                if row >= len(rows):
+                    return ""
+                k, (offset, _, _, text) = rows[row]
+                mark = "*" if start <= k < end else " "
+                return f"{mark}{offset:4x} {text}"
+            left, right = cell(rows_t, i1, i2), cell(rows_b, j1, j2)
+            print(f"  {left:<{width + 7}} | {right}", file=out)
+        for name, line in files_lines:
+            text = source_lines(name, line)
+            label = "" if name is None else Path(name.replace("\\", "/")).name + ":"
+            print(f"  -> {label}{line}: {text}", file=out)
+    return found
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("function", help="original address (0x...) or name of an annotated function")
+    parser.add_argument("--context", type=int, default=1, help="equal instructions shown around each spot")
+    parser.add_argument("--no-registers", action="store_true",
+                        help="only report spots that differ after register/stack normalisation")
+    args = parser.parse_args()
+    found = diffclass.targets([args.function])
+    if len(found) != 1:
+        parser.error(f"Expected one annotated function for {args.function!r}; found {len(found)}")
+    src, addr, name, _ = found[0]
+    rel = src.relative_to(match.ROOT)
+    obj, listing = compile_listing(src)
+    try:
+        (code, relocs), key = match.find(match.functions_in_obj(obj), name, match.SIG.get((src, addr)))
+    except LookupError as error:
+        sys.exit(f"{error} (a STUB still in #if 0?)   [{rel}]")
+    if match.functions_in_obj(match.compile_tu(src)).get(key) != (code, relocs):
+        print(f"warning: {rel} compiled with /FAsc differs from the normal build for {name}; "
+              "line info is for the /FAsc compile", file=sys.stderr)
+    symbol = linker_name(obj, key)
+    original = diffclass.Original()
+    target, base, exact = original.sides(addr, code, relocs)
+    print(f"{name} ({symbol}) 0x{addr:08x} size {original.size(addr, len(code))} file {rel}")
+    if exact:
+        print("exact")
+        return 0
+    print(diffclass.describe(target, base))
+    entries = parse_listing(listing.read_text(errors="replace"), symbol)
+    # the listing names files as cl saw them: z:\..., lower case
+    index = {str(p).lower(): p for p in match.SRC.rglob("*") if p.is_file()}
+    cache = {}
+
+    def source_lines(file, line):
+        path = src if file is None else index.get(re.sub(r"^[a-zA-Z]:", "", file.replace("\\", "/")).lower())
+        if path is None:
+            return "?"
+        if path not in cache:
+            cache[path] = path.read_text(errors="replace").splitlines()
+        lines = cache[path]
+        return lines[line - 1].strip() if 0 < line <= len(lines) else "?"
+
+    report(target, base, entries, source_lines, args.context, not args.no_registers)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
