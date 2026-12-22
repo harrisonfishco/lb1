@@ -142,7 +142,7 @@ void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {
     p = AddPart(&part);
     if (p != 0) {
       p->f228 = ObjHitObj_Flags(obj);
-      if (arg3 <= 0.0f) {
+      if (!(arg3 > 0.0f)) {
         p->f1b4 = 0;
         p->f1d8 = 0;
         arg3 = 0.0f;

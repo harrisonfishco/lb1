@@ -207,34 +207,32 @@ struct Unk6e47f0Tex {
 extern Unk6e47f0Tex g_unk00b10ad8_v[32];
 extern i32 g_unk029dcbb8;
 
-// STUB: LEGOBATMAN 0x006e47f0
+// FUNCTION: LEGOBATMAN 0x006e47f0
 void FUN_006e47f0(Unk6e47f0Tex *t) {
   if (t == 0) {
     return;
   }
-  i32 i = 0;
-  for (; i < 32; i++) {
+  i32 i;
+  for (i = 0; i != 32; i++) {
     if (&g_unk00b10ad8_v[i] == t) {
-      break;
+      goto found;
     }
   }
-  if (i == 32) {
-    return;
-  }
+  return;
+found:
   if (t->f2c == -1) {
-    Unk6e47f0Tex *e = &g_unk00b10ad8_v[i];
-    if (e->a != 0) {
-      e->a->Release();
-      e->a = 0;
+    if (g_unk00b10ad8_v[i].a != 0) {
+      g_unk00b10ad8_v[i].a->Release();
+      g_unk00b10ad8_v[i].a = 0;
     }
-    if (e->b != 0) {
-      e->b->Release();
-      e->b = 0;
+    if (g_unk00b10ad8_v[i].b != 0) {
+      g_unk00b10ad8_v[i].b->Release();
+      g_unk00b10ad8_v[i].b = 0;
     }
   }
-  f32 m = t->fmt == 1 ? 1.0f : g_unk008510f4;
+  f32 m = t->fmt != 1 ? 1.5f : 1.0f;
   i32 sz = -(t->w * t->h) * 4;
-  g_unk029dcbb8 += (i32)(sz * m);
+  g_unk029dcbb8 += (u32)(sz * m);
   memset(&g_unk00b10ad8_v[i], 0, 0x38);
   g_unk0299656c[i] = 0;
 }
@@ -351,11 +349,18 @@ struct Unk6e4dd0Tex {
 extern char g_unk012449d0[];
 extern i32 g_unk029dcbb8;
 
-// STUB: LEGOBATMAN 0x006e4dd0
+static inline void SafeRelease_006e4dd0(IUnknown **p) {
+  if (*p != 0) {
+    (*p)->Release();
+    *p = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006e4dd0
 void FUN_006e4dd0(Unk6e4dd0Tex *t) {
-  f32 m = t->fmt == 1 ? 1.0f : g_unk008510f4;
+  f32 m = t->fmt != 1 ? 1.5f : 1.0f;
   i32 sz = -(t->w * t->h) * 4;
-  g_unk029dcbb8 += (i32)(sz * m);
+  g_unk029dcbb8 += (u32)(sz * m);
   if (t->f2c == -1 && t->a != 0) {
     t->a->Release();
     t->a = 0;
@@ -375,10 +380,7 @@ void FUN_006e4dd0(Unk6e4dd0Tex *t) {
   t->f34 = 0;
   t->f24 = 0;
   t->f20 = g_unk012449d0;
-  if (t->b != 0) {
-    t->b->Release();
-    t->b = 0;
-  }
+  SafeRelease_006e4dd0(&t->b);
 }
 
 struct Unk6e5060Out {
@@ -429,13 +431,14 @@ void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b,
   t->h = (u16)h;
   t->fmt = (u16)levels;
   t->fc = (u16)levels;
-  t->f18 = a;
   t->f1c = b;
+  t->f18 = a;
   t->f8 = 0;
   t->f10 = 1;
   t->f14 = format;
   t->f2c = -1;
-  t->b = NULL;
+  void **surface = (void **)&t->b;
+  *surface = NULL;
   t->f30 = 0;
   t->f34 = 0;
   t->f24 = 0;
@@ -447,7 +450,7 @@ void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b,
     PCDeviceCreateDepthSurface(t->w, t->h, PCGraphicsFormatToD3d(format),
                                g_d3dCoreGrab.GetMultisampleType(),
                                g_menuMultisampleLevels[g_menuMultisampleMode],
-                               1, (void **)&t->b, 0);
+                               1, surface, 0);
     g_unk029dcbb8 += t->h * t->w * 4;
     return;
   }
@@ -461,7 +464,7 @@ void FUN_006e4eb0(Unk6e4dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b,
   }
   PCDeviceCreateTexture(t->w, t->h, t->fmt, usage, fmt, t->f1c, (void **)t);
   t->fmt = (u16)((IDirect3DTexture9 *)t->a)->GetLevelCount();
-  f32 m = t->fmt == 1 ? 1.0f : g_unk008510f4;
+  f32 m = t->fmt != 1 ? 1.5f : 1.0f;
   i32 sz = t->h * t->w * 4;
   g_unk029dcbb8 += (u32)(sz * m);
 }
@@ -605,22 +608,21 @@ struct Unk6e5300Entry {
 extern Unk6e5300Entry g_unk00b10ad8[32];
 extern i32 g_unk029dcbb8;
 
-// STUB: LEGOBATMAN 0x006e5300
+// FUNCTION: LEGOBATMAN 0x006e5300
 void FUN_006e5300(void) {
-  for (i32 i = 0; i < 32; i++) {
-    Unk6e5300Entry *e = &g_unk00b10ad8[i];
-    if (g_unk0299656c[i] != 0 && e->f2c == -1) {
-      if (e->a != 0) {
-        e->a->Release();
-        e->a = 0;
+  for (i32 i = 0; i != 32; i++) {
+    if (g_unk0299656c[i] != 0 && g_unk00b10ad8[i].f2c == -1) {
+      if (g_unk00b10ad8[i].a != 0) {
+        g_unk00b10ad8[i].a->Release();
+        g_unk00b10ad8[i].a = 0;
       }
-      if (e->b != 0) {
-        e->b->Release();
-        e->b = 0;
+      if (g_unk00b10ad8[i].b != 0) {
+        g_unk00b10ad8[i].b->Release();
+        g_unk00b10ad8[i].b = 0;
       }
-      f32 m = e->fmt == 1 ? 1.0f : 1.5f;
-      i32 sz = -(e->w * e->h) * 4;
-      g_unk029dcbb8 += (i32)(sz * m);
+      f32 m = g_unk00b10ad8[i].fmt != 1 ? 1.5f : 1.0f;
+      i32 sz = -(g_unk00b10ad8[i].w * g_unk00b10ad8[i].h) * 4;
+      g_unk029dcbb8 += (u32)(sz * m);
     }
   }
 }

@@ -40,14 +40,10 @@ void IndexEntriesInit(IndexEntryView *entries) {
   g_unk00967968 = -2;
   g_unk0096796c = -1;
   g_unk00ad1fcc = 0;
-  i32 *p = entries[0].idx;
   g_unk00ad1fc8 = entries;
-  if (p != 0) {
-    do {
-      n++;
-      *p = n;
-      p = entries[n].idx;
-    } while (p != 0);
+  while (entries[n].idx != 0) {
+    i32 *p = entries[n].idx;
+    *p = ++n;
   }
 }
 
@@ -156,7 +152,7 @@ extern i32 g_unk00ad1fe4;
 extern "C" i32 NuRndrLine3d(Unk65efe0Vtx *vertices, void *material,
                             void *matrix);
 
-// STUB: LEGOBATMAN 0x0065efe0
+// FUNCTION: LEGOBATMAN 0x0065efe0
 void FUN_0065efe0(Unk65efe0Obj *obj) {
   Unk65efe0Vtx v[2];
   if (obj != 0) {
@@ -164,12 +160,12 @@ void FUN_0065efe0(Unk65efe0Obj *obj) {
     g_unk00ad1fe4--;
     if (n != 0) {
       do {
-        Unk65efe0Entry *e = &obj->entries[n - 1];
+        n--;
+        Unk65efe0Entry *e = &obj->entries[n];
         char *p = e->data;
         v[0].x = ((u32 *)p)[0];
         v[0].y = ((u32 *)p)[1];
         v[0].z = ((u32 *)p)[2];
-        n--;
         v[0].color = 0xffff0000;
         for (i32 i = 1; i < e->count; i++) {
           p += e->off;
@@ -195,14 +191,19 @@ struct Unk65f0d0Hdr {
   char *data;
 };
 
-// STUB: LEGOBATMAN 0x0065f0d0
+struct Unk65f0d0Elem {
+  Unk65f0d0Hdr *hdr;
+  u8 pad4[0x14];
+};
+
+// FUNCTION: LEGOBATMAN 0x0065f0d0
 void FUN_0065f0d0(char *obj) {
   Unk65efe0Vtx v[2];
   g_unk00ad1fe8--;
   char *base = *(char **)(obj + 0x140);
   if (*(char **)(obj + 0x481c) != 0) {
     for (i32 j = 0; j < *(i32 *)(obj + 0x4820); j++) {
-      Unk65f0d0Hdr *h = *(Unk65f0d0Hdr **)(base + *(i32 *)(obj + 0x481c));
+      Unk65f0d0Hdr *h = (*(Unk65f0d0Elem **)(obj + 0x481c))[j].hdr;
       char *p = h->data;
       v[0].x = ((u32 *)p)[0];
       v[0].y = ((u32 *)p)[1];
@@ -217,7 +218,6 @@ void FUN_0065f0d0(char *obj) {
         NuRndrLine3d(v, 0, 0);
         v[0] = v[1];
       }
-      base += 0x18;
     }
   }
   if (g_unk009cac60 != 0) {

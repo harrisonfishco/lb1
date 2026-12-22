@@ -286,30 +286,26 @@ struct Table698350 {
   Named698350 *Find(const char *name);
 };
 
-static inline char *PoolCopy698b10(Table698350 *t, const char *s) {
-  if (s == NULL) {
-    return NULL;
-  }
+static __forceinline char *PoolCopy698b10(Table698350 *t, const char *s) {
   size_t n = strlen(s);
   char *p = t->pool;
-  t->pool += n + 1;
+  t->pool = p + n + 1;
   memcpy(p, s, n + 1);
   return p;
 }
 
-// STUB: LEGOBATMAN 0x00698b10
+// FUNCTION: LEGOBATMAN 0x00698b10
 void Unk699740Interp::addSymbol(const char *name, const char *value,
                                 bool constant) {
   Table698350 *t = (Table698350 *)this;
   Named698350 *e = t->Find(name);
   if (e != NULL) {
-    char *p = PoolCopy698b10(t, value);
-    e->value = p;
+    e->value = value != NULL ? PoolCopy698b10(t, value) : NULL;
     e->constant = constant;
     return;
   }
   char *nm = PoolCopy698b10(t, name);
-  char *v = PoolCopy698b10(t, value);
+  char *v = value != NULL ? PoolCopy698b10(t, value) : NULL;
   Named698350 *ne = (Named698350 *)(((u32)t->pool + 0xb) & 0xfffffff4);
   t->pool = (char *)ne + 0xc;
   Named698350 *slot;

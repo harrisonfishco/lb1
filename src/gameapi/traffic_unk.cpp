@@ -343,7 +343,7 @@ void FUN_00659480(char *sys) {
   Unk659480Anim *a = (Unk659480Anim *)(sys + 0x10);
   for (i32 i = 0; i < *(i8 *)(sys + 0x77e0); i++, a++) {
     f32 t = 0.0f;
-    if (a->timer <= 0.0f) {
+    if (a->timer <= 0.0) {
       do {
         if (a->count == 0)
           break;
@@ -355,10 +355,10 @@ void FUN_00659480(char *sys) {
         link->time = t;
         link->index = (u8)(qrand() % (0xffff / a->count + 1));
         link->anim = a;
-        t = NuRandFloat() * (a->rand + a->rand) + (a->base - a->rand) + t;
+        t = NuRandFloat() * (a->rand * 2.0f) + (a->base - a->rand) + t;
       } while (a->timer > t);
     }
-    a->next = NuRandFloat() * (a->rand + a->rand) + (a->base - a->rand);
+    a->next = NuRandFloat() * (a->rand * 2.0f) + (a->base - a->rand);
   }
 }
 
@@ -396,9 +396,8 @@ void FUN_006595f0(TRAFFICANIMSYS_s *sys) {
           link->anim = anim;
         }
       }
-      anim->spawn_timer =
-          NuRandFloat() * (anim->rand_interval + anim->rand_interval) +
-          (anim->frame_interval - anim->rand_interval);
+      anim->spawn_timer = NuRandFloat() * (anim->rand_interval * 2.0f) +
+                          (anim->frame_interval - anim->rand_interval);
     }
   }
 }

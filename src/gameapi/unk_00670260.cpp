@@ -290,13 +290,15 @@ nuvec_s *NuSpecialGetDrawPos(Special006708d0 *sp);
 
 // STUB: LEGOBATMAN 0x006708d0
 void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world) {
-  Special006708d0 special = {0, 0, 0};
+  Special006708d0 special;
+  special.a = 0;
+  special.b = 0;
+  special.c = 0;
   if (minicut == NULL)
     return;
   minicut->state = 0;
-  i32 off = 0;
-  for (i32 i = 0; i < minicut->part_count; i++, off += 0x44) {
-    MINICUTPART *part = (MINICUTPART *)((char *)minicut->parts + off);
+  for (i32 i = 0; i < minicut->part_count; i++) {
+    MINICUTPART *part = &minicut->parts[i];
     char *object = (char *)GetNamedGameObject(world->aiSys2bf8, part->name);
     if (object == NULL) {
       NuSpecialFind(world->scn140, &special, part->name, 0);
@@ -344,7 +346,11 @@ struct MiniCutWorld {
   i32 count;
 };
 
-// STUB: LEGOBATMAN 0x006709f0
+// Empty hook: keeps cases 0 and 4 distinct until after the switch is lowered to
+// a jump table.
+static inline void MiniCut_Idle(MiniCutEntry *e) {}
+
+// FUNCTION: LEGOBATMAN 0x006709f0
 void MiniCut_UpdateStates(MiniCutWorld *world) {
   MiniCutEntry *e = world->entries;
   if (e == 0) {
@@ -353,7 +359,10 @@ void MiniCut_UpdateStates(MiniCutWorld *world) {
   for (i32 i = 0; i < world->count; i++, e++) {
     switch (e->state) {
     case 0:
+      MiniCut_Idle(e);
+      break;
     case 4:
+      MiniCut_Idle(e);
       break;
     case 1:
       if (MiniCutCam == 0) {

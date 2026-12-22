@@ -3,6 +3,7 @@
 
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include <string>
 #include <xmemory>
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
@@ -349,13 +350,13 @@ struct ShaderParseBigOwner {
   u32 *link;
   ShaderParsePool *pool;
   void FlushText();
-  void PushBig(u32 a1, u32 a2, u32 a3, const char *s1, u32 a5, u32 a6, u32 a7,
-               const char *s2);
+  void PushBig(u32 a1, u32 a2, const char *s1, u32 a4, u32 a5, const char *s2,
+               u32 a7, u32 a8);
 };
 
 // STUB: LEGOBATMAN 0x0069eb40
-void ShaderParseBigOwner::PushBig(u32 a1, u32 a2, u32 a3, const char *s1,
-                                  u32 a5, u32 a6, u32 a7, const char *s2) {
+void ShaderParseBigOwner::PushBig(u32 a1, u32 a2, const char *s1, u32 a4,
+                                  u32 a5, const char *s2, u32 a7, u32 a8) {
   FlushText();
   char *a = ShaderCloneArenaString(s1, (VirtualStackAllocator *)pool);
   char *b = s2 ? ShaderCloneArenaString(s2, (VirtualStackAllocator *)pool) : 0;
@@ -367,14 +368,14 @@ void ShaderParseBigOwner::PushBig(u32 a1, u32 a2, u32 a3, const char *s1,
     n = (ShaderParseBig *)x;
     n->w2 = a1;
     n->w3 = a2;
-    n->w4 = a3;
+    n->w4 = (u32)s1;
     n->w6 = a5;
     n->s2 = b;
     n->w0 = 3;
     n->w1 = 0;
     n->s1 = a;
     n->w8 = a7;
-    n->w9 = (u32)s2;
+    n->w9 = a8;
   } else {
     n = 0;
   }
@@ -618,13 +619,15 @@ void ShaderVecFree::Clear() {
 }
 
 struct ExcBase070 {
-  char pad4[0xc];
+  char pad4[8];
   ExcBase070();
   ExcBase070(const ExcBase070 &);
   virtual ~ExcBase070();
 };
 
+// The std::string member of std::logic_error.
 struct Str070 {
+  u32 proxy;
   union {
     char buf[0x10];
     char *ptr;
@@ -1136,35 +1139,23 @@ struct ExceptionBase0 {
   virtual ~ExceptionBase0();
 };
 
-struct StrAssignView {
-  u32 proxy;
-  char buf[16];
-  u32 size;
-  u32 cap;
-  void assign(const void *src, u32 pos, u32 n);
-};
-
 struct LogicErrorLike : ExcBase070 {
-  Str070 msg;
+  std::string msg;
   LogicErrorLike(const void *what);
   virtual ~LogicErrorLike();
   LogicErrorLike(const LogicErrorLike &o);
   LogicErrorLike *Destroy(i32 flags);
 };
 
-// STUB: LEGOBATMAN 0x006a0500
-LogicErrorLike::LogicErrorLike(const void *what) {
-  StrAssignView *m = (StrAssignView *)((char *)this + 0xc);
-  m->size = 0;
-  m->cap = 15;
-  m->buf[0] = 0;
-  m->assign(what, 0, (u32)-1);
-}
+// std::logic_error: `what` is the std::string it copies.
+// FUNCTION: LEGOBATMAN 0x006a0500
+LogicErrorLike::LogicErrorLike(const void *what)
+    : msg(*(const std::string *)what) {}
 
 // FUNCTION: LEGOBATMAN 0x006a0590
 LogicErrorLike::~LogicErrorLike() {}
 
-// STUB: LEGOBATMAN 0x006a05d0
+// FUNCTION: LEGOBATMAN 0x006a05d0
 LogicErrorLike *LogicErrorLike::Destroy(i32 flags) {
   this->LogicErrorLike::~LogicErrorLike();
   if (flags & 1) {
@@ -1200,6 +1191,18 @@ struct PtrVecPushBack {
   int **end_cap;
   PtrVecIter insert(PtrVecIter where, int *const &val);
   void push_back(int *const &val);
+  u32 Size() const { return first == 0 ? 0 : (u32)(last - first); }
+  u32 Capacity() const { return first == 0 ? 0 : (u32)(end_cap - first); }
+  PtrVecIter End() {
+    int **l = last;
+    if (first > l) {
+      _invalid_parameter_noinfo();
+    }
+    PtrVecIter w;
+    w.container = this;
+    w.ptr = l;
+    return w;
+  }
 };
 
 struct StrTmpView {
@@ -1228,14 +1231,9 @@ void ThrowVectorTooLong() {
   throw LengthErrorLike(StrTmpView("vector<T> too long", 0x12).self());
 }
 
-// STUB: LEGOBATMAN 0x006a0760
-LogicErrorLike::LogicErrorLike(const LogicErrorLike &o) : ExcBase070(o) {
-  StrAssignView *m = (StrAssignView *)((char *)this + 0xc);
-  m->size = 0;
-  m->cap = 15;
-  m->buf[0] = 0;
-  m->assign((const char *)&o + 0xc, 0, (u32)-1);
-}
+// FUNCTION: LEGOBATMAN 0x006a0760
+LogicErrorLike::LogicErrorLike(const LogicErrorLike &o)
+    : ExcBase070(o), msg(o.msg) {}
 
 struct PtrVecInsert {
   char pad0[4];
@@ -1244,6 +1242,24 @@ struct PtrVecInsert {
   int **end;
   void InsertN(ShaderVecIter where, u32 count, int *const &val);
   ShaderVecIter insert(ShaderVecIter where, int *const &val);
+  // The checked-iterator parts of MSVC8 <vector> that insert inlines.
+  u32 Size() const { return first == 0 ? 0 : (u32)(last - first); }
+  ShaderVecIter At(int **ptr) {
+    if (ptr > last || ptr < first) {
+      _invalid_parameter_noinfo();
+    }
+    ShaderVecIter it;
+    it.container = this;
+    it.ptr = (char **)ptr;
+    return it;
+  }
+  ShaderVecIter Begin() { return At(first); }
+  u32 Offset(const ShaderVecIter &where, const ShaderVecIter &from) {
+    if (where.container == 0 || where.container != from.container) {
+      _invalid_parameter_noinfo();
+    }
+    return (int **)where.ptr - (int **)from.ptr;
+  }
 };
 
 // FUNCTION: LEGOBATMAN 0x006a0850
@@ -1303,34 +1319,10 @@ void PtrVecInsert::InsertN(ShaderVecIter where, u32 count, int *const &val) {
 
 // STUB: LEGOBATMAN 0x006a0a20
 ShaderVecIter PtrVecInsert::insert(ShaderVecIter where, int *const &val) {
-  int **f = first;
-  u32 size = f == 0 ? 0 : (u32)(last - f);
-  u32 off;
-  if (size == 0) {
-    off = 0;
-  } else {
-    if (f > last) {
-      _invalid_parameter_noinfo();
-    }
-    if (where.container == 0 || where.container != this) {
-      _invalid_parameter_noinfo();
-    }
-    off = (int **)where.ptr - f;
-  }
+  i32 off = Size() == 0 ? 0 : (i32)Offset(where, Begin());
   InsertN(where, 1, val);
-  int **p = first;
-  if (p > last) {
-    _invalid_parameter_noinfo();
-  }
-  where.ptr = p;
-  p = p + off;
-  if (p > last || p < first) {
-    _invalid_parameter_noinfo();
-  }
-  ShaderVecIter it;
-  it.container = this;
-  it.ptr = p;
-  return it;
+  where = Begin();
+  return At((int **)where.ptr + off);
 }
 
 // FUNCTION: LEGOBATMAN 0x006a0ab0
@@ -1347,24 +1339,15 @@ ShaderCompilerParser::ShaderCompilerParser()
   scope_count = 0;
 }
 
-// STUB: LEGOBATMAN 0x006a0b70
+// FUNCTION: LEGOBATMAN 0x006a0b70
 void PtrVecPushBack::push_back(int *const &val) {
-  int **f = first;
-  u32 size = f == 0 ? 0 : (u32)(last - f);
-  if (f && size < (u32)(end_cap - f)) {
+  if (Size() < Capacity()) {
     int **p = last;
     *p = val;
     last = p + 1;
-    return;
+  } else {
+    insert(End(), val);
   }
-  int **l = last;
-  if (f > l) {
-    _invalid_parameter_noinfo();
-  }
-  PtrVecIter w;
-  w.container = this;
-  w.ptr = l;
-  insert(w, val);
 }
 
 // FUNCTION: LEGOBATMAN 0x006a10a0

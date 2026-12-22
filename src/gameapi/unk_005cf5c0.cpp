@@ -111,18 +111,20 @@ void FUN_005cf760(char *obj, i32 type, i32 sfx) {
 }
 
 // STUB: LEGOBATMAN 0x005cf890
-void Unk005cf890(char *obj, f32 a) {
-  f32 t = a - (*(f32 *)(obj + 0x17c) - *(f32 *)(obj + 0x9a4));
-  f32 s;
-  if (t > 0.0f) {
+void FUN_005cf890(char *obj, f32 a, i32 b) {
+  a -= *(f32 *)(obj + 0x17c) - *(f32 *)(obj + 0x9a4);
+  if (a > 0.0f) {
     f32 *p = (f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24));
-    s = NuFsqrt(p[0xb8 / 4] * -2.0 * t);
-    if (*(i32 *)&s == 0 && !(*(f32 *)(obj + 0x6c) < t))
-      return;
-  } else if (*(i32 *)&s == 0) {
+    f64 k = p[0xb8 / 4] * -2.0;
+    a = NuFsqrt(k * a);
+    if (b != 0 || *(f32 *)(obj + 0x6c) < a) {
+      *(f32 *)(obj + 0x6c) = a;
+    }
     return;
   }
-  *(f32 *)(obj + 0x6c) = t;
+  if (b != 0) {
+    *(f32 *)(obj + 0x6c) = a;
+  }
 }
 // FUNCTION: LEGOBATMAN 0x005cf920
 void Unk005cf920(char *obj) {
@@ -252,8 +254,7 @@ i32 StartBigJump(GameObject_s *object, V3_5cfa30 *destination, i32 mode,
   } else {
     _ResetAnimPacket(obj + 8, -1);
   }
-  dur = *(f32 *)(obj + 0x998) * duration_scale;
-  *(f32 *)(obj + 0x998) = dur;
+  *(f32 *)(obj + 0x998) *= duration_scale;
   V3_5cfa30 *ext = (V3_5cfa30 *)(obj + 0x94c);
   *ext = *(V3_5cfa30 *)(obj + 0x5c);
   *(f32 *)(obj + 0x98c) = 0.0f;
@@ -300,9 +301,7 @@ void FUN_005cfc30(Unk5cfc30Obj *obj, f32 *p, f32 *out) {
         obj->p50->slots[idx] != 0) {
       src = &obj->slots[idx * 16];
     }
-    out[0] = src[0];
-    out[1] = src[1];
-    out[2] = src[2];
+    *(V3_5cfa30 *)out = *(V3_5cfa30 *)src;
   }
 }
 
@@ -373,26 +372,21 @@ void PlayJumpSfx(void *object_, i32 type);
 
 // STUB: LEGOBATMAN 0x005d0080
 i32 FUN_005d0080(char *obj) {
-  f32 zero = 0.0f;
-  f32 d;
-  i16 a;
-  i32 b = g_unk009604d8;
-  if (b != -1 && g_unk00961954 != -1 &&
-      *(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + g_unk00961954 * 4) !=
-          0) {
-    *(u8 *)(obj + 0x9db) = (u8)b;
+  if (g_unk009604d8 != -1 && g_unk00961954 != -1 &&
+      (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[g_unk00961954] != 0) {
+    *(u8 *)(obj + 0x9db) = (u8)g_unk009604d8;
     ResetAnimPacket(obj + 8, -1);
-    a = g_unk00961954;
+    i16 a = g_unk00961954;
     *(i16 *)(obj + 0x9d0) = a;
-    d = AnimDuration(*(i16 *)(obj + 0x15b0), a, zero, zero, 1);
+    f32 d = AnimDuration(*(i16 *)(obj + 0x15b0), a, 0.0f, 0.0f, 1);
     *(f32 *)(obj + 0x98c) = d;
-    if (d <= zero) {
+    if (d <= 0.0f) {
       *(f32 *)(obj + 0x98c) = 1.0f;
     }
     *(u32 *)(obj + 0x130c) |= 0x400000;
-    *(f32 *)(obj + 0x11e4) = d;
+    *(f32 *)(obj + 0x11e4) = 0.0f;
     *(u32 *)(obj + 0x9e4) &= 0xffff7fff;
-    *(f32 *)(obj + 0x11c8) = d;
+    *(f32 *)(obj + 0x11c8) = 0.0f;
     PlayJumpSfx(obj, 2);
     return 1;
   }
@@ -408,7 +402,6 @@ void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, void *source);
 
 // STUB: LEGOBATMAN 0x005d0160
 void FUN_005d0160(char *obj) {
-  f32 zero = 0.0f;
   if (g_unk009604d8 != -1) {
     if (*(i8 *)(obj + 0x9db) == g_unk009604d8) {
       if ((*(u32 *)(obj + 0x130c) & 0x400000) &&
@@ -416,7 +409,7 @@ void FUN_005d0160(char *obj) {
         *(u32 *)(obj + 0x130c) &= ~0x400000;
       }
       i16 a = *(i16 *)(obj + 0x9d0);
-      if (*(i32 *)(a * 4 + *(char **)(*(char **)(obj + 0x50) + 0xc)) != 0) {
+      if ((*(i32 **)(*(char **)(obj + 0x50) + 0xc))[a] != 0) {
         if (CurrentAnim(obj + 8) != *(i16 *)(obj + 0x9d0)) {
           return;
         }
@@ -737,12 +730,11 @@ i32 FUN_005d0ab0(char *obj) {
     FUN_005cf760(obj, 0, -1);
     *(u32 *)(obj + 0x9e4) |= 0x40000;
     i16 a = g_unk00961a40;
-    if (a != -1 &&
-        *(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + (i32)a * 4) != 0) {
+    if (a != -1 && (*(i32 **)(*(char **)(obj + 0x50) + 0xc))[a] != 0) {
       *(i16 *)(obj + 0x9d0) = a;
     }
     if ((*(u8 *)(obj + 0x1fc) & 0x80) &&
-        !(g_unk0095f728 & *(u32 *)(*(char **)(obj + 0x112c) + 4)) && !r) {
+        !(*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f728) && !r) {
       FUN_005cf890(obj, g_unk00960bcc, 1);
       GameAudio_PlaySfx(0x95, (nuvec_s *)(obj + 0x19c), r, r);
       return r + 1;
@@ -796,9 +788,9 @@ void FUN_005d0bf0(char *obj, f32 x, f32 y) {
   if (y > zero) {
     f32 t = y - (*(f32 *)(obj + 0x17c) - *(f32 *)(obj + 0x9a4));
     if (t > zero) {
-      t = NuFsqrt(*(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb8) *
-                  -2.0 * t);
-      if (t >= *(f32 *)(obj + 0x6c)) {
+      f64 k = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb8) * -2.0;
+      t = NuFsqrt(k * t);
+      if (t > *(f32 *)(obj + 0x6c)) {
         *(f32 *)(obj + 0x6c) = t;
       }
     }

@@ -304,7 +304,7 @@ int FUN_005d5150(Sel005d5150 *s) {
 }
 // write it here
 
-// STUB: LEGOBATMAN 0x005d51e0
+// FUNCTION: LEGOBATMAN 0x005d51e0
 void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3) {
   if (g_unk00ac6f24 != NULL && (Unk5d51e0Hint *)g_unk00ac6f24 == h) {
     return;
@@ -314,11 +314,11 @@ void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3) {
       if (h->completed != 0 && arg3 == 0) {
         return;
       }
-      if (0.0f > h->cooldown) {
+      if (h->cooldown > 0.0f) {
         return;
       }
     }
-    g_unk00ac6f34 = g_unk00ac6f38 = 0.0f;
+    g_unk00ac6f38 = g_unk00ac6f34 = 0.0f;
   } else {
     g_unk00ac6f24 = NULL;
     return;

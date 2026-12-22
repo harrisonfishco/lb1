@@ -237,12 +237,13 @@ void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end) {
 NUHSPECIAL *CharScene_FindHSpecial(CSWORLD *world, i32 id) {
   NUHSPECIAL *sp;
 
-  if (CharScene_Area != NULL && CharScene_Area[id].scene != NULL)
-    sp = &CharScene_Area[id].special;
-  else if (world->character_scenes[id].scene != NULL)
+  if (CharScene_Area == NULL || CharScene_Area[id].scene == NULL) {
+    if (world->character_scenes[id].scene == NULL)
+      return NULL;
     sp = &world->character_scenes[id].special;
-  else
-    return NULL;
+  } else {
+    sp = &CharScene_Area[id].special;
+  }
   if (sp != NULL && NuSpecialExistsFn(sp) == 0)
     return NULL;
   return sp;
@@ -786,59 +787,34 @@ extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c,
 
 // STUB: LEGOBATMAN 0x00620160
 void DrawHoseEx(HOSECHARDATA_s *data, numtx_s *mtx, HOSEMTL_s *mtl, f32 width) {
-  __declspec(align(16)) f32 in[4][3];
+  nuvec_s in[4];
   __declspec(align(16)) f32 out[4][4];
   i8 *loc;
-  f32 *m;
   i32 n;
   i32 i;
+  f32 one = 1.0f;
 
-  if (data != 0 && mtx != 0) {
-    if (width >= 1.0f) {
-      if (mtl == 0)
-        mtl = g_hoseMtl;
-      loc = (i8 *)&data->hose_locator;
-      if (loc[0] != -1) {
-        i32 first = loc[0];
-        n = 0;
-        if (first != -1) {
-          m = (f32 *)((u8 *)mtx + first * 0x40 + 0x30);
-          in[0][0] = m[0];
-          in[0][1] = m[1];
-          in[0][2] = m[2];
-        }
-        n = (first != -1);
-        if (loc[1] != -1) {
-          m = (f32 *)((u8 *)mtx + loc[1] * 0x40 + 0x30);
-          in[n][0] = m[0];
-          in[n][1] = m[1];
-          in[n][2] = m[2];
+  if (data != 0 && mtx != 0 && one <= width) {
+    if (mtl == 0)
+      mtl = g_hoseMtl;
+    loc = (i8 *)&data->hose_locator;
+    if (loc[0] != -1) {
+      n = 0;
+      for (i = 0; i < 4; i++) {
+        i32 ix = loc[i];
+        if (ix != -1) {
+          in[n] = *(nuvec_s *)((u8 *)mtx + ix * 0x40 + 0x30);
           n++;
         }
-        if (loc[2] != -1) {
-          m = (f32 *)((u8 *)mtx + loc[2] * 0x40 + 0x30);
-          in[n][0] = m[0];
-          in[n][1] = m[1];
-          in[n][2] = m[2];
-          n++;
+      }
+      if (n >= 3) {
+        for (i = 0; i < n; i++) {
+          out[i][0] = in[i].x;
+          out[i][1] = in[i].y;
+          out[i][2] = in[i].z;
+          out[i][3] = one;
         }
-        if (loc[3] != -1) {
-          m = (f32 *)((u8 *)mtx + loc[3] * 0x40 + 0x30);
-          in[n][0] = m[0];
-          in[n][1] = m[1];
-          in[n][2] = m[2];
-          n++;
-        }
-        if (n >= 3) {
-          for (i = 0; i < n; i++) {
-            out[i][0] = in[i][0];
-            out[i][1] = in[i][1];
-            out[i][2] = in[i][2];
-            out[i][3] = 1.0f;
-          }
-          NuRndrCurve(out[0], n, 3, g_unk00851084, g_unk00963fb0, mtl, -1,
-                      0.0f);
-        }
+        NuRndrCurve(out[0], n, 3, g_unk00851084, g_unk00963fb0, mtl, -1, 0.0f);
       }
     }
   }

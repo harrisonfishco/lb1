@@ -136,20 +136,19 @@ i32 FUN_00659a20(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff,
   }
   if (obj->b24c == 0xff && !(obj->f1414 & 0xc0000))
     goto fail;
-  if (0.0f < obj->f112c->f28 && !special)
+  if (!(obj->f112c->f28 > 0.0f) && !special)
     goto fail;
   if (obj->b15c0 == 0)
     goto fail;
   if (ClimbType_Allowed(obj, obj->b8c0))
     goto fail;
   {
-    char t = obj->b8c0;
-    if (t >= 0 && t < 0x20) {
-      if (ClimbTypes[t].flags & 0x800000)
+    if (obj->b8c0 >= 0 && obj->b8c0 < 0x20) {
+      if (ClimbTypes[obj->b8c0].flags & 0x800000)
         goto fail;
     }
     double fa = NuFabs(obj->f8b8);
-    if (!(NuSinApprox(0x78e3) > fa))
+    if (!(fa < NuSinApprox(0x78e3)))
       goto fail;
     u16 cur;
     if (special) {

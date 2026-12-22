@@ -1,6 +1,8 @@
 // batman/unk_00481b80.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include <string.h>
+
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -24,12 +26,12 @@ int NuSpecialFind(void *scene, Special00481d70 *out, char *name, i32 flags);
 int NuSpecialExistsFn(Special00481d70 *sp);
 void NuSpecialSetVisibility(Special00481d70 *special, i32 visible);
 
-// STUB: LEGOBATMAN 0x00481d70
+// FUNCTION: LEGOBATMAN 0x00481d70
 void FUN_00481d70(void *a, void *b, char **args, i32 count) {
-  i32 i = 0;
   i32 visible = 1;
-  Special00481d70 special = {0, 0, 0};
-  for (; i < count; i++) {
+  Special00481d70 special;
+  memset(&special, 0, sizeof(special));
+  for (i32 i = 0; i < count; i++) {
     char *s = NuStrIStr(args[i], "name=");
     if (s != 0) {
       s += NuStrLen("name=");
@@ -122,10 +124,11 @@ void FUN_00481fa0(void *a, void *b, char **args, i32 count) {
     do {
       char *s = NuStrIStr(args[i], "name=");
       if (s != 0) {
-        found = (Entry00481fa0 *)GizmoPickup_FindByName((WORLDINFO_s *)WORLD,
-                                                        s + NuStrLen("name="));
+        s += NuStrLen("name=");
+        found =
+            (Entry00481fa0 *)GizmoPickup_FindByName((WORLDINFO_s *)WORLD, s);
       } else if ((s = NuStrIStr(args[i], "id=")) != 0) {
-        id = NuAToI(s + NuStrLen("id") + 1);
+        id = NuAToI(s + 1 + NuStrLen("id"));
       } else if (NuStrIStr(args[i], "FALSE") != 0) {
         flag = 0;
       }
@@ -133,10 +136,9 @@ void FUN_00481fa0(void *a, void *b, char **args, i32 count) {
     } while (i < count);
   }
   if (found != 0) {
-    u32 v = flag & 1;
-    found->f1 = v;
-    found->f2 = v;
-    found->f7 = v;
+    found->f1 = flag;
+    found->f2 = flag;
+    found->f7 = flag;
     return;
   }
   if (id >= 0) {
@@ -148,10 +150,9 @@ void FUN_00481fa0(void *a, void *b, char **args, i32 count) {
           break;
         }
         if (e->f3 == 0 && e->id == id) {
-          u32 v = flag & 1;
-          e->f1 = v;
-          e->f2 = v;
-          e->f7 = v;
+          e->f1 = flag;
+          e->f2 = flag;
+          e->f7 = flag;
         }
         i++;
         e = (Entry00481fa0 *)((char *)e + 0x2c);

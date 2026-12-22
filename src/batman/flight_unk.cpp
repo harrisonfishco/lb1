@@ -39,8 +39,23 @@ typedef struct FLIGHTP138_s {
   FLIGHTEFFECTS *effects; // 0x08
 } FLIGHTP138;
 
+struct V3 {
+  f32 x, y, z;
+};
+struct FLIGHTTURRETENT {
+  void *turret; // 0x00
+  void *blowup; // 0x04
+  u16 count;    // 0x08
+  V3 *vecs;     // 0x0c
+  u16 zero;     // 0x10
+  u8 pad12[0x18 - 0x12];
+};
+
 typedef struct FLIGHTDATA_s {
-  u8 pad0[0xc8];
+  i32 count;                 // 0x00
+  FLIGHTTURRETENT ent[3];    // 0x04
+  i32 vcount;                // 0x4c
+  V3 vecs[10];               // 0x50
   GIZAIMESSAGE *mad_turret1; // 0xc8
   GIZAIMESSAGE *mad_turret2; // 0xcc
   FLIGHTOBJ *boss_chopper;   // 0xd0
@@ -56,7 +71,7 @@ typedef struct FLIGHTWORLD_s {
 } FLIGHTWORLD;
 
 // GLOBAL: LEGOBATMAN 0x009cee28
-extern FLIGHTDATA FlightData;
+static FLIGHTDATA FlightData;
 
 void Flight_Reset(WORLDINFO *world);
 void Flight_Update(WORLDINFO *world);
@@ -70,32 +85,9 @@ struct nuhspecial_s {
   void *a;
   void *b;
   void *c;
-  void *d;
-};
-struct V3 {
-  f32 x, y, z;
-};
-struct FLIGHTTURRETENT {
-  void *turret;
-  void *blowup;
-  u16 count;
-  void *vecs;
-  u16 zero;
-  i32 pad;
-};
-struct FLIGHTDATA_b {
-  u8 pad0[0x4c];
-  i32 count;
-  u8 pad50[0x74 - 0x50];
-  FLIGHTTURRETENT ent[4];
-  u8 paddc[0xe8 - 0xdc];
-  i32 vcount;
-  u8 pade8[0xec - 0xe8];
-  f32 vecs[31];
 };
 extern i32 g_unk009ca8b8;
 extern u8 g_unk00961c48;
-extern FLIGHTDATA_b FlightData_b;
 int NuSpecialFind(void *scene, nuhspecial_s *out, char *name, int flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 f32 *NuSpecialGetPos(nuhspecial_s *sp);
@@ -104,50 +96,49 @@ void *GizmoBlowUp_FindByName(WORLDINFO *world, char *name);
 
 // STUB: LEGOBATMAN 0x00511010
 void Flight_Reset(WORLDINFO *world) {
-  char name[16];
+  char name[20];
   nuhspecial_s sp;
-  i32 i;
-  f32 *dst;
   if (world == 0 || *(i32 *)((char *)world + 0x2b0c) == 0)
     return;
-  memset(&FlightData_b, 0, 0xd4);
+  memset(&FlightData, 0, sizeof(FlightData));
   if (*(i32 *)((char *)world + 0x12c) == g_unk009ca8b8) {
-    dst = FlightData_b.vecs;
-    i = 0;
+    V3 *v = FlightData.vecs;
+    i32 i = 0;
+    i32 n = 10;
     do {
       i++;
       NuSPrintf(name, "MAD_turret%02d", i);
       NuSpecialFind(*(void **)((char *)world + 0x140), &sp, name, 0);
       if (NuSpecialExistsFn(&sp)) {
-        V3 *p = (V3 *)NuSpecialGetPos(&sp);
-        *(V3 *)dst = *p;
-        FlightData_b.vcount++;
+        *v = *(V3 *)NuSpecialGetPos(&sp);
+        FlightData.vcount++;
       }
-      dst += 3;
-    } while (--i);
+      v++;
+    } while (--n);
   }
-  i = 1;
+  i32 i = 1;
+  FLIGHTTURRETENT *e = FlightData.ent;
+  i32 n = 3;
   do {
     NuSPrintf(name, "turret%d", i);
     void *sys = *(void **)((char *)world + 0x47cc);
     if (sys != 0) {
-      FLIGHTTURRETENT *e =
-          (FLIGHTTURRETENT *)&FlightData_b.vecs[2 + (i - 1) * 6];
       e->turret = GizTurret_FindByName(sys, name);
       if (e->turret != 0) {
         NuSPrintf(name, "scare_bup%d", i);
         e->blowup = GizmoBlowUp_FindByName(world, name);
         if (e->blowup != 0) {
-          e->count = (u16)FlightData_b.vcount;
-          e->vecs = &FlightData_b.vecs[2];
+          e->count = (u16)FlightData.vcount;
+          e->vecs = FlightData.vecs;
           e->zero = 0;
-          FlightData_b.count++;
+          FlightData.count++;
           *((u8 *)e->turret + 0x12d) = g_unk00961c48;
         }
       }
     }
     i++;
-  } while (--i);
+    e++;
+  } while (--n);
 }
 
 // STUB: LEGOBATMAN 0x005111f0

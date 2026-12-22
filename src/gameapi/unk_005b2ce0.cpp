@@ -605,8 +605,8 @@ void GizSpinner_StoreProgressData(void *world_ptr, void *unused,
       SPINNER *spinner = &world->spinners[i];
       save[i].stored = 1;
       save[i].s7e = spinner->s7e;
-      save[i].b6_2 = spinner->paused == 0;
-      save[i].b6_1 = spinner->baa_2 == 0;
+      save[i].b6_2 = !spinner->paused;
+      save[i].b6_1 = !spinner->baa_2;
       if (GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts))
         save[i].anim_pos = 0.0f;
       if (((struct GAMEANIMSET_s *)spinner->parts)->state == 2)
@@ -821,16 +821,23 @@ i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position,
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
 
-// STUB: LEGOBATMAN 0x005b2f60
+// FUNCTION: LEGOBATMAN 0x005b2f60
 static GameObject_s *FUN_005b2f60(void *key) {
   if (g_unk009604b4 == -1)
     return 0;
   for (i32 i = 0; i < 8; i++) {
-    GameObject_s *p = Player[i];
-    if (p && p->b9db == g_unk009604b4 && p->techno == key)
-      return p;
+    if (Player[i] && Player[i]->b9db == g_unk009604b4 &&
+        Player[i]->techno == key)
+      return Player[i];
   }
   return 0;
+}
+
+// Keeps FUN_005b2f60 alive and static until its caller (0x005b63c0) is in this
+// file.
+void Unk_InlineUser_005b2f60(void *a, void *b, GameObject_s **out) {
+  if (FUN_005b2f60(a))
+    out[0] = FUN_005b2f60(b);
 }
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);

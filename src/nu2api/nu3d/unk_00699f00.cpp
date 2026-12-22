@@ -145,9 +145,15 @@ void Unk_InlineUser_0069a500(char *buf, f32 v) { FUN_0069a500(buf, v); }
 extern "C" int Unk_0073cd6b4(char *buf, const char *fmt, double a, double b,
                              double c, double d);
 
-// STUB: LEGOBATMAN 0x0069a550
-void FormatFloat4(char *buf, f32 x, f32 y, f32 z, f32 w) {
+// FUNCTION: LEGOBATMAN 0x0069a550
+static void FormatFloat4(char *buf, f32 x, f32 y, f32 z, f32 w) {
   Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", x, y, z, w);
+}
+
+// Keeps FormatFloat4 alive and static until its callers (0x69aa50...) are in
+// this file.
+void Unk_InlineUser_0069a550(char *buf, f32 x, f32 y, f32 z, f32 w) {
+  FormatFloat4(buf, x, y, z, w);
 }
 
 // STUB: LEGOBATMAN 0x0069a590
@@ -279,17 +285,16 @@ struct Unk69a6b0Obj {
 // STUB: LEGOBATMAN 0x0069a6b0
 SCPNode *Unk69a6b0Obj::Run(const char *src, i32 len, SCPAlloc *buf, i32 off,
                            SCPArena *mem) {
-  i32 n = len;
-  if (n < 0) {
-    n = (i32)strlen(src);
+  if (len < 0) {
+    len = (i32)strlen(src);
   }
-  i32 total = off + n;
+  i32 total = off + len;
   buf->len = 0;
   if (buf->cap < total) {
     buf->Resize(total);
   }
   buf->len = total;
-  strncpy(buf->data + off, src, n);
+  strncpy(buf->data + off, src, len);
   memset(buf->data, 0x20, off);
   for (i32 i = 0; i < off; i += 100) {
     buf->data[i] = 10;

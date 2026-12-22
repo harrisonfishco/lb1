@@ -18,7 +18,7 @@ typedef struct numtl_s {
   u16 filler5;
 } NUMTL;
 
-void NuMtlUpdatePS(NUMTL *mtl);
+extern "C" void NuMtlUpdatePS(NUMTL *mtl);
 
 #if 0
 typedef int32_t i32;
@@ -103,7 +103,7 @@ typedef struct nushadermtldesc_s {
 
     union {
         struct {
-            i16 shader_id;         // 0x140 — assigned by NuMtlUpdatePS
+            i16 shader_id;         // 0x140 - assigned by NuMtlUpdatePS
             i16 shader_variant_id; // 0x142 (-1 when unvarianted)
         };
         i16 shader_ids[2];
@@ -204,67 +204,93 @@ extern "C" void *NuShaderManagerRetrieveShaderVariant(NUSHADERMTLDESC *desc, voi
 
 NuVertexFormatPS *NuGetVertexDeclaration(NUVERTEXDESCRIPTOR vtx_desc);
 
-// from saga nu2api/nu3d/numtl.cpp
-// STUB: LEGOBATMAN 0x006ef910
-// PC body diverges from saga (DX9 shader manager thiscalls on 0x9d08d0); not
-// attempted
-void NuMtlUpdatePS(numtl_s *mtl) {
-    if (0 < mtl->tex_id) {
-        mtl->shader_desc.diffuse_map_tex_id[0] = mtl->tex_id;
-
-        i32 count = mtl->shader_desc.unknown_a8;
-        if (count == 0) {
-            count = 1;
-        }
-        mtl->shader_desc.unknown_a8 = count;
-
-        // Vtx-desc tex-unit nibble: at least one unit.
-        u8 b = ((u8 *)&mtl->shader_desc.vtx_desc)[1];
-        u8 units = (b >> 3) & 7;
-        if (units == 0) {
-            units = 1;
-        }
-        ((u8 *)&mtl->shader_desc.vtx_desc)[1] = (b & 199) | (units << 3);
-    }
-
-    if ((((u8 *)&mtl->shader_desc.vtx_desc)[3] & 4) != 0) {
-        mtl->shader_desc.flagsbits_1bb |= 0x80;
-        mtl->shader_desc.flags |= 0x200000;
-    }
-
-    if (0 < mtl->shader_desc.shader_id) {
-        NuShaderManagerReleaseShader(NuShaderManagerGetShaderById(mtl->shader_desc.shader_id));
-    }
-    if (0 < mtl->shader_desc.shader_variant_id) {
-        NuShaderManagerReleaseShader(NuShaderManagerGetShaderById(mtl->shader_desc.shader_variant_id));
-    }
-
-    if (((char *)&mtl->attribs)[6] < 0 && mtl->display_list == NULL) {
-        if (mtl->shader_desc.blend_op2 != 0xff) {
-            ((u8 *)&mtl->shader_desc.vtx_desc)[2] |= 4;
-            void *shader = NuShaderManagerRetrieveShader(&mtl->shader_desc, mtl);
-            if (shader != NULL) {
-                mtl->shader_desc.shader_id = *(i16 *)shader;
-            }
-        }
-    } else if (mtl->shader_desc.blend_op2 != 0xff) {
-        void *shader = NuShaderManagerRetrieveShaderVariant(&mtl->shader_desc, mtl, 0x10);
-        if (shader != NULL) {
-            mtl->shader_desc.shader_variant_id = -1;
-            mtl->shader_desc.shader_id = *(i16 *)shader;
-        }
-    }
-
-    mtl->vertex_decl = NuGetVertexDeclaration(mtl->shader_desc.vtx_desc);
-
-    if (mtl->tex_id == 0) {
-        i32 packed = ((i32)(mtl->diffuse_color.r * 255.0f) & 0xff) | 0xff000000 |
-                     (((i32)(mtl->diffuse_color.g * 255.0f) & 0xff) << 8) |
-                     (((i32)(mtl->diffuse_color.b * 255.0f) & 0xff) << 16);
-        mtl->shader_desc.diffuse_color[0] = (NUCOLOUR32)packed;
-    }
-}
 #endif
+
+struct Unk00693010Shader;
+void NuShaderManagerReleaseShader(Unk00693010Shader *shader);
+char *Unk_006930b0(u32 index);
+extern "C" void *NuShaderManagerRetrieveShader(const void *desc,
+                                               const void *material);
+extern "C" void *NuShaderManagerRetrieveShaderVariant(const void *desc,
+                                                      const void *material,
+                                                      i32 variant);
+i32 FUN_007a46d0(i32 a, i32 b);
+
+class CD3DCore {
+public:
+  i32 FUN_0052bac0();
+  i32 FUN_0052bae0();
+  void FUN_0052bb00(char a, char b, i32 mode);
+};
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern CD3DCore g_d3dCoreGrab;
+
+struct MtlShaderFlags1f0 {
+  u32 lo : 11;
+  u32 tex_units : 3;
+  u32 mid : 4;
+  u32 is_2d : 1;
+  u32 hi : 13;
+};
+
+// The fields of the material that NuMtlUpdatePS reads.
+struct MtlUpdateView {
+  char pad00[0x3c];
+  i32 f3c;
+  u32 flags40;
+  u32 flags44;
+  char pad48[0x74 - 0x48];
+  i16 tex_id;
+  char pad76[0x15c - 0x76];
+  u8 b15c;
+  char pad15d[0x1f0 - 0x15d];
+  MtlShaderFlags1f0 flags1f0;
+  i16 shader_id;
+  i16 shader_variant_id;
+  char pad1f8[0x270 - 0x1f8];
+  u32 flags270;
+  char pad274[0x2bc - 0x274];
+  i32 f2bc;
+};
+
+// FUNCTION: LEGOBATMAN 0x006ef910
+extern "C" void NuMtlUpdatePS(NUMTL *material) {
+  MtlUpdateView *mtl = (MtlUpdateView *)material;
+  if (mtl->tex_id > 0) {
+    if (mtl->b15c <= 0) {
+      mtl->b15c = 1;
+    }
+    if (mtl->flags1f0.tex_units <= 0) {
+      mtl->flags1f0.tex_units = 1;
+    }
+  }
+  if ((mtl->flags44 & 0x800000) && mtl->f3c == 0) {
+    mtl->flags1f0.is_2d = 1;
+  }
+  if (mtl->shader_id > 0) {
+    NuShaderManagerReleaseShader(
+        (Unk00693010Shader *)Unk_006930b0(mtl->shader_id));
+  }
+  if (mtl->shader_variant_id > 0) {
+    NuShaderManagerReleaseShader(
+        (Unk00693010Shader *)Unk_006930b0(mtl->shader_variant_id));
+  }
+  if (mtl->flags270 & 0x2000) {
+    mtl->flags40 &= 0xffff3fff;
+  }
+  if ((mtl->flags44 & 0x800000) && mtl->f3c == 0) {
+    mtl->shader_id =
+        *(i16 *)NuShaderManagerRetrieveShader((char *)mtl + 0xb4, mtl);
+  } else {
+    i16 *a = (i16 *)NuShaderManagerRetrieveShaderVariant(
+        (char *)mtl + 0xb4, mtl, g_d3dCoreGrab.FUN_0052bac0());
+    i16 *b = (i16 *)NuShaderManagerRetrieveShaderVariant(
+        (char *)mtl + 0xb4, mtl, g_d3dCoreGrab.FUN_0052bae0());
+    mtl->shader_id = *a;
+    mtl->shader_variant_id = *b;
+  }
+  mtl->f2bc = FUN_007a46d0(*(i32 *)&mtl->flags1f0, 0);
+}
 
 void NuMtlAnimateShaderMtlTextures(f32 frame_time);
 
@@ -525,14 +551,6 @@ void FUN_006efba0(Unk006efba0Mtl *m) {
   g_unk009a195c = -1.0f;
 }
 
-class CD3DCore {
-public:
-  void FUN_0052bb00(char a, char b, i32 mode);
-};
-char *Unk_006930b0(u32 index);
-
-// GLOBAL: LEGOBATMAN 0x009d08d0
-extern CD3DCore g_d3dCoreGrab;
 // GLOBAL: LEGOBATMAN 0x0094c0bb
 extern u8 g_unk0094c0bb;
 
@@ -661,8 +679,8 @@ void fun_00601630(NUMTL *material, NUMTL *source) {
   m->r2c = r2c;
   m->r30 = r30;
   m->r34 = r34;
-  m->r38 = r30;
-  m->r3c = r34;
+  m->r38 = r38;
+  m->r3c = r3c;
 }
 
 // FUNCTION: LEGOBATMAN 0x006f01e0
@@ -1044,25 +1062,23 @@ extern NUVEC g_NumtlUnk_29f1968[8];
 
 // STUB: LEGOBATMAN 0x00727790
 void FUN_00727790(NUVEC *v) {
-  f32 pitch, yaw;
+  NUVEC ang; // x = pitch, y = yaw
   f32 len;
-  NuRndrAnglesBetweenPoints(v, &pitch, &yaw);
-  if (pitch < g_NumtlUnk_85d3dc) {
-    pitch = g_NumtlUnk_85d3dc;
+  NuRndrAnglesBetweenPoints(v, &ang.x, &ang.y);
+  if (g_NumtlUnk_85d3dc > ang.x) {
+    ang.x = g_NumtlUnk_85d3dc;
   }
-  f32 d = v->x * v->x + v->y * v->y + v->z * v->z;
-  len = NuFsqrt(d);
+  len = NuFsqrt(v->x * v->x + v->y * v->y + v->z * v->z);
   v->x = 0.0f;
   v->y = 0.0f;
   v->z = len;
-  FUN_007276e0(v, pitch, yaw);
-  NUVEC *p = g_NumtlUnk_29f1968;
-  for (i32 i = 0; p < g_NumtlUnk_29f1968 + 8; i += 0x10000, p++) {
-    i32 a = i / 8;
-    p->x = NuSinApprox(a + 0x4000);
-    p->y = -NuSinApprox(a);
-    p->z = 0.0f;
-    FUN_007276e0(p, pitch, yaw);
+  FUN_007276e0(v, ang.x, ang.y);
+  for (i32 i = 0; i < 8; i++) {
+    i32 a = i * 0x10000 / 8;
+    g_NumtlUnk_29f1968[i].x = NuSinApprox(a + 0x4000);
+    g_NumtlUnk_29f1968[i].y = -NuSinApprox(a);
+    g_NumtlUnk_29f1968[i].z = 0.0f;
+    FUN_007276e0(&g_NumtlUnk_29f1968[i], ang.x, ang.y);
   }
 }
 
@@ -1083,11 +1099,11 @@ i32 numtl_renderplane;
 // An empty function (0x006fceb0 is a lone `ret`), see nutexanm_gen.cpp.
 static void NuErrorUnk006fceb0(...) {}
 
-NUMTL *NuMtlCreatePoolPC(i32 count, u32 render_plane, i32 is_3d);
+// Keeps the calls to the empty hook alive.
+void Unk_HookUser_006fceb0(void *p) { NuErrorUnk006fceb0(p); }
 
 struct NUMTL_PS;
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
-void FUN_006fceb0(void);
 extern i32 g_unk029f45f4;
 extern i32 g_unk029f44ac;
 extern NUMTL_PS **g_unk029f44b0;
@@ -1095,15 +1111,21 @@ extern NUMTL_PS **g_unk029f44b0;
 extern u8 *g_unk029ee864;
 extern i32 g_unk029f189c;
 
+// The word at NUMTL_PS +0x1f0.
+struct MtlPSFlags1f0 {
+  u32 lo : 18;
+  u32 is_2d : 1;
+  u32 hi : 13;
+};
+
 // STUB: LEGOBATMAN 0x00727b60
-static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 count, u32 plane,
-                                                   i32 is_3d) {
+static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 is_3d, i32 count,
+                                                   u32 plane) {
   NUMTL_PS *m = NULL;
   NUMTL_PS *prev = NULL;
   i32 i;
   if (count > 0) {
-    u32 planebits = (plane & 0xff) << 4;
-    u32 flag = (is_3d == 0) << 18;
+    i32 planebits = (plane & 0xff) << 4;
     i32 n = count;
     do {
       u8 *p = NULL;
@@ -1116,7 +1138,7 @@ static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 count, u32 plane,
         q += 0x2c4;
       }
       if (p == NULL) {
-        FUN_006fceb0();
+        NuErrorUnk006fceb0();
       }
       m = (NUMTL_PS *)p;
       memset(p, 0, 0x2c4);
@@ -1130,7 +1152,7 @@ static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 count, u32 plane,
       if (is_3d != 0) {
         NuThreadCriticalSectionBegin(g_unk029f45f4);
         if (g_unk029f44ac == 0x80) {
-          FUN_006fceb0();
+          NuErrorUnk006fceb0();
         } else {
           g_unk029f44b0[g_unk029f44ac] = m;
           g_unk029f44ac++;
@@ -1139,7 +1161,7 @@ static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 count, u32 plane,
       } else {
         *(u32 *)(p + 0x44) |= 0x800000;
       }
-      *(u32 *)(p + 0x1f0) = (*(u32 *)(p + 0x1f0) & 0xfffbffff) | flag;
+      ((MtlPSFlags1f0 *)(p + 0x1f0))->is_2d = is_3d == 0;
       *(NUMTL_PS **)(p + 0x30) = prev;
       prev = m;
     } while (--n != 0);
@@ -1149,10 +1171,9 @@ static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 count, u32 plane,
 }
 
 // STUB: LEGOBATMAN 0x00727cc0
-NUMTL_PS *FUN_00727cc0(u32 *pool, i32 is_3d) {
-  u32 a = (*pool + 0xf) & ~0xf;
-  NUMTL_PS *m = (NUMTL_PS *)a;
-  *pool = a + 0x2c4;
+static NUMTL_PS *FUN_00727cc0(i32 unused, u32 *pool, i32 is_3d) {
+  NUMTL_PS *m = (NUMTL_PS *)((*pool + 0xf) & ~0xf);
+  *pool = ((*pool + 0xf) & ~0xf) + 0x2c4;
   memset(m, 0, 0x2c4);
   u8 *b = (u8 *)m;
   *(f32 *)(b + 0x54) = 1.0f;
@@ -1165,7 +1186,7 @@ NUMTL_PS *FUN_00727cc0(u32 *pool, i32 is_3d) {
   if (is_3d != 0) {
     NuThreadCriticalSectionBegin(g_unk029f45f4);
     if (g_unk029f44ac == 0x80) {
-      FUN_006fceb0();
+      NuErrorUnk006fceb0();
     } else {
       g_unk029f44b0[g_unk029f44ac] = m;
       g_unk029f44ac++;
@@ -1174,43 +1195,47 @@ NUMTL_PS *FUN_00727cc0(u32 *pool, i32 is_3d) {
   } else {
     *(u32 *)(b + 0x44) |= 0x800000;
   }
-  *(u32 *)(b + 0x1f0) ^=
-      ((*(u32 *)(b + 0x1f0) ^ ((is_3d == 0) << 18)) & 0x40000);
+  ((MtlPSFlags1f0 *)(b + 0x1f0))->is_2d = is_3d == 0;
   NuMtlCreatePS(m, is_3d);
   return m;
 }
 
+// Keeps FUN_00727cc0 alive and static until its callers (0x00727e10,
+// 0x00727e80) are in this file.
+void Unk_InlineUser_00727cc0(i32 a, u32 *pool) {
+  FUN_00727cc0(a, pool, 1);
+  FUN_00727cc0(a, pool, 0);
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x00727d90
+// FUNCTION: LEGOBATMAN 0x00727d90
 NUMTL *NuMtlCreate(i32 count) {
-  return NuMtlCreatePoolPC(count, numtl_renderplane, 0);
+  return (NUMTL *)FUN_00727b60(0, count, numtl_renderplane);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x00727db0
+// FUNCTION: LEGOBATMAN 0x00727db0
 NUMTL *NuMtlCreateEx(i32 count, u32 plane) {
-  return NuMtlCreatePoolPC(count, plane, 0);
+  return (NUMTL *)FUN_00727b60(0, count, plane);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x00727dd0
+// FUNCTION: LEGOBATMAN 0x00727dd0
 NUMTL *NuMtlCreate3D(i32 count) {
-  return (NUMTL *)FUN_00727b60(count, numtl_renderplane, 1);
+  return (NUMTL *)FUN_00727b60(1, count, numtl_renderplane);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x00727df0
+// FUNCTION: LEGOBATMAN 0x00727df0
 NUMTL *NuMtlCreateEx3D(i32 count, u32 plane) {
-  return NuMtlCreatePoolPC(count, plane, 1);
+  return (NUMTL *)FUN_00727b60(1, count, plane);
 }
 
 // FUNCTION: LEGOBATMAN 0x00727ea0
 extern f32 g_unk_009a7284;
 void SetUnk009a7284(f32 v) { g_unk_009a7284 = v; }
 
-// STUB: LEGOBATMAN 0x00727f20
-// matches (tested) once some other function in this TU calls the empty static
-// NuErrorUnk006fceb0 with a pointer argument; until then VC8 drops the call.
+// FUNCTION: LEGOBATMAN 0x00727f20
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane) {
   if (render_plane >= 0x18 || render_plane < 0)
     NuErrorUnk006fceb0();
@@ -1290,13 +1315,12 @@ struct Unk727f80Node {
   i32 key;
 };
 i32 FUN_007a46d0(i32 a, i32 b);
-void _NuMtlUpdatePS(Unk727f80Mtl *mtl);
 
 // STUB: LEGOBATMAN 0x00727f80
 void FUN_00727f80(Unk728050Obj *a, void *b) {
-  Unk727f80Node *node = (Unk727f80Node *)NuLstAlloc(g_unk029f4644);
-  Unk727f80Mtl *m = (Unk727f80Mtl *)FUN_00727b60(1, numtl_renderplane, 1);
   Unk727f80Mtl *src = (Unk727f80Mtl *)b;
+  Unk727f80Node *node = (Unk727f80Node *)NuLstAlloc(g_unk029f4644);
+  Unk727f80Mtl *m = (Unk727f80Mtl *)FUN_00727b60(1, 1, numtl_renderplane);
   node->mtl = m;
   node->src = src;
   node->key = ((Unk727f80Mtl *)a)->key;
@@ -1313,7 +1337,7 @@ void FUN_00727f80(Unk728050Obj *a, void *b) {
   node->mtl->f28 = t28;
   *(u16 *)node->mtl |= 1;
   node->mtl->f2bc = FUN_007a46d0(node->mtl->key, 0);
-  _NuMtlUpdatePS(node->mtl);
+  NuMtlUpdatePS((NUMTL *)node->mtl);
   node->mtl->s2c0 += 1;
 }
 
@@ -1480,37 +1504,23 @@ void FUN_007284b0(i32 a, i32 b) {
   FUN_006fa630(tex);
 }
 
-// STUB: LEGOBATMAN 0x007287d0
-void FUN_007287d0(f32 *dst, f32 *src, i32 n) {
-  f32 *end = src + n * 4;
-  if (((i32)((u8 *)end - (u8 *)src) + 0xf) / 16 >= 4) {
-    f32 *lim = end - 12;
-    do {
-      dst[0] = src[0];
-      dst[1] = src[1];
-      dst[2] = src[2];
-      dst[3] = src[3];
-      dst[4] = src[4];
-      dst[5] = src[5];
-      dst[6] = src[6];
-      dst[7] = src[7];
-      dst[8] = src[8];
-      dst[9] = src[9];
-      dst[10] = src[10];
-      dst[11] = src[11];
-      dst[12] = src[12];
-      dst[13] = src[13];
-      dst[14] = src[14];
-      dst[15] = src[15];
-      src += 16;
-      dst += 16;
-    } while (src < lim);
+// Copied float by float (fld/fstp), not as dwords.
+struct Vec4Copy007287d0 {
+  f32 x, y, z, w;
+  Vec4Copy007287d0 &operator=(const Vec4Copy007287d0 &o) {
+    x = o.x;
+    y = o.y;
+    z = o.z;
+    w = o.w;
+    return *this;
   }
-  for (; src < end; src += 4, dst += 4) {
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    dst[3] = src[3];
+};
+
+// FUNCTION: LEGOBATMAN 0x007287d0
+void FUN_007287d0(Vec4Copy007287d0 *dst, Vec4Copy007287d0 *src, i32 n) {
+  Vec4Copy007287d0 *end = src + n;
+  while (src < end) {
+    *dst++ = *src++;
   }
 }
 
@@ -1745,7 +1755,8 @@ void FUN_0072b170(char *out, char *light, char *set) {
     FUN_00707cb0((Unk72b170V3 *)&t.m[8], (Unk72b170V3 *)&c.m[8], &basis,
                  &basis_inv);
   }
-  FUN_007287d0((f32 *)corners, (f32 *)(set + 0xe0), 8);
+  FUN_007287d0((Vec4Copy007287d0 *)corners, (Vec4Copy007287d0 *)(set + 0xe0),
+               8);
   {
     f32 *dir = (f32 *)(light + 0x20);
     Unk72b170V3 tmp;

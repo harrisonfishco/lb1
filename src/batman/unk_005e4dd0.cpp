@@ -336,6 +336,9 @@ struct Unk4b8340Vec {
 Unk4b8340Vec *FUN_004b8380(Unk4b8340Vec *out, f32 s, Unk4b8340Vec *v);
 f32 NuSinApprox(i32 angle);
 
+// GLOBAL: LEGOBATMAN 0x00851130
+extern const f64 g_unk00851130;
+
 // STUB: LEGOBATMAN 0x005e5570
 i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
   if (tube == 0 || player == 0) {
@@ -349,7 +352,7 @@ i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
       if (player->f188 < tube->position.y) {
         return 0;
       }
-      if (!(player->f17c <= tube->top)) {
+      if (player->f17c > tube->top) {
         return 0;
       }
     }
@@ -367,30 +370,31 @@ i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
   }
   NUVEC4 pos;
   NUVEC4 delta;
-  union {
-    NUVEC4 dir;
-    nuvec_s diff;
-  } u;
+  NUVEC4 dir;
   pos.x = tube->position.x;
   pos.y = tube->position.y;
   pos.z = tube->position.z;
-  u.dir.x = player->x80;
-  u.dir.y = player->y80;
-  u.dir.z = player->z80;
-  delta.x = u.dir.x - pos.x;
-  delta.y = u.dir.y - pos.y;
-  delta.z = u.dir.z - pos.z;
-  u.dir.x = NuSinApprox((i32)(tube->f28 * (f64)182.04445f));
-  u.dir.y = 0.0f;
-  u.dir.z = NuSinApprox(0x4000 - (i32)(tube->f28 * (f64)-182.04445f));
-  u.dir.w = 1.0f;
-  f32 dot = u.dir.x * delta.x + delta.y * 0.0 + u.dir.z * delta.z;
-  if (dot < 0.0f || dot > tube->height) {
+  dir.x = player->x80;
+  dir.y = player->y80;
+  dir.z = player->z80;
+  delta.x = dir.x - pos.x;
+  delta.y = dir.y - pos.y;
+  delta.z = dir.z - pos.z;
+  dir.x = NuSinApprox((i32)(tube->f28 * (f64)182.04445f));
+  dir.y = 0.0f;
+  dir.z = NuSinApprox(0x4000 - (i32)(tube->f28 * (f64)-182.04445f));
+  dir.w = 1.0f;
+  f32 dot = dir.x * delta.x + delta.y * g_unk00851130 + dir.z * delta.z;
+  if (dot < 0.0f || tube->height < dot) {
     return 0;
   }
-  u.diff = delta - *(NUVEC4 *)FUN_004b8380((Unk4b8340Vec *)&pos, dot,
-                                           (Unk4b8340Vec *)&u.dir);
-  return u.dir.Length() <= tube->radius;
+  if (tube->radius <
+      ((NUVEC4 &)(delta - *(NUVEC4 *)FUN_004b8380((Unk4b8340Vec *)&pos, dot,
+                                                  (Unk4b8340Vec *)&dir)))
+          .Length()) {
+    return 0;
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x005e57f0
@@ -1301,7 +1305,21 @@ struct Unk5e76b0Obj {
 };
 extern "C" i32 CurrentAnim(void *packet);
 
-// STUB: LEGOBATMAN 0x005e76b0
+// A range with an end past 1.0 and below its start wraps around; an end up to
+// 1.0 below the start is open.
+static __forceinline i32 Unk5e76b0InRange(f32 t, const Unk5e76b0Ent *e,
+                                          f32 first) {
+  if (e->hi > first && e->hi < e->lo) {
+    if (e->lo <= t || t <= e->hi)
+      return 1;
+  } else if (e->lo <= t) {
+    if (e->hi <= first || (e->hi > e->lo && t <= e->hi))
+      return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005e76b0
 i32 FUN_005e76b0(Unk5e76b0Obj *o) {
   if (o->sub->list == 0)
     return 0;
@@ -1315,16 +1333,15 @@ i32 FUN_005e76b0(Unk5e76b0Obj *o) {
   Unk5e76b0Ent *e = o->sub->list;
   if (e->f0 == -1)
     return 0;
+  f32 first = 1.0f;
   for (; e->f0 != -1; e++) {
     if (e->anim != cur)
       continue;
     if (e->flags & 0x10000000) {
-      if ((t < e->hi && e->lo <= e->hi && e->lo <= t) ||
-          (e->lo <= t && t >= e->hi) || (e->lo < e->hi && e->hi >= t))
+      if (Unk5e76b0InRange(t, e, first))
         return 1;
     } else if (e->flags & 0x20000000) {
-      if ((t < e->hi && e->lo <= e->hi && e->lo <= t) ||
-          (e->lo <= t && t >= e->hi) || (e->lo < e->hi && e->hi >= t))
+      if (Unk5e76b0InRange(t, e, first))
         return -1;
     }
   }
@@ -1382,9 +1399,9 @@ extern "C" Unk5e7980Fpar *NuFParCreate(char *filename);
 extern "C" int NuFParGetLine(Unk5e7980Fpar *parser);
 extern "C" int NuFParGetWord(Unk5e7980Fpar *parser);
 extern "C" void NuFParDestroy(Unk5e7980Fpar *parser);
-extern "C" short ActionFromName(char *name);
+extern "C" int ActionFromName(char *name);
 
-// STUB: LEGOBATMAN 0x005e7980
+// FUNCTION: LEGOBATMAN 0x005e7980
 void Unk_LoadActionIndex(char *filename, char **arena) {
   *arena = (char *)(((u32)*arena + 3) & ~3);
   g_unk00ac7580 = (Unk005e7ab0Entry *)*arena;
@@ -1399,9 +1416,9 @@ void Unk_LoadActionIndex(char *filename, char **arena) {
           if (index > 0) {
             g_unk00ac7580[g_unk00ac7584].b = (u16)index;
             if (NuFParGetWord(parser)) {
-              short action = ActionFromName(parser->word);
+              int action = ActionFromName(parser->word);
               g_unk00ac7580[g_unk00ac7584].a = action;
-              if (action != -1) {
+              if ((short)action != -1) {
                 g_unk00ac7584++;
               }
             }

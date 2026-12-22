@@ -39,18 +39,22 @@ struct BeastView {
   u16 a1632;
 };
 
+static __forceinline i32 Beast_HasAnim(i32 *table, i16 anim) {
+  return table[anim] != 0;
+}
+
 // STUB: LEGOBATMAN 0x004cd5e0
 static void Beast_ChooseAnim(BeastView *obj) {
   i32 *table = *(i32 **)(obj->p50 + 0xc);
   u16 a = obj->a1630;
   u16 b = obj->a1632;
-  i32 has_a = table[(i16)a] != 0;
-  i32 has_b = table[(i16)b] != 0;
+  i32 has_a = Beast_HasAnim(table, a);
+  i32 has_b = Beast_HasAnim(table, b);
   if (has_a) {
     if (has_b) {
       u8 *p24 = *(u8 **)(obj->p54 + 0x24);
-      if ((*(f32 *)(p24 + 0xb0) + *(f32 *)(p24 + 0xac)) * 0.5 <
-          *(f32 *)(obj->p112c + 0x28))
+      if (*(f32 *)(obj->p112c + 0x28) >
+          (*(f32 *)(p24 + 0xb0) + *(f32 *)(p24 + 0xac)) * 0.5)
         obj->anim = b;
       else
         obj->anim = a;
@@ -223,18 +227,20 @@ void FUN_004cdef0(Unk4cdef0Obj *obj, u32 *pos, f32 range) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004cdfd0
+// FUNCTION: LEGOBATMAN 0x004cdfd0
 void FUN_004cdfd0(Unk4cdfd0Obj *obj) {
   if (obj->f1144 != 0) {
     i32 anim = CurrentAnim(obj->packet);
     if (anim != -1) {
-      f32 step = FRAMETIME * 5.0;
+      f64 step = FRAMETIME * 5.0;
       u32 flags = obj->info->anims[anim][1];
-      obj->f11d4 = SeekLinearF(obj->f11d4,
-                               (flags & 0x100000)   ? 0.0f
-                               : (flags & 0x200000) ? 1.0f
-                                                    : 1.0f,
-                               step);
+      if (flags & 0x100000) {
+        obj->f11d4 = SeekLinearF(obj->f11d4, 0.0f, step);
+      } else if (flags & 0x200000) {
+        obj->f11d4 = SeekLinearF(obj->f11d4, 1.0f, step);
+      } else {
+        obj->f11d4 = SeekLinearF(obj->f11d4, 1.0f, step);
+      }
     }
   } else if (obj->f15b0 == g_unk00936454) {
     obj->f11d4 = 1.0f;

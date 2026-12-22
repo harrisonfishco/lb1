@@ -159,6 +159,8 @@ void ShaderParamSetValuesByIndex(ShaderParamTableView *table, i32 index,
 }
 
 // STUB: LEGOBATMAN 0x00694740
+// close: match.py is exact (128 B) but the manifest records 137 B for this
+// address (the 9 B getter at 0x006947c0 folded into it).
 void FUN_00694740(ShaderParamTableView *t, i32 index, i32 first_element,
                   i32 count, const f32 *values) {
   PC_SHADER_PARAMETER_LOCAL *p = &t->params[index];
@@ -252,13 +254,15 @@ struct NuShaderObject {
 // FUNCTION: LEGOBATMAN 0x00694b70
 NuShaderObject::NuShaderObject() { NuShaderObjectInit((char *)this); }
 
+// Incremental-link thunk to NuShaderObjectDestroy.
+void FUN_00694290(void *shader);
+
 struct NuShaderObjectUnk {
-  void Unk00694290();
   void Unk00694b80();
 };
 
-// STUB: LEGOBATMAN 0x00694b80
-void NuShaderObjectUnk::Unk00694b80() { Unk00694290(); }
+// FUNCTION: LEGOBATMAN 0x00694b80
+void NuShaderObjectUnk::Unk00694b80() { FUN_00694290(this); }
 
 void FUN_00693c70(u32 *key, ShaderMtlDescFilter *filter, i32 c);
 void Create_Bink_shaders(void *s, u32 *key, u32 k, i32 c, i32 d, i32 e, i32 f,
@@ -286,8 +290,10 @@ bool Unk694f70Mgr::Build(ShaderMtlDescFilter *filter, bool c,
   FUN_00693c70(&key2, filter, c != 0);
   b0[1] = 0;
   b1[1] = 0;
-  gen->buildShaderCode(filter, (StringBuffer *)b0, (StringBuffer *)b1);
-  Create_Bink_shaders(slot, &key2, key, b0[0], b0[1], b1[0], b1[1],
+  u32 *ps = b1;
+  u32 *vs = b0;
+  gen->buildShaderCode(filter, (StringBuffer *)vs, (StringBuffer *)ps);
+  Create_Bink_shaders(slot, &key2, key, vs[0], b0[1], ps[0], b1[1],
                       *(i32 *)((char *)gen + 0xc70));
   struct Bits {
     u32 b0 : 1;

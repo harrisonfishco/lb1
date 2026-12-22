@@ -241,7 +241,7 @@ void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value) {
 void NuTimeSub(NUTIME *t, NUTIME *a, NUTIME *b);
 f32 NuTimeMicroSeconds(NUTIME *t);
 
-// STUB: LEGOBATMAN 0x00717880
+// FUNCTION: LEGOBATMAN 0x00717880
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot) {
   NUTIMEBAR *b;
   NUTIME now;
@@ -252,7 +252,8 @@ i32 NuTimeBarSlotEnd(i32 bar, i32 slot) {
   b = g_nuTimeBars[bar];
   NuTimeGet(&now);
   NuTimeSub(&diff, &now, &b->times[slot]);
-  b->buffers[3 - b->current[slot]][slot] += (i32)NuTimeMicroSeconds(&diff);
+  f32 us = NuTimeMicroSeconds(&diff);
+  b->buffers[3 - b->current[slot]][slot] += (u32)us;
   return b->buffers[3 - b->current[slot]][slot];
 }
 
@@ -266,17 +267,24 @@ void _NuTimeBarSlotSetEx(i32 bar, i32 slot, i32 a, i32 value) {
   }
 }
 
-// STUB: LEGOBATMAN 0x007179d0
-static f32 TimeUnitsToValue(i32 mode, u32 ticks, i32 flag) {
+// FUNCTION: LEGOBATMAN 0x007179d0
+static f32 TimeUnitsToValue(u32 ticks, i32 mode, i32 flag) {
   if (flag == -1) {
     if (mode == 8) {
-      return (f32)(ticks / 1000.0);
+      return (f32)((f32)ticks / 1000.0);
     }
     if (mode == 9) {
-      return (f32)(ticks / 1000000.0);
+      return (f32)((f32)ticks / 1000000.0);
     }
   }
-  return (f32)(ticks * 60.0 / 1000000.0);
+  return (f32)((f32)ticks * 60.0 / 1000000.0);
+}
+
+// Keeps TimeUnitsToValue alive and static until its callers are in this file.
+f32 Unk_InlineUser_007179d0(i32 *modes, u32 *ticks, i32 *flags) {
+  return TimeUnitsToValue(ticks[0], modes[0], flags[0]) +
+         TimeUnitsToValue(ticks[1], modes[1], flags[1]) +
+         TimeUnitsToValue(ticks[2], modes[2], flags[2]);
 }
 
 // FUNCTION: LEGOBATMAN 0x00717ae0
@@ -746,7 +754,7 @@ u16 NuPortalGetRoomCount(NUGSCN *scene) {
 struct NUGSCNROOM_s {
   i16 *instance_indices; // 0x00
   NUPLANE *planes;       // 0x04
-  i16 *portal_indices;   // 0x08
+  u16 *portal_indices;   // 0x08
   i16 instance_count;    // 0x0c
   u8 plane_count;        // 0x0e
   u8 portal_count;       // 0x0f
@@ -799,16 +807,16 @@ i16 NuPortalWhichRoom(NUGSCN *scene, NUVEC *position) {
     second = &scene->rooms[candidates[1]];
     if (candidate_count == 2) {
       if (first->priority == second->priority) {
-        Unk_006fceb0();
+        Hook_006fceb0();
       }
       if (first->priority < second->priority) {
         if ((first->flags & 1) == 0) {
-          Unk_006fceb0();
+          Hook_006fceb0();
         }
         candidates[0] = room_index;
       } else {
         if ((second->flags & 1) == 0) {
-          Unk_006fceb0();
+          Hook_006fceb0();
         }
         candidates[1] = room_index;
       }
@@ -834,13 +842,13 @@ i16 NuPortalWhichRoom(NUGSCN *scene, NUVEC *position) {
     first = &scene->rooms[candidates[0]];
     second = &scene->rooms[candidates[1]];
     for (first_portal = 0; first_portal < first->portal_count; first_portal++) {
-      i16 portal_index = first->portal_indices[first_portal];
+      u16 portal_index = first->portal_indices[first_portal];
       i16 second_portal;
 
       for (second_portal = 0; second_portal < second->portal_count;
            second_portal++) {
         if (portal_index == second->portal_indices[second_portal]) {
-          NUPORTAL *portal = &scene->portals[portal_index];
+          NUPORTAL *portal = &scene->portals[(i16)portal_index];
           f32 side = portal->plane.a * position->x +
                      portal->plane.b * position->y +
                      portal->plane.c * position->z + portal->plane.d;
@@ -1345,16 +1353,19 @@ struct Unk719950Table {
   u8 *values;
 };
 
-void Unk_006fced0(void);
+static void Hook_006fced0(...) {}
+void Unk_HookUser_006fced0(void *p) { Hook_006fced0(p); }
 
 // STUB: LEGOBATMAN 0x00719950
 i32 FUN_00719950(Unk719950Table *tbl, u8 *idx, f32 t, u8 *out) {
+  i32 changed = 0;
   if (*idx < tbl->count && tbl->times[*idx] <= t) {
     do {
       *out = tbl->values[*idx];
       *idx += 1;
+      changed = 1;
     } while (*idx < tbl->count && tbl->times[*idx] <= t);
-    return 1;
+    return changed;
   }
   if (*idx != 0 && tbl->times[*idx - 1] > t) {
     do {
@@ -1362,13 +1373,13 @@ i32 FUN_00719950(Unk719950Table *tbl, u8 *idx, f32 t, u8 *out) {
       if (*idx != 0) {
         *out = tbl->values[*idx - 1];
       } else {
-        Unk_006fced0();
+        Hook_006fced0();
         *out = tbl->values[0];
       }
+      changed = 1;
     } while (*idx != 0 && tbl->times[*idx - 1] > t);
-    return 1;
   }
-  return 0;
+  return changed;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

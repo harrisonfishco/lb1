@@ -770,23 +770,18 @@ struct PcCfgDefaultsView {
   void FUN_00524140();
 };
 
-// STUB: LEGOBATMAN 0x00524140
+// FUNCTION: LEGOBATMAN 0x00524140
 void PcCfgDefaultsView::FUN_00524140() {
   char buf[0x100];
   void *key;
   unsigned long size;
   i32 value;
-  i32 w = g_unk009d0ed8;
-  i32 h;
-  i32 w2;
-  i32 h2;
-  f40c = w;
-  h = g_unk009d0edc;
-  w2 = w;
-  h2 = h;
-  f410 = h;
-  f414 = w2;
-  f418 = h2;
+  struct Res {
+    i32 w, h;
+  };
+  f40c = g_unk009d0ed8;
+  f410 = g_unk009d0edc;
+  *(Res *)&f414 = *(Res *)&f40c;
   f41c = 0;
   f420 = 0;
   f424 = g_unk009d0ee0;

@@ -49,3 +49,8 @@ Bitfield insert sequences, flag words, global-vs-static behaviour and struct lay
   swap and `add eax, off` diffs vanish once one global is `static`. The Mac
   nm marks those as local `b`/`d` (curr_dat, LEVELOBJECTMAX,
   pCurrentLoadDataMap, the traffic parse globals); fixed 8 stubs in run 37.
+- [confirmed] **`xor reg,reg` then several stores of it is `memset` of a small struct**,
+  even for 8 or 12 bytes; per-field zeros store immediates (0x5f0480, 0x504cf0,
+  0x4ab260, 0x6aefa0).
+- [confirmed] **A vector copied through integer registers is a struct copy**, not
+  per-element float assignments (0x667ba0, 0x6298d0, 0x524140).

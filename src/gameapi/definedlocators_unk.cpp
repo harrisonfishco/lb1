@@ -51,7 +51,8 @@ char *GCData_FindName(char *name) {
 }
 
 struct DLFPar {
-  char pad0[0x910];
+  char pad0[0x90c];
+  char *line_buf;
   char *word_buf;
 };
 DLFPar *NuFParOpen(int file_handle);
@@ -162,34 +163,49 @@ i32 NuFParGetWord(NUFPAR *parser);
 
 void NuFParDestroy(NUFPAR *parser);
 
-// from saga legoapi/characters/core/charconfig.cpp
-// STUB: LEGOBATMAN 0x00620b30
-// not attempted: orig takes the buffer in eax (static custom convention,
-// caller in charconfig); saga body below for reference.
-static i32 RedirectTextFile(char *text, char *filename, i32 strip_comments) {
-    i32 result = 0;
-    NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);
-    if (parser != NULL) {
-        while (NuFParGetLine(parser) != 0) {
-            if (strip_comments != 0 && Text_StripComments(parser->line_buf, parser->line_buf, 1) == 0)
-                continue;
-            if (NuFParGetWord(parser) == 0)
-                continue;
-            if (NuStrICmp(parser->word_buf, "txt_file") == 0) {
-                if (result == 0 && NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 64) {
-                    result = 1;
-                    NuStrCpy(filename, parser->word_buf);
-                }
-            } else if (result != 0) {
-                result = 2;
-                break;
-            }
-        }
-        NuFParDestroy(parser);
-    }
-    return result;
-}
 #endif
+
+struct nufpar_s;
+DLFPar *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+void NuFParDestroy(DLFPar *parser);
+i32 Text_StripComments(char *text, char *destination, i32 separators);
+i32 CharIDFromName(char *name);
+
+// from saga legoapi/characters/core/charconfig.cpp
+// FUNCTION: LEGOBATMAN 0x00620b30
+static i32 RedirectTextFile(char *text, char *filename, i32 name_size,
+                            i32 *char_id) {
+  i32 result = 0;
+  DLFPar *parser = NuFParCreateMem("redirect", text, 0xffff);
+  if (parser != 0) {
+    while (NuFParGetLine(parser) != 0) {
+      if (Text_StripComments(parser->line_buf, parser->line_buf, 1) == 0)
+        continue;
+      if (NuFParGetWord(parser) == 0)
+        continue;
+      if (NuStrICmp(parser->word_buf, "txt_file") == 0) {
+        if (result == 0 && NuFParGetWord(parser) != 0 &&
+            NuStrLen(parser->word_buf) < name_size) {
+          NuStrCpy(filename, parser->word_buf);
+          result = 1;
+          *char_id = CharIDFromName(filename);
+        }
+      } else if (result != 0) {
+        NuFParDestroy(parser);
+        return 2;
+      }
+    }
+    NuFParDestroy(parser);
+  }
+  return result;
+}
+
+// Keeps RedirectTextFile alive and static until its caller (in charconfig) is
+// in this file.
+void Unk_InlineUser_00620b30(char *a, char *b, char *name, i32 *ids) {
+  if (RedirectTextFile(a, name, 64, ids) == 1)
+    RedirectTextFile(b, name, 64, ids + 1);
+}
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.

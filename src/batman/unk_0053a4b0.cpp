@@ -109,8 +109,12 @@ struct Unk539a10Sub {
   virtual void __stdcall v18();
 };
 
+struct Unk539a10ObjVtbl {
+  char pad[0x48];
+  void(__stdcall *slot48)(void *);
+};
 struct Unk539a10Obj {
-  void(__stdcall **vtbl)(void *);
+  Unk539a10ObjVtbl *vtbl;
 };
 
 struct Unk539a10 {
@@ -238,14 +242,7 @@ int Unk539290::Create(Unk539290Src *src) {
     avg_bytes_per_sec = src->avg_bytes_per_sec;
     d = &desc_size;
     f58 = 4;
-    d[1] = 0;
-    d[2] = 0;
-    d[3] = 0;
-    d[4] = 0;
-    d[5] = 0;
-    d[6] = 0;
-    d[7] = 0;
-    d[8] = 0;
+    memset(d + 1, 0, 0x20);
     desc_bytes = avg_bytes_per_sec * f58;
     d[0] = 0x24;
     desc_flags = 0x10080;
@@ -674,15 +671,13 @@ int Unk5399c0::Calc() {
 // STUB: LEGOBATMAN 0x00539a10
 void Unk539a10::Unlock() {
   if (this != NULL) {
-    void(__stdcall * enter)(void *) = g_unk02a17938;
-    enter(lock88);
-    char *l = locka0;
-    enter(l);
+    EnterCriticalSection((CRITICAL_SECTION *)lock88);
+    EnterCriticalSection((CRITICAL_SECTION *)locka0);
     i32 m = mode;
     if (m == 2 && sub != NULL) {
-      ((Unk539a10Obj *)sub)->vtbl[0x12](sub);
+      ((Unk539a10Obj *)sub)->vtbl->slot48(sub);
     }
-    g_unk02a17934(l);
+    LeaveCriticalSection((CRITICAL_SECTION *)locka0);
     flag3f4 = 1;
   }
 }
@@ -720,13 +715,14 @@ struct Unk539a60 {
 // STUB: LEGOBATMAN 0x00539a60
 void Unk539a60::Release() {
   if (this != NULL && flag3f4 != 0) {
-    g_unk02a17938(locka0);
-    if (mode == 2 && sub != NULL) {
+    EnterCriticalSection((CRITICAL_SECTION *)locka0);
+    i32 m = mode;
+    if (m == 2 && sub != NULL) {
       sub->vtbl->slot30(sub, 0, 0, 1);
     }
-    g_unk02a17934(locka0);
+    LeaveCriticalSection((CRITICAL_SECTION *)locka0);
     flag3f4 = 0;
-    g_unk02a17934(lock88);
+    LeaveCriticalSection((CRITICAL_SECTION *)lock88);
   }
 }
 
@@ -1204,13 +1200,12 @@ HRESULT WavReader::Close() {
   return E_FAIL;
 }
 
-// STUB: LEGOBATMAN 0x0053a580
-// clamp result lands in eax instead of ecx (4 MIN/MAX spellings tried)
+// FUNCTION: LEGOBATMAN 0x0053a580
 i32 WavReader::SetOffset(f32 offset) {
   u32 align = format.block_align;
   position = (i32)((f32)(format.avg_bytes_per_sec / align) * offset);
   position = MAX(data_start, MIN(data_end, position));
-  return align * position;
+  return format.block_align * position;
 }
 
 // FUNCTION: LEGOBATMAN 0x0053a5f0
@@ -1323,15 +1318,15 @@ HRESULT WavReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
 }
 
 // STUB: LEGOBATMAN 0x0053a990
-// size/bytes/blocks land in ebx/edi/ebp instead of edi/ebx/ebp, frame 4 short
 HRESULT WavReader::Read(u8 *buf, u32 size, u32 *read) {
+  DWORD got;
   if (file != 0) {
     u32 align = format.block_align;
     i32 blocks = size / align;
     if (blocks >= data_end - position)
       blocks = data_end - position;
-    u32 bytes = align * blocks;
     i32 offset = position * align;
+    u32 bytes = format.block_align * blocks;
     if (bytes != size) {
       WavDebugUnk0053a480();
       WavDebugUnk0053a480(size, bytes);
@@ -1340,7 +1335,6 @@ HRESULT WavReader::Read(u8 *buf, u32 size, u32 *read) {
     LARGE_INTEGER pos;
     dist.QuadPart = offset + base.QuadPart + data_offset;
     if (SetFilePointerEx(file, dist, &pos, FILE_BEGIN)) {
-      DWORD got;
       if (ReadFile(file, buf, bytes, &got, NULL) && bytes == got) {
         if (read != 0)
           *read = got;

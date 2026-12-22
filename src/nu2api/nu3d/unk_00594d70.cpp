@@ -31,7 +31,7 @@ struct SubEntry00594dc0 {
   char *text;
 };
 struct SubPos00594dc0 {
-  i32 v[3];
+  i32 v[5];
 };
 SubParser00594dc0 *_NuFParCreate(char *filename);
 void FUN_006d3e40(SubParser00594dc0 *p, SubPos00594dc0 *pos);
@@ -88,14 +88,10 @@ void _NuFmvInitSubtitles(char *filename, u8 **mem, SubEntry00594dc0 *buf) {
       i32 n = g_unk00a946a0;
       if (n != 0) {
         SubEntry00594dc0 *dst = (SubEntry00594dc0 *)(((i32)*mem + 3) & ~3);
-        *mem = (u8 *)(((i32)*mem + 3 & ~3) + n * 8);
+        *mem = (u8 *)(dst + n);
         g_unk00a946a8 = (f32 *)dst;
-        SubEntry00594dc0 *src = buf;
-        for (i32 i = n; i > 0; i--) {
-          src--;
-          dst->time = src->time;
-          dst->text = src->text;
-          dst++;
+        for (i32 i = 0; i < n; i++) {
+          dst[i] = buf[-1 - i];
         }
         g_unk00a946ac = g_unk00a946a8;
       }

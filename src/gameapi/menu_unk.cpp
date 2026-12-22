@@ -129,15 +129,18 @@ extern char g_unk0094bc40[];
 
 // STUB: LEGOBATMAN 0x006beea0
 bool Unk6befa0::Differs() {
+  i32 both97;
+  i32 both9a;
   if (f0 != g_unk0094c070)
     return true;
-  return (f4 == 1) != g_unk0094c0a4 || f8 != g_unk0094c0a8 ||
-         (fc == 1) != (u8)(g_unk0094c097 && g_unk0094c096) ||
-         (f10 == 1) != (u8)(g_unk0094c09a && g_unk0094c099) ||
-         (f14 == 1) != (u8)((MenuFlagsView *)g_unk0094bc40)->Check() ||
-         (f18 == 1) != g_unk0094c0bc || f1c != g_unk0094c074 ||
-         (f20 == 1) != (u8)((Unk005329c0View *)g_unk0094bc40)->FUN_005329c0() ||
-         (f24 == 1) != (u8)((MenuFlagsView2 *)g_unk0094bc40)->Check();
+  if ((f4 == 1) != g_unk0094c0a4 || f8 != g_unk0094c0a8 ||
+      (fc == 1) != (u8)(both97 = g_unk0094c097 && g_unk0094c096) ||
+      (f10 == 1) != (u8)(both9a = g_unk0094c09a && g_unk0094c099) ||
+      (f14 == 1) != (u8)((MenuFlagsView *)g_unk0094bc40)->Check() ||
+      (f18 == 1) != g_unk0094c0bc || f1c != g_unk0094c074 ||
+      (f20 == 1) != (u8)((Unk005329c0View *)g_unk0094bc40)->FUN_005329c0())
+    return true;
+  return (f24 == 1) != (u8)((MenuFlagsView2 *)g_unk0094bc40)->Check();
 }
 
 // FUNCTION: LEGOBATMAN 0x006befa0

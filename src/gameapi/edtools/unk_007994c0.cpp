@@ -697,26 +697,28 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end,
 // STUB: LEGOBATMAN 0x0079a260
 f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end,
                      VuVec &second_control) {
+  f32 distance;
   __declspec(align(16)) VuVec points[6];
   VuVecCopy(points[0], (first_control + second_control) * 0.5);
-  VuVecCopy(points[1], (start + first_control) * 0.5);
+  VuVecCopy(points[1], (first_control + start) * 0.5);
   VuVecCopy(points[2], (end + second_control) * 0.5);
   VuVecCopy(points[3], (points[1] + points[0]) * 0.5);
   VuVecCopy(points[4], (points[0] + points[2]) * 0.5);
   VuVecCopy(points[5], (points[3] + points[4]) * 0.5);
   VuVec error = (start + end) * 0.5 - points[5];
-  f32 distance =
-      NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z);
+  distance = NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z);
   if (!(distance < BezierLineTolerance) &&
       bezierline_depth < BezierLineMaxDepth) {
     bezierline_depth++;
-    distance = BezierLineLength(start, points[1], points[5], points[3]) +
-               BezierLineLength(points[5], points[4], end, points[2]);
+    distance = BezierLineLength(start, points[1], points[5], points[3]);
+    distance += BezierLineLength(points[5], points[4], end, points[2]);
     bezierline_depth--;
-    return distance;
+  } else {
+    VuVec chord = start - end;
+    distance =
+        NuFsqrt(chord.x * chord.x + chord.y * chord.y + chord.z * chord.z);
   }
-  VuVec chord = start - end;
-  return NuFsqrt(chord.x * chord.x + chord.y * chord.y + chord.z * chord.z);
+  return distance;
 }
 
 // from saga-pc editor/edlevelall.cpp

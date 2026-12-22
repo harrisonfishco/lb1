@@ -176,20 +176,19 @@ struct Unk0062bf60Obj {
   u8 index;
 };
 
-// STUB: LEGOBATMAN 0x0062bf60
+// FUNCTION: LEGOBATMAN 0x0062bf60
 Unk0062bf60Target *FUN_0062bf60(Unk0062bf60Obj *o) {
   Unk0062bf60Target *t = o->target;
-  f32 z = 0.0f;
   if (t != 0 && g_unk00964bd4[o->index].v[0] == 1) {
     if ((t->flags & 1) && (t->flags & 0x1000) && t->b257 == 0 &&
-        z >= t->f1544) {
+        !(t->f1544 > 0.0f)) {
       return t;
     }
-    o->fb6c = z;
+    o->fb6c = 0.0f;
     o->target = 0;
-    o->fb70 = z;
+    o->fb70 = 0.0f;
     o->fb68 = 0;
-    o->fb7c = z;
+    o->fb7c = 0.0f;
     o->fb74 = 0.2f;
   }
   return 0;
@@ -384,13 +383,11 @@ struct Unk0062c240Player {
 extern i32 g_unk009604c8;
 extern Unk0062c240Player *Player[];
 
-// STUB: LEGOBATMAN 0x0062c240
+// FUNCTION: LEGOBATMAN 0x0062c240
 Unk0062c240Target *FUN_0062c240(Unk0062c240Obj *o) {
-  Unk0062c240Target *t = o->target;
-  if (t && g_unk00964bd4[o->index].v[0] == 8) {
-    Unk0062c240Target *r = t;
-    u16 f = r->flags;
-    if ((f & 1) && (f & 2) && r->f71 == 0) {
+  if (o->target && g_unk00964bd4[o->index].v[0] == 8) {
+    Unk0062c240Target *r = o->target;
+    if ((r->flags & 1) && (r->flags & 2) && r->f71 == 0) {
       i32 b = g_unk009604c8;
       if (b != -1) {
         i32 n = g_unk00ab3988;

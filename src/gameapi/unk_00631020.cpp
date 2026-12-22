@@ -392,7 +392,7 @@ i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
   Unk631670Rec *rec;
   Unk631670Mid *mid;
   u32 fl = a->flags1fc;
-  if ((i8)fl < 0 && (b->flags1fc & 0x80) == 0 &&
+  if ((fl & 0x80) && (b->flags1fc & 0x80) == 0 &&
       (g_unk009604ac == -1 || a->b9db != g_unk009604ac || a->f9a8 != b) &&
       (b->f140c & 0x80000000) == 0 &&
       (g_unk00960488 == -1 || b->b9db != g_unk00960488) &&
@@ -432,11 +432,11 @@ i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
           }
           NuVecSub(&d, &b->pos, &a->pos);
           ang = NuAtan2D(d.x, d.z);
-          if (b->f1464 * d.x + b->f146c * d.z >= 0.0) {
-            b->b9d9 = 0;
-          } else {
+          if (b->f1464 * d.x + b->f146c * d.z < 0.0) {
             ang += 0x8000;
             b->b9d9 = 1;
+          } else {
+            b->b9d9 = 0;
           }
           if (g_unk00961ad0 == -1 || b->f9d0 != g_unk00961ad0) {
             b->f246 = ang;

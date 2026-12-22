@@ -99,15 +99,19 @@ void FUN_0061f6b0(Unk426270Ent *list, i32 unused, u32 *b, u32 *c);
 void *IconScene_FindById(i32 id);
 i32 NuSpecialFind(void *scene, void *out, char *name, i32 flags);
 
+struct Unk426270Spec {
+  u8 special[0xe];
+  u8 found;
+  u8 padf;
+};
+
 // STUB: LEGOBATMAN 0x00426270
 void FUN_00426270(void) {
   Unk426270Ent ents[5];
   i32 model;
   i16 list[4];
-  i32 off = 0;
-  i32 n;
-  i32 first = (i16)g_unk00963c54;
-  ents[0].id = (i16)first;
+  ents[0].id = (i16)g_unk00963c54;
+  i32 first = ents[0].id;
   g_unk00a94750 = g_unk00963fc4 == 0;
   ents[1].id = -1;
   ents[2].id = -1;
@@ -119,24 +123,16 @@ void FUN_00426270(void) {
   *(u16 *)&ents[2].flag = 0;
   *(u16 *)&ents[3].flag = 0;
   *(u16 *)&ents[4].flag = 0;
-  n = 1;
+  i32 n = 1;
   g_unk00a9474c = 1;
   FUN_00599350(ents, 0, &g_unk00a958bc, g_unk00a958c0, g_unk0093693c, 0, 0, 0);
   model = (i32)APICharacterLoaded(ents[0].id);
   if (model != 0) {
     ExtraModels_MakeList(ents, 1, g_unk009363ac, list, 4);
-    i16 cur = list[0];
-    if (cur != -1) {
-      i16 *p = list;
-      i16 next;
-      do {
-        next = p[1];
-        p++;
-        ents[n].id = cur;
-        ents[n].flag = 1;
-        n++;
-        cur = next;
-      } while (next != -1);
+    for (u16 *p = (u16 *)list; *p != 0xffff; p++) {
+      ents[n].id = *p;
+      ents[n].flag = 1;
+      n++;
     }
     g_unk00a94750 = g_unk00963fc4 == 0;
     ents[n].id = -1;
@@ -146,18 +142,13 @@ void FUN_00426270(void) {
     FUN_0061f6b0(ents, 0, &g_unk00a958bc, &g_unk00a958c0);
     void *scene = IconScene_FindById(first);
     if (scene != 0) {
-      i32 i = 0;
-      if (0 < g_unk00aca8e0) {
-        do {
-          if (g_unk00938378[i].type == 3 &&
-              *(u8 *)(*(i32 *)(WORLD_ + 0x2b04) + 0xe + off) == 0 &&
-              NuSpecialFind(scene, (char *)*(i32 *)(WORLD_ + 0x2b04) + off,
-                            g_unk00938378[i].name, 1) != 0) {
-            *(u8 *)(*(i32 *)(WORLD_ + 0x2b04) + 0xe + off) = 1;
-          }
-          i++;
-          off += 0x10;
-        } while (i < g_unk00aca8e0);
+      for (i32 i = 0; i < g_unk00aca8e0; i++) {
+        if (g_unk00938378[i].type == 3 &&
+            (*(Unk426270Spec **)(WORLD_ + 0x2b04))[i].found == 0 &&
+            NuSpecialFind(scene, &(*(Unk426270Spec **)(WORLD_ + 0x2b04))[i],
+                          g_unk00938378[i].name, 1) != 0) {
+          (*(Unk426270Spec **)(WORLD_ + 0x2b04))[i].found = 1;
+        }
       }
     }
     ((Unk426270Model *)model)->loaded = 1;
@@ -188,7 +179,9 @@ extern i32 g_unk029f4018;
 // GLOBAL: LEGOBATMAN 0x00a958b8
 extern i32 g_unk00a958b8;
 // GLOBAL: LEGOBATMAN 0x00960684
-extern i32 g_unk00960684[4];
+extern i32 g_unk00960684[2];
+// GLOBAL: LEGOBATMAN 0x0096068c
+extern i32 g_unk0096068c[2];
 // GLOBAL: LEGOBATMAN 0x00acb6d0
 extern i16 **g_unk00acb6d0;
 // GLOBAL: LEGOBATMAN 0x00acb6d4
@@ -209,7 +202,20 @@ i32 Collection_Got(i32 id);
 void bgPostRequest(void *fn, void *par, void *a, void *b);
 extern "C" i32 FUN_0073c990(void);
 
-// STUB: LEGOBATMAN 0x00426510
+struct Unk426510Model {
+  u8 pad0[0x148];
+  u32 flags;
+  u8 pad14c[0x240 - 0x14c];
+};
+struct Unk426510Char {
+  u32 pad0;
+  u32 flags;
+  u8 pad8[0x14 - 8];
+  u16 size;
+  u8 pad16[0x48 - 0x16];
+};
+
+// FUNCTION: LEGOBATMAN 0x00426510
 void FUN_00426510(void) {
   i32 ents[328];
   i32 buf[3];
@@ -233,28 +239,22 @@ void FUN_00426510(void) {
   if (g_unk029f4018 > 0xfd) {
     return;
   }
-  if (*(i32 *)(WORLD_ + 0x130) != 0 &&
-      (*(u8 *)(*(i32 *)(WORLD_ + 0x130) + 0x7c) & 0x40) != 0) {
+  if (*(u8 **)(WORLD_ + 0x130) != 0 &&
+      ((*(u8 **)(WORLD_ + 0x130))[0x7c] & 0x40) != 0) {
     if (Players_AveragePos(buf, 0) == 0) {
       return;
     }
   }
   i32 cur = g_unk00a958c0;
-  i32 need = (i32)(i64)((f64)(cur - g_unk00a958b8) / 7077888.0 * -1048576.0);
+  f64 ratio = (f64)(cur - g_unk00a958b8) / 7077888.0;
+  i32 need = (i32)(i64)(ratio * -1048576.0);
   if ((i32)(g_unk00a958c0 - g_unk00a958bc) <
       (i32)((0x3ff - need) & 0xfffffc00)) {
     return;
   }
   i32 n = 0;
-  i32 *p = &g_unk00960684[2] - 2;
-  i32 i = 0;
-  do {
-    i32 v;
-    if (i < 2) {
-      v = g_unk00960684[i];
-    } else {
-      v = *p;
-    }
+  for (i32 i = 0; i < 4; i++) {
+    i32 v = i < 2 ? g_unk00960684[i] : g_unk0096068c[i - 2];
     if (v != -1) {
       if (APICharacterLoaded(v) == 0 && FUN_0061f150(v) == 0) {
         ents[0] = v;
@@ -262,9 +262,7 @@ void FUN_00426510(void) {
         goto pick;
       }
     }
-    p++;
-    i++;
-  } while ((i32)p < (i32)&g_unk00960684[4]);
+  }
   if (g_unk00acb6d0 != 0) {
     i32 k = 0;
     if (*(i32 *)g_unk00acb6d0 != 0) {
@@ -301,20 +299,19 @@ void FUN_00426510(void) {
   do {
     i32 ch = 0;
     if (g_unk00acb820 > 0) {
-      i32 o48 = 0;
-      i32 o240 = 0;
       do {
-        if (mode == 0) {
-          if ((*(u32 *)(g_unk00acb82c + o240 + 0x148) & 0x200000) == 0) {
+        if (mode != 0) {
+          if (ch != g_unk009363bc && ch != g_unk009363c0 &&
+              ch != g_unk009364e4 && ch != g_unk009364e8) {
             goto next;
           }
-        } else if (ch != g_unk009363bc && ch != g_unk009363c0 &&
-                   ch != g_unk009364e4 && ch != g_unk009364e8) {
+        } else if ((((Unk426510Model *)g_unk00acb82c)[ch].flags & 0x200000) ==
+                   0) {
           goto next;
         }
-        if ((*(u32 *)(g_unk00acb81c + o48 + 4) & 0x4002000) == 0 &&
+        if ((((Unk426510Char *)g_unk00acb81c)[ch].flags & 0x4002000) == 0 &&
             APICharacterLoaded(ch) == 0 &&
-            (i32) * (u16 *)(g_unk00acb81c + o48 + 0x14) +
+            (i32)((Unk426510Char *)g_unk00acb81c)[ch].size +
                     *(i32 *)(g_unk00a94740 + 0x2c) <=
                 *(i32 *)(g_unk00a94740 + 0x14) &&
             Collection_Got(ch) != 0) {
@@ -323,29 +320,25 @@ void FUN_00426510(void) {
         }
       next:
         ch++;
-        o240 += 0x240;
-        o48 += 0x48;
       } while (ch < g_unk00acb820);
       if (n != 0) {
-        if (n < 1) {
+        if (n <= 0) {
           return;
         }
-        if (n < 2) {
-          idx = 0;
-        } else {
+        if (n > 1) {
           idx = qrand() / (0xffff / n + 1);
+        } else {
+          idx = 0;
         }
-        goto pick;
+      pick:
+        g_unk00963c54 = ents[idx];
+        g_unk009c58d0 = 0.0f;
+        bgPostRequest((void *)FUN_00426270, 0, 0, 0);
+        return;
       }
     }
     mode--;
   } while (mode > -1);
-  return;
-pick:
-  i32 chosen = ents[idx];
-  g_unk009c58d0 = 0.0f;
-  g_unk00963c54 = chosen;
-  bgPostRequest((void *)0x401104, 0, 0, 0);
 }
 
 struct CHEAT_s;
@@ -2267,9 +2260,66 @@ void FUN_0042aaf0(Unk42a990Obj *obj, i32 a2, i32 locator, Unk42a990Mtx *a4,
   FUN_0042a990(locator, mtx, obj, a2, a4, a5, a7, a8, -1);
 }
 
-// STUB: LEGOBATMAN 0x0042ab30
-void FUN_0042ab30(Unk42a990Obj *obj, i32 a2, i32 a3) {
-  FUN_0042a990(-1, 0, obj, 0, 0, 0, 0, 0, 0);
+struct Unk42ab30Packet {
+  u32 w[0x12];
+};
+struct MINIANIMPACKET_s;
+struct ANIMPACKET_s;
+struct Unk59b640Info;
+void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet);
+extern "C" i32 CurrentAnim(void *packet);
+i32 Unk59b640(Unk59b640Info *info, i32 a, i32 b);
+// GLOBAL: LEGOBATMAN 0x009363d4
+extern i16 g_unk009363d4;
+// GLOBAL: LEGOBATMAN 0x00936438
+extern u16 g_unk00936438;
+// GLOBAL: LEGOBATMAN 0x0093643c
+extern i16 g_unk0093643c;
+// GLOBAL: LEGOBATMAN 0x00936404
+extern i16 g_unk00936404;
+
+// FUNCTION: LEGOBATMAN 0x0042ab30
+void FUN_0042ab30(Unk42a990Obj *obj, Unk42a990Mtx *joints, i32 a3) {
+  Unk42ab30Packet packet;
+  Unk42a990Mtx *override_matrix = 0;
+  i32 a4 = 0;
+  i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x221);
+  i32 ci;
+  WorldInfo_CurrentlyActive();
+  char *held = OF(char *, obj, 0x1144);
+  if (held != 0 && (OF(u8, held, 0x14) & 2)) {
+    if (OF(i32, obj, 0x1158) != 0 && OF(u8, obj, 0x9db) == 0x3b)
+      return;
+    ci = g_unk009363d4;
+    AnimPacket_MiniToFull((MINIANIMPACKET_s *)((char *)obj + 0x9f8),
+                          (ANIMPACKET_s *)&packet);
+    a4 = OF(i32, obj, 0x134c);
+  } else if (OF(u16, obj, 0x15b0) == g_unk00936438) {
+    ci = g_unk0093643c;
+    AnimPacket_MiniToFull((MINIANIMPACKET_s *)((char *)obj + 0x9f8),
+                          (ANIMPACKET_s *)&packet);
+  } else if ((OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x148) &
+              0x200) &&
+             !(OF(u32, obj, 0x1418) & 0x400000) &&
+             Unk59b640((Unk59b640Info *)((char *)obj + 8), OF(i16, obj, 0x15b0),
+                       g_unk00936404)) {
+    ci = g_unk00936404;
+    packet = OF(Unk42ab30Packet, obj, 8);
+    if (locator == -1 || OF(i32, obj->f50 + locator * 4, 0x14) == 0)
+      override_matrix = (Unk42a990Mtx *)((char *)obj + 0xb8);
+  } else {
+    return;
+  }
+  if (ci == -1)
+    return;
+  i32 anim = CurrentAnim((char *)obj + 8);
+  if (anim == -1)
+    return;
+  if (OF(u32 **, obj->f50, 8)[anim] != 0 &&
+      (OF(u32 **, obj->f50, 8)[anim][1] & 0x2000000))
+    return;
+  FUN_0042a990(locator, override_matrix, obj, ci, joints, a4, obj->f15c4,
+               (i32)&packet, -1);
 }
 
 typedef void (*PostAnimateFn)(char *);

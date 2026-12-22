@@ -1182,7 +1182,8 @@ i32 PushBlocks_Load(void *world_ptr, void *unused) {
           memset(name, 0, sizeof(name));
           EdFileRead(name, EdFileReadChar());
           name[0x24] = 0;
-          if (!Unk_FindSpecial005bd230(world->scn140, &pb->parts[j], name, 1,
+          nugscn_s *scene = world->scn140;
+          if (!Unk_FindSpecial005bd230(scene, &pb->parts[j], name, 1,
                                        world->gizmoSys2b0c,
                                        "PushBlockLinkObject", pb->name))
             pb->num_parts--;

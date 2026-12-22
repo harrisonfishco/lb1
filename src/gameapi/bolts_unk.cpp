@@ -1431,33 +1431,36 @@ NETMESSAGE::~NETMESSAGE() {
 // orig keeps reading_type and the parser in stack slots; ours uses edi
 void BoltTypes_Configure(BTWorld_s *world, char *config) {
   memset(world->bolt_types, 0, sizeof(world->bolt_types));
+  struct {
+    i32 reading_type;
+    BoltTypeKw_s type;
+  } s;
   NUFPAR *parser = NuFParCreateMem("bolttypes", config, 0xffff);
   if (parser == 0)
     return;
   NuFParPushCom(parser, BoltType_ConfigKeywords);
-  BoltTypeKw_s type;
-  i32 reading_type = 0;
+  s.reading_type = 0;
   while (NuFParGetLine(parser)) {
     if (NuFParGetWord(parser) == 0)
       continue;
-    if (reading_type) {
+    if (s.reading_type) {
       if (NuStrICmp(parser->word_buf, "bolttype_end") == 0) {
-        reading_type = 0;
-        if (type.name[0] != 0)
-          Unk005e8700(&type, world);
+        s.reading_type = 0;
+        if (s.type.name[0] != 0)
+          Unk005e8700(&s.type, world);
       } else {
         NuFParInterpretWord(parser);
       }
     } else if (NuStrICmp(parser->word_buf, "bolttype_start") == 0) {
       BT_scene = things_scene;
-      BT_bolttype = &type;
-      type = GlobalBoltType_Default;
-      reading_type = 1;
+      BT_bolttype = &s.type;
+      s.type = GlobalBoltType_Default;
+      s.reading_type = 1;
       BT_worldinfo = world;
       g_unk00ac75ac = world->i138;
-      type.name[0] = 0;
-      type.debris_moving[0] = -1;
-      type.debris_moving[1] = -1;
+      s.type.name[0] = 0;
+      s.type.debris_moving[0] = -1;
+      s.type.debris_moving[1] = -1;
       BT_gdeb_moving_count = 0;
     }
   }

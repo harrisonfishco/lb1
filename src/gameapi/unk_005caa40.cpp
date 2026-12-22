@@ -1047,27 +1047,25 @@ void Unk_005ccee0(Unk5ccee0Obj *obj, i32 a, i32 b) {
   f32 r;
   if (b != 0 && obj->count != 0) {
     r = (f32)obj->cur / obj->count;
-    if (r > 0.25f) {
-      if (r < 0.5f) {
-        start = obj->count >> 2;
-      } else if (r > 0.75f) {
-        start = obj->count * 3 / 4;
-      } else {
-        start = obj->count * 2 / 4;
-      }
-    } else {
+    if (r < 0.25f) {
       start = 0;
+    } else if (r < 0.5f) {
+      start = obj->count >> 2;
+    } else if (r < 0.75f) {
+      start = obj->count * 2 / 4;
+    } else {
+      start = obj->count * 3 / 4;
     }
   } else {
     start = 0;
   }
   obj->flags |= 2;
   for (i = 0; i < obj->count; i++) {
+    u8 *part = obj->parts[i]->p24;
     if (a != 0 && i < obj->cur) {
-      u8 *pos = obj->parts[i]->p24 + 0x70;
       AddGameDebris(WORLD->p138,
                     g_unk00960a2c[qrand() % (0xffff / g_unk00960a28 + 1)],
-                    (nuvec_s *)pos);
+                    (nuvec_s *)(part + 0x70));
     }
   }
   if (obj->p18 != 0) {
@@ -1077,9 +1075,9 @@ void Unk_005ccee0(Unk5ccee0Obj *obj, i32 a, i32 b) {
   } else {
     GameAnimSet_SetVisibility(obj->set, 1);
     for (i = start; i < obj->count; i++) {
-      u8 *q = (u8 *)obj->parts[i];
-      *(u32 *)(*(u8 **)(q + 0x10) + 0x50) &= 0xfffffffe;
-      *(f32 *)(*(u8 **)(q + 0x10) + 0x4c) = *(f32 *)(q + 0x18);
+      *(u32 *)(*(u8 **)((u8 *)obj->parts[i] + 0x10) + 0x50) &= 0xfffffffe;
+      *(f32 *)(*(u8 **)((u8 *)obj->parts[i] + 0x10) + 0x4c) =
+          *(f32 *)((u8 *)obj->parts[i] + 0x18);
     }
     obj->f44 = obj->f48 = 0.3f;
   }

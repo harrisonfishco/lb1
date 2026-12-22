@@ -80,19 +80,16 @@ void FUN_005e2130(void *ctx, Unk5e2130Buf *b) {
 // STUB: LEGOBATMAN 0x005e2180
 Unk5e2220Entry *FUN_005e2180(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d) {
   Unk5e2220Entry *r = 0;
-  i32 i;
   if (t != 0 && t->count < t->f0 && id != 0) {
-    i32 n = t->count;
     Unk5e2220Entry *e = t->entries;
-    for (i = 0; i < t->count; i++, e++) {
+    for (i32 i = 0; i < t->count; i++, e++) {
       if (e->id == id && d == e->b0d && c == *(i32 *)(e->pad)) {
         if (e->b0c != b)
           e->b0c = 0xff;
         return e;
       }
     }
-    t->count++;
-    e = &t->entries[n];
+    e = &t->entries[t->count++];
     e->id = id;
     e->b0c = b;
     *(i32 *)(e->pad) = c;

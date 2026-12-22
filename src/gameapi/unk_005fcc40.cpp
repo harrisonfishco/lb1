@@ -397,7 +397,7 @@ struct Unk5fd7a0Vec {
 extern "C" f32 NuVecDistSqr(void *a, void *b, void *d);
 extern f64 g_unk00851338;
 
-// STUB: LEGOBATMAN 0x005fd7a0
+// FUNCTION: LEGOBATMAN 0x005fd7a0
 Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
                            f32 *out_dist, i32 *out_slot, u8 *obj) {
   Unk5fd7a0Ent *e = world->ents;
@@ -449,10 +449,11 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
           if (k == 2 && !(e->flags & 8)) {
             continue;
           }
-          if (e->lim[k != 0] == g_unk00851338) {
-            v.y = e->pos[k * 3 + 1];
+          i32 other = k != 0;
+          if (e->lim[other] != g_unk00851338) {
+            v.y = e->lim[other];
           } else {
-            v.y = *(f32 *)((u8 *)e + 0xec + (k != 0) * 4);
+            v.y = e->pos[k * 3 + 1];
           }
         } else {
           v.y = e->pos[k * 3 + 1];

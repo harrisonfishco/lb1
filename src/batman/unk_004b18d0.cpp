@@ -490,13 +490,14 @@ void FUN_004b40f0(MENU *menu) {
   }
   i32 sel;
   if ((*(u32 *)(WORLD_V->p12c + 0x64) & 0x1000000) == 0) {
-    if (GAMEDEMO == 0) {
+    if (GAMEDEMO != 0) {
+      sel = g_unk009cd928;
+    } else {
       i32 idx;
       FUN_0040200e(WORLD_V->p130, &idx, 0);
       GameDrawMenuEntry(menu, TTab[idx]);
       return;
     }
-    sel = g_unk009cd928;
   } else {
     sel = g_unk009cd894;
   }

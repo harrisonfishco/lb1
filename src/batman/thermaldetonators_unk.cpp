@@ -546,13 +546,13 @@ void ThermalDetonator_ThrowMom(GameObject_s *object, nuvec_s *velocity) {
   NewBuzzFrames(*TAT(object, 0x112c, void **), 2, 0);
 }
 
-// STUB: LEGOBATMAN 0x004fb9c0
+// FUNCTION: LEGOBATMAN 0x004fb9c0
 GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
   f32 range_sq = range * range;
-  nuvec_s d;
-  nuvec_s facing;
-  if (!(TAT(object, 0x112c, TdPad *)->f28 <= 0.0f)) {
-    NuVecRotateY(&facing, &v001,
+  nuvec_s forward;
+  nuvec_s delta;
+  if (TAT(object, 0x112c, TdPad *)->f28 > 0.0f) {
+    NuVecRotateY(&forward, &v001,
                  GamePad_InputAngle(object, TAT(object, 0x112c, void *)));
   }
   f32 best_dist = 100000000.0f;
@@ -574,7 +574,7 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
       continue;
     if (TAT(TAT(TAT(other, 0x54, void *), 0x24, void *), 0x13c, u32) & 0x8000)
       continue;
-    if ((u64)TAT(CInfo, slot * 16 + 8, u32) & 0x8000)
+    if (TAT(CInfo, slot * 16 + 8, u64) & 0x8000)
       continue;
     GameObject_s *lock = TAT(object, 0x1158, GameObject_s *);
     if (lock != 0 && other == lock)
@@ -583,17 +583,20 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
         (TAT(other, 0x1414, u32) & 0x4000))
       continue;
     f32 dist = NuVecDistSqr((nuvec_s *)((char *)other + 0x5c),
-                            (nuvec_s *)((char *)object + 0x5c), &d);
+                            (nuvec_s *)((char *)object + 0x5c), &delta);
     if (!(dist < range_sq))
       continue;
-    if (!(TAT(object, 0x112c, TdPad *)->f28 <= 0.0f)) {
-      if (!(d.z * facing.z + d.x * facing.x < 0.0))
+    if (TAT(object, 0x112c, TdPad *)->f28 > 0.0f) {
+      f32 fz = forward.z;
+      f32 fx;
+      fx = forward.x;
+      if (delta.x * fx + (delta.z * fz) < 0.0)
         continue;
     }
     if (arc != 0) {
-      i32 ang = NuAtan2D(TAT(other, 0x5c, f32) - TAT(object, 0x5c, f32),
+      u16 ang = NuAtan2D(TAT(other, 0x5c, f32) - TAT(object, 0x5c, f32),
                          TAT(other, 0x64, f32) - TAT(object, 0x64, f32));
-      i32 diff = RotDiff(TAT(object, 0x5a, u16), (u16)ang);
+      i32 diff = RotDiff(TAT(object, 0x5a, u16), ang);
       if (diff < -arc || diff > arc)
         continue;
     }

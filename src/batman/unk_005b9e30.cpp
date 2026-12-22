@@ -404,11 +404,9 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
               if (lever->f74 < 0.0f) {
                 lever->f74 = 0.0f;
               } else {
-                frame = (1.0f -
-                         NuFabs(NuSinApprox(
-                             0x4000 - (i32)(lever->f74 / 0.15f * -32768.0f)))) *
-                            1.5f +
-                        1.0f;
+                f32 wave = NuFabs(NuSinApprox(
+                    0x4000 - (i32)(lever->f74 / 0.15f * -32768.0f)));
+                frame = (1.0f - wave) * 1.5f + 1.0f;
               }
             } else if (qrand() < 0x800) {
               lever->f74 = 0.15f;
@@ -420,8 +418,7 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
         NuSpecialDrawAt(special[0], &mtx_a);
         if (special[1] != NULL && ia[1] != NULL) {
           nuvec_s v;
-          v.x = 0.0f;
-          v.y = 0.0f;
+          v.x = v.y = 0.0f;
           v.z = 0.1143f;
           EvalAnim(special[1], frame, &mtx_b, 0);
           NuMtxTranslate(&mtx_b, &v);

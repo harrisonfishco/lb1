@@ -190,16 +190,14 @@ void *NuHeapCreate(VARIPTR *buffer, void *buffer_end, u32 size) {
 // FUNCTION: LEGOBATMAN 0x006d2800
 void NuHeapDestroy(NUHEAP *heap) { NuThreadDestroyCriticalSection(heap->cs); }
 
-// STUB: LEGOBATMAN 0x006d2810
-// Only the call into NuHeapBlock_SplitFreeBlock differs (its convention).
+// FUNCTION: LEGOBATMAN 0x006d2810
 void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment, char *name) {
   NUHEAPBLOCK *block;
   NUHEAP *control = (NUHEAP *)heap;
   NUHEAPBLOCK *free_head;
   u32 required_size;
   void *result;
-  NUHEAPBLOCK *remainder;
-  NUHEAPBLOCK *allocated;
+  NUHEAPBLOCK *split[2]; // [0] = remainder, [1] = allocated
 
   if (size == 0)
     return NULL;
@@ -218,17 +216,17 @@ void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment, char *name) {
     block = NuHeapBlock_GetNextFree(block);
   }
   NuHeapBlock_RemoveFromFreeList(block);
-  NuHeapBlock_SplitFreeBlock(block, &size, &allocated, &remainder, alignment);
+  NuHeapBlock_SplitFreeBlock(block, &size, &split[1], &split[0], alignment);
   if (free_head->next_free != NULL)
-    NuHeapBlock_SetPrevFree(free_head->next_free, remainder);
-  NuHeapBlock_SetNextFree(remainder, free_head->next_free);
-  NuHeapBlock_SetPrevFree(remainder, free_head);
-  NuHeapBlock_SetNextFree(free_head, remainder);
+    NuHeapBlock_SetPrevFree(free_head->next_free, split[0]);
+  NuHeapBlock_SetNextFree(split[0], free_head->next_free);
+  NuHeapBlock_SetPrevFree(split[0], free_head);
+  NuHeapBlock_SetNextFree(free_head, split[0]);
   control->allocated_blocks++;
-  control->allocated_bytes += NuHeapBlock_GetSize(allocated) +
+  control->allocated_bytes += NuHeapBlock_GetSize(split[1]) +
                               sizeof(NUHEAPBLOCK) + sizeof(NUHEAPBLOCK *);
   NuThreadCriticalSectionEnd(control->cs);
-  result = NuHeapBlock_GetUsableMemory(allocated);
+  result = NuHeapBlock_GetUsableMemory(split[1]);
   return result;
 }
 

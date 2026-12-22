@@ -190,9 +190,9 @@ Obj005c8340 *Obj005c8340::Fn(int a) {
   return this;
 }
 
-// STUB: LEGOBATMAN 0x005c8350
-static i32 FUN_005c8350(World005c8350 *world, nuvec_s *in_pos, f32 *out, f32 a,
-                        f32 b) {
+// FUNCTION: LEGOBATMAN 0x005c8350
+static i32 FUN_005c8350(World005c8350 *world, nuvec_s *in_pos, i32 *out, i32 a,
+                        i32 b) {
   Wall005c8350 *wall;
   nuvec_s pos;
   if (g_unk00963190 != -1 && (wall = world->walls[g_unk00963190]) != NULL) {
@@ -209,6 +209,14 @@ static i32 FUN_005c8350(World005c8350 *world, nuvec_s *in_pos, f32 *out, f32 a,
     return 1;
   }
   return 0;
+}
+
+// Keeps FUN_005c8350 alive and static until its caller (0x005c8410) is in this
+// file.
+void Unk_InlineUser_005c8350(World005c8350 *world, nuvec_s *in_pos, i32 *out,
+                             i32 *a) {
+  FUN_005c8350(world, in_pos, out, a[0], a[1]);
+  FUN_005c8350(world, 0, out + 1, a[2], a[3]);
 }
 
 extern "C" void *bgGetProcActive(void);

@@ -73,6 +73,15 @@ struct MovieGrabChunk {
 };
 extern i32 g_unk029f1ab4[];
 extern MovieGrabChunk g_unk029f1ac4[];
+// The worker thread count, handles and work chunks are one object: writes to
+// the chunks reload the count.
+struct MovieGrabThreads {
+  i32 count;
+  i32 handles[4];
+  MovieGrabChunk chunks[4];
+};
+// GLOBAL: LEGOBATMAN 0x029f1ab0
+extern MovieGrabThreads g_movieGrabThreads;
 extern i32(__stdcall *g_unk02a17948)(i32, i32, void *, void *, i32, i32);
 i32 FUN_006e8f40(i32 n, i32 *handles);
 
@@ -108,7 +117,7 @@ i32 FUN_006e8f40(i32 n, i32 *handles) {
 // STUB: LEGOBATMAN 0x006e8fc0
 i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
                           u32(__stdcall *fn)(void *)) {
-  i32 n = g_unk029f1ab0;
+  i32 n = g_movieGrabThreads.count;
   i32 chunk = (end - start) / n;
   if (chunk < minsz) {
     chunk = minsz;
@@ -118,26 +127,27 @@ i32 NuMovieGrabRunThreads(i32 start, i32 end, i32 minsz,
   }
   i32 count = 0;
   i32 pos = 0;
-  for (i32 i = 0; i < g_unk029f1ab0; i++) {
-    g_unk029f1ac4[i].f4 = pos;
+  for (i32 i = 0; i < g_movieGrabThreads.count; i++) {
+    g_movieGrabThreads.chunks[i].f4 = pos;
     pos += chunk;
-    g_unk029f1ac4[i].fc = -1;
+    g_movieGrabThreads.chunks[i].fc = -1;
     if (pos > end) {
-      g_unk029f1ac4[i].f0 = -1;
-      g_unk029f1ac4[i].f4 = 0;
-      g_unk029f1ac4[i].f8 = 0;
+      g_movieGrabThreads.chunks[i].f0 = -1;
+      g_movieGrabThreads.chunks[i].f4 = 0;
+      g_movieGrabThreads.chunks[i].f8 = 0;
       break;
     }
-    g_unk029f1ac4[i].f0 = i;
-    g_unk029f1ac4[i].f8 = pos;
+    g_movieGrabThreads.chunks[i].f0 = i;
+    g_movieGrabThreads.chunks[i].f8 = pos;
     count++;
   }
-  g_unk029f1ac4[count - 1].f8 = end;
+  g_movieGrabThreads.chunks[count - 1].f8 = end;
   for (i32 i = 1; i < count; i++) {
-    g_unk029f1ab4[i] = g_unk02a17948(0, 0, (void *)fn, &g_unk029f1ac4[i], 0, 0);
+    g_movieGrabThreads.handles[i] =
+        g_unk02a17948(0, 0, (void *)fn, &g_movieGrabThreads.chunks[i], 0, 0);
   }
-  fn(&g_unk029f1ac4[0]);
-  return FUN_006e8f40(count - 1, &g_unk029f1ab4[1]) != 0;
+  fn(&g_movieGrabThreads.chunks[0]);
+  return FUN_006e8f40(count - 1, &g_movieGrabThreads.handles[1]) != 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1237,72 +1247,52 @@ void FUN_006eb4c0(char *o) {
 
 // STUB: LEGOBATMAN 0x006eb5c0
 void FUN_006eb5c0(char *o) {
-  f32 one;
-  u32 **g = g_unk029f3d18;
-  u32 **g2;
-  u32 *p;
-  *g = (u32 *)(((u32)*g + 15) & ~15);
-  g2 = g_unk029f3d18;
-  one = 1.0f;
-  **g2 = *(u8 *)(o + 0x1d9);
-  *g2 += 1;
-  p = *g2;
+  DLVertexGroupCursor *cursor = NuDisplayListStreamCursor;
+  cursor->addr = (cursor->addr + 0xf) & ~0xfU;
+  cursor = NuDisplayListStreamCursor;
+  *cursor->u32_ptr = *(u8 *)(o + 0x1d9);
+  cursor->addr += sizeof(u32);
   if (*(u8 *)(o + 0x1d9) != 0) {
-    *(f32 *)p = *(f32 *)(o + 0x1dc);
+    *cursor->f32_ptr = *(f32 *)(o + 0x1dc);
   } else {
-    *(f32 *)p = one;
+    *cursor->f32_ptr = 1.0f;
   }
-  *g2 = ++p;
+  cursor->f32_ptr++;
   if (*(u8 *)(o + 0x1da) != 0) {
-    *g2 = ++p;
-    *(f32 *)(p - 1) = *(f32 *)(o + 0x1e4);
-    *g2 = ++p;
-    *(f32 *)(p - 1) = *(f32 *)(o + 0x1e8);
-    *g2 = ++p;
-    *(f32 *)(p - 1) = *(f32 *)(o + 0x1ec);
+    *cursor->f32_ptr++ = *(f32 *)(o + 0x1e4);
+    *cursor->f32_ptr++ = *(f32 *)(o + 0x1e8);
+    *cursor->f32_ptr++ = *(f32 *)(o + 0x1ec);
   } else {
-    *(f32 *)p = one;
-    p += 3;
-    *(f32 *)(p - 2) = one;
-    *g2 = p;
-    *(f32 *)(p - 1) = one;
+    *cursor->f32_ptr++ = 1.0f;
+    *cursor->f32_ptr++ = 1.0f;
+    *cursor->f32_ptr++ = 1.0f;
   }
 }
 
 // STUB: LEGOBATMAN 0x006eb650
 void FUN_006eb650(char *o) {
-  u32 **g = g_unk029f3d18;
-  *g = (u32 *)(((u32)*g + 15) & ~15);
-  u32 **g2 = g_unk029f3d18;
-  **g2 = *(u32 *)(o + 0x280);
-  *g2 += 1;
+  DLVertexGroupCursor *cursor = NuDisplayListStreamCursor;
+  cursor->addr = (cursor->addr + 0xf) & ~0xfU;
+  cursor = NuDisplayListStreamCursor;
+  *cursor->u32_ptr = *(u32 *)(o + 0x280);
+  cursor->addr += sizeof(u32);
 }
 
 // STUB: LEGOBATMAN 0x006eb680
 void FUN_006eb680(char *o) {
-  u32 **g = g_unk029f3d18;
-  u32 **g2;
-  u32 *p;
-  *g = (u32 *)(((u32)*g + 15) & ~15);
-  g2 = g_unk029f3d18;
-  **g2 = *(u32 *)(o + 0x250);
-  *g2 += 1;
-  p = *g2;
+  DLVertexGroupCursor *cursor = NuDisplayListStreamCursor;
+  cursor->addr = (cursor->addr + 0xf) & ~0xfU;
+  cursor = NuDisplayListStreamCursor;
+  *cursor->u32_ptr = *(u32 *)(o + 0x250);
+  cursor->addr += sizeof(u32);
   if (*(u32 *)(o + 0x250) != 0) {
-    u32 v = *(u32 *)(o + 0x25c);
-    *p = v;
-    *g2 += 1;
-    p = *g2;
-    *(f32 *)p = *(f32 *)(o + 0x254);
-    *g2 = ++p;
-    *(f32 *)p = *(f32 *)(o + 0x258);
-    *g2 = ++p;
-    *(f32 *)p = *(f32 *)(o + 0x260);
-    *g2 = ++p;
-    *(f32 *)p = *(f32 *)(o + 0x264);
-    *g2 = ++p;
-    *(f32 *)p = *(f32 *)(o + 0x268);
-    *g2 = ++p;
+    *cursor->u32_ptr = *(u32 *)(o + 0x25c);
+    cursor->addr += sizeof(u32);
+    *cursor->f32_ptr++ = *(f32 *)(o + 0x254);
+    *cursor->f32_ptr++ = *(f32 *)(o + 0x258);
+    *cursor->f32_ptr++ = *(f32 *)(o + 0x260);
+    *cursor->f32_ptr++ = *(f32 *)(o + 0x264);
+    *cursor->f32_ptr++ = *(f32 *)(o + 0x268);
   }
 }
 

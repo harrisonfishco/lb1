@@ -2997,8 +2997,8 @@ void WorldMapBase::InitializePerm(char *name, variptr_u *buffer,
                                   variptr_u *buffer_end) {
   f8c0 = 1.0f;
   f8bc = 1.0f;
-  f8f4 = 2.0f;
   f934 = 0.5f;
+  f8f4 = 2.0f;
   f930 = 0.5f;
   f938 = 0.0f;
   i348 = 0;

@@ -398,10 +398,11 @@ VUFNT *Text_IsFontLoaded(void) { return app_fnt; }
 // for the table pointer, this aligns straight into esi.
 void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
   u32 table_size = (count + 1) * sizeof(char *);
-  char **tab = (char **)((buf->addr + 3) & ~3);
+  buf->addr = (buf->addr + 3) & ~3;
+  char **tab = (char **)buf->addr;
   buf->addr = ((u32)tab + table_size + 3) & ~3;
   TTab_Original = tab;
-  memset(tab, 0, table_size);
+  memset(tab, 0, (count + 1) * sizeof(char *));
   tab[0] = Text_ErrString;
   TTab = tab + 1;
 
@@ -424,27 +425,22 @@ i32 Text_GetMaxOverallStrings(void) { return Text_MaxStrings_Overall; }
 // FUNCTION: LEGOBATMAN 0x00408700
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// STUB: LEGOBATMAN 0x0059dea0
+// FUNCTION: LEGOBATMAN 0x0059dea0
 void Text_ExpandButtons(char *src, char *dst) {
   char button[0x40];
-  char name[0xf0];
-  char *p;
+  char name[0x100];
   i32 n;
   i32 len;
   *dst = 0;
   while (*src) {
     if (*src == '[') {
-      n = 1;
-      p = src + 1;
-      name[0] = '[';
-      while (*p && *p != ']') {
-        name[n] = *p;
-        p++;
-        n++;
+      name[0] = *src;
+      for (n = 1; src[n] && src[n] != ']'; n++) {
+        name[n] = src[n];
       }
       if (src[n]) {
         name[n] = ']';
-        name[n + 1] = 0;
+        name[++n] = 0;
         len = NuStrLen(name);
         if (len > 0 && Text_ExpandButtonString(name, button)) {
           char *b = button;
@@ -462,7 +458,7 @@ void Text_ExpandButtons(char *src, char *dst) {
       *dst = *src;
       dst[1] = 0;
       dst++;
-      src = p;
+      src++;
     } else {
       *dst = *src;
       dst[1] = 0;

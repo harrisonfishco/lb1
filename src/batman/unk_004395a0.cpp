@@ -439,7 +439,8 @@ void FUN_00439850(char *obj) {
   }
   f32 amount = *(f32 *)(obj + 0x22c);
   f32 speed = AnimSpeedZ(*(CHARACTERMODEL_s **)(obj + 0x50), 0xe0);
-  if (speed <= 0.0f) {
+  f32 zero = 0.0f;
+  if (speed <= zero) {
     speed = *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb0) *
             g_unk00851018;
   }
@@ -447,24 +448,23 @@ void FUN_00439850(char *obj) {
   if (*(i32 *)(*(char **)(*(char **)(world + 0x138) + 8) + 0x71c) == -1) {
     return;
   }
-  if (speed > 0.0f) {
+  if (!(speed <= zero)) {
     f32 rate = (amount / speed) * g_unk008539f8;
-    if (rate < 0.0f) {
-      rate = 0.0f;
+    if (zero > rate) {
+      rate = zero;
     }
+    nuvec_s pos;
     if (g_unk00851338 != top) {
-      f32 pos[3];
-      pos[0] = *(f32 *)(obj + 0x5c);
-      pos[1] = *(f32 *)(obj + 0x220);
-      pos[2] = *(f32 *)(obj + 0x64);
+      pos.x = *(f32 *)(obj + 0x5c);
+      pos.y = *(f32 *)(obj + 0x220);
+      pos.z = *(f32 *)(obj + 0x64);
       AddVariableShotDebrisEffectTimed1(
           *(i32 *)(*(char **)(*(char **)((char *)WORLD + 0x138) + 8) + 0x71c),
-          pos, (i32)rate, FRAMETIME, 0, 0, 0);
+          (f32 *)&pos, (i32)rate, FRAMETIME, 0, 0, 0);
       return;
     }
     nuvec_s a;
     nuvec_s b;
-    nuvec_s pos;
     a.x = *(f32 *)(obj + 0x5c);
     a.y = *(f32 *)(obj + 0x21c);
     a.z = *(f32 *)(obj + 0x64);

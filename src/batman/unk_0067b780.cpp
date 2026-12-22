@@ -122,10 +122,8 @@ struct FadeGrpView {
   u8 pad38[8];
 };
 struct FadeSpecial {
-  void *a;
-  void *b;
   void *scene;
-  void *c;
+  void *b;
   void *special;
 };
 extern i32 NuFadeObjEnabled;
@@ -181,26 +179,27 @@ f32 *FUN_0067b920(f32 *out, void *pos) {
 void NuMtxRotateZ(f32 *m, i32 a);
 void NuMtxRotateX(f32 *m, i32 a);
 
-// STUB: LEGOBATMAN 0x0067b9c0
+// FUNCTION: LEGOBATMAN 0x0067b9c0
 void FUN_0067b9c0(f32 *m) {
   f32 *pos = m + 12;
   m[13] = NewShadow(pos, 0.0f, 5.0f, 0);
-  f32 rot[3];
+  f32 rot[4];
   rot[0] = (f32)NuAtan2D(g_unk009f7a48, g_unk009f7a4c);
   rot[2] =
       -(f32)NuAtan2D(g_unk009f7a44, NuFsqrt(g_unk009f7a48 * g_unk009f7a48 +
                                             g_unk009f7a4c * g_unk009f7a4c));
-  f32 x = pos[0];
-  f32 y = m[13];
-  f32 z = m[14];
+  f32 saved[4];
+  saved[0] = pos[0];
+  saved[1] = m[13];
+  saved[2] = m[14];
   m[14] = 0.0f;
   m[13] = 0.0f;
   pos[0] = 0.0f;
   NuMtxRotateZ(m, (i32)rot[2]);
   NuMtxRotateX(m, (i32)rot[0]);
-  pos[0] = x;
-  m[13] = y;
-  m[14] = z;
+  pos[0] = saved[0];
+  m[13] = saved[1];
+  m[14] = saved[2];
 }
 
 // FUNCTION: LEGOBATMAN 0x0067bac0
@@ -350,7 +349,7 @@ void NuFadeObjUpdateOne(FadePos *pos) {
   NuFadeObjUpdateArray(positions);
 }
 
-// STUB: LEGOBATMAN 0x0067bee0
+// FUNCTION: LEGOBATMAN 0x0067bee0
 void NuFadeObjDraw(void) {
   i32 i;
   i32 g;
@@ -360,7 +359,7 @@ void NuFadeObjDraw(void) {
   f32 far_squared;
   f32 distance_squared;
   FadeSpecial special;
-  special.a = NULL;
+  special.b = NULL;
   if (NuFadeObjEnabled == 0) {
     return;
   }
@@ -388,7 +387,7 @@ void NuFadeObjDraw(void) {
           }
           special.scene = group->scene;
           special.special = group->special;
-          if (NuSpecialDrawAt((FadeSpecial *)&special.scene, matrix)) {
+          if (NuSpecialDrawAt(&special, matrix)) {
             group->drawn = 1;
           }
         }

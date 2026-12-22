@@ -105,7 +105,7 @@ struct Unk63dc90Obj {
   void SetParam(i32 id, f32 v);
 };
 
-// STUB: LEGOBATMAN 0x0063dc90
+// FUNCTION: LEGOBATMAN 0x0063dc90
 void Unk63dc90Obj::SetParam(i32 id, f32 v) {
   char *p = (char *)this;
   switch (id) {
@@ -121,22 +121,29 @@ void Unk63dc90Obj::SetParam(i32 id, f32 v) {
   case 3:
     *(f32 *)(p + 0x16c) = v;
     break;
-  case 8:
+  case 6:
+  case 7:
     *(f32 *)(p + 0x250) = v;
     break;
-  case 9:
+  case 8:
     *(f32 *)(p + 0x520) = v;
     break;
-  case 12:
+  case 9:
+  case 10:
+  case 11:
     *(f32 *)(p + 0x244) = v;
     break;
-  case 13:
+  case 15:
+  case 16:
     *(f32 *)(p + 0x514) = v;
     break;
-  case 16:
+  case 12:
+  case 13:
+  case 14:
     *(f32 *)(p + 0x240) = v;
     break;
   case 17:
+  case 18:
     *(f32 *)(p + 0x510) = v;
     break;
   case 19:
@@ -498,7 +505,7 @@ extern nuvec_s g_unk00ad7510;
 // GLOBAL: LEGOBATMAN 0x00869e68
 extern f32 g_unk00869e68;
 // GLOBAL: LEGOBATMAN 0x0086e14c
-extern f32 g_unk0086e14c;
+static const f32 g_unk0086e14c = 22.0f;
 // GLOBAL: LEGOBATMAN 0x008515b0
 extern f32 g_unk008515b0;
 // STUB: LEGOBATMAN 0x0063f0f0
@@ -519,17 +526,15 @@ void FUN_0063f0f0(void) {
         g_unk00ad0bd4 = g_unk00a97c40;
         g_unk00ad0bc8 = 0;
       }
-      target = g_unk00a97c40;
-      if (g_unk009c5828 != 0)
-        target = g_unk00869e68;
+      target = g_unk009c5828 != 0 ? g_unk00869e68 : g_unk00a97c40;
       g_unk00ad0bd4 = (target - g_unk00ad0bd4) * 0.00390625 + g_unk00ad0bd4;
       if (g_unk00ad0bd4 > 0.0f && g_unk00ad0bd4 < g_unk0086e14c) {
         blk.f3 = NuVecDist((nuvec_s *)((char *)g_unk0095f624 + 0x11c), &pos, 0);
         blk.f2 = FUN_00716f20(g_unk029f3d60);
-        f32 ap = NuCameraCalcAperture(blk.f2, g_unk00ad0bd4);
+        blk.f1 = NuCameraCalcAperture(blk.f2, g_unk00ad0bd4);
         blk.f2 = g_unk00965924 * blk.f2;
         blk.active = 1;
-        blk.f1 = g_unk00965920 * ap;
+        blk.f1 = g_unk00965920 * blk.f1;
         Unk_007149e0(&blk);
         return;
       }
@@ -770,15 +775,14 @@ struct Unk63fd30Owner {
   char *data;
 };
 
-// STUB: LEGOBATMAN 0x0063fd30
+// FUNCTION: LEGOBATMAN 0x0063fd30
 void FUN_0063fd30(Unk63fd30Owner *owner) {
   if (owner->data != 0) {
     i32 i;
     for (i = 0; i < ((Unk63fd30Data *)owner->data)->count; i++) {
       char *light = 0;
-      char c = owner->data[i + 0x64];
-      if (c != 0) {
-        i32 id = c;
+      if (owner->data[i + 0x64] != 0) {
+        i32 id = owner->data[i + 0x64];
         char *entries = ((RtlWorldView *)WorldInfo_CurrentlyActive())->entries;
         i32 idx = rtlFindByUserId(
             ((RtlWorldView *)WorldInfo_CurrentlyActive())->entries, id);
@@ -1088,25 +1092,25 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, NUMTX *mtx);
 // STUB: LEGOBATMAN 0x00641da0
 #define SBP ((SnakeBitsView *)w->p15f0)
 void FUN_00641da0(LightingWorld_s *w) {
+  static const f32 g_unitScale = 1.0f;
   if (w != 0 && w->p15f0 != 0) {
-    i32 i = 0;
-    i32 off = 0;
-    for (; i < SBP->count; i++, off += 0x18) {
+    for (i32 i = 0; i < SBP->count; i++) {
       w->f152c = SBP->scale;
-      i32 ang[2];
+      i32 ang[3];
       NUMTX m;
-      ang[1] = NuAngAdd(*(i32 *)((u8 *)SBP + off + 0x10), 0x8000);
-      ang[0] = *(i32 *)((u8 *)SBP + off + 0x14);
+      ang[1] = NuAngAdd(*(i32 *)((u8 *)SBP + i * 0x18 + 0x10), 0x8000);
+      ang[0] = *(i32 *)((u8 *)SBP + i * 0x18 + 0x14);
       FUN_006921e0(&m, ang);
-      if (1.0f != SBP->scale) {
+      if (SBP->scale != g_unitScale) {
         NUVEC s;
         s.x = s.y = s.z = SBP->scale;
         NuMtxPreScale(&m, &s);
       }
-      m.m30 = *(f32 *)((u8 *)SBP + off) + m.m30;
+      m.m30 = *(f32 *)((u8 *)SBP + i * 0x18) + m.m30;
       m.m31 =
-          (SBP->scale * g_unk00966530 + *(f32 *)((u8 *)SBP + off + 4)) + m.m31;
-      m.m32 = *(f32 *)((u8 *)SBP + off + 8) + m.m32;
+          (SBP->scale * g_unk00966530 + *(f32 *)((u8 *)SBP + i * 0x18 + 4)) +
+          m.m31;
+      m.m32 = *(f32 *)((u8 *)SBP + i * 0x18 + 8) + m.m32;
       i32 j;
       if (i == SBP->count - 1) {
         j = 2;

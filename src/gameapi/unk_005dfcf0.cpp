@@ -267,14 +267,13 @@ void Ledges_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005e0260
-// The original keeps `best` in world's dead home slot and the rounding temp
-// in a local; ours swaps the two.
+// FUNCTION: LEGOBATMAN 0x005e0260
 LEDGE *Ledge_FindNearest(WORLDINFO_s *world, nuvec_s *pos, GameObject_s *obj,
                          f32 *dist) {
   LEDGE *nearest = NULL;
-  f32 best = 1000000000.0f;
+  f32 best;
   LEDGE *ledge = world->ledges;
+  best = 1000000000.0f;
   for (i32 i = 0; i < world->ledge_count; i++, ledge++) {
     f32 d;
     if (obj != NULL) {
@@ -1268,18 +1267,17 @@ extern const f32 g_unk00851344;
 // GLOBAL: LEGOBATMAN 0x00961664
 extern u8 g_unk00961664;
 
-// STUB: LEGOBATMAN 0x005e1f10
+// FUNCTION: LEGOBATMAN 0x005e1f10
 void FUN_005e1f10(Unk5e1f10World *world, Unk5e1f10Link *link, i32 id, i32 a,
                   i32 b, i32 mode) {
-  Unk5e1f10Link *l = link;
   f32 pos[3], dir[3], c[3];
+  i32 angle;
   Unk5e1f10Node *nodes, *n1, *n0;
-  i32 flag;
   Unk5e2220Entry *e;
   if (link != 0) {
     nodes = world->ai->mid->tbl->nodes;
-    n1 = &nodes[link->a11];
     n0 = &nodes[link->a10];
+    n1 = &nodes[link->a11];
     pos[0] = (n1->f4 + n0->f4) * g_unk00851018;
     pos[1] = (n1->f8 + n0->f8) * g_unk00851018;
     pos[2] = (n1->fc + n0->fc) * g_unk00851018;
@@ -1289,22 +1287,22 @@ void FUN_005e1f10(Unk5e1f10World *world, Unk5e1f10Link *link, i32 id, i32 a,
     c[0] = g_unk00851344;
     c[1] = (n1->f20 + n0->f20) * g_unk00851018;
     c[2] = g_unk00851344;
-    if (mode < 0 || (flag = mode, flag > 1)) {
-      flag = 0;
+    if (mode < 0 || mode > 1) {
+      mode = 0;
       i32 hit;
       if (a != 0)
-        hit = FUN_005e09e0(0, world, pos, dir, c, (i32 *)&link, 0, 0, a);
+        hit = FUN_005e09e0(0, world, pos, dir, c, &angle, 0, 0, a);
       else if (b != 0)
-        hit = FUN_005e09e0(0, world, pos, dir, c, (i32 *)&link, 0, 0, b);
+        hit = FUN_005e09e0(0, world, pos, dir, c, &angle, 0, 0, b);
       else
-        hit = FUN_005e09e0(0, world, pos, dir, c, (i32 *)&link, 0, 0, 0);
-      if (hit != 0 && RotDiff(l->angle12, (u16)(i32)link) < 0)
-        flag = 1;
+        hit = FUN_005e09e0(0, world, pos, dir, c, &angle, 0, 0, 0);
+      if (hit != 0 && RotDiff(link->angle12, (u16)angle) < 0)
+        mode = 1;
     }
-    e = FUN_005e2220(world->tbl4784, 0, (i32)l, id, g_unk00961664, 0);
-    if (e != 0 ||
-        (e = FUN_005e2180(world->tbl4784, (i32)l, id, a, g_unk00961664)) != 0) {
-      e->b0e = (u8)flag;
+    e = FUN_005e2220(world->tbl4784, 0, (i32)link, id, g_unk00961664, 0);
+    if (e != 0 || (e = FUN_005e2180(world->tbl4784, (i32)link, id, a,
+                                    g_unk00961664)) != 0) {
+      e->b0e = (u8)mode;
       e->f4 = a;
       e->f8 = b;
     }

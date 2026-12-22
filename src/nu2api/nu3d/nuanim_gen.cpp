@@ -210,48 +210,41 @@ extern unsigned char QuatPushes[4];
 
 // STUB: LEGOBATMAN 0x0070b740
 void FUN_0070b740(u32 *a, u32 param) {
-  u32 base = param;
   u32 ver = *a;
-  i32 idx;
-  i32 count;
-  u32 *list;
   if ((ver & 0xffffff00) != 0x414e4900 || (ver & 1) != 0)
     return;
-  idx = 0;
+  i32 idx = 0;
+  u32 *list;
+  i32 count;
   if (ver >= 0x414e4938) {
     u32 *t = (u32 *)a[0xf];
-    count = idx + 1;
+    count = 1;
     if (t != 0) {
-      t = (u32 *)((u32)t + base);
+      t = (u32 *)((u32)t + param);
       a[0xf] = (u32)t;
-      t[1] += base;
+      t[1] += param;
       t = (u32 *)a[0xf];
       count = *(i16 *)t;
       list = (u32 *)t[1];
       for (i32 i = 0; i < count; i++)
-        list[i] += base;
-    } else {
-      list = (u32 *)param;
+        list[i] += param;
     }
-  } else {
-    count = param;
-    list = (u32 *)param;
   }
   for (;;) {
     if (*((u8 *)a + 0x12) == 0) {
       *((u8 *)a + 0x12) = 1;
       if (a[10] != 0)
-        a[10] += base;
+        a[10] += param;
       if (a[9] != 0)
-        a[9] += base;
+        a[9] += param;
       if (a[12] != 0)
-        a[12] += base;
+        a[12] += param;
       if (a[11] != 0)
-        a[11] += base;
+        a[11] += param;
       if (a[13] != 0)
-        a[13] += base;
+        a[13] += param;
       if (a[14] != 0)
-        a[14] += base;
+        a[14] += param;
     }
     ver = *a;
     if (ver < 0x414e4936)
@@ -260,14 +253,14 @@ void FUN_0070b740(u32 *a, u32 param) {
       u32 off = a[0xf];
       if (off == 0)
         return;
-      base += off;
+      param += off;
       a = (u32 *)((u32)a + off);
     } else {
       idx++;
       if (idx == count)
         return;
-      base = list[idx];
-      a = (u32 *)base;
+      param = list[idx];
+      a = (u32 *)param;
     }
   }
 }
@@ -606,23 +599,23 @@ f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
 // STUB: LEGOBATMAN 0x0070c110
 void FUN_0070c110(unsigned char *data, int off, int idx, float *scale,
                   float *out0, float *out1) {
-  unsigned int w = *(unsigned int *)data;
+  unsigned int bits = *(unsigned int *)data;
+  unsigned int ulo = bits & 0xff;
+  bits >>= 8;
   unsigned int w2 = *(unsigned int *)(data + off);
-  unsigned int bits = w >> 8;
+  unsigned int uhi = w2 & 0xff;
   int sh = idx * 6;
-  float lo = (float)(w & 0xff);
-  float hi = (float)(w2 & 0xff);
+  float hi = (float)uhi;
+  float lo = (float)ulo;
   float range = hi - lo;
-  float t = (float)((bits >> sh) & 0x3f);
-  *out0 = (lo + t * 0.015873015873015872 * range) * scale[0] + scale[1];
+  float t = (float)((bits >> sh) & 0x3f) * (double)0.01587302f;
+  *out0 = (t * range + lo) * scale[0] + scale[1];
   if (idx < 3) {
-    float t2 = (float)((bits >> (sh + 6)) & 0x3f);
-    *out1 = (lo + t2 * 0.015873015873015872 * range) * scale[0] + scale[1];
+    float t2 = (float)((bits >> (sh + 6)) & 0x3f) * (double)0.01587302f;
+    *out1 = (t2 * range + lo) * scale[0] + scale[1];
   } else {
-    float lo2 = (float)data[idx * 2];
-    float r2 = lo2 - lo;
-    float t2 = (float)((w2 >> 8) & 0x3f);
-    *out1 = (lo + t2 * 0.015873015873015872 * r2) * scale[0] + scale[1];
+    float t3 = (float)((w2 >> 8) & 0x3f) * (double)0.01587302f;
+    *out1 = (t3 * ((float)data[idx * 2] - hi) + hi) * scale[0] + scale[1];
   }
 }
 // GLOBAL: LEGOBATMAN 0x029f3e01
@@ -1390,8 +1383,6 @@ i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   return 0;
 }
 
-int FUN_0073c990(f32 v);
-
 // STUB: LEGOBATMAN 0x0070d900
 i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                  f32 blend, i32 joint_count, i32 first_joint, f32 *root,
@@ -1512,8 +1503,7 @@ i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
           delta = value - *out;
           if (group == 1 &&
               (delta > 3.1415927410125732 || delta < -3.1415927410125732)) {
-            i32 angle =
-                FUN_0073c990(delta * 65536.0 / 6.2831854820251465) & 0xffff;
+            i32 angle = (i32)(delta * 65536.0 / 6.2831854820251465) & 0xffff;
             if (angle >= 0x8000) {
               angle -= 0x10000;
             }
@@ -1936,7 +1926,6 @@ struct Unk0072d640Vals {
 struct Unk0072d640Ang {
   i32 x, y, z;
 };
-int FUN_0073c990(f32 v);
 void NuMtxSetRotateXYZUnk(numtx_s *m, Unk0072d640Ang *a);
 void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 
@@ -2269,15 +2258,18 @@ __declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
 }
 
 extern "C" __int64 NuFileOpenSize(i32 id);
-void Unk_006fcec0(void);
+// Stand-in for 0x006fcec0 (lives in numainfilter_gen_unk.cpp): an empty
+// report hook that clobbers nothing, so FUN_0072db50 keeps eax across it.
+static void Unk_006fcec0(...) {}
+
+void Unk_HookUser_006fcec0(void *p) { Unk_006fcec0(p); }
 
 // STUB: LEGOBATMAN 0x0072db50
 QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit) {
-  char path[0x400];
-  QFntLoadResult *result;
+  char path[0x404];
   if (!NuStrFixExtPlatform(path, name, "fnt", 0x400, "pc")) {
     Unk_006fcec0();
-    return result;
+    return 0;
   }
   if (*cursor < limit && *cursor != 0 && limit != 0) {
     i32 file = NuFileOpen(path, 0);
@@ -2285,14 +2277,13 @@ QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit) {
       return 0;
     u32 size = (u32)NuFileOpenSize(file);
     u32 old = *cursor;
-    u32 aligned = (old + 0x1f) & 0xffffffe0;
-    const char *buf = (const char *)aligned;
-    *cursor = aligned + size;
-    if (aligned + size > limit) {
+    const char *buf = (const char *)((old + 0x1f) & 0xffffffe0);
+    *cursor = (u32)buf + size;
+    if (*cursor > limit) {
       *cursor = old;
       return 0;
     }
-    NuFileRead(file, (void *)aligned, size);
+    NuFileRead(file, (void *)buf, size);
     NuFileClose(file);
     return FUN_0072db00(&buf, (i32)cursor, limit);
   }
@@ -2705,7 +2696,7 @@ void FUN_0072fd90(NUMTX *out, NUMTX *in, Unk0072fd90Cam *cam, i32 flag) {
     f32 a = (0.0f == cam->f58 ? cam->f50 : cam->f58) - g_unk009a6ecc;
     f32 b = 0.0f == cam->f54 ? cam->f4c : cam->f54;
     f32 h = cam->f40 * 0.5;
-    i32 ang = FUN_0073c990(h * 10430.3779296875);
+    i32 ang = (i32)(h * 10430.3779296875);
     f32 c = NuSinApprox(ang + 0x4000);
     f32 r = c / NuSinApprox(ang);
     f32 f = cam->f48 * r * g_unk029e3b10;

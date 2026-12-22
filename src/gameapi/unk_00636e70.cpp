@@ -111,9 +111,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
 void FUN_00637020(f32 *pos, f32 r, i32 extra) {
   if (pos != 0 && g_unk00acde94 < 32) {
     i32 i = g_unk00acde94;
-    g_unk00acdb90[i].x = ((u32 *)pos)[0];
-    g_unk00acdb90[i].y = ((u32 *)pos)[1];
-    g_unk00acdb90[i].z = ((u32 *)pos)[2];
+    *(NUVEC *)&g_unk00acdb90[i].x = *(NUVEC *)pos;
     g_unk00acdb90[i].r = r;
     f32 r2 = r * r;
     i32 ex = extra;
@@ -176,17 +174,15 @@ i32 Unk_006370f0(f32 *pos, Unk00637080Obj *o) {
   if (n != 0) {
     i32 i;
     for (i = 0; i < n; i++) {
-      f32 *e = (f32 *)&g_unk00acda50[i].r2;
-      f32 dx = pos[0] - e[-4];
-      f32 dz = pos[2] - e[-2];
+      f32 dx = pos[0] - *(f32 *)&g_unk00acda50[i].x;
+      f32 dz = pos[2] - *(f32 *)&g_unk00acda50[i].z;
       f32 d = dx * dx + dz * dz;
-      if (d < e[0]) {
+      if (d < g_unk00acda50[i].r2) {
         if (o != 0 && Unk_00637080(o)) {
-          i8 t = *(i8 *)((char *)o + 0x251);
-          if (t >= 0) {
-            if (t < 0x20 && (g_unk009623cc[t][0] & 0x80000)) {
-              Unk_005d52f0(g_unk00960e34);
-            }
+          if (*(i8 *)((char *)o + 0x251) >= 0 &&
+              *(i8 *)((char *)o + 0x251) < 0x20 &&
+              (g_unk009623cc[*(i8 *)((char *)o + 0x251)][0] & 0x80000)) {
+            Unk_005d52f0(g_unk00960e34);
           }
         }
         return 1;
@@ -269,13 +265,13 @@ void FUN_00637200(Unk637200Obj *o) {
   if (near == 0) {
     i32 n = g_unk00acde94;
     i32 i;
-    f32 *e = (f32 *)g_unk00acdb98;
-    for (i = 0; i < n; i++, e += 6) {
-      if ((((u32 *)e)[3] & o->mid->info->mask) != 0) {
-        f32 dx = o->x80 - e[-2];
-        f32 dz = o->z88 - e[0];
+    for (i = 0; i < n; i++) {
+      if ((g_unk00acdb90[i].extra & o->mid->info->mask) != 0) {
+        f32 dx = o->x80 - *(f32 *)&g_unk00acdb90[i].x;
+        f32 dz = o->z88 - *(f32 *)&g_unk00acdb90[i].z;
         f32 d = dx * dx + dz * dz;
-        if (d < e[2] && e[-1] - o->f194 < (f64)0.1f) {
+        if (d < g_unk00acdb90[i].r2 &&
+            *(f32 *)&g_unk00acdb90[i].y - o->f194 < (f64)0.1f) {
           near = 1;
           break;
         }

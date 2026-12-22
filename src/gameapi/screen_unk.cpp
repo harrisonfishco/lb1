@@ -492,11 +492,10 @@ void Unk_LoadSpecials(Unk005a4620Obj *obj, i32 arg) {
   i32 buf[0xc0];
   if (obj->specials == 0) {
     i32 n = FUN_0070f130(obj->f140, buf, arg, 0x40, 0);
-    char *p = obj->pos;
-    i32 size = n * 12;
     g_unk00a97da8 = n;
+    i32 size = n * 12;
     g_unk00a97da4 = size;
-    if ((u32)(p + n) < (u32)obj->end) {
+    if ((u32)(n + obj->pos) < (u32)obj->end) {
       obj->specials = obj->pos;
       obj->pos += size;
       NuMemCpy(obj->specials, buf, size);
@@ -796,17 +795,17 @@ void FUN_005a5470(i32 a, i32 b) {
   g_unk00a97d58 = FUN_007284b0(a, b);
   i32 plane = NuMtlSetCurrentRenderPlane(0x14);
   PauseMtlView *m = NuMtlCreate3D(1);
-  m->f70 = 1.0f;
   m->s74 = g_unk00a97d58;
-  m->flags40 &= 0xfffee5d1;
-  m->flags1f0 &= 0xffffcfff;
-  m->flags40 |= 0x6e511;
-  m->flags1f0 |= 0x40800;
-  pause_rndr_mtl = (numtl_s *)m;
+  m->f70 = 1.0f;
+  u32 flags40 = (m->flags40 & 0xfffee5d1) | 0x6e511;
+  u32 flags1f0 = (m->flags1f0 & 0xffffcfff) | 0x40800;
   m->s76 = 0x7fff;
+  pause_rndr_mtl = (numtl_s *)m;
+  m->flags40 = flags40;
   m->i_b4 = 0x1000;
   m->i_c8 = -1;
   m->b15c = 1;
+  m->flags1f0 = flags1f0;
   NuMtlUpdate(m);
   NuMtlSetCurrentRenderPlane(plane);
   g_unk00a97d34 = 0;

@@ -24,8 +24,8 @@ struct V3 {
 };
 extern V3 g_credits_v[6];
 void FUN_006eaf90(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5);
-// STUB: LEGOBATMAN 0x004a6350
-void FUN_004a6350(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5) {
+// FUNCTION: LEGOBATMAN 0x004a6350
+static void FUN_004a6350(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5) {
   g_credits_v[0] = *a0;
   g_credits_v[1] = *a2;
   g_credits_v[2] = *a4;
@@ -78,16 +78,17 @@ extern Unk4a64e0Entry g_unk009ca018[];
 extern i32 g_unk009ca950;
 extern i16 g_unk00ab36f8[];
 
-// STUB: LEGOBATMAN 0x004a64e0
+// FUNCTION: LEGOBATMAN 0x004a64e0
 static i32 Unk_AddCreditEntry(i32 id, u8 flag) {
   i32 count;
   i32 i;
   if (id == -1) {
+  full:
     return 0;
   }
   count = g_unk009ca950;
   if (count >= 0x30) {
-    return 0;
+    goto full;
   }
   if (count < 2) {
     g_unk00ab36f8[count] = (i16)id;
@@ -439,24 +440,24 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 GetMenuID();
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 
-// STUB: LEGOBATMAN 0x004a6f40
+// FUNCTION: LEGOBATMAN 0x004a6f40
 static void Credits_TitlePath_004a6f40(char *dst) {
   char buf[0x40];
   NuStrCpy(dst, "levels\\titles\\");
   switch (Text_Language) {
-  case 4:
+  case 5:
     NuStrCpy(buf, "titles_french");
     break;
-  case 5:
+  case 4:
     NuStrCpy(buf, "titles_german");
     break;
-  case 6:
+  case 7:
     NuStrCpy(buf, "titles_italian");
     break;
-  case 7:
+  case 6:
     NuStrCpy(buf, "titles_spanish");
     break;
-  case 8:
+  case 10:
     NuStrCpy(buf, "titles_danish");
     break;
   default:
@@ -467,6 +468,13 @@ static void Credits_TitlePath_004a6f40(char *dst) {
     break;
   }
   NuStrCat(dst, buf);
+}
+
+// Keeps Credits_TitlePath_004a6f40 alive and static until its caller
+// (0x004adf10) is in this file.
+void Unk_InlineUser_004a6f40(char *a, char *b) {
+  Credits_TitlePath_004a6f40(a);
+  Credits_TitlePath_004a6f40(b);
 }
 
 extern i32 g_unk00ab0950;
@@ -686,11 +694,10 @@ static void FUN_004a7890(Unk4a7890A *a, char *base, Unk4a7890Src *src) {
     } else if (NuStrICmp(name, (const char *)src) != 0) {
       continue;
     }
-    f32 *d = (f32 *)(base + 0x2838 + i * 0x20);
-    d[0] = src->f24;
-    d[1] = src->f28;
-    d[2] = src->f2c;
-    d[3] = src->f30;
+    ((f32 *)base)[i * 8 + 0xa0e] = src->f24;
+    ((f32 *)base)[i * 8 + 0xa0f] = src->f28;
+    *(f32 *)(base + (i + 0x142) * 0x20) = src->f2c;
+    ((f32 *)base)[i * 8 + 0xa11] = src->f30;
     return;
   }
 }
@@ -706,18 +713,19 @@ void FUN_004a7970(Unk4a7890A *a, Unk4a7890Src *src) {
       return;
     if (NuStrICmp(a->p134 + 0x2828 + i * 0x20, (const char *)src) != 0)
       continue;
-    src->f24 = ((f32 *)a->p134)[i * 8 + 0xa0e];
-    src->f28 = ((f32 *)a->p134)[i * 8 + 0xa0f];
+    src->f24 = ((f32 *)a->p134 + 0xa0e)[i * 8];
+    src->f28 = ((f32 *)a->p134 + 0xa0f)[i * 8];
     src->f2c = *(f32 *)(a->p134 + (i + 0x142) * 0x20);
-    src->f30 = ((f32 *)a->p134)[i * 8 + 0xa11];
+    src->f30 = ((f32 *)a->p134 + 0xa11)[i * 8];
     return;
   }
 }
 
 // STUB: LEGOBATMAN 0x004a7a80
-static void FUN_004a7a80(Unk4a7890Src *src, char *base) {
-  for (i32 i = 0; i < *(i32 *)(base + 0x2bfc); i++) {
-    FUN_004a7890((Unk4a7890A *)(base + 0x2c00 + i * 0xdc), base, src);
+static void FUN_004a7a80(char *save, char *owner) {
+  for (i32 i = 0; i < *(i32 *)(owner + 0x2bfc); i++) {
+    FUN_004a7890((Unk4a7890A *)owner, save,
+                 (Unk4a7890Src *)(owner + 0x2c00 + i * 0xdc));
   }
 }
 
@@ -914,12 +922,11 @@ void FUN_004a8340(void) {
         } else {
           r = qrand() / 0x8000;
         }
-        i32 v = g_unk00ab36f8[r];
-        g_unk0093fa60 = v;
-        if (v == g_unk009363b4 || v == g_unk009363b8) {
-          i32 w = g_unk00ab36f8[(r - 1) & 1];
-          g_unk0093fa60 = w;
-          if (w == g_unk009363b4 || w == g_unk009363b8) {
+        g_unk0093fa60 = g_unk00ab36f8[r];
+        if (g_unk0093fa60 == g_unk009363b4 || g_unk0093fa60 == g_unk009363b8) {
+          g_unk0093fa60 = g_unk00ab36f8[(r - 1) & 1];
+          if (g_unk0093fa60 == g_unk009363b4 ||
+              g_unk0093fa60 == g_unk009363b8) {
             g_unk0093fa60 = -1;
           }
         }
@@ -978,7 +985,6 @@ i32 FUN_0059b990(void *model, void *character_data, void *animation,
                  i32 joint_count, i32 paused, f32 frametime, void *output,
                  void *callback, void *debris);
 void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
-void FUN_004a6350(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5);
 void FUN_0040247d(i32 character, void *model, void *packet, i32 anim, i32 zero,
                   void *mtx, void *out, void *special, f32 scale);
 void FUN_004025ea(i32 *list, i32 *count, i32 character, i32 zero, void *model);
@@ -1214,7 +1220,8 @@ void LoadAreaData_DrawAreaVillain(Unk4a8340Entry *area, i32 fading,
   NuVecScale(&lightcol0, &lightcol0, 0.1f);
   g_unk029f1b40 = *(Unk4a84c0Vec *)&lightcol0;
   NuRndrSetAmbientLightPS(&lightcol1);
-  FUN_004a6350(&lightcol2, &lightcol3, &lightdir, &lightcol0, &amb, &lightcol1);
+  FUN_004a6350((V3 *)&lightcol2, (V3 *)&lightcol3, (V3 *)&lightdir,
+               (V3 *)&lightcol0, (V3 *)&amb, (V3 *)&lightcol1);
   FUN_0059b990(model, cd, g_unk009ca0e0, &mtx, 0, 0, 0, aux_buf, 0,
                g_unk009ca970->f158, 0, 0, g_unk00ab093c, g_unk00a95fe0, out_buf,
                0, *(void **)((u8 *)g_unk00960894 + 0x138));
@@ -1733,14 +1740,11 @@ static void DemoLevelPath(char *dst) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004ab260
+// FUNCTION: LEGOBATMAN 0x004ab260
 void FUN_004ab260(WORLDINFO_s *world) {
   char name[64];
-  nugscn_s *z = 0;
-  g_unk009ca300[0].scene = z;
-  g_unk009ca300[0].special = (nuspecial_s *)z;
-  g_unk009ca300[0].display_special = (NUDISPLAYSPECIAL *)z;
-  if (world->scn148 != z) {
+  memset(&g_unk009ca300[0], 0, sizeof(g_unk009ca300[0]));
+  if (world->scn148 != 0) {
     DemoLevelPath(name);
     NuSpecialFind(world->scn148, g_unk009ca300, name, 1);
   }
@@ -2779,7 +2783,7 @@ void FUN_004abc30(char *edi, char *esi, i32 flag) {
     StoreSceneProgress(*(SPROG_SCN **)(edi + 0x140), (SPROG *)esi, 0);
   }
   GameAnimSys_StoreProgress(*(GAMEANIMSYS_s **)(edi + 0x2968), idx);
-  FUN_004a7a80((Unk4a7890Src *)esi, edi);
+  FUN_004a7a80(esi, edi);
   if (esi) {
     char *p = *(char **)(edi + 0x134);
     if (esi != p) {

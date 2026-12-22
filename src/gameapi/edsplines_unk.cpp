@@ -2,6 +2,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include <stddef.h>
+#include <string.h>
 
 // STUB: LEGOBATMAN 0x005b0510
 // nearest-point search over a spline, same arguments as 0x5b0690 (pos,
@@ -44,24 +45,12 @@ f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 void GetNearestSplinePos(nugspline_s *sa, i32 loop_a, SPLINEPOS_s *pa,
                          nugspline_s *sb, i32 loop_b, SPLINEPOS_s *pb) {
   f32 best = g_unk00851344;
-  i32 i, j, count_a, count_b, n;
+  i32 i, j, count_a, count_b;
   NUVEC tmp;
   f32 ta, tb;
 
-  ((i32 *)pa)[1] = 0;
-  ((i32 *)pa)[2] = 0;
-  ((i32 *)pa)[3] = 0;
-  ((i32 *)pa)[4] = 0;
-  ((i32 *)pa)[5] = 0;
-  ((i32 *)pa)[6] = 0;
-  ((i32 *)pa)[7] = 0;
-  ((i32 *)pb)[1] = 0;
-  ((i32 *)pb)[2] = 0;
-  ((i32 *)pb)[3] = 0;
-  ((i32 *)pb)[4] = 0;
-  ((i32 *)pb)[5] = 0;
-  ((i32 *)pb)[6] = 0;
-  ((i32 *)pb)[7] = 0;
+  memset(pa, 0, sizeof(*pa));
+  memset(pb, 0, sizeof(*pb));
   pa->spline = sa;
   pa->looping = (u8)loop_a;
   pb->spline = sb;
@@ -77,9 +66,9 @@ void GetNearestSplinePos(nugspline_s *sa, i32 loop_a, SPLINEPOS_s *pa,
   if (loop_b) {
     count_b++;
   }
-  n = count_a - 1;
-  for (i = 0; i < n; i++) {
-    NUVEC *a0 = &sa->pts[i % sa->length];
+  for (i = 0; i < count_a - 1; i++) {
+    i32 ia = i % sa->length;
+    NUVEC *a0 = &sa->pts[ia];
     NUVEC *a1 = &sa->pts[(i + 1) % sa->length];
     for (j = 0; j < count_b; j++) {
       i32 k = j % sb->length;
@@ -88,7 +77,7 @@ void GetNearestSplinePos(nugspline_s *sa, i32 loop_a, SPLINEPOS_s *pa,
       f32 d = XZLinesClosest(a0, a1, b0, b1, &ta, &tb);
       if (d < best) {
         best = d;
-        pa->segment = (i16)(i % sa->length);
+        pa->segment = (i16)ia;
         pa->distance = ta;
         pb->segment = (i16)k;
         pb->distance = tb;

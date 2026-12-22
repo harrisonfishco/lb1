@@ -8,6 +8,7 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include <stddef.h>
+#include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00655770
@@ -27,9 +28,7 @@ i32 NuFParGetWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 
 // from saga legoapi/render/light/faders.cpp
-// STUB: LEGOBATMAN 0x00655790
-// logic matches; regalloc differs (orig keeps &fader->draw_at as a second
-// induction variable in esi and spills fader).
+// FUNCTION: LEGOBATMAN 0x00655790
 void Faders_Configure(WORLDINFO_s *world, char *config) {
   world->faders = NULL;
   world->fader_count = 0;
@@ -45,15 +44,9 @@ void Faders_Configure(WORLDINFO_s *world, char *config) {
     NuFParGetWord(parser);
     if (NuStrICmp(parser->word_buf, "fader") != 0)
       continue;
-    fader->special.scene = NULL;
-    fader->special.special = NULL;
-    fader->special.display_special = NULL;
-    fader->while_animating.scene = NULL;
-    fader->while_animating.special = NULL;
-    fader->while_animating.display_special = NULL;
-    fader->draw_at.scene = NULL;
-    fader->draw_at.special = NULL;
-    fader->draw_at.display_special = NULL;
+    memset(&fader->special, 0, sizeof(fader->special));
+    memset(&fader->while_animating, 0, sizeof(fader->while_animating));
+    memset(&fader->draw_at, 0, sizeof(fader->draw_at));
     fader->flags &= ~1;
     if (NuFParGetWord(parser) == 0 ||
         NuSpecialFind(world->scn140, &fader->special, parser->word_buf, 1) == 0)

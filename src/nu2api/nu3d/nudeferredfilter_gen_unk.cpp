@@ -339,8 +339,8 @@ void DeferredItemList::FUN_00708c80(i32 a, i32 b, i32 c) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00708d00
-i32 NuFileWriteBlockHeader(i32 file, void *data, void *data2) {
+// FUNCTION: LEGOBATMAN 0x00708d00
+static i32 NuFileWriteBlockHeader(i32 file, void *data, void *data2) {
   NuFileWrite(file, data, 4);
   g_unk029f18a0[g_unk029e6518] = NuFilePos(file);
   g_unk029e6518++;
@@ -372,8 +372,8 @@ struct Unk708e10Data {
   u32 f, g, h, i, j, k;
 };
 
-// STUB: LEGOBATMAN 0x00708e10
-static void Unk_WriteHeader(Unk708e10Data *s, i32 file) {
+// FUNCTION: LEGOBATMAN 0x00708e10
+static void Unk_WriteHeader(i32 file, Unk708e10Data *s) {
   NuFileWriteUnsignedInt(file, s->a);
   NuFileWriteUnsignedInt(file, s->b);
   NuFileWriteUnsignedInt(file, s->c);
@@ -392,8 +392,8 @@ struct Unk708f60Data {
   i32 i[12];
   u16 left, top, right, bottom;
 };
-// STUB: LEGOBATMAN 0x00708f60
-static void Unk_WriteBody(Unk708f60Data *d, i32 file) {
+// FUNCTION: LEGOBATMAN 0x00708f60
+static void Unk_WriteBody(i32 file, Unk708f60Data *d) {
   NuFileWriteInt(file, d->i[0]);
   NuFileWriteInt(file, d->i[1]);
   NuFileWriteInt(file, d->i[2]);
@@ -607,7 +607,7 @@ extern "C" i32 NuMovieGrabBegin(void) {
     hdr.i = hdr.h;
     hdr.j = 0;
     hdr.k = 0;
-    Unk_WriteHeader(&hdr, file);
+    Unk_WriteHeader(file, &hdr);
     NuFileEndBlock(file);
     NuFileEndBlock(file);
     if (g_unk029f3eb8 != 0) {
@@ -698,7 +698,7 @@ void FUN_00709550(void) {
   strh.top = 0;
   strh.right = g_unk009a2350;
   strh.bottom = g_unk009a2354;
-  Unk_WriteBody(&strh, g_unk029f1898);
+  Unk_WriteBody(g_unk029f1898, &strh);
   if (g_unk029f3eb8 != 0) {
     NuFileSeek(g_unk029f1898, g_unk029df92c, 0);
     NuFileWriteInt(g_unk029f1898, g_unk029e3ad0);

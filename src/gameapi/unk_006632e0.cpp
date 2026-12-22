@@ -13,9 +13,12 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_006632e0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
+struct Unk663300Item {
+  char data[0x38];
+};
 struct Unk663300Pool {
   i32 count;
-  char *items;
+  Unk663300Item *items;
   NULISTHDR list;
   i32 f10;
   i32 f14;
@@ -28,13 +31,10 @@ extern i32 g_unk00ad2110;
 void Unk_InitPool663300(Unk663300Pool *p) {
   i32 i = 0;
   if (p != 0) {
-    p->list.head = p->list.tail = 0;
-    p->f10 = p->f14 = 0;
-    memset(p->items, 0, p->count * 0x38);
-    i32 off = 0;
+    memset(&p->list, 0, sizeof(p->list) + sizeof(p->f10) + sizeof(p->f14));
+    memset(p->items, 0, p->count * sizeof(Unk663300Item));
     for (; i < p->count; i++) {
-      NuListAppend(&p->list, (NULISTLNK *)(p->items + off));
-      off += 0x38;
+      NuListAppend(&p->list, (NULISTLNK *)&p->items[i]);
     }
   }
   g_unk00ad2110 = 0;

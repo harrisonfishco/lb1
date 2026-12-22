@@ -201,48 +201,51 @@ struct Unk71f3f0View {
   f32 off;
 };
 
+// One cell holds x in its integer part and z in its fraction.
+static __forceinline void Unk71f3f0Decode(f32 cell, nuvec_s *out) {
+  f32 floor = NuFloorF(cell);
+  out->z = ((cell - floor) - g_unk00851018) * 2.0f;
+  out->x = floor * g_unk0085ad50 - g_unk00851088;
+}
+
+static __forceinline f32 Unk71f3f0Frac(f64 value) {
+  return value - NuFloorF(value);
+}
+
+static __forceinline void Unk71f3f0Lookup(f32 *table, f32 *out, f32 u, f32 v) {
+  nuvec_s c0, c1, c2, c3;
+  i32 iy = (i32)(v * g_unk008982a0);
+  i32 ix = (i32)(u * g_unk008982a0);
+  f32 *p = table - (((iy << 8) + ix) << 2);
+  Unk71f3f0Decode(p[0], &c0);
+  Unk71f3f0Decode(p[1], &c1);
+  Unk71f3f0Decode(p[2], &c2);
+  Unk71f3f0Decode(p[3], &c3);
+  f32 s = Unk71f3f0Frac(u * g_unk00898298);
+  f32 t = 1.0f - s;
+  f32 xa = c0.x * t + s * c1.x;
+  f32 za = c0.z * t + s * c1.z;
+  f32 xb = c2.x * t + s * c3.x;
+  f32 zb = c2.z * t + c3.z * s;
+  f32 w = Unk71f3f0Frac(v * g_unk00898298);
+  out[0] = xa * (1.0f - w) + xb * w;
+  out[2] = (1.0f - w) * za + zb * w;
+  out[1] = 0.0f;
+}
+
 // STUB: LEGOBATMAN 0x0071f3f0
 void FUN_0071f3f0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b) {
-  f32 u, v, s, t, w;
-  f64 h;
-  f32 *p;
-  f32 f0, f1, f2, f3, g0, g1, g2, g3;
-  i32 ix, iy;
   if (obj != 0 && obj->idx >= 0 && obj->slots[obj->idx] >= 0) {
-    h = obj->scale * g_unk00851018;
-    u = (a + h) / obj->scale + obj->off;
-    v = (h + b) / obj->scale + obj->off;
+    f64 h = obj->scale * g_unk00851018;
+    f32 u = (a + h) / obj->scale + obj->off;
+    f32 v = (h + b) / obj->scale + obj->off;
     if (u >= 1.0f) {
       u = NuFmod(u, 1.0f);
     }
     if (v >= 1.0f) {
       v = NuFmod(v, 1.0f);
     }
-    iy = (i32)(v * g_unk008982a0);
-    ix = (i32)(u * g_unk008982a0);
-    p = (f32 *)((u8 *)obj->tab40 - ((iy * 0x100 + ix) << 4));
-    f0 = NuFloorF(p[0]);
-    g0 = (p[0] - f0) - g_unk00851018;
-    f1 = NuFloorF(p[1]);
-    g1 = (p[1] - f1) - g_unk00851018;
-    f2 = NuFloorF(p[2]);
-    g2 = (p[2] - f2) - g_unk00851018;
-    f3 = NuFloorF(p[3]);
-    g3 = (p[3] - f3) - g_unk00851018;
-    s = u * g_unk00898298;
-    s = s - NuFloorF(s);
-    t = 1.0f - s;
-    w = v * g_unk00898298;
-    w = w - NuFloorF(w);
-    out[0] = ((f0 * g_unk0085ad50 - g_unk00851088) * t +
-              s * (f1 * g_unk0085ad50 - g_unk00851088)) *
-                 (1.0f - w) +
-             ((f2 * g_unk0085ad50 - g_unk00851088) * t +
-              s * (f3 * g_unk0085ad50 - g_unk00851088)) *
-                 w;
-    out[2] = (1.0f - w) * ((g0 + g0) * t + s * (g1 + g1)) +
-             (t * (g2 + g2) + (g3 + g3) * s) * w;
-    out[1] = 0.0f;
+    Unk71f3f0Lookup(obj->tab40, out, u, v);
     return;
   }
   out[0] = 0.0f;
@@ -252,46 +255,17 @@ void FUN_0071f3f0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b) {
 
 // STUB: LEGOBATMAN 0x0071f6b0
 void FUN_0071f6b0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b) {
-  f32 u, v, s, t, w;
-  f64 h;
-  f32 *p;
-  f32 f0, f1, f2, f3, g0, g1, g2, g3;
-  i32 ix, iy;
   if (obj != 0 && obj->idx >= 0 && obj->slots[obj->idx] >= 0) {
-    h = obj->scale * g_unk00851018;
-    u = (a + h) / obj->scale + obj->off;
-    v = (h + b) / obj->scale + obj->off;
+    f64 h = obj->scale * g_unk00851018;
+    f32 u = (a + h) / obj->scale + obj->off;
+    f32 v = (h + b) / obj->scale + obj->off;
     if (u >= 1.0f) {
       u = NuFmod(u, 1.0f);
     }
     if (v >= 1.0f) {
       v = NuFmod(v, 1.0f);
     }
-    iy = (i32)(v * g_unk008982a0);
-    ix = (i32)(u * g_unk008982a0);
-    p = (f32 *)((u8 *)obj->tab44 - ((iy * 0x100 + ix) << 4));
-    f0 = NuFloorF(p[0]);
-    g0 = (p[0] - f0) - g_unk00851018;
-    f1 = NuFloorF(p[1]);
-    g1 = (p[1] - f1) - g_unk00851018;
-    f2 = NuFloorF(p[2]);
-    g2 = (p[2] - f2) - g_unk00851018;
-    f3 = NuFloorF(p[3]);
-    g3 = (p[3] - f3) - g_unk00851018;
-    s = u * g_unk00898298;
-    s = s - NuFloorF(s);
-    t = 1.0f - s;
-    w = v * g_unk00898298;
-    w = w - NuFloorF(w);
-    out[0] = ((f0 * g_unk0085ad50 - g_unk00851088) * t +
-              s * (f1 * g_unk0085ad50 - g_unk00851088)) *
-                 (1.0f - w) +
-             ((f2 * g_unk0085ad50 - g_unk00851088) * t +
-              s * (f3 * g_unk0085ad50 - g_unk00851088)) *
-                 w;
-    out[2] = (1.0f - w) * ((g0 + g0) * t + s * (g1 + g1)) +
-             (t * (g2 + g2) + (g3 + g3) * s) * w;
-    out[1] = 0.0f;
+    Unk71f3f0Lookup(obj->tab44, out, u, v);
     return;
   }
   out[0] = 0.0f;
@@ -509,28 +483,31 @@ void FUN_0071fe90(Unk71fe90Obj *obj) {
     NuThreadCriticalSectionEnd(g_unk029f45f4);
     return;
   }
-  u32 n = g_unk029f4468;
-  if (n == 0) {
+  u32 i = 0;
+  if (!(g_unk029f4468 > 0)) {
+    goto out;
+  }
+  do {
+    if (g_unk029f446c[i] == obj) {
+      goto found;
+    }
+    i++;
+  } while (i < g_unk029f4468);
+  NuThreadCriticalSectionEnd(g_unk029f45f4);
+  return;
+found:
+  if (i == (u32)-1) {
+  out:
     NuThreadCriticalSectionEnd(g_unk029f45f4);
     return;
   }
-  for (u32 i = 0; i < n; i++) {
-    if (g_unk029f446c[i] == obj) {
-      if (i == (u32)-1) {
-        NuThreadCriticalSectionEnd(g_unk029f45f4);
-        return;
-      }
-      if (g_unk029f44b4 == 0x80) {
-        Unk_006fceb0();
-        NuThreadCriticalSectionEnd(g_unk029f45f4);
-        return;
-      }
-      g_unk029f44b8[g_unk029f44b4] = obj;
-      g_unk029f44b4++;
-      NuThreadCriticalSectionEnd(g_unk029f45f4);
-      return;
-    }
+  if (g_unk029f44b4 == 0x80) {
+    Unk_006fceb0();
+    NuThreadCriticalSectionEnd(g_unk029f45f4);
+    return;
   }
+  g_unk029f44b8[g_unk029f44b4] = obj;
+  g_unk029f44b4++;
   NuThreadCriticalSectionEnd(g_unk029f45f4);
 }
 
@@ -966,6 +943,11 @@ struct Unk720900Scene {
   Unk720900Link *f8c;
 };
 
+struct Unk720900Views {
+  i32 count;
+  NUDISPLAY_LIST_VIEW *views[0x100];
+};
+
 // STUB: LEGOBATMAN 0x00720900
 void FUN_00720900(NUDISPLAY_LIST_VIEW *sc) {
   Unk720900Scene *scene = (Unk720900Scene *)sc;
@@ -973,10 +955,11 @@ void FUN_00720900(NUDISPLAY_LIST_VIEW *sc) {
   if (sc != NULL) {
     NuThreadCriticalSectionBegin(g_unk029f45f4);
     Unk_006f1b50(sc);
-    i32 n = g_unk029f4018;
+    Unk720900Views *list = (Unk720900Views *)&g_unk029f4018;
+    i32 n = list->count;
     i32 k = 0;
     if (n > 0) {
-      NUDISPLAY_LIST_VIEW **p = g_unk029f401c;
+      NUDISPLAY_LIST_VIEW **p = list->views;
       do {
         if (*p == sc)
           goto found;
@@ -989,8 +972,9 @@ void FUN_00720900(NUDISPLAY_LIST_VIEW *sc) {
     }
   found:
     Unk_006fced0(scene->f0);
-    for (i32 i = 0, off = 0; i < scene->node_count; i++, off += 0x24) {
-      NUDISPLAYSORTNODE *target = (NUDISPLAYSORTNODE *)(scene->nodes + off);
+    for (i32 i = 0; i < scene->node_count; i++) {
+      NUDISPLAYSORTNODE *target =
+          (NUDISPLAYSORTNODE *)&((char (*)[0x24])scene->nodes)[i];
       NUDISPLAYSORTNODE *prev = NULL;
       NUDISPLAYSORTNODE *cur = g_unk029f452c;
       while (cur != target) {
@@ -1017,15 +1001,15 @@ void FUN_00720900(NUDISPLAY_LIST_VIEW *sc) {
         q->next = q->next->next;
       }
     }
-    NUDISPLAY_LIST_VIEW **q2 = g_unk029f401c;
-    for (i32 j = 0; j < g_unk029f4018; j++, q2++) {
-      NUDISPLAY_LIST_VIEW *v = *q2;
-      g_unk029f401c[j - removed] = v;
-      if (*q2 == sc)
+    // The count and the views are one object in the original: storing a view
+    // may change the count.
+    for (i32 j = 0; j < list->count; j++) {
+      list->views[j - removed] = list->views[j];
+      if (list->views[j] == sc)
         removed++;
     }
     if (removed != 0)
-      g_unk029f4018 -= 1;
+      list->count -= 1;
     NuThreadCriticalSectionEnd(g_unk029f45f4);
   }
 }

@@ -158,7 +158,7 @@ struct Unk40e510 {
 i32 FUN_0040e190(Unk40e510Inner *p);
 
 // STUB: LEGOBATMAN 0x0040e510
-static i32 FUN_0040e510(Unk40e510 *o, i32 idx, Vec3_40e510 *out) {
+static i32 FUN_0040e510(Unk40e510 *o, Vec3_40e510 *out, i32 idx) {
   if (o->f189 != 0 && o->f188 > 0 && idx == o->f188) {
     Unk40e510Inner *p;
     *out = o->f164->pos80;
@@ -171,20 +171,24 @@ static i32 FUN_0040e510(Unk40e510 *o, i32 idx, Vec3_40e510 *out) {
     return 1;
   }
   if (idx < o->f188 && o->slots[idx].f5 == 0) {
-    char *q = o->slots[idx].ptr;
-    switch (o->slots[idx].kind) {
-    case 0:
-      *out = *(Vec3_40e510 *)(q + 0x80);
+    Vec3_40e510 *src;
+    if (o->slots[idx].kind == 0) {
+      src = (Vec3_40e510 *)(o->slots[idx].ptr + 0x80);
+    copy:
+      *out = *src;
       return 1;
-    case 1:
-      *out = *(Vec3_40e510 *)(q + 0xc);
-      return 1;
-    case 2:
-      *out = *(Vec3_40e510 *)(q + 0x58);
-      return 1;
-    case 3:
-      *out = *(Vec3_40e510 *)q;
-      return 1;
+    }
+    if (o->slots[idx].kind == 1) {
+      src = (Vec3_40e510 *)(o->slots[idx].ptr + 0xc);
+      goto copy;
+    }
+    if (o->slots[idx].kind == 2) {
+      src = (Vec3_40e510 *)(o->slots[idx].ptr + 0x58);
+      goto copy;
+    }
+    if (o->slots[idx].kind == 3) {
+      src = (Vec3_40e510 *)o->slots[idx].ptr;
+      goto copy;
     }
   }
   return 0;
@@ -251,18 +255,17 @@ void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 
 // STUB: LEGOBATMAN 0x0040e830
 void FUN_0040e830(char *o) {
-  char c = *(char *)(o + 0x9db);
   f32 dur;
   *(u32 *)(o + 0x9e4) &= 0xfffdffff;
   *(u8 *)(o + 0x9d9) = 1;
-  if (c == 0x4d) {
+  if (*(char *)(o + 0x9db) == 0x4d) {
     *(i16 *)(o + 0x9d0) = 0x65;
   }
-  if (c == 0x6b &&
+  if (*(char *)(o + 0x9db) == 0x6b &&
       *(i32 *)(*(char **)(*(char **)(o + 0x50) + 0xc) + 0x574) != 0) {
     *(i16 *)(o + 0x9d0) = 0x15d;
   }
-  if (c == 0x6e &&
+  if (*(char *)(o + 0x9db) == 0x6e &&
       *(i32 *)(*(char **)(*(char **)(o + 0x50) + 0xc) + 0x588) != 0) {
     *(i16 *)(o + 0x9d0) = 0x162;
   }
@@ -272,7 +275,7 @@ void FUN_0040e830(char *o) {
     *(f32 *)(o + 0x998) = 0.5f;
   }
   *(u32 *)(o + 0x9e4) &= 0xffffffbf;
-  *(f32 *)(o + 0x98c) = dur;
+  *(f32 *)(o + 0x98c) = 0.0f;
   i32 anim = *(i16 *)(o + 0x9d0);
   if (*(i32 *)(*(char **)(*(char **)(o + 0x50) + 0xc) + anim * 4) != 0 &&
       AnimListFrame(*(CHARACTERMODEL_s **)(o + 0x50), anim, 0) == 0.0f) {
@@ -423,39 +426,42 @@ i32 NuSpecialDrawAtAlpha(void *sp, void *mtx, f32 alpha);
 extern const f32 g_unk008510a4;
 
 struct Unk40f070Rec {
+  char pad0[0xc8];
+  NUVEC pos;
+  char padd4[0x17c - 0xd4];
   i32 rot;
   u16 ry;
   u16 pry;
   i16 s1;
   i16 s2;
-  char pad8[1];
+  char pad188[1];
   u8 active;
+  char pad18a[0x190 - 0x18a];
 };
 
-// STUB: LEGOBATMAN 0x0040f070
+// FUNCTION: LEGOBATMAN 0x0040f070
 void FUN_0040f070(void) {
   f32 mtx[16];
   f32 alpha =
       (f32)(NuSinApprox((i32)((NuFmod(g_unk00a96028, 0.5f) * 2.0f) * 65536.0)) *
-                0.15 +
-            0.85);
-  Unk40f070Rec *r = (Unk40f070Rec *)((char *)DAT_009be678 + 0x17c);
-  for (i32 i = 8; i != 0; i--, r = (Unk40f070Rec *)((char *)r + 0x190)) {
+                (f64)0.15f +
+            (f64)0.85f);
+  Unk40f070Rec *r = (Unk40f070Rec *)DAT_009be678;
+  for (i32 i = 0; i < 8; i++, r++) {
     if (r->active) {
       NuMtxSetRotationZ(mtx, r->rot);
       NuMtxRotateY(mtx, r->ry);
       NuMtxPreRotateY(mtx, r->pry);
-      NuMtxTranslate(mtx, (char *)r - 0xb4);
+      NuMtxTranslate(mtx, &r->pos);
       if (r->s1 != -1) {
-        LEVEL_OBJECT_RUNTIME_s *sp = &WORLD->lev_objs[r->s1];
-        if (sp->active) {
-          NuSpecialDrawAt(sp, mtx);
+        if (((char *)WORLD->lev_objs)[r->s1 * 16 + 0xe]) {
+          NuSpecialDrawAt((char *)WORLD->lev_objs + r->s1 * 16, mtx);
         }
       }
       if (r->s2 != -1) {
-        LEVEL_OBJECT_RUNTIME_s *sp = &WORLD->lev_objs[r->s2];
-        if (sp->active) {
-          NuSpecialDrawAtAlpha(sp, mtx, alpha);
+        if (((char *)WORLD->lev_objs)[r->s2 * 16 + 0xe]) {
+          NuSpecialDrawAtAlpha((char *)WORLD->lev_objs + r->s2 * 16, mtx,
+                               alpha);
         }
       }
     }
@@ -676,11 +682,9 @@ struct Unk40f840Obj {
 
 extern WORLDINFO_s *WORLD; // GLOBAL: LEGOBATMAN 0x00960894
 
-// STUB: LEGOBATMAN 0x0040f840
+// FUNCTION: LEGOBATMAN 0x0040f840
 i32 Unk_0040f840(Unk40f840Obj *obj) {
-  char *p;
   char t;
-  i8 u;
   if ((*(u32 *)(*(char **)(obj->f54 + 0x24) + 0x13c) & 0x20000000) == 0) {
     return 0;
   }
@@ -706,14 +710,13 @@ i32 Unk_0040f840(Unk40f840Obj *obj) {
       obj->f9db = 'M';
     }
   done:
-    u = obj->f9db;
-    if (u != 'n' && u != 'o') {
+    if (obj->f9db != 'n' && obj->f9db != 'o') {
       obj->f9d0 = 0x90;
     }
-    if (u == 'k' && *(i32 *)(*(char **)(obj->f50 + 0xc) + 0x570) != 0) {
+    if (obj->f9db == 'k' && *(i32 *)(*(char **)(obj->f50 + 0xc) + 0x570) != 0) {
       obj->f9d0 = 0x15c;
     }
-    if (u == 'n' && *(i32 *)(*(char **)(obj->f50 + 0xc) + 0x584) != 0) {
+    if (obj->f9db == 'n' && *(i32 *)(*(char **)(obj->f50 + 0xc) + 0x584) != 0) {
       obj->f9d0 = 0x161;
     }
     obj->f98c = 0.0f;
@@ -763,7 +766,7 @@ void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
   if (i > 0) {
     i32 j = i * 2;
     do {
-      char *p = i * 12 + *(char **)(obj + 0x1148);
+      char *p = *(char **)(obj + 0x1148) + i * 12;
       if (NuVecDistSqr(p + 0xec, p + 0xe0, 0) != 0.0f) {
         msg->pos = *(char **)(obj + 0x1148) + i * 12 + 0xec;
         msg->a = (u8)(FUN_0068fd60(0.75f, (f32)j) *
@@ -1047,7 +1050,7 @@ tail:
   msg.a = (u8)(i32)((0.8 - g_unk00a96078 * 0.2) * 128.0);
   p = OB(char *, 0x1148);
   for (i = 0; i < *(u8 *)(p + 0x188); i++) {
-    if (FUN_0040e510((Unk40e510 *)OB(char *, 0x1148), i, (Vec3_40e510 *)&vec)) {
+    if (FUN_0040e510((Unk40e510 *)OB(char *, 0x1148), (Vec3_40e510 *)&vec, i)) {
       msg.pos = &vec;
       AddGameMsg((Unk40fa30Msg *)&msg);
     }
@@ -1106,7 +1109,7 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
   pos[0] = SB_AT(SB_AT(obj, 0x164, char *), 0x80, i32);
   pos[1] = SB_AT(SB_AT(obj, 0x164, char *), 0x84, i32);
   pos[2] = SB_AT(SB_AT(obj, 0x164, char *), 0x88, i32);
-  FUN_0040e510((Unk40e510 *)obj, SB_AT(obj, 0x18a, u8), (Vec3_40e510 *)pos);
+  FUN_0040e510((Unk40e510 *)obj, (Vec3_40e510 *)pos, SB_AT(obj, 0x18a, u8));
   if (out != 0) {
     ((i32 *)out)[0] = pos[0];
     ((i32 *)out)[1] = pos[1];

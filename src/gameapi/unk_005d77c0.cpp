@@ -170,8 +170,8 @@ void FUN_005d83f0(void) {
   a[i - 1].next = 0;
   a->prev = 0;
   g_unk00ac6f60 = a;
-  g_unk00ac6f64 = 0;
   b = g_unk00ac6f50;
+  g_unk00ac6f64 = 0;
   for (i = 0; i < 128; i++) {
     b[i].next = &b[i + 1];
     b[i].prev = &b[i - 1];

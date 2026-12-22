@@ -204,8 +204,8 @@ void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f) {
   c->f10 = f;
   c->list = g_unk00ad0bf4;
   c->b16 &= ~1;
-  c->pc = a;
   c->count_x = count;
+  c->pc = a;
   n = g_unk00ad0bf0;
   c->p8 = b;
   c->count_y = n;

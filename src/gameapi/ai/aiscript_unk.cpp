@@ -190,7 +190,7 @@ extern Unk6a1c90Cur *g_unk00ad44fc;
 void FUN_006a10a0(i32 a, char *b, i32 c);
 void FUN_006a10b0(i32 a, char *b, i32 c);
 
-// STUB: LEGOBATMAN 0x006a1c90
+// FUNCTION: LEGOBATMAN 0x006a1c90
 static void FUN_006a1c90(Unk6a1c90Cond *cond, Unk6a1c90Parser *parser) {
   NuFParGetWord((NUFPAR *)parser);
   if (NuStrICmp(parser->word_buf, "goto") == 0) {
@@ -206,14 +206,21 @@ static void FUN_006a1c90(Unk6a1c90Cond *cond, Unk6a1c90Parser *parser) {
   } else if (condition_has_no_goto == 0) {
     if (g_unk00ad4524 == 1) {
       FUN_006a10b0(((Unk6a1c90Script *)load_aiscript)->f8,
-                   g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"",
+                   g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"?",
                    parser->f90c);
     } else {
       FUN_006a10a0(((Unk6a1c90Script *)load_aiscript)->f8,
-                   g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"",
+                   g_unk00ad44fc ? g_unk00ad44fc->name : (char *)"?",
                    parser->f90c);
     }
   }
+}
+
+// Keeps FUN_006a1c90 alive and static until its caller (0x006a1d90) is in this
+// file.
+void Unk_InlineUser_006a1c90(Unk6a1c90Cond **conds, Unk6a1c90Parser *parser) {
+  FUN_006a1c90(conds[0], parser);
+  FUN_006a1c90(conds[1], parser);
 }
 
 // keyword "PARAM" in table 0x0099dce0
@@ -249,7 +256,7 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 extern char g_unk0099dce0[];
 extern char *g_unk00ad4508;
 
-// STUB: LEGOBATMAN 0x006a2540
+// FUNCTION: LEGOBATMAN 0x006a2540
 static void AIScriptLoadBody(VARIPTR *buff, VARIPTR *endbuff, NUFPAR *parser,
                              AISCRIPT *script) {
   char *cur;
@@ -273,6 +280,14 @@ static void AIScriptLoadBody(VARIPTR *buff, VARIPTR *endbuff, NUFPAR *parser,
   load_endbuff = NULL;
   load_aiscript = NULL;
   g_unk00ad4508 = NULL;
+}
+
+// Keeps AIScriptLoadBody alive and static until its caller (0x006b3020) is in
+// this file.
+void Unk_InlineUser_006a2540(VARIPTR *buff, VARIPTR **endbuff, NUFPAR **parsers,
+                             AISCRIPT **scripts) {
+  AIScriptLoadBody(buff, *endbuff, parsers[0], scripts[0]);
+  AIScriptLoadBody(buff, *endbuff, parsers[1], scripts[1]);
 }
 
 // keyword "DERIVEFROMSCRIPT" in table 0x0099dce0
@@ -1841,12 +1856,14 @@ void xConditionMacro(NUFPAR *parser) {
 
   if (NuFParGetWord(parser) == 0)
     return;
-  macro = (AICONDITIONMACRO *)AIScriptBufferAlloc(load_buff, load_endbuff,
+  VARIPTR *buf_end = load_endbuff;
+  VARIPTR *buf = load_buff;
+  macro = (AICONDITIONMACRO *)AIScriptBufferAlloc(buf, buf_end,
                                                   sizeof(AICONDITIONMACRO));
   if (macro == NULL)
     return;
   memset(macro, 0, sizeof(AICONDITIONMACRO));
-  macro->name = AIScriptCopyString(parser->word_buf, load_buff, load_endbuff);
+  macro->name = AIScriptCopyString(parser->word_buf, buf, buf_end);
   NuListAppendUnk006d40f0(&load_aiscript->condition_macros, &macro->list_node);
   load_conditionshdr = &macro->conditions;
   condition_has_no_goto = 1;
@@ -1863,12 +1880,14 @@ void xActionMacro(NUFPAR *parser) {
 
   if (NuFParGetWord(parser) == 0)
     return;
-  macro = (AIACTIONMACRO *)AIScriptBufferAlloc(load_buff, load_endbuff,
-                                               sizeof(AIACTIONMACRO));
+  VARIPTR *buf_end = load_endbuff;
+  VARIPTR *buf = load_buff;
+  macro =
+      (AIACTIONMACRO *)AIScriptBufferAlloc(buf, buf_end, sizeof(AIACTIONMACRO));
   if (macro == NULL)
     return;
   memset(macro, 0, sizeof(AIACTIONMACRO));
-  macro->name = AIScriptCopyString(parser->word_buf, load_buff, load_endbuff);
+  macro->name = AIScriptCopyString(parser->word_buf, buf, buf_end);
   NuListAppendUnk006d40f0(&load_aiscript->action_macros, &macro->list_node);
   load_actionshdr = &macro->actions;
   xActions(parser);

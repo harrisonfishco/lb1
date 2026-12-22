@@ -190,8 +190,9 @@ void SlumsB_Init(WORLDINFO_s *world_) {
   g_9cedb8 = 0;
 }
 
-// STUB: LEGOBATMAN 0x0050c8d0
-static i32 FUN_0050c8d0(i32 exclude, i32 value) {
+// FUNCTION: LEGOBATMAN 0x0050c8d0
+// Exclude index arrives in edx, the wanted value in edi.
+static i32 FUN_0050c8d0(i32 value, i32 exclude) {
   i32 list[16];
   i32 count = 0;
   i32 i;
@@ -206,13 +207,19 @@ static i32 FUN_0050c8d0(i32 exclude, i32 value) {
   return -1;
 }
 
+// Keeps FUN_0050c8d0 alive and static until its caller (0x0050c930) is in this
+// file.
+void Unk_InlineUser_0050c8d0(i32 *out, i32 a, i32 b) {
+  out[0] = FUN_0050c8d0(b, a);
+  out[1] = FUN_0050c8d0(a, b);
+}
+
 struct Unk0050d330Sp {
   char pad[0xc];
 };
 struct Unk0050d330Mtx {
   f32 m[16];
 };
-extern Unk0050d330Sp g_unk009cf23c[][16];
 extern i16 g_unk009cf3f8;
 extern i16 g_unk009cf3fa;
 extern i16 g_unk009cf3fc;
@@ -221,22 +228,24 @@ extern i16 g_unk009cf400;
 Unk0050d330Mtx *NuSpecialGetDrawMtx(Unk0050d330Sp *sp);
 i32 NuSpecialDrawAt(Unk0050d330Sp *sp, Unk0050d330Mtx *mtx);
 
-// STUB: LEGOBATMAN 0x0050d330
+// FUNCTION: LEGOBATMAN 0x0050d330
 void FUN_0050d330(void) {
+  // The five 16-entry special tables are contiguous from g_9ceffc.
+  Unk0050d330Sp(*sp)[16] = (Unk0050d330Sp(*)[16])g_9ceffc;
   for (i32 i = 0; i < g_unk009cf3cc; i++) {
-    Unk0050d330Mtx m = *NuSpecialGetDrawMtx(&g_unk009cf23c[0][i]);
+    Unk0050d330Mtx m = *NuSpecialGetDrawMtx(&sp[3][i]);
     i32 bit = 1 << i;
     if (bit & g_unk009cf3fe) {
       if (i != 5 && i != 6 && i != 9 && i != 10)
-        NuSpecialDrawAt(&g_unk009cf23c[0][i], &m);
+        NuSpecialDrawAt(&sp[3][i], &m);
     } else if (bit & g_unk009cf400) {
-      NuSpecialDrawAt(&g_unk009cf23c[1][i], &m);
+      NuSpecialDrawAt(&sp[4][i], &m);
     } else if (bit & g_unk009cf3fc) {
-      NuSpecialDrawAt(&g_unk009cf23c[-1][i], &m);
+      NuSpecialDrawAt(&sp[2][i], &m);
     } else if (bit & g_unk009cf3fa) {
-      NuSpecialDrawAt(&g_unk009cf23c[-2][i], &m);
+      NuSpecialDrawAt(&sp[1][i], &m);
     } else if (bit & g_unk009cf3f8) {
-      NuSpecialDrawAt(&g_unk009cf23c[-3][i], &m);
+      NuSpecialDrawAt(&sp[0][i], &m);
     }
   }
 }
@@ -256,8 +265,10 @@ struct Unk0050d450Area {
 };
 struct Unk0050d450Boss {
   char pad0[0x278];
-  i32 lo;
-  i32 hi;
+  __int64 mask;
+};
+struct Unk0050d450Slot {
+  char pad0[0x40];
 };
 struct Unk0050d450Msg {
   char pad0[0x28];
@@ -294,27 +305,23 @@ void SlumsD_Update(WORLDINFO_s *world_) {
     g_unk009ca168 = AISysFindArea(world->aiSys, "AREA_HOVERHACKL");
   }
   Unk0050d450Msg *msg = (Unk0050d450Msg *)g_unk009ca264;
-  if (msg != 0 && msg->f28 == g_unk00851120) {
+  if (msg != 0 && msg->f28 == 2.0f) {
     Unk0050d450Boss *boss = (Unk0050d450Boss *)g_unk009c9fd0;
     if (boss != 0 && g_unk009ca160 != 0 && g_unk009ca160->f38 != 0 &&
         g_unk009ca164 != 0 && g_unk009ca164->f38 != 0 && g_unk009ca168 != 0 &&
         g_unk009ca168->f38 != 0) {
-      i32 lo = boss->lo;
-      i32 hi = boss->hi;
+      __int64 mask = boss->mask;
       g_unk009cf408 = 0;
-      if (((__int64)(1 << (((char *)g_unk009ca160 - g_unk009ca160->f38->f244) >>
-                           6)) &
-           (((__int64)hi << 32) | (u32)lo)) != 0) {
+      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca160 -
+                             (Unk0050d450Slot *)g_unk009ca160->f38->f244))) {
         g_unk009cf408 = 1;
       }
-      if (((__int64)(1 << (((char *)g_unk009ca164 - g_unk009ca164->f38->f244) >>
-                           6)) &
-           (((__int64)hi << 32) | (u32)lo)) != 0) {
+      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca164 -
+                             (Unk0050d450Slot *)g_unk009ca164->f38->f244))) {
         g_unk009cf408 = 1;
       }
-      if (((__int64)(1 << (((char *)g_unk009ca168 - g_unk009ca168->f38->f244) >>
-                           6)) &
-           (((__int64)hi << 32) | (u32)lo)) != 0) {
+      if (mask & (1 << (i32)((Unk0050d450Slot *)g_unk009ca168 -
+                             (Unk0050d450Slot *)g_unk009ca168->f38->f244))) {
         g_unk009cf408 = 1;
       }
     }

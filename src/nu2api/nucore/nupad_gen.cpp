@@ -3473,9 +3473,8 @@ int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
           OpenDatFileBase(hdr, file_idx);
           info = &g_nuFileUnk0ae3f80[info_idx];
           info->p0 = (int *)hdr;
-          g_nuFileUnk0ae3f80[info_idx].i8 =
+          g_nuFileUnk0ae3f80[info_idx].i10 = g_nuFileUnk0ae3f80[info_idx].i8 =
               NuDatCalcPos(hdr, hdr->file_info[node_idx].i0);
-          g_nuFileUnk0ae3f80[info_idx].i10 = g_nuFileUnk0ae3f80[info_idx].i8;
           g_nuFileUnk0ae3f80[info_idx].i18 = hdr->file_info[node_idx].i4;
           g_nuFileUnk0ae3f80[info_idx].i1c = hdr->file_info[node_idx].len;
           g_nuFileUnk0ae3f80[info_idx].i28 = hdr->file_info[node_idx].ic;
@@ -6174,7 +6173,7 @@ void NuFrameLimitUnk006db310(void) {
     NuTimeGetChecked(&cur);
     NuTimeSubInl(&delta, &cur, &nuapi.time);
     secs = NuTimeSeconds(&delta);
-    if (0.9 * per < secs && secs < (lim = per * 1.1) &&
+    if (secs > per * (f64)0.9f && secs < (lim = per * (f64)1.1f) &&
         NuTimeSeconds(&delta) < lim) {
       do {
         NuTimeSeconds(&delta);

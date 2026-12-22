@@ -106,12 +106,11 @@ TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
   TELEPORT *t = *(TELEPORT **)(world + 0x4790);
   i32 i;
   for (i = 0; i < *(i32 *)(world + 0x4794); i++) {
-    f32 d1 = NuVecDistSqr(pos, &t->v70, 0);
+    f32 d = NuVecDistSqr(pos, &t->v70, 0);
     f32 d2 = NuVecDistSqr(pos, &t->v7c, 0);
-    if (d1 > d2) {
-      d1 = d2;
+    if (d2 < d) {
+      d = d2;
     }
-    f32 d = d1;
     if (d < best) {
       best = d;
       found = t;
@@ -122,12 +121,10 @@ TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist,
     *out_dist = best;
   }
   if (out_pos && found) {
-    f32 a = NuVecDistSqr(pos, &found->v70, 0);
-    f32 b = NuVecDistSqr(pos, &found->v7c, 0);
-    if (a <= b) {
-      *out_pos = found->v70;
-    } else {
+    if (NuVecDistSqr(pos, &found->v70, 0) > NuVecDistSqr(pos, &found->v7c, 0)) {
       *out_pos = found->v7c;
+    } else {
+      *out_pos = found->v70;
     }
   }
   return found;
@@ -147,13 +144,15 @@ i32 Teleports_Load(void *world_ptr, void *unused) {
       i32 failed = 0;
       EdFileRead(t->name, EdFileReadChar());
       EdFileRead(name, EdFileReadChar());
-      if (!NuSpecialFind(things_scene, &t->special_c0, name, 0))
+      nugscn_s *scene = things_scene;
+      if (!NuSpecialFind(scene, &t->special_c0, name, 0))
         failed = 1;
       EdFileRead(name, EdFileReadChar());
       if (!NuSpecialFind(things_scene, &t->special_cc, name, 0))
         failed = 1;
       EdFileRead(name, EdFileReadChar());
-      if (!NuSpecialFind(things_scene, &t->special_d8, name, 0))
+      nugscn_s *scene2 = things_scene;
+      if (!NuSpecialFind(scene2, &t->special_d8, name, 0))
         failed = 1;
       EdFileReadNuVec(&t->v40);
       EdFileReadNuVec(&t->v64);
@@ -396,19 +395,13 @@ void FUN_0066cfc0(TpWorld *w) {
     return;
   t = (TpView *)((char *)w->tps + 0xb0);
   for (i = 0; i < WORLD->teleport_count; i++, t++) {
-    TpSpecial *sp = t->sp;
-    u16 *r = t->rot;
-    numtx_s *m = t->mtx;
     i32 j;
-    for (j = 2; j != 0; j--) {
-      *r = SeekRot(r[0], r[2], 5.0f);
-      if (NuSpecialExistsFn(sp)) {
-        *m = *NuSpecialGetDrawMtx(sp);
-        NuMtxPreRotateX(m, *r);
+    for (j = 0; j < 2; j++) {
+      t->rot[j] = SeekRot(t->rot[j], t->rot[j + 2], 5.0f);
+      if (NuSpecialExistsFn(&t->sp[j])) {
+        t->mtx[j] = *NuSpecialGetDrawMtx(&t->sp[j]);
+        NuMtxPreRotateX(&t->mtx[j], t->rot[j]);
       }
-      sp++;
-      r++;
-      m++;
     }
     if (g_unk00960544 != -1 && (t->flags & 4)) {
       i32 k;
@@ -730,13 +723,11 @@ struct ClearFlagObj {
   char id;
 };
 
-// STUB: LEGOBATMAN 0x0066d9c0
+// FUNCTION: LEGOBATMAN 0x0066d9c0
 void ClearInnerFlag4(ClearFlagObj *o) {
   if (g_unk00960544 != -1 && o->id == g_unk00960544) {
-    ClearFlagInner *in = o->inner;
-    if (in && in->bit2) {
-      ClearFlagInner *q = in;
-      q->bit2 = 0;
+    if (o->inner && o->inner->bit2) {
+      o->inner->bit2 = 0;
     }
   }
 }

@@ -113,22 +113,20 @@ void Unk006d07b0(CutsceneEventOwner_s *owner, char **name, u8 *flags, i32 on) {
   }
 }
 
-i32 Unk006ce030(CutsceneEvent_s *event, void *item, i32 a, f32 t);
-i32 Unk006ce380(CutsceneEvent_s *event, i32 a, f32 t);
+i32 Unk006ce030(CutsceneEvent_s *event, void *item, f32 *pos, f32 t);
+i32 Unk006ce380(CutsceneEvent_s *event, f32 *pos, f32 t);
 
 // GLOBAL: LEGOBATMAN 0x00ad74d4
 extern CutsceneEventOwner_s *g_unk00ad74d4;
 
-// STUB: LEGOBATMAN 0x006d0850
-// Close: the original copies the first argument into an extra stack slot
-// (frame 0x34, reloaded into edx every event); ours reads the argument slot.
-void Unk006d0850(i32 a, f32 t, i32 first) {
+// FUNCTION: LEGOBATMAN 0x006d0850
+void Unk006d0850(f32 *a, f32 t, i32 first) {
   for (CutsceneEventOwner_s *owner = g_unk00ad74d4; owner != NULL;
        owner = owner->next) {
-    if (owner->flags & 1)
-      continue;
     CutsceneEvents_s *events = owner->events;
     CutsceneItems_s *items = (CutsceneItems_s *)owner->i10;
+    if (owner->flags & 1)
+      continue;
     for (i32 i = 0; i < events->count; i++) {
       CutsceneEvent_s *event = &events->events[i];
       u8 *state = owner->states[i];
@@ -196,9 +194,8 @@ extern INSTNUGCUTSCENE *g_unk00ad7534;
 void FUN_006d0ba0(void *inst, void *sys, void *state, void *loc, f32 frame,
                   void *matrix, i32 paused);
 
-// STUB: LEGOBATMAN 0x006d0a00
-i32 CutTriggerHit(i32 pos0, f32 radius, i16 amount) {
-  i32 pos = pos0;
+// FUNCTION: LEGOBATMAN 0x006d0a00
+i32 CutTriggerHit(f32 *pos, f32 radius, i16 amount) {
   for (CutsceneEventOwner_s *owner = g_unk00ad74d4; owner != NULL;
        owner = owner->next) {
     CutsceneEvents_s *events = owner->events;
@@ -467,10 +464,9 @@ extern i32 g_cut_ad757c;
 void FUN_006d14e0(CutNodeView *n, i32 a, i32 b, f32 f);
 i32 AnyNodeFlagged(void);
 
-// STUB: LEGOBATMAN 0x006d1e40
+// FUNCTION: LEGOBATMAN 0x006d1e40
 void FUN_006d1e40(i32 a, i32 b, f32 f) {
   CutNodeView *n = g_cutNodeList_ad7534;
-  i32 c;
   g_cutCounter_ad754c = g_cutCounter_ad754c + 1;
   if (g_cutCounter_ad754c > 0xff) {
     g_cutCounter_ad754c = 1;
@@ -479,14 +475,12 @@ void FUN_006d1e40(i32 a, i32 b, f32 f) {
   g_cut_ad7574 = 0;
   g_cut_ad757c = 0;
   g_cut_ad756c = 0;
-  if (a == 0) {
-    c = b;
-  } else {
-    c = 0;
+  if (a != 0) {
+    b = 0;
   }
   for (; n != 0; n = n->next) {
     if (((n->flags_88 << 5) >> 24) != g_cutCounter_ad754c) {
-      FUN_006d14e0(n, a, c, f);
+      FUN_006d14e0(n, a, b, f);
     }
   }
   g_cutAnyFlagged_ad7540 = AnyNodeFlagged();

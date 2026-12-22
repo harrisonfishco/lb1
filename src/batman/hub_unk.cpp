@@ -66,7 +66,7 @@ GameObject_s *g_unk009c9154;
 // GLOBAL: LEGOBATMAN 0x009c9158
 extern nuhspecial_s g_unk009c9158;
 
-struct NUVEC4 {
+struct __declspec(align(16)) NUVEC4 {
   f32 x;
   f32 y;
   f32 z;
@@ -75,10 +75,11 @@ struct NUVEC4 {
   void NormaliseXYZ();
 };
 
-// STUB: LEGOBATMAN 0x00492ab0
-#if 0
-void *FUN_00492ab0(void *p) { return p; }
-#endif
+struct Unk00492ab0 {
+  Unk00492ab0();
+};
+// FUNCTION: LEGOBATMAN 0x00492ab0
+Unk00492ab0::Unk00492ab0() {}
 
 struct Vec4FromVec3 {
   f32 x, y, z, w;
@@ -153,8 +154,9 @@ struct nuvec_s;
 struct numtx_s;
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
-// STUB: LEGOBATMAN 0x00492c00
+// FUNCTION: LEGOBATMAN 0x00492c00
 nuvec_s *Unk_00492c00(nuvec_s *out, nuvec_s *v, numtx_s *m) {
+  NUVEC4 tmp = {0.0f, 0.0f, 0.0f, 0.0f};
   NuVecMtxTransform(out, v, m);
   return out;
 }
@@ -177,9 +179,8 @@ struct Unk00492d90 {
 };
 // STUB: LEGOBATMAN 0x00492d90
 void Unk00492d90::SetFromSin(f32 s) {
-  i16 r = (i16)NuASin(s);
   i16 a = 0x4000;
-  a -= r;
+  a -= NuASin(s);
   angle = (f32)a * 0.0054931640625;
   one = 1.0f;
 }
@@ -1757,10 +1758,9 @@ extern HubAreaSaveView *Game_AreaSave;
 // STUB: LEGOBATMAN 0x00499d70
 i32 FUN_00499d70() {
   i32 mult;
-  if (*(u8 *)(g_unk009c59cc + 0x7be0) != 0) {
-    u8 n = *(u8 *)(g_unk009c59cc + 0x7be0);
-    f32 e = n >= 4 ? 4.0f : (f32)n;
-    mult = (i32)FUN_0068fd60(5.0f, e);
+  u8 n = *(u8 *)(g_unk009c59cc + 0x7be0);
+  if (n != 0) {
+    mult = (i32)FUN_0068fd60(5.0f, n >= 4 ? 4.0f : (f32)n);
   } else {
     mult = 1;
   }
@@ -2318,7 +2318,7 @@ static void Hub_DrawMiniKitPanel(i32 index, f32 phase) {
 }
 
 // STUB: LEGOBATMAN 0x0049a590
-void HubDrawSuperBonusStats(char *area, f32 alpha) {
+static void HubDrawSuperBonusStats(char *area, f32 alpha) {
   const i32 opacity = (i32)(alpha * 128.0);
   if (area == NULL) {
     SmartTextEx((char *)"?", 0.0f, HubEpisodeSubtitleY, 1.0f,
@@ -2346,6 +2346,21 @@ void HubDrawSuperBonusStats(char *area, f32 alpha) {
                              -1, -1);
     }
   }
+}
+
+// Keeps HubDrawSuperBonusStats alive and static until its caller (0x49abf0) is
+// in this file.
+void Unk_InlineUser_0049a590(i32 a, i32 b, f32 alpha) {
+  char *area = NULL;
+  if (a != -1) {
+    area = ADataList + a * 0xbc;
+  }
+  HubDrawSuperBonusStats(area, alpha);
+  area = NULL;
+  if (b != -1) {
+    area = ADataList + b * 0xbc;
+  }
+  HubDrawSuperBonusStats(area, alpha);
 }
 
 // GLOBAL: LEGOBATMAN 0x009cd734
@@ -2581,8 +2596,8 @@ char *FUN_0049d190(i32 area, i32 mode) {
     }
   }
   if (count > 1)
-    for (i = count - 1; i > 0; i--) {
-      for (j = 0; j < i; j++) {
+    for (i = 0; i < count - 1; i++) {
+      for (j = 0; j < count - 1; j++) {
         char *p = list[j];
         char *q = list[j + 1];
         if (*(u8 *)(p + 0x7a) > *(u8 *)(q + 0x7a)) {
@@ -2623,8 +2638,8 @@ char *FUN_0049d190(i32 area, i32 mode) {
 // STUB: LEGOBATMAN 0x0049e300
 void Hub_UpdateKit(void) {
   i32 cancel = 0;
-  i32 left = 0;
   i32 right = 0;
+  i32 left = 0;
   if (g_unk009c9704 != 0) {
     g_unk009c9700 = 0;
     g_unk009c9704 = 0;
@@ -2636,13 +2651,14 @@ void Hub_UpdateKit(void) {
       if (g_unk00aca818[i] == 0) {
         continue;
       }
-      u32 held = g_unk00a9638c[i].held;
+      HubPadView *pad = &g_unk00a9638c[i];
+      u32 held = pad->held;
       if ((held & g_unk0095f738) != 0 && (g_unk0095f73c & held) == 0) {
         left++;
       } else if ((g_unk0095f73c & held) != 0 && (held & g_unk0095f738) == 0) {
         right++;
       }
-      if ((g_unk00a9638c[i].pressed & g_unk0095f77c) != 0) {
+      if ((pad->pressed & g_unk0095f77c) != 0) {
         if ((g_unk00aca594[g_unk009c910c * 12 + 7] & 4) != 0 &&
             g_unk009c9708 != 0) {
           if (TriggerAutoSave() != 0) {
@@ -2656,8 +2672,7 @@ void Hub_UpdateKit(void) {
           cancel = 1;
         }
       }
-      if (g_unk00acb6dc != 0 &&
-          (g_unk00a9638c[i].pressed & g_unk0095f778) != 0) {
+      if (g_unk00acb6dc != 0 && (pad->pressed & g_unk0095f778) != 0) {
         if (FUN_00499d70() != 0) {
           FUN_0060cfb0();
           Hint_CancelCurrent();

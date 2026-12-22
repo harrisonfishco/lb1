@@ -675,22 +675,16 @@ struct Unk6a63a0Obj {
   Unk6a63a0List *list;
 };
 
-void *FUN_006a10a0(void);
-
-// STUB: LEGOBATMAN 0x006a6350
+// FUNCTION: LEGOBATMAN 0x006a6350
 void *AISysBufferAlloc(u32 *cursor, u32 *end, u32 size) {
   void *result = NULL;
 
-  if (cursor != NULL && end != NULL) {
-    if (*cursor + size < *end) {
-      result = (void *)((*cursor + 15) & ~15u);
-      *cursor = ((*cursor + 15) & ~15u) + size;
-      memset(result, 0, size);
-    } else {
-      return FUN_006a10a0();
-    }
+  if (cursor != NULL && end != NULL && *cursor + size < *end) {
+    result = (void *)((*cursor + 15) & ~15u);
+    *cursor = ((*cursor + 15) & ~15u) + size;
+    memset(result, 0, size);
   } else {
-    return FUN_006a10a0();
+    AIDebugUnk006a10a0();
   }
   return result;
 }
@@ -1249,10 +1243,12 @@ void FUN_006a7440(AISYSV *system, APIOBJECT *player_1, APIOBJECT *player_2) {
     for (locator_index = 0; locator_index < system->locator_count;
          ++locator_index, ++locator) {
       AIPATH *path = locator->path_info.path;
-      AIPATHCNX *connection = locator->path_info.connection;
+      AIPATHCNX *connection;
       if (path != NULL &&
-          ((path->nodes[connection->node_indices[0]].runtime_flags & 0x02) !=
-               0 ||
+          ((path->nodes[(connection = locator->path_info.connection)
+                            ->node_indices[0]]
+                .runtime_flags &
+            0x02) != 0 ||
            (path->nodes[connection->node_indices[1]].runtime_flags & 0x02) !=
                0)) {
         AIPATHNODE *nodes = path->nodes;

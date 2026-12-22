@@ -31,14 +31,15 @@ static void NuMtxRotateXInline(f32 *m, i32 a);
 extern i32 g_unk00ad12b8;
 extern i32 g_unk00ad12bc;
 
-// STUB: LEGOBATMAN 0x0064c5a0
-void Unk_0064c5a0(char *o) {
+// FUNCTION: LEGOBATMAN 0x0064c5a0
+char *Unk_0064c5a0(char *o) {
   i32 i = *(signed char *)(o + 0xc6);
   if (*(char *)(o + i + 0xfe) != 0) {
+    o = *(char **)(o + 0x138);
     g_unk00ad12b8 = i;
-    i32 *p = *(i32 **)(o + 0x138);
-    g_unk00ad12bc = p[8];
+    g_unk00ad12bc = *(i32 *)(o + 0x20);
   }
+  return o;
 }
 
 struct numtx_s;
@@ -151,174 +152,54 @@ Unk0064cdd0Entry *Unk_0064cdd0(i32 id) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x0064ce30
-// heavy x87 (two rumble channels kept on the FPU stack); not attempted
-#if 0
-struct STATUSPACKET_s {
-    STATUSPACKET_LSW_s *lsw_packet;                               // 0x00
-    i32 (*init_callback)(WORLDINFO_s *, STATUSPACKET_s *);        // 0x04
-    i32 (*finish_callback)(WORLDINFO_s *, STATUSPACKET_s *, i32); // 0x08
-    void (*reset_callback)(STATUSPACKET_s *);                     // 0x0c
-    void (*draw_background_callback)(STATUSPACKET_s *);           // 0x10
-    AREADATA_s *area;                                             // 0x14
-    EPISODEDATA *episode;                                         // 0x18
-    u32 *score;                                                   // 0x1c
-    struct MISSIONDATA_s *mission;                                // 0x20
-    f32 player0_rumble_amount;                                    // 0x24
-    f32 player0_rumble_time;                                      // 0x28
-    f32 player0_rumble_duration;                                  // 0x2c
-    f32 player0_buzz_amount;                                      // 0x30
-    u8 player0_rumble_priority;                                   // 0x34
-    undefined field_0x35[0x38 - 0x35];
-    f32 player1_rumble_amount;   // 0x38
-    f32 player1_rumble_time;     // 0x3c
-    f32 player1_rumble_duration; // 0x40
-    f32 player1_buzz_amount;     // 0x44
-    u8 player1_rumble_priority;  // 0x48
-    u8 field_0x49[3];
-    f32 area_time;          // 0x4c
-    f32 collected_score;    // 0x50
-    f32 true_hero_target;   // 0x54
-    f32 true_hero_percent;  // 0x58
-    f32 previous_best_time; // 0x5c
-    f32 new_best_time;      // 0x60
-    f32 elapsed_time;       // 0x64
-    f32 field_0x68;
-    u32 previous_best_score; // 0x6c
-    u32 new_best_score;      // 0x70
-    u32 original_score;      // 0x74
-    u32 reward_score;        // 0x78
-    u32 time_reward_score;   // 0x7c
-    u32 final_reward_score;  // 0x80
-    u32 coins_remaining[2];  // 0x84
-    u32 coins_collected[2];  // 0x8c
-    i32 new_minikits;        // 0x94
-    u32 field_0x98;
-    u16 player0_model; // 0x9c
-    u16 player1_model; // 0x9e
-    i16 area_id;       // 0xa0
-    i8 episode_id;     // 0xa2
-    u8 field_0xa3;
-    union {
-        u8 player_active[2];
-        struct {
-            u8 player0_active;
-            u8 player1_active;
-        };
-    };
-    u8 challenge_state;   // 0xa6
-    u8 mission_state;     // 0xa7
-    f32 superstory_time;  // 0xa8
-    u32 superstory_score; // 0xac
-    union {
-        u8 field_0xb0;
-        struct {
-            u8 : 2;
-            u8 true_hero_complete : 1;
-            u8 next_area_unlocked : 1;
-            u8 new_minikit_complete : 1;
-            u8 bonus_winner : 1;
-            u8 free_play : 1;
-            u8 vehicle_area : 1;
-        };
-    };
-    union {
-        u8 mode_flags; // 0xb1
-        struct {
-            u8 bonus_mode : 1;
-            u8 super_bonus_mode : 1;
-            u8 super_story_mode : 1;
-            u8 saved_and_exited : 1;
-            u8 continue_story : 1;
-            u8 : 3;
-        };
-    };
-    u8 status_flags;          // 0xb2
-    u8 minikit_count;         // 0xb3
-    u8 minikit_max;           // 0xb4
-    u8 stage_count;           // 0xb5
-    i8 current_gold_brick;    // 0xb6
-    u8 save_state;            // 0xb7
-    u8 prompt_choice;         // 0xb8
-    u8 newly_completed;       // 0xb9
-    u8 previous_completion;   // 0xba
-    u8 previous_gold_bricks;  // 0xbb
-    u8 displayed_gold_bricks; // 0xbc
-    u8 field_0xbd;
-    i8 field_0xbe;
-    u8 field_0xbf[7];
-    i8 stage_types[0xee - 0xc6]; // 0xc6
-    u8 gold_brick_enabled[40];   // 0xee
-    i16 next_area;               // 0x116
-    i8 chapter;                  // 0x118
-    u8 field_0x119[3];
-    struct STATUS_STAGE_s *previous_stage_2; // 0x11c
-    struct STATUS_STAGE_s *previous_stage;   // 0x120
-    struct STATUS_STAGE_s *stage;            // 0x124
-    struct STATUS_STAGE_s *next_stage;       // 0x128
-    undefined field_0x12c[0x14c - 0x12c];
+struct RumbleSlot64cf80 {
+  f32 f0; // amount
+  f32 f1; // time left
+  f32 f2; // duration
+  f32 f3; // buzz time
+  u8 b;   // buzz frames
+  u8 pad[3];
 };
+// GLOBAL: LEGOBATMAN 0x00ad18d8
+extern RumbleSlot64cf80 g_unk00ad18d8[];
+// GLOBAL: LEGOBATMAN 0x00ad1958
+extern u8 g_unk00ad1958[];
 
-typedef uint8_t u8;
-typedef u8 undefined;
-
-STATUSPACKET_s StatusPacket;
-
-// from saga legoapi/menus/screens/gamestatus_lsw.cpp
-void NewStatusRumbleBuzz(i32 player, float amount, float buzz, i32 priority) {
-    if (!(amount > 0.0f)) {
-        if (StatusPacket.player0_active != 0 && (player == 0 || player == -1)) {
-            goto player0_buzz;
-        }
-        if (StatusPacket.player1_active != 0 && (player == 1 || player == -1)) {
-            goto player1_buzz;
-        }
-        return;
+// FUNCTION: LEGOBATMAN 0x0064ce30
+void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 buzz, i32 priority) {
+  if (g_unk00ad1958[0] && (pad == -1 || pad == 0)) {
+    if (duration > 0.0f) {
+      if (g_unk00ad18d8[0].f1 <= 0.0f ||
+          g_unk00ad18d8[0].f1 / g_unk00ad18d8[0].f2 * g_unk00ad18d8[0].f0 <
+              duration) {
+        g_unk00ad18d8[0].f1 = g_unk00ad18d8[0].f2 = g_unk00ad18d8[0].f0 =
+            duration;
+      }
     }
-
-    if (StatusPacket.player0_active != 0 && (player == 0 || player == -1)) {
-        if (StatusPacket.player0_rumble_time <= 0.0f || amount > StatusPacket.player0_rumble_time /
-                                                                     StatusPacket.player0_rumble_duration *
-                                                                     StatusPacket.player0_rumble_amount) {
-            StatusPacket.player0_rumble_amount = amount;
-            StatusPacket.player0_rumble_duration = amount;
-            StatusPacket.player0_rumble_time = amount;
-        }
-    player0_buzz:
-        if (buzz > StatusPacket.player0_buzz_amount) {
-            StatusPacket.player0_buzz_amount = buzz;
-        }
-        if (priority > 0) {
-            const i32 old_priority = StatusPacket.player0_rumble_priority;
-            ++priority;
-            if (priority > old_priority) {
-                StatusPacket.player0_rumble_priority = static_cast<u8>(priority);
-            }
-        }
+    if (g_unk00ad18d8[0].f3 < buzz) {
+      g_unk00ad18d8[0].f3 = buzz;
     }
-
-    if (StatusPacket.player1_active != 0 && (player == 1 || player == -1)) {
-        if (StatusPacket.player1_rumble_time <= 0.0f || amount > StatusPacket.player1_rumble_time /
-                                                                     StatusPacket.player1_rumble_duration *
-                                                                     StatusPacket.player1_rumble_amount) {
-            StatusPacket.player1_rumble_amount = amount;
-            StatusPacket.player1_rumble_duration = amount;
-            StatusPacket.player1_rumble_time = amount;
-        }
-    player1_buzz:
-        if (buzz > StatusPacket.player1_buzz_amount) {
-            StatusPacket.player1_buzz_amount = buzz;
-        }
-        if (priority > 0) {
-            const i32 old_priority = StatusPacket.player1_rumble_priority;
-            ++priority;
-            if (priority > old_priority) {
-                StatusPacket.player1_rumble_priority = static_cast<u8>(priority);
-            }
-        }
+    if (priority > 0 && ++priority > g_unk00ad18d8[0].b) {
+      g_unk00ad18d8[0].b = (u8)priority;
     }
+  }
+  if (g_unk00ad1958[1] && (pad == -1 || pad == 1)) {
+    if (duration > 0.0f) {
+      if (g_unk00ad18d8[1].f1 <= 0.0f ||
+          g_unk00ad18d8[1].f1 / g_unk00ad18d8[1].f2 * g_unk00ad18d8[1].f0 <
+              duration) {
+        g_unk00ad18d8[1].f1 = g_unk00ad18d8[1].f2 = g_unk00ad18d8[1].f0 =
+            duration;
+      }
+    }
+    if (g_unk00ad18d8[1].f3 < buzz) {
+      g_unk00ad18d8[1].f3 = buzz;
+    }
+    if (priority > 0 && ++priority > g_unk00ad18d8[1].b) {
+      g_unk00ad18d8[1].b = (u8)priority;
+    }
+  }
 }
-#endif
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
@@ -344,21 +225,11 @@ void Unk_InlineUser_Hs_0064c310(f32 *v, i32 i) {
 void AddToGoldBricks();
 extern i32 g_unk00ad12a8;
 
-struct RumbleSlot64cf80 {
-  f32 f0;
-  f32 f1;
-  f32 f2;
-  f32 f3;
-  u8 b;
-  u8 pad[3];
-};
 struct PadSlot64cf80 {
   void *pad;
   char pad4[0x5c];
 };
 struct RUMBLE_PACKET_RESOURCE;
-extern RumbleSlot64cf80 g_unk00ad18d8[];
-extern u8 g_unk00ad1958[];
 extern PadSlot64cf80 g_unk00a96388[];
 extern char *Game_OptionsSave;
 extern double g_unk00850fd8;
@@ -416,29 +287,33 @@ struct Unk0064d220Obj {
   char pad78[0x160 - 0x78];
 };
 
-// STUB: LEGOBATMAN 0x0064d220
+// FUNCTION: LEGOBATMAN 0x0064d220
 void Unk_ResetObj(Unk0064d220Obj *o) {
   int f0 = o->f0, f4 = o->f4, f8 = o->f8;
-  f32 f74 = o->f74;
-  int f10 = o->f10, f14 = o->f14, f18 = o->f18, f1c = o->f1c;
+  struct {
+    int f10, f14, f18, f1c;
+    f32 f74;
+  } s;
+  s.f74 = o->f74;
+  s.f10 = o->f10;
+  s.f14 = o->f14;
+  s.f18 = o->f18;
+  s.f1c = o->f1c;
   void (*cb)(Unk0064d220Obj *) = o->cb;
   if (cb != 0)
     cb(o);
   memset(o, 0, 0x160);
-  o->f74 = f74;
+  o->f74 = s.f74;
   o->f8 = f8;
-  o->f10 = f10;
+  o->f10 = s.f10;
   o->cb = cb;
   o->f0 = f0;
   o->f4 = f4;
-  o->f14 = f14;
-  o->f18 = f18;
-  o->f1c = f1c;
+  o->f14 = s.f14;
+  o->f18 = s.f18;
+  o->f1c = s.f1c;
 }
 
-struct V4_64e720 {
-  f32 x, y, z, w;
-};
 struct Obj64e720 {
   char pad0[0xac];
   i16 anim[2];
@@ -449,9 +324,10 @@ extern f32 g_unk00943814;
 extern i32 g_unk00967724;
 extern i32 g_unk00967728;
 extern const f32 g_unk008510d4;
-void FUN_0061f8f0(i32 a, i32 b, V4_64e720 v, i32 c, f32 d, f32 e, i32 f, i32 g);
+void FUN_0061f8f0(i32 id, void *name, f32 x, f32 y, f32 z, f32 scale, i32 c,
+                  f32 d, f32 e, i32 f, i32 g);
 
-// STUB: LEGOBATMAN 0x0064e720
+// FUNCTION: LEGOBATMAN 0x0064e720
 void FUN_0064e720(Obj64e720 *o, f32 a, f32 b) {
   for (i32 i = 0; i < 2; i++) {
     f32 x;
@@ -469,16 +345,12 @@ void FUN_0064e720(Obj64e720 *o, f32 a, f32 b) {
     } else {
       k = g_unk008510d4;
     }
-    V4_64e720 v;
-    v.x = x;
-    v.y = a;
-    v.z = 0.0f;
-    v.w = g_unk00943810;
-    FUN_0061f8f0(o->anim[i], 0, v, c, k * b, k * b, 1, 0);
+    FUN_0061f8f0(o->anim[i], 0, x, a, 0.0f, g_unk00943810, c, k * b, k * b, 1,
+                 0);
   }
 }
 
-// STUB: LEGOBATMAN 0x0064e810
+// FUNCTION: LEGOBATMAN 0x0064e810
 int FUN_0064e810(int unused, f32 *p) {
   if (p[9] > p[10]) {
     p[9] = 0.0f;
@@ -487,9 +359,9 @@ int FUN_0064e810(int unused, f32 *p) {
     g_unk00ad1280 = 1.0f;
     return 1;
   }
-  f32 l = p[10] - g_unk00966b48;
-  if (!(l - g_unk00966b4c > p[9]) && p[9] <= l) {
-    g_unk00ad1280 = (p[10] - p[9] - g_unk00966b48) / l;
+  if (p[9] > p[10] - g_unk00966b48 - g_unk00966b4c &&
+      p[9] <= p[10] - g_unk00966b48) {
+    g_unk00ad1280 = (p[10] - p[9] - g_unk00966b48) / g_unk00966b4c;
   }
   return 0;
 }

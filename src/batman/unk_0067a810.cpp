@@ -174,23 +174,24 @@ i32 HiresTextureManager::GetTexture_Internal(char *name, WORLDINFO_s *world) {
   if (tid != 0)
     return tid;
   HTWORLD_s *w = (HTWORLD_s *)world;
-  void *saved = w->buf.void_ptr;
+  variptr_u *buf = &w->buf;
+  void *saved = buf->void_ptr;
   for (i32 i = 0; i < 0x10; i++) {
     if (textures[i] == 0) {
-      w->buf.addr = (w->buf.addr + 0xf) & ~0xf;
-      HiresTexture *tex = new (w->buf.void_ptr) HiresTexture;
+      buf->addr = (buf->addr + 0xf) & ~0xf;
+      HiresTexture *tex = new (buf->void_ptr) HiresTexture;
       textures[i] = tex;
-      w->buf.addr += sizeof(HiresTexture);
+      buf->addr += sizeof(HiresTexture);
       tex->world = 0;
       tex->tid = 0;
       tex->name = "";
-      tex->tid = NuTexRead(name, &w->buf, w->buf_end);
+      tex->tid = NuTexRead(name, buf, w->buf_end);
       if (tex->tid != 0) {
         tex->name = name;
         tex->world = world;
         return tex->tid;
       }
-      w->buf.void_ptr = saved;
+      buf->void_ptr = saved;
       textures[i] = 0;
       return 0;
     }

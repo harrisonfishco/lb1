@@ -1677,16 +1677,15 @@ void Unk_KeepCutSceneLocatorVfxUpdate(CUT_LOAD_LOCATOR *locator,
 // STUB: LEGOBATMAN 0x006cafd0
 void CutRigidFixPtrs(CutRigScene *scene, i32 string_delta, i32 relocation_delta,
                      i32 mode) {
-  CutRigSys *system;
-  i32 i;
-  if (scene->rigid_system != 0) {
-    system = (CutRigSys *)((u32)scene->rigid_system + string_delta);
+  u32 old = (u32)scene->rigid_system;
+  if (old != 0) {
+    CutRigSys *system = (CutRigSys *)(old + string_delta);
     scene->rigid_system = system;
     system->rigids = system->rigids
                          ? (CutRigEntry *)((u32)system->rigids + string_delta)
                          : 0;
     if (system->rigids != 0) {
-      for (i = 0; i < system->count; ++i) {
+      for (i32 i = 0; i < system->count; ++i) {
         CutRigEntry *rigid = &system->rigids[i];
         if (rigid->name != 0) {
           rigid->name = mode == 0 ? scene->strings + (u32)rigid->name - 1
@@ -2149,7 +2148,7 @@ void GCutsceneFireItemCallback2(GCutscene *cs, float t, void *user) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006cbd70
+// FUNCTION: LEGOBATMAN 0x006cbd70
 void CutSceneEndCharactersPC(EndCharInstance *owner, f32 frame) {
   EndCharInstance *instance = owner;
   EndCharScene *scene = instance->scene;
@@ -2165,8 +2164,8 @@ void CutSceneEndCharactersPC(EndCharInstance *owner, f32 frame) {
         ((EndCharEvalFn)g_cutsceneCallback_ad7598)(owner, scene, character,
                                                    source, frame);
       }
-      i32 tid = nu_current_thread_id;
-      if (tid == 0 && NuCutSceneCharacterRelease != 0) {
+      if (*(volatile int *)&nu_current_thread_id == 0 &&
+          NuCutSceneCharacterRelease != 0) {
         NuCutSceneCharacterRelease(character, source);
       }
     }

@@ -480,7 +480,7 @@ void Unk_InlineUser_00660250(TurretResetWorld *world, TurretResetList *list) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00660580
+// FUNCTION: LEGOBATMAN 0x00660580
 char *GizTurret_FindTargetObject(void *unused, char *turret) {
   f32 best = g_unk00851344;
   nuvec_s v;
@@ -510,8 +510,7 @@ char *GizTurret_FindTargetObject(void *unused, char *turret) {
         d.y = d.y * inv;
         d.z = d.z * inv;
         f32 dot = NuVecDot(&d, &v);
-        f64 dotd = dot;
-        if (NuSinApprox(g_unk00967a1c + 0x4000) < dotd) {
+        if (dot > NuSinApprox(g_unk00967a1c + 0x4000)) {
           best = dist2;
           result = o;
         }

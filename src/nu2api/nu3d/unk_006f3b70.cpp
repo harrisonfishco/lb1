@@ -15,7 +15,10 @@ struct nueffecttex_s {
   u8 pad[0x38];
 };
 
-void Unk006e40d0(); // error report
+// Stand-in for 0x006e40d0 (lives in nucore/pc/nufile_pc.cpp): the empty error
+// report; its callers know it clobbers nothing.
+static void Unk_006e40d0(...) {}
+void Unk_HookUser_006e40d0(void *p) { Unk_006e40d0(p); }
 void Unk006e4eb0(nueffecttex_s *tex, i32 width, i32 height, i32 levels,
                  i32 format, i32 a, i32 usage); // initialises the texture
 
@@ -31,7 +34,7 @@ static inline nueffecttex_s *NuEffectTexAlloc() {
       return &g_unk00b10ad8[i];
     }
   }
-  Unk006e40d0();
+  Unk_006e40d0();
   return 0;
 }
 
@@ -84,13 +87,14 @@ void FUN_006f0c00(Unk006f0cd0Obj *obj) {
   if (obj->arr != 0) {
     i32 i = 0;
     for (; i < obj->arr->count; i++) {
-      u8 *e = i * 0x10 + obj->arr->data;
+      u8 *e = &obj->arr->data[i * 0x10];
       u8 t = e[0];
       if (t == 0xb0) {
         i32 *p = *(i32 **)(e + 4);
         if (p[0] == 2 || p[0] == 4) {
           for (i32 j = 0; j != 3; j++) {
-            p[2 + j] = FUN_00731760(obj, p[2 + j]);
+            i32 tex = p[2 + j];
+            p[j + 2] = FUN_00731760(obj, tex);
           }
         }
         p[1] = FUN_00731760(obj, p[1]);
@@ -1004,7 +1008,7 @@ void PostShadowSelectHandlers(i32 mode) {
     CurrentItemTable = PCDisplayShadowItemHandlers;
     break;
   default:
-    Unk006e40d0();
+    Unk_006e40d0();
     break;
   }
 }
@@ -1241,7 +1245,7 @@ i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
     return 1;
   }
   if (clip_screen != 0) {
-    Unk006e40d0();
+    Unk_006e40d0();
     for (;;) {
     }
   }
@@ -1384,7 +1388,7 @@ void NuMtxSetPerspectiveUnk(f32 *m, f32 fov, f32 aspect, f32 n, f32 f) {
   g[9] = g_unk00b0baf8;
 }
 
-// STUB: LEGOBATMAN 0x006f2d00
+// FUNCTION: LEGOBATMAN 0x006f2d00
 void NuMtxSetOrthoUnk(f32 *m, f32 a, f32 b, f32 n, f32 f) {
   f32 r = 1.0f / (f - n);
   f32 q = n;
@@ -1394,7 +1398,8 @@ void NuMtxSetOrthoUnk(f32 *m, f32 a, f32 b, f32 n, f32 f) {
   m[8] = 0.0f;
   m[12] = 0.0f;
   m[1] = 0.0f;
-  m[5] = 2.0f / (a * b);
+  f = a * b;
+  m[5] = 2.0f / f;
   m[9] = 0.0f;
   m[13] = 0.0f;
   m[2] = 0.0f;
@@ -1721,7 +1726,7 @@ extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
   case 1:
     break;
   default:
-    Unk006e40d0();
+    Unk_006e40d0();
     return 0;
   }
   Unk006e4eb0(tex, width, height, levels, format, 0, usage);
@@ -1811,10 +1816,14 @@ struct Unk006f3890Tex {
 extern Unk006f3890Tex g_Unk029dd080[16];
 Unk006f3890Tex *NuTextureGetDimensions(i32 tex_id);
 
+static inline i32 Unk006f3890Index(Unk006f3890Tex *t) {
+  return t - g_Unk029dd080;
+}
+
 // STUB: LEGOBATMAN 0x006f3890
 void *FUN_006f3890(i32 tex_id) {
   Unk006f3890Tex *t = NuTextureGetDimensions(tex_id);
-  if ((u32)(t - g_Unk029dd080) > 15) {
+  if ((u32)Unk006f3890Index(t) > 15) {
     return 0;
   }
   return t->f80;
@@ -1833,7 +1842,8 @@ extern u32 g_unk009d0a14;
 // GLOBAL: LEGOBATMAN 0x009d0a18
 extern i32 g_unk009d0a18;
 
-static inline nueffecttex_s *MakeFx6f38d0(u32 div, i32 levels, i32 usage) {
+static __forceinline nueffecttex_s *MakeFx6f38d0(u32 div, i32 levels,
+                                                 i32 usage) {
   u32 h = g_unk009d0a14 / div;
   u32 w = g_unk009d0a10 / div;
   nueffecttex_s *tex = NuEffectTexAlloc();
@@ -1843,7 +1853,7 @@ static inline nueffecttex_s *MakeFx6f38d0(u32 div, i32 levels, i32 usage) {
   return tex;
 }
 
-// STUB: LEGOBATMAN 0x006f38d0
+// FUNCTION: LEGOBATMAN 0x006f38d0
 nueffecttex_s *Unk006f38d0(u32 div, i32 levels) {
   i32 usage;
   i32 m = g_unk009d0a18;
@@ -1851,23 +1861,25 @@ nueffecttex_s *Unk006f38d0(u32 div, i32 levels) {
     usage = 0xd;
   } else if (m == g_unk009d101c) {
     usage = 0xf;
-  } else if (m >= 0x15) {
-    if (m <= 0x16) {
-      usage = 2;
-    } else if (m == 0x4b) {
-      usage = m - 0x47;
-    } else {
-      Unk006e40d0();
-      usage = 0;
-    }
   } else {
-    Unk006e40d0();
-    usage = 0;
+    switch (m) {
+    case 0x15:
+    case 0x16:
+      usage = 2;
+      break;
+    case 0x4b:
+      usage = 4;
+      break;
+    default:
+      Unk_006e40d0();
+      usage = 0;
+      break;
+    }
   }
   return MakeFx6f38d0(div, levels, usage);
 }
 
-// STUB: LEGOBATMAN 0x006f3990
+// FUNCTION: LEGOBATMAN 0x006f3990
 nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage) {
   u32 h = g_unk009d0a14 / div;
   u32 w = g_unk009d0a10 / div;
@@ -2082,7 +2094,6 @@ struct Unk6f49e0Vp {
 extern Unk6f49e0Vp g_nutex_viewport;
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;
-void Unk_006e40d0(void);
 void Unk_006ea580(i32 *width, i32 *height);
 extern "C" void NuVpSubmit(const void *viewport);
 
@@ -3116,7 +3127,7 @@ void FUN_006f5b20(u32 primitive_type, u32 vertex_format, PrimMtl *material) {
 // GLOBAL: LEGOBATMAN 0x009a1a30
 extern DLMtx g_unk009a1a30;
 
-// STUB: LEGOBATMAN 0x006f5cc0
+// FUNCTION: LEGOBATMAN 0x006f5cc0
 void FUN_006f5cc0(u32 primitive_type, u32 vertex_format, PrimMtl *material,
                   DLMtx *world_matrix) {
   PartList_s *list;
@@ -3147,7 +3158,7 @@ void FUN_006f5cc0(u32 primitive_type, u32 vertex_format, PrimMtl *material,
                               [list->material_id / 8] |=
         (u8)(1 << (list->material_id % 8));
   } else {
-    Unk006e40d0();
+    Unk_006e40d0();
     list = g_unk029de420->display_list;
   }
   FUN_006f4d60(list, g_unkb102c8);
@@ -3907,20 +3918,20 @@ void FUN_006f6e20(void) {
     struct Raw {
       i32 f0;
       u8 f4;
-      char pad5[3];
+      u8 pad5, pad6, pad7;
       i32 f8;
-      char padc[0xc];
+      u32 padc, pad10, pad14;
       i16 registry_index;
-      char pad1a[2];
+      u16 pad1a;
     } raw;
-    new (&raw) PC_EFFECT_SURFACE;
+    ((PC_EFFECT_SURFACE *)&raw)->PC_EFFECT_SURFACE::PC_EFFECT_SURFACE();
     Unk006f4a80Core *core = (Unk006f4a80Core *)&g_d3dCoreGrab;
     core->FUN_0052d130(0, 1);
     core->FUN_0052d130(0, 2);
     core->FUN_0052d130(0, 3);
     core->SetDepthSurfaceFrom(0);
-    Unk6f6e20Tex *t = (Unk6f6e20Tex *)g_unk00b10ad8;
-    for (i32 i = 0; t != (Unk6f6e20Tex *)g_unk00b10ad8 + 32; i++, t++) {
+    for (i32 i = 0; i < 32; i++) {
+      Unk6f6e20Tex *t = (Unk6f6e20Tex *)g_unk00b10ad8 + i;
       if (g_unk0299656c[i] && t->f0 && t->f34 <= t->f30) {
         for (u16 l = 0; l != t->levels; l++) {
           ((NUATTACH_s *)&raw)->Unk006e85e0((nueffecttex_s *)t, l, 0);
@@ -3958,7 +3969,6 @@ extern Unk6f6f50Tex *g_unk029dcc0c;
 extern void FUN_006ffb10(u32 a, u32 b);
 extern void FUN_006e4eb0(Unk6f6f50Tex *t, u32 w, u32 h, i32 l, i32 a, i32 b,
                          i32 c);
-void Unk_006e40d0(void);
 
 static Unk6f6f50Tex *Alloc6f6f50() {
   for (int i = 0; i != 32; i++) {

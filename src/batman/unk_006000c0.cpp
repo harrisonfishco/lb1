@@ -211,7 +211,7 @@ void InteractiveDisplayManager::UpdateInputs() {
       } else {
         f32 x = g_unk00a96388[i].pad->analog_left_x * 0.0078125 - 1.0;
         f32 y = g_unk00a96388[i].pad->analog_left_y * 0.0078125 - 1.0;
-        y *= -1.0f;
+        y *= -1.0;
         if (NuFabs(x) < 0.3f)
           x = 0.0f;
         if (NuFabs(y) < 0.3f)

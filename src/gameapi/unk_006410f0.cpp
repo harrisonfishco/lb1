@@ -16,6 +16,15 @@ struct ItemTable {
   i32 count;
 };
 
+struct Item {
+  char pad0[0x14];
+  u32 flags;
+  char pad18[0x48 - 0x18];
+  i16 id0;
+  i16 id1;
+  char pad4c[4];
+};
+
 // GLOBAL: LEGOBATMAN 0x00965a14
 extern ItemTable *g_itemTable;
 // GLOBAL: LEGOBATMAN 0x00aca450
@@ -82,21 +91,13 @@ char *Unk_FindItemByByte19(char key) {
 // STUB: LEGOBATMAN 0x00641230
 char *Unk_FindItemByIdsMask(i32 id, u32 mask) {
   ItemTable *t = g_itemTable;
-  i32 count = t->count;
-  i32 off = 0;
-  i32 i = 0;
-  if (count > 0) {
-    do {
-      char *p;
-      if (id == -1 || *(i16 *)(t->items + off + 0x48) == id ||
-          *(i16 *)((p = t->items + off) + 0x4a) == id) {
-        if ((*(u32 *)(t->items + off + 0x14) & mask) == mask) {
-          return t->items + i * 0x50;
-        }
+  for (i32 i = 0; i < t->count; i++) {
+    Item *p;
+    if (id == -1 || (p = &((Item *)t->items)[i])->id0 == id || p->id1 == id) {
+      if ((((Item *)t->items)[i].flags & mask) == mask) {
+        return (char *)&((Item *)t->items)[i];
       }
-      i++;
-      off += 0x50;
-    } while (i < count);
+    }
   }
   return 0;
 }
@@ -123,24 +124,12 @@ char *Unk_FindItemByIds(i32 id) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00641310
+// FUNCTION: LEGOBATMAN 0x00641310
 i32 Unk_ItemMaskTest(char *item) {
-  ItemTable *t = g_itemTable;
-  i32 count = t->count;
-  i32 i = 0;
-  if (count > 0) {
-    char *p = t->items;
-    do {
-      if (p == item) {
-        if (i >= 0)
-          return (g_itemMask & (1u << i)) != 0;
-        break;
-      }
-      i++;
-      p += 0x50;
-    } while (i < count);
-  }
-  return 0;
+  i32 i = Unk_FindItemIndex(item);
+  if (i < 0)
+    return 0;
+  return (g_itemMask & (1u << i)) != 0;
 }
 
 extern u32 *g_unk00ad0c10;

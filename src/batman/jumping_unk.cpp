@@ -388,13 +388,14 @@ struct ThisRet {
 // FUNCTION: LEGOBATMAN 0x004b8370
 void *ThisRet::Self() { return this; }
 
-// STUB: LEGOBATMAN 0x004b8380
-void FUN_004b8380(Unk4b8340Vec *out, f32 s, Unk4b8340Vec *v) {
+// FUNCTION: LEGOBATMAN 0x004b8380
+Unk4b8340Vec *FUN_004b8380(Unk4b8340Vec *out, f32 s, Unk4b8340Vec *v) {
   __declspec(align(16)) Unk4b8340Vec unused;
   unused.x = 0.0f;
   out->x = v->x * s;
   out->y = v->y * s;
   out->z = v->z * s;
+  return out;
 }
 
 // FUNCTION: LEGOBATMAN 0x004b83c0
@@ -1186,7 +1187,7 @@ struct Unk4bc530World {
   Unk4bc530Tab *p29cc;
 };
 
-// STUB: LEGOBATMAN 0x004bc530
+// FUNCTION: LEGOBATMAN 0x004bc530
 void FUN_004bc530(Unk4bc530Obj *o, i32 a, i32 b) {
   void *w = (void *)WorldInfo_CurrentlyActive();
   f32 zero = 0.0f;
@@ -1197,10 +1198,11 @@ void FUN_004bc530(Unk4bc530Obj *o, i32 a, i32 b) {
     if (tab != 0) {
       if (tab->ents[idx].f70 != zero && a != 0) {
         nuvec_s v;
-        o->f10e0 = tab->ents[idx].f70;
+        o->f10e0 = tab->ents[o->b871].f70;
         v.y = zero;
         v.x = zero;
-        v.z = (o->f1414 & 0x800000 ? o->f13e0 : o->f10d8) * o->f10e0;
+        v.z = (f32)((o->f1414 & 0x800000 ? (f64)o->f13e0 : (f64)o->f10d8) *
+                    o->f10e0);
         if (b != 0) {
           NuVecRotateX(&o->v68, &v, o->s894);
           NuVecRotateY(&o->v68, &o->v68, o->s896);
@@ -1516,15 +1518,14 @@ void FUN_00686340(numtx_s *m, i32 a);
 // STUB: LEGOBATMAN 0x004bd970
 void Jump_ContextSway(JObj *o, numtx_s *m) {
   f32 timer;
-  f32 limit;
   f32 quarter;
+  f32 limit;
   if (o->character_data->game_character->unknown_bc > 0.0f) {
     timer = o->context_timer;
     g_94343c = 200;
     g_9cb118 = 0x14;
-    limit = o->context_duration * 0.5;
-    quarter = limit * 0.5f;
-    limit = o->context_duration * g_942e48;
+    quarter = (f32)(o->context_duration * 0.5) * 0.5f;
+    limit = g_942e48 * o->context_duration;
     if (!(timer < limit))
       return;
     if (quarter > timer) {
@@ -1535,8 +1536,8 @@ void Jump_ContextSway(JObj *o, numtx_s *m) {
     }
     f32 s = NuSinApprox(0x4000 -
                         (i32)((1.0f - timer * (1.0f / quarter)) * -32768.0));
-    i32 ang = ((i32)g_943438 << 16) / 360;
-    FUN_00686340(m, (i16)(i32)((1.0 - (s + 1.0) * 0.5) * ang));
+    FUN_00686340(
+        m, (i16)(i32)((1.0 - (s + 1.0) * 0.5) * (((i32)g_943438 << 16) / 360)));
   } else {
     f32 s = NuSinApprox(
         0x4000 -
@@ -2974,8 +2975,8 @@ static void FUN_004c2000(JObj *object) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004c22a0
-void Jump_GetSpeeds(f32 *pa, f32 *pc, SpdView *o) {
+// FUNCTION: LEGOBATMAN 0x004c22a0
+static void Jump_GetSpeeds(SpdView *o, f32 *pc, f32 *pa) {
   if (o->p54->p24->f13c & 0x1000) {
     u16 s = o->s15b0;
     if (s == g_9364dc) {
@@ -3052,7 +3053,7 @@ void FUN_004c2340(GameObject_s *obj, i32 a2, i32 a3, i32 a4, i32 a5, f32 a6) {
   f32 pa;
   f32 pc;
   f32 rng = g_965614;
-  Jump_GetSpeeds(&pa, &pc, (SpdView *)o);
+  Jump_GetSpeeds((SpdView *)o, &pc, &pa);
   if (a4 != 0) {
     a4 = (g_9c5a04 == 0 || O(u8, 0x1420) == 5) ? 1 : 2;
   }
@@ -3663,11 +3664,17 @@ f32 FUN_004b87f0(char *p) {
   return g_unk00852224;
 }
 
+static inline i32 DebrisType004c3920(char *p) {
+  i8 s = p[0x1334];
+  if (s != -1)
+    return g_unk00941774[s][0];
+  return -1;
+}
+
 // STUB: LEGOBATMAN 0x004c3920
 void FUN_004c3920(char *p) {
-  i8 s = p[0x1334];
   nuvec_s v[3];
-  i32 idx = s != -1 ? g_unk00941774[s][0] : -1;
+  i32 idx = DebrisType004c3920(p);
   if (idx != -1 && p[0x258] != 0 && (*(u32 *)(p + 0x130c) & 0x20000000) != 0) {
     char *q = *(char **)(*(char **)(p + 0x54) + 0x24);
     i32 a = (i8)q[0x1f8];
@@ -3676,10 +3683,8 @@ void FUN_004c3920(char *p) {
       if (*(i32 *)(t + a * 4 + 0x14) != 0) {
         i32 b = (i8)q[0x1f9];
         if (b != -1 && *(i32 *)(t + b * 4 + 0x14) != 0) {
-          nuvec_s *pa = (nuvec_s *)(p + 0xbc8 + a * 0x40);
-          nuvec_s *pb = (nuvec_s *)(p + 0xbc8 + b * 0x40);
-          v[0] = *pa;
-          v[2] = *pb;
+          v[0] = *(nuvec_s *)(p + 0xbc8 + a * 0x40);
+          v[2] = *(nuvec_s *)(p + 0xbc8 + b * 0x40);
           NuVecAdd(&v[1], &v[0], &v[2]);
           NuVecScale(&v[1], &v[1], 0.5f);
           for (i32 i = 0; i < 3; i++) {
@@ -3720,17 +3725,20 @@ struct Unk4c52d0 {
   Unk4c52d0Sub *b;
 };
 
-struct Unk4c51e0Src {
-  char pad0[0x4c];
+struct Unk4c51e0V3 {
   i32 a, b, c;
+};
+struct Unk4c51e0Src {
+  Unk4c51e0V3 v;
   f32 d, e, f;
   char pad1[4];
   i32 g;
   u16 h;
   u8 i;
+  char pad2[0x2c - 0x23];
 };
 struct Unk4c51e0Dst {
-  i32 a, b, c;
+  Unk4c51e0V3 v;
   f32 d, e, f;
   u16 g;
   char pad0[2];
@@ -3739,10 +3747,15 @@ struct Unk4c51e0Dst {
   u8 j;
   char pad1;
   i32 k;
+  char pad2[4];
+};
+struct Unk4c51e0Table {
+  char pad0[0x4c];
+  Unk4c51e0Src src[2];
 };
 struct Unk4c51e0Inner {
   char pad0[0x24];
-  char *src;
+  Unk4c51e0Table *table;
 };
 struct Unk4c51e0 {
   char pad0[0x54];
@@ -3751,21 +3764,18 @@ struct Unk4c51e0 {
   Unk4c51e0Dst dst[2];
 };
 
-// STUB: LEGOBATMAN 0x004c51e0
+// FUNCTION: LEGOBATMAN 0x004c51e0
 void FUN_004c51e0(Unk4c51e0 *p) {
   i32 i;
   for (i = 0; i < 2; i++) {
-    Unk4c51e0Src *s = (Unk4c51e0Src *)(p->inner->src + i * 0x2c);
-    p->dst[i].a = s->a;
-    p->dst[i].b = s->b;
-    p->dst[i].c = s->c;
-    p->dst[i].d = s->d;
-    p->dst[i].e = s->e;
-    p->dst[i].f = s->f;
+    p->dst[i].v = p->inner->table->src[i].v;
+    p->dst[i].d = p->inner->table->src[i].d;
+    p->dst[i].e = p->inner->table->src[i].e;
+    p->dst[i].f = p->inner->table->src[i].f;
     p->dst[i].g = 0;
-    p->dst[i].h = s->g;
-    p->dst[i].i = s->h;
-    p->dst[i].j = s->i;
+    p->dst[i].h = p->inner->table->src[i].g;
+    p->dst[i].i = p->inner->table->src[i].h;
+    p->dst[i].j = p->inner->table->src[i].i;
     p->dst[i].k = 0;
   }
 }
@@ -4014,7 +4024,7 @@ extern f32 g_unk00851344;
 struct Unk4c6e90V3 {
   i32 a, b, c;
 };
-// STUB: LEGOBATMAN 0x004c69f0
+// FUNCTION: LEGOBATMAN 0x004c69f0
 static void FUN_004c69f0(JObj *object, u8 *animation, JForce *force) {
   object->flags_130c |= 0x100000;
   if (animation != NULL) {
@@ -4025,8 +4035,8 @@ static void FUN_004c69f0(JObj *object, u8 *animation, JForce *force) {
     } else {
       object->glow_radius = 1.0f;
     }
-    SetHeadTarget((GameObject_s *)object, NuSpecialGetDrawPos(animation + 4), 2,
-                  2.0f, 5.0f, 10.0f);
+    nuvec_s *pos = NuSpecialGetDrawPos(animation + 4);
+    SetHeadTarget((GameObject_s *)object, pos, 2, 2.0f, 5.0f, 10.0f);
   } else {
     object->glow_pending = (u32)force;
     object->glow_pending_kind = 0;

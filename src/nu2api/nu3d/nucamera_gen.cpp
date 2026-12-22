@@ -399,8 +399,6 @@ int FUN_00716930(NUVEC *pts, int count, NUMTX *m) {
   int flags;
   int c;
   f32 nz;
-  f32 kx;
-  f32 ky;
 
   if (m != 0) {
     NuMtxMul(&mtx, m, &vmtx);
@@ -419,18 +417,16 @@ int FUN_00716930(NUVEC *pts, int count, NUMTX *m) {
         c |= 0x10;
       }
       nz = -out.z;
-      kx = DAT_029e640c;
-      ky = DAT_029f3414;
-      if (out.x < kx * nz) {
+      if (out.x < DAT_029e640c * nz) {
         c |= 1;
       }
-      if (kx * out.z < out.x) {
+      if (out.x > DAT_029e640c * out.z) {
         c |= 2;
       }
-      if (out.y < ky * nz) {
+      if (out.y < DAT_029f3414 * nz) {
         c |= 8;
       }
-      if (out.y > ky * out.z) {
+      if (out.y > DAT_029f3414 * out.z) {
         c |= 4;
       }
       flags &= c;
@@ -486,12 +482,12 @@ f32 NuCameraFocalLenToFOV(f32 focal_length) {
   return result;
 }
 
-// STUB: LEGOBATMAN 0x00716f20
-f32 NuCameraFOVToFocalLen(f32 fov, f32 aspect) {
+// FUNCTION: LEGOBATMAN 0x00716f20
+f32 NuCameraFOVToFocalLen(f32 fov) {
   fov = (f32)(fov * 0.5);
-  f32 a = NuSinApprox((i32)(fov * 10430.3779296875));
-  i32 b = (i32)(aspect * -10430.3779296875);
-  return (f32)(17.5 / (a / NuSinApprox(0x4000 - b)));
+  f32 s = NuSinApprox((i32)(fov * 10430.3779296875));
+  return (f32)(17.5 /
+               (s / NuSinApprox(0x4000 - (i32)(fov * -10430.3779296875))));
 }
 
 // name is a pairing hint (saga-pc-guess): verify

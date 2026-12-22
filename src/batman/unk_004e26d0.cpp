@@ -156,7 +156,7 @@ void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
   }
   u64 fl = *(u64 *)(hit + 0x30);
   if ((fl & 0x80) != 0) {
-    if (!(0.0 < scale)) {
+    if (!(scale > 0.0f)) {
       return;
     }
     m = *src;
@@ -164,47 +164,47 @@ void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
     if (owner != NULL) {
       if ((PlayerItems_GetField64(owner) & 0x80) != 0) {
         AddVariableShotDebrisEffectTimed5(
-            DEBRIS_FX(0x668), (nuvec_s *)&m, (nuvec_s *)(owner + 0x68), NULL,
-            g_unk009439c4, FRAMETIME, NULL, NULL, 0, 0);
+            DEBRIS_FX(0x668), (nuvec_s *)&m.m[12], (nuvec_s *)(owner + 0x68),
+            NULL, g_unk009439c4, FRAMETIME, NULL, NULL, 0, 0);
         AddVariableShotDebrisEffectTimed5(
-            DEBRIS_FX(0x67c), (nuvec_s *)&m, (nuvec_s *)(owner + 0x68), NULL,
-            g_unk009439c8, FRAMETIME, NULL, NULL, 0, 0);
+            DEBRIS_FX(0x67c), (nuvec_s *)&m.m[12], (nuvec_s *)(owner + 0x68),
+            NULL, g_unk009439c8, FRAMETIME, NULL, NULL, 0, 0);
       }
     } else {
-      AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x668), (nuvec_s *)&m,
+      AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x668), (nuvec_s *)&m.m[12],
                                         g_unk009439c4, FRAMETIME, 0, 0, 0);
-      AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x67c), (nuvec_s *)&m,
+      AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x67c), (nuvec_s *)&m.m[12],
                                         g_unk009439c8, FRAMETIME, 0, 0, 0);
     }
-    AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x690), (nuvec_s *)&m,
+    AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x690), (nuvec_s *)&m.m[12],
                                       g_unk009439cc, FRAMETIME, 0, 0, 0);
     return;
   }
   u16 type = *(u16 *)(hit + 0xc8);
   if (type == 0x57) {
-    if (!(0.0f < scale) || !(scale < g_unk00851ae8)) {
+    if (!(scale > 0.0f) || !(scale < g_unk00851ae8)) {
       return;
     }
     m = *src;
     NuMtxPreTranslate(&m, (nuvec_s *)(hit + 0x44));
     if (owner != NULL) {
-      if (g_unk00851120 < scale) {
+      if (scale > 2.0f) {
         AddVariableShotDebrisEffectTimed5(
-            DEBRIS_FX(0x668), (nuvec_s *)&m, (nuvec_s *)(owner + 0x68), NULL,
-            g_unk009439c4, FRAMETIME, NULL, NULL, 0, 0);
+            DEBRIS_FX(0x668), (nuvec_s *)&m.m[12], (nuvec_s *)(owner + 0x68),
+            NULL, g_unk009439c4, FRAMETIME, NULL, NULL, 0, 0);
         AddVariableShotDebrisEffectTimed5(
-            DEBRIS_FX(0x67c), (nuvec_s *)&m, (nuvec_s *)(owner + 0x68), NULL,
-            g_unk009439c8, FRAMETIME, NULL, NULL, 0, 0);
+            DEBRIS_FX(0x67c), (nuvec_s *)&m.m[12], (nuvec_s *)(owner + 0x68),
+            NULL, g_unk009439c8, FRAMETIME, NULL, NULL, 0, 0);
         return;
       }
-    } else if (g_unk00851120 < scale) {
-      AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x668), (nuvec_s *)&m,
+    } else if (scale > 2.0f) {
+      AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x668), (nuvec_s *)&m.m[12],
                                         g_unk009439c4, FRAMETIME, 0, 0, 0);
-      AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x67c), (nuvec_s *)&m,
+      AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x67c), (nuvec_s *)&m.m[12],
                                         g_unk009439c8, FRAMETIME, 0, 0, 0);
       return;
     }
-    AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x690), (nuvec_s *)&m,
+    AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x690), (nuvec_s *)&m.m[12],
                                       g_unk009439cc, FRAMETIME, 0, 0, 0);
     return;
   }
@@ -214,7 +214,7 @@ void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
     if (g_unk009439d0 == 0) {
       return;
     }
-    AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x5a0), (nuvec_s *)&m,
+    AddVariableShotDebrisEffectTimed1(DEBRIS_FX(0x5a0), (nuvec_s *)&m.m[12],
                                       g_unk009439d0, FRAMETIME, 0, 0, 0);
     return;
   }
@@ -227,7 +227,8 @@ void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
   i32 n = ParticlesPerSecond(g_unk009439d4, FRAMETIME);
   m = *src;
   NuMtxPreTranslate(&m, (nuvec_s *)(hit + 0x44));
-  AddVariableShotDebrisEffect(*(i16 *)(hit + 0x10c), (nuvec_s *)&m, n, 0, 0);
+  AddVariableShotDebrisEffect(*(i16 *)(hit + 0x10c), (nuvec_s *)&m.m[12], n, 0,
+                              0);
 }
 
 // STUB: LEGOBATMAN 0x004e3060
@@ -249,17 +250,15 @@ void FUN_004e3060(char *actor, char *state, char *src, char *desc, f32 amount,
   if ((fl & 0x80) == 0) {
     return;
   }
-  if (limit != NULL && 0.0f < *(f32 *)(limit + 0x100)) {
+  if (limit != NULL && *(f32 *)(limit + 0x100) > 0.0f) {
     amount = NuFmin(*(f32 *)(limit + 0x100), amount);
   }
   f32 scale;
-  if (g_unk00851120 <= amount) {
-    scale = 1.0f;
+  if (amount < g_unk00851120) {
+    scale = NuSinApprox(
+        (i32)(amount * g_unk00851018 * g_unk00851418 + g_unk00851590) + 0x4000);
   } else {
-    scale =
-        NuSinApprox(FUN_0073c990((f32)(amount * g_unk00851018 * g_unk00851418 +
-                                       g_unk00851590)) +
-                    0x4000);
+    scale = 1.0f;
   }
   if (actor != NULL && state != NULL) {
     u8 sf = *(u8 *)(state + 0x27);

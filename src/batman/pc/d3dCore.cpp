@@ -443,18 +443,17 @@ i32 CD3DCore::FindNearestMode(unsigned int width, unsigned int height,
   i32 count = *(i32 *)(p + 0x618);
   i32 i;
   M *m = 0;
-  i = 0;
   if (count) {
     m = *(M **)(p + 0x61c);
   }
-  for (; i < count; i++, m++) {
+  for (i = 0; i != count; i++, m++) {
     int v = m->w;
     if (abs(v - (int)width) <= abs(bw - (int)width)) {
       best = i;
       bw = v;
     }
   }
-  for (i = 0, m = *(M **)(p + 0x61c); i < count; i++, m++) {
+  for (i = 0, m = *(M **)(p + 0x61c); i != count; i++, m++) {
     if (m->w == bw) {
       int v = m->h;
       if (abs(v - (int)height) <= abs(bh - (int)height)) {
@@ -464,7 +463,7 @@ i32 CD3DCore::FindNearestMode(unsigned int width, unsigned int height,
     }
   }
   if (depth) {
-    for (i = 0, m = *(M **)(p + 0x61c); i < count; i++, m++) {
+    for (i = 0, m = *(M **)(p + 0x61c); i != count; i++, m++) {
       if (m->w == bw && m->h == bh) {
         int v = m->d;
         if (abs(v - (int)depth) <= abs(bd - (int)depth)) {
@@ -490,64 +489,41 @@ i32 CD3DCore::FindNearestMode(unsigned int width, unsigned int height,
 
 // STUB: LEGOBATMAN 0x0052a9a0
 void CD3DCore::FUN_0052a9a0() {
+  struct M {
+    i32 w, h, d, r;
+  };
   char *p = (char *)this;
   i32 count = *(i32 *)(p + 0x618);
-  i32 idx = *(i32 *)(p + 0x668);
-  i32 i = 0;
-  i32 best;
-  i32 diff;
-  if (count > 0) {
-    char *modes = *(char **)(p + 0x61c);
-    char *start = modes + idx * 16;
-    i32 w = *(i32 *)start;
-    do {
-      char *cur = modes + idx * 16;
-      if (*(i32 *)cur != w) {
-        break;
-      }
-      if (*(i32 *)(cur + 4) != *(i32 *)(start + 4)) {
-        break;
-      }
-      idx--;
-      if (idx < 0) {
-        idx = count - 1;
-      }
-      i++;
-    } while (i < count);
+  i32 start = next_mode;
+  i32 idx = start;
+  for (i32 i = 0; i < count; i++) {
+    M *modes = *(M **)(p + 0x61c);
+    if (modes[idx].w != modes[start].w || modes[idx].h != modes[start].h) {
+      break;
+    }
+    idx--;
+    if (idx < 0) {
+      idx = count - 1;
+    }
   }
-  best = idx;
-  diff = 1000;
-  if (idx >= 0) {
-    char *modes = *(char **)(p + 0x61c);
-    char *bestp = modes + idx * 16;
-    i32 j = idx;
-    do {
-      char *cur = modes + j * 16;
-      if (*(i32 *)cur != *(i32 *)(modes + idx * 16)) {
-        break;
-      }
-      if (*(i32 *)(cur + 4) != *(i32 *)(modes + idx * 16 + 4)) {
-        break;
-      }
-      if (*(i32 *)(cur + 8) == *(i32 *)(modes + *(i32 *)(p + 0x668) * 16 + 8)) {
-        *(i32 *)(p + 0x668) = j;
-        return;
-      }
-      {
-        i32 d = *(i32 *)(cur + 8) - *(i32 *)(bestp + 8);
-        if (d < 0) {
-          d = -d;
-        }
-        if (d < diff) {
-          diff = d;
-          best = j;
-          bestp = cur;
-        }
-      }
-      j--;
-    } while (j >= 0);
+  i32 best = idx;
+  i32 diff = 1000;
+  for (i32 j = idx; j >= 0; j--) {
+    M *modes = *(M **)(p + 0x61c);
+    if (modes[j].w != modes[idx].w || modes[j].h != modes[idx].h) {
+      break;
+    }
+    if (modes[j].d == modes[next_mode].d) {
+      next_mode = j;
+      return;
+    }
+    i32 d = abs(modes[j].d - modes[best].d);
+    if (d < diff) {
+      diff = d;
+      best = j;
+    }
   }
-  *(i32 *)(p + 0x668) = best;
+  next_mode = best;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052ab90
@@ -1872,7 +1848,6 @@ void CD3DCore::FUN_0052d130(RtView *rt, i32 index) {
       w = rt->w;
       g_unk029f3f74 = w;
       h = rt->h;
-    tail:
       g_unk0968f60 = w / 2;
       g_unk029f3f78 = h;
       g_unk0968f64 = h / 2;
@@ -1880,25 +1855,28 @@ void CD3DCore::FUN_0052d130(RtView *rt, i32 index) {
     }
     return;
   }
-  if (index != 0) {
-    FUN_0052bb90(index, 0);
-    return;
-  }
-  if (*(i32 *)(p + 0x638) != 0) {
-    FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6e8));
-    PCDeviceSetRenderState(0xa8, 0);
-    s = *(IDirect3DSurface9 **)(p + 0x6e8);
+  if (index == 0) {
+    if (*(i32 *)(p + 0x638) != 0) {
+      FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6e8));
+      PCDeviceSetRenderState(0xa8, 0);
+      s = *(IDirect3DSurface9 **)(p + 0x6e8);
+    } else {
+      SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6ec));
+      FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6fc));
+      PCDeviceSetRenderState(0xa8, 0);
+      s = *(IDirect3DSurface9 **)(p + 0x6fc);
+    }
+    *(IDirect3DSurface9 **)(p + 0x720) = s;
+    w = *(i32 *)(p + 0x140);
+    g_unk029f3f74 = w;
+    h = *(i32 *)(p + 0x144);
+    g_unk0968f60 = w / 2;
+    g_unk029f3f78 = h;
+    g_unk0968f64 = h / 2;
+    FUN_0052b7b0();
   } else {
-    SetUnk6e5270Value(*(Unk6e5270View **)(p + 0x6ec));
-    FUN_0052bb90(0, *(IDirect3DSurface9 **)(p + 0x6fc));
-    PCDeviceSetRenderState(0xa8, 0);
-    s = *(IDirect3DSurface9 **)(p + 0x6fc);
+    FUN_0052bb90(index, 0);
   }
-  *(IDirect3DSurface9 **)(p + 0x720) = s;
-  w = *(i32 *)(p + 0x140);
-  g_unk029f3f74 = w;
-  h = *(i32 *)(p + 0x144);
-  goto tail;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052d240

@@ -1378,6 +1378,11 @@ void FUN_00423780(char *obj, i32 flag) {
 #undef UNK423780_TBL
 #undef UNK423780_SET
 
+struct Unk00424090Flags {
+  u32 low : 15;
+  u32 parity : 1;
+};
+
 // STUB: LEGOBATMAN 0x00424090
 void FUN_00424090(char *obj) {
   f32 v18 = 1.0f;
@@ -1471,17 +1476,17 @@ void FUN_00424090(char *obj) {
     }
     if (p != 0) {
       f32 dur = _AnimDuration(*(i16 *)(obj + 0x15b0), 0x5f, 0.0f, 0.0f, 0);
-      i32 n = FUN_0073c990(dur / 0.3);
+      i32 n = (i32)(dur / (f64)0.3);
       if (NuFmod(dur, 3.0f) > 0.15f)
         n++;
       i32 idx = qrand() / (0xffff / n + 1);
       char *a8 = *(char **)(*(char **)(obj + 0x50) + 8);
-      char *ac = *(char **)(*(char **)(obj + 0x50) + 0xc);
       i32 c1 = *(i8 *)(*(char **)(a8 + 0x17c) + 0xe);
+      char *ac = *(char **)(*(char **)(obj + 0x50) + 0xc);
       f32 lim = idx * 0.3 * c1 + 1.0;
-      if (NuAnimEndFrame(*(void **)(ac + 0x17c)) > lim)
+      if ((f64)lim < NuAnimEndFrame(*(void **)(ac + 0x17c)))
         *p = v18;
-      *(u32 *)(obj + 0x130c) ^= (*(u32 *)(obj + 0x130c) ^ (idx << 15)) & 0x8000;
+      ((Unk00424090Flags *)(obj + 0x130c))->parity = idx;
     }
   }
   FUN_005f4e00(obj);

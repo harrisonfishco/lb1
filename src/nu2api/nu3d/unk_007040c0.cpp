@@ -2,6 +2,7 @@
 // nupostfilter_generic.cpp). File boundary unproven.
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
@@ -269,31 +270,28 @@ bool PCFrustumClipSet::TestBox(const NUVEC *minimum, const NUVEC *maximum,
 // STUB: LEGOBATMAN 0x00705850
 i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *plane) {
   i32 count = 0;
-  NUVEC4 *out = output;
   NUVEC4 *dst;
   for (i32 edge = 0; edge < 12; ++edge) {
     const NUVEC4 *a = &input[cubeEdgeIndices[edge][0]];
     const NUVEC4 *b = &input[cubeEdgeIndices[edge][1]];
-    f32 da = (a->x * plane->x + a->y * plane->y + a->z * plane->z) + plane->w;
-    f32 dot_b = plane->x * b->x + plane->y * b->y + b->z * plane->z;
+    f32 dot_a = a->y * plane->y + a->x * plane->x + a->z * plane->z;
+    f32 da = dot_a + plane->w;
+    f32 dot_b = b->y * plane->y + plane->x * b->x + b->z * plane->z;
     f32 db = dot_b + plane->w;
     if (da > 0.0f) {
-      dst = out++;
+      dst = &output[count++];
       dst->x = a->x;
       dst->y = a->y;
       dst->z = a->z;
       dst->w = a->w;
-      ++count;
       if (db > 0.0f) {
-        ++count;
-        dst = out++;
+        dst = &output[count++];
         dst->x = b->x;
         dst->y = b->y;
         dst->z = b->z;
         dst->w = b->w;
       } else {
-        ++count;
-        dst = out++;
+        dst = &output[count++];
         f32 t = da / (da - db);
         NUVEC4 delta;
         delta.x = b->x - a->x;
@@ -304,23 +302,21 @@ i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *plane) {
         scaled.y = delta.y * t;
         scaled.z = delta.z * t;
         NUVEC4 point;
-        point.x = a->x + scaled.x;
-        point.y = a->y + scaled.y;
-        point.z = a->z + scaled.z;
+        point.x = scaled.x + a->x;
+        point.y = scaled.y + a->y;
+        point.z = scaled.z + a->z;
         dst->x = point.x;
         dst->y = point.y;
         dst->z = point.z;
         dst->w = point.w;
       }
     } else if (db > 0.0f) {
-      dst = out++;
+      dst = &output[count++];
       dst->x = b->x;
       dst->y = b->y;
       dst->z = b->z;
       dst->w = b->w;
-      ++count;
-      ++count;
-      dst = out++;
+      dst = &output[count++];
       f32 t = -da / (db - da);
       NUVEC4 delta;
       delta.x = b->x - a->x;
@@ -331,9 +327,9 @@ i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *plane) {
       scaled.y = delta.y * t;
       scaled.z = delta.z * t;
       __declspec(align(16)) NUVEC4 point;
-      point.x = a->x + scaled.x;
-      point.y = a->y + scaled.y;
-      point.z = a->z + scaled.z;
+      point.x = scaled.x + a->x;
+      point.y = scaled.y + a->y;
+      point.z = scaled.z + a->z;
       dst->x = point.x;
       dst->y = point.y;
       dst->z = point.z;
@@ -617,23 +613,23 @@ void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners,
   center->z = center->z * 0.125;
   *radius = 0.0f;
   f32 distance;
-  __declspec(align(16)) NUVEC4 delta;
+  NUVEC4 delta;
   for (i32 i = 0; i < 8; ++i) {
     delta.x = center->x - corners[i].x;
     delta.y = center->y - corners[i].y;
     delta.z = center->z - corners[i].z;
-    distance = (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
+    distance = (delta.y * delta.y + delta.x * delta.x) + delta.z * delta.z;
     if (distance > *radius) {
       *radius = distance;
     }
   }
   *radius = NuFsqrt(distance);
-  NUVEC scaled = {(f32)((f64)direction->x * 100.0),
-                  (f32)((f64)direction->y * 100.0),
-                  (f32)((f64)direction->z * 100.0)};
-  delta.x = center->x - scaled.x;
-  delta.y = center->y - scaled.y;
-  delta.z = center->z - scaled.z;
+  delta.x = (f32)((f64)direction->x * 100.0);
+  delta.y = (f32)((f64)direction->y * 100.0);
+  delta.z = (f32)((f64)direction->z * 100.0);
+  delta.x = center->x - delta.x;
+  delta.y = center->y - delta.y;
+  delta.z = center->z - delta.z;
   OccluderVertexSet(endpoint, delta.x, delta.y, delta.z, delta.w);
 }
 
@@ -678,9 +674,9 @@ void FUN_00706c90(char *p) {
   PCDeviceSetPixelShaderConstantsF(0x85, (f32 *)(p + 0x12c), 1);
   PCDeviceSetPixelShaderConstantsF(0x86, (f32 *)(p + 0x13c), 1);
   PCDeviceSetPixelShaderConstantsF(0x88, (f32 *)(p + 0x14c), 1);
-  f32 *e = (f32 *)(p + 0x19c);
-  u32 r = 0x89;
-  for (i32 i = 0; i < *(i32 *)(p + 0x124); i++, e += 28, r += 7) {
+  for (i32 i = 0; i < *(i32 *)(p + 0x124); i++) {
+    f32 *e = (f32 *)(p + 0x19c) + i * 28;
+    u32 r = 0x89 + i * 7;
     PCDeviceSetPixelShaderConstantsF(r, e - 16, 4);
     PCDeviceSetPixelShaderConstantsF(r + 4, e, 1);
     PCDeviceSetPixelShaderConstantsF(r + 5, e + 4, 1);
@@ -2204,24 +2200,18 @@ struct DynLight : Cam00705500 {
 extern DynLight g_dynamicLights[];
 extern void Unk_006fceb0(void);
 
-// STUB: LEGOBATMAN 0x0072afd0
+// FUNCTION: LEGOBATMAN 0x0072afd0
 Cam00705500 *NuDynamicLightAlloc(void) {
   if (!g_dynamicLightsInit) {
-    int *p = (int *)g_dynamicLightUsed;
-    p[0] = 0;
-    p[1] = 0;
-    p[2] = 0;
-    p[3] = 0;
-    p[4] = 0;
+    memset(g_dynamicLightUsed, 0, 20);
     g_dynamicLightsInit = 1;
   }
   int i = 0;
   do {
     if (!g_dynamicLightUsed[i]) {
       g_dynamicLightUsed[i] = 1;
-      Cam00705500 *c = &g_dynamicLights[i];
-      c->Init();
-      return c;
+      g_dynamicLights[i].Init();
+      return &g_dynamicLights[i];
     }
     i++;
   } while (i != 20);

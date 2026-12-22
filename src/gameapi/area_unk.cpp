@@ -344,14 +344,14 @@ extern Part8380 *Part;
 
 extern u32 PickupFlickerFrame;
 
-// STUB: LEGOBATMAN 0x005f7d00
+// FUNCTION: LEGOBATMAN 0x005f7d00
 i32 FUN_005f7d00(PART_s *part) {
   i32 result = 1;
   if (part->f100 > 0.0f && PickupFlickerFrame % 6 >= 3) {
     u8 b = part->b21a;
     if (b & 0x40) {
       if (((Part8380 *)part)->flags148 & 2) {
-        return 0;
+        result = 0;
       }
     } else {
       f32 limit = 2.0f;
@@ -360,8 +360,8 @@ i32 FUN_005f7d00(PART_s *part) {
       } else if (b & 2) {
         limit = 4.0f;
       }
-      if (!(part->f100 <= limit)) {
-        return 0;
+      if (part->f100 < limit) {
+        result = 0;
       }
     }
   }
@@ -773,9 +773,9 @@ extern APICHARACTERMODELLIST_s Area_PlayerModelList[];
 // GLOBAL: LEGOBATMAN 0x00acb82c
 extern AreaGCDataView *GCDataList;
 
-// STUB: LEGOBATMAN 0x005fb300
-void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max, i32 id,
-                    i32 type, AreaExtraModel *extra, u8 flag) {
+// FUNCTION: LEGOBATMAN 0x005fb300
+static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max,
+                           i32 id, i32 type, AreaExtraModel *extra, u8 flag) {
   i32 index;
   i32 sel;
   i16 *m;
@@ -816,6 +816,15 @@ void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max, i32 id,
       }
     }
   }
+}
+
+// Keeps AddToModelList alive and static until its caller (0x005fb430) is in
+// this file.
+void Unk_InlineUser_005fb300(APICHARACTERMODELLIST_s **lists, i32 **counts,
+                             i32 max, i32 id, i32 type, AreaExtraModel *extra,
+                             u8 flag) {
+  AddToModelList(lists[0], counts[0], max, id, type, extra, flag);
+  AddToModelList(lists[1], counts[1], max, id, type, extra, flag);
 }
 
 // FUNCTION: LEGOBATMAN 0x005fc2b0

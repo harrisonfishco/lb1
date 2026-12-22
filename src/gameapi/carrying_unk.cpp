@@ -38,10 +38,49 @@ struct Unk645490Obj {
   char pad2[0x9e4 - 0x9dc];
   u32 f9e4;
 };
-void FUN_00642b70(void *key);
+struct Unk00642b70Slot {
+  u8 active;
+  u8 b1;
+  char pad2[2];
+  f32 f4;
+  void *p[2];
+  i32 f10;
+  char pad14[0xc];
+};
+extern char g_unk00ad1080[];
+#define g_slots ((Unk00642b70Slot *)g_unk00ad1080)
+
+// Stand-in for 0x00642b70 (lives in unk_00642690.cpp): gives FUN_00645490 its
+// register convention.
+static i32 FUN_00642b70(void *key) {
+  i32 i;
+  i32 which;
+  for (i = 0; i < 1; i++) {
+    if (g_slots[i].active) {
+      if (g_slots[i].p[0] == key) {
+        which = 0;
+        goto found;
+      }
+      if (g_slots[i].p[1] == key) {
+        which = 1;
+        goto found;
+      }
+    }
+  }
+  return 0;
+found:
+  g_slots[i].p[which] = 0;
+  g_slots[i].b1 = 0;
+  if (g_slots[i].p[which == 0] == 0) {
+    g_slots[i].active = 0;
+    g_slots[i].f4 = 0.0f;
+    g_slots[i].f10 = 0;
+  }
+  return 1;
+}
 void FUN_00643ec0(void *obj, i32 mode);
 
-// STUB: LEGOBATMAN 0x00645490
+// FUNCTION: LEGOBATMAN 0x00645490
 void FUN_00645490(Unk645490Obj *o) {
   if (LEGOCONTEXT_SUPERCARRY != -1) {
     if (o->b9db == LEGOCONTEXT_SUPERCARRY) {
@@ -290,8 +329,8 @@ void FUN_00645660(Unk645660Obj *obj) {
 void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
                         variptr_u *buf_end) {
   if (minikit->gscn != 0) {
-    i32 direction_counts[6] = {0};
     char name[64];
+    i32 direction_counts[6] = {0};
 
     buf->addr = (buf->addr + 3) & ~3;
     minikit->pieces = (HUBMINIKITPIECE_s *)buf->addr;

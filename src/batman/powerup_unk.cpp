@@ -828,12 +828,8 @@ i32 FUN_0048dc20(void) {
   if (Cheat_IsOn(&g_unk00937260)) {
     i32 m = *(i8 *)(g_unk00936e68 + (g_unk009c59d4 * 4 + 1));
     if (m == 1) {
-      r = r / 2;
-      i32 q;
-      q = qrand();
-      return q < r;
-    }
-    if (m == -1) {
+      r /= 2;
+    } else if (m == -1) {
       r += r;
     }
   }

@@ -428,11 +428,10 @@ void Unk00697fb0List::FUN_00697fb0(Unk_00699f20 *out) {
   Unk00697fb0Entry **it = items;
   Unk00697fb0Entry **end = it + count;
   for (; it != end; it++) {
-    const char *v;
     Unk00697fb0Entry *e = *it;
     if (e->enabled) {
-      v = e->value;
-      if (!v) {
+      const char *v = e->value;
+      if (v == 0) {
         v = g_str00851479;
       }
       out->FUN_00699f20(g_str0086fb18);

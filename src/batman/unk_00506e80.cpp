@@ -145,7 +145,7 @@ struct Obj00507520 {
 };
 void *FUN_005e8620(i32 type, nuvec_s *pos, void *owner);
 
-// STUB: LEGOBATMAN 0x00507520
+// FUNCTION: LEGOBATMAN 0x00507520
 static void FUN_00507520(Obj00507520 *self, Obj00507460A *o) {
   if (self->z == 0 || self->z[0x257] != 0)
     return;
@@ -156,8 +156,8 @@ static void FUN_00507520(Obj00507520 *self, Obj00507460A *o) {
     self->x->flags &= 0xffef;
     self->y->f8 = 0.0f;
     self->x->flags |= 0x80;
-  } else if (x->flags & 0x80) {
-    x->flags |= 0x10;
+  } else if (self->x->flags & 0x80) {
+    self->x->flags |= 0x10;
     self->w = FUN_005e8620(self->x->b12d, 0, 0);
   }
   self->x->pe4 = self->z;

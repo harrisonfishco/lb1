@@ -224,18 +224,12 @@ extern i32 g_unk00960528;
 // STUB: LEGOBATMAN 0x0062eed0
 u32 FUN_0062eed0(SMObjView2_s *obj) {
   if (obj != 0 && obj->b9db == g_unk00960528) {
-    SMMove2_s *m = (SMMove2_s *)((char *)SpecialMoves + obj->move9de * 0x9c);
+    i32 i = obj->move9de;
+    SMMove2_s *m = (SMMove2_s *)SpecialMoves + i;
     i32 a = m->anim;
-    if (a != -1) {
-      SMList2_s *l = obj->list50;
-      if (l->c[a] != 0) {
-        if (obj->b39 != 0) {
-          u16 w = obj->w40;
-          if ((i16)w != a && w != m->w0)
-            return 0;
-        }
-        return l->anims[a]->flags4 & 2;
-      }
+    if (a != -1 && obj->list50->c[a] != 0 &&
+        (obj->b39 == 0 || (i16)obj->w40 == a || obj->w40 == m->w0)) {
+      return obj->list50->anims[a]->flags4 & 2;
     }
   }
   return 0;
@@ -315,6 +309,11 @@ f32 *__fastcall FUN_0062ef90(SMObj0062ef90 *obj) {
   return 0;
 }
 
+static inline void SetAnim_0062f070(SMObj0062f070 *obj, i16 anim) {
+  obj->w42 = anim;
+  obj->w9d0 = anim;
+}
+
 // STUB: LEGOBATMAN 0x0062f070
 void SpecialMove_PickAnim_0062f070(SMObj0062f070 *obj) {
   if (obj != 0 && g_unk00960528 != -1) {
@@ -332,16 +331,13 @@ void SpecialMove_PickAnim_0062f070(SMObj0062f070 *obj) {
             (SMMove0062f070 *)((char *)SpecialMoves + obj->b9de * 0x9c);
         if (obj->p9a8->f9e4 & 0x400) {
           u16 v = m->w6;
-          if (v != 0xffff) {
+          if ((i16)v != -1) {
             obj->w42 = v;
             obj->w9d0 = v;
             return;
           }
         }
-        u16 a = m->w2;
-        obj->w42 = a;
-        u16 b = a;
-        obj->w9d0 = b;
+        SetAnim_0062f070(obj, m->w2);
       }
     }
   }
@@ -506,7 +502,9 @@ extern i32 g_unk00960594;
 extern i32 g_unk00acd804;
 int qrand(void);
 
-// STUB: LEGOBATMAN 0x0062f510
+static inline i32 RandMod_0062f510(i32 n) { return qrand() % n; }
+
+// FUNCTION: LEGOBATMAN 0x0062f510
 i32 FUN_0062f510(char *player, char *target, u32 flags, i32 type) {
   i32 i = 0;
   u64 mask = 0;
@@ -526,8 +524,7 @@ i32 FUN_0062f510(char *player, char *target, u32 flags, i32 type) {
     return -1;
   {
     {
-      i32 r = qrand();
-      r = r % 100;
+      i32 r = RandMod_0062f510(100);
       if (g_unk00acd804 > 0) {
         char *p = (char *)SpecialMoves + 0x98;
         do {
@@ -709,15 +706,17 @@ void FUN_0062f750(char *a, char *b, i32 idx, i32 flag) {
   FUN_0062f420(*(i8 *)(b + 0x9de), a, (f32 *)(b + 0x97c));
 }
 
-// STUB: LEGOBATMAN 0x0062fb60
-static void FUN_0062fb60(char *obj) {
+static __forceinline u32 SpecialMoveFlag(char *obj, u32 bit) {
   i32 m = *(char *)(obj + 0x9de);
-  if (m != -1) {
-    u32 f = *(u8 *)((char *)SpecialMoves + m * 0x9c + 0x74);
-    f &= 0x10;
-    if (f != 0) {
-      g_unk00ac745c = 1;
-    }
+  if (m != -1)
+    return *(u8 *)((char *)SpecialMoves + m * 0x9c + 0x74) & bit;
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0062fb60
+static void FUN_0062fb60(char *obj) {
+  if (SpecialMoveFlag(obj, 0x10)) {
+    g_unk00ac745c = 1;
   }
   char *p = *(char **)(obj + 0x9a8);
   u8 t = *(u8 *)((char *)SpecialMoves + *(char *)(obj + 0x9de) * 0x9c + 0x98);
@@ -739,18 +738,17 @@ static void FUN_0062fb60(char *obj) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0062fc50
+static inline i32 InContext0062fc50(char *obj, i32 context) {
+  return context != -1 && *(char *)(obj + 0x9db) == context;
+}
+
+// FUNCTION: LEGOBATMAN 0x0062fc50
 i32 FUN_0062fc50(char *obj) {
   if (g_unk00960528 != -1 && *(char *)(obj + 0x9db) == g_unk00960528 &&
       *(char *)(obj + 0x9de) != -1 && *(char **)(obj + 0x9a8) != 0 &&
-      g_unk0096052c != -1 &&
-      *(char *)(*(char **)(obj + 0x9a8) + 0x9db) == g_unk0096052c) {
-    i32 m = *(char *)(obj + 0x9de);
-    if (m != -1) {
-      u32 f = *(u8 *)((char *)SpecialMoves + m * 0x9c + 0x74) & 4;
-      if (f != 0) {
-        FUN_0062fb60(obj);
-      }
+      InContext0062fc50(*(char **)(obj + 0x9a8), g_unk0096052c)) {
+    if (SpecialMoveFlag(obj, 4)) {
+      FUN_0062fb60(*(char **)(obj + 0x9a8));
     }
     char *other = *(char **)(obj + 0x9a8);
     if (other != 0) {

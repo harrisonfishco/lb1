@@ -558,8 +558,7 @@ void WhipperView::PlayObstacle() {
     return;
   }
   data->flags |= 4;
-  f32 t = data->f74;
-  data->f78 = t;
+  data->f78 = data->f74;
 }
 
 extern i32 (*g_unk00aca6bc)(i32, i32);
@@ -618,32 +617,36 @@ void Unk_InlineUser_006073a0(char *obj, i32 mode) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00606430
+// FUNCTION: LEGOBATMAN 0x00606430
 static i32 FUN_00606430(PickView00606430 *v, i32 dflt) {
   i32 cand[3];
   i32 n = 0;
-  if (g_unk00962eb0 && g_unk00962ebc && *g_unk00962eb0 != -1 &&
-      v->p50->tbl[*g_unk00962eb0] != 0 && *g_unk00962ebc != -1 &&
-      v->p50->tbl[*g_unk00962ebc] != 0) {
-    cand[0] = *g_unk00962eb0;
-    n = 1;
+  i32 a, b;
+  if (g_unk00962eb0 && g_unk00962ebc && (a = *g_unk00962eb0) != -1 &&
+      v->p50->tbl[a] != 0 && (b = *g_unk00962ebc) != -1 &&
+      v->p50->tbl[b] != 0) {
+    cand[n++] = a;
   }
-  if (g_unk00962eb4 && g_unk00962ec0 && *g_unk00962eb4 != -1 &&
-      v->p50->tbl[*g_unk00962eb4] != 0 && *g_unk00962ec0 != -1 &&
-      v->p50->tbl[*g_unk00962ec0] != 0) {
-    cand[n] = *g_unk00962eb4;
-    n++;
+  if (g_unk00962eb4 && g_unk00962ec0 && (a = *g_unk00962eb4) != -1 &&
+      v->p50->tbl[a] != 0 && (b = *g_unk00962ec0) != -1 &&
+      v->p50->tbl[b] != 0) {
+    cand[n++] = a;
   }
-  if (g_unk00962eb8 && g_unk00962ec4 && *g_unk00962eb8 != -1 &&
-      v->p50->tbl[*g_unk00962eb8] != 0 && *g_unk00962ec4 != -1 &&
-      v->p50->tbl[*g_unk00962ec4] != 0) {
-    cand[n] = *g_unk00962eb8;
-    n++;
+  if (g_unk00962eb8 && g_unk00962ec4 && (a = *g_unk00962eb8) != -1 &&
+      v->p50->tbl[a] != 0 && (b = *g_unk00962ec4) != -1 &&
+      v->p50->tbl[b] != 0) {
+    cand[n++] = a;
   }
   if (n > 0) {
-    return cand[qrand() % (0xffff / n + 1)];
+    return cand[qrand() / (0xffff / n + 1)];
   }
   return dflt;
+}
+
+// Keeps FUN_00606430 alive and static until its caller (0x006086d0) is in this
+// file.
+i32 Unk_InlineUser_00606430(PickView00606430 *v, i32 a, i32 b) {
+  return FUN_00606430(v, a) + FUN_00606430(v, b);
 }
 
 struct PickView00606520 {
@@ -1102,10 +1105,7 @@ struct WhipPlayerObj {
 extern i32 g_unk00960de4;
 // GLOBAL: LEGOBATMAN 0x00960de8
 extern i32 g_unk00960de8;
-// GLOBAL: LEGOBATMAN 0x008515d4
-extern f32 g_unk008515d4;
-
-// STUB: LEGOBATMAN 0x00606f10
+// FUNCTION: LEGOBATMAN 0x00606f10
 i32 FUN_00606f10(WhipTargetObj *obj) {
   if (obj->b16 != 0) {
     return 0;
@@ -1120,8 +1120,11 @@ i32 FUN_00606f10(WhipTargetObj *obj) {
       (*(u8 *)((char *)world->area + 0x7c) & 0x40) != 0) {
     return 0;
   }
-  if (!((g_unk00960de4 != -1 && (which = g_unk00960de4, obj->id == which)) ||
-        (g_unk00960de8 != -1 && (which = g_unk00960de8, obj->id == which)))) {
+  if (g_unk00960de4 != -1 && obj->id == g_unk00960de4) {
+    which = g_unk00960de4;
+  } else if (g_unk00960de8 != -1 && obj->id == g_unk00960de8) {
+    which = g_unk00960de8;
+  } else {
     return 0;
   }
   {
@@ -1148,7 +1151,7 @@ i32 FUN_00606f10(WhipTargetObj *obj) {
         if ((which == g_unk00960de4 && w->b6e == 0) ||
             (which == g_unk00960de8 && w->b6e == 1)) {
           for (i32 j = 0; j < n; j++) {
-            if (NuVecDistSqr(&list[j]->pos, &w->v1c, 0) < g_unk008515d4) {
+            if (NuVecDistSqr(&list[j]->pos, &w->v1c, 0) < 0.0625f) {
               return 1;
             }
           }

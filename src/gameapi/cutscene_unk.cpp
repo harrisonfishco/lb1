@@ -901,7 +901,8 @@ extern CutCharData *CDataList;
 extern CutPlayerObj *Player[8];
 
 // STUB: LEGOBATMAN 0x0061a460
-void *FUN_0061a460(char *name, i32 flag, i32 *out) {
+void *FUN_0061a460(char *name_in, i32 flag, i32 *out) {
+  char *name = name_in;
   CutWorld2 *world = (CutWorld2 *)CS_worldinfo;
   i32 i;
   if (out != NULL) {
@@ -1549,11 +1550,16 @@ static char *FUN_0061b7a0(char *obj) {
 }
 
 extern i32 g_unk00acb7ac;
-extern u8 g_unk00acb724;
-extern f32 g_unk00acb780;
-extern f32 g_unk00acb7a0;
-extern f32 g_unk00acb734;
-extern f32 g_unk00acb730;
+// GLOBAL: LEGOBATMAN 0x00acb724
+static u8 g_unk00acb724;
+// GLOBAL: LEGOBATMAN 0x00acb780
+static f32 g_unk00acb780;
+// GLOBAL: LEGOBATMAN 0x00acb7a0
+static f32 g_unk00acb7a0;
+// GLOBAL: LEGOBATMAN 0x00acb734
+static f32 g_unk00acb734;
+// GLOBAL: LEGOBATMAN 0x00acb730
+static f32 g_unk00acb730;
 void SetLevelLights(void *set, f32 scale);
 void NuGCutSceneSysRender(i32 paused);
 void FUN_006f04f0(void *scene);
@@ -1622,12 +1628,12 @@ void NuGCutSceneSysPostBackgroundLoad_006c91b0();
 
 // STUB: LEGOBATMAN 0x0061b990
 void CutScenes_BGLoadManager() {
-  int v;
-  if (g_cutSceneLoadingInstance_ad7578 != 0 &&
-      (v = g_streamCutIssued_acb7fc) == 0) {
-    g_streamCutIssued_acb7fc = 1;
-    bgPostRequest((void *)bgLoadStreamCutScene_0061b970,
-                  (void *)bgAckStreamCutScene_0061b960, (void *)v, v);
+  if (g_cutSceneLoadingInstance_ad7578 != 0) {
+    if (g_streamCutIssued_acb7fc == 0) {
+      g_streamCutIssued_acb7fc = 1;
+      bgPostRequest((void *)bgLoadStreamCutScene_0061b970,
+                    (void *)bgAckStreamCutScene_0061b960, 0, 0);
+    }
   }
   NuGCutSceneSysPostBackgroundLoad_006c91b0();
 }
@@ -1644,7 +1650,6 @@ struct Unk0061b9d0Surf {
 };
 extern Unk0061b9d0Surf TerSurface[32];
 extern i32 (*g_unk00acb800)();
-extern f32 g_unk00acb730;
 extern f32 g_unk009ca98c;
 f32 NuVecDistSqr(void *a, void *b, void *d);
 f32 GameShadow(void *object, void *position, f32 probe_height, i32 mask);

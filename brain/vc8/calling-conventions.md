@@ -98,3 +98,8 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   No sink global or volatile store is needed.
 - [confirmed] **Before blaming the convention, count the arguments**: a missing stack
   argument or a wrong count on a member prototype looks the same (0x4cc4b0, 0x52e230).
+- [confirmed] **A "free `__stdcall`" whose callers set ecx, or that passes ecx through
+  untouched, is a class member** (0x5c4550, 0x5c4b20, 0x694b80).
+- [confirmed] **`return out;` puts the out pointer in eax**, which moves the other
+  register argument of a static to ecx (0x695cf0, 0x695d50; the same swap in the
+  non-static 0x4b8380).

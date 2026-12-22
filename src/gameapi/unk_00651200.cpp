@@ -67,8 +67,8 @@ struct Unk651330Parser {
 };
 i32 NuFParGetWord(Unk651330Parser *parser);
 
-// STUB: LEGOBATMAN 0x00651330
-static void FUN_00651330(Unk651330Parser *parser, i32 value, u8 *out) {
+// FUNCTION: LEGOBATMAN 0x00651330
+static void FUN_00651330(Unk651330Parser *parser, u8 *out, i32 value) {
   if (NuFParGetWord(parser) != 0) {
     f32 scale = NuAToF(parser->word);
     if (scale > 1.0f) {
@@ -83,6 +83,13 @@ static void FUN_00651330(Unk651330Parser *parser, i32 value, u8 *out) {
     }
     *out = (u8)(i32)((f32)value * scale);
   }
+}
+
+// Keeps FUN_00651330 alive and static until its caller is in this file.
+void Unk_InlineUser_00651330(Unk651330Parser *parser, i32 *values, u8 *out) {
+  FUN_00651330(parser, out, values[0]);
+  FUN_00651330(parser, out + 1, values[1]);
+  FUN_00651330(parser, out + 2, values[2]);
 }
 
 // FUNCTION: LEGOBATMAN 0x00651420

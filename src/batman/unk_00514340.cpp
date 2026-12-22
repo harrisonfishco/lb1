@@ -108,7 +108,7 @@ Vec3At514820 Vec3At514820::Add(const Vec3At514820 &o) {
 }
 
 extern f32 SeekValF(f32 current, f32 target, f32 rate);
-extern f32 g_c85caec;
+extern const f32 g_c85caec;
 
 struct SeekSixAt514880 {
   f32 cur[6];
@@ -119,8 +119,8 @@ struct SeekSixAt514880 {
 
 // STUB: LEGOBATMAN 0x00514880
 void SeekSixAt514880::Update(f32 dt) {
-  f32 diff = 0.0f;
-  f32 bestVal;
+  f32 bestVal = 0.0f;
+  f32 diff;
   i32 i;
   dt = dt * 100.0;
   best = 0;
@@ -128,7 +128,8 @@ void SeekSixAt514880::Update(f32 dt) {
     diff = SeekValF(cur[i], tgt[i], dt);
     cur[i] = diff;
     diff = diff - tgt[i];
-    if (g_c85caec > NuFabs(diff)) {
+    f32 mag = NuFabs(diff);
+    if (g_c85caec > mag) {
       tgt[i] = NuRandFloat();
     }
     if (cur[i] > bestVal) {

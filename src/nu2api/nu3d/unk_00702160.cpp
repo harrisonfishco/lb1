@@ -130,22 +130,25 @@ i32 Unk7022b0Table::FUN_007022b0(const char *name, i32 value) {
   return -1;
 }
 
+static __forceinline i32 Unk007023a0Gather(i32 m, i32 s) {
+  i32 r = !(m & (1 << (s + 11)));
+  r = !(m & (1 << (s + 2))) + r * 2;
+  r = !(m & (1 << (s + 12))) + r * 2;
+  r = !(m & (1 << (s + 3))) + r * 2;
+  r = !(m & (1 << (s + 8))) + r * 2;
+  r = !(m & (1 << (s - 1))) + r * 2;
+  r = !(m & (1 << (s + 9))) + r * 2;
+  r = !(m & (1 << s)) + r * 2;
+  return r;
+}
+
 // STUB: LEGOBATMAN 0x007023a0
-u8 FUN_007023a0(i32 *idx, u32 *mask) {
+i32 FUN_007023a0(i32 *idx, u32 *mask) {
   i32 i = *idx;
   i32 m = g_unk009a22f0[i] & *mask;
   if (m == 0)
-    return 0xff;
-  i32 s = g_unk009a2310[i];
-  i32 r = (m & (1 << (s + 11))) ? 0 : 1;
-  r = ((m & (1 << (s + 2))) ? 0 : 1) + r * 2;
-  r = ((m & (1 << (s + 12))) ? 0 : 1) + r * 2;
-  r = ((m & (1 << (s + 3))) ? 0 : 1) + r * 2;
-  r = ((m & (1 << (s + 8))) ? 0 : 1) + r * 2;
-  r = ((m & (1 << (s - 1))) ? 0 : 1) + r * 2;
-  r = ((m & (1 << (s + 9))) ? 0 : 1) + r * 2;
-  r = ((m & (1 << s)) ? 0 : 1) + r * 2;
-  return r;
+    return m | 0xff;
+  return Unk007023a0Gather(m, g_unk009a2310[i]);
 }
 
 // Blends two 3x4-byte colour sets by *t (each set: three RGB triples at byte
@@ -202,7 +205,7 @@ void FUN_00702480(u8 *c1, u8 *c2, f32 *t, u8 *f1, u8 *f2, f32 *o0, f32 *o1,
   }
 }
 
-// STUB: LEGOBATMAN 0x007027a0
+// FUNCTION: LEGOBATMAN 0x007027a0
 u8 FUN_007027a0(u32 *face, u8 *mask) {
   u32 f = *face;
   u8 m = g_unk009a2330[f] & *mask;
@@ -213,18 +216,18 @@ u8 FUN_007027a0(u32 *face, u8 *mask) {
   switch (f) {
   case 0:
     r = (~(m >> 2) & 8) + (~(m >> 5) & 2) + (~(m >> 1) & 4) + 1;
-    return r;
+    break;
   case 1:
     r = (~(m << 2) & 4) + (~(m >> 1) & 1) + (~m & 8) + 2;
-    return r;
+    break;
   case 2:
     r = (~(m >> 3) & 8) + (~(m >> 6) & 2) + (~(m >> 4) & 1) + 4;
-    return r;
+    break;
   case 3:
     r = (~(m >> 3) & 2) + (~(m >> 2) & 1) + (~(m * 2) & 4) + 8;
-    return r;
+    break;
   }
-  return *(u8 *)&face;
+  return r;
 }
 
 struct nuvec_s;
@@ -468,20 +471,21 @@ extern const double g_unk00897da0;
 // STUB: LEGOBATMAN 0x00703430
 void FUN_00703430(Unk703350View *a, f32 *v, f32 *out) {
   NuVecMtxTransform((nuvec_s *)out, (nuvec_s *)v, (numtx_s *)a->mtx);
-  if (g_unk008510a4 > out[0]) {
-    out[0] = g_unk008510a4;
+  double lo = g_unk008510a4;
+  if (lo > out[0]) {
+    out[0] = lo;
   } else {
     double w = (f32)a->f88 * a->f80;
-    if (!(w - g_unk00851018 > out[0]))
-      out[0] = w - g_unk00897da0;
+    if (out[0] >= w - 0.5)
+      out[0] = w - (f64)0.51f;
   }
   out[0] = out[0] - 0.5;
-  if (g_unk008510a4 > out[2]) {
-    out[2] = g_unk008510a4;
+  if (lo > out[2]) {
+    out[2] = lo;
   } else {
     double w = (f32)a->f8c * a->f84;
-    if (!(w - g_unk00851018 > out[2]))
-      out[2] = w - g_unk00897da0;
+    if (out[2] >= w - 0.5)
+      out[2] = w - (f64)0.51f;
   }
   out[2] = out[2] - 0.5;
 }
@@ -713,13 +717,13 @@ void FUN_00702e00(char *a, f32 *v, f32 *out);
 
 // STUB: LEGOBATMAN 0x00703d20
 i32 FUN_00703d20(void *obj, V3_703f *pv, V3_703f *pout, V3_703f *paxes) {
-  Unk703d20Set *s = (Unk703d20Set *)obj;
   f32 *v = (f32 *)pv;
+  u32 i;
+  Unk703d20Set *s = (Unk703d20Set *)obj;
+  f32 best = 1000.0f;
+  i32 count = 0;
   f32 *out = (f32 *)pout;
   f32 *axes = (f32 *)paxes;
-  f32 best = g_unk0085ca5c;
-  i32 count = 0;
-  u32 i;
   out[0] = 0.0f;
   out[1] = 0.0f;
   out[2] = 0.0f;
@@ -729,17 +733,15 @@ i32 FUN_00703d20(void *obj, V3_703f *pv, V3_703f *pout, V3_703f *paxes) {
   out[6] = 0.0f;
   out[7] = 0.0f;
   out[8] = 0.0f;
-  axes[0] = g_unk00897db4;
-  f32 t3 = g_unk00897db0;
-  axes[1] = t3;
+  axes[0] = 0.8164966f;
+  axes[1] = 0.57735026f;
   axes[2] = 0.0f;
-  f32 t2 = g_unk00897dac;
-  axes[3] = t2;
-  axes[4] = t3;
-  axes[5] = g_unk00897da8;
-  axes[6] = t2;
-  axes[7] = t3;
-  axes[8] = g_unk00867c98;
+  axes[3] = -0.40824828f;
+  axes[4] = 0.57735026f;
+  axes[5] = -0.70710677f;
+  axes[6] = -0.40824828f;
+  axes[7] = 0.57735026f;
+  axes[8] = 0.70710677f;
   if (s->a0) {
     for (i = 0; i < s->n0; i++) {
       if (FUN_00702b80((Unk702b80View *)(s->a0 + i * 0x9c), v)) {
@@ -764,19 +766,20 @@ i32 FUN_00703d20(void *obj, V3_703f *pv, V3_703f *pout, V3_703f *paxes) {
       }
     }
   }
-  if (count == 0)
-    return 0;
-  f32 k = g_unk00adf70c + g_unk00adf70c;
-  out[0] = k * out[0];
-  out[1] = k * out[1];
-  out[2] = k * out[2];
-  out[3] = k * out[3];
-  out[4] = k * out[4];
-  out[5] = k * out[5];
-  out[6] = out[6] * k;
-  out[7] = out[7] * k;
-  out[8] = k * out[8];
-  return 1;
+  if (count != 0) {
+    f32 k = g_unk00adf70c + g_unk00adf70c;
+    out[0] = k * out[0];
+    out[1] = k * out[1];
+    out[2] = k * out[2];
+    out[3] = k * out[3];
+    out[4] = k * out[4];
+    out[5] = k * out[5];
+    out[6] = k * out[6];
+    out[7] = k * out[7];
+    out[8] = k * out[8];
+    return 1;
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00703f10

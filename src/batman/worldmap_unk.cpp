@@ -308,15 +308,15 @@ struct Color_00518630 {
   u32 Pack(u32 a);
 };
 
-// STUB: LEGOBATMAN 0x00518630
+// FUNCTION: LEGOBATMAN 0x00518630
 u32 Color_00518630::Pack(u32 a) {
-  struct {
+  struct C3 {
     f32 r, g, b;
-  } c = {r, g, b};
-  return (((((u32)(i32)(c.b * 255.0) & 0xff) | ((a & 0xff) << 8)) << 8 |
-           ((u32)(i32)(c.g * 255.0) & 0xff))
-          << 8) |
-         ((u32)(i32)(c.r * 255.0) & 0xff);
+  } c = *(C3 *)&r;
+  u8 ab = (u8)(i64)(c.b * 255.0);
+  u16 t = (u16)(ab | ((u8)a << 8));
+  return ((((u32)t << 8 | ((u32)(i64)(c.g * 255.0) & 0xff)) << 8) |
+          ((u32)(i64)(c.r * 255.0) & 0xff));
 }
 
 struct Color_005186c0 {
@@ -562,33 +562,32 @@ void WMGrid::FUN_0051a1e0(const f32 *pos, i32 count, f32 alpha) {
 
 // STUB: LEGOBATMAN 0x0051ab80
 void WMSquare::FUN_0051ab80(const VuVec &pos, i32 a, i32 b, f32 alpha) {
-  volatile u8 d;
   volatile u8 al = (u8)(alpha * g_unk00851438);
   i32 sel = (a != 0 || b != 0);
   VuVec p = pos;
   WMSquareMtl *mtl = sel ? mtl9d8 : mtl9d4;
-  if (mtl == 0)
-    return;
-  u8 bb = 0xff;
-  d = bb;
-  u8 g;
-  i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
-  u8 c;
-  if (!dyn) {
-    bb = (u8)(mtl->r * g_unk00850fd8);
-    g = (u8)(mtl->g * g_unk00850fd8);
-    c = (u8)(mtl->b * g_unk00850fd8);
-  } else {
-    c = d;
-    g = c;
+  if (mtl != 0) {
+    u8 bb = 0xff;
+    volatile u8 d = bb;
+    u8 g;
+    i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
+    u8 c;
+    if (!dyn) {
+      bb = (u8)(mtl->r * g_unk00850fd8);
+      g = (u8)(mtl->g * g_unk00850fd8);
+      c = (u8)(mtl->b * g_unk00850fd8);
+    } else {
+      c = d;
+      g = c;
+    }
+    u32 color = (((al << 8) | c) << 8 | g) << 8 | bb;
+    RenderSquare(p, g_unk00945f28, &color, mtl, depth);
   }
-  u32 color = (((al << 8) | c) << 8 | g) << 8 | bb;
-  RenderSquare(p, g_unk00945f28, &color, mtl, depth);
 }
 
 // STUB: LEGOBATMAN 0x0051ad50
 void WMSquare::FUN_0051ad50(const VuVec &pos, i32 alt, f32 alpha) {
-  u8 a = (u8)(alpha * g_unk00851438);
+  volatile u8 a = (u8)(alpha * g_unk00851438);
   VuVec p = pos;
   WMSquareMtl *mtl = alt ? mtl9e0 : mtl9dc;
   u8 b = 0xff;
@@ -796,10 +795,9 @@ void UpdatePlayerCharacterIcons() {
   }
 }
 
-// STUB: LEGOBATMAN 0x00518b20
-// orig computes the element address (lea) then loads [eax]; ours folds it
+// FUNCTION: LEGOBATMAN 0x00518b20
 i32 WorldMap::IsBeaconVisible(int index) const {
-  WMLOCATION_s *loc = beacons[index].location;
+  WMLOCATION_s *const &loc = beacons[index].location;
   if (loc->area == 0)
     return 0;
   if (index == current_location)

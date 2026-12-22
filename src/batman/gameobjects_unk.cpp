@@ -368,44 +368,6 @@ i16 id_ATAT, id_SPEEDERBIKE;
 
 i16 id_HEAVYREPEATINGCANNON, id_BIGGUN, id_TROOPERCANNON, id_STAP2, id_CLONEWALKER;
 
-// from saga legoapi/items/objects/gameobjects.cpp
-// STUB: LEGOBATMAN 0x004a3630
-// skipped: esi/edi register arguments (static helper of a same-TU caller);
-// match with its caller.
-static void TakeOver_SetAction(GameObject_s *rider, GameObject_s *vehicle) {
-    i32 action;
-    if (vehicle->id == id_BUGGY)
-        action = 0x70;
-    else if (vehicle->id == id_GYROCOPTER)
-        action = 0x83;
-    else if (static_cast<GAMECHARACTERDATA *>(vehicle->apiobj.character_data->field11_0x24)->field275_0x116 == 12) {
-        action = CurrentAnim(&vehicle->apiobj.anim_packet) == 3 || CurrentAnim(&vehicle->apiobj.anim_packet) == 0x17
-                     ? 0xc4
-                     : 0xc3;
-    } else if (vehicle->id == id_BANTHA || vehicle->id == id_BOMARRMONK)
-        action = 0x70;
-    else if (vehicle->id == id_DEWBACK)
-        action = 0x83;
-    else if (vehicle->id == id_LANDSPEEDER || vehicle->id == id_FLASHSPEEDER)
-        action = 0x84;
-    else if (vehicle->id == id_TAUNTAUN)
-        action = 0x86;
-    else if (vehicle->id == id_SPEEDERBIKE)
-        action = 0xc0;
-    else if (vehicle->id == id_HEAVYREPEATINGCANNON || vehicle->id == id_BIGGUN)
-        action = 0xc1;
-    else if (vehicle->id == id_TROOPERCANNON) {
-        action = rider->apiobj.character_model->model_data_b[0xc2] != NULL ? 0xc2 : 0xc1;
-    } else if (vehicle->id == id_STAP2)
-        action = 0xc1;
-    else if (vehicle->id == id_CLONEWALKER)
-        action = 0xc0;
-    else {
-        rider->context_animation = 0x6c;
-        return;
-    }
-    rider->context_animation = rider->apiobj.character_model->model_data_b[action] != NULL ? action : 0x6c;
-}
 #endif
 
 // Keeps the header-static copies above alive until their real callers are
@@ -464,6 +426,32 @@ struct Obj_004a3fc0 {
 extern struct GameObject_s *g_unk00ab3960[8];
 extern "C" i32 FUN_00401c12(char *a, char *b, i32 c, i32 d, i32 e);
 void SetPlayerControl(struct GameObject_s *object, i32 on);
+
+unsigned __int64 PlayerItems_GetAllCarriedItemFlags(struct GameObject_s *obj);
+
+// FUNCTION: LEGOBATMAN 0x004a3630
+static void TakeOver_SetAction(char *rider, char *vehicle) {
+  char *data = *(char **)(*(char **)(vehicle + 0x54) + 0x24);
+  i32 action = *(i16 *)(data + 0x1d6);
+  if (action == -1) {
+    if (!(*(u32 *)(data + 0x148) & 0x2000000)) {
+      goto none;
+    }
+    if (PlayerItems_GetAllCarriedItemFlags((struct GameObject_s *)rider) &
+        0x40) {
+      action =
+          *(f32 *)(*(char **)(vehicle + 0x112c) + 0x28) > 0.0f ? 0x112 : 0x116;
+    } else {
+      action = 0x115;
+    }
+  }
+  if ((*(void ***)(*(char **)(rider + 0x50) + 0xc))[action] != 0) {
+    *(i16 *)(rider + 0x9d0) = (i16)action;
+    return;
+  }
+none:
+  *(i16 *)(rider + 0x9d0) = 0x6c;
+}
 
 #define UNK4A3E80_OK(o, a)                                                     \
   ((o) && (*(u32 *)((o) + 0x1fc) & 1) && (*(u32 *)((o) + 0x1fc) & 0x1000) &&   \
@@ -586,8 +574,6 @@ extern "C" void FUN_00637c00(char *obj);
 i32 FUN_0040132f(char *a, char *b, i32 c, i32 d);
 extern f32 g_unk0096548c;
 
-void TakeOver_SetAction(struct GameObject_s *rider,
-                        struct GameObject_s *vehicle);
 extern f32 g_unk00965494;
 extern f32 g_unk008510a4;
 extern f32 g_unk008514cc;
@@ -601,7 +587,7 @@ void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
 void NewBuzzFrames(void *pad, i32 frames, i32);
 void GameCam_Judder(void *camera, f32 amount, i32 axis, void *source);
 
-// STUB: LEGOBATMAN 0x004a4750
+// FUNCTION: LEGOBATMAN 0x004a4750
 i32 TakeOverStart_004a4750(char *obj, char *other, i32 blend) {
   FUN_0040222f(obj, 0);
   ReleaseBuildIt((GameObject_s *)obj, 0);
@@ -617,7 +603,7 @@ i32 TakeOverStart_004a4750(char *obj, char *other, i32 blend) {
   GameObject_s *vehicle = *(GameObject_s **)(obj + 0x1158);
   *(char **)(obj + 0x115c) = other;
   *(char *)(obj + 0x9db) = 0x3b;
-  TakeOver_SetAction((GameObject_s *)obj, vehicle);
+  TakeOver_SetAction(obj, (char *)vehicle);
   *(f32 *)(obj + 0x125c) = g_unk00965494;
   *(Vec3_004a3fc0 *)(obj + 0x94c) = *(Vec3_004a3fc0 *)(obj + 0x5c);
   if (blend != 0) {
@@ -658,7 +644,7 @@ struct ANIMPACKET_s;
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void PlayJumpSfx(struct GameObject_s *object_, i32 type);
 
-// STUB: LEGOBATMAN 0x004a4970
+// FUNCTION: LEGOBATMAN 0x004a4970
 void FUN_004a4970(char *a, char *b) {
   i32 i;
   char *o = g_unk00ab364c;
@@ -672,18 +658,18 @@ void FUN_004a4970(char *a, char *b) {
   if (a && (a[0x1fc] & 1) && b && (b[0x1fc] & 1) && *(i32 *)(a + 0x1158) == 0 &&
       *(i32 *)(b + 0x1158) == 0) {
     a[0x9db] = 0x3c;
-    *(f32 *)(a + 0x998) =
-        *(i32 *)(*(char **)(*(char **)(a + 0x50) + 0xc) +
-                 *(i16 *)(a + 0x1640) * 4) != 0
-            ? (ResetAnimPacket((ANIMPACKET_s *)(a + 8), -1),
-               *(i16 *)(a + 0x9d0) = *(u16 *)(a + 0x1640),
-               AnimDuration(*(i16 *)(a + 0x15b0), *(i16 *)(a + 0x1640), 0.0f,
-                            0.0f, 1))
-            : (*(i16 *)(a + 0x9d0) = 5, g_unk008510a4);
+    if (*(i32 *)(*(char **)(*(char **)(a + 0x50) + 0xc) +
+                 *(i16 *)(a + 0x1640) * 4) != 0) {
+      ResetAnimPacket((ANIMPACKET_s *)(a + 8), -1);
+      *(i16 *)(a + 0x9d0) = *(u16 *)(a + 0x1640);
+      *(f32 *)(a + 0x998) = AnimDuration(*(i16 *)(a + 0x15b0),
+                                         *(i16 *)(a + 0x1640), 0.0f, 0.0f, 1);
+    } else {
+      *(f32 *)(a + 0x998) = g_unk008510a4;
+      *(i16 *)(a + 0x9d0) = 5;
+    }
     *(f32 *)(a + 0x98c) = 0.0f;
-    *(i32 *)(a + 0x94c) = *(i32 *)(a + 0x5c);
-    *(i32 *)(a + 0x950) = *(i32 *)(a + 0x60);
-    *(i32 *)(a + 0x954) = *(i32 *)(a + 0x64);
+    *(Vec3_004a3fc0 *)(a + 0x94c) = *(Vec3_004a3fc0 *)(a + 0x5c);
     *(u16 *)(a + 0x9ca) = *(u16 *)(a + 0x246);
     *(char **)(a + 0x9a8) = b;
     *(i32 *)(a + 0x13bc) = 0;

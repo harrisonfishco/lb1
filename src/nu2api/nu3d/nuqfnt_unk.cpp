@@ -124,7 +124,73 @@ extern "C" int sprintf(char *, const char *, ...);
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 void *FUN_0072db50(char *name, u32 *cursor, u32 limit);
 i32 FUN_006e6060(char *path, u32 *cursor, u32 limit);
-QFntLoadMtl *FUN_00727b60(i32 a, i32 plane, i32 c);
+struct NUMTL_PS;
+void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
+#include "../nucore/nuthread.h"
+extern i32 g_unk029f45f4;
+extern i32 g_unk029f44ac;
+extern QFntLoadMtl **g_unk029f44b0;
+extern u8 *g_unk029ee864;
+extern i32 g_unk029f189c;
+static void NuErrorUnk006fceb0(...) {}
+void Unk_HookUser_006fceb0(void *p) { NuErrorUnk006fceb0(p); }
+struct QFntMtlFlags1f0 {
+  u32 lo : 18;
+  u32 is_2d : 1;
+  u32 hi : 13;
+};
+// Stand-in for 0x00727b60 (lives in numtl_unk.cpp): gives FUN_0072e270 its
+// register convention (count in ecx, plane in eax).
+static __declspec(noinline) QFntLoadMtl *FUN_00727b60(i32 is_3d, i32 count,
+                                                      u32 plane) {
+  QFntLoadMtl *m = NULL;
+  QFntLoadMtl *prev = NULL;
+  i32 i;
+  if (count > 0) {
+    i32 planebits = (plane & 0xff) << 4;
+    i32 n = count;
+    do {
+      u8 *p = NULL;
+      u8 *q = g_unk029ee864;
+      for (i = 0; i < g_unk029f189c; i++) {
+        if (!(*q & 1) && *(i32 *)(q + 0x3c) == 0) {
+          p = g_unk029ee864 + i * 0x2c4;
+          break;
+        }
+        q += 0x2c4;
+      }
+      if (p == NULL) {
+        NuErrorUnk006fceb0();
+      }
+      m = (QFntLoadMtl *)p;
+      memset(p, 0, 0x2c4);
+      *(f32 *)(p + 0x54) = 1.0f;
+      *(f32 *)(p + 0x58) = 1.0f;
+      *(f32 *)(p + 0x5c) = 1.0f;
+      *(f32 *)(p + 0x70) = 1.0f;
+      *(u32 *)(p + 0x44) |= 0x10;
+      *(u16 *)p = (*(u16 *)p & 0xf00f) | planebits | 5;
+      *(u32 *)(p + 0x40) = (*(u32 *)(p + 0x40) & 0xbf9e2fd0) | 0x3f962010;
+      if (is_3d != 0) {
+        NuThreadCriticalSectionBegin(g_unk029f45f4);
+        if (g_unk029f44ac == 0x80) {
+          NuErrorUnk006fceb0();
+        } else {
+          g_unk029f44b0[g_unk029f44ac] = m;
+          g_unk029f44ac++;
+          NuThreadCriticalSectionEnd(g_unk029f45f4);
+        }
+      } else {
+        *(u32 *)(p + 0x44) |= 0x800000;
+      }
+      ((QFntMtlFlags1f0 *)(p + 0x1f0))->is_2d = is_3d == 0;
+      *(QFntLoadMtl **)(p + 0x30) = prev;
+      prev = m;
+    } while (--n != 0);
+  }
+  NuMtlCreatePS((NUMTL_PS *)m, is_3d);
+  return m;
+}
 void FUN_00728460(int);
 void Unk_006fced0(char *name);
 void _NuMtlUpdatePS(void *mtl);
@@ -144,7 +210,7 @@ void *FUN_0072e270(char *name, char *tex_name, i32 unused, i32 unused2,
     QFntLoadView *font = (QFntLoadView *)*cursor;
     font->glyphs += (u32)font;
     font->unicode_map += (u32)font;
-    *cursor = ((u32)n + *cursor + 15) & ~15U;
+    *cursor = (*cursor + n + 15) & ~15U;
     font->p48 = *cursor;
     *cursor += 0x58;
     font->p2c = (char *)font->p48 + 0x50;
@@ -157,7 +223,7 @@ void *FUN_0072e270(char *name, char *tex_name, i32 unused, i32 unused2,
     }
     i32 tex = FUN_006e6060(path, cursor, *limit);
     if (tex != 0) {
-      font->mtl = FUN_00727b60(1, numtl_renderplane, 0);
+      font->mtl = FUN_00727b60(0, 1, numtl_renderplane);
       if (font->mtl != NULL) {
         font->mtl->r = 1.0f;
         font->mtl->g = 1.0f;
@@ -1090,9 +1156,19 @@ struct Unk00731760Scene {
   i32 *p110;
 };
 int FUN_00728340(Unk00731760Scene *scene, int id);
-void NuTexAddReference(i32 tex_id, Unk00731760Scene *scene);
+// Stand-in for 0x007282e0 (lives in numtl_unk.cpp): lets FUN_00731760 see
+// that the call preserves edx. The Unk00731760Scene parameter keeps the symbol
+// distinct from the real NuTexAddReference.
+__declspec(noinline) void NuTexAddReference(i32 tex_id,
+                                            Unk00731760Scene *scene) {
+  if (tex_id <= 0)
+    return;
+  Unk00731950Tex *tex = g_unk029f1884[tex_id - 1];
+  if (tex != 0)
+    tex->refcnt++;
+}
 
-// STUB: LEGOBATMAN 0x00731760
+// FUNCTION: LEGOBATMAN 0x00731760
 int FUN_00731760(Unk00731760Scene *scene, int id) {
   if (id == -1) {
     return 0;
@@ -1170,45 +1246,37 @@ void FUN_007317d0(Unk007317d0Scene *s) {
   FUN_006f0c00(s);
 }
 
+static inline void QfntTexRemoveReference(i32 tid);
+static inline int QfntTexSameName(Unk00731950Tex *a, Unk00731950Tex *b) {
+  for (int j = 0; j < 16; j++) {
+    if (a->name[j] != b->name[j])
+      return 0;
+  }
+  return 1;
+}
+
 // STUB: LEGOBATMAN 0x00731950
 int FUN_00731950(Unk00731950List *list, int tid) {
   int result = -1;
   if (tid != 0) {
     if (tid == NuTexGetUnresolvedTextureTIDPS()) {
-      if (tid > 0 && g_unk029f1884[tid - 1] != 0) {
-        g_unk029f1884[tid - 1]->refcnt += -1;
-      }
+      QfntTexRemoveReference(tid);
       return result;
     }
-    Unk00731950Tex *t = tid > 0 ? g_unk029f1884[tid - 1] : 0;
+    Unk00731950Tex *t = tid <= 0 ? 0 : g_unk029f1884[tid - 1];
     int n = list->count;
-    int i = 0;
-    if (n != 0) {
-      for (; i != n; i++) {
-        const char *p = list->tex[i]->name;
-        int j = 0;
-        do {
-          if (t->name[j] != *p)
-            break;
-          j++;
-          p++;
-        } while (j < 16);
-        if (j >= 16 && list->ids[i] == tid) {
-          if (list->tex[i]->refcnt < 0) {
-            if (tid > 0 && g_unk029f1884[tid - 1] != 0)
-              g_unk029f1884[tid - 1]->refcnt += -1;
-            i |= 0x4000;
-          }
-          result = i;
-          if (result != -1)
-            return result;
-          goto fail;
+    for (int i = 0; i != n; i++) {
+      if (QfntTexSameName(t, list->tex[i]) && list->ids[i] == tid) {
+        if (list->tex[i]->refcnt < 0) {
+          QfntTexRemoveReference(tid);
+          i |= 0x4000;
         }
+        result = i;
+        break;
       }
-      result = (int)list;
     }
-  fail:
-    Unk_006fcec0();
+    if (result == -1)
+      Unk_006fcec0();
   }
   return result;
 }
@@ -1232,13 +1300,11 @@ struct Unk00731a50Item {
   Unk00731a50Sub sub;
 };
 
-// STUB: LEGOBATMAN 0x00731a50
+// FUNCTION: LEGOBATMAN 0x00731a50
 void FUN_00731a50(Unk00731950List *list) {
   for (int i = 0; i < *(int *)((char *)list + 0x10); i++) {
-    Unk00731a50Item *item = (*(Unk00731a50Item ***)((char *)list + 0xc))[i];
-    int first = *(int *)((char *)item + 0xfc);
-    Unk00731a50Sub *s = (Unk00731a50Sub *)((char *)item + 0xb4);
-    s->f48 = FUN_00731950(list, first);
+    Unk00731a50Sub *s = &(*(Unk00731a50Item ***)((char *)list + 0xc))[i]->sub;
+    s->f48 = FUN_00731950(list, s->f48);
     s->f34 = FUN_00731950(list, s->f34);
     s->f4c = FUN_00731950(list, s->f4c);
     s->f38 = FUN_00731950(list, s->f38);
@@ -1353,7 +1419,8 @@ extern Unk00731b70Prog *g_texAnmProgs;
 extern int DAT_00adf6d4;
 
 // STUB: LEGOBATMAN 0x00731b70
-Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, u32 end, u32 *data) {
+static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, u32 end,
+                                      u32 *data) {
   char pathbuf[0x400];
   Unk00731b70Scene *scene;
   u32 magic, w8, wc;
@@ -1603,17 +1670,14 @@ struct Unk00732530Obj {
   int *items;
   int count;
 };
-struct Unk00732530Ctx {
-  Unk00732530Obj *Lookup(int a, int b, int c);
-};
 extern int DAT_00adf6d4;
 void _NuMtlUpdatePS(void *mtl);
 
 // STUB: LEGOBATMAN 0x00732530
-Unk00732530Obj *FUN_00732530(Unk00732530Ctx *ctx, int a, int b) {
+Unk00732530Obj *FUN_00732530(char *path, u32 *buf, void *end) {
   int i = 0;
   DAT_00adf6d4 = 1;
-  Unk00732530Obj *obj = ctx->Lookup(a, b, 0);
+  Unk00732530Obj *obj = (Unk00732530Obj *)FUN_00731b70(path, buf, (u32)end, 0);
   if (obj != 0 && obj->count != 0) {
     do {
       char *m = (char *)obj->items[i];

@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x004782f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -51,9 +52,7 @@ void Status_SceneName(WORLDINFO_s *world, char *out) {
   if (world == 0) {
     return;
   }
-  for (i32 k = 0; k < 8; k++) {
-    ((i32 *)out)[k] = 0;
-  }
+  memset(out, 0, 32);
   char *p = *(char **)((char *)world + 0x130);
   name[3] = 0;
   name[2] = 0;

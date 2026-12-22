@@ -177,46 +177,56 @@ struct Unk652680Gizmo;
 Unk652680Gizmo *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
 int NuSpecialFind(void *scene, void *out, char *name, int flag);
 
+struct SCInitItem {
+  Unk652680Gizmo *gizmo;
+  Unk652680Gizmo *other;
+  i32 special[3];
+  char name[8];
+  char other_name[0x14];
+  u8 is_special;
+  char pad31[3];
+};
+struct SCInitCounter {
+  SCInitItem items[25];
+  u16 count;
+  char pad516[6];
+};
+struct SCInitArea {
+  char pad0[0x87];
+  u8 count;
+  SCInitCounter *counters;
+};
+struct SCInitWorld {
+  char pad0[0x130];
+  SCInitArea *area;
+  char pad134[0x140 - 0x134];
+  void *scene;
+  char pad144[0x2b0c - 0x144];
+  void *gizmo_sys;
+};
+
 // STUB: LEGOBATMAN 0x00652680
-void SuperCounter_InitItems_00652680(u8 *w) {
-  u8 *lvl = *(u8 **)(w + 0x130);
-  if (lvl == 0) {
+void SuperCounter_InitItems_00652680(u8 *wp) {
+  SCInitWorld *w = (SCInitWorld *)wp;
+  if (w->area == 0 || w->area->counters == 0) {
     return;
   }
-  u8 *arr = *(u8 **)(lvl + 0x88);
-  if (arr == 0) {
-    return;
-  }
-  i32 off = 0;
-  for (i32 i = 0; i < lvl[0x87]; i++) {
-    u8 *it = arr + off;
-    i32 j = 0;
-    if (*(u16 *)(it + 0x514) != 0) {
-      do {
-        *(Unk652680Gizmo **)it =
-            GizmoFindByName(*(void **)(w + 0x2b0c), -1, (char *)(it + 0x14));
-        *(void **)(it + 4) = 0;
-        i32 *v = (i32 *)(it + 8);
-        v[0] = 0;
-        v[1] = 0;
-        v[2] = 0;
-        char *name = (char *)(it + 0x1c);
-        if (*name) {
-          if (it[0x30] == 0) {
-            *(void **)(it + 4) =
-                GizmoFindByName(*(void **)(w + 0x2b0c), -1, name);
-          } else {
-            NuSpecialFind(*(void **)(w + 0x140), v, name, 1);
-          }
+  for (i32 i = 0; i < w->area->count; i++) {
+    SCInitItem *it = w->area->counters[i].items;
+    for (i32 j = 0; j < w->area->counters[i].count; j++, it++) {
+      it->gizmo = GizmoFindByName(w->gizmo_sys, -1, it->name);
+      it->other = 0;
+      it->special[0] = 0;
+      it->special[1] = 0;
+      it->special[2] = 0;
+      if (*it->other_name) {
+        if (it->is_special == 0) {
+          it->other = GizmoFindByName(w->gizmo_sys, -1, it->other_name);
+        } else {
+          NuSpecialFind(w->scene, it->special, it->other_name, 1);
         }
-        j++;
-        it += 0x34;
-      } while (j <
-               *(u16 *)(*(u8 **)(*(u8 **)(w + 0x130) + 0x88) + off + 0x514));
+      }
     }
-    lvl = *(u8 **)(w + 0x130);
-    off += 0x51c;
-    arr = *(u8 **)(lvl + 0x88);
   }
 }
 
@@ -505,15 +515,10 @@ void FUN_00652d00(char *base, u16 *mask, i32 count) {
   if (base == NULL || mask == NULL || count < 1) {
     return;
   }
-  if (count <= 0) {
-    return;
-  }
-  char *entry = base + 0x514;
-  i32 n = count;
-  do {
-    for (i32 i = 0; i < *(u16 *)entry; i++) {
-      if (mask[i / 16] & (1 << (i % 16))) {
-        i32 v = *(i16 *)(entry - 0x4e6 + i * 0x34);
+  for (i32 k = 0; k < count; k++, base += 0x51c, mask += 3) {
+    for (i32 i = 0; i < *(u16 *)(base + 0x514); i++) {
+      if ((1 << (i % 16)) & mask[i / 16]) {
+        i32 v = *(i16 *)(base + 0x2e + i * 0x34);
         if (v != -1) {
           for (i32 j = 0; j < HIGHGAMEOBJECT; j++) {
             u32 *flags = (u32 *)(Obj + j * 0x1648 + 0x1fc);
@@ -526,10 +531,7 @@ void FUN_00652d00(char *base, u16 *mask, i32 count) {
         }
       }
     }
-    mask += 3;
-    entry += 0x51c;
-    n--;
-  } while (n != 0);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00652e50
@@ -629,7 +631,7 @@ SCMsg *CheckGizAIMessage(void *sys, const char *name, void *out);
 extern void *gizaimessagesys;
 extern char *CDataList;
 
-// STUB: LEGOBATMAN 0x00653250
+// FUNCTION: LEGOBATMAN 0x00653250
 void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
                                    i32 n) {
   char buf[0x40];
@@ -638,12 +640,13 @@ void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
       u8 *c = counter + k * 0x51c;
       i32 found = 0;
       i32 i = 0;
-      u8 *p = c + 0x2e;
       if (*(u16 *)(c + 0x514) > 0) {
+        u8 *p = c + 0x2e;
         do {
           if (area != -1) {
-            i32 cnt = *((u8 *)ADataList + area * 0xbc + 0x85);
-            for (i32 j = 0; j < cnt && found == 0; j++) {
+            for (i32 j = 0;
+                 j < *((u8 *)ADataList + area * 0xbc + 0x85) && found == 0;
+                 j++) {
               if (((i16 *)((u8 *)ADataList + 0x60))[area * 0x5e + j] ==
                   *(i16 *)(p - 2)) {
                 found = 1;
@@ -654,8 +657,7 @@ void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
           if (id != -1 && (found != 0 || *(i16 *)(p - 2) == level)) {
             f32 f = 0.0f;
             if (save != 0) {
-              i32 mask = 1 << (i % 16);
-              if (save[i / 16] & mask) {
+              if ((1 << (i % 16)) & save[i / 16]) {
                 f = 1.0f;
               }
             }

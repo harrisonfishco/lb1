@@ -416,10 +416,9 @@ void SetCameraMatrices(void) {
 // STUB: LEGOBATMAN 0x005a2500
 void FUN_005a2500(i32 a1, NUVEC *a, i32 a3, NUVEC *p, i32 a5, NUVEC *b,
                   NUVEC *out) {
-  f32 d1, d2, t;
-  d1 = NuVecDist(p, a, 0);
-  d2 = NuVecDist(p, b, 0);
-  t = d1 / (d1 + d2);
+  f32 d1 = NuVecDist(p, a, 0);
+  f32 d2 = NuVecDist(p, b, 0);
+  f32 t = d1 / (d2 + d1);
   out->x = (b->x - a->x) * t + a->x;
   out->y = (b->y - a->y) * t + a->y;
   out->z = (b->z - a->z) * t + a->z;

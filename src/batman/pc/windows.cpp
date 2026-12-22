@@ -129,7 +129,7 @@ void PcDestroyPlatform(void);
 void RelaunchMediaCenterIfNecessary();
 
 // FUNCTION: LEGOBATMAN 0x00527f00
-extern "C" void FUN_00527f00(void) {
+extern "C" __declspec(noinline) void FUN_00527f00(void) {
   g_PCSettings.FUN_00524330();
   DestroyWindow(g_hwnd_0ad31c4);
   FUN_00529c30();
@@ -183,10 +183,10 @@ extern "C" i32 __stdcall FUN_00527f80(void *hinst, void *prev, char *cmdline,
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00528050
 extern "C" void FUN_00527f00(void);
-extern "C" void exit(int);
+extern "C" __declspec(noreturn) void exit(int);
 // from saga-pc nu2api/pc_window.cpp
+// FUNCTION: LEGOBATMAN 0x00528050
 extern "C" void PcQuitToWindows(void) {
   FUN_00527f00();
   exit(0);

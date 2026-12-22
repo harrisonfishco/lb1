@@ -78,35 +78,33 @@ extern f32 g_unk0093a4a8;
 extern f32 g_unk0093a4a4;
 extern f32 FRAMETIME;
 
-// STUB: LEGOBATMAN 0x00431b90
+// FUNCTION: LEGOBATMAN 0x00431b90
 f32 FUN_00431b90(Unk431ac0Ctr *c) {
-  if (c == 0) {
-    return 1.0f;
-  }
-  if (Cheat_IsOn(&g_unk00937260) && BonusArea == 0 && GAMEDEMO == 0) {
-    i32 inc;
-    if (1.0f > c->f && c->f > 1.0f - g_unk0093a4a8) {
-      inc = 1;
-    } else {
-      inc = 0;
-      if (!(c->f > 0.0f && g_unk0093a4a8 + 0.0 > c->f)) {
-        return c->f;
-      }
-    }
-    f32 t = c->g + FRAMETIME;
-    c->g = t;
-    if (g_unk0093a4a4 < t) {
-      c->f = 0.5f;
-      if (inc) {
-        c->i += 1;
+  if (c != 0) {
+    if (Cheat_IsOn(&g_unk00937260) && BonusArea == 0 && GAMEDEMO == 0) {
+      i32 inc;
+      if (c->f < 1.0f && c->f > 1.0f - g_unk0093a4a8) {
+        inc = 1;
       } else {
-        c->i += -1;
+        inc = 0;
+        if (!(c->f > 0.0f && c->f < g_unk0093a4a8 + 0.0)) {
+          return c->f;
+        }
       }
-      c->g = 0.0f;
-      return c->f;
+      c->g += FRAMETIME;
+      if (c->g >= g_unk0093a4a4) {
+        c->f = 0.5f;
+        if (inc) {
+          c->i += 1;
+        } else {
+          c->i += -1;
+        }
+        c->g = 0.0f;
+      }
     }
+    return c->f;
   }
-  return c->f;
+  return 1.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x00431d70
@@ -140,6 +138,93 @@ i32 FUN_00426f80(Unk432380Obj *obj);
 
 extern i32 g_unk00a96070;
 extern f32 g_unk00a95fe0, g_unk00a95fe4;
+// GLOBAL: LEGOBATMAN 0x00a958a0
+extern u32 g_unk00a958a0; // permanent buffer cursor
+// GLOBAL: LEGOBATMAN 0x009c59e0
+extern u8 *g_unk009c59e0;
+extern u8 *g_unk009c59d0;
+extern f32 DEFAULTFPS;
+// GLOBAL: LEGOBATMAN 0x00a9601c
+extern f32 g_unk00a9601c;
+extern u8 *g_unk00ab0578;
+extern u8 *g_unk00aca8fc;
+extern u8 *Game_AreaSave;
+// GLOBAL: LEGOBATMAN 0x00ad11c8
+extern u8 *g_unk00ad11c8;
+extern u8 *Game_CharacterSave;
+extern u8 *Game_CompletionSave;
+// GLOBAL: LEGOBATMAN 0x00acd7fc
+extern u8 *g_unk00acd7fc;
+// GLOBAL: LEGOBATMAN 0x00ab08b0
+extern u8 *g_unk00ab08b0;
+// GLOBAL: LEGOBATMAN 0x00ab3994
+extern u8 *g_unk00ab3994;
+// GLOBAL: LEGOBATMAN 0x00ad0c10
+extern u8 *g_unk00ad0c10;
+extern u8 *g_unk00abe2c0;
+// GLOBAL: LEGOBATMAN 0x00ad115c
+extern u8 *g_unk00ad115c;
+// GLOBAL: LEGOBATMAN 0x00ab09b0
+extern u8 *g_unk00ab09b0;
+// GLOBAL: LEGOBATMAN 0x00ad1160
+extern u8 *g_unk00ad1160;
+// GLOBAL: LEGOBATMAN 0x00ad1164
+extern u8 *g_unk00ad1164;
+// GLOBAL: LEGOBATMAN 0x00ab0934
+extern i32 g_unk00ab0934;
+struct TIMER;
+extern f32 g_unk00a95ff0;
+// GLOBAL: LEGOBATMAN 0x00a96050
+extern f32 g_unk00a96050;
+extern i32 Text_Language;
+extern void (*Text_GameSetLanguageFn)(i32 language);
+// GLOBAL: LEGOBATMAN 0x00a95820
+extern void *g_unk00a95820;
+extern i16 g_unk009cd6f8;
+struct WORLDINFO_s;
+extern WORLDINFO_s WorldInfo[];
+// GLOBAL: LEGOBATMAN 0x00ab8db0
+extern u8 g_unk00ab8db0[];
+extern u32 ZeroRTL;
+extern void *GameCam;
+// GLOBAL: LEGOBATMAN 0x0093ab10
+extern char *g_unk0093ab10[];
+extern i32 g_unk009c5a00;
+extern i32 g_unk00936e34;
+extern i32 g_unk00961b30;
+extern u8 g_unk00941058[];
+extern u8 g_unk009cae40[];
+
+extern "C" void SaveSystemInitialiseEx(i32 slots, i32 (*make_save_hash)(void),
+                                       void *save, i32 save_size, i32 arg5,
+                                       i32 arg6);
+extern "C" void *memset(void *dst, int c, unsigned int n);
+void FUN_004dbe60(void);
+void ResetSeeds(void);
+void ResetTimer(TIMER *timer, f32 reset_time);
+void SetAnimBlendMode(i32 mode);
+void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(i32, nuvec_s *));
+void PlaySfxById(i32 sfx_id, nuvec_s *position);
+void SetUnk009a6ea4(i32 v);
+i32 NuVideoGetAspect(void);
+struct OPTIONSSAVE_s;
+f32 SetSfxVolumeFromOptions0059f430(OPTIONSSAVE_s *options);
+f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
+void Text_SetLanguage_Game(i32 language);
+i32 NuLanguageGet(void);
+void Text_SetLanguage(i32 language, i32 unused);
+void SetGizActionDefsDefault(void);
+i32 FUN_005c9620(void *world, int index);
+extern "C" void UnlockCheat(i32 cheat);
+void InitPartTable(char **names);
+void GameAudio_Reset();
+unsigned char NuAnimSetUseQuatsFlag(unsigned char enabled);
+void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r,
+                    u8 entry_g, u8 entry_b, u8 a6, u8 a7, u8 a8, u8 a9, u8 a10,
+                    u8 a11, u8 a12, u8 a13, u8 a14, u8 a15, u8 a16, u8 a17);
+
+#define SAVE_AT(off) ((u8 *)g_unk009c59cc + (off))
+
 // STUB: LEGOBATMAN 0x00431d80
 void InitGameBeforeConfig(void) {
   if (g_unk00a96070 != 0) {
@@ -150,6 +235,92 @@ void InitGameBeforeConfig(void) {
     g_unk00a95fe4 = 1.0f / 60.0f;
   }
   g_unk00a95fe0 = g_unk00a95fe4;
+  DEFAULTFPS = 1.0f / g_unk00a95fe4;
+  g_unk00a95fe4 = 1.0f / 60.0f;
+  g_unk00a9601c = 0.1f;
+  u32 cursor = (g_unk00a958a0 + 15) & ~15;
+  g_unk009c59cc = (EpisodeCheckGame *)cursor;
+  cursor += 0x7e18;
+  cursor = (cursor + 15) & ~15;
+  u8 *second = (u8 *)cursor;
+  cursor += 0x7e18;
+  g_unk00a958a0 = cursor;
+  g_unk009c59e0 = second;
+  g_unk009c59d0 = SAVE_AT(0x7be8);
+  SaveSystemInitialiseEx(6, GetGameU16_00431d70, g_unk009c59cc, 0x7e18, 1,
+                         (i32)FUN_004dbe60);
+  g_unk00ab0578 = SAVE_AT(4);
+  g_unk00aca8fc = SAVE_AT(0x14);
+  Game_AreaSave = SAVE_AT(0x77d8);
+  g_unk00ad11c8 = SAVE_AT(0x7b38);
+  Game_CharacterSave = SAVE_AT(0x7cc4);
+  Game_CompletionSave = SAVE_AT(0x7bd4);
+  g_unk00acd7fc = SAVE_AT(0x7c60);
+  g_unk00ab08b0 = SAVE_AT(0x7bd0);
+  g_unk00ab3994 = SAVE_AT(0x7e0c);
+  g_unk00ad0c10 = SAVE_AT(0x7bb4);
+  g_unk00abe2c0 = SAVE_AT(0x7bb8);
+  g_unk00ad115c = SAVE_AT(0x7bda);
+  g_unk00ab09b0 = SAVE_AT(0x7e10);
+  g_unk00ad1160 = SAVE_AT(0x7be0);
+  g_unk00ab0934 = 1;
+  g_unk00ad1164 = SAVE_AT(0x7bdc);
+  ResetSeeds();
+  ResetTimer((TIMER *)&g_unk00a95ff0, 0.0f);
+  ResetTimer((TIMER *)&g_unk00a96050, 0.0f);
+  SetAnimBlendMode(2);
+  SetAPIObjPlaySfxByIdFn(PlaySfxById);
+  SetUnk009a6ea4(0);
+  u8 *options = SAVE_AT(4);
+  i32 aspect = NuVideoGetAspect();
+  options[2] &= 0xfc;
+  options[0] = 0;
+  options[1] = 0;
+  options[5] = 10;
+  options[4] = 10;
+  options[8] = 0;
+  options[9] = 0;
+  options[6] = 10;
+  options[7] = 1;
+  if (aspect != 0 && aspect != 3) {
+    options[0xc] = 1;
+  } else {
+    options[0xc] = 0;
+  }
+  options[0xd] = 10;
+  SetSfxVolumeFromOptions0059f430((OPTIONSSAVE_s *)SAVE_AT(4));
+  SetMusicVolumeFromOptions0059f3c0((OPTIONSSAVE_s *)SAVE_AT(4));
+  i32 language = Text_Language;
+  Text_GameSetLanguageFn = Text_SetLanguage_Game;
+  if (language != 0 && language != 1 && g_unk00a96070 != 0) {
+    Text_SetLanguage(NuLanguageGet(), 0);
+  }
+  g_unk00a95820 = &g_unk009cd6f8;
+  SetGizActionDefsDefault();
+  FUN_005c9620(WorldInfo, -1);
+  FUN_005c9620(g_unk00ab8db0, -1);
+  UnlockCheat(0x35);
+  memset(&ZeroRTL, 0, 0x2ec);
+  memset(GameCam, 0, 0x240);
+  InitPartTable(g_unk0093ab10);
+  GameAudio_Reset();
+  if (g_unk009c5a00 != 0 || g_unk00936e34 != 0) {
+    NuAnimSetUseQuatsFlag(1);
+    g_unk00961b30 = 0;
+  }
+  MenuSetColours(0, 0xff, 0, 0xff, 0xbf, 0, 0, 0x7f, 0xff, 0xff, 0, 0x1f, 0xff,
+                 0xff, 0xff, 0xaf, 0xaf, 0xaf);
+  g_unk00941058[0] = 0;
+  g_unk00941058[1] = 0xff;
+  g_unk00941058[2] = 0xff;
+  g_unk009cae40[0] = 0;
+  g_unk00941058[3] = 0;
+  g_unk00941058[4] = 0x80;
+  g_unk00941058[5] = 0xff;
+  g_unk009cae40[1] = 0;
+  g_unk00941058[6] = 0;
+  g_unk00941058[7] = 0x50;
+  g_unk009cae40[2] = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00432380
@@ -361,7 +532,7 @@ char *Unk_FindItemByIds(i32 id);
 char *Unk_FindItemByIdReverse(i32 id, i32 useMask);
 void FUN_00427150(Unk432c60Obj *obj);
 
-// STUB: LEGOBATMAN 0x00432c60
+// FUNCTION: LEGOBATMAN 0x00432c60
 void FUN_00432c60(Unk432c60Obj *obj, i32 flag) {
   char *old = obj->item;
   if (old) {
@@ -379,16 +550,16 @@ void FUN_00432c60(Unk432c60Obj *obj, i32 flag) {
   if (old != obj->item) {
     u32 c = obj->c143c;
     u8 a = obj->b3cc;
-    char b = obj->b3cd;
     u32 bit = obj->fbit;
+    char b = obj->b3cd;
     Unk432c60Blk blk = obj->blk;
     u32 d = obj->c1428;
     u32 e = obj->c490;
     FUN_00427150(obj);
-    obj->b3cd = b;
-    obj->fbit = bit;
     obj->c143c = c;
+    obj->fbit = bit;
     obj->b3cc = a;
+    obj->b3cd = b;
     obj->blk = blk;
     obj->c1428 = d;
     obj->c490 = e;
@@ -796,21 +967,20 @@ void FUN_004ecea0(i32 n);
 
 // STUB: LEGOBATMAN 0x00434da0
 void FUN_00434da0() {
-  i32 i = 0;
   i32 n = 0;
-  CheatSysView434e90 *cs = CheatSystem;
-  for (; i < cs->count; i++) {
-    char *c = *(char **)((char *)cs->entries + i * 0x1c);
+  for (i32 i = 0; i < CheatSystem->count; i++) {
+    char *c = *(char **)((char *)CheatSystem->entries + i * 0x1c);
     if (c && !((*(u64 *)(c + 8)) & 0x1000000)) {
       UnlockCheat(i);
       FUN_004ecea0(n);
-      cs = CheatSystem;
-      char *e = (char *)cs->entries + i * 0x1c + 0xf;
+      char *e = (char *)CheatSystem->entries + i * 0x1c + 0xf;
       if (*e != -1) {
-        i32 k = *e * 3;
-        if (!(((char *)g_unk009c59cc)[k * 4 + 0x77df] & 1)) {
-          ((char *)g_unk009c59cc)[*e * 3 * 4 + 0x77df] |= 1;
-          cs = CheatSystem;
+        struct Flag {
+          u8 bits;
+          u8 pad[11];
+        };
+        if (!(((Flag *)((char *)g_unk009c59cc + 0x77df))[*e].bits & 1)) {
+          ((Flag *)((char *)g_unk009c59cc + 0x77df))[*e].bits |= 1;
         }
       }
       n++;
@@ -822,21 +992,17 @@ void FUN_00434da0() {
   *(i32 *)((char *)g_unk009c59cc + 0x7ba0) = m1;
 }
 
-// STUB: LEGOBATMAN 0x00434e90
+// FUNCTION: LEGOBATMAN 0x00434e90
 void Cheats_UnlockFlagged_00434e90() {
   i32 n = 0;
-  i32 i = 0;
-  CheatSysView434e90 *cs = CheatSystem;
-  for (; i < cs->count; i++) {
-    char *c = *(char **)((char *)cs->entries + i * 0x1c);
+  for (i32 i = 0; i < CheatSystem->count; i++) {
+    char *c = *(char **)((char *)CheatSystem->entries + i * 0x1c);
     if (c && ((*(u64 *)(c + 8)) & 0x2000000)) {
       UnlockCheat(i);
       FUN_004eced0(n);
-      cs = CheatSystem;
-      c = *(char **)((char *)cs->entries + i * 0x1c);
+      c = *(char **)((char *)CheatSystem->entries + i * 0x1c);
       if ((*(u64 *)(c + 8)) & 0x2000000) {
         Cheat_SetOn(c, 1, 1);
-        cs = CheatSystem;
       }
       n++;
     }

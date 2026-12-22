@@ -598,12 +598,56 @@ i32 GameAnimSet_Play(GAMEANIMSET *set, f32 speed, i32 evaluate_state) {
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x006048f0
-i32 GameAnimSet_PlayUnk006048f0(GAMEANIMSET *set, f32 speed, f32 a, f32 b) {
-  if (set == NULL)
+// FUNCTION: LEGOBATMAN 0x006048f0
+i32 GameAnimSet_PlayUnk006048f0(GAMEANIMSET *set, f32 target, f32 a, f32 b) {
+  GAMEANIMOBJ *obj;
+  f32 direction;
+  f32 speed;
+  i32 reached = 1;
+
+  if (set != NULL) {
+    set->fc = target;
+    for (obj = set->objects; obj != NULL; obj = obj->next) {
+      if (obj->instance_anim != NULL) {
+        obj->instance_anim->flags |= 1;
+        obj->instance_anim->flags &= ~4;
+        direction = obj->start_frame > obj->end_frame ? -1.0f : 1.0f;
+        if (obj->instance_anim->ltime * direction <
+            obj->start_frame * direction)
+          obj->instance_anim->ltime = obj->start_frame;
+        else if (obj->end_frame * direction <
+                 obj->instance_anim->ltime * direction)
+          obj->instance_anim->ltime = obj->end_frame;
+        speed = 0.0f;
+        if (obj->start_frame > obj->end_frame) {
+          if (obj->instance_anim->ltime < target) {
+            speed = -b;
+            reached = 0;
+          } else if (obj->instance_anim->ltime > target) {
+            speed = a;
+            reached = 0;
+          }
+        } else {
+          if (obj->instance_anim->ltime < target) {
+            speed = a;
+            reached = 0;
+          } else if (obj->instance_anim->ltime > target) {
+            speed = -b;
+            reached = 0;
+          }
+        }
+        if (obj->instance_anim->fparam1 != 0.0f)
+          obj->instance_anim->tfactor =
+              obj->instance_anim->fparam1 * speed * direction;
+        else
+          obj->instance_anim->tfactor = speed * direction;
+      }
+    }
+    if ((set->flags & 4) == 0 && !reached)
+      GameAnimSet_AddToSystemList(set);
     return 1;
-  set->fc = speed;
-  return 1;
+  }
+  return reached;
 }
 
 // FUNCTION: LEGOBATMAN 0x00604a80

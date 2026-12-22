@@ -1644,9 +1644,8 @@ extern int g_unk029e6404;
 
 // STUB: LEGOBATMAN 0x00738df0
 void FUN_00738df0() {
-  int i = 0;
-  DynLight738df0 *l = g_dynamicLights;
-  do {
+  for (int i = 0; i < 20; i++) {
+    DynLight738df0 *l = &g_dynamicLights[i];
     if (g_dynamicLightUsed[i] && l->f4 && l->f12e4 == 0) {
       if (l->f0 == 0) {
         nuspecial_shadow_manager = l;
@@ -1657,9 +1656,7 @@ void FUN_00738df0() {
       l->f12e4 = 1;
       l->FUN_00737020();
     }
-    l++;
-    i++;
-  } while (l != g_dynamicLights + 20);
+  }
 }
 
 struct ClipV4 {

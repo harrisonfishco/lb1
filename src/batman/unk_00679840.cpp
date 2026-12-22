@@ -362,9 +362,7 @@ void WorldMapBase::UpdateFade(f32 dt) {
   if (s == 1 || s == 2) {
     f32 a = (s == 2) ? fade_from : fade_end;
     f32 z = 0.0f;
-    f32 b = z;
-    if (s == 1)
-      b = fade_from;
+    f32 b = (s == 1) ? fade_from : z;
     dt = fade_target + dt;
     fade_target = dt;
     if (!(fade_duration > dt))

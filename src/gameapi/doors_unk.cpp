@@ -177,8 +177,8 @@ extern nuvec_s v000;
 extern nuvec_s v001;
 
 // STUB: LEGOBATMAN 0x00614d10
-// close: orig keeps parser in ebp and in_door in the dead `config` slot;
-// ours swaps them. Control flow and stores line up.
+// close: with a bool in_door the registers line up; the original stores it as
+// a dword in the dead `config` slot.
 void Doors_Configure(WORLDINFO_s *world, char *config) {
   world->doors = 0;
   if (world->scn140 == 0)
@@ -193,7 +193,7 @@ void Doors_Configure(WORLDINFO_s *world, char *config) {
   world->doors = door;
   NuFParPushCom(parser, Door_ConfigKeywords);
 
-  i32 in_door = 0;
+  bool in_door = false;
   while (NuFParGetLine(parser) != 0) {
     if (NuFParGetWord(parser) == 0)
       continue;

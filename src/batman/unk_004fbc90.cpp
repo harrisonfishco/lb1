@@ -177,7 +177,7 @@ extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 extern "C" f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
 
 // STUB: LEGOBATMAN 0x004fc480
-static nuvec_s *Unk_004fc480(u8 type, f32 *radius, char *obj) {
+static nuvec_s *Unk_004fc480(char *obj, f32 *radius, u8 type) {
   if (obj == 0) {
     return 0;
   }
@@ -446,17 +446,18 @@ void Unk_004fd8e0(Unk004fd8e0Owner *owner, Unk004fd8e0Obj *o) {
   f32 diff[3];
   if (o != NULL) {
     if (o->target != NULL) {
-      nuvec_s *p = Unk_004fc480(o->type, &radius, o->target);
+      nuvec_s *p = Unk_004fc480(o->target, &radius, o->type);
       if (p != NULL) {
         NuVecSub((nuvec_s *)diff, p, (nuvec_s *)owner->pos);
-        if ((f64)radius * (f64)radius > (f64)NuVecMagSqr((nuvec_s *)diff)) {
+        f64 r = radius;
+        if (NuVecMagSqr((nuvec_s *)diff) < r * r) {
           char *t = owner->f4;
           i32 id = t ? *(i8 *)(t + 0x24c) : -1;
-          FUN_004fc520(o->target, 0, (void *)id, o->type);
+          FUN_004fc520(o->target, owner->pos, (void *)id, o->type);
         }
       }
-      o->f1 = 1;
     }
+    o->f1 = 1;
   }
 }
 
@@ -491,12 +492,12 @@ struct Unk004fdce0Obj {
 // STUB: LEGOBATMAN 0x004fdce0
 void FUN_004fdce0(Unk004fdce0Obj *obj) {
   nuvec_s pos;
-  nuvec_s dir;
   f32 m[16];
   Unk004fdce0Bolt *bolt;
-  u32 bit;
   i32 id;
   u16 angle;
+  u32 bit;
+  nuvec_s dir;
   char *src;
   src = obj->f114c + (*(u8 *)obj->f114c + 4) * 0xc;
   *(u32 *)&pos.x = *(u32 *)(src + 0);
@@ -507,16 +508,17 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
   if (obj->f1600 >= 0) {
     bolt = FUN_005ebf50((char *)obj, &pos, m, obj->f1600, 0);
   } else {
+    u16 model = obj->f15b0;
     if (WORLD != 0 && WORLD->area != 0 &&
         (*((u8 *)WORLD->area + 0x7c) & 4) != 0) {
       id = g_unk00961c0c;
-    } else if (obj->f15b0 == g_unk009364c0) {
+    } else if (model == g_unk009364c0) {
       id = g_unk00961c38;
-    } else if (obj->f15b0 == g_unk00936474) {
+    } else if (model == g_unk00936474) {
       id = g_unk00961c3c;
-    } else if (obj->f15b0 == g_unk0093648c) {
+    } else if (model == g_unk0093648c) {
       id = g_unk00961c40;
-    } else if (obj->f15b0 == g_unk009364c4 || obj->f15b0 == g_unk00936548) {
+    } else if (model == g_unk009364c4 || model == g_unk00936548) {
       id = g_unk00961c44;
     } else {
       goto fallback;

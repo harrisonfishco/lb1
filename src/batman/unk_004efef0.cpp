@@ -815,31 +815,39 @@ struct SignalWorldView {
   i32 signal_count;
 };
 
-// STUB: LEGOBATMAN 0x004f2070
+struct Unk4f2070Signal {
+  char pad0[0x77];
+  u8 f77;
+  char pad78[0x8c - 0x78];
+  char *p8c;
+  char pad90[0x3d8 - 0x90];
+};
+struct Unk4f2070Progress {
+  char state[0x20];
+  i32 m20[1];
+  i32 m24[1];
+};
+
+// FUNCTION: LEGOBATMAN 0x004f2070
 void Signals_StoreProgress(void *world, void *unused, void *progress) {
   SignalWorldView *w = (SignalWorldView *)world;
-  char *p = (char *)progress;
+  Unk4f2070Progress *p = (Unk4f2070Progress *)progress;
   if (p == NULL)
     return;
-  memset(p, 0, 0x20);
-  *(i32 *)(p + 0x20) = -1;
-  *(i32 *)(p + 0x24) = -1;
+  memset(p->state, 0, sizeof(p->state));
+  p->m20[0] = -1;
+  p->m24[0] = -1;
   if (w == NULL || w->signals == NULL)
     return;
-  char *flags = w->signals + 0x77;
-  i32 off = 0;
-  for (i32 i = 0; i < w->signal_count; i++) {
-    if (off >= 0x7b00)
-      break;
-    i32 bit = 1 << (i & 0x1f);
+  Unk4f2070Signal *s = (Unk4f2070Signal *)w->signals;
+  for (i32 i = 0; i < w->signal_count && i < 32; i++, s++) {
     i32 word = i / 32;
-    p[i] = *(*(char **)(w->signals + off + 0x8c) + 0x19);
-    if ((*flags & 1) == 0)
-      *(i32 *)(p + 0x24 + word * 4) &= ~bit;
-    if ((*flags & 2) == 0)
-      *(i32 *)(p + 0x20 + word * 4) &= ~bit;
-    off += 0x3d8;
-    flags += 0x3d8;
+    i32 bit = 1 << (i & 0x1f);
+    p->state[i] = ((Unk4f2070Signal *)w->signals)[i].p8c[0x19];
+    if ((s->f77 & 1) == 0)
+      p->m24[word] &= ~bit;
+    if ((s->f77 & 2) == 0)
+      p->m20[word] &= ~bit;
   }
 }
 
@@ -912,8 +920,8 @@ struct PlayerCheckB {
   PlayerCheckInfo *info;
 };
 
-// STUB: LEGOBATMAN 0x004f22e0
-i32 PlayerTargetCheck(PlayerCheckA *a, PlayerCheckB *b) {
+// FUNCTION: LEGOBATMAN 0x004f22e0
+static i32 PlayerTargetCheck(PlayerCheckA *a, PlayerCheckB *b) {
   void *target;
   PlayerCheckInfo *info;
   if ((a->flags & 0x80) == 0) {
@@ -930,7 +938,20 @@ i32 PlayerTargetCheck(PlayerCheckA *a, PlayerCheckB *b) {
   if (target == info) {
     return 0;
   }
-  return b->value < 0.25f;
+  if (b->value < 0.25f) {
+    return 0;
+  }
+  return 1;
+}
+
+// Keeps PlayerTargetCheck alive and static until its caller (0x004f2340) is in
+// this file.
+PlayerCheckB *Unk_FindPlayerCheck(PlayerCheckA *a);
+void Unk_InlineUser_004f2340(PlayerCheckA *a, i32 *hits) {
+  PlayerCheckB *b = Unk_FindPlayerCheck(a);
+  if (b != NULL && PlayerTargetCheck(a, b) != 0) {
+    *hits += 1;
+  }
 }
 
 struct Unk004f2810Target {

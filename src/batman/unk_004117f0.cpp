@@ -89,26 +89,13 @@ extern nuvec_s v000;
 
 #define TAIL_411890(tpv)                                                       \
   {                                                                            \
+    UAT(UAT(o, 0x360, char *), 0x5c, nuvec_s) = *(nuvec_s *)(tpv);             \
     char *t = UAT(o, 0x360, char *);                                           \
-    UAT(t, 0x5c, u32) = (tpv)[0];                                              \
-    UAT(t, 0x60, u32) = (tpv)[1];                                              \
-    UAT(t, 0x64, u32) = (tpv)[2];                                              \
-    t = UAT(o, 0x360, char *);                                                 \
-    UAT(o, 0x98, u32) = UAT(t, 0x5c, u32);                                     \
-    UAT(o, 0x9c, u32) = UAT(t, 0x60, u32);                                     \
-    UAT(o, 0xa0, u32) = UAT(t, 0x64, u32);                                     \
-    UAT(o, 0x80, u32) = UAT(t, 0x5c, u32);                                     \
-    UAT(o, 0x84, u32) = UAT(t, 0x60, u32);                                     \
-    UAT(o, 0x88, u32) = UAT(t, 0x64, u32);                                     \
-    *(u32 *)&plr_lastpos.x = UAT(o, 0x80, u32);                                \
-    *(u32 *)&plr_lastpos.y = UAT(o, 0x84, u32);                                \
-    *(u32 *)&plr_lastpos.z = UAT(o, 0x88, u32);                                \
-    UAT(o, 0x8c, u32) = UAT(o, 0x80, u32);                                     \
-    UAT(o, 0x90, u32) = UAT(o, 0x84, u32);                                     \
-    UAT(o, 0x94, u32) = UAT(o, 0x88, u32);                                     \
-    UAT(o, 0x68, u32) = *(u32 *)&v000.x;                                       \
-    UAT(o, 0x6c, u32) = *(u32 *)&v000.y;                                       \
-    UAT(o, 0x70, u32) = *(u32 *)&v000.z;                                       \
+    UAT(o, 0x98, nuvec_s) = UAT(t, 0x5c, nuvec_s);                             \
+    UAT(o, 0x80, nuvec_s) = UAT(t, 0x5c, nuvec_s);                             \
+    plr_lastpos = UAT(o, 0x80, nuvec_s);                                       \
+    UAT(o, 0x8c, nuvec_s) = UAT(o, 0x80, nuvec_s);                             \
+    UAT(o, 0x68, nuvec_s) = v000;                                              \
     if (UAT(o, 0x15d0, i32) != 0) {                                            \
       if (FUN_005e22c0((Unk5e22c0 *)o, 2) == 0)                                \
         UAT(o, 0x15d0, i32) = 0;                                               \
@@ -246,7 +233,7 @@ i32 FUN_00413cf0(void *self, void *unused, void *p3) {
   char *tg;
   char *p;
   char *c;
-  f32 d1, d2, zero;
+  f32 d1, d2;
   if (t == 0x46 || t == 0x6b || t == 0x6c) {
     GameObjectSetCanUse((GameObject_s *)go, UAT(go, 0x9bc, void *), 1, 0x32,
                         0.0f);
@@ -272,25 +259,22 @@ i32 FUN_00413cf0(void *self, void *unused, void *p3) {
         UAT(go, 0x39c, u32) = UAT(go, 0x64, u32);
         return 1;
       }
-      zero = 0.0f;
-      if (UAT(go, 0x15cb, u8) != 0) {
-        tg = UAT(go, 0x418, char *);
-        UAT(go, 0x394, u32) = UAT(tg, 4, u32);
-        UAT(go, 0x398, u32) = UAT(tg, 8, u32);
-        UAT(go, 0x3a0, f32) = zero;
-        UAT(go, 0x39c, u32) = UAT(tg, 0xc, u32);
+      if (UAT(go, 0x15cb, u8) == 0) {
+        if (0.0f <= UAT(go, 0x15d4, f32)) {
+          UAT(UAT(go, 0x112c, char *), 4, u32) |= g_unk0095f730;
+        follow_self:
+          UAT(go, 0x3a0, f32) = 0.0f;
+          UAT(go, 0x394, u32) = UAT(go, 0x5c, u32);
+          UAT(go, 0x398, u32) = UAT(go, 0x60, u32);
+          UAT(go, 0x39c, u32) = UAT(go, 0x64, u32);
+          return 1;
+        }
+      } else {
+        UAT(go, 0x394, nuvec_s) = UAT(UAT(go, 0x418, char *), 4, nuvec_s);
+        UAT(go, 0x3a0, f32) = 0.0f;
         UAT(UAT(go, 0x112c, char *), 8, u32) |= g_unk0095f728;
         UnkAISet((UnkAIResetView *)go, UAT(go, 0x418, u32), 0, 0);
         UAT(go, 0x15cb, u8) = 0;
-        return 1;
-      }
-      if (zero <= UAT(go, 0x15d4, f32)) {
-        UAT(UAT(go, 0x112c, char *), 4, u32) |= g_unk0095f730;
-      follow_self:
-        UAT(go, 0x3a0, f32) = zero;
-        UAT(go, 0x394, u32) = UAT(go, 0x5c, u32);
-        UAT(go, 0x398, u32) = UAT(go, 0x60, u32);
-        UAT(go, 0x39c, u32) = UAT(go, 0x64, u32);
         return 1;
       }
     } else {
@@ -300,8 +284,8 @@ i32 FUN_00413cf0(void *self, void *unused, void *p3) {
           UAT(go, 0x3a0, f32) = 0.0f;
           UAT(go, 0x394, u32) = UAT(go, 0x5c, u32);
           UAT(go, 0x398, u32) = UAT(go, 0x60, u32);
-          UAT(go, 0x15be, u8) = 2;
           UAT(go, 0x39c, u32) = UAT(go, 0x64, u32);
+          UAT(go, 0x15be, u8) = 2;
           return 1;
         }
       } else {
@@ -311,10 +295,8 @@ i32 FUN_00413cf0(void *self, void *unused, void *p3) {
         }
         tg = UAT(go, 0x418, char *);
       }
-      UAT(go, 0x394, u32) = UAT(tg, 4, u32);
-      UAT(go, 0x398, u32) = UAT(tg, 8, u32);
+      UAT(go, 0x394, nuvec_s) = UAT(tg, 4, nuvec_s);
       UAT(go, 0x3a0, f32) = 0.0f;
-      UAT(go, 0x39c, u32) = UAT(tg, 0xc, u32);
       UAT(UAT(go, 0x112c, char *), 8, u32) |= g_unk0095f728;
       UnkAISet((UnkAIResetView *)go, UAT(go, 0x418, u32), 0, 0);
       return 1;

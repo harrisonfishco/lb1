@@ -307,8 +307,8 @@ extern "C" void *NuMemReAllocFn(void *addr, int size, const char *file,
 }
 
 // STUB: LEGOBATMAN 0x006e2090
-// The inlined memcmps: the original branches straight to the report on a
-// mismatch; ours materialises memcmp's -1/0/1 first (484 B).
+// Same size and instructions; only the byte-compare tails of the inlined
+// memcmps load the two buffers in the other order.
 extern "C" void NuMemFreeFn(void *addr, const char *file, int line) {
   MEMBLK_HEAD *head;
   MEMBLK_TAIL *tail;
@@ -321,9 +321,10 @@ extern "C" void NuMemFreeFn(void *addr, const char *file, int line) {
   }
   head = (MEMBLK_HEAD *)addr - 1;
   tail = (MEMBLK_TAIL *)((char *)addr + head->size);
-  if (memcmp(tail->mark, blk_end, 12) != 0)
+  int different;
+  if ((different = memcmp(tail->mark, blk_end, 12)) != 0)
     NuMemDebugUnk006e1bb0(file, line, tail);
-  if (memcmp(head->mark, blk_hdr, 12) != 0)
+  if ((different = memcmp(head->mark, blk_hdr, 12)) != 0)
     NuMemDebugUnk006e1bb0(file, line, head->mark);
   if (head->succ == 0 && head->prev == 0)
     NuMemDebugUnk006e1bb0(file, line);
@@ -346,19 +347,21 @@ extern "C" void NuMemFreeFn(void *addr, const char *file, int line) {
 // Loop tail (corruption checks) and the push scratch register differ.
 extern "C" void NuMemDumpFn(int min_size) {
   MEMBLK_HEAD *p;
-  int size;
 
-  for (p = alloc_list; p != 0;) {
-    size = p->size;
-    if (size >= min_size)
-      NuMemDebugUnk006e1bb0((char *)p + size + 0x2c, p->line, p->cnt, size);
-    p = p->succ;
-    if (p == (MEMBLK_HEAD *)0xfefefefe)
-      NuMemDebugUnk006e1b90();
-    if (p == 0)
-      break;
-    if (p->succ == (MEMBLK_HEAD *)0xfefefefe)
-      NuMemDebugUnk006e1b90();
+  p = alloc_list;
+  if (p != 0) {
+    do {
+      int size = p->size;
+      if (size >= min_size)
+        NuMemDebugUnk006e1bb0((char *)p + size + 0x2c, p->line, p->cnt, size);
+      p = p->succ;
+      if (p == (MEMBLK_HEAD *)0xfefefefe)
+        NuMemDebugUnk006e1b90();
+      if (p == 0)
+        break;
+      if (p->succ == (MEMBLK_HEAD *)0xfefefefe)
+        NuMemDebugUnk006e1b90();
+    } while (p != 0);
   }
   NuMemDebugUnk006e1bb0(totalloc);
 }
@@ -450,14 +453,10 @@ void NuMemCheck(void) {}
 // esi/edi swapped (size vs previous) whichever order the locals take.
 // STUB: LEGOBATMAN 0x006e2530
 NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
-  NUMEMDISCARDABLE *previous;
-  NUMEMDISCARDABLE *pool;
-
-  previous = discardbuff;
-  discardbuff = 0;
-  pool = (NUMEMDISCARDABLE *)NuMemAllocFn(size + sizeof(NUMEMDISCARDABLE),
-                                          __FILE__, 0x7b);
-  discardbuff = previous;
+  NUMEMDISCARDABLE *previous = NuMemSetDiscardable(0);
+  NUMEMDISCARDABLE *pool = (NUMEMDISCARDABLE *)NuMemAllocFn(
+      size + sizeof(NUMEMDISCARDABLE), __FILE__, 0x7b);
+  NuMemSetDiscardable(previous);
   if (pool != 0) {
     pool->capacity = size;
     pool->remaining = size;

@@ -35,13 +35,12 @@ struct Unk4d9290 {
 extern void FUN_0062c8e0(void *);
 extern void ChatterSfx(void *g, i32 a, f32 b);
 
-// STUB: LEGOBATMAN 0x004d9290
+// FUNCTION: LEGOBATMAN 0x004d9290
 void FUN_004d9290(Unk4d9290 *o) {
   FUN_0062c8e0(o);
   o->f15c9 = 0;
-  Unk4d9290Cfg *c = o->a->c;
-  if (*(volatile i16 *)&c->f1ae != -1) {
-    ChatterSfx(o, c->f1ae, (f32)c->f233);
+  if (o->a->c->f1ae != -1) {
+    ChatterSfx(o, o->a->c->f1ae, (f32)o->a->c->f233);
   }
   if (o->a->f18 != 0x401212 && o->f1308 != 0 && !(o->f1312 & 1)) {
     o->f1308 = 0;

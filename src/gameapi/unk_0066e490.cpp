@@ -257,7 +257,7 @@ extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x00851344
 extern f32 g_unk00851344;
 
-// STUB: LEGOBATMAN 0x0066e8b0
+// FUNCTION: LEGOBATMAN 0x0066e8b0
 Unk66e8b0Ent *Unk_0066e8b0(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
                            i32 filter, u32 mask, Unk66e8b0Ent *only) {
   f32 best = g_unk00851344;
@@ -266,11 +266,11 @@ Unk66e8b0Ent *Unk_0066e8b0(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
     Unk66e8b0Ent *p = list->items;
     i32 i = 0;
     if (list->count > 0) {
-      if (only != 0) {
-        p = only;
-        i = list->count;
-      }
       do {
+        if (only != 0) {
+          p = only;
+          i = list->count;
+        }
         if (filter) {
           if (p->f2c != 0)
             goto next;
@@ -278,7 +278,7 @@ Unk66e8b0Ent *Unk_0066e8b0(Unk66e8b0List *list, nuvec_s *pos, f32 *out_dist,
             goto next;
           if (!(p->flags & 2))
             goto next;
-          if (p->mask != 0xffff && (u16)(p->mask & mask) == 0)
+          if (p->mask != -1 && (u16)(p->mask & mask) == 0)
             goto next;
         }
         {

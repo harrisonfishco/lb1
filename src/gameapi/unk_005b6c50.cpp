@@ -1221,37 +1221,34 @@ extern i16 g_unk0096193c;
 extern i32 g_unk00aca58c;
 extern u8 g_unk00ab0648;
 extern f32 g_unk0086a0ac;
-extern f32 g_unk008513fc;
+extern const f32 g_unk008513fc;
 
 // STUB: LEGOBATMAN 0x005b98a0
 i32 Unk5b98a0(void) {
   f32 limit = 0.0f;
-  char *p = (char *)Obj;
   f32 d;
   limit = g_unk0086a0ac;
+  char *p = (char *)Obj;
   if (g_unk0096193c != -1 && g_unk00aca58c == 0) {
-    i32 i;
-    i32 bit;
-    for (i = 0; i < HIGHGAMEOBJECT; i = bit, p += 0x1648) {
-      bit = i + 1;
-      if (p != NULL && (*(u8 *)(p + 0x1fc) & bit) && *(u8 *)(p + 0x257) == 0 &&
+    for (i32 i = 0; i < HIGHGAMEOBJECT; i++, p += 0x1648) {
+      if (p != NULL && (*(u8 *)(p + 0x1fc) & 1) && *(u8 *)(p + 0x257) == 0 &&
           *(u8 *)(p + 0x24c) != 0xff &&
           (*(u32 *)(*(char **)(*(char **)(p + 0x54) + 0x24) + 0x13c) &
            0x800000)) {
         GIZOBSTACLE *o = GizObstacle_FindNearest(
             *(GIZOBSTACLESYS **)((char *)WORLD + 0x47b4), (nuvec_s *)(p + 0x80),
             NULL, &d, 7);
-        if (!(d <= limit)) {
-          d = limit;
+        if (d < limit) {
+          limit = d;
         }
-        if (o != NULL && (*(u8 *)((char *)o + 0xc8) & bit) &&
-            g_unk008513fc > d) {
+        if (o != NULL && (*(u8 *)((char *)o + 0xc8) & 1) &&
+            limit < g_unk008513fc) {
           g_unk00ab0648 = 0;
-          return bit;
+          return 1;
         }
         if (g_unk00ab0648 != 0) {
           g_unk00ab0648 = 0;
-          return bit;
+          return 1;
         }
       }
     }

@@ -75,6 +75,10 @@ void MtlPair006567a0::Destroy() {
   }
 }
 
+struct Colour006567d0 {
+  f32 r, g, b;
+};
+
 struct NUMTL_P;
 extern "C" NUMTL_P *NuMtlCreate(int n);
 extern "C" void NuMtlUpdate(NUMTL_P *mtl);
@@ -84,7 +88,7 @@ struct NUMTL_P {
   char pad0[0x40];
   u32 flags;
   char pad1[0x54 - 0x44];
-  u32 col[3];
+  Colour006567d0 col;
   char pad2[0x70 - 0x60];
   f32 f70;
 };
@@ -101,12 +105,12 @@ struct Lightning006567d0 {
   char pad3d4[8];
   NUMTL_P *m3dc;
   NUMTL_P *m3e0;
-  void Init(u32 r, u32 g, u32 b);
+  void Init();
 };
 
-// STUB: LEGOBATMAN 0x006567d0
-void Lightning006567d0::Init(u32 r, u32 g, u32 b) {
-  f32 v[3];
+// FUNCTION: LEGOBATMAN 0x006567d0
+void Lightning006567d0::Init() {
+  Colour006567d0 white;
   f3d0 = 0.0f;
   b0 = 0;
   flags1 = (flags1 & 0xe0) | 0x20;
@@ -115,24 +119,21 @@ void Lightning006567d0::Init(u32 r, u32 g, u32 b) {
   b3 = 0;
   memset(pad8, 0, 0xc0);
   memset(padc8, 0, 0x300);
-  v[0] = 0.25f;
-  v[1] = 0.25f;
-  v[2] = 0.25f;
+  // The original stores blue, then red, then green.
+  white.b = 0.25f;
+  white.r = 0.25f;
+  white.g = 0.25f;
   m3dc = NuMtlCreate(1);
   m3e0 = NuMtlCreate(1);
   NuMemCpy((char *)m3dc + 0x40, g_defaultMtl29edb64 + 0x40, 8);
   NuMemCpy((char *)m3e0 + 0x40, g_defaultMtl29edb64 + 0x40, 8);
   m3dc->flags = (m3dc->flags & 0xfffffff2) | 2;
   m3dc->f70 = 0.0f;
-  m3dc->col[0] = r;
-  m3dc->col[1] = g;
-  m3dc->col[2] = b;
+  m3dc->col = white;
   NuMtlUpdate(m3dc);
   m3e0->flags = (m3e0->flags & 0xfffffff3) | 3;
   m3e0->f70 = 0.0f;
-  m3e0->col[0] = r;
-  m3e0->col[1] = g;
-  m3e0->col[2] = b;
+  m3e0->col = white;
   NuMtlUpdate(m3e0);
 }
 

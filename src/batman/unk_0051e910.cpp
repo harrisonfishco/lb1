@@ -301,17 +301,16 @@ void __stdcall FUN_0051da90(i16 *px, i16 *py) {
   *py = (i16)(i32)fy;
 }
 
-// STUB: LEGOBATMAN 0x0051ddb0
+// FUNCTION: LEGOBATMAN 0x0051ddb0
 void Unk0051ddb0View::CopyCapture(i32 idx, i32 flag, i32 slot) {
   char *base = (char *)this;
   if (idx >= 0) {
-    i32 s = slot;
     if (flag != 0) {
-      *(i32 *)(base + s * 4 + 0x6558) = idx;
-      NuMemCpy(base + s * 0x80 + 0x6358, base + idx * 0x17c + 0x4ea2, 0x80);
-      return;
+      *(i32 *)(base + slot * 4 + 0x6558) = idx;
+      NuMemCpy(base + slot * 0x80 + 0x6358, base + idx * 0x17c + 0x4ea2, 0x80);
+    } else {
+      NuMemCpy(base + idx * 0x17c + 0x4ea2, base + slot * 0x80 + 0x6358, 0x80);
     }
-    NuMemCpy(base + s * 0x80 + 0x6358, base + idx * 0x17c + 0x4ea2, 0x80);
   }
 }
 
@@ -839,14 +838,14 @@ extern i32 g_unk009cff5c;
 extern i32 g_unk009cff60;
 extern i32 g_unk009cff90;
 extern i32 g_unk009cff94;
-extern i32 *g_unk009d08b4;
+extern i32 g_unk009d08b4; // key count
 extern u8 g_nuKeyboardPages[0x200];
 
 struct RsKeyboardVt {
   char p0[0x1c];
   i32(__stdcall *fn1c)(void *);
   char p1c[0x24 - 0x20];
-  i32(__stdcall *fn24)(void *, i32, i32);
+  i32(__stdcall *fn24)(void *, i32, void *);
   char p28[0x64 - 0x28];
   i32(__stdcall *fn64)(void *);
 };
@@ -858,77 +857,71 @@ struct Unk009d0888Obj {
   char p0[0x24];
   i32 i24;
   i32 i28;
-  i32 Fn51eb90();
+  u8 *Fn51eb90();
 };
 
+static __forceinline u8 *ClearKeyboardPage() {
+  u8 *buf = g_nuKeyboardPages + (g_unk009cff51 << 8);
+  memset(buf, 0, g_unk009d08b4);
+  return buf;
+}
+
 // STUB: LEGOBATMAN 0x0051eb90
-i32 Unk009d0888Obj::Fn51eb90() {
+u8 *Unk009d0888Obj::Fn51eb90() {
   this->i28 = 0;
-  if (g_unk009cff58 & 2) {
-    return *g_unk009d08b4;
+  if ((g_unk009cff58 & 2) || !this->i24) {
+    goto clear;
   }
-  if (!this->i24) {
-    memset(g_nuKeyboardPages + ((i32)g_unk009cff51 << 8), 0, *g_unk009d08b4);
-    return ((i32)g_unk009cff51 << 8) + (i32)g_nuKeyboardPages;
-  }
-  this->i28 = 1;
-  RsKeyboard *k = (RsKeyboard *)this->i24;
-  i32 result;
-  if (k->methods->fn64(k) < 0) {
-    if (k->methods->fn1c(k) < 0) {
-      result = *g_unk009d08b4;
-    } else {
-      result = k->methods->fn64(k);
+  {
+    this->i28 = 1;
+#define KEYBOARD ((RsKeyboard *)this->i24)
+    if (KEYBOARD->methods->fn64(KEYBOARD) < 0) {
+      if (KEYBOARD->methods->fn1c(KEYBOARD) < 0) {
+        return ClearKeyboardPage();
+      }
+      KEYBOARD->methods->fn64(KEYBOARD);
     }
-  } else {
-    result = 0;
-  }
-  u8 page = g_unk009cff51;
-  u8 newpage = page ^ 1;
-  i32 idx = (i32)newpage << 8;
-  g_unk009cff51 = (i8)newpage;
-  if (k->methods->fn24(k, idx + (i32)g_nuKeyboardPages, 0x100)) {
-    return result;
-  }
-  i32 count = *g_unk009d08b4;
-  i32 i = 0;
-  i32 found = 0;
-  g_unk009cff90 = g_unk009cff5c;
-  if (count > 0) {
-    i32 base = (i32)newpage << 8;
-    do {
-      if (g_nuKeyboardPages[base + i] == page) {
-        if (g_unk009cff5c == i) {
-          found = i + 1;
-          break;
-        }
-      } else if (g_unk009cff5c == i) {
+    g_unk009cff51 ^= 1;
+    if (KEYBOARD->methods->fn24(KEYBOARD, 0x100,
+                                g_nuKeyboardPages + (g_unk009cff51 << 8))) {
+#undef KEYBOARD
+      goto clear;
+    }
+    i32 count = g_unk009d08b4;
+    i8 page = g_unk009cff51;
+    i32 held = g_unk009cff5c;
+    g_unk009cff90 = held;
+    i32 found = 0;
+    for (i32 i = 0; i < count; i++) {
+      if (g_nuKeyboardPages[(page << 8) + i] != 0 && held != i) {
         found = i;
         break;
       }
-      i++;
-    } while (i < count);
-  }
-  if (g_unk009cff60) {
-    g_unk009cff60 -= 1;
-    if (found) {
-      g_unk009cff60 = 6;
     }
-    memset(g_nuKeyboardPages + ((i32)newpage << 8), 0, count);
-    if (g_unk009cff5c) {
-      if (!g_nuKeyboardPages[g_unk009cff5c + ((i32)newpage << 8)]) {
+    if (g_unk009cff60) {
+      g_unk009cff60 -= 1;
+      if (found) {
+        g_unk009cff60 = 6;
+      }
+      memset(g_nuKeyboardPages + (page << 8), 0, count);
+      goto check;
+    } else if (found) {
+      held = found;
+      g_unk009cff5c = held;
+    } else {
+    check:
+      if (held && !g_nuKeyboardPages[(page << 8) + held]) {
+        held = 0;
         g_unk009cff5c = 0;
       }
     }
-  } else {
-    if (found) {
-      g_unk009cff5c = found;
+    if (!held) {
+      g_unk009cff94 = 0;
     }
+    return g_nuKeyboardPages + (page << 8);
   }
-  if (!g_unk009cff5c) {
-    g_unk009cff94 = 0;
-  }
-  return ((i32)newpage << 8) + (i32)g_nuKeyboardPages;
+clear:
+  return ClearKeyboardPage();
 }
 
 // FUNCTION: LEGOBATMAN 0x0051ed30
@@ -1299,15 +1292,16 @@ struct StageCfgRuntime {
   PC_INPUT_CONFIG primary[64];
   void ExportConfig(i32 port, PC_INPUT_CONFIG *out, i32 a, i32 bank, i32 key);
   void PromoteConfig(PC_INPUT_CONFIG *arr, i32 count, PC_INPUT_CONFIG *entry);
+  __forceinline void Stage(i32 port, i32 bank, i32 key) {
+    PC_INPUT_CONFIG config;
+    ExportConfig(port, &config, 1, bank, key);
+    PromoteConfig(primary, 64, &config);
+  }
 };
 
-// STUB: LEGOBATMAN 0x0051fa50
+// FUNCTION: LEGOBATMAN 0x0051fa50
 extern "C" void PcInputStageAuxiliaryConfig(i32 port, i32 bank, i32 key) {
-  PC_INPUT_CONFIG config;
-  StageCfgRuntime *runtime;
-  (runtime = (StageCfgRuntime *)g_inputRemap)
-      ->ExportConfig(port, &config, 1, bank, key);
-  runtime->PromoteConfig(runtime->primary, 64, &config);
+  ((StageCfgRuntime *)g_inputRemap)->Stage(port, bank, key);
 }
 
 // FUNCTION: LEGOBATMAN 0x0051fac0
@@ -1370,9 +1364,11 @@ extern i32 nu_keyboard_no_key_state;
 extern f32 FmvOverlayTimer;
 f32 NuTimeGetFrameTime(void);
 
-// STUB: LEGOBATMAN 0x0051fbf0
-extern u8 PcPressedScanCodes[256];
+// The window procedure writes these key states; retail reads each one into a
+// register, as a volatile array does.
+extern volatile u8 PcPressedScanCodes[256];
 
+// FUNCTION: LEGOBATMAN 0x0051fbf0
 extern "C" void PcKeyDown(i32 scan_code) {
   PcPressedScanCodes[scan_code] = 1;
   i32 modifiers = 0;
@@ -1449,9 +1445,8 @@ i32 NuKeyboard_db(i32 key) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009d01a8
-extern u8 PcPressedScanCodes[256];
-
-// from saga-pc nu2api/PCInput.cpp
+extern volatile u8 PcPressedScanCodes[256];
+//  from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051ff50
 extern "C" void PcKeyUp(i32 scan_code) { PcPressedScanCodes[scan_code] = 0; }
 
@@ -1728,7 +1723,7 @@ struct Unk00520b40Obj {
 i32 Unk00520b40Obj::Poll() {
   if (!b4e10) {
     b4e10 = 1;
-    i68b0 = g_unk009d0888.Fn51eb90();
+    i68b0 = (i32)g_unk009d0888.Fn51eb90();
   }
   return 1;
 }
@@ -2145,7 +2140,7 @@ void SvcCaptureView::ServicePendingCapture() {
   }
   if (!keyboard_polled) {
     keyboard_polled = 1;
-    keyboard_state = g_unk009d0888.Fn51eb90();
+    keyboard_state = (i32)g_unk009d0888.Fn51eb90();
   }
   UpdateMouse();
   for (i32 port = 0; port < 14; ++port) {
@@ -2353,50 +2348,54 @@ struct Unk522300View {
   u8 skip[14];
   char pad6353[0x6576 - 0x6353];
   Unk522300Entry e[14];
+  __forceinline i32 FirstPressed(u32 mask, u8 flags, i32 *out1, i32 *out2,
+                                 i32 check) {
+    f4e08 = -1;
+    for (i32 i = 0; i < 14; i++) {
+      if (check != 0 && skip[i] != 0)
+        continue;
+      if (mask & (1 << i))
+        continue;
+      i32 v;
+      i32 w;
+      if ((u32)(i - 10) <= 3) {
+        if ((flags & 0x10) && e[i].b0) {
+          v = e[i].b0;
+          w = e[i].s0;
+        } else if ((flags & 8) && e[i].b1) {
+          v = e[i].b1;
+          w = e[i].s1;
+        } else if ((flags & 4) && e[i].b2) {
+          v = e[i].b2;
+          w = e[i].s2;
+        } else
+          continue;
+      } else {
+        if ((flags & 2) && e[i].b0) {
+          v = e[i].b0;
+          w = e[i].s0;
+        } else if ((flags & 1) && e[i].b2) {
+          v = e[i].b2;
+          w = e[i].s2;
+        } else
+          continue;
+      }
+      if (v == 0)
+        return -1;
+      if (out1)
+        *out1 = v;
+      if (out2)
+        *out2 = w;
+      return i;
+    }
+    return -1;
+  }
 };
 
 // STUB: LEGOBATMAN 0x00522300
 i32 Unk_00522300(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check) {
-  Unk522300View *r = (Unk522300View *)g_inputRemap;
-  r->f4e08 = -1;
-  for (i32 i = 0; i < 14; i++) {
-    if (check != 0 && r->skip[i] != 0)
-      continue;
-    if (mask & (1 << i))
-      continue;
-    i32 v;
-    i32 w;
-    if ((u32)(i - 10) <= 3) {
-      if ((flags & 0x10) && r->e[i].b0) {
-        v = r->e[i].b0;
-        w = r->e[i].s0;
-      } else if ((flags & 8) && r->e[i].b1) {
-        v = r->e[i].b1;
-        w = r->e[i].s1;
-      } else if ((flags & 4) && r->e[i].b2) {
-        v = r->e[i].b2;
-        w = r->e[i].s2;
-      } else
-        continue;
-    } else {
-      if ((flags & 2) && r->e[i].b0) {
-        v = r->e[i].b0;
-        w = r->e[i].s0;
-      } else if ((flags & 1) && r->e[i].b2) {
-        v = r->e[i].b2;
-        w = r->e[i].s2;
-      } else
-        continue;
-    }
-    if (v == 0)
-      return -1;
-    if (out1)
-      *out1 = v;
-    if (out2)
-      *out2 = w;
-    return i;
-  }
-  return -1;
+  return ((Unk522300View *)g_inputRemap)
+      ->FirstPressed(mask, flags, out1, out2, check);
 }
 
 // FUNCTION: LEGOBATMAN 0x005223f0
@@ -2614,30 +2613,27 @@ struct NuKeyboardActionState {
   NuKbRecView records[14];
   char pad1[0x6608 - 0x4e5c - 14 * 0x17c];
   i32 fallback_action;
+  __forceinline void EnableKeyboards(const i16 *keys, i32 count) {
+    i32 recognized = 0;
+    for (i32 i = 0; i < count; ++i) {
+      i32 key = keys[i];
+      if ((u32)(key - 10) <= 3) {
+        recognized = 1;
+        records[key].active = recognized;
+      }
+    }
+    if (!recognized) {
+      i32 key = 10;
+      if (fallback_action != 0) {
+        key = 11;
+      }
+      records[key].active = 1;
+    }
+  }
 };
 // STUB: LEGOBATMAN 0x00522720
 void PcInput_EnableKeyboards(const i16 *keys, i32 count) {
-  i32 recognized;
-  i32 i;
-  NuKeyboardActionState *state;
-
-  recognized = 0;
-  state = (NuKeyboardActionState *)g_inputRemap;
-  for (i = 0; i < count; ++i) {
-    i32 key;
-    key = keys[i];
-    if ((u32)(key - 10) <= 3) {
-      recognized = 1;
-      state->records[key].active = recognized;
-    }
-  }
-  if (!recognized) {
-    i32 key = 10;
-    if (state->fallback_action != 0) {
-      key = 11;
-    }
-    state->records[key].active = 1;
-  }
+  ((NuKeyboardActionState *)g_inputRemap)->EnableKeyboards(keys, count);
 }
 
 struct RsCom;

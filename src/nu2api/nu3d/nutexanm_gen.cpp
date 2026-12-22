@@ -107,50 +107,60 @@ NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4) {
   return anm;
 }
 
-// STUB: LEGOBATMAN 0x00711660
-// does not compile yet: C2065: 'TEXANIM_CMP_EQ' : undeclared identifier
-#if 0
-// from saga-pc nu2api/nu3d_includes.cpp
-i32 TextureAnimationConditionPrivate(i32 condition, i32 texture, i32 value) {
-    switch (condition) {
-        case TEXANIM_CMP_EQ:
-            if (texture == value) {
-                return 1;
-            }
-            break;
-        case TEXANIM_CMP_LT:
-            if (texture < value) {
-                return 1;
-            }
-            break;
-        case TEXANIM_CMP_GT:
-            if (texture > value) {
-                return 1;
-            }
-            break;
-        case TEXANIM_CMP_LE:
-            if (texture <= value) {
-                return 1;
-            }
-            break;
-        case TEXANIM_CMP_GE:
-            if (texture >= value) {
-                return 1;
-            }
-            break;
-        case TEXANIM_CMP_NE:
-            if (texture != value) {
-                return 1;
-            }
-            break;
+// The condition is the operator index NuTexAnmParseCompareOp returns.
+// FUNCTION: LEGOBATMAN 0x00711660
+static i32 TextureAnimationConditionPrivate(i32 condition, i32 texture,
+                                            i32 value) {
+  switch (condition) {
+  case 0:
+    if (texture == value) {
+      return 1;
     }
-    return 0;
+    break;
+  case 1:
+    if (texture < value) {
+      return 1;
+    }
+    break;
+  case 2:
+    if (texture > value) {
+      return 1;
+    }
+    break;
+  case 3:
+    if (texture <= value) {
+      return 1;
+    }
+    break;
+  case 4:
+    if (texture >= value) {
+      return 1;
+    }
+    break;
+  case 5:
+    if (texture != value) {
+      return 1;
+    }
+    break;
+  }
+  return 0;
 }
-#endif
 
-// 0 '=', 1 '<', 2 '>', 3 '<=', 4 '>=', 5 '!=' or '<>'. Bytes match except the
-// placement of the shared `return 5` block; not matched yet.
-// STUB: LEGOBATMAN 0x007116d0
+// Keeps TextureAnimationConditionPrivate alive and static until its callers
+// (0x007126c0, 0x007127b0) are in this file.
+i32 Unk_InlineUser_00711660(const i16 *code, const i32 *reg) {
+  i32 n = 0;
+  if (TextureAnimationConditionPrivate(code[0], *reg, code[1])) {
+    n++;
+  }
+  if (TextureAnimationConditionPrivate(code[2], *reg, code[3])) {
+    n++;
+  }
+  return n;
+}
+
+// 0 '=', 1 '<', 2 '>', 3 '<=', 4 '>=', 5 '!=' or '<>'.
+// FUNCTION: LEGOBATMAN 0x007116d0
 static int NuTexAnmParseCompareOp(NuParse *p) {
   char *t;
   NuParseUnk006da8d0(p);
@@ -161,12 +171,13 @@ static int NuTexAnmParseCompareOp(NuParse *p) {
     case '=':
       return 3;
     case '>':
-      return 5;
+      goto not_equal;
     }
     return 1;
   case '>':
     return t[1] == '=' ? 4 : 2;
   case '!':
+  not_equal:
     return 5;
   case '=':
     return 0;

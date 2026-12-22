@@ -44,6 +44,10 @@ extern f32 g_unk0095fd2c[3];
 
 // Nearest valid target in the world's 0x12c-byte entry array, in front of the
 // player (a pickup/grab candidate).
+struct Unk664ab0Vec {
+  f32 x, y, z;
+};
+
 // STUB: LEGOBATMAN 0x00664ab0
 void *FUN_00664ab0(void *world, char *player) {
   i32 i;
@@ -59,19 +63,18 @@ void *FUN_00664ab0(void *world, char *player) {
           (*(u8 *)(entry + 0xa8) & 8)) {
         u16 id = *(u16 *)(entry + 0x10e);
         if (id == 0xffff || *(u16 *)(player + 0x15b8) != id) {
-          f32 v[6];
-          f32 *dir = v;
-          f32 *diff = v + 3;
+          Unk664ab0Vec diff;
+          Unk664ab0Vec dir;
           f32 radius;
-          f32 d = NuVecDistSqr(entry + 0x40, player + 0x80, diff);
+          f32 d = NuVecDistSqr(entry + 0x40, player + 0x80, &diff);
           g_unk00ab0648 = 1;
           if (!(d < 4.0f))
             g_unk00ab0648 = 0;
           if (best > d) {
             radius = *(f32 *)(player + 0x1dc) + (f64)0.35f;
             if (d < radius * radius) {
-              NuVecRotateY(dir, g_unk0095fd2c, *(u16 *)(player + 0x58));
-              if (dir[2] * diff[2] + dir[0] * diff[0] > g_unk00851130) {
+              NuVecRotateY(&dir, g_unk0095fd2c, *(u16 *)(player + 0x58));
+              if (dir.x * diff.x + dir.z * diff.z > 0.0f) {
                 best = d;
                 result = entry;
               }
@@ -274,10 +277,9 @@ u32 ObjHitObj_Flags(void *o);
 void PlayGruntSfx(void *o);
 void PlayJumpSfx(void *o, i32 type);
 
-// STUB: LEGOBATMAN 0x00665120
+// FUNCTION: LEGOBATMAN 0x00665120
 void FUN_00665120(char *o) {
   f32 m[16];
-  f32 tmp[3];
   f32 vel[3];
   Unk00665120Part part;
   char *p;
@@ -297,10 +299,10 @@ void FUN_00665120(char *o) {
   *(u32 *)(*(char **)(o + 0x9bc) + 0xa0) |= 0x40000000;
   if (*(f32 *)(o + 0x988) == 0.0f) {
     vel[0] = -NuSinApprox(*(u16 *)(o + 0x58)) * g_unk00967cf8;
-    vel[1] = g_unk00967cf4;
     vel[2] = -NuSinApprox(*(u16 *)(o + 0x58) + 0x4000) * g_unk00967cf8;
+    vel[1] = g_unk00967cf4;
   } else {
-    Jump_CalcLaunchVel(vel, tmp, (f32 *)(o + 0x94c), (f32 *)&g_unk00ab056c,
+    Jump_CalcLaunchVel(vel, &m[12], (f32 *)(o + 0x94c), (f32 *)&g_unk00ab056c,
                        g_unk00967cf8, g_unk00967cfc);
   }
   part.w[2] = (u32)vel;
@@ -423,7 +425,7 @@ extern char *g_unk00ab364c;
 extern i32 g_unk00ab0598;
 void FUN_00664f90(char *o, f32 *m);
 
-// STUB: LEGOBATMAN 0x00665610
+// FUNCTION: LEGOBATMAN 0x00665610
 void FUN_00665610(void) {
   i32 i;
   f32 m[16];
@@ -436,17 +438,17 @@ void FUN_00665610(void) {
       frame = AnimListFrame(*(CHARACTERMODEL_s **)(o + 0x50),
                             *(i16 *)(o + 0x9d0), 0);
       p = AnimPlaying((ANIMPACKET_s *)(o + 8), *(i16 *)(o + 0x9d0), 1, 0);
-      if ((frame <= 1.0f || p == 0 || *p < frame) &&
-          0.0f < *(f32 *)(o + 0x98c)) {
-        char *s = *(char **)(o + 0x9bc);
-        NuSpecialDrawAt(*(char **)(s + 0xb0) + 0x30, s);
-      } else {
+      if ((frame > 1.0f && p != 0 && frame <= *p) ||
+          *(f32 *)(o + 0x98c) <= 0.0f) {
         if (*(f32 *)(o + 0x970) == 0.0f) {
           *(f32 *)(o + 0x970) = *(f32 *)(o + 0x98c);
         }
         FUN_00664f90(o, m);
         NuSpecialDrawAt(*(char **)(*(char **)(o + 0x9bc) + 0xb0) + 0x30, m);
         g_unk00ab0598 = 0;
+      } else {
+        char *s = *(char **)(o + 0x9bc);
+        NuSpecialDrawAt(*(char **)(s + 0xb0) + 0x30, s);
       }
     }
   }

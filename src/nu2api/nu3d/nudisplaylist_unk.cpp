@@ -280,7 +280,7 @@ struct Unk0073a920 {
   int Run(int a, int b);
 };
 
-// STUB: LEGOBATMAN 0x0073a920
+// FUNCTION: LEGOBATMAN 0x0073a920
 int Unk0073a920::Run(int a, int b) {
   int i;
   int n;
@@ -295,16 +295,10 @@ int Unk0073a920::Run(int a, int b) {
   if (first) {
     total = 1;
   }
-  if (count != 0) {
-    Unk0073a920Item **pp = list;
-    int c = count;
-    do {
-      if ((*pp)->flag5) {
-        total++;
-      }
-      pp++;
-      c--;
-    } while (c != 0);
+  for (i = 0; i != count; i++) {
+    if (list[i]->flag5) {
+      total++;
+    }
   }
   f14 = (total % 2) ? f0c : f10;
   n = 0;

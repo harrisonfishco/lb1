@@ -73,8 +73,9 @@ char *edGizShadow_GetOutputName(GIZMO *gizmo, i32 output_index) {
 // FUNCTION: LEGOBATMAN 0x0066f5f0
 i32 edGizShadow_GetNumOutputs(GIZMO *gizmo) { return 1; }
 
-// FUNCTION: LEGOBATMAN 0x0066f600
-static void edGizShadow_SetPreset(EDGIZSHADOW *shadow, i32 preset) {
+// The body of edGizShadow_SetPreset: ReserveBufferSpace inlines it, Load calls
+// the out-of-line function.
+static __forceinline void SetPresetInl(EDGIZSHADOW *shadow, i32 preset) {
   switch (preset) {
   case 0:
     shadow->preset = 0;
@@ -110,9 +111,13 @@ static void edGizShadow_SetPreset(EDGIZSHADOW *shadow, i32 preset) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0066f6f0
-// matches except that our cl inlines the version-8 SetPreset(shadow, 1)
-// call, which the original keeps as a call (SetPreset(shadow, 0) tried).
+// FUNCTION: LEGOBATMAN 0x0066f600
+static __declspec(noinline) void edGizShadow_SetPreset(EDGIZSHADOW *shadow,
+                                                       i32 preset) {
+  SetPresetInl(shadow, preset);
+}
+
+// FUNCTION: LEGOBATMAN 0x0066f6f0
 i32 edGizShadow_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL || world->shadow_editor == NULL)
@@ -157,12 +162,12 @@ i32 edGizShadow_Load(void *world_ptr, void *unused) {
     if (version >= 9) {
       shadow->f24 = EdFileReadFloat();
       if (version == 9) {
-        shadow->f24 = 1.8f;
+        shadow->f24 = 0.9f;
         edGizShadow_SetPreset(shadow, version - 8);
         goto apply;
       }
     } else {
-      shadow->f24 = 1.8f;
+      shadow->f24 = 0.9f;
     }
     if (version < 8) {
       if (world->area != NULL)
@@ -174,7 +179,7 @@ i32 edGizShadow_Load(void *world_ptr, void *unused) {
     } else if (version < 11) {
       edGizShadow_SetPreset(shadow, 1);
     } else if (version < 12) {
-      if (shadow->f0c < 0.05)
+      if (shadow->f0c < (f64)0.05f)
         shadow->f0c = 0.4f;
     }
   apply:
@@ -193,7 +198,7 @@ void *edGizShadow_ReserveBufferSpace(void *world_ptr) {
   world->shadow_editor->direction.x = -2.0f;
   world->shadow_editor->direction.y = -10.0f;
   world->shadow_editor->direction.z = -2.0f;
-  edGizShadow_SetPreset(world->shadow_editor, 1);
+  SetPresetInl(world->shadow_editor, 1);
   world->shadow_editor->preset = 0;
   return world->shadow_editor;
 }

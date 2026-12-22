@@ -13,11 +13,7 @@ static f32 NuFsign(f32 f);
 static i32 NuASin(f32 sin);
 
 // STUB: LEGOBATMAN 0x004ff310
-short FUN_004ff310(f32 c) {
-  i32 r = 0x4000;
-  r -= NuASin(c);
-  return (short)r;
-}
+short FUN_004ff310(f32 c) { return (short)(0x4000 - NuASin(c)); }
 
 // FUNCTION: LEGOBATMAN 0x004ff340
 static f32 NuSinApprox(i32 angle);

@@ -172,18 +172,16 @@ i32 FUN_00637710(char *obj) {
   return -1;
 }
 
-// STUB: LEGOBATMAN 0x00637880
+// FUNCTION: LEGOBATMAN 0x00637880
 char *FUN_00637880(char *me) {
-  f32 thresh;
+  f32 dist2;
   if (g_unk0096058c != -1 && *(i8 *)(me + 0x9db) == g_unk0096058c) {
-    thresh = g_unk0086e0c8;
+    dist2 = g_unk0086e0c8;
   } else {
-    thresh = g_unk00965488 * g_unk00965488;
+    dist2 = g_unk00965488 * g_unk00965488;
   }
-  f32 dist2 = thresh;
   f32 dist1 = dist2;
   char *best1 = 0;
-  i32 off = 0;
   char *best2 = 0;
   i32 n;
   if (g_unk00965484 == 3) {
@@ -191,11 +189,10 @@ char *FUN_00637880(char *me) {
   } else {
     n = 8;
   }
-  i32 i;
-  for (i = 0; i < n; i++, off += 0x1648) {
+  for (i32 i = 0; i < n; i++) {
     char *o;
     if (g_unk00965484 == 3) {
-      o = g_unk00ab364c + off;
+      o = g_unk00ab364c + i * 0x1648;
     } else {
       o = Player[i];
     }
@@ -207,15 +204,15 @@ char *FUN_00637880(char *me) {
         !(*(u8 *)(o + 0x1414) & 0x10)) {
       NUVEC d;
       f32 dist = NuVecDistSqr((NUVEC *)(me + 0x5c), (NUVEC *)(o + 0x5c), &d);
-      if (dist1 > dist) {
+      if (dist < dist1) {
         NuVecRotateY(&d, &d, -*(u16 *)(me + 0x246));
-        if (0.0f > d.z) {
+        if (d.z < 0.0f) {
           dist1 = dist;
           best1 = o;
         }
       }
       if (g_unk00ace070 & 0x10) {
-        if (dist2 > dist) {
+        if (dist < dist2) {
           dist2 = dist;
           best2 = o;
         }
@@ -227,14 +224,12 @@ char *FUN_00637880(char *me) {
   return best2;
 }
 
-// STUB: LEGOBATMAN 0x00637a70
+// FUNCTION: LEGOBATMAN 0x00637a70
 char *FUN_00637a70(char *src) {
-  i32 off = 0;
-  i32 i = 0;
   char *best = 0;
   i32 n = HIGHGAMEOBJECT;
-  for (; i < n; i++, off += 0x1648) {
-    char *o = (char *)Obj + off;
+  for (i32 i = 0; i < n; i++) {
+    char *o = (char *)Obj + i * 0x1648;
     if (o != 0 && (*(u32 *)(o + 0x1fc) & 1) && (*(u32 *)(o + 0x1fc) & 0x1000) &&
         o != src && *(u8 *)(o + 0x257) == 0 && !(*(u8 *)(o + 0x9ed) & 2) &&
         (g_unk0096058c == -1 || *(i8 *)(o + 0x9db) != g_unk0096058c) &&

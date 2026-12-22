@@ -123,21 +123,24 @@ struct ListNodeView {
 extern ListNodeView *g_listA_ad74d0;
 extern ListNodeView *g_listB_ad7534;
 
+static inline void ListPushFront(ListNodeView *&head, ListNodeView *n) {
+  n->next = head;
+  if (head != 0) {
+    head->prev = n;
+  }
+  n->prev = 0;
+  head = n;
+}
+
 // STUB: LEGOBATMAN 0x006c91b0
 void ListMoveAllToFront(void) {
-  ListNodeView *head = g_listB_ad7534;
   ListNodeView *cur = g_listA_ad74d0;
   if (cur != 0) {
-    head = g_listB_ad7534;
+    ListNodeView *head = g_listB_ad7534;
     do {
       ListNodeView *n = cur;
       cur = cur->next;
-      n->next = head;
-      if (head != 0) {
-        head->prev = n;
-      }
-      n->prev = 0;
-      head = n;
+      ListPushFront(head, n);
     } while (cur != 0);
     g_listB_ad7534 = head;
     g_listA_ad74d0 = cur;

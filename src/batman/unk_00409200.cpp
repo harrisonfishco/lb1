@@ -23,17 +23,14 @@ struct Obj004099f0 {
 void FUN_00409230(char *p) {
   if (p) {
     memset(p, 0, 0x4b04);
-    char *a = p + 0x4ac0;
-    for (i32 i = 0x40; i != 0; i--) {
-      a[-0x40] = -1;
-      *a = -1;
-      a++;
+    for (i32 i = 0; i < 0x40; i++) {
+      p[0x4a80 + i] = -1;
+      p[0x4ac0 + i] = -1;
     }
-    i32 *b = (i32 *)(p + 0x244);
-    for (i32 j = 0x20; j != 0; j--) {
+    for (i32 j = 0; j < 0x20; j++) {
+      i32 *b = (i32 *)(p + j * 0x254 + 0x244);
       b[0] = -1;
       b[1] = -1;
-      b = (i32 *)((char *)b + 0x254);
     }
   }
 }
@@ -379,13 +376,15 @@ void FUN_0040a6b0(char *a, char *objs) {
         if (idx <= 0x1f) {
           char **slot = &tbl[idx];
           if (*slot == 0) {
-            char *o = 0;
+            char *o;
             if (objs != 0) {
               o = objs + idx * 0x254;
               if (!(*(u16 *)(o + 0x250) & 1)) {
                 *(u16 *)(o + 0x250) |= 1;
                 *(i32 *)o = 0;
               }
+            } else {
+              o = 0;
             }
             *slot = o;
           }

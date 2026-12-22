@@ -87,17 +87,15 @@ struct Slot00ad1080 {
   char pad14[0xc];
 };
 extern Slot00ad1080 g_unk00ad1080[1];
-// STUB: LEGOBATMAN 0x00642ac0
+// FUNCTION: LEGOBATMAN 0x00642ac0
 Slot00ad1080 *Unk_00642ac0(void *p) {
-  i32 i = 0;
-  if (p) {
-    for (; i < 1; i++) {
-      if (g_unk00ad1080[i].active && g_unk00ad1080[i].ptr == p)
-        return &g_unk00ad1080[i];
-    }
+  if (!p)
     return 0;
+  for (i32 i = 0; i < 1; i++) {
+    if (g_unk00ad1080[i].active && g_unk00ad1080[i].ptr == p)
+      return &g_unk00ad1080[i];
   }
-  return (Slot00ad1080 *)i;
+  return 0;
 }
 
 struct Unk00ad1080 {

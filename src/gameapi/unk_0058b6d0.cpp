@@ -210,10 +210,9 @@ struct Flag254View : Unk00589130 {
   char *Unk589130Pad(int n, unsigned align, int clear);
 };
 
-// STUB: LEGOBATMAN 0x005891b0
+// FUNCTION: LEGOBATMAN 0x005891b0
 char *Flag254View::Unk589130Pad(int n, unsigned align, int clear) {
-  int m = n - 1;
-  int a = ((m <= 0) - 1) & m;
+  int a = n - 1 > 0 ? n - 1 : 0;
   int total = (GetBit2() + ((a / 32) + 1) * 16) * 2 + GetBit();
   char *p = Alloc(total, align, clear);
   NuMemCpy(p + GetBit(), "BAADFOODBAADFOOD", GetBit2());
@@ -368,20 +367,23 @@ struct ChainOwner {
   char pad14[0x248];
   ChainNode *head;
   void Unlink(char *arg, i32 unused);
+  void Link(ChainNode *node) {
+    node->next = head;
+    head = node;
+  }
+  void Push(ChainNode *node) {
+    if (node) {
+      Unlink((char *)node, 0x40);
+      Link(node);
+      count++;
+      count2++;
+    }
+  }
 };
 extern ChainOwner *g_chain_owner;
 
 // STUB: LEGOBATMAN 0x00589590
-void ChainPush(ChainNode *node) {
-  ChainOwner *owner = g_chain_owner;
-  if (node) {
-    owner->Unlink((char *)node, 0x40);
-    node->next = owner->head;
-    owner->head = node;
-    owner->count++;
-    owner->count2++;
-  }
-}
+void ChainPush(ChainNode *node) { g_chain_owner->Push(node); }
 
 #include <string.h>
 extern void *g_unk_vtbl_008680e4[];
@@ -602,11 +604,8 @@ char *Counter0058a240::FindNext(char *prev) {
   i32 i = *(signed char *)(prev + 0x80);
   if (!tables[i])
     return 0;
-  char *t = tables[i];
-  if (!t)
-    return 0;
   char **p = &tables[i];
-  t = *p;
+  char *t = *p;
   if (!t)
     return 0;
   i32 j = (prev - t - 4) / 0x8c + 1;
@@ -858,7 +857,8 @@ char *__stdcall FUN_0058ae20(char *item) {
           }
         }
         pp++;
-      } while (pp < &g_unk0095e39c[32]);
+        j = 0;
+      } while ((i32)pp < (i32)&g_unk0095e39c[32]);
     }
     return 0;
   }
@@ -966,7 +966,6 @@ void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 // STUB: LEGOBATMAN 0x0058b120
 int RtlDynamicAllocUnk(void) {
   RtlDynLightUnk *light;
-  u16 uid;
   if (rtl_dynamic_pool == 0) {
     return -1;
   }
@@ -997,7 +996,7 @@ int RtlDynamicAllocUnk(void) {
     light->dz = 1.0f;
     light->blend = 0.0f;
     light->intensity = 1.0f;
-    light->f84 = 0.0f;
+    light->f84 = 0.5f;
     light->next = -1;
     light->prev = -1;
     light->modifier = 0;
@@ -1006,11 +1005,8 @@ int RtlDynamicAllocUnk(void) {
     light->w88 = 0;
     NuVecRotateX((NUVEC *)&light->dx, (NUVEC *)&light->dx, light->pitch);
     NuVecRotateY((NUVEC *)&light->dx, (NUVEC *)&light->dx, light->yaw);
-    uid = rtl_uid_unk;
-    light->uid = uid;
-    uid = uid + 1;
-    rtl_uid_unk = uid;
-    if (uid == 0) {
+    light->uid = rtl_uid_unk;
+    if ((rtl_uid_unk = rtl_uid_unk + 1) == 0) {
       rtl_uid_unk = 1;
     }
     ++rtl_dynamic_cnt;
@@ -1504,25 +1500,24 @@ void FUN_0058bf70(char *o, i32 flag) {
   I(0x74) = 0;
   F(0x7c) = 0.0f;
   I(0x78) = 0;
+  (*(Unk58bf70Vec *)(o + 0xf8)) = zero;
   F(0x2c8) = 1.0f;
   I(0x80) = 0;
-  (*(Unk58bf70Vec *)(o + 0xf8)) = zero;
   (*(Unk58bf70Vec *)(o + 0xb0)) = zero;
   (*(Unk58bf70Vec *)(o + 0xd4)) = g_unk009695f8;
   (*(Unk58bf70Vec *)(o + 0xbc)) = zero;
   (*(Unk58bf70Vec *)(o + 0xe0)) = g_unk009695f8;
   (*(Unk58bf70Vec *)(o + 0xc8)) = zero;
-  (*(Unk58bf70Vec *)(o + 0xe8)) = g_unk009695f8;
   (*(Unk58bf70Vec *)(o + 0xec)) = g_unk009695f8;
   F(0x2dc) = 1.0f;
-  F(0x2e0) = 1.0f;
-  F(0x2e4) = 1.0f;
-  if (flag == 0) {
-    F(0x94) = 1.0f;
+  F(0x2e0) = 0.0f;
+  F(0x2e4) = 0.0f;
+  if (flag != 0) {
+    F(0x94) = 0.0f;
     I(0x84) = 0;
-    F(0xa8) = 1.0f;
+    F(0xa8) = 0.0f;
     *(u16 *)(o + 0xac) = 0;
-    F(0x2d8) = 1.0f;
+    F(0x2d8) = 0.0f;
   }
 #undef F
 #undef I
@@ -1531,16 +1526,62 @@ void FUN_0058bf70(char *o, i32 flag) {
 // GLOBAL: LEGOBATMAN 0x00a3747c
 extern i32 g_unk00a3747c;
 
-// STUB: LEGOBATMAN 0x0058c100
+// FUNCTION: LEGOBATMAN 0x0058c100
 // Original: edx = lighting data, edi = light, strength and flag on the stack
-// (register convention; callers are in 0x58cc00). Stack-arg version here.
+// (register convention; callers are in 0x58cc00).
 // Top-N insertion sort of a light into the per-kind slot tables of the data.
-void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag) {
+static void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag) {
   i32 i;
   i32 j;
 #define IDS(o) ((RTL_LIGHT **)(d + (o)))
 #define VALS(o) ((f32 *)(d + (o)))
-  if (light->type == 1) {
+  switch (light->type) {
+  default:
+    if (flag != 0) {
+      if (light->type == 9) {
+        for (i = 0; i < 1; i++) {
+          if (VALS(0x7c)[i] < v) {
+            for (j = 0; j != i; j--) {
+              IDS(0x78)[j] = IDS(0x78)[j - 1];
+              VALS(0x7c)[j] = VALS(0x7c)[j - 1];
+            }
+            IDS(0x78)[i] = light;
+            VALS(0x7c)[i] = v;
+            i32 *n = (i32 *)(d + 0x80);
+            *n = *n + 1 < 1 ? *n + 1 : 1;
+            return;
+          }
+        }
+      } else {
+        for (i = 0; i < 5; i++) {
+          if (VALS(0x60)[i] < v) {
+            for (j = 4; j != i; j--) {
+              IDS(0x4c)[j] = IDS(0x4c)[j - 1];
+              VALS(0x60)[j] = VALS(0x60)[j - 1];
+            }
+            IDS(0x4c)[i] = light;
+            VALS(0x60)[i] = v;
+            i32 *n = (i32 *)(d + 0x74);
+            *n = *n + 1 < 5 ? *n + 1 : 5;
+            return;
+          }
+        }
+      }
+    } else {
+      for (i = 0; i < 3; i++) {
+        if (VALS(0x0c)[i] < v) {
+          for (j = 2; j != i; j--) {
+            IDS(0x00)[j] = IDS(0x00)[j - 1];
+            VALS(0x0c)[j] = VALS(0x0c)[j - 1];
+          }
+          IDS(0x00)[i] = light;
+          VALS(0x0c)[i] = v;
+          return;
+        }
+      }
+    }
+    break;
+  case 1:
     for (i = 0; i < 3; i++) {
       if (VALS(0x24)[i] < v) {
         for (j = 2; j != i; j--) {
@@ -1552,46 +1593,7 @@ void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag) {
         return;
       }
     }
-  } else if (flag == 0) {
-    for (i = 0; i < 3; i++) {
-      if (VALS(0x0c)[i] < v) {
-        for (j = 2; j != i; j--) {
-          IDS(0x00)[j] = IDS(0x00)[j - 1];
-          VALS(0x0c)[j] = VALS(0x0c)[j - 1];
-        }
-        IDS(0x00)[i] = light;
-        VALS(0x0c)[i] = v;
-        return;
-      }
-    }
-  } else if (light->type == 9) {
-    for (i = 0; i < 1; i++) {
-      if (VALS(0x7c)[i] < v) {
-        for (j = 0; j != i; j--) {
-          IDS(0x78)[j] = IDS(0x78)[j - 1];
-          VALS(0x7c)[j] = VALS(0x7c)[j - 1];
-        }
-        IDS(0x78)[i] = light;
-        VALS(0x7c)[i] = v;
-        i32 *n = (i32 *)(d + 0x80);
-        *n = *n + 1 > 1 ? 1 : *n + 1;
-        return;
-      }
-    }
-  } else {
-    for (i = 0; i < 5; i++) {
-      if (VALS(0x60)[i] < v) {
-        for (j = 4; j != i; j--) {
-          IDS(0x4c)[j] = IDS(0x4c)[j - 1];
-          VALS(0x60)[j] = VALS(0x60)[j - 1];
-        }
-        IDS(0x4c)[i] = light;
-        VALS(0x60)[i] = v;
-        i32 *n = (i32 *)(d + 0x74);
-        *n = *n + 1 > 5 ? 5 : *n + 1;
-        return;
-      }
-    }
+    break;
   }
 #undef IDS
 #undef VALS
@@ -2049,8 +2051,6 @@ extern f32 rtlwob;
 f32 NuFsqrt(f32 f);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 void NuVec4MtxTransform(f32 *out, nuvec_s *v, numtx_s *m);
-void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag);
-
 // STUB: LEGOBATMAN 0x0058cc00
 // Per-object light gather (saga-pc rtlApplySetScaleLoop) with LB1's extra
 // arguments: a4 = view matrix, a5 = view-space test output, a7 = skip
@@ -2732,14 +2732,24 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
 extern f32 g_unk0095e224;
 extern "C" void FUN_006878f0(f32 *m, f32 *rot);
 
+struct Unk58f250V4 {
+  f32 x, y, z, w;
+  void Store(f32 *dst) const {
+    dst[0] = x;
+    dst[1] = y;
+    dst[2] = z;
+    dst[3] = w;
+  }
+};
+
 // STUB: LEGOBATMAN 0x0058f250
 void __stdcall FUN_0058f250(f32 *m, f32 *p) {
-  V3 pos = *(V3 *)p;
-  V3 rot = *(V3 *)(p + 3);
-  V3 off;
-  V3 t;
+  __declspec(align(16)) V3 pos = *(V3 *)p;
+  __declspec(align(16)) V3 rot = *(V3 *)(p + 3);
+  __declspec(align(16)) V3 off;
+  __declspec(align(16)) Unk58f250V4 t;
   f32 nk = -g_unk0095e224;
-  rot.x = rot.x * nk;
+  rot.x = nk * rot.x;
   rot.y = nk * rot.y;
   rot.z = nk * rot.z;
   NuMtxCopyInline(m, (f32 *)&vumtx_identity);
@@ -2750,8 +2760,6 @@ void __stdcall FUN_0058f250(f32 *m, f32 *p) {
   t.x = pos.x + off.x;
   t.y = pos.y + off.y;
   t.z = pos.z + off.z;
-  m[12] = t.x;
-  m[13] = t.y;
-  m[14] = t.z;
+  t.Store(m + 12);
   m[15] = 1.0f;
 }

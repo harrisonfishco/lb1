@@ -1071,10 +1071,9 @@ struct World005e4c60 {
 static __forceinline CLIMB_SLOT *ClimbFind005e4c60(CLIMB_SYSTEM *s,
                                                    AIPATHCNX *connection) {
   i32 i;
-  CLIMB_SLOT *p = s->objects;
-  for (i = 0; i < s->count; i++, p++) {
-    if (p->connection == connection) {
-      return p;
+  for (i = 0; i < s->count; i++) {
+    if (s->objects[i].connection == connection) {
+      return &s->objects[i];
     }
   }
   return 0;
@@ -1190,7 +1189,9 @@ void FUN_005e4c60(World005e4c60 *world, AIPATHCNX *connection,
     if (connection != 0 && info != 0) {
       CLIMB_SLOT *object = ClimbFind005e4c60(world->climb, connection);
       if (object == 0) {
-        object = ClimbAlloc005e4c60(world->climb);
+        if (world->climb->count < world->climb->capacity) {
+          object = &world->climb->objects[world->climb->count++];
+        }
       }
       if (object != 0) {
         object->flags = (object->flags & ~2) | 1;

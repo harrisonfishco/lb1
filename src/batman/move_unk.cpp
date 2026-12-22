@@ -1399,12 +1399,14 @@ void FUN_004cc1e0(GameObject_s *object, i32 flag) {
     ForceGlowCode((MoveObj *)object, 0xc6);
     return;
   }
-  if (g_unk00936e34 == 0) {
+  if (g_unk00936e34 != 0) {
+    if (b != 0) {
+      object->cable157c = CreateCable2(object, b, 1, 4);
+    } else if (a != 0) {
+      object->cable157c = CreateCable(object, a, 1, 4);
+    }
+  } else {
     object->cable157c = CreateCable(object, a, 1, 0);
-  } else if (b != 0) {
-    object->cable157c = CreateCable2(object, b, 1, 4);
-  } else if (a != 0) {
-    object->cable157c = CreateCable(object, a, 1, 4);
   }
   type = object->type15b0;
   if (type == g_unk00936448 || type == g_unk00936444) {

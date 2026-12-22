@@ -39,19 +39,12 @@ public:
 
 // STUB: LEGOBATMAN 0x00693610
 bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 layer) {
-  if (layer == 0 || count > 1) {
-    bool r = UnfilteredHasLayer(layer);
-    if (filtered) {
-      if (r && layer == 0) {
-        u32 f = desc->flags1b4;
-        if (f & 1)
-          return true;
-      }
-      return false;
-    }
-    return r;
-  }
-  return false;
+  if (layer != 0 && count <= 1)
+    return false;
+  bool r = UnfilteredHasLayer(layer);
+  if (filtered)
+    return r && layer == 0 && (desc->flags1b4 & 1);
+  return r;
 }
 
 // FUNCTION: LEGOBATMAN 0x00693660
@@ -110,14 +103,14 @@ struct Unk693b10Key {
   u8 pad15[0x68 - 0x15];
 };
 
-// STUB: LEGOBATMAN 0x00693b10
+// FUNCTION: LEGOBATMAN 0x00693b10
 void FUN_00693b10(u32 *out, u32 a, u32 b) {
   u32 tmp[2];
   Unk693b10Key key;
   memset(&key, 0, sizeof(key));
+  key.wc = g_unk0099a98c;
   key.w10 = g_unk0099a990;
   tmp[0] = a;
-  key.wc = g_unk0099a98c;
   key.b14 = 1;
   tmp[1] = b;
   NuMemCpy(key.b4, tmp, 8);

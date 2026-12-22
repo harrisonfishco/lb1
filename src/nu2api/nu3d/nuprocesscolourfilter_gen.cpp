@@ -41,10 +41,10 @@ NuProcessColourFilterGen::NuProcessColourFilterGen() {
   f10 = 0;
 }
 
-// STUB: LEGOBATMAN 0x00701e80
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 f32 FUN_00689060(f32 f);
-u8 *NuProcessColourBuildGradient(i32 width, i32 height) {
+// FUNCTION: LEGOBATMAN 0x00701e80
+u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
   u8 *buf =
       (u8 *)NuMemAllocFn(width * height * 4,
                          "c:\\tt\\legobatman1_clean\\batman_"
@@ -59,7 +59,7 @@ u8 *NuProcessColourBuildGradient(i32 width, i32 height) {
     for (i32 i = 0; i < width; i++) {
       f32 u = (f32)i / (f32)(width - 1);
       u = (f32)pow(u, g);
-      u8 c = (u8)(i32)FUN_00689060(u * 255.0);
+      u8 c = (u8)(i32)FUN_00689060(u * (f64)255.99f);
       *p++ = c;
       *p++ = c;
       *p++ = c;

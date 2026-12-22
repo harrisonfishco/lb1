@@ -85,21 +85,17 @@ void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count,
   }
 }
 
-struct numtx_s;
+struct numtx_s {
+  f32 m[16];
+};
 extern "C" void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 
 // STUB: LEGOBATMAN 0x00694140
 void PC_SHADER_PARAMETER_LOCAL::SetMatrixValues(i32 first_element, i32 count,
                                                 const f32 *values) {
-  f32 transposed[0x200];
-  if (count > 0) {
-    f32 *dst = transposed;
-    i32 n = count;
-    do {
-      NuMtxTranspose((numtx_s *)dst, (numtx_s *)(dst + (values - transposed)));
-      dst += 16;
-      n--;
-    } while (n != 0);
+  numtx_s transposed[32];
+  for (i32 i = 0; i < count; i++) {
+    NuMtxTranspose(&transposed[i], (numtx_s *)values + i);
   }
   i32 vector_count = (i8)register_count - first_element * 4;
   if (count * 4 < vector_count) {
@@ -107,10 +103,10 @@ void PC_SHADER_PARAMETER_LOCAL::SetMatrixValues(i32 first_element, i32 count,
   }
   if ((metadata & 0xf0000000u) == 0x10000000u) {
     PCDeviceSetVertexShaderConstantsF(register_index + first_element * 4,
-                                      transposed, vector_count);
+                                      transposed[0].m, vector_count);
   } else {
     PCDeviceSetPixelShaderConstantsF(register_index + first_element * 4,
-                                     transposed, vector_count);
+                                     transposed[0].m, vector_count);
   }
 }
 

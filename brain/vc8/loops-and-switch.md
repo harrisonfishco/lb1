@@ -45,3 +45,8 @@ Loop guards, rotation, unrolling, search loops, and switch/case lowering.
 - [confirmed] **Count-down loops** come from `for (j = n; j > 0; j--, p++)` (terrain.c).
 - [likely] **A min/max stored only when it changes** (`if (a < m) m = a;`) is not
   saga's MIN/MAX macro (terrain.c).
+- [confirmed] **Index the array each time** (`arr[i].field`), with no element pointer or
+  running offset: VC8 builds the original's induction variables itself (0x4e5e80,
+  0x612c20, 0x637880, 0x65f0d0).
+- [confirmed] **`(n + 1 < K) ? n + 1 : K` gives `jl`; `(n + 1 > K) ? K : n + 1` gives
+  `jle`** (0x58c100).

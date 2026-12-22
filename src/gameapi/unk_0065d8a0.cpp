@@ -132,10 +132,11 @@ void FUN_0065dc50(Unk65dc50Box *b) {
   f32 t;
   Unk65dc50V p, q;
   for (t = 0.0f; t < 64.0f; t = t + 1.0) {
-    p.x = t * dx + b->x0;
+    f32 x = t * dx + b->x0;
+    p.x = x;
     p.y = Player->y;
     p.z = b->z0;
-    q.x = p.x;
+    q.x = x;
     q.y = Player->y;
     q.z = b->z1;
     NuRndrLine3dDbg(p.x, p.y, p.z, q.x, q.y, q.z, (i32)0xff0000ff);

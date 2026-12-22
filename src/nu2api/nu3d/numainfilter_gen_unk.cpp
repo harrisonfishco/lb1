@@ -254,17 +254,22 @@ struct VuVec { // size 0x10
 /* Unit-length copy of a direction, as a point (w = 1). */
 static inline void VuVecNormalise(VuVec &destination, VuVec &source);
 
+struct __declspec(align(16)) ScaleVec {
+  f32 x, y, z, w;
+  __forceinline ScaleVec(f32 s) : w(s) {}
+};
+
 struct Vec3Scale {
   f32 x, y, z;
   void scale(f32 *out, int n);
 };
 
-// STUB: LEGOBATMAN 0x006fda00
+// FUNCTION: LEGOBATMAN 0x006fda00
 void Vec3Scale::scale(f32 *out, int n) {
-  f32 s = (f32)n;
-  out[0] = x * s;
-  out[1] = y * s;
-  out[2] = z * s;
+  ScaleVec s((f32)n);
+  out[0] = x * s.w;
+  out[1] = y * s.w;
+  out[2] = z * s.w;
 }
 
 struct Vec4Copy {
@@ -873,14 +878,14 @@ struct Unk_006ff540Arg {
   f32 v;
 };
 
-// STUB: LEGOBATMAN 0x006ff540
+// FUNCTION: LEGOBATMAN 0x006ff540
 void Unk_006ff540(Unk_006ff540Arg *a) {
-  char *g = (char *)g_unk029f3e04;
-  if (g) {
-    Unk_006ff540Arg **slot = (Unk_006ff540Arg **)(g + 0x7c);
+  Unk_006ff540Arg **slot = (Unk_006ff540Arg **)g_unk029f3e04;
+  if (slot) {
+    slot += 0x7c / 4;
     *slot = a;
-    if (a->v <= 1.0f) {
-      a->v = 1.0f;
+    if ((*slot)->v <= 1.0f) {
+      (*slot)->v = 1.0f;
     }
   }
 }
@@ -917,14 +922,14 @@ void FUN_006ff600(i32 a, f32 b, f32 c, i32 d) {
     if (q != 0) {
       q->f18 = c;
       q->f14 = b;
-      i32 *r = &q->f10;
+      i32 *r = (i32 *)q;
+      r += 0x10 / 4;
       *r = a;
-      i32 a2 = a;
       if (d < 1) {
         d = 1;
       }
       q->f1c = d;
-      q->f20 = a;
+      q->f20 = *r;
     }
   }
 }

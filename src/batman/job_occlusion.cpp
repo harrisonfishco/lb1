@@ -231,36 +231,41 @@ extern float g_unk00854238;
 // Projects each item's 4 points, builds a min/max pair per item and drops
 // the items whose box is outside clip space; returns the number kept.
 // STUB: LEGOBATMAN 0x0073c770
+// Byte-exact per match.py; stays a STUB because tools/symbols/manifest.tsv
+// only lists 537 B for this address (it runs on into the CRT code behind it).
 int JobOccUnk0073c770(JobOccVec **out, JobOccSrc *src, const float *m) {
+  // The local names and their declaration order give the /Od stack slots.
+  JobOccVec *numP; // corner being projected
+  unsigned int j;
+  int outs; // first output of this item
+  JobOccVecSet *max;
+  JobOccVecSet *loPtr;
+  unsigned int box;
+  const JobOccVec *source;
+  unsigned int item; // number of items
   int culled;
-  unsigned int n;
-  const JobOccVec *verts;
-  n = *src->countPtr;
-  verts = src->verts;
+  item = *src->countPtr;
+  source = src->verts;
   culled = 0;
-  *out = (JobOccVec *)NuMemAllocFn(n * 6 * 16, ".\\job_occlusion.cpp", 0xcf);
-  for (unsigned int i = 0; i < n; i++) {
-    JobOccVecSet *min;
-    JobOccVecSet *max;
-    int base = (i - culled) * 6;
-    unsigned int j;
-    min = (JobOccVecSet *)&(*out)[base + 4];
-    max = (JobOccVecSet *)&(*out)[base + 5];
-    min->Unk00529f70(g_unk00851120, g_unk00851120, g_unk00851120, 1.0f);
+  *out = (JobOccVec *)NuMemAllocFn(item * 6 * 16, ".\\job_occlusion.cpp", 0xcf);
+  for (box = 0; box < item; box++) {
+    outs = (box - culled) * 6;
+    loPtr = (JobOccVecSet *)&(*out)[outs + 4];
+    max = (JobOccVecSet *)&(*out)[outs + 5];
+    loPtr->Unk00529f70(g_unk00851120, g_unk00851120, g_unk00851120, 1.0f);
     max->Unk00529f70(g_unk00854238, g_unk00854238, g_unk00854238, 1.0f);
     for (j = 0; j < 4; j++) {
-      JobOccVec *p;
-      (*out)[base + j].Set(verts[j + i * 4].v);
-      p = &(*out)[base + j];
-      JobOccProject(p, m);
-      ((VecMinView *)min)->Min((VecMinView *)p);
-      ((VecMinView *)max)->Max((VecMinView *)p);
+      (*out)[outs + j].Set(source[j + box * 4].v);
+      numP = &(*out)[outs + j];
+      JobOccProject(numP, m);
+      ((VecMinView *)loPtr)->Min((VecMinView *)numP);
+      ((VecMinView *)max)->Max((VecMinView *)numP);
     }
-    if (JobOccBoxOutsideClip(max->v, min->v)) {
+    if (JobOccBoxOutsideClip(loPtr->v, max->v)) {
       culled++;
     }
   }
-  return n - culled;
+  return item - culled;
 }
 
 void __stdcall vector_constructor_iterator(void *p, unsigned int size,
@@ -336,51 +341,54 @@ struct JobOccItem {
 };
 
 // STUB: LEGOBATMAN 0x0073bbc0
+// The local names and their declaration order are chosen for their stack
+// slots: /Od orders the slots by name hash, then by declaration.
 void JobOccRun(JobOccJob *job) {
-  unsigned int n;
-  unsigned int visible;
-  unsigned int *flags;
-  unsigned int total;
-  int count;
-  JobOccList *list;
-  JobOccHeader *header;
-  void *p;
+  unsigned int j;
+  unsigned int numEntries;
+  JobOccVecB *pBox;
+  int pos; // box bit index
+  int source;
+  unsigned int bit; // enabled-box word
   void *buffer;
-  unsigned int flagBits;
-  int unk0c;
-  int bit;
-  JobOccVecB *items;
-  unsigned int nwords;
-  unsigned int i;
+  void *keptData; // occluders kept
+  JobOccHeader *theHeader;
+  JobOccList *boxInfo;
+  int countBuf;           // the list's matrix
+  unsigned int limit;     // number to test
+  unsigned int *flagBits; // job->flags
+  unsigned int occlusion; // 2 result bits per box
+  unsigned int n;         // boxes tested
   JobOccInitCube();
-  header = job->header;
-  flags = job->flags;
-  list = job->list;
-  unk0c = job->unk0c;
-  visible = header->unk0;
-  flagBits = *flags;
-  count = list->count;
-  total = *header->countPtr;
+  theHeader = job->header;
+  flagBits = job->flags;
+  boxInfo = job->list;
+  source = job->unk0c;
+  occlusion = theHeader->unk0;
+  bit = *flagBits;
+  countBuf = boxInfo->count;
+  limit = *theHeader->countPtr;
   buffer = 0;
-  p = (void *)JobOccUnk0073c770((JobOccVec **)&buffer, (JobOccSrc *)unk0c,
-                                (const float *)count);
+  keptData = (void *)JobOccUnk0073c770(
+      (JobOccVec **)&buffer, (JobOccSrc *)source, (const float *)countBuf);
   n = 0;
-  bit = 0;
-  nwords = list->bits >> 5;
-  items = (JobOccVecB *)list->items;
-  for (i = 0; i < nwords && n < total; i++) {
-    while (!JobOccGetBit(bit, (const unsigned char *)flagBits))
-      bit++;
+  pos = 0;
+  numEntries = boxInfo->bits >> 5;
+  pBox = (JobOccVecB *)boxInfo->items;
+  for (j = 0; j < numEntries && n < limit; j++) {
+    while (!JobOccGetBit(pos, (const unsigned char *)bit))
+      pos++;
     switch (
-        (int)(signed char)JobOccGet2Bits((const unsigned char *)visible, bit)) {
+        +(signed char)JobOccGet2Bits((const unsigned char *)occlusion, pos)) {
     case 1:
-      if (JobOccUnk0073c1f0((const float *)&items[i * 2], (const float *)count,
-                            (void *)buffer, (unsigned int)p))
-        JobOccSet2Bits((unsigned char *)visible, bit, 0);
+      if (JobOccUnk0073c1f0((const float *)&pBox[j * 2],
+                            (const float *)countBuf, (void *)buffer,
+                            (unsigned int)keptData))
+        JobOccSet2Bits((unsigned char *)occlusion, pos, 0);
       break;
     }
     n++;
-    bit++;
+    pos++;
   }
   Unk006e2090(buffer, ".\\job_occlusion.cpp", 0x124);
 }

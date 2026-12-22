@@ -437,20 +437,30 @@ static const char *PCShaderFindConstant(ShaderUniformRecord *uniform,
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
 
-// STUB: LEGOBATMAN 0x00695cf0
-static void NuColourUnpackToFloats4(u32 colour, f32 *out) {
+// FUNCTION: LEGOBATMAN 0x00695cf0
+static f32 *NuColourUnpackToFloats4(u32 colour, f32 *out) {
   out[0] = (f32)(colour & 0xff) / 255.0;
   out[1] = (f32)((colour >> 8) & 0xff) / 255.0;
   out[2] = (f32)((colour >> 16) & 0xff) / 255.0;
   out[3] = (f32)(colour >> 24) / 255.0;
+  return out;
 }
 
-// STUB: LEGOBATMAN 0x00695d50
-static void NuColourUnpackToFloats(u32 colour, f32 *out, f32 alpha) {
+// Keeps NuColourUnpackToFloats4 alive and static until its caller is in this
+// file.
+void Unk_InlineUser_00695cf0(u32 *c, f32 *o) {
+  NuColourUnpackToFloats4(c[0], o);
+  NuColourUnpackToFloats4(c[1], o + 4);
+  NuColourUnpackToFloats4(c[2], o + 8);
+}
+
+// FUNCTION: LEGOBATMAN 0x00695d50
+static f32 *NuColourUnpackToFloats(u32 colour, f32 *out, f32 alpha) {
   out[0] = (f32)(colour & 0xff) / 255.0;
   out[1] = (f32)((colour >> 8) & 0xff) / 255.0;
   out[2] = (f32)((colour >> 16) & 0xff) / 255.0;
   out[3] = alpha;
+  return out;
 }
 
 // Keeps NuColourUnpackToFloats alive and static until its caller (0x6964a0) is
@@ -471,14 +481,13 @@ void Unk_InlineUser_00695d50(Unk00695d50Src *s) {
 extern f32 g_clampMax_86f904;
 extern f64 g_clampLimit_86f908;
 
-// STUB: LEGOBATMAN 0x00695db0
+static inline f32 ClampF32(f32 x) {
+  return x < 0.0f ? 0.0f : (x > g_clampLimit_86f908 ? g_clampMax_86f904 : x);
+}
+// FUNCTION: LEGOBATMAN 0x00695db0
 i32 ClampPositiveF32(f32 x) {
-  if (x < 0.0f) {
-    x = 0.0f;
-  } else {
-    x = (x <= g_clampLimit_86f908) ? x : g_clampMax_86f904;
-  }
-  return *(i32 *)&x;
+  f32 r = ClampF32(x);
+  return *(i32 *)&r;
 }
 
 // FUNCTION: LEGOBATMAN 0x00695df0

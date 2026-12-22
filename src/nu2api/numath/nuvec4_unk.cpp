@@ -266,23 +266,38 @@ void NuMtxInv(numtx_s *m, numtx_s *m0);
 
 #include <math.h>
 
+static __forceinline f32 FsqrtInl(f32 f) {
+  f32 r = (f32)sqrt((double)f);
+  return r;
+}
+static __forceinline f32 VecMagSqrInl(NUVEC *v) {
+  return v->x * v->x + v->y * v->y + v->z * v->z;
+}
 static __forceinline f32 VecMagInl(NUVEC *v) {
-  return (f32)sqrt((double)(v->x * v->x + v->y * v->y + v->z * v->z));
+  f32 m = FsqrtInl(VecMagSqrInl(v));
+  return m;
 }
 static __forceinline void VecNormInl(NUVEC *out, NUVEC *v) {
-  f32 m = VecMagInl(v);
-  if (m == 0.0f) {
-    out->x = out->y = out->z = 0.0f;
-  } else {
+  f32 m;
+  m = VecMagInl(v);
+  if (m != 0.0f) {
     out->x = v->x / m;
     out->y = v->y / m;
     out->z = v->z / m;
+  } else {
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
   }
 }
 // STUB: LEGOBATMAN 0x006925b0
 NUVEC NuVecNormVU0(NUVEC *v) {
+  NUVEC t;
+  VecNormInl(&t, v);
   NUVEC r;
-  VecNormInl(&r, v);
+  r.x = t.x;
+  r.y = t.y;
+  r.z = t.z;
   return r;
 }
 
@@ -319,10 +334,8 @@ f32 NuVecDiffVU0(NUVEC *a, NUVEC *b) {
   return NuFsqrt(squared);
 }
 
-// STUB: LEGOBATMAN 0x00692770
-f32 NuVecMagVU0(NUVEC *v) {
-  return NuFsqrt(v->x * v->x + v->y * v->y + v->z * v->z);
-}
+// FUNCTION: LEGOBATMAN 0x00692770
+f32 NuVecMagVU0(NUVEC *v) { return VecMagInl(v); }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
@@ -416,7 +429,10 @@ struct NuPadUnk006d7400 {
   char *cur;
   int pad1;
   char *start;
-  NuPadUnk006d7400() throw();
+  // The default constructor at 0x006d7400; the name NuPadUnk006d7400 itself
+  // belongs to the (pool, size) constructor.
+  NuPadUnk006d7400() { Unk006d7400(); }
+  void Unk006d7400() throw();
   ~NuPadUnk006d7400() throw();
   void setExternalMemoryPool(void *pool, unsigned long size) throw();
 };
@@ -429,13 +445,13 @@ extern ShaderManagerHLSL *g_unk00ad3c1c_sm;
 
 inline void *operator new(size_t, void *p, int) { return p; }
 
-// STUB: LEGOBATMAN 0x00692c70
+// FUNCTION: LEGOBATMAN 0x00692c70
 void FUN_00692c70(char **mem, char *end) {
   NuPadUnk006d7400 a;
   a.setExternalMemoryPool(*mem, end - *mem);
-  char *p = a.cur + 0xf;
-  p = (char *)((unsigned long)p & 0xfffffff0);
-  a.cur = p + 0x1637b0;
+  a.cur = (char *)((unsigned long)(a.cur + 0xf) & 0xfffffff0);
+  char *p = a.cur;
+  a.cur += 0x1637b0;
   ShaderManagerHLSL *r = p ? new (p, 0) ShaderManagerHLSL(a) : 0;
   *mem += a.cur - a.start;
   g_unk00ad3c1c_sm = r;
@@ -792,18 +808,13 @@ struct LayerCheck {
   bool Check(i32 idx);
 };
 
-// STUB: LEGOBATMAN 0x00693520
+// FUNCTION: LEGOBATMAN 0x00693520
 bool LayerCheck::Check(i32 idx) {
   if (idx == 0 || f8 > 1) {
     if (b10 == 0 || (owner->flags1b4 & 0xf) != 0) {
       switch (idx) {
       case 0:
-        if (owner->f4 <= f1c) {
-          if (other == 0 || other->s74 <= f1c) {
-            return false;
-          }
-        }
-        return true;
+        return owner->f4 > f1c || (other != 0 && other->s74 > f1c);
       case 1:
         return owner->f8 > f1c;
       case 2:

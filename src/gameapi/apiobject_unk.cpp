@@ -673,7 +673,8 @@ struct Unk596f10Obj {
   char pad6c[4];
   f32 f70;
   char pad74[0x1fc - 0x74];
-  u32 flags1fc;
+  u32 bit0 : 1;
+  u32 bit1 : 1;
   f32 f200;
   char pad204[4];
   f32 f208;
@@ -681,9 +682,8 @@ struct Unk596f10Obj {
 
 // STUB: LEGOBATMAN 0x00596f10
 static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
-  i32 angle = (u16)(i32)(NuRandFloat() * 65536.0);
-  u32 abit = (a->flags1fc >> 1) & 1;
-  if (abit && !(b->flags1fc & 2)) {
+  u16 angle = (u16)(i32)(NuRandFloat() * 65536.0);
+  if (a->bit1 && !b->bit1) {
     f32 s = NuSinApprox(angle) * 4.0;
     b->f68 = s;
     f32 c = NuSinApprox(angle + 0x4000) * 4.0;
@@ -692,7 +692,7 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
     b->f208 = c;
     a->f200 = a->f68;
     a->f208 = a->f70;
-  } else if (!abit && (b->flags1fc & 2)) {
+  } else if (!a->bit1 && b->bit1) {
     f32 s = NuSinApprox(angle) * 4.0;
     a->f68 = s;
     f32 c = NuSinApprox(angle + 0x4000) * 4.0;
@@ -713,6 +713,12 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
     b->f200 = b->f68;
     b->f208 = b->f70;
   }
+}
+
+// Keeps FUN_00596f10 alive and static until its caller is in this file.
+void Unk_InlineUser_00596f10(Unk596f10Obj **objs) {
+  FUN_00596f10(objs[0], objs[1]);
+  FUN_00596f10(objs[2], objs[3]);
 }
 
 // FUNCTION: LEGOBATMAN 0x00597a90
@@ -1063,26 +1069,36 @@ void *FUN_007398c0(void *block, int tag);
 #define SYS598EB0 ((Unk598eb0Sys *)g_unk00a94740)
 
 // STUB: LEGOBATMAN 0x00598eb0
-void *FUN_00598eb0(void *block, i32 flag, i32 tag, char *name) {
+static void *FUN_00598eb0(char *name, void *block, i32 tag, i32 which,
+                          i32 flag) {
   char buf[0x40];
-  if (FUN_00598e00(name, buf, 0) != 0)
-    return 0;
+  i32 found = FUN_00598e00(name, buf, which);
+  if (found != 0)
+    return (void *)found;
   Unk598eb0Sys *s = SYS598EB0;
-  if (s->f2c >= s->capacity) {
-    s->f30 += 1;
-    return 0;
+  if (s->f2c < s->capacity) {
+    char *e = s->entries + s->f2c * 0x34;
+    NuStrCpy(e, buf);
+    void *r = FUN_007398c0(block, tag);
+    *(void **)(e + 0x30) = r;
+    if (r != 0) {
+      if (flag != 0)
+        SYS598EB0->f28 += 1;
+      SYS598EB0->f2c += 1;
+      SYS598EB0->f30 += 1;
+    }
+    return *(void **)(e + 0x30);
   }
-  char *e = s->entries + s->f2c * 0x34;
-  NuStrCpy(e, buf);
-  void *r = FUN_007398c0(block, tag);
-  *(void **)(e + 0x30) = r;
-  if (r != 0) {
-    if (flag != 0)
-      SYS598EB0->f28 += 1;
-    SYS598EB0->f2c += 1;
-    SYS598EB0->f30 += 1;
-  }
-  return *(void **)(e + 0x30);
+  s->f30 += 1;
+  return 0;
+}
+
+// Keeps FUN_00598eb0 alive and static until its callers are in this file.
+void Unk_InlineUser_00598eb0(char **names, i32 *block, i32 flag, i32 tag,
+                             void **out) {
+  out[0] = FUN_00598eb0(names[0], block, tag, block[0], flag);
+  out[1] = FUN_00598eb0(names[1], block + 1, flag, tag, block[1]);
+  out[2] = FUN_00598eb0(names[2], block + 2, block[2], flag, tag);
 }
 
 void *FUN_00737880(char *name, i32 *block, i32 tag);
@@ -1092,8 +1108,9 @@ i32 NuFileExists(char *name);
 static void *FUN_00598f60(char *name, i32 *block, i32 flag, i32 tag,
                           i32 which) {
   char buf[0x40];
-  if (FUN_00598e00(name, buf, which) != 0)
-    return 0;
+  i32 found = FUN_00598e00(name, buf, which);
+  if (found != 0)
+    return (void *)found;
   if (!NuFileExists(name))
     return 0;
   Unk598eb0Sys *s = SYS598EB0;
@@ -1187,13 +1204,11 @@ void Unk_InlineUser_005990d0(i32 *block, char *str, Unk5990d0Tab *tab,
 }
 
 // STUB: LEGOBATMAN 0x00599260
-static void FUN_00599260(char *name, char *h, u16 tag, Unk599260Idx *idx,
-                         i32 flag, char *sys) {
+static void FUN_00599260(char *sys, char *name, char *h, u16 tag,
+                         Unk599260Idx *idx, i32 flag) {
   char buf[0x40];
   char *hp = h;
-  char *esi = h + 4;
-  if ((*(u32 *)esi & 0xffffff00) != 0x414e4900)
-    esi = h;
+  char *esi = (*(u32 *)(h + 4) & 0xffffff00) == 0x414e4900 ? h + 4 : h;
   if (*(u8 *)(esi + 0x12) == 0) {
     FUN_00737650(tag, &hp);
     *(u8 *)(esi + 0x12) = 1;
@@ -1212,6 +1227,13 @@ static void FUN_00599260(char *name, char *h, u16 tag, Unk599260Idx *idx,
   } else {
     s->f30 += 1;
   }
+}
+
+// Keeps FUN_00599260 alive and static until its caller is in this file.
+void Unk_InlineUser_00599260(char **names, char **h, Unk599260Idx **idx,
+                             char *sys, i32 flag) {
+  FUN_00599260(sys, names[0], h[0], idx[0]->index, idx[0], flag);
+  FUN_00599260(sys, names[1], h[1], idx[1]->index, idx[1], flag);
 }
 
 // FUNCTION: LEGOBATMAN 0x0059a050
@@ -2179,20 +2201,16 @@ void FUN_0059b860(char *obj, int a2, int count, short *idx, int a5, int a6,
   int second = 0;
   if (g_unk00a94774 != 1 && g_unk02a14dc0 != 0) {
     if (count > 1) {
-      int i = 0;
-      int last = count - 1;
-      for (; i < count && i < count; i++) {
+      for (int i = 0; i < count; i++) {
         if (idx[i] == 6) {
-          first = last;
+          first = count - 1;
           idx[i] = idx[count - 1];
           count--;
-          last--;
         }
         if (idx[i] == 0) {
-          second = last;
+          second = count - 1;
           idx[i] = idx[count - 1];
           count--;
-          last--;
         }
       }
     }

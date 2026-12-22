@@ -161,16 +161,23 @@ nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
   return &((GIZBOMBGEN *)gizmo->object)->position;
 }
 
+// View of WORLDINFO_s::reset_flags as a bitfield.
+struct Unk4854e0World {
+  u8 pad0[0x11c];
+  u8 kill_bombs : 1; // 0x11c
+};
+
 // STUB: LEGOBATMAN 0x004854e0
-// the original masks bit 1 only on the editor path and inserts the whole
-// reset byte on the other; &&, if/else and both ternaries tried.
 void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr,
                               void *progress_ptr) {
-  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  Unk4854e0World *world = (Unk4854e0World *)world_ptr;
   GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
   system->reset = 1;
-  system->kill_bombs_on_reset =
-      g_unk009c5a60 == 0 && (world->reset_flags & 1) != 0;
+  if (g_unk009c5a60 != 0) {
+    system->kill_bombs_on_reset = 0;
+  } else {
+    system->kill_bombs_on_reset = world->kill_bombs;
+  }
   system->progress = progress_ptr;
 }
 
@@ -229,16 +236,14 @@ void GizBombGens_ClearProgress(void *world, void *progress_ptr) {
 }
 
 // STUB: LEGOBATMAN 0x00485d90
-// the original clears the result and pushes every register before the null
-// checks; ours returns early (&&, nested ifs, early return tried).
 GIZBOMBGEN *GizBombGen_FindByName(GIZBOMBGENSYS *system, char *name) {
   GIZBOMBGEN *generator = NULL;
-  if (system == NULL || name == NULL)
-    return generator;
-  generator = system->bomb_generators;
-  for (i32 i = 0; i < system->count; i++, generator++) {
-    if (NuStrICmp(generator->name, name) == 0)
-      break;
+  if (system != NULL && name != NULL) {
+    generator = system->bomb_generators;
+    for (i32 i = 0; i < system->count; i++, generator++) {
+      if (NuStrICmp(generator->name, name) == 0)
+        break;
+    }
   }
   return generator;
 }

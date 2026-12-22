@@ -607,7 +607,7 @@ extern f32 g_unk009ca98c;
 extern f32 g_unk00acd99c;
 f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 flags);
 
-// STUB: LEGOBATMAN 0x00633360
+// FUNCTION: LEGOBATMAN 0x00633360
 void FUN_00633360(List006326a0 *list, nuvec_s *a, nuvec_s *pos, char **objs,
                   i32 count) {
   WorldInfo_CurrentlyActive();
@@ -640,8 +640,7 @@ void FUN_00633360(List006326a0 *list, nuvec_s *a, nuvec_s *pos, char **objs,
       NuVecScale(&d, &d, g_unk00acd99c);
       NuVecAdd(&d, &d, a);
       f32 y = pos->y;
-      *(u32 *)&pos->x = *(u32 *)&d.x;
-      *(u32 *)&pos->z = *(u32 *)&d.z;
+      *pos = d;
       pos->y = y;
       GameShadow(0, pos, g_unk009ca98c, -1);
     }

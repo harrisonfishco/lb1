@@ -80,14 +80,10 @@ void *FUN_00533d90(void) {
   return g_unk009e6e20 ? g_unk009e6e20 : g_unk029f3d20;
 }
 
-struct Unk533e40If;
-struct Unk533e40Vtbl {
-  void *f0;
-  void *f4;
-  void(__stdcall *release)(Unk533e40If *);
-};
 struct Unk533e40If {
-  Unk533e40Vtbl *vt;
+  virtual long __stdcall QueryInterface(const void *iid, void **out);
+  virtual unsigned long __stdcall AddRef();
+  virtual unsigned long __stdcall Release();
 };
 struct Unk533e40Slot {
   Unk533e40If *obj;
@@ -118,11 +114,11 @@ void *Unk539b10Shut::dtor(unsigned flags) {
   return this;
 }
 
-// STUB: LEGOBATMAN 0x00533e40
+// FUNCTION: LEGOBATMAN 0x00533e40
 void Unk533e40Obj::FreeSlot(int i) {
   g_unk02a17938(g_unk009e6db4);
   if (slots[i].obj) {
-    slots[i].obj->vt->release(slots[i].obj);
+    slots[i].obj->Release();
     slots[i].obj = 0;
   }
   slots[i].obj = 0;
@@ -565,14 +561,14 @@ struct Unk5348d0Iface {
   Unk5348d0Vt *vt;
 };
 struct Unk5348d0Ent {
-  char pad0[0xc];
   Unk5348d0Iface *a;
   Unk5348d0Iface *b;
-  char pad14[0x34 - 0x14];
+  char pad8[0x34 - 8];
 };
 struct Unk5348d0Obj {
+  char pad0[0xc];
   Unk5348d0Ent ents[1];
-  char pad34[0xd10 - 0x34];
+  char pad40[0xd10 - 0x40];
   int count;
   void FUN_005348d0(int i);
 };
@@ -645,18 +641,17 @@ void Unk5347c0Obj::FUN_005347c0(int i, char b, float f, int v) {
   Unk_00533c40();
 }
 
-// STUB: LEGOBATMAN 0x005348d0
+// FUNCTION: LEGOBATMAN 0x005348d0
 void Unk5348d0Obj::FUN_005348d0(int i) {
-  Unk5348d0Ent *e = &ents[i];
-  Unk5348d0Iface **pa = &e->a;
+  Unk5348d0Iface **pa = &ents[i].a;
   if (*pa) {
-    if (e->b) {
-      e->b->vt->rel(e->b);
+    if (ents[i].b) {
+      ents[i].b->vt->rel(ents[i].b);
     }
     (*pa)->vt->stop(*pa);
     (*pa)->vt->rel(*pa);
     *pa = 0;
-    e->b = 0;
+    ents[i].b = 0;
     count--;
   }
   memset(pa, 0, 0x34);
@@ -683,29 +678,27 @@ extern float g_unk0094eaa8;
 extern float g_unk0094eaac;
 void NuVecInvMtxRotateTranslate(NUVEC *out, NUVEC *v, NUMTX *m);
 extern "C" float NuVecMagSqr(NUVEC *v);
-int FUN_0073c990(float v);
-// STUB: LEGOBATMAN 0x005349f0
+// FUNCTION: LEGOBATMAN 0x005349f0
 static int FUN_005349f0(NUVEC *out, NUVEC *v, int n) {
   NUMTX *m = (NUMTX *)g_unk009e6e20;
   if (!m) {
     m = (NUMTX *)g_unk029f3d20;
     g_unk009e6e20 = (void *)m;
   }
-  if (!(g_unk0094eaac < g_unk0094eaa8)) {
-    g_unk0094eaa8 = g_unk0094eaac;
-  }
+  g_unk0094eaa8 =
+      g_unk0094eaa8 <= g_unk0094eaac ? g_unk0094eaac : g_unk0094eaa8;
   NuVecInvMtxRotateTranslate(out, v, m);
   float d = NuVecMagSqr(out);
   if (d > g_unk0094eaa8 * g_unk0094eaa8) {
     return 0;
   }
   d = NuFsqrt(d);
-  if (g_unk0094eaac < d) {
-    d = (d - g_unk0094eaa8) / (g_unk0094eaac - g_unk0094eaa8);
+  if (d > g_unk0094eaac) {
+    d = (g_unk0094eaa8 - d) / (g_unk0094eaa8 - g_unk0094eaac);
   } else {
     d = 1.0f;
   }
-  return FUN_0073c990((float)n * d);
+  return (int)((float)n * d);
 }
 
 // FUNCTION: LEGOBATMAN 0x00534ac0
@@ -744,15 +737,13 @@ void Unk534600Obj::FUN_00534600() {
   g_unk02a17938(g_unk009e6d98);
   for (i = 0; i < 64; i++) {
     if (ents[i].obj != 0) {
-      ents[i].obj->vt->release(ents[i].obj);
+      ents[i].obj->Release();
       ents[i].obj = 0;
     }
   }
   for (i = 0; i < g_unk009e6de4; i++) {
-    Unk533e40If *o = slots[i].obj;
-    Unk533e40Slot *s = &slots[i];
-    if (o != 0) {
-      o->vt->release(s->obj);
+    if (slots[i].obj) {
+      slots[i].obj->Release();
       slots[i].obj = 0;
     }
     slots[i].flag = 0;
@@ -844,7 +835,9 @@ extern HANDLE g_nuSoundThreadEvent;
 extern int g_nuSoundThreadRunning;
 
 void FUN_00533c40(void);
-void FUN_00533c60(void);
+// Stand-in for the empty 0x00533c60: a known body that clobbers nothing lets
+// FUN_00534c90 keep its record count across the call.
+static __declspec(noinline) void FUN_00533c60(void) {}
 void FUN_00534c90(int a, int b, int c);
 DWORD WINAPI FUN_00534e00(LPVOID p);
 
@@ -1269,13 +1262,10 @@ int ReturnZero_00535d80(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x00535db0
 int ReturnZero_00535db0(void) { return 0; }
 
-struct Unk535df0Vt {
-  void *v0;
-  void *v1;
-  void(__stdcall *Release)(void *self);
-};
 struct Unk535df0If {
-  Unk535df0Vt *vt;
+  virtual long __stdcall QueryInterface(const void *iid, void **out);
+  virtual unsigned long __stdcall AddRef();
+  virtual unsigned long __stdcall Release();
 };
 struct Unk535df0Ent {
   Unk535df0If *obj;
@@ -1329,12 +1319,12 @@ done:
       g_nuSoundVolumeTable[i] = f * 2000.0;
     }
   }
-  for (i = 0; i < n; i++) {
-    Unk534c90Rec *r = (Unk534c90Rec *)g_nuSoundUnk009e6db0 + i;
-    NuStrLen(r->name);
+  for (i = 0; i < g_nuSoundUnk009e6dcc; i++) {
+    NuStrLen(((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name);
     NuFileGetAppDirectory(appdir);
-    sprintf(path, "%s%s", appdir, r->name);
-    if (((Unk534c90Rec *)g_nuSoundUnk009e6db0 + i)->f0c < 0x1000)
+    sprintf(path, "%s%s", appdir,
+            ((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name);
+    if (((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].f0c < 0x1000)
       ((Unk5340f0Obj *)&g_nuSoundMgr)->FUN_005340f0(path, i);
   }
 }
@@ -1357,35 +1347,31 @@ struct Unk535df0Mgr {
   void Shutdown();
 };
 
-// STUB: LEGOBATMAN 0x00535df0
+// FUNCTION: LEGOBATMAN 0x00535df0
 void Unk535df0Mgr::Shutdown() {
   NuSoundShutdown();
   for (int i = 0; i < 0x40; i++) {
     if (a[i].obj) {
-      a[i].obj->vt->Release(a[i].obj);
+      a[i].obj->Release();
       a[i].obj = 0;
     }
   }
   for (int i = 0; i < g_nuSoundUnk009e6de4; i++) {
-    Unk535df0If *o = *(Unk535df0If **)((char *)ents + i * 0x40c);
-    if (o) {
-      Unk535df0Ent *e = &ents[i];
-      e->obj->vt->Release(e->obj);
+    if (ents[i].obj) {
+      ents[i].obj->Release();
       ents[i].obj = 0;
     }
   }
-  Unk535df0If *g = g_nuSoundUnk009e6e1c;
-  if (g) {
-    Unk535df0Vt *vt = g->vt;
-    vt->Release(g);
+  if (g_nuSoundUnk009e6e1c) {
+    g_nuSoundUnk009e6e1c->Release();
     g_nuSoundUnk009e6e1c = 0;
   }
   if (d80) {
-    d80->vt->Release(d80);
+    d80->Release();
     d80 = 0;
   }
   if (d18) {
-    d18->vt->Release(d18);
+    d18->Release();
     d18 = 0;
   }
 }

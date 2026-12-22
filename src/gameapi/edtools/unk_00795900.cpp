@@ -1121,6 +1121,13 @@ static inline i32 VuAngleDifference(i32 from, i32 to) {
   return difference;
 }
 
+static inline void Vec4Set(NUVEC4 &v, f32 x, f32 y, f32 z) {
+  v.w = 1.0f;
+  v.x = x;
+  v.y = y;
+  v.z = z;
+}
+
 // from saga-pc editor/edlevelall.cpp
 // STUB: LEGOBATMAN 0x00797a30
 void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle,
@@ -1156,42 +1163,22 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle,
     }
     next_angle = angle + delta;
     switch (axis) {
-    case 1: {
-      f32 prod = -radius * 0.0f;
-      first.w = 1.0f;
-      first.x = prod;
-      first.y = prod;
-      first.z = -radius;
+    case 1:
+      Vec4Set(first, -radius * 0.0f, -radius * 0.0f, -radius);
       NuVecRotateY((nuvec_s *)&first, (nuvec_s *)&first, -angle);
-      second.w = 1.0f;
-      second.y = prod;
-      second.x = prod;
-      second.z = -radius;
+      Vec4Set(second, -radius * 0.0f, -radius * 0.0f, -radius);
       NuVecRotateY((nuvec_s *)&second, (nuvec_s *)&second, -next_angle);
       break;
-    }
     case 2:
-      first.w = 1.0f;
-      first.x = 0.0f * radius;
-      first.y = radius;
-      first.z = 0.0f * radius;
+      Vec4Set(first, 0.0f * radius, radius, 0.0f * radius);
       NuVecRotateZ((nuvec_s *)&first, (nuvec_s *)&first, -angle);
-      second.w = 1.0f;
-      second.x = 0.0f * radius;
-      second.y = radius;
-      second.z = 0.0f * radius;
+      Vec4Set(second, 0.0f * radius, radius, 0.0f * radius);
       NuVecRotateZ((nuvec_s *)&second, (nuvec_s *)&second, -next_angle);
       break;
     case 0:
-      first.w = 1.0f;
-      first.x = 0.0f * radius;
-      first.y = 0.0f * radius;
-      first.z = radius;
+      Vec4Set(first, 0.0f * radius, 0.0f * radius, radius);
       NuVecRotateX((nuvec_s *)&first, (nuvec_s *)&first, -angle);
-      second.w = 1.0f;
-      second.y = 0.0f * radius;
-      second.x = 0.0f * radius;
-      second.z = radius;
+      Vec4Set(second, 0.0f * radius, 0.0f * radius, radius);
       NuVecRotateX((nuvec_s *)&second, (nuvec_s *)&second, -next_angle);
       break;
     }
@@ -1319,7 +1306,6 @@ void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
 // STUB: LEGOBATMAN 0x007987b0
 void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
   NUVEC *origin = (NUVEC *)&transform->m30;
-  f32 width;
   {
     NUVEC4 tip;
     __declspec(align(16)) NUVEC4 sum;
@@ -1333,9 +1319,8 @@ void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     tip.y = sum.y;
     tip.z = sum.z;
     tip.w = sum.w;
-    width = size * (f64)0.02f;
     EdDrawPolyArrow(origin, (nuvec_s *)&tip, 8, ((opacity & 0xff) | 0xff000000),
-                    width, width, 0.02f, 0.0f);
+                    size * (f64)0.02f, size * (f64)0.02f, 0.02f, 0.0f);
   }
   {
     NUVEC4 tip;
@@ -1350,10 +1335,9 @@ void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     tip.y = sum.y;
     tip.z = sum.z;
     tip.w = sum.w;
-    width = size * (f64)0.02f;
     EdDrawPolyArrow(origin, (nuvec_s *)&tip, 8,
-                    (((opacity & 0xff) << 8) | 0xff000000), width, width, 0.02f,
-                    0.0f);
+                    (((opacity & 0xff) << 8) | 0xff000000), size * (f64)0.02f,
+                    size * (f64)0.02f, 0.02f, 0.0f);
   }
   {
     NUVEC4 tip;
@@ -1368,10 +1352,9 @@ void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
     tip.y = sum.y;
     tip.z = sum.z;
     tip.w = sum.w;
-    width = size * (f64)0.02f;
     EdDrawPolyArrow(origin, (nuvec_s *)&tip, 8,
-                    (((opacity & 0xff) << 16) | 0xff000000), width, width,
-                    0.02f, 0.0f);
+                    (((opacity & 0xff) << 16) | 0xff000000), size * (f64)0.02f,
+                    size * (f64)0.02f, 0.02f, 0.0f);
   }
 }
 

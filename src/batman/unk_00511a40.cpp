@@ -56,6 +56,8 @@ extern const f64 g_unk00851130;
 extern const f64 g_unk00851088;
 extern const f32 g_unk00859ad4;
 extern const f32 g_unk00945a0c;
+// GLOBAL: LEGOBATMAN 0x0085caec
+static const f32 g_unk0085caec = 0.001f;
 extern const f32 g_unk00945a08;
 f32 SeekValF(f32 current, f32 target, f32 step);
 
@@ -80,10 +82,8 @@ void Unk00511b40::Update(f32 dt) {
   f32 t;
   if (count > 0) {
     do {
-      f32 target = g_unk00945924;
-      if (i == f20)
-        target = g_unk00859ad4;
-      fvals[i] = SeekValF(fvals[i], target, dt * g_unk00945a0c);
+      fvals[i] = SeekValF(fvals[i], i == f20 ? g_unk00859ad4 : g_unk00945924,
+                          dt * g_unk00945a0c);
       i++;
     } while (i < count);
   }
@@ -93,10 +93,9 @@ void Unk00511b40::Update(f32 dt) {
   case 1:
     t = f1c - dt * 5.0;
     f1c = t;
-    if (t < g_unk00851130)
-      t = 0.0f;
-    f1c = t;
-    if (t == 0.0f && 0.999 <= f8)
+    d = t < g_unk00851130 ? 0.0f : t;
+    f1c = d;
+    if (d == 0.0f && (f64)0.999f <= f8)
       state = 0;
     fc = 1.0f;
     break;
@@ -105,15 +104,14 @@ void Unk00511b40::Update(f32 dt) {
     fc = 1.0f;
     if (s != 3)
       break;
-    cond = f8 < 0.999;
+    cond = f8 < (f64)0.999f;
     goto tail;
   case 2:
     t = 5.0 * dt + f1c;
     f1c = t;
-    if (g_unk00851088 < t)
-      t = 1.0f;
-    f1c = t;
-    if (t == 1.0f && f8 <= 0.001f)
+    d = g_unk00851088 < t ? 1.0f : t;
+    f1c = d;
+    if (d == 1.0f && f8 <= g_unk0085caec)
       state = 0;
     fc = 0.0f;
     break;
@@ -121,7 +119,7 @@ void Unk00511b40::Update(f32 dt) {
     fc = 0.0f;
     if (s != 4)
       break;
-    cond = 0.001f < f8;
+    cond = g_unk0085caec < f8;
   tail:
     if (!cond)
       state = 0;

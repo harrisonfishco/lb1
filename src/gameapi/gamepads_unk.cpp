@@ -86,7 +86,7 @@ extern u32 g_unk00ab8eb0;
 // GLOBAL: LEGOBATMAN 0x00ab8eb4
 extern u32 g_unk00ab8eb4;
 // GLOBAL: LEGOBATMAN 0x00ab8eb8
-extern volatile u32 g_unk00ab8eb8;
+extern u32 g_unk00ab8eb8;
 
 // STUB: LEGOBATMAN 0x0059f030
 void SetupWorldBuffers(i32 size, i32 mode) {
@@ -94,19 +94,18 @@ void SetupWorldBuffers(i32 size, i32 mode) {
     size = 0x100000;
   }
   u32 base = g_unk00a958b8;
-  u32 s = base + size;
-  g_unk00a958c0 = s;
-  g_unk00ab3ae8 = s;
-  g_unk00ab3aec = s;
+  u32 end = size + base;
+  g_unk00a958c0 = end;
+  g_unk00ab3ae8 = end;
+  g_unk00ab3aec = end;
   if (mode == 1) {
-    u32 e = g_unk00ab8eb8;
-    g_unk00ab3af0 = e;
-    g_unk00ab8eb0 = e;
-    g_unk00ab8eb4 = e;
+    g_unk00ab3af0 = g_unk00ab8eb8;
+    g_unk00ab8eb0 = g_unk00ab8eb8;
+    g_unk00ab8eb4 = g_unk00ab8eb8;
     return;
   }
   {
-    u32 mid = s + ((g_unk00ab8eb8 - s) >> 1);
+    u32 mid = ((g_unk00ab8eb8 - end) >> 1) + end;
     g_unk00ab3af0 = mid;
     g_unk00ab8eb0 = mid;
     g_unk00ab8eb4 = mid;
@@ -490,9 +489,7 @@ extern nuvec_s nuvec_zero;
 
 i32 GetSfxId(const char *name);
 
-// STUB: LEGOBATMAN 0x0059f4e0
-// close: orig keeps world in ecx and pushes ebp inside the count > 0 guard;
-// ours threads the loop break straight into the found branch.
+// FUNCTION: LEGOBATMAN 0x0059f4e0
 void AddLevSfx(WORLDINFO_s *world, nuvec_s *position, char *name, i32 sfx) {
   if (sfx == -1) {
     if (name == 0)
@@ -501,27 +498,21 @@ void AddLevSfx(WORLDINFO_s *world, nuvec_s *position, char *name, i32 sfx) {
     if (sfx == -1)
       return;
   }
-  i32 count = world->level_sfx_count;
-  i32 index = 0;
-  if (count > 0) {
-    LEVELSFXENTRY_s *entry = world->level_sfx;
-    do {
-      if (entry->id == sfx)
-        break;
-      index++;
-      entry++;
-    } while (index < count);
+  i32 index;
+  for (index = 0; index < world->level_sfx_count; index++) {
+    if (world->level_sfx[index].id == sfx)
+      break;
   }
-  if (index < count) {
+  if (index < world->level_sfx_count) {
     if (world->level_sfx[index].references < 0xff)
       world->level_sfx[index].references++;
     return;
   }
-  if (count < 64) {
+  if (world->level_sfx_count < 64) {
     if (position != 0)
-      world->level_sfx[count].position = *position;
+      world->level_sfx[world->level_sfx_count].position = *position;
     else
-      world->level_sfx[count].position = nuvec_zero;
+      world->level_sfx[world->level_sfx_count].position = nuvec_zero;
     world->level_sfx[world->level_sfx_count].id = (i16)sfx;
     world->level_sfx[world->level_sfx_count].references = 1;
     world->level_sfx_count++;
@@ -1562,8 +1553,8 @@ extern i32 g_unk00a97ba8;
 // STUB: LEGOBATMAN 0x005a39b0
 i32 FUN_005a39b0(void) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-  i32 found = 0;
   i32 result = 0;
+  i32 found = 0;
   i32 a, b;
   for (i32 i = 0; i < 2; i++) {
     FUN_005a3290(i);
@@ -1582,13 +1573,13 @@ i32 FUN_005a39b0(void) {
   Unk_0051fd20();
   if (NuKeyboard_db(0x1c) || NuKeyboard_db(0x39) || NuKeyboard_db(1)) {
     result = 1;
-  } else if (result == 0) {
-    return result;
   }
-  g_unk00a96390 = 0;
-  g_unk00a9638c = 0;
-  g_unk00a963f0 = 0;
-  g_unk00a963ec = 0;
+  if (result != 0) {
+    g_unk00a96390 = 0;
+    g_unk00a9638c = 0;
+    g_unk00a963f0 = 0;
+    g_unk00a963ec = 0;
+  }
   return result;
 }
 

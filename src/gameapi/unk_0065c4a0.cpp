@@ -190,21 +190,25 @@ void FUN_0065c720(Obj65c720 *p) {
       if (AnimPlaying((ANIMPACKET_s *)p->pkt, p->f9d0, 0, 0))
         p->f998 = p->f998 - FRAMETIME;
     } else {
-      i16 a = g_unk00961a98;
-      if (p->p112c->f28 > 0.0f && a != -1 && p->p50->tbl[a] != 0) {
-        p->f9d0 = a;
-        p->f998 = g_unk00851124;
+      i16 a;
+      f32 t;
+      if (p->p112c->f28 > 0.0f && (a = g_unk00961a98) != -1 &&
+          p->p50->tbl[a] != 0) {
+        t = g_unk00851124;
       } else {
-        p->f9d0 = g_unk00961a94;
-        p->f998 = g_unk00851af4;
+        a = g_unk00961a94;
+        t = g_unk00851af4;
       }
+      p->f998 = t;
+      p->f9d0 = a;
     }
     if (p->p50->tbl[p->f9d0] == 0) {
       if (g_unk00ad1dc4)
         p->f9d0 = g_unk00ad1dc4(p);
       if ((u16)p->f9d0 == 0xffff || p->p50->tbl[p->f9d0] == 0) {
-        p->f9d0 = g_unk009618d0;
-        if ((u16)g_unk009618d0 == 0xffff || p->p50->tbl[g_unk009618d0] == 0)
+        i16 b = g_unk009618d0;
+        p->f9d0 = b;
+        if ((u16)b == 0xffff || p->p50->tbl[b] == 0)
           p->f9d0 = ClimbDefault;
       }
     }
@@ -304,24 +308,24 @@ struct Vec0065cad0 {
 extern Vec0065cad0 v000;
 extern i32 (*g_unk00967808)(char *obj, Vec0065cad0 *v);
 
-// STUB: LEGOBATMAN 0x0065cad0
+// FUNCTION: LEGOBATMAN 0x0065cad0
 i32 FUN_0065cad0(char *obj) {
   Vec0065cad0 v;
   if ((*(u8 *)(obj + 0x1fc) & 0x80) != 0 && g_unk00960574 != -1 &&
       *(signed char *)(obj + 0x9db) == g_unk00960574) {
-    signed char idx = *(signed char *)(obj + 0x24f);
-    if (idx >= 0) {
-      if (idx < 0x11 && (g_unk0096274c[idx * 28] & 8) != 0) {
+    if (*(signed char *)(obj + 0x24f) >= 0) {
+      if (*(signed char *)(obj + 0x24f) < 0x11 &&
+          (g_unk0096274c[*(signed char *)(obj + 0x24f) * 28] & 8) != 0) {
         v = v000;
         if (g_unk00967808 != 0 && g_unk00967808(obj, &v) != 0) {
-          u32 ang = (u16)NuAtan2D(v.x, v.z);
+          u16 a = (u16)NuAtan2D(v.x, v.z);
           f32 d = NuFsqrt(v.x * v.x + v.z * v.z);
-          u16 a = (u16)ang;
-          char *p = *(char **)(obj + 0x54);
           *(f32 *)(obj + 0x1440) +=
-              NuSinApprox(a) * d * *(f32 *)(*(char **)(p + 0x24) + 0xb0);
-          *(f32 *)(obj + 0x1448) += NuSinApprox(a + 0x4000) * d *
-                                    *(f32 *)(*(char **)(p + 0x24) + 0xb0);
+              NuSinApprox(a) * d *
+              *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb0);
+          *(f32 *)(obj + 0x1448) +=
+              NuSinApprox(a + 0x4000) * d *
+              *(f32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0xb0);
           return 1;
         }
       }

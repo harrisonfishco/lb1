@@ -404,17 +404,20 @@ struct SubView {
   char pad2[2];
   char *base;
 };
+static __forceinline HdrView *LastBlock(HdrView *h) {
+  while (h->f3c != 0)
+    h = (HdrView *)((char *)h + h->f3c);
+  return h;
+}
+
 // STUB: LEGOBATMAN 0x0070ae40
 i32 FUN_0070ae40(HdrView *h) {
-  HdrView *p = h;
-  u32 r;
   if (h->magic < 0x414e4938) {
-    while (p->f3c != 0)
-      p = (HdrView *)((char *)p + p->f3c);
-    r = p->f34;
+    HdrView *last = LastBlock(h);
+    u32 r = last->f34;
     if (r == 0)
-      return r;
-    return (i32)(r + p->w4 - (u32)h);
+      return 0;
+    return (i32)(r + last->w4 - (u32)h);
   }
   SubView *s = (SubView *)h->f3c;
   return (i32)(s->base + s->count * 4 - (char *)h);

@@ -2,6 +2,7 @@
 
 #include "nu2api_types.h"
 #include "nucore/common.h"
+#include "numath/nutrig_unk.h"
 #include "numath/nuvec.h"
 #include <stddef.h>
 
@@ -584,8 +585,6 @@ void FUN_0071b8c0(i32 *pos, f32 *uv, i32 count, u32 colour, void *material) {
         (((col) >> 1) & 0x7f00) + (((col) >> 17) & 0x7f);                      \
   }
 
-f32 FUN_006fd120(i32 angle);
-
 // STUB: LEGOBATMAN 0x0071bbf0
 void NuRndrSphereMtx(void *matrix, u32 colour, i32 segments, void *material) {
   f32 step = (f32)(65536.0 / segments);
@@ -597,15 +596,15 @@ void NuRndrSphereMtx(void *matrix, u32 colour, i32 segments, void *material) {
   half = segments / 2;
   for (ring = 0; ring < half; ++ring) {
     i32 t = (i32)theta;
-    f32 sin_theta = FUN_006fd120(t);
-    f32 cos_theta = FUN_006fd120(t + 0x4000);
+    f32 sin_theta = NuSinApprox(t);
+    f32 cos_theta = NuCosApprox(t);
     f32 angle = 0.0f;
     for (i = 0; i <= segments; ++i) {
       i32 a = (i32)angle;
-      f32 radius = FUN_006fd120(a);
+      f32 radius = NuSinApprox(a);
       SET_COLOUR_INLINE(colour)
       g_unk029dcd34->vertex_ptr->x = radius * sin_theta;
-      g_unk029dcd34->vertex_ptr->y = FUN_006fd120(a + 0x4000);
+      g_unk029dcd34->vertex_ptr->y = NuCosApprox(a);
       g_unk029dcd34->vertex_ptr->z = radius * cos_theta;
       g_unk029dcd34->vertex_ptr++;
       g_unk029dcd38++;
@@ -617,17 +616,17 @@ void NuRndrSphereMtx(void *matrix, u32 colour, i32 segments, void *material) {
   theta = step;
   for (ring = 1; ring < half; ++ring) {
     i32 t = (i32)theta;
-    f32 radius = FUN_006fd120(t);
-    f32 y = FUN_006fd120(t + 0x4000);
+    f32 radius = NuSinApprox(t);
+    f32 y = NuCosApprox(t);
     f32 angle = 0.0f;
     FUN_006f5cc0(15, 5, material, matrix);
     for (i = 0; i <= segments; ++i) {
       i32 a;
       SET_COLOUR_INLINE(colour)
       a = (i32)angle;
-      g_unk029dcd34->vertex_ptr->x = FUN_006fd120(a) * radius;
+      g_unk029dcd34->vertex_ptr->x = NuSinApprox(a) * radius;
       g_unk029dcd34->vertex_ptr->y = y;
-      g_unk029dcd34->vertex_ptr->z = FUN_006fd120(a + 0x4000) * radius;
+      g_unk029dcd34->vertex_ptr->z = NuCosApprox(a) * radius;
       g_unk029dcd34->vertex_ptr++;
       g_unk029dcd38++;
       angle += step;
@@ -740,8 +739,8 @@ void FUN_0071c6c0(BoxMtx *matrix, f32 fov, f32 aspect, f32 near_dist,
   i32 i;
   i32 off;
   i32 angle = (i32)(fov * 0.5 * 182.04444444444446);
-  corners[1].y = (f32)((f64)(FUN_006fd120(angle) * near_dist) /
-                       FUN_006fd120(angle + 0x4000));
+  corners[1].y =
+      (f32)((f64)(NuSinApprox(angle) * near_dist) / NuCosApprox(angle));
   corners[2].x = corners[1].y * aspect;
   corners[7].y = far_dist / near_dist;
   corners[0].x = -corners[2].x;
@@ -986,7 +985,9 @@ i32 NuRndrStrip3d(void *vertices, i32 count, void *matrix, void *material) {
 }
 
 extern "C" f32 NuFsqrt(f32 f);
-static f32 NuCosApprox(i32 angle) { return FUN_006fd120(angle + 0x4000); }
+// The sphere drawers below match better with an opaque sine.
+f32 FUN_006fd120(i32 angle);
+static f32 Unk71d800Cos(i32 angle) { return FUN_006fd120(angle + 0x4000); }
 
 // STUB: LEGOBATMAN 0x0071d800
 void NuRndrSphere(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale) {
@@ -1014,7 +1015,7 @@ void NuRndrSphere(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale) {
     upper_y = upper_y + centre->y;
     for (angle = 0; angle < 65536;) {
       f32 s = FUN_006fd120(angle);
-      f32 c = NuCosApprox(angle);
+      f32 c = Unk71d800Cos(angle);
       NuRndrLine3dDbg(centre->x + lower_radius * c, lower_y,
                       centre->z + lower_radius * s,
                       centre->x + upper_radius * c, upper_y,
@@ -1022,7 +1023,7 @@ void NuRndrSphere(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale) {
       angle += 2048;
       NuRndrLine3dDbg(centre->x + lower_radius * c, lower_y,
                       centre->z + lower_radius * s,
-                      centre->x + lower_radius * NuCosApprox(angle), lower_y,
+                      centre->x + lower_radius * Unk71d800Cos(angle), lower_y,
                       centre->z + lower_radius * FUN_006fd120(angle), colour);
     }
   }
@@ -1055,7 +1056,7 @@ void NuRndrSphereEx(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale,
     upper_y += centre->y;
     for (angle = 0; angle < 65536;) {
       f32 s = FUN_006fd120(angle);
-      f32 c = NuCosApprox(angle);
+      f32 c = Unk71d800Cos(angle);
       NuRndrLine3dDbg(centre->x + lower_radius * c, lower_y,
                       centre->z + lower_radius * s,
                       centre->x + upper_radius * c, upper_y,
@@ -1063,7 +1064,7 @@ void NuRndrSphereEx(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale,
       angle += angle_step;
       NuRndrLine3dDbg(centre->x + lower_radius * c, lower_y,
                       centre->z + lower_radius * s,
-                      centre->x + lower_radius * NuCosApprox(angle), lower_y,
+                      centre->x + lower_radius * Unk71d800Cos(angle), lower_y,
                       centre->z + lower_radius * FUN_006fd120(angle), colour);
     }
   }

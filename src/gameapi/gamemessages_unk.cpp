@@ -223,7 +223,8 @@ found:
     sp2 = sp[2];
   } else {
     sp2 = 0;
-    slot->special[0] = slot->special[1] = sp2;
+    slot->special[0] = sp2;
+    slot->special[1] = sp2;
   }
   slot->special[2] = sp2;
   slot->player_index = message->player;
@@ -347,7 +348,6 @@ void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count, f32 *mtx);
 struct Unk5d39a0Ent {
   f32 pos[3];
   f32 screen[3];
-  f32 f14;
   char pad18[0x20 - 0x18];
   f32 radius;
   f32 out24;
@@ -364,13 +364,9 @@ struct Unk5d39a0Ent {
 // STUB: LEGOBATMAN 0x005d39a0
 void FUN_005d39a0(f32 *cam, f32 *dir, f32 *normal) {
   Unk5d39a0Ent *e = (Unk5d39a0Ent *)&GameMsgs[0].f94;
-  i32 n;
-  f32 world[3];
-  f32 scr[3];
-  f32 d;
-  i32 bits;
-  n = 0x80;
-  do {
+  nuvec_s world;
+  nuvec_s scr;
+  for (i32 i = 0; i < 128; i++, e++) {
     if (e->f68 != 0 && e->f69 == 0) {
       NuCameraTransformScreenClip(e->screen, e->pos, 1, 0);
       if ((e->pos[1] - cam[1]) * normal[1] + (e->pos[0] - cam[0]) * normal[0] +
@@ -380,22 +376,20 @@ void FUN_005d39a0(f32 *cam, f32 *dir, f32 *normal) {
       } else {
         e->f6b = 0;
         if (e->flags44 & 4) {
-          world[0] = dir[0] * e->radius + e->pos[0];
-          world[1] = dir[1] * e->radius + e->pos[1];
-          world[2] = dir[2] * e->radius + e->pos[2];
-          NuCameraTransformScreenClip(scr, world, 1, 0);
-          d = e->screen[0] - scr[0];
-          bits = *(i32 *)&d & 0x7fffffff;
-          e->out24 = *(f32 *)&bits * 0.525;
+          world.x = dir[0] * e->radius + e->pos[0];
+          world.y = dir[1] * e->radius + e->pos[1];
+          world.z = dir[2] * e->radius + e->pos[2];
+          NuCameraTransformScreenClip(&scr.x, &world.x, 1, 0);
+          f32 d = e->screen[0] - scr.x;
+          e->out24 = NuFabs(d) * 0.525;
         }
       }
       if ((e->flags44 & 2) == 0) {
         e->f69 = 1;
       }
-      e->f14 = 1.0f;
+      e->screen[2] = 1.0f;
     }
-    e++;
-  } while (--n != 0);
+  }
 }
 
 // STUB: LEGOBATMAN 0x005d3f60
@@ -502,20 +496,23 @@ int FUN_0073c990(float v);
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
                   i32 alignment, i32 red, i32 green, i32 blue, i32 alpha);
 extern char *g_unk00a95800;
+// The pooled (f64)0.3f; naming it keeps the multiply ahead of the add.
+// GLOBAL: LEGOBATMAN 0x00851460
+extern const f64 g_unk00851460;
 
-// STUB: LEGOBATMAN 0x005d4480
+// FUNCTION: LEGOBATMAN 0x005d4480
 void FUN_005d4480(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
   i32 alpha = (i64)((NuSinApprox((i32)(u16)(i32)(NuFmod(g_unk00a96028, 0.25f) *
                                                  4.0 * 65536.0)) *
-                         0.2 +
-                     0.8) *
+                         (f64)0.2f +
+                     (f64)0.8f) *
                     (i32)v->f7);
   u8 g = v->f5;
   u8 r = v->f4;
   u8 b = v->f6;
   u8 al = v->f100;
-  FUN_006c2fd0(g_unk00a95800, pos->x, pos->y + pos->z * 0.3, pos->z, scale,
-               scale, scale, al, r, g, b, alpha);
+  FUN_006c2fd0(g_unk00a95800, pos->x, pos->y + scale * g_unk00851460, pos->z,
+               scale, scale, scale, al, r, g, b, alpha);
 }
 
 // FUNCTION: LEGOBATMAN 0x005d5670
@@ -621,8 +618,7 @@ struct DETTHROWER_s {
 };
 
 // STUB: LEGOBATMAN 0x005d59d0
-// close: orig keeps obj in ebx from entry and widens the i16 limit once
-// (movsx ebp, ax); ours reloads obj and widens inside the loop (3 tries)
+// close: orig loads obj into ebx before the Detonator test; ours after it.
 DETONATOR_s *Detonator_FindFreeSlot(GameObject_s *obj) {
   if (Detonator != 0) {
     i32 type = ((DETTHROWER_s *)obj)->p54->p24->detonator_type;
@@ -631,12 +627,13 @@ DETONATOR_s *Detonator_FindFreeSlot(GameObject_s *obj) {
       max = type + 6;
     else
       max = type == 2.0f ? 1 : 3;
+    i32 limit = max;
     i32 owned = 0;
     i32 slot = -1;
     for (i32 i = 0; i < Detonator->count; i++) {
       DETONATOR_s *det = &Detonator->detonators[i];
       if (det->flags & 1) {
-        if (det->owner == obj && ++owned == max)
+        if (det->owner == obj && ++owned == limit)
           return 0;
       } else if (slot == -1) {
         slot = i;
@@ -722,16 +719,14 @@ i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void GameAntinode_UnregisterAntiNode(void *system, void *node);
 extern void (*g_unk00ab08a0)(DETONATOR_s *det);
 
-// STUB: LEGOBATMAN 0x005d5c70
-void Detonator_Explode(DETWORLD_s *arg0, DETONATOR_s *arg1, i32 clear_char) {
-  DETONATOR_s *det = arg1;
-  DETWORLD_s *world = arg0;
+// FUNCTION: LEGOBATMAN 0x005d5c70
+void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det, i32 clear_char) {
   if (world != 0 && det != 0) {
     nuvec_s *pos;
     i32 i;
     i16 sfx;
     i32 type;
-    f32 &radius = *(f32 *)&arg0;
+    f32 radius;
     EXPLOSION *explosion;
     GameObject_s *character;
 
@@ -740,11 +735,9 @@ void Detonator_Explode(DETWORLD_s *arg0, DETONATOR_s *arg1, i32 clear_char) {
     if (g_unk00ab08a0 != 0)
       g_unk00ab08a0(det);
     pos = (nuvec_s *)((u8 *)det + 0xc);
-    i = 0xc8;
-    do {
-      AddGameDebris(world->debris, *(i16 *)(i + (i32)Detonator), pos);
-      i += 2;
-    } while (i < 0xce);
+    for (i = 0; i < 3; i++) {
+      AddGameDebris(world->debris, (&Detonator->param_c8)[i], pos);
+    }
     AddPartDebris(world->part_debris, *(i16 *)((u8 *)Detonator + 0xce), pos);
     NewRumbleAllPlayers(1.0f, 0.1f, 0, 0);
     sfx = Detonator->bombs[det->pad28].u26;
@@ -755,8 +748,10 @@ void Detonator_Explode(DETWORLD_s *arg0, DETONATOR_s *arg1, i32 clear_char) {
     if (Detonator->callback != 0)
       Detonator->callback(det, radius);
     type = det->pad28;
-    explosion = AddExplosion(pos, radius, 0.5f, 0, -1,
-                             (f64)type == 2.0 ? 0x4061 : 0x20067, type);
+    if ((f64)type != 2.0)
+      explosion = AddExplosion(pos, radius, 0.5f, 0, -1, 0x20067, type);
+    else
+      explosion = AddExplosion(pos, radius, 0.5f, 0, -1, 0x4061, type);
     *((u8 *)explosion + 0x33) = *((u8 *)det + 0x5c);
     det->flags &= 0xfe;
     det->owner = 0;
@@ -771,10 +766,9 @@ void Detonator_Explode(DETWORLD_s *arg0, DETONATOR_s *arg1, i32 clear_char) {
         if ((f64)det->pad28 == 2.0) {
           AddExplosion(pos, radius, 0.5f, 0, -1, 0x4061, det->pad28);
           KillGameObject(det->character, 2, 0);
-          det->character = 0;
-          return;
+        } else {
+          KillGameObject(character, 1, 1);
         }
-        KillGameObject(character, 1, 1);
       }
       det->character = 0;
     }
@@ -882,7 +876,17 @@ struct DetDrawWorld {
   u8 pad0[0x12c];
   i32 f12c; // 0x12c
   u8 pad130[0x2b04 - 0x130];
-  u8 *specials; // 0x2b04, 0x10 per special, flag byte at +0xe
+  struct DetDrawSpecial *specials; // 0x2b04
+};
+struct DetDrawSpecial {
+  u8 pad0[0xe];
+  u8 fe; // 0x0e
+  u8 padf;
+};
+// The flag byte at DETONATOR_s +0x29: bit 1 holds the last draw result.
+struct DetDrawFlags {
+  u8 b0 : 1;
+  u8 drawn : 1;
 };
 // GLOBAL: LEGOBATMAN 0x00960894
 extern DetDrawWorld *WORLD;
@@ -1212,7 +1216,7 @@ void NuMtxTranslate(f32 *m, void *v);
 void NuMtxPreTranslate(f32 *m, void *v);
 char NuSpecialDrawAt(void *sp, f32 *m);
 
-// STUB: LEGOBATMAN 0x005d6870
+// FUNCTION: LEGOBATMAN 0x005d6870
 void FUN_005d6870() {
   if (Detonator != 0) {
     DETONATOR_s *d = Detonator->detonators;
@@ -1225,8 +1229,7 @@ void FUN_005d6870() {
           NuMtxRotateZ(mtx, *(u16 *)((u8 *)d + 0x2e));
           NuMtxRotateX(mtx, *(u16 *)((u8 *)d + 0x2a));
           NuMtxTranslate(mtx, d);
-          NuSpecialDrawAt((i16)Detonator->bombs[d->pad28].u0a * 0x10 +
-                              WORLD->specials,
+          NuSpecialDrawAt(&WORLD->specials[(i16)Detonator->bombs[d->pad28].u0a],
                           mtx);
           NuMtxPreTranslate(mtx, &Detonator->bombs[d->pad28].v10);
         }
@@ -1236,10 +1239,9 @@ void FUN_005d6870() {
               ((DetDrawOwner *)d->owner)->f126c >= g_unk00960f94))) {
           u16 l = Detonator->bombs[d->pad28].light;
           if (l != 0xffff) {
-            u8 *sp = (i16)l * 0x10 + WORLD->specials;
-            if (sp[0xe] != 0) {
-              u8 c = NuSpecialDrawAt(sp, mtx);
-              d->flags ^= ((c << 1) ^ d->flags) & 2;
+            if (WORLD->specials[(i16)l].fe != 0) {
+              u8 c = NuSpecialDrawAt(&WORLD->specials[(i16)l], mtx);
+              ((DetDrawFlags *)&d->flags)->drawn = c;
               i16 sfx = Detonator->bombs[d->pad28].u22;
               if (sfx >= 0)
                 GameAudio_PlaySfx(sfx, d, 0, 0);
@@ -1250,10 +1252,9 @@ void FUN_005d6870() {
         } else {
           u16 l = Detonator->bombs[d->pad28].u0e;
           if (l != 0xffff) {
-            u8 *sp = (i16)l * 0x10 + WORLD->specials;
-            if (sp[0xe] != 0) {
-              u8 c = NuSpecialDrawAt(sp, mtx);
-              d->flags ^= ((c << 1) ^ d->flags) & 2;
+            if (WORLD->specials[(i16)l].fe != 0) {
+              u8 c = NuSpecialDrawAt(&WORLD->specials[(i16)l], mtx);
+              ((DetDrawFlags *)&d->flags)->drawn = c;
             }
           }
         }

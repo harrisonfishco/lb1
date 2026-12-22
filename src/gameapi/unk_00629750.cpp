@@ -136,18 +136,14 @@ struct DrawMtxView {
 int NuSpecialExistsFn(void *sp);
 DrawMtxView *NuSpecialGetDrawMtx(void *sp);
 
-// STUB: LEGOBATMAN 0x006298d0
+// FUNCTION: LEGOBATMAN 0x006298d0
 static void GetObjPosRot(PosRotView *o, f32 *pos, i16 *rot) {
-  pos[0] = o->pos[0];
-  pos[1] = o->pos[1];
-  pos[2] = o->pos[2];
+  *(nuvec_s *)pos = *(nuvec_s *)o->pos;
   *rot = o->rot;
   if (NuSpecialExistsFn(o->special)) {
     DrawMtxView *m = NuSpecialGetDrawMtx(o->special);
     *rot = (i16)NuAtan2D(m->f20, m->f28);
-    pos[0] = m->pos[0];
-    pos[1] = m->pos[1];
-    pos[2] = m->pos[2];
+    *(nuvec_s *)pos = *(nuvec_s *)m->pos;
   }
 }
 
@@ -1107,8 +1103,11 @@ static void FUN_0062b6e0(char *pl, char *door) {
     *(i16 *)(door + 0x1b6) = alt;
     *(char **)(door + 0x15c) = pl;
     *(i16 *)(pl + 0x5a) = *(i16 *)(door + 0x16a) + (i16)0x8000;
-    *(u16 *)(door + 0x16c) ^=
-        (((*(u32 *)(pl + 0x1fc) >> 7) << 9) ^ *(u16 *)(door + 0x16c)) & 0x200;
+    struct Flags16c {
+      u16 b0 : 9;
+      u16 b9 : 1;
+    };
+    ((Flags16c *)(door + 0x16c))->b9 = *(u32 *)(pl + 0x1fc) >> 7;
     return;
   }
   if (*(u16 *)(door + 0x16c) & 0x1000) {
@@ -1146,7 +1145,9 @@ struct Unk62b910Obj {
 extern void *g_unk00ac739c;
 void *SuperCarry_CarryingType(void *object, void *type);
 
-// STUB: LEGOBATMAN 0x0062b910
+static inline bool IsLess(f32 a, f32 b) { return a < b; }
+
+// FUNCTION: LEGOBATMAN 0x0062b910
 i32 FUN_0062b910(Unk62acf0World *world, Unk62b910Obj *obj) {
   f32 y;
   f32 d;
@@ -1154,9 +1155,7 @@ i32 FUN_0062b910(Unk62acf0World *world, Unk62b910Obj *obj) {
     y = obj->f1dc + 0.25;
     if (FUN_0062acf0(world, &obj->pos19c, (i32)obj, &d, g_unk00964b04, -1) !=
         0) {
-      f32 o = d;
-      d = y * y;
-      if (d > o) {
+      if (IsLess(d, y * y)) {
         return 1;
       }
     }

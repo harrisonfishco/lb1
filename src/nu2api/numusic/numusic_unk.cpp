@@ -937,6 +937,8 @@ struct UnkStereoPacket {
 };
 
 // STUB: LEGOBATMAN 0x00537b10
+// Matches all 416 B (match.py); the manifest entry is 485 B because it swallows
+// the unlisted function at 0x00537cb0.
 extern "C" i32 NuSoundPlayStereoV(i32 token, ...) {
   va_list arguments;
   UnkStereoPacket packet;

@@ -180,12 +180,21 @@ struct Unk4b7950Arg {
 };
 struct Unk4b7950Obj {
   char pad0[0x1e8];
-  u32 f1e8;
-  u32 f1ec;
-  u32 f1f0;
-  u32 f1f4;
+  u64 f1e8;
+  u64 f1f0;
   char pad1f8[4];
   u8 b1fc;
+};
+struct Unk4b7950Ent {
+  char pad0[0x1e8];
+  u64 f1e8;
+  char pad1f0[0x1fc - 0x1f0];
+  u32 flags;
+  char pad200[0x24c - 0x200];
+  i8 b24c;
+  char pad24d[0x257 - 0x24d];
+  u8 b257;
+  char pad258[0x1648 - 0x258];
 };
 i32 GetMenuID();
 extern i32 HIGHGAMEOBJECT;
@@ -195,28 +204,23 @@ extern "C" Unk4b7950Obj *FindGameObject(i32 id, u32 a, u32 b, u32 c, u32 d);
 // STUB: LEGOBATMAN 0x004b7950
 void FUN_004b7950(Unk4b7950Arg *arg) {
   Unk4b7950Obj *o = FindGameObject(*arg->p4, 0, 0, 1, 0);
-  if (!(g_unk00851400 > arg->f8) && GetMenuID() != 9) {
-    u32 lo, hi;
+  if (!(arg->f8 < g_unk00851400) && GetMenuID() != 9) {
+    u64 mask;
     if (o) {
-      lo = o->f1e8;
-      hi = o->f1ec;
+      mask = o->f1e8;
     } else {
-      lo = 0;
-      hi = 0;
-      char *p = Obj + 0x1fc;
-      for (i32 n = HIGHGAMEOBJECT; n > 0; n--, p += 0x1648) {
-        u32 fl = *(u32 *)p;
-        if ((fl & 1) && (fl & 0x1000) && *(u8 *)(p + 0x5b) == 0 &&
-            *(u8 *)(p + 0x50) == 0xff) {
-          lo |= *(u32 *)(p - 0x14);
-          hi |= *(u32 *)(p - 0x10);
+      mask = 0;
+      for (i32 n = 0; n < HIGHGAMEOBJECT; n++) {
+        Unk4b7950Ent *p = (Unk4b7950Ent *)Obj + n;
+        if ((p->flags & 1) && (p->flags & 0x1000) && p->b257 == 0 &&
+            p->b24c == -1) {
+          mask |= p->f1e8;
         }
       }
     }
-    Unk4b7950Obj **pp = (Unk4b7950Obj **)Player;
-    for (; pp < (Unk4b7950Obj **)&Player[2]; pp++) {
-      Unk4b7950Obj *pl = *pp;
-      if (pl && (pl->b1fc & 0x80) && ((pl->f1f0 & lo) | (pl->f1f4 & hi)))
+    for (i32 k = 0; k < 8; k++) {
+      Unk4b7950Obj *pl = ((Unk4b7950Obj **)Player)[k];
+      if (pl && (pl->b1fc & 0x80) && (pl->f1f0 & mask))
         goto found;
     }
     return;

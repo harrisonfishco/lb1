@@ -296,13 +296,14 @@ void BackdropSys_Configure(BDWORLD_s *world, char *config) {
 struct NULISTLNK;
 struct NULISTHDR;
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+extern "C" void *memset(void *dest, int c, unsigned int n);
+#pragma intrinsic(memset)
 
-// STUB: LEGOBATMAN 0x00658490
+// FUNCTION: LEGOBATMAN 0x00658490
 void Backdrop_initLists(u8 *obj) {
   if (obj != 0) {
     NULISTHDR *list = (NULISTHDR *)(obj + 0x3160);
-    ((void **)list)[0] = 0;
-    ((void **)list)[1] = 0;
+    memset(list, 0, 8);
     u8 *p = obj;
     i32 i = 0x20;
     do {
@@ -313,8 +314,7 @@ void Backdrop_initLists(u8 *obj) {
     i += 8;
     i32 *q = (i32 *)(obj + 0xeb0);
     do {
-      q[0] = 0;
-      q[1] = 0;
+      memset(q, 0, 8);
       q = (i32 *)((u8 *)q + 0x4ec);
       i--;
     } while (i != 0);
@@ -329,7 +329,6 @@ extern "C" i32 NuSpecialDrawAt(void *sp, void *mtx);
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, void *min, void *max);
 extern "C" void NuMtxSetTranslation(void *m, void *v);
 i32 qrand(void);
-void *memset(void *dest, int c, unsigned int n);
 
 struct BDVec3 {
   f32 x, y, z;
@@ -484,22 +483,21 @@ void FUN_00658990(BDSYS_s *sys) {
   if (sys == 0) {
     return;
   }
-  BACKDROP_s *bd0 = &sys->backdrops[0];
   i32 *mode = (i32 *)((u8 *)sys + 0x316c);
-  if (bd0->velx > 0.0f) {
+  BACKDROP_s *bd = &sys->backdrops[0];
+  if (sys->backdrops[0].velx > 0.0f) {
     *mode = 0;
-  } else if (bd0->velx < 0.0f) {
+  } else if (bd->velx < 0.0f) {
     *mode = 1;
-  } else if (bd0->vely > 0.0f) {
+  } else if (bd->vely > 0.0f) {
     *mode = 2;
-  } else if (bd0->vely < 0.0f) {
+  } else if (bd->vely < 0.0f) {
     *mode = 3;
-  } else if (bd0->velz > 0.0f) {
+  } else if (bd->velz > 0.0f) {
     *mode = 4;
-  } else if (bd0->velz < 0.0f) {
+  } else if (bd->velz < 0.0f) {
     *mode = 5;
   }
-  BACKDROP_s *bd = bd0;
   for (i32 i = 0; i < sys->count; i++, bd++) {
     NULISTHDR *list = (NULISTHDR *)((u8 *)bd + 0x4b0);
     BDNODE_s *node = (BDNODE_s *)NuListGetHead(list);

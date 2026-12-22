@@ -179,16 +179,14 @@ i32 OggReader::SetOffset(f32 offset) {
   return (i32)ov_pcm_tell((OggVorbis_File *)vf) * block_align;
 }
 
-// STUB: LEGOBATMAN 0x0053ae00
-// register allocation differs (orig keeps the data pointer in ebp)
+// FUNCTION: LEGOBATMAN 0x0053ae00
 u32 ovcb_read(void *ptr, u32 size, u32 nmemb, void *datasource) {
   OggReader *reader = (OggReader *)datasource;
   u8 *data;
   if (reader->mem != 0 && (data = reader->mem->data) != 0) {
-    u32 avail = reader->mem->size - reader->mem_pos;
-    u32 bytes = size * nmemb;
-    if (bytes >= avail)
-      bytes = avail;
+    u32 bytes = nmemb * size < reader->mem->size - reader->mem_pos
+                    ? size * nmemb
+                    : reader->mem->size - reader->mem_pos;
     NuMemCpy(ptr, data + reader->mem_pos, bytes);
     reader->mem_pos += bytes;
     return bytes / size;
