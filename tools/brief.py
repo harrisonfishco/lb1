@@ -30,6 +30,14 @@ DATA_LO = 0x850000  # .rdata, .data, .idata: past the end of .text (docs/recon.m
 QUICK, DEEP = 64, 400  # bytes: effort tags (how much thinking a function needs)
 
 
+def thunk_rule(man=None):
+    """(functions that have a jmp thunk, the last of them). The re-link made one per external
+    function, up to that address, so a function below it without one was `static` (a header
+    inline or a library function aside)."""
+    out = {t for a, (_, relocs, _) in (man or manifest()).items() if ILT[0] <= a < ILT[1] for t in relocs}
+    return frozenset(out), max(out)
+
+
 def manifest():
     """{addr: (len, {target}, {value})} from each address's longest entry."""
     out = {}
@@ -150,6 +158,9 @@ def brief(w, a):
         out.append(f"  file: {w.where[a]}")
     else:
         out.append(f"  file: {w.home(a)}")
+    thunk, last = thunk_rule(w.man)
+    if ILT[1] <= a <= last and a not in thunk and a not in w.lib:
+        out.append("  linkage: no jmp thunk, so `static` in the original (brain/vc8/calling-conventions.md)")
     p = w.pc(a)
     if p:
         how = "exact there" if p[1] == "exact" else f"{p[1]} there"

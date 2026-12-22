@@ -17,7 +17,18 @@ when no reduced unit gives the whole file's code, every candidate goes there.
 
 Search: improvements are always accepted, equal scores with probability
 `--neutral`, slightly worse ones rarely; after a stretch without a new best it
-restarts from the best or the original. When everything around the current text
+restarts from the best or the original.
+
+Before the search, the function's linkage is flipped once: `static` changes
+VC8's code even with stack arguments, and it is not a change to the function's
+text. A new `static` that nothing in the file references gets an
+`Unk_InlineUser_<addr>` caller at the end of the file (part of the patch, not of
+"source"). The exe's jmp thunks rule out `static` for a thunked function, and
+`extern` for one without (brain/vc8/calling-conventions.md). A flip that loses
+another matched function of the file is dropped; a better one is where the
+search starts.
+
+When everything around the current text
 was tried it moves to another candidate as good as the best, and ends when there
 is none. An exact find is checked again in a
 fresh compile, then minimised: change hunks are reverted one at a time while the
@@ -52,6 +63,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "loop"))
 import attempt  # noqa: E402
+import brief  # noqa: E402
 import diffclass  # noqa: E402
 import fuzzy  # noqa: E402
 import match  # noqa: E402
@@ -226,6 +238,55 @@ def minimise(score, original, found, good):
     return _minimise_pass(score, original, current, good, tokens)
 
 
+# --- linkage ----------------------------------------------------------------
+
+def relinked(text, addr, name):
+    """Texts of the file with the linkage of the function at `addr` flipped, the plainest first: a
+    new `static` alone, then with a caller, for a function VC8 would otherwise drop."""
+    start, opened, _ = attempt.span(text, addr)
+    head = text[start:opened]
+    if "::" in name or re.search(r'\binline\b|\b__forceinline\b|extern "C"', head):
+        return
+    static = re.match(r"\s*static\b\s*", head)
+    thunk, last = brief.thunk_rule()
+    if brief.ILT[1] <= addr <= last and bool(static) != (addr in thunk):
+        return  # the linkage already is the original's
+    if static:
+        out = text[:start] + head[static.end():] + text[opened:]
+        yield re.sub(rf"^static (?=[^;{{}}()]*\b{re.escape(name)}\s*\([^;{{}}]*\);)", "", out, flags=re.M)
+        return
+    out = text[:start] + "static " + text[start:]
+    yield out
+    head = re.sub(r"//[^\n]*|/\*.*?\*/", " ", head, flags=re.S)
+    m = re.search(rf"\b{re.escape(name)}\s*\(([^()]*)\)\s*$", head)
+    if not m:
+        return
+    params = [p.strip() for p in m[1].split(",") if p.strip() not in ("", "void")]
+    args = [re.search(r"(\w+)$", re.sub(r"\[[^\]]*\]", "", p).strip()) for p in params]
+    if all(args):
+        ret = head[:m.start()].strip()
+        call = f"{name}({', '.join(a[1] for a in args)});"
+        yield (f"{out.rstrip()}\n\n{ret} Unk_InlineUser_{addr:08x}({', '.join(params)}) "
+               f"{{ {call if ret.split()[-1] == 'void' else 'return ' + call} }}\n")
+
+
+def loses(judge, src, addr, before, after):
+    """Does a function of `src`, other than the one at `addr`, match in object `before` but not in `after`?"""
+    funcs = [match.functions_in_obj(obj) for obj in (before, after)]
+    for a, n in match.annotations(src):
+        if a == addr:
+            continue
+        exact = []
+        for f in funcs:
+            try:
+                exact.append(judge.rank(a, *match.find(f, n, match.SIG.get((src, a)))[0])["exact"])
+            except LookupError:
+                exact.append(False)
+        if exact == [True, False]:
+            return True
+    return False
+
+
 # --- search ----------------------------------------------------------------
 
 def locate(sel):
@@ -260,7 +321,7 @@ def search(addr, minutes, seed=0, workers=None, start_code=None, neutral=0.15, l
     start, opened, end = attempt.span(original, addr)
     prefix, suffix = original[:start], original[end:]
     first = start_code.strip("\n") if start_code is not None else original[start:end]
-    base = prefix + first + suffix
+    base = plain = prefix + first + suffix
     workers = workers or max(1, (os.cpu_count() or 3) - 2)
     function = name.split("::")[-1]
     began = time.time()
@@ -270,14 +331,27 @@ def search(addr, minutes, seed=0, workers=None, start_code=None, neutral=0.15, l
     if "error" in init:
         raise ValueError("the starting function does not compile (or is not in the object): " + init["error"])
     log(f"start {init['score']}% hunks {init['hunks']} class {init['class']}")
+    plain_score, plain_hunks, linkage = init["score"], init["hunks"], []
+    obj = WORK / "main" / "out.obj"
+    for text in () if init["exact"] else relinked(base, addr, name):
+        at, _, stop = attempt.span(text, addr)
+        flip = judge.evaluate(src, addr, name, text[at:stop], WORK / "link", text=text)
+        if "error" in flip:
+            continue
+        if attempt.better(flip, init) and not loses(judge, src, addr, obj, WORK / "link" / "out.obj"):
+            base, first, prefix, suffix, start = text, text[at:stop], text[:at], text[stop:], at
+            init, obj, linkage = flip, WORK / "link" / "out.obj", ["linkage"]
+            log(f"linkage flipped: {init['score']}% hunks {init['hunks']}")
+        break
     if init["exact"]:
-        return {"exact": True, "source": first, "score": 100.0, "start": 100.0, "tried": 0, "patch": "", "hunks": 0,
-                "start_hunks": 0, "gains": {}, "path": [], "seconds": round(time.time() - began, 1), "rate": 0,
-                "duplicates": 0, "file": src.relative_to(match.ROOT).as_posix(), "name": name, "addr": f"{addr:#010x}"}
+        return {"exact": True, "source": first, "score": 100.0, "start": plain_score, "tried": 0,
+                "patch": unified(src, plain, base) if linkage else "", "hunks": 0, "start_hunks": plain_hunks,
+                "gains": dict.fromkeys(linkage, 1), "path": linkage, "seconds": round(time.time() - began, 1),
+                "rate": 0, "duplicates": 0, "file": src.relative_to(match.ROOT).as_posix(), "name": name,
+                "addr": f"{addr:#010x}"}
     rng = random.Random(seed)
     parser = mutate.Parser(src, rewrite.analysis_args(src))
     tu = parser.parse(base)
-    obj = WORK / "main" / "out.obj"
     symbol = judge.symbol(src, addr, name, obj)
     try:
         unit = reduced.Unit(src, base, start, start + len(first), tu, WORK / "unit")
@@ -421,10 +495,14 @@ def search(addr, minutes, seed=0, workers=None, start_code=None, neutral=0.15, l
         final, best = smallest(best_code, lambda r: key(r) >= floor)
     shutil.rmtree(WORK, ignore_errors=True)
     exact = exact_code is not None and final is not None
-    return {"exact": exact, "source": final, "score": 100.0 if exact else best["score"], "start": init["score"],
-            "tried": tried, "patch": unified(src, base, prefix + final + suffix) if final and final != first else "",
-            "hunks": 0 if exact else best["hunks"], "start_hunks": init["hunks"], "gains": dict(gains),
-            "path": best_path, "seconds": round(time.time() - began, 1),
+    if linkage:
+        final = final or first
+        gains.update(linkage)
+    changed = final and prefix + final + suffix != plain
+    return {"exact": exact, "source": final, "score": 100.0 if exact else best["score"], "start": plain_score,
+            "tried": tried, "patch": unified(src, plain, prefix + final + suffix) if changed else "",
+            "hunks": 0 if exact else best["hunks"], "start_hunks": plain_hunks, "gains": dict(gains),
+            "path": linkage + best_path, "seconds": round(time.time() - began, 1),
             "rate": round(tried / searched, 2), "duplicates": duplicates,
             "file": src.relative_to(match.ROOT).as_posix(), "name": name, "addr": f"{addr:#010x}"}
 
