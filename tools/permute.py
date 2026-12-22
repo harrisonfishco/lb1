@@ -7,7 +7,7 @@
     make permute FUNC=0x0040c450
 
 Candidates are random stacks of 1-3 mutations (tools/mutate.py, saga-pc's rules;
-only natural, semantics-preserving ones: no unnatural, MATCH-EXCEPTION or unsafe kind) applied to the
+only natural ones, no MATCH-EXCEPTION kind; some may change the meaning, so read a result that is only closer) applied to the
 current source of the function. They are compiled a few per cl run in a reduced
 unit (tools/reduced.py), in parallel worker processes (`--workers`, default
 nproc - 2), and ranked as the loop ranks candidates: exact, then the fuzzy
@@ -309,7 +309,7 @@ def search(addr, minutes, seed=0, workers=None, start_code=None, neutral=0.15, l
                                                cur_text, src, function, location,
                                                offset=attempt.span(cur_text, addr)[1])
                         location = func.location
-                        sites = [s for s in mutate.sites(func) if s.safe and s.kind not in mutate.EXCEPTION_KINDS]
+                        sites = [s for s in mutate.sites(func) if s.kind not in mutate.EXCEPTION_KINDS]
                         sites_text = cur_text
                     except (ValueError, StopIteration, LookupError) as e:
                         log(f"parse failed: {e}")

@@ -524,6 +524,16 @@ def orig_sizes():
             if not line.startswith("#"):
                 a, s, _ = line.rstrip("\n").split("\t")
                 sizes[int(a, 16)] = int(s)
+    # ghidra stops early at a jump table or a shared tail: then the next end the
+    # original's code allows (manifest.tsv) is the function's
+    ends = {}
+    for line in open(ROOT / "tools/symbols/manifest.tsv"):
+        if not line.startswith("#"):
+            a, n, _ = line.split("\t", 2)
+            ends.setdefault(int(a, 16), []).append(int(n))
+    for a, n in ends.items():
+        if sizes.get(a) and sizes[a] not in n:
+            sizes[a] = min((x for x in n if x > sizes[a]), default=sizes[a])
     return sizes
 
 def verdict(pe, base, addr, code, relocs, osize):

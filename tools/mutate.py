@@ -24,6 +24,7 @@ association (x87 order, U9), statement order, loop and guard forms (tail
 merging, U13-U15), and integer widths/signedness (U17). The rule set of
 rewrite.py is included as well.
 """
+import collections
 import random
 import re
 import sys
@@ -1115,10 +1116,197 @@ def rule_rewrite(func):
             continue
 
 
+def _assignment(func, stmt):
+    """(lhs, rhs) sources of a plain `lhs = rhs;` statement on scalars, or None."""
+    expr = rewrite.strip(stmt)
+    if expr.kind != K.BINARY_OPERATOR or func.operator(expr) != "=" or _temp_type(func, func.children(expr)[0]) is None:
+        return None
+    return func.children(expr)
+
+
+def _runs(func):
+    """The statements after the declarations of every block."""
+    for compound in [func.body, *(n for n in func.nodes if n.kind == K.COMPOUND_STMT)]:
+        yield compound, func.decl_run(compound)[1]
+
+
+def _same(text):
+    return re.sub(r"\s+", "", text)
+
+
+def rule_stored_value(func):
+    """`p->f = e; use(p->f);` against a local holding e, and `p->f = v; use(v);` against reading p->f back.
+
+    lb1's own rule: both shift the numbers x87 operand order depends on (0x0071f370, 0x0064b1f0)."""
+    for compound, stmts in _runs(func):
+        for stmt, after in zip(stmts, stmts[1:]):
+            pair = _assignment(func, stmt)
+            if pair is None:
+                continue
+            lhs, rhs = pair
+            target, value = _same(func.src(lhs)), _same(func.src(rhs))
+            line = f"line {stmt.location.line}"
+            for node in [after, *func.walk(after)]:
+                if _same(func.src(node)) == value and _rvalue(func, node) and node.kind in TEMP_KINDS:
+                    yield Site([(*func.span(node), func.src(lhs))], "read_back", line, False)
+            if rewrite.strip(lhs).kind == K.DECL_REF_EXPR and rewrite.strip(lhs).referenced.semantic_parent.kind != K.TRANSLATION_UNIT:
+                continue
+            reads = []
+            for later in stmts[stmts.index(stmt) + 1:]:
+                reads += [n for n in [later, *func.walk(later)]
+                          if n.kind in (K.MEMBER_REF_EXPR, K.DECL_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR)
+                          and _same(func.src(n)) == target and _rvalue(func, n)]
+            if not reads:
+                continue
+            name, at = func.fresh("value"), func.decl_insert_point(compound)
+            func.names.discard(name)
+            a, b = func.full(stmt)
+            decl = f"\n{_declare(_temp_type(func, lhs), name)};\n"
+            for count in {1, len(reads)}:
+                edits = [(a, b, f"{name} = {func.src(rhs)};\n{func.src(lhs)} = {name};")]
+                edits = [(a, b, decl + edits[0][2])] if at == a else [(at, at, decl), *edits]
+                yield Site(edits + [(*func.span(n), name) for n in reads[:count]], "keep_value", f"{line} x{count}", False)
+
+
+def rule_two_steps(func):
+    """`x = a + b;` against `x = a; x += b;`, for any lvalue."""
+    for _, stmts in _runs(func):
+        for i, stmt in enumerate(stmts):
+            pair = _assignment(func, stmt)
+            if pair is None:
+                continue
+            lhs, rhs = func.src(pair[0]), rewrite.strip(pair[1])
+            if rhs.kind == K.BINARY_OPERATOR and func.operator(rhs) in ("+", "-", "*", "/", "&", "|"):
+                op, (left, right) = func.operator(rhs), func.children(rhs)
+                if _same(func.src(left)) != _same(lhs):
+                    yield Site([(*func.full(stmt), f"{lhs} = {func.src(left)};\n{lhs} {op}= {func.src(right)};")],
+                               "two_steps", f"line {stmt.location.line}", False)
+            if i + 1 < len(stmts) and rewrite.strip(stmts[i + 1]).kind == K.COMPOUND_ASSIGNMENT_OPERATOR:
+                step = rewrite.strip(stmts[i + 1])
+                left, right = func.children(step)
+                op = func.src(step)[len(func.src(left)):].lstrip()[:1]
+                if _same(func.src(left)) == _same(lhs) and op in "+-*/&|":
+                    yield Site([(func.full(stmt)[0], func.full(stmts[i + 1])[1],
+                                 f"{lhs} = ({func.src(pair[1])}) {op} ({func.src(right)});")],
+                               "one_step", f"line {stmt.location.line}", False)
+
+
+def rule_override(func):
+    """`x = c ? a : b;` or if/else -> `x = b; if (c) x = a;`, and both ways round."""
+    for _, stmts in _runs(func):
+        for stmt in stmts:
+            pair = _assignment(func, stmt)
+            if pair is not None and rewrite.strip(pair[1]).kind == K.CONDITIONAL_OPERATOR:
+                cond, yes, no = [func.src(c) for c in func.children(rewrite.strip(pair[1]))]
+                x = func.src(pair[0])
+            elif stmt.kind == K.IF_STMT and len(func.children(stmt)) == 3:
+                test, *arms = func.children(stmt)
+                arms = [func.children(a)[0] if a.kind == K.COMPOUND_STMT and len(func.children(a)) == 1 else a for a in arms]
+                pairs = [_assignment(func, a) for a in arms]
+                if None in pairs or _same(func.src(pairs[0][0])) != _same(func.src(pairs[1][0])):
+                    continue
+                cond, yes, no, x = func.src(test), func.src(pairs[0][1]), func.src(pairs[1][1]), func.src(pairs[0][0])
+            else:
+                continue
+            for first, second, c in ((no, yes, cond), (yes, no, f"!({cond})")):
+                if _same(first) == _same(x):
+                    yield Site([(*func.full(stmt), f"if ({c}) {{\n{x} = {second};\n}}")], "override", f"line {stmt.location.line}", False)
+                else:
+                    yield Site([(*func.full(stmt), f"{x} = {first};\nif ({c}) {{\n{x} = {second};\n}}")],
+                               "override", f"line {stmt.location.line}", False)
+
+
+def rule_switch(func):
+    """An if / else-if chain comparing one value with constants <-> a switch (if the bodies hold no break)."""
+    for node in func.nodes:
+        if node.kind != K.IF_STMT or (func.up(node) is not None and func.up(node).kind == K.IF_STMT):
+            continue
+        arms, tail, subject = [], node, None
+        while tail is not None and tail.kind == K.IF_STMT:
+            test, body, *rest = func.children(tail)
+            test = rewrite.strip(test)
+            if test.kind != K.BINARY_OPERATOR or func.operator(test) != "==":
+                break
+            left, right = [func.src(c) for c in func.children(test)]
+            if subject not in (None, left) or not re.fullmatch(r"-?\w+|'.'", right.strip()):
+                break
+            subject = left
+            arms.append((right, _body_inner(func, body)))
+            tail = rest[0] if rest else None
+        else:
+            if any(n.kind in (K.BREAK_STMT, K.CONTINUE_STMT) for n in func.walk(node)):
+                continue
+            text = "".join(f"case {value}: {{\n{body}\nbreak;\n}}\n" for value, body in arms)
+            if tail is not None:
+                text += f"default: {{\n{_body_inner(func, tail)}\n}}\n"
+            yield Site([(*func.full(node), f"switch ({subject}) {{\n{text}}}")], "to_switch", f"line {node.location.line}", False)
+
+
+def rule_nest_test(func):
+    """`if (a && b) S` <-> `if (a) { if (b) S }`, without an else."""
+    for node in func.nodes:
+        if node.kind != K.IF_STMT or len(func.children(node)) != 2:
+            continue
+        test, body = func.children(node)
+        test = rewrite.strip(test)
+        if test.kind == K.BINARY_OPERATOR and func.operator(test) == "&&":
+            left, right = [func.src(c) for c in func.children(test)]
+            yield Site([(*func.full(node), f"if ({left}) {{\nif ({right}) {{\n{_body_inner(func, body)}\n}}\n}}")],
+                       "nest_test", f"line {node.location.line}")
+        inner = func.children(body)[0] if body.kind == K.COMPOUND_STMT and len(func.children(body)) == 1 else body
+        if inner.kind == K.IF_STMT and len(func.children(inner)) == 2:
+            second, last = func.children(inner)
+            yield Site([(*func.full(node), f"if (({func.src(test)}) && ({func.src(second)})) {{\n{_body_inner(func, last)}\n}}")],
+                       "join_test", f"line {node.location.line}")
+
+
+def rule_guard_loop(func):
+    """`for (i = 0; i < n; ...)` <-> the same inside `if (n > 0)`: the original loads n before
+    the loop when it was tested first (0x45e190, 0x4641d0, 0x46eee0, 0x473510)."""
+    for node in func.nodes:
+        if node.kind == K.FOR_STMT:
+            m = re.match(r"for\s*\(\s*(?:\w+\s+)?(\w+)\s*=\s*0\s*;\s*\1\s*<\s*([^;&|]+);", func.src(node))
+            if m:
+                yield Site([(*func.full(node), f"if ({m[2].strip()} > 0) {{\n{func.full_src(node)}\n}}")],
+                           "guard_loop", f"line {node.location.line}")
+        elif node.kind == K.IF_STMT and len(func.children(node)) == 2:
+            test, body = func.children(node)
+            inner = func.children(body) if body.kind == K.COMPOUND_STMT else [body]
+            if len(inner) == 1 and inner[0].kind == K.FOR_STMT and re.fullmatch(r"\S+ > 0", func.src(test)):
+                yield Site([(*func.full(node), func.full_src(inner[0]))], "unguard_loop", f"line {node.location.line}")
+
+
+def rule_move_statement(func):
+    """Move an expression statement up or down past two to four others."""
+    for _, stmts in _runs(func):
+        for i, stmt in enumerate(stmts):
+            if stmt.kind in LOOPS or stmt.kind in (K.IF_STMT, K.SWITCH_STMT, K.RETURN_STMT, K.LABEL_STMT, K.CASE_STMT,
+                                                   K.DEFAULT_STMT, K.BREAK_STMT, K.CONTINUE_STMT, K.GOTO_STMT, K.DECL_STMT):
+                continue
+            a, b = func.full(stmt)
+            for by in (-4, -3, -2, 2, 3, 4):
+                if not 0 <= i + by < len(stmts) or stmts[i + by].kind in (K.CASE_STMT, K.DEFAULT_STMT, K.LABEL_STMT, K.RETURN_STMT):
+                    continue
+                at = func.full(stmts[i + by])[by > 0]
+                yield Site([(a, b, ""), (at, at, f"\n{func.full_src(stmt)}\n")], "move_statement",
+                           f"line {stmt.location.line} by {by}", False)
+
+
+def rule_float_type(func):
+    """f32 <-> f64 for a local."""
+    for stmt in func.nodes:
+        match = re.match(r"(?:const\s+)?(f32|f64|float|double)\b(?!\s*\*)", func.src(stmt)) if stmt.kind == K.DECL_STMT else None
+        if match and "[" not in func.src(stmt).split("=")[0]:
+            a = func.span(stmt)[0]
+            new = {"f32": "f64", "f64": "f32", "float": "double", "double": "float"}[match[1]]
+            yield Site([(a + match.start(1), a + match.end(1), new)], "float_type", f"line {stmt.location.line}", False)
+
+
 RULES = [rule_decl_order, rule_split_multi_decl, rule_copy_param, rule_reuse_variable, rule_split_local,
          rule_temp_expr, rule_hoist_load, rule_reassociate, rule_incdec, rule_loop_form, rule_guard_tail,
          rule_ternary, rule_element_pointer, rule_inline_pointer, rule_inline_cast, rule_int_type, rule_struct_copy,
-         rule_decl_init, rule_rewrite, rule_unnatural]
+         rule_decl_init, rule_stored_value, rule_two_steps, rule_override, rule_switch, rule_nest_test, rule_guard_loop,
+         rule_move_statement, rule_float_type, rule_rewrite, rule_unnatural]
 
 
 YODA = re.compile(r"^[\s(]*(-?\d[\w.]*|0x\w+|NULL|'[^']*')[\s)]*(==|!=|<=|>=|<|>)[^=]")
@@ -1146,7 +1334,9 @@ def sites(func, unnatural=False):
 def combine(rng, available, count):
     """Choose up to `count` non-overlapping sites."""
     chosen = []
-    for site in rng.sample(available, min(len(available), count * 4)):
+    kinds = collections.Counter(site.kind for site in available)  # a kind with hundreds of sites must not crowd out the rest
+    order = rng.choices(available, [kinds[site.kind] ** -0.5 for site in available], k=count * 4)
+    for site in order:
         if any(site.overlaps(c) for c in chosen):
             continue
         chosen.append(site)
