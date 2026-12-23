@@ -233,10 +233,13 @@ def main():
     import pefile
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("-j", type=int, default=3)
-    p.add_argument("-o", type=Path, default=match.ROOT / "build/statics.jsonl")
+    p.add_argument("-o", type=Path, help="default: build/statics.jsonl, or build/statics/FILE.jsonl for named files")
     p.add_argument("--apply", type=Path)
     p.add_argument("files", nargs="*")
     o = p.parse_args()
+    # tools/lb.py reads the whole run's results; runs on single files go on side by side and would garble them
+    o.o = o.o or match.ROOT / (f"build/statics/{Path(o.files[0]).stem}.jsonl" if o.files else "build/statics.jsonl")
+    o.o.parent.mkdir(parents=True, exist_ok=True)
     files = [Path(f).resolve() for f in o.files] or [f for f in sorted(match.SRC.rglob("*")) if f.suffix in (".c", ".cpp")]
     files = [f for f in files if match.annotations(f, stubs=True)]
     WORK.mkdir(parents=True, exist_ok=True)
@@ -259,8 +262,8 @@ def main():
                     with lock:
                         out.write(json.dumps(hit) + "\n")
                         out.flush()
-                        if hit["exact"] or hit["gained"]:
-                            print("EXACT" if hit["exact"] else "GAINED", json.dumps(hit), flush=True)
+                        if hit["exact"] or hit["gained"] or o.files:
+                            print("EXACT" if hit["exact"] else "GAINED" if hit["gained"] else "CLOSER", json.dumps(hit), flush=True)
             except Exception as e:
                 print(f"{f.name}: {type(e).__name__}: {e}", flush=True)
         with ThreadPoolExecutor(o.j) as ex:

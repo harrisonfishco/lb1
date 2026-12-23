@@ -14,6 +14,7 @@ text = subprocess.run([sys.executable, Path(__file__).with_name("disasm.py"), *s
                       check=True, capture_output=True, text=True).stdout
 rows = [(LINE.fullmatch(l), l) for l in text.splitlines()]
 targets = {int(t, 16) for m, _ in rows if m for t in re.findall(r"^j\w+ 0x([0-9a-f]+)", m[2])}
+targets |= {int(t, 16) for m, l in rows if not m and l.startswith("table") for t in re.findall(r"0x([0-9a-f]+): ", l)}
 ended = False  # code after a jmp or ret is reached by a jump table or not at all
 for m, line in rows:
     if not m:
