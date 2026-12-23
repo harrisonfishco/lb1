@@ -28,9 +28,13 @@ operands point at (`4`/`8` = a float/double of that size, `s`/`w` = a narrow/wid
 string up to its NUL), 64 bits of sha256 each, so a float constant or string
 literal can be compared without the bytes being published.
 
-Built from the exe and `tools/symbols/functions.tsv` only: never from `src/`,
-so a PR can't change what it's checked against. `tools/symbols/starts.txt` lists
-the starts nothing in the exe points at, and the few the exe gets wrong.
+Built from the exe, `tools/symbols/functions.tsv` and `starts.txt`; the
+generator never reads `src/`, so a PR can't change what it's checked against.
+`src/` does reach it between two refreshes: `functions.tsv` is Ghidra's dump,
+and `make ghidra-import` seeds Ghidra with the starts and matched sizes in
+`src/` (merged, checked code). Read its diff before committing it.
+`tools/symbols/starts.txt` lists the starts nothing in the exe points at, and
+the few the exe gets wrong.
 
 ## what a pass proves
 

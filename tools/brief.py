@@ -183,6 +183,9 @@ def brief(w, a):
     if data:
         out.append("  globals: " + ", ".join(f"{v:#x}" + (f" {w.globals[v]}" if v in w.globals else "") for v in data[:16])
                    + (f", ... {len(data) - 16} more" if len(data) > 16 else ""))
+    pseudo = ROOT / f"build/ghidra-c/{a:08x}.c"
+    if pseudo.exists():
+        out.append(f"  Ghidra pseudo-C: {pseudo.relative_to(ROOT)}")
     note = ROOT / f"brain/fn/{a:08x}.md"
     if note.exists():
         out.append(f"  notes ({note.relative_to(ROOT)}):")

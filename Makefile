@@ -14,6 +14,11 @@ ANALYZE_HEADLESS ?= $(GHIDRA_INSTALL_DIR)/support/analyzeHeadless
 GHIDRA_RUN       ?= $(GHIDRA_INSTALL_DIR)/ghidraRun
 SCRIPTS          := tools/ghidra
 STATS             = $(GHIDRA_PROJ)/$(notdir $(EXE)).stats.tsv
+# what the repo knows, for the scripts (tools/ghidra/prepare.py), and the
+# pseudo-C ghidra-sync writes of every unmatched function
+KNOWN_DIR        := $(abspath build/ghidra)
+KNOWN            := $(KNOWN_DIR)/known.tsv
+GHIDRA_C         := $(abspath build/ghidra-c)
 
 # --- compiler (tools/vc8.sh) -------------------------------------------------
 TOOLCHAIN ?= toolchain
@@ -85,12 +90,39 @@ vc8:
 	LB1_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/vc8.sh
 
 # --- ghidra ------------------------------------------------------------------
-# import + auto-analyze $(EXE) into the project (read-only on the exe).
-# EXE=orig/LEGOBatmanDemo.exe imports the demo as a second program.
+# build the project from scratch (read-only on the exe; GUI closed): import and
+# auto-analyze $(EXE) with every start src/ knows, FID, then ghidra-sync.
+# EXE=orig/LEGOBatmanDemo.exe only imports the demo, as a second program.
 ghidra-import: verify ghidra-check
+ifeq ($(notdir $(EXE)),LEGOBatman.exe)
+	tools/ghidra/prepare.py $(KNOWN_DIR)
+	$(ANALYZE_HEADLESS) $(GHIDRA_PROJ) $(GHIDRA_NAME) \
+		-import $(EXE) -overwrite \
+		-scriptPath $(SCRIPTS) -preScript PreAnalysis.java $(KNOWN) \
+		-postScript FixBounds.java $(KNOWN)
+	[ -f "$(FIDB)" ] || $(MAKE) fid-import fid-build
+	$(MAKE) fid-apply
+	$(MAKE) ghidra-sync
+else
 	$(ANALYZE_HEADLESS) $(GHIDRA_PROJ) $(GHIDRA_NAME) \
 		-import $(EXE) -overwrite \
 		-scriptPath $(SCRIPTS) -preScript PreAnalysis.java \
+		-postScript DumpStats.java $(STATS)
+endif
+
+# bring the imported project up to date with src/ and the name tables (after a
+# pull; GUI closed), and write $(GHIDRA_C)
+ghidra-sync: verify ghidra-check
+	tools/ghidra/prepare.py $(KNOWN_DIR)
+	$(ANALYZE_HEADLESS) $(GHIDRA_PROJ) $(GHIDRA_NAME)/types \
+		-import $(KNOWN_DIR)/types.dll -overwrite -noanalysis \
+		-scriptPath $(SCRIPTS) -postScript ApplyPdb.java $(abspath $(KNOWN_DIR))/types.pdb
+	$(ANALYZE_HEADLESS) $(GHIDRA_PROJ) $(GHIDRA_NAME) \
+		-process LEGOBatman.exe -noanalysis \
+		-scriptPath $(SCRIPTS) \
+		-preScript FixBounds.java $(KNOWN) \
+		-preScript ApplyKnown.java $(KNOWN) /types/types.dll \
+		-postScript ExportC.java $(KNOWN) $(GHIDRA_C) \
 		-postScript DumpStats.java $(STATS)
 
 # open the project in the GUI
@@ -100,13 +132,6 @@ ghidra: ghidra-check
 ghidra-check:
 	@command -v "$(ANALYZE_HEADLESS)" >/dev/null && command -v "$(GHIDRA_RUN)" >/dev/null \
 		|| { echo "ghidra not found: set GHIDRA_INSTALL_DIR (see docs/setup.md)" >&2; exit 1; }
-
-# apply tools/symbols/pc-names.csv (Mac names) to $(EXE); GUI must be closed
-names: ghidra-check
-	$(ANALYZE_HEADLESS) $(GHIDRA_PROJ) $(GHIDRA_NAME) \
-		-process $(notdir $(EXE)) -noanalysis \
-		-scriptPath $(SCRIPTS) \
-		-preScript ApplyNames.java $(abspath tools/symbols/pc-names.csv)
 
 # print progress and build the site + todo.md into build/site/, as CI
 # publishes them (python3 -m http.server -d build/site). Reads tracked files
@@ -164,4 +189,4 @@ fid-apply: ghidra-check
 		-preScript ApplyFid.java $(FIDB) \
 		-postScript DumpStats.java $(STATS)
 
-.PHONY: all verify check progress refresh hooks new next brief play play-setup dxsdk names match match-v fmt fmt-check vc8 ghidra-import ghidra ghidra-check fid fid-import fid-build fid-apply
+.PHONY: all verify check progress refresh hooks new next brief play play-setup dxsdk match match-v fmt fmt-check vc8 ghidra-import ghidra-sync ghidra ghidra-check fid fid-import fid-build fid-apply

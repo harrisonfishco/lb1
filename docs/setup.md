@@ -14,7 +14,7 @@ gitignored directories (`toolchain/`, `ghidra/`, `play/`, `build/`).
 | wibo | **1.2.0** (static release binary) | runs the Windows `cl.exe` on Linux without wine |
 | p7zip, msitools, cabextract, unzip | any | unpack the compiler (`make vc8`) and the DirectX SDK (`make dxsdk`) |
 | LLVM: clangd, clang-format, llvm-objdump, llvm-ar | 17+ (21 here) | LSP, `make fmt` / the hook, reading COFF `.obj`/`.lib` |
-| Ghidra + JDK | **12.1.2** + 21 | disassembly / decompilation; project in `ghidra/` |
+| Ghidra + JDK | **12.2** + 25 | disassembly / decompilation; project in `ghidra/` |
 | Ghidra extensions | ReVa 7.3.0, delinker 0.8.0, MachineLearning (bundled) | MCP for AI clients, `.obj` export, function finder |
 | binutils (`objdump`, `strings`) | any | quick looks at PE files |
 | objdiff | 3.8.2 | per-object diffing (optional) |
@@ -53,8 +53,7 @@ make hooks                    # once per clone: commit checks + submodules follo
 make verify
 make vc8                      # compiler: 1.2 GB from microsoft.com
 make dxsdk                    # DirectX SDK Aug 2007: 469 MB, Microsoft's SHA-1 checked
-make ghidra-import            # headless import + analysis into ghidra/ (30-60 min)
-make fid                      # name the statically linked CRT in the game
+make ghidra-import            # build the project in ghidra/ (see "the ghidra project")
 make ghidra                   # open the GUI (see "one-time ghidra GUI setup")
 make match                    # every annotated function vs orig/: should say 0 differ
 ```
@@ -68,23 +67,25 @@ downloads it.
 ## path B: manual
 
 1. From your distro: git, make, curl, python3, p7zip, msitools, cabextract,
-   unzip, clang/llvm (clangd, clang-format, llvm-objdump, llvm-ar), binutils.
+   unzip, clang/llvm (clangd, clang-format, llvm-objdump, llvm-ar), lld
+   (`lld-link`, for `make ghidra-import`), binutils.
 2. **wibo**: `wibo-i686` from
    https://github.com/decompals/wibo/releases/tag/1.2.0 on `PATH` (any x86_64
    Linux runs it).
 3. **Python**: `python3 -m venv .venv && . .venv/bin/activate && pip install -r tools/requirements.txt`.
    Keep the venv active when you commit: the hooks run Python, and without
    these modules they try `nix develop` instead.
-4. **Ghidra 12.1.2** (https://github.com/NationalSecurityAgency/ghidra/releases)
-   with JDK 21; `export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.1.2_PUBLIC`. The
+4. **Ghidra 12.2** (https://github.com/NationalSecurityAgency/ghidra/releases)
+   with JDK 25; `export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.2_PUBLIC`. The
    Makefile uses `$GHIDRA_INSTALL_DIR/support/analyzeHeadless` and `ghidraRun`.
    Extensions via File > Install Extensions, then restart:
    [ReVa](https://github.com/cyberkaida/reverse-engineering-assistant/releases)
    and [delinker](https://github.com/boricj/ghidra-delinker-extension/releases)
-   (zips for 12.1.x), MachineLearning (already in `Extensions/Ghidra/`).
+   (the zips built for your Ghidra version), MachineLearning (already in
+   `Extensions/Ghidra/`).
 5. Then the same commands as path A, minus `nix develop`:
    `git submodule update --init`, `make hooks`, `make verify`, `make vc8`,
-   `make dxsdk`, `make ghidra-import`, `make fid`, `make match`.
+   `make dxsdk`, `make ghidra-import`, `make match`.
 6. For `make play`: wine with 32-bit support (a WoW64 build, or multilib),
    winetricks, cabextract and a working Vulkan driver.
 7. Optional: [objdiff](https://github.com/encounter/objdiff/releases),
@@ -153,6 +154,22 @@ The Steam install is never written; anything you put next to
 `play/game/LEGOBatman.exe` (e.g. a test DLL) stays in `play/`. All settings:
 `tools/play.sh help`.
 
+## the ghidra project
+
+`make ghidra-import` builds it from scratch, seeded with what the repo knows
+(30-60 min): every function start, name, prototype, struct and global type in
+`src/`, the exact size of every matched function, Function ID over the
+statically linked CRT, and the Mac and saga-pc names for the rest (`_hint` on
+weak ones). It needs VC8, the DirectX SDK and `orig/LEGOBatman.exe`.
+
+`make ghidra-sync` applies the same to the existing project; run it after a
+pull. It also writes `build/ghidra-c/<addr>.c`, Ghidra's pseudo-C of every
+unmatched function, which `make brief` points to. Names you give in the GUI
+survive a sync, except on functions and globals `src/` names.
+
+`EXE=orig/LEGOBatmanDemo.exe make ghidra-import` only imports the demo, as a
+second program.
+
 ## one-time ghidra GUI setup
 
 Extensions installed ≠ plugins enabled. After the first `make ghidra`:
@@ -165,8 +182,7 @@ Extensions installed ≠ plugins enabled. After the first `make ghidra`:
 - ReVa listens on `localhost:8080`. `.mcp.json` points an MCP client at it;
   it only connects while the GUI is open.
 - Repo scripts: Window > Script Manager > Manage Script Directories > add
-  `<repo>/tools/ghidra`. Run `ApplyNames.java` once with
-  `tools/symbols/pc-names.csv` to get ~800 real function names.
+  `<repo>/tools/ghidra`.
 - Missed-function recovery: Window > **Random Forest Function Finder**, then
   `make fid-apply` to re-count.
 
@@ -195,8 +211,8 @@ libogg 1.1.3 is the release of that era; matching confirms or refutes it.
 ## working rules
 
 - Never write to `orig/`. Run `make verify` after anything that opened the exes.
-- Never open the GUI while `make ghidra-import` / `make fid*` runs: headless
-  holds the project lock.
+- Never open the GUI while `make ghidra-import` / `make ghidra-sync` /
+  `make fid*` runs: headless holds the project lock.
 - Don't guess struct layouts or function roles; show xrefs / decomp evidence.
 - Byte-match is the test. "Looks right" is not a state.
 - Mirror the leaked source tree (`nu2api/`, `gameapi/`, `batman/`); see

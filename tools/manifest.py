@@ -166,9 +166,11 @@ def starts(pe, base):
     targets, code right after a ret, and tools/symbols/starts.txt (starts
     none of these find, and false ones). Game functions are 16-aligned (the CRT's and the
     thunks aren't, and calls to them don't cut), so other signals only count
-    when aligned. src/
-    annotations are deliberately not used: the manifest must cover functions
-    nobody has annotated yet, and a PR must not decide what it's checked against.
+    when aligned. src/ is
+    not read here: the manifest must cover functions nobody has annotated yet,
+    and a PR must not decide what it's checked against. (Ghidra's dump is seeded
+    from src/ at make ghidra-import, so merged code does reach the next refresh;
+    docs/manifest.md.)
     """
     ghidra = match.ghidra_sizes()
     lo, hi = text_bounds(pe, base)

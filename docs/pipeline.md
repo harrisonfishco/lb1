@@ -52,9 +52,12 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `tools/symbols/sizes.tsv` | exe, the annotations in `src/`, the compile | `tools/progress.py --refresh` |
 | `tools/symbols/fuzzy.tsv` | exe, the stubs in `src/` | `tools/progress.py --refresh` |
 
-The manifest is never made from `src/`, so a PR can't change what it is
+The manifest generator never reads `src/`, so a PR can't change what it is
 judged against, and a PR that touches `tools/`, `.github/` or the `Makefile`
-needs the maintainer (`.github/CODEOWNERS`).
+needs the maintainer (`.github/CODEOWNERS`). `src/` does reach the next
+refresh: `make ghidra-import` seeds Ghidra with the function starts and matched
+sizes in `src/`, so `functions.tsv`, and the manifest made from it, follow
+merged code. Read their diffs before committing them.
 
 What pins the inputs that are not in the repo:
 
@@ -62,8 +65,9 @@ What pins the inputs that are not in the repo:
 - the Mac binary (`orig/donors/mac/LEGO Batman`): its sha256 is in
   `tools/macnames.py`, the only tool that reads it, which refuses any other.
 - Ghidra's stats dump (`ghidra/LEGOBatman.exe.stats.tsv`, written by
-  `make ghidra-import` and `make fid`): nothing. It depends on the Ghidra
-  version and its analysis options. What is tracked is what comes out of it,
+  `make ghidra-import`, `make ghidra-sync` and `make fid`): nothing. It depends
+  on the Ghidra version, its analysis options and `src/` at import. What is
+  tracked is what comes out of it,
   `functions.tsv`, `pc-names.csv` and `docs/linkmap.md`, so a different
   analysis shows up as a diff after `make refresh`, to be read before it is
   committed.

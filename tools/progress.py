@@ -84,7 +84,7 @@ def refresh_functions(dump):
             if in_game(int(a, 16)):
                 rows.append(f"{a}\t{s}\t{n}\n")
     FUNCS.write_text("# addr\tsize\tghidra_name  (game code of orig/LEGOBatman.exe as ghidra found it: "
-                     "make ghidra-import + make fid, then make refresh writes this)\n" + "".join(rows))
+                     "make ghidra-import, then make refresh writes this)\n" + "".join(rows))
 
 
 def load(refresh=False):
