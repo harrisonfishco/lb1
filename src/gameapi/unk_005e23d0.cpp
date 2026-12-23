@@ -1197,10 +1197,11 @@ float NuFmod(float a, float b);
 // GLOBAL: LEGOBATMAN 0x00a96028
 extern f32 g_unk00a96028;
 
-// STUB: LEGOBATMAN 0x005e4080
-i32 FUN_005e4080(Unk5e4080Obj *o, u16 input, f32 scale) {
+// FUNCTION: LEGOBATMAN 0x005e4080
+i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
   f32 speed;
-  nuvec_s hit, d, e;
+  f32 pa;
+  nuvec_s hit, d, e, f;
   i32 i0, i1;
   nuvec_s *from;
   u32 bit7;
@@ -1230,44 +1231,43 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input, f32 scale) {
   o->vel.z = NuSinApprox(o->angle + 0x4000) * speed;
   if (!(o->info->f28 > 0.0f))
     return 1;
+  if (o->surf != 0 && o->b9dd == 5 && bit7 == 0) {
+    FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
+    NuVecSub(&d, &hit, &o->pos);
+    NuVecScale(&d, &d, 3.0f);
+    NuVecAdd(&o->vel, &o->vel, &d);
+    NuVecSub(&f, &o->pos3a4, &o->pos958);
+    NuVecNorm(&f, &f);
+    NuVecScale(&f, &f, speed);
+    NuVecAdd(&o->vel, &o->vel, &f);
+    return bit7 + 1;
+  }
+  if (o->surf != 0 && (o->b9dd != 5 || bit7 == 0)) {
+    FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
+    NuVecSub(&d, &hit, &o->pos);
+    NuVecScale(&d, &d, 3.0f);
+    NuVecAdd(&o->vel, &o->vel, &d);
+    verts = (*o->surf)->verts;
+    NuVecSub(&e, verts + i0, verts + i1);
+    pa = PushingTowardsAngle(input, (u16)(o->angle + 0x4000));
+    f32 push = NuSinApprox(input) * pa * speed;
+    o->vel.x = push + o->vel.x;
+    push = NuSinApprox(input + 0x4000) * pa * speed;
+    o->vel.z = push + o->vel.z;
+    o->vel.y = PushingTowardsAngle(input, o->angle) * speed + o->vel.y;
+    return 1;
+  }
   if (o->surf != 0) {
-    if (o->b9dd == 5 && bit7 == 0) {
-      FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
-      NuVecSub(&d, &hit, &o->pos);
-      NuVecScale(&d, &d, 3.0f);
-      NuVecAdd(&o->vel, &o->vel, &d);
-      NuVecSub(&e, &o->pos3a4, &o->pos958);
-      NuVecNorm(&e, &e);
-      NuVecScale(&e, &e, scale);
-      NuVecAdd(&o->vel, &o->vel, &e);
-      return bit7 + 1;
-    }
-    if (o->b9dd == 5 && bit7 != 0) {
-      FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
-      NuVecSub(&d, &hit, &o->pos);
-      NuVecScale(&d, &d, 3.0f);
-      NuVecAdd(&o->vel, &o->vel, &d);
-      verts = (*o->surf)->verts;
-      NuVecSub(&e, verts + i0, verts + i1);
-    } else {
-      FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
-      NuVecSub(&d, &hit, &o->pos);
-      NuVecScale(&d, &d, 3.0f);
-      NuVecAdd(&o->vel, &o->vel, &d);
-      verts = (*o->surf)->verts;
-      NuVecSub(&e, verts + i0, verts + i1);
-      {
-        f32 pa = PushingTowardsAngle(input, (u16)(o->angle + 0x4000));
-        o->vel.x = NuSinApprox(input) * pa * speed + o->vel.x;
-        o->vel.z = NuSinApprox(input + 0x4000) * pa * speed + o->vel.z;
-        o->vel.y = PushingTowardsAngle(input, o->angle) * speed + o->vel.y;
-      }
-      return 1;
-    }
+    FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
+    NuVecSub(&d, &hit, &o->pos);
+    NuVecScale(&d, &d, 3.0f);
+    NuVecAdd(&o->vel, &o->vel, &d);
+    verts = (*o->surf)->verts;
+    NuVecSub(&e, verts + i0, verts + i1);
   }
   {
     u16 dir = (u16)(o->angle + 0x4000);
-    f32 pa = PushingTowardsAngle(input, dir);
+    pa = PushingTowardsAngle(input, dir);
     o->vel.x = NuSinApprox(dir) * pa * speed + o->vel.x;
     o->vel.z = NuSinApprox(dir + 0x4000) * pa * speed + o->vel.z;
     o->vel.y = PushingTowardsAngle(input, o->angle) * speed + o->vel.y;
