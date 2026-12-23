@@ -826,7 +826,7 @@ static inline void PostShadowDivide(NUVEC4 &v, f32 d) {
   v.z *= inverse;
 }
 
-// STUB: LEGOBATMAN 0x00705d70
+// FUNCTION: LEGOBATMAN 0x00705d70
 void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near,
                                      NUVEC4 *left, NUVEC4 *right,
                                      NUVEC4 *bottom, NUVEC4 *top,
@@ -836,14 +836,15 @@ void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near,
   NUVEC4 corners[8];
   for (i32 i = 0; i < 8; ++i) {
     NUVEC4 &out = corners[i];
-    out.x = source[i].x * matrix->m00 + source[i].y * matrix->m10 +
-            source[i].z * matrix->m20 + matrix->m30;
-    out.y = source[i].x * matrix->m01 + source[i].y * matrix->m11 +
-            source[i].z * matrix->m21 + matrix->m31;
-    out.z = source[i].x * matrix->m02 + source[i].y * matrix->m12 +
-            source[i].z * matrix->m22 + matrix->m32;
-    out.w = source[i].x * matrix->m03 + source[i].y * matrix->m13 +
-            source[i].z * matrix->m23 + matrix->m33;
+    const NUVEC4 *in = &source[i];
+    out.x = (in->x * matrix->m00) + (in->y * matrix->m10) +
+            (in->z * matrix->m20) + matrix->m30;
+    out.y = (in->x * matrix->m01) + (in->y * matrix->m11) +
+            (in->z * matrix->m21) + matrix->m31;
+    out.z = (in->x * matrix->m02) + (in->y * matrix->m12) +
+            (in->z * matrix->m22) + matrix->m32;
+    out.w = (in->x * matrix->m03) + (in->y * matrix->m13) +
+            (in->z * matrix->m23) + matrix->m33;
     PostShadowDivide(corners[i], corners[i].w);
   }
   NUVEC4 depth_left;
