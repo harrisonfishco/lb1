@@ -2,6 +2,7 @@
 // gameapi/gui/gamemenu/apisave.c (C linkage below to match).
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "gameapi_types.h"
 #include <stddef.h>
@@ -257,8 +258,6 @@ extern i32 memcard_autosave_blocked;
 f32 NuTimeGetFrameTime(void);
 
 void saveloadASLoad(i32 slot, void *buffer, i32 size);
-
-void NuMemCpy(void *destination, const void *source, u32 count);
 
 void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash);
 
@@ -1448,8 +1447,6 @@ unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
 
 extern void FUN_006c2150(void *src, u8 *dst);
 extern int NuStrLenU(u8 *str);
-
-void NuMemCpy(void *destination, const void *source, u32 count);
 
 void TextDecode(char *source, u8 *destination);
 
@@ -3635,8 +3632,6 @@ static inline const char *MenuSettingsString(i32 index) {
   }
   return g_pcStringTable[index];
 }
-
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 
 struct DisplayMode006c80d0 {
   i32 width;

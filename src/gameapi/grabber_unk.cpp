@@ -3,6 +3,9 @@
 
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
+#include "../nu2api/numath/nutrig.h"
+#include "../nu2api/numusic/sfx_id.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00600790
@@ -226,8 +229,6 @@ void Grab_grabsoundeffect(NUFPAR *parser) {
     NuStrCpy(Grab_grabber->grab_sound_effect, parser->word_buf);
 }
 
-i32 GetSfxId(char *name);
-
 // FUNCTION: LEGOBATMAN 0x00600d30
 void Grab_sfx(NUFPAR *parser) {
   i16 *sfx = 0;
@@ -267,10 +268,9 @@ void NuFParDestroy(NUFPAR *parser);
 APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
-void NuMemCpy(void *destination, const void *source, u32 count);
 i32 GameAudio_GetSfxId(i32 sfx);
 
-// STUB: LEGOBATMAN 0x00600e90
+// FUNCTION: LEGOBATMAN 0x00600e90
 void Grabber_Configure(WORLDINFO_s *world, char *config) {
   nuhspecial_s special;
   NUFPAR *parser;
@@ -1433,7 +1433,6 @@ struct GRVAntinode {
 
 struct ANIMPACKET_s;
 struct CHARACTERMODEL_s;
-i32 NuAtan2D(f32 dx, f32 dy);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 u16 GamePad_InputAngle(GameObject_s *object, struct GAMEPAD_s *pad);

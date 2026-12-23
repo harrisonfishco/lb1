@@ -3,6 +3,7 @@
 
 #include "../nu3d/nucamera.h"
 #include "../numath/nuinline_unk.h"
+#include "../numath/nutrig.h"
 #include "../numath/nutrig_unk.h"
 #include "../numusic/debris_types.h"
 
@@ -29,7 +30,6 @@ i32 LookupDebrisEffectPage(char *name, i32 page);
 void DebReAlloc(DEBRISKEY *key, i32 particle_count);
 void DebReAlloc2(DEBRISKEY *key);
 void FUN_006eea60(DEBRIS_INFO *effect);
-i32 NuAtan2D(f32 dx, f32 dy);
 i32 qrand(void);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);

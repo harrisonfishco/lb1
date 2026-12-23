@@ -6,6 +6,7 @@
 #include "../nucore/nustring.h"
 #include "../numath/nurand.h"
 #include "../numusic/numusic_unk.h"
+#include "../numusic/sfx_id.h"
 #include "nusound_types.h"
 
 typedef struct nusound_filename_info_s nusound_filename_info_s;
@@ -409,7 +410,6 @@ NuFParView005a0e40 *NuFParCreate(char *filename);
 i32 NuFParGetLine(NuFParView005a0e40 *p);
 i32 NuFParGetWord(NuFParView005a0e40 *p);
 void NuFParDestroy(NuFParView005a0e40 *p);
-i32 GetSfxId(char *name);
 void MenuRegisterSoundFX(i32 a, i32 b, i32 c, i32 d);
 
 // FUNCTION: LEGOBATMAN 0x005a0e40

@@ -5,6 +5,9 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
+#include "../nu2api/numath/nutrig.h"
+#include "../nu2api/numusic/sfx_id.h"
+#include "ai/aisys_alloc.h"
 #include "area_unk.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
@@ -140,7 +143,6 @@ void GizmoFileReadGameAnimSet(void *set, void *world,
                               char *type_name, char *name);
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
-extern "C" i32 GetSfxId(const char *name);
 i32 BoltType_FindIDByName(char *name, void *world);
 
 // FUNCTION: LEGOBATMAN 0x0065fac0
@@ -1231,7 +1233,6 @@ struct BoltTypeKw_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-i32 NuAtan2D(f32 dx, f32 dy);
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
@@ -1755,8 +1756,6 @@ typedef struct gizaimessagesys_s { // size 0x18
   NULISTHDR free_list;             // 0x08
   NULISTHDR active_list;           // 0x10
 } GIZAIMESSAGESYS;
-
-void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size);
 
 void ResetGizAIMessageSys(GIZAIMESSAGESYS *sys);
 

@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -1330,7 +1331,6 @@ struct GIZMOSYS_s {
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-i32 NuAtan2D(f32 dx, f32 dy);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 extern nuvec_s v000;
@@ -1491,7 +1491,6 @@ i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
   return 0;
 }
 
-i32 NuAtan2D(f32 dx, f32 dy);
 extern "C" f32 NuFsqrt(f32 f);
 i32 qrand(void);
 f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set);

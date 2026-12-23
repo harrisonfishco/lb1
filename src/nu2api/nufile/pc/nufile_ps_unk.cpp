@@ -7,6 +7,7 @@
 
 #include "../../nucore/common.h"
 #include "../../nucore/nustring.h"
+#include "../nupsfile.h"
 #include <windows.h>
 
 // GLOBAL: LEGOBATMAN 0x00b058d4

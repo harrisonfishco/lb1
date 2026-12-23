@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/nu2api_types.h"
+#include "../nu2api/nu3d/nurndr_dbg.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -48,8 +49,6 @@ i32 GetAnimDirection(NUINSTANIM *animation) {
   return -1;
 }
 
-void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1,
-                     i32 colour);
 struct numtl_cross_s {
   u8 pad0[0x54];
   f32 r; // 0x54

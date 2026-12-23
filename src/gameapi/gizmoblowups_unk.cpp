@@ -7,7 +7,9 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "gizmo_unk.h"
 #include <string.h>
 
@@ -2152,7 +2154,6 @@ struct BoltTypeKw_s {
 
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-extern "C" i32 NuAtan2D(f32 dx, f32 dy);
 
 // GLOBAL: LEGOBATMAN 0x00ac73b0
 extern i32 (*g_unk00ac73b0)(WORLDINFO_s *world, MoveObj *object);
@@ -2495,7 +2496,6 @@ i32 PARTLookupType(char *name);
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 i32 LookupDebrisEffect(char *name);
 void GameAntiNodeData_Read(void *data);
-extern "C" i32 GetSfxId(const char *name);
 i32 GizmoFileReadName(char *name);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 

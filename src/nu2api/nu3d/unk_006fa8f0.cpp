@@ -3,6 +3,7 @@
 // the PC NuDeferredFilterGen.
 
 #include "../nucore/common.h"
+#include "../numath/nuvec4_state.h"
 #include "nucamera.h"
 #include <stdexcept>
 #include <xutility>
@@ -343,7 +344,6 @@ extern "C" void PCDeviceSetTransform(i32 state, const void *matrix);
 extern "C" void NuVpSubmit(const void *viewport);
 NUMTX *NuCameraGetViewportMtx(void);
 NUMTX *NuCameraGetScissorMtx(void);
-void FUN_00692d10(i32 a, i32 b);
 void FUN_00692d50(i32 a, i32 b, i32 c, i32 d);
 struct ShaderPair;
 void FUN_006930d0(ShaderPair *s);
@@ -479,7 +479,7 @@ i32 NuRndrSwapScreen(i32 mode) {
       n = 8;
     FUN_00692d50(0x4d, 0, n, nuspecial_vertex_offsets);
   }
-  FUN_00692d10(0x3e, (i32)&g_unk029de408);
+  FUN_00692d10(0x3e, &g_unk029de408);
   PCDeviceResetSamplerDefaults();
 
   for (i = 0; i < g_unk029df988; i++) {
@@ -568,7 +568,7 @@ i32 NuRndrSwapScreen(i32 mode) {
     v[1] = h;
     v[2] = 1.0f / w;
     v[3] = 1.0f / h;
-    FUN_00692d10(0x3d, (i32)v);
+    FUN_00692d10(0x3d, v);
 
     u32 clear = s->clear_flags;
     if (clear) {

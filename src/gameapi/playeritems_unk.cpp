@@ -8,6 +8,7 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "anim_unk.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
@@ -609,7 +610,6 @@ i32 ActionFromName(const char *name);
 i32 PARTLookupType(char *name);
 i32 LookupDebrisEffect(char *name);
 i32 LevelObject_FindIndexFromName(char *name);
-i32 GetSfxId(const char *name);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *g_unk00a958ac;

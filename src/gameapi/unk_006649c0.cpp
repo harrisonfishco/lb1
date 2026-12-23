@@ -3,7 +3,9 @@
 
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/nusound/nusound_api.h"
 #include "anim_unk.h"
 #include <math.h>
 
@@ -146,7 +148,6 @@ extern const f32 g_unk0085158c;
 extern const f32 g_unk008514cc;
 extern const f64 g_unk008510a8;
 extern GameObject_s *Player[8];
-extern "C" void NuSoundAddRumble(void *pad, f32 a, i32 b, f32 c, f32 d);
 void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
 void GameCam_HitJudder(void);
@@ -167,7 +168,7 @@ void FUN_00664e00(char *o) {
   f32 dist;
   char *pos;
   if (*(u8 *)(pl + 0x1fc) & 0x80) {
-    NuSoundAddRumble(**(void ***)(pl + 0x112c), g_unk00851af4, 0, 0.0f,
+    NuSoundAddRumble(**(nupad_s ***)(pl + 0x112c), g_unk00851af4, 0, 0.0f,
                      g_unk008510bc);
   }
   GameCam_NewShake(0, 1.0f, g_unk0085158c, 1.0f);
@@ -282,7 +283,7 @@ void FUN_00665120(char *o) {
   Unk00665120Part part;
   char *p;
   if (*(u8 *)(o + 0x1fc) & 0x80) {
-    NuSoundAddRumble(**(void ***)(o + 0x112c), g_unk008514cc, 0, 0.0f,
+    NuSoundAddRumble(**(nupad_s ***)(o + 0x112c), g_unk008514cc, 0, 0.0f,
                      g_unk00851af4);
   }
   GameCam_HitJudder();
@@ -347,7 +348,6 @@ void FUN_0062c880(char *o, void *a, i32 b);
 void NuVecSub(void *out, void *a, void *b);
 void NuVecScale(void *out, void *v, f32 s);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-i32 NuAtan2D(f32 dx, f32 dy);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 
 struct Unk665380V3 {

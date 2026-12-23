@@ -3,7 +3,9 @@
 
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
+#include "../nucore/numem.h"
 #include "nu3d_types.h"
+#include "nurndr_dbg.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -39,7 +41,6 @@ typedef struct vufnt_s {
 // GLOBAL: LEGOBATMAN 0x029f4640
 extern i32 numtl_renderplane;
 
-void NuMemCpy(unsigned char *dst, unsigned char *src, int n);
 extern "C" void NuMtlUpdatePS(NUMTL *material);
 
 #include "../nucore/nuthread.h"
@@ -620,8 +621,6 @@ void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 f32 NuPlnLine3(NUPLANE *plane, NUVEC *pnt, NUVEC *v, NUVEC *out);
 f32 NuVecNorm(NUVEC *out, NUVEC *v);
 extern i32 NuPortalDebugEnabled;
-void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1,
-                     i32 colour);
 
 // FUNCTION: LEGOBATMAN 0x00730930
 static void drawFullPortal(NUPORTAL *portal, NUGSCNROOM *room) {
@@ -714,8 +713,6 @@ void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecScale(NUVEC *out, NUVEC *v, float s);
 void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 extern NUCAMERA global_camera;
-void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1,
-                     i32 colour);
 
 struct Unk00730b40Vert {
   f32 x, y, z, w;

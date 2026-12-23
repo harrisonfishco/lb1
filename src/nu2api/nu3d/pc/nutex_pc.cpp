@@ -2,10 +2,12 @@
 
 #include "../../nucore/nufile.h"
 #include "../../nucore/nustring.h"
+#include "../../nucore/nustub.h"
 #include "../../numath/nuinline_unk.h"
 #include "../../numath/numtx_inline_unk.h"
 #include "../../numath/nutrig_unk.h"
 #include "../../numath/nuvec4.h"
+#include "../../numath/nuvec4_state.h"
 #include "../nu3d_types.h"
 #include "pc_types.h"
 #include <d3d9.h>
@@ -1057,11 +1059,9 @@ extern i32 g_unk009d10c4;
 // FUNCTION: LEGOBATMAN 0x006e54b0
 i32 Unk_006e54b0(void) { return g_unk009d10c4; }
 
-extern "C" void FUN_00692d10(i32 a, i32 b);
-
 // FUNCTION: LEGOBATMAN 0x006e54c0
 static __declspec(noinline) void FUN_006e54c0(i32 value) {
-  FUN_00692d10(0x11, value);
+  FUN_00692d10(0x11, (void *)value);
 }
 
 // Keeps FUN_006e54c0 alive and static: its callers are not known.
@@ -1243,12 +1243,10 @@ extern i32 g_rndr_9a1a7c;
 // GLOBAL: LEGOBATMAN 0x00b109c0
 extern u8 g_unk00b109c0[];
 
-extern "C" void FUN_00692d10(i32 a, i32 b);
-
 // FUNCTION: LEGOBATMAN 0x006e5720
 static void PcDisplaySetTint(const NUVEC4 *tint) {
   *(NUVEC4 *)g_unk00b109c0 = *tint;
-  FUN_00692d10(0x37, (i32)tint);
+  FUN_00692d10(0x37, (NUVEC4 *)tint);
 }
 
 // Keeps PcDisplaySetTint alive and static until its callers are in this file.
@@ -1401,7 +1399,6 @@ struct Unk6e5cf0 {
   i32 color;
   f32 f8, fc, f10, f14;
 };
-extern "C" void FUN_00692d10(i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x006e5cd0
 void Unk_006e5cd0(void) {}
@@ -1424,11 +1421,11 @@ static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
     params.z = t->f14;
     params.w = t->f10;
     NUVEC4 black = {0.0f, 0.0f, 0.0f, 1.0f};
-    FUN_00692d10(0x43, (i32)(zero != 0 ? &black.x : &colour.x));
-    FUN_00692d10(0x44, (i32)&params.x);
+    FUN_00692d10(0x43, (zero != 0 ? &black.x : &colour.x));
+    FUN_00692d10(0x44, &params.x);
   } else {
     NUVEC4 params = {0.0f, 0.0f, 0.0f, 0.0f};
-    FUN_00692d10(0x44, (i32)&params.x);
+    FUN_00692d10(0x44, &params.x);
   }
 }
 
@@ -2013,7 +2010,6 @@ struct Unk6e6920Tex {
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
 u8 PcGetFlag009d58f8(void);
-void Unk_006e40d0(void);
 int bgProcIsBgThread(void);
 extern i32 g_unk0094c074;
 extern "C" void PCDeviceCreateTextureFromMemoryEx(
@@ -2425,7 +2421,6 @@ void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
                             f32 *zFar);
 void NuMtxGetFrustumD3D(NUMTX *matrix, f32 *left, f32 *right, f32 *bottom,
                         f32 *top, f32 *z_near_out, f32 *z_far_out);
-extern "C" void FUN_00692d10(i32 a, i32 b);
 // GLOBAL: LEGOBATMAN 0x009a18e4
 extern f32 g_unk009a18e4;
 // GLOBAL: LEGOBATMAN 0x009a1a18
@@ -2466,12 +2461,12 @@ void FUN_006e7280(NUMTX *view, NUMTX *projection) {
   origin->y = view_inverse.m31 / view_inverse.m33;
   origin->z = view_inverse.m32 / view_inverse.m33;
   origin->w = g_unk009a18e4;
-  FUN_00692d10(0x59, (i32)&g_unk0299659c);
+  FUN_00692d10(0x59, &g_unk0299659c);
   NuMtxMulH((NUMTX *)&g_unk00b08080, (NUMTX *)&g_unk00b109d0,
             (NUMTX *)&g_unk029965b0);
   NuMtxInvH((NUMTX *)&g_unk029965f8, (NUMTX *)&g_unk00b08080);
-  FUN_00692d10(0x12, (i32)&g_unk00b109d0);
-  FUN_00692d10(0x13, (i32)&g_unk00b08080);
+  FUN_00692d10(0x12, &g_unk00b109d0);
+  FUN_00692d10(0x13, &g_unk00b08080);
   f32 fovy;
   f32 aspect;
   f32 z_near;
@@ -2480,13 +2475,13 @@ void FUN_006e7280(NUMTX *view, NUMTX *projection) {
                          &z_far);
   NUVEC4 depth = {z_near, z_far, z_far - z_near,
                   1.0f / ((NUMTX *)&g_unk029965b0)->m22};
-  FUN_00692d10(0x45, (i32)&depth);
+  FUN_00692d10(0x45, &depth);
   NUVEC4 frustum;
   NuMtxGetFrustumD3D((NUMTX *)&g_unk029965b0, &frustum.x, &frustum.y,
                      &frustum.z, &frustum.w, &z_near, &z_far);
   frustum.y -= frustum.x;
   frustum.w -= frustum.z;
-  FUN_00692d10(0x46, (i32)&frustum);
+  FUN_00692d10(0x46, &frustum);
 }
 
 // Keeps the header-static copies above alive until their real callers are

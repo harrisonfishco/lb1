@@ -7,7 +7,6 @@
 typedef u16 NUWCHAR16;
 
 i32 NuFParGetWord(NUFPAR *parser);
-void NuUnicodeToAscii(char *dst, NUWCHAR16 *src);
 
 // NuFParGetWord (0x006da8d0) is in nucore/nupad_gen.cpp.
 

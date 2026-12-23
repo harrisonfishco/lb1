@@ -1,6 +1,7 @@
 // gameapi/parts_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "gamelib/terrain_init.h"
 #include <stddef.h>
 
 #include "../nu2api/numath/nuinline_unk.h"
@@ -2601,10 +2602,6 @@ void edppPtlDestroy(i32 index) {
     edpp_ptls[index].instance_id = -1;
   }
 }
-
-void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options,
-                    char *path, void *gscn, i32 scene_id, u32 max_group_indices,
-                    u32 max_groups, u32 max_platforms);
 
 extern i32 g_unk009eae90;
 extern i32 g_unk00a29558;

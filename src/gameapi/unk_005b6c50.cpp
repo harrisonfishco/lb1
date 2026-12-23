@@ -3,7 +3,9 @@
 
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "area_unk.h"
 #include "gizmo_unk.h"
 
@@ -166,7 +168,6 @@ void GizmoFileReadGameAnimSet(GAMEANIMOBJ *set, void *world,
                               char *type_name, char *name);
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
-extern "C" i32 GetSfxId(const char *name);
 
 // GLOBAL: LEGOBATMAN 0x00ab06e0
 extern void (*g_unk00ab06e0)(void *world, GIZOBSTACLE *obstacle);
@@ -1491,7 +1492,6 @@ extern const f32 g_unk00851344;
 extern f32 g_unk008510bc;
 extern char *WORLD;
 
-i32 NuAtan2D(f32 dx, f32 dy);
 float NuVecDot(nuvec_s *a, nuvec_s *b);
 float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x0095fd2c

@@ -4,9 +4,11 @@
 
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "gameobject_unk.h"
@@ -1595,7 +1597,6 @@ struct AddPartParams {             // size 0xd8
   u8 flicker_flags;                // 0xd4
 };
 
-extern "C" i32 NuAtan2D(f32 dx, f32 dy);
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecRotateY(NUVEC *out, NUVEC *v, i32 a);
 void NuMtxSetTranslation(NUMTX *m, NUVEC *v);
@@ -2294,7 +2295,6 @@ void NuMtxLookAtZ(NUMTX *m, NUVEC *v);
 void NuMtxPreRotateX(NUMTX *m, i32 a);
 void NuMtxPreRotateY(NUMTX *m, i32 a);
 void NuMtxPreRotateZ(NUMTX *m, i32 a);
-void NuMemCpy(void *dst, const void *src, u32 count);
 
 // GLOBAL: LEGOBATMAN 0x00a37400
 extern i16 g_unk00a37400[4]; // PartPlatformImpactList

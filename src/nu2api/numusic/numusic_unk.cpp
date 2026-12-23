@@ -5,10 +5,13 @@
 #include "numusic_unk.h"
 #include "../nu2api_types.h"
 #include "../nucore/common.h"
+#include "../nucore/numem.h"
 #include "../nucore/nustring.h"
+#include "../nucore/nustub.h"
 #include "../nufile/nufpar.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nuvec.h"
+#include "../nusound/nusound_api.h"
 #include "numusic_types.h"
 #include <float.h>
 #include <stdarg.h>
@@ -246,8 +249,6 @@ void NuMusic::Album::Initialise() {
 // from saga-pc nu2api/nusound_music.cpp
 // FUNCTION: LEGOBATMAN 0x005366d0
 const char *NuMusic::ClassToName(u32 class_mask) { return "UNKNOWN"; }
-
-extern "C" i32 NuSoundUnk00535660(i32 which);
 
 // from saga-pc nu2api/nusound_music.cpp
 // FUNCTION: LEGOBATMAN 0x005366e0
@@ -643,7 +644,6 @@ void NuMusic::BuildSoundTable(VARIPTR *cursor, VARIPTR end) {
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-void NuMemCpy(void *destination, const void *source, u32 count);
 // The top-level command table (NUFPCOMJMP).
 // GLOBAL: LEGOBATMAN 0x0094ec30
 extern u8 top_jmp_tab[];
@@ -1132,8 +1132,6 @@ f32 NuMusicDecibelsToGain(f32 decibels) {
     return 1.0f;
   return NuExp10((f32)(decibels / 20.0));
 }
-
-extern "C" i32 NuSoundUnk00535660(i32 which);
 
 // FUNCTION: LEGOBATMAN 0x00537d50
 i32 NuMusic::Voice::Load(Track *track, i32 subtrack) {
@@ -1788,4 +1786,4 @@ void Unk_InlineUser_numusic_unk(f32 *v, f32 a, i32 i) {
 void Unk_00539200(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00539210
-void Unk_00539210(void) {}
+void Unk_00539210(...) {}

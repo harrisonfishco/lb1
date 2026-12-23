@@ -1,3 +1,4 @@
+#include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numath_types.h"
@@ -5221,8 +5222,6 @@ void Unk_KeepCutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance,
                                          INSTNUGCUTSCENE *owner) {
   CutSceneLocatorLookAtUpdate(instance, locator, frame, parent, owner);
 }
-
-void NuMemCpy(void *destination, const void *source, u32 count);
 
 // FUNCTION: LEGOBATMAN 0x006d02e0
 CUT_SCENE_LOAD *RelocateCutScene(CUT_SCENE_LOAD *source, VARIPTR *buffer) {

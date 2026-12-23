@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 
 // FUNCTION: LEGOBATMAN 0x006573a0
 static f32 NuFabs(f32 f);
@@ -91,7 +92,6 @@ struct PulseWorld {
 };
 
 struct APIDEBRISSYS_s;
-i32 GetSfxId(const char *name);
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name);
 int NuStrCpy(char *dst, const char *src);
 int NuStrLen(const char *s);

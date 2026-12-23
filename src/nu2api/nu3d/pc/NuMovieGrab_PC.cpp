@@ -3,6 +3,7 @@
 
 #include "../../nucore/common.h"
 #include "../../nucore/numem.h"
+#include "../../nucore/nustub.h"
 #include "../nu3d_types.h"
 #include "pc_types.h"
 #include <stdio.h>
@@ -85,7 +86,6 @@ extern MovieGrabThreads g_movieGrabThreads;
 extern i32(__stdcall *g_unk02a17948)(i32, i32, void *, void *, i32, i32);
 i32 FUN_006e8f40(i32 n, i32 *handles);
 
-void Unk_006e40d0(void);
 extern "C" __declspec(dllimport) unsigned long __stdcall
 WaitForMultipleObjectsEx(unsigned long, void *const *, int, unsigned long, int);
 extern "C" __declspec(dllimport) int __stdcall
@@ -812,7 +812,6 @@ extern i32 g_unk_029dcc24;
 extern Unk006ea580Surface *g_unk_029dcc28;
 extern i32 g_unk_009d0a10;
 extern i32 g_unk_009d0a14;
-void Unk_006e40d0(void);
 
 struct Unk006ea3e0Surface {
   char pad0[0x34];

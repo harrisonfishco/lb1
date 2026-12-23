@@ -2,6 +2,7 @@
 // from saga gameapi/ai/aisys/aiscript.cpp
 
 #include "../../nu2api/nucore/common.h"
+#include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
 #include <float.h>
 #include <stddef.h>
@@ -87,7 +88,6 @@ typedef struct AICONDITION_s {
 } AICONDITION;
 
 extern "C" void NuListAppendUnk006d40f0(NULISTHDR *list, NULISTLNK *node);
-void NuMemCpy(unsigned char *dst, unsigned char *src, int n);
 
 // Lone `ret`s in the shipped build (debug reports compiled out). Static and
 // empty: calls vanish until one passes a pointer (xConst), then stay.

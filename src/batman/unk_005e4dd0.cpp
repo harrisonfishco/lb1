@@ -5,10 +5,12 @@
 #include "../gameapi/anim_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../gameapi/headtarget.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -602,7 +604,6 @@ extern GAMECHARACTERDATA_s *GCDataList;
 struct CableTargetView;
 extern CableTargetView *g_unk00ab364c;
 extern i32 HIGHGAMEOBJECT;
-i32 NuAtan2D(f32 dx, f32 dy);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
@@ -948,7 +949,10 @@ struct Unk5e6220B {
 };
 
 // FUNCTION: LEGOBATMAN 0x005e6220
-void SetObjAsHeadTarget(HeadObj *a, Unk5e6220B *b) {
+void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target,
+                        i32 priority, f32, f32, f32) {
+  HeadObj *a = (HeadObj *)object;
+  Unk5e6220B *b = (Unk5e6220B *)target;
   if (a != 0 && b != 0 && b->p54 != 0) {
     i32 idx = (i8)b->p54->p24[0x214];
     if (idx != -1)

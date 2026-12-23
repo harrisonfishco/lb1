@@ -1,6 +1,7 @@
 // gameapi/unk_0065d8a0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nu3d/nurndr_dbg.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -120,8 +121,6 @@ struct Unk65dc50Box {
   f32 z1;
 };
 extern Unk65dc50Player *Player;
-extern void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1,
-                            i32 colour);
 
 struct Unk65dc50V {
   f32 x, y, z;

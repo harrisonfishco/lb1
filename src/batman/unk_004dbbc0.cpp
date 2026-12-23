@@ -136,7 +136,6 @@ extern "C" i32 PcInput_PortIsUC(i32 port);
 i32 NuPadGetPort(i32 i);
 i32 GetMenuID();
 i32 Text_ExpandButtonString(char *input, char *output);
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
@@ -728,7 +727,6 @@ extern i8 g_unk0093f558;
 extern i32 g_unk0093f4dc[];
 extern i32 g_unk00ad1168[];
 extern i32 g_unk00ad6974;
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 
 struct PanelObjView_004dfc30 {
   u8 pad0[0x1fc];

@@ -3,7 +3,9 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numusic/numusic_types.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "gameapi_types.h"
 #include <stdio.h>
 #include <string.h>
@@ -2412,8 +2414,6 @@ void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, nuvec_s *position, f32 volume,
   PlaySfxByIdEx(sfx_id, position, volume, pitch);
 }
 
-i32 GetSfxId(const char *name);
-
 // from saga legoapi/audio/sfx.cpp
 // FUNCTION: LEGOBATMAN 0x005798a0
 void PlaySfx(char *name, struct nuvec_s *position) {
@@ -3073,7 +3073,6 @@ static void Unk_PuzzleShuffle(Unk676780Obj *o, i32 count) {
 
 struct GAMECAMERA_s;
 struct GameObject_s;
-i32 NuAtan2D(f32 dx, f32 dy);
 unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct Unk0062bf50;

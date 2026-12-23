@@ -292,7 +292,6 @@ i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c,
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 void NewBuzzFrames(void *pad, i32 frames, i32 c);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
-i32 NuAtan2D(f32 dx, f32 dz);
 
 extern nuvec_s v000;
 // Reached through the 0x401cb2 jump thunk (Jump_CalcLaunchVel at 0x4c36a0).

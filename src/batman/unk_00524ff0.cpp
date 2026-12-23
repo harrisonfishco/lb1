@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stdarg.h>
@@ -124,7 +125,6 @@ void NuDebrisViewportInit_006f5500(void);
 void FUN_006f1440(int a, int b);
 void FUN_00692c70(char **mem, char *end);
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-void NuMemCpy(void *destination, const void *source, u32 count);
 void NuTexInitEx(VARIPTR *buffer, i32 count);
 void FUN_007349e0(u32 *buffer, i32 material_count);
 void NuTimeBarInit(void);

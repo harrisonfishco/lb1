@@ -2,6 +2,7 @@
 
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
+#include "../nu2api/numath/nutrig.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
 #include <string.h>
@@ -775,7 +776,6 @@ i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent,
                           f32 gap);
 void SuperCarry_PickUpBlowUp(GameObject_s *obj);
 void SuperCarry_Start(GameObject_s *obj, void *blowup, i32 immediate);
-i32 NuAtan2D(f32 dx, f32 dy);
 
 #define HAS_ANIM(object, action) (((void **)(object)->p50->p0c)[action] != 0)
 

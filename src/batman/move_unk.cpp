@@ -1,5 +1,6 @@
 // batman/move_unk.cpp: placed by tools/new.py; file name unproven.
 
+#include "../gameapi/headtarget.h"
 #include "../nu2api/nucore/common.h"
 #include <stddef.h>
 
@@ -330,7 +331,6 @@ void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 extern "C" f32 NuFsqrt(f32 f);
-i32 NuAtan2D(f32 dx, f32 dy);
 i32 NuAngAdd(i32 a, i32 b);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 SeekValF(f32 current, f32 target, f32 rate);
@@ -1708,8 +1708,6 @@ struct Unk4c6fa0Obj;
 // 0x40147e is the thunk of 0x4c6980 (saga EndForce), 0x4c6fa0 is ReleaseForce.
 void FUN_0040147e(Unk4c6fa0Obj *obj, i32 arg);
 void FUN_004c6fa0(Unk4c6fa0Obj *obj, i32 arg);
-void SetObjAsHeadTarget(MoveObj *object, MoveObj *target, i32 priority, f32 a,
-                        f32 b, f32 c);
 void FastWeaponIn(GameObject_s *obj, i32 force_sound);
 void PlayHurtSfx(GameObject_s *object);
 void KillRumble(GameObject_s *object);
@@ -1764,8 +1762,10 @@ static void ForcePushCode(MoveObj *object, i32 pressed, i32 held) {
     }
     if (object->force_target != NULL) {
       target = object->force_target;
-      SetObjAsHeadTarget(object, target, 3, 1.0f, 0.0f, 0.0f);
-      SetObjAsHeadTarget(target, object, 3, 1.0f, 0.0f, 0.0f);
+      SetObjAsHeadTarget((GameObject_s *)object, (GameObject_s *)target, 3,
+                         1.0f, 0.0f, 0.0f);
+      SetObjAsHeadTarget((GameObject_s *)target, (GameObject_s *)object, 3,
+                         1.0f, 0.0f, 0.0f);
       if (object->e20.highlight_only) {
         object->glow.glow_pending = target;
         object->glow.glow_pending_kind = 2;
@@ -2031,7 +2031,8 @@ static void ForcePushCode(MoveObj *object, i32 pressed, i32 held) {
       object->e20.glowing = 1;
       object->glow.glow_pending = best;
       object->glow.glow_pending_kind = 2;
-      SetObjAsHeadTarget(object, best, 3, 1.0f, 0.0f, 0.0f);
+      SetObjAsHeadTarget((GameObject_s *)object, (GameObject_s *)best, 3, 1.0f,
+                         0.0f, 0.0f);
       if (pressed != 0) {
         object->context_timer = 0.0f;
         object->force_target = best;
@@ -2291,7 +2292,8 @@ void FindForcePushTarget(MoveObj *object, i32 activate, i32 target_filter) {
     object->flags_e20 |= 0x100000;
     object->glow.glow_pending = best;
     object->glow.glow_pending_kind = 2;
-    SetObjAsHeadTarget(object, best, 3, 1.0f, 0.0f, 0.0f);
+    SetObjAsHeadTarget((GameObject_s *)object, (GameObject_s *)best, 3, 1.0f,
+                       0.0f, 0.0f);
     if (activate == 0 && !NetCharMatches((NetCharView *)object, 0x1b)) {
       return;
     }

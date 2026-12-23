@@ -2,6 +2,7 @@
 // lives in another TU: PreInitialize does not know ExitNow never returns.
 
 #include "../../nu2api/nucore/common.h"
+#include "../../nu2api/nucore/numem.h"
 #include <math.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -1795,7 +1796,6 @@ struct ID3DXBuffer : public IUnknown {
 extern "C" HRESULT WINAPI D3DXSaveSurfaceToFileInMemory(
     ID3DXBuffer **buffer, i32 format, IDirect3DSurface9 *surface,
     const PALETTEENTRY *palette, const RECT *rect);
-void NuMemCpy(void *destination, const void *source, u32 count);
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 struct CD3DCoreRes {
@@ -2145,7 +2145,6 @@ extern i32 g_unk0968f60, g_unk0968f64;
 struct Unk_VtObj;
 struct Unk_VtObj2;
 struct nueffecttex_s;
-void NuMemCpy(void *destination, const void *source, u32 count);
 void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 i32 FUN_00531520(Unk_VtObj *o);
 void FUN_00531530(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);

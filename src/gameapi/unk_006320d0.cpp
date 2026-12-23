@@ -4,7 +4,9 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x006320d0
@@ -364,7 +366,6 @@ extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
 void ConstantRumble(void *obj, f32 a, f32 b);
-i32 GetSfxId(const char *name);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x00632800
@@ -455,7 +456,6 @@ void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
 void NuMtxPreRotateY(numtx_s *m, i32 a);
-i32 NuAtan2D(f32 dx, f32 dy);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);

@@ -3,8 +3,10 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "sfx_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -160,7 +162,6 @@ struct BOLTTYPE_s {
     };
 };
 
-i32 GetSfxId(const char *name);
 
 BOLTSYS *BoltSys = &BoltSys_Default;
 
@@ -864,7 +865,6 @@ struct BoltFlagName_s {
 
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
-i32 GetSfxId(char *name);
 i32 PARTLookupType(char *name);
 i32 Unk0055fe40(char *name);
 
@@ -1916,7 +1916,6 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 context);
 void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
                   BOLT_s *bolt);
-i32 NuAtan2D(f32 dx, f32 dz);
 void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
                               f32 speed, NUVEC *out, NUVEC *extra);
 i32 qrand();
@@ -2295,7 +2294,6 @@ extern f32 FRAMETIME;
 void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 f32 NuVecDist(NUVEC *a, NUVEC *b, NUVEC *d);
 f32 NuVecXZDist(NUVEC *a, NUVEC *b, NUVEC *d);
-i32 NuAtan2D(f32 dx, f32 dz);
 void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
                               f32 speed, NUVEC *out, NUVEC *extra);
 void NuMtxPreRotateY(NUMTX *m, i32 a);

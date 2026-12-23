@@ -2,6 +2,7 @@
 
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -956,7 +957,6 @@ void FUN_006b9ae0(struct AISYS *system_, struct APIOBJECT *object,
                   struct AIPACKET *packet_, struct AISCRIPTPROCESS_s *processor,
                   f32 elapsed);
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
                    i32 mode);
 extern WORLDINFO_s *g_unk00960894;

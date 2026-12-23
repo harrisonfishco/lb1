@@ -10,6 +10,7 @@
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
 
@@ -442,8 +443,6 @@ void CS_sfx(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0)
     CS_CutInfo->music_handle = music_man.GetTrackHandle(0x10, parser->word_buf);
 }
-
-i32 GetSfxId(const char *name);
 
 // FUNCTION: LEGOBATMAN 0x00619240
 void CS_play_sfx(NUFPAR *fp) {

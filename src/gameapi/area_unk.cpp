@@ -7,6 +7,7 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_unk.h"
@@ -826,7 +827,6 @@ void FUN_005f7f40(nuvec_s *out, nuvec_s *normal, f32 scale) {
 
 float NuVecDot(nuvec_s *a, nuvec_s *b);
 float NuVecNorm(nuvec_s *out, nuvec_s *v);
-i32 NuAtan2D(f32 dx, f32 dy);
 extern nuvec_s v001;
 
 struct BoltTypeTargetView {

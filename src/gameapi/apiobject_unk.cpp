@@ -6,6 +6,9 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
+#include "ai/aisys_alloc.h"
+#include "apiobject_load.h"
 #include "gameapi_types.h"
 #include <stddef.h>
 #include <string.h>
@@ -206,8 +209,6 @@ struct APIOBJECTSYS_s {
   u32 los_flags;                      // 0x210
   u32 pad214;
 };
-
-void *AISysBufferAlloc(variptr_u *buf, variptr_u *buf_end, u32 size);
 
 // FUNCTION: LEGOBATMAN 0x00596040
 APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end) {
@@ -734,7 +735,6 @@ static void FUN_00596f10(Unk596f10Obj *a, Unk596f10Obj *b) {
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
-i32 NuAtan2D(f32 dx, f32 dy);
 struct APIOBJECT_s;
 
 // GLOBAL: LEGOBATMAN 0x0095ea60

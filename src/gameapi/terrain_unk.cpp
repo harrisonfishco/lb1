@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
+#include "gamelib/terrain_init.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -146,10 +147,6 @@ struct WorldScene_s {
   i32 num_rooms; // 0x74
   u8 *rooms;     // 0x78, 0x18 bytes per room, byte 0x10 bit 2 = visible
 };
-
-void *TerrainInitEx(i32 level_idx, u32 *buffer, void *buffer_end, i32 a,
-                    char *path, void *gscn, i32 b, u32 groups, u32 groups2,
-                    u32 platforms);
 
 i32 NuFileExists(char *name);
 i32 edanimLoadPage(char *path, void *scene, i32 unk);

@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numath_types.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x0040a860
@@ -969,7 +970,6 @@ void NewBuzzFrames(void *pad, i32 frames, i32 c);
 void Hint_SetComplete(i32 id);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 i32 ObjLandReady(char *obj);
-i32 NuAtan2D(f32 dx, f32 dy);
 u64 Cheats_CheckFlags(u64 flags);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void Shard_Collect(void *shard, void *obj);

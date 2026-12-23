@@ -5,9 +5,11 @@
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
+#include "../../nu2api/numath/nutrig.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "../gameapi_types.h"
 #include "ai_types.h"
+#include "aisys_alloc.h"
 #include "aisys_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -1292,7 +1294,6 @@ void AiClear144(void *p) {
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-i32 NuAtan2D(f32 dx, f32 dy);
 f32 NuAtan2(f32 x, f32 y);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 i32 NuAngAdd(i32 a, i32 b);

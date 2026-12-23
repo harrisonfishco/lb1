@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00430b90
@@ -31,7 +32,6 @@ void ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
 void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp);
-i32 GetSfxId(const char *name);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 void Hint_SetComplete(i32 id);

@@ -7,6 +7,8 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
+#include "../nu2api/nusound/nusound_api.h"
 #include "gameapi_types.h"
 #include <string.h>
 
@@ -276,9 +278,6 @@ typedef struct GameObject_s {
   u32 flags1414; // 0x1414
 } GameObject_s;
 
-void NuSoundAddRumble(nupad_s *pad, f32 duration, i32 amount, f32 unk,
-                      f32 strength);
-
 // GLOBAL: LEGOBATMAN 0x00a95fec
 extern f32 DEFAULTFPS;
 
@@ -494,8 +493,6 @@ void ResetLevSfx(WORLDINFO_s *world) {
 
 // GLOBAL: LEGOBATMAN 0x00ad3b60
 extern nuvec_s nuvec_zero;
-
-i32 GetSfxId(const char *name);
 
 // FUNCTION: LEGOBATMAN 0x0059f4e0
 void AddLevSfx(WORLDINFO_s *world, nuvec_s *position, char *name, i32 sfx) {
@@ -815,7 +812,6 @@ void PlayGruntSfx(GameObject_s *object) {
 }
 
 void PlaySfx(char *name, nuvec_s *pos);
-i32 GetSfxId(const char *name);
 
 // GLOBAL: LEGOBATMAN 0x00a95dac
 extern void (*ExtraHurtSfxFn)(GameObject_s *object);
@@ -1826,7 +1822,7 @@ f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 g_unk00acb714;
 // GLOBAL: LEGOBATMAN 0x00ab39dc
-extern i32 g_unk00ab39dc; // waiting_for_level
+extern volatile i32 g_unk00ab39dc; // waiting_for_level
 // GLOBAL: LEGOBATMAN 0x00acb7a4
 extern i32 g_unk00acb7a4;
 // GLOBAL: LEGOBATMAN 0x00ab399c

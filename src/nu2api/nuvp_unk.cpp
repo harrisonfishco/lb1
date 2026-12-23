@@ -1,6 +1,7 @@
 // nu2api/nuvp_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "nu2api_types.h"
+#include "nu3d/nurndr_dbg.h"
 #include "nucore/common.h"
 #include "numath/nutrig_unk.h"
 #include "numath/nuvec.h"

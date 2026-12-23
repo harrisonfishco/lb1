@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00418d80
@@ -983,7 +984,6 @@ void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
-i32 NuAtan2D(f32 dx, f32 dy);
 void NuMtxSetIdentity(numtx_s *m);
 void NuMtxSetRotationZ(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, NUVEC *v);

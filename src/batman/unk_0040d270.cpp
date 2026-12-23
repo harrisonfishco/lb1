@@ -7,6 +7,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
@@ -1645,7 +1646,6 @@ finish:
 
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-i32 NuAtan2D(f32 dx, f32 dy);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);

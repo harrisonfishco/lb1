@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "ai/aisys_alloc.h"
 
 // FUNCTION: LEGOBATMAN 0x005e20c0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -42,15 +43,14 @@ struct Unk5e20e0Buf {
   u16 count;
   void *data;
 };
-extern "C++" void *AISysBufferAlloc(void *cursor, void *end, u32 size);
 
 // FUNCTION: LEGOBATMAN 0x005e20e0
 Unk5e20e0Buf *FUN_005e20e0(void *cursor, void *end, i32 n) {
   Unk5e20e0Buf *b = 0;
   if (n != 0) {
-    b = (Unk5e20e0Buf *)AISysBufferAlloc(cursor, end, 8);
+    b = (Unk5e20e0Buf *)AISysBufferAlloc((VARIPTR *)cursor, (VARIPTR *)end, 8);
     if (b != 0) {
-      b->data = AISysBufferAlloc(cursor, end, n * 20);
+      b->data = AISysBufferAlloc((VARIPTR *)cursor, (VARIPTR *)end, n * 20);
       if (b->data != 0) {
         b->count = (u16)n;
       }

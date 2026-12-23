@@ -5,7 +5,9 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "anim_unk.h"
 #include "gameapi_types.h"
 #include <string.h>
@@ -203,7 +205,6 @@ void NuFParDestroy(NUFPAR *parser);
 i32 NuFParGetLine(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
-i32 GetSfxId(const char *name);
 void Unk_0062ddc0(void);
 
 struct SPECIALMOVEFIXUP_s {
@@ -904,7 +905,6 @@ void Player_ClearContext(GameObject_s *object, i32 mode);
 void SetWeaponIn(GameObject_s *object);
 void ResetAnimPacket(void *packet, i32 animation);
 void Hint_SetComplete(i32 id);
-i32 NuAtan2D(f32 dx, f32 dy);
 
 struct SMBit0View {
   u32 bit0 : 1;

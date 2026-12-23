@@ -4,6 +4,7 @@
 
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/common.h"
+#include "gamelib/terrain_init.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2361,10 +2362,6 @@ extern void *things_terrain;
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene);
-extern "C" void *TerrainInitEx(i32 level_idx, variptr_u *buffer,
-                               variptr_u buffer_end, i32 a, char *path,
-                               void *gscn, i32 b, u32 groups, u32 groups2,
-                               u32 platforms);
 void Unk00564210(char *path, void **terrain);
 
 // FUNCTION: LEGOBATMAN 0x005b2a40
@@ -2382,8 +2379,8 @@ void LoadThingsScene() {
       *(u32 *)((u8 *)things_scene->display_list + 0x74) |= 0x10;
   }
   things_buffer.addr = (things_buffer.addr + 3) & ~3;
-  things_terrain = TerrainInitEx(-1, &things_buffer, things_buffer_end, 0, path,
-                                 things_scene, 0, 0x14, 0x14, 0x14);
+  things_terrain = TerrainInitEx(-1, &things_buffer, things_buffer_end.void_ptr,
+                                 0, path, things_scene, 0, 0x14, 0x14, 0x14);
   Unk00564210(path, &things_terrain);
 }
 

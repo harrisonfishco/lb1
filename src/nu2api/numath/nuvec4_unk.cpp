@@ -7,6 +7,7 @@
 #include "numath.h"
 #include "numath_types.h"
 #include "nuvec4.h"
+#include "nuvec4_state.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00691c20
@@ -972,15 +973,15 @@ extern f32 g_nuvec4Unk00969f00;
 
 extern char *g_unk00ad3c1c;
 // FUNCTION: LEGOBATMAN 0x006930a0
-i32 FUN_006930a0(void) { return *(i32 *)(g_unk00ad3c1c + 0x163788); }
+char *FUN_006930a0(void) { return *(char **)(g_unk00ad3c1c + 0x163788); }
 
 struct Unk006954e0Obj {
   void FUN_006954e0(i32 a, i32 b);
 };
 
 // FUNCTION: LEGOBATMAN 0x00692d10
-void FUN_00692d10(i32 a, i32 b) {
-  ((Unk006954e0Obj *)g_unk00ad3c1c)->FUN_006954e0(a, b);
+void FUN_00692d10(i32 id, void *data) {
+  ((Unk006954e0Obj *)g_unk00ad3c1c)->FUN_006954e0(id, (i32)data);
 }
 
 struct Unk00695610Obj {

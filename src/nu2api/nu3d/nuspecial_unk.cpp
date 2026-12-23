@@ -7,6 +7,7 @@
 #include "../nu2api_types.h"
 #include "../nucore/nufile.h"
 #include "../nucore/nustring.h"
+#include "../nucore/nuthread.h"
 #include "nu3d_types.h"
 #include "nuspecial.h"
 #include <stdarg.h>
@@ -1855,7 +1856,6 @@ void Unk_00711190(void) {}
 // FUNCTION: LEGOBATMAN 0x007111a0
 i32 Unk_007111a0(void) { return 0; }
 
-extern "C" i32 NuThreadCreateCriticalSection(void);
 extern i32 g_unk009a6ddc;
 
 // FUNCTION: LEGOBATMAN 0x007111b0

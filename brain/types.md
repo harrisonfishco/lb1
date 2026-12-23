@@ -39,5 +39,12 @@ A type with several different bodies is a set of partial views, not a copy.
 - [confirmed] `__fastcall` statics and the header-static inline copies are not
   external declarations. `.c` files keep their own declarations (headers hold
   C++ linkage).
+- [confirmed] One shared prototype can turn a `STUB` into a match:
+  `Grabber_Configure` and `HandleStillRender` did when their files got them.
+- [confirmed] `bolts_unk.cpp` redeclares `NuMemCpy` with `throw()` on top of
+  `numem.h`; without it `Bolt_HitGameObject` (0x005eae50) differs.
+- [open] What still disagrees is mostly pointer types: each TU passes its own
+  view (`NuMtl*`, `NuList*`, `NuGScn*`, `NuTexture*`, `NuTime*`, `AnimPlaying`,
+  `AnimListFrame`), so one prototype needs a shared type or casts at every call.
 - [open] `qrand` has two definitions, `numath/nuvec_unk.cpp` (0x68b5b0) and
   `gameapi/utilities_unk.cpp` (0x5ae160); `numath/nurand.h` follows the first.

@@ -1534,7 +1534,6 @@ extern "C" void PcInputSetMouseField(i32 value);
 extern "C" i32 PcInputCapturedPort(void);
 i32 PcInputForward5219d0(i32 a, i32 b, char *c, i32 d, i32 e, i32 f, i32 g,
                          char *h);
-extern "C" i32 NuSPrintf(char *buf, char *fmt, ...);
 
 // STUB: LEGOBATMAN 0x00407430
 // from saga-pc legoapi/control_setup.cpp

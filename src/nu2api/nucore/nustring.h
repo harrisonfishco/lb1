@@ -8,7 +8,8 @@ char *NuStrIStr(char *str, char *sub);
 i32 NuStrLen(const char *str);
 i32 NuStrCpy(char *dst, const char *src);
 void NuStrCat(char *str, const char *ext);
-i32 NuSPrintf(char *dest, const char *format, ...);
+extern "C" i32 NuSPrintf(char *dest, const char *format, ...);
+void NuUnicodeToAscii(char *dst, const unsigned short *src);
 int NuAToI(const char *str);
 f32 NuAToF(char *str);
 

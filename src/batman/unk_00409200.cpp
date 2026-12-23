@@ -1,8 +1,10 @@
 // batman/unk_00409200.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../gameapi/ai/aisys_alloc.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00409200
@@ -92,7 +94,6 @@ char *GizmoGetName(GIZMO_s *gizmo);
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 void AISysGetPathPos2(AISYS_s *sys, nuvec_s *pos, AIPATHINFO_s *info,
                       nuvec_s *out, AIPATHSET_s *path, i32 a);
-i32 NuAtan2D(f32 dx, f32 dy);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 extern f32 g_unk009ca98c;
@@ -610,7 +611,6 @@ void FUN_00409a20(char *sys) {
   }
 }
 
-extern "C" void *AISysBufferAlloc(void *a, void *b, u32 size);
 extern "C" void FUN_004016d1(void *p);
 
 struct FlowBoxData0040a6b0 {
@@ -690,7 +690,7 @@ void FUN_0040a6b0(char *a, char *objs) {
 
 // FUNCTION: LEGOBATMAN 0x0040a820
 void *FUN_0040a820(void *a, void *b) {
-  void *p = AISysBufferAlloc(a, b, 0x4b04);
+  void *p = AISysBufferAlloc((VARIPTR *)a, (VARIPTR *)b, 0x4b04);
   FUN_004016d1(p);
   return p;
 }

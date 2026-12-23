@@ -1,6 +1,7 @@
 // batman/, file unknown: inline virtuals of the level-object classes,
 // emitted between 0x4f6c80 and 0x4f7530 (before LoadPerm2).
 
+#include "../gameapi/apiobject_load.h"
 #include "../gameapi/cutscene/cutscene_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
@@ -1918,8 +1919,6 @@ void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2);
 void Unk_LoadActionIndex(char *filename, char **arena);
 void CharConfig_ConfigureAll(i32 count, nufpcomjmp_s *commands);
 void SetPlayerIDs(i32 id0, i32 id1);
-void FUN_00599350(void *table, i32 a, variptr_u *buffer, void *buffer_end,
-                  i32 b, i32 c, i32 d, i32 e);
 void Collection_Init(void *a, void *b, Unk640420View *c, u16 count, f32 f);
 void FUN_006404a0(char *name, void *list, UnkCollection4f7920 *collection,
                   i32 flags0, i32 flags1, i32 a, i32 b, i32 count,
@@ -1983,8 +1982,8 @@ void Unk_004f7920() {
   SetPlayerIDs(PlayerID[0], PlayerID[1]);
   ExtraCharacterFixUpAfterConfig();
   g_unk00a94750 = g_unk00963fc4 == 0;
-  FUN_00599350(g_unk00936570, 1, &things_buffer, *(void **)&things_buffer_end,
-               1, 0, 0, 1);
+  APILoadCharacterModels((APICHARACTERMODELLIST_s *)g_unk00936570, 1,
+                         &things_buffer, things_buffer_end, 1, 0, 0, 1);
   g_unk0096595c = g_unk00850fa4;
   Collection_Init("All", NULL, (Unk640420View *)g_unk00ad0bd8, 0xf,
                   g_unk0096595c);

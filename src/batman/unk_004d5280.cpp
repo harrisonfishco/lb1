@@ -2,13 +2,16 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+struct GameObject_s;
+
 // FUNCTION: LEGOBATMAN 0x004d5280
-int Unk_004d5280(void) {
+i32 Unk_004d5280(GameObject_s *) {
   WorldInfo_CurrentlyActive();
   return 0;
 }
@@ -1447,7 +1450,6 @@ extern i32 Unk009cb0e0;
 extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
 extern i32 g_unk00ad1178;
-i32 NuAtan2D(f32 x, f32 z);
 void NewBuzz(void *pad, f32 time, i32 frames);
 void GameCam_HitJudder(void);
 i32 Move_CanGrab(GameObject_s *a, GameObject_s *b, GameObject_s *c);

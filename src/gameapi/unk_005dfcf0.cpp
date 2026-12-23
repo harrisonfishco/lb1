@@ -1,6 +1,7 @@
 // gameapi/unk_005dfcf0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
@@ -98,7 +99,6 @@ struct Unk_GameObject1144 {
 extern nuvec_s v001;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" void NuMemCpy(void *destination, const void *source, u32 count);
 
 // GLOBAL: LEGOBATMAN 0x00a958c8
 extern nugscn_s *area_scene;

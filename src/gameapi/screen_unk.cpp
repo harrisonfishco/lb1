@@ -1407,7 +1407,7 @@ extern i32 g_unk00ab093c; // Paused
 // GLOBAL: LEGOBATMAN 0x00ab0950
 extern i32 g_unk00ab0950; // GAMEDEMO
 // GLOBAL: LEGOBATMAN 0x00ab39dc
-extern i32 g_unk00ab39dc; // waiting_for_level
+extern volatile i32 g_unk00ab39dc; // waiting_for_level
 // GLOBAL: LEGOBATMAN 0x00ab39e0
 extern i32 g_unk00ab39e0;
 // GLOBAL: LEGOBATMAN 0x00acafd0
@@ -1426,7 +1426,7 @@ void Unk_005a5b40(void) {
 }
 
 // from saga-pc legoapi/screen.cpp
-// STUB: LEGOBATMAN 0x005a5b50
+// FUNCTION: LEGOBATMAN 0x005a5b50
 extern "C" void HandleStillRender(void) {
   if (g_unk00a97d34 != 0 && g_unk00a97d9c == -1) {
     NuRndrBeginScene(1);

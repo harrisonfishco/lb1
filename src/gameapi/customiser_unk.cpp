@@ -2,10 +2,12 @@
 // legoapi/characters/core/customiser.cpp).
 
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec4.h"
 #include "gameapi_types.h"
@@ -563,7 +565,6 @@ f32 NuFParGetFloat(NUFPAR *parser);
 int NuStrCpy(char *dst, const char *src);
 int NuStrLen(const char *s);
 int NuAToI(const char *s);
-void NuMemCpy(void *destination, const void *source, u32 count);
 
 // STUB: LEGOBATMAN 0x00610360
 void Customiser::Configure(char *filename, variptr_u *buffer,
@@ -1435,7 +1436,6 @@ extern CData006118e0 *g_unk00acb81c;
 void ResetAnimPacket(void *packet, i32 animation);
 i32 NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *out, char *name);
 u8 *Unk_0060ff90(i32 idx, i32 saved);
-i32 NuAtan2D(f32 dx, f32 dy);
 
 // STUB: LEGOBATMAN 0x006118e0
 void FUN_006118e0(World006118e0 *world) {

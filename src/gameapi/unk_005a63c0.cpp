@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 
 // FUNCTION: LEGOBATMAN 0x005a63c0
 static f32 NuFabs(f32 f);
@@ -43,7 +44,6 @@ struct Unk5a64b0Entry {
 struct Unk5a64b0Block {
   Unk5a64b0Entry *entries;
 };
-i32 GetSfxId(i32 name);
 
 // FUNCTION: LEGOBATMAN 0x005a64b0
 void FUN_005a64b0(Unk5a64b0Block *b) {
@@ -51,8 +51,8 @@ void FUN_005a64b0(Unk5a64b0Block *b) {
     g_unk0095fb48 = (i32)b;
     Unk5a64b0Entry *e = b->entries;
     while (e != 0 && e->f0 != 0) {
-      e->sfx1 = e->name1 ? GetSfxId(e->name1) : -1;
-      e->sfx2 = e->name2 ? GetSfxId(e->name2) : -1;
+      e->sfx1 = e->name1 ? GetSfxId((char *)e->name1) : -1;
+      e->sfx2 = e->name2 ? GetSfxId((char *)e->name2) : -1;
       e++;
     }
   }

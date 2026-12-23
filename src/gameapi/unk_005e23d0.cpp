@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
 
@@ -79,7 +80,6 @@ struct LedgeObj_s {
   u8 contact_count; // 0x15c0
 };
 
-i32 NuAtan2D(f32 dx, f32 dy);
 i32 RotDiff(u16 current, u16 target);
 f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
@@ -898,7 +898,6 @@ extern nuvec_s v001;
 extern u32 g_unk0095f728;
 struct GameObject_s;
 struct WORLDINFO_s;
-i32 NuAtan2D(f32 dx, f32 dy);
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 u16 GamePad_InputAngle(struct GameObject_s *object, struct GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);

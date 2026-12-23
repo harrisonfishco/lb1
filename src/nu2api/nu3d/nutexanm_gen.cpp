@@ -10,6 +10,7 @@
 #include "../numath/nufloat.h"
 #include "../numath/nurand.h"
 #include "../numath/nutrig.h"
+#include "../numath/nuvec4_state.h"
 #include "nu3d_types.h"
 #include <string.h>
 
@@ -2514,8 +2515,6 @@ static __declspec(noinline) Unk714f20Light **Unk_006ff530(void) {
     return *(Unk714f20Light ***)((char *)g_unk029f3e08 + 0x4c);
   return 0;
 }
-
-void FUN_00692d10(i32 id, void *data);
 
 // GLOBAL: LEGOBATMAN 0x029dcc24
 extern i32 g_unk029dcc24;

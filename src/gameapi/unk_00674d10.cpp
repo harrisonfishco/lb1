@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include <stddef.h>
 
 // FUNCTION: LEGOBATMAN 0x00674d10
@@ -96,7 +97,6 @@ extern "C" i32 EdFileReadInt(void);
 extern "C" i16 EdFileReadShort(void);
 extern "C" char EdFileReadChar(void);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
-i32 GetSfxId(const char *name);
 i32 IsSfxLooping(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x00674dc0

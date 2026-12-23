@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
 
@@ -424,7 +425,6 @@ void PlayHurtSfx(Unk631670Obj *o);
 void FUN_0043eab0(Unk631670Obj *o, i32 a, f32 b);
 void KillPlayer(Unk631670Obj *o, i32 a, i32 b, nuvec_s *c);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-i32 NuAtan2D(f32 dx, f32 dy);
 i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x00631670

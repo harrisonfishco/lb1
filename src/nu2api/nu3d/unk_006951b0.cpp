@@ -4,6 +4,7 @@
 #include "../nucore/numem.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include "../numath/nuvec4_state.h"
 #include <stddef.h>
 
 // FUNCTION: LEGOBATMAN 0x006951b0
@@ -227,7 +228,6 @@ struct Unk6954e0Ent {
   char data[0x40];
 };
 extern Unk6954e0Ent g_unk0099af10[];
-char *FUN_006930a0(void);
 void ShaderParamSetValuesByIndex(void *table, i32 index, i32 first, i32 count,
                                  const f32 *values);
 extern "C" void NuMtxTranspose(void *m, void *m0);

@@ -2,6 +2,7 @@
 // edtoolsall.cpp), between edstring.cpp and edspecial.cpp.
 
 #include "../../nu2api/nucore/common.h"
+#include "../../nu2api/nucore/numem.h"
 #include "edref_unk.h"
 
 #include <string.h>
@@ -608,8 +609,6 @@ struct EdRefAttribute : EdRef {
   i32 SetAttributeData(void *object, i32 attribute, i32 requested_type,
                        void *data, i32 data_size);
 };
-
-void NuMemCpy(void *destination, const void *source, u32 count);
 
 // saga: EdType_VuMtx
 // GLOBAL: LEGOBATMAN 0x02a12604

@@ -1433,7 +1433,6 @@ f32 SeekValF(f32 current, f32 target, f32 rate);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *out);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 extern f32 FRAMETIME;
-extern i32 NuAtan2D(f32 dx, f32 dy);
 extern i16 id_DRAGBOMBGROUND;
 extern i16 id_DRAGBOMBAIR;
 extern i16 id_DRAGBOMBWATER;
@@ -2953,7 +2952,6 @@ extern f32 _AnimListFrame(void *model, i32 anim, i32 frame);
 extern f32 FRAMETIME;
 
 extern i32 g_unk00ac7454;
-extern i32 NuAtan2D(f32 dx, f32 dy);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 b,
               i32 c, i32 d);
@@ -6413,7 +6411,7 @@ static void FUN_004c65f0(JObj *object, i32 pressed, i32 held) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004c6980
-void Unk_ResetJumpCamera(Unk4c6980Obj *obj) {
+void Unk_ResetJumpCamera(Unk4c6980Obj *obj, i32) {
   if (obj != NULL && (obj->flags1f8 & 0x40000) == 0) {
     obj->flags130c &= 0xffefffff;
     obj->ib64 = 0;

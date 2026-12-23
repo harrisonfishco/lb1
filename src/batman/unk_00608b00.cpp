@@ -7,6 +7,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stdlib.h>
 
@@ -302,7 +303,6 @@ extern u16 g_unk00963050;
 extern f32 g_unk00962f84;
 int FUN_0070f780(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
-extern "C" i32 NuAtan2D(f32 dx, f32 dy);
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 static __inline f32 PushblocksFabs(f32 value) {
   f32 result;

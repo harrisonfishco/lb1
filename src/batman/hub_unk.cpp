@@ -2221,7 +2221,6 @@ struct HubResetLight {
 struct CustomiserOwnerView;
 void FUN_00614650(CustomiserOwnerView *o);
 struct HUBEPISODEINFO *HubEpisodeInfo_Get();
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 // GLOBAL: LEGOBATMAN 0x009c9710

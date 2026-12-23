@@ -4,15 +4,18 @@
 
 #include "../gameapi/ai/aisys_unk.h"
 #include "../gameapi/anim_unk.h"
+#include "../gameapi/apiobject_load.h"
 #include "../gameapi/area_unk.h"
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nucore/common.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "worldinfo_unk.h"
@@ -1444,7 +1447,6 @@ struct GAMEPAD;
 f32 FUN_005a2b30(PlayerObj005a2b30 *object);
 i32 GamePad_Waggle(GAMEPAD *pad);
 i32 GetUnk0093618c();
-i32 NuAtan2D(f32 dx, f32 dy);
 NUANG NuAngSub(NUANG a, NUANG b);
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern "C" f32 NuFsqrt(f32 f);
@@ -4252,8 +4254,6 @@ extern i32 g_unk00aca8e0;
 extern Unk426270Sc g_unk00938378[];
 // GLOBAL: LEGOBATMAN 0x00960894
 extern char *WORLD_;
-void FUN_00599350(Unk426270Ent *ents, i32 a, u32 *b, u32 c, i32 d, i32 e, i32 f,
-                  i32 g);
 struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 void FUN_0061f120(i32 idx);
 void ExtraModels_MakeList(Unk426270Ent *models, i32 count, void *extra,
@@ -4290,7 +4290,9 @@ void FUN_00426270(void) {
   *(u16 *)&ents[4].flag = 0;
   i32 n = 1;
   g_unk00a9474c = 1;
-  FUN_00599350(ents, 0, &g_unk00a958bc, g_unk00a958c0, g_unk0093693c, 0, 0, 0);
+  APILoadCharacterModels((APICHARACTERMODELLIST_s *)ents, 0,
+                         (VARIPTR *)&g_unk00a958bc, *(VARIPTR *)&g_unk00a958c0,
+                         g_unk0093693c, 0, 0, 0);
   model = (i32)APICharacterLoaded(ents[0].id);
   if (model != 0) {
     ExtraModels_MakeList(ents, 1, g_unk009363ac, list, 4);
@@ -4302,8 +4304,9 @@ void FUN_00426270(void) {
     g_unk00a94750 = g_unk00963fc4 == 0;
     ents[n].id = -1;
     g_unk00a9474c = 1;
-    FUN_00599350(&ents[1], 0, &g_unk00a958bc, g_unk00a958c0, g_unk0093693c, 0,
-                 0, 0);
+    APILoadCharacterModels((APICHARACTERMODELLIST_s *)&ents[1], 0,
+                           (VARIPTR *)&g_unk00a958bc,
+                           *(VARIPTR *)&g_unk00a958c0, g_unk0093693c, 0, 0, 0);
     FUN_0061f6b0(ents, 0, &g_unk00a958bc, (u32 *)&g_unk00a958c0);
     void *scene = IconScene_FindById(first);
     if (scene != 0) {
@@ -6509,7 +6512,6 @@ void FUN_0040247d(i32 slot, void *model, void *packet, i32 anim, u16 angle,
                   f32 extra_scale);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 void DrawHose(GameObject_s *object);
-extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
                            f32 x_scale, f32 y_scale, u32 alignment, u32 colour,
                            Unk424a20Mtx *matrix, i32 camera_relative);

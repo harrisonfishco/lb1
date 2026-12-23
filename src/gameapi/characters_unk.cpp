@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "apiobject_load.h"
 #include "area_unk.h"
 #include "gameapi_types.h"
 #include <stddef.h>
@@ -569,9 +570,6 @@ void SetMoveAndAnimateFunctions(u32 model_flag_mask, u32 model_flag_value,
 extern AREADATA *ADataList;
 
 i32 CutScenePlayer_Active(void);
-void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
-                            VARIPTR *buf, VARIPTR buf_end, i32 area_models,
-                            void *a, void *b, i32 c);
 
 // Batman's form of saga legoapi/items/objects/gameobjects.cpp (two more
 // pass-through arguments, an area flag instead of HUB_ADATA); same as the

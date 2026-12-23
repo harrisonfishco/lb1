@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "gameapi_types.h"
 
 typedef struct HEADLIGHT_s {
@@ -178,7 +179,6 @@ typedef struct CHARCONFIG_s {
 } CHARCONFIG_s;
 
 i32 NuFParGetWord(NUFPAR *parser);
-i32 GetSfxId(char *name);
 
 // GLOBAL: LEGOBATMAN 0x00acb864
 extern CHARCONFIG_s charconfig;
@@ -2631,7 +2631,6 @@ extern VARIPTR *g_unk00acb890;
 extern char ConfigBuffer[];
 NUFPAR *NuFParCreate(char *filename);
 void NuFParDestroy(NUFPAR *parser);
-void NuMemCpy(void *destination, const void *source, u32 count);
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 buffer_size);
 extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
 i32 Text_StripComments(char *text, char *dest, i32 separators);

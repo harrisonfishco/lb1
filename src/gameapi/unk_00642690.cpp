@@ -1,6 +1,7 @@
 // gameapi/unk_00642690.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -331,7 +332,6 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
 }
 struct nuhspecial_s;
 struct numtx_s;
-void NuMemCpy(void *destination, const void *source, u32 count);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // Draws the object's special on the object's matrix, its bottom lifted to the

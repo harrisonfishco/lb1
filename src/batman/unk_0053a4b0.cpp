@@ -4,6 +4,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nucore/nustub.h"
 #include <stdio.h>
 #include <string.h>
 // windows.h
@@ -765,7 +766,6 @@ void Unk539b10::Shutdown() {
 }
 
 // Debug log, compiled out except for its arguments.
-void Unk_00539210(...);
 
 extern u32(__stdcall *g_unk02a17960)(i32, void *, i32, i32);
 extern void(__stdcall *g_unk02a1795c)(i32);

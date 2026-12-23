@@ -3,6 +3,7 @@
 // neighbouring TU; see the report.
 
 #include "../nufile/nufpar.h"
+#include "../nufile/nupsfile.h"
 #include "../numath/nufloat.h"
 #include "nuapi_unk.h"
 #include "nufile.h"
@@ -720,7 +721,6 @@ char *NuStrRChr(char *s, char c) {
   return 0;
 }
 
-void NuUnicodeToAscii(char *dst, const unsigned short *src);
 int NuAsciiToUnicode(unsigned short *dst, const char *src);
 int NuStrLenW(const unsigned short *s);
 
@@ -989,9 +989,6 @@ void NuFileUnk006d9400(int id) {
   g_nuFileUnk0afa0a8[id - 0x400].i10 = 0;
 }
 
-extern "C" i64 NuPSFileLSeek(i32 fh, i64 offset, i32 whence);
-extern "C" i32 NuPSFileClose(i32 fh);
-
 struct NUFILEDEVICE {
   int id;      // 0x0
   int unit_id; // 0x4
@@ -1223,7 +1220,6 @@ int NuFileEOF(int file) {
   __int64 size = NuFileOpenSize(file);
   return position >= size;
 }
-extern "C" i32 NuPSFileWrite(i32 fh, void *buf, i32 size);
 
 int NuFileWrite(int file, void *data, int size);
 
@@ -1420,7 +1416,7 @@ void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d7dc0
-extern "C" int NuSPrintf(char *buf, char *fmt, ...) {
+extern "C" int NuSPrintf(char *buf, const char *fmt, ...) {
   va_list args;
   va_start(args, fmt);
   vsprintf(buf, fmt, args);
@@ -2377,7 +2373,6 @@ void NuFileClose(int file) {
   memset(info, 0, sizeof(FILEINFO));
 }
 
-extern "C" i32 NuPSFileRead(i32 fh, void *buf, i32 size);
 // GLOBAL: LEGOBATMAN 0x00af3190
 static FILEBUFINFO file_buff[4];
 // GLOBAL: LEGOBATMAN 0x00b03888
@@ -2446,8 +2441,6 @@ int NuMemFileWrite(int file, void *data, int size) {
   }
   return size;
 }
-
-extern "C" i32 NuPSFileWrite(i32 fh, void *buf, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x006d3260
 int NuFileWrite(int file, void *data, int size) {
@@ -3126,7 +3119,6 @@ bool NuFileIsTxt(char *path) {
 
 int NuFileSmallFileOpen(char *path);
 int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode);
-extern "C" int NuPSFileOpen(char *path, int mode);
 void Unk006d24d0(...);
 // FUNCTION: LEGOBATMAN 0x006d3080
 int NuFileStatus(int file) {

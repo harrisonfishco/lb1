@@ -5,6 +5,7 @@
 #include "../numath/nufloat.h"
 #include "../numath/nutrig.h"
 #include "../numath/nutrig_unk.h"
+#include "../numath/nuvec4_state.h"
 #include "nu3d_types.h"
 #include <string.h>
 
@@ -489,7 +490,6 @@ static void FUN_006e5bb0(i32 mode, u32 arg) {
   }
   g_unk009d6b64 = mode;
 }
-void FUN_00692d10(i32 a, void *b);
 extern u32 g_unk009a21c4[4];
 extern u32 g_unk00b109c0[4];
 extern i32 g_unk029dcd9c;

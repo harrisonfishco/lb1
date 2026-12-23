@@ -2,8 +2,11 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameobject_unk.h"
+#include "../gameapi/headtarget.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "batman_types.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -233,7 +236,6 @@ f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 extern "C" float NuAnimEndFrame(void *animation_data);
 void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
-i32 NuAtan2D(f32 dx, f32 dy);
 i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 b,
               i32 c, i32 d);
@@ -242,12 +244,9 @@ i32 qrand(void);
 void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out);
 void FUN_004b5f50(WORLDINFO_s *world, Zap4e0Obj *obj, nuvec_s *a, nuvec_s *b,
                   f32 dist);
-void SetObjAsHeadTarget(Zap4e0Obj *object, Zap4e0Obj *target, i32 priority,
-                        f32 a, f32 b, f32 c);
 i32 ObjLandReady(char *obj);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 b);
-i32 GetSfxId(const char *name);
 i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
 void SetWeaponOut(GameObject_s *object);
 extern "C" f32 NuFloatRand(NURAND_s *rand);
@@ -372,7 +371,8 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
         }
       }
     }
-    SetObjAsHeadTarget(obj, target, 3, 1.0f, 0.0f, 0.0f);
+    SetObjAsHeadTarget((GameObject_s *)obj, (GameObject_s *)target, 3, 1.0f,
+                       0.0f, 0.0f);
     temp = obj->timer - FRAMETIME;
     obj->timer = temp;
     if (temp <= 0.0f) {
@@ -777,8 +777,8 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
                               GameAudio_GetPlrSfxBits(obj), 1);
       }
     }
-    SetObjAsHeadTarget((Zap4e0Obj *)obj, (Zap4e0Obj *)target, 3, 1.0f, 0.0f,
-                       0.0f);
+    SetObjAsHeadTarget((GameObject_s *)obj, (GameObject_s *)target, 3, 1.0f,
+                       0.0f, 0.0f);
     return;
   }
   if (obj->state == 0x71) {

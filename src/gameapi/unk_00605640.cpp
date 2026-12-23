@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -781,7 +782,6 @@ struct Unk606640Target {
 };
 struct nupad_s;
 struct ANIMPACKET_s;
-i32 NuAtan2D(f32 dx, f32 dy);
 
 struct Unk606640View {
   char pad0[0x50];

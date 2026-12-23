@@ -1,6 +1,8 @@
 // nu2api/nu3d/nuanim_gen.cpp: __FILE__ anchor at 0x0072c750
 // (NuAnimDataChunkDestroy).
 
+#include "../nucore/nuthread.h"
+#include "../numath/nutrig.h"
 #include <xmmintrin.h>
 
 #include "../nu2api_types.h"
@@ -3193,8 +3195,6 @@ extern i32 g_unk029f44ac;
 extern Mtl727b60 **g_unk029f44b0;
 struct NUMTL_PS;
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
-extern "C" void NuThreadCriticalSectionBegin(i32 cs);
-extern "C" void NuThreadCriticalSectionEnd(i32 cs);
 extern "C" void NuMtlUpdatePS(Mtl727b60 *material);
 void FUN_006fceb0(void);
 
@@ -4389,7 +4389,6 @@ struct Unk0072ffc0Occlusion {
   } *current_set;
 };
 
-i32 NuAtan2D(f32 dx, f32 dy);
 void Unk_006edfe0(void);
 void FUN_006ed9a0(void);
 void FUN_006922f0(NUMTX *m, NUMTX *m0);

@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
@@ -3593,7 +3594,6 @@ extern CHARCONTEXTINFO *CInfo;
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *g_unk00ab364c;
 f32 SeekValF(f32 current, f32 target, f32 rate);
-i32 NuAtan2D(f32 dx, f32 dy);
 
 // from saga-pc legoapi/players.cpp (PushAway)
 // FUNCTION: LEGOBATMAN 0x005c1d80

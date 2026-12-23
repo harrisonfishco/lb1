@@ -8,6 +8,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numusic/numusic_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
@@ -665,8 +666,6 @@ void GizActions_SetRailSpecial(void *flow, void *box, char **params,
   }
 }
 
-i32 GetSfxId(char *name);
-
 // FUNCTION: LEGOBATMAN 0x00484db0
 void GizActions_PlaySfxInit(GIZFLOW_s *flow, FLOWBOX_s *box, char **params,
                             i32 count) {
@@ -890,7 +889,6 @@ void NuFParPopCom(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 
 char *NuSpecialGetName(nuhspecial_s *sp);
-i32 GetSfxId(char *name);
 
 #include <string.h>
 struct Unk486120View {
@@ -2256,7 +2254,6 @@ struct GizForceSetRef {
 };
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-i32 NuAtan2D(f32 dx, f32 dy);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);

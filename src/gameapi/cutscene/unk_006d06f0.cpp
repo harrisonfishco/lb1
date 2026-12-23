@@ -4,6 +4,7 @@
 #include "../../nu2api/nu3d/nu3d_types.h"
 #include "../../nu2api/nu3d/nuspecial.h"
 #include "../../nu2api/nucore/common.h"
+#include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/numtx.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
@@ -1755,8 +1756,6 @@ extern INSTNUGCUTSCENE *(*g_Defrag_ad7530)(void *);
 extern void (*g_Defrag_ad753c)(i32 handle);
 extern void (*g_cutsceneCallback_ad75a0)(void *);
 extern i32 g_Defrag_ad75d8;
-
-void NuMemCpy(void *destination, const void *source, u32 count);
 
 struct CutSceneFixView {
   i32 version;

@@ -3,7 +3,10 @@
 // NuFileCloseDir, NuSysDirRead, NuFileReadDir, NuFileCreateDir,
 // NuFileCreatePath, NuFileGetInfo, NuFileDelete, then the NuThread layer.
 
+#include "../../nufile/nupsfile.h"
 #include "../common.h"
+#include "../nustub.h"
+#include "../nuthread.h"
 #include <math.h>
 #include <string.h>
 #include <windows.h>
@@ -494,7 +497,7 @@ void NetStatCounters::Clear() {
 void Unk_006e40c0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e40d0
-void Unk_006e40d0(void) {}
+void Unk_006e40d0(...) {}
 
 // FUNCTION: LEGOBATMAN 0x006e40e0
 void Unk_006e40e0(void) {}

@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numusic/sfx_id.h"
 
 // FUNCTION: LEGOBATMAN 0x0048eee0
 static f32 NuSinApprox(i32 angle);
@@ -906,8 +907,6 @@ void GizPanel_Reset(GIZPANEL *panel);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
 extern NUVEC nusound_special_positions[5];
-
-i32 GetSfxId(const char *name);
 
 // from saga-pc legogame/gizpanel.cpp
 // FUNCTION: LEGOBATMAN 0x004909b0

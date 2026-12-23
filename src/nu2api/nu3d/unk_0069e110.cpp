@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_0069e110.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nucore/nustub.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 #include <memory>
@@ -2422,10 +2423,10 @@ void ShaderCompilerParser::ProcessDirective(
 }
 
 // FUNCTION: LEGOBATMAN 0x006a10a0
-void Unk_006a10a0(void) {}
+void Unk_006a10a0(...) {}
 
 // FUNCTION: LEGOBATMAN 0x006a10b0
-void Unk_006a10b0(void) {}
+void Unk_006a10b0(...) {}
 
 // FUNCTION: LEGOBATMAN 0x006a10c0
 void Unk_006a10c0(void) {}

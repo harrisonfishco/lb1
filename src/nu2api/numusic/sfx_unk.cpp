@@ -2,9 +2,12 @@
 
 #include "../gamelib/crc_unk.h"
 #include "../nucore/common.h"
+#include "../nucore/numem.h"
 #include "../nucore/nustring.h"
 #include "../numath/nufloat.h"
+#include "../nusound/nusound_api.h"
 #include "numusic_types.h"
+#include "sfx_id.h"
 #include <string.h>
 
 typedef struct nusoundinfo_s {
@@ -338,7 +341,6 @@ i32 NuFParGetWord(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParGetInt(NUFPAR *parser);
-void NuMemCpy(void *destination, const void *source, u32 count);
 void *NuSoundParseReverbEffect(NUFPAR *parser, void *buffer, void *ptr);
 void *NuSoundCreateReverbEffect(void *buffer, void *ptr);
 i32 GroupBuffer_MakeGroup(i32 sfx_id);
@@ -1444,7 +1446,6 @@ void PauseGameSfx(void) {
 }
 
 int NuSoundUnk005356a0(int which);
-int NuSoundUnk00535660(int which);
 // GLOBAL: LEGOBATMAN 0x0094eac0
 extern int g_unk0094eac0;
 

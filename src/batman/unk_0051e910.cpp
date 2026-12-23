@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 #include <stddef.h>
@@ -337,8 +338,6 @@ struct XIRuntimeView {
   void InitXInputCaps(const XICapsView *caps, XIRecordView *record);
   void FUN_0051da90(i16 *x, i16 *y);
 };
-
-void NuMemCpy(void *destination, const void *source, u32 count);
 
 struct PC_INPUT_RUNTIME_PRIMARYVIEW {
   Rec9c primary[64];
@@ -2848,7 +2847,6 @@ static i32 PcMouseCurrentAngle;
 static i32 PcMouseTargetAngle;
 // GLOBAL: LEGOBATMAN 0x009cffa4
 static f32 PcMouseRadius;
-i32 NuAtan2D(f32 dx, f32 dy);
 f32 NuPowCached(f32 x, f32 y);
 // FUNCTION: LEGOBATMAN 0x00520b70
 i32 pcfull::PC_INPUT_RUNTIME::UpdateMouse() {
