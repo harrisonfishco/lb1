@@ -1951,3 +1951,61 @@ Unk00731b70Scene *FUN_007326a0(u32 *data) {
 Unk00731b70Scene *FUN_007326c0(u32 *data, u32 *buf, variptr_u end) {
   return FUN_00731b70(0, buf, end, data);
 }
+
+struct Gscn738510;
+struct Scene738510 {
+  u8 pad0[0x78];
+  Gscn738510 *scene; // 0x78
+};
+struct Gscn738510 { // size 0x25c
+  u8 pad0[0x40];
+  Gscn738510 **copies; // 0x40
+  u8 pad44[0x110 - 0x44];
+  Scene738510 *display; // 0x110
+  u8 pad114[0x25c - 0x114];
+};
+void Unk_006fcea0(char *path);
+void FUN_00720900(Scene738510 *display);
+struct Unk007325c0Obj;
+void NuGScnRemove(Unk007325c0Obj *obj);
+Scene738510 *NuDisplaySceneClone(Scene738510 *display, VARIPTR *buf,
+                                 VARIPTR end);
+
+// Here, not with its neighbours in unk_00734e80.cpp: it calls the static
+// FUN_00731b70 (one unit in the original).
+// FUNCTION: LEGOBATMAN 0x00738510
+Gscn738510 *FUN_00738510(VARIPTR *buf, VARIPTR end, char *name, i32 count) {
+  u32 original = buf->addr;
+  Gscn738510 *scene = (Gscn738510 *)FUN_00731b70(name, &buf->addr, end, 0);
+  if (scene == 0 || count == 1)
+    return scene;
+  Gscn738510 **copies = (Gscn738510 **)((buf->addr + 0x1f) & 0xffffffe0);
+  buf->addr = ((buf->addr + 0x1f) & 0xffffffe0) + count * 4;
+  i32 i;
+  for (i = 0; i < count - 1; i++) {
+    copies[i] = (Gscn738510 *)((buf->addr + 0x1f) & 0xffffffe0);
+    buf->addr = ((buf->addr + 0x1f) & 0xffffffe0) + sizeof(Gscn738510);
+  }
+  if (buf->addr > end.addr) {
+    NuGScnRemove((Unk007325c0Obj *)scene);
+    buf->addr = original;
+    Unk_006fcea0(name);
+    return 0;
+  }
+  for (i = 0; i < count - 1; i++) {
+    *copies[i] = *scene;
+    copies[i]->display = NuDisplaySceneClone(scene->display, buf, end);
+    if (copies[i]->display == 0) {
+      for (i32 j = 0; j < i; j++)
+        FUN_00720900((Scene738510 *)copies[j]->display);
+      NuGScnRemove((Unk007325c0Obj *)scene);
+      buf->addr = original;
+      Unk_006fcea0(name);
+      return 0;
+    }
+    copies[i]->display->scene = copies[i];
+  }
+  copies[count - 1] = 0;
+  scene->copies = copies;
+  return scene;
+}

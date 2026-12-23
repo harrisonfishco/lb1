@@ -3219,62 +3219,10 @@ void FUN_00738160(void *scene, f32 delta) {
   }
 }
 
-struct Gscn738510 { // size 0x25c
-  u8 pad0[0x40];
-  Gscn738510 **copies; // 0x40
-  u8 pad44[0x110 - 0x44];
-  Scene733170 *display; // 0x110
-  u8 pad114[0x25c - 0x114];
-};
-
-void Unk_006fcea0(char *path);
-void FUN_00720900(NUDISPLAY_LIST_VIEW *sc);
-extern "C" i32 NuFileExtConvert(char *dest, char *path, i32 size);
-i64 NuFileOpenSize(i32 file);
 i32 NuFileRead(i32 file, void *dest, i32 size);
+i64 NuFileOpenSize(i32 file);
 struct Unk007325c0Obj;
 void NuGScnRemove(Unk007325c0Obj *obj);
-
-// 0x00731b70 is a register-convention static of nuqfnt_unk.cpp.
-Gscn738510 *FUN_00731b70(char *path, u32 *buf, u32 end, u32 *data);
-
-// STUB: LEGOBATMAN 0x00738510
-Gscn738510 *FUN_00738510(VARIPTR *buf, VARIPTR end, char *name, i32 count) {
-  u32 original = buf->addr;
-  Gscn738510 *scene = FUN_00731b70(name, &buf->addr, end.addr, 0);
-  if (scene == 0 || count == 1)
-    return scene;
-  Gscn738510 **copies = (Gscn738510 **)((buf->addr + 0x1f) & 0xffffffe0);
-  buf->addr = ((buf->addr + 0x1f) & 0xffffffe0) + count * 4;
-  i32 i;
-  for (i = 0; i < count - 1; i++) {
-    copies[i] = (Gscn738510 *)((buf->addr + 0x1f) & 0xffffffe0);
-    buf->addr = ((buf->addr + 0x1f) & 0xffffffe0) + sizeof(Gscn738510);
-  }
-  if (buf->addr > end.addr) {
-    NuGScnRemove((Unk007325c0Obj *)scene);
-    buf->addr = original;
-    Unk_006fcea0(name);
-    return 0;
-  }
-  for (i = 0; i < count - 1; i++) {
-    *copies[i] = *scene;
-    copies[i]->display = NuDisplaySceneClone(scene->display, buf, end);
-    if (copies[i]->display == 0) {
-      for (i32 j = 0; j < i; j++)
-        FUN_00720900((NUDISPLAY_LIST_VIEW *)copies[j]->display);
-      NuGScnRemove((Unk007325c0Obj *)scene);
-      buf->addr = original;
-      Unk_006fcea0(name);
-      return 0;
-    }
-    copies[i]->display->p78 = (Unk78_733170 *)copies[i];
-  }
-  copies[count - 1] = 0;
-  scene->copies = copies;
-  return scene;
-}
-
 // FUNCTION: LEGOBATMAN 0x007386b0
 void *FUN_007386b0(void *unused, Pool00734d00 *pool) { return pool->Alloc(); }
 
