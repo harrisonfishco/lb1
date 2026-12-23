@@ -168,6 +168,111 @@ static __forceinline void PcDisableHires(void) {
   g_PCSettings.FUN_00524330();
 }
 
+struct Unk_00525010_s {
+  u8 unk_00[0x439];
+  u8 value; // 0x439
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00525010
+u8 Unk_00525010_s::Get() { return value; }
+
+struct Unk_00525020_s {
+  u8 unk_00[0x457];
+  u8 value; // 0x457
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00525020
+void Unk_00525020_s::Set(u8 v) { value = v; }
+
+struct Unk_00525030_s {
+  u8 unk_00[0x45a];
+  u8 value; // 0x45a
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00525030
+void Unk_00525030_s::Set(u8 v) { value = v; }
+
+struct Unk_00525040_s {
+  u8 unk_00[0x464];
+  u8 value; // 0x464
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00525040
+void Unk_00525040_s::Set(u8 v) { value = v; }
+
+struct Unk_00525050_s {
+  u8 unk_00[0x472];
+  u8 value; // 0x472
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00525050
+void Unk_00525050_s::Set(u8 v) { value = v; }
+
+struct Unk_00525080_s {
+  u8 unk_00[0x47d];
+  u8 value; // 0x47d
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00525080
+void Unk_00525080_s::Set(u8 v) { value = v; }
+
+struct Unk_00525090_s {
+  u8 unk_00[0x5d4];
+  i32 value; // 0x5d4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00525090
+i32 Unk_00525090_s::Get() { return value; }
+
+struct Unk_005250a0_s {
+  u8 unk_00[0x5d8];
+  i32 value; // 0x5d8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x005250a0
+i32 Unk_005250a0_s::Get() { return value; }
+
+struct Unk_005250b0_s {
+  u8 unk_00[0x65c];
+  i32 value; // 0x65c
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x005250b0
+i32 Unk_005250b0_s::Get() { return value; }
+
+struct Unk_005250c0_s {
+  u8 unk_00[0x664];
+  u8 value; // 0x664
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x005250c0
+void Unk_005250c0_s::Set(u8 v) { value = v; }
+
+struct Unk_005250d0_s {
+  u8 unk_00[0x670];
+  i32 value; // 0x670
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x005250d0
+void Unk_005250d0_s::Set(i32 v) { value = v; }
+
+// FUNCTION: LEGOBATMAN 0x005250e0
+i32 Unk_005250e0(void) { return g_unk009d10c4; }
+
+// FUNCTION: LEGOBATMAN 0x005250f0
+i32 Unk_005250f0(void) { return 0; }
+
 // STUB: LEGOBATMAN 0x00525100
 extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   i32 flags = 0;
@@ -617,3 +722,12 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   bgProcInit();
   return 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x00525e00
+void Unk_00525e00(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00525e10
+void Unk_00525e10(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00525e20
+void Unk_00525e20(void) {}

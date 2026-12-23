@@ -413,6 +413,13 @@ struct NetStatCounters { // size 0x10
   NetStatCounters &operator-=(const NetStatCounters &other);
 };
 
+struct Unk_006e40a0_s {
+  Unk_006e40a0_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006e40a0
+Unk_006e40a0_s *Unk_006e40a0_s::Get() { return this; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gamelib/net/NetStats.cpp
 // FUNCTION: LEGOBATMAN 0x006e40b0
@@ -431,3 +438,6 @@ void Unk_006e40d0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e40e0
 void Unk_006e40e0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006e40f0
+void Unk_006e40f0(void) {}

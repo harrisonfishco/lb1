@@ -52,6 +52,21 @@ int NuStrNICmp(const char *a, const char *b, int n);
 i32 NuGScnNumSpecials(struct nugscn_s *scene);
 void NuGScnGetSpecial(SpecialBuf *out, struct nugscn_s *scene, i32 idx);
 
+// FUNCTION: LEGOBATMAN 0x00561590
+i32 Unk_00561590(void) { return -1; }
+
+// GLOBAL: LEGOBATMAN 0x0095df50
+extern i32 g_unk0095df50;
+
+// FUNCTION: LEGOBATMAN 0x005615a0
+void Unk_005615a0(i32 value) { g_unk0095df50 = value; }
+
+// FUNCTION: LEGOBATMAN 0x005615b0
+void Unk_005615b0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005615c0
+i32 Unk_005615c0(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x005615d0
 i32 edbitsFindSpecialByName(char *name, struct nugscn_s *scene) {
   if (scene != 0) {
@@ -142,6 +157,12 @@ void edbitsRegisterDataPath(char *path) {
     edbits_datapath[0] = '\0';
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00561760
+void Unk_00561760(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00561770
+void Unk_00561770(void) {}
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00561780
@@ -529,6 +550,24 @@ extern "C" i16 EdFileReadShort(void);
 extern "C" char EdFileReadChar(void);
 extern "C" u8 EdFileReadUnsignedChar(void);
 i32 FindSfxByName(const char *name, i32 n);
+
+// FUNCTION: LEGOBATMAN 0x005621d0
+void Unk_005621d0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005621e0
+void Unk_005621e0(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00a29560
+extern i32 g_unk00a29560;
+
+// FUNCTION: LEGOBATMAN 0x005621f0
+void Unk_005621f0(i32 value) { g_unk00a29560 = value; }
+
+// GLOBAL: LEGOBATMAN 0x00a2955c
+extern i32 g_unk00a2955c;
+
+// FUNCTION: LEGOBATMAN 0x00562200
+void Unk_00562200(i32 value) { g_unk00a2955c = value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x00562210

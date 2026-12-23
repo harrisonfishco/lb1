@@ -378,3 +378,6 @@ void Shards_HandleLostObj(WORLDINFO_s *world, GameObject_s *obj) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005caa30
+void Unk_005caa30(void) {}

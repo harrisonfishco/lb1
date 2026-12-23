@@ -128,6 +128,69 @@ struct Unk005329c0View {
 };
 extern char g_unk0094bc40[];
 
+struct Unk_006bedf0_s {
+  u8 unk_00[0x47d];
+  u8 value; // 0x47d
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006bedf0
+u8 Unk_006bedf0_s::Get() { return value; }
+
+struct Unk_006bee00_s {
+  u8 unk_00[0x478];
+  u8 value; // 0x478
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x006bee00
+void Unk_006bee00_s::Set(u8 v) { value = v; }
+
+struct Unk_006bee10_s {
+  u8 unk_00[0x480];
+  i32 value; // 0x480
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x006bee10
+void Unk_006bee10_s::Set(i32 v) { value = v; }
+
+struct Unk_006bee30_s {
+  u8 unk_00[0x638];
+  i32 value; // 0x638
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006bee30
+i32 Unk_006bee30_s::Get() { return value; }
+
+struct Unk_006bee70_s {
+  u8 unk_00[0x668];
+  i32 value; // 0x668
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006bee70
+i32 Unk_006bee70_s::Get() { return value; }
+
+struct Unk_006bee80_s {
+  u8 unk_00[0x66c];
+  u8 value; // 0x66c
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006bee80
+u8 Unk_006bee80_s::Get() { return value; }
+
+struct Unk_006bee90_s {
+  u8 unk_00[0x670];
+  i32 value; // 0x670
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006bee90
+i32 Unk_006bee90_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x006beea0
 bool Unk6befa0::Differs() {
   i32 both97;
@@ -201,6 +264,9 @@ void Unk6befa0::Apply() {
   ((Unk6bf090Settings *)g_unk0094bc40)->FUN_00524330();
 }
 
+// FUNCTION: LEGOBATMAN 0x006bf150
+void Unk_006bf150(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006bf160
 i32 MenuCanChangeMultisample(void) {
   i32 i;
@@ -220,6 +286,30 @@ i32 MenuCanChangeMultisample(void) {
 i32 MenuCanChangeShadows(void) {
   return g_menuShadowsLocked == 0 || g_shadowMethod == 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x006bf1d0
+void Unk_006bf1d0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006bf210
+void Unk_006bf210(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006bf230
+void Unk_006bf230(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006bf250
+void Unk_006bf250(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006bf260
+void Unk_006bf260(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006bf270
+void Unk_006bf270(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006bf280
+void Unk_006bf280(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006bf290
+void Unk_006bf290(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006bf2a0
 void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count,
@@ -1080,6 +1170,12 @@ void MenuEnterSave(MENU *menu) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x006c03f0
+void Unk_006c03f0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c0400
+void Unk_006c0400(void) {}
+
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0410
 void MenuEnterSaveConfirm(MENU *menu) {
@@ -1105,6 +1201,54 @@ void MenuEnterAutoSaveCancel(MENU *menu) {
 
 void BackupMenu(void);
 
+// FUNCTION: LEGOBATMAN 0x006c0550
+void Unk_006c0550(void) { memcard_cardchanged = 0; }
+
+// GLOBAL: LEGOBATMAN 0x00ad72e0
+extern i32 g_unk00ad72e0;
+
+// FUNCTION: LEGOBATMAN 0x006c0560
+void Unk_006c0560(void) {
+  g_unk00ad72e0 = 0;
+  memcard_cardchanged = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006c05c0
+void Unk_006c05c0(void) { Menu_InSaveFlow = 0; }
+
+// GLOBAL: LEGOBATMAN 0x00ad72f0
+extern i32 g_unk00ad72f0;
+
+// FUNCTION: LEGOBATMAN 0x006c05d0
+void Unk_006c05d0(void) { g_unk00ad72f0 = 0; }
+
+// GLOBAL: LEGOBATMAN 0x00ad72f4
+extern i32 g_unk00ad72f4;
+
+// FUNCTION: LEGOBATMAN 0x006c05e0
+void Unk_006c05e0(void) { g_unk00ad72f4 = 0; }
+
+// FUNCTION: LEGOBATMAN 0x006c05f0
+void Unk_006c05f0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c0600
+void Unk_006c0600(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c0610
+void Unk_006c0610(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c0620
+void Unk_006c0620(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c0630
+void Unk_006c0630(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c0640
+void Unk_006c0640(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c0650
+void Unk_006c0650(void) {}
+
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0710
 extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu) {
@@ -1114,6 +1258,9 @@ extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu) {
 }
 
 extern f32 memcard_formatresult_delay;
+
+// FUNCTION: LEGOBATMAN 0x006c07f0
+void Unk_006c07f0(void) {}
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c08f0
@@ -1166,6 +1313,12 @@ struct MenuIdB {
 };
 extern MenuIdxA g_unk00ad69e4[];
 extern MenuIdB g_unk0099e4e0[];
+
+// GLOBAL: LEGOBATMAN 0x00ad7368
+extern i32 g_unk00ad7368;
+
+// FUNCTION: LEGOBATMAN 0x006c0fc0
+i32 Unk_006c0fc0(void) { return g_unk00ad7368; }
 
 // FUNCTION: LEGOBATMAN 0x006c0fd0
 i32 MenuAutosaveBusyCheck(void) {

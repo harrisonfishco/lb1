@@ -1267,3 +1267,6 @@ void Unk_InlineUser_unk_0053a4b0(f32 *v, f32 a, i32 i) {
 }
 
 // SYNTHETIC: LEGOBATMAN 0x0053aac0 WavReader::`scalar deleting destructor'
+
+// FUNCTION: LEGOBATMAN 0x0053ab00
+void Unk_0053ab00(void) {}

@@ -363,3 +363,6 @@ void FUN_004b7950(Unk4b7950Arg *system) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x004b7af0
+void Unk_004b7af0(void) {}

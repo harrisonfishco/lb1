@@ -227,6 +227,12 @@ void NuRainSetTexture(f32 u0, f32 v0, f32 u1, f32 v1) {
   NuRainUVs[7] = (v1 - v0) * 0.00048828125;
 }
 
+// FUNCTION: LEGOBATMAN 0x0067dc80
+void Unk_0067dc80(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0067dc90
+void Unk_0067dc90(void) {}
+
 // FUNCTION: LEGOBATMAN 0x0067dca0
 void Unk_0067dca0(void) {}
 

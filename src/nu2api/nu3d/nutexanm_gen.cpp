@@ -1589,6 +1589,33 @@ static __inline f32 Unk00713f50Phase(u32 seed) {
   return NuRandFloatSeeded(&seed) * 3.142f * 2.0;
 }
 
+// GLOBAL: LEGOBATMAN 0x029f3f88
+extern i32 g_unk029f3f88;
+
+// FUNCTION: LEGOBATMAN 0x00713e80
+i32 Unk_00713e80(void) { return g_unk029f3f88; }
+
+// FUNCTION: LEGOBATMAN 0x00713e90
+i32 Unk_00713e90(void) { return g_nuRndrUnk029f3f90; }
+
+// GLOBAL: LEGOBATMAN 0x029f3f8c
+extern i32 g_unk029f3f8c;
+
+// FUNCTION: LEGOBATMAN 0x00713ea0
+void Unk_00713ea0(void) { g_unk029f3f8c = 1; }
+
+// FUNCTION: LEGOBATMAN 0x00713eb0
+void Unk_00713eb0(void) { g_unk029f3f8c = 0; }
+
+// FUNCTION: LEGOBATMAN 0x00713ec0
+i32 Unk_00713ec0(void) { return g_unk029f3f8c; }
+
+// FUNCTION: LEGOBATMAN 0x00713f10
+void Unk_00713f10(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00713f20
+i32 Unk_00713f20(void) { return 0; }
+
 // STUB: LEGOBATMAN 0x00713f50
 static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale,
                                   i32 wind_speed) {
@@ -1654,6 +1681,12 @@ void WindShear(NUMTX *output, NUMTX *input, i32 wind_scale, i32 wind_speed) {
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 
 extern i32 g_unk029f3f84;
+
+// GLOBAL: LEGOBATMAN 0x029f3f80
+extern i32 g_unk029f3f80;
+
+// FUNCTION: LEGOBATMAN 0x007141a0
+i32 Unk_007141a0(void) { return g_unk029f3f80; }
 
 // FUNCTION: LEGOBATMAN 0x007141b0
 void SetUnk029f3f84(i32 v) { g_unk029f3f84 = v; }
@@ -2160,6 +2193,18 @@ i32 FUN_00713a10(void) {
   g_unk029f2b30 = -1;
   return 1;
 }
+
+// GLOBAL: LEGOBATMAN 0x009a6ea0
+extern i32 g_unk009a6ea0;
+
+// FUNCTION: LEGOBATMAN 0x00714e80
+void Unk_00714e80(i32 value) { g_unk009a6ea0 = value; }
+
+// GLOBAL: LEGOBATMAN 0x029f3f7c
+extern f32 g_unk029f3f7c;
+
+// FUNCTION: LEGOBATMAN 0x00714e90
+void Unk_00714e90(f32 value) { g_unk029f3f7c = value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

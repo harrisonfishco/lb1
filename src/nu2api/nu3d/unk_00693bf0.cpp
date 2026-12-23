@@ -309,3 +309,9 @@ extern "C" PC_SHADER_PARAMETER_LOCAL *
 PCShaderAllocateParameter(PC_SHADER_PARAMETER_LOCAL *base, i32 index) {
   return (PC_SHADER_PARAMETER_LOCAL *)((u8 *)base + index * 0xc + 0x1c);
 }
+
+// FUNCTION: LEGOBATMAN 0x006942b0
+i32 Unk_006942b0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00694340
+void Unk_00694340(void) {}

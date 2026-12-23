@@ -103,6 +103,9 @@ void VuVec::SetUnitZ() {
 // FUNCTION: LEGOBATMAN 0x00795c20
 VuVec &VuVec::operator/=(i32 scale) { return *this *= 1.0f / scale; }
 
+// FUNCTION: LEGOBATMAN 0x00795c60
+void Unk_00795c60(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00795c70
 static void NuPrim2DAddCLR(u32 c);
 // FUNCTION: LEGOBATMAN 0x00795ce0
@@ -152,6 +155,32 @@ extern i32 NewPrim;
 
 // TCS layout, from saga-pc editor/edlevelall.h
 
+struct Unk_00795d20_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795d20
+i32 Unk_00795d20_s::Get() { return value; }
+
+struct Unk_00795d30_s {
+  u8 unk_00[0x4];
+  i32 value; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795d30
+i32 Unk_00795d30_s::Get() { return value; }
+
+struct Unk_00795d40_s {
+  u8 unk_00[0xc];
+  i32 value; // 0xc
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795d40
+i32 Unk_00795d40_s::Get() { return value; }
+
 // Header inline (edtools_types.h); its out-of-line copy is kept alive by
 // Unk_AllocateUser at the end of this file.
 // FUNCTION: LEGOBATMAN 0x00795d80
@@ -175,6 +204,51 @@ char *EdString::GetText() {
 
 // TCS layout, from saga-pc editor/edlevelall.h
 
+struct Unk_00795e20_s {
+  u8 unk_00[0x4];
+  i32 value; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795e20
+i32 Unk_00795e20_s::Get() { return value; }
+
+struct Unk_00795e30_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795e30
+i32 Unk_00795e30_s::Get() { return value; }
+
+struct Unk_00795e40_s {
+  u8 unk_00[0x10];
+  i32 value; // 0x10
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795e40
+i32 Unk_00795e40_s::Get() { return value; }
+
+struct Unk_00795e50_s {
+  u8 unk_00[0x14];
+  i32 value; // 0x14
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795e50
+i32 Unk_00795e50_s::Get() { return value; }
+
+struct Unk_00795e60_s {
+  u8 unk_00[0x10];
+  i32 value; // 0x10
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00795e60
+void Unk_00795e60_s::Set(i32 v) { value = v; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00795e70
@@ -191,11 +265,35 @@ struct Unk_EdStreamDtorB : EdStream {
   ~Unk_EdStreamDtorB();
 };
 
+struct Unk_00795ec0_s {
+  u8 unk_00[0x19c];
+  i32 value; // 0x19c
+  void Set();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795ec0
+void Unk_00795ec0_s::Set() { value = 0; }
+
 // FUNCTION: LEGOBATMAN 0x00795ed0
 Unk_EdStreamDtorA::~Unk_EdStreamDtorA() {}
 
+struct Unk_00795ee0_s {
+  u8 unk_00[0x48];
+  i32 value; // 0x48
+  void Set();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795ee0
+void Unk_00795ee0_s::Set() { value = 0; }
+
 // FUNCTION: LEGOBATMAN 0x00795ef0
 Unk_EdStreamDtorB::~Unk_EdStreamDtorB() {}
+
+// FUNCTION: LEGOBATMAN 0x00795f00
+i32 Unk_00795f00(i32 a, i32 b) { return b; }
+
+// FUNCTION: LEGOBATMAN 0x00795f10
+void Unk_00795f10(void) {}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc editor/edlevelall.cpp
@@ -243,6 +341,15 @@ struct ChainOwnerB {
 // GLOBAL: LEGOBATMAN 0x02a125cc
 extern ChainOwnerB *g_unk02a125cc;
 
+struct Unk_00795f40_s {
+  u8 unk_00[0x30];
+  i32 value; // 0x30
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00795f40
+i32 Unk_00795f40_s::Get() { return value; }
+
 // Pool delete of a 0x60-byte class.
 // FUNCTION: LEGOBATMAN 0x00795fd0
 void Unk_00795fd0(void *p) { g_unk02a125cc->Free(p, 0x60); }
@@ -262,6 +369,36 @@ struct Unk_BaseEditorBodies {
   void V11(i32);
   void V12();
 };
+
+// FUNCTION: LEGOBATMAN 0x00796020
+i32 Unk_00796020(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00796030
+i32 Unk_00796030(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00796040
+i32 Unk_00796040(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00796050
+i32 Unk_00796050(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00796060
+i32 Unk_00796060(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00796070
+i32 Unk_00796070(void) { return 0; }
+
+struct Unk_00796090_s {
+  u8 unk_00[0x4];
+  i32 value; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00796090
+i32 Unk_00796090_s::Get() { return value != 0; }
+
+// FUNCTION: LEGOBATMAN 0x007960d0
+i32 Unk_007960d0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x007960f0
 const char *Unk_BaseEditorBodies::GetName() { return ""; }
@@ -306,8 +443,53 @@ void Unk_BaseEditorBodies::V12() {}
 
 // SYNTHETIC: LEGOBATMAN 0x007961e0 Unk007961e0::`scalar deleting destructor'
 
+struct Unk_00796200_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00796200
+i32 Unk_00796200_s::Get() { return value; }
+
+struct Unk_00796210_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00796210
+void Unk_00796210_s::Set(i32 v) { value = v; }
+
 // FUNCTION: LEGOBATMAN 0x00796230
 char *Placeable::GetParams() { return params.data ? params.data + 1 : NULL; }
+
+struct Unk_00796240_s {
+  u8 unk_00[0x14];
+  i32 value; // 0x14
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00796240
+i32 Unk_00796240_s::Get() { return value; }
+
+struct Unk_00796260_s {
+  u8 unk_00[0x6];
+  u8 value; // 0x6
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00796260
+void Unk_00796260_s::Set(u8 v) { value = v; }
+
+struct Unk_00796290_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00796290
+i32 Unk_00796290_s::Get() { return value; }
 
 // Pool delete of a 0x20-byte class.
 // FUNCTION: LEGOBATMAN 0x007962d0
@@ -330,8 +512,20 @@ struct EdSubSystem {
   static void operator delete(void *) {}
 };
 
+struct Unk_00796310_s {
+  u8 unk_00[0xc];
+  i32 value; // 0xc
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00796310
+void Unk_00796310_s::Set(i32 v) { value = v; }
+
 // FUNCTION: LEGOBATMAN 0x00796400
 void Unk_SubSystemBodies::V0() {}
+
+// FUNCTION: LEGOBATMAN 0x00796430
+void Unk_00796430(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00796440
 void Unk_SubSystemBodies::V1(i32, i32, i32) {}
@@ -359,6 +553,63 @@ public:
   void Initialise(void *begin, void *finish, i32 value);
   static void WriteMetaData(i32 file, i32 type, i32 version, i32 count);
 };
+
+struct Unk_00796500_s {
+  u8 unk_00[0x24];
+  i32 value; // 0x24
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00796500
+i32 Unk_00796500_s::Get() { return value; }
+
+// FUNCTION: LEGOBATMAN 0x007965a0
+i32 Unk_007965a0(void) { return 0; }
+
+struct Unk_007965c0_s {
+  u8 unk_00[0x24];
+  u8 value; // 0x24
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x007965c0
+void Unk_007965c0_s::Set(u8 v) { value = v; }
+
+struct Unk_007965d0_s {
+  u8 unk_00[0x25];
+  u8 value; // 0x25
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x007965d0
+void Unk_007965d0_s::Set(u8 v) { value = v; }
+
+struct Unk_007965e0_s {
+  u8 unk_00[0x1540];
+  i32 value; // 0x1540
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x007965e0
+void Unk_007965e0_s::Set(i32 v) { value = v; }
+
+struct Unk_007965f0_s {
+  u8 unk_00[0x164c];
+  u8 value; // 0x164c
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x007965f0
+void Unk_007965f0_s::Set(u8 v) { value = v; }
+
+struct Unk_00796600_s {
+  u8 unk_00[0x30];
+  i32 value; // 0x30
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00796600
+i32 Unk_00796600_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00796610
 void BaseEditor::Initialise(void *begin, void *finish, i32 value) {
@@ -538,6 +789,12 @@ void ClassEditorView::Unk7969f0() {
 extern f32 g_unk009a9224;
 // GLOBAL: LEGOBATMAN 0x029f3d50
 extern NUVEC g_unk029f3d50;
+
+// FUNCTION: LEGOBATMAN 0x00796a30
+void Unk_00796a30(f32 value) { g_unk009a9224 = value; }
+
+// FUNCTION: LEGOBATMAN 0x00796a40
+f32 Unk_00796a40(void) { return g_unk009a9224; }
 
 // FUNCTION: LEGOBATMAN 0x00796a50
 i32 Unk796a50(NUVEC *p) {
@@ -815,6 +1072,9 @@ void LevelEditor::EndMultiLoad(VARIPTR *buffer, VARIPTR *buffer_end) {
   current_led_file = 0xff;
 }
 
+// FUNCTION: LEGOBATMAN 0x00798af0
+i32 Unk_00798af0(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x00798b00
 void LevelEditor::SetSaveFilename(char *name) {
   if (name != NULL) {
@@ -830,6 +1090,15 @@ void LevelEditor::SetSaveFilename(char *name) {
     editor_filename[0] = 0;
   }
 }
+
+struct Unk_00798b60_s {
+  u8 unk_00[0x30];
+  i32 value; // 0x30
+  void Set();
+};
+
+// FUNCTION: LEGOBATMAN 0x00798b60
+void Unk_00798b60_s::Set() { value = 0; }
 
 // FUNCTION: LEGOBATMAN 0x00798bb0
 void *LevelEditor::FindScene(char *name) {

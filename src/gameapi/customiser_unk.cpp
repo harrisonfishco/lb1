@@ -161,6 +161,49 @@ PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) {
   SetGeometryBasisVector(*this, vector.x, vector.y, vector.z, vector.w);
 }
 
+struct Unk_0060fe40_s {
+  u8 unk_00[0x30];
+  i32 value; // 0x30
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0060fe40
+i32 *Unk_0060fe40_s::Get() { return &value; }
+
+struct Unk_0060fe50_s {
+  u8 unk_00[0x48];
+  i32 value; // 0x48
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0060fe50
+i32 Unk_0060fe50_s::Get() { return value; }
+
+struct Unk_0060fe60_s {
+  u8 unk_00[0x48];
+  i32 value; // 0x48
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0060fe60
+void Unk_0060fe60_s::Set(i32 v) { value = v; }
+
+struct Unk_0060fe70_s {
+  u8 unk_00[0x7c];
+  i32 value; // 0x7c
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0060fe70
+i32 Unk_0060fe70_s::Get() { return value; }
+
+struct Unk_0060fe80_s {
+  Unk_0060fe80_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0060fe80
+Unk_0060fe80_s *Unk_0060fe80_s::Get() { return this; }
+
 // FUNCTION: LEGOBATMAN 0x0060fef0
 i32 Customiser_GetUnk00acacf4(void) { return g_unk00acacf4; }
 
@@ -2702,3 +2745,6 @@ void FUN_00614650(CustomiserOwnerView *o) {
     Reset00614650();
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00614750
+void Unk_00614750(void) {}

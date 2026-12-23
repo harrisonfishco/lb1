@@ -450,3 +450,6 @@ void FUN_00665610(void) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00665770
+void Unk_00665770(void) {}

@@ -280,6 +280,15 @@ void GizmoBlowupCreateStuff(GIZMOBLOWUP_s *blowup) {
 // FUNCTION: LEGOBATMAN 0x00437280
 void FUN_00437280() { g_unk009c5a64 = 0; }
 
+// FUNCTION: LEGOBATMAN 0x00437290
+i32 Unk_00437290(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x004372a0
+i32 Unk_004372a0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x004372b0
+i32 Unk_004372b0(void) { return 0; }
+
 // from saga-pc legogame/game.cpp
 // FUNCTION: LEGOBATMAN 0x00437420
 void SpeedBlur_Update(void) {
@@ -295,6 +304,12 @@ void SpeedBlur_Update(void) {
 }
 // FUNCTION: LEGOBATMAN 0x004374c0
 void Unk004374c0(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00acad34
+extern i32 g_unk00acad34;
+
+// FUNCTION: LEGOBATMAN 0x004374d0
+i32 Unk_004374d0(void) { return g_unk00acad34; }
 
 // FUNCTION: LEGOBATMAN 0x004395a0
 static f32 NuSinApprox(i32 angle);
@@ -383,6 +398,15 @@ i32 DebrisTorusCollisionCheck3(nuvec_s *position, f32 radius, f32 y_scale);
 i32 FUN_005dfb50(void *obj);
 i32 Player_HasInvincibility(void *object);
 void ObjHitObj(void *a, void *target, i32 damage, i32 b, i32 c, i32 context);
+
+struct Unk_004396b0_s {
+  u8 unk_00[0x4];
+  u8 value; // 0x4
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x004396b0
+u8 Unk_004396b0_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x004396c0
 void FUN_004396c0(void) {
@@ -745,3 +769,6 @@ void AddSurfaceRipples(GAMEOBJECT *object) {
     }
 }
 #endif
+
+// FUNCTION: LEGOBATMAN 0x0043a810
+void Unk_0043a810(void) {}

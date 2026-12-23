@@ -454,3 +454,6 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   g_unk00ac6f54->s74 = g_unk00ac6f6c->s74;
   NuMtlUpdate(g_unk00ac6f54);
 }
+
+// FUNCTION: LEGOBATMAN 0x005d8670
+void Unk_005d8670(void) {}

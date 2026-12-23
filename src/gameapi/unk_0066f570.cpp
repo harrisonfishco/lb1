@@ -243,3 +243,6 @@ ADDGIZMOTYPE *EdGizShadowMachine_RegisterGizmo(i32 type_id) {
   edGizShadow_gizmotype_id = type_id;
   return &addtype;
 }
+
+// FUNCTION: LEGOBATMAN 0x0066fa80
+void Unk_0066fa80(void) {}

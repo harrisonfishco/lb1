@@ -1633,3 +1633,6 @@ i32 ClimbType_Allowed(void *obj, u32 type) {
   }
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x005e4dc0
+void Unk_005e4dc0(void) {}

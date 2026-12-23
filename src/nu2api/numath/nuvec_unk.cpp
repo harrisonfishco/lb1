@@ -2109,6 +2109,12 @@ extern "C" i32 NuEquiv(f32 a, f32 b) {
   return NumathIncludesFabs(a - b) < fetol;
 }
 
+// GLOBAL: LEGOBATMAN 0x00969628
+extern f32 g_unk00969628;
+
+// FUNCTION: LEGOBATMAN 0x00689050
+void Unk_00689050(f32 value) { g_unk00969628 = value; }
+
 // FUNCTION: LEGOBATMAN 0x00689060
 f32 NuFloorF(f32 x) {
   f32 t = (f32)(int)x;

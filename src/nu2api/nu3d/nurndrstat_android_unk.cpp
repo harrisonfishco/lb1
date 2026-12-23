@@ -603,6 +603,12 @@ extern RndrTexState006ec890 *g_rndr_tex_state_last;
 extern u8 g_unk0094c0bb;
 extern i32 g_unk009d10c4;
 
+// GLOBAL: LEGOBATMAN 0x02996110
+extern i32 g_unk02996110;
+
+// FUNCTION: LEGOBATMAN 0x006ec880
+void Unk_006ec880(i32 value) { g_unk02996110 = value; }
+
 // FUNCTION: LEGOBATMAN 0x006ec890
 void FUN_006ec890(void) {
   RndrTexState006ec890 *s = g_rndr_tex_state_cur;
@@ -710,6 +716,9 @@ void RndrSetTextures006eca90(RndrTexParams006eca90 *p) {
   FUN_00692d10(0x5f, (RndrSizePacket *)v);
 }
 
+// FUNCTION: LEGOBATMAN 0x006ecb10
+void Unk_006ecb10(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006ecb20
 int Unk_ReturnOne_006ecb20(void) { return 1; }
 
@@ -721,6 +730,9 @@ struct RndrSizePacket {
 extern i32 g_rndr_size_c;
 extern i32 g_rndr_size_8;
 void FUN_00692d10(i32 a, i32 b);
+
+// FUNCTION: LEGOBATMAN 0x006ecb30
+void Unk_006ecb30(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006ecb40
 void NuRndrSetSize(RndrSizePacket *p) {
@@ -796,6 +808,21 @@ void Unk_006e40d0(void);
 
 extern char g_dwa_block_pool[];
 
+// GLOBAL: LEGOBATMAN 0x029f3f70
+extern i32 g_unk029f3f70;
+
+// FUNCTION: LEGOBATMAN 0x006ecc80
+i32 Unk_006ecc80(void) { return g_unk029f3f70; }
+
+// FUNCTION: LEGOBATMAN 0x006ecd90
+void Unk_006ecd90(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ecda0
+void Unk_006ecda0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ecdb0
+void Unk_006ecdb0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006ecdc0
 void *NuRndrAllocDWABlock(i32 count) {
   if (count == 0) {
@@ -830,6 +857,25 @@ void FUN_007233b0(i32 paused);
 extern f32 NuRndrFxHeightOverride, NuRndrFxHeight, NuRndrFxPreviousHeight;
 extern u32 NuRndrFxColour;
 extern i32 NuRndrFxClearFlags;
+
+// FUNCTION: LEGOBATMAN 0x006ece50
+void Unk_006ece50(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ece60
+void Unk_006ece60(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ecf20
+void Unk_006ecf20(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed030
+void Unk_006ed030(void) {}
+
+// GLOBAL: LEGOBATMAN 0x009a19dc
+extern i32 g_unk009a19dc;
+
+// FUNCTION: LEGOBATMAN 0x006ed080
+void Unk_006ed080(i32 value) { g_unk009a19dc = value; }
+
 // FUNCTION: LEGOBATMAN 0x006ed0e0
 void NuRndrFx(i32 paused) {
   FUN_007228d0(paused);
@@ -855,11 +901,23 @@ void *Unk_CallReturnNull_006ed210(void) {
 void FUN_006ebc80(i32 a, i32 b);
 void FUN_006ecbd0(void);
 
+// FUNCTION: LEGOBATMAN 0x006ed220
+void Unk_006ed220(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed230
+void Unk_006ed230(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed250
+i32 Unk_006ed250(void) { return 1; }
+
 // FUNCTION: LEGOBATMAN 0x006ed260
 void FUN_006ed260(i32 a, i32 b) {
   FUN_006ebc80(a, b);
   FUN_006ecbd0();
 }
+
+// FUNCTION: LEGOBATMAN 0x006ed280
+i32 Unk_006ed280(void) { return 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -881,6 +939,18 @@ extern void *g_unk009d0fb4;
 extern "C" void PCDeviceSetVertexDeclaration(void *decl);
 extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count,
                                           const void *vertices, u32 stride);
+
+// GLOBAL: LEGOBATMAN 0x029dcca0
+extern i32 g_unk029dcca0;
+
+// FUNCTION: LEGOBATMAN 0x006ed2b0
+void Unk_006ed2b0(i32 value) { g_unk029dcca0 = value; }
+
+// GLOBAL: LEGOBATMAN 0x029dcc9c
+extern i32 g_unk029dcc9c;
+
+// FUNCTION: LEGOBATMAN 0x006ed2c0
+void Unk_006ed2c0(i32 value) { g_unk029dcc9c = value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -951,8 +1021,50 @@ static const f64 NuQFntHalfScale = 0.5;
 // FUNCTION: LEGOBATMAN 0x006ed480
 void Unk_006ed480(void) {}
 
+// FUNCTION: LEGOBATMAN 0x006ed500
+void Unk_006ed500(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed510
+void Unk_006ed510(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed520
+void Unk_006ed520(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed530
+void Unk_006ed530(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed540
+void Unk_006ed540(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed550
+void Unk_006ed550(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed560
+void Unk_006ed560(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006ed570
 void Unk_006ed570(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed580
+void Unk_006ed580(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed590
+void Unk_006ed590(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed5a0
+void Unk_006ed5a0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed5b0
+i32 Unk_006ed5b0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x006ed620
+void Unk_006ed620(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed630
+void Unk_006ed630(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed640
+i32 Unk_006ed640(void) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x006ed650
 void Unk_006ed650(void) {}
@@ -1291,6 +1403,12 @@ extern u32 *g_unk029f3d18;
 // GLOBAL: LEGOBATMAN 0x029dcc12
 extern u8 g_unk029dcc12;
 void Unk_0073a5e0(void *a, u32 *b, u32 c, void *d, i32 *e);
+
+// GLOBAL: LEGOBATMAN 0x009a2344
+extern f32 g_unk009a2344;
+
+// FUNCTION: LEGOBATMAN 0x006ede10
+f32 Unk_006ede10(void) { return g_unk009a2344; }
 
 // STUB: LEGOBATMAN 0x006ede20
 void Unk_006ede20(void) {

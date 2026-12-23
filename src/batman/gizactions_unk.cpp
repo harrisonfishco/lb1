@@ -471,6 +471,9 @@ void GizActions_SetRTL(void *flow, void *box, char **params, i32 count) {
 // FUNCTION: LEGOBATMAN 0x00485130
 void SetGizActionDefsDefault(void) { SetGizActionDefs(&g_gizActionDefs); }
 
+// FUNCTION: LEGOBATMAN 0x00485140
+void Unk_00485140(void) {}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00486010
 static f32 NuSinApprox(i32 angle);

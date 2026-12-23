@@ -144,6 +144,12 @@ void Doors_Init(WORLDINFO_s *world) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00616260
+void Unk_00616260(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00616270
+void Unk_00616270(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00616280
 static f32 NuFdiv(f32 a, f32 b);
 // FUNCTION: LEGOBATMAN 0x00616360
@@ -1886,3 +1892,6 @@ void FUN_00617a60(i32 flags, f32 distance, i32 pitch, i32 yaw, i32 roll,
     ObstacleCamBlendOutTime = blend_out_time;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00618060
+void Unk_00618060(void) {}

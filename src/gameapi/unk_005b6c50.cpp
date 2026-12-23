@@ -877,6 +877,12 @@ void GizObstacleUpdate_NoTrigger(GIZOBSTACLE *obstacle) {
 
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 unk);
 
+// FUNCTION: LEGOBATMAN 0x005b8350
+void Unk_005b8350(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005b8360
+void Unk_005b8360(void) {}
+
 // FUNCTION: LEGOBATMAN 0x005b8370
 void GizObstacle_ShakeUnk005b8370(void) {
   GameCam_NewShake(g_unk0095f624, 1.0f, 1.0f, 1.0f);
@@ -1368,3 +1374,6 @@ ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id) {
   obstacle_gizmotype_id = type_id;
   return &addtype;
 }
+
+// FUNCTION: LEGOBATMAN 0x005b9e20
+void Unk_005b9e20(void) {}

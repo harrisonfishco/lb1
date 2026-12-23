@@ -1926,6 +1926,15 @@ struct Unk006aefa0 {
 
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
+// FUNCTION: LEGOBATMAN 0x006aef70
+void Unk_006aef70(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006aef80
+void Unk_006aef80(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006aef90
+void Unk_006aef90(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006aefa0
 void FUN_006aefa0(Unk006aefa0 *p) {
   if (p) {
@@ -1937,6 +1946,9 @@ void FUN_006aefa0(Unk006aefa0 *p) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x006af100
+void Unk_006af100(i32 value) { g_aiSysNextGen = value; }
 
 // FUNCTION: LEGOBATMAN 0x006af110
 extern "C" i32 AiSysIsCurrentPlatform(char *name) {
@@ -2207,6 +2219,9 @@ void FUN_006af620(Unk6af2e0Obj *obj, Unk6af250Arg *arg, Unk6af2e0Ent *ent,
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x006af7f0
+i32 Unk_006af7f0(void) { return 5; }
+
 // FUNCTION: LEGOBATMAN 0x006af800
 void SetUnk00ad6954(i32 v) { g_unk00ad6954 = v; }
 
@@ -2246,6 +2261,9 @@ i32 BugPitPosInCylinder(BugPitPos *pos, BugPitCyl *cyl) {
   }
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x006af8b0
+void Unk_006af8b0(void) {}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
@@ -2595,6 +2613,12 @@ struct Unk6b10f0 {
   i32 Clip(BugPitVec4 *point, nuvec_s *dir, f32 *tmin, f32 *tmax);
 };
 
+// FUNCTION: LEGOBATMAN 0x006b0cc0
+void Unk_006b0cc0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006b0cd0
+void Unk_006b0cd0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006b10f0
 i32 Unk6b10f0::Clip(BugPitVec4 *point, nuvec_s *dir, f32 *tmin, f32 *tmax) {
   for (i32 i = 0; i < 5; i++) {
@@ -2830,6 +2854,36 @@ void AIBugPitGridProp::Propagate(float limit) {
     }
   }
 }
+
+struct Unk_006b23d0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006b23d0
+i32 Unk_006b23d0_s::Get() { return value; }
+
+struct Unk_006b23e0_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_006b23e0_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x006b23e0
+Unk_006b23e0_s::Unk_006b23e0_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_006b23f0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006b23f0
+i32 Unk_006b23f0_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x006b24d0
 void AIBugPitGridBase::CellOf(int index, int *ix, int *iz) {
@@ -5196,6 +5250,12 @@ extern f32 AIPathConnectionMargin;
 
 void AIPathNodeUpdatePos(void *, AIPATH *, AIPATHNODE *);
 
+// FUNCTION: LEGOBATMAN 0x006b5de0
+void Unk_006b5de0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006b5df0
+void Unk_006b5df0(void) {}
+
 // STUB: LEGOBATMAN 0x006b5e00
 static u32 CharacterTestPathCnx(AIPACKET *packet, AISYS *system,
                                 APIOBJECT *object, AIPATHCNX *connection,
@@ -5935,6 +5995,27 @@ static __forceinline f32 BugPitDistSqr(f32 x, f32 y, f32 z) {
   return x * x + y * y + z * z;
 }
 
+struct Unk_006b8eb0_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_006b8eb0_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x006b8eb0
+Unk_006b8eb0_s::Unk_006b8eb0_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_006b8ec0_s {
+  Unk_006b8ec0_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006b8ec0
+Unk_006b8ec0_s *Unk_006b8ec0_s::Get() { return this; }
+
 // STUB: LEGOBATMAN 0x006b8ed0
 void BugPitCallee::FUN_006b8ed0(int a, float b, float c) {
   float r2 = b * b;
@@ -5971,6 +6052,12 @@ f32 *NuCameraGetAxes(void);
 
 // GLOBAL: LEGOBATMAN 0x0099e370
 extern f32 g_bugPitFarDist;
+
+// FUNCTION: LEGOBATMAN 0x006b90b0
+void __stdcall Unk_006b90b0(i32 a) {}
+
+// FUNCTION: LEGOBATMAN 0x006b90c0
+void __stdcall Unk_006b90c0(i32 a) {}
 
 // Marks every cell as hidden, then clears the flag of the cells each grid row's
 // ray (clipped against the frustum) crosses; with farFlag set, cells further
@@ -9372,6 +9459,9 @@ struct BugPitGrid48Full : BugPitGrid48Init {
   static void operator delete(void *) {}
 };
 
+// FUNCTION: LEGOBATMAN 0x006bdbf0
+void __stdcall Unk_006bdbf0(i32 a, i32 b) {}
+
 // FUNCTION: LEGOBATMAN 0x006bdca0
 BugPitGrid48Full::BugPitGrid48Full(f32 cell, const AIVec *a, const AIVec *b,
                                    char clampFlag)
@@ -10205,3 +10295,9 @@ void *Unk006be880::Destroy(unsigned int flags) {
   }
   return this;
 }
+
+// FUNCTION: LEGOBATMAN 0x006bec10
+void Unk_006bec10(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006bec20
+void Unk_006bec20(void) {}

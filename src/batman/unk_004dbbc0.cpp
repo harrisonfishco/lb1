@@ -74,6 +74,20 @@ extern f32 g_unk009437d8;
 extern f32 g_unk009437dc;
 extern f32 g_unk009c8f24[];
 
+// GLOBAL: LEGOBATMAN 0x00a958bc
+extern i32 g_unk00a958bc;
+// GLOBAL: LEGOBATMAN 0x00a958b8
+extern i32 g_unk00a958b8;
+
+// FUNCTION: LEGOBATMAN 0x004dbdb0
+i32 Unk_004dbdb0(void) { return g_unk00a958bc - g_unk00a958b8; }
+
+// GLOBAL: LEGOBATMAN 0x00a958c0
+extern i32 g_unk00a958c0;
+
+// FUNCTION: LEGOBATMAN 0x004dbdc0
+i32 Unk_004dbdc0(void) { return g_unk00a958c0 - g_unk00a958b8; }
+
 // FUNCTION: LEGOBATMAN 0x004dbdd0
 f32 FUN_004dbdd0(i32 index) {
   if (index == -1) {
@@ -132,6 +146,12 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
                             void *message_box, i32 suppress_draw, i32 alpha);
+
+// GLOBAL: LEGOBATMAN 0x009ccad8
+extern i32 g_unk009ccad8;
+
+// FUNCTION: LEGOBATMAN 0x004dbe60
+void Unk_004dbe60(void) { g_unk009ccad8 = 1; }
 
 // STUB: LEGOBATMAN 0x004dc8e0
 void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
@@ -1734,6 +1754,12 @@ void FUN_006ef3d0(i32 mode);
 void FUN_006f5b20(i32 a, i32 b, i32 c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
+
+// GLOBAL: LEGOBATMAN 0x00acad64
+extern i32 g_unk00acad64;
+
+// FUNCTION: LEGOBATMAN 0x004e0d80
+i32 Unk_004e0d80(void) { return g_unk00acad64; }
 
 // FUNCTION: LEGOBATMAN 0x004e2520
 void FUN_004e2520(void) {

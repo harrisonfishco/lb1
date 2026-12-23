@@ -938,6 +938,9 @@ void Unk_006ea610(void) {}
 // FUNCTION: LEGOBATMAN 0x006ea620
 void FUN_006ea620(void) { g_d3dCoreGrab.FUN_0052b1c0(); }
 
+// FUNCTION: LEGOBATMAN 0x006ea630
+void Unk_006ea630(void) {}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006ea640
@@ -1250,6 +1253,18 @@ void FUN_006eac90(Unk6eac90Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x029f44d0
+extern u8 g_unk029f44d0[];
+
+// FUNCTION: LEGOBATMAN 0x006ead80
+u8 *Unk_006ead80(void) { return g_unk029f44d0; }
+
+// GLOBAL: LEGOBATMAN 0x029ee87c
+extern i32 g_unk029ee87c;
+
+// FUNCTION: LEGOBATMAN 0x006eadd0
+i32 Unk_006eadd0(void) { return g_unk029ee87c; }
+
 // FUNCTION: LEGOBATMAN 0x006eaf10
 void FUN_006eaf10(Unk6eaf10 *o) {
   o->f0 = 0;
@@ -1451,6 +1466,12 @@ struct Unk6eb4c0Src {
 };
 struct RndrGlobal;
 
+// GLOBAL: LEGOBATMAN 0x00b10518
+extern i32 g_unk00b10518;
+
+// FUNCTION: LEGOBATMAN 0x006eb450
+i32 Unk_006eb450(void) { return g_unk00b10518; }
+
 // FUNCTION: LEGOBATMAN 0x006eb4c0
 void *FUN_006eb4c0(RndrGlobal *g) {
   Unk6eb4c0Src *o = (Unk6eb4c0Src *)g;
@@ -1618,6 +1639,12 @@ extern char g_mtx029960d0[], g_mtx00b05940[];
 extern f32 g_f009a1958;
 extern i32 g_i00b10514, g_i00b10518;
 void NuMtxSetIdentity(numtx_s *m);
+
+// GLOBAL: LEGOBATMAN 0x00b102c8
+extern u8 g_unk00b102c8[];
+
+// FUNCTION: LEGOBATMAN 0x006eb8b0
+u8 *Unk_006eb8b0(void) { return g_unk00b102c8; }
 
 // FUNCTION: LEGOBATMAN 0x006eb8c0
 void FUN_006eb8c0(void) {

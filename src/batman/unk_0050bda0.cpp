@@ -408,6 +408,9 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 
+// FUNCTION: LEGOBATMAN 0x0050dcc0
+void Unk_0050dcc0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x0050dcd0
 void FUN_0050dcd0(Unk0050dcd0Obj *obj) {
   f32 grav = NuVecMagSqr((nuvec_s *)g_unk009c59e4);
@@ -509,3 +512,6 @@ static void FUN_0050de30(void *obj) {
 
 // Keeps the static above alive until its caller (0x0050e0d0) is matched.
 void Unk_InlineUser_0050de30(void *obj) { FUN_0050de30(obj); }
+
+// FUNCTION: LEGOBATMAN 0x0050e990
+void Unk_0050e990(void) {}

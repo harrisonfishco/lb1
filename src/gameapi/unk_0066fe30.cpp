@@ -191,3 +191,6 @@ ADDGIZMOTYPE *GizTimer_RegisterGizmo(i32 type_id) {
   giztimer_gizmotype_id = type_id;
   return &addtype;
 }
+
+// FUNCTION: LEGOBATMAN 0x00670250
+void Unk_00670250(void) {}

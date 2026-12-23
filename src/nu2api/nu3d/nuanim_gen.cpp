@@ -126,6 +126,9 @@ void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
 // GLOBAL: LEGOBATMAN 0x029f3efc
 void *JointProcAnimFn;
 
+// FUNCTION: LEGOBATMAN 0x0070b400
+i32 Unk_0070b400(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x0070b410
 void SetProceduralAnimationFn(void *function) { JointProcAnimFn = function; }
 

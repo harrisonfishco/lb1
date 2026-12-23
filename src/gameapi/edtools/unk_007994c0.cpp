@@ -151,6 +151,9 @@ public:
   i32 snap_terrain;  // 0x8
 };
 
+// FUNCTION: LEGOBATMAN 0x007994e0
+void __stdcall Unk_007994e0(i32 a, i32 b, i32 c, i32 d) {}
+
 // FUNCTION: LEGOBATMAN 0x00799620
 void EdRegistry::Initialise(VARIPTR &buffer, VARIPTR &, i32 table_1c_capacity,
                             i32 table_18_capacity, i32 mapping_capacity,
@@ -850,6 +853,24 @@ void BezierLineEval(VuVec &result, VuVec &start, VuVec &first_control,
   result.w = point.w;
 }
 
+// FUNCTION: LEGOBATMAN 0x0079b090
+void Unk_0079b090(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0079b0a0
+void Unk_0079b0a0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0079b0b0
+void Unk_0079b0b0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0079b0f0
+void Unk_0079b0f0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0079b100
+void Unk_0079b100(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0079b110
+void __stdcall Unk_0079b110(i32 a, i32 b, i32 c, i32 d) {}
+
 // FUNCTION: LEGOBATMAN 0x0079b120
 void EdInputStream::Unk_0079b120(i32, i32) {}
 
@@ -982,6 +1003,12 @@ i32 EdFileOutputStream::SerialiseBuffer(void *data, i32 size, i32 count) {
   }
   return result;
 }
+
+// FUNCTION: LEGOBATMAN 0x0079b390
+void Unk_0079b390(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0079b3e0
+i32 Unk_0079b3e0(void) { return 0; }
 
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x0079b3f0
@@ -1174,6 +1201,333 @@ Unk0079c9b0Obj *Unk0079c9b0Make() { return new Unk0079c9b0Obj; }
 Unk0079cde0Obj *Unk0079cde0Make() { return new Unk0079cde0Obj; }
 Unk0079ce60Obj *Unk0079ce60Make() { return new Unk0079ce60Obj; }
 
+struct Unk_0079bb10_s {
+  u8 unk_00[0x60];
+  i32 value; // 0x60
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bb10
+i32 Unk_0079bb10_s::Get() { return value; }
+
+struct Unk_0079bbd0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bbd0
+i32 Unk_0079bbd0_s::Get() { return value; }
+
+struct Unk_0079bc70_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bc70
+i32 Unk_0079bc70_s::Get() { return value; }
+
+struct Unk_0079bc80_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bc80
+i32 Unk_0079bc80_s::Get() { return value; }
+
+struct Unk_0079bd10_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079bd10_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bd10
+Unk_0079bd10_s::Unk_0079bd10_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_0079bd20_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bd20
+i32 Unk_0079bd20_s::Get() { return value; }
+
+struct Unk_0079bdf0_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079bdf0_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bdf0
+Unk_0079bdf0_s::Unk_0079bdf0_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_0079be80_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079be80
+i32 Unk_0079be80_s::Get() { return value; }
+
+struct Unk_0079bee0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bee0
+i32 Unk_0079bee0_s::Get() { return value; }
+
+struct Unk_0079bef0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bef0
+i32 Unk_0079bef0_s::Get() { return value; }
+
+struct Unk_0079bf00_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079bf00_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bf00
+Unk_0079bf00_s::Unk_0079bf00_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_0079bf10_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bf10
+i32 Unk_0079bf10_s::Get() { return value; }
+
+struct Unk_0079bf90_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bf90
+i32 Unk_0079bf90_s::Get() { return value; }
+
+struct Unk_0079bfc0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bfc0
+i32 Unk_0079bfc0_s::Get() { return value; }
+
+struct Unk_0079bff0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079bff0
+i32 Unk_0079bff0_s::Get() { return value; }
+
+struct Unk_0079c000_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079c000_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c000
+Unk_0079c000_s::Unk_0079c000_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_0079c010_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c010
+i32 Unk_0079c010_s::Get() { return value; }
+
+struct Unk_0079c100_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c100
+i32 Unk_0079c100_s::Get() { return value; }
+
+struct Unk_0079c110_s {
+  u8 unk_00[0x4];
+  i32 value; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c110
+i32 Unk_0079c110_s::Get() { return value; }
+
+struct Unk_0079c120_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079c120_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c120
+Unk_0079c120_s::Unk_0079c120_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_0079c130_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c130
+i32 Unk_0079c130_s::Get() { return value; }
+
+struct Unk_0079c140_s {
+  u8 unk_00[0x4];
+  i32 value; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c140
+i32 Unk_0079c140_s::Get() { return value; }
+
+struct Unk_0079c200_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c200
+i32 Unk_0079c200_s::Get() { return value; }
+
+struct Unk_0079c210_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079c210_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c210
+Unk_0079c210_s::Unk_0079c210_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_0079c220_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c220
+i32 Unk_0079c220_s::Get() { return value; }
+
+struct Unk_0079c300_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c300
+i32 Unk_0079c300_s::Get() { return value; }
+
+struct Unk_0079c330_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c330
+i32 Unk_0079c330_s::Get() { return value; }
+
+struct Unk_0079c340_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079c340_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c340
+Unk_0079c340_s::Unk_0079c340_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_0079c350_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c350
+i32 Unk_0079c350_s::Get() { return value; }
+
+struct Unk_0079c3f0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c3f0
+i32 Unk_0079c3f0_s::Get() { return value; }
+
+struct Unk_0079c400_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079c400_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c400
+Unk_0079c400_s::Unk_0079c400_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_0079c410_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c410
+i32 Unk_0079c410_s::Get() { return value; }
+
+struct Unk_0079c4f0_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c4f0
+i32 Unk_0079c4f0_s::Get() { return value; }
+
+struct Unk_0079c520_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c520
+i32 Unk_0079c520_s::Get() { return value; }
+
 // SYNTHETIC: LEGOBATMAN 0x0079c630 Unk0079c630Obj::`scalar deleting destructor'
 
 // SYNTHETIC: LEGOBATMAN 0x0079c680 Unk0079c680Obj::`scalar deleting destructor'
@@ -1286,6 +1640,20 @@ void EdIdentityCopy::CopyIdentityB(f32 *dst) {
 
 // SYNTHETIC: LEGOBATMAN 0x0079c9b0 Unk0079c9b0Obj::`scalar deleting destructor'
 
+struct Unk_0079c9d0_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079c9d0_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079c9d0
+Unk_0079c9d0_s::Unk_0079c9d0_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0079c9e0
 SplinePointList::~SplinePointList() {
   SplinePointBlock *block;
@@ -1357,6 +1725,20 @@ struct SplineKnotList {
   }
   ~SplineKnotList();
 };
+
+struct Unk_0079ca60_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079ca60_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079ca60
+Unk_0079ca60_s::Unk_0079ca60_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
 
 // saga: SplineKnotList::~SplineKnotList
 // FUNCTION: LEGOBATMAN 0x0079ca70
@@ -1530,11 +1912,39 @@ SplineObject::~SplineObject() {}
 
 // SYNTHETIC: LEGOBATMAN 0x0079cd90 SplineObject::`scalar deleting destructor'
 
+struct Unk_0079cdd0_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079cdd0_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079cdd0
+Unk_0079cdd0_s::Unk_0079cdd0_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
 // SYNTHETIC: LEGOBATMAN 0x0079cde0 Unk0079cde0Obj::`scalar deleting destructor'
 
 struct Unk0079ce50Obj {
   const char *Unk_0079ce50();
 };
+
+struct Unk_0079ce20_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079ce20_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079ce20
+Unk_0079ce20_s::Unk_0079ce20_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0079ce50
 const char *Unk0079ce50Obj::Unk_0079ce50() { return "Class Editor"; }
@@ -1626,6 +2036,20 @@ struct LevelEditor {
   void Flush();
   i32 AddScene(char *name, u32 value, u32 flag, u32 extra);
 };
+
+struct Unk_0079d060_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079d060_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079d060
+Unk_0079d060_s::Unk_0079d060_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0079d0b0
 i32 LevelEditor::AddScene(char *name, u32 value, u32 flag, u32 extra) {

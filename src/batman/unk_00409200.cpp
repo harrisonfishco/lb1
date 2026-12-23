@@ -670,3 +670,6 @@ void *FUN_0040a820(void *a, void *b) {
   FUN_004016d1(p);
   return p;
 }
+
+// FUNCTION: LEGOBATMAN 0x0040a850
+void Unk_0040a850(void) {}

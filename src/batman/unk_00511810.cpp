@@ -6,6 +6,10 @@
 
 // FUNCTION: LEGOBATMAN 0x00511810
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// FUNCTION: LEGOBATMAN 0x00511a10
+void Unk_00511a10(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00511a20
 static f32 NuFabs(f32 f);
 

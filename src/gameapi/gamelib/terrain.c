@@ -7451,6 +7451,9 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement,
   return ((i16 *)(result));
 }
 
+// FUNCTION: LEGOBATMAN 0x005762c0
+void Unk_005762c0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x005762d0
 i16 *NewScanHandel(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_type,
                    i16 *subset) {

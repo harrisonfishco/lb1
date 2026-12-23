@@ -23,6 +23,9 @@ struct nushaderobjectbase_s {
 };
 typedef struct nushaderobjectbase_s NUSHADEROBJECTBASE;
 
+// FUNCTION: LEGOBATMAN 0x0069c980
+void Unk_0069c980(void) {}
+
 // from saga nu2api/nu3d/nushaderobjectbase.cpp
 // FUNCTION: LEGOBATMAN 0x0069c9a0
 void NuShaderObjectBaseCreate(NUSHADEROBJECTBASE *shader) {

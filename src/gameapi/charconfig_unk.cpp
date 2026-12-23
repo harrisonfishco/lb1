@@ -3467,3 +3467,6 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
     Unk_00620780();
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00629740
+void Unk_00629740(void) {}

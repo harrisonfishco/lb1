@@ -341,8 +341,61 @@ void FUN_00694740(ShaderParamTableView *t, i32 index, i32 first_element,
   }
 }
 
+struct Unk_00694840_s {
+  u8 unk_00[0x4];
+  i32 value; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00694840
+i32 Unk_00694840_s::Get() { return value; }
+
+struct Unk_00694850_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00694850
+i32 Unk_00694850_s::Get() { return value; }
+
+struct Unk_00694860_s {
+  u8 unk_00[0x4];
+  i32 value; // 0x4
+  void Set();
+};
+
+// FUNCTION: LEGOBATMAN 0x00694860
+void Unk_00694860_s::Set() { value = 0; }
+
+struct Unk_00694870_s {
+  u8 unk_00[0xa60];
+  u8 value; // 0xa60
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00694870
+u8 Unk_00694870_s::Get() { return value; }
+
+struct Unk_00694880_s {
+  u8 unk_00[0xa64];
+  i32 value; // 0xa64
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00694880
+i32 Unk_00694880_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x00694890
 ShaderBuilderGen::~ShaderBuilderGen() { f208 = 0; }
+
+struct Unk_00694940_s {
+  u8 unk_00[0xa60];
+  u8 value; // 0xa60
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00694940
+void Unk_00694940_s::Set(u8 v) { value = v; }
 
 // SYNTHETIC: LEGOBATMAN 0x00694950 ShaderBuilderGen::`scalar deleting destructor'
 
@@ -378,6 +431,24 @@ void ShaderBuilderFwdView::FUN_006949b0() { sub.FUN_00697eb0(); }
 // FUNCTION: LEGOBATMAN 0x006949d0
 void ShaderBuilderFlagView::SetFlag(char v) { flag = v; }
 
+struct Unk_006949e0_s {
+  u8 unk_00[0xc6c];
+  u8 value; // 0xc6c
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006949e0
+u8 Unk_006949e0_s::Get() { return value; }
+
+struct Unk_006949f0_s {
+  u8 unk_00[0xc70];
+  i32 value; // 0xc70
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006949f0
+i32 Unk_006949f0_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x00694a00
 void ShaderBuilderGen::buildHeader(nushadermtldesc_s const *desc,
                                    PreInterpretor &interp) {
@@ -408,6 +479,30 @@ void NuShaderObjectInit(char *shader);
 struct NuShaderObject {
   NuShaderObject();
 };
+
+struct Unk_00694a70_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00694a70
+i32 Unk_00694a70_s::Get() { return value >= 0; }
+
+struct Unk_00694ac0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00694ac0
+i32 Unk_00694ac0_s::Get() { return value >= 0; }
+
+struct Unk_00694b10_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00694b10
+i32 Unk_00694b10_s::Get() { return value >= 0; }
 
 // FUNCTION: LEGOBATMAN 0x00694b70
 NuShaderObject::NuShaderObject() { NuShaderObjectInit((char *)this); }
@@ -458,6 +553,20 @@ struct AdaptMaterial {
   char pad0[0x40];
   u32 attribs; // 0x40
 };
+
+struct Unk_00694bc0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00694bc0
+i32 Unk_00694bc0_s::Get() { return value; }
+
+// GLOBAL: LEGOBATMAN 0x009d10c4
+extern i32 g_unk009d10c4;
+
+// FUNCTION: LEGOBATMAN 0x00694bd0
+i32 Unk_00694bd0(void) { return g_unk009d10c4; }
 
 // after saga-pc nu2api/ShaderObjectKey_pc.cpp
 // FUNCTION: LEGOBATMAN 0x00694be0
@@ -648,3 +757,6 @@ Unk00695120Table *Unk00695120Table::Destroy(u32 flags) {
   }
   return this;
 }
+
+// FUNCTION: LEGOBATMAN 0x006951a0
+void Unk_006951a0(void) {}

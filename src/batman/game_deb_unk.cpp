@@ -456,6 +456,9 @@ void DebrisGlassInit(void) {
 // FUNCTION: LEGOBATMAN 0x00560b00
 void Unk_SetGlobal_00560b00(i32 v) { g_unk_0095dedc = v; }
 
+// FUNCTION: LEGOBATMAN 0x00560b10
+i32 Unk_00560b10(void) { return g_unk_0095dedc; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560b20
@@ -481,6 +484,13 @@ void DebrisSetThinningLevel(f32 level) {
 
 // GLOBAL: LEGOBATMAN 0x00a28cd4
 extern i32 g_unk_00a28cd4;
+
+// GLOBAL: LEGOBATMAN 0x0095dee8
+extern i32 g_unk0095dee8;
+
+// FUNCTION: LEGOBATMAN 0x00560b90
+void Unk_00560b90(i32 value) { g_unk0095dee8 = value; }
+
 // FUNCTION: LEGOBATMAN 0x00560ba0
 void Unk_SetGlobal_00560ba0(i32 v) { g_unk_00a28cd4 = v; }
 

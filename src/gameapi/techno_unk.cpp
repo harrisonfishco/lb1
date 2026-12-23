@@ -2219,3 +2219,6 @@ void FUN_005adf10(char *obj, f32 *out) {
     *(nuvec_s *)out = *(nuvec_s *)(t + 0x30);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005adf90
+void Unk_005adf90(void) {}

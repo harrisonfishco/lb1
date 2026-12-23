@@ -1223,6 +1223,9 @@ char *FUN_004e8a50(i32 n) {
   return TTab[g_unk009cd6c8];
 }
 
+// FUNCTION: LEGOBATMAN 0x004e8b10
+void Unk_004e8b10(void) {}
+
 // FUNCTION: LEGOBATMAN 0x004e8b20
 extern i32 g_unk009ccca8;
 i32 *GetUnk009ccca8Ptr() { return &g_unk009ccca8; }
@@ -2337,6 +2340,18 @@ struct ShopRepeatDelay {
   ShopRepeatDelay() : time(0.0f) {}
 };
 
+// GLOBAL: LEGOBATMAN 0x00aca684
+extern f32 g_unk00aca684;
+
+// FUNCTION: LEGOBATMAN 0x004ecff0
+f32 Unk_004ecff0(void) { return g_unk00aca684; }
+
+// GLOBAL: LEGOBATMAN 0x00aca688
+extern f32 g_unk00aca688;
+
+// FUNCTION: LEGOBATMAN 0x004ed000
+f32 Unk_004ed000(void) { return g_unk00aca688; }
+
 // FUNCTION: LEGOBATMAN 0x004ed010
 static void ShopStickEdges_Get(ShopStickEdges *out) {
   memset(out, 0, 10);
@@ -3324,3 +3339,6 @@ void FUN_004efba0(char *w) {
   }
   SetLevelLights(*(void **)(w + 0x2af4), 1.0f);
 }
+
+// FUNCTION: LEGOBATMAN 0x004efee0
+void Unk_004efee0(void) {}

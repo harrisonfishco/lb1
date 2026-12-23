@@ -293,6 +293,13 @@ void NUVEC4::SetXYZW(f32 nx, f32 ny, f32 nz, f32 nw) {
   w = nw;
 }
 
+struct Unk_00529f90_s {
+  Unk_00529f90_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00529f90
+Unk_00529f90_s *Unk_00529f90_s::Get() { return this; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/hardware_dispatch.cpp
 // FUNCTION: LEGOBATMAN 0x00529fd0
@@ -303,6 +310,42 @@ i32 PC_WINDOW_OPTIONS::GetClientWidth() { return client_width; }
 // FUNCTION: LEGOBATMAN 0x00529fe0
 i32 PC_WINDOW_OPTIONS::GetClientHeight() { return client_height; }
 
+struct Unk_00529ff0_s {
+  u8 unk_00[0x424];
+  i32 value; // 0x424
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00529ff0
+i32 Unk_00529ff0_s::Get() { return value; }
+
+struct Unk_0052a000_s {
+  u8 unk_00[0x428];
+  u8 value; // 0x428
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a000
+u8 Unk_0052a000_s::Get() { return value; }
+
+struct Unk_0052a010_s {
+  u8 unk_00[0x42c];
+  i32 value; // 0x42c
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a010
+i32 Unk_0052a010_s::Get() { return value; }
+
+struct Unk_0052a020_s {
+  u8 unk_00[0x43c];
+  i32 value; // 0x43c
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a020
+i32 Unk_0052a020_s::Get() { return value; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x0052a030
@@ -312,6 +355,114 @@ u8 PC_WINDOW_OPTIONS::IsSpeedBlurEnabled() { return speedblurenabled; }
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x0052a040
 u8 PC_WINDOW_OPTIONS::fun_00509080() { return option459; }
+
+struct Unk_0052a070_s {
+  u8 unk_00[0x45c];
+  i32 value; // 0x45c
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a070
+i32 Unk_0052a070_s::Get() { return value; }
+
+struct Unk_0052a080_s {
+  u8 unk_00[0x460];
+  i32 value; // 0x460
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a080
+i32 Unk_0052a080_s::Get() { return value; }
+
+struct Unk_0052a090_s {
+  u8 unk_00[0x468];
+  i32 value; // 0x468
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a090
+i32 Unk_0052a090_s::Get() { return value; }
+
+struct Unk_0052a0a0_s {
+  u8 unk_00[0x46c];
+  i32 value; // 0x46c
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a0a0
+i32 Unk_0052a0a0_s::Get() { return value; }
+
+struct Unk_0052a0b0_s {
+  u8 unk_00[0x471];
+  u8 value; // 0x471
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a0b0
+u8 Unk_0052a0b0_s::Get() { return value; }
+
+struct Unk_0052a0c0_s {
+  u8 unk_00[0x473];
+  u8 value; // 0x473
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a0c0
+u8 Unk_0052a0c0_s::Get() { return value; }
+
+struct Unk_0052a0d0_s {
+  u8 unk_00[0x475];
+  u8 value; // 0x475
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a0d0
+u8 Unk_0052a0d0_s::Get() { return value; }
+
+struct Unk_0052a0e0_s {
+  u8 unk_00[0x477];
+  u8 value; // 0x477
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a0e0
+u8 Unk_0052a0e0_s::Get() { return value; }
+
+struct Unk_0052a0f0_s {
+  u8 unk_00[0x479];
+  u8 value; // 0x479
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a0f0
+u8 Unk_0052a0f0_s::Get() { return value; }
+
+struct Unk_0052a100_s {
+  u8 unk_00[0x47a];
+  u8 value; // 0x47a
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a100
+u8 Unk_0052a100_s::Get() { return value; }
+
+struct Unk_0052a110_s {
+  u8 unk_00[0x488];
+  u8 value; // 0x488
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a110
+u8 Unk_0052a110_s::Get() { return value; }
+
+struct Unk_0052a120_s {
+  u8 unk_00[0x48c];
+  i32 value; // 0x48c
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a120
+i32 Unk_0052a120_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
@@ -328,10 +479,28 @@ void PC_WINDOW_OPTIONS::SetHeight(i32 value) { client_height = value; }
 // FUNCTION: LEGOBATMAN 0x0052a150
 void PC_WINDOW_OPTIONS::SetAspectMode(i32 value) { aspect_mode = value; }
 
+struct Unk_0052a160_s {
+  u8 unk_00[0x428];
+  u8 value; // 0x428
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a160
+void Unk_0052a160_s::Set(u8 v) { value = v; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
 // FUNCTION: LEGOBATMAN 0x0052a170
 void PC_WINDOW_OPTIONS::SetMusicVolume(i32 value) { musicvolume = value; }
+
+struct Unk_0052a180_s {
+  u8 unk_00[0x43c];
+  i32 value; // 0x43c
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a180
+void Unk_0052a180_s::Set(i32 v) { value = v; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
@@ -378,6 +547,113 @@ struct PC_EFFECT_SURFACE {                 // size 0x1c
   void CopyFrom(PC_EFFECT_SURFACE *source);
 #endif
 };
+
+struct Unk_0052a1c0_s {
+  u8 unk_00[0x468];
+  i32 value; // 0x468
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a1c0
+void Unk_0052a1c0_s::Set(i32 v) { value = v; }
+
+struct Unk_0052a1d0_s {
+  u8 unk_00[0x470];
+  u8 value; // 0x470
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a1d0
+void Unk_0052a1d0_s::Set(u8 v) { value = v; }
+
+struct Unk_0052a1e0_s {
+  u8 unk_00[0x471];
+  u8 value; // 0x471
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a1e0
+void Unk_0052a1e0_s::Set(u8 v) { value = v; }
+
+struct Unk_0052a1f0_s {
+  u8 unk_00[0x473];
+  u8 value; // 0x473
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a1f0
+void Unk_0052a1f0_s::Set(u8 v) { value = v; }
+
+struct Unk_0052a200_s {
+  u8 unk_00[0x475];
+  u8 value; // 0x475
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a200
+void Unk_0052a200_s::Set(u8 v) { value = v; }
+
+struct Unk_0052a210_s {
+  u8 unk_00[0x477];
+  u8 value; // 0x477
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a210
+void Unk_0052a210_s::Set(u8 v) { value = v; }
+
+struct Unk_0052a220_s {
+  u8 unk_00[0x479];
+  u8 value; // 0x479
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a220
+void Unk_0052a220_s::Set(u8 v) { value = v; }
+
+struct Unk_0052a230_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a230
+i32 Unk_0052a230_s::Get() { return value == 0; }
+
+struct Unk_0052a270_s {
+  u8 unk_00[0x66c];
+  u8 value; // 0x66c
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a270
+void Unk_0052a270_s::Set(u8 v) { value = v; }
+
+struct Unk_0052a2d0_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a2d0
+i32 Unk_0052a2d0_s::Get() { return value; }
+
+struct Unk_0052a2e0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a2e0
+i32 Unk_0052a2e0_s::Get() { return value; }
+
+struct Unk_0052a2f0_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a2f0
+i32 Unk_0052a2f0_s::Get() { return value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -1419,6 +1695,9 @@ struct Unk52bec0Info {
   char szBuildBranchString[64];
   char szAdapterString[64];
 };
+
+// FUNCTION: LEGOBATMAN 0x0052beb0
+u8 Unk_0052beb0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x0052bec0
 u32 CD3DCore::FUN_0052bec0() {
@@ -2740,6 +3019,16 @@ void CD3DCoreStretch::FUN_0052d320(struct GRAPHICS_RENDER_TEXTURE *texture) {
   dev->StretchRect(src, NULL, (IDirect3DSurface9 *)surf.surface, NULL,
                    (D3DTEXTUREFILTERTYPE)((diff != 0) + 1));
 }
+
+struct Unk_0052e4c0_s {
+  Unk_0052e4c0_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052e4c0
+Unk_0052e4c0_s *Unk_0052e4c0_s::Get() { return this; }
+
+// FUNCTION: LEGOBATMAN 0x0052e4f0
+void Unk_0052e4f0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0052e500
 void Unk_0052e500(void) {}

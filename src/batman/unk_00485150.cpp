@@ -560,3 +560,6 @@ ADDGIZMOTYPE *GizBombGen_RegisterGizmo(i32 type_id) {
   bombgen_gizmotype_id = type_id;
   return &addtype;
 }
+
+// FUNCTION: LEGOBATMAN 0x00486000
+void Unk_00486000(void) {}

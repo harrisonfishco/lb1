@@ -69,3 +69,9 @@ void PCInitStrings(void) {
   }
   g_pcStringsInit = 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x00528df0
+void Unk_00528df0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00528e00
+void Unk_00528e00(void) {}

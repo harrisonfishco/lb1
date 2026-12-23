@@ -586,3 +586,6 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, f32 *outPt, i32 mode,
   }
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x0065f9c0
+void Unk_0065f9c0(void) {}

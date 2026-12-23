@@ -99,6 +99,53 @@ struct Zero5_00704280 {
   Zero5_00704280();
 };
 
+struct Unk_007041d0_s {
+  u8 unk_00[0xc];
+  i32 value; // 0xc
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x007041d0
+i32 Unk_007041d0_s::Get() { return value; }
+
+struct Unk_007041e0_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x007041e0
+i32 Unk_007041e0_s::Get() { return value; }
+
+struct Unk_007041f0_s {
+  u8 unk_00[0x14];
+  u8 value; // 0x14
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x007041f0
+u8 Unk_007041f0_s::Get() { return value; }
+
+struct Unk_00704200_s {
+  u8 value; // 0x0
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00704200
+u8 Unk_00704200_s::Get() { return value; }
+
+struct Unk_00704260_s {
+  u8 unk_00[0x1];
+  u8 value; // 0x1
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00704260
+void Unk_00704260_s::Set(u8 v) { value = v; }
+
+// FUNCTION: LEGOBATMAN 0x00704270
+void Unk_00704270(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00704280
 Zero5_00704280::Zero5_00704280() : a(0), b(0), c(0), d(0), e(0) {}
 
@@ -168,6 +215,18 @@ void OccluderSet::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c,
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x009a7488
+extern f32 g_unk009a7488;
+
+// FUNCTION: LEGOBATMAN 0x00704ff0
+void Unk_00704ff0(f32 value) { g_unk009a7488 = value; }
+
+// GLOBAL: LEGOBATMAN 0x009a748c
+extern f32 g_unk009a748c;
+
+// FUNCTION: LEGOBATMAN 0x00705000
+void Unk_00705000(f32 value) { g_unk009a748c = value; }
+
 // FUNCTION: LEGOBATMAN 0x00705010
 extern "C" void NuOcclusionManagerEndFrame() {}
 
@@ -191,11 +250,58 @@ struct PcShadowLight00705430 {
   void SetParameterf(i32 parameter, f32 value);
 };
 
+// GLOBAL: LEGOBATMAN 0x029f44d0
+extern u8 g_unk029f44d0[];
+
+// FUNCTION: LEGOBATMAN 0x00705020
+u8 *Unk_00705020(void) { return g_unk029f44d0; }
+
+// GLOBAL: LEGOBATMAN 0x029ee87c
+extern i32 g_unk029ee87c;
+
+// FUNCTION: LEGOBATMAN 0x00705050
+i32 Unk_00705050(void) { return g_unk029ee87c; }
+
+// FUNCTION: LEGOBATMAN 0x007051d0
+void Unk_007051d0(void) {}
+
+typedef struct Unk_007053a0_s {
+  u8 unk_00[0x1260];
+  i32 value; // 0x1260
+} Unk_007053a0_t;
+
+// FUNCTION: LEGOBATMAN 0x007053a0
+i32 Unk_007053a0(Unk_007053a0_t *p) { return p->value; }
+
+// FUNCTION: LEGOBATMAN 0x007053b0
+void Unk_007053b0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00705420
+u8 *Unk_00705420(u8 *p) { return p + 0xe0; }
+
 // FUNCTION: LEGOBATMAN 0x00705430
 extern "C" void NuDynamicLightSetParameterf(PcShadowLight00705430 *light,
                                             i32 parameter, f32 value) {
   light->SetParameterf(parameter, value);
 }
+
+// FUNCTION: LEGOBATMAN 0x007054a0
+void Unk_007054a0(void) {}
+
+typedef struct Unk_007054b0_s {
+  u8 unk_00[0x12e0];
+  i32 value; // 0x12e0
+} Unk_007054b0_t;
+
+// FUNCTION: LEGOBATMAN 0x007054b0
+i32 Unk_007054b0(Unk_007054b0_t *p) { return p->value; }
+
+struct Unk_007054f0_s {
+  Unk_007054f0_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x007054f0
+Unk_007054f0_s *Unk_007054f0_s::Get() { return this; }
 
 // FUNCTION: LEGOBATMAN 0x00705500
 void Cam00705500::Init() {
@@ -248,6 +354,9 @@ static inline f32 PlaneDot(const NUPLANE *plane, PlaneDotPoint p) {
   f32 y = p.y;
   return plane->a * p.x + plane->b * y + plane->c * p.z;
 }
+
+// FUNCTION: LEGOBATMAN 0x007055b0
+i32 Unk_007055b0(void) { return 20; }
 
 // FUNCTION: LEGOBATMAN 0x007055c0
 bool PCFrustumClipSet::TestBox(const NUVEC *minimum, const NUVEC *maximum,
@@ -700,6 +809,10 @@ struct Unk706c90 {
   char pad0[0x15c];
   Unk706c90Light lights[8];
 };
+
+// FUNCTION: LEGOBATMAN 0x00706c00
+i32 Unk_00706c00(i32 a) { return a; }
+
 // FUNCTION: LEGOBATMAN 0x00706c90
 void FUN_00706c90(char *p) {
   PCDeviceSetPixelShaderConstantsF(0x85, (f32 *)(p + 0x12c), 1);
@@ -1287,6 +1400,9 @@ struct VuVec00707bc0 {
   }
 };
 
+// FUNCTION: LEGOBATMAN 0x00707b60
+void Unk_00707b60(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00707bc0
 static VuVec00707bc0 FUN_00707bc0(const VuVec00707bc0 &a,
                                   const VuVec00707bc0 &b) {
@@ -1310,6 +1426,9 @@ void Unk_InlineUser_00707bc0(VuVec00707bc0 *out, const VuVec00707bc0 *a,
   out[2] = FUN_00707bc0(a[1], b[1]);
   out[3] = FUN_00707c30(a[1], b[1]);
 }
+
+// FUNCTION: LEGOBATMAN 0x00707ca0
+void Unk_00707ca0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00707cb0
 static void BuildLookMtx_00707cb0(Unk707da0Mtx *m, NUVEC *a, NUVEC *b,

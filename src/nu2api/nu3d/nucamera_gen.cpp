@@ -390,6 +390,12 @@ i32 FUN_00715be0(NUVEC *min, NUVEC *max, NUMTX *world_mtx, f32 far_clip,
   return 2;
 }
 
+// GLOBAL: LEGOBATMAN 0x029f3fc4
+extern i32 g_unk029f3fc4;
+
+// FUNCTION: LEGOBATMAN 0x007162e0
+void Unk_007162e0(i32 value) { g_unk029f3fc4 = value; }
+
 // FUNCTION: LEGOBATMAN 0x007162f0
 void GetUnk7162f0(Unk7162f0Block *out) { *out = g_unk029f3d20; }
 
@@ -421,6 +427,36 @@ NUMTX *NuCameraGetViewportMtx(void) { return &vpc_vport_mtx; }
 // FUNCTION: LEGOBATMAN 0x007163c0
 NUMTX *NuCameraGetScissorMtx(void) { return &vpc_sci_mtx; }
 
+// GLOBAL: LEGOBATMAN 0x009a6f50
+extern u8 g_unk009a6f50[];
+
+// FUNCTION: LEGOBATMAN 0x007163d0
+u8 *Unk_007163d0(void) { return g_unk009a6f50; }
+
+// GLOBAL: LEGOBATMAN 0x009a6f90
+extern u8 g_unk009a6f90[];
+
+// FUNCTION: LEGOBATMAN 0x007163e0
+u8 *Unk_007163e0(void) { return g_unk009a6f90; }
+
+// GLOBAL: LEGOBATMAN 0x009a70d0
+extern u8 g_unk009a70d0[];
+
+// FUNCTION: LEGOBATMAN 0x007163f0
+u8 *Unk_007163f0(void) { return g_unk009a70d0; }
+
+// GLOBAL: LEGOBATMAN 0x009a7050
+extern u8 g_unk009a7050[];
+
+// FUNCTION: LEGOBATMAN 0x00716400
+u8 *Unk_00716400(void) { return g_unk009a7050; }
+
+// GLOBAL: LEGOBATMAN 0x009a7090
+extern u8 g_unk009a7090[];
+
+// FUNCTION: LEGOBATMAN 0x00716420
+u8 *Unk_00716420(void) { return g_unk009a7090; }
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716430
 void NuCameraGetClipMtx(NUMTX *viewport, NUMTX *scissor) {
@@ -448,6 +484,12 @@ extern "C" void NuCameraRayCast(NUVEC *point, f32 x, f32 y) {
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
+
+// GLOBAL: LEGOBATMAN 0x029f3fb4
+extern i32 g_unk029f3fb4;
+
+// FUNCTION: LEGOBATMAN 0x007164b0
+void Unk_007164b0(void) { g_unk029f3fb4 = 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

@@ -349,6 +349,9 @@ void NuFadeObjUpdateOne(FadePos *pos) {
   NuFadeObjUpdateArray(positions);
 }
 
+// FUNCTION: LEGOBATMAN 0x0067bed0
+void Unk_0067bed0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x0067bee0
 void NuFadeObjDraw(void) {
   i32 i;
@@ -409,3 +412,6 @@ void NuFadeObjSetup(variptr_u *buffer, variptr_u *buffer_end, i32 max_data,
   NuFadeData = (i16 *)buffer->void_ptr;
   buffer->addr += max_data * sizeof(i16);
 }
+
+// FUNCTION: LEGOBATMAN 0x0067c060
+void Unk_0067c060(void) {}

@@ -28,3 +28,6 @@ GameObject_s *PlayerIdToGameObj(i32 id) {
   }
   return NULL;
 }
+
+// FUNCTION: LEGOBATMAN 0x006762f0
+void Unk_006762f0(void) {}

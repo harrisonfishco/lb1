@@ -350,5 +350,8 @@ extern "C" oaBool oaInit(const oaChar *init_str, oaVersion *version) {
 // FUNCTION: LEGOBATMAN 0x00533c40
 void Unk_00533c40(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00533c50
+void Unk_00533c50(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00533c60
 void Unk_00533c60(void) {}

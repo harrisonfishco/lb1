@@ -174,6 +174,22 @@ extern nuhspecial_s FadeLoop_ObjHSpecial;
 // GLOBAL: LEGOBATMAN 0x00a97cf4
 extern struct NUGSCN_s *FadeLoop_ObjScene;
 
+struct Unk_005a3e80_s {
+  Unk_005a3e80_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x005a3e80
+Unk_005a3e80_s *Unk_005a3e80_s::Get() { return this; }
+
+// FUNCTION: LEGOBATMAN 0x005a3e90
+void Unk_005a3e90(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005a3ea0
+void Unk_005a3ea0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005a3ee0
+i32 Unk_005a3ee0(void) { return FadeLoop_ObjScene != 0; }
+
 // from saga-pc legoapi/screen.cpp
 // FUNCTION: LEGOBATMAN 0x005a3ef0
 void FadeLoop_DrawObj(float alpha) {
@@ -1216,6 +1232,9 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void FUN_00714e70(i32 v);
 
+// FUNCTION: LEGOBATMAN 0x005a57c0
+void Unk_005a57c0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x005a57d0
 void FUN_005a57d0(void) {
   if (g_unk00a97d64 != 0) {
@@ -1386,6 +1405,12 @@ extern i32 g_unk00acb7a4;
 extern LEVELDATA_s *g_unk00aca89c; // NewLData
 // GLOBAL: LEGOBATMAN 0x00aca898
 extern LEVELDATA_s *g_unk00aca898; // LastLData
+
+// FUNCTION: LEGOBATMAN 0x005a5b40
+void Unk_005a5b40(void) {
+  g_unk00ab093c = 0;
+  g_unk00a97d54 = 0;
+}
 
 // from saga-pc legoapi/screen.cpp
 // STUB: LEGOBATMAN 0x005a5b50
@@ -1676,6 +1701,9 @@ void FadeLoop(char *text, i32 direction, f32 duration, void (*draw)(f32)) {
     FUN_005a6050(2);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005a63a0
+void Unk_005a63a0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005a63b0
 void Unk_005a63b0(void) {}

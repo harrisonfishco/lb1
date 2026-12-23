@@ -808,3 +808,18 @@ extern "C" i32 NuMovieGrabFrame(void) {
     NuMovieGrabBegin();
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x00709d30
+void Unk_00709d30(i32 value) { g_unk029f3eb4 = value; }
+
+// GLOBAL: LEGOBATMAN 0x009a2464
+extern i32 g_unk009a2464;
+
+// FUNCTION: LEGOBATMAN 0x00709da0
+void Unk_00709da0(i32 value) { g_unk009a2464 = value; }
+
+// GLOBAL: LEGOBATMAN 0x009a2460
+extern i32 g_unk009a2460;
+
+// FUNCTION: LEGOBATMAN 0x00709db0
+i32 Unk_00709db0(void) { return g_unk009a2460; }

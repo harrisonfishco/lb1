@@ -24,6 +24,9 @@ void Status_LoadVec(void) {
   dat_00ad1fd0[1] = dat_009c61d8[3];
 }
 
+// FUNCTION: LEGOBATMAN 0x00478190
+void Unk_00478190(void) {}
+
 // FUNCTION: LEGOBATMAN 0x004781a0
 static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x004781c0
@@ -440,6 +443,9 @@ void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00481060
+void Unk_00481060(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00481070
 void BonusTime_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
   f32 prev;
@@ -511,6 +517,9 @@ i32 MenuAutosaveBusyCheck(void);
 i32 TriggerAutoSave(void);
 void FUN_004f9aa0(void);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
+
+// FUNCTION: LEGOBATMAN 0x004812f0
+void Unk_004812f0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x004818e0
 void FUN_004818e0(Unk4818e0State *s, Unk4818e0Player *p, f32 dt) {

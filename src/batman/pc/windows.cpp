@@ -453,3 +453,12 @@ i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource) {
   SendMessageA(window, 0x80, 0, icon);
   return result;
 }
+
+// FUNCTION: LEGOBATMAN 0x00528660
+void Unk_00528660(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00528670
+void Unk_00528670(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00528680
+void Unk_00528680(void) {}

@@ -51,12 +51,32 @@ struct ClearView2 {
   void Clear();
 };
 
+// FUNCTION: LEGOBATMAN 0x004f4450
+i32 Unk_004f4450(i32 a, i32 b) { return b; }
+
+// FUNCTION: LEGOBATMAN 0x004f4460
+void Unk_004f4460(void) {}
+
 // FUNCTION: LEGOBATMAN 0x004f4470
 void ClearView2::Clear() {
   memset(b, 0, 0x22c);
   i0 = 0;
   i484 = 0;
   memset(a, 0, 0x22c);
+}
+
+struct Unk_004f44e0_s {
+  u8 unk_00[0x4];
+  i32 field_04; // 0x4
+  u8 unk_08[0x1c];
+  i32 field_24; // 0x24
+  Unk_004f44e0_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x004f44e0
+Unk_004f44e0_s::Unk_004f44e0_s() {
+  field_04 = 0;
+  field_24 = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x004f4540
@@ -969,6 +989,9 @@ extern i32 g_unk009622f8;
 extern nugscn_s *things_scene;
 // GLOBAL: LEGOBATMAN 0x00935c04
 extern char g_unk00935c04[];
+
+// FUNCTION: LEGOBATMAN 0x004f6220
+void Unk_004f6220(void) {}
 
 // FUNCTION: LEGOBATMAN 0x004f6230
 void LoadPerm1(void) {
@@ -2208,3 +2231,6 @@ void Unk_004f7d80(i32 show_legal) {
   things_buffer.void_ptr = (void *)((things_buffer.addr + 0xf) & ~0xf);
   g_unk00944098 = 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x004f9840
+void Unk_004f9840(void) {}

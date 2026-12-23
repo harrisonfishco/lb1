@@ -684,6 +684,21 @@ void fun_00601630(MtlView *material, MtlView *source) {
   material->display_list = display_list;
 }
 
+// FUNCTION: LEGOBATMAN 0x006f0190
+void Unk_006f0190(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006f01a0
+void Unk_006f01a0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006f01b0
+void Unk_006f01b0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006f01c0
+void Unk_006f01c0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006f01d0
+void Unk_006f01d0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006f01e0
 void Unk_006f01e0(void) {}
 
@@ -727,6 +742,15 @@ static inline void NuRndrStateSetFogState(f32 near_distance, f32 far_distance,
   ++g_rndr_fog_state.fog_id;
 }
 
+// FUNCTION: LEGOBATMAN 0x006f01f0
+void Unk_006f01f0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006f0200
+void Unk_006f0200(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006f0210
+void Unk_006f0210(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006f0220
 void FUN_006f0220(f32 a, f32 b, i32 c, i32 d, i32 e, i32 f, f32 g, f32 h,
                   f32 i) {
@@ -749,6 +773,27 @@ __declspec(noinline) NUMTL *NuMtlCreate(i32 count);
 __declspec(noinline) void NuMtlUpdate(NUMTL *mtl);
 extern StartupMtl *PCStartupMaterial1;
 extern StartupMtl *PCStartupMaterial2;
+
+// FUNCTION: LEGOBATMAN 0x006f02a0
+void Unk_006f02a0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006f02b0
+void Unk_006f02b0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006f02c0
+void Unk_006f02c0(void) {}
+
+// GLOBAL: LEGOBATMAN 0x029dcdbc
+extern i32 g_unk029dcdbc;
+// GLOBAL: LEGOBATMAN 0x029dcdb8
+extern i32 g_unk029dcdb8;
+
+// FUNCTION: LEGOBATMAN 0x006f02f0
+void Unk_006f02f0(void) {
+  g_unk029dcdbc = 0;
+  g_unk029dcdb8 = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006f0300
 void NuRndrInitStartupMaterials(void) {
   PCStartupMaterial1 = (StartupMtl *)(StartupMtl *)NuMtlCreate(1);
@@ -855,6 +900,12 @@ extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
                                           i32 pool, void **resource,
                                           struct HANDLE *shared_handle);
 extern void FUN_006e6920(Unk6f0520Entry *info, void *tex, u32 size, void **out);
+
+// FUNCTION: LEGOBATMAN 0x006f0500
+void Unk_006f0500(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006f0510
+void Unk_006f0510(void) {}
 
 // STUB: LEGOBATMAN 0x006f0520
 i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
@@ -1729,6 +1780,22 @@ void FUN_007287d0(Vec4Copy007287d0 *dst, Vec4Copy007287d0 *src, i32 n) {
   }
 }
 
+struct Unk_007288a0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x007288a0
+i32 Unk_007288a0_s::Get() { return value >= 0; }
+
+struct Unk_007288b0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x007288b0
+i32 Unk_007288b0_s::Get() { return value >= 0; }
+
 // FUNCTION: LEGOBATMAN 0x0072b040
 void NuDynamicLight::destroy(NuDynamicLight *light) {
   for (int i = 0; i < 20; i++) {
@@ -1778,6 +1845,9 @@ struct Unk72b080 {
   i32 f2cc;
   void Init(u32 *mem, u32 end);
 };
+
+// FUNCTION: LEGOBATMAN 0x0072b070
+void Unk_0072b070(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0072b080
 void Unk72b080::Init(u32 *mem, u32 end) {

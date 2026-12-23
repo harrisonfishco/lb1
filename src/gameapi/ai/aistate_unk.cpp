@@ -144,6 +144,9 @@ struct ChainOwner {
 struct GMemPool;
 extern GMemPool *g_memPool;
 
+// FUNCTION: LEGOBATMAN 0x006a1710
+void Unk_006a1710(void) {}
+
 // Pool delete of a 0x60-byte block.
 // FUNCTION: LEGOBATMAN 0x006a1740
 void Unk_006a1740(void *p) { ((ChainOwner *)g_memPool)->Free(p, 0x60); }
@@ -265,6 +268,56 @@ AISTATE *AIStateFind(char *name, AISCRIPT *script) {
 
 static void *g_ad68f0;
 
+// GLOBAL: LEGOBATMAN 0x00ad4380
+extern i32 g_unk00ad4380;
+// GLOBAL: LEGOBATMAN 0x00ad4394
+extern i32 g_unk00ad4394;
+// GLOBAL: LEGOBATMAN 0x00ad4398
+extern i32 g_unk00ad4398;
+// GLOBAL: LEGOBATMAN 0x00ad439c
+extern i32 g_unk00ad439c;
+// GLOBAL: LEGOBATMAN 0x00ad43a0
+extern i32 g_unk00ad43a0;
+// GLOBAL: LEGOBATMAN 0x00ad43a4
+extern i32 g_unk00ad43a4;
+// GLOBAL: LEGOBATMAN 0x00ad43a8
+extern i32 g_unk00ad43a8;
+// GLOBAL: LEGOBATMAN 0x00ad43ac
+extern i32 g_unk00ad43ac;
+// GLOBAL: LEGOBATMAN 0x00ad43b0
+extern i32 g_unk00ad43b0;
+
+// FUNCTION: LEGOBATMAN 0x006a60d0
+void Unk_006a60d0(void) {
+  g_unk00ad4380 = 0;
+  g_unk00ad4394 = 0;
+  g_unk00ad4398 = 0;
+  g_unk00ad439c = 0;
+  g_unk00ad43a0 = 0;
+  g_unk00ad43a4 = 0;
+  g_unk00ad43a8 = 0;
+  g_unk00ad43ac = 0;
+  g_unk00ad43b0 = 0;
+}
+
+// GLOBAL: LEGOBATMAN 0x0099e290
+extern i32 g_unk0099e290;
+
+// FUNCTION: LEGOBATMAN 0x006a6100
+void Unk_006a6100(i32 value) { g_unk0099e290 = value; }
+
+// GLOBAL: LEGOBATMAN 0x00ad68dc
+extern i32 g_unk00ad68dc;
+
+// FUNCTION: LEGOBATMAN 0x006a6110
+void Unk_006a6110(i32 value) { g_unk00ad68dc = value; }
+
+// GLOBAL: LEGOBATMAN 0x00ad68e0
+extern i32 g_unk00ad68e0;
+
+// FUNCTION: LEGOBATMAN 0x006a6120
+void Unk_006a6120(i32 value) { g_unk00ad68e0 = value; }
+
 // FUNCTION: LEGOBATMAN 0x006a6130
 void FUN_006a6130(u8 (*v)(char *name)) {
   g_unk00ad68ec = v;
@@ -298,6 +351,12 @@ void FUN_006a6180(void *v) { g_ad6900 = v; }
 static void *g_ad6904;
 void FUN_006a6190(void *v) { g_ad6904 = v; }
 
+// GLOBAL: LEGOBATMAN 0x00ad6908
+extern i32 g_unk00ad6908;
+
+// FUNCTION: LEGOBATMAN 0x006a61a0
+void Unk_006a61a0(i32 value) { g_unk00ad6908 = value; }
+
 // FUNCTION: LEGOBATMAN 0x006a61b0
 static void *g_ad690c;
 void FUN_006a61b0(void *v) { g_ad690c = v; }
@@ -325,6 +384,12 @@ void FUN_006a61f0(void *v) { g_ad6944 = v; }
 // FUNCTION: LEGOBATMAN 0x006a6200
 static void *g_ad6924;
 void FUN_006a6200(void *v) { g_ad6924 = v; }
+
+// GLOBAL: LEGOBATMAN 0x00ad6928
+extern i32 g_unk00ad6928;
+
+// FUNCTION: LEGOBATMAN 0x006a6210
+void Unk_006a6210(i32 value) { g_unk00ad6928 = value; }
 
 // FUNCTION: LEGOBATMAN 0x006a6230
 static void *g_ad6918;
@@ -1196,6 +1261,12 @@ struct AISYSV {
   APIOBJECT *player_2; // 0x169c
 };
 
+// GLOBAL: LEGOBATMAN 0x0099e298
+extern i32 g_unk0099e298;
+
+// FUNCTION: LEGOBATMAN 0x006a7430
+void Unk_006a7430(i32 value) { g_unk0099e298 = value; }
+
 // FUNCTION: LEGOBATMAN 0x006a7440
 void FUN_006a7440(AISYSV *system, APIOBJECT *player_1, APIOBJECT *player_2) {
   AIGROUP *group;
@@ -1633,6 +1704,9 @@ struct UnkPosRot6a8570 {
 };
 void NuMtxSetTranslation(UnkMtx6a8570 *m, UnkPosRot6a8570 *v);
 void NuMtxPreRotateY(UnkMtx6a8570 *m, i32 a);
+
+// FUNCTION: LEGOBATMAN 0x006a8560
+void Unk_006a8560(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006a8570
 void UnkBuildPosRotMtx(UnkPosRot6a8570 *o) {

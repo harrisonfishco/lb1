@@ -216,3 +216,6 @@ void Unk_InlineUser_definedlocators_unk(f32 *v, f32 a, i32 i) {
   v[1] = NuCosApprox(i);
   NuVec4Set(v, a, a, a, a);
 }
+
+// FUNCTION: LEGOBATMAN 0x00620c30
+i32 Unk_00620c30(void) { return 0; }

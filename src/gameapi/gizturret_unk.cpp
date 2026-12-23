@@ -1419,6 +1419,9 @@ i32 TurretSumCounts(TurretOwnerView *owner) {
   return sum;
 }
 
+// FUNCTION: LEGOBATMAN 0x00662a00
+void Unk_00662a00(void) {}
+
 // from saga legoapi/gizmo/base/gizmessage.cpp
 // FUNCTION: LEGOBATMAN 0x006633c0
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,

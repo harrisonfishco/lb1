@@ -2263,3 +2263,6 @@ void FUN_005fcbd0(i32 v) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005fcc30
+void Unk_005fcc30(void) {}

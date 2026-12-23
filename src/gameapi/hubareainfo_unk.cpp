@@ -362,5 +362,8 @@ void Unk_InlineUser_hubareainfo_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
+// FUNCTION: LEGOBATMAN 0x006186f0
+void Unk_006186f0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00618700
 void Unk_00618700(void) {}

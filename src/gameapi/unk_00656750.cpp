@@ -65,6 +65,9 @@ struct MtlPair006567a0 {
   void Destroy();
 };
 
+// FUNCTION: LEGOBATMAN 0x00656790
+void __stdcall Unk_00656790(i32 a) {}
+
 // FUNCTION: LEGOBATMAN 0x006567a0
 void MtlPair006567a0::Destroy() {
   if (b) {

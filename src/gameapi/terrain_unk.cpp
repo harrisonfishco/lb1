@@ -157,6 +157,9 @@ i32 edanimLoadPage(char *path, void *scene, i32 unk);
 // GLOBAL: LEGOBATMAN 0x00ab39e8
 extern WORLDINFO WorldInfo[]; // 0xa790 bytes in all
 
+// FUNCTION: LEGOBATMAN 0x005c8120
+void Unk_005c8120(void) {}
+
 // FUNCTION: LEGOBATMAN 0x005c8130
 void WorldInfo_InitOnce(void) { memset(WorldInfo, 0, 0xa790); }
 
@@ -1062,3 +1065,6 @@ void FUN_005c9920(WorldView005c9920 *w) {
     g_unk00ab39d0.abort = 1;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005c9ab0
+void Unk_005c9ab0(void) {}

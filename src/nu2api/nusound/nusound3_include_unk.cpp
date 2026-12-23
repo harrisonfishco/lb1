@@ -293,6 +293,9 @@ extern MusicLevel005a0af0 *g_unk00aca894;
 i32 Cheat_PowerUpActive(i32 index);
 void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta);
 
+// FUNCTION: LEGOBATMAN 0x005a0ae0
+i32 Unk_005a0ae0(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x005a0af0
 // from saga-pc ProcessMusicChanges (legoapi/audio.cpp)
 void ProcessMusicChanges(Unk5a08a0Obj *level, MusicOptions005a0af0 *options) {
@@ -734,3 +737,9 @@ u16 FUN_005a28f0(Unk5a28f0 *camera) {
   }
   return (u16)(camera->input_yaw + (u16)camera->adjusted_yaw_offset);
 }
+
+// FUNCTION: LEGOBATMAN 0x005a2930
+void Unk_005a2930(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005a2940
+void Unk_005a2940(void) {}

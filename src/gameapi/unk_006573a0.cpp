@@ -442,3 +442,6 @@ void Pulses_AddSfx(LEVEL_SFX_PULSE *system, i32 *ids, i32 *count,
     AddLevelSfxFromId(system->sfx_hit_player, ids, count, capacity);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00657e30
+void Unk_00657e30(void) {}

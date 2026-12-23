@@ -680,6 +680,18 @@ extern i32 SfxFileCount;
 
 extern SFX_FILE_INFO *SfxFileTable;
 
+// FUNCTION: LEGOBATMAN 0x0055a620
+void Unk_0055a620(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00a28b2c
+extern i32 g_unk00a28b2c;
+
+// FUNCTION: LEGOBATMAN 0x0055a630
+i32 Unk_0055a630(void) { return g_unk00a28b2c; }
+
+// FUNCTION: LEGOBATMAN 0x0055a640
+i32 Unk_0055a640(void) { return g_soundNameIndex; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055a650
@@ -743,6 +755,18 @@ static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset,
     Music.transition_frames = 0;
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x0095da7c
+extern f32 g_unk0095da7c;
+
+// FUNCTION: LEGOBATMAN 0x0055a790
+void Unk_0055a790(f32 value) { g_unk0095da7c = value; }
+
+// GLOBAL: LEGOBATMAN 0x0095d90c
+extern f32 g_unk0095d90c;
+
+// FUNCTION: LEGOBATMAN 0x0055a800
+void Unk_0055a800(f32 value) { g_unk0095d90c = value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -1144,6 +1168,9 @@ void SoundUpdate(f32 frame_time) {
     break;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x0055ba20
+i32 Unk_0055ba20(void) { return 0; }
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055ba40

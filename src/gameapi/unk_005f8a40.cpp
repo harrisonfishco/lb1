@@ -874,6 +874,12 @@ void FUN_005f8be0(GameObject_s *game_object, i32 update_fields,
                   f32 floor_height);
 extern f32 g_unk009ca98c;
 
+// GLOBAL: LEGOBATMAN 0x00aca208
+extern i32 g_unk00aca208;
+
+// FUNCTION: LEGOBATMAN 0x005f9f10
+i32 Unk_005f9f10(void) { return g_unk00aca208 != 0; }
+
 // from saga-pc legoapi/surfaces.cpp (InitSurfaceInfo)
 // FUNCTION: LEGOBATMAN 0x005f9f20
 void FUN_005f9f20(GameObject_s *game_object) {
@@ -920,6 +926,9 @@ void FUN_005f9f20(GameObject_s *game_object) {
     g_unk00aca1fc(game_object);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005fa120
+void Unk_005fa120(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005fa130
 void Unk_005fa130(void) {}

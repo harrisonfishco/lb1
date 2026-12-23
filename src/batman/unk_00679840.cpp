@@ -258,6 +258,42 @@ void VecMinView::Max(VecMinView *o) {
   NuVecMax((struct nuvec_s *)this, (struct nuvec_s *)this, (struct nuvec_s *)o);
 }
 
+struct Unk_00678d20_s {
+  u8 unk_00[0x220];
+  f32 value; // 0x220
+  void Set(f32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00678d20
+void Unk_00678d20_s::Set(f32 v) { value = v; }
+
+struct Unk_00678d30_s {
+  u8 unk_00[0x38];
+  i32 value; // 0x38
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00678d30
+i32 Unk_00678d30_s::Get() { return value; }
+
+struct Unk_00678d40_s {
+  u8 unk_00[0x28];
+  i32 value; // 0x28
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00678d40
+i32 *Unk_00678d40_s::Get() { return &value; }
+
+struct Unk_00678df0_s {
+  u8 unk_00[0x884];
+  f32 value; // 0x884
+  f32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00678df0
+f32 Unk_00678df0_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x00678e00
 void WorldMapBase::SetAreaOpenComplete(i32 area_id, i32 open, i32 complete) {
   for (i32 i = 0; i < location_count; i++) {
@@ -884,3 +920,6 @@ void Unk_InlineUser_VecWrap_00678cb0(f32 *v) {
 
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_00678be0(f32 *v, i32 i) { NuVec4ZeroW1Inline(v + 12); }
+
+// FUNCTION: LEGOBATMAN 0x0067a7e0
+void Unk_0067a7e0(void) {}

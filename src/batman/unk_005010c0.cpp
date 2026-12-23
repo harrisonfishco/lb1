@@ -99,6 +99,15 @@ static __forceinline void Vec4SetP_005010c0(Slot005010c0 **o, f32 x, f32 y,
   dst[3] = t[3];
 }
 
+struct Unk_005010f0_s {
+  u8 unk_00[0x6];
+  u8 value; // 0x6
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x005010f0
+void Unk_005010f0_s::Set(u8 v) { value = v; }
+
 // FUNCTION: LEGOBATMAN 0x00501100
 void FUN_00501100(World00501100 *world) {
   memset(&g_unk009ce750, 0, 16);

@@ -241,6 +241,23 @@ struct FmvSlot18 {
 // GLOBAL: LEGOBATMAN 0x00a94670
 extern FmvSlot18 g_unk00a94670[2];
 
+// FUNCTION: LEGOBATMAN 0x005940d0
+void Unk_005940d0(void) {
+  g_nutex_029dcbec = 0;
+  g_nutex_029dcbf0 = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005940e0
+i32 Unk_005940e0(void) { return g_unk009d10c4; }
+
+struct Unk_00594110_s {
+  u8 value; // 0x0
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00594110
+u8 Unk_00594110_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x00594130
 bool NuFmvAllocSlots(i32 unused, NuFmvStreamPCBink **stream, FmvSlot18 **slot) {
   if (stream) {
@@ -623,3 +640,6 @@ bool NuFmvStreamPCBink::Open(char const *name, i32 language,
 void Unk_InlineUser_unk_005941e0(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// FUNCTION: LEGOBATMAN 0x00594d60
+void Unk_00594d60(void) {}

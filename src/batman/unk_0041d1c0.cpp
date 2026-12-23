@@ -2183,6 +2183,9 @@ static __forceinline i32 PulsePeriod_00424720(char *n, f32 *period) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00424710
+i32 Unk_00424710(void) { return 0; }
+
 // Draws the objects in a game object's effect list (register convention:
 // the owner is in edi).
 // STUB: LEGOBATMAN 0x00424720

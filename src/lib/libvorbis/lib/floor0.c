@@ -231,6 +231,12 @@ vorbis_func_floor floor0_exportbundle={
 extern float COS_LOOKUP[];
 #define COS_LOOKUP_SZ 128
 
+// FUNCTION: LEGOBATMAN 0x00556f50
+void Unk_00556f50(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00556f60
+void Unk_00556f60(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00556f70
 float vorbis_coslook_f0(float a){
   double d=a*(.31830989*(float)COS_LOOKUP_SZ);

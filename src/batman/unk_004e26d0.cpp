@@ -300,3 +300,6 @@ int Unk_ReturnZero_004e3370() { return 0; }
 extern short g_Unk_009ccafc;
 // FUNCTION: LEGOBATMAN 0x004e27e0
 void Unk_ClearShort_004e27e0(void) { g_Unk_009ccafc = 0; }
+
+// FUNCTION: LEGOBATMAN 0x004e3380
+i32 Unk_004e3380(void) { return 0; }

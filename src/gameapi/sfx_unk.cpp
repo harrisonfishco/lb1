@@ -2096,6 +2096,9 @@ SfxThingManager::SfxThingManager() { g_sfxThingManager = this; }
 // FUNCTION: LEGOBATMAN 0x00674c30
 void Unk_00674c30(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00674c40
+void Unk_00674c40(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00674c50
 void SfxThingManager_Create(void) { g_sfxThingManager = new SfxThingManager(); }
 

@@ -143,3 +143,6 @@ void DrawFaders(WORLDINFO_s *world) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00655b20
+void Unk_00655b20(void) {}

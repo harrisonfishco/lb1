@@ -75,6 +75,9 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 struct GIZMOPICKUPSYS_s;
 
+// FUNCTION: LEGOBATMAN 0x006338b0
+void Unk_006338b0(GIZMOPICKUPSYS_s *value) { GizmoPickupSys = value; }
+
 // FUNCTION: LEGOBATMAN 0x006338c0
 GIZMOPICKUPSYS_s *GetGizmoPickupSys() { return GizmoPickupSys; }
 

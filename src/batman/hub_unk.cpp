@@ -155,12 +155,36 @@ struct nuvec_s;
 struct numtx_s;
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
+struct Unk_00492bd0_s {
+  Unk_00492bd0_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00492bd0
+Unk_00492bd0_s *Unk_00492bd0_s::Get() { return this; }
+
 // FUNCTION: LEGOBATMAN 0x00492c00
 nuvec_s *Unk_00492c00(nuvec_s *out, nuvec_s *v, numtx_s *m) {
   NUVEC4 tmp = {0.0f, 0.0f, 0.0f, 0.0f};
   NuVecMtxTransform(out, v, m);
   return out;
 }
+
+struct Unk_00492c80_s {
+  i32 value; // 0x0
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00492c80
+void Unk_00492c80_s::Set(i32 v) { value = v; }
+
+struct Unk_00492c90_s {
+  u8 unk_00[0x4];
+  u8 value; // 0x4
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00492c90
+void Unk_00492c90_s::Set(u8 v) { value = v; }
 
 // FUNCTION: LEGOBATMAN 0x00492ca0
 void Byte5Setter::Set(char c) { v = c; }
@@ -179,6 +203,25 @@ struct Unk00492d90 {
   f32 one;
   void SetFromSin(f32 s);
 };
+
+struct Unk_00492d70_s {
+  u8 unk_00[0x38];
+  f32 value; // 0x38
+  void Set(f32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00492d70
+void Unk_00492d70_s::Set(f32 v) { value = v; }
+
+struct Unk_00492d80_s {
+  u8 unk_00[0x40];
+  f32 value; // 0x40
+  void Set(f32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00492d80
+void Unk_00492d80_s::Set(f32 v) { value = v; }
+
 // FUNCTION: LEGOBATMAN 0x00492d90
 void Unk00492d90::SetFromSin(f32 s) {
   // The original's NuASin returns i16 here; the header copy returns i32.
@@ -228,6 +271,22 @@ void Unk00492d00::SetPos(const f32 *v) {
 
 i32 Customiser_GetSlotState_00610300(i32 i);
 
+struct Unk_00492e00_s {
+  u8 unk_00[0x8];
+  f32 value; // 0x8
+  void Set(f32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00492e00
+void Unk_00492e00_s::Set(f32 v) { value = v; }
+
+struct Unk_00492e10_s {
+  Unk_00492e10_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00492e10
+Unk_00492e10_s *Unk_00492e10_s::Get() { return this; }
+
 // FUNCTION: LEGOBATMAN 0x00492e40
 bool Hub_AnyCustomiserSlotState2() {
   return Customiser_GetSlotState_00610300(0) == 2 ||
@@ -244,6 +303,9 @@ extern i32 g_unk009cf574;
 extern i32 g_unk009cf578;
 extern i32 g_unk009cf57c;
 extern f32 m_noFocusCameraTime;
+
+// FUNCTION: LEGOBATMAN 0x00492ea0
+i32 Unk_00492ea0(void) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x00492ec0
 void FUN_00492ec0(i32 a, i32 b) {
@@ -269,6 +331,15 @@ void FUN_00492ec0(i32 a, i32 b) {
   g_unk009cf574 = b;
   g_unk009cf570 = a;
 }
+
+struct Unk_00492f80_s {
+  u8 unk_00[0x954];
+  i32 value; // 0x954
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00492f80
+i32 Unk_00492f80_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00492fb0
 bool Hub_HasUnk009c9130() { return g_unk009c9130 != 0; }
@@ -2651,6 +2722,9 @@ void Unk_00499250(void) {
                         g_unk009cda70);
 }
 
+// FUNCTION: LEGOBATMAN 0x004998c0
+void Unk_004998c0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x004998e0
 void Hub_MakeModelList(AREADATA_s *area) {
   i32 count;
@@ -3460,6 +3534,12 @@ struct HubGameSave {
   u8 pad0[0x77d8];
   HubGameAreaSave area_save[1]; // 0x77d8
 };
+
+// GLOBAL: LEGOBATMAN 0x00acad64
+extern i32 g_unk00acad64;
+
+// FUNCTION: LEGOBATMAN 0x0049a000
+void Unk_0049a000(i32 value) { g_unk00acad64 = value; }
 
 // FUNCTION: LEGOBATMAN 0x0049a590
 static void HubDrawSuperBonusStats(HubStatsArea *area, f32 alpha) {

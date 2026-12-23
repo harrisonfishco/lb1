@@ -123,6 +123,24 @@ struct SeekSixAt514880 {
   void Update(f32 dt);
 };
 
+struct Unk_00514860_s {
+  u8 unk_00[0x230];
+  i32 value; // 0x230
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00514860
+void Unk_00514860_s::Set(i32 v) { value = v; }
+
+struct Unk_00514870_s {
+  u8 unk_00[0x338];
+  f32 value; // 0x338
+  f32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00514870
+f32 Unk_00514870_s::Get() { return value; }
+
 // STUB: LEGOBATMAN 0x00514880
 void SeekSixAt514880::Update(f32 dt) {
   f32 bestVal = 0.0f;
@@ -145,6 +163,18 @@ void SeekSixAt514880::Update(f32 dt) {
   }
 }
 
+struct Unk_00514950_s {
+  u8 unk_00[0x30];
+  i32 value; // 0x30
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00514950
+i32 Unk_00514950_s::Get() { return value; }
+
+// FUNCTION: LEGOBATMAN 0x00514960
+i32 Unk_00514960(void) { return 6; }
+
 // FUNCTION: LEGOBATMAN 0x005149f0
 void FloatAt8::SetIndex(i32 idx, i32 update_ratio) {
   i32 n, c;
@@ -166,6 +196,24 @@ void FloatAt8::SetIndex(i32 idx, i32 update_ratio) {
   }
 }
 
+struct Unk_00514a50_s {
+  u8 unk_00[0x20];
+  i32 value; // 0x20
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00514a50
+i32 Unk_00514a50_s::Get() { return value; }
+
+struct Unk_00514a60_s {
+  u8 unk_00[0x18];
+  f32 value; // 0x18
+  f32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00514a60
+f32 Unk_00514a60_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x00514a70
 f32 FloatAt8::GetValue() { return value; }
 
@@ -174,6 +222,25 @@ struct Unk00514ab0 {
   i32 mode;
   bool IsMode1Or3();
 };
+
+struct Unk_00514a80_s {
+  u8 unk_00[0x1c];
+  f32 value; // 0x1c
+  f32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00514a80
+f32 Unk_00514a80_s::Get() { return value; }
+
+struct Unk_00514a90_s {
+  u8 unk_00[0x4];
+  i32 value; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00514a90
+i32 Unk_00514a90_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x00514ab0
 bool Unk00514ab0::IsMode1Or3() { return mode == 1 || mode == 3; }
 
@@ -182,6 +249,16 @@ struct Unk00514b80 {
   f32 v;
   u8 ScaledByte();
 };
+
+struct Unk_00514ad0_s {
+  u8 unk_00[0x24];
+  i32 value; // 0x24
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00514ad0
+void Unk_00514ad0_s::Set(i32 v) { value = v; }
+
 // FUNCTION: LEGOBATMAN 0x00514b80
 u8 Unk00514b80::ScaledByte() {
   f32 dummy = 0.0f;

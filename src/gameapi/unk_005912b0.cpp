@@ -1059,6 +1059,9 @@ void Unk_00590b90(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 // FUNCTION: LEGOBATMAN 0x00590bc0
 void Unk_00590bc0(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00590bd0
+void Unk_00590bd0(void) {}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00590be0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -1133,6 +1136,18 @@ struct Flag254View {
   int GetBit();
   int GetBit2();
 };
+
+struct Unk_00590c20_s {
+  u8 unk_00[0xc];
+  i32 value; // 0xc
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00590c20
+i32 Unk_00590c20_s::Get() { return value; }
+
+// FUNCTION: LEGOBATMAN 0x00590c70
+void __stdcall Unk_00590c70(i32 a) {}
 
 // FUNCTION: LEGOBATMAN 0x00590c80
 int Flag254View::GetBit() { return flag ? 0x10 : 0; }
@@ -1460,6 +1475,23 @@ struct Unk00591a50Obj {
   void Fn(const char *s);
 };
 
+struct Unk_00591a30_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591a30
+i32 Unk_00591a30_s::Get() { return value; }
+
+struct Unk_00591a40_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591a40
+i32 Unk_00591a40_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x00591a50
 void Unk00591a50Obj::Fn(const char *s) {
   memset(data, 0, cap);
@@ -1489,6 +1521,24 @@ struct Unk00591bc0Obj {
   Unk00591bc0Obj *Copy(Unk00591bc0Obj *src);
 };
 
+struct Unk_00591ba0_s {
+  u8 unk_00[0x38];
+  i32 value; // 0x38
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591ba0
+i32 *Unk_00591ba0_s::Get() { return &value; }
+
+struct Unk_00591bb0_s {
+  u8 unk_00[0x64];
+  i32 value; // 0x64
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00591bb0
+void Unk_00591bb0_s::Set(i32 v) { value = v; }
+
 // FUNCTION: LEGOBATMAN 0x00591bc0
 Unk00591bc0Obj *Unk00591bc0Obj::Copy(Unk00591bc0Obj *src) {
   char *s = src->data;
@@ -1509,6 +1559,15 @@ struct Unk00591c70Obj {
   Unk00591c70Obj *Copy(Unk00591c70Obj *src);
 };
 
+struct Unk_00591c20_s {
+  u8 unk_00[0x38];
+  i32 value; // 0x38
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591c20
+i32 Unk_00591c20_s::Get() { return value == 0; }
+
 // FUNCTION: LEGOBATMAN 0x00591c70
 Unk00591c70Obj *Unk00591c70Obj::Copy(Unk00591c70Obj *src) {
   char *s = src->data;
@@ -1520,6 +1579,28 @@ Unk00591c70Obj *Unk00591c70Obj::Copy(Unk00591c70Obj *src) {
   }
   return this;
 }
+
+struct Unk_00591d00_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_00591d00_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591d00
+Unk_00591d00_s::Unk_00591d00_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
+struct Unk_00591d10_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591d10
+i32 Unk_00591d10_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00591d20
 void UnkList00591d20::Clear() {
@@ -1534,6 +1615,14 @@ void UnkList00591d20::Clear() {
   head = 0;
   tail = 0;
 }
+
+struct Unk_00591d70_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591d70
+i32 Unk_00591d70_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00591df0
 void UnkList00591df0::Clear() {
@@ -1558,6 +1647,22 @@ struct UnkPool00591f90 {
   int FUN_00590ca0(void *p, int sz);
   void Free(int n);
 };
+
+struct Unk_00591e40_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591e40
+i32 Unk_00591e40_s::Get() { return value; }
+
+struct Unk_00591e70_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591e70
+i32 Unk_00591e70_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00591f90
 void UnkPool00591f90::Free(int n) {
@@ -1856,6 +1961,20 @@ struct Unk5924b0Queue {
   i32 head;
   i32 tail;
 };
+
+struct Unk_005924a0_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_005924a0_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x005924a0
+Unk_005924a0_s::Unk_005924a0_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x005924b0
 Unk5924b0Node *Unk5924b0Node::Find(i32 a1, i32 a2, const char *key, i32 a3,
@@ -2484,3 +2603,12 @@ void Unk005931b0Obj::Fn(i32 a, i32 b, i32 c) {
     FUN_00592df0(b, c);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00593450
+void Unk_00593450(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00593460
+void Unk_00593460(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00593470
+void Unk_00593470(void) {}

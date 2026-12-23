@@ -1515,3 +1515,6 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
   }
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x0063d900
+void Unk_0063d900(void) {}

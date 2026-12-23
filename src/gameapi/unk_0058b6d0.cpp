@@ -442,6 +442,36 @@ struct Unk00589670 {
   Unk00589670 *Init();
 };
 
+// FUNCTION: LEGOBATMAN 0x005895d0
+i32 Unk_005895d0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x005895e0
+i32 Unk_005895e0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x005895f0
+i32 Unk_005895f0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00589600
+i32 Unk_00589600(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00589610
+i32 Unk_00589610(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00589620
+i32 Unk_00589620(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00589630
+i32 Unk_00589630(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00589640
+i32 Unk_00589640(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00589650
+i32 Unk_00589650(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00589660
+i32 Unk_00589660(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x00589670
 Unk00589670 *Unk00589670::Init() {
   f4 = 0;
@@ -1520,6 +1550,9 @@ struct RtlIndexGrid { // size 0x28
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #endif
+
+// FUNCTION: LEGOBATMAN 0x0058ba20
+void Unk_0058ba20(void) {}
 
 // from saga-pc gameapi/rtl.cpp (IndexLights)
 // STUB: LEGOBATMAN 0x0058ba30
@@ -2996,6 +3029,9 @@ BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer, i32 unused_end) {
   buffer->addr += sizeof(BURN_SET);
   return set;
 }
+
+// FUNCTION: LEGOBATMAN 0x0058f040
+i32 Unk_0058f040(void) { return 0; }
 
 // SYNTHETIC: LEGOBATMAN 0x0058f070 Unk0058f070::`scalar deleting destructor'
 

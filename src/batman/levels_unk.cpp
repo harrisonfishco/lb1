@@ -77,6 +77,9 @@ GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
                              i32 alive_only, i32 vehicle_only,
                              i32 non_level_only);
 
+// FUNCTION: LEGOBATMAN 0x00502e70
+void Unk_00502e70(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00503610
 static void StreetsChase_Reset(WORLDINFO_s *world) {
   g_unk009ce8c0 = CheckGizAIMessage(gizaimessagesys, "msgOpenRoadblock", 0);
@@ -217,6 +220,10 @@ static inline nuvec_s *Unk503ad0Set(nuvec_s *d, Unk503ad0Obj *o, i32 i) {
   d->z = o->mtx[i].t.z;
   return d;
 }
+
+// FUNCTION: LEGOBATMAN 0x00503ac0
+void Unk_00503ac0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00503ad0
 void FUN_00503ad0(char *obj, i32 idx) {
   f32 ab[2];
@@ -1043,6 +1050,9 @@ extern i32 g_unk0094574c, g_unk00945750, g_unk00945754;
 Unk5103a0Obj *FUN_0072afd0(void);
 i32 FUN_0050be00(f32 sin);
 
+// FUNCTION: LEGOBATMAN 0x00510300
+void Unk_00510300(void) {}
+
 // FUNCTION: LEGOBATMAN 0x005103a0
 void FUN_005103a0(void) {
   g_unk009cefb8 = 0;
@@ -1140,6 +1150,15 @@ void FUN_0050ab50(void) {
     Unk0050b6a0Set(g_unk009ceaec->v10, A.x, A.y, A.z, 1.0f);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005104d0
+void Unk_005104d0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005104f0
+void Unk_005104f0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00510530
+void Unk_00510530(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00510930
 void FUN_00510930(void) {
@@ -1270,6 +1289,9 @@ void FUN_00510a90(Unk510a90S *s, WORLDINFO_s *wi) {
   if ((s->pc->flags & 1) != 0)
     GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)s->pc, 0);
 }
+
+// FUNCTION: LEGOBATMAN 0x00510f40
+void Unk_00510f40(void) {}
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00512780
@@ -2535,6 +2557,9 @@ VuMtx VuMtx::FUN_00512c90(const VuMtx &b) const {
   return r;
 }
 
+// FUNCTION: LEGOBATMAN 0x00512cc0
+void *Unk_00512cc0(void) { return (void *)&g_dynamicMaterialManager; }
+
 // FUNCTION: LEGOBATMAN 0x00512cf0
 u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, Unk00512cf0Mtl *mtl, i32 flag) {
   i32 dyn = DynamicMaterialManager::IsDynamicMaterial((numtl_s *)mtl);
@@ -2545,6 +2570,15 @@ u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, Unk00512cf0Mtl *mtl, i32 flag) {
   }
   return ((u32)a << 24) | ((u32)b << 16) | ((u32)g << 8) | r;
 }
+
+struct Unk_00512e20_s {
+  u8 unk_00[0x90];
+  i32 value; // 0x90
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00512e20
+i32 *Unk_00512e20_s::Get() { return &value; }
 
 // FUNCTION: LEGOBATMAN 0x00512e70
 void Unk00512e70::SetName(const char *s) { NuStrCpy(name, s); }
@@ -2567,6 +2601,33 @@ extern char *g_unk00acb81c;
 extern const f64 g_unk008522b0;
 extern f32 FRAMETIME;
 extern void __cdecl FUN_0059ab00(char *a, char *b, f32 c, f32 d, f32 e, f32 f);
+
+struct Unk_00512e90_s {
+  u8 unk_00[0x22c];
+  f32 value; // 0x22c
+  f32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00512e90
+f32 Unk_00512e90_s::Get() { return value; }
+
+struct Unk_00512ea0_s {
+  u8 unk_00[0x120];
+  i32 value; // 0x120
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00512ea0
+i32 *Unk_00512ea0_s::Get() { return &value; }
+
+struct Unk_00512f10_s {
+  u8 unk_00[0x334];
+  f32 value; // 0x334
+  void Set(f32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00512f10
+void Unk_00512f10_s::Set(f32 v) { value = v; }
 
 // FUNCTION: LEGOBATMAN 0x00513130
 void Unk00513130::Update(f32 x) {
@@ -4278,6 +4339,9 @@ i32 FUN_0060cf50(i32 id) {
 // FUNCTION: LEGOBATMAN 0x0060d010
 void Unk_0060d010(void) {}
 
+// FUNCTION: LEGOBATMAN 0x0060d020
+void Unk_0060d020(void) {}
+
 // FUNCTION: LEGOBATMAN 0x0060d6c0
 LEVELDATA *Level_FindByName(char *name, i32 *idx_out) {
   for (i32 i = 0; i < LEVELCOUNT; i++) {
@@ -5443,6 +5507,9 @@ void FUN_0060f830() {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x0060f8c0
+void Unk_0060f8c0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0060f8d0
 void Unk_0060f8d0(void) {}

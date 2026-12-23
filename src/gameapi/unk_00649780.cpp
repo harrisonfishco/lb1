@@ -1217,3 +1217,6 @@ i32 FUN_0064bfd0(char *o) {
   }
   return 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x0064c1f0
+void Unk_0064c1f0(void) {}

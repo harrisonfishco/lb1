@@ -554,6 +554,9 @@ SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations) {
   return rotations;
 }
 
+// FUNCTION: LEGOBATMAN 0x0067efb0
+void Unk_0067efb0(void) {}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x0067efc0
@@ -2418,3 +2421,9 @@ i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position,
   }
   return 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x00683f50
+void Unk_00683f50(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00683f60
+void Unk_00683f60(void) {}

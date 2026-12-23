@@ -281,6 +281,15 @@ void FUN_0071f6b0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b) {
   out[1] = 0.0f;
 }
 
+// FUNCTION: LEGOBATMAN 0x0071f970
+void Unk_0071f970(void) {}
+
+// GLOBAL: LEGOBATMAN 0x00b05ffc
+extern u8 g_unk00b05ffc[];
+
+// FUNCTION: LEGOBATMAN 0x0071f980
+u8 *Unk_0071f980(void) { return g_unk00b05ffc; }
+
 // FUNCTION: LEGOBATMAN 0x0071f990
 static void ResetSceneBeforeFramePC(NUDISPLAY_LIST_VIEW *scene, i32 force) {
   i32 blocks;
@@ -1659,6 +1668,12 @@ struct nuhspecial_s {
   Unk721a80Special *display_special; // 0x08
 };
 
+// GLOBAL: LEGOBATMAN 0x009a7274
+extern i32 g_unk009a7274;
+
+// FUNCTION: LEGOBATMAN 0x00721a70
+void Unk_00721a70(i32 value) { g_unk009a7274 = value; }
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // STUB: LEGOBATMAN 0x00721a80
 void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count,
@@ -1879,6 +1894,15 @@ void Unk_InlineUser_00722190(NUMTL *material, NUDISPLAYLIST *list,
                                     matrix, packet, skin, weights, alpha, 1);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00722240
+void Unk_00722240(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00722250
+void Unk_00722250(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00722260
+void Unk_00722260(void) {}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -2825,6 +2849,15 @@ void FUN_00723da0(u8 t, NUVEC *a, NUVEC *b, NUVEC *c, f32 f4, f32 f5, f32 f6,
   }
   ++g_unk029f1a1c;
 }
+
+// FUNCTION: LEGOBATMAN 0x00723f70
+void Unk_00723f70(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00723f80
+void Unk_00723f80(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00723f90
+void Unk_00723f90(void) {}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

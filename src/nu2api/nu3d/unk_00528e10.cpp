@@ -58,6 +58,33 @@ extern Unk00528e60Core g_d3dCoreGrab;
 extern Unk00528e60Obj g_unk_009d0888;
 void FUN_006ef490(void);
 
+struct Unk_00528e30_s {
+  u8 unk_00[0x438];
+  u8 value; // 0x438
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00528e30
+u8 Unk_00528e30_s::Get() { return value; }
+
+struct Unk_00528e40_s {
+  u8 unk_00[0x638];
+  i32 value; // 0x638
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00528e40
+i32 Unk_00528e40_s::Get() { return value != 0; }
+
+struct Unk_00528e50_s {
+  u8 unk_00[0x140];
+  i32 value; // 0x140
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00528e50
+i32 *Unk_00528e50_s::Get() { return &value; }
+
 // FUNCTION: LEGOBATMAN 0x00528e60
 void FUN_00528e60(i32 a, i32 b) {
   if (g_unk_0094c078 == 0) {
@@ -132,6 +159,33 @@ void FUN_00528eb0(void) {
   FUN_006e6320();
 }
 
+// GLOBAL: LEGOBATMAN 0x009d0f08
+extern i32 g_unk009d0f08;
+
+// FUNCTION: LEGOBATMAN 0x00528fe0
+i32 Unk_00528fe0(void) { return g_unk009d0f08 != 0; }
+
+// FUNCTION: LEGOBATMAN 0x00528ff0
+i32 Unk_00528ff0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00529000
+i32 Unk_00529000(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00529010
+i32 Unk_00529010(void) { return 0; }
+
+// GLOBAL: LEGOBATMAN 0x009d0a30
+extern i32 g_unk009d0a30;
+
+// FUNCTION: LEGOBATMAN 0x00529020
+i32 Unk_00529020(void) { return g_unk009d0a30 == 0; }
+
+// GLOBAL: LEGOBATMAN 0x009d0a10
+extern i32 g_unk009d0a10;
+
+// FUNCTION: LEGOBATMAN 0x00529030
+i32 Unk_00529030(void) { return g_unk009d0a10; }
+
 // FUNCTION: LEGOBATMAN 0x00529050
 f32 PcInputAspectRatio(void) {
   volatile f32 r;
@@ -158,6 +212,12 @@ f32 PcInputAspectRatio(void) {
 extern u8 pc_flag_009d58f8;
 
 extern i32 g_unk009d58f4;
+
+// GLOBAL: LEGOBATMAN 0x009d0a14
+extern i32 g_unk009d0a14;
+
+// FUNCTION: LEGOBATMAN 0x005290b0
+i32 Unk_005290b0(void) { return g_unk009d0a14; }
 
 // FUNCTION: LEGOBATMAN 0x005290c0
 void BeginUnk009d58f4Section(void) {
@@ -461,6 +521,9 @@ void SetGamma_005299b0(f32 gamma) {
   PCDeviceSetGammaRamp(&ramp);
   NuThreadCriticalSectionEnd(g_unk009d58f4);
 }
+
+// FUNCTION: LEGOBATMAN 0x00529ba0
+void Unk_00529ba0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00529bc0
 extern "C" i32 NudxInput_SetMouseExclusive(i32 value) {

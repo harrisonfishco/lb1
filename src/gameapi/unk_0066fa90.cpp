@@ -174,3 +174,6 @@ ADDGIZMOTYPE *GizRandom_RegisterGizmo(i32 type_id) {
   gizrandom_gizmotype_id = type_id;
   return &addtype;
 }
+
+// FUNCTION: LEGOBATMAN 0x0066fe20
+void Unk_0066fe20(void) {}

@@ -126,6 +126,20 @@ u32 PC_SHADER_MATERIAL_FILTER::GetVertexFlags() {
   return result;
 }
 
+struct Unk_00693830_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00693830
+i32 Unk_00693830_s::Get() { return value; }
+
+// FUNCTION: LEGOBATMAN 0x00693850
+u8 Unk_00693850(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00693880
+u8 Unk_00693880(void) { return 1; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey.cpp
 // FUNCTION: LEGOBATMAN 0x00693ac0

@@ -75,6 +75,9 @@ static ListNodeView *g_listB_ad7534 = 0;
 extern i32 g_unk00ad75c4;
 extern numtx_s g_unk00ad75f0;
 
+// FUNCTION: LEGOBATMAN 0x006c9040
+void Unk_006c9040(void) { g_listA_ad74d0 = 0; }
+
 // FUNCTION: LEGOBATMAN 0x006c9050
 void Unk_006c9050(i32 v) {
   g_listA_ad74d0 = 0;
@@ -135,6 +138,9 @@ void ListMoveAllToFront(void) {
     g_listB_ad7534 = set;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x006c91f0
+void Unk_006c91f0(void) { g_listB_ad7534 = 0; }
 
 // FUNCTION: LEGOBATMAN 0x006c9210
 i32 instNuGCutSceneIsFinished(void *cutscene) {
@@ -354,6 +360,9 @@ struct ActInst {
 };
 extern ActInst *active_cutscene_instances;
 void Unk_006c8d40(char *name);
+
+// FUNCTION: LEGOBATMAN 0x006c94f0
+void Unk_006c94f0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006c9500
 ActInst *instNuGCutSceneFindActive(char *name) {

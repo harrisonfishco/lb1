@@ -863,6 +863,9 @@ void Bolt_End(struct bolt_s *bolt, i32 run_callback);
 i32 FUN_005eb160(struct bolt_s *bolt, NUVEC *points, NUVEC *minimum,
                  NUVEC *maximum, f32 radius, i32 flags);
 
+// FUNCTION: LEGOBATMAN 0x004fd9a0
+void Unk_004fd9a0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x004fda20
 void Torpedo_UpdateBolt(TorpBolt *bolt) {
   TORPEDOPACKET *packet;

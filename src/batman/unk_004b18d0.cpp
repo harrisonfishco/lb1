@@ -160,6 +160,24 @@ struct Unk004b1a20Obj {
   f32 y; // 0x98
 };
 
+struct Unk_004b19e0_s {
+  u8 unk_00[0x448];
+  i32 value; // 0x448
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x004b19e0
+void Unk_004b19e0_s::Set(i32 v) { value = v; }
+
+struct Unk_004b19f0_s {
+  u8 unk_00[0x44c];
+  u8 value; // 0x44c
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x004b19f0
+void Unk_004b19f0_s::Set(u8 v) { value = v; }
+
 // Draws pulsing menu text (colour and alpha lerp between two palettes).
 // FUNCTION: LEGOBATMAN 0x004b1a20
 void FUN_004b1a20(char *text, Unk004b1a20Obj *obj, f32 y_offset, i32 big) {
@@ -941,6 +959,12 @@ extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
 char PcInput_SelectConfiguration(i32 a, i32 b, i32 c);
 void NuPadUpdatePads(void);
 
+// FUNCTION: LEGOBATMAN 0x004b3c40
+void Unk_004b3c40(void) {}
+
+// FUNCTION: LEGOBATMAN 0x004b3c50
+void Unk_004b3c50(void) {}
+
 // FUNCTION: LEGOBATMAN 0x004b3c60
 void FUN_004b3c60(MENU *menu) {
   i32 kind;
@@ -1340,3 +1364,6 @@ void MenuDrawBonusComplete(MENU *menu) {
   SmartText(TTab[dat_00880fc4], 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0, red,
             green, 0, 1.7f, 1);
 }
+
+// FUNCTION: LEGOBATMAN 0x004b5e70
+void Unk_004b5e70(void) {}

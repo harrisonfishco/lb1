@@ -453,6 +453,9 @@ typedef struct vufnt_s VUFNT;
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
 
+// FUNCTION: LEGOBATMAN 0x006c1d80
+i32 Unk_006c1d80(void) { return saveload_status; }
+
 // FUNCTION: LEGOBATMAN 0x006c1d90
 void MatrixTextStringEncodeSpace_006c1d90(unsigned char *source,
                                           u16 *destination, void *font) {
@@ -1254,6 +1257,9 @@ void DrawMessageBox(i32 unused, f32 x, f32 y, f32 width, f32 height) {
   NuRndrEndScene();
 }
 
+// FUNCTION: LEGOBATMAN 0x006c3790
+void Unk_006c3790(i32 value) { TextPrintMode = value; }
+
 // FUNCTION: LEGOBATMAN 0x006c37a0
 void SetUnk00ad7448(i32 v) { g_unk00ad7448 = v; }
 
@@ -1334,6 +1340,9 @@ void SetUnk0099efec(f32 a, f32 b) {
   g_unk0099efec = a;
   g_unk0099f028 = b;
 }
+
+// FUNCTION: LEGOBATMAN 0x006c39a0
+void Unk_006c39a0(void) {}
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c39b0
@@ -1609,6 +1618,19 @@ extern char g_getbutton_buf[];
 // GLOBAL: LEGOBATMAN 0x00851479
 extern const char g_str00851479[];
 extern "C" void *memset(void *, int, unsigned);
+
+// FUNCTION: LEGOBATMAN 0x006c3fe0
+void Unk_006c3fe0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c3ff0
+void Unk_006c3ff0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c4000
+void Unk_006c4000(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c4010
+void Unk_006c4010(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006c4020
 extern "C" char *_getbutton(int ctrl, int pad0, int pad1) {
   char a[32] = {g_str00851479[0]};
@@ -2536,6 +2558,9 @@ void APIMenuDrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x006c6b80
+void Unk_006c6b80(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006c6b90
 static void MenuDrawNotEnoughSpaceMessage(void) {
   f32 scale = MenuTextScale;
@@ -2883,6 +2908,9 @@ void MenuDrawFormatCancel(MENU *menu) {
 
 // FUNCTION: LEGOBATMAN 0x006c8d20
 void Unk_006c8d20(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c8d30
+void Unk_006c8d30(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006c8d40
 void Unk_006c8d40(void) {}

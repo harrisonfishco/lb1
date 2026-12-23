@@ -48,6 +48,15 @@ void Unk_00699f50::FUN_00699f50(i32 v) {
   AppendBytes(buf, strlen(buf));
 }
 
+struct Unk_00699fe0_s {
+  u8 unk_00[0xa6c];
+  i32 value; // 0xa6c
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00699fe0
+void Unk_00699fe0_s::Set(i32 v) { value = v; }
+
 // FUNCTION: LEGOBATMAN 0x0069a060
 u32 Unk_0069a060::FUN_0069a060() {
   if (flag == 0 && flag2 == 0) {
@@ -108,6 +117,9 @@ u32 Unk_0069a1b0::FUN_0069a1b0() {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0069a1f0
+u8 Unk_0069a1f0(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x0069a240
 u32 Unk_0069a240::FUN_0069a240() {
   if (flag)
@@ -125,6 +137,9 @@ struct Unk_0069a310 {
   char pad2[3];
   u8 flag;
 };
+
+// FUNCTION: LEGOBATMAN 0x0069a2c0
+u8 Unk_0069a2c0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x0069a310
 u32 Unk_0069a310::FUN_0069a310() {

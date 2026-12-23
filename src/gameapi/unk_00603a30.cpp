@@ -1165,3 +1165,6 @@ void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
     return Unk00603f10(set, &special, a, b, c, d);
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x00605630
+void Unk_00605630(void) {}

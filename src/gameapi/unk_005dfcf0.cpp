@@ -1306,3 +1306,6 @@ void FUN_005e1f10(Unk5e1f10World *world, Unk5e1f10Link *link, i32 id, i32 a,
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005e20b0
+void Unk_005e20b0(void) {}

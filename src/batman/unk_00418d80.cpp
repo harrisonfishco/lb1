@@ -79,6 +79,21 @@ void NuVecSub(Unk418efVec *out, Unk418efVec *a, Unk418efVec *b);
 void NuVecScale(Unk418efVec *out, Unk418efVec *v, f32 s);
 void NuVecAdd(Unk418efVec *out, Unk418efVec *a, Unk418efVec *b);
 
+struct Unk_00418ed0_s {
+  u8 unk_00[0x4];
+  f32 value; // 0x4
+  f32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00418ed0
+f32 Unk_00418ed0_s::Get() { return value; }
+
+// GLOBAL: LEGOBATMAN 0x00aca638
+extern u8 g_unk00aca638[];
+
+// FUNCTION: LEGOBATMAN 0x00418ee0
+u8 *Unk_00418ee0(void) { return g_unk00aca638; }
+
 // STUB: LEGOBATMAN 0x00418ef0
 // Camera look-at point for one player object (custom convention: obj in eax).
 static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
@@ -559,6 +574,15 @@ void FUN_004199a0(void) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00419f60
+void Unk_00419f60(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00419f70
+void Unk_00419f70(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00419f80
+void Unk_00419f80(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00419f90
 i32 FUN_00419f90(Unk00419f90Obj *o) {
   if (o->f1325 != 0) {
@@ -576,3 +600,6 @@ i32 FUN_00419f90(Unk00419f90Obj *o) {
   }
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x0041cfe0
+void Unk_0041cfe0(void) {}

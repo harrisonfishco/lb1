@@ -6391,3 +6391,6 @@ void FUN_0063ad70(char *obj, char *target, i32 idx) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x0063ae50
+void Unk_0063ae50(void) {}

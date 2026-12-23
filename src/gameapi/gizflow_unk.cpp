@@ -1346,3 +1346,6 @@ i32 ProcessActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
   PerformActionFlowBox(system, box);
   return 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x00655760
+void Unk_00655760(void) {}

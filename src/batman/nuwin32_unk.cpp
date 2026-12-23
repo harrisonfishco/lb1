@@ -24,6 +24,42 @@ extern i32 g_nuWin32Unk009d10cc;
 // GLOBAL: LEGOBATMAN 0x009d109c
 extern void *g_nuWin32Unk009d109c[];
 
+struct Unk_00525e50_s {
+  u8 unk_00[0x480];
+  i32 value; // 0x480
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00525e50
+i32 Unk_00525e50_s::Get() { return value; }
+
+struct Unk_00525e60_s {
+  u8 unk_00[0x10];
+  i32 value; // 0x10
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00525e60
+i32 *Unk_00525e60_s::Get() { return &value; }
+
+struct Unk_00525e70_s {
+  u8 unk_00[0x1ac];
+  i32 value; // 0x1ac
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00525e70
+i32 *Unk_00525e70_s::Get() { return &value; }
+
+struct Unk_00525e80_s {
+  u8 unk_00[0x600];
+  u8 value; // 0x600
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00525e80
+void Unk_00525e80_s::Set(u8 v) { value = v; }
+
 // FUNCTION: LEGOBATMAN 0x00525e90
 extern char PcFrameStats[0x48];
 extern "C" void PcFrameStatsReset(void) {
@@ -420,6 +456,12 @@ void Unk_InlineUser_nuwin32_unk(f32 *v, f32 a, i32 i) {
 
 static i32 NuWindowsConfigValues[19] = {0};
 
+// GLOBAL: LEGOBATMAN 0x009d1108
+extern u8 g_unk009d1108[];
+
+// FUNCTION: LEGOBATMAN 0x00527120
+u8 *Unk_00527120(void) { return g_unk009d1108; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin.c
 // FUNCTION: LEGOBATMAN 0x00527130
@@ -527,6 +569,9 @@ extern "C" FILE *PcOpenPlatformFile(const char *name, const char *prefix,
   return file;
 }
 
+// FUNCTION: LEGOBATMAN 0x00527af0
+i32 Unk_00527af0(void) { return 1; }
+
 // FUNCTION: LEGOBATMAN 0x00527b00
 void SetSaveFolderParam(i32 v) { g_unk0094d3a4 = v; }
 
@@ -577,6 +622,18 @@ extern i32 g_unk009d1370;
 extern i32(__stdcall *g_unk02a17ba4)(i32);
 extern i32(__stdcall *g_unk02a17bb4)(void *);
 
+// GLOBAL: LEGOBATMAN 0x009d1154
+extern u8 g_unk009d1154[];
+
+// FUNCTION: LEGOBATMAN 0x00527b90
+u8 *Unk_00527b90(void) { return g_unk009d1154; }
+
+// GLOBAL: LEGOBATMAN 0x009d1330
+extern i32 g_unk009d1330;
+
+// FUNCTION: LEGOBATMAN 0x00527bb0
+void Unk_00527bb0(i32 value) { g_unk009d1330 = value; }
+
 // FUNCTION: LEGOBATMAN 0x00527bc0
 void NuPCShowWinCursor(i32 show) {
   g_unk009d1370 = show;
@@ -604,3 +661,15 @@ void NuPCShowWinCursor(i32 show) {
     }
   }
 }
+
+// GLOBAL: LEGOBATMAN 0x009d1358
+extern f32 g_unk009d1358;
+
+// FUNCTION: LEGOBATMAN 0x00527d40
+f32 Unk_00527d40(void) { return g_unk009d1358; }
+
+// GLOBAL: LEGOBATMAN 0x009d135c
+extern f32 g_unk009d135c;
+
+// FUNCTION: LEGOBATMAN 0x00527d50
+f32 Unk_00527d50(void) { return g_unk009d135c; }

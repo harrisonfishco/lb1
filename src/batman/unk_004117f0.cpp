@@ -623,6 +623,9 @@ i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
   return Stop413470(packet, p2);
 }
 
+// FUNCTION: LEGOBATMAN 0x00413b70
+i32 Unk_00413b70(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x00413cf0
 i32 FUN_00413cf0(void *self, void *unused, void *p3) {
   char *go = UAT(p3, 0, char *);

@@ -11,6 +11,9 @@ static void NuMemDebugUnk006e1b90(...) {}
 
 static void NuMemDebugUnk006e1ba0(...) {}
 
+// FUNCTION: LEGOBATMAN 0x006e1ba0
+void Unk_006e1ba0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006e1bb0
 static void NuMemDebugUnk006e1bb0(...) {}
 
@@ -507,5 +510,17 @@ void Unk_InlineUser_numem_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
+// FUNCTION: LEGOBATMAN 0x006e25a0
+void Unk_006e25a0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006e25b0
 void Unk_006e25b0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006e25c0
+i32 Unk_006e25c0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x006e25d0
+void Unk_006e25d0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006e25e0
+i32 Unk_006e25e0(void) { return 0; }

@@ -102,6 +102,15 @@ public:
 // FUNCTION: LEGOBATMAN 0x004dba70
 ThisReturner *ThisReturner::GetSelf() { return this; }
 
+struct Unk_004dba80_s {
+  u8 unk_00[0x12d0];
+  i32 value; // 0x12d0
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x004dba80
+i32 *Unk_004dba80_s::Get() { return &value; }
+
 // from saga-pc gamelib/util/gamelib_util_types.h
 // FUNCTION: LEGOBATMAN 0x004dba90
 NETMESSAGE::MessageData::MessageData() { references = 0; }
@@ -115,6 +124,18 @@ struct MessageDataPool {
 
   ~MessageDataPool();
 };
+
+// FUNCTION: LEGOBATMAN 0x004dbac0
+void Unk_004dbac0(void) {}
+
+struct Unk_004dbb20_s {
+  u8 unk_00[0x4b0];
+  i32 value; // 0x4b0
+  void Set();
+};
+
+// FUNCTION: LEGOBATMAN 0x004dbb20
+void Unk_004dbb20_s::Set() { value = 0; }
 
 // FUNCTION: LEGOBATMAN 0x004dbb70
 MessageDataPool::~MessageDataPool() {

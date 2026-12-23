@@ -925,11 +925,17 @@ struct Elem8_006fb5d0 {
   u32 b;
 };
 
+// FUNCTION: LEGOBATMAN 0x006fb5c0
+void Unk_006fb5c0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006fb5d0
 Elem8_006fb5d0 *CopyBackward8(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
                               Elem8_006fb5d0 *dest_end) {
   return stdext::unchecked_copy_backward(first, last, dest_end);
 }
+
+// FUNCTION: LEGOBATMAN 0x006fb610
+void Unk_006fb610(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006fb620
 Elem8_006fb5d0 *MoveBackward8(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
@@ -983,6 +989,12 @@ struct VecDtor006fb7a0 {
   void *end;
   ~VecDtor006fb7a0();
 };
+
+// FUNCTION: LEGOBATMAN 0x006fb720
+void __stdcall Unk_006fb720(i32 a, i32 b) {}
+
+// FUNCTION: LEGOBATMAN 0x006fb730
+void __stdcall Unk_006fb730(i32 a, i32 b) {}
 
 // FUNCTION: LEGOBATMAN 0x006fb7a0
 VecDtor006fb7a0::~VecDtor006fb7a0() {
@@ -1271,6 +1283,36 @@ void Vec006fc060::FUN_006fbcc0(Iter006fc060 where, u32 n, u32 *val) {
                    (Elem8_006fb5d0 *)oldend);
     FUN_006fa4a0((Pair8 *)where.ptr, (Pair8 *)(where.ptr + n), (Pair8 *)&tmp);
   }
+}
+
+struct Unk_006fbf20_s {
+  u8 unk_00[0x4];
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  i32 field_0c; // 0xc
+  Unk_006fbf20_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x006fbf20
+Unk_006fbf20_s::Unk_006fbf20_s() {
+  field_04 = 0;
+  field_08 = 0;
+  field_0c = 0;
+}
+
+struct Unk_006fbf30_s {
+  u8 unk_00[0x4];
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  i32 field_0c; // 0xc
+  Unk_006fbf30_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x006fbf30
+Unk_006fbf30_s::Unk_006fbf30_s() {
+  field_04 = 0;
+  field_08 = 0;
+  field_0c = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006fbf40

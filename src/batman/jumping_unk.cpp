@@ -932,6 +932,9 @@ static inline f32 JumpFabs(f32 value) {
   return *(f32 *)&bits;
 }
 
+// FUNCTION: LEGOBATMAN 0x004b92c0
+void Unk_004b92c0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x004b92d0
 f32 FUN_004b92d0(JObj *object) {
   JWorld *world = (JWorld *)WorldInfo_CurrentlyActive();
@@ -1278,6 +1281,9 @@ f32 FUN_004ba060(GameObject_s *go, f32 x) {
   }
   return x / obj->character_data->game_character->run_speed;
 }
+
+// FUNCTION: LEGOBATMAN 0x004bc3a0
+i32 Unk_004bc3a0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x004bc3b0
 void Jump_AvgPlayerValue() {
@@ -5838,6 +5844,9 @@ void FUN_004c5300(Unk4c5300Obj *obj) {
 }
 
 #define JF(T, o) (*(T *)(obj + (o)))
+
+// FUNCTION: LEGOBATMAN 0x004c56d0
+i32 Unk_004c56d0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x004c56e0
 i32 FUN_004c56e0(char *obj) {

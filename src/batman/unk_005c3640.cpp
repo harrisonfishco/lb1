@@ -157,3 +157,6 @@ Blk64Holder &Blk64Holder::operator=(const Blk64Holder &o) {
   b = o.b;
   return *this;
 }
+
+// FUNCTION: LEGOBATMAN 0x005c3df0
+void Unk_005c3df0(void) {}

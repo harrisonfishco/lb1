@@ -279,6 +279,9 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 plane);
 numtl_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(numtl_s *mtl);
 
+// FUNCTION: LEGOBATMAN 0x00404690
+void Unk_00404690(void) {}
+
 // FUNCTION: LEGOBATMAN 0x004046a0
 void PC_CONTROL_SCREEN::Register(PC_CONTROL_CONFIG *config, VARIPTR *,
                                  VARIPTR *) {
@@ -1883,3 +1886,6 @@ void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank,
 void PcControlInit(i32 a, i32 b, i32 c, u8 d) {
   PcControlScreen.Initialize(a, b, c, d);
 }
+
+// FUNCTION: LEGOBATMAN 0x004086f0
+void Unk_004086f0(void) {}

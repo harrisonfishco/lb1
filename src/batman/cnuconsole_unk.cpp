@@ -32,6 +32,13 @@ void FUN_006d3520(void *output, char *msg);
 extern "C" const char *WINAPI DXGetErrorString9A(HRESULT hr);
 extern "C" const char *WINAPI DXGetErrorDescription9A(HRESULT hr);
 
+struct Unk_0052e530_s {
+  Unk_0052e530_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052e530
+Unk_0052e530_s *Unk_0052e530_s::Get() { return this; }
+
 // FUNCTION: LEGOBATMAN 0x0052e540
 void CNuConsole::CloseOutputUnk0052e540() {
   if (active) {
@@ -41,6 +48,18 @@ void CNuConsole::CloseOutputUnk0052e540() {
     }
   }
 }
+
+struct Unk_0052e560_s {
+  u8 unk_00[0x1];
+  u8 value; // 0x1
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052e560
+void Unk_0052e560_s::Set(u8 v) { value = v; }
+
+// FUNCTION: LEGOBATMAN 0x0052e570
+void Unk_0052e570(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0052e6f0
 void CNuConsole::SendError(char *fmt, ...) {
@@ -387,8 +406,46 @@ void PC_DEVICE_STATE_CACHE::Invalidate() {
 
 extern i32 g_unk009d08d0;
 
+struct Unk_0052fe60_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052fe60
+i32 Unk_0052fe60_s::Get() { return value; }
+
+struct Unk_0052fe70_s {
+  u8 unk_00[0x178];
+  i32 value; // 0x178
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052fe70
+i32 *Unk_0052fe70_s::Get() { return &value; }
+
+struct Unk_0052fe80_s {
+  u8 unk_00[0x4];
+  i32 value; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052fe80
+i32 Unk_0052fe80_s::Get() { return value; }
+
+// FUNCTION: LEGOBATMAN 0x0052fea0
+void *Unk_0052fea0(void) { return g_unk009d08d8; }
+
+// GLOBAL: LEGOBATMAN 0x009d08d4
+extern i32 g_unk009d08d4;
+
+// FUNCTION: LEGOBATMAN 0x0052feb0
+i32 Unk_0052feb0(void) { return g_unk009d08d4; }
+
 // FUNCTION: LEGOBATMAN 0x0052fec0
 i32 GetUnk009d08d0() { return g_unk009d08d0; }
+
+// FUNCTION: LEGOBATMAN 0x0052fed0
+void Unk_0052fed0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0052fee0
 i32 FUN_0052fee0() { return g_unk009d08d8 == 0; }
@@ -401,6 +458,9 @@ void FUN_0052fef0() {
   g_unk009d6978_cache.Invalidate();
   g_d3dCoreGrab.FUN_0052af60();
 }
+
+// FUNCTION: LEGOBATMAN 0x0052ff10
+void Unk_0052ff10(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0052ff20
 extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags,
@@ -465,6 +525,9 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
                                  (IDirect3DVertexBuffer9 **)resource, NULL);
 }
 
+// FUNCTION: LEGOBATMAN 0x00530210
+void Unk_00530210(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00530220
 extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex,
                                              u32 minimum_vertex,
@@ -494,6 +557,12 @@ extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count,
   g_unk009d6970 =
       device->DrawPrimitiveUP((D3DPRIMITIVETYPE)type, count, vertices, stride);
 }
+
+// FUNCTION: LEGOBATMAN 0x00530330
+void Unk_00530330(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00530340
+void Unk_00530340(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00530350
 void FUN_00530350() { g_d3dCoreGrab.FUN_0052afb0(); }
@@ -690,6 +759,9 @@ void FUN_00531530(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
 
 // FUNCTION: LEGOBATMAN 0x00531560
 i32 FUN_00531560(Unk_VtObj *o) { return o->vt->fn(o); }
+
+// FUNCTION: LEGOBATMAN 0x00531570
+void Unk_00531570(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00531620
 extern "C" void PCDeviceSetGammaRamp(const D3DGAMMARAMP *ramp) {

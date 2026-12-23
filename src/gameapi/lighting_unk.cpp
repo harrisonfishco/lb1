@@ -171,6 +171,9 @@ void Unk_0063dda0Obj::Activate(i32 value) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0063ddd0
+void Unk_0063ddd0(void) {}
+
 // from saga-pc legoapi/lighting.cpp
 // FUNCTION: LEGOBATMAN 0x0063dde0
 void SetLights(NUVEC *colour0, NUVEC *direction0, NUVEC *colour1,
@@ -1254,6 +1257,9 @@ void FUN_0063fd30(Unk63fd30Owner *owner) {
     memset(owner->data, 0, 0x6c);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x0063fe90
+void Unk_0063fe90(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0063fea0
 void Unk_0063fea0(void) {}

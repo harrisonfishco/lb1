@@ -709,6 +709,24 @@ extern i32 g_unk0094c070;
 extern i32 g_unk009d0efc;
 extern i32 g_unk00adf658;
 
+struct Unk_00524100_s {
+  u8 unk_00[0x47b];
+  u8 value; // 0x47b
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00524100
+u8 Unk_00524100_s::Get() { return value; }
+
+struct Unk_00524110_s {
+  u8 unk_00[0x608];
+  i32 value; // 0x608
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00524110
+i32 *Unk_00524110_s::Get() { return &value; }
+
 // FUNCTION: LEGOBATMAN 0x005246d0
 void PCSettingsView2::SetV(i32 v) {
   v430 = v;
@@ -1318,3 +1336,6 @@ void PcCfgDefaultsView::FUN_00524140() {
   }
   f480 = 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x00524fe0
+void Unk_00524fe0(void) {}

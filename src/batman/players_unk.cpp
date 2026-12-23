@@ -2151,6 +2151,12 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     FUN_004b7950((Unk4b7950Arg *)MissionSys);
 }
 
+// FUNCTION: LEGOBATMAN 0x00443b90
+void Unk_00443b90(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005bbf00
+i32 Unk_005bbf00(void) { return 0; }
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005c39c0
 static f32 NuVecMagInline(f32 *v);
@@ -5907,3 +5913,6 @@ void Unk_InlineUser_Hs_005c3e70(f32 *v, i32 i) {
   NuPrim2DAddUVInline(v[0], v[1]);
   NuPrim2DAddXYZInline(v[0], v[1], v[2]);
 }
+
+// FUNCTION: LEGOBATMAN 0x005c8050
+void Unk_005c8050(void) {}

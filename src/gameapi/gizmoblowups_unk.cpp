@@ -3796,3 +3796,6 @@ void FUN_005dfad0(Obj005dfad0 *obj) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005dfc10
+void Unk_005dfc10(void) {}

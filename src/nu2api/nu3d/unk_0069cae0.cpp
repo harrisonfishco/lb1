@@ -116,6 +116,14 @@ struct VirtualStackAllocator { // size 0x10
 
 // TCS layout, from saga-pc gamelib/util/CRC16.h
 
+struct Unk_0069cd90_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0069cd90
+i32 Unk_0069cd90_s::Get() { return value; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
 // FUNCTION: LEGOBATMAN 0x0069cda0

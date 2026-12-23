@@ -53,3 +53,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_004db840(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
+
+// FUNCTION: LEGOBATMAN 0x004db870
+void Unk_004db870(void) {}

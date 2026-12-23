@@ -1025,3 +1025,6 @@ ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {
   addtype.fns.add_level_sfx_fn = GizPanels_AddLevelSfx;
   return &addtype;
 }
+
+// FUNCTION: LEGOBATMAN 0x004916b0
+void Unk_004916b0(void) {}

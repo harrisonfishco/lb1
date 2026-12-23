@@ -75,6 +75,24 @@ void NuSoundSetVolumeF(NuSoundVolIf *self, float volume) {
   self->vt->set_volume(self, v);
 }
 
+struct Unk_00533d60_s {
+  u8 unk_00[0xd14];
+  u8 value; // 0xd14
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00533d60
+void Unk_00533d60_s::Set(u8 v) { value = v; }
+
+struct Unk_00533d70_s {
+  u8 unk_00[0xd18];
+  i32 value; // 0xd18
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00533d70
+i32 Unk_00533d70_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x00533d90
 void *FUN_00533d90(void) {
   return g_unk009e6e20 ? g_unk009e6e20 : g_unk029f3d20;
@@ -901,6 +919,9 @@ int NuSoundUnk005356a0(int which) {
   return g_nuSoundObjs[which]->Unk005398f0();
 }
 
+// FUNCTION: LEGOBATMAN 0x00535710
+void Unk_00535710(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00535720
 int NuSoundGetStateUnk(int which) {
   if (which)
@@ -915,6 +936,42 @@ int NuSoundUnk00535740(int flag) {
     return NuSoundGetStateUnk(g_nuSoundUnk009e6de0);
   return NuSoundGetStateUnk(g_unk0094eabc);
 }
+
+// FUNCTION: LEGOBATMAN 0x00535860
+i32 Unk_00535860(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00535880
+void Unk_00535880(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535890
+i32 Unk_00535890(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x005358a0
+i32 Unk_005358a0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x005358b0
+i32 Unk_005358b0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x005358c0
+i32 Unk_005358c0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x005358d0
+i32 Unk_005358d0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x005358e0
+void Unk_005358e0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005358f0
+void Unk_005358f0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535900
+i32 Unk_00535900(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00535910
+i32 Unk_00535910(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00535920
+i32 Unk_00535920(void) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x00535930
 void NuSoundSetUnk009e6e18(int value) { g_nuSoundUnk009e6e18 = value; }
@@ -999,6 +1056,15 @@ int g_nuSoundUnk009e6dd0;
 int g_nuSoundUnk009e6dd8;
 // GLOBAL: LEGOBATMAN 0x009e6ddc
 void *g_nuSoundUnk009e6ddc;
+
+// FUNCTION: LEGOBATMAN 0x00535940
+void Unk_00535940(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535950
+void Unk_00535950(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535960
+void Unk_00535960(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00535970
 void NuSoundUnk00535970(int value, int count) {
@@ -1201,14 +1267,53 @@ void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5,
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x005359e0
+void Unk_005359e0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x005359f0
 void Unk_005359f0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00535a00
 void Unk_00535a00(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00535a30
+void Unk_00535a30(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535a40
+void Unk_00535a40(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535a60
+void Unk_00535a60(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535a70
+void Unk_00535a70(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00535a80
 void Unk_00535a80(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535ab0
+void Unk_00535ab0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535ac0
+void Unk_00535ac0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535ad0
+void Unk_00535ad0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535ae0
+void Unk_00535ae0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535af0
+void Unk_00535af0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535b00
+void Unk_00535b00(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535b10
+void Unk_00535b10(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00535b50
+void Unk_00535b50(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00535b60
 extern "C" void NuSoundAddRumble() {}
@@ -1232,6 +1337,22 @@ void Unk_00535b80(void) {}
 void Unk_00535b90(void) {}
 
 extern int g_unk009e6e28;
+
+// FUNCTION: LEGOBATMAN 0x00535ba0
+i32 Unk_00535ba0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00535bb0
+i32 Unk_00535bb0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00535bc0
+i32 Unk_00535bc0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00535bd0
+i32 Unk_00535bd0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00535be0
+i32 Unk_00535be0(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x00535bf0
 bool FUN_00535bf0(void) { return g_unk009e6e28 != 0; }
 
@@ -1259,11 +1380,23 @@ void NuSoundSetScaledValue(f32 v) { g_unk0094ead8 = (i32)(v * 1000.0); }
 // FUNCTION: LEGOBATMAN 0x00535c90
 void Unk_00535c90(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00535ca0
+void Unk_00535ca0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00535cb0
 void Unk_00535cb0(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00535d70
+i32 Unk_00535d70(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x00535d80
 int ReturnZero_00535d80(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00535d90
+i32 Unk_00535d90(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00535da0
+i32 Unk_00535da0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00535db0
 int ReturnZero_00535db0(void) { return 0; }
@@ -1352,6 +1485,9 @@ struct Unk535df0Mgr {
   Unk535df0If *d80;
   void Shutdown();
 };
+
+// FUNCTION: LEGOBATMAN 0x00535dc0
+i32 Unk_00535dc0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00535df0
 void Unk535df0Mgr::Shutdown() {

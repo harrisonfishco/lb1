@@ -1091,3 +1091,6 @@ void FUN_005a8400(char *world, char *obj) {
   if (!(0.0f < dur))
     *(f32 *)(obj + 0x98c) = 0.5f;
 }
+
+// FUNCTION: LEGOBATMAN 0x005a8c80
+void Unk_005a8c80(void) {}

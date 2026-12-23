@@ -552,3 +552,6 @@ ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {
   plug_gizmotype_id = type_id;
   return &addtype;
 }
+
+// FUNCTION: LEGOBATMAN 0x0066f150
+void Unk_0066f150(void) {}

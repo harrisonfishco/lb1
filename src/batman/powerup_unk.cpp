@@ -1360,3 +1360,6 @@ void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x0048eed0
+void Unk_0048eed0(void) {}

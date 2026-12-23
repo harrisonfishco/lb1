@@ -64,6 +64,9 @@ f32 NuMusic::GetDuck() {
   return 1.0f;
 }
 
+// FUNCTION: LEGOBATMAN 0x005362a0
+NuMusic *Unk_005362a0(void) { return the_music_player; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nusound_music.cpp
 // FUNCTION: LEGOBATMAN 0x005362b0
@@ -76,6 +79,9 @@ NuMusic::NuMusic() {
   for (i32 i = 0; i < 6; i++)
     class_volumes[i] = 1.0f;
 }
+
+// FUNCTION: LEGOBATMAN 0x00536300
+void Unk_00536300(void) {}
 
 // from saga-pc nu2api/nusound_music.cpp
 // FUNCTION: LEGOBATMAN 0x00536310
@@ -1764,6 +1770,9 @@ i32 NuMusic::PlayTrack(u32 class_mask) { return PlayTrackI(class_mask, 0); }
 void Unk_InlineUser_numusic_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// FUNCTION: LEGOBATMAN 0x00539200
+void Unk_00539200(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00539210
 void Unk_00539210(void) {}

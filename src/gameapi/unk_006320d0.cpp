@@ -617,3 +617,6 @@ void FUN_00633360(List006326a0 *list, nuvec_s *a, nuvec_s *pos, char **objs,
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x006334e0
+void Unk_006334e0(void) {}

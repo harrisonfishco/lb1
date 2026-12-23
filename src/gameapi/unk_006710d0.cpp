@@ -115,6 +115,15 @@ extern f32 g_unk009684a4; // spin wipe angle in degrees
 
 void FUN_0071b8c0(i32 *pos, f32 *uv, i32 count, u32 colour, void *material);
 
+struct Unk_00670d10_s {
+  u8 unk_00[0x34];
+  i32 value; // 0x34
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00670d10
+i32 Unk_00670d10_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x00670d20
 void SetFramesToWait(u32 frames) { FRAMES_TO_WAIT = frames; }
 

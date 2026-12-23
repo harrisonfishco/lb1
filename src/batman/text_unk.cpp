@@ -118,6 +118,15 @@ typedef struct PC_WINDOW_OPTIONS { // size 0x460
 #endif
 } PC_WINDOW_OPTIONS;
 
+struct Unk_00408730_s {
+  u8 unk_00[0x430];
+  i32 value; // 0x430
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00408730
+i32 Unk_00408730_s::Get() { return value; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCore.cpp
 // FUNCTION: LEGOBATMAN 0x00408740
@@ -129,6 +138,27 @@ i32 PC_WINDOW_OPTIONS::GetBloomMethod() { return bloommethod; }
 i32 PC_WINDOW_OPTIONS::GetDesiredBloomMethod() { return desiredbloommethod; }
 
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
+
+struct Unk_00408760_s {
+  u8 unk_00[0x448];
+  i32 value; // 0x448
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00408760
+i32 Unk_00408760_s::Get() { return value; }
+
+struct Unk_00408770_s {
+  u8 unk_00[0x44c];
+  u8 value; // 0x44c
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00408770
+u8 Unk_00408770_s::Get() { return value; }
+
+// FUNCTION: LEGOBATMAN 0x00408820
+void Unk_00408820(void) {}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legogame/pcbatman.cpp
@@ -334,6 +364,9 @@ extern f32 DAT_00a97cb0, DAT_00a97cb4, DAT_00a97cb8, DAT_00a97cd8, DAT_00a97cdc;
 extern i32 DAT_00a97cbc;
 void FUN_006f0220(f32 a, f32 b, i32 c, i32 d, i32 e, i32 f, f32 g, f32 h,
                   f32 i);
+
+// FUNCTION: LEGOBATMAN 0x00409130
+void Unk_00409130(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00409140
 void FUN_00409140(void) {

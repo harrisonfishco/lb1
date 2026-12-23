@@ -280,11 +280,38 @@ struct Depth_00518500 {
   void StepDepth();
 };
 
+struct Unk_005184f0_s {
+  u8 unk_00[0x2cc];
+  i32 value; // 0x2cc
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x005184f0
+i32 Unk_005184f0_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x00518500
 void Depth_00518500::StepDepth() { depth = (f32)(depth - (f64)0.05f); }
 
 // FUNCTION: LEGOBATMAN 0x00518530
 bool Field20_00518530::Has20() { return field20 != 0; }
+
+struct Unk_00518540_s {
+  u8 unk_00[0x30];
+  i32 value; // 0x30
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00518540
+i32 Unk_00518540_s::Get() { return value; }
+
+struct Unk_00518550_s {
+  u8 unk_00[0x34];
+  i32 value; // 0x34
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00518550
+i32 Unk_00518550_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00518560
 ThisRet_00518560 *ThisRet_00518560::Self() { return this; }
@@ -294,6 +321,24 @@ struct Field870_005185b0 {
   int field870;
   int Get870();
 };
+
+struct Unk_00518570_s {
+  u8 unk_00[0x20];
+  i32 value; // 0x20
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00518570
+i32 Unk_00518570_s::Get() { return value; }
+
+struct Unk_00518580_s {
+  u8 unk_00[0x930];
+  i32 value; // 0x930
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00518580
+i32 *Unk_00518580_s::Get() { return &value; }
 
 // FUNCTION: LEGOBATMAN 0x005185b0
 int Field870_005185b0::Get870() { return field870; }
@@ -307,6 +352,15 @@ struct Color_00518630 {
   f32 b;
   u32 Pack(u32 a);
 };
+
+struct Unk_005185c0_s {
+  u8 unk_00[0x360];
+  i32 value; // 0x360
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x005185c0
+i32 Unk_005185c0_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00518630
 u32 Color_00518630::Pack(u32 a) {
@@ -341,6 +395,23 @@ u32 Color_005186c0::Pack(u32 a) {
 f32 SeekValF(f32 current, f32 target, f32 rate);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 i32 GetMenuID();
+
+struct Unk_00518810_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00518810
+i32 Unk_00518810_s::Get() { return value; }
+
+struct Unk_00518840_s {
+  u8 unk_00[0x4];
+  f32 value; // 0x4
+  f32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00518840
+f32 Unk_00518840_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00519f60
 void WorldMap::RenderTrueHeroInfo(f32 dt) {
@@ -1283,3 +1354,9 @@ void Unk_InlineUser_AddSub_00518380(f32 *v) {
 
 // Keeps the vector wrapper copies above alive.
 void Unk_InlineUser_VecWrap_00518410(f32 *v) { NuVec4NormInline(v, v + 4); }
+
+// FUNCTION: LEGOBATMAN 0x0051c6a0
+void Unk_0051c6a0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0051c6b0
+void Unk_0051c6b0(void) {}

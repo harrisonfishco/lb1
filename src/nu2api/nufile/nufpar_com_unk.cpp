@@ -23,6 +23,9 @@ typedef struct nufparpos_s {
   i32 buf_end;   // 0x10
 } NUFPARPOS;
 
+// FUNCTION: LEGOBATMAN 0x006d25b0
+void Unk_006d25b0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006d3e40
 void NuFParGetPos(NUFPAR *parser, NUFPARPOS *position) {
   position->line_num = parser->line_num;

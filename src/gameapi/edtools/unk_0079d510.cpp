@@ -183,6 +183,20 @@ extern i32 g_unk02a125f8;
 // GLOBAL: LEGOBATMAN 0x02a12604
 extern i32 g_unk02a12604;
 
+struct Unk_0079d770_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_0079d770_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079d770
+Unk_0079d770_s::Unk_0079d770_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0079d780
 void EdRegistry::RegisterBaseTypes() {
   g_unk02a125d8 = RegisterType("Char", 1, FUN_0079d240, 0);

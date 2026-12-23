@@ -512,6 +512,9 @@ void GizFlock_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00666490
+i32 Unk_00666490(i32 a) { return a; }
+
 // FUNCTION: LEGOBATMAN 0x00666560
 char *GizFlock_GetGizmoName(GIZMO *gizmo) {
   return gizmo != NULL ? ((GIZFLOCK *)gizmo->object)->name : NULL;
@@ -2275,3 +2278,6 @@ void Unk_InlineUser_Dot_00665af0(f32 *v) {
   v[12] = NuVecDotInline(v, v + 4);
   v[13] = NuVecMagSqrInline(v);
 }
+
+// FUNCTION: LEGOBATMAN 0x0066c270
+void Unk_0066c270(void) {}

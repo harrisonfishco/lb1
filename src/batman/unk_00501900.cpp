@@ -75,6 +75,9 @@ void Unk00501a40(Unk00501a40Obj *obj) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00501b70
+void Unk_00501b70(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00501bd0
 void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
   Top00501bd0 *t;

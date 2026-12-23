@@ -139,3 +139,6 @@ void FUN_00594f50(f32 dt) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00595070
+void Unk_00595070(void) {}

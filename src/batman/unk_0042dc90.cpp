@@ -653,6 +653,15 @@ struct Unk42ddb0 {
 };
 i32 CurrentAnim(void *packet);
 
+struct Unk_0042dda0_s {
+  u8 unk_00[0x30];
+  i32 value; // 0x30
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0042dda0
+i32 Unk_0042dda0_s::Get() { return value; }
+
 // STUB: LEGOBATMAN 0x0042ddb0
 // (takes the object in eax, as called by 0x42e500)
 static __declspec(noinline) void FUN_0042ddb0(Unk42ddb0 *o) {

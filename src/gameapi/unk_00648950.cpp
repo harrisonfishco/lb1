@@ -466,3 +466,6 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
   }
   return open;
 }
+
+// FUNCTION: LEGOBATMAN 0x00649770
+void Unk_00649770(void) {}

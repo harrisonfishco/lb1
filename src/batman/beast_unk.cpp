@@ -986,6 +986,9 @@ f32 FUN_004b8940(void *obj, f32 *out);
 i32 IsByte9e1NotEight(void *obj);
 i32 Unk_0065c4c0(char *obj);
 
+// FUNCTION: LEGOBATMAN 0x004cff90
+i32 Unk_004cff90(void) { return 0; }
+
 // STUB: LEGOBATMAN 0x004cffa0
 void FUN_004cffa0(void *obj, f32 *arg2, f32 lim, f32 rate, f32 *arg5) {
   char *o = (char *)obj;

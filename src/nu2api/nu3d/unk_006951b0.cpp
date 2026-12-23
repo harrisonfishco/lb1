@@ -490,6 +490,15 @@ struct PC_SHADER_PARAMETER_LOCAL { // size 0xc
 #endif
 };
 
+struct Unk_00695c30_s {
+  u8 unk_00[0x14];
+  i32 value; // 0x14
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00695c30
+i32 Unk_00695c30_s::Get() { return value >= 0; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobject.cpp
 // FUNCTION: LEGOBATMAN 0x00695c70
@@ -575,6 +584,49 @@ static const char *PCShaderFindConstant(ShaderUniformRecord *uniform,
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
 
+struct Unk_00695c80_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00695c80
+i32 Unk_00695c80_s::Get() { return value; }
+
+struct Unk_00695c90_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00695c90
+void Unk_00695c90_s::Set(i32 v) { value = v; }
+
+struct Unk_00695ca0_s {
+  Unk_00695ca0_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00695ca0
+Unk_00695ca0_s *Unk_00695ca0_s::Get() { return this; }
+
+// FUNCTION: LEGOBATMAN 0x00695cb0
+i32 Unk_00695cb0(void) { return g_unk009d10c4; }
+
+// GLOBAL: LEGOBATMAN 0x00b109d0
+extern u8 g_unk00b109d0[];
+
+// FUNCTION: LEGOBATMAN 0x00695cc0
+u8 *Unk_00695cc0(void) { return g_unk00b109d0; }
+
+// GLOBAL: LEGOBATMAN 0x029dcc08
+extern i32 g_unk029dcc08;
+
+// FUNCTION: LEGOBATMAN 0x00695cd0
+i32 Unk_00695cd0(void) { return g_unk029dcc08; }
+
+// FUNCTION: LEGOBATMAN 0x00695ce0
+void Unk_00695ce0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00695cf0
 static f32 *NuColourUnpackToFloats4(u32 colour, f32 *out) {
   out[0] = (f32)(colour & 0xff) / 255.0;
@@ -622,6 +674,10 @@ extern f64 g_clampLimit_86f908;
 static inline f32 ClampF32(f32 x) {
   return x < 0.0f ? 0.0f : (x > g_clampLimit_86f908 ? g_clampMax_86f904 : x);
 }
+
+// FUNCTION: LEGOBATMAN 0x00695da0
+i32 Unk_00695da0(i32 a) { return a; }
+
 // FUNCTION: LEGOBATMAN 0x00695db0
 i32 ClampPositiveF32(f32 x) {
   f32 r = ClampF32(x);

@@ -17,6 +17,13 @@ struct ShaderIterDeref {
   void **Deref();
 };
 
+struct Unk_0069dc40_s {
+  Unk_0069dc40_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0069dc40
+Unk_0069dc40_s *Unk_0069dc40_s::Get() { return this; }
+
 // FUNCTION: LEGOBATMAN 0x0069dc50
 void **ShaderIterDeref::Deref() {
   if (container == 0) {
@@ -33,6 +40,18 @@ struct ShaderIterDiff {
   void **ptr;
   i32 Diff(const ShaderIterDiff &other) const;
 };
+
+struct Unk_0069dc80_s {
+  u8 unk_00[0x14];
+  i32 value; // 0x14
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0069dc80
+i32 Unk_0069dc80_s::Get() { return value; }
+
+// FUNCTION: LEGOBATMAN 0x0069dd20
+i32 Unk_0069dd20(void) { return 0x3fffffff; }
 
 // FUNCTION: LEGOBATMAN 0x0069dd30
 i32 ShaderIterDiff::Diff(const ShaderIterDiff &other) const {
@@ -66,6 +85,16 @@ struct ShaderIterAdd {
   ShaderIterAdd &Add(i32 n);
 };
 
+struct Unk_0069dda0_s {
+  Unk_0069dda0_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0069dda0
+Unk_0069dda0_s *Unk_0069dda0_s::Get() { return this; }
+
+// FUNCTION: LEGOBATMAN 0x0069ddb0
+i32 Unk_0069ddb0(void) { return -1; }
+
 // FUNCTION: LEGOBATMAN 0x0069ddc0
 ShaderIterAdd &ShaderIterAdd::Add(i32 n) {
   if (container == 0) {
@@ -87,6 +116,25 @@ std::_Allocate<ShaderParserInclude *>(unsigned int, ShaderParserInclude **);
 
 // FUNCTION: LEGOBATMAN 0x0069dec0
 template char *std::_Allocate<char>(unsigned int, char *);
+
+// FUNCTION: LEGOBATMAN 0x0069df80
+i32 Unk_0069df80(i32 a) { return a; }
+
+// FUNCTION: LEGOBATMAN 0x0069e010
+void Unk_0069e010(void) {}
+
+typedef struct Unk_0069e050_s {
+  i32 value; // 0x0
+} Unk_0069e050_t;
+
+// FUNCTION: LEGOBATMAN 0x0069e050
+i32 Unk_0069e050(Unk_0069e050_t *p) { return p->value; }
+
+// FUNCTION: LEGOBATMAN 0x0069e090
+i32 Unk_0069e090(i32 a) { return a; }
+
+// FUNCTION: LEGOBATMAN 0x0069e100
+void Unk_0069e100(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0069e110
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -186,6 +234,9 @@ struct ShaderIterDiffB {
   i32 Diff(const ShaderIterDiffB &other) const;
 };
 
+// FUNCTION: LEGOBATMAN 0x0069e480
+i32 Unk_0069e480(void) { return 0x3fffffff; }
+
 // FUNCTION: LEGOBATMAN 0x0069e4b0
 i32 ShaderIterDiffB::Diff(const ShaderIterDiffB &other) const {
   if (container == 0 || container != other.container) {
@@ -240,6 +291,19 @@ struct ShaderParseStack {
   void PushNode(u32 arg);
   void PushNode2(u32 arg);
 };
+
+// FUNCTION: LEGOBATMAN 0x0069e550
+i32 Unk_0069e550(void) { return -2; }
+
+// FUNCTION: LEGOBATMAN 0x0069e620
+void Unk_0069e620(void) {}
+
+typedef struct Unk_0069e630_s {
+  i32 value; // 0x0
+} Unk_0069e630_t;
+
+// FUNCTION: LEGOBATMAN 0x0069e630
+i32 Unk_0069e630(Unk_0069e630_t *p) { return p->value; }
 
 // FUNCTION: LEGOBATMAN 0x0069e920
 void ShaderParseStack::PushNode(u32 arg) {
@@ -476,6 +540,9 @@ Unk0069f030String &Unk0069f030String::erase(u32 pos, u32 n) {
   }
   return *this;
 }
+
+// FUNCTION: LEGOBATMAN 0x0069f0c0
+void __stdcall Unk_0069f0c0(i32 a, i32 b) {}
 
 // FUNCTION: LEGOBATMAN 0x0069f110
 void StdString::FUN_0069f110(u32 n, u32 keep) {
@@ -1857,6 +1924,21 @@ void PtrVecInsert::InsertN(PtrVecIt where, u32 count, int *const &val) {
       }
     }
   }
+}
+
+struct Unk_006a0a10_s {
+  u8 unk_00[0x4];
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  i32 field_0c; // 0xc
+  Unk_006a0a10_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x006a0a10
+Unk_006a0a10_s::Unk_006a0a10_s() {
+  field_04 = 0;
+  field_08 = 0;
+  field_0c = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006a0a20

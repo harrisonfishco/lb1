@@ -438,3 +438,6 @@ extern "C" i32 EdFileBackup(char *source, char *destination) {
     NuFileClose(output);
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x0059d670
+void Unk_0059d670(void) {}

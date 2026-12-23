@@ -99,6 +99,9 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 i32 GetSfxId(const char *name);
 i32 GetSfxFlag15(i32 id);
 
+// FUNCTION: LEGOBATMAN 0x00674dc0
+void Unk_00674dc0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00674dd0
 i32 SpecialSfxLoad(char *path, SpecialSfxWorld *world) {
   i32 version;

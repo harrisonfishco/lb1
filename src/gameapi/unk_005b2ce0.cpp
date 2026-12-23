@@ -1780,3 +1780,6 @@ ADDGIZMOTYPE *Spinner_RegisterGizmo(i32 type_id) {
   addtype.fns.load_fn = GizSpinner_Load;
   return &addtype;
 }
+
+// FUNCTION: LEGOBATMAN 0x005b6c40
+void Unk_005b6c40(void) {}

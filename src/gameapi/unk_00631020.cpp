@@ -616,3 +616,6 @@ void FUN_00631c70(Obj631c70 *obj) {
   obj->f1304 = 0;
   obj->f1308 = 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x00631d20
+void Unk_00631d20(void) {}

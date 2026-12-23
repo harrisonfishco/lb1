@@ -88,6 +88,30 @@ i32 saveload_getinfo(void) {
   return count;
 }
 
+// FUNCTION: LEGOBATMAN 0x0067b1b0
+i32 Unk_0067b1b0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x0067b1c0
+i32 Unk_0067b1c0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x0067b1d0
+i32 Unk_0067b1d0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x0067b1e0
+i32 Unk_0067b1e0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x0067b1f0
+i32 Unk_0067b1f0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x0067b200
+i32 Unk_0067b200(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x0067b210
+i32 Unk_0067b210(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x0067b220
+i32 Unk_0067b220(void) { return 0; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x0067b230
@@ -196,6 +220,12 @@ i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0067b5c0
+i32 Unk_0067b5c0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x0067b5d0
+i32 Unk_0067b5d0(void) { return 0; }
+
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x0067b5e0
 void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash) {
@@ -275,3 +305,6 @@ i32 saveloadAutoSave(void *buffer, i32 size, u32 hash) {
   saveloadASSave(saveload_autosave, buffer, size, hash);
   return 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x0067b770
+void Unk_0067b770(void) {}

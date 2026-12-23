@@ -2040,6 +2040,20 @@ char const *EdFileOutputStream::BeginBlock(char const *name) {
   return name;
 }
 
+struct Unk_007a0570_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_007a0570_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x007a0570
+Unk_007a0570_s::Unk_007a0570_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x007a06f0
 i32 ClassObject::GetAttributeData(i32 attribute, i32 requested_type, void *data,
                                   i32 data_size) {
@@ -3100,6 +3114,20 @@ void SplineHelper::GeneratePoints(i32, i32) {
        spline = spline->next) {
     spline->GenPointsAndCentre();
   }
+}
+
+struct Unk_007a2fc0_s {
+  i32 field_00; // 0x0
+  i32 field_04; // 0x4
+  i32 field_08; // 0x8
+  Unk_007a2fc0_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x007a2fc0
+Unk_007a2fc0_s::Unk_007a2fc0_s() {
+  field_00 = 0;
+  field_04 = 0;
+  field_08 = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x007a2fd0

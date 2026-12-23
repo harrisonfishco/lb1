@@ -1328,6 +1328,20 @@ struct NETMESSAGE {
   void Read(const void *dst, i32 size, i32 count);
 };
 
+struct Unk_005e99c0_s {
+  Unk_005e99c0_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x005e99c0
+Unk_005e99c0_s *Unk_005e99c0_s::Get() { return this; }
+
+struct Unk_005e99d0_s {
+  Unk_005e99d0_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x005e99d0
+Unk_005e99d0_s *Unk_005e99d0_s::Get() { return this; }
+
 // FUNCTION: LEGOBATMAN 0x005e99e0
 void NETMESSAGE::Write16(void *src) {
   if (data != 0) {
@@ -1374,6 +1388,13 @@ void NETMESSAGE::ReadS16(void *dst) {
     read += 2;
   }
 }
+
+struct Unk_005e9af0_s {
+  Unk_005e9af0_s *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x005e9af0
+Unk_005e9af0_s *Unk_005e9af0_s::Get() { return this; }
 
 // FUNCTION: LEGOBATMAN 0x005e9b00
 void NETMESSAGE::Write(const void *src, i32 size, i32 count) {
@@ -3167,3 +3188,6 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
   if (type->fn[0] != NULL)
     type->fn[0](bolt);
 }
+
+// FUNCTION: LEGOBATMAN 0x005ed980
+void Unk_005ed980(void) {}

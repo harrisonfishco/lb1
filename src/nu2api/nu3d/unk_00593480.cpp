@@ -362,3 +362,9 @@ i32 NuFmvPlayV(i32 option, ...) {
   NuPadUpdatePads();
   return 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x00594060
+void Unk_00594060(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005940a0
+void Unk_005940a0(void) {}

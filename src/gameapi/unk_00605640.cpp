@@ -1336,3 +1336,6 @@ i32 FUN_00608980(Unk00608980Obj *o) {
   o->vz = 0.0f;
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x00608af0
+void Unk_00608af0(void) {}

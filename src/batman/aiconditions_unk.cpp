@@ -940,6 +940,9 @@ i32 FUN_0073c990(f32 v);
 extern f32 ai_moveradius;
 extern f64 g_unk008543d8;
 
+// FUNCTION: LEGOBATMAN 0x00445760
+void Unk_00445760(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00445770
 static void CreatureInteractionOrbit(Ai2DObj *object, nuvec_s *difference,
                                      Ai2DObj *centre, f32 radius) {
@@ -2593,6 +2596,9 @@ void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count) {
   }
   return system;
 }
+
+// FUNCTION: LEGOBATMAN 0x0044c550
+void Unk_0044c550(void) {}
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0044c560

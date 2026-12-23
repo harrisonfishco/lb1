@@ -76,6 +76,25 @@ struct Unk_005329c0 {
   u8 a;
   u8 b;
 };
+
+struct Unk_00532980_s {
+  u8 unk_00[0x434];
+  i32 value; // 0x434
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00532980
+i32 Unk_00532980_s::Get() { return value; }
+
+struct Unk_005329b0_s {
+  u8 unk_00[0x464];
+  u8 value; // 0x464
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x005329b0
+u8 Unk_005329b0_s::Get() { return value; }
+
 // FUNCTION: LEGOBATMAN 0x005329c0
 i32 Unk_005329c0::FUN_005329c0() {
   if (b && a)
@@ -95,6 +114,51 @@ struct Unk532a90Option {
 };
 extern "C" void oaInitOption(Unk532a90Option *option);
 extern "C" void oaAddOption(const Unk532a90Option *option);
+
+struct Unk_005329e0_s {
+  u8 unk_00[0x47c];
+  u8 value; // 0x47c
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x005329e0
+u8 Unk_005329e0_s::Get() { return value; }
+
+struct Unk_005329f0_s {
+  u8 unk_00[0x434];
+  i32 value; // 0x434
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x005329f0
+void Unk_005329f0_s::Set(i32 v) { value = v; }
+
+struct Unk_00532a00_s {
+  u8 unk_00[0x476];
+  u8 value; // 0x476
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00532a00
+void Unk_00532a00_s::Set(u8 v) { value = v; }
+
+struct Unk_00532a10_s {
+  u8 unk_00[0x47c];
+  u8 value; // 0x47c
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00532a10
+void Unk_00532a10_s::Set(u8 v) { value = v; }
+
+struct Unk_00532a20_s {
+  u8 unk_00[0x48c];
+  i32 value; // 0x48c
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00532a20
+void Unk_00532a20_s::Set(i32 v) { value = v; }
 
 // FUNCTION: LEGOBATMAN 0x00532a90
 void FUN_00532a90(void) {

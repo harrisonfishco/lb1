@@ -2050,5 +2050,8 @@ draw:
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x004a6250
+void Unk_004a6250(void) {}
+
 // FUNCTION: LEGOBATMAN 0x004a6260
 void Unk_004a6260(void) {}

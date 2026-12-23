@@ -1566,3 +1566,9 @@ int FUN_005e7ab0(int key) {
   }
   return -1;
 }
+
+// FUNCTION: LEGOBATMAN 0x005e7af0
+void Unk_005e7af0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005e7b00
+void Unk_005e7b00(void) {}

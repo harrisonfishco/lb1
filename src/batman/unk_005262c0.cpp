@@ -186,6 +186,15 @@ PC_STICKYKEYS PcToggleKeys;
 // GLOBAL: LEGOBATMAN 0x0094d3dc
 PC_FILTERKEYS PcFilterKeys;
 
+struct Unk_00526370_s {
+  u8 unk_00[0x484];
+  i32 value; // 0x484
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00526370
+void Unk_00526370_s::Set(i32 v) { value = v; }
+
 // from saga-pc nu2api/pc_window.cpp
 // FUNCTION: LEGOBATMAN 0x005263d0
 extern "C" void SetAccessibility(u8 restore) {

@@ -625,3 +625,6 @@ Unk418870Slot *Unk_00418870(char *obj, i32 unused, f32 radius) {
   }
   return result;
 }
+
+// FUNCTION: LEGOBATMAN 0x00418970
+f32 Unk_00418970(void) { return g_cableUnk009c54a0; }

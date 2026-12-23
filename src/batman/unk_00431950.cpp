@@ -49,6 +49,12 @@ struct Unk431ac0Ctr {
   f32 g;
 };
 
+// GLOBAL: LEGOBATMAN 0x00acad30
+extern u8 g_unk00acad30[];
+
+// FUNCTION: LEGOBATMAN 0x00431a70
+u8 *Unk_00431a70(void) { return g_unk00acad30; }
+
 // FUNCTION: LEGOBATMAN 0x00431ac0
 f32 FUN_00431ac0(Unk431ac0Ctr *c, f32 delta) {
   if (c) {
@@ -321,6 +327,9 @@ void InitGameBeforeConfig(void) {
   g_unk00941058[7] = 0x50;
   g_unk009cae40[2] = 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x00432280
+i32 Unk_00432280(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00432380
 i32 Unk_GetDefaultSfx(Unk432380Obj *obj, i32 sfx) {
@@ -625,6 +634,15 @@ i32 NearbyPlayerCheck_00432eb0() {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00433110
+u8 Unk_00433110(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00433120
+void Unk_00433120(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00433130
+i32 Unk_00433130(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x00433140
 int ReturnZero_00433140() { return 0; }
 
@@ -670,6 +688,30 @@ extern u32 g_unk00acb834;
 extern i8 g_unk009ce749;
 extern i8 g_unk009ce74a;
 extern i16 g_unk00936438;
+
+// FUNCTION: LEGOBATMAN 0x004332d0
+i32 Unk_004332d0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x004332e0
+i32 Unk_004332e0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x004332f0
+i32 Unk_004332f0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00433300
+i32 Unk_00433300(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x004334c0
+i32 Unk_004334c0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00433570
+i32 Unk_00433570(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x004335d0
+void Unk_004335d0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x004335e0
+void Unk_004335e0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00433600
 void CharFlagsUpdate_00433600() {
@@ -734,6 +776,18 @@ void CharFlagsUpdate_00433600() {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00433850
+i32 Unk_00433850(void) { return -1; }
+
+// FUNCTION: LEGOBATMAN 0x00433860
+i32 Unk_00433860(void) { return 0; }
+
+// GLOBAL: LEGOBATMAN 0x00937bdc
+extern i32 g_unk00937bdc;
+
+// FUNCTION: LEGOBATMAN 0x00433870
+i32 Unk_00433870(void) { return g_unk00937bdc; }
+
 // FUNCTION: LEGOBATMAN 0x004338a0
 i32 EpisodeObjMatchesFirst(EpisodeCheckObj *obj) {
   if (g_unk009c5a00 != 0 && g_unk009c59cc->flag == 0 && obj->active != 0 &&
@@ -787,6 +841,12 @@ void FUN_00433c40(char *obj) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00433de0
+i32 Unk_00433de0(void) { return -1; }
+
+// FUNCTION: LEGOBATMAN 0x00433df0
+i32 Unk_00433df0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x00434090
 void FUN_00434090(char *dst) {

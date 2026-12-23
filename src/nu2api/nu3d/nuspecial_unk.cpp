@@ -1122,6 +1122,12 @@ void NuQFntPopCoordinateSystem(void) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x029f3f34
+extern i32 g_unk029f3f34;
+
+// FUNCTION: LEGOBATMAN 0x007103e0
+i32 Unk_007103e0(void) { return g_unk029f3f34; }
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007103f0
 u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode) {
@@ -1612,8 +1618,86 @@ static void *GHGTextureProgramsPC = 0;
 // FUNCTION: LEGOBATMAN 0x00710ff0
 void Unk_00710ff0(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00711000
+void Unk_00711000(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00711010
+u8 Unk_00711010(void) { return 32; }
+
+// FUNCTION: LEGOBATMAN 0x00711020
+u8 Unk_00711020(void) { return 32; }
+
+// FUNCTION: LEGOBATMAN 0x00711030
+void Unk_00711030(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00711040
+void Unk_00711040(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00711050
+void Unk_00711050(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00711060
+i32 Unk_00711060(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00711070
+i32 Unk_00711070(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00711080
+i32 Unk_00711080(void) { return 1; }
+
 // FUNCTION: LEGOBATMAN 0x00711090
 void Unk_00711090(void) {}
+
+// FUNCTION: LEGOBATMAN 0x007110a0
+void Unk_007110a0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x007110b0
+i32 Unk_007110b0(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x007110c0
+void Unk_007110c0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x007110d0
+void Unk_007110d0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x007110e0
+void Unk_007110e0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x007110f0
+void Unk_007110f0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00711100
+i32 Unk_00711100(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00711110
+i32 Unk_00711110(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00711120
+i32 Unk_00711120(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00711130
+i32 Unk_00711130(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00711140
+i32 Unk_00711140(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00711150
+void Unk_00711150(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00711160
+void Unk_00711160(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00711170
+i32 Unk_00711170(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00711180
+void Unk_00711180(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00711190
+void Unk_00711190(void) {}
+
+// FUNCTION: LEGOBATMAN 0x007111a0
+i32 Unk_007111a0(void) { return 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1633,6 +1717,12 @@ void NuTexAnimProgSysInit(void) {
   nta_sig_on = 0;
   texanim_rand.value = 0;
 }
+
+// GLOBAL: LEGOBATMAN 0x029f3f48
+extern i32 g_unk029f3f48;
+
+// FUNCTION: LEGOBATMAN 0x00711220
+void Unk_00711220(void) { g_unk029f3f48 = 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

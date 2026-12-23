@@ -275,6 +275,15 @@ f32 Unk_InlineUser_007179d0(i32 *modes, u32 *ticks, i32 *flags) {
          TimeUnitsToValue(ticks[2], modes[2], flags[2]);
 }
 
+// GLOBAL: LEGOBATMAN 0x029f3fd8
+extern i32 g_unk029f3fd8;
+
+// FUNCTION: LEGOBATMAN 0x00717ac0
+void Unk_00717ac0(void) { g_unk029f3fd8 = 1; }
+
+// FUNCTION: LEGOBATMAN 0x00717ad0
+void Unk_00717ad0(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00717ae0
 extern "C" void NuTimeBarSetRender() {}
 
@@ -314,6 +323,21 @@ extern f32 g_unk029f3414;
 extern f32 g_unk029e3c6c;
 extern f32 g_unk029edc9c;
 void NuMtxSetZero(numtx_s *m);
+
+// FUNCTION: LEGOBATMAN 0x00717af0
+void Unk_00717af0(void) {}
+
+// GLOBAL: LEGOBATMAN 0x029f3fd0
+extern i32 g_unk029f3fd0;
+
+// FUNCTION: LEGOBATMAN 0x00717b00
+void Unk_00717b00(i32 value) { g_unk029f3fd0 = value; }
+
+// GLOBAL: LEGOBATMAN 0x029f3fd4
+extern i32 g_unk029f3fd4;
+
+// FUNCTION: LEGOBATMAN 0x00717b10
+void Unk_00717b10(i32 value) { g_unk029f3fd4 = value; }
 
 // FUNCTION: LEGOBATMAN 0x00717b20
 void VisibilityTreeInitialise(void) {
@@ -1430,6 +1454,18 @@ typedef struct state_anim_s { // size 0xc
 i32 Action_SetSide(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                    char **args, int argc, int flags, f32 time);
 
+// GLOBAL: LEGOBATMAN 0x029f3fec
+extern i32 g_unk029f3fec;
+
+// FUNCTION: LEGOBATMAN 0x00719880
+void Unk_00719880(i32 value) { g_unk029f3fec = value; }
+
+// GLOBAL: LEGOBATMAN 0x029f3ff0
+extern i32 g_unk029f3ff0;
+
+// FUNCTION: LEGOBATMAN 0x00719890
+void Unk_00719890(i32 value) { g_unk029f3ff0 = value; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007198b0
@@ -1677,6 +1713,30 @@ void NuHGobjPOIMtx(NUHGOBJ_EVAL *object, u8 index, NUMTX *world_matrix,
   NuMtxMulVU0(result, &point->matrix, &joint_matrices[point->joint_index]);
   NuMtxMulVU0(result, result, world_matrix);
 }
+
+// GLOBAL: LEGOBATMAN 0x029f3ff4
+extern i32 g_unk029f3ff4;
+
+// FUNCTION: LEGOBATMAN 0x00719f70
+void Unk_00719f70(i32 value) { g_unk029f3ff4 = value; }
+
+// GLOBAL: LEGOBATMAN 0x029f3ff8
+extern i32 g_unk029f3ff8;
+
+// FUNCTION: LEGOBATMAN 0x00719f80
+void Unk_00719f80(i32 value) { g_unk029f3ff8 = value; }
+
+// GLOBAL: LEGOBATMAN 0x029f3ffc
+extern i32 g_unk029f3ffc;
+
+// FUNCTION: LEGOBATMAN 0x00719f90
+void Unk_00719f90(i32 value) { g_unk029f3ffc = value; }
+
+// GLOBAL: LEGOBATMAN 0x029f4000
+extern i32 g_unk029f4000;
+
+// FUNCTION: LEGOBATMAN 0x00719fa0
+void Unk_00719fa0(i32 value) { g_unk029f4000 = value; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

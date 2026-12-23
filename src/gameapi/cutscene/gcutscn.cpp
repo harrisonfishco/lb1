@@ -1960,6 +1960,9 @@ static CUT_LOAD_RIGID_INSTANCE_SYSTEM *FUN_006cb260(CUT_SCENE_LOAD *scene,
   return instance;
 }
 
+// FUNCTION: LEGOBATMAN 0x006cb430
+void Unk_006cb430(void) {}
+
 // FUNCTION: LEGOBATMAN 0x006cb440
 void PCCutRigidAni3(CutRigAni3Ref *rigid, f32 frame, numtx_s *matrix) {
   f32 *values =
@@ -2568,6 +2571,18 @@ void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame,
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00ad7588
+extern i32 g_unk00ad7588;
+
+// FUNCTION: LEGOBATMAN 0x006cc600
+void Unk_006cc600(i32 value) { g_unk00ad7588 = value; }
+
+// GLOBAL: LEGOBATMAN 0x00ad758c
+extern i32 g_unk00ad758c;
+
+// FUNCTION: LEGOBATMAN 0x006cc610
+void Unk_006cc610(i32 value) { g_unk00ad758c = value; }
+
 // FUNCTION: LEGOBATMAN 0x006cc620
 void GCutsceneSetCallback_ad7590(GCutsceneItemCallback fn) {
   g_cutsceneCallback_ad7590 = fn;
@@ -2577,6 +2592,12 @@ void GCutsceneSetCallback_ad7590(GCutsceneItemCallback fn) {
 void GCutsceneSetCallback_ad7598(GCutsceneCallback fn) {
   g_cutsceneCallback_ad7598 = fn;
 }
+
+// GLOBAL: LEGOBATMAN 0x00ad7594
+extern i32 g_unk00ad7594;
+
+// FUNCTION: LEGOBATMAN 0x006cc640
+void Unk_006cc640(i32 value) { g_unk00ad7594 = value; }
 
 // FUNCTION: LEGOBATMAN 0x006cc650
 void GCutsceneSetCallback_ad759c(GCutsceneCallback fn) {
@@ -2592,6 +2613,36 @@ void GCutsceneSetCallback_ad75a4(GCutsceneCallback fn) {
 void GCutsceneSetCallback_ad75a8(GCutsceneCallback fn) {
   g_cutsceneCallback_ad75a8 = fn;
 }
+
+// GLOBAL: LEGOBATMAN 0x00ad75ac
+extern i32 g_unk00ad75ac;
+
+// FUNCTION: LEGOBATMAN 0x006cc690
+void Unk_006cc690(i32 value) { g_unk00ad75ac = value; }
+
+// GLOBAL: LEGOBATMAN 0x00ad75b0
+extern i32 g_unk00ad75b0;
+
+// FUNCTION: LEGOBATMAN 0x006cc6a0
+void Unk_006cc6a0(i32 value) { g_unk00ad75b0 = value; }
+
+// GLOBAL: LEGOBATMAN 0x00ad75b8
+extern i32 g_unk00ad75b8;
+
+// FUNCTION: LEGOBATMAN 0x006cc6b0
+void Unk_006cc6b0(i32 value) { g_unk00ad75b8 = value; }
+
+// GLOBAL: LEGOBATMAN 0x00ad75bc
+extern i32 g_unk00ad75bc;
+
+// FUNCTION: LEGOBATMAN 0x006cc6c0
+void Unk_006cc6c0(i32 value) { g_unk00ad75bc = value; }
+
+// GLOBAL: LEGOBATMAN 0x00ad75c0
+extern i32 g_unk00ad75c0;
+
+// FUNCTION: LEGOBATMAN 0x006cc6d0
+void Unk_006cc6d0(i32 value) { g_unk00ad75c0 = value; }
 
 // FUNCTION: LEGOBATMAN 0x006cc6e0
 void GCutsceneSetCallback_ad75b4(GCutsceneCallback fn) {
@@ -3202,6 +3253,21 @@ CUT_SCRIPT *Unk_KeepCutScriptRead(NUFPAR *fp, CutVariPtr *buffer, i32 unused) {
   return CutScriptRead(fp, buffer, unused);
 }
 
+// GLOBAL: LEGOBATMAN 0x00ad751c
+extern i32 g_unk00ad751c;
+
+// FUNCTION: LEGOBATMAN 0x006cddb0
+void Unk_006cddb0(void) { g_unk00ad751c = 0; }
+
+// GLOBAL: LEGOBATMAN 0x00ad74d4
+extern i32 g_unk00ad74d4;
+
+// FUNCTION: LEGOBATMAN 0x006cddc0
+void Unk_006cddc0(void) {
+  g_unk00ad751c = 0;
+  g_unk00ad74d4 = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006ce030
 // from saga-pc nu2api/cutscene_include.cpp
 i32 CutTriggerEntryTestMtx(CUT_TRIGGER_ENTRY *entry, NUMTX *mtx, NUVEC *pos,
@@ -3358,6 +3424,9 @@ i32 CutTriggerEntryTest(CUT_TRIGGER_ENTRY *entry, NUVEC *pos_in, f32 radius) {
   }
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x006ce700
+void Unk_006ce700(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006ce780
 void CutTriggerEnable(Unk006ce780 *cs, const char *name) {

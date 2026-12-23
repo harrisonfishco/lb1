@@ -247,6 +247,9 @@ extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius,
 extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
 extern NUVEC PartImpactNormalPrivate;
 
+// FUNCTION: LEGOBATMAN 0x00583970
+void Unk_00583970(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00583980
 i32 PartRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 flags) {
   i32 hit = NewRayCast(position, movement, radius, flags);
@@ -2707,3 +2710,6 @@ void AddScaledVariableShotPARTEffect(i32 effect, NUVEC *position, f32 rate,
 
 // FUNCTION: LEGOBATMAN 0x00588c70
 void Unk_00588c70(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00588c80
+void Unk_00588c80(void) {}

@@ -613,5 +613,11 @@ void *FUN_0065e4d0(void *opaque_system, ANTINODE *node, NUVEC *position,
   return node;
 }
 
+// FUNCTION: LEGOBATMAN 0x0065e640
+void Unk_0065e640(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0065e650
+void Unk_0065e650(void) {}
+
 // FUNCTION: LEGOBATMAN 0x0065e660
 void Unk_0065e660(void) {}

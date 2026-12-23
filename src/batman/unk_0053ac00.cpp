@@ -362,3 +362,9 @@ HRESULT OggReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
 void Unk_InlineUser_unk_0053ac00(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
+
+// FUNCTION: LEGOBATMAN 0x0053b340
+void Unk_0053b340(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0053b350
+void Unk_0053b350(void) {}

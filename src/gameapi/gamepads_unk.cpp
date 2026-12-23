@@ -1613,6 +1613,12 @@ extern u32 g_unk0095f748;
 // GLOBAL: LEGOBATMAN 0x0095f74c
 extern u32 g_unk0095f74c;
 
+// FUNCTION: LEGOBATMAN 0x005a3260
+void Unk_005a3260(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005a3280
+i32 Unk_005a3280(void) { return 0; }
+
 // from saga-pc legoapi/gamepads.cpp
 // FUNCTION: LEGOBATMAN 0x005a3290
 i32 ReadPad(i32 port) {

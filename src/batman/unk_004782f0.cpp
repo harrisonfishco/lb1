@@ -163,6 +163,9 @@ void FUN_004785a0(char *obj) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00478800
+i32 Unk_00478800(void) { return 0; }
+
 // FUNCTION: LEGOBATMAN 0x00478810
 void FUN_00478810(Unk478810Obj *obj) {
   i32 k;

@@ -761,3 +761,6 @@ GameObject_s *FindNearestTarget(GameObject_s *object, f32 range, i32 arc) {
   }
   return best;
 }
+
+// FUNCTION: LEGOBATMAN 0x004fbc80
+void Unk_004fbc80(void) {}

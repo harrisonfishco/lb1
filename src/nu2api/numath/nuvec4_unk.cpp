@@ -22,6 +22,9 @@ typedef struct D3DXMATRIX D3DXMATRIX;
 D3DXMATRIX *__stdcall D3DXMatrixMultiply(D3DXMATRIX *, const D3DXMATRIX *,
                                          const D3DXMATRIX *);
 
+// FUNCTION: LEGOBATMAN 0x00691d00
+i32 Unk_00691d00(void) { return 0; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
 // FUNCTION: LEGOBATMAN 0x00691d30
@@ -219,6 +222,9 @@ f32 randyfloat(void) { return rand() / 32767.0; }
 
 static NUVEC tempvec = {0};
 
+// FUNCTION: LEGOBATMAN 0x006923f0
+i32 Unk_006923f0(void) { return 1; }
+
 // FUNCTION: LEGOBATMAN 0x00692400
 void NuVecInvMtxRotateTranslate_00692400(NUVEC *out, NUVEC *v, NUMTX *m) {
   f32 x = v->x - m->m30;
@@ -397,6 +403,47 @@ struct Unk00692c00Obj {
   void *pixel_shader;
 };
 
+struct Unk_00692aa0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00692aa0
+i32 Unk_00692aa0_s::Get() { return value >= 0; }
+
+struct Unk_00692af0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00692af0
+i32 Unk_00692af0_s::Get() { return value >= 0; }
+
+// FUNCTION: LEGOBATMAN 0x00692b00
+void Unk_00692b00(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00692b10
+void Unk_00692b10(void) {}
+
+struct Unk_00692b60_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00692b60
+i32 Unk_00692b60_s::Get() { return value >= 0; }
+
+// FUNCTION: LEGOBATMAN 0x00692b90
+void Unk_00692b90(void) {}
+
+struct Unk_00692bf0_s {
+  i32 value; // 0x0
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00692bf0
+i32 Unk_00692bf0_s::Get() { return value >= 0; }
+
 // FUNCTION: LEGOBATMAN 0x00692c00
 void Unk00692c00Obj::Unk00692c00() {
   PCDeviceSetVertexShader(vertex_shader);
@@ -440,6 +487,27 @@ extern ShaderManagerHLSL *g_unk00ad3c1c_sm;
 
 inline void *operator new(size_t, void *p, int) { return p; }
 
+// FUNCTION: LEGOBATMAN 0x00692c20
+void Unk_00692c20(void) {}
+
+struct Unk_00692c50_s {
+  u8 unk_00[0x4];
+  i32 value; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00692c50
+i32 Unk_00692c50_s::Get() { return value; }
+
+struct Unk_00692c60_s {
+  u8 unk_00[0x8];
+  i32 value; // 0x8
+  i32 *Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00692c60
+i32 *Unk_00692c60_s::Get() { return &value; }
+
 // FUNCTION: LEGOBATMAN 0x00692c70
 void FUN_00692c70(char **mem, char *end) {
   NuPadUnk006d7400 a;
@@ -451,6 +519,36 @@ void FUN_00692c70(char **mem, char *end) {
   *mem += a.cur - a.start;
   g_unk00ad3c1c_sm = r;
 }
+
+// FUNCTION: LEGOBATMAN 0x00692dc0
+void __stdcall Unk_00692dc0(i32 a, i32 b, i32 c) {}
+
+struct Unk_00692e40_s {
+  u8 unk_00[0x163788];
+  i32 value; // 0x163788
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00692e40
+void Unk_00692e40_s::Set(i32 v) { value = v; }
+
+struct Unk_00692e50_s {
+  u8 unk_00[0x163788];
+  i32 value; // 0x163788
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00692e50
+i32 Unk_00692e50_s::Get() { return value; }
+
+// GLOBAL: LEGOBATMAN 0x00969f00
+extern f32 g_unk00969f00;
+
+// FUNCTION: LEGOBATMAN 0x00692ec0
+void Unk_00692ec0(f32 value) { g_unk00969f00 = value; }
+
+// FUNCTION: LEGOBATMAN 0x00692ed0
+f32 Unk_00692ed0(void) { return g_unk00969f00; }
 
 // FUNCTION: LEGOBATMAN 0x00692f20
 Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
@@ -473,6 +571,9 @@ Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
   }
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x00693000
+void Unk_00693000(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00693010
 void NuShaderManagerReleaseShader(Unk00693010Shader *shader) {
@@ -570,6 +671,9 @@ void FUN_006930d0(ShaderPair *s) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00693110
+void Unk_00693110(f32 value) { g_unk00969f00 = value; }
 
 // FUNCTION: LEGOBATMAN 0x00693120
 f32 NuVec4Unk00969f00(void) { return g_nuvec4Unk00969f00; }

@@ -142,6 +142,15 @@ extern f32 g_unk00a97b90[2];
 extern u16 g_unk00a96380[2];
 extern u16 g_unk00a97b98[2];
 
+// FUNCTION: LEGOBATMAN 0x005a2b00
+void Unk_005a2b00(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005a2b10
+void Unk_005a2b10(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005a2b20
+void Unk_005a2b20(void) {}
+
 // FUNCTION: LEGOBATMAN 0x005a2b30
 f32 FUN_005a2b30(PlayerObj005a2b30 *object) {
   PlayerData005a2b30 *pad;

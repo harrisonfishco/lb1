@@ -167,3 +167,6 @@ i32 FUN_0066e2e0(GAMEANIMSET *set, char *world,
   GameAnimSet_GetFrameRangeUnk00603ea0(set);
   return success;
 }
+
+// FUNCTION: LEGOBATMAN 0x0066e480
+void Unk_0066e480(void) {}

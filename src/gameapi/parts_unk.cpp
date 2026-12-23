@@ -4055,3 +4055,6 @@ void NewTerrain(NUVEC *position, NUVEC *movement, u8 *hit_flags,
                          collision_radius, 1.0f, 0, scan_flags, 0);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x005837b0
+void Unk_005837b0(void) {}

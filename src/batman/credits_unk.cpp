@@ -3832,3 +3832,9 @@ void Unk_InlineUser_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
                              f32 clock, f32 duration) {
   FUN_004a7e70(d, typing, t, t_end, clock, duration);
 }
+
+// FUNCTION: LEGOBATMAN 0x004aed70
+void Unk_004aed70(void) {}
+
+// FUNCTION: LEGOBATMAN 0x004aed80
+void Unk_004aed80(void) {}

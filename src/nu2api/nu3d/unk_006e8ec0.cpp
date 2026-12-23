@@ -425,6 +425,9 @@ void Unk006e8d00Obj::Unk006e8d00(i32 a, i32 b) {
 // FUNCTION: LEGOBATMAN 0x006e8ea0
 void Unk_006e8ea0(void) {}
 
+// FUNCTION: LEGOBATMAN 0x006e8eb0
+void __stdcall Unk_006e8eb0(i32 a, i32 b) {}
+
 // FUNCTION: LEGOBATMAN 0x006e8ec0
 void NuEdgeAAFilter::initTextureResources(i32 width, i32 height) {
   NuEdgeAAFilterGen::initTextureResources(width, height);
@@ -436,3 +439,6 @@ void NuEdgeAAFilter::destroyTextureResources() {
   NuEdgeAAFilterGen::destroyTextureResources();
   attachment.Unk006e8580();
 }
+
+// FUNCTION: LEGOBATMAN 0x006e8f10
+void __stdcall Unk_006e8f10(i32 a, i32 b) {}

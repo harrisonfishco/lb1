@@ -33,6 +33,9 @@ struct Unk00511aa0 {
   void Init(Unk00511aa0Arena *arena, i32 n, u32 value);
 };
 
+// FUNCTION: LEGOBATMAN 0x00511a90
+f32 Unk_00511a90(void) { return 1.6f; }
+
 // FUNCTION: LEGOBATMAN 0x00511aa0
 void Unk00511aa0::Init(Unk00511aa0Arena *arena, i32 n, u32 value) {
   i32 i;

@@ -691,6 +691,9 @@ void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save,
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00653430
+void Unk_00653430(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00653440
 void Unk_00653440(void) {}
 

@@ -119,6 +119,16 @@ extern f32 g_unk0096397c;
 extern void *g_unk00acb71c;
 extern f32 g_unk00963988;
 extern double g_unk00851460;
+
+struct Unk_00618750_s {
+  u8 unk_00[0x34];
+  i32 value; // 0x34
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00618750
+void Unk_00618750_s::Set(i32 v) { value = v; }
+
 // FUNCTION: LEGOBATMAN 0x00618760
 f32 CS_fade_factor(f32 a) {
   if (a <= 0.0f) {
