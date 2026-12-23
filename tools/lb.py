@@ -508,7 +508,9 @@ def fine(file):
 
 def score(addr):
     """(idiomscan's line, the score in its second column; 0 if it gave none)."""
-    out = tool("idiomscan", f"{addr:#x}")
+    out = tool("idiomscan", f"{addr:#x}", keep=10**6)
+    if errors := [l for l in out.splitlines() if re.search(r": (?:fatal )?error C\d+", l)]:  # not below pages of warnings
+        return "does not compile:\n" + "\n".join(errors[:20]), 0.0
     m = re.search(rf"^{addr:08x}\s+(\d+(?:\.\d+)?)\s", out, re.M)
     return out, float(m[1]) if m else 0.0
 
@@ -538,6 +540,8 @@ def why(addr):
         return
     line, pct = score(addr)
     print(line)
+    if line.startswith("does not compile"):
+        return
     if pct and pct < 100:
         distance, shape = structure(addr)
         if distance is None:
@@ -550,7 +554,7 @@ def why(addr):
             print("YOUR EDIT BROKE A NEIGHBOUR that matched before: " + " ".join(now))
     rounds.save()
     if pct == 100:  # the score does not see which global or callee an instruction uses
-        if bad := [l for l in tool("reloccheck", rounds.src.relative_to(ROOT), keep=10**6).splitlines() if l.startswith("BAD")]:
+        if bad := [l for l in tool("reloccheck", rounds.src.relative_to(ROOT), keep=10**6).splitlines() if l.startswith(f"BAD  {addr:08x}+")]:
             print("NOT DONE, a wrong global or callee:\n" + "\n".join(bad))
         return
     out = spots(addr)
