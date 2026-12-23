@@ -29,6 +29,10 @@ Loop guards, rotation, unrolling, search loops, and switch/case lowering.
   i32 word = i / 32; u32 bit = 1 << (i & 31); ... }`; use `i % 32` where the
   original has `and 0x8000001f; jns`.
 - [confirmed] **`i != n` as a loop condition** gives `jne`.
+- [confirmed] **A saved register popped at the shared exit behind a search loop, ours on the
+  fall-through first**: `i = 0; do { if (..) { ..; break; } i++; } while (i < 10);`, not a `for`,
+  although both test at the bottom. Only with a known start (saga-pc `Stage5_Alt_Update`, exact;
+  its second search starts at an unknown index and is a `for`).
 - [confirmed] **`case 0: return;`** gives the `sub eax, 0; je` chain; an explicit
   `return 0` per case keeps separate tails.
 - [confirmed] **`goto next` at the loop end** reproduces an out-of-line "found" block

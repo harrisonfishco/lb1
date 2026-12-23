@@ -89,6 +89,11 @@ Same-TU inlining, header statics, what VC8 knows about the rest of the TU, and T
   with `dst` passed on untouched in `ecx`. So the function itself takes `dst` in `ecx`: a
   member function (0x00499ff0), `__fastcall` (0x005c71c0, and 0x00728910 with `NuMtxCopyRaw`),
   or a `static __declspec(noinline)` with an `Unk_InlineUser_` caller (0x00426fc0, 0x004fe0b0).
+- [confirmed] **One inline constructor, two bodies**: a base constructor defined `inline` in its own
+  .cpp is inlined there and called from every other file, so the derived constructor's copies
+  differ and the linker keeps the first file's. A small constructor in the original that calls its
+  base while ours inlines it: declare the base one in the header, define it in the .cpp (saga-pc
+  `EdOutputStream`: the copy of NetworkObjectManager.obj is the original's, edlevelall.obj's is not).
 
 ## VC8's own STL
 

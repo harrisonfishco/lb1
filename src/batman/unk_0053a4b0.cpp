@@ -436,73 +436,76 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     result = volume_sink->Lock(buffer_write_position, bytes, &ptr[0],
                                &size.v[0], &ptr[1], &size.v[1], 0);
   }
-  if (result < 0) {
-    return 0;
-  }
-  if (size.v[0] < (u32)bytes) {
-    volume_sink->Unlock(ptr[0], 0, ptr[1], 0);
-  } else {
-    if ((flags & 1) != 0) {
-      decoded = 0;
-    } else if (decoded != 0) {
-      if (decoder->Read((u8 *)ptr[0], decoded, &read_count) < 0 ||
-          read_count != (u32)decoded) {
-        decoded_bytes = decoder->GetSize();
+  if (result >= 0) {
+    if (size.v[0] < (u32)bytes) {
+      volume_sink->Unlock(ptr[0], 0, ptr[1], 0);
+    } else {
+      if ((flags & 1) != 0) {
         decoded = 0;
-        if (volume_sink->Stop() >= 0) {
-          stream_state = 0;
+      } else if (decoded != 0) {
+        if (decoder->Read((u8 *)ptr[0], decoded, &read_count) < 0) {
+          decoded_bytes = decoder->GetSize();
+          decoded = 0;
+          if (volume_sink->Stop() >= 0) {
+            stream_state = 0;
+          }
+        } else if (read_count != (u32)decoded) {
+          decoded_bytes = decoder->GetSize();
+          decoded = 0;
+          if (volume_sink->Stop() >= 0) {
+            stream_state = 0;
+          }
         }
       }
-    }
-    if ((loop_flags & 1) != 0) {
-      if (decoded < bytes) {
-        do {
-          decoder->ResetFile();
-          decoded_bytes = 0;
-          i32 block = MIN(decoder->GetSize() - decoded_bytes, bytes - decoded);
-          if (decoder->Read((u8 *)ptr[0] + decoded, block, &read_count) < 0 ||
-              read_count != (u32)block) {
-            decoded_bytes = decoder->GetSize();
-            memset(ptr[0], 0, bytes);
-            if (volume_sink->Stop() >= 0) {
-              stream_state = 0;
+      if ((loop_flags & 1) != 0) {
+        if (decoded < bytes) {
+          i32 block;
+          do {
+            decoder->ResetFile();
+            decoded_bytes = 0;
+            block = MIN(decoder->GetSize() - decoded_bytes, bytes - decoded);
+            if (decoder->Read((u8 *)ptr[0] + decoded, block, &read_count) < 0 ||
+                read_count != (u32)block) {
+              decoded_bytes = decoder->GetSize();
+              memset(ptr[0], 0, bytes);
+              if (volume_sink->Stop() >= 0) {
+                stream_state = 0;
+              }
+              break;
             }
-            decoded = block;
-            break;
-          }
-          decoded += block;
-          if (decoded >= bytes) {
-            decoded = block;
-            break;
-          }
-        } while (1);
-      }
-    } else if (decoded < bytes) {
-      memset((u8 *)ptr[0] + decoded, 0, bytes - decoded);
-      i32 total = buffer_seconds * wave_format.avg_bytes_per_sec;
-      if (decoded != 0) {
-        g_unk009e7c20 = total;
-        g_unk009e7c1c = play_cursor;
-      } else {
-        i32 elapsed;
-        if ((i32)play_cursor >= g_unk009e7c1c) {
-          elapsed = (i32)play_cursor - g_unk009e7c1c;
+            decoded += block;
+          } while (decoded < bytes);
+          decoded = block;
+        }
+      } else if (decoded < bytes) {
+        memset((u8 *)ptr[0] + decoded, 0, bytes - decoded);
+        i32 total = buffer_seconds * wave_format.avg_bytes_per_sec;
+        if (decoded != 0) {
+          g_unk009e7c20 = total;
+          g_unk009e7c1c = play_cursor;
         } else {
-          elapsed = total - g_unk009e7c1c + play_cursor;
-        }
-        g_unk009e7c20 -= elapsed;
-        g_unk009e7c1c = play_cursor;
-        if (g_unk009e7c20 <= 0) {
-          ++pending_bytes;
+          i32 elapsed;
+          if ((i32)play_cursor >= g_unk009e7c1c) {
+            elapsed = (i32)play_cursor - g_unk009e7c1c;
+          } else {
+            elapsed = total - g_unk009e7c1c + play_cursor;
+          }
+          g_unk009e7c20 -= elapsed;
+          g_unk009e7c1c = play_cursor;
+          if (g_unk009e7c20 <= 0) {
+            ++pending_bytes;
+          }
         }
       }
+      volume_sink->Unlock(ptr[0], bytes, ptr[1], 0);
     }
-    volume_sink->Unlock(ptr[0], bytes, ptr[1], 0);
+    decoded_bytes += decoded;
+    buffer_write_position =
+        (u32)(buffer_write_position + bytes) %
+        (u32)(buffer_seconds * wave_format.avg_bytes_per_sec);
+    return 1;
   }
-  decoded_bytes += decoded;
-  buffer_write_position = (u32)(buffer_write_position + bytes) %
-                          (u32)(buffer_seconds * wave_format.avg_bytes_per_sec);
-  return 1;
+  return 0;
 }
 
 struct Unk5398d0 : Unk5393a0 {

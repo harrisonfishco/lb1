@@ -56,6 +56,8 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
   and drop the `previous` local. TextInputSetKeyboardOverride 0x51f370 (saga-pc
   `SetKeyboardUiOverride`, PCInput.cpp:1678) needed it to get the original's
   `value`->ecx / old byte->edx; casts, types and compare order alone did not move it.
+  A `return` counts the same way: `return 1;` closing the last `if` block as well as the
+  function, though VC8 merges the two (0x0045fdf0; saga-pc's twin was a register off without it).
 
 ## memset runs and `or reg, -1`
 

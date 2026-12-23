@@ -36,6 +36,11 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
   `return 0` at the bottom, not early returns.
 - [confirmed] **`G = 1; return 1;`** shares one `mov eax, 1` when the store comes before
   the struct copy (oaInit).
+- [confirmed] **Which `return 0` the arms jump to tells an inlined helper from open code**: a body
+  with several `return 0` written in the function itself sends its failed tests to the last
+  `xor eax, eax` tail; the same body in a `static` helper that gets inlined sends them to the first
+  (saga-pc `eduicbProcessSel`, exact written out, two `je` off with the helper; early returns,
+  `if`/`else`, `return helper();` and `helper(); return 0;` all gave the same two).
 
 ## `||`, `&&` and repeated tests
 
