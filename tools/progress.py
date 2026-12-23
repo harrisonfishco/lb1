@@ -442,10 +442,10 @@ def fuzzy_scores(stale=False):
 # Only the issue title and the form's first answer ("What are you taking?")
 # count, so an address mentioned in a note claims nothing. A claim names
 # addresses (0x6dc300: the function containing it), ranges (0x5ae000-0x5b2000,
-# end exclusive)
+# end exclusive, on one line: a list of "- 0x..." is no range)
 # or src/ files (every function between the file's first and last annotated
 # address: a .cpp is one contiguous run of the exe).
-CLAIM_SPAN = re.compile(r"\b0x([0-9a-fA-F]{5,8})(?:\s*(?:-|\.\.|to)\s*0x([0-9a-fA-F]{5,8}))?")
+CLAIM_SPAN = re.compile(r"\b0x([0-9a-fA-F]{5,8})(?:[ \t]*(?:-|\.\.|to)[ \t]*0x([0-9a-fA-F]{5,8}))?")
 CLAIM_FILE = re.compile(r"\bsrc/[\w./-]+\.(?:c|cpp)\b")
 
 
