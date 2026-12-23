@@ -1801,9 +1801,7 @@ struct debris_part_header_s {       // 0xa4c
   DEBRIS_PARTICLE_FRAME frames[64]; // 0x04c
 };
 
-struct nuhspecial_s {
-  void *scene;
-};
+#include "nuhspecial.h"
 struct numtx_s;
 void NuSpecialConstAlpha(int enabled, f32 alpha);
 int NuDisplayListRndrSpecial(nuhspecial_s *handle, numtx_s *matrix, int a,
@@ -1949,9 +1947,7 @@ void Unk_006edfe0(void) {}
 // GLOBAL: LEGOBATMAN 0x029dcd0c
 extern i32 g_unk_029dcd0c;
 
-struct nuvec_s {
-  f32 x, y, z;
-};
+#include "../numath/nuvec.h"
 struct nuvec4_s {
   f32 x, y, z, w;
 };
@@ -1959,7 +1955,6 @@ struct numtx_s {
   f32 m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32,
       m33;
 };
-typedef nuvec_s NUVEC;
 typedef nuvec4_s NUVEC4;
 typedef numtx_s NUMTX;
 extern NUMTX g_camera_mtx_029f3d20;

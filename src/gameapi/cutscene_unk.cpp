@@ -526,22 +526,7 @@ void CS_nextcutscene_inplayablelevel(NUFPAR *parser) {
   CS_CutInfo->end_flags |= 2;
 }
 
-typedef struct LEVELDATA_s {
-  u8 pad0[0x40];
-  char name[0x22]; // 0x40
-  i16 hub_level;   // 0x62
-  u32 flags;       // 0x64
-  u8 pad68[0xa9 - 0x68];
-  u8 blob_shadow_alpha; // 0xa9
-  i8 episode;           // 0xaa
-  i8 area;              // 0xab
-  u8 padac[0xd9 - 0xac];
-  u8 blob_shadow_fadenear; // 0xd9
-  u8 blob_shadow_fadefar;  // 0xda
-  u8 paddb[2];
-  u8 reflect_range; // 0xdd
-  u8 padde[0x150 - 0xde];
-} LEVELDATA;
+#include "../batman/leveldata_unk.h"
 
 LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);
@@ -560,7 +545,7 @@ static void CS_level(NUFPAR *parser, i16 *dest) {
   if (NuFParGetWord(parser) == 0)
     return;
   if (g_unk00aca8b4 != 0 && NuStrICmp(parser->word_buf, "hub") == 0)
-    level_index = g_unk00aca8b4->hub_level;
+    level_index = g_unk00aca8b4->index;
   else
     Level_FindByName(parser->word_buf, &level_index);
   if (level_index != -1 && (LDataList[level_index].flags & 0x1000000) &&
@@ -1898,11 +1883,11 @@ void FUN_0061b7f0(char *w) {
     g_unk00acb734 = static_cast<f32>(reflection);
   } else {
     LEVELDATA *level = world->current_level;
-    const i32 fade_near = level->blob_shadow_fadenear;
-    const u8 alpha = level->blob_shadow_alpha;
+    const i32 fade_near = level->blob_shadow_fade_near;
+    const u8 alpha = level->blobshadow_alpha;
     const i32 reflection = level->reflect_range;
     g_unk00acb724 = alpha;
-    const i32 fade_far = level->blob_shadow_fadefar;
+    const i32 fade_far = level->blob_shadow_fade_far;
     g_unk00acb780 = static_cast<f32>(fade_near);
     g_unk00acb7a0 = static_cast<f32>(fade_far);
     g_unk00acb734 = static_cast<f32>(reflection);
@@ -3359,11 +3344,11 @@ void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode) {
     } else {
       LEVELDATA *levels = LDataList;
       i32 id2 = clip->level_id;
-      i32 area = levels[id2].area;
+      i32 area = levels[id2].area_index;
       LEVELDATA *level = &LDataList[id2];
       if (area != -1) {
         if (ADataList[area].flags & 2) {
-          i32 episode = level->episode;
+          i32 episode = level->dfs_mode;
           if (episode != -1) {
             i32 text = ((CutEpisodeData_unk *)EDataList)[episode].text_id;
             if (text != 0 &&

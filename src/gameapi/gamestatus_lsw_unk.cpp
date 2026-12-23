@@ -1309,9 +1309,10 @@ extern f32 g_unk00943814;
 extern i32 g_unk00967724;
 extern i32 g_unk00967728;
 extern const f32 g_unk008510d4;
+#include "../nu2api/nu3d/nuhspecial.h"
 void FUN_0061f8f0(i32 id, struct IconDrawName *name, f32 x, f32 y, f32 z,
                   f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, struct NUHSPECIAL *special);
+                  i32 draw_icon, NUHSPECIAL *special);
 
 // FUNCTION: LEGOBATMAN 0x0064e720
 void FUN_0064e720(Obj64e720 *o, f32 a, f32 b) {

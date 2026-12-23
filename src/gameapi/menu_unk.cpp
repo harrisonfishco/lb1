@@ -28,19 +28,7 @@ typedef struct MENUFNINFO_s {
   u32 data2;
 } MENUFNINFO;
 
-typedef struct numtl_s {
-  u8 pad0[0x40];
-  u32 filter_mode : 4; // 0x40
-  u32 alpha_mode : 2;
-  u32 attrib6 : 2;
-  u32 attrib8 : 2;
-  u32 attrib10 : 2;
-  u32 attrib12 : 2;
-  u32 z_mode : 2;
-  u32 attrib16 : 2;
-  u32 attrib18 : 1;
-  u32 attrib19 : 13;
-} NUMTL;
+#include "../nu2api/nu3d/numtl.h"
 
 // GLOBAL: LEGOBATMAN 0x0099e4e0
 extern MENUFNINFO MenuInfo[0x64]; // first 0x1f reserved
@@ -471,13 +459,13 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count,
   MenuDrawDropShadows = is_shadow_enabled;
 
   MenuFadeMtl = NuMtlCreate(1);
-  MenuFadeMtl->z_mode = 3;
-  MenuFadeMtl->alpha_mode = 1;
-  MenuFadeMtl->attrib16 = 2;
-  MenuFadeMtl->attrib8 = 1;
-  MenuFadeMtl->attrib10 = 1;
-  MenuFadeMtl->attrib18 = 1;
-  MenuFadeMtl->filter_mode = 1;
+  MenuFadeMtl->attribs.z_mode = 3;
+  MenuFadeMtl->attribs.filter_mode = 1;
+  MenuFadeMtl->attribs.lighting = 2;
+  MenuFadeMtl->attribs.u_address = 1;
+  MenuFadeMtl->attribs.v_address = 1;
+  MenuFadeMtl->attribs.vertex_colour = 1;
+  MenuFadeMtl->attribs.alpha_mode = 1;
   NuMtlUpdate(MenuFadeMtl);
   FUN_0051fd10(-1);
 }

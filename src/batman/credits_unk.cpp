@@ -3620,7 +3620,6 @@ struct Unk5a0960Flag;
 struct OPTIONSSAVE_s;
 struct AreaExtraModel;
 struct IconDrawName;
-struct NUHSPECIAL;
 struct BGPROCREQ;
 
 // GLOBAL: LEGOBATMAN 0x009ca98c

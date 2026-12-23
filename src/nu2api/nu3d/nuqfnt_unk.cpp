@@ -12,20 +12,7 @@
 // An empty function (0x006fceb0 is a lone `ret`) in another TU.
 extern void Unk_006fceb0(void);
 
-typedef struct nuattrib_s {
-  u32 a; // 0x40
-  u32 b; // 0x44
-} NUATTRIB;
-
-typedef struct numtl_s {
-  u8 pad0[0x40];
-  NUATTRIB attribs; // 0x40
-  u8 pad48[0x74 - 0x48];
-  u16 tex_id;   // 0x74
-  u16 sort_pri; // 0x76
-  u8 pad78[0x2c0 - 0x78];
-  u16 version; // 0x2c0
-} NUMTL;
+#include "numtl.h"
 
 typedef struct vufnt_s {
   u8 pad0[6];
@@ -179,14 +166,14 @@ VUFNT *NuQFntDuplicate(VUFNT *font, i32 flags, i32 plane, VARIPTR *buffer,
   }
   duplicate->mtl->attribs = font->mtl->attribs;
   duplicate->mtl->tex_id = font->mtl->tex_id;
-  duplicate->mtl->sort_pri = font->mtl->sort_pri;
-  duplicate->mtl->attribs.a =
-      (duplicate->mtl->attribs.a & ~0x10000U) | 0x20000U;
+  duplicate->mtl->sort_priority = font->mtl->sort_priority;
+  duplicate->mtl->attribs.word =
+      (duplicate->mtl->attribs.word & ~0x10000U) | 0x20000U;
   if (flags & 8) {
-    duplicate->mtl->attribs.b &= ~0x800000U;
+    duplicate->mtl->attribs.word2 &= ~0x800000U;
   }
   if (flags & 0x40) {
-    duplicate->mtl->attribs.a &= ~0xc000U;
+    duplicate->mtl->attribs.word &= ~0xc000U;
   }
   NuMtlUpdate(duplicate->mtl);
   NuMtlSetCurrentRenderPlane(previous_plane);

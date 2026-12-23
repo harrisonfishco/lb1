@@ -1798,7 +1798,7 @@ void FUN_004b49e0(void) {
 }
 
 struct IconDrawName;
-struct NUHSPECIAL;
+#include "../nu2api/nu3d/nuhspecial.h"
 void FUN_004efca0(void);
 // GLOBAL: LEGOBATMAN 0x009cae74
 extern i32 g_unk009cae74;

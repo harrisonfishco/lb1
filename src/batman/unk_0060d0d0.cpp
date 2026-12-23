@@ -23,64 +23,7 @@ void Unk_SetPair_0060d0f0(i32 a, i32 b) {
   g_unk_00aca8d0 = b;
 }
 
-typedef struct LEVELDATA_s {
-  char dir[0x40];       // 0x00
-  char name[0x20];      // 0x40
-  i16 name_id;          // 0x60
-  i16 index;            // 0x62
-  u32 flags;            // 0x64
-  void (*fns[8])(void); // 0x68
-  u8 pad88[0x90 - 0x88];
-  f32 farclip_hack;          // 0x90
-  f32 nearclip;              // 0x94
-  i16 farclip;               // 0x98
-  u8 backr_top;              // 0x9a
-  u8 backr_bottom;           // 0x9b
-  u8 backg_top;              // 0x9c
-  u8 backg_bottom;           // 0x9d
-  u8 backb_top;              // 0x9e
-  u8 backb_bottom;           // 0x9f
-  i16 sfx_ambient;           // 0xa0
-  i16 max_ter_platforms;     // 0xa2
-  i16 max_ter_groups;        // 0xa4
-  i16 music_other_index;     // 0xa6
-  u8 mipmapmode;             // 0xa8
-  u8 blobshadow_alpha;       // 0xa9
-  char dfs_mode;             // 0xaa
-  char area_index;           // 0xab
-  f32 cam_tilt;              // 0xac
-  f32 hover_height;          // 0xb0
-  u8 waterripple_startcol_r; // 0xb4
-  u8 waterripple_startcol_g; // 0xb5
-  u8 waterripple_startcol_b; // 0xb6
-  u8 waterripple_startcol_a; // 0xb7
-  u8 waterripple_endcol_r;   // 0xb8
-  u8 waterripple_endcol_g;   // 0xb9
-  u8 waterripple_endcol_b;   // 0xba
-  u8 waterripple_endcol_a;   // 0xbb
-  f32 waterripple_life;      // 0xbc
-  f32 cam_pullback_dist;     // 0xc0
-  f32 cam_lateral_dist;      // 0xc4
-  f32 cam_look_rot_mul_x;    // 0xc8
-  f32 cam_look_rot_mul_y;    // 0xcc
-  f32 reflect_y;             // 0xd0
-  i32 shadowtype;            // 0xd4
-  char area_level_index;     // 0xd8
-  u8 blob_shadow_fade_near;  // 0xd9
-  u8 blob_shadow_fade_far;   // 0xda
-  u8 campos_seek;            // 0xdb
-  u8 camang_seek;            // 0xdc
-  u8 reflect_range;          // 0xdd
-  u8 raycaststep;            // 0xde
-  u8 plat_scan_dist;         // 0xdf
-  f32 conveyor_x_speed;      // 0xe0
-  f32 conveyor_z_speed;      // 0xe4
-  f32 char_clip_dist;        // 0xe8
-  u8 padec[0x130 - 0xec];
-  i32 music_tracks[3][2];  // 0x130
-  f32 slide_speed;         // 0x148
-  f32 lateral_slide_speed; // 0x14c
-} LEVELDATA;
+#include "leveldata_unk.h"
 
 struct NuPadUnk006dd5b0;
 void NuFParDestroy(struct NuPadUnk006dd5b0 *p);

@@ -143,9 +143,7 @@ void FUN_004f2bc0(char *world) {
   }
 }
 
-struct nuvec_s {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct Unk004f3110Slot {
   nuvec_s pos;   // 0x00
   nuvec_s hit;   // 0x0c

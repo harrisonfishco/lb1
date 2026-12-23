@@ -2618,12 +2618,7 @@ void CharPivot_Init(char *file, VARIPTR *buf) {
   }
 }
 
-struct nugscn_s;
-struct nuhspecial_s {
-  nugscn_s *scene;
-  void *special;
-  void *display_special;
-};
+#include "../nu2api/nu3d/nuhspecial.h"
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);

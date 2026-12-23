@@ -16,15 +16,10 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
+#include "../../nu2api/numath/nuvec.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
-
-typedef struct nuvec_s {
-  f32 x;
-  f32 y;
-  f32 z;
-} NUVEC;
 
 // saga's tertype, 0x64 bytes.
 typedef struct tertype {

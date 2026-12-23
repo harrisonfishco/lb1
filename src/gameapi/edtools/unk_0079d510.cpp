@@ -652,11 +652,7 @@ void EditorSettings::Serialise(EdStream &stream) {
   stream.SerialiseBuffer(&snap_terrain, sizeof(snap_terrain), 1);
 }
 
-struct nuhspecial_s {
-  void *scene;
-  void *special;
-  void *display_special;
-};
+#include "../../nu2api/nu3d/nuhspecial.h"
 
 void NuSpecialClear(nuhspecial_s *special) throw();
 

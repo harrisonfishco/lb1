@@ -5198,10 +5198,7 @@ void ResetCoinPacket(COINPACKET_s *packet) {
   }
 }
 
-struct LEVELDATA_s {
-  u32 pad0[0x64 / 4];
-  u32 flags; // 0x64
-};
+#include "../batman/leveldata_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00ab0898
 extern i32 SuperStory;

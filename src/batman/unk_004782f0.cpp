@@ -1371,7 +1371,7 @@ void FUN_0047b660(Unk47e300State *stage, void *packet, f32 elapsed) {
 }
 
 struct IconDrawName;
-struct NUHSPECIAL;
+#include "../nu2api/nu3d/nuhspecial.h"
 // GLOBAL: LEGOBATMAN 0x00acb81c
 extern char *g_unk00acb81c;
 // GLOBAL: LEGOBATMAN 0x009cd764

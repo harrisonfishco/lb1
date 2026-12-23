@@ -136,9 +136,7 @@ i32 RedirectAnim(char *directory, ANIMREDIRECT *redirects, ANIMLIST *animation,
 
 typedef struct nugscn_s NUGSCN;
 
-typedef struct nuhspecial_s {
-  u32 pad[3];
-} NUHSPECIAL;
+#include "../nu2api/nu3d/nuhspecial.h"
 
 typedef struct CHARSCENE_s {
   NUGSCN *scene;      // 0x00

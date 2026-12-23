@@ -23,9 +23,7 @@ void Unk_InlineUser_004117f0(f32 *v, f32 a, i32 i) {
 extern u16 DAT_009618fc;
 
 struct GameObject_s;
-struct nuvec_s {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct AISYS_s;
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 d, i32 e, i32 f);

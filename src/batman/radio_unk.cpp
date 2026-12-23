@@ -24,9 +24,7 @@ void Unk_InlineUser_radio_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-typedef struct nuhspecial_s {
-  u32 pad[3];
-} NUHSPECIAL;
+#include "../nu2api/nu3d/nuhspecial.h"
 typedef struct numtx_s {
   f32 m[16];
 } NUMTX;

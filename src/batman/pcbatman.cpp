@@ -270,10 +270,7 @@ PC_CONTROL_SCREEN *PC_CONTROL_SCREEN::InitDefaults(void) {
   return this;
 }
 
-struct numtl_s {
-  char pad0[0x40];
-  u32 flags40;
-};
+#include "../nu2api/nu3d/numtl.h"
 extern "C" void PcInputSetBlockedKeys(const char *keys);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 plane);
 numtl_s *NuMtlCreate(i32 count);
@@ -293,9 +290,9 @@ void PC_CONTROL_SCREEN::Register(PC_CONTROL_CONFIG *config, VARIPTR *,
   PcInputSetBlockedKeys(config->blocked_keys);
   i32 plane = NuMtlSetCurrentRenderPlane(2);
   material = NuMtlCreate(1);
-  material->flags40 = (material->flags40 & 0xfffffff1) | 1;
-  material->flags40 &= 0xffffcfff;
-  material->flags40 |= 0xc000;
+  material->attribs.word = (material->attribs.word & 0xfffffff1) | 1;
+  material->attribs.word &= 0xffffcfff;
+  material->attribs.word |= 0xc000;
   NuMtlUpdate(material);
   NuMtlSetCurrentRenderPlane(plane);
   row_count = 0;

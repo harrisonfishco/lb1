@@ -1188,12 +1188,7 @@ extern f32 g_unk00968670[3];
 extern char *g_unk00968568[];
 extern f32 g_unk00969630[16];
 extern char *WORLD;
-struct nugscn_s;
-struct nuhspecial_s {
-  nugscn_s *scene;
-  void *special;
-  void *display_special;
-};
+#include "../nu2api/nu3d/nuhspecial.h"
 typedef struct numtx_s numtx_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);

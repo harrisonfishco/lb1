@@ -13,11 +13,7 @@
 #include <stddef.h>
 #include <string.h>
 
-struct nuhspecial_s {
-  void *scene;
-  void *special;
-  void *display_special;
-};
+#include "../../nu2api/nu3d/nuhspecial.h"
 
 // saga: SpecialObject; only the special is evidenced.
 struct EDSPECIALOBJECT_s {

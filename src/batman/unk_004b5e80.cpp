@@ -58,9 +58,7 @@ void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out) {
 }
 
 struct GameObject_s;
-struct nuvec_s {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct Unk4b5f50Inner {
   char pad0[0x8fc];
   i32 effect;

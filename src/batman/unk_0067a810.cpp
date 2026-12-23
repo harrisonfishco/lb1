@@ -12,16 +12,7 @@
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct WORLDINFO_s;
-struct numtl_s {
-  short pad0 : 4;
-  short plane : 8;
-  u8 pad2[0x40 - 2];
-  u32 f40;
-  u8 pad44[0x54 - 0x44];
-  f32 r, g, b;
-  u8 pad60[0x74 - 0x60];
-  u16 tid;
-};
+#include "../nu2api/nu3d/numtl.h"
 
 // Raw view of the WORLDINFO_s level buffer (0x104).
 struct HTWORLD_s {
@@ -113,7 +104,7 @@ numtl_s *DynamicMaterialManager::GetMaterial(char const *a, char const *b,
     if (m == 0) {
       if (free_slot == 0x20)
         free_slot = i;
-    } else if (m->plane == plane) {
+    } else if (m->sort_layer == plane) {
       for (i32 j = 0; j < 2; j++) {
         if (c[i * 2 + j] == hash_b && this->b[i * 2 + j] == hash_a)
           return mtls[i];
@@ -130,13 +121,15 @@ numtl_s *DynamicMaterialManager::GetMaterial(char const *a, char const *b,
     return 0;
   numtl_s *m = NuMtlCreateEx3D(1, plane);
   mtls[free_slot] = m;
-  mtls[free_slot]->r = 0.0f;
-  mtls[free_slot]->g = 0.0f;
-  mtls[free_slot]->b = 0.0f;
-  mtls[free_slot]->f40 &= 0xffff3fff;
-  mtls[free_slot]->f40 = (mtls[free_slot]->f40 & 0xfffffff1) | 1;
-  mtls[free_slot]->f40 = (mtls[free_slot]->f40 & 0xffffffef) | 0x20;
-  mtls[free_slot]->tid = 0;
+  mtls[free_slot]->diffuse_r = 0.0f;
+  mtls[free_slot]->diffuse_g = 0.0f;
+  mtls[free_slot]->diffuse_b = 0.0f;
+  mtls[free_slot]->attribs.word &= 0xffff3fff;
+  mtls[free_slot]->attribs.word =
+      (mtls[free_slot]->attribs.word & 0xfffffff1) | 1;
+  mtls[free_slot]->attribs.word =
+      (mtls[free_slot]->attribs.word & 0xffffffef) | 0x20;
+  mtls[free_slot]->tex_id = 0;
   NuMtlUpdate(mtls[free_slot]);
   c[free_slot * 2] = hash_b;
   this->b[free_slot * 2] = hash_a;

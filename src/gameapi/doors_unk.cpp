@@ -313,17 +313,7 @@ extern PLAYERSTARTENTRY PlayerStart[8];
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-typedef struct LEVELDATA_s {
-  u8 pad00[0x64];
-  u32 flags; // 0x64
-  u8 pad68[0xab - 0x68];
-  i8 area_index; // 0xab
-  u8 padac[0xd8 - 0xac];
-  i8 area_level_index; // 0xd8
-  u8 padd9[0x113 - 0xd9];
-  u8 max_doors; // 0x113
-  u8 pad114[0x150 - 0x114];
-} LEVELDATA;
+#include "../batman/leveldata_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;

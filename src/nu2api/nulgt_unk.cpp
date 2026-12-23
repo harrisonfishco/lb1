@@ -110,40 +110,7 @@ struct Unk6eaf10;
 void FUN_006eaf10(Unk6eaf10 *o);
 void NuMemSet128(void *dst, u8 value, i32 count);
 
-// TCS layout, from saga-pc nu2api/nu3d/numtl.h
-struct Unk721800UvAnim {
-  u8 u_mode;
-  u8 v_mode;
-  u8 pad2[2];
-  f32 u_amplitude;
-  f32 v_amplitude;
-  f32 u_frequency;
-  f32 v_frequency;
-};
-typedef struct numtl_s {
-  union {
-    u16 flags;
-    struct {
-      i16 in_use : 1;
-      i16 flag_02 : 1;
-      i16 flag_04 : 1;
-      i16 flag_08 : 1;
-      i16 sort_layer : 8; // major display sort key
-    };
-  }; // 0x000
-  u8 unknown_002[0x3c - 2];
-  NUDISPLAYLIST *display_list; // 0x03c
-  u8 unknown_040[0x76 - 0x40];
-  i16 sort_priority; // 0x076
-  u8 unknown_078[3];
-  u8 disable_u; // 0x07b
-  u8 disable_v; // 0x07c
-  u8 unknown_07d[0x1c0 - 0x7d];
-  i32 animation_ids[4];        // 0x1c0
-  f32 animation_offsets[4][2]; // 0x1d0
-  u8 unknown_1f0[8];
-  Unk721800UvAnim uv_animations[4]; // 0x1f8
-} NUMTL;
+#include "nu3d/numtl.h"
 
 // TCS layout, from saga-pc nu2api/nu3d/nudlist.h
 typedef struct nusortpri_s {
@@ -1602,21 +1569,21 @@ void FUN_00721800(f32 frame_time) {
         continue;
       }
       for (layer = 0; layer < 4; ++layer) {
-        Unk721800UvAnim *animation;
+        NUMTLUVANIM *animation;
         f32 u;
         f32 v;
-        if (material->animation_ids[layer] == -1) {
+        if (material->shader.animation_ids[layer] == -1) {
           continue;
         }
         animation = &material->uv_animations[layer];
         u = 0.0f;
         switch (animation->u_mode) {
         case 2:
-          material->animation_offsets[layer][0] +=
+          material->shader.animation_offsets[layer][0] +=
               animation->u_frequency * frame_time;
-          material->animation_offsets[layer][0] -=
-              NuFloorF(material->animation_offsets[layer][0]);
-          u = material->animation_offsets[layer][0];
+          material->shader.animation_offsets[layer][0] -=
+              NuFloorF(material->shader.animation_offsets[layer][0]);
+          u = material->shader.animation_offsets[layer][0];
           break;
         case 3:
           u = NuSinApprox((i32)((animation->u_frequency * g_unk02a10c44) *
@@ -1633,11 +1600,11 @@ void FUN_00721800(f32 frame_time) {
         v = 0.0f;
         switch (animation->v_mode) {
         case 2:
-          material->animation_offsets[layer][1] +=
+          material->shader.animation_offsets[layer][1] +=
               animation->v_frequency * frame_time;
-          material->animation_offsets[layer][1] -=
-              NuFloorF(material->animation_offsets[layer][1]);
-          v = material->animation_offsets[layer][1];
+          material->shader.animation_offsets[layer][1] -=
+              NuFloorF(material->shader.animation_offsets[layer][1]);
+          v = material->shader.animation_offsets[layer][1];
           break;
         case 3:
           v = NuSinApprox((i32)((animation->v_frequency * g_unk02a10c44) *
@@ -1767,11 +1734,7 @@ struct Unk721a80Scene {
   u8 pad00[0x110];
   NUDISPLAY_LIST_VIEW *display_list; // 0x110
 };
-struct nuhspecial_s {
-  Unk721a80Scene *scene; // 0x00
-  void *special;
-  Unk721a80Special *display_special; // 0x08
-};
+#include "nu3d/nuhspecial.h"
 
 // GLOBAL: LEGOBATMAN 0x009a7274
 extern i32 g_unk009a7274;
@@ -1787,7 +1750,7 @@ void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count,
   if (handle == NULL) {
     return;
   }
-  Unk721a80Special *special = handle->display_special;
+  Unk721a80Special *special = (Unk721a80Special *)handle->display_special;
   u32 visible_count;
   if (clip != 0) {
     visible_count = 0;
@@ -1811,7 +1774,7 @@ void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count,
     ++lod;
     object = &special->clip_objects[lod];
   }
-  NUDISPLAY_LIST_VIEW *scene = handle->scene->display_list;
+  NUDISPLAY_LIST_VIEW *scene = ((Unk721a80Scene *)handle->scene)->display_list;
   scene->render_flags |= 2;
   for (u32 material = 0; material < static_cast<u32>(object->material_count);
        ++material) {

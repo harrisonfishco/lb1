@@ -23,25 +23,7 @@ static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 struct WORLDINFO_s;
 union variptr_u;
 
-typedef struct numtl_s {
-  u8 pad0[0x40];
-  u32 filter_mode : 4; // 0x40
-  u32 alpha_mode : 2;
-  u32 attrib6 : 2;
-  u32 attrib8 : 2;
-  u32 attrib10 : 2;
-  u32 attrib12 : 2;
-  u32 z_mode : 2;
-  u32 attrib16 : 2;
-  u32 attrib18 : 1;
-  u32 attrib19 : 13;
-  u8 pad44[0x54 - 0x44];
-  f32 r; // 0x54
-  f32 g; // 0x58
-  f32 b; // 0x5c
-  u8 pad60[0x74 - 0x60];
-  u16 tid; // 0x74
-} NUMTL;
+#include "../nu2api/nu3d/numtl.h"
 
 NUMTL *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(NUMTL *mtl);
@@ -122,13 +104,13 @@ void LightFlickerOverlay::InitializePerm(char *name, variptr_u *buf,
   f344 = 0.0f;
   f340 = 0.0f;
   mtl = NuMtlCreateEx3D(1, 0);
-  mtl->r = 0.0f;
-  mtl->g = 0.0f;
-  mtl->b = 0.0f;
-  mtl->z_mode = 3;
-  mtl->filter_mode = 1;
-  mtl->alpha_mode = 2;
-  mtl->tid = 0;
+  mtl->diffuse_r = 0.0f;
+  mtl->diffuse_g = 0.0f;
+  mtl->diffuse_b = 0.0f;
+  mtl->attribs.z_mode = 3;
+  mtl->attribs.alpha_mode = 1;
+  mtl->attribs.filter_mode = 2;
+  mtl->tex_id = 0;
   NuMtlUpdate(mtl);
 }
 

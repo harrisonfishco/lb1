@@ -3176,10 +3176,7 @@ static f32 CutTriggerFabs(f32 f) {
   return *(f32 *)&b;
 }
 
-typedef struct nufpar_s {
-  char pad0[0x910];
-  char *word_buf;
-} NUFPAR;
+#include "../../nu2api/nufile/nufpar.h"
 
 union CutVariPtr {
   u32 addr;

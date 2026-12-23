@@ -1195,19 +1195,7 @@ i32 Unk796a50(NUVEC *p) {
 }
 
 // from saga-pc nu3d/numtl.h (attribs word at 0x40)
-typedef struct numtl_s {
-  u8 pad0[0x40];
-  u32 alpha_mode : 4;
-  u32 filter_mode : 2;
-  u32 mip_mode : 2;
-  u32 u_address : 2;
-  u32 v_address : 2;
-  u32 cull_mode : 2;
-  u32 z_mode : 2;
-  u32 attrib16 : 2;
-  u32 attrib18 : 1;
-  u32 attrib19 : 13;
-} NUMTL;
+#include "../../nu2api/nu3d/numtl.h"
 
 NUMTL *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(NUMTL *mtl);
@@ -1220,13 +1208,13 @@ extern NUMTL *EdDrawMtl[2];
 void Unk796af0(void) {
   if (EdDrawMtl[0] == NULL) {
     EdDrawMtl[0] = NuMtlCreate3D(1);
-    EdDrawMtl[0]->cull_mode = 2;
-    EdDrawMtl[0]->alpha_mode = 1;
+    EdDrawMtl[0]->attribs.cull_mode = 2;
+    EdDrawMtl[0]->attribs.alpha_mode = 1;
     NuMtlUpdate(EdDrawMtl[0]);
     EdDrawMtl[1] = NuMtlCreate3D(1);
-    EdDrawMtl[1]->cull_mode = 2;
-    EdDrawMtl[1]->z_mode = 3;
-    EdDrawMtl[1]->alpha_mode = 1;
+    EdDrawMtl[1]->attribs.cull_mode = 2;
+    EdDrawMtl[1]->attribs.z_mode = 3;
+    EdDrawMtl[1]->attribs.alpha_mode = 1;
     NuMtlUpdate(EdDrawMtl[1]);
   }
 }

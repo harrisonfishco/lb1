@@ -187,12 +187,7 @@ typedef struct nufpar_s NUFPAR;
 f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 
-struct nugscn_s;
-struct nuhspecial_s {
-  void *scene;
-  void *special;
-  void *display_special;
-};
+#include "../nu2api/nu3d/nuhspecial.h"
 
 // The keyword parsers' view of a bolt type (PC layout).
 struct BoltTypeKw_s {

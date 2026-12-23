@@ -42,9 +42,7 @@ struct Unk631040Obj {
   char pad1a8[0x246 - 0x1a8];
   u16 rot;
 };
-struct nuvec_s {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 

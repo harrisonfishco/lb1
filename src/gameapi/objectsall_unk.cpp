@@ -5,10 +5,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 
-struct nugscn_s;
-struct nuhspecial_s {
-  char pad[0xc];
-};
+#include "../nu2api/nu3d/nuhspecial.h"
 
 struct LevelObjectDef0060ea60 {
   i8 kind;

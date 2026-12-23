@@ -50,15 +50,11 @@ char *GCData_FindName(char *name) {
   return 0;
 }
 
-struct DLFPar {
-  char pad0[0x90c];
-  char *line_buf;
-  char *word_buf;
-};
-DLFPar *NuFParOpen(int file_handle);
-i32 NuFParGetLine(DLFPar *parser);
-i32 NuFParGetWord(DLFPar *parser);
-void NuFParClose(DLFPar *parser);
+#include "../nu2api/nufile/nufpar.h"
+NUFPAR *NuFParOpen(int file_handle);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+void NuFParClose(NUFPAR *parser);
 void *GameBufferAlloc(void *buf, void *buf_end, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x00620950
@@ -71,7 +67,7 @@ void FUN_00620950(char *path, void *buf, void *buf_end) {
   if (file == 0) {
     return;
   }
-  DLFPar *parser = NuFParOpen(file);
+  NUFPAR *parser = NuFParOpen(file);
   if (parser != 0) {
     while (NuFParGetLine(parser) != 0) {
       if (NuFParGetWord(parser) != 0) {
@@ -113,61 +109,8 @@ i16 DefinedLocators_FindIX(char *name) {
   return -1;
 }
 
-#if 0
-typedef struct nufpar_s {
-    char *file_buf;
-    NUFILE file_handle;
-    char file_name[256];
-
-    char line_buf_store[514];
-    char word_buf_store[514];
-    char *line_buf;
-    char *word_buf;
-    i32 line_buf_size;
-    i32 word_buf_size;
-
-    i32 line_num;
-    i32 line_pos;
-    i32 char_pos;
-
-    i32 buf_start;
-    i32 buf_end;
-
-    union {
-        NUFPCOMJMP *jump[8];
-        NUFPCOMJMPCTX *jump_ctx[8];
-    } command_stack;
-    union {
-        NUFPCOMJMP *jump[8];
-        NUFPCOMJMPCTX *jump_ctx[8];
-    } command_stack2;
-    i32 command_pos;
-
-    i32 size;
-    char is_utf16;
-    char is_utf8;
-    char *separator_list;
-    char *separator_tokens;
-} NUFPAR;
-
-typedef int32_t i32;
-typedef i32 NUFILE;
-
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
-
-i32 NuFParGetLine(NUFPAR *parser);
-
-i32 Text_StripComments(char *text, char *destination, i32 separators);
-
-i32 NuFParGetWord(NUFPAR *parser);
-
 void NuFParDestroy(NUFPAR *parser);
-
-#endif
-
-struct nufpar_s;
-DLFPar *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
-void NuFParDestroy(DLFPar *parser);
 i32 Text_StripComments(char *text, char *destination, i32 separators);
 i32 CharIDFromName(char *name);
 
@@ -184,7 +127,7 @@ char *DefinedLocator_GetName(i16 i) {
 static i32 RedirectTextFile(char *text, char *filename, i32 name_size,
                             i32 *char_id) {
   i32 result = 0;
-  DLFPar *parser = NuFParCreateMem("redirect", text, 0xffff);
+  NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);
   if (parser != 0) {
     while (NuFParGetLine(parser) != 0) {
       if (Text_StripComments(parser->line_buf, parser->line_buf, 1) == 0)

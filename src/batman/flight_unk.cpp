@@ -100,11 +100,7 @@ void Flight_Init(WORLDINFO *world) {
   memset(&FlightData, 0, sizeof(FlightData));
 }
 
-struct nuhspecial_s {
-  void *a;
-  void *b;
-  void *c;
-};
+#include "../nu2api/nu3d/nuhspecial.h"
 extern i32 g_unk009ca8b8;
 extern u8 g_unk00961c48;
 int NuSpecialFind(void *scene, nuhspecial_s *out, char *name, int flags);

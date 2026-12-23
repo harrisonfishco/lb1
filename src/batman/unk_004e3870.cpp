@@ -22,12 +22,7 @@ struct MISSIONDATA;
 struct MISSIONSYS;
 struct LEVEL_SFX_PULSE;
 
-struct LEVELDATA_s {
-  u8 pad00[0x64];
-  u32 flags; // 0x64
-  u8 pad68[0xa0 - 0x68];
-  i16 sfx_ambient; // 0xa0
-};
+#include "leveldata_unk.h"
 
 struct AREADATA_s {
   u8 pad00[0x7c];

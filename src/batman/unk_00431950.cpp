@@ -2039,11 +2039,7 @@ struct OPTIONSSAVE_s;
 struct Unk006be0e0Proc;
 struct GIZMOBLOWUPTYPE_s;
 struct RIPPLE_SET;
-struct nuhspecial_s {
-  void *scene;
-  void *special;
-  void *display;
-};
+#include "../nu2api/nu3d/nuhspecial.h"
 
 struct Level00435140 {
   char pad0[0x64];

@@ -2952,18 +2952,7 @@ static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
 }
 
 // The fields of NUMTL the font material set-up writes.
-struct numtl_s {
-  u8 pad00[0x40];
-  u32 attribs;  // 0x40
-  u32 attribs2; // 0x44
-  u8 pad48[0x54 - 0x48];
-  f32 diffuse_r; // 0x54
-  f32 diffuse_g; // 0x58
-  f32 diffuse_b; // 0x5c
-  u8 pad60[0x70 - 0x60];
-  f32 opacity;    // 0x70
-  i16 texture_id; // 0x74
-};
+#include "../numtl.h"
 
 struct nuqfnt_render_data_s { // size 0x58
   u32 colour;                 // 0x00
@@ -2998,37 +2987,42 @@ static i32 NuQFntAtlasReadPS(VUFNT *font, i32 texture_id, i32 flags, i32 plane,
     font->material->diffuse_r = 1.0f;
     font->material->diffuse_g = 1.0f;
     font->material->diffuse_b = 1.0f;
-    font->material->attribs = (font->material->attribs & ~0x1000U) | 0x2000U;
-    font->material->attribs |= 0xc000U;
+    font->material->attribs.word =
+        (font->material->attribs.word & ~0x1000U) | 0x2000U;
+    font->material->attribs.word |= 0xc000U;
     font->material->opacity = 1.0f;
-    font->material->attribs = (font->material->attribs & ~14U) | 1U;
-    font->material->attribs |= 0x40000U;
-    font->material->texture_id = (i16)texture_id;
+    font->material->attribs.word = (font->material->attribs.word & ~14U) | 1U;
+    font->material->attribs.word |= 0x40000U;
+    font->material->tex_id = (i16)texture_id;
     material = font->material;
     if (flags & 8) {
-      material->attribs2 &= ~4U;
+      material->attribs.word2 &= ~4U;
     } else {
-      material->attribs2 |= 4U;
+      material->attribs.word2 |= 4U;
     }
-    font->material->attribs = (font->material->attribs & ~0x10000U) | 0x20000U;
+    font->material->attribs.word =
+        (font->material->attribs.word & ~0x10000U) | 0x20000U;
     if (flags & 2) {
-      font->material->attribs &= ~15U;
+      font->material->attribs.word &= ~15U;
     } else {
-      font->material->attribs = (font->material->attribs & ~14U) | 1U;
+      font->material->attribs.word = (font->material->attribs.word & ~14U) | 1U;
     }
     if (flags & 0x40) {
-      font->material->attribs &= ~0xc000U;
+      font->material->attribs.word &= ~0xc000U;
     } else if (flags & 0x20) {
-      font->material->attribs = (font->material->attribs & ~0x8000U) | 0x4000U;
+      font->material->attribs.word =
+          (font->material->attribs.word & ~0x8000U) | 0x4000U;
     } else {
-      font->material->attribs |= 0xc000U;
+      font->material->attribs.word |= 0xc000U;
     }
     if (flags & 4) {
-      font->material->attribs = (font->material->attribs & ~0x20U) | 0x10U;
+      font->material->attribs.word =
+          (font->material->attribs.word & ~0x20U) | 0x10U;
     } else if (flags & 0x10) {
-      font->material->attribs = (font->material->attribs & ~0x10U) | 0x20U;
+      font->material->attribs.word =
+          (font->material->attribs.word & ~0x10U) | 0x20U;
     } else {
-      font->material->attribs &= ~0x30U;
+      font->material->attribs.word &= ~0x30U;
     }
     NuMtlUpdate(font->material);
     return 1;

@@ -1814,9 +1814,10 @@ extern i16 g_unk009cda70;
 struct Unk672520View {
   i32 Get(i32 i);
 };
+#include "../nu2api/nu3d/nuhspecial.h"
 void FUN_0061f8f0(i32 id, struct IconDrawName *name, f32 x, f32 y, f32 z,
                   f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
-                  i32 draw_icon, struct NUHSPECIAL *special);
+                  i32 draw_icon, NUHSPECIAL *special);
 void DrawPlayerIconPrompts(i32, i32, f32, i32, i32, i32, i32, i32, i32, f32,
                            i32, i32, i32, i32);
 

@@ -438,12 +438,7 @@ struct LEVELSFXENTRY_s {
   u8 pad0f;
 };
 
-struct LEVELDATA_s {
-  u8 pad0[0x64];
-  u32 flags; // 0x64
-  u8 pad68[0xa0 - 0x68];
-  i16 ambient_sfx; // 0xa0
-};
+#include "../batman/leveldata_unk.h"
 
 typedef struct WORLDINFO_s {
   u8 pad0[0x12c];
@@ -970,8 +965,8 @@ void UpdateLevelSfx(WORLDINFO_s *world, i32 paused) {
     if (paused != 0)
       return;
   }
-  if (CUTSTOPGAME == 0 && world->current_level->ambient_sfx != -1)
-    GameAudio_PlaySfxById(world->current_level->ambient_sfx, 0, 0, 0);
+  if (CUTSTOPGAME == 0 && world->current_level->sfx_ambient != -1)
+    GameAudio_PlaySfxById(world->current_level->sfx_ambient, 0, 0, 0);
 }
 
 // GLOBAL: LEGOBATMAN 0x00a95db4

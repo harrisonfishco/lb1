@@ -15,11 +15,7 @@ typedef struct nufpar_s NUFPAR;
 i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
 
-struct nuhspecial_s {
-  void *scene;
-  void *special;
-  void *display_special;
-};
+#include "../nu2api/nu3d/nuhspecial.h"
 
 i32 NuFParGetWord(NUFPAR *parser);
 char *NuSpecialGetName(nuhspecial_s *sp);

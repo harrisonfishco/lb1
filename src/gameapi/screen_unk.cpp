@@ -1032,28 +1032,7 @@ void FUN_005a5280(void) {
   g_unk00a97d4c = SeekLinearF(g_unk00a97d4c, target, FRAMETIME * 2.0f);
 }
 
-union PauseMtlAttribs {
-  u32 word;
-};
-struct PauseMtlShader {
-  i32 flags;
-  char pad4[0x14 - 0x4];
-  u32 diffuse_colours[1];
-  char pad18[0xa8 - 0x18];
-  u8 texture_unit_count;
-  char pada9[0x13c - 0xa9];
-  u32 vertex_format;
-};
-struct numtl_s {
-  char pad0[0x40];
-  PauseMtlAttribs attribs;
-  char pad44[0x70 - 0x44];
-  f32 opacity;
-  i16 texture_id;
-  i16 sort_priority;
-  char pad78[0xb4 - 0x78];
-  PauseMtlShader shader;
-};
+#include "../nu2api/nu3d/numtl.h"
 
 extern "C" i32 FUN_007284b0(i32 a, i32 b);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
@@ -1123,7 +1102,7 @@ void FUN_005a5470(i32 a, i32 b) {
   g_unk00a97d58 = FUN_007284b0(a, b);
   i32 plane = NuMtlSetCurrentRenderPlane(0x14);
   numtl_s *material = NuMtlCreate3D(1);
-  material->texture_id = (i16)g_unk00a97d58;
+  material->tex_id = (i16)g_unk00a97d58;
   material->opacity = 1.0f;
   u32 attributes = (material->attribs.word & 0xfffee5d1u) | 0x6e511u;
   u32 vertex_format = (material->shader.vertex_format & 0xffffcfff) | 0x40800;

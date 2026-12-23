@@ -16,9 +16,7 @@ i32 Unk_004d5280(GameObject_s *) {
   return 0;
 }
 
-struct nuvec_s {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct GameObject_s;
 struct DragWorld {
   char pad0[0x130];
@@ -965,7 +963,6 @@ static void FireCode(GameObject_s *go, i32 pressed, i32 held, f32 fire_delay,
 struct CollectEntry_s;
 i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
 struct EXPLOSION;
-struct NUVEC;
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);

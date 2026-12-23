@@ -13,3 +13,4 @@ struct nuhspecial_s {
   nuspecial_s *special;
   NUDISPLAYSPECIAL *display_special;
 };
+typedef struct nuhspecial_s NUHSPECIAL;

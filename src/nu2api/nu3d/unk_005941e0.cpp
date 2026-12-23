@@ -57,16 +57,7 @@ struct FMVBINK_s {
 };
 
 // Raw view of the material the FMV draws into.
-struct numtl_s {
-  u8 pad00[0x99];
-  u8 b99; // 0x99
-  u8 pad9a[0xb8 - 0x9a];
-  u32 tids[3]; // 0xb8
-  u8 padc4[0x15c - 0xc4];
-  u8 b15c; // 0x15c
-  u8 pad15d[0x1f0 - 0x15d];
-  u32 attr; // 0x1f0
-};
+#include "numtl.h"
 struct NuFmvBuffer;
 // NuFile device (function table; get_path at 0x22c).
 struct NuFileDevice_s {
@@ -643,17 +634,18 @@ bool NuFmvStreamPCBink::Open(char const *name, i32 language,
   }
   filename = path;
   this->mtl = mtl;
-  this->mtl->b99 = 0xa8;
+  this->mtl->unk99 = 0xa8;
   if (g_unk009d10c4 >= 4) {
-    this->mtl->tids[0] = u10c;
-    this->mtl->tids[1] = u110;
-    this->mtl->tids[2] = u114;
+    this->mtl->shader.tids[0] = u10c;
+    this->mtl->shader.tids[1] = u110;
+    this->mtl->shader.tids[2] = u114;
   } else {
-    this->mtl->tids[0] = u298;
+    this->mtl->shader.tids[0] = u298;
   }
   MapBinkTexturesToTIDs();
-  this->mtl->b15c = 1;
-  this->mtl->attr = this->mtl->attr & ~0x3000 | 0x800;
+  this->mtl->shader.texture_unit_count = 1;
+  this->mtl->shader.vertex_format =
+      this->mtl->shader.vertex_format & ~0x3000 | 0x800;
   NuMtlUpdate(this->mtl);
   b31 = 0;
   b32 = 1;

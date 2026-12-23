@@ -6086,12 +6086,7 @@ void *Condition_NumForceObjectsInit(AISYS_s *system, char *name,
   return (void *)flags;
 }
 
-struct LEVELDATA_s {
-  u8 pad0[0x40];
-  char name[0x22]; // 0x40
-  i16 idx;         // 0x62
-  u8 pad64[0x150 - 0x64];
-};
+#include "leveldata_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA_s *LDataList;
@@ -6142,7 +6137,7 @@ void *Condition_LastLevelInit(AISYS_s *system, char *name, AISCRIPT_s *script) {
 // FUNCTION: LEGOBATMAN 0x0044fef0
 f32 Condition_LastLevel(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                         AIPACKET_s *packet, char *str, void *argument) {
-  if (LastLData != NULL && LastLData->idx == (i32)argument)
+  if (LastLData != NULL && LastLData->index == (i32)argument)
     return 1.0f;
   return 0.0f;
 }

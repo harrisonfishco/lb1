@@ -60,10 +60,7 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 struct WORLDINFO_s;
 struct numtx_s;
-struct nuhspecial_s {
-  void *scene;
-  void *special;
-};
+#include "../nu2api/nu3d/nuhspecial.h"
 extern nuhspecial_s g_unk009ca300[];
 extern i32 blowup_gizmotype_id;
 extern f32 DAT_00a97cb8;
@@ -175,9 +172,7 @@ void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
 // Action_JokerCopter_CathC: per-frame state machine of a scripted character
 // move (seven states in a view at +0x68): it steers the character towards one
 // of four anchor points, with camera shake and a laser beam in between.
-struct nuvec_s {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct Unk00501c60State {
   char pad0[0x68];
   u8 state;

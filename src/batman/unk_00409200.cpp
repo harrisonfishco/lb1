@@ -80,9 +80,7 @@ extern u32 g_unk00960048, obstacle_gizmotype_id, spinner_gizmotype_id,
 char *FindGameObjectByOwner(char *a, char *skip, i32 c);
 i32 FUN_005a7b30(char *obj);
 
-struct nuvec_s {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct GameObject_s;
 struct GIZMO_s;
 struct AISYS_s;

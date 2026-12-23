@@ -18,29 +18,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 struct WORLDINFO_s;
 
-typedef struct LEVELDATA_s {
-  char dir[0x40];  // 0x00
-  char name[0x22]; // 0x40
-  i16 level_index; // 0x62
-  u32 flags;       // 0x64
-  u32 pad68;
-  void (*init_fn)(struct WORLDINFO_s *); // 0x6c
-  unsigned char pad70[0x8c - 0x70];
-  void (*dump_fn)(struct WORLDINFO_s *); // 0x8c
-  unsigned char pad90[0xa2 - 0x90];
-  u16 max_ter_platforms; // 0xa2
-  u16 max_ter_groups;    // 0xa4
-  unsigned char pada6[0xab - 0xa6];
-  i8 area_index; // 0xab
-  unsigned char padac[0xd4 - 0xac];
-  i32 unkd4; // 0xd4
-  i8 area_level_index;
-  unsigned char padd9[0xdf - 0xd9];
-  u8 platform_scan_distance; // 0xdf
-  unsigned char pade0[0xe8 - 0xe0];
-  f32 unke8;
-  unsigned char padec[0x150 - 0xec];
-} LEVELDATA;
+#include "../batman/leveldata_unk.h"
 
 typedef struct AREADATA_s {
   unsigned char pad0[0x7c];
@@ -390,7 +368,7 @@ i32 FUN_005c8410(WORLDINFO *world) {
         (((LEVELDATA *)LDataList)[other_level].flags & 0x80)) {
       LEVELDATA *status = Area_FindStatusLevel(world->area, NULL);
       if (status != NULL) {
-        other_level = status->level_index;
+        other_level = status->index;
       }
     }
     if (other_level != -1 && InStory() == 0 &&
@@ -692,13 +670,13 @@ void WorldInfo_Init(WORLDINFO *world) {
   g_unk00a9637c = 0;
   g_unk009c61c8 = 0;
   if (world->current_level != NULL) {
-    g_unk00a94738 = world->current_level->unke8;
+    g_unk00a94738 = world->current_level->char_clip_dist;
   }
   if (g_unk009cced4 == 0) {
     world->object_sys = g_unk009cced0;
   }
   if ((i32)world->current_level == g_unk00aca8a8) {
-    world->current_level->unkd4 = 2;
+    world->current_level->shadowtype = 2;
   }
   ShadowLightSetFlag((ShadowObjView *)world);
   GizmoPickups_SetAreaGlobals(world);
@@ -719,7 +697,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   }
   noterraininit();
   TerrainSetCur(world->terrain);
-  TerrSetPlatScanDist((f32)world->current_level->platform_scan_distance);
+  TerrSetPlatScanDist((f32)world->current_level->plat_scan_dist);
   if (world->page_grass != -1) {
     edgraStartPage((u8)world->page_grass);
   }
@@ -768,7 +746,8 @@ void WorldInfo_Init(WORLDINFO *world) {
   world->rooms_visible_ptr = world->rooms_visible;
   memset(world->rooms_visible, 0, sizeof(world->rooms_visible));
   FUN_005f98d0((char *)world);
-  void (*init_fn)(WORLDINFO *) = world->current_level->init_fn;
+  void (*init_fn)(WORLDINFO *) =
+      (void (*)(WORLDINFO *))world->current_level->fns[1];
   if (init_fn != NULL) {
     init_fn(world);
   }
@@ -832,8 +811,12 @@ void FUN_005c93b0(WORLDINFO *world) {
     FUN_00612c20((CustOwner00612c20 *)world);
   }
   InteractiveDisplayManager::DumpLevel(world);
-  if (world->current_level != NULL && world->current_level->dump_fn != NULL) {
-    world->current_level->dump_fn(world);
+  if (world->current_level != NULL) {
+    void (*dump_fn)(WORLDINFO *) =
+        (void (*)(WORLDINFO *))world->current_level->fns[9];
+    if (dump_fn != NULL) {
+      dump_fn(world);
+    }
   }
   if (world->font != NULL) {
     NuQFntDestroy(world->font);
