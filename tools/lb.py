@@ -162,7 +162,7 @@ def twin(r):
         return "none" if (ROOT / "build/sagapc-map.tsv").exists() else "not known: run tools/twinmap.py once"
     while (flat := re.sub(r"<[^<>]*>", "", decl)) != decl:  # template arguments
         decl = flat
-    m = re.search(r"([\w:~]+)\s*(?:\(|$)", decl)
+    m = re.search(r"([\w:~]+)\s*(?:\(|$)", re.sub(r"\)\s*const$", ")", decl))
     if m and re.match(r"(std|stdext)::", m[1]):
         return (f"{r['saga_pc_twin']}, ratio {r['ratio']}: VC8's own STL. Do not write the body: one explicit "
                 'instantiation matches ("VC8\'s own STL" in brain/vc8/inlining-and-tu.md)')
@@ -172,14 +172,22 @@ def twin(r):
     head = f"{name} in ref/saga-pc/{src}, ratio {r['ratio']}"
     if float(r["ratio"]) < 0.7:
         return head + " (too far off to print)"
-    path = SAGA_PC / src
+    path, (owner, _, last) = SAGA_PC / src, name.rpartition("::")
     lines = path.read_text(errors="replace").splitlines()
-    short = name if name in "\n".join(lines) else name.lstrip("_")
-    if short not in "\n".join(lines):  # declared inside its namespace or class
-        short = name.rpartition("::")[2]
-    found = list(definitions(lines, short))
-    if not found:
-        return head + ": body not found, grep the file"
+    for short in dict.fromkeys((name, name.lstrip("_"), last)):  # C's underscore, a body inside its class
+        if found := list(definitions(lines, short)):
+            break
+    else:  # an inline member: the header with its class
+        for path in sorted((SAGA_PC / "src").rglob("*.h")) if owner else ():
+            text = path.read_text(errors="replace")
+            if at := re.search(rf"^.*\b(?:class|struct) {re.escape(owner.rpartition('::')[2])}\b[^;]*$", text, re.M):
+                lines = text.splitlines()
+                lines[:text[:at.start()].count("\n")] = [""] * text[:at.start()].count("\n")
+                if found := list(definitions(lines, short)):
+                    head = f"{name} in ref/saga-pc/{path.relative_to(SAGA_PC)}, ratio {r['ratio']}"
+                    break
+        else:
+            return head + ": body not found, grep the file"
     want = decl[decl.index("("):].count(",") if "(" in decl else None  # an overload: by its number of parameters
     i, end = next(((i, k) for i, k in found if want is not None and "\n".join(lines[i:k + 1]).split("{")[0].count(",") == want), found[0])
     body = "\n".join(lines[i:end + 1])
@@ -541,7 +549,9 @@ def why(addr):
         if now:
             print("YOUR EDIT BROKE A NEIGHBOUR that matched before: " + " ".join(now))
     rounds.save()
-    if pct == 100:
+    if pct == 100:  # the score does not see which global or callee an instruction uses
+        if bad := [l for l in tool("reloccheck", rounds.src.relative_to(ROOT), keep=10**6).splitlines() if l.startswith("BAD")]:
+            print("NOT DONE, a wrong global or callee:\n" + "\n".join(bad))
         return
     out = spots(addr)
     print(out[:SHOWN] + (f"\n[cut: fix these first; `lb.py more {addr:#x}` has the rest]" if len(out) > SHOWN else ""))
