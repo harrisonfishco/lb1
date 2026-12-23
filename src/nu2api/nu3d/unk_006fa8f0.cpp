@@ -743,18 +743,22 @@ extern NUMTX NuRndr_DebrisMtx;
 extern DebrisPlane NuRndr_DebrisPlane;
 // GLOBAL: LEGOBATMAN 0x029dcd0c
 extern NUMTX *g_unk_029dcd0c; // NuRndr_DebrisRotMtxPtr
+// These four are also defined static in unk_006f3b70.cpp, whose FUN_006f9d80
+// shares them: one unit in the original. Static is needed for the match, and
+// with both functions in one file the last three arguments load in another
+// order.
 // GLOBAL: LEGOBATMAN 0x029dcd10
-extern u32 NuDebrisCurrentBufferIndex;
+static u32 NuDebrisCurrentBufferIndex;
 // GLOBAL: LEGOBATMAN 0x029dcd14
-extern i32 NuDebrisUseSystemMemory;
+static i32 NuDebrisUseSystemMemory = 0;
 // GLOBAL: LEGOBATMAN 0x029dcd18
-extern u32 NuDebrisCurrentVertexCount;
+static u32 NuDebrisCurrentVertexCount = 0;
 // GLOBAL: LEGOBATMAN 0x029dcd1c
 extern i32 NuDebrisVertexBufferSize;
 // GLOBAL: LEGOBATMAN 0x029dcd24
 extern DebrisVertex *NuDebrisVertexData;
 // GLOBAL: LEGOBATMAN 0x029dcd28
-extern DebrisPacket *NuDebrisCurrentPacket;
+static DebrisPacket *NuDebrisCurrentPacket = 0;
 // GLOBAL: LEGOBATMAN 0x029dcd2c
 extern DebrisPartHeader *NuDebrisLastHeader;
 // GLOBAL: LEGOBATMAN 0x02996158
@@ -763,7 +767,7 @@ extern Unk_VtObj2 *NuDebrisVertexBuffers[];
 extern VARIPTR *g_unk029f3d18;
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp (NuRndrParticleGroup)
-// STUB: LEGOBATMAN 0x006fb1e0
+// FUNCTION: LEGOBATMAN 0x006fb1e0
 void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
                   NUMTX *matrix, i32 particle_type, f32 a, f32 b, f32 c,
                   f32 near_clip) {
@@ -784,7 +788,6 @@ void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
   if (header != NuDebrisLastHeader) {
     NUCAMERA camera;
     VARIPTR *buffer;
-    DebrisPacket *packet;
     if (material->lighting != 2 || material->vertex_colour == 0) {
       material->lighting = 2;
       material->vertex_colour = 1;
@@ -805,14 +808,13 @@ void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
     header->last_render_time = time;
     g_unk029f3d18->addr = (g_unk029f3d18->addr + 15) & ~15;
     buffer = g_unk029f3d18;
-    packet = (DebrisPacket *)buffer->void_ptr;
-    buffer->addr = (u32)(packet + 1);
-    packet->use_system_memory = NuDebrisUseSystemMemory;
-    packet->buffer_index = NuDebrisCurrentBufferIndex;
-    packet->first_vertex = (i32)NuDebrisCurrentVertexCount;
-    packet->material = material;
-    packet->vertex_count = 0;
-    NuDebrisCurrentPacket = packet;
+    NuDebrisCurrentPacket = (DebrisPacket *)buffer->void_ptr;
+    buffer->addr += sizeof(DebrisPacket);
+    NuDebrisCurrentPacket->use_system_memory = NuDebrisUseSystemMemory;
+    NuDebrisCurrentPacket->buffer_index = NuDebrisCurrentBufferIndex;
+    NuDebrisCurrentPacket->first_vertex = (i32)NuDebrisCurrentVertexCount;
+    NuDebrisCurrentPacket->material = material;
+    NuDebrisCurrentPacket->vertex_count = 0;
     if (NuDebrisVertexData == NULL) {
       NudxFw_D3DBeginCriticalSection();
       FUN_005314f0(0, NuDebrisVertexBufferSize, (i32)&NuDebrisVertexData,

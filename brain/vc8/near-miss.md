@@ -675,6 +675,12 @@ the diff shows. Right: what the source was. All seen on the address given.
     unit. Merging four files into move_unk.cpp (saga-pc has them as one move.cpp) removed 22 stand-ins and
     ten keep-alive shims, and matched 0x004b8940, MovePlayer_NETWORK (0x004d5290) and Move_JEDI (0x004d8b60)
     without a change to their statements.
+  - [confirmed] **Try the two halves together**: 0x006fb1e0 needed its globals `static` and the twin's
+    stores through the global (`NuDebrisCurrentPacket->x = ...`, no local pointer). Alone each one looked
+    useless (90.6 and 83.8), together they match. Retry the twin's text after every change of `static`.
+  - [confirmed] 0x0073a000: the twin's body scored 87.0 with locals in the inner blocks and 97.7 with the
+    vectors and arrays at function scope: a frame that is short by whole locals means shared slots.
+    `test` + `setg` on a flag byte is `(x & 0x20) > 0` with `x` a signed char.
   - A body that becomes visible can also turn operands around in a matched function: it shifts the
     expression numbering. Redundant parentheses shift it back (three pairs in 0x004ceac0 and 0x004d1100);
     `tools/c2trace.py operands` says by how much, `tools/permute.py --each entries` finds the places.
