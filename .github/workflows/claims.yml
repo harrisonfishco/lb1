@@ -1,32 +1,31 @@
-# Claims (#6) are issues labelled `claim`.
-# - finish (hourly; GitHub starts it every few hours): a claim whose
-#   `Closes #N` PR has merged is closed. GitHub does that itself when whoever
-#   merges may close issues: a human, or the merge App with Issues
-#   read/write (pr.yml). This is for the rest: auto-merge enabled with the
-#   Actions token when no App is set up (#21 stayed open after #44), or with
-#   an App that lacks Issues (#127 after #164).
-# - expire (daily): one quiet for 14 days is marked stale and closed 3 days
-#   later, so abandoned work frees itself; any comment resets the clock.
+# Claims (#6) are issues labelled `claim`. tools/claims.py says what each still
+# holds; `tools/alfred.py claims` (hourly; GitHub starts it every few hours)
+# closes those that hold nothing or whose claimant has been quiet for 3 days,
+# and keeps his note on the rest current. Nothing else closes a claim for age.
 # Pull requests are never touched.
-# Both jobs act as the repo's GitHub App when it is set up (pr.yml says how):
-# its name is on the comments, and a claim it closes or marks stale rebuilds
-# the map (progress.yml), which the Actions token's changes never start.
+# It acts as the repo's GitHub App when that is set up (pr.yml says how): its
+# name is on the comments, and a claim it closes rebuilds the map
+# (progress.yml), which the Actions token's changes never start.
 name: claims
 
 on:
   schedule:
-    - cron: "17 4 * * *"
     - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:
+  contents: read
   issues: write
   pull-requests: read
 
 jobs:
-  finish:
+  claims:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # what a claim holds is read from main's history
+          persist-credentials: false
       - id: app
         if: ${{ vars.MERGE_APP_CLIENT_ID != '' }}
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
@@ -37,49 +36,4 @@ jobs:
           permission-pull-requests: read
       - env:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
-        run: |
-          # shellcheck disable=SC2016 # $owner/$name are GraphQL variables
-          gh api graphql -F owner="${GITHUB_REPOSITORY%/*}" -F name="${GITHUB_REPOSITORY#*/}" -f query='
-            query($owner: String!, $name: String!) {
-              repository(owner: $owner, name: $name) {
-                issues(labels: ["claim"], states: OPEN, first: 100) {
-                  nodes { number closedByPullRequestsReferences(includeClosedPrs: true, first: 10) {
-                    nodes { number merged } } } } } }' \
-            --jq '.data.repository.issues.nodes[]
-                  | [.number, ([.closedByPullRequestsReferences.nodes[] | select(.merged) | .number][0])]
-                  | select(.[1] != null) | @tsv' |
-          while IFS=$'\t' read -r claim pr; do
-            gh issue close "$claim" -R "$GITHUB_REPOSITORY" -r completed \
-              -c "The work arrived in #$pr, so I have taken the liberty of closing this claim. Much obliged."
-          done
-
-  expire:
-    if: github.event.schedule != '23 * * * *'
-    runs-on: ubuntu-latest
-    steps:
-      - id: app
-        if: ${{ vars.MERGE_APP_CLIENT_ID != '' }}
-        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
-        with:
-          client-id: ${{ vars.MERGE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.MERGE_APP_PRIVATE_KEY }}
-          permission-issues: write
-          permission-pull-requests: read
-      - uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
-        with:
-          repo-token: ${{ steps.app.outputs.token || github.token }}
-          only-issue-labels: claim
-          days-before-issue-stale: 14
-          days-before-issue-close: 3
-          days-before-pr-stale: -1
-          days-before-pr-close: -1
-          stale-issue-label: stale
-          close-issue-reason: not_planned
-          stale-issue-message: >-
-            Pardon the intrusion: nothing has stirred here for 14 days. If you
-            are still at it, a comment of any kind keeps the claim yours.
-            Otherwise I shall close it in 3 days, that others may take it up.
-            Unfinished work is most welcome as a PR with `// STUB:` annotations.
-          close-issue-message: >-
-            17 quiet days, so I have closed this and the function is free to
-            claim again. Reopen it, or open a new claim, should you return to it.
+        run: python3 tools/alfred.py claims

@@ -18,6 +18,7 @@ on:
 permissions:
   contents: read
   issues: read # the open claims
+  pull-requests: read # merged PRs: what their claimants worked on
   pages: write
   id-token: write
 
@@ -50,12 +51,14 @@ jobs:
       # not checkout's `submodules`: with fetch-depth 0 it clones all of their history too
       - name: ref/saga, ref/saga-pc (the todo list's saga columns)
         run: git submodule update --init --depth 1
-      - name: open claims, contributors
+      - name: open claims, merged PRs, contributors
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh issue list -R "$GITHUB_REPOSITORY" -s open -L 1000 \
-            --json number,author,title,body,labels > "$RUNNER_TEMP/claims.json"
+            --json number,author,title,body,labels,createdAt > "$RUNNER_TEMP/claims.json"
+          gh pr list -R "$GITHUB_REPOSITORY" -s merged -L 1000 \
+            --json author,mergedAt,mergeCommit > "$RUNNER_TEMP/merged.json"
           # The contributor wall is decoration: never fail the deploy over it.
           # /contributors only counts commits whose email is linked to the
           # GitHub account, so someone whose squash commit carries an unlinked
@@ -84,7 +87,8 @@ jobs:
             echo '{"shas": {}, "prs": {}}' > "$RUNNER_TEMP/authors.json"
       - run: >-
           python3 tools/progress.py --write _site --claims "$RUNNER_TEMP/claims.json"
-          --contributors "$RUNNER_TEMP/contributors.json" --authors "$RUNNER_TEMP/authors.json"
+          --merged "$RUNNER_TEMP/merged.json" --contributors "$RUNNER_TEMP/contributors.json"
+          --authors "$RUNNER_TEMP/authors.json"
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

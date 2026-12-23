@@ -17,8 +17,12 @@
                                  (.github/workflows/progress.yml);
                                  nothing generated is committed.
         [--claims FILE]          open claims from a `gh issue list --json
-                                 number,author,title,body` dump (default: ask
-                                 gh, if it's installed and logged in)
+                                 number,author,title,body,labels,createdAt`
+                                 dump (default: ask gh, if it's installed and
+                                 logged in)
+        [--merged FILE]          merged PRs, from a `gh pr list -s merged
+                                 --json author,mergedAt,mergeCommit` dump
+                                 (default: ask gh the same way)
         [--contributors FILE]    a `gh api repos/OWNER/REPO/contributors` dump,
                                  for the site's contributor wall (default: ask
                                  gh the same way)
@@ -53,7 +57,7 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from claims import files, is_claim, spans, text_of
+from claims import ANNOT, REPO, holders, holdings
 
 ROOT = Path(__file__).resolve().parent.parent
 # Game code in .text (docs/recon.md). The CRT and the other static libraries
@@ -62,9 +66,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # and main() says so.
 GAME = ((0x00401000, 0x0073C8FB), (0x007958E0, 0x007A4DE8))
 FUNCS = ROOT / "tools/symbols/functions.tsv"
-REPO = "wasdhjklxyz/lb1"  # claims live here, also for forks
 SITE = "https://lb1.dev"
-ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
 EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOBatman.exe"))
 SIZES = ROOT / "tools/symbols/sizes.tsv"
 FUZZY = ROOT / "tools/symbols/fuzzy.tsv"
@@ -446,57 +448,6 @@ def fuzzy_scores(stale=False):
                 out[a] = (float(p), sha[f] == h)
         elif sha[f] == h:
             out[a] = float(p)
-    return out
-
-
-# --- claims (#6): tools/claims.py ----------------------------------------------
-def fetch_claims(path=None):
-    """[(issue, login, text)] for open claims, from a gh JSON dump of the open
-    issues or gh itself; None when there's no way to know (offline, no gh)."""
-    try:
-        raw = Path(path).read_text() if path else subprocess.run(
-            ["gh", "issue", "list", "-R", REPO, "-s", "open", "-L", "1000",
-             "--json", "number,author,title,body,labels"],
-            capture_output=True, text=True, check=True, timeout=30).stdout
-        return [(i["number"], i["author"]["login"], text_of(i)) for i in json.loads(raw) if is_claim(i)]
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
-        return None
-
-
-def claimed(funcs, claims):
-    """{addr: (issue, login)} of claimed functions: the oldest claim that
-    lists one has it, then the oldest that names its file. A file covers its
-    own annotated functions and the unannotated ones that follow one of them,
-    not every address between its first and last: one stray function would
-    otherwise claim the files in between."""
-    claims = sorted(claims or ())
-    starts = sorted(funcs)
-    out = {}
-    for n, who, text in claims:
-        for lo, hi in spans(text):
-            i = bisect.bisect_right(starts, lo) - 1
-            if i >= 0 and lo < starts[i] + max(funcs[starts[i]][0], 1):
-                lo = starts[i]  # an address inside a function claims all of it
-            for a in starts[bisect.bisect_left(starts, lo):bisect.bisect_left(starts, hi)]:
-                out.setdefault(a, (n, who))
-    named = {}  # file -> the oldest claim on it
-    for n, who, text in claims:
-        for f in files(text):
-            named.setdefault(f, (n, who))
-    if named:
-        have, owner = defaultdict(list), {}
-        for f, text in sources():
-            for _, a in ANNOT.findall(text):
-                have[f].append(int(a, 16))
-                owner[int(a, 16)] = f
-        for f, claim in named.items():
-            if not have[f]:
-                continue
-            last = f  # file of the nearest annotated function before this one
-            for a in starts[bisect.bisect_left(starts, min(have[f])):bisect.bisect_right(starts, max(have[f]))]:
-                last = owner.get(a, last)
-                if last == f:
-                    out.setdefault(a, claim)
     return out
 
 
@@ -1186,8 +1137,9 @@ def main(argv):
         out.mkdir(parents=True, exist_ok=True)
         saga = saga_bodies()
         pc = saga_pc()
-        path = argv[argv.index("--claims") + 1] if "--claims" in argv else None
-        claims = claimed(funcs, fetch_claims(path))
+        dump = argv[argv.index("--claims") + 1] if "--claims" in argv else None
+        merged = argv[argv.index("--merged") + 1] if "--merged" in argv else None
+        claims = holders(holdings(funcs, state, sources(), dump, merged)) or {}
         who = crew(argv[argv.index("--contributors") + 1] if "--contributors" in argv else None)
         accounts = authors(argv[argv.index("--authors") + 1] if "--authors" in argv else None)
         write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, history(funcs, lib), who,

@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import progress  # noqa: E402
+from claims import holders, holdings  # noqa: E402
 
 ROOT = progress.ROOT
 ILT = (0x401005, 0x402996)  # incremental-link jmp thunks: calls go through these
@@ -72,9 +73,8 @@ class World:
             for a, decl in GLOBAL.findall(text):
                 self.globals.setdefault(int(a, 16), decl.split()[-1].lstrip("*&"))
         self.matched = sorted(a for a, s in self.state.items() if s == progress.MATCHED and a in self.where)
-        if claims is None:
-            c = progress.fetch_claims()  # None: couldn't ask GitHub (no gh, offline)
-            claims = None if c is None else progress.claimed(self.funcs, c)
+        if claims is None:  # stays None when GitHub can't be asked (no gh, offline)
+            claims = holders(holdings(self.funcs, self.state, progress.sources()))
         self.claims = claims
         self.callers, self.takers = {}, {}  # who calls it, who has its address as a value (callbacks)
         for a in self.man:

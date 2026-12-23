@@ -49,8 +49,15 @@ Alfred adds it.
 - Alfred links the overlaps: on your PR, the claims and other open PRs with
   the same functions; on your claim, the claims and PRs it overlaps. Settle it
   there. Nobody has to withdraw, and no PR has to be a draft for it.
-- Your PR says `Closes #<claim>`; merging it closes the claim.
-- 14 quiet days marks it stale, 3 more frees it. Any comment keeps it.
+- A claim holds each function until anyone matches it, or until a merged PR of
+  yours has worked on it (its code or its `brain/fn/` note) and left it a
+  stub. To keep such a stub, open a new claim after the merge.
+- It closes itself: when nothing is left, or after 3 days with nothing from
+  you (a comment on it, a PR of yours that mentions it, or a merged one that
+  works on its functions). Alfred's note on the claim lists what is still held
+  and the date.
+- In your PR write `#<claim>`, not `Closes #<claim>`: that drops the whole
+  claim. GitHub reads "doesn't close #<claim>" the same way.
 
 ## 3. match
 
@@ -183,7 +190,7 @@ The lines he quotes from a red `check` are `make check`'s own:
 
 The section disappears when the next run passes. He also runs the nightly
 audit against the real exe (commit status `exe`, `docs/pipeline.md`) and
-reminds stale claims (`.github/workflows/claims.yml`).
+closes claims that are done or quiet (`.github/workflows/claims.yml`).
 
 ### no test files
 

@@ -38,7 +38,8 @@ cannot check which global or callee you used.
   drops in: adjust names and types. Next best is saga's body (`ref/saga`,
   Android; `make new FUNC=0x...` inserts it).
 - Claim what you are about to write: addresses, ranges or files, any number
-  (`CONTRIBUTING.md` section 2). Put `Closes #<claim>` in the PR.
+  (`CONTRIBUTING.md` section 2). Mention `#<claim>` in the PR, without
+  `Closes`: that drops the whole claim.
 - A claim is a notice, not a lock. Someone else's claim is no reason to hold a
   PR back or make it a draft: Alfred links the two.
 - Before writing a function, check whether its name or address is already

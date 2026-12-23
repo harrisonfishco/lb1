@@ -1,16 +1,17 @@
 # Alfred's rounds, as the repo's GitHub App (pr.yml says how it is set up;
 # tools/alfred.py has every word he says). Only main's code runs here.
-#  - after a push to main: tell the open PRs that now conflict how to rebase,
-#    and bring a red src-only PR that fell behind up to date (tidy).
+#  - after a push to main: tend the claims (tools/alfred.py claim), tell the
+#    open PRs that now conflict how to rebase, and bring a red src-only PR that
+#    fell behind up to date (tidy).
 #  - after the site has deployed a push: amend his note on the PRs in it, to
 #    say their authors are credited on lb1.dev (credit). A first-time
 #    contributor's welcome and this are the same comment.
 #  - after `check` finished on a PR: amend his note with what failed and what
 #    to do about it, or take that back once it passes (checked). He reads the
 #    log's verdict lines only; nothing of the PR's is run here.
-#  - after a claim is opened or edited: one comment on it that links the claims
-#    and PRs covering the same functions, if any (claim). One titled `claim`
-#    that GitHub left unlabelled gets the label first.
+#  - after a claim is opened or edited: one comment on it with what it holds,
+#    who else is on that and when it closes (claim). One titled `claim` that
+#    GitHub left unlabelled gets the label first.
 # Does nothing without the App: the Actions token's comments and branch
 # updates start no workflow, so a PR it updated would never be checked.
 name: alfred
@@ -44,10 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: |
-            tools/alfred.py
-            tools/claims.py
-          sparse-checkout-cone-mode: false
+          fetch-depth: 0 # what a claim holds is read from main's history
           persist-credentials: false
       - id: app
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0

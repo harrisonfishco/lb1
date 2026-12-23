@@ -6,9 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        A claim stays yours while you're active. After 14 quiet days it's marked
-        stale, and 3 days later it closes; any comment keeps it. Put
-        `Closes #<this issue>` in your PR, and merging it closes the claim.
+        A claim holds a function until it's matched, or until a merged PR of
+        yours has worked on it and left it a stub; to keep that stub, open a
+        new claim after the merge. The claim closes when nothing is left, or
+        after 3 days with nothing from you (a comment here, a PR of yours that
+        mentions it, or a merged one that works on its functions). In your PR
+        write `#<this issue>`, not `Closes #<this issue>`, which drops the
+        whole claim.
         Small functions don't need a claim, just send the PR.
         A claim is a notice, not a lock: a PR is welcome even for a claimed
         function, and Alfred links the two.
