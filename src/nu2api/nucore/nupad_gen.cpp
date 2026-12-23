@@ -8095,13 +8095,21 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
       while (NuFParGetLine(parser) != 0) {
         column = 0;
         while (NuFParGetWord(parser) != 0) {
-          if (NuStrICmpW((NUWCHAR *)parser->word_buf, label_utf16) == 0)
-            label_column = column;
-          if (NuStrICmpW((NUWCHAR *)parser->word_buf, lang_utf16) == 0)
-            lang_column = column;
+          char *word = parser->word_buf;
+          if (parser->is_utf16) {
+            if (NuStrICmpW((NUWCHAR *)word, label_utf16) == 0)
+              label_column = column;
+            if (NuStrICmpW((NUWCHAR *)word, lang_utf16) == 0)
+              lang_column = column;
+          } else {
+            if (NuStrICmp(word, label) == 0)
+              label_column = column;
+            if (NuStrICmp(word, language) == 0)
+              lang_column = column;
+          }
           column++;
         }
-        if (label_column >= 0 && lang_column >= 0)
+        if (lang_column >= 0 && label_column >= 0)
           break;
       }
 
@@ -8110,10 +8118,17 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
           column = 0;
           while (NuFParGetWord(parser) != 0) {
             if (column == label_column) {
-              len = NuStrLenW((NUWCHAR *)parser->word_buf) + 1;
-              strings[i].id = buf->char_ptr;
-              buf->addr += len * sizeof(char);
-              NuUnicodeToAscii(strings[i].id, (NUWCHAR *)parser->word_buf);
+              if (parser->is_utf16) {
+                len = NuStrLenW((NUWCHAR *)parser->word_buf) + 1;
+                strings[i].id = buf->char_ptr;
+                buf->addr += len * sizeof(char);
+                NuUnicodeToAscii(strings[i].id, (NUWCHAR *)parser->word_buf);
+              } else {
+                len = NuStrLen(parser->word_buf) + 1;
+                strings[i].id = buf->char_ptr;
+                buf->addr += len * sizeof(char);
+                NuStrCpy(strings[i].id, parser->word_buf);
+              }
             }
             if (column == lang_column) {
               if (g_nuPadUnk099f308 == 1) {
@@ -8123,8 +8138,12 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                 buf->addr += len * 2;
                 NuStrCpyW(strings[i].str_utf16, (NUWCHAR *)parser->word_buf);
               } else {
-                NuUnicodeToUTF8((unsigned char *)tmp_buf,
-                                (NUWCHAR *)parser->word_buf);
+                if (parser->is_utf16) {
+                  NuUnicodeToUTF8((unsigned char *)tmp_buf,
+                                  (NUWCHAR *)parser->word_buf);
+                } else {
+                  NuStrCpy(tmp_buf, parser->word_buf);
+                }
                 len = NuStrLen(tmp_buf) + 1;
                 strings[i].str_utf16 = (NUWCHAR *)((buf->addr + 1) & ~1);
                 buf->addr = (buf->addr + 1) & ~1;
