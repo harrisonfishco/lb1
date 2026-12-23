@@ -7,8 +7,6 @@
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 
-#include <intrin.h>
-
 extern u8 PCDeviceStateCacheEnabled;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -102,90 +100,207 @@ extern CpuVendorWords CpuVendorNoCpuid;
 // GLOBAL: LEGOBATMAN 0x0094e480
 extern CpuVendorWords CpuVendorIntel;
 
-static inline i32 CpuVendorIs(const i32 *regs, const CpuVendorWords &v) {
-  return regs[1] == v.word0 && regs[3] == v.word1 && regs[2] == v.word2;
-}
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp
-// STUB: LEGOBATMAN 0x005318c0
+// FUNCTION: LEGOBATMAN 0x005318c0
 extern "C" void CpuDetectFeatures(void) {
-  u32 flags = __readeflags();
-  __writeeflags(flags ^ 0x200000);
-  if (__readeflags() == flags) {
-    CpuHasCpuid = 0;
-    CpuBasicLeafMax = 0;
-    CpuVendorName = CpuVendorNoCpuid;
-  } else {
-    int regs[4];
-    CpuHasCpuid = 1;
-    __cpuid(regs, 0);
-    CpuBasicLeafMax = regs[0];
-    CpuVendorName.word0 = regs[1];
-    CpuVendorName.word1 = regs[3];
-    CpuVendorName.word2 = regs[2];
-    if (CpuVendorIs(regs, CpuVendorIntel)) {
-      CpuVendor = 1;
-    } else if (CpuVendorIs(regs, CpuVendorAmd)) {
-      CpuVendor = 2;
-    } else if (CpuVendorIs(regs, CpuVendorCyrix)) {
-      CpuVendor = 3;
-    } else {
-      CpuVendor = 0;
-    }
-    if (regs[0] != 0) {
-      __cpuid(regs, 1);
-      u32 sig = regs[0];
-      u32 features = regs[3];
-      CpuProcessorType = (sig & 0x3000) >> 12;
-      CpuFamily = (sig & 0xf00) >> 8;
-      CpuModel = (sig & 0xf0) >> 4;
-      CpuStepping = sig & 0xf;
-      CpuBrandIndex = (u8)regs[1];
-      CpuHasFpu = features & 1;
-      CpuHasVme = (features & 2) >> 1;
-      CpuHasFpu = features & 1;
-      CpuHasDe = (features & 4) >> 2;
-      CpuHasPse = (features & 8) >> 3;
-      CpuHasTsc = (features & 0x10) >> 4;
-      CpuHasMsr = (features & 0x20) >> 5;
-      CpuHasPae = (features & 0x40) >> 6;
-      CpuHasMce = (features & 0x80) >> 7;
-      CpuHasCx8 = (features & 0x100) >> 8;
-      CpuHasApic = (features & 0x200) >> 9;
-      CpuHasMtrr = (features & 0x1000) >> 12;
-      CpuHasPge = (features & 0x2000) >> 13;
-      CpuHasMca = (features & 0x4000) >> 14;
-      CpuHasCmov = (features & 0x8000) >> 15;
-      CpuHasMmx = (features & 0x800000) >> 23;
-      if (CpuVendor == 1) {
-        CpuHasSse = (features & 0x2000000) >> 25;
-        CpuHasSse2 = (features & 0x4000000) >> 26;
-      } else if (CpuVendor == 2) {
-        CpuHasSse = (features & 0x2000000) >> 25;
-        __cpuid(regs, 0x80000000);
-        CpuExtendedLeafMax = regs[0];
-        if (regs[0] != 0) {
-          __cpuid(regs, 0x80000001);
-          CpuExtendedFeatures = regs[3];
-          CpuHas3dNow = (CpuExtendedFeatures & 0x80000000) >> 31;
-        }
-      } else if (CpuVendor == 3) {
-        __cpuid(regs, 0x80000000);
-        CpuExtendedLeafMax = regs[0];
-        if (regs[0] >= (int)0x80000000 && CpuExtendedLeafMax >= 0x80000001) {
-          __cpuid(regs, 0x80000001);
-          CpuExtendedFeatures = regs[3];
-        }
-      }
-    }
+  __asm {
+    pushfd
+    pop eax
+    mov ecx, eax
+    xor eax, 0x200000
+    push eax
+    popfd
+    pushfd
+    pop eax
+    xor eax, ecx
+    jne has_cpuid
+    mov CpuHasCpuid, 0
+    mov CpuBasicLeafMax, 0
+    mov ebx, CpuVendorNoCpuid.word0
+    mov edx, CpuVendorNoCpuid.word1
+    mov ecx, CpuVendorNoCpuid.word2
+    mov CpuVendorName.word0, ebx
+    mov CpuVendorName.word1, edx
+    mov CpuVendorName.word2, ecx
+    jmp done
+  has_cpuid:
+    mov CpuHasCpuid, 1
+    mov eax, 0
+    cpuid
+    mov CpuBasicLeafMax, eax
+    mov CpuVendorName.word0, ebx
+    mov CpuVendorName.word1, edx
+    mov CpuVendorName.word2, ecx
+    cmp ebx, CpuVendorIntel.word0
+    jne not_intel
+    cmp edx, CpuVendorIntel.word1
+    jne not_intel
+    cmp ecx, CpuVendorIntel.word2
+    jne not_intel
+    mov CpuVendor, 1
+    jmp vendor_known
+  not_intel:
+    cmp ebx, CpuVendorAmd.word0
+    jne not_amd
+    cmp edx, CpuVendorAmd.word1
+    jne not_amd
+    cmp ecx, CpuVendorAmd.word2
+    jne not_amd
+    mov CpuVendor, 2
+    jmp vendor_known
+  not_amd:
+    cmp ebx, CpuVendorCyrix.word0
+    jne not_cyrix
+    cmp edx, CpuVendorCyrix.word1
+    jne not_cyrix
+    cmp ecx, CpuVendorCyrix.word2
+    jne not_cyrix
+    mov CpuVendor, 3
+    jmp vendor_known
+  not_cyrix:
+    mov CpuVendor, 0
+  vendor_known:
+    cmp eax, 0
+    je done
+    mov eax, 1
+    cpuid
+    mov edi, eax
+    and edi, 0x3000
+    shr edi, 12
+    mov CpuProcessorType, edi
+    mov edi, eax
+    and edi, 0xf00
+    shr edi, 8
+    mov CpuFamily, edi
+    mov edi, eax
+    and edi, 0xf0
+    shr edi, 4
+    mov CpuModel, edi
+    mov edi, eax
+    and edi, 0xf
+    shr edi, 0
+    mov CpuStepping, edi
+    mov CpuBrandIndex, bl
+    mov edi, edx
+    and edi, 0x1
+    shr edi, 0
+    mov CpuHasFpu, edi
+    mov edi, edx
+    and edi, 0x2
+    shr edi, 1
+    mov CpuHasVme, edi
+    mov edi, edx
+    and edi, 0x1
+    shr edi, 0
+    mov CpuHasFpu, edi
+    mov edi, edx
+    and edi, 0x4
+    shr edi, 2
+    mov CpuHasDe, edi
+    mov edi, edx
+    and edi, 0x8
+    shr edi, 3
+    mov CpuHasPse, edi
+    mov edi, edx
+    and edi, 0x10
+    shr edi, 4
+    mov CpuHasTsc, edi
+    mov edi, edx
+    and edi, 0x20
+    shr edi, 5
+    mov CpuHasMsr, edi
+    mov edi, edx
+    and edi, 0x40
+    shr edi, 6
+    mov CpuHasPae, edi
+    mov edi, edx
+    and edi, 0x80
+    shr edi, 7
+    mov CpuHasMce, edi
+    mov edi, edx
+    and edi, 0x100
+    shr edi, 8
+    mov CpuHasCx8, edi
+    mov edi, edx
+    and edi, 0x200
+    shr edi, 9
+    mov CpuHasApic, edi
+    mov edi, edx
+    and edi, 0x1000
+    shr edi, 12
+    mov CpuHasMtrr, edi
+    mov edi, edx
+    and edi, 0x2000
+    shr edi, 13
+    mov CpuHasPge, edi
+    mov edi, edx
+    and edi, 0x4000
+    shr edi, 14
+    mov CpuHasMca, edi
+    mov edi, edx
+    and edi, 0x8000
+    shr edi, 15
+    mov CpuHasCmov, edi
+    mov edi, edx
+    and edi, 0x800000
+    shr edi, 23
+    mov CpuHasMmx, edi
+    mov eax, CpuVendor
+    cmp eax, 1
+    je intel_features
+    cmp eax, 2
+    je amd_features
+    cmp eax, 3
+    je cyrix_features
+    jmp done
+  intel_features:
+    mov edi, edx
+    and edi, 0x2000000
+    shr edi, 25
+    mov CpuHasSse, edi
+    mov edi, edx
+    and edi, 0x4000000
+    shr edi, 26
+    mov CpuHasSse2, edi
+    jmp done
+  amd_features:
+    mov edi, edx
+    and edi, 0x2000000
+    shr edi, 25
+    mov CpuHasSse, edi
+    mov eax, 0x80000000
+    cpuid
+    mov CpuExtendedLeafMax, eax
+    test eax, eax
+    je done
+    mov eax, 0x80000001
+    cpuid
+    mov CpuExtendedFeatures, edx
+    mov edi, edx
+    and edi, 0x80000000
+    shr edi, 31
+    mov CpuHas3dNow, edi
+    jmp done
+  cyrix_features:
+    mov eax, 0x80000000
+    cpuid
+    mov CpuExtendedLeafMax, eax
+    cmp eax, 0x80000000
+    jl done
+    mov eax, 0x80000001
+    cmp eax, CpuExtendedLeafMax
+    ja done
+    cpuid
+    mov CpuExtendedFeatures, edx
+    jmp done
+  done:
   }
   // The OS must also save the SSE registers: probe with an SSE instruction that
-  // faults without that support (the original runs `orps xmm0,xmm0`, which no
-  // intrinsic keeps alive).
+  // faults without that support.
   if (CpuVendor == 2 && CpuHasSse != 0) {
     __try {
-      _mm_setcsr(_mm_getcsr());
+      __asm orps xmm0, xmm0
     } __except (1) { // EXCEPTION_EXECUTE_HANDLER
       CpuHasSse = 0;
     }

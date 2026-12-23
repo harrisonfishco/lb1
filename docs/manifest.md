@@ -75,6 +75,18 @@ includes from outside `src/` and the toolchain. And in `brain/fn/`: a note
 for a function that is matched now and doesn't say so (a `[confirmed]` line
 with "matched" in it), because what it says blocks the function is history.
 
+**Asm:** "the compiler won't give me these bytes" is not a reason for asm. That
+function stays a `// STUB:` in C, and a stub is a fine PR. The exceptions are
+listed in `ASM` in `tools/manifest.py`, for functions that were asm in the
+game's own source. An entry pins one exact function by hash, so changing a
+single character of it fails CI, and it has to match. Only the maintainer adds
+one, in a PR that shows both of these:
+
+- instructions or an order VC8 never generates from C, intrinsics included;
+  a low score or many failed tries prove nothing
+- source for it that isn't the disassembly typed over (`CpuDetectFeatures` is
+  in saga-pc). Without that it stays a stub: disassembly doesn't go in the repo
+
 ## what it publishes
 
 About 17,000 entries, 2.4 MB, plus 23,000 constant hashes, 0.6 MB. The

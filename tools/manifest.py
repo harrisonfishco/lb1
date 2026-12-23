@@ -38,7 +38,7 @@ no two files' matched address ranges interleave (verify_layout).
 """
 import bisect, hashlib, os, re, sys
 from concurrent.futures import ThreadPoolExecutor
-from collections import namedtuple
+from collections import Counter, namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -426,6 +426,15 @@ ALLOWED = {
     "src/lib/libvorbis/lib/os.h":  # libvorbis 1.2.0 vorbis_ftoi (x87 fistp)
         "1b83550e5e4f2f5ebe0cf5e2c2fa8a163b4b56710a59194bbb4f70e29422fafd",
 }
+# The game's own functions that were asm in its source. Each entry pins one
+# function, from its // FUNCTION: line to the closing brace, so asm can neither
+# grow nor sit in a stub, and adding one needs a maintainer (tools/ never merges
+# itself). What an entry needs: docs/manifest.md, "Asm".
+ASM = {
+    0x005318c0:  # CpuDetectFeatures: pushfd/popfd, `shr edi, 0`, a flag stored twice
+        "de9a2fe24b1292bbd52c21612a581521072da736dd7e7ad5037ed5df768b48f3",
+}
+NO_ASM = "a function C can't match stays a // STUB: in C (docs/manifest.md, \"Asm\")"
 
 
 TRIGRAPH = {"??=": "#", "??/": "\\", "??'": "^", "??(": "[", "??)": "]", "??!": "|", "??<": "{", "??>": "}", "??-": "~"}
@@ -439,6 +448,13 @@ def as_compiled(text):
     return re.sub(r"\\\r?\n", "", text)
 
 
+def pinned_asm(text):
+    """The functions in text that are the asm ASM pins."""
+    return [f for va, digest in ASM.items()
+            for f in re.findall(rf"^// FUNCTION: {match.MODULE} 0x{va:08x}\n.*?^}}$", text, re.M | re.S)
+            if hashlib.sha256(f.encode()).hexdigest() == digest]
+
+
 def lint(src):
     rel = src.relative_to(ROOT).as_posix()
     if not SAFE_PATH.fullmatch(rel):
@@ -450,9 +466,12 @@ def lint(src):
     # came from; #line would let source claim to be a system header
     if LINE_DIRECTIVE.search(text):
         return f"{rel}: #line isn't allowed in src/"
-    for k, line in enumerate(text.splitlines(), 1):
+    code = text
+    for f in pinned_asm(text):
+        code = code.replace(f, "\n" * f.count("\n"))
+    for k, line in enumerate(code.splitlines(), 1):
         if FORBIDDEN.search(line.split("//", 1)[0]):
-            return f"{rel}:{k}: inline asm, naked functions and custom code sections aren't allowed in src/"
+            return f"{rel}:{k}: inline asm, naked functions and custom code sections aren't allowed in src/; {NO_ASM}"
     # tools/progress.py counts every annotation it sees, so each one must be
     # one this check compiles and verifies
     loose = sorted(int(a, 16) for _, a in LOOSE.findall(text))
@@ -490,6 +509,9 @@ def lint_expanded(src):
     root = norm(match.SRC)
     allowed = {norm(ROOT / k) for k in ALLOWED}  # lint() already pinned their content
     rel = src.relative_to(ROOT)
+    # each asm line of a pinned function may come out of the preprocessor once
+    pinned = Counter(line.strip() for f in pinned_asm(as_compiled(src.read_text(errors="replace")))
+                     for line in f.splitlines() if FORBIDDEN.search(line))
     try:
         lines = match.preprocess(src)
     except LookupError as e:
@@ -509,7 +531,10 @@ def lint_expanded(src):
         for line in text.splitlines() if FORBIDDEN.search(text) else ():
             code = re.sub(r'"(?:\\.|[^"\\])*"', '""', line)  # not inside string literals
             if FORBIDDEN.search(code):
-                return f"{rel}: after macros, inline asm / naked / code sections: {line.strip()[:80]}"
+                if pinned[line.strip()]:
+                    pinned[line.strip()] -= 1
+                    continue
+                return f"{rel}: after macros, inline asm / naked / code sections: {line.strip()[:80]}; {NO_ASM}"
     return None
 
 

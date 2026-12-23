@@ -66,6 +66,8 @@ program; nobody reads replies (`CONTRIBUTING.md`, "Alfred").
 
 1. Never write to `orig/`; never commit game files, exes, DLLs or disassembly.
 2. It counts only if it matches: `make match` says so, CI checks it again.
+   Never write asm to get there: CI refuses it, and a stub in C is fine
+   (`docs/manifest.md`, "Asm").
 3. Say you're an agent: every commit ends with a trailer naming the model,
    e.g. `Co-Authored-By: Claude <noreply@anthropic.com>`. Issues and PRs you
    open get the `ai` label. An issue a maintainer has to decide gets
