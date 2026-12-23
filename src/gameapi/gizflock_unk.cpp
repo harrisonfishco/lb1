@@ -726,8 +726,10 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation);
 
-extern nuvec_s v001;      // GLOBAL: LEGOBATMAN 0x0095fd2c
-extern i16 g_unk00961a54; // GLOBAL: LEGOBATMAN 0x00961a54
+// GLOBAL: LEGOBATMAN 0x0095fd2c
+extern nuvec_s v001;
+// GLOBAL: LEGOBATMAN 0x00961a54
+extern i16 g_unk00961a54;
 
 struct FlockInitCreature {
   nuvec_s pos; // 0x00
@@ -1482,10 +1484,14 @@ struct Boid0066b400 {
   f32 scale;
   f32 w;
 };
-extern Boid0066b400 g_unk00ad2288[32]; // GLOBAL: LEGOBATMAN 0x00ad2288
-extern i32 g_unk00ad2588;              // GLOBAL: LEGOBATMAN 0x00ad2588
-extern i32 g_unk00ab3648;              // GLOBAL: LEGOBATMAN 0x00ab3648
-extern char *g_unk00ab364c;            // GLOBAL: LEGOBATMAN 0x00ab364c
+// GLOBAL: LEGOBATMAN 0x00ad2288
+extern Boid0066b400 g_unk00ad2288[32];
+// GLOBAL: LEGOBATMAN 0x00ad2588
+extern i32 g_unk00ad2588;
+// GLOBAL: LEGOBATMAN 0x00ab3648
+extern i32 g_unk00ab3648;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern char *g_unk00ab364c;
 void FUN_006696e0(void *a, void *flock);
 void FUN_00667c60(void *a, void *flock);
 #define GFO(p, T, o) (*(T *)((char *)(p) + (o)))
@@ -1654,7 +1660,8 @@ struct FlockCharSys {
   i16 *model_ids;         // 0x1c
   u8 *char_data;          // 0x20
 };
-extern FlockCharSys *apicharsys; // GLOBAL: LEGOBATMAN 0x00a94740
+// GLOBAL: LEGOBATMAN 0x00a94740
+extern FlockCharSys *apicharsys;
 
 struct FlockPlayerView {
   u32 pad0[0x17];

@@ -364,7 +364,7 @@ void FUN_00659480(char *sys) {
         link->index = (u8)(qrand() % (0xffff / a->count + 1));
         link->anim = a;
         t = NuRandFloat() * (a->rand * 2.0f) + (a->base - a->rand) + t;
-      } while (a->timer > t);
+      } while (t < a->timer);
     }
     a->next = NuRandFloat() * (a->rand * 2.0f) + (a->base - a->rand);
   }

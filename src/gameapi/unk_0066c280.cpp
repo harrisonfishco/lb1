@@ -563,7 +563,7 @@ void FUN_0066d190(char *o, i32 arg2) {
           if ((f64)NuFabs(d) < (f64)0.4f &&
               (f64)NuVecXZDistSqr((nuvec_s *)(o + 0x80),
                                   (nuvec_s *)(t + i * 12 + 0x70),
-                                  0) < (f64)0.1225f) {
+                                  0) < (f64)(0.35f * 0.35f)) {
             u16 a = (u16)rot;
             if (i == 0)
               a = (u16) - (i32)a;
@@ -653,7 +653,7 @@ void FUN_0066d190(char *o, i32 arg2) {
       tgt.y = (*(f32 *)(pb + 4) - *(f32 *)(pa + 4)) * blend + *(f32 *)(pa + 4);
       tgt.z = (*(f32 *)(pb + 8) - *(f32 *)(pa + 8)) * blend + *(f32 *)(pa + 8);
       SeekVec((nuvec_s *)(o + 0x5c), (nuvec_s *)(o + 0x5c), &tgt, 10.0f);
-      O66D(f32, 0x60) = (f32)((f64)blend * 0.0025 + O66D(f32, 0x60));
+      O66D(f32, 0x60) = (f32)((f64)blend * (f64)0.0025f + O66D(f32, 0x60));
       *(nuvec_s *)(o + 0x68) = g_unkab056c;
       if (done) {
         t = O66D(char *, 0x9bc);

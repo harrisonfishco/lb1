@@ -56,13 +56,14 @@ extern f32 g_unk00960f94;
 // GLOBAL: LEGOBATMAN 0x009c5834
 extern void *g_unk009c5834[];
 
+struct nuvec_s;
 struct Unk418efVec {
   f32 x, y, z;
 };
 #define U418_RAW(T, p, off) (*(T *)((u8 *)(p) + (off)))
 
 u8 *WorldInfo_CurrentlyActive(void);
-f32 NuVecMag(Unk418efVec *v);
+f32 NuVecMagVU0(nuvec_s *v);
 void *FUN_00606ea0(void *obj, void *out);
 i32 FUN_005ade70(void *obj, Unk418efVec *out);
 i32 GizSpinner_LookAtPos(void *obj, Unk418efVec *pos);
@@ -127,7 +128,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
     f32 inv;
     NuVecSub(&d1, b, a);
     NuVecSub(&d2, b, (Unk418efVec *)(obj + 0x5c));
-    inv = 1.0f / NuVecMag(&d1);
+    inv = 1.0f / NuVecMagVU0((nuvec_s *)&d1);
     d1.x = NuFabs(a->x - b->x) * inv;
     d1.y = NuFabs(a->y - b->y) * inv;
     d1.z = NuFabs(a->z - b->z) * inv;
@@ -480,9 +481,10 @@ void FUN_004199a0(void) {
         Unk4198e0Vec e;
         a.x = 0.0f;
         a.y = 0.0f;
-        a.z = qrand() * (1.0 / 65536.0) * p->f1dc;
-        NuVecRotateX(&a, &a,
-                     FUN_0073c990((f32)(qrand() * (1.0 / 65536.0) * -16384.0)));
+        a.z = qrand() * (f64)(1.0f / 65535.0f) * p->f1dc;
+        NuVecRotateX(
+            &a, &a,
+            FUN_0073c990((f32)(qrand() * (f64)(1.0f / 65535.0f) * -16384.0)));
         a.y = p->f1e0 / p->f1dc * a.y;
         NuVecRotateY(&a, &a, qrand());
         a.x = p->x + a.x;

@@ -1212,7 +1212,7 @@ void __fastcall Cls00673610_MenuDrawNames(Cls00673610 *self) {
   }
   f32 step = 0.05f;
   if (NuVideoGetAspect() != 0) {
-    step = 0.04f;
+    step = 0.2f * 0.2f;
   }
   for (i32 n = count; n > 0; n--) {
     f32 tx, px;

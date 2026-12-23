@@ -669,7 +669,7 @@ i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
       snapped = 0;
       if (obj && (obj->f1fc & 0x80)) {
         if (led->s4a == -1 && led->s4c == -1 &&
-            !(type->v18.x - type->v0c.x > 0.2)) {
+            !(type->v18.x - type->v0c.x > (f64)0.2f)) {
           if (led->b49 & 6) {
             v.x = (type->v18.x + type->v0c.x) * 0.5;
             if (flagR)
@@ -679,22 +679,23 @@ i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
           }
         } else {
           if (flagR && (led->b49 & 4) && led->s4c == -1 &&
-              type->v18.x < v.x + 0.11)
+              type->v18.x < v.x + (f64)0.11f)
             *flagR = 1;
           if (flagL && (led->b49 & 2) && led->s4a == -1 &&
-              type->v0c.x > v.x - 0.11)
+              type->v0c.x > v.x - (f64)0.11f)
             *flagL = 1;
-          if ((led->b49 & 4) && led->s4c == -1 && type->v18.x < v.x + 0.1) {
+          if ((led->b49 & 4) && led->s4c == -1 &&
+              type->v18.x < v.x + (f64)0.1f) {
             snapped = 1;
-            v.x = type->v18.x - 0.1;
-            if (v.x < type->v0c.x + 0.1)
-              v.x = type->v0c.x + 0.1;
+            v.x = type->v18.x - (f64)0.1f;
+            if (v.x < type->v0c.x + (f64)0.1f)
+              v.x = type->v0c.x + (f64)0.1f;
           } else if ((led->b49 & 2) && led->s4a == -1 &&
-                     type->v0c.x > v.x - 0.1) {
+                     type->v0c.x > v.x - (f64)0.1f) {
             snapped = 1;
-            v.x = type->v0c.x + 0.1;
-            if (v.x > type->v18.x - 0.1)
-              v.x = type->v18.x - 0.1;
+            v.x = type->v0c.x + (f64)0.1f;
+            if (v.x > type->v18.x - (f64)0.1f)
+              v.x = type->v18.x - (f64)0.1f;
           }
         }
       }
@@ -983,7 +984,7 @@ void FUN_005e1490(void *world, u8 *o) {
       OB(u32, 0x1310) |= 0x8000;
       OB(f32, 0x68) = 0.0f;
       OB(f32, 0x70) = 0.0f;
-      t = OB(f32, 0x950) + 0.2 - OB(f32, 0x9a4);
+      t = OB(f32, 0x950) + (f64)0.2f - OB(f32, 0x9a4);
       if (t <= 0.0f)
         return;
       OB(f32, 0x6c) = NuFsqrt(
@@ -1140,7 +1141,7 @@ void FUN_005e1490(void *world, u8 *o) {
   if ((i8)OB(u8, 0x9db) != -1) {
     if (!(g_unk00960494 != -1 && s == g_unk00960494)) {
       if (!(g_unk0096049c != -1 && s == g_unk0096049c &&
-            !(OB(f32, 0x98c) < 0.1))) {
+            !(OB(f32, 0x98c) < (f64)0.1f))) {
         if (g_unk00960478 == -1 || s != g_unk00960478)
           return;
       }

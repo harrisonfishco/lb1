@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "gameapi_types.h"
 #include <stddef.h>
+#include <stdio.h>
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
@@ -1630,16 +1631,16 @@ void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled,
     right = keys[0x334 / 4];
   }
   if (enabled) {
-    NuSPrintf(accept_text, "%s ~0%s", g_unk0099e480, accept);
-    NuSPrintf(cancel_text, "%s ~0%s", g_unk0099e484, back);
+    sprintf(accept_text, "%s ~0%s", g_unk0099e480, accept);
+    sprintf(cancel_text, "%s ~0%s", g_unk0099e484, back);
   } else {
-    NuSPrintf(accept_text, "~0$s~~ %s", accept, g_unk0099e480);
-    NuSPrintf(cancel_text, "~0%s~~ %s", back, g_unk0099e484);
+    sprintf(accept_text, "~0$s~~ %s", accept, g_unk0099e480);
+    sprintf(cancel_text, "~0%s~~ %s", back, g_unk0099e484);
   }
   if (!PcInput_PortIsUC(device)) {
-    NuSPrintf(axes_text, "%s ~0%s~~ / ~0$s", g_unk0099e480, left, right);
+    sprintf(axes_text, "%s ~0%s~~ / ~0$s", g_unk0099e480, left, right);
   } else {
-    NuSPrintf(axes_text, "~0$s~~ %s ~0$s", left, g_unk0099e480, right);
+    sprintf(axes_text, "~0$s~~ %s ~0$s", left, g_unk0099e480, right);
   }
 
   row_delta = (f64)g_unk0099e3cc * (f64)0.8f * g_unk0099f02c;
@@ -2315,8 +2316,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                    green, blue, max_width, max_lines, message_box,
                    suppress_draw, alpha, -1, 0);
 }
-
-#include <stdio.h>
 
 void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32,
                      i32, void *, i32, i32);

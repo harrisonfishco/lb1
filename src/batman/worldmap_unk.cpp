@@ -425,6 +425,8 @@ struct WMGrid {
   void FUN_0051a1e0(const f32 *pos, i32 count, f32 alpha);
 };
 
+// GLOBAL: LEGOBATMAN 0x0085caec
+extern const f32 g_unk0085caec;
 // GLOBAL: LEGOBATMAN 0x0085f90c
 extern const f32 g_unk0085f90c;
 // GLOBAL: LEGOBATMAN 0x00945e70
@@ -934,7 +936,7 @@ void WorldMap::RenderPointer() {
   }
   color = (((0x3c00 | b) << 8 | g) << 8) | r;
   RenderSquare(pos, size + size, &color, mtl994, depth);
-  depth = (f32)(depth + 0.05);
+  depth = (f32)(depth + (f64)0.05f);
   FUN_0067abf0(1.0f, 1.0f);
   for (i = 0; i < location_count; i++) {
     WMLOCATION_s *loc = beacons[i].location;
@@ -990,7 +992,7 @@ void WorldMap::RenderPointer() {
             f32 dy = h.y - placed[k].y;
             f32 dz = h.z - placed[k].z;
             if (NuFsqrt(dx * dx + dy * dy + dz * dz) < s) {
-              depth = (f32)(depth + 0.05);
+              depth = (f32)(depth + (f64)0.05f);
               break;
             }
           }
@@ -1067,7 +1069,7 @@ void WorldMap::RenderSelectedLocationInfo() {
   u8 *tab;
 
   f988 = depth;
-  if (!(0.001f > f9ac) && loc != 0 && (area = (u8 *)loc->area) != 0 &&
+  if (!(g_unk0085caec > f9ac) && loc != 0 && (area = (u8 *)loc->area) != 0 &&
       *(i16 *)(area + 0x78) >= 0) {
     ref = *ref0;
     t_ = 1.0f - pos->y;
@@ -1092,13 +1094,13 @@ void WorldMap::RenderSelectedLocationInfo() {
     p.x = p.x + d.x;
     p.y = p.y + d.y;
     p.z = p.z + d.z;
-    depth = (f32)(depth + 0.05);
+    depth = (f32)(depth + (f64)0.05f);
     color = FUN_004017ee(0xff, 0xff, 0xff, (i32)(f9ac * 32.0), mtl974, 0);
     q.x = p.x - d.x * s_main;
     q.y = p.y - d.y * s_main;
     q.z = p.z - d.z * s_main;
     FUN_005c7400(&p, &q, s_line);
-    depth = (f32)(depth - 0.05);
+    depth = (f32)(depth - (f64)0.05f);
     FUN_005c4b20(&c, s_w, s_main, &color, (WMSquareMtl *)mtl974, depth);
     depth = (f32)(depth + 0.1);
     r.x = g_unk00945e70[0] * s_main + g_unk00945e80[0] * s_w;
@@ -1118,30 +1120,30 @@ void WorldMap::RenderSelectedLocationInfo() {
     static f32 s_gap = 0.035f;
     tab = g_unk009c59cc + 0x7e10;
     flags = FUN_00653000(*(u8 *)((char *)area + 0x84), tab,
-                         (i32)(f9ac * 0.65 * 128.0));
+                         (i32)(f9ac * (f64)0.65f * 128.0));
     if (flags & 2) {
-      color =
-          FUN_004017ee(0x80, 0x80, 0x80, (i32)(f9ac * 0.65 * 128.0), mtl9a4, 0);
+      color = FUN_004017ee(0x80, 0x80, 0x80, (i32)(f9ac * (f64)0.65f * 128.0),
+                           mtl9a4, 0);
       RenderSquare(&tv, s_gap, &color, mtl9a4, depth);
     } else if (flags & 1) {
-      color =
-          FUN_004017ee(0x80, 0x80, 0x80, (i32)(f9ac * 0.65 * 128.0), mtl9a0, 0);
+      color = FUN_004017ee(0x80, 0x80, 0x80, (i32)(f9ac * (f64)0.65f * 128.0),
+                           mtl9a0, 0);
       RenderSquare(&tv, s_gap, &color, mtl9a0, depth);
     }
-    depth = (f32)(depth + 0.05);
+    depth = (f32)(depth + (f64)0.05f);
     c.x = tv.x;
     c.y = tv.y;
     c.z = tv.z - s_gap * 0.5 + s_off;
     FUN_005c6020(g_unk00a957f8[*(i16 *)(area + 0x78)], &c, (f32)(f9ac * 100.0),
                  0, 0x80, 0x80, 0x80, (i32)(f9ac * 100.0), 0, 0);
     c.x = s_gap * 0.5 + c.x - s_off;
-    c.y = c.y - s_main * 0.2;
+    c.y = c.y - s_main * (f64)0.2f;
     FUN_004016a9(&c, g_unk009c59cc[*(u8 *)(area + 0x84) * 12 + 0x77dd],
                  (f32)(f9ac * 100.0 * 0.0078125));
     FUN_004019d8(&c, g_unk009c59cc[*(u8 *)(area + 0x84) * 12 + 0x77d8],
                  g_unk009c59cc[*(u8 *)(area + 0x84) * 12 + 0x77d9],
                  (f32)(f9ac * 100.0 * 0.0078125));
-    c.y = (f32)(s_main * 0.2 + c.y);
+    c.y = (f32)(s_main * (f64)0.2f + c.y);
     FUN_004027f7(&c, g_unk009c59cc[*(u8 *)(area + 0x84) * 12 + 0x77df] & 1,
                  (f32)(f9ac * 100.0 * 0.0078125));
   }

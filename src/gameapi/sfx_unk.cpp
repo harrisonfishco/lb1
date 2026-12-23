@@ -1246,7 +1246,7 @@ i32 CreateScaledEffect(i32 effect_index, f32 requested_scale) {
       return -1;
     }
   }
-  if (requested_scale > 0.9 && requested_scale < 1.1f) {
+  if (requested_scale > (f64)0.9f && requested_scale < 1.1f) {
     result = effect_index;
   }
   if (requested_scale < 0.01f) {

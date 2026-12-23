@@ -1301,7 +1301,7 @@ void FUN_005d6000(void *world) {
                         d->character->p5c.y - d->character->fb0;
                     NuVecSub(&v, &d->target, &d->character->p80);
                     d->ay = (u16)NuAtan2D(v.x, v.z);
-                    if (NuVecMagSqr(&v) < 0.04f)
+                    if (NuVecMagSqr(&v) < 0.2f * 0.2f)
                       d->flags &= 0xfb;
                   }
                   d->character->a246 = d->ay;

@@ -665,9 +665,9 @@ void WorldMapBase::UpdatePointer(f32 dt) {
   if (IsInteractiveMode() != 0 && Unk00000054() == 0) {
     f32 a = g_unk00aca684;
     f32 b = g_unk00aca688;
-    if (a < 0.0f ? v930.x < 0.1 : (a > 0.0f && v930.x > 0.9))
+    if (a < 0.0f ? v930.x < (f64)0.1f : (a > 0.0f && v930.x > 1.0 - 0.1f))
       a = 0.0f;
-    if (b > 0.0f ? v930.y < 0.1 : (b < 0.0f && v930.y > 0.9))
+    if (b > 0.0f ? v930.y < (f64)0.1f : (b < 0.0f && v930.y > 1.0 - 0.1f))
       b = 0.0f;
     VuVec t;
     t.x = a;
@@ -722,9 +722,9 @@ void WorldMapBase::UpdatePointer(f32 dt) {
     if (i950 >= 0) {
       VuVec p = locations[i950].pos;
       VuVec d = p - v930;
-      v930.x += d.x * 0.02;
-      v930.y += d.y * 0.02;
-      v930.z += d.z * 0.02;
+      v930.x += d.x * (f64)0.02f;
+      v930.y += d.y * (f64)0.02f;
+      v930.z += d.z * (f64)0.02f;
     }
   }
 }

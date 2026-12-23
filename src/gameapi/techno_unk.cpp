@@ -1388,7 +1388,7 @@ void FUN_005aaf40(char *world) {
       f32 ground = GameShadow(0, &g->hook_position, 0.0f, -1);
       g->ground_position.y = ground;
       if (ground != 2000000.0) {
-        g->ground_position.y = ground + 0.005;
+        g->ground_position.y = ground + (f64)0.005f;
         FindAnglesZX(&ShadNorm, &g->ground_x_rotation, &g->ground_z_rotation);
       }
     }

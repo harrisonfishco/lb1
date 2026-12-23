@@ -1063,7 +1063,7 @@ static void Grabber_SetVictimPos(GRV *g) {
   } else {
     *(GRVVec *)&victim->x = position;
   }
-  g->victim->flags_1410 &= ~0x2000000;
+  g->victim->flags_1410 &= ~0x20000000;
   g->victim->ai_pos = *(GRVVec *)&g->victim->x;
 }
 

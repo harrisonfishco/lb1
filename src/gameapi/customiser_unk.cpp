@@ -2205,9 +2205,9 @@ void FUN_006130b0(CustomiserOwnerView *o) {
     g_obj00acad30.Seek(g_arr00acacc8[i], 0xd556, 0x2aaa);
     g_obj00acad30.Seek(g_arr00aca960[i], 0x1555, 0x4000);
     g_obj00acad30.Seek(g_arr00acaca0[i], 0xe000, 0x4000);
-    f32 t0 = g_unk009c59d0[i * 0x3c + 0x3a] != 0 ? (f64)0.168f : 0.0;
+    f32 t0 = g_unk009c59d0[i * 0x3c + 0x3a] != 0 ? (f64)0.42f * 0.4f : 0.0;
     g_unk00acad00[i * 6] = SeekValF(g_unk00acad00[i * 6], t0, g_unk00851084);
-    f32 t1 = g_unk009c59d0[i * 0x3c + 0x3a] == 0 ? (f64)0.168f : 0.0;
+    f32 t1 = g_unk009c59d0[i * 0x3c + 0x3a] == 0 ? (f64)0.42f * 0.4f : 0.0;
     g_unk00acad00[i * 6 + 6] =
         SeekValF(g_unk00acad00[i * 6 + 6], t1, g_unk00851084);
     g_unk00acad68[i] = g_unk00acad68[i] + FRAMETIME;
@@ -2239,11 +2239,11 @@ void FUN_006130b0(CustomiserOwnerView *o) {
       f32 d = i != 0 ? 0.64f : 0.0f;
       f32 y = g_unk00acafa0 + d;
       f32 w[4];
-      w[0] = g_unk009635a0[0] * 0.01;
-      w[1] = g_unk009635a0[1] * 0.01;
-      w[2] = g_unk009635a0[2] * 0.01;
-      f32 s = NuSinApprox(
-          (i32)(NuFmod((f32)(y * 360.0 * 0.3), 360.0f) * 182.04444885253906));
+      w[0] = g_unk009635a0[0] * (f64)0.01f;
+      w[1] = g_unk009635a0[1] * (f64)0.01f;
+      w[2] = g_unk009635a0[2] * (f64)0.01f;
+      f32 s = NuSinApprox((i32)(NuFmod((f32)(y * 360.0 * (f64)0.3f), 360.0f) *
+                                182.04444885253906));
       f32 *out = g_unk00acae80[i];
       __declspec(align(16)) f32 v[4];
       v[0] = w[0] * s;
@@ -2254,11 +2254,11 @@ void FUN_006130b0(CustomiserOwnerView *o) {
       out[2] = v[2];
       out[3] = w[3];
       f32 w2[3];
-      w2[0] = g_unk009635c0[0] * 0.025;
-      w2[1] = g_unk009635c0[1] * 0.025;
-      w2[2] = g_unk009635c0[2] * 0.025;
-      f32 s2 = NuSinApprox(
-          (i32)(NuFmod((f32)(x * 360.0 * 0.18), 360.0f) * 182.04444885253906));
+      w2[0] = g_unk009635c0[0] * (f64)0.025f;
+      w2[1] = g_unk009635c0[1] * (f64)0.025f;
+      w2[2] = g_unk009635c0[2] * (f64)0.025f;
+      f32 s2 = NuSinApprox((i32)(NuFmod((f32)(x * 360.0 * (f64)0.18f), 360.0f) *
+                                 182.04444885253906));
       f32 v2[3];
       v2[0] = w2[0] * s2;
       v2[1] = w2[1] * s2;
@@ -2267,9 +2267,9 @@ void FUN_006130b0(CustomiserOwnerView *o) {
       out[1] = out[1] + v2[1];
       out[2] = out[2] + v2[2];
       f32 w3[3];
-      w3[0] = g_unk009635b0[0] * 0.2;
-      w3[1] = g_unk009635b0[1] * 0.2;
-      w3[2] = g_unk009635b0[2] * 0.2;
+      w3[0] = g_unk009635b0[0] * (f64)0.2f;
+      w3[1] = g_unk009635b0[1] * (f64)0.2f;
+      w3[2] = g_unk009635b0[2] * (f64)0.2f;
       out[0] = w3[0] + out[0];
       out[1] = out[1] + w3[1];
       out[2] = w3[2] + out[2];

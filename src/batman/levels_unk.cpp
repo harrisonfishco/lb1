@@ -3419,9 +3419,9 @@ void ShopComputer::Update(f32 dt) {
   f32 a = FUN_004e5960() ? 0.3f : 0.5f;
   f32 rate = (f32)(dt * 800.0);
   f4a8 = SeekValF(f4a8, a, rate);
-  f32 w = (f32)((0.5 - f4a8) / 0.2);
+  f32 w = (f32)((0.5 - f4a8) / (f64)(1.0f - 0.8f));
   f32 s = NuFabs(NuSinApprox(0x4000 - (i32)(i64)(w * -32768.0)));
-  *(f32 *)(base + 0x4ac) = (f32)((2.0 - (1.0f - s)) * 0.8);
+  *(f32 *)(base + 0x4ac) = (f32)((2.0 - (1.0f - s)) * (f64)0.8f);
   if (villain_mode != 0) {
     *(f32 *)(base + 0x234) = 1.0f;
     if (IsInteractiveMode())
@@ -3857,7 +3857,7 @@ void ShopComputer::FUN_00517290() {
   i32 flag40;
   if (IsInteractiveMode() != 0 &&
       (g_unk0085caec <= *(f32 *)(base + 0x3a8) ||
-       *(f32 *)(base + 0x394) <= 0.999) &&
+       *(f32 *)(base + 0x394) <= (f64)0.999f) &&
       menuIdx <= 5) {
     flag40 = 1;
   } else {
@@ -3873,8 +3873,8 @@ void ShopComputer::FUN_00517290() {
     m = *(char **)(base + 0x4a4);
     i32 isMenu2 = (m == base + 0x3dc);
     i32 isMenu0 = (m == base + 0x38c);
-    f32 off0 =
-        (f32)sel * 0.0722222f - 0.0722222f * (f32)count * *(f32 *)(m + 0x18);
+    f32 off0 = (f32)sel * (0.13f / 1.8f) -
+               (0.13f / 1.8f) * (f32)count * *(f32 *)(m + 0x18);
     i32 i = 0;
     i32 byteoff = sel * 4 - 0x10;
     for (;;) {
@@ -3915,17 +3915,17 @@ void ShopComputer::FUN_00517290() {
             NuMtlUpdate((SCMTL_s *)mt);
           }
         }
-        f32 x = (f32)(i - 4) * 0.0722222f + off0;
+        f32 x = (f32)(i - 4) * (0.13f / 1.8f) + off0;
         x = x + (f64)0.5;
         f32 t =
             (x > 0.5f && j != sel) ? *(f32 *)(m + 0x1c) : -*(f32 *)(m + 0x1c);
-        t = t * 0.3 + x;
+        t = t * (f64)0.3f + x;
         f32 d = t - 0.5;
         f32 ad = d;
         *(u32 *)&ad &= 0x7fffffff;
         if (!(0.325f < ad)) {
           ShopTextVec pos(t, 0.5f, 0.0f, 1.0f);
-          f32 e = (d + 0.325) / 0.65;
+          f32 e = (d + (f64)0.325f) / (f64)0.65f;
           if (e < 0.0) {
             e = 0.0f;
           }
@@ -3990,7 +3990,7 @@ void ShopComputer::FUN_00517290() {
             RenderSquare(
                 pos,
                 *(f32 *)(*(char **)(*(char **)(base + 0x4a4) + 0x10) + off2) *
-                    0.1125f,
+                    (0.05f * 2.25),
                 col, (numtl_s *)mtl51c, depth);
           }
           depth = savedDepth;

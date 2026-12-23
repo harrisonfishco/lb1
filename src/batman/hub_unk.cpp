@@ -1642,6 +1642,8 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              u16 rotate_z, nuhspecial_s *special,
                              i32 rotate_order);
 
+int sprintf(char *buf, const char *fmt, ...);
+
 // STUB: LEGOBATMAN 0x00496440
 static void FUN_00496440(i32 count, f32 x, f32 y, i32 total, f32 alpha) {
   char buf[128];
@@ -1652,7 +1654,7 @@ static void FUN_00496440(i32 count, f32 x, f32 y, i32 total, f32 alpha) {
   if (total == 1) {
     NuStrCpy(buf, count == total ? "$" : "X");
   } else {
-    NuSPrintf(buf, "%i/%i", count, total);
+    sprintf(buf, "%i/%i", count, total);
   }
   FUN_006c2fd0(buf, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
                g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(alpha * 128.0));

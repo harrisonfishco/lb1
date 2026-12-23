@@ -2564,7 +2564,8 @@ struct CutFadeCut {
   f32 down;
 };
 
-extern void *g_unk00a97cf0; // GLOBAL: LEGOBATMAN 0x00a97cf0
+// GLOBAL: LEGOBATMAN 0x00a97cf0
+extern void *g_unk00a97cf0;
 void FUN_0071af80(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 
 // STUB: LEGOBATMAN 0x0061ce10

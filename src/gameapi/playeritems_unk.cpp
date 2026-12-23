@@ -1545,7 +1545,7 @@ i32 FUN_005f1850(u8 *obj, i32 mask) {
     p = (u8 *)FUN_0066e8b0(*(void **)((u8 *)WORLD + 0x52f8),
                            (nuvec_s *)(obj + 0x80), &dist, 1,
                            *(u16 *)(obj + 0xb52), 0);
-    if (p != 0 && !(p[0x24] & 2) && dist < 16.0f && dist > 0.5476f) {
+    if (p != 0 && !(p[0x24] & 2) && dist < 16.0f && dist > 0.74f * 0.74f) {
       dist =
           NuVecDistSqr((nuvec_s *)(p + 0x10), (nuvec_s *)(obj + 0x80), &diff);
       if (dir.z * diff.z + dir.x * diff.x > 0.0) {
@@ -1584,7 +1584,7 @@ i32 FUN_005f1850(u8 *obj, i32 mask) {
         continue;
       dist =
           NuVecDistSqr((nuvec_s *)(p + 0x80), (nuvec_s *)(obj + 0x80), &diff);
-      if (best > dist && dist > 0.5476f &&
+      if (best > dist && dist > 0.74f * 0.74f &&
           dir.z * diff.z + dir.x * diff.x > 0.0) {
         NuVecSub(&diff2, (nuvec_s *)(p + 0x80), (nuvec_s *)(obj + 0x80));
         if ((u16)abs(RotDiff(*(u16 *)(obj + 0x5a),
@@ -1617,7 +1617,7 @@ i32 FUN_005f1850(u8 *obj, i32 mask) {
         continue;
       dist =
           NuVecDistSqr((nuvec_s *)(p + 0x58), (nuvec_s *)(obj + 0x80), &diff);
-      if (best > dist && dist > 0.5476f &&
+      if (best > dist && dist > 0.74f * 0.74f &&
           dir.z * diff.z + dir.x * diff.x > 0.0) {
         NuVecSub(&diff2, (nuvec_s *)(p + 0x58), (nuvec_s *)(obj + 0x80));
         if ((u16)abs(RotDiff(*(u16 *)(obj + 0x5a),

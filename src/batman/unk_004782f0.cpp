@@ -1126,7 +1126,7 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
             (f32)(NuSinApprox(
                       (i32)(NuFdiv(ctx->time, lim) * 16384.0 + 49152.0) +
                       0x4000) *
-                  0.333);
+                  (f64)0.333f);
       }
     }
     if (player->fa0 > 0) {
@@ -1227,12 +1227,13 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
     u32 colour = ((u32)(u8)(i32)(a * 255.0) << 24) |
                  ((u32)(u8)g_unk00ad1a08 << 16) |
                  ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58;
-    FUN_0064c5d0(g_unk0085231c, idx, 0.0f, 0.0f, (f32)(c * 1.2), colour, idx);
+    FUN_0064c5d0(g_unk0085231c, idx, 0.0f, 0.0f, (f32)(c * (f64)1.2f), colour,
+                 idx);
     return;
   }
   if (ctx->state < 5 || ctx->time < ctx->duration) {
     FUN_0064e8a0(0.0f, 0.0f, g_unk008589fc, g_unk00858948,
-                 (f32)(g_unk0093d7a8 * 0.333), idx, player, d);
+                 (f32)(g_unk0093d7a8 * (f64)0.333f), idx, player, d);
   }
 }
 
@@ -1595,7 +1596,7 @@ void FUN_0047c860(Unk47e300State *ctx, Unk47c860Player *player, f32 x) {
   if (ctx->state <= 0) {
     return;
   }
-  t = (f32)(y - 0.01);
+  t = (f32)(y - (f64)0.01f);
   for (i = 0; i < 2; i++) {
     f32 alpha;
     f32 px;
@@ -1625,12 +1626,12 @@ void FUN_0047c860(Unk47e300State *ctx, Unk47c860Player *player, f32 x) {
     }
     obj = g_unk00960894->panels + idx;
     if (obj->on) {
-      DrawPanel3DObject(px, (f32)(y - 0.04), 1.0f, g_unk00943800, g_unk00943800,
-                        g_unk00943800, 0, 0, 0, obj, 0, alpha);
+      DrawPanel3DObject(px, (f32)(y - (f64)0.04f), 1.0f, g_unk00943800,
+                        g_unk00943800, g_unk00943800, 0, 0, 0, obj, 0, alpha);
     }
     Text_MakeScore(player->score[i], buf);
     px = (i != 0) ? 0.12f : -0.12f;
-    FUN_0064c5d0(buf, 0, px + py, t, (f32)(g_unk00943804 + 0.13),
+    FUN_0064c5d0(buf, 0, px + py, t, (f32)(g_unk00943804 + (f64)0.13f),
                  ((u32)(u8)(alpha * 255.0) << 24) |
                      ((u32)(u8)g_unk00ad1a08 << 16) |
                      ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58,

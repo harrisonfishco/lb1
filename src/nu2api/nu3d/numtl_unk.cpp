@@ -617,7 +617,7 @@ void FUN_006efcf0(Unk006efcf0Obj *obj) {
     if (obj->f1b4 > 0.0f) {
       if (obj->f1b4 > 0.6666667f) {
         lvl |= 0x30;
-      } else if (obj->f1b4 > 0.3333333f) {
+      } else if (obj->f1b4 > 1.0f / 3.0f) {
         lvl |= 0x20;
       } else {
         lvl |= 0x10;

@@ -684,7 +684,7 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
         if ((flags & 0x40) == 0) {
           obj->timer = 0.0f;
           obj->flags = flags | 0x40;
-        } else if (obj->timer > 0.03) {
+        } else if (obj->timer > (f64)0.03f) {
           goto retarget;
         }
       }

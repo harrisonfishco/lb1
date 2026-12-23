@@ -1172,7 +1172,8 @@ struct Unk40f840Obj {
   i16 f15b0;
 };
 
-extern WORLDINFO_s *WORLD; // GLOBAL: LEGOBATMAN 0x00960894
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x0040f840
 i32 Unk_0040f840(Unk40f840Obj *obj) {
@@ -1624,7 +1625,7 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
     SB_AT(obj, 0xd8, f32) = SeekValF(SB_AT(obj, 0xd8, f32), dir[1], amount[1]);
     SB_AT(obj, 0xdc, f32) = SeekValF(SB_AT(obj, 0xdc, f32), dir[2], amount[1]);
     SB_AT(obj, 0x168, f32) += FRAMETIME;
-    if (SB_AT(obj, 0x168, f32) > 0.2 && SB_AT(obj, 0x18b, i8) > 0) {
+    if (SB_AT(obj, 0x168, f32) > (f64)0.2f && SB_AT(obj, 0x18b, i8) > 0) {
       SB_AT(obj, 0x168, f32) = 0.0f;
       SB_AT(obj, 0x18b, u8) -= 1;
     }

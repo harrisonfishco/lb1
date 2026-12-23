@@ -945,7 +945,7 @@ void FUN_005e3850(Unk5e3850Obj *o) {
       }
       FUN_005cf760((char *)o, 0, -1);
       if (ok == 0) {
-        FUN_005cf890((char *)o, o->f188 - o->f17c + 0.2, 1);
+        FUN_005cf890((char *)o, o->f188 - o->f17c + (f64)0.2f, 1);
         o->f9e4 |= 0x40000;
       }
       o->f1310 |= 0x8000;
@@ -1048,14 +1048,14 @@ void FUN_005e3850(Unk5e3850Obj *o) {
     if (o->b9db != -1) {
       if (g_unk009604a4 == -1 || cur != g_unk009604a4) {
         if (g_unk00960574 != -1 && cur == g_unk00960574 &&
-            o->f220 != 2000000.0 && !(o->f220 > o->f188 - 0.05)) {
+            o->f220 != 2000000.0 && !(o->f220 > o->f188 - (f64)0.05f)) {
           goto try_enter;
         }
         if (g_unk0096049c != -1 && cur == g_unk0096049c) {
           if (1.0f <= o->f98c) {
             goto try_enter;
           }
-          if (!(o->f98c < 0.1) && !(o->f98c < o->f6c)) {
+          if (!(o->f98c < (f64)0.1f) && !(o->f98c < o->f6c)) {
             goto try_enter;
           }
         }
@@ -1122,7 +1122,7 @@ try_enter:
     o->f68 = o->f70 = zero;
     void *entry;
     if (FUN_0065f4b0(WORLD, &o->pos80, &dist, 0, g_unk00ad1fdc, &entry) &&
-        dist < 0.2) {
+        dist < (f64)0.2f) {
       o->surf = entry;
     } else {
       o->surf = 0;

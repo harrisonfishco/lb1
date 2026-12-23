@@ -669,7 +669,7 @@ void FUN_00709550(void) {
   avih[0] = g_unk009a235c * 1000000 / g_unk009a2358;
   avih[1] = g_unk009a2358 * g_unk009a2354 * g_unk009a2350 * 3 / g_unk009a235c;
   avih[2] = 0;
-  avih[3] = g_unk029f3eb8 != 0 ? 1 : 0x810;
+  avih[3] = g_unk029f3eb8 != 0 ? 0x1f : 0x810;
   avih[4] = g_unk029e3ad0;
   avih[5] = 0;
   avih[6] = 1;

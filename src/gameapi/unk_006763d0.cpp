@@ -313,7 +313,8 @@ struct Unk6768e0Obj {
   u8 src[4][9];
 };
 
-extern i32 g_unk00968a7c; // GLOBAL: LEGOBATMAN 0x00968a7c
+// GLOBAL: LEGOBATMAN 0x00968a7c
+extern i32 g_unk00968a7c;
 
 // Stand-in for 0x00676780 (lives in sfx_unk.cpp): gives FUN_00678950 its
 // register convention.

@@ -652,7 +652,7 @@ void FUN_0065cc60(char *o) {
     FUN_0065c720((Obj65c720 *)o);
     FastWeaponIn((GameObject_s *)o, 0);
     FUN_0040222f(o, 0);
-    if (!(g_unk00a96020 < 0.1)) {
+    if (!(g_unk00a96020 < (f64)0.1f)) {
       FUN_0065c900((Obj0065c900 *)o);
       if (g_unk00aca588 != 0) {
         GameAudio_PlaySfx(0x61, (nuvec_s *)(o + 0x80), 0, 0);
