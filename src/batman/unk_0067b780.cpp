@@ -79,6 +79,17 @@ void NuFadeObjInit(void) {
   TerrainSetCur(terrain);
 }
 
+// GLOBAL: LEGOBATMAN 0x00ad3960
+extern i32 g_unk00ad3960;
+// GLOBAL: LEGOBATMAN 0x00ad3964
+extern i32 g_unk00ad3964;
+
+// FUNCTION: LEGOBATMAN 0x0067b860
+void FUN_0067b860(i32 a, i32 b) {
+  g_unk00ad3960 = a;
+  g_unk00ad3964 = b;
+}
+
 // from saga-pc nu2api/nuobject.c (exact there, same size)
 // FUNCTION: LEGOBATMAN 0x0067b880
 struct PC_NUFADEGROUP_s *NuFadeObjAllocateGrp(void) {
@@ -104,6 +115,21 @@ i16 *NuFadeObjAllocData(i32 count) {
     return &NuFadeData[NuFadeObjDataIndex - count];
   }
   return NULL;
+}
+
+struct FadeGeom {
+  FadeGeom *next; // 0x0
+};
+
+// from saga-pc nu2api/nuobject.c (exact there, same size)
+// FUNCTION: LEGOBATMAN 0x0067b900
+i32 NuFadeSetFxCodeMtls(FadeGeom *geometry, u8 *codes) {
+  i32 count = 1;
+  while (geometry != NULL) {
+    geometry = geometry->next;
+    ++count;
+  }
+  return count;
 }
 
 struct FadeMtx {

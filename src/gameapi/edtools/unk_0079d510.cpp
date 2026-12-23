@@ -399,6 +399,20 @@ void EdRegistry::DestroyObject(EdClassInterface *object_interface, void *object,
   g_unk02a126cd = 0;
 }
 
+struct Unk0079db10_s {
+  i32 i0;
+  i32 i4;
+};
+
+// FUNCTION: LEGOBATMAN 0x0079db10
+Unk0079db10_s *__fastcall FUN_0079db10(Unk0079db10_s *p) {
+  if (p != NULL) {
+    p->i0 = 0;
+    p->i4 = 0;
+  }
+  return p;
+}
+
 // FUNCTION: LEGOBATMAN 0x0079db30
 void EdDefunctList::ReviveAll(i32 flags) {
   for (EdDefunctListEntry *entry = first; entry != NULL; entry = first) {

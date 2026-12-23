@@ -615,6 +615,16 @@ void FUN_006d0ce0(void *inst_p, f32 frame, i32 paused) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x006d0e90
+static __declspec(noinline) void FUN_006d0e90(void *inst, f32 frame) {
+  FUN_006d0ce0(inst, frame, 0);
+}
+
+// Keeps FUN_006d0e90 alive and static until its caller is in this file.
+void Unk_InlineUser_006d0e90(void *inst, f32 frame) {
+  FUN_006d0e90(inst, frame);
+}
+
 // FUNCTION: LEGOBATMAN 0x006d0eb0
 void FUN_006d0eb0(void *inst_p, f32 frame, i32 paused) {
   CutRigidInst_s *inst = (CutRigidInst_s *)inst_p;

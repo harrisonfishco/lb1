@@ -131,6 +131,13 @@ f32 FUN_00431b90(Unk431ac0Ctr *c) {
   return 1.0f;
 }
 
+// FUNCTION: LEGOBATMAN 0x00431cb0
+void *FUN_00431cb0(char **p) {
+  char *a = (char *)(((u32)*p + 0xf) & ~0xf);
+  *p = a + 0x7e18;
+  return a;
+}
+
 // FUNCTION: LEGOBATMAN 0x00431d70
 i32 GetGameU16_00431d70() { return g_unk009c59cc->v; }
 
@@ -383,6 +390,16 @@ u32 FUN_00432290(Unk432290Obj *obj) {
   return (obj->chr->data->flags & 0x800000) != 0;
 }
 
+extern char g_unk00942cb8[];
+
+// FUNCTION: LEGOBATMAN 0x00432310
+i32 FUN_00432310(i32 a, char **name) {
+  if (name != 0) {
+    *name = g_unk00942cb8;
+  }
+  return 0;
+}
+
 struct Unk40f840Obj;
 i32 Unk_0040f840(Unk40f840Obj *obj);
 extern i32 g_unk00936e34;
@@ -577,6 +594,9 @@ struct Unk432eb0World {
   void *level;
 };
 Unk432eb0World *WorldInfo_CurrentlyActive(void);
+
+// FUNCTION: LEGOBATMAN 0x00432780
+void FUN_00432780(Unk432480Obj *obj) { InitPartyCharacterScript(obj, 1); }
 
 // FUNCTION: LEGOBATMAN 0x004327a0
 i32 GizBuildit_AutoBuildPos_Game(void *context, nuvec_s *position,
@@ -933,6 +953,11 @@ void FUN_004334d0(i16 *ids) {
 
 // FUNCTION: LEGOBATMAN 0x00433570
 i32 Unk_00433570(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x00433580
+void FUN_00433580(i32 a, void *position) {
+  GameAudio_PlaySfx(0x46, position, 0, 0);
+}
 
 // FUNCTION: LEGOBATMAN 0x004335d0
 void Unk_004335d0(void) {}

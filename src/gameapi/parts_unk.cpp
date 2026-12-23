@@ -1356,6 +1356,11 @@ i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain) {
   return -1;
 }
 
+// FUNCTION: LEGOBATMAN 0x0057fa30
+i32 FUN_0057fa30(char *path, struct NUGSCN_s *scene) {
+  return edanimLoadPage(path, scene, (void *)-1);
+}
+
 // FUNCTION: LEGOBATMAN 0x0057fa50
 void FUN_0057fa50(i32 page) {
   i32 count;

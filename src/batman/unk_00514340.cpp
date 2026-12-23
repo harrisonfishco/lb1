@@ -75,6 +75,20 @@ struct __declspec(align(16)) Vec3At514820 {
   Vec3At514820 Add(const Vec3At514820 &o);
 };
 
+// FUNCTION: LEGOBATMAN 0x005145d0
+static void NuMtxSetDiagonal(f32 *m, f32 *v) {
+  m[0] = v[0];
+  m[5] = v[1];
+  m[10] = v[2];
+  m[15] = v[3];
+}
+
+// Keeps NuMtxSetDiagonal alive and static until its caller is in this file.
+void Unk_InlineUser_005145d0(f32 *m, i32 i) {
+  NuMtxSetDiagonal(m + 16, m + i);
+  NuMtxSetDiagonal(m + 32, m);
+}
+
 // FUNCTION: LEGOBATMAN 0x005145f0
 static void NuMtxMulInline(f32 *dst, f32 *a, f32 *b) {
   __declspec(align(16)) f32 t[16];
@@ -282,6 +296,41 @@ struct Unk_00514ad0_s {
 
 // FUNCTION: LEGOBATMAN 0x00514ad0
 void Unk_00514ad0_s::Set(i32 v) { value = v; }
+
+// GLOBAL: LEGOBATMAN 0x0085caec
+extern const f32 g_unk0085caec;
+
+struct Unk00514b20 {
+  char pad0[8];
+  f32 v;
+  i32 IsAboveEpsilon();
+};
+
+// STUB: LEGOBATMAN 0x00514b20
+i32 Unk00514b20::IsAboveEpsilon() {
+  if (g_unk0085caec < v) {
+    return 1;
+  }
+  return 0;
+}
+
+i32 GetUnk009ccce8();
+i32 GetUnk009ccbd4();
+
+struct Unk00514b40 {
+  u8 pad0[0x38c];
+  u8 unk_38c[0x4a4 - 0x38c];
+  void *current; // 0x4a4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00514b40
+i32 Unk00514b40::Get() {
+  if (current == unk_38c) {
+    return GetUnk009ccce8();
+  }
+  return GetUnk009ccbd4();
+}
 
 // FUNCTION: LEGOBATMAN 0x00514b80
 u8 Unk00514b80::ScaledByte() {

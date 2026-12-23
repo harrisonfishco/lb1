@@ -816,3 +816,12 @@ void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index,
   NuShaderObjectBaseInit((NUSHADEROBJECTBASE *)shader, key, index);
   shader->version = version;
 }
+
+// GLOBAL: LEGOBATMAN 0x009d0920
+extern u32 g_unk009d0920;
+
+// FUNCTION: LEGOBATMAN 0x00696140
+u32 Unk_00696140(void) { return (g_unk009d0920 & 0x400) != 0 ? 3 : 2; }
+
+// FUNCTION: LEGOBATMAN 0x00696160
+u32 Unk_00696160(void) { return (g_unk009d0920 & 0x4000000) != 0 ? 3 : 2; }

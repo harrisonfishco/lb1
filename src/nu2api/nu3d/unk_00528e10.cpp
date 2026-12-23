@@ -31,6 +31,7 @@ f32 NuQFntGetLengthScale(void);
 
 f32 NuQFntPrintLenV(VUFNT *font, const char *format, char *arguments);
 
+// GLOBAL: LEGOBATMAN 0x0094c070
 extern u32 pc_aspect_mode;
 extern f32 pc_aspect_0;
 extern f32 pc_aspect_1;
@@ -177,6 +178,11 @@ extern "C" void PCDeviceSetMode(u32 width, u32 height, u32 refresh,
   ((CD3DCore *)&g_d3dCoreGrab)->BuildDeviceFromResolution(reposition_window);
 }
 
+// FUNCTION: LEGOBATMAN 0x00528fb0
+void Unk_00528fb0(u32 width, u32 height, u32 depth) {
+  ((CD3DCore *)&g_d3dCoreGrab)->SetNextDisplayMode(width, height, depth);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x00528fd0
 extern "C" void PCDeviceRequestWindowed(i32 windowed) {
@@ -209,6 +215,19 @@ extern i32 g_unk009d0a10;
 
 // FUNCTION: LEGOBATMAN 0x00529030
 i32 Unk_00529030(void) { return g_unk009d0a10; }
+
+// GLOBAL: LEGOBATMAN 0x009d0efc
+extern u32 g_unk009d0efc;
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x00529040
+extern "C" u32 PCDeviceGetAspectMode(void) {
+  u32 mode = pc_aspect_mode;
+  if (mode == 3) {
+    mode = g_unk009d0efc;
+  }
+  return mode;
+}
 
 // FUNCTION: LEGOBATMAN 0x00529050
 f32 PcInputAspectRatio(void) {
@@ -585,7 +604,18 @@ struct PC_TEXTURE_RESOURCE {
   virtual void v15();
   virtual void v16();
   virtual long __stdcall GetLevelDesc(u32 level, PC_TEXTURE_LEVEL_DESC *desc);
+  virtual void v18();
+  virtual void v19();
+  virtual long __stdcall UnlockRect(u32 level);
 };
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x00529ac0
+extern "C" void PCTextureUnlock(PC_TEXTURE_RESOURCE *texture, u32 level) {
+  if (texture != 0) {
+    texture->UnlockRect(level);
+  }
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x00529b00

@@ -720,6 +720,11 @@ f32 DistSqrToUnk716a80(nuvec_s *a) {
   return NuVecDistSqr(a, &g_unk029f3d50, 0);
 }
 
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+
+// FUNCTION: LEGOBATMAN 0x00716aa0
+f32 DistToUnk716aa0(nuvec_s *a) { return NuVecDist(a, &g_unk029f3d50, 0); }
+
 // FUNCTION: LEGOBATMAN 0x00716ae0
 void GetUnk716ae0(nuvec_s *out) { *out = g_unk029f3d50; }
 
@@ -749,6 +754,20 @@ void SetCameraUnk716b20(Cam716b20 *cam) {
     FUN_006f1e80((i32)&g_cam29f2de0);
   }
   g_cam29f3fb8 = cam;
+}
+
+// FUNCTION: LEGOBATMAN 0x00716b80
+void Unk_00716b80(void) {
+  if ((i32)g_cam29f3fb8 == 1) {
+    FUN_006f1e80((i32)&g_cam29f3d90);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00716ba0
+void Unk_00716ba0(void) {
+  if ((i32)g_cam29f3fb8 == 1) {
+    FUN_006f1e80((i32)&g_cam29f2de0);
+  }
 }
 
 static inline f32 CamDot(const nuvec_s *v, const f32 *m) {

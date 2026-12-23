@@ -1524,3 +1524,8 @@ void NuGScnRndr(NUGSCN *scene) {
   }
   ++scene->frame_reset_marker;
 }
+
+// FUNCTION: LEGOBATMAN 0x0073bbb0
+void FUN_0073bbb0(Unk73b470Shadows *shadows, Unk73b470Scene *scene) {
+  shadows->FUN_0073b470(scene);
+}

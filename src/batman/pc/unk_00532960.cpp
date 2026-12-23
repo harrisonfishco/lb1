@@ -160,6 +160,30 @@ struct Unk_00532a20_s {
 // FUNCTION: LEGOBATMAN 0x00532a20
 void Unk_00532a20_s::Set(i32 v) { value = v; }
 
+struct NUTIME_ {
+  u32 low;
+  i32 high;
+};
+// GLOBAL: LEGOBATMAN 0x009d6d0c
+extern NUTIME_ g_unk009d6d0c;
+void NuTimeGet(NUTIME_ *t);
+// GLOBAL: LEGOBATMAN 0x0094c0cc
+extern i32 g_unk0094c0cc;
+extern "C" void oaStartBenchmark();
+extern "C" void oaEndBenchmark();
+
+// FUNCTION: LEGOBATMAN 0x00532a30
+void FUN_00532a30() {
+  NuTimeGet(&g_unk009d6d0c);
+  oaStartBenchmark();
+}
+
+// FUNCTION: LEGOBATMAN 0x00532a50
+void FUN_00532a50() {
+  oaEndBenchmark();
+  g_unk0094c0cc = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00532a90
 void FUN_00532a90(void) {
   Unk532a90Option opt;
@@ -441,12 +465,6 @@ void SetOptions() {
 }
 } // namespace OpenAutomate
 
-struct NUTIME_ {
-  u32 low;
-  i32 high;
-};
-extern NUTIME_ g_unk009d6d0c;
-void NuTimeGet(NUTIME_ *t);
 void NuTimeSub(NUTIME_ *t, NUTIME_ *a, NUTIME_ *b);
 f32 NuTimeSeconds(NUTIME_ *t);
 extern "C" void oaDisplayFrame(double t);
@@ -454,6 +472,18 @@ extern "C" void oaAddBenchmark(const char *name);
 
 // FUNCTION: LEGOBATMAN 0x005332b0
 void FUN_005332b0() { oaAddBenchmark("Test1"); }
+
+// FUNCTION: LEGOBATMAN 0x005332e0
+void FUN_005332e0() {
+  NuTimeGet(&g_unk009d6d0c);
+  oaStartBenchmark();
+}
+
+// FUNCTION: LEGOBATMAN 0x00533300
+void FUN_00533300() {
+  oaEndBenchmark();
+  g_unk0094c0cc = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00533400
 void FUN_00533400() {

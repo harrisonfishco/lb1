@@ -1254,6 +1254,14 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
 // GLOBAL: LEGOBATMAN 0x00851108
 extern f32 g_unk00851108;
 
+i32 FUN_006409e0(i32 id);
+
+// FUNCTION: LEGOBATMAN 0x0047b640
+void FUN_0047b640(i32 unused, StatusPacket64 *packet) {
+  FUN_006409e0(-1);
+  NextStatusStage(packet);
+}
+
 // FUNCTION: LEGOBATMAN 0x0047b660
 void FUN_0047b660(Unk47e300State *stage, void *packet, f32 elapsed) {
   switch (stage->state) {
@@ -1807,6 +1815,13 @@ void FUN_0047c860(Unk47e300State *ctx, Unk47c860Player *player, f32 x) {
                ((u32)(a * 255.0) << 24) | ((u32)(u8)g_unk00ad1a08 << 16) |
                    ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58,
                0);
+}
+
+// FUNCTION: LEGOBATMAN 0x0047d280
+void FUN_0047d280(i32 unused, StatusPacket64 *packet) {
+  if (g_unk009c59cc[0x7bd6] <= 0x3c) {
+    NextStatusStage(packet);
+  }
 }
 
 struct Unk47d2a0Packet {

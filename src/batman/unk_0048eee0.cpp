@@ -107,6 +107,22 @@ void FUN_0048f030(Unk0048f030World *w) {
   }
 }
 
+struct Unk0048f100Obj {
+  char pad0[0x50];
+  nuvec_s pos; // 0x50
+};
+
+// FUNCTION: LEGOBATMAN 0x0048f100
+static __declspec(noinline) void Unk_0048f100(Unk0048f100Obj *obj,
+                                              nuvec_s *out) {
+  *out = obj->pos;
+}
+
+// Keeps Unk_0048f100 alive and static: it has no direct caller in the exe.
+void Unk_InlineUser_0048f100(nuvec_s *out, Unk0048f100Obj *obj) {
+  Unk_0048f100(obj, out);
+}
+
 // FUNCTION: LEGOBATMAN 0x0048f120
 i32 GizPanels_Load(void *world_pointer, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;

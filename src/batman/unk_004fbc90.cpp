@@ -157,6 +157,31 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
 
 extern NUVEC v010;
 
+void *GetTurretTorpedoPacket();
+
+struct Unk004fc380Info {
+  u8 unk_00[0x114c];
+  void *packet; // 0x114c
+};
+
+struct Unk004fc380Obj {
+  i32 unk_00;
+  Unk004fc380Info *info; // 0x4
+};
+
+// FUNCTION: LEGOBATMAN 0x004fc380
+static void *FUN_004fc380(Unk004fc380Obj *obj) {
+  if (obj->info != NULL && obj->info->packet != NULL)
+    return obj->info->packet;
+  return GetTurretTorpedoPacket();
+}
+
+// Keeps FUN_004fc380 alive and static (its caller is unknown).
+void *Unk_InlineUser_004fc380(Unk004fc380Obj *a, Unk004fc380Obj *b) {
+  void *first = FUN_004fc380(a);
+  return first != NULL ? FUN_004fc380(b) : first;
+}
+
 // from saga-pc legogame/torpedo.cpp
 // FUNCTION: LEGOBATMAN 0x004fc3a0
 void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count) {

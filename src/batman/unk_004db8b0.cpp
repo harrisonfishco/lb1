@@ -133,6 +133,11 @@ struct MessageDataPool {
 // FUNCTION: LEGOBATMAN 0x004dbac0
 void Unk_004dbac0(void) {}
 
+// SYNTHETIC: LEGOBATMAN 0x004dbb00 NETMESSAGE::MessageData::`scalar deleting destructor'
+
+// The explicit destructor call that leaves the deleting destructor above.
+void Unk_InlineUser_004dbb00(NETMESSAGE::MessageData *p) { p->~MessageData(); }
+
 struct Unk_004dbb20_s {
   u8 unk_00[0x4b0];
   i32 value; // 0x4b0

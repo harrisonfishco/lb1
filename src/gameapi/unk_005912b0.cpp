@@ -1095,6 +1095,8 @@ public:
   // 3 no Reset
   u32 flags; // 0x08
   i32 timed; // 0x0c, wrap the calls in timing bars
+
+  i32 IsActionEnabled(i32 action);
 };
 
 class ThingManager {
@@ -1143,6 +1145,12 @@ struct Unk_00590c20_s {
   i32 value; // 0xc
   i32 Get();
 };
+
+// A set flag bit switches the action off.
+// FUNCTION: LEGOBATMAN 0x00590c00
+i32 BaseThing::IsActionEnabled(i32 action) {
+  return (flags & (1 << action)) == 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00590c20
 i32 Unk_00590c20_s::Get() { return value; }
@@ -1477,6 +1485,7 @@ struct Unk00591a50Obj {
   i32 cap;
   char *data;
   void Fn(const char *s);
+  u8 Differs(const char *s);
 };
 
 struct Unk_00591a30_s {
@@ -1502,6 +1511,9 @@ void Unk00591a50Obj::Fn(const char *s) {
   len = NuStrLen(s);
   NuStrNCpy(data, s, len + 1);
 }
+
+// FUNCTION: LEGOBATMAN 0x00591ad0
+u8 Unk00591a50Obj::Differs(const char *s) { return NuStrCmp(data, s) != 0; }
 
 // FUNCTION: LEGOBATMAN 0x00591b20
 void Unk00591b20Buf::Append(const char *s) {
@@ -1561,6 +1573,17 @@ struct Unk00591c70Obj {
   char *data;
   char tail[0x100];
   Unk00591c70Obj *Copy(Unk00591c70Obj *src);
+  void Read(struct Unk00591c40Reader *reader);
+};
+
+struct Unk00591c40Reader {
+  virtual void Vfn0();
+  virtual void Vfn1();
+  virtual void Vfn2();
+  virtual void Vfn3();
+  virtual void Vfn4();
+  virtual void Vfn5();
+  virtual void Field(const char *name, void *value); // 6
 };
 
 struct Unk_00591c20_s {
@@ -1578,6 +1601,11 @@ extern char g_Unk00a93ff0;
 
 // FUNCTION: LEGOBATMAN 0x00591c30
 char Unk_00591c30() { return g_Unk00a93ff0; }
+
+// FUNCTION: LEGOBATMAN 0x00591c40
+void Unk00591c70Obj::Read(Unk00591c40Reader *reader) {
+  reader->Field("name", tail);
+}
 
 // FUNCTION: LEGOBATMAN 0x00591c60
 u8 *Unk_00591c20_s::Unk_00591c60() {
@@ -1600,12 +1628,23 @@ Unk00591c70Obj *Unk00591c70Obj::Copy(Unk00591c70Obj *src) {
 }
 
 struct Unk_00591cf0_s {
-  u8 unk_00[0x224];
+  u8 unk_00[0x110];
+  i32 file; // 0x110
+  u8 unk_114[0x224 - 0x114];
   i32 field_224; // 0x224
   u8 unk_228[0x4];
   i32 field_22c; // 0x22c
+  i32 ReadChar();
   i32 Unk_00591cf0();
 };
+
+unsigned char NuFileReadUnsignedChar(int file);
+
+// FUNCTION: LEGOBATMAN 0x00591cd0
+i32 Unk_00591cf0_s::ReadChar() {
+  field_224++;
+  return (char)NuFileReadUnsignedChar(file);
+}
 
 // FUNCTION: LEGOBATMAN 0x00591cf0
 i32 Unk_00591cf0_s::Unk_00591cf0() { return field_224 - field_22c; }
@@ -1717,6 +1756,21 @@ struct Unk_00591e70_s {
   i32 Get();
 };
 
+struct Unk_00591e50Node {
+  i32 a;
+  i32 b;
+  Unk_00591e50Node() : a(0), b(0) {}
+};
+
+// Placement-constructs its node: the original null-checks it.
+struct Unk_00591e50_s {
+  char node[sizeof(Unk_00591e50Node)];
+  Unk_00591e50_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591e50
+Unk_00591e50_s::Unk_00591e50_s() { new (node) Unk_00591e50Node; }
+
 // FUNCTION: LEGOBATMAN 0x00591e70
 i32 Unk_00591e70_s::Get() { return value; }
 
@@ -1724,8 +1778,16 @@ struct Unk_00591ea0_s {
   i32 items[0x100]; // 0x000
   i32 unk400;
   i32 next; // 0x404
+  Unk_00591ea0_s();
   void Add(i32 item);
+  bool IsEmpty();
 };
+
+// FUNCTION: LEGOBATMAN 0x00591e80
+Unk_00591ea0_s::Unk_00591ea0_s() {
+  next = 0;
+  unk400 = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00591ea0
 void Unk_00591ea0_s::Add(i32 item) {
@@ -1735,6 +1797,9 @@ void Unk_00591ea0_s::Add(i32 item) {
     next = 0;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00591f00
+bool Unk_00591ea0_s::IsEmpty() { return unk400 == next; }
 
 // FUNCTION: LEGOBATMAN 0x00591f20
 void UnkList00591df0::InsertAfter(UnkListObj *entry, UnkListObj *position) {

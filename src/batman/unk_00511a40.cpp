@@ -12,14 +12,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_00511a40(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
-struct Unk00511aa0Arena {
-  char pad0[0x104];
-  u32 cur;
-};
-
-// GLOBAL: LEGOBATMAN 0x00945924
-static f32 g_unk00945924 = 0.8f;
-
+struct Unk00511aa0Arena;
 struct Unk00511aa0 {
   u32 *vals;
   i32 count;
@@ -30,8 +23,20 @@ struct Unk00511aa0 {
   f32 f18;
   f32 f1c;
   i32 f20;
+  void SetValue(i32 i, u32 value);
   void Init(Unk00511aa0Arena *arena, i32 n, u32 value);
 };
+
+// FUNCTION: LEGOBATMAN 0x00511a70
+void Unk00511aa0::SetValue(i32 i, u32 value) { vals[i] = value; }
+
+struct Unk00511aa0Arena {
+  char pad0[0x104];
+  u32 cur;
+};
+
+// GLOBAL: LEGOBATMAN 0x00945924
+static f32 g_unk00945924 = 0.8f;
 
 // FUNCTION: LEGOBATMAN 0x00511a90
 f32 Unk_00511a90(void) { return 1.6f; }

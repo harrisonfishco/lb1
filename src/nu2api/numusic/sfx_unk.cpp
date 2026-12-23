@@ -1725,6 +1725,9 @@ void FUN_0055bb80(i32 index) {
   g_unk00a28cc0[index].flag = 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x0055bbc0
+void FUN_0055bbc0(i32 index) { g_unk00a28cc0[index].flag = 0; }
+
 // FUNCTION: LEGOBATMAN 0x0055bbe0
 void DebrisInfoLock(i32 index) {
   if (g_debrisInfo_a28cbc[index].disabled != 0) {
@@ -1733,6 +1736,16 @@ void DebrisInfoLock(i32 index) {
     } while (g_debrisInfo_a28cbc[index].disabled != 0);
   }
   g_debrisInfo_a28cbc[index].disabled = 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0055bc20
+void FUN_0055bc20(i32 index) { g_debrisInfo_a28cbc[index].disabled = 0; }
+
+// FUNCTION: LEGOBATMAN 0x0055cc10
+void FUN_0055cc10(DEBRISKEY *key, DEBRIS_INFO *effect,
+                  DEBRISPARTICLE *particle) {
+  particle->momentum.x = particle->position.x * (f64)2.0f;
+  particle->momentum.z = particle->position.z * (f64)2.0f;
 }
 
 // from saga-pc gameapi/gameliball.cpp
@@ -1750,6 +1763,20 @@ void GenDebMomAdjFromPosRev(DEBRISKEY *key, DEBRIS_INFO *effect,
                             DEBRISPARTICLE *particle) {
   particle->momentum.x = -particle->position.x;
   particle->momentum.z = -particle->position.z;
+}
+
+// FUNCTION: LEGOBATMAN 0x0055cc80
+void FUN_0055cc80(DEBRISKEY *key, DEBRIS_INFO *effect,
+                  DEBRISPARTICLE *particle) {
+  particle->momentum.x = particle->position.x * (f64)4.0f;
+  particle->momentum.z = particle->position.z * (f64)4.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x0055cca0
+void FUN_0055cca0(DEBRISKEY *key, DEBRIS_INFO *effect,
+                  DEBRISPARTICLE *particle) {
+  particle->momentum.x = particle->position.x * (f64)16.0f;
+  particle->momentum.z = particle->position.z * (f64)16.0f;
 }
 
 // from saga-pc gameapi/gameliball.cpp

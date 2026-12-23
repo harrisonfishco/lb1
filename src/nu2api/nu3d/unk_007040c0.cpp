@@ -52,6 +52,7 @@ void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 void NuVecCross(NUVEC *out, const NUVEC *l, const NUVEC *r);
 f32 NuVecNorm(NUVEC *out, NUVEC *v);
+f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, NUMTX *m);
 
 struct NuPostFilterGen {
   NuPostFilterGen() : enabled(false) {}
@@ -267,6 +268,15 @@ u8 *Unk_00705020(void) { return g_unk029f44d0; }
 // GLOBAL: LEGOBATMAN 0x029ee87c
 extern i32 g_unk029ee87c;
 
+// GLOBAL: LEGOBATMAN 0x029f3d18
+extern u32 *g_unk029f3d18;
+
+// FUNCTION: LEGOBATMAN 0x00705030
+u32 *Unk_00705030(void) {
+  *g_unk029f3d18 = (*g_unk029f3d18 + 15) & ~15u;
+  return g_unk029f3d18;
+}
+
 // FUNCTION: LEGOBATMAN 0x00705050
 i32 Unk_00705050(void) { return g_unk029ee87c; }
 
@@ -390,6 +400,9 @@ struct Unk_00705380_s {
 // FUNCTION: LEGOBATMAN 0x00705380
 i32 Unk_00705380(Unk_00705380_s *p) { return p->value; }
 
+// FUNCTION: LEGOBATMAN 0x00705390
+void Unk_00705390(Unk_00705380_s *p, i32 value) { p->value = value == 1; }
+
 typedef struct Unk_007053a0_s {
   u8 unk_00[0x1260];
   i32 value; // 0x1260
@@ -401,6 +414,16 @@ i32 Unk_007053a0(Unk_007053a0_t *p) { return p->value; }
 // FUNCTION: LEGOBATMAN 0x007053b0
 void Unk_007053b0(void) {}
 
+// Lives in gameapi/lighting_unk.cpp.
+struct Light63dba0 {
+  void SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up);
+};
+
+// FUNCTION: LEGOBATMAN 0x007053c0
+void Unk_007053c0(Light63dba0 *light, NUVEC *eye, NUVEC *target, NUVEC *up) {
+  light->SetLookAt(eye, target, up);
+}
+
 // FUNCTION: LEGOBATMAN 0x00705420
 u8 *Unk_00705420(u8 *p) { return p + 0xe0; }
 
@@ -408,6 +431,37 @@ u8 *Unk_00705420(u8 *p) { return p + 0xe0; }
 extern "C" void NuDynamicLightSetParameterf(PcShadowLight00705430 *light,
                                             i32 parameter, f32 value) {
   light->SetParameterf(parameter, value);
+}
+
+struct NuPostFilterParams_fee10 {
+  f32 Get(i32 which);
+};
+
+// FUNCTION: LEGOBATMAN 0x00705450
+f32 Unk_00705450(NuPostFilterParams_fee10 *p, i32 which) {
+  return p->Get(which);
+}
+
+// FUNCTION: LEGOBATMAN 0x00705460
+void Unk_00705460(i32 *out, i32 which, i32 value) {
+  switch (which) {
+  case 4:
+    *out = value;
+    return;
+  case 5:
+    return;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00705480
+i32 Unk_00705480(i32 *p, i32 which) {
+  switch (which) {
+  case 4:
+    return *p;
+  case 5:
+    return 0;
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x007054a0
@@ -420,6 +474,20 @@ typedef struct Unk_007054b0_s {
 
 // FUNCTION: LEGOBATMAN 0x007054b0
 i32 Unk_007054b0(Unk_007054b0_t *p) { return p->value; }
+
+// FUNCTION: LEGOBATMAN 0x007054c0
+void Unk_007054c0(Unk_007054b0_t *p, i32 value) { p->value = value; }
+
+struct Unk007054d0 {
+  ~Unk007054d0();
+};
+
+Unk007054d0::~Unk007054d0() {}
+
+// SYNTHETIC: LEGOBATMAN 0x007054d0 Unk007054d0::`scalar deleting destructor'
+
+// The explicit destructor call that leaves the deleting destructor above.
+void Unk_InlineUser_007054d0(Unk007054d0 *p) { p->~Unk007054d0(); }
 
 struct Unk_007054f0_s {
   Unk_007054f0_s *Get();
@@ -1600,6 +1668,17 @@ NUMTX *Unk_InlineUser_00707b20(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
   return Unk_00707b20(dst, a, b);
 }
 
+// FUNCTION: LEGOBATMAN 0x00707b30
+static __declspec(noinline) NUVEC *Unk_00707b30(NUVEC *out, NUVEC *v,
+                                                NUMTX *m) {
+  NuVecMtxTransformH(out, v, m);
+  return out;
+}
+
+NUVEC *Unk_InlineUser_00707b30(NUVEC *out, NUVEC *v, NUMTX *m) {
+  return Unk_00707b30(out, v, m);
+}
+
 // FUNCTION: LEGOBATMAN 0x00707b40
 static __declspec(noinline) Unk707da0Mtx *Unk_00707b40(Unk707da0Mtx *mi,
                                                        Unk707da0Mtx *m0) {
@@ -1633,6 +1712,16 @@ static __declspec(noinline) NUVEC *Unk_00707b70(NUVEC *out, NUVEC *v) {
 
 NUVEC *Unk_InlineUser_00707b70(NUVEC *out, NUVEC *v) {
   return Unk_00707b70(out, v);
+}
+
+// FUNCTION: LEGOBATMAN 0x00707b80
+static __declspec(noinline) NUVEC *Unk_00707b80(NUVEC *out, NUVEC *v) {
+  NuVecNorm(out, v);
+  return out;
+}
+
+NUVEC *Unk_InlineUser_00707b80(NUVEC *out, NUVEC *v) {
+  return Unk_00707b80(out, v);
 }
 
 // FUNCTION: LEGOBATMAN 0x00707b90
@@ -1902,6 +1991,7 @@ struct OcclusionManager { // size 0x170
   void SetOccluderScreenThreshold(f32 threshold);
   OccluderSet *GetCurrentSet();
   void SetEnabled(bool value);
+  void FUN_0072a220();
 };
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -2411,6 +2501,9 @@ void Unk_NuVec4MinMax_Caller(NUVEC4 *o, NUVEC4 *a, NUVEC4 *b) {
   NuVec4Max(o + 1, a, b);
 }
 
+// FUNCTION: LEGOBATMAN 0x0072a1c0
+OcclusionManager::~OcclusionManager() {}
+
 // FUNCTION: LEGOBATMAN 0x0072a1e0
 void OcclusionManager::BeginFrame() {
   if (initialized && enabled) {
@@ -2420,6 +2513,13 @@ void OcclusionManager::BeginFrame() {
     building_set->Clear();
     occluded_count = 0;
     query_count = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072a220
+void OcclusionManager::FUN_0072a220() {
+  if (initialized && enabled) {
+    current_set->queries_prepared = false;
   }
 }
 

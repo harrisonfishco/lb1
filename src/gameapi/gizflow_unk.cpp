@@ -310,6 +310,16 @@ i32 CheckOutputGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
   return result;
 }
 
+// GLOBAL: LEGOBATMAN 0x00967060
+extern u8 g_unk00967060;
+
+// FUNCTION: LEGOBATMAN 0x006536a0
+u8 FUN_006536a0(void) {
+  if (++g_unk00967060 == 0)
+    g_unk00967060 = 2;
+  return g_unk00967060;
+}
+
 // FUNCTION: LEGOBATMAN 0x006536c0
 i32 LoopCountLoopingInputsEx(FLOWBOX *root, FLOWBOX *box, i32 count,
                              u8 checksum) {
@@ -1006,6 +1016,14 @@ void xAIAssistID(NUFPAR *parser) {
 
 // GLOBAL: LEGOBATMAN 0x00ad1a78
 static i8 load_conditionParam;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x006549a0
+void GizFlowConfigSumBox(NUFPAR *parser) {
+  load_conditionParam = (i8)NuFParGetInt(parser);
+}
+
 // GLOBAL: LEGOBATMAN 0x00966fa0
 extern u8 cfgtab_Condition[];
 

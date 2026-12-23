@@ -786,6 +786,17 @@ void Unk_006f02b0(void) {}
 // FUNCTION: LEGOBATMAN 0x006f02c0
 void Unk_006f02c0(void) {}
 
+// GLOBAL: LEGOBATMAN 0x00b097c0
+extern f32 g_unk00b097c0;
+// GLOBAL: LEGOBATMAN 0x02995e4c
+extern f32 g_unk02995e4c;
+
+// FUNCTION: LEGOBATMAN 0x006f02d0
+void Unk_006f02d0(f32 a, f32 b) {
+  g_unk00b097c0 = a;
+  g_unk02995e4c = b;
+}
+
 // GLOBAL: LEGOBATMAN 0x029dcdbc
 extern i32 g_unk029dcdbc;
 // GLOBAL: LEGOBATMAN 0x029dcdb8
@@ -1376,9 +1387,9 @@ static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 is_3d, i32 count,
 }
 
 // FUNCTION: LEGOBATMAN 0x00727cc0
-static NUMTL_PS *FUN_00727cc0(i32 unused, u32 *pool, i32 is_3d) {
-  NUMTL_PS *m = (NUMTL_PS *)((*pool + 0xf) & ~0xf);
-  *pool = ((*pool + 0xf) & ~0xf) + 0x2c4;
+static NUMTL_PS *FUN_00727cc0(VARIPTR *buffer, VARIPTR buffer_end, i32 is_3d) {
+  NUMTL_PS *m = (NUMTL_PS *)((buffer->addr + 0xf) & ~0xf);
+  buffer->addr = ((buffer->addr + 0xf) & ~0xf) + 0x2c4;
   memset(m, 0, 0x2c4);
   u8 *b = (u8 *)m;
   *(f32 *)(b + 0x54) = 1.0f;
@@ -1403,13 +1414,6 @@ static NUMTL_PS *FUN_00727cc0(i32 unused, u32 *pool, i32 is_3d) {
   ((MtlPSFlags1f0 *)(b + 0x1f0))->is_2d = is_3d == 0;
   NuMtlCreatePS(m, is_3d);
   return m;
-}
-
-// Keeps FUN_00727cc0 alive and static until its other caller (0x00727e80) is
-// in this file.
-void Unk_InlineUser_00727cc0(i32 a, u32 *pool) {
-  FUN_00727cc0(a, pool, 1);
-  FUN_00727cc0(a, pool, 0);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1439,7 +1443,12 @@ NUMTL *NuMtlCreateEx3D(i32 count, u32 plane) {
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00727e10
 NUMTL_PS *NuMtlCreateBuff(i32 count, VARIPTR *buffer, VARIPTR buffer_end) {
-  return FUN_00727cc0(count, &buffer->addr, 0);
+  return FUN_00727cc0(buffer, buffer_end, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x00727e80
+NUMTL_PS *NuMtlCreateBuff3D(i32 count, VARIPTR *buffer, VARIPTR buffer_end) {
+  return FUN_00727cc0(buffer, buffer_end, 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x00727ea0
@@ -1825,27 +1834,64 @@ void FUN_007284b0(i32 a, i32 b) {
 }
 
 struct Unk_00728510_Item {
-  i32 value;     // 0x0
-  u8 pad04[0x8]; // 0x4
+  i32 value; // 0x0
+  i32 f4;    // 0x4
+  i32 refs;  // 0x8
 };
 
 struct Unk_00728510_s {
   i32 index;                // 0x0
   Unk_00728510_Item *items; // 0x4
+  Unk_00728510_s();
   i32 Get();
+  Unk_00728510_Item *Release();
 };
+
+// FUNCTION: LEGOBATMAN 0x00728500
+Unk_00728510_s::Unk_00728510_s() {
+  index = -1;
+  items = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00728510
 i32 Unk_00728510_s::Get() { return items[index].value; }
 
+// FUNCTION: LEGOBATMAN 0x00728520
+Unk_00728510_Item *Unk_00728510_s::Release() {
+  i32 i = index;
+  Unk_00728510_Item *p = items;
+  p[i].refs--;
+  return &p[i];
+}
+
 struct Unk_00728570_s {
   i32 index;                // 0x0
   Unk_00728510_Item *items; // 0x4
+  Unk_00728570_s();
+  void Set(i32 value);
   i32 Get();
+  Unk_00728510_Item *Release();
 };
+
+// FUNCTION: LEGOBATMAN 0x00728540
+Unk_00728570_s::Unk_00728570_s() {
+  index = -1;
+  items = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00728550
+void Unk_00728570_s::Set(i32 value) { items[index].value = value; }
 
 // FUNCTION: LEGOBATMAN 0x00728570
 i32 Unk_00728570_s::Get() { return items[index].value; }
+
+// FUNCTION: LEGOBATMAN 0x00728580
+Unk_00728510_Item *Unk_00728570_s::Release() {
+  i32 i = index;
+  Unk_00728510_Item *p = items;
+  p[i].refs--;
+  return &p[i];
+}
 
 // Shader program pools: 240 entries of 0x30 or 0x10 bytes, then one occupied
 // bit per entry.

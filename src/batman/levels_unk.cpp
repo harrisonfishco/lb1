@@ -692,6 +692,7 @@ i32 ObjHitObj_Flags(GameObject_s *obj);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 arg);
+void FUN_005f8a00(PART_s *part);
 void FUN_005f8a10(PART_s *part);
 void FUN_005f7bb0(PART_s *part);
 
@@ -759,7 +760,7 @@ void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
       }
       part.fade_time = a == 0 ? g_unk0085e660 : g_unk00851400;
       part.time_step = FRAMETIME;
-      part.collide = FUN_005f8a10;
+      part.collide = FUN_005f8a00;
       Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart(&part);
       if (p != 0) {
         i32 hit = ObjHitObj_Flags(obj);
@@ -1455,6 +1456,12 @@ extern "C" void g_unk005f7cc0(PART_s *part);
 extern "C" void g_unk005f8a00(PART_s *part);
 void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
 
+// GLOBAL: LEGOBATMAN 0x009cea80
+extern u8 g_unk009cea80[];
+
+// FUNCTION: LEGOBATMAN 0x00508900
+void Zoo_D_Init(WORLDINFO_s *wi) { memset(g_unk009cea80, 0, 0x4c); }
+
 // FUNCTION: LEGOBATMAN 0x00508b40
 void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
   if (obj != 0 && pos != 0 && NuSpecialExistsFn(&g_unk009cea98) != 0) {
@@ -1847,6 +1854,12 @@ void BotanicGardens_B_Reset(WORLDINFO_s *wi) {
   Unk005f8b10(&g_unk00aca1f8);
   g_unk009ca180 = GizmoFindByName(wi->gizmoSys2b0c, g_unk0095fb5c, "techno1");
   g_unk009ca23c = GizmoBlowUp_FindByName(wi, "bomb_dropb1");
+}
+
+// FUNCTION: LEGOBATMAN 0x005042e0
+void FUN_005042e0(WORLDINFO_s *wi) {
+  Unk005f8b20(&g_unk009623b4);
+  Unk005f8b10(&g_unk00aca1f8);
 }
 
 // FUNCTION: LEGOBATMAN 0x00504680
@@ -2533,6 +2546,7 @@ struct __declspec(align(16)) VuMtx {
   VuMtx FUN_00512c90(const VuMtx &b) const;
   void FUN_00512c30(i32 *rot);
   VuMtx &FUN_00512c50(const VuMtx &b);
+  VuMtx &FUN_00512c70(const VuMtx &b);
   void FUN_005133e0();
   void FUN_00516690();
 };
@@ -2560,6 +2574,17 @@ static void FUN_00512830(f32 *m, i32 *rot) {
   m[10] = c1 * c0;
   m[11] = t11;
 }
+
+// FUNCTION: LEGOBATMAN 0x00512980
+static __declspec(noinline) void FUN_00512980(f32 *dst, const f32 *src) {
+  dst[0] = src[0];
+  dst[5] = src[1];
+  dst[10] = src[2];
+  dst[15] = src[3];
+}
+
+// Keeps FUN_00512980 alive and static until its caller is in this file.
+void Unk_InlineUser_00512980(f32 *m, const f32 *v) { FUN_00512980(m, v); }
 
 // FUNCTION: LEGOBATMAN 0x005129a0
 static void FUN_005129a0(f32 *dst, f32 *a, f32 *b) {
@@ -2617,6 +2642,12 @@ struct Unk00512cf0Mtl {
 
 static void FUN_005129a0(f32 *dst, f32 *a, f32 *b);
 
+// FUNCTION: LEGOBATMAN 0x00512c70
+VuMtx &VuMtx::FUN_00512c70(const VuMtx &b) {
+  FUN_005129a0(m, m, (f32 *)b.m);
+  return *this;
+}
+
 // FUNCTION: LEGOBATMAN 0x00512c90
 VuMtx VuMtx::FUN_00512c90(const VuMtx &b) const {
   VuMtx r;
@@ -2626,6 +2657,14 @@ VuMtx VuMtx::FUN_00512c90(const VuMtx &b) const {
 
 // FUNCTION: LEGOBATMAN 0x00512cc0
 void *Unk_00512cc0(void) { return (void *)&g_dynamicMaterialManager; }
+
+struct SCMTL_s;
+extern "C" SCMTL_s *NuSpecialGetMtl(nuhspecial_s *special, int index);
+
+// FUNCTION: LEGOBATMAN 0x00512cd0
+SCMTL_s *FUN_00512cd0(nuhspecial_s *special) {
+  return NuSpecialGetMtl(special, 0);
+}
 
 // FUNCTION: LEGOBATMAN 0x00512cf0
 u32 Unk_00512cf0(u8 r, u8 g, u8 b, u8 a, Unk00512cf0Mtl *mtl, i32 flag) {
@@ -2646,6 +2685,27 @@ struct Unk_00512e20_s {
 
 // FUNCTION: LEGOBATMAN 0x00512e20
 i32 *Unk_00512e20_s::Get() { return &value; }
+
+struct Unk00512e30 {
+  char pad0[0x50];
+  char name[1];
+  void SetNameOnce(const char *s);
+};
+
+// FUNCTION: LEGOBATMAN 0x00512e30
+void Unk00512e30::SetNameOnce(const char *s) {
+  if (name[0] == 0)
+    NuStrCpy(name, s);
+}
+
+struct Unk00512e50 {
+  char pad0[0x23c];
+  char name[1];
+  void SetName(const char *s);
+};
+
+// FUNCTION: LEGOBATMAN 0x00512e50
+void Unk00512e50::SetName(const char *s) { NuStrCpy(name, s); }
 
 // FUNCTION: LEGOBATMAN 0x00512e70
 void Unk00512e70::SetName(const char *s) { NuStrCpy(name, s); }
@@ -2729,6 +2789,20 @@ void *FUN_005133f0(const char *a, const char *b, int c) {
   return g_dynamicMaterialManager.GetMaterial(a, b, c);
 }
 
+class HiresTextureManager {
+public:
+  i32 GetTexture_Internal(char *name, WORLDINFO_s *world);
+  static HiresTextureManager *FUN_00512f70();
+
+  // GLOBAL: LEGOBATMAN 0x00ad2d78
+  static HiresTextureManager m_oSingleton;
+};
+
+// FUNCTION: LEGOBATMAN 0x00513410
+i32 FUN_00513410(char *name, WORLDINFO_s *world) {
+  return HiresTextureManager::m_oSingleton.GetTexture_Internal(name, world);
+}
+
 // FUNCTION: LEGOBATMAN 0x00513430
 void SecurityCamera::InitializePerm(SecurityCameraType type, variptr_u *buffer,
                                     variptr_u *buffer_end) {
@@ -2781,16 +2855,6 @@ struct SCMTL_s {
 };
 
 void NuMtlUpdate(SCMTL_s *mtl);
-extern "C" SCMTL_s *NuSpecialGetMtl(nuhspecial_s *special, int index);
-
-class HiresTextureManager {
-public:
-  i32 GetTexture_Internal(char *name, WORLDINFO_s *world);
-  static HiresTextureManager *FUN_00512f70();
-
-  // GLOBAL: LEGOBATMAN 0x00ad2d78
-  static HiresTextureManager m_oSingleton;
-};
 
 // FUNCTION: LEGOBATMAN 0x00513580
 void SecurityCamera::InitializeLevel(WORLDINFO_s *world) {

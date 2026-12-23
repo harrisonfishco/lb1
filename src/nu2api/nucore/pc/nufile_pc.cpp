@@ -4,6 +4,7 @@
 // NuFileCreatePath, NuFileGetInfo, NuFileDelete, then the NuThread layer.
 
 #include "../common.h"
+#include <math.h>
 #include <string.h>
 #include <windows.h>
 
@@ -452,6 +453,15 @@ extern "C" i32 NuPSFileOpen(char *path, i32 mode) {
     return -1;
   return fh;
 }
+
+// FUNCTION: LEGOBATMAN 0x006e4040
+f32 Unk_006e4040(f32 x) { return tanf(x); }
+
+// FUNCTION: LEGOBATMAN 0x006e4060
+f32 Unk_006e4060(f32 x) { return cosf(x); }
+
+// FUNCTION: LEGOBATMAN 0x006e4080
+f32 Unk_006e4080(f32 x) { return sinf(x); }
 
 // TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
 struct NetStatCounters { // size 0x10

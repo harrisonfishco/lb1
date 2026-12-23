@@ -13,6 +13,13 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_00656750(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
+void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+
+// FUNCTION: LEGOBATMAN 0x00656770
+void *Unk_00656770(i32 size, variptr_u *buf, variptr_u *buf_end) {
+  return GameBufferAlloc(buf, buf_end, size);
+}
+
 struct Special00656990 {
   u32 v[3];
 };
@@ -236,6 +243,7 @@ struct ParticleView {
   f32 f3d8;
   void Init(i32 flag, i32 bit);
   void Update();
+  void SetFlag10(i32 on);
 };
 
 struct Pick00656a70 {
@@ -280,6 +288,15 @@ void Obj00656ba0::Set(i32 unused, i32 randomise, i32 flag) {
   }
   f2 = 0;
   f5 = flag;
+}
+
+// FUNCTION: LEGOBATMAN 0x00656c30
+void ParticleView::SetFlag10(i32 on) {
+  if (on) {
+    flags |= 0x10;
+  } else {
+    flags &= 0xef;
+  }
 }
 
 extern f32 FRAMETIME;
@@ -462,6 +479,11 @@ void Obj00656ce0::Unk_00656f60() {
     FUN_0071b100(-0x20, -0xc, 0x2814, 0xe08, 0.0f, 0.0f, 1.0f, 1.0f,
                  (a << 24) | 0x282828, f3e0);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00657110
+void Unk_00657110(void) {
+  ((ParticleView *)WorldInfo_CurrentlyLoading()->hidden)->flags |= 0x10;
 }
 
 // FUNCTION: LEGOBATMAN 0x00657120

@@ -240,6 +240,17 @@ f32 instNuGCutSceneTotalTime(CsTimeInst *instance) {
                 instance->rate);
 }
 
+// GLOBAL: LEGOBATMAN 0x0099f18c
+extern i32 g_unk0099f18c;
+// GLOBAL: LEGOBATMAN 0x0099f190
+extern i32 g_unk0099f190;
+
+// FUNCTION: LEGOBATMAN 0x006c9370
+void FUN_006c9370(i32 a, i32 b) {
+  g_unk0099f18c = a;
+  g_unk0099f190 = b;
+}
+
 struct Unk006c9390CutScene {
   u8 pad0[0x88];
   u32 flags0 : 2;
@@ -271,6 +282,9 @@ struct Unk006c93b0CutScene {
   f32 f94;
   u8 pad2[0x9c - 0x98];
   Unk006c93b0Aux *aux;
+  u8 pad3[0xb0 - 0xa0];
+  void *chained;      // 0xb0
+  void *end_callback; // 0xb4
 };
 
 // FUNCTION: LEGOBATMAN 0x006c93b0
@@ -281,6 +295,22 @@ void instNuGCutSceneEndButNotSystems(Unk006c93b0CutScene *cs) {
   cs->flags88 = (cs->flags88 & ~2) | 0x1000;
   if (cs->aux && cs->aux->b9 >= 0)
     g_Unk00ad7555 = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006c9400
+void instNuGCutSceneResume(Unk006c93b0CutScene *cs) { cs->flags88 &= ~0x800; }
+
+// FUNCTION: LEGOBATMAN 0x006c9410
+void instNuGCutSceneSuspend(Unk006c93b0CutScene *cs) { cs->flags88 |= 0x800; }
+
+// FUNCTION: LEGOBATMAN 0x006c9490
+void instNuGCutSceneSetChained(Unk006c93b0CutScene *cs, void *chained) {
+  cs->chained = chained;
+}
+
+// FUNCTION: LEGOBATMAN 0x006c94a0
+void instNuGCutSceneSetEndCallback(Unk006c93b0CutScene *cs, void *callback) {
+  cs->end_callback = callback;
 }
 
 struct CsCamTarget {

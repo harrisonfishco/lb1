@@ -82,6 +82,19 @@ void Unk_InlineUser_006fd8f0(NUVEC *output, const NUVEC *input,
   Unk_006fd8f0(output + 1, input + 1, matrix + 1);
 }
 
+void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count);
+
+// FUNCTION: LEGOBATMAN 0x006fd950
+static void Unk_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
+  NuMtxMulArrayVU0(out, left, right, count);
+}
+
+// Keeps Unk_006fd950 alive and static until its caller is in this file.
+void Unk_InlineUser_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
+  Unk_006fd950(out, left, right, count);
+  Unk_006fd950(out + 1, left + 1, right + 1, count);
+}
+
 // GLOBAL: LEGOBATMAN 0x029ee7b0
 extern NUMTX VisibilityPrimaryWorldMatrix;
 
@@ -205,6 +218,11 @@ found:
   timebar->slot_count = slot_count;
   timebar->visible = set > 0;
   return set;
+}
+
+// FUNCTION: LEGOBATMAN 0x00717660
+i32 NuTimeBarCreateSetEx(VARIPTR *buffer, VARIPTR unused, i32 *colours) {
+  return CreateTimeBar(buffer, unused, colours, 16);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -708,6 +726,16 @@ void NuVisiInstTree(Unk7183e0Result *result, void *scene) {
   for (root = tree->root_count - 1; root >= 0; --root) {
     VisibilityTreeWalk(root, result->instance_tree);
   }
+}
+
+// GLOBAL: LEGOBATMAN 0x009a7214
+extern i32 PCPortalsEnabled;
+
+// FUNCTION: LEGOBATMAN 0x00718450
+i32 Unk_00718450(i32 enabled) {
+  i32 previous = PCPortalsEnabled;
+  PCPortalsEnabled = enabled;
+  return previous;
 }
 
 // from saga nu2api/nu3d/nu3d_includes.cpp
@@ -1980,3 +2008,13 @@ void NuVpSetCurrentPortal(NUVPCURRENT *viewport) {
   vpCurrent = *viewport;
   vport_inval = 1;
 }
+
+struct VpDevViewF {
+  i32 x, y, width, height;
+  f32 f[12];
+};
+// GLOBAL: LEGOBATMAN 0x029e3ae0
+extern VpDevViewF vpCurrent_29e3ae0;
+
+// FUNCTION: LEGOBATMAN 0x0071a260
+void Unk_0071a260(VpDevViewF *out) { *out = vpCurrent_29e3ae0; }

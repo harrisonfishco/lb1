@@ -175,6 +175,14 @@ std::_Allocate<ShaderParserInclude *>(unsigned int, ShaderParserInclude **);
 // FUNCTION: LEGOBATMAN 0x0069dec0
 template char *std::_Allocate<char>(unsigned int, char *);
 
+// The copy constructor VC8 generates for std::bad_alloc, which _Allocate
+// throws. A friend declaration only names it for the annotation: it has no
+// source line of its own.
+struct Unk_0069df20_Name {
+  // FUNCTION: LEGOBATMAN 0x0069df20
+  friend std::bad_alloc::bad_alloc(const std::bad_alloc &);
+};
+
 // FUNCTION: LEGOBATMAN 0x0069df40
 template std::_Scalar_ptr_iterator_tag std::_Ptr_cat<char *, char *>(char *&,
                                                                      char *&);
@@ -341,6 +349,18 @@ struct ShaderIterDiffB {
 
 // FUNCTION: LEGOBATMAN 0x0069e480
 i32 Unk_0069e480(void) { return 0x3fffffff; }
+
+// std::allocator<ShaderParserInclude *>::allocate; the two allocators' names
+// are alike without their template arguments, hence the views.
+struct ShaderParserIncludeAllocView {
+  ShaderParserInclude **Allocate(u32 count);
+};
+
+// FUNCTION: LEGOBATMAN 0x0069e490
+ShaderParserInclude **ShaderParserIncludeAllocView::Allocate(u32 count) {
+  return std::_Allocate<ShaderParserInclude *>(count,
+                                               (ShaderParserInclude **)0);
+}
 
 // FUNCTION: LEGOBATMAN 0x0069e4b0
 i32 ShaderIterDiffB::Diff(const ShaderIterDiffB &other) const {
@@ -643,6 +663,16 @@ ShaderIterAdd2 &ShaderIterAdd2::Add(i32 n) {
   }
   ptr += n;
   return *this;
+}
+
+// std::allocator<char>::allocate.
+struct CharAllocView {
+  char *Allocate(u32 count);
+};
+
+// FUNCTION: LEGOBATMAN 0x0069e5a0
+char *CharAllocView::Allocate(u32 count) {
+  return std::_Allocate<char>(count, (char *)0);
 }
 
 extern "C" int __cdecl memmove_s(void *, unsigned int, const void *,
@@ -1893,6 +1923,12 @@ bool ShaderParserIncludeConstIterator::operator<(
 // FUNCTION: LEGOBATMAN 0x0069dbf0
 char *StdString::FUN_0069dbf0() { return Myptr(); }
 
+// FUNCTION: LEGOBATMAN 0x0069dc00
+template unsigned int std::vector<ShaderParserInclude *>::capacity() const;
+
+// FUNCTION: LEGOBATMAN 0x0069dc20
+template unsigned int std::vector<ShaderParserInclude *>::size() const;
+
 struct ShaderParserIncludeVecView {
   char pad0[8];
   ShaderParserInclude **end;
@@ -1941,6 +1977,13 @@ struct LogicErrorLike : ExcBase070 {
 // FUNCTION: LEGOBATMAN 0x006a0500
 LogicErrorLike::LogicErrorLike(const void *what)
     : msg(*(const std::string *)what) {}
+
+struct LengthErrorLike : LogicErrorLike {
+  // FUNCTION: LEGOBATMAN 0x006a0570
+  LengthErrorLike(const void *what) : LogicErrorLike(what) {}
+  virtual ~LengthErrorLike();
+  LengthErrorLike(const LengthErrorLike &o);
+};
 
 // FUNCTION: LEGOBATMAN 0x006a0590
 LogicErrorLike::~LogicErrorLike() {}
@@ -2005,11 +2048,6 @@ struct StrTmpView {
   const void *self() const { return this; }
 };
 
-struct LengthErrorLike : LogicErrorLike {
-  LengthErrorLike(const void *what) : LogicErrorLike(what) {}
-  virtual ~LengthErrorLike();
-};
-
 // FUNCTION: LEGOBATMAN 0x006a06e0
 void ThrowVectorTooLong() {
   throw LengthErrorLike(StrTmpView("vector<T> too long", 0x12).self());
@@ -2018,6 +2056,10 @@ void ThrowVectorTooLong() {
 // FUNCTION: LEGOBATMAN 0x006a0760
 LogicErrorLike::LogicErrorLike(const LogicErrorLike &o)
     : ExcBase070(o), msg(o.msg) {}
+
+// FUNCTION: LEGOBATMAN 0x006a07e0
+LengthErrorLike::LengthErrorLike(const LengthErrorLike &o)
+    : LogicErrorLike(o) {}
 
 struct PtrVecInsert;
 

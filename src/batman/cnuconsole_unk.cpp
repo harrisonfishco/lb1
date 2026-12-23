@@ -633,6 +633,22 @@ extern "C" void PCDeviceEvictManagedResources() {
   g_unk009d6970 = device->EvictManagedResources();
 }
 
+// FUNCTION: LEGOBATMAN 0x005303a0
+extern "C" i32 PCDeviceGetAvailableTextureMem() {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->GetAvailableTextureMem();
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00530400
+extern "C" void
+PCDeviceGetCreationParameters(D3DDEVICE_CREATION_PARAMETERS *parameters) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->GetCreationParameters(parameters);
+}
+
 // FUNCTION: LEGOBATMAN 0x00530460
 extern "C" HRESULT PCDeviceCheckFormat(i32 format, i32 resource_type,
                                        u32 usage) {
@@ -649,6 +665,22 @@ extern "C" HRESULT PCDeviceCheckFormat(i32 format, i32 resource_type,
 
 // FUNCTION: LEGOBATMAN 0x005305b0
 f32 FUN_005305b0(void) { return 0.0f; }
+
+// FUNCTION: LEGOBATMAN 0x005305c0
+extern "C" i32 PCDeviceGetNumberOfSwapChains() {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->GetNumberOfSwapChains();
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00530780
+extern "C" i32 PCDeviceGetSoftwareVertexProcessing() {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->GetSoftwareVertexProcessing();
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x005307a0
 extern "C" void PCDeviceGetStreamSource(u32 stream, void **buffer, u32 *offset,
@@ -684,6 +716,13 @@ extern "C" void PCDeviceProcessVertices(u32 source_start, u32 destination_index,
       source_start, destination_index, vertex_count,
       (IDirect3DVertexBuffer9 *)destination,
       (IDirect3DVertexDeclaration9 *)declaration, flags);
+}
+
+// FUNCTION: LEGOBATMAN 0x00530ae0
+extern "C" void PCDeviceSetDialogBoxMode(i32 enable) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->SetDialogBoxMode(enable);
 }
 
 // FUNCTION: LEGOBATMAN 0x00530ca0
@@ -890,6 +929,12 @@ extern "C" void PCDeviceSetVertexShaderRows(u32 start, const f32 *rows) {
 extern "C" void PCDeviceSetGammaRamp(const D3DGAMMARAMP *ramp) {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
   device->SetGammaRamp(0, D3DSGR_CALIBRATE, ramp);
+}
+
+// FUNCTION: LEGOBATMAN 0x00531640
+extern "C" void PCDeviceGetGammaRamp(D3DGAMMARAMP *ramp) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  device->GetGammaRamp(0, ramp);
 }
 
 extern i32 g_unk009d6970;

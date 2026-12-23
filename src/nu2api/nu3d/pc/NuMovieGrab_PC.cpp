@@ -1271,9 +1271,35 @@ u8 *Unk_006ead80(void) { return g_unk029f44d0; }
 
 // GLOBAL: LEGOBATMAN 0x029ee87c
 extern i32 g_unk029ee87c;
+// GLOBAL: LEGOBATMAN 0x029dcac4
+extern i32 g_unk029dcac4;
+// GLOBAL: LEGOBATMAN 0x029f3d18
+extern u32 **g_unk029f3d18;
+// GLOBAL: LEGOBATMAN 0x00b05ffc
+extern char g_unk00b05ffc[];
+void Unk_006e40e0(void);
+
+// FUNCTION: LEGOBATMAN 0x006ead90
+void Unk_006ead90(void) {
+  g_unk029f3d18 = (u32 **)g_unk00b05ffc;
+  g_unk029ee87c = g_unk029dcac4;
+}
+
+// FUNCTION: LEGOBATMAN 0x006eadb0
+u32 **Unk_006eadb0(void) {
+  *g_unk029f3d18 = (u32 *)(((u32)*g_unk029f3d18 + 15) & ~15);
+  return g_unk029f3d18;
+}
 
 // FUNCTION: LEGOBATMAN 0x006eadd0
 i32 Unk_006eadd0(void) { return g_unk029ee87c; }
+
+// FUNCTION: LEGOBATMAN 0x006eade0
+void NuDisplayListCheckStreamOverflow(void) {
+  if ((u32)*g_unk029f3d18 > (u32)g_unk029ee87c) {
+    Unk_006e40e0();
+  }
+}
 
 struct Unk006eae00Obj {
   i32 f0;
@@ -1461,8 +1487,6 @@ struct DLVertexGroupSource {
 };
 extern DLVertexGroupCursor *NuDisplayListStreamCursor;
 extern DLVertexGroupSource *NuPrimVertexGroupSource;
-
-extern u32 **g_unk029f3d18;
 
 struct ViewportMtxCopy {
   f32 m[16];

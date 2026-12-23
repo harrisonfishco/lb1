@@ -19,6 +19,19 @@ void Unk_InlineUser_00696180(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
+// Takes lo in eax and hi in edx.
+// FUNCTION: LEGOBATMAN 0x00696240
+static i32 Unk_00696240(i32 value, i32 lo, i32 hi) {
+  return value < lo ? lo : value > hi ? hi : value;
+}
+
+// Keeps Unk_00696240 alive and static until its caller is found.
+void Unk_InlineUser_00696240(i32 *v, i32 lo, i32 hi) {
+  v[0] = Unk_00696240(v[0], lo, hi);
+  v[1] = Unk_00696240(v[1], lo, hi);
+  v[2] = Unk_00696240(v[2], lo, hi);
+}
+
 #include <string.h>
 
 // TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
@@ -75,6 +88,7 @@ struct PC_SHADER_PARAMETER_LOCAL { // size 0xc
   void SetElementValues(i32 index, const f32 *values);
   i32 IsBound();
   void SetClassValues(i32 first_element, i32 count, const f32 *values);
+  void SetFirstMatrix(const f32 *values);
 #endif
 };
 
@@ -112,6 +126,11 @@ void PC_SHADER_PARAMETER_LOCAL::SetVectorElement(i32 index, const f32 *values) {
   } else {
     PCDeviceSetPixelShaderConstantsF(register_index + index, values, 1);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00696300
+void PC_SHADER_PARAMETER_LOCAL::SetFirstMatrix(const f32 *values) {
+  SetMatrixValues(0, 1, values);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -230,6 +249,21 @@ ShaderLexicalClassesHolder::ShaderLexicalClassesHolder() {
   ShaderLexicalClassesInit();
 }
 
+// GLOBAL: LEGOBATMAN 0x00ad4248
+struct CharClassBits {
+  u8 b0 : 1;
+  u8 b1 : 1;
+  u8 rest : 6;
+};
+extern CharClassBits g_charClassTable[];
+
+static inline bool IsDigitChar(char c) {
+  return (((char *)g_charClassTable)[(u8)c] & 2) != 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00697ae0
+bool __stdcall Unk_IsClassDigit(char c) { return IsDigitChar(c); }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
 // FUNCTION: LEGOBATMAN 0x00697bd0
@@ -277,6 +311,22 @@ struct ShaderSourceNode {      // size 0x24
   i32 GetComponentCount();
   const char *GetTypeName();
 };
+
+struct ShaderMacroDefinition { // size 0xc
+  const char *name;            // 0x0
+  const char *value;           // 0x4
+  u8 emit;                     // 0x8
+  ShaderMacroDefinition(const char *, const char *, u8);
+};
+
+// FUNCTION: LEGOBATMAN 0x00697c60
+ShaderMacroDefinition::ShaderMacroDefinition(const char *input_name,
+                                             const char *input_value,
+                                             u8 input_emit) {
+  name = input_name;
+  value = input_value;
+  emit = input_emit;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
@@ -349,6 +399,17 @@ char *ShaderCompilerBufferAllocator::TerminatedText() {
 ShaderCompilerBufferAllocator &
 ShaderCompilerBufferAllocator::AppendStr(const char *str) {
   Append(str);
+  return *this;
+}
+
+struct Unk_00699f50 {
+  void FUN_00699f50(i32 v);
+  Unk_00699f50 &FUN_00697bb0(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00697bb0
+Unk_00699f50 &Unk_00699f50::FUN_00697bb0(i32 v) {
+  FUN_00699f50(v);
   return *this;
 }
 
@@ -553,18 +614,6 @@ void ShaderCompilerDictionary::AppendConditionText(ShaderConditionNode *node,
     }
     node = node->next;
   }
-}
-
-// GLOBAL: LEGOBATMAN 0x00ad4248
-struct CharClassBits {
-  u8 b0 : 1;
-  u8 b1 : 1;
-  u8 rest : 6;
-};
-extern CharClassBits g_charClassTable[];
-
-static inline bool IsDigitChar(char c) {
-  return (((char *)g_charClassTable)[(u8)c] & 2) != 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006980a0

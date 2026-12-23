@@ -34,8 +34,28 @@ static void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x00671dd0
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 
+// 23 bytes, m in ecx, v in eax.
+// FUNCTION: LEGOBATMAN 0x00671df0
+static void NuMtxSetDiagInline(f32 *m, f32 *v) {
+  m[0] = v[0];
+  m[5] = v[1];
+  m[10] = v[2];
+  m[15] = v[3];
+}
+
 // FUNCTION: LEGOBATMAN 0x00671b30
 static f32 NuFabs(f32 f);
+// FUNCTION: LEGOBATMAN 0x00671b50
+static i32 NuAngSubInline(i32 a, i32 b);
+
+// A second copy of NuAngSubInline's body; the header it came from is unknown.
+// FUNCTION: LEGOBATMAN 0x00671b70
+static i32 NuRotDiffInline(i32 a, i32 b) {
+  i32 d = (a - b) & 0xffff;
+  if (d >= 0x8000)
+    d -= 0x10000;
+  return d;
+}
 // FUNCTION: LEGOBATMAN 0x00671b90
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00671c30
@@ -87,6 +107,13 @@ void Unk_InlineUser_VecWrap_00671ce0(f32 *v) {
 // Keeps the header-static copies above alive.
 void Unk_InlineUser_Hs_00671dd0(f32 *v, i32 i) {
   NuMtxSetTransInline(v + 16, v);
+}
+
+// Keeps the angle-difference and diagonal copies above alive.
+void Unk_InlineUser_00671b50(f32 *v, i32 *a, i32 i) {
+  a[0] = NuAngSubInline(a[1], i);
+  a[2] = NuRotDiffInline(a[3], i);
+  NuMtxSetDiagInline(v + 16, v);
 }
 
 struct NuVecAng_s {

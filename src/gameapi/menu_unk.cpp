@@ -155,6 +155,31 @@ struct Unk_006bee10_s {
 // FUNCTION: LEGOBATMAN 0x006bee10
 void Unk_006bee10_s::Set(i32 v) { value = v; }
 
+struct PC_DISPLAY_MODE {
+  u8 unk_00[0x10];
+};
+
+// TCS layout; only the fields the functions below read are kept.
+struct PC_DEVICE_BACKEND {
+  u8 unk_00[0x61c];
+  PC_DISPLAY_MODE *display_modes; // 0x61c
+  u8 unk_620[0x1c];
+  u8 multisample_enabled;     // 0x63c
+  u8 pad63d[3];               // 0x63d
+  i32 multisample_quality[5]; // 0x640
+  bool SupportsMultisample(i32 type) {
+    return multisample_enabled && multisample_quality[type] != -1;
+  }
+  PC_DISPLAY_MODE *GetDisplayMode(i32 index);
+  u8 SupportsAnyMultisample();
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x006bee20
+PC_DISPLAY_MODE *PC_DEVICE_BACKEND::GetDisplayMode(i32 index) {
+  return &display_modes[index];
+}
+
 struct Unk_006bee30_s {
   u8 unk_00[0x638];
   i32 value; // 0x638
@@ -163,18 +188,6 @@ struct Unk_006bee30_s {
 
 // FUNCTION: LEGOBATMAN 0x006bee30
 i32 Unk_006bee30_s::Get() { return value; }
-
-// TCS layout; only the fields the function below reads are kept.
-struct PC_DEVICE_BACKEND {
-  u8 unk_00[0x63c];
-  u8 multisample_enabled;     // 0x63c
-  u8 pad63d[3];               // 0x63d
-  i32 multisample_quality[5]; // 0x640
-  bool SupportsMultisample(i32 type) {
-    return multisample_enabled && multisample_quality[type] != -1;
-  }
-  u8 SupportsAnyMultisample();
-};
 
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x006bee40
@@ -479,6 +492,17 @@ extern f32 menu_pulsate_speed;
 // FUNCTION: LEGOBATMAN 0x006bf500
 void MenuSetPulsateSpeed(f32 speed) { menu_pulsate_speed = speed; }
 
+// GLOBAL: LEGOBATMAN 0x0099e3b4
+extern f32 g_unk0099e3b4;
+// GLOBAL: LEGOBATMAN 0x0099e3b8
+extern f32 MENUBOTY;
+
+// FUNCTION: LEGOBATMAN 0x006bf510
+void _MenuSetTopBottom(f32 top, f32 bottom) {
+  g_unk0099e3b4 = top;
+  MENUBOTY = bottom;
+}
+
 struct menu_s;
 
 // GLOBAL: LEGOBATMAN 0x00ad7318
@@ -516,6 +540,26 @@ void Unk_InlineUser_Hs_006becf0(f32 *v, i32 i) { NuPrim2DAddCLR((u32)i); }
 void Unk_InlineUser_Hs_006bed60(f32 *v, i32 i) {
   NuPrimPushCoordSystemInline(i);
   NuPrimPopCoordSystemInline();
+}
+
+// GLOBAL: LEGOBATMAN 0x009d5850
+extern const char *g_pcStringTable[40];
+// GLOBAL: LEGOBATMAN 0x009d58f0
+extern i32 g_pcStringsInit;
+void PCInitStrings(void);
+
+// FUNCTION: LEGOBATMAN 0x006bed90
+static const char *Unk_006bed90(i32 id) {
+  if (g_pcStringsInit == 0)
+    PCInitStrings();
+  return g_pcStringTable[id];
+}
+
+// Keeps Unk_006bed90 alive and static; no caller is recorded.
+const char *Unk_InlineUser_006bed90(i32 *ids) {
+  const char *a = Unk_006bed90(ids[0]);
+  const char *b = Unk_006bed90(ids[1]);
+  return a != 0 ? a : b;
 }
 
 // TCS layout, from saga-pc gameapi/gui/apimenu.h
@@ -1244,6 +1288,12 @@ extern i32 memcard_autosaveenabled;
 
 extern i32 MenuASCancelFinished;
 
+// FUNCTION: LEGOBATMAN 0x006c0440
+void Unk_006c0440(void) {
+  memcard_autosaveenabled = 1;
+  memcard_autosavedisabled = 0;
+}
+
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0460
 void MenuEnterAutoSaveCancel(MENU *menu) {
@@ -1373,6 +1423,12 @@ void MenuUpdateNoMemoryCard(MENU *menu) {
 
 // FUNCTION: LEGOBATMAN 0x006c07f0
 void Unk_006c07f0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c0830
+void Unk_006c0830(MENU *menu) {
+  if (menu->confirm_pressed != 0)
+    MenuSFX = g_Unk0099e394;
+}
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c08f0
@@ -1804,6 +1860,12 @@ struct PrimMtl;
 void FUN_006f5b20(u32 primitive_type, u32 vertex_format, PrimMtl *material);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
+// FUNCTION: LEGOBATMAN 0x006c10f0
+i32 Unk_006c10f0(void) { return MenuValidated != 0 ? g_unk00ad72f0 : 0; }
+
+// FUNCTION: LEGOBATMAN 0x006c1100
+i32 Unk_006c1100(void) { return MenuValidated != 0 ? g_unk00ad72f4 : 0; }
+
 // GLOBAL: LEGOBATMAN 0x00ad7478
 extern i32 MenuMemCardFade;
 

@@ -1836,3 +1836,8 @@ void NuGScnRemove(Unk007325c0Obj *obj) {
   FUN_00720900(obj->f110);
   FUN_006f0f50(obj);
 }
+
+// STUB: LEGOBATMAN 0x007326a0
+Unk00731b70Scene *FUN_007326a0(u32 *data) {
+  return FUN_00731b70(0, 0, 0, data);
+}

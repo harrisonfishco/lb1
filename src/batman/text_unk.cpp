@@ -157,6 +157,23 @@ struct Unk_00408770_s {
 // FUNCTION: LEGOBATMAN 0x00408770
 u8 Unk_00408770_s::Get() { return value; }
 
+// GLOBAL: LEGOBATMAN 0x0094c070
+extern u32 g_unk0094c070;
+
+struct PC_DEVICE_BACKEND {
+  u8 unk_00[0x62c];
+  u32 aspect_mode; // 0x62c
+  u32 GetAspectMode();
+};
+
+// FUNCTION: LEGOBATMAN 0x00408780
+u32 PC_DEVICE_BACKEND::GetAspectMode() {
+  u32 mode = g_unk0094c070;
+  if (mode == 3)
+    mode = aspect_mode;
+  return mode;
+}
+
 // GLOBAL: LEGOBATMAN 0x0093547c
 extern i32 g_unk0093547c;
 // GLOBAL: LEGOBATMAN 0x00a958a0

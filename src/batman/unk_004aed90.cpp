@@ -11,6 +11,26 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_004aed90(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
+// GLOBAL: LEGOBATMAN 0x029dcac4
+extern i32 g_unk029dcac4;
+// GLOBAL: LEGOBATMAN 0x029ee87c
+extern i32 g_unk029ee87c;
+// GLOBAL: LEGOBATMAN 0x029f3d18
+extern char *g_unk029f3d18;
+// GLOBAL: LEGOBATMAN 0x00b05ffc
+extern char g_unk00b05ffc[];
+
+// FUNCTION: LEGOBATMAN 0x004aedc0
+static __forceinline void NuRndrSwapStreamBuffers004b01d0(void) {
+  g_unk029f3d18 = g_unk00b05ffc;
+  g_unk029ee87c = g_unk029dcac4;
+}
+
+// Keeps an out-of-line copy of the header static above (no direct caller).
+void (*Unk_AddrUser_004aedc0(void))(void) {
+  return NuRndrSwapStreamBuffers004b01d0;
+}
+
 struct World004afd60;
 struct LevelFlags004afd60 {
   u32 b0 : 3;
@@ -1136,14 +1156,6 @@ extern f32 MainRenderTargetTime;
 extern i32 g_unk00963954;
 // GLOBAL: LEGOBATMAN 0x009d5844
 extern volatile i32 g_unk009d5844;
-// GLOBAL: LEGOBATMAN 0x029dcac4
-extern i32 g_unk029dcac4;
-// GLOBAL: LEGOBATMAN 0x029ee87c
-extern i32 g_unk029ee87c;
-// GLOBAL: LEGOBATMAN 0x029f3d18
-extern char *g_unk029f3d18;
-// GLOBAL: LEGOBATMAN 0x00b05ffc
-extern char g_unk00b05ffc[];
 // GLOBAL: LEGOBATMAN 0x009cac40
 extern i64 g_unk009cac40;
 // GLOBAL: LEGOBATMAN 0x009cac48
@@ -1332,11 +1344,6 @@ void FreeGameObjectLights();
 void FUN_004a9b20();
 void WorldInfo_ClearAllIfScreenFaded(void);
 i32 Game_Exit(i32 last_area);
-
-static __forceinline void NuRndrSwapStreamBuffers004b01d0(void) {
-  g_unk029ee87c = g_unk029dcac4;
-  g_unk029f3d18 = g_unk00b05ffc;
-}
 
 static __forceinline void SetMessageOutputs004b01d0(GIZAIMESSAGE_s *message) {
   message->flags |= 1;

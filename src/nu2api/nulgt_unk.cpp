@@ -2224,6 +2224,14 @@ void NuDisplayListExecute(NUDISPLAYLISTITEM *item, void (**handlers)(void *)) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x009a7278
+extern i32 g_unk009a7278;
+
+// FUNCTION: LEGOBATMAN 0x00722700
+void Unk_00722700(void) {
+  g_unk009a7278 = (g_unk009a7278 * 0x24cd + 1) & 0xffff;
+}
+
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007227b0
 void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble,
@@ -2291,8 +2299,6 @@ extern f32 g_unk029ee7f8;
 extern f32 g_unk029ee7fc;
 // GLOBAL: LEGOBATMAN 0x029ee800
 extern f32 g_unk029ee800;
-// GLOBAL: LEGOBATMAN 0x009a7278
-extern i32 g_unk009a7278;
 // GLOBAL: LEGOBATMAN 0x009a7050
 extern NUMTX g_unk009a7050;
 // GLOBAL: LEGOBATMAN 0x009a6f90
@@ -2965,6 +2971,12 @@ void Unk_00723f80(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00723f90
 void Unk_00723f90(void) {}
+
+// GLOBAL: LEGOBATMAN 0x029edc98
+extern i32 g_unk029edc98;
+
+// FUNCTION: LEGOBATMAN 0x00723fa0
+i32 Unk_00723fa0(void) { return g_unk029edc98 + g_unk029f1a1c > 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

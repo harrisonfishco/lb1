@@ -601,5 +601,17 @@ i32 FUN_00419f90(Unk00419f90Obj *o) {
   return 0;
 }
 
+struct nuvec_s;
+class InteractiveDisplayManager {
+public:
+  void UpdateCamera_Internal(nuvec_s &pos, nuvec_s &target);
+};
+
+// FUNCTION: LEGOBATMAN 0x0041a060
+void FUN_0041a060(nuvec_s *pos, nuvec_s *target) {
+  ((InteractiveDisplayManager *)g_unk00aca638)
+      ->UpdateCamera_Internal(*pos, *target);
+}
+
 // FUNCTION: LEGOBATMAN 0x0041cfe0
 void Unk_0041cfe0(void) {}

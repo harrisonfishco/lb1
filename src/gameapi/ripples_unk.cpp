@@ -179,6 +179,7 @@ static void SetupMainPoolPtrs(RIPPLE_NODE *nodes, i32 count) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00655f40
 static RIPPLE_NODE *RippleAllocNodes(VARIPTR *buffer, i32 count) {
   RIPPLE_NODE *nodes = (RIPPLE_NODE *)((buffer->addr + 127) & ~127u);
   buffer->addr = (u32)nodes + count * sizeof(*nodes);

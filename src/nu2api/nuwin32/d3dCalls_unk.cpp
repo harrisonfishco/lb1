@@ -146,6 +146,13 @@ extern "C" void PCDeviceCreateEffect(const void *data, u32 size,
                                         include, flags, pool, effect, errors);
 }
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCalls.cpp
+// FUNCTION: LEGOBATMAN 0x005314b0
+extern "C" void PCDeviceReleaseResource(IDirect3DResource9 *resource) {
+  PCDeviceLastResult = resource->Release();
+}
+
 extern u8 PCDeviceStateCacheEnabled;
 
 // name is a pairing hint (saga-pc-guess): verify

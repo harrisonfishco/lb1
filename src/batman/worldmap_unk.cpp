@@ -349,6 +349,18 @@ struct Unk_00518580_s {
 // FUNCTION: LEGOBATMAN 0x00518580
 i32 *Unk_00518580_s::Get() { return &value; }
 
+struct Unk_00518590_s {
+  struct Item {
+    u8 unk_00[0x50];
+  };
+  u8 unk_00[0x370];
+  Item items[1]; // 0x370
+  Item *Get(i32 index);
+};
+
+// FUNCTION: LEGOBATMAN 0x00518590
+Unk_00518590_s::Item *Unk_00518590_s::Get(i32 index) { return &items[index]; }
+
 // FUNCTION: LEGOBATMAN 0x005185b0
 int Field870_005185b0::Get870() { return field870; }
 
@@ -412,6 +424,18 @@ struct Unk_00518810_s {
 
 // FUNCTION: LEGOBATMAN 0x00518810
 i32 Unk_00518810_s::Get() { return value; }
+
+struct Unk_00518820_s {
+  u8 unk_00[0x4];
+  f32 value; // 0x4
+  f32 Scale(f32 scale);
+};
+
+// FUNCTION: LEGOBATMAN 0x00518820
+f32 Unk_00518820_s::Scale(f32 scale) {
+  scale *= value;
+  return scale;
+}
 
 struct Unk_00518840_s {
   u8 unk_00[0x4];

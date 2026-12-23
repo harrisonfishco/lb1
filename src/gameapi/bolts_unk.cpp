@@ -1168,6 +1168,11 @@ i32 BoltType_FindIDByName(char *name, BTWorld_s *world) {
   return -1;
 }
 
+// FUNCTION: LEGOBATMAN 0x005e9290
+void FUN_005e9290(BTWorld_s *world) {
+  memset(world->bolt_types, 0, sizeof(world->bolt_types));
+}
+
 // FUNCTION: LEGOBATMAN 0x005e92b0
 void Bolt_GetShootOrigin_Default(BTObject_s *object, BTVec_s *position) {
   *position = object->collision_position;

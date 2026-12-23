@@ -419,6 +419,18 @@ static __declspec(noinline) i32 Unk_006929a0(i32 *a, i32 *b) {
 // Keeps Unk_006929a0 alive and static: it has no direct caller in the exe.
 i32 Unk_InlineUser_006929a0(i32 *a, i32 *b) { return Unk_006929a0(a, b); }
 
+class ShaderObjectKey {
+public:
+  u32 key; // 0x0
+
+  bool operator==(const ShaderObjectKey &other) const;
+};
+
+// FUNCTION: LEGOBATMAN 0x006929e0
+bool ShaderObjectKey::operator==(const ShaderObjectKey &other) const {
+  return key == other.key;
+}
+
 class VirtualStackAllocator {
 public:
   i32 base;    // 0x0
@@ -794,12 +806,19 @@ void FUN_00693020(void) {
   ((Unk00692f20Mgr *)g_unk00ad3c1c_sm)->DestroyShaders();
 }
 
+// FUNCTION: LEGOBATMAN 0x00693080
+void FUN_00693080(i32 value) {
+  *(i32 *)((char *)g_unk00ad3c1c_sm + 0x163788) = value;
+}
+
 struct PC_SHADER_MATERIAL_DESC {
   u8 pad0[0x44];
   u8 layer_index[3]; // 0x44, 0xff = layer absent
   u8 pad47[0x13c - 0x47];
   u32 flags; // 0x13c
-  u8 pad140[0x1b8 - 0x140];
+  u8 pad140[0x1b4 - 0x140];
+  u8 byte1b4; // 0x1b4
+  u8 pad1b5[0x1b8 - 0x1b5];
   u32 layer_flags; // 0x1b8, bit 0x40 << layer - 1
 };
 
@@ -814,6 +833,7 @@ public:
   bool HasVertexGroup();
   bool HasWaterCoefAmplitude();
   bool HasVertexPlant();
+  i32 Unk_006932b0();
 };
 
 extern f32 g_nuvec4Unk00969f00;
@@ -993,6 +1013,11 @@ bool PC_SHADER_MATERIAL_FILTER::HasVertexGroup() {
 // FUNCTION: LEGOBATMAN 0x006932a0
 bool PC_SHADER_MATERIAL_FILTER::HasWaterCoefAmplitude() {
   return (desc->flags >> 24) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006932b0
+i32 PC_SHADER_MATERIAL_FILTER::Unk_006932b0() {
+  return (desc->byte1b4 & 0xf) != 0;
 }
 
 struct Unk006932f0Obj {

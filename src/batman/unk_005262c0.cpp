@@ -205,6 +205,17 @@ struct Unk_00526380_s {
 // FUNCTION: LEGOBATMAN 0x00526380
 i32 Unk_00526380_s::IsOne() const { return value == 1; }
 
+typedef i32(__cdecl *PcWindowCallback)(void *hwnd, u32 msg, u32 wparam,
+                                       u32 lparam, i32 *handled);
+extern PcWindowCallback g_pcWindowCallbacks[];
+extern i32 g_pcWindowCallbackCount;
+
+// from saga-pc nu2api/pc_window.cpp
+// FUNCTION: LEGOBATMAN 0x00526390
+extern "C" void RegisterWindowCallback(PcWindowCallback callback) {
+  g_pcWindowCallbacks[g_pcWindowCallbackCount++] = callback;
+}
+
 // from saga-pc nu2api/pc_window.cpp
 // FUNCTION: LEGOBATMAN 0x005263d0
 extern "C" void SetAccessibility(u8 restore) {

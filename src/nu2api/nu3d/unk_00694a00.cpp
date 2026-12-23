@@ -350,6 +350,25 @@ struct Unk_006947c0_s {
 // FUNCTION: LEGOBATMAN 0x006947c0
 i32 Unk_006947c0_s::Get() { return value != 0; }
 
+struct Unk_006947d0Info {
+  u8 unk_00[0x1ba];
+  u8 flags; // 0x1ba
+};
+
+struct Unk_006947d0_s {
+  Unk_006947d0Info *info; // 0x0
+  u8 unk_04[0xc];
+  u8 disabled; // 0x10
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006947d0
+i32 Unk_006947d0_s::Get() {
+  if (disabled != 0)
+    return 0;
+  return info->flags & 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x006947f0
 static __declspec(noinline) void Unk_006947f0(i32 *p) { p[0] = 0; }
 
@@ -601,6 +620,26 @@ static __declspec(noinline) i32 Unk_00694b50(i32 *p) { return p[1]; }
 i32 Unk_InlineUser_00694b20(i32 *p) {
   Unk_00694b30(p);
   return Unk_00694b20(p) + Unk_00694b50(p) + *Unk_00694b40((char *)p);
+}
+
+struct Unk_00694b60Elem { // size 0xc
+  i16 value;
+  u8 unk_02[0xa];
+};
+
+struct Unk_00694b60_s {
+  u8 unk_00[0x1c];
+  Unk_00694b60Elem elems[1]; // 0x1c
+};
+
+// FUNCTION: LEGOBATMAN 0x00694b60
+static __declspec(noinline) i32 Unk_00694b60(Unk_00694b60_s *p, i32 index) {
+  return p->elems[index].value >= 0;
+}
+
+// Keeps Unk_00694b60 alive and static until its caller is in this file.
+i32 Unk_InlineUser_00694b60(Unk_00694b60_s *p, i32 index) {
+  return Unk_00694b60(p, index) + Unk_00694b60(p, index + 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x00694b70

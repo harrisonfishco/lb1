@@ -6,6 +6,7 @@
 // takes an argument in ebx, which <xmmintrin.h> rules out. The globals are
 // the Mac's file statics (local bss names; Opt paired by elimination).
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -347,8 +348,14 @@ extern "C" oaBool oaInit(const oaChar *init_str, oaVersion *version) {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00533bf0
+float Unk_00533bf0(float value) { return log10f(value); }
+
 // FUNCTION: LEGOBATMAN 0x00533c10
 int NuSoundAbs(int value) { return abs(value); }
+
+// FUNCTION: LEGOBATMAN 0x00533c20
+float Unk_00533c20(float value) { return log10f(value); }
 
 // FUNCTION: LEGOBATMAN 0x00533c40
 void Unk_00533c40(void) {}

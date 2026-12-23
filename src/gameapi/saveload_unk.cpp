@@ -2669,6 +2669,15 @@ void APIMenuDrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
   }
 }
 
+// The compiled-out sprintf leaves only the buffer's security cookie.
+// FUNCTION: LEGOBATMAN 0x006c6b60
+void Unk_006c6b60(void) {
+  char message[1024];
+  if (0) {
+    sprintf(message, "");
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006c6b80
 void Unk_006c6b80(void) {}
 
@@ -2886,6 +2895,14 @@ void Unk_006c7300(void) {
   MenuSmartTextEx(message, 0.0f, 0.45f, 1.0f, scale, scale, scale, 0,
                   MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3, NULL, 0,
                   MenuA);
+}
+
+// FUNCTION: LEGOBATMAN 0x006c73c0
+void Unk_006c73c0(void) {
+  char message[1024];
+  if (0) {
+    sprintf(message, "");
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006c73e0
@@ -3293,6 +3310,14 @@ void MenuDrawFormatCancel(MENU *menu) {
   menu->draw_y = MENUBOTY - MENUDY;
   DrawMenuEntryEx(menu, apitxt_YES, (u8)MenuA);
   DrawMenuEntryEx(menu, apitxt_NO, (u8)MenuA);
+}
+
+// FUNCTION: LEGOBATMAN 0x006c80b0
+void Unk_006c80b0(void) {
+  char message[1024];
+  if (0) {
+    sprintf(message, "");
+  }
 }
 
 // GLOBAL: LEGOBATMAN 0x009d5850

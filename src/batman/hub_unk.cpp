@@ -162,6 +162,15 @@ struct Unk_00492bd0_s {
 // FUNCTION: LEGOBATMAN 0x00492bd0
 Unk_00492bd0_s *Unk_00492bd0_s::Get() { return this; }
 
+static void FUN_00492720(nuvec_s *m, i32 a);
+
+struct Unk_00492be0_s {
+  void Set(i32 a);
+};
+
+// FUNCTION: LEGOBATMAN 0x00492be0
+void Unk_00492be0_s::Set(i32 a) { FUN_00492720((nuvec_s *)this, a); }
+
 // FUNCTION: LEGOBATMAN 0x00492c00
 nuvec_s *Unk_00492c00(nuvec_s *out, nuvec_s *v, numtx_s *m) {
   NUVEC4 tmp = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -269,6 +278,31 @@ void Unk00492d00::SetPos(const f32 *v) {
   w = 1.0f;
 }
 
+struct Unk_00492d50_s {
+  u8 unk_00[0x30];
+  f32 a; // 0x30
+  f32 b; // 0x34
+  void Set(f32 x, f32 y);
+};
+
+// FUNCTION: LEGOBATMAN 0x00492d50
+void Unk_00492d50_s::Set(f32 x, f32 y) {
+  a = x;
+  b = y;
+}
+
+struct Vec3_492de0 {
+  f32 x, y, z;
+};
+struct Unk_00492de0_s {
+  u8 unk_00[0x48];
+  Vec3_492de0 value; // 0x48
+  void Set(const Vec3_492de0 *v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00492de0
+void Unk_00492de0_s::Set(const Vec3_492de0 *v) { value = *v; }
+
 i32 Customiser_GetSlotState_00610300(i32 i);
 
 struct Unk_00492e00_s {
@@ -286,6 +320,9 @@ struct Unk_00492e10_s {
 
 // FUNCTION: LEGOBATMAN 0x00492e10
 Unk_00492e10_s *Unk_00492e10_s::Get() { return this; }
+
+// FUNCTION: LEGOBATMAN 0x00492e20
+i32 Unk_00492e20(i32 i) { return Customiser_GetSlotState_00610300(i) == 2; }
 
 // FUNCTION: LEGOBATMAN 0x00492e40
 bool Hub_AnyCustomiserSlotState2() {

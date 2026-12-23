@@ -116,6 +116,29 @@ struct VirtualStackAllocator { // size 0x10
 
 // TCS layout, from saga-pc gamelib/util/CRC16.h
 
+// Layout declared with its global in unk_00696180.cpp.
+struct CharClassBits {
+  u8 b0 : 1;
+  u8 b1 : 1;
+  u8 rest : 6;
+};
+extern CharClassBits g_charClassTable[];
+
+struct ShaderLexicalReader {
+  i32 IsWordChar(u8 c);
+  i32 IsTokenChar(u8 c);
+};
+
+// FUNCTION: LEGOBATMAN 0x0069cd50
+i32 ShaderLexicalReader::IsWordChar(u8 c) {
+  return ((u8 *)g_charClassTable)[c] & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069cd70
+i32 ShaderLexicalReader::IsTokenChar(u8 c) {
+  return (((u8 *)g_charClassTable)[c] & 3) != 0;
+}
+
 struct Unk_0069cd90_s {
   i32 value; // 0x0
   i32 Get();

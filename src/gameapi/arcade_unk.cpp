@@ -84,6 +84,15 @@ struct ArcSave {
 };
 extern signed char g_unk0093f548;
 extern ArcSave *Game_AreaSave;
+extern i32 g_unk00ad1178;
+
+// FUNCTION: LEGOBATMAN 0x00648150
+i32 FUN_00648150(void) {
+  if (g_unk00ad1178 == 0)
+    return g_unk0093f548;
+  return -1;
+}
+
 // FUNCTION: LEGOBATMAN 0x00648170
 ArcLevel *FUN_00648170(i32 *out, ArcLevel **tbl[]) {
   ArcLevel *l = *tbl[g_unk0093f548];

@@ -1877,6 +1877,16 @@ static i32 AIBigJumpToDestination(char *ai, nuvec_s *destination) {
   return 1;
 }
 
+struct AISYS_s;
+i32 EquivalentObject_Find(WORLDINFO_s *world, nuhspecial_s *special);
+
+// from saga-pc legogame/gameai.cpp
+// FUNCTION: LEGOBATMAN 0x00447c50
+static i32 GameFindAlternativeSpecialObject(AISYS_s *system,
+                                            nuhspecial_s *special) {
+  return EquivalentObject_Find(WorldInfo_CurrentlyActive(), special);
+}
+
 struct Unk447c70Obj {
   char pad0[0x1fc];
   u32 flags; // 0x1fc
@@ -1934,7 +1944,8 @@ void FUN_004474a0();
 void FUN_004474d0();
 void FUN_00447500();
 void FUN_00447530();
-void FUN_00447c50();
+static i32 GameFindAlternativeSpecialObject(AISYS_s *system,
+                                            nuhspecial_s *special);
 void FUN_00401884();
 void FUN_0040180c();
 void FUN_00401ffa();
@@ -2009,7 +2020,7 @@ void FUN_00447d00() {
   FUN_006a6230((void *)GameAIActionParseSpeed);
   FUN_006a6240((void *)FUN_00447990);
   FUN_006a6250((void *)AIBigJumpToDestination);
-  FUN_006a61e0((void *)FUN_00447c50);
+  FUN_006a61e0((void *)GameFindAlternativeSpecialObject);
   FUN_006a61f0((void *)FUN_00401ffa);
   SetUnk00ad695c((i32)GetNamedAPIObject);
   SetUnk00ad6960((i32)FUN_004012b7);

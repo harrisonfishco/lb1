@@ -750,6 +750,25 @@ Unk601a40Obj *Grabber_FindControllerObj(void) {
   return 0;
 }
 
+struct Unk601ac0GameChar {
+  char pad0[0x13c];
+  u32 b0_14 : 15;
+  u32 ghost : 1;
+};
+struct Unk601ac0CharData {
+  char pad0[0x24];
+  Unk601ac0GameChar *game_character;
+};
+struct Unk601ac0Obj {
+  char pad0[0x54];
+  Unk601ac0CharData *character_data;
+};
+
+// FUNCTION: LEGOBATMAN 0x00601ac0
+i32 IsGrabbable(GameObject_s *object) {
+  return !((Unk601ac0Obj *)object)->character_data->game_character->ghost;
+}
+
 #ifndef NULL
 #define NULL 0
 #endif
@@ -1436,7 +1455,7 @@ void UpdateAnimPacket(void *model, ANIMPACKET_s *packet, f32 frame_step,
                       f32 backwards_multiplier);
 GRVPickupSys *GetGizmoPickupSys();
 GRVPickup *GizmoPickup_InBox(void *area, i32 player, f32 *centre, f32 *half);
-i32 FUN_00601ac0(GameObject_s *object);
+i32 IsGrabbable(GameObject_s *object);
 GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
                                     u32 required_flags, f32 radius,
                                     f32 extra_radius, i32 animation,
@@ -1706,7 +1725,7 @@ void Grabber_Update(GRVWorld *world) {
       Hint_SetComplete(g_unk00960dd8);
     } else {
       grabber->victim = (GRVVictim *)FindNearestGameObject(
-          position, NULL, 0, 0.5f, 0.0f, -1, -1, -1, NULL, 0, FUN_00601ac0);
+          position, NULL, 0, 0.5f, 0.0f, -1, -1, -1, NULL, 0, IsGrabbable);
       if (grabber->victim != NULL) {
         Grabber_GrabVictim(grabber->victim);
       } else {
@@ -1848,7 +1867,7 @@ void Grabber_Update(GRVWorld *world) {
       } else if (grabber->bits.magnet) {
         grabber->victim = (GRVVictim *)FindNearestGameObject(
             (nuvec_s *)Grabber_GetGrabPos(grabber), NULL, 0x10, 0.5f, 0.0f, -1,
-            -1, -1, NULL, 1, FUN_00601ac0);
+            -1, -1, NULL, 1, IsGrabbable);
         if (grabber->victim != NULL) {
           Grabber_GrabVictim(grabber->victim);
           grabber->stuck_timer = 0.0f;

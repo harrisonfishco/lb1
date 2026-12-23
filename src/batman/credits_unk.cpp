@@ -3317,6 +3317,18 @@ void FUN_004aba20(WORLDINFO_s *world) {
 // FUNCTION: LEGOBATMAN 0x004aba90
 i32 Credits_GetUnk00aca694(void) { return g_unk_00aca694; }
 
+class InteractiveDisplayManager {
+public:
+  static void InitializeLevel(WORLDINFO_s *world);
+  void UpdateInternal(f32 dt);
+  static InteractiveDisplayManager m_oSingleton;
+};
+
+// FUNCTION: LEGOBATMAN 0x004abaa0
+void FUN_004abaa0(f32 dt) {
+  InteractiveDisplayManager::m_oSingleton.UpdateInternal(dt);
+}
+
 struct CreditsObj_s {
   char pad0[0x134];
   void *p134;
@@ -3533,11 +3545,6 @@ class LightningManager {
 public:
   static void Lightning_Configure(WORLDINFO_s *world, char *buffer);
 };
-class InteractiveDisplayManager {
-public:
-  static void InitializeLevel(WORLDINFO_s *world);
-};
-
 // GLOBAL: LEGOBATMAN 0x00aa0568
 extern char ConfigBuffer[];
 // GLOBAL: LEGOBATMAN 0x00aca8cc

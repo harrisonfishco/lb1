@@ -375,6 +375,15 @@ void ChainOwnerB::Release(ChainNodeB *node, i32 size, char keep) {
     peak = r;
 }
 
+struct Unk005893d0 {
+  virtual void V() = 0;
+  i32 f4;
+  Unk005893d0();
+};
+
+// FUNCTION: LEGOBATMAN 0x005893d0
+Unk005893d0::Unk005893d0() : f4(0) {}
+
 // Classes of unknown name whose destructor only restores the vtable (0x86805c).
 struct Unk005893e0 {
   virtual ~Unk005893e0();
@@ -478,6 +487,11 @@ struct ChainPool : ChainOwnerB {
   }
 };
 
+// FUNCTION: LEGOBATMAN 0x00589570
+char *Unk_00589570(i32 size) {
+  return g_unk02a125cc->Alloc(size, 1, (i32) "EdRef", 0);
+}
+
 // FUNCTION: LEGOBATMAN 0x00589590
 void ChainPush(void *p) { ((ChainPool *)g_unk02a125cc)->Free(p, 0x40); }
 
@@ -538,6 +552,18 @@ struct Unk005896b0 {
 
 // FUNCTION: LEGOBATMAN 0x005896b0
 Unk005896b0::~Unk005896b0() {}
+
+struct Unk005896c0Base {
+  i32 f0;
+  Unk005896c0Base() : f0(0) {}
+};
+struct Unk005896c0 : Unk005896c0Base {
+  virtual void V() = 0;
+  Unk005896c0();
+};
+
+// FUNCTION: LEGOBATMAN 0x005896c0
+Unk005896c0::Unk005896c0() {}
 
 struct Unk005896d0 {
   virtual ~Unk005896d0();
@@ -1879,6 +1905,9 @@ void rtlResetEx(char *o, i32 flag) {
 // GLOBAL: LEGOBATMAN 0x00a3747c
 extern i32 g_unk00a3747c;
 
+// FUNCTION: LEGOBATMAN 0x0058c0f0
+void Unk_0058c0f0(char *o) { rtlResetEx(o, 0); }
+
 // FUNCTION: LEGOBATMAN 0x0058c100
 // Original: edx = lighting data, edi = light, strength and flag on the stack
 // (register convention; callers are in 0x58cc00).
@@ -1987,6 +2016,26 @@ void rtlSetModifiers(f32 *values, char **names, i32 count) {
   modifiers = values;
   modifier_names = names;
   modifier_cnt = count > 32 ? 32 : count;
+}
+
+// GLOBAL: LEGOBATMAN 0x0095e268
+extern char *g_unk0095e268[16];
+// GLOBAL: LEGOBATMAN 0x0095e2a8
+extern char *g_unk0095e2a8[16];
+
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058b070
+void rtlSetAssocName(i32 index, char *name) {
+  if (index < 16) {
+    g_unk0095e268[index] = name;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0058b090
+void rtlSetUserIdName(i32 index, char *name) {
+  if (index < 16 && index > 0) {
+    g_unk0095e2a8[index] = name;
+  }
 }
 
 struct RtlDirectionEntry { // size 0x8c

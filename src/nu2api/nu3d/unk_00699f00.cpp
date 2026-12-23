@@ -16,7 +16,22 @@ void Unk_InlineUser_00699f00(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include <string.h>
 
 struct Unk_0069a240 {
+  u32 FUN_0069a0b0();
+  u32 FUN_0069a0d0();
+  u32 FUN_0069a0f0();
+  u32 FUN_0069a110();
+  u32 FUN_0069a160();
   u32 FUN_0069a240();
+  u32 FUN_0069a260();
+  u32 FUN_0069a280();
+  u32 FUN_0069a2a0();
+  u32 FUN_0069a360();
+  u32 FUN_0069a380();
+  u32 FUN_0069a3a0();
+  u32 FUN_0069a3c0();
+  u32 FUN_0069a440();
+  u32 FUN_0069a4a0();
+  u32 FUN_0069a4c0();
   char *p;
   char pad[0xc];
   u8 flag;
@@ -68,6 +83,22 @@ struct Unk_00699fe0_s {
 // FUNCTION: LEGOBATMAN 0x00699fe0
 void Unk_00699fe0_s::Set(i32 v) { value = v; }
 
+struct Unk_00699ff0 {
+  u8 unk_00[0x578];
+  i32 f578; // 0x578
+  u8 unk_57c[0xa38 - 0x57c];
+  i32 fa38; // 0xa38
+  u8 unk_a3c[4];
+  i32 fa40; // 0xa40
+  void FUN_00699ff0();
+};
+
+// FUNCTION: LEGOBATMAN 0x00699ff0
+void Unk_00699ff0::FUN_00699ff0() {
+  fa38 = fa40;
+  f578 = 0;
+}
+
 struct Unk_0069a010_def {
   u8 unk_00[0x20];
   i32 expansion_state; // 0x20
@@ -112,6 +143,34 @@ u32 Unk_0069a060::FUN_0069a060() {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0069a0b0
+u32 Unk_0069a240::FUN_0069a0b0() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1bc) >> 9) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a0d0
+u32 Unk_0069a240::FUN_0069a0d0() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1bc) >> 12) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a0f0
+u32 Unk_0069a240::FUN_0069a0f0() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1bc) >> 10) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a110
+u32 Unk_0069a240::FUN_0069a110() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1b8) >> 5) & 1;
+}
+
 struct Unk_0069a130 {
   u32 FUN_0069a130();
   char *p;
@@ -128,6 +187,13 @@ u32 Unk_0069a130::FUN_0069a130() {
     }
   }
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a160
+u32 Unk_0069a240::FUN_0069a160() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1b8) >> 15) & 1;
 }
 
 struct Unk_0069a180 {
@@ -182,6 +248,27 @@ u32 Unk_0069a240::FUN_0069a240() {
   return (*(u32 *)(p + 0x1bc) >> 3) & 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x0069a260
+u32 Unk_0069a240::FUN_0069a260() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1bc) >> 4) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a280
+u32 Unk_0069a240::FUN_0069a280() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1bc) >> 5) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a2a0
+u32 Unk_0069a240::FUN_0069a2a0() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1bc) >> 6) & 1;
+}
+
 extern "C" int Unk_0073cd6b(char *buf, const char *fmt, double v);
 
 struct Unk_0069a310 {
@@ -214,6 +301,37 @@ struct Unk_0069a350 {
 // FUNCTION: LEGOBATMAN 0x0069a350
 u32 Unk_0069a350::FUN_0069a350() { return f15 != 0; }
 
+// FUNCTION: LEGOBATMAN 0x0069a360
+u32 Unk_0069a240::FUN_0069a360() { return ~(*(u32 *)(p + 0x1bc) >> 8) & 1; }
+
+// FUNCTION: LEGOBATMAN 0x0069a380
+u32 Unk_0069a240::FUN_0069a380() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1b8) >> 18) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a3a0
+u32 Unk_0069a240::FUN_0069a3a0() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1b8) >> 30) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a3c0
+u32 Unk_0069a240::FUN_0069a3c0() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1b8) >> 9) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a440
+u32 Unk_0069a240::FUN_0069a440() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1bc) >> 17) & 1;
+}
+
 class PC_SHADER_MATERIAL_FILTER {
 public:
   u32 HasUnfilteredLayerFlag22() const;
@@ -226,6 +344,20 @@ public:
 // FUNCTION: LEGOBATMAN 0x0069a460
 u32 PC_SHADER_MATERIAL_FILTER::HasUnfilteredLayerFlag22() const {
   return (*(u32 *)(descriptor + 0x1b8) >> 22) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a4a0
+u32 Unk_0069a240::FUN_0069a4a0() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1b8) >> 28) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a4c0
+u32 Unk_0069a240::FUN_0069a4c0() {
+  if (flag)
+    return 0;
+  return (*(u32 *)(p + 0x1bc) >> 7) & 1;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

@@ -142,6 +142,29 @@ void Tube_SetVisibility(GIZMO *gizmo, i32 visible) {
     ((TUBE *)gizmo->object)->visible = visible != 0;
 }
 
+struct Unk005e5230Obj {
+  u8 pad00[0x20];
+  f32 f20;
+  u8 pad24[0x2c - 0x24];
+  f32 f2c;
+  f32 f30;
+  u8 pad34[4];
+  f32 f38;
+  f32 f3c;
+  u8 pad40[4];
+  u8 flags; // 0x44
+};
+
+// FUNCTION: LEGOBATMAN 0x005e5230
+static __declspec(noinline) void Unk_005e5230(Unk005e5230Obj *obj) {
+  obj->flags |= 3;
+  obj->f38 = obj->f2c + obj->f20;
+  obj->f3c = obj->f30 * obj->f30;
+}
+
+// Keeps Unk_005e5230 alive and static until its caller is in this file.
+void Unk_InlineUser_005e5230(Unk005e5230Obj *obj) { Unk_005e5230(obj); }
+
 // FUNCTION: LEGOBATMAN 0x005e5250
 void Tubes_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;

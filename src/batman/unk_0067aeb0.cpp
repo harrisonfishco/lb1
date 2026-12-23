@@ -227,6 +227,11 @@ i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x0067b4b0
+i32 saveloadSaveSlot(i32 slot, void *buffer, i32 size) {
+  return PCSaveSlot(slot, buffer, size, (u32)-1);
+}
+
 // FUNCTION: LEGOBATMAN 0x0067b4d0
 i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size) {
   PC_SAVE_HEADER header;

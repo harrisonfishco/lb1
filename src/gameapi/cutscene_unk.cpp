@@ -1475,7 +1475,9 @@ static void CutSceneUpdateTextureAnimationsPrivate(CUTINFO *cut) {
 
 typedef struct cut_load_character_s CUT_LOAD_CHARACTER;
 struct cut_load_character_s {
-  u8 pad0[0x5c];
+  u8 pad0[0x50];
+  struct CutEvalObject *model; // 0x50
+  u8 pad54[0x5c - 0x54];
   u8 flags; // 0x5c: 2 model only
 };
 struct CutEvalCharacterInstance {
@@ -1512,6 +1514,15 @@ void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load,
   if (object != 0) {
     object->transform = matrix;
     object->position = *(NUVEC *)&matrix.m30;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0061b320
+static void
+CutScene_CreateCharacterInstance(CUT_LOAD_CHARACTER *character,
+                                 CutEvalCharacterInstance *instance) {
+  if ((character->flags & 2) != 0) {
+    instance->model = character->model;
   }
 }
 
@@ -1638,6 +1649,15 @@ static void SetStopCutFlags(CUTINFO *cut) {
   g_unk00aca83c = 0.0f;
   g_unk00aca890 = 0.0f;
   PcSetFlag009d58f8(1);
+}
+
+void FUN_006d1200(void *p);
+
+// FUNCTION: LEGOBATMAN 0x0061b520
+void FUN_0061b520(CutsceneHolder_unk *h) {
+  if (h != NULL) {
+    FUN_006d1200(h->inst);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x0061b540
@@ -1920,7 +1940,6 @@ void GCutsceneSetCallback_ad75a4(GCutsceneCallback fn);
 void GCutsceneSetCallback_ad75a8(GCutsceneCallback fn);
 void GCutsceneSetCallback_ad75b4(GCutsceneCallback fn);
 void CutScene_Cb_0061bb10(int index, GCutscene *cs, float t, i32 paused);
-void CutScene_Cb_0061b320(void *p);
 void CutScene_Cb_0061b750(void *p);
 void CutScene_Cb_0061b290(void *p);
 void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix);
@@ -2756,7 +2775,8 @@ void CutScenes_InitSystem(i32 system) {
   Unk_006c9050((i32)&g_unk00963b88);
   GCutsceneSetCallback_ad7590((GCutsceneItemCallback)CutScene_Cb_0061bb10);
   GCutsceneSetCallback_ad759c((GCutsceneCallback)CutScene_Cb_0061a710);
-  GCutsceneSetCallback_ad75a8(CutScene_Cb_0061b320);
+  GCutsceneSetCallback_ad75a8(
+      (GCutsceneCallback)CutScene_CreateCharacterInstance);
   GCutsceneSetCallback_ad75a4(CutScene_Cb_0061b750);
   GCutsceneSetCallback_ad7598(CutScene_Cb_0061b290);
   GCutsceneSetCallback_ad75b4((GCutsceneCallback)CutScene_Cb_0061b9d0);

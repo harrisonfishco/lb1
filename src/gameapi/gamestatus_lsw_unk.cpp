@@ -32,6 +32,27 @@ static void NuMtxRotateXInline(f32 *m, i32 a);
 extern i32 g_unk00ad12b8;
 extern i32 g_unk00ad12bc;
 
+// GLOBAL: LEGOBATMAN 0x009d5850
+extern const char *g_pcStringTable[40];
+// GLOBAL: LEGOBATMAN 0x009d58f0
+extern i32 g_pcStringsInit;
+void PCInitStrings(void);
+
+// FUNCTION: LEGOBATMAN 0x0064c580
+static __declspec(noinline) const char *Unk_0064c580(i32 id) {
+  if (g_pcStringsInit == 0) {
+    PCInitStrings();
+  }
+  return g_pcStringTable[id];
+}
+
+// Keeps Unk_0064c580 alive and static until its caller is in this file.
+void Unk_InlineUser_0064c580(void) {
+  for (i32 i = 0; i < 40; i++) {
+    printf("%s\n", Unk_0064c580(i));
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0064c5a0
 char *Unk_0064c5a0(char *o) {
   i32 i = *(signed char *)(o + 0xc6);
@@ -1250,6 +1271,15 @@ void FUN_0064d2c0(void *world) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00ad31c4
+extern void *g_hwnd_0ad31c4;
+// GLOBAL: LEGOBATMAN 0x02a17b80
+extern i32(__stdcall *g_unk02a17b80)(void *, i32, i32, i32);
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x0064e700
+void fun_00485010(void) { g_unk02a17b80(g_hwnd_0ad31c4, 0x10, 0, 0); }
+
 struct Obj64e720 {
   char pad0[0xac];
   i16 anim[2];
@@ -1960,10 +1990,6 @@ void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x009d5850
-extern const char *g_pcStringTable[40];
-// GLOBAL: LEGOBATMAN 0x009d58f0
-extern i32 g_pcStringsInit;
 // GLOBAL: LEGOBATMAN 0x00a95834
 extern i16 *g_unk00a95834;
 // GLOBAL: LEGOBATMAN 0x00966b88
@@ -2017,7 +2043,6 @@ extern i32 g_unk00ab0950;
 extern i32 g_unk0096030c;
 extern i32 g_unk00ad1a10;
 extern u32 g_unk00ad18a8;
-void PCInitStrings(void);
 float NuFmod(float a, float b);
 void NuRndrEndScene(void);
 extern "C" void NuRndrBeginScene(i32 hint);
@@ -2546,10 +2571,6 @@ extern f32 g_unk009cca78;
 extern i32 g_unk00ad12b8;
 // GLOBAL: LEGOBATMAN 0x0096030c
 extern i32 g_unk0096030c;
-// GLOBAL: LEGOBATMAN 0x00ad31c4
-extern void *g_hwnd_0ad31c4;
-// GLOBAL: LEGOBATMAN 0x02a17b80
-extern i32(__stdcall *g_unk02a17b80)(void *, i32, i32, i32);
 // GLOBAL: LEGOBATMAN 0x0095f740
 extern u32 g_unk0095f740;
 // GLOBAL: LEGOBATMAN 0x0095f744

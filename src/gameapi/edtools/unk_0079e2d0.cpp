@@ -842,6 +842,7 @@ public:
   void GenLinearPoints();
   void ReverseKnots();
   void GenPointsAndCentre();
+  void SmoothKnots();
   SplineObject *Clone(i32 unused);
 };
 
@@ -2154,6 +2155,10 @@ struct EdSubSystem : CSListLink<EdSubSystem> {
   virtual void Unk00();
   virtual void SubInitialise(VARIPTR &buffer, VARIPTR &buffer_end,
                              i32 from_front);
+  virtual void SubReset();
+  virtual void Unk0c();
+  virtual void Unk10();
+  virtual void Unk14();
 };
 
 struct EdSystem {
@@ -2161,6 +2166,8 @@ struct EdSystem {
 
   void RegisterSubSystem(EdSubSystem *subsystem);
   void Initalise(VARIPTR &buffer, VARIPTR &buffer_end, i32 from_front);
+  void Reset();
+  void Unk_007a0660();
 };
 
 // FUNCTION: LEGOBATMAN 0x007a0580
@@ -2173,6 +2180,22 @@ void EdSystem::Initalise(VARIPTR &buffer, VARIPTR &buffer_end, i32 from_front) {
   for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL;
        subsystem = subsystem->next) {
     subsystem->SubInitialise(buffer, buffer_end, from_front);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x007a05e0
+void EdSystem::Reset() {
+  for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL;
+       subsystem = subsystem->next) {
+    subsystem->SubReset();
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x007a0660
+void EdSystem::Unk_007a0660() {
+  for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL;
+       subsystem = subsystem->next) {
+    subsystem->Unk14();
   }
 }
 
@@ -3239,6 +3262,13 @@ void SplineKnot::Smooth() {
   VuVecCopy(in_tangent, in);
 }
 
+// FUNCTION: LEGOBATMAN 0x007a28b0
+void SplineObject::SmoothKnots() {
+  for (SplineKnot *knot = knots.First(); knot != NULL; knot = knot->next) {
+    knot->Smooth();
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x007a28d0
 void SplineObject::GenPointsAndCentre() {
   if ((attributes & 0x2000000) == 0) {
@@ -3829,6 +3859,16 @@ void Unk_InlineUser_007a45c0(D3DVERTEXELEMENT9 *element, u16 stream, u16 offset,
                       usage_index);
 }
 
+// Constructor of an unidentified class: clears its two dwords.
+struct Unk007a45b0 {
+  u32 unknown_00;
+  u32 unknown_04;
+  Unk007a45b0();
+};
+
+// FUNCTION: LEGOBATMAN 0x007a45b0
+Unk007a45b0::Unk007a45b0() : unknown_00(0), unknown_04(0) {}
+
 // Constructor of an unidentified class: clears the two dwords after the first.
 struct Unk007a45f0 {
   u32 unknown_00;
@@ -3839,6 +3879,23 @@ struct Unk007a45f0 {
 
 // FUNCTION: LEGOBATMAN 0x007a45f0
 Unk007a45f0::Unk007a45f0() : unknown_04(0), unknown_08(0) {}
+
+// Unsigned comparisons on the first dword of an unidentified class.
+struct Unk007a4620 {
+  u32 key;
+  i32 Unk_007a4620(const Unk007a4620 &other) const;
+  i32 Unk_007a4630(const Unk007a4620 &other) const;
+};
+
+// FUNCTION: LEGOBATMAN 0x007a4620
+i32 Unk007a4620::Unk_007a4620(const Unk007a4620 &other) const {
+  return key < other.key;
+}
+
+// FUNCTION: LEGOBATMAN 0x007a4630
+i32 Unk007a4620::Unk_007a4630(const Unk007a4620 &other) const {
+  return key > other.key;
+}
 
 // A 12-byte entry of a table sorted by its key.
 struct Unk007a4660Entry {

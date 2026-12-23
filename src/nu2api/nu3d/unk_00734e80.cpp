@@ -479,6 +479,8 @@ struct Unk734c60Holder {
   Unk734c60Entry *entries;
   void Set(const char *name, i32 value, Unk734c60Table *table);
   void Set2(const char *name, i32 value, Unk734c60Table *table);
+  void Release();
+  void Release2();
 };
 
 struct Unk007213d0Entry {
@@ -1733,6 +1735,15 @@ void NuTexDestroyId(i32 texture_id) {
   g_unk029f1884[texture_id - 1] = 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00734c40
+void Unk734c60Holder::Release() {
+  if (idx >= 0) {
+    Unk734c60Entry *e = &entries[idx];
+    e->count--;
+    e = entries + idx;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00734c60
 void Unk734c60Holder::Set(const char *name, i32 value, Unk734c60Table *table) {
   if (idx >= 0) {
@@ -1742,6 +1753,15 @@ void Unk734c60Holder::Set(const char *name, i32 value, Unk734c60Table *table) {
   }
   entries = (Unk734c60Entry *)table;
   idx = table->FUN_007022b0(name, value);
+}
+
+// FUNCTION: LEGOBATMAN 0x00734ca0
+void Unk734c60Holder::Release2() {
+  if (idx >= 0) {
+    Unk734c60Entry *e = &entries[idx];
+    e->count--;
+    e = entries + idx;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00734cc0
@@ -1789,6 +1809,16 @@ void NuMotionFilterGen::initResources() {
   color_buffer.registerData("postEffect.colorBuffer", 0, g_unk029f82f0);
   velocity_buffer.registerData("postEffect.velocityBuffer", 0, g_unk029f82f0);
   depth_buffer.registerData("postEffect.depthBuffer", 0, g_unk029f82f0);
+}
+
+struct Unk007325c0Obj;
+void NuGScnRemove(Unk007325c0Obj *obj);
+void Unk_006fced0();
+
+// FUNCTION: LEGOBATMAN 0x00734f90
+void FUN_00734f90(Unk007325c0Obj **obj) {
+  Unk_006fced0();
+  NuGScnRemove(*obj);
 }
 
 #include "../numath/numtx.h"
@@ -3599,6 +3629,11 @@ void OcclusionManager::RenderStats() const {
 // FUNCTION: LEGOBATMAN 0x00738dc0
 void FUN_00738dc0() { g_OcclusionManager.RenderStats(); }
 
+// FUNCTION: LEGOBATMAN 0x00738dd0
+void FUN_00738dd0(Unk736ba0 *self, void *camera_ptr, f32 *splits, i32 count) {
+  self->FUN_00736ba0(camera_ptr, splits, count);
+}
+
 // FUNCTION: LEGOBATMAN 0x00738df0
 void FUN_00738df0() {
   for (int i = 0; i != 20; i++) {
@@ -4308,6 +4343,16 @@ inline void *operator new[](size_t sz, VARIPTR *cur) {
   void *p = cur->void_ptr;
   cur->addr += sz;
   return p;
+}
+
+struct Obj007396d0 {
+  char pad0[0x128];
+  ShadowSet00737410 **sets; // 0x128
+};
+
+// FUNCTION: LEGOBATMAN 0x007396d0
+void FUN_007396d0(Obj007396d0 *obj, i32 index) {
+  FUN_00737410(obj->sets[index]);
 }
 
 // FUNCTION: LEGOBATMAN 0x007396f0

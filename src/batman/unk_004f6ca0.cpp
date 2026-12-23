@@ -65,6 +65,15 @@ void ClearView2::Clear() {
   memset(a, 0, 0x22c);
 }
 
+struct Unk_004f44c0_s {
+  u8 unk_00[0x10];
+  char name[1]; // 0x10
+  void SetName(const char *src);
+};
+
+// FUNCTION: LEGOBATMAN 0x004f44c0
+void Unk_004f44c0_s::SetName(const char *src) { NuStrCpy(name, src); }
+
 struct Unk_004f44e0_s {
   u8 unk_00[0x4];
   i32 field_04; // 0x4

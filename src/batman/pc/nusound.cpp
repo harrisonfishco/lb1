@@ -50,6 +50,17 @@ struct NuSoundVolIf {
   NuSoundVolVtbl *vt;
 };
 
+// GLOBAL: LEGOBATMAN 0x009d6d98
+extern float g_nuSoundVolumeTable[0x4000];
+
+// Inlined wherever the table is indexed.
+// FUNCTION: LEGOBATMAN 0x00533cd0
+float NuSoundVolume(int vol) {
+  if (vol > 0x3fff)
+    vol = 0;
+  return g_nuSoundVolumeTable[vol];
+}
+
 // FUNCTION: LEGOBATMAN 0x00533cf0
 void NuSoundSetVolumeI(NuSoundVolIf *self, int volume) {
   volume += g_unk0094ead0;
@@ -1005,19 +1016,10 @@ struct UnkNuSoundObjVol {
 UnkNuSoundChannel *g_nuSoundChannels;
 // GLOBAL: LEGOBATMAN 0x0094eae4
 extern int g_nuSoundVolumeScale;
-// GLOBAL: LEGOBATMAN 0x009d6d98
-extern float g_nuSoundVolumeTable[0x4000];
 // GLOBAL: LEGOBATMAN 0x009e6e30
 UnkNuSoundMgr g_nuSoundMgr;
 // GLOBAL: LEGOBATMAN 0x0094eacc
 extern int g_unk0094eacc;
-
-// Inlined wherever the table is indexed.
-static float NuSoundVolume(int vol) {
-  if (vol > 0x3fff)
-    vol = 0;
-  return g_nuSoundVolumeTable[vol];
-}
 
 // Only the first two parameters are used; the rest match the callers.
 // FUNCTION: LEGOBATMAN 0x005352a0
@@ -1509,6 +1511,16 @@ struct Unk535df0Mgr {
 
 // FUNCTION: LEGOBATMAN 0x00535dc0
 i32 Unk_00535dc0(void) { return 0; }
+
+struct Unk539b10 {
+  void Shutdown();
+};
+
+// FUNCTION: LEGOBATMAN 0x00535dd0
+void Unk_00535dd0(void) {
+  ((Unk539b10 *)g_nuSoundObjs[0])->Shutdown();
+  ((Unk539b10 *)g_nuSoundObjs[1])->Shutdown();
+}
 
 // FUNCTION: LEGOBATMAN 0x00535df0
 void Unk535df0Mgr::Shutdown() {

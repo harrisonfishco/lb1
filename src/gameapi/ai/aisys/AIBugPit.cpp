@@ -2414,6 +2414,12 @@ struct BugPitPolyline {
   f32 *dot_div;   // 0x90
 };
 
+// FUNCTION: LEGOBATMAN 0x006af9d0
+void Unk_006af9d0(f32 *m) {
+  m[11] = m[7] = m[3] = 0.0f;
+  m[15] = 1.0f;
+}
+
 // GLOBAL: LEGOBATMAN 0x00851070
 extern const f32 g_unk00851070;
 // GLOBAL: LEGOBATMAN 0x008673a8
@@ -3295,10 +3301,34 @@ Unk006b25c0::Unk006b25c0() {
   owned = 1;
 }
 
+struct Unk006b25d0 {
+  void *data;
+  int size;
+  void Set(void *d, int count);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b25d0
+void Unk006b25d0::Set(void *d, int count) {
+  data = d;
+  size = count * 48;
+}
+
 // FUNCTION: LEGOBATMAN 0x006b25f0
 void AIBugPitBufferA::Free() {
   g_memPool->Free(data, size, 0);
   data = 0;
+}
+
+struct Unk006b2610 {
+  void *data;
+  int size;
+  void Set(void *d, int count);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b2610
+void Unk006b2610::Set(void *d, int count) {
+  data = d;
+  size = count * 32;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b2630

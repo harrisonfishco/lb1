@@ -19,6 +19,9 @@ Loop guards, rotation, unrolling, search loops, and switch/case lowering.
 - [confirmed] **A constant 8-iteration inner loop is fully unrolled** (`CRC_Init`).
 - [confirmed] **A search whose miss returns directly** is
   `for (...) if (c) goto found; return; found:`.
+- [confirmed] **`mov eax, [x]; sub eax, N; jne` around one body** is a `switch` with a second
+  case that does nothing but isn't empty: `case 5: return;` (0x705460) or a call that inlines
+  to nothing (0x6feed0). One case alone, or `case 5: break;`, gives `cmp [x], N`.
 - [confirmed] **Jump-table switches can match**: write the case bodies in jump-target
   address order.
 - [confirmed] **Progress-bit loops** that matched four times:

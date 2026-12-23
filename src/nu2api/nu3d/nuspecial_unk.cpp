@@ -417,6 +417,16 @@ void NuSpecialConstTint(int enabled, nuvec_s *tint) {
                              nuspecial_const_alpha, &nuspecial_const_tint);
 }
 
+void RndrStateSetReflection(i32 reflection);
+// GLOBAL: LEGOBATMAN 0x029f3f20
+extern i32 g_unk029f3f20;
+
+// FUNCTION: LEGOBATMAN 0x0070f4f0
+extern "C" void NuSpecialReflection(i32 reflection) {
+  g_unk029f3f20 = reflection;
+  RndrStateSetReflection(reflection);
+}
+
 // from saga nu2api/nu3d/nuspecial.cpp
 // FUNCTION: LEGOBATMAN 0x0070f510
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible) {

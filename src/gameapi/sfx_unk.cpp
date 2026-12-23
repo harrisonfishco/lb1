@@ -2116,10 +2116,14 @@ public:
   virtual ~SfxThingManager();
 };
 
+// GLOBAL: LEGOBATMAN 0x00ad2a50
 extern SfxThingManager *g_sfxThingManager;
 
 // FUNCTION: LEGOBATMAN 0x00674bf0
 SfxThingManager::SfxThingManager() { g_sfxThingManager = this; }
+
+// FUNCTION: LEGOBATMAN 0x00674c10
+SfxThingManager::~SfxThingManager() { g_sfxThingManager = 0; }
 
 // FUNCTION: LEGOBATMAN 0x00674c30
 void Unk_00674c30(void) {}
@@ -2131,7 +2135,6 @@ void Unk_00674c40(void) {}
 void SfxThingManager_Create(void) { g_sfxThingManager = new SfxThingManager(); }
 
 // SYNTHETIC: LEGOBATMAN 0x00674cd0 SfxThingManager::`scalar deleting destructor'
-SfxThingManager::~SfxThingManager() { g_sfxThingManager = 0; }
 
 // FUNCTION: LEGOBATMAN 0x00674d00
 void Unk_00674d00(void) {}

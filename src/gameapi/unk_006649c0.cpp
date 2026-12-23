@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "anim_unk.h"
+#include <math.h>
 
 // FUNCTION: LEGOBATMAN 0x006649c0
 static f32 NuFabs(f32 f);
@@ -449,6 +450,12 @@ void FUN_00665610(void) {
       }
     }
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00665750
+f32 FUN_00665750(f32 v) {
+  v = sqrtf(v);
+  return v;
 }
 
 // FUNCTION: LEGOBATMAN 0x00665770

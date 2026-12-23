@@ -263,6 +263,12 @@ void legoSetMusicVolume(float v);
 void MusicClearAll(void);
 void FUN_0055acd0(void);
 
+// GLOBAL: LEGOBATMAN 0x00ad1a58
+extern CreditsEntry *g_unk00ad1a58;
+
+// FUNCTION: LEGOBATMAN 0x00651f30
+void Credits_DrawPanel(void) { FUN_00651cd0(g_unk00ad1a58, CreditsTime); }
+
 // FUNCTION: LEGOBATMAN 0x00651f50
 void Credits_UpdateMenu(MENU_s *menu) {
   f32 volume = Game_OptionsSave != NULL

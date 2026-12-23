@@ -477,6 +477,11 @@ static void Unk_WriteBody(i32 file, Unk708f60Data *d) {
   NuFileWriteShort(file, d->bottom);
 }
 
+// GLOBAL: LEGOBATMAN 0x029f3ea8
+extern i32 g_unk029f3ea8;
+// GLOBAL: LEGOBATMAN 0x029f3eac
+extern i32 g_unk029f3eac;
+
 // FUNCTION: LEGOBATMAN 0x00709010
 static __declspec(noinline) void Unk_00709010(i32 file, i32 *value) {
   NuFileWriteInt(file, *value);
@@ -485,6 +490,12 @@ static __declspec(noinline) void Unk_00709010(i32 file, i32 *value) {
 // Keeps Unk_00709010 alive and static: its callers are not known.
 void Unk_InlineUser_00709010(i32 file, i32 *value) {
   Unk_00709010(file, value);
+}
+
+// FUNCTION: LEGOBATMAN 0x00709060
+void Unk_00709060(i32 width, i32 height) {
+  g_unk029f3ea8 = width;
+  g_unk029f3eac = height;
 }
 
 #include <stdio.h>
@@ -517,10 +528,6 @@ extern i32 g_unk029f1898;
 extern i32 g_unk029f3ea0;
 // GLOBAL: LEGOBATMAN 0x029f3ea4
 extern i32 g_unk029f3ea4;
-// GLOBAL: LEGOBATMAN 0x029f3ea8
-extern i32 g_unk029f3ea8;
-// GLOBAL: LEGOBATMAN 0x029f3eac
-extern i32 g_unk029f3eac;
 // GLOBAL: LEGOBATMAN 0x029f3eb0
 extern i32 g_unk029f3eb0;
 // GLOBAL: LEGOBATMAN 0x029f3eb4
@@ -852,6 +859,13 @@ extern "C" i32 NuMovieGrabFrame(void) {
 
 // FUNCTION: LEGOBATMAN 0x00709d30
 void Unk_00709d30(i32 value) { g_unk029f3eb4 = value; }
+
+// FUNCTION: LEGOBATMAN 0x00709d40
+void Unk_00709d40(i32 value) {
+  g_unk029f3eb4 = value;
+  if (value != 0)
+    g_unk029f3eb8 = 1;
+}
 
 // GLOBAL: LEGOBATMAN 0x009a246c
 extern i32 g_unk009a246c;

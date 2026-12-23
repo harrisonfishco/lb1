@@ -178,6 +178,28 @@ struct Unk_004b19f0_s {
 // FUNCTION: LEGOBATMAN 0x004b19f0
 void Unk_004b19f0_s::Set(u8 v) { value = v; }
 
+void _PCInitStrings(void);
+extern i32 g_unk009d58f0;
+// GLOBAL: LEGOBATMAN 0x009d5850
+extern const char *g_pcStringTable[40];
+
+// FUNCTION: LEGOBATMAN 0x004b1a00
+static __declspec(noinline) const char *Unk_004b1a00(i32 index) {
+  if (g_unk009d58f0 == 0) {
+    _PCInitStrings();
+  }
+  return g_pcStringTable[index];
+}
+
+// Keeps Unk_004b1a00 alive and static: it has no direct caller in the exe.
+const char *Unk_InlineUser_004b1a00(i32 *indices) {
+  const char *s = 0;
+  for (i32 i = 0; i < 4; i++) {
+    s = Unk_004b1a00(indices[i]);
+  }
+  return s;
+}
+
 // Draws pulsing menu text (colour and alpha lerp between two palettes).
 // FUNCTION: LEGOBATMAN 0x004b1a20
 void FUN_004b1a20(char *text, Unk004b1a20Obj *obj, f32 y_offset, i32 big) {
@@ -391,6 +413,19 @@ static __forceinline f32 OptionsMusicVolume(OPTIONSSAVE_s *options) {
     return 0.0f;
   }
   return GameGetMusicVolume((OPTIONSSAVE_s *)g_9c59f0);
+}
+
+// FUNCTION: LEGOBATMAN 0x004b2250
+static __declspec(noinline) f32 Unk_004b2250(OPTIONSSAVE_s *options) {
+  if (options->music_enabled == 0) {
+    return 0.0f;
+  }
+  return GameGetMusicVolume((OPTIONSSAVE_s *)g_9c59f0);
+}
+
+// Keeps Unk_004b2250 alive and static: it has no direct caller in the exe.
+f32 Unk_InlineUser_004b2250(OPTIONSSAVE_s *options) {
+  return Unk_004b2250(options);
 }
 
 // FUNCTION: LEGOBATMAN 0x004b2270

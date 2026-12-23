@@ -1518,3 +1518,18 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
 
 // FUNCTION: LEGOBATMAN 0x0063d900
 void Unk_0063d900(void) {}
+
+#include "../nu2api/numath/numtx.h"
+
+void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up);
+
+// FUNCTION: LEGOBATMAN 0x0063d910
+static __declspec(noinline) void FUN_0063d910(NUMTX *mtx, NUVEC *eye,
+                                              NUVEC *center, NUVEC *up) {
+  NuMtxLookAtD3D(mtx, eye, center, up);
+}
+
+// Keeps FUN_0063d910 alive and static until its caller is in this file.
+void Unk_InlineUser_0063d910(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
+  FUN_0063d910(mtx, eye, center, up);
+}

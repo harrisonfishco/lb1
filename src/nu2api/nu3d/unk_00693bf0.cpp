@@ -331,5 +331,53 @@ PCShaderAllocateParameter(PC_SHADER_PARAMETER_LOCAL *base, i32 index) {
 // FUNCTION: LEGOBATMAN 0x006942b0
 i32 Unk_006942b0(void) { return 0; }
 
+// A COM object, as far as these four release it.
+struct Unk_006942c0_Com {
+  virtual i32 __stdcall QueryInterface(const void *iid, void **out);
+  virtual u32 __stdcall AddRef();
+  virtual u32 __stdcall Release();
+};
+
+// FUNCTION: LEGOBATMAN 0x006942c0
+static __declspec(noinline) void FUN_006942c0(Unk_006942c0_Com **p) {
+  if (*p) {
+    (*p)->Release();
+    *p = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006942e0
+static __declspec(noinline) void FUN_006942e0(Unk_006942c0_Com **p) {
+  if (*p) {
+    (*p)->Release();
+    *p = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00694300
+static __declspec(noinline) void FUN_00694300(Unk_006942c0_Com **p) {
+  if (*p) {
+    (*p)->Release();
+    *p = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00694320
+static __declspec(noinline) void FUN_00694320(Unk_006942c0_Com **p) {
+  if (*p) {
+    (*p)->Release();
+    *p = 0;
+  }
+}
+
+// Keeps the four releases above alive and static until their callers are in
+// this file.
+void Unk_InlineUser_006942c0(Unk_006942c0_Com **p) {
+  FUN_006942c0(p);
+  FUN_006942e0(p + 1);
+  FUN_00694300(p + 2);
+  FUN_00694320(p + 3);
+}
+
 // FUNCTION: LEGOBATMAN 0x00694340
 void Unk_00694340(void) {}

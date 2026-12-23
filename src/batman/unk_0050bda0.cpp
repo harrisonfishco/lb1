@@ -484,6 +484,17 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 
+extern u32 g_unk009623b4;
+extern u32 g_unk00aca1f4;
+void SurfaceMaskOn(u32 *surface_mask);
+void FUN_005f8b20(int *p);
+
+// FUNCTION: LEGOBATMAN 0x0050dca0
+void FUN_0050dca0(i32 unused) {
+  FUN_005f8b20((int *)&g_unk009623b4);
+  SurfaceMaskOn(&g_unk00aca1f4);
+}
+
 // FUNCTION: LEGOBATMAN 0x0050dcc0
 void Unk_0050dcc0(void) {}
 

@@ -778,6 +778,20 @@ struct Unk_00524110_s {
 // FUNCTION: LEGOBATMAN 0x00524110
 i32 *Unk_00524110_s::Get() { return &value; }
 
+struct Unk_00524120_s {
+  u8 unk_00[0x470];
+  u8 value; // 0x470
+  u8 Get(i32 mode);
+};
+
+// FUNCTION: LEGOBATMAN 0x00524120
+u8 Unk_00524120_s::Get(i32 mode) {
+  u8 result = 1;
+  if (mode == 2)
+    result = value;
+  return result;
+}
+
 // FUNCTION: LEGOBATMAN 0x005246d0
 void PCSettingsView2::SetV(i32 v) {
   v430 = v;

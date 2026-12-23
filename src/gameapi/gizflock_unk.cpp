@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nurand.h"
 #include "gameobject_unk.h"
 #include "gizmo_unk.h"
 #include "sfx_unk.h"
@@ -82,6 +83,15 @@ f32 FUN_00665a60(f32 x) {
   x *= x;
   return x;
 }
+// FUNCTION: LEGOBATMAN 0x00665a70
+static __declspec(noinline) f32 FUN_00665a70(void) {
+  f32 r = (f32)(NuRandFloat() * 2.0f - 1.0);
+  return r;
+}
+
+// Keeps FUN_00665a70 alive and static; no caller is known.
+f32 Unk_InlineUser_00665a70(void) { return FUN_00665a70(); }
+
 // FUNCTION: LEGOBATMAN 0x00665a90
 static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
 // FUNCTION: LEGOBATMAN 0x00665ab0
@@ -179,8 +189,79 @@ static __declspec(noinline) void FUN_00665dc0(f32 *out, f32 *in) {
   out[2] = -in[2];
 }
 
+// FUNCTION: LEGOBATMAN 0x00665d40
+static __declspec(noinline) void FUN_00665d40(f32 *out, f32 *in) {
+  out[0] = -in[2];
+  out[1] = 0.0f;
+  out[2] = in[0];
+}
+
+// Keeps FUN_00665d40 alive and static; no caller is known.
+void Unk_InlineUser_00665d40(f32 *out, f32 *in) { FUN_00665d40(out, in); }
+
+// FUNCTION: LEGOBATMAN 0x00665d60
+static __declspec(noinline) void FUN_00665d60(f32 *out, f32 *in) {
+  out[0] = in[2];
+  out[1] = 0.0f;
+  out[2] = -in[0];
+}
+
+// Keeps FUN_00665d60 alive and static; no caller is known.
+void Unk_InlineUser_00665d60(f32 *out, f32 *in) { FUN_00665d60(out, in); }
+
+// FUNCTION: LEGOBATMAN 0x00665d80
+static __declspec(noinline) void FUN_00665d80(f32 *out, f32 *a, f32 *b) {
+  out[0] = a[0] + b[0];
+  out[2] = a[2] + b[2];
+}
+
+// Keeps FUN_00665d80 alive and static; no caller is known.
+void Unk_InlineUser_00665d80(f32 *out, f32 *a, f32 *b) {
+  FUN_00665d80(out, a, b);
+}
+
+// FUNCTION: LEGOBATMAN 0x00665da0
+static __declspec(noinline) void FUN_00665da0(f32 *out, f32 *a, f32 *b) {
+  out[0] = a[0] - b[0];
+  out[2] = a[2] - b[2];
+}
+
+// Keeps FUN_00665da0 alive and static; no caller is known.
+void Unk_InlineUser_00665da0(f32 *out, f32 *a, f32 *b) {
+  FUN_00665da0(out, a, b);
+}
+
 // Keeps FUN_00665dc0 alive and static; no caller is known.
 void Unk_InlineUser_00665dc0(f32 *out, f32 *in) { FUN_00665dc0(out, in); }
+
+// FUNCTION: LEGOBATMAN 0x00665dd0
+static __declspec(noinline) void FUN_00665dd0(f32 *out, f32 *in, f32 s) {
+  out[0] = in[0] * s;
+  out[2] = in[2] * s;
+}
+
+// Keeps FUN_00665dd0 alive and static; no caller is known.
+void Unk_InlineUser_00665dd0(f32 *out, f32 *in, f32 s) {
+  FUN_00665dd0(out, in, s);
+}
+
+// FUNCTION: LEGOBATMAN 0x00665df0
+static __declspec(noinline) f32 FUN_00665df0(f32 *a, f32 *b) {
+  f32 r = a[0] * b[0] + a[2] * b[2];
+  return r;
+}
+
+// Keeps FUN_00665df0 alive and static; no caller is known.
+f32 Unk_InlineUser_00665df0(f32 *a, f32 *b) { return FUN_00665df0(a, b); }
+
+// FUNCTION: LEGOBATMAN 0x00665e10
+static __declspec(noinline) f32 FUN_00665e10(f32 *v) {
+  f32 r = v[0] * v[0] + v[2] * v[2];
+  return r;
+}
+
+// Keeps FUN_00665e10 alive and static; no caller is known.
+f32 Unk_InlineUser_00665e10(f32 *v) { return FUN_00665e10(v); }
 
 // FUNCTION: LEGOBATMAN 0x00665ee0
 void SetUnk00ad2590(u8 v) { g_unk00ad2590 = v; }
@@ -680,6 +761,12 @@ struct Unk006667f0Spline {
   f32 *lens;
 };
 
+// FUNCTION: LEGOBATMAN 0x006667d0
+char *FUN_006667d0(Unk006667f0Spline *s, i32 i) {
+  Unk006667f0Hdr *h = s->hdr;
+  return h->data + h->stride * i;
+}
+
 // FUNCTION: LEGOBATMAN 0x006667f0
 void FUN_006667f0(Unk006667f0Spline *s, f32 *out, i32 i) {
   f32 zero = 0.0f;
@@ -769,7 +856,6 @@ i32 FUN_00666890(Unk006667f0Spline *s, f32 *pos, i32 *seg, f32 *frac, f32 dist,
   return 0;
 }
 
-#include "../nu2api/numath/nurand.h"
 #include <stdlib.h>
 
 struct GameObject_s;

@@ -157,7 +157,35 @@ void NuVpGetCurrent2(NUVIEWPORT2 *viewport) {
 
 void NuVpUpdate(void);
 
-extern char g_nuVpUnk029e3ae0[];
+struct VpUnk029e3ae0 {
+  i32 x, y, width, height;
+};
+// GLOBAL: LEGOBATMAN 0x029e3ae0
+extern VpUnk029e3ae0 vpCurrent_29e3ae0;
+
+// FUNCTION: LEGOBATMAN 0x0071a690
+f32 FUN_0071a690(f32 x) {
+  x = x / vpCurrent_29e3ae0.width;
+  return x;
+}
+
+// FUNCTION: LEGOBATMAN 0x0071a6b0
+f32 FUN_0071a6b0(f32 y) {
+  y = y / vpCurrent_29e3ae0.height;
+  return y;
+}
+
+// FUNCTION: LEGOBATMAN 0x0071a6d0
+f32 FUN_0071a6d0(f32 x) {
+  x = vpCurrent_29e3ae0.width * x + vpCurrent_29e3ae0.x;
+  return x;
+}
+
+// FUNCTION: LEGOBATMAN 0x0071a6f0
+f32 FUN_0071a6f0(f32 y) {
+  y = vpCurrent_29e3ae0.height * y + vpCurrent_29e3ae0.y;
+  return y;
+}
 
 extern NUVPCURRENT g_unk009a7220;
 // FUNCTION: LEGOBATMAN 0x0071a710
@@ -166,8 +194,21 @@ void FUN_0071a710(NUVPCURRENT *out) {
     *out = g_unk009a7220;
 }
 
+// numath/numtx.h declares numtx_identity differently from this file.
+struct numtx_s {
+  f32 m[16];
+};
+// GLOBAL: LEGOBATMAN 0x029f19d8
+extern NUMTX g_unk029f19d8;
+
+// FUNCTION: LEGOBATMAN 0x0071a730
+void FUN_0071a730(NUMTX *out) {
+  if (out)
+    *out = g_unk029f19d8;
+}
+
 // FUNCTION: LEGOBATMAN 0x0071a750
-char *NuVp_GetUnk029e3ae0(void) { return g_nuVpUnk029e3ae0; }
+char *NuVp_GetUnk029e3ae0(void) { return (char *)&vpCurrent_29e3ae0; }
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0071a760
@@ -1518,10 +1559,6 @@ void FUN_0071de90(i32 material) {
   g_unk029f19d4 = 0;
 }
 
-// numath/numtx.h declares numtx_identity differently from this file.
-struct numtx_s {
-  f32 m[16];
-};
 void NuMtxSetIdentity(numtx_s *m);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
@@ -1794,9 +1831,12 @@ extern "C" void NuRndrCurve(f32 *pts, i32 count, i32 sub, f32 width, f32 h,
 }
 
 struct NUWIND {
-  i32 texture_ids[8]; // 0x00
-  u8 unk20[0x48 - 0x20];
-  u32 current; // 0x48
+  i32 texture_ids[8];  // 0x00
+  i32 texture_ids2[8]; // 0x20
+  u8 unk40[0x48 - 0x40];
+  i32 current; // 0x48
+  u8 unk4c[0x50 - 0x4c];
+  f32 unk50; // 0x50
 };
 
 // GLOBAL: LEGOBATMAN 0x00adf6cc
@@ -1810,4 +1850,28 @@ extern "C" void NuWindSetCurrent(NUWIND *wind, u32 index) {
     wind->current = index;
     g_unk00adf6cc = wind;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f320
+i32 FUN_0071f320(NUWIND *wind) {
+  if (wind != NULL && wind->current >= 0) {
+    return wind->texture_ids[wind->current];
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f340
+i32 FUN_0071f340(NUWIND *wind) {
+  if (wind != NULL && wind->current >= 0) {
+    return wind->texture_ids2[wind->current];
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f360
+f32 FUN_0071f360(NUWIND *wind) {
+  if (wind == NULL) {
+    return 0.0f;
+  }
+  return wind->unk50;
 }

@@ -135,6 +135,10 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
 
 - [confirmed] **`mov eax, ecx` at entry** of a member function usually means it returns
   `this`.
+- [confirmed] **`mov eax, ecx; test eax, eax; je` around a few stores** is a null check on
+  `this` through a local: `T *p = this; if (p != NULL) { ... } return p;` (0x79bc50, 0x79bcf0),
+  or the same body in an out-of-class constructor (0x79bb00). Returning `new (this) T` adds a
+  second return. The 20-byte ones storing two zeros are `CSListLink<T>` (0x79bfa0).
 - [confirmed] **Dllimport functions (Bink, Sleep) are cached in registers**;
   function-pointer globals are not.
 - [confirmed] **A "free `__stdcall`" whose callers set ecx, or that passes ecx through

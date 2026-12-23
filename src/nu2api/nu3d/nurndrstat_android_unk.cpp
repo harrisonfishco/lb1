@@ -899,6 +899,12 @@ void PCFogSetColour(u32 colour) {
   g_unk029dccb8 = 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x006eccc0
+void Unk_006eccc0(u32 value) { PCDeviceSetRenderState(0x26, value); }
+
+// FUNCTION: LEGOBATMAN 0x006ecd40
+void Unk_006ecd40(u32 value) { PCDeviceSetRenderState(0x26, value); }
+
 // FUNCTION: LEGOBATMAN 0x006ecd80
 i32 Unk_006ecd80(void) {
   Unk_006e40d0();
@@ -1663,6 +1669,17 @@ i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha) {
     result = NuDisplayListRndrSpecial(handle, matrix, 0, NULL, NULL);
   }
   return result;
+}
+
+struct Unk006eddf0 {
+  i32 field00;
+  u8 pad04[0x80];
+  i32 field84;
+};
+
+// FUNCTION: LEGOBATMAN 0x006eddf0
+i32 __fastcall Unk_006eddf0(Unk006eddf0 *object) {
+  return object->field00 == 0 && object->field84 == 0;
 }
 
 struct Unk6ede20Slot {

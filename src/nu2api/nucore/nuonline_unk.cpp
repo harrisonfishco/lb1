@@ -62,3 +62,33 @@ void NuOnlineSetProperty(int property, void *value) {}
 
 // FUNCTION: LEGOBATMAN 0x006d6700
 void NuOnlineSetPropertyEx(int player, int property, void *value) {}
+
+// FUNCTION: LEGOBATMAN 0x006d6710
+static i32 isnum(char c) {
+  switch (c) {
+  case '0':
+  case '1':
+  case '2':
+  case '3':
+  case '4':
+  case '5':
+  case '6':
+  case '7':
+  case '8':
+  case '9':
+    return 1;
+  }
+  return 0;
+}
+
+// Keeps isnum alive and static until its caller is in this file.
+i32 Unk_InlineUser_006d6710(const char *s) {
+  i32 n = 0;
+  while (isnum(*s)) {
+    n = n * 10 + *s++ - '0';
+  }
+  while (isnum(*s)) {
+    s++;
+  }
+  return n;
+}

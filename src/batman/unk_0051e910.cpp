@@ -83,6 +83,20 @@ struct Unk_0051c7d0_s {
 // FUNCTION: LEGOBATMAN 0x0051c7d0
 void Unk_0051c7d0_s::Set(u8 v) { value = v; }
 
+struct Unk_0051c7e0_s {
+  u8 unk_00[0x4e5c];
+  struct {
+    u8 action_keys_active;
+    u8 pad[0x17c - 1];
+  } devices[14]; // 0x4e5c
+  void SetActionKeysActive(i32 port, u8 active);
+};
+
+// FUNCTION: LEGOBATMAN 0x0051c7e0
+void Unk_0051c7e0_s::SetActionKeysActive(i32 port, u8 active) {
+  devices[port].action_keys_active = active;
+}
+
 struct Unk_0051c800_s {
   u8 unk_00[0x6608];
   i32 value; // 0x6608
@@ -168,10 +182,14 @@ struct PC_INPUT_RECORD { // size 0x6
   u16 value;
 };
 
+struct PC_INPUT_CONFIG;
+
 struct PC_INPUT_RUNTIME {
   u8 pad0[0x4e34];
   PC_INPUT_DEVICE devices[14];
-  u8 pad[0x6358 - 0x4e34 - 14 * 0x17c];
+  u8 pad[0x6308 - 0x4e34 - 14 * 0x17c];
+  f32 mouse_accumulated[3]; // 0x6308
+  u8 pad3[0x6358 - 0x6314];
   PC_INPUT_BINDING auxiliary_bindings[4][32];
   u8 pad1[0x67e4 - 0x6558];
   i32 record_count;
@@ -187,6 +205,12 @@ struct PC_INPUT_RUNTIME {
   i32 HasBinding(i32 port, i32 kind, i32 value);
   void ClearResetPairs();
   i32 FindConfigRecord(Rec9c *records, i32 count, Rec9c *config);
+  void PromotePrimaryConfig(Rec9c *config);
+  i32 SelectConfigurationKey(i32 key, i32 port);
+  PC_INPUT_CONFIG *FindPortConfig(u8 mask, i32 port);
+  void ClearMouseAccumulation();
+  void ExportPortConfig(i32 port, PC_INPUT_CONFIG *config);
+  i32 HasConfig(i32 port, u8 mask);
 };
 
 // from saga-pc nu2api/PCInput.cpp
@@ -332,6 +356,11 @@ void Unk0051caf0View::FUN_0051caf0(Rec9c *arr, i32 count, Rec9c *entry) {
     NuMemCpy(&arr[1], arr, i * 0x9c);
   }
   NuMemCpy(arr, entry, 0x9c);
+}
+
+// FUNCTION: LEGOBATMAN 0x0051cb70
+void PC_INPUT_RUNTIME::PromotePrimaryConfig(Rec9c *config) {
+  ((Unk0051caf0View *)this)->FUN_0051caf0((Rec9c *)this, 64, config);
 }
 
 extern "C" char *PcGetUserFolder(const char *unused_company,
@@ -642,6 +671,11 @@ extern i32 g_PcInputValue_009cff88;
 
 // FUNCTION: LEGOBATMAN 0x0051df60
 void Unk_0051df60(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0051df70
+void PC_INPUT_RUNTIME::ClearMouseAccumulation() {
+  mouse_accumulated[0] = mouse_accumulated[1] = mouse_accumulated[2] = 0.0f;
+}
 
 // FUNCTION: LEGOBATMAN 0x0051dfd0
 extern "C" i32 PcInput_SetValue_0051dfd0(i32 value) {
@@ -1408,6 +1442,11 @@ extern "C" f32 NuMouseReadXRel(void) { return NuMouseSmoothAxis(0); }
 // FUNCTION: LEGOBATMAN 0x0051edc0
 extern "C" f32 NuMouseReadYRel(void) { return NuMouseSmoothAxis(1); }
 
+// FUNCTION: LEGOBATMAN 0x0051edd0
+extern "C" f32 NuMouseReadZRel(void) {
+  return (f32)(((MouseSmoothView *)g_inputRemap)->delta[2] * -4.0);
+}
+
 // from saga-pc nu2api/PCInput.cpp
 // FUNCTION: LEGOBATMAN 0x0051edf0
 extern "C" f32 NuMouseReadXVel(void) {
@@ -1418,6 +1457,11 @@ extern "C" f32 NuMouseReadXVel(void) {
 // FUNCTION: LEGOBATMAN 0x0051ee10
 extern "C" f32 NuMouseReadYVel(void) {
   return (f32)(((MouseSmoothView *)g_inputRemap)->delta[1] * -4.0);
+}
+
+// FUNCTION: LEGOBATMAN 0x0051ee30
+extern "C" f32 NuMouseReadZVel(void) {
+  return (f32)(((MouseSmoothView *)g_inputRemap)->delta[2] * -4.0);
 }
 
 // FUNCTION: LEGOBATMAN 0x0051ee50
@@ -2189,6 +2233,16 @@ void InputRemapClass::DebugSaveMappingAsText(char *dir,
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00520090
+void PC_INPUT_RUNTIME::ExportPortConfig(i32 port, PC_INPUT_CONFIG *config) {
+  ((StageCfgRuntime *)this)->ExportConfig(port, config, 0, 0, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x005200b0
+PC_INPUT_CONFIG *PC_INPUT_RUNTIME::FindPortConfig(u8 mask, i32 port) {
+  return ((FindCfgRuntime *)this)->FindConfig(mask, port, 0);
+}
+
 // FUNCTION: LEGOBATMAN 0x005200d0
 void InstallConfigView::InstallConfigFor(u8 mask, i32 port, i32 key,
                                          i32 auxiliary, i32 auxiliary_port,
@@ -2341,6 +2395,11 @@ u8 Unk00520530View::Fn(i32 port, i32 player_index) {
   }
   v->InstallConfig(config, port, player_index, 1, player_index);
   return v->ResolveAuxiliaryConflicts(player_index, 3) ? 0 : 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005205f0
+i32 PC_INPUT_RUNTIME::SelectConfigurationKey(i32 key, i32 port) {
+  return ((SelectCfgView *)this)->SelectConfiguration(port, key, key);
 }
 
 // FUNCTION: LEGOBATMAN 0x00520610
@@ -3772,6 +3831,11 @@ void PC_INPUT_RUNTIME::InitializeDefaultRecords() {
   AddInputRecord(3, -1, 10, 0);
   AddInputRecord(3, -1, 8, 0);
   AddInputRecord(3, -1, 11, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x00522bc0
+i32 PC_INPUT_RUNTIME::HasConfig(i32 port, u8 mask) {
+  return ((FindCfgRuntime *)this)->FindConfig(mask, port, 0) != 0;
 }
 
 struct BindCfgView {

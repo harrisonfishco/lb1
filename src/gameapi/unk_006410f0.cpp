@@ -124,6 +124,16 @@ char *Unk_FindItemByIds(i32 id) {
   return 0;
 }
 
+extern u32 g_unk00aca450;
+extern u32 *g_unk00ad0c10;
+
+// FUNCTION: LEGOBATMAN 0x006412f0
+void Unk_006412f0(void) {
+  g_unk00aca450 = 0xffffffff;
+  if (g_unk00ad0c10)
+    *g_unk00ad0c10 = 0xffffffff;
+}
+
 // FUNCTION: LEGOBATMAN 0x00641310
 i32 Unk_ItemMaskTest(char *item) {
   i32 i = Unk_FindItemIndex(item);

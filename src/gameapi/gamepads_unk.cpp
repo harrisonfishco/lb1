@@ -1001,6 +1001,15 @@ struct RepeatSfx {
   nuvec_s *position;    // 0xc
 };
 
+// FUNCTION: LEGOBATMAN 0x005a0530
+static __declspec(noinline) void RepeatSfxClear(RepeatSfx *entry) {
+  memset(entry, 0, sizeof(RepeatSfx));
+  entry->state = 0;
+}
+
+// Keeps RepeatSfxClear alive and static until its caller is in this file.
+void Unk_InlineUser_005a0530(RepeatSfx *entry) { RepeatSfxClear(entry); }
+
 // GLOBAL: LEGOBATMAN 0x00a95aa4
 extern i32 repsfxcount;
 // GLOBAL: LEGOBATMAN 0x00a95ab8

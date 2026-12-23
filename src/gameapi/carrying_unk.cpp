@@ -1296,6 +1296,7 @@ void Unk_InlineUser_carrying_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
+#include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include <stddef.h>
 
@@ -1657,6 +1658,11 @@ void FUN_00647eb0(void) {
     msgs[i]->fe2 = (u16)(i32)(NuFmod(g_unk00a95ff0, 4.0f) * 0.25 * 65536.0);
     msgs[i]->ffa = 0;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00647f60
+i32 FUN_00647f60(void) {
+  return (g_unk00960894->current_level->flags >> 25) & 1;
 }
 
 struct Unk00647f80Save {

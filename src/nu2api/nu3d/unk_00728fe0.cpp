@@ -555,6 +555,7 @@ public:
   bool TestCenterExtent(const NUVEC *center, const NUVEC *extent,
                         i32 group_index);
   i32 TestCenterExtentBoxes(const NUVEC *center, const NUVEC *extent);
+  bool Unk_00729310(const NUVEC *center, const NUVEC *extent);
 };
 
 bool TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index);
@@ -573,6 +574,11 @@ bool PCFrustumClipSet::TestCenterExtent(const NUVEC *center,
   maximum.y = center->y + extent->y;
   maximum.z = center->z + extent->z;
   return TestBox(&minimum, &maximum, group_index);
+}
+
+// FUNCTION: LEGOBATMAN 0x00729310
+bool PCFrustumClipSet::Unk_00729310(const NUVEC *center, const NUVEC *extent) {
+  return TestCenterExtent(center, extent, *(i32 *)((u8 *)this + 0x12e8));
 }
 
 // FUNCTION: LEGOBATMAN 0x00729330

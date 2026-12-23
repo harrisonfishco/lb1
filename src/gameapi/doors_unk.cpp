@@ -1494,6 +1494,9 @@ void Minicam_ResetForNextCommand(void) {
   MiniCam.delta_time = 0.0f;
 }
 
+// FUNCTION: LEGOBATMAN 0x00617010
+void FUN_00617010(void) { memset(&MiniCam, 0, sizeof(MiniCam)); }
+
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 extern i16 ObstacleCamRotZ;

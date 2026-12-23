@@ -1475,6 +1475,18 @@ u16 GetUnk5f1810(Unk5f1810View *p) {
   return 0;
 }
 
+struct Unk5f1830View {
+  u8 unk_00[0xb52];
+  u16 field; // 0xb52
+};
+
+// FUNCTION: LEGOBATMAN 0x005f1830
+u16 FUN_005f1830(Unk5f1830View *p) {
+  if (p != 0)
+    return p->field;
+  return 0;
+}
+
 // GLOBAL: LEGOBATMAN 0x00ac7390
 extern i32 g_unk00ac7390;
 // GLOBAL: LEGOBATMAN 0x00aca00c
@@ -4633,6 +4645,19 @@ struct Unk00636080Obj {
 };
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+
+struct Unk00636060Msg {
+  u8 unk_00[0x88];
+  f32 x; // 0x88
+  u8 unk_8c[0x101 - 0x8c];
+  i8 index; // 0x101
+};
+
+// name is a pairing hint (Mac order): verify
+// FUNCTION: LEGOBATMAN 0x00636060
+void GameMsg_DrawAdjustNewPos_CoinToTotal(Unk00636060Msg *msg) {
+  msg->x = g_unk00acd9c4[msg->index];
+}
 
 // FUNCTION: LEGOBATMAN 0x00636080
 void PartUpdate_Heart(Unk00636080Obj *o) {

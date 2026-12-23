@@ -213,6 +213,19 @@ struct Unk_00525050_s {
 // FUNCTION: LEGOBATMAN 0x00525050
 void Unk_00525050_s::Set(u8 v) { value = v; }
 
+struct Unk_00525060_s {
+  u8 unk_00[0x47b];
+  u8 value47b; // 0x47b
+  u8 value47c; // 0x47c
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x00525060
+void Unk_00525060_s::Set(u8 v) {
+  value47b = v;
+  value47c = v;
+}
+
 struct Unk_00525080_s {
   u8 unk_00[0x47d];
   u8 value; // 0x47d

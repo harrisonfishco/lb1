@@ -465,6 +465,11 @@ f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,
   return dist;
 }
 
+// FUNCTION: LEGOBATMAN 0x006913d0
+f32 Unk_006913d0(NUVEC *start, NUVEC *end, NUVEC *point) {
+  return NuLineSegToPointDistSqrEx(start, end, point, NULL);
+}
+
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006913f0
 f32 NuInfiniteLineToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point,

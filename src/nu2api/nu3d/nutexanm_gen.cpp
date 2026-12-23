@@ -1750,6 +1750,12 @@ void Unk_00713f10(void) {}
 // FUNCTION: LEGOBATMAN 0x00713f20
 i32 Unk_00713f20(void) { return 0; }
 
+// FUNCTION: LEGOBATMAN 0x00713f30
+void Unk_00713f30(f32 wind_speed, f32 wind_scale) {
+  global_windspeed = wind_speed;
+  global_windscale = wind_scale;
+}
+
 // STUB: LEGOBATMAN 0x00713f50
 static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale,
                                   i32 wind_speed) {
