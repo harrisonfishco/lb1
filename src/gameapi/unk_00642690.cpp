@@ -774,9 +774,8 @@ void FUN_00643ec0(char *obj, i32 mode) {
   f32 *fb = (f32 *)B.w;
   f32 *fc = (f32 *)C.w;
   nuvec_s w;
-  nuvec_s v;
+  nuvec_s offset;
   nuvec_s vel;
-  u32 p[3];
   f32 h;
   f32 speed;
   i32 idx;
@@ -791,6 +790,7 @@ void FUN_00643ec0(char *obj, i32 mode) {
   idx = *(i8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x208);
   if (mode == 2) {
     Unk642e40Mtx R;
+    nuvec_s v;
     FUN_00643aa0(obj, &A, &v);
     FUN_00643d10(obj, (f32 *)&w, 0.0f);
     NuVecAdd(&w, &w, &v);
@@ -806,15 +806,9 @@ void FUN_00643ec0(char *obj, i32 mode) {
           NuMtxSetRotationY(&A, *(u16 *)(obj + 0x9ca));
         } else {
           A = g_unk009696f0;
-          A.w[0] = *(u32 *)(obj + 0x94c);
-          A.w[1] = *(u32 *)(obj + 0x950);
-          A.w[2] = *(u32 *)(obj + 0x954);
-          A.w[4] = *(u32 *)(obj + 0x958);
-          A.w[5] = *(u32 *)(obj + 0x95c);
-          A.w[6] = *(u32 *)(obj + 0x960);
-          A.w[8] = *(u32 *)(obj + 0x964);
-          A.w[9] = *(u32 *)(obj + 0x968);
-          A.w[10] = *(u32 *)(obj + 0x96c);
+          *(nuvec_s *)&A.w[0] = *(nuvec_s *)(obj + 0x94c);
+          *(nuvec_s *)&A.w[4] = *(nuvec_s *)(obj + 0x958);
+          *(nuvec_s *)&A.w[8] = *(nuvec_s *)(obj + 0x964);
         }
         NuMtxRotateY(&A, *(u16 *)(obj + 0x246));
         NuMtxTranslate(&A, (nuvec_s *)(obj + idx * 0x40 + 0xbc8));
@@ -823,9 +817,7 @@ void FUN_00643ec0(char *obj, i32 mode) {
       }
       idx = *(i8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x209);
       if (idx != -1 && *(i32 *)(*(char **)(obj + 0x50) + idx * 4 + 0x14) != 0) {
-        p[0] = A.w[12];
-        p[1] = A.w[13];
-        p[2] = A.w[14];
+        w = *(nuvec_s *)&fa[12];
         if (g_unk0096671c == 0) {
           C = A;
           fc[12] = fc[13] = fc[14] = 0.0f;
@@ -833,46 +825,34 @@ void FUN_00643ec0(char *obj, i32 mode) {
           fb[12] = fb[13] = fb[14] = 0.0f;
           QuatInterpolateRotationMatrix(&A, &C, &B, 0.5f);
         }
-        fa[12] = (*(f32 *)(obj + idx * 0x40 + 0xbc8) + *(f32 *)&p[0]) * 0.5;
-        fa[13] = (*(f32 *)(obj + idx * 0x40 + 0xbcc) + *(f32 *)&p[1]) * 0.5;
-        fa[14] = (*(f32 *)(obj + idx * 0x40 + 0xbd0) + *(f32 *)&p[2]) * 0.5;
+        fa[12] = (*(f32 *)(obj + idx * 0x40 + 0xbc8) + w.x) * 0.5;
+        fa[13] = (*(f32 *)(obj + idx * 0x40 + 0xbcc) + w.y) * 0.5;
+        fa[14] = (*(f32 *)(obj + idx * 0x40 + 0xbd0) + w.z) * 0.5;
       }
     } else {
       if (g_unk00966720 != 0) {
         NuMtxSetRotationY(&A, *(u16 *)(obj + 0x9ca));
       } else {
         A = g_unk009696f0;
-        A.w[0] = *(u32 *)(obj + 0x94c);
-        A.w[1] = *(u32 *)(obj + 0x950);
-        A.w[2] = *(u32 *)(obj + 0x954);
-        A.w[4] = *(u32 *)(obj + 0x958);
-        A.w[5] = *(u32 *)(obj + 0x95c);
-        A.w[6] = *(u32 *)(obj + 0x960);
-        A.w[8] = *(u32 *)(obj + 0x964);
-        A.w[9] = *(u32 *)(obj + 0x968);
-        A.w[10] = *(u32 *)(obj + 0x96c);
+        *(nuvec_s *)&A.w[0] = *(nuvec_s *)(obj + 0x94c);
+        *(nuvec_s *)&A.w[4] = *(nuvec_s *)(obj + 0x958);
+        *(nuvec_s *)&A.w[8] = *(nuvec_s *)(obj + 0x964);
       }
       NuMtxRotateY(&A, *(u16 *)(obj + 0x246));
       NuMtxTranslate(&A, (nuvec_s *)(obj + 0x80));
     }
-    if (g_unk0096671c == 0) {
-      u32 tx = A.w[12], ty = A.w[13], tz = A.w[14];
-      B.w[0] = *(u32 *)(obj + 0x94c);
-      B.w[1] = *(u32 *)(obj + 0x950);
-      B.w[2] = *(u32 *)(obj + 0x954);
-      B.w[4] = *(u32 *)(obj + 0x958);
-      B.w[5] = *(u32 *)(obj + 0x95c);
-      B.w[6] = *(u32 *)(obj + 0x960);
-      B.w[8] = *(u32 *)(obj + 0x964);
-      B.w[9] = *(u32 *)(obj + 0x968);
-      B.w[10] = *(u32 *)(obj + 0x96c);
+    if (g_unk0096671c != 0) {
+      if (g_unk00966720 != 0) {
+        NuVecRotateY(&offset, (nuvec_s *)(obj + 0x94c), *(u16 *)(obj + 0x246));
+        NuMtxTranslate(&A, &offset);
+      }
+    } else {
+      *(nuvec_s *)&B.w[0] = *(nuvec_s *)(obj + 0x94c);
+      *(nuvec_s *)&B.w[4] = *(nuvec_s *)(obj + 0x958);
+      *(nuvec_s *)&B.w[8] = *(nuvec_s *)(obj + 0x964);
+      nuvec_s saved = *(nuvec_s *)&A.w[12];
       NuMtxMulR(&A, &B, &A);
-      A.w[12] = tx;
-      A.w[13] = ty;
-      A.w[14] = tz;
-    } else if (g_unk00966720 != 0) {
-      NuVecRotateY(&v, (nuvec_s *)(obj + 0x94c), *(u16 *)(obj + 0x246));
-      NuMtxTranslate(&A, &v);
+      *(nuvec_s *)&A.w[12] = saved;
     }
   }
   h = GameShadow(0, (nuvec_s *)&fa[12], 1.0f, -1);
@@ -910,13 +890,13 @@ void FUN_00643ec0(char *obj, i32 mode) {
     }
   }
   *(f32 *)&part.w[0x9c / 4] = FRAMETIME;
-  part.w[0xa8 / 4] = (u32)(obj + 0x530);
   *(f32 *)&part.w[0x1c / 4] = g_unk00966718;
   part.w[0xc / 4] = (u32)obj;
   *(f32 *)&part.w[0x20 / 4] = 0.5f;
   part.w[0x4c / 4] = (u32)&FUN_006435c0;
   part.w[0x3c / 4] = (u32)&FUN_006430b0;
   part.w[0x44 / 4] = (u32)&FUN_00643460;
+  part.w[0xa4 / 4] = (u32)(obj + 0x530);
   part.w[0x58 / 4] = (u32)&FUN_006433f0;
   PART_s *ps = AddPart(&part);
   if (ps != 0) {
