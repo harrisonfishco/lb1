@@ -325,7 +325,15 @@ struct UnkAnimSceneList {
 extern UnkAnimSceneList PCDisplaySceneList;
 
 struct MtlShaderDescBlob {
-  u32 w[0x82];
+  u32 flags;
+  i32 diffuse_map_ids[4];
+  u32 diffuse_colours[4];
+  f32 default_scale;
+  u8 pad28[0x13c - 0x28];
+  u32 vertex_format;
+  u8 pad140[0x1b8 - 0x140];
+  u32 layer_flags;
+  u8 pad1bc[0x208 - 0x1bc];
 };
 struct MtlColourView {
   char pad0[0x54];
@@ -338,9 +346,9 @@ struct MtlColourView {
 void NuMtlSetShaderDesc(MtlColourView *mtl, MtlShaderDescBlob *src) {
   mtl->desc = *src;
   f64 k = 255.0;
-  f64 r = mtl->desc.w[5] & 0xff;
-  f64 g = (mtl->desc.w[5] >> 8) & 0xff;
-  f64 b = (mtl->desc.w[5] >> 16) & 0xff;
+  f64 r = mtl->desc.diffuse_colours[0] & 0xff;
+  f64 g = (mtl->desc.diffuse_colours[0] >> 8) & 0xff;
+  f64 b = (mtl->desc.diffuse_colours[0] >> 16) & 0xff;
   mtl->r = (f32)(r / k);
   mtl->g = (f32)(g / k);
   mtl->b = (f32)(b / k);
@@ -1386,8 +1394,13 @@ extern i32 g_unk029f44ac;
 // GLOBAL: LEGOBATMAN 0x029f44b0
 extern NUMTL_PS **g_unk029f44b0;
 
-extern u8 *g_unk029ee864;
-extern i32 g_unk029f189c;
+// The material pool and its size. Only NuMtlInitEx (0x007349e0) and the
+// allocator below use them; both compile to the original only with them private
+// to the file.
+// GLOBAL: LEGOBATMAN 0x029ee864
+static u8 *g_unk029ee864;
+// GLOBAL: LEGOBATMAN 0x029f189c
+static i32 g_unk029f189c;
 
 // The word at NUMTL_PS +0x1f0.
 struct MtlPSFlags1f0 {
@@ -1398,8 +1411,12 @@ struct MtlPSFlags1f0 {
 
 // An entry of the material pool at 0x029ee864.
 struct MtlPoolEntry {
-  u16 in_use : 1;
-  u16 rest : 15;
+  i16 in_use : 1;
+  i16 flag_02 : 1;
+  i16 flag_04 : 1;
+  i16 flag_08 : 1;
+  i16 sort_layer : 8; // the render plane
+  i16 rest : 4;
   u8 pad2[0x30 - 2];
   MtlPoolEntry *next; // 0x30
   u8 pad34[0x3c - 0x34];
@@ -1415,14 +1432,13 @@ struct MtlPoolEntry {
   u8 pad1f4[0x2c4 - 0x1f4];
 };
 
-// STUB: LEGOBATMAN 0x00727b60
+// FUNCTION: LEGOBATMAN 0x00727b60
 static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 is_3d, i32 count,
                                                    u32 plane) {
+  MtlPoolEntry *next = NULL;
   MtlPoolEntry *mtl = NULL;
-  MtlPoolEntry *next = mtl;
   i32 i;
   for (i = 0; i < count; ++i) {
-    i32 planebits = (plane & 0xff) << 4;
     i32 j;
     mtl = NULL;
     for (j = 0; j < g_unk029f189c; ++j) {
@@ -1442,7 +1458,9 @@ static __declspec(noinline) NUMTL_PS *FUN_00727b60(i32 is_3d, i32 count,
     mtl->opacity = 1.0f;
     mtl->attribs = (mtl->attribs & 0xbf9e2fd0) | 0x3f962010;
     mtl->attribs2 |= 0x10;
-    *(u16 *)mtl = (*(u16 *)mtl & 0xf00f) | planebits | 5;
+    mtl->sort_layer = plane;
+    mtl->in_use = 1;
+    mtl->flag_04 = 1;
     if (is_3d != 0) {
       NuThreadCriticalSectionBegin(g_unk029f45f4);
       if (g_unk029f44ac == 0x80) {
@@ -2834,4 +2852,67 @@ void NuGScnRemove(Unk007325c0Obj *obj) {
   }
   FUN_00720900(obj->f110);
   FUN_006f0f50(obj);
+}
+
+struct InitMtl {
+  u32 pad0[0x40 / 4];
+  u32 f0 : 4;
+  u32 f4 : 8;
+  u32 f12 : 2;
+  u32 f14 : 2;
+  u32 f16 : 16;
+  u8 pad44[0x2c0 - 0x44];
+  u16 version;
+};
+extern InitMtl *g_unk029edb64;
+extern InitMtl *g_unk029de420;
+extern InitMtl *g_unk029e3c5c;
+void FUN_006fce60(u32 *buffer);
+
+// Here, not with its neighbours in unk_00734e80.cpp: it shares the static pool
+// globals with FUN_00727b60 (one unit in the original).
+// FUNCTION: LEGOBATMAN 0x007349e0
+void FUN_007349e0(u32 *buffer, i32 material_count) {
+  MtlShaderDescBlob desc2d;
+  MtlShaderDescBlob desc3d;
+  InitMtl *material;
+  FUN_006fce60(buffer);
+  g_unk029f189c = material_count;
+  u32 addr = *buffer;
+  g_unk029ee864 = (u8 *)((addr + 15u) & ~15u);
+  *buffer = ((addr + 15u) & ~15u) + material_count * sizeof(InitMtl);
+  InitMtl *pool = (InitMtl *)((addr + 15u) & ~15u);
+  memset(pool, 0, material_count * sizeof(InitMtl));
+  g_unk029de420 = (InitMtl *)FUN_00727b60(1, 1, numtl_renderplane);
+  g_unk029e3c5c = (InitMtl *)FUN_00727b60(1, 1, numtl_renderplane);
+  g_unk029edb64 = (InitMtl *)FUN_00727b60(0, 1, numtl_renderplane);
+  g_unk029edb64->f14 = 3;
+  memset(&desc2d, 0, sizeof(desc2d));
+  desc2d.default_scale = 1.0f;
+  desc2d.vertex_format |= 0x40101;
+  desc2d.layer_flags |= 0x1000;
+  desc2d.flags = 0x1000;
+  desc2d.diffuse_map_ids[0] = 0;
+  desc2d.diffuse_colours[0] = 0xffffffff;
+  memset(&desc3d, 0, sizeof(desc3d));
+  desc3d.layer_flags |= 0x1000;
+  desc3d.default_scale = 1.0f;
+  desc3d.vertex_format |= 0x101;
+  desc3d.flags = 0x1000;
+  desc3d.diffuse_map_ids[0] = 0;
+  desc3d.diffuse_colours[0] = 0xffffffff;
+  NuMtlSetShaderDesc((MtlColourView *)g_unk029edb64, &desc2d);
+  NuMtlSetShaderDesc((MtlColourView *)g_unk029de420, &desc3d);
+  g_unk029e3c5c->f14 = 1;
+  g_unk029e3c5c->f0 = 1;
+  g_unk029e3c5c->f12 = 2;
+  material = g_unk029edb64;
+  NuMtlUpdatePS((NUMTL *)material);
+  ++material->version;
+  material = g_unk029de420;
+  NuMtlUpdatePS((NUMTL *)material);
+  ++material->version;
+  material = g_unk029e3c5c;
+  NuMtlUpdatePS((NUMTL *)material);
+  ++material->version;
 }

@@ -1368,11 +1368,6 @@ void *FUN_006f3890(i32 id);
 void NuEffectTexDestroy(void *p);
 void NuTexDestroyPS(NuTexDim734bd0 *p);
 
-struct Unk727b60Flags1f0 {
-  u32 lo : 18;
-  u32 is_2d : 1;
-  u32 hi : 13;
-};
 struct PrimMtl {
   u32 pad0[0x40 / 4];
   u32 f0 : 4;
@@ -1385,70 +1380,9 @@ struct PrimMtl {
   u8 pad76[0x2c0 - 0x76];
   u16 version;
 };
-extern i32 g_unk029f44ac;
-extern PrimMtl **g_unk029f44b0;
-extern u8 *g_unk029ee864;
-extern i32 g_unk029f189c;
-extern PrimMtl *g_unk029edb64;
-extern PrimMtl *g_unk029de420;
-extern PrimMtl *g_unk029e3c5c;
-struct NUMTL_PS;
-void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 static void NuErrorUnk006fceb0(...) {}
+// Keeps the calls to the empty hook alive.
 void Unk_HookUser_006fceb0(void *p) { NuErrorUnk006fceb0(p); }
-
-// Stand-in for 0x00727b60 (lives in numtl_unk.cpp): gives FUN_007349e0 its
-// register convention (count in ecx, plane in eax).
-static __declspec(noinline) PrimMtl *FUN_00727b60(i32 is_3d, i32 count,
-                                                  u32 plane) {
-  PrimMtl *m = NULL;
-  PrimMtl *prev = NULL;
-  i32 i;
-  if (count > 0) {
-    i32 planebits = (plane & 0xff) << 4;
-    i32 n = count;
-    do {
-      u8 *p = NULL;
-      u8 *q = g_unk029ee864;
-      for (i = 0; i < g_unk029f189c; i++) {
-        if (!(*q & 1) && *(i32 *)(q + 0x3c) == 0) {
-          p = g_unk029ee864 + i * 0x2c4;
-          break;
-        }
-        q += 0x2c4;
-      }
-      if (p == NULL) {
-        NuErrorUnk006fceb0();
-      }
-      m = (PrimMtl *)p;
-      memset(p, 0, 0x2c4);
-      *(f32 *)(p + 0x54) = 1.0f;
-      *(f32 *)(p + 0x58) = 1.0f;
-      *(f32 *)(p + 0x5c) = 1.0f;
-      *(f32 *)(p + 0x70) = 1.0f;
-      *(u32 *)(p + 0x44) |= 0x10;
-      *(u16 *)p = (*(u16 *)p & 0xf00f) | planebits | 5;
-      *(u32 *)(p + 0x40) = (*(u32 *)(p + 0x40) & 0xbf9e2fd0) | 0x3f962010;
-      if (is_3d != 0) {
-        NuThreadCriticalSectionBegin(g_unk029f45f4);
-        if (g_unk029f44ac == 0x80) {
-          NuErrorUnk006fceb0();
-        } else {
-          g_unk029f44b0[g_unk029f44ac] = m;
-          g_unk029f44ac++;
-          NuThreadCriticalSectionEnd(g_unk029f45f4);
-        }
-      } else {
-        *(u32 *)(p + 0x44) |= 0x800000;
-      }
-      ((Unk727b60Flags1f0 *)(p + 0x1f0))->is_2d = is_3d == 0;
-      *(PrimMtl **)(p + 0x30) = prev;
-      prev = m;
-    } while (--n != 0);
-  }
-  NuMtlCreatePS((NUMTL_PS *)m, is_3d);
-  return m;
-}
 
 struct Mtl7340f0 {
   u8 pad0[0x74];
@@ -1711,69 +1645,6 @@ void FUN_007340f0(i32 rows, i32 cols, Mtl7340f0 *material,
   i32 restore_mode = g_unk00b0bab8[--g_unk029dcd40];
   FUN_006ef3d0(restore_mode);
   RenderPostViewportPrefix = saved_prefix;
-}
-
-struct MtlShaderDescBlob {
-  u32 flags;
-  i32 diffuse_map_ids[4];
-  u32 diffuse_colours[4];
-  f32 default_scale;
-  u8 pad28[0x13c - 0x28];
-  u32 vertex_format;
-  u8 pad140[0x1b8 - 0x140];
-  u32 layer_flags;
-  u8 pad1bc[0x208 - 0x1bc];
-};
-struct MtlColourView;
-void NuMtlSetShaderDesc(MtlColourView *mtl, MtlShaderDescBlob *src);
-struct numtl_s;
-extern "C" void NuMtlUpdatePS(numtl_s *material);
-void FUN_006fce60(u32 *buffer);
-
-// STUB: LEGOBATMAN 0x007349e0
-void FUN_007349e0(u32 *buffer, i32 material_count) {
-  MtlShaderDescBlob desc2d;
-  MtlShaderDescBlob desc3d;
-  PrimMtl *material;
-  FUN_006fce60(buffer);
-  g_unk029f189c = material_count;
-  u32 addr = *buffer;
-  g_unk029ee864 = (u8 *)((addr + 15u) & ~15u);
-  *buffer = ((addr + 15u) & ~15u) + material_count * sizeof(PrimMtl);
-  PrimMtl *pool = (PrimMtl *)((addr + 15u) & ~15u);
-  memset(pool, 0, material_count * sizeof(PrimMtl));
-  g_unk029de420 = FUN_00727b60(1, 1, numtl_renderplane);
-  g_unk029e3c5c = FUN_00727b60(1, 1, numtl_renderplane);
-  g_unk029edb64 = FUN_00727b60(0, 1, numtl_renderplane);
-  g_unk029edb64->f14 = 3;
-  memset(&desc2d, 0, sizeof(desc2d));
-  desc2d.default_scale = 1.0f;
-  desc2d.vertex_format |= 0x40101;
-  desc2d.layer_flags |= 0x1000;
-  desc2d.flags = 0x1000;
-  desc2d.diffuse_map_ids[0] = 0;
-  desc2d.diffuse_colours[0] = 0xffffffff;
-  memset(&desc3d, 0, sizeof(desc3d));
-  desc3d.layer_flags |= 0x1000;
-  desc3d.default_scale = 1.0f;
-  desc3d.vertex_format |= 0x101;
-  desc3d.flags = 0x1000;
-  desc3d.diffuse_map_ids[0] = 0;
-  desc3d.diffuse_colours[0] = 0xffffffff;
-  NuMtlSetShaderDesc((MtlColourView *)g_unk029edb64, &desc2d);
-  NuMtlSetShaderDesc((MtlColourView *)g_unk029de420, &desc3d);
-  g_unk029e3c5c->f14 = 1;
-  g_unk029e3c5c->f0 = 1;
-  g_unk029e3c5c->f12 = 2;
-  material = g_unk029edb64;
-  NuMtlUpdatePS((numtl_s *)material);
-  ++material->version;
-  material = g_unk029de420;
-  NuMtlUpdatePS((numtl_s *)material);
-  ++material->version;
-  material = g_unk029e3c5c;
-  NuMtlUpdatePS((numtl_s *)material);
-  ++material->version;
 }
 
 // FUNCTION: LEGOBATMAN 0x00734bd0

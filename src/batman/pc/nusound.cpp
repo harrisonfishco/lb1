@@ -1888,55 +1888,47 @@ static int g_unk009e6e08;
 extern float g_unk00adf688;
 extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 
-// STUB: LEGOBATMAN 0x00535f30
+// FUNCTION: LEGOBATMAN 0x00535f30
 void Unk535f30Mgr::Unk00535f30() {
+  int i;
+  unsigned status;
   g_unk009e6e04 = 0;
   g_unk009e6e08 = 0;
-  g_unk009e6e00 = timeGetTime() & 0x7fffffff;
-  int i = 0x20;
-  for (Unk535f30Ent *p = &e[i]; i < 0x40; i++, p++) {
-    NuDSoundBuffer *o = p->a;
-    if (o) {
-      unsigned status;
-      g_unk009e6e04++;
-      o->GetStatus(&status);
-      if (p->f14 && (status & 4)) {
-        int d = g_unk009e6e00 - p->f28;
-        if (d < 0)
-          d -= 0x80000000;
-        char c = d > p->f2c;
-        p->f19 = c;
-        if (c) {
-          long vol = 0;
-          p->a->GetVolume(&vol);
-          vol += (i32)(g_unk00adf688 * -3500.0);
-          if (vol < -7000)
-            ((Unk5348d0Obj *)this)->FUN_005348d0(i);
-          else
-            NuSoundSetVolumeI((NuSoundVolIf *)p->a, vol);
+  g_unk009e6e00 = (int)(timeGetTime() & 0x7fffffff);
+  for (i = 32; i < 64; ++i) {
+    if (e[i].a != NULL) {
+      ++g_unk009e6e04;
+      e[i].a->GetStatus(&status);
+      if (e[i].f14 != 0 && (status & 4) != 0) {
+        int elapsed = (int)((u32)g_unk009e6e00 - (u32)e[i].f28);
+        if (elapsed < 0) {
+          elapsed = (int)((u32)elapsed - 0x80000000u);
         }
-        p->f18 = 0;
+        if (elapsed > e[i].f2c) {
+          e[i].f19 = 1;
+        } else {
+          e[i].f19 = 0;
+        }
+        if (e[i].f19 != 0) {
+          long volume = 0;
+          e[i].a->GetVolume(&volume);
+          volume += (i32)(g_unk00adf688 * -3500.0);
+          if (volume < -7000) {
+            ((Unk5348d0Obj *)this)->FUN_005348d0(i);
+          } else {
+            NuSoundSetVolumeI((NuSoundVolIf *)e[i].a, volume);
+          }
+        }
+        e[i].f18 = 0;
       }
     }
   }
-  for (int i = 0; i < 0x20; i++) {
-    Unk535f30Ent *q = &e[i];
-    NuDSoundBuffer *o = q->a;
-    if (o) {
-      unsigned status;
-      g_unk009e6e08++;
-      o->GetStatus(&status);
-      if (!(status & 1)) {
-        if (q->a) {
-          if (q->b)
-            q->b->Release();
-          q->a->Stop();
-          q->a->Release();
-          q->a = 0;
-          q->b = 0;
-          count--;
-        }
-        memset(q, 0, 0x34);
+  for (i = 0; i < 32; ++i) {
+    if (e[i].a != NULL) {
+      ++g_unk009e6e08;
+      e[i].a->GetStatus(&status);
+      if ((status & 1) == 0) {
+        ((Unk5348d0Obj *)this)->FUN_005348d0(i);
       }
     }
   }

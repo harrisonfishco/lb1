@@ -654,6 +654,27 @@ the diff shows. Right: what the source was. All seen on the address given.
   the file, not `extern` (0x005e5570).
 - [confirmed] **Control word and int temporaries in the dead parameter's slot**: declare the parameter
   with its real type, not `void *` plus a cast local (0x0065bed0).
+- [confirmed] **The callee's body has to be visible: check this first when the twin is exact and our
+  statements are the same** (2026-12-23). VC8 uses what it knows about a function defined in the same
+  file: whether it keeps `&local`, and which registers it leaves alone.
+  - `&local` passed to a callee: with every callee that takes it defined in the file, a load of the local
+    is no longer moved up above a branch. NuHGobjEvalDwa (0x00713250) went from 62.9% to exact with
+    stand-ins (real bodies) for NuAnimDataCalcTime and NuAnimCurveCalcVal2 in its file; one of the two was
+    not enough.
+  - the empty hook 0x006fceb0 as `extern` costs registers over the whole function: 0x0073b470 went from
+    50.0% to 86.4% with the static empty `NuErrorUnk006fceb0(...)` and its `Unk_HookUser_` in the file.
+  - the same for a global only two functions use: check its users in the exe (`objdump | grep`), not in
+    `src/`, where stand-ins read it too. The material pool (0x029f189c, 0x029ee864) looked shared by five
+    files and is private to two functions; together in one file with `static` both match (0x007349e0,
+    0x00727b60). A constant such as 0x00945620 is `static f32 x = 16.0f;` (0x0050a9f0).
+  - moving a function must keep both files one run of addresses, or `make check` says `LAYOUT` (`make match`
+    does not). Move everything between it and the other file along (0x006ef210 to 0x006ef800 for
+    0x006f5b20), or write a stand-in. 0x004b8940 and 0x00738510 match once their files are merged.
+  - To test it: put `__declspec(noinline) T callee(...) { ... }` with a dummy body above the stub. A jump
+    of several points is a lead; under two points is usually chance.
+- [confirmed] **A register parameter narrowed into a bit-field**: `and eax,0xff; mov ebx,eax; shl ebx,4`
+  is a store to a *signed* `i16 : 8` bit-field. With `u16 : 8` VC8 reads one byte of the parameter and
+  passes it on the stack; with a hand-written mask and shift the registers swap (0x00727b60).
 - [confirmed] **Five small shapes** (2026-12-23):
   - a parameter loaded at entry where ours loads it before the loop: the function is `static`
     (no jmp thunk, one caller in the file; 0x00485540).

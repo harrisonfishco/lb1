@@ -1670,14 +1670,6 @@ static void CutSceneLocatorDebrisUpdate(CUT_LOAD_LOCATOR *locator,
   instance->frame = 0.0f;
 }
 
-// Keeps the static above alive; its real caller (0x006d0ba0) is in another
-// file.
-void Unk_KeepCutSceneLocatorDebrisUpdate(CUT_LOAD_LOCATOR *locator,
-                                         CUT_LOAD_LOCATOR_SYSTEM *system,
-                                         CUT_LOAD_LOCATOR_INSTANCE *instance,
-                                         f32 frame, NUMTX *parent) {
-  CutSceneLocatorDebrisUpdate(locator, system, instance, frame, parent);
-}
 void *FUN_0072c390(void *data, i32 delta, i32 external_delta, i32 flags);
 STATE_ANIM *StateAnimFixPtrs(STATE_ANIM *state, i32 delta);
 
@@ -1725,15 +1717,6 @@ static void CutSceneLocatorVfxUpdate(CUT_LOAD_LOCATOR_SYSTEM *system,
     }
     instance->effect.index = -1;
   }
-}
-
-// Keeps the static above alive; its real caller (0x006d0ba0) is in another
-// file.
-void Unk_KeepCutSceneLocatorVfxUpdate(CUT_LOAD_LOCATOR *locator,
-                                      CUT_LOAD_LOCATOR_SYSTEM *system,
-                                      CUT_LOAD_LOCATOR_INSTANCE *instance,
-                                      f32 frame, NUMTX *parent) {
-  CutSceneLocatorVfxUpdate(system, locator, instance, frame, parent);
 }
 
 // FUNCTION: LEGOBATMAN 0x006cafd0
@@ -2717,10 +2700,17 @@ extern i32 g_unk00ad75b8;
 void Unk_006cc6b0(i32 value) { g_unk00ad75b8 = value; }
 
 // GLOBAL: LEGOBATMAN 0x00ad75bc
-extern i32 g_unk00ad75bc;
+extern void (*NuCutSceneSFXUpdate)(CUT_LOAD_LOCATOR_SYSTEM *system,
+                                   CUT_LOAD_LOCATOR_INSTANCE *instance,
+                                   CUT_LOAD_LOCATOR *locator, f32 frame,
+                                   NUMTX *parent, i32 paused);
 
 // FUNCTION: LEGOBATMAN 0x006cc6c0
-void Unk_006cc6c0(i32 value) { g_unk00ad75bc = value; }
+void Unk_006cc6c0(void (*update)(CUT_LOAD_LOCATOR_SYSTEM *,
+                                 CUT_LOAD_LOCATOR_INSTANCE *,
+                                 CUT_LOAD_LOCATOR *, f32, NUMTX *, i32)) {
+  NuCutSceneSFXUpdate = update;
+}
 
 // GLOBAL: LEGOBATMAN 0x00ad75c0
 extern i32 g_unk00ad75c0;
@@ -5229,13 +5219,6 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance,
   }
 }
 
-void Unk_KeepCutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance,
-                                         CUT_LOAD_LOCATOR *locator, f32 frame,
-                                         NUMTX *parent,
-                                         INSTNUGCUTSCENE *owner) {
-  CutSceneLocatorLookAtUpdate(instance, locator, frame, parent, owner);
-}
-
 // FUNCTION: LEGOBATMAN 0x006d02e0
 CUT_SCENE_LOAD *RelocateCutScene(CUT_SCENE_LOAD *source, VARIPTR *buffer) {
   CUT_SCENE_LOAD *scene;
@@ -5550,6 +5533,39 @@ i32 CutTriggerHit(NUVEC *pos, f32 radius, i16 amount) {
     }
   }
   return 0;
+}
+
+// from saga-pc nu2api/cutscene_include.cpp (instNuGCutLocatorUpdate)
+// FUNCTION: LEGOBATMAN 0x006d0ba0
+void FUN_006d0ba0(INSTNUGCUTSCENE *owner, CUT_LOAD_LOCATOR_SYSTEM *system,
+                  CUT_LOAD_LOCATOR_INSTANCE *instance,
+                  CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *parent,
+                  i32 paused) {
+  CUT_LOAD_LOCATOR_TYPE *type = &system->types[locator->type_index];
+  if ((type->flags & CUTLOCATOR_DEBRIS) != 0) {
+    if (paused == 0) {
+      CutSceneLocatorDebrisUpdate(locator, system, instance, frame, parent);
+    }
+  } else if ((type->flags & CUTLOCATOR_FUNCTION) != 0) {
+    if (type->function_index != 0xffff) {
+      if (CutSceneLocatorFunctions[type->function_index].update != NULL) {
+        CutSceneLocatorFunctions[type->function_index].update(
+            owner, system, instance, locator, frame, parent, paused);
+      }
+    }
+  } else if ((type->flags & CUTLOCATOR_VFX) != 0) {
+    if (paused == 0) {
+      CutSceneLocatorVfxUpdate(system, locator, instance, frame, parent);
+    }
+  } else if ((type->flags & CUTLOCATOR_SFX) != 0) {
+    if (NuCutSceneSFXUpdate != NULL && owner->rate != 0.0f) {
+      NuCutSceneSFXUpdate(system, instance, locator, frame, parent, paused);
+    }
+  } else if ((type->flags & CUTLOCATOR_LOOK_AT) != 0) {
+    if (paused == 0) {
+      CutSceneLocatorLookAtUpdate(instance, locator, frame, parent, owner);
+    }
+  }
 }
 
 // Keeps GCutsceneFireItemCallback2 alive and static until its callers
