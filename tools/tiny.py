@@ -310,6 +310,8 @@ def one_file(path, rows):
 
 
 def main(args):
+    if flags := {a for a in args if a.startswith("-")} - {"--list"}:
+        sys.exit(__doc__ if flags & {"-h", "--help"} else f"unknown option {' '.join(flags)}")
     by, w = defaultdict(list), brief.World()
     for a in sorted(w.funcs):
         if 0 < w.size(a) <= MOST and w.status(a) == "todo" and a not in (w.claims or ()):

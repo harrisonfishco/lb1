@@ -163,8 +163,11 @@ def twin(r):
     while (flat := re.sub(r"<[^<>]*>", "", decl)) != decl:  # template arguments
         decl = flat
     m = re.search(r"([\w:~]+)\s*(?:\(|$)", decl)
-    if not m or "std::" in m[1]:
-        return f"{decl} in ref/saga-pc/{src}, ratio {r['ratio']}: an operator, or the STL's own code (VC8's headers)"
+    if m and re.match(r"(std|stdext)::", m[1]):
+        return (f"{r['saga_pc_twin']}, ratio {r['ratio']}: VC8's own STL. Do not write the body: one explicit "
+                'instantiation matches ("VC8\'s own STL" in brain/vc8/inlining-and-tu.md)')
+    if not m:
+        return f"{decl} in ref/saga-pc/{src}, ratio {r['ratio']}: an operator"
     name = m[1]
     head = f"{name} in ref/saga-pc/{src}, ratio {r['ratio']}"
     if float(r["ratio"]) < 0.7:
@@ -192,7 +195,7 @@ def definitions(lines, name):
     for i, line in enumerate(lines):
         if name not in line:
             continue
-        m = re.match(r"(\s*)(?!(?:if|else|while|for|switch|return)\b)[A-Za-z_].*\b" + re.escape(name) + r"\s*\(", line)
+        m = re.match(r"(\s*)(?!(?:if|else|while|for|switch|return)\b)(?:[A-Za-z_].*)?(?<!\w)" + re.escape(name) + r"\s*\(", line)
         if not m:
             continue
         for j in range(i, min(i + 12, len(lines))):  # a prototype ends in ';' before any '{'
