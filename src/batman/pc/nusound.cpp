@@ -1539,8 +1539,7 @@ void NuSoundMgrUnk00536140() {
   ((UnkNuSoundMgr3 *)&g_nuSoundMgr)->Unk00535ec0();
 }
 
-// 0x00536160 in the original; not annotated until tools/symbols/starts.txt has
-// the address
+// FUNCTION: LEGOBATMAN 0x00536160
 void NuSoundMgrUnk00536160() {
   g_nuSoundObjs[0]->Unk005398d0();
   g_nuSoundObjs[1]->Unk005398d0();
