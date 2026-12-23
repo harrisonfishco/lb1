@@ -1,20 +1,20 @@
 # how far src/ is from linking into the whole original file (tools/linkstat.py, make refresh)
 # bytes	section	area	size	done  (done: bytes our objects produce at the original's address)
 bytes	headers	headers	4096	0
-bytes	.text	game	3096215	0
+bytes	.text	game	3096681	0
 bytes	.text	libraries	1062043	0
 bytes	.text	thunks	6546	0
-bytes	.text	padding	353084	0
-bytes	.rdata	strings	418462	25453
-bytes	.rdata	functions	264306	3219
-bytes	.rdata	eh	3183	2616
+bytes	.text	padding	352618	0
+bytes	.rdata	strings	418462	40726
+bytes	.rdata	functions	264306	4142
+bytes	.rdata	eh	3183	2836
 bytes	.rdata	debug	408	0
-bytes	.rdata	other	244047	6870
+bytes	.rdata	other	244047	8835
 bytes	.rdata	padding	3482	0
-bytes	.data	strings	8933	109
+bytes	.data	strings	8933	111
 bytes	.data	functions	17037	96
 bytes	.data	eh	34	0
-bytes	.data	other	539244	60538
+bytes	.data	other	539244	61243
 bytes	.idata	all	8318	0
 bytes	.idata	padding	3970	0
 bytes	.shr	all	260	0
@@ -28,13 +28,13 @@ bytes	.rsrc	RT_VERSION	896	0
 bytes	.rsrc	RT_MANIFEST	490	0
 bytes	.rsrc	RT_GROUP_ICON	160	0
 bytes	.rsrc	directory	2124	0
-bytes	.bss	all	33916048	232263
+bytes	.bss	all	33916048	234453
 # sym	kind	status	count  (symbols our objects refer to)
-sym	data	library	102
-sym	data	missing	7002
-sym	data	ours	946
-sym	data	spelled	264
-sym	function	library	98
-sym	function	missing	1458
-sym	function	ours	4735
-sym	function	spelled	1498
+sym	data	library	109
+sym	data	missing	7848
+sym	data	ours	1089
+sym	data	spelled	308
+sym	function	library	102
+sym	function	missing	537
+sym	function	ours	5370
+sym	function	spelled	2460
