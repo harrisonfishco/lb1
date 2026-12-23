@@ -3,7 +3,6 @@
 #include "../nucore/common.h"
 #include "nu3d_types.h"
 #include <stddef.h>
-#include <string.h>
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
@@ -923,78 +922,4 @@ void NuAnimDataCalcTimeV2(AnimHdrView *animation, f32 frame,
   time->time_byte = (u8)(chunk_frame / 8);
   shift = (u32)(chunk_frame % 8 + 1);
   time->time_mask = (u8)((1 << shift) - 1);
-}
-
-struct NUANIM_LEGACY_CHUNK {
-  i32 node_count;
-  u32 unknown_04;
-  NUANIM_LEGACY_SET **curve_sets;
-};
-
-struct DwaWeightBlock {
-  u32 unknown_00[2];
-  f32 values[128];
-};
-extern void *NuRndrAllocDWABlock(i32 count);
-extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
-
-// from saga-pc nu2api/nu3d_includes.cpp (NuHGobjEvalDwa)
-// FUNCTION: LEGOBATMAN 0x00713250
-void **NuHGobjEvalDwa(i32 render_count, i16 *render_indices,
-                      NUANIM_LEGACY_HEADER *animation, f32 frame) {
-  NUANIM_TIME2 time;
-  void **weights_by_render = NULL;
-  i32 render;
-  if (animation != NULL && render_count != 0) {
-    NuAnimDataCalcTime(animation, frame, &time);
-    if (render_indices == NULL) {
-      render_count = 1;
-    }
-    weights_by_render = NuRndrCreateBlendShapeDWAPointers(render_count);
-    memset(weights_by_render, 0,
-           ((u32)render_count * sizeof(void *) + 15) >> 4);
-    if (weights_by_render != NULL) {
-      for (render = 0; render < render_count; ++render) {
-        i32 node;
-        DwaWeightBlock *weights;
-        i32 curve_count;
-        i32 curve;
-        if (render_indices != NULL) {
-          node = render_indices[render];
-          if (node < 0) {
-            continue;
-          }
-          if (node >= animation->chunks[time.chunk]->node_count) {
-            weights_by_render[render] = NuRndrAllocDWABlock(0);
-            continue;
-          }
-        } else {
-          node = 0;
-        }
-        if (animation->chunks[time.chunk]->curve_sets[node] != NULL) {
-          curve_count =
-              animation->chunks[time.chunk]->curve_sets[node]->curve_count;
-        } else {
-          weights_by_render[render] = NuRndrAllocDWABlock(0);
-          continue;
-        }
-        weights = (DwaWeightBlock *)NuRndrAllocDWABlock(curve_count);
-        weights_by_render[render] = weights;
-        if (weights == NULL) {
-          continue;
-        }
-        for (curve = 0; curve < curve_count; ++curve) {
-          NUANIM_LEGACY_SET *set =
-              animation->chunks[time.chunk]->curve_sets[node];
-          if (set->curves[curve] != NULL) {
-            weights->values[curve] =
-                NuAnimCurveCalcVal2(set->curves[curve], &time);
-          } else {
-            weights->values[curve] = set->constants[curve];
-          }
-        }
-      }
-    }
-  }
-  return weights_by_render;
 }

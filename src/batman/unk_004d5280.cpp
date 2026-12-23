@@ -1247,6 +1247,8 @@ extern f32 FRAMETIME;
 extern char *g_unk009ca88c;
 // GLOBAL: LEGOBATMAN 0x009cb0a8
 extern void (*g_unk009cb0a8)(GameObject_s *object);
+// GLOBAL: LEGOBATMAN 0x009cb0c0
+extern i32 g_unk009cb0c0;
 // GLOBAL: LEGOBATMAN 0x00aca580
 extern i32 g_unk00aca580;
 struct VehCharData {
@@ -1272,6 +1274,7 @@ struct Unk43d5b0;
 i32 Techno_FindOperator(void *object, PlayerPad **pad, GameObject_s **out);
 void KeepWeaponOut(GameObject_s *o);
 void FUN_0042de40(GameObject_s *o);
+f32 FUN_004b8940(GameObject_s *o, i32 a);
 void FUN_004cffa0(GameObject_s *o, i32 a, f32 b, f32 c, i32 d);
 void FUN_005051d0(char *self);
 void FUN_004bd420(GameObject_s *o, i32 jump_pressed, i32 jump_held,
@@ -1692,129 +1695,6 @@ static inline i32 VehPlayerSfxBits(char *object) {
 }
 
 #define VEH_JOINT ((VehJoint *)(object + 0x1470))
-
-// Set by FUN_004b8940, read by its two callers here. Private to the file, as
-// the order of the stores at the end of FUN_004b8940 shows.
-// GLOBAL: LEGOBATMAN 0x009cb0c0
-static i32 g_unk009cb0c0;
-
-extern i32 g_aca584;
-extern "C" f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
-struct HoverType {
-  char pad0[0xbc];
-  f32 hover_height; // 0xbc
-};
-struct HoverData {
-  char pad0[0x24];
-  HoverType *type; // 0x24
-};
-struct HoverLevel {
-  char pad0[0xb0];
-  f32 hover_height; // 0xb0
-};
-struct HoverObj {
-  char pad0[0x54];
-  HoverData *character_data; // 0x54
-  char pad58[4];
-  nuvec_s position; // 0x5c
-  char pad68[0x1dc - 0x68];
-  f32 unknown_1dc; // 0x1dc
-  f32 unknown_1e0; // 0x1e0
-  char pad1e4[0x130c - 0x1e4];
-  u32 flags_130c; // 0x130c
-  char pad1310[0x155c - 0x1310];
-  f32 hover_height_override; // 0x155c
-};
-#define HOVER_PLAYER(i) ((HoverObj *)Player[i])
-
-static __inline f32 Unk4b8940Short(f32 a, f32 b) {
-  f32 low = a - b;
-  if (low < b) {
-    return b - low;
-  }
-  return 0.0f;
-}
-
-// FUNCTION: LEGOBATMAN 0x004b8940
-f32 FUN_004b8940(GameObject_s *go, f32 *out) {
-  HoverObj *o = (HoverObj *)go;
-  HoverLevel *level;
-  f32 v;
-  if (o->hover_height_override != 1000000000.0) {
-    v = o->hover_height_override;
-  } else {
-    if ((*(HoverLevel **)((char *)WORLD + 0x12c))->hover_height != 0.0f) {
-      v = (*(HoverLevel **)((char *)WORLD + 0x12c))->hover_height;
-    } else {
-      v = o->character_data->type->hover_height;
-    }
-  }
-  if (g_aca584 != 0 &&
-      !(HOVER_PLAYER(8) != 0 && (HOVER_PLAYER(8)->flags_130c & 0x20)) &&
-      !(HOVER_PLAYER(9) != 0 && (HOVER_PLAYER(9)->flags_130c & 0x20))) {
-    f32 t = (HOVER_PLAYER(0)->unknown_1e0 + HOVER_PLAYER(1)->unknown_1e0) *
-            (f32)0.6f;
-    f32 r = HOVER_PLAYER(0)->unknown_1dc + HOVER_PLAYER(1)->unknown_1dc;
-    f32 hi = r * 3.0;
-    r = r * r;
-    hi = hi * hi;
-    f32 d = NuVecXZDistSqr(&HOVER_PLAYER(0)->position,
-                           &HOVER_PLAYER(1)->position, 0);
-    f32 f;
-    if (d < r) {
-      f = 1.0f;
-    } else if (d < hi) {
-      f = 1.0f - (d - r) / (hi - r);
-    } else {
-      f = 0.0f;
-    }
-    t *= f;
-    f32 h = Unk4b8940Short(v, t);
-    if (o == HOVER_PLAYER(0)) {
-      v = v + t;
-      if (out != 0) {
-        *out = t;
-      }
-    } else {
-      v = v - t;
-      if (out != 0) {
-        *out = -t;
-      }
-    }
-    v = h + v;
-  } else if (out != 0) {
-    *out = 0.0f;
-  }
-  g_unk009cb0c0 = 0;
-  return v;
-}
-
-// FUNCTION: LEGOBATMAN 0x004d0f60
-void FUN_004d0f60(GameObject_s *go) {
-  char *object = (char *)go;
-  if (*(u32 *)(OF(char *, 0x54) + 4) == 0x2000) {
-    if (!(*(u32 *)(VEH_DATA + 0x144) & 0x20000)) {
-      if (*(f32 *)(VEH_DATA + 0xbc) > 0.0f) {
-        f32 height = FUN_004b8940(go, 0);
-        if (height != 0.0f || g_unk009cb0c0 != 0) {
-          FUN_004cffa0(go, 0, height, 10.0f, 0);
-          return;
-        }
-      }
-      f32 height = OF(u8, 0x9db) == 0x17 ? 0.0f : *(f32 *)(VEH_DATA + 0xbc);
-      FUN_004cffa0(go, 0, height, 8.0f, 0);
-    }
-  } else if (OF(i8, 0x24d) != 0 ||
-             OF(f32, 0x1210) >= *(f32 *)(VEH_DATA + 0xdc) ||
-             OF(i8, 0x251) == 0x1a) {
-    if (*(u8 *)(VEH_DATA + 0x22b) == 2 && OF(u8, 0x131c) == 1) {
-      FUN_004cffa0(go, 0, *(f32 *)(VEH_DATA + 0xbc), 8.0f, 0);
-    } else {
-      FUN_004cffa0(go, 0, 0.0f, 8.0f, 0);
-    }
-  }
-}
 
 // from saga-pc legogame/move.cpp
 // FUNCTION: LEGOBATMAN 0x004d7ae0
