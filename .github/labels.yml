@@ -1,8 +1,5 @@
 # The repo's labels, applied by .github/workflows/labels.yml on push to main.
 # Edit here, not in the UI (the UI's changes get reverted).
-- name: "bug"
-  color: "d73a4a"
-  description: "Tools, CI or the site are broken (not: a function doesn't match yet)"
 - name: "good first issue"
   color: "7057ff"
   description: "Small and self-contained: a good first match or fix"
@@ -12,7 +9,8 @@
 - name: "blocked"
   color: "B60205"
   description: "Can't match until something else is solved; say what in the issue"
-- name: "type"
+- name: "struct"
+  from_name: "type"
   color: "fdfb73"
   description: "A struct/global layout needs reverse engineering"
 - name: "compiler"
