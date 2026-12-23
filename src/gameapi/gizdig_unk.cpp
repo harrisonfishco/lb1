@@ -1659,9 +1659,8 @@ extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
 extern "C" i32 TerrainPlatId(void);
 
 // from saga legogame/gizforce.cpp: GizForce_FindBestForceTarget
-// STUB: LEGOBATMAN 0x0063d1f0
+// FUNCTION: LEGOBATMAN 0x0063d1f0
 i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
-  Unk0063d1f0Los *los;
   Unk0063d1f0Target *best = NULL;
   Unk0063d1f0Target *oldest = NULL;
   Unk0063d1f0Target *record;
@@ -1670,7 +1669,6 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
   f32 distance;
   i32 count = 0;
   i32 i;
-  i32 visible;
   nuvec_s delta;
   nuvec_s direction;
   nuvec_s facing;
@@ -1728,26 +1726,26 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
       g_unk00acedd8[count].distance = distance;
       g_unk00acedd8[count].dig = dig;
       g_unk00acedd8[count].anim = NULL;
-      g_unk00acedd8[count].index =
-          dig->anim_set->objects != NULL
-              ? dig->anim_set->objects - system->pool->objects
-              : -1;
+      if (dig->anim_set->objects != NULL) {
+        g_unk00acedd8[count].index =
+            dig->anim_set->objects - system->pool->objects;
+      } else {
+        g_unk00acedd8[count].index = -1;
+      }
       ++count;
     }
   }
 
-  los = object->los;
-  if (los != NULL) {
-    for (i = 0; i < count; ++i) {
-      f32 time = (f32)los->queried_at[g_unk00acedd8[i].index];
-      if (time < oldest_time) {
-        oldest_time = time;
-        oldest = &g_unk00acedd8[i];
+  if (object->los != NULL) {
+    i32 i = 0;
+    for (record = g_unk00acedd8; i < count; ++i, ++record) {
+      if ((f32)object->los->queried_at[record->index] < oldest_time) {
+        oldest_time = (f32)object->los->queried_at[record->index];
+        oldest = record;
       }
     }
     if (oldest != NULL) {
-      los->queried_at[oldest->index] = g_unk00a9606c;
-      visible = 1;
+      object->los->queried_at[oldest->index] = g_unk00a9606c;
       if (oldest->dig->flags58 & 0x800) {
         object->los->clear_bits[oldest->index >> 5] &=
             ~(1u << (oldest->index & 31));
@@ -1757,47 +1755,48 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
           NuVecSub(&direction, draw_position, &object->position);
           if (NewRayCastScaleYMask(&object->position, &direction, 0.0f, 1.0f, 0,
                                    0) != 0) {
-            if (TerrainPlatId() == -1 ||
-                (i16)((Unk0063c2e0Data *)oldest->anim->object_data)->id !=
+            if (TerrainPlatId() != -1 &&
+                (i16)((Unk0063c2e0Data *)oldest->anim->object_data)->id ==
                     TerrainPlatId()) {
-              visible = 0;
+              object->los->clear_bits[oldest->index >> 5] |=
+                  1u << (oldest->index & 31);
             }
+          } else {
+            object->los->clear_bits[oldest->index >> 5] |=
+                1u << (oldest->index & 31);
           }
         } else {
           GAMEANIMOBJ_s *animation;
           NuVecSub(&direction, &oldest->dig->position, &object->position);
           if (NewRayCastScaleYMask(&object->position, &direction, 0.0f, 1.0f, 0,
                                    0) != 0) {
-            if (!(oldest->dig->flags & 0x200) || TerrainPlatId() == -1) {
-              visible = 0;
-            } else {
+            if ((oldest->dig->flags & 0x200) && TerrainPlatId() != -1) {
               for (animation = oldest->dig->anim_set->objects;
                    animation != NULL; animation = animation->next) {
                 if ((i16)((Unk0063c2e0Data *)animation->object_data)->id ==
                     TerrainPlatId()) {
+                  object->los->clear_bits[oldest->index >> 5] |=
+                      1u << (oldest->index & 31);
                   break;
                 }
               }
-              if (animation == NULL) {
-                visible = 0;
-              }
             }
+          } else {
+            object->los->clear_bits[oldest->index >> 5] |=
+                1u << (oldest->index & 31);
           }
         }
-      }
-      if (visible) {
+      } else {
         object->los->clear_bits[oldest->index >> 5] |= 1u
                                                        << (oldest->index & 31);
       }
     }
   }
-
-  los = object->los;
-  for (i = 0; i < count; ++i) {
-    record = &g_unk00acedd8[i];
-    if (los != NULL && record->index != -1 &&
-        !(los->clear_bits[record->index >> 5] &
-          (1u << (g_unk00acedd8[i].index & 31)))) {
+  record = g_unk00acedd8;
+  for (i = 0; i < count; ++i, ++record) {
+    if (object->los != NULL && record->index != -1 &&
+        !(object->los->clear_bits[record->index >> 5] &
+          (1u << (record->index & 31)))) {
       continue;
     }
     if (record->distance < best_distance) {
