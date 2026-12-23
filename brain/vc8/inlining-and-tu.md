@@ -42,7 +42,7 @@ Same-TU inlining, header statics, what VC8 knows about the rest of the TU, and T
   `numtx_inline_unk.h`. A TU whose real code is not written yet gets an
   `unk_<addr>.cpp` with the annotated prototypes and an unannotated
   `Unk_InlineUser_<addr>` that references them. **Replace that function with
-  the TU's real code** when you match it. `tools/scratch/hdrstatics_*.py`
+  the TU's real code** when you match it. `tools/scratch/families.py`
   finds the copies.
 - [confirmed] **A search loop whose miss gives 0** matches as an inline helper with
   `return i` / `return 0`, not as goto.

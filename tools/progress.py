@@ -211,8 +211,9 @@ def saga_bodies():
     for f in list(root.rglob("*.c")) + list(root.rglob("*.cpp")):
         # saga marks some definitions `static __attribute__((noinline)) void F(`
         text = re.sub(r"__attribute__\s*\(\(.*?\)\)\s*", "", f.read_text(errors="ignore"))
+        rel = f.relative_to(root).as_posix()  # not per match: relative_to is slow
         for m in pat.finditer(text):
-            defs.setdefault(m.group(1), f.relative_to(root).as_posix())
+            defs.setdefault(m.group(1), rel)
     if not defs:
         sys.exit("progress: ref/saga/src exists but no saga definitions were found; "
                  "check the submodule (git submodule update --init) before regenerating")

@@ -22,16 +22,6 @@ inside `nix develop` from the repo root, where `orig/` has the exe.
   with the Mac binary's inline emission order to name inline virtuals.
 - `rtti.py NAME...`: a class's vtable(s) from its RTTI `.?AV` name, slots
   resolved through thunks.
-- `hdrstatics_annotate.py [FILE...]`, `hdrstatics_newtu.py` (both exec
-  `hdrstatics_core.py`): VC8 emits an out-of-line copy of every *referenced*
-  header static in each TU, even when all calls were inlined (NuSinApprox,
-  NuCosApprox, NuFabs, NuFdiv, NuFsign, NuVec4Set, NuVec4Copy,
-  NuVecScaleInline; bodies in `nutrig_unk.h` / `nuinline_unk.h`). The first
-  annotates the copies in the TU's existing file (prototype under the
-  annotation plus an `Unk_InlineUser_*` keep-alive), verifying the whole file
-  with match.py and reverting on any regression; the second creates
-  `unk_<addr>.cpp` TU files for clusters with no annotated neighbour. Add a
-  family to `F` (prefix bytes, exact length) and to the FN/USE tables.
 - `rng.py LO HI`: every function start in a range with size, annotation state,
   our name/file and the pc-names.csv Mac pairing.
 - `gizreg.py`: every gizmo `*_RegisterGizmo` (a copy of Default_ADDGIZMOTYPE
