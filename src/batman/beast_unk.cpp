@@ -2069,40 +2069,6 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
   }
 }
 
-extern i32 g_9cb0c0;
-// GLOBAL: LEGOBATMAN 0x00851084
-extern f32 g_unk00851084;
-
-// FUNCTION: LEGOBATMAN 0x004d0f60
-void FUN_004d0f60(GameObject_s *obj) {
-  Unk_GameObject54 *character = obj->p54;
-  if (character->model_flags == 0x2000) {
-    u8 *data = (u8 *)character->p24;
-    if ((*(u32 *)(data + 0x144) & 0x20000) == 0) {
-      if (*(f32 *)(data + 0xbc) > 0.0f) {
-        f32 height = FUN_004b8940(obj, 0);
-        if (height != 0.0f || g_9cb0c0 != 0) {
-          FUN_004cffa0(obj, 0, height, g_unk00851084, 0);
-          return;
-        }
-      }
-      f32 height =
-          obj->b9db == 0x17 ? 0.0f : *(f32 *)((u8 *)obj->p54->p24 + 0xbc);
-      FUN_004cffa0(obj, 0, height, g_unk00851b4c, 0);
-    }
-  } else if (obj->b24d != 0 ||
-             *(f32 *)((char *)obj + 0x1210) >=
-                 *(f32 *)((u8 *)character->p24 + 0xdc) ||
-             obj->surface == 0x1a) {
-    u8 *data = (u8 *)character->p24;
-    if (data[0x22b] == 2 && *(u8 *)((char *)obj + 0x131c) == 1) {
-      FUN_004cffa0(obj, 0, *(f32 *)(data + 0xbc), g_unk00851b4c, 0);
-    } else {
-      FUN_004cffa0(obj, 0, 0.0f, g_unk00851b4c, 0);
-    }
-  }
-}
-
 // ---- 0x004d1100
 
 struct __declspec(align(16)) Unk4d1100VuVec {
