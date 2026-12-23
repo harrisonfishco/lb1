@@ -99,8 +99,7 @@ def compile_listing(src):
 
 def linker_name(obj, key):
     """The symbol functions_in_obj() demangled to `key`: the listing's PROC name."""
-    binary = match.lief.COFF.parse(str(obj))  # held: lief frees it under a live symbol iterator
-    symbols = [s.name for s in binary.symbols if s.type == 32 and s.section_idx > 0]
+    symbols = [s.name for s in match.coff.parse(obj).symbols if s.type == 32 and s.section_idx > 0]
     demangled = match.demangle(symbols)
     return next(s for s in symbols if demangled.get(s, s) == key)
 

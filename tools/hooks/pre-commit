@@ -24,7 +24,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 # need the devshell (lief/pefile/capstone, clang-format, wibo, VC8 env)
-if ! python3 -c 'import lief, pefile, capstone' 2>/dev/null || ! command -v clang-format >/dev/null; then
+if ! python3 -c 'import pefile, capstone' 2>/dev/null || ! command -v clang-format >/dev/null; then
   exec nix develop --command "$0" "$@"
 fi
 

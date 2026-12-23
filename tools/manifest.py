@@ -709,8 +709,8 @@ def verify(argv):
             fails.append((0, "-", rel, why))
             print(f"LINT  {why}")
             continue
-        obj = match.compile_tu(src)
-        objf = match.functions_in_obj(obj)
+        tu = reloccheck.TU(src, match.compile_tu(src))
+        objf = match.functions_in_obj(tu.obj)
         ok = []
         for addr, name, is_stub in ann:
             try:
@@ -732,7 +732,7 @@ def verify(argv):
                 bad += 1
                 fails.append((addr, name, rel, why))
                 print(f"DIFF  {addr:08x} {name}: {why}   [{rel}]")
-        built.append((src, obj, ok))
+        built.append((tu, ok))
     # Whole-tree checks: they need every file built (a missing one could make a
     # callee resolve to a namesake), not every function matching.
     if not files and complete:
@@ -740,9 +740,8 @@ def verify(argv):
             other += 1
             fails.append((0, "-", "layout", why))
             print(f"LAYOUT  {why}")
-        tus = [(reloccheck.TU(src, obj), ok) for src, obj, ok in built]
-        ck = reloccheck.Checker([tu for tu, _ in tus], Recorded(man))
-        for tu, ok in tus:
+        ck = reloccheck.Checker([tu for tu, _ in built], Recorded(man))
+        for tu, ok in built:
             for addr, name in ok:
                 for off, msg in ck.check(tu, addr, name, False):
                     good -= 1

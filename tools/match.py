@@ -24,9 +24,12 @@ import atexit, hashlib, json, os, pickle, re, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
-import lief, pefile
+import pefile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import coff  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOBatman.exe"))
@@ -90,7 +93,7 @@ class Memo:
 
     def __init__(self, name):
         code = hashlib.sha1()
-        for f in ("match.py", "reloccheck.py"):
+        for f in ("match.py", "reloccheck.py", "coff.py"):
             code.update((Path(__file__).parent / f).read_bytes())
         self.path = BUILD / "memo" / f"{name}-{code.hexdigest()[:12]}"
         self.old, self.used, self.dirty = None, {}, False
@@ -307,33 +310,39 @@ def preprocess(src):
             out.append((cur, line))
     return out
 
+_DEMANGLED = {}  # mangled -> demangled, or None
+
 def demangle(names):
-    r = subprocess.run(["llvm-undname"], input="\n".join(names) + "\n", capture_output=True, text=True)
-    # llvm-undname prints "mangled\n\ndemangled\n\n" per name
-    chunks = [c for c in r.stdout.split("\n\n") if c.strip()]
-    out = {}
-    for c in chunks:
-        parts = c.strip().split("\n")
-        if len(parts) >= 2:
-            out[parts[0].strip()] = parts[-1].strip()
-    return out
+    """{mangled: demangled} of the C++ names (?...) among names. llvm-undname
+    takes longer to start than to run, so it only sees names not asked before."""
+    new = [n for n in names if n[:1] == "?" and n not in _DEMANGLED]
+    if new:
+        _DEMANGLED.update(dict.fromkeys(new))
+        r = subprocess.run(["llvm-undname"], input="\n".join(new) + "\n", capture_output=True, text=True)
+        # llvm-undname prints "mangled\n\ndemangled\n\n" per name
+        for c in r.stdout.split("\n\n"):
+            parts = c.strip().split("\n")
+            if len(parts) >= 2:
+                _DEMANGLED[parts[0].strip()] = parts[-1].strip()
+    return {n: d for n in names if (d := _DEMANGLED.get(n)) is not None}
 
 def functions_in_obj(obj):
-    """{demangled: (bytes, {reloc offset: target symbol})} for every function symbol."""
-    o = lief.COFF.parse(str(obj))
-    secs = list(o.sections)
+    """{demangled: (bytes, {reloc offset: target symbol})} for every function symbol
+    of an object file, or of one coff.parse() already read."""
+    o = obj if isinstance(obj, coff.Object) else coff.parse(obj)
+    secs = o.sections
     syms = [s for s in o.symbols if s.type == 32 and s.section_idx > 0]
-    rnames = {r.symbol.name for sec in secs for r in sec.relocations if getattr(r, "symbol", None)}
+    rnames = {r.symbol.name for sec in secs for r in sec.relocations if r.symbol}
     dem = demangle([s.name for s in syms] + sorted(rnames))
     short = lambda n: re.sub(r".*?(\b[\w:~]+)\s*\(.*", r"\1", dem.get(n, n)) if n else ""
     out = {}
     for s in syms:
         sec = secs[s.section_idx - 1]
-        data = bytes(sec.content)[s.value:]
+        data = sec.content[s.value:]
         relocs = {}
         for r in sec.relocations:
             if r.address >= s.value:
-                name = r.symbol.name if getattr(r, "symbol", None) else ""
+                name = r.symbol.name if r.symbol else ""
                 relocs[r.address - s.value] = short(name).lstrip("_")
         out[dem.get(s.name, s.name)] = (data, relocs)
     return out
@@ -373,8 +382,9 @@ def find(funcs, name, sig=None):
     @Name@N (fastcall)."""
     want = re.compile(r"(^|[\s:*&])" + re.escape(name) + r"\(")
     c_sym = re.compile(r"^[_@]" + re.escape(name.split("::")[-1]) + r"(@\d+)?$")
-    plain = {k: untemplate(k) for k in funcs}
-    hits = [k for k in funcs if want.search(plain[k]) or c_sym.match(k)]
+    last = name.split("::")[-1]  # a cheap test first: a file can hold hundreds
+    plain = {k: untemplate(k) for k in funcs if last in k}
+    hits = [k for k in plain if want.search(plain[k]) or c_sym.match(k)]
     if len(hits) > 1 and sig is not None:  # overloads: compare parameter lists
         args = {k: params_of(plain[k][want.search(plain[k]).end() - 1:]) if want.search(plain[k]) else None
                 for k in hits}
@@ -622,9 +632,9 @@ def main(argv):
     verbose = "-v" in argv
     only, only_names = parse_selectors(argv)
     files = {Path(a).resolve() for a in argv if a.endswith((".c", ".cpp"))}
-    pe = pefile.PE(str(EXE))
+    pe = pefile.PE(str(EXE), fast_load=True)  # a full parse counts every byte of the exe
     base = pe.OPTIONAL_HEADER.ImageBase
-    names, sizes = load_names(), orig_sizes()
+    names, sizes = lru_cache(load_names), orig_sizes()  # names: only for a diff that is shown
     total = matched = bad = seen = 0
     todo = []
     for src in sorted(list(SRC.rglob("*.cpp")) + list(SRC.rglob("*.c"))):
@@ -650,7 +660,7 @@ def main(argv):
     checker = None if missing else reloccheck.Checker(
         tus + [reloccheck.TU(src, obj_path(src)) for src in rest if obj_path(src).exists()], reloccheck.Exe())
     for tu, (src, ann) in zip(tus, todo):
-        funcs = functions_in_obj(tu.path)
+        funcs = functions_in_obj(tu.obj)
         for addr, name, is_stub in ann:
             seen += 1
             if is_stub:
@@ -676,7 +686,7 @@ def main(argv):
                 for off, msg in wrong:
                     print(f"  {C['y']}wrong target at +{off:#x}: {msg}{C['x']}")
                 if verbose or not (ok or wrong):  # wrong: the bytes are equal
-                    show(insns(orig, addr, len(orig), names=names), insns(code, addr, len(code), relocs=relocs), verbose)
+                    show(insns(orig, addr, len(orig), names=names()), insns(code, addr, len(code), relocs=relocs), verbose)
                 continue
             total += len(code); matched += len(code) if ok else 0; bad += 0 if ok else 1
             tag = f"{C['g']}{C['b']}MATCH{C['x']}" if ok else f"{C['r']}{C['b']}DIFF {C['x']}"
@@ -686,7 +696,7 @@ def main(argv):
             for off, msg in wrong:
                 print(f"  {C['y']}wrong target at +{off:#x}: {msg}{C['x']}")
             if verbose or not (ok or wrong):
-                show(insns(orig, addr, len(orig), names=names), insns(code, addr, len(code), relocs=relocs), verbose)
+                show(insns(orig, addr, len(orig), names=names()), insns(code, addr, len(code), relocs=relocs), verbose)
     if seen == 0 and (only or only_names):
         die("no annotated function matches " + " ".join(argv))
     if checker is None:

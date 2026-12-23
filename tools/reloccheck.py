@@ -37,11 +37,9 @@ from functools import cached_property
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import coff  # noqa: E402
 import match  # noqa: E402
-import lief, pefile  # noqa: E402
-
-DIR32 = lief.COFF.Relocation.TYPE.I386_DIR32     # lief packs the arch into the value
-REL32 = lief.COFF.Relocation.TYPE.I386_REL32
+import pefile  # noqa: E402
 ILT_LO, ILT_HI = 0x401005, 0x402996  # the re-link's 1309 incremental-link jmp thunks
 GLOBAL = re.compile(r"//\s*GLOBAL:\s*" + match.MODULE + r"\s+0x([0-9a-fA-F]+)")
 CALLCONV = re.compile(r"(?:__cdecl|__stdcall|__thiscall|__fastcall)\s+([\w:~]+)\s*\(")
@@ -120,11 +118,11 @@ class TU:
 
     @cached_property
     def obj(self):
-        return lief.COFF.parse(str(self.path))
+        return coff.parse(self.path)
 
     @cached_property
     def secs(self):
-        return list(self.obj.sections)
+        return self.obj.sections
 
     @cached_property
     def dem(self):
@@ -162,7 +160,7 @@ class Exe:
     """The original's operands, from the exe."""
 
     def __init__(self):
-        self.pe = pefile.PE(str(match.EXE))
+        self.pe = pefile.PE(str(match.EXE), fast_load=True)
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
 
     def read(self, va, n):
@@ -193,7 +191,7 @@ class Exe:
 
 def literal(secs, sym, addend):
     """Our bytes of a string literal symbol, terminator included."""
-    data = bytes(secs[sym.section_idx - 1].content)
+    data = secs[sym.section_idx - 1].content
     st = sym.value + addend
     if sym.name.startswith("??_C@_1"):             # wide
         k = st
@@ -245,7 +243,7 @@ class Checker:
             return "ambiguous"
         if mine:
             return next(iter(mine))
-        if "`" in d or (sym.section_idx > 0 and str(sym.storage_class).endswith("STATIC")):
+        if "`" in d or (sym.section_idx > 0 and sym.storage_class == coff.STATIC):
             return "unverified"                    # a TU-local object: only its own file may name it
         a = self.glob.get(k, set())
         return next(iter(a)) if len(a) == 1 else "ambiguous" if a else "unverified"
@@ -257,14 +255,14 @@ class Checker:
         except LookupError:
             return bad
         sec = tu.secs[fs.section_idx - 1]
-        content = bytes(sec.content)
+        content = sec.content
         orig, n = self.orig, len(content) - fs.value
         for r in sec.relocations:
-            if r.address < fs.value or r.type not in (DIR32, REL32):
+            if r.address < fs.value or r.type not in (coff.DIR32, coff.REL32):
                 continue
             sym, off = r.symbol, r.address - fs.value
             addend = struct.unpack_from("<i", content, r.address)[0]
-            target = orig.operand(addr, n, off, r.type == REL32)
+            target = orig.operand(addr, n, off, r.type == coff.REL32)
             if target is None:
                 continue                                           # not an operand the original has
             target = orig.thunk(target)
