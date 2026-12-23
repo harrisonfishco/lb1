@@ -45,6 +45,14 @@ the diff shows. Right: what the source was. All seen on the address given.
   not the source's; give `spell.py` every permutation at once (0x005014a0).
 - [confirmed] **A store hoisted between a compare and its jump**: the same statement written
   in both sub-branches (0x00659d40).
+- [confirmed] **Two callee-saved registers swapped, or one register off down a whole
+  function**: the statement after an `if` written at the end of both arms (`return 1;`,
+  `if (!pos) return e;`, `o->slot = -1;`, `h.scene = p;`). The copies merge again but
+  count twice in the register priorities (0x0045fdf0, 0x00615490, 0x00637200, 0x0073b110,
+  0x0073b270). Or one read of a local spelled as the load it came from, `t = a[15];
+  if (a[15] != 0)` (0x0070b740). The same respelling can fix the operand order of an
+  x87 `fadd` (0x004883b0). `tools/permute.py --each copy_tail,reload` tries every such
+  place on every stub.
 - [confirmed] **A dead `cmp byte [x], 0`**: `if (flag) f = v; else f = v;` (0x00707840).
 - [confirmed] **Two flag stores that merge**: signed `i32` 1-bit bitfields (0x0079d0b0).
 - [confirmed] **A field stored, then passed**: `o->f = g; f(o->f)`, no second read of `g`

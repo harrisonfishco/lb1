@@ -1314,11 +1314,65 @@ def rule_float_type(func):
             yield Site([(a + match.start(1), a + match.end(1), new)], "float_type", f"line {stmt.location.line}", False)
 
 
+def rule_copy_tail(func):
+    """`if (c) { A } S` -> `if (c) { A S } else { S }`: the same statement at the end of both arms.
+
+    c2 merges the two copies again but counts both in its register priorities."""
+    jumps = (K.RETURN_STMT, K.CONTINUE_STMT, K.BREAK_STMT, K.GOTO_STMT)
+    for _, stmts in _runs(func):
+        for stmt, tail in zip(stmts, stmts[1:]):
+            if stmt.kind != K.IF_STMT or tail.kind in (K.DECL_STMT, K.LABEL_STMT, K.CASE_STMT, K.DEFAULT_STMT):
+                continue
+            copy = func.full_src(tail)
+            if len(copy) > 300:
+                continue
+            arms = []
+            for arm in [*func.children(stmt)[1:], None][:2]:
+                inner = func.children(arm) if arm is not None and arm.kind == K.COMPOUND_STMT else [arm] if arm else []
+                if inner and inner[-1].kind in jumps:
+                    arms.append(func.full_src(arm))
+                elif arm is None:
+                    arms.append(f"{{\n{copy}\n}}")
+                else:
+                    arms.append(f"{{\n{func.full_src(arm)}\n{copy}\n}}")
+            cond = func.src(func.children(stmt)[0])
+            yield Site([(func.full(stmt)[0], func.full(tail)[1], f"if ({cond}) {arms[0]} else {arms[1]}")],
+                       "copy_tail", f"line {stmt.location.line}")
+
+
+def rule_reload(func):
+    """`t = p->f; ... if (t)` -> `if (p->f)`: one later read of a local spelled as the load it came from."""
+    for _, stmts in _runs(func):
+        for i, stmt in enumerate(stmts):
+            pair = _assignment(func, stmt)
+            if pair is None or rewrite.strip(pair[0]).kind != K.DECL_REF_EXPR:
+                continue
+            yield from _reload(func, _same(func.src(pair[0])), func.src(pair[1]), stmts[i + 1:i + 4])
+    for compound in [func.body, *(n for n in func.nodes if n.kind == K.COMPOUND_STMT)]:
+        stmts = func.children(compound)
+        for i, stmt in enumerate(stmts):
+            if stmt.kind != K.DECL_STMT:
+                continue
+            for decl in func.children(stmt):
+                parts = func.children(decl) if decl.kind == K.VAR_DECL else []
+                if parts and "=" in func.src(stmt):
+                    yield from _reload(func, decl.spelling, func.src(parts[-1]), stmts[i + 1:i + 4])
+
+
+def _reload(func, name, value, later_stmts):
+    if not re.search(r"\[|->|\.|\*", value) or re.search(r"\w\(|\+\+|--", value):
+        return
+    for later in later_stmts:
+        for node in [later, *func.walk(later)]:
+            if node.kind == K.DECL_REF_EXPR and node.spelling == name and _rvalue(func, node):
+                yield Site([(*func.span(node), f"({value})")], "reload", f"line {node.location.line}", False)
+
+
 RULES = [rule_decl_order, rule_split_multi_decl, rule_copy_param, rule_reuse_variable, rule_split_local,
          rule_temp_expr, rule_hoist_load, rule_reassociate, rule_incdec, rule_loop_form, rule_guard_tail,
          rule_ternary, rule_element_pointer, rule_inline_pointer, rule_inline_cast, rule_int_type, rule_struct_copy,
          rule_decl_init, rule_stored_value, rule_two_steps, rule_override, rule_switch, rule_nest_test, rule_guard_loop,
-         rule_move_statement, rule_float_type, rule_rewrite, rule_unnatural]
+         rule_move_statement, rule_float_type, rule_copy_tail, rule_reload, rule_rewrite, rule_unnatural]
 
 
 YODA = re.compile(r"^[\s(]*(-?\d[\w.]*|0x\w+|NULL|'[^']*')[\s)]*(==|!=|<=|>=|<|>)[^=]")

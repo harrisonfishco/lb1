@@ -4,6 +4,7 @@
     tools/permute.py 0x0040c450 [--minutes 3]       one function (address or name)
     tools/permute.py --batch [--minutes 3]          every STUB scoring 95%+ (lane L2)
     tools/permute.py 0x0040c450 --from-file f.cpp   start from the definition in f.cpp
+    tools/permute.py --each copy_tail,reload        every STUB, every site of those rules
     make permute FUNC=0x0040c450
 
 Candidates are random stacks of 1-3 mutations (tools/mutate.py, saga-pc's rules;
@@ -39,6 +40,14 @@ search() is the entry point for the loop: it returns the whole function text
 ready for the loop's gate. Results go to build/permute/: `<addr>.patch` and one
 JSON line per function in journal.jsonl; with --batch, functions already in the
 journal are skipped. Nothing in src/ is changed.
+
+`--each KINDS [FUNC]` is not random: it tries every site of the named mutation
+kinds once, keeps the best, and repeats until nothing improves. Without FUNC it
+runs over every stub (`--workers` at a time, an hour or more with 4); finished
+stubs are listed in build/permute/each-KINDS.done and skipped by the next run,
+so an interrupted pass resumes with the same command (delete the file to start
+over). A better score is only a lead: check in tools/match.py that the original
+has the instructions the new spelling adds (`reload` often gains score without).
 
 Ported from saga-pc's tools/matching/permute2.py (GPL-3.0,
 https://github.com/opensagadev/saga-pc): the search policy and the minimiser
@@ -550,6 +559,65 @@ def run(sel, args, record):
     return r
 
 
+# --- one kind at a time (--each) -------------------------------------------
+
+def each(job):
+    """Greedy pass over the sites of `kinds` for one function: (address, report line or None)."""
+    addr, kinds = job
+    work = WORK / f"each_{addr:08x}"
+    try:
+        src, addr, name = locate(addr)
+        text = src.read_bytes().decode("latin-1")
+        start, _, end = attempt.span(text, addr)
+        prefix, suffix = text[:start], text[end:]
+        shutil.rmtree(work, ignore_errors=True)
+        judge = attempt.Judge()
+        parser = mutate.Parser(src, rewrite.analysis_args(src))
+        code, path, symbol, first, best = text[start:end], [], None, None, None
+        while len(path) < 12:
+            whole = prefix + code + suffix
+            tu = parser.parse(whole)
+            func = mutate.Function(tu, whole, src, name.split("::")[-1], offset=attempt.span(whole, addr)[1])
+            sites = [s for s in mutate.sites(func) if s.kind in kinds]
+            if not sites:
+                break
+            if first is None:
+                first = best = judge.evaluate(src, addr, name, code, work / "main", text=text)
+                if "error" in first or first["exact"]:
+                    return job[0], None
+                symbol = judge.symbol(src, addr, name, work / "main" / "out.obj")
+            codes = [mutate.apply(whole, [s])[start:] for s in sites]
+            codes = [c[:len(c) - len(suffix)] for c in codes]
+            try:
+                unit = reduced.Unit(src, whole, start, start + len(code), tu, work / "unit")
+                unit.fit(code, symbol, attempt.read_function(work / "main" / "out.obj", symbol))
+                got = [judge.rank(addr, *g) if g else {"error": "compile"} for g in unit.compile(codes, symbol)]
+            except LookupError:
+                got = [judge.evaluate(src, addr, name, c, work / "full", text=text, symbol=symbol) for c in codes]
+            better = sorted((i for i, r in enumerate(got) if "error" not in r and key(r) > key(best)),
+                            key=lambda i: key(got[i]), reverse=True)
+            for i in better[:3]:
+                result = judge.evaluate(src, addr, name, codes[i], work / "main", text=text, symbol=symbol)
+                if "error" not in result and key(result) > key(best):
+                    code, best = codes[i], result
+                    path.append(sites[i].kind)
+                    break
+            else:
+                break
+            if best["exact"]:
+                break
+        if not path:
+            return job[0], None
+        rel = src.relative_to(match.ROOT).as_posix()
+        (WORK / f"{addr:08x}.patch").write_text(unified(src, text, prefix + code + suffix), encoding="latin-1")
+        score = "EXACT" if best["exact"] else best["score"]
+        return job[0], f"{addr:#010x} {first['score']} -> {score} {'+'.join(path)} {rel} {name}"
+    except (OSError, ValueError, LookupError, UnicodeError) as e:  # one stub must not stop the pass
+        return job[0], f"{addr:#010x} skipped: {e}"
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("func", nargs="?", help="address or name of a // FUNCTION: or // STUB:")
@@ -559,7 +627,31 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--neutral", type=float, default=0.15, help="probability of accepting an equal score")
     p.add_argument("--from-file", help="start from the function definition in this file (not journalled)")
+    p.add_argument("--each", help="comma separated mutation kinds: try every site (all stubs without FUNC)")
     args = p.parse_args()
+    if args.each:
+        kinds = frozenset(args.each.split(","))
+        WORK.mkdir(parents=True, exist_ok=True)
+        done = OUT / f"each-{'-'.join(sorted(kinds))}.done"
+        if args.func:
+            addrs = [locate(args.func)[1]]
+        else:
+            seen = set(done.read_text().split()) if done.exists() else set()
+            addrs = [a for f in sorted(match.SRC.rglob("*.cpp")) for a, _ in match.annotations(f, stubs=True)
+                     if f"{a:#010x}" not in seen]
+            print(f"{len(addrs)} stubs to try ({len(seen)} in {done.relative_to(match.ROOT)})", flush=True)
+        if not addrs:
+            return
+        workers = args.workers or max(1, (os.cpu_count() or 3) - 2)
+        # A fresh worker every 10 stubs: libclang and the judge's caches grow without bound.
+        with multiprocessing.get_context("fork").Pool(min(workers, len(addrs)), maxtasksperchild=10) as pool:
+            for addr, line in pool.imap_unordered(each, [(a, kinds) for a in addrs]):
+                if line:
+                    print(line, flush=True)
+                if not args.func:
+                    with done.open("a") as out:
+                        out.write(f"{addr:#010x}\n")
+        return
     if bool(args.func) == args.batch:
         p.error("name one function or use --batch")
     if args.batch:
