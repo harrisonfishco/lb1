@@ -840,8 +840,8 @@ def exe_progress(funcs, lib, by):
          sum(a[3] for a in linker), sum(a[2] for a in linker), "B"],
     ]
     badges = {"exe": ("LEGOBatman.exe", *file)}
-    for name, section in (("text", ".text"), ("rdata", ".rdata"), ("data", ".data"), ("idata", ".idata"),
-                          ("shr", ".shr"), ("const", "CONST"), ("rsrc", ".rsrc"), ("zeroed", ZEROED)):
+    for name, section in (("text", ".text"), ("rdata", ".rdata"), ("data", ".data"), ("rsrc", ".rsrc"),
+                          ("zeroed", ZEROED)):
         badges[name] = (section, *share(lambda s: s == section))
     badges["symbols"] = ("symbols defined", syms["data", "ours"] + syms["function", "ours"],
                          refs("data") + refs("function"))

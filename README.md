@@ -1,27 +1,17 @@
 # LB1
 
-[![game code matched](https://img.shields.io/endpoint?url=https://lb1.dev/badge.json&style=for-the-badge)](https://lb1.dev)
-
-The badge above counts the game's own functions. The goal is bigger: build
-`LEGOBatman.exe` from source until its hash is the original's. This is how much
-of each part comes out of `src/` today ([map](https://lb1.dev/#exe)):
-
-| from source | bytes | what it holds |
-|---|--:|---|
-| ![LEGOBatman.exe](https://img.shields.io/endpoint?url=https://lb1.dev/badge-exe.json) | 7,561,216 | the whole file: 4,096 bytes of headers and the sections below |
-| ![.text](https://img.shields.io/endpoint?url=https://lb1.dev/badge-text.json) | 4,517,888 | code: the game, static libraries, jump table, padding |
-| ![.rdata](https://img.shields.io/endpoint?url=https://lb1.dev/badge-rdata.json) | 933,888 | strings, constants, vtables, exception tables |
-| ![.data](https://img.shields.io/endpoint?url=https://lb1.dev/badge-data.json) | 565,248 | globals that start with a value |
-| ![.idata](https://img.shields.io/endpoint?url=https://lb1.dev/badge-idata.json) | 12,288 | import tables |
-| ![.shr](https://img.shields.io/endpoint?url=https://lb1.dev/badge-shr.json) | 4,096 | shared section |
-| ![CONST](https://img.shields.io/endpoint?url=https://lb1.dev/badge-const.json) | 4,096 | NVIDIA API names |
-| ![.rsrc](https://img.shields.io/endpoint?url=https://lb1.dev/badge-rsrc.json) | 1,519,616 | icons, version and data resources |
-| ![.data zeroed](https://img.shields.io/endpoint?url=https://lb1.dev/badge-zeroed.json) | 33,916,048 | the rest of `.data` in memory, all zero: not in the file |
-
-Before the hash can match, `src/` has to link:
-![symbols defined](https://img.shields.io/endpoint?url=https://lb1.dev/badge-symbols.json)
-of the functions and globals it refers to are also defined in it, under the same
-name and signature.
+<p align="center">
+  <a href="https://lb1.dev"><img alt="game code matched" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge.json&style=for-the-badge"></a>
+</p>
+<p align="center">
+  <a href="https://lb1.dev/#exe"><img alt="LEGOBatman.exe" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-exe.json&style=flat-square"></a>
+  <a href="https://lb1.dev/#exe"><img alt=".text" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-text.json&style=flat-square"></a>
+  <a href="https://lb1.dev/#exe"><img alt=".rdata" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-rdata.json&style=flat-square"></a>
+  <a href="https://lb1.dev/#exe"><img alt=".data" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-data.json&style=flat-square"></a>
+  <a href="https://lb1.dev/#exe"><img alt=".data zeroed" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-zeroed.json&style=flat-square"></a>
+  <a href="https://lb1.dev/#exe"><img alt=".rsrc" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-rsrc.json&style=flat-square"></a>
+  <a href="https://lb1.dev/#exe"><img alt="symbols defined" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-symbols.json&style=flat-square"></a>
+</p>
 
 Decompilation of LEGO Batman: The Videogame (2008, Windows): C and C++ that
 compiles to the exact bytes of the original. It is a work in progress;
