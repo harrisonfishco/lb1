@@ -4406,11 +4406,73 @@ extern void *g_unkb10534;
 // GLOBAL: LEGOBATMAN 0x029dcd38
 extern i32 g_unk029dcd38;
 // GLOBAL: LEGOBATMAN 0x029dcd3c
-extern i32 *g_unk029dcd3c;
+static i32 *g_unk029dcd3c = 0;
 // GLOBAL: LEGOBATMAN 0x009a1a2c
 static u32 g_unk009a1a2c = 10000;
 
-// STUB: LEGOBATMAN 0x006f5b20
+struct NULGTVERTEX {
+  f32 x, y, z;
+  u32 colour;
+  f32 u, v;
+};
+union NUPRIM_SBP {
+  NULGTVERTEX *vertex_ptr;
+  u32 addr;
+  void *void_ptr;
+};
+extern NUPRIM_SBP *NuPrimStreamBufferPointer;
+extern f32 NuPrimXScale, NuPrimYScale, NuPrimXBias, NuPrimYBias;
+
+// These three are here, not with their neighbours in
+// nurndrstat_android_unk.cpp: they share the two statics above with the
+// functions below (one unit in the original).
+// FUNCTION: LEGOBATMAN 0x006ef210
+void NuPrimFlushCount(void) {
+  *g_unk029dcd3c = g_unk029dcd38;
+  g_unk029dcd54 += g_unk029dcd38;
+  g_unk029dcd38 = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006ef240
+void NuPrimFlushCount2(void) {
+  *g_unk029dcd3c = g_unk029dcd38;
+  g_unk029dcd54 += g_unk029dcd38;
+  g_unk029dcd38 = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006ef270
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z) {
+  NuPrimStreamBufferPointer->vertex_ptr->x = NuPrimXScale * x + NuPrimXBias;
+  NuPrimStreamBufferPointer->vertex_ptr->y = NuPrimYScale * y + NuPrimYBias;
+  NuPrimStreamBufferPointer->vertex_ptr->z = z;
+  NuPrimStreamBufferPointer->addr += sizeof(NULGTVERTEX);
+  g_unk029dcd38++;
+
+  if (g_unk009a1a2c == 0x10 && (g_unk029dcd38 & 1) == 0) {
+    /* Expand the two sprite corners just written into two triangles. */
+    NULGTVERTEX *next = NuPrimStreamBufferPointer->vertex_ptr;
+    NuPrimStreamBufferPointer->void_ptr = next + 4;
+    g_unk029dcd38 += 4;
+    next[0] = next[-1];
+    next[1] = next[-1];
+    next[2].x = next[-2].x;
+    next[2].y = next[-1].y;
+    next[2].z = next[-1].z;
+    next[2].colour = next[-1].colour;
+    next[2].u = next[-2].u;
+    next[2].v = next[-1].v;
+    next[-1].x = next[0].x;
+    next[-1].y = next[-2].y;
+    next[-1].z = next[-2].z;
+    next[-1].colour = next[-2].colour;
+    next[-1].u = next[0].u;
+    next[-1].v = next[-2].v;
+    next[3] = next[-2];
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006f5b20
 void FUN_006f5b20(u32 primitive_type, u32 vertex_format, PrimMtl *material) {
   PartList_s *list;
   Unk006f16d0Cursor *primitive_buffer;

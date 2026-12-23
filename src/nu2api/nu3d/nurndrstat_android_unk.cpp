@@ -2269,23 +2269,6 @@ void LinkDmaParticalSets(DEBRIS_PARTICLE_CHUNK **chunks, i32 count) {
   }
 }
 
-struct NULGTVERTEX {
-  f32 x, y, z;
-  u32 colour;
-  f32 u, v;
-};
-union NUPRIM_SBP {
-  NULGTVERTEX *vertex_ptr;
-  u32 addr;
-  void *void_ptr;
-};
-extern NUPRIM_SBP *NuPrimStreamBufferPointer;
-extern i32 NuPrimVertexCount;
-extern i32 NuPrimCurrentPrimitiveType;
-extern f32 NuPrimXScale, NuPrimYScale, NuPrimXBias, NuPrimYBias;
-
-extern i32 g_unk029dcd38;
-extern i32 *g_unk029dcd3c;
 extern i32 g_unk029dcd54;
 
 // FUNCTION: LEGOBATMAN 0x006ee6e0
@@ -2621,52 +2604,6 @@ void Unk_006ef1e0(void) {
     FUN_00531520((Unk_VtObj *)g_unk029d106c);
     NudxFw_D3DEndCriticalSection();
     g_unk029d1040 = 0;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x006ef210
-void NuPrimFlushCount(void) {
-  *g_unk029dcd3c = g_unk029dcd38;
-  g_unk029dcd54 += g_unk029dcd38;
-  g_unk029dcd38 = 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x006ef240
-void NuPrimFlushCount2(void) {
-  *g_unk029dcd3c = g_unk029dcd38;
-  g_unk029dcd54 += g_unk029dcd38;
-  g_unk029dcd38 = 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x006ef270
-// from saga-pc nu2api/nu3d_pc_includes.cpp
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z) {
-  NuPrimStreamBufferPointer->vertex_ptr->x = NuPrimXScale * x + NuPrimXBias;
-  NuPrimStreamBufferPointer->vertex_ptr->y = NuPrimYScale * y + NuPrimYBias;
-  NuPrimStreamBufferPointer->vertex_ptr->z = z;
-  NuPrimStreamBufferPointer->addr += sizeof(NULGTVERTEX);
-  NuPrimVertexCount++;
-
-  if (NuPrimCurrentPrimitiveType == 0x10 && (NuPrimVertexCount & 1) == 0) {
-    /* Expand the two sprite corners just written into two triangles. */
-    NULGTVERTEX *next = NuPrimStreamBufferPointer->vertex_ptr;
-    NuPrimStreamBufferPointer->void_ptr = next + 4;
-    NuPrimVertexCount += 4;
-    next[0] = next[-1];
-    next[1] = next[-1];
-    next[2].x = next[-2].x;
-    next[2].y = next[-1].y;
-    next[2].z = next[-1].z;
-    next[2].colour = next[-1].colour;
-    next[2].u = next[-2].u;
-    next[2].v = next[-1].v;
-    next[-1].x = next[0].x;
-    next[-1].y = next[-2].y;
-    next[-1].z = next[-2].z;
-    next[-1].colour = next[-2].colour;
-    next[-1].u = next[0].u;
-    next[-1].v = next[-2].v;
-    next[3] = next[-2];
   }
 }
 

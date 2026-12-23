@@ -1472,7 +1472,7 @@ extern Unk0050b6a0Obj *g_unk009cec68;
 // GLOBAL: LEGOBATMAN 0x009cec6c
 extern Unk0050b6a0Obj *g_unk009cec6c;
 // GLOBAL: LEGOBATMAN 0x00945620
-extern f32 g_unk00945620;
+static f32 g_unk00945620 = 16.0f;
 // GLOBAL: LEGOBATMAN 0x00945624
 extern f32 g_unk00945624;
 // GLOBAL: LEGOBATMAN 0x00945628
@@ -1747,7 +1747,7 @@ extern char g_unk009ca330[];
 struct Cam00705500;
 Cam00705500 *NuDynamicLightAlloc(void);
 
-// STUB: LEGOBATMAN 0x0050a9f0
+// FUNCTION: LEGOBATMAN 0x0050a9f0
 void EvilArctic_A_Init(WORLDINFO_s *world) {
   NuSpecialFind(world->scn140, (nuhspecial_s *)g_unk009ca300, "spotlight1null",
                 0);
