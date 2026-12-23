@@ -662,8 +662,15 @@ the diff shows. Right: what the source was. All seen on the address given.
     it into the file that defines NuAnimDataCalcTime and NuAnimCurveCalcVal2; one of the two was not enough.
   - the empty hook 0x006fceb0 as `extern` costs registers over the whole function: 0x0073b470 went from
     50.0% to 86.4% with the static empty `NuErrorUnk006fceb0(...)` and its `Unk_HookUser_` in the file.
+  - the same for a global only two functions use: check its users in the exe (`objdump | grep`), not in
+    `src/`, where stand-ins read it too. The material pool (0x029f189c, 0x029ee864) looked shared by five
+    files and is private to two functions; together in one file with `static` both match (0x007349e0,
+    0x00727b60). Same for 0x009cb0c0 (0x004b8940).
   - To test it: put `__declspec(noinline) T callee(...) { ... }` with a dummy body above the stub. A jump
     of several points is a lead; under two points is usually chance.
+- [confirmed] **A register parameter narrowed into a bit-field**: `and eax,0xff; mov ebx,eax; shl ebx,4`
+  is a store to a *signed* `i16 : 8` bit-field. With `u16 : 8` VC8 reads one byte of the parameter and
+  passes it on the stack; with a hand-written mask and shift the registers swap (0x00727b60).
 - [confirmed] **Five small shapes** (2026-12-23):
   - a parameter loaded at entry where ours loads it before the loop: the function is `static`
     (no jmp thunk, one caller in the file; 0x00485540).
