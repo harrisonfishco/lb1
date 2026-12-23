@@ -2026,37 +2026,48 @@ void fun_005e0b60(NUDISPLAY_LIST_VIEW *scene) {
 
 // STUB: LEGOBATMAN 0x00722300
 static void FUN_00722300(Unk722300 *s) {
-  i32 e = 0;
-  if (s == 0 || s->table == 0 || *(i32 *)s->table == 0) {
+  i32 material_index = 0;
+  u32 flags;
+  u8 *current;
+  u8 *other;
+  Unk722300Item **items;
+  i32 bytes;
+  i32 byte_index;
+  if (s == 0 || s->table == 0 || s->table[0] == 0) {
     return;
   }
-  u8 *cur = s->buf[(s->flags >> 15) & 1];
-  Unk722300Item **items = s->items;
-  u8 *prev = s->buf[(~(s->flags >> 15)) & 1];
-  for (i32 k = 0; k < (u32)(s->count + 7) >> 3; k++, cur++, prev++) {
-    u32 c = *cur;
-    if (c == *prev) {
-      e += 8;
-      continue;
-    }
-    for (i32 b = 0; b < 8; b++) {
-      Unk722300Item *it = items[e];
-      Unk722300Tex *t = s->table[it->idx];
-      u32 set = (*cur >> b) & 1;
-      u32 ok;
-      if (s->table[it->idx] == 0) {
-        ok = set;
-      } else if (set == 0) {
-        ok = 0;
-      } else if (g_unk009d10c4 != 1) {
-        ok = t->f8 != 0xff;
-      } else {
-        ok = t->f8 != 0xff && (u32)(t->fa + t->f9 + t->f8) != 0;
-      }
-      it->flag->vis = ok ? 0 : 1;
-      e++;
-      if (e >= s->count) {
-        return;
+  flags = s->flags >> 15;
+  current = s->buf[flags & 1];
+  items = s->items;
+  bytes = (i32)((u32)(s->count + 7) >> 3);
+  other = s->buf[~flags & 1];
+  for (byte_index = 0; byte_index < bytes; ++byte_index) {
+    u8 value = current[byte_index];
+    if (value == other[byte_index]) {
+      material_index += 8;
+    } else {
+      i32 bit;
+      for (bit = 0; bit < 8; ++bit) {
+        i32 enabled = (value >> bit) & 1;
+        Unk722300Item *item = items[material_index];
+        Unk722300Tex *material = s->table[item->idx];
+        if (material != 0 && enabled != 0) {
+          if (g_unk009d10c4 != 1) {
+            enabled = material->f8 != 0xff;
+          } else {
+            enabled = material->f8 == 0xff ||
+                      material->f8 + material->f9 + material->fa == 0;
+          }
+        }
+        if (enabled) {
+          item->flag->vis = 0;
+        } else {
+          item->flag->vis = 1;
+        }
+        ++material_index;
+        if (material_index >= (i32)s->count) {
+          return;
+        }
       }
     }
   }

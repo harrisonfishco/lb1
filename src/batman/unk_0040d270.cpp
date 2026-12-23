@@ -247,27 +247,23 @@ static __forceinline i32 Unk_WorldFlag_0040d7a0(void) {
   return 0;
 }
 static __forceinline i32 Unk_IsBat_0040d7a0(GameObject_s *o) {
-  i32 r;
-  if (o->type15b0 == g_unk009363b4 || o->type15b0 == g_unk009363b8)
-    r = 1;
+  if ((o->type15b0 == g_unk009363b4 || o->type15b0 == g_unk009363b8) != 0)
+    return 1;
   else
-    r = 0;
-  return r;
+    return 0;
 }
 static __forceinline i32 Unk_IsTarget_0040d7a0(GameObject_s *o) {
-  i32 r;
-  if (o->type15b0 == g_unk00936418 || o->type15b0 == g_unk00936410 ||
-      o->type15b0 == g_unk00936420)
-    r = 1;
+  if ((o->type15b0 == g_unk00936418 || o->type15b0 == g_unk00936410 ||
+       o->type15b0 == g_unk00936420) != 0)
+    return 1;
   else
-    r = 0;
-  return r;
+    return 0;
 }
 static __forceinline i32 Unk_AnySide_0040d7a0(GameObject_s *o) {
   return ((Ctx40d7a0Inner *)o->p54->p24)->any_side;
 }
 
-// STUB: LEGOBATMAN 0x0040d7a0
+// FUNCTION: LEGOBATMAN 0x0040d7a0
 i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
   World40d7a0 *world = (World40d7a0 *)w;
   GameObject_s *object = (GameObject_s *)obj;
@@ -287,6 +283,7 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
   GameObject_s *nearest_object;
   GameObject_s *candidate;
   i32 i;
+  i32 count;
   NuVecRotateY(&forward, &v001, (u16)object->facing_angle);
   selected = 0;
   selected_distance = 64.0f;
@@ -295,15 +292,21 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
   nearest_distance = 16.0f;
   candidate = Obj;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
+    i8 context;
     if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000) ||
-        candidate->b257 != 0 || (CInfo[candidate->b9db].flags & 0x8000) ||
+        candidate->b257 != 0 ||
+        (CInfo[context = candidate->b9db].flags & 0x8000) ||
         candidate->b254 == 0 || candidate == object || candidate->b24c != -1 ||
-        candidate->b9db == 0x3b || candidate->b9db == 0x39 ||
-        candidate->b9db == 0x3c)
+        context == 0x3b || context == 0x39 || context == 0x3c)
       continue;
-    if (!Unk_AnySide_0040d7a0(candidate) &&
-        !(Unk_WorldFlag_0040d7a0() & Unk_IsBat_0040d7a0(object) &
-          Unk_IsTarget_0040d7a0(candidate)) &&
+    i32 any_side = Unk_AnySide_0040d7a0(candidate);
+    if (any_side == 0) {
+      i32 bat = Unk_WorldFlag_0040d7a0();
+      bat &= Unk_IsBat_0040d7a0(object);
+      bat &= Unk_IsTarget_0040d7a0(candidate);
+      any_side = bat;
+    }
+    if (any_side == 0 &&
         ((object->flags1f8 & 0x10004) ||
          !((candidate->flags1f8 ^ object->flags1f8) & 0x10001)))
       continue;
@@ -314,7 +317,7 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
     if (world->level == g_unk009ca878 && (candidate->flags140c & 0x80000000))
       continue;
     if (world->level == g_unk009ca870 && (candidate->flags140c & 0x80000000) &&
-        candidate->b9db == 0x5b)
+        context == 0x5b)
       continue;
     if (automatic != 0) {
       distance = NuVecDistSqr((Unk40f6a0V *)&candidate->v80,
@@ -352,7 +355,6 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
     selected_position.z = first_object->v80.z;
   }
   if (automatic == 0) {
-    i32 count;
     DETONATOR_s *detonator = DetonatorSys_GetList(&count);
     if (detonator != 0) {
       for (i = 0; i < count; ++i, ++detonator) {
@@ -369,9 +371,9 @@ i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 automatic) {
                                   (Unk40f6a0V *)&object->v80, 0);
           if (distance < selected_distance) {
             selected_distance = distance;
-            selected_position = detonator->v0c;
             selected = detonator;
             selected_type = 1;
+            selected_position = detonator->v0c;
             platform = -1;
           }
         }
