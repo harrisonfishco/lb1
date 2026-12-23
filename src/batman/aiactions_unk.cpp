@@ -9968,10 +9968,14 @@ i32 Action_CreateSplineCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   if (min_distance != 1000000000.0 && max_distance != 1000000000.0) {
     f32 fraction = NuRandFloat();
     distance = (1.0f - fraction) * min_distance + fraction * max_distance;
+    if ((use_selected == 0 && spline_count == 0) || model_count == 0 ||
+        group_size <= 0)
+      return 1;
+  } else {
+    if ((use_selected == 0 && spline_count == 0) || model_count == 0 ||
+        group_size <= 0)
+      return 1;
   }
-  if ((use_selected == 0 && spline_count == 0) || model_count == 0 ||
-      group_size <= 0)
-    return 1;
   spline = use_selected ? script_spline_selected
                         : splines[qrand() / (0xffff / spline_count + 1)];
   model = models[NuRand(NULL) % model_count];

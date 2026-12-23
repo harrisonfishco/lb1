@@ -1143,7 +1143,8 @@ void FUN_0064b630(char *o, i32 jump) {
           if (frame >= 1.0f && *pl >= frame &&
               0.0f < *(f32 *)((char *)pad + 0x28) &&
               NuFabs(PushingTowardsAngle(
-                  GamePad_InputAngle((GameObject_s *)o, pad),
+                  GamePad_InputAngle((GameObject_s *)o,
+                                     *(GAMEPAD_s **)(o + 0x112c)),
                   (*(TIGHTROPE **)(o + 0x9bc))->angle)) >
                   NuSinApprox((i32)(g_unk00966a80 << 16) / 360 + 0x4000)) {
             FUN_0064aed0(o, 0);
@@ -1162,8 +1163,9 @@ void FUN_0064b630(char *o, i32 jump) {
         TightRope_Release((GameObject_s *)o);
         FUN_005cf760(o, 0, -1);
         TIGHTROPE *r = *(TIGHTROPE **)(o + 0x9bc);
-        f32 y =
-            (g_unk008510a4 > *(f32 *)(o + 0x988)) ? r->position.y : r->end.y;
+        f32 y = (g_unk008510a4 > *(f32 *)(o + 0x988))
+                    ? (*(TIGHTROPE **)(o + 0x9bc))->position.y
+                    : r->end.y;
         FUN_005cf890(o,
                      (y + g_unk00851048) -
                          (*(f32 *)(o + 0x1524) * *(f32 *)(o + 0xa8) +

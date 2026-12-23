@@ -1153,26 +1153,30 @@ void FUN_0063ca10(Unk63ca10Obj *o) {
       if (ParticlesPerSecond(5.0f, g_unk00a95fe0) > 0) {
         NewBuzzFrames((nupad_s *)o->pad->pad, 1, 0);
       }
-    } else if (p->mode == 0) {
-      if (o->model->anims[o->s9d0] != 0 &&
-          AnimListFrame((CHARACTERMODEL_s *)o->model, o->s9d0, 1) > 0.0f &&
-          AnimPlaying((ANIMPACKET_s *)o->packet, o->s9d0, 1, 0) != NULL) {
-        anim_hit = 1;
-        if (o->f48 & 1) {
-          GameAudio_PlaySfx(0x9b, &o->pos19c, 0, 0);
-          NewBuzzFrames((nupad_s *)o->pad->pad, 2, 0);
-          FUN_0063c990(o, g_unk00966638, -1);
-        }
-        if (o->f48 & 2) {
-          GameAudio_PlaySfx(0x9c, &o->pos19c, 0, 0);
-          PlayGruntSfx((GameObject_s *)o);
-          NewBuzzFrames((nupad_s *)o->pad->pad, 1, 0);
-          FUN_0063c990(o, -1, g_unk009622f4);
+      speed = GizDig_GetSpeed((DigObjView *)o);
+      dur = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1) / speed;
+    } else {
+      if (o->target->mode == 0) {
+        if (o->model->anims[o->s9d0] != 0 &&
+            AnimListFrame((CHARACTERMODEL_s *)o->model, o->s9d0, 1) > 0.0f &&
+            AnimPlaying((ANIMPACKET_s *)o->packet, o->s9d0, 1, 0) != NULL) {
+          anim_hit = 1;
+          if (o->f48 & 1) {
+            GameAudio_PlaySfx(0x9b, &o->pos19c, 0, 0);
+            NewBuzzFrames((nupad_s *)o->pad->pad, 2, 0);
+            FUN_0063c990(o, g_unk00966638, -1);
+          }
+          if (o->f48 & 2) {
+            GameAudio_PlaySfx(0x9c, &o->pos19c, 0, 0);
+            PlayGruntSfx((GameObject_s *)o);
+            NewBuzzFrames((nupad_s *)o->pad->pad, 1, 0);
+            FUN_0063c990(o, -1, g_unk009622f4);
+          }
         }
       }
+      speed = GizDig_GetSpeed((DigObjView *)o);
+      dur = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1) / speed;
     }
-    speed = GizDig_GetSpeed((DigObjView *)o);
-    dur = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1) / speed;
     if (o->target->mode == 1) {
       mask = 0x20;
     } else if (o->target->mode == 0) {
@@ -1205,7 +1209,7 @@ void FUN_0063ca10(Unk63ca10Obj *o) {
       }
       return;
     }
-    if (p != NULL) {
+    if (o->target != NULL) {
       f32 t;
       u8 f = o->b9d9;
       if (!(f & 1)) {
@@ -1266,9 +1270,13 @@ void FUN_0063ca10(Unk63ca10Obj *o) {
     Unk63ca10Target *tg = NULL;
     if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x10) {
       has_a = 1;
-    }
-    if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x20) {
-      has_b = 1;
+      if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x20) {
+        has_b = 1;
+      }
+    } else {
+      if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x20) {
+        has_b = 1;
+      }
     }
     if (has_a) {
       sel = has_b ? 2 : 0;
@@ -1538,7 +1546,8 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
   for (i = 0; i < count; ++i) {
     record = &g_unk00acedd8[i];
     if (los != NULL && record->index != -1 &&
-        !(los->clear_bits[record->index >> 5] & (1u << (record->index & 31)))) {
+        !(los->clear_bits[record->index >> 5] &
+          (1u << (g_unk00acedd8[i].index & 31)))) {
       continue;
     }
     if (record->distance < best_distance) {

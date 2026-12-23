@@ -4607,7 +4607,7 @@ void ShopComputer::FUN_00517290() {
     i32 isMenu2 = (m == base + 0x3dc);
     i32 isMenu0 = (m == base + 0x38c);
     f32 off0 = (f32)sel * (0.13f / 1.8f) -
-               (0.13f / 1.8f) * (f32)count * *(f32 *)(m + 0x18);
+               (0.13f / 1.8f) * (f32)(*(i32 *)(m + 4)) * *(f32 *)(m + 0x18);
     i32 i = 0;
     i32 byteoff = sel * 4 - 0x10;
     for (;;) {
@@ -4648,10 +4648,10 @@ void ShopComputer::FUN_00517290() {
             NuMtlUpdate((SCMTL_s *)mt);
           }
         }
-        f32 x = (f32)(i - 4) * (0.13f / 1.8f) + off0;
-        x = x + (f64)0.5;
-        f32 t =
-            (x > 0.5f && j != sel) ? *(f32 *)(m + 0x1c) : -*(f32 *)(m + 0x1c);
+        f32 x = (f32)(i - 4) * (0.13f / 1.8f) + off0 + (f64)0.5;
+        f32 t = (x > 0.5f && j != sel)
+                    ? *(f32 *)((*(char **)(base + 0x4a4)) + 0x1c)
+                    : -*(f32 *)((*(char **)(base + 0x4a4)) + 0x1c);
         t = t * (f64)0.3f + x;
         f32 d = t - 0.5;
         f32 ad = d;

@@ -809,7 +809,7 @@ i32 Counter0058a240::Count(void) {
   return n;
 }
 
-// STUB: LEGOBATMAN 0x0058a2b0
+// FUNCTION: LEGOBATMAN 0x0058a2b0
 char *Counter0058a240::FindNext(char *prev) {
   if (!prev) {
     for (i32 i = 0; i < 0x20; i++) {
@@ -824,7 +824,7 @@ char *Counter0058a240::FindNext(char *prev) {
     return 0;
   }
   i32 i = *(signed char *)(prev + 0x80);
-  if (!tables[i])
+  if (!tables[*(signed char *)(prev + 0x80)])
     return 0;
   char **p = &tables[i];
   char *t = *p;
@@ -2645,7 +2645,9 @@ void FUN_0058cc00(void *a, void *b, void *c, i32 d, i32 e, void *f, i32 g,
                 f32 amp = strength * (f32)((i32)light->intensity & 15) * rtlwob;
                 spec->x += NuSinApprox(ang) * amp;
                 spec->y += NuCosApprox(ang) * amp;
-                spec->z += NuCosApprox(ang) * amp;
+                spec->z +=
+                    NuCosApprox(ang) *
+                    (strength * (f32)((i32)light->intensity & 15) * rtlwob);
               }
             }
             if (position != 0 && light->cast_shadow) {

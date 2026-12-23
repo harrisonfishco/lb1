@@ -3743,9 +3743,12 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out, short mode) {
     if (buf != NULL) {
       hdr = (NUDATHDR *)((buf->addr + 0xf) & ~0xf);
       buf->addr += size;
-      if (size_out != NULL)
+      if (size_out != NULL) {
         *size_out = size;
-      hdr->unknown = 0;
+        hdr->unknown = 0;
+      } else {
+        hdr->unknown = 0;
+      }
       p.addr = (unsigned int)hdr + sizeof(NUDATHDR) + len;
       hdr->name = (char *)(hdr + 1);
       NuStrCpy(hdr->name, name);

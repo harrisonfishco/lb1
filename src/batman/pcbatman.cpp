@@ -1045,7 +1045,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
         if (pad->analog_left_y < 0x20) {
           buttons[i] |= 0x1000;
         }
-        if (pad->analog_left_x > 0xe0) {
+        if (pads[i]->analog_left_x > 0xe0) {
           buttons[i] |= 0x2000;
         }
         if (pad->analog_left_x < 0x20) {
@@ -1150,9 +1150,13 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
         if (keyboard_deadzone > 10.0f) {
           keyboard_deadzone = 10.0f;
           sound = 6;
-        }
-        if (play_sound) {
-          play_sound(sound);
+          if (play_sound) {
+            play_sound(sound);
+          }
+        } else {
+          if (play_sound) {
+            play_sound(sound);
+          }
         }
       }
       if (PcControlButtons & 0xc000) {
@@ -1161,9 +1165,13 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
         if (keyboard_deadzone < 1.0f) {
           keyboard_deadzone = 1.0f;
           sound = 6;
-        }
-        if (play_sound) {
-          play_sound(sound);
+          if (play_sound) {
+            play_sound(sound);
+          }
+        } else {
+          if (play_sound) {
+            play_sound(sound);
+          }
         }
       }
       if (escape) {
@@ -1191,9 +1199,13 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
         if (deadzone[selected_player] > 100.0) {
           deadzone[selected_player] = 100.0f;
           sound = 6;
-        }
-        if (play_sound) {
-          play_sound(sound);
+          if (play_sound) {
+            play_sound(sound);
+          }
+        } else {
+          if (play_sound) {
+            play_sound(sound);
+          }
         }
       }
       if (PcControlButtons & 0xc000) {
@@ -1202,9 +1214,13 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
         if (deadzone[selected_player] < 16.0f) {
           deadzone[selected_player] = 16.0f;
           sound = 6;
-        }
-        if (play_sound) {
-          play_sound(sound);
+          if (play_sound) {
+            play_sound(sound);
+          }
+        } else {
+          if (play_sound) {
+            play_sound(sound);
+          }
         }
       }
       if (escape) {
@@ -1278,7 +1294,7 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
         phase = 3;
         result = 2;
       } else if (PcControlButtons & 0x40) {
-        PC_CONTROL_ITEM *item = &row->items[row->selected];
+        PC_CONTROL_ITEM *item = &rows[selected_row].items[row->selected];
         switch (item->kind) {
         case 4:
           if (play_sound) {

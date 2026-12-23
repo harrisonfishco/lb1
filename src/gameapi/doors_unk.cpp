@@ -567,7 +567,7 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
     if (object != NULL && door->level == world->level_idx &&
         (door->flags & 0x20) && door->spline->length >= 6) {
       nuvec_s *pts = door->spline->pts;
-      object->pos = pts[4];
+      object->pos = door->spline->pts[4];
       object->vel_z = object->vel_x = 0.0f;
       object->pos3dc = object->pos;
       AISysGetCharacterPathPos(WORLD->aisys, object, object->packet, 0xff, 1);

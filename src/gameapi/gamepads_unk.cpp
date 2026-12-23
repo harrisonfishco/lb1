@@ -1866,8 +1866,10 @@ void DoInput(WORLDINFO_s *world) {
   }
   if (PcInput_PortIsKeyboard(NuPadGetPort(1))) {
     keyboard_port = 1;
+    changed = PlayersDropInOut();
+  } else {
+    changed = PlayersDropInOut();
   }
-  changed = PlayersDropInOut();
   for (index = 0; index < 2; ++index) {
     InputAllowedPlayer_s *gamepad = &g_unk00a96388[index];
     InputAllowedPadFlags_s *pad = gamepad->pad;
@@ -1881,13 +1883,14 @@ void DoInput(WORLDINFO_s *world) {
                         (world->current_level->flags & 2)))) {
       if (Paused == 0 && GetMenuID() != -1) {
         idle = 0.0f;
-      } else if (player != 0 && (player->flags1fc & 0x80)) {
+      } else if (player != 0 &&
+                 ((DoInputPlayer *)Player[index])->flags1fc & 0x80) {
         if (input[index] != 1 && !player->dead && !(player->f1534 > 0.0f) &&
             !(player->f120c > 0.0f) &&
             !(NuVecDist(&player->position, &player->previous, 0) / FRAMETIME >
               player->model->data->fb0 * 0.05f) &&
             (input[index] == 0 ||
-             (pad->digital_buttons == 0 && gamepad->left_held == 0 &&
+             (gamepad->pad->digital_buttons == 0 && gamepad->left_held == 0 &&
               player->gamepad->f28 == 0.0f))) {
           idle = g_unk00ab399c[index] + FRAMETIME;
         }

@@ -1772,9 +1772,12 @@ static __forceinline f32 CurveDist(CurveV4 *a, CurveV4 *b) {
 // STUB: LEGOBATMAN 0x0071e890
 extern "C" void NuRndrCurve(f32 *pts, i32 count, i32 sub, f32 width, f32 h,
                             void *material, u32 colour, f32 maxd) {
-  if (!(0.0f < maxd))
+  if (!(0.0f < maxd)) {
     maxd = g_unk0085cae0;
-  g_unk029dcd40++;
+    g_unk029dcd40++;
+  } else {
+    g_unk029dcd40++;
+  }
   FUN_006ef3d0(1);
   width = width / (f32)(g_unk009a1e40 >> 1);
   FUN_006f5b20(12, 7, material);
@@ -1815,7 +1818,7 @@ extern "C" void NuRndrCurve(f32 *pts, i32 count, i32 sub, f32 width, f32 h,
       if (r)
         cnt += 6;
       dist += seglen;
-      u -= step;
+      u -= (1.0f / (f32)sub);
       prev = cur;
     }
     prev = B;

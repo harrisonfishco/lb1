@@ -403,7 +403,7 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *e, WORLDINFO_s *world,
     }
     ((Unk633ef0Bits *)&e->state)->drawn = 0;
     u32 st = e->state;
-    if (!(st & 4) || (st & 8) || !(st & 0x20)) {
+    if (!(e->state & 4) || (e->state & 8) || !(e->state & 0x20)) {
       continue;
     }
     if ((i8)e->b24 >= 0 && world->p2ad8[(i8)e->b24] == 0) {
@@ -449,14 +449,15 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *e, WORLDINFO_s *world,
         ResetShadowMapRendering();
       }
       ((Unk633ef0Bits *)&e->state)->drawn =
-          NuSpecialDrawAt(spec, (numtx_s *)m) != 0;
+          NuSpecialDrawAt((nuhspecial_s *)((u8 *)world->lev_objs + sp * 16),
+                          (numtx_s *)m) != 0;
       if (e->state & 0x10) {
         i16 s2 = *(i16 *)(typ + 0x2e);
         i16 s3 = *(i16 *)(typ + 0x30);
         if (s2 != -1 || s3 != -1) {
           ResetShadowMapRendering();
           sv.x = sv.y = sv.z = AreaPickupScale;
-          if (world->lev_objs[s2].active != 0) {
+          if (world->lev_objs[*(i16 *)(typ + 0x2e)].active != 0) {
             NuMtxSetScale((numtx_s *)m, (nuvec_s *)&sv);
             NuMtxRotateZInline(
                 m, -(i32)(u16)(i32)((f64)NuFmod(g_unk00a96020, 15.0f) / 15.0 *
@@ -465,7 +466,7 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *e, WORLDINFO_s *world,
             NuMtxTranslate((numtx_s *)m, &e->position);
             NuSpecialDrawAt(&world->lev_objs[s2].special, (numtx_s *)m);
           }
-          if (world->lev_objs[s3].active != 0) {
+          if (world->lev_objs[*(i16 *)(typ + 0x30)].active != 0) {
             NuMtxSetScale((numtx_s *)m, (nuvec_s *)&sv);
             NuMtxRotateZInline(
                 m, (i32)(u16)(i32)((f64)NuFmod(g_unk00a96020, 15.0f) / 15.0 *
@@ -486,10 +487,10 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *e, WORLDINFO_s *world,
       v.x = e->position.x;
       v.y = e->shadow_y + 0.005;
       v.z = e->position.z;
-      f32 k = 1.0f - d2 / rhalf;
       FUN_007328a0((f32 *)&v, *(f32 *)(typ + 0x14),
                    (u16)FUN_0073c990(
-                       k * ((Unk633ef0Level *)world->current_level)->intensity),
+                       (1.0f - d2 / rhalf) *
+                       ((Unk633ef0Level *)world->current_level)->intensity),
                    e->rot_x, 0, e->rot_z);
     }
     (void)type;

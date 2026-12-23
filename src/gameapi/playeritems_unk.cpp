@@ -4480,7 +4480,7 @@ void FUN_005f4e00(GameObject_s *obj) {
     i32 ca = CurrentAnim((ANIMPACKET_s *)(o + 8));
     if (ca != -1) {
       Unk5f4e00Slot **slot = &ob->p50->slots[ca];
-      if (*slot != 0 && ((*slot)->f4 & 0x100000)) {
+      if (ob->p50->slots[ca] != 0 && ((*slot)->f4 & 0x100000)) {
         flag = 1;
         FUN_005f4d80(obj, 0, 1);
       }
@@ -4521,7 +4521,7 @@ void FUN_005f4e00(GameObject_s *obj) {
       } else {
         i32 sel = ob->b9db;
         i32 act = *(i32 *)&g_unk00960550;
-        if (sel == act && ob->b9d9 == 4 && ob->p9bc == n)
+        if (ob->b9db == act && ob->b9d9 == 4 && ob->p9bc == n)
           goto seek_done;
         if (sel == act && ob->b9d9 == 5 && ob->p9bc == n)
           goto seek_done;

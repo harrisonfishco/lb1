@@ -146,7 +146,7 @@ void CamPadSway_005a1770(CamResetView *cam) {
             xv = (f32)((f32)pad->raw->rx - 127.5) * (1.0 / 127.5);
             yv = ((f32)pad->raw->ry - 127.5) * (1.0 / 127.5);
           } else {
-            xv = (f32)((f32)pad->raw->lx - 127.5) * (1.0 / 127.5);
+            xv = (f32)((f32)((*pp)->pad)->raw->lx - 127.5) * (1.0 / 127.5);
             yv = ((f32)pad->raw->ly - 127.5) * (1.0 / 127.5);
           }
           cam->f228 =

@@ -2029,8 +2029,7 @@ static void FUN_00722300(Unk722300 *s) {
   u8 *cur = s->buf[(s->flags >> 15) & 1];
   Unk722300Item **items = s->items;
   u8 *prev = s->buf[(~(s->flags >> 15)) & 1];
-  i32 n = (u32)(s->count + 7) >> 3;
-  for (i32 k = 0; k < n; k++, cur++, prev++) {
+  for (i32 k = 0; k < (u32)(s->count + 7) >> 3; k++, cur++, prev++) {
     u32 c = *cur;
     if (c == *prev) {
       e += 8;
@@ -2039,9 +2038,9 @@ static void FUN_00722300(Unk722300 *s) {
     for (i32 b = 0; b < 8; b++) {
       Unk722300Item *it = items[e];
       Unk722300Tex *t = s->table[it->idx];
-      u32 set = (c >> b) & 1;
+      u32 set = (*cur >> b) & 1;
       u32 ok;
-      if (t == 0) {
+      if (s->table[it->idx] == 0) {
         ok = set;
       } else if (set == 0) {
         ok = 0;

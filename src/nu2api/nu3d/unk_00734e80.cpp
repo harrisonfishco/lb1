@@ -3960,7 +3960,7 @@ int ClipLight738e60::FUN_00736250(ClipV4 *a, ClipV4 *b) {
   } else if (refit) {
     char *it = (char *)this + 0x180 + best * 0x2d0;
     for (i32 k = 0; k < 16; k++) {
-      ((f32 *)it)[k] = ((f32 *)m100)[k];
+      ((f32 *)((char *)this + 0x180 + best * 0x2d0))[k] = ((f32 *)m100)[k];
     }
     for (i32 k = 0; k < 16; k++) {
       ((f32 *)(it + 0x40))[k] = ((f32 *)m140)[k];

@@ -1559,14 +1559,14 @@ void FUN_005aaf40(char *world) {
           tp[j].z = NuSinApprox((u16)(NuFmod(g_unk00a96020, 1.217f) /
                                       1.2170000076293945 * 65536.0) +
                                 ctr2) *
-                        amp +
+                        (slack * 0.10000000149011612 * ((j + 1) / 6.0)) +
                     tp[j].z;
         }
       }
     }
     for (i32 j = 0; j < 6; j++) {
-      SeekVec(&g->rope_points[j].pos, &g->rope_points[j].pos, &tp[j],
-              g_unk0095fc38[j]);
+      SeekVec(&g->rope_points[j].pos, &g->rope_points[j].pos,
+              &g->target_rope_points[j], g_unk0095fc38[j]);
     }
   }
   for (i32 k = 0; k < 4; k++) {

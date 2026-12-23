@@ -177,10 +177,10 @@ struct Unk478770Obj {
   Unk478770Info *info; // 0x138
 };
 
-// STUB: LEGOBATMAN 0x00478770
+// FUNCTION: LEGOBATMAN 0x00478770
 f32 FUN_00478770(Unk478770Obj *obj) {
   Unk478770Info *p = obj->info;
-  if (p->kind != 0xc && p->kind != 0xb && p->kind != 0xa && p != 0)
+  if (p->kind != 0xc && p->kind != 0xb && p->kind != 0xa && obj->info != 0)
     return 1.0f;
   return 0.0f;
 }
@@ -1935,13 +1935,14 @@ void FUN_0047c860(Unk47e300State *ctx, Unk47c860Player *player, f32 x) {
       py = g_unk009437f8;
     }
     obj = g_unk00960894->panels + idx;
-    if (obj->on) {
+    if (g_unk00960894->panels[idx].on) {
       DrawPanel3DObject(px, (f32)(y - (f64)0.04f), 1.0f, g_unk00943800,
                         g_unk00943800, g_unk00943800, 0, 0, 0, obj, 0, alpha);
     }
     Text_MakeScore(player->score[i], buf);
     px = (i != 0) ? 0.12f : -0.12f;
-    FUN_0064c5d0(buf, 0, px + py, t, (f32)(g_unk00943804 + (f64)0.13f),
+    FUN_0064c5d0(buf, 0, ((i != 0) ? 0.12f : -0.12f) + py, t,
+                 (f32)(g_unk00943804 + (f64)0.13f),
                  ((u32)(u8)(alpha * 255.0) << 24) |
                      ((u32)(u8)g_unk00ad1a08 << 16) |
                      ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58,
@@ -1969,7 +1970,7 @@ void FUN_0047c860(Unk47e300State *ctx, Unk47c860Player *player, f32 x) {
     small = (f32)(dn * p);
     al = (u8)((1.0 - c) * 128.0);
     Text3DEx(buf2, 0.0f, 0.0f, 1.0f, small, small, small, 0, g_unk00966b58,
-             g_unk00966b5c, g_unk00ad1a08, al);
+             g_unk00966b5c, g_unk00ad1a08, (u8)((1.0 - c) * 128.0));
     Text3DEx(buf2, 0.0f, 0.0f, 1.0f, big, big, big, 0, g_unk00966b58,
              g_unk00966b5c, g_unk00ad1a08, al);
     s10 = (f32)(d * 1.5);

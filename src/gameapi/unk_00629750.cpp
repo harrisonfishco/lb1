@@ -644,9 +644,13 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
           } else {
             ResetMiniAnimPacket(&door->mini, g_unk00961aec);
           }
-        }
-        if (type->sfx_open != 0xffff) {
-          GameAudio_PlaySfxById((i16)type->sfx_open, &door->pos, 0, 0);
+          if (type->sfx_open != 0xffff) {
+            GameAudio_PlaySfxById((i16)type->sfx_open, &door->pos, 0, 0);
+          }
+        } else {
+          if (type->sfx_open != 0xffff) {
+            GameAudio_PlaySfxById((i16)type->sfx_open, &door->pos, 0, 0);
+          }
         }
         NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
       }

@@ -3016,7 +3016,8 @@ i32 FUN_004ee0a0(void) {
         if (i < nc) {
           u16 id = *(u16 *)(*(char **)(s + 0xc7c) + i * 0x74 + 0x60);
           if (Game_CharacterSave != 0 && (Game_CharacterSave[id] & 2) == 0) {
-            if (FUN_006409e0(id) != 0) {
+            if (FUN_006409e0(
+                    *(u16 *)(*(char **)(s + 0xc7c) + i * 0x74 + 0x60)) != 0) {
               AddToCompletionPoints(g_unk00ab08d0);
             }
             PlaySfx("Shop_BuyCheat", 0);
@@ -3066,7 +3067,8 @@ i32 FUN_004ee0a0(void) {
               AddToCompletionPoints(g_unk00ab08f0);
             }
             n = i - *(i32 *)(s + 0x13fc);
-            *(u32 *)(g_unk009c59cc + 0x7ba8 + (n / 32) * 4) |=
+            *(u32 *)(g_unk009c59cc + 0x7ba8 +
+                     ((i - *(i32 *)(s + 0x13fc)) / 32) * 4) |=
                 (u32)((__int64)1 << (n % 32));
             Cheat_SetOn(*(char **)(*(char **)g_unk00960af4 + id * 0x1c), 1, 1);
             Shop_BuyCheatFx();

@@ -825,7 +825,7 @@ i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
 i32 Unk_00413b70(void) { return 0; }
 
 // from saga-pc legogame/batman_gameai.cpp (Batman_PrepareGrapple)
-// STUB: LEGOBATMAN 0x00413b80
+// FUNCTION: LEGOBATMAN 0x00413b80
 i32 FUN_00413b80(Packet00411d90 *packet, Object00412f80 *object) {
   char *owner = (char *)object->owner;
   PathNode00411d90 *source =
@@ -851,8 +851,10 @@ i32 FUN_00413b80(Packet00411d90 *packet, Object00412f80 *object) {
                         0x32, 0.0f);
     UnkAISet((UnkAIResetView *)owner, (u32)destination, (u32)source, 8);
     UAT(owner, 0x15d4, f32) = 1.0f;
+    return 1;
+  } else {
+    return 1;
   }
-  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00413cf0

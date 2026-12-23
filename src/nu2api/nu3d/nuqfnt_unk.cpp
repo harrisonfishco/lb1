@@ -1605,8 +1605,10 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, u32 end,
   }
   if (version < 2) {
     scene->legacy = 1;
+    scene->dl->local_state = (*buf + 0xf) & 0xfffffff0;
+  } else {
+    scene->dl->local_state = (*buf + 0xf) & 0xfffffff0;
   }
-  scene->dl->local_state = (*buf + 0xf) & 0xfffffff0;
   *buf = ((*buf + 0xf) & 0xfffffff0) + 0x29c;
   if (*buf > end) {
     FUN_006fcea0(pathbuf);
@@ -1640,7 +1642,7 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, u32 end,
       Unk00731b70Anim *a = &scene->anims[i];
       i32 e = a->count + a->ids;
       if (e > maxids) {
-        maxids = e;
+        maxids = a->count + a->ids;
       }
     }
     for (i = 0; i < maxids; i++) {

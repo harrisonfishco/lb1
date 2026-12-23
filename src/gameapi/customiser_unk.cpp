@@ -1156,7 +1156,7 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
       i32 size = ((Cust006111a0 *)g_unk00acad34)->counts[cat] * 0x24;
       world->res[cat] = (Res006111a0 *)p;
       memset(p, 0, size);
-      world->buf.addr += size;
+      world->buf.addr += ((Cust006111a0 *)g_unk00acad34)->counts[cat] * 0x24;
     } else {
       world->res[cat] = NULL;
     }
@@ -2033,7 +2033,7 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
             ((Cust006111a0 *)g_unk00acad34)->counts[cat] <= 0) {
           continue;
         }
-        res->model = model;
+        ((Res006125f0 *)g_unk00aca988)[side * 11 + cat].model = model;
         piece = ((u16 *)Unk_0060ff90(side, 0))[cat];
         NuStrCpy(piece_name,
                  ((Cust006111a0 *)g_unk00acad34)->sets[cat][piece].name);
@@ -2468,7 +2468,7 @@ void FUN_006130b0(CustomiserOwnerView *o) {
           0);
       u8 *cnt = (u8 *)c + 0xb88 + i;
       if (*cnt > 0) {
-        *cnt = *cnt - 1;
+        *((u8 *)c + 0xb88 + i) = *cnt - 1;
       }
       u8 *cc = (u8 *)g_unk00acad34;
       *(u16 *)(cc + i * 0x48 + 0xc0) = *(u16 *)(cc + i * 0x48 + 0xbe);
@@ -2484,8 +2484,7 @@ void FUN_006130b0(CustomiserOwnerView *o) {
       g_unk00acaeb8[i] = seek;
       FUN_0059ab00(model, (u8 *)c + i * 0x48 + 0x88, seek * (FRAMETIME * 30.0),
                    0.0f, FRAMETIME, 0.0f);
-      f32 a = i != 0 ? 0.56f : 0.0f;
-      f32 x = a + g_unk00acafa0;
+      f32 x = (i != 0 ? 0.56f : 0.0f) + g_unk00acafa0;
       f32 d = i != 0 ? 0.64f : 0.0f;
       f32 y = g_unk00acafa0 + d;
       f32 w[4];
@@ -2530,7 +2529,7 @@ void FUN_006130b0(CustomiserOwnerView *o) {
           if (((i32 *)c)[0x58 / 4 + j] > 0 && c->cats[j] != NULL &&
               entry != NULL) {
             Cat006111a0 *cat = c->cats[j];
-            if (cat->uses_special == 0 && cat->material_tag != -1) {
+            if (c->cats[j]->uses_special == 0 && cat->material_tag != -1) {
               u8 *row = Unk_0060ff90(i, 0);
               u8 *p = entry + ((u16 *)row)[j] * 0x24;
               if (*(i32 *)(p + 0x14) != 0) {

@@ -916,7 +916,7 @@ i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   for (; node_flags < end_flags; ++node_flags) {
     flags = *node_flags;
     for (group = 0; group < 3; ++group) {
-      if ((flags & CurveGroupMasks[group]) == 0) {
+      if ((*node_flags & CurveGroupMasks[group]) == 0) {
         out += 4;
         curve_types += 3;
       } else {
@@ -1652,8 +1652,10 @@ i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   count = joint_count;
   if (anim->node_count < count) {
     count = anim->node_count;
+    joint_flags = buffer->joint_flags + first_joint;
+  } else {
+    joint_flags = buffer->joint_flags + first_joint;
   }
-  joint_flags = buffer->joint_flags + first_joint;
   end_flags = node_flags + first_joint;
   if (first_joint != 0) {
     root = 0;

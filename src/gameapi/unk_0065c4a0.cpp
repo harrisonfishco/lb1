@@ -434,8 +434,10 @@ void FUN_0065cc60(char *o) {
              ? 1
              : 0;
   mode = *(i8 *)(o + 0x24f);
-  hang =
-      (mode >= 0 && mode < 0x11 && (g_unk0096274c[mode * 28] & 8) != 0) ? 1 : 0;
+  hang = (*(i8 *)(o + 0x24f) >= 0 && mode < 0x11 &&
+          (g_unk0096274c[mode * 28] & 8) != 0)
+             ? 1
+             : 0;
   if ((hang || mode == 6) && *(f32 *)(o + 0x220) > hi &&
       *(f32 *)(o + 0x220) <= hi - (*(f32 *)(o + 0x60) - *(f32 *)(o + 0x90))) {
     if (-1.0f > *(f32 *)(o + 0x6c)) {
@@ -573,7 +575,7 @@ void FUN_0065cc60(char *o) {
           char *c3;
           i32 go = 0;
           f32 v;
-          if (st == 0 && (*pad & g_unk0095f730) != 0 &&
+          if (*(u8 *)(o + 0x9d9) == 0 && (*pad & g_unk0095f730) != 0 &&
               (*(u32 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x148) &
                0x40000000) != 0 &&
               Unk_0065c4c0(o) == 0 && g_unk00ad1db8 != 0)

@@ -1716,10 +1716,11 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
       SB_AT(obj, 0x168, f32) = 0.0f;
       SB_AT(obj, 0x18b, u8) -= 1;
     }
+    SB_AT(obj, 0xc8, f32) += FRAMETIME * SB_AT(obj, 0xd4, f32);
   } else {
     FUN_00401ea6(obj);
+    SB_AT(obj, 0xc8, f32) += FRAMETIME * SB_AT(obj, 0xd4, f32);
   }
-  SB_AT(obj, 0xc8, f32) += FRAMETIME * SB_AT(obj, 0xd4, f32);
   SB_AT(obj, 0xcc, f32) += SB_AT(obj, 0xd8, f32) * FRAMETIME;
   SB_AT(obj, 0xd0, f32) += SB_AT(obj, 0xdc, f32) * FRAMETIME;
   if (NuVecDistSqr(obj + 0xc8, pos, 0) < 0.0625f) {
@@ -1768,6 +1769,7 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
       } else {
         goto plain;
       }
+      FUN_005d7a10((nuvec_s *)seg, 0.25f, colour, (f32 *)(obj + 0x174), 0, obj);
     } else {
     plain:
       if (SB_AT(obj, 0x184, u16) == 0x1f) {
@@ -1777,8 +1779,8 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
       } else {
         colour = 0xffffffff;
       }
+      FUN_005d7a10((nuvec_s *)seg, 0.25f, colour, (f32 *)(obj + 0x174), 0, obj);
     }
-    FUN_005d7a10((nuvec_s *)seg, 0.25f, colour, (f32 *)(obj + 0x174), 0, obj);
   }
   for (i = 0; i < 2; i++) {
     if (amount[i] > 0.0f && effect[i] != -1) {

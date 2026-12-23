@@ -1303,7 +1303,7 @@ void FUN_005d6000(void *world) {
                     cur = d->seg;
                     if (d->flags & 8) {
                       if (cur > 1) {
-                        next = cur - 1;
+                        next = d->seg - 1;
                       } else {
                         cur = 1;
                         next = 0;
@@ -1417,7 +1417,7 @@ void FUN_005d6000(void *world) {
               node->f0c = g_unk00961040;
             else
               node->f0c = 0.08f;
-            node->pos = d->pos2;
+            d->node->pos = d->pos2;
             {
               f32 t1 = d->pos2.y - g_unk0099e280;
               node->f10 = t1;

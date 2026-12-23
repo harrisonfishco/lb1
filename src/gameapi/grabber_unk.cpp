@@ -1122,7 +1122,7 @@ static void Grabber_SetVictimPos(GRV *g) {
     g->victim->y = start.y + (position.y - start.y) * fraction;
     g->victim->z = start.z + (position.z - start.z) * fraction;
     victim = g->victim;
-    victim->x -= NuSinApprox(victim->angle) * victim->half_h * fraction;
+    victim->x -= NuSinApprox(victim->angle) * g->victim->half_h * fraction;
     victim = g->victim;
     victim->z -=
         NuSinApprox(victim->angle + 0x4000) * victim->half_h * fraction;
@@ -1131,11 +1131,11 @@ static void Grabber_SetVictimPos(GRV *g) {
       g->victim->ctx_phase = 1;
     }
   } else if (victim->ctx_anim == LEGOACT_FALL) {
-    victim->x = position.x - NuSinApprox(victim->angle) * victim->half_h;
+    g->victim->x = position.x - NuSinApprox(victim->angle) * g->victim->half_h;
     g->victim->y = position.y;
     victim = g->victim;
-    victim->z =
-        position.z - NuSinApprox(victim->angle + 0x4000) * victim->half_h;
+    g->victim->z =
+        position.z - NuSinApprox(victim->angle + 0x4000) * g->victim->half_h;
   } else {
     *(GRVVec *)&victim->x = position;
   }

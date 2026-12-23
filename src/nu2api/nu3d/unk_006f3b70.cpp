@@ -5632,7 +5632,8 @@ void NuMainFilter::Unk006f7b30() {
   }
   if (self->bloom->directional) {
     Unk6f7b30Params *bloom = self->bloom;
-    f32 range = (bloom->near_scale2 - bloom->far_scale2) * bloom->intensity;
+    f32 range =
+        (self->bloom->near_scale2 - bloom->far_scale2) * bloom->intensity;
     f32 near_angle = (f32)(bloom->near_angle2 * 3.1415927410125732 / 180.0);
     f32 far_angle = (f32)((bloom->far_angle2 - bloom->near_angle2) *
                           3.1415927410125732 / 180.0);

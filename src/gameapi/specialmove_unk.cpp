@@ -1481,7 +1481,10 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
                                           8))[*(i16 *)(obj + 0x9d0)];
         if (anim != 0) {
           *(u32 *)(obj + 0x9e4) |= 0x40;
-          *(u8 *)(obj + 0x1327) = *((u8 *)anim + 0xa);
+          *(u8 *)(obj + 0x1327) =
+              *((u8 *)(((void **)*(char **)(*(char **)(obj + 0x50) +
+                                            8))[*(i16 *)(obj + 0x9d0)]) +
+                0xa);
           *(u32 *)(obj + 0x1310) |= 0x800;
         }
       }
