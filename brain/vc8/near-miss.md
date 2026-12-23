@@ -669,7 +669,14 @@ the diff shows. Right: what the source was. All seen on the address given.
     0x00727b60). A constant such as 0x00945620 is `static f32 x = 16.0f;` (0x0050a9f0).
   - moving a function must keep both files one run of addresses, or `make check` says `LAYOUT` (`make match`
     does not). Move everything between it and the other file along (0x006ef210 to 0x006ef800 for
-    0x006f5b20), or write a stand-in. 0x004b8940 and 0x00738510 match once their files are merged.
+    0x006f5b20), or write a stand-in. 0x00738510 matches once its file is merged.
+  - [confirmed] **Count the stand-ins**: when a file has several "lives in X.cpp" stand-ins, X and it are one
+    unit. Merging four files into move_unk.cpp (saga-pc has them as one move.cpp) removed 22 stand-ins and
+    ten keep-alive shims, and matched 0x004b8940, MovePlayer_NETWORK (0x004d5290) and Move_JEDI (0x004d8b60)
+    without a change to their statements.
+  - A body that becomes visible can also turn operands around in a matched function: it shifts the
+    expression numbering. Redundant parentheses shift it back (three pairs in 0x004ceac0 and 0x004d1100);
+    `tools/c2trace.py operands` says by how much, `tools/permute.py --each entries` finds the places.
   - To test it: put `__declspec(noinline) T callee(...) { ... }` with a dummy body above the stub. A jump
     of several points is a lead; under two points is usually chance.
 - [confirmed] **A register parameter narrowed into a bit-field**: `and eax,0xff; mov ebx,eax; shl ebx,4`
