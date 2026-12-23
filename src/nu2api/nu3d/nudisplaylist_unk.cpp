@@ -586,7 +586,7 @@ static __declspec(noinline) void FUN_00707840(Unk707840Dest *dest,
   f32 far_plane;
   Unk707840Face *src;
   if (light->type == 0) {
-    NuMtxInvH((NUMTX *)&inv, (NUMTX *)&light->me0);
+    NuMtxInv((numtx_s *)&inv, (numtx_s *)&light->me0);
     dest->f12c = 0.0f;
     dir = (NUVEC *)&dest->f12c;
     dest->f130 = 0.0f;
@@ -634,7 +634,7 @@ static __declspec(noinline) void FUN_00707840(Unk707840Dest *dest,
   for (i = 0; i < dest->count; i++) {
     Unk707840View *view = dest->views[i];
     src = light->type == 1 ? &light->faces[face] : &light->faces[i];
-    NuMtxInvH((NUMTX *)&tmp, (NUMTX *)&src->m);
+    NuMtxInv((numtx_s *)&tmp, (numtx_s *)&src->m);
     NuMtxTranspose((numtx_s *)&dest->entries[i].m, (numtx_s *)&view->m50);
     NuMtxMulH((NUMTX *)&inv, (NUMTX *)&tmp, (NUMTX *)&view->m10);
     NuMtxMulH((NUMTX *)&inv, (NUMTX *)&inv, (NUMTX *)&bias);

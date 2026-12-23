@@ -96,7 +96,6 @@ void NuRndrAxisArrowsMtx(numtx_s *m, f32 size, i32 flags);
 i32 AddScaledVariableShotDebrisEffect2(i32 effect, NUVEC *position, i32 count,
                                        f32 time, NUMTX *emitter,
                                        NUMTX *particle, f32 scale);
-void instGetLookAtLocatorInfo(void *instance, void *state);
 void DebFreeInstantly(i32 *p);
 
 // Stand-in for 0x006cabb0 (lives in gcutscn.cpp): gives FUN_006d0ba0 its
@@ -221,66 +220,10 @@ static void CutSceneLocatorVfxUpdate(CutLocSys_s *system,
   }
 }
 
-struct CutLookAtTexture_s {
-  u8 pad0[8];
-  u16 *frames;     // 0x08
-  i16 frame_count; // 0x0c
-  u8 pad0e[0x20 - 0xe];
-};
-struct CutLookAtMaterial_s {
-  u8 pad0[0x74];
-  i16 texture_id; // 0x74
-};
-struct CutLookAtHierarchy_s {
-  u8 pad0[0xc];
-  CutLookAtMaterial_s **materials; // 0x0c
-  u8 pad10[0x64 - 0x10];
-  CutLookAtTexture_s *textures; // 0x64
-};
-struct CutLookAtState_s {
-  CutLookAtHierarchy_s *hierarchy; // 0x00
-  f32 blend;                       // 0x04
-  u16 character;                   // 0x08
-  u16 material;                    // 0x0a
-  u16 texture;                     // 0x0c
-};
-void NuMtlUpdate(CutLookAtMaterial_s *material);
-
-// Stand-in for 0x006cfdf0 (lives in gcutscn.cpp): gives FUN_006d0ba0 its
-// register convention (instance in edx).
-static void CutSceneLocatorLookAtUpdate(CutLocLocator_s *locator,
-                                        CutLocState_s *instance, f32 frame,
-                                        numtx_s *parent, void *owner) {
-  numtx_s locator_matrix;
-  numtx_s joints[256];
-  i32 magic = *(i32 *)locator->animation;
-  if ((magic & 0xffffff00) != 0x414e4900) {
-    return;
-  }
-  CutLookAtState_s *state = (CutLookAtState_s *)instance->index;
-  instGetLookAtLocatorInfo(owner, state);
-  if (state->character == 0 || state->hierarchy == NULL) {
-    return;
-  }
-  CutLookAtHierarchy_s *hierarchy = state->hierarchy;
-  f32 *values = NuGCutLocatorCalcMtx(locator, frame, joints, NULL);
-  if ((locator->flags & 0x4) != 0) {
-    NuMtxPreTranslate(joints, &locator->pivot);
-  }
-  if (parent != NULL) {
-    NuMtxMul(joints, joints, parent);
-  }
-  i32 selected = (i32)((f64)values[4] + 0.5);
-  if (state->texture == 0) {
-    return;
-  }
-  CutLookAtMaterial_s *material = hierarchy->materials[state->material - 1];
-  if (selected < hierarchy->textures[state->texture - 1].frame_count) {
-    material->texture_id =
-        hierarchy->textures[state->texture - 1].frames[selected];
-    NuMtlUpdate(material);
-  }
-}
+// 0x006cfdf0 is a register-convention static of gcutscn.cpp (instance in edx).
+void CutSceneLocatorLookAtUpdate(CutLocLocator_s *locator,
+                                 CutLocState_s *instance, f32 frame,
+                                 numtx_s *parent, void *owner);
 
 typedef void (*CutLocFunction_t)(void *owner, CutLocSys_s *system,
                                  CutLocState_s *instance,
@@ -302,7 +245,7 @@ extern void (*g_unk00ad75bc)(CutLocSys_s *system, CutLocState_s *instance,
 // GLOBAL: LEGOBATMAN 0x00ad75c4
 extern CutLocFunctionEntry_s *CutSceneLocatorFunctions;
 
-// FUNCTION: LEGOBATMAN 0x006d0ba0
+// STUB: LEGOBATMAN 0x006d0ba0
 void FUN_006d0ba0(void *inst, void *sys, void *state, void *loc, f32 frame,
                   void *matrix, i32 paused) {
   CutLocLocator_s *locator = (CutLocLocator_s *)loc;
