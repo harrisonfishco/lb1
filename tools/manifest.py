@@ -434,6 +434,8 @@ ALLOWED = {
 ASM = {
     0x005318c0:  # CpuDetectFeatures: pushfd/popfd, `shr edi, 0`, a flag stored twice
         "de9a2fe24b1292bbd52c21612a581521072da736dd7e7ad5037ed5df768b48f3",
+    0x006f22c0:  # PCVecMtxTransformClipBlocks: SSE, saves esi/edi/ebx/ecx/edx inside the body
+        "aa828eaac471142391ce8503691d1e95165a69db52af608231cbdaa39e11b39c",
 }
 NO_ASM = "a function C can't match stays a // STUB: in C (docs/manifest.md, \"Asm\")"
 

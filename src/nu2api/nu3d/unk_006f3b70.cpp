@@ -1360,77 +1360,134 @@ void NuVecMtxTransformBlock(NUVEC *out, NUVEC *vectors, NUMTX *matrix,
   }
 }
 
-// STUB: LEGOBATMAN 0x006f22c0
+// from saga-pc nu2api/nu3d_pc_includes.cpp; asm there too
+// FUNCTION: LEGOBATMAN 0x006f22c0
 void PCVecMtxTransformClipBlocks(NUVEC4BLOCK *destination, NUVEC4BLOCK *source,
                                  NUMTX *matrix, i32 count, u32 *outcodes) {
   count = (count + 3) >> 2;
   if (count <= 0) {
     return;
   }
-
-  __m128 row0 = _mm_load_ps(&matrix->m00);
-  __m128 row1 = _mm_load_ps(&matrix->m10);
-  __m128 row2 = _mm_load_ps(&matrix->m20);
-  __m128 row3 = _mm_load_ps(&matrix->m30);
-
-  do {
-    __m128 x = _mm_add_ps(
-        _mm_add_ps(_mm_add_ps(_mm_shuffle_ps(row3, row3, 0x00),
-                              _mm_mul_ps(_mm_shuffle_ps(row0, row0, 0x00),
-                                         _mm_load_ps(source->x))),
-                   _mm_mul_ps(_mm_shuffle_ps(row1, row1, 0x00),
-                              _mm_load_ps(source->y))),
-        _mm_mul_ps(_mm_shuffle_ps(row2, row2, 0x00), _mm_load_ps(source->z)));
-    _mm_store_ps(destination->x, x);
-    __m128 y = _mm_add_ps(
-        _mm_add_ps(_mm_add_ps(_mm_shuffle_ps(row3, row3, 0x55),
-                              _mm_mul_ps(_mm_shuffle_ps(row0, row0, 0x55),
-                                         _mm_load_ps(source->x))),
-                   _mm_mul_ps(_mm_shuffle_ps(row1, row1, 0x55),
-                              _mm_load_ps(source->y))),
-        _mm_mul_ps(_mm_shuffle_ps(row2, row2, 0x55), _mm_load_ps(source->z)));
-    _mm_store_ps(destination->y, y);
-    __m128 z = _mm_add_ps(
-        _mm_add_ps(_mm_add_ps(_mm_shuffle_ps(row3, row3, 0xaa),
-                              _mm_mul_ps(_mm_shuffle_ps(row0, row0, 0xaa),
-                                         _mm_load_ps(source->x))),
-                   _mm_mul_ps(_mm_shuffle_ps(row1, row1, 0xaa),
-                              _mm_load_ps(source->y))),
-        _mm_mul_ps(_mm_shuffle_ps(row2, row2, 0xaa), _mm_load_ps(source->z)));
-    _mm_store_ps(destination->z, z);
-
-    __m128 codes =
-        _mm_and_ps(_mm_cmplt_ps(z, _mm_load1_ps(&global_camera.near_clip)),
-                   _mm_load_ps((const f32 *)ClipOutcodeMask32));
-    codes = _mm_or_ps(codes,
-                      _mm_and_ps(_mm_cmpnle_ps(z, _mm_load_ps(ClipFarLimits)),
-                                 _mm_load_ps((const f32 *)ClipOutcodeMask16)));
-
-    __m128 limit = _mm_mul_ps(_mm_mul_ps(_mm_load1_ps(&zx), z),
-                              _mm_load_ps(ClipOutcodeMinusOne));
-    codes = _mm_or_ps(
-        codes, _mm_and_ps(_mm_cmplt_ps(_mm_load_ps(destination->x), limit),
-                          _mm_load_ps((const f32 *)ClipOutcodeMask1)));
-    limit = _mm_mul_ps(limit, _mm_load_ps(ClipOutcodeMinusOne));
-    codes = _mm_or_ps(
-        codes, _mm_and_ps(_mm_cmpnle_ps(_mm_load_ps(destination->x), limit),
-                          _mm_load_ps((const f32 *)ClipOutcodeMask2)));
-
-    limit = _mm_mul_ps(_mm_mul_ps(_mm_load1_ps(&zy), z),
-                       _mm_load_ps(ClipOutcodeMinusOne));
-    codes = _mm_or_ps(
-        codes, _mm_and_ps(_mm_cmplt_ps(_mm_load_ps(destination->y), limit),
-                          _mm_load_ps((const f32 *)ClipOutcodeMask8)));
-    limit = _mm_mul_ps(limit, _mm_load_ps(ClipOutcodeMinusOne));
-    codes = _mm_or_ps(
-        codes, _mm_and_ps(_mm_cmpnle_ps(_mm_load_ps(destination->y), limit),
-                          _mm_load_ps((const f32 *)ClipOutcodeMask4)));
-    _mm_store_ps((f32 *)outcodes, codes);
-
-    destination++;
-    source++;
-    outcodes += 4;
-  } while (--count != 0);
+  __asm {
+    push esi
+    push edi
+    push ebx
+    push ecx
+    push edx
+    mov edi, destination
+    mov esi, source
+    mov ebx, outcodes
+    mov ecx, matrix
+    mov edx, count
+    movaps xmm4, [ecx]
+    movaps xmm5, [ecx + 0x10]
+    movaps xmm6, [ecx + 0x20]
+    movaps xmm7, [ecx + 0x30]
+  next_block:
+    movaps xmm0, [esi]
+    movaps xmm1, xmm4
+    shufps xmm1, xmm1, 0x0
+    mulps xmm1, xmm0
+    movaps xmm0, [esi + 0x10]
+    movaps xmm2, xmm5
+    shufps xmm2, xmm2, 0x0
+    mulps xmm2, xmm0
+    movaps xmm0, [esi + 0x20]
+    movaps xmm3, xmm6
+    shufps xmm3, xmm3, 0x0
+    mulps xmm3, xmm0
+    movaps xmm0, xmm7
+    shufps xmm0, xmm0, 0x0
+    addps xmm0, xmm1
+    addps xmm0, xmm2
+    addps xmm0, xmm3
+    movaps [edi], xmm0
+    add edi, 0x10
+    movaps xmm0, [esi]
+    movaps xmm1, xmm4
+    shufps xmm1, xmm1, 0x55
+    mulps xmm1, xmm0
+    movaps xmm0, [esi + 0x10]
+    movaps xmm2, xmm5
+    shufps xmm2, xmm2, 0x55
+    mulps xmm2, xmm0
+    movaps xmm0, [esi + 0x20]
+    movaps xmm3, xmm6
+    shufps xmm3, xmm3, 0x55
+    mulps xmm3, xmm0
+    movaps xmm0, xmm7
+    shufps xmm0, xmm0, 0x55
+    addps xmm0, xmm1
+    addps xmm0, xmm2
+    addps xmm0, xmm3
+    movaps [edi], xmm0
+    add edi, 0x10
+    movaps xmm0, [esi]
+    movaps xmm1, xmm4
+    shufps xmm1, xmm1, 0xaa
+    mulps xmm1, xmm0
+    movaps xmm0, [esi + 0x10]
+    movaps xmm2, xmm5
+    shufps xmm2, xmm2, 0xaa
+    mulps xmm2, xmm0
+    movaps xmm0, [esi + 0x20]
+    movaps xmm3, xmm6
+    shufps xmm3, xmm3, 0xaa
+    mulps xmm3, xmm0
+    movaps xmm0, xmm7
+    shufps xmm0, xmm0, 0xaa
+    addps xmm0, xmm1
+    addps xmm0, xmm2
+    addps xmm0, xmm3
+    movaps [edi], xmm0
+    add edi, 0x10
+    movaps xmm3, xmm0
+    movss xmm1, global_camera.near_clip
+    shufps xmm1, xmm1, 0x0
+    cmpltps xmm0, xmm1
+    andps xmm0, ClipOutcodeMask32
+    movaps xmm2, xmm0
+    movaps xmm0, xmm3
+    cmpnleps xmm0, ClipFarLimits
+    andps xmm0, ClipOutcodeMask16
+    orps xmm2, xmm0
+    movss xmm1, zx
+    shufps xmm1, xmm1, 0x0
+    mulps xmm1, xmm3
+    mulps xmm1, ClipOutcodeMinusOne
+    movaps xmm0, [edi - 0x30]
+    cmpltps xmm0, xmm1
+    andps xmm0, ClipOutcodeMask1
+    orps xmm2, xmm0
+    mulps xmm1, ClipOutcodeMinusOne
+    movaps xmm0, [edi - 0x30]
+    cmpnleps xmm0, xmm1
+    andps xmm0, ClipOutcodeMask2
+    orps xmm2, xmm0
+    movss xmm1, zy
+    shufps xmm1, xmm1, 0x0
+    mulps xmm1, xmm3
+    mulps xmm1, ClipOutcodeMinusOne
+    movaps xmm0, [edi - 0x20]
+    cmpltps xmm0, xmm1
+    andps xmm0, ClipOutcodeMask8
+    orps xmm2, xmm0
+    mulps xmm1, ClipOutcodeMinusOne
+    movaps xmm0, [edi - 0x20]
+    cmpnleps xmm0, xmm1
+    andps xmm0, ClipOutcodeMask4
+    orps xmm2, xmm0
+    movaps [ebx], xmm2
+    add ebx, 0x10
+    add esi, 0x30
+    dec edx
+    jne next_block
+    pop edx
+    pop ecx
+    pop ebx
+    pop edi
+    pop esi
+  }
 }
 
 #define CLIP_CODE(code, v, far_clip)                                           \
