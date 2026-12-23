@@ -67,7 +67,7 @@ struct Unk48b910Vec {
 extern Unk48b910Msg AddGameMsg_Default;
 extern f32 g_unk00943814, STATSPOSY;
 extern f32 g_unk00851108, g_unk00851124;
-f32 FUN_00507640(i32 a);
+f32 FUN_004dbdd0(i32 index);
 void *AddGameMsg(Unk48b910Msg *m);
 
 // from saga-pc legogame/gizmopickup.cpp
@@ -85,7 +85,7 @@ static void FUN_0048b870(void *message) {
   if (*(i8 *)((char *)message + 0x101) == 0 ||
       *(i8 *)((char *)message + 0x101) == 1) {
     *(f32 *)((char *)message + 0x8c) =
-        FUN_00507640(*(i8 *)((char *)message + 0x101)) + STATSPOSY;
+        FUN_004dbdd0(*(i8 *)((char *)message + 0x101)) + STATSPOSY;
   }
 }
 
@@ -94,7 +94,7 @@ static void FUN_0048b910(i32 flag) {
   Unk48b910Vec v;
   Unk48b910Msg msg;
   v.x = flag ? g_unk00943814 : -g_unk00943814;
-  v.y = FUN_00507640(flag) + STATSPOSY;
+  v.y = FUN_004dbdd0(flag) + STATSPOSY;
   WORLDINFO_s *w = WORLD;
   msg = AddGameMsg_Default;
   v.z = 1.0f;
@@ -145,7 +145,7 @@ void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation, i32 flags) {
   if (ONEPLAYERPOWERUPS != 0) {
     panel_rotation = (u16)(rotation - RotDiff(0, FUN_005a28f0(0)));
     target.x = *(i8 *)(object + 0x24c) != 0 ? g_unk00943814 : -g_unk00943814;
-    target.y = FUN_00507640(*(i8 *)(object + 0x24c)) + STATSPOSY;
+    target.y = FUN_004dbdd0(*(i8 *)(object + 0x24c)) + STATSPOSY;
     target.z = 1.0f;
     if (*(f32 *)(object + 0x1278) > 0.0f) {
       FUN_0048b910(*(i8 *)(object + 0x24c));

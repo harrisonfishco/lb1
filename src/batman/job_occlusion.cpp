@@ -159,6 +159,7 @@ void JobOccProject(JobOccVec *vec, const float *m) {
 
 struct JobOccVecSet {
   float v[4];
+  void Unk00404420(float x, float y, float z, float w);
   void Unk00529f70(float x, float y, float z, float w);
 };
 
@@ -281,8 +282,8 @@ unsigned char JobOccUnk0073c1f0(const float *item, const float *m, void *buf,
   JobOccVecSet lo;
   JobOccVecSet hi;
   vector_constructor_iterator(vecs, 0x10, 8, (void *)JobOccVecCtorFn);
-  lo.Unk00529f70(g_unk00851120, g_unk00851120, g_unk00851120, 1.0f);
-  hi.Unk00529f70(g_unk00854238, g_unk00854238, g_unk00854238, 1.0f);
+  lo.Unk00404420(g_unk00851120, g_unk00851120, g_unk00851120, 1.0f);
+  hi.Unk00404420(g_unk00854238, g_unk00854238, g_unk00854238, 1.0f);
   for (unsigned int i = 0; i < 8; i++) {
     ((JobOccVec *)&vecs[i])
         ->Set(((JobOccVecHolder *)&g_jobOccCube[i])->Mul(b).v);

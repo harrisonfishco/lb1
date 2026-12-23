@@ -584,22 +584,23 @@ i32 Unk_004323f0(Unk432200Obj *obj) {
 
 struct GameObject_s;
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
-void FUN_004b63a0(GameObject_s *obj);
+struct Unk4bf8c0Obj;
+void FUN_004bf8c0(Unk4bf8c0Obj *o);
 void TightRope_Release(GameObject_s *obj);
 void Obj00490af0ClearFlag(GameObject_s *obj);
 void FUN_004fff00(GameObject_s *obj);
-void FUN_00505aa0(GameObject_s *obj);
+void ReleaseTakeOverIfFlagged(GameObject_s *obj);
 void FUN_004c6fa0(GameObject_s *obj, i32 arg);
 
 // FUNCTION: LEGOBATMAN 0x00432420
 void GameObject_Release_00432420(GameObject_s *obj, i32 flag) {
   FUN_004c6fa0(obj, 0);
-  FUN_004b63a0(obj);
+  FUN_004bf8c0((Unk4bf8c0Obj *)obj);
   TightRope_Release(obj);
   Obj00490af0ClearFlag(obj);
   FUN_004fff00(obj);
   if (flag != 0) {
-    FUN_00505aa0(obj);
+    ReleaseTakeOverIfFlagged(obj);
     ReleaseTakeOver(obj, 1);
   }
 }

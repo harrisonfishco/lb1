@@ -1615,7 +1615,6 @@ CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX *connection) {
   return NULL;
 }
 
-// GLOBAL: LEGOBATMAN 0x009623cc
 // GLOBAL: LEGOBATMAN 0x00ac74f4
 extern i32 (*ClimbCheckFn)(void *obj);
 

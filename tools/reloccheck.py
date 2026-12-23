@@ -52,8 +52,14 @@ ILT_LO, ILT_HI = 0x401005, 0x402996  # the re-link's 1309 incremental-link jmp t
 GLOBAL = re.compile(r"//\s*GLOBAL:\s*" + match.MODULE + r"\s+0x([0-9a-fA-F]+)")
 CALLCONV = re.compile(r"(?:__cdecl|__stdcall|__thiscall|__fastcall)\s+([\w:~]+)\s*\(")
 # the address at the end of a placeholder name: g_unk029f18a0, DAT_00850fac, g_9ceff8.
-# Eight digits, or six or seven as written for .rdata and .data without the zeros
-NAMED = re.compile(r"(?:unk|g|_)_?(0[02][0-9a-f]{6}|29[0-9a-f]{5}|(?=[a-f]*\d)[89a-f][0-9a-f]{5})$", re.I)
+# Eight digits, or six or seven as written for .rdata and .data without the zeros.
+# A g_ name may also carry a data (not code) address with a suffix or a short one
+# inside: g_str0086fb14, g_slots944158, g_unk00b10ad8_v, g_unk0968f64
+NAMED = re.compile(r"(?:unk|g|_)_?(0[02][0-9a-f]{6}|29[0-9a-f]{5}|(?=[a-f]*\d)[89a-f][0-9a-f]{5})$"
+                   r"|^g_\w*?(?<![0-9])0{0,2}(29[0-9a-f]{5}|(?=[a-f]*\d)[89a-f][0-9a-f]{5})(?:_[a-z_]+|[g-z]\w*|b)?$",
+                   re.I)
+# a function not yet annotated, named for its address: FUN_006fda90, Unk006f4a80
+NAMED_FN = re.compile(r"(?<!~)(?:FUN_|Unk_?)(00[4-7][0-9a-f]{5})$", re.I)
 # symbols of the compiler's own tables (vtables, RTTI, exception handling)
 COMPILER = ("??_", "__eh", "__TI", "__CT", "__sehtable$", "$T")
 
@@ -412,7 +418,10 @@ class Checker:
                 # disagrees with the definition (C vs C++ linkage, params);
                 # same function by its unique name, but a real link would fail
                 self.mismatch[name] += 1
-            return next(iter(a)) if len(a) == 1 else "ambiguous" if a else "unverified"
+            if a:
+                return next(iter(a)) if len(a) == 1 else "ambiguous"
+            named = NAMED_FN.search(name)
+            return self.orig.thunk(int(named[1], 16)) if named else "unverified"
         k = data_key(d, raw)
         mine = self.local.get((tu.real, k), set())
         if len(mine) > 1:
@@ -425,7 +434,7 @@ class Checker:
         if a:
             return next(iter(a)) if len(a) == 1 else "ambiguous"
         named = NAMED.search(k)
-        return self.orig.thunk(int(named[1], 16)) if named else "unverified"
+        return self.orig.thunk(int(named[named.lastindex], 16)) if named else "unverified"
 
     def check(self, tu, addr, name, verbose):
         bad = []

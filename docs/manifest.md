@@ -53,11 +53,12 @@ name of an annotated function (a `// STUB:` by unique name), a label in the
 function's own section (jump tables), `__real@` float constants and string
 literals (our bytes hashed and compared with `consts.tsv`; `__FILE__` strings
 are skipped). A global with no `// GLOBAL:` is taken to be at the address in its
-name (`g_unk029f18a0`, `DAT_00850fac`, `g_9ceff8`). So loading the wrong global, calling the wrong function
-or a wrong struct offset in an addend fails with
-`DIFF ... relocation at +0x..`. A target nothing names (a global with neither,
-an overloaded or template function nobody annotated) is counted as "unverified"
-and not checked: annotate it to get it checked. `tools/match.py` runs the same
+name (`g_unk029f18a0`, `DAT_00850fac`, `g_9ceff8`, `g_str0086fb14`), and so is
+a function nobody annotated (`FUN_006fda90`). So loading the wrong global,
+calling the wrong function or a wrong struct offset in an addend fails with
+`DIFF ... relocation at +0x..`. A target nothing names (a global or a function
+with neither) is counted as "unverified" and not checked: annotate it to get it
+checked. `tools/match.py` runs the same
 logic against the exe (pre-commit hook).
 
 **Layout:** the linker lays one translation unit out contiguously, so the
