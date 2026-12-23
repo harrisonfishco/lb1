@@ -108,6 +108,9 @@ that differ. Usual causes: operation order, a field's type (`int` against
   before fighting the compiler: most diffs have been seen before. Add what
   you learn.
 - `tools/whyline.py 0x...` names the source lines behind each differing spot.
+- `tools/fingerprint.py 0x...` lists what your code does that the original does
+  not, whatever the registers: calls, branches, reads and writes, frame. Fix
+  them in that order. With no address it groups every stub.
 - `tools/permute.py 0x...` tries source variations; see its header.
 
 ## 4. send a PR
