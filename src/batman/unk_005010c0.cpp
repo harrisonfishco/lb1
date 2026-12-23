@@ -50,6 +50,13 @@ int NuSpecialFind(void *scene, void *out, char *name, i32 flags);
 Obj00501100 *FUN_0072afd0(void);
 // FUNCTION: LEGOBATMAN 0x00500ee0
 static i32 NuASin(f32 sin);
+// The original's NuASin returns i16; the shared header's copy returns i32, so
+// call it through the i16 signature.
+// FUNCTION: LEGOBATMAN 0x00501070
+static i16 NuACos(f32 cos) { return 0x4000 - ((i16 (*)(f32))NuASin)(cos); }
+
+// Keeps NuACos alive and static.
+i32 Unk_InlineUser_00501070(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
 
 static __forceinline void Vec4Set_005010c0(f32 *dst, f32 x, f32 y, f32 z,
                                            f32 w) {

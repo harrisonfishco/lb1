@@ -216,7 +216,18 @@ struct List00656a10 {
   Entry00656a10 e[32];
 
   int Add(void *id, Special00656990 *sp);
+  int AddId(void *id);
 };
+
+// FUNCTION: LEGOBATMAN 0x006569e0
+int List00656a10::AddId(void *id) {
+  if (count >= 32) {
+    return 0;
+  }
+  e[count].id = id;
+  count += 1;
+  return 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x00656a10
 int List00656a10::Add(void *id, Special00656990 *sp) {
@@ -259,6 +270,34 @@ char *Pick00656a70::Pick() {
   if (n == 0)
     return 0;
   return slots[(int)(NuRandFloat() * n)];
+}
+
+struct Obj00656ab0Arg {
+  u8 b0;
+  char pad1[7];
+  Special00656990 sp;
+};
+
+struct Obj00656ab0 {
+  char pad0[4];
+  Special00656990 *special;
+  char pad8[0x3c8 - 8];
+  f32 f3c8;
+  f32 f3cc;
+
+  void Start(Obj00656ab0Arg *arg);
+};
+
+// FUNCTION: LEGOBATMAN 0x00656ab0
+void Obj00656ab0::Start(Obj00656ab0Arg *arg) {
+  if (NuSpecialExistsFn(&arg->sp)) {
+    special = &arg->sp;
+  }
+  NuSpecialSetVisibility(special, 1);
+  arg->b0 = 1;
+  f3c8 = 0.1f;
+  NuRandFloat();
+  f3cc = f3c8 - (f64)0.0001f;
 }
 
 // FUNCTION: LEGOBATMAN 0x00656b10

@@ -1242,6 +1242,30 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
   }
 }
 
+struct Unk646ee0Obj {
+  u8 pad0[0x16];
+  u8 b16;
+};
+extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
+
+// FUNCTION: LEGOBATMAN 0x00646ee0
+i32 FUN_00646ee0(Unk646ee0Obj *obj) {
+  if (obj->b16 == 0) {
+    i32 context = LEGOCONTEXT_SUPERCARRY;
+    if (context != -1) {
+      GIZMOBLOWUPTYPE_s *type = g_unk00ac739c;
+      for (i32 i = 0; i < 8; i++) {
+        GameObject_s *o = (GameObject_s *)Player[i];
+        if (o != NULL && (o->b1fc & 0x80) && o->b9db == context &&
+            SuperCarry_CarryingType(o, type) == NULL)
+          return 1;
+      }
+      return 0;
+    }
+  }
+  return 0;
+}
+
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
 // FUNCTION: LEGOBATMAN 0x00646f50
 void Unk_00646f50(void) {}
@@ -1477,6 +1501,30 @@ void CharacterMiniKits_Dump(Unk647660Obj *o) {
         }
       }
     }
+  }
+}
+
+void FUN_005fcbd0(i32 v);
+
+// FUNCTION: LEGOBATMAN 0x00647770
+void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
+  if (save != NULL) {
+    if (count != NULL)
+      *count = 0;
+    for (i32 i = 0; i < AREACOUNT; i++) {
+      if (ADataList[i].flags & 0x10) {
+        save[i].minikit_complete = 1;
+        save[i].pad_0x4[1] = 10;
+        if (count != NULL) {
+          save[i].pad_0x4[0] = *count;
+          *count += 1;
+        } else {
+          save[i].pad_0x4[0] = 0;
+        }
+      }
+    }
+    if (count != NULL)
+      FUN_005fcbd0(*count);
   }
 }
 

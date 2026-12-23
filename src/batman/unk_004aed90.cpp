@@ -628,6 +628,20 @@ void FUN_00737e10(i32 v);
 void FUN_0057f3e0(void);
 void Unk004198d0(void);
 
+// FUNCTION: LEGOBATMAN 0x004aede0
+static __forceinline void Unk_004aede0(void) {
+  g_unk009cabc0.f0 = 0.025f;
+  g_unk009cabc0.f18 = 0;
+  g_unk009cabc0.fc = 10.0f;
+  g_unk009cabc0.f4 = 1.0f;
+  g_unk009cabc0.f10 = 4.0f;
+  g_unk009cabc0.f14 = 2.0f;
+  g_unk009cabc0.f8 = 1.25f;
+}
+
+// Keeps an out-of-line copy of the header static above (no direct caller).
+void (*Unk_AddrUser_004aede0(void))(void) { return Unk_004aede0; }
+
 // from saga-pc batman.cpp
 // FUNCTION: LEGOBATMAN 0x004aee50
 static void DrawSortedDebris(i32 paused) {
@@ -1367,13 +1381,7 @@ i32 Batte_main(i32 argc, char **argv) {
   i32 i;
 
   NuCommandLine(&argc, &argv);
-  g_unk009cabc0.f0 = 0.025f;
-  g_unk009cabc0.f18 = 0;
-  g_unk009cabc0.fc = 10.0f;
-  g_unk009cabc0.f4 = 1.0f;
-  g_unk009cabc0.f10 = 4.0f;
-  g_unk009cabc0.f14 = 2.0f;
-  g_unk009cabc0.f8 = 1.25f;
+  Unk_004aede0();
   WorldInfo_InitOnce();
   InitOnce(argc, argv);
   MenuInitialise(g_unk00941090, 0x1c, LANGUAGECOUNT, DrawSaveSlots, 1, 0);

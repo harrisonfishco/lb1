@@ -724,6 +724,32 @@ struct Counter0058a1e0 : Counter0058a240 {
   void Release();
 };
 
+struct Counter0058a160 : Counter0058a240 {
+  char *Get(i32 i);
+  void Free(i32 i);
+};
+
+// FUNCTION: LEGOBATMAN 0x0058a160
+char *Counter0058a160::Get(i32 i) {
+  if (tables[i] == 0) {
+    tables[i] = g_unk02a125cc->Alloc(
+        0x6fac, 1,
+        (i32) "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\rtl\\"
+              "rtleditor.cpp",
+        0x16d);
+    *(i32 *)(tables[i] + 0x4f84) = 0;
+  }
+  return tables[i];
+}
+
+// FUNCTION: LEGOBATMAN 0x0058a1b0
+void Counter0058a160::Free(i32 i) {
+  if (tables[i] != 0) {
+    g_unk02a125cc->Release((ChainNodeB *)tables[i], 0x6fac, 0);
+    tables[i] = 0;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0058a1e0
 void Counter0058a1e0::Release() {
   char **p = tables;
@@ -1375,6 +1401,32 @@ i32 rtlDynamicSetDirection(i32 id, NUVEC *direction) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0058b540
+i32 Unk_0058b540(i32 id, f32 value) {
+  if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
+    return 0;
+  }
+  RtlDynLightUnk *light = (RtlDynLightUnk *)NuLstGetByIdx(rtl_dynamic_pool, id);
+  if (light != NULL) {
+    *(u16 *)&light->w82 = (u16)(value * 65535.0f);
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0058b690
+i32 Unk_0058b690(i32 id, f32 value) {
+  if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
+    return 0;
+  }
+  RtlDynLightUnk *light = (RtlDynLightUnk *)NuLstGetByIdx(rtl_dynamic_pool, id);
+  if (light != NULL) {
+    light->f84 = value;
+    return 1;
+  }
+  return 0;
+}
+
 // Called with 0/1 around level loading; returns the previous value.
 // FUNCTION: LEGOBATMAN 0x0058b6d0
 int SetUnk0095e230(int value) {
@@ -1571,6 +1623,19 @@ void rtlFree(RTL_LIGHT *light) {
   }
   --light;
   light->type = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0058b8f0
+void Unk_0058b8f0(i32 type) {
+  i32 i = 0;
+  while (i < 128) {
+    if (curr_set->lights[i].type == type) {
+      rtlFree(&curr_set->lights[i]);
+      i = 0;
+    } else {
+      i++;
+    }
+  }
 }
 
 // name is a pairing hint (saga-pc-guess): verify

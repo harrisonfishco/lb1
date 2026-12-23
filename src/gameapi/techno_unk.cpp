@@ -83,6 +83,40 @@ void FUN_005a7d20(ViewA_005a7d20 *a, ViewB_005a7d20 *b) {
   }
 }
 
+struct Unk5a7d80Techno { // size 0xcc
+  u8 pad0[0x8b];
+  u8 f8b;
+  u8 pad8c[0xb8 - 0x8c];
+  void *fb8;
+  u8 padbc[0xcc - 0xbc];
+};
+struct Unk5a7d80Obj {
+  u8 pad0[0x16];
+  u8 f16;
+};
+
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+
+// FUNCTION: LEGOBATMAN 0x005a7d80
+i32 FUN_005a7d80(Unk5a7d80Obj *object) {
+  if (object->f16 != 0) {
+    return 0;
+  }
+  char *world = (char *)WorldInfo_CurrentlyActive();
+  Unk5a7d80Techno *techno = *(Unk5a7d80Techno **)(world + 0x51ec);
+  if (techno == 0) {
+    return 0;
+  }
+  i32 count = *(i32 *)(world + 0x51f0);
+  for (i32 i = 0; i < count; ++i, ++techno) {
+    if ((techno->f8b & 1) && techno->fb8 != 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 struct nuhspecial_s;
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo);
@@ -574,6 +608,35 @@ static __declspec(noinline) i32 Grapple_GetAttachPoints(char *obj, nuvec_s *out,
   return n;
 }
 
+// GLOBAL: LEGOBATMAN 0x00a984bc
+extern GRAPPLEMTL_s *g_unk00a984bc;
+struct numtl_s *NuMtlCreate3D(i32 count);
+
+// STUB: LEGOBATMAN 0x005aa170
+void InitGrappleMtl(char *name, variptr_u *buffer, variptr_u *buffer_end) {
+  g_unk00a984bc = 0;
+  if (name != 0) {
+    buffer->addr = (buffer->addr + 0xf) & ~0xf;
+    i32 tid = NuTexRead(name, buffer, *buffer_end);
+    if (tid == 0) {
+      g_unk00a984bc = 0;
+    } else {
+      GRAPPLEMTL_s *mtl = (GRAPPLEMTL_s *)NuMtlCreate3D(1);
+      mtl->f70 = 1.0f;
+      mtl->filter_mode = 0;
+      mtl->alpha_mode = 1;
+      mtl->attrib8 = 0;
+      mtl->attrib10 = 0;
+      mtl->attrib12 = 2;
+      mtl->z_mode = 0;
+      mtl->attrib16 = 2;
+      g_unk00a984bc = mtl;
+      mtl->tid = tid;
+      NuMtlUpdate(mtl);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005aa1f0
 void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
   char name[0x20];
@@ -939,12 +1002,23 @@ static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
   }
 }
 
-// Keeps the static above alive with both call shapes of its caller (0x5a9f90,
-// not matched yet).
-void Unk_InlineUser_005a9d00(char *world) {
-  Grapples_DrawList(world, *(GRAPPLE **)(world + 0x51f4),
-                    *(i32 *)(world + 0x51f8));
-  Grapples_DrawList(world, DynamicGrapple, 4);
+// GLOBAL: LEGOBATMAN 0x00850fac
+extern const f32 g_unk00850fac;
+// GLOBAL: LEGOBATMAN 0x008510a4
+extern const f32 g_unk008510a4;
+extern f32 g_unk00a96020;
+void EnableShadowMapRendering(i32 enable);
+void ResetShadowMapRendering();
+
+// FUNCTION: LEGOBATMAN 0x005a9f90
+void Grapples_Draw(void *world, void *unused, f32 dt) {
+  NuFmod(g_unk00a96020, g_unk00850fac);
+  NuFmod(g_unk00a96028, g_unk008510a4);
+  EnableShadowMapRendering(0);
+  Grapples_DrawList((char *)world, *(GRAPPLE **)((char *)world + 0x51f4),
+                    *(i32 *)((char *)world + 0x51f8));
+  Grapples_DrawList((char *)world, DynamicGrapple, 4);
+  ResetShadowMapRendering();
 }
 
 // FUNCTION: LEGOBATMAN 0x005a9520

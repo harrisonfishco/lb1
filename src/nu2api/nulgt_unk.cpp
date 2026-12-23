@@ -974,6 +974,16 @@ struct Unk720810Scene {
   Unk720810Tail *f8c;
 };
 
+// FUNCTION: LEGOBATMAN 0x007207d0
+void FUN_007207d0(NUDISPLAY_LIST_VIEW *sc, u32 *p) {
+  Unk720810Scene *scene = (Unk720810Scene *)sc;
+  Unk720810Obj *o = scene->f78;
+  i32 size = (scene->f10 + 7) / 8;
+
+  o->f12c = (*p + 0x7f) & ~0x7f;
+  *p = ((*p + 0x7f) & ~0x7f) + size;
+}
+
 // FUNCTION: LEGOBATMAN 0x00720810
 void FUN_00720810(NUDISPLAY_LIST_VIEW *sc, u32 *p) {
   Unk720810Scene *scene = (Unk720810Scene *)sc;

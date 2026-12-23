@@ -44,10 +44,14 @@ i32 NuInstSurfGeom::Destroy() {
 
 struct InstSurfEntry44 {
   void *key;
-  char pad4[0x10 - 4];
+  i32 x4; // element count
+  i32 x8;
+  void *xc;
   void *x10;
   void *x14;
-  char pad18[0x2c - 0x18];
+  char pad18[0x24 - 0x18];
+  i32 x24;
+  char pad28[0x2c - 0x28];
 };
 // GLOBAL: LEGOBATMAN 0x029f3ec0
 extern i32 g_unk029f3ec0;
@@ -57,6 +61,123 @@ extern InstSurfEntry44 *g_unk029f3ec4;
 struct RelHolder;
 i32 FUN_006e92a0(RelHolder *h);
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+
+struct IsgMesh {
+  u32 skin_id;
+  u32 element_count;
+  char pad8[0x14 - 8];
+  u8 f14;
+  char pad15[0x78 - 0x15];
+};
+struct IsgSurf {
+  u32 skin_id;
+  i32 record_count;
+  char pad8[0x1c - 8];
+};
+struct IsgKey {
+  u32 kind;
+  u32 record_count;
+  u32 skin_ref_count;
+  IsgMesh *records;
+  IsgSurf *skin_refs;
+};
+
+struct GeomStrip;
+i32 PcGeometryBackendAvailable(void);
+i32 FUN_006e90b0(GeomStrip *g, i32 count);
+
+// GLOBAL: LEGOBATMAN 0x029f3ec8
+extern i32 g_unk029f3ec8;
+// GLOBAL: LEGOBATMAN 0x029f3ed4
+extern i32 g_unk029f3ed4;
+
+// NuInstSurfGeom::Add(NUINSTSURFGEOM_s*)
+// FUNCTION: LEGOBATMAN 0x00709e50
+i32 NuInstSurfGeom_Add(IsgKey *format) {
+  if (!PcGeometryBackendAvailable()) {
+    return 0;
+  }
+  if (format == NULL) {
+    return 0;
+  }
+  if (format->kind != 2) {
+    return 0;
+  }
+  if (format->record_count == 0) {
+    return 0;
+  }
+  g_nuInstSurfGeomUnk029f3ebc = FUN_006f3f00();
+  if (g_nuInstSurfGeomUnk029f3ebc == 0) {
+    return 0;
+  }
+  u32 total = 0;
+  for (u32 i = 0; i < format->record_count; i++) {
+    total += format->records[i].element_count;
+  }
+  i32 count = total;
+  if (count == 0) {
+    return 0;
+  }
+
+  InstSurfEntry44 *old = g_unk029f3ec4;
+  g_unk029f3ec4 = (InstSurfEntry44 *)NuMemAllocFn(
+      (g_unk029f3ec0 + 1) * sizeof(InstSurfEntry44), __FILE__, 0xbc);
+  for (i32 i = 0; i < g_unk029f3ec0; i++) {
+    g_unk029f3ec4[i] = old[i];
+  }
+  if (old != NULL) {
+    NuMemFreeFn(old, __FILE__, 0xc1);
+  }
+  g_unk029f3ec0++;
+  InstSurfEntry44 *record = &g_unk029f3ec4[g_unk029f3ec0 - 1];
+  record->key = format;
+  record->x4 = count;
+  record->x24 = 0;
+  record->x8 = 0;
+  record->x14 = 0;
+  record->xc = 0;
+  record->x10 = 0;
+  if (!FUN_006e90b0((GeomStrip *)record, count)) {
+    return 0;
+  }
+  void *items = NuMemAllocFn(count * 12 + 0x10, __FILE__, 0xd3);
+  record->x10 = items;
+  record->xc = (char *)items - (i32)items % 16 + 16;
+  for (i32 i = 0; i < count; i++) {
+    *(i32 *)((char *)record->xc + i * 12) = i;
+  }
+
+  i32 maximum = 0;
+  for (u32 i = 0; i < format->skin_ref_count; i++) {
+    if (format->skin_refs[i].record_count > maximum) {
+      maximum = format->skin_refs[i].record_count;
+    }
+  }
+  if (g_unk029f3ec8 < maximum || g_nuInstSurfGeomUnk029f3ecc == 0) {
+    g_unk029f3ec8 = maximum;
+    g_nuInstSurfGeomUnk029f3ed0 =
+        NuMemAllocFn((maximum + 2) * 64, __FILE__, 0xe0);
+    g_nuInstSurfGeomUnk029f3ecc =
+        ((i32)g_nuInstSurfGeomUnk029f3ed0 + 0x7f) & 0xffffff00;
+    if (g_nuInstSurfGeomUnk029f3ecc == 0) {
+      g_unk029f3ec8 = -1;
+    }
+  }
+  if (g_unk029f3ed4 <= count || g_nuInstSurfGeomUnk029f3ed8 == 0) {
+    if (g_nuInstSurfGeomUnk029f3edc != NULL) {
+      NuMemFreeFn(g_nuInstSurfGeomUnk029f3edc, __FILE__, 0xed);
+    }
+    g_unk029f3ed4 = count;
+    g_nuInstSurfGeomUnk029f3edc =
+        NuMemAllocFn(count * 0x50 + 0x80, __FILE__, 0xf1);
+    g_nuInstSurfGeomUnk029f3ed8 =
+        ((i32)g_nuInstSurfGeomUnk029f3edc + 0x7f) & 0xffffff00;
+    if (g_nuInstSurfGeomUnk029f3ed8 == 0) {
+      g_unk029f3ed4 = -1;
+    }
+  }
+  return 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x0070a0a0
 i32 Unk_0070a0a0(void *key) {
@@ -116,23 +237,6 @@ InstSurfEntry44 *FUN_0070a1e0(void *key) {
   return 0;
 }
 
-struct IsgMesh {
-  u32 skin_id;
-  char pad4[0x14 - 4];
-  u8 f14;
-  char pad15[0x78 - 0x15];
-};
-struct IsgSurf {
-  u32 skin_id;
-  char pad[0x18];
-};
-struct IsgKey {
-  u32 kind;
-  u32 record_count;
-  u32 skin_ref_count;
-  IsgMesh *records;
-  IsgSurf *skin_refs;
-};
 struct IsgEntry {
   IsgKey *format;
   i32 f4;

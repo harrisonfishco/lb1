@@ -1736,6 +1736,14 @@ void NuTexAddReference(i32 tex_id, NUGSCN *scene) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00728300
+void NuTexRemoveReference(i32 tex_id) {
+  NUNATIVETEX *tex = NuTextureGetDimensions(tex_id);
+  if (tex != 0) {
+    --tex->ref_count;
+  }
+}
+
 struct Unk00731760Scene {
   i32 *table;
   i32 count;
@@ -1779,13 +1787,6 @@ int FUN_00728340(Unk00731760Scene *scene, int id) {
 }
 
 void NuTexDestroyPS(NUNATIVETEX *tex);
-
-static inline void NuTexRemoveReference(i32 tex_id) {
-  NUNATIVETEX *tex = NuTextureGetDimensions(tex_id);
-  if (tex != 0) {
-    --tex->ref_count;
-  }
-}
 
 static inline i32 NuTexGetRefCount(i32 tex_id) {
   NUNATIVETEX *tex = NuTextureGetDimensions(tex_id);

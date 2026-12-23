@@ -119,6 +119,36 @@ void FUN_00663ad0(Unk663ad0Obj *obj, f32 scale, f32 intensity) {
   AddGameMsg(&msg);
 }
 
+struct Unk663d70Obj {
+  char pad0[0x9db];
+  u8 b9db;
+};
+struct Unk663d70Entry {
+  void *key; // 0x00
+  char pad4[4];
+  Unk663d70Obj *owner; // 0x08
+  f32 fc;              // 0x0c
+  char pad10[0x24 - 0x10];
+  u8 b24; // 0x24
+  char pad25[0x38 - 0x25];
+};
+
+// FUNCTION: LEGOBATMAN 0x00663d70
+void FUN_00663d70(void *key) {
+  Unk663d70Entry *entries = (Unk663d70Entry *)lbl_00ad2198;
+  for (i32 i = 0; i < 4; i++) {
+    if (entries[i].key == key) {
+      if (entries[i].owner != 0) {
+        entries[i].owner->b9db = 0xff;
+      }
+      entries[i].fc = 0.0f;
+      entries[i].owner = 0;
+      entries[i].key = 0;
+      entries[i].b24 = 0;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00663db0
 Unk663db0Entry *FUN_00663db0(void *key) {
   i32 i;

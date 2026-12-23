@@ -2758,3 +2758,22 @@ i32 FUN_006a5c40(AISYS_s *sys, char *name) {
   }
   return 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x006a5d90
+void FUN_006a5d90(void) {
+  AISCRIPT *other = (AISCRIPT *)NuListGetHead(&global_aiscripts2);
+  while (other != NULL) {
+    AISCRIPT *script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
+    while (script != NULL) {
+      if (NuStrICmp(script->name, other->name) == 0) {
+        *(u16 *)((u8 *)other + 0xc) = 0;
+        NuListRemove(&global_aiscripts2, &other->list_node);
+        NuListAppendUnk006d40f0(&global_aiscripts, &other->list_node);
+        NuListRemove(&global_aiscripts, &script->list_node);
+        break;
+      }
+      script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
+    }
+    other = (AISCRIPT *)NuListGetHead(&global_aiscripts2);
+  }
+}

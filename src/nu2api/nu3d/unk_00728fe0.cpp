@@ -705,6 +705,46 @@ Unk7294b0Gen *Unk7294b0Gen::ScalarDelete(u32 flags) {
 // SYNTHETIC: LEGOBATMAN 0x007294d0 NuDeferredFilter::`scalar deleting destructor'
 // SYNTHETIC: LEGOBATMAN 0x007294f0 NuPostFilterGen::`scalar deleting destructor'
 
+extern NuPostFilterGen *g_unk029f3e04;
+extern NuPostFilterGen *g_unk029f3e08;
+extern NuPostFilterGen *g_unk029f3e0c;
+extern NuPostFilterGen *g_unk029f3e10;
+extern NuPostFilterGen *g_unk029f3e14;
+extern NuPostFilterGen *g_unk029f3e18;
+extern NuPostFilterGen *g_unk029f3e1c;
+extern NuPostFilterGen *g_unk029f3e20;
+extern NuPostFilterGen *g_unk029f3e24;
+extern u32 g_unk029f464c;
+// GLOBAL: LEGOBATMAN 0x029f4654
+extern u32 g_unk029f4654;
+void FUN_006e8480();
+
+static __forceinline void ShutdownPostFilter(NuPostFilterGen *filter) {
+  filter->destroyTextureResources();
+  filter->destroyResources();
+}
+
+#define DESTROY_POST_FILTER(filter)                                            \
+  if (filter != 0) {                                                           \
+    ShutdownPostFilter(filter);                                                \
+    filter = 0;                                                                \
+  }
+
+// FUNCTION: LEGOBATMAN 0x00729510
+void FUN_00729510() {
+  DESTROY_POST_FILTER(g_unk029f3e04);
+  DESTROY_POST_FILTER(g_unk029f3e0c);
+  DESTROY_POST_FILTER(g_unk029f3e10);
+  DESTROY_POST_FILTER(g_unk029f3e14);
+  DESTROY_POST_FILTER(g_unk029f3e18);
+  DESTROY_POST_FILTER(g_unk029f3e1c);
+  DESTROY_POST_FILTER(g_unk029f3e20);
+  DESTROY_POST_FILTER(g_unk029f3e08);
+  DESTROY_POST_FILTER(g_unk029f3e24);
+  FUN_006e8480();
+  g_unk029f464c = g_unk029f4654;
+}
+
 extern NuMotionAccumFilterGen *motionAccumFilter;
 extern i32 motionBlurAccumActiveThisFrame;
 // FUNCTION: LEGOBATMAN 0x00729660

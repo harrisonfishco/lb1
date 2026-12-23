@@ -584,7 +584,7 @@ struct PC_TEXTURE_LEVEL_DESC {
   u8 data[0x20];
 };
 // The IDirect3DTexture9 slots that are used: GetLevelCount at 0x34,
-// GetLevelDesc at 0x44.
+// GetLevelDesc at 0x44, GetSurfaceLevel at 0x48.
 struct PC_TEXTURE_RESOURCE {
   virtual void v0();
   virtual void v1();
@@ -604,7 +604,7 @@ struct PC_TEXTURE_RESOURCE {
   virtual void v15();
   virtual void v16();
   virtual long __stdcall GetLevelDesc(u32 level, PC_TEXTURE_LEVEL_DESC *desc);
-  virtual void v18();
+  virtual long __stdcall GetSurfaceLevel(u32 level, void **surface);
   virtual void v19();
   virtual long __stdcall UnlockRect(u32 level);
 };
@@ -614,6 +614,15 @@ struct PC_TEXTURE_RESOURCE {
 extern "C" void PCTextureUnlock(PC_TEXTURE_RESOURCE *texture, u32 level) {
   if (texture != 0) {
     texture->UnlockRect(level);
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x00529ae0
+extern "C" void PCTextureGetSurface(PC_TEXTURE_RESOURCE *texture, u32 level,
+                                    void **surface) {
+  if (texture != 0) {
+    texture->GetSurfaceLevel(level, surface);
   }
 }
 

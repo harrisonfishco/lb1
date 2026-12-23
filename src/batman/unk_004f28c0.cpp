@@ -648,6 +648,35 @@ done:
 #undef U8
 #undef PTR
 
+extern GameObject_s *Player[8];
+// GLOBAL: LEGOBATMAN 0x009604c0
+extern i32 g_unk009604c0;
+// GLOBAL: LEGOBATMAN 0x00ac7394
+extern i32 g_unk00ac7394;
+
+// FUNCTION: LEGOBATMAN 0x004f41e0
+i32 FUN_004f41e0(void) {
+  if (g_unk00ac7394 == 0) {
+    return 0;
+  }
+  for (i32 i = 0; i < 8; i++) {
+    char *obj = (char *)Player[i];
+    if (obj != NULL && (*(u8 *)(obj + 0x1fc) & 0x80) &&
+        *(i32 *)(obj + 0x1158) == 0 &&
+        (g_unk009604c0 == -1 || *(i8 *)(obj + 0x9db) != g_unk009604c0)) {
+      if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) &
+          0x800000) {
+        return 1;
+      }
+      char *part = *(char **)(obj + 0x1144);
+      if (part != NULL && (*(u8 *)(part + 0x14) & 8)) {
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x004f4280
 i32 FUN_004f4280(char *obj) {
   if (g_unk009cceb4 != 0 && Cheat_IsOn(&g_unk00937280) == 0) {

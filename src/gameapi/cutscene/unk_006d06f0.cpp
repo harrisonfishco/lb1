@@ -796,6 +796,78 @@ static void FUN_006ca890(StEndStates_s *instance, StEndSys_s *system) {
   }
 }
 
+struct instnugcutscene_s;
+struct GCutscene;
+struct CutUpdateInst_s;
+
+// GLOBAL: LEGOBATMAN 0x0099f178
+extern i32 g_unk0099f178;
+extern i32 g_unk0099f17c;
+extern i32 g_unk0099f180;
+
+void FUN_006cf820(instnugcutscene_s *instance, f32 frame);
+void GCutsceneFireItemCallback2(GCutscene *cs, float t, void *user);
+static void CutSceneTriggerSysUpdate(CutUpdateInst_s *instance, f32 frame);
+
+struct CutDrawScene_s {
+  char pad0[8];
+  f32 duration;
+};
+struct CutDrawInst_s {
+  char pad0[0x58];
+  CutDrawScene_s *scene; // 0x58
+  char pad5c[0x88 - 0x5c];
+  u32 flags_88;
+  u32 flags_8c;
+  f32 current_frame; // 0x90
+  f32 render_frame;  // 0x94
+  char pad98[4];
+  void *camera_instance;    // 0x9c
+  void *rigid_instance;     // 0xa0
+  void *character_instance; // 0xa4
+  void *locator_instance;   // 0xa8
+  void *trigger_instance;   // 0xac
+};
+
+// FUNCTION: LEGOBATMAN 0x006d1080
+void FUN_006d1080(CutDrawInst_s *instance) {
+  instance->render_frame = instance->current_frame;
+  CutDrawScene_s *scene = instance->scene;
+  if (instance->flags_88 & 0x40000) {
+    if (g_unk0099f178 != 0 && instance->camera_instance != NULL) {
+      FUN_006cf820((instnugcutscene_s *)instance,
+                   scene->duration - instance->current_frame);
+    }
+    if (g_unk0099f180 != 0 && instance->character_instance != NULL) {
+      GCutsceneFireItemCallback2((GCutscene *)instance,
+                                 scene->duration - instance->render_frame,
+                                 (void *)1);
+    }
+    if (instance->trigger_instance != NULL) {
+      CutSceneTriggerSysUpdate((CutUpdateInst_s *)instance,
+                               scene->duration - instance->render_frame);
+    }
+    if (g_unk0099f17c != 0 && instance->rigid_instance != NULL) {
+      FUN_006d0ce0(instance, scene->duration - instance->render_frame, 1);
+    }
+  } else {
+    if (g_unk0099f178 != 0 && instance->camera_instance != NULL) {
+      FUN_006cf820((instnugcutscene_s *)instance, instance->current_frame);
+    }
+    if (g_unk0099f180 != 0 && instance->character_instance != NULL) {
+      GCutsceneFireItemCallback2((GCutscene *)instance, instance->render_frame,
+                                 (void *)1);
+    }
+    if (instance->trigger_instance != NULL) {
+      CutSceneTriggerSysUpdate((CutUpdateInst_s *)instance,
+                               instance->render_frame);
+    }
+    if (g_unk0099f17c != 0 && instance->rigid_instance != NULL) {
+      FUN_006d0ce0(instance, instance->render_frame, 1);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006d1200
 void FUN_006d1200(CutEndInst_s *inst) {
   CutEndScene_s *scene = inst->scene;
@@ -1024,7 +1096,6 @@ extern i32 g_unk00ad7580;
 extern void (*g_unk00ad75c0)(CutUpdateInst_s *instance);
 extern CutUpdateInst_s *g_cutSceneLoadingInstance_ad7578;
 extern i32 g_unk0099f174;
-// GLOBAL: LEGOBATMAN 0x0099f178
 extern i32 g_unk0099f178;
 extern i32 g_unk0099f17c;
 extern i32 g_unk0099f180;

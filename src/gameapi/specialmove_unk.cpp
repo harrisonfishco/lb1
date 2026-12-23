@@ -642,6 +642,30 @@ f32 FUN_0062f170(i32 idx) {
   return 0.0f;
 }
 
+// FUNCTION: LEGOBATMAN 0x0062f190
+void FUN_0062f190(i32 idx, f32 *x, f32 *z) {
+  if (idx >= 0 && idx < SpecialMoveCount) {
+    if (x != 0) {
+      *x = SpecialMoves[idx].attacker_speed_x;
+    }
+    if (z != 0) {
+      *z = SpecialMoves[idx].attacker_speed_z;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0062f1e0
+void FUN_0062f1e0(i32 idx, f32 *x, f32 *z) {
+  if (idx >= 0 && idx < SpecialMoveCount) {
+    if (x != 0) {
+      *x = SpecialMoves[idx].victim_speed_x;
+    }
+    if (z != 0) {
+      *z = SpecialMoves[idx].victim_speed_z;
+    }
+  }
+}
+
 // GLOBAL: LEGOBATMAN 0x00960528
 extern i32 g_unk00960528;
 

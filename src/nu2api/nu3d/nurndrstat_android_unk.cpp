@@ -26,6 +26,20 @@ void RndrStateSetReflection(i32 reflection) {
 
 void NuRndrClear(i32 clear_flags, i32 bg_colour, f32 alpha);
 
+extern f32 g_rndr_fog_far_b10550;
+extern f32 g_rndr_fog_b10554;
+extern f32 g_rndr_fog_b10558;
+
+// FUNCTION: LEGOBATMAN 0x006ebb10
+void Unk_006ebb10(f32 a, f32 b, f32 c) {
+  g_rndr_fog_far_b10550 = a;
+  g_rndr_fog_b10554 = b;
+  g_rndr_state_global_id++;
+  g_rndr_state_reflection_id++;
+  g_rndr_state_reflection_state = NULL;
+  g_rndr_fog_b10558 = c;
+}
+
 struct PC_DL_FACEON_DRAW_PACKET {
   int pad0;
   u32 primitive_count;
@@ -256,6 +270,63 @@ struct Unk6ebe80Mat {
   char pad0[0x40];
   u32 attribs;
 };
+
+extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
+i32 FUN_006930a0(void);
+extern void *g_unk029d106c;
+extern u8 *g_unk029dcbf4;
+
+struct Unk006ebd10Prim {
+  i32 type;
+  char pad4[0x14 - 4];
+  u32 start;
+  u32 count;
+};
+
+// FUNCTION: LEGOBATMAN 0x006ebd10
+void Unk_006ebd10(Unk006ebd10Prim *p) {
+  if (p != NULL && g_unk029dcbf4 != NULL &&
+      (FUN_006930a0() != 0 || g_unk029dcbf4[0x99] == 0xa8 ||
+       g_unk029dcbf4[0x99] == 0xab) &&
+      p->count != 0) {
+    PCDeviceSetStreamSource(0, g_unk029d106c, 0, 0x18);
+    switch (p->type) {
+    case 16:
+      if (p->count > 2) {
+        PCDeviceDrawPrimitive(4, p->start, p->count / 3);
+      }
+      break;
+    case 15:
+      if (p->count > 1) {
+        PCDeviceDrawPrimitive(3, p->start, p->count - 1);
+      }
+      break;
+    case 13:
+      if (p->count > 2) {
+        PCDeviceDrawPrimitive(5, p->start, p->count - 2);
+      }
+      break;
+    case 14:
+      if (p->count > 1) {
+        PCDeviceDrawPrimitive(2, p->start, p->count >> 1);
+      }
+      break;
+    case 12:
+      if (p->count > 2) {
+        PCDeviceDrawPrimitive(4, p->start, p->count / 3);
+      }
+      break;
+    case 18: {
+      f32 size = 32.0f;
+      PCDeviceSetRenderState(0x9a, *(u32 *)&size);
+      PCDeviceDrawPrimitive(1, p->start, p->count);
+      size = 1.0f;
+      PCDeviceSetRenderState(0x9a, *(u32 *)&size);
+      break;
+    }
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006ebe80
 void FUN_006ebe80(f32 a, RndrQ4 q) {
@@ -679,6 +750,51 @@ extern i32 g_unk009d10c4;
 
 // GLOBAL: LEGOBATMAN 0x02996110
 extern i32 g_unk02996110;
+
+struct Unk6e5cf0 {
+  i32 enabled;
+  i32 color;
+  f32 f8, fc, f10, f14;
+};
+
+// Stand-in for 0x006e5cf0 (lives in nutex_pc.cpp): gives FUN_006ec850 its
+// register convention.
+static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
+  if (t->enabled != 0) {
+    i32 packed = (i32)t->color;
+    f32 colour[4];
+    f32 params[4];
+    colour[0] = (f32)((f32)(packed & 255) / 255.0);
+    colour[1] = (f32)((f32)((packed >> 8) & 255) / 255.0);
+    colour[2] = (f32)((f32)((packed >> 16) & 255) / 255.0);
+    colour[3] = (f32)((f32)((packed >> 24) & 255) / 255.0);
+    params[0] = t->f8;
+    params[1] = t->fc;
+    params[2] = t->f14;
+    params[3] = t->f10;
+    f32 black[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+    FUN_00692d10(0x43, (i32)(zero != 0 ? black : colour));
+    FUN_00692d10(0x44, (i32)params);
+  } else {
+    f32 params[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    FUN_00692d10(0x44, (i32)params);
+  }
+}
+
+struct Unk006ec850State {
+  Unk6e5cf0 tex;
+  i32 f18;
+};
+extern i32 g_unk009a18c8;
+extern Unk006ec850State g_unk009a18cc;
+
+// FUNCTION: LEGOBATMAN 0x006ec850
+void Unk_006ec850(const Unk006ec850State *src) {
+  g_unk009a18cc = *src;
+  if (g_unk009a18c8 == 0) {
+    FUN_006e5cf0(&g_unk009a18cc.tex, 0);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006ec880
 void Unk_006ec880(i32 value) { g_unk02996110 = value; }
@@ -2433,6 +2549,18 @@ void FUN_006eea60(DEBRIS_INFO *effect) {
 
 extern i32 g_unk029d1040;
 extern void *g_unk029d106c;
+extern i32 *g_unk029dcd34;
+
+// FUNCTION: LEGOBATMAN 0x006ef190
+void Unk_006ef190(void) {
+  if (g_unk029d1040 == 0) {
+    g_unk029dcd54 = 0;
+    NudxFw_D3DBeginCriticalSection();
+    FUN_005314f0(0, 0, (i32)&g_unk029d1040, 0x2000, g_unk029d106c);
+    NudxFw_D3DEndCriticalSection();
+    g_unk029dcd34 = &g_unk029d1040;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006ef1e0
 void Unk_006ef1e0(void) {

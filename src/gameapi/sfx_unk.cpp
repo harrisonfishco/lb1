@@ -1159,6 +1159,12 @@ void DebFreeInstantly(i32 *handle) {
   *handle = -1;
 }
 
+// FUNCTION: LEGOBATMAN 0x0057bf70
+void DebrisKeyFree(DEBRISKEY *key) {
+  i32 handle = key->allocation_index;
+  DebFree(&handle);
+}
+
 // FUNCTION: LEGOBATMAN 0x0057bf90
 void DebFreeAllCreatedEffects(void) {
   i32 i;
@@ -2801,7 +2807,9 @@ static void Unk_FindGridEight(Unk676520Obj *o) {
 void Unk_InlineUser_00676520(Unk676520Obj *o) { Unk_FindGridEight(o); }
 
 struct PuzzleItemView0094 {
-  char pad0[0x34];
+  char pad0[0x10];
+  nuvec_s pos10;
+  char pad1c[0x34 - 0x1c];
   nuvec_s pos34;
   char pad40[0x54 - 0x40];
   u16 flags54;
@@ -2826,6 +2834,36 @@ struct PuzzleObjView {
 extern PuzzleWorldView *WORLD;
 WORLDINFO *WorldInfo_CurrentlyActive(void);
 float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+// GLOBAL: LEGOBATMAN 0x00851344
+extern const f32 g_unk00851344;
+
+// FUNCTION: LEGOBATMAN 0x00676580
+PuzzleItemView0094 *FUN_00676580(PuzzleWorldInfoView *info, nuvec_s *pos,
+                                 f32 *dist_out, nuvec_s *pos_out) {
+  f32 best = g_unk00851344;
+  PuzzleItemView0094 *found = 0;
+  if (info->puzzle == 0 || info->puzzle->items == 0) {
+    return 0;
+  }
+  PuzzleItemView0094 *item = info->puzzle->items;
+  for (i32 i = 0; i < info->puzzle->count; i++, item++) {
+    f32 d = NuVecDistSqr(pos, &item->pos10, 0);
+    if (d < best) {
+      best = d;
+      found = item;
+    }
+  }
+  if (dist_out != 0) {
+    *dist_out = best;
+  }
+  if (pos_out != 0 && found != 0) {
+    NuVecDistSqr(pos, &found->pos10, 0);
+    *pos_out = found->pos10;
+  }
+  return found;
+}
 
 // STUB: LEGOBATMAN 0x00676650
 PuzzleItemView0094 *FUN_00676650(char *obj) {

@@ -312,6 +312,8 @@ struct PlaceableHelperView {
   i32 object_type_count;
   u32 unknown_04;
   PlaceableObjectType object_types[1];
+
+  void Initialise();
 };
 // GLOBAL: LEGOBATMAN 0x02a12620
 extern PlaceableHelperView g_unk02a12620; // thePlaceableHelper
@@ -619,6 +621,10 @@ struct EdRegistry { // size 0x60
                            i32 flags);
   void NotifyCreateObject(void *object, EdClass *object_class, void *source,
                           i32 index, i32 context, i32 flags);
+  void *CreateObject(struct EdClassInterface *object_interface, void *source,
+                     i32 index, i32 guid, i32 flags); // 0x79da20
+  void *Unk_007a06d0(struct EdClassInterface *object_interface, void *source,
+                     i32 flags);
 };
 
 // GLOBAL: LEGOBATMAN 0x009a92f0
@@ -2206,6 +2212,12 @@ i32 EdClass::Unk_007a0680(void *object, i32 attribute, i32 requested_type,
                               data_size);
 }
 
+// FUNCTION: LEGOBATMAN 0x007a06d0
+void *EdRegistry::Unk_007a06d0(EdClassInterface *object_interface, void *source,
+                               i32 flags) {
+  return CreateObject(object_interface, source, 4, 0, flags);
+}
+
 // FUNCTION: LEGOBATMAN 0x007a06f0
 i32 ClassObject::GetAttributeData(i32 attribute, i32 requested_type, void *data,
                                   i32 data_size) {
@@ -2545,6 +2557,7 @@ public:
   i32 SaveState(i32 scene_index, VARIPTR *buffer, VARIPTR *buffer_end);
   void SetSaveFilename(char *name);
   i32 AddScene(char *name, u32 value, u32 flag, u32 extra);
+  void SubInitialise(VARIPTR &buffer, VARIPTR &buffer_limit, i32 from_front);
 
   EditorSettings settings; // 0x10
   u32 unknown_1c;
@@ -2557,23 +2570,18 @@ public:
     char name[0x20];
     char directory[0x80];
     u32 value;
-    u32 flags;    // 2 editable, 4 saved
-  } scenes[0x20]; // 0x34
-  struct Unk1534 {
-    Unk1534() : unknown_00(0), unknown_04(0), unknown_08(0) {}
-    u32 unknown_00;
-    u32 unknown_04;
-    u32 unknown_08;
-  } unknown_1534; // 0x1534
-  u32 unknown_1540;
-  char save_filename[0x80];   // 0x1544
-  char editor_filename[0x80]; // 0x15c4
-  i32 file_version;           // 0x1644
-  i32 multi_load_active;      // 0x1648
-  char led_file_id;           // 0x164c
-  VARIPTR buffer_cursor;      // 0x1650
-  VARIPTR buffer_begin;       // 0x1654
-  VARIPTR buffer_end;         // 0x1658
+    u32 flags;                 // 2 editable, 4 saved
+  } scenes[0x20];              // 0x34
+  CSList<EdSubSystem> editors; // 0x1534
+  EdSubSystem *current_editor; // 0x1540
+  char save_filename[0x80];    // 0x1544
+  char editor_filename[0x80];  // 0x15c4
+  i32 file_version;            // 0x1644
+  i32 multi_load_active;       // 0x1648
+  char led_file_id;            // 0x164c
+  VARIPTR buffer_cursor;       // 0x1650
+  VARIPTR buffer_begin;        // 0x1654
+  VARIPTR buffer_end;          // 0x1658
 };
 
 // FUNCTION: LEGOBATMAN 0x007a0e60
@@ -2598,6 +2606,24 @@ struct LevelEditorEntry {
   LevelEditorEntry *next; // 0x04
 };
 
+// FUNCTION: LEGOBATMAN 0x007a0ee0
+void LevelEditor::SubInitialise(VARIPTR &buffer, VARIPTR &buffer_limit,
+                                i32 from_front) {
+  buffer_from_front = from_front;
+  if (from_front) {
+    buffer_begin.addr = (buffer.addr + 0xf) & ~0xf;
+    buffer.addr = ((buffer.addr + 0xf) & ~0xf) + 0x40000;
+    buffer_end = buffer;
+  }
+  editors.InsertAfter((EdSubSystem *)&theClassEditor, NULL);
+  for (EdSubSystem *editor = editors.First(); editor != NULL;
+       editor = editor->next) {
+    editor->SubInitialise(buffer, buffer_limit, from_front);
+  }
+  current_editor = (EdSubSystem *)&theClassEditor;
+  ((EdSystem *)&g_unk02a12614)->Initalise(buffer, buffer_limit, from_front);
+}
+
 // FUNCTION: LEGOBATMAN 0x007a0fc0
 i32 LevelEditor::ReadStream(EdFileInputStream &stream) {
   if (stream.BeginBlock("FileInfo")) {
@@ -2616,8 +2642,7 @@ i32 LevelEditor::ReadStream(EdFileInputStream &stream) {
     stream.SerialiseBuffer(&count, sizeof(count), 1);
     for (i32 index = 0; index < count; index++) {
       char const *name = stream.BeginBlock(NULL);
-      for (LevelEditorEntry *editor =
-               (LevelEditorEntry *)unknown_1534.unknown_00;
+      for (LevelEditorEntry *editor = (LevelEditorEntry *)editors.first;
            editor != NULL; editor = editor->next) {
         if (NuStrICmp(editor->GetName(), name) == 0) {
           editor->Serialise(stream);
@@ -2644,9 +2669,9 @@ i32 LevelEditor::WriteStream(EdFileOutputStream &stream) {
                          1);
   stream.EndBlock();
   stream.BeginBlock("Editors");
-  i32 count = unknown_1534.unknown_08;
+  i32 count = editors.count;
   stream.SerialiseBuffer(&count, sizeof(count), 1);
-  for (LevelEditorEntry *editor = (LevelEditorEntry *)unknown_1534.unknown_00;
+  for (LevelEditorEntry *editor = (LevelEditorEntry *)editors.first;
        editor != NULL; editor = editor->next) {
     stream.BeginBlock(editor->GetName());
     editor->Serialise(stream);
@@ -2654,6 +2679,28 @@ i32 LevelEditor::WriteStream(EdFileOutputStream &stream) {
   }
   stream.EndBlock();
   return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x007a11e0
+void PlaceableHelperView::Initialise() {
+  i32 class_index = g_unk009a9330++;
+  EdClassEntry *object_class = &g_unk009a930c[class_index];
+  object_class->name = "Placeable";
+  object_class->object_interface = NULL;
+  object_class->flags = 0;
+  object_class->unknown_08 = 0;
+  object_class->AddType(
+      new EdRefConstruct("Int", "Attributes", 8, 0, 1, NULL, 0));
+  object_class->AddType(
+      new EdRefPlaceable("String", "Name", 0x80000004, 250, 2, NULL));
+  object_class->AddType(
+      new EdRefPlaceable("String", "Params", 0x80000006, 250, 0, NULL));
+  object_class->AddType(
+      new EdRefConstruct("Char", "LEDFile", 6, 0, 0x10000100, NULL, 0));
+  object_class->AddType(
+      new EdRefConstruct("Char", "Platform", 7, 0, 0x200, NULL, 0));
+  object_class->AddType(
+      new EdRefPlaceable("VuMtx", "Mtx", 0x80000007, 0, 0x38, NULL));
 }
 
 // LB1's Placeable vtable layout (slots 3..9 as the callers below use them).

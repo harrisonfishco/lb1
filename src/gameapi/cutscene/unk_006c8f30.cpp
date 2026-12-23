@@ -303,6 +303,12 @@ void instNuGCutSceneResume(Unk006c93b0CutScene *cs) { cs->flags88 &= ~0x800; }
 // FUNCTION: LEGOBATMAN 0x006c9410
 void instNuGCutSceneSuspend(Unk006c93b0CutScene *cs) { cs->flags88 |= 0x800; }
 
+// FUNCTION: LEGOBATMAN 0x006c9450
+void FUN_006c9450(Unk006c93b0CutScene *cs, i32 on) {
+  cs->flags8c = (cs->flags8c & ~0x40) | ((on & 1) << 6);
+  cs->flags88 = (cs->flags88 & ~0x20) | ((on & 1) << 5);
+}
+
 // FUNCTION: LEGOBATMAN 0x006c9490
 void instNuGCutSceneSetChained(Unk006c93b0CutScene *cs, void *chained) {
   cs->chained = chained;
@@ -547,6 +553,45 @@ struct CsUserView {
 // FUNCTION: LEGOBATMAN 0x006c9540
 i32 Unk_006c9540(CsUserView *a, CsUserView *b) {
   return a != NULL && b != NULL && a->f8 == b->f8 && a->f4 == b->f4;
+}
+
+struct Unk006c9570Table {
+  u8 pad0[4];
+  u16 count; // 0x4
+};
+
+struct Unk006c9570Scene {
+  u8 pad0[0x14];
+  Unk006c9570Table *table; // 0x14
+};
+
+struct Unk006c9570Entry {
+  u8 pad0[0x10];
+};
+
+struct Unk006c9570Node {
+  Unk006c9570Node *next;
+  u8 pad4[0x58 - 0x4];
+  Unk006c9570Scene *scene; // 0x58
+  u8 pad5c[0xa0 - 0x5c];
+  Unk006c9570Entry **entries; // 0xa0
+};
+
+extern Unk006c9570Node *g_unk00ad7534;
+
+// FUNCTION: LEGOBATMAN 0x006c9570
+Unk006c9570Node *FUN_006c9570(CsUserView *key) {
+  for (Unk006c9570Node *node = g_unk00ad7534; node != NULL; node = node->next) {
+    if (node->scene != NULL && node->scene->table != NULL) {
+      for (i32 i = 0; i < node->scene->table->count; i++) {
+        CsUserView *entry = (CsUserView *)&(*node->entries)[i];
+        if (Unk_006c9540(entry, key)) {
+          return node;
+        }
+      }
+    }
+  }
+  return NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x006c95d0
@@ -815,6 +860,17 @@ struct Unk006c9a80Obj {
 
 // FUNCTION: LEGOBATMAN 0x006c9a50
 i32 Unk_006c9a50(void) { return 1; }
+
+extern int g_cutSceneLoadingInstance_ad7578;
+
+// FUNCTION: LEGOBATMAN 0x006c9a60
+i32 instNuGCutScenePreload(i32 inst) {
+  if (g_cutSceneLoadingInstance_ad7578 != 0) {
+    return 0;
+  }
+  g_cutSceneLoadingInstance_ad7578 = inst;
+  return 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x006c9a80
 i32 FUN_006c9a80(Unk006c9a80Obj *o, i32 arg) {

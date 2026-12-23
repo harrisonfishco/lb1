@@ -300,6 +300,17 @@ void Unk_00514ad0_s::Set(i32 v) { value = v; }
 // GLOBAL: LEGOBATMAN 0x0085caec
 extern const f32 g_unk0085caec;
 
+struct Unk_00514ae0_s {
+  u8 unk_00[8];
+  f32 v8; // 0x08
+  u8 unk_0c[0x1c - 0xc];
+  f32 v1c; // 0x1c
+  i32 Check();
+};
+
+// FUNCTION: LEGOBATMAN 0x00514ae0
+i32 Unk_00514ae0_s::Check() { return v1c < 0.001f && v8 > (f64)0.999f; }
+
 struct Unk00514b20 {
   char pad0[8];
   f32 v;

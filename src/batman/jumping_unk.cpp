@@ -3660,6 +3660,18 @@ void FUN_004c0de0(Unk4c0de0Obj *o) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x004c1130
+void FUN_004c1130(JObj *o, f32 elapsed) {
+  if (o->character_context != 0x5d || o->context_phase != 2) {
+    return;
+  }
+  f32 remaining = o->context_duration - elapsed * 2.0f;
+  o->context_duration = remaining;
+  if (remaining <= 0.0f) {
+    o->character_context = 0xff;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004c1190
 static void JumpStart(JumpObj *obj) {
   JumpAnim *anim;

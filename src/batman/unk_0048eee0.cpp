@@ -49,11 +49,13 @@ typedef struct GIZPANEL_s {
   nuvec_s target_offset; // 0x70
   u16 arm_pitch;         // 0x7c
   u16 arm_roll;          // 0x7e
-  u8 pad80[0x86 - 0x80];
-  i16 platform_id;     // 0x86
-  f32 activation_time; // 0x88
-  f32 target_scale;    // 0x8c
-  f32 anim_time;       // 0x90
+  u16 arm_x_rotation;    // 0x80
+  u16 target_pitch;      // 0x82
+  u16 target_roll;       // 0x84
+  i16 platform_id;       // 0x86
+  f32 activation_time;   // 0x88
+  f32 target_scale;      // 0x8c
+  f32 anim_time;         // 0x90
 } GIZPANEL;
 
 typedef struct GIZPANELSYS_s {
@@ -519,6 +521,217 @@ void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
       }
     }
   }
+}
+
+struct GizPanelDrawInfo {
+  i32 base;       // 0x00
+  i32 i4;         // 0x04
+  i32 lid;        // 0x08
+  i32 handle;     // 0x0c
+  i32 animated;   // 0x10
+  i32 i14;        // 0x14
+  i32 transition; // 0x18
+  i32 state_on;   // 0x1c
+  i32 state_off;  // 0x20
+  i32 target;     // 0x24
+  i32 arm;        // 0x28
+  f32 arm_y;      // 0x2c
+  f32 arm_z;      // 0x30
+  u8 pad34[0x3c - 0x34];
+};
+// GLOBAL: LEGOBATMAN 0x0093e714
+extern GizPanelDrawInfo g_unk0093e714[];
+// GLOBAL: LEGOBATMAN 0x0093e704
+extern f32 g_unk0093e704;
+// GLOBAL: LEGOBATMAN 0x0093e708
+extern f32 g_unk0093e708;
+// GLOBAL: LEGOBATMAN 0x00a96020
+extern f32 g_unk00a96020;
+// GLOBAL: LEGOBATMAN 0x00a96028
+extern f32 g_unk00a96028;
+// GLOBAL: LEGOBATMAN 0x009cabf4
+extern i32 g_unk009cabf4;
+
+void EnableShadowMapRendering(i32 mode);
+void ResetShadowMapRendering(void);
+void NuMtxSetRotationY(void *m, i32 a);
+void NuMtxTranslate(void *m, nuvec_s *v);
+void NuMtxSetRotationX(numtx_s *m, i32 a);
+void NuMtxRotateX(numtx_s *m, i32 a);
+void NuMtxRotateY(numtx_s *m, i32 a);
+void NuMtxRotateZ(numtx_s *m, i32 a);
+void NuMtxPreRotateX(numtx_s *m, i32 a);
+void NuMtxPreRotateZ(numtx_s *m, i32 a);
+void NuMtxPreScaleU(numtx_s *m, f32 s);
+void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
+void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecNeg(nuvec_s *out, nuvec_s *v);
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
+void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix,
+              i32 include_instance_translation);
+
+// FUNCTION: LEGOBATMAN 0x0048fc30
+void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
+  if (world == NULL) {
+    return;
+  }
+  GIZPANELSYS *system = world->gizpanel_sys;
+  if (system == NULL || system->count == 0) {
+    return;
+  }
+  u16 target_spin = (u16)((f64)NuFmod(g_unk00a96020, 5.0f) / 5.0 * 65536.0);
+  f32 target_alpha = (f64)NuSinApprox((i32)((f64)NuFmod(g_unk00a96028, 0.5f) *
+                                            2.0 * 65536.0)) *
+                         (f64)0.2f +
+                     (f64)0.8f;
+  numtx_s base_matrix;
+  for (i32 i = 0; i < system->count; i++) {
+    GIZPANEL *panel = &system->panels[i];
+    GizPanelDrawInfo *info = &g_unk0093e714[panel->model_variant];
+    if (!panel->b62_2 && g_unk009cabf4 == 0) {
+      continue;
+    }
+    if (!panel->no_shadow_reset) {
+      EnableShadowMapRendering(0);
+    } else {
+      ResetShadowMapRendering();
+    }
+    NuMtxSetRotationY(&base_matrix, panel->y_rotation);
+    NuMtxTranslate(&base_matrix, &panel->position);
+    if (!panel->hide_base && info->base != -1 &&
+        world->lev_objs[info->base].active) {
+      NuSpecialDrawAt(&world->lev_objs[info->base].special, &base_matrix);
+    }
+    if (!panel->hide_base) {
+      i32 state = panel->output ? info->state_on : info->state_off;
+      if (state != -1 && world->lev_objs[state].active) {
+        NuSpecialDrawAt(&world->lev_objs[state].special, &base_matrix);
+      }
+    }
+    if (!panel->hide_base &&
+        (panel->activation_time > 0.0f || g_unk009cabf4 != 0) &&
+        info->animated != -1 && world->lev_objs[info->animated].active) {
+      nuvec_s picture_offset;
+      nuvec_s transition_offset;
+      numtx_s transition_base;
+      numtx_s animated_matrix;
+      f32 frame;
+      picture_offset.x = 0.0f;
+      picture_offset.y = g_unk0093e708;
+      picture_offset.z = g_unk0093e704;
+      transition_offset.x = 0.0f;
+      transition_offset.y = g_unk0093e708;
+      transition_offset.z = (f64)g_unk0093e704 - (f64)0.0005f;
+      NuVecRotateY(&picture_offset, &picture_offset, panel->y_rotation);
+      NuVecRotateY(&transition_offset, &transition_offset, panel->y_rotation);
+      transition_base = base_matrix;
+      NuMtxTranslate(&base_matrix, &picture_offset);
+      NuMtxTranslate(&transition_base, &transition_offset);
+      if (panel->activation_time < 1.2f && g_unk009cabf4 == 0 &&
+          info->transition != -1 && world->lev_objs[info->transition].active) {
+        f32 progress = panel->activation_time / 1.2f;
+        frame = panel->activation_time / 1.2f * 23.0 + 1.0;
+        EvalAnim(&world->lev_objs[info->transition].special, frame,
+                 &animated_matrix, 0);
+        animated_matrix.m32 = 0.0f;
+        animated_matrix.m31 = 0.0f;
+        animated_matrix.m30 = 0.0f;
+        NuMtxMulVU0(&animated_matrix, &animated_matrix, &transition_base);
+        f32 alpha = 1.0f - progress;
+        NuSpecialDrawAtAlpha(&world->lev_objs[info->transition].special,
+                             &animated_matrix, alpha);
+        frame = (f64)panel->activation_time / (f64)0.8f * 24.0 + 1.0;
+        EvalAnim(&world->lev_objs[info->animated].special, frame,
+                 &animated_matrix, 0);
+        animated_matrix.m32 = 0.0f;
+        animated_matrix.m31 = 0.0f;
+        animated_matrix.m30 = 0.0f;
+        NuMtxMulVU0(&animated_matrix, &animated_matrix, &base_matrix);
+        NuSpecialDrawAtAlpha(&world->lev_objs[info->animated].special,
+                             &animated_matrix, 1.0f);
+      } else {
+        frame = (f64)panel->activation_time / (f64)0.8f * 24.0 + 1.0;
+        EvalAnim(&world->lev_objs[info->animated].special, frame,
+                 &animated_matrix, 0);
+        animated_matrix.m32 = 0.0f;
+        animated_matrix.m31 = 0.0f;
+        animated_matrix.m30 = 0.0f;
+        NuMtxMulVU0(&animated_matrix, &animated_matrix, &base_matrix);
+        NuSpecialDrawAtAlpha(&world->lev_objs[info->animated].special,
+                             &animated_matrix, 1.0f);
+      }
+    }
+    if (!panel->hide_target && panel->b62_3 &&
+        panel->target_offset.y != (f64)2000000.0f && info->target != -1 &&
+        world->lev_objs[info->target].active) {
+      nuvec_s target_position;
+      ((void (*)(HATMACHINE *, nuvec_s *, i32))Hat_GetAbsTargetPos)(
+          (HATMACHINE *)panel, &target_position, 0);
+      NuMtxSetRotationY(&base_matrix, target_spin);
+      if (panel->target_roll != 0) {
+        NuMtxRotateZ(&base_matrix, panel->target_roll);
+      }
+      if (panel->target_pitch != 0) {
+        NuMtxRotateX(&base_matrix, panel->target_pitch);
+      }
+      NuMtxTranslate(&base_matrix, &target_position);
+      NuMtxPreScaleU(&base_matrix, panel->target_scale);
+      NuSpecialDrawAtAlpha(&world->lev_objs[info->target].special, &base_matrix,
+                           panel->b62_0 ? 0.0f : target_alpha);
+    }
+    if (!panel->hide_base && info->arm != -1 &&
+        world->lev_objs[info->arm].active) {
+      nuvec_s arm_offset;
+      arm_offset.x = 0.0f;
+      arm_offset.y = info->arm_y;
+      arm_offset.z = info->arm_z;
+      NuVecRotateX(&arm_offset, &arm_offset, panel->arm_x_rotation);
+      NuVecRotateY(&arm_offset, &arm_offset, panel->y_rotation);
+      NuMtxSetRotationX(&base_matrix, panel->arm_x_rotation);
+      NuMtxRotateY(&base_matrix, panel->y_rotation);
+      NuMtxPreRotateX(&base_matrix, panel->arm_pitch);
+      NuMtxRotateY(&base_matrix, panel->arm_roll);
+      NuMtxTranslate(&base_matrix, &panel->position);
+      NuMtxTranslate(&base_matrix, &arm_offset);
+      NuSpecialDrawAt(&world->lev_objs[info->arm].special, &base_matrix);
+    }
+    if (!panel->hide_base && info->lid != -1 &&
+        world->lev_objs[info->lid].active) {
+      nuvec_s offset;
+      offset.x = 0.0f;
+      offset.y = 0.1448f;
+      offset.z = -0.2819f;
+      if (NuSpecialGetInstAnim(&world->lev_objs[info->lid].special) != NULL) {
+        EvalAnim(&world->lev_objs[info->lid].special, panel->anim_time,
+                 &base_matrix, 0);
+        NuMtxTranslate(&base_matrix, &offset);
+        NuMtxRotateY(&base_matrix, panel->y_rotation);
+        NuMtxTranslate(&base_matrix, &panel->position);
+        NuSpecialDrawAt(&world->lev_objs[info->lid].special, &base_matrix);
+        NuMtxPreRotateZ(&base_matrix, 0x1555);
+        NuVecNeg(&offset, &offset);
+        NuMtxPreTranslate(&base_matrix, &offset);
+      }
+    }
+    if (!panel->hide_base && info->handle != -1 &&
+        world->lev_objs[info->handle].active) {
+      nuvec_s offset;
+      offset.x = -0.0381f;
+      offset.y = 0.2438f;
+      offset.z = 0.0f;
+      NuSpecialGetInstAnim(&world->lev_objs[info->handle].special);
+      EvalAnim(&world->lev_objs[info->handle].special, panel->anim_time,
+               &base_matrix, 0);
+      NuMtxTranslate(&base_matrix, &offset);
+      NuMtxRotateY(&base_matrix, panel->y_rotation);
+      NuMtxTranslate(&base_matrix, &panel->position);
+      NuSpecialDrawAt(&world->lev_objs[info->handle].special, &base_matrix);
+    }
+  }
+  ResetShadowMapRendering();
 }
 
 // FUNCTION: LEGOBATMAN 0x004906d0

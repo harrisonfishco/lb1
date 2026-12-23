@@ -3093,6 +3093,39 @@ void DisplayCutSceneMemory(void) {
   NuPrimPopCoordSystemInline();
 }
 
+struct Unk006cd140Trigger {
+  u8 pad0;
+  u8 character; // 0x1
+  u8 pad2[0x10 - 2];
+};
+struct Unk006cd140Node {
+  u8 pad0[0x41];
+  u8 b41; // 0x41
+  u8 pad42[0x50 - 0x42];
+  Unk006cd140Trigger *triggers; // 0x50
+};
+struct Unk006cd140Scene {
+  u8 pad0[0x168];
+  i32 count; // 0x168
+  u8 pad16c[0x17c - 0x16c];
+  u8 *remap; // 0x17c
+};
+
+// FUNCTION: LEGOBATMAN 0x006cd140
+void FUN_006cd140(Unk006cd140Scene *scene, Unk006cd140Node *node, i32 index) {
+  g_unk_029f400c = node->b41;
+  if (g_unk_029f400c != 0) {
+    g_unk_029f400d = 0;
+    i32 character = node->triggers[index].character;
+    if ((u32)character <= 0xfe) {
+      i32 id = scene->remap[character];
+      if (id >= 0 && id < scene->count) {
+        g_unk_029f400d = (u8)id;
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006cd190
 void SetUnk029f400c(unsigned char a, unsigned char b) {
   g_unk_029f400c = a;
@@ -3143,6 +3176,7 @@ i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 int sprintf(char *, const char *, ...);
 
+// FUNCTION: LEGOBATMAN 0x006cd1b0
 static CUT_SCRIPT_NODE *CutScriptNodeAlloc(i32 type, CutVariPtr *buffer,
                                            CUT_SCRIPT_NODE *prev,
                                            CUT_SCRIPT_NODE **head) {

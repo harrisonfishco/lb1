@@ -392,6 +392,9 @@ void JobOccRun(JobOccJob *job) {
 
 // Empty functions at the end of the TU's address neighbourhood.
 #pragma optimize("", on)
+// STUB: LEGOBATMAN 0x0073c8fa
+void Unk_0073c8fa() {}
+
 // FUNCTION: LEGOBATMAN 0x007958e0
 void Unk_007958e0() {}
 

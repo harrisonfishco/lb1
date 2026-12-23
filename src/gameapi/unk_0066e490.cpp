@@ -37,7 +37,8 @@ typedef struct PLUG_s {
   u8 pad27;
   i32 i28; // 0x28
   u16 w2c; // 0x2c
-  u8 pad2e[0x40 - 0x2e];
+  u8 pad2e[0x3c - 0x2e];
+  f32 f3c; // 0x3c
   f32 f40; // 0x40
 } PLUG;
 
@@ -49,8 +50,8 @@ typedef struct PLUGSYS_s {
 typedef struct PLUGPROGRESS_s {
   u32 visible_mask; // 0x00
   u32 active_mask;  // 0x04
-  u8 b08[0x40];     // 0x08
-  u8 b48[0x80];     // 0x48
+  u16 b08[0x20];    // 0x08
+  i32 b48[0x20];    // 0x48
 } PLUGPROGRESS;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
@@ -499,6 +500,36 @@ void Plugs_ClearProgress(void *world, void *progress_ptr) {
   memset(progress->b08, 0, sizeof(progress->b08));
 }
 
+// FUNCTION: LEGOBATMAN 0x0066ee00
+void Plugs_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
+  if (progress == NULL)
+    return;
+  memset(&progress->visible_mask, -1, sizeof(progress->visible_mask));
+  memset(&progress->active_mask, -1, sizeof(progress->active_mask));
+  memset(progress->b48, -1, sizeof(progress->b48));
+  memset(progress->b08, 0, sizeof(progress->b08));
+  if (world == NULL || world->plug_sys == NULL)
+    return;
+  PLUG *plug = world->plug_sys->plugs;
+  if (plug == NULL)
+    return;
+  for (i32 i = 0; i < world->plug_sys->count; i++, plug++) {
+    if (i >= 32)
+      break;
+    i32 word = i / 32;
+    u32 bit = 1 << (i & 31);
+    if (plug->i28 != -1)
+      progress->b48[i] = plug->i28;
+    if (!plug->visible)
+      (&progress->visible_mask)[word] &= ~bit;
+    if (!plug->active)
+      (&progress->active_mask)[word] &= ~bit;
+    progress->b08[i] = plug->w2c;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0066eef0
 nuvec_s *Plug_GetPos(GIZMO *gizmo) {
   if (gizmo == NULL)
@@ -511,6 +542,39 @@ void Plugs_Update(void *world, void *unused, f32 dt);
 i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b);
 void Plugs_StoreProgress(void *world, void *unused, void *progress);
 void Plugs_Reset(void *world, void *unused, void *progress);
+
+// FUNCTION: LEGOBATMAN 0x0066ef00
+void Plugs_Reset(void *world_ptr, void *unused, void *progress_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
+  if (world == NULL || world->plug_sys == NULL)
+    return;
+  PLUG *plug = world->plug_sys->plugs;
+  if (plug == NULL)
+    return;
+  for (i32 i = 0; i < world->plug_sys->count; i++, plug++) {
+    plug->plugged = 0;
+    plug->f3c = 0.0f;
+    plug->w2c = 0;
+    plug->active = 1;
+    plug->visible = 1;
+    plug->i28 = -1;
+    if (progress != NULL && i < 32) {
+      i32 word = i / 32;
+      u32 bit = 1 << (i & 31);
+      plug->visible = ((&progress->visible_mask)[word] & bit) != 0;
+      plug->active = ((&progress->active_mask)[word] & bit) != 0;
+      plug->w2c = progress->b08[i];
+      plug->i28 = progress->b48[i];
+      if (plug->i28 != -1) {
+        plug->b3 = 1;
+        Plug_MakeDrawMtx(
+            (CARRY_PLUG *)plug,
+            (NUMTX *)((char *)world->gizmo_blowups + plug->i28 * 0x12c));
+      }
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x0066f020
 ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {

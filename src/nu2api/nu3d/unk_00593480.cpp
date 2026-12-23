@@ -390,8 +390,54 @@ i32 NuFmvPlayV(i32 option, ...) {
   return 1;
 }
 
+extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+
+struct Unk593ff0Buf {
+  virtual void v0();
+  virtual void Release();
+  u8 open; // 0x4
+};
+
+struct Unk593ff0Stream {
+  virtual void v0();
+  virtual void v1();
+  virtual void Release();
+  virtual void v3();
+  virtual void Stop();
+  virtual void v5();
+  virtual i32 GetState();
+  u8 open; // 0x4
+};
+
+struct Unk593ff0 {
+  i32 x0;
+  u8 open;                 // 0x4
+  Unk593ff0Buf *buf;       // 0x8
+  Unk593ff0Stream *stream; // 0xc
+};
+
+// FUNCTION: LEGOBATMAN 0x00593ff0
+void Unk_00593ff0(Unk593ff0 *movie) {
+  movie->stream->Stop();
+  while (movie->stream->GetState() != 3)
+    Sleep(1);
+  movie->stream->Release();
+  movie->stream->open = 0;
+  movie->buf->Release();
+  movie->buf->open = 0;
+  movie->open = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00594060
 void Unk_00594060(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00594070
+i32 Unk_00594070(Unk593ff0 *movie) {
+  i32 state = movie->stream->GetState();
+  if (state == 3)
+    return 1;
+  return state == 2 ? 3 : 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x005940a0
 void Unk_005940a0(void) {}

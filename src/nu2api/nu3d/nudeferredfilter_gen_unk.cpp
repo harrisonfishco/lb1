@@ -492,6 +492,29 @@ void Unk_InlineUser_00709010(i32 file, i32 *value) {
   Unk_00709010(file, value);
 }
 
+int NuStrCpy(char *dst, const char *src);
+
+// GLOBAL: LEGOBATMAN 0x009a2358
+extern i32 g_unk009a2358;
+// GLOBAL: LEGOBATMAN 0x009a2360
+extern char g_unk009a2360[];
+// GLOBAL: LEGOBATMAN 0x029f3ea0
+extern i32 g_unk029f3ea0;
+// GLOBAL: LEGOBATMAN 0x029f3ea4
+extern i32 g_unk029f3ea4;
+// GLOBAL: LEGOBATMAN 0x029f3eb0
+extern i32 g_unk029f3eb0;
+
+// FUNCTION: LEGOBATMAN 0x00709020
+void Unk_00709020(const char *name, i32 a, i32 unused1, i32 unused2, i32 b,
+                  i32 c, i32 d) {
+  NuStrCpy(g_unk009a2360, name);
+  g_unk009a2358 = a;
+  g_unk029f3eb0 = b;
+  g_unk029f3ea0 = c;
+  g_unk029f3ea4 = d;
+}
+
 // FUNCTION: LEGOBATMAN 0x00709060
 void Unk_00709060(i32 width, i32 height) {
   g_unk029f3ea8 = width;
@@ -524,12 +547,6 @@ i32 NuMovieGrabGetFrame(numoviegrabinfo_s *info);
 extern numoviegrabinfo_s g_unk029f1940;
 // GLOBAL: LEGOBATMAN 0x029f1898
 extern i32 g_unk029f1898;
-// GLOBAL: LEGOBATMAN 0x029f3ea0
-extern i32 g_unk029f3ea0;
-// GLOBAL: LEGOBATMAN 0x029f3ea4
-extern i32 g_unk029f3ea4;
-// GLOBAL: LEGOBATMAN 0x029f3eb0
-extern i32 g_unk029f3eb0;
 // GLOBAL: LEGOBATMAN 0x029f3eb4
 extern i32 g_unk029f3eb4;
 // GLOBAL: LEGOBATMAN 0x029f3eb8
@@ -540,14 +557,10 @@ extern i32 g_unk029f3e9c;
 extern i32 g_unk009a2350;
 // GLOBAL: LEGOBATMAN 0x009a2354
 extern i32 g_unk009a2354;
-// GLOBAL: LEGOBATMAN 0x009a2358
-extern i32 g_unk009a2358;
 // GLOBAL: LEGOBATMAN 0x009a235c
 extern i32 g_unk009a235c;
 // GLOBAL: LEGOBATMAN 0x009a234c
 extern u32 g_unk009a234c;
-// GLOBAL: LEGOBATMAN 0x009a2360
-extern char g_unk009a2360[];
 // GLOBAL: LEGOBATMAN 0x029e3ad0
 extern i32 g_unk029e3ad0;
 // GLOBAL: LEGOBATMAN 0x029df928

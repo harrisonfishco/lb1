@@ -155,6 +155,21 @@ struct Unk_006e4410_s {
 // FUNCTION: LEGOBATMAN 0x006e4410
 Unk_006e4410_s *Unk_006e4410_s::Get() { return this; }
 
+struct Unk_006e4420_s {
+  u8 unk_00[0x473];
+  u8 unk_473;
+  u8 unk_474;
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x006e4420
+i32 Unk_006e4420_s::Get() {
+  if (unk_474 && unk_473) {
+    return 1;
+  }
+  return 0;
+}
+
 struct Unk_006e4440_s {
   u8 unk_00[0x620];
   i32 value; // 0x620
@@ -299,6 +314,38 @@ i32 Unk_InlineUser_006e4510(Unk_006e4510_s *lhs, Unk_006e4510_s *rhs) {
   return Unk_006e4510(lhs, rhs);
 }
 
+// FUNCTION: LEGOBATMAN 0x006e4530
+static i32 PCGraphicsFilterMode(i32 mode) {
+  switch (mode) {
+  case 0:
+    return 0;
+  case 1:
+    return 1;
+  case 2:
+    return 2;
+  case 3:
+    return 3;
+  default:
+    return -1;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006e4570
+static i32 PCGraphicsAddressMode(i32 mode) {
+  switch (mode) {
+  case 0:
+    return 1;
+  case 1:
+    return 2;
+  case 2:
+    return 3;
+  case 3:
+    return 4;
+  default:
+    return -1;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006e45b0
 static i32 PCGraphicsFormatToD3d(i32 format) {
   switch (format) {
@@ -320,6 +367,28 @@ static i32 PCGraphicsFormatToD3d(i32 format) {
     return -1;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x006e4630
+static __declspec(noinline) i32 Unk_006e4630(i32 format) {
+  if (format == g_unk009d1014) {
+    return 13;
+  }
+  if (format == g_unk009d101c) {
+    return 15;
+  }
+  switch (format) {
+  case 0x15:
+  case 0x16:
+    return 2;
+  case 0x4b:
+    return 4;
+  default:
+    return 0;
+  }
+}
+
+// Keeps Unk_006e4630 alive and static: its callers are not known.
+i32 Unk_InlineUser_006e4630(i32 format) { return Unk_006e4630(format); }
 
 // FUNCTION: LEGOBATMAN 0x006e4670
 static u32 PCGraphicsUsageToD3d(i32 format, i32 usage) {
@@ -524,21 +593,6 @@ struct UnkRenderTexFilter {
   u32 mip_filter : 3;
 };
 
-static i32 PCGraphicsFilterMode(i32 mode) {
-  switch (mode) {
-  case 0:
-    return 0;
-  case 1:
-    return 1;
-  case 2:
-    return 2;
-  case 3:
-    return 3;
-  default:
-    return -1;
-  }
-}
-
 // FUNCTION: LEGOBATMAN 0x006e49c0
 void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
                                             i32 first, i32 second, i32 third) {
@@ -552,22 +606,8 @@ struct UnkRenderTexWrap {
   u32 low : 8;
   u32 address_u : 3;
   u32 address_v : 3;
+  u32 address_w : 3;
 };
-
-static i32 PCGraphicsAddressMode(i32 mode) {
-  switch (mode) {
-  case 0:
-    return 1;
-  case 1:
-    return 2;
-  case 2:
-    return 3;
-  case 3:
-    return 4;
-  default:
-    return -1;
-  }
-}
 
 // FUNCTION: LEGOBATMAN 0x006e4af0
 void PCGraphicsTextureSetAddressU(UnkRenderTexWrap *texture, i32 mode) {
@@ -579,6 +619,26 @@ void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
                                           i32 second) {
   texture->address_u = PCGraphicsAddressMode(first);
   texture->address_v = PCGraphicsAddressMode(second);
+}
+
+// FUNCTION: LEGOBATMAN 0x006e4c70
+void PCGraphicsTextureSetAddressModes(UnkRenderTexWrap *texture, i32 u, i32 v,
+                                      i32 w) {
+  texture->address_u = PCGraphicsAddressMode(u);
+  texture->address_v = PCGraphicsAddressMode(v);
+  texture->address_w = PCGraphicsAddressMode(w);
+}
+
+// FUNCTION: LEGOBATMAN 0x006e4da0
+Unk6e47f0Tex *Unk_006e4da0(void) {
+  i32 i;
+  for (i = 0; i != 32; ++i) {
+    if (!g_unk0299656c[i]) {
+      g_unk0299656c[i] = 1;
+      return &g_unk00b10ad8_v[i];
+    }
+  }
+  return 0;
 }
 
 struct Unk6e4dd0Tex {
@@ -1355,6 +1415,37 @@ static void FUN_006e5cf0(Unk6e5cf0 *t, i32 zero) {
     FUN_00692d10(0x44, (i32)&params.x);
   }
 }
+
+struct Unk006e5de0State {
+  Unk6e5cf0 tex;
+  i32 f18;
+};
+// GLOBAL: LEGOBATMAN 0x009a18c8
+extern i32 g_unk009a18c8;
+// GLOBAL: LEGOBATMAN 0x009a18cc
+extern Unk006e5de0State g_unk009a18cc;
+
+// FUNCTION: LEGOBATMAN 0x006e5de0
+static __declspec(noinline) void Unk_006e5de0(const Unk006e5de0State *src) {
+  g_unk009a18cc = *src;
+  if (g_unk009a18c8 == 0) {
+    FUN_006e5cf0(&g_unk009a18cc.tex, 0);
+  }
+}
+
+// Keeps Unk_006e5de0 alive and static: its callers are not known.
+void Unk_InlineUser_006e5de0(const Unk006e5de0State *src) { Unk_006e5de0(src); }
+
+// FUNCTION: LEGOBATMAN 0x006e5e10
+static __declspec(noinline) void Unk_006e5e10(i32 value) {
+  if (g_unk009a18c8 != value) {
+    g_unk009a18c8 = value;
+    FUN_006e5cf0(&g_unk009a18cc.tex, value);
+  }
+}
+
+// Keeps Unk_006e5e10 alive and static: its callers are not known.
+void Unk_InlineUser_006e5e10(i32 value) { Unk_006e5e10(value); }
 
 // Keeps FUN_006e5cf0 alive and static until its caller (0x006f5e60 cache
 // object) is in this file.

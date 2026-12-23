@@ -195,6 +195,30 @@ void FUN_004087e0(void) {
 // FUNCTION: LEGOBATMAN 0x00408820
 void Unk_00408820(void) {}
 
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+
+// from saga-pc legogame/pcbatman.cpp
+// FUNCTION: LEGOBATMAN 0x00408830
+void FUN_00408830(i32 sound) {
+  switch (sound) {
+  case 6:
+    GameAudio_PlaySfx(0x45, NULL, 0, 0);
+    break;
+  case 0:
+    GameAudio_PlaySfx(0x44, NULL, 0, 0);
+    break;
+  case 1:
+  case 2:
+    GameAudio_PlaySfx(0x43, NULL, 0, 0);
+    break;
+  case 3:
+  case 4:
+  case 5:
+    GameAudio_PlaySfx(0x42, NULL, 0, 0);
+    break;
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legogame/pcbatman.cpp
 // FUNCTION: LEGOBATMAN 0x004088c0

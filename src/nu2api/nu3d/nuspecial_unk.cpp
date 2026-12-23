@@ -892,6 +892,25 @@ void NuSpecialAddShadowLight(nulight_s *light) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x029df970
+extern unsigned char g_dynamicLightUsed[20];
+
+// GLOBAL: LEGOBATMAN 0x029f8ef0
+extern NuDynamicLight g_dynamicLights[20];
+
+static inline nulight_s *Unk_GetDynamicLight(int i) {
+  return g_dynamicLightUsed[i] ? (nulight_s *)&g_dynamicLights[i] : 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0070fe80
+void Unk_0070fe80(void) {
+  for (int i = 0; i != 20; i++) {
+    nulight_s *light = Unk_GetDynamicLight(i);
+    if (light != 0 && light->enabled != 0 && light->casts_shadow != 0)
+      NuSpecialAddShadowLight(light);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0070fed0
 void NuSpecialClearShadowLights(void) {
   for (int i = 0; i != nuspecial_nshadowlights; i++)
@@ -1473,9 +1492,26 @@ void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch) {
   qfnt_justify_stretch = 1.0f > stretch ? 1.0f : stretch;
 }
 
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct nuqfnt_render_data_s { // size 0x58
+  u32 colour;                         // 0x00
+  f32 x;                              // 0x04
+  f32 y;                              // 0x08
+  f32 z;                              // 0x0c
+  NUMTX matrix;                       // 0x10
+  f32 x_scale;                        // 0x50
+  f32 y_scale;                        // 0x54
+} NUQFNT_RENDER_DATA;
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710880
 void NuQFntSetRS(void *stream, VUFNT *font) { font->mode = 1; }
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00710890
+void NuQFntSetMtxRS(void *stream, VUFNT *font, NUMTX *matrix) {
+  font->platform_data->matrix = *matrix;
+}
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007108b0
@@ -1487,17 +1523,6 @@ void NuQFntSetScaleRS(void *stream, VUFNT *font, f32 x_scale, f32 y_scale) {
   }
   *font->y_scale = (f32)(y_scale * 0.5);
 }
-
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct nuqfnt_render_data_s { // size 0x58
-  u32 colour;                         // 0x00
-  f32 x;                              // 0x04
-  f32 y;                              // 0x08
-  f32 z;                              // 0x0c
-  NUMTX matrix;                       // 0x10
-  f32 x_scale;                        // 0x50
-  f32 y_scale;                        // 0x54
-} NUQFNT_RENDER_DATA;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007108f0

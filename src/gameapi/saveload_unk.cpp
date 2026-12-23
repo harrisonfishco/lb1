@@ -1788,6 +1788,271 @@ extern i32 MENUSFX_MENUBACK;
 
 void BackupMenu(void);
 extern "C" void PcQuitToWindows(void);
+MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
+
+// GLOBAL: LEGOBATMAN 0x00ad72c0
+extern i32 MenuVideoConfirmWait;
+// GLOBAL: LEGOBATMAN 0x00ad72bc
+extern f32 MenuVideoConfirmDuration;
+// GLOBAL: LEGOBATMAN 0x0094c0bb
+extern u8 g_unk0094c0bb;
+// GLOBAL: LEGOBATMAN 0x0094c0bc
+extern u8 g_unk0094c0bc;
+
+struct CD3DCore {
+  char HaveVideoChangesPending();
+  void FUN_0052a890();
+  void FUN_0052a9a0();
+  void FUN_0052aab0();
+  void FUN_0052ab20();
+  void FUN_0052ab90();
+};
+struct CD3DCoreRes : CD3DCore {
+  void FUN_0052e230();
+};
+struct PC_DEVICE_BACKEND : CD3DCoreRes {
+  bool SupportsMultisample(i32 type);
+};
+// GLOBAL: LEGOBATMAN 0x009d08d0
+extern PC_DEVICE_BACKEND g_unk009d08d0;
+
+// The video options being edited by the menu.
+struct Unk6befa0 {
+  i32 f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24;
+  void Fill();
+  bool Differs();
+};
+// GLOBAL: LEGOBATMAN 0x00ad7294
+extern Unk6befa0 g_unk00ad7294;
+
+// GLOBAL: LEGOBATMAN 0x0099e390
+extern i32 MENUSFX_MENUMOVE;
+// GLOBAL: LEGOBATMAN 0x0099e39c
+extern i32 MENUSFX_MENUNOENTRY;
+// GLOBAL: LEGOBATMAN 0x009d0f3c
+extern u8 g_unk009d0f3c;
+// GLOBAL: LEGOBATMAN 0x009d0f40
+extern i32 g_unk009d0f40;
+// GLOBAL: LEGOBATMAN 0x0094c096
+extern u8 g_unk0094c096;
+// GLOBAL: LEGOBATMAN 0x0094c099
+extern u8 g_unk0094c099;
+// GLOBAL: LEGOBATMAN 0x0094c0b5
+extern u8 g_unk0094c0b5;
+// GLOBAL: LEGOBATMAN 0x0094c0b7
+extern u8 g_unk0094c0b7;
+// GLOBAL: LEGOBATMAN 0x0094c0bd
+extern u8 g_unk0094c0bd;
+
+i32 MenuCanChangeMultisample(void);
+i32 MenuCanChangeShadows(void);
+void FUN_006c4140(i32 confirmed);
+
+static inline void MenuCancelVideo(void) {
+  g_unk009d08d0.FUN_0052ab90();
+  g_unk00ad7294.Fill();
+  MenuSFX = MENUSFX_MENUBACK;
+  BackupMenu();
+}
+
+// FUNCTION: LEGOBATMAN 0x006c42c0
+void Unk_006c42c0(MENU *menu) {
+  if (menu->cancel_pressed != 0) {
+    MenuCancelVideo();
+    return;
+  }
+  switch (menu->selected_row) {
+  case 0:
+    if (menu->right_pressed != 0) {
+      MenuSFX = MENUSFX_MENUMOVE;
+      g_unk009d08d0.FUN_0052a890();
+    } else if (menu->left_pressed != 0) {
+      MenuSFX = MENUSFX_MENUMOVE;
+      g_unk009d08d0.FUN_0052a9a0();
+    }
+    break;
+  case 1:
+    if (menu->right_pressed != 0) {
+      MenuSFX = MENUSFX_MENUMOVE;
+      g_unk009d08d0.FUN_0052aab0();
+    } else if (menu->left_pressed != 0) {
+      MenuSFX = MENUSFX_MENUMOVE;
+      g_unk009d08d0.FUN_0052ab20();
+    }
+    break;
+  case 2:
+    if (menu->right_pressed != 0 || menu->left_pressed != 0) {
+      MenuSFX = MENUSFX_MENUMOVE;
+      g_unk009d0f3c = g_unk009d0f3c == 0;
+    }
+    break;
+  case 3:
+    if (menu->right_pressed != 0) {
+      MenuSFX = MENUSFX_MENUMOVE;
+      if (++g_unk00ad7294.f0 > 3) {
+        g_unk00ad7294.f0 = 0;
+      }
+    } else if (menu->left_pressed != 0) {
+      MenuSFX = MENUSFX_MENUMOVE;
+      if (--g_unk00ad7294.f0 < 0) {
+        g_unk00ad7294.f0 = 3;
+      }
+    }
+    break;
+  case 4:
+    if (menu->right_pressed != 0 || menu->left_pressed != 0 ||
+        menu->confirm_pressed != 0) {
+      MenuSFX = MENUSFX_MENUMOVE;
+      g_unk00ad7294.f1c = 1 - g_unk00ad7294.f1c;
+    }
+    break;
+  case 5:
+    if (menu->right_pressed != 0 || menu->left_pressed != 0 ||
+        menu->confirm_pressed != 0) {
+      if (g_unk0094c0bd == 0) {
+        MenuSFX = MENUSFX_MENUNOENTRY;
+      } else {
+        MenuSFX = MENUSFX_MENUMOVE;
+        g_unk00ad7294.f18 = 1 - g_unk00ad7294.f18;
+      }
+    }
+    break;
+  case 6:
+    if (menu->confirm_pressed != 0) {
+      FUN_006c4140(0);
+    }
+    break;
+  case 7:
+    if (menu->confirm_pressed != 0) {
+      FUN_006c4140(1);
+    }
+    break;
+  }
+}
+
+// STUB: LEGOBATMAN 0x006c44b0
+void Unk_006c44b0(MENU *menu) {
+  if (menu->cancel_pressed != 0) {
+    MenuCancelVideo();
+    return;
+  }
+  switch (menu->selected_row) {
+  case 0:
+    if (menu->right_pressed != 0 || menu->left_pressed != 0) {
+      if (g_unk0094c0bb != 0) {
+        if (g_unk0094c0b5 == 0) {
+          MenuSFX = MENUSFX_MENUNOENTRY;
+          return;
+        }
+        MenuSFX = MENUSFX_MENUMOVE;
+        g_unk00ad7294.f20 = g_unk00ad7294.f20 == 0;
+        g_unk009d0f40 = 0;
+      } else {
+        if (!(u8)MenuCanChangeMultisample()) {
+          MenuSFX = MENUSFX_MENUNOENTRY;
+          return;
+        }
+        MenuSFX = MENUSFX_MENUMOVE;
+        i32 index = g_unk009d0f40;
+        if (menu->left_pressed != 0) {
+          --index;
+        } else {
+          ++index;
+        }
+        if (index < 0) {
+          index = 4;
+        } else if (index >= 5) {
+          index = 0;
+        }
+        while (!g_unk009d08d0.SupportsMultisample(index)) {
+          if (++index >= 5) {
+            index = 0;
+          }
+        }
+        g_unk009d0f40 = index;
+      }
+    }
+    break;
+  case 1:
+    if (menu->right_pressed != 0 || menu->left_pressed != 0 ||
+        menu->confirm_pressed != 0) {
+      if (!(u8)MenuCanChangeShadows()) {
+        MenuSFX = MENUSFX_MENUNOENTRY;
+        return;
+      }
+      MenuSFX = MENUSFX_MENUMOVE;
+      g_unk00ad7294.f4 = 1 - g_unk00ad7294.f4;
+    }
+    break;
+  case 2:
+    if (menu->right_pressed != 0 || menu->left_pressed != 0 ||
+        menu->confirm_pressed != 0) {
+      if (g_unk0094c096 == 0) {
+        MenuSFX = MENUSFX_MENUNOENTRY;
+        return;
+      }
+      MenuSFX = MENUSFX_MENUMOVE;
+      g_unk00ad7294.fc = 1 - g_unk00ad7294.fc;
+    }
+    break;
+  case 3:
+    if (menu->right_pressed != 0 || menu->left_pressed != 0 ||
+        menu->confirm_pressed != 0) {
+      if (g_unk0094c099 == 0) {
+        MenuSFX = MENUSFX_MENUNOENTRY;
+        return;
+      }
+      MenuSFX = MENUSFX_MENUMOVE;
+      g_unk00ad7294.f10 = 1 - g_unk00ad7294.f10;
+    }
+    break;
+  case 4:
+    if (menu->right_pressed != 0 || menu->left_pressed != 0 ||
+        menu->confirm_pressed != 0) {
+      if (g_unk0094c0b7 == 0) {
+        MenuSFX = MENUSFX_MENUNOENTRY;
+        return;
+      }
+      MenuSFX = MENUSFX_MENUMOVE;
+      g_unk00ad7294.f24 = 1 - g_unk00ad7294.f24;
+    }
+    break;
+  case 5:
+    if (menu->confirm_pressed != 0) {
+      FUN_006c4140(0);
+    }
+    break;
+  case 6:
+    if (menu->confirm_pressed != 0) {
+      FUN_006c4140(1);
+    }
+    break;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006c4710
+void Unk_006c4710(MENU *menu) {
+  if (MenuVideoConfirmWait != 0) {
+    --MenuVideoConfirmWait;
+    menu->menu_time = 0.0f;
+    menu->selected_row = 1;
+  }
+  if (menu->selected_row == 0 && menu->confirm_pressed != 0) {
+    MenuSFX = MENUSFX_MENUBACK;
+    BackupMenu();
+    if (g_unk0094c0bc != g_unk0094c0bb) {
+      NewMenuBatte(0x404, 0, -1);
+    }
+    return;
+  }
+  if ((menu->selected_row == 1 && menu->confirm_pressed != 0) ||
+      menu->menu_time >= MenuVideoConfirmDuration) {
+    g_unk009d08d0.FUN_0052e230();
+    g_unk00ad7294.Fill();
+    MenuSFX = MENUSFX_MENUBACK;
+    BackupMenu();
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006c47d0
 extern "C" void MenuUpdateQuit(MENU *menu) {
@@ -2827,6 +3092,29 @@ void Unk_006c6f30(void) {
                   MenuA);
 }
 
+// GLOBAL: LEGOBATMAN 0x0099e4bc
+extern char *apitxt_CONFIRMOVERWRITE;
+// GLOBAL: LEGOBATMAN 0x0099e4dc
+extern char *apitxt_CONFIRMSAVE;
+// GLOBAL: LEGOBATMAN 0x00ad7334
+extern i32 g_unk00ad7334;
+
+// FUNCTION: LEGOBATMAN 0x006c6fb0
+void Unk_006c6fb0(void) {
+  f32 scale = MenuTextScale;
+  MenuSmartTextEx(apitxt_CONFIRMOVERWRITE, 0.0f, 0.3f, 1.0f, scale, scale,
+                  scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.6f, 3,
+                  NULL, 0, MenuA);
+  if (saveload_cardtype != 2) {
+    g_unk00ad7334 = 1;
+  }
+  if (g_unk00ad7334 != 0) {
+    MenuSmartTextEx(apitxt_CONFIRMSAVE, 0.0f, -0.2f, 1.0f, scale, scale, scale,
+                    0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.6f, 3, NULL, 0,
+                    MenuA);
+  }
+}
+
 // GLOBAL: LEGOBATMAN 0x0099e450
 extern char *g_unk0099e450;
 
@@ -3041,10 +3329,6 @@ void MenuDrawSaving(MENU *menu) {
 
 // GLOBAL: LEGOBATMAN 0x00ad7488
 static i32 MenuLoadResultShown = 0;
-// GLOBAL: LEGOBATMAN 0x00ad7334
-extern i32 g_unk00ad7334;
-void Unk_006c6fb0(void);
-
 extern char *apitxt_LOADGAME;
 
 // from saga-pc gameapi/gamemenuall.cpp
@@ -3334,8 +3618,175 @@ static inline const char *MenuSettingsString(i32 index) {
 }
 
 extern "C" int NuSPrintf(char *buf, char *fmt, ...);
-// GLOBAL: LEGOBATMAN 0x00ad72bc
-extern f32 MenuVideoConfirmDuration;
+
+struct DisplayMode006c80d0 {
+  i32 width;
+  i32 height;
+  i32 refresh_rate;
+  i32 fc;
+};
+// GLOBAL: LEGOBATMAN 0x009d0eec
+extern DisplayMode006c80d0 *g_unk009d0eec;
+// GLOBAL: LEGOBATMAN 0x009d0f38
+extern i32 g_unk009d0f38;
+// GLOBAL: LEGOBATMAN 0x00ad7300
+extern f32 g_unk00ad7300;
+
+// FUNCTION: LEGOBATMAN 0x006c80d0
+extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
+  char text[256];
+  DisplayMode006c80d0 *mode = &g_unk009d0eec[g_unk009d0f38];
+  NuSPrintf(text, "%s: %d x %d", MenuSettingsString(19), mode->width,
+            mode->height);
+  _DrawMenuEntryEx(menu, text, (u8)MenuA);
+  NuSPrintf(text, "%s: %dHz", MenuSettingsString(20), mode->refresh_rate);
+  _DrawMenuEntryEx(menu, text, (u8)MenuA);
+  const char *value;
+  if (g_unk009d0f3c) {
+    value = MenuSettingsString(15);
+  } else {
+    value = MenuSettingsString(16);
+  }
+  NuSPrintf(text, "%s: %s", MenuSettingsString(21), value);
+  _DrawMenuEntryEx(menu, text, (u8)MenuA);
+  switch (g_unk00ad7294.f0) {
+  case 0:
+    NuSPrintf(text, "%s: 4:3", MenuSettingsString(22));
+    break;
+  case 1:
+    NuSPrintf(text, "%s: 16:9", MenuSettingsString(22));
+    break;
+  case 2:
+    NuSPrintf(text, "%s: 16:10", MenuSettingsString(22));
+    break;
+  case 3: {
+    const char *automatic = MenuSettingsString(24);
+    NuSPrintf(text, "%s: %s", MenuSettingsString(22), automatic);
+    break;
+  }
+  default:
+    NuSPrintf(text, "%s: ERROR", MenuSettingsString(22));
+    break;
+  }
+  _DrawMenuEntryEx(menu, text, (u8)MenuA);
+  if (g_unk00ad7294.f1c) {
+    value = MenuSettingsString(6);
+  } else {
+    value = MenuSettingsString(4);
+  }
+  NuSPrintf(text, "%s: %s", MenuSettingsString(26), value);
+  _DrawMenuEntryEx(menu, text, (u8)MenuA);
+  if (g_unk00ad7294.f18) {
+    value = MenuSettingsString(15);
+  } else {
+    value = MenuSettingsString(16);
+  }
+  NuSPrintf(text, "%s: %s", MenuSettingsString(23), value);
+  _DrawMenuEntryEx(menu, text,
+                   (u8)((g_unk0094c0bd ? 255 : 64) * g_unk00ad7300));
+  if (!g_unk009d08d0.HaveVideoChangesPending() && !g_unk00ad7294.Differs()) {
+    NuSPrintf(text, "%s", MenuSettingsString(10));
+    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+  } else {
+    NuSPrintf(text, "%s", MenuSettingsString(8));
+    _DrawMenuEntryEx(menu, text, (u8)((menu_flash ? 255 : 0) * g_unk00ad7300));
+  }
+  NuSPrintf(text, "%s", MenuSettingsString(17));
+  _DrawMenuEntryEx(menu, text, (u8)MenuA);
+}
+
+// GLOBAL: LEGOBATMAN 0x0094c09c
+extern i32 g_shadowMethod;
+
+static inline bool MenuShadowsChangeable(void) {
+  return g_unk009d0f40 == 0 || g_shadowMethod == 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006c8510
+extern "C" void MenuPCEffectsSettingsDraw(MENU *menu) {
+  char text[256];
+  const char *value;
+  if (g_unk0094c0bb) {
+    if (g_unk009d0f40 == 6) {
+      value = MenuSettingsString(31);
+      NuSPrintf(text, "%s: %s", MenuSettingsString(30), value);
+    } else if (g_unk00ad7294.f20) {
+      value = MenuSettingsString(37);
+      NuSPrintf(text, "%s: %s", MenuSettingsString(30), value);
+    } else {
+      value = MenuSettingsString(16);
+      NuSPrintf(text, "%s: %s", MenuSettingsString(30), value);
+    }
+    _DrawMenuEntryEx(menu, text, (u8)(g_unk00ad7300 * 255.0));
+  } else {
+    switch (g_unk009d0f40) {
+    case 1:
+      NuSPrintf(text, "%s: 2X", MenuSettingsString(30));
+      break;
+    case 2:
+      NuSPrintf(text, "%s: 4X", MenuSettingsString(30));
+      break;
+    case 3:
+      NuSPrintf(text, "%s: 8X", MenuSettingsString(30));
+      break;
+    case 4:
+      NuSPrintf(text, "%s: 16X", MenuSettingsString(30));
+      break;
+    case 6:
+      value = MenuSettingsString(31);
+      NuSPrintf(text, "%s: %s", MenuSettingsString(30), value);
+      break;
+    default:
+      value = MenuSettingsString(16);
+      NuSPrintf(text, "%s: %s", MenuSettingsString(30), value);
+      break;
+    }
+    _DrawMenuEntryEx(
+        menu, text,
+        (u8)(((u8)MenuCanChangeMultisample() ? 255 : 64) * g_unk00ad7300));
+  }
+  if (MenuShadowsChangeable() && g_unk00ad7294.f4) {
+    value = MenuSettingsString(15);
+  } else {
+    value = MenuSettingsString(16);
+  }
+  NuSPrintf(text, "%s: %s", MenuSettingsString(32), value);
+  _DrawMenuEntryEx(menu, text,
+                   (u8)((MenuShadowsChangeable() ? 255 : 64) * g_unk00ad7300));
+  if (g_unk00ad7294.fc) {
+    value = MenuSettingsString(15);
+  } else {
+    value = MenuSettingsString(16);
+  }
+  NuSPrintf(text, "%s: %s", MenuSettingsString(33), value);
+  _DrawMenuEntryEx(menu, text,
+                   (u8)((g_unk0094c096 ? 255 : 64) * g_unk00ad7300));
+  if (g_unk00ad7294.f10) {
+    value = MenuSettingsString(15);
+  } else {
+    value = MenuSettingsString(16);
+  }
+  NuSPrintf(text, "%s: %s", MenuSettingsString(34), value);
+  _DrawMenuEntryEx(menu, text,
+                   (u8)((g_unk0094c099 ? 255 : 64) * g_unk00ad7300));
+  if (g_unk00ad7294.f24) {
+    value = MenuSettingsString(15);
+  } else {
+    value = MenuSettingsString(16);
+  }
+  NuSPrintf(text, "%s: %s", MenuSettingsString(38), value);
+  _DrawMenuEntryEx(menu, text,
+                   (u8)((g_unk0094c0b7 ? 255 : 64) * g_unk00ad7300));
+  if (!g_unk009d08d0.HaveVideoChangesPending() && !g_unk00ad7294.Differs()) {
+    NuSPrintf(text, "%s", MenuSettingsString(10));
+    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+  } else {
+    NuSPrintf(text, "%s", MenuSettingsString(8));
+    _DrawMenuEntryEx(menu, text, (u8)((menu_flash ? 255 : 0) * g_unk00ad7300));
+  }
+  NuSPrintf(text, "%s", MenuSettingsString(17));
+  _DrawMenuEntryEx(menu, text, (u8)MenuA);
+}
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c8bb0

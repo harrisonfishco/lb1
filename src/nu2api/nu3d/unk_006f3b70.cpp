@@ -2402,6 +2402,19 @@ i32 Unk006f36c0::Get4() const { return m4; }
 // FUNCTION: LEGOBATMAN 0x006f36d0
 i32 Unk006f36c0::Get6() const { return m6; }
 
+struct UnkRenderTexFilter;
+void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
+                                            i32 first, i32 second, i32 third);
+struct Unk006f36e0 {
+  void SetFilter(i32 first, i32 second, i32 third);
+};
+
+// FUNCTION: LEGOBATMAN 0x006f36e0
+void Unk006f36e0::SetFilter(i32 first, i32 second, i32 third) {
+  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)this, first,
+                                         second, third);
+}
+
 struct UnkRenderTexWrap;
 void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
                                           i32 second);
@@ -2582,8 +2595,7 @@ static __forceinline nueffecttex_s *MakeFx6f38d0(u32 div, i32 levels,
   return tex;
 }
 
-// FUNCTION: LEGOBATMAN 0x006f38d0
-nueffecttex_s *Unk006f38d0(u32 div, i32 levels) {
+static __forceinline i32 Unk_ScreenUsage6f38d0(void) {
   i32 usage;
   i32 m = g_unk009d0a18;
   if (m == g_unk009d1014) {
@@ -2605,13 +2617,28 @@ nueffecttex_s *Unk006f38d0(u32 div, i32 levels) {
       break;
     }
   }
-  return MakeFx6f38d0(div, levels, usage);
+  return usage;
+}
+
+// FUNCTION: LEGOBATMAN 0x006f38d0
+nueffecttex_s *Unk006f38d0(u32 div, i32 levels) {
+  return MakeFx6f38d0(div, levels, Unk_ScreenUsage6f38d0());
 }
 
 // FUNCTION: LEGOBATMAN 0x006f3990
 nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage) {
   u32 h = g_unk009d0a14 / div;
   u32 w = g_unk009d0a10 / div;
+  nueffecttex_s *tex = NuEffectTexAlloc();
+  Unk006e4eb0(tex, w, h, levels, 1, 0, usage);
+  Unk6f3990Tex *t = (Unk6f3990Tex *)tex;
+  t->flags = (t->flags & 0xffffdbff) | 0x1b00;
+  return tex;
+}
+
+// FUNCTION: LEGOBATMAN 0x006f3a10
+nueffecttex_s *Unk006f3a10(i32 w, i32 h, i32 levels) {
+  i32 usage = Unk_ScreenUsage6f38d0();
   nueffecttex_s *tex = NuEffectTexAlloc();
   Unk006e4eb0(tex, w, h, levels, 1, 0, usage);
   Unk6f3990Tex *t = (Unk6f3990Tex *)tex;

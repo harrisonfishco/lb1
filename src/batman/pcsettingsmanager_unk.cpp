@@ -1453,5 +1453,19 @@ void PcCfgDefaultsView::FUN_00524140() {
   f480 = 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00524fc0
+static __declspec(noinline) void FUN_00524fc0(f32 *out, f32 x, f32 y, f32 z,
+                                              f32 w) {
+  out[0] = x;
+  out[1] = y;
+  out[2] = z;
+  out[3] = w;
+}
+
+// Keeps FUN_00524fc0 alive and static until its caller is in this file.
+void Unk_InlineUser_00524fc0(f32 *out, const f32 *v) {
+  FUN_00524fc0(out, v[0], v[1], v[2], v[3]);
+}
+
 // FUNCTION: LEGOBATMAN 0x00524fe0
 void Unk_00524fe0(void) {}

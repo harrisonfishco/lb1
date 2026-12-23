@@ -221,6 +221,23 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0065ec50
+i32 edSpline_SplineFindType(WORLDINFO_s *world, i32 type, VtxSet0065e720 **out,
+                            i32 max) {
+  i32 count = 0;
+  if (world->splines != 0) {
+    for (i32 i = 0; i < world->spline_count; i++) {
+      if (world->splines[i].index == type) {
+        out[count++] = world->splines[i].src;
+        if (max == count) {
+          break;
+        }
+      }
+    }
+  }
+  return count;
+}
+
 extern "C" void *NuSpecialGetInstAnim(void *sp);
 
 extern "C" void *NuSplineFind(void *scene, char *name);
@@ -275,6 +292,104 @@ void FUN_0065ed40(char *obj) {
       e += 0x18;
     }
   }
+}
+
+struct nugscn_s {
+  char pad0[0x30];
+  i32 spline_count;
+  VtxSet0065e720 *splines;
+};
+
+// Stand-in for 0x0065e660 (lives in unk_0065d8a0.cpp): an empty callee that
+// gives FUN_0065edb0 its register use.
+static void Unk_0065e660(...) {}
+
+// FUNCTION: LEGOBATMAN 0x0065edb0
+void FUN_0065edb0(WORLDINFO_s *world) {
+  nugscn_s *scene = world->scene;
+  if (world->splines != 0) {
+    for (i32 i = 0; i < world->spline_count; i++) {
+      Unk_0065e660(i, world->splines[i].src->name);
+    }
+  }
+  if (scene != 0) {
+    VtxSet0065e720 *spline = scene->splines;
+    for (i32 i = 0; i < scene->spline_count; i++, spline++) {
+      Unk_0065e660(i, spline->name);
+    }
+  }
+}
+
+int NuStrNICmp(const char *a, const char *b, int n);
+
+// FUNCTION: LEGOBATMAN 0x0065ee20
+i32 FUN_0065ee20(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out,
+                 i32 max) {
+  nugscn_s *scene = world->scene;
+  i32 count = 0;
+  i32 i;
+  VtxSet0065e720 *spline;
+  if (max <= 0) {
+    return 0;
+  }
+  if (world->splines != 0) {
+    for (i = 0; i < world->spline_count; i++) {
+      spline = world->splines[i].src;
+      if (NuStrNICmp(prefix, spline->name, -1) == 0) {
+        out[count++] = spline;
+        if (count >= max) {
+          return count;
+        }
+      }
+    }
+  }
+  if (scene != 0) {
+    spline = scene->splines;
+    for (i = 0; i < scene->spline_count; i++, spline++) {
+      if (NuStrNICmp(prefix, spline->name, -1) == 0) {
+        out[count++] = spline;
+        if (count >= max) {
+          return count;
+        }
+      }
+    }
+  }
+  return count;
+}
+
+// FUNCTION: LEGOBATMAN 0x0065ef00
+i32 FUN_0065ef00(WORLDINFO_s *world, char *substring, VtxSet0065e720 **out,
+                 i32 max) {
+  nugscn_s *scene = world->scene;
+  i32 count = 0;
+  i32 i;
+  VtxSet0065e720 *spline;
+  if (max <= 0) {
+    return 0;
+  }
+  if (world->splines != 0) {
+    for (i = 0; i < world->spline_count; i++) {
+      spline = world->splines[i].src;
+      if (NuStrIStr(spline->name, substring) != 0) {
+        out[count++] = spline;
+        if (count >= max) {
+          return count;
+        }
+      }
+    }
+  }
+  if (scene != 0) {
+    spline = scene->splines;
+    for (i = 0; i < scene->spline_count; i++, spline++) {
+      if (NuStrIStr(spline->name, substring) != 0) {
+        out[count++] = spline;
+        if (count >= max) {
+          return count;
+        }
+      }
+    }
+  }
+  return count;
 }
 
 struct Unk65efe0Vtx {

@@ -957,6 +957,31 @@ i32 FUN_005d0910(char *obj) {
   return 1;
 }
 
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+
+static inline i32 Unk_HasFlags_005d0a60(GameObject_s *obj, u32 flags) {
+  return obj &&
+         (*(u32 *)(*(char **)((char *)obj->character_data + 0x24) + 0x13c) &
+          flags);
+}
+
+static inline GameObject_s *Unk_FindPlayer_005d0a60(u32 flags) {
+  if (Unk_HasFlags_005d0a60(Player[0], flags))
+    return Player[0];
+  if (Unk_HasFlags_005d0a60(Player[1], flags))
+    return Player[1];
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005d0a60
+i32 FUN_005d0a60(void) {
+  GameObject_s *obj = Unk_FindPlayer_005d0a60(0x400000);
+  if (obj && (*(u8 *)((char *)obj + 0x1fc) & 0x80))
+    return 1;
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005d0ab0
 i32 FUN_005d0ab0(char *obj) {
   i32 g = g_unk0096049c;

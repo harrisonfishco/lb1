@@ -754,6 +754,17 @@ void Unk699740Interp::EmitDefines(Unk699740Out *out) {
   }
 }
 
+// EvaluateValue is not declared in ShaderCompilerDictionary (nu3d_types.h).
+struct ShaderCompilerDictionaryValue : ShaderCompilerDictionary {
+  i32 EvaluateValue(ShaderConditionNode *node);
+};
+
+// FUNCTION: LEGOBATMAN 0x00699990
+i32 ShaderCompilerDictionaryValue::EvaluateValue(ShaderConditionNode *node) {
+  i32 value;
+  return EvaluateCondition(node, &value) ? value : 0;
+}
+
 #include <new>
 
 // STUB: LEGOBATMAN 0x006999b0

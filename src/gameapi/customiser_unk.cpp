@@ -296,6 +296,23 @@ i32 Customiser::HasChangedSinceSave() {
   return 0;
 }
 
+struct Cls00673370 {
+  void Fn();
+};
+struct Unk672490View {
+  void Fn(i32 a, i32 b);
+};
+struct Cust006130b0Obj;
+extern struct Cust006130b0Obj g_obj00acad30;
+
+// FUNCTION: LEGOBATMAN 0x00610110
+void FUN_00610110() {
+  ((Cls00673370 *)&g_obj00acad30)->Fn();
+  ((Unk672490View *)&g_obj00acad30)->Fn(0, 0xb);
+  ((Unk672490View *)&g_obj00acad30)->Fn(1, 0xb);
+  g_unk00acad78 = 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x00610150
 void Unk_00610150(void) {}
 
@@ -1254,6 +1271,17 @@ void FUN_00611640() {
   }
 }
 
+struct Unk00611730Piece {
+  char pad0[0x12];
+  u16 flags;
+  char pad14[0x2c - 0x14];
+};
+struct Unk00611730Cust {
+  char pad0[0x2c];
+  Unk00611730Piece *sets[11];
+  i32 counts[11];
+};
+
 struct Unk006117b0Piece {
   const char *name;
   char pad4[0x2c - 0x4];
@@ -1263,6 +1291,25 @@ struct Unk006117b0Cust {
   Unk006117b0Piece *sets[11];
   i32 counts[11];
 };
+
+// FUNCTION: LEGOBATMAN 0x00611730
+void FUN_00611730() {
+  Unk00611730Cust *c = (Unk00611730Cust *)g_unk00acad34;
+  if (c != NULL) {
+    for (i32 cat = 0; cat < 11; cat++) {
+      if (c->counts[cat] > 0) {
+        for (i32 i = 0; i < c->counts[cat]; i++) {
+          if (c->sets[cat][i].flags & 0x80) {
+            ((u16 *)Unk_0060ff90(0, 0))[cat] = i;
+          }
+          if (c->sets[cat][i].flags & 0x100) {
+            ((u16 *)Unk_0060ff90(1, 0))[cat] = i;
+          }
+        }
+      }
+    }
+  }
+}
 
 // from saga-pc legoapi/customiser.cpp (Customiser_FindPieceByName)
 // FUNCTION: LEGOBATMAN 0x006117b0
@@ -2788,6 +2835,16 @@ void Customiser::Draw3D() {
       }
     }
     SetLevelLights(world->lights, 1.0f);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00614590
+void FUN_00614590() {
+  void FUN_006125f0(i32 a, void *b, u32 c, i32 d);
+  if (g_unk00acaf90 == 1) {
+    g_unk00acaf90 = 2;
+    FUN_006125f0(0, &g_unk00acaf88, g_unk00acaf8c, 1);
+    g_unk00acaf90 = 3;
   }
 }
 

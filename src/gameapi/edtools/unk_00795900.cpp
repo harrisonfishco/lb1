@@ -425,6 +425,20 @@ struct Unk_00795f40_s {
 // FUNCTION: LEGOBATMAN 0x00795f40
 i32 Unk_00795f40_s::Get() { return value; }
 
+// Pool news of the editor classes, tagged with the class name.
+// FUNCTION: LEGOBATMAN 0x00795f50
+void *Unk_00795f50(i32 size) {
+  return g_unk02a125cc->Alloc(size, 1, (i32) "EdViewItem", 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x00795f70
+void Unk_00795f70(void *p) { g_unk02a125cc->Free(p, 0x20); }
+
+// FUNCTION: LEGOBATMAN 0x00795fb0
+void *Unk_00795fb0(i32 size) {
+  return g_unk02a125cc->Alloc(size, 1, (i32) "EdView", 0);
+}
+
 // Pool delete of a 0x60-byte class.
 // FUNCTION: LEGOBATMAN 0x00795fd0
 void Unk_00795fd0(void *p) { g_unk02a125cc->Free(p, 0x60); }
@@ -684,6 +698,11 @@ struct Unk_InterfaceDtorB : EdClassInterface {
 // FUNCTION: LEGOBATMAN 0x007962a0
 Unk_InterfaceDtorA::~Unk_InterfaceDtorA() {}
 
+// FUNCTION: LEGOBATMAN 0x007962b0
+void *Unk_007962b0(i32 size) {
+  return g_unk02a125cc->Alloc(size, 1, (i32) "SplinePointBlock", 0);
+}
+
 // Pool delete of a 0x20-byte class.
 // FUNCTION: LEGOBATMAN 0x007962d0
 void Unk_007962d0(void *p) { g_unk02a125cc->Free(p, 0x20); }
@@ -713,6 +732,22 @@ struct Unk_00796310_s {
 
 // FUNCTION: LEGOBATMAN 0x00796310
 void Unk_00796310_s::Set(i32 v) { value = v; }
+
+// FUNCTION: LEGOBATMAN 0x00796320
+void *Unk_00796320(i32 size) {
+  return g_unk02a125cc->Alloc(size, 1, (i32) "SplineKnot", 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x00796340
+void Unk_00796340(void *p) { g_unk02a125cc->Free(p, 0x60); }
+
+// FUNCTION: LEGOBATMAN 0x00796380
+void *Unk_00796380(i32 size) {
+  return g_unk02a125cc->Alloc(size, 1, (i32) "SplineObject", 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x007963a0
+void Unk_007963a0(void *p) { g_unk02a125cc->Free(p, 0x60); }
 
 // FUNCTION: LEGOBATMAN 0x007963e0
 Unk_InterfaceDtorB::~Unk_InterfaceDtorB() {}
@@ -775,6 +810,14 @@ public:
   static void WriteEndBlock(i32 file);
 };
 
+// FUNCTION: LEGOBATMAN 0x007964a0
+void *Unk_007964a0(i32 size) {
+  return g_unk02a125cc->Alloc(size, 1, (i32) "SceneObject", 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x007964c0
+void Unk_007964c0(void *p) { g_unk02a125cc->Free(p, 0x40); }
+
 struct Unk_00796500_s {
   u8 unk_00[0x24];
   i32 value; // 0x24
@@ -783,6 +826,14 @@ struct Unk_00796500_s {
 
 // FUNCTION: LEGOBATMAN 0x00796500
 i32 Unk_00796500_s::Get() { return value; }
+
+// FUNCTION: LEGOBATMAN 0x00796510
+void *Unk_00796510(i32 size) {
+  return g_unk02a125cc->Alloc(size, 1, (i32) "SceneInstance", 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x00796530
+void Unk_00796530(void *p) { g_unk02a125cc->Free(p, 0xe0); }
 
 // FUNCTION: LEGOBATMAN 0x007965a0
 i32 Unk_007965a0(void) { return 0; }
@@ -1329,6 +1380,8 @@ struct LevelEditor {
     void *scene;    // 0xa0
     i32 active : 1; // 0xa4
     i32 editable : 1;
+    i32 flag2 : 1;
+    i32 flag3 : 1;
   } scenes[32]; // 0x34, stride 0xa8
   u32 unk1534[4];
   char save_filename[0x80];   // 0x1544
@@ -1348,6 +1401,9 @@ struct LevelEditor {
   i32 FindSceneId(char *name);
   i32 IsSceneActive(void *scene);
   i32 IsEditable(i32 index);
+  Scene *GetScene(u32 index);
+  void SetSceneFlag3(u32 index, i32 value);
+  i32 GetSceneFlag3(i32 index);
 };
 
 // GLOBAL: LEGOBATMAN 0x009a9228
@@ -1435,6 +1491,14 @@ void *LevelEditor::FindScene(char *name) {
   return NULL;
 }
 
+// FUNCTION: LEGOBATMAN 0x00798c20
+LevelEditor::Scene *LevelEditor::GetScene(u32 index) {
+  if (index <= 31) {
+    return &scenes[index];
+  }
+  return NULL;
+}
+
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00798c40
 i32 LevelEditor::IsSceneActive(void *scene) {
@@ -1454,6 +1518,24 @@ i32 LevelEditor::IsEditable(i32 index) {
   }
   if ((u32)index <= 31 && (scenes[index].editable || !scenes[index].active)) {
     return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00798cc0
+void LevelEditor::SetSceneFlag3(u32 index, i32 value) {
+  if (index <= 31) {
+    scenes[index].flag3 = value;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00798cf0
+i32 LevelEditor::GetSceneFlag3(i32 index) {
+  if (index < 0) {
+    return 1;
+  }
+  if (index < 32) {
+    return scenes[index].flag3;
   }
   return 0;
 }
@@ -1699,10 +1781,26 @@ i32 PlaceableHelper::IsEditorObject(ClassObject &object) {
 extern i32 g_unk02a125d8; // "Char"
 // GLOBAL: LEGOBATMAN 0x02a125dc
 extern i32 g_unk02a125dc; // "Short"
+extern i32 g_unk02a125e0;
 // GLOBAL: LEGOBATMAN 0x02a125e4
 extern i32 g_unk02a125e4; // "Int64"
 // GLOBAL: LEGOBATMAN 0x02a125e8
 extern i32 g_unk02a125e8; // "Float"
+
+// Stores a 16-bit source value as the given member type.
+// FUNCTION: LEGOBATMAN 0x00799230
+void FUN_00799230(i32 type, void *dst, i32 unused, void *src) {
+  i16 *value = (i16 *)src;
+  if (type == g_unk02a125d8) {
+    *(char *)dst = *(char *)value;
+  } else if (type == g_unk02a125e0) {
+    *(i32 *)dst = *value;
+  } else if (type == g_unk02a125e4) {
+    *(__int64 *)dst = *value;
+  } else if (type == g_unk02a125e8) {
+    *(f32 *)dst = *value;
+  }
+}
 
 // Stores an integer source value as the given member type.
 // FUNCTION: LEGOBATMAN 0x007992a0

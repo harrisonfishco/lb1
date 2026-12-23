@@ -1012,4 +1012,21 @@ float *vorbis_window(vorbis_dsp_state *v,int W){
   if(b->window[W]-1<0)return NULL;
   return _vorbis_window_get(b->window[W]-hs);
 }
+
+/* The out-of-line copy of scales.h's todB (x in eax). */
+// FUNCTION: LEGOBATMAN 0x005432c0
+static __declspec(noinline) float todB(const float *x){
+  union {
+    ogg_uint32_t i;
+    float f;
+  } ix;
+  ix.f = *x;
+  ix.i = ix.i&0x7fffffff;
+  return (float)(ix.i * 7.17711438e-7f -764.6161886f);
+}
+
+/* Keeps todB alive and static: its callers are not in this file. */
+float Unk_InlineUser_005432c0(const float *x){
+  return todB(x);
+}
 	

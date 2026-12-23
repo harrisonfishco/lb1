@@ -105,6 +105,25 @@ void Unk_InlineUser_006fcee0(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
   Unk_006fcee0(mtx, eye, center, up);
 }
 
+void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
+                            f32 *zFar);
+
+// FUNCTION: LEGOBATMAN 0x006fcf00
+static __declspec(noinline) void
+Nu3dIncludesMtxGetPerspective(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
+                              f32 *zFar) {
+  NuMtxGetPerspectiveD3D(mtx, fovy, aspect, zNear, zFar);
+}
+
+// Keeps Nu3dIncludesMtxGetPerspective alive until its real caller is matched.
+void Unk_InlineUser_006fcf00(NUMTX *mtx) {
+  f32 fovy;
+  f32 aspect;
+  f32 zNear;
+  f32 zFar;
+  Nu3dIncludesMtxGetPerspective(mtx, &fovy, &aspect, &zNear, &zFar);
+}
+
 // GLOBAL: LEGOBATMAN 0x029f3f9c
 extern i32 g_unk029f3f9c;
 
@@ -483,6 +502,10 @@ static f32 NuFdiv(f32 a, f32 b);
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x006fcfc0
 static i32 NuASin(f32 sin);
+// FUNCTION: LEGOBATMAN 0x006fd100
+// The original's NuASin returns i16; the shared header's returns i32.
+i16 Unk_006fd100(f32 value) { return 0x4000 - ((i16 (*)(f32))NuASin)(value); }
+
 // FUNCTION: LEGOBATMAN 0x006fd120
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006fd1c0
@@ -991,6 +1014,36 @@ void Unk_006fe480(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006fe490
 void Unk_006fe490(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006fe4a0
+static __declspec(noinline) void Unk_006fe4a0(i32 mode) {
+  switch (mode) {
+  case 2:
+    PCDeviceSetRenderState(0x16, 1);
+    break;
+  case 1:
+    PCDeviceSetRenderState(0x16, 2);
+    break;
+  case 0:
+    PCDeviceSetRenderState(0x16, 3);
+    break;
+  }
+}
+
+// Keeps Unk_006fe4a0 alive until its real caller is matched.
+void Unk_InlineUser_006fe4a0(i32 mode) { Unk_006fe4a0(mode); }
+
+i32 Unk_006e5eb0(void);
+
+struct Unk_006fe4e0_s {
+  i32 Call(i32 a, i32 b, i32 c);
+};
+
+// FUNCTION: LEGOBATMAN 0x006fe4e0
+i32 Unk_006fe4e0_s::Call(i32 a, i32 b, i32 c) {
+  return ((i32 (*)(Unk_006fe4e0_s *, i32, i32, i32))Unk_006e5eb0)(this, a, b,
+                                                                  c);
+}
 
 // FUNCTION: LEGOBATMAN 0x006fe540
 static void Nu3dSetShaders(Unk006fe540Shaders *shaders) {
@@ -1517,6 +1570,32 @@ struct Unk_006fed60_s {
 // FUNCTION: LEGOBATMAN 0x006fed60
 Unk_006fed60_elem *Unk_006fed60_s::Get(i32 index) { return &elems[index]; }
 
+struct Unk_006fed80_elem {
+  u8 unk_00[0x284];
+  i32 normal; // 0x284
+  i32 marked; // 0x288
+  u8 unk_28c[0x2d0 - 0x28c];
+};
+
+struct Unk_006fed80_obj {
+  u8 unk_00[0x268];
+  u8 count : 4; // 0x268
+};
+
+struct Unk_006fed80_s {
+  u8 unk_00[0x180];
+  Unk_006fed80_elem elems[1]; // 0x180
+  i32 Get(i32 index, Unk_006fed80_obj *obj);
+};
+
+// FUNCTION: LEGOBATMAN 0x006fed80
+i32 Unk_006fed80_s::Get(i32 index, Unk_006fed80_obj *obj) {
+  if (obj->count > 0) {
+    return elems[index].marked;
+  }
+  return elems[index].normal;
+}
+
 struct Unk_006fedc0_s {
   u8 unk_00[0x1260];
   i32 value; // 0x1260
@@ -1736,6 +1815,25 @@ struct Unk_006fefe0_s {
 
 // FUNCTION: LEGOBATMAN 0x006fefe0
 void Unk_006fefe0_s::Set(u8 v) { value = v; }
+
+struct Unk_006feff0_s {
+  u8 unk_00[0x10];
+  i32 current;  // 0x10
+  f32 minimum;  // 0x14
+  f32 maximum;  // 0x18
+  i32 step;     // 0x1c
+  i32 original; // 0x20
+  void Init(i32 value, f32 low, f32 high, i32 count);
+};
+
+// STUB: LEGOBATMAN 0x006feff0
+void Unk_006feff0_s::Init(i32 value, f32 low, f32 high, i32 count) {
+  maximum = high;
+  minimum = low;
+  current = value;
+  original = value;
+  step = count < 1 ? 1 : count;
+}
 
 struct Unk_006ff020_s {
   u8 unk_00[0x4];

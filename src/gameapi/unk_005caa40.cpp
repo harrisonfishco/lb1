@@ -952,6 +952,20 @@ void GizBuildIts_Draw(void *world, void *sys, f32 dt);
 
 void ResetShadowMapRendering(void);
 void EnableShadowMapRendering(i32 enable);
+struct Unk5cc900Obj {
+  char pad0[0x16];
+  u8 b16;
+};
+
+// FUNCTION: LEGOBATMAN 0x005cc900
+i32 FUN_005cc900(Unk5cc900Obj *obj) {
+  if (obj->b16 != 0)
+    return 0;
+  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags & 0x40))
+    return 0;
+  return FUN_005cae80(WorldInfo_CurrentlyActive()) != NULL;
+}
+
 void GameAnimSet_DrawReflection(struct GAMEANIMSET_s *set, i32 axis, f32 offset,
                                 NUMTX *matrix);
 // GLOBAL: LEGOBATMAN 0x00abe214

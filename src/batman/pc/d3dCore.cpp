@@ -100,6 +100,7 @@ public:
   i32 FUN_0052bac0();
   void FUN_0052b150(char *target, D3DTEXTUREFILTERTYPE filter);
   void FUN_0052ab90();
+  void FUN_0052a870(i32 mode);
   void FUN_0052a890();
   void FUN_0052a9a0();
   void FUN_0052aab0();
@@ -260,6 +261,7 @@ typedef struct PC_WINDOW_OPTIONS { // size 0x460
   void Load();
   void SetDesiredBloomMethod(i32 value);
   void SetDesiredShadowMethod(i32 value);
+  i32 FUN_0052a050();
   void SetSpeedBlurEnabled(u8 value);
   void SetUseHires(u8 value);
   void SetOption459(u8 value);
@@ -390,6 +392,13 @@ u8 PC_WINDOW_OPTIONS::IsSpeedBlurEnabled() { return speedblurenabled; }
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x0052a040
 u8 PC_WINDOW_OPTIONS::fun_00509080() { return option459; }
+
+// FUNCTION: LEGOBATMAN 0x0052a050
+i32 PC_WINDOW_OPTIONS::FUN_0052a050() {
+  if (unknown_45a[0] && option459)
+    return 1;
+  return 0;
+}
 
 struct Unk_0052a070_s {
   u8 unk_00[0x45c];
@@ -990,6 +999,13 @@ i32 CD3DCore::FindNearestMode(unsigned int width, unsigned int height,
     }
   }
   return selected;
+}
+
+// FUNCTION: LEGOBATMAN 0x0052a870
+void CD3DCore::FUN_0052a870(i32 mode) {
+  if (mode >= mode_count)
+    mode = current_mode;
+  next_mode = mode;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052a890

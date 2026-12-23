@@ -1023,8 +1023,36 @@ struct NuTexAnmNode {
   NuTexAnmNode *next;
   NuTexAnmNode *prev;
 };
+// GLOBAL: LEGOBATMAN 0x029f3f4c
 extern NuTexAnmNode *g_nta_list;
+// GLOBAL: LEGOBATMAN 0x029f3f50
 extern NuTexAnmNode *g_nta_free;
+
+static __forceinline void NuTexAnimWarning(const char *message) {}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00712d20
+void NuTexAnimAddList(void *animation) {
+  if (animation == NULL) {
+    return;
+  }
+  NuThreadCriticalSectionBegin(nutexanm_critical_section);
+  if (g_nta_free != NULL) {
+    NuTexAnmNode *node = g_nta_free;
+    if (g_nta_free->next == NULL) {
+      NuTexAnimWarning("Ran out of texture anim slots!");
+    }
+    g_nta_free = g_nta_free->next;
+    node->next = g_nta_list;
+    node->prev = NULL;
+    node->key = (i32)animation;
+    if (node->next != NULL) {
+      node->next->prev = node;
+    }
+    g_nta_list = node;
+  }
+  NuThreadCriticalSectionEnd(nutexanm_critical_section);
+}
 // FUNCTION: LEGOBATMAN 0x00712d80
 void FUN_00712d80(i32 key) {
   NuThreadCriticalSectionBegin(nutexanm_critical_section);
@@ -2007,6 +2035,27 @@ void NuRndrAnglesZX(NUVEC *direction, NUVEC *angles) {
   angles->z = -(f32)NuAtan2D(rotated.x, rotated.y);
 }
 
+struct Unk714980Block {
+  u32 enabled; // 0x00
+  u8 pad4[0x10 - 4];
+  f32 f10;
+  f32 f14;
+  u8 pad18[0x24 - 0x18];
+  f32 f24;
+  u8 pad28[0x54 - 0x28];
+};
+
+// GLOBAL: LEGOBATMAN 0x029f2b88
+extern Unk714980Block g_unk029f2b88;
+
+// FUNCTION: LEGOBATMAN 0x007147f0
+void Unk_007147f0(void) {
+  if (g_unk029f2b88.f14 == 0.0f || g_unk029f2b88.f10 == 0.0f ||
+      g_unk029f2b88.f24 == 1.0f) {
+    g_unk029f2b88.enabled = 0;
+  }
+}
+
 #include "../numath/nuvec4.h"
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
@@ -2097,24 +2146,30 @@ void AnimationDiagnosticNoOp(...);
 
 extern NURNDRLIBSCENE currentScene;
 
-struct Unk714980Block {
-  u32 enabled; // 0x00
-  u8 pad4[0x10 - 4];
-  f32 f10;
-  f32 f14;
-  u8 pad18[0x24 - 0x18];
-  f32 f24;
-  u8 pad28[0x54 - 0x28];
-};
-
-// GLOBAL: LEGOBATMAN 0x029f2b88
-extern Unk714980Block g_unk029f2b88;
-// GLOBAL: LEGOBATMAN 0x029f2b98
-extern f32 g_unk029f2b98;
-// GLOBAL: LEGOBATMAN 0x029f2b9c
-extern f32 g_unk029f2b9c;
-// GLOBAL: LEGOBATMAN 0x029f2bac
-extern f32 g_unk029f2bac;
+// name is a pairing hint (saga-pc twin)
+// FUNCTION: LEGOBATMAN 0x00714890
+extern "C" void NuLightBurnoutEffect(i32 unused, f32 threshold, f32 intensity,
+                                     f32 flare) {
+  currentScene.burnout_enabled = 1;
+  currentScene.burnout_intensity =
+      intensity <= 2.0f ? (u8)(127.0 * intensity) : 255;
+  currentScene.burnout_flare = flare;
+  currentScene.burnout_threshold = threshold;
+  currentScene.burnout_parameters.enabled = 1;
+  currentScene.burnout_parameters.intensity_mode = 0;
+  currentScene.burnout_parameters.source_available = 0;
+  currentScene.burnout_parameters.start_angle = 0.0f;
+  currentScene.burnout_parameters.min_intensity = 0.0f;
+  currentScene.burnout_parameters.end_angle = 180.0f;
+  currentScene.burnout_parameters.max_intensity = intensity;
+  currentScene.burnout_parameters.intensity = 1.0f;
+  currentScene.burnout_parameters.dispersion = flare;
+  currentScene.burnout_parameters.fragment_glow = 0.0f;
+  currentScene.burnout_parameters.threshold = threshold;
+  if (intensity == 0.0f || threshold == 1.0f) {
+    currentScene.burnout_parameters.enabled = 0;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00714980
 void Unk_SetPostBlock(void *unused, Unk714980Block *src) {
@@ -2164,6 +2219,28 @@ void Unk_SetFogParams(f32 a, f32 b, f32 c) {
   }
 }
 
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00714ae0
+void Unk_00714ae0(f32 near_distance, f32 far_distance) {
+  f32 ratio = near_distance / (near_distance + far_distance);
+  near_distance = (far_distance - near_distance) * ratio + near_distance;
+  Unk_SetFogParams(1.0f,
+                   (far_distance * near_distance) /
+                       ((far_distance - near_distance) + far_distance),
+                   near_distance);
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00714b40
+void Unk_00714b40(f32 near_distance, f32 far_distance, f32 strength) {
+  f32 ratio = near_distance / (near_distance + far_distance);
+  near_distance = (far_distance - near_distance) * ratio + near_distance;
+  Unk_SetFogParams(strength,
+                   (far_distance * near_distance) /
+                       ((far_distance - near_distance) + far_distance),
+                   near_distance);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00714ba0
@@ -2205,6 +2282,22 @@ extern "C" void NuAccumulationMotionBlurParams(i32 frames, f32 blend,
   currentScene.accumulation_params_set = 1;
   currentScene.accumulation_frames = frames;
   currentScene.accumulation_mode = mode;
+}
+
+// GLOBAL: LEGOBATMAN 0x029f3f5c
+extern i32 g_unk029f3f5c;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00714c90
+extern "C" void NuAccumulationMotionBlurEffect(i32 frames, f32 blend, f32 mode,
+                                               i32 speed_enabled) {
+  currentScene.accumulation_blend = blend;
+  currentScene.accumulation_params_set = 1;
+  currentScene.accumulation_effect_set = 1;
+  currentScene.accumulation_frames = frames;
+  currentScene.accumulation_mode = mode;
+  currentScene.speed_blur.enabled = speed_enabled;
+  g_unk029f3f5c = 1;
 }
 
 extern int g_shadowMethod;

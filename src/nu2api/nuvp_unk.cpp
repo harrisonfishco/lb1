@@ -360,6 +360,20 @@ void OccluderDrawTriangleOutline(f32 *a, f32 *b, f32 *c, i32 colour) {
   OCC_POS((PrimVtx_s *)a);
   FUN_006ef240();
 }
+// FUNCTION: LEGOBATMAN 0x0071ac10
+void FUN_0071ac10(NUVEC *points, u32 count, i32 colour, i32 closed) {
+  i32 packed = colour;
+  FUN_006f5cc0(15, 5, 0, 0);
+  for (u32 i = 0; i < count; i++) {
+    FUN_006fda90(packed);
+    OCC_POS(&points[i]);
+  }
+  if (closed) {
+    FUN_006fda90(packed);
+    OCC_POS(&points[0]);
+  }
+  FUN_006ef240();
+}
 
 void FUN_006f5b20(i32 a, i32 b, void *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
@@ -1837,6 +1851,10 @@ struct NUWIND {
   i32 current; // 0x48
   u8 unk4c[0x50 - 0x4c];
   f32 unk50; // 0x50
+  u8 unk54[0x6c - 0x54];
+  f32 unk6c; // 0x6c
+  f32 unk70; // 0x70
+  f32 unk74; // 0x74
 };
 
 // GLOBAL: LEGOBATMAN 0x00adf6cc
@@ -1849,6 +1867,39 @@ extern "C" void NuWindSetCurrent(NUWIND *wind, u32 index) {
   } else if (wind->texture_ids[index] >= 0) {
     wind->current = index;
     g_unk00adf6cc = wind;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f290
+void FUN_0071f290(NUWIND *wind, f32 value) {
+  if (wind != NULL) {
+    if (value >= 0.0f && value < 1.0f) {
+      wind->unk6c = value;
+    } else {
+      wind->unk6c = 1.0f;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f2c0
+void FUN_0071f2c0(NUWIND *wind, f32 value) {
+  if (wind != NULL) {
+    if (value >= 0.0f && value < 1.0f) {
+      wind->unk70 = value;
+    } else {
+      wind->unk70 = 1.0f;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f2f0
+void FUN_0071f2f0(NUWIND *wind, f32 value) {
+  if (wind != NULL) {
+    if (value >= 0.0f && value < 1.0f) {
+      wind->unk74 = value;
+    } else {
+      wind->unk74 = 1.0f;
+    }
   }
 }
 

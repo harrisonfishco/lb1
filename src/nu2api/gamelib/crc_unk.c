@@ -263,6 +263,14 @@ void SetSfxBit_Off(i32 index) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00558630
+i32 SfxBit(i32 index) {
+  if (index >= 0 && g_soundInfo != 0) {
+    return SfxBitEx(g_soundInfo[index].sfx_id);
+  }
+  return 0;
+}
+
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00558660
 void SetSfxBitTab_OnEx(u16 *bits, i32 sfx_id) {
@@ -317,6 +325,14 @@ void SetSfxBitTab_Off(u16 *bits, i32 index) {
   if (index >= 0 && g_soundInfo != 0) {
     SetSfxBitTab_OffEx(bits, g_soundInfo[index].sfx_id);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x005587d0
+i32 SfxBitTab(const u16 *bits, i32 index) {
+  if (index >= 0 && g_soundInfo != 0) {
+    return SfxBitTabEx(bits, g_soundInfo[index].sfx_id);
+  }
+  return 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

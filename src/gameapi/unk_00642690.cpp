@@ -320,6 +320,27 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
   }
   return 0;
 }
+struct nuhspecial_s;
+struct numtx_s;
+void NuMemCpy(void *destination, const void *source, u32 count);
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+
+// Draws the object's special on the object's matrix, its bottom lifted to the
+// matrix origin.
+// FUNCTION: LEGOBATMAN 0x006433f0
+i32 FUN_006433f0(char *obj) {
+  f32 m[16];
+  nuvec_s mn;
+  nuvec_s mx;
+  char *special = *(char **)(*(char **)(obj + 0x228) + 0xb0) + 0x30;
+  NuSpecialGetBounds(special, &mn, &mx);
+  NuMemCpy(m, obj, 0x40);
+  f32 y = *(f32 *)(obj + 0xe0) + mn.y;
+  m[13] -= y;
+  NuSpecialDrawAt((nuhspecial_s *)special, (numtx_s *)m);
+  return 0;
+}
+
 void FUN_005d9840(char *a, char *b, i32 c, i32 d, i32 e);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
                       i32 c);
@@ -649,7 +670,7 @@ void NuMtxMulR(void *m, void *m0, void *m1);
 PART_s *AddPart(ADDPART_s *part);
 i32 ObjHitObj_Flags(GameObject_s *object);
 void FUN_006430b0(void);
-void FUN_006433f0(void);
+i32 FUN_006433f0(char *obj);
 
 // Throws a part (hat/shield style) from the object, placing it on the matrix
 // of the object's first or second attach node and aiming it by mode.

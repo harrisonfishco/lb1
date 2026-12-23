@@ -1794,6 +1794,40 @@ void *Pool00734d00::Alloc() {
   return 0;
 }
 
+extern void *DAT_0089842c;
+
+struct PairUnk00734de0 {
+  i32 id;
+  i32 value;
+};
+
+struct Unk00734de0Obj {
+  void **vtbl;
+  u8 flag;
+  u8 pad5[3];
+  PairUnk00734de0 slots[4]; // 0x8
+  u8 pad28[0xb0 - 0x28];
+  f32 fb0;
+  f32 fb4;
+  f32 fb8;
+  Unk00734de0Obj();
+};
+
+// STUB: LEGOBATMAN 0x00734de0
+Unk00734de0Obj::Unk00734de0Obj() {
+  vtbl = (void **)&DAT_0089842c;
+  flag = 0;
+  slots[0].value = 0;
+  slots[0].id = -1;
+  for (i32 i = 1; i < 4; i++) {
+    slots[i].id = -1;
+    slots[i].value = 0;
+  }
+  fb0 = 0.0f;
+  fb4 = 0.0f;
+  fb8 = 1.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x00734e20
 void Obj734e20::Release() {
   depth_buffer.~NuDataPort();
@@ -1814,6 +1848,34 @@ void NuMotionFilterGen::initResources() {
 struct Unk007325c0Obj;
 void NuGScnRemove(Unk007325c0Obj *obj);
 void Unk_006fced0();
+
+extern void *DAT_008984bc;
+
+struct Unk00734f40Obj {
+  void **vtbl;
+  u8 flag;
+  u8 pad5[3];
+  PairUnk00734de0 slots[4]; // 0x8
+  u8 pad28[0xb0 - 0x28];
+  f32 fb0;
+  f32 fb4;
+  f32 fb8;
+  Unk00734f40Obj();
+};
+
+// FUNCTION: LEGOBATMAN 0x00734f40
+Unk00734f40Obj::Unk00734f40Obj() : flag(0) {
+  slots[0].value = 0;
+  slots[0].id = -1;
+  for (i32 i = 1; i < 4; i++) {
+    slots[i].id = -1;
+    slots[i].value = 0;
+  }
+  fb0 = 0.0f;
+  fb4 = 0.0f;
+  vtbl = (void **)&DAT_008984bc;
+  fb8 = 1.0f;
+}
 
 // FUNCTION: LEGOBATMAN 0x00734f90
 void FUN_00734f90(Unk007325c0Obj **obj) {
@@ -2110,6 +2172,24 @@ void Unk736ba0::FUN_00736ba0(void *camera_ptr, f32 *splits, i32 count) {
   }
   camera->near_clip = near_clip;
   camera->far_clip = far_clip;
+}
+
+struct DynLight738df0 {
+  void *f0;
+  char f4;
+  char pad[0x12e4 - 5];
+  int f12e4;
+  char pad2[0x12f0 - 0x12e8];
+};
+extern DynLight738df0 g_dynamicLights[20];
+extern char g_dynamicLightUsed[20];
+
+// FUNCTION: LEGOBATMAN 0x00735150
+void FUN_00735150(DynLight738df0 *light) {
+  for (i32 i = 0; i < 20; i++) {
+    if (&g_dynamicLights[i] == light)
+      g_dynamicLightUsed[i] = 0;
+  }
 }
 
 // STUB: LEGOBATMAN 0x00736e20
@@ -2540,6 +2620,36 @@ void *FUN_00737650(u16 tag, Hdr00737650 **pp) {
   *(u16 *)((*pp)->ptr + 0xa) = tag;
   (*pp)->off = (u32)*pp;
   return (*pp)->ptr;
+}
+
+struct HdrView;
+struct RelocHdr;
+i32 FUN_0070ae40(HdrView *h);
+void FUN_0070ae80(RelocHdr *h, i32 d);
+void NuMemCpy(void *destination, const void *source, u32 count);
+
+// FUNCTION: LEGOBATMAN 0x007376e0
+void *FUN_007376e0(void **data, VARIPTR *cursor) {
+  void *source = *data;
+  if (source == 0)
+    return 0;
+  if ((*(u32 *)source & 0xffffff00) == 0x414e4900) {
+    u32 size = FUN_0070ae40((HdrView *)source);
+    void *destination = (void *)((cursor->addr + 15) & ~15u);
+    cursor->addr = ((cursor->addr + 15) & ~15u) + size;
+    *data = destination;
+    NuMemCpy(destination, source, size);
+    FUN_0070ae80((RelocHdr *)destination,
+                 (i32)((u32)destination - (u32)source));
+    return destination;
+  }
+  cursor->addr = (cursor->addr + 15) & ~15u;
+  source = *data;
+  NuMemCpy(cursor->void_ptr, source, *(i16 *)((char *)source + 0xa));
+  u32 delta = cursor->addr - (u32)source;
+  void *result = FUN_0072c390(source, delta, 0, 0);
+  cursor->addr += *(i16 *)((char *)result + 0xa);
+  return result;
 }
 
 extern void FUN_0072d640(i32 a, i32 b, f32 c, i32 d);
@@ -3518,15 +3628,6 @@ struct Unk738fb0 {
   Unk738fb0 *FUN_00738fb0();
 };
 
-struct DynLight738df0 {
-  void *f0;
-  char f4;
-  char pad[0x12e4 - 5];
-  int f12e4;
-  char pad2[0x12f0 - 0x12e8];
-};
-extern DynLight738df0 g_dynamicLights[20];
-extern char g_dynamicLightUsed[20];
 extern DynLight738df0 *nuspecial_shadow_manager;
 // The array at 0x029e6384 and the count after it, one object: the count is
 // read again after each store into the array.

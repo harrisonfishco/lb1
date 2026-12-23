@@ -602,6 +602,29 @@ void GizDigs_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
     dig->flags &= ~0x200000;
 }
 
+void EnableShadowMapRendering(i32 enable);
+void ResetShadowMapRendering();
+
+// FUNCTION: LEGOBATMAN 0x0063c260
+void GizDigs_Draw(void *world_ptr, void *data, f32 time) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  GIZDIGSYS_s *sys = (GIZDIGSYS_s *)data;
+  if (sys == NULL) {
+    return;
+  }
+  GIZDIG_s *dig = sys->digs;
+  for (i32 i = 0; i < sys->count; i++, dig++) {
+    if ((dig->flags & 2) && (dig->flags & 0x100) &&
+        (*(i16 *)&dig->pad78 < 0 || world->p2ad8[*(i16 *)&dig->pad78])) {
+      ResetShadowMapRendering();
+      if (!(dig->flags58 & 0x1000)) {
+        EnableShadowMapRendering(0);
+      }
+    }
+  }
+  ResetShadowMapRendering();
+}
+
 struct Unk0063c2e0Data {
   char pad0[2];
   u16 id;

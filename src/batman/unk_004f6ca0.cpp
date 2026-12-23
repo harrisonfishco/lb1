@@ -88,6 +88,37 @@ Unk_004f44e0_s::Unk_004f44e0_s() {
   field_24 = 0;
 }
 
+struct Unk_004f44f0_s {
+  f32 v00[3]; // 0x00
+  u8 pad0c[0x10 - 0x0c];
+  f32 f10, f14, f18; // 0x10
+  u8 pad1c[0x20 - 0x1c];
+  i32 f20;           // 0x20
+  f32 f24;           // 0x24
+  i32 f28, f2c, f30; // 0x28
+  i32 f34, f38;      // 0x34
+  f32 f3c;           // 0x3c
+  i32 f40;           // 0x40
+  Unk_004f44f0_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x004f44f0
+Unk_004f44f0_s::Unk_004f44f0_s() {
+  v00[0] = v00[1] = v00[2] = 0.0f;
+  f20 = 0;
+  f18 = 0.0f;
+  f28 = 0;
+  f14 = 0.0f;
+  f2c = -1;
+  f10 = 0.0f;
+  f30 = 0;
+  f34 = 0;
+  f24 = 20.0f;
+  f38 = -1;
+  f3c = 1.0f;
+  f40 = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x004f4540
 SpecialInit::SpecialInit() {
   f32 zero = 0.0f;
@@ -509,6 +540,26 @@ extern void NuMtxMul(void *m, void *m0, void *m1);
 extern void FUN_0073ab20(void *model, void *mtx, i32 count, u16 *list,
                          void *buf, void *shadow, u32 flag);
 
+// FUNCTION: LEGOBATMAN 0x004f5110
+static __declspec(noinline) i32 FUN_004f5110(ShModel *model, u16 *list,
+                                             u32 mask) {
+  i32 count = 0;
+  u32 bit = 1;
+  for (i32 i = 0; i < 32 && model->c190 > i; i++) {
+    if ((mask & bit) != 0) {
+      *list++ = (u16)i;
+      ++count;
+    }
+    bit <<= 1;
+  }
+  return count;
+}
+
+// Keeps FUN_004f5110 alive and static until its caller is known.
+i32 Unk_InlineUser_004f5110(u16 *list, u32 mask, ShModel *model) {
+  return FUN_004f5110(model, list, mask);
+}
+
 // FUNCTION: LEGOBATMAN 0x004f5150
 void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
   u16 list[32];
@@ -569,6 +620,25 @@ void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
       }
     }
   }
+}
+
+extern void GCutsceneSetCallback_ad7590(void *fn);
+extern void GCutsceneSetCallback_ad7598(void *fn);
+extern void GCutsceneSetCallback_ad759c(void *fn);
+extern void GCutsceneSetCallback_ad75a4(void *fn);
+extern void GCutsceneSetCallback_ad75a8(void *fn);
+extern void GCutsceneSetCallback_ad75b4(void *fn);
+extern void FUN_0061b320(void);
+extern void FUN_0061b750(void);
+
+// FUNCTION: LEGOBATMAN 0x004f53f0
+void FUN_004f53f0(void) {
+  GCutsceneSetCallback_ad7590((void *)Unk_004f5150);
+  GCutsceneSetCallback_ad759c((void *)Unk4f5000);
+  GCutsceneSetCallback_ad75a8((void *)FUN_0061b320);
+  GCutsceneSetCallback_ad75a4((void *)FUN_0061b750);
+  GCutsceneSetCallback_ad7598(0);
+  GCutsceneSetCallback_ad75b4(0);
 }
 
 static __inline void *AsPtr_004f5440(i32 x) { return (void *)x; }

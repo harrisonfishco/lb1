@@ -424,6 +424,30 @@ void Unk_007053c0(Light63dba0 *light, NUVEC *eye, NUVEC *target, NUVEC *up) {
   light->SetLookAt(eye, target, up);
 }
 
+struct Unk_007053e0_s {
+  u8 unk_000[0x268];
+  u32 flags : 4; // 0x268
+};
+
+struct Unk_007053e0_entry {
+  i32 value_404;
+  i32 value_408;
+  u8 unk_40c[0x2d0 - 8];
+};
+
+struct Unk_007053e0_owner {
+  u8 unk_000[0x404];
+  Unk_007053e0_entry entries[1]; // 0x404
+};
+
+// FUNCTION: LEGOBATMAN 0x007053e0
+i32 FUN_007053e0(Unk_007053e0_owner *owner, i32 index, Unk_007053e0_s *p) {
+  if (p->flags > 0) {
+    return owner->entries[index].value_408;
+  }
+  return owner->entries[index].value_404;
+}
+
 // FUNCTION: LEGOBATMAN 0x00705420
 u8 *Unk_00705420(u8 *p) { return p + 0xe0; }
 
@@ -1942,6 +1966,34 @@ void Unk_PostShadowProjectBounds_Caller(i32 n, const NUVEC4 *v, NUVEC *o,
   PostShadowProjectBounds(n, v, o, 1.0f, a, b, c, d);
 }
 
+struct Unk_007080b0_item {
+  u8 unk_00[0x10];
+  i32 value_10;
+  i32 value_14;
+};
+
+struct Unk_007080b0_s {
+  Unk_007080b0_item *items[2];
+  i32 count; // 0x8
+};
+
+// FUNCTION: LEGOBATMAN 0x007080b0
+static bool FUN_007080b0(Unk_007080b0_s *p) {
+  if (p->count > 0) {
+    return false;
+  }
+  for (i32 i = 0; i < 2; ++i) {
+    Unk_007080b0_item *item = p->items[i];
+    if (item != 0 && item->value_10 != item->value_14) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Keeps FUN_007080b0 alive and static; no caller of it exists in the exe.
+bool Unk_InlineUser_007080b0(Unk_007080b0_s *p) { return FUN_007080b0(p); }
+
 // SYNTHETIC: LEGOBATMAN 0x00729d30 NuSSAOFilterGen::`scalar deleting destructor'
 
 // FUNCTION: LEGOBATMAN 0x007040f0
@@ -2900,11 +2952,28 @@ void OcclusionManagerEndFrame_0072aec0(void) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0072a160
+OcclusionManager::OcclusionManager() : initialized(false), enabled(true) {
+  occluder_dot_threshold = 0.3f;
+  building_set = 0;
+  current_set = 0;
+  occluder_screen_threshold = -1.0f;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0072af40
 void NuOcclusionManagerAddOccluderSphere(const NUVEC *center, f32 radius) {
   g_OcclusionManager.AddOccluder(center, radius);
+}
+
+// Lives in nuanim_gen.cpp under another type.
+struct Unk0072ffc0Occlusion;
+extern Unk0072ffc0Occlusion g_unk009a7330;
+
+// FUNCTION: LEGOBATMAN 0x0072af60
+void FUN_0072af60(const NUVEC *min, const NUVEC *max, const NUMTX *mtx) {
+  ((OcclusionManager *)&g_unk009a7330)->AddOccluder(min, max, mtx);
 }
 
 struct InstSurfSlot;

@@ -713,6 +713,23 @@ void __stdcall Unk_GetModes_00672ad0(i32 *a, i32 *b) {
   *b = 2;
 }
 
+// GLOBAL: LEGOBATMAN 0x0086ede8
+extern f32 g_unk0086ede8[];
+// GLOBAL: LEGOBATMAN 0x00ad2a20
+extern f32 g_unk00ad2a20[];
+
+// FUNCTION: LEGOBATMAN 0x00672b50
+static __declspec(noinline) i32 FUN_00672b50(i32 index) {
+  if (g_unk00a95ff0 - g_unk00ad2a20[index] < g_unk0086ede8[index])
+    return 0;
+  g_unk00ad2a20[index] = g_unk00a95ff0;
+  return 1;
+}
+
+// Keeps FUN_00672b50 static and in its register convention until its caller is
+// in this file.
+i32 Unk_InlineUser_00672b50(i32 *p) { return FUN_00672b50(p[0]); }
+
 extern char *Game_AreaSave;
 i32 AllMiniKitsDone(char *p, u32 mask);
 i32 Game_100PercentComplete();

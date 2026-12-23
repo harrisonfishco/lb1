@@ -97,6 +97,14 @@ unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags) {
   return CheatSystem->flags & flags;
 }
 
+// FUNCTION: LEGOBATMAN 0x005ce8f0
+unsigned __int64 Cheat_CheckFlags(i32 index, unsigned __int64 flags) {
+  if (index < 0 || index >= CheatSystem->cheats_count) {
+    return 0;
+  }
+  return CheatSystem->cheats[index].cheat->flags & flags;
+}
+
 // FUNCTION: LEGOBATMAN 0x005ce930
 i32 Cheat_SetOn(CHEAT_s *cheat, i32 on, i32 unused) {
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {

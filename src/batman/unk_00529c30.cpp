@@ -89,3 +89,8 @@ void FUN_00529c90(int mode) {
   PCDeviceSetDefaultRenderStates();
   FUN_006f6d20();
 }
+
+extern "C" void NudxFw_DrawFrameStats(f32 x, f32 y);
+
+// FUNCTION: LEGOBATMAN 0x00529d20
+void FUN_00529d20() { NudxFw_DrawFrameStats(0.0f, 160.0f); }

@@ -167,6 +167,40 @@ nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
   return &((GIZBOMBGEN *)gizmo->object)->position;
 }
 
+void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
+i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position,
+                              i32 frame_selection, i32 include_animated,
+                              i32 include_static);
+i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
+
+static __forceinline void Unk_BombGeneratorReset(GIZBOMBGEN *generator,
+                                                 GIZBOMBGENSYS *system) {
+  generator->active = 1;
+  generator->visible = 1;
+  if (generator->anim_set != NULL) {
+    GameAnimSet_EvaluateState((GAMEANIMSET_s *)generator->anim_set);
+    generator->v1c = generator->position;
+    GameAnimSet_GetAveragePos((GAMEANIMSET_s *)generator->anim_set,
+                              &generator->v1c, 0, 1, 1);
+  }
+  if (generator->bomb != NULL && system->kill_bombs_on_reset) {
+    KillGameObject(generator->bomb, 4, 0);
+  }
+  generator->bomb = NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x00485460
+static __declspec(noinline) void FUN_00485460(GIZBOMBGEN *generator,
+                                              GIZBOMBGENSYS *system) {
+  Unk_BombGeneratorReset(generator, system);
+}
+
+// Keeps FUN_00485460 static and in its register convention until its caller is
+// in this file.
+void Unk_InlineUser_00485460(GIZBOMBGENSYS *system) {
+  FUN_00485460(system->bomb_generators, system);
+}
+
 // View of WORLDINFO_s reset words.
 struct Unk4854e0World {
   u8 pad0[0x118];
@@ -280,22 +314,6 @@ static __forceinline i32 Unk_DragBombModel() {
   return ground;
 }
 
-static inline void Unk_BombGeneratorReset(GIZBOMBGEN *generator,
-                                          GIZBOMBGENSYS *system) {
-  generator->active = 1;
-  generator->visible = 1;
-  if (generator->anim_set != NULL) {
-    GameAnimSet_EvaluateState((GAMEANIMSET_s *)generator->anim_set);
-    generator->v1c = generator->position;
-    GameAnimSet_GetAveragePos((GAMEANIMSET_s *)generator->anim_set,
-                              &generator->v1c, 0, 1, 1);
-  }
-  if (generator->bomb != NULL && system->kill_bombs_on_reset) {
-    KillGameObject(generator->bomb, 4, 0);
-  }
-  generator->bomb = NULL;
-}
-
 // STUB: LEGOBATMAN 0x00485540
 void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
   GIZBOMBGEN *generator = system->bomb_generators;
@@ -351,12 +369,26 @@ void FUN_00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
   }
 }
 
-static inline void Unk_HideAnimSet(GAMEANIMSET_s *set) {
+static __forceinline void Unk_SetAnimSetVisibility(GAMEANIMSET_s *set,
+                                                   i32 visible) {
   GAMEANIMOBJLINK *obj;
   for (obj = set->objects; obj != NULL; obj = obj->next) {
-    if (!(*obj->data & 1))
-      NuSpecialSetVisibility(&obj->special, 0);
+    if (visible || !(*obj->data & 1))
+      NuSpecialSetVisibility(&obj->special, visible);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00485890
+static __declspec(noinline) void FUN_00485890(GAMEANIMSET_s *set, i32 visible) {
+  if (set != NULL)
+    Unk_SetAnimSetVisibility(set, visible);
+}
+
+// Keeps FUN_00485890 static and in its register convention until its caller is
+// in this file.
+void Unk_InlineUser_00485890(GAMEANIMSET_s **sets, i32 *visible) {
+  FUN_00485890(sets[0], visible[0]);
+  FUN_00485890(sets[1], visible[1]);
 }
 
 static __forceinline i32 Unk_PlayerNearBombGenerator(GIZBOMBGEN *generator) {
@@ -386,7 +418,7 @@ void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
           generator->anim_set == NULL)
         continue;
       if (generator->bomb != NULL) {
-        Unk_HideAnimSet((GAMEANIMSET_s *)generator->anim_set);
+        Unk_SetAnimSetVisibility((GAMEANIMSET_s *)generator->anim_set, 0);
         if (generator->bomb->b257 != 0 ||
             !(generator->bomb->flags1fc & 0x1000)) {
           generator->bomb = NULL;

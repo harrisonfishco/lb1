@@ -146,6 +146,27 @@ void *Unk539b10Shut::dtor(unsigned flags) {
   return this;
 }
 
+#include <windows.h>
+
+// GLOBAL: LEGOBATMAN 0x009d6d78
+extern CRITICAL_SECTION g_unk009d6d78;
+// GLOBAL: LEGOBATMAN 0x009e6df0
+extern int g_unk009e6df0;
+
+struct Unk533e00Obj {
+  char pad[0xda8];
+  Unk533e00Obj();
+};
+
+// FUNCTION: LEGOBATMAN 0x00533e00
+Unk533e00Obj::Unk533e00Obj() {
+  memset(this, 0, 0xda8);
+  if (!g_unk009e6df0) {
+    InitializeCriticalSection(&g_unk009d6d78);
+    g_unk009e6df0 = 1;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00533e40
 void Unk533e40Obj::FreeSlot(int i) {
   g_unk02a17938(g_unk009e6db4);
@@ -478,6 +499,54 @@ int Unk534180Obj::FUN_00534180(char *name, int index) {
   return 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x0094eaa4
+extern char *g_unk0094eaa4;
+
+struct Unk534510Obj : Unk534180Obj {
+  int FUN_00534510(char *name, int index);
+};
+
+// FUNCTION: LEGOBATMAN 0x00534510
+int Unk534510Obj::FUN_00534510(char *name, int index) {
+  if (NuStrICmp(".wav", g_unk0094eaa4) == 0)
+    return FUN_00534180(name, index);
+  ((void (*)(char *))Unk_00533c40)(g_unk0094eaa4);
+}
+
+struct Unk534560Slot {
+  NuDSoundBuffer *buf;
+  char pad4[0x40c - 4];
+};
+struct Unk534560Play {
+  virtual int __stdcall V0();
+  virtual int __stdcall V1();
+  virtual int __stdcall V2();
+  virtual int __stdcall V3();
+  virtual int __stdcall V4();
+  virtual int __stdcall V5();
+  virtual int __stdcall V6();
+  virtual int __stdcall V7();
+  virtual int __stdcall V8();
+  virtual int __stdcall V9();
+  virtual int __stdcall V10();
+  virtual int __stdcall V11();
+  virtual int __stdcall Play(unsigned reserved, unsigned priority,
+                             unsigned flags);
+};
+struct Unk534560Obj {
+  char pad0[0xd0c];
+  Unk534560Slot *slots;
+  void FUN_00534560(int i, bool loop);
+};
+
+// FUNCTION: LEGOBATMAN 0x00534560
+void Unk534560Obj::FUN_00534560(int i, bool loop) {
+  unsigned flags = 0;
+  if (loop)
+    flags = 1;
+  ((Unk534560Play *)slots[i].buf)->Play(0, 0, flags);
+}
+
 struct Unk534ac0If;
 struct Unk534ac0Vt {
   int(__stdcall *query)(void *, const void *, Unk534ac0If **);
@@ -697,6 +766,42 @@ void Unk5348d0Obj::FUN_005348d0(int i) {
     count--;
   }
   memset(pa, 0, 0x34);
+}
+
+// Entries of 0x34 bytes; the fields are written relative to this + i * 0x34,
+// past the object's 0xc byte head.
+struct Unk534940Ent {
+  char pad0[0x20];
+  int f20;
+  char f24;
+  char pad25[0x28 - 0x25];
+  float f28;
+  float f2c;
+  int f30;
+  int f34;
+  int f38;
+};
+struct Unk534940Obj {
+  void FUN_00534940(int i, int a, int unused, float b, float c, int d);
+};
+// Static: no store through an entry pointer can change them, so VC8 loads them
+// early.
+// GLOBAL: LEGOBATMAN 0x009e6e00
+static int g_unk009e6e00;
+// GLOBAL: LEGOBATMAN 0x0094ead8
+static int g_unk0094ead8 = (int)0xc2b40000;
+
+// FUNCTION: LEGOBATMAN 0x00534940
+void Unk534940Obj::FUN_00534940(int i, int a, int unused, float b, float c,
+                                int d) {
+  Unk534940Ent *e = (Unk534940Ent *)((char *)this + i * 0x34);
+  e->f28 = b;
+  e->f2c = c;
+  e->f20 = a;
+  e->f30 = d;
+  e->f24 = 1;
+  e->f34 = g_unk009e6e00;
+  e->f38 = g_unk0094ead8;
 }
 
 // FUNCTION: LEGOBATMAN 0x00534980
@@ -1020,6 +1125,35 @@ extern int g_nuSoundVolumeScale;
 UnkNuSoundMgr g_nuSoundMgr;
 // GLOBAL: LEGOBATMAN 0x0094eacc
 extern int g_unk0094eacc;
+
+#define MAX(a, b) ((a) > (b) ? (a) : (b))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+
+// FUNCTION: LEGOBATMAN 0x005351e0
+void NuSoundUnk005351e0(float volume) {
+  volume = MAX(0.0f, MIN(1.0f, volume));
+  g_nuSoundVolumeScale = (int)(volume * 16384.0);
+}
+
+// STUB: LEGOBATMAN 0x00535270
+static __declspec(noinline) void NuSoundUnk00535270(int *a, int *b) {
+  int scale = g_nuSoundVolumeScale;
+  if (scale != 0x4000) {
+    if (a)
+      *a = *a * scale >> 15;
+    if (b)
+      *b = *b * scale >> 15;
+  }
+}
+
+// Keeps NuSoundUnk00535270 alive and static until its caller is in this file.
+void Unk_InlineUser_00535270(int x, int y, int *out) {
+  int a = x;
+  int b = y;
+  NuSoundUnk00535270(&a, &b);
+  out[0] = a;
+  out[1] = b;
+}
 
 // Only the first two parameters are used; the rest match the callers.
 // FUNCTION: LEGOBATMAN 0x005352a0
@@ -1409,6 +1543,30 @@ void Unk_00535ca0(void) {}
 // FUNCTION: LEGOBATMAN 0x00535cb0
 void Unk_00535cb0(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00535cc0
+extern "C" int NuSoundDiagGetVoiceInfo(int voice, int stereo, char *text,
+                                       int size) {
+  if (stereo)
+    voice += 0x18;
+  if (voice)
+    voice = 1;
+  int status = g_nuSoundObjs[voice]->Unk005399c0();
+  if (status == 0) {
+    NuStrNCpy(text, "Free", size);
+    return 1;
+  }
+  if (status == 1) {
+    NuStrNCpy(text, "Playing", size);
+    return 2;
+  }
+  if (status == 2) {
+    NuStrNCpy(text, "Busy", size);
+    return 2;
+  }
+  NuStrNCpy(text, "unknown status", size);
+  return 2;
+}
+
 // FUNCTION: LEGOBATMAN 0x00535d70
 i32 Unk_00535d70(void) { return 0; }
 
@@ -1683,6 +1841,21 @@ void Unk535f30Mgr::Unk00535f30() {
         memset(q, 0, 0x34);
       }
     }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00536080
+void FUN_00536080(int signal) {
+  if (g_nuSoundUnk009e6ddc) {
+    if (g_nuSoundUnk009e6dd0 && g_nuSoundUnk009e6dd8)
+      memcpy(g_nuSoundUnk009e6ddc, (void *)g_nuSoundUnk009e6dd0,
+             g_nuSoundUnk009e6dd8 * 2);
+    if (g_nuSoundThreadEvent && signal)
+      SetEvent(g_nuSoundThreadEvent);
+    Unk5360e0If *g = (Unk5360e0If *)g_nuSoundUnk009e6e1c;
+    if (g)
+      g->vt->fn44(g);
+    ((UnkNuSoundMgr4 *)&g_nuSoundMgr)->Unk00535f30();
   }
 }
 

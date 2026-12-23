@@ -1,5 +1,6 @@
 // batman/, file unknown: status screen stages (0x00481070).
 
+#include "../gameapi/area_unk.h"
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -49,11 +50,14 @@ struct STATUS_STAGE_s {
 
 struct STATUSPACKET_s {
   u8 pad0[0x28];
-  i32 *score; // 0x28
-  u8 pad2c[0x6c - 0x2c];
-  f32 f6c; // 0x6c
-  u8 pad1[0x84 - 0x70];
-  i32 reward_score; // 0x84
+  i32 *score;                      // 0x28
+  struct STATUSMISSION_s *mission; // 0x2c
+  u8 pad30[0x6c - 0x30];
+  f32 f6c;          // 0x6c
+  f32 elapsed_time; // 0x70
+  u8 pad1[0x80 - 0x74];
+  u32 original_score; // 0x80
+  i32 reward_score;   // 0x84
   u8 pad88[0xa8 - 0x88];
   u32 fa8; // 0xa8
   u8 pad2[0xb2 - 0xac];
@@ -67,8 +71,15 @@ struct STATUSPACKET_s {
   u8 padc7;
   u8 bc8; // 0xc8
   u8 bc9; // 0xc9
-  u8 padca[0x138 - 0xca];
+  u8 padca[0x128 - 0xca];
+  i16 area_id; // 0x128
+  u8 pad12a[0x138 - 0x12a];
   STATUS_STAGE_s *stage; // 0x138
+};
+
+struct STATUSMISSION_s {
+  u8 pad0[0x10];
+  u16 time; // 0x10
 };
 
 void SetDrawGoldBrick(STATUSPACKET_s *packet, i32 draw);
@@ -116,11 +127,11 @@ extern i16 g_unk009363c0;
 // GLOBAL: LEGOBATMAN 0x0093dd60
 extern f32 g_unk0093dd60;
 // GLOBAL: LEGOBATMAN 0x00966b58
-extern u8 g_unk00966b58;
+extern i32 g_unk00966b58;
 // GLOBAL: LEGOBATMAN 0x00966b5c
-extern u8 g_unk00966b5c;
+extern i32 g_unk00966b5c;
 // GLOBAL: LEGOBATMAN 0x00ad1a08
-extern u8 g_unk00ad1a08;
+extern i32 g_unk00ad1a08;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **g_unk00a957f8;
 
@@ -479,6 +490,213 @@ void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x009cd74c
+extern i16 g_unk009cd74c;
+// GLOBAL: LEGOBATMAN 0x009cd750
+extern i16 g_unk009cd750;
+// GLOBAL: LEGOBATMAN 0x009cda78
+extern i16 g_unk009cda78;
+// GLOBAL: LEGOBATMAN 0x009cda7c
+extern i16 g_unk009cda7c;
+// GLOBAL: LEGOBATMAN 0x009cd898
+extern i16 g_unk009cd898;
+// GLOBAL: LEGOBATMAN 0x009cd6f4
+extern i16 g_unk009cd6f4;
+// GLOBAL: LEGOBATMAN 0x009cd70c
+extern i16 g_unk009cd70c;
+// GLOBAL: LEGOBATMAN 0x0093dc50
+extern f32 g_unk0093dc50;
+// GLOBAL: LEGOBATMAN 0x00966b50
+extern f32 g_unk00966b50;
+// GLOBAL: LEGOBATMAN 0x00943808
+extern f32 STATSPOSY;
+// GLOBAL: LEGOBATMAN 0x0094380c
+extern f32 g_unk0094380c;
+
+extern AREADATA *ADataList;
+void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour,
+                  i32 mode);
+void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
+void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember_positions,
+                    f32 icon_phase, i32 red, i32 green, i32 blue);
+void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
+                   i32 show_centiseconds, char *text);
+extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                       f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                       u8 green, u8 blue);
+
+#define STATUS_RGBA(r, g, b, a)                                                \
+  (((((((b) & 0xff) | ((a) << 8)) << 8) | ((g) & 0xff)) << 8) | ((r) & 0xff))
+
+// STUB: LEGOBATMAN 0x00480420
+void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+  char text[256];
+  if (current == 0) {
+    return;
+  }
+  if (stage->state > 0) {
+    f32 alpha1;
+    f32 scale1;
+    f32 alpha2;
+    f32 scale2;
+    u16 angle1;
+    u16 angle2;
+    if (stage->timer < 0.5f) {
+      scale1 = alpha1 = stage->timer / 0.5f;
+      angle1 = g_unk009c61fc;
+      angle2 = 0;
+      alpha2 = 0.0f;
+      scale2 = 0.0f;
+    } else if (stage->timer < 1.0f) {
+      angle1 = 0;
+      angle2 = 0;
+      alpha1 = 1.0f;
+      scale1 = 1.0f;
+      alpha2 = 0.0f;
+      scale2 = 0.0f;
+    } else if (stage->timer < 1.5f) {
+      alpha1 = 1.0f;
+      angle1 = 0;
+      scale1 = 1.0f;
+      angle2 = (u16)-g_unk009c61fc;
+      scale2 = alpha2 = (stage->timer - 1.0) / 0.5f;
+    } else if (stage->timer > stage->duration - 0.5) {
+      alpha2 = stage->duration - stage->timer;
+      angle1 = g_unk009c61fc;
+      angle2 = (u16)-g_unk009c61fc;
+      alpha2 = alpha2 / 0.5f;
+      scale2 = alpha2;
+      alpha1 = alpha2;
+      scale1 = alpha2;
+    } else {
+      angle2 = 0;
+      angle1 = 0;
+      alpha2 = 1.0f;
+      scale2 = 1.0f;
+      alpha1 = 1.0f;
+      scale1 = 1.0f;
+    }
+    if (alpha1 > 0.0f) {
+      i32 a1 = alpha1 * 255.0;
+      i32 a2 = alpha2 * 255.0;
+      if (stage->type == 0xd) {
+        FUN_0064c5d0(
+            g_unk00a957f8[g_unk009cd74c], angle1, 0.0f, scale1 * g_unk00966b50,
+            scale1,
+            STATUS_RGBA(g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, a1), 0);
+        FUN_0064c5d0(
+            g_unk00a957f8[g_unk009cd750], angle2, 0.0f, -g_unk00966b50 * scale2,
+            scale2,
+            STATUS_RGBA(g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, a2), 0);
+      } else if (stage->type == 8) {
+        FUN_0064c5d0(
+            g_unk00a957f8[g_unk009cda78], angle1, 0.0f, scale1 * g_unk00966b50,
+            scale1,
+            STATUS_RGBA(g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, a1), 0);
+        FUN_0064c5d0(
+            g_unk00a957f8[g_unk009cda7c], angle2, 0.0f, -g_unk00966b50 * scale2,
+            scale2,
+            STATUS_RGBA(g_unk00966b58, g_unk00966b5c, g_unk00ad1a08, a2), 0);
+      } else if (stage->type == 0x17) {
+        i32 red;
+        i32 green;
+        i32 blue;
+        if (packet->mission_state == 2) {
+          red = green = blue = 0xff;
+        } else {
+          red = g_unk00966b58;
+          green = g_unk00966b5c;
+          blue = g_unk00ad1a08;
+        }
+        FUN_0064c5d0(g_unk00a957f8[g_unk009cd898], angle2, 0.0f,
+                     scale2 * g_unk00966b50, scale2,
+                     STATUS_RGBA(red, green, blue, a2), 0);
+      } else if (stage->type == 0x1a) {
+        i32 red;
+        i32 green;
+        i32 blue;
+        i32 id;
+        if (packet->challenge_state == 2) {
+          id = g_unk009cd6f4;
+          red = green = blue = 0xff;
+        } else {
+          red = g_unk00966b58;
+          green = g_unk00966b5c;
+          blue = g_unk00ad1a08;
+          id = g_unk009cd70c;
+        }
+        FUN_0064c5d0(g_unk00a957f8[id], angle2, 0.0f, 0.0f, g_unk0093dc50,
+                     STATUS_RGBA(red, green, blue, a2), 0);
+      }
+    }
+  }
+  if (stage->type == 0x17 || stage->type == 0x1a) {
+    if ((stage->type == 0x1a && packet->challenge_state == 2) ||
+        (stage->type == 0x17 && packet->mission_state == 2)) {
+      f32 progress;
+      f32 slide;
+      f32 coin_slide;
+      u32 score;
+      f32 time;
+      if (stage->timer < 0.75f) {
+        slide = stage->timer / 0.7f;
+        progress = 0.0f;
+      } else {
+        time = stage->duration - 0.75;
+        if (stage->timer < time) {
+          slide = 1.0f;
+          progress = (stage->timer - 0.75f) / (time - 0.75f);
+        } else {
+          slide = 1.0f - (stage->timer - time) / 0.75f;
+          progress = 1.0f;
+        }
+      }
+      coin_slide = slide;
+      if (stage->timer >= 0.75f) {
+        coin_slide = 1.0f;
+      }
+      score = packet->original_score;
+      IncreaseScore(&score,
+                    (i64)((u32)(packet->reward_score - packet->original_score) *
+                          progress),
+                    0);
+      CoinTotal_Draw(score,
+                     (STATSPOSY - g_unk0094380c) *
+                             NuSinApprox((i32)(coin_slide * 16384.0)) +
+                         g_unk0094380c,
+                     g_unk009cca78, 1, 1.0f, g_unk00966b58, g_unk00966b5c,
+                     g_unk00ad1a08);
+      if (stage->type == 0x1a) {
+        time = packet->mission->time - packet->elapsed_time;
+        if (time < 0.0f) {
+          time = 0.0f;
+        }
+        Text_MakeTime((1.0f - progress) * time, 0, 1, 1, text);
+        Text3D(text, 0.0f,
+               -((STATSPOSY - g_unk0094380c) *
+                     NuSinApprox((i32)(slide * 16384.0)) +
+                 g_unk0094380c),
+               1.0f, 0.6f, 0.6f, 0.6f, 0, g_unk00966b58, g_unk00966b5c,
+               g_unk00ad1a08);
+      }
+      if (stage->type == 0x17) {
+        time = ADataList[packet->area_id].challenge_trial_time -
+               packet->elapsed_time;
+        if (time < 0.0f) {
+          time = 0.0f;
+        }
+        Text_MakeTime((1.0f - progress) * time, 0, 1, 1, text);
+        Text3D(text, 0.0f,
+               -((STATSPOSY - g_unk0094380c) *
+                     NuSinApprox((i32)(slide * 16384.0)) +
+                 g_unk0094380c),
+               1.0f, 0.6f, 0.6f, 0.6f, 0, g_unk00966b58, g_unk00966b5c,
+               g_unk00ad1a08);
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00480db0
 void Unk_00480db0(void *stage, STATUSPACKET_s *packet) {
   NextStatusStage(packet);
@@ -510,11 +728,6 @@ void FUN_00480dc0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
   }
 }
-
-// GLOBAL: LEGOBATMAN 0x009cd74c
-extern i16 g_unk009cd74c;
-// GLOBAL: LEGOBATMAN 0x0093dc50
-extern f32 g_unk0093dc50;
 
 // FUNCTION: LEGOBATMAN 0x00480f10
 void FUN_00480f10(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
@@ -614,6 +827,43 @@ i32 TriggerAutoSave(void);
 void FUN_004f9aa0(void);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 
+struct StatusPacket64;
+void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha);
+
+static __forceinline f32 getFinishedStatusAlpha(STATUSPACKET_s *packet) {
+  if (packet->stage->type == 12 || packet->stage->type == 11 ||
+      packet->stage->type == 10)
+    return 0.0f;
+  if (packet->stage == 0)
+    return 0.0f;
+  return 1.0f;
+}
+
+// STUB: LEGOBATMAN 0x004811a0
+void FUN_004811a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+  if (current != 0) {
+    if (stage->state > 0) {
+      f32 time = 0.0f;
+      f32 alpha;
+      if (stage->timer < 0.5f) {
+        alpha = (f64)stage->timer + (f64)stage->timer;
+      } else {
+        alpha = 1.0f;
+        time = stage->timer < 3.0f ? 0.0f : (f64)stage->timer - 3.0;
+      }
+      {
+        i32 opacity = (i32)((f64)alpha * 128.0);
+        i32 angle = (i32)((f64)time * -32768.0);
+        f32 position = 1.0 - ((f64)NuSinApprox(0x4000 - angle) + 1.0) * 0.5;
+        FUN_0064fa60((StatusPacket64 *)packet, position, opacity);
+      }
+    }
+  } else if (stage->shown != 0) {
+    i32 opacity = (i32)((f64)getFinishedStatusAlpha(packet) * 128.0);
+    FUN_0064fa60((StatusPacket64 *)packet, 1.0f, opacity);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004812f0
 void Unk_004812f0(void) {}
 
@@ -650,8 +900,6 @@ extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern ADDGAMEMSG AddGameMsg_Default;
 // GLOBAL: LEGOBATMAN 0x00ab0878
 extern i32 g_unk00ab0878[];
-// GLOBAL: LEGOBATMAN 0x00943808
-extern f32 STATSPOSY;
 // GLOBAL: LEGOBATMAN 0x00ad12a4
 extern f32 g_unk00ad12a4;
 // GLOBAL: LEGOBATMAN 0x00ad1958

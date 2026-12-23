@@ -4,6 +4,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
+#include <stdlib.h>
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 // FUNCTION: LEGOBATMAN 0x004d5280
@@ -1202,7 +1203,44 @@ void Move_VEHICLE(GameObject_s *go) {
 }
 #undef VEH_JOINT
 #undef VEH_DATA
-#undef OF
+
+void FUN_00500590(void *w, GameObject_s *o, u32 a, f32 b);
+// GLOBAL: LEGOBATMAN 0x00943454
+extern f32 g_unk00943454;
+
+// FUNCTION: LEGOBATMAN 0x004d85a0
+void Move_CANNON(GameObject_s *go) {
+  char *object = (char *)go;
+  KeepWeaponOut(go);
+  f32 hover = OF(u8, 0x9db) == 0x17
+                  ? 0.0f
+                  : *(f32 *)(*(char **)(OF(char *, 0x54) + 0x24) + 0xbc);
+  ApplyGravity(go, NULL, hover, 8.0f, NULL);
+  FUN_004bf320(go);
+  FUN_004317e0(go, FRAMETIME);
+  FUN_00500590(WORLD, go,
+               (g_unk0095f730 | g_unk0095f72c) & OF(PlayerPad *, 0x112c)->lo,
+               10.0f);
+  if ((OF(u8, 0x140c) & 0x80) != 0) {
+    char *bolt = (char *)BoltType_FindByID(
+        PlayerItems_GetSlotValue(go, g_unk00961c20), (BTWorld_s *)WORLD);
+    if (bolt != 0 && ((*(u64 *)(bolt + 0x58) & 0x80000000) != 0 ||
+                      (*(u64 *)(bolt + 0x58) & 0x40000000000) != 0)) {
+      FireCode(go,
+               OF(PlayerPad *, 0x112c)->hi & (g_unk0095f730 | g_unk0095f72c),
+               OF(PlayerPad *, 0x112c)->lo & (g_unk0095f730 | g_unk0095f72c),
+               g_unk00943454, g_unk00943454);
+    } else {
+      FireCode(go, OF(PlayerPad *, 0x112c)->hi & g_unk0095f72c, 0, 0.4f, 0.4f);
+    }
+  }
+  FUN_00675b60(go, 0, 0, 0);
+  if (*(f32 *)(OF(char *, 0x112c) + 0x28) > 0.0f) {
+    if (abs(RotDiff(OF(u16, 0x15aa), OF(u16, 0x246))) > FRAMETIME * 910.0) {
+      PlaySfx("R2Move", (nuvec_s *)(object + 0x80));
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x004d87c0
 void Move_DRAGBOMB(GameObject_s *object) {
@@ -1332,7 +1370,6 @@ void FUN_005e25e0(GameObject_s *o);
 void FUN_005e3850(GameObject_s *o);
 void FUN_0064b630(GameObject_s *o, u32 a);
 void ForcePushCode(GameObject_s *o, i32 a, i32 b);
-void FUN_004c8de0(GameObject_s *o);
 void FUN_004c9e70(GameObject_s *o);
 void FUN_005e5850(GameObject_s *o, void *w);
 void FUN_004317e0(char *obj, f32 dt);
@@ -1403,7 +1440,85 @@ void FUN_004c6ae0(GameObject_s *o, i32 held, i32 pressed);
 void FUN_004c65f0(GameObject_s *o, i32 pressed, i32 held);
 void FUN_004c5860(GameObject_s *o, u32 a, u32 b, u32 c, u32 d);
 void FUN_004c4d40(void);
-void BeastStartFallCode(GameObject_s *o);
+void FUN_005cfe60(GameObject_s *o, i32 a);
+extern char g_unk00937060[];
+extern i16 *Unk00ac7464;
+extern i32 Unk009cb0e0;
+extern GameObject_s *Obj;
+extern i32 HIGHGAMEOBJECT;
+extern i32 g_unk00ad1178;
+i32 NuAtan2D(f32 x, f32 z);
+void NewBuzz(void *pad, f32 time, i32 frames);
+void GameCam_HitJudder(void);
+i32 Move_CanGrab(GameObject_s *a, GameObject_s *b, GameObject_s *c);
+void Arcade_PadLight(i32 player);
+
+// Stand-in for 0x4c8de0 (lives in batman/move_unk.cpp): gives the movement
+// functions here its register convention.
+static void ForcePushed_MoveCode(GameObject_s *go) {
+  char *object = (char *)go;
+  if (OF(u8, 0x9db) != 0x1c) {
+    return;
+  }
+  char *source = OF(char *, 0x9a8);
+  if (source == NULL || *(u8 *)(source + 0x9db) != 0x1b ||
+      (*(u32 *)(source + 0x130c) & 0x100) != 0 ||
+      (OF(u32, 0x130c) & 0x80) != 0 || (OF(u32, 0x130c) & 0x200) != 0) {
+    return;
+  }
+  i16 angle;
+  if (OF(u8, 0x9e1) == 4 && Cheat_IsOn(g_unk00937060)) {
+    if ((*(u64 *)(source + 0x1e8) & OF(u64, 0x1f0)) != 0) {
+      angle = (i16)NuAtan2D(*(f32 *)(source + 0x80) - OF(f32, 0x80),
+                            *(f32 *)(source + 0x88) - OF(f32, 0x88));
+      Unk00ac7464 = &angle;
+      ObjHitObj(NULL, go, -1, 0, 0, 1);
+      NewRumble(*(nupad_s **)(source + 0x112c), 0.5f, 0);
+      NewBuzz(*(void **)(source + 0x112c), 0.1f, 0);
+      GameCam_HitJudder();
+    }
+  } else if (Unk009cb0e0 != 0) {
+    char *target = (char *)Obj;
+    for (i32 index = 0; index < HIGHGAMEOBJECT; ++index, target += 0x1648) {
+      if (!Move_CanGrab((GameObject_s *)target, go, (GameObject_s *)source)) {
+        continue;
+      }
+      if ((*(u64 *)(target + 0x1e8) & OF(u64, 0x1f0)) == 0) {
+        continue;
+      }
+      angle = (i16)NuAtan2D(*(f32 *)(target + 0x80) - OF(f32, 0x80),
+                            *(f32 *)(target + 0x88) - OF(f32, 0x88));
+      Unk00ac7464 = &angle;
+      ObjHitObj(NULL, (GameObject_s *)target, -1, 0, 0, 1);
+      if ((*(i8 *)(source + 0x24c) == 0 || *(i8 *)(source + 0x24c) == 1) &&
+          *(i8 *)(target + 0x24c) == -1 && g_unk00ad1178 != 0) {
+        Arcade_PadLight(*(i8 *)(source + 0x24c));
+      }
+      NewRumble(*(nupad_s **)(source + 0x112c), 0.5f, 0);
+      NewBuzz(*(void **)(source + 0x112c), 0.1f, 0);
+      GameCam_HitJudder();
+    }
+  }
+}
+
+// Stand-in for 0x4ccb30 (lives in batman/move_unk.cpp): gives the movement
+// functions here its register convention.
+static void BeastStartFallCode(GameObject_s *go) {
+  char *object = (char *)go;
+  if (OF(u8, 0x9db) == 0xff && OF(u8, 0x9dc) == 0 && OF(u8, 0x24d) != 0 &&
+      OF(u8, 0x24e) == 0 && OF(f32, 0x127c) <= 0.0f) {
+    if ((OF(f32, 0x10e4) >= 0.2f || (OF(u32, 0x1418) & 0x2000) != 0) &&
+        ((OF(u32, 0x1418) & 0x2000) != 0 ||
+         *(f32 *)(OF(char *, 0x112c) + 0x28) == 0.0f ||
+         ((OF(u32, 0x1fc) & 0x80) == 0 &&
+          *(i32 *)(*(char **)(OF(char *, 0x50) + 4) + 0x164) != 0))) {
+      FUN_005cfe60(go, -1);
+    }
+  }
+  if (OF(u8, 0x24d) != 0) {
+    OF(u32, 0x1418) &= ~0x2000;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x004d8b20
 void FUN_004d8b20(GameObject_s *object) {
@@ -1453,7 +1568,7 @@ void Move_JEDI(GameObject_s *object) {
   }
   FUN_005e3850(object);
   FUN_0064b630(object, jump_pressed);
-  FUN_004c8de0(object);
+  ForcePushed_MoveCode(object);
   FUN_004c9e70(object);
   FUN_005e5850(object, WORLD);
   FUN_004bf320(object);
@@ -1529,6 +1644,46 @@ void Move_JEDI(GameObject_s *object) {
     ConstantRumble(object, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5f),
                    (f32)((f64) * (u8 *)(o + 0x259) * 0.3f));
   }
+}
+
+void FUN_004c9e70(GameObject_s *o);
+// GLOBAL: LEGOBATMAN 0x00936468
+extern i16 id_BAT;
+// static: the original stores it late, as VC8 does for a file-local global.
+// GLOBAL: LEGOBATMAN 0x009cb0bc
+static f32 g_unk009cb0bc = 0.0f;
+// GLOBAL: LEGOBATMAN 0x00942eac
+extern f32 g_unk00942eac;
+
+// FUNCTION: LEGOBATMAN 0x004d90f0
+void FUN_004d90f0(GameObject_s *go) {
+  char *object = (char *)go;
+  FUN_0042de40(go);
+  if ((OF(u8, 0x130c) & 0x20) != 0) {
+    return;
+  }
+  if (OF(u8, 0x9db) == 0x17) {
+    ApplyGravity(go, NULL, 0.0f, 8.0f, NULL);
+  } else if (OF(i16, 0x15b0) == id_BAT && OF(u8, 0x24f) == 3) {
+    g_unk009cb0bc = g_unk00942eac;
+    ApplyGravity(go, NULL, *(f32 *)(*(char **)(OF(char *, 0x54) + 0x24) + 0xbc),
+                 8.0f, NULL);
+  } else {
+    ApplyGravity(go, NULL, *(f32 *)(*(char **)(OF(char *, 0x54) + 0x24) + 0xbc),
+                 8.0f, NULL);
+  }
+  FUN_0065cc60(go);
+  if (OF(i16, 0x15b0) != id_BAT) {
+    FUN_005f9b90(go);
+  }
+  FUN_00631960(go);
+  ForcePushed_MoveCode(go);
+  FUN_004c9e70(go);
+  FUN_005e5850(go, WORLD);
+  FUN_004bf320(go);
+  FUN_004317e0(go, FRAMETIME);
+  BeastStartFallCode(go);
+  FUN_005de070(WORLD, go);
 }
 
 // FUNCTION: LEGOBATMAN 0x004d9250
@@ -1652,7 +1807,7 @@ after_move:
   FUN_005e3850(object);
   FUN_0064b630(object, pa_30);
   ForcePushCode(object, pb_30, pb_34);
-  FUN_004c8de0(object);
+  ForcePushed_MoveCode(object);
   FUN_004c9e70(object);
   FUN_005e5850(object, w);
   FUN_004bf320(object);

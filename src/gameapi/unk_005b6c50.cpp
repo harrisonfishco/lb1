@@ -34,7 +34,10 @@ void Unk_InlineUser_005b6c50(f32 *v, f32 a, i32 i) {
 #include <string.h>
 
 typedef struct GAMEANIMOBJ_s {
-  u8 pad0[0x18];
+  u8 pad0[0x9];
+  u8 animated_object_count; // 0x09
+  u16 flags;                // 0x0a
+  u8 padc[0x18 - 0xc];
   i32 state; // 0x18
   u8 pad1c[0x20 - 0x1c];
   u32 flags20;       // 0x20
@@ -42,30 +45,30 @@ typedef struct GAMEANIMOBJ_s {
 } GAMEANIMOBJ;
 
 typedef struct GIZOBSTACLE_s {
-  char name[0x10];      // 0x00
-  nuvec_s position;     // 0x10
-  nuvec_s position2;    // 0x1c
-  nuvec_s v28;          // 0x28
-  GAMEANIMOBJ *parts;   // 0x34
-  GameObject_s *pusher; // 0x38
-  u8 pad3c[0x40 - 0x3c];
-  char name40[0x10]; // 0x40
-  f32 f50;           // 0x50
-  f32 f54;           // 0x54
-  f32 f58;           // 0x58
-  f32 control;       // 0x5c
-  f32 f60;           // 0x60
-  f32 f64;           // 0x64
-  f32 f68;           // 0x68
-  f32 f6c;           // 0x6c
-  f32 f70;           // 0x70
-  f32 f74;           // 0x74
-  f32 f78;           // 0x78
-  f32 f7c;           // 0x7c
-  f32 f80;           // 0x80
-  nuvec_s v84;       // 0x84
-  u32 flags90;       // 0x90
-  i32 i94;           // 0x94
+  char name[0x10];        // 0x00
+  nuvec_s position;       // 0x10
+  nuvec_s position2;      // 0x1c
+  nuvec_s v28;            // 0x28
+  GAMEANIMOBJ *parts;     // 0x34
+  GameObject_s *pusher;   // 0x38
+  GameObject_s *object3c; // 0x3c, the object named name40
+  char name40[0x10];      // 0x40
+  f32 f50;                // 0x50
+  f32 f54;                // 0x54
+  f32 f58;                // 0x58
+  f32 control;            // 0x5c
+  f32 f60;                // 0x60
+  f32 f64;                // 0x64
+  f32 f68;                // 0x68
+  f32 f6c;                // 0x6c
+  f32 f70;                // 0x70
+  f32 f74;                // 0x74
+  f32 f78;                // 0x78
+  f32 f7c;                // 0x7c
+  f32 f80;                // 0x80
+  nuvec_s v84;            // 0x84
+  u32 flags90;            // 0x90
+  i32 i94;                // 0x94
   u8 pad98[0x9c - 0x98];
   u32 i9c;     // 0x9c
   u32 ia0;     // 0xa0
@@ -95,7 +98,7 @@ typedef struct GIZOBSTACLE_s {
       u32 b13 : 1; // bit 13
       u32 b14 : 1; // bit 14
       u32 b15 : 1; // bit 15
-      u32 b16 : 1;
+      u32 b16 : 1; // bit 16
       u32 b17 : 1; // bit 17
       u32 b18 : 1; // bit 18
       u32 b19 : 1; // bit 19
@@ -108,10 +111,11 @@ typedef struct GIZOBSTACLE_s {
 
 typedef struct GIZOBSTACLESYS_s {
   GIZOBSTACLE *obstacles; // 0x00
-  void *p4;               // 0x04
+  GIZMO **p4;             // 0x04, active gizmos
   u16 count;              // 0x08
   u16 max;                // 0x0a
-  u8 padc[0x10 - 0xc];
+  u16 active_count;       // 0x0c
+  u8 pade[0x10 - 0xe];
   void *pool; // 0x10
 } GIZOBSTACLESYS;
 
@@ -338,7 +342,8 @@ void *GizObstacles_ReserveBufferSpace(void *world_ptr) {
   sys->max = world->current_level->max_obstacles;
   sys->obstacles = (GIZOBSTACLE *)GameBufferAlloc(
       &world->buf104, &world->bufEnd108, sys->max * sizeof(GIZOBSTACLE));
-  sys->p4 = GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max * 4);
+  sys->p4 = (GIZMO **)GameBufferAlloc(&world->buf104, &world->bufEnd108,
+                                      sys->max * sizeof(GIZMO *));
   sys->pool = Unk00603df0(&world->buf104, &world->bufEnd108, 4,
                           (u16)world->current_level->max_obstacle_objects);
   for (i32 i = 0; i < sys->max; i++)
@@ -888,6 +893,202 @@ void GizObstacle_ShakeUnk005b8370(void) {
   GameCam_NewShake(g_unk0095f624, 1.0f, 1.0f, 1.0f);
 }
 
+typedef struct GIZMOSET_s {
+  void *type;    // 0x00
+  i32 count;     // 0x04
+  i32 max_count; // 0x08
+  GIZMO *gizmos; // 0x0c
+  void *data;    // 0x10
+} GIZMOSET;
+
+struct GIZMOSYS_s {
+  GIZMOSET *sets; // 0x00
+};
+
+// GLOBAL: LEGOBATMAN 0x0095ff68
+extern void (*GizObstacleUpdateFns[])(GIZOBSTACLE *obstacle);
+// GLOBAL: LEGOBATMAN 0x0095fd20
+extern nuvec_s g_unk0095fd20;
+// GLOBAL: LEGOBATMAN 0x00a9602c
+extern u32 g_unk00a9602c;
+extern i32 obstacle_gizmotype_id;
+
+GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
+void AddShoveObject(nuhspecial_s *special, i16 platform_id);
+i32 IsSfxLooping(i32 id);
+void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *pos);
+extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+i32 GameAnimSet_JumpToStart(GAMEANIMOBJ *set);
+void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
+                nuvec_s *position, nuvec_s *direction, f32 unused,
+                i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
+                i32 random_types, i32 panel);
+
+// FUNCTION: LEGOBATMAN 0x005b8390
+void GizObstacles_Update(void *world_ptr, void *sys_ptr, f32 dt) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
+  if (world == NULL || sys == NULL)
+    return;
+  GIZMOSYS_s *gizmo_sys = world->gizmoSys2b0c;
+  if (gizmo_sys == NULL || gizmo_sys->sets == NULL)
+    return;
+  sys->active_count = 0;
+  GIZMOSET *set = &gizmo_sys->sets[obstacle_gizmotype_id];
+  GIZMO *gizmo = set->gizmos;
+  for (i32 i = 0; i < set->count; i++, gizmo++) {
+    GIZOBSTACLE *obstacle = (GIZOBSTACLE *)gizmo->object;
+    GameObject_s *pusher = obstacle->pusher;
+    obstacle->pusher = NULL;
+    i32 flickering = 0;
+    if (obstacle->flags & 0x200000) {
+      obstacle->object3c =
+          GetNamedGameObject(g_unk00960894->aiSys2bf8, obstacle->name40);
+      obstacle->flags &= ~0x200000;
+    }
+    if ((obstacle->flags90 & 0x40000) && !(obstacle->parts->flags & 4))
+      GameAnimSet_EvaluateState(obstacle->parts);
+    if (!(obstacle->flags & 2) || !(obstacle->flags & 5) ||
+        obstacle->parts == NULL || (obstacle->flags & 0x40200))
+      continue;
+    if (obstacle->bc5 == 7) {
+      if (obstacle->flags & 8)
+        obstacle->pusher = pusher;
+      else if (obstacle->bc4 == 1)
+        obstacle->control = -1.0f;
+      else
+        obstacle->control = 0.0f;
+      if (obstacle->control != 0.0f)
+        GizObstacle_PlayForwards(obstacle);
+      else
+        GizObstacle_Stop(obstacle);
+    } else if (obstacle->techno_controlled && obstacle->control != 0.0f) {
+      GizObstacle_PlayForwards(obstacle);
+    } else if (obstacle->techno_controlled && obstacle->control == 0.0f) {
+      GizObstacle_Stop(obstacle);
+    } else if (GizObstacleUpdateFns[obstacle->bc5] != NULL) {
+      GizObstacleUpdateFns[obstacle->bc5](obstacle);
+    }
+    if ((obstacle->parts->flags & 1) || (obstacle->parts->flags & 2) ||
+        (obstacle->parts->flags & 4)) {
+      GizObstacle_Unk005b7350(obstacle, 2);
+      if (obstacle->b16) {
+        for (OBSTACLEANIMOBJ *obj =
+                 (OBSTACLEANIMOBJ *)obstacle->parts->object_data;
+             obj != NULL; obj = obj->next) {
+          i16 *data = obj->object_data;
+          if (data[0] & 2)
+            AddShoveObject(&obj->special, data[1]);
+        }
+      }
+      if (obstacle->control != 0.0f) {
+        if (obstacle->sfx[1] != -1) {
+          if (obstacle->parts->state == 2 && !(obstacle->parts->flags & 2))
+            GameAudio_PlaySfxById(obstacle->sfx[1], &obstacle->v28, 0, 0);
+          else if (obstacle->parts->state == 3 &&
+                   IsSfxLooping(obstacle->sfx[1]))
+            GameAudio_PlaySfxById(obstacle->sfx[1], &obstacle->v28, 0, 0);
+        }
+        if (obstacle->sfx[0] != -1) {
+          if (obstacle->parts->state == 0 && !(obstacle->parts->flags & 2))
+            GameAudio_PlaySfxById(obstacle->sfx[0], &obstacle->v28, 0, 0);
+          else if (obstacle->parts->state == 1 &&
+                   IsSfxLooping(obstacle->sfx[0]))
+            GameAudio_PlaySfxById(obstacle->sfx[0], &obstacle->v28, 0, 0);
+        }
+      }
+      if (obstacle->f78 > 0.0f) {
+        if (obstacle->flags90 & 0x30000) {
+          if ((obstacle->flags90 & 0x10000) && obstacle->parts->state == 0 &&
+              !(obstacle->parts->flags & 2))
+            GizObstacle_ShakeUnk005b8370();
+          if ((obstacle->flags90 & 0x20000) && obstacle->parts->state == 2 &&
+              !(obstacle->parts->flags & 2))
+            GizObstacle_ShakeUnk005b8370();
+        } else {
+          GizObstacle_ShakeUnk005b8370();
+        }
+      }
+    }
+    if (obstacle->parts->state == 2)
+      obstacle->flags &= ~0x20000;
+    if (obstacle->bc4 == 0 || obstacle->bc4 == 3 ||
+        (obstacle->flags90 & 0x80)) {
+      if (((obstacle->parts->flags & 2) ||
+           obstacle->parts->animated_object_count == 0) &&
+          obstacle->parts->state == 2) {
+        if (obstacle->flags90 & 0x200000)
+          obstacle->f80 = 2.5f;
+        if (obstacle->sbc != -1 || obstacle->sbe != 0) {
+          if (obstacle->sbc != -1) {
+            if (obstacle->flags90 & 0x200) {
+              for (OBSTACLEANIMOBJ *obj =
+                       obstacle->parts != NULL
+                           ? (OBSTACLEANIMOBJ *)obstacle->parts->object_data
+                           : NULL;
+                   obj != NULL; obj = obj->next) {
+                nuvec_s *pos = NuSpecialGetDrawPos(&obj->special);
+                if (pos != NULL)
+                  GizmoBlowUpTypeBlowUp(world, obstacle->sbc, pos);
+              }
+            } else {
+              GizmoBlowUpTypeBlowUp(world, obstacle->sbc, &obstacle->v28);
+            }
+            Unk00604f10(obstacle->parts, 0);
+            obstacle->flags |= 0x40000;
+          }
+          if (obstacle->sbe != 0 &&
+              (!(obstacle->flags & 0x800) || (obstacle->flags90 & 0x80))) {
+            nuvec_s position;
+            nuvec_s direction;
+            NuVecAdd(&position, &obstacle->v28, &obstacle->va4);
+            NuVecRotateX(&direction, &g_unk0095fd20, (u16)obstacle->sb4);
+            NuVecRotateY(&direction, &direction, (u16)obstacle->sb6);
+            AddPickups((u16)obstacle->sbe, 0, 0, 0, &position, &direction, 2.0f,
+                       -1, obstacle->fb0, 2000000.0f, NULL, 1, 0);
+            obstacle->flags |= 0x800;
+          }
+        }
+        if (obstacle->bc4 == 3 && !(obstacle->flags90 & 0x200000)) {
+          GameAnimSet_JumpToStart(obstacle->parts);
+          GizObstacle_Unk005b7350(obstacle, 2);
+          Unk00604f10(obstacle->parts, 1);
+          obstacle->flags &= ~0x40000;
+        }
+      }
+      if ((obstacle->flags90 & 0x200000) && obstacle->parts->state == 2 &&
+          (obstacle->bc4 == 0 || obstacle->bc4 == 3)) {
+        flickering = 1;
+        if (obstacle->f80 > 0.0f) {
+          obstacle->f80 -= FRAMETIME;
+          if (obstacle->f80 < 0.0f) {
+            obstacle->f80 = 0.0f;
+            if (obstacle->bc4 == 3) {
+              GameAnimSet_JumpToStart(obstacle->parts);
+              GizObstacle_Unk005b7350(obstacle, 2);
+              Unk00604f10(obstacle->parts, 1);
+              obstacle->flags &= ~0x40000;
+            } else {
+              Unk00604f10(obstacle->parts, 0);
+            }
+          } else {
+            Unk00604f10(obstacle->parts, g_unk00a9602c % 6 < 3);
+          }
+        }
+      }
+    }
+    if (!(obstacle->flags & 0x40000) && !flickering &&
+        (obstacle->flags90 & 0x1800))
+      sys->p4[sys->active_count++] = gizmo;
+    obstacle->control = 1.0f;
+    obstacle->flags &= ~0xc;
+  }
+  GizObstacle_TriggerCount = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005b8990
 void GizObstacles_AddTrigger(nuvec_s *pos, i32 type) {
   if (pos != NULL && GizObstacle_TriggerCount < 16) {
@@ -914,7 +1115,6 @@ void GizObstacle_SetPushControlled(GIZOBSTACLE *obstacle, GameObject_s *pusher,
   }
 }
 
-void GizObstacles_Update(void *world, void *sys, f32 dt);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x005b8a20
@@ -1521,6 +1721,28 @@ i32 Unk5b98a0(void) {
   return 0;
 }
 
+extern GameObject_s *player;
+extern GameObject_s *player2;
+
+// STUB: LEGOBATMAN 0x005b99c0
+i32 FUN_005b99c0(void) {
+  if (g_unk00960894->giz_obstacle_sys) {
+    GIZOBSTACLE *ob = g_unk00960894->giz_obstacle_sys->obstacles;
+    for (i32 i = 0; i < g_unk00960894->giz_obstacle_sys->count; i++, ob++) {
+      if ((ob->flags & 2) && (ob->flags & 1) && !(ob->flags & 0x40000) &&
+          ob->f74 > 1.0f) {
+        if ((player != NULL &&
+             NuVecDistSqr(&player->position, &ob->position, NULL) < 2.25f) ||
+            (player2 != NULL &&
+             NuVecDistSqr(&player2->position, &ob->position, NULL) < 2.25f)) {
+          return 1;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005b9aa0
 i32 FUN_005b9aa0(Unk5b9aaObj *obj) {
   i32 total = 0;
@@ -1539,6 +1761,31 @@ i32 FUN_005b9aa0(Unk5b9aaObj *obj) {
     }
   }
   return total;
+}
+
+i32 GameAnimSet_JumpToStart(GAMEANIMOBJ *set);
+
+// FUNCTION: LEGOBATMAN 0x005b9ae0
+void GizmoObstacle_Activate(GIZMO *gizmo, i32 activate) {
+  if (gizmo == NULL) {
+    return;
+  }
+  GIZOBSTACLE *obstacle = (GIZOBSTACLE *)gizmo->object;
+  if (activate) {
+    if (!(obstacle->flags & 1)) {
+      GameAnimSet_JumpToStart(obstacle->parts);
+    }
+  } else if (obstacle->flags & 1) {
+    obstacle->flags |= 0x100000;
+    GameAnimSet_SetRepeating(obstacle->parts, 0);
+    obstacle->flags &= ~0x100000;
+  }
+  obstacle->flags &= ~0x400;
+  obstacle->active = activate != 0;
+  if (activate) {
+    obstacle->flags &= ~0x40200;
+    GameAnimSet_EvaluateState(obstacle->parts);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005b9b80

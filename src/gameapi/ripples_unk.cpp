@@ -317,6 +317,7 @@ static void RippleFreeNode(RIPPLE_SET *set, RIPPLE_NODE *node) {
 extern f32 FRAMETIME;
 
 /* Frees an expired node, moving the oldest mark past it first. */
+// FUNCTION: LEGOBATMAN 0x00656200
 static void RippleErase(RIPPLE_SET *set, RIPPLE_NODE *node) {
   if (set != NULL && node != NULL) {
     if (node == set->oldest) {
@@ -325,6 +326,14 @@ static void RippleErase(RIPPLE_SET *set, RIPPLE_NODE *node) {
     RippleFreeNode(set, node);
   }
 }
+
+// Keeps the out-of-line copy of RippleErase alive and static (UpdateRippleSet
+// inlines it); no caller of 0x00656200 is known.
+#pragma inline_depth(0)
+void Unk_InlineUser_00656200(RIPPLE_SET *set, RIPPLE_NODE *node) {
+  RippleErase(set, node);
+}
+#pragma inline_depth()
 
 // FUNCTION: LEGOBATMAN 0x00656220
 void UpdateRippleSet(RIPPLE_SET *set) {

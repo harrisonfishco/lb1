@@ -258,6 +258,14 @@ void RailSys_Update(List00632480 *list, f32 blend) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x006325e0
+void Rail_ClearRailSpecials(EntryList00632630 *list, i32 index) {
+  if (list && index > 0 && index < list->count) {
+    memset(&list->entries[index].prev, 0, sizeof(V3_00632630));
+    memset(&list->entries[index].cur, 0, sizeof(V3_00632630));
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00632630
 void Rail_SetRailSpecial(EntryList00632630 *list, i32 index, u32 *pos) {
   if (list && index >= 0 && index <= list->count) {
@@ -302,6 +310,44 @@ i32 Rail_GetRailId(List006326a0 *list, Big006326e0 *e) {
     }
   }
   return -1;
+}
+
+struct Entry00632740 {
+  char pad0[0x18];
+  char anim[2][0x24];
+  char poi[2][0x500];
+  char padA60[0xa68 - 0xa60];
+  i32 object[2];
+  char padA70[0xa84 - 0xa70];
+};
+struct List00632740 {
+  Entry00632740 *entries;
+  char pad4[2];
+  i16 count;
+};
+
+// FUNCTION: LEGOBATMAN 0x00632740
+i32 Rail_GetObjectId(List00632740 *list, i32 index, i32 side) {
+  if (list && index >= 0 && index < list->count) {
+    return list->entries[index].object[side != 0];
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00632780
+char *Rail_GetMiniAnim(List00632740 *list, i32 index, i32 side) {
+  if (list && index >= 0 && index < list->count) {
+    return list->entries[index].anim[side != 0];
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006327c0
+char *Rail_GetPoiMtx(List00632740 *list, i32 index, i32 side) {
+  if (list && index >= 0 && index < list->count) {
+    return list->entries[index].poi[side != 0];
+  }
+  return 0;
 }
 
 // GLOBAL: LEGOBATMAN 0x00966644

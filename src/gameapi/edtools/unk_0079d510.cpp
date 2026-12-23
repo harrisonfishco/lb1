@@ -83,6 +83,32 @@ void EdRef::SetMemberData(void *object, i32 requested_type, void *data,
   }
 }
 
+typedef void (*EdTypeConvertFn)(i32 type, void *data, i32 size, void *source,
+                                i32 source_size);
+
+struct EdRefConverted : EdRef {
+  void GetConvertedData(void *object, i32 requested_type, void *data,
+                        i32 data_size);
+};
+
+// FUNCTION: LEGOBATMAN 0x0079d680
+void EdRefConverted::GetConvertedData(void *object, i32 requested_type,
+                                      void *data, i32 data_size) {
+  if (type_id == requested_type) {
+    GetMemberData(object, requested_type, data, data_size);
+  } else {
+    char buffer[0x80];
+    EdType *own = GetType(type_id);
+    EdType *requested = GetType(requested_type);
+    GetMemberData(object, type_id, buffer, sizeof(buffer));
+    if (own->extra != 0)
+      ((EdTypeConvertFn)own->extra)(requested_type, data, requested->size,
+                                    buffer, own->size);
+    else
+      Unk007958e0(own->name, requested->name);
+  }
+}
+
 struct EdTypeAlias {
   char *name;
   char *type_name;

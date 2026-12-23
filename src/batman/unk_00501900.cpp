@@ -54,8 +54,46 @@ extern GameObject_s *g_unk009c9fd0[];
 void GizmoActivate(void *gizmo_sys, void *gizmo, i32 active, i32 b);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
                       i32 c);
-void FUN_00505100(void *p, int a, int b, int c, f32 d, int e, int f, f32 g);
+void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
+                  f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
+                  f32 amp);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
+struct WORLDINFO_s;
+struct numtx_s;
+struct nuhspecial_s {
+  void *scene;
+  void *special;
+};
+extern nuhspecial_s g_unk009ca300[];
+extern i32 blowup_gizmotype_id;
+extern f32 DAT_00a97cb8;
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+int NuSpecialFind(void *scene, void *out, char *name, i32 flags);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+void *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
+GameObject_s *GetNamedGameObject(void *sys, char *name);
+void FUN_00409140(void);
+
+// FUNCTION: LEGOBATMAN 0x00501930
+void Cathedral_A_Reset(WORLDINFO_s *world) {
+  NuSpecialFind(*(void **)((char *)world + 0x140), g_unk009ca300, "parallax",
+                0);
+  NuSpecialSetVisibility(g_unk009ca300, 0);
+  g_unk009ca180[0] = (Unk00501a40Gizmo *)GizmoFindByName(
+      WORLD->gizmoSys, blowup_gizmotype_id, "Police_van31");
+  g_unk009ca180[1] = (Unk00501a40Gizmo *)GizmoFindByName(
+      WORLD->gizmoSys, blowup_gizmotype_id, "Police_van32");
+  for (i32 i = 0; i < 2; i++) {
+    if (g_unk009ca180[i] != 0) {
+      GizmoActivate(WORLD->gizmoSys, g_unk009ca180[i], 0, 1);
+    }
+  }
+  g_unk009c9fd0[0] =
+      GetNamedGameObject(*(void **)((char *)world + 0x2bf8), "water_cannon_1");
+  g_unk009c9fd0[1] =
+      GetNamedGameObject(*(void **)((char *)world + 0x2bf8), "water_cannon_2");
+}
 
 // FUNCTION: LEGOBATMAN 0x00501a40
 void Unk00501a40(Unk00501a40Obj *obj) {
@@ -67,12 +105,24 @@ void Unk00501a40(Unk00501a40Obj *obj) {
       GizmoActivate(WORLD->gizmoSys, g_unk009ca180[i], 1, 1);
       GizmoBlowupBlowup(g_unk009ca180[i]->first, 1, -1, 1, 0, 1);
       if (g_unk009c9fd0[i] != 0) {
-        FUN_00505100(g_unk009c9fd0[i], -1, -1, 1, 0.0f, 0, 0, 0.0f);
+        FUN_0043de90((GameObject_s *)g_unk009c9fd0[i], -1, -1, 1, 0.0f, 0, 0,
+                     0.0f);
         KillGameObject(g_unk009c9fd0[i], 2, 0);
       }
       return;
     }
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00501b10
+void Cathedral_A_Draw(WORLDINFO_s *world) {
+  numtx_s *mtx = NuSpecialGetDrawMtx(g_unk009ca300);
+  f32 saved = DAT_00a97cb8;
+  DAT_00a97cb8 = 0.0f;
+  FUN_00409140();
+  NuSpecialDrawAt(g_unk009ca300, mtx);
+  DAT_00a97cb8 = saved;
+  FUN_00409140();
 }
 
 // FUNCTION: LEGOBATMAN 0x00501b70

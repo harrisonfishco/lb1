@@ -166,11 +166,14 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
 }
 
 struct Unk00648d80Area {
-  char pad0[0x7c];
+  char pad0[0x40];
+  char name[0x20];
+  i16 levels[14];
   u32 flags;
   char pad80[4];
   u8 index;
-  char pad85[0x8c - 0x85];
+  u8 level_count;
+  char pad86[0x8c - 0x86];
   u16 time_trial_time;
   char pad8e[0xbc - 0x8e];
 };
@@ -477,6 +480,45 @@ i32 Episode_CountOpenAreas(i32 episode_index, i32 area_index) {
     }
   }
   return open;
+}
+
+struct MENU_s;
+void GameDrawMenuEntry(MENU_s *menu, char *text);
+
+// GLOBAL: LEGOBATMAN 0x00ad11cc
+extern i32 g_unk00ad11cc; // episode picked in the goto menu
+// GLOBAL: LEGOBATMAN 0x00ad11d0
+extern i32 g_unk00ad11d0; // area picked in the goto menu
+
+// FUNCTION: LEGOBATMAN 0x00649500
+void MenuDrawGotoEpisodeArea(MENU_s *menu) {
+  char text[0x80];
+  for (i32 i = 0; i < EDataList[g_unk00ad11cc].level_count; i++) {
+    Unk00648d80Area *area = &ADataList[EDataList[g_unk00ad11cc].levels[i]];
+    NuSPrintf(text, "%i. %s", i + 1, area->name);
+    if (area->flags & 0x4000) {
+      NuStrCat(text, " ~2(Hero)");
+    } else if (area->flags & 0x8000) {
+      NuStrCat(text, " ~1(Villain)");
+    }
+    GameDrawMenuEntry(menu, text);
+  }
+}
+
+struct Unk006496c0Level {
+  char pad0[0x40];
+  char name[0x150 - 0x40];
+};
+// GLOBAL: LEGOBATMAN 0x00aca894
+extern Unk006496c0Level *LDataList;
+
+// FUNCTION: LEGOBATMAN 0x006496c0
+void Unk_006496c0(MENU_s *menu) {
+  char text[0x80];
+  for (i32 i = 0; i < ADataList[g_unk00ad11d0].level_count; i++) {
+    NuStrCpy(text, LDataList[ADataList[g_unk00ad11d0].levels[i]].name);
+    GameDrawMenuEntry(menu, text);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00649770

@@ -138,6 +138,69 @@ void *FUN_00431cb0(char **p) {
   return a;
 }
 
+extern u8 *g_unk009c59e0;
+extern u8 *g_unk009c59d0;
+
+// FUNCTION: LEGOBATMAN 0x00431cd0
+void Unk_00431cd0(char **p) {
+  char *a = (char *)(((u32)*p + 0xf) & ~0xf);
+  *p = a + 0x7e18;
+  g_unk009c59cc = (EpisodeCheckGame *)a;
+  a = (char *)(((u32)*p + 0xf) & ~0xf);
+  *p = a + 0x7e18;
+  g_unk009c59e0 = (u8 *)a;
+  g_unk009c59d0 = (u8 *)g_unk009c59cc + 0x7be8;
+}
+
+struct Unk431d20Options {
+  u8 rumble_player1;
+  u8 rumble_player2;
+  u8 dolby_surround : 1;
+  u8 flag2_1 : 1;
+  u8 flag2_rest : 6;
+  u8 pad3;
+  u8 sound_volume;
+  u8 music_volume;
+  u8 master_volume;
+  u8 music_enabled;
+  u8 option_0008;
+  u8 option_0009;
+  u8 pada[2];
+  u8 widescreen;
+  u8 brightness;
+};
+
+i32 NuVideoGetAspect(void);
+
+// FUNCTION: LEGOBATMAN 0x00431d20
+static void InitOptionsSaveDefaults_00431d20(Unk431d20Options *options) {
+  i32 aspect = NuVideoGetAspect();
+
+  options->rumble_player1 = 0;
+  options->rumble_player2 = 0;
+  options->dolby_surround = 0;
+  options->flag2_1 = 0;
+  options->music_volume = 10;
+  options->sound_volume = 10;
+  options->option_0008 = 0;
+  options->option_0009 = 0;
+  options->master_volume = 10;
+  options->music_enabled = 1;
+  if (aspect == 0 || aspect == 3) {
+    options->widescreen = 0;
+  } else {
+    options->widescreen = 1;
+  }
+  options->brightness = 10;
+}
+
+// Keeps InitOptionsSaveDefaults_00431d20 alive and static until its caller is
+// in this file.
+void Unk_InlineUser_00431d20(Unk431d20Options *a, Unk431d20Options *b) {
+  InitOptionsSaveDefaults_00431d20(a);
+  InitOptionsSaveDefaults_00431d20(b);
+}
+
 // FUNCTION: LEGOBATMAN 0x00431d70
 i32 GetGameU16_00431d70() { return g_unk009c59cc->v; }
 
@@ -355,10 +418,48 @@ void InitGameBeforeConfig(void) {
 
 // GLOBAL: LEGOBATMAN 0x009cb090
 extern f32 g_unk009cb090;
-f32 FUN_004ce100(void);
+f32 FUN_004b9f70(void);
 
 // FUNCTION: LEGOBATMAN 0x004321c0
-void Unk_004321c0(void) { g_unk009cb090 = FUN_004ce100(); }
+void Unk_004321c0(void) { g_unk009cb090 = FUN_004b9f70(); }
+
+struct Unk4321d0Obj {
+  char pad0[0x94];
+  u32 flags94;
+  char pad98[0xc5 - 0x98];
+  u8 type;
+};
+
+// FUNCTION: LEGOBATMAN 0x004321d0
+void Unk_004321d0(Unk4321d0Obj *obj, i32 n) {
+  if (n < 0x14 && obj->type == 7) {
+    obj->flags94 |= 4;
+  }
+}
+
+struct Unk432230Data {
+  char pad0[0x13c];
+  u32 flags;
+};
+struct Unk432230Char {
+  char pad0[0x24];
+  Unk432230Data *data;
+};
+struct Unk432230Obj {
+  char pad0[0x54];
+  Unk432230Char *chr;
+};
+
+// FUNCTION: LEGOBATMAN 0x00432230
+i32 Unk_00432230(Unk432230Obj *obj, Unk4321d0Obj *other) {
+  if (g_unk009c5a00 != 0) {
+    return 3;
+  }
+  if (other->flags94 & 4) {
+    return (obj->chr->data->flags & 0x800000) ? 3 : 0;
+  }
+  return 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x00432280
 i32 Unk_00432280(void) { return 0; }
@@ -388,6 +489,33 @@ u32 FUN_00432290(Unk432290Obj *obj) {
     return 1;
   }
   return (obj->chr->data->flags & 0x800000) != 0;
+}
+
+struct Unk4322d0Data {
+  char pad0[0x144];
+  u32 flags144;
+};
+struct Unk4322d0Char {
+  char pad0[0x24];
+  Unk4322d0Data *data;
+};
+struct Unk4322d0Ride {
+  char pad0[0x14];
+  u8 flags14;
+};
+struct Unk4322d0Obj {
+  char pad0[0x54];
+  Unk4322d0Char *chr;
+  char pad58[0x1144 - 0x58];
+  Unk4322d0Ride *p1144;
+};
+
+// FUNCTION: LEGOBATMAN 0x004322d0
+i32 Unk_004322d0(Unk4322d0Obj *obj) {
+  if (obj->p1144 != 0 && (obj->p1144->flags14 & 2)) {
+    return 1;
+  }
+  return (obj->chr->data->flags144 >> 18) & 1;
 }
 
 extern char g_unk00942cb8[];
@@ -722,6 +850,20 @@ void AnimSfxPlay_00432df0(AnimSfxObj *obj, void *position) {
   }
 }
 
+extern i32 g_unk009ca8d8;
+extern f32 g_unk0094eaa8;
+extern f32 g_unk0094eaac;
+
+// FUNCTION: LEGOBATMAN 0x00432e50
+i32 Unk_00432e50(void) {
+  if ((i32)g_unk00960894->area == g_unk009ca8d8) {
+    g_unk0094eaac = 400.0f;
+    g_unk0094eaa8 = 500.0f;
+    return 1;
+  }
+  return 0;
+}
+
 extern void *g_unk009ca7a4;
 extern void *g_unk009ca874;
 extern void *g_unk009ca8a0;
@@ -917,6 +1059,18 @@ i32 Unk_004332f0(void) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x00433300
 i32 Unk_00433300(void) { return 0; }
+
+extern f32 minikittime;
+extern i32 ChallengeMode;
+extern f32 g_unk00aca890;
+
+// FUNCTION: LEGOBATMAN 0x00433420
+f32 Unk_00433420(void) {
+  if ((minikittime > 0.0f && ChallengeMode == 0) || g_unk00aca890 > 0.0f) {
+    return 0.0f;
+  }
+  return 1.0f;
+}
 
 // FUNCTION: LEGOBATMAN 0x004334c0
 i32 Unk_004334c0(void) { return 0; }
@@ -1129,6 +1283,22 @@ i32 FUN_00434000(Unk434000Obj *obj) {
   return 0;
 }
 
+struct Unk434040Obj {
+  char pad0[0x9d9];
+  u8 b9d9;
+  u8 pad9da;
+  u8 id;
+};
+
+// FUNCTION: LEGOBATMAN 0x00434040
+i32 Unk_00434040(Unk434040Obj *obj) {
+  if ((obj->id == 0x4d && obj->b9d9 == 0) || obj->id == 0x6b ||
+      obj->id == 0x6c || obj->id == 0x6e || obj->id == 0x6f) {
+    return 2;
+  }
+  return (obj->id == 0x52) + 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x00434090
 void FUN_00434090(char *dst) {
   char *s = g_unk00acb7f0;
@@ -1194,6 +1364,17 @@ void FUN_006145d0();
 char *FUN_0060ff90(i32 a, i32 b);
 void FUN_004ecdb0();
 extern "C" void *memset(void *dst, int c, unsigned int n);
+
+extern char *g_unk009ca880;
+
+// FUNCTION: LEGOBATMAN 0x004340d0
+i32 Unk_004340d0(Unk432480Obj *obj) {
+  if ((obj->f1fc & 0x80) && g_unk00960894->level == g_unk009ca880 &&
+      (((Unk432230Obj *)obj)->chr->data->flags & 0x400000)) {
+    return 1;
+  }
+  return 0;
+}
 
 // STUB: LEGOBATMAN 0x00434120
 // Original is a plain cdecl function; the diff is in how the compiler orders
@@ -2762,6 +2943,29 @@ void Game_KillPart(char *obj, i32 mode) {
       }
     }
   }
+}
+
+void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flags);
+void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
+                      f32 speed);
+
+// GLOBAL: LEGOBATMAN 0x008510b8
+extern f32 g_unk008510b8;
+// GLOBAL: LEGOBATMAN 0x008510bc
+extern f32 g_unk008510bc;
+// GLOBAL: LEGOBATMAN 0x008539cc
+extern f32 g_unk008539cc;
+// GLOBAL: LEGOBATMAN 0x00851108
+extern f32 g_unk00851108;
+
+// FUNCTION: LEGOBATMAN 0x00436bc0
+void PartKill_ForceThrow(PART_s *part, i32 reason) {
+  WorldInfo_CurrentlyActive();
+  NewRumbleAllPlayers(g_unk008510b8, 0.0f, 0, 0);
+  f32 amount = qrand() < 0x8000 ? g_unk008510bc : g_unk008539cc;
+  GameCam_Judder((GAMECAMERA_s *)GameCam, amount, 2, 0);
+  GameCam_NewShake((GAMECAMERA_s *)GameCam, g_unk00851108, g_unk00851108, 1.0f);
+  GameAudio_PlaySfx(0x83, &part->position, 0, 0);
 }
 
 extern "C" char *ADataList;

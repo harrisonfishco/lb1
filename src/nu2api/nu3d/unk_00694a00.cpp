@@ -520,31 +520,56 @@ void Unk_InlineUser_unk_00694a00(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-struct Unk00695120Elem {
-  ~Unk00695120Elem();
-  char pad[0x5b0];
+void NuShaderObjectInit(char *shader);
+
+struct NuShaderObject { // size 0x5b0
+  NuShaderObject();
+  ~NuShaderObject();
+  void InitHLSL(const u32 *key, i32 index, const char *vertex_source,
+                i32 vertex_length, const char *pixel_source, i32 pixel_length,
+                i32 version);
+  i32 unk_00;
+  i32 refs; // 0x4
+  char pad[0x5b0 - 8];
+  void AddRef() { refs++; }
 };
 
 class Unk00695120Table {
 public:
+  Unk00695120Table();
   virtual ~Unk00695120Table();
   Unk00695120Table *Destroy(u32 flags);
-  Unk00695120Elem elems[1000];
-};
-
-void NuShaderObjectInit(char *shader);
-
-struct NuShaderObject {
-  NuShaderObject();
-  void InitHLSL(const u32 *key, i32 index, const char *vertex_source,
-                i32 vertex_length, const char *pixel_source, i32 pixel_length,
-                i32 version);
+  NuShaderObject elems[1000];
+  i32 unk_163784;
+  i32 unk_163788;
 };
 
 struct Unk_00694a70_s {
   i32 value; // 0x0
   i32 Get();
 };
+
+struct Unk69a610VSA;
+struct VirtualStackAllocator;
+
+class Unk69a610Obj {
+public:
+  Unk69a610Obj(Unk69a610VSA &a, int lang);
+  virtual ~Unk69a610Obj();
+};
+
+class HLSLShaderBuilder : public Unk69a610Obj {
+public:
+  HLSLShaderBuilder(VirtualStackAllocator &a);
+  virtual void SetIncludeDirectories(const char *dirs);
+  virtual void SetSaveDirectory(const char *dir);
+  virtual void SetProfile(i32 profile, i32 major, i32 minor);
+  virtual void SetForceMode(i32 force);
+};
+
+// FUNCTION: LEGOBATMAN 0x00694a40
+HLSLShaderBuilder::HLSLShaderBuilder(VirtualStackAllocator &a)
+    : Unk69a610Obj((Unk69a610VSA &)a, 0) {}
 
 // FUNCTION: LEGOBATMAN 0x00694a70
 i32 Unk_00694a70_s::Get() { return value >= 0; }
@@ -648,12 +673,8 @@ NuShaderObject::NuShaderObject() { NuShaderObjectInit((char *)this); }
 // Incremental-link thunk to NuShaderObjectDestroy.
 void FUN_00694290(void *shader);
 
-struct NuShaderObjectUnk {
-  void Unk00694b80();
-};
-
 // FUNCTION: LEGOBATMAN 0x00694b80
-void NuShaderObjectUnk::Unk00694b80() { FUN_00694290(this); }
+NuShaderObject::~NuShaderObject() { FUN_00694290(this); }
 
 // FUNCTION: LEGOBATMAN 0x00694b90
 void NuShaderObject::InitHLSL(const u32 *key, i32 index,
@@ -883,6 +904,13 @@ bool Unk694f70Mgr::Build(ShaderMtlDescFilter *filter, bool c,
   bits->b5 = f[0x10] != 0;
   bits->b6 = f[0x17] != 0;
   return true;
+}
+
+// FUNCTION: LEGOBATMAN 0x006950d0
+Unk00695120Table::Unk00695120Table() {
+  unk_163788 = 0;
+  unk_163784 = -1;
+  elems[0].AddRef();
 }
 
 // FUNCTION: LEGOBATMAN 0x00695120

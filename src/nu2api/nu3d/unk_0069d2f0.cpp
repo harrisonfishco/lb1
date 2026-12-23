@@ -97,6 +97,15 @@ void ShaderCompilerBufferAllocator::AppendSlice(
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
+// FUNCTION: LEGOBATMAN 0x0069d430
+ShaderCompilerBufferAllocator &
+ShaderCompilerBufferAllocator::operator<<(const ShaderLexicalSlice &slice) {
+  AppendBytes(slice.begin, slice.length);
+  return *this;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/shader_lexical.cpp
 // FUNCTION: LEGOBATMAN 0x0069d450
 extern "C" u32 ShaderDeclarationFlags(u8 shared, u8 vertex, u8 pixel) {
   return (shared ? 0x4000u : 0u) | (vertex ? 0x2000u : 0u) |

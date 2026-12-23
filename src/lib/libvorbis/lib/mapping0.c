@@ -242,6 +242,22 @@ extern int *floor1_fit(vorbis_block *vb,vorbis_look_floor *look,
 int *floor1_interpolate_fit(struct vorbis_block *vb,struct vorbis_look_floor1 *look, int *A,int *B, int del);
 int floor1_encode(struct oggpack_buffer *opb,struct vorbis_block *vb, struct vorbis_look_floor1 *look, int *post,int *ilogmask);
 
+/* The out-of-line copy of scales.h's todB (x in eax). */
+// FUNCTION: LEGOBATMAN 0x005520a0
+static __declspec(noinline) float Unk_005520a0(const float *x){
+  union {
+    ogg_uint32_t i;
+    float f;
+  } ix;
+  ix.f = *x;
+  ix.i = ix.i&0x7fffffff;
+  return (float)(ix.i * 7.17711438e-7f -764.6161886f);
+}
+
+/* Keeps Unk_005520a0 alive and static: its callers are not in this file. */
+float Unk_InlineUser_005520a0(const float *x){
+  return Unk_005520a0(x);
+}
 
 // FUNCTION: LEGOBATMAN 0x005520e0
 static int mapping0_forward(vorbis_block *vb){

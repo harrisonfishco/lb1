@@ -481,6 +481,26 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00653a70
+i32 CheckOutputConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 output) {
+  i32 result = 0;
+  if (box->monitor_inputs) {
+    u16 old = box->output_state;
+    box->output_state = 1;
+    result = flowbox_callbacks[box->type].process(flow, box, 0) != 0;
+    box->output_state = old;
+  } else if (box->finished) {
+    result = 1;
+  }
+  if (output == 0) {
+    return result;
+  }
+  if (output == 1) {
+    return !result;
+  }
+  return 0;
+}
+
 #define FLOWBOX_REVERSE 0x40
 #define FLOWBOX_REVERSE_INVISIBLE 0x80
 #define FLOWBOX_ENABLED 1

@@ -624,6 +624,23 @@ i32 SuperCounter_AreaCheck(SCVec3 *pos, i32 id, char *base, char *mask,
   return 0;
 }
 
+struct SUPERCOUNTERSAVE {
+  u16 data[3];
+};
+
+// FUNCTION: LEGOBATMAN 0x00653200
+void SuperCounters_CompleteAll(SUPERCOUNTER *counters, SUPERCOUNTERSAVE *save,
+                               i32 count) {
+  if (counters == NULL || save == NULL || count < 1) {
+    return;
+  }
+  for (i32 i = 0; i < count; i++, counters++, save++) {
+    counters->collected = counters->count;
+    *(u8 *)&save->data[2] |= 1;
+    *(i32 *)save->data = -1;
+  }
+}
+
 struct SCMsg {
   u8 pad0[0x28];
   f32 f28;

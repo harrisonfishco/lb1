@@ -148,6 +148,84 @@ void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
 #define DEBRIS_FX(off)                                                         \
   (*(i32 *)(*(char **)(*(char **)(g_unk00960894 + 0x138) + 8) + (off)))
 
+struct AiAlertObj;
+struct GIZMOBLOWUP_s;
+void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, int flag);
+GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
+                      i32 damage, GameObject_s *object, i32 hit_context);
+void PlayerItem_ReleaseBlowup(u32 *id, u32 flag);
+
+struct Unk_004e29d0_Info {
+  u8 pad0[0x30];
+  u64 flags; // 0x30
+};
+struct Unk_004e29d0_Obj {
+  u8 pad0[0x30];
+  u8 pos[0xd4 - 0x30]; // 0x30
+  AiAlertObj *alert;   // 0xd4
+  u8 padd8[0x148 - 0xd8];
+  u32 f148; // 0x148
+  u8 pad14c[0x210 - 0x14c];
+  i32 platform_id; // 0x210
+  u8 pad214[0x21a - 0x214];
+  u8 f21a; // 0x21a
+  u8 pad21b[0x230 - 0x21b];
+  u32 item_blowup[5];      // 0x230
+  Unk_004e29d0_Info *info; // 0x244
+};
+struct Unk_004e29d0_Type {
+  u8 pad0[0x7c];
+  u32 flags; // 0x7c
+};
+struct Unk_004e29d0_Blowup {
+  u8 pad0[0xa4];
+  u32 flags; // 0xa4
+  u8 pada8[0xb0 - 0xa8];
+  Unk_004e29d0_Type *type; // 0xb0
+};
+
+// GLOBAL: LEGOBATMAN 0x009c5a00
+extern i32 g_unk009c5a00;
+// GLOBAL: LEGOBATMAN 0x00aca004
+extern void (*g_unk00aca004)(Unk_004e29d0_Info *, Unk_004e29d0_Obj *,
+                             AiAlertObj *);
+
+// STUB: LEGOBATMAN 0x004e29d0
+void FUN_004e29d0(Unk_004e29d0_Obj *obj) {
+  if (obj == NULL) {
+    return;
+  }
+  Unk_004e29d0_Info *info = obj->info;
+  AiAlertObj *alert = obj->alert;
+  if ((obj->f21a & 8) != 0) {
+    if (alert != NULL) {
+      AiSetAlert(alert, (nuvec_s *)obj->pos, 0);
+    }
+    if (info != NULL) {
+      if (obj->platform_id != -1) {
+        Unk_004e29d0_Blowup *blowup =
+            (Unk_004e29d0_Blowup *)GizmoBlowUp_FindFromPlatID(
+                (WORLDINFO_s *)g_unk00960894, obj->platform_id);
+        if (blowup != NULL) {
+          if ((((g_unk009c5a00 != 0 && (blowup->flags & 0x42)) ||
+                (g_unk009c5a00 == 0 && (blowup->flags & 2))) &&
+               (info->flags & 0x800000)) ||
+              (!(g_unk009c5a00 != 0 && (blowup->flags & 0x42)) &&
+               (blowup->type->flags & 0x8080) && (info->flags & 2))) {
+            GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 1, -1, 0, NULL, 0);
+          }
+        }
+      }
+      if (g_unk00aca004 != NULL) {
+        g_unk00aca004(info, obj, alert);
+      }
+    }
+  }
+  PlayerItem_ReleaseBlowup(obj->item_blowup, 1);
+  obj->f148 &= ~1;
+}
+
 // FUNCTION: LEGOBATMAN 0x004e2b10
 void FUN_004e2b10(char *owner, numtx_s *src, char *hit, f32 scale) {
   numtx_s m;

@@ -308,6 +308,38 @@ void FUN_00631120(Unk631120Obj *obj) {
     Hint_SetComplete(g_unk00960de0);
 }
 
+struct Area00631610 {
+  char pad0[0x7c];
+  u32 flags;
+};
+struct WORLDINFO_s {
+  char pad0[0x12c];
+  void *f12c;
+  Area00631610 *area; // 0x130
+};
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern Unk631120Obj *Player[8];
+
+struct Unk00631610Obj {
+  char pad0[0x16];
+  u8 b16;
+};
+
+// FUNCTION: LEGOBATMAN 0x00631610
+i32 FUN_00631610(Unk00631610Obj *obj) {
+  if (g_unk00960894->area != NULL && (g_unk00960894->area->flags & 0x40))
+    return 0;
+  if (obj->b16 != 0)
+    return 0;
+  for (i32 i = 0; i < 8; i++) {
+    if (Player[i] != 0 && (Player[i]->f1310 & 0x4000000))
+      return 1;
+  }
+  return 0;
+}
+
 struct Unk631670Rec {
   char pad0[0xbc];
   f32 fbc;
@@ -467,13 +499,7 @@ struct CHARCONTEXTINFO_s {
   unsigned __int64 flags;
 };
 typedef struct CHARCONTEXTINFO_s CHARCONTEXTINFO;
-struct WORLDINFO_s {
-  char pad0[0x12c];
-  void *f12c;
-};
 extern CHARCONTEXTINFO *CInfo;
-// GLOBAL: LEGOBATMAN 0x00960894
-extern WORLDINFO_s *g_unk00960894;
 // GLOBAL: LEGOBATMAN 0x009ca8cc
 extern void *g_unk009ca8cc;
 // GLOBAL: LEGOBATMAN 0x00ab364c

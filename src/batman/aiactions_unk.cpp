@@ -8,6 +8,7 @@
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nurand.h"
+#include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
@@ -11508,6 +11509,61 @@ i32 Action_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0;
 }
 
+struct Unk00ad1080 {
+  u8 unk0;
+  u8 busy; // 0x01
+  u8 pad2[0x10 - 2];
+  GIZMOBLOWUP_s *blowup; // 0x10
+  nuvec_s position;      // 0x14
+};
+Unk00ad1080 *SuperCarry_FindCoopCarryByObj(void *key);
+i32 RotDiff(u16 current, u16 target);
+struct CableTargetView;
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern CableTargetView *g_unk00ab364c;
+// GLOBAL: LEGOBATMAN 0x0093b140
+extern f32 g_unk0093b140;
+
+// FUNCTION: LEGOBATMAN 0x00469d80
+i32 FUN_00469d80(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet) {
+  if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL)
+    return 0;
+  u8 *obj = (u8 *)packet->pd0->obj;
+  u8 *other = (u8 *)g_unk00ab364c;
+  if (obj == other)
+    other += 0x1648;
+  Unk00ad1080 *carry = SuperCarry_FindCoopCarryByObj(other);
+  if (carry == NULL)
+    return 0;
+  if (carry->busy != 0) {
+    if (*(f32 *)(*(u8 **)(other + 0x112c) + 0x28) != 0.0f) {
+      u16 angle = *(u16 *)(other + 0x246) + 0x8000;
+      *(f32 *)(obj + 0x1440) =
+          NuSinApprox(angle) *
+          *(f32 *)(*(u8 **)(*(u8 **)(obj + 0x54) + 0x24) + 0xb0) * 0.5;
+      *(f32 *)(obj + 0x1448) =
+          NuSinApprox(angle + 0x4000) *
+          *(f32 *)(*(u8 **)(*(u8 **)(obj + 0x54) + 0x24) + 0xb0) * 0.5;
+    }
+  } else {
+    nuvec_s delta;
+    NuVecSub(&delta, (nuvec_s *)(obj + 0x80), &carry->position);
+    f32 distance = NuVecMagSqr(&delta);
+    if (distance < g_unk0093b140) {
+      if ((u16)RotDiff(*(u16 *)(obj + 0x58), *(u16 *)(other + 0x58) + 0x8000) >
+          0x2d8) {
+        *(u16 *)(obj + 0x5a) = *(u16 *)(other + 0x58) + 0x8000;
+      } else {
+        SuperCarry_Start((GameObject_s *)obj, carry->blowup, 0);
+      }
+    } else {
+      AIMoveInstruction(packet, &carry->position, 0.0f, NULL, 7,
+                        packet->movement_param);
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00469f60
 i32 Action_UseTriggerSet(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char **args, int argc, int flags,
@@ -12223,6 +12279,18 @@ i32 Action_ActivateDoor(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   if (door != NULL)
     door->locked = (activate == 0);
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00475880
+i32 FUN_00475880(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
+                 char **args, int argc, int flags, f32 time) {
+  i32 i;
+  for (i = 0; i < argc; i++) {
+    char *s = NuStrIStr(args[i], "name=");
+    if (s != NULL)
+      s += NuStrLen("name=");
+  }
   return 1;
 }
 

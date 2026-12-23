@@ -14,6 +14,7 @@
 #include "../ai_types.h"
 #include "../aisys_unk.h"
 #include <float.h>
+#include <stdio.h>
 #include <string.h>
 
 // Local views of the AI runtime structs (tag names follow saga-pc so that
@@ -1918,6 +1919,30 @@ static void Unk6aed60(Unk6aecb0Self *self, Unk6aecb0Tgt *target) {
   *(u32 *)((u8 *)self + 0x1f0) &= 0xfffffff8;
 }
 
+struct AIReturnRoute {
+  char pad0[0x21c];
+  i32 count;
+  i32 ids[1];
+};
+
+// FUNCTION: LEGOBATMAN 0x006aee40
+void AISysReturnRoute(AIReturnRoute *route, char *name) {
+  char buffer[0x80];
+  i32 i;
+
+  if (name == 0) {
+    name = "Creature";
+  }
+  if (route->count != 0) {
+    sprintf(buffer, "Route (%s) - %i", name, route->ids[0]);
+  } else {
+    sprintf(buffer, "No Path (%s)", name);
+  }
+  for (i = 1; i < route->count; i++) {
+    sprintf(buffer, "%s, %i", buffer, route->ids[i]);
+  }
+}
+
 struct Unk006aefa0 {
   int count;
   char *items;
@@ -2420,6 +2445,12 @@ void Unk_006af9d0(f32 *m) {
   m[15] = 1.0f;
 }
 
+// FUNCTION: LEGOBATMAN 0x006af9f0
+void Unk_006af9f0(f32 *v, f32 target, f32 rate) {
+  target -= *v;
+  *v = target * rate + *v;
+}
+
 // GLOBAL: LEGOBATMAN 0x00851070
 extern const f32 g_unk00851070;
 // GLOBAL: LEGOBATMAN 0x008673a8
@@ -2513,6 +2544,32 @@ i32 FUN_006b00e0(BugPitPoly4 *v, i32 n, BugPitLerpVec *p) {
     } while (--i != 0);
   }
   return c & 1;
+}
+
+// Stand-in for 0x006a14f0 (lives in aistate_unk.cpp): gives FUN_006b0200 and
+// FUN_006bd010 their register convention.
+static i32 NuVecInBoxInline(f32 *p, f32 *min, f32 *max) {
+  if (p[0] > min[0] && p[0] < max[0] && p[1] > min[1] && p[1] < max[1] &&
+      p[2] > min[2] && p[2] < max[2])
+    return 1;
+  return 0;
+}
+
+struct BugPitProcBox {
+  BugPitPoly4 lo;
+  BugPitPoly4 hi;
+  char pad20[0x14];
+  i32 count;
+  char pad38[0x48];
+  BugPitPoly4 *points;
+};
+
+// FUNCTION: LEGOBATMAN 0x006b0200
+i32 FUN_006b0200(BugPitProcBox *box, BugPitLerpVec *p) {
+  if (!NuVecInBoxInline(&p->x, &box->lo.x, &box->hi.x)) {
+    return 0;
+  }
+  return FUN_006b00e0(box->points, box->count, p);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0230
@@ -2642,6 +2699,28 @@ struct BugPitFrame {
   BugPitLerpVec pos;
 };
 
+// Local views of the pool object at 0x00ad4388 and of one of its blocks.
+struct ChainNodeB {
+  ChainNodeB *next;
+  u8 pad4[0x2c];
+  i32 size;
+};
+
+struct ChainOwnerB {
+  void Release(ChainNodeB *node, i32 size, char keep);
+};
+
+struct UnkPool00591f90 {
+  void Free(int n);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b0630
+void Unk_006b0630(ChainNodeB **node) {
+  ((ChainOwnerB *)g_memPool)->Release(*node, (*node)->size, 0);
+  *node = 0;
+  ((UnkPool00591f90 *)g_memPool)->Free(0);
+}
+
 // FUNCTION: LEGOBATMAN 0x006b0660
 int BugPitSeqFrame(BugPitSeq *p, f32 t, BugPitFrame *out, int c) {
   if (t < 0.0f) {
@@ -2670,6 +2749,11 @@ int BugPitSeqFrame(BugPitSeq *p, f32 t, BugPitFrame *out, int c) {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x006b0790
+int FUN_006b0790(BugPitSeq *p, AIVec *pos, BugPitFrame *out, int c) {
+  return BugPitSeqFrame(p, FUN_006afa10(p, pos, c), out, c);
+}
+
 // FUNCTION: LEGOBATMAN 0x006b07c0
 int BugPitSeqEval(BugPitSeq *p, f32 t, int a, int c) {
   if (t < 0.0f) {
@@ -2681,6 +2765,11 @@ int BugPitSeqEval(BugPitSeq *p, f32 t, int a, int c) {
   FUN_006b0560((BugPitLerpVec *)a, (BugPitLerpVec *)p->field80, t, p->count - 1,
                c);
   return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b0840
+int FUN_006b0840(BugPitSeq *p, AIVec *pos, int out, int c) {
+  return BugPitSeqEval(p, FUN_006afa10(p, pos, c), out, c);
 }
 
 static __forceinline void BugPitSetPoint(BugPitVec4 *out, const BugPitVec3 &v,
@@ -2712,6 +2801,25 @@ struct Unk6b10f0 {
   BugPitVec4 planes[5];
   i32 Clip(BugPitVec4 *point, nuvec_s *dir, f32 *tmin, f32 *tmax);
 };
+
+struct Unk6b08c0Set {
+  i16 count;
+  char pad2[6];
+  nuvec_s *points;
+};
+
+// FUNCTION: LEGOBATMAN 0x006b08c0
+void Unk_006b08c0(Unk6b08c0Set *set, nuvec_s *min, nuvec_s *max) {
+  i32 count = set->count;
+  nuvec_s first = set->points[0];
+  *min = first;
+  *max = first;
+  for (i32 i = 1; i < count; i++) {
+    nuvec_s point = set->points[i];
+    NuVecMin(min, min, &point);
+    NuVecMax(max, max, &point);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006b0cc0
 void Unk_006b0cc0(void) {}
@@ -2746,6 +2854,25 @@ i32 Unk6b10f0::Clip(BugPitVec4 *point, nuvec_s *dir, f32 *tmin, f32 *tmax) {
     }
   }
   return *tmax >= *tmin;
+}
+
+struct Unk6b11a0 {
+  u8 pad0[0x14];
+  u32 start; // 0x14
+  u32 end;   // 0x18
+  u8 pad1c[0x4ac - 0x1c];
+  u8 used; // 0x4ac
+
+  void InitBuffer(VARIPTR *buffer, VARIPTR unused, i32 size);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b11a0
+void Unk6b11a0::InitBuffer(VARIPTR *buffer, VARIPTR unused, i32 size) {
+  start = buffer->addr;
+  end = (buffer->addr + 15) & ~15u;
+  buffer->addr = ((buffer->addr + 15) & ~15u) + size;
+  end = buffer->addr;
+  used = 0;
 }
 
 struct Unk6b11e0 {
@@ -2860,12 +2987,14 @@ struct AIBugPitRangeObj {
 struct AIBugPitRangeView {
   char pad0[0xd0];
   float x, y, z;
-  char padDC[0xf4 - 0xdc];
+  char padDC[0xf0 - 0xdc];
+  int f0;
   int f4;
   char padF8[0x108 - 0xf8];
   float maxDistSq;
   float minDot;
   float maxDot;
+  int active; // 0x114
   void CheckRange(AIBugPitRangeObj *o);
 };
 
@@ -2905,6 +3034,64 @@ void AIBugPitRangeView::CheckRange(AIBugPitRangeObj *o) {
     if (s > maxDot)
       f4 = 0;
   }
+}
+
+// GLOBAL: LEGOBATMAN 0x00ad52ce
+extern u8 g_bugPitParseSkip;
+
+// FUNCTION: LEGOBATMAN 0x006b1b40
+i32 __stdcall Unk_006b1b40(i32 a, AIBugPitRangeView *view,
+                           AIBugPitRangeObj *o) {
+  if (g_bugPitParseSkip) {
+    return 1;
+  }
+  if (!view->f0) {
+    return 1;
+  }
+  view->CheckRange(o);
+  if (view->f4) {
+    view->active = 1;
+    return 0;
+  }
+  return 0;
+}
+
+struct ChainOwner32 {
+  void Unlink(char *arg, i32 unused);
+};
+
+// The 0x20-byte bucket of the pool behind g_memPool.
+struct BugPitPool32 {
+  i32 total;
+  u8 pad4[8];
+  i32 count; // 0x0c
+  u8 pad10[0x258 - 0x10];
+  void *head; // 0x258
+
+  __forceinline void Delete(void *p) {
+    if (!p) {
+      return;
+    }
+    ((ChainOwner32 *)this)->Unlink((char *)p, 0x20);
+    void **list = &head;
+    *(void **)p = *list;
+    *list = p;
+    total++;
+    count++;
+  }
+};
+
+struct Unk006b1b80 {
+  void *next;
+  void *Destroy(unsigned int flags);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b1b80
+void *Unk006b1b80::Destroy(unsigned int flags) {
+  if (flags & 1) {
+    ((BugPitPool32 *)g_memPool)->Delete(this);
+  }
+  return this;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b1bc0
@@ -3057,6 +3244,16 @@ void Unk006b2460List::Remove(Unk006b2460Node *node) {
   node->prev = 0;
   node->next = 0;
   count--;
+}
+
+struct Unk006b24a0Grid : AIBugPitGridBase {
+  void CellAt(f32 x, f32 z, int *ix, int *iz);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b24a0
+void Unk006b24a0Grid::CellAt(f32 x, f32 z, int *ix, int *iz) {
+  *ix = (int)((x - originX) * invCellSize);
+  *iz = (int)((z - originZ) * invCellSize);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b24d0
@@ -3229,6 +3426,27 @@ int AIBugPitGrid48::IndexOf(int ix, int iz) {
   if (ix >= 0 && ix < width && iz >= 0 && iz < height)
     return width * iz + ix;
   return cellCount - 1;
+}
+
+struct Unk006b2330Entry {
+  u8 data[0x20];
+};
+
+struct Unk006b2330 {
+  u8 pad0[0x18];
+  i32 count;
+  u8 pad1c[8];
+  Unk006b2330Entry *entries;
+
+  Unk006b2330Entry *Get(i32 index);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b2330
+Unk006b2330Entry *Unk006b2330::Get(i32 index) {
+  if (index >= 0 && index < count) {
+    return &entries[index];
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b2350
@@ -4747,6 +4965,12 @@ void AISysRegisterDefaultPathCnxTypes(void) {
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
+i32 NuThreadCreate(unsigned long(__stdcall *func)(void *), void *param,
+                   i32 priority);
+unsigned long __stdcall FUN_006adda0(void *param);
+// GLOBAL: LEGOBATMAN 0x00ad4544
+extern i32 g_ad4544;
+
 // GLOBAL: LEGOBATMAN 0x0099e298
 extern char *AiLevelPathName;
 
@@ -4769,6 +4993,14 @@ int NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *dest, char *name,
 extern i32 Unk_99e278;
 // GLOBAL: LEGOBATMAN 0x0099e280
 extern f32 Unk_99e280;
+
+// FUNCTION: LEGOBATMAN 0x006b4fc0
+void Unk_006b4fc0(void) {
+  Unk_99e278 = 2;
+  g_ad437c = NuThreadCreate(FUN_006adda0, 0, -1);
+  g_ad4364 = NuThreadCreateCriticalSection();
+  g_ad4544 = 1;
+}
 // GLOBAL: LEGOBATMAN 0x0099e284
 extern u8 AiLoadActivationDifficulty;
 // GLOBAL: LEGOBATMAN 0x00ad52cc
@@ -6396,6 +6628,16 @@ int Unk006b93a0Grid::IndexOfPos(const AIVec *pos) {
   return IndexOf((int)d.x, (int)d.z);
 }
 
+struct Unk006b9400Grid : AIBugPitGrid48 {
+  int IndexAt(f32 x, f32 z);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b9400
+int Unk006b9400Grid::IndexAt(f32 x, f32 z) {
+  return IndexOf((int)((x - originX) * invCellSize),
+                 (int)((z - originZ) * invCellSize));
+}
+
 // FUNCTION: LEGOBATMAN 0x006b9430
 AIVec AIBugPitGrid48::CellCenterOf(const AIBugPitCell48 *cell) {
   int index = cell - cells;
@@ -6503,12 +6745,63 @@ void AIBugPitGrid32::AdvanceCells() {
   }
 }
 
+struct BugPitPoolAlloc {
+  void *Alloc(i32 size, i32 clear, const char *file, i32 line);
+};
+
+struct BugPitElem48 {
+  u8 data[0x30];
+};
+
+struct BugPitElem48Buffer {
+  BugPitElem48 *data;
+  i32 size;
+
+  void Alloc(BugPitElem48 *&out, i32 count);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b95a0
+void BugPitElem48Buffer::Alloc(BugPitElem48 *&out, i32 count) {
+  i32 bytes = count * sizeof(BugPitElem48);
+  data = (BugPitElem48 *)((BugPitPoolAlloc *)g_memPool)
+             ->Alloc(bytes, 1,
+                     "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
+                     "aisys\\AIBugPit.h",
+                     0x23);
+  size = bytes;
+  out = data;
+}
+
 // FUNCTION: LEGOBATMAN 0x006b95e0
 void AIBugPitBufferA::Release() {
   if (owned) {
     g_memPool->Free(data, size, 0);
     data = 0;
   }
+}
+
+struct BugDensityZone {
+  u8 data[0x20];
+};
+
+// BattleAllocObj<bugThing::BUGDENSITYZONE> in the Mac build.
+struct BugDensityZoneBuffer {
+  BugDensityZone *data;
+  i32 size;
+
+  void Alloc(BugDensityZone *&out, i32 count);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b9610
+void BugDensityZoneBuffer::Alloc(BugDensityZone *&out, i32 count) {
+  i32 bytes = count * sizeof(BugDensityZone);
+  data = (BugDensityZone *)((BugPitPoolAlloc *)g_memPool)
+             ->Alloc(bytes, 1,
+                     "c:\\tt\\legobatman1_clean\\batman_resub2\\gameapi\\ai\\"
+                     "aisys\\AIBugPit.h",
+                     0x23);
+  size = bytes;
+  out = data;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b9640
@@ -8998,6 +9291,7 @@ struct BugPitDrawPos {
   float x, y, z;
   char pad[0xc];
   short rot;
+  void DrawAt(void *sp, struct BugPitDrawOwner *owner);
 };
 struct BugPitDrawOwner {
   char pad[0xb0];
@@ -9189,6 +9483,36 @@ static __forceinline f32 BugPitRandRange(f32 lo, f32 hi) {
   return v;
 }
 
+struct Unk4f6a50 {
+  Unk4f6a50 *FUN_004f6a50();
+};
+
+// The Unk4f6a50 object at +0x1c, built by FUN_004f6a50.
+struct Unk006bca10Member {
+  u8 data[0x4ac - 0x1c];
+  Unk006bca10Member() { ((Unk4f6a50 *)this)->FUN_004f6a50(); }
+};
+
+struct Unk006bca10Pair {
+  i32 a;
+  i32 b;
+  Unk006bca10Pair() : a(0), b(0) {}
+};
+
+struct Unk006bca10 {
+  Unk006bca10Pair p0;
+  Unk006bca10Pair p1;
+  i32 f10;
+  u8 pad14[8];
+  Unk006bca10Member member;
+  u8 f4ac;
+
+  Unk006bca10();
+};
+
+// FUNCTION: LEGOBATMAN 0x006bca10
+Unk006bca10::Unk006bca10() : f10(100000000) { f4ac = 0; }
+
 // STUB: LEGOBATMAN 0x006bca40
 void BugPitProcNode::FUN_006bca40(void *owner) {
   BugPitProcOwner *o = (BugPitProcOwner *)owner;
@@ -9320,24 +9644,6 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
   flag = 0;
   best = FLT_MAX;
 }
-
-// Stand-in for 0x006a14f0 (lives in aistate_unk.cpp): gives FUN_006bd010 its
-// register convention.
-static i32 NuVecInBoxInline(f32 *p, f32 *min, f32 *max) {
-  if (p[0] > min[0] && p[0] < max[0] && p[1] > min[1] && p[1] < max[1] &&
-      p[2] > min[2] && p[2] < max[2])
-    return 1;
-  return 0;
-}
-
-struct BugPitProcBox {
-  BugPitPoly4 lo;
-  BugPitPoly4 hi;
-  char pad20[0x14];
-  i32 count;
-  char pad38[0x48];
-  BugPitPoly4 *points;
-};
 
 static __forceinline i32 BugPitNoTarget(short flag) {
   if (flag == 0) {
@@ -9548,17 +9854,16 @@ void BugPitList::FUN_006bd8f0(int a, float b, float c) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006bd930
-void __fastcall BugPitDrawAt(BugPitDrawPos *pos, int edx, void *sp,
-                             BugPitDrawOwner *owner) {
+void BugPitDrawPos::DrawAt(void *sp, BugPitDrawOwner *owner) {
   Unk006b94c0Grid *g = owner->grid;
-  int i = g->IndexOfPos((const AIVec *)pos);
+  int i = g->IndexOfPos((const AIVec *)this);
   AIBugPitCell32 *cell = (i >= 0 && i < g->cellCount) ? g->cells + i : 0;
-  if (!cell || !(*(unsigned *)((char *)cell + 0x18) & (unsigned)pos)) {
+  if (!cell || !(*(unsigned *)((char *)cell + 0x18) & (unsigned)this)) {
     BugPitDrawMtx mtx;
-    NuMtxSetRotationY(&mtx, pos->rot + 0x8000);
-    mtx.m[12] = pos->x;
-    mtx.m[13] = pos->y;
-    mtx.m[14] = pos->z;
+    NuMtxSetRotationY(&mtx, rot + 0x8000);
+    mtx.m[12] = x;
+    mtx.m[13] = y;
+    mtx.m[14] = z;
     mtx.m[3] = 0.0f;
     mtx.m[7] = 0.0f;
     mtx.m[11] = 0.0f;
@@ -9580,9 +9885,12 @@ struct BugPitUpdater {
   char *specials;
   char padd0[0xec - 0xd0];
   float timer;
-  char padf0[0x114 - 0xf0];
+  int f0;
+  int f4;
+  char padf8[0x114 - 0xf8];
   int active;
   void FUN_006bd9c0(int a0, BugPitUpdater **pp, int a2, float a3, float a4);
+  void FUN_006be420(BugPitDrawOwner **owner);
 };
 int NuSpecialExistsFn(void *sp);
 
@@ -9619,11 +9927,16 @@ struct BugPitFlowOwner {
   float g[3];
   int count;
   char *specials;
-  void FUN_006bdac0(int a0, BugPitFlowOwner **pp, int a2, float a3, float a4);
+  char padd0[0xf0 - 0xd0];
+  int f0;
+  int f4;
+  char padf8[0x114 - 0xf8];
+  int active;
+  void FUN_006bdac0(int a0, BugPitFlowOwner **pp, float a2, float a3, float a4);
 };
 
 // FUNCTION: LEGOBATMAN 0x006bdac0
-void BugPitFlowOwner::FUN_006bdac0(int a0, BugPitFlowOwner **pp, int a2,
+void BugPitFlowOwner::FUN_006bdac0(int a0, BugPitFlowOwner **pp, float a2,
                                    float a3, float a4) {
   *pp = this;
   float x = a3 * 3.0;
@@ -9646,10 +9959,6 @@ void BugPitFlowOwner::FUN_006bdac0(int a0, BugPitFlowOwner **pp, int a2,
   if (g[2] >= 8.0f)
     g[2] = 0.0f;
 }
-
-struct BugPitPoolAlloc {
-  void *Alloc(i32 size, i32 clear, const char *file, i32 line);
-};
 
 // 1/v, 0 for 0.
 static __forceinline f32 BugPitInverse(f32 v) {
@@ -9707,6 +10016,33 @@ struct BugPitGrid48Full : BugPitGrid48Init {
 
 // FUNCTION: LEGOBATMAN 0x006bdbf0
 void __stdcall Unk_006bdbf0(i32 a, i32 b) {}
+
+struct Unk006bdc00 {
+  u8 pad0[0x4b0];
+  int f4b0;
+  void Update(int a0, BugPitUpdater *u, float a3, float a4);
+};
+
+// FUNCTION: LEGOBATMAN 0x006bdc00
+void Unk006bdc00::Update(int a0, BugPitUpdater *u, float a3, float a4) {
+  if (u->f4 && u->f0 && a0) {
+    u->FUN_006bd9c0(a0, (BugPitUpdater **)this, (int)&f4b0, a3, a4);
+  }
+  u->active = 0;
+}
+
+struct Unk006bdc50 {
+  void Update(int a0, BugPitFlowOwner *u, float a2, float a3, float a4);
+};
+
+// FUNCTION: LEGOBATMAN 0x006bdc50
+void Unk006bdc50::Update(int a0, BugPitFlowOwner *u, float a2, float a3,
+                         float a4) {
+  if (u->f4 && u->f0 && a0) {
+    u->FUN_006bdac0(a0, (BugPitFlowOwner **)this, a2, a3, a4);
+  }
+  u->active = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x006bdca0
 BugPitGrid48Full::BugPitGrid48Full(f32 cell, const AIVec *a, const AIVec *b,
@@ -10048,6 +10384,158 @@ i32 Action_ElseIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
   return 1;
 }
 
+i32 FUN_006a5c40(AISYS_s *sys, char *name);
+
+struct Unk6b4d00Sys {
+  char pad0[0x10];
+  VARIPTR buffer;
+  VARIPTR end;
+  VARIPTR start;
+  char *script_names[0x83];
+  NULISTHDR scripts;
+};
+
+// STUB: LEGOBATMAN 0x006b4a80
+void Unk_006b4a80(Unk6b4d00Sys *sys, i32 index, char *path) {
+  char names[128][24];
+  char filepath[0x80];
+  struct {
+    char head[0x10];
+    char text[0x98];
+  } message;
+  i32 count = 0;
+  i32 i;
+  i32 file;
+  char *dir = path;
+  char **script_name = sys->script_names;
+
+  for (char **name = script_name; *name != 0; count++, name++) {
+    NuStrCpy(names[count], *name);
+  }
+  sys->buffer = sys->start;
+
+  sprintf(filepath, "%s\\new_scripts.txt", dir);
+  file = NuFileOpen(filepath, 0);
+  if (file != 0) {
+    i32 base_count = count;
+    i32 line = count;
+    LAPFpar *parser = NuFParOpen(file);
+    if (parser != 0) {
+      while (NuFParGetLine(parser) != 0) {
+        NuFParGetWord(parser);
+        if (NuStrLen(parser->word_buf) > 15u) {
+          Unk_006a10a0(message.text);
+        }
+        for (i = 0; i < base_count; i++) {
+          if (NuStrCmp(parser->word_buf, names[i]) == 0) {
+            goto next_line;
+          }
+        }
+        if (line == index - 1) {
+          NuStrCpy(names[count], parser->word_buf);
+          count++;
+        }
+        line++;
+      next_line:;
+      }
+      NuFParClose(parser);
+    }
+    NuFileClose(file);
+
+    char **out = script_name;
+    for (i32 j = 0; j < count; j++) {
+      NuStrCat(names[j], ".scp");
+      void *list = FUN_006a5c40((AISYS_s *)sys, names[j]) == 1
+                       ? (void *)&sys->scripts
+                       : (void *)global_aiscripts;
+      char *script =
+          AIScriptLoadPakFile(0, dir, names[j], &sys->buffer, &sys->end);
+      *(i16 *)(script + 0xc) = 0;
+      NuListAppend((NULISTHDR *)list, (NULISTLNK *)script);
+      *out++ = *(char **)(script + 8);
+    }
+
+    i32 done;
+    do {
+      done = 1;
+      for (NULISTLNK *script = (NULISTLNK *)NuListGetHead(&sys->scripts);
+           script != 0; script = NuListGetNext(&sys->scripts, script)) {
+        if (AIScriptBuildDerivedScript((LAPNode *)script, &sys->buffer,
+                                       &sys->end, (LAPSys *)sys) == 0) {
+          done = 0;
+        }
+      }
+    } while (done == 0);
+  }
+}
+
+// STUB: LEGOBATMAN 0x006b4d00
+void Unk_006b4d00(Unk6b4d00Sys *sys, char *path) {
+  char names[128][24];
+  char filepath[0x80];
+  char message[0x98];
+  i32 count = 0;
+  i32 i;
+  i32 file;
+  char **script_name = sys->script_names;
+
+  while (script_name[count] != 0) {
+    NuStrCpy(names[count], script_name[count]);
+    count++;
+  }
+  sys->buffer = sys->start;
+
+  sprintf(filepath, "%s\\new_scripts.txt", path);
+  file = NuFileOpen(filepath, 0);
+  if (file != 0) {
+    i32 base_count = count;
+    LAPFpar *parser = NuFParOpen(file);
+    if (parser != 0) {
+      while (NuFParGetLine(parser) != 0) {
+        NuFParGetWord(parser);
+        if (NuStrLen(parser->word_buf) > 15u) {
+          Unk_006a10a0(message);
+        }
+        for (i = 0; i < base_count; i++) {
+          if (NuStrCmp(parser->word_buf, names[i]) == 0) {
+            break;
+          }
+        }
+        if (i >= base_count) {
+          NuStrCpy(names[count], parser->word_buf);
+          count++;
+        }
+      }
+      NuFParClose(parser);
+    }
+    NuFileClose(file);
+
+    for (i32 j = 0; j < count; j++) {
+      NuStrCat(names[j], ".scp");
+      void *list = FUN_006a5c40((AISYS_s *)sys, names[j]) == 1
+                       ? (void *)&sys->scripts
+                       : (void *)global_aiscripts;
+      char *script =
+          AIScriptLoadPakFile(0, names[j], path, &sys->buffer, &sys->end);
+      *(i16 *)(script + 0xc) = 0;
+      NuListAppend((NULISTHDR *)list, (NULISTLNK *)script);
+      script_name[j] = *(char **)(script + 8);
+    }
+
+    i32 done;
+    do {
+      done = 1;
+      for (NULISTLNK *script = (NULISTLNK *)NuListGetHead(&sys->scripts);
+           script != 0; script = NuListGetNext(&sys->scripts, script)) {
+        if (AIScriptBuildDerivedScript((LAPNode *)script, &sys->buffer,
+                                       &sys->end, (LAPSys *)sys) == 0) {
+          done = 0;
+        }
+      }
+    } while (done == 0);
+  }
+}
+
 struct Unk006be150 {
   char pad0[4];
   struct Inner {
@@ -10303,6 +10791,17 @@ struct BugPitDataList {
                        char **argv, void *&out, void *mtx,
                        struct nugscn_s *scene);
 };
+
+// FUNCTION: LEGOBATMAN 0x006be420
+void BugPitUpdater::FUN_006be420(BugPitDrawOwner **owner) {
+  for (int i = 0; i < count; i++) {
+    if (NuSpecialExistsFn(specials + i * 12)) {
+      for (BugPitProcNode *n = lists[i]; n; n = n->next) {
+        ((BugPitDrawPos *)n)->DrawAt(specials + i * 12, *owner);
+      }
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006be490
 void BugPitDataList::SpecialParse(struct biospline_s *spline, void *unused,

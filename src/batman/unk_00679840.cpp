@@ -138,6 +138,7 @@ public:
   void Unk005c40b0(VuVec *out, VuVec *in);
   void ToggleInteractive(int a, int b);
   void Unk006792c0(f32 dt);
+  void Unk00679020(i32 id, f32 duration, f32 scale);
   // Slots 0..16 as in InteractiveDisplay (src/batman/unk_006000c0.cpp).
   virtual void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
   virtual void InitializeLevel(WORLDINFO_s *world);
@@ -388,6 +389,17 @@ void WorldMapBase::DumpLevel(WORLDINFO_s *world) {
       memset(&v95c, 0, sizeof(v95c));
     }
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00679020
+void WorldMapBase::Unk00679020(i32 id, f32 duration, f32 scale) {
+  fade_mode = 3;
+  zoom_rate = 1.0f / f920;
+  zoom_scale = scale;
+  fade_duration = duration;
+  fade_target = 0.0f;
+  zoom_from = camera_pos;
+  zoom_to = locations[id].pos;
 }
 
 // FUNCTION: LEGOBATMAN 0x006790c0

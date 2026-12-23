@@ -709,6 +709,33 @@ void FUN_006386f0(char *obj, i32 flag) {
   }
 }
 
+extern i32 g_unk00960e44;
+extern i32 g_unk00960e48;
+
+// Whether a player on a takeover can use the sound effect *sfx.
+// FUNCTION: LEGOBATMAN 0x00638860
+i32 FUN_00638860(i16 *sfx) {
+  for (i32 i = 0; i < 8; i++) {
+    char *obj = Player[i];
+    if (obj != 0 && (*(u8 *)(obj + 0x1fc) & 0x80) &&
+        *(i32 *)(obj + 0x1158) != 0) {
+      char *info = *(char **)(obj + 0x54);
+      if (*(u32 *)(info + 4) & 0x40000000) {
+        char *data = *(char **)(info + 0x24);
+        if ((*(u32 *)(data + 0x144) & 0x20000000) && *sfx == g_unk00960e4c) {
+          return 1;
+        }
+        if ((*(u32 *)(data + 0x148) & 0x1000) &&
+            (*sfx == g_unk00960e44 ||
+             (*sfx == g_unk00960e48 && (*(u32 *)(data + 0x13c) & 0x4000000)))) {
+          return 1;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
 struct Unk638900Msg {
   char *text;                 // 0x00
   void *position;             // 0x04

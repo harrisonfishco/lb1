@@ -1262,6 +1262,22 @@ i32 SteerTowardsTarget(SteerObj *o) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0062bcb0
+void SecurityDoor_Activate(GIZMO *gizmo, i32 active) {
+  if (gizmo != NULL) {
+    SECURITYDOOR *door = (SECURITYDOOR *)gizmo->object;
+    if (door != NULL) {
+      if (active != 0 && !door->active) {
+        i32 visible = door->visible;
+        FUN_00629fa0((char *)door);
+        door->visible = visible;
+        SecurityDoor_PlatsOnOff(door, door->visible);
+      }
+      door->active = active != 0;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0062bd30
 ADDGIZMOTYPE *SecurityDoors_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00964bb0

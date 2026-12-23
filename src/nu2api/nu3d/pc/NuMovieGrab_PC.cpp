@@ -1343,6 +1343,56 @@ static __declspec(noinline) void Unk_006eae40(Unk006eae10Obj *o) { o->f1 = 4; }
 // Keeps Unk_006eae40 alive and static; the exe has no reference to it.
 void Unk_InlineUser_006eae40(Unk006eae10Obj *o) { Unk_006eae40(o); }
 
+struct PcDlItem { // size 0x10
+  u8 type;        // 0x0
+  u8 id;          // 0x1
+  u8 pad2[2];
+  void *next; // 0x4
+  u32 data[2];
+};
+
+static __forceinline void PcItemSetOpCases(PcDlItem *item, u8 op) {
+  switch (op) {
+  case 3:
+    item->id = 3;
+    break;
+  case 0:
+    item->id = 0;
+    break;
+  case 1:
+    item->id = 1;
+    break;
+  case 4:
+    item->id = 4;
+    break;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006eae50
+static __declspec(noinline) void PcItemSetOp(PcDlItem *item, u8 op) {
+  PcItemSetOpCases(item, op);
+}
+
+// Keeps PcItemSetOp alive and static; the exe has no reference to it.
+void Unk_InlineUser_006eae50(PcDlItem *item, u8 *op) {
+  PcItemSetOp(item, op[0]);
+  PcItemSetOp(item + 1, op[1]);
+}
+
+// FUNCTION: LEGOBATMAN 0x006eaec0
+static __declspec(noinline) void PcItemInit(PcDlItem *item, u8 type, u8 op,
+                                            void *next) {
+  item->type = type;
+  item->next = next;
+  PcItemSetOpCases(item, op);
+}
+
+// Keeps PcItemInit alive and static; the exe has no reference to it.
+void Unk_InlineUser_006eaec0(PcDlItem *item, u8 *op, void **next) {
+  PcItemInit(item, op[0], op[1], next[0]);
+  PcItemInit(item + 1, op[2], op[3], next[1]);
+}
+
 // FUNCTION: LEGOBATMAN 0x006eaf10
 void FUN_006eaf10(Unk6eaf10 *o) {
   o->f0 = 0;
@@ -1421,6 +1471,30 @@ void FUN_006eb080(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5) {
   NuVecNorm(&g_unkb10344, &g_unkb10344);
   NuVecNorm(&g_unkb10350, &g_unkb10350);
   NuVecNorm(&g_unkb1035c, &g_unkb1035c);
+  ++PCRndrGlobalId;
+  ++PCRndrAmbientId;
+  PCRndrAmbientFlag = 0;
+}
+
+// GLOBAL: LEGOBATMAN 0x00b10418
+extern V3 g_unkb10418;
+// GLOBAL: LEGOBATMAN 0x00b10424
+extern V3 g_unkb10424;
+// GLOBAL: LEGOBATMAN 0x00b10430
+extern f32 g_unkb10430;
+// GLOBAL: LEGOBATMAN 0x00b10434
+extern V3 g_unkb10434;
+// GLOBAL: LEGOBATMAN 0x00b10440
+extern f32 g_unkb10440;
+
+// FUNCTION: LEGOBATMAN 0x006eb200
+void FUN_006eb200(nuvec4_s *position, nuvec4_s *direction, V3 *colour) {
+  numtx_s *vp = (numtx_s *)FUN_007163b0();
+  g_unkb10418 = *colour;
+  NuVecMtxTransform((nuvec_s *)&g_unkb10424, (nuvec_s *)position, vp);
+  NuVecMtxRotate(&g_unkb10434, (V3 *)direction, vp);
+  g_unkb10430 = 1.0f / position->w;
+  g_unkb10440 = direction->w;
   ++PCRndrGlobalId;
   ++PCRndrAmbientId;
   PCRndrAmbientFlag = 0;

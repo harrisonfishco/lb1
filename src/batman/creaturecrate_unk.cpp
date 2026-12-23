@@ -71,6 +71,14 @@ void FUN_0043aa90(CC_Part_s *part, f32 elapsed) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0043aae0
+i32 FUN_0043aae0(CC_Part_s *part) {
+  if (part->f21c > 0.0f) {
+    return 0;
+  }
+  return 1;
+}
+
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_creaturecrate_unk(f32 *v, f32 a, i32 i) {

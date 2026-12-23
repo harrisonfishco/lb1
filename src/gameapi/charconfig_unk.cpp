@@ -821,6 +821,39 @@ void FUN_00621fd0(NUFPAR *parser) {
   }
 }
 
+struct AnimIncEntry {
+  char name[0x20];
+  void *data;
+  i32 count;
+};
+// GLOBAL: LEGOBATMAN 0x00acb858
+static i32 g_unk00acb858;
+// GLOBAL: LEGOBATMAN 0x00acb886
+extern i16 g_unk00acb886;
+// GLOBAL: LEGOBATMAN 0x00acd760
+static void *g_unk00acd760;
+
+// FUNCTION: LEGOBATMAN 0x00622e80
+void FUN_00622e80(NUFPAR *parser) {
+  if (g_unk00acb886 == -1 && g_unk00acd760 != 0 && NuFParGetWord(parser) != 0) {
+    AnimIncEntry *set = 0;
+    i32 i = 0;
+    while (i < g_unk00acb858 && set == 0) {
+      if (NuStrICmp(parser->word_buf,
+                    ((AnimIncEntry **)g_unk00acd760)[i]->name) == 0)
+        set = ((AnimIncEntry **)g_unk00acd760)[i];
+      else
+        i++;
+    }
+    if (set != 0) {
+      for (i32 j = 0; j < set->count; j++) {
+        FUN_00621e10(&((CCEntry00621e10 *)set->data)[j],
+                     ((CCEntry00621e10 *)set->data)[j].name);
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00622f30
 static void CC_set_locator(NUFPAR *parser, i8 *locator) {
   if (NuFParGetWord(parser) != 0) {
@@ -2588,23 +2621,12 @@ void CC_backpack_layer(NUFPAR *parser) {
     charconfig.runtime->hose_locators[i] = -1;
 }
 
-struct AnimIncEntry {
-  char name[0x20];
-  void *data;
-  i32 count;
-};
 struct AnimIncSlot {
   char *name;
   char pad4[0x24];
 };
-// GLOBAL: LEGOBATMAN 0x00acb858
-static i32 g_unk00acb858;
-// GLOBAL: LEGOBATMAN 0x00acb886
-extern u16 g_unk00acb886;
 // GLOBAL: LEGOBATMAN 0x00acb890
 extern VARIPTR *g_unk00acb890;
-// GLOBAL: LEGOBATMAN 0x00acd760
-static void *g_unk00acd760;
 // GLOBAL: LEGOBATMAN 0x00aa0568
 extern char ConfigBuffer[];
 NUFPAR *NuFParCreate(char *filename);

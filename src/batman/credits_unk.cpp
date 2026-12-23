@@ -2128,6 +2128,51 @@ void Credits_LoadImages(WORLDINFO_s *wi) {
   wi->scn148 = NuGScnRead(&wi->buf104, wi->bufEnd108, name);
 }
 
+void Credits_Init(void);
+
+// GLOBAL: LEGOBATMAN 0x00a95d88
+extern char *(*g_unk00a95d88)(void);
+// GLOBAL: LEGOBATMAN 0x0093fc68
+extern f32 g_unk0093fc68;
+// GLOBAL: LEGOBATMAN 0x0093fc6c
+extern f32 g_unk0093fc6c;
+// GLOBAL: LEGOBATMAN 0x009ca9a8
+extern f32 g_unk009ca9a8;
+// GLOBAL: LEGOBATMAN 0x009686d4
+extern i32 g_unk009686d4;
+extern numtx_s g_unk009ca720;
+
+// FUNCTION: LEGOBATMAN 0x004aade0
+static void Credits_InitGame2(WORLDINFO_s *world) {
+  if (g_unk00a95d88 != 0) {
+    char *name = g_unk00a95d88();
+    if (name != 0) {
+      world->current_level->music_tracks[0][1] =
+          music_man.GetTrackHandle(1, name);
+      world->current_level->music_tracks[0][0] =
+          world->current_level->music_tracks[0][1];
+      world->current_level->music_tracks[1][1] =
+          music_man.GetTrackHandle(2, name);
+      world->current_level->music_tracks[1][0] =
+          world->current_level->music_tracks[1][1];
+      world->current_level->music_tracks[2][1] =
+          music_man.GetTrackHandle(0x20, name);
+      world->current_level->music_tracks[2][0] =
+          world->current_level->music_tracks[2][1];
+    }
+  }
+  ((void (*)(WORLDINFO_s *))Credits_Init)(world);
+  Credits_Init_Game(world);
+  nuvec_s scale;
+  scale.z = g_unk0093fc68;
+  scale.y = g_unk0093fc68;
+  scale.x = g_unk0093fc68;
+  NuMtxSetScale(&g_unk009ca720, &scale);
+  g_unk009ca720.m31 = g_unk009ca9a8;
+  g_unk009ca720.m32 = g_unk0093fc6c;
+  g_unk009686d4 = 5;
+}
+
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_credits_unk(f32 *v, f32 a, i32 i) {
@@ -2172,7 +2217,6 @@ void Titles_Draw(void *world);
 void UpdateStatusScreen(void);
 void DrawStatusScreen(void);
 void Credits_Load(void);
-void Credits_InitGame2(void);
 void Credits_DrawGame(void);
 void Credits_DrawPanel(void);
 void Level_Thunk_401cad(void);

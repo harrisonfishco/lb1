@@ -24,6 +24,9 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005fcec0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+// FUNCTION: LEGOBATMAN 0x005fcdd0
+u16 FUN_005fcdd0(f32 cosine) { return 0x4000 - ((i16 (*)(f32))NuASin)(cosine); }
+
 // GLOBAL: LEGOBATMAN 0x00969650
 extern f32 g_unk00969650[8];
 

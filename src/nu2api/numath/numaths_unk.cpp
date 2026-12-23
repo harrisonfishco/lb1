@@ -239,6 +239,20 @@ extern "C" i32 NuVecCompareTolerance(NUVEC *a, NUVEC *b, f32 tolerance) {
   return 1;
 }
 
+struct NUHALFVEC4 {
+  i16 x, y, z, w;
+};
+
+i32 FUN_00689130(f32 f);
+
+// FUNCTION: LEGOBATMAN 0x00690c40
+void NuVec4ToNuHalfVec4(NUVEC4 *v, NUHALFVEC4 *out) {
+  out->x = FUN_00689130(v->x);
+  out->y = FUN_00689130(v->y);
+  out->z = FUN_00689130(v->z);
+  out->w = FUN_00689130(v->w);
+}
+
 // from saga-pc nu2api/numath_includes.cpp
 static __inline f32 NuHalfToFloat(i16 value) {
   u16 bits = (u16)value;
@@ -256,10 +270,6 @@ static __inline f32 NuHalfToFloat(i16 value) {
                 ((u32)(bits & 0x3ff) << 13);
   return packed.value;
 }
-
-struct NUHALFVEC4 {
-  i16 x, y, z, w;
-};
 
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00690c90

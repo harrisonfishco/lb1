@@ -89,6 +89,18 @@ void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
   D3DXMatrixMultiply(result, left, right);
 }
 
+#include <stdarg.h>
+
+void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
+
+// FUNCTION: LEGOBATMAN 0x00691ef0
+void FUN_00691ef0(numtx_s *m, numtx_s *m0, ...) {
+  va_list args;
+  va_start(args, m0);
+  NuMtxMul(m, m0, *va_arg(args, numtx_s **));
+  va_end(args);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numaths.c
 // FUNCTION: LEGOBATMAN 0x00691f10
@@ -801,6 +813,17 @@ void NuShaderManagerReleaseShader(Unk00693010Shader *shader) {
   --shader->ref_count;
 }
 
+extern char *g_unk00ad3c1c;
+
+// FUNCTION: LEGOBATMAN 0x00693050
+void FUN_00693050(u32 index) {
+  if (index <= 999) {
+    i32 *slot = (i32 *)(g_unk00ad3c1c + index * 0x5b0 + 4);
+    if (*slot >= 0)
+      FUN_00694660((Obj00694660 *)slot);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00693020
 void FUN_00693020(void) {
   ((Unk00692f20Mgr *)g_unk00ad3c1c_sm)->DestroyShaders();
@@ -834,6 +857,7 @@ public:
   bool HasWaterCoefAmplitude();
   bool HasVertexPlant();
   i32 Unk_006932b0();
+  i32 HasShadowSetLayer(i32 layer);
 };
 
 extern f32 g_nuvec4Unk00969f00;
@@ -1020,6 +1044,13 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_006932b0() {
   return (desc->byte1b4 & 0xf) != 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x006932d0
+i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) {
+  if (layer == 0)
+    return desc->byte1b4 & 1;
+  return 0;
+}
+
 struct Unk006932f0Obj {
   u8 pad0[0x10];
   u8 byte10; // 0x10
@@ -1032,6 +1063,22 @@ i32 Unk006932f0Obj::Unk006932f0() const { return byte10 == 0; }
 // FUNCTION: LEGOBATMAN 0x00693300
 bool PC_SHADER_MATERIAL_FILTER::HasVertexPlant() {
   return (desc->flags >> 25) & 1;
+}
+
+struct Unk00693310Obj {
+  PC_SHADER_MATERIAL_DESC *desc;
+  u8 pad4[0x10 - 4];
+  u8 byte10; // 0x10
+  u8 pad11[0x16 - 0x11];
+  u8 byte16; // 0x16
+  i32 Unk00693310() const;
+};
+
+// FUNCTION: LEGOBATMAN 0x00693310
+i32 Unk00693310Obj::Unk00693310() const {
+  if (byte10 == 0 && byte16 == 0)
+    return desc->layer_flags >> 31;
+  return 0;
 }
 
 extern i32 g_unk009d10c4;

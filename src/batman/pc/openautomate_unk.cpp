@@ -282,6 +282,17 @@ static int LoadPluginUnk00533810() {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00533980
+extern "C" void oaAddFrameValue(const oaChar *name, oaOptionDataType type,
+                                const union oaValue *value) {
+  if (!InitFlag) {
+    OaError("OA not initialized.");
+    return;
+  }
+  if (FuncTable.AddFrameValue)
+    FuncTable.AddFrameValue(name, type, value);
+}
+
 // Splits "path;init" (with %20 decoded) into the two buffers. The decoded
 // copy leaks.
 // FUNCTION: LEGOBATMAN 0x00533a00

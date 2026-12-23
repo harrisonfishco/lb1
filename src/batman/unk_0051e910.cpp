@@ -1515,6 +1515,11 @@ extern "C" void PcInputClearBindings(i32 device, i32 auxiliary,
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0051ef40
+i32 Unk_0051ef40(i32 port, i32 kind, i32 value) {
+  return ((PC_INPUT_RUNTIME *)g_inputRemap)->HasBinding(port, kind, value);
+}
+
 // FUNCTION: LEGOBATMAN 0x0051ef90
 void PcInputCopyCapture(i32 idx, i32 flag, i32 slot) {
   ((Unk0051ddb0View *)g_inputRemap)->CopyCapture(idx, flag, slot);

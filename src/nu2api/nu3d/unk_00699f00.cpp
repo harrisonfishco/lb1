@@ -32,9 +32,13 @@ struct Unk_0069a240 {
   u32 FUN_0069a440();
   u32 FUN_0069a4a0();
   u32 FUN_0069a4c0();
+  u32 FUN_0069a080();
+  u32 FUN_0069a2d0();
   char *p;
-  char pad[0xc];
-  u8 flag;
+  char pad[8];
+  u8 flags; // 0xc
+  char pad2[3];
+  u8 flag; // 0x10
 };
 
 struct Unk_0069a060 {
@@ -61,6 +65,22 @@ void Unk_00699f50::FUN_00699f50(i32 v) {
   char buf[64];
   Unk_0073cd6b2(buf, "%d", v);
   AppendBytes(buf, strlen(buf));
+}
+
+struct ShaderCompilerBufferAllocator {
+  char *data;
+  i32 len; // 0x4
+  i32 cap; // 0x8
+  void Resize(i32 size);
+  void SetLength(i32 n);
+};
+
+// FUNCTION: LEGOBATMAN 0x00699fb0
+void ShaderCompilerBufferAllocator::SetLength(i32 n) {
+  if (cap < n) {
+    Resize(n);
+  }
+  len = n;
 }
 
 struct Unk_00699fd0 {
@@ -139,6 +159,14 @@ i32 Unk_0069a050::FUN_0069a050() { return f18; }
 u32 Unk_0069a060::FUN_0069a060() {
   if (flag == 0 && flag2 == 0) {
     return (*(u32 *)(p + 0x1b8) >> 25) & 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a080
+u32 Unk_0069a240::FUN_0069a080() {
+  if (flag == 0 && (*(u8 *)(p + 0x1b8) & 4)) {
+    return *(f32 *)(p + 0x90) < 1.0f;
   }
   return 0;
 }
@@ -282,6 +310,15 @@ struct Unk_0069a310 {
 
 // FUNCTION: LEGOBATMAN 0x0069a2c0
 u8 Unk_0069a2c0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x0069a2d0
+u32 Unk_0069a240::FUN_0069a2d0() {
+  if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x4000000) &&
+      ((*(u8 *)(p + 0x1bc) & 4) || (flags & 0x40)) && *(u8 *)(p + 0xa8) > 0) {
+    return 1;
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0069a310
 u32 Unk_0069a310::FUN_0069a310() {

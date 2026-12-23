@@ -24,6 +24,14 @@ static f32 NuFdiv(f32 a, f32 b);
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x004fbd40
 static i32 NuASin(f32 sin);
+// The original's NuASin returns i16; the shared header's copy returns i32, so
+// call it through the i16 signature.
+// FUNCTION: LEGOBATMAN 0x004fbed0
+static i16 NuACos(f32 cos) { return 0x4000 - ((i16 (*)(f32))NuASin)(cos); }
+
+// Keeps NuACos alive and static.
+i32 Unk_InlineUser_004fbed0(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
+
 // FUNCTION: LEGOBATMAN 0x004fbf00
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004fbfc0
@@ -911,6 +919,21 @@ i32 FUN_005eb160(struct bolt_s *bolt, NUVEC *points, NUVEC *minimum,
 
 // FUNCTION: LEGOBATMAN 0x004fd9a0
 void Unk_004fd9a0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x004fd9b0
+void Unk_004fd9b0(TorpBolt *bolt) {
+  TORPEDOPACKET *packet;
+
+  packet = bolt->owner != NULL && bolt->owner->packet != NULL
+               ? bolt->owner->packet
+               : (TORPEDOPACKET *)GetTurretTorpedoPacket();
+  if (packet != NULL) {
+    HomeNearestTorpTarget(bolt, packet);
+    if ((*(u64 *)&bolt->target_arg & 4) == 0) {
+      *(NUVEC *)bolt->padb8 = bolt->position;
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x004fda20
 void Torpedo_UpdateBolt(TorpBolt *bolt) {

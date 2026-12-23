@@ -1679,6 +1679,33 @@ char *FUN_00446fd0(u8 index) {
   return NULL;
 }
 
+// from saga-pc legogame/gameai.cpp (SpecialRouteCharacterName)
+// FUNCTION: LEGOBATMAN 0x00447020
+static char *FUN_00447020(u8 id) {
+  i32 skipped = 0;
+  if (id != 0xff) {
+    if (g_965a14->items != NULL && id < g_965a14->count) {
+      return g_965a14->items[id].name;
+    }
+    i32 route = 0;
+    while (CurrentStoryCList[route + skipped].model_id != -1 &&
+           route + skipped < 0x40) {
+      if (IsSpecialRouteCharacterSkipped(
+              apicharsys->chars[CurrentStoryCList[route + skipped].model_id]
+                  .name)) {
+        ++skipped;
+      } else {
+        if (g_965a14->count + route == id) {
+          return apicharsys->chars[CurrentStoryCList[route + skipped].model_id]
+              .name;
+        }
+        ++route;
+      }
+    }
+  }
+  return NULL;
+}
+
 // from saga-pc legogame/gameai.cpp
 // FUNCTION: LEGOBATMAN 0x00447150
 extern "C" i32 LevelCharacterGlobalID(u8 index) {
@@ -1719,6 +1746,22 @@ struct CharItemsSys {
   CharItemsEntry *chars;
 };
 extern "C" const char *PlayerItemType_FindFromIx(i32 ix);
+
+// Name of one of a character's items (the item type starts with its name).
+// FUNCTION: LEGOBATMAN 0x00447180
+static const char *FUN_00447180(i32 charidx, i16 item) {
+  if (item == -1) {
+    return "NONE";
+  }
+  if (charidx < CHARCOUNT && item < 5) {
+    const char *name = PlayerItemType_FindFromIx(
+        ((CharItemsSys *)apicharsys)->chars[charidx].data->items[item]);
+    if (name != NULL) {
+      return name;
+    }
+  }
+  return NULL;
+}
 
 // FUNCTION: LEGOBATMAN 0x004471f0
 i16 FindCharItemByName(i32 charidx, const char *name) {
@@ -1936,7 +1979,6 @@ struct UnkAIResetView {
   u32 f15d8;
 };
 
-void FUN_00447020();
 void FUN_00447300();
 struct GoalSpeedObj;
 static f32 GetCharacterGoalSpeed(GoalSpeedObj *object);
@@ -1950,7 +1992,6 @@ void FUN_00401884();
 void FUN_0040180c();
 void FUN_00401ffa();
 void FUN_004012b7();
-void FUN_00447180();
 struct GameObject_s;
 struct AISYS_s;
 GameObject_s *GetNamedAPIObject(AISYS_s *, char *);
@@ -8261,6 +8302,120 @@ i32 Action_SetTakeOverTarget(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       previous->takeover_target = NULL;
     object->takeover_target = target;
     target->takeover_target = object;
+  }
+  return 1;
+}
+
+// What Action_ThrowItem reads of a carried item: the list node at
+// GameObject_s +0xb18 (also the current item) and its type record.
+struct ThrowItemType {
+  u8 pad0[0xca];
+  i16 animation; // 0xca
+};
+struct ThrowItemNode {
+  NULISTLNK links;
+  ThrowItemType *type; // 0x8
+};
+struct Unk5f1330Obj;
+struct Unk5f1330Mid;
+Unk5f1330Mid *PlayerItems_CurrentItem(Unk5f1330Obj *p);
+i16 PlayerItemType_FindIXFromName(char *name);
+f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                 f32 end_frame, i32 subtract_blend_out);
+// GLOBAL: LEGOBATMAN 0x00960550
+extern i32 g_unk00960550;
+// GLOBAL: LEGOBATMAN 0x008510a4
+extern const f32 g_unk008510a4;
+
+// FUNCTION: LEGOBATMAN 0x00453440
+i32 Action_ThrowItem(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                     AIPACKET_s *packet, char **params, i32 param_count,
+                     i32 first_time, f32 dt) {
+  if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL)
+    return 1;
+  f32 nearest = 1000000000.0f;
+  GameObject_s *target = NULL;
+  ThrowItemNode *item = NULL;
+  i32 type = -1;
+  char *type_name = NULL;
+  i32 missing = 0;
+  i32 no_target = 0;
+  if (first_time) {
+    GameObject_s *object = packet->pd0->obj;
+    for (i32 i = 0; i < param_count; i++) {
+      char *value = NuStrIStr(params[i], "chartype=");
+      if (value != NULL) {
+        type_name = value + 9;
+      } else if ((value = NuStrIStr(params[i], "opponent=")) != NULL) {
+        target = GetNamedGameObject(sys, value + 9);
+      } else if (NuStrIStr(params[i], "no_target") != NULL) {
+        no_target = 1;
+      } else if ((value = NuStrIStr(params[i], "maxrange=")) != NULL) {
+        f32 range = AIParamToFloat(process, value + 9);
+        nearest = range * range;
+      } else if ((value = NuStrIStr(params[i], "item=")) != NULL) {
+        ThrowItemType *item_type = (ThrowItemType *)PlayerItemType_FindFromIx(
+            PlayerItemType_FindIXFromName(value + 5));
+        if (item_type != NULL) {
+          NULISTHDR *list = (NULISTHDR *)((u8 *)object + 0xb18);
+          for (NULISTLNK *node = NuListGetHead(list); node != NULL;
+               node = NuListGetNext(list, node)) {
+            if (((ThrowItemNode *)node)->type == item_type) {
+              item = (ThrowItemNode *)node;
+              break;
+            }
+          }
+        }
+        if (item == NULL)
+          missing = 1;
+      }
+    }
+    if (type_name != NULL || target != NULL || no_target) {
+      if (item == NULL && !missing)
+        item = (ThrowItemNode *)PlayerItems_CurrentItem((Unk5f1330Obj *)object);
+      if (target == NULL && !no_target) {
+        for (i32 i = 0; i < CHARCOUNT; i++) {
+          if (NuStrICmp(CDataList[i].file, type_name) == 0) {
+            type = i;
+            break;
+          }
+        }
+        for (i32 index = 0; index < HIGHGAMEOBJECT; index++) {
+          GameObject_s *candidate = &Obj[index];
+          if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000) ||
+              candidate->type15b0 != type)
+            continue;
+          nuvec_s difference;
+          NuVecSub(&difference, &candidate->v80,
+                   &((GameObject_s *)packet->pd0)->v80);
+          f32 distance = NuVecMagSqr(&difference);
+          if (distance < nearest) {
+            nearest = distance;
+            target = candidate;
+          }
+        }
+        if (target == NULL)
+          return 1;
+      }
+      if (item != NULL) {
+        object->b9db = (char)g_unk00960550;
+        object->flags9e4 &= ~0x20000;
+        object->techno = (TECHNO_s *)item;
+        object->b9d9 = 2;
+        memset(&object->force_target, 0, 0x10);
+        object->force_target = target;
+        ThrowItemType *item_type = ((ThrowItemNode *)object->techno)->type;
+        if (item_type != NULL && item_type->animation != -1 &&
+            ((void **)object->p50->p0c)[item_type->animation] != NULL)
+          object->s9d0 = item_type->animation;
+        else
+          object->s9d0 = 0x10d;
+        object->f98c =
+            AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+        if (object->f98c <= 0.0f)
+          object->f98c = g_unk008510a4;
+      }
+    }
   }
   return 1;
 }

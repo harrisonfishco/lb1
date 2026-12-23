@@ -1155,6 +1155,36 @@ i32 BaseThing::IsActionEnabled(i32 action) {
 // FUNCTION: LEGOBATMAN 0x00590c20
 i32 Unk_00590c20_s::Get() { return value; }
 
+struct Unk00590c30Node {
+  Unk00590c30Node *next;
+  i32 size;
+};
+
+// The free list and per-size counts of the small block allocator.
+struct Unk00590c30Obj {
+  char pad0[8];
+  Unk00590c30Node *head; // 0x8
+  i32 counts[139];       // 0xc, block size (i + 1) * 0x20
+  char pad238[0x250 - 0x238];
+  i32 extra; // 0x250
+  i32 FreeBytes();
+};
+
+// FUNCTION: LEGOBATMAN 0x00590c30
+i32 Unk00590c30Obj::FreeBytes() {
+  i32 total = extra;
+  i32 size = 0x20;
+  for (i32 *count = counts; size < 140 * 0x20; size += 0x20, count++) {
+    if (*count) {
+      total += *count * size;
+    }
+  }
+  for (Unk00590c30Node *n = head; n; n = n->next) {
+    total += n->size;
+  }
+  return total;
+}
+
 // FUNCTION: LEGOBATMAN 0x00590c70
 void __stdcall Unk_00590c70(i32 a) {}
 
@@ -1486,6 +1516,12 @@ struct Unk00591a50Obj {
   char *data;
   void Fn(const char *s);
   u8 Differs(const char *s);
+  i32 Equals(const char *s);
+  void Set(const Unk00591a50Obj *src);
+  Unk00591a50Obj() {}
+  Unk00591a50Obj(i32 size, char *mem);
+  Unk00591a50Obj(i32 size, char *mem, const char *s);
+  Unk00591a50Obj(i32 size, char *mem, const Unk00591a50Obj &src);
 };
 
 struct Unk_00591a30_s {
@@ -1512,6 +1548,9 @@ void Unk00591a50Obj::Fn(const char *s) {
   NuStrNCpy(data, s, len + 1);
 }
 
+// FUNCTION: LEGOBATMAN 0x00591a90
+i32 Unk00591a50Obj::Equals(const char *s) { return NuStrCmp(data, s) == 0; }
+
 // FUNCTION: LEGOBATMAN 0x00591ad0
 u8 Unk00591a50Obj::Differs(const char *s) { return NuStrCmp(data, s) != 0; }
 
@@ -1528,6 +1567,9 @@ void Unk00591b20Buf::Append(const char *s) {
   }
   buf[len] = 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x00591b60
+void Unk00591a50Obj::Set(const Unk00591a50Obj *src) { Fn(src->data); }
 
 struct Unk00591bc0Obj {
   i32 len;
@@ -1905,6 +1947,27 @@ void MemoryManager::RenderMemory() {
 
 // SYNTHETIC: LEGOBATMAN 0x005923a0 BaseThing::`scalar deleting destructor'
 
+// FUNCTION: LEGOBATMAN 0x005923c0
+Unk00591a50Obj::Unk00591a50Obj(i32 size, char *mem) {
+  cap = size;
+  data = mem;
+  Fn("");
+}
+
+// FUNCTION: LEGOBATMAN 0x00592410
+Unk00591a50Obj::Unk00591a50Obj(i32 size, char *mem, const char *s) {
+  cap = size;
+  data = mem;
+  Fn(s);
+}
+
+// FUNCTION: LEGOBATMAN 0x00592450
+Unk00591a50Obj::Unk00591a50Obj(i32 size, char *mem, const Unk00591a50Obj &src) {
+  cap = size;
+  data = mem;
+  Fn(src.data);
+}
+
 // FUNCTION: LEGOBATMAN 0x00591360
 ThingManager::ThingManager() {
   timer = NuTimeBarCreateSet(0);
@@ -2068,6 +2131,28 @@ void ThingManager::DisplayThings(ThingRenderData *data) {
       things[i]->Display(data);
       if (things[i]->timed)
         Unk00717880(timer, 3);
+    }
+  }
+}
+
+struct Unk00591990Image {
+  i32 offset; // 0x0
+  u32 width;  // 0x4
+  i32 height; // 0x8
+};
+
+// Mirrors each 8-bit image left to right, in place.
+// FUNCTION: LEGOBATMAN 0x00591990
+void Unk_00591990(u8 *base, Unk00591990Image *images, i32 count) {
+  for (i32 i = 0; i < count; i++) {
+    u32 width = images[i].width;
+    for (i32 y = 0; y < images[i].height; y++) {
+      u8 *row = base + images[i].offset + y * width;
+      for (u32 x = 0; x < width / 2; x++) {
+        u8 t = row[x];
+        row[x] = row[width - 1 - x];
+        row[width - 1 - x] = t;
+      }
     }
   }
 }
@@ -2412,6 +2497,13 @@ struct Unk00592df0Obj {
   Unk00591c70Obj buf; // 0x22c
   void FUN_00592b00(Unk00591c70Obj *out);
   void Find(i32 *out, char **list);
+  char *ReadWord() {
+    FUN_00592b00(0);
+    return buf.data;
+  }
+  f32 ReadFloat();
+  i32 ReadInt();
+  void ReadFloat2(f32 *out);
 };
 
 char NuFilePeekCharUnk006deb50(int file);
@@ -2479,6 +2571,12 @@ void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00592cf0
+f32 Unk00592df0Obj::ReadFloat() { return NuAToF(ReadWord()); }
+
+// FUNCTION: LEGOBATMAN 0x00592d10
+i32 Unk00592df0Obj::ReadInt() { return NuAToI(ReadWord()); }
+
 struct Unk00592d30Child {
   virtual void v0();
   virtual void v1(void *owner);
@@ -2533,6 +2631,12 @@ done:
     n->child->v1(this);
   }
   return n;
+}
+
+// FUNCTION: LEGOBATMAN 0x00592da0
+void Unk00592df0Obj::ReadFloat2(f32 *out) {
+  out[0] = ReadFloat();
+  out[1] = ReadFloat();
 }
 
 // FUNCTION: LEGOBATMAN 0x00592df0

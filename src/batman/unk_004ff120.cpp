@@ -468,6 +468,28 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
   }
 }
 
+struct GIZMOBLOWUP_s {
+  u8 pad0[0x58];
+  nuvec_s pos58; // 0x58
+  u8 pad64[0xa0 - 0x64];
+  u32 flags; // 0xa0
+  u8 pada4[0xb4 - 0xa4];
+  f32 fb4; // 0xb4
+  u8 padb8[0x122 - 0xb8];
+  u16 f122; // 0x122
+};
+// GLOBAL: LEGOBATMAN 0x008510bc
+extern f32 g_unk008510bc;
+void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
+
+// FUNCTION: LEGOBATMAN 0x00500480
+void GizmoBlowup_TransformDraw_Game(GIZMOBLOWUP_s *blowup) {
+  if (!(blowup->flags & 0x80000000) && (blowup->f122 & 6)) {
+    Transform_DrawTarget((blowup->f122 >> 1) & 3, 0, &blowup->pos58,
+                         blowup->fb4 * 1.4f, g_unk008510bc);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005004f0
 GameObject_s *Transform_TargettedByObj(void *target) {
   TfObject *object = (TfObject *)Obj;

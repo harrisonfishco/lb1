@@ -2451,6 +2451,11 @@ DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect,
   return particle;
 }
 
+// FUNCTION: LEGOBATMAN 0x0055cbf0
+DEBRISPARTICLE *FUN_0055cbf0(DEBRISKEY *key, DEBRIS_INFO *effect, f32 time) {
+  return GenDebIndex(key, effect, time);
+}
+
 extern i32 debris_sort_this_stack;
 
 extern struct debris_render_chunk_s *ParticleChunkRenderStack[5];
@@ -3229,6 +3234,16 @@ void DebrisDrawCalculateClipBoxes(DEBRIS_INFO *effect, DEBRISKEY *key) {
   key->clip_min = minimum;
   key->clip_max = extent;
   DebrisMtxCopyPrivate(&key->clip_matrix, &matrix);
+}
+
+// FUNCTION: LEGOBATMAN 0x0055e830
+DEBRISKEY *FUN_0055e830(i32 id) {
+  for (DEBRISKEY *key = debris_keystack; key != NULL; key = key->previous) {
+    if (key->trigger_second != -1 && key->trigger_second == id) {
+      return key;
+    }
+  }
+  return NULL;
 }
 
 void LinkDmaParticalSets(struct debris_particle_chunk_s **chunks, i32 count);

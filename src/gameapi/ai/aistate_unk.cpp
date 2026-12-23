@@ -153,12 +153,33 @@ struct ChainOwner {
 struct GMemPool;
 extern GMemPool *g_memPool;
 
+// FUNCTION: LEGOBATMAN 0x006a16b0
+char *Unk_006a16b0(i32 size) {
+  return ((ChainOwnerB *)g_memPool)->Alloc(size, 1, (i32) "CreepyCrawly", 0);
+}
+
+// Pool delete of a 0x20-byte block.
+// FUNCTION: LEGOBATMAN 0x006a16d0
+void Unk_006a16d0(void *p) { ((ChainOwner *)g_memPool)->Free(p, 0x20); }
+
 // FUNCTION: LEGOBATMAN 0x006a1710
 void Unk_006a1710(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006a1720
+char *Unk_006a1720(i32 size) {
+  return ((ChainOwnerB *)g_memPool)
+      ->Alloc(size, 1, (i32) "BugPitSplatterGrid", 0);
+}
 
 // Pool delete of a 0x60-byte block.
 // FUNCTION: LEGOBATMAN 0x006a1740
 void Unk_006a1740(void *p) { ((ChainOwner *)g_memPool)->Free(p, 0x60); }
+
+// FUNCTION: LEGOBATMAN 0x006a1780
+char *Unk_006a1780(i32 size) {
+  return ((ChainOwnerB *)g_memPool)
+      ->Alloc(size, 1, (i32) "BugPitDensityGrid", 0);
+}
 
 // FUNCTION: LEGOBATMAN 0x006a17a0
 void Unk_006a17a0(void *p) { ((ChainOwner *)g_memPool)->Free(p, 0x60); }
@@ -1398,6 +1419,41 @@ void FUN_006a7440(AISYSV *system, APIOBJECT *player_1, APIOBJECT *player_2) {
       } else {
         group->flags |= AIGROUP_ALL_DEAD;
       }
+    }
+  }
+}
+
+struct Unk_006a77b0Item {
+  u8 pad00[0x24];
+  f32 value; // 0x24
+};
+struct Unk_006a77b0Set {
+  u8 pad00[0x12];
+  u16 count; // 0x12
+  u8 pad14[0x80 - 0x14];
+  Unk_006a77b0Item *items; // 0x80
+};
+struct Unk_006a77e0List {
+  u8 count;               // 0x00
+  Unk_006a77b0Set **sets; // 0x04
+};
+struct Unk_006a77e0Obj {
+  u8 pad00[0x21c];
+  Unk_006a77e0List *list; // 0x21c
+};
+
+// FUNCTION: LEGOBATMAN 0x006a77b0
+void Unk_006a77b0(Unk_006a77b0Set *set) {
+  for (i32 i = 0; i < set->count; ++i) {
+    set->items[i].value = 0.0f;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006a77e0
+void Unk_006a77e0(Unk_006a77e0Obj *obj) {
+  for (i32 i = 0; i < obj->list->count; ++i) {
+    for (i32 k = 0; k < obj->list->sets[i]->count; ++k) {
+      obj->list->sets[i]->items[k].value = 0.0f;
     }
   }
 }

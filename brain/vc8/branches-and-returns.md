@@ -74,6 +74,11 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
   `c ? "A" : "B"` argument instead gives `mov eax, str` in each arm.
 - [confirmed] **A statement plus `return 0` duplicated in two branches** was written twice
   in the source.
+- [confirmed] **A float picked by a branch and stored to one field** is stored in each arm:
+  `if (c) p->f = a; else p->f = 1.0f;`. A ternary or a local spills it to the stack
+  (0x5f0650, 0x71f290); for a word it gives `movzx` instead of `mov cx` (0x4ce100).
+- [confirmed] **`if (a) Play(x); else if (b) Play(x);`**, not `if (a || b) Play(x);`, when the
+  argument is loaded on two paths before one shared call (0x5b8390; `End()` in 0x4b4a70).
 - [confirmed] **Identical if/else bodies** need the shared global store inside both
   branches, or cl merges them.
 - [confirmed] **`goto fail` into a later failure block** reproduces two failure tails

@@ -1317,6 +1317,16 @@ void FUN_0064e720(Obj64e720 *o, f32 a, f32 b) {
   }
 }
 
+extern f32 g_unk0094380c;
+
+// FUNCTION: LEGOBATMAN 0x0064e7d0
+f32 FUN_0064e7d0(f32 blend) {
+  i32 angle = (i32)((f64)blend * 16384.0);
+  f32 position =
+      (STATSPOSY - g_unk0094380c) * NuSinApprox(angle) + g_unk0094380c;
+  return position;
+}
+
 // FUNCTION: LEGOBATMAN 0x0064e810
 int FUN_0064e810(int unused, f32 *p) {
   if (p[9] > p[10]) {
@@ -1814,6 +1824,42 @@ i32 Text_SelectFont(TextFontView *t);
 void TextResetState_0059ef00(TextResetView *view);
 struct StatusWorld64;
 extern StatusWorld64 *g_unk00960894;
+
+struct Unk0064f480Info {
+  u8 pad0[0x7c];
+  u32 flags; // 0x7c
+};
+
+struct WORLDINFO;
+WORLDINFO *WorldInfo_CurrentlyActive(void);
+extern u32 g_unk00aca450;
+extern u32 *g_unk00ad0c10;
+
+struct Unk0064f480Obj {
+  u8 pad0[0xa8];
+  u32 fa8; // 0xa8
+  u8 pada[0xc5 - 0xac];
+  u8 count; // 0xc5
+  u8 padc6[0xd6 - 0xc6];
+  u8 state[0x28]; // 0xd6
+  u8 timer[0x28]; // 0xfe
+};
+
+// FUNCTION: LEGOBATMAN 0x0064f480
+i32 FUN_0064f480(Unk0064f480Obj *o) {
+  Unk0064f480Info *info =
+      *(Unk0064f480Info **)((u8 *)WorldInfo_CurrentlyActive() + 0x130);
+  if ((info == 0 || (info->flags & 0x4000)) && g_unk00ad0c10 != 0 &&
+      *g_unk00ad0c10 != g_unk00aca450) {
+    o->fa8 = *g_unk00ad0c10;
+    *g_unk00ad0c10 = g_unk00aca450;
+    o->state[o->count] = 5;
+    o->timer[o->count] = 0;
+    o->count++;
+    return 1;
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0064f500
 void FUN_0064f500(StatusPacket64 *packet, i32 selected, f32 alpha) {
@@ -2401,6 +2447,27 @@ struct StatusWorldMiniKitSets64 {
 extern i32 g_unk00ad15ac;
 float NuFmod(float a, float b);
 struct Unk47e300Player;
+
+struct Unk00650720Obj {
+  u8 pad0[0x84];
+  u8 type; // 0x84
+};
+
+struct Unk00650720Episode {
+  u8 pad0[4];
+  i16 type; // 0x4
+  u8 pad6[0x20 - 6];
+};
+
+// FUNCTION: LEGOBATMAN 0x00650720
+void FUN_00650720(Unk00650720Obj *o) {
+  if (g_unk00aca594 != 0 && o != 0 && g_unk00ad11c4 > 0 &&
+      ((Unk00650720Episode *)g_unk00ad11c0)[0].type == o->type) {
+    for (i32 i = 1; i < g_unk00ad11c4; i++) {
+      g_unk00aca594[((Unk00650720Episode *)g_unk00ad11c0)[i].type * 12 + 2] = 1;
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00650790
 void FUN_00650790(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale,

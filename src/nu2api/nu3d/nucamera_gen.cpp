@@ -676,6 +676,8 @@ extern f32 DAT_029f3d70;
 extern f32 DAT_029e640c;
 extern f32 DAT_029f3414;
 
+i32 Unk_00691d00(void);
+
 // FUNCTION: LEGOBATMAN 0x00716930
 int FUN_00716930(NUVEC *pts, int count, NUMTX *m) {
   NUMTX mtx;
@@ -713,6 +715,18 @@ int FUN_00716930(NUVEC *pts, int count, NUMTX *m) {
     common &= flags;
   }
   return common;
+}
+
+// FUNCTION: LEGOBATMAN 0x00716a40
+i32 Unk_00716a40(const void *a) {
+  return ((i32 (*)(const void *, const void *))Unk_00691d00)(
+             a, g_unk009a7050) == 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00716a60
+i32 Unk_00716a60(const void *a) {
+  return ((i32 (*)(const void *, const void *))Unk_00691d00)(
+             a, &g_unk009a7010) == 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00716a80

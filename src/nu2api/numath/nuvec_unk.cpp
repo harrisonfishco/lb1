@@ -24,6 +24,9 @@ static i32 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00684230
 static f32 NuCosApprox(i32 angle);
 
+// STUB: LEGOBATMAN 0x00684170
+u16 FUN_00684170(f32 sin) { return (u16)(0x4000 - NuASin(sin)); }
+
 // FUNCTION: LEGOBATMAN 0x00684240
 f32 FUN_00684240(f32 x) {
   f32 s = x + 1.5707963705062866;
@@ -140,6 +143,15 @@ static void NuVec4SseNormalise(NuVec4Sse *out, NuVec4Sse *src) {
 // Keeps NuVec4SseNormalise alive and static until its caller is in this file.
 void Unk_InlineUser_00684430(NuVec4Sse *out, NuVec4Sse *src) {
   NuVec4SseNormalise(out, src);
+}
+
+// FUNCTION: LEGOBATMAN 0x006844f0
+void FUN_006844f0(nuvec_s *out, nuvec_s *v, numtx_s *m) {
+  f32 y = v->x * m->m01 + v->y * m->m11 - v->z * m->m21 + m->m31;
+  f32 z = (v->z * m->m22) + (-(v->x * m->m02) - v->y * m->m12) - m->m32;
+  out->x = v->x * m->m00 + v->y * m->m10 - v->z * m->m20 + m->m30;
+  out->y = y;
+  out->z = z;
 }
 
 // from saga-pc nu2api/numath_includes.cpp
@@ -294,6 +306,13 @@ void NuVecSinCosScale(f32 *out, f32 scale, i32 angle) {
   out[0] = NuSinApprox(angle) * scale;
   out[1] = 0.0f;
   out[2] = NuSinApprox(angle + 0x4000) * scale;
+}
+
+// FUNCTION: LEGOBATMAN 0x00684b80
+void FUN_00684b80(f32 *out, f32 scale, i32 angle) {
+  out[0] = NuSinApprox(angle + 0x4000) * scale;
+  out[1] = 0.0f;
+  out[2] = NuSinApprox(angle) * -scale;
 }
 
 // FUNCTION: LEGOBATMAN 0x00684bc0
@@ -1608,6 +1627,14 @@ void NuMtxGetTranslation(numtx_s *m, nuvec_s *t) {
   t->z = m->m32;
 }
 
+// FUNCTION: LEGOBATMAN 0x00688230
+void FUN_00688230(i32 angle, f32 x, f32 z, f32 *rx, f32 *rz) {
+  f32 sine = NuSinApprox(angle);
+  f32 cosine = NuSinApprox(angle + 0x4000);
+  *rx = x * cosine - z * sine;
+  *rz = x * sine + z * cosine;
+}
+
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006876d0
 void NuMtxAlignX(numtx_s *m, nuvec_s *v) {
@@ -2235,6 +2262,12 @@ void Unk_00689050(f32 value) { g_unk00969628 = value; }
 f32 NuFloorF(f32 x) {
   f32 t = (f32)(int)x;
   return (f32)(t > x ? t - 1.0 : t);
+}
+
+// STUB: LEGOBATMAN 0x006890a0
+f32 FUN_006890a0(f32 value) {
+  f32 lower = NuFloorF(value);
+  return lower == value ? value : lower + 1.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x00689100

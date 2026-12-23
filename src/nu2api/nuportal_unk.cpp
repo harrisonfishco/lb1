@@ -342,6 +342,15 @@ f32 Unk_InlineUser_007179d0(i32 *modes, u32 *ticks, i32 *flags) {
          TimeUnitsToValue(ticks[2], modes[2], flags[2]);
 }
 
+// FUNCTION: LEGOBATMAN 0x00717a90
+i32 FUN_00717a90(i32 bar, i32 slot) {
+  NUTIMEBAR *b;
+  if (g_nuTimeBarEnabled == 0)
+    return 0;
+  b = (NUTIMEBAR *)g_timeBarTable[bar + 1];
+  return b->buffers[b->current[slot] + 2][slot];
+}
+
 // GLOBAL: LEGOBATMAN 0x029f3fd8
 extern i32 g_unk029f3fd8;
 
@@ -1981,6 +1990,35 @@ struct Unk0071a1c0Node {
   u8 pad1f0[8];
   f32 value; // 0x1f8
 };
+
+// The index-th (0-based) node of a list, or the last one with *at_end set.
+// FUNCTION: LEGOBATMAN 0x0071a140
+Unk0071a1c0Node *FUN_0071a140(Unk0071a1c0Node *node, i32 index, i32 *at_end) {
+  i32 end = 1;
+  if (node != NULL) {
+    end = 0;
+    for (i32 i = 0; i < index; i++) {
+      if (node->next == NULL) {
+        end = 1;
+        break;
+      }
+      node = node->next;
+    }
+  }
+  if (at_end != NULL)
+    *at_end = end;
+  return node;
+}
+
+// FUNCTION: LEGOBATMAN 0x0071a190
+i32 FUN_0071a190(Unk0071a1c0Node *node) {
+  if (node == NULL)
+    return 0;
+  i32 count = 1;
+  for (node = node->next; node != NULL; node = node->next)
+    count++;
+  return count;
+}
 
 // Sets the value of the index-th (1-based) node of a list.
 // FUNCTION: LEGOBATMAN 0x0071a1c0

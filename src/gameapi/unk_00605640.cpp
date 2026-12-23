@@ -303,14 +303,43 @@ static void Whipper_Smash(char *w) {
   GameAudio_PlaySfx(0x72, (nuvec_s *)(w + 0x58), 0, 0);
 }
 
-// Keeps Whipper_Smash alive and static until its caller (0x00605d80) is in this
-// file.
-void Unk_InlineUser_00605cb0(char *world) {
-  char *w = *(char **)(world + 0x5204);
-  if (w != 0) {
-    for (i32 i = 0; i < *(i32 *)(world + 0x5208); i++, w += 0x90) {
-      if ((w[0x6f] & 2) && (w[0x6f] & 1))
-        Whipper_Smash(w);
+struct WhipperAttached {
+  char pad0[0x34];
+  struct WhipperAttachedInfo {
+    char pad0[0x18];
+    i32 type;
+  } *info; // 0x34
+  char pad38[0xc4 - 0x38];
+  u8 bc4;
+};
+
+extern f32 FRAMETIME;
+
+// FUNCTION: LEGOBATMAN 0x00605d80
+void Whippers_LateUpdate(void *world_ptr, void *unused, f32 dt) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  WHIPPER *w = world->whippers;
+  if (w != NULL) {
+    for (i32 i = 0; i < world->whipper_count; i++, w++) {
+      if (w->visible && w->active) {
+        WhipperAttached *obj = (WhipperAttached *)w->p8c;
+        if (obj != NULL) {
+          if (obj->info->type == 2) {
+            w->whipped = 1;
+            if (!obj->bc4)
+              Whipper_Smash((char *)w);
+          } else {
+            w->whipped = 0;
+          }
+        } else if (w->f78 > 0.0f) {
+          f32 t = w->f78 - FRAMETIME;
+          w->f78 = t;
+          if (t <= 0.0f) {
+            w->f78 = 0.0f;
+            w->whipped = 0;
+          }
+        }
+      }
     }
   }
 }

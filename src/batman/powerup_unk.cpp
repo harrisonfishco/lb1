@@ -675,6 +675,21 @@ f32 NuFmod(f32 a, f32 b);
 void Hint_SetHintFromId(i32 id, i32 force, i32 allow_completed);
 i32 RotDiff(u16 current, u16 target);
 
+// GLOBAL: LEGOBATMAN 0x00851bb8
+extern const f64 g_unk00851bb8;
+// GLOBAL: LEGOBATMAN 0x009c8f30
+extern f32 g_unk009c8f30;
+extern i32 g_unk00ab0950;
+
+struct CoinPartViewImpact {
+  char pad0[0x30];
+  nuvec_s position; // 0x30
+  char pad3c[0x80 - 0x3c];
+  nuvec_s velocity; // 0x80
+  char pad8c[0x142 - 0x8c];
+  i16 part_id; // 0x142
+};
+
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048cae0
 void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
@@ -738,6 +753,31 @@ GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
                                     f32 *distance_squared, i32 horizontal_only,
                                     i32 (*filter)(GameObject_s *));
 f32 SeekValF(f32 current, f32 target, f32 rate);
+
+// from saga-pc legogame/gizmopickup.cpp
+// FUNCTION: LEGOBATMAN 0x0048cdc0
+void PartImpact_Coin(PART_s *part) {
+  CoinPartViewImpact *p = (CoinPartViewImpact *)part;
+  if (g_unk009c8f30 <= 0.0f) {
+    f32 speed = NuVecMag(&p->velocity);
+    if (speed > 0.0f) {
+      if (speed > 1.5f) {
+        speed = 1.5f;
+      }
+      speed = NuSinApprox(
+          0x4000 - (i32)((g_unk00851bb8 - speed) / g_unk00851bb8 * -16384.0));
+      if (g_unk00ab0950 != 0) {
+        PlaySfxAndSetVolume("PickupCoin", &p->position, speed);
+        g_unk009c8f30 = 0.1f;
+      } else if (p->part_id >= 0x96 && p->part_id <= 0x99) {
+        PlaySfxAndSetVolume("CoinDropS", &p->position, speed);
+      } else {
+        PlaySfxAndSetVolume("CoinDropG", &p->position, speed);
+      }
+    }
+  }
+  NuVecAdd(&p->velocity, &g_unk009c59e4, &p->velocity);
+}
 
 // from saga-pc legogame/gizmopickup.cpp (PartMove_VehiclePickup)
 // FUNCTION: LEGOBATMAN 0x0048cf80
@@ -1391,6 +1431,25 @@ void FUN_0048e4a0(void *world, PupPickupView *pickup, int type, void *object,
                   int flags) {
   FUN_0048c970((nuvec_s *)&pickup->position);
   NewBuzz(**(nupad_s ***)((char *)object + 0x112c), 0.2f, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x0048e440
+void FUN_0048e440(void *world, PupPickupView *pickup, int type, void *object,
+                  int flags) {
+  ((void (*)(nuvec_s *, char *, u16, i32))FUN_0048cae0)(
+      (nuvec_s *)&pickup->position, (char *)pickup,
+      *(u16 *)((char *)pickup + 0x26), flags);
+  if (object != 0) {
+    NewBuzz(**(nupad_s ***)((char *)object + 0x112c), 0.2f, 0);
+  }
+}
+
+// from saga-pc legogame/gizmopickup.cpp
+// FUNCTION: LEGOBATMAN 0x0048e4e0
+void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
+                      void *object, int flags) {
+  ((void (*)(PowerObjView *, nuvec_s *, i32))FUN_0048db00)(
+      (PowerObjView *)object, (nuvec_s *)&pickup->position, flags);
 }
 
 extern unsigned char DAT_0093e5a0[4];

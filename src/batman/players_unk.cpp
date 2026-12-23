@@ -194,6 +194,14 @@ void SetKillPartMom(NUVEC *momentum) {
 struct APIDEBRISSYS_s;
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
+// FUNCTION: LEGOBATMAN 0x0043d8f0
+static void FUN_0043d8f0(void *part) {
+  nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x78, position);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x79, position);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x7a, position);
+}
+
 // from saga-pc legogame/game_obj.cpp (TiePart_KillExplode)
 // FUNCTION: LEGOBATMAN 0x0043d950
 static void FUN_0043d950(void *part) {
@@ -228,7 +236,9 @@ struct Unk43eb20Obj {
   u32 f1418;
 };
 
-void FUN_00505100(void *p, int a, int b, int c, f32 d, int e, int f, f32 g);
+void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
+                  f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
+                  f32 amp);
 struct Unk43eab0Obj {
   char pad0[0x1160];
   void *f1160;
@@ -688,7 +698,6 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
 }
 
 void FUN_0043d8c0(void *);
-void FUN_0043d8f0(void *);
 void FUN_0043d9a0(void *);
 extern nuvec_s g_unk0095fd20;
 extern nuvec_s v000;
@@ -763,9 +772,9 @@ void KillParts_VEHICLE(KnPartParams *params, i32 part, i32 mode, KnObj *obj,
 
 // FUNCTION: LEGOBATMAN 0x0043eab0
 void FUN_0043eab0(Unk43eab0Obj *o, int a, f32 f) {
-  FUN_00505100(o, -1, -1, a, f, 0, 0, 0.0f);
+  FUN_0043de90((GameObject_s *)o, -1, -1, a, f, 0, 0, 0.0f);
   if (o->f1160)
-    FUN_00505100(o->f1160, -1, -1, a, f, 0, 0, 0.0f);
+    FUN_0043de90((GameObject_s *)o->f1160, -1, -1, a, f, 0, 0, 0.0f);
 }
 
 // FUNCTION: LEGOBATMAN 0x0043eb20

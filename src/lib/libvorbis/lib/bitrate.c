@@ -259,3 +259,20 @@ int vorbis_bitrate_flushpacket(vorbis_dsp_state *vd,ogg_packet *op){
   bm->vb=0;
   return(1);
 }
+
+// The out-of-line copy of scales.h's todB (x in eax).
+// FUNCTION: LEGOBATMAN 0x00550a90
+static __declspec(noinline) float todB(const float *x){
+  union {
+    ogg_uint32_t i;
+    float f;
+  } ix;
+  ix.f = *x;
+  ix.i = ix.i&0x7fffffff;
+  return (float)(ix.i * 7.17711438e-7f -764.6161886f);
+}
+
+// Keeps todB alive and static: its callers are not in this file.
+float Unk_InlineUser_00550a90(const float *x){
+  return todB(x);
+}
