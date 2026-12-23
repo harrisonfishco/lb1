@@ -850,7 +850,7 @@ struct BatarangRicochet40eb80 {
   u8 flags;
 };
 
-// Returns an i16 in the original, as jumping_unk.cpp's Jumping_AcosFromSin.
+// Returns an i16 in the original, as move_unk.cpp's Jumping_AcosFromSin.
 static __inline i16 BatarangACos(f32 ratio) {
   return 0x4000 - ((i16 (*)(f32))NuASin)(ratio);
 }

@@ -815,7 +815,7 @@ void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
   }
 }
 
-// As jumping_unk.cpp's Jumping_AcosFromSin.
+// As move_unk.cpp's Jumping_AcosFromSin.
 static __inline i16 TorpedoACos(f32 ratio) { return 0x4000 - NuASin(ratio); }
 
 void *GetTurretTorpedoPacket();
