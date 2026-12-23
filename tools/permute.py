@@ -48,6 +48,12 @@ so an interrupted pass resumes with the same command (delete the file to start
 over). A better score is only a lead: check in tools/match.py that the original
 has the instructions the new spelling adds (`reload` often gains score without).
 
+`--each entries [FUNC]` is for operands the compiler takes the other way round
+(`tools/c2trace.py operands`): it tries the behaviour-preserving spellings that
+change how many expression entries or which symbol come first
+(mutate.ENTRY_KINDS), on the code up to the last differing line that has such a
+pair, and then two of them at a time.
+
 Ported from saga-pc's tools/matching/permute2.py (GPL-3.0,
 https://github.com/opensagadev/saga-pc): the search policy and the minimiser
 (hunks_of, rebuild, hunk_groups, minimise) are theirs; compiling and scoring
@@ -58,6 +64,7 @@ import argparse
 import collections
 import copy
 import difflib
+import itertools
 import json
 import multiprocessing
 import os
@@ -72,6 +79,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "loop"))
 import attempt  # noqa: E402
 import brief  # noqa: E402
+import c2trace  # noqa: E402
 import diffclass  # noqa: E402
 import fuzzy  # noqa: E402
 import match  # noqa: E402
@@ -560,6 +568,28 @@ def run(sel, args, record):
 
 # --- one kind at a time (--each) -------------------------------------------
 
+PAIRS = 600  # two sites at once: the most variants tried in one round
+
+
+def shiftable(src, addr, name, symbol):
+    """The last line that differs from the original and holds a pair c2 ordered by entry or symbol
+    numbers, or 0: code after it cannot change those numbers."""
+    events, listing = c2trace.trace("operands", src, addr, symbol)
+    base = c2trace.function_base(listing, symbol, name.split("::")[-1], src.read_text(errors="replace"))
+    lines, _ = c2trace.differing_lines(src, addr, name, listing, symbol)
+    lines |= {line + 1 for line in lines}
+    pairs, _, _ = c2trace.operand_pairs(events, base)
+    return max((max(p["at"] & lines) for p in pairs.values() if p["at"] & lines), default=0)
+
+
+def rounds(sites, got, best):
+    """Every two of `sites` (for `entries`, where one more number often does nothing alone), those
+    that cost nothing on their own first. `got` is each site's result, in order."""
+    harmless = [r is not None and "error" not in r and key(r)[0] >= key(best)[0] for r in got]
+    order = sorted(itertools.combinations(range(len(sites)), 2), key=lambda p: -(harmless[p[0]] + harmless[p[1]]))
+    return [[sites[i], sites[j]] for i, j in order if not sites[i].overlaps(sites[j])][:PAIRS]
+
+
 def each(job):
     """Greedy pass over the sites of `kinds` for one function: (address, report line or None)."""
     addr, kinds = job
@@ -573,11 +603,17 @@ def each(job):
         judge = attempt.Judge()
         parser = mutate.Parser(src, rewrite.analysis_args(src))
         code, path, symbol, first, best = text[start:end], [], None, None, None
+        entries, limit = "entries" in kinds, None
+        if entries:
+            kinds = kinds | mutate.ENTRY_KINDS
         while len(path) < 12:
             whole = prefix + code + suffix
             tu = parser.parse(whole)
             func = mutate.Function(tu, whole, src, name.split("::")[-1], offset=attempt.span(whole, addr)[1])
             sites = [s for s in mutate.sites(func) if s.kind in kinds]
+            if limit:
+                end_of_limit = sum(len(line) for line in whole.splitlines(True)[:limit])
+                sites = [s for s in sites if s.edits[0][0] < end_of_limit]
             if not sites:
                 break
             if first is None:
@@ -585,24 +621,49 @@ def each(job):
                 if "error" in first or first["exact"]:
                     return job[0], None
                 symbol = judge.symbol(src, addr, name, work / "main" / "out.obj")
-            codes = [mutate.apply(whole, [s])[start:] for s in sites]
-            codes = [c[:len(c) - len(suffix)] for c in codes]
+                if entries:
+                    limit = shiftable(src, addr, name, symbol)
+                    if not limit:
+                        return job[0], f"{addr:#010x} no operand sort on the lines that differ"
+                    continue
             try:
                 unit = reduced.Unit(src, whole, start, start + len(code), tu, work / "unit")
                 unit.fit(code, symbol, attempt.read_function(work / "main" / "out.obj", symbol))
-                got = [judge.rank(addr, *g) if g else {"error": "compile"} for g in unit.compile(codes, symbol)]
             except LookupError:
-                got = [judge.evaluate(src, addr, name, c, work / "full", text=text, symbol=symbol) for c in codes]
-            better = sorted((i for i, r in enumerate(got) if "error" not in r and key(r) > key(best)),
-                            key=lambda i: key(got[i]), reverse=True)
-            for i in better[:3]:
-                result = judge.evaluate(src, addr, name, codes[i], work / "main", text=text, symbol=symbol)
-                if "error" not in result and key(result) > key(best):
-                    code, best = codes[i], result
-                    path.append(sites[i].kind)
+                unit = None
+
+            def score(variants):
+                codes = [mutate.apply(whole, v)[start:] for v in variants]
+                codes = [c[:len(c) - len(suffix)] for c in codes]
+                if unit:
+                    got = [judge.rank(addr, *g) if g else {"error": "compile"} for g in unit.compile(codes, symbol)]
+                else:
+                    got = [judge.evaluate(src, addr, name, c, work / "full", text=text, symbol=symbol) for c in codes]
+                return codes, got
+
+            def take(variants, codes, got):
+                """Move to the best variant the whole file confirms. A rewrite that is only right
+                when it is exact (Site.safe) is taken only then."""
+                nonlocal code, best
+                better = sorted((i for i, r in enumerate(got) if "error" not in r and key(r) > key(best)
+                                 and (r["exact"] or all(s.safe for s in variants[i]))),
+                                key=lambda i: key(got[i]), reverse=True)
+                for i in better[:3]:
+                    result = judge.evaluate(src, addr, name, codes[i], work / "main", text=text, symbol=symbol)
+                    if "error" not in result and key(result) > key(best):
+                        code, best = codes[i], result
+                        path.extend(s.kind for s in variants[i])
+                        return True
+                return False
+
+            singles = [[s] for s in sites]
+            codes, got = score(singles)
+            if not take(singles, codes, got):
+                if not entries:
                     break
-            else:
-                break
+                pairs = rounds(sites, got, best)
+                if not pairs or not take(pairs, *score(pairs)):
+                    break
             if best["exact"]:
                 break
         if not path:
@@ -611,7 +672,7 @@ def each(job):
         (WORK / f"{addr:08x}.patch").write_text(unified(src, text, prefix + code + suffix), encoding="latin-1")
         score = "EXACT" if best["exact"] else best["score"]
         return job[0], f"{addr:#010x} {first['score']} -> {score} {'+'.join(path)} {rel} {name}"
-    except (OSError, ValueError, LookupError, UnicodeError) as e:  # one stub must not stop the pass
+    except (OSError, ValueError, LookupError, UnicodeError, c2trace.TraceError) as e:  # one stub must not stop the pass
         return job[0], f"{addr:#010x} skipped: {e}"
     finally:
         shutil.rmtree(work, ignore_errors=True)

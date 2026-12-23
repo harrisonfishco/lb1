@@ -51,6 +51,9 @@ WIDTHS = {"i32": ["i16", "i8"], "u32": ["u16", "u8"], "i16": ["i32", "i8"], "u16
           "unsigned int": ["unsigned short", "unsigned char"], "short": ["int"],
           "unsigned short": ["unsigned int"], "char": ["int"], "unsigned char": ["unsigned int"]}
 FLOATS = rewrite.FLOATS
+INTEGERS = {ci.TypeKind.BOOL, ci.TypeKind.CHAR_U, ci.TypeKind.UCHAR, ci.TypeKind.USHORT, ci.TypeKind.UINT,
+            ci.TypeKind.ULONG, ci.TypeKind.ULONGLONG, ci.TypeKind.CHAR_S, ci.TypeKind.SCHAR, ci.TypeKind.SHORT,
+            ci.TypeKind.INT, ci.TypeKind.LONG, ci.TypeKind.LONGLONG, ci.TypeKind.ENUM}
 # rewrite.py rules and their labels (natural, and whether their own `safe` flag is kept).
 REWRITE_RULES = {
     "inline_local": True, "invert_if": True, "guard_to_else": True, "else_to_guard": True,
@@ -1469,7 +1472,125 @@ def _written(func, node):
     return None if address else MEMORY  # an address alone writes nothing
 
 
-RULES = [rule_decl_order, rule_split_multi_decl, rule_copy_param, rule_reuse_variable, rule_split_local,
+def rule_entries(func):
+    """Other spellings of the same test or copy, which make another number of expression entries.
+
+    c2 orders the operands of an operation by the entry numbers of the expressions in them
+    (brain/vc8/x87.md), so code that computes the same thing on an earlier line can still swap them."""
+    conditions = []
+    for node in func.nodes:
+        if node.kind in (K.IF_STMT, K.WHILE_STMT, K.CONDITIONAL_OPERATOR):
+            conditions.append(func.children(node)[0])
+        elif node.kind == K.DO_STMT:
+            conditions.append(func.children(node)[-1])
+        elif node.kind == K.UNARY_OPERATOR and func.src(node).startswith("!"):
+            conditions.extend(func.children(node))
+        elif node.kind == K.BINARY_OPERATOR and func.operator(node) in ("&&", "||"):
+            conditions.extend(func.children(node))
+    for cond in conditions:
+        node = rewrite.strip(cond)
+        a, b = func.span(cond)
+        for text in _truth_spellings(func, node):
+            yield Site([(a, b, text)], "entries", f"line {cond.location.line}")
+    yield from _partial_copies(func)
+
+
+def _truth_spellings(func, node):
+    """Other ways to write `node` where only whether it is zero matters."""
+    scalar = node.type.get_canonical()
+    pointer = scalar.kind == ci.TypeKind.POINTER
+    zero = "NULL" if pointer else "0"
+    if node.kind == K.UNARY_OPERATOR and func.src(node).startswith("!"):
+        inner = rewrite.strip(func.children(node)[0])
+        kind = inner.type.get_canonical().kind
+        if kind == ci.TypeKind.POINTER or kind in INTEGERS:
+            yield f"{rewrite.paren(func.src(inner))} == {'NULL' if kind == ci.TypeKind.POINTER else '0'}"
+            bit = _bit_test(func, inner)
+            if bit:
+                yield f"!({bit})"
+        return
+    if node.kind == K.BINARY_OPERATOR and func.operator(node) in ("==", "!="):
+        left, right = func.children(node)
+        inner = rewrite.strip(left)
+        if func.src(right).strip() not in ("0", "NULL") or rewrite.is_float(inner):
+            return
+        negated = "!" if func.operator(node) == "==" else ""
+        for text in (func.src(inner), _bit_test(func, inner)):
+            if text:
+                yield f"!({text})" if negated else text
+        return
+    if node.kind == K.BINARY_OPERATOR and func.operator(node) in ("&&", "||", "<", "<=", ">", ">="):
+        return
+    if pointer or scalar.kind in INTEGERS:
+        yield f"{rewrite.paren(func.src(node))} != {zero}"
+        bit = _bit_test(func, node)
+        if bit:
+            yield bit
+
+
+def _bit_test(func, node):
+    """`x & 0x20` <-> `(x >> 5) & 1`, or None."""
+    if node.kind != K.BINARY_OPERATOR or func.operator(node) != "&":
+        return None
+    left, right = func.children(node)
+    mask, value = func.src(right).strip(), rewrite.strip(left)
+    if not re.fullmatch(r"0x[0-9a-fA-F]+|\d+", mask):
+        return None
+    bits = int(mask, 0)
+    if bits == 1 and value.kind == K.BINARY_OPERATOR and func.operator(value) == ">>":
+        value, count = func.children(value)
+        count = func.src(count).strip()
+        if not count.isdigit():
+            return None
+        return f"{rewrite.paren(func.src(value))} & {1 << int(count):#x}"
+    if bits < 2 or bits & (bits - 1):
+        return None
+    return f"({rewrite.paren(func.src(value))} >> {bits.bit_length() - 1}) & 1"
+
+
+def _partial_copies(func):
+    """`T a; a.y = b.y;` <-> `a = b;` or a copy of every member, while `a` still holds nothing."""
+    for compound in [func.body, *(n for n in func.nodes if n.kind == K.COMPOUND_STMT)]:
+        stmts = func.children(compound)
+        # by the text: clang gives a struct declared without one an implicit constructor call
+        declared = [d for s in stmts if s.kind == K.DECL_STMT for d in func.children(s)
+                    if d.kind == K.VAR_DECL and not re.search(r"[=({]", func.src(d))]
+        for decl in declared:
+            uses = func.uses(decl)
+            if not uses:
+                continue
+            first = min(uses, key=lambda n: n.extent.start.offset)
+            i = func.top_index(first, stmts)
+            parsed = None if i is None else _member_copy(func, rewrite.strip(stmts[i]))
+            if parsed is None or parsed[0] != decl.spelling:
+                continue
+            target, source, _, record = parsed
+            fields = list(record.get_fields())
+            if any(f.type.get_canonical().kind in (ci.TypeKind.RECORD, ci.TypeKind.CONSTANTARRAY) for f in fields):
+                continue
+            j = i + 1
+            while j < len(stmts) and (p := _member_copy(func, rewrite.strip(stmts[j]))) and p[:2] == (target, source):
+                j += 1
+            if j - i == len(fields):
+                continue  # the whole struct: members_to_struct
+            a, b = func.full(stmts[i])[0], func.full(stmts[j - 1])[1]
+            indent = _indent(func, stmts[i])
+            yield Site([(a, b, f"{target} = {source};")], "entries", f"{target} = {source}")
+            members = ("\n" + indent).join(f"{target}.{f.spelling} = {source}.{f.spelling};" for f in fields)
+            yield Site([(a, b, members)], "entries", f"{target} members")
+
+
+# What `permute.py --each entries` tries: the rule above and the ones that add or drop an entry, or
+# change which symbol the function mentions first.
+ENTRY_KINDS = frozenset({
+    "entries", "members_to_struct", "struct_to_members", "temp_expr", "inline_local", "forward_temp",
+    "hoist_load", "reload", "keep_value", "read_back", "two_steps", "one_step", "merge_assign",
+    "compound_assign", "expand_assign", "swap_decls", "sink_decl", "hoist_decl", "decl_order",
+    "split_init", "join_init", "element_pointer", "inline_pointer", "nest_test", "join_test",
+})
+
+
+RULES = [rule_entries, rule_decl_order, rule_split_multi_decl, rule_copy_param, rule_reuse_variable, rule_split_local,
          rule_temp_expr, rule_hoist_load, rule_reassociate, rule_incdec, rule_loop_form, rule_guard_tail,
          rule_ternary, rule_element_pointer, rule_inline_pointer, rule_inline_cast, rule_int_type, rule_struct_copy,
          rule_decl_init, rule_stored_value, rule_two_steps, rule_override, rule_switch, rule_nest_test, rule_guard_loop,
@@ -1491,6 +1612,8 @@ def sites(func, unnatural=False):
                     continue
                 if not site.edits or site.edits in seen or func.hides(site.edits):
                     continue
+                if len({e[:2] for e in site.edits}) < len(site.edits):
+                    continue  # a node from a macro has an empty span: apply() cannot order its edits
                 seen.add(site.edits)
                 out.append(site)
         except (ValueError, StopIteration, AttributeError, IndexError, KeyError):

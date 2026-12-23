@@ -1106,9 +1106,8 @@ def moved(key, leaves, kinds, start, step):
     return key & ~0xFFFF | low & 0xFFFF
 
 
-def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
-    """The last phase's pairs on the lines that differ from the original, and what would reverse each."""
-    names = {(kind, number): demangled(plain(name or "?")) for kind, number, name in symbol_numbers(events)}
+def operand_pairs(events, base=0):
+    """The last phase's sorted pairs, and the line and the meaning of every entry."""
     where, meaning, pairs = {}, {}, {}
     for event in events:
         if event["e"] == "phase":
@@ -1124,6 +1123,13 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
             pair["sides"] = first, second
             if event.get("line"):
                 pair["at"].add(base + event["line"] - 1)
+    return pairs, where, meaning
+
+
+def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
+    """The last phase's pairs on the lines that differ from the original, and what would reverse each."""
+    names = {(kind, number): demangled(plain(name or "?")) for kind, number, name in symbol_numbers(events)}
+    pairs, where, meaning = operand_pairs(events, base)
 
     def known(leaf):
         kind, number, _ = leaf
