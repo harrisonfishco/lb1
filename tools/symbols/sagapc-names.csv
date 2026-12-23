@@ -1,6 +1,5 @@
 # written by tools/sagapc_match.py --names: saga-pc (also in ref/saga) or saga-pc-guess (a hint); a Mac name in pc-names.csv wins
 pc_addr,name,method
-00404450,D3DXMATRIX::D3DXMATRIX,saga-pc-guess
 004045d0,PC_CONTROL_SCREEN::IsScreenActive,saga-pc-guess
 004045e0,PC_CONTROL_SCREEN::GetSavedPort,saga-pc-guess
 004045f0,PC_CONTROL_SCREEN::SetPlaySoundFn,saga-pc-guess
@@ -41,7 +40,6 @@ pc_addr,name,method
 0042dfc0,GetNumLocalPlayers,saga-pc
 00431a80,AdaptiveDifficultyReset,saga-pc-guess
 004327a0,GizBuildit_AutoBuildPos_Game,saga-pc
-00436db0,Episodes_CompleteAllSuperStories,saga-pc
 00437420,SpeedBlur_Update,saga-pc
 00439f80,BuildRippleMtx,saga-pc
 0043d880,SetKillPartMom,saga-pc
@@ -56,12 +54,9 @@ pc_addr,name,method
 0044d7e0,Condition_TurretAlive,saga-pc
 0044ff10,Condition_MessageInit,saga-pc
 00477e00,CurrentHintAlpha,saga-pc
-00483ae0,GizActions_PlaySpecial,saga-pc
-00483c90,GizActions_PlayForce,saga-pc
 00486a60,GizForces_AddLevelSfx,saga-pc
 00486f40,GizForce_PlayForwardsFn,saga-pc-guess
 00486fc0,GizForce_PlayBackwardsFn,saga-pc-guess
-00487180,GizForce_AddToStack,saga-pc-guess
 004871e0,ForceGroupPop,saga-pc-guess
 00487520,GizForces_AngleToForce,saga-pc
 00487b30,GizForces_StoreProgress,saga-pc
@@ -132,7 +127,6 @@ pc_addr,name,method
 004fc2c0,GetTorpedoPacket,saga-pc
 004fc310,FreeTorpedoPacket,saga-pc
 004fc3a0,DropTorpedoPickups,saga-pc
-0050a340,DeathStarBattleDReset,saga-pc
 00512bd0,VuMtx::SetTranslation,saga-pc-guess
 00518470,VuVec::DividedBy,saga-pc-guess
 0051c7d0,PC_INPUT_RUNTIME::SetSuppressKey,saga-pc-guess
@@ -152,6 +146,7 @@ pc_addr,name,method
 0051d5f0,PC_INPUT_RUNTIME::FindConfig,saga-pc-guess
 0051d710,PC_INPUT_RUNTIME::FindConfigByName,saga-pc-guess
 0051d7f0,PC_INPUT_RUNTIME::SetPreferredKey,saga-pc-guess
+0051d800,PC_INPUT_RUNTIME::InstallConfig,saga-pc-guess
 0051d9b0,PC_INPUT_RUNTIME::InitXInputCaps,saga-pc-guess
 0051dc00,PC_INPUT_RUNTIME::FindButtonCommand,saga-pc-guess
 0051dc40,PC_INPUT_RUNTIME::FindAxisCommand,saga-pc-guess
@@ -345,8 +340,6 @@ pc_addr,name,method
 0052a5b0,PCGraphicsModeCompare,saga-pc-guess
 0052abd0,PC_DEVICE_BACKEND::GetMultisampleType,saga-pc-guess
 0052e580,PC_NATIVE_DEBUG_STATE::InitializeHeader,saga-pc-guess
-0052e820,PCNativeDebugPrintAt,saga-pc-guess
-0052e840,PCNativeDebugFormat,saga-pc-guess
 0052fcd0,PC_NATIVE_DEBUG_STATE::PC_NATIVE_DEBUG_STATE,saga-pc-guess
 0052fdc0,PC_DEVICE_STATE_CACHE::Invalidate,saga-pc-guess
 0052ff20,PCDeviceClear,saga-pc-guess
@@ -482,7 +475,6 @@ pc_addr,name,method
 00536860,NuMusic::PauseTrack,saga-pc
 00536900,NuMusic::ResumeTrack,saga-pc
 005369a0,NuMusic::SelectTrackByHandle,saga-pc
-00536a80,NuMusic::GetTrackHandle,saga-pc
 00536bf0,NuMusic::GetStatus,saga-pc
 00536d10,NuMusic::xIndex,saga-pc
 00536d50,NuMusic::xNoDuck,saga-pc
@@ -610,7 +602,6 @@ pc_addr,name,method
 0055f880,DebrisReScale,saga-pc-guess
 0055fb90,DebrisGetInfo,saga-pc-guess
 0055fbc0,DebrisGetCycleTime,saga-pc-guess
-0055fe40,LookupDebrisEffect,saga-pc-guess
 0055fe70,CameraEmitterDistance,saga-pc-guess
 0055fe90,DebrisFindAllOfType,saga-pc-guess
 0055ff80,DebrisGetRingProperties,saga-pc-guess
@@ -641,6 +632,9 @@ pc_addr,name,method
 00561780,GetIndGrassClump,saga-pc
 005617a0,edgraSetup,saga-pc-guess
 00562100,edgraClumpsReset,saga-pc-guess
+00562d30,ReadTerrain,saga-pc
+00565490,TerrDrawPlat,saga-pc
+00565b00,TerrDrawPlatCol,saga-pc
 005666c0,DrawWallSpline,saga-pc
 00567960,InsidePolLines,saga-pc
 0056ba30,CheckSphere,saga-pc
@@ -718,12 +712,14 @@ pc_addr,name,method
 0058b940,fogAlloc,saga-pc-guess
 0058b9d0,rtlSetShadowFlickerScale,saga-pc-guess
 0058b9f0,rtlSetShadowFlickerBlendTime,saga-pc-guess
+0058bf20,rtlSaveSet,saga-pc-guess
 0058c2b0,InsertAntiLight,saga-pc
 0058c2d0,ApplyAntilights,saga-pc
 0058c410,rtlSetModifiers,saga-pc-guess
 0058cb50,GetNextRTL,saga-pc
 0058e140,RtlApplyModifiersToChainPrivate,saga-pc-guess
 0058e2e0,RtlApplyModifiersToSinglePrivate,saga-pc-guess
+0058e330,RtlProcessLightPrivate,saga-pc-guess
 0058e7b0,rtlFrameUpdate,saga-pc-guess
 0058e8d0,edrtlCalculateBurnout,saga-pc-guess
 0058ed40,edrtlCalculateBurnoutEx,saga-pc-guess
@@ -733,8 +729,6 @@ pc_addr,name,method
 005968b0,APIObjectVelocities,saga-pc-guess
 00596960,APIObjectCollision,saga-pc-guess
 00599030,APIObjectRegisterAnimRedirect,saga-pc-guess
-0059a370,EvalModelAnim,saga-pc-guess
-0059a6d0,BlendTimeBetweenAnims,saga-pc-guess
 0059b710,APITransparentInit,saga-pc-guess
 0059dfc0,Text_StripComments,saga-pc
 0059e050,IntroText_SetTextID,saga-pc
@@ -773,12 +767,6 @@ pc_addr,name,method
 005a5ac0,DrawPauseFade,saga-pc
 005a5fb0,NoRender,saga-pc
 005abae0,Grapple_QuantizeAngle,saga-pc-guess
-005ae280,SeekVec,saga-pc
-005ae2e0,CapVec,saga-pc
-005ae370,SphereSphereOverlap,saga-pc
-005ae3e0,SphereSphereOverlapScaleY,saga-pc
-005ae490,OnOrInsidePlane,saga-pc
-005ae580,OnOrOutsidePlane,saga-pc
 005ae770,SeekRot,saga-pc
 005ae950,PushingTowardsAngle,saga-pc
 005ae9a0,AnglesBetweenPoints,saga-pc
@@ -786,10 +774,8 @@ pc_addr,name,method
 005aec10,RotateGameMatrix,saga-pc
 005aee80,MatrixReflectionVU0_AXISY,saga-pc
 005aeef0,InterpolateRotationMatrix,saga-pc
-005aef70,QuatInterpolateRotationMatrix,saga-pc
 005af110,BlobShadowFade,saga-pc
 005af1d0,SplinePointAngles,saga-pc
-005af300,PointAlongSpline,saga-pc
 005af530,SplineLength,saga-pc
 005af620,LineCrossedXZ,saga-pc
 005afa40,XZLinesIntersect,saga-pc
@@ -803,7 +789,6 @@ pc_addr,name,method
 005b1780,DrawPanel3DObjectNoAlpha,saga-pc
 005b6800,GizSpinner_GetNearestTargetPoint,saga-pc
 005bd1b0,GizmoClearErrorLog,saga-pc-guess
-005bd230,Gizmo_FindNuSpecial,saga-pc
 005bdc30,NewGameMode,saga-pc
 005bdc90,InitSuperStory,saga-pc
 005bdd10,Game_Exit,saga-pc
@@ -822,11 +807,11 @@ pc_addr,name,method
 005d4f20,Hint_SaveBits,saga-pc
 005d4f60,Hint_SaveGameState,saga-pc
 005d50c0,Hint_Draw,saga-pc
-005d52a0,Hint_SetHintFromId,saga-pc
 005d77e0,StreakNodeFree,saga-pc-guess
 005d7820,StreakNodeAlloc,saga-pc-guess
 005d7850,StreakHeaderFree,saga-pc-guess
 005d78d0,StreakBezierPointPrivate,saga-pc-guess
+005d7fe0,DrawStreaks,saga-pc
 005d8750,RemapTypeFlagToBlowupFlag,saga-pc
 005d8780,RemapAllTypeFlagsToBlowupFlags,saga-pc
 005e4980,CreateClimbObjectSys,saga-pc
@@ -857,8 +842,6 @@ pc_addr,name,method
 00616ed0,Minicam_ClearDeltas,saga-pc
 00616f50,Minicam_ResetForNextCommand,saga-pc
 00617030,Minicam_CalcCamPos,saga-pc
-0061afb0,CutScene_FindInst,saga-pc
-0061b000,CutScene_Find,saga-pc
 0061b050,CutSceneRebindPlayerCharactersPrivate,saga-pc-guess
 0061b290,CutScene_EvalCharacter,saga-pc
 0061b320,CutScene_CreateCharacterInstance,saga-pc
@@ -1038,7 +1021,6 @@ pc_addr,name,method
 00685270,NuVec4Scale,saga-pc
 006852a0,NuVec4ScaleAccum,saga-pc-guess
 00685320,NuVec4Sub,saga-pc-guess
-00685350,NuVec4MtxTransform,saga-pc
 00685490,NuVec4Max,saga-pc-guess
 00685510,NuVec4Min,saga-pc-guess
 00685590,NuVec4Mag,saga-pc-guess
@@ -1144,11 +1126,6 @@ pc_addr,name,method
 0068f760,NuAngAtanQuadrant,saga-pc-guess
 0068f7b0,NuAngAtanQuadrantInterp,saga-pc-guess
 0068f8f0,NuAngAtanQuadrantInterpF,saga-pc-guess
-0068fbc0,NuAtan2DAF,saga-pc
-0068fcc0,NuAngAdd,saga-pc
-0068fce0,NuAngSub,saga-pc
-0068fd00,NuPower2,saga-pc
-0068fd30,NuAng2AltSol,saga-pc
 00690350,NuMiscNextPow2,saga-pc-guess
 00690380,NuMiscPow2Exp,saga-pc-guess
 006903a0,NuMiscNextPow2Exp,saga-pc-guess
@@ -1347,14 +1324,11 @@ pc_addr,name,method
 006a3eb0,Condition_NearestOpponentRange,saga-pc
 006a3f60,Condition_OpponentBelow,saga-pc
 006a4530,Action_ResetTimer,saga-pc
-006a4a90,AIPointWithinFacingAngle,saga-pc-guess
 006a50c0,Action_DontPush,saga-pc
 006a5820,Action_SetIgnoreAntinodes,saga-pc
-006a6350,AISysBufferAlloc,saga-pc-guess
 006a6410,AIPathCalcExtents,saga-pc
 006a65a0,AIPathCheckExtents,saga-pc
 006a78a0,AIAntinodeCreate,saga-pc-guess
-006a7910,AIAntinodeCreateSingleFrame,saga-pc-guess
 006a7980,AIAntinodeDestroy,saga-pc-guess
 006a79a0,AIAntinodeCullSingleFrame,saga-pc-guess
 006a79d0,AIAntinodeMove,saga-pc-guess
@@ -1392,7 +1366,6 @@ pc_addr,name,method
 006c1140,MenuDrawMemCardFade,saga-pc-guess
 006c16b0,ChecksumSaveData,saga-pc
 006c1e50,Text3DStringEncode,saga-pc-guess
-006c1e90,TextInputGlyphName,saga-pc-guess
 006c3030,Text3DEx2,saga-pc-guess
 006c3500,MessageBoxInitMtl,saga-pc-guess
 006c37d0,LoadGameFont,saga-pc-guess
@@ -1514,6 +1487,7 @@ pc_addr,name,method
 006d2480,NuGCutSceneSysRender,saga-pc-guess
 006d2680,NuAllocManagerSplit,saga-pc-guess
 006d4440,NuAllocHigh,saga-pc
+006d5540,NuCommandLine,saga-pc
 006d5790,CalcRamp,saga-pc
 006d57e0,NuPadSetStatus,saga-pc-guess
 006d5850,NuPadSetValid,saga-pc
@@ -1548,6 +1522,7 @@ pc_addr,name,method
 006e40b0,NetStatCounters::Clear,saga-pc-guess
 006e4320,PCSpecialTransposeMatrix,saga-pc-guess
 006e4450,PC_DEVICE_BACKEND::GetMultisampleQuality,saga-pc-guess
+006e4500,PCGraphicsSamplerTupleReset,saga-pc-guess
 006e4530,PCGraphicsFilterMode,saga-pc-guess
 006e4570,PCGraphicsAddressMode,saga-pc-guess
 006e4900,PCGraphicsEffectTextureWidth,saga-pc-guess
@@ -1604,6 +1579,7 @@ pc_addr,name,method
 006eb980,NuRndrStateGetTransform,saga-pc-guess
 006eba50,NuRndrStateSetTransform,saga-pc-guess
 006ebba0,NuRndrResetStreamBuffer,saga-pc-guess
+006ebc00,NuRndrSwapStreamBuffers,saga-pc-guess
 006ec2e0,NuDisplayListShadowTransform,saga-pc-guess
 006ec320,NuDisplayListShadowTransformTranspose,saga-pc-guess
 006ec360,NuDisplayListSkinPalette,saga-pc-guess
@@ -1628,13 +1604,13 @@ pc_addr,name,method
 006ed710,NuVpSetClipRect,saga-pc-guess
 006ed8e0,NuVpBuildScalingTemplate,saga-pc-guess
 006edc80,RenderPostViewportSet,saga-pc-guess
-006edd70,NuSpecialDrawAtAlpha,saga-pc-guess
 006edff0,NuRndrSetSpecularLightPS,saga-pc-guess
 006ee550,NuDisplayListDrawDebris,saga-pc-guess
 006ee5c0,CreateDmaParticleSet,saga-pc-guess
 006ee680,CreateDmaPartEffectList,saga-pc-guess
 006ee6a0,LinkDmaParticalSets,saga-pc-guess
 006ee6e0,NuRndrParticleSetRepeat,saga-pc
+006ee7d0,NuRndrParticleDraw,saga-pc
 006ef270,NuPrim2DAddXYZ,saga-pc-guess
 006ef4b0,Initialise_PS,saga-pc-guess
 006ef4c0,PortalFlagRoomVisible,saga-pc-guess
@@ -1680,6 +1656,7 @@ pc_addr,name,method
 006f54a0,PCFogSetMode,saga-pc-guess
 006f5a10,NuInitDebrisRenderer,saga-pc-guess
 006f5a60,AddParticleGroupToDisplayList,saga-pc
+006f6530,NuRndrSetFog,saga-pc-guess
 006f6b10,POST_SHADER_PROGRAM_POOL::Allocate,saga-pc-guess
 006fcf00,Nu3dIncludesMtxGetPerspective,saga-pc-guess
 006fd4b0,Nu3dIncludesVecNeg,saga-pc-guess
@@ -1719,19 +1696,21 @@ pc_addr,name,method
 0070b9d0,NuGScnInstanceAnimEndFrame,saga-pc-guess
 0070ba20,findrange,saga-pc
 0070ba70,CalcValue1648Get2Values,saga-pc
+0070bd00,CalcValue1648,saga-pc
+0070bf30,ANI_GetKeyParts2,saga-pc-guess
 0070bf40,ANI_GetBlend2,saga-pc-guess
 0070e060,NuAnimCurveExtractAllNodeCurves_3,saga-pc-guess
 0070e760,PCBuildLegacySkeletalJoint,saga-pc-guess
 0070ece0,NuAnimCurve2SetApplyToJoint,saga-pc-guess
 0070eda0,NuSpecialFindDisplay,saga-pc-guess
+0070eee0,NuSpecialFindMultiWCDisplay,saga-pc-guess
+0070f0a0,NuSpecialFindMultiDisplay,saga-pc-guess
 0070f210,NuSpecialTestAnim,saga-pc-guess
-0070f270,NuSpecialGetDrawPos,saga-pc-guess
 0070f860,NuSpecialGetInstanceix,saga-pc-guess
 0070fa90,NuSpecialSetBounds,saga-pc-guess
 0070fc80,NuSpecialClipTestExtents,saga-pc-guess
 0070fd50,NuVertexStatesCreate,saga-pc-guess
 0070fdd0,NuVertexStatesSetGroupState,saga-pc-guess
-00710030,NuSplineFindAllSub,saga-pc
 00710150,NuSplineGetRandomPoint,saga-pc
 007101d0,NuQFntPushPrintMode,saga-pc
 00710210,NuQFntPopPrintMode,saga-pc
@@ -1846,7 +1825,6 @@ pc_addr,name,method
 00719cf0,NuSpecialSetInstAnimTime,saga-pc-guess
 00719ec0,NuGScnMtlLayerMask,saga-pc
 00719ef0,NuHGobjJointMtx,saga-pc-guess
-00719f20,NuHGobjPOIMtx,saga-pc-guess
 00719fb0,NuHGobjGetLayerIndex,saga-pc-guess
 0071a240,NuVpSetCurrent,saga-pc
 0071a280,NuVpSetPosition2,saga-pc
