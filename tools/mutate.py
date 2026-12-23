@@ -128,7 +128,7 @@ class Function(rewrite.Source):
         self.name = str(path)
         self.c = self.name.endswith(".c")
         self._operators, self._children, self._walks, self._steps = {}, {}, {}, {}
-        self._words = None
+        self._words = self._unseen = None
         self.function = None
         if location is not None:
             # Mutations never move the function's name: find it without walking the headers.
@@ -1336,12 +1336,16 @@ def rule_copy_tail(func):
 
 def rule_reload(func):
     """`t = p->f; ... if (t)` -> `if (p->f)`: one later read of a local spelled as the load it came from."""
+    if func.has_goto:
+        return
     for _, stmts in _runs(func):
         for i, stmt in enumerate(stmts):
             pair = _assignment(func, stmt)
-            if pair is None or rewrite.strip(pair[0]).kind != K.DECL_REF_EXPR:
+            if pair is None:
                 continue
-            yield from _reload(func, _same(func.src(pair[0])), func.src(pair[1]), stmts[i + 1:i + 4])
+            target = rewrite.strip(pair[0])
+            if target.kind == K.DECL_REF_EXPR:
+                yield from _reload(func, target.referenced, pair[1], stmts[i + 1:i + 4])
     for compound in [func.body, *(n for n in func.nodes if n.kind == K.COMPOUND_STMT)]:
         stmts = func.children(compound)
         for i, stmt in enumerate(stmts):
@@ -1350,16 +1354,119 @@ def rule_reload(func):
             for decl in func.children(stmt):
                 parts = func.children(decl) if decl.kind == K.VAR_DECL else []
                 if parts and "=" in func.src(stmt):
-                    yield from _reload(func, decl.spelling, func.src(parts[-1]), stmts[i + 1:i + 4])
+                    yield from _reload(func, decl, parts[-1], stmts[i + 1:i + 4])
 
 
-def _reload(func, name, value, later_stmts):
-    if not re.search(r"\[|->|\.|\*", value) or re.search(r"\w\(|\+\+|--", value):
+def _reload(func, decl, value, later_stmts):
+    """Sites for the reads of `decl` in `later_stmts` that still see what `value` would load."""
+    load = rewrite.strip(value)
+    nodes = [load, *func.walk(load)]
+    if not _is_local(decl) or _bare_type(decl) != _bare_type(load) or not rewrite.pure(func, value) \
+            or not any(n.kind in (K.MEMBER_REF_EXPR, K.ARRAY_SUBSCRIPT_EXPR)
+                       or n.kind == K.UNARY_OPERATOR and func.src(n).startswith("*") for n in nodes):
         return
+    inputs = {func.key(n.referenced): n.spelling for n in nodes
+              if n.kind == K.DECL_REF_EXPR and n.referenced is not None}
+    if func.key(decl) in inputs:
+        return  # p = p->next: the same text now loads something else
+    start = func.span(value)[1]
     for later in later_stmts:
+        if later.kind in (K.CASE_STMT, K.DEFAULT_STMT, K.LABEL_STMT):
+            return  # reachable without passing the load
         for node in [later, *func.walk(later)]:
-            if node.kind == K.DECL_REF_EXPR and node.spelling == name and _rvalue(func, node):
-                yield Site([(*func.span(node), f"({value})")], "reload", f"line {node.location.line}", False)
+            if node.kind == K.DECL_REF_EXPR and node.referenced is not None \
+                    and func.key(node.referenced) == func.key(decl) and _rvalue(func, node) \
+                    and not _bound_to_reference(func, node) \
+                    and _still_loads(func, decl, inputs, start, node, later):
+                yield Site([(*func.span(node), f"({func.src(value)})")], "reload", f"line {node.location.line}", False)
+
+
+def _is_local(decl):
+    """An automatic variable or a parameter, held by value."""
+    return decl.kind in (K.VAR_DECL, K.PARM_DECL) and decl.storage_class != ci.StorageClass.STATIC \
+        and decl.semantic_parent.kind != K.TRANSLATION_UNIT \
+        and decl.type.get_canonical().kind not in (ci.TypeKind.LVALUEREFERENCE, ci.TypeKind.RECORD)
+
+
+def _bare_type(cursor):
+    return re.sub(r"\s*\b(?:const|volatile)\b\s*", "", cursor.type.get_canonical().spelling)
+
+
+def _bound_to_reference(func, node):
+    """Is this read an argument for a reference parameter (the callee gets the object itself)?"""
+    child, call = node, func.up(node)
+    while call is not None and call.kind.is_expression():
+        if call.kind == K.CALL_EXPR:
+            callee = call.referenced.type if call.referenced is not None else None
+            if callee is not None and callee.get_canonical().kind == ci.TypeKind.POINTER:
+                callee = callee.get_canonical().get_pointee()
+            for i, argument in enumerate(call.get_arguments()):
+                if func.key(argument) == func.key(child):
+                    types = list(callee.argument_types()) if callee is not None \
+                        and callee.kind == ci.TypeKind.FUNCTIONPROTO else []
+                    return i < len(types) and types[i].get_canonical().kind == ci.TypeKind.LVALUEREFERENCE
+        child, call = call, func.up(call)
+    return False
+
+
+def _still_loads(func, decl, inputs, start, use, later):
+    """Can nothing that runs between the load (ending at `start`) and `use`, inside the statement
+    `later`, change `decl`, a variable the load reads, or the memory it reads?"""
+    loop, ancestors, child = None, set(), use
+    while func.key(child) != func.key(later):
+        child = func.up(child)
+        ancestors.add(func.key(child))
+        if child.kind in LOOPS:
+            loop = child
+    if use.kind.is_expression():
+        expression = use
+        while func.up(expression) is not None and func.up(expression).kind.is_expression():
+            expression = func.up(expression)
+    end = func.span(loop if loop is not None else expression)[1]
+    if func.hides([(start, end, "")]):
+        return False
+    if loop is not None:  # the next pass runs everything in the loop, whatever encloses the use
+        ancestors = {k for k in ancestors if not func.span(loop)[0] <= k[2] < end}
+        ancestors.discard(func.key(loop))
+    for node in func.nodes:
+        if not start <= func.span(node)[0] < end or func.key(node) in ancestors:
+            continue  # an assignment or call around the use happens after it has read
+        if node.kind == K.VAR_DECL and node.spelling in {decl.spelling, *inputs.values()}:
+            return False  # shadows a name the load uses
+        target = _written(func, node)
+        if target is None:
+            continue
+        if target is MEMORY or func.key(target) == func.key(decl) or func.key(target) in inputs \
+                or func.address_taken(target):
+            return False
+    return True
+
+
+MEMORY = object()  # a store or call that may reach any memory
+
+
+def _written(func, node):
+    """What running `node` itself may change: None, a local variable, or MEMORY."""
+    if node.kind in (K.CALL_EXPR, K.CXX_NEW_EXPR, K.CXX_DELETE_EXPR, K.ASM_STMT, K.MS_ASM_STMT):
+        return MEMORY
+    address = False
+    if node.kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR):
+        op = func.operator(node)
+        if op is None:  # spelled inside a macro: it may be an assignment
+            return MEMORY
+        if node.kind == K.BINARY_OPERATOR and op != "=":
+            return None
+    elif node.kind == K.UNARY_OPERATOR:
+        text = func.src(node)
+        address = text.startswith("&")
+        if not (address or text.startswith(("++", "--")) or text.endswith(("++", "--"))):
+            return None if text.startswith(("!", "-", "~", "*", "+")) else MEMORY
+    else:
+        return None
+    operand = rewrite.strip(func.children(node)[0])
+    if operand.kind == K.DECL_REF_EXPR and operand.referenced is not None and _is_local(operand.referenced):
+        return operand.referenced
+    return None if address else MEMORY  # an address alone writes nothing
 
 
 RULES = [rule_decl_order, rule_split_multi_decl, rule_copy_param, rule_reuse_variable, rule_split_local,
@@ -1382,7 +1489,7 @@ def sites(func, unnatural=False):
                     site.kind, site.natural = "yoda_compare", False
                 if not site.natural and not unnatural and site.kind not in EXCEPTION_KINDS:
                     continue
-                if site.edits in seen or not site.edits:
+                if not site.edits or site.edits in seen or func.hides(site.edits):
                     continue
                 seen.add(site.edits)
                 out.append(site)

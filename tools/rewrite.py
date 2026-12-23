@@ -13,6 +13,7 @@ marked safe only when it preserves C semantics without aliasing assumptions
 beyond "distinct named objects do not overlap"; tools/permute.py keeps an
 unsafe candidate only when it makes the function byte-exact.
 """
+import os
 import re
 from pathlib import Path
 
@@ -25,12 +26,28 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def analysis_args(unit):
-    """libclang arguments for `unit`: compile_flags.txt (paths made absolute), language by suffix, its directory on the include path."""
+    """libclang arguments for `unit`: compile_flags.txt (paths made absolute), language by suffix, its directory on the include path.
+
+    The toolchain is the one tools/match.py uses: without its headers clang leaves every
+    statement with an unknown name (`NULL`) out of the tree, and a rewrite then deletes it.
+    For the same reason clang is told to accept what VC8 accepts where a flag can do that."""
     flags = (ROOT / "compile_flags.txt").read_text().split()
-    out = [str(ROOT / f) if f.startswith("toolchain/") else f for f in flags if f != "/TP"]
-    return out + ["/TC" if str(unit).endswith(".c") else "/TP", f"/I{Path(unit).resolve().parent}", f"/I{ROOT / 'src'}"]
+    out = []
+    for f in flags:
+        if f.startswith("toolchain/"):
+            _, kit, rest = f.split("/", 2)
+            f = str(Path(os.environ.get(kit.upper(), ROOT / "toolchain" / kit)) / rest)
+        if f != "/TP":
+            out.append(f)
+    if str(unit).endswith(".c"):
+        out += ["/TC", "-Wno-implicit-function-declaration"]
+    else:
+        out += ["/TP", "/EHsc", "-Wno-c++11-narrowing", "-Wno-address-of-temporary"]
+    return out + [f"/I{Path(unit).resolve().parent}", f"/I{ROOT / 'src'}"]
 
 K = ci.CursorKind
+# What may stand between two statements: blanks, stray semicolons and comments.
+BLANK = re.compile(rb"(?:[\s;]|//[^\n]*(?:\n|$)|/\*(?:[^*]|\*(?!/))*\*/)*")
 FLOATS = {ci.TypeKind.FLOAT, ci.TypeKind.DOUBLE, ci.TypeKind.LONGDOUBLE}
 NEGATE = {"==": "!=", "!=": "==", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
 MIRROR = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "==": "==", "!=": "!="}
@@ -75,6 +92,7 @@ class Source:
         self._steps = {}
         self._children = {}
         self._walks = {}
+        self._unseen = None
         self.function = None
         # Definitions may sit inside extern "C" blocks or namespaces.
         pending = list(self.tu.cursor.get_children())
@@ -141,6 +159,31 @@ class Source:
                 nodes.extend(self.walk(child))
             self._walks[key] = nodes
         return self._walks[key]
+
+    def unseen(self):
+        """Spans of source that clang left out of the tree (it did not parse them): text between
+        the statements of a block, and the rest of a body it replaced with a null statement."""
+        if self._unseen is None:
+            self._unseen = []
+            for node in [self.body, *self.walk()]:
+                if node.kind == K.COMPOUND_STMT:
+                    at, end = self.span(node)
+                    at += 1
+                    for a, b in [*(self.span(c) for c in self.children(node)), (end - 1, end - 1)]:
+                        start = BLANK.match(self.data, at, max(at, a)).end()
+                        if start < a:
+                            self._unseen.append((start, a))
+                        at = max(at, b)
+                elif node.kind == K.NULL_STMT:
+                    a, b = self.span(node)
+                    if self.data[a:a + 1] != b";":
+                        self._unseen.append((a, b))
+        return self._unseen
+
+    def hides(self, edits):
+        """Does the stretch of source that `edits` rearrange hold text clang did not see?"""
+        a, b = min(e[0] for e in edits), max(e[1] for e in edits)
+        return any(start < b and end > a for start, end in self.unseen())
 
     def edit(self, edits):
         """Describe a rewrite without materializing the whole file."""
@@ -235,7 +278,7 @@ def candidates(text, unit, function):
             continue
     seen, unique = set(), []
     for candidate in out:
-        if candidate.key and candidate.key not in seen:
+        if candidate.key and candidate.key not in seen and not source.hides(candidate.key):
             seen.add(candidate.key)
             unique.append(candidate)
     return unique
