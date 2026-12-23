@@ -1196,98 +1196,99 @@ struct AISYSV {
   APIOBJECT *player_2; // 0x169c
 };
 
-// STUB: LEGOBATMAN 0x006a7440
+// FUNCTION: LEGOBATMAN 0x006a7440
 void FUN_006a7440(AISYSV *system, APIOBJECT *player_1, APIOBJECT *player_2) {
-  i32 index;
-  i32 locator_index;
-  i32 group_index;
+  AIGROUP *group;
+  AIANTINODE *antinode;
   AILOCATORV *locator;
-  NUVEC forward = {0.0f, 0.0f, 1.0f};
+  AIPATHNODE *start;
+  AIPATHNODE *end;
+  i32 index;
+  numtx_s *draw_matrix;
   NUVEC rotated;
-  if (system != NULL) {
-    system->player_1 = player_1;
-    system->player_2 = player_2;
-    for (index = 0; index < system->antinode_count + 64; ++index) {
-      AIANTINODE *antinode;
-      if (index < system->antinode_count) {
-        antinode = &system->antinodes[index];
+  NUVEC forward = {0.0f, 0.0f, 1.0f};
+  NUVEC delta;
+  NUVEC direction;
+  NUVEC offset;
+  f32 radius;
+  f32 direction_x;
+  i32 path_angle;
+  if (system == NULL) {
+    return;
+  }
+  system->player_1 = player_1;
+  system->player_2 = player_2;
+  for (index = 0; index < system->antinode_count + 64; ++index) {
+    i32 antinode_count = system->antinode_count;
+    antinode = index < antinode_count
+                   ? &system->antinodes[index]
+                   : &dynamic_antinodes[index - antinode_count];
+    if (antinode->has_special == 0) {
+      continue;
+    }
+    if (g_ad6940 != NULL &&
+        NuSpecialGetVisibilityFn(&antinode->special_handle) == 0) {
+      g_ad6940((AISYS_s *)system, &antinode->special_handle);
+    }
+    if (NuSpecialGetVisibilityFn(&antinode->special_handle) == 0) {
+      continue;
+    }
+    draw_matrix = NuSpecialGetDrawMtx(&antinode->special_handle);
+    NuVecMtxTransform(&antinode->position, &antinode->special_position,
+                      draw_matrix);
+    antinode->min_y = antinode->min_y_offset + antinode->position.y;
+    antinode->max_y = antinode->max_y_offset + antinode->position.y;
+    if (antinode->type != 0) {
+      NuVecMtxRotate(&rotated, &forward, draw_matrix);
+      antinode->rotation = NuAtan2D(rotated.x, rotated.z);
+      antinode->rotation =
+          NuAngAdd(antinode->rotation, antinode->rotation_offset);
+    }
+  }
+  locator = system->locators;
+  for (index = 0; index < system->locator_count; ++index, ++locator) {
+    if (locator->path_info.path != NULL &&
+        ((locator->path_info.path
+              ->nodes[locator->path_info.connection->node_indices[0]]
+              .runtime_flags &
+          0x02) != 0 ||
+         (locator->path_info.path
+              ->nodes[locator->path_info.connection->node_indices[1]]
+              .runtime_flags &
+          0x02) != 0)) {
+      start = &locator->path_info.path
+                   ->nodes[locator->path_info.connection->node_indices[0]];
+      end = &locator->path_info.path
+                 ->nodes[locator->path_info.connection->node_indices[1]];
+      NuVecSub(&delta, &end->position, &start->position);
+      NuVecNorm(&direction, &delta);
+      if (locator->path_info.distance > 1.0f) {
+        radius = end->radius;
+      } else if (locator->path_info.distance < 0.0f) {
+        radius = start->radius;
       } else {
-        antinode = &dynamic_antinodes[index - system->antinode_count];
+        radius = (1.0f - locator->path_info.distance) * start->radius +
+                 end->radius * locator->path_info.distance;
       }
-      numtx_s *draw_matrix;
-      if (antinode->has_special == 0) {
-        continue;
-      }
-      if (g_ad6940 != NULL &&
-          NuSpecialGetVisibilityFn(&antinode->special_handle) == 0) {
-        g_ad6940((AISYS_s *)system, &antinode->special_handle);
-      }
-      if (NuSpecialGetVisibilityFn(&antinode->special_handle) == 0) {
-        continue;
-      }
-      draw_matrix = NuSpecialGetDrawMtx(&antinode->special_handle);
-      NuVecMtxTransform(&antinode->position, &antinode->special_position,
-                        draw_matrix);
-      antinode->min_y = antinode->min_y_offset + antinode->position.y;
-      antinode->max_y = antinode->max_y_offset + antinode->position.y;
-      if (antinode->type != 0) {
-        NuVecMtxRotate(&rotated, &forward, draw_matrix);
-        antinode->rotation = NuAtan2D(rotated.x, rotated.z);
-        antinode->rotation =
-            NuAngAdd(antinode->rotation, antinode->rotation_offset);
-      }
+      direction_x = direction.x;
+      direction.x = direction.z * radius;
+      direction.z = -direction_x * radius;
+      locator->position = start->position;
+      NuVecScale(&offset, &delta, locator->path_info.distance);
+      NuVecAdd(&locator->position, &locator->position, &offset);
+      NuVecScale(&offset, &direction, locator->path_info.width);
+      NuVecAdd(&locator->position, &locator->position, &offset);
+      path_angle = (i32)(NuAtan2(delta.x, delta.z) * (f64)10430.378f);
+      locator->rotation = NuAngAdd(path_angle, locator->rotation_offset);
     }
-    locator = system->locators;
-    for (locator_index = 0; locator_index < system->locator_count;
-         ++locator_index, ++locator) {
-      AIPathInfoW *info = &locator->path_info;
-      AIPATH *path = info->path;
-      AIPATHCNX *connection;
-      if (path != NULL &&
-          ((path->nodes[(connection = info->connection)->node_indices[0]]
-                .runtime_flags &
-            0x02) != 0 ||
-           (path->nodes[connection->node_indices[1]].runtime_flags & 0x02) !=
-               0)) {
-        AIPATHNODE *start = &path->nodes[connection->node_indices[0]];
-        AIPATHNODE *end = &path->nodes[connection->node_indices[1]];
-        NUVEC *start_position = &start->position;
-        NUVEC delta;
-        NUVEC direction;
-        NUVEC offset;
-        f32 radius;
-        f32 direction_x;
-        i32 path_angle;
-        NuVecSub(&delta, &end->position, start_position);
-        NuVecNorm(&direction, &delta);
-        if (locator->path_info.distance > 1.0f) {
-          radius = end->radius;
-        } else if (locator->path_info.distance < 0.0f) {
-          radius = start->radius;
-        } else {
-          radius = (1.0f - locator->path_info.distance) * start->radius +
-                   end->radius * locator->path_info.distance;
-        }
-        direction_x = direction.x;
-        direction.x = direction.z * radius;
-        direction.z = -direction_x * radius;
-        locator->position = *start_position;
-        NuVecScale(&offset, &delta, locator->path_info.distance);
-        NuVecAdd(&locator->position, &locator->position, &offset);
-        NuVecScale(&offset, &direction, locator->path_info.width);
-        NuVecAdd(&locator->position, &locator->position, &offset);
-        path_angle = (i32)(NuAtan2(delta.x, delta.z) * (f64)10430.378f);
-        locator->rotation = NuAngAdd(path_angle, locator->rotation_offset);
-      }
-    }
-    for (group_index = 0; group_index < 16; ++group_index) {
-      AIGROUP *group = &system->groups[group_index];
-      if ((group->flags & AIGROUP_IN_USE) != 0) {
-        if (group->member_is_alive != 0) {
-          group->flags &= ~AIGROUP_ALL_DEAD;
-        } else {
-          group->flags |= AIGROUP_ALL_DEAD;
-        }
+  }
+  for (index = 0; index < 16; ++index) {
+    group = &system->groups[index];
+    if ((group->flags & AIGROUP_IN_USE) != 0) {
+      if (group->member_is_alive != 0) {
+        group->flags &= ~AIGROUP_ALL_DEAD;
+      } else {
+        group->flags |= AIGROUP_ALL_DEAD;
       }
     }
   }
@@ -1894,7 +1895,7 @@ void FUN_006a9670(AIPACKET *packet, AIPATH *path) {
 
 void FUN_006a10b0(char *name, i32 from, i32 to);
 
-// STUB: LEGOBATMAN 0x006a9740
+// FUNCTION: LEGOBATMAN 0x006a9740
 f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node,
                                  i32 destination_node, i32 route_index,
                                  u32 excluded_route_mask) {
@@ -1907,13 +1908,7 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node,
   AIPATHROUTE *route = NULL;
   f32 *cached_distance = NULL;
   f32 distance = 0.0f;
-  i32 connection_index;
   i32 node_index;
-  f32 nearest;
-  i32 index;
-  f32 first;
-  f32 second;
-  f32 candidate;
 
   if (path->route_matrix == NULL) {
     return FLT_MAX;
@@ -1947,6 +1942,7 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node,
   }
 
   while (node != destination) {
+    i32 connection_index = 0xff;
     if (route != NULL) {
       if (((u64)destination->route_membership_mask & ((u64)1 << route_index)) !=
           0) {
@@ -1957,24 +1953,23 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node,
                                 [route->node_routes[destination_node]];
         } else {
           FUN_006a10b0(route->name, node_index, destination_node);
-          if (cached_distance != NULL) {
-            *cached_distance = FLT_MAX;
-          }
-          return FLT_MAX;
         }
       } else {
-        nearest = FLT_MAX;
+        f32 nearest = FLT_MAX;
+        i32 index;
         for (index = 0; index < route->exit_node_count; ++index) {
-          first = route->exit_nodes[index] == start_node
-                      ? 0.0f
-                      : AIPathNodeDistanceToPathNode(path, start_node,
-                                                     route->exit_nodes[index],
-                                                     route_index, 0);
-          second = route->exit_nodes[index] == destination_node
-                       ? 0.0f
-                       : AIPathNodeDistanceToPathNode(
-                             path, route->exit_nodes[index], destination_node,
-                             AIPACKET_NO_ROUTE, (u32)((u64)1 << route_index));
+          f32 first = route->exit_nodes[index] == start_node
+                          ? 0.0f
+                          : AIPathNodeDistanceToPathNode(
+                                path, start_node, route->exit_nodes[index],
+                                route_index, 0);
+          f32 second =
+              route->exit_nodes[index] == destination_node
+                  ? 0.0f
+                  : AIPathNodeDistanceToPathNode(
+                        path, route->exit_nodes[index], destination_node,
+                        AIPACKET_NO_ROUTE, (u32)((u64)1 << route_index));
+          f32 candidate;
           if (first != FLT_MAX && second != FLT_MAX) {
             candidate = second + first;
           } else {
@@ -1984,14 +1979,14 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node,
             nearest = candidate;
           }
         }
-        if (nearest == FLT_MAX) {
-          if (cached_distance != NULL) {
-            *cached_distance = FLT_MAX;
-          }
-          return FLT_MAX;
+        if (nearest != FLT_MAX) {
+          distance += nearest;
+          break;
         }
-        distance += nearest;
-        break;
+        if (cached_distance != NULL) {
+          *cached_distance = FLT_MAX;
+        }
+        return FLT_MAX;
       }
     } else {
       connection_index = path->route_matrix[node_index][destination_node];
@@ -2016,9 +2011,10 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node,
       break;
     }
     previous_connection = connection;
+    // The casts keep the C++ conditional from being a u8 lvalue (C has none).
     node_index = node_index == connection->node_indices[0]
-                     ? connection->node_indices[1]
-                     : connection->node_indices[0];
+                     ? (i32)connection->node_indices[1]
+                     : (i32)connection->node_indices[0];
     distance += connection->distance;
     node = &nodes[node_index];
   }
@@ -2374,16 +2370,6 @@ void FUN_006a9f40(void *context, AIPATH *path, AIPATHNODE *node) {
 }
 f32 NuVecXZDistSqr(NUVEC *a, NUVEC *b, NUVEC *delta);
 
-#define WITHIN_RESULT(distance_value, width_value)                             \
-  if (path_info != NULL) {                                                     \
-    path_info->narrow_path = narrow;                                           \
-    path_info->on_path = 1;                                                    \
-    path_info->direction = 0;                                                  \
-    path_info->connection = connection;                                        \
-    path_info->distance = (distance_value);                                    \
-    path_info->width = (width_value);                                          \
-  }
-
 // STUB: LEGOBATMAN 0x006aa110
 __declspec(noinline) i32 WithinConnection(
     void *context, NUVEC *position, AIPATH *path, AIPATHCNX *connection,
@@ -2442,12 +2428,10 @@ __declspec(noinline) i32 WithinConnection(
     second_radius = second->radius;
   }
 
-  {
-    i32 index0 = connection->node_indices[0];
-    if (first->has_special != 0 &&
-        (path->updated_node_bits[(u32)index0 / 8] & (1 << (index0 % 8))) == 0) {
-      FUN_006a9f40(context, path, first);
-    }
+  if (first->has_special != 0 &&
+      (path->updated_node_bits[connection->node_indices[0] / 8] &
+       (1 << (connection->node_indices[0] % 8))) == 0) {
+    FUN_006a9f40(context, path, first);
   }
   {
     i32 index1 = connection->node_indices[1];
@@ -2472,22 +2456,36 @@ __declspec(noinline) i32 WithinConnection(
     delta.x = position->x - first->position.x;
     delta.z = position->z - first->position.z;
     distance_squared = delta.x * delta.x + delta.z * delta.z;
-    if (first_radius * first_radius >= distance_squared) {
-      WITHIN_RESULT(local.z / connection->horizontal_distance, local.x)
+    if (distance_squared <= first_radius * first_radius) {
+      if (path_info != NULL) {
+        path_info->narrow_path = narrow;
+        path_info->on_path = 1;
+        path_info->direction = 0;
+        path_info->connection = connection;
+        path_info->distance = local.z / connection->horizontal_distance;
+        path_info->width = local.x;
+      }
       return 1;
     }
     return 0;
   } else {
-    f32 abs_local_x = local.x < 0.0f ? -local.x : local.x;
     i32 intersection_angle;
     NUVEC wall;
     NUVEC offset;
 
-    if (abs_local_x > first_radius && abs_local_x > second_radius) {
+    if (local.x < 0.0f) {
+      if (-local.x > first_radius && -local.x > second_radius) {
+        return 0;
+      }
+    } else {
+      if (local.x > first_radius && local.x > second_radius) {
+        return 0;
+      }
+    }
+    if (local.z < -first_radius) {
       return 0;
     }
-    if (local.z < -first_radius ||
-        local.z > connection->horizontal_distance + second_radius) {
+    if (local.z > connection->horizontal_distance + second_radius) {
       return 0;
     }
 
@@ -2505,7 +2503,14 @@ __declspec(noinline) i32 WithinConnection(
       }
       if (NuVecXZDistSqr(position, &first->position, &offset) <=
           first_radius * first_radius) {
-        WITHIN_RESULT(local.z / connection->horizontal_distance, local.x)
+        if (path_info != NULL) {
+          path_info->narrow_path = narrow;
+          path_info->on_path = 1;
+          path_info->direction = 0;
+          path_info->connection = connection;
+          path_info->distance = local.z / connection->horizontal_distance;
+          path_info->width = local.x;
+        }
         return 1;
       }
       return 0;
@@ -2520,7 +2525,14 @@ __declspec(noinline) i32 WithinConnection(
         }
         if (NuVecXZDistSqr(position, &second->position, &offset) <=
             second_radius * second_radius) {
-          WITHIN_RESULT(local.z / connection->horizontal_distance, local.x)
+          if (path_info != NULL) {
+            path_info->narrow_path = narrow;
+            path_info->on_path = 1;
+            path_info->direction = 0;
+            path_info->connection = connection;
+            path_info->distance = local.z / connection->horizontal_distance;
+            path_info->width = local.x;
+          }
           return 1;
         }
         return 0;
@@ -2561,7 +2573,14 @@ __declspec(noinline) i32 WithinConnection(
     }
   }
 
-  WITHIN_RESULT(local.z / connection->horizontal_distance, local.x)
+  if (path_info != NULL) {
+    path_info->narrow_path = narrow;
+    path_info->on_path = 1;
+    path_info->direction = 0;
+    path_info->connection = connection;
+    path_info->distance = local.z / connection->horizontal_distance;
+    path_info->width = local.x;
+  }
   return 1;
 }
 

@@ -35,6 +35,10 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
 - [confirmed] **Global pointer vs local copy decides registers both ways**: `CurTerr->`
   at every use fixed ebx/esi in AddPickupTerrRot, NewPlatPickupInst needed
   the local; `TerI->f` vs `query->f` flipped an fld/fadd (DeRotatePoint).
+- [confirmed] **`volatile` on what a global pointer points to** (`static volatile T *g;`),
+  not on the pointer or a field, reloads per half and fixes the store order
+  (0x6d8ed0, 0x6dca60). It looks like a register or scheduling difference. Use it
+  only where saga-pc declares it so.
 
 ## order of stores and assignments
 

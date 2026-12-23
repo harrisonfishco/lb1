@@ -341,22 +341,23 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
   f32 squared;
   f32 normalized;
   u16 angle;
-  i32 hit_flags;
+  u32 hit_flags;
   i32 i;
   i32 count;
   i32 hit_character = 0;
   i32 damage;
-  i32 hit_type;
+  i32 vulnerable;
+  u32 hit_type;
   nuvec_s position;
   nuvec_s maximum;
   nuvec_s minimum;
   nuvec_s points[3];
   GameObject_s *target;
+  GameObject_s *object;
   GameObject_s *source;
   BOLT bolt;
   f32 x;
   f32 z;
-
   progress = explosion->field_0x1c / explosion->field_0x20;
   radius = explosion->field_0x18 * progress;
   angle = explosion->field_0x2c;
@@ -364,9 +365,14 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
     vertical_offset = (f64)progress * (f64)0.1f;
     for (i = 0; i < 5; ++i) {
       count = ParticlesPerSecond(40.0f, FRAMETIME);
-      position.x = radius * NuSinApprox(angle) + explosion->position.x;
-      position.y = vertical_offset + explosion->position.y;
-      position.z = radius * NuSinApprox(angle + 0x4000) + explosion->position.z;
+      f32 centre_x = explosion->position.x;
+      f32 centre_y = explosion->position.y;
+      f32 centre_z = explosion->position.z;
+      f64 rim_x = radius * NuSinApprox(angle) + centre_x;
+      f64 rim_z = radius * NuSinApprox(angle + 0x4000) + centre_z;
+      position.x = rim_x;
+      position.y = vertical_offset + centre_y;
+      position.z = rim_z;
       AddGameDebrisRot(*(APIDEBRISSYS_s **)((u8 *)g_unk00960894 + 0x138),
                        (i16)explosion->field_0x2e, &position, count, 0, 0);
       angle += 0x3333;
@@ -374,146 +380,144 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
   }
   minimum.x = explosion->position.x - radius;
   minimum.z = explosion->position.z - radius;
-  maximum.x = (radius + explosion->position.x);
+  maximum.x = radius + explosion->position.x;
   maximum.z = radius + explosion->position.z;
   minimum.y = explosion->position.y - radius;
   maximum.y = radius + explosion->position.y;
   if ((explosion->field_0x24 & 0x100) == 0) {
     target = g_unk00ab364c;
     for (i = 0; i < g_unk00ab3648; ++i, ++target) {
-      if ((target->flags1fc & 1) == 0 || (target->flags1fc & 0x1000) == 0 ||
-          target->b257 != 0) {
+      object = target;
+      if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 ||
+          object->b257 != 0) {
         continue;
       }
       if ((CInfo[target->b9db].flags & 0x8000) != 0 ||
           (CInfo[target->b9db].flags & 0x20000000) != 0) {
         continue;
       }
-      if ((target->p54->p24->flags13c & 0x8000) != 0) {
+      if ((object->p54->p24->flags13c & 0x8000) != 0) {
         continue;
       }
       if ((explosion->field_0x24 & 0x80) != 0 &&
-          (target->p54->model_flags & 0x10) != 0) {
+          (object->p54->model_flags & 0x10) != 0) {
         continue;
       }
-      if ((explosion->field_0x24 & 0x4000) != 0 && target->b24c != -1) {
+      if ((explosion->field_0x24 & 0x4000) != 0 && object->b24c != -1) {
         continue;
       }
       if ((explosion->field_0x24 & 0x20000) != 0 &&
-          target->p54->p24->b236 >= 0 &&
-          target->p54->p24->b236 == (i8)explosion->field_0x34 &&
-          (target->p1144 == 0 || (target->p1144->b14 & 4) != 0)) {
+          object->p54->p24->b236 >= 0 &&
+          object->p54->p24->b236 == (i8)explosion->field_0x34 &&
+          (object->p1144 == 0 || (object->p1144->b14 & 4) != 0)) {
         continue;
       }
       if ((explosion->field_0x24 & 8) == 0 &&
-          ((target->collide_mask & explosion->hit_mask) != 0 ||
+          ((object->collide_mask & explosion->hit_mask) != 0 ||
            explosion->object == target)) {
         continue;
       }
-      if (target->collision_min.x > maximum.x ||
-          target->collision_max.x < minimum.x ||
-          target->collision_min.y > maximum.y ||
-          target->collision_max.y < minimum.y ||
-          target->collision_min.z > maximum.z ||
-          target->collision_max.z < minimum.z) {
+      if (object->collision_min.x > maximum.x ||
+          object->collision_max.x < minimum.x ||
+          object->collision_min.y > maximum.y ||
+          object->collision_max.y < minimum.y ||
+          object->collision_min.z > maximum.z ||
+          object->collision_max.z < minimum.z) {
         continue;
       }
-      if (!SphereSphereOverlapScaleY(&target->v80, target->radius,
-                                     target->height, &explosion->position,
+      if (!SphereSphereOverlapScaleY(&object->v80, object->radius,
+                                     object->height, &explosion->position,
                                      radius, radius)) {
         continue;
       }
       if ((explosion->field_0x24 & 8) != 0) {
-        x = target->v80.x - explosion->position.x;
-        z = target->v80.z - explosion->position.z;
+        x = object->v80.x - explosion->position.x;
+        z = object->v80.z - explosion->position.z;
         if (x == 0.0f && z == 0.0f) {
-          x = qrand() * (f64)(1.0f / 65535.0f) - 0.5;
-          z = qrand() * (f64)(1.0f / 65535.0f) - 0.5;
+          x = qrand() * (1.0f / 65535.0f) - 0.5;
+          z = qrand() * (1.0f / 65535.0f) - 0.5;
         }
         squared = x * x + z * z;
         inverse = 1.0f / NuFsqrt(squared);
         normalized = x * inverse;
-        target->f200 = normalized * g_unk00962244;
-        normalized = z * inverse;
-        target->f208 = normalized * g_unk00962244;
+        object->f200 = normalized * g_unk00962244;
+        normalized = (f32)(z * inverse);
+        object->f208 = normalized * g_unk00962244;
       }
       if (hit_character || (explosion->field_0x24 & 1) == 0) {
         continue;
       }
-      if ((explosion->hit_mask & target->collide_mask) != 0 ||
+      if ((object->collide_mask & explosion->hit_mask) != 0 ||
           target == explosion->object || target->f1534 > 0.0f ||
           ((target->flags1410 & 0x4000000) != 0 &&
            (target->invulnerable_except & 0x200) == 0)) {
         continue;
       }
-      if (target->b24c != -1 && !(target->flicker_time <= 0.0f) &&
+      if (object->b24c != -1 && !(target->flicker_time <= 0.0f) &&
           (explosion->field_0x24 & 0x2000) == 0) {
         continue;
       }
       if (explosion->object != 0 &&
-          !(Arcade_GetMode(0) == 0 && (explosion->field_0x24 & 0x10010) != 0)) {
-        if ((target->b24c != -1 || explosion->object->b24c == -1) &&
-            (target->b24c == -1 ||
-             (explosion->object->b24c != -1 && target->f11cc != 1.0f)) &&
-            ((target->flags1f8 ^ explosion->object->flags1f8) & 1) == 0) {
-          continue;
-        }
+          (Arcade_GetMode(0) != 0 || (explosion->field_0x24 & 0x10010) == 0) &&
+          (object->b24c != -1 || explosion->object->b24c == -1) &&
+          (object->b24c == -1 ||
+           (explosion->object->b24c != -1 && target->f11cc != 1.0f)) &&
+          ((explosion->object->flags1f8 ^ object->flags1f8) & 1) == 0) {
+        continue;
       }
-      explosion->hit_mask |= target->collide_mask;
-      if (target->f11cc >= (f64)0.99f) {
+      explosion->hit_mask |= object->collide_mask;
+      vulnerable = 1;
+      if ((f64)target->f11cc >= (f64)0.99f) {
         ObjHitShield(explosion->object, target, target->shield_hitpoints, 0);
         if ((explosion->field_0x24 & 0x20) == 0) {
-          goto hit_done;
+          vulnerable = 0;
         }
       }
-      if (FUN_005dfb50((Obj005dfb50 *)target)) {
-        goto hit_done;
-      }
-      if ((target->b1fc & 0x80) != 0 && Player_HasInvincibility(target)) {
-        damage = 0;
-      } else if ((explosion->field_0x24 & 0x800) != 0 &&
-                 (target->flags140c & 0x80000000) == 0) {
-        damage = -1;
-      } else if ((explosion->field_0x24 & 0x20) != 0 &&
-                 (target->flags140c & 0x80000000) == 0 &&
-                 target->current_hp > 0) {
-        damage = -1;
-      } else {
-        damage = explosion->field_0x32;
-      }
-      source = explosion->object;
-      if (source == 0) {
-        if (explosion->field_0x33 == 0) {
-          source = Player[0];
-        } else if (explosion->field_0x33 == 1) {
-          source = Player[1];
+      if (vulnerable && !FUN_005dfb50((Obj005dfb50 *)target)) {
+        if ((object->b1fc & 0x80) != 0 && Player_HasInvincibility(target)) {
+          damage = 0;
+        } else if ((explosion->field_0x24 & 0x800) != 0 &&
+                   (target->flags140c & 0x80000000) == 0) {
+          damage = -1;
+        } else if ((explosion->field_0x24 & 0x20) != 0 &&
+                   (target->flags140c & 0x80000000) == 0 &&
+                   target->current_hp > 0) {
+          damage = -1;
+        } else {
+          damage = explosion->field_0x32;
         }
-      }
-      hit_flags = explosion->field_0x28 | 0x200;
-      if (source != 0) {
-        hit_flags |= ObjHitObj_Flags(source);
-      }
-      if ((explosion->field_0x24 & 0x200) != 0) {
-        hit_flags |= 0x4000;
-      }
-      if (ObjHitObj(source, target, damage, hit_flags, 0, 1) == 2) {
-        if (source != 0) {
-          nupad_s *pad = source->p112c->pad0;
-          NewRumble(pad, 0.5f, 0);
-        }
-        ++explosion->field_0x30;
-        if ((explosion->field_0x24 & 0x200) != 0 &&
-            (explosion->field_0x33 == 0 || explosion->field_0x33 == 1) &&
-            Arcade != 0) {
-          if (target->b24c == 0 || target->b24c == 1) {
-            Arcade_PlayerKilled(target->b24c == 0, 0);
-          } else if (target->b24c == -1) {
-            Arcade_PadLight((i8)explosion->field_0x33);
+        source = explosion->object;
+        if (source == 0) {
+          if (explosion->field_0x33 == 0) {
+            source = Player[0];
+          } else if (explosion->field_0x33 == 1) {
+            source = Player[1];
           }
         }
+        hit_flags = explosion->field_0x28 | 0x200;
+        if (source != 0) {
+          hit_flags |= ObjHitObj_Flags(source);
+        }
+        if ((explosion->field_0x24 & 0x200) != 0) {
+          hit_flags |= 0x4000;
+        }
+        if (ObjHitObj(source, target, damage, hit_flags, 0, 1) == 2) {
+          if (source != 0) {
+            NewRumble(source->p112c->pad0, 0.5f, 0);
+          }
+          ++explosion->field_0x30;
+          if ((explosion->field_0x24 & 0x200) != 0 &&
+              (explosion->field_0x33 == 0 || explosion->field_0x33 == 1) &&
+              Arcade != 0) {
+            if (object->b24c == 0 || object->b24c == 1) {
+              Arcade_PlayerKilled(object->b24c == 0, 0);
+            } else if (object->b24c == -1) {
+              Arcade_PadLight((i8)explosion->field_0x33);
+            }
+          }
+        }
+        FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
       }
-      FUN_005f6eb0((Unk5f6eb0Obj *)explosion);
-    hit_done:
       hit_character = 1;
     }
   }
@@ -778,7 +782,8 @@ Part8380 *FUN_005f7d90(void *owner, nuvec_s *position, f32 radius, u32 flags,
 }
 
 extern nuvec_s g_unk0095fd20;
-extern i32 g_unk009623a0;
+// GLOBAL: LEGOBATMAN 0x009623a0
+static i32 g_unk009623a0 = 30;
 extern u16 temp_zrot;
 extern u16 temp_xrot;
 extern f32 AreaPickupScale;
@@ -789,25 +794,32 @@ void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 angle);
 void NuVecRotateX(nuvec_s *out, nuvec_s *v, i32 angle);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
-// STUB: LEGOBATMAN 0x005f7f40
+// FUNCTION: LEGOBATMAN 0x005f7f40
 void FUN_005f7f40(nuvec_s *out, nuvec_s *normal, f32 scale) {
   if (normal != 0) {
+    i32 spread;
+    u16 z_random;
+    u16 x_random;
     FindAnglesZX(normal, 0, 0);
     *out = g_unk0095fd20;
-    i32 t = g_unk009623a0 * 2 + 1;
-    i32 range = 0xffff / ((t << 16) / 360) + 1;
-    u16 a = (u16)(qrand() / range - ((g_unk009623a0 << 16) / 360));
-    u16 b = (u16)(qrand() / range - ((g_unk009623a0 << 16) / 360));
-    NuVecRotateZ(out, out, (u16)(temp_zrot + a));
-    NuVecRotateX(out, out, (u16)(temp_xrot + b));
+    spread = g_unk009623a0 * 2 + 1;
+    z_random = (u16)(qrand() / (65535 / ((spread << 16) / 360) + 1) -
+                     ((g_unk009623a0 << 16) / 360));
+    x_random = (u16)(qrand() / (65535 / ((spread << 16) / 360) + 1) -
+                     ((g_unk009623a0 << 16) / 360));
+    NuVecRotateZ(out, out, (u16)(z_random + temp_zrot));
+    NuVecRotateX(out, out, (u16)(x_random + temp_xrot));
     NuVecScale(out, out, scale);
   } else {
-    out->x = qrand() * (1.0f / 65535.0f) * 2.0f - 1.0f;
-    if (AreaPickupGravity != 0.0f)
-      out->y = qrand() * (1.0f / 65535.0f) + 1.0f;
-    else
+    f64 random = (f64)qrand() * (f64)(1.0f / 65535.0f);
+    out->x = (f32)(random + random - 1.0);
+    if (AreaPickupGravity == 0.0f) {
       out->y = 0.0f;
-    out->z = qrand() * (1.0f / 65535.0f) * 2.0f - 1.0f;
+    } else {
+      out->y = (f64)qrand() * (1.0f / 65535.0f) + 1.0;
+    }
+    random = (f64)qrand() * (f64)(1.0f / 65535.0f);
+    out->z = (f32)(random + random - 1.0);
     NuVecScale(out, out, AreaPickupScale);
   }
 }

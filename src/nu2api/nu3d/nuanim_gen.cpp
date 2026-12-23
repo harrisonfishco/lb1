@@ -8,6 +8,7 @@
 #include "../nucore/nustring.h"
 #include "../numath/numath_types.h"
 #include "nu3d_types.h"
+#include <stdio.h>
 #include <string.h>
 
 typedef struct nuanimcurveset_s NUANIMCURVESET;
@@ -1701,11 +1702,69 @@ f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame,
   return values;
 }
 
-__declspec(noalias) f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve,
-                                            NUANIM_TIME2 *time);
+extern u8 NuAnimDataBitCount[256];
+
+// Stand-in for 0x0070a550 (lives in nuinstsurfgeom_gen.cpp): a visible callee
+// body lets NuAnimCurveSetApplyBlendToJoint2 keep the sets' pointers across
+// the calls.
+static f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
+  i32 key = 0;
+  NUANIM_LEGACY_KEY *first;
+  f32 t;
+  f32 span;
+  f32 tangent0;
+  f32 tangent1;
+  f32 polynomial;
+  f32 result;
+  f64 delta;
+  switch (time->time_byte) {
+  case 0:
+    key = NuAnimDataBitCount[curve->key_mask[0] & time->time_mask];
+    break;
+  case 1:
+    key = NuAnimDataBitCount[curve->key_mask[1] & time->time_mask] +
+          NuAnimDataBitCount[curve->key_mask[0]];
+    break;
+  case 2:
+    key = NuAnimDataBitCount[curve->key_mask[2] & time->time_mask] +
+          NuAnimDataBitCount[curve->key_mask[1]] +
+          NuAnimDataBitCount[curve->key_mask[0]];
+    break;
+  case 3:
+    key = NuAnimDataBitCount[curve->key_mask[3] & time->time_mask] +
+          NuAnimDataBitCount[curve->key_mask[2]] +
+          NuAnimDataBitCount[curve->key_mask[1]] +
+          NuAnimDataBitCount[curve->key_mask[0]];
+    break;
+  }
+  first = &curve->keys[key - 1];
+  if (curve->flags & 1) {
+    if ((curve->flags & 2) && key - 1 < curve->key_count &&
+        (f64)time->time - first->time > (f64)first[1].time - time->time) {
+      result = first[1].value;
+    } else {
+      result = first->value;
+    }
+    return result;
+  }
+  t = (time->time - first->time) * first->reciprocal_span;
+  span = first[1].time - first->time;
+  tangent0 = first->tangent * span;
+  tangent1 = first[1].tangent * span;
+  delta = first->value - first[1].value;
+  polynomial = (delta * 2.0 + tangent0 + tangent1) * t - delta * 3.0 -
+               tangent0 * 2.0 - tangent1;
+  result = (polynomial * (f64)t + tangent0) * t + first->value;
+  return result;
+}
+
+// Its address taken, the stand-in keeps the stack arguments of 0x0070a550.
+f32 (*Unk_CurveEvalUser_0070e0a0(void))(NUANIM_LEGACY_CURVE *, NUANIM_TIME2 *) {
+  return NuAnimCurveCalcVal2;
+}
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x0070e0a0
+// FUNCTION: LEGOBATMAN 0x0070e0a0
 void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first,
                                       NUANIM_TIME2 *first_time,
                                       NUANIM_LEGACY_SET *second,
@@ -1716,28 +1775,29 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first,
   f32 inverse_blend = 1.0f - blend;
   u8 flags = override_anim != NULL ? override_anim->flags : 0;
   NUANGVEC angles;
+  f32 r[3];
   f32 r0[3];
   f32 r1[3];
   f32 s0[3];
   f32 s1[3];
   NUVEC translation;
-  NUVEC temporary;
+  NUVEC negative_pivot;
   i32 component;
 
   if ((first->flags & ANI3_NODE_ROTATION) ||
       (second->flags & ANI3_NODE_ROTATION) || (flags & 1)) {
-    for (component = 0; component <= 2; ++component) {
-      if (first->curves[component + 3] != NULL) {
-        r0[component] =
-            NuAnimCurveCalcVal2(first->curves[component + 3], first_time);
+    for (component = 3; component <= 5; ++component) {
+      if (first->curves[component] != NULL) {
+        r0[component - 3] =
+            NuAnimCurveCalcVal2(first->curves[component], first_time);
       } else {
-        r0[component] = first->constants[component + 3];
+        r0[component - 3] = first->constants[component];
       }
-      if (second->curves[component + 3] != NULL) {
-        r1[component] =
-            NuAnimCurveCalcVal2(second->curves[component + 3], second_time);
+      if (second->curves[component] != NULL) {
+        r1[component - 3] =
+            NuAnimCurveCalcVal2(second->curves[component], second_time);
       } else {
-        r1[component] = second->constants[component + 3];
+        r1[component - 3] = second->constants[component];
       }
     }
     r0[0] -= ((f64)r0[0] - r1[0] > 3.1415927410125732) * 6.2831854820251465;
@@ -1746,16 +1806,16 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first,
     r1[1] -= ((f64)r1[1] - r0[1] > 3.1415927410125732) * 6.2831854820251465;
     r0[2] -= ((f64)r0[2] - r1[2] > 3.1415927410125732) * 6.2831854820251465;
     r1[2] -= ((f64)r1[2] - r0[2] > 3.1415927410125732) * 6.2831854820251465;
-    r0[0] = r0[0] * inverse_blend + r1[0] * blend;
-    r0[1] = r0[1] * inverse_blend + r1[1] * blend;
-    r0[2] = r0[2] * inverse_blend + r1[2] * blend;
+    r[0] = r0[0] * inverse_blend + r1[0] * blend;
+    r[1] = r0[1] * inverse_blend + r1[1] * blend;
+    r[2] = r0[2] * inverse_blend + r1[2] * blend;
     if (flags & 1) {
-      r0[0] += override_anim->rotation.x;
-      r0[1] += override_anim->rotation.y;
-      r0[2] += override_anim->rotation.z;
-      angles.x = (i32)(r0[0] * PC_NUANG_PER_RADIAN);
-      angles.y = (i32)(r0[1] * PC_NUANG_PER_RADIAN);
-      angles.z = (i32)(r0[2] * PC_NUANG_PER_RADIAN);
+      r[0] += override_anim->rotation.x;
+      r[1] += override_anim->rotation.y;
+      r[2] += override_anim->rotation.z;
+      angles.x = (i32)(r[0] * PC_NUANG_PER_RADIAN);
+      angles.y = (i32)(r[1] * PC_NUANG_PER_RADIAN);
+      angles.z = (i32)(r[2] * PC_NUANG_PER_RADIAN);
       if (flags & 8) {
         PC_LEGACY_LIMIT_ANGLE(angles.x, override_anim->rotation_max[0],
                               override_anim->rotation_min[0]);
@@ -1769,9 +1829,9 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first,
                               override_anim->rotation_min[2]);
       }
     } else {
-      angles.x = (i32)(r0[0] * PC_NUANG_PER_RADIAN);
-      angles.y = (i32)(r0[1] * PC_NUANG_PER_RADIAN);
-      angles.z = (i32)(r0[2] * PC_NUANG_PER_RADIAN);
+      angles.x = (i32)(r[0] * PC_NUANG_PER_RADIAN);
+      angles.y = (i32)(r[1] * PC_NUANG_PER_RADIAN);
+      angles.z = (i32)(r[2] * PC_NUANG_PER_RADIAN);
     }
     NuMtxSetRotateXYZVU0(matrix, &angles);
   } else {
@@ -1783,18 +1843,18 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first,
   }
   if ((first->flags & ANI3_NODE_SCALE) || (second->flags & ANI3_NODE_SCALE) ||
       (flags & 4)) {
-    for (component = 0; component < 3; ++component) {
-      if (first->curves[component + 6] != NULL) {
-        s0[component] =
-            NuAnimCurveCalcVal2(first->curves[component + 6], first_time);
+    for (component = 6; component <= 8; ++component) {
+      if (first->curves[component] != NULL) {
+        s0[component - 6] =
+            NuAnimCurveCalcVal2(first->curves[component], first_time);
       } else {
-        s0[component] = first->constants[component + 6];
+        s0[component - 6] = first->constants[component];
       }
-      if (second->curves[component + 6] != NULL) {
-        s1[component] =
-            NuAnimCurveCalcVal2(second->curves[component + 6], second_time);
+      if (second->curves[component] != NULL) {
+        s1[component - 6] =
+            NuAnimCurveCalcVal2(second->curves[component], second_time);
       } else {
-        s1[component] = second->constants[component + 6];
+        s1[component - 6] = second->constants[component];
       }
     }
     scale->x = blend * s0[0] + inverse_blend * s1[0];
@@ -1813,30 +1873,37 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first,
     *scale = *parent_scale;
   }
   if ((first->flags | second->flags) & ANI3_NODE_SCALE_COMPENSATE) {
+    NUVEC inverse_scale;
+
     if (parent_scale->x != 0.0f && parent_scale->y != 0.0f &&
         parent_scale->z != 0.0f) {
-      temporary.x = 1.0f / parent_scale->x;
-      temporary.y = 1.0f / parent_scale->y;
-      temporary.z = 1.0f / parent_scale->z;
+      inverse_scale.x = 1.0f / parent_scale->x;
+      inverse_scale.y = 1.0f / parent_scale->y;
+      inverse_scale.z = 1.0f / parent_scale->z;
     } else {
-      temporary.x = temporary.y = temporary.z = 0.0f;
+      inverse_scale.x = 0.0f;
+      inverse_scale.y = 0.0f;
+      inverse_scale.z = 0.0f;
     }
-    NuMtxScaleVU0(matrix, &temporary);
-    scale->x *= temporary.z;
-    scale->y *= temporary.y;
-    scale->z *= temporary.z;
+    NuMtxScaleVU0(matrix, &inverse_scale);
+    scale->x *= inverse_scale.x;
+    scale->y *= inverse_scale.y;
+    scale->z *= inverse_scale.z;
   }
-  for (component = 0; component < 3; ++component) {
-    (&translation.x)[component] =
-        (first->curves[component] != NULL
-             ? NuAnimCurveCalcVal2(first->curves[component], first_time)
-             : first->constants[component]) *
-        inverse_blend;
-    (&translation.x)[component] +=
-        (second->curves[component] != NULL
-             ? NuAnimCurveCalcVal2(second->curves[component], second_time)
-             : second->constants[component]) *
-        blend;
+  for (component = 0; component <= 2; ++component) {
+    if (first->curves[component] != NULL) {
+      (&translation.x)[component] =
+          NuAnimCurveCalcVal2(first->curves[component], first_time) *
+          inverse_blend;
+    } else {
+      (&translation.x)[component] = first->constants[component] * inverse_blend;
+    }
+    if (second->curves[component] != NULL) {
+      (&translation.x)[component] +=
+          NuAnimCurveCalcVal2(second->curves[component], second_time) * blend;
+    } else {
+      (&translation.x)[component] += second->constants[component] * blend;
+    }
   }
   if (flags & 2) {
     translation.x += override_anim->translation.x;
@@ -1845,12 +1912,10 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first,
   }
   NuMtxTranslate(matrix, &translation);
   if (joint->flags & 8) {
-    NUVEC negative_pivot;
-    NUVEC *pivot = &joint->pivot;
-    NuMtxPreTranslate(matrix, pivot);
-    negative_pivot.x = -pivot->x;
-    negative_pivot.y = -pivot->y;
-    negative_pivot.z = -pivot->z;
+    NuMtxPreTranslate(matrix, &joint->pivot);
+    negative_pivot.x = -joint->pivot.x;
+    negative_pivot.y = -joint->pivot.y;
+    negative_pivot.z = -joint->pivot.z;
     NuMtxTranslate(matrix, &negative_pivot);
   }
   Nu3dIncludesMtxFlipZ(matrix);
@@ -3308,7 +3373,57 @@ void FUN_006ef3d0(i32 mode);
 void FUN_006f5cc0(u32 primitive_type, u32 vertex_format, PrimMtl *material,
                   NUMTX *matrix);
 void FUN_006f5b20(u32 primitive_type, u32 vertex_format, PrimMtl *material);
-u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
+// Stand-in for 0x007103f0 (lives in nuspecial_unk.cpp): gives the copy below
+// its x87 usage.
+static __declspec(noinline) u16 UnicodeToIndexFast(QfVucharidx *map, i32 count,
+                                                   u16 unicode) {
+  i32 middle = count / 2;
+  i32 low;
+  i32 high;
+  if (unicode > map[count - 1].unicode) {
+    return 0xffff;
+  }
+  low = 0;
+  high = count - 1;
+  while (map[middle].unicode != unicode) {
+    if (high == low + 1) {
+      if (map[high].unicode == unicode) {
+        return map[high].index;
+      }
+      if (map[low].unicode == unicode) {
+        return map[low].index;
+      }
+      return 0xffff;
+    }
+    if (map[middle].unicode > unicode) {
+      high = middle;
+      middle = (low + high) >> 1;
+    } else if (map[middle].unicode < unicode) {
+      low = middle;
+      middle = (low + high) >> 1;
+    } else if (high == low) {
+      return 0xffff;
+    }
+  }
+  return map[middle].index;
+}
+
+// Stand-in for 0x00710490 (lives in nuspecial_unk.cpp): lets
+// NuQFntPrintCharW keep its x87 registers live across the call. The namespace
+// keeps the stack convention without a second NuQFntEncodeUnicodeChar symbol.
+namespace {
+__declspec(noinline) u16 NuQFntEncodeUnicodeChar(VUFNT *fontp, u16 character) {
+  QfVufnt *font = (QfVufnt *)fontp;
+  if (font == NULL) {
+    font = (QfVufnt *)system_qfont;
+  }
+  if (font == NULL) {
+    return 0xffff;
+  }
+  return UnicodeToIndexFast(font->unicode_map, font->unicode_count, character);
+}
+} // namespace
+
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 void NuPrimFlushCount2(void);
@@ -3321,9 +3436,12 @@ void NuPrimFlushCount2(void);
   } while (0)
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuQFntPrintCharW)
-// STUB: LEGOBATMAN 0x0072e430
-void NuQFntPrintCharW(VUFNT *fontp, u16 *text, u32 flags) {
-  QfVufnt *font = (QfVufnt *)fontp;
+// The font behind the opaque VUFNT. A cast to a QfVufnt local would add a
+// symbol and change the order of the float operands.
+struct vufnt_s : QfVufnt {};
+
+// FUNCTION: LEGOBATMAN 0x0072e430
+void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
   QfRender *render_data = font->platform_data;
   f32 x = render_data->x;
   f32 y = render_data->y;
@@ -3366,10 +3484,14 @@ void NuQFntPrintCharW(VUFNT *fontp, u16 *text, u32 flags) {
 
     colour = render_data->colour;
     while ((character = *text) != 0) {
-      QfVufntChar *glyph = &font->glyphs[character];
       ++text;
-      f32 glyph_width =
-          character == 0x20 ? space_width : glyph->width * *font->x_scale;
+      QfVufntChar *glyph = &font->glyphs[character];
+      f32 glyph_width;
+      if (character == 0x20) {
+        glyph_width = space_width;
+      } else {
+        glyph_width = glyph->width * *font->x_scale;
+      }
       f32 left;
       f32 top;
       f32 bottom;
@@ -3382,16 +3504,16 @@ void NuQFntPrintCharW(VUFNT *fontp, u16 *text, u32 flags) {
         top = y;
         bottom = y + height;
       }
-      left = x;
       if ((flags & 1) != 0 && (u16)(character - 0x30) <= 9) {
-        i16 zero_index = (i16)NuQFntEncodeUnicodeChar(fontp, 0x30);
+        i16 zero_index = (i16)NuQFntEncodeUnicodeChar(font, 0x30);
         QfVufntChar *zero = &font->glyphs[zero_index];
         f32 digit_width = zero->width * *font->x_scale;
         f32 offset = digit_width - glyph_width;
         left = offset + x;
-        right = left + glyph_width;
+        right = offset + x + glyph_width;
         glyph_width = digit_width;
       } else {
+        left = x;
         right = left + glyph_width;
       }
       if (character != 0x20) {
@@ -3428,7 +3550,7 @@ void NuQFntPrintCharW(VUFNT *fontp, u16 *text, u32 flags) {
           NuPrim2DAddXYZ(right, bottom, 0.0f);
         }
       }
-      x = x + font->ic_gap * *font->x_scale + glyph_width;
+      x += font->ic_gap * *font->x_scale + glyph_width;
     }
 
     if (is_3d) {
@@ -3494,6 +3616,269 @@ void NuRndrInitGeneric(void) {
   }
   numtl_renderplane = saved_plane;
   RenderPostViewportReset();
+}
+
+struct SCREENGRAB_TILE_PARAMS {
+  i8 channels[4];
+  u16 width; // 0x4
+};
+
+// The BMP headers, as in wingdi.h.
+#pragma pack(push, 2)
+struct ScreenGrabBmpFileHeader {
+  u16 bfType;
+  u32 bfSize;
+  u16 bfReserved1;
+  u16 bfReserved2;
+  u32 bfOffBits;
+};
+#pragma pack(pop)
+
+struct ScreenGrabBmpInfoHeader {
+  u32 biSize;
+  i32 biWidth;
+  i32 biHeight;
+  u16 biPlanes;
+  u16 biBitCount;
+  u32 biCompression;
+  u32 biSizeImage;
+  i32 biXPelsPerMeter;
+  i32 biYPelsPerMeter;
+  u32 biClrUsed;
+  u32 biClrImportant;
+};
+
+// GLOBAL: LEGOBATMAN 0x009a6eb0
+static i32 dump_state = -1;
+// GLOBAL: LEGOBATMAN 0x029f3f9c
+extern i32 NuRndrDoingScreenGrab;
+// GLOBAL: LEGOBATMAN 0x029f3f74
+extern i32 PS2_REZ_W;
+// GLOBAL: LEGOBATMAN 0x029f3f78
+extern i32 PS2_REZ_H;
+// GLOBAL: LEGOBATMAN 0x009a1e40
+extern i32 PS2_VREZ_W;
+// GLOBAL: LEGOBATMAN 0x009a1e44
+extern i32 PS2_VREZ_H;
+
+float NuFmod(float a, float b);
+__int64 NuFileSize(char *filepath);
+int NuFileWrite(int file, void *data, int size);
+__int64 NuFileSeek(int file, __int64 offset, int whence);
+void Unk_006ed650(SCREENGRAB_TILE_PARAMS *params, i32 tiles, f32 b, f32 a,
+                  f32 c);
+void Unk_006ed660(SCREENGRAB_TILE_PARAMS *params);
+void Unk_ClearOut_006ed670(i32 *out);
+void Unk_006ed680(i32 *out);
+void RenderPostViewportSet(f32 source_x, f32 source_y, f32 source_right,
+                           f32 source_bottom, f32 dest_x, f32 dest_y,
+                           f32 dest_right, f32 dest_bottom);
+
+// FUNCTION: LEGOBATMAN 0x0072f1f0
+i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f32 c,
+                            i32 number) {
+  static f32 yTiles;
+  static f32 xTiles;
+  static SCREENGRAB_TILE_PARAMS params;
+  static i32 fh;
+  static f32 yPos;
+  static f32 xPos;
+  static i32 header_size;
+  static i32 delay;
+  static i32 xOffsetHack;
+  char path[256];
+  ScreenGrabBmpFileHeader file_header;
+  ScreenGrabBmpInfoHeader info_header;
+  u8 *tile = NULL;
+  f32 remainder;
+  f32 w;
+  f32 h;
+  u8 *data;
+  i32 bytes;
+  i32 width;
+  i32 height;
+  i32 y;
+  i32 row;
+  __int64 offset;
+
+  remainder = NuFmod(scale, 0.5f);
+  scale -= remainder;
+  if (remainder > 0.25f) {
+    scale += 0.5;
+  }
+  if (scale < 0.5f) {
+    scale = 0.5f;
+  } else if (scale > 4.0f) {
+    scale = 4.0f;
+  }
+  {
+    f32 n = scale / 0.75;
+    f32 whole = (f32)(i32)n;
+    xTiles = yTiles = n > whole ? whole + 1.0 : whole;
+  }
+  if (dump_state == -1) {
+    NuRndrDoingScreenGrab = 1;
+    Unk_006ed650(&params, (i32)(xTiles * xTiles), b, a, c);
+    if (number >= 0) {
+      sprintf(path, "%s%d.bmp", prefix, number);
+    } else {
+      i32 index;
+      sprintf(path, "%s.bmp", prefix);
+      index = 0;
+      while (NuFileSize(path) > 0) {
+        sprintf(path, "%s%03d.bmp", prefix, index++);
+      }
+    }
+    width = (u32)(PS2_REZ_W * scale);
+    height = (u32)(scale * PS2_REZ_H);
+    file_header.bfType = 0x4d42;
+    file_header.bfSize = PS2_REZ_W * PS2_REZ_H * 12 + 0x36;
+    file_header.bfReserved1 = 0;
+    file_header.bfReserved2 = 0;
+    file_header.bfOffBits = 0x36;
+    info_header.biSize = 0x28;
+    info_header.biWidth = width;
+    info_header.biHeight = height;
+    info_header.biPlanes = 1;
+    info_header.biBitCount = 0x18;
+    info_header.biCompression = 0;
+    info_header.biSizeImage = info_header.biWidth * info_header.biHeight * 3;
+    info_header.biXPelsPerMeter = 1;
+    info_header.biYPelsPerMeter = 1;
+    info_header.biClrUsed = 0;
+    info_header.biClrImportant = 0;
+    fh = NuFileOpen(path, 1);
+    if (fh == 0) {
+      Unk_006ed660(&params);
+      dump_state = -1;
+      xTiles = yTiles = xPos = yPos = 0.0f;
+      RenderPostViewportReset();
+      return 0;
+    }
+    NuFileWrite(fh, &file_header, sizeof(file_header));
+    NuFileWrite(fh, &info_header, sizeof(info_header));
+    NuFileSeek(fh, info_header.biSizeImage - 1, 1);
+    // Only extends the file to its full size: the byte itself is never set.
+    NuFileWrite(fh, &row, 1);
+    yPos = xPos = 0.0f;
+    header_size = file_header.bfOffBits;
+    dump_state = 0;
+    delay = 3;
+    xOffsetHack = 0;
+    h = (f32)PS2_VREZ_H;
+    w = (f32)PS2_VREZ_W;
+    {
+      f64 sy = h * yPos * 0.75;
+      f64 border_y = -0.125 * h;
+      f64 sx = w * xPos * 0.75;
+      f64 border_x = -0.125 * w;
+      RenderPostViewportSet((sx + border_x) / scale, (sy + border_y) / scale,
+                            (w + sx + border_x) / scale,
+                            (h + sy + border_y) / scale, 0.0f, 0.0f, w, h);
+    }
+    return 1;
+  }
+  if (delay != 0) {
+    --delay;
+    return 1;
+  }
+  Unk_ClearOut_006ed670((i32 *)&tile);
+  if (tile == NULL) {
+    Unk_006ed660(&params);
+    dump_state = -1;
+    NuFileClose(fh);
+    xTiles = yTiles = xPos = yPos = 0.0f;
+    RenderPostViewportReset();
+    return 0;
+  }
+  if (params.channels[3] != -1 || params.channels[0] != 0 ||
+      params.channels[1] != 1 || params.channels[2] != 2) {
+    u8 *out;
+    i32 x;
+    bytes = params.channels[3] != -1 ? 4 : 3;
+    out = tile;
+    for (row = 0; row < PS2_REZ_H; ++row) {
+      for (x = 0; x < bytes * PS2_REZ_W; x += bytes) {
+        u8 rgba[4];
+        rgba[0] = tile[params.width * bytes * row + x];
+        rgba[1] = tile[params.width * bytes * row + x + 1];
+        rgba[2] = tile[params.width * bytes * row + x + 2];
+        rgba[3] = tile[params.width * bytes * row + x + 3];
+        *out++ = rgba[params.channels[0]];
+        *out++ = rgba[params.channels[1]];
+        *out++ = rgba[params.channels[2]];
+      }
+    }
+  }
+  f32 rez_w = (f32)PS2_REZ_W;
+  width = (i32)(rez_w * 0.75);
+  f32 rez_h = (f32)PS2_REZ_H;
+  height = (i32)(rez_h * 0.75);
+  if (xPos == xTiles - 1.0f) {
+    width = (i32)(scale * rez_w - (xTiles - 1.0f) * 0.75 * rez_w);
+  }
+  if (yPos == yTiles - 1.0f) {
+    height = (i32)(scale * rez_h - (yTiles - 1.0f) * 0.75 * rez_h);
+  }
+  data = tile + (u32)(xOffsetHack * 3 * rez_w / PS2_VREZ_W * scale) -
+         (u32)(params.width * -3.0 * 0.125 * rez_h) -
+         (u32)(rez_w * -0.125 * 3.0);
+  if (yPos == yTiles - 1.0f) {
+    data += (u32)((rez_h * 0.75 - height) * rez_w * 3.0);
+  }
+  offset = (__int64)(i32)((scale * rez_h - yPos * 0.75 * rez_h) * rez_w *
+                          scale * 3.0) -
+           (i32)(height * PS2_REZ_W * scale * 3.0) +
+           (i32)(xPos * 0.75 * rez_w * 3.0) + header_size;
+  for (y = 0; y < height; ++y) {
+    NuFileSeek(fh, offset, 0);
+    offset += (i32)(PS2_REZ_W * scale * 3.0);
+    NuFileWrite(fh, data, width * 3);
+    data += params.width * 3;
+  }
+  Unk_006ed680((i32 *)&tile);
+  ++dump_state;
+  if ((f32)dump_state < yTiles * xTiles) {
+    f32 left;
+    f32 right;
+    f64 x0;
+    f64 border_x;
+    f64 y0;
+    f64 border_y;
+    xPos += 1.0f;
+    if (xPos >= xTiles) {
+      xPos = 0.0f;
+      yPos += 1.0f;
+    }
+    w = (f32)PS2_VREZ_W;
+    x0 = w * xPos * 0.75;
+    border_x = -0.125 * w;
+    left = (f32)((x0 + border_x) / scale);
+    right = (f32)((w + x0 + border_x) / scale);
+    if (right > w) {
+      xOffsetHack = (i32)(right - w);
+      right = w;
+      left -= xOffsetHack;
+    } else {
+      xOffsetHack = 0;
+    }
+    h = (f32)PS2_VREZ_H;
+    y0 = h * yPos * 0.75;
+    border_y = -0.125 * h;
+    RenderPostViewportSet(left, (f32)((y0 + border_y) / scale), right,
+                          (f32)((h + y0 + border_y) / scale), 0.0f, 0.0f, w, h);
+    delay = 3;
+    return 1;
+  }
+  Unk_006ed660(&params);
+  dump_state = -1;
+  NuFileClose(fh);
+  xTiles = yTiles = xPos = yPos = 0.0f;
+  h = (f32)PS2_VREZ_H;
+  w = (f32)PS2_VREZ_W;
+  RenderPostViewportSet(0.0f, 0.0f, w, h, 0.0f, 0.0f, w, h);
+  NuRndrDoingScreenGrab = 0;
+  return 0;
 }
 
 struct NUVISIOCTREENODE {

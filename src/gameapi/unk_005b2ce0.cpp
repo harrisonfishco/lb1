@@ -94,7 +94,8 @@ typedef struct SPINNER_s {
   u16 s8c; // 0x8c
   u8 pad8e[2];
   f32 f90; // 0x90
-  u8 pad94[0x9c - 0x94];
+  f32 f94; // 0x94, arm length
+  f32 f98; // 0x98, arm height
   f32 f9c; // 0x9c, half extent
   f32 fa0; // 0xa0
   u8 pada4[0xa8 - 0xa4];
@@ -592,81 +593,100 @@ static void SpinnerSeekOutput(SPINNER *spinner, i32 output) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005b46a0
+// FUNCTION: LEGOBATMAN 0x005b46a0
 i32 FUN_005b46a0(SPINNER *spinner, i32 context) {
-  i32 rotation_step = (i32)(FRAMETIME * 5461.0);
+  f32 frame_time = FRAMETIME;
+  i32 rotation_step = (i32)((f64)frame_time * 5461.0);
   i32 result = 0;
-  if (!(spinner->flags84 & 8))
+  if ((spinner->flags84 & 8) == 0)
     return 0;
-  spinner->flags84 &= ~0x300;
-  if (spinner->flags84 & 0x20) {
+  spinner->flags84 &= ~(0x100 | 0x200);
+
+  if ((spinner->flags84 & 0x20) != 0) {
     spinner->flags84 &= ~0x20;
   } else {
     i32 at_start =
         GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts);
-    GAMEANIMSET_s *set = (GAMEANIMSET_s *)spinner->parts;
-    i32 at_end = set->state == 2;
+    i32 at_end = ((GAMEANIMSET_s *)spinner->parts)->state == 2;
+    u32 flags = spinner->flags84;
     i32 clear_context = 0;
     i32 stop = 0;
-    u32 flags = spinner->flags84;
+    i32 at_limit = 0;
     u32 end_flag = flags & 0x400;
+
     if (context == 0x1e) {
-      if (flags & 4) {
-        if (at_start) {
-          if (set->object_count != 0)
-            stop = 1;
-        } else if (at_end && end_flag) {
+      if ((flags & 4) != 0) {
+        if (at_start != 0) {
+          at_limit = 1;
+        } else if (at_end && end_flag != 0) {
           clear_context = 1;
           stop = 1;
         }
-      } else if (at_end && set->object_count != 0) {
+      } else if (at_end) {
+        at_limit = 1;
+      }
+      if (at_limit && ((GAMEANIMSET_s *)spinner->parts)->object_count != 0) {
         stop = 1;
       }
-      if (stop) {
+      if (!stop) {
+        if ((flags & 2) != 0) {
+          spinner->s7c += rotation_step;
+        } else {
+          spinner->s7c -= rotation_step;
+        }
+        spinner->flags84 = flags | 0x40;
+        result = 1;
+      } else {
         flags &= ~0x40;
         spinner->flags84 = flags;
-        if (flags & 2)
+        if ((flags & 2) != 0) {
           flags |= 0x100;
-        else
+        } else {
           flags |= 0x200;
-      } else if (flags & 2) {
-        spinner->s7c += rotation_step;
-      } else {
-        spinner->s7c -= rotation_step;
+        }
+        spinner->flags84 = flags;
+        if (clear_context != 0) {
+          context = -1;
+        }
       }
     } else {
-      if (flags & 4) {
-        if (at_end && set->object_count != 0)
-          stop = 1;
-      } else if (at_start) {
-        if (set->object_count != 0)
-          stop = 1;
-      } else if (at_end && end_flag) {
+      if ((flags & 4) != 0) {
+        if (at_end) {
+          at_limit = 1;
+        }
+      } else if (at_start != 0) {
+        at_limit = 1;
+      } else if (at_end && end_flag != 0) {
         clear_context = 1;
         stop = 1;
       }
-      if (stop) {
+      if (at_limit && ((GAMEANIMSET_s *)spinner->parts)->object_count != 0) {
+        stop = 1;
+      }
+      if (!stop) {
+        if ((flags & 2) != 0) {
+          spinner->s7c -= rotation_step;
+        } else {
+          spinner->s7c += rotation_step;
+        }
+        spinner->flags84 = flags | 0x40;
+        result = 1;
+      } else {
         flags &= ~0x40;
         spinner->flags84 = flags;
-        if (flags & 2)
+        if ((flags & 2) != 0) {
           flags |= 0x200;
-        else
+        } else {
           flags |= 0x100;
-      } else if (flags & 2) {
-        spinner->s7c -= rotation_step;
-      } else {
-        spinner->s7c += rotation_step;
+        }
+        spinner->flags84 = flags;
+        if (clear_context != 0) {
+          context = -1;
+        }
       }
     }
-    if (stop) {
-      spinner->flags84 = flags;
-      if (clear_context)
-        context = -1;
-    } else {
-      spinner->flags84 = flags | 0x40;
-      result = 1;
-    }
   }
+
   if (RotDiff(spinner->s7c, spinner->s80) >= 0)
     spinner->flags84 &= ~1;
   else
@@ -1097,6 +1117,140 @@ i32 Unk_InlineUser_005b5230(WORLDINFO_s *world, void *unused, BOLT_s *bolt,
     }
   }
   return 0;
+}
+
+// The bolt-type fields the spinners' auto-aim reads.
+struct BoltTypeKw_s {
+  u8 pad0[0x64];
+  f32 near_distance_squared; // 0x64
+  f32 mid_distance_squared;  // 0x68
+  u16 near_angle;            // 0x6c
+  u16 mid_angle;             // 0x6e
+  u16 far_angle;             // 0x70
+};
+struct BTWorld_s;
+BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
+
+typedef struct GIZMOSET_s {
+  struct GIZMOTYPE_s *type; // 0x00
+  i32 count;                // 0x04
+  i32 max_count;            // 0x08
+  GIZMO *gizmos;            // 0x0c
+  void *data;               // 0x10
+} GIZMOSET;
+
+struct GIZMOSYS_s {
+  GIZMOSET *sets; // 0x00
+};
+
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+i32 NuAtan2D(f32 dx, f32 dy);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+f32 NuVecDot(nuvec_s *a, nuvec_s *b);
+extern nuvec_s v000;
+extern nuvec_s v001;
+extern i32 spinner_gizmotype_id;
+
+// FUNCTION: LEGOBATMAN 0x005b53b0
+i32 *FUN_005b53b0(void *unused_set, f32 *unused_point, nuvec_s *result_position,
+                  nuvec_s *result_velocity, void *unused, nuvec_s *position,
+                  nuvec_s *direction, f32 radius, f32 range_squared,
+                  i32 directional, i32 unused_a, i32 bolt_id) {
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  GIZMO *result = NULL;
+  BoltTypeKw_s *bolt_type =
+      BoltType_FindByID(bolt_id, (BTWorld_s *)g_unk00960894);
+  nuvec_s target_position = v000;
+  nuvec_s aim = *direction;
+  if (world->spinners == NULL || bolt_type == NULL) {
+    return NULL;
+  }
+  f32 best_alignment = 0.0f;
+  nuvec_s minimum;
+  nuvec_s maximum;
+  minimum.x = position->x - radius;
+  minimum.z = position->z - radius;
+  maximum.x = position->x + radius;
+  maximum.z = position->z + radius;
+  i32 index = 0;
+  GIZMOSET *set = &world->gizmoSys2b0c->sets[spinner_gizmotype_id];
+  for (; index < set->count;
+       ++index, set = &world->gizmoSys2b0c->sets[spinner_gizmotype_id]) {
+    GIZMO *gizmo = &set->gizmos[index];
+    SPINNER *spinner = &world->spinners[index];
+    if ((spinner->uflagsaa & 1) == 0 || (spinner->uflagsaa & 0x26) != 0 ||
+        (spinner->flags84 & 8) != 0 || spinner->position.x < minimum.x ||
+        spinner->position.x > maximum.x || spinner->position.z < minimum.z ||
+        spinner->position.z > maximum.z) {
+      continue;
+    }
+    target_position.y = spinner->position.y + spinner->f98;
+    u16 step =
+        spinner->type != 0 ? (u16)(0x10000 / spinner->type) : (u16)0x4000;
+    u16 angle = (u16)(spinner->s8c + spinner->s82 + spinner->s7c + 0x8000);
+    u16 tangent_angle = (u16)(angle + 0x4000);
+    for (i32 arm = 0; arm < spinner->type;
+         ++arm, angle += step, tangent_angle += step) {
+      target_position.x =
+          spinner->position.x + NuSinApprox(angle) * spinner->f94;
+      target_position.z =
+          spinner->position.z + NuCosApprox(angle) * spinner->f94;
+      nuvec_s tangent;
+      tangent.x = NuSinApprox(tangent_angle);
+      tangent.z = NuCosApprox(tangent_angle);
+      nuvec_s facing;
+      f32 alignment;
+      if (directional == 0) {
+        NuVecRotateY(&facing, &v001,
+                     NuAtan2D(spinner->position.x - position->x,
+                              spinner->position.z - position->z));
+        alignment = NuFabs(facing.z * tangent.z + facing.x * tangent.x);
+      } else {
+        alignment = NuFabs(direction->z * tangent.z + direction->x * tangent.x);
+      }
+      if (!(alignment > NuSinApprox(0x6000))) {
+        continue;
+      }
+      nuvec_s delta;
+      f32 distance = NuVecDistSqr(&target_position, position, &delta);
+      if (!(distance < range_squared)) {
+        continue;
+      }
+      if (directional == 0) {
+        NuVecRotateY(&aim, &v001,
+                     NuAtan2D(target_position.x - position->x,
+                              target_position.z - position->z));
+      } else {
+        aim = *direction;
+      }
+      NuVecNorm(&delta, &delta);
+      f32 dot = NuVecDot(&delta, &aim);
+      u16 target_angle;
+      if (distance < bolt_type->near_distance_squared && directional != 0) {
+        target_angle = bolt_type->near_angle;
+      } else if (bolt_type->mid_distance_squared > distance) {
+        target_angle = bolt_type->mid_angle;
+      } else {
+        target_angle = bolt_type->far_angle;
+      }
+      if (!(dot > NuCosApprox(target_angle))) {
+        continue;
+      }
+      NuVecRotateY(&delta, &v001,
+                   NuAtan2D(target_position.x - position->x,
+                            target_position.z - position->z));
+      alignment = delta.x * aim.x + delta.z * aim.z;
+      if (!(alignment > best_alignment)) {
+        continue;
+      }
+      best_alignment = alignment;
+      *result_velocity = v000;
+      *result_position = target_position;
+      result = gizmo;
+    }
+  }
+  return (i32 *)result;
 }
 
 // FUNCTION: LEGOBATMAN 0x005b5900

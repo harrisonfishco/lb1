@@ -74,120 +74,184 @@ extern u32 LEGO_AIPATHCNX_FORGOODIES;
 // GLOBAL: LEGOBATMAN 0x00ab081c
 extern u32 LEGO_AIPATHCNX_FORBADDIES;
 
-static __forceinline void ActionApplySide(AISYS_s *sys, GameObject_s *obj,
-                                          i32 side) {
-  u32 old_flags = obj->flags1f8;
-  u32 old_side = old_flags & 0x10005;
-  obj->flags1f8 = old_flags & 0xfffefffa;
-  switch (side) {
-  case 0:
-    obj->flags1f8 |= 4;
-    break;
-  case 1:
-    obj->flags1f8 |= 1;
-    break;
-  case 2:
-    obj->flags1f8 |= 0x10000;
-    break;
-  case 3:
-    if ((obj->flags1f8 & 0x400) && obj->b3c8 != 0xff) {
-      AICREATURE_s *creature =
-          &(*(AICREATURE_s **)((u8 *)sys + 0x224))[obj->b3c8];
-      u32 model_flags = apicharsys->char_data[creature->type].model_flags;
-      if (model_flags & 0x200)
-        obj->flags1f8 |= 4;
-      else if (model_flags & 4)
-        obj->flags1f8 |= 1;
-    }
-    break;
-  }
-  u32 flags = obj->flags1f8;
-  obj->capabilities &= ~(LEGO_AIPATHCNX_FORGOODIES | LEGO_AIPATHCNX_FORBADDIES);
-  if (flags & 1)
-    obj->capabilities |= LEGO_AIPATHCNX_FORBADDIES;
-  else if (!(flags & 4))
-    obj->capabilities |= LEGO_AIPATHCNX_FORGOODIES;
-  if ((old_side & flags) == 0) {
-    ((AIPACKET_s *)obj->process290)->pe4 = NULL;
-    obj->alert_target_timer = 0.0f;
-    obj->flags480 &= ~0x800;
-    obj->alert_target = NULL;
-  }
-}
+struct AISYS_s {
+  u8 pad0[0x224];
+  AICREATURE_s *creatures; // 0x224
+};
 
-// STUB: LEGOBATMAN 0x004541f0
-// Only diff: the creature lookup in both inlined ActionApplySide copies loads
-// sys->creatures into a register ([ecx+esi+0x50]); the original adds it to
-// the scaled index (add ecx, [esi+0x224]). Pointer/int/local shapes tried.
-i32 Action_SetSide(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
-                   char **args, int argc, int flags, f32 time) {
-  f32 range_squared = 0.0f;
-  f32 distance_squared = 0.0f;
-  i32 side = 0;
+// FUNCTION: LEGOBATMAN 0x004541f0
+i32 Action_SetSide(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
+                   AIPACKET_s *packet, char **params, i32 param_4, i32 param_5,
+                   f32 param_6) {
+  char *value;
+  GameObject_s *object;
+  i32 side;
+  f32 range_squared;
   i32 type_ids[10];
-  i32 type_count = 0;
-  GameObject_s *object = NULL;
-  if (flags != 0) {
-    if (packet != NULL && packet->pd0 != NULL && (packet->pd0->flags1fc & 1) &&
-        packet->pd0->obj != NULL)
+  i32 type_count;
+  i32 local_type;
+  i32 global_type;
+  u32 old_side;
+  AICREATURE_s *creature;
+  f32 distance_squared;
+  GameObject_s *candidate;
+  i32 type_matches;
+  nuvec_s offset;
+  i32 index;
+  i32 type_index;
+
+  range_squared = 0.0f;
+  distance_squared = 0.0f;
+  side = 0;
+  type_count = 0;
+  object = NULL;
+  if (param_5 != 0) {
+    if (packet != NULL && packet->pd0 != NULL &&
+        (packet->pd0->flags1fc & 1) != 0 && packet->pd0->obj != NULL) {
       object = packet->pd0->obj;
-    for (i32 i = 0; i < argc; i++) {
-      char *value;
-      if (NuStrICmp(args[i], "neutral") == 0) {
+    }
+
+    for (index = 0; index < param_4; ++index) {
+      if (NuStrICmp(params[index], "neutral") == 0) {
         side = 0;
-      } else if (NuStrICmp(args[i], "goodie") == 0 ||
-                 NuStrICmp(args[i], "goody") == 0) {
+      } else if (NuStrICmp(params[index], "goodie") == 0 ||
+                 NuStrICmp(params[index], "goody") == 0) {
         side = -1;
-      } else if (NuStrICmp(args[i], "baddie") == 0 ||
-                 NuStrICmp(args[i], "baddy") == 0) {
+      } else if (NuStrICmp(params[index], "baddie") == 0 ||
+                 NuStrICmp(params[index], "baddy") == 0) {
         side = 1;
-      } else if (NuStrICmp(args[i], "goodiebaddie") == 0 ||
-                 NuStrICmp(args[i], "goodybaddy") == 0) {
+      } else if (NuStrICmp(params[index], "goodiebaddie") == 0 ||
+                 NuStrICmp(params[index], "goodybaddy") == 0) {
         side = 2;
-      } else if (NuStrICmp(args[i], "default") == 0) {
+      } else if (NuStrICmp(params[index], "default") == 0) {
         side = 3;
-      } else if ((value = NuStrIStr(args[i], "type")) != NULL) {
+      } else if ((value = NuStrIStr(params[index], "type")) != NULL) {
         if (g_unk00ad68ec != NULL && g_unk00ad68fc != NULL) {
-          i32 local_type = g_unk00ad68ec(value + 5);
+          local_type = g_unk00ad68ec(value + 5);
           if (local_type != 0xff) {
-            i32 global_type = g_unk00ad68fc(local_type);
-            if (global_type != -1 && type_count < 10)
+            global_type = g_unk00ad68fc(local_type);
+            if (global_type != -1 && type_count < 10) {
               type_ids[type_count++] = global_type;
+            }
           }
         }
-      } else if ((value = NuStrIStr(args[i], "character=")) != NULL) {
+      } else if ((value = NuStrIStr(params[index], "character=")) != NULL) {
         object = GetNamedGameObject(sys, value + 10);
-      } else if ((value = NuStrIStr(args[i], "range=")) != NULL) {
-        range_squared = AIParamToFloat(process, value + 6);
+      } else if ((value = NuStrIStr(params[index], "range=")) != NULL) {
+        range_squared = AIParamToFloat(processor, value + 6);
         range_squared *= range_squared;
       }
     }
+
     if (type_count <= 0 && !(range_squared > 0.0f)) {
-      if (object != NULL)
-        ActionApplySide(sys, object, side);
-      return 1;
-    }
-    for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
-      GameObject_s *candidate = &Obj[i];
-      i32 match = 0;
-      if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000) ||
-          !(candidate->flags1f8 & 0x400))
-        continue;
-      for (i32 j = 0; j < type_count; j++) {
-        if (candidate->type15b0 == type_ids[j])
-          match = 1;
+      if (object != NULL) {
+        old_side = object->flags1f8 & 0x10005;
+        object->flags1f8 &= 0xfffefffa;
+        switch (side) {
+        case 0:
+          object->flags1f8 |= 4;
+          break;
+        case 1:
+          object->flags1f8 |= 1;
+          break;
+        case 2:
+          object->flags1f8 |= 0x10000;
+          break;
+        case 3:
+          if ((object->flags1f8 & 0x400) && object->b3c8 != 0xff) {
+            creature = sys->creatures + object->b3c8;
+            if ((apicharsys->char_data[creature->type].model_flags & 0x200) !=
+                0) {
+              object->flags1f8 |= 4;
+            } else if ((apicharsys->char_data[creature->type].model_flags &
+                        4) != 0) {
+              object->flags1f8 |= 1;
+            }
+          }
+          break;
+        }
+
+        object->capabilities &=
+            ~(LEGO_AIPATHCNX_FORBADDIES | LEGO_AIPATHCNX_FORGOODIES);
+        if ((object->flags1f8 & 1) != 0) {
+          object->capabilities |= LEGO_AIPATHCNX_FORBADDIES;
+        } else if ((object->flags1f8 & 4) == 0) {
+          object->capabilities |= LEGO_AIPATHCNX_FORGOODIES;
+        }
+
+        if ((old_side & object->flags1f8) == 0) {
+          ((AIPACKET_s *)object->process290)->pe4 = NULL;
+          object->flags480 &= ~0x800;
+          object->alert_target = NULL;
+          object->alert_target_timer = 0.0f;
+        }
       }
-      if (range_squared > 0.0f && object != NULL) {
-        nuvec_s d;
-        NuVecSub(&d, &object->position, &candidate->position);
-        distance_squared = d.x * d.x + d.y * d.y + d.z * d.z;
+    } else {
+      for (index = 0; index < HIGHGAMEOBJECT; ++index) {
+        candidate = &Obj[index];
+        type_matches = 0;
+        if ((candidate->flags1fc & 1) == 0 ||
+            (candidate->flags1fc & 0x1000) == 0 ||
+            !(candidate->flags1f8 & 0x400)) {
+          continue;
+        }
+
+        for (type_index = 0; type_index < type_count; ++type_index) {
+          if (candidate->type15b0 == type_ids[type_index]) {
+            type_matches = 1;
+          }
+        }
+        if (range_squared > 0.0f && object != NULL) {
+          NuVecSub(&offset, &object->position, &candidate->position);
+          distance_squared =
+              offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+        }
+        if ((type_matches == 1 &&
+             (distance_squared < range_squared || range_squared == 0.0f)) ||
+            (type_count == 0 && distance_squared < range_squared)) {
+          old_side = candidate->flags1f8 & 0x10005;
+          candidate->flags1f8 &= 0xfffefffa;
+          switch (side) {
+          case 0:
+            candidate->flags1f8 |= 4;
+            break;
+          case 1:
+            candidate->flags1f8 |= 1;
+            break;
+          case 2:
+            candidate->flags1f8 |= 0x10000;
+            break;
+          case 3:
+            if ((candidate->flags1f8 & 0x400) && candidate->b3c8 != 0xff) {
+              creature = sys->creatures + candidate->b3c8;
+              if ((apicharsys->char_data[creature->type].model_flags & 0x200) !=
+                  0) {
+                candidate->flags1f8 |= 4;
+              } else if ((apicharsys->char_data[creature->type].model_flags &
+                          4) != 0) {
+                candidate->flags1f8 |= 1;
+              }
+            }
+            break;
+          }
+
+          candidate->capabilities &=
+              ~(LEGO_AIPATHCNX_FORBADDIES | LEGO_AIPATHCNX_FORGOODIES);
+          if ((candidate->flags1f8 & 1) != 0) {
+            candidate->capabilities |= LEGO_AIPATHCNX_FORBADDIES;
+          } else if ((candidate->flags1f8 & 4) == 0) {
+            candidate->capabilities |= LEGO_AIPATHCNX_FORGOODIES;
+          }
+
+          if ((old_side & candidate->flags1f8) == 0) {
+            ((AIPACKET_s *)candidate->process290)->pe4 = NULL;
+            candidate->flags480 &= ~0x800;
+            candidate->alert_target = NULL;
+            candidate->alert_target_timer = 0.0f;
+          }
+        }
       }
-      if ((match == 1 &&
-           (distance_squared < range_squared || range_squared == 0.0f)) ||
-          (type_count == 0 && distance_squared < range_squared))
-        ActionApplySide(sys, candidate, side);
     }
-    return 1;
   }
   return 1;
 }
@@ -2545,6 +2609,232 @@ static i32 AIPathCnxTypeFromName(char *name) {
     }
   }
   return 0;
+}
+
+struct Ai447fb0System;
+struct Ai447fb0Ai;
+struct Ai447fb0Controller {
+  u8 pad0[0xc];
+  f32 xz_range; // 0x0c
+  u8 pad10[0x1c - 0x10];
+  u32 on_flags;  // 0x1c
+  u32 off_flags; // 0x20
+  u8 pad24[0xa6 - 0x24];
+  u16 flags_word; // 0xa6
+};
+
+Ai447fb0Controller *FUN_00447fb0(Ai447fb0System *system, Ai447fb0Ai *ai,
+                                 void *path, char *from, char *to,
+                                 i32 target_type, char *target_name,
+                                 i32 fake_animation_id, i32 gizmo_output);
+void FUN_004483e0(char *o, i32 first, i32 last);
+
+// FUNCTION: LEGOBATMAN 0x00461280
+i32 Action_CnxController(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
+                         AIPACKET_s *packet, char **params, i32 param_count,
+                         i32 first_time, f32 dt) {
+  struct AIPATH_s *path;
+  char *from;
+  char *to;
+  char *target_name;
+  i32 target_type;
+  i32 fake_animation_id;
+  i32 gizmo_output;
+  u32 on_flags;
+  u32 off_flags;
+  i32 both_ways;
+  i32 check_visible;
+  i32 on_obstacle_open;
+  i32 off_obstacle_open;
+  i32 index;
+  Ai447fb0Controller *controller;
+  f32 xz_range;
+  target_name = NULL;
+  from = NULL;
+  to = NULL;
+  check_visible = 0;
+  on_flags = 0;
+  off_flags = 0;
+  both_ways = 0;
+  on_obstacle_open = 0;
+  off_obstacle_open = 0;
+  fake_animation_id = -1;
+  gizmo_output = 0;
+  target_type = 0;
+  path = NULL;
+  if (first_time != 0) {
+    for (index = 0; index < param_count; ++index) {
+      char *match;
+      u32 *flag_target;
+      i32 is_on;
+      char *value;
+      if (NuStrIStr(params[index], "on_frames") != NULL) {
+        continue;
+      }
+      match = NuStrIStr(params[index], (char *)("from="));
+      if (match != NULL) {
+        from = match + 5;
+        continue;
+      }
+      match = NuStrIStr(params[index], (char *)("to="));
+      if (match != NULL) {
+        to = match + 3;
+        continue;
+      }
+      match = NuStrIStr(params[index], "pathname=");
+      if (match != NULL) {
+        path = AISysFindPath(sys, match + 9);
+        continue;
+      }
+      if (NuStrIStr(params[index], "CheckVisible") != NULL) {
+        check_visible = 1;
+        continue;
+      }
+      if (NuStrIStr(params[index], "bothways") != NULL) {
+        both_ways = 1;
+        continue;
+      }
+
+      match = NuStrIStr(params[index], "on_flag");
+      if (match == NULL) {
+        match = NuStrIStr(params[index], "off_flag");
+      }
+      if (match == NULL) {
+        if ((match = NuStrIStr(params[index], "obj=")) != NULL) {
+          target_name = match + 4;
+          target_type = 0;
+          continue;
+        }
+        if ((match = NuStrIStr(params[index], "cutscene=")) != NULL) {
+          target_name = match + 9;
+          target_type = 1;
+          continue;
+        }
+        if ((match = NuStrIStr(params[index], "buildit=")) != NULL) {
+          target_name = match + 8;
+          target_type = 2;
+          continue;
+        }
+        if ((match = NuStrIStr(params[index], "digmech=")) != NULL) {
+          target_name = match + 8;
+          target_type = 0xb;
+          continue;
+        }
+        match = NuStrIStr(params[index], "fakeanimid=");
+        if (match != NULL) {
+          fake_animation_id = (i32)(AIParamToFloat(processor, match + 11));
+          target_type = 5;
+          continue;
+        }
+        match = NuStrIStr(params[index], "gizmo_output=");
+        if (match != NULL) {
+          gizmo_output = (i32)(AIParamToFloat(processor, match + 13));
+          continue;
+        }
+        if ((match = NuStrIStr(params[index], "gizmo=")) != NULL) {
+          target_name = match + 6;
+          target_type = 3;
+        } else if ((match = NuStrIStr(params[index], "flowbox=")) != NULL) {
+          target_name = match + NuStrLen("flowbox=");
+          target_type = 6;
+        } else if ((match = NuStrIStr(params[index], "blowup=")) != NULL) {
+          target_name = match + 7;
+          target_type = 4;
+        } else if ((match = NuStrIStr(params[index], "force=")) != NULL) {
+          target_name = match + 6;
+          target_type = 7;
+        } else if ((match = NuStrIStr(params[index], "obstacle=")) != NULL) {
+          target_name = match + 9;
+          target_type = 8;
+        } else if ((match = NuStrIStr(params[index], "zipup=")) != NULL) {
+          target_name = match + 6;
+          target_type = 9;
+        } else if ((match = NuStrIStr(params[index], "grapple=")) != NULL) {
+          target_name = match + 8;
+          target_type = 0xa;
+        } else if ((match = NuStrIStr(params[index], "xzrange=")) != NULL) {
+          target_name = match + 8;
+          target_type = 0xc;
+          xz_range = AIParamToFloat(processor, target_name);
+        }
+      } else {
+        if (NuStrIStr(params[index], "on_flag") != NULL) {
+          is_on = 1;
+          flag_target = &on_flags;
+          value = match + 8;
+        } else {
+          is_on = 0;
+          flag_target = &off_flags;
+          value = match + 9;
+        }
+        if (NuStrIStr(params[index], "OBSTACLE_OPEN") != NULL) {
+          if (is_on) {
+            on_obstacle_open = 1;
+          } else {
+            off_obstacle_open = 1;
+          }
+        } else if (NuStrIStr(params[index], "OBSTACLE_CLOSED") != NULL) {
+          if (is_on) {
+            on_obstacle_open = 0;
+          } else {
+            off_obstacle_open = 0;
+          }
+        } else {
+          *flag_target |= AIPathCnxTypeFromName(value);
+        }
+      }
+    }
+
+    controller =
+        FUN_00447fb0((Ai447fb0System *)g_unk00960894->ai_path_cnx_control_sys,
+                     (Ai447fb0Ai *)g_unk00960894->aiSys2bf8, path, from, to,
+                     target_type, target_name, fake_animation_id, gizmo_output);
+    if (controller != NULL) {
+      controller->on_flags = on_flags;
+      controller->off_flags = off_flags;
+      controller->flags_word =
+          (u16)((((((off_obstacle_open & 1) << 1 | (on_obstacle_open & 1))
+                       << 1 |
+                   (check_visible & 1))
+                      << 1 |
+                  (both_ways & 1))
+                 << 1) |
+                (controller->flags_word & 0xffe1));
+      if (target_type == 0xc) {
+        controller->xz_range = xz_range;
+      }
+
+      for (index = 0; index < param_count; ++index) {
+        char range[64];
+        char *separator;
+        i32 start_frame;
+        i32 end_frame;
+        char *match = NuStrIStr(params[index], "on_frames");
+        if (match == NULL) {
+          continue;
+        }
+        NuStrCpy(range, match + 10);
+        separator = NuStrIStr(range, "to");
+        if (separator == NULL) {
+          continue;
+        }
+        *separator = '\0';
+        separator += 2;
+        start_frame = NuStrICmp(range, "lastframe-1") == 0 ? -2
+                      : NuStrICmp(range, "lastframe") == 0
+                          ? -1
+                          : (i32)(AIParamToFloat(processor, range));
+        end_frame = NuStrICmp(separator, "lastframe-1") == 0 ? -2
+                    : NuStrICmp(separator, "lastframe") == 0
+                        ? -1
+                        : (i32)(AIParamToFloat(processor, separator));
+        if (end_frame >= start_frame || end_frame == -1 || end_frame == -2) {
+          FUN_004483e0((char *)controller, start_frame, end_frame);
+        }
+      }
+    }
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00461af0

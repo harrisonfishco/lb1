@@ -190,24 +190,6 @@ typedef struct TERRAIN_AXIS_FREEDOM_SHAPE {
   f32 radius;
 } TERRAIN_AXIS_FREEDOM_SHAPE;
 
-typedef struct PLATSKININFO {
-  void *matrix;
-  void *skin_data;
-  struct nuvec4_s *matrix_data; // 0x08
-  f32 scale;
-  void *terrain_data; // 0x10
-  i16 terrain_group;
-  i16 cache_slot;
-  i16 flags;
-  i16 mirrored;
-} PLATSKININFO;
-
-typedef struct SKINMEMINFO {
-  i32 last_use;   // TerrainUpadteCnt when the slot was last used
-  i16 skin_index; // PlatSkinInfo index in the slot, or -1
-  i16 pad;
-} SKINMEMINFO;
-
 typedef struct nuvec4_s {
   f32 x;
   f32 y;
@@ -221,6 +203,24 @@ typedef struct TERRAIN_SKIN_BLEND {
   u8 pad_0x4c[4];              // 0x4c
   NUVEC translation_amplitude; // 0x50
 } TERRAIN_SKIN_BLEND;
+
+typedef struct PLATSKININFO {
+  NUMTX *matrix;
+  TERRAIN_SKIN_BLEND *skin_data;
+  NUVEC4 (*matrix_data)[11]; // 0x08
+  f32 scale;
+  void *terrain_data; // 0x10
+  i16 terrain_group;
+  i16 cache_slot;
+  i16 flags;
+  i16 mirrored;
+} PLATSKININFO;
+
+typedef struct SKINMEMINFO {
+  i32 last_use;   // TerrainUpadteCnt when the slot was last used
+  i16 skin_index; // PlatSkinInfo index in the slot, or -1
+  i16 pad;
+} SKINMEMINFO;
 
 extern f32 NuTrigTable[32768];
 
@@ -345,7 +345,8 @@ void NewScanRot(NUVEC *position, i32 terrain_mask);
 void ScanTerrainHandel(i32 terrain_mask, i16 *handle);
 i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
             f32 secondary_end, TERRAIN_SHAPE *surface);
-void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info);
+void SkinPlatform(TERRAIN_GROUP *group, TERRAIN_SKIN_STREAM *output,
+                  PLATSKININFO *info);
 void TerrainSkinPrepareGroup(i32 group_index, u8 *output, PLATSKININFO *info);
 f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range);
 
@@ -1927,95 +1928,96 @@ NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position,
     points[0].y = position->y;
     points[0].z = position->z;
     points[0].w = 1.0f;
-    NuVec4MtxTransformVU0(&points[0], &points[0], info->matrix);
+    NuVec4MtxTransformVU0(points, points, info->matrix);
     break;
   default:
     if (weight < 0.0f) {
       weight = position->z / info->scale;
-      if (weight < 0.0f)
+      if (weight < 0.0f) {
         weight = 0.0f;
+      }
     }
-    if (weight > 1.0f)
+    if (weight > 1.0f) {
       weight = 1.0f;
+    }
     points[0].x = points[1].x = position->x;
     points[0].y = points[1].y = position->y;
-    if (info->matrix_data != NULL)
-      weight = (i32)(weight * 8.0 + 0.5) * 0.125;
-    else
+    if (info->matrix_data != NULL) {
+      weight = (i32)(weight * 8.0 + 0.5) / 8.0f;
+    } else {
       weight = (i32)(weight * 10.0 + 0.5) / 10.0f;
+    }
     points[0].z = points[1].z = position->z - info->scale * weight;
     points[0].w = points[1].w = 1.0f;
     if (info->matrix_data != NULL) {
       i32 sample = (i32)(weight * -8.0);
-      matrix.m00 = info->matrix_data[-sample].x;
-      matrix.m01 = info->matrix_data[-sample].y;
-      matrix.m02 = info->matrix_data[-sample].z;
-      matrix.m03 = info->matrix_data[-sample].w;
-      matrix.m10 = info->matrix_data[11 - sample].x;
-      matrix.m11 = info->matrix_data[11 - sample].y;
-      matrix.m12 = info->matrix_data[11 - sample].z;
-      matrix.m13 = info->matrix_data[11 - sample].w;
-      matrix.m20 = info->matrix_data[22 - sample].x;
-      matrix.m21 = info->matrix_data[22 - sample].y;
-      matrix.m22 = info->matrix_data[22 - sample].z;
-      matrix.m23 = info->matrix_data[22 - sample].w;
-      matrix.m30 = info->matrix_data[33 - sample].x;
-      matrix.m31 = info->matrix_data[33 - sample].y;
-      matrix.m32 = info->matrix_data[33 - sample].z;
-      matrix.m33 = info->matrix_data[33 - sample].w;
+      matrix.m00 = info->matrix_data[0][-sample].x;
+      matrix.m01 = info->matrix_data[0][-sample].y;
+      matrix.m02 = info->matrix_data[0][-sample].z;
+      matrix.m03 = info->matrix_data[0][-sample].w;
+      matrix.m10 = info->matrix_data[1][-sample].x;
+      matrix.m11 = info->matrix_data[1][-sample].y;
+      matrix.m12 = info->matrix_data[1][-sample].z;
+      matrix.m13 = info->matrix_data[1][-sample].w;
+      matrix.m20 = info->matrix_data[2][-sample].x;
+      matrix.m21 = info->matrix_data[2][-sample].y;
+      matrix.m22 = info->matrix_data[2][-sample].z;
+      matrix.m23 = info->matrix_data[2][-sample].w;
+      matrix.m30 = info->matrix_data[3][-sample].x;
+      matrix.m31 = info->matrix_data[3][-sample].y;
+      matrix.m32 = info->matrix_data[3][-sample].z;
+      matrix.m33 = info->matrix_data[3][-sample].w;
     } else {
       f32 sine = NuSinApprox((i32)(weight * 32768.0));
-      TERRAIN_SKIN_BLEND *blend = info->skin_data;
-      NUMTX *start = info->matrix;
-      matrix.m00 =
-          (weight * blend->end_matrix.m00 + start->m00 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.x + 1.0f);
-      matrix.m01 =
-          (weight * blend->end_matrix.m01 + start->m01 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.x + 1.0f);
-      matrix.m02 =
-          (weight * blend->end_matrix.m02 + start->m02 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.x + 1.0f);
-      matrix.m03 =
-          (weight * blend->end_matrix.m03 + start->m03 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.x + 1.0f);
-      matrix.m10 =
-          (weight * blend->end_matrix.m10 + start->m10 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.y + 1.0f);
-      matrix.m11 =
-          (weight * blend->end_matrix.m11 + start->m11 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.y + 1.0f);
-      matrix.m12 =
-          (weight * blend->end_matrix.m12 + start->m12 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.y + 1.0f);
-      matrix.m13 =
-          (weight * blend->end_matrix.m13 + start->m13 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.y + 1.0f);
-      matrix.m20 =
-          (weight * blend->end_matrix.m20 + start->m20 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.z + 1.0f);
-      matrix.m21 =
-          (weight * blend->end_matrix.m21 + start->m21 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.z + 1.0f);
-      matrix.m22 =
-          (weight * blend->end_matrix.m22 + start->m22 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.z + 1.0f);
-      matrix.m23 =
-          (weight * blend->end_matrix.m23 + start->m23 * (1.0f - weight)) *
-          (sine * blend->row_amplitude.z + 1.0f);
-      matrix.m30 = weight * blend->end_matrix.m30 +
-                   start->m30 * (1.0f - weight) +
-                   sine * blend->translation_amplitude.x;
-      matrix.m31 = weight * blend->end_matrix.m31 +
-                   start->m31 * (1.0f - weight) +
-                   sine * blend->translation_amplitude.y;
-      matrix.m32 = weight * blend->end_matrix.m32 +
-                   start->m32 * (1.0f - weight) +
-                   sine * blend->translation_amplitude.z;
-      matrix.m33 =
-          weight * blend->end_matrix.m33 + start->m33 * (1.0f - weight);
+      matrix.m00 = (weight * info->skin_data->end_matrix.m00 +
+                    info->matrix->m00 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.x + 1.0f);
+      matrix.m01 = (weight * info->skin_data->end_matrix.m01 +
+                    info->matrix->m01 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.x + 1.0f);
+      matrix.m02 = (weight * info->skin_data->end_matrix.m02 +
+                    info->matrix->m02 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.x + 1.0f);
+      matrix.m03 = (weight * info->skin_data->end_matrix.m03 +
+                    info->matrix->m03 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.x + 1.0f);
+      matrix.m10 = (weight * info->skin_data->end_matrix.m10 +
+                    info->matrix->m10 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.y + 1.0f);
+      matrix.m11 = (weight * info->skin_data->end_matrix.m11 +
+                    info->matrix->m11 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.y + 1.0f);
+      matrix.m12 = (weight * info->skin_data->end_matrix.m12 +
+                    info->matrix->m12 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.y + 1.0f);
+      matrix.m13 = (weight * info->skin_data->end_matrix.m13 +
+                    info->matrix->m13 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.y + 1.0f);
+      matrix.m20 = (weight * info->skin_data->end_matrix.m20 +
+                    info->matrix->m20 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.z + 1.0f);
+      matrix.m21 = (weight * info->skin_data->end_matrix.m21 +
+                    info->matrix->m21 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.z + 1.0f);
+      matrix.m22 = (weight * info->skin_data->end_matrix.m22 +
+                    info->matrix->m22 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.z + 1.0f);
+      matrix.m23 = (weight * info->skin_data->end_matrix.m23 +
+                    info->matrix->m23 * (1.0f - weight)) *
+                   (sine * info->skin_data->row_amplitude.z + 1.0f);
+      matrix.m30 = weight * info->skin_data->end_matrix.m30 +
+                   info->matrix->m30 * (1.0f - weight) +
+                   sine * info->skin_data->translation_amplitude.x;
+      matrix.m31 = weight * info->skin_data->end_matrix.m31 +
+                   info->matrix->m31 * (1.0f - weight) +
+                   sine * info->skin_data->translation_amplitude.y;
+      matrix.m32 = weight * info->skin_data->end_matrix.m32 +
+                   info->matrix->m32 * (1.0f - weight) +
+                   sine * info->skin_data->translation_amplitude.z;
+      matrix.m33 = weight * info->skin_data->end_matrix.m33 +
+                   info->matrix->m33 * (1.0f - weight);
     }
-    NuVec4MtxTransformVU0(&points[0], &points[0], &matrix);
+    NuVec4MtxTransformVU0(points, points, &matrix);
     break;
   }
   result->x = points[0].x;
@@ -2026,34 +2028,21 @@ NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position,
 
 extern i32 SkinFlipTab[8];
 
-// STUB: LEGOBATMAN 0x00566b60
-void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info) {
-  TERRAIN_SKIN_STREAM *output = (TERRAIN_SKIN_STREAM *)stream;
+// FUNCTION: LEGOBATMAN 0x00566b60
+void SkinPlatform(TERRAIN_GROUP *group, TERRAIN_SKIN_STREAM *output,
+                  PLATSKININFO *info) {
   TERRAIN_SKIN_STREAM *input;
   TERRAIN_SKIN_STREAM *cursor;
   TERRAIN_SHAPE *source;
   TERRAIN_SHAPE *polygon;
-  NUVEC *p;
   NUVEC transformed;
-  NUVEC4 a;
-  NUVEC4 b;
-  NUVEC cross0;
-  NUVEC cross1;
   i32 count;
   i32 vertex;
-  f32 z;
-  f32 min_x;
-  f32 min_y;
-  f32 min_z;
-  f32 max_x;
-  f32 max_y;
-  f32 max_z;
-  f32 pmin_x;
-  f32 pmin_y;
-  f32 pmin_z;
-  f32 pmax_x;
-  f32 pmax_y;
-  f32 pmax_z;
+  NUVEC4 edges[4];
+  NUVEC min;
+  NUVEC max;
+  NUVEC pmin;
+  NUVEC pmax;
   if (CurTerr == NULL) {
     return;
   }
@@ -2065,8 +2054,8 @@ void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info) {
   while (input->kind >= 0) {
     cursor->kind = input->kind;
     cursor->count = input->count;
-    min_x = min_y = min_z = 123456789.0f;
-    max_x = max_y = max_z = -123456789.0f;
+    min.x = min.y = min.z = 123456789.0f;
+    max.x = max.y = max.z = -123456789.0f;
     count = input->count;
     source = input->polygons;
     polygon = cursor->polygons;
@@ -2076,112 +2065,103 @@ void SkinPlatform(TERRAIN_GROUP *group, u8 *stream, PLATSKININFO *info) {
       } else {
         vertex = 3;
       }
-      pmin_x = pmin_y = pmin_z = 123456789.0f;
+      pmin.x = pmin.y = pmin.z = 123456789.0f;
       *polygon = *source;
-      pmax_x = pmax_y = pmax_z = -123456789.0f;
-      for (p = &polygon->vectors[vertex]; vertex >= 0; --vertex, --p) {
-        *p = *TerrainSkin(
+      pmax.x = pmax.y = pmax.z = -123456789.0f;
+      for (; vertex >= 0; --vertex) {
+        polygon->vectors[vertex] = *TerrainSkin(
             &transformed, info,
             &source->vectors[SkinFlipTab[vertex + info->mirrored * 4]], -1.0f,
             info->flags);
-        p->x = p->x - ((NUMTX *)info->matrix)->m30;
-        p->y = p->y - ((NUMTX *)info->matrix)->m31;
-        p->z = p->z - ((NUMTX *)info->matrix)->m32;
-        z = p->z;
-        if (p->x < min_x) {
-          min_x = p->x;
+        polygon->vectors[vertex].x -= info->matrix->m30;
+        polygon->vectors[vertex].y -= info->matrix->m31;
+        polygon->vectors[vertex].z -= info->matrix->m32;
+        if (polygon->vectors[vertex].x < min.x) {
+          min.x = polygon->vectors[vertex].x;
         }
-        if (p->x > max_x) {
-          max_x = p->x;
+        if (polygon->vectors[vertex].x > max.x) {
+          max.x = polygon->vectors[vertex].x;
         }
-        if (p->y < min_y) {
-          min_y = p->y;
+        if (polygon->vectors[vertex].y < min.y) {
+          min.y = polygon->vectors[vertex].y;
         }
-        if (p->y > max_y) {
-          max_y = p->y;
+        if (polygon->vectors[vertex].y > max.y) {
+          max.y = polygon->vectors[vertex].y;
         }
-        if (z < min_z) {
-          min_z = z;
+        if (polygon->vectors[vertex].z < min.z) {
+          min.z = polygon->vectors[vertex].z;
         }
-        if (z > max_z) {
-          max_z = z;
+        if (polygon->vectors[vertex].z > max.z) {
+          max.z = polygon->vectors[vertex].z;
         }
-        if (p->x < pmin_x) {
-          pmin_x = p->x;
+        if (polygon->vectors[vertex].x < pmin.x) {
+          pmin.x = polygon->vectors[vertex].x;
         }
-        if (p->x > pmax_x) {
-          pmax_x = p->x;
+        if (polygon->vectors[vertex].x > pmax.x) {
+          pmax.x = polygon->vectors[vertex].x;
         }
-        if (p->y < pmin_y) {
-          pmin_y = p->y;
+        if (polygon->vectors[vertex].y < pmin.y) {
+          pmin.y = polygon->vectors[vertex].y;
         }
-        if (p->y > pmax_y) {
-          pmax_y = p->y;
+        if (polygon->vectors[vertex].y > pmax.y) {
+          pmax.y = polygon->vectors[vertex].y;
         }
-        if (z < pmin_z) {
-          pmin_z = z;
+        if (polygon->vectors[vertex].z < pmin.z) {
+          pmin.z = polygon->vectors[vertex].z;
         }
-        if (z > pmax_z) {
-          pmax_z = z;
+        if (polygon->vectors[vertex].z > pmax.z) {
+          pmax.z = polygon->vectors[vertex].z;
         }
       }
-      polygon->min_x = pmin_x - 0.05f;
-      polygon->min_y = pmin_y - 0.05f;
-      polygon->min_z = pmin_z - 0.05f;
-      polygon->max_x = pmax_x + 0.05f;
-      polygon->max_y = pmax_y + 0.05f;
-      polygon->max_z = pmax_z + 0.05f;
+      polygon->min_x = pmin.x - (f64)0.05f;
+      polygon->min_y = pmin.y - (f64)0.05f;
+      polygon->min_z = pmin.z - (f64)0.05f;
+      polygon->max_x = pmax.x + (f64)0.05f;
+      polygon->max_y = pmax.y + (f64)0.05f;
+      polygon->max_z = pmax.z + (f64)0.05f;
       if (source->normals[1].y < 65535.0) {
-        a.x = polygon->vectors[1].x - polygon->vectors[3].x;
-        a.y = polygon->vectors[1].y - polygon->vectors[3].y;
-        a.z = polygon->vectors[1].z - polygon->vectors[3].z;
-        b.x = polygon->vectors[2].x - polygon->vectors[3].x;
-        b.y = polygon->vectors[2].y - polygon->vectors[3].y;
-        b.z = polygon->vectors[2].z - polygon->vectors[3].z;
+        edges[0].x = polygon->vectors[1].x - polygon->vectors[3].x;
+        edges[0].y = polygon->vectors[1].y - polygon->vectors[3].y;
+        edges[0].z = polygon->vectors[1].z - polygon->vectors[3].z;
+        edges[1].x = polygon->vectors[2].x - polygon->vectors[3].x;
+        edges[1].y = polygon->vectors[2].y - polygon->vectors[3].y;
+        edges[1].z = polygon->vectors[2].z - polygon->vectors[3].z;
+        polygon->normals[1] =
+            TerCrossProduct((NUVEC *)&edges[0], (NUVEC *)&edges[1]);
         {
-          f32 length;
-          f32 inverse;
-          cross1.x = a.y * b.z - a.z * b.y;
-          cross1.y = a.z * b.x - a.x * b.z;
-          cross1.z = a.x * b.y - a.y * b.x;
-          polygon->normals[1] = cross1;
-          length = NuFsqrt(polygon->normals[1].x * polygon->normals[1].x +
-                           polygon->normals[1].y * polygon->normals[1].y +
-                           polygon->normals[1].z * polygon->normals[1].z);
-          inverse = NuFdiv(1.0f, length);
-          polygon->normals[1].x = polygon->normals[1].x * inverse;
-          polygon->normals[1].y = polygon->normals[1].y * inverse;
-          polygon->normals[1].z = polygon->normals[1].z * inverse;
+          f32 length = NuFsqrt(polygon->normals[1].x * polygon->normals[1].x +
+                               polygon->normals[1].y * polygon->normals[1].y +
+                               polygon->normals[1].z * polygon->normals[1].z);
+          f32 inverse = NuFdiv(1.0f, length);
+          polygon->normals[1].x *= inverse;
+          polygon->normals[1].y *= inverse;
+          polygon->normals[1].z *= inverse;
         }
       }
-      a.x = polygon->vectors[2].x - polygon->vectors[0].x;
-      a.y = polygon->vectors[2].y - polygon->vectors[0].y;
-      a.z = polygon->vectors[2].z - polygon->vectors[0].z;
-      b.x = polygon->vectors[1].x - polygon->vectors[0].x;
-      b.y = polygon->vectors[1].y - polygon->vectors[0].y;
-      b.z = polygon->vectors[1].z - polygon->vectors[0].z;
+      edges[0].x = polygon->vectors[2].x - polygon->vectors[0].x;
+      edges[0].y = polygon->vectors[2].y - polygon->vectors[0].y;
+      edges[0].z = polygon->vectors[2].z - polygon->vectors[0].z;
+      edges[1].x = polygon->vectors[1].x - polygon->vectors[0].x;
+      edges[1].y = polygon->vectors[1].y - polygon->vectors[0].y;
+      edges[1].z = polygon->vectors[1].z - polygon->vectors[0].z;
+      polygon->normals[0] =
+          TerCrossProduct((NUVEC *)&edges[0], (NUVEC *)&edges[1]);
       {
-        f32 length;
-        f32 inverse;
-        cross0.x = a.y * b.z - a.z * b.y;
-        cross0.y = a.z * b.x - a.x * b.z;
-        cross0.z = a.x * b.y - a.y * b.x;
-        polygon->normals[0] = cross0;
-        length = NuFsqrt(polygon->normals[0].x * polygon->normals[0].x +
-                         polygon->normals[0].y * polygon->normals[0].y +
-                         polygon->normals[0].z * polygon->normals[0].z);
-        inverse = NuFdiv(1.0f, length);
-        polygon->normals[0].x = polygon->normals[0].x * inverse;
-        polygon->normals[0].y = polygon->normals[0].y * inverse;
-        polygon->normals[0].z = polygon->normals[0].z * inverse;
+        f32 length = NuFsqrt(polygon->normals[0].x * polygon->normals[0].x +
+                             polygon->normals[0].y * polygon->normals[0].y +
+                             polygon->normals[0].z * polygon->normals[0].z);
+        f32 inverse = NuFdiv(1.0f, length);
+        polygon->normals[0].x *= inverse;
+        polygon->normals[0].y *= inverse;
+        polygon->normals[0].z *= inverse;
       }
       ++source;
       ++polygon;
     }
-    cursor->min_x = min_x - 0.05f;
-    cursor->max_x = max_x + 0.05f;
-    cursor->min_z = min_z - 0.05f;
-    cursor->max_z = max_z + 0.05f;
+    cursor->min_x = min.x - (f64)0.05f;
+    cursor->max_x = max.x + (f64)0.05f;
+    cursor->min_z = min.z - (f64)0.05f;
+    cursor->max_z = max.z + (f64)0.05f;
     input = (TERRAIN_SKIN_STREAM *)source;
     cursor = (TERRAIN_SKIN_STREAM *)polygon;
   }
@@ -2198,7 +2178,7 @@ NUVEC TerrainStaticMtx(PLATSKININFO *info, NUVEC *position) {
   point.y = position->y;
   point.z = position->z;
   point.w = 1.0f;
-  NuVec4MtxTransformVU0(&point, &point, info->matrix_data);
+  NuVec4MtxTransformVU0(&point, &point, (NUMTX *)info->matrix_data);
   result.x = point.x;
   result.y = point.y;
   result.z = point.z;
@@ -2247,8 +2227,10 @@ void TerrainSkinAllocate(TERRAIN_GROUP *group) {
     group->data = infos[-1 - group->scene_index].terrain_data;
     infos[-1 - group->scene_index].cache_slot = (i16)selected;
     records[selected].skin_index = -1 - group->scene_index;
-    SkinPlatform(group, PlatSkinMem + PlatSkinMaxSize * selected,
-                 &infos[-(group->scene_index + 1)]);
+    SkinPlatform(
+        group,
+        (TERRAIN_SKIN_STREAM *)(PlatSkinMem + PlatSkinMaxSize * selected),
+        &infos[-(group->scene_index + 1)]);
   }
   SkinMemInfo[selected].last_use = TerrainUpadteCnt;
 }
@@ -3232,26 +3214,21 @@ f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask) {
   return NewShadowEx(position, a, height, height, terrain_mask);
 }
 
-// STUB: LEGOBATMAN 0x0056b1c0
-i32 CheckCylinder(i32 second_vertex, i32 first_vertex,
-                  i32 remaining_vertex_mask, i32 *vertex_mask) {
-  NUVEC edge_direction;
-  f64 horizontal_length_sq_wide;
-  f32 line_distance_sq;
-  f32 edge_length;
-  f32 inverse_edge_length;
-  f32 horizontal_perpendicular[2];
-  NUVEC line_cross_vector;
-  f32 closest_height;
-  NUVEC cylinder_side;
-  f32 height_offset;
+// FUNCTION: LEGOBATMAN 0x0056b1c0
+i32 CheckCylinder(i32 first_vertex, i32 second_vertex, i32 *vertex_mask,
+                  i32 remaining_vertex_mask) {
+  // a and b are scratch values that the stages below reuse in turn.
+  f32 a;
+  f32 b;
   f32 hit_distance;
-  f32 negative_start_radius;
-  f32 distance;
-  f32 horizontal_length_sq;
-  f32 line_cross;
-  f32 cylinder_side_z;
-  f32 closest_parameter;
+  f32 height_offset;
+  f32 edge_length;
+  NUVEC horizontal_perpendicular;
+  NUVEC edge_direction;
+  NUVEC cylinder_side;
+  NUVEC line_cross_vector;
+  f64 horizontal_length_sq_wide;
+
   // Reject an edge when both endpoints lie outside the swept sphere's
   // expanded bounds. Once an edge is rejected this way, its endpoint bits
   // can be removed from the later vertex tests as well.
@@ -3277,37 +3254,39 @@ i32 CheckCylinder(i32 second_vertex, i32 first_vertex,
                      TerI->transformed_vertices[first_vertex].x;
   edge_direction.y = TerI->transformed_vertices[second_vertex].y -
                      TerI->transformed_vertices[first_vertex].y;
-  horizontal_length_sq_wide =
+  a = horizontal_length_sq_wide =
       edge_direction.x * edge_direction.x + edge_direction.y * edge_direction.y;
-  horizontal_length_sq = horizontal_length_sq_wide;
 
   // An almost vertical edge has no stable radial cylinder in the XY plane.
   // It can only overlap the sphere at the start of the sweep when it crosses
   // z = 0.
-  if (horizontal_length_sq < 1.0e-12f) {
+  if (a < 1.0e-12f) {
     if ((TerI->transformed_vertices[first_vertex].z <= 0.0f &&
          TerI->transformed_vertices[second_vertex].z >= 0.0f) ||
         (TerI->transformed_vertices[first_vertex].z >= 0.0f &&
          TerI->transformed_vertices[second_vertex].z <= 0.0f)) {
-      f32 distance = TerI->transformed_vertices[second_vertex].x *
-                         TerI->transformed_vertices[second_vertex].x +
-                     TerI->transformed_vertices[second_vertex].y *
-                         TerI->transformed_vertices[second_vertex].y;
-      if (distance <= TerI->collision_radius_sq) {
-        distance = NuFsqrt(distance);
-        if (distance - TerI->collision_radius < TerI->hit_time) {
-          NUVEC local_normal;
-          local_normal.x = -TerI->transformed_vertices[second_vertex].x;
-          local_normal.y = -TerI->transformed_vertices[second_vertex].y;
-          local_normal.z = 0.0f;
-          RotateVec(&local_normal, &local_normal);
-          if (TerI->working_surface->normals[0].y * local_normal.y +
-                  TerI->working_surface->normals[0].x * local_normal.x +
-                  TerI->working_surface->normals[0].z * local_normal.z >
+      a = TerI->transformed_vertices[second_vertex].x *
+              TerI->transformed_vertices[second_vertex].x +
+          TerI->transformed_vertices[second_vertex].y *
+              TerI->transformed_vertices[second_vertex].y;
+      if (a <= TerI->collision_radius_sq) {
+        a = NuFsqrt(a);
+        if (a - TerI->collision_radius < TerI->hit_time) {
+          horizontal_perpendicular.x =
+              -TerI->transformed_vertices[second_vertex].x;
+          horizontal_perpendicular.y =
+              -TerI->transformed_vertices[second_vertex].y;
+          horizontal_perpendicular.z = 0.0f;
+          RotateVec(&horizontal_perpendicular, &horizontal_perpendicular);
+          if (TerI->working_surface->normals[0].y * horizontal_perpendicular.y +
+                  TerI->working_surface->normals[0].x *
+                      horizontal_perpendicular.x +
+                  TerI->working_surface->normals[0].z *
+                      horizontal_perpendicular.z >
               0.0) {
             f32 inverse_distance;
-            TerI->hit_time = distance - TerI->collision_radius;
-            inverse_distance = NuFdiv(1.0f, distance);
+            TerI->hit_time = a - TerI->collision_radius;
+            inverse_distance = NuFdiv(1.0f, a);
             TerI->hit_type =
                 TERRAIN_HIT_TYPE_CYLINDER | TERRAIN_HIT_TYPE_SECOND_NORMAL;
             TerI->movement_normal.x =
@@ -3323,75 +3302,74 @@ i32 CheckCylinder(i32 second_vertex, i32 first_vertex,
     return 0;
   }
 
-  // Squared radial distance from the movement axis to the infinite line
+  // Squared radial a from the movement axis to the infinite line
   // containing the edge. This avoids a square root for the common miss.
-  line_cross = TerI->transformed_vertices[first_vertex].x * edge_direction.y -
-               TerI->transformed_vertices[first_vertex].y * edge_direction.x;
-  if (line_cross * line_cross >
-      TerI->collision_radius_sq * horizontal_length_sq) {
+  b = TerI->transformed_vertices[first_vertex].x * edge_direction.y -
+      TerI->transformed_vertices[first_vertex].y * edge_direction.x;
+  if (b * b > TerI->collision_radius_sq * a) {
     *vertex_mask &= remaining_vertex_mask;
     return 0;
   }
 
-  line_distance_sq = NuFdiv(line_cross, horizontal_length_sq) * line_cross;
+  b = NuFdiv(b, a) * b;
   edge_direction.z = TerI->transformed_vertices[second_vertex].z -
                      TerI->transformed_vertices[first_vertex].z;
   edge_length =
       NuFsqrt(edge_direction.z * edge_direction.z + horizontal_length_sq_wide);
-  inverse_edge_length = NuFdiv(1.0f, edge_length);
-  edge_direction.x *= inverse_edge_length;
-  edge_direction.y *= inverse_edge_length;
-  edge_direction.z *= inverse_edge_length;
+  a = NuFdiv(1.0f, edge_length);
+  edge_direction.x *= a;
+  edge_direction.y *= a;
+  edge_direction.z *= a;
 
-  horizontal_perpendicular[0] = -edge_direction.y;
-  horizontal_perpendicular[1] = edge_direction.x;
+  horizontal_perpendicular.x = -edge_direction.y;
+  horizontal_perpendicular.y = edge_direction.x;
   line_cross_vector.x = -TerI->transformed_vertices[first_vertex].x;
   line_cross_vector.y = -TerI->transformed_vertices[first_vertex].y;
   line_cross_vector.z = -TerI->transformed_vertices[first_vertex].z;
   NuVecCross(&line_cross_vector, &line_cross_vector, &edge_direction);
 
-  closest_height =
-      -NuFdiv(line_cross_vector.y * horizontal_perpendicular[1] +
-                  line_cross_vector.x * horizontal_perpendicular[0],
-              horizontal_perpendicular[0] * horizontal_perpendicular[0] +
-                  horizontal_perpendicular[1] * horizontal_perpendicular[1]);
+  hit_distance =
+      -NuFdiv(line_cross_vector.y * horizontal_perpendicular.y +
+                  line_cross_vector.x * horizontal_perpendicular.x,
+              horizontal_perpendicular.x * horizontal_perpendicular.x +
+                  horizontal_perpendicular.y * horizontal_perpendicular.y);
 
   // This normal lies in the plane formed by the edge and the movement axis.
   // Its z component tells how far along the sweep the cylinder surface is
   // reached.
-  cylinder_side.x = edge_direction.x * edge_direction.z;
-  cylinder_side.y = -(edge_direction.y * edge_direction.z);
-  cylinder_side.z = -edge_direction.x * edge_direction.x -
-                    edge_direction.y * edge_direction.y;
-  cylinder_side_z =
+  cylinder_side.x = horizontal_perpendicular.y * edge_direction.z;
+  cylinder_side.y = -(horizontal_perpendicular.x * edge_direction.z);
+  cylinder_side.z = horizontal_perpendicular.x * edge_direction.y -
+                    horizontal_perpendicular.y * edge_direction.x;
+  cylinder_side.z =
       NuFdiv(cylinder_side.z, NuFsqrt(cylinder_side.x * cylinder_side.x +
                                       cylinder_side.y * cylinder_side.y +
                                       cylinder_side.z * cylinder_side.z));
-  height_offset = NuFdiv(NuFsqrt(TerI->collision_radius_sq - line_distance_sq),
-                         cylinder_side_z);
+  height_offset =
+      NuFdiv(NuFsqrt(TerI->collision_radius_sq - b), cylinder_side.z);
 
   if (height_offset < 0.0f) {
-    hit_distance = height_offset + closest_height;
+    hit_distance = height_offset + hit_distance;
   } else {
-    hit_distance = closest_height - height_offset;
+    hit_distance = hit_distance - height_offset;
   }
   if (hit_distance >= 0.0f && hit_distance <= TerI->movement_length) {
-    f32 edge_parameter =
-        -TerI->transformed_vertices[first_vertex].x * edge_direction.x +
-        -TerI->transformed_vertices[first_vertex].y * edge_direction.y +
+    const f32 start_x = -TerI->transformed_vertices[first_vertex].x;
+    const f32 start_y = -TerI->transformed_vertices[first_vertex].y;
+    b = start_x * edge_direction.x + start_y * edge_direction.y +
         (hit_distance - TerI->transformed_vertices[first_vertex].z) *
             edge_direction.z;
-    if (edge_parameter > 0.0f && edge_parameter <= edge_length) {
+    if (b > 0.0f && b <= edge_length) {
       if (NuFdiv(hit_distance, TerI->movement_length) < TerI->hit_time) {
         TerI->hit_type = TERRAIN_HIT_TYPE_CYLINDER;
         TerI->hit_time = NuFdiv(hit_distance, TerI->movement_length);
-        TerI->movement_normal.x = -(edge_parameter * edge_direction.x +
+        TerI->movement_normal.x = -(b * edge_direction.x +
                                     TerI->transformed_vertices[first_vertex].x);
-        TerI->movement_normal.y = -(edge_parameter * edge_direction.y +
+        TerI->movement_normal.y = -(b * edge_direction.y +
                                     TerI->transformed_vertices[first_vertex].y);
         TerI->movement_normal.z =
-            hit_distance - (edge_parameter * edge_direction.z +
-                            TerI->transformed_vertices[first_vertex].z);
+            hit_distance -
+            (b * edge_direction.z + TerI->transformed_vertices[first_vertex].z);
         *vertex_mask &= remaining_vertex_mask;
         return 1;
       }
@@ -3402,59 +3380,60 @@ i32 CheckCylinder(i32 second_vertex, i32 first_vertex,
 
   // No forward-time hit was found. Test whether the sphere already overlaps
   // the finite edge at the start of the sweep.
-  negative_start_radius = -TerI->collision_radius;
-  if (TerI->transformed_vertices[first_vertex].z < negative_start_radius &&
-      TerI->transformed_vertices[second_vertex].z < negative_start_radius) {
-    return 0;
+  {
+    const f32 negative_start_radius = -TerI->collision_radius;
+    if (!(TerI->transformed_vertices[first_vertex].z >=
+          negative_start_radius) &&
+        !(TerI->transformed_vertices[second_vertex].z >=
+          negative_start_radius)) {
+      return 0;
+    }
   }
-  if (TerI->transformed_vertices[first_vertex].z > TerI->collision_radius &&
-      TerI->transformed_vertices[second_vertex].z > TerI->collision_radius) {
+  if (!(TerI->transformed_vertices[first_vertex].z <= TerI->collision_radius) &&
+      !(TerI->transformed_vertices[second_vertex].z <=
+        TerI->collision_radius)) {
     return 0;
   }
 
-  closest_parameter =
-      -edge_direction.x * TerI->transformed_vertices[first_vertex].x -
+  a = -edge_direction.x * TerI->transformed_vertices[first_vertex].x -
       TerI->transformed_vertices[first_vertex].y * edge_direction.y -
       TerI->transformed_vertices[first_vertex].z * edge_direction.z;
-  if (closest_parameter < 0.0f ||
-      closest_parameter > (TerI->transformed_vertices[second_vertex].x -
-                           TerI->transformed_vertices[first_vertex].x) *
-                                  edge_direction.x +
-                              (TerI->transformed_vertices[second_vertex].y -
-                               TerI->transformed_vertices[first_vertex].y) *
-                                  edge_direction.y +
-                              (TerI->transformed_vertices[second_vertex].z -
-                               TerI->transformed_vertices[first_vertex].z) *
-                                  edge_direction.z) {
+  b = (TerI->transformed_vertices[second_vertex].x -
+       TerI->transformed_vertices[first_vertex].x) *
+          edge_direction.x +
+      (TerI->transformed_vertices[second_vertex].y -
+       TerI->transformed_vertices[first_vertex].y) *
+          edge_direction.y +
+      (TerI->transformed_vertices[second_vertex].z -
+       TerI->transformed_vertices[first_vertex].z) *
+          edge_direction.z;
+  if (a < 0.0f || a > b) {
     return 0;
   }
 
   // The normalized direction is no longer needed after the closest
   // parameter has been bounded, so reuse it for the closest point itself.
-  edge_direction.x = edge_direction.x * closest_parameter +
-                     TerI->transformed_vertices[first_vertex].x;
-  edge_direction.y = edge_direction.y * closest_parameter +
-                     TerI->transformed_vertices[first_vertex].y;
-  edge_direction.z = edge_direction.z * closest_parameter +
-                     TerI->transformed_vertices[first_vertex].z;
-  distance = edge_direction.x * edge_direction.x +
-             edge_direction.y * edge_direction.y +
-             edge_direction.z * edge_direction.z;
-  if (distance < TerI->collision_radius_sq) {
-    distance = NuFsqrt(distance);
-    if (distance - TerI->collision_radius < TerI->hit_time) {
-      NUVEC rotated;
-      NUVEC *surface_normal;
-      RotateVec(&edge_direction, &rotated);
-      surface_normal = &TerI->working_surface->normals[0];
-      if (surface_normal->y * rotated.y + surface_normal->x * rotated.x +
-              surface_normal->z * rotated.z <
+  edge_direction.x =
+      edge_direction.x * a + TerI->transformed_vertices[first_vertex].x;
+  edge_direction.y =
+      edge_direction.y * a + TerI->transformed_vertices[first_vertex].y;
+  edge_direction.z =
+      edge_direction.z * a + TerI->transformed_vertices[first_vertex].z;
+  a = edge_direction.x * edge_direction.x +
+      edge_direction.y * edge_direction.y + edge_direction.z * edge_direction.z;
+  if (a < TerI->collision_radius_sq) {
+    a = NuFsqrt(a);
+    if (a - TerI->collision_radius < TerI->hit_time) {
+      RotateVec(&edge_direction, &horizontal_perpendicular);
+      if (TerI->working_surface->normals[0].y * horizontal_perpendicular.y +
+              TerI->working_surface->normals[0].x * horizontal_perpendicular.x +
+              TerI->working_surface->normals[0].z * horizontal_perpendicular.z <
           0.0) {
         f32 inverse_distance;
         TerI->hit_type =
             TERRAIN_HIT_TYPE_CYLINDER | TERRAIN_HIT_TYPE_SECOND_NORMAL;
-        TerI->hit_time = distance - TerI->collision_radius;
-        inverse_distance = 1.0f / distance;
+        TerI->hit_time = a - TerI->collision_radius;
+        inverse_distance = 1.0f / a;
         TerI->movement_normal.x = -edge_direction.x * inverse_distance;
         TerI->movement_normal.y = -edge_direction.y * inverse_distance;
         TerI->movement_normal.z = -edge_direction.z * inverse_distance;
@@ -3576,7 +3555,7 @@ i32 CheckSphereTer(NUVEC *position, f32 radius) {
 
 i32 HitWallSpline(void);
 
-// STUB: LEGOBATMAN 0x0056be00
+// FUNCTION: LEGOBATMAN 0x0056be00
 i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
             f32 secondary_end, TERRAIN_SHAPE *surface) {
   i32 collision_found = 0;
@@ -3584,15 +3563,12 @@ i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
   f32 candidate_time;
   NUVEC contact_point;
 
-  contact_point.x = TerI->local_start.x -
-                    surface->normals[0].x * TerI->collision_radius -
-                    surface->vectors[0].x;
-  contact_point.y = TerI->local_start.y -
-                    surface->normals[0].y * TerI->collision_radius -
-                    surface->vectors[0].y;
-  contact_point.z = TerI->local_start.z -
-                    surface->normals[0].z * TerI->collision_radius -
-                    surface->vectors[0].z;
+  contact_point.x = -(surface->normals[0].x * TerI->collision_radius) +
+                    TerI->local_start.x - surface->vectors[0].x;
+  contact_point.y = -(surface->normals[0].y * TerI->collision_radius) +
+                    TerI->local_start.y - surface->vectors[0].y;
+  contact_point.z = -(surface->normals[0].z * TerI->collision_radius) +
+                    TerI->local_start.z - surface->vectors[0].z;
   test_face = 1;
   if (primary_start > 0.0f && primary_end < 0.0f) {
     candidate_time = primary_start / (primary_start - primary_end);
@@ -3632,15 +3608,12 @@ i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
     TerI->shape_adjusted = surface->normal_flags & 1;
   }
   if (surface->normals[1].y < 65536.0f) {
-    contact_point.x = TerI->local_start.x -
-                      surface->normals[1].x * TerI->collision_radius -
-                      surface->vectors[3].x;
-    contact_point.y = TerI->local_start.y -
-                      surface->normals[1].y * TerI->collision_radius -
-                      surface->vectors[3].y;
-    contact_point.z = TerI->local_start.z -
-                      surface->normals[1].z * TerI->collision_radius -
-                      surface->vectors[3].z;
+    contact_point.x = -(surface->normals[1].x * TerI->collision_radius) +
+                      TerI->local_start.x - surface->vectors[3].x;
+    contact_point.y = -(surface->normals[1].y * TerI->collision_radius) +
+                      TerI->local_start.y - surface->vectors[3].y;
+    contact_point.z = -(surface->normals[1].z * TerI->collision_radius) +
+                      TerI->local_start.z - surface->vectors[3].z;
     test_face = 1;
     if (secondary_start > 0.0f && secondary_end < 0.0f) {
       candidate_time = secondary_start / (secondary_start - secondary_end);
@@ -3667,16 +3640,20 @@ i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
                        surface->vectors[1].z - surface->vectors[3].z,
                        &surface->normals[1]) != 0 &&
         candidate_time < TerI->hit_time) {
-      TerI->hit_time = candidate_time;
       if (secondary_start > 0.0f) {
         TerI->hit_type = TERRAIN_HIT_TYPE_FACE;
+        TerI->hit_time = candidate_time;
+        TerI->movement_normal.x = surface->normals[1].x;
+        TerI->movement_normal.y = surface->normals[1].y;
+        TerI->movement_normal.z = surface->normals[1].z;
       } else {
         TerI->hit_type = TERRAIN_HIT_TYPE_FACE | TERRAIN_HIT_TYPE_SECOND_NORMAL;
+        TerI->hit_time = candidate_time;
+        TerI->movement_normal.x = surface->normals[1].x;
+        TerI->movement_normal.y = surface->normals[1].y;
+        TerI->movement_normal.z = surface->normals[1].z;
       }
       collision_found = 1;
-      TerI->movement_normal.x = surface->normals[1].x;
-      TerI->movement_normal.y = surface->normals[1].y;
-      TerI->movement_normal.z = surface->normals[1].z;
       TerI->shape_adjusted = (surface->normal_flags >> 1) & 1;
     }
   }
@@ -3689,18 +3666,18 @@ i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
     DeRotateTerrain(surface);
 
     if (primary_start >= -TerI->collision_radius) {
-      if (CheckCylinder(1, 0, 0xc, &vertex_mask) != 0) {
+      if (CheckCylinder(0, 1, &vertex_mask, 0xc) != 0) {
         TerI->hit_edge = TERRAIN_HIT_EDGE_0_1;
         collision_found |= 1;
         TerI->shape_adjusted = surface->normal_flags & 1;
       }
-      if (CheckCylinder(0, 2, 0xa, &vertex_mask) != 0) {
+      if (CheckCylinder(2, 0, &vertex_mask, 0xa) != 0) {
         TerI->hit_edge = TERRAIN_HIT_EDGE_2_0;
         collision_found |= 1;
         TerI->shape_adjusted = surface->normal_flags & 1;
       }
     }
-    hit = CheckCylinder(2, 1, 0x9, &vertex_mask);
+    hit = CheckCylinder(1, 2, &vertex_mask, 0x9);
     if (hit != 0) {
       TerI->hit_edge = TERRAIN_HIT_EDGE_1_2;
       collision_found |= 1;
@@ -3710,12 +3687,12 @@ i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start,
 
     if (surface->normals[1].y < 65536.0f &&
         secondary_start >= -TerI->collision_radius) {
-      if (CheckCylinder(3, 1, 0x5, &vertex_mask) != 0) {
+      if (CheckCylinder(1, 3, &vertex_mask, 0x5) != 0) {
         TerI->hit_edge = TERRAIN_HIT_EDGE_1_3;
         collision_found |= 1;
         TerI->shape_adjusted = (surface->normal_flags >> 1) & 1;
       }
-      hit = CheckCylinder(2, 3, 0x3, &vertex_mask);
+      hit = CheckCylinder(3, 2, &vertex_mask, 0x3);
       if (hit != 0) {
         TerI->hit_edge = TERRAIN_HIT_EDGE_3_2;
         collision_found |= 1;
@@ -4261,41 +4238,16 @@ static __forceinline void TerrainFinishScanGroup(u8 **group_header,
     ++scaled_shape_count;                                                      \
   }
 
-#define WALL_PAIR(idx)                                                         \
-  {                                                                            \
-    NUVEC *a = &node->points[idx];                                             \
-    NUVEC *b = &node->points[(idx) + 1];                                       \
-    if (((a->x >= min_x && b->x <= max_x) ||                                   \
-         (b->x >= min_x && a->x <= max_x)) &&                                  \
-        ((a->z >= min_z && b->z <= max_z) ||                                   \
-         (b->z >= min_z && a->z <= max_z)) &&                                  \
-        wall_count < 64) {                                                     \
-      entry->position = *a;                                                    \
-      entry->material[0] = material_low;                                       \
-      entry->material[1] = mask;                                               \
-      entry->material[2] = 0;                                                  \
-      entry->material[3] = 0;                                                  \
-      ++entry;                                                                 \
-      ++wall_count;                                                            \
-      entry->position = *b;                                                    \
-      entry->material[0] = material_low;                                       \
-      entry->material[1] = mask;                                               \
-      entry->material[2] = 0;                                                  \
-      entry->material[3] = 0;                                                  \
-      ++entry;                                                                 \
-      ++wall_count;                                                            \
-    }                                                                          \
-  }
-// STUB: LEGOBATMAN 0x0056d1b0
+// FUNCTION: LEGOBATMAN 0x0056d1b0
 void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
+  i16 *terminator;
   f32 min_x;
   f32 min_y;
   f32 min_z;
   f32 max_x;
   f32 max_y;
   f32 max_z;
-  i16 *terminator;
-  i32 wall_count;
+  f32 scan_radius;
   TERRAIN_SPATIAL_NODE *node;
 
   WallSplinesOnly = 0;
@@ -4303,54 +4255,107 @@ void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
   terminator = (i16 *)TerI->scan_list_storage;
   platinrange = 0;
   TerI->scan_group_index = -1;
-  TerrainComputeScanBounds(&min_x, &min_y, &min_z, &max_x, &max_y, &max_z);
+  switch (TerI->scan_result) {
+  default:
+    scan_radius = NuFsqrt(TerI->movement.x * TerI->movement.x +
+                          TerI->movement.y * TerI->movement.y +
+                          TerI->movement.z * TerI->movement.z);
+    scan_radius = TerI->collision_radius + 0.1f + scan_radius;
+    max_x = TerI->position.x + 0.05f + scan_radius;
+    max_y = TerI->position.y + 0.05f + TerI->object_scale * scan_radius;
+    max_z = TerI->position.z + 0.05f + scan_radius;
+    min_x = TerI->position.x - 0.05f - scan_radius;
+    min_y = TerI->position.y - 0.05f - TerI->object_scale * scan_radius;
+    min_z = TerI->position.z - 0.05f - scan_radius;
+    break;
+  case 1:
+    if (TerI->movement.x > 0.0f) {
+      min_x = TerI->position.x - 0.02f - TerI->collision_radius;
+      max_x =
+          TerI->position.x + TerI->movement.x + 0.02f + TerI->collision_radius;
+    } else {
+      min_x =
+          TerI->position.x + TerI->movement.x - 0.02f - TerI->collision_radius;
+      max_x = TerI->position.x + 0.02f + TerI->collision_radius;
+    }
+    if (TerI->movement.y > 0.0f) {
+      min_y = TerI->position.y - 0.02f - TerI->collision_radius;
+      max_y =
+          TerI->position.y + TerI->movement.y + 0.02f + TerI->collision_radius;
+    } else {
+      min_y =
+          TerI->position.y + TerI->movement.y - 0.02f - TerI->collision_radius;
+      max_y = TerI->position.y + 0.02f + TerI->collision_radius;
+    }
+    if (TerI->movement.z > 0.0f) {
+      min_z = TerI->position.z - 0.02f - TerI->collision_radius;
+      max_z =
+          TerI->position.z + TerI->movement.z + 0.02f + TerI->collision_radius;
+    } else {
+      min_z =
+          TerI->position.z + TerI->movement.z - 0.02f - TerI->collision_radius;
+      max_z = TerI->position.z + 0.02f + TerI->collision_radius;
+    }
+    NuFsqrt((min_x - max_x) * (min_x - max_x) +
+            (min_y - max_y) * (min_y - max_y) +
+            (min_z - max_z) * (min_z - max_z));
+    break;
+  }
   terminator[0] = 0;
   terminator[1] = 0;
   min_x -= 0.02f;
   min_z -= 0.02f;
+  WallSplCount = 0;
+  node = CurTerr->spatial_nodes;
   max_x += 0.02f;
   max_z += 0.02f;
-  wall_count = 0;
-  WallSplCount = wall_count;
-  for (node = CurTerr->spatial_nodes; node != NULL;
-       node = ((TERRAIN_SPATIAL_NODE **)node)[-1]) {
-    u8 *material_bytes = (u8 *)&node->material_mask;
-    u32 material_low;
-    u32 mask;
+  for (; node != NULL; node = ((TERRAIN_SPATIAL_NODE **)node)[-1]) {
+    const u8 *material_bytes = (const u8 *)&node->material_mask;
+    i32 material[2];
     i32 first;
-    if (material_bytes[1] != 0 && (material_bytes[1] & terrain_mask) == 0)
+    if (material_bytes[1] != 0 && (material_bytes[1] & terrain_mask) == 0) {
       continue;
-    material_low = material_bytes[0];
-    mask = material_bytes[1];
+    }
+    material[0] = material_bytes[0];
+    material[1] = material_bytes[1];
     for (first = 0; first < node->point_count; first += 16) {
-      NUVEC *points = node->points + first;
       i32 end;
-      TERRAIN_WALL_POINT *entry;
       i32 i;
-      if (points[0].y != 2147483648.0f) {
-        if (points[1].y >= min_x && max_x >= points[0].y &&
-            points[3].y >= min_z && max_z >= points[2].y) {
+      if (node->points[first].y != 2147483648.0f) {
+        if (node->points[first + 1].y >= min_x &&
+            node->points[first].y <= max_x &&
+            node->points[first + 3].y >= min_z &&
+            node->points[first + 2].y <= max_z) {
           end = first + 16;
-          if (end > node->point_count)
+          if (end > node->point_count) {
             end = node->point_count;
+          }
         } else {
           end = 0;
         }
       } else {
         end = node->point_count;
       }
-      entry = WallSplList + wall_count;
-      i = first;
-      for (; i <= end - 4; i += 4) {
-        WALL_PAIR(i)
-        WALL_PAIR(i + 1)
-        WALL_PAIR(i + 2)
-        WALL_PAIR(i + 3)
+      for (i = first; i < end; ++i) {
+        if (((node->points[i].x >= min_x && node->points[i + 1].x <= max_x) ||
+             (node->points[i + 1].x >= min_x && node->points[i].x <= max_x)) &&
+            ((node->points[i].z >= min_z && node->points[i + 1].z <= max_z) ||
+             (node->points[i + 1].z >= min_z && node->points[i].z <= max_z)) &&
+            WallSplCount < 64) {
+          WallSplList[WallSplCount].position = node->points[i];
+          WallSplList[WallSplCount].material[0] = material[0];
+          WallSplList[WallSplCount].material[1] = material[1];
+          WallSplList[WallSplCount].material[2] = 0;
+          WallSplList[WallSplCount].material[3] = 0;
+          ++WallSplCount;
+          WallSplList[WallSplCount].position = node->points[i + 1];
+          WallSplList[WallSplCount].material[0] = material[0];
+          WallSplList[WallSplCount].material[1] = material[1];
+          WallSplList[WallSplCount].material[2] = 0;
+          WallSplList[WallSplCount].material[3] = 0;
+          ++WallSplCount;
+        }
       }
-      for (; i < end; ++i) {
-        WALL_PAIR(i)
-      }
-      WallSplCount = wall_count;
     }
   }
   TerrOverRideScan = NULL;
@@ -6407,6 +6412,42 @@ i32 TerrShapeSideStep(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00572860
+void CubeImpact(NUMTX *current, NUMTX *previous, NUVEC *normal, f32 scale,
+                NUVEC *impact) {
+  NUVEC corners[8] = {
+      {-1.0f, -1.0f, -1.0f}, {1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, -1.0f},
+      {-1.0f, 1.0f, -1.0f},  {-1.0f, -1.0f, 1.0f}, {1.0f, -1.0f, 1.0f},
+      {1.0f, 1.0f, 1.0f},    {-1.0f, 1.0f, 1.0f},
+  };
+  NUVEC4 transformed[10];
+  f32 closest = 10000.0f;
+  i32 selected = 0;
+  i32 index;
+  for (index = 0; index < 8; ++index) {
+    f32 current_distance;
+    f32 old_distance;
+    transformed[index].x = corners[index].x;
+    transformed[index].y = corners[index].y;
+    transformed[index].z = corners[index].z;
+    transformed[index].w = 0.0f;
+    NuVec4MtxTransformVU0(&transformed[8], &transformed[index], previous);
+    NuVec4MtxTransformVU0(&transformed[index], &transformed[index], current);
+    current_distance = normal->x * transformed[index].x +
+                       normal->y * transformed[index].y +
+                       normal->z * transformed[index].z;
+    old_distance = normal->x * transformed[8].x + normal->y * transformed[8].y +
+                   normal->z * transformed[8].z;
+    if (current_distance > old_distance && current_distance < closest) {
+      closest = current_distance;
+      selected = index;
+    }
+  }
+  impact->x = scale * transformed[selected].x + current->m30;
+  impact->y = scale * transformed[selected].y + current->m31;
+  impact->z = scale * transformed[selected].z + current->m32;
+}
+
 // FUNCTION: LEGOBATMAN 0x00572b10
 i32 NewTerrainOnAPlatform(void *id) {
   if (CurTerr == NULL)
@@ -6439,7 +6480,7 @@ i32 NewRayCastHitWallSpline(void) { return TerI->shape_adjusted; }
 
 i32 HitTerrain(void);
 
-// STUB: LEGOBATMAN 0x00572be0
+// FUNCTION: LEGOBATMAN 0x00572be0
 i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
   plathitid = -1;
   TerrPolyObj = -1;
@@ -6471,7 +6512,11 @@ i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
   TerI->scan_result = 1;
   TerI->separation_epsilon = 0.01f;
   TerI->compare_epsilon = 0.00001f;
-  ScanTerrain(1, 0, scan_flags ? 0x40 : 0);
+  if (scan_flags != 0)
+    scan_flags = 0x40;
+  else
+    scan_flags = 0;
+  ScanTerrain(1, 0, scan_flags);
   DerotateMovementVector();
   HitTerrain();
   if (TerI->hit_type != 0) {
@@ -6533,6 +6578,153 @@ i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
     TerrainImpactNorm();
     ShadNorm = TerI->movement_normal;
     movement->y *= TerI->object_scale;
+  }
+  NuScratchRelease();
+  return TerI->hit_type;
+}
+
+// FUNCTION: LEGOBATMAN 0x00573310
+i32 NewRayCastMask(NUVEC *position, NUVEC *movement, f32 radius,
+                   u32 terrain_mask, i32 scan_flags) {
+  plathitid = -1;
+  TerrPolyObj = -1;
+  TerrPoly = NULL;
+  TerrWallInfo = 0;
+  castnum = -1;
+  if (CurTerr == NULL)
+    return 0;
+  TerI = NuScratchAlloc32(sizeof(TerrainQuery_s));
+  TerI->object_scale = 1.0f;
+  TerI->object_scale_sq = 1.0f;
+  TerrOverRideScan = NULL;
+  TerI->inverse_object_scale = 1.0f;
+  TerI->inverse_object_scale_sq = 1.0f;
+  TerI->collision_radius = radius;
+  if (radius == 0.0f)
+    TerI->inverse_collision_radius = 0.0f;
+  else
+    TerI->inverse_collision_radius = NuFdiv(1.0f, radius);
+  TerI->collision_radius_sq = radius * radius;
+  TerI->start_position.x = TerI->position.x = position->x;
+  TerI->start_position.y = TerI->position.y = position->y;
+  TerI->start_position.z = TerI->position.z = position->z;
+  TerI->movement = *movement;
+  TerI->start_movement = *movement;
+  TerI->object_index = -1;
+  TerI->hit_flags = NULL;
+  TerI->scan_result = 1;
+  TerI->separation_epsilon = 0.01f;
+  TerI->compare_epsilon = 0.00001f;
+  if (scan_flags != 0)
+    scan_flags = 0x40;
+  else
+    scan_flags = 0;
+  ScanTerrain(1, terrain_mask, scan_flags);
+  DerotateMovementVector();
+  HitTerrain();
+  if (TerI->hit_type != 0) {
+    RayImpact(movement);
+    TerrainImpactNorm();
+    ShadNorm = TerI->movement_normal;
+  }
+  NuScratchRelease();
+  return TerI->hit_type;
+}
+
+// FUNCTION: LEGOBATMAN 0x005734a0
+i32 NewRayCastSet(NUVEC *position, NUVEC *movement, f32 radius,
+                  f32 separation_epsilon, f32 compare_epsilon, i32 scan_type,
+                  i32 scan_flags) {
+  plathitid = -1;
+  TerrPolyObj = -1;
+  TerrPoly = NULL;
+  TerrWallInfo = 0;
+  castnum = -1;
+  if (CurTerr == NULL)
+    return 0;
+  TerI = NuScratchAlloc32(sizeof(TerrainQuery_s));
+  TerI->object_scale = 1.0f;
+  TerI->object_scale_sq = 1.0f;
+  TerI->inverse_object_scale = 1.0f;
+  TerI->inverse_object_scale_sq = 1.0f;
+  TerrOverRideScan = NULL;
+  TerI->collision_radius = radius;
+  if (radius == 0.0f) {
+    TerI->inverse_collision_radius = 0.0f;
+  } else {
+    TerI->inverse_collision_radius = NuFdiv(1.0f, radius);
+  }
+  TerI->collision_radius_sq = radius * radius;
+  TerI->start_position.x = TerI->position.x = position->x;
+  TerI->start_position.y = TerI->position.y = position->y;
+  TerI->start_position.z = TerI->position.z = position->z;
+  TerI->movement = *movement;
+  TerI->start_movement = *movement;
+  TerI->object_index = -1;
+  TerI->hit_flags = NULL;
+  TerI->scan_result = 1;
+  TerI->separation_epsilon = separation_epsilon;
+  TerI->compare_epsilon = compare_epsilon;
+  if (scan_flags != 0)
+    scan_flags = 0x40;
+  else
+    scan_flags = 0;
+  ScanTerrain(scan_type, 0, scan_flags);
+  DerotateMovementVector();
+  HitTerrain();
+  if (TerI->hit_type != 0) {
+    RayImpact(movement);
+    TerrainImpactNorm();
+    ShadNorm = TerI->movement_normal;
+  }
+  NuScratchRelease();
+  return TerI->hit_type;
+}
+
+// FUNCTION: LEGOBATMAN 0x00573630
+i32 NewRayCastSetMask(NUVEC *position, NUVEC *movement, f32 radius,
+                      f32 separation_epsilon, f32 compare_epsilon,
+                      i32 scan_type, i32 terrain_mask, i32 scan_flags) {
+  plathitid = -1;
+  TerrPolyObj = -1;
+  TerrPoly = NULL;
+  TerrWallInfo = 0;
+  castnum = -1;
+  if (CurTerr == NULL)
+    return 0;
+  TerI = NuScratchAlloc32(sizeof(TerrainQuery_s));
+  TerI->object_scale = 1.0f;
+  TerI->object_scale_sq = 1.0f;
+  TerI->inverse_object_scale = 1.0f;
+  TerI->inverse_object_scale_sq = 1.0f;
+  TerI->collision_radius = radius;
+  if (radius == 0.0f) {
+    TerI->inverse_collision_radius = 0.0f;
+  } else {
+    TerI->inverse_collision_radius = NuFdiv(1.0f, radius);
+  }
+  TerI->collision_radius_sq = radius * radius;
+  TerI->start_position.x = TerI->position.x = position->x;
+  TerI->start_position.y = TerI->position.y = position->y;
+  TerI->start_position.z = TerI->position.z = position->z;
+  TerI->movement = *movement;
+  TerI->start_movement = *movement;
+  TerI->object_index = -1;
+  TerI->hit_flags = NULL;
+  TerI->scan_result = 1;
+  TerI->separation_epsilon = separation_epsilon;
+  TerI->compare_epsilon = compare_epsilon;
+  if (scan_flags != 0)
+    scan_flags = 0x40;
+  else
+    scan_flags = 0;
+  ScanTerrain(scan_type, terrain_mask, scan_flags);
+  DerotateMovementVector();
+  HitTerrain();
+  if (TerI->hit_type != 0) {
+    RayImpact(movement);
+    TerrainImpactNorm();
+    ShadNorm = TerI->movement_normal;
   }
   NuScratchRelease();
   return TerI->hit_type;
@@ -8223,9 +8415,9 @@ void TerrainSkinPrepareGroup(i32 group_index, u8 *stream, PLATSKININFO *info) {
               &transformed, info,
               &source->vectors[SkinFlipTab[vertex + info->mirrored * 4]], -1.0f,
               info->flags);
-          p->x = p->x - ((NUMTX *)info->matrix)->m30;
-          p->y = p->y - ((NUMTX *)info->matrix)->m31;
-          z = p->z - ((NUMTX *)info->matrix)->m32;
+          p->x = p->x - info->matrix->m30;
+          p->y = p->y - info->matrix->m31;
+          z = p->z - info->matrix->m32;
           p->z = z;
           if (p->x < min_x) {
             min_x = p->x;
@@ -8296,9 +8488,9 @@ void TerrainSkinPrepareGroup(i32 group_index, u8 *stream, PLATSKININFO *info) {
   } else {
     bytes = 0;
   }
-  group->origin.x = ((NUMTX *)info->matrix)->m30;
-  group->origin.y = ((NUMTX *)info->matrix)->m31;
-  group->origin.z = ((NUMTX *)info->matrix)->m32;
+  group->origin.x = info->matrix->m30;
+  group->origin.y = info->matrix->m31;
+  group->origin.z = info->matrix->m32;
   group->bounds_min.x = min_x - (f64)0.1f + group->origin.x;
   group->bounds_min.y = min_y - (f64)0.1f + group->origin.y;
   group->bounds_min.z = min_z - (f64)0.1f + group->origin.z;
@@ -8365,8 +8557,8 @@ i32 TerrainSkinCreateInfo(NUMTX *matrix, void *blend, void *sample_rows,
           ->groups[source_terrain->platforms[found].terrain_group_index];
   CurTerr->groups[CurTerr->group_count].chunk_type = 0;
   PlatSkinInfo[PlatSkinCnt].matrix = matrix;
-  PlatSkinInfo[PlatSkinCnt].skin_data = blend;
-  PlatSkinInfo[PlatSkinCnt].matrix_data = sample_rows;
+  PlatSkinInfo[PlatSkinCnt].skin_data = (TERRAIN_SKIN_BLEND *)blend;
+  PlatSkinInfo[PlatSkinCnt].matrix_data = (NUVEC4(*)[11])sample_rows;
   PlatSkinInfo[PlatSkinCnt].scale = scale;
   PlatSkinInfo[PlatSkinCnt].flags = mode;
   if (matrix->m20 * matrix->m02 - matrix->m22 * matrix->m00 > 0.0)

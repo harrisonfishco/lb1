@@ -113,6 +113,18 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   allocation follows (0x6f5e60 with 0x6e7020 and 0x6e5cf0; 0x6b2d00; 0x6ec3c0 with
   0x6e5b20). Read the callee's entry code first: a prologue `push edi`, an
   `or eax,-1` or a `pushal` is not a register argument (0x572d90, 0x4c38c0).
+- [confirmed] **A visible callee that still takes its arguments on the stack**: when
+  the caller keeps values (x87 ones too) in registers across the call but pushes
+  the arguments, a `static` copy is wrong, it gets register arguments. Use an
+  unannotated `__declspec(noinline)` copy that is not `static`, inside
+  `namespace { }` so it does not clash with the real symbol (0x72e430,
+  0x581ec0). A `static` copy whose address is taken once also keeps the stack
+  arguments (0x70e0a0).
+- [confirmed] **The stand-in's parameters must be in the real order**, unused ones
+  included: the same body with another order gets other registers (0x731180:
+  outputs first; 0x6b3020: the unused `buffer, end` passed on).
+- [confirmed] **A `u8` parameter declared wider** changes which parameter the caller
+  hoists into a callee-saved register (0x6c48f0, 0x6c5410).
 
 ## `this`, imports and members
 

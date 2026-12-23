@@ -237,7 +237,7 @@ void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void FUN_00617a60(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38,
                   nuvec_s *position, i32 zero, nuvec_s *offset, f32 f1c,
                   f32 f24, f32 f20, f32 f28, f32 f3c, f32 f40, f32 f2c, i32 a,
-                  i32 b, i32 c, i32 d);
+                  i32 b, i8 c, i8 d);
 
 // FUNCTION: LEGOBATMAN 0x00670760
 static void MiniCut_StartParts(MINICUT *cut) {

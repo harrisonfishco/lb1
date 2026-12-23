@@ -165,7 +165,8 @@ typedef struct nudisplay_scene_view_s {
   u32 clip_count; // 0x10
   u8 pad14[0x1c];
   void *clip_used[2]; // 0x30
-  u8 pad38[0x14];
+  u8 pad38[0x10];
+  i8 *material_flags;             // 0x48
   u32 material_count;             // 0x4c
   NUMTL **display_materials;      // 0x50
   NUDISPLAYLIST **material_lists; // 0x54
@@ -956,7 +957,10 @@ void FUN_00720810(NUDISPLAY_LIST_VIEW *sc, u32 *p) {
 }
 
 void Unk_006f1b50(void *scene);
-void Unk_006fced0(i32 v);
+// Empty varargs diagnostic hook (0x006fced0): VC8 sees that it clobbers
+// nothing.
+static void Unk_006fced0(...) {}
+void Unk_HookUser_006fced0(void *p) { Unk_006fced0(p); }
 struct Unk720900Link {
   char pad0[0xc];
   Unk720900Link *next;
@@ -975,7 +979,7 @@ struct Unk720900Views {
   NUDISPLAY_LIST_VIEW *views[0x100];
 };
 
-// STUB: LEGOBATMAN 0x00720900
+// FUNCTION: LEGOBATMAN 0x00720900
 void FUN_00720900(NUDISPLAY_LIST_VIEW *sc) {
   Unk720900Scene *scene = (Unk720900Scene *)sc;
   i32 removed = 0;
@@ -983,23 +987,21 @@ void FUN_00720900(NUDISPLAY_LIST_VIEW *sc) {
     NuThreadCriticalSectionBegin(g_unk029f45f4);
     Unk_006f1b50(sc);
     Unk720900Views *list = (Unk720900Views *)&g_unk029f4018;
-    i32 n = list->count;
-    i32 k = 0;
-    if (n > 0) {
-      NUDISPLAY_LIST_VIEW **p = list->views;
-      do {
-        if (*p == sc)
-          goto found;
-        k++;
-        p++;
-      } while (k < n);
+    i32 found = 0;
+    i32 i;
+    for (i = 0; i < list->count; i++) {
+      if (list->views[i] == sc) {
+        found = 1;
+        Unk_006fced0(scene->f0);
+        break;
+      }
     }
-    Unk_006fceb0();
-    for (;;) {
+    if (!found) {
+      Unk_006fceb0();
+      for (;;) {
+      }
     }
-  found:
-    Unk_006fced0(scene->f0);
-    for (i32 i = 0; i < scene->node_count; i++) {
+    for (i = 0; i < scene->node_count; i++) {
       NUDISPLAYSORTNODE *target =
           (NUDISPLAYSORTNODE *)&((char (*)[0x24])scene->nodes)[i];
       NUDISPLAYSORTNODE *prev = NULL;
@@ -1624,6 +1626,137 @@ static __forceinline void *DisplayListItemGetNext(NUDISPLAYLISTITEM *item) {
 
 #define DisplayListSetShadowCasterFlagPS(first, last, shadow)                  \
   Unk_006f1cd0((Unk006f1cd0Obj *)(first), (i32)(last), shadow)
+struct PartList_s;
+void FUN_006f4d60(PartList_s *list, void *state);
+i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
+                            i32 clip_screen);
+extern u8 g_unkb102c8[];
+
+// The fields NuDisplayListBurstRndrSpecial reads.
+struct Unk721a80ClipObject { // size 0xc
+  i32 material_count;        // 0x00
+  i32 *material_ids;         // 0x04
+  i32 *item_indices;         // 0x08
+};
+struct Unk721a80Special {
+  u8 pad00[0x80];
+  NUVEC bounds_min; // 0x80
+  u8 pad8c[4];
+  NUVEC bounds_max; // 0x90
+  u8 pad9c[0x14];
+  Unk721a80ClipObject *clip_objects; // 0xb0
+  u8 padb4[8];
+  f32 *clip_range;    // 0xbc
+  i32 material_index; // 0xc0
+};
+struct Unk721a80Scene {
+  u8 pad00[0x110];
+  NUDISPLAY_LIST_VIEW *display_list; // 0x110
+};
+struct nuhspecial_s {
+  Unk721a80Scene *scene; // 0x00
+  void *special;
+  Unk721a80Special *display_special; // 0x08
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// STUB: LEGOBATMAN 0x00721a80
+void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count,
+                                   NUMTX *matrices, i32 clip) {
+  u16 visible[1024];
+  if (handle == NULL) {
+    return;
+  }
+  Unk721a80Special *special = handle->display_special;
+  u32 visible_count;
+  if (clip != 0) {
+    visible_count = 0;
+    for (u32 i = 0; i < count; ++i) {
+      i32 result = NuCameraClipTestExtents(
+          &special->bounds_min, &special->bounds_max, &matrices[i], 0.0f, 0);
+      if (static_cast<u8>(result) != 0) {
+        visible[visible_count++] = static_cast<u16>(i | (result << 8));
+      }
+    }
+  } else {
+    visible_count = count;
+  }
+  if (visible_count == 0) {
+    return;
+  }
+  i32 lod = 0;
+  Unk721a80ClipObject *object = &special->clip_objects[lod];
+  while (special->clip_range[lod] > 0.0f &&
+         static_cast<u32>(object->material_count) <= 0) {
+    ++lod;
+    object = &special->clip_objects[lod];
+  }
+  NUDISPLAY_LIST_VIEW *scene = handle->scene->display_list;
+  scene->render_flags |= 2;
+  for (u32 material = 0; material < static_cast<u32>(object->material_count);
+       ++material) {
+    NUMTL *display_material =
+        scene->display_materials[object->material_ids[material]];
+    NUDISPLAYLIST *list = display_material->display_list;
+    u8 *used = (u8 *)scene->material_used[(scene->render_flags >> 15) & 1];
+    used[list->material_id / 8] |= 1 << (list->material_id % 8);
+    FUN_006f4d60((PartList_s *)list, g_unkb102c8);
+    VARIPTR *buffer =
+        NuDisplayListLinkItems((Unk006f16d0Item *)list, visible_count * 2);
+    u32 i;
+    if (scene->items[object->item_indices[material]].type != 0x8f) {
+      void *geometry_data = scene->items[object->item_indices[material]].next;
+      for (i = 0; i < visible_count; ++i) {
+        NUMTX *matrix =
+            clip != 0 ? &matrices[static_cast<u8>(visible[i])] : &matrices[i];
+        void *transform = DisplayListCreateGeomTransformPS(
+            (DLVari *)buffer, (DLMtx *)matrix,
+            scene->display_materials[list->material_id], geometry_data, NULL);
+        list->items->type = 0x8c;
+        list->items->id = 3;
+        list->items->next = transform;
+        list->items++;
+        NUDISPLAYLISTITEM *first = list->items - 1;
+        list->items->type = 0x82;
+        list->items->id = 3;
+        list->items->next = geometry_data;
+        list->items++;
+        NUDISPLAYLISTITEM *last = list->items - 1;
+        DisplayListSetAlphaPS(first, last, 1.0f);
+        DisplayListSetShadowCasterFlagPS(
+            first, last,
+            (scene->material_flags[special->material_index] & 0x20) > 0);
+      }
+    } else {
+      for (i = 0; i < visible_count; ++i) {
+        NUMTX *matrix =
+            clip != 0 ? &matrices[static_cast<u8>(visible[i])] : &matrices[i];
+        void *geometry_data = scene->items[object->item_indices[material]].next;
+        void *transform =
+            FUN_006f17b0((DLVari *)buffer, (DLMtx *)matrix,
+                         (DLVec *)scene->display_materials[list->material_id],
+                         (i32 *)geometry_data);
+        void *faceon = (void *)Unk_006f1b10(
+            (i32)buffer, (i32)scene->items[object->item_indices[material]].next,
+            (i32)matrix);
+        list->items->type = 0x90;
+        list->items->id = 3;
+        list->items->next = transform;
+        list->items++;
+        NUDISPLAYLISTITEM *first = list->items - 1;
+        list->items->type = 0x8f;
+        list->items->id = 3;
+        list->items->next = faceon;
+        list->items++;
+        NUDISPLAYLISTITEM *last = list->items - 1;
+        DisplayListSetAlphaPS(first, last, 1.0f);
+        DisplayListSetShadowCasterFlagPS(
+            first, last,
+            (scene->material_flags[special->material_index] & 0x20) > 0);
+      }
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00721e50
 static void DisplayListProcessGeomPC(NUDISPLAYLIST *list,
@@ -2007,9 +2140,9 @@ void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble,
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 struct Unk00723da0Entry {
-  u32 a[3];
-  u32 b[3];
-  u32 c[3];
+  NUVEC a;
+  NUVEC b;
+  NUVEC c;
   f32 f4, f5, f6, f7;
   u8 t;
   char pad35[3];
@@ -2017,7 +2150,9 @@ struct Unk00723da0Entry {
   u32 k9;
   i32 rnd;
 };
+// GLOBAL: LEGOBATMAN 0x029e6520
 extern Unk00723da0Entry g_unk029e6520[16];
+// GLOBAL: LEGOBATMAN 0x029f1a1c
 extern i32 g_unk029f1a1c;
 extern u32 g_unk029f2d9c;
 extern i32 g_unk009a7278;
@@ -2638,55 +2773,57 @@ void FUN_007233b0(i32 paused) {
 }
 #undef e
 
-// STUB: LEGOBATMAN 0x00723da0
-void FUN_00723da0(u8 t, u32 *a, u32 *b, u32 *c, f32 f4, f32 f5, f32 f6, f32 f7,
-                  u32 col, u32 k9) {
-  u32 al = (col >> 24) * 2;
-  if (al > 0xff) {
-    al = 0xff;
+// FUNCTION: LEGOBATMAN 0x00723da0
+void FUN_00723da0(u8 t, NUVEC *a, NUVEC *b, NUVEC *c, f32 f4, f32 f5, f32 f6,
+                  f32 f7, i32 colour, u32 k9) {
+  i32 i;
+  u32 red;
+  u32 green;
+  u32 blue;
+  u32 alpha;
+  u32 channel;
+  u8 *bytes = (u8 *)&colour;
+
+  channel = ((u32)colour >> 24) * 2;
+  if (channel > 255) {
+    channel = 255;
   }
-  u32 alpha = al << 24;
-  u32 r = ((col >> 16) & 0xff) * 2;
-  if (r > 0xff) {
-    r = 0xff;
+  alpha = channel << 24;
+  blue = bytes[2] * 2;
+  if (blue > 255) {
+    blue = 255;
   }
-  u32 g = (col & 0xff00) * 2;
-  if (g > 0xff00) {
-    g = 0xff00;
+  green = ((u32)colour & 0xff00) * 2;
+  if (green > 0xff00) {
+    green = 0xff00;
   }
-  u32 bl = (col & 0xff) * 2;
-  if (bl > 0xff) {
-    bl = 0xff;
+  red = (colour & 0xff) * 2;
+  if (red > 255) {
+    red = 255;
   }
-  i32 n = g_unk029f1a1c;
-  if (n < 16) {
-    Unk00723da0Entry *e = &g_unk029e6520[n];
-    e->t = t;
-    e->a[0] = a[0];
-    e->a[1] = a[1];
-    e->a[2] = a[2];
-    e->b[0] = b[0];
-    e->b[1] = b[1];
-    e->b[2] = b[2];
-    e->c[0] = c[0];
-    e->c[1] = c[1];
-    e->c[2] = c[2];
-    e->f4 = f4;
-    e->f5 = f5;
-    e->f6 = f6;
-    e->f7 = f7;
-    e->color = (bl << 16) | g | r | alpha;
-    e->k9 = k9;
-    i32 s;
-    if ((g_unk029f2d9c & 1) == 0 || e->rnd == 0) {
-      s = (g_unk009a7278 * 0x24cd + 1) & 0xffff;
-      e->rnd = s;
-    } else {
-      s = g_unk009a7278;
-    }
-    g_unk009a7278 = (s * 0x3139 - 0x5186) & 0xffff;
-    g_unk029f1a1c = n + 1;
+
+  if (g_unk029f1a1c >= 16) {
+    return;
   }
+
+  g_unk029e6520[g_unk029f1a1c].t = t;
+  g_unk029e6520[g_unk029f1a1c].a = *a;
+  g_unk029e6520[g_unk029f1a1c].b = *b;
+  g_unk029e6520[g_unk029f1a1c].c = *c;
+  g_unk029e6520[g_unk029f1a1c].f4 = f4;
+  g_unk029e6520[g_unk029f1a1c].f5 = f5;
+  g_unk029e6520[g_unk029f1a1c].f6 = f6;
+  g_unk029e6520[g_unk029f1a1c].f7 = f7;
+  g_unk029e6520[g_unk029f1a1c].color = (red << 16) | green | blue | alpha;
+  g_unk029e6520[g_unk029f1a1c].k9 = k9;
+  if ((g_unk029f2d9c & 1) == 0 || g_unk029e6520[g_unk029f1a1c].rnd == 0) {
+    g_unk029e6520[g_unk029f1a1c].rnd =
+        (g_unk009a7278 = (g_unk009a7278 * 0x24cd + 1) & 0xffff);
+  }
+  for (i = 0; i < 6; ++i) {
+    g_unk009a7278 = (g_unk009a7278 * 0x24cd + 1) & 0xffff;
+  }
+  ++g_unk029f1a1c;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
