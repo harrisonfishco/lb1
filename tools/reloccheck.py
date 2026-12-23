@@ -14,7 +14,8 @@ the original's operand against it (tools/match.py runs the same check):
     isn't compiled, by name when that name is unique
   - a global: by its // GLOBAL; the same file's annotation wins, and a symbol
     this object defines as a static (header statics: one copy per TU) or a
-    function-local static is only looked up in its own file
+    function-local static is only looked up in its own file. With no // GLOBAL,
+    a name that carries its address (g_unk029f18a0) says where it is
   - a label in the function's own section (jump tables, case labels)
   - __real@<hex> float/double constants: the original's operand must point
     at those bytes
@@ -50,6 +51,8 @@ import pefile  # noqa: E402
 ILT_LO, ILT_HI = 0x401005, 0x402996  # the re-link's 1309 incremental-link jmp thunks
 GLOBAL = re.compile(r"//\s*GLOBAL:\s*" + match.MODULE + r"\s+0x([0-9a-fA-F]+)")
 CALLCONV = re.compile(r"(?:__cdecl|__stdcall|__thiscall|__fastcall)\s+([\w:~]+)\s*\(")
+# the address in a placeholder name: g_unk029f18a0, g_unk_0095e230, pc_flag_...
+NAMED = re.compile(r"(?:unk|g|flag)_?(0[02][0-9a-f]{6})$", re.I)
 # symbols of the compiler's own tables (vtables, RTTI, exception handling)
 COMPILER = ("??_", "__eh", "__TI", "__CT", "__sehtable$", "$T")
 
@@ -110,7 +113,7 @@ def data_key(d, raw):
         return re.sub(r"@\d+$", "", raw).lstrip("_@")
     if "`" in d:                                   # function-local static: `f'::`2'::name
         return d.rsplit("::", 1)[-1].strip()
-    m = re.search(r"\(\s*(?:__\w+\s*)?\*\s*(?:const\s*)?([A-Za-z_][\w:]*)\s*\)\s*\(", d)
+    m = re.search(r"\(\s*(?:__\w+\s*)?\*[\s*]*(?:const\s*)?([A-Za-z_][\w:]*)\s*(?:\[\d*\]\s*)*\)\s*\(", d)
     if m:                                          # function-pointer variable
         return m.group(1)
     m = re.search(r"([A-Za-z_][\w:]*)\s*$", d)
@@ -415,10 +418,13 @@ class Checker:
             return "ambiguous"
         if mine:
             return next(iter(mine))
-        if "`" in d or (sym.section_idx > 0 and sym.storage_class == coff.STATIC):
-            return "unverified"                    # a TU-local object: only its own file may name it
-        a = self.glob.get(k, set())
-        return next(iter(a)) if len(a) == 1 else "ambiguous" if a else "unverified"
+        # a TU-local object: only its own file may name it
+        local = "`" in d or (sym.section_idx > 0 and sym.storage_class == coff.STATIC)
+        a = set() if local else self.glob.get(k, set())
+        if a:
+            return next(iter(a)) if len(a) == 1 else "ambiguous"
+        named = NAMED.search(k)
+        return self.orig.thunk(int(named[1], 16)) if named else "unverified"
 
     def check(self, tu, addr, name, verbose):
         bad = []

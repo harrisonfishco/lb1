@@ -52,12 +52,13 @@ Resolved by `// GLOBAL:` (the same file's annotation wins), the exact mangled
 name of an annotated function (a `// STUB:` by unique name), a label in the
 function's own section (jump tables), `__real@` float constants and string
 literals (our bytes hashed and compared with `consts.tsv`; `__FILE__` strings
-are skipped). So loading the wrong global, calling the wrong function or a
-wrong struct offset in an addend fails with `DIFF ... relocation at +0x..`.
-A target nothing names (a global without `// GLOBAL:`, an overloaded or
-template function nobody annotated) is counted as "unverified" and not
-checked: annotate it to get it checked. `tools/match.py` runs the same logic
-against the exe (pre-commit hook).
+are skipped). A global with no `// GLOBAL:` is taken to be at the address in its
+name (`g_unk029f18a0`). So loading the wrong global, calling the wrong function
+or a wrong struct offset in an addend fails with
+`DIFF ... relocation at +0x..`. A target nothing names (a global with neither,
+an overloaded or template function nobody annotated) is counted as "unverified"
+and not checked: annotate it to get it checked. `tools/match.py` runs the same
+logic against the exe (pre-commit hook).
 
 **Layout:** the linker lays one translation unit out contiguously, so the
 matched functions of one `.cpp` must sit in one address range that no other
