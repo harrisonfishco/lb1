@@ -5,7 +5,7 @@
     tools/manifest.py verify [-s] [file...] compile src/ and check every // FUNCTION:
                                             against the manifest (needs VC8, not the
                                             exe); -s also reports // STUB:s.
-                                            Exit code = number of mismatches.
+                                            Exit code = number of problems.
 
 docs/manifest.md says for humans what the manifest publishes and what it
 proves. One line per plausible (start, length) of a function in the game:
@@ -635,8 +635,9 @@ def layout_violations(placed):
     return out
 
 
-def verify_layout(placed):
-    """Problems with where the matched functions of each file sit."""
+def verify_layout(placed, complete):
+    """Problems with where the matched functions of each file sit. complete:
+    every // FUNCTION is in placed, so a missing overlap means there is none."""
     live = {f: fs for f, fs in placed.items() if f not in LAYOUT_EXEMPT}
     probs = []
     for f, g, fin, gin in layout_violations(live):
@@ -644,7 +645,7 @@ def verify_layout(placed):
         probs.append(f"{f} and {g} interleave: " + "; ".join(
             m for m in (fin and f"{f}'s {show(fin)} lie in {g}'s range", gin and f"{g}'s {show(gin)} lie in {f}'s range") if m))
     for f, why in LAYOUT_EXEMPT.items():
-        if f in placed and not any(f in (a, b) for a, b, _, _ in layout_violations(
+        if complete and f in placed and not any(f in (a, b) for a, b, _, _ in layout_violations(
                 {k: v for k, v in placed.items() if k == f or k not in LAYOUT_EXEMPT})):
             probs.append(f"{f} no longer interleaves with another file: delete its LAYOUT_EXEMPT entry")
     return probs
@@ -673,17 +674,18 @@ def verify(argv):
     stubs = "-s" in argv
     files = {Path(a).resolve() for a in argv if a.endswith((".c", ".cpp"))}
     man = load()
-    good = bad = stub_good = stub_bad = 0
+    good = bad = other = stub_good = stub_bad = 0  # bad: functions; other: LINT, LAYOUT
     fails = []
     every = sorted(match.SRC.rglob("*"))
     for src in every:  # lint first, headers included: they get compiled too
         # a symlink could pull any file on the machine into a build log
         why = f"{src.relative_to(ROOT)}: no symlinks in src/" if src.is_symlink() else lint(src) if src.is_file() else None
         if why:
-            bad += 1
+            other += 1
             fails.append((0, "-", src.relative_to(ROOT), why))
             print(f"LINT  {why}")
-    srcs = [] if bad else [p for p in every if p.suffix in (".c", ".cpp")]  # never compile a refused tree
+    complete = not other  # every file in src/ gets compiled
+    srcs = [] if other else [p for p in every if p.suffix in (".c", ".cpp")]  # never compile a refused tree
     placed = {}  # file -> [(start, end, name)] of the matched functions
     built = []   # (TU, [(addr, name)] that matched): relocation targets are checked once every TU exists
     todo = []
@@ -696,7 +698,7 @@ def verify(argv):
         if ann:
             todo.append((src, ann))
     for rel, why in stale_notes({a for _, ann in todo for a, _, is_stub in ann if not is_stub}):
-        bad += 1
+        other += 1
         fails.append((0, "-", rel, why))
         print(f"LINT  {why}")
     with ThreadPoolExecutor(os.cpu_count()) as ex:
@@ -706,7 +708,8 @@ def verify(argv):
         rel = src.relative_to(ROOT)
         why = refused[src]
         if why:
-            bad += 1
+            other += 1
+            complete = False
             fails.append((0, "-", rel, why))
             print(f"LINT  {why}")
             continue
@@ -734,9 +737,11 @@ def verify(argv):
                 fails.append((addr, name, rel, why))
                 print(f"DIFF  {addr:08x} {name}: {why}   [{rel}]")
         built.append((src, obj, ok))
-    if not files and not bad:  # whole-tree checks: they need every file
-        for why in verify_layout(placed):
-            bad += 1
+    # Whole-tree checks: they need every file built (a missing one could make a
+    # callee resolve to a namesake), not every function matching.
+    if not files and complete:
+        for why in verify_layout(placed, not bad):
+            other += 1
             fails.append((0, "-", "layout", why))
             print(f"LAYOUT  {why}")
         tus = [(reloccheck.TU(src, obj), ok) for src, obj, ok in built]
@@ -754,19 +759,21 @@ def verify(argv):
         print(f"relocation targets: {s['checked']} symbol, {s['const']} constant, {s['string']} string checked; "
               f"{s['unverified']} unverified, {s['ambiguous']} ambiguous, {s['file']} __FILE__ skipped")
     line = f"{good} functions match the manifest, {bad} differ"
+    if other:
+        line += f", {other} lint/layout problem(s)"
     if stubs:
         line += f"; stubs: {stub_good} match, {stub_bad} don't"
     print(line)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a") as s:
-            s.write(f"### {'✅' if not bad else '❌'} {line}\n\n")
+            s.write(f"### {'✅' if not fails else '❌'} {line}\n\n")
             if fails:
                 s.write("| address | function | file | why |\n|---|---|---|---|\n")
                 for a, n, f, why in fails:
                     s.write(f"| `{a:08x}` | `{n}` | `{f}` | {why} |\n")
                 s.write("\nSee the diff locally: `make match FUNC=0x...` (needs your exe).\n")
-    return bad
+    return bad + other
 
 
 if __name__ == "__main__":
