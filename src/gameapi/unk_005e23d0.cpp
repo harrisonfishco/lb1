@@ -1545,7 +1545,7 @@ void FUN_005e4b30(Unk5e4b30World *w) {
         u32 *e = it->entries;
         for (i32 j = 0; j < it->count; j++, e += 10) {
           if (w->buf->count < w->buf->cap &&
-              ((g_unk00ab07fc | g_unk00ab07f8) & (e[1] | e[0]))) {
+              ((g_unk00ab07f8 | g_unk00ab07fc) & (e[1] | e[0]))) {
             char *slot = w->buf->data + (w->buf->count << 5);
             w->buf->count++;
             *(u32 **)(slot + 0x14) = e;

@@ -11,8 +11,8 @@ void NudxFw_ReleaseThumbnailScreenshotData() {
   if (g_unk009d58fc != 0) {
     NuMemFreeFn(g_unk009d58fc, ".\\d3dApiCalls.cpp", 0x339);
   }
-  g_unk009d5900 = 0;
   g_unk009d58fc = 0;
+  g_unk009d5900 = 0;
 }
 
 struct CNuConsoleView {

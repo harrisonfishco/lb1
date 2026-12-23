@@ -265,7 +265,7 @@ void DebrisShift(NUMTX *transform) {
       g_unk00a28cc0[i].dirty = 0.0f;
     }
   }
-  for (i = 0; i < g_unk0095dec8 + g_unk0095dec4; ++i) {
+  for (i = 0; i < g_unk0095dec4 + g_unk0095dec8; ++i) {
     if (g_unk00a28b14[i].chunk != NULL && g_unk00a28b14[i].key == NULL) {
       NuMtxMulR(&g_unk00a28b14[i].effect_orientation, transform,
                 &g_unk00a28b14[i].effect_orientation);

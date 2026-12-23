@@ -388,8 +388,8 @@ __int64 NuFileSeek(i32 file, __int64 offset, i32 whence);
 
 // FUNCTION: LEGOBATMAN 0x00708dc0
 static void NuFileEndBlock(i32 file) {
-  i32 start = g_unk029f18a0[g_unk029e6518];
   g_unk029e6518--;
+  i32 start = g_unk029f18a0[g_unk029e6518];
   i32 end = NuFilePos(file);
   NuFileSeek(file, start, 0);
   NuFileWriteInt(file, end - start - 4);

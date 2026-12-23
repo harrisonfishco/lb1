@@ -120,7 +120,7 @@ struct Unk00ad1080 {
 Unk00ad1080 *SuperCarry_FindCoopCarryByObj(void *key) {
   if (!key)
     return 0;
-  for (i32 i = 0; i < 2; i++) {
+  for (i32 i = 0; i < 1; i++) {
     if (((Unk00ad1080 *)g_unk00ad1080)[i].active &&
         (((Unk00ad1080 *)g_unk00ad1080)[i].p[0] == key ||
          ((Unk00ad1080 *)g_unk00ad1080)[i].p[1] == key))

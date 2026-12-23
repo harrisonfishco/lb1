@@ -2802,6 +2802,7 @@ extern u32 g_unk00b09810[2];
 void Unk_006e5f60(void);
 
 extern Unk006fe540Shaders *g_unk029f3e30;
+extern Unk006fe540Shaders *g_unk029f3e34;
 extern u32 g_unk00b09830[2];
 
 // FUNCTION: LEGOBATMAN 0x006ffd40
@@ -2865,7 +2866,7 @@ void FUN_006ffee0(UnkGraphicsRenderTexture *tex0,
                   UnkGraphicsRenderTexture *tex2, void *src) {
   f32 v[4];
   FUN_006e5fc0(src);
-  Nu3dSetShaders(g_unk029f3e30);
+  Nu3dSetShaders(g_unk029f3e34);
   i32 tw = PCGraphicsEffectTextureWidth(tex0);
   i32 th = PCGraphicsEffectTextureHeight(tex0);
   i32 filter;

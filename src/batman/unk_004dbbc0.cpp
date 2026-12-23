@@ -1641,12 +1641,12 @@ void FUN_004e0060(i16 *targets, u8 *counts, i32 count, u8 reset,
   if (g_unk00a97d70 != 0.0f) {
     return;
   }
-  icon_scale = g_unk00943878 * g_unk009606c4;
-  step = g_unk00943880 * g_unk009606c4 * 2.0f;
-  text_offset = (f32)(g_unk00943884 * g_unk009606c4 * 1.0099999904632568);
+  icon_scale = g_unk009606c4 * g_unk00943878;
+  step = g_unk00943880 * g_unk00943878 * 2.0f;
+  text_offset = (f32)(g_unk00943884 * g_unk00943878 * 1.0099999904632568);
   x = (f32) - ((count - 1) * step * 0.5);
   y = (f32)(0.550000011920929 -
-            g_unk00943884 * 0.6000000238418579 * g_unk009606c4);
+            g_unk00943884 * 0.6000000238418579 * g_unk00943878);
   for (i = 0; i < count; i++) {
     NuSPrintf(text, "%i", meleeTarg_localCount[i]);
     if (counts[i] != meleeTarg_localCount[i] &&
@@ -1723,8 +1723,8 @@ void FUN_004e07b0(i16 *ids, u8 *flags, f32 *alphas, i32 count, void *normal,
       has_special = 1;
     }
 
-    icon_scale = g_unk00943880 * g_unk00943878;
-    step = g_unk00943878 * g_unk009606c4;
+    icon_scale = g_unk009606c4 * g_unk00943878;
+    step = g_unk00943880 * g_unk00943878;
     base = g_unk00943808;
     y = base;
     if (TrueHeroBarActive() > 0) {

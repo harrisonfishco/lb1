@@ -199,10 +199,10 @@ f32 NewShadow(void *position, f32 a, f32 height, i32 terrain_mask);
 // FUNCTION: LEGOBATMAN 0x0067b920
 f32 *FUN_0067b920(f32 *out, void *pos) {
   out[1] = NewShadow(pos, 0.0f, 5.0f, 0);
-  out[0] = (f32)NuAtan2D(g_unk009f7a48, g_unk009f7a4c);
+  out[0] = (f32)NuAtan2D(g_unk009f7a4c, g_unk009f7a48);
   out[2] =
-      -(f32)NuAtan2D(g_unk009f7a44, NuFsqrt(g_unk009f7a48 * g_unk009f7a48 +
-                                            g_unk009f7a4c * g_unk009f7a4c));
+      -(f32)NuAtan2D(g_unk009f7a44, NuFsqrt(g_unk009f7a4c * g_unk009f7a4c +
+                                            g_unk009f7a48 * g_unk009f7a48));
   return out;
 }
 
@@ -214,10 +214,10 @@ void FUN_0067b9c0(f32 *m) {
   f32 *pos = m + 12;
   m[13] = NewShadow(pos, 0.0f, 5.0f, 0);
   f32 rot[4];
-  rot[0] = (f32)NuAtan2D(g_unk009f7a48, g_unk009f7a4c);
+  rot[0] = (f32)NuAtan2D(g_unk009f7a4c, g_unk009f7a48);
   rot[2] =
-      -(f32)NuAtan2D(g_unk009f7a44, NuFsqrt(g_unk009f7a48 * g_unk009f7a48 +
-                                            g_unk009f7a4c * g_unk009f7a4c));
+      -(f32)NuAtan2D(g_unk009f7a44, NuFsqrt(g_unk009f7a4c * g_unk009f7a4c +
+                                            g_unk009f7a48 * g_unk009f7a48));
   f32 saved[4];
   saved[0] = pos[0];
   saved[1] = m[13];

@@ -2485,9 +2485,9 @@ void NuTexResetState(void) {
   g_unk02996118 = *(NuTexMat16 *)&numtx_identity;
   u32 b = g_unk00ad3b84;
   g_unk0299659c = a;
-  g_unk029965a8 = g_unk00ad3b8c;
   g_unk029965a0 = b;
   g_unk029965a4 = c;
+  g_unk029965a8 = g_unk00ad3b8c;
   for (i32 i = 0; i != 16; i++) {
     g_unk00b09808[i].v = 0;
     g_unk00b09808[i].p = g_unk012449d0;
