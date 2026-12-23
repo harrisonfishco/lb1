@@ -588,8 +588,6 @@ struct PUSHBOUNDSREV {
 };
 
 // FUNCTION: LEGOBATMAN 0x00609a00
-// One spot: the x add loads delta->x before other_position->x. See
-// brain/fn/00609a00.md.
 void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
                   nuvec_s *delta) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -678,8 +676,6 @@ void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded,
                   nuvec_s *delta);
 
 // FUNCTION: LEGOBATMAN 0x00609cc0
-// Only the operand load order of the translation's y add differs. See
-// brain/fn/00609cc0.md.
 void FUN_00609cc0(void *world_ptr, void *block_ptr, i32 index,
                   nuvec_s *velocity) {
   PUSHBLOCK *block = (PUSHBLOCK *)block_ptr;

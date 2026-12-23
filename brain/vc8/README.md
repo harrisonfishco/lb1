@@ -12,17 +12,21 @@ deeper than these cards, so read them first; each card links its matching
 note. Keep the cards for what's specific to LEGO Batman or not covered
 there, and offer saga-pc what's new to them.
 
-- [`near-miss.md`](near-miss.md): What closed functions that were a few instructions off, by what the diff shows.
-- [`x87.md`](x87.md): x87 code generation, float literals, float compares and conversions, and operand order.
-- [`branches-and-returns.md`](branches-and-returns.md): How if/else, ternaries, early returns and boolean expressions decide block layout, epilogue sharing and tail merging.
-- [`locals-and-frame.md`](locals-and-frame.md): Stack frame size, local ordering, dead parameter slots, and how local declarations change stores and addressing.
-- [`reloads-and-addressing.md`](reloads-and-addressing.md): When VC8 reloads memory or keeps it in a register, how expression spelling changes register allocation, and addressing-mode choices.
-- [`gs-cookie.md`](gs-cookie.md): What triggers the /GS security cookie and how it changes the frame.
-- [`inlining-and-tu.md`](inlining-and-tu.md): Same-TU inlining, header statics, what VC8 knows about the rest of the TU, and TU boundaries found so far.
-- [`calling-conventions.md`](calling-conventions.md): Custom register conventions of statics, ebx/esi/edi arguments, and stack vs register argument puzzles.
-- [`structs-bitfields-globals.md`](structs-bitfields-globals.md): Bitfield insert sequences, flag words, global-vs-static behaviour and struct layouts that differ from saga.
-- [`loops-and-switch.md`](loops-and-switch.md): Loop guards, rotation, unrolling, search loops, and switch/case lowering.
-- [`classes-vtables-eh.md`](classes-vtables-eh.md): Constructors, destructors, vtable layout, virtual calls and EH frames.
-- [`tables-and-callbacks.md`](tables-and-callbacks.md): Parser keyword tables, condition tables, gizmo registration and how to name the callbacks they point at.
-- [`tooling.md`](tooling.md): make targets, match.py and reloccheck behaviour, annotation markers, and where ghidra and the scripts lie.
-- [`third-party-and-flags.md`](third-party-and-flags.md): Vendored libraries, per-TU compiler flags, and code that cannot be matched from C.
+Open the one section (`##` heading) that fits your diff, not the whole card.
+
+| Your diff shows | Read |
+|---|---|
+| a few instructions off, above 85% | [`near-miss.md`](near-miss.md): sections by diff: constants and globals, stores, loads, loops and branches, stack slots and x87, inlined code |
+| a value loaded twice, or not; store order; `lea` or indexing; registers swapped | [`reloads-and-addressing.md`](reloads-and-addressing.md): a value is reloaded, or kept when it should not be; order of stores and assignments; memset runs and `or reg, -1`; address computation: `lea`, indexing, pointer locals; register allocation from expression spelling |
+| different blocks, extra or shared epilogues, `jcc` sense, `sete`/`sbb` | [`branches-and-returns.md`](branches-and-returns.md): early returns and epilogues; `\|\|`, `&&` and repeated tests; if/else layout and tail merging; values from a condition (`sete`, `?:`, flags); comparisons and integer spellings |
+| anything on the x87 stack, float constants, `test ah` | [`x87.md`](x87.md): constants and literals; compares and branches on floats; operand and load order; operand order rules (VC8 /O2 lab); spills, reloads and temporaries; conversions and intrinsics |
+| arguments in other registers or on the stack, `ret N` | [`calling-conventions.md`](calling-conventions.md): when a static gets a register convention; `ebx` and arguments that should be on the stack; which register or stack slot an argument takes; matching a caller whose callee is elsewhere or unwritten; `this`, imports and members |
+| a call ours has and the original not, or the reverse; TU boundaries | [`inlining-and-tu.md`](inlining-and-tu.md): inlined helpers and `__forceinline`; empty debug functions and varargs hooks; what VC8 knows about the rest of the file; header statics and stand-ins; translation unit boundaries |
+| frame size or stack slots | [`locals-and-frame.md`](locals-and-frame.md) |
+| a `/GS` security cookie | [`gs-cookie.md`](gs-cookie.md) |
+| flag words, bitfields, globals, struct layouts | [`structs-bitfields-globals.md`](structs-bitfields-globals.md) |
+| loop shape, switches, search loops | [`loops-and-switch.md`](loops-and-switch.md) |
+| constructors, vtables, EH frames | [`classes-vtables-eh.md`](classes-vtables-eh.md) |
+| parser tables and callbacks to name | [`tables-and-callbacks.md`](tables-and-callbacks.md) |
+| vendored code, per-file flags, code C cannot produce | [`third-party-and-flags.md`](third-party-and-flags.md) |
+| a tool or marker behaving oddly | [`tooling.md`](tooling.md) |

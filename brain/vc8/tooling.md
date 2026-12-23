@@ -32,13 +32,11 @@ make targets, match.py and reloccheck behaviour, annotation markers, and where g
 - [confirmed] `make new FUNC=0x... NAME=SagaName` uses that name when the address has no
   pairing yet; `tools/scratch/bytesearch.py` searches `.text` for a byte
   pattern.
-- [confirmed] **Masked relocations accept the wrong global**: PlayerToggle_UpdateHint
-  "matched" reading Player[0] (0xab3960) instead of `player` (0xab3980).
-  Check GLOBAL addresses by hand until the harness checks them.
-- [confirmed] **Check `tools/reloccheck.py FILE` before committing**: match.py masks
-  relocations, reloccheck verifies them (globals, callees, struct offsets in
-  addends, `__real@` constants, strings, jump tables). A BAD line means the
-  function is not matched yet.
+- [confirmed] **A byte match is not enough**: `match.py` also checks every relocation of a
+  byte-equal function (globals, callees, struct offsets in addends, `__real@`
+  constants, strings, jump tables) and reports a wrong one as a DIFF. It needs the
+  objects of every file, so a partial run says it left the check out. `tools/reloccheck.py`
+  runs it alone.
 - [confirmed] **A STUB marker binds to the next non-preprocessor line**: put it directly
   above the definition (or above its `#if 0`); match.py warns otherwise.
 - [confirmed] **Function starts the tools miss**: after a jump table (no int3 gap,

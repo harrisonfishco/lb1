@@ -4,17 +4,11 @@ saga-pc's notes on the same compiler: [`calls-and-hooks.md`](https://github.com/
 
 Custom register conventions of statics, ebx/esi/edi arguments, and stack vs register argument puzzles.
 
-- [confirmed] **`mov eax, ecx` at entry** of a member function usually means it returns
-  `this`.
+## when a static gets a register convention
+
 - [confirmed] **Static functions can get custom register conventions** even without
   `/GL` (arguments in `esi`/`edi`). They only exist if a caller in the same
   TU references them; match the caller and the static together.
-- [confirmed] **`static` changes the code even when the arguments stay on the
-  stack**: it shifts the register allocation of the function itself. Try it on
-  any near stub. If nothing in the file calls it, add `static` plus an
-  unannotated `Unk_InlineUser_<addr>` caller; a caller without `static` changes
-  nothing. `tools/permute.py` tries this first. Works above 0x51c580 too, even
-  for functions our source calls from two files (0x611850; cause unknown).
 - [confirmed] **No `jmp` thunk for an address in 0x403000-0x51c580 means `static`
   in the original**: the incremental link gave every external function of those
   objects a thunk (0x401005-0x402991). `tools/brief.py` prints the line.
@@ -25,6 +19,29 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   address) and put them in the static's file. Example: AIScriptCopyString
   0x6a1a90 is called from 0x6a1cd4..0x6a2ddd and 0x6b2f82..0x6b32a3, so
   those are one TU.
+- [confirmed] **A register-convention function can't carry a global's name**: if the
+  Mac symbol is global (`T`) and called from another file, the pairing is
+  wrong (rejected.txt).
+- [confirmed] **Two-register statics** (esi = object, edi = world) match from plain C; a
+  static whose only callers inline it is still emitted out of line with the
+  custom convention.
+- [confirmed] **Same-TU register-convention statics mostly come out right** (edi in
+  Techno, esi in turret/obstacle); the size/parser-on-stack puzzle remains.
+- [confirmed] **"Called from another file" often means the static already exists there**:
+  when a register-convention static's only caller is a *matched* function in another
+  file, the static frequently already sits in that caller's TU as an *unannotated*
+  saga-body static (emitted, referenced). Annotate it there and delete the misplaced
+  stub — no stand-in needed. 0x6fd880 VisibilityTransformFour / 0x6fd3a0
+  VisibilityAbsoluteFour were already in nuportal_unk.cpp (callers 0x717f90/0x717d80).
+  **CAVEAT — the LAYOUT rule**: only annotate a static there if its address falls in
+  that file's range. 0x6fd880/0x6fd3a0 sit in *numainfilter's* range (0x6fcc80-0x7012f0)
+  while nuportal's other functions are 0x717xxx, so annotating them stretched nuportal's
+  matched range across 9 files and failed `make check`'s verify_layout. They were left
+  unannotated (still emitted for their callers). A static whose address is in another
+  file's range needs a LAYOUT_EXEMPT entry or a file-boundary fix before it can count.
+
+## `ebx` and arguments that should be on the stack
+
 - [confirmed] **Custom-convention register args differ from ours** (AIScriptCopyString:
   our cl passes buf_end in `ebx` too). `ebx` args are rare in the original
   but exist (the OA static 0x533a00 gets one from oaInit 0x533aca), and
@@ -34,14 +51,6 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   The original reads such args from the stack into `ebx` itself
   (AIScriptCopyString: `mov ebx, [esp+0xc]`), so look for a different
   parameter split. Stub these for now.
-- [confirmed] **Dllimport functions (Bink, Sleep) are cached in registers**;
-  function-pointer globals are not.
-- [confirmed] **A register-convention function can't carry a global's name**: if the
-  Mac symbol is global (`T`) and called from another file, the pairing is
-  wrong (rejected.txt).
-- [confirmed] **Two-register statics** (esi = object, edi = world) match from plain C; a
-  static whose only callers inline it is still emitted out of line with the
-  custom convention.
 - [confirmed] **Solved (run 36): no custom-convention arg ever goes in `ebx`** in a TU
   that contains a function with an over-aligned stack local
   (`__declspec(align(8|16))`; plain `double` arrays and aligned globals
@@ -59,8 +68,12 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   Still open: spline in edi (ours) vs eax (SplinePointAngles).
 - [confirmed] **The parser/version-in-a-register puzzle also shows as `eax` (ours) vs
   stack (original)** (GizmoPickupsFixDrawDistanceUnk00634880, GizmoPickups_Load), not just `ebx`.
-- [confirmed] **Same-TU register-convention statics mostly come out right** (edi in
-  Techno, esi in turret/obstacle); the size/parser-on-stack puzzle remains.
+- [confirmed] **An arg in `ebx` proves the TU does not include common.h** (see the ebx
+  rule): the oa* SDK client is its own TU, and its globals are the Mac's
+  statics (FuncTable, InitFlag, PluginPath).
+
+## which register or stack slot an argument takes
+
 - [confirmed] **Stack vs register args, partly solved**: making a static non-static gave
   the original's stack args (read_offset_len/read_literal_len). A char
   array in a struct copied as a local adds /GS and can change a static's
@@ -71,21 +84,6 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
 - [confirmed] **A static's parameter order picks the stack arg**: the first parameter
   went on the stack, later ones in registers (GizmoPickupsFixDrawDistanceUnk00634880);
   order also decides eax vs edx (GizForce).
-- [confirmed] **An arg in `ebx` proves the TU does not include common.h** (see the ebx
-  rule): the oa* SDK client is its own TU, and its globals are the Mac's
-  statics (FuncTable, InitFlag, PluginPath).
-- [confirmed] **"Called from another file" often means the static already exists there**:
-  when a register-convention static's only caller is a *matched* function in another
-  file, the static frequently already sits in that caller's TU as an *unannotated*
-  saga-body static (emitted, referenced). Annotate it there and delete the misplaced
-  stub — no stand-in needed. 0x6fd880 VisibilityTransformFour / 0x6fd3a0
-  VisibilityAbsoluteFour were already in nuportal_unk.cpp (callers 0x717f90/0x717d80).
-  **CAVEAT — the LAYOUT rule**: only annotate a static there if its address falls in
-  that file's range. 0x6fd880/0x6fd3a0 sit in *numainfilter's* range (0x6fcc80-0x7012f0)
-  while nuportal's other functions are 0x717xxx, so annotating them stretched nuportal's
-  matched range across 9 files and failed `make check`'s verify_layout. They were left
-  unannotated (still emitted for their callers). A static whose address is in another
-  file's range needs a LAYOUT_EXEMPT entry or a file-boundary fix before it can count.
 - [confirmed] **Static convention by frame shape** (nu3d SSE family, 2026-12-18): a
   *no-frame* leaf static (starts straight into flds/fx, no `and esp,-16`) puts arg1 in
   `ecx`, arg2 in `eax` (VisibilityAbsoluteFour, NuMtxCopyRaw). An *aligned-frame* static
@@ -96,19 +94,31 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   flipped it. When a static is dropped, mark it `static` + add an unannotated
   `Unk_InlineUser_<addr>` caller in the same TU (inlining-and-tu.md), then permute the
   param order until the bytes match.
+- [confirmed] **Before blaming the convention, count the arguments**: a missing stack
+  argument or a wrong count on a member prototype looks the same (0x4cc4b0, 0x52e230).
+- [confirmed] **`return out;` puts the out pointer in eax**, which moves the other
+  register argument of a static to ecx (0x695cf0, 0x695d50; the same swap in the
+  non-static 0x4b8380).
+
+## matching a caller whose callee is elsewhere or unwritten
+
+- [confirmed] **`static` changes the code even when the arguments stay on the
+  stack**: it shifts the register allocation of the function itself. Try it on
+  any near stub. If nothing in the file calls it, add `static` plus an
+  unannotated `Unk_InlineUser_<addr>` caller; a caller without `static` changes
+  nothing. `tools/permute.py` tries this first. Works above 0x51c580 too, even
+  for functions our source calls from two files (0x611850; cause unknown).
 - [confirmed] **Static stand-in for a callee in another file**: put an unannotated
   `static` copy of its body above the caller and the caller's whole register
   allocation follows (0x6f5e60 with 0x6e7020 and 0x6e5cf0; 0x6b2d00; 0x6ec3c0 with
   0x6e5b20). Read the callee's entry code first: a prologue `push edi`, an
   `or eax,-1` or a `pushal` is not a register argument (0x572d90, 0x4c38c0).
-- [confirmed] **An empty callee (bare `ret`) that keeps its call and clobbers nothing**
-  is a static varargs hook, `static void H(...) {}`, called once with a pointer by an
-  unannotated function above the caller (0x718570 with 0x6fceb0, 0x6cb1e0, 0x6b19c0).
-  No sink global or volatile store is needed.
-- [confirmed] **Before blaming the convention, count the arguments**: a missing stack
-  argument or a wrong count on a member prototype looks the same (0x4cc4b0, 0x52e230).
+
+## `this`, imports and members
+
+- [confirmed] **`mov eax, ecx` at entry** of a member function usually means it returns
+  `this`.
+- [confirmed] **Dllimport functions (Bink, Sleep) are cached in registers**;
+  function-pointer globals are not.
 - [confirmed] **A "free `__stdcall`" whose callers set ecx, or that passes ecx through
   untouched, is a class member** (0x5c4550, 0x5c4b20, 0x694b80).
-- [confirmed] **`return out;` puts the out pointer in eax**, which moves the other
-  register argument of a static to ecx (0x695cf0, 0x695d50; the same swap in the
-  non-static 0x4b8380).

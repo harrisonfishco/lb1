@@ -19,6 +19,8 @@ the diff shows. Right: what the source was. All seen on the address given.
   the global in the `if` (0x006183e0).
 - [confirmed] **One float constant loaded ahead of the others**: a function-local
   `static f32 wait = 0.3f;`, or `static const f32` (0x005111f0, 0x006001c0).
+  The same when `fld1` sits above a `switch` and the original loads it in each case
+  (0x0047d990).
 - [confirmed] **Neighbouring globals reloaded in the wrong order**: one array, `p[0..2]`
   (0x0050d450).
 - [confirmed] **A `double` constant that is no rounded literal** is a folded expression:
@@ -42,7 +44,8 @@ the diff shows. Right: what the source was. All seen on the address given.
 - [confirmed] **Flags set in the struct**, `p.flags |= 2; p.flags |= 0x101;`, not through a
   local (0x005f2d70).
 - [confirmed] **Only a run of byte or global stores is out of order**: the emitted order is
-  not the source's; give `spell.py` every permutation at once (0x005014a0).
+  not the source's; try every permutation at once with
+  `tools/scratch/variants.py` (0x005014a0).
 - [confirmed] **A store hoisted between a compare and its jump**: the same statement written
   in both sub-branches (0x00659d40).
 - [confirmed] **Two callee-saved registers swapped, or one register off down a whole
@@ -65,6 +68,13 @@ the diff shows. Right: what the source was. All seen on the address given.
   `for` loops over the parallel arrays; VC8 unrolls them, even with one element (0x0058bf70).
 - [confirmed] **Floats copied with integer `mov`s**: `a = *(NUVEC *)&vuvec`. A vector
   `(k, k, s)` with `k = 0.0*s`: `VuVec(0, 0, 1) * s` (0x00717030).
+
+- [likely] **The zero register is lost early, cause far below**: a compound test in the `if`,
+  no flag local (0x004c7390).
+- [likely] **Stores before a COM call in another order**: the real `IDirect3DDevice9` from
+  `<d3d9.h>`, not a stand-in (0x00595ba0).
+- [likely] **`fld`/`fadd` pairs flipped far below some flag stores**: bitfield stores, not one
+  mask expression (0x005cc3e0).
 
 ## loads
 
@@ -110,6 +120,12 @@ the diff shows. Right: what the source was. All seen on the address given.
   a call, `T *b = &tab[j];` only behind the test (0x0051b540, 61% to 94%).
 - [likely] **`cmp edi, 2` where `edi` came back from the stack after a `push`**: the loop
   index, not a parameter (0x0049e860).
+
+- [confirmed] **A float loaded from the slot of an earlier `x - width`**: the source computes it
+  again (0x00404f30). A `volatile` global read as an ordinary float:
+  `(const f32 &)FRAMETIME` (0x005bf600).
+- [likely] **A later field load moves**: an inlined helper's constant argument left a dead
+  branch, `first != 0 ? first + 1 : n` (0x0072e970).
 
 ## loops and branches
 
@@ -214,6 +230,11 @@ the diff shows. Right: what the source was. All seen on the address given.
   no local (0x004eebe0).
 - [likely] **An argument slot reused for a temporary**: give the parameter its real type, no
   `void *self` with a cast into a local (0x00413470).
+
+- [confirmed] **Frame 4 short, a local in a parameter's dead home slot**:
+  `T *&obj = (T *&)param;` (0x005dd240).
+- [confirmed] **Vectors at function scope**, shared by sibling blocks, give the frame
+  (0x00602830).
 
 ## inlined code
 

@@ -5,13 +5,11 @@ Parser keyword tables, condition tables, gizmo registration and how to name the 
 - [confirmed] **Keyword tables name parser callbacks exactly**: .data holds {string,
   code pointer} pairs (through the incremental-link `jmp` thunks);
   `tools/scratch/thunk.py PREFIX TABLE_VA` lists them.
-- [confirmed] **Condition tables**: {keyword, condition, init} triples;
-  `tools/scratch/condtab.py` lists them with their match state.
+- [confirmed] **Condition tables**: {keyword, condition, init} triples.
 - [confirmed] **Table entries can be far apart**: a condition's init may live in another
   file (GotCnxCapabilityInit at 0x475e20).
 - [confirmed] **Half of all keyword-table callbacks are missing from ghidra**: don't
-  filter tables by `functions.tsv` sizes (`tools/scratch/kwsumm.py` ranks
-  tables by unannotated callbacks; run `kwall.py` first).
+  filter tables by `functions.tsv` sizes.
 - [confirmed] **Gizmo callbacks are statics** referenced by `*_RegisterGizmo`; the
   ADDGIZMOTYPE slot order names them (`tools/scratch/gizreg.py`).
 - [confirmed] **Gizmo name/prefix strings are often `static char *` globals**
