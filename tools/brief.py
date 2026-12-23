@@ -15,7 +15,7 @@ and logged in.
 
 "Ready" is a heuristic: every function it calls is already matched, so their
 prototypes exist in src/. It says nothing about struct layouts nobody has
-worked out yet; brain/ notes and the `blocked` label do.
+worked out yet; brain/ notes and `struct` issues do.
 """
 import bisect, re, sys
 from pathlib import Path

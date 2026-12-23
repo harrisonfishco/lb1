@@ -154,7 +154,7 @@ What his comment can say, and what to do:
 | welcome | your first PR here | nothing |
 | "nobody need review them" | only `src/` and `brain/` changed (label `src-only`); he merges it when `check` is green | wait |
 | "marked a draft" | he will not merge a draft | mark it ready when it is |
-| "reaches beyond `src/` and `brain/`" | it touches tools, CI, docs or the site; he adds `needs-human` and a maintainer merges it | wait for review |
+| "reaches beyond `src/` and `brain/`" | it touches tools, CI, docs or the site; he requests a maintainer's review, and they merge it | wait for review |
 | "the title wants attention" | not `area: what changed`; the `pr` check stays red | `gh pr edit N --title "area: what changed"` |
 | "no longer merges cleanly" | conflict with main | `git fetch origin && git rebase origin/main`, fix, `git push --force-with-lease` |
 | "`check` did not pass" | CI failed; he names the step and quotes the lines | see below |
@@ -196,7 +196,7 @@ Struct layouts and globals live in shared headers (`*_unk.h` etc.), and a
 wrong field can break functions you never touched. Edit them freely, but
 always run a full `make match` after (the hook does this when a header is
 staged). If a function is blocked on a type nobody has worked out yet, open an
-issue with the `blocked` label naming the type and the functions waiting on
+issue with the `struct` label naming the type and the functions waiting on
 it.
 
 ## AI agents
@@ -213,7 +213,7 @@ brain/fn/ note for anything unfinished. Open one PR.
 
 One hard rule, for transparency: a commit an AI helped write ends with a
 trailer naming it, e.g. `Co-Authored-By: Claude <noreply@anthropic.com>`.
-PRs with one get the `ai` label automatically
+The site's credits read it
 (`.github/agent-trailers.txt`; add your tool's if it's missing).
 
 ## never commit

@@ -329,6 +329,17 @@ def post(n, mine, said):
         write(f"issues/comments/{mine['id']}", "PATCH", body=body)
 
 
+def ask_review(pr):
+    """Put the maintainer on a PR that waits for him, once per head commit. Drafts wait."""
+    owner, n = REPO.split("/")[0], pr["number"]
+    if pr["draft"] or pr["user"]["login"] == owner or owner in {r["login"] for r in pr["requested_reviewers"]}:
+        return
+    if any(r["user"]["login"] == owner and r["commit_id"] == pr["head"]["sha"]
+           for r in api(f"pulls/{n}/reviews?per_page=100")):
+        return
+    write(f"pulls/{n}/requested_reviewers", "POST", reviewers=[owner])
+
+
 def note(n, credited=False):
     """Compose Alfred's comment on PR n from what the PR is now, and write it
     if it differs from what is there. He stays silent on a pull request that
@@ -365,8 +376,7 @@ def note(n, credited=False):
             out = sorted({f["filename"] for f in changed(n) if not f["filename"].startswith(("src/", "brain/"))})
             said.append(HUMAN.format(paths=", ".join(f"`{p}`" for p in out[:3]) + (" and more" if out[3:] else "")))
             speak = True
-            if "needs-human" not in labels:
-                write(f"issues/{n}/labels", "POST", labels=["needs-human"])
+            ask_review(pr)
         if shared := overlaps(pr):
             said += shared
             speak = True
@@ -465,7 +475,7 @@ def audit():
         write(f"issues/{opened[0]['number']}/comments", "POST", body=AUDIT_AGAIN.format(sha=sha7, log=log))
     else:
         write("issues", "POST", title=AUDIT_TITLE, body=AUDIT_BODY.format(sha=sha7, log=log),
-              labels=["audit", "needs-human"])
+              labels=["audit"], assignees=[REPO.split("/")[0]])
     # last: the rest should not wait on it
     try:
         write(f"statuses/{sha}", "POST", context="exe", state="success" if ok else "failure",
