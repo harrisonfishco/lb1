@@ -14,7 +14,10 @@ Each TU is compiled with the VC8 flag set (cflags() below) under wibo into
 build/, on all cores, and reused until something it was built from changes
 (compile_tu). The function is located in the .obj by demangled name, its bytes
 are compared against orig/LEGOBatman.exe at the annotated address, with the 4
-bytes at every relocation masked (the .obj does not know final addresses).
+bytes at every relocation masked (the .obj does not know final addresses). What the
+mask hides is then checked for each function whose bytes match
+(tools/reloccheck.py): a wrong global or callee is a DIFF too. That needs the
+object of every file, so it is left out, and said so, until a full run built them.
 Exit code is the number of mismatching functions.
 """
 import atexit, hashlib, json, os, pickle, re, subprocess, sys, threading
@@ -600,6 +603,8 @@ def parse_selectors(argv):
     return addrs, names
 
 def main(argv):
+    sys.modules.setdefault("match", sys.modules[__name__])  # one copy for both
+    import reloccheck
     init_colors()
     verbose = "-v" in argv
     only, only_names = parse_selectors(argv)
@@ -620,8 +625,19 @@ def main(argv):
         if ann:
             todo.append((src, ann))
     compile_all([src for src, _ in todo])
-    for src, ann in todo:
-        funcs = functions_in_obj(compile_tu(src))
+    tus = [reloccheck.TU(src, compile_tu(src)) for src, _ in todo]
+    # reloccheck names a callee by the object that defines it: take those of the
+    # other files as they are (stale names them as well)
+    mine = {src for src, _ in todo}
+    rest = [src for src in reloccheck.sources() if src not in mine and annotations(src)]
+    missing = [src for src in rest if not obj_path(src).exists()]
+    if len(missing) <= 8:  # files new since the last full run
+        compile_all(missing)
+        missing = []
+    checker = None if missing else reloccheck.Checker(
+        tus + [reloccheck.TU(src, obj_path(src)) for src in rest if obj_path(src).exists()], reloccheck.Exe())
+    for tu, (src, ann) in zip(tus, todo):
+        funcs = functions_in_obj(tu.path)
         for addr, name, is_stub in ann:
             seen += 1
             if is_stub:
@@ -638,11 +654,15 @@ def main(argv):
             # The disassembly is for reading only, so it is made only when shown.
             osize = sizes.get(addr)
             orig, short, ok = verdict(pe, base, addr, code, relocs, osize)
+            wrong = checker.check(tu, addr, name, False) if ok and checker else []
+            ok = ok and not wrong
             if is_stub:
                 tag = (f"{C['g']}{C['b']}STUB-MATCH{C['x']} (change // STUB: to // FUNCTION:)" if ok
                        else f"{C['y']}{C['b']}STUB-DIFF{C['x']}")
                 print(f"{tag} {addr:08x} {len(code):5d} B  {sym}   {C['d']}[{src.relative_to(ROOT)}]{C['x']}")
-                if verbose or not ok:
+                for off, msg in wrong:
+                    print(f"  {C['y']}wrong target at +{off:#x}: {msg}{C['x']}")
+                if verbose or not (ok or wrong):  # wrong: the bytes are equal
                     show(insns(orig, addr, len(orig), names=names), insns(code, addr, len(code), relocs=relocs), verbose)
                 continue
             total += len(code); matched += len(code) if ok else 0; bad += 0 if ok else 1
@@ -650,10 +670,14 @@ def main(argv):
             print(f"{tag} {addr:08x} {len(code):5d} B  {sym}   {C['d']}[{src.relative_to(ROOT)}]{C['x']}")
             if short:
                 print(f"  {C['y']}original is {osize} B, yours {len(code)} B: code missing at the end{C['x']}")
-            if verbose or not ok:
+            for off, msg in wrong:
+                print(f"  {C['y']}wrong target at +{off:#x}: {msg}{C['x']}")
+            if verbose or not (ok or wrong):
                 show(insns(orig, addr, len(orig), names=names), insns(code, addr, len(code), relocs=relocs), verbose)
     if seen == 0 and (only or only_names):
         die("no annotated function matches " + " ".join(argv))
+    if checker is None:
+        print("globals and callees not checked: run a full `make match` once")
     print(f"\n{matched}/{total} bytes matched, {bad} function(s) differ")
     return bad
 
