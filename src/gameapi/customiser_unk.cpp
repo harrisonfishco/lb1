@@ -1238,10 +1238,13 @@ struct Chars006115a0 {
   }
 };
 
-// STUB: LEGOBATMAN 0x006115a0
-void FUN_006115a0() {
+// Returns the -1 it stores (that keeps it in eax); nothing without a
+// customiser.
+// FUNCTION: LEGOBATMAN 0x006115a0
+i32 FUN_006115a0() {
   if (g_unk00acad34 != 0) {
     ((Chars006115a0 *)g_unk00acad34)->Reset();
+    return -1;
   }
 }
 

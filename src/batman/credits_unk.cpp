@@ -1612,7 +1612,7 @@ extern i32 g_unk00ab39d8;
 extern volatile i32 g_unk0093fa20;
 
 i32 FUN_005fa160(i32 area);
-void FUN_006115a0();
+i32 FUN_006115a0();
 extern "C" void NuWin32SetDFS(i32 index);
 extern "C" void *_NuGScnRead(u32 *buf, u32 end, char *path);
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);

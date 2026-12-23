@@ -1301,81 +1301,197 @@ void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {
   }
 }
 
+struct SGO_Action_s {
+  i32 f0;
+  u32 flags;
+};
+// GLOBAL: LEGOBATMAN 0x00942cb0
+extern SGO_Action_s *g_unk00942cb0;
+struct SGO_Obj_s {
+  char pad0[8];
+  char anim_packet[0x50 - 8];
+  PTH_P50_s *p50;
+  struct {
+    char pad0[0x24];
+    struct {
+      char pad0[0x128];
+      f32 f128;
+    } *p24;
+  } *p54;
+  i16 s58;
+  i16 s5a;
+  char pad5c[0x80 - 0x5c];
+  nuvec_s v80;
+  char pad8c[0x1fc - 0x8c];
+  u8 b1fc;
+  char pad1fd[0x246 - 0x1fd];
+  i16 s246;
+  char pad248[0x24c - 0x248];
+  i8 b24c;
+  char pad24d[0x954 - 0x24d];
+  f32 f954;
+  char pad958[0x988 - 0x958];
+  f32 f988;
+  f32 f98c;
+  char pad990[0x9d0 - 0x990];
+  i16 s9d0;
+  char pad9d2[0x9d9 - 0x9d2];
+  u8 b9d9;
+  char pad9da;
+  i8 b9db;
+  char pad9dc[0x131c - 0x9dc];
+  u8 b131c;
+  char pad131d[0x1418 - 0x131d];
+  u32 f1418;
+  char pad141c[0x15b0 - 0x141c];
+  i16 s15b0;
+  char pad15b2[0x162c - 0x15b2];
+  i16 s162c;
+};
+struct CHARACTERMODEL_s;
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
+i32 SpecialMove_VictimIgnoreAttacks(char *obj);
+int ReturnZero_00433140(i32 character_id);
+
 // STUB: LEGOBATMAN 0x0043cd40
-// does not compile yet: C2039: 'apiobj' : is not a member of 'GameObject_s'
-#if 0
-// from saga legoapi/items/objects/game_obj.cpp
-i32 StunGameObject(GameObject_s *object, GameObject_s *attacker, float duration, i32 flags) {
-    if (object->apiobj.field_0x27c != -1)
-        return 0;
-
-    void **animations = object->apiobj.character_model->model_data_b;
-    i32 candidates[5];
-    i32 candidate_count = 0;
-    if (animations[0xa7] != 0 && animations[0xaa] != 0)
-        candidates[candidate_count++] = 0xa7;
-    if (animations[0xa8] != 0 && animations[0xab] != 0)
-        candidates[candidate_count++] = 0xa8;
-    if (animations[0xa9] != 0 && animations[0xac] != 0)
-        candidates[candidate_count++] = 0xa9;
-
-    if ((flags & 0x200) == 0) {
-        if (animations[0x3d] != 0)
-            candidates[candidate_count++] = 0x3d;
-        if (attacker != 0 && attacker->apiobj.player_controlled && animations[0xb9] != 0)
-            candidates[candidate_count++] = 0xb9;
+i32 StunGameObject(GameObject_s *obj, GameObject_s *att, float duration,
+                   i32 flags) {
+  SGO_Obj_s *object = (SGO_Obj_s *)obj;
+  SGO_Obj_s *attacker = (SGO_Obj_s *)att;
+  i32 list[32];
+  i32 n = 0;
+  i32 animation = -1;
+  if (object == NULL) {
+    return 0;
+  }
+  if (g_unk00960578 != -1 &&
+      (object->b9db == g_unk00960578 || (object->f1418 & 0x4000))) {
+    return 0;
+  }
+  if (flags & 0x10000) {
+    return 0;
+  }
+  if (SpecialMove_VictimIgnoreAttacks((char *)object)) {
+    return 0;
+  }
+  if (ReturnZero_00433140(object->s15b0)) {
+    return 0;
+  }
+  if (object->b24c == -1 || (flags & 0x80000)) {
+    if (flags & 0x8000) {
+      if (object->p50->pc[0x123] != 0) {
+        animation = 0x123;
+      }
+    } else if (attacker != NULL && (attacker->b1fc & 0x80) &&
+               !(flags & 0x200) && NuRandFloat() < object->p54->p24->f128) {
+      if (object->p50->pc[0xba] != 0) {
+        list[n++] = 0xba;
+      }
+      if (object->p50->pc[0x10b] != 0) {
+        list[n++] = 0x10b;
+      }
+      if (object->p50->pc[0x10c] != 0) {
+        list[n++] = 0x10c;
+      }
     }
-
-    i32 animation = 1;
-    if (candidate_count != 0)
-        animation = candidates[qrand() / (0xffff / candidate_count + 1)];
-    if (animation == -1)
-        return 0;
-
-    object->context_animation = animation;
-    const u8 saved_e31 = object->field_0xe31;
-    object->external_force.z = AnimSpeed(object->apiobj.character_model, object->context_animation);
-    if (object->context_animation != 0x3d && object->context_animation != 0xb9) {
-        if (object->external_force.z <= 0.0f)
-            object->external_force.z = 1.0f;
-        else if (object->external_force.z <= 0.8f)
-            object->external_force.z = 0.8f;
+    if (animation == -1) {
+      if (n == 0) {
+        if (object->p50->pc[0xa7] != 0 && object->p50->pc[0xaa] != 0) {
+          list[n++] = 0xa7;
+        } else if (object->p50->pc[0xa7] != 0) {
+          list[n++] = 0xa7;
+        } else if (object->p50->pc[0xaa] != 0) {
+          list[n++] = 0xaa;
+        }
+        if (object->p50->pc[0xa8] != 0 && object->p50->pc[0xab] != 0) {
+          list[n++] = 0xa8;
+        } else if (object->p50->pc[0xa8] != 0) {
+          list[n++] = 0xa8;
+        } else if (object->p50->pc[0xab] != 0) {
+          list[n++] = 0xab;
+        }
+        if (object->p50->pc[0xa9] != 0 && object->p50->pc[0xac] != 0) {
+          list[n++] = 0xa9;
+        } else if (object->p50->pc[0xa9] != 0) {
+          list[n++] = 0xa9;
+        } else if (object->p50->pc[0xac] != 0) {
+          list[n++] = 0xac;
+        }
+        if (!(flags & 0x200) && object->p50->pc[0x3d] != 0) {
+          list[n++] = 0x3d;
+        }
+      }
+      if (n > 1) {
+        animation = list[qrand() / (0xffff / n + 1)];
+      } else if (n == 1) {
+        animation = list[0];
+      } else {
+        animation = object->s162c;
+      }
     }
-
-    ResetAnimPacket(&object->apiobj.anim_packet, -1);
-    Player_ClearContext(object, 1);
-    Player_ResetContexts(reinterpret_cast<PLAYERPACKET_s *>(object->player_packet));
-    object->character_context = 0x5a;
-    object->field_0x768 = duration;
-    object->field_0x7a3 = 0;
-
-    if (attacker != 0) {
-        const u16 angle = NuAtan2D(attacker->apiobj.collision_position.x - object->apiobj.collision_position.x,
-                                   attacker->apiobj.collision_position.z - object->apiobj.collision_position.z);
-        object->apiobj.field_0x276 = angle;
-        object->apiobj.movement_facing_angle = angle;
-        object->apiobj.facing_angle = angle;
+    if (animation != -1) {
+      i32 saved = object->b131c;
+      object->s9d0 = (i16)animation;
+      f32 speed = AnimSpeedZ((CHARACTERMODEL_s *)object->p50, object->s9d0);
+      object->f954 = speed;
+      if (!(g_unk00942cb0[object->s9d0].flags & 0x20) && object->s9d0 != 0x3d) {
+        if (speed <= 0.0f) {
+          object->f954 = 1.0f;
+        } else if (speed <= (f64)0.8f) {
+          object->f954 = 0.8f;
+        }
+      }
+      if (g_unk00942cb0[object->s9d0].flags & 0x20) {
+        LoseHat(obj);
+      }
+      ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+      Player_ClearContext(obj, 1);
+      Player_ResetContexts(obj);
+      object->f988 = duration;
+      object->b9db = 0x5a;
+      if (g_unk00942cb0[object->s9d0].flags & 0x100) {
+        object->b9d9 = 1;
+        if (object->p50->pc[object->s9d0] != 0 &&
+            !(object->p50->p8[object->s9d0]->f4 & 2)) {
+          object->f98c =
+              AnimDuration(object->s15b0, object->s9d0, 0.0f, 0.0f, 1);
+        } else {
+          object->f98c = duration;
+        }
+      } else {
+        object->b9d9 = 0;
+        if (attacker != NULL) {
+          object->s58 = object->s5a = object->s246 = (i16)NuAtan2D(
+              attacker->v80.x - object->v80.x, attacker->v80.z - object->v80.z);
+        }
+        if (object->p50->pc[object->s9d0] != 0 &&
+            (object->p50->p8[object->s9d0]->f4 & 2)) {
+          if (object->f988 > 0.0f) {
+            object->f98c = object->f988;
+          } else {
+            object->f98c = qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.0;
+          }
+        } else {
+          f32 length =
+              AnimDuration(object->s15b0, object->s9d0, 0.0f, 0.0f,
+                           !((g_unk00942cb0[object->s9d0].flags >> 5) & 1));
+          object->f98c = length;
+          if (length <= 0.0f) {
+            object->f98c = 0.6f;
+          }
+        }
+        if (attacker != NULL) {
+          f32 dx = object->v80.x - attacker->v80.x;
+          f32 dz = object->v80.z - attacker->v80.z;
+          object->s5a = (i16)NuAtan2D(-dx, -dz);
+        }
+      }
+      object->b131c = (u8)saved;
+      if (g_unk00942cb0[object->s9d0].flags & 0x20) {
+        return 2;
+      }
+      return 1;
     }
-
-    const i16 stun_animation = object->context_animation;
-    if (object->apiobj.character_model->model_data_b[stun_animation] != 0 &&
-        (static_cast<CHARACTERANIM_s *>(object->apiobj.character_model->model_data_a[stun_animation])->flags & 2) !=
-            0) {
-        object->context_animation_timer = static_cast<f32>(qrand()) * (1.0f / 65535.0f) * 0.5f + 1.0f;
-    } else {
-        object->context_animation_timer =
-            AnimDuration(object->id, stun_animation, 0.0f, 0.0f, stun_animation != 0xb9);
-        if (object->context_animation_timer <= 0.0f)
-            object->context_animation_timer = 0.6f;
-    }
-
-    if (attacker != 0) {
-        object->apiobj.movement_facing_angle =
-            NuAtan2D(-(object->apiobj.collision_position.x - attacker->apiobj.collision_position.x),
-                     -(object->apiobj.collision_position.z - attacker->apiobj.collision_position.z));
-    }
-
-    object->field_0xe31 = saved_e31;
-    return (object->context_animation == 0xb9) + 1;
+  }
+  return 0;
 }
-#endif
