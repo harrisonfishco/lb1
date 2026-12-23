@@ -654,6 +654,16 @@ the diff shows. Right: what the source was. All seen on the address given.
   the file, not `extern` (0x005e5570).
 - [confirmed] **Control word and int temporaries in the dead parameter's slot**: declare the parameter
   with its real type, not `void *` plus a cast local (0x0065bed0).
+- [confirmed] **The callee's body has to be visible: check this first when the twin is exact and our
+  statements are the same** (2026-12-23). VC8 uses what it knows about a function defined in the same
+  file: whether it keeps `&local`, and which registers it leaves alone.
+  - `&local` passed to a callee: with every callee that takes it defined in the file, a load of the local
+    is no longer moved up above a branch. NuHGobjEvalDwa (0x00713250) went from 62.9% to exact by moving
+    it into the file that defines NuAnimDataCalcTime and NuAnimCurveCalcVal2; one of the two was not enough.
+  - the empty hook 0x006fceb0 as `extern` costs registers over the whole function: 0x0073b470 went from
+    50.0% to 86.4% with the static empty `NuErrorUnk006fceb0(...)` and its `Unk_HookUser_` in the file.
+  - To test it: put `__declspec(noinline) T callee(...) { ... }` with a dummy body above the stub. A jump
+    of several points is a lead; under two points is usually chance.
 - [confirmed] **Five small shapes** (2026-12-23):
   - a parameter loaded at entry where ours loads it before the loop: the function is `static`
     (no jmp thunk, one caller in the file; 0x00485540).

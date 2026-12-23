@@ -1517,7 +1517,6 @@ struct Unk73b470Scene {
 };
 
 void NuDisplayListLinkItems(struct Unk006f16d0Item *item, i32 count);
-void Unk_006fceb0(void);
 // GLOBAL: LEGOBATMAN 0x029f3d50
 extern NUVEC g_unk029f3d50;
 
@@ -1592,9 +1591,14 @@ static inline void Unk73b470AppendJump(Unk73b470List *list, void *next,
   list->mtl_last = item;
 }
 
+// An empty function (0x006fceb0 is a lone `ret`), see nutexanm_gen.cpp.
+static void NuErrorUnk006fceb0(...) {}
+// Keeps the calls to the empty hook alive.
+void Unk_HookUser_006fceb0_0073b470(void *p) { NuErrorUnk006fceb0(p); }
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // (PC_SPECIAL_SHADOW_LIGHT::RenderSceneShadow)
-// STUB: LEGOBATMAN 0x0073b470
+// FUNCTION: LEGOBATMAN 0x0073b470
 void Unk73b470Shadows::FUN_0073b470(Unk73b470Scene *scene) {
   if (g_unk00adf718 != 0 && g_unk00adf71c != 0) {
     return;
@@ -1620,7 +1624,8 @@ void Unk73b470Shadows::FUN_0073b470(Unk73b470Scene *scene) {
     __declspec(align(16)) NUVEC delta = {g_unk029f3d50.x - bounds->x,
                                          g_unk029f3d50.y - bounds->y,
                                          g_unk029f3d50.z - bounds->z};
-    if (display->fade_levels[clip] != 0.0f) {
+    f32 fade_level = display->fade_levels[clip];
+    if (fade_level != 0.0f) {
       f32 distance =
           (delta.x * delta.x + delta.y * delta.y) + delta.z * delta.z;
       while (display->fade_levels[clip] > distance) {
@@ -1628,16 +1633,16 @@ void Unk73b470Shadows::FUN_0073b470(Unk73b470Scene *scene) {
       }
     }
     Unk73b470Object *object = &display->clip_objects[clip];
-    Unk73b470Record *walk = render_sets;
-    for (set = 0; set < render_set_count; ++set, ++walk) {
-      Unk73b470Record &record = *walk;
+    for (set = 0; set < render_set_count; ++set) {
+      Unk73b470Record &record = render_sets[set];
       Unk73b470Vec sphere;
       sphere.x = scene->portal_boxes[instance].center.x;
       sphere.y = scene->portal_boxes[instance].center.y;
       sphere.z = scene->portal_boxes[instance].center.z;
       sphere.w = scene->portal_boxes[instance].center.w;
-      if (ShadowSegmentClip(&record.endpoint0, &record.endpoint1,
-                            (SscVec *)&sphere, record.shadow_radius,
+      if (ShadowSegmentClip(&render_sets[set].endpoint0,
+                            &render_sets[set].endpoint1, (SscVec *)&sphere,
+                            render_sets[set].shadow_radius,
                             scene->portal_boxes[instance].center.w) != 0) {
         Unk73b470Vec extent;
         Unk73b470Vec center;
@@ -1661,7 +1666,7 @@ void Unk73b470Shadows::FUN_0073b470(Unk73b470Scene *scene) {
             i32 variant = list - record.lists[0];
             if (record.cursor[variant] >= record.last[variant]) {
               if (record.cursor[variant] > record.last[variant]) {
-                Unk_006fceb0();
+                NuErrorUnk006fceb0();
               }
               u32 *stream = Unk73b470StreamAlign16();
               record.cursor[variant] = (Unk73b470Item *)((*stream + 15) & ~15u);
@@ -1695,11 +1700,11 @@ void Unk73b470Shadows::FUN_0073b470(Unk73b470Scene *scene) {
   for (set = 0; set < render_set_count; ++set) {
     Unk73b470Record &record = render_sets[set];
     for (i32 variant = 0; variant < 2; ++variant) {
+      Unk73b470List *list = record.lists[variant];
       if (record.first[variant] != 0) {
-        Unk73b470List *list = record.lists[variant];
         NuDisplayListLinkItems((Unk006f16d0Item *)list, 1);
         Unk73b470AppendItem(list, 0x80, scene->materials[0]);
-        Unk73b470AppendJump(list, record.first[variant],
+        Unk73b470AppendJump(record.lists[variant], record.first[variant],
                             record.cursor[variant]);
       }
     }
