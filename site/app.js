@@ -12,6 +12,8 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const kb = b => b >= 1048576 ? (b / 1048576).toFixed(2) + " MB" : b >= 10240 ? Math.round(b / 1024) + " KB" : num(b) + " B";
+  // rounded down, so 100 means nothing is left
+  const down = (x, d = 0) => (Math.floor(x * 10 ** d) / 10 ** d).toFixed(d);
   // null when nothing moved (reduced motion, or no Motion): the caller then sets the end state itself
   const move = (el, keys, opt) => { if (calm) return null; try { return M.animate(el, keys, opt); } catch (e) { return null; } };
 
@@ -445,7 +447,7 @@
           if (two) {
             ctx.globalAlpha = .72; ctx.font = "10px " + MONO;
             const p = pctOf(f), where = (j === 0 || F[j - 1].u !== f.u) && f.u ? "▸ " + f.u.key.split("/").pop() + " · " : "";
-            ctx.fillText(clip(where + f.s + " B" + (f.st === "s" && p != null ? " · " + p.toFixed(0) + "%" : ""), ww, 6.1), xx, y + (h - gap) / 2 + 8);
+            ctx.fillText(clip(where + f.s + " B" + (f.st === "s" && p != null ? " · " + down(p) + "%" : ""), ww, 6.1), xx, y + (h - gap) / 2 + 8);
             ctx.globalAlpha = 1;
           }
         });
@@ -491,7 +493,7 @@
         if (h >= 30) {
           const p = pctOf(n.f);
           ctx.globalAlpha = .72; ctx.font = "10px " + MONO;
-          ctx.fillText(clip(n.f.s + " B" + (n.f.st === "s" && p != null ? " · " + p.toFixed(0) + "%" : ""), w - 9, 6.1), x + 4, y + h / 2 + 8);
+          ctx.fillText(clip(n.f.s + " B" + (n.f.st === "s" && p != null ? " · " + down(p) + "%" : ""), w - 9, 6.1), x + 4, y + h / 2 + 8);
           ctx.globalAlpha = 1;
         }
       }
@@ -514,7 +516,7 @@
         const l = g.lib, head = 17 * k;
         ctx.strokeStyle = tint(l.name); ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
         ctx.fillStyle = tint(l.name); ctx.font = "700 12px " + MONO; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-        const s = l.name + "  " + (100 * l.mb / l.bytes).toFixed(1) + "%";
+        const s = l.name + "  " + down(100 * l.mb / l.bytes, 1) + "%";
         ctx.fillText(clip(s, w - 10, 7.3), Math.max(x, 0) + 6, Math.max(y, 0) + Math.min(head, 17) / 2 + 1);
       }
     }
@@ -671,7 +673,7 @@
 
   // the file tree
   const files = $("#files");
-  const pc = (a, b) => b ? (100 * a / b).toFixed(0) + "%" : "";
+  const pc = (a, b) => b ? down(100 * a / b) + "%" : "";
   const bar = x => `<span class="bar"><u style="width:${(100 * x.mb / x.bytes).toFixed(1)}%"></u><u style="width:${(100 * x.sb / x.bytes).toFixed(1)}%"></u></span>`;
   files.innerHTML = libs.map((l, i) => `<details open><summary><input type="checkbox" checked data-l="${i}" aria-label="${esc(l.name)}"><span class="n" data-l="${i}" style="color:${tint(l.name)}">${esc(l.name)}</span><span class="p">${pc(l.mb, l.bytes)}</span>${bar(l)}</summary>` +
     l.units.map(u => `<label class="f" title="${esc(u.key)}${u.guess ? " (by its neighbours)" : ""}"><input type="checkbox" checked data-u="${units.indexOf(u)}"><span class="n" data-u="${units.indexOf(u)}">${esc(u.label)}</span><span class="p">${pc(u.mb, u.bytes)}</span>${bar(u)}</label>`).join("") + "</details>").join("");
@@ -742,7 +744,7 @@
     return line.node();
   }
   $("#libs").innerHTML = libs.map((l, i) => `<div class="lib" data-l="${i}"><b style="color:${tint(l.name)}">${esc(l.name)}<small>${num(l.nm)} of ${num(l.nf)}</small></b>` +
-    `<div class="stack"><u data-w="${(100 * l.mb / l.bytes).toFixed(2)}"></u><u data-w="${(100 * l.sb / l.bytes).toFixed(2)}"></u></div><div class="pc">${(100 * l.mb / l.bytes).toFixed(1)}%</div></div>`).join("") +
+    `<div class="stack"><u data-w="${(100 * l.mb / l.bytes).toFixed(2)}"></u><u data-w="${(100 * l.sb / l.bytes).toFixed(2)}"></u></div><div class="pc">${down(100 * l.mb / l.bytes, 1)}%</div></div>`).join("") +
     '<p class="sub" style="margin:12px 6px 0;font-size:13px">A function with no file yet is counted where its neighbours are.</p>';
   $("#libs").addEventListener("click", e => {
     const el = e.target.closest(".lib");
@@ -756,8 +758,8 @@
   $("#areas").innerHTML = (D.areas || []).filter(r => r[2]).map(([name, what, nf, nm, bytes, mb, sb]) =>
     `<div class="area"><b>${esc(name)}<small>${esc(what)}</small></b>` +
     `<div class="stack"><u data-w="${(100 * mb / bytes).toFixed(2)}"></u><u data-w="${(100 * sb / bytes).toFixed(2)}"></u></div>` +
-    `<div class="pc">${(100 * mb / bytes).toFixed(1)}%<small>${num(nm)} of ${num(nf)}</small></div></div>`).join("") +
-    '<p class="sub" style="margin:12px 6px 0;font-size:13px">Sorted by source file name, so it is rough: most of the game\'s code has no real name yet and sits in the last row.</p>';
+    `<div class="pc">${down(100 * mb / bytes, 1)}%<small>${num(nm)} of ${num(nf)}</small></div></div>`).join("") +
+    '<p class="sub" style="margin:12px 6px 0;font-size:13px">Sorted by source file name, so it is rough: code whose file has no real name yet, or that has no file, sits in the last row.</p>';
   const ago = t => {
     const d = Math.max(0, Math.round((Date.parse(D.generated) / 1000 - t) / 86400));
     return d < 1 ? "today" : d === 1 ? "yesterday" : d < 60 ? d + " days ago" : new Date(t * 1000).toLocaleDateString("en", { month: "short", year: "numeric" });
@@ -792,7 +794,7 @@
   // --- stubs: what is in the way ---------------------------------------------------------------
   const tally = d3.rollups(F.filter(f => f.st === "s"), v => ({ n: v.length, b: d3.sum(v, f => f.s) }), f => f.blk || "none").sort((a, b) => b[1].n - a[1].n);
   const most = d3.max(tally, d => d[1].n) || 1;
-  $("#stubsub").innerHTML = `<b>${num(C.stub)}</b> functions are written but not byte-identical yet. Each one's note in <a href="${GH}/tree/${REF}/brain/fn">brain/fn</a> says what is in the way, and this counts them. Work a habit out once, write it up in <a href="${GH}/tree/${REF}/brain/vc8">brain/vc8</a>, and every stub in its row is one retry from matched. Click a row to see its stubs on the map.`;
+  $("#stubsub").innerHTML = `<b>${num(C.stub)}</b> functions are written but not byte-identical yet. Their notes in <a href="${GH}/tree/${REF}/brain/fn">brain/fn</a> say what is in the way, and this counts them. Work a habit out once, write it up in <a href="${GH}/tree/${REF}/brain/vc8">brain/vc8</a>, and the stubs in its row are worth another try. Click a row to see its stubs on the map.`;
   $("#blks").innerHTML = tally.map(([code, v]) => {
     const b = BLK.get(code) || { label: code, card: "README.md" };
     return `<div class="blk" data-b="${esc(code)}"><div><b>${esc(b.label)}</b><small><a href="${GH}/blob/${REF}/brain/vc8/${b.card}">brain/vc8/${esc(b.card)}</a></small></div>` +
@@ -809,7 +811,7 @@
   $("#next").innerHTML = (D.next || []).map(([a, effort, why]) => {
     const f = byAddr.get(a);
     return f ? `<div class="next"><span class="tag ${esc(effort)}">${esc(effort)}</span><div><b title="${esc(f.name || "")}">${esc(short(f))}</b><small>${hex(a)} · ${num(f.s)} bytes · ${esc(why)}</small></div>` +
-      `<button class="copy" type="button" data-c="make new FUNC=${hex(a)}">make new FUNC=${hex(a)}</button></div>` : "";
+      `<button class="copy" type="button" data-c="make ${f.st === "s" ? "match" : "new"} FUNC=${hex(a)}">make ${f.st === "s" ? "match" : "new"} FUNC=${hex(a)}</button></div>` : "";
   }).join("") || '<p class="sub">Nothing is ready right now.</p>';
 
   // --- reveals, resize ----------------------------------------------------------------------------------

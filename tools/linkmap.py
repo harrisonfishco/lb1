@@ -2,7 +2,7 @@
 """Which translation unit does an address belong to?
 
 Scans orig/LEGOBatman.exe for `push <addr of leaked __FILE__ string>` inside
-known functions (from ghidra/LEGOBatman.exe.stats.tsv). Functions are laid out
+known functions (tools/symbols/functions.tsv). Functions are laid out
 in link order, so the anchors bound address ranges per source file. Prints a
 markdown table; `make refresh` writes docs/linkmap.md.
 
@@ -12,7 +12,7 @@ import bisect, re, struct, sys
 import pefile
 
 EXE = "orig/LEGOBatman.exe"
-STATS = "ghidra/LEGOBatman.exe.stats.tsv"
+FUNCS = "tools/symbols/functions.tsv"
 
 def main(argv):
     pe = pefile.PE(EXE); base = pe.OPTIONAL_HEADER.ImageBase
@@ -22,8 +22,8 @@ def main(argv):
     strs = {}
     for m in re.finditer(rb"[a-zA-Z]:\\[^\x00]{8,200}?\.(?:cpp|c|h)\x00|\.\\[^\x00]{3,60}?\.cpp\x00", rdata):
         strs[rbase + m.start()] = m.group().rstrip(b"\0").decode(errors="replace")
-    funcs = sorted((int(a, 16), int(s)) for a, s, _, _ in
-                   (l.rstrip("\n").split("\t") for l in open(STATS) if not l.startswith("#")))
+    funcs = sorted((int(a, 16), int(s)) for a, s, _ in
+                   (l.rstrip("\n").split("\t") for l in open(FUNCS) if not l.startswith("#")))
     starts = [a for a, _ in funcs]
     def containing(va):
         i = bisect.bisect_right(starts, va) - 1

@@ -30,6 +30,7 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   tools/symbols/functions.tsv   every function ghidra found in game code (GAME)
   tools/symbols/sizes.tsv       sizes of annotated functions where ghidra has
                                 none or not the real one
+  tools/symbols/manifest.tsv    the least length each function can have
   tools/symbols/fuzzy.tsv       stub fuzzy %, keyed by source sha1
   tools/symbols/pc-names.csv    PC <-> Mac 1.0.1 names
   tools/symbols/sagapc-names.csv  names saga-pc's byte matches give the rest
@@ -45,8 +46,9 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
 
 Library functions (FID/EH-named by ghidra) are excluded from the denominator.
 """
-import bisect, csv, json, os, re, shutil, subprocess, sys
+import bisect, csv, datetime, hashlib, json, os, re, shutil, subprocess, sys
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,6 +89,13 @@ def refresh_functions(dump):
                      "make ghidra-import, then make refresh writes this)\n" + "".join(rows))
 
 
+@lru_cache(maxsize=None)
+def sources():
+    """[(repo path, text)] of every src/ file."""
+    return [(f.relative_to(ROOT).as_posix(), f.read_text(errors="ignore"))
+            for ext in ("c", "cpp") for f in ROOT.glob(f"src/**/*.{ext}")]
+
+
 def load(refresh=False):
     """refresh: rewrite SIZES from the exe and the compile (make refresh).
     Everything else reads SIZES, with or without an exe, so every run counts
@@ -109,8 +118,8 @@ def load(refresh=False):
             if a not in names:
                 names[a], METHOD[a] = r["name"], r["method"]
     state = {}
-    for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
-        for kind, a in ANNOT.findall(f.read_text(errors="ignore")):
+    for _, text in sources():
+        for kind, a in ANNOT.findall(text):
             a = int(a, 16)
             if state.get(a) != MATCHED:
                 state[a] = STUB if kind == "STUB" else MATCHED
@@ -125,6 +134,7 @@ def load(refresh=False):
     # It is merge=union (.gitattributes), so an address can appear twice after
     # a merge; the smaller size is taken, which never counts too much.
     annotated = sorted(a for a in state if in_game(a))
+    man = manifest_sizes()
     sized = {}
     if refresh:
         import pefile
@@ -177,7 +187,6 @@ def load(refresh=False):
         # has every function of the original, generated from the exe, so PRs
         # can't fake it
         missing = [a for a in annotated if a not in funcs and not sized.get(a)]
-        man = manifest_sizes() if missing else {}
         unsized = [a for a in missing if a not in man]
         if unsized:
             sys.exit(f"progress: {len(unsized)} annotated functions have no size in "
@@ -190,6 +199,12 @@ def load(refresh=False):
                 funcs[a] = (n, funcs[a][1] if a in funcs else "FUN_%08x" % a)
         elif a not in state:
             funcs.pop(a, None)
+    # ghidra's size can also stop short on a function nobody has matched (a
+    # switch's jump table, code its analysis missed): it is at least as long as
+    # its shortest manifest entry
+    for a, (n, name) in funcs.items():
+        if state.get(a) != MATCHED and man.get(a, 0) > n:
+            funcs[a] = (man[a], name)
     # ghidra sometimes merged two functions into one entry: cut every function
     # at the next known start (ghidra's or an annotation) so no byte counts twice
     order = sorted(set(funcs) | {a for a in state if in_game(a)})
@@ -379,19 +394,13 @@ def write_todo(out, funcs, state, names, saga, by, claims, pc=None):
 # with the sha1 of the stub's source file; every other run only trusts a score
 # whose file is unchanged. FUZZY is merge=union like SIZES.
 def stub_files():
-    out = {}
-    for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
-        for kind, a in ANNOT.findall(f.read_text(errors="ignore")):
-            if kind == "STUB":
-                out[int(a, 16)] = f.relative_to(ROOT).as_posix()
-    return out
+    return {int(a, 16): f for f, text in sources() for kind, a in ANNOT.findall(text) if kind == "STUB"}
 
 
 def refresh_fuzzy(funcs):
     sys.path.insert(0, str(ROOT / "tools"))
     from fuzzy import stub_scores
     scores = stub_scores(lambda a: funcs[a][0] if a in funcs else None)
-    import hashlib
     files, sha = stub_files(), {}
     rows = []
     for a in sorted(scores):
@@ -407,7 +416,6 @@ def fuzzy_scores(stale=False):
     """{addr: %} for stubs whose source file is as it was when they were
     scored. stale=True: {addr: (%, fresh)}, also the scores whose file has
     changed since (another function in it, usually: still a fair guess)."""
-    import hashlib
     if not FUZZY.exists():
         return {}
     files, sha, out = stub_files(), {}, {}
@@ -466,9 +474,8 @@ def claimed(funcs, claims):
     one stray function would otherwise claim the files in between."""
     starts = sorted(funcs)
     files, owner = defaultdict(list), {}
-    for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
-        name = f.relative_to(ROOT).as_posix()
-        for _, a in ANNOT.findall(f.read_text(errors="ignore")):
+    for name, text in sources():
+        for _, a in ANNOT.findall(text):
             files[name].append(int(a, 16))
             owner[int(a, 16)] = name
     out = {}
@@ -662,9 +669,10 @@ def area_of(path):
 
 
 def credits(funcs, lib, people, who=({}, {})):
-    """(table, recent): who got each function to FUNCTION, from main's history.
-    A function counts for the commit (a squash-merged PR) that last turned it
-    into a non-STUB annotation and is credited to that commit's author, which
+    """(table, recent, sources): who got each function to FUNCTION, from main's
+    history. A function counts for the commit (a squash-merged PR) that first
+    gave it a non-STUB annotation, or did so again after it went back to STUB
+    (moving it later changes nothing), and is credited to that commit's author, which
     is the PR's opener: the account GitHub ties to the commit, else the PR's
     opener (who: authors()), else a contributor of the same name. models_of
     adds the models. Only functions matched at HEAD count. table: [[name, login or
@@ -683,18 +691,18 @@ def credits(funcs, lib, people, who=({}, {})):
         return [], [], []
     agent, (by_sha, by_pr) = agent_patterns(), who
     logins = {p[0].lower(): p[0] for p in people}
-    line = re.compile(r"^([+-])\s*//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
+    line = re.compile(r"^\+\s*//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)")
     owner, commits = {}, []  # addr -> index into commits, while matched
     for chunk in out.split("\x01")[1:]:
         sha, t, name, email, subject, message, diff = chunk.split("\x1f", 6)
-        add, rem = set(), set()
+        add, stub = set(), set()
         for l in diff.splitlines():
             m = line.match(l)
-            if m and (a := int(m.group(3), 16)) in funcs and a not in lib and m.group(2) != "STUB":
-                (add if m.group(1) == "+" else rem).add(a)
-        for a in rem - add:  # un-annotated or regressed to STUB
+            if m and (a := int(m.group(2), 16)) in funcs and a not in lib:
+                (stub if m.group(1) == "STUB" else add).add(a)
+        for a in stub - add:  # regressed
             owner.pop(a, None)
-        won = [a for a in add - rem if a not in owner]
+        won = [a for a in add if a not in owner]
         if not won:
             continue
         m = re.match(r"(?:\d+\+)?([\w-]+)@users\.noreply\.github\.com$", email)
@@ -744,17 +752,18 @@ def ready(claims, n=12):
 
 # --- data.json: everything the GitHub Pages site needs ------------------------
 def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist, who, paid):
-    import datetime
     where, src_name = {}, {}
-    # the declarator after the annotation: past comments, #if 0 and externs, up to its { or ;
+    # the declarator after the annotation: past comments, #if 0 and statements
+    # without a "(" (externs, data), up to its { or ;. A SYNTHETIC has no source
+    # line: its name is on the annotation
     decl = re.compile(r"//\s*(?:FUNCTION|STUB):\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)\n"
-                      r"(?:\s*(?://|#).*\n|\s*extern\b[^(\n]*;.*\n)*\s*([^{;#]{0,400}?)\s*[{;]")
-    for f in list(ROOT.glob("src/**/*.c")) + list(ROOT.glob("src/**/*.cpp")):
-        text = f.read_text(errors="ignore")
-        for m in decl.finditer(text):
-            a = int(m.group(1), 16)
-            where.setdefault(a, f.relative_to(ROOT).as_posix())
-            src_name.setdefault(a, " ".join(m.group(2).split()))
+                      r"(?:\s*(?://|#).*\n|[^(\n]*[;{}].*\n)*\s*([^{;#()]*\([^{;#]*?)\s*[{;]")
+    synth = re.compile(r"//\s*SYNTHETIC:\s*LEGOBATMAN\s+0x([0-9a-fA-F]+)[ \t]+(\S.*)")
+    for f, text in sources():
+        for _, a in ANNOT.findall(text):
+            where.setdefault(int(a, 16), f)
+        for a, name in decl.findall(text) + synth.findall(text):
+            src_name.setdefault(int(a, 16), " ".join(name.split()))
     code = {MATCHED: "m", STUB: "s", NAMED: "n", UNKNOWN: "u"}
     fuzzy = fuzzy_scores(stale=True)
     notes = stub_notes(state)
@@ -766,7 +775,7 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
         s, gname = funcs[a]
         st = code[state[a]] if state[a] in (MATCHED, STUB) else "l" if a in lib else code[state[a]]
         name = src_name.get(a) or names.get(a) or (None if gname.startswith(("FUN_", "thunk_")) else gname)
-        short = (name or "").split("(")[0].split(" ")[-1].lstrip("_")
+        short = (name or "").split("(")[0].split(" ")[-1].lstrip("*&_")
         stub = state[a] == STUB
         row = [a, s, st, name,
                unit[where[a]] if a in where else None,
@@ -803,7 +812,6 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
         "text": GAME, "total": total, "pct": round(pct, 3),
         "counts": {k: by[k][0] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
         "bytes": {k: by[k][1] for k in (MATCHED, STUB, NAMED, UNKNOWN)},
-        "anchors": anchors(),
         "claims": {n: who for n, who in set(claims.values())},
         # a function row: addr, size, state (m s n u l), name, unit it is
         # annotated in, saga body, how its name was paired, stub's fuzzy %,

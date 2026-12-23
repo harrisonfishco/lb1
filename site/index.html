@@ -57,7 +57,7 @@
 
 <section class="block wrap" id="map">
   <h2 class="reveal">The <i>map</i></h2>
-  <p class="sub reveal">Every function in the game's code. <span class="by-mouse">Scroll to zoom, drag to pan, click one to pin it.</span><span class="by-touch">Pinch to zoom, then drag to pan. Tap one to pin it.</span></p>
+  <p class="sub reveal">Every function found in the game's own code. <span class="by-mouse">Scroll to zoom, drag to pan, click one to pin it.</span><span class="by-touch">Pinch to zoom, then drag to pan. Tap one to pin it.</span></p>
   <div class="mapbar reveal">
     <div class="seg" id="view" role="tablist">
       <span class="pill"></span>
@@ -97,7 +97,7 @@
   <h2 class="reveal">The <i>climb</i></h2>
   <p class="sub reveal">Share of the game's code matched over time, and where it lives. Click a library to see it on the map.</p>
   <div class="two">
-    <div class="panel reveal"><h3>Matched, % of bytes, commit by commit</h3><svg id="chart"></svg></div>
+    <div class="panel reveal"><h3>Matched over time, % of today's bytes</h3><svg id="chart"></svg></div>
     <div class="panel reveal"><h3>By library</h3><div id="libs"></div></div>
   </div>
   <div class="two">
@@ -124,10 +124,10 @@
 make brief FUNC=0x…</pre></li>
         <li><b>Match it</b><p>Put it in its file, write it, and check until it says matched.</p><pre>make new FUNC=0x…
 make match FUNC=0x…</pre></li>
-        <li><b>Open a pull request</b><p>If it only touches <code>src/</code> and CI is green, it merges itself.</p></li>
+        <li><b>Open a pull request</b><p>If it only touches <code>src/</code> and <code>brain/</code> and CI is green, it merges itself.</p></li>
       </ol>
       <h3 class="claim-h">What is a claim?</h3>
-      <p class="claim">A claim is a short issue that says "I'm working on this", so two people don't match the same function. It names the function, file or address range you are taking and lists here on the map until it closes. Not sure where to begin? Claim something small, or just open a pull request.</p>
+      <p class="claim">A claim is a short issue that says "I'm working on this", so two people don't match the same function. It names the function, file or address range you are taking, and shows on the map here until it closes. Not sure where to begin? Claim something small, or just open a pull request.</p>
       <div class="btns">
         <a class="btn" href="https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml">Claim something</a>
         <a class="btn ghost" href="todo.md">Full todo list</a>
