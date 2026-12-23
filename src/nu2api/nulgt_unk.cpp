@@ -3544,16 +3544,13 @@ static f32 Unk726b80Fdiv(f32 a, f32 b) {
   return a / b;
 }
 
-// STUB: LEGOBATMAN 0x00726b80
+// FUNCTION: LEGOBATMAN 0x00726b80
 void FUN_00726b80(NUVEC *axes, NUMTX *matrix, NUVEC *offset, f32 near_value,
                   f32 far_value) {
   NUVEC4 v[32];
   NUVEC4 centre;
-  NUVEC axis[3];
-  NUVEC local;
-  f32 scale[3];
+  NUVEC axis[8];
   i32 i;
-  Unk726b80Vtx *data = *(Unk726b80Vtx **)&g_unk029f4638;
 
   v[4].x = axes[0].x;
   v[4].y = axes[0].y;
@@ -3584,80 +3581,89 @@ void FUN_00726b80(NUVEC *axes, NUMTX *matrix, NUVEC *offset, f32 near_value,
   axis[2].x = v[2].x - centre.x;
   axis[2].y = v[2].y - centre.y;
   axis[2].z = v[2].z - centre.z;
-  scale[0] = Unk726b80Fdiv(1.0f, NuFsqrt(axis[0].x * axis[0].x +
-                                         axis[0].y * axis[0].y +
-                                         axis[0].z * axis[0].z));
-  scale[1] = Unk726b80Fdiv(1.0f, NuFsqrt(axis[1].x * axis[1].x +
-                                         axis[1].y * axis[1].y +
-                                         axis[1].z * axis[1].z));
-  scale[2] = Unk726b80Fdiv(1.0f, NuFsqrt(axis[2].x * axis[2].x +
-                                         axis[2].y * axis[2].y +
-                                         axis[2].z * axis[2].z));
+  axis[4].x = Unk726b80Fdiv(1.0f, NuFsqrt(axis[0].x * axis[0].x +
+                                          axis[0].y * axis[0].y +
+                                          axis[0].z * axis[0].z));
+  axis[4].y = Unk726b80Fdiv(1.0f, NuFsqrt(axis[1].x * axis[1].x +
+                                          axis[1].y * axis[1].y +
+                                          axis[1].z * axis[1].z));
+  axis[4].z = Unk726b80Fdiv(1.0f, NuFsqrt(axis[2].x * axis[2].x +
+                                          axis[2].y * axis[2].y +
+                                          axis[2].z * axis[2].z));
   if (g_unk029f463c < 250) {
     ((u32 *)g_unk029e3c58)[g_unk029f463c] = g_unk029f4634;
     ((u32 *)g_unk029ee870)[g_unk029f463c] = 8;
     g_unk029f463c++;
   }
   for (i = 0; i < 8; i++) {
+    NUVEC4 *second = &v[1];
     g_unk029f2b14 += 2;
-    local.x = (g_unk029f1968[i].x * axis[0].x + g_unk029f1968[i].y * axis[0].y +
-               g_unk029f1968[i].z * axis[0].z) *
-              scale[0];
-    local.y = (g_unk029f1968[i].x * axis[1].x + g_unk029f1968[i].y * axis[1].y +
-               g_unk029f1968[i].z * axis[1].z) *
-              scale[1];
-    local.z = (g_unk029f1968[i].x * axis[2].x + g_unk029f1968[i].y * axis[2].y +
-               g_unk029f1968[i].z * axis[2].z) *
-              scale[2];
-    v[0].x = axis[0].x * local.x + axis[1].x * local.y + axis[2].x * local.z;
-    v[0].y = axis[0].y * local.x + axis[1].y * local.y + axis[2].y * local.z;
-    v[0].z = axis[0].z * local.x + axis[1].z * local.y + axis[2].z * local.z;
-    local.x = (g_unk029f1968[(i + 1) & 7].x * axis[0].x +
-               g_unk029f1968[(i + 1) & 7].y * axis[0].y +
-               g_unk029f1968[(i + 1) & 7].z * axis[0].z) *
-              scale[0];
-    local.y = (g_unk029f1968[(i + 1) & 7].x * axis[1].x +
-               g_unk029f1968[(i + 1) & 7].y * axis[1].y +
-               g_unk029f1968[(i + 1) & 7].z * axis[1].z) *
-              scale[1];
-    local.z = (g_unk029f1968[(i + 1) & 7].x * axis[2].x +
-               g_unk029f1968[(i + 1) & 7].y * axis[2].y +
-               g_unk029f1968[(i + 1) & 7].z * axis[2].z) *
-              scale[2];
-    v[1].x = axis[0].x * local.x + axis[1].x * local.y + axis[2].x * local.z;
-    v[1].y = axis[0].y * local.x + axis[1].y * local.y + axis[2].y * local.z;
-    v[1].z = axis[0].z * local.x + axis[1].z * local.y + axis[2].z * local.z;
+    axis[3].x =
+        (g_unk029f1968[i].x * axis[0].x + g_unk029f1968[i].y * axis[0].y +
+         g_unk029f1968[i].z * axis[0].z) *
+        axis[4].x;
+    axis[3].y =
+        (g_unk029f1968[i].x * axis[1].x + g_unk029f1968[i].y * axis[1].y +
+         g_unk029f1968[i].z * axis[1].z) *
+        axis[4].y;
+    axis[3].z =
+        (g_unk029f1968[i].x * axis[2].x + g_unk029f1968[i].y * axis[2].y +
+         g_unk029f1968[i].z * axis[2].z) *
+        axis[4].z;
+    v[0].x =
+        axis[0].x * axis[3].x + axis[1].x * axis[3].y + axis[2].x * axis[3].z;
+    v[0].y =
+        axis[0].y * axis[3].x + axis[1].y * axis[3].y + axis[2].y * axis[3].z;
+    v[0].z =
+        axis[0].z * axis[3].x + axis[1].z * axis[3].y + axis[2].z * axis[3].z;
+    axis[3].x = (g_unk029f1968[(i + 1) & 7].x * axis[0].x +
+                 g_unk029f1968[(i + 1) & 7].y * axis[0].y +
+                 g_unk029f1968[(i + 1) & 7].z * axis[0].z) *
+                axis[4].x;
+    axis[3].y = (g_unk029f1968[(i + 1) & 7].x * axis[1].x +
+                 g_unk029f1968[(i + 1) & 7].y * axis[1].y +
+                 g_unk029f1968[(i + 1) & 7].z * axis[1].z) *
+                axis[4].y;
+    axis[3].z = (g_unk029f1968[(i + 1) & 7].x * axis[2].x +
+                 g_unk029f1968[(i + 1) & 7].y * axis[2].y +
+                 g_unk029f1968[(i + 1) & 7].z * axis[2].z) *
+                axis[4].z;
+    second->x =
+        axis[0].x * axis[3].x + axis[1].x * axis[3].y + axis[2].x * axis[3].z;
+    second->y =
+        axis[0].y * axis[3].x + axis[1].y * axis[3].y + axis[2].y * axis[3].z;
+    second->z =
+        axis[0].z * axis[3].x + axis[1].z * axis[3].y + axis[2].z * axis[3].z;
     v[0].x += centre.x;
     v[0].y += centre.y;
     v[0].z += centre.z;
-    v[1].x += centre.x;
-    v[1].y += centre.y;
-    v[1].z += centre.z;
+    second->x += centre.x;
+    second->y += centre.y;
+    second->z += centre.z;
     v[2].x = v[0].x + offset->x * 5.0;
     v[2].y = v[0].y + offset->y * 5.0;
     v[2].z = v[0].z + offset->z * 5.0;
-    v[3].x = v[1].x + offset->x * 5.0;
-    v[3].y = v[1].y + offset->y * 5.0;
-    v[3].z = v[1].z + offset->z * 5.0;
-    data = *(Unk726b80Vtx **)&g_unk029f4638;
-    data[g_unk029f4634].x = v[0].x;
-    data[g_unk029f4634].y = v[0].y;
-    data[g_unk029f4634].z = v[0].z;
-    data[g_unk029f4634 + 1].x = v[2].x;
-    data[g_unk029f4634 + 1].y = v[2].y;
-    data[g_unk029f4634 + 1].z = v[2].z;
-    data[g_unk029f4634 + 2].x = v[3].x;
-    data[g_unk029f4634 + 2].y = v[3].y;
-    data[g_unk029f4634 + 2].z = v[3].z;
-    data[g_unk029f4634 + 3].x = v[0].x;
-    data[g_unk029f4634 + 3].y = v[0].y;
-    data[g_unk029f4634 + 3].z = v[0].z;
-    data[g_unk029f4634 + 4].x = v[3].x;
-    data[g_unk029f4634 + 4].y = v[3].y;
-    data[g_unk029f4634 + 4].z = v[3].z;
-    data[g_unk029f4634 + 5].x = v[1].x;
-    data[g_unk029f4634 + 5].y = v[1].y;
-    data[g_unk029f4634 + 5].z = v[1].z;
+    v[3].x = second->x + offset->x * 5.0;
+    v[3].y = second->y + offset->y * 5.0;
+    v[3].z = second->z + offset->z * 5.0;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634].x = v[0].x;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634].y = v[0].y;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634].z = v[0].z;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 1].x = v[2].x;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 1].y = v[2].y;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 1].z = v[2].z;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 2].x = v[3].x;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 2].y = v[3].y;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 2].z = v[3].z;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 3].x = v[0].x;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 3].y = v[0].y;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 3].z = v[0].z;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 4].x = v[3].x;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 4].y = v[3].y;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 4].z = v[3].z;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 5].x = second->x;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 5].y = second->y;
+    (*(Unk726b80Vtx **)&g_unk029f4638)[g_unk029f4634 + 5].z = second->z;
     g_unk029f4634 += 6;
   }
 }
