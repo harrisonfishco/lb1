@@ -38,12 +38,14 @@ struct QFntLoadMtl;
 extern QFntLoadMtl **g_unk029f44b0;
 extern u8 *g_unk029ee864;
 extern i32 g_unk029f189c;
-// Empty varargs diagnostic hooks (0x006fceb0, 0x006fced0): VC8 sees that they
+// Empty varargs diagnostic hooks (0x006fceb0 to 0x006fced0): VC8 sees that they
 // clobber nothing.
 static void NuErrorUnk006fceb0(...) {}
 void Unk_HookUser_006fceb0(void *p) { NuErrorUnk006fceb0(p); }
 static void Unk_006fced0(...) {}
 void Unk_HookUser_006fced0(void *p) { Unk_006fced0(p); }
+static void Unk_006fcec0(...) {}
+void Unk_HookUser_006fcec0(void *p) { Unk_006fcec0(p); }
 
 struct QFntLoadMtl {
   char pad0[0x40];
@@ -708,9 +710,8 @@ struct Unk00731950List {
   i32 count;
   Unk00731950Tex **tex;
 };
-extern Unk00731950Tex **g_unk029f1884;
+static Unk00731950Tex **g_unk029f1884 = 0;
 int NuTexGetUnresolvedTextureTIDPS();
-void Unk_006fcec0(void);
 
 typedef struct NUPORTAL_FRUSTUM { // size 0xa0
   f32 transposed_planes[32];      // 0x00
@@ -1232,7 +1233,6 @@ i32 NuPortalVisibility(PortalScene *scene) {
   return 1;
 }
 
-void Unk_006fcec0(i32 x);
 struct Unk00731760Scene {
   i32 *table;
   i32 count;
@@ -1511,7 +1511,7 @@ extern i32 g_unk029f4004;
 // GLOBAL: LEGOBATMAN 0x029f3f4c
 extern Unk00731b70Node *g_unk029f3f4c;
 // GLOBAL: LEGOBATMAN 0x029f3f50
-extern Unk00731b70Node *g_unk029f3f50;
+static Unk00731b70Node *g_unk029f3f50 = 0;
 // GLOBAL: LEGOBATMAN 0x009a6ddc
 extern i32 g_unk009a6ddc;
 // GLOBAL: LEGOBATMAN 0x00adf6d8
@@ -1527,20 +1527,17 @@ static __forceinline void QfntTexAnimAddList(Unk00731b70Anim *anims) {
     return;
   }
   NuThreadCriticalSectionBegin(g_unk009a6ddc);
-  node = g_unk029f3f50;
-  if (node != 0) {
-    Unk00731b70Node **link = &node->link;
-    Unk00731b70Node *tail;
-    if (*link == 0) {
+  if (g_unk029f3f50 != 0) {
+    node = g_unk029f3f50;
+    if (g_unk029f3f50->link == 0) {
       FUN_006fcea0();
     }
-    g_unk029f3f50 = *link;
-    tail = g_unk029f3f4c;
-    *link = tail;
+    g_unk029f3f50 = g_unk029f3f50->link;
+    node->link = g_unk029f3f4c;
     node->back = 0;
     node->list = anims;
-    if (tail != 0) {
-      tail->back = node;
+    if (node->link != 0) {
+      node->link->back = node;
     }
     g_unk029f3f4c = node;
   }
@@ -1801,9 +1798,9 @@ void NuTexCreatePS(NuTex *tex);
 // GLOBAL: LEGOBATMAN 0x029ee878
 extern i32 g_unk029ee878;
 // GLOBAL: LEGOBATMAN 0x029f1aac
-extern i32 *g_unk029f1aac;
+static i32 *g_unk029f1aac = 0;
 // GLOBAL: LEGOBATMAN 0x029e6510
-extern i32 g_unk029e6510;
+static i32 g_unk029e6510 = 0;
 
 static inline Unk00731950Tex *QfntTexGetDimensions(i32 tid) {
   if (tid <= 0) {
@@ -1846,7 +1843,7 @@ static inline i32 QfntTexCreateNative(Unk00731950Tex *tex) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00732220
+// FUNCTION: LEGOBATMAN 0x00732220
 Unk00731b70Scene *FUN_00732220(Unk00731b70Scene *scene, u32 *buf) {
   u32 saved[0xa7];
   u32 size;
@@ -2089,7 +2086,6 @@ struct NuTexDim734bd0 {
 
 // GLOBAL: LEGOBATMAN 0x029f1884
 struct Unk00731950Tex;
-extern Unk00731950Tex **g_unk029f1884;
 
 static inline NuTexDim734bd0 *Unk_TexDim(i32 id) {
   return id <= 0 ? 0 : ((NuTexDim734bd0 **)g_unk029f1884)[id - 1];
@@ -8205,7 +8201,6 @@ extern i32 g_unk029f4614;
 struct MovieInitBlock;
 void FUN_006eb810(MovieInitBlock *p);
 void Unk_006f1b00(void *scene);
-void Unk_006fcec0(void);
 i32 FUN_00716bc0(NUVEC4 *min, NUVEC4 *max, f32 far_clip);
 
 // name is a pairing hint (saga-pc-guess): verify
