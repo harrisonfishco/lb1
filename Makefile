@@ -149,8 +149,8 @@ refresh:
 	@mkdir -p build
 	@if [ -f "$(STATS)" ]; then tools/progress.py --functions "$(STATS)"; \
 	 else echo "refresh: no $(STATS) (make ghidra-import), tools/symbols/functions.tsv left as it is"; fi
-	@if [ -f "orig/donors/mac/LEGO Batman" ] && [ -f "$(STATS)" ]; then tools/macnames.py; \
-	 else echo "refresh: no orig/donors/mac/LEGO Batman or no $(STATS) (make ghidra-import), tools/symbols/pc-names.csv left as it is"; fi
+	@if [ -f "orig/donors/mac/LEGO Batman" ]; then tools/macnames.py; \
+	 else echo "refresh: no orig/donors/mac/LEGO Batman, tools/symbols/pc-names.csv left as it is"; fi
 	tools/manifest.py generate
 	tools/sagapc_match.py --names
 	tools/linkmap.py > build/linkmap.md && mv build/linkmap.md docs/linkmap.md

@@ -12,14 +12,19 @@ same source. Compilers differ (MSVC vs GCC) so bytes never match, but:
   calls    paired functions call their callees in the same order; where the
            callee counts agree, pair callees 1:1.
 
+The names confirmed by hand (tools/symbols/confirmed.txt) are the first
+anchors, so every name added there can lead to more.
+
 Writes tools/symbols/pc-names.csv: pc_addr,mac_addr,mac_name,demangled,method,round.
 method: confirmed (tools/symbols/confirmed.txt, by hand) > strings > calls >
-order / gapfill (hints: verify against the code). tools/symbols/rejected.txt
-drops pairs proven wrong.
+order / gapfill (hints: verify against the code). Addresses in
+tools/symbols/rejected.txt (pairs proven wrong) are never paired, and neither
+is a run of functions around one by order: it doesn't line up.
 Usage: tools/macnames.py  (reads orig/LEGOBatman.exe, "orig/donors/mac/LEGO Batman"
-       and ghidra/LEGOBatman.exe.stats.tsv)
+       and tools/symbols/functions.tsv)
 """
 import bisect, csv, hashlib, re, subprocess, sys
+from collections import Counter
 from pathlib import Path
 import pefile, lief
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
@@ -29,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PC = ROOT / "orig/LEGOBatman.exe"
 MAC = ROOT / "orig/donors/mac/LEGO Batman"
 MAC_SHA256 = "0eea1a078d22b15cfd281ef7f8b238c7527b016edccd1314638dbf87b74b83fe"  # docs/credits.md
-STATS = ROOT / "ghidra/LEGOBatman.exe.stats.tsv"
+FUNCTIONS = ROOT / "tools/symbols/functions.tsv"
 OUT = ROOT / "tools/symbols/pc-names.csv"
 MIN_STR = 6   # shorter strings are too likely to be shared format fragments
 PATH = re.compile(r"[\\/][^\\/]+\.(?:cpp|c|h|hpp)$", re.I)
@@ -118,8 +123,8 @@ def load_pc():
     secs = {x.Name.rstrip(b"\0").decode(): x for x in pe.sections}
     s.read = lambda va, n: pe.get_data(va - base, n)
     rd = secs[".rdata"]; s.str_ranges = [(base + rd.VirtualAddress, base + rd.VirtualAddress + rd.Misc_VirtualSize)]
-    rows = [l.rstrip("\n").split("\t") for l in open(STATS) if not l.startswith("#")]
-    s.funcs = sorted((int(a, 16), int(sz), n) for a, sz, _, n in rows)
+    rows = [l.rstrip("\n").split("\t") for l in open(FUNCTIONS) if not l.startswith("#")]
+    s.funcs = sorted((int(a, 16), int(sz), n) for a, sz, n in rows)
     s.idx(); return s
 
 def load_mac():
@@ -174,8 +179,23 @@ def main():
                 owners.setdefault(st, set()).add(a)
         return {st: next(iter(o)) for st, o in owners.items() if len(o) == 1}
     upc, umac = uniq(pc), uniq(mac)
-    pairs = {}   # pc addr -> (mac addr, method, round)
-    used = set()
+    all_dem = demangle([n for _, _, n in mac.funcs])
+    by_short = {}
+    for a, _, n in mac.funcs:
+        d = all_dem.get(n, n)
+        by_short.setdefault(re.sub(r"\(.*", "", d).split(" ")[-1].lstrip("_"), []).append(a)
+    manual = {}
+    for line in open(ROOT / "tools/symbols/confirmed.txt"):
+        if line.strip() and not line.startswith("#"):
+            a, name = line.split()[:2]
+            manual[int(a, 16)] = name
+    # a name either side has twice (overloads) doesn't say which is which: no anchor
+    times = Counter(manual.values())
+    pairs = {pa: (by_short[name][0], "confirmed", 0) for pa, name in manual.items()
+             if times[name] == 1 and len(by_short.get(name, ())) == 1}   # pc addr -> (mac addr, method, round)
+    used = {ma for ma, _, _ in pairs.values()}
+    rejected = {int(l.split()[0], 16) for l in open(ROOT / "tools/symbols/rejected.txt") if l.strip() and not l.startswith("#")}
+    print(f"confirmed: {len(pairs)} anchors", file=sys.stderr)
     votes = {}
     for st, pa in upc.items():
         if st in umac:
@@ -184,7 +204,7 @@ def main():
     for pa, cand in votes.items():
         ma, n = max(cand.items(), key=lambda kv: kv[1])
         if len(cand) == 1 or n >= 2:
-            if ma not in used:
+            if pa not in pairs and pa not in rejected and ma not in used:
                 pairs[pa] = (ma, "strings", 0); used.add(ma)
     # whole-function string multisets that are unique on both sides
     def sigs(side):
@@ -196,7 +216,7 @@ def main():
     spc, smac = sigs(pc), sigs(mac)
     for k, pa in spc.items():
         ma = smac.get(k)
-        if ma is not None and pa not in pairs and ma not in used:
+        if ma is not None and pa not in pairs and pa not in rejected and ma not in used:
             pairs[pa] = (ma, "strings", 0); used.add(ma)
     print(f"strings: {len(pairs)} pairs", file=sys.stderr)
     mac_by_addr = {a: (sz, n) for a, sz, n in mac.funcs}
@@ -215,7 +235,7 @@ def main():
             pi1, pi2 = bisect.bisect_right(pc_list, p1), bisect.bisect_left(pc_list, p2)
             mi1, mi2 = bisect.bisect_right(mac_list, m1), bisect.bisect_left(mac_list, m2)
             gp, gm = pc_list[pi1:pi2], mac_list[mi1:mi2]
-            if gp and len(gp) == len(gm) and len(gp) <= 8:
+            if gp and len(gp) == len(gm) and len(gp) <= 8 and rejected.isdisjoint(gp):
                 for pa, ma in zip(gp, gm):
                     if pa not in pairs and ma not in used and plausible(pa, ma):
                         pairs[pa] = (ma, "order", rnd); used.add(ma)
@@ -231,7 +251,7 @@ def main():
                         cvotes.setdefault(a, {}).setdefault(b, set()).add(pa)
         for a, cand in cvotes.items():
             b, callers = max(cand.items(), key=lambda kv: len(kv[1]))
-            if len(callers) >= 2 and len(cand) == 1 and a not in pairs and b not in used:
+            if len(callers) >= 2 and len(cand) == 1 and a not in pairs and a not in rejected and b not in used:
                 pairs[a] = (b, "calls", rnd); used.add(b)
         # callee gap-fill: within a paired function, already-paired callees are
         # fixed points; equal-length runs between two fixed points pair 1:1
@@ -253,7 +273,7 @@ def main():
                 gp, gm = cp[i1 + 1:i2], cm[k1 + 1:k2]
                 if len(gp) == 1 and len(gm) == 1:
                     for a, b in zip(gp, gm):
-                        if a not in pairs and b not in used and plausible(a, b):
+                        if a not in pairs and a not in rejected and b not in used and plausible(a, b):
                             pairs[a] = (b, "gapfill", rnd); used.add(b)
         print(f"round {rnd}: {len(pairs)} pairs (+{len(pairs) - before})", file=sys.stderr)
         if len(pairs) == before: break
@@ -267,22 +287,9 @@ def main():
                 if a in pairs:
                     total += 1; agree += pairs[a][0] == b
     print(f"callee consistency: {agree}/{total}", file=sys.stderr)
-    rejected = {int(l.split()[0], 16) for l in open(ROOT / "tools/symbols/rejected.txt") if l.strip() and not l.startswith("#")}
-    for a in rejected:
-        pairs.pop(a, None)
-    # hand-confirmed names win: tools/symbols/confirmed.txt
-    all_dem = demangle([n for _, _, n in mac.funcs])
-    by_short = {}
-    for a, _, n in mac.funcs:
-        d = all_dem.get(n, n)
-        by_short.setdefault(re.sub(r"\(.*", "", d).split(" ")[-1].lstrip("_"), a)
-    manual = {}
-    for line in open(ROOT / "tools/symbols/confirmed.txt"):
-        if line.strip() and not line.startswith("#"):
-            a, name = line.split()[:2]
-            manual[int(a, 16)] = name
+    # hand-confirmed names win, the ones that were no anchor too
     for pa, name in manual.items():
-        ma = by_short.get(name)
+        ma = by_short.get(name, [None])[0]
         if ma is not None:
             for other in [k for k, v in pairs.items() if v[0] == ma and k != pa]:
                 pairs.pop(other)                   # the wrong address loses the name

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # LB1 pre-commit, for commits that touch src/ or the name lists
 # (tools/symbols/confirmed.txt, rejected.txt):
-#   0. name lists changed: re-run tools/macnames.py (needs the Mac binary in
-#      orig/donors/ and Ghidra's stats dump) and stage
-#      tools/symbols/pc-names.csv
+#   0. name lists changed: re-run tools/macnames.py (needs the exe, and the
+#      Mac binary in orig/donors/) and stage tools/symbols/pc-names.csv
 #   1. clang-format the staged sources (re-staged; files with unstaged edits
 #      are only checked, so nothing you didn't stage sneaks in)
 #   2. re-run the match harness on them (whole tree if a header changed);
@@ -33,12 +32,12 @@ names=$(git diff --cached --name-only --diff-filter=ACMR -- tools/symbols/confir
 
 # 0. names
 if [ -n "$names" ]; then
-  if [ -f "orig/donors/mac/LEGO Batman" ] && [ -f ghidra/LEGOBatman.exe.stats.tsv ]; then
+  if [ -f "orig/donors/mac/LEGO Batman" ] && [ -f orig/LEGOBatman.exe ]; then
     echo "pre-commit: name lists changed; re-pairing Mac names"
     tools/macnames.py 2>&1 | tail -1
     git add tools/symbols/pc-names.csv
   else
-    echo "pre-commit: name lists changed but orig/donors/mac/LEGO Batman or ghidra/LEGOBatman.exe.stats.tsv is missing; run make refresh where both are" >&2
+    echo "pre-commit: name lists changed but orig/donors/mac/LEGO Batman or orig/LEGOBatman.exe is missing; run make refresh where both are" >&2
   fi
 fi
 
