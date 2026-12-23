@@ -501,8 +501,9 @@ struct Unk65f200V {
 // FUNCTION: LEGOBATMAN 0x0065f200
 // Nearest point on a polyline path: returns the squared distance, writes the
 // closest point, the two bracketing node indices and the path fractions.
-f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *outA, i32 *outB,
-                 f32 *frac, f32 *frac2, f32 *total) {
+__forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
+                               i32 *outA, i32 *outB, f32 *frac, f32 *frac2,
+                               f32 *total) {
   short *path = (short *)surf;
   if (path == 0)
     return 1000000000.0f;
@@ -594,44 +595,17 @@ struct Unk65f4b0Path {
   char *data;
 };
 
-// Nearest point of one polyline to pos; returns the squared distance.
-static __forceinline f32 Unk65f4b0_ScanPath(Unk65f4b0Path *path, nuvec_s *pos,
-                                            Unk65f200V *bestPt) {
-  f32 best = 1000000000.0f;
-  Unk65f200V prev, cur, c, a, b;
-  i32 index = -1;
-  i32 i = 1;
-  char *data = path->data;
-  bestPt->x = bestPt->y = bestPt->z = 1000000000.0f;
-  prev = *(Unk65f200V *)data;
-  if (1 < path->count) {
-    do {
-      data += path->stride;
-      cur = *(Unk65f200V *)data;
-      f32 d = NuLineSegToPointDistSqrEx((nuvec_s *)&prev, (nuvec_s *)&cur, pos,
-                                        (nuvec_s *)&c);
-      if (best > d) {
-        best = d;
-        *bestPt = c;
-        index = i - 1;
-        a = prev;
-        b = cur;
-      }
-      prev = cur;
-      i++;
-    } while (i < path->count);
-  }
-  if (index != -1) {
-    NuVecDistSqr((nuvec_s *)bestPt, (nuvec_s *)&a, 0);
-    NuVecDistSqr((nuvec_s *)bestPt, (nuvec_s *)&b, 0);
-  }
-  return best;
-}
+struct Unk65f4b0Entry {
+  void *path;
+  u8 pad4[0x14 - 4];
+  i16 id;
+  u8 pad16[2];
+};
 
 // GLOBAL: LEGOBATMAN 0x00967968
 // GLOBAL: LEGOBATMAN 0x0096796c
 // GLOBAL: LEGOBATMAN 0x00ad1fcc
-// STUB: LEGOBATMAN 0x0065f4b0
+// FUNCTION: LEGOBATMAN 0x0065f4b0
 // Nearest point over every path of an object: the object's own table
 // (ctx+0x481c, 0x18-byte entries, id at +0x14) and the extra 12-byte path
 // list at pos-object+0x34. Returns the winning path, writes distance, point
@@ -639,52 +613,43 @@ static __forceinline f32 Unk65f4b0_ScanPath(Unk65f4b0Path *path, nuvec_s *pos,
 void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, f32 *outPt, i32 mode,
                    void **outEntry) {
   char *obj = *(char **)(ctx + 0x140);
-  Unk65f4b0Path *winner = 0;
+  void *winner = 0;
   char *winnerEntry = 0;
   Unk65f200V winnerPt;
-  f32 bestDist;
+  Unk65f200V pt;
+  f32 d;
   if (obj == 0 || pos == 0 || mode == g_unk0096796c) {
     return 0;
   }
-  bestDist = 1000000000.0f;
+  f32 bestDist = 1000000000.0f;
   i32 n = *(i32 *)(obj + 0x30);
-  if (*(char **)(ctx + 0x481c) != 0 && *(i32 *)(ctx + 0x4820) > 0) {
-    i32 k;
-    char *entry = 0;
-    for (k = 0; k < *(i32 *)(ctx + 0x4820); k++) {
+  if (*(Unk65f4b0Entry **)(ctx + 0x481c) != 0) {
+    for (i32 k = 0; k < *(i32 *)(ctx + 0x4820); k++) {
       if (mode == g_unk00967968 ||
-          mode == *(i16 *)(*(char **)(ctx + 0x481c) + (i32)entry + 0x14)) {
-        Unk65f4b0Path *path =
-            *(Unk65f4b0Path **)(*(char **)(ctx + 0x481c) + (i32)entry);
-        f32 d = 1000000000.0f;
-        Unk65f200V pt;
-        if (path != 0) {
-          d = Unk65f4b0_ScanPath(path, pos, &pt);
-        }
-        if (bestDist > d) {
+          mode == (*(Unk65f4b0Entry **)(ctx + 0x481c))[k].id) {
+        void *path = (*(Unk65f4b0Entry **)(ctx + 0x481c))[k].path;
+        d = FUN_0065f200(path, pos, (nuvec_s *)&pt, 0, 0, 0, 0, 0);
+        if (d < bestDist) {
           bestDist = d;
-          winnerEntry = *(char **)(ctx + 0x481c) + (i32)entry;
-          winner = path;
           winnerPt = pt;
+          winner = path;
+          winnerEntry = (char *)&(*(Unk65f4b0Entry **)(ctx + 0x481c))[k];
         }
       }
-      entry += 0x18;
     }
   }
-  if ((mode == g_unk00967968 || mode == g_unk00ad1fcc) && n != 0) {
-    do {
-      Unk65f4b0Path *path =
-          (Unk65f4b0Path *)(*(char **)(obj + 0x34) + (n - 1) * 12);
-      Unk65f200V pt;
-      f32 d = Unk65f4b0_ScanPath(path, pos, &pt);
+  if (mode == g_unk00967968 || mode == g_unk00ad1fcc) {
+    while (n != 0) {
       n--;
-      if (bestDist > d) {
+      void *path = *(Unk65f4b0Path **)(obj + 0x34) + n;
+      d = FUN_0065f200(path, pos, (nuvec_s *)&pt, 0, 0, 0, 0, 0);
+      if (d < bestDist) {
         bestDist = d;
-        winnerEntry = 0;
-        winner = path;
         winnerPt = pt;
+        winner = path;
+        winnerEntry = 0;
       }
-    } while (n != 0);
+    }
   }
   if (outEntry != 0) {
     *(void **)outEntry = winnerEntry;
@@ -700,6 +665,9 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, f32 *outPt, i32 mode,
   }
   return 0;
 }
+
+// Emits FUN_0065f200: its other callers are in other files.
+void *Unk_InlineUser_0065f200 = (void *)FUN_0065f200;
 
 // FUNCTION: LEGOBATMAN 0x0065f9c0
 void Unk_0065f9c0(void) {}

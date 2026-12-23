@@ -6,6 +6,10 @@ Same-TU inlining, header statics, what VC8 knows about the rest of the TU, and T
 
 ## inlined helpers and `__forceinline`
 
+- [confirmed] **Calls whose result is thrown away (`call NuVecDistSqr; fstp st(0)`) in the middle of a loop**:
+  a big function of the same file inlined with NULL for its outputs. Call that function and mark it
+  `__forceinline`; a forwarding wrapper around a shared body adds an `fstp`/`fld` pair (0x0065f4b0 inlines
+  0x0065f200 twice).
 - [confirmed] **Callees from another file that appear inlined** (`NuStrCpy`, small file
   readers) match when copied in as a `static inline` helper or an open-coded
   loop; large ones need `__forceinline`.

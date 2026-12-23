@@ -29,7 +29,7 @@ struct __declspec(align(16)) NUVEC4 {
   NUVEC4() {}
   NUVEC4(const nuvec_s &v);
   f32 Length() const;
-  nuvec_s operator-(const NUVEC4 &o) const;
+  NUVEC4 operator-(const NUVEC4 &o) const;
 };
 
 // FUNCTION: LEGOBATMAN 0x004a3570
@@ -46,13 +46,11 @@ NUVEC4::NUVEC4(const nuvec_s &v) {
 f32 NUVEC4::Length() const { return NuFsqrt(x * x + y * y + z * z); }
 
 // FUNCTION: LEGOBATMAN 0x004a35f0
-nuvec_s NUVEC4::operator-(const NUVEC4 &o) const {
-  NUVEC4 a;
-  nuvec_s out;
+NUVEC4 NUVEC4::operator-(const NUVEC4 &o) const {
+  NUVEC4 out;
   out.x = x - o.x;
   out.y = y - o.y;
   out.z = z - o.z;
-  a.x = out.x;
   return out;
 }
 
@@ -968,7 +966,15 @@ extern f32 g_unk00851124;
 extern f32 g_unk00a95fe0;
 extern const nuvec_s g_unk0093f990;
 
-// STUB: LEGOBATMAN 0x004a40f0
+static i32 AreaFlag40_004a40f0(void) {
+  if (g_unk00960894 && ((World004a40f0 *)g_unk00960894)->area &&
+      (((World004a40f0 *)g_unk00960894)->area->flags & 0x40)) {
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x004a40f0
 void ReleaseTakeOver(GameObject_s *obj, i32 a) {
   Obj004a40f0 *self = (Obj004a40f0 *)obj;
   i32 special = 0;
@@ -982,18 +988,18 @@ void ReleaseTakeOver(GameObject_s *obj, i32 a) {
   Obj004a40f0 *rider;
   Obj004a40f0 *object;
   if (self->context == 0x6a) {
-    object = other;
+    special = 1;
+    rider = self;
+    object = self->takeover;
     self->flags1f8 = (self->flags1f8 & ~4) | self->f15ae;
     object->flags1f8 = (object->flags1f8 & 0xfffefffb) | object->f15ae;
-    rider = self;
-    special = 1;
     object->f15c7 = 1;
   } else if ((self->flags1418 & 0x800) != 0) {
-    other->flags1f8 = (other->flags1f8 & ~4) | other->f15ae;
     rider = other;
-    self->flags1f8 = (self->flags1f8 & 0xfffefffb) | self->f15ae;
     object = self;
-    self->f15c7 = 1;
+    rider->flags1f8 = (rider->flags1f8 & ~4) | rider->f15ae;
+    object->flags1f8 = (object->flags1f8 & 0xfffefffb) | object->f15ae;
+    object->f15c7 = 1;
     special = 1;
   } else if (self->context == 0x3b) {
     rider = self;
@@ -1054,9 +1060,9 @@ void ReleaseTakeOver(GameObject_s *obj, i32 a) {
                    object, &object->ai, &object->ai, g_unk00a95fe0);
     }
   }
-  World004a40f0 *world = (World004a40f0 *)g_unk00960894;
-  if (world != NULL && world->area != NULL &&
-      (world->area->flags & 0x40) != 0 && world->ai_sys != NULL) {
+  if (g_unk00960894 != NULL && ((World004a40f0 *)g_unk00960894)->area != NULL &&
+      (((World004a40f0 *)g_unk00960894)->area->flags & 0x40) &&
+      ((World004a40f0 *)g_unk00960894)->ai_sys != NULL) {
     Locator004a40f0 *best = NULL;
     f32 best_dist = 0.0f;
     for (i32 i = 0; i < 3; i++) {
@@ -1065,8 +1071,8 @@ void ReleaseTakeOver(GameObject_s *obj, i32 a) {
       Locator004a40f0 *loc = (Locator004a40f0 *)AIPathFindLocator(
           ((World004a40f0 *)g_unk00960894)->ai_sys, name);
       if (loc != NULL) {
-        nuvec_s delta = NUVEC4(loc->pos) - NUVEC4(rider->pos);
-        f32 dist = ((NUVEC4 *)&delta)->Length();
+        NUVEC4 delta = NUVEC4(loc->pos) - NUVEC4(rider->pos);
+        f32 dist = delta.Length();
         if (best == NULL || best_dist > dist) {
           best_dist = dist;
           best = loc;

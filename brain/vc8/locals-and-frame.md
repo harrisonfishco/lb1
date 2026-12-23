@@ -54,3 +54,10 @@ Stack frame size, local ordering, dead parameter slots, and how local declaratio
   while hoisting `local` to the top moved the `position` parameter load one
   instruction later (NewShadowHandelEx 0x577320; NewShadowEx 0x56b0a0, which
   declares it at the top in saga-pc too, matched at function scope).
+- [confirmed] **Frame 4 bytes short and every later slot 4 low**: an address-taken count declared inside
+  its `if` block shares a slot with a dead local. Declared at function scope it gets its own (0x0040d7a0).
+- [confirmed] **A 12-byte vector result with a 4-byte hole behind it**, and an operator that writes `x`, `y`,
+  `z` straight through the hidden pointer in an aligned frame: it returns a 16-byte class with an empty
+  constructor (`NUVEC4 out; ...; return out;`), so `w` is never written (0x004a35f0, caller 0x004a40f0).
+- [confirmed] **Every instruction right, dozens of slots off, around a call inlined twice**: both results go
+  to one local declared at the top (`f32 d;`), not to a block local at each call (0x0065f4b0).

@@ -64,6 +64,8 @@ struct NuDeferredFilterGen : NuPostFilterGen {
   virtual void resetAll();
   virtual bool isEnabled();
   virtual void template_blurLuminanceMap(); // 9
+  void FUN_007082f0(struct DeferredLight7082f0 *light, bool first,
+                    nueffecttex_s *normal, nueffecttex_s *depth);
 
   nueffecttex_s *tex0c;    // 0x0c
   nueffecttex_s *i10;      // 0x10
@@ -164,42 +166,8 @@ void NuDeferredFilterGen::resetAll() {
   deferred_geometry_count = 0;
 }
 
-// STUB: LEGOBATMAN 0x007082f0
-void FUN_007082f0() {}
-
-// FUNCTION: LEGOBATMAN 0x007089c0
-void NuDeferredFilterGen::template_blurLuminanceMap() {
-  Unk00530ca0(0x16, 1);
-  Unk00530ca0(0xf, 0);
-  Unk00530ca0(0x1b, 0);
-  Unk00530ca0(7, 0);
-  Unk00530ca0(0x34, 0);
-  NuPostFilter::copy(tex18, 0, i14, 0, g_unk029f3e2c, 0);
-  NuPostFilter::blur7x7(tex18, 0, tex18, 1, 2, program - 1, true, 1.0f,
-                        g_unk029f3e48);
-}
-
-i32 NuFileWrite(i32 file, void *data, i32 size);
-i32 NuFileWriteInt(i32 file, i32 value);
-i32 NuFilePos(i32 file);
-extern i32 g_unk029e6518;
-extern i32 g_unk029f18a0[];
-
 struct PCEffectTexView;
 void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
-struct DeferredItem {
-  i32 pad0;
-  char flag;
-};
-void FUN_00706d40(DeferredItem *item, i32 a, i32 b, i32 c);
-struct DeferredItemList {
-  char pad0[0x4c];
-  DeferredItem **items;
-  i32 count;
-  void FUN_00708c80(i32 a, i32 b, i32 c);
-  void FUN_00708a40(i32 a, i32 b, i32 c);
-};
-
 struct UnkGraphicsRenderTexture;
 struct UnkRenderTexFilter;
 struct Unk006fe540Shaders {
@@ -270,6 +238,230 @@ static void Nu3dSetShaders(Unk006fe540Shaders *shaders) {
     g_nutex_029dcbf0 = 0;
   }
 }
+
+struct DeferredLight7082f0 {
+  i32 type; // 0x00
+  char pad04[0x44 - 4];
+  f32 f44, f48, f4c, f50;
+  char pad54[0x58 - 0x54];
+  f32 f58[16]; // 0x58
+  u8 b98;      // 0x98
+};
+struct Unk006f4a80Tex;
+struct UnkRenderTexWrap;
+struct numtx_s;
+void FUN_006f4a80(Unk006f4a80Tex *color, Unk006f4a80Tex *depth, u32 level);
+void NuMovieGrabClear(u32 flags, u32 color, f32 z);
+void FUN_006ea560(char flag);
+void FUN_00692d70(i32 a, i32 b, i32 c, i32 d);
+void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, bool b);
+void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
+                                          i32 second);
+void PCGraphicsEffectTextureSetSamplerExtra(UnkGraphicsRenderTexture *texture,
+                                            i32 value);
+void FUN_00706c90(char *p, Unk006fe540Shaders *shaders);
+extern numtx_s numtx_identity;
+// GLOBAL: LEGOBATMAN 0x009d1020
+extern u8 g_unk009d1020;
+// GLOBAL: LEGOBATMAN 0x029f3e50
+extern Unk006fe540Shaders *g_unk029f3e50;
+// GLOBAL: LEGOBATMAN 0x029f3e70
+extern Unk006fe540Shaders *g_unk029f3e70;
+// GLOBAL: LEGOBATMAN 0x029f3e74
+extern Unk006fe540Shaders *g_unk029f3e74;
+// GLOBAL: LEGOBATMAN 0x029f3e78
+extern Unk006fe540Shaders *g_unk029f3e78;
+// GLOBAL: LEGOBATMAN 0x029f3e7c
+extern Unk006fe540Shaders *g_unk029f3e7c;
+// GLOBAL: LEGOBATMAN 0x029f3e80
+extern Unk006fe540Shaders *g_unk029f3e80;
+// GLOBAL: LEGOBATMAN 0x029f3e84
+extern Unk006fe540Shaders *g_unk029f3e84;
+
+static __forceinline void DeferredSetOpaqueState() {
+  PCDeviceSetRenderState(0x16, 1);
+  PCDeviceSetRenderState(0xf, 0);
+  PCDeviceSetRenderState(0x1b, 0);
+  PCDeviceSetRenderState(7, 0);
+  PCDeviceSetRenderState(0x34, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x007082f0
+void NuDeferredFilterGen::FUN_007082f0(DeferredLight7082f0 *light, bool first,
+                                       nueffecttex_s *normal,
+                                       nueffecttex_s *depth) {
+  if (!first) {
+    if (i14 == tex0c) {
+      i14 = i10;
+    } else {
+      i14 = tex0c;
+    }
+  }
+  bool use_stencil = b1c && light->type != 0;
+  nueffecttex_s *previous = first ? 0 : (i14 == tex0c ? i10 : tex0c);
+  FUN_006f4a80((Unk006f4a80Tex *)i14,
+               (Unk006f4a80Tex *)(use_stencil ? depth : 0), 0);
+  if (first) {
+    NuMovieGrabClear(0x100, 0xff0000, 1.0f);
+  } else if (light->type != 0) {
+    DeferredSetOpaqueState();
+    g_nutex_029dcbec = 0;
+    g_nutex_029dcbf0 = 0;
+    Nu3dSetShaders((Unk006fe540Shaders *)g_unk029f3e2c);
+    PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)previous, 1, 1,
+                                           0);
+    Unk_BindSampled((PCEffectTexView *)previous, 0);
+    FUN_006e84a0();
+  }
+  if (use_stencil) {
+    FUN_006ea560(1);
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 0);
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 0);
+    PCDeviceSetRenderState(0x17, 4);
+    PCDeviceSetRenderState(0x34, 1);
+    PCDeviceSetRenderState(0xb9, 1);
+    PCDeviceSetRenderState(0x38, 8);
+    PCDeviceSetRenderState(0xbd, 8);
+    PCDeviceSetRenderState(0x36, 8);
+    PCDeviceSetRenderState(0xbb, 7);
+    PCDeviceSetRenderState(0x37, 1);
+    PCDeviceSetRenderState(0xbc, 1);
+    PCDeviceSetRenderState(0x39, 0xff);
+    PCDeviceSetRenderState(0x3a, 0xff);
+    PCDeviceSetRenderState(0x3b, 0xff);
+    Nu3dSetShaders(g_unk029f3e50);
+    FUN_00692d70(0x11, 0, 1, (i32)&numtx_identity);
+    FUN_006e84e0((i32)light->f58, light->f48, light->f50, light->f4c,
+                 light->f44, false);
+    FUN_006ea560(0);
+  }
+  g_nutex_029dcbec = 0;
+  g_nutex_029dcbf0 = 0;
+  Unk006fe540Shaders *shaders;
+  if (light->type == 0) {
+    if (first) {
+      shaders = g_unk029f3e70;
+    } else {
+      shaders = g_unk029f3e7c;
+    }
+  } else if (light->b98) {
+    if (first) {
+      shaders = g_unk029f3e78;
+    } else {
+      shaders = g_unk029f3e84;
+    }
+  } else {
+    if (first) {
+      shaders = g_unk029f3e74;
+    } else {
+      shaders = g_unk029f3e80;
+    }
+  }
+  Nu3dSetShaders(shaders);
+  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)depth, 1, 1, 0);
+  PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)normal, 1, 1, 0);
+  for (i32 i = 0; i < 2; i++) {
+    if (tex28[i] != 0) {
+      PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)tex28[i], 3, 3);
+      PCGraphicsEffectTextureSetSamplerExtra(
+          (UnkGraphicsRenderTexture *)tex28[i], -1);
+    }
+    if (tex20[i] != 0) {
+      PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)tex20[i], 3, 3);
+      PCGraphicsEffectTextureSetSamplerExtra(
+          (UnkGraphicsRenderTexture *)tex20[i], -1);
+    }
+  }
+  if (previous != 0) {
+    PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)previous, 3, 3);
+    PCGraphicsEffectTextureSetSamplerExtra((UnkGraphicsRenderTexture *)previous,
+                                           0);
+    PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)previous, 1, 1,
+                                           0);
+  }
+  Unk_BindSampled((PCEffectTexView *)depth, 0);
+  Unk_BindSampled(g_unk029dcc0c, 1);
+  Unk_BindSampled((PCEffectTexView *)normal, 2);
+  Unk_BindSampled((PCEffectTexView *)previous, 3);
+  if (g_unk009d1020 != 0) {
+    Unk_BindSampled((PCEffectTexView *)tex28[0], 4);
+    Unk_BindSampled((PCEffectTexView *)tex28[1], 5);
+  } else {
+    Unk_BindSampled((PCEffectTexView *)tex30[0], 4);
+    Unk_BindSampled((PCEffectTexView *)tex30[1], 5);
+  }
+  PCGraphicsBindEffectTexture(0, 6);
+  PCGraphicsBindEffectTexture(0, 7);
+  PCGraphicsBindEffectTexture(0, 8);
+  if (light->type == 0) {
+    DeferredSetOpaqueState();
+    FUN_00706c90((char *)light, shaders);
+    FUN_006e84a0();
+  } else {
+    if (use_stencil) {
+      PCDeviceSetRenderState(0x16, 2);
+      PCDeviceSetRenderState(0xb9, 0);
+      PCDeviceSetRenderState(7, 0);
+      PCDeviceSetRenderState(0x38, 3);
+      PCDeviceSetRenderState(0x39, 1);
+      PCDeviceSetRenderState(0x37, 2);
+      PCDeviceSetRenderState(0x36, 1);
+      PCDeviceSetRenderState(0x35, 1);
+      PCDeviceSetRenderState(0x3a, 0xff);
+      PCDeviceSetRenderState(0x3b, 0xff);
+    } else {
+      DeferredSetOpaqueState();
+    }
+    PCDeviceSetRenderState(0x16, 2);
+    FUN_00706c90((char *)light, shaders);
+    FUN_00692d70(0x11, 0, 1, (i32)&numtx_identity);
+    FUN_006e84e0((i32)light->f58, light->f48, light->f50, light->f4c,
+                 light->f44, use_stencil);
+    PCDeviceSetRenderState(0x16, 1);
+    DeferredSetOpaqueState();
+    if (use_stencil) {
+      PCDeviceSetRenderState(0x34, 0);
+      FUN_006f4a80((Unk006f4a80Tex *)i14, 0, 0);
+    }
+  }
+  for (i32 i = 0; i != 8; i++) {
+    PCGraphicsBindEffectTexture(0, i);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x007089c0
+void NuDeferredFilterGen::template_blurLuminanceMap() {
+  Unk00530ca0(0x16, 1);
+  Unk00530ca0(0xf, 0);
+  Unk00530ca0(0x1b, 0);
+  Unk00530ca0(7, 0);
+  Unk00530ca0(0x34, 0);
+  NuPostFilter::copy(tex18, 0, i14, 0, g_unk029f3e2c, 0);
+  NuPostFilter::blur7x7(tex18, 0, tex18, 1, 2, program - 1, true, 1.0f,
+                        g_unk029f3e48);
+}
+
+i32 NuFileWrite(i32 file, void *data, i32 size);
+i32 NuFileWriteInt(i32 file, i32 value);
+i32 NuFilePos(i32 file);
+extern i32 g_unk029e6518;
+extern i32 g_unk029f18a0[];
+
+struct DeferredItem {
+  i32 pad0;
+  char flag;
+};
+void FUN_00706d40(DeferredItem *item, i32 a, i32 b, i32 c);
+struct DeferredItemList {
+  char pad0[0x4c];
+  DeferredItem **items;
+  i32 count;
+  void FUN_00708c80(i32 a, i32 b, i32 c);
+  void FUN_00708a40(i32 a, i32 b, i32 c);
+};
 
 struct DeferredFilterView {
   char pad0[8];

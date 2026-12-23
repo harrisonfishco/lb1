@@ -2335,8 +2335,13 @@ struct TechnoView_005abf70 {
   char pad1[0x9bc - 0x5c];
   struct {
     char pad[0x1e];
-    u8 flags1e;
-    char pad1[1];
+    union {
+      u8 flags1e;
+      struct {
+        u16 : 2;
+        u16 b16 : 1;
+      };
+    };
     u16 target;
     char pad2[0x4c - 0x22];
     f32 f4c;
@@ -2353,7 +2358,7 @@ struct TechnoView_005abf70 {
 };
 extern i32 g_95fc34;
 
-// STUB: LEGOBATMAN 0x005abf70
+// FUNCTION: LEGOBATMAN 0x005abf70
 static void FUN_005abf70(TechnoView_005abf70 *t, u16 target, u16 angle, i32 *o1,
                          i32 *o2, i32 *o3, i32 *o4) {
   i32 r1 = 0;
@@ -2373,15 +2378,14 @@ static void FUN_005abf70(TechnoView_005abf70 *t, u16 target, u16 angle, i32 *o1,
     } else if (ad >= 0x6000) {
       r2 = 1;
     } else {
-      u32 bit = (t->p9bc->flags1e >> 2) & 1;
-      if (!(bit && t->p9bc->f4c == 0.0f) && !(!bit && g_95fc34 != r1)) {
+      if (!(t->p9bc->b16 && t->p9bc->f4c == 0.0f) &&
+          !(!t->p9bc->b16 && g_95fc34 != 0)) {
         if (d > 0) {
           b = 1;
           if (t->p112c->f28 > 0.0f) {
-            u16 n = t->p9bc->target - 0x4000;
+            t->f5a = t->p9bc->target - 0x4000;
             t->flags &= 0xffdfffff;
-            t->f5a = n;
-            if (RotDiff(angle, n) < 0) {
+            if (RotDiff(angle, t->f5a) < 0) {
               t->f5a += 0x8000;
               t->flags |= 0x200000;
             }
@@ -2390,10 +2394,9 @@ static void FUN_005abf70(TechnoView_005abf70 *t, u16 target, u16 angle, i32 *o1,
         } else {
           a = 1;
           if (t->p112c->f28 > 0.0f) {
-            u16 n = t->p9bc->target + 0x4000;
+            t->f5a = t->p9bc->target + 0x4000;
             t->flags |= 0x200000;
-            t->f5a = n;
-            if (RotDiff(angle, n) > 0) {
+            if (RotDiff(angle, t->f5a) > 0) {
               t->f5a += 0x8000;
               t->flags &= 0xffdfffff;
             }

@@ -387,7 +387,9 @@ the diff shows. Right: what the source was. All seen on the address given.
 - [confirmed] **Two struct copies in a row come out interleaved**: both through one reused source
   pointer, `src = &a; p[0] = *src; src = &b; p[1] = *src;` (0x004c3ab0).
 - [confirmed] **Repeated `cmp bl,N` tests where ours jump-threads them**: read the field each time, no
-  local that caches it (0x005d0dd0). **Every slot 4 low**: a float whose address is taken moves from
+  local that caches it (0x005d0dd0). A one-bit flag tested twice (`shr dl,2; and edx,1;
+  je`, then `test dx,dx`) is a `u16 x : 1` member read at both tests; a local or a mask threads
+  (0x005abf70). **Every slot 4 low**: a float whose address is taken moves from
   its block to function scope (0x005d0dd0).
 - [confirmed] **A second call to the failure helper at every inlined allocation**: two `else` arms,
   one per failed test, instead of one `&&` (0x006b5000, 0x006a6350).
