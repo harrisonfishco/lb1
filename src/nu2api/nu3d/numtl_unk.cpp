@@ -194,7 +194,7 @@ enum NUTEXANIM_MODE : u8 {
     NUTEXANIM_MODE_COSINE = 4,
 };
 
-extern "C" void NuShaderManagerReleaseShader(NUSHADEROBJECT *slot);
+void NuShaderManagerReleaseShader(Unk00693010Shader *shader);
 
 extern "C" NUSHADEROBJECT *NuShaderManagerGetShaderById(i32 id);
 
@@ -841,7 +841,7 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern i32 NuFileRead(i32 file, void *buf, i32 size);
 extern void BeginUnk009d58f4Section(void);
 extern void EndUnk009d58f4Section(void);
-extern i32 Unk_006e40e0(void);
+void Unk_006e40e0(void);
 extern void Unk_006e40c0(void *a);
 extern "C" void PCDeviceUnk005313f0(u32 a, u32 b, u32 c);
 extern "C" void PCDeviceCreateTextureFromMemoryEx(

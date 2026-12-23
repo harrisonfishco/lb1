@@ -392,10 +392,10 @@ i32 FUN_005c8410(WORLDINFO *world) {
   }
   return other_level;
 }
-extern "C" void *bgGetProcActive(void);
+struct nulstnode_s *bgGetProcActive(void);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
-                       f32 y_scale, f32 z_scale, u32 alignment, u32 red,
-                       u32 green, u32 blue);
+                       f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                       u8 green, u8 blue);
 extern i32 g_unk009cac28;
 struct StreamState00ab39d0 {
   i32 abort;            // 0x0
@@ -1012,7 +1012,7 @@ extern i32 g_unk0096089c;
 // GLOBAL: LEGOBATMAN 0x00ab39e4
 extern i32 g_unk00ab39e4;
 void *Mission_Active(void *ms);
-void bgPostRequest(void *fn, void *par, void *a, void *b);
+struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 void Unk_00719d90Set(i32 v);
 
 // FUNCTION: LEGOBATMAN 0x005c9920

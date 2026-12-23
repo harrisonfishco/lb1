@@ -1057,7 +1057,7 @@ extern i32 EDPP_MAX_TYPES;
 extern DEBRISTYPE_s **debtab;
 
 i32 LookupDebrisEffectPage(char *name, i32 page);
-i32 LookupDebrisEffectPageOnly(char *name, i32 page);
+extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 
 // FUNCTION: LEGOBATMAN 0x00597e60
 APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count,

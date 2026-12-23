@@ -1121,7 +1121,7 @@ public:
 
 void Unk00717840(i32 timer, i32 colour, const char *label);
 void Unk00717880(i32 timer, i32 colour);
-i32 NuTimeBarCreateSet(i32 unk);
+i32 NuTimeBarCreateSet(i32 *colours);
 void NuTimeBarSetRender(i32 set);
 
 // GLOBAL: LEGOBATMAN 0x00a93ffc

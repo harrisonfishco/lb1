@@ -96,7 +96,7 @@ void Unk_InlineUser_0048b910(char *obj) { FUN_0048b910(*(i8 *)(obj + 0x101)); }
 extern i32 ONEPLAYERPOWERUPS;
 extern f32 g_unk009437d4;
 extern i16 g_unk009c8f2c[];
-i32 FUN_005a28f0(void *cam);
+u16 FUN_005a28f0(struct Unk5a28f0 *camera);
 i32 RotDiff(u16 current, u16 target);
 struct nupad_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
@@ -641,7 +641,7 @@ struct PART_s;
 void PartStop_Flickerer(PART_s *part);
 i32 FUN_005f7d00(Unk0048d800Mtx *m);
 void FUN_00401a0a(void);
-void FUN_00636080(void);
+void FUN_00636080(struct Unk00636080Obj *o);
 void FUN_005f8a00(void);
 void FUN_005f8a10(void);
 void FUN_0048cf80(void);

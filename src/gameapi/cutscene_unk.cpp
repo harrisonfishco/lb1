@@ -771,7 +771,7 @@ NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 void NuFParDestroy(NUFPAR *parser);
 i32 NuFParGetLine(NUFPAR *parser);
-void NuFParInterpretWord(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
 
 // FUNCTION: LEGOBATMAN 0x0061a230
 static void CutScene_Configure(CUTINFO_s *cut, char *name, VARIPTR *buf,
@@ -1656,7 +1656,7 @@ extern int g_cutSceneLoadingInstance_ad7578;
 extern volatile int g_streamCutIssued_acb7fc;
 void bgLoadStreamCutScene_0061b970(void *);
 void bgAckStreamCutScene_0061b960(void *);
-void *bgPostRequest(void *fn, void *param, void *data, int size);
+struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 void NuGCutSceneSysPostBackgroundLoad_006c91b0();
 
 // FUNCTION: LEGOBATMAN 0x0061b990
@@ -1968,11 +1968,13 @@ i32 NewShadowOnPlatform(void);
 f32 FindReflectionNoPlatforms(NUVEC *position);
 i32 MatrixReflection(NUMTX *matrix, i32 axis, f32 plane, f32 override_plane,
                      NUMTX *out);
-void DrawObjectOnCharacter(void *world, void *object, i32 object_id,
-                           void *special, i32 locator, i32 second_locator,
-                           NUMTX *joints, i32 reflect, u32 layers,
-                           NUMTX *rotation, NUVEC *translation, f32 alpha,
-                           f32 scale, i32 extra, NUMTX *out);
+void DrawObjectOnCharacter(struct WORLDINFO_s *world, struct GameObject_s *gobj,
+                           i32 object_id, struct nuhspecial_s *special,
+                           i32 locator, i32 second_locator,
+                           struct numtx_s *joints, i32 reflect, u32 layers,
+                           struct numtx_s *rotation,
+                           struct nuvec_s *translation, f32 alpha, f32 scale,
+                           i32 extra, struct numtx_s *out);
 void *APICharacterLoaded(i32 id);
 i32 NuHGobjRndr(CutDrawHier *hierarchy, NUMTX *matrix, i32 count, i16 *layers);
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);

@@ -930,9 +930,10 @@ nuvec_s *GizSpinner_GetPos(GIZMO *gizmo) {
   return &((SPINNER *)gizmo->object)->position;
 }
 
-extern "C" void DeletePlatinst(i32 index);
-void *GameAntinode_RegisterAntiNode(void *system, nuvec_s *pos, f32 radius,
-                                    f32 a, f32 b, i32 c, i32 d, f32 e);
+extern "C" i32 DeletePlatinst(i32 index);
+void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position,
+                                    f32 radius, f32 extent_x, f32 extent_z,
+                                    u16 angle, i32 shape, f32 duration);
 void GameAntinode_UnregisterAntiNode(void *system, void *node);
 
 // FUNCTION: LEGOBATMAN 0x005b4e40

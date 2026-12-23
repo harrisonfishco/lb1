@@ -48,9 +48,9 @@ extern i32 NuFadeObjDir2;
 // GLOBAL: LEGOBATMAN 0x00ad3950
 extern i32 NuFadeObjWave;
 
-extern "C" void *TerrainGetCur(void);
+extern "C" struct TERRSET *TerrainGetCur(void);
 extern "C" void TerrainSetCur(void *terrain);
-extern "C" void DeletePlatinst(i32 index);
+extern "C" i32 DeletePlatinst(i32 index);
 
 // from saga-pc nu2api/nuobject.c
 // FUNCTION: LEGOBATMAN 0x0067b7a0

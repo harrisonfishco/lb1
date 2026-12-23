@@ -1579,8 +1579,8 @@ void LoadLights(WORLDINFO_s *world, char *path) {
 }
 
 i32 rtlDynamicAlloc(void);
-void rtlDynamicSetType(i32 id, i32 type);
-void rtlDynamicEnable(i32 id, i32 enable);
+i32 rtlDynamicSetType(i32 id, i32 type);
+i32 rtlDynamicEnable(i32 id, i32 enabled);
 
 // FUNCTION: LEGOBATMAN 0x0063e470
 void InitGameObjectLights(void) {
@@ -2017,7 +2017,7 @@ void FUN_006424c0(UnkWorldPage2 *w) {
 }
 
 extern "C" void edanimStopPage(i32 page);
-void FUN_005819e0(i32 v);
+void FUN_005819e0(i8 page);
 void DebFreeAllCreatedEffects(void);
 extern i32 g_unk009665e8;
 extern i32 g_unk009665e4;

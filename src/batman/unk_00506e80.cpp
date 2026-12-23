@@ -143,7 +143,7 @@ struct Obj00507520 {
   char *z;
   void *w;
 };
-void *FUN_005e8620(i32 type, nuvec_s *pos, void *owner);
+struct BoltSlotFind *FUN_005e8620(i32 type, struct nuvec_s *pos, void *owner);
 
 // FUNCTION: LEGOBATMAN 0x00507520
 static void FUN_00507520(Obj00507520 *self, Obj00507460A *o) {

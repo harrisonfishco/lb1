@@ -653,7 +653,7 @@ void FUN_004a77c0(u32 *p) {
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
-                            void *message_box, i32 suppress_draw, u32 alpha);
+                            void *message_box, i32 suppress_draw, i32 alpha);
 extern f32 g_unk00963450;
 extern f32 g_unk0096345c;
 extern f32 g_unk0093faa4;
@@ -953,7 +953,7 @@ void FreeTorpedoPacket(void **packet);
 void RemoveGameObject(char *object, i32 unused);
 i32 Customiser_GetUnk00acacf4(void);
 void FUN_00611070(i32 a);
-void FUN_00612c20(i32 a);
+void FUN_00612c20(struct CustOwner00612c20 *owner);
 void APIDumpCharacterModels(i32 mode);
 void IconScenes_Dump();
 void CharScenes_AreaDump();

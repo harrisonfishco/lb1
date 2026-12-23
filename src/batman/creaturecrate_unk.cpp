@@ -22,7 +22,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 i16 FindGameDebris(void *page, char *name);
 void AddGameDebris(void *page, i32 id, nuvec_s *pos);
 i32 PARTLookupType(char *name);
-void AddFiniteShotPART(i32 type, nuvec_s *pos, i32 count);
+i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
 void GameCam_Judder(GAMECAMERA_s *cam, f32 amount, i32 a, nuvec_s *pos);
 void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 

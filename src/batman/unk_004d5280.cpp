@@ -58,7 +58,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
                                i32 directional, i32 require_drawn, i32 bolt_id,
                                f32 min_range_squared, GameObject_s *only,
                                i32 any_side);
-void FUN_004cb620(char *object, char *target);
+i32 FUN_004cb620(char *a, char *b);
 i32 FUN_0048a980(void *gizmo_sys, DragWorld *world, GameObject_s *object,
                  nuvec_s *origin, nuvec_s *direction, f32 range,
                  f32 range_squared, i32 target_mode, i32 zero, i32 bolt_id);
@@ -1346,7 +1346,7 @@ void FUN_005fd990(GameObject_s *o, u32 a, u32 b);
 void FUN_005d0dd0(GameObject_s *o, u32 a, u32 b, i32 c, u32 d, u32 e, i32 f);
 void GizPanel_MoveCode(void *w, GameObject_s *o, u32 a);
 void FUN_005ac180(GameObject_s *o);
-void FUN_004fb2d0(GameObject_s *o);
+i32 FUN_004fb2d0(GameObject_s *object);
 void FUN_00645f20(void *w, GameObject_s *o);
 void FUN_00665380(GameObject_s *o);
 i32 FUN_005de070(void *w, GameObject_s *o);
@@ -1379,7 +1379,7 @@ void FUN_004cb910(void);
 void FUN_004ccb30(void);
 void FUN_004bfd50(void);
 void FUN_004bfa00(void);
-void ElectricShock_MoveCode(GameObject_s *o, u32 a, u32 b);
+void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed);
 void FUN_004b6540(GameObject_s *o, u32 a);
 void FUN_0042f4e0(GameObject_s *o, u32 a, u32 b);
 void FUN_004ca4a0(GameObject_s *o, i32 a);

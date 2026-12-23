@@ -402,7 +402,7 @@ void FUN_006fb1e0(void *, void *, DdMaterial *, f32, NUMTX *, i32, f32, f32,
                   f32, f32);
 void NuRndrSetDebBox(NUVEC *);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, const char *name);
-void NuTimeBarSlotEnd(i32 bar, i32 slot);
+i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
 // STUB: LEGOBATMAN 0x0057e1d0
@@ -2759,7 +2759,7 @@ extern struct TERRAIN_SET *CurrentTerrain;
 static i32 curPickInst;
 // GLOBAL: LEGOBATMAN 0x009f78f0
 static i32 curSphereter;
-i32 DeletePlatinst(i32 index);
+extern "C" i32 DeletePlatinst(i32 index);
 
 // FUNCTION: LEGOBATMAN 0x00581e10
 void TerrainPlatformOldUpdate(void) {

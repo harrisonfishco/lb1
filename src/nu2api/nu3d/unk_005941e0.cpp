@@ -99,7 +99,7 @@ void Unk00530110(u32 width, u32 height, i32 levels, i32 usage, i32 format,
                  i32 pool, IDirect3DTexture9 **out); // d3dCreateTexture
 
 void NuProcessSystemEvents();
-i32 NuIsRenderingPossible();
+extern "C" void NuIsRenderingPossible();
 void NudxInput_Clearflags();
 void NuShaderManagerBindShader(void *shader);
 void Unk00595910(void *textures); // Lock_Bink_textures

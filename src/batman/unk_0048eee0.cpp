@@ -63,7 +63,7 @@ typedef struct GIZPANELSYS_s {
 
 void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 
-extern "C" void DeletePlatinst(i32 id);
+extern "C" i32 DeletePlatinst(i32 index);
 extern "C" i16 NewPlatPickupInst(void *m, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 

@@ -51,7 +51,7 @@ public:
   u8 data[0x45c];
 };
 
-extern "C" void *NuDatGet(void);
+extern "C" struct NUDATHDR *NuDatGet(void);
 extern "C" void *NuDatSet(void *header);
 int NuFileOpen(char *path, int mode);
 __int64 NuFileOpenSize(int id);

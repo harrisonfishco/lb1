@@ -956,8 +956,8 @@ void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
 i32 door_gizmotype_id = -1;
 
 void AddGizmo(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-void GizmoGetUniqueName(struct GIZMOSYS_s *gizmo_sys, char *prefix, char *name,
-                        char *out, i32 size);
+i32 GizmoGetUniqueName(GIZMOSYS_s *gizmo_sys, char *prefix, char *name,
+                       char *result, i32 result_size);
 
 // FUNCTION: LEGOBATMAN 0x00615580
 i32 Door_GetMaxGizmos(void *door) {

@@ -784,7 +784,7 @@ i32 WorldMap::IsBeaconVisible(int index) const {
 
 extern u8 g_unk00945f61;
 extern u8 g_unk00945f62;
-extern i32 NuIToA(i32 value, char *buffer, i32 radix);
+char *NuIToA(i32 value, char *buffer, i32 radix);
 
 // STUB: LEGOBATMAN 0x00518b70
 void WorldMap::RenderLocations() {

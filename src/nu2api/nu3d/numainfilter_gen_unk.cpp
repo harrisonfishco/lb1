@@ -1128,7 +1128,7 @@ struct Unk6ff9c0Obj {
 };
 extern i32 g_unk029f3f74;
 extern i32 g_unk029f3f78;
-void FUN_006e83b0(i32 a, i32 b);
+void FUN_006e83b0(u32 width, u32 height);
 
 struct Unk6ff680Params {
   f32 f0, f4, f8, fc, f10, f14, f18, f1c;
@@ -1385,7 +1385,7 @@ extern "C" void PCGraphicsEffectTextureDimensions(void *info, void *tex, i32 *a,
                                                   i32 *b);
 void FUN_006f4a80(void *info, i32 zero, void *tex);
 void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture,
-                                          i32 a, i32 b);
+                                          u32 low, u32 high);
 extern u32 g_unk00b09808[2];
 extern u32 g_unk00b09810[2];
 void Unk_006e5f60(i32, u8);

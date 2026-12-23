@@ -1356,7 +1356,7 @@ extern i32 CutSceneLookupAllDebrisPages;
 extern i32 (*LookupLocatorVfxFn)(char *);
 extern u16 (*NuCutSceneRequestSFX)(char *);
 i32 LookupDebrisEffectPage(char *name, i32 page);
-i32 LookupDebrisEffectPageOnly(char *name, i32 page);
+extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 char *NuStrRChr(char *s, char c);
 void Unk_006c8d40(char *name);
 // FUNCTION: LEGOBATMAN 0x006ca770

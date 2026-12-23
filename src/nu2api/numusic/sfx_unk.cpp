@@ -562,7 +562,7 @@ extern i32 g_sfxFlag;
 extern char g_sfxClear[];
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
-void NuFParInterpretWord(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void FUN_00534c90(SFX_FILE_INFO *e, i32 a, i32 b);
 void NuSoundUnk00535970(char *p, i32 n);

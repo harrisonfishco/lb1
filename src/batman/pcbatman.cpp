@@ -818,7 +818,8 @@ i32 PC_CtrlConfigGetPlayerPort(i32 player) {
   return pc_ctrl_port[player];
 }
 
-extern "C" void *PcInput_FindConfig(u8 mask, i32 port, i32 key);
+extern "C" struct PC_INPUT_CONFIG *PcInput_FindConfig(u8 mask, i32 port,
+                                                      i32 key);
 extern "C" i32 PcInput_GetValue_0051ff80();
 extern "C" i32 PcInputIsMouseDevice(i32 port);
 extern "C" i32 PcInputIsJoystickDevice(i32 port);
@@ -1521,8 +1522,8 @@ extern f32 TextScaleY;
 extern "C" char *PcInputDeviceName(i32 port);
 extern "C" void PcInputSetMouseField(i32 value);
 extern "C" i32 PcInputCapturedPort(void);
-extern "C" i32 PcInputForward5219d0(i32 port, i32 command, char *buffer, i32 a,
-                                    i32 b, i32 c, i32 d, i32 e);
+i32 PcInputForward5219d0(i32 a, i32 b, char *c, i32 d, i32 e, i32 f, i32 g,
+                         char *h);
 extern "C" i32 NuSPrintf(char *buf, char *fmt, ...);
 
 // STUB: LEGOBATMAN 0x00407430

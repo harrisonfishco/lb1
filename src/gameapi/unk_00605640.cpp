@@ -271,7 +271,7 @@ extern "C++" i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 extern "C++" void AddPartDebris(void *sys, i32 index, nuvec_s *position);
 extern "C++" void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
                                     i32 volume);
-void DeletePlatinst(i32 index);
+extern "C" i32 DeletePlatinst(i32 index);
 i32 NewPlatPickupInst(void *object, i32 type);
 extern WORLDINFO_s *WORLD;
 

@@ -1408,7 +1408,7 @@ void InitTexAnimScripts(char *dir, char *file, variptr_u *buffer,
 extern i32 texanimbits;
 
 // Name after saga (0x712c70).
-void NuTexAnimSetSignals(i32 bits);
+void NuTexAnimSetSignals(u32 signals);
 
 // FUNCTION: LEGOBATMAN 0x005b1500
 void SetTexAnimSignals(void) { NuTexAnimSetSignals(texanimbits); }

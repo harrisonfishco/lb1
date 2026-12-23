@@ -2211,7 +2211,7 @@ void FUN_0058cc00(void *a, void *b, void *c, i32 d, i32 e, void *f, i32 g,
                   i32 h);
 static void FUN_0058c560(nuvec_s *ref, char *view, f32 scale, numtx_s *mtx);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, const char *value);
-void NuTimeBarSlotEnd(i32 bar, i32 slot);
+i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 
 struct RtlGridView {
   i32 enabled; // 0x00
@@ -2229,7 +2229,7 @@ extern void *dbg_rtlindex;
 extern f32 rtlwob;
 f32 NuFsqrt(f32 f);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-void NuVec4MtxTransform(f32 *out, nuvec_s *v, numtx_s *m);
+void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 // STUB: LEGOBATMAN 0x0058cc00
 // Per-object light gather (saga-pc rtlApplySetScaleLoop) with LB1's extra
 // arguments: a4 = view matrix, a5 = view-space test output, a7 = skip

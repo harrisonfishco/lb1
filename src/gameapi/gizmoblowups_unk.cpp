@@ -2243,7 +2243,7 @@ i32 GizmoBlowupTypeNameBlank(char *name) {
   return 1;
 }
 
-extern "C" void DeletePlatinst(i32 id);
+extern "C" i32 DeletePlatinst(i32 index);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
 extern "C" i16 NewPlatPickupInst(void *m, i32 type);
@@ -3438,7 +3438,9 @@ extern f32 g_unk00966734[];
 // GLOBAL: LEGOBATMAN 0x00a96020
 extern f32 g_unk00a96020;
 
-i32 AvailableToPlayer(u32 a, u32 b, u32 c, i32 d, void *fn, i32 e);
+i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
+                      i32 weapon, i32 (*fn)(struct GAMECHARACTERDATA_s *),
+                      i32 require_all);
 void SetLevelLights(void *rtl_set, f32 scale);
 void NuCameraTransformScreenClip(nuvec_s *out, nuvec_s *in, i32 n, void *clip);
 void ResetShadowMapRendering(void);

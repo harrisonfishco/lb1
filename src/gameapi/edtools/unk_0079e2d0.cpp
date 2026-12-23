@@ -26,7 +26,7 @@ struct EDSPECIALOBJECT_s {
 };
 
 void NuSpecialClear(nuhspecial_s *special) throw();
-void NuSpecialSetAppData(nuhspecial_s *sp, void *data) throw();
+void NuSpecialSetAppData(nuhspecial_s *sp, void *data);
 i32 NuSpecialGetCollision(nuhspecial_s *sp);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 void NuSpecialSetCollision(nuhspecial_s *sp, i32 on);

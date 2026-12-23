@@ -131,7 +131,7 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
-                            void *message_box, i32 suppress_draw, u32 alpha);
+                            void *message_box, i32 suppress_draw, i32 alpha);
 
 // STUB: LEGOBATMAN 0x004dc8e0
 void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
@@ -959,7 +959,7 @@ i32 FUN_0073c990(f32 v);
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
-                            void *message_box, i32 suppress_draw, u32 alpha);
+                            void *message_box, i32 suppress_draw, i32 alpha);
 extern f32 g_unk00a96028, g_unk009437cc, g_unk009437d0;
 extern char **TTab;
 extern i16 g_unk009cd9d4;

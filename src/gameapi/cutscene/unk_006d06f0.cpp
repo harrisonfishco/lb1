@@ -284,17 +284,18 @@ f32 *NuGCutLocatorCalcMtx(CutLocLocator_s *locator, f32 frame, numtx_s *matrix,
 void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
 void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 void AddDebrisEffect(i32 *index, i32 effect, f32 x, f32 y, f32 z);
-void AddScaledFiniteShotDebrisEffect(i32 *index, i32 effect, nuvec_s *position,
-                                     i32 a, i32 b, i32 c, f32 rate);
+void AddScaledFiniteShotDebrisEffect(i32 *key, i32 effect, NUVEC *position,
+                                     NUVEC *orientation, NUVEC *momentum,
+                                     i32 count, f32 scale);
 void DebrisEmitterOrientationMtx(i32 index, numtx_s *m);
 void DebrisEmitterPos(i32 index, f32 x, f32 y, f32 z);
 void DebrisOrientationMtx(i32 index, numtx_s *m);
 void DebrisPosOrientationMtx(i32 index, numtx_s *m);
 void FUN_0057dd70(i32 index, f32 value);
 void NuRndrAxisArrowsMtx(numtx_s *m, f32 size, i32 flags);
-void AddScaledVariableShotDebrisEffect2(i32 effect, nuvec_s *position,
-                                        i32 count, f32 time, numtx_s *m, i32 a,
-                                        f32 rate);
+i32 AddScaledVariableShotDebrisEffect2(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, NUMTX *emitter,
+                                       NUMTX *particle, f32 scale);
 void instGetLookAtLocatorInfo(void *instance, void *state);
 void DebFreeInstantly(i32 *p);
 

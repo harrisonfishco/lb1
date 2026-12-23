@@ -153,7 +153,7 @@ extern f32 g_unk0099e3cc;
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
-                            void *message_box, i32 suppress_draw, u32 alpha);
+                            void *message_box, i32 suppress_draw, i32 alpha);
 
 struct Unk004b1a20Obj {
   char pad0[0x98];
@@ -1305,8 +1305,9 @@ void MenuDrawBonusWin(MENU *unused0) {
   }
 }
 
-void SmartText(char *, f32, f32, f32, f32, f32, f32, i32, i32, i32, i32, f32,
-               i32);
+extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy,
+                          f32 sz, i32 align, i32 red, i32 green, i32 blue,
+                          f32 max_width, i32 center);
 
 extern i16 dat_00880fc4;
 

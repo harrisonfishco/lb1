@@ -218,7 +218,7 @@ struct QFntLoadView {
 };
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
-void *FUN_0072db50(char *name, u32 *cursor, u32 limit);
+struct QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit);
 i32 FUN_006e6060(char *path, u32 *cursor, u32 limit);
 void FUN_00728460(int);
 // FUNCTION: LEGOBATMAN 0x0072e270
@@ -549,8 +549,8 @@ void NuTimeBarInit(void) {
 
 extern NUCAMERA NuPortalRestoreCamera;
 
-void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, struct numtx_s *matrix,
-                       i32 colour);
+void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix,
+                       u32 colour);
 
 void NuCameraSet(NUCAMERA *camera);
 

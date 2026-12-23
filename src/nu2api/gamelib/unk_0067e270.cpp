@@ -144,7 +144,7 @@ i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 f32 NuFParGetFloat(NUFPAR *parser);
-void NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
+i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 void NuFParDestroy(NUFPAR *parser);
 
 // GLOBAL: LEGOBATMAN 0x02a14dcc

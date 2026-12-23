@@ -180,7 +180,7 @@ struct Unk695430Mgr {
   void FUN_00695760(u32 idx, u32 first, i32 count, f32 *data);
   void FUN_00695920(u32 idx, u32 first, i32 count, f32 *data);
 };
-void FUN_00693b10(u32 *out, i32 a, i32 b);
+void FUN_00693b10(u32 *out, u32 a, u32 b);
 struct Unk00692f20Mgr {
   Obj00694660 *Alloc(int *out_index);
 };

@@ -1997,10 +1997,10 @@ extern f32 g_unk0085e154[];
 // GLOBAL: LEGOBATMAN 0x00851344
 extern const f32 g_unk00851344;
 void FUN_00416380(CABLE_s *c);
-void DeactivatePlayer(GameObject_s *obj, f32 f, GameObject_s *other);
+i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 void KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void FUN_004cc1e0(GameObject_s *obj, u32 flags, f32 f);
-void FUN_004fb660(GameObject_s *obj, i32 a);
+i32 FUN_004fb660(GameObject_s *object, i32 alt);
 struct nuinstanim_s;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 void NuMtxTranslate(f32 *m, void *v);
@@ -5396,7 +5396,7 @@ extern f32 g_unk0096345c;
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
-                            void *message_box, i32 suppress_draw, u32 alpha);
+                            void *message_box, i32 suppress_draw, i32 alpha);
 
 // STUB: LEGOBATMAN 0x0060f640
 void FUN_0060f640(void) {

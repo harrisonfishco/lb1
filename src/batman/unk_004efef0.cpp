@@ -201,7 +201,7 @@ i32 Signal_ActivateRev(GIZMO *gizmo, i32 active, i32 reverse) {
 }
 
 extern "C" i16 NewPlatPickupInst(void *m, i32 type);
-extern "C" void DeletePlatinst(i32 id);
+extern "C" i32 DeletePlatinst(i32 index);
 
 // FUNCTION: LEGOBATMAN 0x004f05a0
 static void Signal_SetVisibility(SIGNAL *signal, i32 visible) {

@@ -2218,9 +2218,9 @@ void DebrisStatusAlwaysOff(i32 *handle);
 void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z);
 void DebrisOrientationMtx(i32 handle, NUMTX *source);
 void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
-i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 rate,
-                                       f32 time, i32 a, i32 b, void *c,
-                                       f32 scale);
+i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *orientation, f32 scale);
 i32 rtlDynamicSetPos(i32 id, NUVEC *position);
 void NuVecAddScale(NUVEC *out, NUVEC *a, NUVEC *b, f32 k);
 void NuMtxAlignY(NUMTX *m, NUVEC *v);

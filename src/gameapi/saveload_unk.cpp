@@ -2310,7 +2310,7 @@ extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
-                            void *message_box, i32 suppress_draw, u32 alpha) {
+                            void *message_box, i32 suppress_draw, i32 alpha) {
   SmartTextExLimit(text, x, y, z, x_scale, y_scale, z_scale, alignment, red,
                    green, blue, max_width, max_lines, message_box,
                    suppress_draw, alpha, -1, 0);

@@ -77,7 +77,7 @@ GIZMOTYPES *gizmotypes;
 
 void EdFileSetMedia(i32 media);
 
-i32 EdFileOpen(char *filepath, NUFILEMODE mode);
+extern "C" i32 EdFileOpen(char *filepath, i32 mode);
 
 i32 EdFileReadInt();
 

@@ -104,8 +104,8 @@ char *LEGOASCII_BIGARROW = NULL;
 
 char *txt_UNKNOWN;
 
-void GameMsg_Draw_MiniKitDetector(GAMEMESSAGE_s *message, nuvec_s *position,
-                                  float scale);
+void GameMsg_Draw_MiniKitDetector(struct MiniKitMsg *message,
+                                  struct nuvec_s *position, f32 scale);
 
 GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 

@@ -42,7 +42,7 @@ static void NuVec4NormInline(f32 *out, f32 *v);
 struct nuvec_s;
 
 void PlaySfx(char *name, nuvec_s *position);
-i32 Hub_ClearStats();
+extern "C" void Hub_ClearStats(void);
 void Text_FillInExtendedSaveInfo();
 extern "C" i32 TriggerAutoSave();
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
@@ -1436,7 +1436,7 @@ struct CData00612090 {
   char pad28[0x20];
 };
 #define CDL ((CData00612090 *)CDataList)
-i16 LevelObject_FindIndexFromName(char *name);
+i32 LevelObject_FindIndexFromName(char *name);
 
 // FUNCTION: LEGOBATMAN 0x00612090
 void FUN_00612090() {

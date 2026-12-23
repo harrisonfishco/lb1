@@ -25,7 +25,7 @@ void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
 void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture,
                                             i32 first, i32 second, i32 third);
 void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture,
-                                          i32 first, i32 second);
+                                          u32 low, u32 high);
 void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first,
                                           i32 second);
 void FUN_006f49e0(i32 mode);

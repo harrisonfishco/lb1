@@ -3808,7 +3808,7 @@ void NuPCShowWinCursor(int show);
 int NudxInput_SetMouseExclusive(int exclusive);
 void NuSoundSystemSuspend(void);
 void NuSoundSystemResume(void);
-void NuIsRenderingPossible(void);
+extern "C" void NuIsRenderingPossible();
 void NuTimeBarSetRender(int);
 int NuRndrSwapScreenEx(int mode, void (*callback)(void));
 f32 NuTimeSeconds(NUTIME *t);

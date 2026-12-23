@@ -3301,7 +3301,8 @@ struct GFPObj {
 };
 extern f32 drop_back_in_timer;
 extern f32 party_follow_offsets[];
-void FollowAPIObject(Unk_AIPacketObj *api, void *target, i32 flags, f32 param);
+void FollowAPIObject(Unk_AIPacketObj *api, void *target_, u8 flags,
+                     f32 movement_parameter);
 
 #define packet ((GFPPacket *)packet_)
 #define processor ((GFPProc *)processor_)
@@ -8902,7 +8903,8 @@ i32 Action_ReleaseTakeOver(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1;
 }
 
-void FollowAPIObject(Unk_AIPacketObj *api, void *target, i32 flags, f32 param);
+void FollowAPIObject(Unk_AIPacketObj *api, void *target_, u8 flags,
+                     f32 movement_parameter);
 
 // FUNCTION: LEGOBATMAN 0x00468ce0
 i32 Action_FollowCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process,

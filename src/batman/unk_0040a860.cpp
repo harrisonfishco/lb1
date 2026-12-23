@@ -142,7 +142,7 @@ void Attracto_Activate(GIZMO *gizmo, i32 active) {
 struct nuhspecial_s;
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
-extern "C" void DeletePlatinst(i32 id);
+extern "C" i32 DeletePlatinst(i32 index);
 void NuMtxSetIdentity(numtx_s *m);
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxRotateY(numtx_s *m, i32 a);

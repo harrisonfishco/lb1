@@ -1805,7 +1805,9 @@ void FUN_005d5c70(char *a, char *b, i32 c);
 i32 GizmoBlowupBlowup(char *g, i32 a, i32 b, i32 c, char *d, i32 e);
 i32 ParticlesPerSecond(f32 pps, f32 frame_time);
 i32 qrand(void);
-i32 AvailableToPlayer(u32 a, u32 b, u32 c, i32 d, i32 (*e)(void *), i32 f);
+i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
+                      i32 weapon, i32 (*fn)(struct GAMECHARACTERDATA_s *),
+                      i32 require_all);
 i32 FindGameMsgs(i32 a, i32 b, i32 c, i32 d, void *e, void **f);
 
 static __inline char *Unk410fe0Weapon(char *o) {

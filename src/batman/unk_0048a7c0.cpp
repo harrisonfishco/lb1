@@ -279,7 +279,7 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale,
                      unsigned char red, unsigned char green, unsigned char blue,
                      u32 flags, float duration);
 f32 FUN_0068fd60(f32 base, f32 exponent);
-void FUN_005d4480();
+void FUN_005d4480(struct FancyView_005d4480 *v, struct nuvec_s *pos, f32 scale);
 extern char *WORLD;
 extern f32 AreaPickupScale;
 extern const f32 g_unk00960c94;

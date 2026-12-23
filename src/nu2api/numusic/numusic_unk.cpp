@@ -25,7 +25,7 @@ typedef void (*NUFPCOMFN)(NUFPAR *parser);
 NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler);
 i32 NuFParPushComCTX(NUFPAR *parser, void *commands);
 void NuFParPopCom(NUFPAR *parser);
-void NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
+i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 
 // NuMusic::Voice::status: the NuMusicVoiceStatusText names.
 #define NUMUSIC_VOICE_IDLE_PENDING 0

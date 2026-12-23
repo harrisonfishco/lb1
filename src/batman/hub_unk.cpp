@@ -41,7 +41,7 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x004925a0
 static void NuMtxSetRotationXInline(f32 *m, i32 a);
 
-void *Door_FindByName(WORLDINFO_s *wi, char *name);
+struct DOOR_s *Door_FindByName(struct WORLDINFO_s *world, char *name);
 GameObject_s *Unk0044c930(AISYS_s *aisys, char *name);
 
 enum HubSwitchMode {};
@@ -376,7 +376,7 @@ extern i32 Arcade;
 
 void ResetForceBack(void);
 
-void SetForceBack(struct gameobject_s *, NUVEC *, f32, i32);
+void SetForceBack(GameObject_s *object, NUVEC *position, f32 radius, i32 type);
 
 extern f32 HubForceBackRadius;
 
@@ -401,7 +401,7 @@ struct HubAreaHdr {
   i32 *key;
   char pad38[8];
 };
-void *HubAreaInfo_Get();
+struct HUBAREAINFO *HubAreaInfo_Get();
 
 extern char *CDataList;
 extern char *GCDataList;
@@ -1267,7 +1267,7 @@ extern void *g_unk009ca7a8;
 extern void *g_unk009ca7ac;
 extern i32 g_unk00ab39d0;
 extern volatile i32 g_unk00ab39dc;
-extern "C" void *bgGetProcActive(void);
+struct nulstnode_s *bgGetProcActive(void);
 void MiniKit_Load(MINIKIT *minikit, i32 id, variptr_u *buf, variptr_u *end,
                   i32 unused);
 void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
@@ -2019,7 +2019,7 @@ struct HubResetLight {
 };
 struct CustomiserOwnerView;
 void FUN_00614650(CustomiserOwnerView *o);
-void *HubEpisodeInfo_Get();
+struct HUBEPISODEINFO *HubEpisodeInfo_Get();
 extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 

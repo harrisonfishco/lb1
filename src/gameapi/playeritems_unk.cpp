@@ -188,7 +188,7 @@ struct Unk639100Obj;
 extern Unk639100Obj *g_unk00ab364c;
 extern i32 g_unk00aca008;
 extern char *Player[8];
-i32 DeletePlatinst(i32 index);
+extern "C" i32 DeletePlatinst(i32 index);
 
 struct Unk005edce0Ent {
   u32 a;

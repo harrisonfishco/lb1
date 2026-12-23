@@ -497,7 +497,7 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              u16 rotate_z, nuhspecial_s *special,
                              i32 rotate_order);
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  i32 alignment, i32 red, i32 green, i32 blue, i32 alpha);
+                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
 // GLOBAL: LEGOBATMAN 0x00ac6efc
 extern nuhspecial_s *(*g_unk00ac6efc)(void *message);
@@ -722,7 +722,7 @@ struct FancyView_005d4480 {
 };
 int FUN_0073c990(float v);
 void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  i32 alignment, i32 red, i32 green, i32 blue, i32 alpha);
+                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern char *g_unk00a95800;
 // The pooled (f64)0.3f; naming it keeps the multiply ahead of the add.
 // GLOBAL: LEGOBATMAN 0x00851460
@@ -1571,8 +1571,9 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 void *APICharacterLoaded(i32 id);
 i32 FUN_005cfd10(char *obj);
-void *GameAntinode_RegisterAntiNode(void *system, NUVEC *pos, f32 radius, f32 a,
-                                    f32 b, i32 c, i32 d, f32 e);
+void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position,
+                                    f32 radius, f32 extent_x, f32 extent_z,
+                                    u16 angle, i32 shape, f32 duration);
 GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
                            char *script_name, void *path_info, void *group,
                            i32 set_on_surface, void *spline,

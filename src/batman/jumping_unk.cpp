@@ -370,7 +370,7 @@ static void NuVec4NormInline(f32 *out, f32 *v);
 // FUNCTION: LEGOBATMAN 0x004b7ed0
 static f32 NuVecDotInline(f32 *a, f32 *b);
 
-char DefinedLocators_FindIX(char *name);
+i16 DefinedLocators_FindIX(char *name);
 
 struct Unk4b8340Vec {
   f32 x, y, z;
@@ -4237,7 +4237,7 @@ void FUN_005a0200(void *obj);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 a, f32 b, i32 c);
 void SelectOpponent(void *obj, f32 range, f32 angle, i32 a, i32 b,
                     J2340Opp *out, u32 flags);
-void SetWeaponIn(void *obj);
+void SetWeaponIn(GameObject_s *object);
 void SetWeaponOut(void *obj);
 void FastWeaponOut(void *obj, i32 force);
 u16 GamePad_InputAngle(void *obj, void *pad);

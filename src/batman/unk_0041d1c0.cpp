@@ -182,14 +182,14 @@ void SetMoveAndAnimateFunctions(u32 a, u32 b, u32 c, u32 d, i32 type,
 void Move_JEDI(void);
 void Animate_JEDI(void);
 void Move_CANNON(void);
-void Animate_CANNON(void);
-void Move_VEHICLE(void);
+void Animate_CANNON(GameObject_s *obj);
+void Move_VEHICLE(GameObject_s *go);
 void Animate_VEHICLE(void);
 void Move_BEAST(void);
 void Animate_BEAST(void);
 void Move_CRITTER(void);
 void Animate_CRITTER(void);
-void Move_DRAGBOMB(void);
+void Move_DRAGBOMB(GameObject_s *object);
 
 // GLOBAL: LEGOBATMAN 0x009364a4
 extern i16 id_DRAGBOMBGROUND;

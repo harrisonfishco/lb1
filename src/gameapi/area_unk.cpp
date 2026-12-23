@@ -232,8 +232,8 @@ extern char **PDebNameList;
 void edpartSetParticlePage(i32 page);
 i32 NuFileExists(char *name);
 i32 edpartLoadPage(char *path, i32 a, void *scene);
-void *InitPartDebris(variptr_u *buffer, variptr_u *buffer_end, i32 max,
-                     i32 count, char **names, i32 page);
+PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity,
+                              i32 named_count, char **names, i32 page);
 
 // FUNCTION: LEGOBATMAN 0x005f6ea0
 void Unk_005f6ea0(void) {}

@@ -766,7 +766,7 @@ struct DLVec {
 struct DLVari {
   DLMtx *p;
 };
-DLMtx *NuCameraGetScissorMtx(void);
+NUMTX *NuCameraGetScissorMtx(void);
 DLMtx *NuCameraGetViewportMtx(void);
 void NuMtxSetScale(DLMtx *m, DLVec *s);
 void NuMtxSetTranslation(DLMtx *m, DLVec *v);

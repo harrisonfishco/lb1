@@ -1798,7 +1798,7 @@ extern f32 g_unk00ad68d4;
 extern i32 g_unkac74ec;
 void RegisterAIScriptActions(AIACTIONENTRY_s *);
 void FUN_006a1940(AICONDITIONENTRY_s *);
-void FUN_006a6130(u8 (*)(char *));
+void FUN_006a6130(u8 (*v)(char *name));
 void FUN_006a6140(void *);
 void FUN_006a6150(void *);
 void FUN_006a6160(void *);
@@ -5119,7 +5119,7 @@ f32 Condition_AnimSpeedMul(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 1.0f;
 }
 
-void *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
+Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
 i32 GizmoPickup_BeenTurnedOn(void *pickup);
 
 // FUNCTION: LEGOBATMAN 0x00452370

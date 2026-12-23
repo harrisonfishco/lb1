@@ -456,9 +456,9 @@ void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);
-extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 x_scale,
-                          f32 y_scale, f32 z_scale, u32 alignment, u8 red,
-                          u8 green, u8 blue, f32 max_width, i32 max_lines);
+extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy,
+                          f32 sz, i32 align, i32 red, i32 green, i32 blue,
+                          f32 max_width, i32 center);
 void DrawMiniKitCount(f32 time, f32 scale, i32 count, i32 max);
 
 // GLOBAL: LEGOBATMAN 0x00ad72c8

@@ -109,7 +109,7 @@ void FUN_00527b50(void *src);
 void SetSaveFolderParam(i32 v);
 void SetUnk009d136c(i32 v);
 int NuFileInitEx(int device_id, int reboot_iop, int eject);
-i32 NuPCCreateWindow(HINSTANCE instance, i32 show, i32 icon_resource);
+i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource);
 int NuPCCreateWindowFromHWnd(HWND hwnd, int show);
 void FUN_0071a970(u32 *p, i32 b);
 void FUN_006f3720(void);

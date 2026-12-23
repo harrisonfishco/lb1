@@ -28,7 +28,8 @@ i32 NuFileWrite(NUFILE file, void *src, i32 size);
 i64 NuFileSize(char *path);
 NUFILE NuMemFileOpen(void *buf, i32 buf_size, i32 mode);
 i32 NuFilePakGetItem(void *pak, char *name);
-void NuFilePakGetItemInfo(void *pak, i32 item, void **data, i32 *size);
+i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
+                         i32 *size);
 
 // GLOBAL: LEGOBATMAN 0x0095eab0
 i32 edfile_handle = -1;

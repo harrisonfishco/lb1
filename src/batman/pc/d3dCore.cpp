@@ -936,7 +936,7 @@ void CD3DCore::DrawGrid() {
                                grid_triangle_count);
 }
 
-extern "C" void PCDeviceSetFVFPc(u32 fvf);
+extern "C" void PCDeviceSetFVFPc(DWORD fvf);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
 // FUNCTION: LEGOBATMAN 0x0052b2f0
