@@ -170,11 +170,7 @@ def starts(pe, base):
     annotations are deliberately not used: the manifest must cover functions
     nobody has annotated yet, and a PR must not decide what it's checked against.
     """
-    ghidra = {}
-    for line in open(ROOT / "tools/symbols/functions.tsv"):
-        if not line.startswith("#"):
-            a, s, _ = line.rstrip("\n").split("\t")
-            ghidra[int(a, 16)] = int(s)
+    ghidra = match.ghidra_sizes()
     lo, hi = text_bounds(pe, base)
     text = pe.get_data(lo - base, hi - lo)
     ok = lambda v: lo <= v < hi and v % 16 == 0  # noqa: E731

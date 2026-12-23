@@ -537,7 +537,10 @@ def load_names():
             names[a] = n
     return names
 
-def orig_sizes():
+def ghidra_sizes():
+    """{addr: size} of tools/symbols/functions.tsv. Ghidra counts the bytes of a
+    body wherever they are (a tail-jumped neighbour's too), so a size is cut at
+    the next function; its unaligned starts are catch blocks, which don't count."""
     sizes = {}
     p = ROOT / "tools/symbols/functions.tsv"
     if p.exists():
@@ -545,6 +548,16 @@ def orig_sizes():
             if not line.startswith("#"):
                 a, s, _ = line.rstrip("\n").split("\t")
                 sizes[int(a, 16)] = int(s)
+    nxt = None
+    for a in sorted(sizes, reverse=True):
+        if nxt:
+            sizes[a] = min(sizes[a], nxt - a)
+        if a % 16 == 0:
+            nxt = a
+    return sizes
+
+def orig_sizes():
+    sizes = ghidra_sizes()
     # ghidra stops early at a jump table or a shared tail: then the next end the
     # original's code allows (manifest.tsv) is the function's
     ends = {}

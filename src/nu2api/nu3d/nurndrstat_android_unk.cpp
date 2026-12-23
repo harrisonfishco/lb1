@@ -80,15 +80,14 @@ void Unk_006e40d0(void);
 extern "C" __declspec(dllimport) void __stdcall DebugBreak(void);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// 0x006ebc00: matches byte for byte, but is not a function start in
-// tools/symbols yet.
+// FUNCTION: LEGOBATMAN 0x006ebc00
 void NuRndrSwapStreamBuffers(void) {
   switch (g_stream_29dcc58) {
   case 0:
-    g_stream_used_2993f78 = *(u32 *)g_unk00b05ffc - g_stream_29d1074.addr;
+    g_stream_used_2993f78 = *(u32 *)g_unk00b05ffc - g_stream_b1bf68.addr;
     break;
   case 1:
-    g_stream_used_2993f78 = *(u32 *)g_unk00b05ffc - g_stream_b1bf68.addr;
+    g_stream_used_2993f78 = *(u32 *)g_unk00b05ffc - g_stream_29d1074.addr;
     break;
   }
   if (g_stream_used_2993f78 > g_stream_max_used_29d1060) {
