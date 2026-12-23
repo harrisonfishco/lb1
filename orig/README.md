@@ -1,7 +1,6 @@
-Put the reference binaries here (gitignored, hashed in checksum.sha1):
+Put your `LEGOBatman.exe` here (Steam retail, the 2025-07-04 re-link; gitignored).
+It is the only binary this project decompiles and the only one the tools need.
+`make verify` checks it against checksum.sha1 and must pass before anything else.
 
-    LEGOBatman.exe       Steam retail, 2025-07-04 re-link (the target)
-    testapp.exe          Steam retail, 2008-09-05 SteamStub-packed original
-    LEGOBatmanDemo.exe   Oct 2008 public demo, from LEGOBatmanDemoSetup.exe
-
-`make verify` must pass before anything else. See docs/recon.md.
+docs/recon.md has two others that helped to compare names: `testapp.exe` and
+the demo.

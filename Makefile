@@ -34,7 +34,7 @@ LANG_ID := x86:LE:32:default
 # =============================================================================
 all: verify
 
-# sha1 every reference binary in orig/
+# orig/LEGOBatman.exe is the build we match
 verify:
 	$(SHA1SUM) -c $(ORIG)/checksum.sha1
 

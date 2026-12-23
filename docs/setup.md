@@ -28,16 +28,12 @@ Microsoft's hashes. See `docs/toolchain.md`.
 
 ## the game
 
-You need your own copy (Steam app 21000). Copy the exes, don't symlink them:
+You need your own copy (Steam app 21000). Copy `LEGOBatman.exe` to `orig/`,
+don't symlink it. Nothing else is needed: `testapp.exe` and the demo
+(`docs/recon.md`) are only there to compare with.
 
-```
-orig/LEGOBatman.exe       2025-07-04 re-link, unpacked: the target
-orig/testapp.exe          2008-09-05 original, SteamStub-packed: reference
-orig/LEGOBatmanDemo.exe   Oct 2008 public demo: reference (optional)
-```
-
-`make verify` must pass. The sha1s in `orig/checksum.sha1` are the only
-definition of "the binary"; if yours differ, stop and find out why.
+`make verify` must pass. The sha1 in `orig/checksum.sha1` is the only
+definition of "the binary"; if yours differs, stop and find out why.
 `orig/*.exe` is gitignored and no tool ever writes to it.
 
 For `make play`, `game` (gitignored) should point at the installed game

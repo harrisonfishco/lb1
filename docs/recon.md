@@ -27,7 +27,7 @@ gathered from the files with `pefile`, `objdump`, `strings` and Ghidra.
 | file | what |
 |---|---|
 | `LEGOBatman.exe` | 2025 re-link, unpacked, **target** |
-| `testapp.exe` | 2008 build, SteamStub v2 packed |
+| `testapp.exe` | 2008 build, SteamStub v2 packed (sha1 `72c6d7357b0d40c3bdaee8646a53b7d694052f92`) |
 | `LEGOBatmanDemo.exe` | Oct 2008 PC demo, unpacked, same toolchain, has the debug menu |
 | `binkw32.dll` | RAD Bink video, dynamic import (17 functions) |
 | `GameExplorerHelper.dll` | Games-for-Windows registration, irrelevant |
@@ -36,12 +36,13 @@ gathered from the files with `pefile`, `objdump`, `strings` and Ghidra.
 
 Steam: app 21000, build 19129138, depots 21001 (data), 21002 (english), 21007
 (the exe). Launch config: `LEGOBatman.exe` (windows), `LEGO Batman.app`
-(macos). Copy the exes to `orig/`; Steam owns its directory and may update
-under you, so never read them from there for matching.
+(macos). Copy the exe to `orig/`; Steam owns its directory and may update
+under you, so never read it from there for matching.
 
 ## the demo build
 
-`orig/LEGOBatmanDemo.exe` (sha1 `0a277aaa…`) is from the public demo installer
+`orig/LEGOBatmanDemo.exe` (sha1 `0a277aaa27e8769487d70b513a44354b5396fc09`) is
+from the public demo installer
 (`LEGOBatmanDemoSetup.exe`, 463 MB, sha256 `eb77fb95…`; a second copy in
 circulation differs in 4 bytes near offset 407 MB).
 
