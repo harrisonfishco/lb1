@@ -577,8 +577,8 @@ extern f64 g_unk008513a0;
 extern f64 g_unk00851130;
 extern void *Player[];
 
-char *FUN_0066e8b0(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
-                   u32 mask, void *only);
+char *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
+                       u32 mask, void *only);
 void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
 void Plug_MakeDrawMtx(void *plug, void *matrix);
 i32 Plug_Plug(void *p, i32 a, i32 b);
@@ -599,8 +599,9 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
   f32 dist;
   f32 a[3];
   f32 c[3];
-  char *hit = FUN_0066e8b0(OF(g_unk00960894, void *, 0x52f8), (nuvec_s *)pos,
-                           &dist, 1, *(u16 *)(inner + 0xaa), 0);
+  char *hit =
+      Plug_FindNearest(OF(g_unk00960894, void *, 0x52f8), (nuvec_s *)pos, &dist,
+                       1, *(u16 *)(inner + 0xaa), 0);
   if (hit != 0 && dist < *(f32 *)(hit + 0x40) * *(f32 *)(hit + 0x40)) {
     if (from != 0) {
       i32 i;
@@ -906,8 +907,8 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
         if (FUN_0062bf50(object, 0xf)) {
           f32 dist;
           char *plug =
-              FUN_0066e8b0(OF(g_unk00960894, void *, 0x52f8), &object->v80,
-                           &dist, 1, OF(object->techno, u16, 0xaa), 0);
+              Plug_FindNearest(OF(g_unk00960894, void *, 0x52f8), &object->v80,
+                               &dist, 1, OF(object->techno, u16, 0xaa), 0);
           if (plug != 0 && dist < OF(plug, f32, 0x40) * OF(plug, f32, 0x40)) {
             FUN_0062c880((char *)object, (i32)plug, 0xf);
           }

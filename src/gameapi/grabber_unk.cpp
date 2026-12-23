@@ -693,8 +693,8 @@ extern f32 g_unk00962c44;
 static f32 g_unk00962db0 = 0.5f;
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
-Unk601750Hit *FUN_0066e8b0(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
-                           u32 mask, void *only);
+Unk601750Hit *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist,
+                               i32 filter, u32 mask, void *only);
 extern "C++" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x00601750
@@ -714,8 +714,8 @@ void PartMove_Grabber(Unk601750Obj *obj, f32 dt) {
   f32 ground = GameShadow(0, pos, 1.0f, 0);
   nuvec_s probe2 = *pos;
   probe2.y = ground;
-  Unk601750Hit *hit = FUN_0066e8b0(world->plug_sys, &probe2, &dist, 1,
-                                   *(u16 *)(info + 0xaa), 0);
+  Unk601750Hit *hit = Plug_FindNearest(world->plug_sys, &probe2, &dist, 1,
+                                       *(u16 *)(info + 0xaa), 0);
   if (hit != 0) {
     if (dist < hit->f40 * hit->f40 * g_unk00962c44) {
       obj->vel.x += (hit->x10 - pos->x) * g_unk00962db0 * dt;
