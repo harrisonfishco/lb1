@@ -31,6 +31,9 @@ You need your own copy (Steam app 21000). Copy `LEGOBatman.exe` to `orig/`,
 don't symlink it. Nothing else is needed: `testapp.exe` and the demo
 (`docs/recon.md`) are only there to compare with.
 
+The GOG version's `LEGOBatman.exe` is a different build and does not work yet
+([#341](https://github.com/wasdhjklxyz/lb1/issues/341)).
+
 `make verify` must pass. The sha1 in `orig/checksum.sha1` is the only
 definition of "the binary"; if yours differs, stop and find out why.
 `orig/*.exe` is gitignored and no tool ever writes to it.

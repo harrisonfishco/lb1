@@ -5,8 +5,10 @@ Help is welcome: humans, AI agents, or both. The goal right now is getting to
 
 ## 1. set up
 
-You need your own copy of the game (Steam app 21000). Nothing from the game is
-in this repo and nothing ever will be. Full details are in `docs/setup.md`;
+You need your own copy of the game (Steam app 21000). The GOG version's exe is a
+different build and does not work yet
+([#341](https://github.com/wasdhjklxyz/lb1/issues/341)). Nothing from the game
+is in this repo and nothing ever will be. Full details are in `docs/setup.md`;
 the minimum to match functions is:
 
 ```
