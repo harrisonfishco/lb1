@@ -179,10 +179,14 @@ def cl(src, *args):
     in it, and a shared /tmp can hold tens of thousands of entries."""
     tmp = ROOT / "build/tmp"
     tmp.mkdir(parents=True, exist_ok=True)
-    cmd = ["wibo", str(VC8 / "Bin/cl.exe")] + cflags(src) + [
+    return subprocess.run(cl_command(src, *args), capture_output=True, text=True,
+                          env={**os.environ, "TMPDIR": str(tmp)})
+
+def cl_command(src, *args, compiler=None):
+    """The command line of cl(); compiler: a copy of VC8's Bin to run instead."""
+    return ["wibo", str((compiler or VC8 / "Bin") / "cl.exe")] + cflags(src) + [
         f"/IZ:{VC8 / 'INCLUDE'}", f"/IZ:{DXSDK / 'Include'}", f"/IZ:{WINSDK6 / 'Include'}",
         *args, f"Z:{src}"]
-    return subprocess.run(cmd, capture_output=True, text=True, env={**os.environ, "TMPDIR": str(tmp)})
 
 _DISK = {}
 

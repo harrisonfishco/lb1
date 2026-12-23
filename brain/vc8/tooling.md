@@ -50,3 +50,7 @@ make targets, match.py and reloccheck behaviour, annotation markers, and where g
 - [confirmed] **Data linkage is invisible to reloccheck**: `extern nuvec_s ShadNorm` in
   a C++ TU references a mangled name while terrain.c defines C `_ShadNorm`;
   check the Mac symbol (`llvm-nm`, unmangled = C) and declare `extern "C"`.
+- [confirmed] **Only registers, stack slots or operand order differ**:
+  `tools/c2trace.py registers|slots|operands 0x...` traces c2.dll's own
+  choices (gdb under wibo); `slots --retail` puts the original's frame next
+  to ours (0x004ddc80).

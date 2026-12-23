@@ -100,6 +100,7 @@
             ]
             ++ (with pkgs; [
               file
+              gdb # tools/c2trace.py
               binutils # objdump/strings on PE
               objdiff
               depotdownloader
