@@ -48,7 +48,7 @@ so an interrupted pass resumes with the same command (delete the file to start
 over). A better score is only a lead: check in tools/match.py that the original
 has the instructions the new spelling adds (`reload` often gains score without).
 
-`--params [FUNC]` tries parameter orders of static functions (a parameter's place sets
+`--flag-inline [FUNC]` moves flag tests into an inline helper. `--callee-inline [FUNC]` puts `inline` on or off the callees of the same file. `--params [FUNC]` tries parameter orders of static functions (a parameter's place sets
 its symbol number), rewriting the calls with them; the patch is build/permute/ADDR.patch.
 
 `--each entries [FUNC]` is for operands the compiler takes the other way round
@@ -597,15 +597,26 @@ def rounds(sites, got, best):
 def every(sites):
     """For each kind with several sites, all of them at once (as many as do not overlap): a large
     renumbering of the entries takes many places changing together."""
-    groups = []
+    groups, shapes = [], {}
     for kind in dict.fromkeys(s.kind for s in sites):
+        if kind == "parens":
+            continue
         group = []
         for site in (s for s in sites if s.kind == kind):
             if not any(site.overlaps(other) for other in group):
                 group.append(site)
-        if len(group) > 1:
-            groups.append(group)
-    return groups
+        groups.append(group)
+    # Parentheses nest, so two pairs never get in each other's way. One shape goes together in one
+    # statement, and in every statement up to one (the last is the whole function).
+    for site in (s for s in sites if s.kind == "parens"):
+        shape, _, line = site.note.split()
+        shapes.setdefault(shape, {}).setdefault(int(line), []).append(site)
+    for statements in shapes.values():
+        upto = []
+        for _, group in sorted(statements.items()):
+            upto = upto + group
+            groups += [group, upto] if upto != group else [group]
+    return [group for group in groups if len(group) > 1]
 
 
 def each(job):
@@ -621,8 +632,9 @@ def each(job):
         judge = attempt.Judge()
         parser = mutate.Parser(src, rewrite.analysis_args(src))
         code, path, symbol, first, best = text[start:end], [], None, None, None
-        entries, limit = "entries" in kinds, None
-        if entries:
+        # both kinds renumber table entries: only the lines up to an operand sort, sites together
+        entries, limit, tried = bool(kinds & {"entries", "parens"}), None, 0
+        if "entries" in kinds:
             kinds = kinds | mutate.ENTRY_KINDS
         while len(path) < 12:
             whole = prefix + code + suffix
@@ -637,12 +649,13 @@ def each(job):
             if first is None:
                 first = best = judge.evaluate(src, addr, name, code, work / "main", text=text)
                 if "error" in first or first["exact"]:
-                    return job[0], None
+                    why = "already exact" if first.get("exact") else f"does not compile: {first['error']}"
+                    return job[0], None, f"{addr:#010x} 0 tried, {why}"
                 symbol = judge.symbol(src, addr, name, work / "main" / "out.obj")
                 if entries:
                     limit = shiftable(src, addr, name, symbol)
                     if not limit:
-                        return job[0], f"{addr:#010x} no operand sort on the lines that differ"
+                        return job[0], f"{addr:#010x} no operand sort on the lines that differ", None
                     continue
             try:
                 unit = reduced.Unit(src, whole, start, start + len(code), tu, work / "unit")
@@ -678,22 +691,24 @@ def each(job):
             if entries:
                 singles += every(sites)
             codes, got = score(singles)
+            tried += len(singles)
             if not take(singles, codes, got):
                 if not entries:
                     break
                 pairs = rounds(sites, got[:len(sites)], best)
+                tried += len(pairs)
                 if not pairs or not take(pairs, *score(pairs)):
                     break
             if best["exact"]:
                 break
         if not path:
-            return job[0], None
+            return job[0], None, f"{addr:#010x} {tried} tried, none better" + (f" (best {best['score']})" if best else "")
         rel = src.relative_to(match.ROOT).as_posix()
         (WORK / f"{addr:08x}.patch").write_text(unified(src, text, prefix + code + suffix), encoding="latin-1")
         score = "EXACT" if best["exact"] else best["score"]
-        return job[0], f"{addr:#010x} {first['score']} -> {score} {'+'.join(path)} {rel} {name}"
+        return job[0], f"{addr:#010x} {first['score']} -> {score} {'+'.join(path)} {rel} {name}", None
     except (OSError, ValueError, LookupError, UnicodeError, c2trace.TraceError) as e:  # one stub must not stop the pass
-        return job[0], f"{addr:#010x} skipped: {e}"
+        return job[0], f"{addr:#010x} skipped: {e}", None
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -738,36 +753,19 @@ def params(addr):
         func = mutate.Function(tu, text, src, name.split("::")[-1], offset=attempt.span(text, addr)[1])
         lists = param_slots(tu, func, src)
         if not lists:
-            return addr, None
+            return addr, None, f"{addr:#010x} 0 tried: the parameter order is not free (not static, or address taken)"
         count = len(func.params)
         matched = [(a, n) for a, n in match.annotations(src) if a != addr]
-        match.annotations(src, stubs=True)
 
         def score(order):
-            """(result for the function, the matched functions of the file still exact) or None."""
             edits = [(*slots[at], data[slice(*slots[old])].decode("latin-1"))
                      for slots in lists for at, old in enumerate(order) if at != old]
             new = mutate.apply(text, [mutate.Site(edits, "params")]) if edits else text
-            work.mkdir(parents=True, exist_ok=True)
-            copy, obj = work / src.name, work / "out.obj"
-            copy.write_bytes(new.encode("latin-1"))
-            obj.unlink(missing_ok=True)
-            if attempt.cl(src, copy, f"/FoZ:{obj}").returncode or not obj.is_file():
-                return None
-            funcs = match.functions_in_obj(obj)
-
-            def result(a, n, sig):
-                try:
-                    return judge.rank(a, *match.find(funcs, n, sig)[0])
-                except LookupError:
-                    return {"exact": False, "score": 0.0}
-
-            own = result(addr, name, None)
-            return own, {a for a, n in matched if result(a, n, match.SIG.get((src, a)))["exact"]}, new
+            return whole_file(judge, src, addr, name, new, work, matched)
 
         first = score(tuple(range(count)))
         if first is None or first[0]["exact"]:
-            return addr, None
+            return addr, None, f"{addr:#010x} 0 tried, " + ("already exact" if first else "does not compile")
         best, seen = first, {tuple(range(count))}
         for old in range(count):
             for new in range(count):
@@ -781,14 +779,171 @@ def params(addr):
                     best = got
                     moved = f"`{func.params[old].spelling}` as number {new + 1} of {count}"
         if best is first:
-            return addr, None
+            return addr, None, f"{addr:#010x} {len(seen) - 1} tried, none better (best {first[0]['score']:.1f})"
         patch = OUT / f"{addr:08x}.patch"
         patch.write_text(unified(src, text, best[2]), encoding="latin-1")
         now = "EXACT" if best[0]["exact"] else f"{best[0]['score']:.1f}"
         return addr, (f"{addr:#010x} {first[0]['score']:.1f} -> {now} params {moved} "
-                      f"{src.relative_to(match.ROOT).as_posix()} {name}")
+                      f"{src.relative_to(match.ROOT).as_posix()} {name}"), None
     except Exception as e:  # one function must not stop the run
-        return addr, f"{addr:#010x} skipped: {e}"
+        return addr, f"{addr:#010x} skipped: {e}", None
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def whole_file(judge, src, addr, name, new, work, matched):
+    """Compile `new`, another text of `src`: (result for the function, the `matched` functions of the
+    file still exact, new), or None when it does not compile."""
+    work.mkdir(parents=True, exist_ok=True)
+    copy, obj = work / src.name, work / "out.obj"
+    copy.write_bytes(new.encode("latin-1"))
+    obj.unlink(missing_ok=True)
+    if attempt.cl(src, copy, f"/FoZ:{obj}").returncode or not obj.is_file():
+        return None
+    funcs = match.functions_in_obj(obj)
+
+    def result(a, n, sig):
+        try:
+            return judge.rank(a, *match.find(funcs, n, sig)[0])
+        except LookupError:
+            return {"exact": False, "score": 0.0}
+
+    own = result(addr, name, None)
+    return own, {a for a, n in matched if result(a, n, match.SIG.get((src, a)))["exact"]}, new
+
+
+# --- flag test in an inline helper (--flag-inline) -----------------------------
+
+def flag_inline(addr):
+    """Write the flag tests of a function, each alone and all together, as calls of an inline helper
+    above it: the call and its arguments add table entries. Kept only when the file's matched
+    functions stay exact."""
+    work = WORK / f"flag_{addr:08x}"
+    try:
+        src, addr, name = locate(addr)
+        text = src.read_bytes().decode("latin-1")
+        judge = attempt.Judge()
+        tu = mutate.Parser(src, rewrite.analysis_args(src)).parse(text)
+        start, opened, _ = attempt.span(text, addr)
+        func = mutate.Function(tu, text, src, name.split("::")[-1], offset=opened)
+        tests = []
+        for node in func.nodes:
+            if node.kind == ci.CursorKind.BINARY_OPERATOR and func.operator(node) == "&" \
+                    and (found := mutate.flag(func, node)) and mutate.truth_only(func, node):
+                tests.append((func.span(node), found))
+        if not tests:
+            return addr, None, f"{addr:#010x} 0 tried, no flag test"
+        matched = [(a, n) for a, n in match.annotations(src) if a != addr]
+        helper = f"Unk_HasFlag_{addr:08x}"
+        first = whole_file(judge, src, addr, name, text, work, matched)
+        if first is None or first[0]["exact"]:
+            return addr, None, f"{addr:#010x} 0 tried, " + ("already exact" if first else "does not compile")
+        best, what = first, ""
+        groups = [[t] for t in tests] + ([tests] if len(tests) > 1 else [])
+        for group in groups:
+            for ret, body in (("u32", "flags & bit"), ("bool", "(flags & bit) != 0")):
+                edits = [(*span, f"{helper}({value}, {bits:#x})") for span, (value, bits) in group]
+                edits.append((start, start, f"static inline {ret} {helper}(u32 flags, u32 bit) {{ return {body}; }}\n\n"))
+                got = whole_file(judge, src, addr, name, mutate.apply(text, [mutate.Site(edits, "flag_inline")]),
+                                 work, matched)
+                if got and got[1] >= first[1] and key(got[0]) > key(best[0]):
+                    best, what = got, f"{len(group)} of {len(tests)} tests, {ret}"
+        if best is first:
+            return addr, None, f"{addr:#010x} {2 * len(groups)} tried, none better (best {first[0]['score']:.1f})"
+        patch = OUT / f"{addr:08x}.patch"
+        patch.write_text(unified(src, text, best[2]), encoding="latin-1")
+        now = "EXACT" if best[0]["exact"] else f"{best[0]['score']:.1f}"
+        return addr, (f"{addr:#010x} {first[0]['score']:.1f} -> {now} flag_inline {what} "
+                      f"{src.relative_to(match.ROOT).as_posix()} {name}"), None
+    except Exception as e:  # one function must not stop the run
+        return addr, f"{addr:#010x} skipped: {e}", None
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+# --- `inline` on the callees of the same file (--callee-inline) ------------------
+
+INLINE = re.compile(rb"\b(?:__forceinline|__inline|inline|__declspec\s*\(\s*noinline\s*\))[ \t]*")
+
+
+def callee_inline(addr):
+    """Mark each callee defined in the same file `inline`, or take `inline`, `__forceinline` and
+    `noinline` away from it, each alone and all together. An inline callee is still emitted and called,
+    but VC8 no longer relies on which registers it leaves alone. Kept only when the file's matched
+    functions stay exact and every changed callee is still emitted."""
+    work = WORK / f"inline_{addr:08x}"
+    try:
+        src, addr, name = locate(addr)
+        text = src.read_bytes().decode("latin-1")
+        data = src.read_bytes()
+        judge = attempt.Judge()
+        tu = mutate.Parser(src, rewrite.analysis_args(src)).parse(text)
+        func = mutate.Function(tu, text, src, name.split("::")[-1], offset=attempt.span(text, addr)[1])
+        functions = (ci.CursorKind.FUNCTION_DECL, ci.CursorKind.CXX_METHOD)
+        called = {node.referenced.canonical for node in func.nodes
+                  if node.kind == ci.CursorKind.CALL_EXPR and node.referenced is not None
+                  and node.referenced.kind in functions} - {func.function.canonical}
+        declared = collections.defaultdict(list)  # callee -> its declarations in this file
+        if called:
+            for node in tu.cursor.walk_preorder():
+                if node.kind in functions and node.canonical in called and func.mine(node):
+                    declared[node.canonical].append(node)
+        add, remove = [], []  # (qualified name, edits)
+        for callee, nodes in declared.items():
+            body = next((n for n in nodes if n.is_definition()), None)
+            if body is None or any(n.lexical_parent.kind in (ci.CursorKind.CLASS_DECL, ci.CursorKind.STRUCT_DECL)
+                                   and n.is_definition() for n in nodes):
+                continue  # not defined here, or in the class: inline as it is
+            parent = callee.semantic_parent
+            qualified = f"{parent.spelling}::{callee.spelling}" \
+                if parent.kind in (ci.CursorKind.CLASS_DECL, ci.CursorKind.STRUCT_DECL) else callee.spelling
+            words = []
+            for node in nodes:
+                begin = func.span(node)[0]
+                begin = data.rfind(b"\n", 0, begin) + 1  # a __declspec may stand before the extent
+                opened = data.find(b"(", func.span(node)[0])
+                opened = data.find(b"{" if node.is_definition() else b";", opened)
+                words += [(begin + m.start(), begin + m.end(), "")
+                          for m in INLINE.finditer(data[begin:opened])]
+            if words:
+                remove.append((qualified, words))
+            else:
+                at = func.span(body)[0]
+                linkage = re.match(rb'extern\s*"C"\s*', data[at:at + 20])
+                at += linkage.end() if linkage else 0
+                add.append((qualified, [(at, at, "inline ")]))
+        if not add and not remove:
+            return addr, None, f"{addr:#010x} 0 tried, no callee defined in the file"
+        matched = [(a, n) for a, n in match.annotations(src) if a != addr]
+        first = whole_file(judge, src, addr, name, text, work, matched)
+        if first is None or first[0]["exact"]:
+            return addr, None, f"{addr:#010x} 0 tried, " + ("already exact" if first else "does not compile")
+        best, what, tried = first, "", 0
+        groups = [("+inline", [c]) for c in add] + [("-inline", [c]) for c in remove]
+        groups += [(sign, group) for sign, group in (("+inline", add), ("-inline", remove)) if len(group) > 1]
+        for sign, group in groups:
+            edits = [edit for _, edits in group for edit in edits]
+            got = whole_file(judge, src, addr, name, mutate.apply(text, [mutate.Site(edits, "callee_inline")]),
+                             work, matched)
+            tried += 1
+            if not got or not got[1] >= first[1] or not key(got[0]) > key(best[0]):
+                continue
+            emitted = match.functions_in_obj(work / "out.obj")
+            try:
+                for callee, _ in group:
+                    match.find(emitted, callee, None)
+            except LookupError:
+                continue
+            best, what = got, f"{sign} " + ",".join(callee for callee, _ in group)
+        if best is first:
+            return addr, None, f"{addr:#010x} {tried} tried, none better (best {first[0]['score']:.1f})"
+        patch = OUT / f"{addr:08x}.patch"
+        patch.write_text(unified(src, text, best[2]), encoding="latin-1")
+        now = "EXACT" if best[0]["exact"] else f"{best[0]['score']:.1f}"
+        return addr, (f"{addr:#010x} {first[0]['score']:.1f} -> {now} callee_inline {what} "
+                      f"{src.relative_to(match.ROOT).as_posix()} {name}"), None
+    except Exception as e:  # one function must not stop the run
+        return addr, f"{addr:#010x} skipped: {e}", None
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
@@ -805,16 +960,25 @@ def main():
     p.add_argument("--each", help="comma separated mutation kinds: try every site (all stubs without FUNC)")
     p.add_argument("--params", action="store_true",
                    help="try each parameter of a static function in another place, with its calls (all stubs without FUNC)")
+    p.add_argument("--flag-inline", action="store_true",
+                   help="try flag tests as calls of an inline helper (all stubs without FUNC)")
+    p.add_argument("--callee-inline", action="store_true",
+                   help="try `inline` on or off the callees defined in the same file (all stubs without FUNC)")
     args = p.parse_args()
-    if args.params:
+    if args.params or args.flag_inline or args.callee_inline:
         OUT.mkdir(parents=True, exist_ok=True)
         addrs = [locate(args.func)[1]] if args.func else \
             [a for f in sorted(match.SRC.rglob("*.cpp")) for a, _ in match.annotations(f, stubs=True)]
         workers = args.workers or max(1, (os.cpu_count() or 3) - 2)
         with multiprocessing.get_context("fork").Pool(min(workers, len(addrs)), maxtasksperchild=10) as pool:
-            for _, line in pool.imap_unordered(params, addrs):
-                if line:
-                    print(line, flush=True)
+            better = 0
+            mode = params if args.params else flag_inline if args.flag_inline else callee_inline
+            for _, line, nothing in pool.imap_unordered(mode, addrs):
+                better += bool(line and " -> " in line)
+                if line or args.func:
+                    print(line or nothing, flush=True)
+        if not args.func:
+            print(f"{len(addrs)} stubs tried, {better} better")
         return
     if args.each:
         kinds = frozenset(args.each.split(","))
@@ -832,12 +996,16 @@ def main():
         workers = args.workers or max(1, (os.cpu_count() or 3) - 2)
         # A fresh worker every 10 stubs: libclang and the judge's caches grow without bound.
         with multiprocessing.get_context("fork").Pool(min(workers, len(addrs)), maxtasksperchild=10) as pool:
-            for addr, line in pool.imap_unordered(each, [(a, kinds) for a in addrs]):
-                if line:
-                    print(line, flush=True)
+            better = 0
+            for addr, line, nothing in pool.imap_unordered(each, [(a, kinds) for a in addrs]):
+                better += bool(line and " -> " in line)
+                if line or args.func:
+                    print(line or nothing, flush=True)
                 if not args.func:
                     with done.open("a") as out:
                         out.write(f"{addr:#010x}\n")
+        if not args.func:
+            print(f"{len(addrs)} stubs tried, {better} better")
         return
     if bool(args.func) == args.batch:
         p.error("name one function or use --batch")

@@ -186,6 +186,17 @@ the diff shows. Right: what the source was. All seen on the address given.
   end, no `call; return;` in the branches (0x0063f0f0).
 - [confirmed] **A string or 0 picked in the middle of the pushes; a step picked by a flag**:
   the whole call in each arm, not `?:` (0x00432480, 0x005a6750).
+- [confirmed] **The same statements at the end of every arm** (`if`/`else` or `switch`): write them
+  once after it; VC8 copies them into the arms itself (0x0061e550).
+  `tools/permute.py --each join_tail`, the other way round `copy_tail`.
+- [confirmed] **EAX/ECX/EDX one or two steps on from some point to the end**: the original writes a
+  tail twice (an arm returns early with its own copy of the closing statements). VC8 merges the
+  copies after register allocation, but the deleted one has used its turns (0x0073a5e0;
+  `c2trace.py registers --scratch` lists them). `tools/permute.py --each early_return`.
+- [confirmed] **ECX, EDX or an x87 value reloaded around a call to a function of the same file**: the
+  original's callee is `inline` (or defined in its class). It is still emitted and called, but VC8
+  then does not rely on which registers it leaves alone (0x006b8ed0, exact).
+  `tools/permute.py --callee-inline`.
 - [confirmed] **One flag tested once, three paths**: `if (a && !b) {..; return;} if (!a) {..;
   return;}` (0x004cd5e0). Results cleared before `if (ptr)` and tested after it, no
   `goto` (0x0062ffc0).
