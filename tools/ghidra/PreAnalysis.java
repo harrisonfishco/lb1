@@ -1,6 +1,8 @@
 // Headless pre-script: turn on analyzers that are off by default but matter
 // for a relocation-stripped PE (Ghidra can't pointer-scan without relocs, so
-// vtable-only-reachable code is missed without the aggressive finder).
+// vtable-only-reachable code is missed without the aggressive finder), and
+// turn off the one that finds uses of the exe's resources: nothing here reads
+// them, and it starts a decompiler for every bit of code found, 0.2 s each.
 //
 // Arg 0, optional: known.tsv (tools/ghidra/prepare.py). Every start in it is
 // made a function before analysis: first all of them as one byte, then their
@@ -19,6 +21,7 @@ public class PreAnalysis extends GhidraScript {
   public void run() throws Exception {
     setAnalysisOption(currentProgram, "Aggressive Instruction Finder", "true");
     setAnalysisOption(currentProgram, "Non-Returning Functions - Discovered", "true");
+    setAnalysisOption(currentProgram, "WindowsResourceReference", "false");
     String[] args = getScriptArgs();
     if (args.length > 0) seed(new File(args[0]));
   }

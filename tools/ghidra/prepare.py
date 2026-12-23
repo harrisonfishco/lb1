@@ -100,12 +100,12 @@ def read_map(path):
 
 def function_starts():
     """Starts read off the exe itself (tools/manifest.py's signals, without
-    Ghidra's): call and thunk targets, and pointers to code that follows a ret
-    or padding (callbacks reached only through tables)."""
+    Ghidra's): call and thunk targets, code after padding (the linker kept
+    functions nothing calls), and pointers to code right after a ret."""
     pe = pefile.PE(str(match.EXE), fast_load=True)
     _, sig, _ = manifest.starts(pe, pe.OPTIONAL_HEADER.ImageBase)
-    return (sig["call"] | sig["ilt"] | sig["extra"]
-            | ((sig["data"] | sig["imm"]) & (sig["post-int3"] | sig["after-ret"])))
+    return (sig["call"] | sig["ilt"] | sig["extra"] | sig["post-int3"]
+            | ((sig["data"] | sig["imm"]) & sig["after-ret"]))
 
 
 def main(argv):

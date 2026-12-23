@@ -153,8 +153,7 @@ refresh:
 	 else echo "refresh: no orig/donors/mac/LEGO Batman or no $(STATS) (make ghidra-import), tools/symbols/pc-names.csv left as it is"; fi
 	tools/manifest.py generate
 	tools/sagapc_match.py --names
-	@if [ -f "$(STATS)" ]; then tools/linkmap.py > build/linkmap.md && mv build/linkmap.md docs/linkmap.md; \
-	 else echo "refresh: no $(STATS) (make ghidra-import), docs/linkmap.md left as it is"; fi
+	tools/linkmap.py > build/linkmap.md && mv build/linkmap.md docs/linkmap.md
 	tools/progress.py --refresh
 	@git status --short -- tools/symbols docs/linkmap.md
 
