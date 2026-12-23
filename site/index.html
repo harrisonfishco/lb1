@@ -13,8 +13,17 @@
 <meta property="og:description" content="An unofficial fan project: C and C++ that compiles to the exact bytes of the 2008 Windows game. See every function on the map.">
 <meta name="theme-color" content="#05070d">
 <link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="preload" href="vendor/anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.remove("nojs");</script>
+<link rel="stylesheet" href="how.css">
+<script>
+  document.documentElement.classList.remove("nojs");
+  // data.json is the biggest download: ask for it before the scripts that draw it
+  window.dataReq = fetch("data.json", { cache: "no-cache" });
+</script>
+<script defer src="vendor/d3.min.js"></script>
+<script defer src="app.js"></script>
+<script defer src="how.js"></script>
 </head>
 <body>
 
@@ -24,7 +33,9 @@
     <a href="#map">Map</a>
     <a href="#progress">Progress</a>
     <a href="#stubs">Stubs</a>
+    <a href="#how">How it works</a>
     <a href="#start">Start here</a>
+    <a href="#faq">FAQ</a>
     <a href="#credits">Credits</a>
   </nav>
   <a class="gh" href="https://github.com/wasdhjklxyz/lb1">GitHub ↗</a>
@@ -33,18 +44,20 @@
 <section class="hero" id="top">
   <div class="scene" aria-hidden="true">
     <svg id="sky" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMin slice"></svg>
+    <div id="twinkles"></div>
     <div class="beam"></div>
     <div class="beam b2"></div>
-    <svg id="skyline" viewBox="0 0 1600 360" preserveAspectRatio="xMidYMax slice"></svg>
+    <div id="skyline"></div>
+    <div id="air"></div>
   </div>
   <div class="wrap hero-in">
     <p class="kicker">unofficial fan project</p>
-    <h1><em>LEGO Batman: <i>The Videogame</i></em><small>byte-matching decompilation</small></h1>
+    <h1><em>LEGO Batman: <i>The Videogame (2008)</i></em><small>byte-matching decompilation</small></h1>
 
     <div class="meter">
       <div class="pct"><span class="num"><span id="pct">0.00</span><i id="pctw" aria-hidden="true">0.00</i></span><small>%</small></div>
       <div class="meter-r">
-        <p class="pct-what"><b id="bytes">…</b> bytes of game code are byte-identical. <span id="lit"></span> <span id="trend"></span></p>
+        <p class="pct-what"><b id="bytes">…</b> bytes of game code are byte-identical. <span id="trend"></span></p>
         <div class="bar reveal" id="bar" role="img" aria-label="Progress"></div>
         <div class="key"><span><i class="k-m"></i>matched</span><span><i class="k-s"></i>written, not exact yet</span><span><i></i>to do</span><span id="gen"></span></div>
       </div>
@@ -63,14 +76,14 @@
       <span class="pill"></span>
       <button type="button" data-v="addr" class="on" role="tab">Address map</button>
       <button type="button" data-v="tree" role="tab">Function sizes</button>
-      <button type="button" data-v="exe" role="tab">LEGOBatman.exe</button>
+      <button type="button" data-v="exe" role="tab">LEGOBatman<wbr>.exe</button>
     </div>
     <div class="seg" id="mode">
       <span class="pill"></span>
       <button type="button" data-v="match" class="on">Match %</button>
       <button type="button" data-v="status">Status</button>
     </div>
-    <label class="find"><span class="sr">Find</span><input id="q" type="search" placeholder="Find a function, a file or 0x address" autocomplete="off" spellcheck="false"><output id="qn"></output></label>
+    <label class="find"><span class="sr">Find</span><input id="q" type="search" placeholder="Name, file or address" autocomplete="off" spellcheck="false"><output id="qn"></output></label>
     <label class="chk"><input type="checkbox" id="labels" checked> Labels</label>
     <div class="zoom"><button type="button" id="zo" aria-label="Zoom out">−</button><button type="button" id="zi" aria-label="Zoom in">+</button><button type="button" id="zr">Reset</button></div>
   </div>
@@ -123,6 +136,24 @@
   <div class="panel reveal" id="blks"></div>
 </section>
 
+<section class="block wrap" id="how">
+  <h2 class="reveal">How it <i>works</i></h2>
+  <p class="sub reveal">A game ships as machine code. LB1 writes new C++ that the original compiler turns back into exactly the same bytes. Try it on three small functions.</p>
+  <div class="panel reveal" id="demo">
+    <div id="levels" role="group" aria-label="Puzzles"></div>
+    <p class="task"><b>Change the yellow words in the code</b> until your output is the same as the target.</p>
+    <div class="bench">
+      <pre id="src" aria-label="Your code"></pre>
+      <div id="verdict" aria-live="polite"></div>
+    </div>
+    <div class="sides">
+      <div><h3>Target</h3><ol id="target"></ol></div>
+      <div><h3>Your output</h3><ol id="yours"></ol></div>
+    </div>
+    <p class="note">Lines with no colour are the same whatever you pick. This is real output of Visual C++ 2005 SP1, the compiler the game was built with, for small functions made up for this page. None of them is from the game.</p>
+  </div>
+</section>
+
 <section class="block wrap" id="start">
   <h2 class="reveal">Start <i>here</i></h2>
   <p class="sub reveal">The functions most ready to match right now: everything they call is already matched.</p>
@@ -145,7 +176,41 @@ make match FUNC=0x…</pre></li>
         <a class="btn ghost" href="https://github.com/wasdhjklxyz/lb1/blob/main/AGENTS.md">For AI agents</a>
       </div>
     </div>
-    <div class="panel reveal"><h3>Most ready</h3><div id="next"></div></div>
+    <div class="panel ready reveal"><h3>Most ready</h3><div id="next"></div></div>
+  </div>
+</section>
+
+<section class="block wrap" id="faq">
+  <h2 class="reveal">Common <i>questions</i></h2>
+  <div class="panel faq reveal">
+    <details>
+      <summary>What is a matching decompilation?</summary>
+      <p>C and C++ written from scratch that the game's original compiler turns back into exactly the same bytes as the game. <a href="#how">See how it works, with a puzzle.</a></p>
+    </details>
+    <details>
+      <summary>Can I play it? Is it a PC port?</summary>
+      <p>No. There is nothing to download and play, and it is not a port or a remake. It is a study of how the 2008 game works. The goal is all of <code>LEGOBatman.exe</code> from source, until its hash is the original's.</p>
+    </details>
+    <details>
+      <summary>Do you share the game or its files?</summary>
+      <p>No. No game code, assets or binaries are here or in the repository. To build or check anything you need your own copy.</p>
+    </details>
+    <details>
+      <summary>Which version of the game is it?</summary>
+      <p>The Windows release on Steam. The GOG version's exe is a different build and <a href="https://github.com/wasdhjklxyz/lb1/issues/341">is not supported yet</a>.</p>
+    </details>
+    <details>
+      <summary>Is AI used?</summary>
+      <p>Yes, a lot. Much of the code is written by AI agents working for the people in the credits below, and the table there says which models their pull requests name. Whoever writes it, a function counts only if the compiler gives the original's bytes.</p>
+    </details>
+    <details>
+      <summary>How do you know a match is real?</summary>
+      <p>An automated check compiles every change and compares the bytes, call targets and constants with <a href="https://github.com/wasdhjklxyz/lb1/blob/main/docs/manifest.md">fingerprints of the original</a>; it needs no copy of the game. Code that only behaves the same is marked a stub and not counted, and hand-written assembly is refused, apart from a few pinned functions that were assembly in the game's own source. It proves the bytes, not the names: those are best guesses until something in the game says so.</p>
+    </details>
+    <details>
+      <summary>How can I help?</summary>
+      <p>Pick one of the <a href="#start">functions most ready to match</a>, or take on a <a href="#stubs">stub</a>. A near miss is still worth sending.</p>
+    </details>
   </div>
 </section>
 
@@ -161,7 +226,7 @@ make match FUNC=0x…</pre></li>
   <div class="fine reveal">
     <div><b>Not affiliated</b>Not affiliated with, endorsed by, or sponsored by TT Games, Warner Bros., DC, or the LEGO Group. LEGO® is a trademark of the LEGO Group; BATMAN™ and related names are trademarks of DC. They are named here only to say which game this is.</div>
     <div><b>No game files</b>No game code, assets or binaries are distributed here or in the repository. The original game remains the property of its owners; to build or check anything you need your own copy.</div>
-    <div><b>What is on this page</b>Function names, addresses and sizes, and nothing from the game's art, music or text. The night sky, the city and the two figures on its roofs are SVG drawn for this page. Charts by <a href="https://d3js.org">D3</a> (ISC), motion by <a href="https://motion.dev">Motion</a> (MIT), lettering in <a href="https://fonts.google.com/specimen/Anton">Anton</a> (OFL). Contributors' pictures come from GitHub.</div>
+    <div><b>What is on this page</b>Function names, addresses and sizes, and nothing from the game's art, music or text. The night sky, the city, the helicopters and the three figures on its roofs are drawn for this page. Charts by <a href="https://d3js.org">D3</a> (ISC), lettering in <a href="https://fonts.google.com/specimen/Anton">Anton</a> (OFL). Contributors' pictures come from GitHub.</div>
   </div>
 </section>
 </main>
@@ -170,8 +235,5 @@ make match FUNC=0x…</pre></li>
 
 <div id="tip"></div>
 <noscript><p class="err">This page draws itself with JavaScript. The plain list is in <a href="todo.md">todo.md</a>.</p></noscript>
-<script src="vendor/d3.min.js"></script>
-<script src="vendor/motion.min.js"></script>
-<script src="app.js"></script>
 </body>
 </html>

@@ -71,19 +71,50 @@ button, input { font: inherit; color: inherit; }
 /* --- hero: a night over the city ------------------------------------------ */
 .hero { position: relative; overflow: hidden; isolation: isolate; padding: 72px 0 0; min-height: 780px; }
 .scene { position: absolute; inset: 0; z-index: -1; background: var(--sky); }
-#sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+#sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; will-change: transform; }
 #sky circle { fill: var(--star); }
-#sky .tw { animation: tw 6s ease-in-out infinite; }
-@keyframes tw { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+/* everything that moves here does it by transform or opacity alone, which the browser composites without repainting */
+#twinkles i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--star); animation: tw 6s ease-in-out infinite; }
+@keyframes tw { 0%, 100% { opacity: .9; } 50% { opacity: .15; } }
 .beam {
-  position: absolute; left: 64%; bottom: 60px; width: 2400px; height: 2400px; margin-left: -1200px; margin-bottom: -1200px;
-  background: conic-gradient(from -4deg at 50% 50%, transparent 0deg, rgba(var(--beam), .13) 2deg, rgba(var(--beam), .2) 4deg, rgba(var(--beam), .13) 6deg, transparent 8deg);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0, #000 22%, transparent 56%); mask-image: radial-gradient(circle at 50% 50%, #000 0, #000 22%, transparent 56%);
-  animation: sweep 17s ease-in-out infinite alternate; pointer-events: none; mix-blend-mode: screen;
+  position: absolute; left: 64%; bottom: 60px; width: 140px; height: 900px; margin-left: -70px; transform-origin: 50% 100%;
+  background: conic-gradient(from -4deg at 50% 100%, transparent, rgba(var(--beam), .13) 2deg, rgba(var(--beam), .2) 4deg, rgba(var(--beam), .13) 6deg, transparent 8deg);
+  -webkit-mask-image: linear-gradient(0deg, #000 40%, transparent); mask-image: linear-gradient(0deg, #000 40%, transparent);
+  animation: sweep 17s ease-in-out infinite alternate; pointer-events: none;
 }
 .beam.b2 { left: 83%; animation-duration: 23s; animation-direction: alternate-reverse; opacity: .7; }
 @keyframes sweep { from { transform: rotate(-34deg); } to { transform: rotate(22deg); } }
-#skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 360px; display: block; overflow: visible; }
+
+/* --- police helicopters: all black, flown and aimed by app.js ------------- */
+.heli { position: absolute; left: -46px; top: -20px; width: 92px; height: 40px; will-change: transform; }
+.craft { position: relative; }
+.craft svg { position: relative; display: block; width: 92px; height: 40px; overflow: visible; fill: var(--near); stroke: var(--near); stroke-width: .8; }
+.craft .rail { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+.craft .disc { fill-opacity: .6; }
+.craft .blur { fill-opacity: .45; stroke: none; }
+.rotor { position: absolute; left: 12px; top: 5px; width: 96px; height: 3px; border-radius: 2px; background: var(--near); animation: rotor .07s linear infinite; }
+@keyframes rotor { 50% { transform: scaleX(.2); } }
+.tail { position: absolute; left: 8px; top: 7px; width: 2px; height: 16px; background: var(--near); animation: tail .09s linear infinite; }
+@keyframes tail { to { transform: rotate(360deg); } }
+/* the one light on a helicopter: the red beacon on its tail, each flashing at its own rate */
+.lamp { position: absolute; left: 8px; top: 7px; width: 3px; height: 3px; border-radius: 50%; background: #92211e; box-shadow: 0 0 5px 2px rgba(146, 33, 30, .55); animation: beacon 1.15s linear infinite; }
+#patrol .lamp { animation-duration: 1.7s; }
+@keyframes beacon { 0%, 14%, 100% { opacity: .1; } 3%, 9% { opacity: 1; } }
+/* 400px long as drawn; app.js stretches it from the lamp past where the light lands. Soft all round: its
+   sides are blurred and its far end fades to nothing */
+.search {
+  position: absolute; left: -75px; top: 0; width: 150px; height: 400px; transform-origin: 75px 0; will-change: transform;
+  background: conic-gradient(from 169.4deg at 50% 0, transparent, rgba(var(--beam), .06) 3deg, rgba(var(--beam), .18) 7deg, rgba(var(--beam), .25) 10.6deg, rgba(var(--beam), .18) 14.2deg, rgba(var(--beam), .06) 18.2deg, transparent 21.2deg);
+  -webkit-mask-image: linear-gradient(#000 20%, rgba(0, 0, 0, .6) 60%, transparent 96%); mask-image: linear-gradient(#000 20%, rgba(0, 0, 0, .6) 60%, transparent 96%);
+  filter: blur(3px);
+}
+#patrol { position: absolute; left: 0; top: 0; }
+#patrol .heli { opacity: .9; }
+.hero.away .scene * { animation-play-state: paused !important; }
+
+#skyline { position: absolute; left: 0; right: 0; bottom: 0; height: 360px; }
+#skyline > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+#skyline .spot { position: absolute; left: 0; top: 0; will-change: transform; }
 #skyline .far { fill: var(--far); }
 #skyline .mid { fill: var(--mid); }
 #skyline .near { fill: var(--near); }
@@ -92,13 +123,15 @@ button, input { font: inherit; color: inherit; }
 #skyline .win.b { fill: color-mix(in srgb, var(--win-off) 60%, var(--mid)); }
 #skyline .win.lit { fill: var(--win); }
 #skyline .win.b.lit { fill: color-mix(in srgb, var(--win) 62%, var(--mid)); }
-#skyline .win.tw { animation: tw 5s ease-in-out infinite; }
-#skyline .fig { fill: var(--near); stroke: var(--near); stroke-linecap: round; stroke-linejoin: round; }
-#skyline .fig path { fill: none; stroke-width: 2.3; }
-#skyline .fig path:first-child { fill: var(--near); stroke-width: .6; }
-#skyline .fig .arm { stroke-width: 1.8; }
-#skyline .fig .torso { stroke-width: 4.4; }
-#skyline .fig circle { stroke: none; }
+#skyline .fig { stroke: var(--near); stroke-linecap: round; stroke-linejoin: round; }
+#skyline .fig .ink, #skyline .fig .rim { color: var(--near); }
+/* not under #skyline: these have to reach into the copy that <use> makes for the lit edge */
+.pose { fill: currentColor; stroke: currentColor; }
+.pose path { fill: none; stroke-width: 2.3; }
+.pose .cape { fill: currentColor; stroke-width: .6; }
+.pose .arm { stroke-width: 1.8; }
+.pose .torso { stroke-width: 4.4; }
+.pose circle { stroke: none; }
 #skyline .fig .rope { stroke-width: .9; }
 .scene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(180deg, transparent, var(--bg)); }
 
@@ -270,8 +303,12 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .blk .n small { display: inline; font: 12px var(--mono); margin-left: 6px; }
 
 /* --- start here ------------------------------------------------------------ */
-.start { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 20px; align-items: start; }
-.how { position: sticky; top: 72px; }
+.start { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 20px; }
+@media (min-width: 1001px) { /* side by side: the steps set the height, the list fills it and scrolls if it is longer */
+  .ready { display: flex; flex-direction: column; }
+  #next { flex: 1; contain: size; display: flex; flex-direction: column; overflow-y: auto; }
+  #next .next { flex: 1 0 auto; }
+}
 .next { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 6px; border-top: 1px solid var(--line); }
 .next:first-child { border-top: 0; }
 .next b { display: block; font: 600 14px var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -297,7 +334,8 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .tbl td { padding: 9px 10px; border-top: 1px solid var(--line); }
 .tbl th:nth-child(2), .tbl th:nth-child(3), .tbl td:nth-child(2), .tbl td:nth-child(3) { text-align: right; font-family: var(--mono); }
 .tbl td:last-child { color: var(--dim); font-size: 14px; }
-#board { margin-bottom: 0; overflow-x: auto; }
+#board { margin: 20px 0 0; overflow-x: auto; }
+#board h3 ~ h3 { margin-top: 28px; }
 .steps { counter-reset: s; list-style: none; padding: 0; margin: 18px 0 0; }
 .steps li { counter-increment: s; position: relative; padding: 0 0 22px 46px; }
 .steps li:last-child { padding-bottom: 0; }
@@ -346,11 +384,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
   .stats div:nth-child(3) { border-left: 0; padding-left: 0; }
   .fine { grid-template-columns: 1fr; gap: 18px; }
   .start { grid-template-columns: 1fr; }
-  .how { position: relative; top: 0; }
 }
 @media (max-width: 640px) {
   .wrap { padding: 0 14px; }
-  .top { gap: 10px; padding: 8px 12px; }
+  /* no blur: a phone would redo it on every frame of whatever moves underneath */
+  .top { gap: 10px; padding: 8px 12px; background: color-mix(in srgb, var(--bg) 94%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .top nav { min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10px calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 10px calc(100% - 22px), transparent); }
   .top nav::-webkit-scrollbar { display: none; }
   .top nav a { white-space: nowrap; padding: 8px 9px; }
@@ -360,7 +398,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
   #skyline { height: 240px; }
   .key #gen { margin-left: 0; }
   .stage { height: min(62vh, 560px); min-height: 380px; }
-  #view button { padding: 7px 9px; font-size: 13px; }
+  #view { display: flex; width: 100%; }
+  #view button { flex: 1 0 auto; padding: 7px 6px; font-size: 13px; white-space: nowrap; }
   .find { flex-basis: 100%; }
   .zoom { margin-left: auto; }
   .zoom button { padding: 8px 14px; }
@@ -371,15 +410,29 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
   .lib { grid-template-columns: 78px minmax(0, 1fr) 52px; }
   .area { grid-template-columns: minmax(0, 1fr) 112px; }
   .area .stack { grid-column: 1 / 3; grid-row: 2; }
-  .rec { grid-template-columns: 86px minmax(0, 1fr); }
+  .rec { grid-template-columns: 102px minmax(0, 1fr); }
   .saga { grid-template-columns: 1fr; gap: 10px; }
   #board td:nth-child(4)::after { content: ""; display: block; width: 200px; } /* the table scrolls sideways; keep its rows short (cells ignore min-width) */
   .next { grid-template-columns: 62px minmax(0, 1fr); }
   .next .copy { grid-column: 2; justify-self: start; }
   .how { padding: 18px 16px; }
 }
+@media (max-width: 380px) { /* the three views' names go onto two lines */
+  #view button { flex: 1 1 auto; white-space: normal; line-height: 1.2; }
+}
+
+/* --- questions, and one function's source (app.js fills #detail) ----------- */
+.faq { padding-top: 4px; padding-bottom: 4px; }
+.faq details + details { border-top: 1px solid var(--line); }
+.faq summary { padding: 13px 0; font-weight: 700; cursor: pointer; }
+.faq summary:hover { color: var(--accent); }
+.faq p { margin: 0 0 14px; color: var(--dim); }
+#detail .src { margin: 12px 0 0; }
+#detail .src pre { margin: 0; max-height: 340px; overflow: auto; padding: 10px 12px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r2); font: 12.5px/1.6 var(--mono); tab-size: 4; }
+#detail .src a { display: inline-block; margin-top: 6px; font-size: 13px; }
+.rec a.fn, .next b a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 60%, transparent); text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .beam, #sky .tw, #skyline .win.tw { animation: none; }
+  .scene * { animation: none !important; }
   .reveal { opacity: 1; transform: none; }
 }
