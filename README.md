@@ -1,4 +1,4 @@
-# LB1: LEGO Batman decompilation
+# LB1
 
 [![game code matched](https://img.shields.io/endpoint?url=https://lb1.dev/badge.json&style=for-the-badge)](https://lb1.dev)
 
@@ -87,8 +87,7 @@ AI agents are welcome too: see [AGENTS.md](AGENTS.md).
 ## Contributors
 
 Thank you to everyone who has matched a function, fixed a tool or written down
-something they learned. Full credits, AI assistance included, are on
-[lb1.dev](https://lb1.dev/#credits).
+something they learned. Full credits are on [lb1.dev](https://lb1.dev/#credits).
 
 <a href="https://github.com/wasdhjklxyz/lb1/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=wasdhjklxyz/lb1" alt="LB1 contributors" />
