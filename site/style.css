@@ -247,7 +247,12 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .filemap u { display: block; height: 100%; width: 0; background: var(--good); }
 .filesecs { display: flex; margin-top: 6px; font: 12px var(--mono); color: var(--dim); }
 .filesecs span { flex: 0 1 0; min-width: 0; overflow: hidden; }
-#exe .two, #filetable { margin-top: 20px; }
+#exeview { display: none; } /* the map's third view, in place of the other two */
+#map.exe #exeview { display: block; }
+#map.exe > .sub, #map.exe :is(#mode, .find, .chk, .zoom, .mapwrap, #detail) { display: none; }
+#exeview > .sub { margin-top: 0; }
+#exeview .two, #exeview details { margin-top: 20px; }
+#exeview summary { cursor: pointer; font-weight: 700; }
 #filetable { overflow-x: auto; }
 #filetable :is(th, td):nth-child(2) { text-align: left; }
 #filetable td { white-space: nowrap; } /* scrolls sideways on a phone */
@@ -351,6 +356,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
   #skyline { height: 240px; }
   .key #gen { margin-left: 0; }
   .stage { height: min(62vh, 560px); min-height: 380px; }
+  #view button { padding: 7px 9px; font-size: 13px; }
   .find { flex-basis: 100%; }
   .zoom { margin-left: auto; }
   .zoom button { padding: 8px 14px; }

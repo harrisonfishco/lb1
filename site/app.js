@@ -635,7 +635,12 @@
     return place;
   }
   const places = [
-    seg("#view", v => { S.view = v; S.hover = null; sel.call(zoom.transform, T[v]); legend(); draw(); move(cv, { opacity: [.2, 1] }, { duration: .35 }); }),
+    seg("#view", v => {
+      $("#map").classList.toggle("exe", v === "exe");
+      if (v === "exe") return;
+      places.forEach(p => p(false)); // #mode had no size while the exe was up
+      S.view = v; S.hover = null; sel.call(zoom.transform, T[v]); legend(); draw(); move(cv, { opacity: [.2, 1] }, { duration: .35 });
+    }),
     seg("#mode", v => { S.mode = v; legend(); draw(); }),
   ];
   $("#labels").onchange = e => { S.labels = e.target.checked; draw(); };
@@ -703,6 +708,10 @@
     $$(".f", files).forEach(el => el.classList.toggle("hide", !!s && !el.title.toLowerCase().includes(s)));
   });
   function only(l) { units.forEach(u => u.on = u.lib === l); sync(); }
+  function toMap() { // from further down the page, to a view that has the canvas
+    if ($("#map").classList.contains("exe")) $('#view [data-v="addr"]').click();
+    $("#map").scrollIntoView();
+  }
 
   const chip = $("#chip");
   function blocker(code) {
@@ -750,7 +759,7 @@
     const el = e.target.closest(".lib");
     if (!el) return;
     const l = libs[el.dataset.l];
-    only(l); $("#map").scrollIntoView();
+    only(l); toMap();
     setTimeout(() => flyTo(l), 500);
   });
 
@@ -760,7 +769,7 @@
     `<div class="stack"><u data-w="${(100 * mb / bytes).toFixed(2)}"></u><u data-w="${(100 * sb / bytes).toFixed(2)}"></u></div>` +
     `<div class="pc">${down(100 * mb / bytes, 1)}%<small>${num(nm)} of ${num(nf)}</small></div></div>`).join("") +
     '<p class="sub" style="margin:12px 6px 0;font-size:13px">Sorted by source file name, so it is rough: code whose file has no real name yet, or that has no file, sits in the last row.</p>';
-  // --- the exe: what the whole file takes ----------------------------------------------------------
+  // --- the map's third view: what the whole file takes ----------------------------------------------
   const X = D.exe, [exeDone, exeSize] = X.file, inFile = X.areas.filter(r => r[0] !== ".data zeroed");
   $("#exesub").textContent = "Matching the code is half of it. The goal is all of LEGOBatman.exe from source, until its hash is the original's: " +
     down(100 * exeDone / exeSize, 2) + "% of its " + num(exeSize) + " bytes come out of our source today.";
@@ -776,7 +785,7 @@
     }).join("");
   }
   $("#tosame").insertAdjacentHTML("beforeend", '<p class="sub" style="margin:12px 6px 0;font-size:13px">The order of functions and data, and the header fields, can only be compared once it links.</p>');
-  $("#filetable").innerHTML = '<h3>Every part of the file</h3><table class="tbl"><thead><tr><th>Section</th><th>Holds</th><th>Bytes</th><th>From source</th></tr></thead><tbody>' +
+  $("#filetable").innerHTML = '<table class="tbl"><thead><tr><th>Section</th><th>Holds</th><th>Bytes</th><th>From source</th></tr></thead><tbody>' +
     X.areas.map(([sec, what, size, done]) => `<tr><td>${esc(sec)}</td><td>${esc(what)}</td><td>${num(size)}</td><td>${down(100 * done / size || 0, 1)}%</td></tr>`).join("") +
     "</tbody></table>";
 
@@ -824,7 +833,7 @@
     const el = e.target.closest(".blk");
     if (!el || e.target.closest("a")) return;
     blocker(el.dataset.b);
-    if (S.blk) $("#map").scrollIntoView();
+    if (S.blk) toMap();
   });
 
   // --- start here ---------------------------------------------------------------------------------
@@ -871,5 +880,8 @@
   palette(); legend(); resize();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => places.forEach(p => p(false)));
   let timer;
-  new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => { if (Math.round(stage.clientWidth) !== W || Math.round(stage.clientHeight) !== H) resize(); }, 120); }).observe(stage);
+  new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(() => { if (stage.clientWidth && (Math.round(stage.clientWidth) !== W || Math.round(stage.clientHeight) !== H)) resize(); }, 120); }).observe(stage); // no width: the exe view is up
+  // lb1.dev/#exe, which the README links to, is the map's third view
+  function fromHash() { if (location.hash !== "#exe") return; $('#view [data-v="exe"]').click(); $("#map").scrollIntoView(); }
+  addEventListener("hashchange", fromHash); fromHash();
 })();
