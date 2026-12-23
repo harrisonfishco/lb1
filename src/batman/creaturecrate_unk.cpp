@@ -646,7 +646,7 @@ struct TORPEDOPACKET {
 };
 struct EXPLOSION {
   u8 pad0[8];
-  GameObject_s *object; // 0x08
+  GameObject_s *target; // 0x08
   u8 pad0c[0x1c - 0xc];
   f32 time;     // 0x1c
   f32 duration; // 0x20
@@ -738,9 +738,9 @@ void FUN_004c6fa0(Unk4c6fa0Obj *obj, i32 arg);
 i32 qrand(void);
 void DebFreeInstantly(i32 *handle);
 
+#define object ((MGO_Obj_s *)obj)
 // STUB: LEGOBATMAN 0x0043b970
 i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
-  MGO_Obj_s *object = (MGO_Obj_s *)obj;
   nuvec_s momentum;
   nuvec_s position;
   i32 debris[4];
@@ -773,7 +773,9 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
     DynamicGrapple_Detach(obj);
     Shards_HandleLostObj(g_unk00960894, obj);
     i32 part_debris = -1;
-    memset(debris, -1, sizeof(debris));
+    for (i = 0; i < 4; ++i) {
+      debris[i] = -1;
+    }
     if (reason != 4) {
       if (object->p54->model_flags & 0x4000000) {
         debris[0] = 0x26;
@@ -907,9 +909,9 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
     object->death_timer = 0.0f;
     if (object->dead != 2) {
       object->dead = 1;
-      if (object->dead != 2) {
-        object->dead = 1;
-      }
+    }
+    if (object->dead != 2) {
+      object->dead = 1;
     }
     if (object->dead == 1) {
       object->v8c = object->position;
@@ -938,28 +940,25 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
           ~(u8)((unsigned __int64)1
                 << (object->group_index -
                     object->group_row * object->group->count_across));
-      group = object->group;
-      if (group->leader == (MGO_Member_s *)object) {
-        group->leader = NULL;
-        group = object->group;
-        if (group->flags & 4) {
-          for (i = group->member_count - 1; i >= 0; --i) {
+      if (object->group->leader == (MGO_Member_s *)object) {
+        object->group->leader = NULL;
+        if (object->group->flags & 4) {
+          for (i = object->group->member_count - 1; i >= 0; --i) {
             if (object->group->members[i] != NULL) {
               candidate = object->group->members[i]->owner;
               if (object != candidate && (candidate->flags1fc & 1) != 0 &&
                   (candidate->flags1fc & 0x1000) != 0 && candidate->dead == 0) {
-                group->leader = (MGO_Member_s *)candidate;
+                object->group->leader = (MGO_Member_s *)candidate;
                 break;
               }
             }
           }
         } else {
           for (i = 0; i < object->group->member_count; ++i) {
-            group = object->group;
             if (object->group->members[i] == NULL) {
               continue;
             }
-            candidate = group->members[i]->owner;
+            candidate = object->group->members[i]->owner;
             if (candidate != NULL) {
               if (object != candidate && (candidate->flags1fc & 1) != 0 &&
                   (candidate->flags1fc & 0x1000) != 0 && candidate->dead == 0) {
@@ -967,7 +966,7 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
                 break;
               }
             } else {
-              group->members[i] = NULL;
+              object->group->members[i] = NULL;
             }
           }
         }
@@ -1013,9 +1012,10 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       }
     }
     if (object->b24c == -1) {
-      for (i = 0; i < 32; ++i) {
-        if (Bolt[i].active != 0 && Bolt[i].owner == obj) {
-          Bolt[i].owner = NULL;
+      BOLT *bolt = Bolt;
+      for (i = 0; i < 32; ++i, ++bolt) {
+        if (bolt->active != 0 && bolt->owner == obj) {
+          bolt->owner = NULL;
         }
       }
       part = Part;
@@ -1025,44 +1025,45 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
         }
       }
       if (Explosion[0].time < Explosion[0].duration &&
-          Explosion[0].object == obj) {
-        Explosion[0].object = NULL;
+          Explosion[0].target == obj) {
+        Explosion[0].target = NULL;
       }
       if (Explosion[1].time < Explosion[1].duration &&
-          Explosion[1].object == obj) {
-        Explosion[1].object = NULL;
+          Explosion[1].target == obj) {
+        Explosion[1].target = NULL;
       }
       if (Explosion[2].time < Explosion[2].duration &&
-          Explosion[2].object == obj) {
-        Explosion[2].object = NULL;
+          Explosion[2].target == obj) {
+        Explosion[2].target = NULL;
       }
       if (Explosion[3].time < Explosion[3].duration &&
-          Explosion[3].object == obj) {
-        Explosion[3].object = NULL;
+          Explosion[3].target == obj) {
+        Explosion[3].target = NULL;
       }
       if (Explosion[4].time < Explosion[4].duration &&
-          Explosion[4].object == obj) {
-        Explosion[4].object = NULL;
+          Explosion[4].target == obj) {
+        Explosion[4].target = NULL;
       }
       if (Explosion[5].time < Explosion[5].duration &&
-          Explosion[5].object == obj) {
-        Explosion[5].object = NULL;
+          Explosion[5].target == obj) {
+        Explosion[5].target = NULL;
       }
       if (Explosion[6].time < Explosion[6].duration &&
-          Explosion[6].object == obj) {
-        Explosion[6].object = NULL;
+          Explosion[6].target == obj) {
+        Explosion[6].target = NULL;
       }
       if (Explosion[7].time < Explosion[7].duration &&
-          Explosion[7].object == obj) {
-        Explosion[7].object = NULL;
+          Explosion[7].target == obj) {
+        Explosion[7].target = NULL;
       }
     }
     if (terminal_kill != 0 && object->b24c == -1) {
       if (requested_reason == 5) {
+      disable:
         object->flags1fc &= ~0x1000;
         object->reset_mode = 4;
       } else {
-        i32 persistent = object->respawnable;
+        u32 persistent = object->respawnable;
         i32 respawn = 0;
         MGO_Creature_s *creature = NULL;
         if ((object->flags1f8 & 0x4000) != 0 &&
@@ -1083,13 +1084,15 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
               limit = object->respawn_count + 1;
             }
             if (object->respawn_count < limit) {
-              persistent = 1;
-              respawn = 1;
+              goto do_respawn;
             }
           }
         }
-        if (persistent) {
-          if (respawn && creature != NULL) {
+        if (!(persistent > 0))
+          goto disable;
+        if (respawn) {
+        do_respawn:
+          if (creature != NULL) {
             object->flags1fc &= ~0x1000;
             object->reset_mode = 1;
             f32 delay = (f32)(1.0 - ((f64)g_unk009c59cc[1] - 1.0) / 9.0);
@@ -1102,14 +1105,12 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
               object->spawn_delay = (f32)(qrand() * (f64)(1.0f / 65535.0f) *
                                           2.0 * (f64)object->spawn_delay);
             }
-          } else {
-            object->invulnerable_timer = 1.0f;
+            goto done;
           }
-        } else {
-          object->flags1fc &= ~0x1000;
-          object->reset_mode = 4;
         }
+        object->invulnerable_timer = 1.0f;
       }
+    done:;
     }
     if (object->torpedo != NULL && object->b24c == -1) {
       FreeTorpedoPacket(&object->torpedo);
@@ -1122,6 +1123,8 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
   }
   return 1;
 }
+
+#undef object
 
 struct PTH_Tab_s {
   char pad0[4];

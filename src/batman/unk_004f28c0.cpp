@@ -344,12 +344,12 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
 #define S g_unk009cce50[index]
 #define SOBJ ((Unk004f3070Obj *)S.obj)
 
-// STUB: LEGOBATMAN 0x004f3370
+// FUNCTION: LEGOBATMAN 0x004f3370
 static void FUN_004f3370(u32 index) {
   if (index >= 2) {
     return;
   }
-  if (S.obj == 0 || S.target == 0 || (SOBJ->flags & 2) == 0) {
+  if (S.obj == 0 || S.target == 0 || ((SOBJ->flags >> 1) & 1) == 0) {
     return;
   }
   f32 t = S.f20 + FRAMETIME;

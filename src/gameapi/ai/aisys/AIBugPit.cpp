@@ -9039,13 +9039,13 @@ float *BugPitProcNode::FUN_006bd010(void *owner) {
     rnd.z = FUN_006af920(-hi, hi);
     AIVec t;
     t.x = rnd.x + cell->pos[0];
-    t.z = cell->pos[2] + rnd.x;
-    p = t;
+    t.z = cell->pos[2] + rnd.z;
+    BugPitCopyVec(p, t);
     p.y = y;
-    if (box != 0 &&
-        (!NuVecInBoxInline(&p.x, &box->lo.x, &box->hi.x) ||
-         FUN_006b00e0(box->points, box->count, (BugPitLerpVec *)&p) == 0)) {
-      bad = 1;
+    bad = box != 0 &&
+          (!NuVecInBoxInline(&p.x, &box->lo.x, &box->hi.x) ||
+           FUN_006b00e0(box->points, box->count, (BugPitLerpVec *)&p) == 0);
+    if (bad) {
       if (tries <= 1) {
         AIVec out;
         if (BugPitSeqEval((BugPitSeq *)box, FUN_006afa10(box, &p, 1), (int)&out,
@@ -9053,8 +9053,6 @@ float *BugPitProcNode::FUN_006bd010(void *owner) {
           BugPitCopyVec(p, out);
         }
       }
-    } else {
-      bad = 0;
     }
     Unk006b93a0Grid *g2 = o->grid;
     AIVec d;

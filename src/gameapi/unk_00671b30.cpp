@@ -409,6 +409,9 @@ struct Acc00672540 {
     v[1] = 1.0f;
   }
 };
+static const f32 kMin = 1.0f;
+static const f32 kMax = 5.0f;
+static const f32 kAcc = 10.0f;
 
 struct Cls00672540 {
   char pad0[0x40];
@@ -436,11 +439,11 @@ void Cls00672540::Fn(i32 i) {
     f54[i] = (f32)((i32)(f64[i] + 0.5) + s);
   }
   static Acc00672540 acc;
-  f32 t;
+  double t;
   if (f74[i] != 0.0f) {
-    f32 v = 10.0 * FRAMETIME + acc.v[i];
+    f32 v = kAcc * FRAMETIME + acc.v[i];
     acc.v[i] = v;
-    acc.v[i] = v < g_unk0086ed50 ? v : g_unk0086ed50;
+    acc.v[i] = v < kMax ? v : kMax;
     if (f74[i] != 0.0f) {
       t = f74[i] + f64[i];
     } else {
@@ -449,10 +452,11 @@ void Cls00672540::Fn(i32 i) {
   } else {
     t = f54[i];
   }
-  f64[i] = SeekLinearF(f64[i], t, acc.v[i] * FRAMETIME);
-  f6c[i] = (f64[i] - prev) / FRAMETIME;
-  if (f54[i] == f64[i] && f74[i] == 0.0f) {
-    acc.v[i] = 1.0f;
+  f32 *p = &f64[i];
+  *p = SeekLinearF(*p, t, acc.v[i] * FRAMETIME);
+  f6c[i] = (*p - prev) / FRAMETIME;
+  if (!(f64[i] != f54[i]) && f74[i] == 0.0f) {
+    acc.v[i] = kMin;
     f6c[i] = 0.0f;
     i32 n = ((Unk6723b0View *)this)->Sum();
     while (f64[i] < 0.0f) {
@@ -466,11 +470,7 @@ void Cls00672540::Fn(i32 i) {
     ((Unk672490View *)this)
         ->Fn(i, ((Unk6723b0View *)this)->FindNth((i32)f64[i] % n));
     if (f6c[i] == 0.0f && f4c[i] < 11) {
-      i32 x = f4c[i];
-      if (f6c[i] != 0.0f) {
-        x = 0x10;
-      }
-      f40[i] = x;
+      f40[i] = f6c[i] != 0.0f ? 0x10 : f4c[i];
     }
   }
 }
@@ -1304,7 +1304,7 @@ struct Cls00673be0 {
   void Fn(i32 a);
 };
 
-// STUB: LEGOBATMAN 0x00673be0
+// FUNCTION: LEGOBATMAN 0x00673be0
 void Cls00673be0::Fn(i32 a) {
   if (f48 == 0) {
     return;
@@ -1314,9 +1314,10 @@ void Cls00673be0::Fn(i32 a) {
   Unk672870Al p0;
   Unk672870Al pos;
   f32 *src = (f32 *)&g_unk00acae30[a];
-  p0.x = src[0];
-  p0.y = src[1];
-  p0.z = src[2];
+  f32 *dst = &p0.x;
+  dst[0] = src[0];
+  dst[1] = src[1];
+  dst[2] = src[2];
   pos.x = *(f32 *)(GameCam + 0x11c);
   pos.z = *(f32 *)(GameCam + 0x124);
   Unk672870Al dir;
@@ -1670,7 +1671,7 @@ struct Unk674610Vec3 {
   f32 x, y, z;
 };
 
-// STUB: LEGOBATMAN 0x00674610
+// FUNCTION: LEGOBATMAN 0x00674610
 void Cls00674610::Fn(i32 a) {
   i32 idx = ((Unk6723e0View *)this)->Select(a);
   if (idx < 0) {
@@ -1687,7 +1688,9 @@ void Cls00674610::Fn(i32 a) {
   FUN_00612090();
   i16 cur = ((Pl00674610 *)Player[idx])->f15b0;
   if (((i16 *)(p4 + 0x84))[a] != cur) {
-    if (FUN_00427de0(Player[idx], ((i16 *)(p4 + 0x84))[a],
+    i16 *temp17 = (i16 *)(p4 + 0x84);
+
+    if (FUN_00427de0(Player[idx], (temp17)[a],
                      ((Pl00674610 *)Player[idx])->f15b0, 0) == 0) {
       ((Cls00673370 *)this)->FUN_00673130(a, 0);
       return;

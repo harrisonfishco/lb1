@@ -74,3 +74,302 @@ extern "C" void PCDeviceLoadFileUnk(char *path, u32 c) {
     }
   }
 }
+
+extern u8 PCDeviceStateCacheEnabled;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCalls.cpp
+// FUNCTION: LEGOBATMAN 0x00531660
+extern "C" void PCDeviceToggleStateCache(void) {
+  PCDeviceStateCacheEnabled = PCDeviceStateCacheEnabled == 0;
+}
+
+struct PC_DEVICE_STATE_CACHE {
+  PC_DEVICE_STATE_CACHE();
+  void Invalidate();
+};
+// FUNCTION: LEGOBATMAN 0x005318b0
+PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() { Invalidate(); }
+
+struct CpuVendorWords {
+  i32 word0;
+  i32 word1;
+  i32 word2;
+};
+
+// GLOBAL: LEGOBATMAN 0x009d6c60
+extern i32 CpuVendor;
+// GLOBAL: LEGOBATMAN 0x009d6c64
+extern u32 CpuHas3dNow;
+// GLOBAL: LEGOBATMAN 0x009d6c68
+extern u32 CpuHasSse;
+// GLOBAL: LEGOBATMAN 0x009d6c6c
+extern u32 CpuHasSse2;
+// GLOBAL: LEGOBATMAN 0x009d6c70
+extern u32 CpuExtendedLeafMax;
+// GLOBAL: LEGOBATMAN 0x009d6c74
+extern u32 CpuExtendedFeatures;
+// GLOBAL: LEGOBATMAN 0x009d6c7c
+extern i32 CpuHasCpuid;
+// GLOBAL: LEGOBATMAN 0x009d6c80
+extern i32 CpuBasicLeafMax;
+// GLOBAL: LEGOBATMAN 0x009d6c84
+extern u32 CpuProcessorType;
+// GLOBAL: LEGOBATMAN 0x009d6c88
+extern u32 CpuFamily;
+// GLOBAL: LEGOBATMAN 0x009d6c8c
+extern u32 CpuModel;
+// GLOBAL: LEGOBATMAN 0x009d6c90
+extern u32 CpuStepping;
+// GLOBAL: LEGOBATMAN 0x009d6c94
+extern u8 CpuBrandIndex;
+// GLOBAL: LEGOBATMAN 0x009d6c9c
+extern u32 CpuHasFpu;
+// GLOBAL: LEGOBATMAN 0x009d6ca0
+extern u32 CpuHasVme;
+// GLOBAL: LEGOBATMAN 0x009d6ca4
+extern u32 CpuHasDe;
+// GLOBAL: LEGOBATMAN 0x009d6ca8
+extern u32 CpuHasPse;
+// GLOBAL: LEGOBATMAN 0x009d6cac
+extern u32 CpuHasTsc;
+// GLOBAL: LEGOBATMAN 0x009d6cb0
+extern u32 CpuHasMsr;
+// GLOBAL: LEGOBATMAN 0x009d6cb4
+extern u32 CpuHasPae;
+// GLOBAL: LEGOBATMAN 0x009d6cb8
+extern u32 CpuHasMce;
+// GLOBAL: LEGOBATMAN 0x009d6cbc
+extern u32 CpuHasCx8;
+// GLOBAL: LEGOBATMAN 0x009d6cc0
+extern u32 CpuHasApic;
+// GLOBAL: LEGOBATMAN 0x009d6cc4
+extern u32 CpuHasMtrr;
+// GLOBAL: LEGOBATMAN 0x009d6cc8
+extern u32 CpuHasPge;
+// GLOBAL: LEGOBATMAN 0x009d6ccc
+extern u32 CpuHasMca;
+// GLOBAL: LEGOBATMAN 0x009d6cd0
+extern u32 CpuHasCmov;
+// GLOBAL: LEGOBATMAN 0x009d6cd4
+extern u32 CpuHasMmx;
+// GLOBAL: LEGOBATMAN 0x009d6d08
+extern i32 CpuFeaturesDetected;
+// GLOBAL: LEGOBATMAN 0x0094e440
+extern CpuVendorWords CpuVendorAmd;
+// GLOBAL: LEGOBATMAN 0x0094e450
+extern CpuVendorWords CpuVendorCyrix;
+// GLOBAL: LEGOBATMAN 0x0094e460
+extern CpuVendorWords CpuVendorName;
+// GLOBAL: LEGOBATMAN 0x0094e470
+extern CpuVendorWords CpuVendorNoCpuid;
+// GLOBAL: LEGOBATMAN 0x0094e480
+extern CpuVendorWords CpuVendorIntel;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCalls.cpp
+// FUNCTION: LEGOBATMAN 0x005318c0
+extern "C" void CpuDetectFeatures(void) {
+  __asm {
+    pushfd
+    pop eax
+    mov ecx, eax
+    xor eax, 0x200000
+    push eax
+    popfd
+    pushfd
+    pop eax
+    xor eax, ecx
+    jne has_cpuid
+    mov CpuHasCpuid, 0
+    mov CpuBasicLeafMax, 0
+    mov ebx, CpuVendorNoCpuid.word0
+    mov edx, CpuVendorNoCpuid.word1
+    mov ecx, CpuVendorNoCpuid.word2
+    mov CpuVendorName.word0, ebx
+    mov CpuVendorName.word1, edx
+    mov CpuVendorName.word2, ecx
+    jmp done
+  has_cpuid:
+    mov CpuHasCpuid, 1
+    mov eax, 0
+    cpuid
+    mov CpuBasicLeafMax, eax
+    mov CpuVendorName.word0, ebx
+    mov CpuVendorName.word1, edx
+    mov CpuVendorName.word2, ecx
+    cmp ebx, CpuVendorIntel.word0
+    jne not_intel
+    cmp edx, CpuVendorIntel.word1
+    jne not_intel
+    cmp ecx, CpuVendorIntel.word2
+    jne not_intel
+    mov CpuVendor, 1
+    jmp vendor_known
+  not_intel:
+    cmp ebx, CpuVendorAmd.word0
+    jne not_amd
+    cmp edx, CpuVendorAmd.word1
+    jne not_amd
+    cmp ecx, CpuVendorAmd.word2
+    jne not_amd
+    mov CpuVendor, 2
+    jmp vendor_known
+  not_amd:
+    cmp ebx, CpuVendorCyrix.word0
+    jne not_cyrix
+    cmp edx, CpuVendorCyrix.word1
+    jne not_cyrix
+    cmp ecx, CpuVendorCyrix.word2
+    jne not_cyrix
+    mov CpuVendor, 3
+    jmp vendor_known
+  not_cyrix:
+    mov CpuVendor, 0
+  vendor_known:
+    cmp eax, 0
+    je done
+    mov eax, 1
+    cpuid
+    mov edi, eax
+    and edi, 0x3000
+    shr edi, 12
+    mov CpuProcessorType, edi
+    mov edi, eax
+    and edi, 0xf00
+    shr edi, 8
+    mov CpuFamily, edi
+    mov edi, eax
+    and edi, 0xf0
+    shr edi, 4
+    mov CpuModel, edi
+    mov edi, eax
+    and edi, 0xf
+    shr edi, 0
+    mov CpuStepping, edi
+    mov CpuBrandIndex, bl
+    mov edi, edx
+    and edi, 0x1
+    shr edi, 0
+    mov CpuHasFpu, edi
+    mov edi, edx
+    and edi, 0x2
+    shr edi, 1
+    mov CpuHasVme, edi
+    mov edi, edx
+    and edi, 0x1
+    shr edi, 0
+    mov CpuHasFpu, edi
+    mov edi, edx
+    and edi, 0x4
+    shr edi, 2
+    mov CpuHasDe, edi
+    mov edi, edx
+    and edi, 0x8
+    shr edi, 3
+    mov CpuHasPse, edi
+    mov edi, edx
+    and edi, 0x10
+    shr edi, 4
+    mov CpuHasTsc, edi
+    mov edi, edx
+    and edi, 0x20
+    shr edi, 5
+    mov CpuHasMsr, edi
+    mov edi, edx
+    and edi, 0x40
+    shr edi, 6
+    mov CpuHasPae, edi
+    mov edi, edx
+    and edi, 0x80
+    shr edi, 7
+    mov CpuHasMce, edi
+    mov edi, edx
+    and edi, 0x100
+    shr edi, 8
+    mov CpuHasCx8, edi
+    mov edi, edx
+    and edi, 0x200
+    shr edi, 9
+    mov CpuHasApic, edi
+    mov edi, edx
+    and edi, 0x1000
+    shr edi, 12
+    mov CpuHasMtrr, edi
+    mov edi, edx
+    and edi, 0x2000
+    shr edi, 13
+    mov CpuHasPge, edi
+    mov edi, edx
+    and edi, 0x4000
+    shr edi, 14
+    mov CpuHasMca, edi
+    mov edi, edx
+    and edi, 0x8000
+    shr edi, 15
+    mov CpuHasCmov, edi
+    mov edi, edx
+    and edi, 0x800000
+    shr edi, 23
+    mov CpuHasMmx, edi
+    mov eax, CpuVendor
+    cmp eax, 1
+    je intel_features
+    cmp eax, 2
+    je amd_features
+    cmp eax, 3
+    je cyrix_features
+    jmp done
+  intel_features:
+    mov edi, edx
+    and edi, 0x2000000
+    shr edi, 25
+    mov CpuHasSse, edi
+    mov edi, edx
+    and edi, 0x4000000
+    shr edi, 26
+    mov CpuHasSse2, edi
+    jmp done
+  amd_features:
+    mov edi, edx
+    and edi, 0x2000000
+    shr edi, 25
+    mov CpuHasSse, edi
+    mov eax, 0x80000000
+    cpuid
+    mov CpuExtendedLeafMax, eax
+    test eax, eax
+    je done
+    mov eax, 0x80000001
+    cpuid
+    mov CpuExtendedFeatures, edx
+    mov edi, edx
+    and edi, 0x80000000
+    shr edi, 31
+    mov CpuHas3dNow, edi
+    jmp done
+  cyrix_features:
+    mov eax, 0x80000000
+    cpuid
+    mov CpuExtendedLeafMax, eax
+    cmp eax, 0x80000000
+    jl done
+    mov eax, 0x80000001
+    cmp eax, CpuExtendedLeafMax
+    ja done
+    cpuid
+    mov CpuExtendedFeatures, edx
+    jmp done
+  done:
+  }
+  // The OS must also save the SSE registers: probe with an SSE instruction that
+  // faults without that support.
+  if (CpuVendor == 2 && CpuHasSse != 0) {
+    __try {
+      __asm orps xmm0, xmm0
+    } __except (1) { // EXCEPTION_EXECUTE_HANDLER
+      CpuHasSse = 0;
+    }
+  }
+  CpuFeaturesDetected = 1;
+}

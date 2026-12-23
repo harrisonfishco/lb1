@@ -1239,7 +1239,8 @@ typedef struct ADDGAMEMSG_s {
   u32 pad3c[4];
   i8 player; // 0x4c
   u8 b4d;
-  u16 w4e;
+  u8 b4e;
+  u8 b4f;
 } ADDGAMEMSG;
 
 // UpdateGameObjects: the game object and character config as this function
@@ -1249,7 +1250,13 @@ struct UgoCfg {
   u8 pad0[0x13c - 0x0];
   u32 flags13c; // 0x13c
   u8 pad1[0x14c - 0x140];
-  u32 flags14c; // 0x14c
+  union {
+    u32 flags14c;
+    struct {
+      u32 : 25;
+      u32 b14c_25 : 1;
+    };
+  }; // 0x14c
   u8 pad2[0x180 - 0x150];
   f32 update_distance[4]; // 0x180
   u8 update_interval[4];  // 0x190
@@ -1303,14 +1310,21 @@ struct UgoObj {
   f32 radius; // 0x1dc
   f32 height; // 0x1e0
   u8 pad6[0x1f8 - 0x1e4];
-  u32 flags1f8; // 0x1f8
-  union {
-    u32 flags1fc;
-    struct {
-      u32 : 14;
-      u32 jumping : 1;
-    };
-  }; // 0x1fc
+  u32 : 10;
+  u32 b1f8_10 : 1; // 0x1f8
+  u32 : 7;
+  u32 b1f8_18 : 1;
+  u32 : 0;
+  u32 b1fc_0 : 1; // 0x1fc
+  u32 : 1;
+  u32 b1fc_2 : 1;
+  u32 : 4;
+  u32 b1fc_7 : 1;
+  u32 : 4;
+  u32 b1fc_12 : 1;
+  u32 : 1;
+  u32 jumping : 1;
+  u32 : 0;
   u8 pad7[0x24a - 0x200];
   i16 platform;    // 0x24a
   i8 player_index; // 0x24c
@@ -1372,7 +1386,9 @@ struct UgoObj {
       u32 b130c_5 : 1;
     };
   }; // 0x130c
-  u32 flags1310; // 0x1310
+  u32 : 1;
+  u32 b1310_1 : 1; // 0x1310
+  u32 : 0;
   u8 pad30[0x133c - 0x1314];
   f32 f133c; // 0x133c
   u8 pad31[0x137c - 0x1340];
@@ -1382,9 +1398,29 @@ struct UgoObj {
   u8 pad33[0x13e4 - 0x13c8];
   f32 f13e4; // 0x13e4
   u8 pad34[0x140c - 0x13e8];
-  u32 flags140c; // 0x140c
+  u32 b140c_0 : 5; // 0x140c
+  u32 : 13;
+  u32 b140c_18 : 1;
+  u32 : 7;
+  u32 b140c_26 : 1;
+  u32 b140c_27 : 1;
+  u32 : 3;
+  u32 b140c_31 : 1;
   u8 pad35[0x1414 - 0x1410];
-  u32 flags1414; // 0x1414
+  union {
+    u32 flags1414;
+    struct {
+      u32 : 5;
+      u32 b1414_5 : 1;
+      u32 b1414_6 : 1;
+      u32 b1414_7 : 1;
+      u32 b1414_8 : 1;
+      u32 : 2;
+      u32 b1414_11 : 1;
+      u32 : 18;
+      u32 b1414_30 : 1;
+    };
+  }; // 0x1414
   u32 : 16;
   u32 b1418_16 : 1; // 0x1418
   u8 pad36[0x152c - 0x141c];
@@ -1573,9 +1609,9 @@ static __forceinline void UgoMove(UgoObj *object) {
 }
 
 static __forceinline void UgoUpdateRoom(WORLDINFO_s *world, UgoObj *object) {
-  if ((object->flags140c & 0x4000000) && !(object->flags1fc & 4)) {
+  if (object->b140c_26 && !object->b1fc_2) {
     object->room = -1;
-    if ((object->flags140c & 0x8000000) && world->scn140 != 0)
+    if (object->b140c_27 && world->scn140 != 0)
       object->room = NuPortalWhichRoom((NUGSCN_s *)world->scn140, &object->v80);
   }
 }
@@ -1699,60 +1735,61 @@ void UpdateGameObjects(WORLDINFO_s *world) {
 
   object = (UgoObj *)g_unk00ab364c;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-    if (!(object->flags1fc & 1) || !(object->flags1fc & 0x1000))
+    if (!object->b1fc_0 || !object->b1fc_12)
       continue;
-    if (object->flags1414 & 0x40)
+    if (object->b1414_6 != 0)
       object->ai_elapsed = 0.0f;
     object->ai_elapsed += FRAMETIME;
     u32 interval = 1;
-    if (g_unk0093ae58 != 0 && (object->flags1f8 & 0x400)) {
-      if ((object->flags140c & 0x80000000) || (object->flags1414 & 0x100) ||
+    if (g_unk0093ae58 != 0 && object->b1f8_10) {
+      if (object->b140c_31 || object->b1414_8 ||
           (CInfo[object->context].flags & 0x200) || object->platform != -1 ||
           (object->p1158 != 0 && object->context == 0x3b)) {
-        object->flags1414 |= 0x80;
+        object->b1414_7 = 1;
         interval = 1;
       } else if (Technos_FindControllingTechno(UGO_GAME(object)) != 0) {
-        object->flags1414 |= 0x80;
+        object->b1414_7 = 1;
         interval = 1;
       } else if (object->trigger_set != 0 && (object->trigger_set[0x250] & 2)) {
-        object->flags1414 |= 0x80;
+        object->b1414_7 = 1;
         interval = 1;
       } else if (object->group != 0 && (object->group->flags & 8)) {
-        object->flags1414 |= 0x80;
+        object->b1414_7 = 1;
         interval = 1;
       } else if (world->p2ad8[object->room] == 0 || object->drawn == 0) {
         interval = 10;
-        object->flags1414 &= ~0x80;
+        object->b1414_7 = 0;
       } else if (object->b24d == 0) {
-        object->flags1414 |= 0x80;
+        object->b1414_7 = 1;
         interval = 1;
       } else {
         f32 distance = NuVecDistSqr(&object->v80,
                                     (nuvec_s *)((u8 *)GameCam + 0x11c), &delta);
+        UgoCharData *cd = object->cd;
+        UgoCfg *cfg = cd->cfg;
         for (i32 tier = 0; tier < 4; ++tier) {
-          if (object->cd->cfg->update_interval[tier] == 0)
+          if (cfg->update_interval[tier] == 0)
             break;
-          if (object->cd->cfg->update_distance[tier] *
-                  object->cd->cfg->update_distance[tier] <
+          if (cd->cfg->update_distance[tier] * cd->cfg->update_distance[tier] <
               distance) {
-            interval = object->cd->cfg->update_interval[tier];
+            interval = cfg->update_interval[tier];
             break;
           }
         }
         if (interval == 1)
-          object->flags1414 |= 0x80;
+          object->b1414_7 = 1;
         else
-          object->flags1414 &= ~0x80;
+          object->b1414_7 = 0;
       }
     } else {
-      object->flags1414 |= 0x80;
+      object->b1414_7 = 1;
     }
     if ((object->index + PickupFlickerFrame) % interval == 0) {
-      object->flags1414 |= 0x40;
-      if ((object->flags1f8 & 0x400) && !(object->flags1f8 & 0x40000))
+      object->b1414_6 = 1;
+      if (object->b1f8_10 && !object->b1f8_18)
         object->position = object->saved_position;
     } else {
-      object->flags1414 &= ~0x40;
+      object->b1414_6 = 0;
     }
   }
 
@@ -1761,8 +1798,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
 
   object = (UgoObj *)g_unk00ab364c;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-    if (!(object->flags1fc & 1) || !(object->flags1fc & 0x1000) ||
-        !(object->flags1f8 & 0x400))
+    if (!object->b1fc_0 || !object->b1fc_12 || !object->b1f8_10)
       continue;
     object->jumping = object->context == 0;
     f32 flicker = object->flicker_time - FRAMETIME;
@@ -1771,9 +1807,9 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       SetFlicker(UGO_GAME(object), 0.0f);
     UgoTickTimers(object);
     object->f133c = 1.0f;
-    if (object->flags1f8 & 0x40000) {
+    if (object->b1f8_18) {
       MovePlayer_NETWORK(UGO_GAME(object));
-    } else if (object->flags1414 & 0x40) {
+    } else if (object->b1414_6 != 0) {
       f32 frame_time = FRAMETIME;
       FRAMETIME = object->ai_elapsed;
       object->b130c_5 = 0;
@@ -1786,11 +1822,11 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     }
     if (object->cd->cfg->variant == 5) {
       if (object->drawn != 0) {
-        if (!(object->flags1414 & 0x800) && g_unk009c5b30 <= 0.0f) {
+        if (!object->b1414_11 && g_unk009c5b30 <= 0.0f) {
           PlaySfx("veh_tie_by", &object->v80);
           g_unk009c5b30 = (f32)(qrand() * (1.0f / 65535.0f) * 0.5 + 0.5);
         }
-      } else if ((object->flags1414 & 0x800) && g_unk009c5b34 <= 0.0f) {
+      } else if (object->b1414_11 && g_unk009c5b34 <= 0.0f) {
         PlaySfx("veh_tie_by", &object->v80);
         g_unk009c5b34 = (f32)(qrand() * (1.0f / 65535.0f) * 0.5 + 0.5);
       }
@@ -1801,12 +1837,12 @@ void UpdateGameObjects(WORLDINFO_s *world) {
 
   for (i = 0; i < 8; i++) {
     object = (UgoObj *)Player[i];
-    if (object == 0 || !(object->flags1fc & 1) || !(object->flags1fc & 0x1000))
+    if (object == 0 || !object->b1fc_0 || !object->b1fc_12)
       continue;
     object->b130c_5 =
         g_unk00aca574 != 0 && g_unk00ab0938 != 0 &&
         (object->player_index == 0 || object->player_index == 1) &&
-        !(object->flags1fc & 0x80);
+        !object->b1fc_7;
     if (object->f120c > 0.0f)
       object->f120c -= FRAMETIME;
     if (object->f9e8 > 0.0f)
@@ -1814,15 +1850,14 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     if (object->f1534 > 0.0f)
       object->f1534 -= FRAMETIME;
     PowerupTimerTick((char *)object);
-    if ((object->flags1fc & 0x80) &&
-        (object->f1278 > 0.0f || Cheats_CheckFlags(0x1000) ||
-         (object->cd->cfg->flags14c & 0x2000000)))
+    if (object->b1fc_7 && (object->f1278 > 0.0f || Cheats_CheckFlags(0x1000) ||
+                           object->cd->cfg->b14c_25))
       FUN_005dfad0((Obj005dfad0 *)object);
-    object->flags1414 &= ~0x40000000;
+    object->b1414_30 = 0;
     if (object->f133c < 1.0f)
       object->f133c = SeekLinearF(object->f133c, 1.0f, FRAMETIME);
     f32 decay = 1.0f;
-    if (object->flicker_time > 0.0f && (object->flags1fc & 0x80) &&
+    if (object->flicker_time > 0.0f && object->b1fc_7 &&
         Cheat_IsOn((CHEAT_s *)g_937260)) {
       i32 setting = g_unk00936e68[g_9c59d4][2];
       if (setting == 1)
@@ -1836,10 +1871,10 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       SetFlicker(UGO_GAME(object), 0.0f);
     UgoTickTimers(object);
     object->jumping = object->context == 0;
-    if (object->flags1f8 & 0x40000) {
+    if (object->b1f8_18) {
       MovePlayer_NETWORK(UGO_GAME(object));
     } else {
-      if (object->flags1fc & 0x80) {
+      if (object->b1fc_7) {
         if (*(i32 *)object->pad112c != 0) {
           UpdateRumble((RUMBLE_PACKET_RESOURCE *)(object->pad112c + 0x40));
           Player_ToggleCharacter(UGO_GAME(object), 0, 1);
@@ -1856,10 +1891,9 @@ void UpdateGameObjects(WORLDINFO_s *world) {
 
   object = (UgoObj *)g_unk00ab364c;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-    if ((object->flags1fc & 1) && (object->flags1fc & 0x1000) &&
-        (object->flags1f8 & 0x400)) {
+    if (object->b1fc_0 && object->b1fc_12 && object->b1f8_10) {
       if (!object->b1418_16) {
-        if (object->flags1414 & 0x40) {
+        if (object->b1414_6 != 0) {
           f32 frame_time = FRAMETIME;
           FRAMETIME = object->ai_elapsed;
           UgoTerrain(object);
@@ -1868,7 +1902,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
           FUN_004b8eb0(UGO_GAME(object));
           FUN_004cff80(UGO_GAME(object));
           FUN_004d9290((Unk4d9290 *)object);
-          if (!(object->flags1f8 & 0x40000)) {
+          if (!object->b1f8_18) {
             object->position.x += object->velocity.x * FRAMETIME;
             object->position.y += object->ai_vvel * FRAMETIME;
             object->position.z += object->velocity.z * FRAMETIME;
@@ -1879,7 +1913,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       }
       FUN_00424090((char *)object);
       object->p13c4 = 0;
-      if (world->sock_sys != 0 && (object->flags140c & 0x40000)) {
+      if (world->sock_sys != 0 && object->b140c_18) {
         ComplexSockPosition((SOCKSYS_s *)world->sock_sys, &object->position,
                             object->sock.index, object->sock.segment,
                             (SOCKPOSITION_s *)&object->sock);
@@ -1889,7 +1923,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         object->sock.index = -1;
       }
       if (UgoMustDie(object))
-        object->flags1414 |= 0x20;
+        object->b1414_5 = 1;
       UpdateLastSafePosition(UGO_GAME(object));
       if (UgoMustDie(object))
         UgoDie(object);
@@ -1900,7 +1934,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       AddSurfaceRipples(UGO_GAME(object));
       UgoEndUpdate(object);
     }
-    object->flags140c &= ~0x1f;
+    object->b140c_0 = 0;
     if (object->f13e4 > 0.0f)
       object->f13e4 -= FRAMETIME;
   }
@@ -1908,7 +1942,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
   g_unk00942e38 = 0.0f;
   for (i = 0; i < 8; i++) {
     object = (UgoObj *)Player[i];
-    if (object == 0 || !(object->flags1fc & 1) || !(object->flags1fc & 0x1000))
+    if (object == 0 || !object->b1fc_0 || !object->b1fc_12)
       continue;
     if (g_unk00aca574 != 0 || (object->cd->model_flags & 0x2000)) {
       object->reset_velocity = object->velocity;
@@ -1927,8 +1961,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
                               object->velocity.z * object->velocity.z);
     if (object->previous_sock != 0)
       *object->previous_sock = object->sock;
-    if (world->sock_sys != 0 &&
-        ((object->flags1fc & 0x80) || g_unk00aca574 != 0)) {
+    if (world->sock_sys != 0 && (object->b1fc_7 || g_unk00aca574 != 0)) {
       ComplexSockPosition((SOCKSYS_s *)world->sock_sys, &object->position,
                           object->sock.index, object->sock.segment,
                           (SOCKPOSITION_s *)&object->sock);
@@ -1950,7 +1983,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
         g_unk00942e38 = g_unk009cb0cc;
     }
     if (UgoMustDie(object))
-      object->flags1414 |= 0x20;
+      object->b1414_5 = 1;
     UpdateLastSafePosition(UGO_GAME(object));
     if (UgoMustDie(object))
       UgoDie(object);
@@ -1964,12 +1997,10 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     FUN_0041eb50(UGO_GAME(object));
     Doors_Check(world, UGO_GAME(object));
     UgoScale(object);
-    if ((object->flags1fc & 0x80) && g_unk00a97d70 == 0.0f &&
-        FUN_004de700((char *)object))
+    if (object->b1fc_7 && g_unk00a97d70 == 0.0f && FUN_004de700((char *)object))
       g_unk009cca68 |= 1 << object->player_index;
-    UpdateCoinPacket(object->coin_packet, (object->flags1fc >> 7) & 1,
-                     object->player_index);
-    if ((object->flags1fc & 0x80) && object->dead == 0 && UgoCanCollect(object))
+    UpdateCoinPacket(object->coin_packet, object->b1fc_7, object->player_index);
+    if (object->b1fc_7 && object->dead == 0 && UgoCanCollect(object))
       GizmoPickups_Collide(world, UGO_GAME(object), 1);
     else
       ResetCoinPacket(object->coin_packet);
@@ -1985,10 +2016,9 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     start = g_unk00a96003 * HIGHGAMEOBJECT / 3;
   object = (UgoObj *)g_unk00ab364c;
   for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
-    if (world->p2ad8[object->room] == 0 || !(object->flags1fc & 1) ||
-        !(object->flags1fc & 0x1000))
+    if (world->p2ad8[object->room] == 0 || !object->b1fc_0 || !object->b1fc_12)
       continue;
-    f32 target = (object->flags1310 & 2) ? 1.0f : 0.0f;
+    f32 target = object->b1310_1 ? 1.0f : 0.0f;
     object->arrow_blend =
         SeekLinearF(object->arrow_blend, target, FRAMETIME + FRAMETIME);
     if (object->drawn == 0)
@@ -2024,11 +2054,14 @@ void UpdateGameObjects(WORLDINFO_s *world) {
       message.scale = g_unk0093ae60;
       message.text = text;
       message.position = &position;
-      u16 phase = (u16)(i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0 * 65536.0);
       message.alpha =
-          (u8)(i32)((NuSinApprox(phase) * 24.0 + 104.0) * object->arrow_blend);
+          (u8)(i32)((NuSinApprox((u16)(i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0 *
+                                            65536.0)) *
+                         24.0 +
+                     104.0) *
+                    object->arrow_blend);
       message.flags = 0x1083;
-      message.player = 4;
+      message.b4f = 4;
       AddGameMsg(&message);
     }
   }
@@ -2039,9 +2072,8 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     UgoObj *to = (UgoObj *)g_unk009c9f58;
     UgoObj *from;
     if (to != 0 && (from = (UgoObj *)g_unk009c9f5c) != 0 && to != from &&
-        (to->flags1fc & 1) && (to->flags1fc & 0x1000) && to->dead == 0 &&
-        !(to->b9ed & 2) && (from->flags1fc & 1) && (from->flags1fc & 0x1000) &&
-        from->dead == 0 && !(from->b9ed & 2)) {
+        to->b1fc_0 && to->b1fc_12 && to->dead == 0 && !(to->b9ed & 2) &&
+        from->b1fc_0 && from->b1fc_12 && from->dead == 0 && !(from->b9ed & 2)) {
       result = TagCode(UGO_GAME(to), UGO_GAME(from), 0, 0, 1);
       if (result == 1) {
         GameAudio_PlaySfx(0x33, &((UgoObj *)g_unk009c9f58)->v80, 0, 0);
@@ -2061,13 +2093,15 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     }
   } else if (g_unk009c9f60 > 0.0f) {
     g_unk009c9f60 -= FRAMETIME;
-    UgoObj *to;
-    UgoObj *from;
-    if (g_unk009c9f60 < 0.0f || (to = (UgoObj *)g_unk009c9f58) == 0 ||
-        (from = (UgoObj *)g_unk009c9f5c) == 0 || !(to->flags1fc & 1) ||
-        !(to->flags1fc & 0x1000) || to->dead != 0 || (to->b9ed & 2) ||
-        !(from->flags1fc & 1) || !(from->flags1fc & 0x1000) ||
-        from->dead != 0 || (from->b9ed & 2)) {
+    if (g_unk009c9f60 < 0.0f || g_unk009c9f58 == 0 || g_unk009c9f5c == 0 ||
+        !((UgoObj *)g_unk009c9f58)->b1fc_0 ||
+        !((UgoObj *)g_unk009c9f58)->b1fc_12 ||
+        ((UgoObj *)g_unk009c9f58)->dead != 0 ||
+        (((UgoObj *)g_unk009c9f58)->b9ed & 2) ||
+        !((UgoObj *)g_unk009c9f5c)->b1fc_0 ||
+        !((UgoObj *)g_unk009c9f5c)->b1fc_12 ||
+        ((UgoObj *)g_unk009c9f5c)->dead != 0 ||
+        (((UgoObj *)g_unk009c9f5c)->b9ed & 2)) {
       g_unk009c9f60 = 0.0f;
       g_unk009c9f58 = 0;
       g_unk009c9f5c = 0;
@@ -2081,8 +2115,8 @@ void UpdateGameObjects(WORLDINFO_s *world) {
   if ((g_unk00ab0938 != 0 ||
        (WORLD->area != 0 &&
         ((*(u32 *)((u8 *)WORLD->area + 0x7c) & 4) | 0x100) == 4)) &&
-      Player[0] != 0 && (((UgoObj *)Player[0])->flags1fc & 0x80) &&
-      Player[1] != 0 && (((UgoObj *)Player[1])->flags1fc & 0x80)) {
+      Player[0] != 0 && ((UgoObj *)Player[0])->b1fc_7 && Player[1] != 0 &&
+      ((UgoObj *)Player[1])->b1fc_7) {
     show[0] = show[1] = 1;
   }
   for (i = 0; i < 2; ++i) {
@@ -2106,10 +2140,10 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     message.red = g_unk00960694[i][0];
     message.green = g_unk00960694[i][1];
     message.blue = g_unk00960694[i][2];
-    i32 phase = (i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0 * 65536.0);
+    u16 phase = (u16)(i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0 * 65536.0);
     message.alpha = (u8)(i32)(NuSinApprox(phase) * 48.0 + 80.0);
     message.flags = 0x83;
-    message.player = 4;
+    message.b4f = 4;
     AddGameMsg(&message);
   }
   if (MissionSys != 0 && Mission_Active((MISSIONSYS *)MissionSys) != 0 &&

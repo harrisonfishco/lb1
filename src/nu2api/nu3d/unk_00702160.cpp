@@ -544,20 +544,20 @@ void FUN_00703550(Unk703550View *a, f32 *v, f32 *out) {
   idx += (u32)p[2];
   Unk703550Frac(fr, p);
   face = Unk703550Face(fr);
-  u8 *c0 = (u8 *)a->f90 + idx * 16;
-  u8 *c1 = c0 + a->f8c * 16;
-  cells[0] = c0;
-  cells[1] = c1;
-  cells[2] = c0 + 16;
-  cells[3] = c1 + 16;
+  cells[0] = (u8 *)a->f90 + idx * 16;
+  cells[1] = (u8 *)a->f90 + (idx + a->f8c) * 16;
+  cells[2] = (u8 *)a->f90 + (idx + 1) * 16;
+  cells[3] = (u8 *)a->f90 + (idx + a->f8c + 1) * 16;
+  u8 *c0 = cells[0];
+  u8 *c1 = cells[1];
   u8 m = FUN_007027a0(&face, cells[face] + 0xc);
   s79 = m & 2;
   s7c = m & 1;
   FUN_00702860(c0, c1, fr, &s7c, &s79, &o1[0], &o1[3], &o1[6]);
   s7c = m & 8;
   s79 = m & 4;
-  FUN_00702860(c0 + 16, cells[3], fr, &s79, &s7c, &o2[0], &o2[3], &o2[6]);
-  f32 w = 1.0f - fr[2];
+  FUN_00702860(cells[2], cells[3], fr, &s79, &s7c, &o2[0], &o2[3], &o2[6]);
+  f64 w = 1.0f - fr[2];
   out[0] = o1[0] * w + o2[0] * fr[2];
   out[1] = o1[1] * w + o2[1] * fr[2];
   out[2] = o1[2] * w + o2[2] * fr[2];
@@ -566,7 +566,7 @@ void FUN_00703550(Unk703550View *a, f32 *v, f32 *out) {
   out[5] = o1[5] * w + o2[5] * fr[2];
   out[6] = o1[6] * w + o2[6] * fr[2];
   out[7] = o1[7] * w + o2[7] * fr[2];
-  out[8] = w * o1[8] + o2[8] * fr[2];
+  out[8] = o1[8] * w + o2[8] * fr[2];
 }
 
 // FUNCTION: LEGOBATMAN 0x007037d0
@@ -724,7 +724,7 @@ extern const f32 g_unk00897da8, g_unk00897dac, g_unk00897db0, g_unk00897db4;
 extern const f32 g_unk00867c98, g_unk00adf70c;
 void FUN_00702e00(char *a, f32 *v, f32 *out);
 
-// STUB: LEGOBATMAN 0x00703d20
+// FUNCTION: LEGOBATMAN 0x00703d20
 i32 FUN_00703d20(void *obj, V3_703f *pv, V3_703f *pout, V3_703f *paxes) {
   f32 *v = (f32 *)pv;
   u32 i;
@@ -732,25 +732,27 @@ i32 FUN_00703d20(void *obj, V3_703f *pv, V3_703f *pout, V3_703f *paxes) {
   f32 best = 1000.0f;
   i32 count = 0;
   f32 *out = (f32 *)pout;
-  f32 *axes = (f32 *)paxes;
+  V3_703f *a0 = &paxes[0];
+  V3_703f *a1 = &paxes[1];
+  V3_703f *a2 = &paxes[2];
   out[0] = 0.0f;
   out[1] = 0.0f;
   out[2] = 0.0f;
   out[3] = 0.0f;
   out[4] = 0.0f;
   out[5] = 0.0f;
-  out[6] = 0.0f;
-  out[7] = 0.0f;
-  out[8] = 0.0f;
-  axes[0] = 0.8164966f;
-  axes[1] = 0.57735026f;
-  axes[2] = 0.0f;
-  axes[3] = -0.40824828f;
-  axes[4] = 0.57735026f;
-  axes[5] = -0.70710677f;
-  axes[6] = -0.40824828f;
-  axes[7] = 0.57735026f;
-  axes[8] = 0.70710677f;
+  pout[2].x = 0.0f;
+  pout[2].y = 0.0f;
+  pout[2].z = 0.0f;
+  a0->x = 0.8164966f;
+  a0->y = 0.57735026f;
+  a0->z = 0.0f;
+  a1->x = -0.40824828f;
+  a1->y = 0.57735026f;
+  a1->z = -0.70710677f;
+  a2->x = -0.40824828f;
+  a2->y = 0.57735026f;
+  a2->z = 0.70710677f;
   if (s->a0) {
     for (i = 0; i < s->n0; i++) {
       if (FUN_00702b80((Unk702b80View *)(s->a0 + i * 0x9c), v)) {
@@ -783,9 +785,10 @@ i32 FUN_00703d20(void *obj, V3_703f *pv, V3_703f *pout, V3_703f *paxes) {
     out[3] = k * out[3];
     out[4] = k * out[4];
     out[5] = k * out[5];
-    out[6] = k * out[6];
-    out[7] = k * out[7];
-    out[8] = k * out[8];
+    f32 *o3 = out + 6;
+    o3[0] *= k;
+    o3[1] *= k;
+    o3[2] *= k;
     return 1;
   }
   return 0;

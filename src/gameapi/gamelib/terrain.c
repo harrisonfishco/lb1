@@ -491,6 +491,10 @@ static i32 curPickInst;
 static TERRAIN_TRACK_SLOT *CurTrackInfo;
 // GLOBAL: LEGOBATMAN 0x009e953c
 static TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape;
+// GLOBAL: LEGOBATMAN 0x009f7a58
+static NUMTX tertempmat;
+// GLOBAL: LEGOBATMAN 0x009e956c
+static NUVEC4 tertempvec4;
 // GLOBAL: LEGOBATMAN 0x0095df9c
 static char *errstr[] = {"ERR_UNKNOWN",   "ERR_NOTERR", "ERR_MAXTERLIST",
                          "ERR_MAXTERR",   "ERR_INOUT",  "ERR_PLATSKINMAX",
@@ -5564,16 +5568,38 @@ i32 TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal, i32 platform_index,
   return 1;
 }
 
-// parked (no annotation): 0x00570c80
-// does not compile yet: saga-pc body does not compile: needs
-// tertype->TERRAIN_SHAPE field renames (vertices->vectors, packed_metadata),
-// tertempmat/tertempvec4 statics, platform flags bitfields; not yet adapted
-#if 0
+void NuMtxInvRSS(NUMTX *inverse, NUMTX *matrix);
+
+#define TERRAIN_LOAD_VERTEX(out, in)                                           \
+  (out).x = (in).x;                                                            \
+  (out).y = (in).y;                                                            \
+  (out).z = (in).z;                                                            \
+  (out).w = 0.0f
+#define TERRAIN_STORE_VERTEX(out, in)                                          \
+  (out).x = (in).x;                                                            \
+  (out).z = (in).z;                                                            \
+  (out).y = (in).y
+
+static __forceinline void TerrainCross(NUVEC *out, NUVEC *a, NUVEC *b) {
+  NUVEC cross;
+  cross.x = b->z * a->y - b->y * a->z;
+  cross.y = a->z * b->x - b->z * a->x;
+  cross.z = b->y * a->x - b->x * a->y;
+  *out = cross;
+}
+
+// Pushes TerI out of a platform that moved into it: sweeps the query back
+// along the platform's motion against that platform's shapes only. Returns 1
+// when the platform did not move or the impact was fatal.
+// STUB: LEGOBATMAN 0x00570c80
 i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
+  f32 length;
+  f32 inverse;
+  TERRAIN_SHAPE *source;
+  i32 remaining;
   i32 transformed_count = 0;
-  TerrainQuery_s *old_query = TerI;
-  i32 platform_index =
-      CurTerr->groups[old_query->terrain_group_index].scene_index;
+  i32 platform_index = CurTerr->groups[TerI->terrain_group_index].scene_index;
+  TerrainQuery_s *old_query;
   i32 saved_sphere;
   TerrainQuery_s *new_query;
   NUVEC4 *vertices;
@@ -5584,45 +5610,40 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
   TERRAIN_SKIN_STREAM *batch;
   u8 flags[2];
   f32 start_y;
-  if (CurTerr->platforms[platform_index].scene_object == NULL) {
+  if (CurTerr->platforms[platform_index].scene_object == NULL ||
+      (CurTerr->platforms[platform_index].previous_matrix.m30 ==
+           CurTerr->platforms[platform_index].scene_object->m30 &&
+       CurTerr->platforms[platform_index].previous_matrix.m31 ==
+           CurTerr->platforms[platform_index].scene_object->m31 &&
+       CurTerr->platforms[platform_index].previous_matrix.m32 ==
+           CurTerr->platforms[platform_index].scene_object->m32 &&
+       (!CurTerr->platforms[platform_index].rotating ||
+        (CurTerr->platforms[platform_index].previous_matrix.m00 ==
+             CurTerr->platforms[platform_index].scene_object->m00 &&
+         CurTerr->platforms[platform_index].previous_matrix.m01 ==
+             CurTerr->platforms[platform_index].scene_object->m01 &&
+         CurTerr->platforms[platform_index].previous_matrix.m02 ==
+             CurTerr->platforms[platform_index].scene_object->m02 &&
+         CurTerr->platforms[platform_index].previous_matrix.m10 ==
+             CurTerr->platforms[platform_index].scene_object->m10 &&
+         CurTerr->platforms[platform_index].previous_matrix.m11 ==
+             CurTerr->platforms[platform_index].scene_object->m11 &&
+         CurTerr->platforms[platform_index].previous_matrix.m12 ==
+             CurTerr->platforms[platform_index].scene_object->m12 &&
+         CurTerr->platforms[platform_index].previous_matrix.m20 ==
+             CurTerr->platforms[platform_index].scene_object->m20 &&
+         CurTerr->platforms[platform_index].previous_matrix.m21 ==
+             CurTerr->platforms[platform_index].scene_object->m21 &&
+         CurTerr->platforms[platform_index].previous_matrix.m22 ==
+             CurTerr->platforms[platform_index].scene_object->m22)))) {
     return 1;
   }
-  if (CurTerr->platforms[platform_index].previous_matrix.m30 ==
-          CurTerr->platforms[platform_index].scene_object->m30 &&
-      CurTerr->platforms[platform_index].previous_matrix.m31 ==
-          CurTerr->platforms[platform_index].scene_object->m31 &&
-      CurTerr->platforms[platform_index].previous_matrix.m32 ==
-          CurTerr->platforms[platform_index].scene_object->m32) {
-    if (!(CurTerr->platforms[platform_index].flags &
-          TERRAIN_PLATFORM_FLAG_ROTATING)) {
-      return 1;
-    }
-    if (CurTerr->platforms[platform_index].previous_matrix.m00 ==
-            CurTerr->platforms[platform_index].scene_object->m00 &&
-        CurTerr->platforms[platform_index].previous_matrix.m01 ==
-            CurTerr->platforms[platform_index].scene_object->m01 &&
-        CurTerr->platforms[platform_index].previous_matrix.m02 ==
-            CurTerr->platforms[platform_index].scene_object->m02 &&
-        CurTerr->platforms[platform_index].previous_matrix.m10 ==
-            CurTerr->platforms[platform_index].scene_object->m10 &&
-        CurTerr->platforms[platform_index].previous_matrix.m11 ==
-            CurTerr->platforms[platform_index].scene_object->m11 &&
-        CurTerr->platforms[platform_index].previous_matrix.m12 ==
-            CurTerr->platforms[platform_index].scene_object->m12 &&
-        CurTerr->platforms[platform_index].previous_matrix.m20 ==
-            CurTerr->platforms[platform_index].scene_object->m20 &&
-        CurTerr->platforms[platform_index].previous_matrix.m21 ==
-            CurTerr->platforms[platform_index].scene_object->m21 &&
-        CurTerr->platforms[platform_index].previous_matrix.m22 ==
-            CurTerr->platforms[platform_index].scene_object->m22) {
-      return 1;
-    }
-  }
+  old_query = TerI;
   saved_sphere = curSphereter;
   curSphereter = 0;
   ScaleTerrain = ((TERRAIN_SHAPE *)(ScaleTerrainT2));
-  new_query = ((TerrainQuery_s *)(NuScratchAlloc32(sizeof(TerrainQuery_s))));
-  TerI = new_query;
+  TerI = NuScratchAlloc32(sizeof(TerrainQuery_s));
+  new_query = TerI;
   vertices = ((NUVEC4 *)((((u32)(NuScratchAlloc32(0xd0))) + 31) & ~15u));
   TerI->collision_radius = old_query->collision_radius;
   TerI->object_scale = old_query->object_scale;
@@ -5646,8 +5667,7 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
   TerI->movement.z = (CurTerr->platforms[platform_index].previous_matrix.m32 -
                       CurTerr->platforms[platform_index].scene_object->m32) *
                      (f64)1.73f;
-  if (CurTerr->platforms[platform_index].flags &
-      TERRAIN_PLATFORM_FLAG_ROTATING) {
+  if (CurTerr->platforms[platform_index].rotating) {
     NuMtxInvRSS(&tertempmat,
                 &CurTerr->platforms[platform_index].previous_matrix);
     tertempvec4.x = old_query->position.x -
@@ -5668,11 +5688,11 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
         (f64)1.3f;
     TerI->movement.z = (old_query->position.z - tertempvec4.z) * (f64)1.3f;
   }
-  cursor = ((TERRAIN_SHAPE **)(TerI->scan_list_storage + 4));
   header = ((i16 *)(TerI->scan_list_storage));
+  cursor = ((TERRAIN_SHAPE **)(TerI->scan_list_storage + 4));
   TerI->movement.x -= old_query->movement_normal.x * (f64)0.01f;
   TerI->movement.y -= old_query->movement_normal.y * (f64)0.01f;
-  TerI->movement.z -= old_query->movement_normal.z * (f64)0.01f;
+  TerI->movement.z -= (old_query->movement_normal.z * (f64)0.01f);
   TerI->position.x = old_query->position.x - TerI->movement.x * (f64)0.91f;
   TerI->position.y = old_query->position.y - TerI->movement.y * (f64)0.91f;
   TerI->position.z = old_query->position.z - TerI->movement.z * (f64)0.91f;
@@ -5681,15 +5701,10 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
   group = &CurTerr->groups[old_query->terrain_group_index];
   batch = group->data;
   if (TerI->object_scale == 1.0f) {
-    if (CurTerr->platforms[platform_index].flags &
-        TERRAIN_PLATFORM_FLAG_ROTATING) {
-      while (batch->header.kind >= 0) {
-        TERRAIN_SHAPE *source = batch->polygons;
-        i32 remaining;
-        for (remaining = batch->header.count; remaining > 0;
+    if (CurTerr->platforms[platform_index].rotating) {
+      while (batch->kind >= 0) {
+        for (remaining = batch->count, source = batch->polygons; remaining > 0;
              --remaining, ++source) {
-          f32 length;
-          f32 inverse;
           if (source->material[1] != 0) {
             continue;
           }
@@ -5705,81 +5720,66 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
           } else {
             vertices[3] = vertices[2];
           }
-          ScaleTerrain[transformed_count].packed_metadata =
-              source->packed_metadata;
-          TERRAIN_STORE_VERTEX(ScaleTerrain[transformed_count].vertices[0],
+          *(u32 *)ScaleTerrain[transformed_count].material =
+              *(u32 *)source->material;
+          TERRAIN_STORE_VERTEX(ScaleTerrain[transformed_count].vectors[0],
                                vertices[0]);
-          TERRAIN_STORE_VERTEX(ScaleTerrain[transformed_count].vertices[1],
+          TERRAIN_STORE_VERTEX(ScaleTerrain[transformed_count].vectors[1],
                                vertices[1]);
-          TERRAIN_STORE_VERTEX(ScaleTerrain[transformed_count].vertices[2],
+          TERRAIN_STORE_VERTEX(ScaleTerrain[transformed_count].vectors[2],
                                vertices[2]);
           if (source->normals[1].y < 65535.0) {
-            f32 length;
-            f32 inverse;
-            TERRAIN_STORE_VERTEX(ScaleTerrain[transformed_count].vertices[3],
+            TERRAIN_STORE_VERTEX(ScaleTerrain[transformed_count].vectors[3],
                                  vertices[3]);
-            vertices[0].x = ScaleTerrain[transformed_count].vertices[1].x -
-                            ScaleTerrain[transformed_count].vertices[3].x;
-            vertices[0].y = ScaleTerrain[transformed_count].vertices[1].y -
-                            ScaleTerrain[transformed_count].vertices[3].y;
-            vertices[0].z = ScaleTerrain[transformed_count].vertices[1].z -
-                            ScaleTerrain[transformed_count].vertices[3].z;
-            vertices[1].x = ScaleTerrain[transformed_count].vertices[2].x -
-                            ScaleTerrain[transformed_count].vertices[3].x;
-            vertices[1].y = ScaleTerrain[transformed_count].vertices[2].y -
-                            ScaleTerrain[transformed_count].vertices[3].y;
-            vertices[1].z = ScaleTerrain[transformed_count].vertices[2].z -
-                            ScaleTerrain[transformed_count].vertices[3].z;
-            {
-              NUVEC4 *edge_a = &vertices[0];
-              NUVEC4 *edge_b = &vertices[1];
-              NUVEC cross;
-              cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
-              cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
-              cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
-              ScaleTerrain[transformed_count].normals[1] = cross;
-            }
-            length = NuFsqrt(ScaleTerrain[transformed_count].normals[1].x *
-                                 ScaleTerrain[transformed_count].normals[1].x +
-                             ScaleTerrain[transformed_count].normals[1].y *
-                                 ScaleTerrain[transformed_count].normals[1].y +
-                             ScaleTerrain[transformed_count].normals[1].z *
-                                 ScaleTerrain[transformed_count].normals[1].z);
-            inverse = 0.0f != length ? 1.0f / length : 0.0f;
+            vertices[0].x = ScaleTerrain[transformed_count].vectors[1].x -
+                            ScaleTerrain[transformed_count].vectors[3].x;
+            vertices[0].y = ScaleTerrain[transformed_count].vectors[1].y -
+                            ScaleTerrain[transformed_count].vectors[3].y;
+            vertices[0].z = ScaleTerrain[transformed_count].vectors[1].z -
+                            ScaleTerrain[transformed_count].vectors[3].z;
+            vertices[1].x = ScaleTerrain[transformed_count].vectors[2].x -
+                            ScaleTerrain[transformed_count].vectors[3].x;
+            vertices[1].y = ScaleTerrain[transformed_count].vectors[2].y -
+                            ScaleTerrain[transformed_count].vectors[3].y;
+            vertices[1].z = ScaleTerrain[transformed_count].vectors[2].z -
+                            ScaleTerrain[transformed_count].vectors[3].z;
+            TerrainCross(&ScaleTerrain[transformed_count].normals[1],
+                         (NUVEC *)&vertices[0], (NUVEC *)&vertices[1]);
+            inverse = NuFdiv(
+                1.0f,
+                NuFsqrt(ScaleTerrain[transformed_count].normals[1].x *
+                            ScaleTerrain[transformed_count].normals[1].x +
+                        ScaleTerrain[transformed_count].normals[1].y *
+                            ScaleTerrain[transformed_count].normals[1].y +
+                        ScaleTerrain[transformed_count].normals[1].z *
+                            ScaleTerrain[transformed_count].normals[1].z));
             ScaleTerrain[transformed_count].normals[1].x *= inverse;
             ScaleTerrain[transformed_count].normals[1].y *= inverse;
             ScaleTerrain[transformed_count].normals[1].z *= inverse;
           } else {
             ScaleTerrain[transformed_count].normals[1].y = 65536.0f;
           }
-          vertices[0].x = ScaleTerrain[transformed_count].vertices[2].x -
-                          ScaleTerrain[transformed_count].vertices[0].x;
-          vertices[0].y = ScaleTerrain[transformed_count].vertices[2].y -
-                          ScaleTerrain[transformed_count].vertices[0].y;
-          vertices[0].z = ScaleTerrain[transformed_count].vertices[2].z -
-                          ScaleTerrain[transformed_count].vertices[0].z;
-          vertices[1].x = ScaleTerrain[transformed_count].vertices[1].x -
-                          ScaleTerrain[transformed_count].vertices[0].x;
-          vertices[1].y = ScaleTerrain[transformed_count].vertices[1].y -
-                          ScaleTerrain[transformed_count].vertices[0].y;
-          vertices[1].z = ScaleTerrain[transformed_count].vertices[1].z -
-                          ScaleTerrain[transformed_count].vertices[0].z;
-          {
-            NUVEC4 *edge_a = &vertices[0];
-            NUVEC4 *edge_b = &vertices[1];
-            NUVEC cross;
-            cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
-            cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
-            cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
-            ScaleTerrain[transformed_count].normals[0] = cross;
-          }
-          length = NuFsqrt(ScaleTerrain[transformed_count].normals[0].x *
-                               ScaleTerrain[transformed_count].normals[0].x +
-                           ScaleTerrain[transformed_count].normals[0].y *
-                               ScaleTerrain[transformed_count].normals[0].y +
-                           ScaleTerrain[transformed_count].normals[0].z *
-                               ScaleTerrain[transformed_count].normals[0].z);
-          inverse = 0.0f == length ? 0.0f : 1.0f / length;
+          vertices[0].x = ScaleTerrain[transformed_count].vectors[2].x -
+                          ScaleTerrain[transformed_count].vectors[0].x;
+          vertices[0].y = ScaleTerrain[transformed_count].vectors[2].y -
+                          ScaleTerrain[transformed_count].vectors[0].y;
+          vertices[0].z = ScaleTerrain[transformed_count].vectors[2].z -
+                          ScaleTerrain[transformed_count].vectors[0].z;
+          vertices[1].x = ScaleTerrain[transformed_count].vectors[1].x -
+                          ScaleTerrain[transformed_count].vectors[0].x;
+          vertices[1].y = ScaleTerrain[transformed_count].vectors[1].y -
+                          ScaleTerrain[transformed_count].vectors[0].y;
+          vertices[1].z = ScaleTerrain[transformed_count].vectors[1].z -
+                          ScaleTerrain[transformed_count].vectors[0].z;
+          TerrainCross(&ScaleTerrain[transformed_count].normals[0],
+                       (NUVEC *)&vertices[0], (NUVEC *)&vertices[1]);
+          inverse = NuFdiv(
+              1.0f, NuFsqrt(ScaleTerrain[transformed_count].normals[0].x *
+                                ScaleTerrain[transformed_count].normals[0].x +
+                            ScaleTerrain[transformed_count].normals[0].y *
+                                ScaleTerrain[transformed_count].normals[0].y +
+                            ((ScaleTerrain[transformed_count].normals[0].z *
+                              ScaleTerrain[transformed_count].normals[0].z))));
           ScaleTerrain[transformed_count].normals[0].x *= inverse;
           ScaleTerrain[transformed_count].normals[0].y *= inverse;
           ScaleTerrain[transformed_count].normals[0].z *= inverse;
@@ -5790,10 +5790,8 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
         batch = ((TERRAIN_SKIN_STREAM *)(source));
       }
     } else {
-      while (batch->header.kind >= 0) {
-        TERRAIN_SHAPE *source = batch->polygons;
-        i32 remaining;
-        for (remaining = batch->header.count; remaining > 0;
+      while (batch->kind >= 0) {
+        for (remaining = batch->count, source = batch->polygons; remaining > 0;
              --remaining, ++source) {
           if (source->material[1] != 0) {
             continue;
@@ -5804,15 +5802,10 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
         batch = ((TERRAIN_SKIN_STREAM *)(source));
       }
     }
-  } else if (CurTerr->platforms[platform_index].flags &
-             TERRAIN_PLATFORM_FLAG_ROTATING) {
-    while (batch->header.kind >= 0) {
-      TERRAIN_SHAPE *source = batch->polygons;
-      i32 remaining;
-      for (remaining = batch->header.count; remaining > 0;
+  } else if (CurTerr->platforms[platform_index].rotating) {
+    while (batch->kind >= 0) {
+      for (remaining = batch->count, source = batch->polygons; remaining > 0;
            --remaining, ++source) {
-        f32 length;
-        f32 inverse;
         if (source->material[1] != 0) {
           continue;
         }
@@ -5828,99 +5821,82 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
         } else {
           vertices[3] = vertices[2];
         }
-        ScaleTerrain[transformed_count].packed_metadata =
-            source->packed_metadata;
-        ScaleTerrain[transformed_count].vertices[0].x = vertices[0].x;
-        ScaleTerrain[transformed_count].vertices[0].z = vertices[0].z;
-        ScaleTerrain[transformed_count].vertices[0].y =
-            (vertices[0].y + group->origin.y) * TerI->inverse_object_scale -
+        *(u32 *)ScaleTerrain[transformed_count].material =
+            *(u32 *)source->material;
+        ScaleTerrain[transformed_count].vectors[0].x = vertices[0].x;
+        ScaleTerrain[transformed_count].vectors[0].z = vertices[0].z;
+        ScaleTerrain[transformed_count].vectors[0].y =
+            ((((vertices[0].y + group->origin.y) *
+               TerI->inverse_object_scale))) -
             group->origin.y;
-        ScaleTerrain[transformed_count].vertices[1].x = vertices[1].x;
-        ScaleTerrain[transformed_count].vertices[1].z = vertices[1].z;
-        ScaleTerrain[transformed_count].vertices[1].y =
+        ScaleTerrain[transformed_count].vectors[1].x = vertices[1].x;
+        ScaleTerrain[transformed_count].vectors[1].z = vertices[1].z;
+        ScaleTerrain[transformed_count].vectors[1].y =
             (vertices[1].y + group->origin.y) * TerI->inverse_object_scale -
             group->origin.y;
-        ScaleTerrain[transformed_count].vertices[2].x = vertices[2].x;
-        ScaleTerrain[transformed_count].vertices[2].z = vertices[2].z;
-        ScaleTerrain[transformed_count].vertices[2].y =
+        ScaleTerrain[transformed_count].vectors[2].x = vertices[2].x;
+        ScaleTerrain[transformed_count].vectors[2].z = vertices[2].z;
+        ScaleTerrain[transformed_count].vectors[2].y =
             (vertices[2].y + group->origin.y) * TerI->inverse_object_scale -
             group->origin.y;
         if (source->normals[1].y < 65535.0) {
-          f32 length;
-          f32 inverse;
-          ScaleTerrain[transformed_count].vertices[3].x = vertices[3].x;
-          ScaleTerrain[transformed_count].vertices[3].z = vertices[3].z;
-          ScaleTerrain[transformed_count].vertices[3].y =
-              (vertices[3].y + group->origin.y) * TerI->inverse_object_scale -
+          ScaleTerrain[transformed_count].vectors[3].x = vertices[3].x;
+          ScaleTerrain[transformed_count].vectors[3].z = vertices[3].z;
+          ScaleTerrain[transformed_count].vectors[3].y =
+              ((vertices[3].y + group->origin.y) * TerI->inverse_object_scale) -
               group->origin.y;
-          vertices[0].x = ScaleTerrain[transformed_count].vertices[1].x -
-                          ScaleTerrain[transformed_count].vertices[3].x;
-          vertices[0].y = ScaleTerrain[transformed_count].vertices[1].y -
-                          ScaleTerrain[transformed_count].vertices[3].y;
-          vertices[0].z = ScaleTerrain[transformed_count].vertices[1].z -
-                          ScaleTerrain[transformed_count].vertices[3].z;
-          vertices[1].x = ScaleTerrain[transformed_count].vertices[2].x -
-                          ScaleTerrain[transformed_count].vertices[3].x;
-          vertices[1].y = ScaleTerrain[transformed_count].vertices[2].y -
-                          ScaleTerrain[transformed_count].vertices[3].y;
-          vertices[1].z = ScaleTerrain[transformed_count].vertices[2].z -
-                          ScaleTerrain[transformed_count].vertices[3].z;
-          {
-            NUVEC4 *edge_a = &vertices[0];
-            NUVEC4 *edge_b = &vertices[1];
-            NUVEC cross;
-            cross.x = edge_a->y * edge_b->z - edge_a->z * edge_b->y;
-            cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
-            cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
-            ScaleTerrain[transformed_count].normals[1] = cross;
-          }
-          length = NuFsqrt((ScaleTerrain[transformed_count].normals[1].z *
-                            ScaleTerrain[transformed_count].normals[1].z) +
-                           (ScaleTerrain[transformed_count].normals[1].x *
-                                ScaleTerrain[transformed_count].normals[1].x +
-                            ScaleTerrain[transformed_count].normals[1].y *
-                                ScaleTerrain[transformed_count].normals[1].y));
-          inverse = length != 0.0f ? 1.0f / length : 0.0f;
+          vertices[0].x = ScaleTerrain[transformed_count].vectors[1].x -
+                          ScaleTerrain[transformed_count].vectors[3].x;
+          vertices[0].y = ScaleTerrain[transformed_count].vectors[1].y -
+                          ScaleTerrain[transformed_count].vectors[3].y;
+          vertices[0].z = ScaleTerrain[transformed_count].vectors[1].z -
+                          ScaleTerrain[transformed_count].vectors[3].z;
+          vertices[1].x = ScaleTerrain[transformed_count].vectors[2].x -
+                          ScaleTerrain[transformed_count].vectors[3].x;
+          vertices[1].y = ScaleTerrain[transformed_count].vectors[2].y -
+                          ScaleTerrain[transformed_count].vectors[3].y;
+          vertices[1].z = ScaleTerrain[transformed_count].vectors[2].z -
+                          ScaleTerrain[transformed_count].vectors[3].z;
+          TerrainCross(&ScaleTerrain[transformed_count].normals[1],
+                       (NUVEC *)&vertices[0], (NUVEC *)&vertices[1]);
+          inverse = NuFdiv(
+              1.0f,
+              NuFsqrt(ScaleTerrain[transformed_count].normals[1].x *
+                          ScaleTerrain[transformed_count].normals[1].x +
+                      ScaleTerrain[transformed_count].normals[1].y *
+                          ScaleTerrain[transformed_count].normals[1].y +
+                      (((ScaleTerrain[transformed_count].normals[1].z *
+                         ScaleTerrain[transformed_count].normals[1].z)))));
           ScaleTerrain[transformed_count].normals[1].x *= inverse;
           ScaleTerrain[transformed_count].normals[1].y *= inverse;
           ScaleTerrain[transformed_count].normals[1].z *= inverse;
         } else {
           ScaleTerrain[transformed_count].normals[1].y = 65536.0f;
         }
-        vertices[0].x = ScaleTerrain[transformed_count].vertices[2].x -
-                        ScaleTerrain[transformed_count].vertices[0].x;
-        vertices[0].y = ScaleTerrain[transformed_count].vertices[2].y -
-                        ScaleTerrain[transformed_count].vertices[0].y;
-        vertices[0].z = ScaleTerrain[transformed_count].vertices[2].z -
-                        ScaleTerrain[transformed_count].vertices[0].z;
-        vertices[1].x = ScaleTerrain[transformed_count].vertices[1].x -
-                        ScaleTerrain[transformed_count].vertices[0].x;
-        vertices[1].y = ScaleTerrain[transformed_count].vertices[1].y -
-                        ScaleTerrain[transformed_count].vertices[0].y;
-        vertices[1].z = ScaleTerrain[transformed_count].vertices[1].z -
-                        ScaleTerrain[transformed_count].vertices[0].z;
-        {
-          NUVEC4 *edge_a = &vertices[0];
-          NUVEC4 *edge_b = &vertices[1];
-          NUVEC cross;
-          cross.x = edge_b->z * edge_a->y - edge_b->y * edge_a->z;
-          cross.y = edge_b->x * edge_a->z - edge_b->z * edge_a->x;
-          cross.z = edge_a->x * edge_b->y - edge_b->x * edge_a->y;
-          ScaleTerrain[transformed_count].normals[0] = cross;
-        }
-        length = NuFsqrt(ScaleTerrain[transformed_count].normals[0].x *
-                             ScaleTerrain[transformed_count].normals[0].x +
-                         ScaleTerrain[transformed_count].normals[0].y *
-                             ScaleTerrain[transformed_count].normals[0].y +
-                         ScaleTerrain[transformed_count].normals[0].z *
-                             ScaleTerrain[transformed_count].normals[0].z);
-        inverse = 0.0f == length ? 0.0f : 1.0f / length;
-        ScaleTerrain[transformed_count].normals[0].x =
-            inverse * ScaleTerrain[transformed_count].normals[0].x;
-        ScaleTerrain[transformed_count].normals[0].y =
-            inverse * ScaleTerrain[transformed_count].normals[0].y;
-        ScaleTerrain[transformed_count].normals[0].z =
-            inverse * ScaleTerrain[transformed_count].normals[0].z;
+        vertices[0].x = (((ScaleTerrain[transformed_count].vectors[2].x -
+                           ScaleTerrain[transformed_count].vectors[0].x)));
+        vertices[0].y = ScaleTerrain[transformed_count].vectors[2].y -
+                        ScaleTerrain[transformed_count].vectors[0].y;
+        vertices[0].z = ScaleTerrain[transformed_count].vectors[2].z -
+                        ScaleTerrain[transformed_count].vectors[0].z;
+        vertices[1].x = ScaleTerrain[transformed_count].vectors[1].x -
+                        ScaleTerrain[transformed_count].vectors[0].x;
+        vertices[1].y = ScaleTerrain[transformed_count].vectors[1].y -
+                        ScaleTerrain[transformed_count].vectors[0].y;
+        vertices[1].z = ScaleTerrain[transformed_count].vectors[1].z -
+                        ScaleTerrain[transformed_count].vectors[0].z;
+        TerrainCross(&ScaleTerrain[transformed_count].normals[0],
+                     (NUVEC *)&vertices[0], (NUVEC *)&vertices[1]);
+        inverse = NuFdiv(
+            1.0f, NuFsqrt(ScaleTerrain[transformed_count].normals[0].x *
+                              ScaleTerrain[transformed_count].normals[0].x +
+                          ScaleTerrain[transformed_count].normals[0].y *
+                              ScaleTerrain[transformed_count].normals[0].y +
+                          ((ScaleTerrain[transformed_count].normals[0].z *
+                            ScaleTerrain[transformed_count].normals[0].z))));
+        ScaleTerrain[transformed_count].normals[0].x *= inverse;
+        ScaleTerrain[transformed_count].normals[0].y *= inverse;
+        ScaleTerrain[transformed_count].normals[0].z *= inverse;
         *cursor++ = &ScaleTerrain[transformed_count];
         ++count;
         ++transformed_count;
@@ -5928,50 +5904,44 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
       batch = ((TERRAIN_SKIN_STREAM *)(source));
     }
   } else {
-    while (batch->header.kind >= 0) {
-      TERRAIN_SHAPE *source = batch->polygons;
-      i32 remaining;
-      for (remaining = batch->header.count; remaining > 0;
+    while (batch->kind >= 0) {
+      for (remaining = batch->count, source = batch->polygons; remaining > 0;
            --remaining, ++source) {
-        f32 length;
-        f32 inverse;
         if (source->material[1] != 0) {
           continue;
         }
-        ScaleTerrain[transformed_count].packed_metadata =
-            source->packed_metadata;
-        ScaleTerrain[transformed_count].vertices[0].x = source->vectors[0].x;
-        ScaleTerrain[transformed_count].vertices[0].z = source->vectors[0].z;
-        ScaleTerrain[transformed_count].vertices[0].y =
+        *(u32 *)ScaleTerrain[transformed_count].material =
+            *(u32 *)source->material;
+        ScaleTerrain[transformed_count].vectors[0].x = source->vectors[0].x;
+        ScaleTerrain[transformed_count].vectors[0].z = source->vectors[0].z;
+        ScaleTerrain[transformed_count].vectors[0].y =
             (source->vectors[0].y + group->origin.y) *
                 TerI->inverse_object_scale -
             group->origin.y;
-        ScaleTerrain[transformed_count].vertices[1].x = source->vectors[1].x;
-        ScaleTerrain[transformed_count].vertices[1].z = source->vectors[1].z;
-        ScaleTerrain[transformed_count].vertices[1].y =
+        ScaleTerrain[transformed_count].vectors[1].x = source->vectors[1].x;
+        ScaleTerrain[transformed_count].vectors[1].z = source->vectors[1].z;
+        ScaleTerrain[transformed_count].vectors[1].y =
             (source->vectors[1].y + group->origin.y) *
                 TerI->inverse_object_scale -
             group->origin.y;
-        ScaleTerrain[transformed_count].vertices[2].x = source->vectors[2].x;
-        ScaleTerrain[transformed_count].vertices[2].z = source->vectors[2].z;
-        ScaleTerrain[transformed_count].vertices[2].y =
+        ScaleTerrain[transformed_count].vectors[2].x = source->vectors[2].x;
+        ScaleTerrain[transformed_count].vectors[2].z = source->vectors[2].z;
+        ScaleTerrain[transformed_count].vectors[2].y =
             (source->vectors[2].y + group->origin.y) *
                 TerI->inverse_object_scale -
             group->origin.y;
         if (source->normals[1].y < 65535.0) {
-          f32 length;
-          f32 inverse;
-          ScaleTerrain[transformed_count].vertices[3].x = source->vectors[3].x;
-          ScaleTerrain[transformed_count].vertices[3].z = source->vectors[3].z;
-          ScaleTerrain[transformed_count].vertices[3].y =
+          ScaleTerrain[transformed_count].vectors[3].x = source->vectors[3].x;
+          ScaleTerrain[transformed_count].vectors[3].z = source->vectors[3].z;
+          ScaleTerrain[transformed_count].vectors[3].y =
               (source->vectors[3].y + group->origin.y) *
                   TerI->inverse_object_scale -
               group->origin.y;
-          length = NuFsqrt(source->normals[1].y * source->normals[1].y *
-                               TerI->object_scale_sq +
-                           source->normals[1].x * source->normals[1].x +
-                           source->normals[1].z * source->normals[1].z);
-          inverse = 0.0f != length ? 1.0f / length : 0.0f;
+          inverse = NuFdiv(
+              1.0f, NuFsqrt(source->normals[1].y * source->normals[1].y *
+                                TerI->object_scale_sq +
+                            source->normals[1].x * source->normals[1].x +
+                            ((source->normals[1].z * source->normals[1].z))));
           ScaleTerrain[transformed_count].normals[1].x =
               inverse * source->normals[1].x;
           ScaleTerrain[transformed_count].normals[1].y =
@@ -5981,11 +5951,11 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
         } else {
           ScaleTerrain[transformed_count].normals[1].y = 65536.0f;
         }
-        length = NuFsqrt(source->normals[0].y * source->normals[0].y *
-                             TerI->object_scale_sq +
-                         source->normals[0].x * source->normals[0].x +
-                         source->normals[0].z * source->normals[0].z);
-        inverse = length != 0.0f ? 1.0f / length : 0.0f;
+        inverse =
+            NuFdiv(1.0f, NuFsqrt(source->normals[0].y * source->normals[0].y *
+                                     TerI->object_scale_sq +
+                                 source->normals[0].x * source->normals[0].x +
+                                 source->normals[0].z * source->normals[0].z));
         ScaleTerrain[transformed_count].normals[0].x =
             source->normals[0].x * inverse;
         ScaleTerrain[transformed_count].normals[0].y =
@@ -6036,27 +6006,29 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
   }
   TerI = old_query;
   flags[0] = 0;
-  if (!(new_query->start_position.y >= 2000000.0)) {
+  if (new_query->start_position.y >= 2000000.0) {
+    new_query->start_position.y = new_query->position.y;
+  } else {
     f32 delta = new_query->start_position.y - new_query->position.y;
     if (!(delta < -0.008f)) {
       if (delta < 0.01f) {
         new_query->position.y = delta + new_query->position.y;
         flags[0] = 1;
-      } else if (new_query->movement.x * new_query->movement.x +
-                     new_query->movement.z * new_query->movement.z >
-                 (delta - (f64)0.0025f) * (delta - (f64)0.0025f)) {
+      } else if ((delta - (f64)0.0025f) * (delta - (f64)0.0025f) <
+                 new_query->movement.x * new_query->movement.x +
+                     new_query->movement.z * new_query->movement.z) {
         new_query->position.y = delta + new_query->position.y;
         flags[0] = 1;
       }
     }
-  } else {
-    new_query->start_position.y = new_query->position.y;
   }
   if (!TerrainPlatformMoveCheck(&new_query->position, NULL, platform_index, 1,
                                 1)) {
     flags[0] = 0;
   }
-  TerI->position = new_query->position;
+  TerI->position.x = new_query->position.x;
+  TerI->position.y = new_query->position.y;
+  TerI->position.z = new_query->position.z;
   if (flags[0] != 0 && CurTerr->groups[castnum].chunk_type == 1) {
     TerI->hit_flags[1] = 1;
     PlatformConnect(((char *)(old_query->hit_flags)), &old_query->movement,
@@ -6071,7 +6043,6 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
   curSphereter = saved_sphere;
   return 0;
 }
-#endif
 
 // FUNCTION: LEGOBATMAN 0x00571d20
 void StorePlatImpact(void) {

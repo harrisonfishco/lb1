@@ -423,13 +423,6 @@ extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 b, i32 c);
 void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
 
-static inline f32 RateMax(f32 a, f32 b) {
-  if (a > b) {
-    b = a;
-  }
-  return b;
-}
-
 // STUB: LEGOBATMAN 0x00439850
 void FUN_00439850(char *obj) {
   char *world = WorldInfo_CurrentlyActive();
@@ -456,8 +449,12 @@ void FUN_00439850(char *obj) {
     return;
   }
   if (!(speed <= zero)) {
+    f32 scale = 1.0f;
     f32 rate = (amount / speed) * g_unk008539f8;
-    rate = RateMax(rate, zero);
+    if (rate < zero) {
+      rate = zero;
+    }
+    rate *= scale;
     nuvec_s pos;
     if (g_unk00851338 != top) {
       pos.x = *(f32 *)(obj + 0x5c);

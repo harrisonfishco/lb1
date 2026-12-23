@@ -25,6 +25,13 @@ the diff shows. Right: what the source was. All seen on the address given.
   (0x0050d450).
 - [confirmed] **A `double` constant that is no rounded literal** is a folded expression:
   `0.8499999940395355` is `1.0 - 0.15f` (0x0051b540).
+- [confirmed] **Zero kept in a register and cleared again after an inner loop**: no accumulator
+  local. Write the product at its use, `f(&m, arm * step)`; VC8 makes the running sum
+  (0x005b63c0, 88.2 to 96.9).
+- [confirmed] **Two constants (0 and 2) in each other's registers all the way**: a flag built in
+  one `&&` chain. The original has an inline getter that returns twice, `if (p) return p->bit
+  && p->q->state == 2; return 0;`. One of four sites was enough (0x00602830).
+- [confirmed] **`-1` kept in a register**: a `memset(x, -1, n)` near it does that (0x0043b970).
 
 ## stores
 
@@ -180,6 +187,17 @@ the diff shows. Right: what the source was. All seen on the address given.
   `return r;` (0x005f0c80).
 - [likely] **A call that ours sinks into the `if`**: `if (x > 0.0f ? 1 : 0)` keeps it above the
   test (0x0047e300).
+- [confirmed] **`movzx eax, word [flags]; test al, 0x32` for `test byte [mem], 0x32`**: two tests
+  VC8 merges, one of them a bitfield, `!s->paused && !(s->flags & 0x30)` (0x005b63c0).
+- [confirmed] **A flag mask in a register across a loop**: `flags & 0x400`, not a bitfield
+  (0x004b01d0).
+- [confirmed] **`cdq` and `sbb` around a time difference**: an `i64` now minus an `i32` then, with
+  `< 0 ? 0 : ...` (0x004b01d0). A 64-bit limit whose `jb` goes to the small arm: written `<`,
+  that arm first (0x0064d2c0).
+- [confirmed] **Values that stay in registers across a call to a function of the same file**: it was
+  `inline` there (0x0049b440 with 0x00492c30).
+- [confirmed] **`add eax, N; push eax` where ours works on bytes**: the callee takes `i32`, although
+  it stores bytes (0x0064d2c0).
 
 ## stack slots and x87
 
@@ -230,6 +248,17 @@ the diff shows. Right: what the source was. All seen on the address given.
   no local (0x004eebe0).
 - [likely] **An argument slot reused for a temporary**: give the parameter its real type, no
   `void *self` with a cast into a local (0x00413470).
+- [confirmed] **Locals in each other's slots, the rest exact.** Use counts decide. One local for a
+  value and what is computed from it, `fraction = min.y - floor; if (fraction < hover)
+  fraction = 1;` (0x005bf600). One running total for two sums in a row, `total = 0;` between
+  (0x00592080). One local at the top shared by the branches (0x0049b440, 0x004de8f0). Or the
+  reverse: `f32 dot`, `f32 angle` per block instead of one reused (0x00724140, 78.1 to 94.8).
+- [confirmed] **A flag one reference short**: `if (A) f = 1; else if (B) f = 1;` compiles like
+  `if (A || B) f = 1;` and counts more (0x005bf600).
+- [confirmed] **A slot of 4 bytes missing, a later `fld`/`fadd` pair swapped**: a second pointer or
+  index local for the second loop, not the first one's again (0x00443f20).
+- [confirmed] **Temporaries of a packed colour in the wrong slots, frame over 0x80**: the order of
+  the `|` operands (0x00724140).
 
 - [confirmed] **Frame 4 short, a local in a parameter's dead home slot**:
   `T *&obj = (T *&)param;` (0x005dd240).
@@ -321,3 +350,42 @@ the diff shows. Right: what the source was. All seen on the address given.
   in the call (0x00564da0, 95 to 99.3).
 - [confirmed] **`eax` for every load where ours rotates**: one local reused for all of them
   (0x00592eb0).
+- [confirmed] **A swapped `fld`/`fadd` pair with nothing wrong near it**: the function's one-bit flag
+  tests read bitfield members, not `flags & MASK`. The `test` is the same either way, the only trace
+  is hundreds of lines further down. Convert every test in the function, some is not enough
+  (0x00645f20). Also `v *= scale` that loads its operands the other way round (0x004c3ab0), and
+  `|=`/`&=` on a flags word (0x0064d2c0, 78 to 85).
+- [confirmed] **Two struct copies in a row come out interleaved**: both through one reused source
+  pointer, `src = &a; p[0] = *src; src = &b; p[1] = *src;` (0x004c3ab0).
+- [confirmed] **Repeated `cmp bl,N` tests where ours jump-threads them**: read the field each time, no
+  local that caches it (0x005d0dd0). **Every slot 4 low**: a float whose address is taken moves from
+  its block to function scope (0x005d0dd0).
+- [confirmed] **A second call to the failure helper at every inlined allocation**: two `else` arms,
+  one per failed test, instead of one `&&` (0x006b5000, 0x006a6350).
+- [confirmed] **The shared tail sits after the first arm of an `if` chain**: `if (!get) continue; goto
+  found;` in that arm, the next as its own `if`, `found:` after the last. `else if` moves the tail
+  to the second arm (0x005fb430).
+- [confirmed] **Both arms make the same call, registers differ**: arguments inline in each arm, no
+  locals before the `if` (0x00645f20).
+- [confirmed] **Flag bits from 24 up**: a bitfield gives a byte `test`; keep the mask where the
+  original tests a dword (0x004aee90). `(flags >> n) & 1` counts as a bitfield (0x004f3370).
+- [confirmed] **A parameter loaded late**: the function is `static __declspec(noinline)` with an
+  unannotated caller below it (0x004aee90).
+- [confirmed] **Two tests jump to one skip**: `if (flag || Call()) continue;` instead of two `if …
+  continue` (0x005ec120, 93.2 to 99.8). Shared `goto` arms: one `if (A || B) {} else {}` that reads
+  the globals again (0x004aee90).
+- [confirmed] **A flag clear scheduled before the next pointer test**: load that pointer into a local
+  before the clear (0x0041f700).
+- [confirmed] **Slots of a branch's locals**: sibling branches share locals declared outside them, and
+  `if/else` stores instead of `?:` move slots (0x0061bb10). A local that sits in two of the
+  original's slots is two variables, or the loop runs on another one of yours: `lb.py why` names it
+  (0x006a6620, 96.6 to 98.8).
+- [confirmed] **`mov eax,1` before a bit store**: `x->bit = (a && b) ? 1 : 0` (0x00599350). `?:` on an
+  argument doesn't hoist the shared push, two whole calls do (0x00599350).
+- [confirmed] **A tail jump at the top**: `if (x) { f(...); } else { body }` with the address-taken
+  locals inside the `else` (0x006b7880).
+- [confirmed] **One swapped `fld`/`fmul` pair and nothing else**: read a struct copy's source through a
+  local pointer, `position = &object->position; dest = *position;`. Each one shifts the compiler's
+  expression count, two of them flipped the pair (0x006b7880).
+- [confirmed] **A short tail in several arms, `fldz` before `add esp`**: one statement pair after the
+  whole `if/else`. A later test's load order: test the field just stored, not the local (0x004c7390).

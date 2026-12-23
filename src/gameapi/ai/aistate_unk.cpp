@@ -671,13 +671,17 @@ struct Unk6a63a0Obj {
 };
 
 // FUNCTION: LEGOBATMAN 0x006a6350
-void *AISysBufferAlloc(u32 *cursor, u32 *end, u32 size) {
+void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {
   void *result = NULL;
 
-  if (cursor != NULL && end != NULL && *cursor + size < *end) {
-    result = (void *)((*cursor + 15) & ~15u);
-    *cursor = ((*cursor + 15) & ~15u) + size;
-    memset(result, 0, size);
+  if (cursor != NULL && end != NULL) {
+    if (cursor->addr + size < end->addr) {
+      result = (void *)((cursor->addr + 15) & ~15u);
+      cursor->addr = ((cursor->addr + 15) & ~15u) + size;
+      memset(result, 0, size);
+    } else {
+      AIDebugUnk006a10a0();
+    }
   } else {
     AIDebugUnk006a10a0();
   }
@@ -800,8 +804,8 @@ extern f32 Unk_99e280;
 extern u8 (*Unk_ad68f0)(char *name);
 
 // STUB: LEGOBATMAN 0x006a6620
-static AIPATHSYSW *AISysLoadPaths(u32 *cursor, i32 version, nugscn_s *scene,
-                                  u32 *end) {
+static AIPATHSYSW *AISysLoadPaths(VARIPTR *cursor, i32 version, nugscn_s *scene,
+                                  VARIPTR *end) {
   AIPATHSYSW *system = NULL;
   i32 count = EdFileReadInt();
   i32 path_index;
@@ -946,9 +950,8 @@ static AIPATHSYSW *AISysLoadPaths(u32 *cursor, i32 version, nugscn_s *scene,
           if (path->route_count != 0) {
             path->routes = (AIPATHROUTE *)AISysBufferAlloc(
                 cursor, end, path->route_count * sizeof(AIPATHROUTE));
-            for (route_index = 0; route_index < path->route_count;
-                 ++route_index) {
-              AIPATHROUTE *route = &path->routes[route_index];
+            for (index = 0; index < path->route_count; ++index) {
+              AIPATHROUTE *route = &path->routes[index];
               length = EdFileReadChar();
               if (length != 0) {
                 route->name = (char *)AISysBufferAlloc(cursor, end, length);
@@ -1022,8 +1025,8 @@ static AIPATHSYSW *AISysLoadPaths(u32 *cursor, i32 version, nugscn_s *scene,
               cursor, end,
               system->special_route_count * sizeof(AIPATHSPECIALROUTE));
           route = system->special_routes;
-          for (index = 0; index < system->special_route_count;
-               ++index, ++route) {
+          for (path_index = 0; path_index < system->special_route_count;
+               ++path_index, ++route) {
             route->path_count = (u8)EdFileReadChar();
             if (route->path_count != 0) {
               route->paths = (AIPATH **)AISysBufferAlloc(
@@ -1043,8 +1046,8 @@ static AIPATHSYSW *AISysLoadPaths(u32 *cursor, i32 version, nugscn_s *scene,
 
 // Keeps the register-convention static above alive: its real caller
 // (0x6b5000, AISysLoadEx) is in another file.
-AIPATHSYSW *Unk_InlineUser_006a6620(u32 *cursor, i32 version, nugscn_s *scene,
-                                    u32 *end) {
+AIPATHSYSW *Unk_InlineUser_006a6620(VARIPTR *cursor, i32 version,
+                                    nugscn_s *scene, VARIPTR *end) {
   return AISysLoadPaths(cursor, version, scene, end);
 }
 

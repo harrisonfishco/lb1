@@ -1085,9 +1085,11 @@ struct __declspec(align(16)) View50b7f0Vec {
   f32 x, y, z, w;
 };
 
-// STUB: LEGOBATMAN 0x0050ab50
+// FUNCTION: LEGOBATMAN 0x0050ab50
 void FUN_0050ab50(void) {
+  nuvec_s A;
   Unk0050b6a0V3 c;
+  nuvec_s d;
   c.x = 0.9f;
   c.y = 0.9f;
   c.z = 0.9f;
@@ -1096,7 +1098,6 @@ void FUN_0050ab50(void) {
     *(u32 *)((char *)go + 0x1418) |= 0x8000000;
   if (g_unk009cec78 != NULL &&
       NuSpecialGetVisibilityFn((nuhspecial_s *)(g_unk009ca300 + 0x30))) {
-    nuvec_s d;
     nuvec_s *from = NuSpecialGetDrawPos((nuhspecial_s *)(g_unk009ca300));
     nuvec_s *to = NuSpecialGetDrawPos((nuhspecial_s *)(g_unk009ca300 + 0x18));
     NuVecSub(&d, to, from);
@@ -1112,13 +1113,12 @@ void FUN_0050ab50(void) {
     g_unk009cec78->f34 = g_unk00945624;
     g_unk009cec78->f4 = 1;
     g_unk009cec78->c48 = c;
-    nuvec_s q = *NuSpecialGetDrawPos((nuhspecial_s *)(g_unk009ca300));
-    q.y = q.y + g_unk0094562c;
-    Unk0050b6a0Set(g_unk009cec78->v10, q.x, q.y, q.z, 1.0f);
+    *(nuvec_s *)&A = *NuSpecialGetDrawPos((nuhspecial_s *)(g_unk009ca300));
+    A.y = A.y + g_unk0094562c;
+    Unk0050b6a0Set(g_unk009cec78->v10, A.x, A.y, A.z, 1.0f);
   }
   if (g_unk009ceaec != NULL &&
       NuSpecialGetVisibilityFn((nuhspecial_s *)(g_unk009ca300 + 0x30))) {
-    nuvec_s d;
     nuvec_s *from = NuSpecialGetDrawPos((nuhspecial_s *)(g_unk009ca300 + 0xc));
     nuvec_s *to = NuSpecialGetDrawPos((nuhspecial_s *)(g_unk009ca300 + 0x24));
     NuVecSub(&d, to, from);
@@ -1134,9 +1134,10 @@ void FUN_0050ab50(void) {
     g_unk009ceaec->f34 = g_unk00945624;
     g_unk009ceaec->f4 = 1;
     g_unk009ceaec->c48 = c;
-    nuvec_s q = *NuSpecialGetDrawPos((nuhspecial_s *)(g_unk009ca300 + 0xc));
-    q.y = q.y + g_unk0094562c;
-    Unk0050b6a0Set(g_unk009ceaec->v10, q.x, q.y, q.z, 1.0f);
+    *(nuvec_s *)&A =
+        *NuSpecialGetDrawPos((nuhspecial_s *)(g_unk009ca300 + 0xc));
+    A.y = A.y + g_unk0094562c;
+    Unk0050b6a0Set(g_unk009ceaec->v10, A.x, A.y, A.z, 1.0f);
   }
 }
 
@@ -2974,10 +2975,11 @@ extern f32 g_unk00945df0;
 extern f32 g_unk00945df4;
 extern f32 g_unk00945df8;
 
-// STUB: LEGOBATMAN 0x00515200
+// FUNCTION: LEGOBATMAN 0x00515200
 i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
-  f32 alpha_f = menu ? menu->f8 : 0.0;
-  f32 depth_f = depth;
+  f32 depth_f = menu ? menu->f8 : 0.0f;
+  f32 alpha_f = depth_f;
+  depth_f = depth;
   ShopTextVec off;
   ShopTextVec pos;
   char buf[0x80];
@@ -2995,18 +2997,19 @@ i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
         NuSPrintf(buf, "%s (%s)", (char *)a, s);
       } else {
         NuSPrintf(buf, "%s", (char *)a);
-        u8 alpha = (u8)(i32)(alpha_f * 128.0);
-        FUN_005c6020(buf, &pos, 0.05f, 0, 0x80, 0x80, 0x80, alpha, 0, 0);
+        Unk005c6020(buf, &pos.x, 0.05f, 0, 0x80, 0x80, 0x80,
+                    (i32)(alpha_f * 128.0), 0, 0);
         NuSPrintf(buf, "%s", s);
         pos.y = pos.y + (f64)0.05f;
-        FUN_005c6020(buf, &pos, 0.05f, 0, 0x80, 0x80, 0x80, alpha, 0, 0);
+        Unk005c6020(buf, &pos.x, 0.05f, 0, 0x80, 0x80, 0x80,
+                    (i32)(alpha_f * 128.0), 0, 0);
         return 1;
       }
     } else {
       NuSPrintf(buf, "%s", (char *)a);
     }
-    u8 alpha = (u8)(i32)(alpha_f * 128.0);
-    FUN_005c6020(buf, &pos, 0.05f, 0, 0x80, 0x80, 0x80, alpha, 0, 0);
+    Unk005c6020(buf, &pos.x, 0.05f, 0, 0x80, 0x80, 0x80, (i32)(alpha_f * 128.0),
+                0, 0);
     return 1;
   }
   return 0;

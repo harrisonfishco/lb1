@@ -1235,7 +1235,13 @@ struct NuTexUnk006e6880Tex {
 };
 NuTexUnk006e6880Tex *NuTextureGetDimensions(i32 tex_id);
 
-// STUB: LEGOBATMAN 0x006e6880
+static inline void *Alloc(u32 *p, i32 size) {
+  void *r = (void *)((*p + 0x7f) & ~0x7f);
+  *p = ((*p + 0x7f) & ~0x7f) + size;
+  return r;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e6880
 u32 NuTexUnk006e6880(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h,
                      i32 mode) {
   u32 ret = 0;
@@ -1244,19 +1250,15 @@ u32 NuTexUnk006e6880(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h,
   tex->LockRect(0, &lr, 0, 0x10);
   switch (mode) {
   case 0: {
-    ret = *offset + 0x7f;
-    u32 size = w * h * 4;
-    *offset = (ret & 0xffffff80) + size;
-    ret &= 0xffffff80;
-    memcpy((void *)ret, lr.pBits, size);
+    void *dst = Alloc(offset, w * h * 4);
+    memcpy(dst, lr.pBits, w * h * 4);
+    ret = (u32)dst;
     break;
   }
   case 1: {
-    ret = *offset + 0x7f;
-    u32 size = w * h * 16;
-    *offset = (ret & 0xffffff80) + size;
-    ret &= 0xffffff80;
-    memcpy((void *)ret, lr.pBits, size);
+    void *dst = Alloc(offset, w * h * 16);
+    memcpy(dst, lr.pBits, w * h * 16);
+    ret = (u32)dst;
     break;
   }
   }
@@ -2240,7 +2242,7 @@ static inline u16 NuQFntMapLookup(VUCHARIDX *map, i32 count, u16 unicode) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// STUB: LEGOBATMAN 0x006e7bf0
+// FUNCTION: LEGOBATMAN 0x006e7bf0
 VUFNT *NuQFntCreateFromBmp(char *path, i32 cell_height, i32 baseline,
                            i32 key_colour, u16 *text, i32 flags, i32 plane,
                            VARIPTR *buffer, VARIPTR end) {
@@ -2282,9 +2284,9 @@ VUFNT *NuQFntCreateFromBmp(char *path, i32 cell_height, i32 baseline,
       }
     }
 
+    index = 1;
     NuQFntScanReset();
     max_count = 0;
-    index = 1;
     for (str = text; *str != 0; str++) {
       // Skip the slots that characters with their own fixed slot occupy.
       if (index == ' ') {
@@ -2336,6 +2338,9 @@ VUFNT *NuQFntCreateFromBmp(char *path, i32 cell_height, i32 baseline,
         glyphs[*str].y = y;
         glyphs[*str].width = width;
         next = NuQFntMapAdd(map, *str, *str, *str);
+        if (max_count <= next) {
+          max_count = next;
+        }
       } else {
         if (bitmap->type == 5) {
           NuQFntNextGlyph8(bitmap, cell_height, key_colour, &x, &y, &width);
@@ -2347,9 +2352,9 @@ VUFNT *NuQFntCreateFromBmp(char *path, i32 cell_height, i32 baseline,
         glyphs[index].width = width;
         index = NuQFntMapAdd(map, index, *str, (u16)index);
         next = index + 1;
-      }
-      if (max_count <= next) {
-        max_count = next;
+        if (max_count <= next) {
+          max_count = next;
+        }
       }
     }
 
@@ -2410,19 +2415,21 @@ VUFNT *NuQFntCreateFromBmp(char *path, i32 cell_height, i32 baseline,
     if (texture_id == 0) {
       PCGraphicsError();
     }
-    D3DLOCKED_RECT locked;
-    IDirect3DTexture9 *resource = NuTextureGetDimensions(texture_id)->d3dtex;
-    if (resource->LockRect(0, &locked, NULL, 0) >= 0) {
-      u8 *source = bitmap->data;
-      i32 row_size = bitmap->width * 4;
-      u8 *destination = (u8 *)locked.pBits;
-      for (i32 row = 0; row < bitmap->height; row++) {
-        memcpy(destination, source, row_size);
-        destination += locked.Pitch;
-        source += row_size;
+    {
+      D3DLOCKED_RECT locked;
+      IDirect3DTexture9 *resource = NuTextureGetDimensions(texture_id)->d3dtex;
+      if (resource->LockRect(0, &locked, NULL, 0) >= 0) {
+        u8 *source = bitmap->data;
+        i32 row_size = bitmap->width * 4;
+        u8 *destination = (u8 *)locked.pBits;
+        for (i32 row = 0; row < bitmap->height; row++) {
+          memcpy(destination, source, row_size);
+          destination += locked.Pitch;
+          source += row_size;
+        }
+        resource = NuTextureGetDimensions(texture_id)->d3dtex;
+        resource->UnlockRect(0);
       }
-      resource = NuTextureGetDimensions(texture_id)->d3dtex;
-      resource->UnlockRect(0);
     }
     NuMemFreeFn(bitmap->data,
                 "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"

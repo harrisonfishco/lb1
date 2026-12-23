@@ -536,7 +536,6 @@ static void PostShadowMakePlaneFromNormal(const NUVEC4 *origin,
 i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners,
                             NUVEC4 *planes) {
   i32 count = 0;
-  NUVEC4 extruded;
   f32 extrusion = -PostShadowPlaneExtrusion;
   __declspec(align(16)) NUVEC offset = {direction->x * extrusion,
                                         direction->y * extrusion,
@@ -559,12 +558,11 @@ i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners,
     a.z = point_a->z - origin->z;
     NuVecCross(&normal, &a, &b);
     f32 dot = (normal.y * offset.y + normal.x * offset.x) + normal.z * offset.z;
-    positive[face] = dot >= 0.0f;
+    positive[face] = dot >= 0.0f ? 1 : 0;
     if (positive[face] == 0) {
       NUVEC inward = {-normal.x, -normal.y, -normal.z};
-      PostShadowMakePlaneFromNormal(origin, &inward, output);
+      PostShadowMakePlaneFromNormal(origin, &inward, &planes[count]);
       ++count;
-      ++output;
     }
   }
   output = planes + count;
@@ -573,16 +571,18 @@ i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners,
     if (first_positive != positive[cubeEdgeTopologies[edge][1]]) {
       const NUVEC4 *origin = &corners[cubeEdgeIndices[edge][0]];
       const NUVEC4 *other = &corners[cubeEdgeIndices[edge][1]];
+      NUVEC extruded;
       extruded.x = origin->x + offset.x;
       extruded.y = origin->y + offset.y;
       extruded.z = origin->z + offset.z;
       if (first_positive != 0) {
-        PostShadowMakePlanePrivate(origin, other, &extruded, output);
+        PostShadowMakePlanePrivate(origin, other, (NUVEC4 *)&extruded,
+                                   &planes[count]);
       } else {
-        PostShadowMakePlanePrivate(&extruded, other, origin, output);
+        PostShadowMakePlanePrivate((NUVEC4 *)&extruded, other, origin,
+                                   &planes[count]);
       }
       ++count;
-      ++output;
     }
   }
   return count;
@@ -594,6 +594,16 @@ struct SscVec {
 static inline f32 SscLenSq(const SscVec &v) {
   return v.x * v.x + v.y * v.y + v.z * v.z;
 }
+static inline void SscAdd(SscVec &o, const SscVec &a, const SscVec &b) {
+  o.x = a.x + b.x;
+  o.y = a.y + b.y;
+  o.z = a.z + b.z;
+}
+static inline void SscScale(SscVec &o, const SscVec &v, f32 s) {
+  o.x = v.x * s;
+  o.y = v.y * s;
+  o.z = v.z * s;
+}
 static inline f32 SscDot(const SscVec &a, const SscVec &b) {
   return a.x * b.x + a.y * b.y + a.z * b.z;
 }
@@ -603,7 +613,7 @@ static inline void SscSub(SscVec &o, const SscVec &a, const SscVec &b) {
   o.z = a.z - b.z;
 }
 
-// STUB: LEGOBATMAN 0x00706700
+// FUNCTION: LEGOBATMAN 0x00706700
 void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners,
                               NUVEC4 *center, NUVEC4 *endpoint, f32 *radius) {
   center->x = corners[0].x;
@@ -611,32 +621,23 @@ void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners,
   center->z = corners[0].z;
   center->w = corners[0].w;
   for (i32 i = 1; i < 8; ++i) {
-    center->x += corners[i].x;
-    center->y += corners[i].y;
-    center->z += corners[i].z;
+    SscAdd(*(SscVec *)center, *(const SscVec *)&corners[i], *(SscVec *)center);
   }
-  center->x = center->x * 0.125;
-  center->y = center->y * 0.125;
-  center->z = center->z * 0.125;
+  SscScale(*(SscVec *)center, *(SscVec *)center, 0.125f);
   *radius = 0.0f;
   f32 distance;
   NUVEC4 delta;
   for (i32 i = 0; i < 8; ++i) {
-    delta.x = center->x - corners[i].x;
-    delta.y = center->y - corners[i].y;
-    delta.z = center->z - corners[i].z;
-    distance = (delta.y * delta.y + delta.x * delta.x) + delta.z * delta.z;
+    SscSub(*(SscVec *)&delta, *(SscVec *)center, *(SscVec *)&corners[i]);
+    distance = SscLenSq(*(SscVec *)&delta);
     if (distance > *radius) {
       *radius = distance;
     }
   }
   *radius = NuFsqrt(distance);
-  delta.x = (f32)((f64)direction->x * 100.0);
-  delta.y = (f32)((f64)direction->y * 100.0);
-  delta.z = (f32)((f64)direction->z * 100.0);
-  delta.x = center->x - delta.x;
-  delta.y = center->y - delta.y;
-  delta.z = center->z - delta.z;
+  NUVEC4 scaled;
+  SscScale(*(SscVec *)&scaled, *(const SscVec *)direction, 100.0f);
+  SscSub(*(SscVec *)&delta, *(SscVec *)center, *(SscVec *)&scaled);
   OccluderVertexSet(endpoint, delta.x, delta.y, delta.z, delta.w);
 }
 

@@ -325,11 +325,14 @@ struct Unk5e5570Obj {
   f32 radius;
 };
 
+// operator-'s result: a 16-aligned vector, so the temporary can share dir's
+// slot
+struct __declspec(align(16)) NUVEC3A : nuvec_s {};
 struct __declspec(align(16)) NUVEC4 {
   f32 x, y, z, w;
 
   f32 Length() const;
-  nuvec_s operator-(const NUVEC4 &o) const;
+  NUVEC3A operator-(const NUVEC4 &o) const;
 };
 
 struct Unk4b8340Vec {
@@ -375,12 +378,15 @@ i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force) {
   pos.x = tube->position.x;
   pos.y = tube->position.y;
   pos.z = tube->position.z;
-  dir.x = player->x80;
-  dir.y = player->y80;
-  dir.z = player->z80;
-  delta.x = dir.x - pos.x;
-  delta.y = dir.y - pos.y;
-  delta.z = dir.z - pos.z;
+  {
+    NUVEC4 p;
+    p.x = player->x80;
+    p.y = player->y80;
+    p.z = player->z80;
+    delta.x = p.x - pos.x;
+    delta.y = p.y - pos.y;
+    delta.z = p.z - pos.z;
+  }
   dir.x = NuSinApprox((i32)(tube->f28 * (f64)182.04445f));
   dir.y = 0.0f;
   dir.z = NuSinApprox(0x4000 - (i32)(tube->f28 * (f64)-182.04445f));
