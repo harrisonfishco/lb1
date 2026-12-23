@@ -54,8 +54,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh issue list -R "$GITHUB_REPOSITORY" -l claim -s open -L 1000 \
-            --json number,author,title,body > "$RUNNER_TEMP/claims.json"
+          gh issue list -R "$GITHUB_REPOSITORY" -s open -L 1000 \
+            --json number,author,title,body,labels > "$RUNNER_TEMP/claims.json"
           # The contributor wall is decoration: never fail the deploy over it.
           # /contributors only counts commits whose email is linked to the
           # GitHub account, so someone whose squash commit carries an unlinked

@@ -53,7 +53,7 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from claims import files, spans, text_of
+from claims import files, is_claim, spans, text_of
 
 ROOT = Path(__file__).resolve().parent.parent
 # Game code in .text (docs/recon.md). The CRT and the other static libraries
@@ -440,16 +440,16 @@ def fuzzy_scores(stale=False):
     return out
 
 
-# --- claims (#6): open issues labelled `claim`, tools/claims.py ---------------
+# --- claims (#6): tools/claims.py ----------------------------------------------
 def fetch_claims(path=None):
-    """[(issue, login, text)] for open claims, from a gh JSON dump or gh
-    itself; None when there's no way to know (offline, no gh)."""
+    """[(issue, login, text)] for open claims, from a gh JSON dump of the open
+    issues or gh itself; None when there's no way to know (offline, no gh)."""
     try:
         raw = Path(path).read_text() if path else subprocess.run(
-            ["gh", "issue", "list", "-R", REPO, "-l", "claim", "-s", "open", "-L", "1000",
-             "--json", "number,author,title,body"],
+            ["gh", "issue", "list", "-R", REPO, "-s", "open", "-L", "1000",
+             "--json", "number,author,title,body,labels"],
             capture_output=True, text=True, check=True, timeout=30).stdout
-        return [(i["number"], i["author"]["login"], text_of(i)) for i in json.loads(raw)]
+        return [(i["number"], i["author"]["login"], text_of(i)) for i in json.loads(raw) if is_claim(i)]
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         return None
 

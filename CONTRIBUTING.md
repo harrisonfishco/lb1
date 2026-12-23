@@ -34,7 +34,9 @@ Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
 For anything bigger than a quick function, open a
 [claim](https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml):
 function addresses, address ranges or `src/` files, in the title or the first
-answer of the form. Take as many as you mean to work on now.
+answer of the form. Take as many as you mean to work on now. Opening it with
+`gh` or the API instead? Title it `claim: …`: GitHub drops your label, and
+Alfred adds it.
 
 - A claim is a notice, not a lock: it never blocks a PR. Matched something
   someone else claimed? Send it anyway, it's welcome.

@@ -9,7 +9,8 @@
 #    to do about it, or take that back once it passes (checked). He reads the
 #    log's verdict lines only; nothing of the PR's is run here.
 #  - after a claim is opened or edited: one comment on it that links the claims
-#    and PRs covering the same functions, if any (claim).
+#    and PRs covering the same functions, if any (claim). One titled `claim`
+#    that GitHub left unlabelled gets the label first.
 # Does nothing without the App: the Actions token's comments and branch
 # updates start no workflow, so a PR it updated would never be checked.
 name: alfred
@@ -21,7 +22,7 @@ on:
     workflows: [progress, check]
     types: [completed]
   issues:
-    types: [labeled, edited] # the form's label makes a new claim `labeled`
+    types: [opened, labeled, edited] # the form's label makes a new claim `labeled`
 
 permissions: {}
 
@@ -34,7 +35,9 @@ jobs:
       (github.event.workflow_run.name == 'check' && github.event.workflow_run.event == 'pull_request') ||
       (github.event_name == 'issues' && github.event.issue.state == 'open' &&
       (github.event.label.name == 'claim' || github.event.action == 'edited' &&
-      contains(github.event.issue.labels.*.name, 'claim'))))
+      contains(github.event.issue.labels.*.name, 'claim') ||
+      github.event.action != 'labeled' && !contains(github.event.issue.labels.*.name, 'claim') &&
+      startsWith(github.event.issue.title, 'claim'))))
     runs-on: ubuntu-latest
     permissions:
       contents: read

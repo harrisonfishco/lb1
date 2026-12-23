@@ -1,6 +1,6 @@
-"""What an open claim (#6: an issue labelled `claim`) covers. Shared by
-tools/progress.py (map, todo list, make next) and tools/alfred.py, whose
-workflows check out these two files alone: nothing here may need more.
+"""What an open claim (#6: an issue labelled `claim`, or titled so) covers.
+Shared by tools/progress.py (map, todo list, make next) and tools/alfred.py,
+whose workflows check out these two files alone: nothing here may need more.
 
 Only the issue title and the form's first answer ("What are you taking?")
 count, so an address mentioned in a note claims nothing. A claim names, as
@@ -17,6 +17,13 @@ import re
 # [ \t], not \s: the dash of the next list item is not a range.
 SPAN = re.compile(r"\b0x([0-9a-fA-F]{5,8})(?:[ \t]*(?:-|\.\.|to)[ \t]*0x([0-9a-fA-F]{5,8}))?")
 FILE = re.compile(r"\bsrc/[\w./-]+\.(?:cpp|c)\b")
+
+
+def is_claim(issue):
+    """The `claim` label, or a title that starts with the word: GitHub drops the form's label from an issue that
+    someone without write access opens through `gh` or the API."""
+    return (any(l["name"] == "claim" for l in issue["labels"])
+            or re.match(r"claim\b", issue["title"], re.I) is not None)
 
 
 def text_of(issue):

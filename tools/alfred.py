@@ -33,7 +33,7 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-from claims import files, holder, spans, text_of
+from claims import files, holder, is_claim, spans, text_of
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = os.environ.get("GITHUB_REPOSITORY", "wasdhjklxyz/lb1")
@@ -259,8 +259,13 @@ def open_prs():
 @lru_cache
 def open_claims():
     """[(issue, login, text)], as tools/claims.py wants them."""
-    return [(i["number"], i["user"]["login"], text_of(i))
-            for i in api("issues?labels=claim&state=open&per_page=100") if "pull_request" not in i]
+    issues, page = [], 1
+    while True:
+        found = api(f"issues?state=open&per_page=100&page={page}")  # PRs too
+        issues += [i for i in found if "pull_request" not in i and is_claim(i)]
+        if len(found) < 100:
+            return [(i["number"], i["user"]["login"], text_of(i)) for i in issues]
+        page += 1
 
 
 def some(addrs):
@@ -292,9 +297,15 @@ def overlaps(pr):
 def claim(n):
     """Compose his comment on claim n: the claims and open PRs of others that
     cover the same functions. Silent when there are none. A file and an
-    address in it are no overlap: the address wins (tools/claims.py)."""
+    address in it are no overlap: the address wins (tools/claims.py).
+
+    A claim that is only titled so gets the label first. That is a `labeled`
+    event, which brings him back to say the rest."""
     issue = api(f"issues/{n}")
-    if issue["state"] != "open" or "claim" not in {l["name"] for l in issue["labels"]}:
+    if issue["state"] != "open" or not is_claim(issue):
+        return
+    if "claim" not in {l["name"] for l in issue["labels"]}:
+        write(f"issues/{n}/labels", "POST", labels=["claim"])
         return
     me, text = issue["user"]["login"], text_of(issue)
     said = []
