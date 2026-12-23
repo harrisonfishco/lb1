@@ -208,6 +208,7 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 #files .f { padding-left: 14px; }
 #files .bar { grid-column: 2 / 4; height: 3px; border-radius: 2px; background: var(--todo); margin-top: -2px; overflow: hidden; display: flex; }
 #files .bar u { display: block; height: 100%; width: auto; background: var(--good); box-shadow: none; } #files .bar u + u { background: var(--stub); }
+#files .r { grid-column: 2 / 4; font: 10.5px var(--mono); color: var(--dim); margin-top: -2px; }
 #files .f.hide { display: none; }
 
 #detail { margin-top: 16px; display: none; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r); padding: 16px 18px; position: relative; }

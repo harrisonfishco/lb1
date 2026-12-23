@@ -64,6 +64,34 @@
     if (f.st === "m") u.mb += f.s, u.lib.mb += f.s, u.lib.nm++;
     if (f.st === "s") u.sb += f.s, u.lib.sb += f.s;
   }
+  // The linker lays a file out in one run of addresses (tools/manifest.py fails
+  // the build if the matched functions of two files interleave), so they say
+  // where it starts and ends. The files that rule exempts (D.split) hold
+  // several runs, and their strays do not cut another file's range.
+  const split = new Set(D.split);
+  const placed = f => f.file && f.st === "m" && !split.has(f.file);
+  let prev = null;
+  for (const f of F) {
+    if (!f.file || f.st !== "m") continue;
+    const runs = f.u.runs || (f.u.runs = []);
+    if (runs.length && (f.u === prev || !split.has(f.file))) runs[runs.length - 1][1] = f.a + f.s;
+    else runs.push([f.a, f.a + f.s]);
+    prev = f.u;
+  }
+  const span = ([lo, hi]) => hex(lo) + "–" + hex(hi);
+  const fileName = u => u.key.split("/").pop();
+  // where a function goes, by address: its file's range, or the files either side
+  function place(f) {
+    const own = f.file && f.u.runs && f.u.runs.find(([lo, hi]) => f.a >= lo && f.a < hi);
+    if (own) return (f.u.runs.length > 1 ? "one of " + f.u.runs.length + " ranges of its file: " : "file range ") + span(own);
+    const i = d3.bisector(g => g.a).left(F, f.a);
+    let j = i - 1, k = i + 1;
+    while (j >= 0 && !placed(F[j])) j--;
+    while (k < F.length && !placed(F[k])) k++;
+    const a = F[j], b = F[k];
+    if (a && b && a.u === b.u) return "inside the range of " + fileName(a.u) + ": " + span(a.u.runs.find(r => f.a < r[1]));
+    return [a && fileName(a.u) + " ends " + hex(a.a + a.s), b && fileName(b.u) + " starts " + hex(b.a)].filter(Boolean).join(", ");
+  }
   const last = l => l.name === "unplaced" ? 1 : 0;
   libs.sort((a, b) => last(a) - last(b) || b.bytes - a.bytes);
   for (const l of libs) l.units.sort((a, b) => a.label.localeCompare(b.label));
@@ -462,6 +490,11 @@
       ctx.strokeStyle = c; ctx.lineWidth = lw;
       spans(f, t, (x, y, w, h) => ctx.strokeRect(x - .5, y - .5, Math.max(2, w), Math.max(2, h - gap + 1)));
     }
+    const lead = S.hover || S.pin;
+    if (lead && lead.u && lead.u.runs) { // the whole range of its file
+      ctx.fillStyle = "rgba(255,255,255,.22)";
+      for (const [lo, hi] of lead.u.runs) spans({ a: lo, s: offOf(hi - 1) - offOf(lo) + 1 }, t, (x, y, w, h) => { if (y < H && y + h > 0) ctx.fillRect(x, y, w, h - gap); });
+    }
     // gutter: which library each stretch of rows belongs to
     ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, GUT - 2, H);
     ctx.textAlign = "right"; ctx.textBaseline = "middle"; ctx.font = "700 11px " + MONO;
@@ -562,7 +595,8 @@
     if (!f) { tip.style.display = "none"; return; }
     const where = f.file ? f.file.replace(/^src\//, "") : f.u ? "probably " + f.u.key : "";
     tip.innerHTML = `<b>${esc(f.name || short(f))}</b><span><em>${hex(f.a)}</em> · ${num(f.s)} bytes · <em>${describe(f)}</em></span>` +
-      (where ? `<span>${esc(where)}</span>` : "") + (f.blk && BLK.get(f.blk) ? `<span>in the way: <em>${esc(BLK.get(f.blk).label)}</em></span>` : "") +
+      (where ? `<span>${esc(where)}</span>` : "") + (f.st !== "l" ? `<span>${esc(place(f))}</span>` : "") +
+      (f.blk && BLK.get(f.blk) ? `<span>in the way: <em>${esc(BLK.get(f.blk).label)}</em></span>` : "") +
       (f.claim ? `<span>claimed in #${f.claim}</span>` : "");
     tip.style.display = "block";
     tip.style.borderLeftColor = f.st === "m" ? pal.m : f.st === "s" ? pal.s : f.st === "l" ? pal.dim : RAMP[0];
@@ -583,7 +617,7 @@
     const link = (href, text) => `<a href="${esc(href)}">${text}</a>`;
     const bits = [
       `<span class="tag ${f.st}">${STATE[f.st]}</span>`,
-      `<code>${addr}</code>`, num(f.s) + " bytes",
+      `<code>${addr}</code>`, num(f.s) + " bytes", esc(place(f)),
       f.st === "s" ? (p == null ? "not scored yet" : p.toFixed(1) + "% alike" + (f.stale ? " (scored before its file last changed)" : "")) : "",
       f.file ? link(`${GH}/blob/${REF}/${f.file}`, esc(f.file)) : f.u ? "no file yet; its neighbours are in <code>" + esc(f.u.key) + "</code>" : "",
       f.saga ? link("https://github.com/opensagadev/saga/blob/main/src/" + f.saga, "saga has a body") : "",
@@ -684,8 +718,10 @@
   const files = $("#files");
   const pc = (a, b) => b ? down(100 * a / b) + "%" : "";
   const bar = x => `<span class="bar"><u style="width:${(100 * x.mb / x.bytes).toFixed(1)}%"></u><u style="width:${(100 * x.sb / x.bytes).toFixed(1)}%"></u></span>`;
+  const ranges = u => !u.runs ? "" : `<span class="r"${u.runs.length > 1 ? ` title="${u.runs.map(span).join("\n")}"` : ""}>` +
+    (u.runs.length > 1 ? u.runs.length + " ranges, " + span([u.runs[0][0], u.runs[u.runs.length - 1][1]]) : span(u.runs[0])) + "</span>";
   files.innerHTML = libs.map((l, i) => `<details open><summary><input type="checkbox" checked data-l="${i}" aria-label="${esc(l.name)}"><span class="n" data-l="${i}" style="color:${tint(l.name)}">${esc(l.name)}</span><span class="p">${pc(l.mb, l.bytes)}</span>${bar(l)}</summary>` +
-    l.units.map(u => `<label class="f" title="${esc(u.key)}${u.guess ? " (by its neighbours)" : ""}"><input type="checkbox" checked data-u="${units.indexOf(u)}"><span class="n" data-u="${units.indexOf(u)}">${esc(u.label)}</span><span class="p">${pc(u.mb, u.bytes)}</span>${bar(u)}</label>`).join("") + "</details>").join("");
+    l.units.map(u => `<label class="f" title="${esc(u.key)}${u.guess ? " (by its neighbours)" : ""}"><input type="checkbox" checked data-u="${units.indexOf(u)}"><span class="n" data-u="${units.indexOf(u)}">${esc(u.label)}</span><span class="p">${pc(u.mb, u.bytes)}</span>${bar(u)}${ranges(u)}</label>`).join("") + "</details>").join("");
   function sync() {
     $$("input[data-u]", files).forEach(c => c.checked = units[c.dataset.u].on);
     $$("input[data-l]", files).forEach(c => { const us = libs[c.dataset.l].units, n = us.filter(u => u.on).length; c.checked = n > 0; c.indeterminate = n > 0 && n < us.length; });
