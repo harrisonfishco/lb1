@@ -25,7 +25,10 @@ registers: the global register allocator. The allocator runs per register class 
   Candidates left in memory before ordering (SpillObvious) are counted, and listed with --all. The
   priority is the sum over basic blocks of `cost x pressure x weight` where the candidate is referenced
   (cost 2 per reference, a definition counts like a use) minus `pressure x weight` for each block it
-  lives through unused.
+  lives through unused. Last, for the instructions that differ from the original only in a register: what
+  holds our register and retail's there, their priorities, and by how much the order would have to change
+  (a split piece is compared by its candidate in the class's first pass, where the order was decided).
+  `preference or cost, not priority` marks the ones no priority change explains.
   --compare A B: the blocks where A or B add or lose points, side by side with the running difference
   (--all-blocks: also blocks where both score 0); A and B are source names or candidate numbers (`#3c`);
   a name with several lifetimes must be given by number, and --pass N picks the pass (default: the first
@@ -1095,6 +1098,125 @@ def differing_lines(src, addr, name, listing, symbol):
     return lines, compares
 
 
+# the order the allocator takes the first free register in: values not live across a call, and across one
+FREE_ORDER = ("eax", "ecx", "edx", "esi", "edi", "ebx", "ebp")
+REGISTER = re.compile(r"\b(?:(e?)([abcd])[xlh]|(e?)(si|di|bp)l?)\b")
+
+
+def registers_in(operands):
+    """The full registers an operand text names, in order."""
+    return [f"e{m[2]}x" if m[2] else f"e{m[4]}" for m in REGISTER.finditer(operands)]
+
+
+def register_swaps(src, addr, name, listing, symbol):
+    """{(our register, retail's register): [instruction count, our source lines]} where the two differ only
+    in which register holds a value."""
+    obj = OUT / f"{addr:08x}.obj"
+    (code, relocs), _ = match.find(match.functions_in_obj(obj), name, match.SIG.get((src, addr)))
+    target, base, _ = diffclass.Original().sides(addr, code, relocs)
+    target, base = whyline.without_tables(target, base, addr, relocs)
+    entries = whyline.parse_listing(listing, symbol)
+    swaps = {}
+    for _, i1, i2, j1, j2 in whyline.spots([i[1:3] for i in target], [i[1:3] for i in base], True):
+        if i2 - i1 != j2 - j1:
+            continue
+        for theirs, ours in zip(target[i1:i2], base[j1:j2]):
+            left, right = registers_in(ours[2]), registers_in(theirs[2])
+            if theirs[1] != ours[1] or len(left) != len(right):
+                continue
+            lines = {line for file, at in [whyline.lines_at(entries, ours[0])]
+                     if file is None or file.replace("\\", "/").lower().endswith(src.name.lower()) for line in at}
+            for pair in set(zip(left, right)):
+                if pair[0] != pair[1]:
+                    swap = swaps.setdefault(pair, [0, set()])
+                    swap[0] += 1
+                    swap[1] |= lines
+    return swaps
+
+
+def holders(passes, register, lines, base):
+    """[(pass number, row)] of the candidates that have `register` in a block on one of `lines`."""
+    found = []
+    for entry in passes:
+        for row in entry["candidates"].values():
+            if row.get("reg") == register and any(base + line - 1 in lines
+                                                  for index in row["blocks"]
+                                                  for line in entry["blocks"][index]["lines"]):
+                found.append((entry["number"], row))
+    return found
+
+
+def reference_values(passes, number, row):
+    """What one more reference of `row` adds, per block it is referenced in: 2 x pressure x weight."""
+    blocks = passes[number - 1]["blocks"]
+    return sorted({2 * blocks[i]["pressure"] * blocks[i]["weight"]
+                   for i in row["blocks"] if row["num"] in blocks[i]["refs"]})
+
+
+def whole_value(passes, number, row):
+    """A split piece's candidate in the class's first pass, where its place in the order was decided."""
+    head = passes[number - 1]["first"]
+    if head != number and row["sym"]:
+        for other in passes[head - 1]["candidates"].values():
+            if other["listed"] and other["sym"] and describe(other["sym"]) == describe(row["sym"]):
+                return head, other
+    return number, row
+
+
+def wrong_register(passes, ours, retail, lines, base):
+    """What the priority order says about an instruction on `lines` where retail has `retail` for our `ours`."""
+    said = []
+    values, rivals = ([whole_value(passes, *held) for held in holders(passes, register, lines, base)]
+                      for register in (ours, retail))
+    if not values:
+        return [f"no candidate holds {ours} there: a scratch temporary or a constant's copy (--scratch)"]
+    for number, value in values:
+        have = f"{row_name(value, base)} (#{value['num']:x}, pass {number}, priority {value['priority']})"
+        if value.get("prefs") and any(p.startswith(ours) for p in str(value["prefs"]).split()):
+            have += f", which prefers {ours}"
+        here = [(n, r) for n, r in rivals if passes[n - 1]["first"] == passes[number - 1]["first"]]
+        if not here:
+            if FREE_ORDER.index(retail) < FREE_ORDER.index(ours):
+                said.append(f"{have}: {retail} is free there in our build and comes before {ours}, so the value "
+                            f"passed it over (preference or cost, not priority)")
+            else:
+                said.append(f"{have}: nothing holds {retail} there; retail gives {ours} to a value ordered before "
+                            f"this one (a candidate we do not have, or one now ordered after it)")
+            continue
+        for theirs, rival in here:
+            gap = rival["priority"] - value["priority"]
+            other = f"{row_name(rival, base)} (#{rival['num']:x}, priority {rival['priority']})"
+            if theirs != number:
+                said.append(f"{have} and {other} of pass {theirs}: one exists only as a split piece, so the order "
+                            f"between them follows the split, not the priorities")
+            elif gap >= 0:
+                adds = "/".join(str(v) for v in reference_values(passes, number, value)) or "?"
+                said.append(f"{have} is ordered after {other}, which took {retail}: raise the first by more than "
+                            f"{gap} or lower the second as much (a reference of the first adds {adds})")
+            elif FREE_ORDER.index(retail) < FREE_ORDER.index(ours):
+                said.append(f"{have} chose before {other} and passed {retail} over: preference or cost, "
+                            f"not priority")
+            else:
+                adds = "/".join(str(v) for v in reference_values(passes, theirs, rival)) or "?"
+                said.append(f"{have} chose {ours} before {other}: order the second first, more than {-gap} "
+                            f"points (a reference of it adds {adds}), so that it takes {ours}")
+    return said
+
+
+def print_wrong_registers(passes, swaps, base, out=sys.stdout):
+    """Every (our register, retail register) pair of the instructions that differ only in registers."""
+    if not swaps:
+        return
+    print("\nwrong registers (instructions that differ from the original only in a register), what holds them,\n"
+          "and what the priority order would have to be (--compare A B: where the two score):", file=out)
+    for (ours, retail), (count, lines) in sorted(swaps.items(), key=lambda s: -s[1][0]):
+        lines = {line for line in lines if line}
+        text = ", ".join(map(str, sorted(lines)[:6])) + ("..." if len(lines) > 6 else "")
+        print(f"  retail has {retail} where we have {ours}: {count} instruction(s), lines {text}", file=out)
+        for said in wrong_register(passes, ours, retail, lines, base):
+            print(f"    {said}", file=out)
+
+
 def demangled(tree):
     return re.sub(r"\?(\w+)@@[\w@$]+", r"\1", tree)
 
@@ -1264,6 +1386,7 @@ def main():
             else:
                 print_registers(passes, base, everything=args.all)
                 print_held_constants(passes, base)
+                print_wrong_registers(passes, register_swaps(src, addr, name, listing, symbol), base)
                 if args.scratch:
                     print_scratch(events, base)
         elif args.view == "slots":

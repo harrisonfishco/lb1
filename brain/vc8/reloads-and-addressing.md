@@ -84,6 +84,25 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
 - [confirmed] **`((T *)List)[i].f` loads the global before the index**; `(T *)(List + i * n)`
   the other way round (0x49b2e0, 0x49a810).
 
+## registers swapped: the allocator's priority
+
+`tools/c2trace.py registers 0x...` ends with each register that differs, who holds ours and retail's, and
+the priority gap. The rules are saga-pc's, traced in c2.dll
+([Variables: priority, then a fixed register order](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/registers.md#variables-priority-then-a-fixed-register-order)):
+higher priority chooses first and takes the first free of EAX, ECX, EDX, ESI, EDI, EBX, EBP (across calls:
+ESI, EDI, EBX, EBP). Priority is the sum over basic blocks of cost x pressure x loop weight where the value
+is referenced, minus pressure x weight where it only lives through; declaration order plays no part.
+
+- [confirmed] **The numbers add up as written**: in 0x006115a0 (22 stores of -1 through `this`) `this` has
+  132 = 2 x 22 x 3 and the constant 66 = 1 x 22 x 3 (a constant costs 1 where a register can replace an
+  immediate or memory operand). Retail gives the constant EAX, which needs it first; separate statements,
+  a loop and `memset` do not do it (0x006115a0, open).
+- [confirmed] **The spelling of a byte increment changes nothing**: `x += 1`, `++x`, `x++`, `x = x + 1`,
+  `i8` for `u8` and array indexing all leave the constant 1 the same candidate (0x00497c60).
+- [confirmed] **One local reused for two lifetimes scores the same** as two locals: each lifetime is its own
+  candidate (0x004fdfa0).
+- [open] 0x00497c60: retail has 0 in EBX where we have the byte constant 1 (priority -4 against -13).
+
 ## register allocation from expression spelling
 
 - [confirmed] **Argument pushes are reused** across consecutive calls with identical
