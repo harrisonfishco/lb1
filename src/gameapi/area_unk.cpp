@@ -322,7 +322,7 @@ i32 GizmoBlowUp_Hit(BoltObj_s *owner, nuvec_s *points, i32 count, f32 radius,
 BoltPart_s *Bolt_HitParts(BOLT *bolt, nuvec_s *points, nuvec_s *minimum,
                           nuvec_s *maximum, f32 radius, i32 reason);
 
-// STUB: LEGOBATMAN 0x005f6f10
+// FUNCTION: LEGOBATMAN 0x005f6f10
 void UpdateExplosion_Generic(EXPLOSION *explosion) {
   f32 progress;
   f32 radius;
@@ -359,7 +359,8 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
       f32 centre_y = explosion->position.y;
       f32 centre_z = explosion->position.z;
       f64 rim_x = radius * NuSinApprox(angle) + centre_x;
-      f64 rim_z = radius * NuSinApprox(angle + 0x4000) + centre_z;
+      f64 rim_z = radius * NuSinApprox(angle + 0x4000);
+      rim_z += centre_z;
       position.x = rim_x;
       position.y = vertical_offset + centre_y;
       position.z = rim_z;
