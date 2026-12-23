@@ -4294,7 +4294,8 @@ extern f32 g_unk009a6ecc;
 extern f32 g_unk029e3b10;
 extern f32 g_unk029e3b14;
 // GLOBAL: LEGOBATMAN 0x009a7090
-static NUMTX g_unk009a7090;
+static NUMTX g_unk009a7090 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
+                              0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
 struct Unk0072fd90Cam {
   NUMTX mtx;

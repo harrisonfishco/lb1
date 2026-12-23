@@ -98,11 +98,17 @@ struct ADDGAMEMSG {
   u8 field_0x4f;
 };
 
-ADDGAMEMSG AddGameMsg_Default;
+// GLOBAL: LEGOBATMAN 0x00ab056c
+extern nuvec_s v000;
+
+ADDGAMEMSG AddGameMsg_Default = {NULL,   &v000, &v000, 1.0f, 1.0f, 0xff, 0xff,
+                                 0xff,   0x80,  0,     1.0f, 0.0f, 0,    -1,
+                                 {NULL}, 0,     0.0f,  0.0f, NULL, NULL, NULL,
+                                 NULL,   NULL,  -1,    0,    0xff};
 
 char *LEGOASCII_BIGARROW = NULL;
 
-char *txt_UNKNOWN;
+char *txt_UNKNOWN = "?";
 
 void GameMsg_Draw_MiniKitDetector(struct MiniKitMsg *message,
                                   struct nuvec_s *position, f32 scale);

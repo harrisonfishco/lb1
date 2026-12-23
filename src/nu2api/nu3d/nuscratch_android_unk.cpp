@@ -16,7 +16,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 u8 PS2_SCRATCH_BASE[0x8000];
 
 // GLOBAL: LEGOBATMAN 0x0094d4a0
-static u8 *ps2_scratch_free;
+static u8 *ps2_scratch_free = PS2_SCRATCH_BASE;
 
 // FUNCTION: LEGOBATMAN 0x005286b0
 void Unk_005286b0(void) {}

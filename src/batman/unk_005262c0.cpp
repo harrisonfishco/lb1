@@ -182,11 +182,11 @@ __declspec(dllimport) i32 __stdcall
 SystemParametersInfoA(u32 action, u32 param, void *data, u32 flags);
 
 // GLOBAL: LEGOBATMAN 0x0094d3cc
-PC_STICKYKEYS PcStickyKeys;
+PC_STICKYKEYS PcStickyKeys = {sizeof(PC_STICKYKEYS)};
 // GLOBAL: LEGOBATMAN 0x0094d3d4
-PC_STICKYKEYS PcToggleKeys;
+PC_STICKYKEYS PcToggleKeys = {sizeof(PC_STICKYKEYS)};
 // GLOBAL: LEGOBATMAN 0x0094d3dc
-PC_FILTERKEYS PcFilterKeys;
+PC_FILTERKEYS PcFilterKeys = {sizeof(PC_FILTERKEYS)};
 
 struct Unk_00526370_s {
   u8 unk_00[0x484];

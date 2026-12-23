@@ -1651,7 +1651,7 @@ struct Unk5103a0Obj {
   i32 v48[3];
 };
 extern Unk5103a0Obj *g_unk009cefb8;
-static f32 g_unk00945728, g_unk0094572c, g_unk00945730;
+static f32 g_unk00945728 = 3.5f, g_unk0094572c = 7.0f, g_unk00945730 = 0.98f;
 extern f32 g_unk00945734, g_unk00945738, g_unk0094573c;
 extern i32 g_unk0094574c, g_unk00945750, g_unk00945754;
 Unk5103a0Obj *FUN_0072afd0(void);

@@ -423,7 +423,7 @@ static i32 g_unk_009eaec4[8]; // edpp page in use
 // GLOBAL: LEGOBATMAN 0x00a0f84c
 static void *g_unk_00a0f84c[8]; // edpp page argument
 // GLOBAL: LEGOBATMAN 0x0095df4c
-i32 g_unk_0095df4c;
+i32 g_unk_0095df4c = 2;
 // GLOBAL: LEGOBATMAN 0x00a29578
 static TERRAIN_IMPACT_RECORD *TerImpactData;
 // GLOBAL: LEGOBATMAN 0x00a0fa40

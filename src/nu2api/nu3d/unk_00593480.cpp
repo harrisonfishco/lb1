@@ -30,7 +30,7 @@ static __declspec(noinline) void Unk_005934b0(u32 ms) { g_unk02a1790c(ms); }
 void Unk_InlineUser_005934b0(u32 ms) { Unk_005934b0(ms); }
 
 // GLOBAL: LEGOBATMAN 0x0095e610
-static i32 g_unk0095e610[3] = {-1, -1, -1};
+static i32 g_unk0095e610[3] = {-1};
 
 struct Unk5934Mtl {
   char pad0[0x40];

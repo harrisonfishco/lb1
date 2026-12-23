@@ -36,7 +36,7 @@ extern i32 CreditsFlag;
 static f32 Credits_Duration = 120.0f;
 
 // GLOBAL: LEGOBATMAN 0x00966c38
-static i32 CreditsThreeColumns = 0;
+static i32 CreditsThreeColumns = 1;
 
 struct CreditsType { // size 0x18
   const char *name;

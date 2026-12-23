@@ -2182,7 +2182,7 @@ typedef struct FLOORTARGET_s {
 } FLOORTARGET;
 
 // GLOBAL: LEGOBATMAN 0x0095fd6c
-static FLOORTARGET FloorTarget;
+static FLOORTARGET FloorTarget = {{}, 0.5f};
 
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;

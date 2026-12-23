@@ -3234,7 +3234,7 @@ unsigned int NuRandInt(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x0096962c
-extern int qseed;
+static int qseed = 0x1365;
 
 // FUNCTION: LEGOBATMAN 0x0068b5b0
 int qrand(void) {

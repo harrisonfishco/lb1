@@ -72,9 +72,9 @@ struct NuPadCurvePoint {
 NuPadCurvePoint g_nuPadCurve[1];
 
 // GLOBAL: LEGOBATMAN 0x0099f2dc
-int g_nuPadUnk099f2dc;
+int g_nuPadUnk099f2dc = 2;
 // GLOBAL: LEGOBATMAN 0x0099f308
-int g_nuPadUnk099f308;
+int g_nuPadUnk099f308 = 1;
 // GLOBAL: LEGOBATMAN 0x00adf648
 NUAPI nuapi;
 // GLOBAL: LEGOBATMAN 0x00b03924
@@ -802,7 +802,7 @@ unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c) {
 void Unk00522610(int);
 
 // GLOBAL: LEGOBATMAN 0x0099f2d8
-int g_nuPadUnk099f2d8;
+int g_nuPadUnk099f2d8 = -1;
 // GLOBAL: LEGOBATMAN 0x00b038f4
 int g_nuPadUnk0b038f4;
 // GLOBAL: LEGOBATMAN 0x00b038f8
@@ -4560,7 +4560,7 @@ void NuPadMapPortToPS2Port(int pad, int port) {
 void Unk0051f900(void);
 void Unk00522720(void *data, int size);
 // GLOBAL: LEGOBATMAN 0x0099f2e0
-short PlayerLastPort[4];
+short PlayerLastPort[4] = {-1, -1, -1, -1};
 
 // FUNCTION: LEGOBATMAN 0x006d5d00
 void NuPadMapPlayerToPort(int player, int port) {

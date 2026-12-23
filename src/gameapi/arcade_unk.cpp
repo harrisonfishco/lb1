@@ -68,7 +68,14 @@ struct ARCADEITEM_s {
 
 ARCADE_MODE_s Arcade_Mode[];
 
-ARCADEITEM_s ArcadeItem;
+// GLOBAL: LEGOBATMAN 0x009cd918
+extern i16 tLEVEL;
+// GLOBAL: LEGOBATMAN 0x009cd80c
+extern i16 tMODE;
+// GLOBAL: LEGOBATMAN 0x009cd824
+extern i16 tPLAY;
+
+ARCADEITEM_s ArcadeItem = {&tLEVEL, 0, 1, 0, &tMODE, 0, 7, 0, &tPLAY, 0, 5};
 
 i32 Players_BothActive();
 

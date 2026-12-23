@@ -160,7 +160,7 @@ void Unk_InlineUser_00588f40(const NUVEC *direction, const NUVEC4 *intensity) {
 // gameapi/, file unknown (between terrain.c and rtleditor.cpp by link order).
 
 // GLOBAL: LEGOBATMAN 0x0095e230
-int g_unk_0095e230;
+int g_unk_0095e230 = 1;
 
 struct nulsthdr_s;
 struct nulnkhdr_s;
@@ -1177,7 +1177,7 @@ struct RtlDynLightUnk {
   i16 w88;
 };
 // GLOBAL: LEGOBATMAN 0x0095e248
-static u16 rtl_uid_unk;
+static u16 rtl_uid_unk = 1;
 struct nulstnode_s;
 nulstnode_s *NuLstAllocTail(struct nulsthdr_s *list);
 void NuVecRotateX(NUVEC *v, NUVEC *v0, i32 a);

@@ -829,7 +829,7 @@ struct Unk534940Obj {
 // GLOBAL: LEGOBATMAN 0x009e6e00
 static int g_unk009e6e00;
 // GLOBAL: LEGOBATMAN 0x0094ead8
-static int g_unk0094ead8 = (int)0xc2b40000;
+static int g_unk0094ead8 = 133;
 
 // FUNCTION: LEGOBATMAN 0x00534940
 void Unk534940Obj::FUN_00534940(int i, int a, int unused, float b, float c,
