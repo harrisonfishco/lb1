@@ -48,6 +48,9 @@ so an interrupted pass resumes with the same command (delete the file to start
 over). A better score is only a lead: check in tools/match.py that the original
 has the instructions the new spelling adds (`reload` often gains score without).
 
+`--params [FUNC]` tries parameter orders of static functions (a parameter's place sets
+its symbol number), rewriting the calls with them; the patch is build/permute/ADDR.patch.
+
 `--each entries [FUNC]` is for operands the compiler takes the other way round
 (`tools/c2trace.py operands`): it tries the behaviour-preserving spellings that
 change how many expression entries or which symbol come first
@@ -83,6 +86,7 @@ import c2trace  # noqa: E402
 import diffclass  # noqa: E402
 import fuzzy  # noqa: E402
 import match  # noqa: E402
+import clang.cindex as ci  # noqa: E402
 import mutate  # noqa: E402
 import reduced  # noqa: E402
 import rewrite  # noqa: E402
@@ -694,6 +698,101 @@ def each(job):
         shutil.rmtree(work, ignore_errors=True)
 
 
+# --- parameter order (--params) ------------------------------------------------
+
+def param_slots(tu, func, src):
+    """For a `static` function, the spans of its parameters in every declaration and of its arguments in
+    every call: lists of equal length, one span per parameter. None when the order is not free: not
+    static, a member, overloaded arguments, or its address taken."""
+    fn = func.function.canonical
+    if fn.kind != ci.CursorKind.FUNCTION_DECL or fn.storage_class != ci.StorageClass.STATIC:
+        return None
+    count = len(func.params)
+    lists, callees, refs = [], 0, 0
+    for node in tu.cursor.walk_preorder():
+        if not func.mine(node):
+            continue
+        if node.kind == ci.CursorKind.FUNCTION_DECL and node.canonical == fn:
+            items = [c for c in node.get_children() if c.kind == ci.CursorKind.PARM_DECL]
+        elif node.kind == ci.CursorKind.CALL_EXPR and node.referenced is not None and node.referenced.canonical == fn:
+            items, callees = list(node.get_arguments()), callees + 1
+        else:
+            refs += node.kind == ci.CursorKind.DECL_REF_EXPR and node.referenced.canonical == fn
+            continue
+        if len(items) != count:
+            return None
+        lists.append([func.span(item) for item in items])
+    return lists if refs == callees and count > 1 else None
+
+
+def params(addr):
+    """Try every move of one parameter of a static function to another place, in the definition, the
+    declarations and the calls together. Kept only when the file's matched functions stay exact."""
+    work = WORK / f"params_{addr:08x}"
+    try:
+        src, addr, name = locate(addr)
+        text = src.read_bytes().decode("latin-1")
+        data = src.read_bytes()
+        judge = attempt.Judge()
+        tu = mutate.Parser(src, rewrite.analysis_args(src)).parse(text)
+        func = mutate.Function(tu, text, src, name.split("::")[-1], offset=attempt.span(text, addr)[1])
+        lists = param_slots(tu, func, src)
+        if not lists:
+            return addr, None
+        count = len(func.params)
+        matched = [(a, n) for a, n in match.annotations(src) if a != addr]
+        match.annotations(src, stubs=True)
+
+        def score(order):
+            """(result for the function, the matched functions of the file still exact) or None."""
+            edits = [(*slots[at], data[slice(*slots[old])].decode("latin-1"))
+                     for slots in lists for at, old in enumerate(order) if at != old]
+            new = mutate.apply(text, [mutate.Site(edits, "params")]) if edits else text
+            work.mkdir(parents=True, exist_ok=True)
+            copy, obj = work / src.name, work / "out.obj"
+            copy.write_bytes(new.encode("latin-1"))
+            obj.unlink(missing_ok=True)
+            if attempt.cl(src, copy, f"/FoZ:{obj}").returncode or not obj.is_file():
+                return None
+            funcs = match.functions_in_obj(obj)
+
+            def result(a, n, sig):
+                try:
+                    return judge.rank(a, *match.find(funcs, n, sig)[0])
+                except LookupError:
+                    return {"exact": False, "score": 0.0}
+
+            own = result(addr, name, None)
+            return own, {a for a, n in matched if result(a, n, match.SIG.get((src, a)))["exact"]}, new
+
+        first = score(tuple(range(count)))
+        if first is None or first[0]["exact"]:
+            return addr, None
+        best, seen = first, {tuple(range(count))}
+        for old in range(count):
+            for new in range(count):
+                order = [at for at in range(count) if at != old]
+                order.insert(new, old)
+                if tuple(order) in seen:
+                    continue
+                seen.add(tuple(order))
+                got = score(order)
+                if got and got[1] >= first[1] and key(got[0]) > key(best[0]):
+                    best = got
+                    moved = f"`{func.params[old].spelling}` as number {new + 1} of {count}"
+        if best is first:
+            return addr, None
+        patch = OUT / f"{addr:08x}.patch"
+        patch.write_text(unified(src, text, best[2]), encoding="latin-1")
+        now = "EXACT" if best[0]["exact"] else f"{best[0]['score']:.1f}"
+        return addr, (f"{addr:#010x} {first[0]['score']:.1f} -> {now} params {moved} "
+                      f"{src.relative_to(match.ROOT).as_posix()} {name}")
+    except Exception as e:  # one function must not stop the run
+        return addr, f"{addr:#010x} skipped: {e}"
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("func", nargs="?", help="address or name of a // FUNCTION: or // STUB:")
@@ -704,7 +803,19 @@ def main():
     p.add_argument("--neutral", type=float, default=0.15, help="probability of accepting an equal score")
     p.add_argument("--from-file", help="start from the function definition in this file (not journalled)")
     p.add_argument("--each", help="comma separated mutation kinds: try every site (all stubs without FUNC)")
+    p.add_argument("--params", action="store_true",
+                   help="try each parameter of a static function in another place, with its calls (all stubs without FUNC)")
     args = p.parse_args()
+    if args.params:
+        OUT.mkdir(parents=True, exist_ok=True)
+        addrs = [locate(args.func)[1]] if args.func else \
+            [a for f in sorted(match.SRC.rglob("*.cpp")) for a, _ in match.annotations(f, stubs=True)]
+        workers = args.workers or max(1, (os.cpu_count() or 3) - 2)
+        with multiprocessing.get_context("fork").Pool(min(workers, len(addrs)), maxtasksperchild=10) as pool:
+            for _, line in pool.imap_unordered(params, addrs):
+                if line:
+                    print(line, flush=True)
+        return
     if args.each:
         kinds = frozenset(args.each.split(","))
         WORK.mkdir(parents=True, exist_ok=True)

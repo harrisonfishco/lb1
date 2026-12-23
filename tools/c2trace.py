@@ -140,7 +140,10 @@ def trace(view, src, addr, symbol, copy=None):
     result = subprocess.run(command, env=env, capture_output=True, text=True, errors="replace", timeout=900)
     lines = events.read_text().splitlines() if events.is_file() else []
     if not obj.is_file() or not obj.stat().st_size or not lines or json.loads(lines[-1])["e"] != "end":
-        raise TraceError("the traced compile failed:\n" + (result.stdout + result.stderr)[-3000:])
+        # gdb reports every stop at the hooked int3, which buries the compiler's own message
+        said = [line for line in (result.stdout + result.stderr).splitlines()
+                if line and not re.match(r"(Program received signal SIGTRAP|0x[0-9a-f]+ in \?\? \(\))", line)]
+        raise TraceError("the traced compile failed:\n" + "\n".join(said)[-3000:])
     parsed = [json.loads(line) for line in lines]
     errors = [event for event in parsed if event["e"] == "error"]
     if errors:
@@ -1238,6 +1241,13 @@ def moved(key, leaves, kinds, start, step):
     return key & ~0xFFFF | low & 0xFFFF
 
 
+def repositioned(key, leaves, numbers):
+    """The key after the parameters are renumbered ({old: new}), as writing them in another order does."""
+    low = key + sum(factor * 0x20 * (numbers.get(number, number) - number)
+                    for kind, number, factor in leaves if kind == 5)
+    return key & ~0xFFFF | low & 0xFFFF
+
+
 def operand_pairs(events, base=0):
     """The last phase's sorted pairs, and the line and the meaning of every entry."""
     where, meaning, pairs = {}, {}, {}
@@ -1288,9 +1298,24 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
         made = f", {meaning[number]}, line {where[number]}" if number in where else ""
         return f"tmp#{number:x} = entry {number} (mod 4 = {number % 4}{made})"
 
-    def reversed_by(pair, move):
+    def reversed_by(pair, shift, *move):
         (_, ka, la), (_, kb, lb) = pair["sides"]
-        return moved(kb, lb, *move) > moved(ka, la, *move)
+        return shift(kb, lb, *move) > shift(ka, la, *move)
+
+    # parameters are numbered from the last one, referenced or not
+    signature = sorted((number for kind, number in names if kind == 5), reverse=True)
+
+    def reordered(number, position):
+        order = [other for other in signature if other != number]
+        order.insert(position, number)
+        return {old: len(order) - at for at, old in enumerate(order)}
+
+    def also_reverses(key, label, shift, *move):
+        also = sorted({(line, line in near) for other, p in pairs.items()
+                       if other != key and reversed_by(p, shift, *move) for line in p["at"]})
+        return "".join(f"; {label} also reverses {', '.join(map(str, at))}{note}" for at, note in (
+            ([line for line, differs in also if differs], ""),
+            ([line for line, differs in also if not differs], ", which match now")) if at)
 
     def runs(steps):
         """"+68..+579" for each stretch of consecutive steps."""
@@ -1325,16 +1350,11 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
             # the shift wraps with the 16 bits of the key; numbers below `first` do not exist to take away
             period = 0x10000 // math.gcd(0x10000, *(unit * factor for kind, _, factor in la + lb if kind in kinds))
             steps = [step for step in range(max(-SHIFTS, first - start), SHIFTS + 1)
-                     if step and reversed_by(pair, (kinds, start, step))]
+                     if step and reversed_by(pair, moved, kinds, start, step)]
             if not steps:
                 continue
             nearest = min(steps, key=lambda step: (abs(step), step < 0))
-            move = kinds, start, nearest
-            also = sorted({(line, line in near) for other, p in pairs.items()
-                           if other != key and reversed_by(p, move) for line in p["at"]})
-            side = "".join(f"; {nearest:+} also reverses {', '.join(map(str, at))}{note}" for at, note in (
-                ([line for line, differs in also if differs], ""),
-                ([line for line, differs in also if not differs], ", which match now")) if at)
+            side = also_reverses(key, f"{nearest:+}", moved, kinds, start, nearest)
             small |= abs(nearest) <= (3 if 3 in kinds else 7)
             if period <= 8:
                 shift = (f"a shift of {' or '.join(str(r) for r in sorted({step % period for step in steps}))} "
@@ -1344,8 +1364,19 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
                 shift = " or ".join(", ".join(runs(part)[:3]) for part in (
                     [s for s in steps if s > 0], [s for s in steps if s < 0][::-1]) if part)
             found.append(f"{shift} {what}{side}")
+        for number in sorted({number for kind, number, _ in la + lb if kind == 5}, reverse=True):
+            now = signature.index(number)
+            positions = [at for at in range(len(signature))
+                         if at != now and reversed_by(pair, repositioned, reordered(number, at))]
+            if positions:
+                at = min(positions, key=lambda at: abs(at - now))
+                side = also_reverses(key, f"{at + 1}", repositioned, reordered(number, at))
+                found.append(f"parameter `{names.get((5, number), '?')}` (now {now + 1} of {len(signature)}) written "
+                             f"as number {', '.join(str(p + 1) for p in positions)}, in the definition and every "
+                             f"call (a guess anyway for a static with a register convention){side}")
+                small = True
         if not found:
-            return ["no renumbering of its entries or variables reverses it"]
+            return ["no renumbering of its entries, variables or parameters reverses it"]
         if not small:
             found.append("a large shift comes from anywhere earlier in the function: one `for (i32 i = 0; ...)` "
                          "counter per loop instead of a shared one (or the reverse), an inline helper or a macro "

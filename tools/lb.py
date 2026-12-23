@@ -610,6 +610,12 @@ def why(addr):
     if pct == 100:  # the score does not see which global or callee an instruction uses
         if bad := [l for l in tool("reloccheck", rounds.src.relative_to(ROOT), keep=10**6).splitlines() if l.startswith(f"BAD  {addr:08x}+")]:
             print("NOT DONE, a wrong global or callee:\n" + "\n".join(bad))
+        elif any(m and m[1] == "STUB" and int(m[2], 16) == addr for m in map(MARK.match, rounds.src.read_text(errors="replace").splitlines())):
+            # nor where a jump table's entries go: only the build's byte comparison does
+            out = tool("manifest", "verify", "-s", rounds.src.relative_to(ROOT), keep=10**6)
+            if f"STUB-MATCH {addr:08x} " not in out:
+                print("NOT DONE: the instructions agree and the bytes do not; look at the order of the `case`s"
+                      " (the jump table) and at constant data")
         return
     out = spots(addr)
     print(out[:SHOWN] + (f"\n[cut: fix these first; `lb.py more {addr:#x}` has the rest]" if len(out) > SHOWN else ""))

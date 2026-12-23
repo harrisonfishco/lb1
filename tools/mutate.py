@@ -1651,6 +1651,50 @@ def rule_own_counter(func):
         yield Site(edits, "own_counter", name)
 
 
+def rule_flag_tests(func):
+    """`(f & 1) || (f & 2)` <-> `f & 3` where only the truth of it counts."""
+    def bare(node):
+        while node.kind in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+            node = func.children(node)[0]
+        return node
+
+    def flag(node):
+        """(f, bits) of `f & N` or `(f & N) != 0`, f free of calls."""
+        node = bare(node)
+        if node.kind == K.BINARY_OPERATOR and func.operator(node) == "!=" and func.src(func.children(node)[1]) == "0":
+            node = bare(func.children(node)[0])
+        if node.kind != K.BINARY_OPERATOR or func.operator(node) != "&":
+            return None
+        value, mask = func.children(node)
+        literal = re.fullmatch(r"(0[xX][0-9a-fA-F]+|[1-9]\d*)[uU]?", func.src(mask))
+        if not literal or any(n.kind == K.CALL_EXPR for n in func.walk(value)):
+            return None
+        return func.src(value), int(literal[1], 0)
+
+    for node in func.nodes:
+        if node.kind != K.BINARY_OPERATOR:
+            continue
+        op = func.operator(node)
+        if op == "||":
+            a, b = (flag(c) for c in func.children(node))
+            if a and b and a[0] == b[0]:
+                yield Site([(*func.span(node), f"(({a[0]} & {a[1] | b[1]:#x}) != 0)")], "flag_tests", "join")
+        elif op == "&":
+            found, up = flag(node), func.up(node)
+            while found and up is not None and up.kind in (K.PAREN_EXPR, K.UNEXPOSED_EXPR):
+                node, up = up, func.up(up)
+            if not found or up is None:
+                continue
+            value, bits = found
+            tested = up.kind in (K.IF_STMT, K.WHILE_STMT) and func.key(func.children(up)[0]) == func.key(node) \
+                or up.kind == K.BINARY_OPERATOR and func.operator(up) in ("&&", "||") \
+                or up.kind == K.UNARY_OPERATOR and func.src(up).startswith("!")
+            low = bits & -bits
+            if tested and bits != low:
+                yield Site([(*func.span(node), f"(({value} & {low:#x}) || ({value} & {bits - low:#x}))")],
+                           "flag_tests", "split")
+
+
 # What `permute.py --each entries` tries: the rule above and the ones that add or drop an entry, or
 # change which symbol the function mentions first.
 ENTRY_KINDS = frozenset({
@@ -1658,6 +1702,7 @@ ENTRY_KINDS = frozenset({
     "hoist_load", "reload", "keep_value", "read_back", "two_steps", "one_step", "merge_assign",
     "compound_assign", "expand_assign", "swap_decls", "sink_decl", "hoist_decl", "decl_order",
     "split_init", "join_init", "element_pointer", "inline_pointer", "nest_test", "join_test", "own_counter",
+    "flag_tests",
 })
 
 
@@ -1665,7 +1710,8 @@ RULES = [rule_entries, rule_decl_order, rule_split_multi_decl, rule_copy_param, 
          rule_temp_expr, rule_hoist_load, rule_reassociate, rule_incdec, rule_loop_form, rule_guard_tail,
          rule_ternary, rule_element_pointer, rule_inline_pointer, rule_inline_cast, rule_int_type, rule_signs, rule_struct_copy,
          rule_decl_init, rule_stored_value, rule_two_steps, rule_override, rule_switch, rule_nest_test, rule_guard_loop,
-         rule_move_statement, rule_float_type, rule_copy_tail, rule_reload, rule_own_counter, rule_rewrite, rule_unnatural]
+         rule_move_statement, rule_float_type, rule_copy_tail, rule_reload, rule_own_counter, rule_flag_tests,
+         rule_rewrite, rule_unnatural]
 
 
 YODA = re.compile(r"^[\s(]*(-?\d[\w.]*|0x\w+|NULL|'[^']*')[\s)]*(==|!=|<=|>=|<|>)[^=]")

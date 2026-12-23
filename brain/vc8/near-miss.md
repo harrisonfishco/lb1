@@ -39,6 +39,12 @@ the diff shows. Right: what the source was. All seen on the address given.
   together; one alone can score lower. `tools/permute.py --each signs` does it; `(i8)x == -1` in a lead
   is better written as the field's type once its other users are checked. The other way round too: an
   `i16` compared with -1 can be `u16` with `0xffff` (0x00440fd0, 70.9 to 74.2).
+- [confirmed] **Two bits of one word tested, registers off**: `f & 0xa00` and `(f & 0x200) || (f & 0x800)`
+  give the same test and differ in the values they hold (0x0050bcc0, 55.0 to exact; 0x004cab90).
+  `tools/permute.py --each flag_tests` tries both ways.
+- [confirmed] **Spellings the allocator does not see** (tried on every stub with a site, about 400): `!= 0`
+  or nothing, `== 0` or `!x`, `0` or `0.0f` or `NULL` in a store, `~0` or `-1`, `x != 0` for a truth value.
+  A `u` suffix or an integer compare of pointers changed three functions each.
 
 ## stores
 
