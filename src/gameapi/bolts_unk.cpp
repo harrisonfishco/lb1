@@ -1356,8 +1356,8 @@ struct NETMESSAGE {
   void Read16(void *dst);
   void Read32(void *dst);
   void ReadS16(void *dst);
-  void Write(const void *src, i32 size, i32 count);
-  void Read(const void *dst, i32 size, i32 count);
+  void PushBack(const void *src, i32 size, i32 count);
+  void PopFront(const void *dst, i32 size, i32 count);
 };
 
 struct Unk_005e99c0_s {
@@ -1429,7 +1429,7 @@ struct Unk_005e9af0_s {
 Unk_005e9af0_s *Unk_005e9af0_s::Get() { return this; }
 
 // FUNCTION: LEGOBATMAN 0x005e9b00
-void NETMESSAGE::Write(const void *src, i32 size, i32 count) {
+void NETMESSAGE::PushBack(const void *src, i32 size, i32 count) {
   if (data == 0)
     return;
   i32 total = size * count;
@@ -1452,7 +1452,7 @@ void NETMESSAGE::Write(const void *src, i32 size, i32 count) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e9b90
-void NETMESSAGE::Read(const void *dst, i32 size, i32 count) {
+void NETMESSAGE::PopFront(const void *dst, i32 size, i32 count) {
   if (data == 0)
     return;
   i32 total = size * count;
@@ -1989,9 +1989,9 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
   NETMESSAGE &message_local = message;
   message_local.Read16(&bolt_index);
   message_local.Read16(&object_index);
-  message_local.Read(&points[0], 4, 3);
-  message_local.Read(&points[1], 4, 3);
-  message_local.Read(&points[2], 4, 3);
+  message_local.PopFront(&points[0], 4, 3);
+  message_local.PopFront(&points[1], 4, 3);
+  message_local.PopFront(&points[2], 4, 3);
   message_local.Read32(&hit);
   message_local.Read32(&client);
   BOLT *bolt = &g_unk00ac75c0[bolt_index];
@@ -2860,7 +2860,7 @@ struct NetMessageInl {
       write += 4;
     }
   }
-  __forceinline void Write(const void *src, i32 size, i32 count) {
+  __forceinline void PushBack(const void *src, i32 size, i32 count) {
     if (data == 0)
       return;
     i32 total = size * count;
@@ -2907,9 +2907,9 @@ i32 Bolt_HitGameObject(BOLT *bolt, BoltObj_s *object, NUVEC *points,
       NetMessageInl message(32);
       message.Write16(bolt_index);
       message.Write16(object_index);
-      message.Write(&points[0], 4, 3);
-      message.Write(&points[1], 4, 3);
-      message.Write(&points[2], 4, 3);
+      message.PushBack(&points[0], 4, 3);
+      message.PushBack(&points[1], 4, 3);
+      message.PushBack(&points[2], 4, 3);
       message.Write32(hit);
       message.Write32(netclient);
       Bolt_HitGameObjectRC(*(NETMESSAGE *)&message);
@@ -3017,8 +3017,8 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
   i32 handle;
   NUVEC offset;
   message.Read16(&owner_index);
-  message.Read(&position, 4, 3);
-  message.Read(&orientation, 4, 16);
+  message.PopFront(&position, 4, 3);
+  message.PopFront(&orientation, 4, 16);
   message.Read32(&type_id);
   message.Read32(&hit_flags);
   BoltObj_s *owner = owner_index >= 0 ? &Obj[owner_index] : NULL;

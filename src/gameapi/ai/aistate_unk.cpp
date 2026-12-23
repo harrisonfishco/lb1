@@ -52,7 +52,7 @@ static i32 NuAngSubInline(i32 a, i32 b);
 // FUNCTION: LEGOBATMAN 0x006a1150
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x006a1180
-static i32 NuASin(f32 sin);
+static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x006a12c0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006a1360

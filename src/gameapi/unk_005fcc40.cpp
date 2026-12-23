@@ -14,7 +14,7 @@ static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x005fcc60
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x005fcc90
-static i32 NuASin(f32 sin);
+static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x005fcdf0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005fce90
@@ -25,7 +25,7 @@ static void NuVec4Copy(f32 *dst, f32 *src);
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // FUNCTION: LEGOBATMAN 0x005fcdd0
-u16 FUN_005fcdd0(f32 cosine) { return 0x4000 - ((i16 (*)(f32))NuASin)(cosine); }
+u16 FUN_005fcdd0(f32 cosine) { return 0x4000 - NuASin(cosine); }
 
 // GLOBAL: LEGOBATMAN 0x00969650
 extern f32 g_unk00969650[8];
@@ -656,11 +656,7 @@ static f32 ZipUpRiderHeight = 0.5f;
 // GLOBAL: LEGOBATMAN 0x00962b68
 static f32 ZipUpSwingDuration = 1.5f;
 
-// The original's NuASin returns i16; the shared header's copy returns i32, so
-// call it through the i16 signature.
-static inline i16 NuACos(f32 cosine) {
-  return 0x4000 - ((i16 (*)(f32))NuASin)(cosine);
-}
+static inline i16 NuACos(f32 cosine) { return 0x4000 - NuASin(cosine); }
 
 static inline i32 ZipUpFree(ZIPUP *zipup) {
   if (zipup == NULL) {

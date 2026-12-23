@@ -43,7 +43,7 @@ int Unk_00533c90(FILE *file, __int64 offset, int origin) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00533cb0
-void _NuSoundSystemResume(void) {
+void NuSoundSystemResume(void) {
   if (g_nuSoundInitialised) {
     ((UnkNuSoundObjResume *)g_nuSoundObjs[0])->FUN_00539a60();
     ((UnkNuSoundObjResume *)g_nuSoundObjs[1])->FUN_00539a60();

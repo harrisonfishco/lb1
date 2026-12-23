@@ -1664,7 +1664,7 @@ static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00641820
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x00641850
-static i32 NuASin(f32 sin);
+static i16 NuASin(f32 sin);
 
 extern "C" void rtlDynamicFree(i32 id);
 

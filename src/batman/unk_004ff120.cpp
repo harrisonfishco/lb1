@@ -10,14 +10,11 @@ static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x004ff140
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x004ff180
-static i32 NuASin(f32 sin);
+static i16 NuASin(f32 sin);
 
-// saga-pc's NuACos. The original's NuASin returns i16; the shared header's
-// copy returns i32, so call it through the i16 signature.
+// saga-pc's NuACos.
 // FUNCTION: LEGOBATMAN 0x004ff310
-extern "C" i16 FUN_004ff310(f32 cos) {
-  return 0x4000 - ((i16 (*)(f32))NuASin)(cos);
-}
+extern "C" i16 FUN_004ff310(f32 cos) { return 0x4000 - NuASin(cos); }
 
 // FUNCTION: LEGOBATMAN 0x004ff340
 static f32 NuSinApprox(i32 angle);
@@ -326,7 +323,7 @@ void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
     w.y = 0.0f;
     // The original subtracts in 16 bits: its NuASin returns a u16 angle.
     i16 s = 0x4000;
-    s -= ((u16 (*)(f32))NuASin)(
+    s -= (u16)NuASin(
         (f32)((f64)NuVecDot(&w, &v) / ((f64)NuVecMag(&v) * (f64)NuVecMag(&w))));
     ang = s;
     if (v.y > 0.0f) {

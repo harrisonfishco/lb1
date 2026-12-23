@@ -329,7 +329,7 @@ void _NuTimeBarSlotSetName(i32 bar, i32 slot, i32 value) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00717990
-void _NuTimeBarSlotSetEx(i32 bar, i32 slot, i32 a, i32 value) {
+void NuTimeBarSlotSetEx(i32 bar, i32 slot, i32 a, i32 value) {
   NUTIMEBAR *b;
   if (g_nuTimeBarEnabled != 0) {
     b = (NUTIMEBAR *)g_timeBarTable[bar + 1];

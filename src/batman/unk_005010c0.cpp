@@ -49,11 +49,9 @@ extern i32 g_unk0085e0b0;
 int NuSpecialFind(void *scene, void *out, char *name, i32 flags);
 Obj00501100 *FUN_0072afd0(void);
 // FUNCTION: LEGOBATMAN 0x00500ee0
-static i32 NuASin(f32 sin);
-// The original's NuASin returns i16; the shared header's copy returns i32, so
-// call it through the i16 signature.
+static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00501070
-static i16 NuACos(f32 cos) { return 0x4000 - ((i16 (*)(f32))NuASin)(cos); }
+static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
 
 // Keeps NuACos alive and static.
 i32 Unk_InlineUser_00501070(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
@@ -80,7 +78,7 @@ static f32 g_unk0085e0ac = 0.82f;
 
 static __forceinline i16 Angle_005010c0(f32 sine) {
   i16 a = 0x4000;
-  a -= ((u16 (*)(f32))NuASin)(sine);
+  a -= (u16)NuASin(sine);
   return a;
 }
 

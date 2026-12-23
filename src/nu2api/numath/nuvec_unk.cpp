@@ -30,11 +30,11 @@ static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00684000
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x00684030
-static i32 NuASin(f32 sin);
+static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00684230
 static f32 NuCosApprox(i32 angle);
 
-// STUB: LEGOBATMAN 0x00684170
+// FUNCTION: LEGOBATMAN 0x00684170
 u16 FUN_00684170(f32 sin) { return (u16)(0x4000 - NuASin(sin)); }
 
 // FUNCTION: LEGOBATMAN 0x00684240
@@ -2703,8 +2703,7 @@ void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
   }
 
   if (1.0f - scale > (f64)1e-05f) {
-    // The original's NuASin returns i16 here; the header copy returns i32.
-    omega = (f32)(i16)(0x4000 - ((i16 (*)(f32))NuASin)(scale));
+    omega = (f32)(i16)(0x4000 - NuASin(scale));
     sin_omega = NuSinApprox((i32)omega);
     from_factor = NuFdiv(NuSinApprox((i32)((1.0f - t) * omega)), sin_omega);
     to_factor = NuFdiv(NuSinApprox((i32)(t * omega)), sin_omega);

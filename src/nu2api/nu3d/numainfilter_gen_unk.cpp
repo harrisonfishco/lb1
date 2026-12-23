@@ -550,10 +550,9 @@ static f32 NuFdiv(f32 a, f32 b);
 // FUNCTION: LEGOBATMAN 0x006fcf90
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x006fcfc0
-static i32 NuASin(f32 sin);
+static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x006fd100
-// The original's NuASin returns i16; the shared header's returns i32.
-i16 Unk_006fd100(f32 value) { return 0x4000 - ((i16 (*)(f32))NuASin)(value); }
+i16 Unk_006fd100(f32 value) { return 0x4000 - NuASin(value); }
 
 // FUNCTION: LEGOBATMAN 0x006fd120
 static f32 NuSinApprox(i32 angle);

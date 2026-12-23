@@ -215,16 +215,16 @@ static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m) {
 #define POW5(x) (POW2(x) * POW3(x))
 
 // 319 bytes. Mac `_NuASin` is a local 't' in many TUs; saga nutrig.h body,
-// with Batman's clamps compiled as NuFsign and an int result. The
-// parenthesised products keep faddp with negative constants.
-static i32 NuASin(f32 sin) {
+// with Batman's clamps compiled as NuFsign. The parenthesised products keep
+// faddp with negative constants.
+static i16 NuASin(f32 sin) {
   f32 abs = NuFabs(sin);
   f32 sqrt = NuFsqrt(1.0f - sin * sin);
   f32 a = sqrt < abs ? sqrt : abs;
   f32 b = NuFsign(abs - 0.70710677f);
   f32 c = NuFsign(sin);
   f32 d = b * c + c;
-  return (i32)((d * 0.785398f + (-1.0f * (b * c * a)) +
+  return (i16)((d * 0.785398f + (-1.0f * (b * c * a)) +
                 (-0.166667f * (b * c * a) * POW2(b * c * a)) +
                 (-0.075f * POW2(b * c * a) * POW3(b * c * a)) +
                 (-0.0446429f * POW3(b * c * a) * POW4(b * c * a)) +

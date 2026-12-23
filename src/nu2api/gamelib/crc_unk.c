@@ -30,7 +30,7 @@ static f32 NuFdiv(f32 a, f32 b);
 // FUNCTION: LEGOBATMAN 0x00557d80
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x00557db0
-static i32 NuASin(f32 sin);
+static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00557ef0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00557f90

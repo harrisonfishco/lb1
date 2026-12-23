@@ -1109,7 +1109,7 @@ extern f32 g_unk00945620;
 extern f32 g_unk00945624;
 // GLOBAL: LEGOBATMAN 0x00945628
 static f32 g_unk00945628 = 0.8f;
-static i32 NuASin(f32 sin);
+static i16 NuASin(f32 sin);
 
 static inline void Unk0050b6a0Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
   __declspec(align(16)) f32 t[4];
@@ -1126,7 +1126,7 @@ static inline void Unk0050b6a0Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 // The original subtracts in 16 bits: its NuASin returns a u16 angle.
 static __forceinline i16 Unk0050b6a0Angle(f32 sine) {
   i16 a = 0x4000;
-  a -= ((u16 (*)(f32))NuASin)(sine);
+  a -= (u16)NuASin(sine);
   return a;
 }
 

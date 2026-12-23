@@ -4043,7 +4043,7 @@ pc_addr,mac_addr,mac_name,demangled,method,round
 00691bc0,001ac19a,_NuFmin,_NuFmin,confirmed,0
 00691db0,001ac30c,_NuVec4MtxTransformVU0,_NuVec4MtxTransformVU0,calls,1
 00691ed0,001ac49c,_NuMtxMulVU0,_NuMtxMulVU0,confirmed,0
-00693340,001c9bf6,__ZN19ShaderMtlDescFilterC2EPK17nushadermtldesc_sPK7numtl_sii,"ShaderMtlDescFilter::ShaderMtlDescFilter(nushadermtldesc_s const*, numtl_s const*, int, int)",confirmed,0
+00693340,,ShaderMtlDescFilter::Init,ShaderMtlDescFilter::Init,confirmed,0
 00693610,001d0574,__ZNK19ShaderMtlDescFilter13hasDiffuseMapEi,ShaderMtlDescFilter::hasDiffuseMap(int) const,gapfill,1
 00694890,001d662e,__ZN16ShaderBuilderGenD2Ev,ShaderBuilderGen::~ShaderBuilderGen(),confirmed,0
 00694a00,001cd9ce,__ZN16ShaderBuilderGen11buildHeaderEPK19ShaderMtlDescFilterR14PreInterpretor,"ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const*, PreInterpretor&)",confirmed,0

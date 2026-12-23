@@ -484,7 +484,7 @@ extern MSG g_unk009d1184;
 i32 NuWindowsGetConfigValue(i32 index) { return NuWindowsConfigValues[index]; }
 
 // FUNCTION: LEGOBATMAN 0x00527150
-i32 _NuProcessSystemEvents(void) {
+i32 NuProcessSystemEvents(void) {
   NudxFw_D3DBeginCriticalSection();
   while (PeekMessageA(&g_unk009d1184, NULL, 0, 0, PM_REMOVE)) {
     TranslateMessage(&g_unk009d1184);

@@ -23,11 +23,9 @@ static f32 NuFdiv(f32 a, f32 b);
 // FUNCTION: LEGOBATMAN 0x004fbd00
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x004fbd40
-static i32 NuASin(f32 sin);
-// The original's NuASin returns i16; the shared header's copy returns i32, so
-// call it through the i16 signature.
+static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x004fbed0
-static i16 NuACos(f32 cos) { return 0x4000 - ((i16 (*)(f32))NuASin)(cos); }
+static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
 
 // Keeps NuACos alive and static.
 i32 Unk_InlineUser_004fbed0(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
@@ -818,10 +816,8 @@ void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
   }
 }
 
-// Returns an i16 in the original, as jumping_unk.cpp's Jumping_AcosFromSin.
-static __inline i16 TorpedoACos(f32 ratio) {
-  return 0x4000 - ((i16 (*)(f32))NuASin)(ratio);
-}
+// As jumping_unk.cpp's Jumping_AcosFromSin.
+static __inline i16 TorpedoACos(f32 ratio) { return 0x4000 - NuASin(ratio); }
 
 void *GetTurretTorpedoPacket();
 

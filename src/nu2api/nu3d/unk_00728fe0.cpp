@@ -758,7 +758,7 @@ i32 NuMotionAccum_Process() {
 // FUNCTION: LEGOBATMAN 0x00729680
 extern NuMotionAccumFilterGen *motionAccumFilter;
 extern i32 motionBlurAccumActiveThisFrame;
-f32 _NuPostEffectTiming(i32 *last_frame) {
+f32 NuPostEffectTiming(i32 *last_frame) {
   if (motionAccumFilter != 0 && motionBlurAccumActiveThisFrame != 0) {
     motionBlurAccumActiveThisFrame = 0;
     return motionAccumFilter->FUN_007017a0(last_frame);

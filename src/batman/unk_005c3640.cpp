@@ -6,36 +6,12 @@
 
 // FUNCTION: LEGOBATMAN 0x005c3640
 static f32 NuFabs(f32 f);
-#define POW2(x) ((x) * (x))
-#define POW3(x) ((x) * POW2(x))
-#define POW4(x) (POW2(x) * POW2(x))
-#define POW5(x) (POW2(x) * POW3(x))
-
-// This TU's header static (Mac `_NuASin` 't') returns i16: NuACos only matches
-// so. The nuinline_unk.h copy returns i32 and is unused here.
+// This TU's header static (Mac `_NuASin` 't'); body in nuinline_unk.h.
 // FUNCTION: LEGOBATMAN 0x005c3690
-static i16 NuASin16(f32 sin) {
-  f32 abs = NuFabs(sin);
-  f32 sqrt = NuFsqrt(1.0f - sin * sin);
-  f32 a = sqrt < abs ? sqrt : abs;
-  f32 b = NuFsign(abs - 0.70710677f);
-  f32 c = NuFsign(sin);
-  f32 d = b * c + c;
-  return (i16)((d * 0.785398f + (-1.0f * (b * c * a)) +
-                (-0.166667f * (b * c * a) * POW2(b * c * a)) +
-                (-0.075f * POW2(b * c * a) * POW3(b * c * a)) +
-                (-0.0446429f * POW3(b * c * a) * POW4(b * c * a)) +
-                (-0.0303819f * POW4(b * c * a) * POW5(b * c * a))) *
-               10430.4f);
-}
-
-#undef POW2
-#undef POW3
-#undef POW4
-#undef POW5
+static i16 NuASin(f32 sin);
 
 // FUNCTION: LEGOBATMAN 0x005c37d0
-extern "C" i16 NuACos(f32 cos) { return 0x4000 - NuASin16(cos); }
+extern "C" i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
 
 // FUNCTION: LEGOBATMAN 0x005c37f0
 static f32 NuSinApprox(i32 angle);

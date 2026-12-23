@@ -11,8 +11,8 @@ static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x0050bdc0
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x0050be00
-static i32 NuASin(f32 sin);
-// STUB: LEGOBATMAN 0x0050bf90
+static i16 NuASin(f32 sin);
+// FUNCTION: LEGOBATMAN 0x0050bf90
 static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
 // FUNCTION: LEGOBATMAN 0x0050bfc0
 static f32 NuSinApprox(i32 angle);

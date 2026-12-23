@@ -2342,9 +2342,9 @@ extern i32 g_unk029f3f78;
 extern i32 g_unk009a1e40;
 extern i32 g_unk009a1e44;
 // Two of the header's statics, renamed: this file also defines the global
-// NuPrim2DAddCLR (0x723fc0), and its NuASin returns i16.
+// NuPrim2DAddCLR (0x723fc0), and calls an external NuASin.
 #define NuPrim2DAddCLR NuPrim2DAddCLRLocal
-#define NuASin NuASinI32
+#define NuASin NuASinLocal
 #include "numath/nuinline_unk.h"
 #undef NuASin
 #undef NuPrim2DAddCLR

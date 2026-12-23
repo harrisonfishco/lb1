@@ -31,11 +31,9 @@ static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x00492180
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x004921c0
-static i32 NuASin(f32 sin);
-// The original's NuASin returns i16; the shared header's copy returns i32, so
-// call it through the i16 signature.
+static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x00492350
-static i16 NuACos(f32 cos) { return 0x4000 - ((i16 (*)(f32))NuASin)(cos); }
+static i16 NuACos(f32 cos) { return 0x4000 - NuASin(cos); }
 // Keeps NuACos alive and static until its caller is known.
 i32 Unk_InlineUser_00492350(f32 a, f32 b) { return NuACos(a) + NuACos(b); }
 // FUNCTION: LEGOBATMAN 0x00492380
@@ -239,8 +237,7 @@ void Unk_00492d80_s::Set(f32 v) { value = v; }
 
 // FUNCTION: LEGOBATMAN 0x00492d90
 inline void Unk00492d90::SetFromSin(f32 s) {
-  // The original's NuASin returns i16 here; the header copy returns i32.
-  i16 a = 0x4000 - ((i16 (*)(f32))NuASin)(s);
+  i16 a = 0x4000 - NuASin(s);
   angle = (f32)a * 0.0054931640625;
   one = 1.0f;
 }
@@ -5101,7 +5098,7 @@ void FUN_0049e860(i32 mode) {
     NuVec4Copy(&src.x, &out.x);
     NuVecNorm((nuvec_s *)&src, (nuvec_s *)&src);
     src.w = 1.0f;
-    i32 a = (i16)(0x4000 - ((i16 (*)(f32))NuASin)(src.x));
+    i32 a = (i16)(0x4000 - NuASin(src.x));
     i32 yaw = (src.z < 0.0f ? 1 : -1) * a + (i >= 2 ? 0 : 0x8000);
     slots[i].obj->u246 = yaw;
     slots[i].obj->facing_angle = yaw;

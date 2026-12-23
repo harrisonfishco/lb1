@@ -18,8 +18,8 @@ static f32 NuFdiv(f32 a, f32 b);
 // FUNCTION: LEGOBATMAN 0x0040d2e0
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x0040d320
-static i32 NuASin(f32 sin);
-// STUB: LEGOBATMAN 0x0040d4b0
+static i16 NuASin(f32 sin);
+// FUNCTION: LEGOBATMAN 0x0040d4b0
 static __declspec(noinline) u16 NuACos(f32 cos) {
   return (u16)(0x4000 - NuASin(cos));
 }

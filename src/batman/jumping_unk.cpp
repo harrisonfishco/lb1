@@ -15,7 +15,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 
-static i32 NuASin(f32 sin);
+static i16 NuASin(f32 sin);
 
 struct nupad_s;
 struct GameObject_s;
@@ -328,9 +328,8 @@ struct JObj {
 };
 // JOBJ-END
 
-// The original's NuASin returns i16 here; the header copy returns i32.
 // FUNCTION: LEGOBATMAN 0x004b7cf0
-i16 Jumping_AcosFromSin(f32 s) { return 0x4000 - ((i16 (*)(f32))NuASin)(s); }
+i16 Jumping_AcosFromSin(f32 s) { return 0x4000 - NuASin(s); }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004b7f00
@@ -352,7 +351,7 @@ static f32 NuFabs(f32 f);
 // FUNCTION: LEGOBATMAN 0x004b7b20
 static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x004b7b60
-static i32 NuASin(f32 sin);
+static i16 NuASin(f32 sin);
 // FUNCTION: LEGOBATMAN 0x004b7d20
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x004b7de0
