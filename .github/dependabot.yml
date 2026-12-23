@@ -13,11 +13,11 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "ci:"
-    labels: []
+    labels: [tooling]
   - package-ecosystem: gitsubmodule
     directory: /
     schedule:
       interval: weekly
     commit-message:
       prefix: "ref:"
-    labels: []
+    labels: [tooling]
