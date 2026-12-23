@@ -3407,10 +3407,6 @@ void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
 i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
 i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
                          i32 *size);
-void Unk_00620790(void);
-
-// Stand-in for the empty 0x00620790 as seen with an argument.
-__declspec(noinline) static void CharConfigPakDiagnostic(char *path) {}
 
 // STUB: LEGOBATMAN 0x00629270
 void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
@@ -3449,10 +3445,10 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
     NuStrCpy(original_path, path);
     i32 redirect_id = -1;
     if (pak != NULL) {
-      CharConfigPakDiagnostic(path);
+      CharConfigWordDiagnostic(path);
       item = NuFilePakGetItem(pak, path);
       if (item != 0) {
-        Unk_00620790();
+        CharConfigWordDiagnostic();
         if (NuFilePakGetItemInfo(pak, item, &address, &size) != 0 && size > 0) {
           end = size;
           saved = ((char *)address)[end];
@@ -3490,11 +3486,11 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
                          game_keywords);
           }
         } else {
-          Unk_00620790();
+          CharConfigWordDiagnostic();
           continue;
         }
       } else {
-        CharConfigPakDiagnostic(path);
+        CharConfigWordDiagnostic(path);
         continue;
       }
     } else {
@@ -3538,7 +3534,7 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
     }
   }
   if (g_unk00acd764 > 0) {
-    Unk_00620780();
+    CharConfigLimitDiagnostic(g_unk00acd764);
   }
 }
 
