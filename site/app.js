@@ -761,7 +761,7 @@
     `<div class="pc">${down(100 * mb / bytes, 1)}%<small>${num(nm)} of ${num(nf)}</small></div></div>`).join("") +
     '<p class="sub" style="margin:12px 6px 0;font-size:13px">Sorted by source file name, so it is rough: code whose file has no real name yet, or that has no file, sits in the last row.</p>';
   // --- the exe: what the whole file takes ----------------------------------------------------------
-  const X = D.exe, [exeDone, exeSize] = X.file, inFile = X.areas.filter(r => r[0] !== ".bss");
+  const X = D.exe, [exeDone, exeSize] = X.file, inFile = X.areas.filter(r => r[0] !== ".data zeroed");
   $("#exesub").textContent = "Matching the code is half of it. The goal is all of LEGOBatman.exe from source, until its hash is the original's: " +
     down(100 * exeDone / exeSize, 2) + "% of its " + num(exeSize) + " bytes come out of our source today.";
   $("#filemap").innerHTML = inFile.map(([sec, what, size, done]) =>

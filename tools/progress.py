@@ -48,7 +48,7 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
 
 Library functions (FID/EH-named by ghidra) are excluded from the denominator.
 """
-import bisect, csv, datetime, hashlib, json, os, re, shutil, subprocess, sys
+import bisect, colorsys, csv, datetime, hashlib, json, os, re, shutil, subprocess, sys
 from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
@@ -754,6 +754,7 @@ def ready(claims, n=12):
 
 # --- the whole exe: link.tsv --------------------------------------------------
 LINK = ROOT / "tools/symbols/link.tsv"
+ZEROED = ".data zeroed"  # the end of .data that the file doesn't store (.bss)
 AREA_LABELS = {
     ("headers", "headers"): "PE headers",
     (".text", "game"): "game code",
@@ -778,7 +779,7 @@ AREA_LABELS = {
     (".rsrc", "RT_VERSION"): "version information",
     (".rsrc", "RT_MANIFEST"): "manifest",
     (".rsrc", "directory"): "resource directory and padding",
-    (".bss", "all"): "zeroed globals, which take no room in the file",
+    (ZEROED, "all"): "globals that start as zero, which take no room in the file",
 }
 
 
@@ -797,9 +798,10 @@ def exe_progress(funcs, lib, by):
         section, area, size, done = row[0], row[1], int(row[2]), int(row[3])
         if (section, area) == (".text", "game"):
             done = min(by[MATCHED][1], size)
+        section = ZEROED if section == ".bss" else section
         label = AREA_LABELS.get((section, area)) or AREA_LABELS.get(area) or area
         areas.append([section, label, size, done])
-    in_file = [a for a in areas if a[0] != ".bss"]
+    in_file = [a for a in areas if a[0] != ZEROED]
 
     def share(pick):
         got = [a for a in areas if pick(a[0])]
@@ -808,45 +810,51 @@ def exe_progress(funcs, lib, by):
     def refs(kind, *statuses):
         return sum(syms[kind, s] for s in statuses or ("ours", "spelled", "missing"))
 
-    rest = lambda s: s not in (".text", ".rdata", ".data", ".bss", ".rsrc")
+    rest = lambda s: s not in (".text", ".rdata", ".data", ".rsrc")
     text = lambda label: next((a[3], a[2]) for a in in_file if a[0] == ".text" and a[1] == label)
     linker = [a for a in in_file if rest(a[0]) or a[1] in (AREA_LABELS[".text", "thunks"],
                                                            AREA_LABELS[".text", "padding"])]
     file = (sum(a[3] for a in in_file), sum(a[2] for a in in_file))
     functions = sum(1 for a in funcs if a not in lib)
-    # [group, title, what, done, total, unit, badge]
+    # [group, title, what, done, total, unit]
     steps = [
         ["run", "game functions written", "matched, or a stub that compiles",
-         by[MATCHED][0] + by[STUB][0], functions, "", None],
+         by[MATCHED][0] + by[STUB][0], functions, ""],
         ["run", "globals defined", "globals src/ uses that some file also defines, not only declares",
-         syms["data", "ours"], refs("data"), "", None],
+         syms["data", "ours"], refs("data"), ""],
         ["run", "functions the linker finds", "functions src/ calls or points at that it also has",
-         syms["function", "ours"], refs("function"), "", None],
+         syms["function", "ours"], refs("function"), ""],
         ["run", "one signature per name", "of those src/ has, referred to by the signature that defines them",
          refs("data", "ours") + refs("function", "ours"),
-         refs("data", "ours", "spelled") + refs("function", "ours", "spelled"), "", None],
-        ["same", "game code", "functions matched byte for byte", *text(AREA_LABELS[".text", "game"]), "B", None],
-        ["same", "static libraries", "the CRT and other libraries linked in",
-         *text(AREA_LABELS[".text", "libraries"]), "B", None],
-        ["same", ".rdata", "strings, constants, vtables, exception tables",
-         *share(lambda s: s == ".rdata"), "B", "rdata"],
-        ["same", ".data", "globals that start with a value", *share(lambda s: s == ".data"), "B", "data"],
-        ["same", ".bss", "globals that start as zero: defined at the right address and size",
-         *share(lambda s: s == ".bss"), "B", "bss"],
-        ["same", ".rsrc", "icons, version and data resources", *share(lambda s: s == ".rsrc"), "B", "rsrc"],
-        ["same", "the linker's part", "headers, imports, jump table, padding: right once everything else is",
-         sum(a[3] for a in linker), sum(a[2] for a in linker), "B", None],
+         refs("data", "ours", "spelled") + refs("function", "ours", "spelled"), ""],
+        ["same", ".text: game code", "functions matched byte for byte",
+         *text(AREA_LABELS[".text", "game"]), "B"],
+        ["same", ".text: static libraries", "the CRT and other libraries linked in",
+         *text(AREA_LABELS[".text", "libraries"]), "B"],
+        ["same", ".rdata", "strings, constants, vtables, exception tables", *share(lambda s: s == ".rdata"), "B"],
+        ["same", ".data", "globals that start with a value", *share(lambda s: s == ".data"), "B"],
+        ["same", ZEROED, "globals that start as zero: defined at the right address and size",
+         *share(lambda s: s == ZEROED), "B"],
+        ["same", ".rsrc", "icons, version and data resources", *share(lambda s: s == ".rsrc"), "B"],
+        ["same", "headers, .idata, .shr, CONST", "and .text's jump table and padding: right once the rest is",
+         sum(a[3] for a in linker), sum(a[2] for a in linker), "B"],
     ]
-    linked = [syms["data", "ours"] + syms["function", "ours"], refs("data") + refs("function")]
-    badges = {"exe": ("whole exe", *file), "link": ("symbols", *linked)}
-    badges.update({s[6]: (s[1], s[3], s[4]) for s in steps if s[6]})
-    return {"areas": areas, "file": file, "steps": [s[:6] for s in steps], "badges": badges}
+    badges = {"exe": ("LEGOBatman.exe", *file)}
+    for name, section in (("text", ".text"), ("rdata", ".rdata"), ("data", ".data"), ("idata", ".idata"),
+                          ("shr", ".shr"), ("const", "CONST"), ("rsrc", ".rsrc"), ("zeroed", ZEROED)):
+        badges[name] = (section, *share(lambda s: s == section))
+    badges["symbols"] = ("symbols defined", syms["data", "ours"] + syms["function", "ours"],
+                         refs("data") + refs("function"))
+    return {"areas": areas, "file": file, "steps": steps, "badges": badges}
 
 
-def badge(path, label, message):
-    """https://shields.io/badges/endpoint-badge, for the README"""
-    path.write_text(json.dumps({"schemaVersion": 1, "label": label, "message": message,
-                                "color": "ffd500", "labelColor": "0b0d12"}))
+def badge(path, label, done, size):
+    """https://shields.io/badges/endpoint-badge, for the README: red at 0%,
+    through yellow, to green at 100%."""
+    share = done / size
+    color = "".join(f"{round(255 * c):02x}" for c in colorsys.hls_to_rgb(share / 3, 0.38, 0.8))
+    path.write_text(json.dumps({"schemaVersion": 1, "label": label, "message": f"{100 * share:.2f}%",
+                                "color": color, "labelColor": "0b0d12"}))
 
 
 # --- data.json: everything the GitHub Pages site needs ------------------------
@@ -938,9 +946,9 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
     data["exe"] = exe
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
     (out / "data.json").write_text(json.dumps(data, separators=(",", ":")))
-    badge(out / "badge.json", "matched", f"{pct:.2f}%")
-    for name, (label, done, size) in badges.items():
-        badge(out / f"badge-{name}.json", label, f"{100 * done / size:.2f}%")
+    badge(out / "badge.json", "game code matched", by[MATCHED][1], total)
+    for name, figures in badges.items():
+        badge(out / f"badge-{name}.json", *figures)
     write_report(out, funcs, lib, names, state, where, home, src_name, fuzzy)
 
 
@@ -1020,7 +1028,7 @@ def main(argv):
     print(f"{by[MATCHED][0]} functions matched, {by[MATCHED][1]:,} / {total:,} bytes of game code "
           f"({pct:.2f}%); {by[STUB][0]} stubs; {by[NAMED][0]} named todo; {by[UNKNOWN][0]} unnamed todo.")
     done, size = exe_progress(funcs, lib, by)["file"]
-    print(f"whole exe: {done:,} / {size:,} bytes come out of src/ ({100 * done / size:.2f}%).")
+    print(f"LEGOBatman.exe: {done:,} / {size:,} bytes come out of src/ ({100 * done / size:.2f}%).")
     outside = sorted(a for a in state if a not in funcs)
     if outside:
         print(f"NOT COUNTED: {len(outside)} annotated functions outside the game code this counts "

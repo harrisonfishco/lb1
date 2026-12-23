@@ -40,10 +40,11 @@ outside the game runs is checked like the rest and not counted;
 `make match` prints `N/M bytes matched` over the annotated functions it
 compiled.
 
-"Whole exe" is the other count: bytes of the file that `src/` produces at the
-original's address, over the file's size. Game code is live from `src/`; data,
-`.bss` and the symbols a link would lack are as of the last `make refresh`
-(`tools/symbols/link.tsv`; `tools/linkstat.py` says how each is counted).
+The `LEGOBatman.exe` badge and the ones per section are the other count: bytes
+that `src/` produces at the original's address, over the size of the file or
+section. Game code is live from `src/`; data, zeroed globals and the symbols a
+link would lack are as of the last `make refresh` (`tools/symbols/link.tsv`;
+`tools/linkstat.py` says how each is counted).
 `tools/symbols/data.tsv` lists every global whose address is known.
 
 ## written by hand
