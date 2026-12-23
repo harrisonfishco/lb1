@@ -29,6 +29,10 @@ checking the licence and the engine revision.
   decomp, GPL-3.0. https://github.com/opensagadev/saga . Same class names
   as our RTTI (`NuSSAOFilter`, `NuDeferredFilter`, `NuPostFilterGen`...),
   `src/nu2api/{nucore,nu3d,numath,nusound,nufile}` layout, `nupad.cpp`.
+- **saga-pc** — LEGO® Star Wars™: The Complete Saga (PC), matching decomp with
+  our compiler, GPL-3.0. https://github.com/opensagadev/saga-pc . The
+  `ref/saga-pc` submodule: bodies, names, VC8 compiler notes, and the permuter
+  and `whyline` ported into `tools/`.
 - **matohero** — BIONICLE® Heroes (PC 2006, MSVC 7.1).
   https://github.com/ChristopherJMiller/matohero . Closest workflow
   analogue: pairs PC functions with PS2-prototype symbols by strings, call
@@ -40,7 +44,6 @@ checking the licence and the engine revision.
   u32/s32/f32/f64` types.
 - **crashwoc-decomp** — Crash: Wrath of Cortex (GC/PS2), the first Nu2
   game. https://github.com/denzi-gh/crashwoc-decomp
-- **OpenCrashWOC** — reimplementation. https://github.com/Open-Travelers/OpenCrashWOC
 - **lego-batman-recomp** — experimental static recompilation of this exe.
   https://github.com/Heus-Sueh/lego-batman-recomp
 

@@ -18,7 +18,7 @@ One line per possible (start, length) of a function in the game:
 | column | what |
 |---|---|
 | `addr` | where the function starts |
-| `len` | how long it could be (601 addresses have 2+ candidates) |
+| `len` | how long it could be (some addresses have more than one candidate) |
 | `hash` | sha256 (128 bits) of the original's bytes, operands below zeroed |
 | `relocs` | `offset:target` the original calls/jumps to (must be relocations in ours) |
 | `values` | `offset:value` address-like operands (relocation in ours, or exactly this value) |
@@ -77,7 +77,8 @@ with "matched" in it), because what it says blocks the function is history.
 
 ## what it publishes
 
-Measured 2026-12-13, 17,357 entries, 2.6 MB (plus 23,068 constant hashes, 0.6 MB):
+About 17,000 entries, 2.4 MB, plus 23,000 constant hashes, 0.6 MB. The
+brute-force figures were measured on 2026-12-13:
 
 - **in the clear:** function addresses and lengths, call targets, every
   address-like operand. That's the call graph: anyone with the game gets it from Ghidra.

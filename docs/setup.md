@@ -10,7 +10,8 @@ gitignored directories (`toolchain/`, `ghidra/`, `play/`, `build/`).
 | tool | version used here | why |
 |---|---|---|
 | git, GNU make, curl, coreutils | any | repo, `make` targets, downloads, `sha1sum`/`sha256sum` |
-| Python 3 + pefile / lief / capstone | 3.14 (≥3.10) / 2024.8.26 / 0.17.6 / 5.0.7 | every `tools/*.py` and the git hooks (`tools/requirements.txt`) |
+| Python 3 + pefile / lief / capstone | 3.14 (≥3.10) / 2024.8.26 / 0.17.6 / 5.0.7 | `tools/*.py` and the git hooks (`tools/requirements.txt`) |
+| libclang (Python bindings) | from nixpkgs | `tools/permute.py` only |
 | wibo | **1.2.0** (static release binary) | runs the Windows `cl.exe` on Linux without wine |
 | p7zip, msitools, cabextract, unzip | any | unpack the compiler (`make vc8`) and the DirectX SDK (`make dxsdk`) |
 | LLVM: clangd, clang-format, llvm-objdump, llvm-ar | 17+ (21 here) | LSP, `make fmt` / the hook, reading COFF `.obj`/`.lib` |
@@ -46,16 +47,13 @@ directory, the one with `GAME.DAT`:
 
 ## path A: nix (pinned, recommended)
 
+`nix develop` has every version in the table, pinned by `flake.lock`. Run the
+commands in `CONTRIBUTING.md` section 1; `make vc8` downloads 1.2 GB and
+`make dxsdk` 469 MB. For Ghidra, add:
+
 ```
-git submodule update --init   # ref/saga
-nix develop                   # every version in the table, pinned by flake.lock
-make hooks                    # once per clone: commit checks + submodules follow pulls
-make verify
-make vc8                      # compiler: 1.2 GB from microsoft.com
-make dxsdk                    # DirectX SDK Aug 2007: 469 MB, Microsoft's SHA-1 checked
 make ghidra-import            # build the project in ghidra/ (see "the ghidra project")
 make ghidra                   # open the GUI (see "one-time ghidra GUI setup")
-make match                    # every annotated function vs orig/: should say 0 differ
 ```
 
 The devshell also exports `ANALYZE_HEADLESS`/`GHIDRA_RUN` (nix wraps ghidra
@@ -74,7 +72,8 @@ downloads it.
    Linux runs it).
 3. **Python**: `python3 -m venv .venv && . .venv/bin/activate && pip install -r tools/requirements.txt`.
    Keep the venv active when you commit: the hooks run Python, and without
-   these modules they try `nix develop` instead.
+   these modules they try `nix develop` instead. `tools/permute.py` also
+   needs `pip install libclang`.
 4. **Ghidra 12.2** (https://github.com/NationalSecurityAgency/ghidra/releases)
    with JDK 25; `export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.2_PUBLIC`. The
    Makefile uses `$GHIDRA_INSTALL_DIR/support/analyzeHeadless` and `ghidraRun`.
@@ -83,9 +82,8 @@ downloads it.
    and [delinker](https://github.com/boricj/ghidra-delinker-extension/releases)
    (the zips built for your Ghidra version), MachineLearning (already in
    `Extensions/Ghidra/`).
-5. Then the same commands as path A, minus `nix develop`:
-   `git submodule update --init`, `make hooks`, `make verify`, `make vc8`,
-   `make dxsdk`, `make ghidra-import`, `make match`.
+5. Then the commands in `CONTRIBUTING.md` section 1, minus `nix develop`, and
+   `make ghidra-import`.
 6. For `make play`: wine with 32-bit support (a WoW64 build, or multilib),
    winetricks, cabextract and a working Vulkan driver.
 7. Optional: [objdiff](https://github.com/encounter/objdiff/releases),
@@ -170,6 +168,9 @@ survive a sync, except on functions and globals `src/` names.
 `EXE=orig/LEGOBatmanDemo.exe make ghidra-import` only imports the demo, as a
 second program.
 
+Never open the GUI while `make ghidra-import`, `make ghidra-sync` or
+`make fid*` runs: headless holds the project lock.
+
 ## one-time ghidra GUI setup
 
 Extensions installed ≠ plugins enabled. After the first `make ghidra`:
@@ -188,12 +189,12 @@ Extensions installed ≠ plugins enabled. After the first `make ghidra`:
 
 ## reference source
 
-`ref/saga` is a git submodule of opensagadev/saga (same engine, GPL-3.0),
-pinned to a commit; `make hooks` keeps it in step on every pull/checkout.
+`ref/saga` (opensagadev/saga, TCS for Android) and `ref/saga-pc`
+(opensagadev/saga-pc, TCS for PC) are git submodules, both GPL-3.0, pinned to
+a commit; `make hooks` keeps them in step on every pull and checkout.
 `tools/saga.py NAME|0xADDR` prints saga's body for a function, and `make new`
-pastes it for you (see `docs/workflow.md`). Copy, never symlink: our version
-has to diverge for VC8 and the 2008 layouts. To move the pin:
-`git -C ref/saga pull`, then commit `ref/saga`. Other clones under `ref/` are
+pastes it for you. Copy, never symlink: our version has to diverge for VC8 and
+the 2008 layouts. Dependabot moves the pins. Other clones under `ref/` are
 local and gitignored.
 
 Third-party code statically linked into the game, for matching it from its
@@ -206,14 +207,3 @@ curl -LO https://downloads.xiph.org/releases/ogg/libogg-1.1.3.tar.gz        # sh
 tar xzf libvorbis-1.2.0.tar.gz && tar xzf libogg-1.1.3.tar.gz
 ```
 
-libogg 1.1.3 is the release of that era; matching confirms or refutes it.
-
-## working rules
-
-- Never write to `orig/`. Run `make verify` after anything that opened the exes.
-- Never open the GUI while `make ghidra-import` / `make ghidra-sync` /
-  `make fid*` runs: headless holds the project lock.
-- Don't guess struct layouts or function roles; show xrefs / decomp evidence.
-- Byte-match is the test. "Looks right" is not a state.
-- Mirror the leaked source tree (`nu2api/`, `gameapi/`, `batman/`); see
-  `docs/recon.md`. Toolchain facts are there too: extend them, don't re-derive.

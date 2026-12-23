@@ -17,7 +17,7 @@ The rest are closer or faster looks at the same question:
 
 | run | what it adds | needs |
 |---|---|---|
-| `make match FUNC=0x...` | the diff against the real bytes, instruction by instruction | VC8, exe |
+| `make match FUNC=0x...` | the diff against the real bytes, instruction by instruction, and wrong globals and callees | VC8, exe |
 | `tools/reloccheck.py` | what each relocation points at, read from the exe | VC8, exe |
 | the pre-commit hook | both of those and `make check`, on the files you staged (every file when a header is staged) | VC8, exe |
 
@@ -25,6 +25,20 @@ A function in `src/` is in one of two states: `// FUNCTION:` (byte-exact,
 counted) or `// STUB:` (compiles, not exact, not counted; the site shows how
 close it is and what its note says is in the way). There is no third. A stub
 that plays correctly is a stub.
+
+## what is counted
+
+`make progress` and https://lb1.dev show matched bytes over bytes of game
+code, not a function count: every function Ghidra found in the game runs of
+`.text` (`GAME` in `tools/progress.py`) that isn't a named library function
+(`tools/symbols/functions.tsv`), corrected where Ghidra has a size wrong or
+missed one (`tools/symbols/sizes.tsv`). A matched function counts the bytes
+it compiles to, which are the exe's. A stub adds nothing. An annotation
+outside the game runs is checked like the rest and not counted;
+`make progress` then prints `NOT COUNTED`.
+
+`make match` prints `N/M bytes matched` over the annotated functions it
+compiled.
 
 ## written by hand
 

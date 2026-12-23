@@ -44,13 +44,17 @@ functions, an address range, or a source file. `make next`, the
 
 ## 3. match
 
-`docs/workflow.md` is the whole loop. The short version:
+```
+make next                  # todo functions most ready to match, and why
+make brief FUNC=0x5b2ce0   # everything known about one
+make new                   # a random small todo that saga has a body for
+make new FUNC=0x5b2ce0     # or a specific one
+make match FUNC=0x5b2ce0   # until it says matched
+make match-v FUNC=0x5b2ce0 # side by side even when it matches
+```
 
-```
-make new                 # random small todo that saga has a body for
-make new FUNC=0x5b2ce0   # or a specific one
-make match FUNC=0x5b2ce0 # until it says matched
-```
+`make new` picks the file, inserts saga's body if there is one, compiles it
+and runs the match. Without a body it leaves a TODO with the Mac signature.
 
 - **matched** = a `// FUNCTION: LEGOBATMAN 0x...` annotation that
   `make check` accepts (CI runs the same; `make match` shows the diff on the
@@ -61,16 +65,58 @@ make match FUNC=0x5b2ce0 # until it says matched
 - **it had a `brain/fn/` note?** Delete the note, or keep what still holds
   and add `- [confirmed] matched: <what did it>`. `make check` fails on a
   note that leaves a matched function looking stuck.
+
+### which file
+
+The tree under `src/` mirrors TT's (`nu2api/`, `gameapi/`, `batman/`, see
+`docs/recon.md`), and one function goes in the file TT had it in. `make new`
+chooses. By hand: a source file is one contiguous run of the exe, and
+`docs/linkmap.md` brackets every address between files the exe names. If
+nothing pins the file, use the directory the bracket implies and a
+placeholder, `unk_<addr>.cpp`. Move it when evidence arrives: the annotation
+is the function's identity, not the file.
+
+### writing it
+
+reccmp-style annotations, one per function, directly above the definition:
+
+```cpp
+// FUNCTION: LEGOBATMAN 0x0058b6d0
+int SetUnk0095e230(int value)
+{
+    int old = g_unk_0095e230;
+    g_unk_0095e230 = value;
+    return old;
+}
+```
+
+- `// GLOBAL: LEGOBATMAN 0x...` goes above globals.
+- Unknown name: describe what it does and keep the address in the name
+  (`SetUnk0095e230`, `struct Unk0051e910`). Never invent a plausible one;
+  that is how wrong names become permanent.
+- Structs: declare only the fields you have evidence for and pad the rest
+  (`unsigned char pad[N]`), so offsets are explicit.
+- Declare a function the way it is defined.
+
+### when it differs
+
+`make match` prints original and recompiled side by side, `!` on the lines
+that differ. Usual causes: operation order, a field's type (`int` against
+`float`), a missing `const`, inlining, the calling convention.
+
 - Read the card in [`brain/vc8/`](brain/vc8/README.md) for your kind of diff
-  before fighting the compiler: most diffs have been seen before.
+  before fighting the compiler: most diffs have been seen before. Add what
+  you learn.
+- `tools/whyline.py 0x...` names the source lines behind each differing spot.
+- `tools/permute.py 0x...` tries source variations; see its header.
 
 ## 4. send a PR
 
-- Commit through the hooks (`make hooks`). They format and re-check every
-  matched function you touched (the whole tree if a header changed), with
-  `make match` and with the manifest CI uses, so green there is green here. Don't
-  use `--no-verify`. A PR that only touches `src/` and `brain/` merges
-  itself once CI passes.
+- Commit through the hooks (`make hooks`). They format and re-check the files
+  you touched (the whole tree if a header changed) with `tools/match.py`,
+  `tools/reloccheck.py` and the manifest CI uses, so green here is green
+  there. Don't use `--no-verify`. `git commit` without `-m` pre-fills the
+  message with the function names and the saga files they came from.
 - Smaller PRs merge faster: one file or subsystem is ideal.
 - Title it `area: what changed` (`gameapi: match Door_RegisterGizmo`); it
   becomes the commit subject. PRs touching only `src/` (and `brain/`) merge
@@ -141,9 +187,14 @@ it.
 
 ## AI agents
 
-Fully allowed. Agents start at [`AGENTS.md`](AGENTS.md): the loop, where
-notes go, and a prompt to start one with. The same rule applies to everyone:
-it counts if it matches.
+Fully allowed. Agents follow [`AGENTS.md`](AGENTS.md). The same rule applies
+to everyone: it counts if it matches. A prompt to start one:
+
+```
+You're contributing to LB1. Read AGENTS.md. Run `make next`, take the top
+function, and match it. Stop after 5 functions or when stuck; leave a
+brain/fn/ note for anything unfinished. Open one PR.
+```
 
 One hard rule, for transparency: a commit an AI helped write ends with a
 trailer naming it, e.g. `Co-Authored-By: Claude <noreply@anthropic.com>`.

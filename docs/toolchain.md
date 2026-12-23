@@ -1,20 +1,16 @@
 # toolchain
 
-The matching compiler, the compare loop, and running the game on Linux.
-State: compiler fetched and verified (section 1), compare harness not built
-yet (section 2). `docs/recon.md` has the evidence for every version named
-here.
+The matching compiler, how it runs on Linux, and how to try the game.
+`docs/recon.md` has the evidence for the versions named here.
 
-## 1. the compiler: VC8 (Visual C++ 2005 SP1)
+## the compiler: VC8 (Visual C++ 2005 SP1)
 
-Target: `cl.exe` 14.00.50727.762 (SP1), `link.exe` 8.00.50727.762. RTM is
-`.42`; the Rich header cannot distinguish them, SP1 is the bet.
+`cl.exe` 14.00.50727.762, `link.exe` 8.00.50727.762.
 
-**Verified source, 100% Microsoft-hosted:** the *Windows SDK Update for
-Windows Vista* (Feb 2007) DVD ISO, still on download.microsoft.com with a
-published SHA-1. Its release notes state the C++ compilers are the VS2005 SP1
-ones, and the extracted `cl.exe` says `14.00.50727.762 (SP.050727-7600)`. The
-same ISO carries the SP1 CRT DLLs and the Win32 headers/import libs.
+The source is Microsoft-hosted: the *Windows SDK Update for Windows Vista*
+(Feb 2007) DVD ISO, on download.microsoft.com with a published SHA-1. Its
+compilers are the VS2005 SP1 ones, and it carries the SP1 CRT DLLs and the
+Win32 headers and import libs.
 
 ```
 make vc8            # tools/vc8.sh: download (1.2 GB), verify, extract, verify, smoke-test
@@ -40,98 +36,58 @@ implement. The Microsoft copy is kept as `msvcr80.dll.ms` for real Wine.
 **DirectX SDK, August 2007** (the exe imports `d3dx9_35.dll`, first shipped in
 that release): `make dxsdk` (`tools/dxsdk.sh`). Microsoft no longer hosts it;
 the script downloads the original installer from the Internet Archive and
-refuses it unless its SHA-1 is the one Microsoft published
-(`c812c18e2972bdb1d9cbb544be9ced9370a4656f`), i.e. byte-identical to
-Microsoft's file. Headers and x86 libs land in `toolchain/dxsdk/`; the harness,
-`make new` and clangd put them ahead of the Windows SDK.
+refuses it unless its SHA-1 is the one Microsoft published, i.e.
+byte-identical to Microsoft's file. Headers and x86 libs land in
+`toolchain/dxsdk/`; the build and clangd put them ahead of the Windows SDK.
 
-### running it on Linux
+## flags
+
+`CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy
+/Z7`. C files have no `/EHsc`, and the libvorbis sources in `src/lib/` mostly
+build with `/GS-` (same file has the list).
+
+## running it on Linux
 
 **wibo** (in the devshell, static 1.2.0 release binary; nixpkgs' 0.6.14 lacks
-kernel32 stubs VC8 needs). No prefix, no registry, starts instantly. It is
-what decomp.me runs every MSVC on, including `msvc8.0p`.
+kernel32 stubs VC8 needs). No prefix, no registry, starts instantly.
+[decomp.me](https://decomp.me) runs MSVC on it too and has `msvc8.0p`, a
+second opinion on a flag guess.
 
 ```
 # $VC8 and $WINSDK6 are exported by the devshell
-wibo $VC8/Bin/cl.exe /nologo /c /O2 /Oy /GS /EHsc /MT /Gd /Z7 \
+wibo $VC8/Bin/cl.exe /nologo /c /O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7 \
      /I"Z:$VC8/INCLUDE" /I"Z:$WINSDK6/Include" \
      /Fo"Z:out.obj" "Z:in.cpp"
 ```
 
-Guest paths are `Z:` + host path. Verified under wibo: C++ (`c1xx`), C
-(`c1`), `windows.h`, `/Z7`. **`/Zi` segfaults** (it spawns `mspdbsrv.exe`, an
-RPC server wibo cannot host): use `/Z7` and let `link /DEBUG` build the PDB.
-`link.exe` itself is untested under wibo.
+Guest paths are `Z:` + host path. **`/Zi` segfaults** (it spawns
+`mspdbsrv.exe`, an RPC server wibo cannot host): use `/Z7`. `link.exe` is
+untested under wibo.
 
-**wine** (`pkgs.wineWowPackages.stable`, needs the 32-bit half) is the
-fallback for anything wibo cannot do. Use the Microsoft `msvcr80.dll.ms`
-there; wine implements activation contexts.
+**wine** (32-bit support needed) is the fallback for anything wibo cannot do.
+Use the Microsoft `msvcr80.dll.ms` there; wine implements activation contexts.
 
-Starting flag set (from codegen heuristics, to be proven on a leaf):
-`/O2 /Oy /GS /EHsc /MT /Gd /Z7`. Unknown until matched: `/Ob1` vs `/Ob2`,
-`/Gy`, `/GR-` per TU (RTTI is off for most of the binary but not all).
+## object-level diffs
 
-## 2. the compare loop
+`make match` compares bytes (`docs/pipeline.md`). When an object-against-object
+view helps, `objdiff` is in the devshell and the ghidra-delinker-extension
+exports a function range as COFF: select it, Relocation table synthesizer,
+then Export Program. `llvm-objdump -d --x86-asm-syntax=intel` reads a `.obj`;
+GNU objdump cannot. reccmp is not used (there is no linked exe to give it),
+only its annotation grammar.
 
-Minimum viable loop, before any harness:
+## trying the game
 
-```
-cl  → foo.obj
-llvm-objdump -d --x86-asm-syntax=intel foo.obj   # GNU objdump cannot read COFF
-cmp against orig bytes at the function's address
-```
+`make play` runs it under wine (`docs/setup.md`). Under Steam it runs with
+Proton, with the prefix at `steamapps/compatdata/21000`:
 
-The harness that came out of this is `tools/match.py` (`make match`,
-`docs/workflow.md`): it compiles the TU, finds each annotated function in
-the `.obj` and compares its bytes with the exe's, relocations masked.
-`tools/reloccheck.py` checks what those relocations point at, and
-`tools/manifest.py` does both without the exe, for CI (`docs/manifest.md`).
-The annotations use reccmp's grammar; reccmp itself (whole exe vs whole
-exe, through a PDB) isn't used: there is no linked exe to give it yet.
-`objdiff` (in the devshell) with the **ghidra-delinker-extension** (export
-a function range as COFF) is there when an object-vs-object view helps.
+- `PROTON_LOG=1 %command%` writes `~/steam-<appid>.log`.
+- `WINEDLLOVERRIDES="dinput8=n,b" %command%` makes Proton load a
+  `dinput8.dll` next to the exe before the builtin.
 
-**decomp.me** has `msvc8.0` and `msvc8.0p` presets. Use it to sanity-check
-flag guesses against a known-good compiler install before blaming your own.
-
-## 3. running and testing the game on Linux
-
-- Steam runs it under Proton (GE-Proton 11-7 is known to work). The prefix
-  at `steamapps/compatdata/21000` is the test environment.
-- Launch options worth knowing: `PROTON_LOG=1 %command%` writes
-  `~/steam-<appid>.log`; `WINEDLLOVERRIDES="dinput8=n,b" %command%` makes
-  Proton load a `dinput8.dll` sitting next to the exe before the builtin.
-- **Function replacement without an injector** (an idea, never built here;
-  it would be a sanity check on a stub, not a state a function can be in):
-  the exe imports `DINPUT8.dll` (1 function) and `XINPUT1_3.dll` (3
-  ordinals). A proxy `dinput8.dll` that forwards `DirectInput8Create` and,
-  in `DllMain`, detours one original function to your reimplementation is
-  the whole test rig. Build it with the same VC8 so the ABI is boring. Game
-  still plays → a hint that the function behaves; only matching bytes
-  count. (Don't do this on the Steam install dir; copy the game to a
-  scratch dir first.)
-- Outside Steam: `pkgs.umu-launcher` runs Proton against any prefix, useful
-  for scripting "launch, wait N seconds, check log, kill".
-
-## 4. ghidra on an MSVC binary
-
-What already ran on import (no action needed):
-`PE loader` (imports, Rich header stays raw bytes), `Windows x86 PE RTTI`
-(the 186 vftables and 101 class names), `Demangler Microsoft`
-(`.?AV` names → classes), `Function ID` (CRT naming; `make fid` adds the exact VC8 SP1 db), `ApplyDataArchive` (`windows_vs12_32`: closest shipped
-type archive; VS2005 types are mostly identical for Win32 API), `Aggressive
-Instruction Finder` (ours, via `PreAnalysis.java`).
-
-What to do by hand:
-- **Decompiler Parameter ID** (Analysis > One Shot): resolves `__thiscall`
-  vs `__cdecl` properly. Slow, run once, then save.
-- **Random Forest Function Finder** (MachineLearning ext): recover the
-  ~40% of `.text` that isn't in a known function yet.
-- **FID database from the VC8 CRT**: `make fid` (import `libcmt.lib`/
-  `libcpmt.lib` as programs, hash into `ghidra/vc8.fidb`, run the FID
-  analyzer). Names the CRT exactly, excludes it from the match budget.
-  Re-run `make fid-apply` after recovering more functions.
-- **Delinker**: select a function → Relocation table synthesizer → Export
-  Program as COFF. That `.obj` is objdiff's "target" side.
-
-Not useful here: PDB analyzers (no PDB), symbol servers.
+An idea for sanity-checking a stub, never built: the exe imports
+`DINPUT8.dll` (one function), so a proxy `dinput8.dll` that forwards
+`DirectInput8Create` and detours one original function to the
+reimplementation is the whole test rig. A game that still plays is only a
+hint; only matching bytes count. Use a copy of the game, never the Steam
+install.

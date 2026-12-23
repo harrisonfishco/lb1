@@ -16,7 +16,7 @@ body:
       label: What are you taking?
       description: >-
         Function addresses (`0x6dc300`), a range (`0x5ae000-0x5b2000`) or a
-        source file (`src/nu2api/nucore/nustring_unk.cpp`). `make next` lists
+        source file (`src/nu2api/numath/nutrig_gen.cpp`). `make next` lists
         functions nobody has claimed.
       placeholder: 0x6dc300 NuStrIStr
     validations:
