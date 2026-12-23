@@ -1,6 +1,7 @@
 # tooling and ghidra pitfalls
 
 make targets, match.py and reloccheck behaviour, annotation markers, and where ghidra and the scripts lie.
+Which tool for which step: [`docs/agents.md`](../../docs/agents.md).
 
 - [confirmed] `make new` skips addresses listed in `tools/symbols/skip.txt` when picking at
   random: add the ones you gave up on, with a reason.

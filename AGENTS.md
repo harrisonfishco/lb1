@@ -7,19 +7,36 @@ section 1 (including `make hooks`) and work inside `nix develop`.
 ## the loop
 
 ```
-make next                  # todo functions most ready to match, and why
-make brief FUNC=0x6dc300   # everything known: name, file, calls, notes
-make new FUNC=0x6dc300     # put it in its file (saga's body if there is one)
-make match FUNC=0x6dc300   # repeat until it says matched
+make next                      # todo functions most ready to match, and why
+tools/lb.py row 0x6dc300       # everything to know: brief, file, types, note, twin's body, asm
+                               # write it, in address order in its file
+tools/lb.py why 0x6dc300       # score, what to fix first, source line of each differing spot
+make match FUNC=0x6dc300       # the verdict: says matched
+tools/lb.py end src/FILE.cpp   # before the commit: neighbours, call targets, format
 ```
+
+[`docs/agents.md`](docs/agents.md) is how to do this fast, from several
+thousand functions matched by agents: read it before your first one. In short:
+
+- **One command per step, everything independent in one response.** Edit and
+  `lb.py why` go together. `lb.py def FILE NAME NAME...` prints any number of
+  types and declarations at once. Do not grep for them one by one.
+- **Run `tools/twinmap.py` once per clone.** `row` then shows the most similar
+  function of saga-pc (TCS PC, our compiler and flags). At a ratio of 0.85 or
+  more port its body: nine in ten of those close.
+- **Fix in this order**: call targets, calls, branches, reads and writes,
+  frame. Registers and order last, most follow from the rest.
+- **Stop when `why` says `STOP`**: stub, note, next function.
+- **One-line functions are not yours to write**: `tools/tiny.py` generates them.
+- **Several agents**: one owner per source file, up to eight small functions
+  each, a worktree of their own.
 
 Run a full `make match` once per clone: before that, `make match FUNC=...`
 cannot check which global or callee you used.
 
-- If `make brief` says saga-pc (TCS PC, our compiler and flags) has it *exact
-  there, same size*, their source usually drops in: start from
-  `ref/saga-pc`, adjust names and types. Next best is saga's body
-  (`ref/saga`, Android).
+- If `row` says saga-pc has it *exact there, same size*, their source usually
+  drops in: adjust names and types. Next best is saga's body (`ref/saga`,
+  Android; `make new FUNC=0x...` inserts it).
 - Claim what you are about to write: addresses, ranges or files, any number
   (`CONTRIBUTING.md` section 2). Put `Closes #<claim>` in the PR.
 - A claim is a notice, not a lock. Someone else's claim is no reason to hold a
@@ -34,11 +51,15 @@ cannot check which global or callee you used.
 
 ## when it differs
 
-- `tools/whyline.py 0x...` shows the source lines behind each differing spot.
-  Read its `hint:` lines first: a stub's score does not see a wrong float
-  constant (`0.1` for `0.1f`) or call target.
+- Read the `hint:` lines of `tools/lb.py why` first: a stub's score does not
+  see a wrong float constant (`0.1` for `0.1f`) or call target.
+  `tools/targets.py 0x...` lists those for a whole function.
 - Read the card in `brain/vc8/` for your kind of diff. Cards are long: find
   the `##` section, don't load the whole file.
+- Above 85% and stuck: `tools/lb.py puzzle 0x...` shows matched functions that
+  have the original's instructions at your spots, `tools/spell.py 0x...` scores
+  many spellings in one call, `tools/statics.py src/FILE` tries globals as
+  `static`.
 - Only registers, stack slots or order differ? Before spending thought, run
   `tools/permute.py 0x...` and `tools/permute.py --each copy_tail,reload 0x...`.
   They write `build/permute/<addr>.patch` and leave `src/` alone. A higher

@@ -153,6 +153,9 @@ Setup, once, on the machine that has `orig/` and the toolchain:
   one of those files, the flags or the toolchain changes, or when a file of
   the same name appears in `src/` (it could be found first). `rm -r build`
   is always safe; CI never has one.
+- `build/sagapc-map.tsv` (`tools/twinmap.py`), `build/sib.json`
+  (`tools/siblings.py`), `build/statics.jsonl` (`tools/statics.py`) and
+  `build/rows/`: what `tools/lb.py` shows about a function (`docs/agents.md`).
 - The site, `todo.md`, `data.json`, `badge.json`: CI builds them on every
   push to main (`.github/workflows/progress.yml`). `make progress` builds the
   same into `build/site/`, from tracked files only, so it shows what CI

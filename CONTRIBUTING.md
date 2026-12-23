@@ -113,7 +113,9 @@ that differ. Usual causes: operation order, a field's type (`int` against
 - Read the card in [`brain/vc8/`](brain/vc8/README.md) for your kind of diff
   before fighting the compiler: most diffs have been seen before. Add what
   you learn.
-- `tools/whyline.py 0x...` names the source lines behind each differing spot.
+- `tools/lb.py why 0x...` gives the score and names the source lines behind each
+  differing spot; `tools/lb.py row 0x...` prints all there is to know before you
+  write. [`docs/agents.md`](docs/agents.md) has the rest of the fast tools.
 - `tools/fingerprint.py 0x...` lists what your code does that the original does
   not, whatever the registers: calls, branches, reads and writes, frame. Fix
   them in that order. With no address it groups every stub.
@@ -199,11 +201,12 @@ it.
 
 ## AI agents
 
-Fully allowed. Agents follow [`AGENTS.md`](AGENTS.md). The same rule applies
-to everyone: it counts if it matches. A prompt to start one:
+Fully allowed. Agents follow [`AGENTS.md`](AGENTS.md), and
+[`docs/agents.md`](docs/agents.md) for speed. The same rule applies to
+everyone: it counts if it matches. A prompt to start one:
 
 ```
-You're contributing to LB1. Read AGENTS.md. Run `make next`, take the top
+You're contributing to LB1. Read AGENTS.md and docs/agents.md. Run `make next`, take the top
 function, and match it. Stop after 5 functions or when stuck; leave a
 brain/fn/ note for anything unfinished. Open one PR.
 ```

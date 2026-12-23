@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import manifest, match, progress  # noqa: E401,E402
 
 ROOT = match.ROOT
-SAGA = ROOT / "ref/saga-pc"
+SAGA = Path(os.environ.get("SAGA_PC", ROOT / "ref/saga-pc"))
 OUT = match.BUILD / "sagapc"
 FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GS", "/MT"]  # ref/saga-pc/Makefile CXXFLAGS
 ILT = (0x401005, 0x402996)  # incremental-link thunks: calls go through these

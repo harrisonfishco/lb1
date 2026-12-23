@@ -275,7 +275,7 @@ def saga_pc():
     decomp built with our compiler (VC8 SP1, same flags): its matching.json
     lists every function with its source unit and whether it's byte-exact
     there. An exact one is VC8 source for the same engine, often a drop-in."""
-    p = ROOT / "ref/saga-pc/matching.json"
+    p = Path(os.environ.get("SAGA_PC", ROOT / "ref/saga-pc")) / "matching.json"
     if not p.exists():
         return {}
     out = {}

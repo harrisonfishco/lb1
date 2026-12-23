@@ -1,0 +1,145 @@
+# matching fast
+
+How agents have matched the most functions here for the least effort. For the
+rules (names, files, PRs) see `CONTRIBUTING.md`; this is only about speed.
+
+Time goes into turns, not typing: every look at one thing is a round trip that
+sends your whole context again. In our logs a quarter of all turns looked up a
+single name. So: one command per step, and everything independent in one
+response.
+
+## once per clone
+
+```
+make match                 # builds every object; without it call targets go unchecked
+tools/twinmap.py           # pairs every open function with its saga-pc twin (needs ref/saga-pc)
+tools/siblings.py          # pairs every stub with our own most similar matched function
+```
+
+The results are in `build/`, never committed. Run `siblings.py` again after a
+pull, `twinmap.py` when the `ref/saga-pc` pin moves.
+
+In a git worktree the exe, the toolchain and the submodules are missing.
+`tools/lb.py` finds the main checkout's by itself; for the other tools:
+
+```
+main=/path/to/the/main/checkout
+export EXE=$main/orig/LEGOBatman.exe LB1_TOOLCHAIN=$main/toolchain SAGA_PC=$main/ref/saga-pc
+nix develop
+```
+
+## the loop
+
+`tools/lb.py` puts each step in one call. It works from any directory, and
+starts `nix develop` itself if it has to.
+
+| Step | Command |
+|---|---|
+| everything to know before writing: name, calls, globals and how `src/` declares them, the file and its types, the note, the twin's body, where the twin differs, disassembly | `tools/lb.py row 0x...` (several addresses at once for small ones) |
+| types, functions, globals and macros by name, whole | `tools/lb.py def src/FILE NAME NAME...` |
+| score, structure, every differing spot with the source line behind it | `tools/lb.py why 0x...` |
+| before you commit: manifest, call targets, format | `tools/lb.py end src/FILE...` |
+
+1. `row`. If its last line names more pages, fetch them all in one response.
+   Then one response with every other lookup you need.
+2. Write the function, in address order in the file. The twin decides how:
+   - ratio 0.85 or more: port its body. Statement order is nearly the same;
+     struct offsets, constants and extra parameters differ, and `row` lists
+     those spots. Such functions close about nine times in ten.
+   - 0.7 to 0.85: use its structure only.
+   - lower: check that it is the same function before you trust it.
+   - `NOT exact in their game either`: some spelling in the twin is wrong too.
+3. Edit and run `why` in the same response. One hypothesis per round. Keep the
+   change if the distance falls, or if it stays and the score rises; put back a
+   change that raises the distance, whatever the score did.
+4. `why` says `STOP` when the rounds no longer help: mark it `// STUB:`, write a
+   note of at most three tagged lines, take the next function. Rows worked on
+   past that point cost half of one run and almost none closed.
+
+### what to fix first
+
+Later differences follow from earlier ones, so go in this order:
+
+1. calls: one too few is often an inline you wrote out, one too many an inline
+   the original expanded
+2. branches and returns
+3. reads and writes of fields and globals
+4. stack frame and saved registers
+5. register choice and instruction order
+
+Wrong targets come before all of it: `tools/targets.py 0x...` finds the
+`0.1` that should be `0.1f`, the swapped callee, the swapped global. The score
+does not see them.
+
+## almost there
+
+For a stub above about 85%, where only registers, slots or order are left:
+
+- `tools/lb.py puzzle 0x...`: our body, its spots, wrong targets, and matched
+  functions that have the original's instructions at each spot, with the
+  source that made them (`tools/like.py`). Copy that spelling.
+- `tools/spell.py 0x... <<'E'`: scores many spellings in one call, and every
+  combination of them. Put ten ideas in one call, not one idea in ten. Five
+  calls without a gain: stop.
+- `tools/statics.py src/FILE`: tries the file's `extern` globals as defined
+  here or `static`. VC8 orders loads and stores by that. `EXACT` with nothing
+  lost is a match.
+- `tools/permute.py 0x...`: run it unattended, after you are done.
+
+Then the card in `brain/vc8/` for the kind of diff
+([index](../brain/vc8/README.md)), first [`near-miss.md`](../brain/vc8/near-miss.md).
+
+## register arguments
+
+A `static` whose callers are all in its file can take arguments in any
+register. When a call site or a function's entry shows that, and the other side
+is in another file:
+
+- **We call it**: put an unannotated `static` copy of the callee above the
+  caller and call that. It must not get inlined; `__declspec(noinline)` if it
+  does.
+- **It is ours, its caller is not here**: make it `static` and put an
+  unannotated `Unk_InlineUser_<addr8>` below it that calls it the way the real
+  caller does. `grep -rn Unk_InlineUser src` has examples.
+
+[`calling-conventions.md`](../brain/vc8/calling-conventions.md) has the rest.
+
+## picking work
+
+- `make next`, or the todo list. Functions nobody has written pay best: an
+  attempt at one gave about 400 matched bytes, one at a stub 60 to 80. Of the
+  stubs over 800 B we retried, 2 of 111 closed.
+- Among those, the ones with a twin at 0.85 or more (`build/sagapc-map.tsv`).
+- Do not write one-line functions by hand. `tools/tiny.py` writes getters,
+  setters and forwarding calls from their bytes; its first run gave 1,087
+  matches. If you see many small ones that look alike, add the shape to
+  `SHAPES` instead of writing them.
+
+## several agents at once
+
+What worked in rounds of 150 to 400 functions:
+
+- One owner per source file. Two agents in one file undo each other and break
+  each other's builds. Give all of a file's functions to one agent, or to
+  several one after the other.
+- Their own worktree, away from the one you commit from.
+- Small functions in batches of up to eight, 500 B in all. One agent per
+  function above about 800 B. Context grows with every function, so a
+  fresh agent is cheaper than a long one.
+- Smallest first within a batch: the agent learns the file's types on those.
+- Give each agent this page, its addresses and its files. Nothing else to edit:
+  no headers, no `tools/`.
+- Check each batch yourself (`tools/lb.py end`), commit it when it is done, and
+  put all batches of a round in one PR. Leave out functions that are in someone
+  else's open PR.
+- Start with a few batches, and read what got in their way before you start the
+  rest. Ask each agent for that. Most tools on this page came out of it.
+- A smaller model is enough where there is a good twin.
+
+What the last rounds cost, at list prices with that smaller model: 0.85 twins
+under 200 B, 124 of 124 matched for about $0.04 each; unwritten functions
+of up to 3 KB, 129 of 150 for $0.20 each. The round before retried old stubs
+and cost over $2.50 a match.
+
+A habit that closed functions in two places belongs in `brain/vc8/`, with an
+address that proves it.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What to know before matching a function, in one go (for agents and humans).
 
-    tools/brief.py ADDR          one function: name and how sure, size, state,
+    tools/brief.py ADDR...       one function: name and how sure, size, state,
                                  likely file, saga-pc / saga bodies, calls / called by,
                                  globals, brain/ notes      (make brief FUNC=)
     tools/brief.py --next [N]    the N todo functions most ready to match, and
@@ -244,7 +244,7 @@ def main(argv):
     if argv[:1] == ["--next"]:
         print(next_up(w, int(argv[1]) if len(argv) > 1 else 15))
     elif argv:
-        print(brief(w, int(argv[0], 16)))
+        print("\n\n".join(brief(w, int(a, 16)) for a in argv))
     else:
         sys.exit(__doc__)
 

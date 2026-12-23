@@ -3,6 +3,7 @@
 
     tools/whyline.py 0x0041de50             # address or name of a // FUNCTION: or // STUB:
     tools/whyline.py 0x0041de50 --context 2 # more equal instructions around each spot
+    make whyline FUNC=0x0041de50
 
 The `hint:` lines come first: float constants and calls to annotated functions
 that only one side has. The alignment masks every address, so a `0.1` written
@@ -126,9 +127,75 @@ def spots(target, base, registers=True):
     return result
 
 
-def report(target, base, entries, source_lines, context=1, registers=True, out=sys.stdout):
+def without_tables(target, base, addr, relocs):
+    """Both lists up to their jump tables, which decode as nonsense."""
+    tables = [int(m[1], 16) - addr for _, mnemonic, operands, _ in target
+              if mnemonic == "jmp" and (m := re.search(r"\*4 ?\+ ?(0x[0-9a-f]+)\]", operands))]
+    theirs = min((t for t in tables if t > 0), default=1 << 30)
+    ours = min((at for at in relocs if at + 4 in relocs), default=1 << 30)  # no code has two addresses in a row
+    return [i for i in target if i[0] < theirs], [i for i in base if i[0] < ours]
+
+
+def jumps(target, base, addr):
+    """Spots of the jumps that agree but land elsewhere."""
+    left, right = (diffclass.normalize([i[1:3] for i in side], True, True) for side in (target, base))
+    blocks = difflib.SequenceMatcher(None, left, right, autojunk=False).get_matching_blocks()
+    pair = {i + k: j + k for i, j, n in blocks for k in range(n)}
+    at = {addr + row[0]: k for k, row in enumerate(target)}
+    out = []
+    for i, j in pair.items():
+        if target[i][1].startswith("j") and target[i][2].startswith("0x") and base[j][2].startswith("0x"):
+            goal = pair.get(at.get(int(target[i][2], 16)))
+            if goal is not None and addr + base[goal][0] != int(base[j][2], 16):
+                out.append((f"jump, should land on our +0x{base[goal][0]:x} {base[goal][3]}", i, i + 1, j, j + 1))
+    return out
+
+
+def slots(target, base, listing, symbol, out=sys.stdout):
+    """Which of our locals sit in other stack slots than the original's, by name."""
+    lines = listing.splitlines()
+    at = next((n for n, l in enumerate(lines) if re.match(rf"{re.escape(symbol)}\s+PROC", l)), None)
+    if at is None:
+        return
+    home, k = {}, at - 1
+    while k >= 0 and (lines[k].startswith(";") or (m := re.match(r"(\S+) = (-?\d+)\s*;", lines[k]))):
+        if not lines[k].startswith(";"):
+            home[m[1]] = int(m[2])
+        k -= 1
+    name_at = {}
+    for line in lines[at:]:
+        if re.match(rf"{re.escape(symbol)}\s+ENDP", line):
+            break
+        if (code := CODE_LINE.match(line)) and (m := re.search(r"([\w$?@]+)\[e[sb]p", line)) and m[1] in home:
+            name_at[int(code[1], 16)] = m[1]
+    left, right = (diffclass.normalize([i[1:3] for i in side], True, True) for side in (target, base))
+    moved = {}  # {(our slot, the original's): {local: [offsets in the original]}}
+    where = re.compile(r"\[e[sb]p(?: \+ [a-z]\w+(?:\*\d)?)?(?: ([+-]) (0x[0-9a-f]+|\d+))?\]")
+    for i, j, n in difflib.SequenceMatcher(None, left, right, autojunk=False).get_matching_blocks():
+        for k in range(n):
+            name = name_at.get(base[j + k][0])
+            a, b = where.search(target[i + k][2]), where.search(base[j + k][2])
+            if name and a and b:
+                goes = home[name] + sum(s * int((m[1] or "+") + str(int(m[2] or "0", 0))) for s, m in ((1, a), (-1, b)))
+                moved.setdefault((home[name], goes), {}).setdefault(name, []).append(target[i + k][0])
+    if any(ours != goes for ours, goes in moved):
+        print("\n== locals by stack slot, ours -> the original's. One local in two lines: the original has two variables there, or"
+              "\n   another one of yours does that part. Two slots swapped: use counts (saga-pc's docs/compiler/stack-frames.md)", file=out)
+        for (ours, goes), names in sorted(moved.items()):
+            split = [n for n in names if sum(n in other for other in moved.values()) > 1]
+            if ours == goes and not split:
+                continue
+            named = [n for n in names if n.startswith("_")]
+            print(f"  {ours:+#x} -> {goes:+#x}" + (" (same)" if ours == goes else "") + ":  "
+                  + ", ".join(f"{re.sub(r'^_|[$][0-9]*$', '', n)} {len(names[n])}x from +0x{names[n][0]:x}" for n in named)
+                  + (f"{', ' if named else ''}{len(names) - len(named)} temporaries from +0x{min(names[n][0] for n in names if n not in named):x}" if len(names) > len(named) else ""), file=out)
+
+
+def report(target, base, entries, source_lines, context=1, registers=True, out=sys.stdout, addr=None):
     """`target` (original) and `base` (ours) are diffclass.instructions() lists."""
     found = spots([i[1:3] for i in target], [i[1:3] for i in base], registers)
+    if addr:
+        found += jumps(target, base, addr)
     print(f"{len(found)} differing spots (original {len(target)} instructions, ours {len(base)})", file=out)
     for number, (tag, i1, i2, j1, j2) in enumerate(found, 1):
         anchor = base[j1][0] if j1 < len(base) else (base[-1][0] if base else 0)
@@ -258,7 +325,9 @@ def main():
         print(f"hint: {text}" + (f"  -> {label}{lines[-1]}: {source_lines(file, lines[-1])}" if lines else ""))
     if not exact:
         print(diffclass.describe(target, base))
-        report(target, base, entries, source_lines, args.context, not args.no_registers)
+        target, base = without_tables(target, base, addr, relocs)
+        report(target, base, entries, source_lines, args.context, not args.no_registers, addr=addr)
+        slots(target, base, listing.read_text(errors="replace"), symbol)
     return 0
 
 
