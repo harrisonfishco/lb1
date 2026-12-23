@@ -36,7 +36,7 @@ A type with several different bodies is a set of partial views, not a copy.
   two `numtl_s` views had `alpha_mode`/`filter_mode` at each other's bits.
 - [open] Views of the material under other names remain: `MtlColourView`,
   `UnkAnimMtl`, `Unk_00727b10_Mtl`, `MtlPoolEntry` (`numtl_unk.cpp`) and
-  `QFntLoadMtl` (`nuqfnt_unk.cpp`). `MtlColourView` is part of
+  `QFntLoadMtl` (`unk_00734e80.cpp`). `MtlColourView` is part of
   `NuMtlSetShaderDesc`'s mangled name, so its callers change with it.
 
 ## what keeps prototypes apart

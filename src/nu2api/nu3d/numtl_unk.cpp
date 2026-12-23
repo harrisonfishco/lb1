@@ -2832,8 +2832,8 @@ void FUN_00720900(i32 v);
 struct Unk00731950List;
 void FUN_00731a50(Unk00731950List *list);
 
-// Here, not with its neighbours in nuqfnt_unk.cpp: NuTexDestroy is inlined and
-// its texture table is this file's static (one unit in the original).
+// Here, not with its neighbours in unk_00734e80.cpp: NuTexDestroy is inlined
+// and its texture table is this file's static (one unit in the original).
 // FUNCTION: LEGOBATMAN 0x007325c0
 void NuGScnRemove(Unk007325c0Obj *obj) {
   if (obj->key != 0) {
