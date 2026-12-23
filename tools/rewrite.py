@@ -19,7 +19,7 @@ from pathlib import Path
 try:
     import clang.cindex as ci
 except ImportError as error:  # Only the permuter needs libclang.
-    raise SystemExit("tools/rewrite.py needs libclang (python clang bindings): nix develop, with python3Packages.libclang") from error
+    raise SystemExit("tools/rewrite.py needs libclang (python clang bindings): run it inside nix develop") from error
 
 ROOT = Path(__file__).resolve().parent.parent
 

@@ -46,6 +46,7 @@
               pefile
               lief
               capstone
+              libclang # tools/permute.py
             ]
           );
         in

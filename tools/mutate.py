@@ -33,7 +33,7 @@ from pathlib import Path
 try:
     import clang.cindex as ci
 except ImportError as error:  # Only the permuter needs libclang.
-    raise SystemExit("tools/mutate.py needs libclang (python clang bindings): nix develop, with python3Packages.libclang") from error
+    raise SystemExit("tools/mutate.py needs libclang (python clang bindings): run it inside nix develop") from error
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rewrite  # noqa: E402
@@ -1169,7 +1169,19 @@ def rule_stored_value(func):
 
 
 def rule_two_steps(func):
-    """`x = a + b;` against `x = a; x += b;`, for any lvalue."""
+    """`x = a + b;` against `x = a; x += b;`, for any lvalue and for `T x = a + b;`."""
+    blocks = [func.body, *(n for n in func.nodes if n.kind == K.COMPOUND_STMT)]
+    for stmt in (s for block in blocks for s in func.children(block) if s.kind == K.DECL_STMT):
+        decls = func.children(stmt)
+        inits = [c for c in func.children(decls[0]) if c.kind != K.TYPE_REF] if len(decls) == 1 else []
+        rhs = rewrite.strip(inits[-1]) if inits else None
+        t = func.type_text(decls[0]) if rhs is not None and decls[0].kind == K.VAR_DECL else None
+        if t is None or t.startswith("const ") or decls[0].storage_class == ci.StorageClass.STATIC or \
+                rhs.kind != K.BINARY_OPERATOR or func.operator(rhs) not in ("+", "-", "*"):
+            continue
+        name, (left, right) = decls[0].spelling, func.children(rhs)
+        yield Site([(*func.full(stmt), f"{_declare(t, name)} = {func.src(left)};\n{name} {func.operator(rhs)}= {func.src(right)};")],
+                   "two_steps", f"line {stmt.location.line}", False)
     for _, stmts in _runs(func):
         for i, stmt in enumerate(stmts):
             pair = _assignment(func, stmt)
