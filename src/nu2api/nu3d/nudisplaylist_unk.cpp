@@ -1381,8 +1381,9 @@ void Unk73b470Shadows::FUN_0073b470(Unk73b470Scene *scene) {
       }
     }
     Unk73b470Object *object = &display->clip_objects[clip];
-    for (set = 0; set < render_set_count; ++set) {
-      Unk73b470Record &record = render_sets[set];
+    Unk73b470Record *walk = render_sets;
+    for (set = 0; set < render_set_count; ++set, ++walk) {
+      Unk73b470Record &record = *walk;
       Unk73b470Vec sphere;
       sphere.x = scene->portal_boxes[instance].center.x;
       sphere.y = scene->portal_boxes[instance].center.y;

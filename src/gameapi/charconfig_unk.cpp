@@ -3485,9 +3485,9 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
             }
           }
           if (size > 0) {
-            result = FUN_00628a70(id, redirect_id, NULL, NULL, &things_buffer,
-                                  &things_buffer_end, 1, ConfigBuffer, size, 0,
-                                  game_keywords);
+            FUN_00628a70(id, redirect_id, NULL, NULL, &things_buffer,
+                         &things_buffer_end, 1, ConfigBuffer, size, 0,
+                         game_keywords);
           }
         } else {
           Unk_00620790();
