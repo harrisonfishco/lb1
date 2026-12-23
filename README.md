@@ -1,17 +1,6 @@
 # LB1
 
-<p align="center">
-  <a href="https://lb1.dev"><img alt="game code matched" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge.json&style=for-the-badge"></a>
-</p>
-<p align="center">
-  <a href="https://lb1.dev/#exe"><img alt="LEGOBatman.exe" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-exe.json&style=flat-square"></a>
-  <a href="https://lb1.dev/#exe"><img alt=".text" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-text.json&style=flat-square"></a>
-  <a href="https://lb1.dev/#exe"><img alt=".rdata" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-rdata.json&style=flat-square"></a>
-  <a href="https://lb1.dev/#exe"><img alt=".data" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-data.json&style=flat-square"></a>
-  <a href="https://lb1.dev/#exe"><img alt=".data zeroed" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-zeroed.json&style=flat-square"></a>
-  <a href="https://lb1.dev/#exe"><img alt=".rsrc" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-rsrc.json&style=flat-square"></a>
-  <a href="https://lb1.dev/#exe"><img alt="symbols defined" src="https://img.shields.io/endpoint?url=https://lb1.dev/badge-symbols.json&style=flat-square"></a>
-</p>
+[![game code matched](https://img.shields.io/endpoint?url=https://lb1.dev/badge.json&style=for-the-badge)](https://lb1.dev)
 
 Decompilation of LEGO Batman: The Videogame (2008, Windows): C and C++ that
 compiles to the exact bytes of the original. It is a work in progress;

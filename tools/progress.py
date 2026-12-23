@@ -784,7 +784,7 @@ AREA_LABELS = {
 
 
 def exe_progress(funcs, lib, by):
-    """{areas: [[section, what, size, done]], file: [done, size], steps, badges}:
+    """{areas: [[section, what, size, done]], file: [done, size], steps}:
     what it takes for src/ to link into the original file. Game code is counted
     now, the rest is as of the last make refresh."""
     areas, syms = [], defaultdict(int)
@@ -810,7 +810,7 @@ def exe_progress(funcs, lib, by):
     def refs(kind, *statuses):
         return sum(syms[kind, s] for s in statuses or ("ours", "spelled", "missing"))
 
-    rest = lambda s: s not in (".text", ".rdata", ".data", ".rsrc")
+    rest = lambda s: s not in (".text", ".rdata", ".data")
     text = lambda label: next((a[3], a[2]) for a in in_file if a[0] == ".text" and a[1] == label)
     linker = [a for a in in_file if rest(a[0]) or a[1] in (AREA_LABELS[".text", "thunks"],
                                                            AREA_LABELS[".text", "padding"])]
@@ -835,17 +835,11 @@ def exe_progress(funcs, lib, by):
         ["same", ".data", "globals that start with a value", *share(lambda s: s == ".data"), "B"],
         ["same", ZEROED, "globals that start as zero: defined at the right address and size",
          *share(lambda s: s == ZEROED), "B"],
-        ["same", ".rsrc", "icons, version and data resources", *share(lambda s: s == ".rsrc"), "B"],
-        ["same", "headers, .idata, .shr, CONST", "and .text's jump table and padding: right once the rest is",
+        ["same", "headers, .rsrc, .idata, .shr, CONST",
+         "and .text's jump table and padding: nothing here to decompile",
          sum(a[3] for a in linker), sum(a[2] for a in linker), "B"],
     ]
-    badges = {"exe": ("LEGOBatman.exe", *file)}
-    for name, section in (("text", ".text"), ("rdata", ".rdata"), ("data", ".data"), ("rsrc", ".rsrc"),
-                          ("zeroed", ZEROED)):
-        badges[name] = (section, *share(lambda s: s == section))
-    badges["symbols"] = ("symbols defined", syms["data", "ours"] + syms["function", "ours"],
-                         refs("data") + refs("function"))
-    return {"areas": areas, "file": file, "steps": steps, "badges": badges}
+    return {"areas": areas, "file": file, "steps": steps}
 
 
 def badge(path, label, done, size):
@@ -941,14 +935,10 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
         "sources": paid[2],
         "next": ready(claims),
     }
-    exe = exe_progress(funcs, lib, by)
-    badges = exe.pop("badges")
-    data["exe"] = exe
+    data["exe"] = exe_progress(funcs, lib, by)
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
     (out / "data.json").write_text(json.dumps(data, separators=(",", ":")))
     badge(out / "badge.json", "game code matched", by[MATCHED][1], total)
-    for name, figures in badges.items():
-        badge(out / f"badge-{name}.json", *figures)
     write_report(out, funcs, lib, names, state, where, home, src_name, fuzzy)
 
 
