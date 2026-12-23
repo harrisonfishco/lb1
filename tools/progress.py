@@ -49,9 +49,11 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
 Library functions (FID/EH-named by ghidra) are excluded from the denominator.
 """
 import bisect, colorsys, csv, datetime, hashlib, json, os, re, shutil, subprocess, sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
+
+from claims import files, spans, text_of
 
 ROOT = Path(__file__).resolve().parent.parent
 # Game code in .text (docs/recon.md). The CRT and the other static libraries
@@ -358,7 +360,7 @@ def write_todo(out, funcs, state, names, saga, by, claims, pc=None):
         "from a weak pairing (Mac order/gapfill, or saga-pc's own guess where TCS's",
         "symbols lack the name): check the code agrees; fix it in",
         "`tools/symbols/confirmed.txt` or `rejected.txt`. **claimed** = someone's on it",
-        "(that issue); pick something else or ask there. A claim blocks no PR.",
+        "(that issue): a notice, not a lock. Pick something else, or send the PR anyway.",
         "",
     ]
     def exact(items):
@@ -438,25 +440,7 @@ def fuzzy_scores(stale=False):
     return out
 
 
-# --- claims (#6): open issues labelled `claim` --------------------------------
-# Only the issue title and the form's first answer ("What are you taking?")
-# count, so an address mentioned in a note claims nothing. A claim names
-# addresses (0x6dc300: the function containing it) or ranges
-# (0x5ae000-0x5b2000, end exclusive, on one line); a file path claims nothing.
-# Each person holds at most CLAIM_CAP functions over all their open claims,
-# oldest claim first; the rest are ignored. A claim is advisory: it hides
-# functions from `make next`, the map and the todo list, and blocks no PR.
-CLAIM_CAP = 20
-# [ \t], not \s: the dash of the next list item is not a range.
-CLAIM_SPAN = re.compile(r"\b0x([0-9a-fA-F]{5,8})(?:[ \t]*(?:-|\.\.|to)[ \t]*0x([0-9a-fA-F]{5,8}))?")
-
-
-def first_answer(body):
-    """The text under an issue form's first heading (the whole body if none)."""
-    parts = re.split(r"^### ", body, flags=re.M)
-    return parts[1] if len(parts) > 1 else parts[0]
-
-
+# --- claims (#6): open issues labelled `claim`, tools/claims.py ---------------
 def fetch_claims(path=None):
     """[(issue, login, text)] for open claims, from a gh JSON dump or gh
     itself; None when there's no way to know (offline, no gh)."""
@@ -465,29 +449,45 @@ def fetch_claims(path=None):
             ["gh", "issue", "list", "-R", REPO, "-l", "claim", "-s", "open", "-L", "1000",
              "--json", "number,author,title,body"],
             capture_output=True, text=True, check=True, timeout=30).stdout
-        return [(i["number"], i["author"]["login"], i["title"] + "\n" + first_answer(i["body"] or ""))
-                for i in json.loads(raw)]
+        return [(i["number"], i["author"]["login"], text_of(i)) for i in json.loads(raw)]
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         return None
 
 
 def claimed(funcs, claims):
-    """{addr: (issue, login)} of claimed functions; the oldest claim wins,
-    and nobody gets more than CLAIM_CAP."""
+    """{addr: (issue, login)} of claimed functions: the oldest claim that
+    lists one has it, then the oldest that names its file. A file covers its
+    own annotated functions and the unannotated ones that follow one of them,
+    not every address between its first and last: one stray function would
+    otherwise claim the files in between."""
+    claims = sorted(claims or ())
     starts = sorted(funcs)
-    out, held = {}, Counter()
-    for n, who, text in sorted(claims or ()):
-        for lo, hi in CLAIM_SPAN.findall(text):
-            lo, hi = int(lo, 16), int(hi, 16) if hi else int(lo, 16) + 1
+    out = {}
+    for n, who, text in claims:
+        for lo, hi in spans(text):
             i = bisect.bisect_right(starts, lo) - 1
             if i >= 0 and lo < starts[i] + max(funcs[starts[i]][0], 1):
                 lo = starts[i]  # an address inside a function claims all of it
             for a in starts[bisect.bisect_left(starts, lo):bisect.bisect_left(starts, hi)]:
-                if held[who] == CLAIM_CAP:
-                    break
-                if a not in out:
-                    out[a] = (n, who)
-                    held[who] += 1
+                out.setdefault(a, (n, who))
+    named = {}  # file -> the oldest claim on it
+    for n, who, text in claims:
+        for f in files(text):
+            named.setdefault(f, (n, who))
+    if named:
+        have, owner = defaultdict(list), {}
+        for f, text in sources():
+            for _, a in ANNOT.findall(text):
+                have[f].append(int(a, 16))
+                owner[int(a, 16)] = f
+        for f, claim in named.items():
+            if not have[f]:
+                continue
+            last = f  # file of the nearest annotated function before this one
+            for a in starts[bisect.bisect_left(starts, min(have[f])):bisect.bisect_right(starts, max(have[f]))]:
+                last = owner.get(a, last)
+                if last == f:
+                    out.setdefault(a, claim)
     return out
 
 

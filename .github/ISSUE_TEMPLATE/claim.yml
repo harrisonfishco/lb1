@@ -10,15 +10,16 @@ body:
         stale, and 3 days later it closes; any comment keeps it. Put
         `Closes #<this issue>` in your PR, and merging it closes the claim.
         Small functions don't need a claim, just send the PR.
-        A claim blocks no PR: a match is welcome even for a claimed function.
+        A claim is a notice, not a lock: a PR is welcome even for a claimed
+        function, and Alfred links the two.
   - type: textarea
     id: what
     attributes:
       label: What are you taking?
       description: >-
-        Function addresses (`0x6dc300`) or ranges (`0x5ae000-0x5b2000`), not
-        files. Up to 20 functions per person across all your open claims; the
-        rest are ignored. `make next` lists functions nobody has claimed.
+        As many as you mean to work on now: function addresses (`0x6dc300`),
+        ranges (`0x5ae000-0x5b2000`) or files (`src/...cpp`). A listed address
+        beats a claim on its whole file. `make next` lists unclaimed ones first.
       placeholder: 0x6dc300 NuStrIStr
     validations:
       required: true

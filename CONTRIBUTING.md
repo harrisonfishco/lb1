@@ -31,15 +31,20 @@ Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
 
 For anything bigger than a quick function, open a
 [claim](https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml):
-function addresses or address ranges, in the title or the first answer of the
-form. A source file path claims nothing. `make next`, the
-[progress map](https://lb1.dev/) and its
-[todo list](https://lb1.dev/todo.md) skip or mark what's claimed.
+function addresses, address ranges or `src/` files, in the title or the first
+answer of the form. Take as many as you mean to work on now.
 
-- At most 20 functions per person across all your open claims, oldest claim
-  first; the rest are ignored.
-- A claim is advisory: it never blocks a PR. Matched something someone else
-  claimed? Send it anyway, it's welcome.
+- A claim is a notice, not a lock: it never blocks a PR. Matched something
+  someone else claimed? Send it anyway, it's welcome.
+- An address or range beats a claim on the whole file, whichever is older;
+  otherwise the oldest claim has it. So a claimed file still has room: list
+  the functions you want from it.
+- `make next` lists claimed functions last and says whose they are; the
+  [progress map](https://lb1.dev/) and its
+  [todo list](https://lb1.dev/todo.md) mark them.
+- Alfred links the overlaps: on your PR, the claims and other open PRs with
+  the same functions; on your claim, the claims and PRs it overlaps. Settle it
+  there. Nobody has to withdraw, and no PR has to be a draft for it.
 - Your PR says `Closes #<claim>`; merging it closes the claim.
 - 14 quiet days marks it stale, 3 more frees it. Any comment keeps it.
 

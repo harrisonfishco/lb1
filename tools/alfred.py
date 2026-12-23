@@ -7,6 +7,8 @@
                                  bring a red src-only one that fell behind up to date
     tools/alfred.py checked SHA  after `check` finished on SHA: amend his note on
                                  the PR whose head it is (what failed, what to do)
+    tools/alfred.py claim ISSUE  after a claim is opened or edited: link the claims
+                                 and pull requests that cover the same functions
     tools/alfred.py credit SHA   after the site deployed SHA: tell the authors of
                                  the PRs in it that they are on lb1.dev
     tools/alfred.py audit        the nightly audit, where orig/ has the exe (the
@@ -16,9 +18,9 @@
     tools/alfred.py token        print an installation token
     --dry                        say what he would write, write nothing
 
-He writes one comment per pull request and keeps it current, instead of a new
-one per event: note() composes it from the PR's state alone, so running it
-twice changes nothing. Every word he says is in this file or in
+He writes one comment per pull request (or claim) and keeps it current, instead
+of a new one per event: note() composes it from the PR's state alone, so running
+it twice changes nothing. Every word he says is in this file or in
 .github/workflows/claims.yml (actions/stale posts those). Keep his voice: an
 English butler, and exact about what to type, since most readers are agents.
 
@@ -27,7 +29,11 @@ GH_TOKEN (pr.yml, alfred.yml). Without GH_TOKEN it mints one from the App's
 key in ~/.config/lb1-alfred/ (key.pem, client-id), so he never speaks as you.
 """
 import base64, json, os, re, subprocess, sys, time
+from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
+
+from claims import files, holder, spans, text_of
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = os.environ.get("GITHUB_REPOSITORY", "wasdhjklxyz/lb1")
@@ -79,6 +85,17 @@ RED_BEHIND = ("Mind, too, that your branch is {n} commit{s} behind `main`, and `
               "`main`: rules that arrived since apply here, though not yet at home. "
               "`git fetch origin && git rebase origin/main`, then `make check`, shows you what I see; "
               "`git push --force-with-lease` once it is clean.")
+OWN_CLAIM = ("{which} in your own claim #{n}. If this finishes it, put `Closes #{n}` in the description and the "
+             "claim closes with the merge; if not, a plain `#{n}` there ties the two together.")
+CLAIMED = "{which} in #{n}, claimed by @{who}."
+CLAIMED_END = ("A claim is a notice, not a lock: this work is welcome and nothing waits on it. I mention it so "
+               "that nobody does the same work twice.")
+ALSO_PR = ("{which} also in #{n}, by @{who}. Whichever merges first stands; the other then drops its copy, or "
+           "`check` will call it a `DUP`. Pray settle between you which it shall be.")
+CLAIM_CLAIM = "It overlaps #{n}, claimed by @{who}: {what}."
+CLAIM_PR = "{which} already written in #{n}, by @{who}."
+CLAIM_END = "Nothing is locked and nothing need be withdrawn; a word between you will settle who takes what."
+CLAIM_CLEAR = "The overlap I spoke of here is gone. All is in order."
 MERGED = "It is done: merged into `main` as {sha}. The map at " + SITE + " follows within a few minutes."
 ON_SITE_FIRST = ("Your work is on `main` as {sha} and on the map at " + SITE + ", where you will find yourself "
                  "credited by name among [the contributors](" + SITE + "/#credits). Thank you, and do call again.")
@@ -203,6 +220,115 @@ def red(pr):
     return "\n\n".join(said)
 
 
+# an annotation line a patch adds or takes away
+WROTE = re.compile(r"^([+-])[ \t]*//[ \t]*(FUNCTION|STUB):[ \t]*LEGOBATMAN[ \t]+0x([0-9a-fA-F]+)", re.M)
+
+
+@lru_cache
+def changed(n):
+    """The files PR n changes, as GitHub lists them."""
+    out = []
+    for page in range(1, 31):  # GitHub lists 3000 files at most
+        got = api(f"pulls/{n}/files?per_page=100&page={page}")
+        out += got
+        if len(got) < 100:
+            break
+    return out
+
+
+@lru_cache
+def written(n):
+    """{addr: file} of the functions PR n writes, or turns from a stub into a
+    match. One it only moves is not its work. GitHub leaves out the patch of a
+    very large file, and what is in there goes unseen."""
+    added, gone = {}, set()
+    for f in changed(n):
+        for sign, kind, a in WROTE.findall(f.get("patch") or ""):
+            if sign == "+":
+                added[kind, int(a, 16)] = f["filename"]
+            else:
+                gone.add((kind, int(a, 16)))
+    return {k[1]: f for k, f in added.items() if k not in gone}
+
+
+@lru_cache
+def open_prs():
+    return api("pulls?state=open&per_page=100")
+
+
+@lru_cache
+def open_claims():
+    """[(issue, login, text)], as tools/claims.py wants them."""
+    return [(i["number"], i["user"]["login"], text_of(i))
+            for i in api("issues?labels=claim&state=open&per_page=100") if "pull_request" not in i]
+
+
+def some(addrs):
+    """The subject of a sentence about these functions, with its verb."""
+    listed = ", ".join(f"`{a:#010x}`" for a in sorted(addrs)[:5])
+    more = f" and {len(addrs) - 5} more" if len(addrs) > 5 else ""
+    return listed + more + (" is" if len(addrs) == 1 else " are")
+
+
+def overlaps(pr):
+    """What to say of claims and other open PRs that have functions this PR
+    writes. It only links them: a claim blocks nothing."""
+    n, author, mine = pr["number"], pr["user"]["login"], written(pr["number"])
+    by = defaultdict(list)
+    for a, path in mine.items():
+        if c := holder(open_claims(), a, path):
+            by[c[:2]].append(a)
+    said = [CLAIMED.format(which=some(addrs), n=m, who=who) for (m, who), addrs in sorted(by.items()) if who != author]
+    if said:
+        said.append(CLAIMED_END)
+    said += [OWN_CLAIM.format(which=some(addrs), n=m) for (m, who), addrs in sorted(by.items())
+             if who == author and not re.search(rf"#{m}\b", pr["body"] or "")]
+    for p in open_prs():
+        if p["number"] != n and (both := mine.keys() & written(p["number"]).keys()):
+            said.append(ALSO_PR.format(which=some(both), n=p["number"], who=p["user"]["login"]))
+    return said
+
+
+def claim(n):
+    """Compose his comment on claim n: the claims and open PRs of others that
+    cover the same functions. Silent when there are none. A file and an
+    address in it are no overlap: the address wins (tools/claims.py)."""
+    issue = api(f"issues/{n}")
+    if issue["state"] != "open" or "claim" not in {l["name"] for l in issue["labels"]}:
+        return
+    me, text = issue["user"]["login"], text_of(issue)
+    said = []
+    for m, who, other in sorted(open_claims()):
+        if m == n or who == me:
+            continue
+        both = [(max(a, c), min(b, d)) for a, b in spans(text) for c, d in spans(other) if max(a, c) < min(b, d)]
+        what = [f"`{lo:#010x}`" + (f"-`{hi:#010x}`" if hi > lo + 1 else "") for lo, hi in sorted(set(both))]
+        what += [f"`{f}`" for f in sorted(files(text) & files(other))]
+        if what:
+            said.append(CLAIM_CLAIM.format(n=m, who=who, what=", ".join(what[:5])
+                                           + (f" and {len(what) - 5} more" if what[5:] else "")))
+    for p in open_prs():
+        if p["user"]["login"] != me:
+            if addrs := [a for a, path in written(p["number"]).items() if holder([(n, me, text)], a, path)]:
+                said.append(CLAIM_PR.format(which=some(addrs), n=p["number"], who=p["user"]["login"]))
+    mine = my_comment(n)
+    if said or mine:
+        post(n, mine, said + [CLAIM_END] if said else [CLAIM_CLEAR])
+
+
+def my_comment(n):
+    return next((c for c in api(f"issues/{n}/comments?per_page=100") if c["body"].startswith(MARK)), None)
+
+
+def post(n, mine, said):
+    """Write his one comment on n, or amend it (mine) where it differs."""
+    body = "\n\n".join([MARK, *said, FOOT])
+    if mine is None:
+        write(f"issues/{n}/comments", "POST", body=body)
+    elif mine["body"] != body:
+        write(f"issues/comments/{mine['id']}", "PATCH", body=body)
+
+
 def note(n, credited=False):
     """Compose Alfred's comment on PR n from what the PR is now, and write it
     if it differs from what is there. He stays silent on a pull request that
@@ -210,7 +336,7 @@ def note(n, credited=False):
     A red `check` is read out on a draft as on any other."""
     pr = settled(n)
     labels = {l["name"] for l in pr["labels"]}
-    mine = next((c for c in api(f"issues/{n}/comments?per_page=100") if c["body"].startswith(MARK)), None)
+    mine = my_comment(n)
     credited = credited or bool(mine and CREDITED in mine["body"])
     first = "first-time contributor" in labels and pr["user"]["type"] == "User"
     sha = (pr.get("merge_commit_sha") or "")[:7]
@@ -236,26 +362,25 @@ def note(n, credited=False):
         if "src-only" in labels:
             said.append(DRAFT if pr["draft"] else AUTO)
         else:
-            out = sorted({f["filename"] for f in api(f"pulls/{n}/files?per_page=100")
-                          if not f["filename"].startswith(("src/", "brain/"))})
+            out = sorted({f["filename"] for f in changed(n) if not f["filename"].startswith(("src/", "brain/"))})
             said.append(HUMAN.format(paths=", ".join(f"`{p}`" for p in out[:3]) + (" and more" if out[3:] else "")))
             speak = True
             if "needs-human" not in labels:
                 write(f"issues/{n}/labels", "POST", labels=["needs-human"])
+        if shared := overlaps(pr):
+            said += shared
+            speak = True
         if why := red(pr):
             said.append(why)
             speak = True
-    if not speak:
-        return
-    body = "\n\n".join([MARK, *said, FOOT])
-    if mine is None:
-        write(f"issues/{n}/comments", "POST", body=body)
-    elif mine["body"] != body:
-        write(f"issues/comments/{mine['id']}", "PATCH", body=body)
+    if speak:
+        post(n, mine, said)
 
 
 def tidy():
-    for p in api("pulls?state=open&per_page=100"):
+    for n, _, _ in open_claims():
+        claim(n)
+    for p in open_prs():
         # main moved: what his note says of every open PR (conflicts, how far
         # behind a red one is) may have changed. note() is silent where it has not.
         note(p["number"])
@@ -274,7 +399,7 @@ def tidy():
 
 
 def checked(sha):
-    for p in api("pulls?state=open&per_page=100"):
+    for p in open_prs():
         if p["head"]["sha"] == sha:
             note(p["number"])
 
@@ -383,15 +508,15 @@ def main(argv):
     global DRY
     DRY = "--dry" in argv
     argv = [a for a in argv if a != "--dry"]
-    if not argv or argv[0] not in ("note", "tidy", "credit", "checked", "audit", "token") or \
-            len(argv) != 1 + (argv[0] in ("note", "credit", "checked")):
+    if not argv or argv[0] not in ("note", "claim", "tidy", "credit", "checked", "audit", "token") or \
+            len(argv) != 1 + (argv[0] in ("note", "claim", "credit", "checked")):
         sys.exit(__doc__)
     if not os.environ.get("GH_TOKEN"):
         os.environ["GH_TOKEN"] = token()
     if argv[0] == "token":
         print(os.environ["GH_TOKEN"])
-    elif argv[0] == "note":
-        note(int(argv[1]))
+    elif argv[0] in ("note", "claim"):
+        {"note": note, "claim": claim}[argv[0]](int(argv[1]))
     elif argv[0] in ("credit", "checked"):
         {"credit": credit, "checked": checked}[argv[0]](argv[1])
     else:

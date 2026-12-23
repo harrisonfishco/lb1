@@ -20,8 +20,10 @@ cannot check which global or callee you used.
   there, same size*, their source usually drops in: start from
   `ref/saga-pc`, adjust names and types. Next best is saga's body
   (`ref/saga`, Android).
-- Claim only the functions you are about to write, never files
-  (`CONTRIBUTING.md` section 2), and put `Closes #<claim>` in the PR.
+- Claim what you are about to write: addresses, ranges or files, any number
+  (`CONTRIBUTING.md` section 2). Put `Closes #<claim>` in the PR.
+- A claim is a notice, not a lock. Someone else's claim is no reason to hold a
+  PR back or make it a draft: Alfred links the two.
 - Before writing a function, check whether its name or address is already
   defined: if so, edit that one (CI says `DUP`).
 - Size tags: `quick` (64 B or less): write it, match it, move on. `normal`:

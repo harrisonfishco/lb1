@@ -201,13 +201,13 @@ def ranked(w):
     if skip.exists():
         bad = {int(line.split()[0], 16) for line in skip.read_text().splitlines()
                if line.strip() and not line.startswith("#")}
-    todo = [a for a in w.funcs if a in w.names and a not in bad and a not in w.lib and w.status(a) in ("todo", "stub")
-            and a not in (w.claims or ())]
+    todo = [a for a in w.funcs if a in w.names and a not in bad and a not in w.lib and w.status(a) in ("todo", "stub")]
     fuzzy = progress.fuzzy_scores()
 
     def key(a):
         short = w.names[a].split("(")[0].lstrip("_")
-        return (len(w.blockers(a)), w.pc_rank(a), short not in w.saga, -fuzzy.get(a, 0), w.size(a))
+        return (a in (w.claims or ()), len(w.blockers(a)), w.pc_rank(a), short not in w.saga, -fuzzy.get(a, 0),
+                w.size(a))
     return sorted(todo, key=key), fuzzy
 
 
@@ -224,12 +224,14 @@ def why(w, a, fuzzy):
         out.append("saga has a body")
     if a in fuzzy:
         out.append(f"stub at {int(fuzzy[a])}%")
+    if a in (w.claims or ()):
+        out.append("claimed in #{} by @{}".format(*w.claims[a]))
     return out
 
 
 def next_up(w, n):
     order, fuzzy = ranked(w)
-    taken = "claims unknown without gh: check the claim issues" if w.claims is None else f"{len(w.claims)} claimed, skipped"
+    taken = "claims unknown without gh: check the claim issues" if w.claims is None else f"{len(w.claims)} claimed, listed last"
     out = [f"{len(order)} named todo functions ({taken}); the {min(n, len(order))} most ready "
            "(make brief FUNC=0x... for one):"]
     for a in order[:n]:
