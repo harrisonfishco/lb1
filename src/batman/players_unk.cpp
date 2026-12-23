@@ -6350,7 +6350,7 @@ void InteractiveDisplay::UpdateBackgroundAlpha(f32 dt) { f234 = 1.0f; }
 
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
-// STUB: LEGOBATMAN 0x005c6df0
+// FUNCTION: LEGOBATMAN 0x005c6df0
 void InteractiveDisplay::Unk005c6df0(f32 *pos, f32 *target) {
   IDVEC2_s v;
   IDVEC2_s tg;
@@ -6373,46 +6373,54 @@ void InteractiveDisplay::Unk005c6df0(f32 *pos, f32 *target) {
     IDVEC2_s s;
     NuVecScaleInline(&s.x, e0, f220 * t);
     NuVecAddInline(&u.x, f0, &s.x);
-    NuVec4Copy(&v.x, &u.x);
+    v.x = u.x;
+    v.y = u.y;
+    v.z = u.z;
+    v.w = u.w;
   } else {
+    IDVEC2_s p;
     f32 *sp = (f32 *)NuSpecialGetPos(&special90);
-    u.x = sp[0];
-    u.y = sp[1];
-    u.z = sp[2];
-    tg.x = u.x;
-    tg.y = u.y;
-    tg.z = u.z;
+    p.x = sp[0];
+    p.y = sp[1];
+    p.z = sp[2];
+    tg.x = p.x;
+    tg.y = p.y;
+    tg.z = p.z;
     NuVec4Set(&v.x, pos[0], pos[1], pos[2], 1.0f);
-    NuVecSubInline(&v.x, &v.x, &u.x);
+    NuVecSubInline(&v.x, &v.x, &p.x);
     NuVec4NormInline(&v.x, &v.x);
-    NuVecAddInline(&v.x, &u.x, &v.x);
+    NuVecAddInline(&v.x, &p.x, &v.x);
   }
   if (IsCameraTransitioning()) {
-    f32 t = !(f338 > 1.0f) ? f338 : 1.0f;
+    f32 t = 1.0f < f338 / 1.0f ? 1.0f : f338 / 1.0f;
     t = IsInteractiveMode() ? 1.0f - t : t;
-    __declspec(align(16)) f32 a[4];
-    __declspec(align(16)) f32 c[4];
-    __declspec(align(16)) f32 b[4];
-    IDVEC2_s e;
-    a[0] = target[0];
-    a[2] = target[2];
-    b[0] = pos[0];
-    b[1] = pos[1];
-    b[2] = pos[2];
-    c[0] = a[0] - tg.x;
-    c[2] = a[2] - tg.z;
-    a[0] = c[0] * t;
-    a[2] = c[2] * t;
-    c[0] = tg.x + a[0];
-    c[2] = tg.z + a[2];
-    tg.x = c[0];
-    tg.z = c[2];
-    NuVecSubInline(&e.x, b, &v.x);
-    NuVecScaleInline(b, &e.x, t);
-    NuVecAddInline(&e.x, &v.x, b);
-    v.x = e.x;
-    v.y = e.y;
-    v.z = e.z;
+    IDVEC2_s to;
+    IDVEC2_s from;
+    IDVEC2_s dt;
+    IDVEC2_s st;
+    IDVEC2_s nt;
+    IDVEC2_s df;
+    IDVEC2_s sf;
+    IDVEC2_s nf;
+    to.x = target[0];
+    to.z = target[2];
+    from.x = pos[0];
+    from.y = pos[1];
+    from.z = pos[2];
+    dt.x = to.x - tg.x;
+    dt.z = to.z - tg.z;
+    st.x = dt.x * t;
+    st.z = dt.z * t;
+    nt.x = tg.x + st.x;
+    nt.z = tg.z + st.z;
+    tg.x = nt.x;
+    tg.z = nt.z;
+    NuVecSubInline(&df.x, &from.x, &v.x);
+    NuVecScaleInline(&sf.x, &df.x, t);
+    NuVecAddInline(&nf.x, &v.x, &sf.x);
+    v.x = nf.x;
+    v.y = nf.y;
+    v.z = nf.z;
     tg.y = v.y;
   }
   *(nuvec_s *)pos = *(nuvec_s *)&v.x;

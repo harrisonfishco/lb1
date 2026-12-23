@@ -564,7 +564,7 @@ static i32 Unk5a73d0_Wants(Unk5a73d0Player *p, Unk5a73d0Ent *ent) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x005a73d0
+// FUNCTION: LEGOBATMAN 0x005a73d0
 void FUN_005a73d0(Unk5a73d0World *world) {
   Unk5a73d0Ent *ent = world->ents;
   f32 mtx[16];
@@ -602,9 +602,7 @@ void FUN_005a73d0(Unk5a73d0World *world) {
                    (NuSinApprox(0x4000 - (i32)(ent->f68 * -32768.0)) + 1.0f) *
                        0.5) *
                   29127.0);
-        if (i != 0)
-          a = -a;
-        NuMtxSetRotationY(mtx, a);
+        NuMtxSetRotationY(mtx, i != 0 ? -a : a);
         NuMtxTranslate(mtx, &ent->type->b[i].v);
         NuMtxRotateY(mtx, (u16)ent->s7c);
         NuVecAdd((nuvec_s *)&mtx[12], (nuvec_s *)&mtx[12], &ent->p50);

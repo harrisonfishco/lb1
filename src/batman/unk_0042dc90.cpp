@@ -1081,7 +1081,7 @@ i32 FUN_0042e500() {
           continue;
         }
         if (object->flags1410 & 0x2000000) {
-          if (FUN_0042e010((Unk0042Obj *)object) ||
+          if (FUN_0042e010((Unk0042Obj *)PLAYERS[index]) ||
               PLAYERS[index]->screen_z < 1.0f) {
             force_join = 1;
           }
@@ -1267,13 +1267,10 @@ i32 FUN_0042e500() {
               PLAYERS[clear_index]->flags1410 &= ~0x2000000;
             }
           }
-          continue;
-        }
-        if (object->keep_time >= 2.0f) {
-          continue;
-        }
-        if ((object->f254 != 0 || !OFF_SCREEN(object)) &&
-            !(object->tag_flags & 2) && !(object->flags140c & 0x40000000)) {
+        } else if (!(object->keep_time >= 2.0f) &&
+                   (object->f254 != 0 || !OFF_SCREEN(object)) &&
+                   !(object->tag_flags & 2) &&
+                   !(object->flags140c & 0x40000000)) {
           drop_back_in_timer = 0.000001f;
         }
       } else if (PLAYERS[0] != 0 && (PLAYERS[0]->b1fc & 0x80) &&

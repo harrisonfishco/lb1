@@ -399,7 +399,7 @@ static void FUN_006f9820(Unk00737dc0Scene *obj, char skip_post) {
 }
 
 static __inline u32 Argb006fa950(u8 a, u8 r, u8 g, u8 b) {
-  return (((a << 24) | (r << 16)) | (g << 8)) + b;
+  return (((a << 24) | (r << 16)) + (g << 8)) + b;
 }
 
 // STUB: LEGOBATMAN 0x006fa950
@@ -557,8 +557,7 @@ i32 NuRndrSwapScreen(i32 mode) {
       break;
     default:
       Unk_006e40d0();
-      width = 0;
-      height = 0;
+      width = height = 0;
       break;
     }
     f32 v[4];

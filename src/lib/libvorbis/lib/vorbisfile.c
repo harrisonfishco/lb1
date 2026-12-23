@@ -63,6 +63,23 @@
 */
 #define CHUNKSIZE 65536
 
+// SYNTHETIC: LEGOBATMAN 0x0053b310 _ov_header_fseek_wrap
+
+// SYNTHETIC: LEGOBATMAN 0x0053b330 vorbis_ftoi
+
+// SYNTHETIC: LEGOBATMAN 0x0053b340 vorbis_fpu_setround
+
+// SYNTHETIC: LEGOBATMAN 0x0053b350 vorbis_fpu_restore
+
+// Keep the out-of-line copies of os.h's static inlines above.
+int (*Unk_InlineUser_0053b330(void))(double) { return vorbis_ftoi; }
+void (*Unk_InlineUser_0053b340(void))(vorbis_fpu_control *) {
+  return vorbis_fpu_setround;
+}
+void (*Unk_InlineUser_0053b350(void))(vorbis_fpu_control) {
+  return vorbis_fpu_restore;
+}
+
 // FUNCTION: LEGOBATMAN 0x0053b360
 static long _get_data(OggVorbis_File *vf){
   errno=0;

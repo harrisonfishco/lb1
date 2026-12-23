@@ -1341,18 +1341,17 @@ struct Unk0093e348 {
 extern Unk0093e348 g_unk0093e348[];
 extern unsigned char DAT_0093e5a0[4];
 
-// STUB: LEGOBATMAN 0x0048de90
+// FUNCTION: LEGOBATMAN 0x0048de90
 void FUN_0048de90(i32 coins, u8 *counts) {
-  u8 *p;
-  i32 left;
+  i32 i;
   i32 type;
+  i32 score;
   if (counts != 0) {
-    for (p = &DAT_0093e5a0[3]; coins > 0; --p) {
-      type = *p;
-      for (left = coins - g_unk0093e348[type].score; left >= 0;
-           left -= g_unk0093e348[type].score) {
-        coins = left;
+    for (i = 3; coins > 0; --i) {
+      type = CoinTab[i];
+      while (coins - (score = g_unk0093e348[type].score) >= 0) {
         ++counts[type];
+        coins -= score;
       }
     }
   }

@@ -1813,7 +1813,7 @@ i32 KillPlayer(void *obj, i32 a, i32 force, nuvec_s *pos);
 void AddPickups(i32 a, i32 b, i32 c, i32 d, nuvec_s *pos, nuvec_s *dir, f32 e,
                 i32 f, f32 g, f32 h, void *obj, i32 i, i32 j);
 
-// STUB: LEGOBATMAN 0x00420770
+// FUNCTION: LEGOBATMAN 0x00420770
 static __declspec(noinline) i32 FUN_00420770(i32 idx, char *obj, f32 *p) {
   u32 flags = ClimbTypes[idx].flags;
   i32 ebp = 0;
@@ -1837,7 +1837,7 @@ static __declspec(noinline) i32 FUN_00420770(i32 idx, char *obj, f32 *p) {
     }
     if (!(flags & 0x8000))
       goto fail;
-    if (*(u8 *)(obj + 0x24c) != 0xff && !(p[1] > 0.0f))
+    if (*(i8 *)(obj + 0x24c) != -1 && !(p[1] > 0.0f))
       goto fail;
   }
 cont:
@@ -3441,7 +3441,7 @@ static __forceinline void Set_00424630(i32 *out, char *obj, i32 x, i32 y) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00424630
-static __declspec(noinline) void FUN_00424630(char *obj, i32 *out, i32 a, i32 b,
+static __declspec(noinline) void FUN_00424630(char *obj, i32 a, i32 *out, i32 b,
                                               i32 c, i32 d, i32 *out2) {
   if (a == 0 && b == 0 && c == 0 && d == 0)
     return;
@@ -3567,7 +3567,7 @@ i32 Unk_00424710(void) { return 0; }
 
 // Draws the objects in a game object's effect list (register convention:
 // the owner is in edi).
-// STUB: LEGOBATMAN 0x00424720
+// FUNCTION: LEGOBATMAN 0x00424720
 static __declspec(noinline) void FUN_00424720(char *obj) {
   if (g_unk00962144 != 0) {
     NULISTHDR *list = (NULISTHDR *)(obj + 0xb18);
@@ -3575,8 +3575,9 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
          n = (char *)NuListGetNext(list, (NULISTLNK *)n)) {
       char *q = At<char *>(n, 0x14);
       if (At<u8>(n, 0x26) == 0) {
-        if (q != 0 ? At<f32>(n, 0x1c) != At<f32>(q, 0x1c)
-                   : At<f32>(n, 0x1c) != 0.0f) {
+        if (!(At<char *>(n, 0x14) != 0
+                  ? At<f32>(n, 0x1c) == At<f32>(At<char *>(n, 0x14), 0x1c)
+                  : At<f32>(n, 0x1c) == 0.0f)) {
           q = At<char *>(n, 8) + 0x5c;
         }
       }
@@ -4115,7 +4116,7 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            u32 layers, numtx_s *rotation, nuvec_s *translation,
                            f32 alpha, f32 scale, i32 extra, numtx_s *out);
 
-// STUB: LEGOBATMAN 0x00425ed0
+// FUNCTION: LEGOBATMAN 0x00425ed0
 void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
                   i32 anim, u16 angle, nuvec_s *pos, u32 layers,
                   GameObject_s *obj, nuhspecial_s *special, f32 extra_scale) {
@@ -4144,7 +4145,7 @@ void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
           NuMtxRotateX(&m, (u16)(i32)(last * -65536.0f));
           NuMtxRotateY(&m, angle);
           NuMtxTranslate(&m, pos);
-          m.m[13] = NuSinApprox((i32)(m.m[13] * 32768.0f)) * 0.2f + m.m[13];
+          m.m[13] = NuSinApprox((i32)(last * 32768.0f)) * 0.2f + m.m[13];
           if (special == 0) {
             DrawObjectOnCharacter((WORLDINFO_s *)WORLD, obj, 0xda, 0, 0, -1,
                                   (numtx_s *)&m, At<u8>(obj, 0x15c4),
@@ -6222,7 +6223,7 @@ void *PlayerItems_CurrentItem(void *player);
 i32 LevelObject_GetReflection(i32 index);
 i32 Draw3DObjectMtx(void *world, i32 object_index, void *matrix);
 i32 FUN_00402973(void *obj);
-// STUB: LEGOBATMAN 0x0042a440
+// FUNCTION: LEGOBATMAN 0x0042a440
 void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
   i32 ids[4] = {-1, -1, -1, -1};
   i32 main_id = -1;
@@ -6234,127 +6235,114 @@ void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
     return;
   }
   mid = PlayerItems_CurrentItem(o);
-  if (scale > 0.0f && !(o->f54->f24->f148 & 2))
-    for (slot = 0; slot < 4; slot++) {
-      Unk42a440P24 *p24 = o->f54->f24;
-      i32 idx = p24->slots[slot];
-      i32 count;
-      i32 i;
-      if (idx == -1 || *(i32 *)(o->f50 + idx * 4 + 0x14) == 0) {
-        continue;
+  if (scale <= 0.0f || (o->f54->f24->f148 & 2)) {
+    return;
+  }
+  for (slot = 0; slot < 4; slot++) {
+    Unk42a440P24 *p24 = o->f54->f24;
+    i32 idx = p24->slots[slot];
+    i32 count;
+    i32 i;
+    if (idx == -1 || *(i32 *)(o->f50 + idx * 4 + 0x14) == 0) {
+      continue;
+    }
+    {
+      i32 flag_a = 0;
+      i32 flag_c = 0;
+      i32 flag_b = 0;
+      i32 flag_d = 0;
+      if (mid == 0) {
+        ids[0] = p24->f1ca;
       }
-      {
-        i32 flag_a = 0;
-        i32 flag_b = 0;
-        i32 flag_c = 0;
-        i32 flag_d = 0;
-        if (mid == 0) {
-          ids[0] = p24->f1ca;
-        }
-        if (ids[0] != -1) {
-          if (ids[0] == 0x5a || ids[0] == 0x5c || ids[0] == 0x5e ||
-              ids[0] == 0x60) {
-            bool plain = true;
-            if (o->f24c != 0xff) {
-              if (Cheat_IsOn(&g_unk009370c0)) {
-                flag_a = 1;
-                plain = false;
-              } else if (o->f24c != 0xff && FUN_00402973(o) != 0) {
-                flag_d = 1;
-                plain = false;
-              }
-            }
-            if (plain) {
-              if (ids[0] == 0x5a) {
-                flag_a = 1;
-              } else if (ids[0] == 0x5c) {
-                flag_b = 1;
-              } else if (ids[0] == 0x5e) {
-                flag_c = 1;
-              } else {
-                flag_d = 1;
-              }
-            }
-            FUN_00424630((char *)o, ids, flag_a, flag_b, flag_c, flag_d,
-                         &main_id);
+      if (ids[0] != -1) {
+        if (ids[0] == 0x5a || ids[0] == 0x5c || ids[0] == 0x5e ||
+            ids[0] == 0x60) {
+          if (o->f24c != 0xff && Cheat_IsOn(&g_unk009370c0)) {
+            flag_a = 1;
+          } else if (o->f24c != 0xff && FUN_00402973(o) != 0) {
+            flag_d = 1;
+          } else if (ids[0] == 0x5a) {
+            flag_a = 1;
+          } else if (ids[0] == 0x5c) {
+            flag_b = 1;
+          } else if (ids[0] == 0x5e) {
+            flag_c = 1;
+          } else {
+            flag_d = 1;
           }
-        } else if (o->f15b0 == g_unk009363cc) {
-          ids[0] = 9;
-        } else if (o->f9db == 0x56) {
-          ids[0] = 0xdb;
-        } else if (o->f54->f4 & 0x80) {
-          ids[0] = 9;
+          FUN_00424630((char *)o, flag_a, ids, flag_b, flag_c, flag_d,
+                       &main_id);
         }
-        count = 0;
-        for (i = 0; i < 4; i++) {
-          if (ids[i] != -1) {
-            if (i != 3) {
-              count++;
-            }
-            refl[i] = LevelObject_GetReflection(ids[i]);
-          } else if (spec[i] != 0 && i != 3) {
+      } else if (o->f15b0 == g_unk009363cc) {
+        ids[0] = 9;
+      } else if (o->f9db == 0x56) {
+        ids[0] = 0xdb;
+      } else if (o->f54->f4 & 0x80) {
+        ids[0] = 9;
+      }
+      count = 0;
+      for (i = 0; i < 4; i++) {
+        if (ids[i] != -1) {
+          if (i != 3) {
             count++;
           }
+          refl[i] = LevelObject_GetReflection(ids[i]);
+        } else if (spec[i] != 0 && i != 3) {
+          count++;
         }
-        if (count > 0) {
-          Unk42a440Mtx *src = (Unk42a440Mtx *)((char *)o + idx * 0x40 + 0xb98);
-          Unk42a440Mtx mtx1;
-          Unk42a440Mtx mtx2;
-          Unk42a440Mtx mtx3;
-          nuvec_s v3;
-          v3.x = scale;
-          v3.y = scale;
-          v3.z = scale;
-          mtx1 = *src;
-          if (main_id != -1) {
-            nuvec_s v2;
-            f32 s2 = scale + scale;
-            mtx2 = *src;
-            if (1.0f < s2) {
-              s2 = 1.0f;
+      }
+      if (count > 0) {
+        Unk42a440Mtx *src = (Unk42a440Mtx *)((char *)o + idx * 0x40 + 0xb98);
+        Unk42a440Mtx mtx1;
+        Unk42a440Mtx mtx2;
+        Unk42a440Mtx mtx3;
+        nuvec_s v3;
+        v3.x = v3.y = v3.z = scale;
+        mtx1 = *src;
+        if (main_id != -1) {
+          nuvec_s v2;
+          mtx2 = *src;
+          v2.x = scale + scale;
+          v2.x = v2.x > 1.0f ? 1.0f : v2.x;
+          v2.y = v2.z = v2.x;
+          NuMtxPreScale(&mtx2, &v2);
+        }
+        NuMtxPreScale(&mtx1, &v3);
+        for (i = 0; i < 4; i++) {
+          if (ids[i] != -1) {
+            Unk42a440Mtx *m;
+            if (i == 3) {
+              mtx1.m[12] = o->f10e4[0] + mtx1.m[12];
+              mtx1.m[13] = o->f10e4[1] + mtx1.m[13];
+              mtx1.m[14] = o->f10e4[2] + mtx1.m[14];
             }
-            v2.x = s2;
-            v2.y = s2;
-            v2.z = s2;
-            NuMtxPreScale(&mtx2, &v2);
-          }
-          NuMtxPreScale(&mtx1, &v3);
-          for (i = 0; i < 4; i++) {
-            if (ids[i] != -1) {
-              Unk42a440Mtx *m;
-              if (i == 3) {
-                mtx1.m[12] = o->f10e4[0] + mtx1.m[12];
-                mtx1.m[13] = o->f10e4[1] + mtx1.m[13];
-                mtx1.m[14] = o->f10e4[2] + mtx1.m[14];
+            m = (ids[i] == main_id) ? &mtx2 : &mtx1;
+            Draw3DObjectMtx(0, ids[i], m);
+            if (draw_reflection != 0) {
+              i32 r = refl[i];
+              if (r == -1 ||
+                  *(u8 *)(g_unk42a440_world->f2b04 + r * 16 + 0xe) == 0) {
+                r = ids[i];
               }
-              m = (ids[i] == main_id) ? &mtx2 : &mtx1;
-              Draw3DObjectMtx(0, ids[i], m);
-              if (draw_reflection != 0) {
-                i32 r = refl[i];
-                if (r == -1 ||
-                    *(u8 *)(g_unk42a440_world->f2b04 + r * 16 + 0xe) == 0) {
-                  r = ids[i];
-                }
-                if (MatrixReflection(m, o->f15c3, o->f1548,
-                                     g_unk42a440_world->f12c->fd0,
-                                     &mtx3) != 0) {
-                  NuRndrStartReflectionRender(0);
-                  Draw3DObjectMtx(0, r, &mtx3);
-                  NuRndrEndReflectionRender();
-                }
+              if (MatrixReflection(m, o->f15c3, o->f1548,
+                                   g_unk42a440_world->f12c->fd0, &mtx3) != 0) {
+                NuRndrStartReflectionRender(0);
+                Draw3DObjectMtx(0, r, &mtx3);
+                NuRndrEndReflectionRender();
               }
-            } else if (spec[i] != 0) {
-              if (i == 3) {
-                mtx1.m[12] = o->f10e4[0] + mtx1.m[12];
-                mtx1.m[13] = o->f10e4[1] + mtx1.m[13];
-                mtx1.m[14] = o->f10e4[2] + mtx1.m[14];
-              }
-              NuSpecialDrawAt(spec[i], &mtx1);
             }
+          } else if (spec[i] != 0) {
+            if (i == 3) {
+              mtx1.m[12] = o->f10e4[0] + mtx1.m[12];
+              mtx1.m[13] = o->f10e4[1] + mtx1.m[13];
+              mtx1.m[14] = o->f10e4[2] + mtx1.m[14];
+            }
+            NuSpecialDrawAt(spec[i], &mtx1);
           }
         }
       }
     }
+  }
 }
 
 struct Unk42a990Obj {

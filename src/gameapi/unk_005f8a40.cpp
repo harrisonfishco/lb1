@@ -715,9 +715,8 @@ void FUN_004b63e0(Unk4b63e0View *p);
 struct GameObject_s;
 void Player_ClearContext(GameObject_s *obj, i32 mode);
 
-// STUB: LEGOBATMAN 0x005f9990
+// FUNCTION: LEGOBATMAN 0x005f9990
 i32 FUN_005f9990(char *obj, i32 flag) {
-  i32 ret = 0;
   u32 vx, vy, vz;
   if (g_unk009604f8 == -1) {
     return 0;
@@ -733,11 +732,13 @@ i32 FUN_005f9990(char *obj, i32 flag) {
   f32 base =
       *(f32 *)(obj + 0x1524) * *(f32 *)(obj + 0xa8) + *(f32 *)(obj + 0x60);
   f32 sum = base + lim;
+  i32 ret = 0;
   if ((flag == 0 || (*(u8 *)(obj + 0x24d) & 2)) &&
       ClimbTypeAllowed(*(i8 *)(obj + 0x251), obj)) {
     vx = *(u32 *)(obj + 0x144c);
     vy = *(u32 *)(obj + 0x1450);
     vz = *(u32 *)(obj + 0x1454);
+    ret = 1;
   } else if (*(i8 *)(obj + 0x15c0) != 0 && sum > *(f32 *)(obj + 0x8ac) &&
              ClimbTypeAllowed(*(i8 *)(obj + 0x8c0), obj) &&
              (!((*(u8 *)(obj + 0x24d) & 2) ||
@@ -747,24 +748,24 @@ i32 FUN_005f9990(char *obj, i32 flag) {
     vx = *(u32 *)(obj + 0x8b4);
     vy = *(u32 *)(obj + 0x8b8);
     vz = *(u32 *)(obj + 0x8bc);
-  } else {
-    return ret;
+    ret = 1;
   }
-  ret = 1;
-  FUN_004b63e0((Unk4b63e0View *)obj);
-  Player_ClearContext((GameObject_s *)obj, 0);
-  *(u8 *)(obj + 0x9db) = (u8)g_unk009604f8;
-  i16 s = g_unk00961ad4;
-  if (s == -1 ||
-      *(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + s * 4) == 0) {
-    s = g_unk009618d0;
+  if (ret) {
+    FUN_004b63e0((Unk4b63e0View *)obj);
+    Player_ClearContext((GameObject_s *)obj, 0);
+    *(u8 *)(obj + 0x9db) = (u8)g_unk009604f8;
+    i16 s = g_unk00961ad4;
+    if (s == -1 ||
+        *(i32 *)(*(char **)(*(char **)(obj + 0x50) + 0xc) + s * 4) == 0) {
+      s = g_unk009618d0;
+    }
+    *(u32 *)(obj + 0x94c) = vx;
+    *(f32 *)(obj + 0x998) = 0.25f;
+    *(u32 *)(obj + 0x950) = vy;
+    *(i16 *)(obj + 0x9d0) = s;
+    *(u32 *)(obj + 0x954) = vz;
+    *(u8 *)(obj + 0x131c) = 0;
   }
-  *(u32 *)(obj + 0x94c) = vx;
-  *(f32 *)(obj + 0x998) = 0.25f;
-  *(u32 *)(obj + 0x950) = vy;
-  *(i16 *)(obj + 0x9d0) = s;
-  *(u32 *)(obj + 0x954) = vz;
-  *(u8 *)(obj + 0x131c) = 0;
   return ret;
 }
 

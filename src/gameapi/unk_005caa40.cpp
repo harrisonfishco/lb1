@@ -418,7 +418,9 @@ void FUN_005caf90(GIZBUILDIT *buildit, BuildItPiece *piece) {
   }
 }
 
-// STUB: LEGOBATMAN 0x005cb1f0
+#define BUILDIT_OF(o) ((GIZBUILDIT *)(o)->techno)
+
+// FUNCTION: LEGOBATMAN 0x005cb1f0
 void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection) {
   GIZBUILDIT *buildit;
   BuildItPiece *piece;
@@ -433,12 +435,16 @@ void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection) {
   NUQUAT to_rotation;
   NUQUAT rotation;
   nuvec_s to_position;
-  if ((buildit = (GIZBUILDIT *)object->techno) == NULL || buildit->b72 == 0 ||
-      buildit->build_state != 0 || buildit->anim_object_count == 0) {
+  if (BUILDIT_OF(object) == NULL || BUILDIT_OF(object)->b72 == 0 ||
+      BUILDIT_OF(object)->build_state != 0 ||
+      BUILDIT_OF(object)->anim_object_count == 0) {
     return;
   }
-  progress = 1.0f - buildit->step_timer / buildit->step_duration;
-  piece = ((BuildItPiece **)buildit->p14)[buildit->built_object_count];
+  progress =
+      1.0f - BUILDIT_OF(object)->step_timer / BUILDIT_OF(object)->step_duration;
+  piece = ((BuildItPiece **)BUILDIT_OF(object)
+               ->p14)[BUILDIT_OF(object)->built_object_count];
+  buildit = BUILDIT_OF(object);
   data = piece->data;
   matrix = data->start_mtx;
   if (progress > 0.0f) {
@@ -476,7 +482,6 @@ void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection) {
 extern "C++" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *dst, nuvec_s *src, f32 scale);
 
-#define BUILDIT_OF(o) ((GIZBUILDIT *)(o)->techno)
 #define BUILDIT_DATA(o, i) (((BuildItPiece **)BUILDIT_OF(o)->p14)[i]->data)
 
 // FUNCTION: LEGOBATMAN 0x005cb470

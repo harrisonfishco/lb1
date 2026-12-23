@@ -118,8 +118,6 @@ u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 void Torpedo_UpdateJobbies(GameObject_s *o);
 void FUN_0062fd70(GameObject_s *o);
 void Tag_Check(GameObject_s *o);
-void ForcePushCode(GameObject_s *o, i32 a, i32 b);
-void ForceGlowCode(GameObject_s *o, i32 model);
 void TorpedoCode(GameObject_s *o, i32 a, f32 b);
 void Unk_0066d180(GameObject_s *o);
 void TractorBeamCode(GameObject_s *o);
@@ -128,11 +126,196 @@ void GameObjectOrigin(GameObject_s *object);
 void AddSurfaceRipples(GameObject_s *o);
 
 #define OF(T, off) (*(T *)(object + (off)))
+i32 RotDiff(u16 current, u16 target);
 
-// ForcePushCode (0x4c7390) and ForceGlowCode (0x4ca4a0) are register-convention
-// statics of other files.
+// Stand-in for 0x4c7390 (lives in batman/move_unk.cpp): gives the movement
+// functions here its register convention (object eax). Shortened.
+struct nupad_s;
+struct Unk4c6fa0Obj;
+struct GAMECAMERA_s;
+extern GAMECAMERA_s *GameCam;
+extern GameObject_s *Obj;
+extern i32 HIGHGAMEOBJECT;
+i32 qrand(void);
+i32 NuAtan2D(f32 x, f32 z);
+void NewRumble(nupad_s *pad, f32 strength, i32 frames);
+void FUN_004c6fa0(Unk4c6fa0Obj *obj, i32 arg);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+void PlaySfx(char *name, nuvec_s *position);
+i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
+static void ForcePushCode(GameObject_s *go, i32 pressed, i32 held) {
+  char *object = (char *)go;
+  char *initial_target;
+  char *target;
+  f32 remaining;
+  if (OF(u8, 0x9db) == 0x1b) {
+    FaceOpponent(go, 0);
+    if (*(u8 *)(OF(char *, 0x112c) + 0x5a) & 0x10) {
+      held = 1;
+    }
+    OF(u32, 0x130c) |= 0x100000;
+    initial_target = OF(char *, 0x9a8);
+    if (initial_target != NULL) {
+      if (*(u8 *)(initial_target + 0x9db) == 0xf ||
+          *(u8 *)(initial_target + 0x9db) == 0x68) {
+        OF(char *, 0x9a8) = NULL;
+        FUN_004c6fa0((Unk4c6fa0Obj *)object, 0);
+      } else if (*(u8 *)(initial_target + 0x257) != 0) {
+        OF(char *, 0x9a8) = NULL;
+      }
+    }
+    if (OF(char *, 0x9a8) != NULL) {
+      f32 duration;
+      i32 throw_target;
+      target = OF(char *, 0x9a8);
+      OF(char *, 0xb68) = target;
+      OF(u8, 0xb83) = 2;
+      NewRumble(*OF(nupad_s **, 0x112c),
+                (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.4f), 0);
+      duration = (OF(u32, 0x130c) & 0x200) ? 2.0f : 1.0f;
+      throw_target = 0;
+      OF(u8, 0x9d9) = 0;
+      if ((OF(u8, 0x1fc) & 0x80) && OF(f32, 0x98c) >= (f64)0.2f &&
+          *(f32 *)(OF(char *, 0x112c) + 0x28) > 0.0f) {
+        OF(u8, 0x9d9) = 1;
+        OF(f32, 0x94c) = NuSinApprox(OF(u16, 0x58)) * 0.5 + OF(f32, 0x5c);
+        OF(f32, 0x954) =
+            NuSinApprox(OF(u16, 0x58) + 0x4000) * 0.5 + OF(f32, 0x64);
+        if (abs(RotDiff(OF(u16, 0x5a),
+                        NuAtan2D(*(f32 *)(target + 0x5c) - OF(f32, 0x5c),
+                                 *(f32 *)(target + 0x64) - OF(f32, 0x64)))) <
+            0xaaa) {
+          throw_target = 1;
+        }
+      }
+      if (OF(f32, 0x98c) >= duration || *(u8 *)(initial_target + 0x15c0) != 0) {
+        if (throw_target != 0) {
+          OF(u8, 0x9db) = 0xff;
+          OF(char *, 0x9a8) = NULL;
+          *(char **)(target + 0x9a8) = NULL;
+          FUN_004c6fa0((Unk4c6fa0Obj *)target, 0);
+          PlaySfx("JForcePush", (nuvec_s *)(object + 0x80));
+          *(u8 *)(target + 0x9db) = 0x5f;
+          *(f32 *)(target + 0x98c) = 0.0f;
+        } else {
+          DeactivatePlayer((GameObject_s *)target, 5.0f, NULL);
+          GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+        }
+        OF(f32, 0x998) = 0.0f;
+      }
+    }
+    if (OF(f32, 0x998) >= (f64)0.2f && held != 0 && OF(char *, 0x9a8) != NULL) {
+      remaining = OF(f32, 0x998) - FRAMETIME;
+      OF(f32, 0x998) = remaining;
+      if (remaining <= (f64)0.2f) {
+        OF(f32, 0x998) = 0.2f;
+      }
+    } else {
+      remaining = OF(f32, 0x998) - FRAMETIME;
+      OF(f32, 0x998) = remaining;
+      if (remaining <= 0.0f) {
+        FUN_004c6fa0((Unk4c6fa0Obj *)object, 0);
+      }
+    }
+  } else if ((*(u8 *)(OF(char *, 0x112c) + 0x5a) & 0x10) &&
+             OF(u8, 0x24d) != 0 && OF(u8, 0x9db) == 0xff) {
+    char *candidate = (char *)Obj;
+    char *best = NULL;
+    f32 best_distance = 4.0f;
+    for (i32 index = 0; index < HIGHGAMEOBJECT; index++, candidate += 0x1648) {
+      nuvec_s delta;
+      f32 distance;
+      if (*(u8 *)(candidate + 0x257) != 0 ||
+          *(u8 *)(candidate + 0x9db) == 0x39) {
+        continue;
+      }
+      distance = NuVecDistSqr((nuvec_s *)(object + 0x80),
+                              (nuvec_s *)(candidate + 0x80), &delta);
+      if (distance < best_distance) {
+        best_distance = distance;
+        best = candidate;
+      }
+    }
+    if (best != NULL) {
+      OF(char *, 0xb68) = best;
+      OF(u8, 0xb83) = 2;
+      if (pressed != 0) {
+        OF(f32, 0x98c) = 0.0f;
+        OF(char *, 0x9a8) = best;
+        OF(u8, 0x9db) = 0x1b;
+        *(char **)(best + 0x9a8) = object;
+        *(u8 *)(best + 0x9db) = 0x1c;
+        PlaySfx("JForcePush", (nuvec_s *)(object + 0x80));
+      }
+    }
+  }
+}
+
+// Stand-in for 0x4ca4a0 (lives in batman/move_unk.cpp): gives the movement
+// functions here its register convention (object eax). Shortened.
+struct Unk0062bf20;
+extern f32 FadeSysFade;
+extern f32 ForceGlowTime;
+void Unk0062bf20_Init(Unk0062bf20 *p);
+static void ForceGlowCode(GameObject_s *go, i32 model) {
+  char *object = (char *)go;
+  f32 target;
+  char *force;
+  if (OF(u8, 0x257) != 0 || FadeSysFade != 0.0f) {
+    Unk0062bf20_Init((Unk0062bf20 *)(object + 0xb58));
+    return;
+  }
+  if (OF(f32, 0xb74) > 0.0f) {
+    OF(f32, 0xb74) -= FRAMETIME;
+    return;
+  }
+  if (OF(f32, 0xb6c) == 0.0f) {
+    OF(char *, 0xb64) = OF(char *, 0xb68);
+    OF(u8, 0xb82) = OF(u8, 0xb83);
+  }
+  if (OF(char *, 0xb64) == NULL || OF(char *, 0xb64) != OF(char *, 0xb68)) {
+    if (OF(f32, 0xb6c) == ForceGlowTime && OF(f32, 0xb7c) > 0.0f) {
+      OF(f32, 0xb7c) -= FRAMETIME;
+      target = ForceGlowTime;
+    } else {
+      target = 0.0f;
+    }
+  } else if ((OF(u8, 0x1fc) & 0x80) == 0 && OF(u8, 0xb82) == 0 &&
+             OF(u8, 0x9db) != 8 &&
+             AnimPlaying((ANIMPACKET_s *)(object + 8), 0xb, 1, 1) == NULL &&
+             AnimPlaying((ANIMPACKET_s *)(object + 8), 0x27, 1, 1) == NULL) {
+    target = 0.0f;
+  } else {
+    target = ForceGlowTime;
+  }
+  if (OF(f32, 0xb6c) == OF(f32, 0xb70)) {
+    OF(f32, 0xb70) = target;
+  } else if (OF(f32, 0xb70) < OF(f32, 0xb6c)) {
+    OF(f32, 0xb6c) = (f32)((f64)OF(f32, 0xb6c) - (f64)FRAMETIME * 0.5);
+  } else {
+    OF(f32, 0xb6c) += FRAMETIME;
+  }
+  if (!(OF(f32, 0xb6c) > 0.0f) || OF(char *, 0xb64) == NULL) {
+    return;
+  }
+  force = OF(char *, 0xb64);
+  if (OF(u8, 0xb82) == 0) {
+    if ((*(u8 *)(force + 0xa0) & 1) == 0) {
+      Unk0062bf20_Init((Unk0062bf20 *)(object + 0xb58));
+      return;
+    }
+    OF(f32, 0xb78) = *(f32 *)(force + 0x68) * *(f32 *)(force + 0x70);
+    OF(nuvec_s, 0xb58) = *(nuvec_s *)(force + 0x1c);
+    *(u32 *)(force + 0xa0) |= 0x20000;
+  } else {
+    OF(f32, 0xb78) = *(f32 *)(force + 0xe0) + *(f32 *)(force + 0xe0);
+    OF(nuvec_s, 0xb58) = *(nuvec_s *)(force + 0x30);
+  }
+  OF(i16, 0xb80) = (i16)model;
+}
+
 // from saga-pc legogame/move.cpp MovePlayer_NETWORK
-// STUB: LEGOBATMAN 0x004d5290
+// FUNCTION: LEGOBATMAN 0x004d5290
 void MovePlayer_NETWORK(GameObject_s *o) {
   char *object = (char *)o;
   f32 turn_override = 0.0f;
@@ -224,7 +407,7 @@ void MovePlayer_NETWORK(GameObject_s *o) {
   OF(u8, 0x24e) = OF(u8, 0x24d);
   OF(u16, 0x15aa) = OF(u16, 0x246);
   Unk_0066d180(o);
-  if (OF(u8, 0x24c) != 0xff) {
+  if (OF(i8, 0x24c) != -1) {
     TractorBeamCode(o);
   }
   {
@@ -2177,7 +2360,6 @@ void FUN_005e1490(void *w, GameObject_s *o);
 void FUN_005e25e0(GameObject_s *o);
 void FUN_005e3850(GameObject_s *o);
 void FUN_0064b630(GameObject_s *o, u32 a);
-void ForcePushCode(GameObject_s *o, i32 a, i32 b);
 void FUN_004c9e70(GameObject_s *o);
 void FUN_005e5850(GameObject_s *o, void *w);
 void FUN_004317e0(char *obj, f32 dt);
@@ -2217,7 +2399,6 @@ void FUN_004f37e0(void *w, GameObject_s *o);
 void FUN_00500590(void *w, GameObject_s *o, u32 a, f32 b);
 void FUN_0066d190(GameObject_s *o, u32 a);
 u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *o);
-void FUN_004c1c60(GameObject_s *o, u32 a, u32 b, i32 c, i32 d);
 void FUN_004c2340(GameObject_s *o, u32 a, u32 b, i32 c, i32 d, f32 e);
 void FUN_0040ca00(void *w, GameObject_s *o);
 i32 FUN_004d9330(GameObject_s *o, u32 a, i32 b, i32 c, i32 d, i32 e);
@@ -2227,7 +2408,6 @@ void FUN_004cb910(void);
 void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed);
 void FUN_004b6540(GameObject_s *o, u32 a);
 void FUN_0042f4e0(GameObject_s *o, u32 a, u32 b);
-void FUN_004ca4a0(GameObject_s *o, i32 a);
 void FUN_00675b60(GameObject_s *o, i32 a, i32 b, i32 c);
 void HeadMovement(GameObject_s *o);
 void CloakMovement(GameObject_s *o);
@@ -2239,11 +2419,310 @@ i32 Cheat_PowerUpActive(i32 index);
 void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume);
 void FindForcePushTarget(GameObject_s *o, i32 activate, i32 target_filter);
 void ComboRotateCode(GameObject_s *o, i32 action_held);
-void ForceThrowCode(GameObject_s *o, i32 pressed);
-void ForceGlowCode(GameObject_s *o, i32 model);
-void FUN_004c6ae0(GameObject_s *o, i32 held, i32 pressed);
-void FUN_004c65f0(GameObject_s *o, i32 pressed, i32 held);
-void FUN_004c5860(GameObject_s *o, u32 a, u32 b, u32 c, u32 d);
+extern "C" i32 CurrentAnim(void *packet);
+
+// Stand-in for 0x4c69f0 (lives in batman/jumping_unk.cpp): gives the two
+// stand-ins below their register convention (object esi here). Shortened.
+static void FUN_004c69f0(char *object, char *target, char *force) {
+  OF(u32, 0x130c) |= 0x100000;
+  if (target != NULL) {
+    OF(char *, 0xb68) = target;
+    OF(u8, 0xb83) = 1;
+    if (force != NULL) {
+      OF(f32, 0xb78) = *(f32 *)(force + 0x70);
+    } else {
+      OF(f32, 0xb78) = 1.0f;
+    }
+  } else {
+    OF(char *, 0xb68) = force;
+    OF(u8, 0xb83) = 0;
+    if (force != NULL) {
+      SetHeadTarget((HeadObj *)object, (nuvec_s *)(force + 0x10), 2, 2.0f, 5.0f,
+                    10.0f);
+    }
+  }
+  if (force != NULL) {
+    SetHeadTarget((HeadObj *)object, (nuvec_s *)(force + 0x10), 2, 2.0f, 5.0f,
+                  10.0f);
+  }
+}
+
+// Stand-in for 0x4c9750 (lives in batman/move_unk.cpp): gives Move_JEDI its
+// register convention (object eax). Shortened.
+struct GIZFORCESYS_s;
+i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object);
+static void ForceThrowCode(GameObject_s *go, i32 pressed) {
+  char *object = (char *)go;
+  f32 distance = 1.0e9f;
+  char *part;
+  if (OF(u8, 0x9db) == 0x12) {
+    f32 previous;
+    f32 remaining;
+    if (((i32 *)*(char **)(OF(char *, 0x50) + 0xc))[OF(i16, 0x9d0)] != 0 &&
+        CurrentAnim(object + 8) != OF(i16, 0x9d0)) {
+      return;
+    }
+    previous = OF(f32, 0x98c);
+    remaining = OF(f32, 0x98c) - FRAMETIME;
+    OF(f32, 0x98c) = remaining;
+    if (remaining <= 0.0f) {
+      OF(u8, 0x9db) = 0xff;
+      OF(char *, 0x1618) = NULL;
+      return;
+    }
+    NewRumble(*OF(nupad_s **, 0x112c),
+              (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5), 0);
+    part = OF(char *, 0x9bc);
+    if (part != NULL) {
+      if ((*(u32 *)(part + 0x148) & 1) != 0) {
+        OF(u16, 0x12f6) = (u16)NuAtan2D(*(f32 *)(part + 0x30) - OF(f32, 0x5c),
+                                        *(f32 *)(part + 0x38) - OF(f32, 0x64));
+        SetHeadTarget((HeadObj *)object, (nuvec_s *)(part + 0x30), 3, 1.0f,
+                      0.0f, 0.0f);
+      } else {
+        OF(u8, 0x9db) = 0xff;
+      }
+    } else if (OF(char *, 0x1618) != NULL) {
+      FUN_004c69f0(object, OF(char *, 0x1624), OF(char *, 0x1618));
+    }
+    if (!(previous > 1.0f) || !(OF(f32, 0x98c) <= 1.0f)) {
+      return;
+    }
+    OF(u32, 0x9e4) |= 0x40;
+    return;
+  }
+  if (pressed == 0 && (*(u8 *)(OF(char *, 0x112c) + 0x5a) & 4) == 0) {
+    return;
+  }
+  if ((OF(u32, 0x1fc) & 0x80) != 0) {
+    FUN_00489c60(*(GIZFORCESYS_s **)((char *)WORLD + 0x47bc), go);
+  }
+  if (OF(char *, 0x1618) == NULL ||
+      (*(u8 *)(OF(char *, 0x1618) + 0x74) & 0x80) == 0) {
+    return;
+  }
+  OF(u8, 0x9db) = 0x12;
+  OF(i16, 0x9d0) = 0x27;
+  OF(u32, 0x9e4) &= ~0x40;
+  OF(f32, 0x98c) = 2.0f;
+  OF(char *, 0x9bc) = NULL;
+  OF(char *, 0x11b4) = NULL;
+  for (i32 i = 0; i < 8; ++i) {
+    char *other = Player[i];
+    f32 next;
+    if (other == NULL || (*(u32 *)(other + 0x1fc) & 1) == 0 ||
+        *(u8 *)(other + 0x257) != 0) {
+      continue;
+    }
+    next = NuVecDistSqr((nuvec_s *)(object + 0x5c), (nuvec_s *)(other + 0x5c),
+                        NULL);
+    if (next < distance) {
+      OF(char *, 0x11b4) = Player[i];
+      distance = next;
+    }
+  }
+  NewRumble(*OF(nupad_s **, 0x112c), 0.6f, 0);
+  *(char **)(OF(char *, 0x1618) + 0x38) = object;
+  GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+}
+
+// Stand-in for 0x4c6ae0 (lives in batman/jumping_unk.cpp): gives Move_JEDI its
+// register convention (object ecx, held eax). Shortened.
+struct Giz004875b0;
+struct UnkIdObj;
+struct UnkIdSrc;
+i32 Giz_Check_004875b0(Giz004875b0 *g);
+i32 Unk_HasMatchingListId(UnkIdObj *obj, UnkIdSrc *src);
+struct AiAlertObj;
+void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, i32 flag);
+static void FUN_004c6ae0(GameObject_s *go, i32 held, i32 pressed) {
+  char *object = (char *)go;
+  u32 flags = OF(u32, 0x1414);
+  i32 wasset = (flags >> 22) & 1;
+  u8 state = OF(u8, 0x9db);
+  OF(u32, 0x1414) = flags & 0xffbfffff;
+  if (state == 8) {
+    i8 none = -1;
+    i32 ok = 1;
+    if (held == 0 && (*(u8 *)(OF(char *, 0x112c) + 0x5a) & 4) == 0) {
+      ok = 0;
+    } else if (OF(char *, 0x1618) == NULL) {
+      ok = 0;
+    }
+    if (ok) {
+      if (Giz_Check_004875b0(OF(Giz004875b0 *, 0x1618)) != 0) {
+        held = 0;
+      } else {
+        held = Unk_HasMatchingListId(OF(UnkIdObj *, 0x1618),
+                                     (UnkIdSrc *)object) == 0;
+      }
+      AiSetAlert((AiAlertObj *)object, (nuvec_s *)(object + 0x80), 0);
+      if (held != 0) {
+        *(char **)(OF(char *, 0x1618) + 0x38) = object;
+        FUN_004c69f0(object, OF(char *, 0x1624), OF(char *, 0x1618));
+        goto check;
+      }
+      OF(char *, 0x1618) = NULL;
+    }
+    OF(u8, 0x9db) = none;
+  check:
+    if (OF(i8, 0x9db) == none) {
+      GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+    }
+    return;
+  }
+  if (OF(u8, 0x24d) != 0 && state == 0xff) {
+    if (((OF(u8, 0x1fc) & 0x80) && pressed != 0) ||
+        (*(u8 *)(OF(char *, 0x112c) + 0x5a) & 4) != 0 ||
+        (wasset != 0 && held != 0)) {
+      if ((*(u8 *)(OF(char *, 0x112c) + 0x5a) & 4) == 0 ||
+          OF(char *, 0x1618) == NULL) {
+        FUN_00489c60(*(GIZFORCESYS_s **)((char *)WORLD + 0x47bc), go);
+      }
+      if (OF(char *, 0x1618) != NULL) {
+        OF(f32, 0x98c) = 0.5f;
+        OF(u8, 0x9db) = 8;
+        NewRumble(*OF(nupad_s **, 0x112c), 0.6f, 0);
+        *(char **)(OF(char *, 0x1618) + 0x38) = object;
+        GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+      }
+    }
+  }
+  if (OF(char *, 0x1618) != NULL && (OF(u8, 0x1fc) & 0x80) &&
+      (OF(u32, 0x130c) & 0x100000) == 0 && OF(u8, 0x24d) != 0) {
+    FUN_004c69f0(object, OF(char *, 0x1624), OF(char *, 0x1618));
+  }
+}
+
+// Stand-in for 0x4c0900 (lives in batman/jumping_unk.cpp): gives the three
+// stand-ins below their register convention (object esi here). Shortened.
+static i32 FUN_004c0900(char *object, f32 range, i32 update_heading, i32 mode) {
+  i32 result = 0;
+  char *nearest = OF(char *, 0x364);
+  OF(char *, 0x9a8) = NULL;
+  OF(u32, 0x9ac) = 0;
+  if (nearest != NULL && OF(f32, 0x368) < range) {
+    OF(char *, 0x9a8) = *(char **)nearest;
+    result = 1;
+  } else if ((OF(u32, 0x140c) & 0x400) != 0 && mode != 0) {
+    FaceOpponent((GameObject_s *)object, 0);
+  }
+  if (update_heading != 0 && OF(char *, 0x9a8) == NULL &&
+      *(f32 *)(OF(char *, 0x112c) + 0x28) > 0.0f) {
+    OF(u16, 0x5a) = OF(u16, 0x12f8);
+  }
+  return result;
+}
+
+// Stand-in for 0x4c1c60 (lives in batman/jumping_unk.cpp): gives the movement
+// functions here its register convention (object eax). Shortened.
+void FUN_0063a620(char *obj);
+static void FUN_004c1c60(GameObject_s *go, i32 pressed, i32 held,
+                         i32 jump_pressed, i32 allow_start) {
+  char *object = (char *)go;
+  char *attacker;
+  f32 remaining;
+  if (OF(u8, 0x9db) == 0xc) {
+    attacker = OF(char *, 0x9a8);
+    if (attacker != NULL && jump_pressed != 0) {
+      OF(u8, 0x9db) = 0xff;
+      FUN_004c6fa0((Unk4c6fa0Obj *)object, 0);
+      return;
+    }
+    remaining = OF(f32, 0x98c) - FRAMETIME;
+    OF(f32, 0x98c) = remaining;
+    if (remaining <= 0.0f) {
+      if (held != 0) {
+        FUN_0063a620(object);
+        return;
+      }
+      OF(u8, 0x9db) = 0xff;
+    }
+    return;
+  }
+  if (OF(f32, 0x1264) > 0.0f) {
+    OF(f32, 0x1264) -= FRAMETIME;
+    return;
+  }
+  if (allow_start == 0 || OF(u8, 0x24d) == 0 || (OF(u32, 0x140c) & 0x20) == 0 ||
+      !FUN_004c0900(object, 0.6f, 1, 0) || pressed == 0) {
+    return;
+  }
+  NewRumble(*OF(nupad_s **, 0x112c), 0.4f, 0);
+  OF(u8, 0x9db) = 0xc;
+}
+
+// Stand-in for 0x4c65f0 (lives in batman/jumping_unk.cpp): gives Move_JEDI its
+// register convention (object eax). Shortened.
+static void FUN_004c65f0(GameObject_s *go, i32 pressed, i32 held) {
+  char *object = (char *)go;
+  if (OF(u8, 0x9db) == 0x10) {
+    f32 *frame = _AnimPlaying(object + 8, OF(i16, 0x9d0), 1, 0);
+    if (frame == NULL) {
+      return;
+    }
+    OF(f32, 0x98c) -= FRAMETIME;
+    if (OF(f32, 0x98c) <= 0.0f) {
+      OF(u32, 0x130c) |= 4;
+      OF(u8, 0x9db) = 0xff;
+      if (OF(i16, 0x9d0) == 0x29 && held) {
+        FUN_0063a620(object);
+      }
+    }
+  } else if ((OF(u32, 0x130c) & 0x80000) != 0 && pressed &&
+             OF(u8, 0x24d) != 0 && OF(u8, 0x9db) == 0xff &&
+             FUN_004c0900(object, 0.6f, 0, 2) == 1) {
+    char *target = OF(char *, 0x9a8);
+    nuvec_s delta;
+    if (target == NULL) {
+      return;
+    }
+    NuVecSub(&delta, (nuvec_s *)(target + 0x5c), (nuvec_s *)(object + 0x5c));
+    NuVecRotateY(&delta, &delta, -OF(u16, 0x58));
+    if (delta.z < 0.0f) {
+      OF(i16, 0x9d0) = 0x29;
+      OF(u8, 0x9db) = 0x10;
+      NewRumble(*OF(nupad_s **, 0x112c), 0.4f, 0);
+    }
+  }
+}
+
+// Stand-in for 0x4c5860 (lives in batman/jumping_unk.cpp): gives Move_JEDI its
+// register convention (object eax). Shortened.
+static void FUN_004c5860(GameObject_s *go, i32 action_pressed, i32 action_held,
+                         i32 jump_pressed, i32 special_pressed) {
+  char *object = (char *)go;
+  OF(u32, 0x9e4) &= ~2;
+  if (OF(u8, 0x9db) == 5) {
+    OF(u32, 0x140c) |= 0x8000;
+    if (OF(u8, 0x9d8) < 2) {
+      OF(u32, 0x9e4) &= ~4;
+      OF(u8, 0x9d8)++;
+      NewRumble(*OF(nupad_s **, 0x112c), 0.35f, 0);
+      OF(i16, 0x9d0) = OF(i16, 0x9d2) + OF(u8, 0x9d4);
+      return;
+    }
+    OF(f32, 0x11e8) -= FRAMETIME;
+    if (OF(f32, 0x11e8) <= 0.0f) {
+      OF(u8, 0x9db) = 0xff;
+      OF(u32, 0x9e4) |= 2;
+      if (action_held) {
+        FUN_0063a620(object);
+      }
+    } else if (jump_pressed) {
+      FUN_004c6fa0((Unk4c6fa0Obj *)object, 0);
+    }
+    return;
+  }
+  if ((action_pressed || special_pressed) && OF(u8, 0x24d) != 0 &&
+      OF(u8, 0x9db) == 0xff) {
+    FUN_004c0900(object, 1.5f, 1, 0);
+    OF(u8, 0x9db) = 5;
+    OF(u8, 0x9d8) = 0;
+    OF(f32, 0x11e8) = 0.5f;
+    NewRumble(*OF(nupad_s **, 0x112c), 0.35f, 0);
+  }
+}
 void FUN_004c4d40(void);
 void FUN_005cfe60(GameObject_s *o, i32 a);
 extern char g_unk00937060[];
@@ -2332,9 +2811,7 @@ void FUN_004d8b20(GameObject_s *object) {
   }
 }
 
-// Callees at 0x4bf320, 0x4c6ae0, 0x4c9750, 0x4ca4a0, 0x4c5860, 0x4c65f0,
-// 0x4ccb30 and 0x4c8de0 are register-convention statics of other files.
-// STUB: LEGOBATMAN 0x004d8b60
+// FUNCTION: LEGOBATMAN 0x004d8b60
 void Move_JEDI(GameObject_s *object) {
   char *o = (char *)object;
   u32 action_pressed = (*(PlayerPad **)(o + 0x112c))->hi & g_unk0095f72c;
@@ -2500,9 +2977,6 @@ void Move_BARMAN(GameObject_s *object) {
 void FUN_004dabe0(GameObject_s *object) {
   char *c = (char *)object;
   PlayerPad *pad = *(PlayerPad **)(c + 0x112c);
-  GameObject_s *op;
-  u32 pa;
-  u32 pb;
   u32 pa_2c;
   u32 pb_28;
   u32 pa_28;
@@ -2511,19 +2985,16 @@ void FUN_004dabe0(GameObject_s *object) {
   u32 pb_30;
   u32 pb_34;
   char *k;
-  char *w;
   u32 bit;
   u32 carried;
   Techno_FindOperator(object, &pad, 0);
-  pa = pad->lo;
-  pb = pad->hi;
-  pa_2c = pa & g_unk0095f72c;
-  pb_2c = pb & g_unk0095f72c;
-  pb_28 = pb & g_unk0095f728;
-  pa_28 = pa & g_unk0095f728;
-  pb_30 = pb & g_unk0095f730;
-  pa_30 = pa & g_unk0095f730;
-  pb_34 = pb & g_unk0095f734;
+  pa_2c = pad->lo & g_unk0095f72c;
+  pb_2c = pad->hi & g_unk0095f72c;
+  pb_28 = pad->hi & g_unk0095f728;
+  pa_28 = pad->lo & g_unk0095f728;
+  pb_30 = pad->hi & g_unk0095f730;
+  pa_30 = pad->lo & g_unk0095f730;
+  pb_34 = pad->hi & g_unk0095f734;
   if (*(u16 *)(c + 0x15b0) == g_unk00936454) {
     KeepWeaponOut(object);
   }
@@ -2531,11 +3002,11 @@ void FUN_004dabe0(GameObject_s *object) {
   FUN_00637200(object);
   FUN_004ccc30();
   FUN_004cdfd0(object);
-  if (*(u8 *)(c + 0x9db) == 0x73) {
+  if (*(i8 *)(c + 0x9db) == 0x73) {
     f32 t = *(f32 *)(c + 0x98c) - FRAMETIME;
     *(f32 *)(c + 0x98c) = t;
     if (t <= 0.0f) {
-      *(u8 *)(c + 0x9db) = 0xff;
+      *(i8 *)(c + 0x9db) = -1;
     }
   }
   if (BonusArea && g_unk00aca574 &&
@@ -2549,14 +3020,14 @@ void FUN_004dabe0(GameObject_s *object) {
   bit = (*(u32 *)(c + 0x1fc) >> 7) & 1;
   if (bit) {
     k = *(char **)(*(char **)(c + 0x54) + 0x24);
-    if (k[0x22b] == 2 && *(u8 *)(c + 0x9db) != 0x2b &&
+    if (k[0x22b] == 2 && *(i8 *)(c + 0x9db) != 0x2b &&
         *(u8 *)(c + 0x131c) == 1) {
       f32 v = *(f32 *)(c + 0x22c) / *(f32 *)(k + 0xb0) * FRAMETIME +
               *(f32 *)(c + 0x1210);
       *(f32 *)(c + 0x1210) = v;
       if (*(u8 *)(c + 0x24d)) {
         *(u8 *)(c + 0x131c) = 0;
-        *(u8 *)(c + 0x9db) = 0xff;
+        *(i8 *)(c + 0x9db) = -1;
       } else {
         k = *(char **)(*(char **)(c + 0x54) + 0x24);
         if (v >= *(f32 *)(k + 0xdc) || *(u8 *)(c + 0x251) == 0x1a) {
@@ -2575,14 +3046,13 @@ void FUN_004dabe0(GameObject_s *object) {
     FUN_004cffa0(object, 0, 0.0f, 8.0f, 0);
   }
   bit = (*(u32 *)(c + 0x1fc) >> 7) & 1;
-  if (!bit && *(u8 *)(c + 0x9db) == 0x35) {
+  if (!bit && *(i8 *)(c + 0x9db) == 0x35) {
     if (*(f32 *)(c + 0x6c) < g_unk0094345c) {
       *(f32 *)(c + 0x6c) = g_unk0094345c;
     }
   }
 after_move:
-  w = (char *)WORLD;
-  if (*(char **)(w + 0x12c) == g_unk009ca828 &&
+  if (*(char **)((char *)WORLD + 0x12c) == g_unk009ca828 &&
       (*(u16 *)(c + 0x15b0) == g_unk009364dc ||
        *(u16 *)(c + 0x15b0) == g_unk009364e0) &&
       bit) {
@@ -2593,18 +3063,18 @@ after_move:
       }
     }
   }
-  FUN_00663fb0(w, object);
-  FUN_004f2340(w, object);
+  FUN_00663fb0(WORLD, object);
+  FUN_004f2340(WORLD, object);
   FUN_004be910(object);
   FUN_0065cc60(object);
   if (g_unk009c5a00 && (*(u8 *)(c + 0x1fc) & 0x80) &&
-      *(u8 *)(c + 0x9db) == 0x58 && SuperCarry_Carrying(object)) {
+      *(i8 *)(c + 0x9db) == 0x58 && SuperCarry_Carrying(object)) {
     FUN_00645660(object, 1);
   }
   FUN_005f9b90(object);
   FUN_00631960(object);
   FUN_005e4500(object);
-  FUN_005e1490(w, object);
+  FUN_005e1490(WORLD, object);
   if (g_unk00ac74f0) {
     FUN_005e25e0(object);
   }
@@ -2613,7 +3083,7 @@ after_move:
   ForcePushCode(object, pb_30, pb_34);
   ForcePushed_MoveCode(object);
   FUN_004c9e70(object);
-  FUN_005e5850(object, w);
+  FUN_005e5850(object, WORLD);
   FUN_004bf320(object);
   FUN_004317e0(object, FRAMETIME);
   if (FUN_0065a100(object, pad)) {
@@ -2621,15 +3091,14 @@ after_move:
   }
   FUN_0065a600(object, 0);
   FUN_005d0160(object);
-  if (w && (*(char **)(w + 0x12c) == g_unk009ca7b4 ||
-            *(char **)(w + 0x12c) == g_unk009ca7b8)) {
+  if (WORLD && (*(char **)((char *)WORLD + 0x12c) == g_unk009ca7b4 ||
+                *(char **)((char *)WORLD + 0x12c) == g_unk009ca7b8)) {
     if ((Player[0] && *(u8 *)(Player[0] + 0x9db) == 0x3c) ||
         (Player[1] && *(u8 *)(Player[1] + 0x9db) == 0x3c)) {
-      TakeOverCode(object, 0);
-    } else {
-      TakeOverCode(object, pb_34);
+      pb_34 = 0;
     }
-  } else if (*(u8 *)(c + 0x9db) != 0x72) {
+    TakeOverCode(object, pb_34);
+  } else if (*(i8 *)(c + 0x9db) != 0x72) {
     TakeOverCode(object, pb_34);
   }
   FUN_0062fd70(object);
@@ -2642,52 +3111,55 @@ after_move:
   if (*(u32 *)(k + 0x144) & 0x2000) {
     FUN_005d0dd0(object, 0, 0, 0x80, 0, 0, -1);
   } else {
-    i32 f = (*(u32 *)(k + 0x13c) & 0x400000) ? 0x109 : 8;
+    i32 f = 8;
+    if (*(u32 *)(k + 0x13c) & 0x400000) {
+      f = 0x109;
+    }
     FUN_005d0dd0(object, pa_30, pa_28, f, pb_2c, pa_2c, -1);
   }
-  GizPanel_MoveCode(w, object, pb_30);
+  GizPanel_MoveCode(WORLD, object, pb_30);
   if (*(u32 *)(*(char **)(c + 0x54) + 4) & 0x100000) {
     FUN_005ac180(object);
   }
   FUN_004fb2d0(object);
-  FUN_00645f20(w, object);
+  FUN_00645f20(WORLD, object);
   FUN_00665380(object);
-  FUN_005de070(w, object);
+  FUN_005de070(WORLD, object);
   WeaponOutCode(object);
   FUN_00639dd0(object);
   FUN_0063a110(object);
   FUN_0063a690(object);
-  FUN_0062b9a0(w, object);
+  FUN_0062b9a0(WORLD, object);
   k = *(char **)(*(char **)(c + 0x54) + 0x24);
   if ((*(u32 *)(k + 0x148) & 0x200) && !(*(u32 *)(c + 0x1418) & 0x400000)) {
     FUN_006073a0(object, 0);
   }
   FUN_005f56d0(object, pb_2c, pb_30, 0);
   HatTimerUpdate(object);
-  FUN_005a8400((TechnoHoldWorld *)w, (TechnoHoldPlayer *)object);
+  FUN_005a8400((TechnoHoldWorld *)WORLD, (TechnoHoldPlayer *)object);
   BuildIt_MoveCode(object);
   FUN_0063ca10(object);
   FUN_00676fc0(object, pb_30);
-  Lever_MoveCode(w, object);
+  Lever_MoveCode(WORLD, object);
   {
     char *e = *(char **)(c + 0x1144);
     if ((e && (e[0x14] & 4)) || *(u16 *)(c + 0x15b0) == g_unk00936438 ||
         (e && (e[0x14] & 0x20) && Cheat_IsOn(g_unk009372e0))) {
-      FUN_005d6d10(w, object);
+      FUN_005d6d10(WORLD, object);
     }
     e = *(char **)(c + 0x1144);
     if (e && (e[0x14] & 8)) {
-      FUN_004f37e0(w, object);
+      FUN_004f37e0(WORLD, object);
     }
   }
   if (!(*(u8 *)(*(char **)(c + 0x54) + 4) & 8)) {
-    FUN_00500590(w, object, pa_30 | pb_30, 2.0f);
+    FUN_00500590(WORLD, object, pa_30 | pb_30, 2.0f);
   }
   FUN_0066d190(object, pb_30);
   FUN_005f56d0(object, pb_2c, pb_30, 1);
   k = *(char **)(*(char **)(c + 0x54) + 0x24);
   if (*(u32 *)(k + 0x148) & 0x800000) {
-    FUN_004f37e0(w, object);
+    FUN_004f37e0(WORLD, object);
   }
   carried = 0;
   if (g_unk00962144) {
@@ -2705,18 +3177,20 @@ after_move:
     FUN_004c2340(object, pb_2c, pa_2c, flag, 0, 0.0f);
   }
   DodgeCode(c, pb_2c, pb_28);
-  FUN_0040ca00(w, object);
+  FUN_0040ca00(WORLD, object);
   {
     BoltTypeKw_s *bolt = BoltType_FindByID(
-        PlayerItems_GetSlotValue(object, g_unk00961c20), (BTWorld_s *)w);
+        PlayerItems_GetSlotValue(object, g_unk00961c20), (BTWorld_s *)WORLD);
     u64 bf;
-    if (bolt && (bf = *(u64 *)((char *)bolt + 0x58), (bf & 0x40080000000ULL)) &&
+    if (bolt &&
+        (bf = *(u64 *)((char *)bolt + 0x58),
+         ((bf & 0x80000000ULL) || (bf & 0x40000000000ULL))) &&
         ((*(u8 *)(c + 0x1fc) & 0x80) || *(u8 *)(c + 0x1420) == 9)) {
-      u8 st = *(u8 *)(c + 0x9db);
-      if (st == 0xff) {
+      i8 st = *(i8 *)(c + 0x9db);
+      if (st == -1) {
         FUN_004d9330(object, pb_30, 0, 0, 1, 0);
       } else if (st == 0xa) {
-        if ((u32)(bf >> 32) & 0x400) {
+        if (bf & 0x40000000000ULL) {
           FUN_004d9330(object, pb_30, 0, 0, 1, 0);
         } else if (st == 0xa) {
           FUN_004d9330(object, pa_30 | pb_30, 0, 0, 1, 0);
@@ -2727,8 +3201,8 @@ after_move:
       k = *(char **)(*(char **)(c + 0x54) + 0x24);
       nf = (~(*(u32 *)(k + 0x14c) >> 0x1c)) & 1;
       if (*(u16 *)(c + 0x15b0) == g_unk009364f8) {
-        u8 st = *(u8 *)(c + 0x9db);
-        if (st == 0xff || st == 0xa) {
+        i8 st = *(i8 *)(c + 0x9db);
+        if (st == -1 || st == 0xa) {
           FUN_004d9330(object, carried | pb_2c, 0, 0, 1, 0);
         }
       } else {
@@ -2750,7 +3224,7 @@ after_move:
   ElectricShock_MoveCode(object, pb_2c, pb_30);
   FUN_004b6540(object, pb_30);
   FUN_0042f4e0(object, pb_2c, pb_30);
-  FUN_004ca4a0(object, 0xca);
+  ForceGlowCode(object, 0xca);
   k = *(char **)(*(char **)(c + 0x54) + 0x24);
   if ((*(u32 *)(k + 0x148) & 0x200) && !(*(u32 *)(c + 0x1418) & 0x400000)) {
     FUN_006073a0(object, 1);
@@ -2781,11 +3255,11 @@ after_move:
   HeadMovement(object);
   CloakMovement(object);
   HairMovement(object);
-  if (*(u8 *)(c + 0x9db) == 0x5d && *(u8 *)(c + 0x9d9) == 2) {
-    f32 v = *(f32 *)(c + 0x998) - (FRAMETIME + FRAMETIME);
+  if (*(i8 *)(c + 0x9db) == 0x5d && *(u8 *)(c + 0x9d9) == 2) {
+    f32 v = *(f32 *)(c + 0x998) - FRAMETIME * 2.0f;
     *(f32 *)(c + 0x998) = v;
     if (v <= 0.0f) {
-      *(u8 *)(c + 0x9db) = 0xff;
+      *(i8 *)(c + 0x9db) = -1;
     }
   }
 }

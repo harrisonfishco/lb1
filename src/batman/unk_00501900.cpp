@@ -208,41 +208,41 @@ struct Unk00501c60Player {
 // GLOBAL: LEGOBATMAN 0x00945394
 extern nuvec_s g_unk00945394[4];
 // GLOBAL: LEGOBATMAN 0x009ce790
-extern nuvec_s g_unk009ce790;
+static nuvec_s g_unk009ce790;
 // GLOBAL: LEGOBATMAN 0x009ce78c
 extern i32 g_unk009ce78c;
 // GLOBAL: LEGOBATMAN 0x009453e8
 extern i32 g_unk009453e8;
 // GLOBAL: LEGOBATMAN 0x009453c4
-extern f32 g_unk009453c4;
+static f32 g_unk009453c4 = 10.0f;
 // GLOBAL: LEGOBATMAN 0x009453c8
-extern f32 g_unk009453c8;
+static f32 g_unk009453c8 = 1.5f;
 // GLOBAL: LEGOBATMAN 0x009453cc
-extern f32 g_unk009453cc;
+static f32 g_unk009453cc = 10.0f;
 // GLOBAL: LEGOBATMAN 0x009453d0
-extern f32 g_unk009453d0;
+static f32 g_unk009453d0 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x009453d4
-extern f32 g_unk009453d4;
+static f32 g_unk009453d4 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x009453d8
-extern f32 g_unk009453d8;
+static f32 g_unk009453d8 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x009453dc
-extern f32 g_unk009453dc;
+static f32 g_unk009453dc = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009453e0
-extern f32 g_unk009453e0;
+static f32 g_unk009453e0 = 3.0f;
 // GLOBAL: LEGOBATMAN 0x009453e4
-extern f32 g_unk009453e4;
+static f32 g_unk009453e4 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009454d4
-extern i32 g_unk009454d4;
+static i32 g_unk009454d4 = 9;
 // GLOBAL: LEGOBATMAN 0x009454d8
-extern i32 g_unk009454d8;
+static i32 g_unk009454d8 = 10;
 // GLOBAL: LEGOBATMAN 0x009454c4
-extern f32 g_unk009454c4;
+static f32 g_unk009454c4 = 0.03f;
 // GLOBAL: LEGOBATMAN 0x009454c8
-extern f32 g_unk009454c8;
+static f32 g_unk009454c8 = 0.2f;
 // GLOBAL: LEGOBATMAN 0x009454cc
-extern f32 g_unk009454cc;
+static f32 g_unk009454cc = 0.1f;
 // GLOBAL: LEGOBATMAN 0x009454d0
-extern f32 g_unk009454d0;
+static f32 g_unk009454d0 = 0.1f;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 g_unk00a95fe0;
 // GLOBAL: LEGOBATMAN 0x0095f624
@@ -275,18 +275,18 @@ void *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, u32 col, f32 endw, f32 len);
 
-// STUB: LEGOBATMAN 0x00501c60
-i32 Action_JokerCopter_CathC(Unk00501c60Obj *obj, Unk00501c60State *s, f32 t,
-                             i32 a4, i32 a5, i32 init) {
-  nuvec_s *tgt = 0;
+// FUNCTION: LEGOBATMAN 0x00501c60
+i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,
+                             Unk00501c60Obj *obj, char **params, i32 count,
+                             i32 init) {
+  f32 t;
   i32 flagC = 0;
   i32 flagB = 1;
   i32 flagD = 0;
+  nuvec_s *tgt = 0;
   u16 yaw1 = 0;
   u16 yaw2 = 0;
   nuvec_s dv;
-  f32 one = 1.0f;
-  f32 zero = 0.0f;
   if (obj == 0 || obj->data == 0) {
     return 1;
   }
@@ -313,48 +313,45 @@ i32 Action_JokerCopter_CathC(Unk00501c60Obj *obj, Unk00501c60State *s, f32 t,
       if (s->state == 0) {
         s->state = 1;
         s->t74 = -3.0f;
-      } else if (zero < s->t74) {
-        s->t70 = zero;
-        s->t74 = zero;
+      } else if (s->t74 > 0.0f) {
+        s->t70 = 0.0f;
+        s->t74 = 0.0f;
         s->state = 2;
         s->flip = (s->flip == 0);
       }
-    }
-    if (g_unk009453e8 != 0) {
-      i8 *p = (i8 *)(cb + 0x15c7);
-      i32 v = *p;
-      if (v % g_unk009453e8 != 0) {
-        *p = (i8)((v / g_unk009453e8 + 1) * g_unk009453e8);
+      if (g_unk009453e8 != 0) {
+        i8 *p = (i8 *)(cb + 0x15c7);
+        i32 v = *p;
+        if (v % g_unk009453e8 != 0) {
+          *p = (i8)((v / g_unk009453e8 + 1) * g_unk009453e8);
+        }
       }
+      g_unk009ce78c = *(i8 *)(cb + 0x15c7);
     }
-    g_unk009ce78c = *(i8 *)(cb + 0x15c7);
     break;
   case 2:
     tgt = &g_unk00945394[0];
-    if (g_unk009453d8 < t) {
+    if (t > g_unk009453d8) {
       s->state = 3;
-      s->t70 = zero;
-      s->t74 = zero;
-    } else if (g_unk009453d4 < s->t70) {
-      s->t70 = zero;
+      s->t70 = 0.0f;
+      s->t74 = 0.0f;
+    } else if (s->t70 > g_unk009453d4) {
+      s->t70 = 0.0f;
       flagC = 1;
     }
     flagB = 0;
-    {
-      i32 cc = *(i8 *)(cb + 0x15c7);
-      if (g_unk009453e8 != 0) {
-        if (cc <= g_unk009ce78c - g_unk009453e8) {
-          s->t70 = zero;
-          s->t74 = zero;
-          s->state = 5;
-          GameCam_NewShake(g_unk0095f624, one, zero, one);
-        }
-      } else if (cc < g_unk009ce78c) {
-        s->t70 = zero;
-        s->t74 = zero;
+    if (g_unk009453e8 != 0) {
+      if (*(i8 *)(cb + 0x15c7) <= g_unk009ce78c - g_unk009453e8) {
+        s->t70 = 0.0f;
+        s->t74 = 0.0f;
         s->state = 5;
-        GameCam_NewShake(g_unk0095f624, one, zero, one);
+        GameCam_NewShake(g_unk0095f624, 1.0f, 0.0f, 1.0f);
       }
+    } else if (*(i8 *)(cb + 0x15c7) < g_unk009ce78c) {
+      s->t70 = 0.0f;
+      s->t74 = 0.0f;
+      s->state = 5;
+      GameCam_NewShake(g_unk0095f624, 1.0f, 0.0f, 1.0f);
     }
     break;
   case 6:
@@ -363,39 +360,39 @@ i32 Action_JokerCopter_CathC(Unk00501c60Obj *obj, Unk00501c60State *s, f32 t,
     tgt = s->flip ? &g_unk00945394[2] : &g_unk00945394[3];
     if (NuVecDistSqr(&g_unk009ce790, tgt, 0) < (f64)0.05f) {
       s->state = 4;
-      s->t70 = zero;
-      s->t74 = zero;
+      s->t70 = 0.0f;
+      s->t74 = 0.0f;
     }
     break;
   case 4:
     tgt = s->flip ? &g_unk00945394[2] : &g_unk00945394[3];
-    if (g_unk009453e0 < t) {
+    if (t > g_unk009453e0) {
       s->state = 1;
-      s->t70 = zero;
-      s->t74 = zero;
+      s->t70 = 0.0f;
+      s->t74 = 0.0f;
     }
     break;
   case 5:
     flagD = 1;
     tgt = &g_unk00945394[1];
-    if (g_unk009453e4 < t) {
+    if (t > g_unk009453e4) {
       s->state = 6;
-      s->t70 = zero;
-      s->t74 = zero;
+      s->t70 = 0.0f;
+      s->t74 = 0.0f;
     }
     break;
   }
   if (tgt != 0) {
     t = tgt->y - g_unk009ce790.y;
-    if (t > one) {
-      t = one;
+    if (t > 1.0f) {
+      t = 1.0f;
     } else if (t < -1.0f) {
       t = -1.0f;
     }
     yaw1 = (u16)(t * -8192.0);
     t = tgt->x - g_unk009ce790.x;
-    if (t > one) {
-      t = one;
+    if (t > 1.0f) {
+      t = 1.0f;
     } else if (t < -1.0f) {
       t = -1.0f;
     }
@@ -406,14 +403,14 @@ i32 Action_JokerCopter_CathC(Unk00501c60Obj *obj, Unk00501c60State *s, f32 t,
   if (tgt != 0) {
     if (s->state == 3) {
       t = s->t74 * 0.5;
-      if (t > one) {
-        t = one;
+      if (t > 1.0f) {
+        t = 1.0f;
       }
       t = g_unk009453c8 * t;
     } else if (s->state == 6) {
       t = s->t74 / 3.0;
-      if (t > one) {
-        t = one;
+      if (t > 1.0f) {
+        t = 1.0f;
       }
       t = g_unk009453c8 * t;
     } else {
@@ -438,19 +435,18 @@ i32 Action_JokerCopter_CathC(Unk00501c60Obj *obj, Unk00501c60State *s, f32 t,
     *(u32 *)(cb + 0x1588) &= 0xffffffef;
   }
   if (*(u8 *)(cb + 0x1310) & 0x20) {
-    if (flagD != 0 || zero < *(f32 *)(cb + 0x154c) ||
+    if (flagD != 0 || *(f32 *)(cb + 0x154c) > 0.0f ||
         (*(u8 *)(cb + 0x140c) & 1) != 0) {
       u8 *an = *(u8 **)(cb + 0x50);
       i32 i1 = g_unk009454d4;
-      i32 i2 = g_unk009454d8;
       if (*(i32 *)(an + i1 * 4 + 0x14) != 0 &&
-          *(i32 *)(an + i2 * 4 + 0x14) != 0) {
-        f32 len = NuVecDist((nuvec_s *)(cb + 0xbc8 + (i2 << 6)),
-                            (nuvec_s *)(cb + 0xbc8 + (i1 << 6)), &dv) *
-                  0.5;
+          *(i32 *)(an + g_unk009454d8 * 4 + 0x14) != 0) {
+        t = NuVecDist((nuvec_s *)(cb + 0xbc8 + (g_unk009454d8 << 6)),
+                      (nuvec_s *)(cb + 0xbc8 + (i1 << 6)), &dv) *
+            0.5;
         NuLgtLaser(g_unk009cb0b4, g_unk009454c4, g_unk009454c8, g_unk009454cc,
                    (nuvec_s *)(cb + 0xbc8 + (i1 << 6)), &dv, (u32)-1,
-                   g_unk009454d0, len);
+                   g_unk009454d0, t);
       }
     }
   }

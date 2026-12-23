@@ -2578,7 +2578,7 @@ extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 b, i32 c);
 void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
 
-// STUB: LEGOBATMAN 0x00439850
+// FUNCTION: LEGOBATMAN 0x00439850
 void FUN_00439850(char *obj) {
   char *world = WorldInfo_CurrentlyActive();
   if (*(i8 *)(obj + 0x257) != 0 || *(i8 *)(obj + 0x9db) == 0x2b) {
@@ -2592,6 +2592,7 @@ void FUN_00439850(char *obj) {
       !(*(f32 *)(obj + 0x17c) < *(f32 *)(obj + 0x220))) {
     return;
   }
+  nuvec_s pos;
   f32 amount = *(f32 *)(obj + 0x22c);
   f32 speed = AnimSpeedZ(*(CHARACTERMODEL_s **)(obj + 0x50), 0xe0);
   f32 zero = 0.0f;
@@ -2610,7 +2611,6 @@ void FUN_00439850(char *obj) {
       rate = zero;
     }
     rate *= scale;
-    nuvec_s pos;
     if (g_unk00851338 != top) {
       pos.x = *(f32 *)(obj + 0x5c);
       pos.y = *(f32 *)(obj + 0x220);
@@ -2654,18 +2654,12 @@ void FUN_00439850(char *obj) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00439bf0
+// FUNCTION: LEGOBATMAN 0x00439bf0
 void FUN_00439bf0(SplashObjView *obj, nuvec_s *pos, i32 flag) {
   f32 diff = obj->f220 - obj->f21c;
   i32 c = diff >= 0.0f && diff < obj->f1e0 * 0.6666666865348816;
   i32 type = g_unk009665f0;
-  i32 sfx;
-  if (flag == 0) {
-    sfx = (c != 0) * 2 + 0x61;
-  } else {
-    sfx = (c != 0) * 2 + 0x62;
-  }
-  i32 s2 = sfx;
+  i32 s2 = flag == 0 ? (c ? 0x63 : 0x61) : (c ? 0x64 : 0x62);
   AddGameDebrisXYZ(WORLD->debris, type, pos->x, obj->f220, pos->z);
   GameAudio_PlaySfx(s2, &obj->pos80, 0, 0);
   NewRumble(obj->p112c->pad, 0.3f, 0);

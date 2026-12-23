@@ -410,22 +410,27 @@ struct Unk6723e0View {
   i32 Select(i32 arg);
 };
 
-// STUB: LEGOBATMAN 0x006723e0
+// FUNCTION: LEGOBATMAN 0x006723e0
 i32 Unk6723e0View::Select(i32 arg) {
   u32 p1 = Player[0]->Bit7();
   Unk6723e0Player *q = Player[1];
-  i32 v;
 
   if (p1 && (q->flags1fc & 0x80)) {
     return arg;
   }
-  if (p1 > 0) {
-    if ((f7c && arg == 1) || (!f7c && arg == 0)) {
+  if (Player[0]->Bit7()) {
+    if (f7c && arg == 1) {
+      return 0;
+    }
+    if (!f7c && arg == 0) {
       return 0;
     }
   }
   if (Player[1]->Bit7()) {
-    if ((f7c && arg == 0) || (!f7c && arg == 1)) {
+    if (f7c && arg == 0) {
+      return 1;
+    }
+    if (!f7c && arg == 1) {
       return 1;
     }
   }
@@ -697,8 +702,12 @@ void CustomiserInternal::FUN_00672980(Unk672870Vec *pos, f32 value, i32 count) {
   }
 }
 
+struct Obj00672ad0 {
+  void GetModes(i32 *a, i32 *b);
+};
+
 // FUNCTION: LEGOBATMAN 0x00672ad0
-void __stdcall Unk_GetModes_00672ad0(i32 *a, i32 *b) {
+void Obj00672ad0::GetModes(i32 *a, i32 *b) {
   if (g_flag_00aca818) {
     if (!g_flag_00aca819) {
       *a = 0;
@@ -1068,6 +1077,21 @@ struct Cls00673ef0 {
   void RandomizeCharacter(i32 i);
 };
 
+struct Slot00673130 {
+  i32 f190;
+  char pad4[0x10 - 4];
+  nuvec_s v1a0;
+  char pad1c[4];
+  u16 f1b0;
+  char pad22[0x2c - 0x22];
+  f32 timer;
+  f32 pos[4];
+  f32 tgt[4];
+  i32 yaw;
+  i32 val;
+  char pad58[0x60 - 0x58];
+};
+
 struct Cls00673370 {
   char pad0[4];
   struct {
@@ -1083,6 +1107,8 @@ struct Cls00673370 {
   i32 fc4;
   i32 fc8;
   i32 fcc;
+  char padd0[0x190 - 0xd0];
+  Slot00673130 slots[2];
   void FUN_00673130(i32 a, i32 b);
   void Fn();
 };
@@ -1096,59 +1122,45 @@ struct Pl00673130 {
   i16 f15b0;
 };
 
-struct Slot00673130 {
-  char pad0[0x190];
-  i32 f190;
-  char pad194[0x1a0 - 0x194];
-  nuvec_s v1a0;
-  char pad1ac[4];
-  u16 f1b0;
-  char pad1b2[0x1bc - 0x1b2];
-  f32 timer;
-  f32 pos[4];
-  f32 tgt[4];
-  i32 pad1e0;
-  i32 val;
-};
-
 i32 FUN_00427de0(void *obj, i32 a, i32 b, i32 c);
 
 void FUN_0060ff20(i32 i, i32 v);
-// STUB: LEGOBATMAN 0x00673130
+// FUNCTION: LEGOBATMAN 0x00673130
 void Cls00673370::FUN_00673130(i32 a, i32 b) {
   i32 idx = ((Unk6723e0View *)this)->Select(a);
   if (idx < 0) {
     return;
   }
-  Slot00673130 *s = (Slot00673130 *)((char *)this + a * 0x60);
   if (b != 0) {
-    s->timer = 0.0f;
+    slots[a].timer = 0.0f;
     nuvec_s *v = &((Pl00673130 *)Player[idx])->pos;
-    NuVec4Set(s->pos, v->x, v->y, v->z, 1.0f);
-    NuVec4Copy(s->tgt, s->pos);
+    NuVec4Set(slots[a].pos, v->x, v->y, v->z, 1.0f);
+    NuVec4Copy(slots[a].tgt, slots[a].pos);
     i32 g = g_unk00acaea4[a * 3];
-    i32 cur = ((Pl00673130 *)Player[idx])->a58 - 0x8000;
-    i32 step = g > cur ? 0x10000 : -0x10000;
+    i32 nc = ((Pl00673130 *)Player[idx])->a58 - 0x8000;
+    i32 step = g > nc ? 0x10000 : -0x10000;
     i32 n = 0;
+    i32 cur = nc;
     do {
-      i32 nc = cur + step;
       n++;
+      nc += step;
       f32 dn = NuFabs((f32)(g - nc));
       f32 dc = NuFabs((f32)(g - cur));
-      if (dn >= dc) {
+      if (!(dn < dc)) {
         break;
       }
       cur = nc;
     } while (n < 100);
-    i32 r = NuRandFloat() > 0.5f ? 0x10000 : -0x10000;
-    *(i32 *)((char *)this + (a * 3 + 0xf) * 0x20) = cur + r;
-    s->val = cur + r;
+    cur += NuRandFloat() > 0.5f ? 0x10000 : -0x10000;
+    slots[a].yaw = cur;
+    slots[a].val = cur;
   } else {
-    s->timer = g_unk0086ed4c;
+    slots[a].timer = g_unk0086ed4c;
   }
-  FUN_00427de0(Player[idx], s->f190, ((Pl00673130 *)Player[idx])->f15b0, 0);
-  ((Pl00673130 *)Player[idx])->pos = s->v1a0;
-  ((Pl00673130 *)Player[idx])->a58 = s->f1b0;
+  FUN_00427de0(Player[idx], slots[a].f190, ((Pl00673130 *)Player[idx])->f15b0,
+               0);
+  ((Pl00673130 *)Player[idx])->pos = slots[a].v1a0;
+  ((Pl00673130 *)Player[idx])->a58 = slots[a].f1b0;
   ((Pl00673130 *)Player[idx])->a5a = ((Pl00673130 *)Player[idx])->a58;
   *(i32 *)((char *)this + 0xc8 + a * 4) = 0;
   FUN_0060ff20(a, 0);
@@ -1272,7 +1284,6 @@ i32 NuVideoGetAspect(void);
 extern f32 g_unk00943814;
 extern f32 g_unk00943808;
 extern f32 g_unk00943810;
-extern f32 g_unk0085cd30;
 extern char *g_unk00936e70;
 extern i32 g_unk009631a8;
 extern i32 g_unk00ad6974;
@@ -1294,29 +1305,31 @@ struct Cls00673610 {
   void MenuDrawNames();
 };
 
-// STUB: LEGOBATMAN 0x00673610
-void __fastcall Cls00673610_MenuDrawNames(Cls00673610 *self) {
+// FUNCTION: LEGOBATMAN 0x00673610
+void Cls00673610::MenuDrawNames() {
   static f32 sx = g_unk00943814 - 0.1f;
   static f32 sy = -g_unk00943808;
   static f32 sx2 = g_unk00943814;
   static f32 sy2 = -g_unk00943808;
-  static f32 sc = 0.375f;
-  u32 col[6] = {0xff, 0, 0, 0x7f, 0xbf, 0xff};
-  if (self->p4 == 0 || !(0.0f < self->f28)) {
+  f32 scale = 0.5f;
+  static f32 sc = scale * 0.75f;
+  i32 red[2] = {0, 0x7f};
+  i32 green[2] = {0xbf, 0xff};
+  i32 blue[2] = {0xff, 0};
+  if (p4 == 0 || f28 <= 0.0f) {
     return;
   }
-  i32 modes[2];
-  Unk_GetModes_00672ad0(&modes[0], &modes[1]);
-  i32 count = modes[1];
-  i32 pl = modes[0];
-  if (count == 1 && self->f7c != 0) {
+  i32 pl;
+  i32 count;
+  ((Obj00672ad0 *)this)->GetModes(&pl, &count);
+  if (count == 1 && f7c != 0) {
     pl = (pl == 0);
   }
   f32 step = 0.05f;
   if (NuVideoGetAspect() != 0) {
-    step = 0.2f * 0.2f;
+    step *= 0.8f;
   }
-  for (i32 n = count; n > 0; n--) {
+  for (i32 n = 0; n < count; n++) {
     f32 tx, px;
     if (pl == 0) {
       tx = -sx;
@@ -1328,6 +1341,7 @@ void __fastcall Cls00673610_MenuDrawNames(Cls00673610 *self) {
     f32 cx = tx;
     u32 align = (pl != 0 ? 6 : 0) + 2;
     if (Customiser_GetSlotState_00610300(pl) == 1) {
+      char c[2] = {0, 0};
       i32 last = 12;
       do {
         if (((char *)FUN_0060ff90(pl, 0))[0x17 + last] != ' ') {
@@ -1336,52 +1350,44 @@ void __fastcall Cls00673610_MenuDrawNames(Cls00673610 *self) {
         last--;
       } while (last > 0);
       i32 rev = 12;
-      for (i32 k = 0; k < 12; k++) {
-        i32 ci = pl != 0 ? rev - 1 : k;
-        char c[4];
+      while (rev != 0) {
+        i32 ci = pl != 0 ? rev - 1 : 12 - rev;
         c[0] = ((char *)FUN_0060ff90(pl, 0))[0x18 + ci];
-        c[1] = 0;
-        i32 sel = self->f2c[pl];
-        f32 w;
-        if (ci == sel) {
+        if (ci == f2c[pl]) {
           u32 sh = g_unk00ad6974 != 0 ? 0xff - 0x40 : 0xff;
           SmartTextEx(g_unk00936e6c, cx, sy + 0.075f, 1.0f, sc, sc, sc, align,
                       sh, sh, sh, 1.0f, 1, 0, 0, 0x80);
           SmartTextEx(g_unk00936e70, cx, sy - 0.075f, 1.0f, sc, sc, sc, align,
                       sh, sh, sh, 1.0f, 1, 0, 0, 0x80);
-          w = c[0] == 'W' ? 0.7f : 1.0f;
-        } else if (ci <= sel || ci < last || c[0] != ' ') {
-          w = c[0] == 'W' ? 0.7f : 1.0f;
-        } else {
+        } else if (ci > f2c[pl] && ci >= last && c[0] == ' ') {
           c[0] = '.';
-          w = 1.0f;
         }
-        f32 sz = (f32)(w * 0.5);
-        sz = (c[0] == 'M' ? 0.9f : 1.0f) * sz;
-        SmartTextEx(c, cx, sy, 1.0f, sz, 0.5f, 0.5f, align, (u8)col[pl + 2],
-                    (u8)col[pl + 4], (u8)col[pl], 0.75f, 2, 0, 0,
-                    (u16)(i64)(self->f28 * 128.0));
+        f32 sz = (c[0] == 'W' ? 0.7f : 1.0f) * 0.5;
+        sz *= c[0] == 'M' ? 0.9f : 1.0f;
+        SmartTextEx(c, cx, sy, 1.0f, sz, 0.5f, 0.5f, align, (u8)red[pl],
+                    (u8)green[pl], (u8)blue[pl], 0.75f, 2, 0, 0,
+                    (i32)(f28 * 128.0));
         rev--;
         cx += pl != 0 ? -step : step;
       }
     } else {
       char name[16];
-      GameObj_GetName(((i16 *)(self->p4 + 0x84))[pl], 0, name, 0);
-      SmartTextEx(name, tx, sy, 1.0f, 0.5f, 0.5f, 0.5f, align, (u8)col[pl + 2],
-                  (u8)col[pl + 4], (u8)col[pl], 0.75f, 2, 0, 0,
-                  (u16)(i64)(self->f28 * 128.0));
-      if (self->fc0[pl] != 0 || self->fc8[pl] != 0) {
+      GameObj_GetName(((i16 *)(p4 + 0x84))[pl], 0, name, 0);
+      SmartTextEx(name, tx, sy, 1.0f, 0.5f, 0.5f, 0.5f, align, (u8)red[pl],
+                  (u8)green[pl], (u8)blue[pl], 0.75f, 2, 0, 0,
+                  (i32)(f28 * 128.0));
+      if (fc0[pl] != 0 || fc8[pl] != 0) {
         SmartTextEx("waiting...", tx, sy + 0.07f, 1.0f, 0.25f, 0.25f, 0.25f,
-                    align, (u8)col[pl + 2], (u8)col[pl + 4], (u8)col[pl], 0.75f,
-                    2, 0, 0, (u16)(i64)(self->f28 * 128.0));
+                    align, (u8)red[pl], (u8)green[pl], (u8)blue[pl], 0.75f, 2,
+                    0, 0, (i32)(f28 * 128.0));
       }
     }
-    f32 alpha = (1.0f - self->f18[pl]) * self->f28;
+    f32 alpha = (1.0f - f18[pl]) * f28;
     DrawPanel3DObject(
         px, sy2, 1.0f, g_unk00943810, g_unk00943810, g_unk00943810, 0, 0, 0,
         (void *)(g_unk009631a8 * 0x10 + *(i32 *)(g_unk00960894 + 0x2b04)), 0,
         alpha);
-    i32 sel = ((Cls00672ed0 *)self)->Fn(pl);
+    i32 sel = ((Cls00672ed0 *)this)->Fn(pl);
     if (sel != -1) {
       if (sel != g_unk009631b8) {
         sel++;
@@ -1508,6 +1514,12 @@ struct Cls00674010 {
   }
   void FUN_00672490(i32 a, i32 b);
   void Fn(i32 i);
+  i32 State(i32 i) const {
+    if (f6c[i] == 0.0f) {
+      return f4c[i];
+    }
+    return 0x10;
+  }
 };
 void FUN_0060ff20(i32 i, i32 v);
 void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
@@ -1700,7 +1712,7 @@ void Cls00674420::Fn() {
   g_unk00ad29f4[2] = 0.0f;
   g_unk00ad29f4[1] = 0.0f;
   g_unk00ad29f4[0] = 0.0f;
-  for (i32 k = 0; k != 2; k++) {
+  for (i32 k = 0; k < 2; k++) {
     u32 *p = (u32 *)&g_unk00a96388[2] + k * 0x18;
     u32 b = p[-1] | p[1];
     u32 a = p[2] | p[0];

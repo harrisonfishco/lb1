@@ -128,7 +128,6 @@ Vec3At514820 Vec3At514820::Add(const Vec3At514820 &o) {
 }
 
 extern f32 SeekValF(f32 current, f32 target, f32 rate);
-extern const f32 g_c85caec;
 
 struct SeekSixAt514880 {
   f32 cur[6];
@@ -155,19 +154,16 @@ struct Unk_00514870_s {
 // FUNCTION: LEGOBATMAN 0x00514870
 f32 Unk_00514870_s::Get() { return value; }
 
-// STUB: LEGOBATMAN 0x00514880
+// FUNCTION: LEGOBATMAN 0x00514880
 void SeekSixAt514880::Update(f32 dt) {
   f32 bestVal = 0.0f;
-  f32 diff;
   i32 i;
   dt = dt * 100.0;
   best = 0;
   for (i = 0; i < 6; i++) {
-    diff = SeekValF(cur[i], tgt[i], dt);
-    cur[i] = diff;
-    diff = diff - tgt[i];
-    f32 mag;
-    if ((mag = NuFabs(diff)) < g_c85caec) {
+    cur[i] = SeekValF(cur[i], tgt[i], dt);
+    f32 d = NuFabs(cur[i] - tgt[i]);
+    if (d < 0.001f) {
       tgt[i] = NuRandFloat();
     }
     if (cur[i] > bestVal) {
@@ -310,9 +306,6 @@ struct Unk_00514ad0_s {
 
 // FUNCTION: LEGOBATMAN 0x00514ad0
 void Unk_00514ad0_s::Set(i32 v) { value = v; }
-
-// GLOBAL: LEGOBATMAN 0x0085caec
-extern const f32 g_unk0085caec;
 
 struct Unk_00514ae0_s {
   u8 unk_00[8];

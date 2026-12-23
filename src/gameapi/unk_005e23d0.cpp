@@ -700,18 +700,17 @@ void FUN_005e3410(Unk5e30f0World *w) {
     return;
   for (i = 0; i < w->tblcount; i++) {
     if (NuRandFloat() < w->tbl[i].n * 0.0078125 * (f64)0.8f * rate) {
-      Unk5e3410Ent *e = &w->tbl[i];
-      i32 k = (i32)(NuRandFloat() * e->n);
+      i32 k = (i32)(NuRandFloat() * w->tbl[i].n);
       AddVariableShotDebrisEffectTimed1(
           ((Unk5e2e90World *)w)->p138->effects[g_unk0096664c * 5],
-          (f32 *)&e->pts[k], 0x35, g_unk00a95fe0, 0, 0, 0);
+          (f32 *)&w->tbl[i].pts[k], 0x35, g_unk00a95fe0, 0, 0, 0);
     }
   }
   for (j = 0; j < 8; j++) {
-    char *o = g_unk00ab3960[j];
-    if (o != 0 && (*(u8 *)(o + 0x1fc) & 0x80) != 0 &&
-        *(i8 *)(o + 0x9db) != g_unk00960494 && g_unk00ac74f4 != 0 &&
-        g_unk00ac74f4(o) != 0) {
+    if (g_unk00ab3960[j] != 0 &&
+        (*(u8 *)(g_unk00ab3960[j] + 0x1fc) & 0x80) != 0 &&
+        *(i8 *)(g_unk00ab3960[j] + 0x9db) != g_unk00960494 &&
+        g_unk00ac74f4 != 0 && g_unk00ac74f4(g_unk00ab3960[j]) != 0) {
       f32 best = g_unk00851344;
       for (i = 0; i < w->tblcount; i++) {
         f32 d = NuVecDist(w->tbl[i].pts, (nuvec_s *)(g_unk00ab3960[j] + 0x80),
@@ -719,9 +718,8 @@ void FUN_005e3410(Unk5e30f0World *w) {
         if (d < best)
           best = d;
         if (w->tbl[i].n != 1) {
-          Unk5e3410Ent *e = &w->tbl[i];
-          d = NuVecDist(&e->pts[e->n - 1], (nuvec_s *)(g_unk00ab3960[j] + 0x80),
-                        &tmp);
+          d = NuVecDist(&w->tbl[i].pts[w->tbl[i].n - 1],
+                        (nuvec_s *)(g_unk00ab3960[j] + 0x80), &tmp);
           if (d < best)
             best = d;
         }
@@ -729,9 +727,8 @@ void FUN_005e3410(Unk5e30f0World *w) {
       if (best < g_unk00961724) {
         if (best <= 0.0f)
           best = g_unk00867c08;
-        f32 s =
-            NuFmin(g_unk00851af4, NuFmax((f32)(0.05f / best), g_unk0085caec));
-        FUN_005e2de0((Unk5e2de0A *)w, (Unk5e2de0B *)g_unk00ab3960[j], s);
+        FUN_005e2de0((Unk5e2de0A *)w, (Unk5e2de0B *)g_unk00ab3960[j],
+                     NuFmin(0.2f, NuFmax(0.05f / best, 0.001f)));
         if (best < g_unk00961728)
           ConstantRumble(g_unk00ab3960[j],
                          (1.0f - best / g_unk00961728) * g_unk0096172c, 0.0f);

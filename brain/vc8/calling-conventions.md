@@ -131,6 +131,11 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
 - [confirmed] **A `u8` parameter declared wider** changes which parameter the caller
   hoists into a callee-saved register (0x6c48f0, 0x6c5410).
 
+- [confirmed] **The exception: an `inline` callee** (a COMDAT the linker may replace). VC8 does not use
+  its register summary, so a caller that saves a value in `esi`/`edi` across a same-unit callee which
+  leaves scratch registers alone had an `inline` one. saga-pc's
+  [`calls-and-hooks.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/calls-and-hooks.md).
+
 ## `this`, imports and members
 
 - [confirmed] **`mov eax, ecx` at entry** of a member function usually means it returns

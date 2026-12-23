@@ -624,12 +624,12 @@ struct ShaderParseBigOwner {
   u32 *link;
   ShaderParsePool *pool;
   void FlushText();
-  void PushBig(u32 a1, u32 a2, const char *s1, u32 a4, u32 a5, const char *s2,
+  void PushBig(u32 a1, u32 a2, u32 a3, const char *s1, u32 a5, const char *s2,
                u32 a7, u32 a8);
 };
 
-// STUB: LEGOBATMAN 0x0069eb40
-void ShaderParseBigOwner::PushBig(u32 a1, u32 a2, const char *s1, u32 a4,
+// FUNCTION: LEGOBATMAN 0x0069eb40
+void ShaderParseBigOwner::PushBig(u32 a1, u32 a2, u32 a3, const char *s1,
                                   u32 a5, const char *s2, u32 a7, u32 a8) {
   FlushText();
   char *a;
@@ -648,7 +648,7 @@ void ShaderParseBigOwner::PushBig(u32 a1, u32 a2, const char *s1, u32 a4,
     n = (ShaderParseBig *)x;
     n->w2 = a1;
     n->w3 = a2;
-    n->w4 = (u32)s1;
+    n->w4 = a3;
     n->w6 = a5;
     n->s2 = b;
     n->w0 = 3;
@@ -1689,8 +1689,8 @@ void ShaderCompilerParser::ParseDeclaration(
     case 21:
       if (token.Equals(")")) {
         ((ShaderParseBigOwner *)this)
-            ->PushBig(flags, type, (const char *)count, (u32)name, semantic,
-                      custom, vertex, pixel);
+            ->PushBig(flags, type, count, name, semantic, custom, vertex,
+                      pixel);
       }
       state = 26;
       break;
@@ -2325,15 +2325,10 @@ ShaderCompilerParser::LoadInclude(const char *name) {
   char path[256];
   int file = 0;
   i32 cursor = 0;
-
-  bool more = NextIncludeDirectory(include_directories, &cursor, directory);
-  while (more) {
-    if (file != 0) {
-      break;
-    }
+  while (NextIncludeDirectory(include_directories, &cursor, directory) &&
+         file == 0) {
     sprintf(path, "%s\\%s", directory, name);
     file = NuFileOpen(path, 0);
-    more = NextIncludeDirectory(include_directories, &cursor, directory);
   }
   i32 size = (i32)NuFileOpenSize(file);
   if (size <= 0) {

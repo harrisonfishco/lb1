@@ -28,7 +28,7 @@ i32 FUN_00531ff0(void) {
 }
 
 static i32 FUN_00532160(u32 *out);
-i32 FUN_00532210(u32 *out);
+static i32 FUN_00532210(u32 *out);
 
 typedef void *(__stdcall *Unk532160CreateDCFn)(const char *, void *, void *,
                                                void *);
@@ -89,8 +89,8 @@ struct Unk532060Open {
 typedef i32(__stdcall *Unk532060EnumFn)(void *, u32, Unk532060Dev *, u32);
 typedef i32(__stdcall *Unk532060OpenFn)(Unk532060Open *);
 
-static i32 FUN_00532060(u32 *adapter, Unk532060OpenFn open,
-                        Unk532060EnumFn enumDevices, u32 *vidpn);
+static i32 FUN_00532060(u32 *adapter, Unk532060OpenFn open, u32 *vidpn,
+                        Unk532060EnumFn enumDevices);
 
 struct Unk532210Escape {
   void *adapter;
@@ -109,8 +109,8 @@ struct Unk532210Buf {
 typedef i32(__stdcall *Unk532210EscapeFn)(Unk532210Escape *);
 
 // FUNCTION: LEGOBATMAN 0x00532060
-static i32 FUN_00532060(u32 *adapter, Unk532060OpenFn open,
-                        Unk532060EnumFn enumDevices, u32 *vidpn) {
+static i32 FUN_00532060(u32 *adapter, Unk532060OpenFn open, u32 *vidpn,
+                        Unk532060EnumFn enumDevices) {
   Unk532060Dev dd;
   Unk532060Open oa;
   u32 i;
@@ -141,10 +141,11 @@ static i32 FUN_00532060(u32 *adapter, Unk532060OpenFn open,
   return 0x80004005;
 }
 
-// STUB: LEGOBATMAN 0x00532210
-i32 FUN_00532210(u32 *out) {
+// FUNCTION: LEGOBATMAN 0x00532210
+static i32 FUN_00532210(u32 *out) {
   u32 adapter = 0;
-  u32 vidpn[2] = {0};
+  u32 vidpn = 0;
+  i32 ok = 0;
   void *user32 = LoadLibraryA("user32.dll");
   if (user32 == 0) {
     printf("ERROR: Could Not Load user32.dll\n");
@@ -166,7 +167,7 @@ i32 FUN_00532210(u32 *out) {
       (Unk532210EscapeFn)GetProcAddress(gdi32, "D3DKMTEscape");
   Unk532060OpenFn open =
       (Unk532060OpenFn)GetProcAddress(gdi32, "D3DKMTOpenAdapterFromHdc");
-  if (open == 0 || escape == 0) {
+  if (escape == 0 || open == 0) {
     printf("ERROR: \n");
     if (escape == 0) {
       printf("\tCould Not Find D3DKMTEscape in gdi32.dll\n");
@@ -176,7 +177,7 @@ i32 FUN_00532210(u32 *out) {
     }
     return 0x80004005;
   }
-  if (FUN_00532060(&adapter, open, enumDevices, vidpn) != 0) {
+  if (FUN_00532060(&adapter, open, &vidpn, enumDevices) != 0) {
     FreeLibrary(user32);
     FreeLibrary(gdi32);
     printf("ERROR: Could Not Get Primary Adapter Handle\n");
@@ -186,7 +187,8 @@ i32 FUN_00532210(u32 *out) {
   memset(&buf, 0, sizeof(buf));
   buf.w[0x35] = 0x140;
   buf.w[0x36] = 0x140;
-  Unk532210Escape esc = {0};
+  Unk532210Escape esc;
+  memset(&esc, 0, sizeof(esc));
   buf.w[0] = 0x80;
   buf.w[1] = 0x10000;
   buf.w[2] = 0x3000003;
@@ -200,11 +202,10 @@ i32 FUN_00532210(u32 *out) {
   esc.adapter = (void *)adapter;
   esc.data = &buf;
   esc.size = sizeof(buf);
-  i32 ok = 1;
+  esc.type = 0;
   if (escape(&esc) >= 0) {
-    *out = buf.w[0x36];
-  } else {
-    ok = 0;
+    *out = buf.w[0x37];
+    ok = 1;
   }
   FreeLibrary(user32);
   FreeLibrary(gdi32);

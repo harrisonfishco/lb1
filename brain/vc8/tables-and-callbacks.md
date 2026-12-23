@@ -12,6 +12,9 @@ Parser keyword tables, condition tables, gizmo registration and how to name the 
   the exe registers as `CamTiltHeight`/`ManCam_MAX_X`. `make match` cannot see
   the mix-up (#328).
 - [confirmed] **Condition tables**: {keyword, condition, init} triples.
+- [confirmed] **The table fixes a callback's signature; check it first**. An Action handler takes `sys,
+  processor, packet, params, count, init`. A "float parameter" in a dead argument slot means the
+  signature is wrong (0x00501c60).
 - [confirmed] **Table entries can be far apart**: a condition's init may live in another
   file (GotCnxCapabilityInit at 0x475e20).
 - [confirmed] **Half of all keyword-table callbacks are missing from ghidra**: don't

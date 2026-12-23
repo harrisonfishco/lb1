@@ -2284,19 +2284,18 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x006451c0
+// FUNCTION: LEGOBATMAN 0x006451c0
 i32 FUN_006451c0(GameObject_s *obj, i32 target) {
   u8 mode = OF(obj, u8, 0x9d9);
-  i16 r;
   if (mode == 0) {
-    r = OF(obj, u16, 0x58) =
+    OF(obj, u16, 0x246) = OF(obj, u16, 0x58) =
         SeekRot(OF(obj, u16, 0x58), OF(obj, u16, 0x5a), 12.0f);
   } else if (mode == 5) {
     void *o = OF(obj, void *, 0x9a8);
     if (o != 0)
       OF(obj, u16, 0x5a) = NuAtan2D(OF(o, f32, 0x80) - OF(obj, f32, 0x80),
                                     OF(o, f32, 0x88) - OF(obj, f32, 0x88));
-    r = OF(obj, u16, 0x58) =
+    OF(obj, u16, 0x246) = OF(obj, u16, 0x58) =
         SeekRot(OF(obj, u16, 0x58), OF(obj, u16, 0x5a), 8.0f);
   } else {
     if (mode != 2 && mode != 3 && mode != 6)
@@ -2314,8 +2313,8 @@ i32 FUN_006451c0(GameObject_s *obj, i32 target) {
       if (OF(OF(obj, void *, 0x112c), f32, 0x28) > 0.0f)
         OF(obj, u16, 0x58) =
             TurnRot(a, target, (i32)(OF(obj, f32, 0x988) * 16384.0 * 8.0), 0);
-      r = SeekRot(OF(obj, u16, 0x246), OF(obj, u16, 0x58), 10.0f);
-      OF(obj, u16, 0x246) = r;
+      OF(obj, u16, 0x246) =
+          SeekRot(OF(obj, u16, 0x246), OF(obj, u16, 0x58), 10.0f);
       OF(obj, u16, 0x5a) = OF(obj, u16, 0x58);
       return 0;
     }
@@ -2326,17 +2325,21 @@ i32 FUN_006451c0(GameObject_s *obj, i32 target) {
                        OF(o, f32, 0x64) - OF(obj, f32, 0x64));
       OF(obj, u16, 0x58) = TurnRot(
           OF(obj, u16, 0x58), a, (i32)(OF(obj, f32, 0x988) * 16384.0 * 8.0), 0);
+      OF(obj, u16, 0x246) =
+          SeekRot(OF(obj, u16, 0x246), OF(obj, u16, 0x58), 10.0f);
+      OF(obj, u16, 0x5a) = OF(obj, u16, 0x58);
+      return 1;
     } else {
       if (OF(OF(obj, void *, 0x112c), f32, 0x28) > 0.0f) {
-        u16 cur = OF(obj, u16, 0x58);
         OF(obj, u16, 0x58) =
-            TurnRot(cur, target, (i32)(OF(obj, f32, 0x988) * 16384.0 * 8.0), 0);
+            TurnRot(OF(obj, u16, 0x58), target,
+                    (i32)(OF(obj, f32, 0x988) * 16384.0 * 8.0), 0);
       }
     }
-    r = SeekRot(OF(obj, u16, 0x246), OF(obj, u16, 0x58), 10.0f);
+    OF(obj, u16, 0x246) =
+        SeekRot(OF(obj, u16, 0x246), OF(obj, u16, 0x58), 10.0f);
     OF(obj, u16, 0x5a) = OF(obj, u16, 0x58);
   }
-  OF(obj, u16, 0x246) = r;
   return 1;
 }
 

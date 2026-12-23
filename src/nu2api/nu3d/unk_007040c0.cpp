@@ -990,7 +990,7 @@ static void PostShadowMakePlaneFromNormal(const NUVEC4 *origin,
   plane->w = -NuGeometryVecDot((const NUVEC *)origin, (const NUVEC *)plane);
 }
 
-// STUB: LEGOBATMAN 0x00706470
+// FUNCTION: LEGOBATMAN 0x00706470
 i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners,
                             NUVEC4 *planes) {
   f32 extrusion = -PostShadowPlaneExtrusion;
@@ -1017,7 +1017,8 @@ i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners,
     a.y = point_a->y - origin->y;
     a.z = point_a->z - origin->z;
     NuVecCross((NUVEC *)&normal, (NUVEC *)&a, (NUVEC *)&b);
-    f32 dot = (normal.y * offset.y + normal.x * offset.x) + normal.z * offset.z;
+    f32 dot =
+        ((normal.x * offset.x) + (normal.y * offset.y)) + normal.z * offset.z;
     positive[face] = dot >= 0.0f ? 1 : 0;
     if (positive[face] == 0) {
       NUVEC4 inward = -normal;
@@ -3163,6 +3164,9 @@ void FUN_00729d50(Unk_00704140_buf *buf, NUMTX *out, f32 dt) {
       *mtx = *bind;
       continue;
     }
+    Unk_00704140_src *src = buf->src;
+    Unk_00704140_bone *bones = src->p16c;
+    NUMTX *parent = &out[bones[i].parent];
     nuvec_s arm = {1.0f, 0.0f, 0.0f};
     nuvec_s torque = {0.0f, 0.0f, 0.0f};
     f32 damping = 0.0f;
@@ -3170,7 +3174,6 @@ void FUN_00729d50(Unk_00704140_buf *buf, NUMTX *out, f32 dt) {
     f32 stiffness = 0.0f;
     f32 weight = 0.0f;
     f32 strength = 0.0f;
-    NUMTX *parent = &out[buf->src->p16c[i].parent];
     NuMtxMulVU0(mtx, bind, parent);
 
     nuvec_s offset;

@@ -2284,10 +2284,10 @@ f32 NuFloorF(f32 x) {
   return (f32)(t > x ? t - 1.0 : t);
 }
 
-// STUB: LEGOBATMAN 0x006890a0
+// FUNCTION: LEGOBATMAN 0x006890a0
 f32 FUN_006890a0(f32 value) {
   f32 lower = NuFloorF(value);
-  return lower == value ? value : lower + 1.0f;
+  return lower == value ? lower : lower + 1.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x00689100

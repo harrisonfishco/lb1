@@ -241,7 +241,7 @@ extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void PcKeyUp(i32 scan_code);
 extern "C" void PcKeyDown(i32 scan_code);
 
-// STUB: LEGOBATMAN 0x00528060
+// FUNCTION: LEGOBATMAN 0x00528060
 i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
   for (i32 i = 0; i < g_pcWindowCallbackCount; i++) {
     i32 handled = 0;
@@ -279,8 +279,13 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
     FUN_00527f00();
     _exit(0);
   case 0x1c:
-    if (wparam != 0) {
-    activate:
+    if (wparam == 0) {
+      wparam = 0;
+    } else {
+      wparam = 1;
+    }
+  case 6:
+    if ((u16)wparam != 0) {
       g_unk0094d3a0 = 1;
       if (FUN_0052fee0()) {
         return 0;
@@ -294,12 +299,6 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
       PCDeviceShowCursor(0);
       return 0;
     }
-  case 6:
-    if ((u16)wparam != 0) {
-      goto activate;
-    }
-    goto inactive;
-  inactive:
     g_unk0094d3a0 = 0;
     return 0;
   case 0x20:

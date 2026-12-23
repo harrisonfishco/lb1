@@ -41,6 +41,14 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
 
 - [confirmed] **`if (a) return 1; if (b) return 1; return 0;`** lays out differently from
   `if (a || b)`.
+- [confirmed] **A spilled local reloaded before the `jne`, not at the join**: the halves of the `||`
+  go through a result local, `i32 hit = A; if (hit == 0) hit = B; if (hit) f();` (0x004e29d0).
+- [confirmed] **Which copy of a repeated block VC8 keeps**: write every body out in full, no shared
+  labels. Flat `if (dir == k) { ..; goto moved; }` statements ending in `return;`, then an
+  `else if` chain for the second set, keeps the original's copy (0x00676780).
+- [confirmed] **Identical early-out arms merge into the first, the original keeps the second**: drop
+  their `return;` and let them fall out of `if (x == 0) {..} else {..}`; the test's sense matters
+  (0x006c44b0).
 - [confirmed] **`if (a && b) {...}` vs nested `if (a) { if (b) {...} }`** give different
   epilogue-tail order.
 - [confirmed] **Separate `if (x) return 0;` lines vs one `||` condition** place the shared
@@ -124,6 +132,9 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
 
 - [confirmed] **`flags & 0x80000000`** gives `jns`; `(i32)flags < 0` gives `jge`.
 - [confirmed] **`(u32)x <= 31` and `(u32)x < 32`** compile differently.
+- [confirmed] **Two arms ending in the same float-to-short store** stay separate when both
+  write `*(u16 *)&p->field = (u16)f(...)`; with `(i16)` casts VC8 merges them
+  (0x00472a70).
 - [confirmed] **`-1 - id` and `~id`** compile differently.
 - [confirmed] **`idx = file - 0x2000`** gives `add -0x2000`; `file -= 0x2000` gives
   `sub`.
@@ -131,5 +142,9 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
 - [confirmed] **`index > -1` is `cmp -1; jle`; `index >= 0` is `test; jl`.**
 - [confirmed] **`cmp count, ebx; jle` in front of a counting loop that already tests it** is
   `if (count > 0)` around the `for` (0x45e190, 0x4641d0, 0x46eee0, 0x473510).
+- [confirmed] **Ours keeps a constant 1 in a callee-saved register and the original does not**: write empty
+  `else if (x) { }` arms, not `else if (!x && !y) { if ... }` (0x004ed2d0).
+- [confirmed] **Scratch registers of a "wrong type" arm**: set `invalid = 1` in the switch and test
+  `if (invalid) zero; else {...}` after it (0x0058c560, saga-pc's `rtlCalcLights`).
 - [confirmed] **Two bail-out tests that jump to different copies of the epilogue** are two
   `if`s with a `return` each, not one `a || b` (0x57c890, 89 to 25 instructions off).

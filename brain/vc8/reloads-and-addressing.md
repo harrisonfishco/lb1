@@ -128,5 +128,8 @@ is referenced, minus pressure x weight where it only lives through; declaration 
   pointer** was a local assigned in the statement before the call. Written inside the
   argument list, VC8 moves other loads ahead of it (`void *next = geometry->next;` in
   0x00721e50 and 0x00721ff0, `bolt` in 0x004d57f0).
+- [confirmed] **A member loaded after a call in the same comparison** needs the call's
+  result in a local first: `i32 ix = Get(); if (menu != &menus[1] + ix)`. With the call
+  inside the comparison the member is loaded before it (0x00516830).
 - [confirmed] **An argument that is the field just stored**: pass `p->f` again, not the
   global or local it came from (0x64b1f0).

@@ -2375,7 +2375,7 @@ struct MvAnim004cab90 {
   i16 s1302;
 };
 
-// STUB: LEGOBATMAN 0x004cab90
+// FUNCTION: LEGOBATMAN 0x004cab90
 static void Unk_004cab90(MvAnim004cab90 *o) {
   if (GetAnimBlendMode() == 1) {
     return;
@@ -2384,27 +2384,32 @@ static void Unk_004cab90(MvAnim004cab90 *o) {
   if (b == -1 && o->req42 != o->cur40) {
     u32 rf = APIActionInfo[o->req42].flags;
     if (((rf & 7) != 0 || o->req42 == 1 || o->req42 == 0x19) &&
-        (APIActionInfo[o->cur40].flags & 7) != 0 && (rf & 4) == 0) {
-      i16 pend = o->s1300;
-      if (pend != -1) {
-        f32 t = o->f1218 - FRAMETIME;
-        o->f1218 = t;
-        if (t <= 0.0f) {
-          o->s1300 = -1;
+        (APIActionInfo[o->cur40].flags & 7) != 0) {
+      if ((rf & 4) == 0) {
+        i16 pend = o->s1300;
+        if (pend != -1) {
+          f32 t = o->f1218 - FRAMETIME;
+          o->f1218 = t;
+          if (t <= 0.0f) {
+            o->s1300 = -1;
+          } else {
+            o->req42 = pend;
+          }
         } else {
-          o->req42 = pend;
+          o->f1218 = 0.1f;
+          if (o->b39 == 0) {
+            if ((o->cur40 == 3 &&
+                 (o->req42 == 0 || o->req42 == 4 || o->req42 == 1)) ||
+                (o->cur40 == 0x17 &&
+                 (o->req42 == 0x40 || o->req42 == 0x3f || o->req42 == 0x19))) {
+              o->req42 = o->cur40;
+              o->s1300 = o->cur40;
+            }
+          }
         }
       } else {
         o->f1218 = 0.1f;
-        if (o->b39 == 0) {
-          if ((o->cur40 == 3 &&
-               (o->req42 == 0 || o->req42 == 4 || o->req42 == 1)) ||
-              (o->cur40 == 0x17 &&
-               (o->req42 == 0x40 || o->req42 == 0x3f || o->req42 == 0x19))) {
-            o->req42 = o->cur40;
-            o->s1300 = o->cur40;
-          }
-        }
+        o->s1300 = -1;
       }
     } else {
       o->f1218 = 0.1f;
@@ -2415,9 +2420,9 @@ static void Unk_004cab90(MvAnim004cab90 *o) {
     o->s1300 = -1;
   }
   if (o->s1300 == -1 && o->req42 != o->cur40) {
-    i16 cur = o->cur40;
     u32 rf = APIActionInfo[o->req42].flags;
-    if ((rf & 7) != 0 && (cur == 1 || cur == 0x19) && (rf & 4) == 0) {
+    if ((APIActionInfo[o->req42].flags & 7) != 0 &&
+        (o->cur40 == 1 || o->cur40 == 0x19) && (rf & 4) == 0) {
       if (b != -1) {
         f32 t = o->f121c - FRAMETIME;
         o->f121c = t;
@@ -2428,10 +2433,11 @@ static void Unk_004cab90(MvAnim004cab90 *o) {
         }
       } else {
         o->f1218 = 0.1f;
-        if (o->b39 == 0 && (cur == 1 || cur == 0x19) &&
-            (APIActionInfo[o->req42].flags & 3) != 0) {
-          o->req42 = cur;
-          o->s1302 = cur;
+        if (o->b39 == 0 && (o->cur40 == 1 || o->cur40 == 0x19) &&
+            ((APIActionInfo[o->req42].flags & 1) ||
+             (APIActionInfo[o->req42].flags & 2))) {
+          o->req42 = o->cur40;
+          o->s1302 = o->cur40;
         }
       }
       return;
@@ -2696,7 +2702,7 @@ void Unk_004cbb40(MoveObj *object, nuvec_s *out) {
   *out = object->collision_position;
 }
 
-// STUB: LEGOBATMAN 0x004cbb70
+// FUNCTION: LEGOBATMAN 0x004cbb70
 // from saga-pc legogame/move.cpp FireCode
 static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
                      f32 delay_threshold) {
@@ -2711,7 +2717,6 @@ static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
   f32 range;
   f32 range_squared;
   f32 lead;
-  f32 progress;
   i32 bolt_id;
   i32 target_mode;
   i32 angle;
@@ -2729,8 +2734,8 @@ static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
     return;
   }
   if (object->character_context == 0x36) {
-    progress = 1.0f - object->context_timer / object->context_duration;
-    if (progress > (f64)0.2f && progress < 0.666f) {
+    lead = 1.0f - object->context_timer / object->context_duration;
+    if (lead > (f64)0.2f && lead < 0.666f) {
       return;
     }
   }
@@ -2743,20 +2748,19 @@ static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
     bolt_id = PlayerItems_GetSlotValue((Unk415bc0Obj *)object,
                                        FireBoltCreatureMinikit);
   } else if ((object->character_data->model_flags & 0x2000) != 0) {
-    bolt_id = PlayerItems_GetSlotValue(
-        (Unk415bc0Obj *)object,
-        (object->character_data->config->flags_148 & 0x200000) != 0
-            ? FireBoltCreatureLarge
-            : FireBoltCreatureSmall);
+    if ((object->character_data->config->flags_148 & 0x200000) != 0) {
+      bolt_id = PlayerItems_GetSlotValue((Unk415bc0Obj *)object,
+                                         FireBoltCreatureLarge);
+    } else {
+      bolt_id = PlayerItems_GetSlotValue((Unk415bc0Obj *)object,
+                                         FireBoltCreatureSmall);
+    }
   } else {
     bolt_id = PlayerItems_GetSlotValue((Unk415bc0Obj *)object,
                                        FireBoltCreatureDefault);
   }
   bolt = (MoveBolt *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
-  target_mode = 1;
-  if ((bolt->flags & 0x4000) != 0) {
-    target_mode = 0;
-  }
+  target_mode = (bolt->flags & 0x4000) != 0 ? 0 : 1;
   if ((object->flags_1fc & 0x80) != 0 || Techno_GetFlag25(object) != 0) {
     BoltSys->shoot_direction(object, &direction, bolt);
     range =
@@ -2777,8 +2781,9 @@ static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
             (target->character_data->model_flags & 0x2000) != 0) {
           angle = NuAtan2D(target->velocity_x, target->velocity_z) + 0x4000;
           NuVecRotateY(&lateral, &v001, angle);
-          lead = MoveFabs(lateral.z * direction.z + lateral.x * direction.x) *
-                 0.5 * bolt->duration;
+          lead = MoveFabs(lateral.x * direction.x + lateral.z * direction.z);
+          f64 half = lead * 0.5;
+          lead = half * bolt->duration;
           position.x = target->collision_position.x + target->velocity_x * lead;
           position.y = target->collision_position.y + target->velocity_y * lead;
           position.z = target->collision_position.z + target->velocity_z * lead;

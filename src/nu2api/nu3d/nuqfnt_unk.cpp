@@ -527,7 +527,7 @@ void FUN_0072d530(Unk0072e970Buf *buf, Unk0072ee60Anim *anim, f32 t, i32 a,
 void FUN_0070d900(Unk0072ee60Anim *anim, f32 t, Unk0072e970Buf *buf, f32 w,
                   i32 a, i32 b, f32 *out, Unk0072e970Obj *obj);
 
-// STUB: LEGOBATMAN 0x0072ee60
+// FUNCTION: LEGOBATMAN 0x0072ee60
 void FUN_0072ee60(Unk0072e970Obj *obj, Unk0072ee60Anim *a1, f32 t1,
                   Unk0072ee60Anim *a2, f32 t2, f32 w, void *a4, void *a5,
                   void *a6, void *a7, void *a8) {
@@ -546,12 +546,20 @@ void FUN_0072ee60(Unk0072e970Obj *obj, Unk0072ee60Anim *a1, f32 t1,
     QuatPushes[NumQuatPushes++] = ForceEulerToQuat;
     ForceEulerToQuat = nv;
   } else {
-    Unk_006fceb0();
+    NuErrorUnk006fceb0();
   }
   FUN_0072d530(&buf, a1, t1, 1, 0.0f, 0, obj, blend);
   buf.joint_count = a2->count;
-  f32 adjusted = t2 - 1.0;
-  FUN_0070d900(a2, adjusted, &buf, w, obj->f168, 0, blend, obj);
+  // FUN_0072d530's joint range, with no first joint (as in FUN_0072e970).
+  i32 first_joint = 0;
+  i32 joints;
+  if (first_joint != 0) {
+    joints = first_joint + 1;
+  } else {
+    joints = obj->f168;
+  }
+  joints -= first_joint;
+  FUN_0070d900(a2, t2 - 1.0f, &buf, w, joints, first_joint, blend, obj);
   if (a4 != NULL && JointProcAnimFn != NULL) {
     JointProcAnimFn(&buf, obj, a4, a5);
   }
@@ -1435,7 +1443,8 @@ extern "C" i64 NuFileOpenSize(i32 id);
 extern "C" void *NuPtrBlockFix(void *block);
 i32 NuFileReadInt(int file);
 u32 NuFileReadUnsignedInt(int file);
-extern void FUN_006fcea0(...);
+// Stand-in for 0x006fcea0 (empty, lives in numainfilter_gen_unk.cpp).
+static void FUN_006fcea0(...) {}
 extern void FUN_006fcec0(...);
 i32 FUN_006f0520(u32 *buf, u32 end, i32 file, char *path, void *scene);
 i32 NuTexCreateNative(void *tex);
@@ -1665,9 +1674,9 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
           goto fail;
         }
       }
-      NuFileClose(file);
-      file = -1;
     }
+    NuFileClose(file);
+    file = -1;
   } else {
     data_start = (u32)data;
     version = data[2];

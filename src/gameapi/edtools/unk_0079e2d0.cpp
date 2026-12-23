@@ -1530,16 +1530,15 @@ static inline f32 SplineSafeDivide(f32 numerator, f32 denominator) {
     if (a.z >= pz && b.z >= pz) {                                              \
       crossings++;                                                             \
     } else if (a.z >= pz || b.z >= pz) {                                       \
-      f32 dx = b.x - a.x;                                                      \
-      t = SplineSafeDivide(px - a.x, dx);                                      \
-      f32 hit = (a.z - b.z) * t + b.z;                                         \
+      t = SplineSafeDivide(px - a.x, b.x - a.x);                               \
+      f32 hit = (b.z - a.z) * t + a.z;                                         \
       if (hit >= pz) {                                                         \
         crossings++;                                                           \
       }                                                                        \
     }                                                                          \
   }
 
-// STUB: LEGOBATMAN 0x0079f210
+// FUNCTION: LEGOBATMAN 0x0079f210
 i32 SplineObject::ContainsPoint(VuVec *point) {
   SplinePointList *list = &points;
   i32 i = 0;
@@ -3643,7 +3642,7 @@ i32 LevelEditor::LoadState(VARIPTR *buffer, VARIPTR *buffer_end_in,
   return result;
 }
 
-// STUB: LEGOBATMAN 0x007a3550
+// FUNCTION: LEGOBATMAN 0x007a3550
 i32 LevelEditor::Save() {
   if (active == 0) {
     return 0;
@@ -3662,8 +3661,11 @@ i32 LevelEditor::Save() {
               scenes[scene].name, suffix);
       if ((scenes[scene].flags & 2) && save_filename) {
         buffer_cursor = buffer_begin;
-        void *data = buffer_cursor.void_ptr;
-        i32 file = NuMemFileOpen(data, buffer_end.addr - (u32)data, 1);
+        VARIPTR *cursor = &buffer_cursor;
+        VARIPTR *limit = &buffer_end;
+        i32 room = limit->addr - cursor->addr;
+        void *data = cursor->void_ptr;
+        i32 file = NuMemFileOpen(data, room, 1);
         if (file != 0) {
           EdFileOutputStream stream;
           stream.Open(file);
@@ -3837,6 +3839,8 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
   i32 object_count;
   i32 count;
   i32 index;
+  EdClass *source_class;
+  i32 object_index;
   void *object;
 
   if (stream.mode == 2) {
@@ -3910,7 +3914,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
         if (stream.BeginBlock("ObjectList") != NULL) {
           char class_name[128];
           stream.SerialiseString(class_name, sizeof(class_name));
-          EdClass *source_class = FindClass(source, class_name);
+          source_class = FindClass(source, class_name);
           EdClass *object_class =
               FindClass(this, MapClassName(this, source_class->name));
           if (object_class != NULL && object_class->object_interface != NULL) {
@@ -3920,7 +3924,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
               Unk_007958e0();
               object_count = 0;
             }
-            for (i32 object_index = 0; object_index < object_count;
+            for (object_index = 0; object_index < object_count;
                  object_index++) {
               if (stream.version > 5) {
                 stream.BeginBlock("Object");
@@ -3966,13 +3970,13 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
       }
     } else {
       for (index = 0; index < source->class_count; index++) {
-        EdClass *source_class = source->GetClass(index);
+        source_class = source->GetClass(index);
         EdClass *object_class =
             FindClass(this, MapClassName(this, source_class->name));
         if (object_class != NULL && object_class->object_interface != NULL) {
           if (stream.BeginBlock("ObjectList") != NULL) {
             stream.SerialiseBuffer(&object_count, sizeof(object_count), 1);
-            for (i32 object_index = 0; object_index < object_count;
+            for (object_index = 0; object_index < object_count;
                  object_index++) {
               stream.SerialiseBuffer(&object_flags, sizeof(object_flags), 1);
               if (object_flags & 0x2000000) {

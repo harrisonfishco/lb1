@@ -1999,7 +1999,7 @@ void Unk_006c42c0(MENU *menu) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006c44b0
+// FUNCTION: LEGOBATMAN 0x006c44b0
 void Unk_006c44b0(MENU *menu) {
   if (menu->cancel_pressed != 0) {
     MenuCancelVideo();
@@ -2011,16 +2011,14 @@ void Unk_006c44b0(MENU *menu) {
       if (g_unk0094c0bb != 0) {
         if (g_unk0094c0b5 == 0) {
           MenuSFX = MENUSFX_MENUNOENTRY;
-          return;
+        } else {
+          MenuSFX = MENUSFX_MENUMOVE;
+          g_unk00ad7294.f20 = g_unk00ad7294.f20 == 0;
+          g_unk009d0f40 = 0;
         }
-        MenuSFX = MENUSFX_MENUMOVE;
-        g_unk00ad7294.f20 = g_unk00ad7294.f20 == 0;
-        g_unk009d0f40 = 0;
+      } else if (!(u8)MenuCanChangeMultisample()) {
+        MenuSFX = MENUSFX_MENUNOENTRY;
       } else {
-        if (!(u8)MenuCanChangeMultisample()) {
-          MenuSFX = MENUSFX_MENUNOENTRY;
-          return;
-        }
         MenuSFX = MENUSFX_MENUMOVE;
         i32 index = g_unk009d0f40;
         if (menu->left_pressed != 0) {

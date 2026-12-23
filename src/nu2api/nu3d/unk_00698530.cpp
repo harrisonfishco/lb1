@@ -768,7 +768,7 @@ i32 ShaderCompilerDictionaryValue::EvaluateValue(ShaderConditionNode *node) {
 
 #include <new>
 
-// STUB: LEGOBATMAN 0x006999b0
+// FUNCTION: LEGOBATMAN 0x006999b0
 void Unk699740Interp::Expand(Unk6999b0Node *node, Unk699740Out *out) {
   Unk699740Out *saved_output = active_output;
   active_output = out;
@@ -805,13 +805,14 @@ void Unk699740Interp::Expand(Unk6999b0Node *node, Unk699740Out *out) {
         out->FUN_00699f20("\r\n");
       }
       break;
-    case 3:
-      if (((Unk00698450Table *)this)
-              ->Find(node->declaration.name, node->declaration.flags) == NULL) {
+    case 3: {
+      const char *name = node->declaration.name;
+      if (((Unk00698450Table *)this)->Find(name, node->declaration.flags) ==
+          NULL) {
         VirtualStackAllocator *arena =
             (VirtualStackAllocator *)((char *)this + 0xa44);
-        const char *name =
-            ShaderCloneArenaString(node->declaration.name, arena);
+        name = node->declaration.name;
+        name = ShaderCloneArenaString(name, arena);
         const char *custom = node->declaration.custom_semantic != NULL
                                  ? ShaderCloneArenaString(
                                        node->declaration.custom_semantic, arena)
@@ -826,14 +827,16 @@ void Unk699740Interp::Expand(Unk6999b0Node *node, Unk699740Out *out) {
                 node->declaration.pixel_register));
       }
       break;
+    }
     case 4: {
       const char *name = node->reference.name;
       i32 depth = node->reference.alias_depth;
       for (i32 i = 0; i < depth; ++i) {
         name = ((Table698350 *)this)->Find(name)->value;
       }
-      Unk699740Var *definition = (Unk699740Var *)((Unk00698450Table *)this)
-                                     ->Find(name, node->reference.flags);
+      u32 flags = node->reference.flags;
+      Unk699740Var *definition =
+          (Unk699740Var *)((Unk00698450Table *)this)->Find(name, flags);
       bool uniform = (node->reference.flags >> 5) & 1;
       if (definition == NULL && uniform) {
         definition =

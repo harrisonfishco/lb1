@@ -3012,13 +3012,13 @@ extern i32 g_unk00ac73b4;
 extern i32 g_unk00960e30;
 
 // STUB: LEGOBATMAN 0x005de070
-i32 FUN_005de070(GameObject_s *obj, WORLDINFO_s *world) {
-  i32 hits = 0;
-  i32 state = 0;
+i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
   i32 a = 0;
   i32 d = 0;
   i32 b = 0;
   i32 e = 0;
+  i32 hits = 0;
+  i32 state = 0;
   i32 nspots = 0;
   i32 i;
   i32 hit;
@@ -3029,29 +3029,24 @@ i32 FUN_005de070(GameObject_s *obj, WORLDINFO_s *world) {
   f32 radii[5];
 
   if (!(obj != NULL && ((obj->b1fc & 0x80) || (obj->flags1418 & 0x2040000)))) {
-    if (obj->i1164 == 0)
+    if (obj->i1164 == 0 ||
+        (!(obj->b1fc & 0x80) && (obj->coupled_trailer == NULL ||
+                                 !(obj->coupled_trailer->b1fc & 0x80))))
       return 0;
-    if (!(obj->b1fc & 0x80)) {
-      GameObject_s *o = obj->coupled_trailer;
-      if (o == NULL || !(o->b1fc & 0x80))
-        return 0;
-    }
   }
   i32 flag2c = (obj->p54->p24->flags14c >> 1) & 1;
   if (obj->p54->p24->flags13c & 0x1000) {
     a = 1;
+    b = 1;
   } else if (g_unk00ac73b4 == 0 && (obj->p54->model_flags & 0x2000)) {
     b = 1;
   }
-  if (!(obj->p54->model_flags & 0x2000)) {
-    GameObject_s *p = obj->p1158;
-    if (p == NULL || (p->flags1418 & 0x800) || (obj->flags1418 & 0x800))
-      d = 1;
-    else
-      a = 1;
-  } else {
+  if (!(obj->p54->model_flags & 0x2000) &&
+      (obj->p1158 == NULL || (obj->p1158->flags1418 & 0x800) ||
+       (obj->flags1418 & 0x800)))
+    d = 1;
+  else
     a = 1;
-  }
   if (obj->p54->p24->flags14c & 0x20000000) {
     a = 1;
     d = 0;
@@ -3066,38 +3061,32 @@ i32 FUN_005de070(GameObject_s *obj, WORLDINFO_s *world) {
   }
   bl = world->gizmo_blowups;
   for (i = 0; i < world->gizmo_blowup_count; i++, bl++) {
-    u32 flag2 = flag2c;
     if ((bl->flags & 1) || !(bl->flags & 0x800000) || !(bl->flags & 0x4000))
       continue;
-    u32 df = bl->draw_flags;
-    u32 df200 = df & 0x200;
-    if (df200 && flag2)
+    if ((bl->draw_flags & 0x200) && flag2c)
       continue;
-    if (a && !df200)
+    if (a && !(bl->draw_flags & 0x200))
       continue;
-    if (d && !(df & 8))
+    if (d && !(bl->draw_flags & 8))
       continue;
-    if (!b && (df & 0x202) == 0x202)
+    if (!b && (bl->draw_flags & 0x202) == 0x202)
       continue;
     if (bl->flags & 0x2040000)
       continue;
     hit = 0;
     if (bl->fb8 != 0.0f) {
       if (g_unk0096110c != 0) {
-        for (j = 0; j < nspots; j++) {
+        for (j = 0; !hit && j < nspots; j++) {
           f32 dsq = NuVecDistSqr(&bl->f58, (nuvec_s *)ptrs[j], NULL);
           f32 r = radii[j] + bl->fb8;
           if (dsq < r * r)
             hit = 1;
-          if (hit)
-            break;
         }
       } else {
-        nuvec_s dv;
-        dv.x = obj->v80.x - bl->f58.x;
-        dv.y = obj->v80.y - bl->f58.y;
-        dv.z = obj->v80.z - bl->f58.z;
-        if (bl->fb8 * bl->fb8 > dv.y * dv.y + dv.x * dv.x + dv.z * dv.z)
+        f32 dx = obj->v80.x - bl->f58.x;
+        f32 dy = obj->v80.y - bl->f58.y;
+        f32 dz = obj->v80.z - bl->f58.z;
+        if (dx * dx + dy * dy + dz * dz < bl->fb8 * bl->fb8)
           hit = 1;
       }
     } else {
@@ -3114,7 +3103,7 @@ i32 FUN_005de070(GameObject_s *obj, WORLDINFO_s *world) {
       hit_type = 4;
     }
     NUINSTANIM_UNK *anim = NuSpecialGetInstAnim(&bl->type->animated_special);
-    if (0.0f < bl->fc4) {
+    if (bl->fc4 > 0.0f) {
       bl->flags |= 0x40000;
       bl->fc0 = bl->fc4;
     } else if (anim != NULL && !(bl->flags & 0x80000)) {

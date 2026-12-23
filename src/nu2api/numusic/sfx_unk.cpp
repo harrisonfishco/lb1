@@ -129,7 +129,7 @@ struct SfxPlayInfo {
   i8 priority; // 0x0c
   u8 pad0d[5];
   i16 volume; // 0x12
-  u16 group;  // 0x14
+  i16 group;  // 0x14
   u16 pad16;
   f32 pan;             // 0x18
   f32 pitch_rnd;       // 0x1c

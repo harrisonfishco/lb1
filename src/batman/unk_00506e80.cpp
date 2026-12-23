@@ -710,7 +710,7 @@ extern u16 g_unk00936474;
 // GLOBAL: LEGOBATMAN 0x009371d0
 extern CHEAT_s g_unk009371d0;
 
-// STUB: LEGOBATMAN 0x005081e0
+// FUNCTION: LEGOBATMAN 0x005081e0
 void EvilHarbourC_Update(Unk5081e0World *world) {
   FUN_00507100();
   void *message = 0;
@@ -719,20 +719,21 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
   } else {
     g_unk507d70_boss_state = 1;
   }
-  Unk5081e0Player **player = g_unk5081e0_players;
+  i32 n = 0;
   Unk5081e0Entry *entry = g_unk5081e0_entries;
+  nuvec_s *positions[3]; // a leftover: filled, never read
   for (i32 index = 0; index < 3; index++, entry++) {
-    nuhspecial_s *beam = &g_unk5081e0_lights[index];
-    nuhspecial_s *searchlight = &g_unk5081e0_lights[index + 3];
     if (g_unk507d70_boss_state <= 1) {
-      Unk5081e0Player *p = *player;
+      Unk5081e0Player *p = g_unk5081e0_players[n];
       if (p != 0 && p->f114c != 0 && *p->f114c != 0 &&
           p->f15b0 != g_unk00936474 && !Cheat_IsOn(&g_unk009371d0)) {
-        *(*player)->f114c = 0;
+        *g_unk5081e0_players[n]->f114c = 0;
       }
       if (!(g_unk5081e0_anims[index]->flags & 1)) {
         g_unk5081e0_anims[index]->flags |= 1;
       }
+      nuhspecial_s *beam = &g_unk5081e0_lights[index];
+      nuhspecial_s *searchlight = &g_unk5081e0_lights[index + 3];
       if (!NuSpecialGetVisibilityFn(beam)) {
         NuSpecialSetVisibility(beam, 1);
       }
@@ -763,6 +764,7 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
       }
       if (entry->area != 0 && NuSpecialExistsFn(&entry->detect)) {
         nuvec_s *position = NuSpecialGetDrawPos(&entry->detect);
+        positions[index] = position;
         entry->area->x = position->x;
         entry->area->z = position->z;
       }
@@ -782,7 +784,8 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
           (entry->packet == 0 || !(entry->packet->f8 > 5.5f)) &&
           (entry->spotlight_light == 0 ||
            *(i16 *)((char *)entry->spotlight_light + 0x100) != 0)) {
-        entry->packet->f8 += FRAMETIME;
+        Obj00507520Y *packet = entry->packet;
+        packet->f8 += FRAMETIME;
         Unk5081e0Message *attack = g_unk5081e0_attack_message;
         if ((attack->state == 1.0f && (i32)entry->target == world->ai->f1698) ||
             (attack->state == 2.0f && (i32)entry->target == world->ai->f169c)) {
@@ -809,7 +812,7 @@ void EvilHarbourC_Update(Unk5081e0World *world) {
           *(void **)((char *)entry->packet + 0x84) = 0;
         }
       }
-      player++;
+      n++;
     } else {
       Unk5081e0Blowup *blowup = g_unk5081e0_blowups[index];
       if (blowup != 0 && (blowup->flags & 0x800) && g_unk507d70_boss != 0) {

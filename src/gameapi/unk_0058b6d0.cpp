@@ -2261,11 +2261,10 @@ extern NUVEC4 g_unk00ad3b80;
 // FUNCTION: LEGOBATMAN 0x0058c560
 static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
                           RTL_DATA *lighting_data) {
-  i32 slot;
   f32 strength;
   NUVEC zero;
   zero.z = zero.y = zero.x = 0.0f;
-  for (slot = 0; slot < 3; ++slot) {
+  for (i32 slot = 0; slot < 3; ++slot) {
     if (lighting_data->directional_lights[slot] != NULL) {
       i32 invalid = 0;
       switch (lighting_data->directional_lights[slot]->type) {
@@ -2309,9 +2308,9 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
         }
         break;
       default:
-        lighting_data->direction[slot].x = 0;
-        lighting_data->direction[slot].y = 0;
-        lighting_data->direction[slot].z = 1;
+        lighting_data->direction[slot].x = 0.0f;
+        lighting_data->direction[slot].y = 0.0f;
+        lighting_data->direction[slot].z = 1.0f;
         NuVecRotateX(&lighting_data->direction[slot],
                      &lighting_data->direction[slot],
                      lighting_data->directional_lights[slot]->pitch);
@@ -2326,10 +2325,10 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
       if (invalid) {
         lighting_data->intensity_vectors[slot] = zero;
       } else {
-        strength = ApplyAntilights(
-            lighting_data->directional_lights[slot], lighting_data,
-            lighting_data->directional_strengths[slot] *
-                lighting_data->directional_lights[slot]->intensity);
+        strength = lighting_data->directional_strengths[slot] *
+                   lighting_data->directional_lights[slot]->intensity;
+        strength = ApplyAntilights(lighting_data->directional_lights[slot],
+                                   lighting_data, strength);
         lighting_data->intensity_vectors[slot].x =
             lighting_data->directional_lights[slot]->ambient.x * strength;
         lighting_data->intensity_vectors[slot].y =
@@ -2346,7 +2345,7 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
                      &lighting_data->direction[slot], rotation);
     }
   }
-  for (slot = 0; slot < lighting_data->point_light_count; ++slot) {
+  for (i32 slot = 0; slot < lighting_data->point_light_count; ++slot) {
     if (lighting_data->point_lights[slot] != NULL) {
       i32 invalid = 0;
       switch (lighting_data->point_lights[slot]->type) {
@@ -2364,8 +2363,8 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
       if (invalid) {
         lighting_data->point_colours[slot] = zero;
       } else {
-        strength = lighting_data->point_lights[slot]->intensity *
-                   lighting_data->point_strengths[slot];
+        strength = lighting_data->point_strengths[slot] *
+                   lighting_data->point_lights[slot]->intensity;
         lighting_data->point_colours[slot].x =
             lighting_data->point_lights[slot]->ambient.x * strength;
         lighting_data->point_colours[slot].y =
@@ -2383,31 +2382,27 @@ static void rtlCalcLights(NUVEC *position, NUMTX *rotation, f32 scale,
                         rotation);
     }
   }
-  for (slot = 0; slot < lighting_data->spot_light_count; ++slot) {
+  for (i32 slot = 0; slot < lighting_data->spot_light_count; ++slot) {
     if (lighting_data->spot_lights[slot] != NULL) {
       i32 invalid = 0;
-      switch (lighting_data->spot_lights[slot]->type) {
-      case 9:
-
+      if (lighting_data->spot_lights[slot]->type == 9) {
         *(NUVEC *)&lighting_data->spot_positions[slot] =
             lighting_data->spot_lights[slot]->position;
-        lighting_data->spot_positions[slot].w =
-            MAX(lighting_data->spot_lights[slot]->inner_radius,
-                lighting_data->spot_lights[slot]->outer_radius);
+        strength = MAX(lighting_data->spot_lights[slot]->inner_radius,
+                       lighting_data->spot_lights[slot]->outer_radius);
+        lighting_data->spot_positions[slot].w = strength;
         *(NUVEC *)&lighting_data->spot_directions[slot] =
             lighting_data->spot_lights[slot]->direction;
         lighting_data->spot_directions[slot].w =
             lighting_data->spot_lights[slot]->cone_cosine;
-        break;
-      default:
+      } else {
         invalid = 1;
-        break;
       }
       if (invalid) {
         lighting_data->spot_colours[slot] = zero;
       } else {
-        strength = lighting_data->spot_lights[slot]->intensity *
-                   lighting_data->spot_strengths[slot];
+        strength = lighting_data->spot_strengths[slot] *
+                   lighting_data->spot_lights[slot]->intensity;
         lighting_data->spot_colours[slot].x =
             lighting_data->spot_lights[slot]->ambient.x * strength;
         lighting_data->spot_colours[slot].y =

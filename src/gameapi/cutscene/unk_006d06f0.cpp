@@ -1,5 +1,6 @@
 // gameapi/cutscene/unk_006d06f0.cpp: TU of unknown name after gcutscn.cpp
-// (cutscene event dispatch by name; "Fn" names go to a global table).
+// (its first four functions, 0x006d06f0..0x006d0a00, are in gcutscn.cpp with
+// the static trigger lists they read).
 
 #include "../../nu2api/nu3d/nu3d_types.h"
 #include "../../nu2api/nu3d/nuspecial.h"
@@ -10,163 +11,6 @@
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "cutscene_types.h"
 #include <stddef.h>
-#include <stdio.h>
-
-int NuStrNICmp(const char *a, const char *b, int n);
-
-// Empty debug prints. The linker folds every empty function into 0x006c8d40
-// (identical COMDAT folding), so one address hides several functions: an
-// external one-argument hook (call kept) and this TU's own varargs print
-// (known empty here, so the caller keeps edx live across the call).
-void Unk006c8d40(char *name);
-void CutsceneDebugPrintf(char *fmt, ...) {}
-void Unk006d0330(void *data, i32 a, i32 b);
-
-struct CutsceneFnEntry_s {
-  char *name;          // 0x0
-  void (*fn)(i32 arg); // 0x4
-};
-
-struct CutsceneNamedNode_s {
-  CutsceneNamedNode_s *next; // 0x0
-  char *name;                // 0x4
-  void *data;                // 0x8
-};
-
-// GLOBAL: LEGOBATMAN 0x00ad75dc
-extern CutsceneFnEntry_s *g_unk00ad75dc;
-
-// FUNCTION: LEGOBATMAN 0x006d06f0
-i32 Unk006d06f0(CutsceneNamedNode_s *list, char *name, i32 a, i32 b) {
-  CutsceneFnEntry_s *entry = g_unk00ad75dc;
-  if (NuStrNICmp(name, "Fn", 2) == 0) {
-    for (; entry != NULL && entry->name != NULL; entry++) {
-      if (NuStrICmp(name + 2, entry->name) == 0) {
-        Unk006c8d40(name);
-        if (entry->fn != NULL)
-          entry->fn(0);
-        return 0;
-      }
-    }
-    return 0;
-  }
-  for (CutsceneNamedNode_s *node = list; node != NULL; node = node->next) {
-    if (NuStrICmp(node->name, name) == 0) {
-      Unk006c8d40(name);
-      Unk006d0330(node->data, a, b);
-      return 0;
-    }
-  }
-  Unk006c8d40(name);
-  return 0;
-}
-
-// 0x34-byte timed events.
-struct CutsceneEvent_s {
-  char *name; // 0x00
-  i32 type;   // 0x04, 0 = always, 1 = timed
-  u8 pad8[0xc - 8];
-  u8 flags; // 0x0c, 4 = resettable, 8 = not on the first update
-  u8 pad0d[0x2e - 0xd];
-  i16 item; // 0x2e, index into the owner's item table, -1 = none
-  u8 pad30[0x34 - 0x30];
-};
-
-struct CutsceneEvents_s {
-  u8 pad0[8];
-  i32 count;               // 0x08
-  CutsceneEvent_s *events; // 0x0c
-};
-
-// 0x50-byte items.
-struct CutsceneItem_s {
-  u8 pad0[0x44];
-  u8 flags; // 0x44, bit 0 = active
-  u8 pad45[0x48 - 0x45];
-  void *data; // 0x48
-  u8 pad4c[0x50 - 0x4c];
-};
-
-struct CutsceneItems_s {
-  u8 pad0[0x20];
-  CutsceneItem_s *items; // 0x20
-};
-
-struct CutsceneEventOwner_s {
-  CutsceneEventOwner_s *next; // 0x00
-  u8 pad4[8 - 4];
-  CutsceneEvents_s *events;  // 0x08
-  u8 (*states)[4];           // 0x0c, [2] 0xff = live, [3] bit 0 = fired
-  i32 i10;                   // 0x10, CutsceneItems_s *
-  CutsceneNamedNode_s *list; // 0x14
-  u8 pad18[0x38 - 0x18];
-  u8 flags; // 0x38, bit 0 = paused
-};
-
-// FUNCTION: LEGOBATMAN 0x006d07b0
-void Unk006d07b0(CutsceneEventOwner_s *owner, char **name, u8 *flags, i32 on) {
-  char buf[32];
-  if (on) {
-    CutsceneDebugPrintf(*name, *name);
-    flags[3] |= 1;
-    Unk006d06f0(owner->list, *name, owner->i10, (i32)owner);
-  } else {
-    sprintf(buf, "reset_%s", *name);
-    CutsceneDebugPrintf(*name, buf);
-    flags[3] &= ~1;
-    Unk006d06f0(owner->list, buf, owner->i10, (i32)owner);
-  }
-}
-
-i32 Unk006ce030(CutsceneEvent_s *event, void *item, f32 *pos, f32 t);
-i32 Unk006ce380(CutsceneEvent_s *event, f32 *pos, f32 t);
-
-// GLOBAL: LEGOBATMAN 0x00ad74d4
-extern CutsceneEventOwner_s *g_unk00ad74d4;
-
-// FUNCTION: LEGOBATMAN 0x006d0850
-void Unk006d0850(f32 *a, f32 t, i32 first) {
-  for (CutsceneEventOwner_s *owner = g_unk00ad74d4; owner != NULL;
-       owner = owner->next) {
-    CutsceneEvents_s *events = owner->events;
-    CutsceneItems_s *items = (CutsceneItems_s *)owner->i10;
-    if (owner->flags & 1)
-      continue;
-    for (i32 i = 0; i < events->count; i++) {
-      CutsceneEvent_s *event = &events->events[i];
-      u8 *state = owner->states[i];
-      i32 fire = 0;
-      if (state[2] == 0xff && (!(state[3] & 1) || (event->flags & 4))) {
-        switch (event->type) {
-        case 0:
-          fire = 1;
-          break;
-        case 1:
-          if ((event->flags & 8) && first == 0 && !(state[3] & 1))
-            break;
-          if (event->item >= 0) {
-            CutsceneItem_s *item = &items->items[event->item];
-            if (!(item->flags & 1))
-              break;
-            if (item->data != NULL)
-              fire = Unk006ce030(event, item->data, a, t);
-            else
-              fire = Unk006ce030(event, item, a, t);
-          } else {
-            fire = Unk006ce380(event, a, t);
-          }
-          break;
-        }
-      }
-      if (fire) {
-        if (!(state[3] & 1))
-          Unk006d07b0(owner, &event->name, state, 1);
-      } else if ((state[3] & 1) && (event->flags & 4)) {
-        Unk006d07b0(owner, &event->name, state, 0);
-      }
-    }
-  }
-}
 
 struct CutLocType_s {
   char *name;         // 0x0
@@ -205,51 +49,6 @@ struct INSTNUGCUTSCENE_V {
 extern INSTNUGCUTSCENE *g_unk00ad7534;
 void FUN_006d0ba0(void *inst, void *sys, void *state, void *loc, f32 frame,
                   void *matrix, i32 paused);
-
-// FUNCTION: LEGOBATMAN 0x006d0a00
-i32 CutTriggerHit(f32 *pos, f32 radius, i16 amount) {
-  for (CutsceneEventOwner_s *owner = g_unk00ad74d4; owner != NULL;
-       owner = owner->next) {
-    CutsceneEvents_s *events = owner->events;
-    CutsceneItems_s *items = (CutsceneItems_s *)owner->i10;
-    if (owner->flags & 1)
-      continue;
-    for (i32 i = 0; i < events->count; i++) {
-      CutsceneEvent_s *event = &events->events[i];
-      u8 *state = owner->states[i];
-      if ((state[3] & 1) || state[2] != 0xff)
-        continue;
-      switch (event->type) {
-      case 2:
-        if (event->item >= 0) {
-          CutsceneItem_s *item = &items->items[event->item];
-          if (!(item->flags & 1))
-            break;
-          if (item->data != NULL) {
-            if (Unk006ce030(event, item->data, pos, radius) != 0) {
-              *(i16 *)state += amount;
-              if (*(i16 *)state >= *(i16 *)((u8 *)event + 8))
-                Unk006d07b0(owner, &event->name, state, 1);
-              return 1;
-            }
-          } else if (Unk006ce030(event, item, pos, radius) != 0) {
-            *(i16 *)state += amount;
-            if (*(i16 *)state >= *(i16 *)((u8 *)event + 8))
-              Unk006d07b0(owner, &event->name, state, 1);
-            return 1;
-          }
-        } else if (Unk006ce380(event, pos, radius) != 0) {
-          *(i16 *)state += amount;
-          if (*(i16 *)state >= *(i16 *)((u8 *)event + 8))
-            Unk006d07b0(owner, &event->name, state, 1);
-          return 1;
-        }
-        break;
-      }
-    }
-  }
-  return 0;
-}
 
 struct CutLocLocator_s {
   char matrix[0x40];
@@ -306,8 +105,8 @@ static void CutSceneLocatorDebrisUpdate(CutLocLocator_s *locator,
                                         CutLocSys_s *system,
                                         CutLocState_s *instance, f32 frame,
                                         numtx_s *parent) {
-  CutLocType_s *type = &system->types[locator->type_index];
-  u16 effect = type->function_index;
+  CutLocType_s *types = system->types;
+  u16 effect = types[locator->type_index].function_index;
   NUANIM_TIME2 time;
   f32 scale;
   f32 rate;
@@ -317,7 +116,7 @@ static void CutSceneLocatorDebrisUpdate(CutLocLocator_s *locator,
     return;
   }
   if (debtab[effect] == NULL) {
-    Unk_006c8d20(type->name);
+    Unk_006c8d20(types[locator->type_index].name);
   }
   if (locator->animation != NULL) {
     NuAnimDataCalcTimeV2(locator->animation, frame, &time);
@@ -383,8 +182,8 @@ static void CutSceneLocatorDebrisUpdate(CutLocLocator_s *locator,
 
 // Stand-in for 0x006cae70 (lives in gcutscn.cpp): gives FUN_006d0ba0 its
 // register convention (locator in eax, system in ecx).
-static void CutSceneLocatorVfxUpdate(CutLocLocator_s *locator,
-                                     CutLocSys_s *system,
+static void CutSceneLocatorVfxUpdate(CutLocSys_s *system,
+                                     CutLocLocator_s *locator,
                                      CutLocState_s *instance, f32 frame,
                                      numtx_s *parent) {
   i32 effect = system->types[locator->type_index].function_index;
@@ -422,6 +221,31 @@ static void CutSceneLocatorVfxUpdate(CutLocLocator_s *locator,
   }
 }
 
+struct CutLookAtTexture_s {
+  u8 pad0[8];
+  u16 *frames;     // 0x08
+  i16 frame_count; // 0x0c
+  u8 pad0e[0x20 - 0xe];
+};
+struct CutLookAtMaterial_s {
+  u8 pad0[0x74];
+  i16 texture_id; // 0x74
+};
+struct CutLookAtHierarchy_s {
+  u8 pad0[0xc];
+  CutLookAtMaterial_s **materials; // 0x0c
+  u8 pad10[0x64 - 0x10];
+  CutLookAtTexture_s *textures; // 0x64
+};
+struct CutLookAtState_s {
+  CutLookAtHierarchy_s *hierarchy; // 0x00
+  f32 blend;                       // 0x04
+  u16 character;                   // 0x08
+  u16 material;                    // 0x0a
+  u16 texture;                     // 0x0c
+};
+void NuMtlUpdate(CutLookAtMaterial_s *material);
+
 // Stand-in for 0x006cfdf0 (lives in gcutscn.cpp): gives FUN_006d0ba0 its
 // register convention (instance in edx).
 static void CutSceneLocatorLookAtUpdate(CutLocLocator_s *locator,
@@ -433,19 +257,29 @@ static void CutSceneLocatorLookAtUpdate(CutLocLocator_s *locator,
   if ((magic & 0xffffff00) != 0x414e4900) {
     return;
   }
-  char *state = (char *)instance->index;
+  CutLookAtState_s *state = (CutLookAtState_s *)instance->index;
   instGetLookAtLocatorInfo(owner, state);
-  if (*(u16 *)(state + 8) == 0 || *(void **)state == NULL) {
+  if (state->character == 0 || state->hierarchy == NULL) {
     return;
   }
-  f32 *values = NuGCutLocatorCalcMtx(locator, frame, &locator_matrix, NULL);
+  CutLookAtHierarchy_s *hierarchy = state->hierarchy;
+  f32 *values = NuGCutLocatorCalcMtx(locator, frame, joints, NULL);
   if ((locator->flags & 0x4) != 0) {
-    NuMtxPreTranslate(&locator_matrix, &locator->pivot);
+    NuMtxPreTranslate(joints, &locator->pivot);
   }
   if (parent != NULL) {
-    NuMtxMul(&locator_matrix, &locator_matrix, parent);
+    NuMtxMul(joints, joints, parent);
   }
-  NuMtxMul(&joints[0], &locator_matrix, (numtx_s *)values);
+  i32 selected = (i32)((f64)values[4] + 0.5);
+  if (state->texture == 0) {
+    return;
+  }
+  CutLookAtMaterial_s *material = hierarchy->materials[state->material - 1];
+  if (selected < hierarchy->textures[state->texture - 1].frame_count) {
+    material->texture_id =
+        hierarchy->textures[state->texture - 1].frames[selected];
+    NuMtlUpdate(material);
+  }
 }
 
 typedef void (*CutLocFunction_t)(void *owner, CutLocSys_s *system,
@@ -468,7 +302,7 @@ extern void (*g_unk00ad75bc)(CutLocSys_s *system, CutLocState_s *instance,
 // GLOBAL: LEGOBATMAN 0x00ad75c4
 extern CutLocFunctionEntry_s *CutSceneLocatorFunctions;
 
-// STUB: LEGOBATMAN 0x006d0ba0
+// FUNCTION: LEGOBATMAN 0x006d0ba0
 void FUN_006d0ba0(void *inst, void *sys, void *state, void *loc, f32 frame,
                   void *matrix, i32 paused) {
   CutLocLocator_s *locator = (CutLocLocator_s *)loc;
@@ -491,7 +325,7 @@ void FUN_006d0ba0(void *inst, void *sys, void *state, void *loc, f32 frame,
     }
   } else if (type->flags & 0x10) {
     if (paused == 0) {
-      CutSceneLocatorVfxUpdate(locator, system, instance, frame,
+      CutSceneLocatorVfxUpdate(system, locator, instance, frame,
                                (numtx_s *)matrix);
     }
   } else if (type->flags & 0x4) {

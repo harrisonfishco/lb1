@@ -1154,7 +1154,7 @@ void Unk00601f70(char *a, char *b) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00601fe0
+// FUNCTION: LEGOBATMAN 0x00601fe0
 static void Grabber_SetVictimPos(GRV *g) {
   GRVVictim *victim;
   GRVVec position;
@@ -1175,11 +1175,10 @@ static void Grabber_SetVictimPos(GRV *g) {
     g->victim->x = start.x + (position.x - start.x) * fraction;
     g->victim->y = start.y + (position.y - start.y) * fraction;
     g->victim->z = start.z + (position.z - start.z) * fraction;
-    victim = g->victim;
-    victim->x -= NuSinApprox(victim->angle) * g->victim->half_h * fraction;
-    victim = g->victim;
-    victim->z -=
-        NuSinApprox(victim->angle + 0x4000) * victim->half_h * fraction;
+    g->victim->x -=
+        NuSinApprox(g->victim->angle) * g->victim->half_h * fraction;
+    g->victim->z -=
+        NuCosApprox(g->victim->angle) * g->victim->half_h * fraction;
     if (g->victim->ctx_phase == 0 && fraction == 1.0f) {
       PlaySfxById(g->sfx[6], (nuvec_s *)&position);
       g->victim->ctx_phase = 1;

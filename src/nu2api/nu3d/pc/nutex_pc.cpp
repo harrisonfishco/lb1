@@ -1983,13 +1983,14 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
       row_size = (NuTexFormatBpp(bitmap->type) * info_header.width + 7) / 8;
       width = info_header.width;
       height = info_header.height;
-      mips++;
+      levels = mips + 1;
       size = 0;
       do {
+        levels--;
         size += NuTexFormatBpp(bitmap->type) * height * width / 8;
         width >>= 1;
         height >>= 1;
-      } while (--mips);
+      } while (levels != 0);
       bitmap->data = (u8 *)NuMemAllocFn(
           size,
           "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
@@ -2123,9 +2124,9 @@ extern "C" void PCDeviceCreateTextureFromMemoryEx(
 // STUB: LEGOBATMAN 0x006e6920
 void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
                   IDirect3DTexture9 **out) {
+  *out = 0;
   i32 format = 0;
   u32 skip = 0;
-  *out = 0;
   i32 type = info->fmt;
   if ((type == 1 || type == 2 || type == 6) && info->w > 16 && info->h > 16) {
     if (g_unk0094c074 == 0) {
@@ -2476,17 +2477,14 @@ void Unk_006e7110(void) {
 
 // FUNCTION: LEGOBATMAN 0x006e7120
 void NuTexResetState(void) {
-  u32 a = g_unk00ad3b80;
-  u32 c = g_unk00ad3b88;
   g_unk00b109d0 = *(NuTexMat16 *)&numtx_identity;
   g_unk029965b0 = *(NuTexMat16 *)&numtx_identity;
   g_unk00b08080 = *(NuTexMat16 *)&numtx_identity;
   g_unk029965f8 = *(NuTexMat16 *)&numtx_identity;
   g_unk02996118 = *(NuTexMat16 *)&numtx_identity;
-  u32 b = g_unk00ad3b84;
-  g_unk0299659c = a;
-  g_unk029965a0 = b;
-  g_unk029965a4 = c;
+  g_unk0299659c = g_unk00ad3b80;
+  g_unk029965a0 = g_unk00ad3b84;
+  g_unk029965a4 = g_unk00ad3b88;
   g_unk029965a8 = g_unk00ad3b8c;
   for (i32 i = 0; i != 16; i++) {
     g_unk00b09808[i].v = 0;

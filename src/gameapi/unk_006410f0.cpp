@@ -206,28 +206,22 @@ extern i32 g_unk00966474;
 extern i32 g_unk00966478;
 extern i32 g_unk00ad0c0c;
 
-// STUB: LEGOBATMAN 0x00641450
+// FUNCTION: LEGOBATMAN 0x00641450
 void FUN_00641450(Unk641450Obj *o) {
   if (o->f1fc & 0x80) {
-    i32 state = g_unk00ad0c0c;
-    i32 id;
-    if (state == 0) {
+    if (g_unk00ad0c0c == 0) {
       g_unk00ad0c0c = 1;
       g_unk00966474 = o->inner->b4c;
       g_unk00966478 = o->s15b0;
-      id = g_unk00960db0;
-    } else if (o->inner && state == 1 && o->inner->b4c != g_unk00966474) {
+    } else if (o->inner && g_unk00ad0c0c == 1 &&
+               o->inner->b4c != g_unk00966474) {
       g_unk00ad0c0c = 2;
-      id = g_unk00960db4;
-    } else if (state == 1) {
-      Hint_SetComplete(g_unk00960db0);
-      return;
-    } else if (state == 2) {
-      id = g_unk00960db4;
-    } else {
-      return;
     }
-    Hint_SetComplete(id);
+    if (g_unk00ad0c0c == 1) {
+      Hint_SetComplete(g_unk00960db0);
+    } else if (g_unk00ad0c0c == 2) {
+      Hint_SetComplete(g_unk00960db4);
+    }
   }
 }
 

@@ -2516,7 +2516,7 @@ void FUN_00581730(i32 count) {
       }
       if (edpp_ptls[i].instance_id == 99999) {
         if (g_unk009e8954[edpp_ptls[i].page] == 0 ||
-            (dist >= e->f34 && !(e->f38 > 0.0f && dist > e->f38))) {
+            !(dist < e->f34 || (e->f38 > 0.0f && e->f38 < dist))) {
           edpp_ptls[i].instance_id = -1;
           edppStartSingleEffect(i);
           if (edpp_ptls[i].instance_id == -1) {

@@ -73,18 +73,19 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" u16 EdFileReadUnsignedShort(void);
 extern "C" u8 EdFileReadUnsignedChar(void);
 
-// STUB: LEGOBATMAN 0x0066e4b0
-// loop head: orig keeps plug_sys in eax and zero in ecx, reload after store.
+// FUNCTION: LEGOBATMAN 0x0066e4b0
 i32 Plugs_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   if (world == NULL || world->plug_sys == NULL || world->plug_sys->count != 0)
     return 0;
   i32 version = EdFileReadInt();
   i32 count = EdFileReadInt();
-  PLUGSYS *sys = world->plug_sys;
-  sys->count = count;
-  PLUG *plug = sys->plugs;
-  for (i32 i = 0; i < world->plug_sys->count; i++, plug++) {
+  world->plug_sys->count = count;
+  PLUG *plug = world->plug_sys->plugs;
+  i32 i = 0;
+  if (i >= world->plug_sys->count)
+    return 1;
+  do {
     plug->b3 = 0;
     plug->s20 = 0;
     plug->s24 = 0;
@@ -157,7 +158,9 @@ i32 Plugs_Load(void *world_ptr, void *unused) {
       plug->f40 = EdFileReadFloat();
       break;
     }
-  }
+    i++;
+    plug++;
+  } while (i < world->plug_sys->count);
   return 1;
 }
 

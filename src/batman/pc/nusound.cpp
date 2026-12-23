@@ -65,7 +65,7 @@ extern float g_nuSoundVolumeTable[0x4000];
 
 // Inlined wherever the table is indexed.
 // FUNCTION: LEGOBATMAN 0x00533cd0
-float NuSoundVolume(int vol) {
+__forceinline float NuSoundVolume(int vol) {
   if (vol > 0x3fff)
     vol = 0;
   return g_nuSoundVolumeTable[vol];
@@ -448,15 +448,17 @@ extern "C" void NuFileGetAppDirectory(char *dest);
 void Unk_00533c40(void);
 void Unk_00533c60(void);
 
-// STUB: LEGOBATMAN 0x00534180
+// Stand-in for the empty debug hook 0x00533c40: a known body that clobbers
+// nothing lets FUN_00534180 keep desc.bytes in eax across the call.
+static void FUN_00533c40(...) {}
+
+// FUNCTION: LEGOBATMAN 0x00534180
 int Unk534180Obj::FUN_00534180(char *name, int index) {
   WavReader reader;
   WAVEFORMATEX format;
   Unk534180Desc desc;
-  void *first;
-  void *second;
-  unsigned first_bytes;
-  unsigned second_bytes;
+  void *data[2];
+  unsigned data_bytes[2];
   unsigned read_bytes;
   char path[0x104];
   char directory[0x104];
@@ -466,53 +468,55 @@ int Unk534180Obj::FUN_00534180(char *name, int index) {
   if (index > g_nuSoundUnk009e6de4) {
     Unk_00533c40();
   }
-  if (factory != 0) {
-    if (g_nuSoundUnk009e6e18 != 0) {
-      sprintf(path, "%s", name);
-    } else {
-      NuFileGetAppDirectory(directory);
-      sprintf(path, "%s%s", directory, name);
+  if (factory == 0) {
+    slots[index].failed = 1;
+    return 0;
+  }
+  if (g_nuSoundUnk009e6e18 != 0) {
+    sprintf(path, "%s", name);
+  } else {
+    NuFileGetAppDirectory(directory);
+    sprintf(path, "%s%s", directory, name);
+  }
+  if (reader.Open((nudathdr_s *)g_nuSoundUnk009e6e18, path, &format) >= 0) {
+    memset(&desc, 0, sizeof(desc));
+    desc.size = sizeof(desc);
+    desc.flags = 0xb8;
+    desc.guid = g_unk0090ac54;
+    desc.bytes = reader.GetSize();
+    desc.wfx = &format;
+    if (desc.bytes > 0x0fffffff) {
+      FUN_00533c40(path, 0x0fffffff);
     }
-    if (reader.Open((nudathdr_s *)g_nuSoundUnk009e6e18, path, &format) >= 0) {
-      memset(&desc, 0, sizeof(desc));
-      desc.size = sizeof(desc);
-      desc.flags = 0xb8;
-      desc.guid = g_unk0090ac54;
-      desc.bytes = reader.GetSize();
-      desc.wfx = &format;
-      if (desc.bytes > 0x0fffffff) {
-        ((void (*)(char *, int))Unk_00533c40)(path, 0x0fffffff);
-      }
-      if (desc.bytes < 4) {
-        ((void (*)(char *, int))Unk_00533c40)(path, 4);
-      }
-      slots[index].frequency = format.nSamplesPerSec;
-      int result =
-          factory->CreateSoundBuffer(&desc, (void **)&slots[index].buffer, 0);
-      if (result < 0) {
-        ((void (*)(char *))Unk_00533c60)(path);
-        reader.Close();
-        slots[index].failed = 1;
-        return 0;
-      }
-      result = slots[index].buffer->Lock(0, desc.bytes, &first, &first_bytes,
-                                         &second, &second_bytes, 0);
-      if (result < 0) {
-        ((void (*)(char *))Unk_00533c60)(path);
-        reader.Close();
-        slots[index].failed = 1;
-        return 0;
-      }
-      result = reader.Read((unsigned char *)first, first_bytes, &read_bytes);
-      if (result < 0 || read_bytes != desc.bytes) {
-        ((void (*)(char *))Unk_00533c60)(path);
-        slots[index].failed = 1;
-      }
-      slots[index].buffer->Unlock(first, first_bytes, second, second_bytes);
+    if (desc.bytes < 4) {
+      FUN_00533c40(path, 4);
+    }
+    slots[index].frequency = format.nSamplesPerSec;
+    int result =
+        factory->CreateSoundBuffer(&desc, (void **)&slots[index].buffer, 0);
+    if (result < 0) {
+      ((void (*)(char *))Unk_00533c60)(path);
       reader.Close();
-      slots[index].valid = 1;
-      return 1;
+      slots[index].failed = 1;
+      return 0;
     }
+    result = slots[index].buffer->Lock(0, desc.bytes, &data[0], &data_bytes[0],
+                                       &data[1], &data_bytes[1], 0);
+    if (result < 0) {
+      ((void (*)(char *))Unk_00533c60)(path);
+      reader.Close();
+      slots[index].failed = 1;
+      return 0;
+    }
+    result = reader.Read((unsigned char *)data[0], data_bytes[0], &read_bytes);
+    if (result < 0 || read_bytes != desc.bytes) {
+      ((void (*)(char *))Unk_00533c60)(path);
+      slots[index].failed = 1;
+    }
+    slots[index].buffer->Unlock(data[0], data_bytes[0], data[1], data_bytes[1]);
+    reader.Close();
+    slots[index].valid = 1;
+    return 1;
   }
   slots[index].failed = 1;
   return 0;
@@ -1031,7 +1035,7 @@ static void PCSoundFailure(...) {
 void FUN_00534c90(int a, int b, int c);
 DWORD WINAPI FUN_00534e00(LPVOID p);
 
-// STUB: LEGOBATMAN 0x00534ff0
+// FUNCTION: LEGOBATMAN 0x00534ff0
 int NuSoundInitPS(UnkNuSoundInitParam *p) {
   g_nuSoundChannels = (UnkNuSoundChannel *)((*p->mem + 3) & ~3);
   *p->mem = (*p->mem + 3) & ~3;
@@ -1040,8 +1044,10 @@ int NuSoundInitPS(UnkNuSoundInitParam *p) {
     Unk_00533c40();
   memset(g_nuSoundChannels, 0, p->count * 0x40c);
   g_nuSoundUnk009e6de4 = p->count;
+  int args[2];
+  memset(args, 0, sizeof args);
   if (p->f0c)
-    FUN_00534c90(p->f0c, 0, 0);
+    FUN_00534c90(p->f0c, args[0], args[1]);
   InitializeCriticalSection((CRITICAL_SECTION *)g_unk009e6db4);
   InitializeCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
   g_nuSoundThreadEvent = CreateEventA(0, 0, 0, "SpotManager Event");
@@ -1049,7 +1055,7 @@ int NuSoundInitPS(UnkNuSoundInitParam *p) {
     g_nuSoundThreadRunning = (int)CreateThread(0, 0, FUN_00534e00, 0, 4, 0);
     if (!g_nuSoundThreadRunning) {
       Unk_00533c60();
-      CloseHandle(g_nuSoundThreadEvent);
+      DeleteObject(g_nuSoundThreadEvent);
       g_nuSoundThreadEvent = 0;
     }
     SetThreadPriority((HANDLE)g_nuSoundThreadRunning, -2);
@@ -1180,14 +1186,15 @@ void NuSoundUnk005351e0(float volume) {
   g_nuSoundVolumeScale = (int)(volume * 16384.0);
 }
 
-// STUB: LEGOBATMAN 0x00535270
+// FUNCTION: LEGOBATMAN 0x00535270
 static __declspec(noinline) void NuSoundUnk00535270(int *a, int *b) {
   int scale = g_nuSoundVolumeScale;
   if (scale != 0x4000) {
+    int volume = g_nuSoundVolumeScale;
     if (a)
-      *a = *a * scale >> 15;
+      *a = *a * volume >> 15;
     if (b)
-      *b = *b * scale >> 15;
+      *b = *b * volume >> 15;
   }
 }
 
@@ -1245,7 +1252,8 @@ int g_nuSoundUnk009e6dd0;
 // GLOBAL: LEGOBATMAN 0x009e6dd8
 int g_nuSoundUnk009e6dd8;
 // GLOBAL: LEGOBATMAN 0x009e6ddc
-void *g_nuSoundUnk009e6ddc;
+// Wanted-channel bit mask, shared with the loader thread, 0x00534e00.
+volatile unsigned short *g_nuSoundUnk009e6ddc;
 
 // FUNCTION: LEGOBATMAN 0x00535940
 void Unk_00535940(void) {}
@@ -1261,8 +1269,9 @@ void NuSoundUnk00535970(int value, int count) {
   if (g_nuSoundUnk009e6dd8 != count) {
     if (g_nuSoundUnk009e6ddc)
       Unk00533c40();
-    g_nuSoundUnk009e6ddc = Unk006e1d50(count * 2, ".\\pc\\nusound.cpp", 0x8c4);
-    memset(g_nuSoundUnk009e6ddc, 0, count * 2);
+    g_nuSoundUnk009e6ddc = (volatile unsigned short *)Unk006e1d50(
+        count * 2, ".\\pc\\nusound.cpp", 0x8c4);
+    memset((void *)g_nuSoundUnk009e6ddc, 0, count * 2);
   }
   g_nuSoundUnk009e6dd8 = count;
   g_nuSoundUnk009e6dd0 = value;
@@ -1357,7 +1366,7 @@ void NuSoundShutdown() {
       g_nuSoundThreadRunning = 0;
     }
     if (g_nuSoundUnk009e6ddc)
-      Unk006e2090(g_nuSoundUnk009e6ddc, ".\\pc\\nusound.cpp", 0x72f);
+      Unk006e2090((void *)g_nuSoundUnk009e6ddc, ".\\pc\\nusound.cpp", 0x72f);
     g_nuSoundUnk009e6ddc = 0;
     g_nuSoundInitialised = 0;
   }
@@ -1706,30 +1715,27 @@ DWORD WINAPI FUN_00534e00(LPVOID p) {
     if (g_nuSoundUnk009e6ddc) {
       EnterCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
       for (int i = 0; i < g_nuSoundUnk009e6dcc && !g_nuSoundThreadQuit; i++) {
-        unsigned char want = (((unsigned short *)g_nuSoundUnk009e6ddc)[i / 16] &
+        unsigned char want = (g_nuSoundUnk009e6ddc[i / 16] &
                               (unsigned short)(1 << (i & 15))) != 0;
-        unsigned char have = Unk_00534e00Active(i);
+        unsigned char have = ((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345a0(i);
         if (want != have) {
           if (want) {
-            if (!(g_nuSoundChannels && g_nuSoundChannels[i].busy)) {
+            if (!((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345d0(i)) {
               char directory[0x104];
               char path[0x104];
               NuFileGetAppDirectory(directory);
               sprintf(path, "%s%s", directory,
                       ((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name);
-              if (((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].f0c >= 0x1000) {
-                ((void (*)(char *))Unk_00533c60)(
-                    ((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name);
-                ((Unk534510Obj *)&g_nuSoundMgr)
-                    ->FUN_00534510(
-                        ((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name, i);
-                if (g_nuSoundChannels && g_nuSoundChannels[i].busy)
-                  ((void (*)(int))Unk_00533c60)(i);
+              Unk534c90Rec *recs = (Unk534c90Rec *)g_nuSoundUnk009e6db0;
+              if (recs[i].f0c >= 0x1000) {
+                PCSoundFailure(recs[i].name);
+                ((Unk534510Obj *)&g_nuSoundMgr)->FUN_00534510(recs[i].name, i);
+                if (((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345d0(i))
+                  PCSoundFailure(i);
               }
             }
           } else if (((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].f0c >= 0x1000) {
-            ((void (*)(char *))Unk_00533c60)(
-                ((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name);
+            PCSoundFailure(((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name);
             ((Unk533e40Obj *)&g_nuSoundMgr)->FreeSlot(i);
           }
         }
@@ -1878,15 +1884,15 @@ struct Unk535f30Mgr {
 };
 extern int g_unk009e6e00;
 static int g_unk009e6e04;
-extern int g_unk009e6e08;
+static int g_unk009e6e08;
 extern float g_unk00adf688;
-extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
+extern "C" __declspec(dllimport) unsigned long __stdcall timeGetTime(void);
 
 // STUB: LEGOBATMAN 0x00535f30
 void Unk535f30Mgr::Unk00535f30() {
   g_unk009e6e04 = 0;
   g_unk009e6e08 = 0;
-  g_unk009e6e00 = GetTickCount() & 0x7fffffff;
+  g_unk009e6e00 = timeGetTime() & 0x7fffffff;
   int i = 0x20;
   for (Unk535f30Ent *p = &e[i]; i < 0x40; i++, p++) {
     NuDSoundBuffer *o = p->a;
@@ -1940,7 +1946,7 @@ void Unk535f30Mgr::Unk00535f30() {
 void FUN_00536080(int signal) {
   if (g_nuSoundUnk009e6ddc) {
     if (g_nuSoundUnk009e6dd0 && g_nuSoundUnk009e6dd8)
-      memcpy(g_nuSoundUnk009e6ddc, (void *)g_nuSoundUnk009e6dd0,
+      memcpy((void *)g_nuSoundUnk009e6ddc, (void *)g_nuSoundUnk009e6dd0,
              g_nuSoundUnk009e6dd8 * 2);
     if (g_nuSoundThreadEvent && signal)
       SetEvent(g_nuSoundThreadEvent);
@@ -1955,7 +1961,7 @@ void FUN_00536080(int signal) {
 void FUN_005360e0() {
   if (g_nuSoundUnk009e6ddc) {
     if (g_nuSoundUnk009e6dd0 && g_nuSoundUnk009e6dd8)
-      memcpy(g_nuSoundUnk009e6ddc, (void *)g_nuSoundUnk009e6dd0,
+      memcpy((void *)g_nuSoundUnk009e6ddc, (void *)g_nuSoundUnk009e6dd0,
              g_nuSoundUnk009e6dd8 * 2);
     if (g_nuSoundThreadEvent)
       SetEvent(g_nuSoundThreadEvent);

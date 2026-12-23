@@ -246,7 +246,7 @@ extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
 i32 NuSpecialDrawAt(void *sp, void *mtx);
 extern f32 FRAMETIME;
 
-// STUB: LEGOBATMAN 0x00431190
+// FUNCTION: LEGOBATMAN 0x00431190
 void FUN_00431190(List00430f60 *l) {
   if (l) {
     Slot00430f60 *p = l->items;
@@ -266,11 +266,11 @@ void FUN_00431190(List00430f60 *l) {
           ang = 0x71c;
         } else if (p->f40 < 0.54f) {
           f32 x = p->f40 - 0.4f;
-          a = NuSinApprox((i32)(x / 0.14f * 16384.0)) * 0.25;
+          a = NuSinApprox((i32)(x / 0.14f * 32768.0)) * 0.25;
           ang = 0x71c;
         } else if (p->f40 < 0.64f) {
           f32 x = p->f40 - 0.54f;
-          a = NuSinApprox((i32)(x / 0.1f * 16384.0)) * 0.1f;
+          a = NuSinApprox((i32)(x / 0.1f * 32768.0)) * 0.1f;
           ang = 0x71c;
         } else if (p->f40 < 1.5f) {
           a = 0.11f;

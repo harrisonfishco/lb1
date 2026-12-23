@@ -573,9 +573,19 @@ struct Unk006efcf0Obj {
   u32 f270; // 0x270
 };
 
-// STUB: LEGOBATMAN 0x006efcf0
+struct Unk006efcf0Mtl {
+  u8 pad[0x5ac];
+  i32 b0 : 1;
+  i32 b1 : 1;
+  i32 b2 : 1;
+  i32 b3 : 1;
+  i32 b4 : 1;
+  i32 b5 : 1;
+};
+
+// FUNCTION: LEGOBATMAN 0x006efcf0
 void FUN_006efcf0(Unk006efcf0Obj *obj) {
-  char *mtl = Unk_006930b0(obj->f1f4);
+  Unk006efcf0Mtl *mtl = (Unk006efcf0Mtl *)Unk_006930b0(obj->f1f4);
   char a = (obj->f9c & 0xffffff) != 0;
 
   if ((obj->f270 & 0x2000) != 0) {
@@ -585,11 +595,9 @@ void FUN_006efcf0(Unk006efcf0Obj *obj) {
     g_d3dCoreGrab.FUN_0052bb00(1, 1, 4);
   } else if ((obj->f40 & 0xf) == 0) {
     g_d3dCoreGrab.FUN_0052bb00(a, 0, 0);
-    g_d3dCoreGrab.FUN_0052bb00((~*(u32 *)(mtl + 0x5ac) & 2) >> 1, 0, 1);
-    u32 x = (~*(u32 *)(mtl + 0x5ac) & 8) >> 3;
-    g_d3dCoreGrab.FUN_0052bb00(x, x, 3);
-    u32 y = (*(u32 *)(mtl + 0x5ac) & 0x20) >> 5;
-    g_d3dCoreGrab.FUN_0052bb00(y, y, 4);
+    g_d3dCoreGrab.FUN_0052bb00(!mtl->b1, 0, 1);
+    g_d3dCoreGrab.FUN_0052bb00(!mtl->b3, !mtl->b3, 3);
+    g_d3dCoreGrab.FUN_0052bb00(mtl->b5 != 0, mtl->b5 != 0, 4);
   } else if ((obj->f26e & 1) != 0) {
     g_d3dCoreGrab.FUN_0052bb00(a, 1, 0);
     g_d3dCoreGrab.FUN_0052bb00(1, 0, 1);
@@ -597,9 +605,9 @@ void FUN_006efcf0(Unk006efcf0Obj *obj) {
     g_d3dCoreGrab.FUN_0052bb00(1, 1, 4);
   } else {
     g_d3dCoreGrab.FUN_0052bb00(a, 1, 0);
-    g_d3dCoreGrab.FUN_0052bb00((~*(u32 *)(mtl + 0x5ac) & 2) >> 1, 0, 1);
-    g_d3dCoreGrab.FUN_0052bb00((~*(u32 *)(mtl + 0x5ac) & 8) >> 3, 1, 3);
-    g_d3dCoreGrab.FUN_0052bb00((*(u32 *)(mtl + 0x5ac) & 0x20) >> 5, 1, 4);
+    g_d3dCoreGrab.FUN_0052bb00(!mtl->b1, 0, 1);
+    g_d3dCoreGrab.FUN_0052bb00(!mtl->b3, 1, 3);
+    g_d3dCoreGrab.FUN_0052bb00(mtl->b5 != 0, 1, 4);
   }
   if (g_unk0094c0bb != 0) {
     u32 f = obj->f270;
@@ -608,7 +616,11 @@ void FUN_006efcf0(Unk006efcf0Obj *obj) {
       return;
     }
     i32 v = (i32)(obj->f130 / 100.0 * 15.0 + 0.5);
-    i32 lvl = v > 0xf ? 0xf : v;
+    u32 lvl = 0;
+    if (v > 0xf) {
+      v = 0xf;
+    }
+    lvl |= v;
     if (obj->f1b4 > 0.0f) {
       if (obj->f1b4 > 0.6666667f) {
         lvl |= 0x30;

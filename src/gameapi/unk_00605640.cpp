@@ -821,25 +821,23 @@ i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 
-// STUB: LEGOBATMAN 0x00606640
-static void FUN_00606640(Unk606640Target *a, Unk606640Target *b,
-                         Unk606640View *o) {
+// FUNCTION: LEGOBATMAN 0x00606640
+static void FUN_00606640(Unk606640View *o, Unk606640Target *a,
+                         Unk606640Target *b) {
   i8 m = o->f9e1;
   switch (m) {
   case 7:
   case 8:
     if (o->p9bc && (o->p9bc->flags6f & 2) && !(o->p9bc->flags6f & 4)) {
-      i16 s2;
       if (m == 7) {
-        i16 s1 = g_unk00961a2c;
-        if (s1 == -1 || o->p50->tbl[s1] == 0)
+        if (g_unk00961a2c == -1 || o->p50->tbl[g_unk00961a2c] == 0) {
+          o->f9e1 = 1;
           break;
-        o->s9d0 = s1;
+        }
+        o->s9d0 = g_unk00961a2c;
         o->f98c = 0.0f;
         o->f9d9 = m;
-        s2 = g_unk00961a30;
-      whip:
-        if (s2 != -1 && o->p50->tbl[s2] != 0) {
+        if (g_unk00961a30 != -1 && o->p50->tbl[g_unk00961a30] != 0) {
           o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 0);
         } else {
           o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
@@ -849,16 +847,25 @@ static void FUN_00606640(Unk606640Target *a, Unk606640Target *b,
         NewBuzzFrames(*o->pad112c, 2, 0);
         return;
       } else {
-        i16 s1 = g_unk00961a38;
-        if (s1 == -1 || o->p50->tbl[s1] == 0)
+        if (g_unk00961a38 == -1 || o->p50->tbl[g_unk00961a38] == 0) {
+          o->f9e1 = 1;
           break;
-        o->s9d0 = s1;
+        }
+        o->s9d0 = g_unk00961a38;
         o->f98c = 0.0f;
         o->f9d9 = m;
-        s2 = g_unk00961a3c;
-        goto whip;
+        if (g_unk00961a3c != -1 && o->p50->tbl[g_unk00961a3c] != 0) {
+          o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 0);
+        } else {
+          o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
+        }
+        o->f9e4 &= ~0x40;
+        GameAudio_PlaySfx(0x70, &o->p9bc->pos, GameAudio_GetPlrSfxBits(o), 0);
+        NewBuzzFrames(*o->pad112c, 2, 0);
+        return;
       }
     }
+    o->f9e1 = 1;
     break;
   case 5:
     if (o->p9bc && (o->p9bc->flagsa0 & 0x4000) &&
@@ -873,6 +880,7 @@ static void FUN_00606640(Unk606640Target *a, Unk606640Target *b,
       o->angle5a = NuAtan2D(o->p9bc->x30 - o->f5c, o->p9bc->z38 - o->f64);
       return;
     }
+    o->f9e1 = 1;
     break;
   case 6:
     if (o->p9bc && (o->p9bc->flagsa0 & 0x4000) &&
@@ -887,6 +895,7 @@ static void FUN_00606640(Unk606640Target *a, Unk606640Target *b,
       o->angle5a = NuAtan2D(o->p9bc->x58 - o->f5c, o->p9bc->z60 - o->f64);
       return;
     }
+    o->f9e1 = 1;
     break;
   case 4:
     if (o->p9bc && (o->p9bc->flags148 & 1) && (o->p9bc->flags21a & 4)) {
@@ -900,13 +909,14 @@ static void FUN_00606640(Unk606640Target *a, Unk606640Target *b,
       o->angle5a = NuAtan2D(o->p9bc->x30 - o->f5c, o->p9bc->z38 - o->f64);
       return;
     }
+    o->f9e1 = 1;
     break;
   case 3:
     if (o->p9bc && (o->p9bc->flagsa0 & 0x4000) &&
         (o->p9bc->flagsa0 & 0x800000)) {
-      i16 s = g_unk00961a18;
-      if ((o->f9e4 & 0x100) && s != -1 && o->p50->tbl[s] != 0) {
-        o->s9d0 = s;
+      if ((o->f9e4 & 0x100) && g_unk00961a18 != -1 &&
+          o->p50->tbl[g_unk00961a18] != 0) {
+        o->s9d0 = g_unk00961a18;
       } else if (!FUN_00606520((PickView00606520 *)o)) {
         o->s9d0 = g_unk00961a14;
       }
@@ -917,12 +927,13 @@ static void FUN_00606640(Unk606640Target *a, Unk606640Target *b,
       o->angle5a = NuAtan2D(o->p9bc->x30 - o->f5c, o->p9bc->z38 - o->f64);
       return;
     }
+    o->f9e1 = 1;
     break;
   case 9:
     if (o->p9a8) {
-      i16 s = g_unk00961a18;
-      if ((o->f9e4 & 0x100) && s != -1 && o->p50->tbl[s] != 0) {
-        o->s9d0 = s;
+      if ((o->f9e4 & 0x100) && g_unk00961a18 != -1 &&
+          o->p50->tbl[g_unk00961a18] != 0) {
+        o->s9d0 = g_unk00961a18;
       } else if (!FUN_00606520((PickView00606520 *)o)) {
         o->s9d0 = g_unk009619f4;
       }
@@ -930,9 +941,11 @@ static void FUN_00606640(Unk606640Target *a, Unk606640Target *b,
       o->f9d9 = o->f9e1;
       o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
       o->f9e4 &= ~0x40;
-      o->angle5a = NuAtan2D(o->p9a8->x80 - o->f5c, o->p9a8->z88 - o->f64);
+      nuvec_s *pos = (nuvec_s *)&o->p9a8->x80;
+      o->angle5a = NuAtan2D(pos->x - o->f5c, pos->z - o->f64);
       return;
     }
+    o->f9e1 = 1;
     break;
   case 2:
     o->s9d0 = g_unk00961a08;
@@ -953,8 +966,10 @@ static void FUN_00606640(Unk606640Target *a, Unk606640Target *b,
     o->f998 = AnimDuration(o->s15b0, o->s9d0, 0.0f, 0.0f, 1);
     o->f9e4 &= ~0x40;
     return;
+  default:
+    o->f9e1 = 1;
+    break;
   }
-  o->f9e1 = 1;
   if (!FUN_00606520((PickView00606520 *)o)) {
     o->s9d0 = g_unk009619f4;
   }
@@ -968,9 +983,9 @@ static void FUN_00606640(Unk606640Target *a, Unk606640Target *b,
 // file.
 void Unk_InlineUser_00606640(Unk606640View *o, Unk606640Target *t, i32 mode) {
   if (mode == 0) {
-    FUN_00606640(o->p9a8, o->p9bc, o);
+    FUN_00606640(o, o->p9a8, o->p9bc);
   } else {
-    FUN_00606640(t, o->p9bc, o);
+    FUN_00606640(o, t, o->p9bc);
   }
 }
 

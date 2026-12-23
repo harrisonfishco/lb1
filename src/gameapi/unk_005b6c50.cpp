@@ -1733,8 +1733,9 @@ extern GameObject_s *player2;
 
 // STUB: LEGOBATMAN 0x005b99c0
 i32 FUN_005b99c0(void) {
-  if (g_unk00960894->giz_obstacle_sys) {
-    GIZOBSTACLE *ob = g_unk00960894->giz_obstacle_sys->obstacles;
+  WORLDINFO_s *world = g_unk00960894;
+  if (world->giz_obstacle_sys) {
+    GIZOBSTACLE *ob = world->giz_obstacle_sys->obstacles;
     for (i32 i = 0; i < g_unk00960894->giz_obstacle_sys->count; i++, ob++) {
       if ((ob->flags & 2) && (ob->flags & 1) && !(ob->flags & 0x40000) &&
           ob->f74 > 1.0f) {

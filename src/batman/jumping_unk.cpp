@@ -1152,7 +1152,7 @@ void FUN_004b9a00(Unk4b9a00Obj *obj, i32 check_x, i32 check_near,
                   i32 check_far) {
   f32 dist;
   obj->flags |= 0x40000000;
-  if (g_unk00a95fa4 >= 1.0f) {
+  if (!(g_unk00a95fa4 < 1.0f)) {
     if (check_x != 0) {
       OnOrInsidePlane(&obj->pos, &g_unk00a960b0, &g_unk00a960bc, 0, 0.0f,
                       &dist);
@@ -2772,27 +2772,23 @@ extern i32 g_unk00aca574;
 extern i32 g_unk00aca58c;
 
 static __forceinline Unk4bee60Obj *Unk4bee60FindById(i16 id) {
-  Unk4bee60Obj *found = 0;
-  Unk4bee60Obj *p = (Unk4bee60Obj *)g_ab3960;
-  if (p != 0 && p->id == id) {
-    found = p;
-  } else {
-    p = (Unk4bee60Obj *)g_ab3964;
-    if (p != 0 && p->id == id) {
-      found = p;
-    }
+  if (g_ab3960 != 0 && ((Unk4bee60Obj *)g_ab3960)->id == id) {
+    return (Unk4bee60Obj *)g_ab3960;
   }
-  return found;
+  if (g_ab3964 != 0 && ((Unk4bee60Obj *)g_ab3964)->id == id) {
+    return (Unk4bee60Obj *)g_ab3964;
+  }
+  return 0;
 }
 
 static __forceinline Unk4bee60Obj *Unk4bee60FindByFlag(u32 mask) {
-  Unk4bee60Obj *p = (Unk4bee60Obj *)g_ab3960;
-  if (p != 0 && (p->data->game_character->f148 & mask)) {
-    return p;
+  if (g_ab3960 != 0 &&
+      (((Unk4bee60Obj *)g_ab3960)->data->game_character->f148 & mask)) {
+    return (Unk4bee60Obj *)g_ab3960;
   }
-  p = (Unk4bee60Obj *)g_ab3964;
-  if (p != 0 && (p->data->game_character->f148 & mask)) {
-    return p;
+  if (g_ab3964 != 0 &&
+      (((Unk4bee60Obj *)g_ab3964)->data->game_character->f148 & mask)) {
+    return (Unk4bee60Obj *)g_ab3964;
   }
   return 0;
 }
@@ -5933,7 +5929,7 @@ struct StreakConfig {
   i8 streak_joints[4][2];
 };
 
-// STUB: LEGOBATMAN 0x004c4d40
+// FUNCTION: LEGOBATMAN 0x004c4d40
 static void FUN_004c4d40(GameObject_s *go) {
   char *o = (char *)go;
   if (*(i32 *)(o + 0x1298) != -1) {
@@ -6000,19 +5996,17 @@ static void FUN_004c4d40(GameObject_s *go) {
                          (f32)(radius + 0.5));
       brightness = qrand() < 0x8000 ? 0.003921569f : 0.007843138f;
       blade = -1;
-      if (*(u8 *)(o + 0x24c) != 0xff && Cheat_IsOn(&g_unk009370c0)) {
+      if (*(i8 *)(o + 0x24c) != -1 && Cheat_IsOn(&g_unk009370c0)) {
         blade = 0;
-      } else if (*(u8 *)(o + 0x24c) != 0xff &&
-                 FUN_00426f80((Unk426f80Obj *)go)) {
+      } else if (*(i8 *)(o + 0x24c) != -1 && FUN_00426f80((Unk426f80Obj *)go)) {
         blade = 3;
       } else {
         blade = *(i8 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x1f4);
       }
       if (blade != -1) {
-        BladeColour *table = (BladeColour *)g_unk00941774;
-        colour.x = table[blade].colour[0] * brightness;
-        colour.y = table[blade].colour[1] * brightness;
-        colour.z = table[blade].colour[2] * brightness;
+        colour.x = ((BladeColour *)g_unk00941774)[blade].colour[0] * brightness;
+        colour.y = ((BladeColour *)g_unk00941774)[blade].colour[1] * brightness;
+        colour.z = ((BladeColour *)g_unk00941774)[blade].colour[2] * brightness;
       }
       rtlDynamicSetColours(*(i32 *)(o + 0x1298), &colour, 0);
       rtlDynamicSetColours(*(i32 *)(o + 0x1298), &colour, 0);

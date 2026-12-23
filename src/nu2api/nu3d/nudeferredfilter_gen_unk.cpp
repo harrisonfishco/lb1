@@ -71,7 +71,7 @@ struct NuDeferredFilterGen : NuPostFilterGen {
   nueffecttex_s *i10;      // 0x10
   nueffecttex_s *i14;      // 0x14
   nueffecttex_s *tex18;    // 0x18
-  bool b1c;                // 0x1c
+  u8 b1c;                  // 0x1c
   nueffecttex_s *tex20[2]; // 0x20
   nueffecttex_s *tex28[2]; // 0x28
   nueffecttex_s *tex30[2]; // 0x30
@@ -107,9 +107,7 @@ void NuDeferredFilterGen::initResources() { resetAll(); }
 // FUNCTION: LEGOBATMAN 0x00708150
 void NuDeferredFilterGen::destroyResources() {}
 
-// STUB: LEGOBATMAN 0x00708160
-// b1c = (width / 2 == width): original materialises it via xor ecx/sete cl
-// with width in esi; 10 spellings tried
+// FUNCTION: LEGOBATMAN 0x00708160
 void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
   for (i32 i = 0; i < 2; i++) {
     tex30[i] = tex20[i];
@@ -118,14 +116,15 @@ void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
     Unk006e49b0(tex20[i], -1);
     Unk006e49c0(tex20[i], 1, 1, 0);
   }
-  b1c = width / 2 == width;
-  if (!b1c)
-    tex0c = g_unk029dcc08;
-  else
-    tex0c = NuEffectTexCreate2D(width, height, 1, 0x21, 2);
+  i32 half = width / 2;
+  i32 same = half == width;
+  tex0c = !(b1c = same) ? g_unk029dcc08
+                        : NuEffectTexCreate2D(half, height, 1, 0x21, 2);
   if (nuapi.unkcc != 0) {
-    i32 h = Unk006e4910(tex0c);
-    i32 w = Unk006e4900(tex0c);
+    nueffecttex_s *tex = tex0c;
+    i32 h = Unk006e4910(tex);
+    tex = tex0c;
+    i32 w = Unk006e4900(tex);
     i10 = NuEffectTexCreate2D(w, h, 1, 0x21, 2);
   } else
     i10 = 0;
@@ -620,7 +619,7 @@ static void FUN_00708e90(i32 file, u32 *values) {
   NuFileWriteInt(file, values[3]);
 }
 
-// Keeps FUN_00708e90 alive and static until its caller is in this file.
+// Keeps a copy of FUN_00708e90: FUN_00709550 inlines it.
 void Unk_InlineUser_00708e90(u32 *a, u32 *b, i32 file) {
   FUN_00708e90(file, a);
   FUN_00708e90(file, b);
@@ -883,40 +882,40 @@ extern "C" i32 NuMovieGrabBegin(void) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00709550
+// FUNCTION: LEGOBATMAN 0x00709550
 void FUN_00709550(void) {
   u32 avih[14];
   Unk708f60Data strh;
   i32 file;
   i32 i;
-  i32 raw_size;
+  u32 entry[4];
 
   if (g_unk029f1898 == 0)
     return;
   NuMovieGrabDetachFrameBuffer(&g_unk029f1940);
   NuFileEndBlock(g_unk029f1898);
   file = g_unk029f1898;
-  if (g_unk029f3eb8 == 0) {
+  if (g_unk029f3eb8 != 0) {
     NuFileWriteBlockHeader(file, (void *)"idx1", 0);
-    raw_size = g_unk009a2354 * g_unk009a2350 * 3;
     for (i = 0; i < g_unk029e3ad0; i++) {
-      file = g_unk029f1898;
-      NuFileWriteInt(file, 0x62643030);
-      NuFileWriteInt(file, 0x10);
-      NuFileWriteInt(file, g_unk029ee7a4[i]);
-      NuFileWriteInt(file, raw_size);
+      entry[0] = 0x62643030;
+      entry[1] = 0x10;
+      entry[2] = g_unk029ee7a4[i];
+      entry[3] = g_unk029edc94[i];
+      FUN_00708e90(g_unk029f1898, entry);
     }
+    NuFileEndBlock(g_unk029f1898);
   } else {
+    entry[0] = 0x62643030;
+    entry[1] = 0x10;
+    entry[3] = g_unk009a2350 * g_unk009a2354 * 3;
     NuFileWriteBlockHeader(file, (void *)"idx1", 0);
     for (i = 0; i < g_unk029e3ad0; i++) {
-      file = g_unk029f1898;
-      NuFileWriteInt(file, 0x62643030);
-      NuFileWriteInt(file, 0x10);
-      NuFileWriteInt(file, g_unk029ee7a4[i]);
-      NuFileWriteInt(file, g_unk029edc94[i]);
+      entry[2] = g_unk029ee7a4[i];
+      FUN_00708e90(g_unk029f1898, entry);
     }
+    NuFileEndBlock(g_unk029f1898);
   }
-  NuFileEndBlock(g_unk029f1898);
   NuFileEndBlock(g_unk029f1898);
   NuFileSeek(g_unk029f1898, g_unk029ee86c, 0);
   avih[0] = g_unk009a235c * 1000000 / g_unk009a2358;

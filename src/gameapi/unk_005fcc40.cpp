@@ -670,7 +670,7 @@ static inline i32 ZipUpFree(ZIPUP *zipup) {
 }
 
 // saga ZipUp_MoveCode
-// STUB: LEGOBATMAN 0x005fd990
+// FUNCTION: LEGOBATMAN 0x005fd990
 void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
                   u32 jump_pressed) {
   ZipUpMoveObj *object;
@@ -683,6 +683,7 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
   nuvec_s *destination;
   i32 endpoint;
   i32 player_active;
+  f32 fraction;
 
   if (g_unk0096055c == -1) {
     return;
@@ -691,7 +692,6 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
   if (object->character_context == g_unk0096055c) {
     if (object->action_movement_state == 1) {
       f32 *playing;
-      f32 fraction;
 
       playing = NULL;
       if (((void **)object->model->p0c)[object->context_animation] == NULL ||
@@ -827,9 +827,11 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
     }
     if (zipup->config0) {
       if (object->context_timer >= ZipUpSwingDuration) {
+        // Through its address: a plain object->zipup reuses the loaded zipup.
+        ZIPUP **slot = &object->zipup;
         object->context_timer = 0.0f;
         object->character_context = -1;
-        object->zipup->occupant = NULL;
+        (*slot)->occupant = NULL;
         object->on_zipup = 0;
         object->zipup->in_use = 0;
         object->fall_animation_timer = 0.2f;
@@ -848,7 +850,6 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
         u16 end_angle;
         i32 difference;
         u16 half;
-        f32 normalized_time;
         f32 pitch_adjustment;
         i32 swing_pitch;
 
@@ -866,29 +867,26 @@ void FUN_005fd990(GameObject_s *object_, u32 special_pressed,
         }
         offset = zipup->rider_start_offset;
         NuVecRotateY(&offset, &offset, (u16)-axis);
-        normalized_time = object->context_timer / ZipUpSwingDuration;
+        fraction = object->context_timer / ZipUpSwingDuration;
         pitch_adjustment = zipup->pitch_adjustment;
         swing_pitch =
             (i32)((1.0f -
-                   (NuCosApprox(-(i32)(normalized_time * -32768.0)) + 1.0f) *
-                       0.5) *
+                   (NuCosApprox(-(i32)(fraction * -32768.0)) + 1.0f) * 0.5) *
                   pitch_adjustment);
         NuVecRotateX(&zipup->rider_target_position, &offset, swing_pitch);
         NuVecRotateY(&zipup->rider_target_position,
                      &zipup->rider_target_position, axis);
         zipup->rider_target_position.y *=
             1.0f - (1.0f - NuSinApprox(0x2000)) *
-                       NuSinApprox((i32)(normalized_time * 32768.0));
+                       NuSinApprox((i32)(fraction * 32768.0));
         NuVecAdd(&zipup->rider_target_position, hook,
                  &zipup->rider_target_position);
       }
       {
-        f32 old_time;
-
-        old_time = object->context_timer;
+        f32 old_time = object->context_timer;
         object->context_timer += FRAMETIME;
-        if (old_time < (f32)(ZipUpSwingDuration * 0.5f - 0.2f) &&
-            object->context_timer >= (f32)(ZipUpSwingDuration * 0.5f - 0.2f)) {
+        fraction = ZipUpSwingDuration * 0.5f - 0.2f;
+        if (old_time < fraction && object->context_timer >= fraction) {
           GameAudio_PlaySfx(0x81, &object->collision_position, 0, 0);
         }
       }
@@ -1575,23 +1573,18 @@ extern f32 g_unk00962ab4;
 extern u32 g_unk00962b70;
 // GLOBAL: LEGOBATMAN 0x00aca634
 extern f32 g_unk00aca634;
-// GLOBAL: LEGOBATMAN 0x0086b110
-extern f32 g_unk0086b110;
-// GLOBAL: LEGOBATMAN 0x0086b114
-extern f32 g_unk0086b114;
 
 f32 NuVecMag(nuvec_s *v);
 void NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
                           void *material);
 
-// STUB: LEGOBATMAN 0x005ffa50
+// FUNCTION: LEGOBATMAN 0x005ffa50
 void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t,
                   f32 g, f32 spacing, f32 width) {
   f32 m[16];
   nuvec_s d;
   u16 ax, az;
   Unk5ffa50Vtx vtx[10];
-  f32 cl;
 
   g_unk00aca634 = g_unk00962ab4 * 4.0;
   g_unk00962b70 = 0xff505050;
@@ -1601,19 +1594,14 @@ void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t,
   if (start == 0 || end == 0) {
     return;
   }
-  cl = scale > 1.0f ? 1.0f : scale;
-  if (!(cl > 0.0)) {
-    scale = 0.0f;
-  }
+  scale = 0.0 > (1.0f < scale ? 1.0f : scale) ? 0.0f
+                                              : (1.0f < scale ? 1.0f : scale);
   d.x = end->x - start->x;
   d.y = end->y - start->y;
   d.z = end->z - start->z;
   f32 len = NuVecMag(&d) * scale;
   f32 h = len / g_unk00aca634;
-  f32 k = g_unk00962ab4;
-  f32 nk = -k;
-  f32 n1 = g_unk0086b114;
-  f32 n0 = g_unk0086b110;
+  f32 nk = -g_unk00962ab4;
   u32 col = g_unk00962b70;
 
   // Square tube: four faces, corner normals on the diagonals, v = 0..4.
@@ -1624,19 +1612,23 @@ void FUN_005ffa50(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t,
   vtx[I].nrm[0] = NX;                                                          \
   vtx[I].nrm[1] = 0.0f;                                                        \
   vtx[I].nrm[2] = NZ;                                                          \
-  vtx[I].col = col;                                                            \
   vtx[I].u = TU;                                                               \
-  vtx[I].v = TV;
-  UNK5FFA50_VTX(0, nk, 0.0f, k, n1, n0, 0.0f, 0.0f)
-  UNK5FFA50_VTX(1, nk, len, k, n1, n0, h, 0.0f)
-  UNK5FFA50_VTX(2, k, 0.0f, k, n0, n0, 0.0f, 1.0f)
-  UNK5FFA50_VTX(3, k, len, k, n0, n0, h, 1.0f)
-  UNK5FFA50_VTX(4, k, 0.0f, nk, n0, n1, 0.0f, 2.0f)
-  UNK5FFA50_VTX(5, k, len, nk, n0, n1, h, 2.0f)
-  UNK5FFA50_VTX(6, nk, 0.0f, nk, n1, n1, 0.0f, 3.0f)
-  UNK5FFA50_VTX(7, nk, len, nk, n1, n1, h, 3.0f)
-  UNK5FFA50_VTX(8, nk, 0.0f, k, n1, n0, 0.0f, 4.0f)
-  UNK5FFA50_VTX(9, nk, len, k, n1, n0, h, 4.0f)
+  vtx[I].v = TV;                                                               \
+  vtx[I].col = col;
+#define K g_unk00962ab4
+#define N 0.7071068f
+  UNK5FFA50_VTX(0, nk, 0.0f, K, -N, N, 0.0f, 0.0f)
+  UNK5FFA50_VTX(1, nk, len, K, -N, N, h, 0.0f)
+  UNK5FFA50_VTX(2, K, 0.0f, K, N, N, 0.0f, 1.0f)
+  UNK5FFA50_VTX(3, K, len, K, N, N, h, 1.0f)
+  UNK5FFA50_VTX(4, K, 0.0f, nk, N, -N, 0.0f, 2.0f)
+  UNK5FFA50_VTX(5, K, len, nk, N, -N, h, 2.0f)
+  UNK5FFA50_VTX(6, nk, 0.0f, nk, -N, -N, 0.0f, 3.0f)
+  UNK5FFA50_VTX(7, nk, len, nk, -N, -N, h, 3.0f)
+  UNK5FFA50_VTX(8, nk, 0.0f, K, -N, N, 0.0f, 4.0f)
+  UNK5FFA50_VTX(9, nk, len, K, -N, N, h, 4.0f)
+#undef N
+#undef K
 #undef UNK5FFA50_VTX
   FindAnglesZX(&d, &ax, &az);
   NuMtxSetRotationZInline(m, az);

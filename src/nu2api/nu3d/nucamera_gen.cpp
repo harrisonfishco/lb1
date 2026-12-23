@@ -169,105 +169,133 @@ extern f32 g_unk029f3d6c;
 // GLOBAL: LEGOBATMAN 0x029f3d70
 extern f32 g_unk029f3d70;
 
-static inline f32 Fabs32(f32 v) {
-  union {
-    f32 f;
-    u32 u;
-  } c;
-  c.f = v;
-  c.u &= 0x7fffffff;
-  return c.f;
-}
+#include "../numath/nuinline_unk.h"
 
 // Gribb/Hartmann extraction of the four side planes (right, left, top,
 // bottom) from a clip matrix, four floats per plane, one column at a time.
-static void ExtractSidePlanes(f32 *out, const f32 *m) {
-  for (i32 c = 0; c < 4; c++) {
-    out[0 + c] = m[c * 4 + 3] - m[c * 4 + 0];
-    out[4 + c] = m[c * 4 + 3] + m[c * 4 + 0];
-    out[8 + c] = m[c * 4 + 3] - m[c * 4 + 1];
-    out[12 + c] = m[c * 4 + 3] + m[c * 4 + 1];
+static __forceinline void ExtractSidePlanes(NUVEC4 *planes, const NUMTX *m) {
+  planes[0].x = m->m03 - m->m00;
+  planes[0].y = m->m13 - m->m10;
+  planes[0].z = m->m23 - m->m20;
+  planes[0].w = m->m33 - m->m30;
+  planes[1].x = m->m03 + m->m00;
+  planes[1].y = m->m13 + m->m10;
+  planes[1].z = m->m23 + m->m20;
+  planes[1].w = m->m33 + m->m30;
+  planes[2].x = m->m03 - m->m01;
+  planes[2].y = m->m13 - m->m11;
+  planes[2].z = m->m23 - m->m21;
+  planes[2].w = m->m33 - m->m31;
+  planes[3].x = m->m03 + m->m01;
+  planes[3].y = m->m13 + m->m11;
+  planes[3].z = m->m23 + m->m21;
+  planes[3].w = m->m33 + m->m31;
+}
+
+static __forceinline void NormalizePlane(NUVEC4 *p) {
+  f32 len = NuFsqrt(p->x * p->x + p->y * p->y + p->z * p->z);
+  if (len > 0.0f) {
+    len = 1.0f / len;
+    p->x = p->x * len;
+    p->y = p->y * len;
+    p->z = p->z * len;
+    p->w = p->w * len;
   }
 }
 
-static void NormalizePlane(f32 *p) {
-  f32 l2 = p[1] * p[1] + p[0] * p[0] + p[2] * p[2];
-  f32 len = NuFsqrt(l2);
-  if (0.0f < len) {
-    f32 inv = 1.0f / len;
-    p[0] *= inv;
-    p[1] *= inv;
-    p[2] *= inv;
-    p[3] *= inv;
-  }
+static __forceinline void TransposePlanes(f32 *out, const NUVEC4 *planes) {
+  out[0] = planes[0].x;
+  out[4] = planes[0].y;
+  out[8] = planes[0].z;
+  out[12] = planes[0].w;
+  out[1] = planes[1].x;
+  out[5] = planes[1].y;
+  out[9] = planes[1].z;
+  out[13] = planes[1].w;
+  out[2] = planes[2].x;
+  out[6] = planes[2].y;
+  out[10] = planes[2].z;
+  out[14] = planes[2].w;
+  out[3] = planes[3].x;
+  out[7] = planes[3].y;
+  out[11] = planes[3].z;
+  out[15] = planes[3].w;
 }
 
-static void AbsTable(f32 *ab, const f32 *p) {
-  ab[0] = Fabs32(p[0]);
-  ab[1] = Fabs32(p[5]);
-  ab[2] = Fabs32(p[8]);
-  ab[3] = Fabs32(p[12]);
-  ab[4] = Fabs32(p[9]);
-  ab[5] = Fabs32(p[13]);
-  ab[6] = Fabs32(p[10]);
-  ab[7] = Fabs32(p[14]);
-  ab[8] = Fabs32(p[1]);
-  ab[9] = Fabs32(p[4]);
-  ab[10] = Fabs32(p[2]);
-  ab[11] = Fabs32(p[6]);
-  ab[12] = ab[13] = ab[14] = ab[15] = p[13];
+static __forceinline void AbsTable(f32 *ab, const f32 *p) {
+  ab[0] = NuFabs(p[0]);
+  ab[1] = NuFabs(p[1]);
+  ab[2] = NuFabs(p[2]);
+  ab[3] = NuFabs(p[3]);
+  ab[4] = NuFabs(p[4]);
+  ab[5] = NuFabs(p[5]);
+  ab[6] = NuFabs(p[6]);
+  ab[7] = NuFabs(p[7]);
+  ab[8] = NuFabs(p[8]);
+  ab[9] = NuFabs(p[9]);
+  ab[10] = NuFabs(p[10]);
+  ab[11] = NuFabs(p[11]);
+  ab[12] = 0.0f;
+  ab[13] = 0.0f;
+  ab[14] = 0.0f;
+  ab[15] = 0.0f;
 }
 
 // STUB: LEGOBATMAN 0x00715310
 void FUN_00715310() {
-  f32 pa[16];
-  f32 pb[16];
-  NUMTX m;
-  NUMTX r;
+  NUVEC4 pa[4];
+  NUVEC4 pb[4];
+  __declspec(align(16)) NUMTX m;
+  __declspec(align(16)) NUMTX r;
 
-  ExtractSidePlanes(pa, (f32 *)&g_unk009a6fd0);
+  ExtractSidePlanes(pa, &g_unk009a6fd0);
 
   f32 sx = 1.0f / ((f32)g_unk009a1e48 / g_unk029f3f74);
   f32 sy = 1.0f / ((f32)g_unk009a1e4c / g_unk029f3f78);
 
   m = g_unk009a6f10;
-  f32 *mf = (f32 *)&m;
-  for (i32 i = 0; i < 16; i += 4) {
-    mf[i] *= sx;
-    mf[i + 1] *= sy;
-  }
+  m.m00 *= sx;
+  m.m10 *= sx;
+  m.m20 *= sx;
+  m.m30 *= sx;
+  m.m01 *= sy;
+  m.m11 *= sy;
+  m.m21 *= sy;
+  m.m31 *= sy;
   NuMtxMulH(&r, &g_unk009a6ed0, &m);
-  ExtractSidePlanes(pb, (f32 *)&r);
+  ExtractSidePlanes(pb, &r);
 
-  for (i32 i = 0; i < 16; i += 4) {
+  for (i32 i = 0; i < 4; i++) {
     NormalizePlane(&pa[i]);
     NormalizePlane(&pb[i]);
   }
 
-  for (i32 k = 0; k < 16; k++) {
-    g_unk029e3c70[(k & 3) * 4 + (k >> 2)] = pa[k];
-    g_unk029e3cb0[(k & 3) * 4 + (k >> 2)] = pb[k];
-  }
+  TransposePlanes(g_unk029e3c70, pa);
+  AbsTable(g_unk029e3d40, g_unk029e3c70);
 
-  // |nx|,|ny|,|nz| tables for box tests [guess on ordering and leftovers]
-  f32 *ab = g_unk029e3d40;
-  AbsTable(ab, pa);
+  NUCAMERA *camera = (NUCAMERA *)&g_unk029f3d20;
+  g_unk029e3cf0[0] = -camera->mtx.m20;
+  g_unk029e3cf0[4] = -camera->mtx.m21;
+  g_unk029e3cf0[8] = -camera->mtx.m22;
+  NUVEC *pos = (NUVEC *)&camera->mtx.m30;
+  NUVEC *dir = (NUVEC *)&camera->mtx.m20;
+  f32 dot = dir->x * pos->x + dir->y * pos->y + dir->z * pos->z;
+  g_unk029e3cf0[12] = g_unk029f3d70 + dot;
+  g_unk029e3cf0[1] = camera->mtx.m20;
+  g_unk029e3cf0[5] = camera->mtx.m21;
+  g_unk029e3cf0[9] = camera->mtx.m22;
+  g_unk029e3cf0[13] = -dot - g_unk029f3d6c;
+  g_unk029e3cf0[2] = NuFabs(g_unk029e3cf0[0]);
+  g_unk029e3cf0[6] = NuFabs(g_unk029e3cf0[4]);
+  g_unk029e3cf0[10] = NuFabs(g_unk029e3cf0[8]);
+  g_unk029e3cf0[14] = NuFabs(g_unk029e3cf0[12]);
+  g_unk029e3cf0[3] = NuFabs(g_unk029e3cf0[1]);
+  g_unk029e3cf0[7] = NuFabs(g_unk029e3cf0[5]);
+  g_unk029e3cf0[11] = NuFabs(g_unk029e3cf0[9]);
+  g_unk029e3cf0[15] = NuFabs(g_unk029e3cf0[13]);
 
-  f32 *np = g_unk029e3cf0;
-  f32 s = ab[5] * pa[0] + ab[4] * pa[1] + ab[6] * pa[2];
-  f32 t = s + g_unk029f3d70;
-  np[0] = -g_unk029f3d40[0];
-  np[4] = -g_unk029f3d40[1];
-  np[8] = -g_unk029f3d40[2];
-  np[12] = t;
-  np[1] = np[5] = np[9] = t;
-  np[13] = -t - g_unk029f3d6c;
-  for (i32 i = 0; i < 4; i++) {
-    np[2 + i * 4] = Fabs32(np[i * 4]);
-    np[3 + i * 4] = Fabs32(np[1 + i * 4]);
-  }
-
-  AbsTable(g_unk029e3d80, pb);
+  TransposePlanes(g_unk029e3cb0, pb);
+  AbsTable(g_unk029e3d80, g_unk029e3cb0);
 }
 
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
@@ -790,14 +818,8 @@ void Unk_00716ba0(void) {
   }
 }
 
-static inline f32 CamDot(const nuvec_s *v, const f32 *m) {
-  return v->x * m[0] + v->y * m[4] + v->z * m[8];
-}
-static inline f32 CamDotW(const nuvec_s *v, const f32 *m) {
-  return v->x * m[0] + v->y * m[4] + v->z * m[8] + m[12];
-}
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x00716bc0
+// FUNCTION: LEGOBATMAN 0x00716bc0
 i32 NuCameraClipTestExtentsAxisAligned(nuvec_s *center, nuvec_s *extent,
                                        f32 far_clip) {
   struct __declspec(align(16)) BoundProjection {
@@ -814,13 +836,25 @@ i32 NuCameraClipTestExtentsAxisAligned(nuvec_s *center, nuvec_s *extent,
     g_unk029e3cf0[12] += far_clip;
   }
   NuVecMtxTransform(&distance.sides, center, (numtx_s *)g_unk029e3c70);
-  distance.fourth = CamDotW(center, g_unk029e3c70 + 3);
-  distance.far_plane = CamDotW(center, g_unk029e3cf0);
-  distance.near_plane = CamDotW(center, g_unk029e3cf0 + 1);
+  distance.fourth = (center->x * g_unk029e3c70[3]) +
+                    (center->y * g_unk029e3c70[7]) +
+                    (center->z * g_unk029e3c70[11]) + g_unk029e3c70[15];
+  distance.far_plane = (center->x * g_unk029e3cf0[0]) +
+                       (center->y * g_unk029e3cf0[4]) +
+                       (center->z * g_unk029e3cf0[8]) + g_unk029e3cf0[12];
+  distance.near_plane = (center->x * g_unk029e3cf0[1]) +
+                        (center->y * g_unk029e3cf0[5]) +
+                        (center->z * g_unk029e3cf0[9]) + g_unk029e3cf0[13];
   NuVecMtxTransform(&radius.sides, extent, (numtx_s *)g_unk029e3d40);
-  radius.fourth = CamDot(extent, g_unk029e3d40 + 3);
-  radius.far_plane = CamDot(extent, g_unk029e3cf0 + 2);
-  radius.near_plane = CamDot(extent, g_unk029e3cf0 + 3);
+  radius.fourth = (extent->x * g_unk029e3d40[3]) +
+                  (extent->y * g_unk029e3d40[7]) +
+                  (extent->z * g_unk029e3d40[11]);
+  radius.far_plane = (extent->x * g_unk029e3cf0[2]) +
+                     (extent->y * g_unk029e3cf0[6]) +
+                     (extent->z * g_unk029e3cf0[10]);
+  radius.near_plane = (extent->x * g_unk029e3cf0[3]) +
+                      (extent->y * g_unk029e3cf0[7]) +
+                      (extent->z * g_unk029e3cf0[11]);
   g_unk029e3cf0[12] = saved_far;
 
   if (distance.sides.x < -radius.sides.x ||

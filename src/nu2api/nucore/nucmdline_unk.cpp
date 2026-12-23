@@ -49,7 +49,7 @@ extern int nuapi_padrec_buffersize;
 // The whole struct, for the memset (its fields are declared above).
 // STUB: LEGOBATMAN 0x006d5210
 // Our cl sinks the swap_mode=5 / multi_thread_render=1 stores below the
-// zero stores; the original keeps source order (any statement order).
+// zero stores; the original keeps them among the floats.
 void NuAPIInit(void) {
   memset(&nuapi, 0, sizeof(nuapi));
   nuapi.fps = 60.0f;
@@ -58,13 +58,13 @@ void NuAPIInit(void) {
   nuapi.unkb8[2] = 0.0f;
   nuapi.unkb8[3] = 0.0f;
   nuapi.video_mode = 2;
+  nuapi.unk50 = nuapi_forced_frame_time;
   nuapi.video_swap_mode = 5;
   nuapi.language = 2;
   nuapi.unk04 = 0;
   nuapi.unkf0 = 1.0f;
   nuapi.video_aspect = 0;
   nuapi.disable_os_menu_freeze = 0;
-  nuapi.unk50 = nuapi_forced_frame_time;
   nuapi.multi_thread_render = 1;
   nuapi.unkb4 = 0;
   nuapi.pad_record.end_record_buttons = 0;

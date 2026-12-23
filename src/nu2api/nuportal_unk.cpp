@@ -2027,9 +2027,7 @@ struct Unk0071a1c0Node {
 void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
-static inline f32 Unk_Positive(f32 v) { return v < 0.0f ? 0.0f : v; }
-
-// STUB: LEGOBATMAN 0x0071a030
+// FUNCTION: LEGOBATMAN 0x0071a030
 Unk0071a1c0Node *FUN_0071a030(Unk0071a1c0Node *node, char *mtx, i32 *count,
                               f32 *dist) {
   i32 n = 0;
@@ -2041,10 +2039,11 @@ Unk0071a1c0Node *FUN_0071a030(Unk0071a1c0Node *node, char *mtx, i32 *count,
     NuVecAdd(&centre, &centre, (NUVEC *)(mtx + 0x30));
     f32 len = NuVecDist(&centre, &g_unk029f3d50, 0);
     d = len - node->f1a4 * (f64)3.0f;
-    d = Unk_Positive(d);
-    d = d * d;
+    f32 t = d;
+    t = t < 0.0f ? 0.0f : t;
+    t = t * t;
     while (node->next) {
-      if (node->next->value >= d)
+      if (node->next->value >= t)
         break;
       node = node->next;
       n++;

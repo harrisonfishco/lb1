@@ -58,13 +58,25 @@ public:
     return (u8)(filtered == 0 ? (desc->flags1b8 >> bit) & 1 : 0);
   }
   __forceinline u64 LayerFlags() const {
-    u64 flags = 0;
+    u64 flags;
     if (filtered) {
-      flags |= 0x1000;
+      memset(&flags, 0, sizeof(flags));
+      ((u32 *)&flags)[0] |= 0x1000;
     } else {
-      flags = *(const u64 *)&desc->flags1b8 & ~0x00400000000001c0ui64;
+      memcpy(&flags, &desc->flags1b8, sizeof(flags));
+      ((u32 *)&flags)[1] &= 0xffbfffff;
+      ((u32 *)&flags)[0] &= 0xfffffe3f;
     }
     return flags;
+  }
+  __forceinline u8 Flag14() const {
+    return (u8)(!filtered && !flag16 ? (desc->flags1b8 >> 14) & 1 : 0);
+  }
+  __forceinline bool NormalLayer1() const {
+    return LayerBit(1) && desc->lightmap_tid1 > parameter;
+  }
+  __forceinline bool LightLayer() const {
+    return LayerBit(20) && desc->lightmap_tid0 <= parameter;
   }
   u32 GetVertexFlags();
   bool HasLayer(i32 layer);
@@ -112,8 +124,7 @@ union Unk693c70Key { // size 0x68
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey_pc.cpp
-// STUB: LEGOBATMAN 0x00693c70
-// ours keeps desc in ebx (spilled, frame 0x7c); original in ebp (frame 0x78).
+// FUNCTION: LEGOBATMAN 0x00693c70
 void FUN_00693c70(u32 *out, PC_SHADER_MATERIAL_FILTER *filter,
                   i32 pixel_stage) {
   const PC_SHADER_MATERIAL_FILTER::Desc *desc = filter->desc;
@@ -123,8 +134,7 @@ void FUN_00693c70(u32 *out, PC_SHADER_MATERIAL_FILTER *filter,
   memset(&key, 0, sizeof(key));
   key.b[0x14] = 1;
   if (pixel_stage) {
-    key.words.program_hash[0] = 0;
-    key.words.program_hash[1] = 0;
+    memset(key.words.program_hash, 0, sizeof(key.words.program_hash));
   } else {
     key.words.program_hash[0] = g_unk0099a98c;
     key.words.program_hash[1] = g_unk0099a990;
@@ -150,10 +160,8 @@ void FUN_00693c70(u32 *out, PC_SHADER_MATERIAL_FILTER *filter,
   key.b[0x18] = ((LayerCheck *)filter)->Check(1) ? desc->samplers[2] : 0;
   key.b[0x19] = ((LayerCheck *)filter)->Check(2) ? desc->samplers[3] : 0;
   key.b[0x1a] = ((LayerCheck *)filter)->Check(3) ? desc->samplers[4] : 0;
-  key.b[0x1b] = filter->LayerBit(13) || (!filter->filtered && !filter->flag16 &&
-                                         ((filter->desc->flags1b8 >> 14) & 1))
-                    ? desc->samplers[5]
-                    : 0;
+  key.b[0x1b] =
+      filter->LayerBit(13) || filter->Flag14() ? desc->samplers[5] : 0;
   key.b[0x1c] = filter->HasLayer(1) ? desc->blend_ops[0] : 0;
   key.b[0x1d] = filter->HasLayer(2) ? desc->blend_ops[1] : 0;
   key.b[0x1e] = filter->HasLayer(3) ? desc->blend_ops[2] : 0;
@@ -162,18 +170,17 @@ void FUN_00693c70(u32 *out, PC_SHADER_MATERIAL_FILTER *filter,
   if (filter->LayerBit(0) && filter->desc->lightmap_tid1 > filter->parameter) {
     key.b[0x24] = 2;
   } else {
-    key.b[0x24] = (filter->LayerBit(1) &&
-                   filter->desc->lightmap_tid1 > filter->parameter) != 0;
+    key.b[0x24] = filter->NormalLayer1() != 0;
   }
   if (filter->LayerBit(20) && filter->desc->lightmap_tid0 > filter->parameter) {
     key.b[0x25] = 2;
   } else {
-    key.b[0x25] = (filter->LayerBit(20) &&
-                   filter->desc->lightmap_tid0 <= filter->parameter) != 0;
+    key.b[0x25] = filter->LightLayer() != 0;
   }
   key.b[0x26] = filter->desc->extra_texture > 0;
   key.b[0x27] = filter->desc->environment_texture > 0;
-  key.b[0x28] = (filter->filtered ? 0 : filter->desc->flags1b4 >> 7) ? 0x80 : 0;
+  *(i8 *)&key.b[0x28] =
+      (filter->filtered ? 0 : filter->desc->flags1b4 >> 7) ? -128 : 0;
   key.b[0x28] |= (filter->filtered ? 0 : (filter->desc->flags1b4 >> 4) & 7)
                  << 4;
   if (filter->filtered) {
@@ -184,7 +191,8 @@ void FUN_00693c70(u32 *out, PC_SHADER_MATERIAL_FILTER *filter,
   key.b[0x2a] = filter->filtered != 0;
   key.b[0x2b] = (filter->desc->flags1bc >> 11) & 1;
   key.b[0x2c] = filter->flag17 != 0;
-  key.bits.has_vertex_colour = (desc->flags13c & 4) || (desc->flags13c & 8);
+  key.bits.has_vertex_colour =
+      (desc->flags13c & 4) || (desc->flags13c & 8) ? 1 : 0;
   key.b[0x2d] = ((desc->flags13c >> 28) & 1) << 1 | key.bits.has_vertex_colour;
   *out = (i16)CRC16::hashInverse((const unsigned char *)&key, 0x68) << 16;
   *out |= (u16)CRC16::hash((const unsigned char *)&key, 0x68);

@@ -270,8 +270,8 @@ static __forceinline void Teleport_SetOffset(nuvec_s *v) {
     NuVecSub(&pos, &mid, &v);                                                  \
     NewTerrPlatformsOff();                                                     \
     f32 h = GameShadow(NULL, &pos, 0.2f, -1);                                  \
-    f32 d = NuFabs(h - pos.y);                                                 \
-    if (h != 2000000.0f && d < 0.2f) {                                         \
+    f32 d;                                                                     \
+    if (h != 2000000.0f && (d = NuFabs(h - pos.y)) < 0.2f) {                   \
       pos.y = h + 0.005f;                                                      \
       FindAnglesZX(&ShadNorm, &x_rot, &z_rot);                                 \
     } else {                                                                   \

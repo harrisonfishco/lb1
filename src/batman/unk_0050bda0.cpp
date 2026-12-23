@@ -329,24 +329,23 @@ extern i16 g_unk009cf402;
 // GLOBAL: LEGOBATMAN 0x009cf3d4
 extern char g_unk009cf3d4;
 
-// STUB: LEGOBATMAN 0x0050c940
+// FUNCTION: LEGOBATMAN 0x0050c940
 // compare saga-pc legogame/episodeII.cpp KaminoDiscoUpdateVisuals
 static void SlumsB_Update(WORLDINFO_s *world_) {
   Unk50c100World *world = (Unk50c100World *)world_;
   i32 i;
   // The five 16-entry special tables are contiguous from g_9ceffc.
-  Unk50c100Sp(*sp)[16] = (Unk50c100Sp(*)[16])g_9ceffc;
   for (i = 0; i < g_unk009cf3cc; i++) {
     i32 bit = 1 << i;
-    NuSpecialSetVisibility(&sp[0][i], 0);
-    NuSpecialSetVisibility(&sp[1][i], 0);
-    NuSpecialSetVisibility(&sp[2][i], 0);
-    NuSpecialSetVisibility(&sp[4][i], 0);
-    NuSpecialSetVisibility(&sp[3][i], 0);
+    NuSpecialSetVisibility(&g_9cf0bc[i - 16], 0);
+    NuSpecialSetVisibility(&g_9cf0bc[i], 0);
+    NuSpecialSetVisibility(&g_9cf0bc[i + 16], 0);
+    NuSpecialSetVisibility(&g_9cf0bc[i + 48], 0);
+    NuSpecialSetVisibility(&g_9cf0bc[i + 32], 0);
     if (bit & g_unk009cf402) {
-      PlaySfx(
-          "Puzzle_Simon_Light",
-          (nuvec_s *)&NuSpecialGetDrawMtx((Unk0050d330Sp *)&sp[3][i])->m[12]);
+      PlaySfx("Puzzle_Simon_Light", (nuvec_s *)&NuSpecialGetDrawMtx(
+                                        (Unk0050d330Sp *)&g_9cf0bc[i + 32])
+                                        ->m[12]);
     }
   }
   if (g_unk009cf404 != 0) {

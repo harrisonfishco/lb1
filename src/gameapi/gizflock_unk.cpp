@@ -312,9 +312,10 @@ static __declspec(noinline) f32 FUN_00665e10(f32 *v) {
 // Keeps FUN_00665e10 alive and static; no caller is known.
 f32 Unk_InlineUser_00665e10(f32 *v) { return FUN_00665e10(v); }
 
-// STUB: LEGOBATMAN 0x00665e30
-static __declspec(noinline) void FUN_00665e30(f32 *in, f32 *out) {
-  f32 len = NuSqrtSafe(in[0] * in[0] + in[2] * in[2]);
+// FUNCTION: LEGOBATMAN 0x00665e30
+static __declspec(noinline) f32 FUN_00665e30(f32 *in, f32 *out) {
+  f32 len2 = in[0] * in[0] + in[2] * in[2];
+  f32 len = NuSqrtSafe(len2);
   f32 scale;
   if (len > 0.000001f) {
     scale = 1.0f / len;
@@ -323,10 +324,11 @@ static __declspec(noinline) void FUN_00665e30(f32 *in, f32 *out) {
   }
   out[0] = in[0] * scale;
   out[2] = in[2] * scale;
+  return len;
 }
 
 // Keeps FUN_00665e30 alive and static; no caller is known.
-void Unk_InlineUser_00665e30(f32 *in, f32 *out) { FUN_00665e30(in, out); }
+f32 Unk_InlineUser_00665e30(f32 *in, f32 *out) { return FUN_00665e30(in, out); }
 
 // FUNCTION: LEGOBATMAN 0x00665eb0
 static __declspec(noinline) void FUN_00665eb0(f32 *out, f32 *in, f32 s, f32 c) {
@@ -1539,11 +1541,12 @@ static f32 FlockRayBox3_006677c0(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
   return g_unk00851344;
 }
 
-static __inline void FlockSetZ_00667aa0(FlockVecF *p, f32 z, const f32 *u) {
-  p->x = u[0] * (p->z = z) / u[2];
+static __inline void FlockSetZ_00667aa0(FlockVecF *p, f64 z, const f32 *u) {
+  p->x = u[0] * z / u[2];
+  p->z = z;
 }
 
-static __inline void FlockSetX_00667aa0(FlockVecF *p, f32 x, const f32 *u) {
+static __inline void FlockSetX_00667aa0(FlockVecF *p, f64 x, const f32 *u) {
   p->x = x;
   p->y = 0.0f;
   p->z = x * u[2] / u[0];
@@ -1551,7 +1554,7 @@ static __inline void FlockSetX_00667aa0(FlockVecF *p, f32 x, const f32 *u) {
 
 // 669500 without the near-parallel early out. Original takes u/a/b in
 // ecx/edx/esi.
-// STUB: LEGOBATMAN 0x00667aa0
+// FUNCTION: LEGOBATMAN 0x00667aa0
 static f32 FlockRayBox2_00667aa0(f32 *ext, f32 *u, f32 *b, f32 *a, f32 margin) {
   FlockVecF p;
   FlockVecF h = *(FlockVecF *)ext;
@@ -1869,8 +1872,8 @@ static void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count,
             k++;
             b++;
           }
-          g_unk00ad2588 = k;
         }
+        g_unk00ad2588 = k;
       }
       if (flock->w1bc != 0)
         GameAudio_PlaySfxById(GetSfxId("Bat_Swarm"), &flock->v1c4, 0, 0);

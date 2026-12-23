@@ -2274,14 +2274,22 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle,
 
 void NuPrimFlushCount2(void);
 
-#define VUSET(d, e)                                                            \
+// d = VuVec(px, py, pz, 1.0f), member by member through a temporary.
+#define VUSET(d, px, py, pz)                                                   \
   {                                                                            \
-    VuVec t_ = e;                                                              \
-    VuVecCopy(d, t_);                                                          \
+    VuVec t_;                                                                  \
+    t_.x = px;                                                                 \
+    t_.y = py;                                                                 \
+    t_.z = pz;                                                                 \
+    t_.w = 1.0f;                                                               \
+    d.x = t_.x;                                                                \
+    d.y = t_.y;                                                                \
+    d.z = t_.z;                                                                \
+    d.w = t_.w;                                                                \
   }
 
 // from saga-pc editor/edlevelall.cpp EdDrawPolyCylinder
-// STUB: LEGOBATMAN 0x00797cb0
+// FUNCTION: LEGOBATMAN 0x00797cb0
 void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
                  i32 segments, u32 colour, i32 cap_bottom, i32 cap_top) {
   VuVec a;
@@ -2298,10 +2306,7 @@ void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
   f32 c1;
   f32 s2;
   f32 c2;
-  f32 top_s;
-  f32 top_c;
   i32 i;
-  i32 count;
 
   if (NewPrim != EDDRAW_PRIM_NONE) {
     if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
@@ -2321,15 +2326,13 @@ void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
     angle = ((i + 1) << 16) / segments;
     s1 = NuSinApprox(angle) * radius;
     c1 = NuCosApprox(angle) * radius;
-    top_s = s0 * scale;
-    top_c = c0 * scale;
-    VUSET(a, VuVecMake(top_s, top_c, half_height, 1.0f));
-    VUSET(b, VuVecMake(s1 * scale, c1 * scale, half_height, 1.0f));
-    VUSET(c, VuVecMake(s1, c1, -half_height, 1.0f));
+    VUSET(a, s0 * scale, c0 * scale, half_height);
+    VUSET(b, s1 * scale, c1 * scale, half_height);
+    VUSET(c, s1, c1, -half_height);
     EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
-    VUSET(a, VuVecMake(top_s, top_c, half_height, 1.0f));
-    VUSET(b, VuVecMake(s1, c1, -half_height, 1.0f));
-    VUSET(c, VuVecMake(s0, c0, -half_height, 1.0f));
+    VUSET(a, s0 * scale, c0 * scale, half_height);
+    VUSET(b, s1, c1, -half_height);
+    VUSET(c, s0, c0, -half_height);
     EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
     s0 = s1;
     c0 = c1;
@@ -2340,20 +2343,20 @@ void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
     c0 = NuCosApprox(0) * radius;
     s1 = NuSinApprox(angle) * radius;
     c1 = NuCosApprox(angle) * radius;
-    for (count = segments - 2, i = 0x20000; count > 0; count--, i += 0x10000) {
-      angle = i / segments;
+    for (i = 0; i < segments - 2; i++) {
+      angle = ((i + 2) << 16) / segments;
       s2 = NuSinApprox(angle) * radius;
       c2 = NuCosApprox(angle) * radius;
       if (cap_top != 0) {
-        VUSET(a, VuVecMake(s0 * scale, c0 * scale, half_height, 1.0f));
-        VUSET(b, VuVecMake(s2 * scale, c2 * scale, half_height, 1.0f));
-        VUSET(c, VuVecMake(s1 * scale, c1 * scale, half_height, 1.0f));
+        VUSET(a, s0 * scale, c0 * scale, half_height);
+        VUSET(b, s2 * scale, c2 * scale, half_height);
+        VUSET(c, s1 * scale, c1 * scale, half_height);
         EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
       }
       if (cap_bottom != 0) {
-        VUSET(a, VuVecMake(s0, c0, -half_height, 1.0f));
-        VUSET(b, VuVecMake(s1, c1, -half_height, 1.0f));
-        VUSET(c, VuVecMake(s2, c2, -half_height, 1.0f));
+        VUSET(a, s0, c0, -half_height);
+        VUSET(b, s1, c1, -half_height);
+        VUSET(c, s2, c2, -half_height);
         EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
       }
       s1 = s2;

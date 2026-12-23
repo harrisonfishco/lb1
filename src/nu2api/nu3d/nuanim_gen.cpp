@@ -819,24 +819,28 @@ f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
   }
 }
 
-// STUB: LEGOBATMAN 0x0070c110
+// FUNCTION: LEGOBATMAN 0x0070c110
 void FUN_0070c110(unsigned char *data, int quarter, int stride, float *scale,
                   float *out0, float *out1) {
-  unsigned int bits = *(unsigned int *)data;
-  unsigned int ulo = bits & 0xff;
-  bits >>= 8;
-  unsigned int w2 = *(unsigned int *)(data + stride);
-  unsigned int uhi = w2 & 0xff;
+  unsigned int word, bits, w2, ulo, uhi;
+  word = *(unsigned int *)data;
+  bits = word >> 8;
+  ulo = word & 0xff;
+  uhi = w2 = *(unsigned int *)(data + stride);
+  uhi &= 0xff;
+  w2 >>= 8;
   int sh = quarter * 6;
-  float hi = (float)uhi;
-  float lo = (float)ulo;
+  word = uhi;
+  float hi = (float)word;
+  word = ulo;
+  float lo = (float)word;
   float t = (float)((bits >> sh) & 0x3f) * (double)0.01587302f;
   *out0 = (t * (hi - lo) + lo) * scale[0] + scale[1];
   if (quarter < 3) {
     float t2 = (float)((bits >> (sh + 6)) & 0x3f) * (double)0.01587302f;
     *out1 = (t2 * (hi - lo) + lo) * scale[0] + scale[1];
   } else {
-    float t3 = (float)((w2 >> 8) & 0x3f) * (double)0.01587302f;
+    float t3 = (float)(w2 & 0x3f) * (double)0.01587302f;
     *out1 = (t3 * ((float)data[stride * 2] - hi) + hi) * scale[0] + scale[1];
   }
 }
@@ -858,7 +862,7 @@ extern struct numtx_s vumtx_identity;
 // Quaternion joint player (saga-pc ANI_SimpleAni3PlayerV4Joint_EulerQuat with
 // the original's 6th argument, the object whose int at +0x168 is the joint
 // capacity; joints past the clip up to that capacity are reset).
-// STUB: LEGOBATMAN 0x0070c240
+// FUNCTION: LEGOBATMAN 0x0070c240
 i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                  i32 joint_count, i32 first_joint, void *object) {
   u8 *node_flags = anim->node_flags;
@@ -897,12 +901,12 @@ i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   }
   out = buffer->animation_values;
   whole = (i32)frame;
-  fraction = frame - (f32)whole;
-  scale_min = anim->scale_min;
   quarter = whole & 3;
-  constants = (u16 *)anim->constants - 16;
-  curve_types = anim->curve_types;
   stride = anim->key_stride;
+  curve_types = anim->curve_types;
+  scale_min = anim->scale_min;
+  fraction = frame - (f32)whole;
+  constants = (u16 *)anim->constants - 16;
   keys = anim->keys + whole / 4 * stride;
   count = joint_count;
   if (first_joint + count > ANI_OBJ_MAX_JOINTS) {
@@ -911,10 +915,9 @@ i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   if (anim->node_count < count) {
     count = anim->node_count;
   }
-  joint_flags = buffer->joint_flags + first_joint;
   end_flags = node_flags + first_joint;
+  joint_flags = buffer->joint_flags + first_joint;
   for (; node_flags < end_flags; ++node_flags) {
-    flags = *node_flags;
     for (group = 0; group < 3; ++group) {
       if ((*node_flags & CurveGroupMasks[group]) == 0) {
         out += 4;
@@ -970,7 +973,7 @@ i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
             break;
           default:
             ++constant_count;
-            first[i] = second[i] =
+            second[i] = first[i] =
                 (f32)constants[type] * anim->scale + anim->minimum;
             break;
           }
@@ -982,29 +985,28 @@ i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
         } else {
           __m128 products;
           __m128 result;
-          f32 dot;
+          __m128 second_v;
+          __m128 first_v;
           NuEulerToQuatUnk(&first_quat, (i32)(first[0] * (f64)10430.378f),
                            (i32)(first[1] * (f64)10430.378f),
                            (i32)(first[2] * (f64)10430.378f));
           NuEulerToQuatUnk(&second_quat, (i32)(second[0] * (f64)10430.378f),
                            (i32)(second[1] * (f64)10430.378f),
                            (i32)(second[2] * (f64)10430.378f));
-          products = _mm_mul_ps(_mm_load_ps(&second_quat.x),
-                                _mm_load_ps(&first_quat.x));
+          first_v = _mm_load_ps(&first_quat.x);
+          second_v = _mm_load_ps(&second_quat.x);
+          products = _mm_mul_ps(second_v, first_v);
           products =
               _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
-          _mm_store_ss(
-              &dot,
-              _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products));
-          if (dot < 0.0f) {
-            _mm_store_ps(
-                &second_quat.x,
-                _mm_sub_ps(_mm_setzero_ps(), _mm_load_ps(&second_quat.x)));
+          products =
+              _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products);
+          if (products.m128_f32[0] < 0.0f) {
+            second_v = _mm_sub_ps(_mm_setzero_ps(), second_v);
+            _mm_store_ps(&second_quat.x, second_v);
           }
-          result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(&second_quat.x),
-                                                    _mm_load_ps(&first_quat.x)),
-                                         _mm_set1_ps(fraction)),
-                              _mm_load_ps(&first_quat.x));
+          result = _mm_add_ps(
+              _mm_mul_ps(_mm_sub_ps(second_v, first_v), _mm_set1_ps(fraction)),
+              first_v);
           products = _mm_mul_ps(result, result);
           products =
               _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
@@ -1043,15 +1045,13 @@ i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
     }
   }
   if (first_joint + count < ANI_OBJ_MAX_JOINTS) {
-    u8 *tail_end = end_flags + (ANI_OBJ_MAX_JOINTS - first_joint - count);
-    if (node_flags < tail_end) {
-      i32 n = tail_end - node_flags;
-      do {
-        *joint_flags++ = 0;
-        out[2] = out[1] = out[0] = 0.0f;
-        out[6] = out[5] = out[4] = 0.0f;
-        out[7] = out[10] = out[9] = out[8] = 1.0f;
-      } while (--n != 0);
+    end_flags += ANI_OBJ_MAX_JOINTS - first_joint - count;
+    for (; node_flags < end_flags; ++node_flags) {
+      *joint_flags++ = 0;
+      out[0] = out[1] = out[2] = 0.0f;
+      out[4] = out[5] = out[6] = 0.0f;
+      out[7] = 1.0f;
+      out[8] = out[9] = out[10] = 1.0f;
     }
   }
   return 0;
@@ -1371,7 +1371,7 @@ i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
 // ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat) with the original's extra
 // arguments: `root` is a whole joint (0x30 B) that receives the first joint's
 // sampled pose, and `object` holds the joint capacity at +0x168.
-// STUB: LEGOBATMAN 0x0070d1e0
+// FUNCTION: LEGOBATMAN 0x0070d1e0
 i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                  f32 blend, i32 joint_count, i32 first_joint, f32 *root,
                  void *object) {
@@ -1394,7 +1394,7 @@ i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   i32 group;
   i32 i;
   u8 flags;
-  u16 type;
+  u32 type;
 
   frame = frame - (f32)anim->first_frame;
   frame = frame * (anim->key_count - 1);
@@ -1421,41 +1421,30 @@ i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   if (anim->node_count < count) {
     count = anim->node_count;
   }
-  joint_flags = buffer->joint_flags + first_joint;
   end_flags = node_flags + first_joint;
+  joint_flags = buffer->joint_flags + first_joint;
   if (first_joint != 0) {
     root = 0;
   } else if (root != 0) {
-    f32 zero = 0.0f;
-    f32 one = 1.0f;
-    root[2] = zero;
-    root[1] = zero;
-    root[0] = zero;
-    root[6] = zero;
-    root[5] = zero;
-    root[4] = zero;
-    root[7] = one;
-    root[10] = one;
-    root[9] = one;
-    root[8] = one;
+    root[0] = root[1] = root[2] = 0.0f;
+    root[4] = root[5] = root[6] = 0.0f;
+    root[7] = 1.0f;
+    root[8] = root[9] = root[10] = 1.0f;
   }
-  if (node_flags < end_flags) {
-    out += (end_flags - node_flags) * 12;
-    for (; node_flags < end_flags; ++node_flags) {
-      flags = *node_flags;
-      for (group = 0; group < 3; ++group) {
-        if ((flags & CurveGroupMasks[group]) == 0) {
-          curve_types += 3;
-        } else {
-          for (i = 0; i < 3; ++i) {
-            type = *curve_types++;
-            if (type < 16) {
-              keys += KeyStructSizes[type];
-              ++scale_min;
-            }
+  for (; node_flags < end_flags; ++node_flags) {
+    for (group = 0; group < 3; ++group) {
+      if ((*node_flags & CurveGroupMasks[group]) == 0) {
+        curve_types += 3;
+      } else {
+        for (i = 0; i < 3; ++i) {
+          type = *curve_types++;
+          if (type < 16) {
+            keys += KeyStructSizes[type];
+            ++scale_min;
           }
         }
       }
+      out += 4;
     }
   }
   end_flags += count;
@@ -1472,22 +1461,21 @@ i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
           NUQUAT current = *(NUQUAT *)out;
           __m128 products;
           __m128 result;
-          f32 dot;
-          products =
-              _mm_mul_ps(_mm_load_ps(&identity.x), _mm_load_ps(&current.x));
+          __m128 current_v;
+          current_v = _mm_load_ps(&current.x);
+          products = _mm_mul_ps(*(__m128 *)&identity, current_v);
           products =
               _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
-          _mm_store_ss(
-              &dot,
-              _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products));
-          if (dot < 0.0f) {
-            _mm_store_ps(&identity.x, _mm_sub_ps(_mm_setzero_ps(),
-                                                 _mm_load_ps(&identity.x)));
+          products =
+              _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products);
+          if (products.m128_f32[0] < 0.0f) {
+            *(__m128 *)&identity =
+                _mm_sub_ps(_mm_setzero_ps(), *(__m128 *)&identity);
           }
-          result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(&identity.x),
-                                                    _mm_load_ps(&current.x)),
-                                         _mm_set1_ps(blend)),
-                              _mm_load_ps(&current.x));
+          result =
+              _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*(__m128 *)&identity, current_v),
+                                    _mm_set1_ps(blend)),
+                         current_v);
           products = _mm_mul_ps(result, result);
           products =
               _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
@@ -1505,14 +1493,15 @@ i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
         out += 4;
         curve_types += 3;
       } else if (group == 1) {
-        __declspec(align(16)) f32 second[3];
-        __declspec(align(16)) f32 first[3];
+        f32 first[3];
+        f32 second[3];
         __declspec(align(16)) NUQUAT first_quat;
         __declspec(align(16)) NUQUAT second_quat;
         __declspec(align(16)) NUQUAT sampled;
         __m128 products;
         __m128 result;
-        f32 dot;
+        __m128 second_v;
+        __m128 first_v;
         for (i = 0; i < 3; ++i) {
           type = *curve_types++;
           switch (type) {
@@ -1540,20 +1529,20 @@ i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
         NuEulerToQuatUnk(&second_quat, (i32)(second[0] * (f64)10430.378f),
                          (i32)(second[1] * (f64)10430.378f),
                          (i32)(second[2] * (f64)10430.378f));
-        products =
-            _mm_mul_ps(_mm_load_ps(&first_quat.x), _mm_load_ps(&second_quat.x));
+        first_v = _mm_load_ps(&first_quat.x);
+        second_v = _mm_load_ps(&second_quat.x);
+        products = _mm_mul_ps(second_v, first_v);
         products =
             _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
-        _mm_store_ss(&dot, _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1),
-                                      products));
-        if (dot < 0.0f) {
-          _mm_store_ps(&first_quat.x, _mm_sub_ps(_mm_setzero_ps(),
-                                                 _mm_load_ps(&first_quat.x)));
+        products =
+            _mm_add_ss(_mm_shuffle_ps(products, products, 0xb1), products);
+        if (products.m128_f32[0] < 0.0f) {
+          second_v = _mm_sub_ps(_mm_setzero_ps(), second_v);
+          _mm_store_ps(&second_quat.x, second_v);
         }
-        result = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(_mm_load_ps(&first_quat.x),
-                                                  _mm_load_ps(&second_quat.x)),
-                                       _mm_set1_ps(fraction)),
-                            _mm_load_ps(&second_quat.x));
+        result = _mm_add_ps(
+            _mm_mul_ps(_mm_sub_ps(second_v, first_v), _mm_set1_ps(fraction)),
+            first_v);
         products = _mm_mul_ps(result, result);
         products =
             _mm_add_ps(_mm_shuffle_ps(products, products, 0x4e), products);
@@ -1573,18 +1562,22 @@ i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
           f32 value;
           f32 delta;
           type = *curve_types++;
-          if (type == 6) {
+          switch (type) {
+          case 6:
             value = FUN_0070bf70((char *)keys, quarter, stride, fraction,
                                  scale_min);
             keys += 4;
             ++scale_min;
-          } else if (type == 7) {
+            break;
+          case 7:
             value = FUN_0070bd00((char *)keys, quarter, stride, fraction,
                                  scale_min);
             keys += 8;
             ++scale_min;
-          } else {
+            break;
+          default:
             value = (f32)constants[type] * anim->scale + anim->minimum;
+            break;
           }
           if (root != 0) {
             root[group * 4 + i] = value;

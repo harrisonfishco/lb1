@@ -489,9 +489,9 @@ struct MENU_s;
 void GameDrawMenuEntry(MENU_s *menu, char *text);
 
 // GLOBAL: LEGOBATMAN 0x00ad11cc
-extern i32 g_unk00ad11cc; // episode picked in the goto menu
+static i32 g_unk00ad11cc; // episode picked in the goto menu
 // GLOBAL: LEGOBATMAN 0x00ad11d0
-extern i32 g_unk00ad11d0; // area picked in the goto menu
+static i32 g_unk00ad11d0; // area picked in the goto menu
 
 struct MENU_s {
   char pad0[0xa];
@@ -549,7 +549,7 @@ extern char **TTab;
 // GLOBAL: LEGOBATMAN 0x00a9581c
 extern i16 *g_unk00a9581c;
 
-// STUB: LEGOBATMAN 0x00649250
+// FUNCTION: LEGOBATMAN 0x00649250
 void Unk_00649250(MENU_s *menu) {
   if (menu->confirm != 0) {
     if (Mission_Active((MISSIONSYS *)MissionSys) != 0) {
@@ -559,10 +559,9 @@ void Unk_00649250(MENU_s *menu) {
     g_unk00ad11cc = menu->selected_row - menu->first_row;
     i32 level_index;
     if (FindEpisodeOfLevel(WORLD->area, &level_index) != g_unk00ad11cc) {
-      NewMenuBatte(g_unk009630ac, -1, -1);
-    } else {
-      NewMenuBatte(g_unk009630ac, level_index, -1);
+      level_index = -1;
     }
+    NewMenuBatte(g_unk009630ac, level_index, -1);
   } else if (menu->cancel != 0) {
     BackupMenu();
   }
@@ -593,7 +592,7 @@ void MenuDrawGotoEpisode(MENU_s *menu) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00649410
+// FUNCTION: LEGOBATMAN 0x00649410
 void MenuUpdateGotoEpisodeArea(MENU_s *menu) {
   if (menu->confirm != 0) {
     i32 count = EDataList[g_unk00ad11cc].level_count;
@@ -609,11 +608,13 @@ void MenuUpdateGotoEpisodeArea(MENU_s *menu) {
       Mission_Clear((MISSIONSYS *)MissionSys);
     }
     g_unk00ad11d0 = EDataList[g_unk00ad11cc].levels[row];
+    i32 y;
     if (g_unk00ad11d0 == WORLD->area) {
-      NewMenuBatte(g_unk009630b0, LDataList[WORLD->level].sd8, -1);
+      y = LDataList[WORLD->level].sd8;
     } else {
-      NewMenuBatte(g_unk009630b0, -1, -1);
+      y = -1;
     }
+    NewMenuBatte(g_unk009630b0, y, -1);
   } else if (menu->cancel != 0) {
     BackupMenu();
   }

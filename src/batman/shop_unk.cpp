@@ -1373,7 +1373,7 @@ extern i32 g_unk00943d74;
 i32 *GetUnk00943d74Ptr() { return &g_unk00943d74; }
 
 extern void (*g_unk009ccc88)();
-extern i32 g_unk009ccd2c;
+static i32 g_unk009ccd2c = 0;
 // FUNCTION: LEGOBATMAN 0x004e8b50
 i32 FUN_004e8b50() {
   if (g_unk009ccc88 == Unk004e68c0)
@@ -1473,10 +1473,11 @@ extern int g_unk009ccc90;
 extern void (*g_unk009ccc18[])();
 extern int g_unk009ccca4;
 
-extern i32 g_unk009ccd14, g_unk009ccd2c;
+extern i32 g_unk009ccd14;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
-extern i32 g_unk009ccce8, g_unk009ccd30, g_unk009ccd34, g_unk009ccd38;
+extern i32 g_unk009ccce8;
+static i32 g_unk009ccd30 = 0, g_unk009ccd34 = 0, g_unk009ccd38 = 0;
 extern f32 g_unk009ccbe4;
 extern char g_str00859e14[];
 i32 SelectSubItem(void *shop, i32 a, i32 b);
@@ -2436,7 +2437,7 @@ struct Unk004ec710Shop {
   i32 mode;
 };
 
-// STUB: LEGOBATMAN 0x004ec710
+// FUNCTION: LEGOBATMAN 0x004ec710
 void FUN_004ec710(void) {
   Unk004ec710Shop *p = *(Unk004ec710Shop **)(WORLD + 0x53b0);
   if (p != 0 && p->spline != 0) {
@@ -2454,15 +2455,15 @@ void FUN_004ec710(void) {
             continue;
           }
           V3 *o = &p->spline->pts[i - 1];
-          pos.x = (o->x - c->x) * k + c->x;
+          pos.x = (p->spline->pts[i - 1].x - c->x) * k + c->x;
           pos.y = (o->y - c->y) * k + c->y;
           pos.z = (o->z - c->z) * k + c->z;
-        } else if (mode == 2) {
+        } else {
           if (i == 6) {
             continue;
           }
           V3 *o = &p->spline->pts[i + 1];
-          pos.x = (o->x - c->x) * k + c->x;
+          pos.x = (p->spline->pts[i + 1].x - c->x) * k + c->x;
           pos.y = (o->y - c->y) * k + c->y;
           pos.z = (o->z - c->z) * k + c->z;
         }
@@ -2552,11 +2553,6 @@ void Unk004ecb50() {
 }
 
 extern char *WORLD;
-
-extern i32 g_unk009ccd30;
-extern i32 g_unk009ccd34;
-extern i32 g_unk009ccd38;
-extern u16 g_unk00943d78;
 
 // STUB: LEGOBATMAN 0x004ecb80
 i32 __fastcall FUN_004ecb80(char *s) {
@@ -2651,7 +2647,6 @@ extern const f32 g_unk008510d4;
 extern f32 g_unk009ccbe0;
 extern f32 g_unk009ccd1c;
 static i32 g_unk009ccd20 = 0;
-extern i32 g_unk009ccbd8;
 
 extern char *g_unk009c59cc;
 
@@ -2701,7 +2696,6 @@ extern i32 g_unkaca68c;
 extern i32 g_unkaca690;
 extern f32 g_unkaca684;
 extern f32 g_unkaca688;
-extern f32 g_unk0085d30c;
 extern f32 g_unk008510a4;
 extern i32 FUN_0040268a(void);
 
@@ -2802,7 +2796,6 @@ struct ShopStickIn {
 void GameCam_Blend(GAMECAMERA_s *cam, f32 duration, f32 curve, i32 mode);
 extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);
 extern i32 g_unk009ccce8;
-extern i32 g_unk009ccd30;
 void FUN_004022fc(char *shop);
 void FUN_005d50f0(i16 id, f32 duration, f32 repeat);
 void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3);
@@ -2819,48 +2812,28 @@ extern f32 g_unk00ac6f38;
 extern i32 g_unk00960a28;
 // GLOBAL: LEGOBATMAN 0x00960a2c
 extern i16 g_unk00960a2c[];
-// GLOBAL: LEGOBATMAN 0x00851124
-extern f32 g_unk00851124;
-// GLOBAL: LEGOBATMAN 0x00851108
-extern f32 g_unk00851108;
 // GLOBAL: LEGOBATMAN 0x008510bc
 extern f32 g_unk008510bc;
-// GLOBAL: LEGOBATMAN 0x0085d0f8
-extern f32 g_unk0085d0f8;
 // GLOBAL: LEGOBATMAN 0x009ccca0
 extern i32 g_unk009ccca0;
 extern Unk004e59a0Ent *g_unk009ccd18;
-extern i32 g_unk009ccd34, g_unk009ccd38;
 extern f32 g_unk009ccbe4;
 extern f32 g_unk009ccbe8;
 extern f32 g_unk009ccc00;
 
-static void Unk4ed2d0Debris(char *s, i32 a, i32 b, f32 scale) {
-  nuvec_s v;
-  v.x = *(f32 *)(s + a);
-  v.y = *(f32 *)(s + a + 4) + scale;
-  v.z = *(f32 *)(s + a + 8);
-  AddGameDebris(*(void **)(WORLD + 0x138),
-                g_unk00960a2c[qrand() % (0xffff / g_unk00960a28 + 1)], &v);
-  v.x = *(f32 *)(s + b);
-  v.y = *(f32 *)(s + b + 4) + scale;
-  v.z = *(f32 *)(s + b + 8);
-  AddGameDebris(*(void **)(WORLD + 0x138),
-                g_unk00960a2c[qrand() % (0xffff / g_unk00960a28 + 1)], &v);
-}
-
-// STUB: LEGOBATMAN 0x004ed2d0
+// FUNCTION: LEGOBATMAN 0x004ed2d0
 i32 FUN_004ed2d0(void) {
-  f32 factor = 0.0f;
-  f32 scale = 0.0f;
+  char *s = *(char **)(WORLD + 0x53b0);
   char *items;
   char *grid;
   char *pos;
   i32 *cnt;
+  f32 factor;
+  f32 scale = 0.0f;
+  i32 moved = 0, left = 0, right = 0, confirm = 0, cancel = 0;
   ShopStickIn in;
-  i32 moved = 0, left = 0, right = 0, cancel = 0, confirm = 0;
-  i32 mode;
-  char *s = *(char **)(WORLD + 0x53b0);
+  nuvec_s v;
+  static f32 wait = 0.001f;
   if (s == 0) {
     return 1;
   }
@@ -2872,64 +2845,59 @@ i32 FUN_004ed2d0(void) {
   if (*(i32 *)(s + 0x13ec) != 0) {
     g_unk009ccbe4 = 0.0f;
   }
-  mode = g_unk009ccce8;
-  if (mode == 0) {
-    items = *(char **)(s + 0xc80);
+  if (g_unk009ccce8 == 0) {
     grid = s + 0x1338;
+    items = *(char **)(s + 0xc80);
     pos = s + 0x1124;
     cnt = &g_unk009ccca0;
-    if (*(f32 *)(s + 0xfbc) > 0.0f) {
-      Hint_CancelCurrent();
-      scale = *(f32 *)(s + 0x106c);
-    } else {
-      char *it = items + *(i32 *)(grid + 0xc) * 0x74;
-      if (it[0x63] == 1 || *(u32 *)(it + 0x64) == 0) {
-        u16 id = *(u16 *)(it + 0x60);
-        if (g_unk00ac6f04 != *(i16 *)((char *)g_unk009ccd18 + id * 12)) {
-          g_unk00ac6f34 = 0.0f;
-          g_unk00ac6f38 = 0.0f;
-          FUN_005d50f0(
-              *(i16 *)((char *)g_unk009ccd18 +
-                       *(u16 *)(items + *(i32 *)(s + 0x1344) * 0x74 + 0x60) *
-                           12),
-              6.0f, 2.0f);
-        }
-        FUN_005d51e0((Unk5d51e0Hint *)&g_unk00ac6f04, 1, 1);
-        scale = *(f32 *)(s + 0x106c);
-      } else {
-        Hint_CancelCurrent();
-        scale = *(f32 *)(s + 0x106c);
+    if (*(f32 *)(s + 0xfbc) <= 0.0f &&
+        (items[*(i32 *)(grid + 0xc) * 0x74 + 0x63] == 1 ||
+         *(u32 *)(items + *(i32 *)(grid + 0xc) * 0x74 + 0x64) == 0)) {
+      if (g_unk00ac6f04 !=
+          g_unk009ccd18[*(u16 *)(items + *(i32 *)(grid + 0xc) * 0x74 + 0x60)]
+              .id) {
+        g_unk00ac6f34 = 0.0f;
+        g_unk00ac6f38 = 0.0f;
+        ((void (*)(i32, f32, f32))FUN_005d50f0)(
+            g_unk009ccd18[(*(ShopListItem **)(s + 0xc80))[*(i32 *)(s + 0x1344)]
+                              .id]
+                .id,
+            6.0f, 2.0f);
       }
+      FUN_005d51e0((Unk5d51e0Hint *)&g_unk00ac6f04, 1, 1);
+    } else {
+      Hint_CancelCurrent();
     }
-  } else if (mode == 1) {
     scale = *(f32 *)(s + 0x106c);
-    items = *(char **)(s + 0xc7c);
+  } else if (g_unk009ccce8 == 1) {
     grid = s + 0x1354;
     pos = s + 0x1178;
+    items = *(char **)(s + 0xc7c);
     cnt = (i32 *)(s + 0x63c);
-  } else if (mode == 2) {
-    items = *(char **)(s + 0xc74);
     scale = *(f32 *)(s + 0x106c);
+  } else if (g_unk009ccce8 == 2) {
     grid = s + 0x1370;
     pos = s + 0x11cc;
+    items = *(char **)(s + 0xc74);
     cnt = (i32 *)(s + 0x628);
-  } else if (mode == 4) {
-    items = *(char **)(s + 0xc88);
     scale = *(f32 *)(s + 0x106c);
+  } else if (g_unk009ccce8 == 4) {
     grid = s + 0x13a8;
     pos = s + 0x1274;
+    items = *(char **)(s + 0xc88);
     cnt = &g_unk00943cd4;
-  } else if (mode == 5) {
-    items = *(char **)(s + 0xc8c);
     scale = *(f32 *)(s + 0x106c);
+  } else if (g_unk009ccce8 == 5) {
     grid = s + 0x13c4;
     pos = s + 0x12c8;
+    items = *(char **)(s + 0xc8c);
     cnt = (i32 *)(s + 0x9ac);
+    scale = *(f32 *)(s + 0x106c);
   } else {
-    cnt = 0;
     grid = 0;
     items = 0;
     pos = 0;
+    cnt = 0;
   }
   if (*(f32 *)(s + 0x1328) >= 0.0f) {
     factor = *(f32 *)(s + 0x1328) - FRAMETIME;
@@ -2966,19 +2934,19 @@ i32 FUN_004ed2d0(void) {
           if (g_unk009ccd30 < 0) {
             g_unk009ccd30 = *(i32 *)(s + 0x628) - 1;
           }
-          GameCam_Blend(g_unk0095f624, g_unk00851124, 0.0f, 1);
+          GameCam_Blend(g_unk0095f624, 0.3f, 0.0f, 1);
         } else if (g_unk009ccce8 == 1) {
           g_unk009ccd34--;
           if (g_unk009ccd34 < 0) {
             g_unk009ccd34 = *(i32 *)(s + 0x63c) - 1;
           }
-          GameCam_Blend(g_unk0095f624, g_unk00851124, 0.0f, 1);
+          GameCam_Blend(g_unk0095f624, 0.3f, 0.0f, 1);
         } else if (g_unk009ccce8 == 4) {
           g_unk009ccd38--;
           if (g_unk009ccd38 < 0) {
             g_unk009ccd38 = g_unk00943cd4 - 1;
           }
-          GameCam_Blend(g_unk0095f624, g_unk00851124, 0.0f, 1);
+          GameCam_Blend(g_unk0095f624, 0.3f, 0.0f, 1);
         }
       }
     } else if (g_unk009ccbd8 == 2) {
@@ -2991,23 +2959,20 @@ i32 FUN_004ed2d0(void) {
           FUN_004022fc(s);
         }
         if (g_unk009ccce8 == 2) {
-          g_unk009ccd30++;
-          if (g_unk009ccd30 >= *(i32 *)(s + 0x628)) {
+          if (++g_unk009ccd30 >= *(i32 *)(s + 0x628)) {
             g_unk009ccd30 = 0;
           }
-          GameCam_Blend(g_unk0095f624, g_unk00851124, 0.0f, 1);
+          GameCam_Blend(g_unk0095f624, 0.3f, 0.0f, 1);
         } else if (g_unk009ccce8 == 1) {
-          g_unk009ccd34++;
-          if (g_unk009ccd34 >= *(i32 *)(s + 0x63c)) {
+          if (++g_unk009ccd34 >= *(i32 *)(s + 0x63c)) {
             g_unk009ccd34 = 0;
           }
-          GameCam_Blend(g_unk0095f624, g_unk00851124, 0.0f, 1);
+          GameCam_Blend(g_unk0095f624, 0.3f, 0.0f, 1);
         } else if (g_unk009ccce8 == 4) {
-          g_unk009ccd38++;
-          if (g_unk009ccd38 >= g_unk00943cd4) {
+          if (++g_unk009ccd38 >= g_unk00943cd4) {
             g_unk009ccd38 = 0;
           }
-          GameCam_Blend(g_unk0095f624, g_unk00851124, 0.0f, 1);
+          GameCam_Blend(g_unk0095f624, 0.3f, 0.0f, 1);
         }
       }
     } else if (g_unk009ccbd8 == 4) {
@@ -3025,7 +2990,7 @@ i32 FUN_004ed2d0(void) {
         }
         if (g_unk009ccce8 == 2) {
           g_unk009ccd30 += 6;
-          GameCam_Blend(g_unk0095f624, g_unk00851124, 0.0f, 1);
+          GameCam_Blend(g_unk0095f624, 0.3f, 0.0f, 1);
         }
       }
     } else if (g_unk009ccbd8 == 3) {
@@ -3043,7 +3008,7 @@ i32 FUN_004ed2d0(void) {
         }
         if (g_unk009ccce8 == 2) {
           g_unk009ccd30 -= 6;
-          GameCam_Blend(g_unk0095f624, g_unk00851124, 0.0f, 1);
+          GameCam_Blend(g_unk0095f624, 0.3f, 0.0f, 1);
         }
       }
     }
@@ -3054,45 +3019,58 @@ i32 FUN_004ed2d0(void) {
       left = 1;
     } else if (in.h1) {
       right = 1;
-    } else if (!in.h3 && !in.h2) {
-      if (in.a) {
-        confirm = 1;
-      } else if (in.b) {
-        cancel = 1;
-      }
+    } else if (in.h3) {
+    } else if (in.h2) {
+    } else if (in.a) {
+      confirm = 1;
+    } else if (in.b) {
+      cancel = 1;
     }
   }
   if (*(i32 *)(s + 0x13ec) == 0) {
     if (left) {
       g_unk009ccbe8 = 0.0f;
       g_unk009ccc00 = 1.0f;
-      g_unk009ccbec = g_unk008510bc;
-      g_unk009ccbf0 = g_unk00850fa4;
-      g_unk009ccbf8 = g_unk00850fa4;
-      g_unk009ccbfc = g_unk008510bc;
-      Unk4ed2d0Debris(s, 0x1008, 0x1050, scale);
+      g_unk009ccbec = 0.4f;
+      g_unk009ccbf0 = 0.8f;
+      g_unk009ccbf8 = 0.8f;
+      g_unk009ccbfc = 0.4f;
+      v = *(nuvec_s *)(s + 0x1008);
+      v.y += scale;
+      AddGameDebris(*(void **)(WORLD + 0x138),
+                    g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)], &v);
+      v = *(nuvec_s *)(s + 0x1050);
+      v.y += scale;
+      AddGameDebris(*(void **)(WORLD + 0x138),
+                    g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)], &v);
       g_unk009ccbd8 = 1;
-      *(f32 *)(s + 0x132c) = g_unk0085d0f8;
+      *(f32 *)(s + 0x1328) = *(f32 *)(s + 0x132c) = wait;
       *(i32 *)(s + 0x1330) = 2;
-      *(f32 *)(s + 0x1328) = g_unk0085d0f8;
-      *(f32 *)(s + 0xfbc) = g_unk0085d30c;
+      *(f32 *)(s + 0xfbc) = 0.2f;
     } else if (right) {
-      g_unk009ccbe8 = 0.0f;
-      g_unk009ccc00 = 1.0f;
-      g_unk009ccbec = g_unk008510bc;
-      g_unk009ccbf0 = g_unk00850fa4;
-      g_unk009ccbf8 = g_unk00850fa4;
-      g_unk009ccbfc = g_unk008510bc;
-      Unk4ed2d0Debris(s, 0x1050, 0x1008, scale);
+      g_unk009ccbe8 = 1.0f;
+      g_unk009ccc00 = 0.0f;
+      g_unk009ccbec = 0.4f;
+      g_unk009ccbf0 = 0.8f;
+      g_unk009ccbf8 = 0.8f;
+      g_unk009ccbfc = 0.4f;
+      v = *(nuvec_s *)(s + 0x1050);
+      v.y += scale;
+      AddGameDebris(*(void **)(WORLD + 0x138),
+                    g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)], &v);
+      v = *(nuvec_s *)(s + 0x1008);
+      v.y += scale;
+      AddGameDebris(*(void **)(WORLD + 0x138),
+                    g_unk00960a2c[qrand() / (0xffff / g_unk00960a28 + 1)], &v);
       g_unk009ccbd8 = 2;
-      *(f32 *)(s + 0x132c) = g_unk0085d0f8;
+      *(f32 *)(s + 0x132c) = wait;
       *(i32 *)(s + 0x1330) = 1;
-      *(f32 *)(s + 0x1328) = g_unk0085d0f8;
-      *(f32 *)(s + 0xfbc) = g_unk0085d30c;
+      *(f32 *)(s + 0x1328) = wait;
+      *(f32 *)(s + 0xfbc) = 0.2f;
     }
     if (cancel) {
-      *(f32 *)(s + 0x132c) = g_unk0085d0f8;
-      *(f32 *)(s + 0x1328) = g_unk0085d0f8;
+      *(f32 *)(s + 0x132c) = wait;
+      *(f32 *)(s + 0x1328) = wait;
       *(i32 *)(s + 0x13e8) = -1;
       *(i32 *)(s + 0x1330) = 0;
       *(i32 *)(s + 0x13ec) = 1;
@@ -3103,13 +3081,13 @@ i32 FUN_004ed2d0(void) {
     }
   }
   if (*(i32 *)(s + 0x13ec) != 0 && *(f32 *)(s + 0x1328) < 0.0f) {
-    *(f32 *)(s + 0x1328) = g_unk0085d0f8;
-    *(f32 *)(s + 0x132c) = g_unk0085d0f8;
+    *(f32 *)(s + 0x132c) = wait;
+    *(f32 *)(s + 0x1328) = wait;
     *(i32 *)(s + 0x13ec) = 0;
     *(i32 *)(s + 0x13e8) = -1;
     *(i32 *)(s + 0x1330) = 0;
     g_unk009ccd20 = -1;
-    GameCam_Blend(g_unk0095f624, g_unk00851108, 0.0f, 1);
+    GameCam_Blend(g_unk0095f624, 0.6f, 0.0f, 1);
     g_unk009ccbe4 = 0.0f;
     return 1;
   }
@@ -3117,21 +3095,17 @@ i32 FUN_004ed2d0(void) {
 }
 
 // GLOBAL: LEGOBATMAN 0x009ccdac
-extern f32 g_unk009ccdac;
+static f32 g_unk009ccdac = 0.0f;
 // GLOBAL: LEGOBATMAN 0x009ccda8
-extern i32 g_unk009ccda8;
+static i32 g_unk009ccda8 = 0;
 // GLOBAL: LEGOBATMAN 0x009ccd24
-extern i32 g_unk009ccd24;
+static i32 g_unk009ccd24 = 0;
 // GLOBAL: LEGOBATMAN 0x009ccc08
-extern i32 g_unk009ccc08;
+static i32 g_unk009ccc08 = 0;
 // GLOBAL: LEGOBATMAN 0x00943e88
 extern f32 g_unk00943e88;
 // GLOBAL: LEGOBATMAN 0x00943d3c
 extern char g_unk00943d3c[];
-// GLOBAL: LEGOBATMAN 0x0085d0f8
-extern f32 g_unk0085d0f8;
-// GLOBAL: LEGOBATMAN 0x0085d310
-extern f32 g_unk0085d310;
 // GLOBAL: LEGOBATMAN 0x00ab08f0
 extern i32 g_unk00ab08f0;
 extern u8 *Game_CharacterSave;
@@ -3152,6 +3126,7 @@ extern char *CDataList;
 
 // STUB: LEGOBATMAN 0x004ee0a0
 i32 FUN_004ee0a0(void) {
+  static f32 wait = 0.001f;
   ShopStickIn in;
   char code[7];
   i32 down = 0, up = 0, right = 0, left = 0, confirm = 0, cancel = 0;
@@ -3161,13 +3136,13 @@ i32 FUN_004ee0a0(void) {
   }
   ShopStickEdges_Get((ShopStickEdges *)&in);
   if (*(f32 *)(s + 0x1328) >= 0.0f) {
-    *(f32 *)(s + 0x1328) = *(f32 *)(s + 0x1328) - FRAMETIME;
+    *(f32 *)(s + 0x1328) -= FRAMETIME;
   }
   if (*(f32 *)(s + 0x13f0) > 0.0f) {
-    *(f32 *)(s + 0x13f0) = *(f32 *)(s + 0x13f0) - FRAMETIME;
+    *(f32 *)(s + 0x13f0) -= FRAMETIME;
   }
   if (g_unk009ccdac >= 0.0f) {
-    g_unk009ccdac = g_unk009ccdac - FRAMETIME;
+    g_unk009ccdac -= FRAMETIME;
   }
   g_unk009ccda8 = 0;
   i32 ease = *(i32 *)(s + 0x13e8);
@@ -3223,22 +3198,13 @@ i32 FUN_004ee0a0(void) {
       g_unk009ccd24 = 0;
       ((char *)&g_unk00943d74)[g_unk009ccd2c] = g_unk00943d3c[g_unk009ccc08];
       GameAudio_PlaySfx(0x42, 0, 0, 0);
-    } else if (left || right) {
-      i32 col = g_unk009ccd2c;
-      g_unk009ccd20 = col;
-      if (left) {
-        col--;
-        if (col < 0) {
-          col = 0;
-        }
-      } else {
-        col++;
-        if (col > 5) {
-          col = 5;
-        }
+    } else if (left) {
+      g_unk009ccd20 = g_unk009ccd2c;
+      g_unk009ccd2c--;
+      if (g_unk009ccd2c < 0) {
+        g_unk009ccd2c = 0;
       }
-      g_unk009ccd2c = col;
-      char c = ((char *)&g_unk00943d74)[col];
+      char c = ((char *)&g_unk00943d74)[g_unk009ccd2c];
       g_unk009ccd24 = 0;
       if (c == 0) {
         g_unk009ccc08 = 0;
@@ -3251,34 +3217,54 @@ i32 FUN_004ee0a0(void) {
         }
       }
       if (g_unk009ccd20 != g_unk009ccd2c) {
-        *(i32 *)(s + 0x1330) = left ? 1 : 2;
-        *(f32 *)(s + 0x1328) = g_unk0085d0f8;
-        *(f32 *)(s + 0x132c) = g_unk0085d0f8;
-        *(i32 *)(s + 0x13e8) = 1;
+        *(i32 *)(s + 0x1330) = 1;
+        *(f32 *)(s + 0x132c) = wait;
+        *(f32 *)(s + 0x1328) = wait;
+        GameAudio_PlaySfx(0x42, 0, 0, 0);
+      }
+    } else if (right) {
+      g_unk009ccd20 = g_unk009ccd2c;
+      g_unk009ccd2c++;
+      if (g_unk009ccd2c >= 6) {
+        g_unk009ccd2c = 5;
+      }
+      char c = ((char *)&g_unk00943d74)[g_unk009ccd2c];
+      g_unk009ccd24 = 0;
+      if (c == 0) {
+        g_unk009ccc08 = 0;
+      } else {
+        for (i32 i = 0; i < 0x24; i++) {
+          if (c == g_unk00943d3c[i]) {
+            g_unk009ccc08 = i;
+            break;
+          }
+        }
+      }
+      if (g_unk009ccd20 != g_unk009ccd2c) {
+        *(i32 *)(s + 0x1330) = 2;
+        *(f32 *)(s + 0x132c) = wait;
+        *(f32 *)(s + 0x1328) = wait;
         GameAudio_PlaySfx(0x42, 0, 0, 0);
       }
     }
     if (cancel) {
-      *(f32 *)(s + 0x1328) = g_unk0085d0f8;
-      *(f32 *)(s + 0x132c) = g_unk0085d0f8;
-      GameAudio_PlaySfx(0x44, 0, 0, 0);
+      *(f32 *)(s + 0x132c) = wait;
+      *(f32 *)(s + 0x1328) = wait;
       g_unk009ccd24 = 0;
       g_unk009ccc08 = 0;
       *(i32 *)(s + 0x13e8) = -1;
       *(i32 *)(s + 0x1330) = 0;
       *(i32 *)(s + 0x13ec) = 1;
+      GameAudio_PlaySfx(0x44, 0, 0, 0);
     } else if (confirm) {
       i32 i;
-      i32 n;
       u32 crc;
       ((char *)&g_unk00943d74)[g_unk009ccd2c] = g_unk00943d3c[g_unk009ccc08];
-      *(u32 *)code = g_unk00943d74;
-      *(u16 *)(code + 4) = g_unk00943d78;
+      memcpy(code, &g_unk00943d74, 6);
       code[6] = 0;
       crc = CRC_ProcessStringIgnoreCase(code);
       for (i = 0; i < 0xc7; i++) {
-        u32 e = *(u32 *)(s + 0xca0 + i * 4);
-        if (e != 0 && crc == e) {
+        if (((u32 *)(s + 0xca0))[i] && crc == ((u32 *)(s + 0xca0))[i]) {
           g_unk009ccd24 = 1;
           break;
         }
@@ -3287,13 +3273,11 @@ i32 FUN_004ee0a0(void) {
         PlaySfx("Shop_NotEnufMuny", 0);
         *(i32 *)(s + 0x1320) = 0;
       } else {
-        i32 nc = *(i32 *)(s + 0x13f8);
-        i32 ne = *(i32 *)(s + 0x13fc);
-        if (i < nc) {
-          u16 id = *(u16 *)(*(char **)(s + 0xc7c) + i * 0x74 + 0x60);
-          if (Game_CharacterSave != 0 && (Game_CharacterSave[id] & 2) == 0) {
-            if (FUN_006409e0(
-                    *(u16 *)(*(char **)(s + 0xc7c) + i * 0x74 + 0x60)) != 0) {
+        if (i < *(i32 *)(s + 0x13f8)) {
+          if (Game_CharacterSave != 0 &&
+              (Game_CharacterSave[(*(ShopListItem **)(s + 0xc7c))[i].id] & 2) ==
+                  0) {
+            if (FUN_006409e0((*(ShopListItem **)(s + 0xc7c))[i].id) != 0) {
               AddToCompletionPoints(g_unk00ab08d0);
             }
             PlaySfx("Shop_BuyCheat", 0);
@@ -3302,67 +3286,74 @@ i32 FUN_004ee0a0(void) {
           } else {
             PlaySfx("Shop_NotEnufMuny", 0);
           }
-          id = *(u16 *)(*(char **)(s + 0xc7c) + i * 0x74 + 0x60);
+          i32 id = (*(ShopListItem **)(s + 0xc7c))[i].id;
           *(char **)(s + 0x1320) = TTab[*(i32 *)(CDataList + id * 0x48)];
-        } else if (i < ne) {
-          n = i - nc;
-          u16 id = *(u16 *)(*(char **)(s + 0xc74) + n * 0x74 + 0x60);
+        } else if (i < *(i32 *)(s + 0x13fc)) {
+          i32 id = *(u16 *)(*(char **)(s + 0xc74) +
+                            (i - *(i32 *)(s + 0x13f8)) * 0x74 + 0x60);
           if (CheatUnlocked(id) == 0) {
             UnlockCheat(id);
             *(*(char **)(s + 0xc74) + (i - *(i32 *)(s + 0x13f8)) * 0x74 +
               0x63) = 1;
             AddToCompletionPoints(g_unk00ab08f8);
-            char *cp = *(char **)g_unk00960af4 + id * 0x1c + 0xf;
-            if (*cp != -1 && (g_unk009c59cc[*cp * 0xc + 0x77df] & 1) == 0) {
-              g_unk009c59cc[*cp * 0xc + 0x77df] |= 1;
+            if (CheatSystem->cheats[id].area != -1 &&
+                (g_unk009c59cc[CheatSystem->cheats[id].area * 12 + 0x77df] &
+                 1) == 0) {
+              g_unk009c59cc[CheatSystem->cheats[id].area * 12 + 0x77df] |= 1;
               AddToCompletionPoints(g_unk00ab08f0);
             }
-            n = i - *(i32 *)(s + 0x13f8);
-            *(u32 *)(g_unk009c59cc + 0x7b98 + (n / 32) * 4) |=
-                (u32)((__int64)1 << (n % 32));
+            ((u32 *)(g_unk009c59cc +
+                     0x7b98))[(i - *(i32 *)(s + 0x13f8)) / 32] |=
+                (u32)((u64)1 << ((i - *(i32 *)(s + 0x13f8)) % 32));
             PlaySfx("Shop_BuyCheat", 0);
             GameCam_HitJudder();
             NewRumbleAllPlayers(0.0f, 0.0f, 2, 1);
           } else {
             PlaySfx("Shop_NotEnufMuny", 0);
           }
-          i16 *tp =
-              *(i16 **)(*(char **)(*(char **)g_unk00960af4 + id * 0x1c) + 4);
-          *(char **)(s + 0x1320) = TTab[tp ? *tp : g_unk009cd6c8];
+          i16 *tp = CheatSystem->cheats[id].data->text;
+          if (tp) {
+            *(char **)(s + 0x1320) = TTab[*tp];
+          } else {
+            *(char **)(s + 0x1320) = TTab[g_unk009cd6c8];
+          }
         } else if (i < *(i32 *)(s + 0x1400)) {
-          n = i - ne;
-          u16 id = *(u16 *)(*(char **)(s + 0xc8c) + n * 0x74 + 0x60);
+          i32 id = *(u16 *)(*(char **)(s + 0xc8c) +
+                            (i - *(i32 *)(s + 0x13fc)) * 0x74 + 0x60);
           if (CheatUnlocked(id) == 0) {
             UnlockCheat(id);
             *(*(char **)(s + 0xc8c) + (i - *(i32 *)(s + 0x13fc)) * 0x74 +
               0x63) = 1;
             AddToCompletionPoints(g_unk00ab08f8);
-            char *cp = *(char **)g_unk00960af4 + id * 0x1c + 0xf;
-            if (*cp != -1 && (g_unk009c59cc[*cp * 0xc + 0x77df] & 1) == 0) {
-              g_unk009c59cc[*cp * 0xc + 0x77df] |= 1;
+            if (CheatSystem->cheats[id].area != -1 &&
+                (g_unk009c59cc[CheatSystem->cheats[id].area * 12 + 0x77df] &
+                 1) == 0) {
+              g_unk009c59cc[CheatSystem->cheats[id].area * 12 + 0x77df] |= 1;
               AddToCompletionPoints(g_unk00ab08f0);
             }
-            n = i - *(i32 *)(s + 0x13fc);
-            *(u32 *)(g_unk009c59cc + 0x7ba8 +
-                     ((i - *(i32 *)(s + 0x13fc)) / 32) * 4) |=
-                (u32)((__int64)1 << (n % 32));
-            Cheat_SetOn(*(char **)(*(char **)g_unk00960af4 + id * 0x1c), 1, 1);
+            ((u32 *)(g_unk009c59cc +
+                     0x7ba8))[(i - *(i32 *)(s + 0x13fc)) / 32] |=
+                (u32)((u64)1 << ((i - *(i32 *)(s + 0x13fc)) % 32));
+            Cheat_SetOn(CheatSystem->cheats[id].data, 1, 1);
             Shop_BuyCheatFx();
           } else {
             PlaySfx("Shop_NotEnufMuny", 0);
           }
-          i16 *tp =
-              *(i16 **)(*(char **)(*(char **)g_unk00960af4 + id * 0x1c) + 4);
-          *(char **)(s + 0x1320) = TTab[tp ? *tp : g_unk009cd6c8];
+          i16 *tp = CheatSystem->cheats[id].data->text;
+          if (tp) {
+            *(char **)(s + 0x1320) = TTab[*tp];
+          } else {
+            *(char **)(s + 0x1320) = TTab[g_unk009cd6c8];
+          }
         }
         *(f32 *)(s + 0x13f0) = g_unk00943cd8;
-        *(f32 *)(s + 0x1324) = g_unk0085d310;
+        *(f32 *)(s + 0x1324) = 3.1499999f;
       }
     }
   }
   if (*(i32 *)(s + 0x13ec) != 0 && *(f32 *)(s + 0x1328) < 0.0f) {
-    *(f32 *)(s + 0x1328) = g_unk0085d0f8;
-    *(f32 *)(s + 0x132c) = g_unk0085d0f8;
+    *(f32 *)(s + 0x132c) = wait;
+    *(f32 *)(s + 0x1328) = wait;
     *(i32 *)(s + 0x13ec) = 0;
     *(i32 *)(s + 0x13e8) = -1;
     *(i32 *)(s + 0x1330) = 0;

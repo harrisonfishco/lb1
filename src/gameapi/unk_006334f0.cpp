@@ -356,7 +356,21 @@ extern f32 g_unk00a96020;
 extern f32 g_unk00a96028;
 struct Unk633ef0Cam {
   u8 pad0[0xb8];
-  numtx_s *mtx_b8_placeholder;
+  numtx_s mtx; // 0xb8
+  u8 padf8[0x11c - 0xf8];
+  nuvec_s pos; // 0x11c
+};
+struct Unk633ef0Type { // GIZMOPICKUPTYPE_s
+  u8 pad0[0xe];
+  u8 flags;    // 0x0e
+  u8 variant;  // 0x0f
+  i16 special; // 0x10, first level object
+  u8 pad12[0x14 - 0x12];
+  f32 radius; // 0x14
+  u8 pad18[0x2e - 0x18];
+  i16 glow1; // 0x2e, level object
+  i16 glow2; // 0x30, level object
+  u8 pad32[0x3c - 0x32];
 };
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern u8 *GameCam;
@@ -397,46 +411,41 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *e, WORLDINFO_s *world,
   }
   f32 rfar = range * range;
   f32 rhalf = (f32)((range * 0.5) * (range * 0.5));
-  for (; count > 0; count--, e++) {
+  for (i32 i = 0; i < count; i++, e++) {
     if (!(e->state & 1)) {
       continue;
     }
     ((Unk633ef0Bits *)&e->state)->drawn = 0;
-    u32 st = e->state;
-    if (!(e->state & 4) || (e->state & 8) || !(e->state & 0x20)) {
+    if (!e->visible || e->collected || !(e->state & 0x20)) {
       continue;
     }
     if ((i8)e->b24 >= 0 && world->p2ad8[(i8)e->b24] == 0) {
       continue;
     }
-    i32 idx;
-    GIZMOPICKUPSYS_s *sys = GizmoPickupSys;
-    if ((st & 0x40) && sys->type_c != -1) {
-      idx = sys->type_c;
-    } else if ((st & 0x100) && sys->type_e != -1) {
-      idx = sys->type_e;
+    Unk633ef0Type *typ;
+    if ((e->state & 0x40) && GizmoPickupSys->type_c != -1) {
+      typ = (Unk633ef0Type *)&GizmoPickupSys->types[GizmoPickupSys->type_c];
+    } else if ((e->state & 0x100) && GizmoPickupSys->type_e != -1) {
+      typ = (Unk633ef0Type *)&GizmoPickupSys->types[GizmoPickupSys->type_e];
     } else {
-      idx = e->type_index;
+      typ = (Unk633ef0Type *)&GizmoPickupSys->types[e->type_index];
     }
-    u8 *typ = (u8 *)sys->types + idx * 0x3c;
-    GIZMOPICKUPTYPE_s *type = (GIZMOPICKUPTYPE_s *)typ;
-    if (typ[0xf] != 0) {
+    if (typ->variant != 0) {
       continue;
     }
-    f32 dx = e->position.x - *(f32 *)(GameCam + 0x11c);
-    f32 dz = e->position.z - *(f32 *)(GameCam + 0x124);
+    f32 dx = e->position.x - ((Unk633ef0Cam *)GameCam)->pos.x;
+    f32 dz = e->position.z - ((Unk633ef0Cam *)GameCam)->pos.z;
     f32 d2 = dx * dx + dz * dz;
-    if (rfar < d2) {
+    if (d2 > rfar) {
       continue;
     }
-    i32 sp = e->b16 + *(i16 *)(typ + 0x10);
-    nuhspecial_s *spec = (nuhspecial_s *)((u8 *)world->lev_objs + sp * 16);
+    i32 sp = e->b16 + typ->special;
     if (world->lev_objs[sp].active != 0) {
-      if (typ[0xe] & 1) {
+      if (typ->flags & 1) {
         NuMtxSetRotationXInline(m, (i32)(NuSinApprox(e->s26 * 2) * 1820.0));
         NuMtxRotateYInline(m, e->s26);
         NuMtxTranslate((numtx_s *)m, &e->position);
-      } else if (typ[0xe] & 2) {
+      } else if (typ->flags & 2) {
         NuMtxSetRotationYInline(m, e->s26);
         NuMtxTranslate((numtx_s *)m, &e->position);
       } else {
@@ -449,31 +458,28 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *e, WORLDINFO_s *world,
         ResetShadowMapRendering();
       }
       ((Unk633ef0Bits *)&e->state)->drawn =
-          NuSpecialDrawAt((nuhspecial_s *)((u8 *)world->lev_objs + sp * 16),
-                          (numtx_s *)m) != 0;
+          NuSpecialDrawAt(&world->lev_objs[sp].special, (numtx_s *)m) != 0;
       if (e->state & 0x10) {
-        i16 s2 = *(i16 *)(typ + 0x2e);
-        i16 s3 = *(i16 *)(typ + 0x30);
-        if (s2 != -1 || s3 != -1) {
+        if (typ->glow1 != -1 || typ->glow2 != -1) {
           ResetShadowMapRendering();
           sv.x = sv.y = sv.z = AreaPickupScale;
-          if (world->lev_objs[*(i16 *)(typ + 0x2e)].active != 0) {
+          if (world->lev_objs[typ->glow1].active != 0) {
             NuMtxSetScale((numtx_s *)m, (nuvec_s *)&sv);
             NuMtxRotateZInline(
                 m, -(i32)(u16)(i32)((f64)NuFmod(g_unk00a96020, 15.0f) / 15.0 *
                                     65536.0));
             NuMtxMulR((numtx_s *)m, (numtx_s *)m, (numtx_s *)(GameCam + 0xb8));
             NuMtxTranslate((numtx_s *)m, &e->position);
-            NuSpecialDrawAt(&world->lev_objs[s2].special, (numtx_s *)m);
+            NuSpecialDrawAt(&world->lev_objs[typ->glow1].special, (numtx_s *)m);
           }
-          if (world->lev_objs[*(i16 *)(typ + 0x30)].active != 0) {
+          if (world->lev_objs[typ->glow2].active != 0) {
             NuMtxSetScale((numtx_s *)m, (nuvec_s *)&sv);
             NuMtxRotateZInline(
                 m, (i32)(u16)(i32)((f64)NuFmod(g_unk00a96020, 15.0f) / 15.0 *
                                    65536.0));
             NuMtxMulR((numtx_s *)m, (numtx_s *)m, (numtx_s *)(GameCam + 0xb8));
             NuMtxTranslate((numtx_s *)m, &e->position);
-            NuSpecialDrawAt(&world->lev_objs[s3].special, (numtx_s *)m);
+            NuSpecialDrawAt(&world->lev_objs[typ->glow2].special, (numtx_s *)m);
           }
           EnableShadowMapRendering(0);
         }
@@ -485,15 +491,14 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *e, WORLDINFO_s *world,
     if (VehicleArea == 0 && e->shadow_y != 2000000.0 && d2 < rhalf) {
       Unk633ef0Vec v;
       v.x = e->position.x;
-      v.y = e->shadow_y + 0.005;
+      v.y = e->shadow_y + 0.005f;
       v.z = e->position.z;
-      FUN_007328a0((f32 *)&v, *(f32 *)(typ + 0x14),
-                   (u16)FUN_0073c990(
-                       (1.0f - d2 / rhalf) *
-                       ((Unk633ef0Level *)world->current_level)->intensity),
-                   e->rot_x, 0, e->rot_z);
+      f32 t = 1.0f - d2 / rhalf;
+      FUN_007328a0(
+          (f32 *)&v, typ->radius,
+          (i32)(t * ((Unk633ef0Level *)world->current_level)->intensity),
+          e->rot_x, 0, e->rot_z);
     }
-    (void)type;
   }
 }
 

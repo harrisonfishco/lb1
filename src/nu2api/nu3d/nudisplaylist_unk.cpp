@@ -465,22 +465,255 @@ static inline void NuVecAddInline(nuvec_s *out, nuvec_s *a, nuvec_s *b) {
 
 void FUN_00739020(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
                   i32 *out);
-void FUN_007395c0(Src007395c0 *src, char **cursor, int arg, void **arr,
-                  int *out);
-void FUN_007396f0(Dst007396f0 *self, Src007396f0 *src, char **cursor, int arg);
-void FUN_00707840(Unk707840Light *light, Unk707840Dest *dest, i32 face);
+
 extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuMtxInv(numtx_s *m, numtx_s *m0);
 void NuMtxTranspose(numtx_s *m, numtx_s *m0);
+void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
-// STUB: LEGOBATMAN 0x0073a5e0
+struct Unk707da0Mtx {
+  f32 f[16];
+};
+
+struct Src007396f0 {
+  char pad0[0x180];
+  char items[1];
+  char pad1[0x1260 - 0x181];
+  int count;
+};
+
+struct Dst007396f0 {
+  char pad0[0x124];
+  int count;
+  void **arr;
+};
+
+void *FUN_00737320(Src007396f0 *src, void *item, char **cursor, int arg);
+
+struct Src007395c0 {
+  char pad0[6];
+  char f6;
+  char pad7[0x10 - 7];
+  int f10, f14, f18;
+  char pad1c[4];
+  int f20, f24, f28;
+  char pad2c[0x180 - 0x2c];
+  char items[1];
+  char pad181[0x1260 - 0x181];
+  int count;
+};
+
+struct Dst007395c0 {
+  int f0;
+  char f4;
+  char f5;
+  char pad6[2];
+  int f8, fc, f10, f14, f18, f1c;
+  char pad20[0x124 - 0x20];
+  int f124;
+  int *f128;
+  char pad12c[0x23c - 0x12c];
+};
+
+struct Unk707840Face {
+  Unk707da0Mtx m; // 0x0
+  u8 pad40[0xc0 - 0x40];
+  f32 f0c0;
+  f32 f0c4;
+  u8 pad0c8[0x2d0 - 0xc8];
+};
+struct Unk707840Light {
+  i32 type; // 0x0
+  u8 pad4;
+  u8 f05;
+  u8 pad6[0x60 - 6];
+  Unk707da0Mtx m60;
+  u8 pada0[0xe0 - 0xa0];
+  Unk707da0Mtx me0;
+  u8 pad120[0x160 - 0x120];
+  f32 f160;
+  f32 f164;
+  f32 f168;
+  f32 f16c;
+  f32 f170;
+  f32 f174;
+  u8 pad178[8];
+  Unk707840Face faces[5]; // 0x180
+  u8 padf90[0x1268 - 0xf90];
+  f32 f1268;
+};
+struct Unk707840View {
+  u8 pad0[0x10];
+  Unk707da0Mtx m10;
+  Unk707da0Mtx m50;
+};
+struct Unk707840Entry {
+  Unk707da0Mtx m;
+  f32 a[4];
+  f32 b[4];
+  f32 c[4];
+};
+struct Unk707840Dest {
+  u8 pad0[0x20];
+  f32 f20, f24, f28, f2c;
+  u8 pad30[0x40 - 0x30];
+  f32 f40, f44;
+  u8 pad48[4];
+  f32 f4c;
+  u8 pad50[0x124 - 0x50];
+  i32 count;
+  Unk707840View **views;
+  f32 f12c, f130, f134, f138;
+  f32 f13c;
+  f32 f140, f144;
+  f32 f148;
+  f32 f14c, f150, f154, f158;
+  Unk707840Entry entries[1]; // 0x15c
+};
+
+// Stand-in for 0x00707840 (lives in unk_007040c0.cpp): gives FUN_0073a5e0 its
+// register convention.
+static __declspec(noinline) void FUN_00707840(Unk707840Dest *dest,
+                                              Unk707840Light *light, i32 face) {
+  Unk707da0Mtx inv;
+  Unk707da0Mtx tmp;
+  Unk707da0Mtx bias;
+  i32 i;
+  NUVEC *dir;
+  f32 far_plane;
+  Unk707840Face *src;
+  if (light->type == 0) {
+    NuMtxInvH((NUMTX *)&inv, (NUMTX *)&light->me0);
+    dest->f12c = 0.0f;
+    dir = (NUVEC *)&dest->f12c;
+    dest->f130 = 0.0f;
+    dest->f134 = -1.0f;
+    dest->f138 = 0.0f;
+    NuVecMtxRotate(dir, dir, (numtx_s *)&inv);
+    NuVecMtxRotate(dir, dir, (numtx_s *)&light->m60);
+    NuVecNorm(dir, dir);
+  } else {
+    struct V4 {
+      f32 x, y, z, w;
+    };
+    *(V4 *)&dest->f12c = *(V4 *)&dest->f20;
+  }
+  // Both arms are the same in the original: the flag is still tested.
+  if (light->f05) {
+    dest->f13c = light->f160;
+  } else {
+    dest->f13c = light->f160;
+  }
+  dest->f140 = light->f164 > 0.0f ? 1.0f / light->f164 : 0.0f;
+  dest->f144 = 1.0f - light->f168;
+  dest->f148 = light->f16c;
+  far_plane = dest->count == 1 ? 1000.0f : light->f1268;
+  dest->f14c = far_plane;
+  dest->f150 = dest->f40;
+  dest->f154 = 1.0f / (dest->f44 - dest->f40);
+  dest->f158 = dest->f4c;
+  bias.f[0] = 0.5f;
+  bias.f[1] = 0.0f;
+  bias.f[2] = 0.0f;
+  bias.f[3] = 0.0f;
+  bias.f[4] = 0.0f;
+  bias.f[5] = -0.5f;
+  bias.f[6] = 0.0f;
+  bias.f[7] = 0.0f;
+  bias.f[8] = 0.0f;
+  bias.f[9] = 0.0f;
+  bias.f[10] = 0.5f;
+  bias.f[11] = 0.0f;
+  bias.f[12] = 0.5f;
+  bias.f[13] = 0.5f;
+  bias.f[14] = 0.5f;
+  bias.f[15] = 1.0f;
+  for (i = 0; i < dest->count; i++) {
+    Unk707840View *view = dest->views[i];
+    src = light->type == 1 ? &light->faces[face] : &light->faces[i];
+    NuMtxInvH((NUMTX *)&tmp, (NUMTX *)&src->m);
+    NuMtxTranspose((numtx_s *)&dest->entries[i].m, (numtx_s *)&view->m50);
+    NuMtxMulH((NUMTX *)&inv, (NUMTX *)&tmp, (NUMTX *)&view->m10);
+    NuMtxMulH((NUMTX *)&inv, (NUMTX *)&inv, (NUMTX *)&bias);
+    NuMtxInvH((NUMTX *)&inv, (NUMTX *)&inv);
+    dest->entries[i].a[0] = inv.f[2];
+    dest->entries[i].a[1] = inv.f[6];
+    dest->entries[i].a[2] = inv.f[10];
+    dest->entries[i].a[3] = inv.f[14];
+    dest->entries[i].b[0] = inv.f[3];
+    dest->entries[i].b[1] = inv.f[7];
+    dest->entries[i].b[2] = inv.f[11];
+    dest->entries[i].b[3] = inv.f[15];
+    dest->entries[i].c[0] = src->f0c0;
+    dest->entries[i].c[1] = 1.0f - src->f0c4;
+    dest->entries[i].c[2] = light->f170;
+    dest->entries[i].c[3] = 1.0f / (light->f174 - light->f170);
+  }
+}
+inline void *operator new[](size_t sz, char **cur) {
+  *cur = (char *)(((u32)*cur + 15) & ~15);
+  void *p = *cur;
+  *cur += sz;
+  return p;
+}
+inline void *operator new[](size_t sz, VARIPTR *cur) {
+  cur->addr = (cur->addr + 15) & ~15;
+  void *p = cur->void_ptr;
+  cur->addr += sz;
+  return p;
+}
+
+// Stand-in for 0x007395c0 (lives in unk_00734e80.cpp): gives FUN_0073a5e0 its
+// register convention.
+static void FUN_007395c0(Src007395c0 *src, char **cursor, int arg, void **arr,
+                         int *out) {
+  *out = 0;
+  if (src->f6 == 0) {
+    return;
+  }
+  for (int i = 0; i != src->count; i++) {
+    char *item = src->items + i * 0x2d0;
+    Dst007395c0 *d = (Dst007395c0 *)(((unsigned)*cursor + 0xf) & ~0xf);
+    *cursor = (char *)d + 0x23c;
+    arr[*out] = d;
+    *out += 1;
+    d->f5 = 1;
+    d->f0 = 0;
+    d->f4 = 0;
+    d->f8 = src->f10;
+    d->fc = src->f14;
+    d->f10 = src->f18;
+    d->f14 = src->f20;
+    d->f18 = src->f24;
+    d->f1c = src->f28;
+    d->f124 = 1;
+    d->f128 = (int *)new (cursor) u32[d->f124];
+    *d->f128 = (int)FUN_00737320((Src007396f0 *)src, item, cursor, arg);
+    FUN_00707840((Unk707840Dest *)d, (Unk707840Light *)src, i);
+  }
+}
+// Stand-in for 0x007396f0 (lives in unk_00734e80.cpp): gives FUN_0073a5e0 its
+// register convention.
+static void FUN_007396f0(Dst007396f0 *self, Src007396f0 *src, char **cursor,
+                         int arg) {
+  self->count = src->count;
+  self->arr = new ((VARIPTR *)cursor) void *[self->count];
+  for (int i = 0; i < self->count; i++) {
+    void *p = FUN_00737320(src, src->items + i * 0x2d0, cursor, arg);
+    self->arr[i] = p;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0073a5e0
 void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
                   i32 *out) {
   __declspec(align(16)) nuvec_s a;
   __declspec(align(16)) nuvec_s b;
   Unk73a5e0Out *d;
+  u8 shadow;
   if (light->b4 == 0) {
     *out = 0;
     return;
@@ -489,16 +722,15 @@ void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
     *out = 0;
     return;
   }
-  i32 type = light->type;
-  if (type == 1) {
+  if (light->type == 1) {
     FUN_00739020(light, cursor, arg, arr, out);
     return;
   }
-  if (type == 0 && g_unk00adf718 != 0 && g_unk00adf71c != 0) {
+  if (light->type == 0 && g_unk00adf718 != 0 && g_unk00adf71c != 0) {
     FUN_007395c0((Src007395c0 *)light, cursor, arg, arr, out);
     return;
   }
-  if (type == 2) {
+  if (light->type == 2) {
     NuVecScaleInline(&b, &light->dir, light->f34 * 0.5);
     NuVecAddInline(&a, &light->pos, &b);
     b = a;
@@ -541,16 +773,31 @@ void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
     d->fd8 = d->fa8;
     d->fdc = d->fac;
     d->fe0 = 0.0f;
-    if (light->type == 2) {
-      NuMtxInv(&d->sm, &light->m60);
-      NuMtxMulH(&d->sm, &d->sm, &light->me0);
-      NuMtxMulH(&d->sm, &d->sm, &light->m120);
-      NuMtxTranspose(&d->sm, &d->sm);
+    if (light->type != 2) {
+      shadow = light->b6;
+      if (g_unk0094c0a4 == 0 || g_shadowMethod != 2) {
+        shadow = 0;
+      }
+      if (shadow != 0) {
+        FUN_007396f0((Dst007396f0 *)d, (Src007396f0 *)light, cursor, arg);
+        FUN_00707840((Unk707840Dest *)d, (Unk707840Light *)light, -1);
+      }
+      *arr = d;
+      *out = 1;
+      return;
     }
+    NuMtxInv(&d->sm, &light->m60);
+    NuMtxMulH(&d->sm, &d->sm, &light->me0);
+    NuMtxMulH(&d->sm, &d->sm, &light->m120);
+    NuMtxTranspose(&d->sm, &d->sm);
   }
-  if (g_unk0094c0a4 != 0 && g_shadowMethod == 2 && light->b6 != 0) {
+  shadow = light->b6;
+  if (g_unk0094c0a4 == 0 || g_shadowMethod != 2) {
+    shadow = 0;
+  }
+  if (shadow != 0) {
     FUN_007396f0((Dst007396f0 *)d, (Src007396f0 *)light, cursor, arg);
-    FUN_00707840((Unk707840Light *)light, (Unk707840Dest *)d, -1);
+    FUN_00707840((Unk707840Dest *)d, (Unk707840Light *)light, -1);
   }
   *arr = d;
   *out = 1;

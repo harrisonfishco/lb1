@@ -630,7 +630,7 @@ void MenuDrawGotoDoor(MENU_s *menu) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006158f0
+// FUNCTION: LEGOBATMAN 0x006158f0
 void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
                   i32 mode) {
   HIDOORLEVEL_s *level;
@@ -670,10 +670,13 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       return;
     }
     NuStrCpy(Door_ExitName, door->name);
-    cutscene = door->cutscene;
-    if (cutscene == NULL || FUN_0061b460((i32 *)cutscene) != 0) {
+    cutscene = NULL;
+    if (door->cutscene != NULL && FUN_0061b460((i32 *)door->cutscene) == 0) {
+      cutscene = door->cutscene;
+    } else {
       g_unk00acafcc = 0;
-    } else if ((cutscene = door->cutscene) != NULL) {
+    }
+    if (cutscene != NULL) {
       if (g_unk00acafcc != 0) {
         NewCutScene(cutscene, WorldInfo_CurrentlyActive()->cutscene_sys, NULL,
                     0);

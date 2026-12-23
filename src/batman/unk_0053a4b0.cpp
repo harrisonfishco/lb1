@@ -459,12 +459,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
         do {
           decoder->ResetFile();
           decoded_bytes = 0;
-          i32 remaining = bytes - decoded;
-          i32 available = decoder->GetSize() - decoded_bytes;
-          i32 block = remaining;
-          if (available < remaining) {
-            block = decoder->GetSize() - decoded_bytes;
-          }
+          i32 block = MIN(decoder->GetSize() - decoded_bytes, bytes - decoded);
           if (decoder->Read((u8 *)ptr[0] + decoded, block, &read_count) < 0 ||
               read_count != (u32)block) {
             decoded_bytes = decoder->GetSize();

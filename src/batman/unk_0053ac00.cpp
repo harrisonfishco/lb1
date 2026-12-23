@@ -365,24 +365,8 @@ HRESULT OggReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
 
 // SYNTHETIC: LEGOBATMAN 0x0053b2f0 OggReader::`scalar deleting destructor'
 
-// FUNCTION: LEGOBATMAN 0x0053b310
-i32 Unk_0053b310(void *datasource, __int64 offset, i32 whence) {
-  if (datasource == 0)
-    return -1;
-  return fseek((FILE *)datasource, (long)offset, whence);
-}
-
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_unk_0053ac00(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
-
-// STUB: LEGOBATMAN 0x0053b330
-i32 Unk_0053b330(f64 f) { return (i32)f; }
-
-// FUNCTION: LEGOBATMAN 0x0053b340
-void Unk_0053b340(void) {}
-
-// FUNCTION: LEGOBATMAN 0x0053b350
-void Unk_0053b350(void) {}

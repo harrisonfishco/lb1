@@ -1374,9 +1374,9 @@ void **NuHGobjEvalDwa(i32 render_count, i16 *render_indices,
         for (curve = 0; curve < curve_count; ++curve) {
           NUANIM_LEGACY_SET *set =
               animation->chunks[time.chunk]->curve_sets[node];
-          if (set->curves[curve] != NULL) {
-            weights->values[curve] =
-                NuAnimCurveCalcVal2(set->curves[curve], &time);
+          NUANIM_LEGACY_CURVE **curves = set->curves;
+          if (curves[curve] != NULL) {
+            weights->values[curve] = NuAnimCurveCalcVal2(curves[curve], &time);
           } else {
             weights->values[curve] = set->constants[curve];
           }
@@ -1794,25 +1794,31 @@ void Unk_00713f30(f32 wind_speed, f32 wind_scale) {
   global_windscale = wind_scale;
 }
 
-// STUB: LEGOBATMAN 0x00713f50
+// A scale of one in retail: without it each halved term is stored only once.
+static const f32 kWindShearScale = 1.0f;
+
+// FUNCTION: LEGOBATMAN 0x00713f50
 static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale,
                                   i32 wind_speed) {
   f32 amplitude = (f32)(((f64)wind_scale / 65535.0) * global_windscale);
   f32 speed = (f32)(((f64)wind_speed / 65535.0) * global_windspeed);
   f32 random_phase = Unk00713f50Phase(wind_speed);
   f32 phase = (f32)(g_unk00adf694 * 30.0) * speed + random_phase;
-  f32 sin_half =
-      (f32)(FUN_006fd120((i32)(((f32)(phase * (f64)2.1f)) * 10430.3779296875)) *
-            0.5);
+  f32 sin_half = (f32)((f32)(FUN_006fd120((i32)(((f32)(phase * (f64)2.1f)) *
+                                                10430.3779296875)) *
+                             0.5) *
+                       kWindShearScale);
   f64 sin_sum = sin_half + FUN_006fd120((i32)(phase * 10430.3779296875));
   *shear_x =
       (f32)((sin_sum + (f32)(FUN_006fd120((i32)(((f32)(phase * (f64)4.2f)) *
                                                 10430.3779296875)) *
                              0.25)) *
             amplitude);
-  f32 cos_half = (f32)(FUN_006fd120(0x4000 - (i32)(((f32)(phase * (f64)2.3f)) *
-                                                   -10430.3779296875)) *
-                       0.5);
+  f32 cos_half =
+      (f32)((f32)(FUN_006fd120(0x4000 - (i32)(((f32)(phase * (f64)2.3f)) *
+                                              -10430.3779296875)) *
+                  0.5) *
+            kWindShearScale);
   f64 cos_sum = FUN_006fd120(0x4000 - (i32)(((f32)(phase * (f64)1.1f)) *
                                             -10430.3779296875)) +
                 cos_half;

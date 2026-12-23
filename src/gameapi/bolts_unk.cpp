@@ -1322,45 +1322,10 @@ f32 Bolt_ObjTargetPosYAdjust(BTObject_s *object) {
 
 extern "C" void EdFileSwapEndianess16(void *data);
 
-// One pooled network message buffer; `references` is the use count that
-// NETMESSAGE's constructor claims and destructor drops.
-struct NETMESSAGE_DATA {
-  u8 bytes[0x4b0];
-  u32 references; // 0x4b0
-
-  NETMESSAGE_DATA *AcquireFirstReference();
-  void DropReference();
-};
-struct NETMESSAGE_POOL {
-  NETMESSAGE_DATA items[4];
-
-  NETMESSAGE_DATA *Allocate();
-};
-// GLOBAL: LEGOBATMAN 0x009cb360
-extern NETMESSAGE_POOL g_unk009cb360;
-
-struct NETMESSAGE {
-  char *data; // 0x0, NETMESSAGE_DATA *
-  u32 read;   // 0x4
-  u32 write;  // 0x8
-
-  NETMESSAGE(u32 offset);
-  ~NETMESSAGE();
-  __declspec(noinline) void Write16(void *src);
-  __declspec(noinline) void Write32(void *src);
-  void Read16(void *dst);
-  void Read32(void *dst);
-  void ReadS16(void *dst);
-  void PushBack(const void *src, i32 size, i32 count);
-  void PopFront(const void *dst, i32 size, i32 count);
-};
-
-struct Unk_005e99c0_s {
-  Unk_005e99c0_s *Get();
-};
-
-// FUNCTION: LEGOBATMAN 0x005e99c0
-Unk_005e99c0_s *Unk_005e99c0_s::Get() { return this; }
+// NuMemCpy is known not to throw here: the original keeps the write offset in
+// registers across the copies.
+void NuMemCpy(void *destination, const void *source, u32 count) throw();
+extern "C" void EdFileSwapEndianess32(void *data);
 
 struct Unk_005e99d0_s {
   Unk_005e99d0_s *Get();
@@ -1369,53 +1334,6 @@ struct Unk_005e99d0_s {
 // FUNCTION: LEGOBATMAN 0x005e99d0
 Unk_005e99d0_s *Unk_005e99d0_s::Get() { return this; }
 
-// FUNCTION: LEGOBATMAN 0x005e99e0
-void NETMESSAGE::Write16(void *src) {
-  if (data != 0) {
-    NuMemCpy(data + write, src, 2);
-    EdFileSwapEndianess16(data + write);
-    write += 2;
-  }
-}
-
-extern "C" void EdFileSwapEndianess32(void *data);
-
-// FUNCTION: LEGOBATMAN 0x005e9a20
-void NETMESSAGE::Write32(void *src) {
-  if (data != 0) {
-    NuMemCpy(data + write, src, 4);
-    EdFileSwapEndianess32(data + write);
-    write += 4;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005e9a60
-void NETMESSAGE::Read16(void *dst) {
-  if (data != 0) {
-    NuMemCpy(dst, data + read, 2);
-    EdFileSwapEndianess16(dst);
-    read += 2;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005e9a90
-void NETMESSAGE::Read32(void *dst) {
-  if (data != 0) {
-    NuMemCpy(dst, data + read, 4);
-    EdFileSwapEndianess32(dst);
-    read += 4;
-  }
-}
-
-// FUNCTION: LEGOBATMAN 0x005e9ac0
-void NETMESSAGE::ReadS16(void *dst) {
-  if (data != 0) {
-    NuMemCpy(dst, data + read, 2);
-    EdFileSwapEndianess16(dst);
-    read += 2;
-  }
-}
-
 struct Unk_005e9af0_s {
   Unk_005e9af0_s *Get();
 };
@@ -1423,95 +1341,152 @@ struct Unk_005e9af0_s {
 // FUNCTION: LEGOBATMAN 0x005e9af0
 Unk_005e9af0_s *Unk_005e9af0_s::Get() { return this; }
 
-// FUNCTION: LEGOBATMAN 0x005e9b00
-void NETMESSAGE::PushBack(const void *src, i32 size, i32 count) {
-  if (data == 0)
-    return;
-  i32 total = size * count;
-  NuMemCpy(data + write, src, total);
-  if (size > 1) {
-    u8 *p = (u8 *)data + write;
-    for (i32 i = 0; i < count; i++) {
-      switch (size) {
-      case 2:
-        EdFileSwapEndianess16(p);
-        break;
-      case 4:
-        EdFileSwapEndianess32(p);
-        break;
+// One pooled network message buffer; `references` is the use count that
+// NETMESSAGE's constructor claims and destructor drops.
+struct NETMESSAGE_DATA {
+  u8 bytes[0x4b0];
+  u32 references; // 0x4b0
+
+  // FUNCTION: LEGOBATMAN 0x005e99c0
+  u8 *GetBytes() { return bytes; }
+
+  // FUNCTION: LEGOBATMAN 0x005ead70
+  NETMESSAGE_DATA *AcquireFirstReference() {
+    references = 1;
+    return this;
+  }
+
+  // FUNCTION: LEGOBATMAN 0x005eae00
+  void DropReference() {
+    if (references > 1)
+      references = references - 1;
+    else
+      references = 0;
+  }
+};
+
+struct NETMESSAGE_POOL {
+  NETMESSAGE_DATA items[4];
+
+  // FUNCTION: LEGOBATMAN 0x005ead80
+  NETMESSAGE_DATA *Allocate() {
+    for (NETMESSAGE_DATA *p = items; p != items + 4; p++) {
+      if (!(p->references > 0u))
+        return p->AcquireFirstReference();
+    }
+    return 0;
+  }
+};
+// GLOBAL: LEGOBATMAN 0x009cb360
+extern NETMESSAGE_POOL g_unk009cb360;
+
+struct NETMESSAGE {
+  NETMESSAGE_DATA *data; // 0x0
+  u32 read;              // 0x4
+  u32 write;             // 0x8
+
+  // FUNCTION: LEGOBATMAN 0x005eadb0
+  NETMESSAGE(u32 offset) {
+    data = g_unk009cb360.Allocate();
+    read = offset;
+    write = offset;
+  }
+
+  // FUNCTION: LEGOBATMAN 0x005eae20
+  ~NETMESSAGE() {
+    if (data != 0)
+      data->DropReference();
+  }
+
+  // FUNCTION: LEGOBATMAN 0x005e99e0
+  void Write16(const u16 &value) {
+    if (data != 0) {
+      NuMemCpy(data->GetBytes() + write, &value, 2);
+      EdFileSwapEndianess16(data->GetBytes() + write);
+      write += 2;
+    }
+  }
+  // FUNCTION: LEGOBATMAN 0x005e9a20
+  void Write32(const i32 &value) {
+    if (data != 0) {
+      NuMemCpy(data->GetBytes() + write, &value, 4);
+      EdFileSwapEndianess32(data->GetBytes() + write);
+      write += 4;
+    }
+  }
+  // FUNCTION: LEGOBATMAN 0x005e9a60
+  void Read16(u16 &value) {
+    if (data != 0) {
+      NuMemCpy(&value, data->GetBytes() + read, 2);
+      EdFileSwapEndianess16(&value);
+      read += 2;
+    }
+  }
+
+  // FUNCTION: LEGOBATMAN 0x005e9a90
+  void Read32(i32 &value) {
+    if (data != 0) {
+      NuMemCpy(&value, data->GetBytes() + read, 4);
+      EdFileSwapEndianess32(&value);
+      read += 4;
+    }
+  }
+
+  // FUNCTION: LEGOBATMAN 0x005e9ac0
+  void ReadS16(i16 &value) {
+    if (data != 0) {
+      NuMemCpy(&value, data->GetBytes() + read, 2);
+      EdFileSwapEndianess16(&value);
+      read += 2;
+    }
+  }
+
+  // FUNCTION: LEGOBATMAN 0x005e9b00
+  void Write(const void *src, i32 size, i32 count) {
+    if (data == 0)
+      return;
+    i32 total = size * count;
+    NuMemCpy(data->GetBytes() + write, src, total);
+    if (size > 1) {
+      u8 *p = data->GetBytes() + write;
+      for (i32 i = 0; i < count; i++) {
+        switch (size) {
+        case 2:
+          EdFileSwapEndianess16(p);
+          break;
+        case 4:
+          EdFileSwapEndianess32(p);
+          break;
+        }
+        p += size;
       }
-      p += size;
     }
+    write += total;
   }
-  write += total;
-}
 
-// FUNCTION: LEGOBATMAN 0x005e9b90
-void NETMESSAGE::PopFront(const void *dst, i32 size, i32 count) {
-  if (data == 0)
-    return;
-  i32 total = size * count;
-  NuMemCpy((void *)dst, data + read, total);
-  if (size > 1) {
-    u8 *p = (u8 *)dst;
-    for (i32 i = 0; i < count; i++) {
-      switch (size) {
-      case 2:
-        EdFileSwapEndianess16(p);
-        break;
-      case 4:
-        EdFileSwapEndianess32(p);
-        break;
+  // FUNCTION: LEGOBATMAN 0x005e9b90
+  void Read(void *dst, i32 size, i32 count) {
+    if (data == 0)
+      return;
+    i32 total = size * count;
+    NuMemCpy(dst, data->GetBytes() + read, total);
+    if (size > 1) {
+      u8 *p = (u8 *)dst;
+      for (i32 i = 0; i < count; i++) {
+        switch (size) {
+        case 2:
+          EdFileSwapEndianess16(p);
+          break;
+        case 4:
+          EdFileSwapEndianess32(p);
+          break;
+        }
+        p += size;
       }
-      p += size;
     }
+    read += total;
   }
-  read += total;
-}
-
-// FUNCTION: LEGOBATMAN 0x005ead70
-NETMESSAGE_DATA *NETMESSAGE_DATA::AcquireFirstReference() {
-  references = 1;
-  return this;
-}
-
-// FUNCTION: LEGOBATMAN 0x005ead80
-NETMESSAGE_DATA *NETMESSAGE_POOL::Allocate() {
-  for (NETMESSAGE_DATA *p = items; p != items + 4; p++) {
-    if (!(p->references > 0u)) {
-      p->references = 1;
-      return p;
-    }
-  }
-  return 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x005eadb0
-NETMESSAGE::NETMESSAGE(u32 offset) {
-  data = (char *)g_unk009cb360.Allocate();
-  read = offset;
-  write = offset;
-}
-
-// FUNCTION: LEGOBATMAN 0x005eae00
-void NETMESSAGE_DATA::DropReference() {
-  if (references > 1)
-    references = references - 1;
-  else
-    references = 0;
-}
-
-// FUNCTION: LEGOBATMAN 0x005eae20
-NETMESSAGE::~NETMESSAGE() {
-  NETMESSAGE_DATA *t = (NETMESSAGE_DATA *)data;
-  if (t) {
-    if (t->references > 1) {
-      t->references = t->references - 1;
-    } else {
-      t->references = 0;
-    }
-  }
-}
+};
 
 // FUNCTION: LEGOBATMAN 0x005eabf0
 void BoltTypes_Configure(BTWorld_s *world, char *config) {
@@ -1981,13 +1956,13 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
   i32 client;
   NUVEC direction;
   NETMESSAGE &message_local = message;
-  message_local.Read16(&bolt_index);
-  message_local.Read16(&object_index);
-  message_local.PopFront(&points[0], 4, 3);
-  message_local.PopFront(&points[1], 4, 3);
-  message_local.PopFront(&points[2], 4, 3);
-  message_local.Read32(&hit);
-  message_local.Read32(&client);
+  message_local.Read16(bolt_index);
+  message_local.Read16(object_index);
+  message_local.Read(&points[0], 4, 3);
+  message_local.Read(&points[1], 4, 3);
+  message_local.Read(&points[2], 4, 3);
+  message_local.Read32(hit);
+  message_local.Read32(client);
   BOLT *bolt = &g_unk00ac75c0[bolt_index];
   BoltHitObj_s *object = (BoltHitObj_s *)&Obj[object_index];
   BoltTypeKw_s *type = bolt->type;
@@ -2231,41 +2206,6 @@ void Bolts_Draw(BoltWorld_s *world) {
 
 // GLOBAL: LEGOBATMAN 0x00960894
 extern BTWorld_s *WORLD;
-void Bolt_Init(BOLT *bolt, NETMESSAGE &message);
-
-// STUB: LEGOBATMAN 0x005ebf50
-BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
-               u32 hit_flags) {
-  BoltTypeKw_s *type = BoltType_FindByID(type_id, WORLD);
-  BOLT *bolt = NULL;
-  if (type != NULL && NuSpecialExistsFn(&type->obj) != 0) {
-    bolt = Bolt_Alloc();
-    if (bolt != NULL) {
-      u16 owner_index = owner != NULL ? (u16)(owner - Obj) : 0xffff;
-      NETMESSAGE message(32);
-      message.Write16(&owner_index);
-      if (message.data != NULL) {
-        u8 *d = (u8 *)message.data;
-        u32 w = message.write;
-        u8 *p = d + w;
-        NuMemCpy(p, position, 12);
-        for (i32 i = 0; i < 3; ++i, p += 4)
-          EdFileSwapEndianess32(p);
-        w += 12;
-        p = d + w;
-        NuMemCpy(p, matrix, 64);
-        for (i32 i = 0; i < 16; ++i, p += 4)
-          EdFileSwapEndianess32(p);
-        w += 64;
-        message.write = w;
-      }
-      message.Write32(&type_id);
-      message.Write32(&hit_flags);
-      Bolt_Init(bolt, message);
-    }
-  }
-  return bolt;
-}
 
 struct BoltCtxEntry_s {
   u32 id;
@@ -2814,68 +2754,6 @@ void Bolt_Shoot(BoltObj_s *object, i32 type_id, i32 fire_flags) {
 
 void Bolt_HitGameObjectRC(NETMESSAGE &message);
 
-// The original keeps the write offset in registers across the copies, so here
-// NuMemCpy is known not to throw.
-void NuMemCpy(void *destination, const void *source, u32 count) throw();
-
-// Same layout as NETMESSAGE, but every member inlines (the original inlines
-// them here).
-struct NetMessageInl {
-  char *data;
-  u32 read;
-  u32 write;
-  __forceinline NetMessageInl(u32 offset) {
-    data = (char *)g_unk009cb360.Allocate();
-    read = offset;
-    write = offset;
-  }
-  __forceinline ~NetMessageInl() {
-    NETMESSAGE_DATA *t = (NETMESSAGE_DATA *)data;
-    if (t) {
-      if (t->references > 1) {
-        t->references = t->references - 1;
-      } else {
-        t->references = 0;
-      }
-    }
-  }
-  __forceinline void Write16(const u16 &value) {
-    if (data != 0) {
-      NuMemCpy(data + write, &value, 2);
-      EdFileSwapEndianess16(data + write);
-      write += 2;
-    }
-  }
-  __forceinline void Write32(const i32 &value) {
-    if (data != 0) {
-      NuMemCpy(data + write, &value, 4);
-      EdFileSwapEndianess32(data + write);
-      write += 4;
-    }
-  }
-  __forceinline void PushBack(const void *src, i32 size, i32 count) {
-    if (data == 0)
-      return;
-    i32 total = size * count;
-    NuMemCpy(data + write, src, total);
-    if (size > 1) {
-      u8 *p = (u8 *)data + write;
-      for (i32 i = 0; i < count; i++) {
-        switch (size) {
-        case 2:
-          EdFileSwapEndianess16(p);
-          break;
-        case 4:
-          EdFileSwapEndianess32(p);
-          break;
-        }
-        p += size;
-      }
-    }
-    write += total;
-  }
-};
-
 // FUNCTION: LEGOBATMAN 0x005eae50
 i32 Bolt_HitGameObject(BOLT *bolt, BoltObj_s *object, NUVEC *points,
                        NUVEC *minimum, NUVEC *maximum, f32 radius,
@@ -2897,15 +2775,15 @@ i32 Bolt_HitGameObject(BOLT *bolt, BoltObj_s *object, NUVEC *points,
                                   radius)) {
       u16 bolt_index = static_cast<u16>(bolt - g_unk00ac75c0);
       u16 object_index = static_cast<u16>(object - Obj);
-      NetMessageInl message(32);
+      NETMESSAGE message(32);
       message.Write16(bolt_index);
       message.Write16(object_index);
-      message.PushBack(&points[0], 4, 3);
-      message.PushBack(&points[1], 4, 3);
-      message.PushBack(&points[2], 4, 3);
+      message.Write(&points[0], 4, 3);
+      message.Write(&points[1], 4, 3);
+      message.Write(&points[2], 4, 3);
       message.Write32(hit);
       message.Write32(netclient);
-      Bolt_HitGameObjectRC(*(NETMESSAGE *)&message);
+      Bolt_HitGameObjectRC(message);
       return 1;
     }
   }
@@ -3009,11 +2887,11 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
   NUVEC old_points[3];
   i32 handle;
   NUVEC offset;
-  message.Read16(&owner_index);
-  message.PopFront(&position, 4, 3);
-  message.PopFront(&orientation, 4, 16);
-  message.Read32(&type_id);
-  message.Read32(&hit_flags);
+  message.ReadS16(owner_index);
+  message.Read(&position, 4, 3);
+  message.Read(&orientation, 4, 16);
+  message.Read32(type_id);
+  message.Read32(hit_flags);
   BoltObj_s *owner = owner_index >= 0 ? &Obj[owner_index] : NULL;
   BoltTypeKw_s *type = BoltType_FindByID(type_id, WORLD);
   NUVEC momentum = nuvec_zero;
@@ -3231,6 +3109,27 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
   }
   if (type->fn[0] != NULL)
     type->fn[0](bolt);
+}
+
+// FUNCTION: LEGOBATMAN 0x005ebf50
+BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
+               u32 hit_flags) {
+  BoltTypeKw_s *type = BoltType_FindByID(type_id, WORLD);
+  BOLT *bolt = NULL;
+  if (type != NULL && NuSpecialExistsFn(&type->obj) != 0) {
+    bolt = Bolt_Alloc();
+    if (bolt != NULL) {
+      u16 owner_index = owner != NULL ? (u16)(owner - Obj) : 0xffff;
+      NETMESSAGE message(32);
+      message.Write16(owner_index);
+      message.Write(position, 4, 3);
+      message.Write(matrix, 4, 16);
+      message.Write32(type_id);
+      message.Write32(*(i32 *)&hit_flags);
+      Bolt_Init(bolt, message);
+    }
+  }
+  return bolt;
 }
 
 // FUNCTION: LEGOBATMAN 0x005ed980

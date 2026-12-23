@@ -1731,18 +1731,21 @@ void TerrDraw(TERRAIN_SHAPE *terrain, i16 index) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00565120
+// FUNCTION: LEGOBATMAN 0x00565120
 void TerrDrawSitu(TERRAIN_SHAPE *terrain, NUVEC *situation) {
   i32 i;
   f32 t;
 
   if (terrain->normals[1].y > 65535.0) {
     for (i = 0; i <= 1; ++i) {
+      f32 x1;
+      f32 y0;
       t = (f32)i;
-      NuRndrLine3dDbg(situation->x + terrain->vectors[0].x,
-                      situation->y + terrain->vectors[0].y,
+      x1 = terrain->vectors[1].x;
+      y0 = terrain->vectors[0].y;
+      NuRndrLine3dDbg(situation->x + terrain->vectors[0].x, situation->y + y0,
                       situation->z + terrain->vectors[0].z,
-                      situation->x + terrain->vectors[1].x +
+                      situation->x + x1 +
                           (terrain->vectors[2].x - terrain->vectors[1].x) * t,
                       situation->y + terrain->vectors[1].y +
                           (terrain->vectors[2].y - terrain->vectors[1].y) * t,
@@ -2203,7 +2206,7 @@ void DrawWallSpline(f32 height) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00566770
+// FUNCTION: LEGOBATMAN 0x00566770
 NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position,
                    f32 weight, i32 mode) {
   NUVEC4 points[2];
@@ -2254,52 +2257,78 @@ NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position,
       matrix.m32 = info->matrix_data[3][-sample].z;
       matrix.m33 = info->matrix_data[3][-sample].w;
     } else {
-      f32 sine = NuSinApprox((i32)(weight * 32768.0));
       matrix.m00 = (weight * info->skin_data->end_matrix.m00 +
                     info->matrix->m00 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.x + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.x +
+                    1.0f);
       matrix.m01 = (weight * info->skin_data->end_matrix.m01 +
                     info->matrix->m01 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.x + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.x +
+                    1.0f);
       matrix.m02 = (weight * info->skin_data->end_matrix.m02 +
                     info->matrix->m02 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.x + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.x +
+                    1.0f);
       matrix.m03 = (weight * info->skin_data->end_matrix.m03 +
                     info->matrix->m03 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.x + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.x +
+                    1.0f);
       matrix.m10 = (weight * info->skin_data->end_matrix.m10 +
                     info->matrix->m10 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.y + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.y +
+                    1.0f);
       matrix.m11 = (weight * info->skin_data->end_matrix.m11 +
                     info->matrix->m11 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.y + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.y +
+                    1.0f);
       matrix.m12 = (weight * info->skin_data->end_matrix.m12 +
                     info->matrix->m12 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.y + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.y +
+                    1.0f);
       matrix.m13 = (weight * info->skin_data->end_matrix.m13 +
                     info->matrix->m13 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.y + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.y +
+                    1.0f);
       matrix.m20 = (weight * info->skin_data->end_matrix.m20 +
                     info->matrix->m20 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.z + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.z +
+                    1.0f);
       matrix.m21 = (weight * info->skin_data->end_matrix.m21 +
                     info->matrix->m21 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.z + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.z +
+                    1.0f);
       matrix.m22 = (weight * info->skin_data->end_matrix.m22 +
                     info->matrix->m22 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.z + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.z +
+                    1.0f);
       matrix.m23 = (weight * info->skin_data->end_matrix.m23 +
                     info->matrix->m23 * (1.0f - weight)) *
-                   (sine * info->skin_data->row_amplitude.z + 1.0f);
+                   (NuSinApprox((i32)(weight * 32768.0)) *
+                        info->skin_data->row_amplitude.z +
+                    1.0f);
       matrix.m30 = weight * info->skin_data->end_matrix.m30 +
                    info->matrix->m30 * (1.0f - weight) +
-                   sine * info->skin_data->translation_amplitude.x;
+                   NuSinApprox((i32)(weight * 32768.0)) *
+                       info->skin_data->translation_amplitude.x;
       matrix.m31 = weight * info->skin_data->end_matrix.m31 +
                    info->matrix->m31 * (1.0f - weight) +
-                   sine * info->skin_data->translation_amplitude.y;
+                   NuSinApprox((i32)(weight * 32768.0)) *
+                       info->skin_data->translation_amplitude.y;
       matrix.m32 = weight * info->skin_data->end_matrix.m32 +
                    info->matrix->m32 * (1.0f - weight) +
-                   sine * info->skin_data->translation_amplitude.z;
+                   NuSinApprox((i32)(weight * 32768.0)) *
+                       info->skin_data->translation_amplitude.z;
       matrix.m33 = weight * info->skin_data->end_matrix.m33 +
                    info->matrix->m33 * (1.0f - weight);
     }
@@ -2532,16 +2561,14 @@ void DerotateMovementVector(void) {
                                   TerI->movement.z * TerI->movement.z);
 }
 
-// STUB: LEGOBATMAN 0x00567390
-// frame: orig keeps cos in a local and sin, rotated_z in the dead `source`
-// parameter slot (8-byte frame); ours never stores sin.
+// FUNCTION: LEGOBATMAN 0x00567390
 void RotateVec(NUVEC *source, NUVEC *destination) {
   TerrainQuery_s *query = TerI;
   i32 pitch = (i32)query->movement_pitch;
-  f32 cos_pitch = NuCosApprox(pitch);
-  f64 sin_pitch = NuSinApprox(pitch);
-  f32 rotated_z = source->y * sin_pitch + source->z * cos_pitch;
-  destination->y = source->y * cos_pitch - source->z * sin_pitch;
+  f32 rotated_z =
+      NuCosApprox(pitch) * source->z + NuSinApprox(pitch) * source->y;
+  destination->y =
+      source->y * NuCosApprox(pitch) - NuSinApprox(pitch) * source->z;
   destination->z = rotated_z * NuCosApprox((i32)query->movement_yaw) -
                    source->x * NuSinApprox((i32)query->movement_yaw);
   destination->x = source->x * NuCosApprox((i32)query->movement_yaw) +
@@ -6388,14 +6415,6 @@ void NuMtxInvRSS(NUMTX *inverse, NUMTX *matrix);
   (out).x = (in).x;                                                            \
   (out).z = (in).z;                                                            \
   (out).y = (in).y
-
-static __forceinline void TerrainCross(NUVEC *out, NUVEC *a, NUVEC *b) {
-  NUVEC cross;
-  cross.x = b->z * a->y - b->y * a->z;
-  cross.y = a->z * b->x - b->z * a->x;
-  cross.z = b->y * a->x - b->x * a->y;
-  *out = cross;
-}
 
 // Pushes TerI out of a platform that moved into it: sweeps the query back
 // along the platform's motion against that platform's shapes only. Returns 1

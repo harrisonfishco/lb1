@@ -42,37 +42,28 @@ extern u8 *g_unk009c59cc;
 
 struct WORLDINFO_s;
 
-static __inline i32 Unk478330Mode(char *p) {
-  u32 flags = *(u32 *)(p + 0x7c);
-  if (flags & 4) {
-    if (!(flags & 0x4000) && (flags & 0x8000)) {
-      return 1;
-    }
-  } else if (flags & 0x4000) {
-    return 2;
-  } else if (flags & 0x8000) {
-    return 3;
-  }
-  return 0;
-}
-
-// STUB: LEGOBATMAN 0x00478330
+// FUNCTION: LEGOBATMAN 0x00478330
 void Status_SceneName(WORLDINFO_s *world, char *out) {
   char hero[] = "stuff\\status\\hero_";
   char villain[] = "stuff\\status\\villain_";
   char name[4];
   i32 mode = 0;
-  u32 flags;
   if (world == 0) {
     return;
   }
   memset(out, 0, 32);
-  char *p = *(char **)((char *)world + 0x130);
-  name[3] = 0;
-  name[2] = 0;
-  name[1] = 0;
-  name[0] = 0;
-  mode = Unk478330Mode(p);
+  name[0] = name[1] = name[2] = name[3] = 0;
+  if (*(u32 *)(*(char **)((char *)world + 0x130) + 0x7c) & 4) {
+    if (*(u32 *)(*(char **)((char *)world + 0x130) + 0x7c) & 0x4000) {
+      mode = 0;
+    } else if (*(u32 *)(*(char **)((char *)world + 0x130) + 0x7c) & 0x8000) {
+      mode = 1;
+    }
+  } else if (*(u32 *)(*(char **)((char *)world + 0x130) + 0x7c) & 0x4000) {
+    mode = 2;
+  } else if (*(u32 *)(*(char **)((char *)world + 0x130) + 0x7c) & 0x8000) {
+    mode = 3;
+  }
   switch (mode) {
   case 0:
     NuStrCpy(out, hero);
@@ -427,7 +418,7 @@ extern f32 g_unk0093d7a0;
 // GLOBAL: LEGOBATMAN 0x0093d7a4
 extern f32 g_unk0093d7a4;
 // GLOBAL: LEGOBATMAN 0x0093d7a8
-extern f32 g_unk0093d7a8;
+static f32 g_unk0093d7a8 = 1.0f;
 // GLOBAL: LEGOBATMAN 0x009c620c
 extern f32 g_unk009c620c;
 // GLOBAL: LEGOBATMAN 0x008510b8
@@ -1179,7 +1170,7 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0047ae20
+// FUNCTION: LEGOBATMAN 0x0047ae20
 void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
   f32 b = 1.0f;
   f32 a = 1.0f;
@@ -1201,18 +1192,18 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
   case 1:
     a = ctx->time / ctx->duration;
     b = a;
-    b = (f32)(1.0 - (NuSinApprox(0x4000 - (i32)(a * -32768.0)) + 1.0) * 0.5);
-    d = b;
+    a = (f32)(1.0 - (NuSinApprox(0x4000 - (i32)(a * -32768.0)) + 1.0) * 0.5);
+    c = a;
     {
       f32 s = NuSinApprox(0x4000 -
                           (i32)(NuFdiv(ctx->time, ctx->duration) * -32768.0));
       g_unk0093d7a8 =
           (f32)(1.0 + (1.0 - (1.0 - (s + 1.0) * 0.5)) * g_unk0093d7a0);
     }
-    if (player->fa0 > 0) {
-      idx = g_unk00ad1274;
-    } else {
+    if (player->fa0 <= 0) {
       idx = g_unk009c59cc[player->chr->index * 12 + 0x77dd];
+    } else {
+      idx = g_unk00ad1274;
     }
     if (idx < 0) {
       idx = 0;
@@ -1223,44 +1214,42 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
     b = 1.0f;
     c = 1.0f;
     {
-      f32 lim = ctx->duration - 0.25;
-      if (ctx->time > lim) {
-        g_unk0093d7a8 = g_unk00858948;
-      } else {
+      if (ctx->time < ctx->duration - 0.25) {
         g_unk0093d7a8 =
             (f32)(NuSinApprox(
-                      (i32)(NuFdiv(ctx->time, lim) * 16384.0 + 49152.0) +
+                      (i32)(NuFdiv(ctx->time, ctx->duration - 0.25) * 16384.0 +
+                            49152.0) +
                       0x4000) *
                   (f64)0.333f);
+      } else {
+        g_unk0093d7a8 = g_unk00858948;
       }
     }
-    if (player->fa0 > 0) {
-      idx = g_unk00ad1274;
-    } else {
+    if (player->fa0 <= 0) {
       idx = g_unk009c59cc[player->chr->index * 12 + 0x77dd];
+    } else {
+      idx = g_unk00ad1274;
     }
     if (idx < 0) {
       idx = 0;
     }
     break;
   case 3:
+    c = 1.0f;
     a = 1.0f;
     b = 1.0f;
-    c = 1.0f;
     {
-      f32 g = g_unk00966b48;
-      f32 lim = ctx->duration - g;
-      f32 r = 0.0f;
-      if (ctx->time > lim) {
-        r = (ctx->time - lim) / g;
+      if (ctx->time > ctx->duration - g_unk00966b48) {
+        d = (ctx->time - (ctx->duration - g_unk00966b48)) / g_unk00966b48;
+      } else {
+        d = 0.0f;
       }
-      d = r;
       g_unk0093d7a8 = 1.0f;
     }
-    if (player->fa0 > 0) {
-      idx = g_unk00ad1274;
-    } else {
+    if (player->fa0 <= 0) {
       idx = g_unk009c59cc[player->chr->index * 12 + 0x77dd];
+    } else {
+      idx = g_unk00ad1274;
     }
     idx = idx + 1;
     if (idx < 0) {
@@ -1269,18 +1258,19 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
     {
       f32 s = NuSinApprox(0x4000 - (i32)(d * -32768.0));
       s = NuFabs(s);
-      d = (f32)(1.0 + (1.0 - s) * 0.25);
+      d = (f32)(1.0 + (f32)(1.0 - s) * 0.25);
     }
     break;
   case 4: {
     i32 t = g_unk00ad1274;
-    f32 q = ctx->time / (ctx->duration * 0.5) - 1.0;
+    b = 1.0f;
+    f32 q = (f32)(ctx->time / (ctx->duration * 0.5)) - 1.0;
     a = NuFabs(q);
     c = 1.0f;
-    if (player->fa0 > 0) {
-      idx = t;
-    } else {
+    if (player->fa0 <= 0) {
       idx = g_unk009c59cc[player->chr->index * 12 + 0x77dd];
+    } else {
+      idx = t;
     }
     if (t == 0) {
       g_unk0093d7a8 = 1.0f;
@@ -1295,13 +1285,13 @@ void FUN_0047ae20(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
     a = 1.0f;
     c = 1.0f;
     {
-      f32 r = ctx->time / ctx->duration;
-      b = 1.0f - r;
+      f64 r = ctx->time / ctx->duration;
+      b = (f32)(1.0f - r);
       g_unk0093d7a8 = 1.0f;
-      if (player->fa0 > 0) {
-        idx = g_unk00ad1274;
-      } else {
+      if (player->fa0 <= 0) {
         idx = g_unk009c59cc[player->chr->index * 12 + 0x77dd];
+      } else {
+        idx = g_unk00ad1274;
       }
       if (ctx->time < ctx->duration) {
         f32 y = g_unk0094380c + (g_unk00943808 - g_unk0094380c) *
@@ -2394,9 +2384,10 @@ void FUN_0047e030(Unk47e300State *ctx, Unk47e030Packet *packet, f32 elapsed) {
 }
 
 // STUB: LEGOBATMAN 0x0047e300
-void FUN_0047e300(Unk47e300State *ctx, Unk47e300Player *player, f32 x) {
+void FUN_0047e300(Unk47e300State *ctx, Unk47e300Player *player, i32 active) {
+  f32 x;
   f32 y;
-  if (*(i32 *)&x == 0) {
+  if (active == 0) {
     return;
   }
   switch (ctx->state) {

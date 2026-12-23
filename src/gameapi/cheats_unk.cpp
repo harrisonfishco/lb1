@@ -432,7 +432,7 @@ extern i32 dme_rgb;
 // GLOBAL: LEGOBATMAN 0x00ad735c
 extern i32 dme_align;
 
-// STUB: LEGOBATMAN 0x005cf0a0
+// FUNCTION: LEGOBATMAN 0x005cf0a0
 void MenuDrawExtras(MENU *menu) {
   char text[256];
   char number[64];
@@ -456,9 +456,10 @@ void MenuDrawExtras(MENU *menu) {
           (CheatSystem->cheats[i].cheat->flags & 0x2000000) == 0 &&
           !CheatHasFlag(i, 0x4000000)) {
         alpha = 1.0f;
-        NuStrCpy(number, Cheat_IsOn(cheat)
-                             ? (g_unk00a95874 ? TTab[*g_unk00a95874] : "On")
-                             : (g_unk00a95878 ? TTab[*g_unk00a95878] : "Off"));
+        if (Cheat_IsOn(cheat))
+          NuStrCpy(number, g_unk00a95874 ? TTab[*g_unk00a95874] : "On");
+        else
+          NuStrCpy(number, g_unk00a95878 ? TTab[*g_unk00a95878] : "Off");
         if (BonusArea && CheatHasFlag(i, 0x200000))
           alpha = 0.5f;
       } else if (!CheatHasFlag(i, 0x2000000) && !CheatHasFlag(i, 0x4000000)) {
@@ -470,13 +471,12 @@ void MenuDrawExtras(MENU *menu) {
         NuSPrintf(text, "%s: %s", TTab[*(i16 *)cheat->pad4], number);
     }
     dme_sy = menu->item_scale;
-    CHEATENTRY_s *entry = &CheatSystem->cheats[i];
-    if ((entry->cheat->flags & 0x1000000) != 0) {
+    if ((CheatSystem->cheats[i].cheat->flags & 0x1000000) != 0) {
       dme_r = 0xbf;
       dme_g = 0;
       dme_b = 0x7f;
       dme_rgb = 1;
-    } else if (entry->b0f != -1) {
+    } else if (CheatSystem->cheats[i].b0f != -1) {
       dme_r = 0xdf;
       dme_g = 0x3f;
       dme_b = 0;

@@ -455,7 +455,7 @@ extern f32 g_unk00ab370c;
 extern signed char g_unk009ce749;
 extern signed char g_unk009ce74a;
 
-// STUB: LEGOBATMAN 0x004fff70
+// FUNCTION: LEGOBATMAN 0x004fff70
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
   TdWorld *world = WorldInfo_CurrentlyActive();
   f32 d2;
@@ -476,21 +476,22 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
     if (g_unk00ab3708 > 0.0f) {
       if (flag == 0) {
         AddVariableShotDebrisEffectTimed1(world->inner->effects->snow[5], &p,
-                                          (i32)(FRAMETIME * 60.0), FRAMETIME, 0,
-                                          0, 0);
+                                          (i32)(g_unk00ab3708 * 60.0),
+                                          FRAMETIME, 0, 0, 0);
       } else {
         AddVariableShotDebrisEffectTimed3(world->inner->effects->snow[10], &p,
-                                          0, (i32)(FRAMETIME * 120.0),
+                                          0, (i32)(g_unk00ab3708 * 120.0),
                                           FRAMETIME, GameCam + 0xb8, 0);
       }
     }
     if (world->inner->effects->snow[0] == -1 &&
         world->inner->effects->snow[5] == -1 &&
         world->inner->effects->snow[10] == -1) {
-      p.x = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->x;
-      p.y = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->y;
-      p.z = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->z;
-      AddGameMessage("!!snow!!!", &p, 1.0f, 0, 0.0f, 200, 200, 200, 0x87, 0.0f);
+      nuvec_s q;
+      q.x = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->x;
+      q.y = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->y;
+      q.z = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->z;
+      AddGameMessage("!!snow!!!", &q, 1.0f, 0, 0.0f, 200, 200, 200, 0x87, 0.0f);
     }
   } else if (type == g_unk009ce74a) {
     if (g_unk00ab370c < 1.0f) {
@@ -501,21 +502,22 @@ void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b) {
     if (g_unk00ab370c > 0.0f) {
       if (flag == 0) {
         AddVariableShotDebrisEffectTimed1(world->inner->effects->leaf[5], &p,
-                                          (i32)(FRAMETIME * 9.0), FRAMETIME, 0,
-                                          0, 0);
+                                          (i32)(g_unk00ab370c * 9.0), FRAMETIME,
+                                          0, 0, 0);
       } else {
         AddVariableShotDebrisEffectTimed3(world->inner->effects->leaf[10], &p,
-                                          0, (i32)(FRAMETIME * 120.0),
+                                          0, (i32)(g_unk00ab370c * 120.0),
                                           FRAMETIME, GameCam + 0xb8, 0);
       }
     }
     if (world->inner->effects->leaf[0] == -1 &&
         world->inner->effects->leaf[5] == -1 &&
         world->inner->effects->leaf[10] == -1) {
-      p.x = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->x;
-      p.y = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->y;
-      p.z = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->z;
-      AddGameMessage("!!leaf!!!", &p, 1.0f, 0, 0.0f, 0, 200, 0, 0x87, 0.0f);
+      nuvec_s q;
+      q.x = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->x;
+      q.y = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->y;
+      q.z = (NuFloatRand(GAMERAND) - 0.5) * 0.15f + pos->z;
+      AddGameMessage("!!leaf!!!", &q, 1.0f, 0, 0.0f, 0, 200, 0, 0x87, 0.0f);
     }
   }
 }

@@ -874,11 +874,12 @@ struct Unk4f1a00Blowup {
 void FUN_0063de30(void *a, f32 b);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
-// STUB: LEGOBATMAN 0x004f1a00
+// FUNCTION: LEGOBATMAN 0x004f1a00
 static void Signals_Draw(void *world, void *unused, f32 dt) {
   WORLDINFO_s *w = (WORLDINFO_s *)world;
   SIGNAL *s = (SIGNAL *)((PickupHolder_s *)world)->items;
   i32 i;
+  Unk4f1550Mtx mtx, mtx2;
   for (i = 0; i < ((PickupHolder_s *)world)->count; i++, s++) {
     FUN_0063de30((char *)s + 0xc0, 1.0f);
     nuhspecial_s *special = (nuhspecial_s *)s->special5c;
@@ -902,7 +903,7 @@ static void Signals_Draw(void *world, void *unused, f32 dt) {
         }
       }
     } else {
-      Unk4f1550Mtx mtx = *(Unk4f1550Mtx *)s;
+      mtx = *(Unk4f1550Mtx *)s;
       if (w->lev_objs[37].active != 0) {
         s->b77_6 =
             NuSpecialDrawAt(&w->lev_objs[37].special, (numtx_s *)&mtx) != 0;
@@ -919,9 +920,8 @@ static void Signals_Draw(void *world, void *unused, f32 dt) {
           nuvec_s diff;
           NuVecSub(&diff, (nuvec_s *)((char *)GameCam + 0x11c), &s->position);
           f32 dot = NuVecDot(&diff, &s->v80);
-          f32 d = NuVecMag(&diff);
-          d = d * d;
-          d = d - dot * dot;
+          f32 mag = NuVecMag(&diff);
+          f32 d = mag * mag - dot * dot;
           if (d < 2.25f) {
             f32 t;
             if (d <= 0.5625f) {
@@ -948,8 +948,9 @@ static void Signals_Draw(void *world, void *unused, f32 dt) {
           size *= s->f7c;
           alpha *= s->f7c;
           if (size > 0.0f) {
-            Unk4f1550Mtx mtx2 = mtx;
-            if (s->f3d4 != 1.0f) {
+            mtx2 = mtx;
+            f32 ys = s->f3d4;
+            if (ys != 1.0f) {
               nuvec_s sv;
               sv.x = sv.z = 1.0f;
               sv.y = s->f3d4;

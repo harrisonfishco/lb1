@@ -305,35 +305,29 @@ void Unk_InlineUser_006fd5e0(f32 *out, f32 *src_) {
 // STUB: LEGOBATMAN 0x006fd630
 // from saga-pc nu2api/nu3d_includes.cpp (NuQuatMulAligned)
 static void NuQuatMulAligned(f32 *out, const f32 *parent, const f32 *rotation) {
-  __m128 q = _mm_load_ps(rotation);
   __m128 p = _mm_load_ps(parent);
-  __m128 a = q;
-  __m128 b;
-  __m128 c;
-  __m128 d;
-  __m128 lo0;
-  __m128 lo1;
-  __m128 hi1;
-  __m128 sum;
+  __m128 q = _mm_load_ps(rotation);
+  __m128 r0, r1, r2, r3;
+  r0 = _mm_mul_ps(q, p);
   q = _mm_shuffle_ps(q, q, 0x1b);
-  b = q;
+  r1 = _mm_mul_ps(q, p);
   q = _mm_shuffle_ps(q, q, 0xb1);
-  c = q;
-  a = _mm_sub_ps(_mm_setzero_ps(), _mm_mul_ps(a, p));
-  b = _mm_mul_ps(b, p);
-  c = _mm_mul_ps(c, p);
+  r2 = _mm_mul_ps(q, p);
   q = _mm_shuffle_ps(q, q, 0x1b);
-  d = _mm_mul_ps(q, p);
-  c = _mm_shuffle_ps(c, c, 0x36);
-  d = _mm_shuffle_ps(d, d, 0x6c);
-  b = _mm_shuffle_ps(b, b, 0xb4);
-  lo0 = _mm_unpacklo_ps(d, a);
-  d = _mm_unpackhi_ps(d, a);
-  lo1 = _mm_unpacklo_ps(b, c);
-  hi1 = _mm_unpackhi_ps(b, c);
-  sum = _mm_add_ps(_mm_add_ps(_mm_movelh_ps(lo1, lo0), _mm_movehl_ps(lo0, lo1)),
-                   _mm_movelh_ps(hi1, d));
-  _mm_store_ps(out, _mm_sub_ps(sum, _mm_movehl_ps(d, hi1)));
+  r0 = _mm_sub_ps(_mm_setzero_ps(), r0);
+  r3 = _mm_mul_ps(q, p);
+  r2 = _mm_shuffle_ps(r2, r2, 0x36);
+  r3 = _mm_shuffle_ps(r3, r3, 0x6c);
+  r1 = _mm_shuffle_ps(r1, r1, 0xb4);
+  __m128 t0 = _mm_unpacklo_ps(r1, r2);
+  __m128 t1 = _mm_unpackhi_ps(r1, r2);
+  __m128 t2 = _mm_unpacklo_ps(r3, r0);
+  __m128 t3 = _mm_unpackhi_ps(r3, r0);
+  __m128 sum = _mm_movelh_ps(t0, t2);
+  sum = _mm_add_ps(sum, _mm_movehl_ps(t2, t0));
+  sum = _mm_add_ps(sum, _mm_movelh_ps(t1, t3));
+  sum = _mm_sub_ps(sum, _mm_movehl_ps(t3, t1));
+  _mm_store_ps(out, sum);
 }
 
 // Keeps NuQuatMulAligned alive, emitted out-of-line with the original's
@@ -2055,13 +2049,13 @@ struct Unk_006feff0_s {
   void Init(i32 value, f32 low, f32 high, i32 count);
 };
 
-// STUB: LEGOBATMAN 0x006feff0
+// FUNCTION: LEGOBATMAN 0x006feff0
 void Unk_006feff0_s::Init(i32 value, f32 low, f32 high, i32 count) {
   maximum = high;
   minimum = low;
   current = value;
-  original = value;
   step = count < 1 ? 1 : count;
+  original = value;
 }
 
 struct Unk_006ff020_s {
@@ -2860,6 +2854,9 @@ void FUN_006ffd40(UnkGraphicsRenderTexture *tex0,
 
 extern u32 g_unk00b09818[2];
 
+// GLOBAL: LEGOBATMAN 0x029f3e34
+extern Unk006fe540Shaders *g_unk029f3e34;
+
 // FUNCTION: LEGOBATMAN 0x006ffee0
 void FUN_006ffee0(UnkGraphicsRenderTexture *tex0,
                   UnkGraphicsRenderTexture *tex1,
@@ -3144,23 +3141,15 @@ extern "C" void PostBlur7x7Direct(UnkPostBlurTex *source, i32 source_lod,
   for (i32 lod = 0; lod < levels; ++lod) {
     UnkPostBlurTex *input;
     i32 input_lod;
-    i32 output_lod = 0;
     if (lod == 0) {
       input = source;
       input_lod = source_lod;
-    } else if (mip_chain) {
-      input = textures;
-      input_lod = first_lod + lod - 1;
     } else {
-      input = textures + first_lod + lod - 1;
-      input_lod = 0;
+      input = mip_chain ? textures : textures + first_lod + lod - 1;
+      input_lod = mip_chain ? first_lod + lod - 1 : 0;
     }
-    UnkPostBlurTex *output = textures;
-    if (mip_chain) {
-      output_lod = first_lod + lod;
-    } else {
-      output = textures + first_lod + lod;
-    }
+    UnkPostBlurTex *output = mip_chain ? textures : textures + first_lod + lod;
+    i32 output_lod = mip_chain ? first_lod + lod : 0;
     for (i32 pass = 0; pass < iterations; ++pass) {
       i32 width;
       i32 height;
@@ -3225,6 +3214,7 @@ extern "C" void PostBlur7x7Direct(UnkPostBlurTex *source, i32 source_lod,
       input_lod = output_lod;
     }
   }
+  PCGraphicsBindEffectTexture(0, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x00701000

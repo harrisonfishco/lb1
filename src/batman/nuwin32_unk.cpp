@@ -81,7 +81,7 @@ struct Unk525eb0Device {
   u8 force_software;
 
   u32 GetVendorId() { return vendor_id; }
-  u32 GetDeviceId() { return device_id; }
+  i32 GetDeviceId() { return device_id; }
   void SetForceSoftware(u8 value) { force_software = value; }
 };
 // GLOBAL: LEGOBATMAN 0x009d08d0
@@ -104,7 +104,7 @@ public:
 extern CNuConsole g_nuConsole;
 
 // from saga-pc nu2api/input_runtime.cpp (PcConfigureInputGraphicsCaps)
-// STUB: LEGOBATMAN 0x00525eb0
+// FUNCTION: LEGOBATMAN 0x00525eb0
 extern "C" i32 FUN_00525eb0(void) {
   if (g_unk009d10d0) {
     return 1;
@@ -112,22 +112,19 @@ extern "C" i32 FUN_00525eb0(void) {
   u32 vertex = g_unk009d08d0.vertex_shader_version;
   u32 pixel = g_unk009d08d0.pixel_shader_version;
   g_unk009d10d0 = 1;
-  i32 original_class = g_unk009d10c4;
   if (vertex >= 0xfffe0101 && pixel >= 0xffff0101) {
-    g_unk009d10c4 = original_class = 1;
+    g_unk009d10c4 = 1;
   }
-  if (vertex >= 0xfffe0200) {
-    if (pixel >= 0xffff0200) {
-      g_unk009d10c4 = original_class = 2;
-    }
-    if (vertex > 0xfffe0200 && pixel > 0xffff0200) {
-      g_unk009d10c4 = original_class = 3;
-    }
+  if (vertex >= 0xfffe0200 && pixel >= 0xffff0200) {
+    g_unk009d10c4 = 2;
+  }
+  if (vertex > 0xfffe0200 && pixel > 0xffff0200) {
+    g_unk009d10c4 = 3;
   }
   if (vertex >= 0xfffe0300 && pixel >= 0xffff0300) {
-    g_unk009d10c4 = original_class = 4;
+    g_unk009d10c4 = 4;
   }
-  if (!original_class) {
+  if (!g_unk009d10c4) {
     if (pixel >= 0xffff0100) {
       g_unk009d08d0.SetForceSoftware(1);
       g_unk009d10c4 = 1;
@@ -155,7 +152,7 @@ extern "C" i32 FUN_00525eb0(void) {
     case 0x342:
     case 0x343:
     case 0x344:
-      if (original_class > 1) {
+      if (g_unk009d10c4 > 1) {
         g_unk009d10c4 = 1;
       }
       break;
@@ -173,15 +170,15 @@ extern "C" i32 FUN_00525eb0(void) {
   switch (g_unk0094c0c0) {
   case 1:
     g_unk009d10c4 = 1;
-    return 1;
+    break;
   case 2:
     g_unk009d10c4 = 2;
-    return 1;
+    break;
   case 3:
     g_unk009d10c4 = 4;
-    return 1;
+    break;
   }
-  if (!original_class) {
+  if (!g_unk009d10c4) {
     switch (NuLanguageGet()) {
     case 5: // French
       g_nuConsole.ExitNow(

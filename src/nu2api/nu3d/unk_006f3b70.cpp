@@ -1442,8 +1442,9 @@ void NuVecMtxTransformBlock(NUVEC *out, NUVEC *vectors, NUMTX *matrix,
                        vectors->z * matrix->m21);
     f32 zt = matrix->m32;
     f32 zy = vectors->y;
-    out->z = zy * matrix->m12 + vectors->x * matrix->m02 +
-             vectors->z * matrix->m22 + zt;
+    f32 zx = vectors->x;
+    out->z =
+        zy * matrix->m12 + zx * matrix->m02 + vectors->z * matrix->m22 + zt;
     out++;
     vectors++;
   }

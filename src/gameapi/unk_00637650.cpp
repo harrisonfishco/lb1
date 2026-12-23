@@ -531,6 +531,10 @@ static inline void TagGetPoint(char *obj, NUVEC *out, f32 fraction) {
   out->y = (*(f32 *)(obj + 0x188) - bottom) * fraction + bottom;
 }
 
+static inline f32 Tag_Advance(f32 &timer, f32 dt) {
+  return timer = (f32)(timer + dt);
+}
+
 // from saga-pc legoapi/tagging.cpp Tag_UpdateTransfers
 // STUB: LEGOBATMAN 0x006381c0
 void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
@@ -542,7 +546,7 @@ void FUN_006381c0(i32 effect0, i32 effect1, i32 count) {
     }
     if (!(transfer->elapsed < Tag_TransferResetTimer))
       continue;
-    f32 elapsed = transfer->elapsed += FRAMETIME;
+    f32 elapsed = Tag_Advance(transfer->elapsed, FRAMETIME);
     if (elapsed > Tag_TransferResetTimer) {
       transfer->elapsed = Tag_TransferResetTimer;
       continue;
