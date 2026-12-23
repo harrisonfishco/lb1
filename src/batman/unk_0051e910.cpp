@@ -56,6 +56,60 @@ struct ThresholdView {
   void SetThresholds(f32 threshold, i32 motion, f32 ramp);
 };
 
+struct Unk_0051c7b0_s {
+  u8 unk_00[0x408];
+  u8 value; // 0x408
+  u8 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0051c7b0
+u8 Unk_0051c7b0_s::Get() { return value; }
+
+struct Unk_0051c7c0_s {
+  u8 unk_00[0x30];
+  i32 value; // 0x30
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0051c7c0
+i32 Unk_0051c7c0_s::Get() { return value; }
+
+struct Unk_0051c7d0_s {
+  u8 unk_00[0x4e12];
+  u8 value; // 0x4e12
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0051c7d0
+void Unk_0051c7d0_s::Set(u8 v) { value = v; }
+
+struct Unk_0051c800_s {
+  u8 unk_00[0x6608];
+  i32 value; // 0x6608
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0051c800
+void Unk_0051c800_s::Set(i32 v) { value = v; }
+
+struct Unk_0051c810_s {
+  u8 unk_00[0x6608];
+  i32 value; // 0x6608
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0051c810
+i32 Unk_0051c810_s::Get() { return value; }
+
+struct Unk_0051c820_s {
+  u8 unk_00[0x67e4];
+  i32 value; // 0x67e4
+  void Set();
+};
+
+// FUNCTION: LEGOBATMAN 0x0051c820
+void Unk_0051c820_s::Set() { value = 0; }
+
 // FUNCTION: LEGOBATMAN 0x0051c830
 void ThresholdView::SetThresholds(f32 threshold, i32 motion, f32 ramp) {
   if (threshold >= 0.0f && threshold <= 1.0f) {
@@ -167,6 +221,9 @@ extern "C" size_t FUN_0073dae0(void *, size_t, size_t, void *);
 extern char g_unk00851479[];
 extern u8 g_unk0094c048;
 
+// FUNCTION: LEGOBATMAN 0x0051cb80
+void __stdcall Unk_0051cb80(i32 a) {}
+
 // FUNCTION: LEGOBATMAN 0x0051cb90
 void Unk0051ccb0::FUN_0051cb90(void *dest, const char *path) {
   char name[0x400];
@@ -206,6 +263,12 @@ void Unk0051ccb0::FUN_0051ccb0() {
   FUN_0051cb90(this, buf);
 }
 
+// FUNCTION: LEGOBATMAN 0x0051cd20
+void __stdcall Unk_0051cd20(i32 a) {}
+
+// FUNCTION: LEGOBATMAN 0x0051cd30
+void Unk_0051cd30(void) {}
+
 // FUNCTION: LEGOBATMAN 0x0051cd40
 void __stdcall FUN_0051cd40(const char *src, char *dst) {
   char *out;
@@ -222,6 +285,18 @@ void __stdcall FUN_0051cd40(const char *src, char *dst) {
   }
   *out = 0;
 }
+
+struct Unk_0051d7f0_s {
+  u8 unk_00[0x6604];
+  i32 value; // 0x6604
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0051d7f0
+void Unk_0051d7f0_s::Set(i32 v) { value = v; }
+
+// FUNCTION: LEGOBATMAN 0x0051d9a0
+i32 __stdcall Unk_0051d9a0(i32 a) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x0051d9b0
 void XIRuntimeView::InitXInputCaps(const XICapsView *caps,
@@ -385,11 +460,42 @@ void PC_INPUT_RUNTIME_CAPVIEW::AdvanceCaptureRecords() {
 }
 
 extern i32 g_PcInputValue_009cff88;
+
+// FUNCTION: LEGOBATMAN 0x0051df60
+void Unk_0051df60(void) {}
+
 // FUNCTION: LEGOBATMAN 0x0051dfd0
 extern "C" i32 PcInput_SetValue_0051dfd0(i32 value) {
   g_PcInputValue_009cff88 = value;
   return value;
 }
+
+struct Unk_0051e020_s {
+  u8 unk_00[0x6354];
+  i32 value; // 0x6354
+  void Set(i32 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0051e020
+void Unk_0051e020_s::Set(i32 v) { value = v; }
+
+struct Unk_0051e030_s {
+  u8 unk_00[0x67e4];
+  i32 value; // 0x67e4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0051e030
+i32 Unk_0051e030_s::Get() { return value; }
+
+struct Unk_0051e040_s {
+  u8 unk_00[0x67e8];
+  i32 value; // 0x67e8
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0051e040
+i32 Unk_0051e040_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x0051e060
 // from saga-pc nu2api/PCInput.cpp
@@ -855,6 +961,16 @@ struct PC_DI_MOUSE_STATE {
 };
 extern i8 PcMouseSampleIndex;
 extern PC_DI_MOUSE_STATE PcMouseSamples[2];
+
+struct Unk_0051e9c0_s {
+  u8 unk_00[0x40];
+  u8 value; // 0x40
+  void Set(u8 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0051e9c0
+void Unk_0051e9c0_s::Set(u8 v) { value = v; }
+
 // FUNCTION: LEGOBATMAN 0x0051e9d0
 PC_DI_MOUSE_STATE *NuKeyboardOwner::PollMouse() {
   if ((nu_keyboard_device_flags & 1) || mouse == 0 || !mouse_enabled) {
@@ -871,6 +987,21 @@ PC_DI_MOUSE_STATE *NuKeyboardOwner::PollMouse() {
   mouse->methods->get_state(mouse, 20, &PcMouseSamples[PcMouseSampleIndex]);
   return &PcMouseSamples[PcMouseSampleIndex];
 }
+
+// FUNCTION: LEGOBATMAN 0x0051ea60
+void Unk_0051ea60(void) {}
+
+// GLOBAL: LEGOBATMAN 0x0094aab8
+extern i32 g_unk0094aab8;
+
+// FUNCTION: LEGOBATMAN 0x0051ea70
+i32 Unk_0051ea70(void) { return g_unk0094aab8; }
+
+// FUNCTION: LEGOBATMAN 0x0051ea80
+i32 Unk_0051ea80(void) { return g_unk0094aab8; }
+
+// FUNCTION: LEGOBATMAN 0x0051ea90
+void Unk_0051ea90(void) {}
 
 // FUNCTION: LEGOBATMAN 0x0051eaa0
 void Unk_0051eaa0(void) {}
@@ -914,6 +1045,15 @@ struct Unk009d0888Obj {
   u8 *Fn51eb90();
 };
 extern Unk009d0888Obj g_unk009d0888;
+
+struct Unk_0051eb70_s {
+  u8 unk_00[0x20];
+  i32 value; // 0x20
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x0051eb70
+i32 Unk_0051eb70_s::Get() { return value != 0; }
 
 // FUNCTION: LEGOBATMAN 0x0051eb90
 u8 *Unk009d0888Obj::Fn51eb90() {
@@ -1155,6 +1295,15 @@ int NuPadRead(struct nupad_s *pad);
 i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored) {
   return NuPadRead((struct nupad_s *)pad);
 }
+
+// FUNCTION: LEGOBATMAN 0x0051f230
+void Unk_0051f230(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0051f240
+i32 Unk_0051f240(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x0051f250
+i32 Unk_0051f250(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x0051f2e0
 void Unk_0051f2e0(void) {}
