@@ -92,7 +92,8 @@ What pins the inputs that are not in the repo:
   tracked is what comes out of it,
   `functions.tsv` (and `pc-names.csv` through it) and `docs/linkmap.md`, so a different
   analysis shows up as a diff after `make refresh`, to be read before it is
-  committed.
+  committed. A dump that lacks a function `functions.tsv` lists and `src/`
+  annotates comes from an older project: `make refresh` refuses it.
 
 Three of them fall behind as `src/` moves. None can make a wrong match pass;
 they feed the site and `make next`:

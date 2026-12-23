@@ -82,13 +82,22 @@ def in_game(a):
 def refresh_functions(dump):
     """FUNCS = the rows of ghidra's dump (addr, size, calling convention,
     name) that lie in GAME. Ghidra's project is local and unpinned: FUNCS is
-    tracked, so a different analysis shows up as a diff here."""
-    rows = []
+    tracked, so a different analysis shows up as a diff here.
+
+    Refuses a dump without a function FUNCS lists and src/ annotates: ghidra is
+    seeded with src/'s starts, so that dump is from a project older than FUNCS."""
+    rows, found = [], set()
     for line in open(dump):
         if not line.startswith("#"):
             a, s, _, n = line.rstrip("\n").split("\t")
             if in_game(int(a, 16)):
+                found.add(int(a, 16))
                 rows.append(f"{a}\t{s}\t{n}\n")
+    listed = {int(line.split("\t")[0], 16) for line in open(FUNCS) if not line.startswith("#")}
+    lost = (listed - found) & {int(a, 16) for _, text in sources() for _, a in ANNOT.findall(text)}
+    if lost:
+        sys.exit(f"progress: {dump} is stale: it lacks {len(lost)} function(s) that src/ annotates and "
+                 f"{FUNCS.name} lists, first 0x{min(lost):08x}. Rebuild the project: make ghidra-import")
     FUNCS.write_text("# addr\tsize\tghidra_name  (game code of orig/LEGOBatman.exe as ghidra found it: "
                      "make ghidra-import, then make refresh writes this)\n" + "".join(rows))
 
