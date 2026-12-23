@@ -22,6 +22,11 @@ extern i32 g_nuInstSurfGeomUnk009a2464;
 // FUNCTION: LEGOBATMAN 0x00709dc0
 i32 NuInstSurfGeom_GetUnk009a2464(void) { return g_nuInstSurfGeomUnk009a2464; }
 
+i32 FUN_006f3f00(void);
+
+// FUNCTION: LEGOBATMAN 0x00709dd0
+void Unk_00709dd0(void) { g_nuInstSurfGeomUnk029f3ebc = FUN_006f3f00(); }
+
 // FUNCTION: LEGOBATMAN 0x00709de0
 i32 NuInstSurfGeom::Destroy() {
   if (g_nuInstSurfGeomUnk029f3ed0 != NULL)

@@ -231,8 +231,27 @@ i32 Customiser_BothPlayersActive(void) {
          Player[1] != NULL && (Player[1]->flags_1fc & 0x80) != 0;
 }
 
+extern i32 g_unk00963504;
+
+// FUNCTION: LEGOBATMAN 0x0060fec0
+i32 Unk_0060fec0(void) { return g_unk00963504; }
+
+// FUNCTION: LEGOBATMAN 0x0060fed0
+void Unk_0060fed0(i32 flags) { g_unk00acacf4 |= flags; }
+
+// FUNCTION: LEGOBATMAN 0x0060fee0
+void Unk_0060fee0(i32 flags) { g_unk00acacf4 &= ~flags; }
+
 // FUNCTION: LEGOBATMAN 0x0060fef0
 i32 Customiser_GetUnk00acacf4(void) { return g_unk00acacf4; }
+
+extern i32 g_unk00963594;
+
+// FUNCTION: LEGOBATMAN 0x0060ff00
+void Unk_0060ff00(i32 v) { g_unk00963594 = v; }
+
+// FUNCTION: LEGOBATMAN 0x0060ff10
+i32 Unk_0060ff10(void) { return g_unk00963594; }
 
 extern i32 g_unk_acad38[];
 extern i32 g_unk_acad5c[];
@@ -289,6 +308,16 @@ void Customiser::MenuEnd() {
   ResetTimer(&g_unk00a9600c, 0.0f);
   g_unk00acad78 = 0;
 }
+
+extern f32 g_unk00969630[16];
+
+struct Mtx006101b0 {
+  f32 m[16];
+  void Unk_006101b0();
+};
+
+// FUNCTION: LEGOBATMAN 0x006101b0
+void Mtx006101b0::Unk_006101b0() { NuMtxCopyInline(m, g_unk00969630); }
 
 struct CustomiserChars {
   char pad0[0x84];
@@ -361,6 +390,22 @@ Customiser006101c0 *Customiser006101c0::Init() {
   p->f2c = z;
   return p;
 }
+
+extern f32 g_unk00acae00[32];
+extern i32 g_unk00acaea0[6];
+extern f32 g_unk00acae30_pos[][16];
+
+// FUNCTION: LEGOBATMAN 0x00610220
+f32 *Unk_00610220(i32 i) { return g_unk00acae30_pos[i]; }
+
+// FUNCTION: LEGOBATMAN 0x00610230
+i32 Unk_00610230(i32 i) { return g_unk00acaea0[i * 3]; }
+
+// FUNCTION: LEGOBATMAN 0x00610240
+i32 Unk_00610240(i32 i) { return g_unk00acaea0[i * 3 + 2]; }
+
+// FUNCTION: LEGOBATMAN 0x00610250
+f32 *Unk_00610250(i32 i) { return &g_unk00acae00[i * 16]; }
 
 struct Unk610260Item {
   char *name;

@@ -346,6 +346,13 @@ void InitGameBeforeConfig(void) {
   g_unk009cae40[2] = 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x009cb090
+extern f32 g_unk009cb090;
+f32 FUN_004ce100(void);
+
+// FUNCTION: LEGOBATMAN 0x004321c0
+void Unk_004321c0(void) { g_unk009cb090 = FUN_004ce100(); }
+
 // FUNCTION: LEGOBATMAN 0x00432280
 i32 Unk_00432280(void) { return 0; }
 
@@ -590,6 +597,12 @@ i32 GizBuildit_AutoBuildPos_Game(void *context, nuvec_s *position,
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00432840
+i32 Unk_00432840(char *obj) { return *(i16 *)(obj + 0x1634); }
+
+// FUNCTION: LEGOBATMAN 0x00432850
+i32 Unk_00432850(char *obj) { return *(i16 *)(obj + 0x1636); }
+
 // FUNCTION: LEGOBATMAN 0x00432860
 void FUN_00432860(Unk00432860Obj *obj) {
   if (obj->cdc > 0) {
@@ -824,6 +837,12 @@ i32 Unk_00433130(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x00433140
 int ReturnZero_00433140() { return 0; }
 
+// FUNCTION: LEGOBATMAN 0x004332c0
+i32 Unk_004332c0(void) {
+  GetMenuID();
+  return 0;
+}
+
 struct EpisodeCheckEntry {
   char pad0[4];
   u16 id;
@@ -996,6 +1015,12 @@ extern i32 g_unk00937bdc;
 // FUNCTION: LEGOBATMAN 0x00433870
 i32 Unk_00433870(void) { return g_unk00937bdc; }
 
+// FUNCTION: LEGOBATMAN 0x00433880
+i32 Unk_00433880(void *context, f32 *v) {
+  v[2] = v[0] = 0.0f;
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x004338a0
 i32 EpisodeObjMatchesFirst(EpisodeCheckObj *obj) {
   if (g_unk009c5a00 != 0 && g_unk009c59cc->flag == 0 && obj->active != 0 &&
@@ -1004,6 +1029,11 @@ i32 EpisodeObjMatchesFirst(EpisodeCheckObj *obj) {
   }
   return 0;
 }
+
+extern "C" void CollectAllCharacters(i32 only_story);
+
+// FUNCTION: LEGOBATMAN 0x00433900
+void Unk_00433900(void) { CollectAllCharacters(0); }
 
 extern char **TTab;
 extern char *g_unk00acb7f0;
@@ -1625,7 +1655,6 @@ extern Object00434f60 *g_unk00ab364c;
 extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x0093e348
 extern CoinType00434f60 g_unk0093e348[];
-extern f32 g_unk009cb090;
 extern i32 g_unk009c5a10;
 extern i32 g_unk00aca424, g_unk00aca42c, g_unk00aca434;
 // GLOBAL: LEGOBATMAN 0x00aca438

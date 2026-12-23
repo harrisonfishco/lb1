@@ -1934,6 +1934,9 @@ void bgAckStreamCutScene_0061b960(void *);
 struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 void NuGCutSceneSysPostBackgroundLoad_006c91b0();
 
+// FUNCTION: LEGOBATMAN 0x0061b960
+void bgAckStreamCutScene_0061b960(void *param) { g_streamCutIssued_acb7fc = 0; }
+
 // FUNCTION: LEGOBATMAN 0x0061b990
 void CutScenes_BGLoadManager() {
   if (g_cutSceneLoadingInstance_ad7578 != 0 && g_streamCutIssued_acb7fc == 0) {

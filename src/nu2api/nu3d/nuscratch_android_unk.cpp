@@ -61,6 +61,8 @@ struct BGPROC_HANDLER {
 extern i32 PcHandlersRunning;
 // GLOBAL: LEGOBATMAN 0x009d5808
 extern BGPROC_HANDLER *PcFrameHandlers;
+// GLOBAL: LEGOBATMAN 0x009d580c
+extern i32 g_unk009d580c;
 // GLOBAL: LEGOBATMAN 0x009d5810
 extern i32 PcVBlankHandlersEnabled;
 // GLOBAL: LEGOBATMAN 0x009d5818
@@ -112,6 +114,20 @@ void Unk_00528840(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00528850
 void Unk_00528850(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00528860
+void Unk_00528860(void) {
+  if (PcVBlankHandlersEnabled) {
+    PcRunVBlankHandlers();
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00528870
+void Unk_00528870(void) {
+  if (g_unk009d580c) {
+    BgProcRunHandlers();
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00528880
 void Unk_00528880(void) {}

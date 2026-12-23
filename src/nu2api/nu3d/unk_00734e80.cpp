@@ -3181,6 +3181,9 @@ void FUN_00738160(void *scene, f32 delta) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x007386b0
+void *FUN_007386b0(void *unused, Pool00734d00 *pool) { return pool->Alloc(); }
+
 // FUNCTION: LEGOBATMAN 0x007386c0
 Unk7386c0 *Unk7386c0::FUN_007386c0(unsigned int flags) {
   FUN_00734e20();
@@ -3592,6 +3595,9 @@ void OcclusionManager::RenderStats() const {
     current_set->RenderOccluders(false);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00738dc0
+void FUN_00738dc0() { g_OcclusionManager.RenderStats(); }
 
 // FUNCTION: LEGOBATMAN 0x00738df0
 void FUN_00738df0() {

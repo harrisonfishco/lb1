@@ -1824,6 +1824,29 @@ void FUN_007284b0(i32 a, i32 b) {
   FUN_006fa630(tex);
 }
 
+struct Unk_00728510_Item {
+  i32 value;     // 0x0
+  u8 pad04[0x8]; // 0x4
+};
+
+struct Unk_00728510_s {
+  i32 index;                // 0x0
+  Unk_00728510_Item *items; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00728510
+i32 Unk_00728510_s::Get() { return items[index].value; }
+
+struct Unk_00728570_s {
+  i32 index;                // 0x0
+  Unk_00728510_Item *items; // 0x4
+  i32 Get();
+};
+
+// FUNCTION: LEGOBATMAN 0x00728570
+i32 Unk_00728570_s::Get() { return items[index].value; }
+
 // Shader program pools: 240 entries of 0x30 or 0x10 bytes, then one occupied
 // bit per entry.
 struct Unk_00728750_s {
@@ -1899,6 +1922,33 @@ void Unk_00728750_s::SetOccupied(i32 index, bool set) {
     occupied[index >> 3] &= ~(1 << bit);
   }
 }
+
+// Stand-in for 0x006fd7b0 (lives in nuanim_gen.cpp): gives FUN_00728910 its
+// register convention.
+static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
+  dst[0] = src[0];
+  dst[1] = src[1];
+  dst[2] = src[2];
+  dst[3] = src[3];
+  dst[4] = src[4];
+  dst[5] = src[5];
+  dst[6] = src[6];
+  dst[7] = src[7];
+  dst[8] = src[8];
+  dst[9] = src[9];
+  dst[10] = src[10];
+  dst[11] = src[11];
+  dst[12] = src[12];
+  dst[13] = src[13];
+  dst[14] = src[14];
+  dst[15] = src[15];
+}
+
+// GLOBAL: LEGOBATMAN 0x00969630
+extern f32 g_unk00969630[16];
+
+// FUNCTION: LEGOBATMAN 0x00728910
+void __fastcall FUN_00728910(f32 *dst) { NuMtxCopyRaw(dst, g_unk00969630); }
 
 // FUNCTION: LEGOBATMAN 0x0072b040
 void NuDynamicLight::destroy(NuDynamicLight *light) {

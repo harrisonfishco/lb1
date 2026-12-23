@@ -479,6 +479,11 @@ void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00480db0
+void Unk_00480db0(void *stage, STATUSPACKET_s *packet) {
+  NextStatusStage(packet);
+}
+
 // GLOBAL: LEGOBATMAN 0x00ad1270
 extern i32 g_unk00ad1270;
 

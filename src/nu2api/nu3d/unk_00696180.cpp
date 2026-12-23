@@ -367,6 +367,17 @@ public:
   const char *getDefineMarker(const Variable &v);
 };
 
+// GLOBAL: LEGOBATMAN 0x0086f9d0
+extern i32 g_unk0086f9d0[]; // component count per type
+// GLOBAL: LEGOBATMAN 0x0099ac20
+extern const char *g_unk0099ac20[]; // name per type
+
+// FUNCTION: LEGOBATMAN 0x00697cd0
+i32 ShaderSourceNode::GetComponentCount() { return g_unk0086f9d0[type]; }
+
+// FUNCTION: LEGOBATMAN 0x00697ce0
+const char *ShaderSourceNode::GetTypeName() { return g_unk0099ac20[type]; }
+
 // FUNCTION: LEGOBATMAN 0x00697cf0
 const char *PreInterpretor::Variable::getSemanticString() const {
   switch (semantic) {
@@ -438,8 +449,15 @@ struct ShaderCompilerOwner_97e40 {
 struct ShaderRegisterBlock {
   char name[0x10];    // 0x00
   i32 register_count; // 0x10
+  ShaderRegisterBlock();
   void SetRegisterBlock(const char *block_name, i32 count);
 };
+
+// FUNCTION: LEGOBATMAN 0x00697e00
+ShaderRegisterBlock::ShaderRegisterBlock() {
+  name[0] = 0;
+  register_count = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00697e10
 void ShaderRegisterBlock::SetRegisterBlock(const char *block_name, i32 count) {
@@ -692,8 +710,6 @@ struct Unk00698450Table {
   Unk00698450Entry *FindFlagged(const char *name);
   void InsertSorted(Unk00698450Entry *entry);
 };
-
-extern i32 g_unk0086f9d0[];
 
 struct Unk006983c0Entry {
   char pad0[4];

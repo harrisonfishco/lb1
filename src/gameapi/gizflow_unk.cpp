@@ -762,6 +762,9 @@ static i32 load_nflowboxes = 0;
 // GLOBAL: LEGOBATMAN 0x00966ec8
 extern u8 cfgtab_flowbox[];
 
+// FUNCTION: LEGOBATMAN 0x006541d0
+void xFlowBoxCount(nufpar_s *parser) { ++load_nflowboxes; }
+
 // from saga-pc legoapi/gizflow.cpp
 // FUNCTION: LEGOBATMAN 0x006541e0
 void GizFlowConfigFlowBox(NUFPAR *parser) {

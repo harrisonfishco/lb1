@@ -2328,6 +2328,9 @@ i32 FUN_00713a10(void) {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00713ab0
+void Unk_00713ab0(void) { g_unk029f2b54 = 1; }
+
 // GLOBAL: LEGOBATMAN 0x009a6ea0
 extern i32 g_unk009a6ea0;
 

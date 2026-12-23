@@ -1161,6 +1161,14 @@ struct Unk004fe0c0Obj {
   i16 bolt_type; // 0x1600
 };
 
+// FUNCTION: LEGOBATMAN 0x004fe0b0
+static __declspec(noinline) void Unk_004fe0b0(f32 *dst) {
+  NuMtxCopyInline(dst, (f32 *)&g_unk00969630);
+}
+
+// Keeps Unk_004fe0b0 alive and static until its caller is in this file.
+void Unk_InlineUser_004fe0b0(f32 *dst) { Unk_004fe0b0(dst); }
+
 // FUNCTION: LEGOBATMAN 0x004fe0c0
 void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
   if (obj->packet == NULL) {

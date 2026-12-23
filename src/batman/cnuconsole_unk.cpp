@@ -445,6 +445,12 @@ struct Unk_0052fe80_s {
 // FUNCTION: LEGOBATMAN 0x0052fe80
 i32 Unk_0052fe80_s::Get() { return value; }
 
+// GLOBAL: LEGOBATMAN 0x009d10c4
+extern i32 g_unk009d10c4;
+
+// FUNCTION: LEGOBATMAN 0x0052fe90
+i32 Unk_0052fe90(void) { return g_unk009d10c4; }
+
 // FUNCTION: LEGOBATMAN 0x0052fea0
 void *Unk_0052fea0(void) { return g_unk009d08d8; }
 

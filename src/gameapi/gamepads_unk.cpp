@@ -22,6 +22,18 @@ extern VARIPTR permbuffer_base;
 
 extern VARIPTR permbuffer_ptr;
 
+// GLOBAL: LEGOBATMAN 0x00a958b8
+extern u32 g_unk00a958b8;
+// GLOBAL: LEGOBATMAN 0x00a958c0
+extern u32 g_unk00a958c0;
+extern i32 g_unk00935480;
+
+// FUNCTION: LEGOBATMAN 0x0059ef70
+u32 FUN_0059ef70(void) { return g_unk00a958c0 - g_unk00a958b8; }
+
+// FUNCTION: LEGOBATMAN 0x0059ef80
+i32 FUN_0059ef80(void) { return g_unk00935480; }
+
 // from saga-pc legoapi/buffers.cpp
 // FUNCTION: LEGOBATMAN 0x0059ef90
 void StartPerm(void) {
@@ -71,10 +83,6 @@ void EndPerm(void) {
   g_wi1_end = superbuffer_end.addr;
   editbuffer_end.addr = superbuffer_end.addr - (u32)EDITBUFFERENDSIZE;
 }
-// GLOBAL: LEGOBATMAN 0x00a958b8
-extern u32 g_unk00a958b8;
-// GLOBAL: LEGOBATMAN 0x00a958c0
-extern u32 g_unk00a958c0;
 // GLOBAL: LEGOBATMAN 0x00ab3ae8
 extern u32 g_unk00ab3ae8;
 // GLOBAL: LEGOBATMAN 0x00ab3aec
@@ -1665,6 +1673,13 @@ extern u32 g_unk0095f74c;
 
 // FUNCTION: LEGOBATMAN 0x005a3260
 void Unk_005a3260(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005a3270
+void FUN_005a3270(f32 *v) {
+  v[0] = 0.0f;
+  v[1] = 0.0f;
+  v[2] = 0.0f;
+}
 
 // FUNCTION: LEGOBATMAN 0x005a3280
 i32 Unk_005a3280(void) { return 0; }

@@ -382,6 +382,18 @@ void FUN_0063e260(void *c, void *b, void *a) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00851479
+extern const char g_str00851479[];
+
+// FUNCTION: LEGOBATMAN 0x0063e2a0
+const char *FUN_0063e2a0(void) { return g_str00851479; }
+
+// FUNCTION: LEGOBATMAN 0x0063e2b0
+char *rtlGetEnvSceneName(void) { return g_unk00960894->config_file; }
+
+// FUNCTION: LEGOBATMAN 0x0063e2c0
+void *FUN_0063e2c0(void) { return g_unk00960894->rtl_set; }
+
 // from saga-pc legoapi/lighting.cpp
 // FUNCTION: LEGOBATMAN 0x0063e2d0
 void SetZeroLights(void) {

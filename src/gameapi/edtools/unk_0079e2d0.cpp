@@ -3801,6 +3801,12 @@ void ClassEditorView::Serialise(EdStream &stream) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x009d10c4
+extern i32 g_unk009d10c4;
+
+// FUNCTION: LEGOBATMAN 0x007a45a0
+i32 Unk_007a45a0() { return g_unk009d10c4; }
+
 // saga-pc VertexDeclarations.cpp PCVertexElementFill
 // FUNCTION: LEGOBATMAN 0x007a45c0
 static void PCVertexElementFill(D3DVERTEXELEMENT9 *element, u16 stream,
@@ -3822,6 +3828,17 @@ void Unk_InlineUser_007a45c0(D3DVERTEXELEMENT9 *element, u16 stream, u16 offset,
   PCVertexElementFill(element + 1, stream, offset, type, method, usage,
                       usage_index);
 }
+
+// Constructor of an unidentified class: clears the two dwords after the first.
+struct Unk007a45f0 {
+  u32 unknown_00;
+  u32 unknown_04;
+  u32 unknown_08;
+  Unk007a45f0();
+};
+
+// FUNCTION: LEGOBATMAN 0x007a45f0
+Unk007a45f0::Unk007a45f0() : unknown_04(0), unknown_08(0) {}
 
 // A 12-byte entry of a table sorted by its key.
 struct Unk007a4660Entry {
@@ -3850,8 +3867,6 @@ Unk007a4660Entry *Unk_007a4660(const Unk007a4660Entry *key,
   return first;
 }
 
-// GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 g_unk009d10c4;
 // GLOBAL: LEGOBATMAN 0x02a141a8
 extern i32 g_unk02a141a8;
 // GLOBAL: LEGOBATMAN 0x02a141b0

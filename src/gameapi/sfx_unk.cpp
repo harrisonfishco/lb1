@@ -2855,6 +2855,12 @@ PuzzleItemView0094 *FUN_00676650(char *obj) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00676740
+static void Unk_00676740(PuzzleItemView0094 *item) { item->flags54 |= 4; }
+
+// Keeps Unk_00676740 alive until its callers are in this file.
+void Unk_InlineUser_00676740(PuzzleItemView0094 *item) { Unk_00676740(item); }
+
 // FUNCTION: LEGOBATMAN 0x00676750
 i32 Unk676750Obj::Check() {
   if (this == 0) {

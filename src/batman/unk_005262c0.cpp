@@ -196,6 +196,15 @@ struct Unk_00526370_s {
 // FUNCTION: LEGOBATMAN 0x00526370
 void Unk_00526370_s::Set(i32 v) { value = v; }
 
+struct Unk_00526380_s {
+  u8 unk_00[0x160];
+  i32 value; // 0x160
+  i32 IsOne() const;
+};
+
+// FUNCTION: LEGOBATMAN 0x00526380
+i32 Unk_00526380_s::IsOne() const { return value == 1; }
+
 // from saga-pc nu2api/pc_window.cpp
 // FUNCTION: LEGOBATMAN 0x005263d0
 extern "C" void SetAccessibility(u8 restore) {

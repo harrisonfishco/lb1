@@ -296,6 +296,15 @@ extern i32 g_unk00ad43ac;
 // GLOBAL: LEGOBATMAN 0x00ad43b0
 extern i32 g_unk00ad43b0;
 
+// GLOBAL: LEGOBATMAN 0x0099e278
+extern i32 Unk_99e278;
+
+// FUNCTION: LEGOBATMAN 0x006a60b0
+void Unk_006a60b0(i32 value) { Unk_99e278 = value; }
+
+// FUNCTION: LEGOBATMAN 0x006a60c0
+i32 Unk_006a60c0(void) { return Unk_99e278; }
+
 // FUNCTION: LEGOBATMAN 0x006a60d0
 void Unk_006a60d0(void) {
   g_unk00ad4380 = 0;
@@ -400,6 +409,11 @@ extern i32 g_unk00ad6928;
 // FUNCTION: LEGOBATMAN 0x006a6210
 void Unk_006a6210(i32 value) { g_unk00ad6928 = value; }
 
+// GLOBAL: LEGOBATMAN 0x00ad6914
+static void *g_ad6914;
+// FUNCTION: LEGOBATMAN 0x006a6220
+void FUN_006a6220(void *v) { g_ad6914 = v; }
+
 // FUNCTION: LEGOBATMAN 0x006a6230
 static void *g_ad6918;
 void FUN_006a6230(void *v) { g_ad6918 = v; }
@@ -427,6 +441,12 @@ void FUN_006a6280(void *v) { g_ad6938 = v; }
 // FUNCTION: LEGOBATMAN 0x006a6290
 static void *g_ad693c;
 void FUN_006a6290(void *v) { g_ad693c = v; }
+
+// GLOBAL: LEGOBATMAN 0x0099e280
+extern f32 Unk_99e280;
+
+// FUNCTION: LEGOBATMAN 0x006a62a0
+void Unk_006a62a0(f32 value) { Unk_99e280 = value; }
 
 // FUNCTION: LEGOBATMAN 0x006a62b0
 i32 AIScriptSetInterrupt(AISCRIPTPROCESS *processor, u8 priority, u8 id,
@@ -882,10 +902,6 @@ void EdFileMovePointer(i32 length);
 struct nugscn_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
-// GLOBAL: LEGOBATMAN 0x0099e278
-extern i32 Unk_99e278;
-// GLOBAL: LEGOBATMAN 0x0099e280
-extern f32 Unk_99e280;
 // GLOBAL: LEGOBATMAN 0x00ad68f0
 extern u8 (*Unk_ad68f0)(char *name);
 

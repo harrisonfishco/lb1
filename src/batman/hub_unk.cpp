@@ -307,6 +307,9 @@ extern f32 m_noFocusCameraTime;
 // FUNCTION: LEGOBATMAN 0x00492ea0
 i32 Unk_00492ea0(void) { return 1; }
 
+// FUNCTION: LEGOBATMAN 0x00492eb0
+i32 FUN_00492eb0(void) { return g_unk009cf570; }
+
 // FUNCTION: LEGOBATMAN 0x00492ec0
 void FUN_00492ec0(i32 a, i32 b) {
   f32 zero = 0.0f;
@@ -340,6 +343,15 @@ struct Unk_00492f80_s {
 
 // FUNCTION: LEGOBATMAN 0x00492f80
 i32 Unk_00492f80_s::Get() { return value; }
+
+// GLOBAL: LEGOBATMAN 0x009c5870
+extern i32 g_unk009c5870;
+
+// FUNCTION: LEGOBATMAN 0x00492f90
+i32 FUN_00492f90(void) { return g_unk009c5870 == 0; }
+
+// FUNCTION: LEGOBATMAN 0x00492fa0
+i32 FUN_00492fa0(void) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x00492fb0
 bool Hub_HasUnk009c9130() { return g_unk009c9130 != 0; }
@@ -2685,8 +2697,6 @@ extern u8 MENUFLASH0B;
 extern u8 MENUFLASH1R;
 extern u8 MENUFLASH1G;
 extern u8 MENUFLASH1B;
-// GLOBAL: LEGOBATMAN 0x009c5870
-extern i32 g_unk009c5870;
 // GLOBAL: LEGOBATMAN 0x009c9764
 extern f32 g_unk009c9764;
 // GLOBAL: LEGOBATMAN 0x009c9768
@@ -3639,8 +3649,39 @@ struct HubGameSave {
 // GLOBAL: LEGOBATMAN 0x00acad64
 extern i32 g_unk00acad64;
 
+// GLOBAL: LEGOBATMAN 0x00969630
+extern f32 g_unk00969630[16];
+
+// FUNCTION: LEGOBATMAN 0x00499fe0
+static void FUN_00499fe0(f32 *dst) { NuMtxCopyInline(dst, g_unk00969630); }
+
+// Keeps FUN_00499fe0 alive and static until its caller is in this file.
+void Unk_InlineUser_00499fe0(f32 *a, f32 *b) {
+  FUN_00499fe0(a);
+  FUN_00499fe0(b);
+}
+
+struct Unk_00499ff0_s {
+  f32 m[16];
+  void CopyFromGlobal();
+};
+
+// FUNCTION: LEGOBATMAN 0x00499ff0
+void Unk_00499ff0_s::CopyFromGlobal() { NuMtxCopyInline(m, g_unk00969630); }
+
 // FUNCTION: LEGOBATMAN 0x0049a000
 void Unk_0049a000(i32 value) { g_unk00acad64 = value; }
+
+// GLOBAL: LEGOBATMAN 0x00aca68c
+extern i32 g_unk00aca68c;
+// GLOBAL: LEGOBATMAN 0x00aca690
+extern i32 g_unk00aca690;
+
+// FUNCTION: LEGOBATMAN 0x0049a010
+i32 FUN_0049a010(void) { return g_unk00aca68c; }
+
+// FUNCTION: LEGOBATMAN 0x0049a020
+i32 FUN_0049a020(void) { return g_unk00aca690; }
 
 // FUNCTION: LEGOBATMAN 0x0049a590
 static void HubDrawSuperBonusStats(HubStatsArea *area, f32 alpha) {
@@ -4912,10 +4953,6 @@ void Arcade_AwardPoint(i32 player_index, i32 reset_streak, i32 amount);
 void FUN_004a6580(i32 a, i32 b, i32 area, i32 c, i32 d);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 
-// GLOBAL: LEGOBATMAN 0x00aca68c
-extern i32 g_unk00aca68c;
-// GLOBAL: LEGOBATMAN 0x00aca690
-extern i32 g_unk00aca690;
 // GLOBAL: LEGOBATMAN 0x00aca844
 extern f32 g_unk00aca844;
 // GLOBAL: LEGOBATMAN 0x00aca82d
@@ -5214,6 +5251,27 @@ extern i32 g_unk00ab0894;
 extern i32 g_unk009686d4;
 struct LEVELDATA;
 LEVELDATA *Area_FindNextPlayLevel(i32 levelIdx);
+
+// FUNCTION: LEGOBATMAN 0x004a2150
+void FUN_004a2150(void) {
+  if (MenuStopDraw == 0) {
+    HubDrawSelectMode();
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004a2170
+void FUN_004a2170(void) {
+  if (MenuStopDraw == 0) {
+    HubDrawBonusMode();
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004a2190
+void FUN_004a2190(void) {
+  if (MenuStopDraw == 0) {
+    HubDrawFreePlaySelect();
+  }
+}
 
 // STUB: LEGOBATMAN 0x004a21b0
 // Exact length; only the `down = 0` store lands one instruction early.

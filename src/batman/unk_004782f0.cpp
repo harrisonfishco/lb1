@@ -163,6 +163,9 @@ void FUN_004785a0(char *obj) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x004787a0
+void FUN_004787a0(i32 **obj) { **obj = 0; }
+
 // FUNCTION: LEGOBATMAN 0x00478800
 i32 Unk_00478800(void) { return 0; }
 
@@ -224,6 +227,9 @@ void NuMtxSetRotationX(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 i32 NuSpecialDrawAtAlpha(Unk4785a0Special *handle, numtx_s *matrix, f32 alpha);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
+
+struct StatusPacket64;
+void NextStatusStage(StatusPacket64 *packet);
 
 // STUB: LEGOBATMAN 0x00478900
 void FUN_00478900(Unk478900Obj *obj) {
@@ -423,6 +429,11 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 extern f32 g_unk00943808;
 void AddFancyMessage(char *text, float x, float y, float scale, float duration,
                      i32 message_id, i32 colour_type);
+
+// FUNCTION: LEGOBATMAN 0x00478f30
+void FUN_00478f30(i32 unused, StatusPacket64 *packet) {
+  NextStatusStage(packet);
+}
 
 #define KIND(r) ((*(Unk478f40Type **)((r) + 0x138))->type)
 
@@ -1330,6 +1341,11 @@ void FUN_0047b790(Unk47e300State *stage, void *packet, i32 current) {
                      ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58,
                  0);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x0047bad0
+void FUN_0047bad0(i32 unused, StatusPacket64 *packet) {
+  NextStatusStage(packet);
 }
 
 // FUNCTION: LEGOBATMAN 0x0047bae0

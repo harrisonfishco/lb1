@@ -3406,6 +3406,17 @@ i32 FUN_00426f80(Unk426f80Obj *obj) {
   return 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x00969630
+extern numtx_s g_unk00969630;
+
+// FUNCTION: LEGOBATMAN 0x00426fc0
+static __declspec(noinline) void Unk_00426fc0(f32 *dst) {
+  NuMtxCopyInline(dst, (f32 *)&g_unk00969630);
+}
+
+// Keeps Unk_00426fc0 alive and static until its caller is in this file.
+void Unk_InlineUser_00426fc0(f32 *dst) { Unk_00426fc0(dst); }
+
 #define OF(T, p, o) (*(T *)((char *)(p) + (o)))
 
 // GLOBAL: LEGOBATMAN 0x00ab056c
@@ -4568,8 +4579,6 @@ struct Unk429ab0Bits {
 };
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-// GLOBAL: LEGOBATMAN 0x00969630
-extern numtx_s g_unk00969630;
 // GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 g_unk009364fc;
 // GLOBAL: LEGOBATMAN 0x00aca580

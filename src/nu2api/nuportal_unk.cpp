@@ -1534,6 +1534,12 @@ extern i32 g_unk029f3ff0;
 // FUNCTION: LEGOBATMAN 0x00719890
 void Unk_00719890(i32 value) { g_unk029f3ff0 = value; }
 
+// GLOBAL: LEGOBATMAN 0x029f3e03
+extern u8 g_unk029f3e03;
+
+// FUNCTION: LEGOBATMAN 0x007198a0
+void Unk_007198a0(u8 value) { g_unk029f3e03 = value; }
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007198b0
@@ -1813,6 +1819,9 @@ void NuSpecialSetInstAnimTime(nuhspecial_s *special, f32 frame) {
 
 // FUNCTION: LEGOBATMAN 0x00719d90
 void Unk_00719d90Set(i32 v) { g_unk029f4004 = v; }
+
+// FUNCTION: LEGOBATMAN 0x00719da0
+i32 Unk_00719da0Get(void) { return g_unk029f4004; }
 
 void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 void NuVecNeg(NUVEC *out, NUVEC *v);

@@ -451,11 +451,16 @@ extern u8 g_unk009a7050[];
 // FUNCTION: LEGOBATMAN 0x00716400
 u8 *Unk_00716400(void) { return g_unk009a7050; }
 
+// FUNCTION: LEGOBATMAN 0x00716410
+NUMTX *Unk_00716410(void) { return &g_unk009a6fd0; }
+
 // GLOBAL: LEGOBATMAN 0x009a7090
 extern u8 g_unk009a7090[];
 
 // FUNCTION: LEGOBATMAN 0x00716420
 u8 *Unk_00716420(void) { return g_unk009a7090; }
+
+extern NUMTX g_unk009a7150;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716430
@@ -467,6 +472,9 @@ void NuCameraGetClipMtx(NUMTX *viewport, NUMTX *scissor) {
     *scissor = vpc_sci_mtx;
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00716460
+NUMTX *Unk_00716460(void) { return &g_unk009a7150; }
 
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
@@ -971,3 +979,20 @@ i32 TimeBarAddSet(void *timebar) {
   Unk_006fceb0();
   return 0;
 }
+
+// g_timeBarTable[0] is the slot TimeBarAddSet reports as -1.
+// FUNCTION: LEGOBATMAN 0x007173a0
+static __declspec(noinline) void TimeBarRemoveSet(i32 set) {
+  g_timeBarTable[set + 1] = NULL;
+}
+
+// Keeps TimeBarRemoveSet alive and static: its callers are not known.
+void Unk_InlineUser_007173a0(i32 set) { TimeBarRemoveSet(set); }
+
+// FUNCTION: LEGOBATMAN 0x007173b0
+static __declspec(noinline) void *TimeBarGetSet(i32 set) {
+  return g_timeBarTable[set + 1];
+}
+
+// Keeps TimeBarGetSet alive and static: its callers are not known.
+void *Unk_InlineUser_007173b0(i32 set) { return TimeBarGetSet(set); }

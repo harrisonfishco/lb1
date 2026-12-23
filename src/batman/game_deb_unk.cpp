@@ -455,6 +455,12 @@ i32 DebrisAllCollisionCheckScaleYFlag(NUVEC *p, f32 r, f32 y, u8 f) {
   return result;
 }
 
+// GLOBAL: LEGOBATMAN 0x00a0f9c4
+extern i32 freedebchkptrg;
+
+// FUNCTION: LEGOBATMAN 0x005609b0
+i32 FUN_005609b0(void) { return freedebchkptrg > 0; }
+
 struct DebrisGlassMtl;
 // GLOBAL: LEGOBATMAN 0x00a28ce4
 static DebrisGlassMtl *DebrisGlassCopyMaterial = 0;

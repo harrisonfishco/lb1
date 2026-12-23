@@ -1039,6 +1039,72 @@ void UnkSettingsClamp::Validate() {
     f480 = 0;
 }
 
+struct PcCfgLoadView {
+  char pad0[4];
+  char path[0x400];
+  const char *p404;
+  u8 f408;
+  char pad409[3];
+  i32 f40c;
+  i32 f410;
+  i32 f414;
+  i32 f418;
+  i32 f41c;
+  i32 f420;
+  i32 f424;
+  u8 f428;
+  char pad429[3];
+  i32 f42c;
+  i32 f430;
+  i32 f434;
+  u8 f438;
+  u8 f439;
+  char pad43a[2];
+  i32 f43c;
+  i32 f440;
+  i32 f444;
+  i32 f448;
+  u8 f44c;
+  char pad44d[3];
+  i32 f450;
+  u8 f454;
+  u8 f455;
+  char pad456;
+  u8 f457;
+  char pad458[2];
+  u8 f45a;
+  char pad45b;
+  i32 f45c;
+  i32 f460;
+  u8 f464;
+  char pad465[3];
+  i32 f468;
+  i32 f46c;
+  char pad470[2];
+  u8 f472;
+  char pad473;
+  u8 f474;
+  char pad475;
+  u8 f476;
+  char pad477;
+  u8 f478;
+  char pad479;
+  u8 f47a;
+  u8 f47b;
+  u8 f47c;
+  char pad47d;
+  u8 f47e;
+  char pad47f;
+  i32 f480;
+  void FUN_00524140();
+  void FUN_00524330();
+  void FUN_00524b70();
+  void FUN_00524df0();
+};
+
+// FUNCTION: LEGOBATMAN 0x00524ce0
+void FUN_00524ce0(void) { ((PcCfgLoadView *)&g_PCSettings)->FUN_00524330(); }
+
 // FUNCTION: LEGOBATMAN 0x00524cf0
 bool IsUnk0094c0bbSet(void) { return g_unk0094c0bb != 0; }
 
@@ -1140,69 +1206,6 @@ RegSetValueExA(void *key, const char *name, unsigned long reserved,
 
 // GLOBAL: LEGOBATMAN 0x0094ba60
 extern char g_pcConfigKeywords[];
-
-struct PcCfgLoadView {
-  char pad0[4];
-  char path[0x400];
-  const char *p404;
-  u8 f408;
-  char pad409[3];
-  i32 f40c;
-  i32 f410;
-  i32 f414;
-  i32 f418;
-  i32 f41c;
-  i32 f420;
-  i32 f424;
-  u8 f428;
-  char pad429[3];
-  i32 f42c;
-  i32 f430;
-  i32 f434;
-  u8 f438;
-  u8 f439;
-  char pad43a[2];
-  i32 f43c;
-  i32 f440;
-  i32 f444;
-  i32 f448;
-  u8 f44c;
-  char pad44d[3];
-  i32 f450;
-  u8 f454;
-  u8 f455;
-  char pad456;
-  u8 f457;
-  char pad458[2];
-  u8 f45a;
-  char pad45b;
-  i32 f45c;
-  i32 f460;
-  u8 f464;
-  char pad465[3];
-  i32 f468;
-  i32 f46c;
-  char pad470[2];
-  u8 f472;
-  char pad473;
-  u8 f474;
-  char pad475;
-  u8 f476;
-  char pad477;
-  u8 f478;
-  char pad479;
-  u8 f47a;
-  u8 f47b;
-  u8 f47c;
-  char pad47d;
-  u8 f47e;
-  char pad47f;
-  i32 f480;
-  void FUN_00524140();
-  void FUN_00524330();
-  void FUN_00524b70();
-  void FUN_00524df0();
-};
 
 // GLOBAL: LEGOBATMAN 0x0094bb90
 extern i32 g_unk0094bb90; // config file version

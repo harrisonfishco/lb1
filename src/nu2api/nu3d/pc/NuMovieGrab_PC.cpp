@@ -1275,6 +1275,48 @@ extern i32 g_unk029ee87c;
 // FUNCTION: LEGOBATMAN 0x006eadd0
 i32 Unk_006eadd0(void) { return g_unk029ee87c; }
 
+struct Unk006eae00Obj {
+  i32 f0;
+  i32 f4;
+};
+
+// FUNCTION: LEGOBATMAN 0x006eae00
+static __declspec(noinline) void Unk_006eae00(Unk006eae00Obj *o, i32 v) {
+  o->f4 = v;
+}
+
+// Keeps Unk_006eae00 alive and static; the exe has no reference to it.
+void Unk_InlineUser_006eae00(Unk006eae00Obj *o, i32 v) { Unk_006eae00(o, v); }
+
+struct Unk006eae10Obj {
+  u8 f0;
+  u8 f1;
+};
+
+// FUNCTION: LEGOBATMAN 0x006eae10
+static __declspec(noinline) void Unk_006eae10(Unk006eae10Obj *o) { o->f1 = 3; }
+
+// Keeps Unk_006eae10 alive and static; the exe has no reference to it.
+void Unk_InlineUser_006eae10(Unk006eae10Obj *o) { Unk_006eae10(o); }
+
+// FUNCTION: LEGOBATMAN 0x006eae20
+static __declspec(noinline) void Unk_006eae20(Unk006eae10Obj *o) { o->f1 = 0; }
+
+// Keeps Unk_006eae20 alive and static; the exe has no reference to it.
+void Unk_InlineUser_006eae20(Unk006eae10Obj *o) { Unk_006eae20(o); }
+
+// FUNCTION: LEGOBATMAN 0x006eae30
+static __declspec(noinline) void Unk_006eae30(Unk006eae10Obj *o) { o->f1 = 1; }
+
+// Keeps Unk_006eae30 alive and static; the exe has no reference to it.
+void Unk_InlineUser_006eae30(Unk006eae10Obj *o) { Unk_006eae30(o); }
+
+// FUNCTION: LEGOBATMAN 0x006eae40
+static __declspec(noinline) void Unk_006eae40(Unk006eae10Obj *o) { o->f1 = 4; }
+
+// Keeps Unk_006eae40 alive and static; the exe has no reference to it.
+void Unk_InlineUser_006eae40(Unk006eae10Obj *o) { Unk_006eae40(o); }
+
 // FUNCTION: LEGOBATMAN 0x006eaf10
 void FUN_006eaf10(Unk6eaf10 *o) {
   o->f0 = 0;

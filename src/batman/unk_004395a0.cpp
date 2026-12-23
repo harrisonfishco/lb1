@@ -378,6 +378,18 @@ void FUN_004374e0(void *buildit) {
   }
 }
 
+void FUN_00611730();
+
+// FUNCTION: LEGOBATMAN 0x004375c0
+static void FUN_004375c0() {
+  if (g_unk00acad34 != 0) {
+    FUN_00611730();
+  }
+}
+
+// Keeps FUN_004375c0 alive and static until its caller is in this file.
+void Unk_InlineUser_004375c0() { FUN_004375c0(); }
+
 // FUNCTION: LEGOBATMAN 0x004395a0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00439660
@@ -642,6 +654,13 @@ void FUN_00439d10(char *obj) {
   if (e != NULL) {
     e[0x32] = b;
   }
+}
+
+void PlayFootStepSfx(GameObject_s *object_);
+
+// FUNCTION: LEGOBATMAN 0x00439de0
+void FUN_00439de0(i32 unused, GameObject_s **object) {
+  PlayFootStepSfx(*object);
 }
 
 struct MtlView439e00 {

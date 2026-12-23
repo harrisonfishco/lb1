@@ -5768,6 +5768,12 @@ extern VUFNT *InteractiveDisplayQFont3DZ;
 // GLOBAL: LEGOBATMAN 0x00ad7434
 extern VUFNT *g_unk00ad7434;
 
+// GLOBAL: LEGOBATMAN 0x00969630
+extern f32 g_unk00969630[16];
+
+// FUNCTION: LEGOBATMAN 0x005c71c0
+void __fastcall Unk_005c71c0(f32 *dst) { NuMtxCopyInline(dst, g_unk00969630); }
+
 // GLOBAL: LEGOBATMAN 0x00ad2af8
 extern DynamicMaterialManager g_dynamicMaterialManager;
 
@@ -5842,8 +5848,6 @@ void InteractiveDisplay::Render() { RenderWhiteNoise(1.0f); }
 
 // GLOBAL: LEGOBATMAN 0x009607d0
 extern f32 g_unk009607d0[3];
-// GLOBAL: LEGOBATMAN 0x00969630
-extern f32 g_unk00969630[16];
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, f32 *a, f32 *b);
 void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 void NuMtxTranspose(numtx_s *m, numtx_s *m0);

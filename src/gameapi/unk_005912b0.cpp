@@ -1567,10 +1567,25 @@ struct Unk_00591c20_s {
   u8 unk_00[0x38];
   i32 value; // 0x38
   i32 Get();
+  u8 *Unk_00591c60();
 };
 
 // FUNCTION: LEGOBATMAN 0x00591c20
 i32 Unk_00591c20_s::Get() { return value == 0; }
+
+// GLOBAL: LEGOBATMAN 0x00a93ff0
+extern char g_Unk00a93ff0;
+
+// FUNCTION: LEGOBATMAN 0x00591c30
+char Unk_00591c30() { return g_Unk00a93ff0; }
+
+// FUNCTION: LEGOBATMAN 0x00591c60
+u8 *Unk_00591c20_s::Unk_00591c60() {
+  if (value == 0) {
+    return &unk_00[0xc];
+  }
+  return (u8 *)value + 0x38;
+}
 
 // FUNCTION: LEGOBATMAN 0x00591c70
 Unk00591c70Obj *Unk00591c70Obj::Copy(Unk00591c70Obj *src) {
@@ -1583,6 +1598,17 @@ Unk00591c70Obj *Unk00591c70Obj::Copy(Unk00591c70Obj *src) {
   }
   return this;
 }
+
+struct Unk_00591cf0_s {
+  u8 unk_00[0x224];
+  i32 field_224; // 0x224
+  u8 unk_228[0x4];
+  i32 field_22c; // 0x22c
+  i32 Unk_00591cf0();
+};
+
+// FUNCTION: LEGOBATMAN 0x00591cf0
+i32 Unk_00591cf0_s::Unk_00591cf0() { return field_224 - field_22c; }
 
 struct Unk_00591d00_s {
   i32 field_00; // 0x0
@@ -2198,9 +2224,10 @@ Unk00592790::Unk00592790(const char *s) {
   f38 = 0;
 }
 
-// SYNTHETIC: LEGOBATMAN 0x00592840 Unk00592840::`scalar deleting destructor'
-
+// FUNCTION: LEGOBATMAN 0x00592830
 Unk00592840::~Unk00592840() { list.Clear(); }
+
+// SYNTHETIC: LEGOBATMAN 0x00592840 Unk00592840::`scalar deleting destructor'
 
 struct ChainNodeW {
   u32 low : 31;
@@ -2264,7 +2291,6 @@ struct Unk00592870Obj : Unk00592790Link {
   Unk00592870Obj(Unk00592870Obj *p);
 };
 
-extern char g_Unk00a93ff0;
 extern const char g_Unk00851479[];
 
 // FUNCTION: LEGOBATMAN 0x00592870

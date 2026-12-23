@@ -2294,6 +2294,11 @@ void FUN_006af620(Unk6af2e0Obj *obj, Unk6af250Arg *arg, Unk6af2e0Ent *ent,
   }
 }
 
+extern i32 g_unk00871b64[];
+
+// FUNCTION: LEGOBATMAN 0x006af7e0
+i32 FUN_006af7e0(i32 index) { return g_unk00871b64[index]; }
+
 // FUNCTION: LEGOBATMAN 0x006af7f0
 i32 Unk_006af7f0(void) { return 5; }
 
@@ -3253,6 +3258,20 @@ AIVec AIBugPitGrid48::CellCenter(int ix, int iz) {
   return v;
 }
 
+// Constructor of a buffer laid out like AIBugPitBufferA.
+struct Unk006b2540 {
+  void *data;
+  int size;
+  unsigned char owned;
+  Unk006b2540();
+};
+
+// FUNCTION: LEGOBATMAN 0x006b2540
+Unk006b2540::Unk006b2540() {
+  data = 0;
+  owned = 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x006b2580
 AIVec AIBugPitGrid32::CellCenter(int ix, int iz) {
   AIVec v;
@@ -3260,6 +3279,20 @@ AIVec AIBugPitGrid32::CellCenter(int ix, int iz) {
   v.y = 1.0f;
   v.z = (float)((iz + 0.5) * cellSize + originZ);
   return v;
+}
+
+// Constructor of a buffer laid out like AIBugPitBufferB.
+struct Unk006b25c0 {
+  void *data;
+  int size;
+  unsigned char owned;
+  Unk006b25c0();
+};
+
+// FUNCTION: LEGOBATMAN 0x006b25c0
+Unk006b25c0::Unk006b25c0() {
+  data = 0;
+  owned = 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b25f0

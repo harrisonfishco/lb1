@@ -77,6 +77,20 @@ i32 FindSfxByName(const char *name, i32 n) {
 // FUNCTION: LEGOBATMAN 0x00558ea0
 void SetSfxGlobalF32(f32 v) { debris_render_global_time = v; }
 
+// GLOBAL: LEGOBATMAN 0x0095da18
+extern f32 g_masterVolume;
+// GLOBAL: LEGOBATMAN 0x0095da1c
+extern f32 g_audioFadeLevel;
+
+// FUNCTION: LEGOBATMAN 0x00558eb0
+f32 Unk_00558eb0(void) { return g_masterVolume; }
+
+// FUNCTION: LEGOBATMAN 0x00558ec0
+void Unk_00558ec0(f32 level) { g_audioFadeLevel = level; }
+
+// FUNCTION: LEGOBATMAN 0x00558ed0
+f32 Unk_00558ed0(void) { return g_audioFadeLevel; }
+
 // FUNCTION: LEGOBATMAN 0x00558ee0
 i32 IsSfxLooping(i32 id) {
   if (id == -1 || g_soundInfo == 0)
@@ -133,10 +147,6 @@ void NuSoundUnk00535320(int p1, int p2, int p3, int p4, float p5, int p6,
 extern f32 g_nuSoundFadeStart;
 // GLOBAL: LEGOBATMAN 0x0094eaa8
 extern f32 g_nuSoundFadeEnd;
-// GLOBAL: LEGOBATMAN 0x0095da18
-extern f32 g_masterVolume;
-// GLOBAL: LEGOBATMAN 0x0095da1c
-extern f32 g_audioFadeLevel;
 // GLOBAL: LEGOBATMAN 0x0095d914
 extern u32 g_nuSoundSeed;
 // GLOBAL: LEGOBATMAN 0x009e7bd8
@@ -973,6 +983,12 @@ static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset,
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0055a770
+i32 Unk_0055a770(void) { return Music.current_track; }
+
+// FUNCTION: LEGOBATMAN 0x0055a780
+i32 Unk_0055a780(void) { return Music.queued_track; }
+
 // GLOBAL: LEGOBATMAN 0x0095da7c
 extern f32 g_unk0095da7c;
 
@@ -1005,6 +1021,9 @@ extern f32 g_unk0095d90c;
 
 // FUNCTION: LEGOBATMAN 0x0055a800
 void Unk_0055a800(f32 value) { g_unk0095d90c = value; }
+
+// FUNCTION: LEGOBATMAN 0x0055a810
+i32 Unk_0055a810(void) { return Music.requested_track; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -1626,8 +1645,20 @@ void SoundUpdate(f32 frame_time) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0055ba10
+i32 Unk_0055ba10(void) { return Music.state; }
+
 // FUNCTION: LEGOBATMAN 0x0055ba20
 i32 Unk_0055ba20(void) { return 0; }
+
+// GLOBAL: LEGOBATMAN 0x02a1790c
+extern void(__stdcall *g_unk02a1790c)(void *);
+
+// FUNCTION: LEGOBATMAN 0x0055ba30
+static __declspec(noinline) void Unk_0055ba30(void *p) { g_unk02a1790c(p); }
+
+// Keeps Unk_0055ba30 alive and static until its caller is in this file.
+void Unk_InlineUser_0055ba30(void *p) { Unk_0055ba30(p); }
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0055ba40
@@ -1671,6 +1702,9 @@ void FUN_0055bb40() {
   g_unk00a28c74 = 1;
 }
 // write it here
+
+// FUNCTION: LEGOBATMAN 0x0055bb70
+void Unk_0055bb70(void) { g_unk00a28c74 = 0; }
 
 extern DEBRIS_INFO *g_debrisInfo_a28cbc;
 

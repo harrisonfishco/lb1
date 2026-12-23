@@ -1814,7 +1814,7 @@ static void Jump_StartSfx(SfxView *o) {
 
 struct gameobject_s;
 struct gameobject_s *GetOtherActivePlayer(struct gameobject_s *object);
-i32 FUN_00492fa0(GameObject_s *object);
+i32 FUN_00419f90(GameObject_s *object);
 struct Unk631c30Obj;
 i32 FUN_00631c30(Unk631c30Obj *o);
 void Hint_SetComplete(i32 id);
@@ -1883,7 +1883,7 @@ void FUN_004bd420(GameObject_s *go, i32 jump_pressed, i32 unused, void *pad,
         *(u8 *)(other + 0x1325) != 0 && *(u8 *)(other + 0x9db) == 0x36 &&
         *(f32 *)(other + 0x98c) < *(f32 *)(other + 0x998) - (f64)0.2f &&
         *(f32 *)(other + 0x98c) > 0.3f &&
-        FUN_00492fa0((GameObject_s *)other) == FUN_00492fa0(go)) {
+        FUN_00419f90((GameObject_s *)other) == FUN_00419f90(go)) {
       loop_request = 2;
       jump_pressed = 1;
       goto check;
@@ -2115,8 +2115,8 @@ void FUN_004bdc20(JObj *object, i32 mode, JPad *pad) {
         object->in_narrow_socket) {
       if ((object->character_context != 0x36 || finish_turn) && other != 0 &&
           other->in_narrow_socket) {
-        if (FUN_00492fa0((GameObject_s *)object) !=
-            FUN_00492fa0((GameObject_s *)other)) {
+        if (FUN_00419f90((GameObject_s *)object) !=
+            FUN_00419f90((GameObject_s *)other)) {
           if (other->character_context == 0x2a &&
               other->context_timer >= other->context_duration * 0.75f) {
             return;

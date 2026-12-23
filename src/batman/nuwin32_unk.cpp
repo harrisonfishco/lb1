@@ -480,6 +480,9 @@ extern void NudxFw_D3DBeginCriticalSection(void);
 extern void NudxFw_D3DEndCriticalSection(void);
 extern MSG g_unk009d1184;
 
+// FUNCTION: LEGOBATMAN 0x00527140
+i32 NuWindowsGetConfigValue(i32 index) { return NuWindowsConfigValues[index]; }
+
 // FUNCTION: LEGOBATMAN 0x00527150
 i32 _NuProcessSystemEvents(void) {
   NudxFw_D3DBeginCriticalSection();
@@ -680,6 +683,9 @@ extern u8 g_unk009d1154[];
 
 // FUNCTION: LEGOBATMAN 0x00527b90
 u8 *Unk_00527b90(void) { return g_unk009d1154; }
+
+// FUNCTION: LEGOBATMAN 0x00527ba0
+void Unk_00527ba0(i32 value) { g_unk009d1370 = value; }
 
 // GLOBAL: LEGOBATMAN 0x009d1330
 extern i32 g_unk009d1330;

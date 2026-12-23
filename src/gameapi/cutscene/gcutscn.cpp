@@ -2302,6 +2302,18 @@ extern GCutsceneItemCallback g_cutsceneCallback_ad758c;
 typedef void (*CutCharacterCreateFn)(CUT_LOAD_CHARACTER *,
                                      CUT_LOAD_CHARACTER_INSTANCE *, VARIPTR *);
 
+// FUNCTION: LEGOBATMAN 0x006cbb20
+void __fastcall Unk_006cbb20(void *cs) {
+  if (g_cutsceneCallback_ad759c != 0)
+    g_cutsceneCallback_ad759c(cs);
+}
+
+// FUNCTION: LEGOBATMAN 0x006cbb30
+void __fastcall Unk_006cbb30(void *cs) {
+  if (g_cutsceneCallback_ad75a0 != 0)
+    g_cutsceneCallback_ad75a0(cs);
+}
+
 // FUNCTION: LEGOBATMAN 0x006cbb40
 static CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *FUN_006cbb40(CUT_SCENE_LOAD *scene,
                                                         VARIPTR *buffer) {
@@ -2667,6 +2679,11 @@ void Unk_006cc640(i32 value) { g_unk00ad7594 = value; }
 // FUNCTION: LEGOBATMAN 0x006cc650
 void GCutsceneSetCallback_ad759c(GCutsceneCallback fn) {
   g_cutsceneCallback_ad759c = fn;
+}
+
+// FUNCTION: LEGOBATMAN 0x006cc660
+void GCutsceneSetCallback_ad75a0(GCutsceneCallback fn) {
+  g_cutsceneCallback_ad75a0 = fn;
 }
 
 // FUNCTION: LEGOBATMAN 0x006cc670
@@ -3432,6 +3449,13 @@ CUT_SCRIPT *NuScriptSetLoadBuff(char *file, CutVariPtr *buffer, i32 unused) {
   return head;
 }
 
+struct CsAppCommand;
+// GLOBAL: LEGOBATMAN 0x00ad75dc
+extern CsAppCommand *g_unk00ad75dc;
+
+// FUNCTION: LEGOBATMAN 0x006cdda0
+void Unk_006cdda0(CsAppCommand *commands) { g_unk00ad75dc = commands; }
+
 // GLOBAL: LEGOBATMAN 0x00ad751c
 extern CUT_TRIGGER_SET *g_unk00ad751c;
 
@@ -3509,6 +3533,12 @@ CUT_TRIGGER_SET *CutTriggerSetCreate(CUT_TRIGGER_FILE *file, NUGSCN *scene,
   }
   return set;
 }
+
+// FUNCTION: LEGOBATMAN 0x006cdf20
+void CutTriggerSetEnable(CUT_TRIGGER_SET *set) { set->flags &= ~1; }
+
+// FUNCTION: LEGOBATMAN 0x006cdf30
+void CutTriggerSetDisable(CUT_TRIGGER_SET *set) { set->flags |= 1; }
 
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 

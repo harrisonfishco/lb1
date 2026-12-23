@@ -899,6 +899,12 @@ void PCFogSetColour(u32 colour) {
   g_unk029dccb8 = 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x006ecd80
+i32 Unk_006ecd80(void) {
+  Unk_006e40d0();
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006ecd90
 void Unk_006ecd90(void) {}
 
@@ -1262,6 +1268,12 @@ struct VPST_MAT {
 extern VPST_MAT NuCameraScalingTemplate;
 static const f64 NuQFntHalfScale = 0.5;
 
+// FUNCTION: LEGOBATMAN 0x006ed460
+i32 Unk_006ed460(void) {
+  Unk_006e40d0();
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006ed480
 void Unk_006ed480(void) {}
 
@@ -1310,6 +1322,13 @@ extern void *g_unk029dcd04;
 void NuRndrRectHook(i32, i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0,
                     f32 u1, f32 v1, i32 colour, i32 z) {
   FUN_0071b710(x, y, width, height, u0, v0, u1, v1, colour, g_unk029dcd04, z);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x006ed610
+i32 NuRndrRectSetMaterial(void *stream, void *material) {
+  g_unk029dcd04 = material;
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006ed620
@@ -1385,6 +1404,12 @@ void NuVpSetClipRect(f32 min_x, f32 min_y, f32 max_x, f32 max_y) {
   vport_inval_29de424 = 1;
 }
 
+// GLOBAL: LEGOBATMAN 0x009a7220
+extern numtx_s g_unk009a7220;
+
+// FUNCTION: LEGOBATMAN 0x006ed8d0
+void Unk_006ed8d0(void) { NuMtxSetIdentity(&g_unk009a7220); }
+
 // FUNCTION: LEGOBATMAN 0x006ed8e0
 void NuVpBuildScalingTemplate(void) {
   f32 width = (f32)PS2_REZ_W;
@@ -1420,8 +1445,6 @@ extern f32 g_unk00b1bf6c;
 extern i32 g_unk029f3f74;
 // GLOBAL: LEGOBATMAN 0x029f3f78
 extern i32 g_unk029f3f78;
-// GLOBAL: LEGOBATMAN 0x009a7220
-extern numtx_s g_unk009a7220;
 void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
 

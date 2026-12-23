@@ -64,6 +64,14 @@ struct NuVec4Sse {
   __m128 v;
 };
 
+// FUNCTION: LEGOBATMAN 0x00684350
+static void NuVec4SseCopy(NuVec4Sse *out, NuVec4Sse *src) { out->v = src->v; }
+
+// Keeps NuVec4SseCopy alive until its callers are in this file.
+void Unk_InlineUser_00684350(NuVec4Sse *out, NuVec4Sse *src) {
+  NuVec4SseCopy(out, src);
+}
+
 // FUNCTION: LEGOBATMAN 0x00684360
 static void NuVec4SseNegate(NuVec4Sse *out, NuVec4Sse *src) {
   out->v = _mm_sub_ps(_mm_setzero_ps(), src->v);

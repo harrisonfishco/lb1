@@ -14,6 +14,7 @@
 
 #include "../../nu2api/nucore/common.h"
 #include "../../nu2api/numath/nuinline_unk.h"
+#include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
@@ -9347,6 +9348,15 @@ typedef struct SOUND_REGISTRY {
   char **names; // 0xc8
 } SOUND_REGISTRY;
 i32 GetSfxId(const char *name);
+
+// GLOBAL: LEGOBATMAN 0x00969630
+extern f32 g_unk00969630[16];
+
+// FUNCTION: LEGOBATMAN 0x00579690
+static void Unk_00579690(f32 *dst) { NuMtxCopyInline(dst, g_unk00969630); }
+
+// Keeps Unk_00579690 alive until its callers are in this file.
+void Unk_InlineUser_00579690(f32 *dst) { Unk_00579690(dst); }
 
 // FUNCTION: LEGOBATMAN 0x005796a0
 void RegisterSounds(SOUND_REGISTRY *registry) {

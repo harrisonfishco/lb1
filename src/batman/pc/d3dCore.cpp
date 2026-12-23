@@ -107,6 +107,7 @@ public:
   void FUN_0052ddc0(char skip);
   void FUN_0052df40(u32 color);
   void FUN_0052e2d0();
+  void FUN_0052e160();
   void BuildDeviceFromResolution(i32 reposition);
 
   i32 f0;                   // 0x000
@@ -305,6 +306,17 @@ struct Unk_00529f90_s {
 
 // FUNCTION: LEGOBATMAN 0x00529f90
 Unk_00529f90_s *Unk_00529f90_s::Get() { return this; }
+
+struct Unk_00529fa0_s {
+  f32 m[16];
+  Unk_00529fa0_s *Set(f32 *src);
+};
+
+// FUNCTION: LEGOBATMAN 0x00529fa0
+Unk_00529fa0_s *Unk_00529fa0_s::Set(f32 *src) {
+  NuMtxCopyInline(m, src);
+  return this;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/hardware_dispatch.cpp
@@ -654,6 +666,15 @@ void CD3DCore::ApplyAspectMode(i32 mode) {
   g_unkadf658 = v;
 }
 
+struct Unk_0052a2c0_s {
+  u8 unk_00[0x674];
+  u16 value; // 0x674
+  void Set(u16 v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052a2c0
+void Unk_0052a2c0_s::Set(u16 v) { value = v; }
+
 struct Unk_0052a2d0_s {
   u8 unk_00[0x8];
   i32 value; // 0x8
@@ -689,6 +710,12 @@ u16 PC_EFFECT_SURFACE::GetWidth() { return width; }
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0052a310
 u16 PC_EFFECT_SURFACE::GetHeight() { return height; }
+
+// GLOBAL: LEGOBATMAN 0x009d10c4
+extern i32 g_unk009d10c4;
+
+// FUNCTION: LEGOBATMAN 0x0052a320
+i32 FUN_0052a320() { return g_unk009d10c4; }
 
 // FUNCTION: LEGOBATMAN 0x0052a340
 void FUN_0052a340() {}
@@ -1529,8 +1556,6 @@ extern u8 g_unk0094c0b7;
 extern u8 g_unk0094c0b9;
 // GLOBAL: LEGOBATMAN 0x0094c0bb
 extern u8 g_unk0094c0bb;
-// GLOBAL: LEGOBATMAN 0x009d10c4
-extern i32 g_unk009d10c4;
 
 // FUNCTION: LEGOBATMAN 0x0052b8b0
 void CD3DCore::FUN_0052b8b0() {
@@ -3004,6 +3029,9 @@ void CD3DCore::FUN_0052df40(u32 color) {
   }
   FUN_0052ddc0(0);
 }
+
+// FUNCTION: LEGOBATMAN 0x0052e160
+void CD3DCore::FUN_0052e160() { FUN_0052ddc0(1); }
 
 // FUNCTION: LEGOBATMAN 0x0052e170
 void CD3DCorePresent::FUN_0052e170(const RECT *a, const RECT *b, HWND c,

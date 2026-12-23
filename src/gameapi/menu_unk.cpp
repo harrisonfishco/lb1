@@ -287,6 +287,12 @@ void Unk6befa0::Apply() {
   ((Unk6bf090Settings *)g_unk0094bc40)->FUN_00524330();
 }
 
+// GLOBAL: LEGOBATMAN 0x00ad7294
+extern Unk6befa0 g_unk00ad7294;
+
+// FUNCTION: LEGOBATMAN 0x006bf140
+void Unk_006bf140(void) { g_unk00ad7294.Fill(); }
+
 // FUNCTION: LEGOBATMAN 0x006bf150
 void Unk_006bf150(void) {}
 
@@ -310,14 +316,23 @@ i32 MenuCanChangeShadows(void) {
   return g_menuShadowsLocked == 0 || g_shadowMethod == 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x006bf1c0
+void Unk_006bf1c0(void) { g_unk00ad7294.Fill(); }
+
 // FUNCTION: LEGOBATMAN 0x006bf1d0
 void Unk_006bf1d0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006bf210
 void Unk_006bf210(void) {}
 
+// FUNCTION: LEGOBATMAN 0x006bf220
+void Unk_006bf220(i16 *menu) { menu[5] = 0; }
+
 // FUNCTION: LEGOBATMAN 0x006bf230
 void Unk_006bf230(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006bf240
+void Unk_006bf240(i16 *menu) { menu[5] = 0; }
 
 // FUNCTION: LEGOBATMAN 0x006bf250
 void Unk_006bf250(void) {}
@@ -457,6 +472,25 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r,
   MENUFLASH1G = flash1_g;
   MENUFLASH1B = flash1_b;
 }
+
+// GLOBAL: LEGOBATMAN 0x00ad7310
+extern f32 menu_pulsate_speed;
+
+// FUNCTION: LEGOBATMAN 0x006bf500
+void MenuSetPulsateSpeed(f32 speed) { menu_pulsate_speed = speed; }
+
+struct menu_s;
+
+// GLOBAL: LEGOBATMAN 0x00ad7318
+extern void (*predrawfn)(menu_s *menu);
+// GLOBAL: LEGOBATMAN 0x0099e3b0
+extern void (*headerdrawfn)(void);
+
+// FUNCTION: LEGOBATMAN 0x006bf530
+void MenuSetPreDrawFn(void (*fn)(menu_s *menu)) { predrawfn = fn; }
+
+// FUNCTION: LEGOBATMAN 0x006bf540
+void MenuSetHeaderDrawFn(void (*fn)(void)) { headerdrawfn = fn; }
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006bf550
@@ -788,8 +822,6 @@ void MenuRepeat(i32 *held, i32 *repeat, f32 *repeat_time, u8 *repeat_count,
 
 // GLOBAL: LEGOBATMAN 0x00ad72d8
 extern i32 MenuResult;
-// GLOBAL: LEGOBATMAN 0x00ad7310
-extern f32 menu_pulsate_speed;
 // GLOBAL: LEGOBATMAN 0x00ad730c
 extern i32 menu_pulsate_angle;
 // GLOBAL: LEGOBATMAN 0x00ad7314

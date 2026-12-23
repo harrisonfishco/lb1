@@ -719,6 +719,19 @@ f32 FUN_0070bd00(char *data, i32 quarter, i32 stride, f32 fraction,
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070bf30
+static u32 ANI_GetKeyParts2(u8 *keys, u32 *blend_bits) {
+  u32 v = *(u32 *)keys;
+  *blend_bits = v >> 8;
+  return (u8)v;
+}
+
+// Keeps ANI_GetKeyParts2 alive until its callers use it.
+u32 Unk_InlineUser_0070bf30(u8 *keys, u32 *blend_bits) {
+  return ANI_GetKeyParts2(keys, blend_bits);
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0070bf40
 static f32 ANI_GetBlend2(u32 bits, i32 sub_key) {
   return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;

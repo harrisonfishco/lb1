@@ -96,6 +96,12 @@ void FUN_00645490(Unk645490Obj *o) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00ad10b8
+extern i32 g_unk00ad10b8;
+
+// FUNCTION: LEGOBATMAN 0x006454f0
+i32 FUN_006454f0(void) { return g_unk00ad10b8 != 0; }
+
 // FUNCTION: LEGOBATMAN 0x00645500
 GIZMOBLOWUP_s *SuperCarry_CarryingType(GameObject_s *object,
                                        GIZMOBLOWUPTYPE_s *type) {
@@ -565,8 +571,6 @@ extern i32 g_unk00ad10ac; // throwing allowed
 extern i32 g_unk00ad10b0; // bashing allowed
 // GLOBAL: LEGOBATMAN 0x00ad10b4
 extern i32 g_unk00ad10b4; // jumping allowed
-// GLOBAL: LEGOBATMAN 0x00ad10b8
-extern i32 g_unk00ad10b8;
 // GLOBAL: LEGOBATMAN 0x00ad10bc
 extern i32 g_unk00ad10bc;
 // GLOBAL: LEGOBATMAN 0x00864eb0

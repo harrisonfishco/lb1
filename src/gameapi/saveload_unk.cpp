@@ -218,6 +218,9 @@ extern "C" void SaveSystemInitialiseExHeader(i32 slots,
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x006c16a0
+void FUN_006c16a0(SAVE_VOID_FN fn) { savesuccessfn = fn; }
+
 void Text3DExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale,
                    f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue,
                    u8 alpha, i32 limit, u8 a14);
@@ -1309,6 +1312,15 @@ void Unk_006c3790(i32 value) { TextPrintMode = value; }
 
 // FUNCTION: LEGOBATMAN 0x006c37a0
 void SetUnk00ad7448(i32 v) { g_unk00ad7448 = v; }
+
+// FUNCTION: LEGOBATMAN 0x006c37b0
+void FUN_006c37b0(void *font) { g_unk00ad7434 = font; }
+
+// GLOBAL: LEGOBATMAN 0x00ad7444
+extern void *g_unk00ad7444;
+
+// FUNCTION: LEGOBATMAN 0x006c37c0
+void FUN_006c37c0(void *font) { g_unk00ad7444 = font; }
 
 VUFNT *NuQFntLoadPtr(char *, char *, i32, i32, VARIPTR *, VARIPTR *);
 

@@ -1024,6 +1024,12 @@ extern u32 NuQFntModeStack[16];
 
 extern i32 NuQFntModeStackIndex;
 
+// GLOBAL: LEGOBATMAN 0x029f3f38
+extern i32 g_unk029f3f38;
+
+// FUNCTION: LEGOBATMAN 0x007101c0
+void Unk_007101c0(i32 value) { g_unk029f3f38 = value; }
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007101d0
 void NuQFntPushPrintMode(u32 mode) {
@@ -1040,6 +1046,9 @@ void NuQFntPopPrintMode(void) {
     NuQFntMode = NuQFntModeStack[--NuQFntModeStackIndex];
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00710230
+i32 Unk_00710230(void) { return g_unk029f3f38; }
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 
@@ -1293,7 +1302,6 @@ struct QFntViewUnk {
 };
 extern QFntViewUnk *g_unk029f3f30;
 extern f32 g_unk029f3f2c;
-extern u8 g_unk029f3f38;
 extern f32 g_NuSpecialF_009a6dc8;
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
@@ -1470,6 +1478,23 @@ void NuQFntSetScaleRS(void *stream, VUFNT *font, f32 x_scale, f32 y_scale) {
   *font->y_scale = (f32)(y_scale * 0.5);
 }
 
+// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
+typedef struct nuqfnt_render_data_s { // size 0x58
+  u32 colour;                         // 0x00
+  f32 x;                              // 0x04
+  f32 y;                              // 0x08
+  f32 z;                              // 0x0c
+  NUMTX matrix;                       // 0x10
+  f32 x_scale;                        // 0x50
+  f32 y_scale;                        // 0x54
+} NUQFNT_RENDER_DATA;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007108f0
+void NuQFntSetColourRS(void *stream, VUFNT *font, u32 colour) {
+  font->platform_data->colour = colour;
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710900
 void NuQFntSet(VUFNT *font) {
@@ -1497,17 +1522,6 @@ void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale) {
     }
   }
 }
-
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct nuqfnt_render_data_s { // size 0x58
-  u32 colour;                         // 0x00
-  f32 x;                              // 0x04
-  f32 y;                              // 0x08
-  f32 z;                              // 0x0c
-  NUMTX matrix;                       // 0x10
-  f32 x_scale;                        // 0x50
-  f32 y_scale;                        // 0x54
-} NUQFNT_RENDER_DATA;
 
 typedef void NUQFNT;
 
@@ -1805,6 +1819,12 @@ void Unk_00711190(void) {}
 
 // FUNCTION: LEGOBATMAN 0x007111a0
 i32 Unk_007111a0(void) { return 0; }
+
+extern "C" i32 NuThreadCreateCriticalSection(void);
+extern i32 g_unk009a6ddc;
+
+// FUNCTION: LEGOBATMAN 0x007111b0
+void Unk_007111b0(void) { g_unk009a6ddc = NuThreadCreateCriticalSection(); }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

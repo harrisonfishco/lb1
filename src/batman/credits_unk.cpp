@@ -79,6 +79,32 @@ extern Unk4a64e0Entry g_unk009ca018[];
 extern i32 g_unk009ca950;
 extern i16 g_unk00ab36f8[];
 
+// GLOBAL: LEGOBATMAN 0x00a958b8
+extern VARIPTR g_unk00a958b8;
+// GLOBAL: LEGOBATMAN 0x00a958bc
+extern VARIPTR g_unk00a958bc;
+// GLOBAL: LEGOBATMAN 0x00a958c0
+extern VARIPTR g_unk00a958c0;
+// GLOBAL: LEGOBATMAN 0x00935480
+extern i32 g_unk00935480;
+
+// Annotated where the class is defined (unk_00512060.cpp).
+struct LoadScreenDisplay {
+  static i32 m_bForceAllVisible;
+};
+
+// FUNCTION: LEGOBATMAN 0x004a64a0
+i32 Unk_004a64a0(void) { return g_unk00a958bc.addr - g_unk00a958b8.addr; }
+
+// FUNCTION: LEGOBATMAN 0x004a64b0
+i32 Unk_004a64b0(void) { return g_unk00a958c0.addr - g_unk00a958b8.addr; }
+
+// FUNCTION: LEGOBATMAN 0x004a64c0
+i32 Unk_004a64c0(void) { return g_unk00935480; }
+
+// FUNCTION: LEGOBATMAN 0x004a64d0
+void Unk_004a64d0(void) { LoadScreenDisplay::m_bForceAllVisible = 1; }
+
 // FUNCTION: LEGOBATMAN 0x004a64e0
 static i32 Unk_AddCreditEntry(i32 id, u8 flag) {
   i32 count;
@@ -1514,12 +1540,6 @@ extern i32 g_unk009629c4;
 extern i32 g_unk00aca8c4;
 // GLOBAL: LEGOBATMAN 0x00aca34c
 extern i32 g_unk00aca34c;
-// GLOBAL: LEGOBATMAN 0x00a958b8
-extern VARIPTR g_unk00a958b8;
-// GLOBAL: LEGOBATMAN 0x00a958bc
-extern VARIPTR g_unk00a958bc;
-// GLOBAL: LEGOBATMAN 0x00a958c0
-extern VARIPTR g_unk00a958c0;
 // GLOBAL: LEGOBATMAN 0x00ab3af0
 extern VARIPTR g_unk00ab3af0;
 // GLOBAL: LEGOBATMAN 0x00ab8eb0
@@ -1556,8 +1576,6 @@ extern i32 g_unk00963fc4;
 extern Unk4a9310CharSys *g_unk00a94740;
 // GLOBAL: LEGOBATMAN 0x00acb83c
 extern i32 g_unk00acb83c;
-// GLOBAL: LEGOBATMAN 0x00935480
-extern i32 g_unk00935480;
 // GLOBAL: LEGOBATMAN 0x009ca998
 extern i32 g_unk009ca998;
 // GLOBAL: LEGOBATMAN 0x00ab39d0

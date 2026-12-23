@@ -17,6 +17,13 @@ static void NuMtxCopyInline(f32 *dst, f32 *src);
 // FUNCTION: LEGOBATMAN 0x005890b0
 static void NuMtxSetTransInline(f32 *m, f32 *v);
 
+struct Unk005890d0 {
+  char *Get(i32 index);
+};
+
+// FUNCTION: LEGOBATMAN 0x005890d0
+char *Unk005890d0::Get(i32 index) { return (char *)this + index * 16; }
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00588c90
 static f32 NuFdiv(f32 a, f32 b);
@@ -368,6 +375,14 @@ void ChainOwnerB::Release(ChainNodeB *node, i32 size, char keep) {
     peak = r;
 }
 
+// Classes of unknown name whose destructor only restores the vtable (0x86805c).
+struct Unk005893e0 {
+  virtual ~Unk005893e0();
+};
+
+// FUNCTION: LEGOBATMAN 0x005893e0
+Unk005893e0::~Unk005893e0() {}
+
 // FUNCTION: LEGOBATMAN 0x005893f0
 void Unk005893f0::Fn(i32 a) {}
 
@@ -516,6 +531,20 @@ Unk00589670 *Unk00589670::Init() {
 
 // FUNCTION: LEGOBATMAN 0x005896a0
 void Unk_005896a0(void) {}
+
+struct Unk005896b0 {
+  virtual ~Unk005896b0();
+};
+
+// FUNCTION: LEGOBATMAN 0x005896b0
+Unk005896b0::~Unk005896b0() {}
+
+struct Unk005896d0 {
+  virtual ~Unk005896d0();
+};
+
+// FUNCTION: LEGOBATMAN 0x005896d0
+Unk005896d0::~Unk005896d0() {}
 
 // FUNCTION: LEGOBATMAN 0x005896e0
 EdRefRTL::EdRefRTL(char *type_name, char *member_name, i32 offset,
@@ -1797,6 +1826,9 @@ void rtlSaveSet(char *path, RTL_SET *set) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0058bf60
+Unk0058b970Owner *Unk_0058bf60(void) { return g_unk00a37420; }
+
 // FUNCTION: LEGOBATMAN 0x0058bf70
 void rtlResetEx(char *o, i32 flag) {
   Unk58bf70Vec zero;
@@ -2274,6 +2306,12 @@ void Unk_0058cbc0(char *p, f32 v) {
     *(f32 *)(p + 0x2e8) = v;
 }
 
+// GLOBAL: LEGOBATMAN 0x00a3748c
+extern f32 rtlwob;
+
+// FUNCTION: LEGOBATMAN 0x0058cbe0
+void Unk_0058cbe0(f32 v) { *(i32 *)&rtlwob = *(i32 *)&v; }
+
 // FUNCTION: LEGOBATMAN 0x0058cbf0
 void Unk_0058cbf0(void) {}
 
@@ -2315,8 +2353,6 @@ struct RtlGridView {
 };
 // GLOBAL: LEGOBATMAN 0x00a37494
 extern void *dbg_rtlindex;
-// GLOBAL: LEGOBATMAN 0x00a3748c
-extern f32 rtlwob;
 extern "C" f32 NuFsqrt(f32 f);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
@@ -3134,6 +3170,20 @@ BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer, i32 unused_end) {
 
 // FUNCTION: LEGOBATMAN 0x0058f040
 i32 Unk_0058f040(void) { return 0; }
+
+extern f32 g_unk00969630[16];
+
+struct Unk0058f050 {
+  f32 m[16];
+  void CopyFromGlobal();
+  void CopyFromGlobal2();
+};
+
+// FUNCTION: LEGOBATMAN 0x0058f050
+void Unk0058f050::CopyFromGlobal() { NuMtxCopyInline(m, g_unk00969630); }
+
+// FUNCTION: LEGOBATMAN 0x0058f060
+void Unk0058f050::CopyFromGlobal2() { NuMtxCopyInline(m, g_unk00969630); }
 
 // SYNTHETIC: LEGOBATMAN 0x0058f070 Unk0058f070::`scalar deleting destructor'
 

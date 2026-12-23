@@ -880,10 +880,15 @@ static void FUN_006d13f0(CutEndInst_s *inst, u16 flag) {
   }
 }
 
-// Keep FUN_006d13f0 alive and static until its callers (0x6d14c0, 0x6d14d0) are
-// in this file.
-void Unk_InlineUser_006d14c0(CutEndInst_s *inst) { FUN_006d13f0(inst, 0); }
-void Unk_InlineUser_006d14d0(CutEndInst_s *inst) { FUN_006d13f0(inst, 1); }
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x006d14c0
+void instNuGCutSceneJumpToEnd(CutEndInst_s *inst) { FUN_006d13f0(inst, 0); }
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x006d14d0
+void instNuGCutSceneJumpToEndFlagged(CutEndInst_s *inst) {
+  FUN_006d13f0(inst, 1);
+}
 
 // The cutscene instance and its scene as the per-frame update sees them.
 struct CutTrigEvent_s {
