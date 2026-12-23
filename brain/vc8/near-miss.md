@@ -270,6 +270,9 @@ the diff shows. Right: what the source was. All seen on the address given.
   ignores `this` (0x00672980, 85.7 to 95.9).
 - [confirmed] **Stack slots of a `?:` value**: `y = c ? a : K + a;` instead of `if`/`else` (0x005c3310,
   90 to 98.9). `w` of vectors loaded in another order: declare the vectors at the top (0x00705850).
+- [confirmed] **`fld a; fmul b` in the other order far below a float initialiser**: write that
+  initialiser in two statements, `x = base; x += k * f();` instead of `x = base + k * f();`
+  (0x005c3310, 98.9 to exact).
 - [confirmed] **8-bit arithmetic of an inlined helper in a `u8` function**: `const i32 &r = helper();
   return r;` (0x007023a0).
 - [confirmed] **A vtable store after a constructor's field stores**: those fields belong to a base

@@ -4136,9 +4136,7 @@ i32 CanDrawCoins(WORLDINFO_s *world);
 i32 DrawHitPoints(GameObject_s *obj, f32 x, f32 y, f32 size, f32 a, i32 type,
                   f32 scale, i32 b, HEARTPOS *pos);
 
-// Close: frame slots differ (bob shares y's slot, not scale's) and the
-// target_scale fmul takes [esi+0xc] as fld instead of memory operand.
-// STUB: LEGOBATMAN 0x005c3310
+// FUNCTION: LEGOBATMAN 0x005c3310
 void LoseHitPoints(GameObject_s *obj, i32 count) {
   ADDGAMEMSG msg;
   HEARTPOS heart;
@@ -4150,8 +4148,9 @@ void LoseHitPoints(GameObject_s *obj, i32 count) {
     return;
   delay = 0.0f;
   msg = AddGameMsg_Default;
-  bob = g_unk0094380c + (STATSPOSY - g_unk0094380c) *
-                            NuSinApprox((i32)(g_unk009cca6c * 16384.0f));
+  bob = g_unk0094380c;
+  bob += (STATSPOSY - g_unk0094380c) *
+         NuSinApprox((i32)(g_unk009cca6c * 16384.0f));
   coins = CanDrawCoins(WORLD);
   heart.index = -1;
   if (obj == Player[0] && (obj->flags1fc & 0x80)) {
