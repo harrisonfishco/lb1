@@ -243,7 +243,9 @@ pc_addr,name,method
 005205f0,PC_INPUT_RUNTIME::SelectConfigurationKey,saga-pc-guess
 00520610,PC_INPUT_RUNTIME::ClearOtherBankConflicts,saga-pc-guess
 00520b40,PC_INPUT_RUNTIME::PollKeyboard,saga-pc-guess
+005214b0,PC_INPUT_RUNTIME::MergeKeyMouseButton,saga-pc-guess
 00521940,PC_INPUT_RUNTIME::ServicePendingCapture,saga-pc-guess
+00521f00,PC_INPUT_RUNTIME::AddInputRecord,saga-pc-guess
 00522220,NuKeyboardOwner::Shutdown,saga-pc-guess
 00522430,PcInputAssignButtonBinding,saga-pc-guess
 005224a0,PcInputAssignAxisBinding,saga-pc-guess
@@ -644,6 +646,7 @@ pc_addr,name,method
 005708d0,TerrainImpactPlatform,saga-pc
 00571d20,StorePlatImpact,saga-pc
 00572a00,TerrainWallSideSlide,saga-pc-guess
+00572f70,TerrainPolyEdge,saga-pc-guess
 00577170,NewRayCastSetHandel,saga-pc-guess
 00577320,NewShadowHandelEx,saga-pc-guess
 005774d0,TerrainTrackBack,saga-pc-guess
@@ -831,9 +834,6 @@ pc_addr,name,method
 005fc5c0,PartCollide_2D,saga-pc
 005fc5e0,PartCollide_3D,saga-pc
 00603b40,GameAnimSys_ClearProgress,saga-pc
-0060eda0,LevelObject_FindNameFromIndex,saga-pc
-0060edd0,LevelObject_GetReflection,saga-pc
-0060ee00,LevelObject_FindIndexFromName_RefOnly,saga-pc
 0060f1d0,LevelStreaming_DoorOverride,saga-pc
 006152c0,Door_UnplayedCutScene,saga-pc-guess
 00615d00,Doors_SetLastDoor,saga-pc
@@ -1014,7 +1014,6 @@ pc_addr,name,method
 00684960,NuVecInvMtxRotateValY,saga-pc-guess
 00684990,NuVecInvMtxRotateValZ,saga-pc-guess
 006849c0,NuVecInvMtxScale,saga-pc-guess
-00684d30,NuVecCross,saga-pc
 00684d80,NuVecCrossRel,saga-pc
 006851d0,NuVecLerp,saga-pc
 00685240,NuVec4Dot,saga-pc
@@ -1193,6 +1192,7 @@ pc_addr,name,method
 00694990,ShaderBuilderGen::SetSaveDirectory,saga-pc-guess
 00694a40,HLSLShaderBuilder::HLSLShaderBuilder,saga-pc-guess
 00694b70,NuShaderObject::NuShaderObject,saga-pc-guess
+00694b90,NuShaderObject::InitHLSL,saga-pc-guess
 00695140,CreateShader,saga-pc-guess
 00695a90,CRC16::CRC16,saga-pc-guess
 00695b90,CRC16::hash,saga-pc
@@ -1348,8 +1348,6 @@ pc_addr,name,method
 006bf160,MenuCanChangeMultisample,saga-pc-guess
 006bf1a0,MenuCanChangeShadows,saga-pc-guess
 006bf1e0,MenuEnterVideoConfirm,saga-pc-guess
-006bf410,MenuInitialise,saga-pc
-006bf450,MenuSetColours,saga-pc-guess
 006bf5c0,MenuRememberCursor,saga-pc-guess
 006bf8a0,BackupMenu,saga-pc-guess
 006bf9b0,BackupMenuNoFn,saga-pc-guess
@@ -1535,6 +1533,7 @@ pc_addr,name,method
 006e49c0,PCGraphicsEffectTextureSetFilterFields,saga-pc-guess
 006e4af0,PCGraphicsTextureSetAddressU,saga-pc-guess
 006e4b90,PCGraphicsEffectTextureSetWrapFields,saga-pc-guess
+006e4c70,PCGraphicsTextureSetAddressModes,saga-pc-guess
 006e5150,PCGraphicsTextureGetExternalId,saga-pc-guess
 006e5160,PCGraphicsEffectTextureSampler,saga-pc-guess
 006e5190,PCGraphicsResizeEffectTexture,saga-pc-guess
@@ -1603,7 +1602,6 @@ pc_addr,name,method
 006ed690,NuVpRestore,saga-pc
 006ed710,NuVpSetClipRect,saga-pc-guess
 006ed8e0,NuVpBuildScalingTemplate,saga-pc-guess
-006edc80,RenderPostViewportSet,saga-pc-guess
 006edff0,NuRndrSetSpecularLightPS,saga-pc-guess
 006ee550,NuDisplayListDrawDebris,saga-pc-guess
 006ee5c0,CreateDmaParticleSet,saga-pc-guess
@@ -1680,6 +1678,7 @@ pc_addr,name,method
 00704fb0,NuOcclusionManagerIsEnabled,saga-pc-guess
 007051a0,Nu3dIncludesAddMaterialState,saga-pc-guess
 00705430,NuDynamicLightSetParameterf,saga-pc-guess
+00705ab0,PostShadowComputeBoundingSpace,saga-pc-guess
 00706150,PostShadowMakePlanePrivate,saga-pc-guess
 00706410,PostShadowMakePlaneFromNormal,saga-pc-guess
 007069d0,ShadowSegmentClip,saga-pc-guess
@@ -1706,7 +1705,6 @@ pc_addr,name,method
 0070eee0,NuSpecialFindMultiWCDisplay,saga-pc-guess
 0070f0a0,NuSpecialFindMultiDisplay,saga-pc-guess
 0070f210,NuSpecialTestAnim,saga-pc-guess
-0070f860,NuSpecialGetInstanceix,saga-pc-guess
 0070fa90,NuSpecialSetBounds,saga-pc-guess
 0070fc80,NuSpecialClipTestExtents,saga-pc-guess
 0070fd50,NuVertexStatesCreate,saga-pc-guess
@@ -1744,7 +1742,6 @@ pc_addr,name,method
 00711230,NuTexAnimProgFind,saga-pc-guess
 007112b0,NuTexAnimProgInit,saga-pc
 00711390,NuTexAnimProgWrite,saga-pc-guess
-00711480,NuTexAnimProgAssembleEnd,saga-pc-guess
 00711620,NuTexAnimEnvReset,saga-pc-guess
 00711660,TextureAnimationConditionPrivate,saga-pc-guess
 00711770,TextureAnimationLabelIndexPrivate,saga-pc-guess
@@ -1837,9 +1834,9 @@ pc_addr,name,method
 0071a7a0,NuVpSetSourceRect,saga-pc
 0071a860,NuVpSetDestRect,saga-pc
 0071a8b0,NuVpGetRegions,saga-pc
-0071a920,RenderPostViewportReset,saga-pc-guess
 0071a9c0,OccluderDrawTriangle,saga-pc-guess
 0071aac0,OccluderDrawTriangleOutline,saga-pc-guess
+0071ad90,NuRndrLine2d,saga-pc-guess
 0071ae30,NuRndrRect,saga-pc-guess
 0071aee0,NuRndrRect2d,saga-pc-guess
 0071b050,NuRndrRectUV2dNoScale,saga-pc
