@@ -48,7 +48,7 @@ build with `/GS-` (same file has the list).
 
 ## running it on Linux
 
-**wibo** (in the devshell, static 1.2.0 release binary; nixpkgs' 0.6.14 lacks
+**wibo** (in the devshell, static 1.3.0 release binary; nixpkgs' 0.6.14 lacks
 kernel32 stubs VC8 needs). No prefix, no registry, starts instantly.
 [decomp.me](https://decomp.me) runs MSVC on it too and has `msvc8.0p`, a
 second opinion on a flag guess.

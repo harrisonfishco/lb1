@@ -17,10 +17,12 @@ secs = {s.Name.rstrip(b"\0").decode(): s for s in pe.sections}
 rd = secs[".rdata"]
 rlo, rhi = base + rd.VirtualAddress, base + rd.VirtualAddress + rd.Misc_VirtualSize
 
+# ghidra's dump also names library code; without one, the committed game list
+stats = ROOT / "ghidra/LEGOBatman.exe.stats.tsv"
 sizes, names = {}, {}
-for l in open(ROOT / "ghidra/LEGOBatman.exe.stats.tsv"):
+for l in open(stats if stats.exists() else ROOT / "tools/symbols/functions.tsv"):
     if not l.startswith("#"):
-        a, s, _, n = l.rstrip("\n").split("\t")
+        a, s, *_, n = l.rstrip("\n").split("\t")
         sizes[int(a, 16)] = int(s)
         names[int(a, 16)] = n
 for r in csv.DictReader(open(ROOT / "tools/symbols/pc-names.csv")):
@@ -40,7 +42,7 @@ for arg in sys.argv[1:]:
     addr = int(arg, 16)
     # up to the next known start (ghidra's or an annotation), stopping at the
     # first int3: ghidra's own size can be short (tail jumps) or merged
-    nxt = min([a for a in list(sizes) + list(names) if a > addr] or [addr + 0x4000])
+    nxt = min((a for a in names if a > addr), default=addr + 0x4000)
     body = pe.get_data(addr - base, min(nxt - addr, 0x4000))
     insns = []
     for i in md.disasm(body, addr):

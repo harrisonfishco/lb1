@@ -495,7 +495,7 @@ def lint_expanded(src):
     except LookupError as e:
         return f"{rel}: {e}"
     where = {}  # origin as cl spells it -> where it really is, normalized
-    for f, line in lines:
+    for f, text in lines:
         if f not in where:
             p = match.on_disk(f) if f else None
             where[f] = norm(p) if p else None
@@ -506,9 +506,10 @@ def lint_expanded(src):
             continue
         if not f.startswith(root):
             return f"{rel}: includes {f[:-1]}, which is outside src/ and the toolchain"
-        code = re.sub(r'"(?:\\.|[^"\\])*"', '""', line)  # not inside string literals
-        if FORBIDDEN.search(code):
-            return f"{rel}: after macros, inline asm / naked / code sections: {line.strip()[:80]}"
+        for line in text.splitlines() if FORBIDDEN.search(text) else ():
+            code = re.sub(r'"(?:\\.|[^"\\])*"', '""', line)  # not inside string literals
+            if FORBIDDEN.search(code):
+                return f"{rel}: after macros, inline asm / naked / code sections: {line.strip()[:80]}"
     return None
 
 
@@ -702,6 +703,8 @@ def verify(argv):
     with ThreadPoolExecutor(os.cpu_count()) as ex:
         refused = dict(zip((src for src, _ in todo), ex.map(lint_expanded, (src for src, _ in todo))))
     match.compile_all([src for src, _ in todo if not refused[src]])  # never compile a refused file
+    tus = {src: reloccheck.TU(src, match.compile_tu(src)) for src, _ in todo if not refused[src]}
+    reloccheck.demangle_all(tus.values())
     for src, ann in todo:
         rel = src.relative_to(ROOT)
         why = refused[src]
@@ -711,7 +714,7 @@ def verify(argv):
             fails.append((0, "-", rel, why))
             print(f"LINT  {why}")
             continue
-        tu = reloccheck.TU(src, match.compile_tu(src))
+        tu = tus[src]
         objf = match.functions_in_obj(tu.obj)
         ok = []
         for addr, name, is_stub in ann:

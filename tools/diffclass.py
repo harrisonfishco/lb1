@@ -3,7 +3,6 @@
 
     tools/diffclass.py 0x0041de50 [ADDR|NAME ...]   one line per function
     tools/diffclass.py                              every STUB, then a table by class
-    make diffclass FUNC=0x0041de50
 
 Both sides are disassembled and compared at increasing levels of
 normalisation; the first level at which they agree names the class:

@@ -7,16 +7,7 @@ inside `nix develop` from the repo root, where `orig/` has the exe.
   function address, which names parser callbacks exactly
   (e.g. `thunk.py Action_ 0x93bb98`).
 - `kwall.py`: find all such keyword tables in .data and pair their entries
-  with Mac names (writes `/tmp/kwmap.txt`, which `kwsumm.py` and `thunk.py`
-  read).
-- `condtab.py`: walk the AI condition table ({keyword, condition, init}
-  triples around 0x93b1b4) and print the entries with no FUNCTION/STUB yet,
-  named `Condition_<keyword>[Init]`.
-- `kwsumm.py`: rank keyword tables by unannotated callbacks, counting the
-  ones ghidra missed (run `kwall.py` first).
-- `callers.py ADDR...`: every `e8`/`e9` rel32 caller of ADDR with the
-  containing function's bounds (from int3 padding). A register-convention
-  static and all its callers are one TU.
+  with Mac names (writes `/tmp/kwmap.txt`, which `thunk.py` reads).
 - `vtable.py ADDR`: find the vtable(s) holding ADDR (directly or through an
   incremental-link `jmp` thunk) and print every slot resolved. Pair slots
   with the Mac binary's inline emission order to name inline virtuals.

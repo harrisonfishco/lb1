@@ -1,3 +1,4 @@
 pefile==2024.8.26
-lief==0.17.6
-capstone==5.0.7
+lief==1.0.0
+capstone==5.0.9
+libclang==18.1.1  # tools/permute.py and tools/mutate.py

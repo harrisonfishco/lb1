@@ -18,7 +18,7 @@ Shipped via the header, a function is one prototype; a file that needs another
 view of it on purpose (void* params, a per-file struct, a register-convention
 static) shows up here, and brain/ says why it was left.
 """
-import argparse, re, sys
+import argparse, re
 from collections import defaultdict
 from pathlib import Path
 

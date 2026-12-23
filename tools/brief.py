@@ -144,7 +144,9 @@ class World:
 def brief(w, a):
     if a not in w.funcs and a not in w.man:
         sys.exit(f"brief: {a:#x} isn't a known function start")
-    out = [f"{a:08x}  {w.name(a)}  {w.size(a)} B  [{w.effort(a)}]  {w.status(a)}"]
+    score = progress.fuzzy_scores(stale=True).get(a)
+    out = [f"{a:08x}  {w.name(a)}  {w.size(a)} B  [{w.effort(a)}]  {w.status(a)}"
+           + (f", {int(score[0])}% alike" + ("" if score[1] else " before its file last changed") if score else "")]
     if a in w.names:
         how = progress.METHOD.get(a, "?")
         src = "saga-pc's byte match" if how.startswith("saga-pc") else "the Mac build"
@@ -221,7 +223,7 @@ def why(w, a, fuzzy):
     elif w.names[a].split("(")[0].lstrip("_") in w.saga:
         out.append("saga has a body")
     if a in fuzzy:
-        out.append(f"stub at {fuzzy[a]:.0f}%")
+        out.append(f"stub at {int(fuzzy[a])}%")
     return out
 
 

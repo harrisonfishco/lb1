@@ -7,13 +7,12 @@
 #   1. clang-format the staged sources (re-staged; files with unstaged edits
 #      are only checked, so nothing you didn't stage sneaks in)
 #   2. re-run the match harness on them (whole tree if a header changed);
-#      refuse the commit if a // FUNCTION: no longer matches, if
-#      tools/reloccheck.py finds a relocation that points elsewhere, or if
-#      tools/manifest.py (what CI runs) disagrees: tools/match.py takes a
-#      function that is only the first bytes of the original's, and an
-#      address that is no function start; the manifest takes neither.
-#      The three share one set of objects in build/ (tools/match.py
-#      compile_tu), so each file is compiled once
+#      refuse the commit if a // FUNCTION: no longer matches (bytes or
+#      relocation targets) or if tools/manifest.py (what CI runs) disagrees:
+#      tools/match.py takes a function that is only the first bytes of the
+#      original's, and an address that is no function start; the manifest
+#      takes neither. The two share one set of objects in build/
+#      (tools/match.py compile_tu), so each file is compiled once
 # Nothing else generated is committed here: the files derived from the exe
 # (tools/symbols/fuzzy.tsv, sizes.tsv, manifest.tsv, ...) would make every PR
 # touch tools/ and lose src-only auto-merge. The maintainer regenerates them
@@ -61,19 +60,11 @@ if [ -n "$code" ] && [ -f "$VC8/Bin/cl.exe" ]; then
   printf '%s\n' $code | grep -qE '\.h$' && srcs=""     # header changed: check every TU
   mkdir -p build
   if ! NO_COLOR=1 tools/match.py $srcs > build/pre-commit-match.log 2>&1; then
-    grep -E '^(DIFF|MISS)' build/pre-commit-match.log || tail -20 build/pre-commit-match.log
+    grep -E '^(DIFF|MISS|  wrong target|  original is)' build/pre-commit-match.log || tail -20 build/pre-commit-match.log
     echo "pre-commit: functions above no longer match; fix them or mark them // STUB:" >&2
     exit 1
   fi
   echo "pre-commit: $(tail -1 build/pre-commit-match.log)"
-  # match.py masks relocations; reloccheck verifies them (globals, callees,
-  # struct offsets in addends, float constants, strings, jump tables)
-  if ! NO_COLOR=1 tools/reloccheck.py $srcs > build/pre-commit-reloc.log 2>&1; then
-    grep -E '^BAD' build/pre-commit-reloc.log || tail -20 build/pre-commit-reloc.log
-    echo "pre-commit: relocations above point somewhere the original doesn't; fix them or mark the function // STUB:" >&2
-    exit 1
-  fi
-  echo "pre-commit: $(grep -E 'relocations checked' build/pre-commit-reloc.log)"
   # same judge as CI, so a commit that passes here passes there
   if ! NO_COLOR=1 tools/manifest.py verify -s $srcs > build/pre-commit-manifest.log 2>&1; then
     grep -E '^(DIFF|LINT)' build/pre-commit-manifest.log || tail -20 build/pre-commit-manifest.log

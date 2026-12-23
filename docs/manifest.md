@@ -56,8 +56,8 @@ are skipped). So loading the wrong global, calling the wrong function or a
 wrong struct offset in an addend fails with `DIFF ... relocation at +0x..`.
 A target nothing names (a global without `// GLOBAL:`, an overloaded or
 template function nobody annotated) is counted as "unverified" and not
-checked: annotate it to get it checked. The same logic runs against the exe as
-`tools/reloccheck.py` (pre-commit hook).
+checked: annotate it to get it checked. `tools/match.py` runs the same logic
+against the exe (pre-commit hook).
 
 **Layout:** the linker lays one translation unit out contiguously, so the
 matched functions of one `.cpp` must sit in one address range that no other

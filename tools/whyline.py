@@ -3,7 +3,6 @@
 
     tools/whyline.py 0x0041de50             # address or name of a // FUNCTION: or // STUB:
     tools/whyline.py 0x0041de50 --context 2 # more equal instructions around each spot
-    make whyline FUNC=0x0041de50
 
 The `hint:` lines come first: float constants and calls to annotated functions
 that only one side has. The alignment masks every address, so a `0.1` written

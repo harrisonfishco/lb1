@@ -5,7 +5,6 @@
     tools/permute.py --batch [--minutes 3]          every STUB scoring 95%+ (lane L2)
     tools/permute.py 0x0040c450 --from-file f.cpp   start from the definition in f.cpp
     tools/permute.py --each copy_tail,reload        every STUB, every site of those rules
-    make permute FUNC=0x0040c450
 
 Candidates are random stacks of 1-3 mutations (tools/mutate.py, saga-pc's rules;
 only natural ones, no MATCH-EXCEPTION kind; some may change the meaning, so read a result that is only closer) applied to the

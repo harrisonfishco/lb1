@@ -113,9 +113,9 @@ that differ. Usual causes: operation order, a field's type (`int` against
 ## 4. send a PR
 
 - Commit through the hooks (`make hooks`). They format and re-check the files
-  you touched (the whole tree if a header changed) with `tools/match.py`,
-  `tools/reloccheck.py` and the manifest CI uses, so green here is green
-  there. Don't use `--no-verify`. `git commit` without `-m` pre-fills the
+  you touched (the whole tree if a header changed) with `tools/match.py`
+  (bytes and what they refer to) and the manifest CI uses, so green here is
+  green there. Don't use `--no-verify`. `git commit` without `-m` pre-fills the
   message with the function names and the saga files they came from.
 - Smaller PRs merge faster: one file or subsystem is ideal.
 - Title it `area: what changed` (`gameapi: match Door_RegisterGizmo`); it

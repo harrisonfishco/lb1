@@ -297,18 +297,15 @@ def compile_all(srcs):
         list(ex.map(build, srcs))
 
 def preprocess(src):
-    """[(file, line)] of the TU after the preprocessor; file is a host path."""
+    """[(file, text)] of the TU after the preprocessor: the runs of non-blank
+    text between #line directives, each with the host path it came from."""
     r = cl(src, "/E")
     if r.returncode != 0:
         raise LookupError("preprocessor: " + next((l for l in r.stderr.splitlines() if " error " in l), "failed")[:200])
-    out, cur = [], None
-    for line in r.stdout.splitlines():
-        m = re.match(r'#line \d+ "(.*)"', line)
-        if m:
-            cur = m.group(1).replace("\\\\", "/").replace("\\", "/").removeprefix("Z:").removeprefix("z:")
-        elif line.strip():
-            out.append((cur, line))
-    return out
+    # [text, file, text, file, text, ...]; splitting beats a match per line
+    parts = re.split(r'^#line \d+ "(.*)".*\n?', r.stdout, flags=re.M)
+    return [(f and f.replace("\\\\", "/").replace("\\", "/").removeprefix("Z:").removeprefix("z:"), text)
+            for f, text in zip([None, *parts[1::2]], parts[::2]) if text.strip()]
 
 _DEMANGLED = {}  # mangled -> demangled, or None
 
@@ -334,7 +331,7 @@ def functions_in_obj(obj):
     syms = [s for s in o.symbols if s.type == 32 and s.section_idx > 0]
     rnames = {r.symbol.name for sec in secs for r in sec.relocations if r.symbol}
     dem = demangle([s.name for s in syms] + sorted(rnames))
-    short = lambda n: re.sub(r".*?(\b[\w:~]+)\s*\(.*", r"\1", dem.get(n, n)) if n else ""
+    short = lru_cache(None)(lambda n: re.sub(r".*?(\b[\w:~]+)\s*\(.*", r"\1", dem.get(n, n)) if n else "")
     out = {}
     for s in syms:
         sec = secs[s.section_idx - 1]
@@ -376,18 +373,36 @@ def params_of(text):
         sig.append((TYPEDEF.get(w, w), p.count("*") + p.count("&")))
     return sig
 
-def find(funcs, name, sig=None):
-    """Our function by name: a C++ symbol demangles to "... Name(...)"; a C
-    (extern "C") symbol stays undecorated: _Name (cdecl), _Name@N (stdcall),
-    @Name@N (fastcall)."""
-    want = re.compile(r"(^|[\s:*&])" + re.escape(name) + r"\(")
-    c_sym = re.compile(r"^[_@]" + re.escape(name.split("::")[-1]) + r"(@\d+)?$")
+def params_at(name, plain):
+    """Where the parameter list of `name` opens in a demangled symbol, or -1.
+    Plain string search: a regex per name costs more than the whole lookup."""
+    i = plain.find(name + "(")
+    while i > 0 and not (plain[i - 1].isspace() or plain[i - 1] in ":*&"):
+        i = plain.find(name + "(", i + 1)
+    return -1 if i < 0 else i + len(name)
+
+def named(funcs, name):
+    """{symbol: untemplated} of the functions in funcs that are `name`: a C++
+    symbol demangles to "... Name(...)"; a C (extern "C") symbol stays
+    undecorated: _Name (cdecl), _Name@N (stdcall), @Name@N (fastcall)."""
     last = name.split("::")[-1]  # a cheap test first: a file can hold hundreds
-    plain = {k: untemplate(k) for k in funcs if last in k}
-    hits = [k for k in plain if want.search(plain[k]) or c_sym.match(k)]
+    hits = {}
+    for k in funcs:
+        if last not in k:
+            continue
+        plain = untemplate(k)
+        head, at, size = k[1:].partition("@")
+        if params_at(name, plain) >= 0 or (k[:1] in ("_", "@") and head == last and (not at or size.isdigit())):
+            hits[k] = plain
+    return hits
+
+def find(funcs, name, sig=None):
+    """(funcs[symbol], symbol) of our function `name`; sig picks among overloads."""
+    plain = named(funcs, name)
+    hits = list(plain)
     if len(hits) > 1 and sig is not None:  # overloads: compare parameter lists
-        args = {k: params_of(plain[k][want.search(plain[k]).end() - 1:]) if want.search(plain[k]) else None
-                for k in hits}
+        at = {k: params_at(name, plain[k]) for k in hits}
+        args = {k: params_of(plain[k][at[k]:]) if at[k] >= 0 else None for k in hits}
         same = [k for k in hits if args[k] is not None and len(args[k]) == len(sig)]
         exact = [k for k in same if [p for _, p in args[k]] == [p for _, p in sig]
                  and all(a == b or not a or not b for (a, _), (b, _) in zip(args[k], sig))]
@@ -429,36 +444,40 @@ def operand_spans(i):
 def insns(code, addr, size, relocs=None, names=None):
     """Instructions as dicts: text, masked bytes, display hex, a normalized key."""
     out = []
-    for i in MD.disasm(code, addr):
-        off = i.address - addr
-        b = bytearray(i.bytes)
+    # ours is masked at its relocations and needs no operand details, which
+    # cost capstone's python bindings most of their time
+    decoded = MD.disasm(code, addr) if relocs is None else MD.disasm_lite(code, addr)
+    for i in decoded:
+        at, n, mnemonic, op_str = (i.address, i.size, i.mnemonic, i.op_str) if relocs is None else i
+        off = at - addr
+        raw = bytes(code[off:off + n])
+        b = bytearray(raw)
         masked = set()
         label = {}
         if relocs is not None:                      # ours: exact relocations
             for r, sym in relocs.items():
-                if off <= r < off + len(b):
-                    masked.update(range(r - off, min(r - off + 4, len(b))))
+                if off <= r < off + n:
+                    masked.update(range(r - off, min(r - off + 4, n)))
                     label[r - off] = sym
         else:                                       # original: address-like operands
-            rel_branch = i.mnemonic == "call" or (i.mnemonic.startswith("j") and len(b) >= 5)
+            rel_branch = mnemonic == "call" or (mnemonic.startswith("j") and n >= 5)
             for so, sz, val in operand_spans(i):
-                if rel_branch and i.mnemonic == "call":
+                if rel_branch and mnemonic == "call":
                     tgt = val
                     masked.update(range(so, so + sz)); label[so] = names.get(tgt, f"{tgt:#x}") if names else f"{tgt:#x}"
                 elif rel_branch and not (addr <= val < addr + size):
                     masked.update(range(so, so + sz)); label[so] = f"{val:#x}"
                 elif IMG_LO <= val < IMG_HI and not rel_branch and (
-                        i.mnemonic in ("mov", "push", "cmp", "lea") or any(
+                        mnemonic in ("mov", "push", "cmp", "lea") or any(
                             op.type == X86_OP_MEM and op.mem.disp & 0xffffffff == val for op in i.operands)):
                     masked.update(range(so, so + sz)); label[so] = names.get(val, f"{val:#x}") if names else f"{val:#x}"
         for k in masked:
             b[k] = 0
-        text = f"{i.mnemonic} {i.op_str}".strip()
-        if i.mnemonic == "call" and label:
+        text = f"{mnemonic} {op_str}".strip()
+        if mnemonic == "call" and label:
             text = f"call {next(iter(label.values())) or 'extern'}"
-        key = (i.mnemonic, bytes(b))
-        out.append({"addr": i.address, "raw": bytes(i.bytes), "masked": masked,
-                    "text": text, "key": key, "norm": bytes(b)})
+        out.append({"addr": at, "raw": raw, "masked": masked,
+                    "text": text, "key": (mnemonic, bytes(b)), "norm": bytes(b)})
     return out
 
 def color_on():
@@ -649,12 +668,15 @@ def main(argv):
             todo.append((src, ann))
     compile_all([src for src, _ in todo])
     tus = [reloccheck.TU(src, compile_tu(src)) for src, _ in todo]
+    reloccheck.demangle_all(tus)
     # reloccheck names a callee by the object that defines it: take those of the
     # other files as they are (stale names them as well)
     mine = {src for src, _ in todo}
     rest = [src for src in reloccheck.sources() if src not in mine and annotations(src)]
     missing = [src for src in rest if not obj_path(src).exists()]
-    if len(missing) <= 8:  # files new since the last full run
+    # files new since the last full run; a run over whole files (the pre-commit
+    # hook's) builds everything, so that it never passes unchecked
+    if len(missing) <= 8 or files:
         compile_all(missing)
         missing = []
     checker = None if missing else reloccheck.Checker(
@@ -663,11 +685,9 @@ def main(argv):
         funcs = functions_in_obj(tu.obj)
         for addr, name, is_stub in ann:
             seen += 1
-            if is_stub:
-                want = re.compile(r"(^|[\s:*&])" + re.escape(name) + r"\(|^[_@]" + re.escape(name.split("::")[-1]) + r"(@\d+)?$")
-                if not [k for k in funcs if want.search(untemplate(k))]:
-                    print(f"STUB  {addr:08x}  {name}: not compiled (still in #if 0?)   [{src.relative_to(ROOT)}]")
-                    continue
+            if is_stub and not named(funcs, name):
+                print(f"STUB  {addr:08x}  {name}: not compiled (still in #if 0?)   [{src.relative_to(ROOT)}]")
+                continue
             try:
                 (code, relocs), sym = find(funcs, name, SIG.get((src, addr)))
             except LookupError as e:

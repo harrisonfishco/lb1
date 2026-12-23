@@ -91,7 +91,7 @@ EXE_BAD = "I regret that main is at odds with the original: {verdict}"
 AUDIT_TITLE = "The nightly audit finds main at odds with the original"
 AUDIT_BODY = ("I regret to report that `main` at {sha} does not stand up against the original executable. "
               "CI cannot see this: it compares against the manifest, and the manifest is evidently behind "
-              "or mistaken.\n\n```\n{log}\n```\n\nI ran `tools/match.py`, `tools/reloccheck.py` and "
+              "or mistaken.\n\n```\n{log}\n```\n\nI ran `tools/match.py` and "
               "`make check` where `orig/` has the exe; the commit carries the status `exe`. I shall close "
               "this myself on the first night all is in order again.")
 AUDIT_AGAIN = "Still amiss as of {sha}, I am afraid.\n\n```\n{log}\n```"
@@ -300,7 +300,6 @@ def sh(*cmd, check=True):
 
 # each check of the audit, and the line it prints once it has judged src/
 JUDGES = ((["tools/match.py"], r"\d+/\d+ bytes matched, \d+ function\(s\) differ"),
-          (["tools/reloccheck.py"], r".*\d+ bad in \d+ function\(s\)"),
           (["make", "-s", "check"], r"\d+ functions match the manifest, \d+ differ"))
 
 

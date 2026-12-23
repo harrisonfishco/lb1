@@ -30,8 +30,6 @@ def analysis_args(unit):
     out = [str(ROOT / f) if f.startswith("toolchain/") else f for f in flags if f != "/TP"]
     return out + ["/TC" if str(unit).endswith(".c") else "/TP", f"/I{Path(unit).resolve().parent}", f"/I{ROOT / 'src'}"]
 
-# Bump when rules change materially: batch runs retry functions searched with older rules.
-VERSION = 5
 K = ci.CursorKind
 FLOATS = {ci.TypeKind.FLOAT, ci.TypeKind.DOUBLE, ci.TypeKind.LONGDOUBLE}
 NEGATE = {"==": "!=", "!=": "==", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
@@ -57,14 +55,6 @@ class Candidate:
             source, edits = self._edit
             self._text = source.apply(edits)
         return self._text
-
-
-def function_name(symbol):
-    """C or C++ linker name to the source identifier."""
-    if symbol.startswith("?"):
-        match = re.match(r"\?+(\w+)", symbol)
-        return match.group(1) if match else symbol
-    return symbol.lstrip("_").split("@")[0]
 
 
 def _parse(text, unit):

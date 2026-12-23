@@ -25,7 +25,6 @@ merging, U13-U15), and integer widths/signedness (U17). The rule set of
 rewrite.py is included as well.
 """
 import collections
-import random
 import re
 import sys
 from pathlib import Path
@@ -61,7 +60,6 @@ REWRITE_RULES = {
     "hoist_decl": True, "drop_cast": True, "result_variable": True, "forward_temp": True,
     "signedness": True, "chain_swap": True,
 }
-UNNATURAL = {"dummy_local", "register_local", "dead_init", "extra_block", "yoda_compare"}
 # Not natural, but allowed with a `// MATCH-EXCEPTION:` comment (searched by default).
 EXCEPTION_KINDS = {"inline_cast"}
 
@@ -256,10 +254,6 @@ class Function(rewrite.Source):
 
 def _decl_text(func, decl_stmt):
     return func.full_src(decl_stmt).strip()
-
-
-def _strip_ws(text):
-    return text.strip()
 
 
 # --------------------------------------------------------------------------- rules

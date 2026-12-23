@@ -107,8 +107,8 @@ they feed the site and `make next`:
 
 CI has no exe, so it judges `src/` against the manifest. Once a night the
 maintainer's machine judges main against the exe itself:
-`tools/alfred.py audit` runs `tools/match.py`, `tools/reloccheck.py` and
-`make check` on main's head, then, as the repo's GitHub App (Alfred):
+`tools/alfred.py audit` runs `tools/match.py` and `make check` on main's
+head, then, as the repo's GitHub App (Alfred):
 
 - posts the commit status `exe` on that commit, with `tools/match.py`'s
   last line: it shows beside the commit on GitHub.

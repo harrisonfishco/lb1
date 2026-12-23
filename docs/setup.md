@@ -10,9 +10,8 @@ gitignored directories (`toolchain/`, `ghidra/`, `play/`, `build/`).
 | tool | version used here | why |
 |---|---|---|
 | git, GNU make, curl, coreutils | any | repo, `make` targets, downloads, `sha1sum`/`sha256sum` |
-| Python 3 + pefile / lief / capstone | 3.14 (≥3.10) / 2024.8.26 / 0.17.6 / 5.0.7 | `tools/*.py` and the git hooks (`tools/requirements.txt`) |
-| libclang (Python bindings) | from nixpkgs | `tools/permute.py` only |
-| wibo | **1.2.0** (static release binary) | runs the Windows `cl.exe` on Linux without wine |
+| Python 3 + the packages in `tools/requirements.txt` | 3.14 (≥3.10) | `tools/*.py` and the git hooks |
+| wibo | **1.3.0** (static release binary) | runs the Windows `cl.exe` on Linux without wine |
 | p7zip, msitools, cabextract, unzip | any | unpack the compiler (`make vc8`) and the DirectX SDK (`make dxsdk`) |
 | LLVM: clangd, clang-format, llvm-objdump, llvm-ar | 17+ (21 here) | LSP, `make fmt` / the hook, reading COFF `.obj`/`.lib` |
 | Ghidra + JDK | **12.2** + 25 | disassembly / decompilation; project in `ghidra/` |
@@ -64,12 +63,11 @@ downloads it.
    unzip, clang/llvm (clangd, clang-format, llvm-objdump, llvm-ar), lld
    (`lld-link`, for `make ghidra-import`), binutils.
 2. **wibo**: `wibo-i686` from
-   https://github.com/decompals/wibo/releases/tag/1.2.0 on `PATH` (any x86_64
+   https://github.com/decompals/wibo/releases/tag/1.3.0 on `PATH` (any x86_64
    Linux runs it).
 3. **Python**: `python3 -m venv .venv && . .venv/bin/activate && pip install -r tools/requirements.txt`.
    Keep the venv active when you commit: the hooks run Python, and without
-   these modules they try `nix develop` instead. `tools/permute.py` also
-   needs `pip install libclang`.
+   these modules they try `nix develop` instead.
 4. **Ghidra 12.2** (https://github.com/NationalSecurityAgency/ghidra/releases)
    with JDK 25; `export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.2_PUBLIC`. The
    Makefile uses `$GHIDRA_INSTALL_DIR/support/analyzeHeadless` and `ghidraRun`.
