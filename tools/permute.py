@@ -578,8 +578,8 @@ def shiftable(src, addr, name, symbol):
     base = c2trace.function_base(listing, symbol, name.split("::")[-1], src.read_text(errors="replace"))
     lines, _ = c2trace.differing_lines(src, addr, name, listing, symbol)
     lines |= {line + 1 for line in lines}
-    pairs, _, _ = c2trace.operand_pairs(events, base)
-    return max((max(p["at"] & lines) for p in pairs.values() if p["at"] & lines), default=0)
+    near = c2trace.pairs_near(*c2trace.operand_pairs(events, base), lines)
+    return max((max(at) for at in near.values()), default=0)
 
 
 def rounds(sites, got, best):

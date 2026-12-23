@@ -1126,6 +1126,24 @@ def operand_pairs(events, base=0):
     return pairs, where, meaning
 
 
+def pairs_near(pairs, where, meaning, lines):
+    """{key: lines} of the pairs that bear on `lines`: sorted there, or (c2 keeps one entry for a value used
+    twice, filed under its first line) built only of entries an expression there is made from."""
+    todo, fed = [number for number, line in where.items() if line in lines], set()
+    while todo:
+        number = todo.pop()
+        if number not in fed:
+            fed.add(number)
+            todo += [int(used, 16) for used in re.findall(r"tmp#([0-9a-f]+)", meaning.get(number, ""))]
+    found = {}
+    for key, pair in pairs.items():
+        entries = {number for _, _, leaves in pair["sides"] for kind, number, _ in leaves if kind == 3}
+        at = pair["at"] & lines or (pair["at"] if entries and entries <= fed else set())
+        if at:
+            found[key] = at
+    return found
+
+
 def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
     """The last phase's pairs on the lines that differ from the original, and what would reverse each."""
     names = {(kind, number): demangled(plain(name or "?")) for kind, number, name in symbol_numbers(events)}
@@ -1179,10 +1197,8 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
     # the optimiser can file a comparison under the statement after the instructions'
     near = lines | {line + 1 for line in lines}
     shown, sized = 0, 0
-    for key, pair in sorted(pairs.items(), key=lambda item: min(item[1]["at"] or {0})):
-        at = sorted(pair["at"] & near)
-        if not at:
-            continue
+    for key, at in sorted(pairs_near(pairs, where, meaning, near).items(), key=lambda item: min(item[1])):
+        pair, at = pairs[key], sorted(at)
         (a, ka, la), (b, kb, lb) = pair["sides"]
         if ka >> 16 != kb >> 16:
             sized += 1
