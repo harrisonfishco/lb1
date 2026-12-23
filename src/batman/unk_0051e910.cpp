@@ -3248,13 +3248,14 @@ i32 pcfull::PC_INPUT_RUNTIME::SampleDevice(i32 port,
               sample->buttons[129] = (PcInputPovBits[direction] >> 1) & 1;
               sample->buttons[130] = (PcInputPovBits[direction] >> 2) & 1;
               sample->buttons[131] = (PcInputPovBits[direction] >> 3) & 1;
+              return 1;
             } else {
               sample->buttons[131] = 0;
               sample->buttons[130] = 0;
               sample->buttons[129] = 0;
               sample->buttons[128] = 0;
+              return 1;
             }
-            return 1;
           }
         }
       }
@@ -3554,10 +3555,11 @@ void pcfull::PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
       } else if (abs(y) > motion_threshold) {
         if (y > 0) {
           captures[10].kind[2] = PC_BINDING_MOUSE_AXIS;
+          captures[10].value[2] = 1;
         } else {
           captures[10].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
+          captures[10].value[2] = 1;
         }
-        captures[10].value[2] = 1;
       }
       if (z) {
         if (z > 0) {

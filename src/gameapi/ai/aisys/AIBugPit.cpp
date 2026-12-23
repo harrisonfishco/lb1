@@ -5213,7 +5213,8 @@ static u32 CharacterTestPathCnx(AIPACKET *packet, AISYS *system,
     connection->last_search_checksum = path->search_checksum;
     if (*(void **)((u8 *)object + 0x54) != NULL) {
       flags = connection->traversal_flags[0] | connection->traversal_flags[1];
-      if (flags != 0) {
+      if ((connection->traversal_flags[0] | connection->traversal_flags[1]) !=
+          0) {
         if (direction != -1) {
           flags = connection->traversal_flags[direction];
         }

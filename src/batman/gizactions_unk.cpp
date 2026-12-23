@@ -1863,7 +1863,7 @@ GIZMO_s *GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance,
   return NULL;
 }
 
-// STUB: LEGOBATMAN 0x004883b0
+// FUNCTION: LEGOBATMAN 0x004883b0
 i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys,
                       GameObject_s *object, nuvec_s *points, i32 point_count,
                       f32 radius, nuvec_s *minimum, nuvec_s *maximum,
@@ -1876,9 +1876,12 @@ i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys,
       if (!(force->flags & 2) || !(force->flags & 1) ||
           (force->flags & 0x10000))
         continue;
+      // The z bound is read through the gizmo, not `force`: it fixes the
+      // operand order of the next addition.
       if (maximum->x < force->position.x - force->f68 ||
           minimum->x > force->position.x + force->f68 ||
-          maximum->z < force->position.z - force->f68 ||
+          maximum->z < ((GIZFORCE_s *)sys->gizmos[index]->object)->position.z -
+                           force->f68 ||
           minimum->z > force->position.z + force->f68 ||
           maximum->y < force->position.y - force->f68 ||
           minimum->y > force->position.y + force->f68)
@@ -2115,7 +2118,7 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
       continue;
     group = force->group;
     if (group != NULL) {
-      if (group->count != 0 && force != GfGroup_Last(group)) {
+      if (force->group->count != 0 && force != GfGroup_Last(force->group)) {
         if (group->flags24 & 1)
           continue;
         if (force->anim_set->state == 2)
@@ -2174,7 +2177,7 @@ i32 FUN_00489c60(GIZFORCESYS_s *system, GameObject_s *game_object) {
   if (los != NULL) {
     record = g_unk009c71c0;
     for (i = 0; i < count; ++i, ++record) {
-      f32 time = (f32)los->queried_at[record->index];
+      f32 time = (f32)object->los->queried_at[record->index];
       if (time < oldest_time) {
         oldest_time = time;
         oldest = record;

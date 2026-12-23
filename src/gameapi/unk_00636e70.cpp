@@ -254,7 +254,7 @@ extern Unk637200CInfo *CInfo;
 // GLOBAL: LEGOBATMAN 0x00acdb98
 extern u32 g_unk00acdb98[];
 
-// STUB: LEGOBATMAN 0x00637200
+// FUNCTION: LEGOBATMAN 0x00637200
 void FUN_00637200(Unk637200Obj *o) {
   i32 near;
   i32 id = g_unk00960554;
@@ -282,12 +282,15 @@ void FUN_00637200(Unk637200Obj *o) {
   if (slot == id) {
     if (PlayerItems_GetAllCarriedItemFlags((Unk00637080Obj *)o) & 0x80) {
       Unk_005f40d0((u8 *)o, 0x80, 0, 0, 1);
+      // Written in both arms: c2 counts both stores before merging them.
+      o->slot = -1;
     } else if (near != 0 && Unk_006370f0((f32 *)((u8 *)o + 0x5c),
                                          (Unk00637080Obj *)o) == 0) {
       ((Unk006371b0 *)o)->Update();
       return;
+    } else {
+      o->slot = -1;
     }
-    o->slot = -1;
     return;
   }
   if ((CInfo[slot].flags & 0x8000) == 0 &&

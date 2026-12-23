@@ -882,7 +882,7 @@ extern i32 nuspecial_shadow_manager;
 void *FUN_007380a0(void *a, void *b);
 int NuDisplayListRndrSpecial(void *sp, void *mtx, int a, int b, int c);
 
-// STUB: LEGOBATMAN 0x0073b110
+// FUNCTION: LEGOBATMAN 0x0073b110
 void FUN_0073b110(Unk73b110Item *item, Unk73b110Vis *vis, i32 param3) {
   i32 a, b, i;
   Unk73b110Local local;
@@ -901,9 +901,10 @@ void FUN_0073b110(Unk73b110Item *item, Unk73b110Vis *vis, i32 param3) {
     p = item->vis;
     if (p == 0) {
       local.item = item;
-      p = &local;
+      h.scene = &local;
+    } else {
+      h.scene = p;
     }
-    h.scene = p;
     for (i = 0; i < item->count; i++) {
       if ((item->entries[i].flags & 2) == 0) {
         continue;
@@ -994,7 +995,7 @@ static __declspec(noinline) void FUN_00733bf0(nudisplay_list_s *scene) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x0073b270
+// FUNCTION: LEGOBATMAN 0x0073b270
 void NuDisplaySceneRndr(nudisplay_list_s *scene) {
   u8 visibility_context[0x2800];
   Unk73b110Local temporary_scene;
@@ -1031,9 +1032,10 @@ void NuDisplaySceneRndr(nudisplay_list_s *scene) {
   gscene = scene->gscene;
   if (gscene == 0) {
     temporary_scene.item = (Unk73b110Item *)scene;
-    gscene = (Unk73b110Item *)&temporary_scene;
+    handle.scene = &temporary_scene;
+  } else {
+    handle.scene = gscene;
   }
-  handle.scene = gscene;
   portal_filter =
       g_unk009a7270 != 0 && visibility->f18 != 0 && g_unk009a7214 != 0;
   if ((*((u8 *)scene + 0x76) & 1) != 0 || g_unk029f4618 != 0) {

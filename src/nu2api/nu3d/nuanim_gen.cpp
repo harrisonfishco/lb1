@@ -210,7 +210,7 @@ extern int NumQuatPushes;
 // GLOBAL: LEGOBATMAN 0x029ee7a0
 extern unsigned char QuatPushes[4];
 
-// STUB: LEGOBATMAN 0x0070b740
+// FUNCTION: LEGOBATMAN 0x0070b740
 void FUN_0070b740(u32 *a, u32 param) {
   u32 ver = *a;
   if ((ver & 0xffffff00) != 0x414e4900 || (ver & 1) != 0)
@@ -221,7 +221,7 @@ void FUN_0070b740(u32 *a, u32 param) {
   if (ver >= 0x414e4938) {
     u32 *t = (u32 *)a[0xf];
     count = 1;
-    if (t != 0) {
+    if (a[0xf] != 0) {
       t = (u32 *)((u32)t + param);
       a[0xf] = (u32)t;
       t[1] += param;

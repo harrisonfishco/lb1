@@ -5418,7 +5418,7 @@ i32 Action_SetDefaultMovementRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 void Unk005d52f0(i32 id);
 
-// STUB: LEGOBATMAN 0x0045fdf0
+// FUNCTION: LEGOBATMAN 0x0045fdf0
 i32 Action_SetScaleOverride(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char **params, i32 num_params,
                             i32 first_time, f32 elapsed) {
@@ -5479,6 +5479,7 @@ i32 Action_SetScaleOverride(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     *(f32 *)((u8 *)object + 0x1560) +=
         process->action_data_5 * process->action_data_4;
     process->action_data_4 = 0.0f;
+    return 1; // both returns are needed: c2 counts them before merging
   }
   return 1;
 }
