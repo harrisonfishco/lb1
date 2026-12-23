@@ -261,6 +261,39 @@ void FUN_0065c900(Obj0065c900 *o) {
   }
 }
 
+struct Model0065c990 {
+  char pad0[0xc];
+  void **anims; // 0x0c
+};
+struct Obj0065c990 {
+  char pad0[8];
+  char packet[0x50 - 8];    // 0x08
+  CHARACTERMODEL_s *model;  // 0x50
+  char pad54[0x9d0 - 0x54]; //
+  i16 anim;                 // 0x9d0
+};
+
+// GLOBAL: LEGOBATMAN 0x00961ac4
+extern i16 g_unk00961ac4;
+
+// FUNCTION: LEGOBATMAN 0x0065c990
+i32 Unk_0065c990(Obj0065c990 *o) {
+  if (g_unk00961ac4 != -1 &&
+      ((Model0065c990 *)o->model)->anims[g_unk00961ac4] != 0) {
+    f32 *time = AnimPlaying((ANIMPACKET_s *)o->packet, g_unk00961ac4, 1, 1);
+    if (time != 0) {
+      f32 start = AnimListFrame(o->model, o->anim, 0);
+      f32 end = AnimListFrame(o->model, o->anim, 1);
+      if (!(start >= 1.0f && end >= 1.0f && start < end))
+        return 1;
+      if (*time >= start && *time <= end)
+        return 1;
+    }
+    return 0;
+  }
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x0065ca80
 i32 Unk0065ca80(char *obj, f32 *out) {
   f32 z;

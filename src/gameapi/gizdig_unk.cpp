@@ -9,6 +9,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "area_unk.h"
 #include "gizmo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -52,7 +53,9 @@ struct GAMEANIMOBJ_s {
 };
 
 struct GAMEANIMSET_s {
-  u8 pad0[0x18];
+  u8 pad0[8];
+  u8 count8; // 0x08
+  u8 pad9[0x18 - 9];
   i32 state; // 0x18
   u8 pad1c[0x24 - 0x1c];
   GAMEANIMOBJ_s *objects; // 0x24
@@ -103,9 +106,10 @@ struct GIZDIGSYS_s {
   void *p8;       // 0x08
   u16 max;        // 0x0c
   u16 count;      // 0x0e
-  u8 pad10[0x14 - 0x10];
-  void *pool; // 0x14
-  void *p18;  // 0x18
+  u16 u10;        // 0x10
+  u16 u12;        // 0x12
+  void *pool;     // 0x14
+  void *p18;      // 0x18
 };
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
@@ -548,7 +552,9 @@ struct Unk0063b970Sys {
   u16 count;
 };
 struct Unk0063b970Player {
-  char pad0[0x9bc];
+  char pad0[0x1fc];
+  u8 b1fc;
+  char pad1fd[0x9bc - 0x1fd];
   void *p9bc;
   char pad9c0[0x9db - 0x9c0];
   i8 b9db;
@@ -616,8 +622,257 @@ void GizDigs_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
     dig->flags &= ~0x200000;
 }
 
+typedef struct GIZMOSET_s {
+  void *type;    // 0x00
+  i32 count;     // 0x04
+  i32 max_count; // 0x08
+  GIZMO *gizmos; // 0x0c
+  void *data;    // 0x10
+} GIZMOSET;
+
+struct GIZMOSYS_s {
+  GIZMOSET *sets; // 0x00
+};
+
+struct DigDebrisEntry {
+  i32 effect; // 0x00
+  u8 pad4[0x14 - 4];
+};
+
+struct DigDebrisSys {
+  u8 pad0[8];
+  DigDebrisEntry *entries; // 0x08
+};
+
+extern i32 dig_gizmotype_id;
+// GLOBAL: LEGOBATMAN 0x00966600
+extern i32 g_unk00966600;
+// GLOBAL: LEGOBATMAN 0x00966608
+extern i32 g_unk00966608;
+// GLOBAL: LEGOBATMAN 0x0096660c
+extern i32 g_unk0096660c;
+// GLOBAL: LEGOBATMAN 0x00966610
+extern i32 g_unk00966610;
+// GLOBAL: LEGOBATMAN 0x00966630
+extern i32 g_unk00966630;
+// GLOBAL: LEGOBATMAN 0x00966634
+extern i32 g_unk00966634;
+// GLOBAL: LEGOBATMAN 0x0096663c
+extern i32 g_unk0096663c;
+// GLOBAL: LEGOBATMAN 0x00966640
+extern i32 g_unk00966640;
+// GLOBAL: LEGOBATMAN 0x009657c0
+extern f32 g_unk009657c0;
+// GLOBAL: LEGOBATMAN 0x009657c4
+extern f32 g_unk009657c4;
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 g_unk00a95fe0;
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern GameObject_s *g_unk00ab3980;
+// GLOBAL: LEGOBATMAN 0x0095fd20
+extern nuvec_s g_unk0095fd20;
+
+i32 FUN_0048dc20(void);
+void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
+f32 GameAnimSet_GetStartFrame(GAMEANIMSET_s *set);
+f32 GameAnimSet_GetCurrentFrame(GAMEANIMSET_s *set);
+f32 GameAnimSet_GetEndFrame(GAMEANIMSET_s *set);
+i32 GameAnimSet_PlayToFrame(GAMEANIMSET_s *set, f32 target, f32 a, f32 b);
+i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *centre,
+                                   f32 *radius, f32 *radius_xz,
+                                   i32 frame_selection, i32 include_animated,
+                                   i32 include_static);
+void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
+                nuvec_s *position, nuvec_s *direction, f32 unused,
+                i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
+                i32 random_types, i32 panel);
+void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position,
+                               i32 count);
+void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
+                                 i16 z_rotation, i16 y_rotation);
+void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       struct numtx_s *particle_orientation);
+
+// FUNCTION: LEGOBATMAN 0x0063bba0
+void GizDigs_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
+  static i16 s_long_effects[16] = {
+      g_unk00966630, g_unk00966630, g_unk00966630, g_unk00966630,
+      g_unk00966630, g_unk00966630, g_unk00966634, g_unk00966634,
+      g_unk00966634, g_unk00966634, g_unk00966634, g_unk00966634,
+      g_unk00966608, g_unk0096660c, g_unk00966610, g_unk00966600};
+  static i16 s_short_effects[3] = {g_unk0096663c, g_unk0096663c, g_unk0096663c};
+
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  GIZDIGSYS_s *sys = (GIZDIGSYS_s *)sys_ptr;
+  if (world == NULL || sys == NULL)
+    return;
+  GIZMOSYS_s *gizmo_sys = world->gizmoSys2b0c;
+  if (gizmo_sys == NULL || gizmo_sys->sets == NULL)
+    return;
+  sys->u10 = 0;
+  sys->u12 = 0;
+  GIZMOSET *set = &gizmo_sys->sets[dig_gizmotype_id];
+  GIZMO *gizmo = set->gizmos;
+  for (i32 i = 0; i < set->count; i++, gizmo++) {
+    GIZDIG_s *dig = (GIZDIG_s *)gizmo->object;
+    if (!dig->visible || !dig->active || dig->anim_set == NULL ||
+        (dig->flags & 0x20) || (dig->flags & 0x20000))
+      continue;
+
+    i32 handle;
+    f32 ratio = (f32)dig->u76 / (f32)dig->u74;
+    f32 start = GameAnimSet_GetStartFrame(dig->anim_set);
+    f32 current = GameAnimSet_GetCurrentFrame(dig->anim_set);
+    f32 end = GameAnimSet_GetEndFrame(dig->anim_set);
+    f32 target;
+    if (dig->f4c >= 1.0f && dig->f4c < end) {
+      if (current >= dig->f4c) {
+        dig->u76 = dig->u74;
+        target = end;
+      } else {
+        target = (dig->f4c - start) * ratio + start;
+      }
+    } else {
+      target = (end - start) * ratio + start;
+    }
+    GameAnimSet_PlayToFrame(dig->anim_set, target, dig->f48, 1.0f);
+
+    if (dig->anim_set->state == 2 && !(dig->flags & 0x8000)) {
+      if (dig->score != 0 && !(dig->flags & 0x400)) {
+        i32 hearts = FUN_0048dc20();
+        nuvec_s position;
+        NuVecAdd(&position, &dig->v28, &dig->v84);
+        nuvec_s direction;
+        NuVecRotateX(&direction, &g_unk0095fd20, (u16)dig->s80);
+        NuVecRotateY(&direction, &direction, (u16)dig->s82);
+        AddPickups(dig->score, hearts, 0, 0, &position, &direction, 2.0f, -1,
+                   dig->f90, 2000000.0f, NULL, 1, 0);
+        dig->flags |= 0x400;
+      }
+      dig->flags |= 0x8000;
+    }
+
+    if (dig->p38 == NULL || *(i32 *)dig->p38 == 0)
+      continue;
+    nuvec_s position = dig->v28;
+    if (g_unk00ab3980 == NULL)
+      continue;
+    nuvec_s player_position = *(nuvec_s *)((u8 *)g_unk00ab3980 + 0x80);
+    nuvec_s difference;
+    NuVecSub(&difference, &position, &player_position);
+    f32 distance = NuVecMag(&difference);
+
+    if (!dig->active || dig->u70 != 0)
+      continue;
+
+    i16 *effects;
+    i32 count;
+    f32 rate;
+    if (dig->u72 == 0) {
+      rate = g_unk009657c4;
+      effects = s_long_effects;
+      count = 16;
+    } else if (dig->u72 == 1) {
+      rate = g_unk009657c0;
+      effects = s_short_effects;
+      count = 3;
+    } else {
+      continue;
+    }
+
+    nuvec_s centre;
+    f32 radius;
+    f32 radius_xz;
+    if (!GameAnimSet_GetCentreAndRadius(dig->anim_set, &centre, &radius,
+                                        &radius_xz, 2, 1, 0))
+      continue;
+
+    if (ParticlesPerSecond(rate, g_unk00a95fe0) > 0) {
+      nuvec_s offset;
+      offset.x = offset.y = 0.0f;
+      offset.z = qrand() * (f64)(1.0f / 65535.0f) * radius_xz;
+      NuVecRotateY(&offset, &offset, qrand());
+      NuVecAdd(&offset, &offset, &centre);
+      offset.y = GameShadow(NULL, &offset, 1.0f, 0x1f);
+      if (offset.y != 2000000.0) {
+        f32 height = NuFabs(offset.y - centre.y);
+        if (height < radius) {
+          if (effects == s_short_effects) {
+            handle = -1;
+            AddFiniteShotDebrisEffect(
+                &handle,
+                ((DigDebrisSys *)world->p138)
+                    ->entries[effects[qrand() / (0xffff / count + 1)]]
+                    .effect,
+                &offset, 1);
+          } else {
+            offset.y += (f64)0.05f;
+            AddVariableShotDebrisEffect(
+                ((DigDebrisSys *)world->p138)
+                    ->entries[effects[qrand() / (0xffff / count + 1)]]
+                    .effect,
+                &offset, 1, 0, 0);
+          }
+        }
+      }
+    }
+
+    if (effects == s_short_effects) {
+      AddVariableShotDebrisEffectTimed1(
+          ((DigDebrisSys *)world->p138)->entries[g_unk00966640].effect, &centre,
+          0x1e, g_unk00a95fe0, 0, 0, NULL);
+    }
+  }
+}
+
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering();
+
+// GLOBAL: LEGOBATMAN 0x00960df0
+extern i32 g_unk00960df0;
+// GLOBAL: LEGOBATMAN 0x00960df4
+extern i32 g_unk00960df4;
+
+struct HINT_s {
+  i16 id; // 0x00
+  u8 pad2[0x16 - 2];
+  u8 b16; // 0x16
+};
+
+// FUNCTION: LEGOBATMAN 0x0063c180
+i32 GizDig_UpdateHint(HINT_s *hint) {
+  if (hint->b16 != 0)
+    return 0;
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  if (world == NULL || ((Unk0063b970Ctx *)world)->sys == NULL ||
+      (world->area != NULL && (world->area->flags & 0x40)))
+    return 0;
+  for (i32 i = 0; i < 8; i++) {
+    Unk0063b970Player *p = Player[i];
+    if (p != NULL && (p->b1fc & 0x80) &&
+        (g_unk009604cc == -1 || p->b9db != g_unk009604cc)) {
+      GIZDIG_s *dig = (GIZDIG_s *)GizDig_FindNearest(
+          (Unk0063b970Obj *)p, (Unk0063b970Ctx *)world, 3, 2);
+      if (dig != NULL && dig->anim_set != NULL && dig->anim_set->count8 > 0) {
+        if (g_unk00960df0 != -1 && hint->id == g_unk00960df0) {
+          if (dig->u72 == 0)
+            return 1;
+        } else if (g_unk00960df4 != -1 && hint->id == g_unk00960df4) {
+          if (dig->u72 == 1)
+            return 1;
+        }
+      }
+    }
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0063c260
 void GizDigs_Draw(void *world_ptr, void *data, f32 time) {
@@ -1086,11 +1341,6 @@ extern i32 g_unk00966638;
 extern i32 g_unk009622f4;
 // GLOBAL: LEGOBATMAN 0x00961948
 extern i16 g_unk00961948;
-// GLOBAL: LEGOBATMAN 0x00960df0
-extern i32 g_unk00960df0;
-// GLOBAL: LEGOBATMAN 0x00960df4
-extern i32 g_unk00960df4;
-
 struct CHARACTERMODEL_s;
 struct ANIMPACKET_s;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);

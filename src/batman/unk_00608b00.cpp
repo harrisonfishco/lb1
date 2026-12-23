@@ -1269,6 +1269,38 @@ static i32 PushBlocks_Load(void *world_ptr, void *) {
 }
 
 void PushBlocks_PostLoad(void *world, void *unused);
+struct PushBlockHatSlot {
+  u8 pad0[0x8];
+  nuhspecial_s special; // 0x08
+  u8 pad14[0x16 - 0x14];
+  u16 flags; // 0x16
+};
+struct PushBlockHatView {
+  u8 pad0[0x47d0];
+  PUSHBLOCK *pushblocks; // 0x47d0
+  i32 pushblock_count;   // 0x47d4
+  u8 pad47d8[0x481c - 0x47d8];
+  PushBlockHatSlot *slots; // 0x481c
+  i32 slot_count;          // 0x4820
+};
+
+// FUNCTION: LEGOBATMAN 0x0060c370
+void PushBlocks_PostLoad(void *world_ptr, void *) {
+  PushBlockHatView *world = (PushBlockHatView *)world_ptr;
+  if (world->pushblocks != 0 && world->slots != 0) {
+    PUSHBLOCK *block = world->pushblocks;
+    for (i32 i = 0; i < world->pushblock_count; i++, block++) {
+      PushBlockHatSlot *slot = world->slots;
+      for (i32 j = 0; j < world->slot_count; j++, slot++) {
+        if (NuSpecialExistsFn(&slot->special) &&
+            NuStrICmp(NuSpecialGetName(&block->special),
+                      NuSpecialGetName(&slot->special)) == 0) {
+          slot->flags |= 1;
+        }
+      }
+    }
+  }
+}
 
 // GLOBAL: LEGOBATMAN 0x00aca758
 i32 pushblock_gizmotype_id;

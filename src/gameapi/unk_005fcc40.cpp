@@ -75,6 +75,7 @@ void Unk_InlineUser_005fcc40(f32 *v, f32 a, i32 i) {
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "area_unk.h"
 #include "gameobject_unk.h"
 #include <stddef.h>
 
@@ -1096,6 +1097,50 @@ void ZipUps_Update(void *world_ptr, void *unused, f32 dt) {
       zipup->occupant = NULL;
     }
   }
+}
+
+struct HINT_s {
+  u8 pad00[0x16];
+  u8 b16; // 0x16
+};
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+// GLOBAL: LEGOBATMAN 0x00851120
+extern f32 g_unk00851120;
+i32 ActivePlayerInRange(nuvec_s *position, float range_squared,
+                        float *distance_squared);
+
+// FUNCTION: LEGOBATMAN 0x005fec20
+i32 ZipUps_UpdateHint(HINT_s *hint) {
+  if (hint->b16)
+    return 0;
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  if (world == NULL || world->zipups == NULL)
+    return 0;
+  if (world->area != NULL && (world->area->flags & 0x40))
+    return 0;
+  ZIPUP *zipup = world->zipups;
+  for (i32 i = 0; i < world->zipup_count; i++, zipup++) {
+    if (zipup->config5) {
+      for (i32 j = 0; j < 8; j++) {
+        if (Player[j] != NULL && (Player[j]->flags1fc & 0x80) &&
+            (Player[j]->p54->p24->flags148 & 0x200) &&
+            !(Player[j]->flags1418 & 0x400000)) {
+          if (NuVecDistSqr(&Player[j]->lower_position, &zipup->lower_position,
+                           0) < 0.25f)
+            return 1;
+          if (zipup->has_upper &&
+              NuVecDistSqr(&Player[j]->lower_position, &zipup->upper_position,
+                           0) < 0.25f)
+            return 1;
+        }
+      }
+    } else if ((ZipUp_State->flags & 2) && zipup->active) {
+      if (ActivePlayerInRange(&zipup->lower_position, g_unk00851120, NULL))
+        return 1;
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005fed80

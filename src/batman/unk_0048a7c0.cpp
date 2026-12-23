@@ -3,6 +3,7 @@
 
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
+#include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
@@ -294,7 +295,6 @@ void Unk_0048ae60(char *obstacle, i32 on) {
   }
 }
 
-void Unk_0048aea0(void *world, void *obstacle);
 void Unk_00401b7c(void *world, void *obstacle);
 
 extern void (*g_unk00ab06d8)(void *world, void *obstacle);
@@ -311,6 +311,45 @@ extern char *WORLD;
 extern f32 AreaPickupScale;
 extern const f32 g_unk00960c94;
 extern i8 g_unk009ce749;
+
+// GLOBAL: LEGOBATMAN 0x0093648c
+extern u16 g_unk0093648c;
+// GLOBAL: LEGOBATMAN 0x009364c0
+extern u16 g_unk009364c0;
+// GLOBAL: LEGOBATMAN 0x009364c4
+extern u16 g_unk009364c4;
+// GLOBAL: LEGOBATMAN 0x00936548
+extern u16 g_unk00936548;
+// GLOBAL: LEGOBATMAN 0x009ca128
+extern i32 g_unk009ca128[8];
+// GLOBAL: LEGOBATMAN 0x009ca854
+extern i32 g_unk009ca854;
+// GLOBAL: LEGOBATMAN 0x009cf40c
+extern i32 g_unk009cf40c;
+
+// FUNCTION: LEGOBATMAN 0x0048aea0
+static i32 Unk_0048aea0(char *obstacle, char *object, u8 *state) {
+  u32 flags = *(u32 *)(obstacle + 0x94);
+  if (flags & 0x20) {
+    if (state != 0 && !(*state & 0x20))
+      return 1;
+    return 0;
+  }
+  if (flags & 0x40)
+    return *(u16 *)(object + 0x15b0) != g_unk009364c0;
+  if (flags & 0x80) {
+    u16 id = *(u16 *)(object + 0x15b0);
+    if (id != g_unk009364c4 && id != g_unk00936548)
+      return 1;
+    return 0;
+  }
+  if (*(i32 *)(WORLD + 0x12c) == g_unk009ca854 &&
+      (i32)obstacle == g_unk009ca128[0] && g_unk009cf40c == 0)
+    return 0;
+  if (flags & 0x100)
+    return *(u16 *)(object + 0x15b0) != g_unk0093648c;
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0048af80
 void Unk0048af80(void *unused, char *obj) {
@@ -347,6 +386,84 @@ void Unk0048af80(void *unused, char *obj) {
 
 // FUNCTION: LEGOBATMAN 0x0048b190
 void InitObstacleCallbacks(void) {
-  g_unk00ab06d8 = Unk_0048aea0;
+  g_unk00ab06d8 = (void (*)(void *, void *))Unk_0048aea0;
   g_unk00ab06e4 = Unk_00401b7c;
+}
+
+struct WORLDINFO_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+extern "C" void EdFileSetMedia(i32 media);
+extern "C" i32 EdFileOpen(char *filepath, i32 mode);
+extern "C" void EdFileWrite(void *data, i32 len);
+extern "C" i32 EdFileClose(void);
+
+// FUNCTION: LEGOBATMAN 0x0048b1b0
+i32 GizmoSysWriteWastage(GIZMOSYS_s *sys, char *path) {
+  char line[0x40];
+  char text[0x200];
+  char *world = (char *)WorldInfo_CurrentlyActive();
+  if (gizmotypes != 0) {
+    EdFileSetMedia(1);
+    if (EdFileOpen(path, 1) != 0) {
+      NuStrCpy(text, "Current actual usage:\n\n");
+      NuSPrintf(line, "maxgizmoblowups %d\n", *(i32 *)(world + 0x5228));
+      NuStrCat(text, line);
+      NuSPrintf(line, "maxgizmoblowuptypes %d\n", *(i32 *)(world + 0x5224));
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_pickups %d\n",
+                *(char **)(world + 0x5220)
+                    ? *(i32 *)(*(char **)(world + 0x5220) + 8)
+                    : 0);
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_obstacles %d\n",
+                *(char **)(world + 0x47b4)
+                    ? *(u16 *)(*(char **)(world + 0x47b4) + 8)
+                    : 0);
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_levers %d\n", *(i32 *)(world + 0x51e0));
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_technos %d\n", *(i32 *)(world + 0x51f0));
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_zipups %d\n", *(i32 *)(world + 0x479c));
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_grapples %d\n", *(i32 *)(world + 0x51f8));
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_ledges %d\n", *(i32 *)(world + 0x5218));
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_securitydoors %d\n",
+                *(char **)(world + 0x521c)
+                    ? *(i32 *)(*(char **)(world + 0x521c) + 4)
+                    : 0);
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_tubes %d\n", *(i32 *)(world + 0x47a4));
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_teleports %d\n", *(i32 *)(world + 0x4794));
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_plugs %d\n",
+                *(char **)(world + 0x52f8)
+                    ? *(i32 *)(*(char **)(world + 0x52f8) + 4)
+                    : 0);
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_whippers %d\n", *(i32 *)(world + 0x5208));
+      NuStrCat(text, line);
+      NuSPrintf(line, "max_gizpanels %d\n",
+                *(char **)(world + 0x51e4) ? **(i32 **)(world + 0x51e4) : 0);
+      NuStrCat(text, line);
+      char *flocks = *(char **)(world + 0x4818);
+      if (flocks != 0) {
+        NuSPrintf(line, "max_flocks %d\n", *(u16 *)(flocks + 4));
+        NuStrCat(text, line);
+        NuStrCat(text, line);
+        NuStrCat(text, line);
+      } else {
+        NuStrCat(text, "max_flocks 0\n");
+        NuStrCat(text, "max_flock_antinodes 0\n");
+        NuStrCat(text, "max_flock_creatures 0\n");
+      }
+      EdFileWrite(text, NuStrLen(text));
+      EdFileClose();
+      return 1;
+    }
+  }
+  return 0;
 }

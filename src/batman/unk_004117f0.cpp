@@ -602,6 +602,27 @@ i32 FUN_00412be0(Packet00411d90 *packet, Object00412f80 *object) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00412da0
+i32 FUN_00412da0(AISYS_s *system, Packet00411d90 *packet,
+                 Object00412f80 *object) {
+  char *owner = (char *)object->owner;
+  if (UAT(owner, 0x9db, u8) == 0xf) {
+    char *node = UAT(owner, 0x418, char *);
+    UAT(owner, 0x394, nuvec_s) = *(nuvec_s *)(node + 4);
+    UAT(owner, 0x3a0, f32) = 0.0f;
+    object->flags |= 0x4000;
+    return 1;
+  }
+  UAT(owner, 0x15d4, f32) = 1.0f;
+  u32 flags = UAT(owner, 0x48c, u32);
+  UAT(owner, 0x15cb, u8) = 1;
+  UAT(owner, 0x48c, u32) = flags & ~0x10;
+  AISysGetCharacterPathPos(system, owner, owner + 0x290, 0xff, 1);
+  UAT(owner, 0x48c, u32) = flags;
+  UnkAIReset((UnkAIResetView *)owner);
+  return 0;
+}
+
 // from saga-pc legogame/hub.cpp (Indy_PrepareBigJump)
 // FUNCTION: LEGOBATMAN 0x00412e60
 i32 FUN_00412e60(Packet00411d90 *packet, Object00412f80 *object) {
@@ -754,6 +775,29 @@ static __inline i32 Stop413470(Packet00411d90 *packet, void *p2) {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00413330
+i32 FUN_00413330(void *system, Packet00411d90 *packet, Object00412f80 *object) {
+  Owner00412f80 *owner = object->owner;
+  if (owner->context == 0x1f && UAT(owner, 0x9d9, u8) == 1) {
+    owner->launch_origin = *(nuvec_s *)(owner->node + 4);
+    owner->launch_origin.y = owner->launch_origin.y -
+                             (UAT(owner, 0x194, f32) - UAT(owner, 0x60, f32));
+    object->flags |= 0x4000;
+    return 1;
+  }
+  GameObjectSetCanUse(
+      (GameObject_s *)owner,
+      UAT(UAT(owner, 0x15d0, char *), 4 + (packet->direction == 0) * 4, void *),
+      6, 0, 1.0f);
+  UnkAIReset((UnkAIResetView *)owner);
+  nuvec_s pos = UAT(owner, 0x80, nuvec_s);
+  i32 angle;
+  i32 hit = Ledge_AttachPoint(owner, WORLD_, &pos.x, 0, 0, &angle, 0, 0, 0);
+  if (hit != 0)
+    Ledge_AttachTo(owner, hit, &pos.x, angle);
+  return 0;
+}
+
 // STUB: LEGOBATMAN 0x00413470
 i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
   char *go = UAT(p2, 0, char *);
@@ -819,6 +863,96 @@ i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
   }
   packet->movement_destination = *(nuvec_s *)((char *)p2 + 0x5c);
   return Stop413470(packet, p2);
+}
+
+// GLOBAL: LEGOBATMAN 0x00935994
+extern i32 g_unk00935994;
+
+// FUNCTION: LEGOBATMAN 0x00413830
+i32 FUN_00413830(Packet00411d90 *packet, void *p2, void *p3) {
+  char *go = UAT(p2, 0, char *);
+  u32 flags = packet->connection->traversal_flags[packet->direction];
+  if (flags & 0x27) {
+    if (packet->capabilities & flags & 0x27) {
+      if (g_unk00935994 != 0)
+        return FUN_00413470(packet, p2, p3);
+      return FUN_004121f0(packet, p2, p3);
+    }
+    return 1;
+  }
+  GameObjectSetCanUse((GameObject_s *)go, 0, 6, 0, 1.0f);
+  PathNode00411d90 *destination =
+      &packet->path
+           ->nodes[packet->connection->node_indices[packet->direction == 0]];
+  return FUN_0044c150((GameObject_s *)go, (TeleportNodeView *)destination, 0,
+                      FUN_00411890) != 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00413910
+i32 FUN_00413910(void *system, Packet00411d90 *packet, Object00412f80 *object) {
+  char *owner = (char *)object->owner;
+  char *zip = UAT(owner, 0x15f8, char *);
+  if (zip != 0 && UAT(zip, 0x14, Connection00411d90 *) == packet->connection) {
+    char *node = UAT(owner, 0x418, char *);
+    if (UAT(owner, 0x194, f32) > UAT(node, 0x20, f32)) {
+      UAT(UAT(owner, 0x112c, char *), 8, u32) |= g_unk0095f728;
+      UnkAISet((UnkAIResetView *)owner, UAT(owner, 0x418, u32), 0, 0);
+      return 1;
+    }
+    if (UAT(owner, 0x9db, u8) == 0x43) {
+      packet->movement_destination.x = UAT(zip, 0xc, f32) - UAT(zip, 0, f32);
+      packet->movement_destination.y = UAT(owner, 0x60, f32);
+      char *zip2 = UAT(owner, 0x15f8, char *);
+      packet->movement_destination.z = UAT(zip2, 0x10, f32) - UAT(zip2, 8, f32);
+      UAT(owner, 0x3a0, f32) = 0.0f;
+      return 1;
+    }
+    UAT(owner, 0x394, f32) = UAT(zip, 0xc, f32);
+    UAT(owner, 0x398, f32) = UAT(node, 8, f32);
+    UAT(owner, 0x39c, f32) = UAT(zip, 0x10, f32);
+    UAT(owner, 0x3a0, f32) = 0.0f;
+    return 1;
+  }
+  UnkAIReset((UnkAIResetView *)owner);
+  return 0;
+}
+
+static __forceinline i32 BelowLimit00413a30(char *owner) {
+  u8 b = UAT(owner, 0x24d, u8);
+  return b != 0 &&
+         UAT(owner, 0x60, f32) < UAT(UAT(owner, 0x15d8, char *), 0x18, f32);
+}
+
+// FUNCTION: LEGOBATMAN 0x00413a30
+i32 FUN_00413a30(void *system, Packet00411d90 *packet, Object00412f80 *object) {
+  char *owner = (char *)object->owner;
+  char *zip = UAT(owner, 0x15f8, char *);
+  if (zip != 0 && UAT(zip, 0x14, Connection00411d90 *) == packet->connection) {
+    if (UAT(owner, 0x9db, u8) == 0x43) {
+      packet->movement_destination.x = UAT(zip, 0xc, f32) + UAT(zip, 0, f32);
+      packet->movement_destination.y = UAT(owner, 0x60, f32);
+      char *zip2 = UAT(owner, 0x15f8, char *);
+      packet->movement_destination.z = UAT(zip2, 0x10, f32) + UAT(zip2, 8, f32);
+      packet->movement_stopping_distance = 0.0f;
+      return 1;
+    }
+    if (BelowLimit00413a30(owner))
+      goto reset;
+    if (UAT(owner, 0x24d, u8) != 0) {
+      UAT(owner, 0x394, nuvec_s) = *(nuvec_s *)(UAT(owner, 0x418, char *) + 4);
+      UAT(owner, 0x3a0, f32) = 0.0f;
+      return 1;
+    }
+    char *node = UAT(owner, 0x418, char *);
+    UAT(owner, 0x394, f32) = UAT(zip, 0xc, f32);
+    UAT(owner, 0x398, f32) = UAT(node, 8, f32);
+    UAT(owner, 0x39c, f32) = UAT(zip, 0x10, f32);
+    UAT(owner, 0x3a0, f32) = 0.0f;
+    return 1;
+  }
+reset:
+  UnkAIReset((UnkAIResetView *)owner);
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00413b70

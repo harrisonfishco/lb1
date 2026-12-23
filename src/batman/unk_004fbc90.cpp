@@ -984,6 +984,31 @@ f32 Torpedo_Scale(TorpBolt *bolt) {
   return 3.0f;
 }
 
+struct GAMECAMERA_s;
+struct EXPLOSION;
+struct GameObject_s;
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
+void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
+EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
+                        GameObject_s *object, i32 effect, i32 flags, i32 b);
+i32 qrand(void);
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *GameCam;
+
+// FUNCTION: LEGOBATMAN 0x004fdc00
+void FUN_004fdc00(TorpBolt *bolt) {
+  TORPEDOPACKET *packet;
+  if (bolt->owner == NULL || (packet = bolt->owner->packet) == NULL) {
+    packet = (TORPEDOPACKET *)GetTurretTorpedoPacket();
+  }
+  TorpedoHitTarget(bolt, packet);
+  f32 amount = qrand() < 0x8000 ? 0.4f : -0.4f;
+  GameCam_Judder(GameCam, amount, 2, NULL);
+  NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);
+  AddExplosion(&bolt->position, 0.1f, 0.5f, (GameObject_s *)bolt->owner, -1,
+               0x25, -1);
+}
+
 struct Unk004fdce0BoltSys {
   char pad0[0x18];
   i32 (*shoot_direction)(char *object, nuvec_s *direction, void *bolt); // 0x18
@@ -1204,6 +1229,55 @@ struct Unk004fe0c0Obj {
   char pad15b2[0x1600 - 0x15b2];
   i16 bolt_type; // 0x1600
 };
+
+struct Unk004fdfa0Obj {
+  char pad0[0x114c];
+  TORPEDOPACKET *packet; // 0x114c
+  char pad1150[0x15b0 - 0x1150];
+  u16 model; // 0x15b0
+};
+extern i32 g_unk00aca574;
+
+static __forceinline i32 Unk_AnyPlayerTargeting(u16 model) {
+  Unk004fdfa0Obj *first = (Unk004fdfa0Obj *)Player;
+  if (first != NULL && first->packet != NULL && first->packet->target != NULL &&
+      first->model == model) {
+    return 1;
+  }
+  Unk004fdfa0Obj *second = (Unk004fdfa0Obj *)g_ab3964;
+  if (second != NULL && second->packet != NULL &&
+      second->packet->target != NULL && second->model == model) {
+    return 1;
+  }
+  return 0;
+}
+
+// STUB: LEGOBATMAN 0x004fdfa0
+i32 FUN_004fdfa0(i16 *id) {
+  switch (*id) {
+  case 0x1f2:
+    if (g_unk00aca574 != 0 && Unk_AnyPlayerTargeting(g_unk0093648c)) {
+      return 1;
+    }
+    break;
+  case 0x1ed:
+    if (g_unk00aca574 != 0 && Unk_AnyPlayerTargeting(g_unk00936474)) {
+      return 1;
+    }
+    break;
+  case 0x1ee:
+    if (g_unk00aca574 != 0 && Unk_AnyPlayerTargeting(g_unk009364c0)) {
+      return 1;
+    }
+    break;
+  case 0x1f0:
+    if (g_unk00aca574 != 0 && Unk_AnyPlayerTargeting(g_unk009364c4)) {
+      return 1;
+    }
+    break;
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x004fe0b0
 static __declspec(noinline) void Unk_004fe0b0(f32 *dst) {

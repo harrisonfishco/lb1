@@ -290,6 +290,45 @@ i32 Unk_004372a0(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x004372b0
 i32 Unk_004372b0(void) { return 0; }
 
+struct nuhspecial_s;
+struct nuvec_s;
+struct DynPathInfo;
+struct DynGroup;
+struct nugspline_s;
+struct PLAYERITEMTYPE_s;
+char *NuSpecialGetName(nuhspecial_s *sp);
+GameObject_s *FUN_00448f80(i32 model, nuvec_s *position, i32 angle,
+                           char *script_name, DynPathInfo *path_info,
+                           DynGroup *group, i32 set_on_surface,
+                           struct nugspline_s *spline, nuvec_s *spline_offset,
+                           i32 spline_mode, i32 creature_set,
+                           struct PLAYERITEMTYPE_s *item);
+extern i32 netclient;
+// GLOBAL: LEGOBATMAN 0x009ca904
+extern i32 g_unk009ca904;
+// GLOBAL: LEGOBATMAN 0x009c5b67
+extern u8 g_unk009c5b67;
+// GLOBAL: LEGOBATMAN 0x0093646c
+extern i16 g_unk0093646c;
+
+// FUNCTION: LEGOBATMAN 0x004372c0
+void GameBlowUpBlownUpFn_Batman(GIZMOBLOWUP_s *blowup) {
+  if (blowup != 0 && *(char **)((char *)blowup + 0xb0) != 0) {
+    i32 area = *(i32 *)((char *)WORLD + 0x130);
+    if (area != 0 && netclient == 0 &&
+        ((g_unk009ca8e4 != 0 && area == g_unk009ca8e4) ||
+         (g_unk009ca904 != 0 && area == g_unk009ca904)) &&
+        g_unk009c5b67 < 5 && (f64)qrand() * (f64)(1.0f / 65535.0f) < 16384.0) {
+      char *name = NuSpecialGetName(
+          (nuhspecial_s *)(*(char **)((char *)blowup + 0xb0) + 0x30));
+      if (name != 0 && NuStrIStr(name, "bin") != 0) {
+        FUN_00448f80(g_unk0093646c, (nuvec_s *)((char *)blowup + 0x30), 0,
+                     "rat", 0, 0, 1, 0, 0, 0, 0x10, 0);
+      }
+    }
+  }
+}
+
 struct GIZOBSTACLE_s {
   u8 pad0[0x58];
   f32 trigger_radius; // 0x58
@@ -474,7 +513,6 @@ void FUN_004340d0(void);
 void FUN_00434000(void);
 void FUN_004321c0(void);
 void FUN_00500480(void);
-void FUN_004372c0(void);
 void FUN_004332f0(void);
 void FUN_004321d0(void);
 void FUN_00432200(void);
@@ -2134,7 +2172,7 @@ void InitGameAfterConfig(void) {
   g_unk00a97bb4 = (void *)FUN_00434000;
   g_unk00acb084 = (void *)FUN_004321c0;
   g_unk00ac73ac = (void *)FUN_00500480;
-  g_unk00ac738c = (void *)FUN_004372c0;
+  g_unk00ac738c = (void *)GameBlowUpBlownUpFn_Batman;
   g_unk009c582c = 1;
   g_unk00acb808 = (void *)FUN_004332f0;
   if (g_unk00936e34 != 0) {

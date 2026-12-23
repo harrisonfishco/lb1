@@ -1868,6 +1868,46 @@ struct NUWIND {
 // GLOBAL: LEGOBATMAN 0x00adf6cc
 extern NUWIND *g_unk00adf6cc;
 
+struct Unk71f0e0 {
+  i32 a[8];
+  i32 b[8];
+  i32 f40;
+  i32 f44;
+  i32 f48;
+  f32 f4c;
+  f32 f50;
+  f32 f54, f58, f5c, f60;
+  f32 f64;
+  f32 f68;
+  f32 f6c;
+  f32 f70;
+  f32 f74;
+};
+
+// FUNCTION: LEGOBATMAN 0x0071f0e0
+void FUN_0071f0e0(Unk71f0e0 *p) {
+  if (p) {
+    for (i32 i = 0; i < 8; i++) {
+      p->a[i] = -1;
+      p->b[i] = -1;
+    }
+    p->f4c = 1.0f;
+    p->f40 = 0;
+    p->f50 = 10.0f;
+    p->f44 = 0;
+    p->f48 = -1;
+    p->f54 = 0.0f;
+    p->f58 = 0.0f;
+    p->f5c = 0.0f;
+    p->f60 = 0.0f;
+    p->f64 = 7.5f;
+    p->f68 = 5.0f;
+    p->f6c = 0.5f;
+    p->f70 = 0.2f;
+    p->f74 = 0.5f;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0071f170
 extern "C" void NuWindSetCurrent(NUWIND *wind, u32 index) {
   if (wind == NULL || index >= 8) {

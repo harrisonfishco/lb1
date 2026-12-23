@@ -708,6 +708,31 @@ static int FUN_0062c690(int target, int idx, char *obj) {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x0062c810
+int FUN_0062c810(Unk0062bf60Obj *o) {
+  if (o->target != 0) {
+    switch (g_unk00964bd4[o->index].v[0]) {
+    case 1:
+      if (FUN_0062bf60(o))
+        return 1;
+      break;
+    case 2:
+      if (FUN_0062bff0((Unk0062bff0Obj *)o))
+        return 1;
+      break;
+    case 3:
+      if (FUN_0062c160((Unk0062c160Obj *)o))
+        return 1;
+      break;
+    case 4:
+      if (FUN_0062c0f0((Unk0062c0f0Obj *)o))
+        return 1;
+      break;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0062c880
 void FUN_0062c880(char *obj, int a, int b) {
   if (a != 0 && *(int *)(obj + 0xb68) == 0) {

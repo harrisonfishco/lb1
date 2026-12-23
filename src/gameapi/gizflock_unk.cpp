@@ -312,6 +312,22 @@ static __declspec(noinline) f32 FUN_00665e10(f32 *v) {
 // Keeps FUN_00665e10 alive and static; no caller is known.
 f32 Unk_InlineUser_00665e10(f32 *v) { return FUN_00665e10(v); }
 
+// STUB: LEGOBATMAN 0x00665e30
+static __declspec(noinline) void FUN_00665e30(f32 *in, f32 *out) {
+  f32 len = NuSqrtSafe(in[0] * in[0] + in[2] * in[2]);
+  f32 scale;
+  if (len > 0.000001f) {
+    scale = 1.0f / len;
+  } else {
+    scale = 0.0f;
+  }
+  out[0] = in[0] * scale;
+  out[2] = in[2] * scale;
+}
+
+// Keeps FUN_00665e30 alive and static; no caller is known.
+void Unk_InlineUser_00665e30(f32 *in, f32 *out) { FUN_00665e30(in, out); }
+
 // FUNCTION: LEGOBATMAN 0x00665eb0
 static __declspec(noinline) void FUN_00665eb0(f32 *out, f32 *in, f32 s, f32 c) {
   f32 x = in[0] * c + in[2] * s;

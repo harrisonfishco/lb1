@@ -1203,6 +1203,181 @@ void Move_VEHICLE(GameObject_s *go) {
 }
 #undef VEH_JOINT
 #undef VEH_DATA
+static void ForcePushed_MoveCode(GameObject_s *go);
+static void BeastStartFallCode(GameObject_s *go);
+void FUN_004be910(GameObject_s *o);
+void FUN_005f9b90(GameObject_s *o);
+void FUN_00631960(GameObject_s *o);
+void FUN_004c9e70(GameObject_s *o);
+void FUN_004ccf50(GameObject_s *o);
+void FUN_005d0dd0(GameObject_s *o, u32 a, u32 b, i32 c, u32 d, u32 e, i32 f);
+void FUN_00645f20(void *w, GameObject_s *o);
+void FUN_006386f0(char *object, i32 flag);
+i32 NuAtan2D(f32 x, f32 z);
+extern "C" f32 *_AnimPlaying(void *packet, i32 anim, i32 target, i32 source);
+extern i32 g_unk00ac7454;
+// GLOBAL: LEGOBATMAN 0x00965498
+extern i32 g_unk00965498;
+// GLOBAL: LEGOBATMAN 0x0095f734
+extern u32 g_unk0095f734;
+
+// Stand-in for 0x4bfd50 (lives in batman/jumping_unk.cpp): gives the movement
+// functions here its register convention.
+static void BeastCrushCode(GameObject_s *go) {
+  char *object = (char *)go;
+  if (OF(u8, 0x9db) != 0x3f) {
+    return;
+  }
+  OF(f32, 0x98c) -= FRAMETIME;
+  if (OF(f32, 0x98c) <= 0.0f) {
+    OF(u8, 0x9db) = 0xff;
+    if (OF(u32, 0x9e4) & 0x40) {
+      return;
+    }
+  } else {
+    f32 *frame =
+        AnimPlaying((ANIMPACKET_s *)(object + 8), OF(i16, 0x9d0), 1, 0);
+    if (frame == NULL) {
+      return;
+    }
+    f32 event = AnimListFrame(OF(CHARACTERMODEL_s *, 0x50), OF(i16, 0x9d0), 0);
+    if (!(event >= 1.0f && *frame >= event)) {
+      return;
+    }
+  }
+  if (OF(void *, 0x9a8) != NULL) {
+    KillGameObject(OF(void *, 0x9a8), 2, 0);
+  }
+  OF(u32, 0x1310) &= ~4;
+  OF(u32, 0x9e4) |= 0x40;
+}
+
+// Stand-in for 0x4bfa00 (lives in batman/jumping_unk.cpp): gives the movement
+// functions here its register convention.
+static void FUN_004bfa00(GameObject_s *go) {
+  char *o = (char *)go;
+  f32 previous;
+  f32 time;
+  char *target;
+  i16 animation;
+  if (*(u8 *)(o + 0x9db) != 0x38) {
+    return;
+  }
+  previous = *(f32 *)(o + 0x98c);
+  time = *(f32 *)(o + 0x98c) + FRAMETIME;
+  *(f32 *)(o + 0x98c) = time;
+  if (*(f32 *)(o + 0x998) <= time ||
+      ((animation = *(i16 *)(o + 0x9d0)) != 0x1f &&
+       *(char **)(o + 0x9a8) == NULL)) {
+    goto clear;
+  }
+  target = *(char **)(o + 0x9a8);
+  if (target == NULL || (*(u8 *)(o + 0x9e4) & 0x40) != 0) {
+    return;
+  }
+  if (((void **)*(char **)(*(char **)(o + 0x50) + 0xc))[animation] != NULL) {
+    f32 *frame = _AnimPlaying(o + 8, animation, 1, 0);
+    f32 start;
+    f32 end;
+    if (frame == NULL) {
+      return;
+    }
+    start =
+        AnimListFrame(*(CHARACTERMODEL_s **)(o + 0x50), *(i16 *)(o + 0x9d0), 1);
+    if (!(start >= 1.0f)) {
+      return;
+    }
+    if (!(*frame >= start)) {
+      return;
+    }
+    end =
+        AnimListFrame(*(CHARACTERMODEL_s **)(o + 0x50), *(i16 *)(o + 0x9d0), 2);
+    if (!(end >= 1.0f)) {
+      return;
+    }
+    if (!(*frame <= end)) {
+      return;
+    }
+  } else {
+    f32 halfway = (f32)(*(f32 *)(o + 0x998) * 0.5);
+    if (!(previous < halfway)) {
+      return;
+    }
+    if (!(halfway <= time)) {
+      return;
+    }
+  }
+  i32 joint = *(i8 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x1ec);
+  if (*(u8 *)(o + 0x258) != 0 && joint != -1 &&
+      *(void **)(*(char **)(o + 0x50) + 0x14 + joint * 4) != NULL &&
+      NuVecDistSqr((nuvec_s *)(o + 0xbc8 + joint * 0x40),
+                   (nuvec_s *)(target + 0x80), NULL) > (f64)(0.7f * 0.7f)) {
+    return;
+  }
+  if ((*(u32 *)(*(char **)(*(char **)(target + 0x54) + 0x24) + 0x13c) &
+       0x8000) == 0) {
+    *(u32 *)(o + 0x9e4) |= 0x40;
+    GameAudio_PlaySfx(0x6d, (nuvec_s *)(target + 0x80), 0, 0);
+    g_unk00ac7454 = 1;
+    ObjHitObj(go, target, 2, 0, 0, 1);
+    u16 angle = (u16)NuAtan2D(*(f32 *)(target + 0x80) - *(f32 *)(o + 0x80),
+                              *(f32 *)(target + 0x88) - *(f32 *)(o + 0x88));
+    nuvec_s direction;
+    time = *(f32 *)(*(char **)(*(char **)(target + 0x54) + 0x24) + 0xac);
+    direction.x = NuSinApprox(angle);
+    direction.z = NuSinApprox(angle + 0x4000);
+    *(f32 *)(target + 0x68) = direction.x * time + *(f32 *)(target + 0x68);
+    *(f32 *)(target + 0x70) = time * direction.z + *(f32 *)(target + 0x70);
+  }
+  return;
+clear:
+  *(u8 *)(o + 0x9db) = 0xff;
+}
+
+// FUNCTION: LEGOBATMAN 0x004d8380
+void Move_BEAST(GameObject_s *go) {
+  char *object = (char *)go;
+  FUN_0042de40(go);
+  if (!(OF(u8, 0x130c) & 0x20)) {
+    if (OF(u8, 0x9db) == 0x73) {
+      f32 time = OF(f32, 0x98c) - FRAMETIME;
+      OF(f32, 0x98c) = time;
+      if (time <= 0.0f) {
+        OF(u8, 0x9db) = 0xff;
+      }
+    }
+    FUN_004cffa0(go, 0, 0.0f, 8.0f, 0);
+    KeepWeaponOut(go);
+    FUN_004be910(go);
+    FUN_0065cc60(go);
+    FUN_005f9b90(go);
+    FUN_00631960(go);
+    ForcePushed_MoveCode(go);
+    FUN_004c9e70(go);
+    if (g_unk00965498 != 0) {
+      FUN_006386f0(object, OF(PlayerPad *, 0x112c)->hi & g_unk0095f728);
+    } else {
+      FUN_006386f0(object, OF(PlayerPad *, 0x112c)->hi & g_unk0095f734);
+    }
+    FUN_004bf320(go);
+    FUN_004317e0(go, FRAMETIME);
+    BeastStartFallCode(go);
+    BeastCrushCode(go);
+    FUN_004bfa00(go);
+    f32 time = (OF(u8, 0x1fc) & 0x80) ? 1.0f : 2.0f;
+    FUN_004c2340(go, OF(PlayerPad *, 0x112c)->hi & g_unk0095f72c, 0, 0, 1,
+                 time);
+    FUN_004ccf50(go);
+    FUN_00675b60(go, 0, 0, 0);
+    EngineNoiseCode(go, OF(u8, 0x9db) == 0x17,
+                    (i32) * (f32 *)(OF(char *, 0x112c) + 0x28));
+    FUN_00645f20(WORLD, go);
+    PlayerPad *pad = OF(PlayerPad *, 0x112c);
+    FUN_005d0dd0(go, pad->hi & g_unk0095f728, pad->lo & g_unk0095f728, 0x80, 0,
+                 0, -1);
+    FUN_005de070(WORLD, go);
+  }
+}
 
 void FUN_00500590(void *w, GameObject_s *o, u32 a, f32 b);
 // GLOBAL: LEGOBATMAN 0x00943454
@@ -1306,8 +1481,6 @@ void Move_DRAGBOMB(GameObject_s *object) {
   }
 }
 
-// GLOBAL: LEGOBATMAN 0x0095f734
-extern u32 g_unk0095f734;
 // GLOBAL: LEGOBATMAN 0x00936454
 extern u16 g_unk00936454;
 // GLOBAL: LEGOBATMAN 0x00aca578
@@ -1414,9 +1587,6 @@ i32 FUN_004d9330(GameObject_s *o, u32 a, i32 b, i32 c, i32 d, i32 e);
 void FUN_0040fc20(GameObject_s *o);
 void FUN_004cc4b0(GameObject_s *o, u32 a, i32 b);
 void FUN_004cb910(void);
-void FUN_004ccb30(void);
-void FUN_004bfd50(void);
-void FUN_004bfa00(void);
 void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed);
 void FUN_004b6540(GameObject_s *o, u32 a);
 void FUN_0042f4e0(GameObject_s *o, u32 a, u32 b);
@@ -1939,9 +2109,9 @@ after_move:
     FUN_004cc4b0(object, pad->hi & g_unk0095f730, 0);
   }
   FUN_004cb910();
-  FUN_004ccb30();
-  FUN_004bfd50();
-  FUN_004bfa00();
+  BeastStartFallCode(object);
+  BeastCrushCode(object);
+  FUN_004bfa00(object);
   ElectricShock_MoveCode(object, pb_2c, pb_30);
   FUN_004b6540(object, pb_30);
   FUN_0042f4e0(object, pb_2c, pb_30);

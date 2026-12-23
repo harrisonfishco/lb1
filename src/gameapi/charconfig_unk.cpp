@@ -28,7 +28,11 @@ typedef struct CCLAYER_s {
 typedef struct CHARCONFIG_RUNTIME_s {
   void *layer_fn;  // 0x00
   CCLAYER *layers; // 0x04
-  unsigned char pad8[0x30 - 8];
+  unsigned char pad8[0x20 - 8];
+  f32 wheel_front_x;         // 0x20
+  f32 wheel_front_z;         // 0x24
+  f32 wheel_back_x;          // 0x28
+  f32 wheel_back_z;          // 0x2c
   i8 awkward_locator[4];     // 0x30
   u8 awkward_type[4];        // 0x34
   f32 awkward_radius[3];     // 0x38, slot 3 overlaps headlights[0]
@@ -158,7 +162,8 @@ typedef struct CHARCONFIG_RUNTIME_s {
   i8 cape_layer;              // 0x22a
   unsigned char pad22b[0x22c - 0x22b];
   i8 backpack_layers[4]; // 0x22c
-  unsigned char pad230[0x232 - 0x230];
+  u8 wheel_pivot;        // 0x230
+  u8 pad231;
   u8 phobias;       // 0x232
   u8 chatter_delay; // 0x233
   unsigned char pad234[0x236 - 0x234];
@@ -3340,6 +3345,44 @@ void CC_weight(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x00627830
 void CC_stun_die_chance(NUFPAR *parser) {
   charconfig.runtime->stun_die_chance = NuFabs(NuFParGetFloat(parser));
+}
+
+// FUNCTION: LEGOBATMAN 0x00627fe0
+void CC_wheel_base(NUFPAR *parser) {
+  charconfig.runtime->gcdata_flags |= 0x200000;
+  charconfig.runtime->wheel_pivot = 0;
+  charconfig.runtime->flags &= ~0x100;
+  while (NuFParGetWord(parser) != 0) {
+    if (NuStrICmp(parser->word_buf, "off") == 0) {
+      charconfig.runtime->gcdata_flags &= ~0x200000;
+      return;
+    }
+    if (NuStrICmp(parser->word_buf, "front_x") == 0) {
+      charconfig.runtime->wheel_front_x = NuFabsU(NuFParGetFloat(parser));
+    } else if (NuStrICmp(parser->word_buf, "front_z") == 0) {
+      charconfig.runtime->wheel_front_z = NuFParGetFloat(parser);
+    } else if (NuStrICmp(parser->word_buf, "back_x") == 0) {
+      charconfig.runtime->wheel_back_x = NuFabsU(NuFParGetFloat(parser));
+    } else if (NuStrICmp(parser->word_buf, "back_z") == 0) {
+      charconfig.runtime->wheel_back_z = NuFParGetFloat(parser);
+    } else if (NuStrICmp(parser->word_buf, "pivot") == 0) {
+      if (NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buf, "centre") == 0) {
+          charconfig.runtime->wheel_pivot = 1;
+        } else if (NuStrICmp(parser->word_buf, "back_only") == 0) {
+          charconfig.runtime->wheel_pivot = 2;
+        } else if (NuStrICmp(parser->word_buf, "front_only") == 0) {
+          charconfig.runtime->wheel_pivot = 3;
+        } else if (NuStrICmp(parser->word_buf, "back_to_front") == 0) {
+          charconfig.runtime->wheel_pivot = 4;
+        } else if (NuStrICmp(parser->word_buf, "front_to_back") == 0) {
+          charconfig.runtime->wheel_pivot = 5;
+        }
+      }
+    } else if (NuStrICmp(parser->word_buf, "one_back_wheel") == 0) {
+      charconfig.runtime->flags |= 0x100;
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00627890

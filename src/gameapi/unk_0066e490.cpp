@@ -501,6 +501,42 @@ char *Plug_GetOutputName(GIZMO *gizmo, i32 output_index) {
   return NULL;
 }
 
+// FUNCTION: LEGOBATMAN 0x0066ed10
+i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
+  PLUG *plug = (PLUG *)gizmo->object;
+  switch (output_index) {
+  case 0:
+    if (plug->w2c != 0)
+      return 1;
+    break;
+  case 1:
+    if (plug->w2c & 1)
+      return 1;
+    break;
+  case 2:
+    if (plug->w2c & 2)
+      return 1;
+    break;
+  case 3:
+    if (plug->w2c & 4)
+      return 1;
+    break;
+  case 4:
+    if (plug->w2c & 8)
+      return 1;
+    break;
+  case 5:
+    if (plug->w2c & 0x10)
+      return 1;
+    break;
+  case 6:
+    if (plug->w2c == 0)
+      return 1;
+    break;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0066eda0
 void *Plugs_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
   return GizmoBufferAlloc(buf, buf_end, sizeof(PLUGPROGRESS));

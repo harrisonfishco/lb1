@@ -635,6 +635,8 @@ extern "C" i32 saveload_slotused[];
 
 extern i32 memcard_slot;
 
+extern i32 MENUSFX_MENUNOENTRY;
+
 extern i32 SAVESLOTS;
 
 extern i32 Menu_InHeaderSave;
@@ -1401,6 +1403,29 @@ void Unk_006c0640(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006c0650
 void Unk_006c0650(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006c0660
+void Unk_006c0660(MENU *menu) {
+  if (memcard_cardchanged != 0 || saveload_cardtype != 2) {
+    MenuEnterSave(menu);
+  }
+  i32 slot = menu->selected_column - menu->first_column;
+  if (menu->confirm_pressed != 0) {
+    MenuSFX = g_Unk0099e394;
+    if (menu->selected_row == 0) {
+      if (saveload_slotused[slot] == 0 &&
+          saveload_freespace < SAVESIZE_ADDITIONAL) {
+        MenuSFX = MENUSFX_MENUNOENTRY;
+        return;
+      }
+      memcard_slot = slot;
+      NewMenuBatte(0x3f0, 1, -1);
+    } else if (menu->selected_row == menu->last_row &&
+               Menu_DisableCancel == 0) {
+      NewMenuBatte(0x3f8, 1, -1);
+    }
+  }
+}
 
 // from saga-pc gameapi/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x006c0710

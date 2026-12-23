@@ -25,7 +25,10 @@ TRENCHRUN_s trenchrun;
 // GLOBAL: LEGOBATMAN 0x009cecf4
 extern NuDynamicLight *g_unk_009cecf4;
 
-struct GIZAIMESSAGE_s;
+struct GIZAIMESSAGE_s {
+  u8 pad0[0x28];
+  f32 value;
+};
 extern GIZAIMESSAGE_s *g_unk009ca264;
 struct Unk00503f10View {
   char pad0[0x28];
@@ -65,7 +68,8 @@ extern GameObject_s *g_unk009ce7a0;
 // GLOBAL: LEGOBATMAN 0x009ce990
 static i32 g_unk009ce990;
 extern void *g_unk009ce988;
-extern GameObject_s *g_unk009ce98c;
+// GLOBAL: LEGOBATMAN 0x009ce98c
+static GameObject_s *g_unk009ce98c;
 extern i16 g_unk009364a0;
 extern u16 g_unk009364fc;
 i32 NuSpecialExistsFn(nuhspecial_s *special);
@@ -107,6 +111,133 @@ extern i32 g_unk009ce7d4;
 extern i32 g_unk009ce7d8;
 // GLOBAL: LEGOBATMAN 0x009ce7dc
 extern i32 g_unk009ce7dc;
+
+struct BoltSlotFind;
+BoltSlotFind *Bolt_Find(i32 type, nuvec_s *pos, void *owner);
+void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
+float SeekLinearF(float current, float target, float step);
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+extern "C" void FUN_004015eb(WORLDINFO_s *w, char *op, nuvec_s *a, nuvec_s *b,
+                             f32 f);
+void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
+struct Unk4b5ed0Obj;
+struct Unk4b5ed0Vec;
+void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out);
+void FUN_006921e0(numtx_s *m, i32 *a);
+extern f32 FRAMETIME;
+
+struct Unk004fdce0Bolt {
+  u8 pad0[0x100];
+  i16 platform; // 0x100
+};
+struct Unk502e80Slot {
+  nuvec_s pos;
+  u8 pad[0x40 - 12];
+};
+struct Unk502e80Data {
+  u8 pad0[0x1f0];
+  i8 slot; // 0x1f0
+};
+struct Unk502e80Mid {
+  u8 pad0[0x24];
+  Unk502e80Data *data;
+};
+
+extern Unk004fdce0Bolt *g_unk009ce7b0;
+extern nuvec_s *g_unk009ce7ec;
+// GLOBAL: LEGOBATMAN 0x009ce7f0
+extern nuvec_s g_unk009ce7f0;
+// GLOBAL: LEGOBATMAN 0x009ce808
+extern nuvec_s g_unk009ce808;
+extern f32 g_unk009ce814[];
+// GLOBAL: LEGOBATMAN 0x009ce854
+extern f32 g_unk009ce854;
+// GLOBAL: LEGOBATMAN 0x00aa0560
+extern u16 temp_xrot;
+// GLOBAL: LEGOBATMAN 0x00ab0568
+extern u16 temp_yrot;
+
+// Stand-in for 0x00502690 (lives in unk_005026c0.cpp): gives
+// FortBloxHero_C_Update its register convention.
+static __declspec(noinline) void FUN_00502690(numtx_s *m, i32 x, i32 y) {
+  i32 a[3];
+  a[0] = x;
+  a[1] = y;
+  FUN_006921e0(m, a);
+}
+
+// FUNCTION: LEGOBATMAN 0x00502e80
+void FortBloxHero_C_Update(WORLDINFO_s *world) {
+  if (g_unk009ca264 != 0 && g_unk009ca264->value == 1.0f) {
+    g_unk009ce7b0 = (Unk004fdce0Bolt *)Bolt_Find(-1, 0, g_unk507d70_boss);
+    if (g_unk009ce7b0 != 0 && g_unk009ce7b0->platform != 0 &&
+        (g_unk009ce7d0 != 0 || g_unk009ce7d8 != 0) &&
+        (g_unk009ce7b0->platform == g_unk009ce7d0 ||
+         g_unk009ce7b0->platform == g_unk009ce7d8)) {
+      g_unk009ca264->value = 2.0f;
+      g_unk009ce7ec = NuSpecialGetDrawPos(&g_unk009ce7b8);
+      NuSpecialGetRadius(&g_unk009ce7b8, &g_unk009ce808, &g_unk009ce854);
+      NuVecSub(&g_unk009ce7f0, (nuvec_s *)((u8 *)g_unk009ca23c + 0x58),
+               g_unk009ce7ec);
+      NuVecNorm(&g_unk009ce7f0, &g_unk009ce7f0);
+      NuVecScale(&g_unk009ce7f0, &g_unk009ce7f0, g_unk009ce854);
+      FindAnglesXY(&g_unk009ce7f0, 0, 0);
+      FUN_00502690((numtx_s *)g_unk009ce814, temp_xrot, temp_yrot);
+    }
+  }
+  if (g_unk009ca268 != 0 && g_unk009ca268->value == 1.0f) {
+    g_unk009ce7b0 = (Unk004fdce0Bolt *)Bolt_Find(-1, 0, g_unk507d70_boss);
+    if (g_unk009ce7b0 != 0 && g_unk009ce7b0->platform != 0 &&
+        g_unk009ce7d4 != 0 && g_unk009ce7b0->platform == g_unk009ce7d4) {
+      g_unk009ca268->value = 2.0f;
+      g_unk009ce7ec = NuSpecialGetDrawPos(&g_unk009ce7c4);
+      NuSpecialGetRadius(&g_unk009ce7b8, &g_unk009ce808, &g_unk009ce854);
+      NuVecSub(&g_unk009ce7f0, (nuvec_s *)((u8 *)(&g_unk009ca23c)[1] + 0x58),
+               g_unk009ce7ec);
+      NuVecNorm(&g_unk009ce7f0, &g_unk009ce7f0);
+      NuVecScale(&g_unk009ce7f0, &g_unk009ce7f0, g_unk009ce854);
+      FindAnglesXY(&g_unk009ce7f0, 0, 0);
+      FUN_00502690((numtx_s *)g_unk009ce814, temp_xrot, temp_yrot);
+    }
+  }
+  if (g_unk009c9fd4 == 0) {
+    g_unk009c9fd4 =
+        (char *)GetNamedGameObject(world->aiSys2bf8, (char *)"TheRiddler");
+  }
+  if (g_unk009ca270 != 0 && g_unk009ca270->value == 0.0f &&
+      g_unk009ca274 != 0 && g_unk009ca274->value == 0.0f) {
+    g_unk009ce7dc = 0;
+  } else {
+    g_unk009ce7dc = 1;
+  }
+  if (g_unk009c9fd4 != 0 && g_unk009ca270 != 0 && g_unk009ca274 != 0) {
+    if (g_unk009ca270->value == 1.0f || g_unk009ca274->value == 1.0f) {
+      *(f32 *)(g_unk009c9fd4 + 0x11d4) = SeekLinearF(
+          *(f32 *)(g_unk009c9fd4 + 0x11d4), 1.0f, (f32)(FRAMETIME * 5.0));
+      if (g_unk009ce7dc != 0) {
+        *(u16 *)(g_unk009c9fd4 + 0x1644) += FRAMETIME * 196608.0;
+        f32 dist = NuVecDist(&((GameObject_s *)g_unk009c9fd4)->v80,
+                             &g_unk009c9fd8->v80, 0);
+        nuvec_s from;
+        nuvec_s to;
+        i8 s = (*(Unk502e80Mid **)(g_unk009c9fd4 + 0x54))->data->slot;
+        if (s != -1) {
+          from = ((Unk502e80Slot *)(g_unk009c9fd4 + 0xbc8))[s].pos;
+        }
+        GetUnk4b5ed0Pos((Unk4b5ed0Obj *)g_unk009c9fd8, (Unk4b5ed0Vec *)&to);
+        FUN_004015eb(world, g_unk009c9fd4, &from, &to, dist);
+      } else {
+        *(u16 *)(g_unk009c9fd4 + 0x1644) += FRAMETIME * 65536.0;
+      }
+    } else {
+      *(f32 *)(g_unk009c9fd4 + 0x11d4) = SeekLinearF(
+          *(f32 *)(g_unk507d70_boss + 0x11d4), 0.0f, (f32)(FRAMETIME * 5.0));
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00503420
 void FortBloxHero_C_Reset(WORLDINFO_s *world) {
@@ -528,13 +659,15 @@ void Unk_DestroyLight_00509140(void *) {
 }
 
 struct Unk509160State {
-  char pad0[0x50];
+  nuvec_s pos; // 0x00
+  char pad0c[0x50 - 0xc];
   f32 f50;
-  char pad54[0xc];
-  u16 h60;
-  u16 h62;
-  char pad64[0xc];
+  char pad54[8];
+  u16 h60; // 0x5c
+  u16 h62; // 0x5e
+  char pad60[0x10];
 };
+// GLOBAL: LEGOBATMAN 0x009cec88
 extern Unk509160State g_unk009cec88;
 struct Unk509160Light {
   i32 mode;
@@ -632,11 +765,7 @@ extern GIZAIMESSAGE_s *g_unk009cecc8;
 // GLOBAL: LEGOBATMAN 0x009ceccc
 extern nuvec_s g_unk009ceccc;
 // GLOBAL: LEGOBATMAN 0x009cece8
-extern GIZMOBLOWUP_s *g_unk009cece8;
-// GLOBAL: LEGOBATMAN 0x009cecec
-extern GIZMOBLOWUP_s *g_unk009cecec;
-// GLOBAL: LEGOBATMAN 0x009cecf0
-extern GIZMOBLOWUP_s *g_unk009cecf0;
+extern GIZMOBLOWUP_s *g_unk009cece8[3];
 
 // FUNCTION: LEGOBATMAN 0x00509240
 void RoofBottoms_A_Reset(WORLDINFO_s *world) {
@@ -650,9 +779,9 @@ void RoofBottoms_A_Reset(WORLDINFO_s *world) {
   NuSpecialFind(world->scn140, &g_unk009cecac, "policeBomb", 0);
   g_unk009cecb8 = AIPathFindLocatorSet(world->aiSys2bf8, "Chopper");
   g_unk009cecbc = AIPathFindLocatorSet(world->aiSys2bf8, "Flare");
-  g_unk009cece8 = GizmoBlowUp_FindByName(world, "HelicopterBLOW1");
-  g_unk009cecec = GizmoBlowUp_FindByName(world, "HelicopterBLOW2");
-  g_unk009cecf0 = GizmoBlowUp_FindByName(world, "HelicopterBLOW3");
+  g_unk009cece8[0] = GizmoBlowUp_FindByName(world, "HelicopterBLOW1");
+  g_unk009cece8[1] = GizmoBlowUp_FindByName(world, "HelicopterBLOW2");
+  g_unk009cece8[2] = GizmoBlowUp_FindByName(world, "HelicopterBLOW3");
   g_unk009cecc0 = CheckGizAIMessage(gizaimessagesys, "GoToLocator", 0);
   g_unk009cecc4 = CheckGizAIMessage(gizaimessagesys, "DropFlare", 0);
   g_unk009cecc8 = CheckGizAIMessage(gizaimessagesys, "DropBomb", 0);
@@ -746,6 +875,80 @@ void RoofTops_B_Reset(WORLDINFO_s *world) {
       (char *)GetNamedGameObject(world->aiSys2bf8, "GyroCopter_1");
   g_unk009ca160[0] = (i32)AISysFindArea(world->aiSys2bf8, "NoFlyZone");
   g_unk009ca2dc[0] = (i32)AIPathFindLocator(world->aiSys2bf8, "hele_pickup");
+}
+
+struct Unk00509fe0PathInfo {
+  i32 d[7];
+};
+
+struct AILOCATOR_s {
+  char name[0x10];          // 0x00
+  nuvec_s pos;              // 0x10
+  u16 angle;                // 0x1c
+  u8 pad1e[2];              // 0x1e
+  Unk00509fe0PathInfo path; // 0x20
+  u8 pad3c[0x44 - 0x3c];
+};
+
+struct Unk00509fe0AiSys {
+  u8 pad0[0x244];
+  struct AIAREA_s *areas; // 0x244
+};
+
+struct AIAREA_s {
+  u8 pad0[0x38];
+  Unk00509fe0AiSys *sys; // 0x38
+  u8 pad3c[0x40 - 0x3c];
+};
+
+void KillGameObject(GameObject_s *obj, i32 a, i32 b);
+void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
+                  f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
+                  f32 amp);
+struct Unk5f8e80View;
+i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode);
+void InitSurfaceInfo(GameObject_s *game_object);
+extern nuvec_s v000;
+
+// FUNCTION: LEGOBATMAN 0x00509fe0
+void RoofTops_B_Update(WORLDINFO_s *) {
+  GameObject_s *boss = (GameObject_s *)g_unk507d70_boss;
+  if (boss != NULL && g_unk009ca160[0] != 0 && g_unk009ca2dc[0] != 0 &&
+      (boss->flags1fc & 0x1000) && boss->b257 == 0 &&
+      ((1i64 << ((AIAREA_s *)g_unk009ca160[0] -
+                 ((AIAREA_s *)g_unk009ca160[0])->sys->areas)) &
+       boss->area_mask)) {
+    FUN_0043de90(boss, -1, -1, 1, 0.0f, 0, NULL, 0.0f);
+    KillGameObject((GameObject_s *)g_unk507d70_boss, 2, 0);
+    ((GameObject_s *)g_unk507d70_boss)->position =
+        ((AILOCATOR_s *)g_unk009ca2dc[0])->pos;
+    *(nuvec_s *)((u8 *)g_unk507d70_boss + 0x3dc) =
+        ((GameObject_s *)g_unk507d70_boss)->position;
+    ((GameObject_s *)g_unk507d70_boss)->u246 =
+        ((AILOCATOR_s *)g_unk009ca2dc[0])->angle;
+    ((GameObject_s *)g_unk507d70_boss)->yaw58 =
+        ((AILOCATOR_s *)g_unk009ca2dc[0])->angle;
+    ((GameObject_s *)g_unk507d70_boss)->facing_angle =
+        ((AILOCATOR_s *)g_unk009ca2dc[0])->angle;
+    *(Unk00509fe0PathInfo *)((u8 *)g_unk507d70_boss + 0x3e8) =
+        ((AILOCATOR_s *)g_unk009ca2dc[0])->path;
+    ((GameObject_s *)g_unk507d70_boss)->v98 =
+        ((GameObject_s *)g_unk507d70_boss)->position;
+    ((GameObject_s *)g_unk507d70_boss)->v80 =
+        ((GameObject_s *)g_unk507d70_boss)->v98;
+    ((GameObject_s *)g_unk507d70_boss)->v8c =
+        ((GameObject_s *)g_unk507d70_boss)->v80;
+    ((GameObject_s *)g_unk507d70_boss)->respawn_position =
+        ((GameObject_s *)g_unk507d70_boss)->position;
+    ((GameObject_s *)g_unk507d70_boss)->last_safe_position =
+        ((GameObject_s *)g_unk507d70_boss)->respawn_position;
+    *(nuvec_s *)((u8 *)g_unk507d70_boss + 0x1608) =
+        ((GameObject_s *)g_unk507d70_boss)->last_safe_position;
+    ((GameObject_s *)g_unk507d70_boss)->velocity = v000;
+    InitSurfaceInfo((GameObject_s *)g_unk507d70_boss);
+    SetObjOnSurface((Unk5f8e80View *)g_unk507d70_boss, 0);
+    ((GameObject_s *)g_unk507d70_boss)->area_mask = 0;
+  }
 }
 
 // from saga legoapi/world/levels/episodeIV.cpp
@@ -856,8 +1059,30 @@ struct Unk00492cb0 {
 };
 extern f32 g_unk00851400;
 extern "C" void FUN_005093e0(PART_s *part);
-extern "C" void FUN_00509620(PART_s *part);
+static void FUN_00509620(PART_s *part);
 extern "C" i32 FUN_005f7d00(PART_s *part);
+
+void FUN_004fa2b0(u8 *obj, i32 arg);
+void PlayerTakeHit(GameObject_s *obj, GameObject_s *att);
+void SetFlicker(GameObject_s *object, float duration);
+// GLOBAL: LEGOBATMAN 0x008510bc
+extern f32 g_unk008510bc;
+
+// FUNCTION: LEGOBATMAN 0x00509620
+static void FUN_00509620(PART_s *part) {
+  if (part->force_player_mask == 0) {
+    FUN_004fa2b0((u8 *)part, 0);
+    if (g_unk009cec98 == 2) {
+      PlayerTakeHit(g_unk009cec9c, 0);
+      SetFlicker(g_unk009cec9c, g_unk008510bc);
+      if (g_unk009cec9c->current_hp != 0) {
+        g_unk009cec9c->current_hp--;
+      }
+    }
+  } else if (g_unk_009cecf4 != NULL) {
+    *((u8 *)g_unk_009cecf4 + 4) = 0;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x005096b0
 void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
@@ -935,6 +1160,117 @@ void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
   }
 }
 
+struct AILOCATORSET_s {
+  char name[0x10];
+  i8 locator_count;
+  u8 pad11[3];
+  u8 *locator_entries;
+};
+struct GIZMOBLOWUP_s {
+  u8 pad0[0xa0];
+  u32 flags;
+};
+i32 qrand(void);
+f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+// GLOBAL: LEGOBATMAN 0x009456d8
+extern f32 g_unk009456d8;
+// GLOBAL: LEGOBATMAN 0x009cecdc
+extern f32 g_unk009cecdc;
+// GLOBAL: LEGOBATMAN 0x009cece0
+extern f32 g_unk009cece0;
+
+// STUB: LEGOBATMAN 0x00509a70
+void RoofBottoms_A_Update(WORLDINFO_s *world) {
+  if (g_unk009cec9c != NULL && g_unk009cecbc != NULL) {
+    i32 i;
+    for (i = 0; i < 3; i++) {
+      if (g_unk009cece8[i] != NULL) {
+        g_unk009cece8[i]->flags &= ~0x800000;
+      }
+    }
+    if (g_unk009cecc0 != NULL && g_unk009cecc0->value > 0.0f) {
+      if (g_unk009cecc0->value == 1.0f) {
+        g_unk009cec94 += FRAMETIME * 0.25;
+        if (g_unk009cec94 > 1.0f) {
+          g_unk009cec94 = 1.0f;
+        }
+        g_unk009cec9c->hover_height_override =
+            g_unk009456d4 - (g_unk009456d4 - 0.1f) * g_unk009cec94;
+      } else if (g_unk009cecc0->value == 2.0f) {
+        *(nuvec_s **)((u8 *)g_unk009cec9c + 0x15fc) = &g_unk009ceccc;
+        AILOCATOR_s *loc = *(AILOCATOR_s **)((u8 *)g_unk009cec9c->p4 + 0xa8);
+        if (loc != NULL) {
+          g_unk009ceccc = loc->pos;
+        }
+        g_unk009cecdc = 3.0f;
+        g_unk009cece0 = 3.0f;
+        g_unk009cec9c->hover_height_override = 0.1f;
+      } else {
+        *(nuvec_s **)((u8 *)g_unk009cec9c + 0x15fc) = &g_unk009ceccc;
+        AILOCATOR_s *loc = *(AILOCATOR_s **)((u8 *)g_unk009cec9c->p4 + 0xa8);
+        if (loc != NULL) {
+          g_unk009ceccc = loc->pos;
+        }
+        g_unk009cecdc = 1.0f;
+        g_unk009cece0 = 3.0f;
+        g_unk009cec9c->hover_height_override = 0.0f;
+        if ((g_unk009cec9c->flags1fc & 0x1000) == 0) {
+          g_unk009cecc0->value = 0.0f;
+          for (i = 0; i < 3; i++) {
+            if (g_unk009cece8[i] != NULL) {
+              g_unk009cece8[i]->flags |= 0x800000;
+              GizmoBlowupBlowup(g_unk009cece8[i], 1, -1, -1, 0, 1);
+            }
+          }
+        }
+      }
+    }
+    if (g_unk009cecc4 != NULL && g_unk009cecc4->value == 1.0f) {
+      AILOCATOR_s *cur = *(AILOCATOR_s **)((u8 *)g_unk009cec9c->p4 + 0xa8);
+      u32 j;
+      for (j = 0; j < g_unk009cecb8->locator_count; j++) {
+        if (&(*(AILOCATOR_s **)((u8 *)world->aiSys2bf8 +
+                                0x234))[g_unk009cecb8->locator_entries[j]] ==
+            cur) {
+          break;
+        }
+      }
+      if (j < 4) {
+        g_unk009cec98 = 1;
+        g_unk009cec88.pos =
+            (*(AILOCATOR_s **)((u8 *)world->aiSys2bf8 +
+                               0x234))[g_unk009cecbc->locator_entries[j]]
+                .pos;
+      } else {
+        g_unk009cec98 = 0;
+        i32 n = qrand() % 2;
+        if ((((GameObject_s *)Player[n])->b1fc & 0x80) == 0) {
+          n ^= 1;
+        }
+        g_unk009cec88.pos = ((GameObject_s *)Player[n])->position;
+        for (j = 0; j < 4; j++) {
+          if (NuVecDistSqr(
+                  &g_unk009cec88.pos,
+                  &(*(AILOCATOR_s **)((u8 *)world->aiSys2bf8 +
+                                      0x234))[g_unk009cecbc->locator_entries[j]]
+                       .pos,
+                  NULL) < g_unk009456d8) {
+            g_unk009cec88.pos = g_unk009cec9c->position;
+            g_unk009cec88.pos.y -= 1.0;
+            break;
+          }
+        }
+      }
+      FUN_005096b0(0, g_unk009cec9c, &g_unk009cec88.pos);
+      g_unk009cecc4->value = 0.0f;
+    }
+    if (g_unk009cecc8 != NULL && g_unk009cecc8->value == 1.0f) {
+      FUN_005096b0(1, g_unk009cec9c, &g_unk009cec88.pos);
+      g_unk009cecc8->value = 0.0f;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0050a3e0
 void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
   if (obj != 0 && pos != 0 && NuSpecialExistsFn(&g_unk009ceae0) != 0) {
@@ -983,6 +1319,43 @@ void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
     GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
                       GameAudio_GetPlrSfxBits(obj), 0);
     NewBuzzFrames(obj->p112c->pad0, 2, 0);
+  }
+}
+
+extern u32 g_unk0095f730;
+
+// STUB: LEGOBATMAN 0x0050a6a0
+void FUN_0050a6a0(void) {
+  if (g_unk009cead8 != NULL) {
+    i32 fell = 0;
+    if (g_unk009cead8->position.x < -4.2f) {
+      g_unk009cead8->position.x = -4.2f;
+      *(nuvec_s *)((u8 *)g_unk009cead8 + 0x1608) = g_unk009cead8->position;
+      g_unk009cead8->v8c = *(nuvec_s *)((u8 *)g_unk009cead8 + 0x1608);
+      g_unk009cead8->facing_angle = 0x4000;
+      NuVecZeroInline(&g_unk009cead8->velocity.x);
+      fell = 1;
+    }
+    for (i32 i = 0; i < 2; i++) {
+      GameObject_s *p = (GameObject_s *)Player[i];
+      if (p != NULL && p->b9db == 0x51 && p->techno != NULL &&
+          *(GameObject_s **)((u8 *)p->techno + 0xb8) == g_unk009cead8) {
+        if (fell) {
+          *(i32 *)((u8 *)p->techno + 0x70) = 0;
+          ((GameObject_s *)Player[i])->b9db = -1;
+          return;
+        }
+        if (*(u32 *)((u8 *)p->p112c + 8) & g_unk0095f730) {
+          nuvec_s vec;
+          vec.y = GameShadow(g_unk009cead8, &g_unk009cead8->position, 1.0f, -1);
+          if (g_unk009cead8->position.y > vec.y + (f64)0.2f) {
+            vec.x = g_unk009cead8->position.x;
+            vec.z = g_unk009cead8->position.z;
+            FUN_0050a3e0(g_unk009cead8, &vec);
+          }
+        }
+      }
+    }
   }
 }
 
@@ -1297,6 +1670,21 @@ void EvilSlums_A_Reset(WORLDINFO_s *) {
 // FUNCTION: LEGOBATMAN 0x00510300
 void Unk_00510300(void) {}
 
+// GLOBAL: LEGOBATMAN 0x00851128
+extern f32 g_unk00851128;
+extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
+                       f32 y_scale, f32 z_scale, u32 alignment, u8 red,
+                       u8 green, u8 blue);
+
+// FUNCTION: LEGOBATMAN 0x00510310
+void FUN_00510310(void) {
+  if (g_unk009cef58 != NULL && g_unk009cef58->f28 > 0.0f &&
+      g_unk009cef5c != NULL && ((View_00510220 *)g_unk009cef5c)->f28 == 0.0f) {
+    Text3D((char *)g_unk009cef4c, 0.0f, g_unk00851128, 0.0f, g_unk008510a4,
+           g_unk008510a4, g_unk008510a4, 0, 255, 255, 255);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005103a0
 void FUN_005103a0(void) {
   g_unk009cefb8 = 0;
@@ -1352,6 +1740,49 @@ void FUN_0050a9a0(void) {
 struct __declspec(align(16)) View50b7f0Vec {
   f32 x, y, z, w;
 };
+
+// GLOBAL: LEGOBATMAN 0x009ca30c
+extern char g_unk009ca30c[];
+// GLOBAL: LEGOBATMAN 0x009ca318
+extern char g_unk009ca318[];
+// GLOBAL: LEGOBATMAN 0x009ca324
+extern char g_unk009ca324[];
+// GLOBAL: LEGOBATMAN 0x009ca330
+extern char g_unk009ca330[];
+struct Cam00705500;
+Cam00705500 *NuDynamicLightAlloc(void);
+
+// STUB: LEGOBATMAN 0x0050a9f0
+void EvilArctic_A_Init(WORLDINFO_s *world) {
+  NuSpecialFind(world->scn140, (nuhspecial_s *)g_unk009ca300, "spotlight1null",
+                0);
+  NuSpecialFind(world->scn140, (nuhspecial_s *)g_unk009ca30c, "spotlight2null",
+                0);
+  NuSpecialFind(world->scn140, (nuhspecial_s *)g_unk009ca318, "spotlight1_HL",
+                0);
+  NuSpecialFind(world->scn140, (nuhspecial_s *)g_unk009ca324, "spotlight2_HL",
+                0);
+  NuSpecialFind(world->scn140, (nuhspecial_s *)g_unk009ca330, "arrow_lightson",
+                0);
+  g_unk009cec78 = NULL;
+  g_unk009cec78 = (Unk0050b6a0Obj *)NuDynamicLightAlloc();
+  if (g_unk009cec78 != NULL) {
+    g_unk009cec78->b5 = 1;
+    g_unk009cec78->b6 = 0;
+    g_unk009cec78->mode = 2;
+    g_unk009cec78->f30 = g_unk00945620;
+    g_unk009cec78->f34 = g_unk00945624;
+  }
+  g_unk009ceaec = NULL;
+  g_unk009ceaec = (Unk0050b6a0Obj *)NuDynamicLightAlloc();
+  if (g_unk009ceaec != NULL) {
+    g_unk009ceaec->b5 = 1;
+    g_unk009ceaec->b6 = 0;
+    g_unk009ceaec->mode = 2;
+    g_unk009ceaec->f30 = g_unk00945620;
+    g_unk009ceaec->f34 = g_unk00945624;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x0050ab50
 void FUN_0050ab50(void) {
@@ -1447,30 +1878,6 @@ void Unk_00510500(void) {
 // FUNCTION: LEGOBATMAN 0x00510530
 void Unk_00510530(void) {}
 
-// FUNCTION: LEGOBATMAN 0x00510930
-void FUN_00510930(void) {
-  u8 flags[3];
-  i16 vols[3];
-  vols[0] = -1;
-  vols[1] = -1;
-  vols[2] = -1;
-  flags[0] = 0;
-  flags[1] = 0;
-  flags[2] = 0;
-  if (g_unk009ca268 != NULL && g_unk009ca268->value > 0.0f) {
-    if (g_unk009ced94 != NULL && g_unk009ced94->flags) {
-      flags[0] = g_unk009ced94->flags;
-    }
-    if (g_unk009cefc4 != NULL && g_unk009cefc4->flags) {
-      flags[1] = g_unk009cefc4->flags;
-    }
-    if (g_unk009cedf0 != NULL && g_unk009cedf0->flags) {
-      flags[2] = g_unk009cedf0->flags;
-    }
-    FUN_004e07b0((u16 *)vols, (NUVEC *)flags, NULL, 3, (i32)g_unk009ca300, 0);
-  }
-}
-
 struct Unk510a90W7 {
   u32 w[7];
 };
@@ -1516,6 +1923,119 @@ struct Unk510a90S {
   void *p20;
   GIZMO_s *p24;
 };
+
+// GLOBAL: LEGOBATMAN 0x009ced8c
+extern Unk510a90S g_unk009ced8c;
+// GLOBAL: LEGOBATMAN 0x009cefbc
+extern Unk510a90S g_unk009cefbc;
+// GLOBAL: LEGOBATMAN 0x009cede8
+extern Unk510a90S g_unk009cede8;
+// GLOBAL: LEGOBATMAN 0x009cedb4
+extern i32 g_unk009cedb4;
+// GLOBAL: LEGOBATMAN 0x009cef78
+extern nugscn_s *g_unk009cef78;
+// GLOBAL: LEGOBATMAN 0x00936510
+extern i16 g_unk00936510;
+extern i32 obstacle_gizmotype_id;
+extern char g_unk009ca300[];
+extern GIZAIMESSAGE_s *g_unk009ca264;
+extern Unk00503f10View *g_unk009ca268;
+GIZMO_s *GizmoFindByData(GIZMOSYS_s *gizmo_sys, i32 type_id, void *data);
+struct nugscn_s *IconScene_FindById(i32 id);
+
+// FUNCTION: LEGOBATMAN 0x00510540
+void EvilSlums_D_Reset(WORLDINFO_s *world) {
+  g_unk009ced8c.pad4 =
+      (u32)GizObstacle_FindByName(world->giz_obstacle_sys, "HATCH3");
+  g_unk009cefbc.pad4 =
+      (u32)GizObstacle_FindByName(world->giz_obstacle_sys, "HATCH2");
+  g_unk009cede8.pad4 =
+      (u32)GizObstacle_FindByName(world->giz_obstacle_sys, "HATCH1");
+  g_unk009ced8c.p8 =
+      (Unk510a90Blow *)GizmoBlowUp_FindByName(world, "Truck_blow_up3");
+  g_unk009cefbc.p8 =
+      (Unk510a90Blow *)GizmoBlowUp_FindByName(world, "Truck_blow_up2");
+  g_unk009cede8.p8 =
+      (Unk510a90Blow *)GizmoBlowUp_FindByName(world, "Truck_blow_up1");
+  g_unk009ced8c.pc =
+      (Unk510a90Blow *)GizmoBlowUp_FindByName(world, "truck_carcus1");
+  g_unk009cefbc.pc =
+      (Unk510a90Blow *)GizmoBlowUp_FindByName(world, "truck_carcus2");
+  g_unk009cede8.pc =
+      (Unk510a90Blow *)GizmoBlowUp_FindByName(world, "truck_carcus3");
+  g_unk009ced8c.p1c =
+      (Unk510a90Src *)GetNamedGameObject(world->aiSys2bf8, "CopCab_1");
+  g_unk009cefbc.p1c =
+      (Unk510a90Src *)GetNamedGameObject(world->aiSys2bf8, "CopCab_2");
+  g_unk009cede8.p1c =
+      (Unk510a90Src *)GetNamedGameObject(world->aiSys2bf8, "CopCab_3");
+  g_unk009ced8c.p20 = GetNamedGameObject(world->aiSys2bf8, "CopTrailer_1");
+  g_unk009cefbc.p20 = GetNamedGameObject(world->aiSys2bf8, "CopTrailer_2");
+  g_unk009cede8.p20 = GetNamedGameObject(world->aiSys2bf8, "CopTrailer_3");
+  g_unk009ced8c.p10 =
+      (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "SwapTrailer1", 0);
+  g_unk009cefbc.p10 =
+      (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "SwapTrailer2", 0);
+  g_unk009cede8.p10 =
+      (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "SwapTrailer3", 0);
+  g_unk009ced8c.p14 =
+      (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "Hatch3Invul", 0);
+  g_unk009cefbc.p14 =
+      (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "Hatch2Invul", 0);
+  g_unk009cede8.p14 =
+      (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "Hatch1Invul", 0);
+  g_unk009ced8c.p18 =
+      (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "CabBlownUp1", 0);
+  g_unk009cefbc.p18 =
+      (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "CabBlownUp2", 0);
+  g_unk009cede8.p18 =
+      (Unk510a90State *)CheckGizAIMessage(gizaimessagesys, "CabBlownUp3", 0);
+  g_unk009ced8c.p0 =
+      (Unk510a90Cam *)AIPathFindLocator(world->aiSys2bf8, "CabLoc1");
+  g_unk009cefbc.p0 =
+      (Unk510a90Cam *)AIPathFindLocator(world->aiSys2bf8, "CabLoc2");
+  g_unk009cede8.p0 =
+      (Unk510a90Cam *)AIPathFindLocator(world->aiSys2bf8, "CabLoc3");
+  g_unk009ced8c.p24 = GizmoFindByData(
+      world->gizmoSys2b0c, obstacle_gizmotype_id, (void *)g_unk009ced8c.pad4);
+  g_unk009cefbc.p24 = GizmoFindByData(
+      world->gizmoSys2b0c, obstacle_gizmotype_id, (void *)g_unk009cefbc.pad4);
+  g_unk009cede8.p24 = GizmoFindByData(
+      world->gizmoSys2b0c, obstacle_gizmotype_id, (void *)g_unk009cede8.pad4);
+  g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "Visible", 0);
+  g_unk009ca268 =
+      (Unk00503f10View *)CheckGizAIMessage(gizaimessagesys, "BeginConvoy", 0);
+  g_unk009ca26c = CheckGizAIMessage(gizaimessagesys, "StopPlayingHint", 0);
+  g_unk009cedb4 = g_unk00936510;
+  g_unk009cef78 = IconScene_FindById(g_unk009cedb4);
+  NuSpecialFind(g_unk009cef78, (nuhspecial_s *)g_unk009ca300,
+                "ICON_POLICETRUCK", 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x00510930
+void FUN_00510930(void) {
+  u8 flags[3];
+  i16 vols[3];
+  vols[0] = -1;
+  vols[1] = -1;
+  vols[2] = -1;
+  flags[0] = 0;
+  flags[1] = 0;
+  flags[2] = 0;
+  if (g_unk009ca268 != NULL && g_unk009ca268->value > 0.0f) {
+    if (g_unk009ced94 != NULL && g_unk009ced94->flags) {
+      flags[0] = g_unk009ced94->flags;
+    }
+    if (g_unk009cefc4 != NULL && g_unk009cefc4->flags) {
+      flags[1] = g_unk009cefc4->flags;
+    }
+    if (g_unk009cedf0 != NULL && g_unk009cedf0->flags) {
+      flags[2] = g_unk009cedf0->flags;
+    }
+    FUN_004e07b0((u16 *)vols, (NUVEC *)flags, NULL, 3, (i32)g_unk009ca300, 0);
+  }
+}
+
 void GizmoSetVisibility(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 visible, i32 a);
 void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
 void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
@@ -1588,6 +2108,37 @@ void FUN_00510a90(Unk510a90S *s, WORLDINFO_s *wi) {
   }
   if ((s->pc->flags & 1) != 0)
     GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)s->pc, 0);
+}
+
+void Hint_SetComplete(i32 id);
+
+// FUNCTION: LEGOBATMAN 0x00510d90
+void FUN_00510d90(WORLDINFO_s *wi) {
+  if (g_unk009ca264 != NULL && ((Unk504850Msg *)g_unk009ca264)->value == 0.0f) {
+    GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009ced8c.p8, 0);
+    GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009cefbc.p8, 0);
+    GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009cede8.p8, 0);
+    GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009ced8c.pc, 0);
+    GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009cefbc.pc, 0);
+    GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)g_unk009cede8.pc, 0);
+    GizmoSetVisibility(wi->gizmoSys2b0c, g_unk009ced8c.p24, 0, 1);
+    GizmoSetVisibility(wi->gizmoSys2b0c, g_unk009cefbc.p24, 0, 1);
+    GizmoSetVisibility(wi->gizmoSys2b0c, g_unk009cede8.p24, 0, 1);
+    if (g_unk009cede8.p1c != NULL)
+      ((GameObject_s *)g_unk009cede8.p1c)->respawnable = 0;
+    if (g_unk009cefbc.p1c != NULL)
+      ((GameObject_s *)g_unk009cefbc.p1c)->respawnable = 0;
+    if (g_unk009ced8c.p1c != NULL)
+      ((GameObject_s *)g_unk009ced8c.p1c)->respawnable = 0;
+    ((Unk504850Msg *)g_unk009ca264)->value = 1.0f;
+  }
+  if (g_unk009ca26c != NULL && ((Unk504850Msg *)g_unk009ca26c)->value == 1.0f) {
+    Hint_SetComplete(0x1e7);
+    ((Unk504850Msg *)g_unk009ca26c)->value = 2.0f;
+  }
+  FUN_00510a90(&g_unk009ced8c, wi);
+  FUN_00510a90(&g_unk009cefbc, wi);
+  FUN_00510a90(&g_unk009cede8, wi);
 }
 
 // FUNCTION: LEGOBATMAN 0x00510f40
@@ -1717,7 +2268,7 @@ struct Unk508b40Part {
 extern nuhspecial_s g_unk009cea98;
 extern f32 g_unk0085e648;
 extern nuvec_s v000;
-extern "C" void g_unk00508a10(PART_s *part);
+static void FUN_00508a10(PART_s *part);
 extern "C" void g_unk005f7cc0(PART_s *part);
 extern "C" void g_unk005f8a00(PART_s *part);
 void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
@@ -1746,7 +2297,7 @@ extern GIZAIMESSAGE_s *g_unk009ceab4;
 // GLOBAL: LEGOBATMAN 0x009ceab8
 extern f32 g_unk009ceab8;
 // GLOBAL: LEGOBATMAN 0x009ceabc
-extern i16 g_unk009ceabc;
+extern u16 g_unk009ceabc;
 
 // FUNCTION: LEGOBATMAN 0x00508920
 void Zoo_D_Reset(WORLDINFO_s *world) {
@@ -1759,6 +2310,42 @@ void Zoo_D_Reset(WORLDINFO_s *world) {
   g_unk009ceab4 = CheckGizAIMessage(gizaimessagesys, "Sabotage", 0);
   g_unk009ceab8 = 0.0f;
   g_unk009ceabc = 0;
+}
+
+struct Unk00508a10Part {
+  u8 pad0[0x228];
+  f32 f228;
+  f32 f22c;
+  f32 f230;
+};
+struct Unk00508a10Blowup {
+  u8 pad0[0x54];
+  nuvec_s pos; // 0x54
+};
+// GLOBAL: LEGOBATMAN 0x008510a8
+extern const f64 g_unk008510a8;
+void KillPart(void *part, i32 reason);
+
+// FUNCTION: LEGOBATMAN 0x00508a10
+static void FUN_00508a10(PART_s *part) {
+  Unk00508a10Part *view = (Unk00508a10Part *)part;
+  f32 t = part->reflection_height - FRAMETIME;
+  part->reflection_height = t;
+  if (t <= 0.0f) {
+    part->reflection_height = part->f100 * g_unk008510a8;
+    if (view->f228 == 0.0f) {
+      view->f228 = 1.0f;
+      *(nuhspecial_s *)&part->special = g_unk009ceaa4;
+    } else {
+      view->f228 = 0.0f;
+      *(nuhspecial_s *)&part->special = g_unk009cea98;
+    }
+  }
+  if (view->f230 == 1.0f && g_unk009cea94 != 0 &&
+      part->pos.x < ((Unk00508a10Blowup *)g_unk009cea94)->pos.y) {
+    KillPart(part, 0);
+    GizmoBlowupBlowup(g_unk009cea94, 1, 0, 1, 0, 1);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00508b40
@@ -1791,7 +2378,7 @@ void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
     part.padc[1] = 0;
     part.start_radius = part.start_radius * g_unk008513c0;
     part.flicker = 1;
-    part.pad48[1] = (u32)g_unk00508a10;
+    part.pad48[1] = (u32)FUN_00508a10;
     part.pad50 = (u32)g_unk005f7cc0;
     part.flags = 0x10000390;
     if (mode != 1)
@@ -1814,6 +2401,97 @@ void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
     GameAudio_PlaySfx(0x91, (nuvec_s *)((u8 *)obj->techno + 0x10),
                       GameAudio_GetPlrSfxBits(obj), 0);
     NewBuzzFrames(obj->p112c->pad0, 2, 0);
+  }
+}
+
+i32 qrand(void);
+// GLOBAL: LEGOBATMAN 0x009456d0
+extern f32 g_unk009456d0;
+// The Zoo level's state block, zeroed by Zoo_D_Init (g_unk009cea80).
+struct Unk00508e60State {
+  u8 pad00[0x3e];
+  u8 candidates[10]; // 0x3e
+  u8 used[4];        // 0x48
+};
+
+struct Unk00508e60Locator {
+  u8 pad00[0x10];
+  nuvec_s pos; // 0x10
+  u8 pad1c[0x44 - 0x1c];
+};
+struct Unk00508e60Sys {
+  u8 pad00[0x234];
+  Unk00508e60Locator *locators; // 0x234
+};
+struct Unk00508e60Set {
+  u8 pad00[0x10];
+  i8 count; // 0x10
+  u8 pad11[0x14 - 0x11];
+  u8 *indices; // 0x14
+};
+struct Unk00508e60Msg {
+  u8 pad00[0x28];
+  f32 value; // 0x28
+};
+struct Unk00508e60Blowup {
+  u8 pad00[0x58];
+  nuvec_s pos; // 0x58
+};
+
+// STUB: LEGOBATMAN 0x00508e60
+void FUN_00508e60(WORLDINFO_s *world) {
+  if (g_unk009cea8c == 0 || g_unk009cea90 == 0 || g_unk009ceab0 == 0)
+    return;
+
+  if (((Unk00508e60Msg *)g_unk009ceab0)->value == 1.0f) {
+    if (g_unk009ceabc < 3) {
+      // The first bomb and the later ones have their own arms, identical here.
+      g_unk009ceab8 += g_unk009ceabc == 0 ? FRAMETIME : FRAMETIME;
+      if (g_unk009ceab8 > 1.0f) {
+        nuvec_s pos = ((GameObject_s *)Player[qrand() % 2])->position;
+        i32 n = 0;
+        for (i32 i = 0; i < ((Unk00508e60Set *)g_unk009cea90)->count; i++) {
+          if (NuVecDistSqr(
+                  &pos,
+                  &((Unk00508e60Sys *)world->aiSys2bf8)
+                       ->locators[((Unk00508e60Set *)g_unk009cea90)->indices[i]]
+                       .pos,
+                  0) < g_unk009456d0) {
+            i32 j;
+            for (j = 0; j < g_unk009ceabc; j++) {
+              if (((Unk00508e60State *)g_unk009cea80)->used[j] == i)
+                break;
+            }
+            if (j == g_unk009ceabc)
+              ((Unk00508e60State *)g_unk009cea80)->candidates[n++] = i;
+          }
+        }
+        if (n != 0) {
+          i32 r = qrand() % n;
+          ((Unk00508e60State *)g_unk009cea80)->used[g_unk009ceabc] =
+              ((Unk00508e60State *)g_unk009cea80)->candidates[r];
+          *(nuvec_s *)g_unk009cea80 =
+              ((Unk00508e60Sys *)world->aiSys2bf8)
+                  ->locators[((Unk00508e60Set *)g_unk009cea90)
+                                 ->indices[((Unk00508e60State *)g_unk009cea80)
+                                               ->candidates[r]]]
+                  .pos;
+          FUN_00508b40(0, g_unk009cea8c, (nuvec_s *)g_unk009cea80);
+          g_unk009ceabc++;
+          g_unk009ceab8 = 0.0f;
+        }
+      }
+    }
+  } else {
+    g_unk009ceab8 = 0.0f;
+    g_unk009ceabc = 0;
+    if (g_unk009ceab4 != 0 &&
+        ((Unk00508e60Msg *)g_unk009ceab4)->value == 1.0f &&
+        g_unk009cea94 != 0) {
+      *(nuvec_s *)g_unk009cea80 = ((Unk00508e60Blowup *)g_unk009cea94)->pos;
+      FUN_00508b40(1, g_unk009cea8c, (nuvec_s *)g_unk009cea80);
+      ((Unk00508e60Msg *)g_unk009ceab4)->value = 0.0f;
+    }
   }
 }
 
@@ -2198,6 +2876,52 @@ void FortBloxHero_B_Init(WORLDINFO_s *wi) {
   g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "InLaserRoom", 0);
 }
 
+extern char *g_unk00ab3960[8];
+void FUN_00449a10(struct AISYS *system, nuvec_s *position, void *path_info,
+                  nuvec_s *path_position, struct AIPATH *path);
+// The original pushes a sixth argument (0xff) that the definition never reads.
+typedef void (*Unk00449a10Fn)(struct AISYS *, nuvec_s *, void *, nuvec_s *,
+                              struct AIPATH *, i32);
+
+// A macro: the original reads the locator global again for every access.
+#define UNK_00502810_LANE(special, locator)                                    \
+  if (NuSpecialExistsFn(&special)) {                                           \
+    locator->pos = *NuSpecialGetDrawPos(&special);                             \
+    locator->pos.z -= 1.0;                                                     \
+    locator->pos.y = GameShadow(NULL, &locator->pos, 0.2f, -1);                \
+    ((Unk00449a10Fn)FUN_00449a10)((struct AISYS *)world->aiSys2bf8,            \
+                                  &locator->pos, &locator->path,               \
+                                  &locator->pos, NULL, 0xff);                  \
+  }
+
+// FUNCTION: LEGOBATMAN 0x00502810
+void FortBloxHero_B_Update(WORLDINFO_s *world) {
+  i32 count = 0;
+  GameObject_s *found = NULL;
+  if (g_unk009ce9f0 != NULL && g_unk009ce9f4 != NULL && g_unk009ce9f8 != NULL &&
+      g_unk009ce9fc != NULL) {
+    for (i32 i = 0; i < 8; ++i) {
+      GameObject_s *player = (GameObject_s *)g_unk00ab3960[i];
+      if (player != NULL) {
+        u32 flags = player->flags1fc;
+        if ((flags & 0x1000) && player->b257 == 0 && (flags & 0x80)) {
+          if (++count >= 2) {
+            return;
+          }
+          found = player;
+        }
+      }
+    }
+    if (found != NULL && g_unk009ca264 != NULL &&
+        ((Unk504850Msg *)g_unk009ca264)->value == 1.0f) {
+      UNK_00502810_LANE(g_unk009ce960, g_unk009ce9f0);
+      UNK_00502810_LANE(g_unk009ce994, g_unk009ce9f4);
+      UNK_00502810_LANE(g_unk009ce7a4, g_unk009ce9f8);
+      UNK_00502810_LANE(g_unk009ce8c4, g_unk009ce9fc);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00502b60
 void FortBloxHero_B_Reset(WORLDINFO_s *wi) {
   g_unk009ce9f0 = AIPathFindLocator(wi->aiSys2bf8, "ElectricFloor_1");
@@ -2210,12 +2934,86 @@ void FortBloxHero_B_Reset(WORLDINFO_s *wi) {
   NuSpecialFind(wi->scn140, &g_unk009ce8c4, "Coils_Lane4", 0);
 }
 
+struct Unk004fdce0Bolt;
+Unk004fdce0Bolt *FUN_005ebf50(char *owner, nuvec_s *pos, f32 *mtx, i32 type_id,
+                              u32 hit_flags);
+// GLOBAL: LEGOBATMAN 0x009ce7b0
+extern Unk004fdce0Bolt *g_unk009ce7b0;
+// GLOBAL: LEGOBATMAN 0x009ce7b4
+extern Unk004fdce0Bolt *g_unk009ce7b4;
+// GLOBAL: LEGOBATMAN 0x009ce7ec
+extern nuvec_s *g_unk009ce7ec;
+// GLOBAL: LEGOBATMAN 0x009ce814
+extern f32 g_unk009ce814[];
+// GLOBAL: LEGOBATMAN 0x00961c50
+extern i32 g_unk00961c50;
+
+// FUNCTION: LEGOBATMAN 0x00502c60
+void FUN_00502c60(Unk004fdce0Bolt *bolt) {
+  if (g_unk009ce7b0 != NULL && g_unk009ce7b0 == bolt && g_unk009ce7ec != NULL &&
+      g_unk009ca264 != NULL && ((Unk504850Msg *)g_unk009ca264)->value == 2.0f) {
+    g_unk009ce7b4 =
+        FUN_005ebf50(0, g_unk009ce7ec, g_unk009ce814, g_unk00961c50, 0x10);
+    ((Unk504850Msg *)g_unk009ca264)->value = 3.0f;
+  }
+  if (g_unk009ce7b4 != NULL && g_unk009ce7b4 == bolt && g_unk009ca264 != NULL &&
+      ((Unk504850Msg *)g_unk009ca264)->value == 3.0f) {
+    *(u32 *)((u8 *)g_unk009ca23c + 0xa0) |= 0x800000;
+    GizmoBlowupBlowup(g_unk009ca23c, 1, 0, 1, 0, 1);
+    ((Unk504850Msg *)g_unk009ca264)->value = 4.0f;
+    g_unk009ce7b0 = NULL;
+    g_unk009ce7b4 = NULL;
+    return;
+  }
+  if (g_unk009ce7b0 != NULL && g_unk009ce7b0 == bolt && g_unk009ce7ec != NULL &&
+      g_unk009ca268 != NULL && ((Unk504850Msg *)g_unk009ca268)->value == 2.0f) {
+    g_unk009ce7b4 =
+        FUN_005ebf50(0, g_unk009ce7ec, g_unk009ce814, g_unk00961c50, 0x10);
+    ((Unk504850Msg *)g_unk009ca268)->value = 3.0f;
+  }
+  if (g_unk009ce7b4 != NULL && g_unk009ce7b4 == bolt && g_unk009ca268 != NULL &&
+      ((Unk504850Msg *)g_unk009ca268)->value == 3.0f) {
+    *(u32 *)((u8 *)(&g_unk009ca23c)[1] + 0xa0) |= 0x800000;
+    GizmoBlowupBlowup((&g_unk009ca23c)[1], 1, 0, 1, 0, 1);
+    ((Unk504850Msg *)g_unk009ca268)->value = 4.0f;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00504100
 void BotanicGardens_B_Reset(WORLDINFO_s *wi) {
   FUN_005f8b20((int *)&g_unk009623b4);
   SurfaceMaskOn((u32 *)&g_unk00aca1f8);
   g_unk009ca180 = GizmoFindByName(wi->gizmoSys2b0c, g_unk0095fb5c, "techno1");
   g_unk009ca23c = GizmoBlowUp_FindByName(wi, "bomb_dropb1");
+}
+
+extern u16 g_unk009363fc;
+struct ANIMPACKET_s;
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+void GizObstacles_AddTrigger(nuvec_s *pos, i32 type);
+
+// FUNCTION: LEGOBATMAN 0x00504160
+void FUN_00504160(WORLDINFO_s *wi) {
+  for (i32 i = 0; i < HIGHGAMEOBJECT; i++) {
+    if ((u16)Obj[i].type15b0 == g_unk009363fc && Obj[i].b9db == 0x17) {
+      Obj[i].process_when_deactivated = 1;
+      Obj[i].b9db = -1;
+    } else if ((u16)Obj[i].type15b0 == g_unk009363fc &&
+               (*(u32 *)((u8 *)g_unk009ca23c + 0xa0) & 0x4000) &&
+               Obj[i].b9db == 0x73 && Obj[i].s9d0 == 0xb8) {
+      f32 *t =
+          AnimPlaying((ANIMPACKET_s *)((u8 *)&Obj[i] + 8), Obj[i].s9d0, 1, 0);
+      if (*t > 10.0f)
+        NuMtxSetTranslation((numtx_s *)g_unk009ca23c,
+                            (nuvec_s *)((u8 *)&Obj[i] + 0xc08));
+    }
+  }
+  if (g_unk009ca180 != NULL) {
+    u8 *o = *(u8 **)g_unk009ca180;
+    if (o != NULL && wi->grabber_sys != NULL && (o[0x8b] & 1) &&
+        *(i32 *)(o + 0x70) != 0)
+      GizObstacles_AddTrigger((nuvec_s *)((u8 *)wi->grabber_sys + 0x58c), 0x20);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005042e0
@@ -2264,6 +3062,39 @@ void FUN_00504390(Unk00504390Obj *obj, Unk00504390Out *out) {
       obj->state = -1;
     }
   }
+}
+
+char *FUN_005cab70(struct Unk005cab70Obj *obj, const char *name);
+// GLOBAL: LEGOBATMAN 0x009c9fd0
+extern GameObject_s *g_unk009c9fd0;
+
+// FUNCTION: LEGOBATMAN 0x005043f0
+void BotanicGardens_D_Update(WORLDINFO_s *world) {
+  AILOCATOR_s *mouth1 = AIPathFindLocator(world->aiSys2bf8, "PLANTMOUTH1");
+  AILOCATOR_s *mouth2 = AIPathFindLocator(world->aiSys2bf8, "PLANTMOUTH2");
+  AILOCATOR_s *mouth3 = AIPathFindLocator(world->aiSys2bf8, "PLANTMOUTH3");
+
+  if (g_unk009c9fc0 == 0 || g_unk009c9fc4 == 0 || g_unk009c9fc8 == 0) {
+    g_unk009c9fc0 =
+        (Unk504850Giz *)FUN_005cab70((struct Unk005cab70Obj *)world, "BOMB_A");
+    g_unk009c9fc4 =
+        (Unk504850Giz *)FUN_005cab70((struct Unk005cab70Obj *)world, "BOMB_B");
+    g_unk009c9fc8 =
+        (Unk504850Giz *)FUN_005cab70((struct Unk005cab70Obj *)world, "BOMB_C");
+    GizBuildit_SetVisibility((GIZBUILDIT *)g_unk009c9fc0, 0);
+    GizBuildit_SetVisibility((GIZBUILDIT *)g_unk009c9fc4, 0);
+    GizBuildit_SetVisibility((GIZBUILDIT *)g_unk009c9fc8, 0);
+  }
+
+  if (g_unk009c9fd0 == 0 || g_unk009c9fd4 == 0 || g_unk009c9fd8 == 0) {
+    g_unk009c9fd0 = GetNamedGameObject(world->aiSys2bf8, "Plant1");
+    g_unk009c9fd4 = (char *)GetNamedGameObject(world->aiSys2bf8, "Plant2");
+    g_unk009c9fd8 = GetNamedGameObject(world->aiSys2bf8, "Plant3");
+  }
+
+  FUN_00504390((Unk00504390Obj *)g_unk009c9fd0, (Unk00504390Out *)mouth1);
+  FUN_00504390((Unk00504390Obj *)g_unk009c9fd4, (Unk00504390Out *)mouth2);
+  FUN_00504390((Unk00504390Obj *)g_unk009c9fd8, (Unk00504390Out *)mouth3);
 }
 
 // FUNCTION: LEGOBATMAN 0x00504680
@@ -2877,6 +3708,74 @@ void FUN_00505b70() {
       }
     }
   }
+}
+
+extern GameObject_s *player;
+extern GameObject_s *player2;
+// GLOBAL: LEGOBATMAN 0x009364ec
+extern u16 g_unk009364ec;
+// GLOBAL: LEGOBATMAN 0x009364f0
+extern u16 g_unk009364f0;
+
+#define UNK_PADCHECK(obj, msg, id)                                             \
+  if (obj != NULL && msg != NULL && ((Unk504850Msg *)msg)->value != 0.0f) {    \
+    if (((Unk504850Msg *)msg)->value == 1.0f && (u16)player->type15b0 == id)   \
+      obj->flags &= 0xffffbfff;                                                \
+    if (((Unk504850Msg *)msg)->value == 2.0f && (u16)player2->type15b0 == id)  \
+      obj->flags &= 0xffffbfff;                                                \
+  }
+
+// FUNCTION: LEGOBATMAN 0x00506af0
+void FUN_00506af0(void) {
+  UNK_PADCHECK(g_fa0, g_unk009ca264, g_unk009364f0);
+  UNK_PADCHECK(g_fa1, g_unk009ca268, g_unk009364ec);
+  FUN_00505b70();
+}
+
+// GLOBAL: LEGOBATMAN 0x009ce864
+extern nuvec_s g_unk009ce864;
+
+struct Unk00506c50Anim {
+  u8 pad0[0x4c];
+  f32 f4c;
+};
+
+// FUNCTION: LEGOBATMAN 0x00506c50
+void FUN_00506c50(void) {
+  Unk00504390Out *out = (Unk00504390Out *)g_unk009ce988;
+  if (out != NULL && g_unk009ce98c != NULL) {
+    g_unk009ce864 = *(nuvec_s *)((u8 *)g_unk009ce98c + 0xc08);
+    if (g_unk009ce864.z != 0.0f && g_unk009ce864.x != 0.0f) {
+      out->pos = g_unk009ce864;
+    }
+  }
+  if (g_unk009ce98c != NULL) {
+    if (*((u8 *)g_unk009ce98c + 0x257) == 0) {
+      if (g_unk009ca264 != NULL &&
+          ((Unk504850Msg *)g_unk009ca264)->value <= 0.0f &&
+          g_unk009ce98c->b9db != 0x17) {
+        DeactivatePlayer(g_unk009ce98c, 15.0f, 0);
+        if (NuSpecialExistsFn(&g_unk009ce914) &&
+            NuSpecialExistsFn(&g_unk009ce908) &&
+            !NuSpecialGetVisibilityFn(&g_unk009ce914)) {
+          NuSpecialSetVisibility(&g_unk009ce914, 1);
+          ((Unk00506c50Anim *)NuSpecialGetInstAnim(&g_unk009ce914))->f4c =
+              ((Unk00506c50Anim *)NuSpecialGetInstAnim(&g_unk009ce908))->f4c;
+        }
+      }
+      if (g_unk009ce98c->b9db == 0x17) {
+        ((Unk504850Msg *)g_unk009ca264)->value = 15.0f;
+        StreetsChase_VanParticles((char *)g_unk009ce98c, 0);
+        StreetsChase_VanParticles((char *)g_unk009ce98c, 4);
+        StreetsChase_VanParticles((char *)g_unk009ce98c, 5);
+      } else if (NuSpecialGetVisibilityFn(&g_unk009ce914)) {
+        NuSpecialSetVisibility(&g_unk009ce914, 0);
+      }
+    }
+  } else {
+    g_unk009ce98c = FindGameObject(g_unk009364a0, 1, 0, 0, 0);
+  }
+  FUN_00505b70();
 }
 
 #include "../nu2api/nufile/nufpar.h"
@@ -4917,7 +5816,7 @@ tail:
 }
 
 // FUNCTION: LEGOBATMAN 0x0060cea0
-void GameDrawMenuEntry(MENU_s *menu, char *text) {
+__declspec(noinline) void GameDrawMenuEntry(MENU_s *menu, char *text) {
   if (Paused != 0) {
     dme_align = PauseMenus_Align;
     menu->draw_x = PauseMenus_X;
@@ -6161,6 +7060,43 @@ void FUN_0060f2c0(Unk0060f2c0Menu *menu) {
     }
   } else if (menu->i68 != 0) {
     BackupMenu();
+  }
+}
+
+struct Unk0060f330Menu {
+  u8 pad0[0xa];
+  i16 s0a; // 0x0a
+  u8 padc[2];
+  i16 s0e; // 0x0e
+  u8 pad10[2];
+  i16 s12; // 0x12
+  u8 pad14[0x90 - 0x14];
+  f32 f90; // 0x90
+  f32 draw_x;
+  f32 f98; // 0x98
+  u8 pad9c[0xa4 - 0x9c];
+  f32 fa4; // 0xa4
+};
+// GLOBAL: LEGOBATMAN 0x009630d0
+extern f32 g_unk009630d0;
+// GLOBAL: LEGOBATMAN 0x0099e3cc
+extern f32 g_unk0099e3cc;
+// GLOBAL: LEGOBATMAN 0x0099e3e0
+extern f32 dme_sy;
+
+// FUNCTION: LEGOBATMAN 0x0060f330
+void FUN_0060f330(Unk0060f330Menu *menu) {
+  char buf[0x100];
+  menu->f90 = g_unk009630d0;
+  menu->fa4 =
+      (f32)(menu->s12 - menu->s0e) * g_unk0099e3cc * menu->f90 * g_unk00851018;
+  menu->f98 = (f32)(-menu->s0a) * g_unk0099e3cc * menu->f90;
+  for (i32 i = 0; i < LEVELCOUNT; i++) {
+    if (*(i8 *)((u8 *)&LDataList[i] + 0xab) == -1) {
+      dme_sy = menu->f90;
+      NuStrCpy(buf, LDataList[i].name);
+      GameDrawMenuEntry((MENU_s *)menu, buf);
+    }
   }
 }
 

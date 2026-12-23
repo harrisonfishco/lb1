@@ -352,6 +352,51 @@ void FUN_0072e970(Unk0072e970Obj *obj, Unk0072e970Anim *anim, f32 time,
   NuScratchRelease();
 }
 
+struct nuanimbuff_s;
+void NuAnimBuffCreateScratch(nuanimbuff_s *buffer);
+void NuAnimBuffDestroyScratch(nuanimbuff_s *buffer);
+struct NUHGOBJ_EVAL;
+struct numtx_s;
+void FUN_00713060(NUHGOBJ_EVAL *object, i32 override_count, void *override_data,
+                  numtx_s *matrices);
+
+// FUNCTION: LEGOBATMAN 0x0072ea60
+i32 FUN_0072ea60(Unk0072e970Obj *obj, Unk0072e970Anim *anim, f32 time,
+                 void *matrices, i32 count) {
+  i32 joint_count = obj->f168;
+  if (joint_count < count) {
+    return 0;
+  }
+  if (anim == NULL) {
+    obj->f168 = count;
+    FUN_00713060((NUHGOBJ_EVAL *)obj, 0, anim, (numtx_s *)matrices);
+    obj->f168 = joint_count;
+    return 1;
+  }
+  if (anim->count != joint_count) {
+    return 0;
+  }
+  if (anim->count < count) {
+    return 0;
+  }
+  Unk0072e970Buf buffer;
+  NUVEC root_translation;
+  anim->count = count;
+  obj->f168 = count;
+  NuAnimBuffCreateScratch((nuanimbuff_s *)&buffer);
+  buffer.joint_count = anim->count;
+  f32 adjusted_time = time - 1.0;
+  // FUN_0072d530's joint range, with no first joint (as in FUN_0072e970).
+  i32 first_joint = 0;
+  i32 joints = first_joint != 0 ? first_joint + 1 : obj->f168;
+  FUN_0070c860(anim, adjusted_time, &buffer, joints, first_joint, obj);
+  FUN_0072d000(&buffer, obj, matrices, NULL, &root_translation.x, NULL);
+  NuAnimBuffDestroyScratch((nuanimbuff_s *)&buffer);
+  anim->count = joint_count;
+  obj->f168 = joint_count;
+  return 1;
+}
+
 union DWA_CURVE_CELL;
 struct AnimHdrView;
 void NuAnimDataCalcTimeV2(AnimHdrView *animation, f32 frame,

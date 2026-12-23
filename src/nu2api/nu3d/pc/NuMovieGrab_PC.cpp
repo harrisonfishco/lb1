@@ -1496,6 +1496,34 @@ void FUN_006eb080(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5) {
   PCRndrAmbientFlag = 0;
 }
 
+struct Unk_b1038c {
+  V3 pos;
+  f32 invw;
+};
+
+// GLOBAL: LEGOBATMAN 0x00b1038c
+extern Unk_b1038c g_unkb1038c[5];
+// GLOBAL: LEGOBATMAN 0x00b103dc
+extern V3 g_unkb103dc[5];
+// GLOBAL: LEGOBATMAN 0x00b104a0
+extern u8 g_unkb104a0;
+
+// FUNCTION: LEGOBATMAN 0x006eb170
+i32 FUN_006eb170(nuvec4_s *position, V3 *colour, u32 count) {
+  numtx_s *vp = (numtx_s *)FUN_007163b0();
+  g_unkb104a0 = (u8)count;
+  NuMemCpy(g_unkb103dc, colour, count * sizeof(V3));
+  for (u32 i = 0; i != count; i++) {
+    NuVecMtxTransform((nuvec_s *)&g_unkb1038c[i].pos, (nuvec_s *)&position[i],
+                      vp);
+    g_unkb1038c[i].invw = 1.0f / position[i].w;
+  }
+  ++PCRndrGlobalId;
+  ++PCRndrAmbientId;
+  PCRndrAmbientFlag = 0;
+  return 1;
+}
+
 // GLOBAL: LEGOBATMAN 0x00b10418
 extern V3 g_unkb10418;
 // GLOBAL: LEGOBATMAN 0x00b10424

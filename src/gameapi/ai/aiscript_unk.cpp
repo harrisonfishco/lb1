@@ -2802,3 +2802,54 @@ void FUN_006a5d90(void) {
     other = (AISCRIPT *)NuListGetHead(&global_aiscripts2);
   }
 }
+
+int NuFileOpen(char *path, int mode);
+void NuFParClose(NUFPAR *parser);
+void NuFileClose(int file);
+void Unk_006a10a0(void); // empty; called here with the message buffer
+
+struct Unk006a5e30Sys {
+  char pad0[0x1c];
+  char *names[1]; // 0x1c, NULL-terminated
+};
+
+// FUNCTION: LEGOBATMAN 0x006a5e30
+i32 FUN_006a5e30(Unk006a5e30Sys *sys, char *dir, char **names, i32 *count) {
+  char buffers[128][24];
+  char path[0x80];
+  i32 total = 0;
+  *count = 0;
+  for (i32 i = 0; sys->names[i] != NULL; i++) {
+    NuStrCpy(buffers[total], sys->names[i]);
+    names[total] = buffers[total];
+    total++;
+  }
+  sprintf(path, "%s\\new_scripts.txt", dir);
+  i32 file = NuFileOpen(path, 0);
+  if (file != 0) {
+    *count = total;
+    NUFPAR *parser = NuFParOpen(file);
+    if (parser != NULL) {
+      while (NuFParGetLine(parser) != 0) {
+        NuFParGetWord(parser);
+        if ((u32)NuStrLen(parser->word_buf) > 15) {
+          i32 message[0x2a];
+          ((void (*)(i32 *))Unk_006a10a0)(message + 4); // past a 16-byte header
+        }
+        i32 j;
+        for (j = 0; j < *count; j++) {
+          if (NuStrCmp(parser->word_buf, buffers[j]) == 0) {
+            goto next_line;
+          }
+        }
+        NuStrCpy(buffers[total], parser->word_buf);
+        names[total] = buffers[total];
+        total++;
+      next_line:;
+      }
+      NuFParClose(parser);
+    }
+    NuFileClose(file);
+  }
+  return total;
+}

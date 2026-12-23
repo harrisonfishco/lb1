@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
@@ -34,14 +35,28 @@ extern i32 CreditsFlag;
 
 static f32 Credits_Duration = 120.0f;
 
-struct CreditsType {
+// GLOBAL: LEGOBATMAN 0x00966c38
+static i32 CreditsThreeColumns = 0;
+
+struct CreditsType { // size 0x18
   const char *name;
-  i32 data[3];
-  f32 width; // 0x10
-  i32 data14;
+  f32 scale;            // 0x04
+  f32 width;            // 0x08
+  u8 default_colour[4]; // 0x0c
+  u8 colour[4];         // 0x10
+  u8 pad14[3];
+  u8 type; // 0x17
 };
 
-extern CreditsType CreditsTypes[6];
+// GLOBAL: LEGOBATMAN 0x00966c40
+static CreditsType CreditsTypes[6] = {
+    {"heading", 0.4f, 1.65f, {255, 255, 255, 128}},
+    {"company", 0.6f, 1.65f, {255, 255, 255, 128}},
+    {"title", 0.45f, 0.825f, {255, 255, 255, 128}},
+    {"name", 0.45f, 0.825f, {255, 255, 255, 128}},
+    {"credit", 0.45f, 1.65f, {255, 255, 255, 128}},
+    {"thanks", 0.3f, 0.5f, {255, 255, 255, 128}},
+};
 
 // FUNCTION: LEGOBATMAN 0x006512e0
 CreditsType *CreditsFindType(const char *name) {
@@ -69,18 +84,17 @@ struct CreditsEntry {
   u16 flags;
 };
 
-void *GameBufferAlloc(void *buf, void *buf_end, i32 size);
-
-struct Unk651330Parser {
-  char pad0[0x910];
-  char *word;
-};
-i32 NuFParGetWord(Unk651330Parser *parser);
+void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+NUFPAR *NuFParCreate(char *filename);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
 
 // FUNCTION: LEGOBATMAN 0x00651330
-static void FUN_00651330(Unk651330Parser *parser, u8 *out, i32 value) {
+static void FUN_00651330(NUFPAR *parser, u8 *out, i32 value) {
   if (NuFParGetWord(parser) != 0) {
-    f32 scale = NuAToF(parser->word);
+    f32 scale = NuAToF(parser->word_buf);
     if (scale > 1.0f) {
       scale = 1.0f;
     } else if (scale < 0.0f) {
@@ -95,15 +109,8 @@ static void FUN_00651330(Unk651330Parser *parser, u8 *out, i32 value) {
   }
 }
 
-// Keeps FUN_00651330 alive and static until its caller is in this file.
-void Unk_InlineUser_00651330(Unk651330Parser *parser, i32 *values, u8 *out) {
-  FUN_00651330(parser, out, values[0]);
-  FUN_00651330(parser, out + 1, values[1]);
-  FUN_00651330(parser, out + 2, values[2]);
-}
-
 // FUNCTION: LEGOBATMAN 0x006513e0
-static char *CreditsCopyString(char *text, void *buf, void *buf_end) {
+static char *CreditsCopyString(char *text, variptr_u *buf, variptr_u *buf_end) {
   char *copy = NULL;
   i32 length = NuStrLen(text);
   if (length != 0) {
@@ -114,15 +121,15 @@ static char *CreditsCopyString(char *text, void *buf, void *buf_end) {
 }
 
 // Keeps CreditsCopyString alive and static until its callers are in this file.
-void Unk_InlineUser_006513e0(char **text, void *buf, void *buf_end) {
+void Unk_InlineUser_006513e0(char **text, variptr_u *buf, variptr_u *buf_end) {
   text[0] = CreditsCopyString(text[0], buf, buf_end);
   text[1] = CreditsCopyString(text[1], buf, buf_end);
 }
 
 // FUNCTION: LEGOBATMAN 0x00651420
 static void FUN_00651420(CreditsEntry *e, const char *name, f32 x, f32 y, f32 z,
-                         u8 b0, u8 b1, u8 b2, u8 b3, u8 b4, void *buf,
-                         void *buf_end) {
+                         u8 b0, u8 b1, u8 b2, u8 b3, u8 b4, variptr_u *buf,
+                         variptr_u *buf_end) {
   char *s = NULL;
   i32 len = NuStrLen(name);
   if (len != 0) {
@@ -141,14 +148,219 @@ static void FUN_00651420(CreditsEntry *e, const char *name, f32 x, f32 y, f32 z,
   e->b14 = b4;
 }
 
-// Keeps FUN_00651420 alive and static until its caller (0x6514a0) is in this
-// file.
-void Unk_InlineUser_00651420(CreditsEntry *e, const char *name, f32 x, f32 y,
-                             f32 z, u8 *c, void *buf, void *buf_end) {
-  FUN_00651420(e, name, x, y, 0.0f, c[0x10], c[0x11], c[0x12], c[0x13], 1, buf,
-               buf_end);
-  FUN_00651420(e + 1, name, z, y, x, c[0x10], c[0x11], c[0x12], c[0x13], 1, buf,
-               buf_end);
+struct WORLDINFO_s;
+char *Text_GetLanguagePath(i32 language);
+void Unk_006511f0(char *line);
+// GLOBAL: LEGOBATMAN 0x0095eb8c
+extern i32 g_unk0095eb8c; // language
+// GLOBAL: LEGOBATMAN 0x00ad1a58
+extern CreditsEntry *g_unk00ad1a58; // CreditList
+// GLOBAL: LEGOBATMAN 0x00ad1a5c
+extern i32 g_unk00ad1a5c; // CreditCount
+// GLOBAL: LEGOBATMAN 0x00ad1a64
+extern f32 CreditsSize;
+
+static f32 CreditsFabs(f32 f) {
+  f32 rv;
+  *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+  return rv;
+}
+
+// 0: not a condition, 1: the condition holds, 2: it does not.
+static __forceinline i32 CreditsCheckCondition(NUFPAR *parser) {
+  if (NuStrICmp(parser->word_buf, "360_only") == 0) {
+    return 2;
+  }
+  if (NuStrICmp(parser->word_buf, "pc_only") == 0) {
+    return 1;
+  }
+  if (NuStrICmp(parser->word_buf, "ps2_only") == 0) {
+    return 2;
+  }
+  if (NuStrICmp(parser->word_buf, "ps3_only") == 0) {
+    return 2;
+  }
+  if (NuStrICmp(parser->word_buf, "psp_only") == 0) {
+    return 2;
+  }
+  if (NuStrICmp(parser->word_buf, "wii_only") == 0) {
+    return 2;
+  }
+  if (NuStrICmp(parser->word_buf, "english_only") == 0) {
+    return g_unk0095eb8c == 2 ? 1 : 2;
+  }
+  if (NuStrICmp(parser->word_buf, "american_only") == 0) {
+    return g_unk0095eb8c == 3 ? 1 : 2;
+  }
+  if (NuStrICmp(parser->word_buf, "french_only") == 0) {
+    return g_unk0095eb8c == 5 ? 1 : 2;
+  }
+  if (NuStrICmp(parser->word_buf, "german_only") == 0) {
+    return g_unk0095eb8c == 4 ? 1 : 2;
+  }
+  if (NuStrICmp(parser->word_buf, "italian_only") == 0) {
+    return g_unk0095eb8c == 7 ? 1 : 2;
+  }
+  if (NuStrICmp(parser->word_buf, "spanish_only") == 0) {
+    return g_unk0095eb8c == 6 ? 1 : 2;
+  }
+  if (NuStrICmp(parser->word_buf, "danish_only") == 0) {
+    return g_unk0095eb8c == 10 ? 1 : 2;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006514a0
+void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
+  char filename[256];
+  CreditsEntry *credit;
+  CreditsEntry *previous;
+  NUFPAR *parser;
+  CreditsType *type;
+  f32 y;
+  i32 column;
+  i32 i;
+  CreditsSize = 0.0f;
+  Credits_Duration = 120.0f;
+  for (i = 0; i < 6; ++i) {
+    CreditsTypes[i].type = (u8)i;
+    CreditsTypes[i].colour[0] = CreditsTypes[i].default_colour[0];
+    CreditsTypes[i].colour[1] = CreditsTypes[i].default_colour[1];
+    CreditsTypes[i].colour[2] = CreditsTypes[i].default_colour[2];
+    CreditsTypes[i].colour[3] = CreditsTypes[i].default_colour[3];
+  }
+  NuStrCpy(filename, "stuff\\text\\");
+  NuStrCat(filename, Text_GetLanguagePath(g_unk0095eb8c));
+  NuStrCat(filename, "_credits.txt");
+  g_unk00ad1a58 = (CreditsEntry *)GameBufferAlloc(buffer, end, 24000);
+  credit = g_unk00ad1a58;
+  g_unk00ad1a5c = 0;
+  previous = NULL;
+  if (credit == NULL) {
+    return;
+  }
+  parser = NuFParCreate(filename);
+  if (parser == NULL) {
+    return;
+  }
+  y = 0.0f;
+  column = 0;
+  while (NuFParGetLine(parser)) {
+    if (NuFParGetWord(parser)) {
+      i32 condition = CreditsCheckCondition(parser);
+      if (condition == 1 && NuFParGetWord(parser) == 0) {
+        condition = 2;
+      }
+      if (condition == 2) {
+        Unk_006511f0(parser->line_buf);
+      } else if (NuStrICmp(parser->word_buf, "duration") == 0) {
+        if (NuFParGetWord(parser) && Credits_Duration == 120.0) {
+          f32 duration = NuAToF(parser->word_buf);
+          if (duration > 0.0f) {
+            Credits_Duration = duration;
+          }
+        }
+      } else {
+        type = CreditsFindType(parser->word_buf);
+        if (type != NULL && NuFParGetWord(parser)) {
+          if (NuStrICmp(parser->word_buf, "colour") == 0) {
+            FUN_00651330(parser, &type->colour[0], 255);
+            FUN_00651330(parser, &type->colour[1], 255);
+            FUN_00651330(parser, &type->colour[2], 255);
+            FUN_00651330(parser, &type->colour[3], 128);
+          } else if (NuStrICmp(parser->word_buf, "scale") == 0) {
+            type->scale = CreditsFabs(NuFParGetFloat(parser));
+          } else if (g_unk00ad1a5c < 1000) {
+            credit->type = type->type;
+            if (previous != NULL && previous->type == 5 &&
+                (column >= 3 || credit->type != 5)) {
+              column = 0;
+              y = (f32)(y + CreditsTypes[5].scale / CreditsTypes[1].scale *
+                                (f64)0.2f);
+            }
+            switch (credit->type) {
+            case 0:
+              if (previous == NULL || previous->type != 1) {
+                y = (f32)(y + CreditsTypes[0].scale / CreditsTypes[1].scale *
+                                  (f64)0.2f);
+              }
+              FUN_00651420(credit, parser->word_buf, 0.0f, y, type->scale,
+                           type->colour[0], type->colour[1], type->colour[2],
+                           type->colour[3], 1, buffer, end);
+              y = (f32)(y + CreditsTypes[0].scale / CreditsTypes[1].scale *
+                                (f64)0.2f);
+              y = (f32)(y + (f64)0.1f);
+              break;
+            case 1:
+              if (previous != NULL && previous->type != 0 &&
+                  previous->type != 1) {
+                y = (f32)(y + CreditsTypes[1].scale / CreditsTypes[1].scale *
+                                  (f64)0.2f);
+              }
+              FUN_00651420(credit, parser->word_buf, 0.0f, y, type->scale,
+                           type->colour[0], type->colour[1], type->colour[2],
+                           type->colour[3], 1, buffer, end);
+              y = (f32)(y + CreditsTypes[1].scale / CreditsTypes[1].scale *
+                                (f64)0.2f);
+              credit->flags |= 1;
+              break;
+            case 2:
+              FUN_00651420(credit, parser->word_buf, -0.015f, y, type->scale,
+                           type->colour[0], type->colour[1], type->colour[2],
+                           type->colour[3], 9, buffer, end);
+              break;
+            case 3:
+              FUN_00651420(credit, parser->word_buf, 0.015f, y, type->scale,
+                           type->colour[0], type->colour[1], type->colour[2],
+                           type->colour[3], 3, buffer, end);
+              y = (f32)(y + CreditsTypes[3].scale / CreditsTypes[1].scale *
+                                (f64)0.2f);
+              break;
+            case 4:
+              FUN_00651420(credit, parser->word_buf, 0.0f, y, type->scale,
+                           type->colour[0], type->colour[1], type->colour[2],
+                           type->colour[3], 1, buffer, end);
+              y = (f32)(y + CreditsTypes[4].scale / CreditsTypes[1].scale *
+                                (f64)0.2f);
+              break;
+            case 5: {
+              f32 x;
+              i32 alignment;
+              if (column == 0) {
+                if (CreditsThreeColumns != 0) {
+                  x = -0.6f;
+                  alignment = 1;
+                } else {
+                  x = -0.85f;
+                  alignment = 3;
+                }
+              } else if (column == 1) {
+                x = 0.0f;
+                alignment = 1;
+              } else if (CreditsThreeColumns != 0) {
+                x = 0.6f;
+                alignment = 1;
+              } else {
+                x = 0.85f;
+                alignment = 9;
+              }
+              FUN_00651420(credit, parser->word_buf, x, y, type->scale,
+                           type->colour[0], type->colour[1], type->colour[2],
+                           type->colour[3], alignment, buffer, end);
+              ++column;
+              break;
+            }
+            }
+            previous = credit;
+            ++credit;
+            ++g_unk00ad1a5c;
+          }
+        }
+      }
+    }
+    CreditsSize = (f32)(y + (f64)2.2f);
+  }
+  NuFParDestroy(parser);
 }
 
 // FUNCTION: LEGOBATMAN 0x00651c90
@@ -162,7 +374,6 @@ void Credits_Init(void) {
   }
 }
 
-struct WORLDINFO_s;
 struct TextFontView;
 struct TextResetView;
 i32 Text_SelectFont(TextFontView *t);
@@ -173,8 +384,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             void *message_box, i32 suppress_draw, i32 alpha);
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *g_unk00960894;
-// GLOBAL: LEGOBATMAN 0x00ad1a64
-extern f32 CreditsSize;
 extern void *Game_CompletionSave;
 extern i32 COMPLETIONPOINTS;
 
@@ -262,9 +471,6 @@ f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
 void legoSetMusicVolume(float v);
 void MusicClearAll(void);
 void FUN_0055acd0(void);
-
-// GLOBAL: LEGOBATMAN 0x00ad1a58
-extern CreditsEntry *g_unk00ad1a58;
 
 // FUNCTION: LEGOBATMAN 0x00651f30
 void Credits_DrawPanel(void) { FUN_00651cd0(g_unk00ad1a58, CreditsTime); }

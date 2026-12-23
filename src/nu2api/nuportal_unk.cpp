@@ -2013,11 +2013,51 @@ extern f32 g_unk029e3af0;
 extern f32 g_unk029e3af4;
 
 struct Unk0071a1c0Node {
-  u8 pad0[0x1ec];
+  u8 pad0[0x1a4];
+  f32 f1a4; // 0x1a4
+  u8 pad1a8[4];
+  NUVEC min; // 0x1ac
+  NUVEC max; // 0x1b8
+  u8 pad1c4[0x28];
   Unk0071a1c0Node *next; // 0x1ec
   u8 pad1f0[8];
   f32 value; // 0x1f8
 };
+
+void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
+f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
+
+static inline f32 Unk_Positive(f32 v) { return v < 0.0f ? 0.0f : v; }
+
+// STUB: LEGOBATMAN 0x0071a030
+Unk0071a1c0Node *FUN_0071a030(Unk0071a1c0Node *node, char *mtx, i32 *count,
+                              f32 *dist) {
+  i32 n = 0;
+  f32 d;
+  if (node->next) {
+    NUVEC centre;
+    NuVecAdd(&centre, &node->min, &node->max);
+    NuVecScale(&centre, &centre, 0.5f);
+    NuVecAdd(&centre, &centre, (NUVEC *)(mtx + 0x30));
+    f32 len = NuVecDist(&centre, &g_unk029f3d50, 0);
+    d = len - node->f1a4 * (f64)3.0f;
+    d = Unk_Positive(d);
+    d = d * d;
+    while (node->next) {
+      if (node->next->value >= d)
+        break;
+      node = node->next;
+      n++;
+    }
+  } else {
+    d = 0.0f;
+  }
+  if (dist)
+    *dist = d;
+  if (count)
+    *count = n;
+  return node;
+}
 
 // The index-th (0-based) node of a list, or the last one with *at_end set.
 // FUNCTION: LEGOBATMAN 0x0071a140

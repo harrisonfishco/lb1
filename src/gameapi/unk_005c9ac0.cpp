@@ -26,21 +26,21 @@ void Unk_InlineUser_005c9ac0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include <string.h>
 
 typedef struct SHARD_s {
-  char name[0x10];       // 0x00
-  nuvec_s position;      // 0x10
-  nuvec_s draw_position; // 0x1c
-  u8 pad28[0x34 - 0x28];
-  i16 special;      // 0x34, index into ShardSys->list
-  u16 rot36;        // 0x36
-  u16 rot38;        // 0x38
-  u16 rot3a;        // 0x3a
-  u8 active : 1;    // 0x3c
-  u8 visible : 1;   // 0x3c bit 1
-  u8 spinning : 1;  // 0x3c bit 2
-  u8 collected : 1; // 0x3c bit 3
-  u8 drawn : 1;     // 0x3c bit 4
-  u8 touched : 1;   // 0x3c bit 5
-  u8 tilt_x : 1;    // 0x3c bit 6, the spin goes into rot36 instead of rot38
+  char name[0x10];         // 0x00
+  nuvec_s position;        // 0x10
+  nuvec_s draw_position;   // 0x1c
+  nuvec_s screen_position; // 0x28
+  i16 special;             // 0x34, index into ShardSys->list
+  u16 rot36;               // 0x36
+  u16 rot38;               // 0x38
+  u16 rot3a;               // 0x3a
+  u8 active : 1;           // 0x3c
+  u8 visible : 1;          // 0x3c bit 1
+  u8 spinning : 1;         // 0x3c bit 2
+  u8 collected : 1;        // 0x3c bit 3
+  u8 drawn : 1;            // 0x3c bit 4
+  u8 touched : 1;          // 0x3c bit 5
+  u8 tilt_x : 1; // 0x3c bit 6, the spin goes into rot36 instead of rot38
   u8 pad3d[0x40 - 0x3d];
   f32 f40;                 // 0x40
   GameObject_s *collector; // 0x44
@@ -184,8 +184,196 @@ void Shards_UpdateBeforeCharacters(void *world_ptr, void *unused, f32 dt) {
     world->shards[i].touched = 0;
 }
 
-void Shards_UpdateAfterCharacters(void *world, void *unused, f32 dt);
+typedef struct ADDGAMEMSG_s {
+  char *text;       // 0x00
+  void *position;   // 0x04
+  void *target;     // 0x08
+  f32 scale;        // 0x0c
+  f32 target_scale; // 0x10
+  u8 red;           // 0x14
+  u8 green;         // 0x15
+  u8 blue;          // 0x16
+  u8 alpha;         // 0x17
+  u32 flags;        // 0x18
+  f32 duration;     // 0x1c
+  u32 pad20[(0x4c - 0x20) / 4];
+  u8 b4c;
+  u8 b4d;
+  u8 b4e;
+  u8 b4f;
+} ADDGAMEMSG;
+
+// The part of GameObject_s counted here.
+typedef struct SHARDCOLLECTOR_s {
+  u8 pad0[0x15ac];
+  u16 shards; // 0x15ac
+} SHARDCOLLECTOR;
+
+typedef struct SHARDEFFECT_s {
+  i32 effect; // 0x00, -1 none
+  u8 pad4[0x14 - 4];
+} SHARDEFFECT;
+
+typedef struct SHARDEFFECTS_s {
+  u8 pad0[8];
+  SHARDEFFECT *list; // 0x08
+} SHARDEFFECTS;
+
+typedef void (*SHARDSUCKPOSFN)(GameObject_s *obj, nuvec_s *out);
+
+// GLOBAL: LEGOBATMAN 0x00a95fe0
+extern f32 FRAMETIME;
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern GameObject_s *g_unk00ab3980;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern GameObject_s *player2;
+// GLOBAL: LEGOBATMAN 0x009605b4
+extern i32 g_unk009605b4;
+// GLOBAL: LEGOBATMAN 0x00966654
+extern i32 g_unk00966654[];
+// GLOBAL: LEGOBATMAN 0x00960c98
+extern ADDGAMEMSG AddGameMsg_Default;
+// GLOBAL: LEGOBATMAN 0x00a95800
+extern char *g_unk00a95800;
+
+void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count,
+                                 numtx_s *matrix);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 angle);
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+f32 SeekValF(f32 current, f32 target, f32 rate);
+i32 qrand(void);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, nuvec_s *position,
+                                nuvec_s *emitter_momentum,
+                                nuvec_s *particle_momentum, i32 count);
+i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+void *AddGameMsg(ADDGAMEMSG *message);
+
+// Where the collector sucks shards to (the Mac's Attracto_GetSuctionPos).
+static inline void ShardGetSuckPos(GameObject_s *obj, nuvec_s *out) {
+  if (((SHARDSUCKPOSFN *)ShardSys)[1] != NULL)
+    ((SHARDSUCKPOSFN *)ShardSys)[1](obj, out);
+  else
+    *out = obj->v80;
+}
+
+// FUNCTION: LEGOBATMAN 0x005c9e30
+void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  SHARD *shard = world->shards;
+  f32 scale = Cheats_CheckFlags(0x80000000) ? 5.0f : 3.0f;
+  i32 count = 0;
+  i32 collect = Cheats_CheckFlags(0x100000000) &&
+                ((g_unk00ab3980 != NULL && g_unk00ab3980->p1144 != NULL &&
+                  (*((u8 *)g_unk00ab3980->p1144 + 0x14) & 0x80)) ||
+                 (player2 != NULL && player2->p1144 != NULL &&
+                  (*((u8 *)player2->p1144 + 0x14) & 0x80)));
+  SHARD *list[128];
+  nuvec_s target;
+  nuvec_s velocity;
+  i32 handle;
+  nuvec_s offset;
+  for (i32 i = 0; i < world->shard_count; i++, shard++) {
+    if (!shard->collected)
+      NuCameraTransformScreenClip(&shard->screen_position,
+                                  &shard->draw_position, 1, NULL);
+    if (shard->spinning) {
+      if (shard->collector == NULL) {
+        shard->spinning = 0;
+        shard->touched = 0;
+        shard->collected = 0;
+        shard->f40 = 0.0f;
+        continue;
+      }
+      ShardGetSuckPos(shard->collector, &target);
+      NuVecSub(&velocity, &target, &shard->draw_position);
+      NuVecNorm(&velocity, &velocity);
+      NuVecScale(&velocity, &velocity, scale);
+      f32 time = shard->f40 + FRAMETIME;
+      shard->f40 = time;
+      f32 rate;
+      if (time < 1.0f)
+        rate = 5.0f;
+      else if (time < 2.0f)
+        rate = (time - 1.0) * 5.0 + 5.0;
+      else
+        rate = 10.0f;
+      shard->velocity.x = SeekValF(shard->velocity.x, velocity.x, rate);
+      shard->velocity.y = SeekValF(shard->velocity.y, velocity.y, rate);
+      shard->velocity.z = SeekValF(shard->velocity.z, velocity.z, rate);
+      shard->draw_position.x += shard->velocity.x * FRAMETIME;
+      shard->draw_position.y += shard->velocity.y * FRAMETIME;
+      shard->draw_position.z += shard->velocity.z * FRAMETIME;
+      if (NuVecDistSqr(&shard->draw_position, &target, NULL) < 0.2f * 0.2f) {
+        shard->spinning = 0;
+        shard->collected = 1;
+        ((SHARDCOLLECTOR *)shard->collector)->shards++;
+        if (g_unk009605b4 != -1 && shard->collector->b9db == g_unk009605b4)
+          shard->collector->f988 = 0.2f;
+        NewBuzzFrames(shard->collector->p112c->pad0, 1, 0);
+        GameAudio_PlaySfx(0xaf, &shard->collector->v80, 0, 0);
+        i32 effect = g_unk00966654[qrand() / (0xffff / 3 + 1)];
+        if (effect != -1 &&
+            ((SHARDEFFECTS *)world->p138)->list[effect].effect != -1) {
+          handle = -1;
+          AddFiniteShotDebrisEffect2(
+              &handle, ((SHARDEFFECTS *)world->p138)->list[effect].effect,
+              &target, NULL, &shard->collector->velocity, 1);
+        }
+      }
+    } else if (shard->touched) {
+      NuVecRotateZ(&offset, &g_unk0095fd20, shard->rot38);
+      NuVecRotateZ(&offset, &offset, shard->rot36);
+      NuVecScale(&offset, &offset, (f32)qrand() * (1.0f / 65535.0f) * 0.0333f);
+      NuVecAdd(&shard->draw_position, &shard->position, &offset);
+    } else {
+      shard->draw_position = shard->position;
+      if (collect && !shard->collected &&
+          (shard->drawn ||
+           (shard->screen_position.z > 0.0f &&
+            shard->screen_position.x >= -1.0f &&
+            shard->screen_position.x <= 1.0f &&
+            shard->screen_position.y >= -1.0f &&
+            shard->screen_position.x < 1.0f))) // sic: x again, not y
+        list[count++] = shard;
+    }
+  }
+  if (collect && count > 0) {
+    f32 per_second = count <= 1 ? 1.0f : count * 0.25;
+    if (ParticlesPerSecond(per_second, FRAMETIME) > 0) {
+      SHARD *picked = list[qrand() / (0xffff / count + 1)];
+      ADDGAMEMSG message = AddGameMsg_Default;
+      message.text = g_unk00a95800;
+      message.b4f = 4;
+      nuvec_s position;
+      position.x = picked->position.x;
+      position.y = picked->position.y + 0.05f;
+      position.z = picked->position.z;
+      message.position = &position;
+      message.scale = 3.0f;
+      message.flags = 0xc007;
+      message.alpha = 0x80;
+      message.duration = 0.2f;
+      f32 colour = (f32)qrand() * (1.0f / 65535.0f);
+      if (colour < 0.333f) {
+        message.red = 0xff;
+        message.green = 0x3f;
+        message.blue = 0;
+      } else if (colour < 0.667f) {
+        message.red = 0;
+        message.green = 0xff;
+        message.blue = 0x3f;
+      } else {
+        message.red = 0xff;
+        message.green = 0xff;
+        message.blue = 0;
+      }
+      AddGameMsg(&message);
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x005ca3d0
 SHARD *FUN_005ca3d0(WORLDINFO_s *world, nuvec_s *position, GameObject_s *object,

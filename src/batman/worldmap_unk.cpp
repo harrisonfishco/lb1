@@ -431,6 +431,33 @@ u32 Color_005186c0::Pack(u32 a) {
           ((u32)(i64)(c.r * 255.0) & 0xff));
 }
 
+extern f32 FRAMETIME;
+
+struct Unk_00518750_s {
+  i32 value; // 0x0
+  f32 f4;    // 0x4
+  f32 f8;    // 0x8
+  f32 fc;    // 0xc
+  i32 f10;   // 0x10
+  void FUN_00518750(i32 unused);
+};
+
+// FUNCTION: LEGOBATMAN 0x00518750
+void Unk_00518750_s::FUN_00518750(i32 unused) {
+  f32 rest = (f32)(1.0 - f4 * (1.0 - (f64)0.15f));
+  f4 += rest * FRAMETIME;
+  f8 += FRAMETIME;
+  if (f4 > 1.0f) {
+    f4 = 0.0f;
+    if (f10 < 2) {
+      f32 t = f10 == 1 ? f8 : fc;
+      f10++;
+      fc = t;
+    }
+    f8 = 0.0f;
+  }
+}
+
 f32 SeekValF(f32 current, f32 target, f32 rate);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 i32 GetMenuID();

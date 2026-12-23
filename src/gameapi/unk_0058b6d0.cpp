@@ -1442,6 +1442,22 @@ i32 Unk_0058b540(i32 id, f32 value) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0058b5b0
+i32 Unk_0058b5b0(i32 id, f32 value) {
+  if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
+    return 0;
+  }
+  RtlDynLightUnk *light = (RtlDynLightUnk *)NuLstGetByIdx(rtl_dynamic_pool, id);
+  if (light != NULL) {
+    value = 0.0f > (value < 2.0f ? value : 2.0f)
+                ? 0.0f
+                : (value < 2.0f ? value : 2.0f);
+    *(u16 *)&light->w88 = (u16)(value * 0.5 * 65535.0);
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0058b690
 i32 Unk_0058b690(i32 id, f32 value) {
   if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
@@ -2905,14 +2921,6 @@ static void RtlApplyModifiersToChainPrivate(RTL_LIGHT *light) {
   }
 }
 
-// Keeps RtlApplyModifiersToChainPrivate alive and static until its caller is in
-// this file.
-void Unk_InlineUser_0058e140(RTL_LIGHT *light) {
-  if (light->next_index != -1 && light->previous_index == -1) {
-    RtlApplyModifiersToChainPrivate(light);
-  }
-}
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
 // FUNCTION: LEGOBATMAN 0x0058e2e0
@@ -2925,12 +2933,6 @@ static void RtlApplyModifiersToSinglePrivate(RTL_LIGHT *light) {
   light->ambient.x += light->colour.x * scale;
   light->ambient.y += light->colour.y * scale;
   light->ambient.z += light->colour.z * scale;
-}
-
-// Keeps RtlApplyModifiersToSinglePrivate alive and static until its caller
-// (0x0058e330) is in this file.
-void Unk_InlineUser_0058e2e0(RTL_LIGHT *light) {
-  RtlApplyModifiersToSinglePrivate(light);
 }
 
 extern f32 g_unk00a37484;
@@ -2951,25 +2953,101 @@ struct RtlUpdItem {
   char pad3[0x8c - 0x82];
 };
 f32 NuRandFloat(void);
-// Stand-in for 0x58e330 (lives in another file): gives FUN_0058e6f0 its
-// register convention (item in esi).
-static __declspec(noinline) void FUN_0058e330(RtlUpdItem *it, f32 v) {
-  if (it->f79 == 0xff && it->f7a == 0xff)
-    it->f58 = 0;
-  if (it->f54 > 0.0f) {
-    it->f54 -= v;
-    it->f18[0] = it->f30[0];
-    it->f18[1] = it->f30[1];
-    it->f18[2] = it->f30[2];
-    if (it->f54 <= 0.0f)
-      it->f54 = it->f48 * NuRandFloat() + it->f44;
-  } else {
-    it->f54 += v;
-    it->f18[0] = it->f24[0];
-    it->f18[1] = it->f24[1];
-    it->f18[2] = it->f24[2];
-    if (it->f54 >= 0.0f)
-      it->f54 = -it->f4c - NuRandFloat() * it->f50;
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058e330
+static __declspec(noinline) void RtlProcessLightPrivate(RTL_LIGHT *light,
+                                                        f32 elapsed) {
+  f32 blend;
+  if (light->next_index != -1 && light->previous_index == -1) {
+    RtlApplyModifiersToChainPrivate(light);
+  }
+
+  switch (light->type) {
+  case 0:
+    return;
+  case 3:
+    if (light->phase_timer >= 0.0f) {
+      light->phase_timer -= elapsed;
+      light->ambient = light->colour;
+      if (light->phase_timer <= 0.0f) {
+        light->phase_timer =
+            -light->parameters[2] - NuRandFloat() * light->parameters[3];
+      }
+    } else {
+      light->phase_timer += elapsed;
+      light->ambient = light->secondary_colour;
+      if (light->phase_timer >= 0.0f) {
+        light->phase_timer =
+            light->parameters[0] + NuRandFloat() * light->parameters[1];
+      }
+    }
+    break;
+  case 6:
+    if (light->blend_period == 0.0f) {
+      light->ambient.x = light->colour.x;
+      light->ambient.y = light->colour.y;
+      light->ambient.z = light->colour.z;
+      break;
+    }
+    if (light->blend_period > 0.0f) {
+      light->phase_timer += elapsed;
+      blend = MIN(1.0f, MAX(0.0f, light->phase_timer / light->blend_period));
+      light->ambient.x =
+          light->colour.x * blend + light->secondary_colour.x * (1.0f - blend);
+      light->ambient.y =
+          light->colour.y * blend + light->secondary_colour.y * (1.0f - blend);
+      light->ambient.z =
+          light->colour.z * blend + light->secondary_colour.z * (1.0f - blend);
+      if (light->phase_timer >= light->blend_period) {
+        light->blend_period =
+            -light->parameters[2] - (NuRandFloat() * light->parameters[3]);
+        light->phase_timer = 0.0f;
+      }
+    } else {
+      light->phase_timer -= elapsed;
+      blend = MIN(1.0f, MAX(0.0f, light->phase_timer / light->blend_period));
+      light->ambient.x =
+          light->secondary_colour.x * blend + light->colour.x * (1.0f - blend);
+      light->ambient.y =
+          light->secondary_colour.y * blend + light->colour.y * (1.0f - blend);
+      light->ambient.z =
+          light->secondary_colour.z * blend + light->colour.z * (1.0f - blend);
+      if (light->phase_timer <= light->blend_period) {
+        light->blend_period =
+            light->parameters[0] + NuRandFloat() * light->parameters[1];
+        light->phase_timer = 0.0f;
+      }
+    }
+    break;
+  case 8:
+    light->ambient.x = light->secondary_colour.x * light->blend +
+                       light->colour.x * (1.0f - light->blend);
+    light->ambient.y = light->secondary_colour.y * light->blend +
+                       light->colour.y * (1.0f - light->blend);
+    light->ambient.z = light->secondary_colour.z * light->blend +
+                       light->colour.z * (1.0f - light->blend);
+    light->blend += light->blend_rate * elapsed;
+    light->blend = MAX(0.0f, MIN(1.0f, light->blend));
+    light->phase_timer -= elapsed;
+    if (light->phase_timer <= 0.0f) {
+      light->phase_timer = light->parameters[2];
+      if (light->blend_rate >= 0.0f) {
+        light->blend_rate =
+            -(light->parameters[0] + NuRandFloat() * light->parameters[1]);
+      } else {
+        light->blend_rate =
+            light->parameters[0] + NuRandFloat() * light->parameters[1];
+      }
+    }
+    break;
+  default:
+    light->ambient = light->colour;
+    break;
+  }
+
+  if (light->next_index == -1 && light->previous_index == -1) {
+    RtlApplyModifiersToSinglePrivate(light);
   }
 }
 struct RtlUpdView {
@@ -2983,7 +3061,7 @@ void FUN_0058e6f0(RtlUpdView *view, f32 v) {
   if (rtl_dynamic_pool != 0 && g_unk_0095e230 != 0) {
     NULNKHDR *n = NuLstGetNext(rtl_dynamic_pool, NULL);
     while (n != NULL) {
-      FUN_0058e330((RtlUpdItem *)n, v);
+      RtlProcessLightPrivate((RTL_LIGHT *)n, v);
       n = NuLstGetNext(rtl_dynamic_pool, n);
     }
   }
@@ -2996,7 +3074,7 @@ void FUN_0058e6f0(RtlUpdView *view, f32 v) {
       if (it->f7a == 0xff) {
         char m = it->f81;
         if (m == 0 || rtl_light_mask == 0 || (rtl_light_mask & m) != 0) {
-          FUN_0058e330(it, v);
+          RtlProcessLightPrivate((RTL_LIGHT *)it, v);
         }
       }
     }

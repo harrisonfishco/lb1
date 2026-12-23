@@ -737,6 +737,27 @@ void Unk_00527c50(f32 *a, f32 *b) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x009d1360
+extern i32 g_pcClientX;
+// GLOBAL: LEGOBATMAN 0x009d1364
+extern i32 g_pcClientY;
+// GLOBAL: LEGOBATMAN 0x0094d3c0
+extern u32 g_unk0094d3c0;
+// GLOBAL: LEGOBATMAN 0x0094d3c4
+extern u32 g_unk0094d3c4;
+extern "C" i32 PCDeviceSetCursorPosition(i32 x, i32 y);
+
+// Moves the system and device cursors to a position given as screen fractions.
+// FUNCTION: LEGOBATMAN 0x00527c80
+void Unk_00527c80(f32 x, f32 y) {
+  g_unk009d1358 = x;
+  g_unk009d135c = y;
+  i32 px = (u32)(g_unk0094d3c0 * x) + g_pcClientX;
+  i32 py = (u32)(g_unk0094d3c4 * y) + g_pcClientY;
+  SetCursorPos(px, py);
+  PCDeviceSetCursorPosition(px, py);
+}
+
 // FUNCTION: LEGOBATMAN 0x00527d40
 f32 Unk_00527d40(void) { return g_unk009d1358; }
 

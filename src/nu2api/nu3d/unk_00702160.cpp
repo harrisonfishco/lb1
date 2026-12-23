@@ -822,3 +822,32 @@ void FUN_00703f10(char *a) {
     NuRndrSetAmbientLightPS(&v[0]);
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00703fc0
+void FUN_00703fc0(char *a, V3_703f *out) {
+  out->x = 0.0f;
+  out->y = 0.0f;
+  out->z = 0.0f;
+  void *obj;
+  if (g_adf710 != 0 && (obj = g_adf710->f20c) != 0) {
+    V3_703f p[3];
+    V3_703f axes[3];
+    if (FUN_00703d20(obj, (V3_703f *)(a + 0x30), p, axes)) {
+      f32 x = out->x + p[0].x;
+      x += p[1].x;
+      x += p[2].x;
+      out->x = x * (f64)0.33333f;
+      f32 y = out->y + p[0].y;
+      y += p[1].y;
+      y += p[2].y;
+      out->y = y * (f64)0.33333f;
+      f32 z = out->z + p[0].z;
+      z += p[1].z;
+      z += p[2].z;
+      out->z = z * (f64)0.33333f;
+    }
+    out->x += g_adf700;
+    out->y += g_adf704;
+    out->z += g_adf708;
+  }
+}

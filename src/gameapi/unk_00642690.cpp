@@ -334,6 +334,89 @@ struct nuhspecial_s;
 struct numtx_s;
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
+struct GAMECAMERA_s;
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    nuvec_s *source);
+i32 qrand(void);
+void KillPart(void *part, i32 reason);
+i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
+                      i32 c);
+void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
+struct GIZMOBLOWUP_s;
+struct GameObject_s;
+void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
+                            i32 flags, GameObject_s *object);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+
+// Per-frame hit handling of a thrown part: bounces it, or breaks it (and its
+// blowup), then shakes the camera by the impact speed.
+// STUB: LEGOBATMAN 0x006430b0
+void FUN_006430b0(char *obj) {
+  f32 speed = NuVecMag((nuvec_s *)(obj + 0x80));
+  char *inner = *(char **)(obj + 0x228);
+  GameAudio_PlaySfx(0x97, obj + 0x30, 0, 0);
+  if (*(u32 *)(obj + 0x148) & 0x8000) {
+    KillPart(obj, 0);
+    if (inner != 0) {
+      GizmoBlowupBlowup(inner, 0, -1, 0, 0, 0);
+    }
+  } else if (*(f32 *)(obj + 0xfc) >= 3.0f && *(f32 *)(obj + 0xb4) > 0.5f) {
+    KillPart(obj, 0);
+  } else if (inner != 0 && (*(u8 *)(inner + 0xa8) & 1)) {
+    i32 info = -1;
+    NewTerrPlatformsOff();
+    if (GameShadow(0, (nuvec_s *)(obj + 0x30), g_unk009ca98c, -1) !=
+        2000000.0) {
+      info = ShadowInfo();
+      EShadowInfo();
+    }
+    if (((*(u32 *)(obj + 0x148) & 0x10) ||
+         ((u32)info <= 0x1f && (ClimbTypes[info][0] & 0x40450)) ||
+         (*(i8 *)(obj + 0x219) >= 0 && *(i8 *)(obj + 0x219) < 0x20 &&
+          (ClimbTypes[*(i8 *)(obj + 0x219)][0] & 0x40450))) &&
+        g_unk00850fac > *(f32 *)(obj + 0x22c)) {
+      nuvec_s v;
+      NuMemCpy(&v, obj + 0x80, 0xc);
+      v.y = 0.0f;
+      NuVecNorm(&v, &v);
+      NuVecScale(&v, &v, (5.0 - *(f32 *)(obj + 0x22c)) * 0.1f);
+      NuVecAdd((nuvec_s *)(obj + 0x80), &v, (nuvec_s *)(obj + 0x80));
+      *(f32 *)(obj + 0x84) += 0.6f;
+      *(f32 *)(obj + 0x22c) += 1.0f;
+      return;
+    }
+    if (g_unk00850fac == *(f32 *)(obj + 0x22c)) {
+      *(f32 *)(obj + 0x22c) += 1.0f;
+    }
+    f32 m[16];
+    nuvec_s mn;
+    nuvec_s mx;
+    NuSpecialGetBounds(*(char **)(inner + 0xb0) + 0x30, &mn, &mx);
+    NuMemCpy(m, obj, 0x40);
+    f32 y = *(f32 *)(obj + 0xe0) + mn.y;
+    m[13] -= y;
+    NuMemCpy(inner, m, 0x40);
+    NuMemCpy(obj, m, 0x40);
+    KillPart(obj, 0);
+    if (g_unk00ad10a4 != 0 || g_unk00850fac < *(f32 *)(obj + 0x22c)) {
+      GizmoBlowupBlowup(inner, 0, -1, 0, 0, 0);
+      GizmoBlowupAddDefaultExplosionDebris((nuvec_s *)(obj + 0x30));
+      GizmoBlowUp_AddEffects((nuvec_s *)(obj + 0x30), (GIZMOBLOWUP_s *)inner, 1,
+                             3, 0);
+    }
+  }
+  if (speed >= 4.0f) {
+    speed = 1.0f;
+  } else {
+    speed *= 0.25;
+  }
+  if (speed > 0.0f) {
+    GameCam_Judder(0, speed * 0.3f, qrand() < 0x8000 ? 0 : 2,
+                   (nuvec_s *)(obj + 0x30));
+  }
+}
+
 // Draws the object's special on the object's matrix, its bottom lifted to the
 // matrix origin.
 // FUNCTION: LEGOBATMAN 0x006433f0
@@ -678,7 +761,6 @@ extern f32 FRAMETIME;
 void NuMtxMulR(void *m, void *m0, void *m1);
 PART_s *AddPart(ADDPART_s *part);
 i32 ObjHitObj_Flags(GameObject_s *object);
-void FUN_006430b0(void);
 i32 FUN_006433f0(char *obj);
 
 // Throws a part (hat/shield style) from the object, placing it on the matrix

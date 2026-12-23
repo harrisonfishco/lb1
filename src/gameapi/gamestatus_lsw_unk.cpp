@@ -1585,7 +1585,7 @@ struct StatusMessage64 {
   StatusObject64 *special; // 0x28
   i32 score;               // 0x2c
   u32 pad30[2];            // 0x30
-  void (*end_fn)(void);    // 0x38
+  void (*end_fn)(void *);  // 0x38
   u32 pad3c;               // 0x3c
   void (*draw_fn)(void);   // 0x40
   u32 pad44;               // 0x44
@@ -1633,7 +1633,7 @@ void *AddPart(StatusPart64 *part);
 void *AddGameMsg(StatusMessage64 *message);
 extern "C" i32 AddGameDebris(void *system, i32 type, NUVEC *position);
 void FUN_0063e140(f32 intensity);
-void FUN_0064eea0(void);
+void FUN_0064eea0(void *message);
 void Unk_00636060(void);
 void Unk_004020b3(void);
 
@@ -1657,6 +1657,13 @@ static inline void StatusRumbleBuzz64(i32 pad, f32 duration, f32 buzz,
       }
     }
   }
+}
+
+// STUB: LEGOBATMAN 0x0064eea0
+void FUN_0064eea0(void *message) {
+  StatusRumbleBuzz64(-1, 0.0f, 0.0f, 1);
+  AddGameDebris(*(void **)((char *)g_unk00960894 + 0x138), g_unk00966618,
+                (NUVEC *)((char *)message + 0x7c));
 }
 
 // STUB: LEGOBATMAN 0x0064ef10

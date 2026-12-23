@@ -1303,6 +1303,109 @@ void Unk_InlineUser_006e5760(i32 mode) {
   FUN_006e5760(mode + 1);
 }
 
+// FUNCTION: LEGOBATMAN 0x006e5860
+static void FUN_006e5860(u32 mode) {
+  switch (mode) {
+  case 0:
+    PCDeviceSetRenderState(D3DRS_STENCILENABLE, 0);
+    break;
+  case 1:
+    PCDeviceSetRenderState(D3DRS_STENCILENABLE, 1);
+    PCDeviceSetRenderState(D3DRS_TWOSIDEDSTENCILMODE, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILFUNC, 8);
+    PCDeviceSetRenderState(D3DRS_CCW_STENCILFUNC, 8);
+    PCDeviceSetRenderState(D3DRS_STENCILZFAIL, 8);
+    PCDeviceSetRenderState(D3DRS_CCW_STENCILZFAIL, 7);
+    PCDeviceSetRenderState(D3DRS_STENCILPASS, 1);
+    PCDeviceSetRenderState(D3DRS_CCW_STENCILPASS, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILREF, 0xff);
+    PCDeviceSetRenderState(D3DRS_STENCILMASK, 0xff);
+    PCDeviceSetRenderState(D3DRS_STENCILWRITEMASK, 0xff);
+    break;
+  case 2:
+    PCDeviceSetRenderState(D3DRS_CULLMODE, 2);
+    PCDeviceSetRenderState(D3DRS_TWOSIDEDSTENCILMODE, 0);
+    PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILFUNC, 3);
+    PCDeviceSetRenderState(D3DRS_STENCILREF, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILPASS, 2);
+    PCDeviceSetRenderState(D3DRS_STENCILZFAIL, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILFAIL, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILMASK, 0xff);
+    PCDeviceSetRenderState(D3DRS_STENCILWRITEMASK, 0xff);
+    break;
+  case 3:
+    PCDeviceSetRenderState(D3DRS_STENCILENABLE, 1);
+    PCDeviceSetRenderState(D3DRS_TWOSIDEDSTENCILMODE, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILFUNC, 6);
+    PCDeviceSetRenderState(D3DRS_CCW_STENCILFUNC, 6);
+    PCDeviceSetRenderState(D3DRS_STENCILZFAIL, 6);
+    PCDeviceSetRenderState(D3DRS_CCW_STENCILZFAIL, 6);
+    PCDeviceSetRenderState(D3DRS_STENCILPASS, 1);
+    PCDeviceSetRenderState(D3DRS_CCW_STENCILPASS, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILFAIL, 1);
+    PCDeviceSetRenderState(D3DRS_CCW_STENCILFAIL, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILREF, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILMASK, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILWRITEMASK, 0);
+    break;
+  case 4:
+    PCDeviceSetRenderState(D3DRS_CULLMODE, 2);
+    PCDeviceSetRenderState(D3DRS_STENCILENABLE, 1);
+    PCDeviceSetRenderState(D3DRS_TWOSIDEDSTENCILMODE, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILFUNC, 6);
+    PCDeviceSetRenderState(D3DRS_STENCILZFAIL, 6);
+    PCDeviceSetRenderState(D3DRS_STENCILPASS, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILFAIL, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILREF, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILMASK, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILWRITEMASK, 0);
+    break;
+  case 5:
+    PCDeviceSetRenderState(D3DRS_CULLMODE, 3);
+    PCDeviceSetRenderState(D3DRS_STENCILENABLE, 1);
+    PCDeviceSetRenderState(D3DRS_TWOSIDEDSTENCILMODE, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILFUNC, 6);
+    PCDeviceSetRenderState(D3DRS_STENCILZFAIL, 6);
+    PCDeviceSetRenderState(D3DRS_STENCILPASS, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILFAIL, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILREF, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILMASK, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILWRITEMASK, 0);
+    break;
+  case 6:
+    PCDeviceSetRenderState(D3DRS_CULLMODE, 2);
+    PCDeviceSetRenderState(D3DRS_TWOSIDEDSTENCILMODE, 0);
+    PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILFUNC, 6);
+    PCDeviceSetRenderState(D3DRS_STENCILZFAIL, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILPASS, 3);
+    PCDeviceSetRenderState(D3DRS_STENCILFAIL, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILREF, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILMASK, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILWRITEMASK, 0);
+    break;
+  case 7:
+    PCDeviceSetRenderState(D3DRS_STENCILENABLE, 1);
+    PCDeviceSetRenderState(D3DRS_TWOSIDEDSTENCILMODE, 0);
+    PCDeviceSetRenderState(D3DRS_ZENABLE, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILFUNC, 3);
+    PCDeviceSetRenderState(D3DRS_STENCILZFAIL, 1);
+    PCDeviceSetRenderState(D3DRS_STENCILPASS, 2);
+    PCDeviceSetRenderState(D3DRS_STENCILFAIL, 2);
+    PCDeviceSetRenderState(D3DRS_STENCILREF, 0);
+    PCDeviceSetRenderState(D3DRS_STENCILMASK, 0xff);
+    PCDeviceSetRenderState(D3DRS_STENCILWRITEMASK, 0xff);
+    break;
+  }
+}
+
+// Keeps FUN_006e5860 alive and static: its callers are not known.
+void Unk_InlineUser_006e5860(u32 mode) {
+  FUN_006e5860(mode);
+  FUN_006e5860(mode + 1);
+}
+
 // FUNCTION: LEGOBATMAN 0x006e5b00
 static __declspec(noinline) void PcDisplaySetHandlerMaterial(i32 material) {
   g_unk029dcbf4 = material;

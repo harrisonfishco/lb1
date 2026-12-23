@@ -111,6 +111,8 @@ typedef struct SPINNER_s {
       u16 baa_5 : 1;     // 0xaa bit 5
       u16 baa_6 : 1;     // 0xaa bit 6
       u16 baa_7 : 1;     // 0xaa bit 7
+      u16 baa_8 : 1;     // 0xaa bit 8
+      u16 baa_9 : 1;     // 0xaa bit 9
     };
     i16 flagsaa;  // 0xaa
     u16 uflagsaa; // 0xaa
@@ -1249,8 +1251,20 @@ i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
 
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
+// The bolt-type fields the spinners' bolt hit and auto-aim read.
+struct BoltTypeKw_s {
+  u8 pad0[0x58];
+  u64 flags58; // 0x58
+  u8 pad60[0x64 - 0x60];
+  f32 near_distance_squared; // 0x64
+  f32 mid_distance_squared;  // 0x68
+  u16 near_angle;            // 0x6c
+  u16 mid_angle;             // 0x6e
+  u16 far_angle;             // 0x70
+};
+
 struct BOLT_s {
-  void *type;
+  BoltTypeKw_s *type;
   GameObject_s *owner; // 0x04
   u8 pad8[0x88 - 8];
   nuvec_s position; // 0x88
@@ -1283,13 +1297,18 @@ static void FUN_005b5230(SPINNER *spinner, BOLT_s *bolt, u8 *hit_flags) {
   Bolt_PlayHitSfx(bolt);
 }
 
-// Keeps FUN_005b5230 alive and static until its caller (0x005b52c0) is in this
-// file.
-i32 Unk_InlineUser_005b5230(WORLDINFO_s *world, void *unused, BOLT_s *bolt,
-                            u8 *hit_flags) {
+// FUNCTION: LEGOBATMAN 0x005b52c0
+i32 FUN_005b52c0(WORLDINFO_s *world, void *unused, BOLT_s *bolt,
+                 u8 *hit_flags) {
   SPINNER *spinner = world->spinners;
-  for (i32 i = 0; i < world->spinner_count; i++, spinner++) {
-    if (spinner != NULL && spinner->add_gizmo) {
+  i32 count = world->spinner_count;
+  for (i32 i = 0; i < count; i++, spinner++) {
+    if (spinner != NULL && spinner->add_gizmo && !spinner->baa_2) {
+      if (spinner->paused || spinner->baa_5 ||
+          (spinner->baa_9 && !(bolt->type->flags58 & 0x200000000ULL))) {
+        if ((u16)spinner->platform_id == bolt->platform_id)
+          return 1;
+      }
       if ((u16)spinner->platform_id == bolt->platform_id) {
         FUN_005b5230(spinner, bolt, hit_flags);
         return 1;
@@ -1305,15 +1324,6 @@ i32 Unk_InlineUser_005b5230(WORLDINFO_s *world, void *unused, BOLT_s *bolt,
   return 0;
 }
 
-// The bolt-type fields the spinners' auto-aim reads.
-struct BoltTypeKw_s {
-  u8 pad0[0x64];
-  f32 near_distance_squared; // 0x64
-  f32 mid_distance_squared;  // 0x68
-  u16 near_angle;            // 0x6c
-  u16 mid_angle;             // 0x6e
-  u16 far_angle;             // 0x70
-};
 struct BTWorld_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 

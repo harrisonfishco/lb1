@@ -295,6 +295,37 @@ void FUN_00649e40(void *a, u32 *cursor, i32 *c) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+
+// FUNCTION: LEGOBATMAN 0x00649ec0
+i32 FUN_00649ec0(void) {
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  TIGHTROPE *rope = world->tightropes;
+  if (rope == 0)
+    return 0;
+  i32 i;
+  for (i = 0; i < 2; i++) {
+    GameObject_s *obj = Player[i];
+    if (obj != 0 && (obj->flags1fc & 0x1000) && (obj->flags1fc & 0x80) &&
+        (obj->b9db == g_unk009604ec || obj->b9db == g_unk009604f0 ||
+         obj->b9db == g_unk009604f4))
+      return 1;
+  }
+  for (i = 0; i < world->tightrope_count; i++, rope++) {
+    for (i32 j = 0; j < 2; j++) {
+      if (rope->active) {
+        if (Player[j] != 0 && (Player[j]->flags1fc & 0x1000) &&
+            (Player[j]->flags1fc & 0x80) && Player[j]->b257 == 0 &&
+            (NuVecDistSqr(&rope->position, &Player[j]->v80, 0) < 2.25f ||
+             NuVecDistSqr(&rope->end, &Player[j]->v80, 0) < 2.25f))
+          return 1;
+      }
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0064a000
 void TightRopes_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;

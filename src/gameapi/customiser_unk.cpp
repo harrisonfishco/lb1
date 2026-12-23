@@ -2875,6 +2875,70 @@ void Customiser::Draw3D() {
   }
 }
 
+// The customiser settings object at 0xacad30, as this function sees it.
+struct Cls00674420 {
+  void Fn();
+};
+struct Cls00674610 {
+  void Fn(i32 a);
+};
+struct Obj00614400 {
+  char pad0[0xc0];
+  i32 fc0[2]; // 0xc0
+  i32 fc8[2]; // 0xc8
+};
+struct Player00614400 {
+  char pad0[0x1fc];
+  u32 pad1fc : 7;
+  u32 active : 1;
+};
+void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode);
+
+static __forceinline i32 Unk_PlayerActive00614400(i32 i) {
+  Player00614400 **players = (Player00614400 **)Player;
+  return players[i] != NULL && players[i]->active;
+}
+
+static __forceinline i32 Unk_PlayersPressed00614400(i32 first, i32 second) {
+  if (Unk_PlayerActive00614400(0) && Unk_PlayerActive00614400(1) &&
+      first == 1 && second == 1) {
+    return 1;
+  }
+  if (!(Unk_PlayerActive00614400(0) && Unk_PlayerActive00614400(1)) &&
+      (first || second)) {
+    return 1;
+  }
+  return 0;
+}
+
+// STUB: LEGOBATMAN 0x00614400
+void FUN_00614400(f32 *timer) {
+  Obj00614400 *obj = (Obj00614400 *)&g_obj00acad30;
+  if (*timer > 0.5f) {
+    ((Cls00674420 *)obj)->Fn();
+  }
+  if (Unk_PlayersPressed00614400(obj->fc0[0], obj->fc0[1])) {
+    Customiser::MenuSaveAndExit();
+  }
+  if (Unk_PlayersPressed00614400(obj->fc8[0], obj->fc8[1])) {
+    if (obj->fc8[0] != 0 && Customiser_GetSlotState_00610300(0) != 2) {
+      obj->fc8[0] = 0;
+      ((Cls00674610 *)obj)->Fn(0);
+    }
+    if (obj->fc8[1] != 0 && Customiser_GetSlotState_00610300(1) != 2) {
+      obj->fc8[1] = 0;
+      ((Cls00674610 *)obj)->Fn(1);
+    }
+    if (Customiser_GetSlotState_00610300(0) == 2 ||
+        Customiser_GetSlotState_00610300(1) == 2) {
+      CustomiserFlushMaterials(0);
+      g_unk00acaf88 = g_unk00acaf84;
+      FUN_006125f0(0, &g_unk00acaf88, g_unk00acaf8c, 3);
+      g_unk00acaf90 = 1;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00614590
 void FUN_00614590() {
   void FUN_006125f0(i32 a, void *b, u32 c, i32 d);

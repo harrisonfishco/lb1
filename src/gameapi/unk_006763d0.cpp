@@ -436,6 +436,54 @@ static __forceinline void Unk_PuzzleScramble(Unk676780Obj *o, i32 count) {
   }
 }
 
+struct Unk006788a0Item {
+  i16 type; // 0x00
+  char pad2[0x16 - 2];
+  u8 b16; // 0x16
+};
+struct Unk006788a0Obj {
+  char pad0[0x1fc];
+  u8 f1fc;
+  char pad1fd[0x9db - 0x1fd];
+  signed char b9db;
+  char pad9dc[0x1310 - 0x9dc];
+  u32 f1310;
+};
+
+extern GameObject_s *Player[8];
+unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
+// GLOBAL: LEGOBATMAN 0x00960564
+extern i32 g_unk00960564;
+// GLOBAL: LEGOBATMAN 0x00960e20
+extern i32 g_unk00960e20;
+// GLOBAL: LEGOBATMAN 0x00960e24
+extern i32 g_unk00960e24;
+// GLOBAL: LEGOBATMAN 0x00960e28
+extern i32 g_unk00960e28;
+
+// FUNCTION: LEGOBATMAN 0x006788a0
+i32 Unk_006788a0(Unk006788a0Item *item) {
+  if (item->b16 != 0 || item->type == -1)
+    return 0;
+  for (i32 i = 0; i < 8; i++) {
+    Unk006788a0Obj *o = (Unk006788a0Obj *)Player[i];
+    if (o != NULL && (o->f1fc & 0x80) != 0) {
+      if (g_unk00960564 != -1 && o->b9db == g_unk00960564) {
+        if (item->type == g_unk00960e28)
+          return 1;
+      } else if (o->f1310 & 0x100) {
+        if (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)o) & 0x100000) {
+          if (item->type == g_unk00960e24)
+            return 1;
+        } else if (item->type == g_unk00960e20) {
+          return 1;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00678950
 void Unk_00678950(void *unused, Unk676780Obj *o) {
   if (o != NULL) {

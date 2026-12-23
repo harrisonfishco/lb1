@@ -729,6 +729,60 @@ void PartMove_Grabber(Unk601750Obj *obj, f32 dt) {
   obj->pos.z += obj->vel.z * dt;
 }
 
+struct GrabberImpactBlowup {
+  u8 pad0[0xa0];
+  u32 flags; // 0xa0
+  u8 pada4[0xaa - 0xa4];
+  u16 plug_mask; // 0xaa
+  u8 padac[0x122 - 0xac];
+  u16 flags122; // 0x122
+  u8 pad124[0x12c - 0x124];
+};
+struct PART_s;
+struct Unk66ebf0;
+struct GameObject_s;
+struct GIZMOBLOWUP_s;
+i32 Plug_Plug(Unk66ebf0 *p, i32 a, i32 b);
+void KillPart(PART_s *part, i32 reason);
+void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
+void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
+                            i32 flags, GameObject_s *object);
+
+// FUNCTION: LEGOBATMAN 0x006018d0
+void PartImpact_Grabber(PART_s *part) {
+  GrabberImpactBlowup *blowup =
+      (GrabberImpactBlowup *)((GrabberPart *)part)->carried_blowup;
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  nuvec_s *position = &((GrabberPart *)part)->position;
+  f32 dist;
+  Unk601750Hit *hit = Plug_FindNearest(world->plug_sys, position, &dist, 1,
+                                       blowup->plug_mask, 0);
+  if (hit != 0 && dist < hit->f40 * hit->f40 * g_unk00962c44) {
+    Plug_Plug((Unk66ebf0 *)hit, 0, blowup->plug_mask);
+    *(i32 *)((u8 *)hit + 0x28) =
+        blowup - (GrabberImpactBlowup *)world->gizmo_blowups;
+    blowup->flags |= 0x10000000;
+    if (blowup->flags & 0x800000)
+      GizmoBlowup_SetVisibility(blowup, 1);
+    GizmoBlowupBlowup(blowup, 0, -1, -1, 0, 1);
+    blowup->flags122 &= ~0x20;
+    KillPart(part, 0);
+  }
+  NewTerrPlatformsOff();
+  if (GameShadow(0, (nuvec_s *)((u8 *)part + 0xa4), g_unk009ca98c, -1) !=
+      2000000.0) {
+    i32 surface = ShadowInfo();
+    if (surface == 0xe || surface == 1) {
+      if (blowup->flags & 0x800000)
+        GizmoBlowup_SetVisibility(blowup, 1);
+      GizmoBlowupBlowup(blowup, 0, -1, -1, 0, 1);
+      blowup->flags122 |= 0x20;
+      GizmoBlowupAddDefaultExplosionDebris(position);
+      GizmoBlowUp_AddEffects(position, (GIZMOBLOWUP_s *)blowup, 1, 3, 0);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00601a40
 Unk601a40Obj *Grabber_FindControllerObj(void) {
   Unk601a40Obj *o;

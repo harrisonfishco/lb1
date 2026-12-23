@@ -1717,6 +1717,106 @@ struct Unk5d6d10Obj {
   i16 id; // 0x15b0
 };
 
+typedef struct Unk5d75d0Obj_s {
+  i16 id; // 0x00
+  u8 pad2[0x16 - 2];
+  u8 off; // 0x16
+} Unk5d75d0Obj;
+
+typedef struct Unk5d75d0Elem_s {
+  u8 pad0[0x58];
+  f32 pos[3]; // 0x58
+  u8 pad64[0xa0 - 0x64];
+  u32 flags; // 0xa0
+  u32 mask;  // 0xa4
+  u8 pada8[0x12c - 0xa8];
+} Unk5d75d0Elem;
+
+typedef struct Unk5d75d0World_s {
+  u8 pad0[0x5228];
+  i32 count;            // 0x5228
+  u8 pad522c[4];        // 0x522c
+  Unk5d75d0Elem *items; // 0x5230
+} Unk5d75d0World;
+
+typedef struct Unk5d75d0Char_s {
+  u8 pad0[0x54];
+  u32 *data; // 0x54
+  u8 pad58[0x80 - 0x58];
+  f32 pos[3]; // 0x80
+  u8 pad8c[0x1fc - 0x8c];
+  u8 flags1fc; // 0x1fc
+  u8 pad1fd[0x1158 - 0x1fd];
+  i32 f1158; // 0x1158
+} Unk5d75d0Char;
+
+typedef struct WorldInfo_s WORLDINFO;
+WORLDINFO *WorldInfo_CurrentlyActive(void);
+extern GameObject_s *Player[8];
+// GLOBAL: LEGOBATMAN 0x00960e2c
+extern i32 g_unk00960e2c;
+// GLOBAL: LEGOBATMAN 0x00960e30
+extern i32 g_unk00960e30;
+static __forceinline i32 Unk_005d75d0_Has(Unk5d75d0Char *p) {
+  if (p->f1158 != 0 && (p->data[1] & 0x2000) != 0) {
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005d75d0
+i32 FUN_005d75d0(Unk5d75d0Obj *o) {
+  Unk5d75d0World *world = (Unk5d75d0World *)WorldInfo_CurrentlyActive();
+  if (o->off != 0 || o->id == -1) {
+    return 0;
+  }
+  Unk5d75d0Elem *items = world->items;
+  if (items == 0) {
+    return 0;
+  }
+  u32 mask;
+  if (o->id == g_unk00960e2c) {
+    mask = 2;
+  } else if (o->id == g_unk00960e30) {
+    mask = 0x202;
+  } else {
+    return 0;
+  }
+  i32 i;
+  for (i = 0; i < 2; i++) {
+    Unk5d75d0Char *p = (Unk5d75d0Char *)Player[i];
+    if (p != 0 && (p->flags1fc & 0x80) != 0) {
+      i32 has = Unk_005d75d0_Has(p);
+      if (o->id == g_unk00960e2c) {
+        if (has == 0) {
+          break;
+        }
+      } else if (o->id == g_unk00960e30) {
+        if (has != 0) {
+          break;
+        }
+      }
+    }
+  }
+  if (i != 2) {
+    for (i32 j = 0; j < world->count; j++) {
+      Unk5d75d0Elem *e = &items[j];
+      if ((e->mask & mask) == mask && (e->flags & 1) == 0 &&
+          (e->flags & 0x4000) != 0 && (e->flags & 0x800000) != 0 &&
+          (e->flags & 0x8000) != 0) {
+        for (i32 k = 0; k < 2; k++) {
+          Unk5d75d0Char *p = (Unk5d75d0Char *)Player[k];
+          if (p != 0 && (p->flags1fc & 0x80) != 0 &&
+              NuVecDistSqr((nuvec_s *)p->pos, (nuvec_s *)e->pos, 0) < 4.0f) {
+            return 1;
+          }
+        }
+      }
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005d6d10
 void FUN_005d6d10(DETWORLD_s *world, Unk5d6d10Obj *o) {
   f32 t;

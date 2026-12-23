@@ -49,7 +49,9 @@ struct STATUS_STAGE_s {
 };
 
 struct STATUSPACKET_s {
-  u8 pad0[0x28];
+  u8 pad0[0x20];
+  AREADATA *area; // 0x20
+  u8 pad24[0x28 - 0x24];
   i32 *score;                      // 0x28
   struct STATUSMISSION_s *mission; // 0x2c
   u8 pad30[0x6c - 0x30];
@@ -226,6 +228,53 @@ void FUN_0047f700(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
   NextStatusStage((i32)packet);
 }
 
+// FUNCTION: LEGOBATMAN 0x0047f770
+void FUN_0047f770(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
+  switch (stage->state) {
+  case -1:
+    break;
+  case 0:
+    stage->duration = 1.0f;
+    stage->timer += dt;
+    if (stage->timer >= stage->duration) {
+      stage->state = 1;
+      if (g_unk00ad1260[0] == -1) {
+        GameAudio_PlaySfx(0x45, 0, 0, 0);
+        NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+        NextStatusStage(packet);
+      } else {
+        stage->timer = 0.0f;
+        stage->duration = 3.0f;
+      }
+    }
+    break;
+  case 100:
+    stage->state = 101;
+    stage->timer = 0.0f;
+    stage->duration = 1.0f;
+    break;
+  case 101:
+    stage->timer += dt;
+    if (stage->timer >= stage->duration) {
+      NextStatusStage(packet);
+    }
+    break;
+  default:
+    stage->timer += dt;
+    if (stage->timer >= stage->duration) {
+      FUN_006409e0(g_unk00ad1260[stage->state - 1]);
+      PlaySfx("LegoClicks", 0);
+      stage->state++;
+      stage->timer = 0.0f;
+      stage->duration = 3.0f;
+      if (g_unk00ad1260[stage->state - 1] == -1) {
+        stage->state = 100;
+      }
+    }
+    break;
+  }
+}
+
 // STUB: LEGOBATMAN 0x0047ea60
 void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
   i32 i;
@@ -399,6 +448,137 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       FUN_0061f8f0(id, name, x, y, 0.0f, 0.2f, 0x86, r, r, 1, 0);
     }
     return;
+  }
+}
+
+struct COLLECTION_s {
+  struct COLLECTID *list; // 0x00
+  u16 count_x;            // 0x04
+  u16 count_y;            // 0x06
+  u8 pad8[0x10 - 0x8];
+  f32 unknown_10; // 0x10
+};
+struct CollectEntry_s;
+struct Unk00640b80Collection;
+struct APICHARACTERMODELLIST_s;
+struct TextFontView;
+struct TextResetView;
+struct Unk4a6580Cdata {
+  u32 f0;
+  u8 pad4[0x48 - 0x4];
+};
+
+COLLECTION_s *VehicleArea_GetCollection(AREADATA *area);
+void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale,
+                     APICHARACTERMODELLIST_s *models, f32 alpha,
+                     i32 hide_selected);
+i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
+void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y);
+i32 Text_SelectFont(TextFontView *t);
+void TextResetState_0059ef00(TextResetView *view);
+
+// GLOBAL: LEGOBATMAN 0x009c58b8
+extern COLLECTION_s g_unk009c58b8;
+// GLOBAL: LEGOBATMAN 0x00965968
+extern f32 g_unk00965968;
+// GLOBAL: LEGOBATMAN 0x00943810
+extern f32 g_unk00943810;
+// GLOBAL: LEGOBATMAN 0x00ab0578
+extern u8 *g_unk00ab0578;
+// GLOBAL: LEGOBATMAN 0x00960894
+extern struct WORLDINFO_s *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x00acb81c
+extern Unk4a6580Cdata *g_unk00acb81c;
+
+// FUNCTION: LEGOBATMAN 0x0047f9b0
+void FUN_0047f9b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
+  COLLECTION_s *collection = (packet->fbc & 0x80)
+                                 ? VehicleArea_GetCollection(packet->area)
+                                 : &g_unk009c58b8;
+  if (!draw)
+    return;
+  switch (stage->state) {
+  case -1:
+    break;
+  case 0: {
+    f32 start = -((1.0f - NuFabs(g_unk00965968)) + 1.0f);
+    f32 pos = (g_unk00965968 - start) *
+                  NuSinApprox(FUN_0073c990(
+                      NuFdiv(stage->timer, stage->duration) * 16384.0)) +
+              start;
+    Collection_Draw((Unk00640b80Collection *)collection, 0.0f, pos,
+                    collection->unknown_10, 0, 1.0f, 0);
+    break;
+  }
+  case 100:
+  case 101: {
+    f32 fade;
+    if (stage->state <= 100)
+      fade = 1.0f;
+    else
+      fade = 1.0f - NuFdiv(stage->timer, stage->duration);
+    Collection_Draw((Unk00640b80Collection *)collection, 0.0f, g_unk00965968,
+                    collection->unknown_10, 0, fade, 0);
+    break;
+  }
+  default: {
+    i32 id = g_unk00ad1260[stage->state - 1];
+    if (id == -1)
+      break;
+    Collection_Draw((Unk00640b80Collection *)collection, 0.0f, g_unk00965968,
+                    collection->unknown_10, 0, 1.0f, 0);
+    f32 x = 0.0f;
+    f32 y = 0.5f;
+    f32 size = 0.4f;
+    f32 alpha;
+    f32 fade;
+    f32 px;
+    f32 py;
+    f32 t;
+    if (stage->timer < 0.5f) {
+      if (stage->timer > 0.25f && g_unk009c6214 == 0) {
+        PlaySfx("Char_Icon_App", 0);
+        g_unk009c6214 = 1;
+      }
+      px = 0.0f;
+      t = stage->timer * 2.0f;
+      alpha = t;
+      fade = NuSinApprox(FUN_0073c990(t * 16384.0));
+    } else if (stage->timer < 2.0f) {
+      fade = 1.0f;
+      alpha = 1.0f;
+      g_unk009c6214 = 0;
+      g_unk009c6218 = 0;
+    } else {
+      t = (f32)(stage->timer - 2.0);
+      alpha = 1.0f;
+      fade = 1.0f - NuSinApprox(FUN_0073c990(t * 16384.0));
+      if (g_unk009c6218 == 0) {
+        PlaySfx("Char_Icon_Slide", 0);
+        g_unk009c6218 = 1;
+      }
+      t = (f32)(1.0 -
+                (NuSinApprox(0x4000 - FUN_0073c990(t * -32768.0)) + 1.0f) *
+                    0.5);
+      if (InCollectList_Index(id, (CollectEntry_s *)collection->list,
+                              collection->count_y) != -1) {
+        Collection_GetPos(collection, id, &px, &py);
+        f32 target = collection->unknown_10 * g_unk00943810;
+        if (g_unk00ab0578 != 0 && g_unk00ab0578[0xc] != 0)
+          target = (f32)(target * 0.875);
+        x = x + (px - x) * t;
+        y = y + (py - y) * t;
+        size = size + (target - size) * t;
+      }
+    }
+    FUN_0061f8f0(id, 0, x, y, 0.0f, size, 0x86, alpha, alpha, 1, 0);
+    Text_SelectFont((TextFontView *)g_unk00960894);
+    SmartTextEx(g_unk00a957f8[g_unk00acb81c[id].f0], 0.0f, 0.06f, 1.0f, 0.5f,
+                0.5f, 0.5f, 0, g_unk00966b58, g_unk00966b5c, g_unk00ad1a08,
+                1.7f, 1, 0, 0, FUN_0073c990(fade * 128.0));
+    TextResetState_0059ef00((TextResetView *)g_unk00960894);
+    break;
+  }
   }
 }
 

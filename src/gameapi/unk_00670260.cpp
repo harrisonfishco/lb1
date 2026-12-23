@@ -397,6 +397,32 @@ void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00670ab0
+i32 GizMiniCut_ActivateRev(GIZMO *gizmo, i32 reverse, i32 query) {
+  MINICUT *cut;
+  if (gizmo != NULL && (cut = (MINICUT *)gizmo->object) != NULL) {
+    if (query & 1) {
+      if (reverse != 0) {
+        if (cut->state == 4)
+          return 1;
+      } else if (cut->state == 0) {
+        return 1;
+      }
+      return 0;
+    }
+    if (reverse != 0) {
+      if (cut->state == 4) {
+        cut->state = 0;
+        return 1;
+      }
+    } else if (cut->state == 0) {
+      GizMiniCut_Reset(cut, WorldInfo_CurrentlyActive());
+      MiniCut_StartParts(cut);
+    }
+  }
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x00670b20
 ADDGIZMOTYPE *GizMiniCut_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00ad2970

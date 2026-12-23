@@ -1174,6 +1174,7 @@ struct SplineHelper : public EdClassInterface { // size 0x20
 
   void SerialiseObject(EdStream &stream, void *object);
   i32 GetObjectCount() const;
+  void Initialise();
   void LoadSceneSplines(u32 slot);
   SplineObject *Unk_0079ff10(const char *name);
   i32 Unk_0079ff50(char *name, SplineObject **found, i32 capacity);
@@ -1187,6 +1188,9 @@ struct KnotHelper { // size 0x14
   virtual void Unk10();
   virtual void Unk14();
   EdClass *object_class;
+  EdRef *position_member;    // 0x08
+  EdRef *in_tangent_member;  // 0x0c
+  EdRef *out_tangent_member; // 0x10
 
   void *GetNextObject(void *current);
   virtual void DestroyObject(void *object, i32 flags);
@@ -3421,6 +3425,90 @@ SplineObject *SplineObject::Clone(i32) {
   clone->closed = closed;
   clone->GenPointsAndCentre();
   return clone;
+}
+
+// Stand-in for 0x0079df00 (lives in unk_0079d510.cpp): its body shows the
+// caller below that ECX survives the call.
+namespace {
+struct EdClassAddStandIn : EdClass {
+  void AddType(EdRef *member);
+};
+
+// Out of class: VC8 takes no register summary from an inline function.
+__declspec(noinline) void EdClassAddStandIn::AddType(EdRef *member) {
+  member->next = NULL;
+  member->previous = members.last;
+  if (members.last != NULL) {
+    members.last->next = member;
+  }
+  if (members.first == NULL) {
+    members.first = member;
+  }
+  members.last = member;
+  members.count++;
+  flags |= member->attributes & 0x17a;
+  if (member->attributes & 0x80000000) {
+    i32 id = member->type_id;
+    EdClassEntry *member_class =
+        id >= 0 && id < g_unk009a9330 ? &g_unk009a930c[id] : NULL;
+    flags |= member_class->flags & 0x17a;
+  }
+}
+} // namespace
+
+// FUNCTION: LEGOBATMAN 0x007a2ae0
+void SplineHelper::Initialise() {
+  i32 class_index = g_unk009a9330++;
+  EdClass *spline_class = (EdClass *)&g_unk009a930c[class_index];
+  spline_class->name = "Spline";
+  spline_class->object_interface = this;
+  spline_class->flags = 0x8400100;
+  spline_class->unknown_08 = 0;
+  if (this != NULL) {
+    object_class = spline_class;
+  }
+  spline_class->AddType(
+      new EdRefConstruct("Placeable", "Placeable", 0, 0, 0, NULL, 0));
+  spline_class->AddType(
+      new EdRefSpline("Float", "Height", 0x80000002, 0, 0, NULL));
+  spline_class->AddType(
+      new EdRefSpline("Float", "Step", 0x80000001, 0, 0, NULL));
+  spline_class->AddType(new EdRefSpline("Int", "Drop", 0x80000003, 0, 0, NULL));
+  spline_class->AddType(
+      new EdRefSpline("Int", "Closed", 0x80000004, 0, 0, NULL));
+  spline_class->AddType(
+      new EdRefPlaceable("Short", "LEDFile", 0x80000001, 0, 0x10400000, NULL));
+  spline_class->AddType(new EdRefPlaceable("String", "Spline", 0x80000004, 250,
+                                           0x10400000, NULL));
+  PlaceableObjectType *type =
+      &g_unk02a12620.object_types[g_unk02a12620.object_type_count++];
+  type->name = "Spline Object";
+  type->object_interface = this;
+  unknown_08 = g_unk02a12620.object_type_count;
+
+  class_index = g_unk009a9330++;
+  EdClassAddStandIn *knot_class =
+      (EdClassAddStandIn *)&g_unk009a930c[class_index];
+  knot_class->name = "Knot";
+  knot_class->object_interface = &theKnotHelper;
+  knot_class->flags = 0x18400000;
+  knot_class->unknown_08 = 0;
+  theKnotHelper.object_class = knot_class;
+  EdRef *position = new EdRefKnot("VuVec", "Pos", 0x80000003, 0, 8, NULL);
+  theKnotHelper.position_member = position;
+  EdRef *in_tangent = new EdRefKnot("VuVec", "In", 0x80000004, 0, 8, NULL);
+  theKnotHelper.in_tangent_member = in_tangent;
+  EdRef *out_tangent = new EdRefKnot("VuVec", "Out", 0x80000005, 0, 8, NULL);
+  theKnotHelper.out_tangent_member = out_tangent;
+  knot_class->AddType(
+      new EdRefKnot("String", "Spline", 0x80000001, 0x20, 0x10000002, NULL));
+  knot_class->AddType(
+      new EdRefKnot("Char", "LEDFile", 0x80000006, 0, 0x10000100, NULL));
+  knot_class->AddType(theKnotHelper.position_member);
+  knot_class->AddType(theKnotHelper.in_tangent_member);
+  knot_class->AddType(theKnotHelper.out_tangent_member);
+  knot_class->AddType(
+      new EdRefKnot("Float", "Radius", 0x80000002, 0, 0x10000040, NULL));
 }
 
 // FUNCTION: LEGOBATMAN 0x007a2fa0

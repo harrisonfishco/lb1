@@ -24,13 +24,15 @@ void Unk_InlineUser_0066c280(f32 *v, f32 a, i32 i) {
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nu3d/nuspecial.h"
+#include "area_unk.h"
 #include <stddef.h>
 
 typedef struct TELEPORT_s {
   char name[0x10]; // 0x00
   u8 pad10[0x40 - 0x10];
   nuvec_s v40; // 0x40
-  u8 pad4c[0x64 - 0x4c];
+  nuvec_s v4c; // 0x4c
+  nuvec_s v58; // 0x58
   nuvec_s v64; // 0x64
   nuvec_s v70; // 0x70
   nuvec_s v7c; // 0x7c
@@ -240,6 +242,66 @@ void Teleports_StoreProgress(void *world_ptr, void *unused,
         progress->visible[word] &= ~bit;
       if (!teleport->enabled)
         progress->enabled[word] &= ~bit;
+    }
+  }
+}
+
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NewTerrPlatformsOff(void);
+struct GameObject_s;
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+// GLOBAL: LEGOBATMAN 0x009f7a44
+extern "C" nuvec_s ShadNorm;
+
+static __forceinline void Teleport_SetOffset(nuvec_s *v) {
+  v->x = v->y = 0.0f;
+  v->z = 0.3f;
+}
+
+#define TELEPORT_RESET_END(pos, mid, side, angle, x_rot, z_rot)                \
+  {                                                                            \
+    Teleport_SetOffset(&v);                                                    \
+    NuVecRotateY(&v, &v, angle);                                               \
+    NuVecAdd(&side, &mid, &v);                                                 \
+    NuVecSub(&pos, &mid, &v);                                                  \
+    NewTerrPlatformsOff();                                                     \
+    f32 h = GameShadow(NULL, &pos, 0.2f, -1);                                  \
+    f32 d = NuFabs(h - pos.y);                                                 \
+    if (h != 2000000.0f && d < 0.2f) {                                         \
+      pos.y = h + 0.005f;                                                      \
+      FindAnglesZX(&ShadNorm, &x_rot, &z_rot);                                 \
+    } else {                                                                   \
+      x_rot = z_rot = 0;                                                       \
+    }                                                                          \
+  }
+
+// STUB: LEGOBATMAN 0x0066c770
+void Teleports_Reset(void *world_ptr, void *unused, void *progress_ptr) {
+  WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+  TELEPORTPROGRESS *progress = (TELEPORTPROGRESS *)progress_ptr;
+  TELEPORT *t = world->teleports;
+  if (t == NULL)
+    return;
+  for (i32 i = 0; i < world->teleport_count; i++, t++) {
+    t->active = 0;
+    t->visible = 1;
+    t->enabled = 1;
+    for (i32 k = 0; k < 2; k++) {
+      t->rot[k] = t->rot[k + 2] = 0;
+    }
+    nuvec_s v;
+    TELEPORT_RESET_END(t->v40, t->v70, t->v4c, t->saa, t->s16c, t->s170);
+    TELEPORT_RESET_END(t->v64, t->v7c, t->v58, t->sac, t->s16e, t->s172);
+    t->f174 = 0.0f;
+    if (progress != NULL && i < 32) {
+      i32 word = i / 32;
+      u32 bit = 1 << (i % 32);
+      t->visible = (progress->visible[word] & bit) != 0;
+      t->enabled = (progress->enabled[word] & bit) != 0;
     }
   }
 }
@@ -784,6 +846,54 @@ void ClearInnerFlag4(ClearFlagObj *o) {
       o->inner->bit2 = 0;
     }
   }
+}
+
+// Partial view of a player object; only the fields FUN_0066da00 touches.
+struct Unk0066da00Data {
+  u32 u0;
+  u32 flags; // 0x04
+};
+
+struct Unk0066da00Obj {
+  u8 pad0[0x54];
+  Unk0066da00Data *data; // 0x54
+  u8 pad58[0x1fc - 0x58];
+  u32 flags1fc; // 0x1fc
+  u8 pad200[0x1310 - 0x200];
+  u8 flags1310; // 0x1310
+};
+
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+// GLOBAL: LEGOBATMAN 0x00ab3988
+extern i32 g_unk00ab3988;
+
+// FUNCTION: LEGOBATMAN 0x0066da00
+i32 FUN_0066da00(i16 *id) {
+  if (WORLD->area != NULL && (WORLD->area->flags & 0x40) != 0) {
+    return 0;
+  }
+  if (*id == g_unk00960dc4) {
+    if (WORLD->teleport_count != 0) {
+      for (i32 i = 0; i < g_unk00ab3988; i++) {
+        Unk0066da00Obj *o = (Unk0066da00Obj *)Player[i];
+        if (o != NULL && (o->flags1fc & 1) != 0 &&
+            (o->flags1fc & 0x1000) != 0 && (o->flags1fc & 0x80) != 0 &&
+            (o->data->flags & 0x40000) == 0 &&
+            FUN_0066cc20((TpFindObj *)o, 0.0f, NULL) != NULL) {
+          return 1;
+        }
+      }
+    }
+  } else if (WORLD->teleport_count > 0) {
+    if ((Player[0] != NULL &&
+         (((Unk0066da00Obj *)Player[0])->flags1310 & 0x80) != 0) ||
+        (Player[1] != NULL &&
+         (((Unk0066da00Obj *)Player[1])->flags1310 & 0x80) != 0)) {
+      return 1;
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0066dad0

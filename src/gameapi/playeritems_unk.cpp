@@ -34,6 +34,7 @@ PLAYERITEMTYPESYS_s *PlayerItemTypeSys_Load(char *file, nugscn_s *scene,
 
 // GLOBAL: LEGOBATMAN 0x009629c4
 extern i32 g_unk009629c4;
+// GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *ADataList;
 
 // FUNCTION: LEGOBATMAN 0x005ed9a0
@@ -376,6 +377,31 @@ i16 PlayerItemType_FindIXFromName(char *name) {
 }
 
 extern i32 NuSpecialCompare(void *a, void *b);
+
+// FUNCTION: LEGOBATMAN 0x005edfb0
+u8 *FUN_005edfb0(i32 level_object) {
+  if (g_unk009629c4 != -1) {
+    PLAYERITEMTYPESYS_s *area =
+        *(PLAYERITEMTYPESYS_s **)((u8 *)&ADataList[g_unk009629c4] + 0xb0);
+    if (area != 0) {
+      u8 *t = area->types;
+      for (i32 i = 0; i < area->count; i++, t += 0x118) {
+        if (*(i16 *)(t + 0xc8) == level_object) {
+          return t;
+        }
+      }
+    }
+  }
+  if (PlayerItemTypeSys != 0) {
+    u8 *t = PlayerItemTypeSys->types;
+    for (i32 i = 0; i < PlayerItemTypeSys->count; i++, t += 0x118) {
+      if (*(i16 *)(t + 0xc8) == level_object) {
+        return t;
+      }
+    }
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x005ee030
 u8 *PlayerItemType_FindFromSpecial(void *special) {
@@ -1641,6 +1667,45 @@ i32 FUN_005f0f60(u8 *obj, Unk5f0f60Item *item) {
     }
   }
   return -1;
+}
+
+struct Unk5f1000Type {
+  char pad0[0x30];
+  u64 flags;
+};
+struct Unk5f1000Node {
+  NULISTLNK link;
+  Unk5f1000Type *type; // 0x08
+  char padc[0x26 - 0xc];
+  u8 b26;
+};
+struct Unk5f1000Obj {
+  char pad0[0xb18];
+  NULISTHDR list; // 0xb18
+  char padb20[0xb38 - 0xb20];
+  u64 flags; // 0xb38
+};
+
+// FUNCTION: LEGOBATMAN 0x005f1000
+NULISTLNK *FUN_005f1000(Unk5f1000Obj *obj, u64 required, u64 excluded,
+                        i32 skip_held) {
+  if (obj != 0 && (obj->flags & required) == required) {
+    NULISTHDR *list = &obj->list;
+    NULISTLNK *n = NuListGetHead(list);
+    while (n != 0) {
+      NULISTLNK *next = NuListGetNext(list, n);
+      Unk5f1000Node *node = (Unk5f1000Node *)n;
+      if (skip_held == 0 || (node->b26 != 0 && node->b26 != 1)) {
+        u64 flags = node->type->flags;
+        if ((flags & required) == required &&
+            (excluded == 0 || (flags & excluded) != excluded)) {
+          return n;
+        }
+      }
+      n = next;
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005f10c0

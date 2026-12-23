@@ -2122,6 +2122,46 @@ void Unk_00497e90(WORLDINFO_s *wi) {
   }
 }
 
+extern u32 g_unk0095f77c;
+extern f32 g_unk009c96fc;
+extern i32 g_unk009c9700;
+extern i32 g_unk009c9708;
+extern i32 g_unk009c96cc;
+extern i32 g_unk009c910c;
+extern f32 g_unk009cca78;
+extern u8 *g_unk00aca594;
+void Hint_CancelCurrent(void);
+void MakeMenuPacket();
+
+// STUB: LEGOBATMAN 0x00497c60
+void FUN_00497c60(MENU *menu) {
+  if (g_unk009c96fc <= 0.0f) {
+    for (i32 i = 0; i < 2; i++) {
+      if (g_unk00aca818[i] == 0) {
+        continue;
+      }
+      if ((g_unk00a96388[i].pressed & g_unk0095f77c) != 0) {
+        MakeMenuPacket();
+        Hint_CancelCurrent();
+        BackupMenu();
+        g_unk009c9700 = 0;
+      }
+      if (menu->confirm_pressed != 0) {
+        if (menu->selected_item == 0) {
+          *(i32 *)(g_unk009c59cc + 0x7bd0) -= g_unk009c96cc;
+          g_unk00aca594[g_unk009c910c * 12 + 7] |= 4;
+          *(u8 *)(g_unk009c59cc + 0x7be0) += 1;
+          g_unk009cca78 = 1.5f;
+          g_unk009c9708 += 1;
+          PlaySfx("Shop_BuyCheat", 0);
+        }
+        g_unk009c9700 = 0;
+        BackupMenu();
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00497d70
 void InitializeDummyChars(WORLDINFO_s *wi) {
   g_unk009c9134 = Unk0044c930(wi->aiSys2bf8, "dummychar_1");
@@ -5072,6 +5112,93 @@ struct Unk49e860Vec4 {
     w = d;
   }
 };
+
+struct HubUpdateView9114;
+struct nugspline_s;
+extern HubUpdateView9114 *g_unk009c9114;
+extern HubSpecialView *g_unk009c9fc0;
+extern GIZAIMESSAGESYS_s *gizaimessagesys;
+extern f32 g_unk0093ea10;
+extern f32 g_unk0093f5a0[];
+extern i32 obstacle_gizmotype_id;
+extern f32 g_unk00acb6a4;
+extern f32 g_unk00acb6ac;
+extern i32 g_unk00acb6a8;
+extern i32 g_unk00acb6b0;
+extern f32 g_unk009c90b0;
+extern f32 g_unk00aca840;
+extern f32 g_unk00aca844;
+extern i32 g_unk009c5a00;
+// GLOBAL: LEGOBATMAN 0x009c970c
+extern void (*g_unk009c970c)(WORLDINFO_s *world);
+// GLOBAL: LEGOBATMAN 0x009638a4
+extern i32 g_unk009638a4;
+extern i32 last_hub_area;
+extern i32 g_unk00ad1178;
+extern i32 g_unk00aca8a0;
+void HubAreaInfo_Init(WORLDINFO_s *world);
+void HubEpisodeInfo_Init(WORLDINFO_s *world);
+void CutScenePlayer_Reset(void);
+nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
+char *FUN_005cab70(struct Unk005cab70Obj *obj, const char *name);
+void FUN_004e70a0(char *world);
+void FUN_006118e0(struct World006118e0 *world);
+
+// FUNCTION: LEGOBATMAN 0x0049e630
+void Hub_Init(WORLDINFO_s *wi) {
+  *(u8 *)(g_unk009c59cc + 0x7be1) = 1;
+  g_unk009c96b4 = (Unk009c96b4 *)CheckGizAIMessage(
+      gizaimessagesys, "msgIsHubSuperkitComplete", 0);
+  if (g_unk009c96b4 != 0) {
+    g_unk009c96b4->f28 = 0.0f;
+  }
+  g_unk009c9114 = (HubUpdateView9114 *)CheckGizAIMessage(
+      gizaimessagesys, "msgActiveSelectAreaEpisode", 0);
+  if (g_unk009c9114 != 0) {
+    ((Unk009c96b4 *)g_unk009c9114)->f28 = -1.0f;
+  }
+  g_unk0093ea10 = 1.0f;
+  HubAreaPanelX = g_unk0093f5a0;
+  HubAreaInfo_Init(wi);
+  HubEpisodeInfo_Init(wi);
+  g_unk009c9130 = (i32)GizmoFindByName(wi->gizmoSys2b0c, obstacle_gizmotype_id,
+                                       "conveyor_test");
+  g_unk009c96f4 = (i32)NuSplineFind(wi->scn140, "mini_cam_e1_1");
+  if (g_unk009c9130 == 0) {
+    g_unk009c96f4 = 0;
+  }
+  g_unk00acb6ac = 0.0f;
+  g_unk00acb6a8 = -1;
+  g_unk00acb6a4 = 0.0f;
+  g_unk00acb6b0 = -1;
+  HubStatsTime = 0.0f;
+  HubEpisode = -1;
+  g_unk009c90b0 = 0.0f;
+  g_unk009c910c = -1;
+  if (wi->current_level != 0 &&
+      (*(u32 *)((u8 *)wi->current_level + 0x64) & 0x8000000) != 0) {
+    FUN_004e70a0((char *)wi);
+  }
+  Unk_00495f40((HubMkWorld *)wi);
+  g_unk00aca840 = g_unk00aca844 = 3.0f;
+  g_unk009c96e0 = g_unk009c96dc = 0.0f;
+  FUN_006118e0((struct World006118e0 *)wi);
+  if (g_unk009c5a00 != 0 && g_unk009c970c != 0) {
+    g_unk009c970c(wi);
+  }
+  g_unk009638a4 = -1;
+  CutScenePlayer_Reset();
+  g_unk009c9fc0 =
+      (HubSpecialView *)FUN_005cab70((struct Unk005cab70Obj *)wi, "fountain");
+  g_unk009ca180 = (void **)GizmoFindByName(wi->gizmoSys2b0c, -1, "fountain");
+  if (g_unk009c9fc0 == 0 || g_unk009ca180 == 0) {
+    g_unk009c9fc0 = 0;
+    g_unk009ca180 = 0;
+  }
+  last_hub_area = -1;
+  g_unk00ad1178 = 0;
+  g_unk00aca8a0 = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0049e860
 void FUN_0049e860(i32 mode) {

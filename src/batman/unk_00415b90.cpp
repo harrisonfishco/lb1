@@ -111,6 +111,36 @@ static void FUN_00415c20(char *part) {
 // file.
 void *Unk_InlineUser_00415c20(void) { return (void *)FUN_00415c20; }
 
+// GLOBAL: LEGOBATMAN 0x009364c4
+extern u16 g_unk009364c4;
+// GLOBAL: LEGOBATMAN 0x009364c8
+extern u16 g_unk009364c8;
+// GLOBAL: LEGOBATMAN 0x009364fc
+extern u16 g_unk009364fc;
+
+// FUNCTION: LEGOBATMAN 0x00415c60
+static i32 FUN_00415c60(char *object, i32 kind) {
+  u16 id = *(u16 *)(object + 0x15b0);
+  if (id == g_unk009364c4) {
+    if ((*(u8 *)(object + 0x1323) == 0 && (kind == 0 || kind == 2)) ||
+        (*(u8 *)(object + 0x1323) == 1 && (kind == 1 || kind == 3)))
+      return 0;
+  } else if (id == g_unk009364c8) {
+    if ((*(u8 *)(object + 0x1323) == 0 && (kind == 0 || kind == 1)) ||
+        (*(u8 *)(object + 0x1323) == 1 && (kind == 2 || kind == 3)))
+      return 0;
+  } else if (id == g_unk009364fc) {
+    if ((*(u8 *)(object + 0x1323) == 0 && (kind == 0 || kind == 1)) ||
+        (*(u8 *)(object + 0x1323) == 1 && (kind == 2 || kind == 3)))
+      return 0;
+  }
+  return 1;
+}
+
+// Keeps FUN_00415c60 alive and static until its address-taking user is in this
+// file.
+void *Unk_InlineUser_00415c60(void) { return (void *)FUN_00415c60; }
+
 // FUNCTION: LEGOBATMAN 0x00415d00
 EXPLOSION *FUN_00415d00(nuvec_s *position, i32 flags, f32 radius) {
   AddGameDebris(g_unk00960894->debris, 0x26, position);

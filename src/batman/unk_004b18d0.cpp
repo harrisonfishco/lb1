@@ -8,6 +8,7 @@
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
+#include "leveldata_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x004b18d0
 static f32 NuSinApprox(i32 angle);
@@ -960,6 +961,12 @@ extern i32 g_unk00ad11c4;
 struct Unk00ad11c0 {
   i32 unk00;
   i16 area; // 0x4
+  char pad06[0x24 - 6];
+  i16 area_24; // 0x24
+  char pad26[0x66 - 0x26];
+  i16 area_66; // 0x66
+  char pad68[0xa4 - 0x68];
+  i16 area_a4; // 0xa4
 };
 // GLOBAL: LEGOBATMAN 0x00ad11c0
 extern Unk00ad11c0 *g_unk00ad11c0;
@@ -2021,6 +2028,50 @@ struct nuvec_s;
 void FUN_0060eff0(WORLDINFO_s *world);
 void PlaySfx(char *name, struct nuvec_s *position);
 
+// GLOBAL: LEGOBATMAN 0x009cd9a4
+extern i16 g_unk009cd9a4;
+// GLOBAL: LEGOBATMAN 0x009cd9a8
+extern i16 g_unk009cd9a8;
+// GLOBAL: LEGOBATMAN 0x009cd8c0
+extern i16 g_unk009cd8c0;
+
+// FUNCTION: LEGOBATMAN 0x004b54b0
+static void FUN_004b54b0(MENU *menu) {
+  if (g_unk00ad72c8 == 0) {
+    SmartTextEx(TTab[g_unk009cd9a4], g_unk00aca820,
+                (f32)(menu->draw_y - g_unk0099e3cc * 1.5), 1.0f, g_unk0099e3c4,
+                g_unk0099e3c4, g_unk0099e3c4, g_unk00aca81c, g_unk00941058,
+                g_unk00941059, g_unk009cae40, 1.7f, 1, 0, 0, g_unk00ad7304);
+    if (menu->selected_item == menu->first_row) {
+      FUN_004b1a20(TTab[g_unk009cd9a8], (Unk004b1a20Obj *)menu, 1.5f, 0);
+    }
+    g_unk_009cca7c = 1.0f;
+    const f32 first_alpha = HubMissionActive0 != 0 ? 1.0f : g_unk009437e8;
+    FUN_0061f8f0(HubFreePlayModel[0],
+                 g_unk00ab3960[0] != 0
+                     ? *(IconDrawName **)((u8 *)g_unk00ab3960[0] + 0x1144)
+                     : 0,
+                 -g_unk00943814, STATSPOSY, 0.0f, g_unk00943810, 0x85,
+                 first_alpha, first_alpha, 1, 0);
+    const f32 second_alpha = HubMissionActive1 != 0 ? 1.0f : g_unk009437e8;
+    FUN_0061f8f0(HubFreePlayModel[1],
+                 g_unk00ab3960[1] != 0
+                     ? *(IconDrawName **)((u8 *)g_unk00ab3960[1] + 0x1144)
+                     : 0,
+                 g_unk00943814, STATSPOSY, 0.0f, g_unk00943810, 0x84,
+                 second_alpha, second_alpha, 1, 0);
+    DrawPlayerIconPrompts(HubMissionActive0, g_unk009cd8bc, 1.0f, -1,
+                          g_unk009cd8c0, -1, g_unk009cda70, HubMissionActive1,
+                          g_unk009cd8bc, 1.0f, -1, g_unk009cd8c0, -1,
+                          g_unk009cda70);
+  }
+  GameDrawMenuEntry(menu, TTab[g_unk009cd898]);
+  GameDrawMenuEntry(menu, TTab[g_unk009cd8a8]);
+}
+
+// Keeps FUN_004b54b0 alive and static: it has no direct caller in the exe.
+void *Unk_InlineUser_004b54b0() { return (void *)FUN_004b54b0; }
+
 // from saga-pc legogame/missions.cpp
 // FUNCTION: LEGOBATMAN 0x004b5790
 void FUN_004b5790(MENU *menu) {
@@ -2088,7 +2139,9 @@ void MenuDrawBonusComplete(MENU *menu) {
 }
 
 struct Unk009cac90Area {
-  char pad0[0x84];
+  char pad0[0x60];
+  i16 level; // 0x60
+  char pad62[0x84 - 0x62];
   u8 index; // 0x84
 };
 // GLOBAL: LEGOBATMAN 0x009cac90
@@ -2125,6 +2178,57 @@ void FUN_004b59c0(MENU *menu) {
 extern i16 g_unk009cd8d8;
 // GLOBAL: LEGOBATMAN 0x009cd8dc
 extern i16 g_unk009cd8dc;
+
+// FUNCTION: LEGOBATMAN 0x004b5a70
+static void FUN_004b5a70(MENU *menu) {
+  i32 alpha = (i32)((f32)MenuA * g_unk009cadec);
+  menu->draw_y = g_unk00941054 - menu->centre_offset;
+  _DrawMenuEntryEx(menu, TTab[g_unk00aca554[g_unk00ad11c0->area_24].name],
+                   alpha);
+  _DrawMenuEntryEx(menu, TTab[g_unk00aca554[g_unk00ad11c0->area_66].name],
+                   alpha);
+  _DrawMenuEntryEx(menu, TTab[g_unk00aca554[g_unk00ad11c0->area_a4].name],
+                   alpha);
+}
+
+// Keeps FUN_004b5a70 alive and static: it has no direct caller in the exe.
+void *Unk_InlineUser_004b5a70() { return (void *)FUN_004b5a70; }
+
+// GLOBAL: LEGOBATMAN 0x00ab0894
+extern i32 FreePlay;
+// GLOBAL: LEGOBATMAN 0x00ab0884
+extern i32 g_unk00ab0884;
+// GLOBAL: LEGOBATMAN 0x00aca894
+extern LEVELDATA_s *LDataList;
+extern "C" void CollectAllCharacters(i32 only_story);
+LEVELDATA_s *Area_FindNextPlayLevel(i32 levelIdx);
+void FUN_0060f100(LEVELDATA_s *cur, i32 b, i32 c, i32 d);
+
+// FUNCTION: LEGOBATMAN 0x004b5b60
+static void FUN_004b5b60(MENU *menu) {
+  if (menu->cancel_pressed) {
+    BackupMenu();
+    return;
+  }
+  if (menu->confirm_pressed) {
+    g_unk0099e380 = GameAudio_GetSfxId(0x43);
+    if (menu->selected_item == 0) {
+      FreePlay = 0;
+      FUN_0060f100(&LDataList[g_unk009cac90->level], -1, -1, 1);
+    } else if (menu->selected_item == 1 &&
+               g_unk009c59cc[g_unk009cac90->index * 12 + 0x77db]) {
+      CollectAllCharacters(0);
+      FreePlay = 1;
+      g_unk00ab0884 = 1;
+      FUN_0060f100(Area_FindNextPlayLevel(*(
+                       i16 *)((char *)&LDataList[g_unk009cac90->level] + 0x62)),
+                   -1, -1, 1);
+    }
+  }
+}
+
+// Keeps FUN_004b5b60 alive and static: it has no direct caller in the exe.
+void *Unk_InlineUser_004b5b60() { return (void *)FUN_004b5b60; }
 
 // FUNCTION: LEGOBATMAN 0x004b5c70
 void FUN_004b5c70(MENU *menu) {

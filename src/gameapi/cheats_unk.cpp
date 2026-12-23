@@ -299,9 +299,62 @@ void Unk_InlineUser_cheats_unk(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-static inline i32 CheatHasFlag(i32 i, unsigned __int64 mask) {
+static __forceinline i32 CheatHasFlag(i32 i, unsigned __int64 mask) {
   return i >= 0 && i < CheatSystem->cheats_count &&
          (CheatSystem->cheats[i].cheat->flags & mask) != 0;
+}
+
+// The fields of the menu this file reads.
+typedef struct CHEATMENU_s {
+  u8 pad0[0x34];
+  i32 selected; // 0x34
+  u8 pad38[0x64 - 0x38];
+  i32 confirm; // 0x64
+  i32 cancel;  // 0x68
+} CHEATMENU_s;
+
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+i32 GameAudio_GetSfxId(i32 sfx);
+void Players_UpdateHitPoints(void);
+void BackupMenu(void);
+// GLOBAL: LEGOBATMAN 0x00936f10
+extern CHEAT_s g_unk00936f10[];
+// GLOBAL: LEGOBATMAN 0x00960b08
+extern i32 g_unk00960b08;
+// GLOBAL: LEGOBATMAN 0x0099e380
+extern i32 MenuSFX;
+
+// The index of the n-th cheat that the menu lists.
+static __forceinline i32 CheatMenuIndex(i32 n) {
+  i32 count = 0;
+  for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+    if (!CheatHasFlag(i, 0x6000000)) {
+      if (count == n)
+        return i;
+      count++;
+    }
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x005ceeb0
+void Unk_005ceeb0(CHEATMENU_s *menu) {
+  if (menu->confirm != 0) {
+    i32 i = CheatMenuIndex(menu->selected);
+    if (i != -1 && CheatUnlocked(i) &&
+        (BonusArea == 0 || !CheatHasFlag(i, 0x200000))) {
+      CHEAT_s *cheat = CheatSystem->cheats[i].cheat;
+      Cheat_SetOn(cheat, !Cheat_IsOn(cheat), 1);
+      if (g_unk00960b08 != -1 && cheat == &g_unk00936f10[g_unk00960b08])
+        Players_UpdateHitPoints();
+      GameAudio_PlaySfx(0x43, 0, 0, 0);
+    } else {
+      GameAudio_PlaySfx(0x45, 0, 0, 0);
+    }
+  } else if (menu->cancel != 0) {
+    BackupMenu();
+    MenuSFX = GameAudio_GetSfxId(0x44);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005cf000
@@ -324,4 +377,124 @@ i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag) {
     }
   }
   return slot;
+}
+
+// The fields of the menu MenuDrawExtras reads.
+typedef struct menu_s {
+  u8 pad0[0xa];
+  i16 selected_row; // 0x0a
+  u8 pad0c[0x90 - 0xc];
+  f32 item_scale; // 0x90
+  f32 draw_x;     // 0x94
+  f32 draw_y;     // 0x98
+} MENU;
+
+void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
+
+// GLOBAL: LEGOBATMAN 0x00960b18
+extern f32 g_unk00960b18;
+// GLOBAL: LEGOBATMAN 0x00960b1c
+extern f32 g_unk00960b1c;
+// GLOBAL: LEGOBATMAN 0x0099e3cc
+extern f32 g_unk0099e3cc;
+// GLOBAL: LEGOBATMAN 0x0099e3e0
+extern f32 dme_sy;
+// GLOBAL: LEGOBATMAN 0x00a9586c
+extern i16 *g_unk00a9586c;
+// GLOBAL: LEGOBATMAN 0x00a95870
+extern i16 *g_unk00a95870;
+// GLOBAL: LEGOBATMAN 0x00a95874
+extern i16 *g_unk00a95874;
+// GLOBAL: LEGOBATMAN 0x00a95878
+extern i16 *g_unk00a95878;
+// GLOBAL: LEGOBATMAN 0x00a9587c
+extern i16 *g_unk00a9587c;
+// GLOBAL: LEGOBATMAN 0x00ab093c
+extern i32 Paused;
+// GLOBAL: LEGOBATMAN 0x00aca578
+extern i32 BonusArea;
+// GLOBAL: LEGOBATMAN 0x00aca594
+extern u8 *g_unk00aca594;
+// GLOBAL: LEGOBATMAN 0x00aca81c
+extern i32 g_unk00aca81c;
+// GLOBAL: LEGOBATMAN 0x00aca820
+extern f32 g_unk00aca820;
+// GLOBAL: LEGOBATMAN 0x00ad6970
+extern u8 dme_b;
+// GLOBAL: LEGOBATMAN 0x00ad6971
+extern u8 dme_r;
+// GLOBAL: LEGOBATMAN 0x00ad6972
+extern u8 dme_g;
+// GLOBAL: LEGOBATMAN 0x00ad7304
+extern i32 MenuA;
+// GLOBAL: LEGOBATMAN 0x00ad7358
+extern i32 dme_rgb;
+// GLOBAL: LEGOBATMAN 0x00ad735c
+extern i32 dme_align;
+
+// STUB: LEGOBATMAN 0x005cf0a0
+void MenuDrawExtras(MENU *menu) {
+  char text[256];
+  char number[64];
+  menu->draw_y = -menu->selected_row * g_unk0099e3cc * menu->item_scale;
+  for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+    if (CheatHasFlag(i, 0x6000000))
+      continue;
+    f32 alpha;
+    CHEAT_s *cheat = CheatSystem->cheats[i].cheat;
+    if (!CheatUnlocked(i) && CheatSystem->cheats[i].b0f != -1 &&
+        !(g_unk00aca594[CheatSystem->cheats[i].b0f * 12 + 7] & 1)) {
+      alpha = 0.5f;
+      NuStrCpy(text, g_unk00a9586c ? TTab[*g_unk00a9586c] : "Power Brick");
+      NuSPrintf(number, " %i: ",
+                Cheat_GetRealRedBrickIndex(CheatSystem->cheats[i].b19, 0) + 1);
+      NuStrCat(text, number);
+      NuStrCat(text, g_unk00a95870 ? TTab[*g_unk00a95870] : "Locked");
+    } else {
+      if ((CheatUnlocked(i) ||
+           (CheatSystem->cheats[i].cheat->flags & 0x1000000) != 0) &&
+          (CheatSystem->cheats[i].cheat->flags & 0x2000000) == 0 &&
+          !CheatHasFlag(i, 0x4000000)) {
+        alpha = 1.0f;
+        NuStrCpy(number, Cheat_IsOn(cheat)
+                             ? (g_unk00a95874 ? TTab[*g_unk00a95874] : "On")
+                             : (g_unk00a95878 ? TTab[*g_unk00a95878] : "Off"));
+        if (BonusArea && CheatHasFlag(i, 0x200000))
+          alpha = 0.5f;
+      } else if (!CheatHasFlag(i, 0x2000000) && !CheatHasFlag(i, 0x4000000)) {
+        alpha = 0.5f;
+        NuStrCpy(number,
+                 g_unk00a9587c ? TTab[*g_unk00a9587c] : "Available To Buy");
+      }
+      if (!CheatHasFlag(i, 0x2000000) && !CheatHasFlag(i, 0x4000000))
+        NuSPrintf(text, "%s: %s", TTab[*(i16 *)cheat->pad4], number);
+    }
+    dme_sy = menu->item_scale;
+    CHEATENTRY_s *entry = &CheatSystem->cheats[i];
+    if ((entry->cheat->flags & 0x1000000) != 0) {
+      dme_r = 0xbf;
+      dme_g = 0;
+      dme_b = 0x7f;
+      dme_rgb = 1;
+    } else if (entry->b0f != -1) {
+      dme_r = 0xdf;
+      dme_g = 0x3f;
+      dme_b = 0;
+      dme_rgb = 1;
+    }
+    f32 magnitude = NuFabs(menu->draw_y);
+    if (magnitude > g_unk00960b18) {
+      if (magnitude > g_unk00960b1c)
+        alpha = 0.0f;
+      else
+        alpha *= 1.0f -
+                 (magnitude - g_unk00960b18) / (g_unk00960b1c - g_unk00960b18);
+    }
+    if (Paused) {
+      dme_align = g_unk00aca81c;
+      menu->draw_x = g_unk00aca820;
+    }
+    if (!CheatHasFlag(i, 0x2000000) && !CheatHasFlag(i, 0x4000000))
+      _DrawMenuEntryEx(menu, text, (u8)(MenuA * alpha));
+  }
 }

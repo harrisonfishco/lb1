@@ -1811,6 +1811,9 @@ struct CD3DCore {
   void FUN_0052aab0();
   void FUN_0052ab20();
   void FUN_0052ab90();
+  void SetNextDisplayMode(unsigned int width, unsigned int height,
+                          unsigned int depth);
+  void BuildDeviceFromResolution(i32 reposition);
 };
 struct CD3DCoreRes : CD3DCore {
   void FUN_0052e230();
@@ -1826,6 +1829,7 @@ struct Unk6befa0 {
   i32 f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24;
   void Fill();
   bool Differs();
+  void Apply();
 };
 // GLOBAL: LEGOBATMAN 0x00ad7294
 extern Unk6befa0 g_unk00ad7294;
@@ -1851,7 +1855,64 @@ extern u8 g_unk0094c0bd;
 
 i32 MenuCanChangeMultisample(void);
 i32 MenuCanChangeShadows(void);
-void FUN_006c4140(i32 confirmed);
+struct PcCfgDefaultsView {
+  void FUN_00524140();
+};
+// GLOBAL: LEGOBATMAN 0x0094bc40
+extern PcCfgDefaultsView g_unk0094bc40;
+// GLOBAL: LEGOBATMAN 0x0094c0c0
+extern i32 g_unk0094c0c0;
+// GLOBAL: LEGOBATMAN 0x0094c04c
+extern i32 g_unk0094c04c;
+// GLOBAL: LEGOBATMAN 0x0094c050
+extern i32 g_unk0094c050;
+// GLOBAL: LEGOBATMAN 0x0094c064
+extern u32 g_unk0094c064;
+// GLOBAL: LEGOBATMAN 0x0094c068
+extern u8 g_unk0094c068;
+// GLOBAL: LEGOBATMAN 0x0094c06c
+extern i32 g_unk0094c06c;
+// GLOBAL: LEGOBATMAN 0x0099e394
+extern i32 g_unk0099e394;
+
+// FUNCTION: LEGOBATMAN 0x006c4140
+void FUN_006c4140(bool confirmed) {
+  if (confirmed) {
+    u8 a = g_unk0094c0bb;
+    u8 b = g_unk0094c0bc;
+    u8 c = g_unk0094c0bd;
+    i32 d = g_unk0094c0c0;
+    g_unk0094bc40.FUN_00524140();
+    g_unk0094c0bb = a;
+    g_unk0094c0bc = b;
+    g_unk0094c0bd = c;
+    g_unk0094c0c0 = d;
+    g_unk00ad7294.Fill();
+    g_unk00ad7294.f18 = c;
+    g_unk009d08d0.SetNextDisplayMode(g_unk0094c04c, g_unk0094c050,
+                                     g_unk0094c064);
+    g_unk009d0f3c = g_unk0094c068;
+    g_unk009d0f40 = g_unk0094c06c;
+  }
+  if (g_unk009d08d0.HaveVideoChangesPending()) {
+    MenuSFX = g_unk0099e394;
+    g_unk00ad7294.Apply();
+    g_unk009d08d0.BuildDeviceFromResolution(1);
+    BackupMenu();
+    NewMenuBatte(0x403, 0, -1);
+  } else if (g_unk00ad7294.Differs()) {
+    MenuSFX = g_unk0099e394;
+    g_unk00ad7294.Apply();
+    if (g_unk0094c0bc != g_unk0094c0bb) {
+      NewMenuBatte(0x404, 0, -1);
+    } else {
+      BackupMenu();
+    }
+  } else {
+    MenuSFX = MENUSFX_MENUBACK;
+    BackupMenu();
+  }
+}
 
 static inline void MenuCancelVideo(void) {
   g_unk009d08d0.FUN_0052ab90();

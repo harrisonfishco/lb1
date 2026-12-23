@@ -41,6 +41,122 @@ void Free_Bink_shaders(void) {
   }
 }
 
+struct Unk595Buffer {
+  virtual long __stdcall QueryInterface(const void *iid, void **object);
+  virtual u32 __stdcall AddRef();
+  virtual u32 __stdcall Release();
+  virtual void *__stdcall GetBufferPointer();
+};
+
+extern "C" long __stdcall
+D3DXCompileShader(const char *source, u32 length, const void *defines,
+                  void *include, const char *function_name, const char *profile,
+                  u32 flags, Unk595Buffer **shader, Unk595Buffer **errors,
+                  void **constants);
+
+// GLOBAL: LEGOBATMAN 0x0095e980
+extern D3DVERTEXELEMENT9 g_unk0095e980[];
+
+static const char g_binkPixelShader[] =
+    " sampler tex0   : register( s0 );       "
+    "sampler tex1   : register( s1 );       "
+    "sampler tex2   : register( s2 );       "
+    "float4  tor    : register( c0 );       "
+    "float4  tog    : register( c1 );       "
+    "float4  tob    : register( c2 );       "
+    "float4  consts : register( c3 );                                          "
+    "    "
+    "struct VS_OUT                          "
+    "{                                          "
+    "float2 T0: TEXCOORD0;              "
+    "};                                                                        "
+    "    "
+    "float4 main( VS_OUT In ) : COLOR       "
+    "{                                        "
+    "float4 c;                              "
+    "float4 p;                              "
+    "c.x = tex2D( tex0, In.T0 ).x;          "
+    "c.y = tex2D( tex1, In.T0 ).x;          "
+    "c.z = tex2D( tex2, In.T0 ).x;          "
+    "c.w = consts.x;                        "
+    "p.x = dot( tor, c );                   "
+    "p.y = dot( tog, c );                   "
+    "p.z = dot( tob, c );                   "
+    "p.w = consts.w;                        "
+    "return p;                            "
+    "}                                     ";
+
+static const char g_binkPixelShaderAlpha[] =
+    " sampler tex0   : register( s0 );       "
+    "sampler tex1   : register( s1 );       "
+    "sampler tex2   : register( s2 );       "
+    "sampler tex3   : register( s3 );       "
+    "float4  tor    : register( c0 );       "
+    "float4  tog    : register( c1 );       "
+    "float4  tob    : register( c2 );       "
+    "float4  consts : register( c3 );                                          "
+    "    "
+    "struct VS_OUT                          "
+    "{                                          "
+    "float2 T0: TEXCOORD0;              "
+    "};                                                                        "
+    "    "
+    "float4 main( VS_OUT In ) : COLOR       "
+    "{                                        "
+    "float4 c;                              "
+    "float4 p;                              "
+    "c.x = tex2D( tex0, In.T0 ).x;          "
+    "c.y = tex2D( tex1, In.T0 ).x;          "
+    "c.z = tex2D( tex2, In.T0 ).x;          "
+    "c.w = consts.x;                        "
+    "p.w = tex2D( tex3, In.T0 ).x;          "
+    "p.x = dot( tor, c );                   "
+    "p.y = dot( tog, c );                   "
+    "p.z = dot( tob, c );                   "
+    "p.w *= consts.w;                       "
+    "return p;                            "
+    "}                                     ";
+
+// FUNCTION: LEGOBATMAN 0x00595400
+i32 Create_Bink_shaders(IDirect3DDevice9 *device) {
+  Unk595Buffer *code = 0;
+  if (g_unk00a94730 == 0) {
+    if (FAILED(device->CreateVertexDeclaration(
+            g_unk0095e980, (IDirect3DVertexDeclaration9 **)&g_unk00a94730))) {
+      return 0;
+    }
+  }
+  if (g_unk00a94728 == 0) {
+    if (SUCCEEDED(D3DXCompileShader(g_binkPixelShader,
+                                    sizeof(g_binkPixelShader), 0, 0, "main",
+                                    "ps_2_0", 0, &code, 0, 0))) {
+      HRESULT hr =
+          device->CreatePixelShader((const DWORD *)code->GetBufferPointer(),
+                                    (IDirect3DPixelShader9 **)&g_unk00a94728);
+      code->Release();
+      if (FAILED(hr)) {
+        Free_Bink_shaders();
+        return 0;
+      }
+    }
+  }
+  if (g_unk00a9472c == 0) {
+    if (SUCCEEDED(D3DXCompileShader(g_binkPixelShaderAlpha,
+                                    sizeof(g_binkPixelShaderAlpha), 0, 0,
+                                    "main", "ps_2_0", 0, &code, 0, 0))) {
+      HRESULT hr =
+          device->CreatePixelShader((const DWORD *)code->GetBufferPointer(),
+                                    (IDirect3DPixelShader9 **)&g_unk00a9472c);
+      code->Release();
+      if (FAILED(hr)) {
+        Free_Bink_shaders();
+        return 0;
+      }
+    }
+  }
+  return 1;
+}
+
 struct Unk595520Vtbl {
   void *f0;
   void *f4;

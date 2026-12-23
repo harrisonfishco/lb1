@@ -1670,6 +1670,35 @@ extern i32 g_unk00aca434;
 // GLOBAL: LEGOBATMAN 0x00aca438
 extern i32 g_unk00aca438;
 
+struct Unk00647c10Msg {
+  char pad0[0xe0];
+  u16 pitch;            // 0xe0
+  u16 angle;            // 0xe2
+  u16 roll;             // 0xe4
+  char pade6[2];        // 0xe6
+  nuhspecial_s special; // 0xe8
+};
+
+// FUNCTION: LEGOBATMAN 0x00647c10
+void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale) {
+  DrawPanel3DObjectNoAlpha(pos->x, pos->y, pos->z, scale, scale, scale,
+                           msg->pitch, msg->angle, msg->roll, &msg->special, 2);
+  i32 id = g_unk009631c4;
+  if (id != -1 && g_unk00960894->lev_objs[id].active != 0) {
+    DrawPanel3DObjectNoAlpha(
+        pos->x, pos->y, pos->z, scale, scale, scale, 0, 0,
+        (u16)(i32)(NuFmod(g_unk00a95ff0, 15.0f) / 15.0 * -65536.0),
+        &g_unk00960894->lev_objs[id].special, 2);
+  }
+  id = g_unk009631c8;
+  if (id != -1 && g_unk00960894->lev_objs[id].active != 0) {
+    DrawPanel3DObjectNoAlpha(
+        pos->x, pos->y, pos->z, scale, scale, scale, 0, 0,
+        (u16)(i32)(NuFmod(g_unk00a95ff0, 15.0f) / 15.0 * 65536.0),
+        &g_unk00960894->lev_objs[id].special, 2);
+  }
+}
+
 struct Unk00647dd0Msg {
   char pad0[0xe6];
   u16 icon;

@@ -411,6 +411,25 @@ void FUN_006ebe80(f32 a, RndrQ4 q) {
 void FUN_00714f20(i32 a, f32 *v);
 void FUN_00692d70(i32 a, i32 b, i32 c, i32 d);
 
+// STUB: LEGOBATMAN 0x006ec180
+void Unk_006ec180(f32 *p) {
+  f32 a = p[0x3c / 4];
+  f32 b = p[0x2c / 4];
+  RndrQ4 q;
+  q.a = g_rndr_b109c0;
+  q.b = g_rndr_b109c4;
+  q.c = g_rndr_b109c8;
+  q.d = g_rndr_b109cc;
+  FUN_006ebe80(a, q);
+  NuRndrSetState006ec120((i32)b != 1);
+  FUN_00714f20(g_rndr_29dcbf4, &p[0x30 / 4]);
+  p[0x3c / 4] = 1.0f;
+  p[0x2c / 4] = 0.0f;
+  FUN_00692d10(0x11, (RndrSizePacket *)p);
+  p[0x3c / 4] = a;
+  p[0x2c / 4] = b;
+}
+
 // FUNCTION: LEGOBATMAN 0x006ec220
 void NuRndrSetFaceOnState(f32 *p) {
   f32 a = p[0x3c / 4];

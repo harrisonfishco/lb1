@@ -522,6 +522,60 @@ f32 FUN_00533310() {
   return NuTimeSeconds(&diff);
 }
 
+// The command loop's buffer.
+struct oaCommand {
+  i32 type;
+  const char *name;
+};
+extern "C" int oaGetNextCommand(struct oaCommand *command);
+// GLOBAL: LEGOBATMAN 0x0094c0c8
+extern u8 g_unk0094c0c8;
+
+// FUNCTION: LEGOBATMAN 0x00533340
+namespace OpenAutomate {
+void RunCommandLoop() {
+  if (g_unk0094c0c8) {
+    for (;;) {
+      oaCommand command;
+      switch (oaGetNextCommand(&command)) {
+      case 0:
+        PcQuitToWindows();
+        break;
+      case 2:
+        FUN_00532a90();
+        break;
+      case 3:
+        FUN_00532cb0();
+        break;
+      case 4:
+        SetOptions();
+        break;
+      case 5:
+        oaAddBenchmark("Test1");
+        break;
+      case 1: {
+        Unk532ee0Message message;
+        oaInitMessage(&message);
+        message.type = 1;
+        message.text =
+            "The OA_CMD_RUN is only partially supported. You'll be able to run "
+            "the game normally,but when you quit the game will actually exit "
+            "(instead of returning the OA message loop).This is because I "
+            "can't "
+            "guarantee a complete cleanup of the app's resources without "
+            "quitting.";
+        oaSendSignal(1, &message);
+        return;
+      }
+      case 6:
+        g_unk0094c0cc = NuStrICmp(command.name, "Test1") == 0;
+        return;
+      }
+    }
+  }
+}
+} // namespace OpenAutomate
+
 // FUNCTION: LEGOBATMAN 0x00533400
 void FUN_00533400() {
   NUTIME_ now;

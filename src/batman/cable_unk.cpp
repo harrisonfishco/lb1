@@ -628,3 +628,96 @@ Unk418870Slot *Unk_00418870(char *obj, i32 unused, f32 radius) {
 
 // FUNCTION: LEGOBATMAN 0x00418970
 f32 Unk_00418970(void) { return g_cableUnk009c54a0; }
+
+// GLOBAL: LEGOBATMAN 0x00936444
+extern u16 g_unk00936444;
+// GLOBAL: LEGOBATMAN 0x00936448
+extern u16 g_unk00936448;
+// GLOBAL: LEGOBATMAN 0x00936470
+extern u16 g_unk00936470;
+// GLOBAL: LEGOBATMAN 0x009364cc
+extern u16 g_unk009364cc;
+// GLOBAL: LEGOBATMAN 0x00936504
+extern u16 g_unk00936504;
+// GLOBAL: LEGOBATMAN 0x009c61d4
+extern u32 g_unk009c61d4;
+// GLOBAL: LEGOBATMAN 0x00aca574
+extern i32 g_unk00aca574;
+
+static __forceinline i32 CableUnkUsing(GameObject_s *go) {
+  char *object = (char *)go;
+  return object != 0 && (*(u8 *)(object + 0x1fc) & 0x80) != 0 &&
+         *(u8 *)(object + 0x257) == 0 && (*(u8 *)(object + 0x1310) & 0x40) != 0;
+}
+
+static __forceinline i32 CableUnkIsType(GameObject_s *go, u16 type) {
+  return CableUnkUsing(go) && *(u16 *)((char *)go + 0x15b0) == type;
+}
+
+static __forceinline i32 CableUnkFlaggedIsType(i32 bit, GameObject_s *go,
+                                               u16 type) {
+  return ((g_unk009c61d4 >> bit) & 1) && CableUnkIsType(go, type);
+}
+
+static __forceinline i32 CableUnkIsEitherType(GameObject_s *go, u16 a, u16 b) {
+  if (CableUnkUsing(go)) {
+    u16 type = *(u16 *)((char *)go + 0x15b0);
+    if (type == a || type == b) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00418980
+i32 FUN_00418980(i16 *ability) {
+  switch (*ability) {
+  case 0x1e9:
+    if (g_unk00aca574 != 0) {
+      u16 type = g_unk00936448;
+      if (CableUnkFlaggedIsType(3, Player[0], type) ||
+          CableUnkFlaggedIsType(3, Player[1], type)) {
+        g_unk009c61d4 &= ~8;
+        return 1;
+      }
+    }
+    break;
+  case 0x1ea:
+    if (g_unk00aca574 != 0) {
+      u16 type = g_unk00936448;
+      if (CableUnkFlaggedIsType(2, Player[0], type) ||
+          CableUnkFlaggedIsType(2, Player[1], type)) {
+        g_unk009c61d4 &= ~4;
+        return 1;
+      }
+    }
+    break;
+  case 0x1eb:
+    if (g_unk00aca574 != 0) {
+      u16 type = g_unk00936444;
+      if (CableUnkIsType(Player[0], type) || CableUnkIsType(Player[1], type)) {
+        return 1;
+      }
+    }
+    break;
+  case 0x1ec:
+    if (g_unk00aca574 != 0) {
+      u16 type = g_unk00936470;
+      if (CableUnkIsType(Player[0], type) || CableUnkIsType(Player[1], type)) {
+        return 1;
+      }
+    }
+    break;
+  case 0x1ef:
+    if (g_unk00aca574 != 0) {
+      u16 a = g_unk009364cc;
+      u16 b = g_unk00936504;
+      if (CableUnkIsEitherType(Player[0], a, b) ||
+          CableUnkIsEitherType(Player[1], a, b)) {
+        return 1;
+      }
+    }
+    break;
+  }
+  return 0;
+}

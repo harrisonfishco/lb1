@@ -1141,11 +1141,12 @@ i32 Unk_00535920(void) { return 1; }
 // FUNCTION: LEGOBATMAN 0x00535930
 void NuSoundSetUnk009e6e18(int value) { g_nuSoundUnk009e6e18 = value; }
 
-// 0x40c-byte per-channel records; only the byte at +0x404 is known.
+// 0x40c-byte per-channel records; only the bytes at +0x404/+0x405 are known.
 struct UnkNuSoundChannel {
   unsigned char pad[0x404];
   unsigned char active;
-  unsigned char pad2[0x40c - 0x405];
+  unsigned char busy;
+  unsigned char pad2[0x40c - 0x406];
 };
 
 // Methods live past this file; thiscall on the global object below.
@@ -1331,7 +1332,7 @@ HANDLE g_nuSoundThreadEvent;
 // GLOBAL: LEGOBATMAN 0x009e6e10
 int g_nuSoundThreadRunning;
 // GLOBAL: LEGOBATMAN 0x009e6e14
-unsigned char g_nuSoundThreadQuit;
+volatile unsigned char g_nuSoundThreadQuit;
 
 // FUNCTION: LEGOBATMAN 0x00535110
 void NuSoundShutdown() {
@@ -1688,6 +1689,55 @@ done:
     if (((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].f0c < 0x1000)
       ((Unk5340f0Obj *)&g_nuSoundMgr)->FUN_005340f0(path, i);
   }
+}
+
+static inline unsigned char Unk_00534e00Active(int i) {
+  return g_nuSoundChannels ? g_nuSoundChannels[i].active : 0;
+}
+
+// Sound loader thread: brings the channels in line with the wanted bit mask.
+// STUB: LEGOBATMAN 0x00534e00
+DWORD WINAPI FUN_00534e00(LPVOID p) {
+  do {
+    WaitForSingleObject(g_nuSoundThreadEvent, INFINITE);
+    if (g_nuSoundThreadQuit)
+      break;
+    if (g_nuSoundUnk009e6ddc) {
+      EnterCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
+      for (int i = 0; i < g_nuSoundUnk009e6dcc && !g_nuSoundThreadQuit; i++) {
+        unsigned char want = (((unsigned short *)g_nuSoundUnk009e6ddc)[i / 16] &
+                              (unsigned short)(1 << (i & 15))) != 0;
+        unsigned char have = Unk_00534e00Active(i);
+        if (want != have) {
+          if (want) {
+            if (!(g_nuSoundChannels && g_nuSoundChannels[i].busy)) {
+              char directory[0x104];
+              char path[0x104];
+              NuFileGetAppDirectory(directory);
+              sprintf(path, "%s%s", directory,
+                      ((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name);
+              if (((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].f0c >= 0x1000) {
+                ((void (*)(char *))Unk_00533c60)(
+                    ((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name);
+                ((Unk534510Obj *)&g_nuSoundMgr)
+                    ->FUN_00534510(
+                        ((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name, i);
+                if (g_nuSoundChannels && g_nuSoundChannels[i].busy)
+                  ((void (*)(int))Unk_00533c60)(i);
+              }
+            }
+          } else if (((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].f0c >= 0x1000) {
+            ((void (*)(char *))Unk_00533c60)(
+                ((Unk534c90Rec *)g_nuSoundUnk009e6db0)[i].name);
+            ((Unk533e40Obj *)&g_nuSoundMgr)->FreeSlot(i);
+          }
+        }
+      }
+      LeaveCriticalSection((CRITICAL_SECTION *)g_unk009e6d98);
+    }
+  } while (!g_nuSoundThreadQuit);
+  g_nuSoundThreadRunning = 0;
+  return 0;
 }
 // GLOBAL: LEGOBATMAN 0x009e6de4
 extern int g_nuSoundUnk009e6de4;

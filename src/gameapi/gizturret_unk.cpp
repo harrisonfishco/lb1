@@ -1236,6 +1236,98 @@ f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
+struct BoltHitPad {
+  nupad_s *bound_pad;
+};
+struct BoltHitOwner {
+  u8 pad0[0x1fc];
+  u8 flags1fc; // 0x1fc
+  u8 pad1fd[0x24c - 0x1fd];
+  i8 player_index; // 0x24c
+  u8 pad24d[0x112c - 0x24d];
+  BoltHitPad *pad; // 0x112c
+  u8 pad1130[0x1158 - 0x1130];
+  i32 f1158; // 0x1158
+};
+struct BoltHitBolt {
+  u8 pad0[4];
+  BoltHitOwner *owner; // 0x04
+  u8 pad8[0x88 - 8];
+  nuvec_s position; // 0x88
+  u8 pad94[0xac - 0x94];
+  nuvec_s direction; // 0xac
+  u8 padb8[0xf0 - 0xb8];
+  unsigned __int64 flags; // 0xf0
+  u8 padf8[0x100 - 0xf8];
+  u16 platform_id; // 0x100
+  u8 pad102;
+  u8 type_id; // 0x103
+  u8 pad104[0x120 - 0x104];
+  nuvec_s normal; // 0x120
+};
+struct BoltHitBoltType {
+  u8 pad0[0x3a];
+  u8 damage; // 0x3a
+};
+struct bolt_s;
+void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
+                           u8 *processed);
+void GameCam_HitJudder(void);
+void NewRumble(nupad_s *pad, f32 strength, i32 frames);
+
+// FUNCTION: LEGOBATMAN 0x00662020
+i32 GizTurrets_BoltHitPlat(void *world, void *system_ptr, BOLT_s *bolt_in,
+                           u8 *hit_flags) {
+  BoltHitBolt *bolt = (BoltHitBolt *)bolt_in;
+  GIZTURRETSYS_s *system = (GIZTURRETSYS_s *)system_ptr;
+  if (system != 0) {
+    GIZTURRET_s *turret = system->turrets;
+    for (i32 index = 0; index < system->count; ++index, ++turret) {
+      if (!turret->visible || !turret->active || turret->b4 || turret->b5 ||
+          !turret->b9) {
+        continue;
+      }
+      Unk661d60Set *set = (Unk661d60Set *)turret->parts;
+      for (Unk661d60Obj *object = set->objects; object != 0;
+           object = object->next) {
+        if (*(u16 *)(object->data + 2) == bolt->platform_id) {
+          BoltHitBoltType *type = (BoltHitBoltType *)BoltType_FindByID(
+              bolt->type_id, (BTWorld_s *)world);
+          i32 damage;
+          if (turret->flags108 & 0x100000) {
+            damage = 0;
+          } else if ((turret->flags108 & 0x80000) &&
+                     !(bolt->flags & 0x400000000ui64)) {
+            damage = 0;
+          } else if (bolt->owner != 0 && (turret->flags108 & 0x10000) &&
+                     bolt->owner->f1158 == 0) {
+            damage = 0;
+          } else if (bolt->owner != 0 && (turret->flags108 & 0x20000) &&
+                     !(bolt->owner->flags1fc & 0x80)) {
+            damage = 0;
+          } else {
+            damage = type->damage;
+          }
+          if (GizTurrets_Hit(world, turret, &bolt->position,
+                             bolt->owner != 0 ? bolt->owner->player_index : -1,
+                             damage) != 0) {
+            if (bolt->owner != 0 && (bolt->owner->flags1fc & 0x80)) {
+              NewRumble(bolt->owner->pad->bound_pad, 0.4f, 0);
+              GameCam_HitJudder();
+              return 1;
+            }
+          } else {
+            Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->direction,
+                                  &bolt->normal, 0);
+          }
+          return 1;
+        }
+      }
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006621a0
 GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance,
                                     nuvec_s *output_position,
@@ -1348,29 +1440,6 @@ GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance,
   return 0;
 }
 
-struct BoltHitOwner {
-  u8 pad0[0x24c];
-  i8 player_index; // 0x24c
-};
-struct BoltHitBolt {
-  u8 pad0[4];
-  BoltHitOwner *owner; // 0x04
-  u8 pad8[0x88 - 8];
-  nuvec_s position; // 0x88
-  u8 pad94[0xac - 0x94];
-  nuvec_s direction; // 0xac
-  u8 padb8[0xf0 - 0xb8];
-  unsigned __int64 flags; // 0xf0
-  u8 padf8[0x103 - 0xf8];
-  u8 type_id; // 0x103
-};
-struct BoltHitBoltType {
-  u8 pad0[0x3a];
-  u8 damage; // 0x3a
-};
-struct BoltHitPad {
-  nupad_s *bound_pad;
-};
 struct BoltHitObject {
   u8 pad0[0x80];
   nuvec_s collision_position; // 0x80
@@ -1684,7 +1753,6 @@ void Unk_InlineUser_gizturret_unk(f32 *v, f32 a, i32 i) {
 
 void GizTurrets_LateUpdate(void *world, void *sys, f32 dt);
 void GizTurrets_Draw(void *world, void *sys, f32 dt);
-void GizTurrets_BoltHitPlat(void);
 void GizTurrets_StoreProgress(void *world, void *sys, void *progress);
 void GizTurrets_Reset(void *world, void *sys, void *progress);
 void *GizTurrets_ReserveBufferSpace(void *world);
@@ -1722,7 +1790,7 @@ ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
   addtype.fns.get_visibility_fn = NULL;
   addtype.fns.get_pos_fn = GizTurret_GetPos;
   addtype.fns.using_special_fn = NULL;
-  addtype.fns.bolt_hit_plat_fn = (GIZMOBOLTHITPLATFN)GizTurrets_BoltHitPlat;
+  addtype.fns.bolt_hit_plat_fn = GizTurrets_BoltHitPlat;
   addtype.fns.get_best_bolt_target_fn = (void *)GizTurrets_GetBestBoltTarget;
   addtype.fns.bolt_hit_fn = (void *)GizTurrets_BoltHit;
   addtype.fns.allocate_progress_data_fn = GizTurrets_AllocateProgressData;

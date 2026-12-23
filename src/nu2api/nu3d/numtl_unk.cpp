@@ -648,6 +648,50 @@ void FUN_006efcf0(Unk006efcf0Obj *obj) {
   }
 }
 
+struct Unk006effa0Dev {
+  char pad0[0x40];
+  u32 f40; // 0x40
+  char pad44[0x270 - 0x44];
+  u32 f270; // 0x270
+};
+// GLOBAL: LEGOBATMAN 0x029dcbf4
+extern Unk006effa0Dev *g_unk029dcbf4;
+// GLOBAL: LEGOBATMAN 0x009a1e20
+extern char g_unk009a1e20[];
+// GLOBAL: LEGOBATMAN 0x009a1e30
+extern char g_unk009a1e30[];
+
+// FUNCTION: LEGOBATMAN 0x006effa0
+void FUN_006effa0(i32 *p) {
+  g_unk029dcd9c = *p;
+  Unk006effa0Dev *dev = g_unk029dcbf4;
+  if (dev != NULL) {
+    switch ((dev->f40 >> 12) & 3) {
+    case 0:
+      if (g_unk029dcd9c) {
+        PCDeviceSetRenderState(0x16, 2);
+      } else {
+        PCDeviceSetRenderState(0x16, 3);
+      }
+      break;
+    case 1:
+      if (!g_unk029dcd9c) {
+        PCDeviceSetRenderState(0x16, 2);
+      } else {
+        PCDeviceSetRenderState(0x16, 3);
+      }
+      break;
+    }
+    if (g_unk0094c0bb && !g_unk029dcd9c && !(dev->f270 & 0x100000) &&
+        (!(dev->f40 & 0xf) || (dev->f270 & 0x400000))) {
+      PCDeviceSetRenderState(0x34, 1);
+    } else {
+      PCDeviceSetRenderState(0x34, 0);
+    }
+    FUN_00692d10(0x49, g_unk029dcd9c == 1 ? g_unk009a1e30 : g_unk009a1e20);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006f0050
 void fun_00601630(MtlView *material, MtlView *source) {
   u16 in_use = material->in_use;

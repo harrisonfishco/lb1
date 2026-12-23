@@ -22,6 +22,7 @@ void Unk_InlineUser_0048eee0(f32 *v, f32 a, i32 i) {
 // The rest of this TU is the Mac's GizPanel file (GizPanel_Load ..
 // GizPanel_MoveCode); callbacks named by their GizPanel_RegisterGizmo slot.
 
+#include "../gameapi/area_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -312,10 +313,24 @@ struct GizPanelModelInfo {
   char *sfx;     // 0x30
   u8 pad34[0x3c - 0x34];
 };
+struct GizPanelPlayerData {
+  u8 pad0[0x22b];
+  u8 b22b; // 0x22b
+};
+struct GizPanelPlayerChar {
+  u8 pad0[0x24];
+  GizPanelPlayerData *data; // 0x24
+};
 struct GizPanelPlayer {
-  u8 pad0[0x80];
+  u8 pad0[0x54];
+  GizPanelPlayerChar *character; // 0x54
+  u8 pad58[0x5c - 0x58];
+  nuvec_s position; // 0x5c
+  u8 pad68[0x80 - 0x68];
   nuvec_s coll_pos; // 0x80
-  u8 pad8c[0x1fc - 0x8c];
+  u8 pad8c[0x1dc - 0x8c];
+  f32 f1dc; // 0x1dc
+  u8 pad1e0[0x1fc - 0x1e0];
   u32 flags; // 0x1fc
   u8 pad200[0x257 - 0x200];
   u8 dead; // 0x257
@@ -343,11 +358,14 @@ void PlaySfx(char *name, nuvec_s *position);
 
 struct HatFindPanel {
   char pad0[0x40];
-  char name[0x22]; // 0x40
-  u8 flags;
+  char name[0x21]; // 0x40
+  u8 f61;          // 0x61
+  u8 flags;        // 0x62
   char pad63[5];
   f32 f68;
-  char pad6c[0x94 - 0x6c];
+  char pad6c[0x8c - 0x6c];
+  f32 f8c; // 0x8c
+  char pad90[0x94 - 0x90];
 };
 struct HatFindSys {
   i32 count;
@@ -1162,6 +1180,30 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuMtxSetRotationY(void *m, i32 a);
 void NuMtxTranslate(void *m, nuvec_s *v);
+
+// FUNCTION: LEGOBATMAN 0x004910e0
+i32 FUN_004910e0(i16 *arg) {
+  if (g_unk00960894->area && (g_unk00960894->area->flags & 0x40)) {
+    return 0;
+  }
+  for (i32 i = 0; i < 8; i++) {
+    GizPanelPlayer *p = Player[i];
+    if (p && (p->flags & 0x80) && p->character->data->b22b == 0xb) {
+      f32 dist;
+      HatFindPanel *panel = FUN_0048f5f0((HatFindWorld *)g_unk00960894,
+                                         &p->position, p, &dist, 0);
+      if (panel && (panel->flags & 8) && !(panel->flags & 3)) {
+        f32 range = (Player[i]->f1dc + 1.0) * panel->f8c;
+        f32 temp3;
+        temp3 = range * range;
+        if (dist < temp3 && panel->f61 == 0) {
+          return *arg == 0x1b3;
+        }
+      }
+    }
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00491200
 void FUN_00491200(char *o) {

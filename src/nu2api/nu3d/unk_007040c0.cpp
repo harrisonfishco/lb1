@@ -2105,6 +2105,57 @@ void NuSSAOFilterGen::destroyTextureResources() {}
 // FUNCTION: LEGOBATMAN 0x00704130
 void NuSSAOFilterGen::render() {}
 
+struct Unk_00704140_item {
+  nuvec_s angle;    // 0x0
+  nuvec_s velocity; // 0xc
+};
+
+struct Unk_00704140_buf {
+  struct Unk_00704140_src *src;
+  Unk_00704140_item items[0x100];
+};
+
+struct Unk_00704140_src {
+  u8 pad0[0x168];
+  i32 count;                      // 0x168
+  struct Unk_00704140_bone *p16c; // 0x16c
+  NUMTX *p170;                    // 0x170
+  u8 pad174[0x1f0 - 0x174];
+  struct Unk_00704140_params *p1f0; // 0x1f0
+  i32 i1f4;                         // 0x1f4
+};
+
+struct Unk_00704140_bone {
+  u8 pad0[0x50];
+  u8 parent; // 0x50, 0xff for a root
+  u8 pad51[0x60 - 0x51];
+};
+
+struct Unk_00704140_params {
+  i32 unk0;
+  f32 *stiffness; // 0x4
+};
+
+// FUNCTION: LEGOBATMAN 0x00704140
+Unk_00704140_buf *FUN_00704140(Unk_00704140_src *src, VARIPTR *buf) {
+  if (!src)
+    return 0;
+  if (src->i1f4 < 2)
+    return 0;
+  if (!src->p1f0)
+    return 0;
+  Unk_00704140_buf *p = (Unk_00704140_buf *)((buf->addr + 0xf) & ~0xf);
+  buf->addr = ((buf->addr + 0xf) & ~0xf) + sizeof(Unk_00704140_buf);
+  memset(p, 0, sizeof(Unk_00704140_buf));
+  p->src = src;
+  for (i32 i = 0; i < p->src->count; i++) {
+    p->items[i].angle.x = p->items[i].angle.y = p->items[i].angle.z = 0.0f;
+    p->items[i].velocity.x = p->items[i].velocity.y = p->items[i].velocity.z =
+        0.0f;
+  }
+  return p;
+}
+
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 struct OcclusionManager { // size 0x170
   OcclusionManager();
@@ -3057,6 +3108,113 @@ void Unk_0072af00(void) {
 void Unk_0072af20(const NUVEC *a, const NUVEC *b, const NUVEC *c,
                   const NUVEC *d) {
   g_OcclusionManager.FUN_0072a240(a, b, c, d);
+}
+
+struct Unk_00729d50_wind {
+  u8 pad0[0x50];
+  f32 speed; // 0x50
+  u8 pad54[0x6c - 0x54];
+  f32 damping; // 0x6c
+  f32 drag;    // 0x70
+  f32 weight;  // 0x74
+};
+struct nuwind_s;
+extern nuwind_s *g_unk00adf6cc;
+
+struct Unk71f3f0View;
+void FUN_0071f3f0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b);
+void FUN_0071f6b0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b);
+void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+void NuVecInvMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
+void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+struct NuAngVecUnk {
+  i32 x, y, z;
+};
+void NuMtxSetRotateXYZUnk(numtx_s *m, NuAngVecUnk *a);
+
+static __forceinline i32 Unk_00729d50_Ang(f32 turns) {
+  return (i32)(turns * 10430.378f);
+}
+
+// STUB: LEGOBATMAN 0x00729d50
+void FUN_00729d50(Unk_00704140_buf *buf, NUMTX *out, f32 dt) {
+  Unk_00729d50_wind *wind = (Unk_00729d50_wind *)g_unk00adf6cc;
+  f32 speed = !wind ? 0.0f : wind->speed;
+  f32 time = speed * dt;
+  nuvec_s windDir;
+  FUN_0071f3f0((Unk71f3f0View *)g_unk00adf6cc, &windDir.x, buf->src->p170->m30,
+               buf->src->p170->m32);
+
+  for (u8 i = 0; i < buf->src->count; i++) {
+    NUMTX *mtx = &out[i];
+    NUMTX *bind = &buf->src->p170[i];
+    Unk_00704140_item *item = &buf->items[i];
+    if (buf->src->p16c[i].parent == 0xff) {
+      *mtx = *bind;
+      continue;
+    }
+    nuvec_s arm = {1.0f, 0.0f, 0.0f};
+    nuvec_s torque = {0.0f, 0.0f, 0.0f};
+    f32 damping = 0.0f;
+    f32 drag = 0.0f;
+    f32 stiffness = 0.0f;
+    f32 weight = 0.0f;
+    f32 strength = 0.0f;
+    NUMTX *parent = &out[buf->src->p16c[i].parent];
+    NuMtxMulVU0(mtx, bind, parent);
+
+    nuvec_s offset;
+    NuVecSub(&offset, (nuvec_s *)&parent->m30, (nuvec_s *)&bind->m30);
+    arm.x *= NuVecMag(&offset);
+
+    if (buf->src->p1f0->stiffness[i] > 0.0f) {
+      nuvec_s gust;
+      FUN_0071f6b0((Unk71f3f0View *)g_unk00adf6cc, &gust.x, mtx->m30, mtx->m32);
+      strength = NuVecMag(&gust);
+      NuVecInvMtxRotate(&gust, &gust, bind);
+      NuVecInvMtxRotate(&gust, &gust, parent);
+      NuVecCross(&torque, &arm, &gust);
+    }
+
+    nuvec_s local;
+    NuVecInvMtxRotate(&local, &windDir, bind);
+    NuVecInvMtxRotate(&local, &local, parent);
+    nuvec_s push;
+    NuVecCross(&push, &arm, &local);
+
+    if (g_unk00adf6cc) {
+      Unk_00729d50_wind *w = (Unk_00729d50_wind *)g_unk00adf6cc;
+      damping = w->damping;
+      drag = w->drag;
+      stiffness = buf->src->p1f0->stiffness[i];
+      weight = w->weight * mtx->m31 / 10.0f;
+    }
+
+    nuvec_s acc;
+    acc.x = (strength * 0.1f - item->angle.x + push.x * weight) * damping -
+            drag * item->velocity.x + torque.x * stiffness;
+    acc.y = (strength * 0.1f - item->angle.y + push.y * weight) * damping -
+            drag * item->velocity.y + torque.y * stiffness;
+    acc.z = (strength * 0.1f - item->angle.z + push.z * weight) * damping -
+            drag * item->velocity.z + torque.z * stiffness;
+
+    item->velocity.x += acc.x * time;
+    item->velocity.y += acc.y * time;
+    item->velocity.z += acc.z * time;
+    item->angle.x += item->velocity.x * time;
+    item->angle.y += item->velocity.y * time;
+    item->angle.z += item->velocity.z * time;
+
+    NuAngVecUnk ang;
+    ang.x = Unk_00729d50_Ang(item->angle.x / 6.2831855f);
+    ang.y = Unk_00729d50_Ang(item->angle.y / 6.2831855f);
+    ang.z = Unk_00729d50_Ang(item->angle.z / 6.2831855f);
+
+    NUMTX rot;
+    NuMtxSetRotateXYZUnk(&rot, &ang);
+    NuMtxMulVU0(&rot, bind, &rot);
+    NuMtxMulVU0(mtx, &rot, parent);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x0072a160

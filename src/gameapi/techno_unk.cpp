@@ -146,6 +146,287 @@ void *FUN_005a7dd0(char *obj) {
   return 0;
 }
 
+struct TechnoType_005a7e40 {
+  u8 pad0[0x12];
+  u16 flags12; // 0x12
+  u8 pad14[0x1a - 0x14];
+  i16 angle1a; // 0x1a
+  u8 pad1c[0x58 - 0x1c];
+  i16 s58; // 0x58
+};
+struct TECHNO_s {
+  u8 pad0[0x68];
+  f32 f68; // 0x68
+  u8 pad6c[0x74 - 0x6c];
+  f32 f74;                   // 0x74
+  TechnoType_005a7e40 *type; // 0x78
+  u8 pad7c[0x83 - 0x7c];
+  u8 target_mode; // 0x83
+  u8 flags84;     // 0x84
+  u8 pad85[0x88 - 0x85];
+  u16 angle88; // 0x88
+  u8 pad8a;
+  u8 flags8b; // 0x8b
+  u8 pad8c[0xb8 - 0x8c];
+  void *controlled_object; // 0xb8
+  f32 fbc;                 // 0xbc
+  f32 fc0;                 // 0xc0
+  u8 padc4[0xcc - 0xc4];
+};
+
+struct TechnoArrayWorld_005a7e40 {
+  u8 pad0[0x51ec];
+  TECHNO_s *technos; // 0x51ec
+  i32 count;         // 0x51f0
+};
+struct TechnoObstacleState_005a7e40 {
+  u8 pad0[0x18];
+  i32 i18; // 0x18
+};
+struct TechnoObstacle_005a7e40 {
+  u8 pad0[0x34];
+  TechnoObstacleState_005a7e40 *state; // 0x34
+  u8 pad38[0xc4 - 0x38];
+  u8 bc4; // 0xc4
+};
+struct TechnoModel_005a7e40 {
+  u8 pad0[0xc];
+  void **anims; // 0x0c
+};
+
+// Views of the model type for the stand-in below.
+struct TechnoSlotA_005a7310 {
+  i16 id;
+  i8 axis;
+  u8 scale;
+  u16 angle;
+  u16 pad6;
+  nuvec_s v;
+};
+struct TechnoModelType_005a7310 {
+  u8 pad0[0x1c];
+  TechnoSlotA_005a7310 a[4];
+};
+struct TechnoEnt_005a7310 {
+  u8 pad0[0x50];
+  nuvec_s p50;
+  u8 pad5c[0x78 - 0x5c];
+  TechnoModelType_005a7310 *type; // 0x78
+  i16 s7c;                        // 0x7c
+  u8 pad7e[0x88 - 0x7e];
+  i16 s88; // 0x88
+};
+
+void NuMtxSetRotationX(numtx_s *m, i32 a);
+void NuMtxSetRotationY(numtx_s *m, i32 a);
+void NuMtxSetRotationZ(numtx_s *m, i32 a);
+void NuMtxRotateY(numtx_s *m, i32 a);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
+
+// Stand-in for 0x005a7310 (lives in batman/unk_005a63c0.cpp): gives
+// FUN_005a7e40 its register convention.
+static __declspec(noinline) void FUN_005a7310(TechnoEnt_005a7310 *ent,
+                                              i32 index, numtx_s *mtx) {
+  i32 off = index * sizeof(TechnoSlotA_005a7310);
+  i8 axis = ent->type->a[index].axis;
+  char *slot = (char *)ent->type + off;
+  if (axis != 0) {
+    u16 turn;
+    if (axis < 0) {
+      turn = -(*(u8 *)(slot + 0x1f) * ent->s88);
+    } else {
+      turn = *(u8 *)(slot + 0x1f) * ent->s88;
+    }
+    turn += ent->type->a[index].angle;
+    if (ent->type->a[index].axis == 1) {
+      NuMtxSetRotationX(mtx, turn);
+    } else if (axis == 2) {
+      NuMtxSetRotationY(mtx, turn);
+    } else {
+      NuMtxSetRotationZ(mtx, turn);
+    }
+    NuMtxTranslate(mtx, &ent->type->a[index].v);
+  } else {
+    NuMtxSetTranslation(mtx, (nuvec_s *)(slot + 0x24));
+  }
+  NuMtxRotateY(mtx, (u16)ent->s7c);
+  NuMtxTranslate(mtx, &ent->p50);
+}
+
+struct GIZOBSTACLE_s;
+void GizObstacle_SetTechnoControlled(GIZOBSTACLE_s *obstacle, f32 control);
+struct ANIMPACKET_s;
+struct CHARACTERMODEL_s;
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation);
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
+unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
+void *AddPulseGameMsg(void *position, f32 intensity);
+// GLOBAL: LEGOBATMAN 0x0095ff24
+extern i32 obstacle_gizmotype_id;
+// GLOBAL: LEGOBATMAN 0x008514d0
+extern const f32 g_unk008514d0;
+extern const f32 g_unk008510a4;
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern GameObject_s *player;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern GameObject_s *player2;
+extern i32 LEGOCONTEXT_TECHNO;
+extern f32 FRAMETIME;
+
+// FUNCTION: LEGOBATMAN 0x005a7e40
+void FUN_005a7e40(TechnoArrayWorld_005a7e40 *world) {
+  if (world == 0) {
+    return;
+  }
+  TECHNO_s *techno = world->technos;
+  if (techno == 0) {
+    return;
+  }
+  for (i32 i = 0; i < world->count; i++, techno++) {
+    if ((techno->flags8b & 1) && !(techno->flags84 & 1) &&
+        techno->controlled_object && techno->target_mode == 3 &&
+        ((GIZMO *)techno->controlled_object)->type_id ==
+            obstacle_gizmotype_id) {
+      TechnoObstacle_005a7e40 *obstacle =
+          (TechnoObstacle_005a7e40 *)((GIZMO *)techno->controlled_object)
+              ->object;
+      if (obstacle->bc4 == 4 && *(void **)((char *)techno + 0x70) == 0 &&
+          obstacle->state->i18 != 0) {
+        GizObstacle_SetTechnoControlled((GIZOBSTACLE_s *)obstacle,
+                                        g_unk008514d0);
+        techno->flags8b |= 0x20;
+      }
+    }
+
+    f32 target = (techno->flags8b & 4) ? 1.0f : 0.0f;
+    techno->f68 = SeekLinearF(techno->f68, target, FRAMETIME * 2.5);
+
+    if (techno->type->s58 != -1) {
+      GameObject_s *o = (GameObject_s *)Unk_005a7c80((char *)techno);
+      f32 *time;
+      if (o && ((TechnoModel_005a7e40 *)o->p50)->anims[o->s9d0] &&
+          (time = AnimPlaying((ANIMPACKET_s *)((char *)o + 8), o->s9d0, 0,
+                              0)) != 0) {
+        f32 ratio =
+            (f32)((*time - 1.0) /
+                  (AnimEndFrame((CHARACTERMODEL_s *)o->p50, o->s9d0) - 1.0));
+        i32 turn = (i32)(ratio * 65536.0);
+        TechnoType_005a7e40 *type = techno->type;
+        if (type->flags12 & 0x20) {
+          turn /= 2;
+        }
+        if (type->flags12 & 4) {
+          turn = -turn;
+        }
+        techno->angle88 = (u16)(type->angle1a + (u16)turn);
+      } else if (techno->angle88 != techno->type->angle1a) {
+        techno->angle88 =
+            TurnRot(techno->angle88, techno->type->angle1a, 0x20000, 0);
+      }
+    }
+
+    if (techno->flags8b & 0x10) {
+      target = 0.0f;
+    } else if (player && (PlayerItems_GetAllCarriedItemFlags(player) & 0x200)) {
+      target = 1.0f;
+    } else if (player2 &&
+               (PlayerItems_GetAllCarriedItemFlags(player2) & 0x200)) {
+      target = 1.0f;
+    } else {
+      target = 0.0f;
+    }
+    if (techno->fbc != target) {
+      techno->fbc = SeekLinearF(techno->fbc, target, FRAMETIME * 3.0);
+    }
+    if (techno->fbc > 0.0f) {
+      numtx_s mtx;
+      FUN_005a7310((TechnoEnt_005a7310 *)techno, 3, &mtx);
+      AddPulseGameMsg((f32 *)&mtx + 12, techno->fbc);
+    }
+
+    target = 0.0f;
+    if (techno->flags8b & 1) {
+      if (techno->flags8b & 0x10) {
+        target = 1.0f;
+      } else if (techno->fbc > 0.0f) {
+        target = g_unk008510a4;
+      }
+    }
+    if (techno->fc0 != target) {
+      techno->fc0 = SeekLinearF(techno->fc0, target, FRAMETIME * 3.0);
+    }
+  }
+}
+
+struct GIZMOTYPE_005a81a0 {
+  char name[0xa0]; // 0x00, type name first
+};
+struct GIZMOTYPES_s {
+  i32 count;                 // 0x00
+  i32 unk4;                  // 0x04
+  GIZMOTYPE_005a81a0 *types; // 0x08
+};
+// GLOBAL: LEGOBATMAN 0x00ab07f4
+extern GIZMOTYPES_s *gizmotypes;
+extern u32 g_unk0095f730;
+
+// STUB: LEGOBATMAN 0x005a81a0
+i32 Techno_GetOutput(GIZMO_s *gizmo, i32 output, i32 unused) {
+  if (gizmo && gizmo->object) {
+    TECHNO_s *techno = (TECHNO_s *)gizmo->object;
+    if (!(techno->flags8b & 2) || !(techno->flags8b & 1) ||
+        !techno->controlled_object) {
+      return 0;
+    }
+    switch (output) {
+    case 2:
+      if (techno->flags8b & 0x10) {
+        return 1;
+      }
+      break;
+    case 1: {
+      GameObject_s *o = (GameObject_s *)Unk_005a7c80((char *)techno);
+      if (o) {
+        if (!(o->b1fc & 0x80)) {
+          if (o->use_action == 2) {
+            return 1;
+          }
+        } else if ((((u32 *)o->p112c)[1] & g_unk0095f730) ||
+                   o->techno->f74 > 0.0f) {
+          return 1;
+        }
+      }
+      break;
+    }
+    case 0:
+      switch (techno->target_mode) {
+      case 0:
+        return 0;
+      case 1:
+      case 2:
+        return (techno->flags8b >> 3) & 1;
+      case 3:
+        if (NuStrICmp(
+                gizmotypes->types[((GIZMO *)techno->controlled_object)->type_id]
+                    .name,
+                "GIZOBSTACLE") == 0) {
+          return *(i32 *)(*(char **)((char *)((GIZMO *)
+                                                  techno->controlled_object)
+                                         ->object +
+                                     0x34) +
+                          0x18) == 2;
+        }
+        break;
+      }
+      break;
+    }
+  }
+  return 0;
+}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005a8e00
 static f32 NuVecMagInline(f32 *v);
@@ -167,13 +448,6 @@ static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
 static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 // FUNCTION: LEGOBATMAN 0x005a8de0
 static void NuVec4NormInline(f32 *out, f32 *v);
-
-struct TECHNO_s {
-  u8 pad0[0x83];
-  u8 target_mode; // 0x83
-  u8 pad84[0xb8 - 0x84];
-  void *controlled_object; // 0xb8
-};
 
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 

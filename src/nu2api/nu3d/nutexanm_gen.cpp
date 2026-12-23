@@ -2365,6 +2365,32 @@ extern "C" void NuDynamicLightingGetParameterfv(i32 parameter, f32 *out) {
   }
 }
 
+struct Unk714d90Params {
+  f32 v[7];
+  i32 f1c;
+  i32 enabled; // 0x20
+};
+// GLOBAL: LEGOBATMAN 0x009a6eac
+extern i32 g_unk009a6eac;
+// GLOBAL: LEGOBATMAN 0x029f2d48
+extern Unk714d90Params g_unk029f2d48;
+
+// FUNCTION: LEGOBATMAN 0x00714d90
+void Unk_00714d90(Unk714d90Params *p) {
+  if (g_unk009a6eac) {
+    bool neutral = false;
+    if (p->enabled && p->v[0] == 1.0f && p->v[1] == 1.0f && p->v[2] == 1.0f &&
+        p->v[3] == 1.0f && p->v[4] == 0.5f && p->v[5] == 0.5f &&
+        p->v[6] == 0.5f) {
+      neutral = true;
+    }
+    g_unk029f2d48 = *p;
+    if (neutral) {
+      g_unk029f2d48.enabled = 0;
+    }
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00714e20

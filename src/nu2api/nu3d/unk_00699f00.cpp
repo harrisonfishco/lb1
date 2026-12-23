@@ -467,18 +467,10 @@ u32 PC_SHADER_MATERIAL_FILTER::HasSelector1() const {
 // FUNCTION: LEGOBATMAN 0x0069a500
 static void FUN_0069a500(char *buf, f32 v) { Unk_0073cd6b(buf, "%f", v); }
 
-// Keeps FUN_0069a500 alive and static until its callers (0x69aa50...) are in
-// this file.
-void Unk_InlineUser_0069a500(char *buf, f32 v) { FUN_0069a500(buf, v); }
-
 // FUNCTION: LEGOBATMAN 0x0069a520
 static void FormatFloat2(char *buf, const f32 *v) {
   Unk_0073cd6b2(buf, "float2(%f, %f)", v[0], v[1]);
 }
-
-// Keeps FormatFloat2 alive and static until its callers (0x69aa50...) are in
-// this file.
-void Unk_InlineUser_0069a520(char *buf, const f32 *v) { FormatFloat2(buf, v); }
 
 extern "C" int Unk_0073cd6b4(char *buf, const char *fmt, double a, double b,
                              double c, double d);
@@ -488,24 +480,12 @@ static void FormatFloat4(char *buf, f32 x, f32 y, f32 z, f32 w) {
   Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", x, y, z, w);
 }
 
-// Keeps FormatFloat4 alive and static until its callers (0x69aa50...) are in
-// this file.
-void Unk_InlineUser_0069a550(char *buf, f32 x, f32 y, f32 z, f32 w) {
-  FormatFloat4(buf, x, y, z, w);
-}
-
 // FUNCTION: LEGOBATMAN 0x0069a590
 static void FormatColour4(u32 colour, char *buf) {
   Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f,
                 (f32)((colour >> 8) & 0xff) / 255.0f,
                 (f32)((colour >> 16) & 0xff) / 255.0f,
                 (f32)((colour >> 24) & 0xff) / 255.0f);
-}
-
-// Keeps FormatColour4 alive and static until its caller (0x69aa50) is in this
-// file.
-void Unk_InlineUser_0069a590(u32 colour, char *buf) {
-  FormatColour4(colour, buf);
 }
 
 class Unk69a610VSA;
@@ -745,4 +725,112 @@ bool ShaderNextDirectory(const char *list, i32 *position, char *entry) {
     ++*position;
   }
   return true;
+}
+
+struct Unk_0069aa50_Material {
+  u8 pad0[0x14];
+  u32 colour14; // 0x14
+  u32 colour18;
+  u32 colour1c;
+  u32 colour20;
+  u8 pad24[0x3c - 0x24];
+  f32 f3c;
+  u8 pad40[0x47 - 0x40];
+  u8 flag47;
+  u8 pad48[0x64 - 0x48];
+  f32 f64_;
+  u32 colour68;
+  u8 r;
+  u8 g;
+  u8 b;
+  u8 pad6f;
+  u32 colour70;
+  u32 colour74;
+  f32 f78;
+  f32 f7c;
+  f32 f80;
+  f32 f84;
+  f32 f88;
+  f32 f8c;
+  f32 f90;
+  f32 f94;
+  f32 f98;
+  f32 f9c;
+  u8 pada0[0x100 - 0xa0];
+  f32 f100;
+  f32 f104;
+  f32 f108;
+  u8 pad10c[0x11c - 0x10c];
+  f32 v11c[2];
+  f32 v124[2];
+  f32 v12c[2];
+  f32 v134[2];
+};
+
+// STUB: LEGOBATMAN 0x0069aa50
+void __stdcall FUN_0069aa50(Unk_0069aa50_Material *m, u32 id, char *buf,
+                            i32 size) {
+  switch (id) {
+  case 0:
+    FormatColour4(m->colour68, buf);
+    break;
+  case 2:
+    FormatFloat4(buf, m->r / 255.0f, m->g / 255.0f, m->b / 255.0f, m->f100);
+    break;
+  case 9:
+    FUN_0069a500(buf, m->flag47 ? 1.0f : 0.0f);
+    break;
+  case 10:
+    FormatFloat4(buf, m->f80, m->f84 * 0.035f * m->f3c,
+                 m->f84 * 0.035f * m->f80, m->f98 - 1.0f);
+    break;
+  case 11:
+    FormatFloat4(buf, m->f3c, 0.0f, 0.0f, 0.0f);
+    break;
+  case 12:
+    FormatFloat4(buf, m->f7c, m->f78, m->f90, m->f94);
+    break;
+  case 13:
+    FormatFloat4(buf, m->f88, m->f8c, 0.0f, 0.0f);
+    break;
+  case 15:
+    FUN_0069a500(buf, m->f64_);
+    break;
+  case 51:
+    FormatColour4(m->colour14, buf);
+    break;
+  case 52:
+    FormatColour4(m->colour18, buf);
+    break;
+  case 53:
+    FormatColour4(m->colour1c, buf);
+    break;
+  case 54:
+    FormatColour4(m->colour20, buf);
+    break;
+  case 56:
+    FormatColour4(m->colour74, buf);
+    break;
+  case 58:
+    FormatColour4(m->colour70, buf);
+    break;
+  case 59:
+    FUN_0069a500(buf, (m->f9c - 1.0f) * 0.1f);
+    break;
+  case 63:
+    FormatFloat2(buf, m->v11c);
+    break;
+  case 64:
+    FormatFloat2(buf, m->v124);
+    break;
+  case 65:
+    FormatFloat2(buf, m->v12c);
+    break;
+  case 66:
+    FormatFloat2(buf, m->v134);
+    break;
+  case 16:
+    FormatFloat4(buf, m->f104, m->f108, 0.0f, 0.0f);
+    break;
+  }
 }

@@ -302,6 +302,61 @@ extern i8 g_unk009ce749;
 // GLOBAL: LEGOBATMAN 0x009ce74a
 extern i8 g_unk009ce74a;
 
+// GLOBAL: LEGOBATMAN 0x008513fc
+extern f32 g_unk008513fc;
+// GLOBAL: LEGOBATMAN 0x00851120
+extern const f32 g_unk00851120;
+// GLOBAL: LEGOBATMAN 0x00936440
+extern u16 g_unk00936440;
+// GLOBAL: LEGOBATMAN 0x00936454
+extern u16 g_unk00936454;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern GameObject_s *Player[8];
+
+struct TdWorld;
+extern "C" TdWorld *WorldInfo_CurrentlyActive(void);
+
+static __forceinline GameObject_s *PlayerOfType_004ffa50(u16 type) {
+  if (Player[0] != 0 && *(u16 *)((char *)Player[0] + 0x15b0) == type) {
+    return Player[0];
+  }
+  if (Player[1] != 0 && *(u16 *)((char *)Player[1] + 0x15b0) == type) {
+    return Player[1];
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x004ffa50
+i32 Unk_004ffa50(u16 *action) {
+  TdWorld *world = WorldInfo_CurrentlyActive();
+  f32 range = g_unk008513fc;
+
+  if (*action == 0x1b7) {
+    GameObject_s *p = PlayerOfType_004ffa50(g_unk00936454);
+    if (p != 0 && (p->b1fc & 0x80) != 0) {
+      Tf450Item *item =
+          FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, g_unk00851120);
+      FzItem *freeze = Transform_FindFreezeObstacleTarget(
+          (FzObj *)p, (FzWorld *)world, &range, g_unk00851120);
+      if ((item != 0 && (item->flags & 0x800000) != 0) ||
+          (freeze != 0 && (freeze->flags & 1) != 0)) {
+        return 1;
+      }
+      return 0;
+    }
+  } else if (*action == 0x1b9) {
+    GameObject_s *p = PlayerOfType_004ffa50(g_unk00936440);
+    if (p != 0 && (p->b1fc & 0x80) != 0) {
+      Tf450Item *item =
+          FUN_004ff450((FzObj *)p, (Tf450World *)world, &range, g_unk00851120);
+      if (item != 0 && (item->flags & 0x800000) != 0) {
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x004ffbf0
 void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
   nuvec_s v;
@@ -624,10 +679,6 @@ struct Tf590Obj {
 };
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern void *g_GameCam;
-// GLOBAL: LEGOBATMAN 0x00936454
-extern u16 g_unk00936454;
-// GLOBAL: LEGOBATMAN 0x00936440
-extern u16 g_unk00936440;
 // GLOBAL: LEGOBATMAN 0x00960e9c
 extern i32 g_unk00960e9c;
 // GLOBAL: LEGOBATMAN 0x00960ed4

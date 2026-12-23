@@ -1107,6 +1107,87 @@ void FUN_004b9810(Unk4b9810Obj *o, i32 unused, Unk4b9810Obj **out) {
   o->f1268 = 0.0f;
 }
 
+struct Unk4b9a00Data {
+  u8 pad0[0xb0];
+  f32 fb0;
+};
+struct Unk4b9a00CharData {
+  u8 pad0[0x24];
+  Unk4b9a00Data *game_character; // 0x24
+};
+struct Unk4b9a00Obj {
+  u8 pad0[0x54];
+  Unk4b9a00CharData *data; // 0x54
+  u8 pad58[0x80 - 0x58];
+  nuvec_s pos; // 0x80
+  u8 pad8c[0x1414 - 0x8c];
+  u32 flags; // 0x1414
+  u8 pad1418[0x1440 - 0x1418];
+  f32 f1440;
+  f32 f1444;
+};
+extern f32 g_unk00a95fa4;
+i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal,
+                    nuvec_s *corrected_point, float normal_offset,
+                    float *distance_out);
+// GLOBAL: LEGOBATMAN 0x00a960b0
+extern nuvec_s g_unk00a960b0;
+// GLOBAL: LEGOBATMAN 0x00a960bc
+extern nuvec_s g_unk00a960bc;
+// GLOBAL: LEGOBATMAN 0x00a960c8
+extern nuvec_s g_unk00a960c8;
+// GLOBAL: LEGOBATMAN 0x00a960d4
+extern nuvec_s g_unk00a960d4;
+// GLOBAL: LEGOBATMAN 0x00a960e0
+extern nuvec_s g_unk00a960e0;
+// GLOBAL: LEGOBATMAN 0x00a960ec
+extern nuvec_s g_unk00a960ec;
+// GLOBAL: LEGOBATMAN 0x00a960f8
+extern nuvec_s g_unk00a960f8;
+// GLOBAL: LEGOBATMAN 0x00a96104
+extern nuvec_s g_unk00a96104;
+
+// STUB: LEGOBATMAN 0x004b9a00
+void FUN_004b9a00(Unk4b9a00Obj *obj, i32 check_x, i32 check_near,
+                  i32 check_far) {
+  f32 dist;
+  obj->flags |= 0x40000000;
+  if (g_unk00a95fa4 >= 1.0f) {
+    if (check_x != 0) {
+      OnOrInsidePlane(&obj->pos, &g_unk00a960b0, &g_unk00a960bc, 0, 0.0f,
+                      &dist);
+      if (dist < 1.0f) {
+        obj->f1440 +=
+            ((dist - 1.0) * -2.0) * obj->data->game_character->fb0 * 2.0f;
+      } else {
+        OnOrInsidePlane(&obj->pos, &g_unk00a960c8, &g_unk00a960d4, 0, 0.0f,
+                        &dist);
+        if (dist < 1.0f) {
+          obj->f1440 +=
+              (-obj->data->game_character->fb0 * 2.0f) * ((dist - 1.0) * -2.0);
+        }
+      }
+    }
+    if (check_near != 0) {
+      OnOrInsidePlane(&obj->pos, &g_unk00a960e0, &g_unk00a960ec, 0, 0.0f,
+                      &dist);
+    } else {
+      dist = 1000000000.0f;
+    }
+    if (dist != 1000000000.0 && dist < 1.0f) {
+      obj->f1444 +=
+          (-obj->data->game_character->fb0 * 2.0f) * ((dist - 1.0) * -2.0);
+    } else if (check_far != 0) {
+      OnOrInsidePlane(&obj->pos, &g_unk00a960f8, &g_unk00a96104, 0, 0.0f,
+                      &dist);
+      if (dist < 1.0f) {
+        obj->f1444 +=
+            ((dist - 1.0) * -2.0) * obj->data->game_character->fb0 * 2.0f;
+      }
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004b9c60
 static f32 MovementWalkingSpeedPC(JObj *object, f32 scale) {
   f32 speed = (object->character_data->game_character->run_speed * scale) / 3.0;
@@ -2641,6 +2722,140 @@ struct Unk4bf140Obj {
   char pad9dc[0x140c - 0x9dc];
   u32 f140c;
 };
+
+struct HINT_s;
+struct GIZAIMESSAGESYS_s;
+struct GIZAIMESSAGE_s;
+struct Unk4bee60Msg {
+  u8 pad0[0x28];
+  f32 value; // 0x28
+};
+extern GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys,
+                                         char const *name,
+                                         GIZAIMESSAGE_s *message);
+extern GIZAIMESSAGESYS_s *gizaimessagesys;
+struct Unk4bee60Held {
+  u8 pad0[0x257];
+  u8 dead; // 0x257
+};
+struct Unk4bee60Sub {
+  u8 pad0[0xe4];
+  Unk4bee60Held *held; // 0xe4
+};
+struct Unk4bee60Data {
+  u8 pad0[0x148];
+  u32 f148;
+  u8 pad14c[0x22b - 0x14c];
+  u8 b22b;
+};
+struct Unk4bee60CharData {
+  u8 pad0[0x24];
+  Unk4bee60Data *game_character; // 0x24
+};
+struct Unk4bee60Obj {
+  u8 pad0[4];
+  Unk4bee60Sub *p4; // 0x04
+  u8 pad8[0x54 - 8];
+  Unk4bee60CharData *data; // 0x54
+  u8 pad58[0x1fc - 0x58];
+  u32 flags_1fc; // 0x1fc
+  u8 pad200[0x374 - 0x200];
+  void *ai_opponent; // 0x374
+  u8 pad378[0x15b0 - 0x378];
+  i16 id; // 0x15b0
+};
+// GLOBAL: LEGOBATMAN 0x00936454
+extern i16 g_unk00936454;
+// GLOBAL: LEGOBATMAN 0x009c61d4
+extern u32 g_unk009c61d4;
+extern i32 g_unk00aca574;
+// GLOBAL: LEGOBATMAN 0x00aca58c
+extern i32 g_unk00aca58c;
+
+static __forceinline Unk4bee60Obj *Unk4bee60FindById(i16 id) {
+  Unk4bee60Obj *found = 0;
+  Unk4bee60Obj *p = (Unk4bee60Obj *)g_ab3960;
+  if (p != 0 && p->id == id) {
+    found = p;
+  } else {
+    p = (Unk4bee60Obj *)g_ab3964;
+    if (p != 0 && p->id == id) {
+      found = p;
+    }
+  }
+  return found;
+}
+
+static __forceinline Unk4bee60Obj *Unk4bee60FindByFlag(u32 mask) {
+  Unk4bee60Obj *p = (Unk4bee60Obj *)g_ab3960;
+  if (p != 0 && (p->data->game_character->f148 & mask)) {
+    return p;
+  }
+  p = (Unk4bee60Obj *)g_ab3964;
+  if (p != 0 && (p->data->game_character->f148 & mask)) {
+    return p;
+  }
+  return 0;
+}
+
+// STUB: LEGOBATMAN 0x004bee60
+i32 Fire_UpdateHint(HINT_s *hint) {
+  Unk4bee60Obj *p;
+  switch (*(i16 *)hint) {
+  case 0x1b6:
+    p = Unk4bee60FindById(g_unk00936454);
+    if (p != 0 && p->p4->held != 0 && (p->flags_1fc & 0x80) &&
+        p->p4->held->dead == 0) {
+      return 1;
+    }
+    break;
+  case 0x1b8: {
+    Unk4bee60Msg *msg = (Unk4bee60Msg *)CheckGizAIMessage(
+        gizaimessagesys, "PlaySpecialThrowHint", 0);
+    if (msg != 0 && msg->value != 0.0f) {
+      return 1;
+    }
+    break;
+  }
+  case 0x19c:
+    if (g_unk00aca574 == 0 && g_unk00aca58c != 0) {
+      p = (Unk4bee60Obj *)g_ab3960;
+      if (p != 0 && (p->flags_1fc & 0x80) && p->ai_opponent != 0 &&
+          !(p->data->game_character->f148 & 0x200000)) {
+        return 1;
+      }
+      p = (Unk4bee60Obj *)g_ab3964;
+      if (p != 0 && (p->flags_1fc & 0x80) && p->ai_opponent != 0 &&
+          !(p->data->game_character->f148 & 0x200000)) {
+        return 1;
+      }
+    }
+    break;
+  case 0x1b2:
+    p = Unk4bee60FindByFlag(0x4000000);
+    if (p != 0 && (p->flags_1fc & 0x80) && (g_unk009c61d4 & 1)) {
+      g_unk009c61d4 &= ~1;
+      return 1;
+    }
+    break;
+  case 0x1c0: {
+    Unk4bee60Msg *msg = (Unk4bee60Msg *)CheckGizAIMessage(
+        gizaimessagesys, "PlayJokerZapHint", 0);
+    if (msg != 0 && msg->value != 0.0f) {
+      p = (Unk4bee60Obj *)g_ab3960;
+      if (p != 0 && p->data->game_character->b22b == 0xb) {
+        return 1;
+      }
+      p = (Unk4bee60Obj *)g_ab3964;
+      if (p != 0 && p->data->game_character->b22b == 0xb) {
+        return 1;
+      }
+    }
+    break;
+  }
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x004bf140
 static u32 FUN_004bf140(GameObject_s *go, GameObject_s *owner) {

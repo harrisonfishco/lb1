@@ -144,6 +144,62 @@ void Doors_Init(WORLDINFO_s *world) {
   }
 }
 
+// Partial view of a menu; only the fields this file touches.
+struct MENU_s {
+  u8 pad0[0xa];
+  i16 selected_row; // 0x0a
+  u8 pad0c[2];
+  i16 first_row; // 0x0e
+  u8 pad10[2];
+  i16 last_row; // 0x12
+  u8 pad14[0x64 - 0x14];
+  i32 confirm; // 0x64
+  i32 cancel;  // 0x68
+  u8 pad6c[0x90 - 0x6c];
+  f32 scale; // 0x90
+  u8 pad94[4];
+  f32 y; // 0x98
+  u8 pad9c[0xa4 - 0x9c];
+  f32 row_step; // 0xa4
+};
+
+struct GameObject_s;
+// GLOBAL: LEGOBATMAN 0x00ab3960
+extern struct GameObject_s *Players[8];
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *WORLD;
+// GLOBAL: LEGOBATMAN 0x00ab093c
+extern i32 g_unk00ab093c;
+// GLOBAL: LEGOBATMAN 0x00960308
+extern i32 pause_i_pad;
+void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, struct GameObject_s *object,
+                  i32 mode);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void MenuReset(void);
+void BackupMenu(void);
+void ResumeGame(i32 play_sound);
+
+// FUNCTION: LEGOBATMAN 0x006161c0
+void FUN_006161c0(MENU_s *menu) {
+  if (menu->confirm != 0) {
+    DOOR_s *door = &WORLD->doors[menu->selected_row - menu->first_row];
+    if (door->flags & 0x20) {
+      if (g_unk00ab093c != 0 && pause_i_pad != -1 &&
+          Players[pause_i_pad] != NULL) {
+        FUN_006158f0(WORLD, door, Players[pause_i_pad], 1);
+        MenuReset();
+        ResumeGame(0);
+      } else {
+        GameAudio_PlaySfx(0x45, NULL, 0, 0);
+      }
+    } else {
+      FUN_006158f0(WORLD, door, NULL, 1);
+    }
+  } else if (menu->cancel != 0) {
+    BackupMenu();
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00616260
 void Unk_00616260(void) {}
 
@@ -545,6 +601,34 @@ HIDOORLEVEL_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
                           HIDOORLEVEL_s **level);
 void NewGameMode(void);
+
+// GLOBAL: LEGOBATMAN 0x009630d0
+extern f32 g_unk009630d0;
+// GLOBAL: LEGOBATMAN 0x0099e3cc
+extern f32 g_unk0099e3cc;
+// GLOBAL: LEGOBATMAN 0x0099e3e0
+extern f32 dme_sy;
+void GameDrawMenuEntry(MENU_s *menu, char *text);
+
+// FUNCTION: LEGOBATMAN 0x00615790
+void MenuDrawGotoDoor(MENU_s *menu) {
+  char text[0x80];
+  i32 i;
+  menu->scale = g_unk009630d0;
+  menu->row_step =
+      (menu->last_row - menu->first_row) * g_unk0099e3cc * menu->scale * 0.5;
+  menu->y = -menu->selected_row * g_unk0099e3cc * menu->scale;
+  for (i = 0; i < WORLD->door_count; i++) {
+    dme_sy = menu->scale;
+    NuStrCpy(text, WORLD->doors[i].name);
+    if ((u16)WORLD->doors[i].level != 0xffff &&
+        WORLD->doors[i].level != WORLD->level_idx) {
+      NuStrCat(text, "~2 >>> ~0");
+      NuStrCat(text, LDataList[WORLD->doors[i].level].name);
+    }
+    GameDrawMenuEntry(menu, text);
+  }
+}
 
 // STUB: LEGOBATMAN 0x006158f0
 void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,

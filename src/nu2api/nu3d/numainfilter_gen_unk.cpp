@@ -1029,6 +1029,106 @@ static void Unk_006fdf30(i32 mode) {
 // Keeps Unk_006fdf30 alive and static until its real caller is matched.
 void Unk_InlineUser_006fdf30(i32 mode) { Unk_006fdf30(mode); }
 
+// FUNCTION: LEGOBATMAN 0x006fe030
+static void Unk_006fe030(i32 mode) {
+  switch (mode) {
+  case 0:
+    PCDeviceSetRenderState(0x34, 0);
+    break;
+  case 1:
+    PCDeviceSetRenderState(0x34, 1);
+    PCDeviceSetRenderState(0xb9, 1);
+    PCDeviceSetRenderState(0x38, 8);
+    PCDeviceSetRenderState(0xbd, 8);
+    PCDeviceSetRenderState(0x36, 8);
+    PCDeviceSetRenderState(0xbb, 7);
+    PCDeviceSetRenderState(0x37, 1);
+    PCDeviceSetRenderState(0xbc, 1);
+    PCDeviceSetRenderState(0x39, 0xff);
+    PCDeviceSetRenderState(0x3a, 0xff);
+    PCDeviceSetRenderState(0x3b, 0xff);
+    break;
+  case 2:
+    PCDeviceSetRenderState(0x16, 2);
+    PCDeviceSetRenderState(0xb9, 0);
+    PCDeviceSetRenderState(7, 0);
+    PCDeviceSetRenderState(0x38, 3);
+    PCDeviceSetRenderState(0x39, 1);
+    PCDeviceSetRenderState(0x37, 2);
+    PCDeviceSetRenderState(0x36, 1);
+    PCDeviceSetRenderState(0x35, 1);
+    PCDeviceSetRenderState(0x3a, 0xff);
+    PCDeviceSetRenderState(0x3b, 0xff);
+    break;
+  case 3:
+    PCDeviceSetRenderState(0x34, 1);
+    PCDeviceSetRenderState(0xb9, 1);
+    PCDeviceSetRenderState(0x38, 6);
+    PCDeviceSetRenderState(0xbd, 6);
+    PCDeviceSetRenderState(0x36, 6);
+    PCDeviceSetRenderState(0xbb, 6);
+    PCDeviceSetRenderState(0x37, 1);
+    PCDeviceSetRenderState(0xbc, 1);
+    PCDeviceSetRenderState(0x35, 1);
+    PCDeviceSetRenderState(0xba, 1);
+    PCDeviceSetRenderState(0x39, 0);
+    PCDeviceSetRenderState(0x3a, 0);
+    PCDeviceSetRenderState(0x3b, 0);
+    break;
+  case 4:
+    PCDeviceSetRenderState(0x16, 2);
+    PCDeviceSetRenderState(0x34, 1);
+    PCDeviceSetRenderState(0xb9, 0);
+    PCDeviceSetRenderState(0x38, 6);
+    PCDeviceSetRenderState(0x36, 6);
+    PCDeviceSetRenderState(0x37, 1);
+    PCDeviceSetRenderState(0x35, 1);
+    PCDeviceSetRenderState(0x39, 0);
+    PCDeviceSetRenderState(0x3a, 0);
+    PCDeviceSetRenderState(0x3b, 0);
+    break;
+  case 5:
+    PCDeviceSetRenderState(0x16, 3);
+    PCDeviceSetRenderState(0x34, 1);
+    PCDeviceSetRenderState(0xb9, 0);
+    PCDeviceSetRenderState(0x38, 6);
+    PCDeviceSetRenderState(0x36, 6);
+    PCDeviceSetRenderState(0x37, 1);
+    PCDeviceSetRenderState(0x35, 1);
+    PCDeviceSetRenderState(0x39, 0);
+    PCDeviceSetRenderState(0x3a, 0);
+    PCDeviceSetRenderState(0x3b, 0);
+    break;
+  case 6:
+    PCDeviceSetRenderState(0x16, 2);
+    PCDeviceSetRenderState(0xb9, 0);
+    PCDeviceSetRenderState(7, 0);
+    PCDeviceSetRenderState(0x38, 6);
+    PCDeviceSetRenderState(0x36, 1);
+    PCDeviceSetRenderState(0x37, 3);
+    PCDeviceSetRenderState(0x35, 1);
+    PCDeviceSetRenderState(0x39, 0);
+    PCDeviceSetRenderState(0x3a, 0);
+    PCDeviceSetRenderState(0x3b, 0);
+    break;
+  case 7:
+    PCDeviceSetRenderState(0x34, 1);
+    PCDeviceSetRenderState(0xb9, 0);
+    PCDeviceSetRenderState(7, 0);
+    PCDeviceSetRenderState(0x38, 3);
+    PCDeviceSetRenderState(0x36, 1);
+    PCDeviceSetRenderState(0x37, 2);
+    PCDeviceSetRenderState(0x35, 2);
+    PCDeviceSetRenderState(0x39, 0);
+    PCDeviceSetRenderState(0x3a, 0xff);
+    PCDeviceSetRenderState(0x3b, 0xff);
+    break;
+  }
+}
+
+// Keeps Unk_006fe030 alive and static until its real caller is matched.
+void Unk_InlineUser_006fe030(i32 mode) { Unk_006fe030(mode); }
+
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006fe2d0
 static void Unk_006fe2d0(i32 mode) {
@@ -1057,6 +1157,53 @@ static void Unk_006fe2d0(i32 mode) {
 
 // Keeps Unk_006fe2d0 alive until its real caller is matched.
 void Unk_InlineUser_006fe2d0(i32 mode) { Unk_006fe2d0(mode); }
+
+// GLOBAL: LEGOBATMAN 0x0094e324
+extern u8 g_unk0094e324;
+// GLOBAL: LEGOBATMAN 0x009d6b64
+extern i32 g_unk009d6b64;
+
+// FUNCTION: LEGOBATMAN 0x006fe360
+static void Unk_006fe360(i32 mode, u32 value) {
+  if (g_unk0094e324 && g_unk009d6b64 == mode && mode != 0xa) {
+    return;
+  }
+  PCDeviceSetRenderState(0xce, 0);
+  switch (mode) {
+  case 0:
+  case 0xf:
+    PCDeviceSetRenderState(0x1b, 0);
+    break;
+  case 1:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 1);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 6);
+    break;
+  case 2:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 1);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 2);
+    break;
+  case 3:
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(0xab, 3);
+    PCDeviceSetRenderState(0x13, 5);
+    PCDeviceSetRenderState(0x14, 2);
+    break;
+  case 0xa:
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(0xf, 1);
+    PCDeviceSetRenderState(0x18, value);
+    PCDeviceSetRenderState(0x19, 7);
+    break;
+  }
+  g_unk009d6b64 = mode;
+}
+
+// Keeps Unk_006fe360 alive and static until its real caller is matched.
+void Unk_InlineUser_006fe360(i32 mode, u32 value) { Unk_006fe360(mode, value); }
 
 // FUNCTION: LEGOBATMAN 0x006fe480
 void Unk_006fe480(void) {}
@@ -2137,6 +2284,78 @@ void FUN_006ff1a0(i32 flag) {
     g_unk029f3e1c->enabled = true;
     break;
   }
+}
+
+static __inline void Unmark6ff290(char *base, char *b) {
+  if (*b != 0) {
+    *(i32 *)(base + 0x58) -= 1;
+    *b = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006ff290
+void FUN_006ff290(i32 flag) {
+  switch (flag) {
+  case 4:
+    Unmark6ff290((char *)g_unk029f3e04, &((char *)g_unk029f3e04)[0x55]);
+    return;
+  case 8:
+    Unmark6ff290((char *)g_unk029f3e04, &((char *)g_unk029f3e04)[0x54]);
+    return;
+  case 0x20:
+    g_unk029f3e08->enabled = false;
+    break;
+  case 0x10:
+    g_unk029f3e0c->enabled = false;
+    break;
+  case 0x40:
+    // the original clears the 0x10 filter here, not the 0x40 one
+    g_unk029f3e0c->enabled = false;
+    break;
+  case 0x80:
+    g_unk029f3e14->enabled = false;
+    break;
+  case 0x100:
+    g_unk029f3e20->enabled = false;
+    break;
+  case 0x200:
+    g_unk029f3e18->enabled = false;
+    break;
+  case 0x400:
+    g_unk029f3e1c->enabled = false;
+    break;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006ff380
+i32 FUN_006ff380(i32 flag) {
+  if ((g_unk029f1960 & flag) == 0) {
+    return 0;
+  }
+  switch (flag) {
+  case 4:
+    return ((char *)g_unk029f3e04)[0x55] != 0;
+  case 8:
+    return ((char *)g_unk029f3e04)[0x54] != 0;
+  case 0x20:
+    return g_unk029f3e08->isEnabled() ? 1 : 0;
+  case 0x10:
+    return g_unk029f3e0c->isEnabled() ? 1 : 0;
+  case 1:
+  case 2:
+    return 1;
+  case 0x40:
+    return g_unk029f3e10->isEnabled() ? 1 : 0;
+  case 0x80:
+    return g_unk029f3e14->isEnabled() ? 1 : 0;
+  case 0x100:
+    return g_unk029f3e20->isEnabled() ? 1 : 0;
+  case 0x200:
+    return g_unk029f3e18->isEnabled() ? 1 : 0;
+  case 0x400:
+    return g_unk029f3e1c->isEnabled() ? 1 : 0;
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006ff4c0

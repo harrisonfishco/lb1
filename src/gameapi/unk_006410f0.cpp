@@ -236,12 +236,16 @@ struct Unk641500Inner {
   u32 mask;
 };
 struct Unk641500Player {
-  char pad0[0x1fc];
+  char pad0[0x80];
+  f32 pos[3];
+  char pad8c[0x1fc - 0x8c];
   u32 flags;
   char pad200[0x257 - 0x200];
   u8 b257;
   char pad258[0x1144 - 0x258];
   Unk641500Inner *inner;
+  char pad1148[0x15b0 - 0x1148];
+  u16 s15b0;
 };
 extern Unk641500Player *Player[8];
 
@@ -260,17 +264,119 @@ static i32 FindPlayerWithMask(u32 mask) {
   return 0;
 }
 
-// Keeps FindPlayerWithMask alive and static until its caller (0x641560) is in
-// this file.
-i32 Unk_InlineUser_00641500(i32 which) {
-  if (which == 0) {
+struct WORLDINFO_s;
+struct DETONATOR_s;
+struct nuvec_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+DETONATOR_s *DetonatorSys_GetList(i32 *count);
+float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+struct Unk641560Det {
+  char pad0[0x24];
+  Unk641500Player *owner;
+};
+struct Unk641560Gizmo {
+  char pad0[0x58];
+  f32 pos[3];
+  char pad64[0xa0 - 0x64];
+  u32 fa0;
+  u32 fa4;
+  char pada8[0x12c - 0xa8];
+};
+
+// GLOBAL: LEGOBATMAN 0x00960e6c
+extern i32 g_unk00960e6c;
+// GLOBAL: LEGOBATMAN 0x00960e70
+extern i32 g_unk00960e70;
+// GLOBAL: LEGOBATMAN 0x00960e74
+extern i32 g_unk00960e74;
+// GLOBAL: LEGOBATMAN 0x00960e78
+extern i32 g_unk00960e78;
+// GLOBAL: LEGOBATMAN 0x00960e7c
+extern i32 g_unk00960e7c;
+// GLOBAL: LEGOBATMAN 0x00960e80
+extern i32 g_unk00960e80;
+// GLOBAL: LEGOBATMAN 0x00960e84
+extern i32 g_unk00960e84;
+// GLOBAL: LEGOBATMAN 0x00960ecc
+extern i32 g_unk00960ecc;
+// GLOBAL: LEGOBATMAN 0x00960e68
+extern i32 g_unk00960e68;
+// GLOBAL: LEGOBATMAN 0x00960dbc
+extern i32 g_unk00960dbc;
+// GLOBAL: LEGOBATMAN 0x00936438
+extern u16 g_unk00936438;
+
+// FUNCTION: LEGOBATMAN 0x00641560
+i32 FUN_00641560(i16 *id) {
+  i32 count;
+  char *world = (char *)WorldInfo_CurrentlyActive();
+  Unk641560Gizmo *gizmos = *(Unk641560Gizmo **)(world + 0x5230);
+  if (*id == g_unk00960e6c) {
     return FindPlayerWithMask(0x20);
   }
-  if (which == 1) {
+  if (*id == g_unk00960e70) {
     return FindPlayerWithMask(2);
   }
-  if (which == 2) {
+  if (*id == g_unk00960e74) {
     return FindPlayerWithMask(1);
   }
-  return FindPlayerWithMask(8);
+  if (*id == g_unk00960e78) {
+    return FindPlayerWithMask(8);
+  }
+  if (*id == g_unk00960e7c) {
+    return FindPlayerWithMask(0x10);
+  }
+  if (*id == g_unk00960e80) {
+    return FindPlayerWithMask(0x40);
+  }
+  if (*id == g_unk00960e84) {
+    return FindPlayerWithMask(0x80);
+  }
+  if (*id == g_unk00960ecc || *id == g_unk00960e68) {
+    for (i32 i = 0; i < *(i32 *)(world + 0x5228); i++) {
+      Unk641560Gizmo *g = &gizmos[i];
+      if (!(g->fa0 & 1) && (g->fa0 & 0x4000) && (g->fa0 & 0x800000) &&
+          (g->fa0 & 0x8000) && (g->fa4 & 2) && !(g->fa4 & 0x180e9)) {
+        for (i32 j = 0; j < 8; j++) {
+          Unk641500Player *p = Player[j];
+          if (p != 0 && (p->flags & 0x1000) && p->b257 == 0 &&
+              (p->flags & 0x80)) {
+            if ((*id == g_unk00960ecc && p->s15b0 == g_unk00936438) ||
+                (*id == g_unk00960e68 && p->inner != 0 &&
+                 (p->inner->mask & 4))) {
+              if (NuVecDistSqr((nuvec_s *)g->pos, (nuvec_s *)p->pos, 0) <
+                  2.25f) {
+                if (Player[j]->inner != 0) {
+                  FUN_00641450((Unk641450Obj *)Player[j]);
+                }
+                return 1;
+              }
+            }
+          }
+        }
+      }
+    }
+  } else if (*id == g_unk00960dbc) {
+    Unk641560Det *det = (Unk641560Det *)DetonatorSys_GetList(&count);
+    if (det != 0) {
+      for (i32 j = 0; j < 8; j++) {
+        Unk641500Player *p = Player[j];
+        if (p != 0 && (p->flags & 0x1000) && p->b257 == 0 &&
+            (p->flags & 0x80) && det->owner == p && p->inner != 0 &&
+            (p->inner->mask & 4)) {
+          return 1;
+        }
+      }
+    }
+  }
+  if (g_unk00ad0c0c == 1) {
+    for (i32 j = 0; j < 8; j++) {
+      Unk641500Player *p = Player[j];
+      if (p != 0 && (p->flags & 0x1000) && p->b257 == 0 && (p->flags & 0x80)) {
+        FUN_00641450((Unk641450Obj *)p);
+      }
+    }
+  }
+  return 0;
 }

@@ -10,14 +10,17 @@
 #include "worldinfo_unk.h"
 #include <stddef.h>
 
+struct Unk5a7210Obj;
+
 typedef struct TECHNO_s {
   u8 pad0[0x40];
   char name[0x10];  // 0x40
   nuvec_s position; // 0x50
   nuvec_s v5c;      // 0x5c
   f32 f68;
-  f32 f6c; // 0x6c
-  u8 pad70[0x78 - 0x70];
+  f32 f6c;                   // 0x6c
+  void *p70;                 // 0x70
+  f32 f74;                   // 0x74
   struct TECHNOTYPE_s *type; // 0x78
   i16 s7c;                   // 0x7c
   u16 s7e;
@@ -31,9 +34,11 @@ typedef struct TECHNO_s {
   u8 visible : 1; // 0x8b bit 1
   u8 b2 : 1;
   u8 b3 : 1;
-  u8 done : 1;       // 0x8b bit 4
-  char name8c[0x10]; // 0x8c
-  char name9c[0x20]; // 0x9c
+  u8 done : 1; // 0x8b bit 4
+  u8 b5 : 1;
+  char name8c[0x10];        // 0x8c
+  char name9c[0x1c];        // 0x9c
+  struct Unk5a7210Obj *pb8; // 0xb8
   f32 fbc;
   f32 fc0;
   f32 fc4;  // 0xc4
@@ -462,6 +467,51 @@ void NuMtxSetTranslation(void *m, nuvec_s *v);
 void NuMtxSetRotationX(void *m, i32 a);
 void NuMtxSetRotationY(void *m, i32 a);
 void NuMtxSetRotationZ(void *m, i32 a);
+
+struct Unk5a7210Obj {
+  char pad0[0x1fc];
+  u32 flags1fc; // 0x1fc
+  char pad200[0x257 - 0x200];
+  u8 b257; // 0x257
+  char pad258[0x9bc - 0x258];
+  TECHNO *techno; // 0x9bc
+  char pad9c0[0x9db - 0x9c0];
+  i8 context; // 0x9db
+  char pad9dc[0x1418 - 0x9dc];
+  u32 flags1418; // 0x1418
+  char pad141c[0x1648 - 0x141c];
+};
+// GLOBAL: LEGOBATMAN 0x00ab364c
+extern Unk5a7210Obj *g_unk00ab364c;
+
+// FUNCTION: LEGOBATMAN 0x005a7210
+void FUN_005a7210(Unk5a7010World *world) {
+  if (world && world->ents) {
+    i32 i;
+    TECHNO *t = world->ents;
+    for (i = 0; i < world->count; i++, t++) {
+      t->b2 = 0;
+      t->b5 = 0;
+      t->f74 = 0.0f;
+      t->p70 = 0;
+    }
+    Unk5a7210Obj *o = g_unk00ab364c;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, o++)
+      o->flags1418 &= ~0x2000000;
+    o = g_unk00ab364c;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, o++) {
+      if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) && !o->b257 &&
+          o->context == LEGOCONTEXT_TECHNO) {
+        TECHNO *tech = o->techno;
+        if (tech) {
+          tech->p70 = o;
+          if (tech->b83 == 1 && tech->pb8)
+            tech->pb8->flags1418 |= 0x2000000;
+        }
+      }
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x005a7310
 // ent in ecx and index in eax: custom convention, reproduces only as a static

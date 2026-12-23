@@ -273,15 +273,20 @@ i32 NuAtan2D(f32 dx, f32 dy);
 void *NuSplineFind(void *scene, char *name);
 
 struct ShopCheatData {
-  char pad0[8];
+  char pad0[4];
+  i16 *text;
   u64 flags;
 };
 struct ShopCheat {
   ShopCheatData *data;
   u32 price;
-  char pad8[8];
+  char pad8[7];
+  i8 area;
   char *name;
-  char pad14[8];
+  i16 *desc;
+  char pad18;
+  i8 brick;
+  char pad1a[2];
 };
 struct ShopCheatSystem {
   ShopCheat *cheats;
@@ -1312,6 +1317,63 @@ i32 FUN_004e8b50() {
   return -1;
 }
 
+struct Unk004e8b70Item {
+  char pad0[0x60];
+  u16 id;
+  char pad62[6];
+  char name[0xc];
+};
+struct Unk004e8b70Shop {
+  char pad0[0xc74];
+  Unk004e8b70Item *items2;
+  char padc78[4];
+  Unk004e8b70Item *items1;
+  Unk004e8b70Item *items0;
+  char padc84[4];
+  Unk004e8b70Item *items4;
+  Unk004e8b70Item *items5;
+};
+
+// FUNCTION: LEGOBATMAN 0x004e8b70
+i32 FUN_004e8b70(i32 kind, i32 index, char *obj) {
+  Unk004e8b70Shop *p = *(Unk004e8b70Shop **)(obj + 0x53b0);
+  if (p != 0) {
+    switch (kind) {
+    case 0:
+      return p->items0[index].id;
+    case 1:
+      return p->items1[index].id;
+    case 2:
+      return p->items2[index].id;
+    case 4:
+      return p->items4[index].id;
+    case 5:
+      return p->items5[index].id;
+    }
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x004e8c40
+char *FUN_004e8c40(i32 kind, i32 index, char *obj) {
+  Unk004e8b70Shop *p = *(Unk004e8b70Shop **)(obj + 0x53b0);
+  if (p != 0) {
+    switch (kind) {
+    case 0:
+      return p->items0[index].name;
+    case 1:
+      return p->items1[index].name;
+    case 2:
+      return p->items2[index].name;
+    case 4:
+      return p->items4[index].name;
+    case 5:
+      return p->items5[index].name;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x004e8d00
 i32 Unk004e8d00(i32 kind, char *obj) {
   char *p = *(char **)(obj + 0x53b0);
@@ -1377,6 +1439,12 @@ struct Unk004e8d90Shop {
   i32 pad84;
   Unk004e8d90Item *i88;
   Unk004e8d90Item *i8c;
+  char pad90[0x131c - 0xc90];
+  i32 f131c;
+  char pad1320[0x1344 - 0x1320];
+  i32 f1344;
+  char pad1348[0x13d0 - 0x1348];
+  i32 f13d0;
 };
 
 // FUNCTION: LEGOBATMAN 0x004e8d90
@@ -1464,6 +1532,151 @@ extern f32 g_unk009ccbfc;
 extern f32 g_unk009ccc00;
 // GLOBAL: LEGOBATMAN 0x00850fa4
 extern f32 g_unk00850fa4;
+
+void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode);
+i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag);
+extern i16 g_unk009cd6c8;
+extern i16 g_unk009cd770;
+
+// Fills the name and subtitle lines of the highlighted shelf item and notes
+// its price.
+// STUB: LEGOBATMAN 0x004e8f50
+static void DrawSubItemMenu2D(void) {
+  char title[128];
+  char subtitle[128];
+  i32 buyable = 0;
+  i32 show_name = 0;
+  i32 has_sub = 0;
+  memset(title, 0, sizeof(title));
+  memset(subtitle, 0, sizeof(subtitle));
+  g_unk009ccd48 = 0;
+  Unk004e8d90Shop *p = *(Unk004e8d90Shop **)(WORLD + 0x53b0);
+  if (p == 0) {
+    return;
+  }
+  Unk004e8d90Item *item = 0;
+  char *name = 0;
+  char *sub = 0;
+  if (g_unk009ccce8 == 1) {
+    i32 idx = g_unk009ccd34;
+    item = &p->i7c[idx];
+    g_unk009ccbd4 = idx;
+    name = (char *)item;
+    if (item->unlocked == 1 || Collection_Got(item->id)) {
+      show_name = 1;
+      buyable = 0;
+    } else {
+      if (CollectIDUnlocked(item->id)) {
+        show_name = 1;
+        buyable = 1;
+      } else {
+        show_name = 1;
+        g_unk009ccd48 = -1;
+      }
+    }
+  } else if (g_unk009ccce8 == 0) {
+    i32 idx = p->f1344;
+    item = &p->i80[idx];
+    g_unk009ccbd4 = idx;
+    name = title;
+    NuSPrintf(name, "- %i -", p->f1344 + 1);
+    show_name = 1;
+    has_sub = 0;
+    if (item->unlocked == 1) {
+      show_name = 0;
+      buyable = 0;
+    } else if ((u32)item->price > 0) {
+      if (FUN_004e83f0((Unk4e83f0Obj *)item)) {
+        buyable = 1;
+      } else {
+        g_unk009ccd48 = -1;
+      }
+    } else {
+      buyable = 0;
+    }
+  } else if (g_unk009ccce8 == 2) {
+    i32 idx = g_unk009ccd30;
+    item = &p->i74[idx];
+    g_unk009ccbd4 = idx;
+    i32 id = item->id;
+    i16 *tp = CheatSystem->cheats[id].data->text;
+    NuStrCpy(subtitle, TTab[tp ? *tp : g_unk009cd6c8]);
+    name = subtitle;
+    if (item->unlocked == 1) {
+      show_name = 1;
+      buyable = 0;
+    } else {
+      i8 c = CheatSystem->cheats[id].area;
+      if (c != -1 && !(*(u8 *)(g_unk009c59cc + c * 12 + 0x77df) & 1)) {
+        NuSPrintf(title, "%s %i", TTab[g_unk009cd770],
+                  Cheat_GetRealRedBrickIndex(CheatSystem->cheats[id].brick, 0) +
+                      1);
+        show_name = 1;
+        g_unk009ccd48 = -1;
+      } else {
+        show_name = 1;
+        buyable = 1;
+      }
+    }
+  } else if (g_unk009ccce8 == 4) {
+    i32 id;
+    g_unk009ccbd4 = id = g_unk009ccd38;
+    i32 available = FUN_0061d770(id);
+    g_unk009ccd48 = 0;
+    CutScenePlayer_GetText(id, title, subtitle, available);
+    show_name = 1;
+    name = title;
+    sub = subtitle[0] ? subtitle : 0;
+    if (available && p->f131c != 0) {
+      has_sub = 1;
+    } else {
+      has_sub = 0;
+      g_unk009ccd48 = -1;
+    }
+  } else if (g_unk009ccce8 == 5) {
+    i32 idx = p->f13d0;
+    item = &p->i8c[idx];
+    i32 id = item->id;
+    g_unk009ccbd4 = idx;
+    i16 *tp = CheatSystem->cheats[id].desc;
+    NuStrCpy(title, TTab[tp ? *tp : g_unk009cd6c8]);
+    sub = title;
+    tp = CheatSystem->cheats[id].data->text;
+    NuStrCpy(subtitle, TTab[tp ? *tp : g_unk009cd6c8]);
+    name = subtitle;
+    if (item->unlocked == 1) {
+      show_name = 1;
+      has_sub = 1;
+      buyable = 0;
+    } else {
+      i8 c = CheatSystem->cheats[id].area;
+      if (c != -1 && !(*(u8 *)(g_unk009c59cc + c * 12 + 0x77df) & 1)) {
+        NuSPrintf(title, "%s %i", TTab[g_unk009cd770],
+                  Cheat_GetRealRedBrickIndex(CheatSystem->cheats[id].brick, 1) +
+                      1);
+        show_name = 1;
+        g_unk009ccd48 = -1;
+      } else {
+        show_name = 1;
+        has_sub = 1;
+        buyable = 1;
+      }
+    }
+  }
+  *(u8 *)&g_unk009ccc48 = 0;
+  *(u8 *)&g_unk009ccca8 = 0;
+  if (g_unk009ccbe4 > 0.0f) {
+    if (show_name) {
+      if (sub && has_sub) {
+        NuStrCpy((char *)&g_unk009ccc48, sub);
+      }
+      NuStrCpy((char *)&g_unk009ccca8, name);
+    }
+    if (buyable && item) {
+      g_unk009ccd48 = item->price;
+    }
+  }
+}
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -3300,7 +3513,7 @@ i32 FUN_004eef50(i32 x) {
       g_unk009ccd00[g_unk009ccc90] = g_unk009ccc38;
       g_unk009ccc38 = (Unk4ecaa0Fn)0x4ed2d0;
       g_unk009ccc18[++g_unk009ccca4] = g_unk009ccc88;
-      g_unk009ccc88 = (void (*)())0x4e8f50;
+      g_unk009ccc88 = DrawSubItemMenu2D;
       g_unk009ccc10 = (i32)FUN_004ec990;
     }
   }
@@ -3347,7 +3560,7 @@ i32 FUN_004ef7a0(i32 a) {
   }
   g_unk009ccc38 = (Unk4ecaa0Fn)0x4ed2d0;
   g_unk009ccc10 = (i32)FUN_004ec990;
-  g_unk009ccc88 = (void (*)())0x4e8f50;
+  g_unk009ccc88 = DrawSubItemMenu2D;
   return 1;
 }
 
@@ -3505,6 +3718,60 @@ void FUN_004efca0(void) {
                           g_unk009cda70, HubMissionActive1, select, alpha, -1,
                           back, -1, g_unk009cda70);
   }
+}
+
+struct Unk004efda0Obj {
+  char pad0[8];
+  V3 *pos;
+};
+struct Unk004efda0List {
+  i16 count;
+  char pad2[6];
+  V3 *points;
+};
+
+// FUNCTION: LEGOBATMAN 0x004efda0
+i32 FUN_004efda0(V3 *pos, V3 *target) {
+  char *p = *(char **)(WORLD + 0x53b0);
+  if (p == 0) {
+    return 0;
+  }
+  i32 mode = ((ShopSub *)p)->mode;
+  if (mode != -1) {
+    Unk004efda0Obj *obj;
+    if (mode == 1) {
+      obj = *(Unk004efda0Obj **)(p + 0x630);
+    } else if (mode == 4) {
+      obj = *(Unk004efda0Obj **)(p + 0x644);
+    } else if (mode == 2) {
+      obj = *(Unk004efda0Obj **)(p + 0x610);
+      Unk004efda0List *list = *(Unk004efda0List **)(p + 0x614);
+      if (list != 0 && g_unk009ccd30 < list->count) {
+        if (target != 0) {
+          *target = list->points[g_unk009ccd30];
+        }
+        if (pos != 0) {
+          *pos = *obj->pos;
+        }
+        return 1;
+      }
+    } else if (mode == 3) {
+      obj = *(Unk004efda0Obj **)(p + 0x100);
+    } else {
+      return 0;
+    }
+    if (obj == 0) {
+      return 0;
+    }
+    if (pos != 0) {
+      *pos = obj->pos[0];
+    }
+    if (target != 0) {
+      *target = obj->pos[1];
+    }
+    return 1;
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x004efee0
