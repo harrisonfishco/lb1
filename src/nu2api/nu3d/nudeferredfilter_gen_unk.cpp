@@ -737,7 +737,7 @@ i32 NuMovieGrabGetFrame(numoviegrabinfo_s *info);
 // GLOBAL: LEGOBATMAN 0x029f1940
 extern numoviegrabinfo_s g_unk029f1940;
 // GLOBAL: LEGOBATMAN 0x029f1898
-extern i32 g_unk029f1898;
+static i32 g_unk029f1898 = 0;
 // GLOBAL: LEGOBATMAN 0x029f3eb4
 extern i32 g_unk029f3eb4;
 // GLOBAL: LEGOBATMAN 0x029f3eb8
