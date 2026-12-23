@@ -1254,6 +1254,14 @@ void FUN_004b3560(Unk004b3560Pad *pad, i32 check_buttons) {
   }
 }
 
+void PcControlInit(i32 a, i32 b, i32 c, u8 d);
+
+// FUNCTION: LEGOBATMAN 0x004b3a40
+void FUN_004b3a40(MENU *) {
+  GameAudio_PlaySfx(0x43, 0, 0, 0);
+  PcControlInit(2, -1, -1, 0);
+}
+
 extern i8 DropInConfigurationPlayer;
 
 i32 PcControlUpdate(struct FRAME_PAD *, struct FRAME_PAD *, f32);
@@ -1278,6 +1286,12 @@ void MenuUpdateControlSetup(MENU *) {
   } else if (!result) {
     BackupMenu();
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x004b3b20
+void FUN_004b3b20(MENU *) {
+  GameAudio_PlaySfx(0x43, 0, 0, 0);
+  PcControlInit(1, -1, -1, 1);
 }
 
 // GLOBAL: LEGOBATMAN 0x009cae43
@@ -2123,6 +2137,28 @@ void FUN_004b5c70(MENU *menu) {
   }
   _DrawMenuEntryEx(menu, TTab[g_unk009cd8dc], alpha);
 }
+
+// FUNCTION: LEGOBATMAN 0x004b5d20
+static void FUN_004b5d20(MENU *menu) {
+  if (menu->cancel_pressed) {
+    BackupMenu();
+    return;
+  }
+  if (menu->confirm_pressed) {
+    g_unk0099e380 = GameAudio_GetSfxId(0x43);
+    if (menu->selected_item == 0) {
+      BackupMenu();
+      return;
+    }
+    if (menu->selected_item == 1) {
+      FUN_00434120();
+      BackupMenu();
+    }
+  }
+}
+
+// Keeps FUN_004b5d20 alive and static: it has no direct caller in the exe.
+void *Unk_InlineUser_004b5d20() { return (void *)FUN_004b5d20; }
 
 // GLOBAL: LEGOBATMAN 0x00941528
 extern f32 g_unk00941528;

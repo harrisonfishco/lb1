@@ -204,6 +204,13 @@ struct Unk_00795d50_s {
 Unk_00795d50_s::Unk_00795d50_s() : unk_00(0), unk_04(0) {}
 
 // Header inline (edtools_types.h); its out-of-line copy is kept alive by
+// Unk_SetUser at the end of this file.
+// FUNCTION: LEGOBATMAN 0x00795d60
+#if 0
+void MemoryBuffer::Set(VARIPTR *begin, VARIPTR *finish);
+#endif
+
+// Header inline (edtools_types.h); its out-of-line copy is kept alive by
 // Unk_AllocateUser at the end of this file.
 // FUNCTION: LEGOBATMAN 0x00795d80
 #if 0
@@ -513,6 +520,21 @@ struct Unk_00796090_s {
 // FUNCTION: LEGOBATMAN 0x00796090
 i32 Unk_00796090_s::Get() { return value != 0; }
 
+struct Unk_007960a0_s {
+  u32 unk_00;
+  i32 unk_04; // 0x4
+  i32 unk_08; // 0x8
+  i32 IsSame(Unk_007960a0_s &other);
+};
+
+// FUNCTION: LEGOBATMAN 0x007960a0
+i32 Unk_007960a0_s::IsSame(Unk_007960a0_s &other) {
+  if (unk_04 == other.unk_04 && unk_08 == other.unk_08) {
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x007960d0
 i32 Unk_007960d0(void) { return 0; }
 
@@ -808,6 +830,7 @@ public:
   static void WriteMetaData(i32 file, i32 type, i32 version, i32 count);
   static void WriteBeginBlock(i32 file, i32 type);
   static void WriteEndBlock(i32 file);
+  void ReadBuffer(void **destination, void *source, i32 size);
 };
 
 // FUNCTION: LEGOBATMAN 0x007964a0
@@ -834,6 +857,27 @@ void *Unk_00796510(i32 size) {
 
 // FUNCTION: LEGOBATMAN 0x00796530
 void Unk_00796530(void *p) { g_unk02a125cc->Free(p, 0xe0); }
+
+// A class with two bases (vtables 0x86805c and, at +0xc, 0x90ae1c). It runs
+// both base destructors on a converted `this`, hence the null check.
+struct Unk_00796570_Base {
+  virtual ~Unk_00796570_Base() {}
+  u32 unk_04; // 0x4
+  u32 unk_08; // 0x8
+};
+struct Unk_00796570_Link {
+  virtual ~Unk_00796570_Link() {}
+};
+struct Unk_00796570_s : Unk_00796570_Base, Unk_00796570_Link {
+  void Destroy();
+};
+
+// FUNCTION: LEGOBATMAN 0x00796570
+void Unk_00796570_s::Destroy() {
+  static_cast<Unk_00796570_Link *>(this)
+      ->Unk_00796570_Link::~Unk_00796570_Link();
+  Unk_00796570_Base::~Unk_00796570_Base();
+}
 
 // FUNCTION: LEGOBATMAN 0x007965a0
 i32 Unk_007965a0(void) { return 0; }
@@ -934,6 +978,16 @@ void BaseEditor::WriteMetaData(i32 file, i32 type, i32 version, i32 count) {
   NuFileWriteInt(file, type);
   NuFileWriteInt(file, version);
   NuFileWriteInt(file, count);
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00796710
+void BaseEditor::ReadBuffer(void **destination, void *source, i32 size) {
+  if (id != 0) {
+    memcpy(*destination, source, size);
+  } else {
+    *destination = source;
+  }
 }
 
 // LB1 vtable of the per-class object interface (slot = offset / 4); only the
@@ -1402,6 +1456,7 @@ struct LevelEditor {
   i32 IsSceneActive(void *scene);
   i32 IsEditable(i32 index);
   Scene *GetScene(u32 index);
+  void *GetSceneHandle(u32 index);
   void SetSceneFlag3(u32 index, i32 value);
   i32 GetSceneFlag3(i32 index);
 };
@@ -1487,6 +1542,14 @@ void *LevelEditor::FindScene(char *name) {
     if (NuStrICmp(name, scenes[i].name) == 0) {
       return scenes[i].scene;
     }
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x00798c00
+void *LevelEditor::GetSceneHandle(u32 index) {
+  if (index <= 31) {
+    return scenes[index].scene;
   }
   return NULL;
 }
@@ -1689,7 +1752,18 @@ struct PlaceableHelper {
   Placeable *Find(char *name);
   i32 Find(char *name, Placeable **objects, i32 capacity);
   i32 IsEditorObject(ClassObject &object);
+  void RegisterObjectType(char *name, PlaceableInterface *object_interface);
 };
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00799000
+void PlaceableHelper::RegisterObjectType(char *name,
+                                         PlaceableInterface *object_interface) {
+  ObjectType *type = &object_types[object_type_count++];
+  type->name = name;
+  type->object_interface = object_interface;
+  object_interface->scene_id = object_type_count;
+}
 
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00799020
@@ -2434,6 +2508,12 @@ struct Unk_StreamUser : EdStream {
 };
 void Unk_StreamUserFn(MemoryBuffer *buffer) {
   delete new Unk_StreamUser(buffer);
+}
+
+// Keeps MemoryBuffer::Set (inline in edtools_types.h) alive as an out-of-line
+// copy in this TU.
+void (MemoryBuffer::*Unk_SetUser())(VARIPTR *, VARIPTR *) {
+  return &MemoryBuffer::Set;
 }
 
 Unk007961a0::Unk007961a0() {}

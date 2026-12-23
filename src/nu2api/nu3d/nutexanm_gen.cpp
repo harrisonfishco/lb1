@@ -2056,6 +2056,24 @@ void Unk_007147f0(void) {
   }
 }
 
+struct Unk714a70Block {
+  i32 enabled;
+  f32 f4;
+  f32 f8;
+  f32 fc;
+  i32 f10;
+  i32 f14;
+};
+extern Unk714a70Block g_unk029f2bdc;
+
+// FUNCTION: LEGOBATMAN 0x00714840
+void Unk_00714840(void) {
+  if ((f32)g_unk029f2bdc.f10 == 0.0f || g_unk029f2bdc.f4 == 0.0f ||
+      g_unk029f2bdc.f8 == 0.0f) {
+    g_unk029f2bdc.enabled = 0;
+  }
+}
+
 #include "../numath/nuvec4.h"
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
@@ -2180,15 +2198,6 @@ void Unk_SetPostBlock(void *unused, Unk714980Block *src) {
   }
 }
 
-struct Unk714a70Block {
-  i32 enabled;
-  f32 f4;
-  f32 f8;
-  f32 fc;
-  i32 f10;
-  i32 f14;
-};
-extern Unk714a70Block g_unk029f2bdc;
 extern i32 g_unk029f3f9c;
 
 // FUNCTION: LEGOBATMAN 0x007149e0

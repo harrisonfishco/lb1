@@ -417,6 +417,8 @@ struct Unk5fd7a0Vec {
 extern "C" f32 NuVecDistSqr(void *a, void *b, void *d);
 extern f64 g_unk00851338;
 
+extern i32 Unk_InlineUser_005fd970(Unk5fd7a0Ent *e);
+
 // FUNCTION: LEGOBATMAN 0x005fd7a0
 Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
                            f32 *out_dist, i32 *out_slot, u8 *obj) {
@@ -622,6 +624,18 @@ f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
 extern f32 FRAMETIME;
 extern nuvec_s v000;
 extern nuvec_s v001;
+// FUNCTION: LEGOBATMAN 0x005fd970
+static __declspec(noinline) i32 Unk_005fd970(Unk5fd7a0Ent *e) {
+  if (e == NULL)
+    return 0;
+  if (!(e->flags & 1))
+    return 1;
+  return ~(e->flags >> 8) & 1;
+}
+
+// Keeps Unk_005fd970 alive and static until its caller is matched.
+i32 Unk_InlineUser_005fd970(Unk5fd7a0Ent *e) { return Unk_005fd970(e); }
+
 // GLOBAL: LEGOBATMAN 0x0096055c
 extern i32 g_unk0096055c; // the zipup special move
 // GLOBAL: LEGOBATMAN 0x00960ddc

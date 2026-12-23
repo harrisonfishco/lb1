@@ -1517,6 +1517,8 @@ struct Unk00591a50Obj {
   void Fn(const char *s);
   u8 Differs(const char *s);
   i32 Equals(const char *s);
+  i32 Equals(const Unk00591a50Obj &other);
+  void Append(char c);
   void Set(const Unk00591a50Obj *src);
   Unk00591a50Obj() {}
   Unk00591a50Obj(i32 size, char *mem);
@@ -1551,8 +1553,22 @@ void Unk00591a50Obj::Fn(const char *s) {
 // FUNCTION: LEGOBATMAN 0x00591a90
 i32 Unk00591a50Obj::Equals(const char *s) { return NuStrCmp(data, s) == 0; }
 
+// FUNCTION: LEGOBATMAN 0x00591ab0
+i32 Unk00591a50Obj::Equals(const Unk00591a50Obj &other) {
+  return NuStrCmp(data, other.data) == 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00591ad0
 u8 Unk00591a50Obj::Differs(const char *s) { return NuStrCmp(data, s) != 0; }
+
+// FUNCTION: LEGOBATMAN 0x00591af0
+void Unk00591a50Obj::Append(char c) {
+  if (len + 1 < cap) {
+    data[len] = c;
+    len++;
+    data[len] = 0;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x00591b20
 void Unk00591b20Buf::Append(const char *s) {
@@ -1822,6 +1838,7 @@ struct Unk_00591ea0_s {
   i32 next; // 0x404
   Unk_00591ea0_s();
   void Add(i32 item);
+  i32 Remove();
   bool IsEmpty();
 };
 
@@ -1838,6 +1855,16 @@ void Unk_00591ea0_s::Add(i32 item) {
   if (next >= 0x100) {
     next = 0;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00591ed0
+i32 Unk_00591ea0_s::Remove() {
+  i32 item = items[unk400];
+  unk400++;
+  if (unk400 >= 0x100) {
+    unk400 = 0;
+  }
+  return item;
 }
 
 // FUNCTION: LEGOBATMAN 0x00591f00
@@ -2497,6 +2524,8 @@ struct Unk00592df0Obj {
   Unk00591c70Obj buf; // 0x22c
   void FUN_00592b00(Unk00591c70Obj *out);
   void Find(i32 *out, char **list);
+  void ParseInt(i32 *out);
+  void ParseFloat(f32 *out);
   char *ReadWord() {
     FUN_00592b00(0);
     return buf.data;
@@ -2650,6 +2679,12 @@ void Unk00592df0Obj::Find(i32 *out, char **list) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x00592e50
+void Unk00592df0Obj::ParseInt(i32 *out) { *out = NuAToI(ReadWord()); }
+
+// FUNCTION: LEGOBATMAN 0x00592e80
+void Unk00592df0Obj::ParseFloat(f32 *out) { *out = NuAToF(ReadWord()); }
 
 struct Unk00592f50Obj {
   char pad0[0x11c];

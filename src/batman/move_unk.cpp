@@ -1101,6 +1101,7 @@ void PlaySfx(char *name, nuvec_s *position);
 i32 FindGameMsgs(i32 type, i32 unused, i32 clear, i32 player, void *a, void *b);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 a);
+void PartRandomizeSeedsUnk(char *p);
 
 // FUNCTION: LEGOBATMAN 0x004cb910
 // from saga-pc legogame/move.cpp FireBountyHunterRocket (object in esi)
@@ -2688,6 +2689,11 @@ extern i32 FireBoltCreatureSmall;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
+// FUNCTION: LEGOBATMAN 0x004cbb40
+void Unk_004cbb40(MoveObj *object, nuvec_s *out) {
+  *out = object->collision_position;
+}
+
 // STUB: LEGOBATMAN 0x004cbb70
 // from saga-pc legogame/move.cpp FireCode
 static void FireCode(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
@@ -2832,6 +2838,12 @@ void MoveFireKeep(MoveObj *object, i32 pressed, i32 held, f32 fire_delay,
 extern "C++" void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 // GLOBAL: LEGOBATMAN 0x00936518
 extern i16 MoveAimCharacterId;
+
+// FUNCTION: LEGOBATMAN 0x004cb370
+void Unk_004cb370(char *part) {
+  *(u32 *)(part + 0x10c) = (*(u32 *)(part + 0x10c) & ~0x4000) | 0x80;
+  PartRandomizeSeedsUnk(part);
+}
 
 // FUNCTION: LEGOBATMAN 0x004cb3a0
 u16 FUN_004cb3a0(MoveObj *object, nuvec_s *direction, MoveBolt *bolt) {

@@ -26,9 +26,8 @@ static Unk00511870Locator *g_unk009cf568;
 
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 
-// Stand-in for 0x00511840 (not matched yet): the only writer of the locator,
-// so that it can be static.
-void Unk_InlineUser_00511840(WORLDINFO_s *world) {
+// FUNCTION: LEGOBATMAN 0x00511840
+void fairgroundBad_a_Init(WORLDINFO_s *world) {
   g_unk009cf568 =
       (Unk00511870Locator *)AIPathFindLocator(world->aiSys2bf8, "Split_Party");
 }

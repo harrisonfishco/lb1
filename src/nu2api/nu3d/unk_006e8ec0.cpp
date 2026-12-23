@@ -288,6 +288,21 @@ void PC_EFFECT_SURFACE::RestoreResources() {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x029dcc14
+extern i32 g_unk029dcc14;
+// GLOBAL: LEGOBATMAN 0x029dcc18
+extern i32 g_unk029dcc18;
+// GLOBAL: LEGOBATMAN 0x029f3e88
+extern i32 g_unk029f3e88;
+
+// FUNCTION: LEGOBATMAN 0x006e87e0
+void Unk_006e87e0(bool flag) {
+  if (flag)
+    g_unk029f3e88 = g_unk029dcc18;
+  else
+    g_unk029f3e88 = g_unk029dcc14;
+}
+
 struct Unk6e4dd0Tex {
   PC_SURFACE_OBJ *a;
   u16 w;

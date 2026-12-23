@@ -345,6 +345,16 @@ i32 DebrisTorusCollisionCheck3(NUVEC *position, f32 radius, f32 y_scale) {
   return DebrisTorusCollisionCheckScaleYFlag(position, radius, y_scale, 3);
 }
 
+// FUNCTION: LEGOBATMAN 0x005605d0
+i32 FUN_005605d0(NUVEC *position, f32 radius, u8 flags) {
+  return DebrisTorusCollisionCheckScaleYFlag(position, radius, 1.0f, flags);
+}
+
+// FUNCTION: LEGOBATMAN 0x00560600
+i32 FUN_00560600(NUVEC *position, f32 radius) {
+  return DebrisTorusCollisionCheckScaleYFlag(position, radius, 1.0f, 3);
+}
+
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00560620
 i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, NUVEC *position,
@@ -441,6 +451,16 @@ i32 DebrisCollisionCheckScaleYFlag(NUVEC *position, f32 radius, f32 y_scale,
 // FUNCTION: LEGOBATMAN 0x005608e0
 i32 DebrisCollisionCheck3(NUVEC *position, f32 radius, f32 y_scale) {
   return DebrisCollisionCheckScaleYFlag(position, radius, y_scale, 3);
+}
+
+// FUNCTION: LEGOBATMAN 0x00560910
+i32 FUN_00560910(NUVEC *position, f32 radius, u8 flags) {
+  return DebrisCollisionCheckScaleYFlag(position, radius, 1.0f, flags);
+}
+
+// FUNCTION: LEGOBATMAN 0x00560940
+i32 FUN_00560940(NUVEC *position, f32 radius) {
+  return DebrisCollisionCheckScaleYFlag(position, radius, 1.0f, 3);
 }
 
 // name is a pairing hint (saga-pc-guess): verify

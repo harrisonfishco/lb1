@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include <float.h>
 #include <stddef.h>
 #include <string.h>
 #include <windows.h>
@@ -214,6 +215,14 @@ extern i32 g_pcWindowCallbackCount;
 // FUNCTION: LEGOBATMAN 0x00526390
 extern "C" void RegisterWindowCallback(PcWindowCallback callback) {
   g_pcWindowCallbacks[g_pcWindowCallbackCount++] = callback;
+}
+
+// from saga-pc nu2api/pc_window.cpp
+// FUNCTION: LEGOBATMAN 0x005263b0
+extern "C" void PCUnmaskFloatExceptions(u32 mask) {
+  u32 control = _controlfp(0, 0);
+  control &= ~mask;
+  _controlfp(control, _MCW_EM);
 }
 
 // from saga-pc nu2api/pc_window.cpp

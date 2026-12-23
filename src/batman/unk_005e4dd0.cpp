@@ -7,6 +7,7 @@
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
+#include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "leveldata_unk.h"
@@ -806,6 +807,13 @@ struct HeadObj {
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern HeadApiCharSys *g_headApiCharSys;
 void PlayFootStepSfx(HeadObj *object);
+
+// FUNCTION: LEGOBATMAN 0x005e5e90
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+// Keeps the header-static NuVec4Set copy above alive until its real callers are
+// matched.
+void Unk_InlineUser_005e5e90(f32 *v, f32 a) { NuVec4Set(v, a, a, a, a); }
 
 // FUNCTION: LEGOBATMAN 0x005e5eb0
 void AddFootSteps(HeadObj *object) {

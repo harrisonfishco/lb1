@@ -168,6 +168,23 @@ void FUN_004785a0(char *obj) {
   }
 }
 
+struct Unk478770Info {
+  i32 pad0[3];
+  i32 kind; // 0xc
+};
+struct Unk478770Obj {
+  u8 pad0[0x138];
+  Unk478770Info *info; // 0x138
+};
+
+// STUB: LEGOBATMAN 0x00478770
+f32 FUN_00478770(Unk478770Obj *obj) {
+  Unk478770Info *p = obj->info;
+  if (p->kind != 0xc && p->kind != 0xb && p->kind != 0xa && p != 0)
+    return 1.0f;
+  return 0.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x004787a0
 void FUN_004787a0(i32 **obj) { **obj = 0; }
 

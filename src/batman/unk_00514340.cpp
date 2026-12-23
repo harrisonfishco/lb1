@@ -201,6 +201,20 @@ struct Unk_005149e0_s {
   i32 Get(i32 idx);
 };
 
+struct Unk_00514980_s {
+  u8 pad0[8];
+  f32 f8;
+  u8 padc[0x1c - 0xc];
+  f32 f1c;
+  void Set(i32 on);
+};
+
+// FUNCTION: LEGOBATMAN 0x00514980
+void Unk_00514980_s::Set(i32 on) {
+  f1c = on ? 1.0f : 0.0f;
+  f8 = on ? 0.0f : 1.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x005149e0
 i32 Unk_005149e0_s::Get(i32 idx) { return values[idx]; }
 

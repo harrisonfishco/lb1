@@ -358,6 +358,22 @@ void FUN_0070b740(u32 *a, u32 param) {
   }
 }
 
+typedef void (*Unk0072d000JointFn)(NUMTX *matrix, void *data, void *extra);
+// GLOBAL: LEGOBATMAN 0x029f3eec
+extern Unk0072d000JointFn g_unk029f3eec;
+// GLOBAL: LEGOBATMAN 0x029f3ef0
+extern void **g_unk029f3ef0;
+// GLOBAL: LEGOBATMAN 0x029f3ef4
+extern i32 *g_unk029f3ef4;
+
+// FUNCTION: LEGOBATMAN 0x0070b840
+void NuAnimBuffEvaluateCallback(Unk0072d000JointFn callback, void **data,
+                                i32 *joints) {
+  g_unk029f3eec = callback;
+  g_unk029f3ef0 = data;
+  g_unk029f3ef4 = joints;
+}
+
 // FUNCTION: LEGOBATMAN 0x0070b860
 unsigned char NuAnimSetUseQuatsFlag(unsigned char enabled) {
   unsigned char previous = ForceEulerToQuat;
@@ -397,6 +413,36 @@ typedef struct ani3_animheader_s {
   unsigned short curve_count; // 0x0c
   unsigned short first_frame; // 0x0e
 } ANI3_ANIMHEADER;
+
+struct AnimLODTable {
+  i16 count;
+  i16 pad2;
+  void **lods;
+};
+
+// FUNCTION: LEGOBATMAN 0x0070b8d0
+void *_NuAnimGetAnimLOD(void *animation, i32 lod) {
+  if (lod > 0 && animation != NULL) {
+    u32 magic = *(u32 *)animation;
+    if (magic >= 0x414e4936) {
+      if (magic >= 0x414e4938) {
+        AnimLODTable *table = *(AnimLODTable **)((char *)animation + 0x3c);
+        if (table != NULL && lod < table->count) {
+          return table->lods[lod];
+        }
+      } else {
+        do {
+          i32 offset = *(i32 *)((char *)animation + 0x3c);
+          if (offset == 0) {
+            return NULL;
+          }
+          animation = (char *)animation + offset;
+        } while (--lod != 0);
+      }
+    }
+  }
+  return animation;
+}
 
 // FUNCTION: LEGOBATMAN 0x0070b930
 int NuAnimNumNodes(void *animation) {
@@ -2383,13 +2429,6 @@ static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
 
 typedef void (*Unk0072d000RootFn)(NUMTX *matrix, void *data, NUVEC *values,
                                   NUVEC *out, NUVEC *translation, f32 blend);
-typedef void (*Unk0072d000JointFn)(NUMTX *matrix, void *data, void *extra);
-// GLOBAL: LEGOBATMAN 0x029f3eec
-extern Unk0072d000JointFn g_unk029f3eec;
-// GLOBAL: LEGOBATMAN 0x029f3ef0
-extern void **g_unk029f3ef0;
-// GLOBAL: LEGOBATMAN 0x029f3ef4
-extern i32 *g_unk029f3ef4;
 // GLOBAL: LEGOBATMAN 0x02a10c68
 extern NUVEC g_unk02a10c68[256];
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);

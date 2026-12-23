@@ -44,3 +44,13 @@ void Unk_InlineUser_AddSub_005e4ec0(f32 *v) { NuVecSubInline(v, v + 4, v + 8); }
 
 // Keeps the vector dot/magnitude copies above alive.
 void Unk_InlineUser_Dot_005e4f00(f32 *v) { v[12] = NuVecDotInline(v, v + 4); }
+
+struct Unk005e4f50 {
+  f32 x, y, z;
+  f32 Dot(const Unk005e4f50 *o);
+};
+
+// FUNCTION: LEGOBATMAN 0x005e4f50
+f32 Unk005e4f50::Dot(const Unk005e4f50 *o) {
+  return x * o->x + y * o->y + z * o->z;
+}

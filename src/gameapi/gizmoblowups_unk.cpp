@@ -129,7 +129,8 @@ extern "C" void PlatOnOff(i32 id, i32 on);
 // GLOBAL: LEGOBATMAN 0x00961110
 extern u32 flagremaptab[32][2];
 
-static inline u32 RemapTypeFlagToBlowupFlag(u32 flag) {
+// FUNCTION: LEGOBATMAN 0x005d8750
+u32 RemapTypeFlagToBlowupFlag(u32 flag) {
   i32 i;
   for (i = 0; i < 32; ++i) {
     if (flagremaptab[i][0] == flag) {

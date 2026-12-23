@@ -326,6 +326,7 @@ extern Unk4f4ea0Cam *pNuCam;
 extern f32 g_unk009d0f00;
 
 extern void NuGScnRemove(void *);
+extern f32 g_unk00944148, g_unk0094414c;
 
 // FUNCTION: LEGOBATMAN 0x004f4e40
 void FUN_004f4e40() {
@@ -333,6 +334,12 @@ void FUN_004f4e40() {
     NuGScnRemove(g_unk009ccedc);
     g_unk009ccedc = 0;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x004f4e70
+f32 Unk_004f4e70(f32 a) {
+  f32 total = g_unk00944148 + (g_unk00944148 + a) + g_unk0094414c;
+  return total;
 }
 
 // FUNCTION: LEGOBATMAN 0x004f4ea0
@@ -403,26 +410,31 @@ static Unk4f5000Tbl *Unk4f5000Find(const char *name) {
   return 0;
 }
 
-// Keeps Unk4f5000Find alive and static until its caller (0x4f4fa0) is in this
-// file.
-void *Unk_InlineUser_004f4f40(const char *name) { return Unk4f5000Find(name); }
+// FUNCTION: LEGOBATMAN 0x004f4fa0
+static void Unk4f5000Init(Unk4f5000Obj *obj, Unk4f5000Ent *e) {
+  e->f5c |= 2;
+  e->tbl = Unk4f5000Find(e->name);
+  if (e->tbl == 0)
+    Unk_004f4330(e->name);
+  i32 *pp = obj->p1c;
+  if (e->f5e != 0 && e->f54 < 0xff) {
+    e->f60 = (u8)e->f54;
+    e->f54 = e->f54 * 0x64 + *pp;
+  } else {
+    e->f60 = 0xff;
+  }
+}
+
+// Keeps Unk4f5000Init alive and static until its other caller is in this file.
+void Unk_InlineUser_004f4fa0(Unk4f5000Obj *obj, Unk4f5000Ent *e) {
+  Unk4f5000Init(obj, e);
+}
 
 // FUNCTION: LEGOBATMAN 0x004f5000
 void Unk4f5000(Unk4f5000Obj *obj) {
   Unk4f5000List *list = obj->list;
   for (i32 i = 0; i < list->count; i++) {
-    Unk4f5000Ent *e = &list->base[i];
-    e->f5c |= 2;
-    e->tbl = Unk4f5000Find(e->name);
-    if (e->tbl == 0)
-      Unk_004f4330(e->name);
-    i32 *pp = obj->p1c;
-    if (e->f5e != 0 && e->f54 < 0xff) {
-      e->f60 = (u8)e->f54;
-      e->f54 = e->f54 * 0x64 + *pp;
-    } else {
-      e->f60 = 0xff;
-    }
+    Unk4f5000Init(obj, &list->base[i]);
   }
 }
 
@@ -1074,6 +1086,17 @@ extern nugscn_s *things_scene;
 // GLOBAL: LEGOBATMAN 0x00935c04
 extern char g_unk00935c04[];
 
+// FUNCTION: LEGOBATMAN 0x004f61f0
+static __declspec(noinline) void Unk_004f61f0() {
+  if (g_unk009cd0c8 != 0) {
+    NuGScnRemove(g_unk009cd0c8);
+    g_unk009cd0c8 = 0;
+  }
+}
+
+// Keeps Unk_004f61f0 alive and static until its caller is in this file.
+void Unk_InlineUser_004f61f0() { Unk_004f61f0(); }
+
 // FUNCTION: LEGOBATMAN 0x004f6220
 void Unk_004f6220(void) {}
 
@@ -1292,8 +1315,20 @@ void Unk4f6ad0::FUN_004f6ad0(int *cursor, int unused, int size) {
 }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
+// FUNCTION: LEGOBATMAN 0x004f6be0
+static f32 NuVecMagSqrInline(f32 *v);
 // FUNCTION: LEGOBATMAN 0x004f6c10
 static f32 NuVecMagInline(f32 *v);
+
+struct NuVec {
+  f32 x, y, z;
+  f32 LengthSquared() const;
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x004f6c50
+f32 NuVec::LengthSquared() const { return x * x + y * y + z * z; }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x004f4340
@@ -1784,6 +1819,7 @@ void Unk_InlineUser_unk_004f6ca0(f32 *v, f32 a, i32 i) {
 // matched.
 void Unk_InlineUser_2_unk_004f6ca0(f32 *v, f32 a, i32 i) {
   v[48] = NuVecMagInline(v);
+  v[49] = NuVecMagSqrInline(v);
 }
 
 inline void *operator new(size_t, void *p) { return p; }

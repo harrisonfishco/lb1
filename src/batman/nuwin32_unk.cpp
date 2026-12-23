@@ -724,11 +724,21 @@ void NuPCShowWinCursor(i32 show) {
 // GLOBAL: LEGOBATMAN 0x009d1358
 extern f32 g_unk009d1358;
 
-// FUNCTION: LEGOBATMAN 0x00527d40
-f32 Unk_00527d40(void) { return g_unk009d1358; }
-
 // GLOBAL: LEGOBATMAN 0x009d135c
 extern f32 g_unk009d135c;
+
+// FUNCTION: LEGOBATMAN 0x00527c50
+void Unk_00527c50(f32 *a, f32 *b) {
+  if (a) {
+    *a = g_unk009d1358;
+  }
+  if (b) {
+    *b = g_unk009d135c;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00527d40
+f32 Unk_00527d40(void) { return g_unk009d1358; }
 
 // FUNCTION: LEGOBATMAN 0x00527d50
 f32 Unk_00527d50(void) { return g_unk009d135c; }

@@ -195,6 +195,28 @@ void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
 // from saga-pc nu2api/socksysall.c
+static i32 SockAngleDifference(u16 from, u16 to) {
+  i32 difference = to - from;
+  if (difference > 0x8000) {
+    difference -= 0x10000;
+  } else if (difference < -0x8000) {
+    difference += 0x10000;
+  }
+  return difference;
+}
+
+// The out-of-line copy of SockAngleDifference; its own callers in this file
+// expand it.
+// FUNCTION: LEGOBATMAN 0x0067e380
+static __declspec(noinline) i32 Unk_0067e380(u16 from, u16 to) {
+  return SockAngleDifference(from, to);
+}
+
+// Keeps Unk_0067e380 alive and static until its caller is in this file.
+void Unk_InlineUser_0067e380(u16 *a, i32 *out) {
+  *out = Unk_0067e380(a[0], a[1]);
+}
+
 // FUNCTION: LEGOBATMAN 0x0067e3b0
 static void AdjustMinMaxBox(NUVEC *pnt, NUVEC *min, NUVEC *max) {
   if (pnt->x < min->x) {
@@ -487,16 +509,6 @@ static void SockEdgeAnglesXY(NUVEC *from, NUVEC *to, u16 *x, u16 *y) {
   dz = to->z - from->z;
   *x = (u16)-NuAtan2D(to->y - from->y, NuFsqrt(dx * dx + dz * dz));
   *y = (u16)NuAtan2D(dx, dz);
-}
-
-static i32 SockAngleDifference(u16 from, u16 to) {
-  i32 difference = to - from;
-  if (difference > 0x8000) {
-    difference -= 0x10000;
-  } else if (difference < -0x8000) {
-    difference += 0x10000;
-  }
-  return difference;
 }
 
 // FUNCTION: LEGOBATMAN 0x0067ec40
@@ -1074,6 +1086,11 @@ void SetSockPostion(SOCKSYS *system, SOCKPOSITION *position, u32 index,
   FillSockPosition(system, position);
   position->camera_position = temp_sockcampos;
   SockSysPointAlongMID(sock, position, &position->midpoint);
+}
+
+// FUNCTION: LEGOBATMAN 0x0067fef0
+void SetSockBit(SOCK *sock, i32 index) {
+  sock->overlap_exclusion_mask[index / 32] |= 1 << (index & 31);
 }
 
 // FUNCTION: LEGOBATMAN 0x0067ff20
@@ -2105,10 +2122,6 @@ void SockSysSetObjectVisibility(SOCKSYS *system, i32 index, i32 visible) {
 }
 
 void NuVecSurfaceNormal(NUVEC *out, NUVEC *a, NUVEC *b, NUVEC *c);
-
-static void SetSockBit(SOCK *sock, i32 index) {
-  sock->overlap_exclusion_mask[index / 32] |= 1 << (index & 31);
-}
 
 // FUNCTION: LEGOBATMAN 0x00681d60
 void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {

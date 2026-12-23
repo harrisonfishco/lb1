@@ -971,6 +971,45 @@ Elem8_006fb5d0 *MoveBackward8(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
   return stdext::_Unchecked_move_backward(first, last, dest_end);
 }
 
+struct Unk006fb800Tag {
+  char c;
+};
+u32 *CopyPairs(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
+               Unk006fb800Tag t);
+u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
+                Unk006fb800Tag t);
+
+// VC8 <memory>: _Unchecked_uninitialized_move passes _Move_cat(dest) and a tag
+// to _Uninit_move, which drops both for unchecked_uninitialized_copy.
+static inline Unk006fbCat Unk006fbMoveCat(u32 *const &) {
+  Unk006fbCat cat;
+  return cat;
+}
+static inline u32 *Unk006fbCopyCat(u32 *first, u32 *last, u32 *dest, void *al,
+                                   Unk006fbCat cat) {
+  Unk006fb800Tag t;
+  t.c = 0;
+  return CopyPairs(first, last, dest, al, cat, t);
+}
+static inline u32 *Unk006fbCopyCat2(u32 *first, u32 *last, u32 *dest, void *al,
+                                    Unk006fbCat cat) {
+  Unk006fb800Tag t;
+  t.c = 0;
+  return CopyPairs2(first, last, dest, al, cat, t);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fb660
+u32 *FUN_006fb660(u32 *first, u32 *last, u32 *dest, void *al, Unk006fbCat,
+                  Unk006fb800Tag) {
+  return Unk006fbCopyCat(first, last, dest, al, Unk006fbMoveCat(dest));
+}
+
+// FUNCTION: LEGOBATMAN 0x006fb680
+u32 *FUN_006fb680(u32 *first, u32 *last, u32 *dest, void *al, Unk006fbCat,
+                  Unk006fb800Tag) {
+  return Unk006fbCopyCat2(first, last, dest, al, Unk006fbMoveCat(dest));
+}
+
 struct Unk006fb6a0Obj {
   __declspec(noinline) u32 *Run(u32 *a, u32 b, u32 *c);
 };
@@ -1009,20 +1048,6 @@ void __stdcall Unk_006fb720(i32 a, i32 b) {}
 // FUNCTION: LEGOBATMAN 0x006fb730
 void __stdcall Unk_006fb730(i32 a, i32 b) {}
 
-struct Unk006fb800Tag {
-  char c;
-};
-u32 *CopyPairs(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
-               Unk006fb800Tag t);
-u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
-                Unk006fb800Tag t);
-
-// VC8 <memory>: _Unchecked_uninitialized_move passes _Move_cat(dest) and a tag
-// to _Uninit_move, which drops both for unchecked_uninitialized_copy.
-static inline Unk006fbCat Unk006fbMoveCat(u32 *const &) {
-  Unk006fbCat cat;
-  return cat;
-}
 static inline u32 *Unk006fbUninitCopy(u32 *first, u32 *last, u32 *dest,
                                       void *al) {
   Unk006fb800Tag t;

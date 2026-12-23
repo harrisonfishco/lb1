@@ -1829,6 +1829,26 @@ Unk5f1330Mid *PlayerItems_CurrentItem(Unk5f1330Obj *p) {
   return 0;
 }
 
+struct Unk5f1350Data {
+  char pad0[0xc8];
+  i16 sc8;
+};
+struct Unk5f1350Item {
+  char pad0[8];
+  Unk5f1350Data *data;
+};
+struct Unk5f1350Obj {
+  char pad0[0xb20];
+  Unk5f1350Item *item;
+};
+
+// FUNCTION: LEGOBATMAN 0x005f1350
+i16 FUN_005f1350(Unk5f1350Obj *obj) {
+  if (obj != 0 && obj->item != 0 && obj->item->data != 0)
+    return obj->item->data->sc8;
+  return -1;
+}
+
 struct Unk5f1480Inner {
   char pad0[8];
   struct Unk5f1480Flags *p8;
@@ -3397,6 +3417,12 @@ void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop,
         PlayerItems_RemoveItem(obj, node, drop);
     }
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x005f3700
+void FUN_005f3700(GameObject_s *obj, i32 drop) {
+  if (obj != 0)
+    PlayerItems_RemoveItem(obj, *(PLAYERITEM_s **)((u8 *)obj + 0xb20), drop);
 }
 
 struct nuvec_s;

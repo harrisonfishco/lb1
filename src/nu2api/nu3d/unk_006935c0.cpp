@@ -21,7 +21,9 @@ struct PC_SHADER_KEY_VERTEX {
 class PC_SHADER_MATERIAL_FILTER {
 public:
   struct Desc {
-    u8 pad0[0x48];
+    u8 pad0[0x38];
+    i32 unk38;
+    u8 pad3c[0xc];
     i32 unk48;
     u8 pad4c[0xf0];
     u32 flags13c;
@@ -103,7 +105,10 @@ public:
   i32 Unk_006938f0();
   i32 Unk_00693910();
   i32 Unk_00693930();
+  i32 Unk_00693950();
   i32 Unk_00693980();
+  i32 Unk_006939a0();
+  i32 Unk_006939d0();
   i32 Unk_006939f0();
   i32 Unk_00693a10();
   bool HasExtraTexture();
@@ -233,11 +238,32 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_00693930() {
   return (desc->flags1b8 >> 1) & 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00693950
+i32 PC_SHADER_MATERIAL_FILTER::Unk_00693950() {
+  if (!filtered && (desc->flags1b8 & 2) && desc->unk38 > unk1c)
+    return 1;
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00693980
 i32 PC_SHADER_MATERIAL_FILTER::Unk_00693980() {
   if (filtered)
     return 0;
   return desc->flags1b8 & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006939a0
+i32 PC_SHADER_MATERIAL_FILTER::Unk_006939a0() {
+  if (!filtered && (desc->flags1b8 & 1) && desc->unk38 > unk1c)
+    return 1;
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006939d0
+i32 PC_SHADER_MATERIAL_FILTER::Unk_006939d0() {
+  if (!filtered && !flag16)
+    return (desc->flags1b8 >> 14) & 1;
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006939f0

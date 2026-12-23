@@ -248,6 +248,15 @@ void Unk_00528a20(void) {}
 // FUNCTION: LEGOBATMAN 0x00528a30
 void Unk_00528a30(void) {}
 
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x00528a40
+u32 *FUN_00528a40(u32 *end) {
+  *(u16 *)g_dmaPacket009d57b0 =
+      (u16)((u32)((u8 *)end - (u8 *)g_dmaPacket009d57b0) / 16 - 1);
+  g_dmaPacket009d57b0 = 0;
+  return end;
+}
+
 // from saga-pc nu2api/nuwin32/Stubs.cpp
 // FUNCTION: LEGOBATMAN 0x00528a70
 u32 *FUN_00528a70(u32 *packet, u32 vif_code0, u32 vif_code1) {

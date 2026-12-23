@@ -70,6 +70,13 @@ extern f32 g_unk00851108, g_unk00851124;
 f32 FUN_00507640(i32 a);
 void *AddGameMsg(Unk48b910Msg *m);
 
+// from saga-pc legogame/gizmopickup.cpp
+// FUNCTION: LEGOBATMAN 0x0048b840
+void Pup_UpdatePowerUp(char *world, char *pickup) {
+  FUN_0048b7b0(world, (nuvec_s *)(pickup + 8));
+  PlaySfx("Grv_GuardWeaponLp", (nuvec_s *)(pickup + 8));
+}
+
 // from saga-pc legogame/gizmopickup.cpp (PowerUp_UpdateMsg)
 // FUNCTION: LEGOBATMAN 0x0048b870
 static void FUN_0048b870(void *message) {
@@ -127,7 +134,7 @@ static void FUN_0048b9d0(void *);
 
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048ba20
-void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation) {
+void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation, i32 flags) {
   Unk48b910Vec target;
   Unk48b910Msg msg;
   u16 panel_rotation;
@@ -166,6 +173,13 @@ void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation) {
   Cheat_StartPowerUp(position, (GameObject_s *)object);
   NewRumble(**(nupad_s ***)(object + 0x112c), 1.0f, 0);
   NewBuzz(**(nupad_s ***)(object + 0x112c), 0.2f, 0);
+}
+
+// from saga-pc legogame/gizmopickup.cpp
+// FUNCTION: LEGOBATMAN 0x0048bc20
+void Pup_CollectPowerUp(void *world, char *pickup, i32 type, char *object,
+                        i32 flags) {
+  FUN_0048ba20(object, (nuvec_s *)(pickup + 8), *(u16 *)(pickup + 0x26), flags);
 }
 
 // FUNCTION: LEGOBATMAN 0x0048bc50
@@ -273,6 +287,14 @@ void FUN_0048bf10(void *unused, char *obj) {
   u16 f = *(u16 *)(obj + 0x18);
   if ((f & 0x10) && (f & 0x20)) {
     FUN_0048be60(0x16, (nuvec_s *)(obj + 8));
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0048bf40
+void FUN_0048bf40(void *unused, char *obj) {
+  u16 f = *(u16 *)(obj + 0x18);
+  if ((f & 0x10) && (f & 0x20)) {
+    FUN_0048be60(0x17, (nuvec_s *)(obj + 8));
   }
 }
 
@@ -777,6 +799,20 @@ void PartImpact_Coin(PART_s *part) {
     }
   }
   NuVecAdd(&p->velocity, &g_unk009c59e4, &p->velocity);
+}
+
+// FUNCTION: LEGOBATMAN 0x0048cf20
+static void FUN_0048cf20(char *part) {
+  if (*(u32 *)(part + 0x148) & 0x200) {
+    FUN_0048be60(0x16, (nuvec_s *)(part + 0x30));
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0048cf50
+static void FUN_0048cf50(char *part) {
+  if (*(u32 *)(part + 0x148) & 0x200) {
+    FUN_0048be60(0x17, (nuvec_s *)(part + 0x30));
+  }
 }
 
 // from saga-pc legogame/gizmopickup.cpp (PartMove_VehiclePickup)
@@ -1288,6 +1324,38 @@ extern "C" i32 IsACoinType(i32 type) {
   return 0;
 }
 
+struct Unk0093e348 {
+  char pad0[0xd];
+  u8 random_model_count;
+  char pade;
+  u8 disabled;
+  i16 first_model_id;
+  u16 score;
+  f32 radius;
+  char pad18[0x34 - 0x18];
+  f32 height;
+  char pad38[0x3c - 0x38];
+};
+extern Unk0093e348 g_unk0093e348[];
+extern unsigned char DAT_0093e5a0[4];
+
+// STUB: LEGOBATMAN 0x0048de90
+void FUN_0048de90(i32 coins, u8 *counts) {
+  u8 *p;
+  i32 left;
+  i32 type;
+  if (counts != 0) {
+    for (p = &DAT_0093e5a0[3]; coins > 0; --p) {
+      type = *p;
+      for (left = coins - g_unk0093e348[type].score; left >= 0;
+           left -= g_unk0093e348[type].score) {
+        coins = left;
+        ++counts[type];
+      }
+    }
+  }
+}
+
 struct CHEAT_s;
 extern f32 DoubleScoreTime;
 extern i8 *g_unk00936e68;
@@ -1363,19 +1431,6 @@ u32 FUN_0048df00(Unk0048df00Obj *obj, i32 type) {
   return amount;
 }
 
-struct Unk0093e348 {
-  char pad0[0xd];
-  u8 random_model_count;
-  char pade;
-  u8 disabled;
-  i16 first_model_id;
-  u16 score;
-  f32 radius;
-  char pad18[0x34 - 0x18];
-  f32 height;
-  char pad38[0x3c - 0x38];
-};
-extern Unk0093e348 g_unk0093e348[];
 extern i32 ChallengeMode;
 extern i32 g_unk00ab0898;
 i32 Arcade_GetMode(u32 *flags);
@@ -1577,10 +1632,10 @@ void FUN_0048e780(i32 type_id, void *position, void *velocity, f32 lifetime,
     params.flags = 0x256;
   } else if (params.f28 >= 0xa6 && params.f28 <= 0xa9) {
     params.flags = 0x256;
-    params.f30 = 0x48cf20;
+    params.f30 = (u32)FUN_0048cf20;
   } else if (params.f28 >= 0xb8 && params.f28 <= 0xbb) {
     params.flags = 0x256;
-    params.f30 = 0x48cf50;
+    params.f30 = (u32)FUN_0048cf50;
   } else {
     params.f54 = 0x48e510;
   }

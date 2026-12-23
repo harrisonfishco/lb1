@@ -298,6 +298,7 @@ u32 NuVecToRGBA(NUVEC *v, f32 alpha) {
 void NuMtxInv(numtx_s *m, numtx_s *m0);
 
 #include <math.h>
+#include <string.h>
 
 static __forceinline f32 FsqrtInl(f32 f) {
   f32 r = (f32)sqrt((double)f);
@@ -417,6 +418,32 @@ NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
   return Unk_0076a176(dst, a, b);
 }
 
+struct Unk693340Desc;
+struct Unk693340Mtl;
+// Layout of ShaderMtlDescFilter (0x20 B); the shared header only models it as
+// eight words.
+struct Unk693340Filter {
+  Unk693340Desc *desc; // 0x00
+  Unk693340Mtl *mtl;   // 0x04
+  i32 f8;              // 0x08
+  i32 a;               // 0x0c
+  u8 b10, b11, b12, b13, b14, b15, b16, b17, b18;
+  u8 pad19[3];
+  i32 b; // 0x1c
+  void Init(nushadermtldesc_s const *desc_, numtl_s const *mtl_, i32 a, i32 b);
+  Unk693340Filter *Construct(nushadermtldesc_s const *desc_,
+                             numtl_s const *mtl_, i32 a, i32 b);
+};
+
+// The original's constructor body. Not spelled as the ShaderMtlDescFilter
+// constructor: that one before 0x00693130 changes its register allocation.
+// STUB: LEGOBATMAN 0x00692960
+Unk693340Filter *Unk693340Filter::Construct(nushadermtldesc_s const *desc_,
+                                            numtl_s const *mtl_, i32 a, i32 b) {
+  Init(desc_, mtl_, a, b);
+  return this;
+}
+
 // FUNCTION: LEGOBATMAN 0x00692990
 static __declspec(noinline) void Unk_00692990(i32 *p) { *p = 0; }
 
@@ -431,12 +458,21 @@ static __declspec(noinline) i32 Unk_006929a0(i32 *a, i32 *b) {
 // Keeps Unk_006929a0 alive and static: it has no direct caller in the exe.
 i32 Unk_InlineUser_006929a0(i32 *a, i32 *b) { return Unk_006929a0(a, b); }
 
+void FUN_00693c70(u32 *key, ShaderMtlDescFilter *filter, i32 c);
+
 class ShaderObjectKey {
 public:
   u32 key; // 0x0
 
+  ShaderObjectKey(ShaderMtlDescFilter *filter, bool flag);
   bool operator==(const ShaderObjectKey &other) const;
 };
+
+// FUNCTION: LEGOBATMAN 0x006929b0
+ShaderObjectKey::ShaderObjectKey(ShaderMtlDescFilter *filter, bool flag) {
+  key = 0;
+  FUN_00693c70(&key, filter, flag != 0);
+}
 
 // FUNCTION: LEGOBATMAN 0x006929e0
 bool ShaderObjectKey::operator==(const ShaderObjectKey &other) const {
@@ -451,10 +487,29 @@ public:
   i32 start;   // 0xc
 
   i32 GetUsed2() const;
+  i32 Alloc(i32 size, i32 align);
 };
+
+// FUNCTION: LEGOBATMAN 0x00692a00
+i32 VirtualStackAllocator::Alloc(i32 size, i32 align) {
+  if (align <= 0) {
+    align = size;
+    if (size >= 0x10) {
+      align = 0x10;
+    }
+  }
+  i32 result = (current + align - 1) & ~(align - 1);
+  current = result + size;
+  return result;
+}
 
 // FUNCTION: LEGOBATMAN 0x00692a40
 i32 VirtualStackAllocator::GetUsed2() const { return current - start; }
+
+// STUB: LEGOBATMAN 0x00692a50
+void *Unk_00692a50(i32 size, VirtualStackAllocator &allocator, i32 align) {
+  return (void *)allocator.Alloc(size, align);
+}
 
 // FUNCTION: LEGOBATMAN 0x00692a90
 void Unk_00692a90(void) {}
@@ -547,6 +602,18 @@ struct Unk_00692b60_s {
 // FUNCTION: LEGOBATMAN 0x00692b60
 i32 Unk_00692b60_s::Get() { return value >= 0; }
 
+// FUNCTION: LEGOBATMAN 0x00692b70
+static __declspec(noinline) void Unk_00692b70(Unk00692c00Obj *s) {
+  PCDeviceSetVertexShader(s->vertex_shader);
+  PCDeviceSetPixelShader(s->pixel_shader);
+}
+
+// Keeps Unk_00692b70 alive and static: it has no direct caller in the exe.
+void Unk_InlineUser_00692b70(Unk00692c00Obj *s) {
+  Unk_00692b70(s);
+  Unk_00692b70(s);
+}
+
 // FUNCTION: LEGOBATMAN 0x00692b90
 void Unk_00692b90(void) {}
 
@@ -629,6 +696,8 @@ struct Unk00692f20Mgr {
   void DestroyShaders();
   void BindShader(Unk00692f20Slot *slot);
   Unk00692f20Slot *FindShader(const u32 *key);
+  void DestroyShader(u32 index);
+  Unk00692f20Slot *GetShader(u32 index);
 };
 
 struct NuPadUnk006d7400 {
@@ -712,6 +781,12 @@ extern "C" void NuShaderManagerBuildPrecompiledShader(i32 flags, i32 selector,
       flags, selector, vertex_text, vertex_length, pixel_text, pixel_length);
 }
 
+// GLOBAL: LEGOBATMAN 0x00969d60
+extern char g_unk00969d60[];
+
+// FUNCTION: LEGOBATMAN 0x00692da0
+void Unk_00692da0(const char *src) { strcpy(g_unk00969d60, src); }
+
 // FUNCTION: LEGOBATMAN 0x00692dc0
 void __stdcall Unk_00692dc0(i32 a, i32 b, i32 c) {}
 
@@ -722,6 +797,16 @@ void __stdcall ReleaseShader(Unk00693010Shader *shader) { --shader->ref_count; }
 void Unk00692f20Mgr::DestroyShaders() {
   Unk00692f20Slot *slot = slots;
   for (i32 i = 0; i < 1000; ++i, ++slot) {
+    if (slot->marker >= 0) {
+      FUN_00694660((Obj00694660 *)slot);
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00692e10
+void Unk00692f20Mgr::DestroyShader(u32 index) {
+  if (index <= 999) {
+    Unk00692f20Slot *slot = &slots[index];
     if (slot->marker >= 0) {
       FUN_00694660((Obj00694660 *)slot);
     }
@@ -745,6 +830,14 @@ struct Unk_00692e50_s {
 
 // FUNCTION: LEGOBATMAN 0x00692e50
 i32 Unk_00692e50_s::Get() { return value; }
+
+// FUNCTION: LEGOBATMAN 0x00692e60
+Unk00692f20Slot *Unk00692f20Mgr::GetShader(u32 index) {
+  if (index <= 1000) {
+    return &slots[index];
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00692e80
 void Unk00692f20Mgr::BindShader(Unk00692f20Slot *slot) {
@@ -797,6 +890,21 @@ Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
     }
   }
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00692fa0
+static __declspec(noinline) void Unk_00692fa0(NUVEC4 *out, f32 x, f32 y, f32 z,
+                                              f32 w) {
+  out->x = x;
+  out->y = y;
+  out->z = z;
+  out->w = w;
+}
+
+// Keeps Unk_00692fa0 alive and static: it has no direct caller in the exe.
+void Unk_InlineUser_00692fa0(NUVEC4 *out, f32 *v) {
+  Unk_00692fa0(out, v[0], v[1], v[2], v[3]);
+  Unk_00692fa0(out + 1, v[4], v[5], v[6], v[7]);
 }
 
 // FUNCTION: LEGOBATMAN 0x00692fc0
@@ -1091,19 +1199,6 @@ struct Unk693340Desc {
   u32 vf;
 };
 static inline u8 Sh18(Unk693340Desc *d) { return d->vf >> 0x12; }
-struct Unk693340Mtl;
-// Layout of ShaderMtlDescFilter (0x20 B); the shared header only models it as
-// eight words.
-struct Unk693340Filter {
-  Unk693340Desc *desc; // 0x00
-  Unk693340Mtl *mtl;   // 0x04
-  i32 f8;              // 0x08
-  i32 a;               // 0x0c
-  u8 b10, b11, b12, b13, b14, b15, b16, b17, b18;
-  u8 pad19[3];
-  i32 b; // 0x1c
-  void Init(nushadermtldesc_s const *desc_, numtl_s const *mtl_, i32 a, i32 b);
-};
 struct Unk693340Mtl {
   char pad0[0x40];
   u32 word;

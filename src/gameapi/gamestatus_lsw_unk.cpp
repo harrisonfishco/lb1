@@ -242,6 +242,25 @@ Unk0064cdd0Entry *Unk_0064cdd0(i32 id) {
   return 0;
 }
 
+struct Unk0064ce10Obj {
+  u8 pad0[0x1c];
+  u8 f1c;
+  u8 pad1d[3];
+  i32 f20;
+  f32 f24;
+  f32 f28;
+};
+
+// FUNCTION: LEGOBATMAN 0x0064ce10
+void Unk_0064ce10(Unk0064ce10Obj *obj) {
+  if (obj) {
+    obj->f20 = -1;
+    obj->f24 = 0.0f;
+    obj->f1c = 0;
+    obj->f28 = 1.0f;
+  }
+}
+
 struct RumbleSlot64cf80 {
   f32 f0; // amount
   f32 f1; // time left

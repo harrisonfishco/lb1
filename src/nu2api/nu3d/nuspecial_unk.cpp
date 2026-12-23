@@ -2111,3 +2111,19 @@ void NuTexAnimProgAssembleEnd(TEXTURE_ANIM_PROGRAM *program) {
     }
   }
 }
+
+// TCS PC_TEXTURE_ANIM_ENV: only the flags are used here.
+struct PC_TEXTURE_ANIM_ENV {
+  u8 pad0[0xe8];
+  u8 flags;
+};
+
+// FUNCTION: LEGOBATMAN 0x00711550
+void _NuTexAnimEnvDestroy(PC_TEXTURE_ANIM_ENV *environment) {
+  if ((environment->flags & 1) != 0) {
+    NuMemFreeFn(environment,
+                "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\"
+                "nutexanm_gen.cpp",
+                536);
+  }
+}

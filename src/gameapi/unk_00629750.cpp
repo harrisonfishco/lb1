@@ -136,6 +136,16 @@ struct DrawMtxView {
 int NuSpecialExistsFn(void *sp);
 DrawMtxView *NuSpecialGetDrawMtx(void *sp);
 
+// FUNCTION: LEGOBATMAN 0x006298a0
+char *SecurityDoor_GetTypeName(u32 ix) {
+  SECURITYDOORTYPE *t = SecurityDoorTypes;
+  for (u32 i = 0; t->name != 0; i++, t++) {
+    if (i == ix)
+      return t->name;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006298d0
 static void SecurityDoor_GetCurrentPosAndYRot(PosRotView *o, f32 *pos,
                                               i16 *rot) {

@@ -1400,6 +1400,14 @@ void SetUnk0099efec(f32 a, f32 b) {
   g_unk0099f028 = b;
 }
 
+// FUNCTION: LEGOBATMAN 0x006c3970
+void FUN_006c3970(f32 *x, f32 *y) {
+  if (x != 0)
+    *x = g_unk0099efec;
+  if (y != 0)
+    *y = g_unk0099f028;
+}
+
 // FUNCTION: LEGOBATMAN 0x006c39a0
 void Unk_006c39a0(void) {}
 
@@ -1855,6 +1863,9 @@ static inline void MenuCancelVideo(void) {
   BackupMenu();
 }
 
+// FUNCTION: LEGOBATMAN 0x006c4290
+void FUN_006c4290(void) { MenuCancelVideo(); }
+
 // FUNCTION: LEGOBATMAN 0x006c42c0
 void Unk_006c42c0(MENU *menu) {
   if (menu->cancel_pressed != 0) {
@@ -2049,6 +2060,14 @@ void Unk_006c4710(MENU *menu) {
       menu->menu_time >= MenuVideoConfirmDuration) {
     g_unk009d08d0.FUN_0052e230();
     g_unk00ad7294.Fill();
+    MenuSFX = MENUSFX_MENUBACK;
+    BackupMenu();
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006c47b0
+void MenuUpdateHiresNotice(MENU *menu) {
+  if (menu->confirm_pressed != 0 || menu->cancel_pressed != 0) {
     MenuSFX = MENUSFX_MENUBACK;
     BackupMenu();
   }

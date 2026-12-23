@@ -113,6 +113,7 @@ public:
   void FUN_0052bb90(i32 index, IDirect3DSurface9 *surface);
   i32 HaveVideoChangesPending();
   u32 FUN_0052bec0();
+  bool FUN_0052d3f0();
   void FUN_0052ddc0(char skip);
   void FUN_0052df40(u32 color);
   void FUN_0052e2d0();
@@ -1127,6 +1128,22 @@ void CD3DCore::FUN_0052ab90() {
 // FUNCTION: LEGOBATMAN 0x0052abd0
 u32 PC_DEVICE_BACKEND::GetMultisampleType() {
   return PCGraphicsMultisampleTypes[multisample_index];
+}
+
+struct Unk_0052abe0_s {
+  u8 pad000[0x100];
+  u16 f100; // 0x100
+  u8 pad102[0x638 - 0x102];
+  i32 f638; // 0x638
+  u16 Unk_0052abe0();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052abe0
+u16 Unk_0052abe0_s::Unk_0052abe0() {
+  if (f638 == 0 && g_unk009d10c4 >= 2) {
+    return f100;
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0052a240
@@ -2694,6 +2711,19 @@ struct CD3DCoreBuildView {
   i32 f744;            // 0x744
 };
 
+// FUNCTION: LEGOBATMAN 0x0052d3f0
+bool CD3DCore::FUN_0052d3f0() {
+  u32 vendor = *(u32 *)((u8 *)this + 0x5d4);
+  i32 count;
+  if (vendor == 0x10de) {
+    count = FUN_0052bec0();
+  } else if (vendor != 0x1002 || (count = FUN_00532460()) < 1) {
+    count = 1;
+  }
+  g_unk0094c07c = count;
+  return count > 1;
+}
+
 // STUB: LEGOBATMAN 0x0052d450
 void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   CD3DCoreBuildView *s = (CD3DCoreBuildView *)this;
@@ -3235,6 +3265,15 @@ struct Unk_0052e4c0_s {
 
 // FUNCTION: LEGOBATMAN 0x0052e4c0
 Unk_0052e4c0_s *Unk_0052e4c0_s::Get() { return this; }
+
+struct Unk_0052e4d0_s {
+  f32 x, y, z, w;
+  Unk_0052e4d0_s(f32 x_, f32 y_, f32 z_, f32 w_);
+};
+
+// FUNCTION: LEGOBATMAN 0x0052e4d0
+Unk_0052e4d0_s::Unk_0052e4d0_s(f32 x_, f32 y_, f32 z_, f32 w_)
+    : x(x_), y(y_), z(z_), w(w_) {}
 
 // FUNCTION: LEGOBATMAN 0x0052e4f0
 void Unk_0052e4f0(void) {}

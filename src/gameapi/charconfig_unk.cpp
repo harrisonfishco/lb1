@@ -1250,7 +1250,7 @@ void CC_boost_locator(NUFPAR *parser) {
   CC_set_locator(parser, &charconfig.runtime->boost_locator);
 }
 
-// Stand-alone copy at 0x00623e70 takes the parser in esi.
+// FUNCTION: LEGOBATMAN 0x00623e70
 static void CC_set_joint(NUFPAR *parser, i8 *joint) {
   if (NuFParGetWord(parser) != 0) {
     i32 value = NuAToI(parser->word_buf);
@@ -1274,7 +1274,7 @@ void CC_cloak_joint2(NUFPAR *parser) {
   CC_set_joint(parser, &charconfig.runtime->cloak_joint_2);
 }
 
-// Stand-alone copy at 0x00623f60 takes the parser in esi.
+// FUNCTION: LEGOBATMAN 0x00623f60
 static void CC_set_sfx(NUFPAR *parser, i16 *sfx) {
   if (NuFParGetWord(parser) != 0)
     *sfx = (i16)GetSfxId(parser->word_buf);

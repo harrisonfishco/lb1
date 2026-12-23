@@ -1564,10 +1564,19 @@ i32 CheckPosAIArea(UnkAIArea *area, NUVEC *position, float tolerance) {
          local_position.z - tolerance <= area->half_depth;
 }
 
+struct CharRangeView {
+  char pad0[0xf8];
+  f32 view_range;      // 0xf8
+  f32 hear_distance;   // 0xfc
+  f32 max_view_height; // 0x100
+  f32 min_view_height; // 0x104
+};
 struct CharNameView {
   char pad0[0xc];
   char *name;
-  char pad10[0x48 - 0x10];
+  char pad10[0x24 - 0x10];
+  CharRangeView *range; // 0x24
+  char pad28[0x48 - 0x28];
 };
 struct CharModelView {
   char pad0[4];
@@ -1793,6 +1802,14 @@ i32 FUN_004472a0(char *name) {
   return -1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00447300
+static char *FUN_00447300(i32 id) {
+  if (id != -1 && id < apicharsys->count) {
+    return apicharsys->chars[id].name;
+  }
+  return NULL;
+}
+
 // from saga-pc legogame/gameai.cpp (GlobalCharacterHGobj)
 // FUNCTION: LEGOBATMAN 0x00447330
 void *FUN_00447330(i32 id) {
@@ -1979,13 +1996,12 @@ struct UnkAIResetView {
   u32 f15d8;
 };
 
-void FUN_00447300();
 struct GoalSpeedObj;
 static f32 GetCharacterGoalSpeed(GoalSpeedObj *object);
-void FUN_004474a0();
-void FUN_004474d0();
-void FUN_00447500();
-void FUN_00447530();
+static f32 FUN_004474a0(i32 id);
+static f32 FUN_004474d0(i32 id);
+static f32 FUN_00447500(i32 id);
+static f32 FUN_00447530(i32 id);
 static i32 GameFindAlternativeSpecialObject(AISYS_s *system,
                                             nuhspecial_s *special);
 void FUN_00401884();
@@ -2893,6 +2909,38 @@ static f32 GetCharacterGoalSpeed(GoalSpeedObj *object) {
   default:
     return 0.0f;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x004474a0
+static f32 FUN_004474a0(i32 id) {
+  if (id == -1) {
+    return 0.0f;
+  }
+  return apicharsys->chars[id].range->view_range;
+}
+
+// FUNCTION: LEGOBATMAN 0x004474d0
+static f32 FUN_004474d0(i32 id) {
+  if (id == -1) {
+    return 0.0f;
+  }
+  return apicharsys->chars[id].range->hear_distance;
+}
+
+// FUNCTION: LEGOBATMAN 0x00447500
+static f32 FUN_00447500(i32 id) {
+  if (id == -1) {
+    return 0.0f;
+  }
+  return apicharsys->chars[id].range->max_view_height;
+}
+
+// FUNCTION: LEGOBATMAN 0x00447530
+static f32 FUN_00447530(i32 id) {
+  if (id == -1) {
+    return 0.0f;
+  }
+  return apicharsys->chars[id].range->min_view_height;
 }
 
 struct GetNamedAICreature_s {

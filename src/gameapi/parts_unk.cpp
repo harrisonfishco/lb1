@@ -2566,6 +2566,18 @@ void FUN_005818d0(i32 page) {
   FUN_00581730(-1);
 }
 
+// GLOBAL: LEGOBATMAN 0x009e8954
+extern i32 g_unk009e8954[];
+// GLOBAL: LEGOBATMAN 0x009e89a8
+extern i32 g_unk009e89a8;
+
+// FUNCTION: LEGOBATMAN 0x00581930
+void Unk_00581930(i32 page) {
+  g_unk009e8954[(i8)page] = 1;
+  g_unk009e89a8 = 1;
+  FUN_005818d0(page);
+}
+
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00581960
 void edppPtlShelve(i32 index) {

@@ -245,15 +245,32 @@ struct Unk66e8b0Ent {
   u16 mask;
   char pad24[2];
   u8 flags;
-  char pad27[5];
+  char pad27[1];
+  i32 f28;
   u16 f2c;
-  char pad2e[0x44 - 0x2e];
+  char pad2e[0x3c - 0x2e];
+  f32 f3c;
+  char pad40[4];
 };
 struct Unk66e8b0List {
   Unk66e8b0Ent *items;
   i32 count;
 };
 extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+// FUNCTION: LEGOBATMAN 0x0066e890
+static void Unk_0066e890(Unk66e8b0Ent *e) {
+  e->f3c = 0.0f;
+  e->f2c = 0;
+  e->flags = (e->flags & ~4) | 3;
+  e->f28 = -1;
+}
+
+// Keeps Unk_0066e890 alive and static until its caller is in this file.
+void Unk_InlineUser_0066e890(Unk66e8b0Ent *e) {
+  Unk_0066e890(e);
+  Unk_0066e890(e + 1);
+}
+
 // GLOBAL: LEGOBATMAN 0x00851344
 extern f32 g_unk00851344;
 

@@ -1199,6 +1199,12 @@ void FUN_006ad660(Unk6ad660Src *src, Unk6ad660Dst *dst) {
   dst->i24 = src->i1fc;
 }
 
+// FUNCTION: LEGOBATMAN 0x006ad6d0
+void FUN_006ad6d0(AIPACKET *packet, i32 count) {
+  packet->turn_z = packet->turn_x = FLT_MAX;
+  packet->route_count = count;
+}
+
 // STUB: LEGOBATMAN 0x006ad700
 void FUN_006ad700(AIPACKET *packet, APIOBJECT *object, i32 node_index,
                   char force) {
@@ -1435,6 +1441,25 @@ void FUN_006adc10(i32 index) {
   }
   g_ad4394[index] = 0;
   NuThreadCriticalSectionEnd(g_ad4364);
+}
+
+void NuThreadSignalRecieve(i32 thread);
+
+// FUNCTION: LEGOBATMAN 0x006adda0
+unsigned long __stdcall FUN_006adda0(void *param) {
+  while (1) {
+    i32 count = g_ad4380;
+    if (count > 0) {
+      for (i32 i = 0; i < count; i++) {
+        if (g_ad4394[i] != 0) {
+          FUN_006adc10(i);
+        }
+      }
+      g_ad4380 -= count;
+    } else {
+      NuThreadSignalRecieve(g_ad437c);
+    }
+  }
 }
 
 // STUB: LEGOBATMAN 0x006addf0
@@ -2439,6 +2464,15 @@ struct BugPitPolyline {
   f32 *dot_div;   // 0x90
 };
 
+// FUNCTION: LEGOBATMAN 0x006af990
+i32 FUN_006af990(i32 lo, i32 hi) {
+  f32 r = NuRandFloat() * (hi - lo + 1);
+  i32 v = (i32)r + lo;
+  v = v < lo ? lo : v;
+  v = v > hi ? hi : v;
+  return v;
+}
+
 // FUNCTION: LEGOBATMAN 0x006af9d0
 void Unk_006af9d0(f32 *m) {
   m[11] = m[7] = m[3] = 0.0f;
@@ -3392,6 +3426,18 @@ void AIBugPitGrid48::WorldToCell(const AIVec *pos, int *ix, int *iz) {
   *iz = (int)d.z;
 }
 
+struct BugPitGridAt48 : AIBugPitGrid48 {
+  AIBugPitCell48 *At(int index);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b2230
+AIBugPitCell48 *BugPitGridAt48::At(int index) {
+  if (index >= 0 && index < cellCount) {
+    return cells + index;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006b22d0
 void AIBugPitGrid32::WorldToCell(const AIVec *pos, int *ix, int *iz) {
   AIVec d;
@@ -3494,6 +3540,17 @@ struct Unk006b2540 {
 Unk006b2540::Unk006b2540() {
   data = 0;
   owned = 1;
+}
+
+struct Unk006b2550Grid : AIBugPitGridBase {
+  void CellOf(int index, int *ix, int *iz);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b2550
+void Unk006b2550Grid::CellOf(int index, int *ix, int *iz) {
+  int q = index / width;
+  *iz = q;
+  *ix = index - q * width;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b2580
@@ -6524,6 +6581,17 @@ void BugPitCallee::FUN_006b8ed0(int a, float b, float c) {
   }
 }
 
+struct Unk006b9080 {
+  unsigned char pad0[0xb4];
+  BugPitCallee *grid;
+  void FUN_006b9080(int a, float b, float c);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b9080
+void Unk006b9080::FUN_006b9080(int a, float b, float c) {
+  grid->FUN_006b8ed0(a, b, c);
+}
+
 f32 *NuCameraGetAxes(void);
 
 // GLOBAL: LEGOBATMAN 0x0099e370
@@ -8068,6 +8136,16 @@ static __forceinline void AIMoveInstructionFull(AIPACKET_s *packet,
   *(f32 *)((u8 *)packet + 0x1c8) = movement_parameter;
 }
 
+void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPathInfoW *info,
+                       AIPATH *path, i32 checks, i32 search_all_paths,
+                       f32 *nearest_distance_squared);
+
+// FUNCTION: LEGOBATMAN 0x006b70e0
+void FUN_006b70e0(AISYS_s *system, NUVEC *position, AIPathInfoW *info,
+                  AIPATH *path, i32 checks) {
+  AISysGetPathPosEx(system, position, info, path, checks, 0, 0);
+}
+
 // FUNCTION: LEGOBATMAN 0x006b7110
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
                                   f32 stopping_distance, AIPATHINFO *path_info,
@@ -9510,6 +9588,23 @@ struct Unk006bca10 {
   Unk006bca10();
 };
 
+// FUNCTION: LEGOBATMAN 0x006bc9b0
+void FUN_006bc9b0(char *self, const char *name, f32 value, int item) {
+  NULISTLNK *n = FUN_006b8e20(self, name, item);
+  if (n != 0) {
+    *(f32 *)((char *)n + 0x2c) = value;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006bc9e0
+f32 FUN_006bc9e0(char *self, const char *name, int item) {
+  NULISTLNK *n = FUN_006b8e20(self, name, item);
+  if (n != 0) {
+    return *(f32 *)((char *)n + 0x2c);
+  }
+  return 0.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x006bca10
 Unk006bca10::Unk006bca10() : f10(100000000) { f4ac = 0; }
 
@@ -10589,13 +10684,21 @@ struct BugPitData {
 };
 
 struct BugPitDensityGrid : BugPitGrid32Full {
-  BugPitDensityGrid(f32 cell, const AIVec *a, const AIVec *b, char clampFlag)
-      : BugPitGrid32Full(cell, a, b, clampFlag) {}
+  BugPitDensityGrid(f32 cell, const AIVec *a, const AIVec *b, char clampFlag);
 };
 struct BugPitSplatterGrid : BugPitGrid48Full {
-  BugPitSplatterGrid(f32 cell, const AIVec *a, const AIVec *b, char clampFlag)
-      : BugPitGrid48Full(cell, a, b, clampFlag) {}
+  BugPitSplatterGrid(f32 cell, const AIVec *a, const AIVec *b, char clampFlag);
 };
+
+// FUNCTION: LEGOBATMAN 0x006be080
+BugPitSplatterGrid::BugPitSplatterGrid(f32 cell, const AIVec *a, const AIVec *b,
+                                       char clampFlag)
+    : BugPitGrid48Full(cell, a, b, clampFlag) {}
+
+// FUNCTION: LEGOBATMAN 0x006be0b0
+BugPitDensityGrid::BugPitDensityGrid(f32 cell, const AIVec *a, const AIVec *b,
+                                     char clampFlag)
+    : BugPitGrid32Full(cell, a, b, clampFlag) {}
 
 // FUNCTION: LEGOBATMAN 0x006be180
 void BugPitData::Init(struct biospline_s *sp, f32 densityCell, f32 splatterCell,

@@ -1282,6 +1282,34 @@ void FUN_00727880() {
   }
 }
 
+// The material fields set by the defaults below (saga-pc NUMTL).
+struct Unk_00727b10_Mtl {
+  u8 pad0[0x40];
+  u32 attribs;  // 0x40
+  u32 attribs2; // 0x44
+  u8 pad48[0x54 - 0x48];
+  f32 diffuse_r, diffuse_g, diffuse_b; // 0x54
+  u8 pad60[0x70 - 0x60];
+  f32 opacity; // 0x70
+};
+
+// FUNCTION: LEGOBATMAN 0x00727b10
+static void Nu3dIncludesMtlSetDefaults(Unk_00727b10_Mtl *mtl) {
+  mtl->diffuse_r = 1.0f;
+  mtl->diffuse_g = 1.0f;
+  mtl->diffuse_b = 1.0f;
+  mtl->opacity = 1.0f;
+  mtl->attribs = (mtl->attribs & 0xbf9e2fd0) | 0x3f962010;
+  mtl->attribs2 |= 0x10;
+}
+
+// Keeps Nu3dIncludesMtlSetDefaults alive and static until its callers are in
+// this file.
+void Unk_InlineUser_00727b10(Unk_00727b10_Mtl *mtls) {
+  Nu3dIncludesMtlSetDefaults(mtls);
+  Nu3dIncludesMtlSetDefaults(mtls + 1);
+}
+
 // FUNCTION: LEGOBATMAN 0x00727b40
 void NuMtlUpdate(NUMTL *mtl) {
   NuMtlUpdatePS(mtl);
@@ -1750,6 +1778,15 @@ struct Unk00731760Scene {
   NUNATIVETEX **texs;
 };
 
+// FUNCTION: LEGOBATMAN 0x00728320
+i32 NuTexGetRefCount(i32 tex_id) {
+  NUNATIVETEX *tex = NuTextureGetDimensions(tex_id);
+  if (tex != 0) {
+    return tex->ref_count;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00728340
 int FUN_00728340(Unk00731760Scene *scene, int id) {
   i32 index;
@@ -1787,14 +1824,6 @@ int FUN_00728340(Unk00731760Scene *scene, int id) {
 }
 
 void NuTexDestroyPS(NUNATIVETEX *tex);
-
-static inline i32 NuTexGetRefCount(i32 tex_id) {
-  NUNATIVETEX *tex = NuTextureGetDimensions(tex_id);
-  if (tex != 0) {
-    return tex->ref_count;
-  }
-  return 0;
-}
 
 // FUNCTION: LEGOBATMAN 0x00728460
 void NuTexDestroy(i32 tex_id) {
@@ -1894,6 +1923,118 @@ Unk_00728510_Item *Unk_00728570_s::Release() {
   return &p[i];
 }
 
+// An object released through slot 4, then freed through slot 2.
+struct Unk_007285a0_Obj {
+  virtual void Unk00();
+  virtual void Unk04();
+  virtual void Destroy();
+  virtual void Unk0c();
+  virtual void Shutdown();
+};
+
+// FUNCTION: LEGOBATMAN 0x007285a0
+static void FUN_007285a0(Unk_007285a0_Obj **obj) {
+  Unk_007285a0_Obj *p = *obj;
+  if (p != 0) {
+    p->Shutdown();
+    p->Destroy();
+    *obj = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x007285d0
+static void FUN_007285d0(Unk_007285a0_Obj **obj) {
+  Unk_007285a0_Obj *p = *obj;
+  if (p != 0) {
+    p->Shutdown();
+    p->Destroy();
+    *obj = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00728600
+static void FUN_00728600(Unk_007285a0_Obj **obj) {
+  Unk_007285a0_Obj *p = *obj;
+  if (p != 0) {
+    p->Shutdown();
+    p->Destroy();
+    *obj = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00728630
+static void FUN_00728630(Unk_007285a0_Obj **obj) {
+  Unk_007285a0_Obj *p = *obj;
+  if (p != 0) {
+    p->Shutdown();
+    p->Destroy();
+    *obj = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00728660
+static void FUN_00728660(Unk_007285a0_Obj **obj) {
+  Unk_007285a0_Obj *p = *obj;
+  if (p != 0) {
+    p->Shutdown();
+    p->Destroy();
+    *obj = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00728690
+static void FUN_00728690(Unk_007285a0_Obj **obj) {
+  Unk_007285a0_Obj *p = *obj;
+  if (p != 0) {
+    p->Shutdown();
+    p->Destroy();
+    *obj = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x007286c0
+static void FUN_007286c0(Unk_007285a0_Obj **obj) {
+  Unk_007285a0_Obj *p = *obj;
+  if (p != 0) {
+    p->Shutdown();
+    p->Destroy();
+    *obj = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x007286f0
+static void FUN_007286f0(Unk_007285a0_Obj **obj) {
+  Unk_007285a0_Obj *p = *obj;
+  if (p != 0) {
+    p->Shutdown();
+    p->Destroy();
+    *obj = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00728720
+static void FUN_00728720(Unk_007285a0_Obj **obj) {
+  Unk_007285a0_Obj *p = *obj;
+  if (p != 0) {
+    p->Shutdown();
+    p->Destroy();
+    *obj = 0;
+  }
+}
+
+// Keeps the releasers alive and static until their callers are in this file.
+void Unk_InlineUser_007285a0(Unk_007285a0_Obj **obj) {
+  FUN_007285a0(obj);
+  FUN_007285d0(obj + 1);
+  FUN_00728600(obj + 2);
+  FUN_00728630(obj + 3);
+  FUN_00728660(obj + 4);
+  FUN_00728690(obj + 5);
+  FUN_007286c0(obj + 6);
+  FUN_007286f0(obj + 7);
+  FUN_00728720(obj + 8);
+}
+
 // Shader program pools: 240 entries of 0x30 or 0x10 bytes, then one occupied
 // bit per entry.
 struct Unk_00728750_s {
@@ -1901,6 +2042,7 @@ struct Unk_00728750_s {
   u8 occupied[240 / 8];  // 0x2d00
   i32 f2d20;             // 0x2d20
   Unk_00728750_s();
+  i32 IsOccupied(i32 index);
   void SetOccupied(i32 index, bool set);
 };
 
@@ -1958,6 +2100,11 @@ struct Unk_007288b0_s {
 
 // FUNCTION: LEGOBATMAN 0x007288b0
 i32 Unk_007288b0_s::Get() { return value >= 0; }
+
+// FUNCTION: LEGOBATMAN 0x007288c0
+i32 Unk_00728750_s::IsOccupied(i32 index) {
+  return ((i8)occupied[index >> 3] >> (index & 7)) & 1;
+}
 
 // from saga-pc nu3d_pc_includes.cpp POST_SHADER_PROGRAM_POOL
 // FUNCTION: LEGOBATMAN 0x007288e0

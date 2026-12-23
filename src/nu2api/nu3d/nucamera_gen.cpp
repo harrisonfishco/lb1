@@ -415,6 +415,9 @@ extern NUVEC cam_axes;
 // FUNCTION: LEGOBATMAN 0x00716350
 void NuCameraSetAxes(NUVEC *axes) { cam_axes = *axes; }
 
+// FUNCTION: LEGOBATMAN 0x00716370
+void Unk_00716370(NUVEC *out) { *out = cam_axes; }
+
 // FUNCTION: LEGOBATMAN 0x00716390
 NUVEC *NuCameraGetAxes(void) { return &cam_axes; }
 
@@ -738,6 +741,9 @@ f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00716aa0
 f32 DistToUnk716aa0(nuvec_s *a) { return NuVecDist(a, &g_unk029f3d50, 0); }
+
+// FUNCTION: LEGOBATMAN 0x00716ac0
+void GetUnk716ac0(nuvec_s *out) { *out = g_unk029f3d50; }
 
 // FUNCTION: LEGOBATMAN 0x00716ae0
 void GetUnk716ae0(nuvec_s *out) { *out = g_unk029f3d50; }

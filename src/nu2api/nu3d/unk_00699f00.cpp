@@ -34,8 +34,11 @@ struct Unk_0069a240 {
   u32 FUN_0069a4c0();
   u32 FUN_0069a080();
   u32 FUN_0069a2d0();
+  u32 FUN_0069a3e0();
+  u32 FUN_0069a410();
   char *p;
-  char pad[8];
+  char pad[4];
+  i32 f8;   // 0x8
   u8 flags; // 0xc
   char pad2[3];
   u8 flag; // 0x10
@@ -43,6 +46,10 @@ struct Unk_0069a240 {
 
 struct Unk_0069a060 {
   u32 FUN_0069a060();
+  u32 FUN_0069a1d0();
+  u32 FUN_0069a200();
+  u32 FUN_0069a220();
+  u32 FUN_0069a470();
   char *p;
   char pad[0xc];
   u8 flag;
@@ -266,8 +273,32 @@ u32 Unk_0069a1b0::FUN_0069a1b0() {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0069a1d0
+u32 Unk_0069a060::FUN_0069a1d0() {
+  if (flag == 0 && flag2 == 0) {
+    return (*(u32 *)(p + 0x1b8) >> 4) & 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0069a1f0
 u8 Unk_0069a1f0(void) { return 0; }
+
+// FUNCTION: LEGOBATMAN 0x0069a200
+u32 Unk_0069a060::FUN_0069a200() {
+  if (flag == 0 && flag2 == 0) {
+    return (*(u32 *)(p + 0x1b8) >> 17) & 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a220
+u32 Unk_0069a060::FUN_0069a220() {
+  if (flag == 0 && flag2 == 0) {
+    return (*(u32 *)(p + 0x1b8) >> 19) & 1;
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0069a240
 u32 Unk_0069a240::FUN_0069a240() {
@@ -362,6 +393,22 @@ u32 Unk_0069a240::FUN_0069a3c0() {
   return (*(u32 *)(p + 0x1b8) >> 9) & 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x0069a3e0
+u32 Unk_0069a240::FUN_0069a3e0() {
+  if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x20000000) && f8 > 1) {
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a410
+u32 Unk_0069a240::FUN_0069a410() {
+  if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x20000000) && f8 == 1) {
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0069a440
 u32 Unk_0069a240::FUN_0069a440() {
   if (flag)
@@ -381,6 +428,14 @@ public:
 // FUNCTION: LEGOBATMAN 0x0069a460
 u32 PC_SHADER_MATERIAL_FILTER::HasUnfilteredLayerFlag22() const {
   return (*(u32 *)(descriptor + 0x1b8) >> 22) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x0069a470
+u32 Unk_0069a060::FUN_0069a470() {
+  if (flag == 0 && flag2 == 0 && !(*(u32 *)(p + 0x1b8) & 0x1000)) {
+    return 0;
+  }
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0069a4a0

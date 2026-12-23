@@ -2896,6 +2896,20 @@ void Unk_KeepCutSceneTriggerSysUpdate(INSTNUGCUTSCENE *instance, f32 frame) {
   CutSceneTriggerSysUpdate(instance, frame);
 }
 
+// FUNCTION: LEGOBATMAN 0x006cc900
+static void CutTriggerSysStart(TfInstance *instance) {
+  TfInst *states = instance->trigger_instance;
+  TfSys *system = instance->scene->trigger_system;
+  i32 i;
+  for (i = 0; i < system->count; ++i) {
+    states->states[i * 4] = 0;
+  }
+}
+// Keeps CutTriggerSysStart alive and static until its caller is in this file.
+void Unk_InlineUser_006cc900(TfInstance *instance) {
+  CutTriggerSysStart(instance);
+}
+
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
@@ -3566,6 +3580,18 @@ CUT_TRIGGER_SET *CutTriggerSetCreate(CUT_TRIGGER_FILE *file, NUGSCN *scene,
     }
   }
   return set;
+}
+
+// FUNCTION: LEGOBATMAN 0x006cdef0
+void CutTriggerSetUnlink(CUT_TRIGGER_SET *set) {
+  if (set->next != NULL) {
+    set->next->prev = set->prev;
+  }
+  if (set->prev != NULL) {
+    set->prev->next = set->next;
+  } else {
+    g_unk00ad74d4 = set->next;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006cdf20
@@ -4252,6 +4278,14 @@ void NuGCutSceneFixUpExtra(void *asset, NUGSCN *gscene) {
   if (scene != NULL && scene->rigid_system != NULL) {
     CutSceneRigidFixUpExtra(gscene, scene);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x006ceda0
+i32 Unk_006ceda0(CutObjView *obj, i32 dir) {
+  if (obj != NULL && obj->sys != NULL) {
+    return FUN_006cb1e0(obj, dir);
+  }
+  return 0;
 }
 
 struct Unk006c9ca0Out {

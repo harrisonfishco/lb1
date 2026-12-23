@@ -226,6 +226,16 @@ APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end) {
   return system;
 }
 
+// FUNCTION: LEGOBATMAN 0x005960b0
+void FUN_005960b0(APIOBJECT *object, u8 index, i32 enable) {
+  if (enable != 0) {
+    object->flags |= 1;
+    object->index = index;
+  } else {
+    object->flags &= ~1;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005960e0
 APIOBJECT *APIObjectCreate(APIOBJECTSYS_s *system) {
   i32 index;
@@ -2943,6 +2953,33 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source) {
   return 0;
 }
 
+struct ACTIONINFO_s {
+  char *name; // 0x00
+  u32 flags;  // 0x04
+};
+
+// GLOBAL: LEGOBATMAN 0x00a94780
+ACTIONINFO_s *APIActionInfo;
+
+// FUNCTION: LEGOBATMAN 0x0059b410
+f32 *AnimPlayingHasFlags(ANIMPACKET_s *packet, u32 flags, i32 target,
+                         i32 source) {
+  if (APIActionInfo == 0)
+    return 0;
+  if (packet->blending != 0) {
+    if (target != 0 &&
+        (APIActionInfo[packet->blend_animation_b].flags & flags) == flags)
+      return &packet->blend_target_time;
+    if (source != 0 &&
+        (APIActionInfo[packet->blend_animation_a].flags & flags) == flags)
+      return &packet->blend_source_time;
+  } else {
+    if ((APIActionInfo[packet->animation_index].flags & flags) == flags)
+      return &packet->current_time;
+  }
+  return 0;
+}
+
 // from saga legoapi/items/base/apiobject.cpp
 // FUNCTION: LEGOBATMAN 0x0059b480
 i32 CurrentAnim(ANIMPACKET_s *packet) {
@@ -2968,6 +3005,13 @@ i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z) {
   if (z != 0)
     *z = 0.0f;
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0059b510
+f32 AnimSpeedX(CHARACTERMODEL_s *model, i32 animation) {
+  if (animation != -1 && model->model_data_b[animation] != 0)
+    return ((CHARACTERANIM_s *)model->model_data_a[animation])->speed_x;
+  return 0.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x0059b540
@@ -3492,18 +3536,10 @@ i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index) {
   return 0;
 }
 
-struct ACTIONINFO_s {
-  char *name; // 0x00
-  u32 flags;  // 0x04
-};
-
 struct EXTRAACTIONDATA_s {
   char *name; // 0x00
   i32 action; // 0x04
 };
-
-// GLOBAL: LEGOBATMAN 0x00a94780
-ACTIONINFO_s *APIActionInfo;
 
 // GLOBAL: LEGOBATMAN 0x00a94784
 static EXTRAACTIONDATA_s *APIExtraActionData = 0;

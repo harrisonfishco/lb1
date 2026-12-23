@@ -206,6 +206,7 @@ struct PcGlobalLightingState {
 };
 // GLOBAL: LEGOBATMAN 0x029f1b40
 extern PcGlobalLightingState PCGlobalLightingState;
+void NuRndrSetAmbientLightPS(NUVEC *colour);
 
 i32 NuRndrSetDirectionalLightsPS(const NUVEC *, const NUVEC *, const NUVEC *,
                                  const NUVEC *, const NUVEC *, const NUVEC *);
@@ -225,6 +226,16 @@ PartRuntimeDirectionalLightsPrivate(NUVEC *direction0, NUVEC *colour0,
   NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1,
                                direction2, colour2);
 }
+
+// FUNCTION: LEGOBATMAN 0x005838c0
+static __declspec(noinline) i32 Unk_005838c0(NUVEC *colour) {
+  PCGlobalLightingState.ambient = *colour;
+  // Returns the callee's result (`add esp, 4`, not `pop ecx`).
+  return ((i32 (*)(NUVEC *))NuRndrSetAmbientLightPS)(colour);
+}
+
+// Keeps Unk_005838c0 alive and static until its caller is matched.
+i32 Unk_InlineUser_005838c0(NUVEC *colour) { return Unk_005838c0(colour); }
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00583910
@@ -1830,7 +1841,6 @@ void FUN_005867a0(void) {
   }
 }
 
-void NuRndrSetAmbientLightPS(NUVEC *colour);
 void NuMtxPreScale(NUMTX *matrix, NUVEC *scale);
 i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
 

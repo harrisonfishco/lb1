@@ -713,6 +713,13 @@ void __stdcall Unk_GetModes_00672ad0(i32 *a, i32 *b) {
   *b = 2;
 }
 
+i32 Customiser_GetSlotState_00610300(i32 i);
+
+// FUNCTION: LEGOBATMAN 0x00672b30
+i32 __stdcall Unk_NextSlotState_00672b30(i32 i) {
+  return (Customiser_GetSlotState_00610300(i) + 1) % 3;
+}
+
 // GLOBAL: LEGOBATMAN 0x0086ede8
 extern f32 g_unk0086ede8[];
 // GLOBAL: LEGOBATMAN 0x00ad2a20

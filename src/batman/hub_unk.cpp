@@ -710,6 +710,38 @@ void FUN_004935c0() {
   g_unk009cac58 = 1;
 }
 
+struct AREADATA_s;
+struct COLLECTION_s;
+COLLECTION_s *VehicleArea_GetCollection(AREADATA_s *area);
+struct Unk49b2e0Inner {
+  i16 f0;
+  char pad2[0x1c - 2];
+  i16 f1c;
+};
+struct Unk49b2e0Area {
+  Unk49b2e0Inner *f0;
+  char pad4[0x16 - 4];
+  u8 f16;
+};
+// GLOBAL: LEGOBATMAN 0x009c58b8
+extern Unk49b2e0Area g_unk009c58b8;
+extern char *g_unk00aca554;
+
+// FUNCTION: LEGOBATMAN 0x00493630
+static COLLECTION_s *Unk_00493630(i32 area) {
+  if (g_unk00aca554[area * 0xbc + 0x7c] & 1) {
+    return VehicleArea_GetCollection(
+        (AREADATA_s *)(g_unk00aca554 + area * 0xbc));
+  }
+  return (COLLECTION_s *)&g_unk009c58b8;
+}
+
+// Keeps Unk_00493630 alive and static until its caller is in this file.
+COLLECTION_s *Unk_InlineUser_00493630(i32 *areas) {
+  Unk_00493630(areas[0]);
+  return Unk_00493630(areas[1]);
+}
+
 extern i32 hub_new_level;
 extern char *LDataList;
 extern char *ADataList;
@@ -1067,18 +1099,6 @@ extern i32 hub_new_level;
 extern char *LDataList;
 extern char *ADataList;
 extern i32 g_unk009c96b0;
-struct Unk49b2e0Inner {
-  i16 f0;
-  char pad2[0x1c - 2];
-  i16 f1c;
-};
-struct Unk49b2e0Area {
-  Unk49b2e0Inner *f0;
-  char pad4[0x16 - 4];
-  u8 f16;
-};
-// GLOBAL: LEGOBATMAN 0x009c58b8
-extern Unk49b2e0Area g_unk009c58b8;
 // GLOBAL: LEGOBATMAN 0x009c9124
 extern i32 g_unk009c9124;
 // GLOBAL: LEGOBATMAN 0x009c90bc
@@ -2682,6 +2702,22 @@ extern "C" void Hub_ResetPanel(void) {
   HubMiniKitArea = -1;
 }
 
+struct HubWmArea;
+// GLOBAL: LEGOBATMAN 0x009c9764
+extern f32 g_unk009c9764;
+// GLOBAL: LEGOBATMAN 0x009c9768
+extern HubWmArea *g_unk009c9768;
+
+// FUNCTION: LEGOBATMAN 0x00499220
+void Unk_00499220(void) {
+  g_unk009c9764 = 0.0f;
+  if (g_unk009c5870 != 0) {
+    g_unk00acb6c8->cursor = 0;
+  } else {
+    g_unk009c9768 = 0;
+  }
+}
+
 struct EXTRAMODEL_s;
 
 // GLOBAL: LEGOBATMAN 0x009363bc
@@ -2737,10 +2773,6 @@ extern u8 MENUFLASH0B;
 extern u8 MENUFLASH1R;
 extern u8 MENUFLASH1G;
 extern u8 MENUFLASH1B;
-// GLOBAL: LEGOBATMAN 0x009c9764
-extern f32 g_unk009c9764;
-// GLOBAL: LEGOBATMAN 0x009c9768
-extern HubWmArea *g_unk009c9768;
 // GLOBAL: LEGOBATMAN 0x009c98cc
 extern i32 g_unk009c98cc;
 // GLOBAL: LEGOBATMAN 0x009c98d0

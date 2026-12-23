@@ -480,6 +480,22 @@ BOLT *Bolt_Alloc() {
   return bolt;
 }
 
+// GLOBAL: LEGOBATMAN 0x00ac9cc8
+extern i32 g_unk00ac9cc8;
+
+// FUNCTION: LEGOBATMAN 0x005e8160
+BOLT *Unk_005e8160() {
+  BOLT *bolt = NULL;
+  if (g_unk00ac9cc8 < 32) {
+    bolt = &g_unk00ac75c0[g_unk00ac9cc8];
+    if (g_unk00ac9cc8 == 31)
+      g_unk00ac9cc8 = 0;
+    else
+      g_unk00ac9cc8 = (g_unk00ac9cc8 + 1) % 32;
+  }
+  return bolt;
+}
+
 // FUNCTION: LEGOBATMAN 0x005e81b0
 void Unk_005e81b0(BOLT *bolt) { bolt->active = 0; }
 
@@ -1318,6 +1334,7 @@ struct NETMESSAGE_DATA {
   u32 references; // 0x4b0
 
   NETMESSAGE_DATA *AcquireFirstReference();
+  void DropReference();
 };
 struct NETMESSAGE_POOL {
   NETMESSAGE_DATA items[4];
@@ -1479,6 +1496,14 @@ NETMESSAGE::NETMESSAGE(u32 offset) {
   data = (char *)g_unk009cb360.Allocate();
   read = offset;
   write = offset;
+}
+
+// FUNCTION: LEGOBATMAN 0x005eae00
+void NETMESSAGE_DATA::DropReference() {
+  if (references > 1)
+    references = references - 1;
+  else
+    references = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005eae20

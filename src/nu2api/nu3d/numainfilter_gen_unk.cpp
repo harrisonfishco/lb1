@@ -80,6 +80,20 @@ extern "C" void Nu360MtlInit(void) {
   g_unk029dcd94 = NuTexCreateNative((NUNATIVETEX *)tex);
 }
 
+// FUNCTION: LEGOBATMAN 0x006fce70
+static i32 Unk_006fce70(const u8 *a, const u8 *b) {
+  for (i32 i = 0; i < 16; i++) {
+    if (a[i] != b[i])
+      return 0;
+  }
+  return 1;
+}
+
+// Keeps Unk_006fce70 alive until its real caller is matched.
+i32 Unk_InlineUser_006fce70(const u8 *a, const u8 *b) {
+  return Unk_006fce70(a, b) + Unk_006fce70(b + 16, a + 16);
+}
+
 // FUNCTION: LEGOBATMAN 0x006fcea0
 void Unk_006fcea0(void) {}
 
@@ -168,6 +182,26 @@ static void SetGlobalsAndCall(V3_6d *a0, V3_6d *a1, V3_6d *a2, V3_6d *a3,
 
 #include "../numath/nuvec.h"
 #include "../numath/nuvec4.h"
+struct PcGlobalLightingState {
+  NUVEC ambient;
+  NUVEC direction[3];
+  NUVEC intensity[3];
+};
+// GLOBAL: LEGOBATMAN 0x029f1b40
+extern PcGlobalLightingState PCGlobalLightingState;
+i32 NuRndrSetAmbientLightPS(const NUVEC *colour);
+
+// FUNCTION: LEGOBATMAN 0x006fd2e0
+static i32 Unk_006fd2e0(NUVEC *colour) {
+  PCGlobalLightingState.ambient = *colour;
+  return NuRndrSetAmbientLightPS(colour);
+}
+
+// Keeps Unk_006fd2e0 alive until its real caller is matched.
+void Unk_InlineUser_006fd2e0(NUVEC *a, NUVEC *b) {
+  Unk_006fd2e0(a);
+  Unk_006fd2e0(b);
+}
 
 // GLOBAL: LEGOBATMAN 0x029f1bdc
 extern NUVEC g_unk029f1bdc;
@@ -479,6 +513,21 @@ Unk006fda40Mtx *Unk006fda40Mtx::Unk_006fda40(f32 *src) {
   return this;
 }
 
+struct Unk006fda50Mtx {
+  f32 m[12];
+  NUVEC4 GetColumn(i32 column) const;
+};
+
+// FUNCTION: LEGOBATMAN 0x006fda50
+NUVEC4 Unk006fda50Mtx::GetColumn(i32 column) const {
+  NUVEC4 result;
+  result.x = m[column];
+  result.y = m[column + 4];
+  result.z = m[column + 8];
+  result.w = 0.0f;
+  return result;
+}
+
 // FUNCTION: LEGOBATMAN 0x006fda80
 void Unk_006fda80(void) {}
 
@@ -593,6 +642,7 @@ struct NU_POST_DOF_PARAMETERS {
 struct NuMainFilterGen : NuPostFilterGen {
   void SetFilterEnabled(i32 filter, bool enable);
   void SetDofParameters(const NU_POST_DOF_PARAMETERS *parameters);
+  void SetBloomParameters(Unk006fe5bloom *parameters);
   void SetMotion(const NUMTX *previous, const NUMTX *current, f32 scale,
                  f32 maximum, f32 falloff);
   void Unk_006fdda0(i32 a, f32 b, f32 c, i32 d);
@@ -652,25 +702,18 @@ struct NuPostFilter : NuPostFilterGen {
                       nushaderprogram_s *program);
 };
 
-struct Unk006fdb90Obj {
-  int pad0[2];
-  int field8;
-  Unk006fdb90Obj *Clear();
-};
-// FUNCTION: LEGOBATMAN 0x006fdb90
-Unk006fdb90Obj *Unk006fdb90Obj::Clear() {
-  field8 = 0;
-  return this;
-}
-
 struct Unk_006fdba0_s {
   i32 key;    // 0x0
   i32 unk_04; // 0x4
   i32 count;  // 0x8
+  Unk_006fdba0_s();
   ~Unk_006fdba0_s();
   i32 IsKey(i32 v);
   void Push(i32 v, i32 k);
 };
+
+// FUNCTION: LEGOBATMAN 0x006fdb90
+Unk_006fdba0_s::Unk_006fdba0_s() { count = 0; }
 
 // FUNCTION: LEGOBATMAN 0x006fdba0
 Unk_006fdba0_s::~Unk_006fdba0_s() {}
@@ -779,6 +822,13 @@ void NuMainFilterGen::SetDofParameters(
   dof_far = parameters->far_distance;
   dof_bias = parameters->bias;
   dof_mode = parameters->mode;
+}
+
+// FUNCTION: LEGOBATMAN 0x006fdd30
+void NuMainFilterGen::SetBloomParameters(Unk006fe5bloom *parameters) {
+  bloom = parameters;
+  if (bloom->iterations <= 1.0f)
+    bloom->iterations = 1.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x006fdd50
@@ -1043,6 +1093,30 @@ struct Unk_006fe4e0_s {
 i32 Unk_006fe4e0_s::Call(i32 a, i32 b, i32 c) {
   return ((i32 (*)(Unk_006fe4e0_s *, i32, i32, i32))Unk_006e5eb0)(this, a, b,
                                                                   c);
+}
+
+extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
+                                                  u32 count);
+extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
+                                                 u32 count);
+
+// FUNCTION: LEGOBATMAN 0x006fe500
+static void Unk_006fe500(u32 reg, const f32 *data, i32 floats) {
+  PCDeviceSetVertexShaderConstantsF(reg, data, (floats + 3) / 4);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fe520
+static void Unk_006fe520(u32 reg, const f32 *data, i32 floats) {
+  PCDeviceSetPixelShaderConstantsF(reg, data, (floats + 3) / 4);
+}
+
+// Keeps Unk_006fe500 and Unk_006fe520 alive until their real callers are
+// matched.
+void Unk_InlineUser_006fe500(u32 reg, const f32 *data, i32 floats) {
+  Unk_006fe500(reg, data, floats);
+  Unk_006fe500(reg + 1, data + 4, floats + 1);
+  Unk_006fe520(reg, data, floats);
+  Unk_006fe520(reg + 1, data + 4, floats + 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fe540
@@ -1323,11 +1397,12 @@ extern u8 NuPostLastFrameEffect;
 extern i32 NuPostEffectsRan;
 
 struct PC_POST_BUFFER_PROXY {
-  char pad0[4];
+  i32 unk00;
   i32 kind;
   u8 enabled;
   u8 resolved;
   void Resolve();
+  void SetProxy(i32 a, i32 b, u8 c, u8 d);
 };
 
 void Unk_006e5f60(i32, u8);
@@ -1337,6 +1412,14 @@ struct Unk_006feb80_s {
   u8 value; // 0x9
   u8 Get();
 };
+
+// FUNCTION: LEGOBATMAN 0x006feb60
+void PC_POST_BUFFER_PROXY::SetProxy(i32 a, i32 b, u8 c, u8 d) {
+  unk00 = a;
+  kind = b;
+  enabled = c;
+  resolved = d;
+}
 
 // FUNCTION: LEGOBATMAN 0x006feb80
 u8 Unk_006feb80_s::Get() { return value; }
@@ -2359,8 +2442,12 @@ void FUN_006ff9c0() {
 
 struct Unk_006ffa40_s {
   Unk_006fdba0_s entries[256];
+  Unk_006ffa40_s();
   ~Unk_006ffa40_s();
 };
+
+// FUNCTION: LEGOBATMAN 0x006ffa20
+Unk_006ffa40_s::Unk_006ffa40_s() {}
 
 // FUNCTION: LEGOBATMAN 0x006ffa40
 Unk_006ffa40_s::~Unk_006ffa40_s() {}

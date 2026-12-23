@@ -2508,7 +2508,9 @@ struct Unk0045ef10Part {
   f32 gravity; // 0xe8
   u8 padec[0xfc - 0xec];
   f32 scale_time; // 0xfc
-  u8 pad100[0x134 - 0x100];
+  u8 pad100[0x10c - 0x100];
+  u32 flags; // 0x10c
+  u8 pad110[0x134 - 0x110];
   i32 spin_rate; // 0x134
   u8 pad138[0x13c - 0x138];
   u16 rot_x; // 0x13c
@@ -2640,6 +2642,14 @@ struct ADDPART_s {
   f32 model_scale; // 0xd0
   u32 padd4;
 };
+
+void PartRandomizeSeedsUnk(char *p);
+
+// FUNCTION: LEGOBATMAN 0x0045f340
+void FUN_0045f340(Unk0045ef10Part *part) {
+  part->flags = (part->flags & ~0x4000) | 0x80;
+  PartRandomizeSeedsUnk((char *)part);
+}
 
 // GLOBAL: LEGOBATMAN 0x0095e070
 extern ADDPART_s Default_ADDPART;
@@ -3122,6 +3132,60 @@ i32 Action_CnxHelper(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     }
   }
   return 1;
+}
+
+struct Unk00461f70Cnx {
+  u8 pad00[0x10];
+  u8 node_a; // 0x10
+  u8 node_b; // 0x11
+  u8 pad12[0x18 - 0x12];
+  f32 length; // 0x18
+};
+
+struct Unk00461f70Node { // size 0x5c
+  u8 pad00[0x2b];
+  u8 flags; // 0x2b
+  u16 goal; // 0x2c
+  u8 pad2e[0x34 - 0x2e];
+  Unk00461f70Cnx **cnx; // 0x34
+  u8 pad38[0x5c - 0x38];
+};
+
+struct Unk00461f70Path {
+  u8 pad00[0x7c];
+  Unk00461f70Node *nodes; // 0x7c
+  u8 pad80[4];
+  u8 **routes; // 0x84
+};
+
+// STUB: LEGOBATMAN 0x00461f70
+static Unk00461f70Node *Unk_00461f70(Unk00461f70Path *path, i32 index,
+                                     f32 *distance) {
+  *distance = 0.0f;
+  Unk00461f70Node *node = &path->nodes[index];
+  while (node != NULL) {
+    if (node->flags & 1)
+      return node;
+    Unk00461f70Cnx *cnx = node->cnx[path->routes[index][node->goal]];
+    if (index == cnx->node_a)
+      index = cnx->node_b;
+    else
+      index = cnx->node_a;
+    *distance += cnx->length;
+    node = &path->nodes[index];
+  }
+  *distance = g_unk00851344;
+  return NULL;
+}
+
+// Keeps Unk_00461f70 alive until its real caller is matched.
+i32 Unk_InlineUser_00461f70(Unk00461f70Path *a, Unk00461f70Path *b, i32 i,
+                            i32 j) {
+  f32 first;
+  f32 second;
+  Unk00461f70Node *m = Unk_00461f70(a, i, &first);
+  Unk00461f70Node *n = Unk_00461f70(b, j, &second);
+  return m != n && first < second;
 }
 
 // FUNCTION: LEGOBATMAN 0x00461ff0

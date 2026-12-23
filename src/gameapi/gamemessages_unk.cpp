@@ -1573,6 +1573,23 @@ extern i32 g_unk0096056c;
 // GLOBAL: LEGOBATMAN 0x00961a90
 extern u16 g_unk00961a90;
 
+struct Unk005d6c10Data {
+  u8 pad0[0xc];
+  i32 *values;
+};
+struct Unk005d6c10Obj {
+  u8 pad0[0x50];
+  Unk005d6c10Data *data;
+  i32 Has();
+};
+
+// STUB: LEGOBATMAN 0x005d6c10
+i32 Unk005d6c10Obj::Has() {
+  if (g_unk00961a90 != 0xffff && data->values[(i16)g_unk00961a90])
+    return 1;
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005d6c40
 static void Unk_005d6c40(Unk5d6c40Target *t, char *obj) {
   *(u8 *)(obj + 0x9d9) = 0;

@@ -327,6 +327,72 @@ static __declspec(noinline) void Unk_007050b0(DlItem *item) { item->id = 4; }
 
 void Unk_InlineUser_007050b0(DlItem *item) { Unk_007050b0(item); }
 
+// FUNCTION: LEGOBATMAN 0x007050c0
+static __declspec(noinline) void Unk_007050c0(DlItem *item, u8 mode) {
+  switch (mode) {
+  case 3:
+    item->id = 3;
+    break;
+  case 0:
+    item->id = 0;
+    break;
+  case 1:
+    item->id = 1;
+    break;
+  case 4:
+    item->id = 4;
+    break;
+  }
+}
+
+void Unk_InlineUser_007050c0(DlItem *item, u8 mode) {
+  Unk_007050c0(item, mode);
+}
+
+struct DlCursor_00705100 {
+  u8 pad_00[0x24];
+  char *current; // 0x24
+};
+
+// FUNCTION: LEGOBATMAN 0x00705100
+static __declspec(noinline) DlItem *Unk_00705100(DlCursor_00705100 *list,
+                                                 u8 type, void *next) {
+  ((DlItem *)list->current)->type = type;
+  ((DlItem *)list->current)->id = 3;
+  ((DlItem *)list->current)->next = next;
+  list->current += 0x10;
+  return (DlItem *)(list->current - 0x10);
+}
+
+DlItem *Unk_InlineUser_00705100(DlCursor_00705100 *list, u8 type, void *next) {
+  return Unk_00705100(list, type, next);
+}
+
+// FUNCTION: LEGOBATMAN 0x00705130
+static __declspec(noinline) void Unk_00705130(DlItem *item, u8 type, u8 mode,
+                                              void *next) {
+  item->type = type;
+  item->next = next;
+  switch (mode) {
+  case 3:
+    item->id = 3;
+    break;
+  case 0:
+    item->id = 0;
+    break;
+  case 1:
+    item->id = 1;
+    break;
+  case 4:
+    item->id = 4;
+    break;
+  }
+}
+
+void Unk_InlineUser_00705130(DlItem *item, u8 type, u8 mode, void *next) {
+  Unk_00705130(item, type, mode, next);
+}
+
 __declspec(noinline) static void Nu3dIncludesAddMaterialState(DlItem *item,
                                                               void *material);
 
@@ -568,6 +634,20 @@ struct PlaneDotPoint {
 static inline f32 PlaneDot(const NUPLANE *plane, PlaneDotPoint p) {
   f32 y = p.y;
   return plane->a * p.x + plane->b * y + plane->c * p.z;
+}
+
+struct DynLight : Cam00705500 {
+  char padx[0x12f0 - sizeof(Cam00705500)];
+};
+extern unsigned char g_dynamicLightUsed[20];
+extern DynLight g_dynamicLights[];
+
+// FUNCTION: LEGOBATMAN 0x00705590
+DynLight *Unk_00705590(i32 index) {
+  if (g_dynamicLightUsed[index]) {
+    return &g_dynamicLights[index];
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x007055b0
@@ -1068,6 +1148,20 @@ struct Unk706c90 {
   char pad0[0x15c];
   Unk706c90Light lights[8];
 };
+
+// FUNCTION: LEGOBATMAN 0x00706bc0
+i32 Unk_00706bc0(i32 size, i32 *offset, i32 unused, i32 align) {
+  i32 start = (*offset + align - 1) & ~(align - 1);
+  *offset = start + size;
+  return start;
+}
+
+// FUNCTION: LEGOBATMAN 0x00706be0
+i32 Unk_00706be0(i32 size, i32 *offset, i32 unused, i32 align) {
+  i32 start = (*offset + align - 1) & ~(align - 1);
+  *offset = start + size;
+  return start;
+}
 
 // FUNCTION: LEGOBATMAN 0x00706c00
 i32 Unk_00706c00(i32 a) { return a; }
@@ -2952,6 +3046,19 @@ void OcclusionManagerEndFrame_0072aec0(void) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0072af00
+void Unk_0072af00(void) {
+  if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
+    g_OcclusionManager.current_set->queries_prepared = false;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0072af20
+void Unk_0072af20(const NUVEC *a, const NUVEC *b, const NUVEC *c,
+                  const NUVEC *d) {
+  g_OcclusionManager.FUN_0072a240(a, b, c, d);
+}
+
 // FUNCTION: LEGOBATMAN 0x0072a160
 OcclusionManager::OcclusionManager() : initialized(false), enabled(true) {
   occluder_dot_threshold = 0.3f;
@@ -2986,6 +3093,13 @@ struct ShadowSlotView {
 extern InstSurfSlots nuspecial_shadow_manager;
 extern int g_ShadowDirty;
 
+// FUNCTION: LEGOBATMAN 0x0072af80
+void NuOcclusionManagerRenderZPass(void) {
+  if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
+    g_OcclusionManager.current_set->RenderOccluders(true);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0072afa0
 void NuShadowSlotAdd(ShadowSlotView *slot, int value) {
   if (slot->flag) {
@@ -2995,12 +3109,7 @@ void NuShadowSlotAdd(ShadowSlotView *slot, int value) {
   }
 }
 
-extern unsigned char g_dynamicLightUsed[20];
 extern unsigned char g_dynamicLightsInit;
-struct DynLight : Cam00705500 {
-  char padx[0x12f0 - sizeof(Cam00705500)];
-};
-extern DynLight g_dynamicLights[];
 extern void Unk_006fceb0(void);
 
 // FUNCTION: LEGOBATMAN 0x0072afd0

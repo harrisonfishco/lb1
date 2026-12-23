@@ -12,6 +12,16 @@
 #include "nuplane.h"
 #include "nutrig_unk.h"
 
+// FUNCTION: LEGOBATMAN 0x00683f90
+f32 FUN_00683f90(f32 a, f32 b, f32 c) {
+  if (a > 0.0f) {
+    a = b;
+  } else {
+    a = c;
+  }
+  return a;
+}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00683fc0
 static f32 NuFdiv(f32 a, f32 b);
@@ -49,6 +59,14 @@ f32 FUN_00684240(f32 x) {
   f64 term7 = -0.00019807413627859205 * y7;
   f64 term9 = y7 * y2 * 2.601886990305502e-6;
   return y + term3 + term5 + term7 + term9;
+}
+
+extern const f64 g_unk00850f88;
+
+// FUNCTION: LEGOBATMAN 0x00684310
+f32 FUN_00684310(f32 x) {
+  f32 s = (f32)(x + g_unk00850f88);
+  return FUN_00684240(s);
 }
 
 // FUNCTION: LEGOBATMAN 0x00684330

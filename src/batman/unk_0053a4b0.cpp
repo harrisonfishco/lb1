@@ -4,6 +4,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include <stdio.h>
 #include <string.h>
 // windows.h
 #include "../nu2api/numath/nuinline_unk.h"
@@ -15,6 +16,36 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
+
+// The Ogg Vorbis seek callback (vorbisfile.h _ov_header_fseek_wrap).
+// FUNCTION: LEGOBATMAN 0x00539240
+i32 Unk_00539240(FILE *f, __int64 offset, i32 whence) {
+  if (f == NULL) {
+    return -1;
+  }
+  return fseek(f, (long)offset, whence);
+}
+
+struct Unk539260Format {
+  u16 pad00;
+  u16 v02; // 0x2
+  u32 v04; // 0x4
+};
+
+struct Unk539260 {
+  u8 pad00[0x1e];
+  u16 v1e; // 0x1e
+  u32 v20; // 0x20
+  i32 Differs(const Unk539260Format *format);
+};
+
+// FUNCTION: LEGOBATMAN 0x00539260
+i32 Unk539260::Differs(const Unk539260Format *format) {
+  if (v20 != format->v04) {
+    return 1;
+  }
+  return v1e != format->v02;
+}
 
 // Raw view of the dat header: only the archive file name is evidenced.
 struct nudathdr_s {

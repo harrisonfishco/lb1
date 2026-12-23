@@ -496,6 +496,11 @@ extern "C" void oaAddBenchmark(const char *name);
 // FUNCTION: LEGOBATMAN 0x005332b0
 void FUN_005332b0() { oaAddBenchmark("Test1"); }
 
+// FUNCTION: LEGOBATMAN 0x005332c0
+void FUN_005332c0(const char *name) {
+  g_unk0094c0cc = NuStrICmp(name, "Test1") == 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005332e0
 void FUN_005332e0() {
   NuTimeGet(&g_unk009d6d0c);

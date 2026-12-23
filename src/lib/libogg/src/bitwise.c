@@ -485,6 +485,17 @@ unsigned char *oggpackB_get_buffer(oggpack_buffer *b){
   return oggpack_get_buffer(b);
 }
 
+// FUNCTION: LEGOBATMAN 0x00543f20
+float Unk_00543f20(float x){
+  union {
+    ogg_uint32_t i;
+    float f;
+  } ix;
+  ix.f=x;
+  ix.i=(ix.i&0x80000000U)|0x3f800000U;
+  return ix.f;
+}
+
 /* Self test of the bitwise routines; everything else is based on
    them, so they damned well better be solid. */
 

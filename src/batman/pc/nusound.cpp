@@ -33,6 +33,15 @@ struct UnkNuSoundObjResume {
   void FUN_00539a60();
 };
 
+#include <stdio.h>
+
+// FUNCTION: LEGOBATMAN 0x00533c90
+int Unk_00533c90(FILE *file, __int64 offset, int origin) {
+  if (!file)
+    return -1;
+  return fseek(file, (long)offset, origin);
+}
+
 // FUNCTION: LEGOBATMAN 0x00533cb0
 void _NuSoundSystemResume(void) {
   if (g_nuSoundInitialised) {
@@ -157,6 +166,15 @@ struct Unk533e00Obj {
   char pad[0xda8];
   Unk533e00Obj();
 };
+
+// FUNCTION: LEGOBATMAN 0x00533dc0
+static __declspec(noinline) int Unk_00533dc0(int value, int rate) {
+  return ((abs(value) * rate) / 4096) * 48 / (rate / 1000);
+}
+// Keeps Unk_00533dc0 alive and static until its caller is in this file.
+int Unk_InlineUser_00533dc0(int value, int rate) {
+  return Unk_00533dc0(value, rate);
+}
 
 // FUNCTION: LEGOBATMAN 0x00533e00
 Unk533e00Obj::Unk533e00Obj() {
@@ -515,7 +533,10 @@ int Unk534510Obj::FUN_00534510(char *name, int index) {
 
 struct Unk534560Slot {
   NuDSoundBuffer *buf;
-  char pad4[0x40c - 4];
+  char pad4[0x404 - 4];
+  unsigned char unk_404;
+  unsigned char unk_405;
+  char pad406[0x40c - 0x406];
 };
 struct Unk534560Play {
   virtual int __stdcall V0();
@@ -537,6 +558,8 @@ struct Unk534560Obj {
   char pad0[0xd0c];
   Unk534560Slot *slots;
   void FUN_00534560(int i, bool loop);
+  unsigned char FUN_005345a0(int i);
+  unsigned char FUN_005345d0(int i);
 };
 
 // FUNCTION: LEGOBATMAN 0x00534560
@@ -545,6 +568,22 @@ void Unk534560Obj::FUN_00534560(int i, bool loop) {
   if (loop)
     flags = 1;
   ((Unk534560Play *)slots[i].buf)->Play(0, 0, flags);
+}
+
+// FUNCTION: LEGOBATMAN 0x005345a0
+unsigned char Unk534560Obj::FUN_005345a0(int i) {
+  if (slots) {
+    return slots[i].unk_404;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005345d0
+unsigned char Unk534560Obj::FUN_005345d0(int i) {
+  if (slots) {
+    return slots[i].unk_405;
+  }
+  return 0;
 }
 
 struct Unk534ac0If;

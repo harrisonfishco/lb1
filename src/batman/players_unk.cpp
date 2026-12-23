@@ -194,6 +194,12 @@ void SetKillPartMom(NUVEC *momentum) {
 struct APIDEBRISSYS_s;
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
+// FUNCTION: LEGOBATMAN 0x0043d8c0
+static void FUN_0043d8c0(void *part) {
+  nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x78, position);
+}
+
 // FUNCTION: LEGOBATMAN 0x0043d8f0
 static void FUN_0043d8f0(void *part) {
   nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
@@ -208,6 +214,12 @@ static void FUN_0043d950(void *part) {
   nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
   AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x71, position);
   AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x72, position);
+}
+
+// FUNCTION: LEGOBATMAN 0x0043d9a0
+static void FUN_0043d9a0(void *part) {
+  nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x78, position);
 }
 
 struct Unk43eb20Stat {
@@ -697,8 +709,6 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
   }
 }
 
-void FUN_0043d8c0(void *);
-void FUN_0043d9a0(void *);
 extern nuvec_s g_unk0095fd20;
 extern nuvec_s v000;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
@@ -2272,6 +2282,35 @@ static void MtxMulAffineUnk005c3b60(f32 *dst, f32 *a, f32 *b) {
   t[14] = a[13] * b[6] + a[12] * b[2] + a[14] * b[10] + a[15] * b[14];
   t[15] = 1.0f;
   NuMtxCopyInline(dst, t);
+}
+
+// Two 16-byte float types with their copy assignment out of line.
+struct Unk005c3d20Vec4 {
+  f32 x, y, z, w;
+  Unk005c3d20Vec4 &operator=(const Unk005c3d20Vec4 &v);
+};
+
+// FUNCTION: LEGOBATMAN 0x005c3d20
+Unk005c3d20Vec4 &Unk005c3d20Vec4::operator=(const Unk005c3d20Vec4 &v) {
+  x = v.x;
+  y = v.y;
+  z = v.z;
+  w = v.w;
+  return *this;
+}
+
+struct Unk005c3d40Vec4 {
+  f32 x, y, z, w;
+  Unk005c3d40Vec4 &operator=(const Unk005c3d40Vec4 &v);
+};
+
+// FUNCTION: LEGOBATMAN 0x005c3d40
+Unk005c3d40Vec4 &Unk005c3d40Vec4::operator=(const Unk005c3d40Vec4 &v) {
+  x = v.x;
+  y = v.y;
+  z = v.z;
+  w = v.w;
+  return *this;
 }
 
 // The NUVEC4 of ref/saga-pc's nuvec4.h, which has the operators.

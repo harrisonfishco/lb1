@@ -4,12 +4,31 @@
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
+int NuStrCpy(char *dst, const char *src);
+int NuStrLen(const char *s);
+
 // FUNCTION: LEGOBATMAN 0x00594d70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_00594d70(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
+
+// FUNCTION: LEGOBATMAN 0x00594d90
+static __declspec(noinline) char *Unk_00594d90(char **pos, const char *s) {
+  int len = NuStrLen(s);
+  char *dst = *pos;
+  *pos = dst + len + 1;
+  NuStrCpy(dst, s);
+  return dst;
+}
+
+// Keeps Unk_00594d90 alive and static until its caller is in this file.
+void Unk_InlineUser_00594d90(char **pos, const char *a, const char *b,
+                             char **out) {
+  out[0] = Unk_00594d90(pos, a);
+  out[1] = Unk_00594d90(pos, b);
+}
 
 static i32 g_unk00a946a0;
 extern f32 g_unk00a946a4;

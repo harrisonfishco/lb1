@@ -1849,9 +1849,13 @@ struct NUWIND {
   i32 texture_ids2[8]; // 0x20
   u8 unk40[0x48 - 0x40];
   i32 current; // 0x48
-  u8 unk4c[0x50 - 0x4c];
-  f32 unk50; // 0x50
-  u8 unk54[0x6c - 0x54];
+  f32 unk4c;   // 0x4c
+  f32 unk50;   // 0x50
+  u8 unk54[0x58 - 0x54];
+  f32 unk58; // 0x58
+  u8 unk5c[0x64 - 0x5c];
+  f32 unk64; // 0x64
+  f32 unk68; // 0x68
   f32 unk6c; // 0x6c
   f32 unk70; // 0x70
   f32 unk74; // 0x74
@@ -1867,6 +1871,61 @@ extern "C" void NuWindSetCurrent(NUWIND *wind, u32 index) {
   } else if (wind->texture_ids[index] >= 0) {
     wind->current = index;
     g_unk00adf6cc = wind;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f1a0
+void FUN_0071f1a0(NUWIND *wind, f32 value) {
+  if (wind != NULL) {
+    if (value >= 1.0f) {
+      wind->unk4c = value;
+    } else {
+      wind->unk4c = 1.0f;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f1d0
+void FUN_0071f1d0(NUWIND *wind, f32 value) {
+  if (wind != NULL) {
+    if (value > 0.0f) {
+      wind->unk50 = value;
+    } else {
+      wind->unk50 = 0.0f;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f200
+void FUN_0071f200(NUWIND *wind, f32 value) {
+  if (wind != NULL) {
+    if (value > 0.0f) {
+      wind->unk58 = value;
+    } else {
+      wind->unk58 = 0.0f;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f230
+void FUN_0071f230(NUWIND *wind, f32 value) {
+  if (wind != NULL) {
+    if (value > 0.0f) {
+      wind->unk64 = value;
+    } else {
+      wind->unk64 = 0.0f;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0071f260
+void FUN_0071f260(NUWIND *wind, f32 value) {
+  if (wind != NULL) {
+    if (value > 1.0f) {
+      wind->unk68 = value;
+    } else {
+      wind->unk68 = 1.0f;
+    }
   }
 }
 

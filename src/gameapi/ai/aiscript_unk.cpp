@@ -1989,6 +1989,14 @@ f32 Condition_GotOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
+// FUNCTION: LEGOBATMAN 0x006a3e20
+f32 FUN_006a3e20(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
+                 char *str, void *argument) {
+  if (packet != NULL && packet->pe4 != NULL && packet->got_opponent)
+    return 1.0f;
+  return 0.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x006a3e50
 f32 Condition_OpponentOnSamePath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                  AIPACKET_s *packet, char *str,
@@ -2000,6 +2008,23 @@ f32 Condition_OpponentOnSamePath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       packet->path_set == ((AIPACKET_s *)opponent->ai)->path_set)
     return 1.0f;
   return 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a3e90
+f32 Condition_OpponentRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                            AIPACKET_s *packet, char *str, void *argument) {
+  if (packet != NULL && packet->pe4 != NULL)
+    return *(f32 *)((char *)packet + 0xe8);
+  return FLT_MAX;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a3eb0
+f32 Condition_NearestOpponentRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                                   AIPACKET_s *packet, char *str,
+                                   void *argument) {
+  if (packet != NULL && packet->pd4 != NULL)
+    return *(f32 *)((char *)packet + 0xd8);
+  return FLT_MAX;
 }
 
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);

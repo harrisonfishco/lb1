@@ -796,18 +796,7 @@ struct SplinePointArray {
 };
 
 struct SplinePointList : public CSList<SplinePointBlock> {
-  i32 Count() {
-    i32 total = 0;
-    if (array != NULL) {
-      total = array->count;
-    } else {
-      for (SplinePointBlock *block = first; block != NULL;
-           block = block->next) {
-        total += block->point_count;
-      }
-    }
-    return total;
-  }
+  i32 Count();
   void AddPoint(VuVec &point);
   void Clear();
   i32 GetPoint(i32 index, VuVec &point);
@@ -1310,6 +1299,19 @@ SplinePointBlock::SplinePointBlock(i32 requested_capacity) {
   capacity = requested_capacity;
   points = (VuVec *)g_unk02a125cc->Alloc(requested_capacity * sizeof(VuVec), 1,
                                          EDSPLINE_FILE, 0x10b);
+}
+
+// FUNCTION: LEGOBATMAN 0x0079ece0
+inline i32 SplinePointList::Count() {
+  i32 total = 0;
+  if (array != NULL) {
+    total = array->count;
+  } else {
+    for (SplinePointBlock *block = first; block != NULL; block = block->next) {
+      total += block->point_count;
+    }
+  }
+  return total;
 }
 
 // FUNCTION: LEGOBATMAN 0x0079ed00
@@ -2162,8 +2164,8 @@ struct EdSubSystem : CSListLink<EdSubSystem> {
   virtual void SubInitialise(VARIPTR &buffer, VARIPTR &buffer_end,
                              i32 from_front);
   virtual void SubReset();
-  virtual void Unk0c();
-  virtual void Unk10();
+  virtual void Unk0c(f32 value);
+  virtual void Unk10(f32 value);
   virtual void Unk14();
 };
 
@@ -2173,6 +2175,8 @@ struct EdSystem {
   void RegisterSubSystem(EdSubSystem *subsystem);
   void Initalise(VARIPTR &buffer, VARIPTR &buffer_end, i32 from_front);
   void Reset();
+  void Process(f32 value);
+  void Unk_007a0630(f32 value);
   void Unk_007a0660();
 };
 
@@ -2194,6 +2198,22 @@ void EdSystem::Reset() {
   for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL;
        subsystem = subsystem->next) {
     subsystem->SubReset();
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x007a0600
+void EdSystem::Process(f32 value) {
+  for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL;
+       subsystem = subsystem->next) {
+    subsystem->Unk0c(value);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x007a0630
+void EdSystem::Unk_007a0630(f32 value) {
+  for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL;
+       subsystem = subsystem->next) {
+    subsystem->Unk10(value);
   }
 }
 
@@ -2283,6 +2303,28 @@ EdRefKnot::EdRefKnot(char *type_name, char *member_name, i32 offset,
                      EdControl *member_control) throw()
     : EdRefConstruct(type_name, member_name, offset, member_size,
                      member_attributes, member_control, 0) {}
+
+struct Unk007a0840Base {
+  Unk007a0840Base() : unknown_04(0), unknown_08(-1) {}
+  virtual void Unk00();
+
+  i32 unknown_04;
+  i32 unknown_08;
+};
+
+struct Unk007a0840 : public Unk007a0840Base {
+  Unk007a0840();
+  virtual void Unk00();
+
+  i32 unknown_0c;
+  i32 unknown_10;
+  i32 unknown_14;
+  i32 unknown_18;
+};
+
+// FUNCTION: LEGOBATMAN 0x007a0840
+Unk007a0840::Unk007a0840()
+    : unknown_0c(0), unknown_10(0), unknown_14(0), unknown_18(1) {}
 
 // FUNCTION: LEGOBATMAN 0x007a0870
 void SplineHelper::Unk54(i32 a, i32 b) { GeneratePoints(a, b); }
@@ -2876,6 +2918,26 @@ f32 EdClassInterface::DistanceToObject(VuVec &origin, void *object,
     *reference = NULL;
   }
   return distance;
+}
+
+struct Unk007a18c0 {
+  u32 unknown_00;
+  i32 unknown_04;
+  i32 unknown_08;
+  i32 unknown_0c;
+  u8 unknown_10[0x54 - 0x10];
+  i32 unknown_54;
+  i32 unknown_58;
+  i32 unknown_5c;
+
+  Unk007a18c0();
+};
+
+// FUNCTION: LEGOBATMAN 0x007a18c0
+Unk007a18c0::Unk007a18c0() : unknown_54(0), unknown_58(0), unknown_5c(0) {
+  unknown_04 = 16;
+  unknown_08 = 16;
+  unknown_0c = 16;
 }
 
 // FUNCTION: LEGOBATMAN 0x007a18e0
@@ -3926,6 +3988,37 @@ struct Unk007a45f0 {
 
 // FUNCTION: LEGOBATMAN 0x007a45f0
 Unk007a45f0::Unk007a45f0() : unknown_04(0), unknown_08(0) {}
+
+struct Unk007a4600Value {
+  u32 first;
+  u32 second;
+};
+
+struct Unk007a4600 {
+  u32 key;
+  Unk007a4600Value value;
+
+  Unk007a4600(const u32 &new_key, const Unk007a4600Value &new_value);
+};
+
+// FUNCTION: LEGOBATMAN 0x007a4600
+Unk007a4600::Unk007a4600(const u32 &new_key, const Unk007a4600Value &new_value)
+    : key(new_key), value(new_value) {}
+
+// FUNCTION: LEGOBATMAN 0x007a4640
+static __declspec(noinline) void Unk_007a4640(f32 *out, f32 x, f32 y, f32 z,
+                                              f32 w) {
+  out[0] = x;
+  out[1] = y;
+  out[2] = z;
+  out[3] = w;
+}
+
+// Keeps Unk_007a4640 alive and static until its caller is in this file.
+void Unk_InlineUser_007a4640(f32 *out, const f32 *v) {
+  Unk_007a4640(out, v[0], v[1], v[2], v[3]);
+  Unk_007a4640(out + 4, v[4], v[5], v[6], v[7]);
+}
 
 // Unsigned comparisons on the first dword of an unidentified class.
 struct Unk007a4620 {

@@ -292,11 +292,32 @@ GIZBUILDIT *FUN_005cae80(WORLDINFO_s *world) {
   return NULL;
 }
 
+// FUNCTION: LEGOBATMAN 0x005caed0
+i32 Unk_005caed0(GIZBUILDIT *buildit) {
+  if (buildit != NULL && buildit->built_object_count == 0 &&
+      buildit->b72 == 0) {
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x005caef0
 int IsByte71Two(Byte71View *p) {
   if (p && p->v == 2)
     return 1;
   return 0;
+}
+
+void GameAnimSet_SetVisibility(void *set, i32 visibility);
+
+// FUNCTION: LEGOBATMAN 0x005caf10
+void Unk_005caf10(GIZBUILDIT *buildit) {
+  if (buildit != NULL) {
+    if (buildit->p18 == NULL) {
+      GameAnimSet_SetVisibility(buildit->parts, 0);
+    }
+    buildit->visible = 0;
+  }
 }
 
 struct Unk5caf40Entry {

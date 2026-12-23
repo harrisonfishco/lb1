@@ -309,6 +309,7 @@ struct NuPadUnk006d7400 {
   NuPadUnk006d7400 *Clear();
   NuPadUnk006d7400 *Set(int start, int length);
   NuPadUnk006d7400(int *pool, int size);
+  NuPadUnk006d7400(int size);
   ~NuPadUnk006d7400();
   void setExternalMemoryPool(void *pool, unsigned long size);
   void SetPool(int *pool, int size);
@@ -321,6 +322,13 @@ NuPadUnk006d7400 *NuPadUnk006d7400::Clear() {
   i8 = 0;
   ic = 0;
   return this;
+}
+
+// FUNCTION: LEGOBATMAN 0x006d7410
+NuPadUnk006d7400::NuPadUnk006d7400(int size) {
+  b0 = 0;
+  ic = i4 = (int)new char[size];
+  i8 = i4 + size;
 }
 
 // Mac VirtualStackAllocator::~VirtualStackAllocator.

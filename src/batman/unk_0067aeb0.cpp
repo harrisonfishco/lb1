@@ -27,6 +27,16 @@ extern i32 saveload_slotcode[6];
 i32 saveload_slotused[6] = {0};
 
 #include <string.h>
+
+// GLOBAL: LEGOBATMAN 0x00ad3450
+extern char g_saveGameName[];
+
+// FUNCTION: LEGOBATMAN 0x0067aed0
+char *FUN_0067aed0(i32 slot) {
+  sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094d3ac);
+  return g_saveGameName;
+}
+
 extern char g_savePath1[];
 extern char g_savePath2[];
 extern void PcCreateUserFolder(char *path);

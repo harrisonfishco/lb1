@@ -226,6 +226,13 @@ i32 NuTimeBarCreateSetEx(VARIPTR *buffer, VARIPTR unused, i32 *colours) {
 }
 
 // name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x00717680
+void NuTimeBarCreateSetEx2(VARIPTR *buffer, VARIPTR unused, i32 visible) {
+  i32 set = CreateTimeBar(buffer, unused, NULL, 16);
+  g_timeBarTable[set + 1]->visible = visible;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007176b0
 i32 NuTimeBarCreateSet(i32 *colours) {
@@ -312,6 +319,15 @@ void NuTimeBarSlotSet(i32 bar, i32 slot, i32 value) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00717960
+void _NuTimeBarSlotSetName(i32 bar, i32 slot, i32 value) {
+  NUTIMEBAR *b;
+  if (g_nuTimeBarEnabled != 0) {
+    b = (NUTIMEBAR *)g_timeBarTable[bar + 1];
+    b->values[slot] = value;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00717990
 void _NuTimeBarSlotSetEx(i32 bar, i32 slot, i32 a, i32 value) {
   NUTIMEBAR *b;
@@ -340,6 +356,18 @@ f32 Unk_InlineUser_007179d0(i32 *modes, u32 *ticks, i32 *flags) {
   return TimeUnitsToValue(ticks[0], modes[0], flags[0]) +
          TimeUnitsToValue(ticks[1], modes[1], flags[1]) +
          TimeUnitsToValue(ticks[2], modes[2], flags[2]);
+}
+
+// FUNCTION: LEGOBATMAN 0x00717a50
+i32 Unk_00717a50(i32 set, i32 slot) {
+  NUTIMEBAR *b;
+  if (g_nuTimeBarEnabled == 0) {
+    return 0;
+  }
+  b = (NUTIMEBAR *)g_timeBarTable[set + 1];
+  return (
+      i32)(TimeUnitsToValue(b->buffers[2 + b->current[slot]][slot], slot, set) *
+           262.5);
 }
 
 // FUNCTION: LEGOBATMAN 0x00717a90
@@ -2038,6 +2066,18 @@ void Unk_0071a200(f32 a, f32 b) {
   vport_inval = 1;
   g_unk029e3af0 = a;
   g_unk029e3af4 = b;
+}
+
+// GLOBAL: LEGOBATMAN 0x029e3af8
+extern f32 g_unk029e3af8;
+// GLOBAL: LEGOBATMAN 0x029e3afc
+extern f32 g_unk029e3afc;
+
+// FUNCTION: LEGOBATMAN 0x0071a220
+void Unk_0071a220(f32 a, f32 b) {
+  vport_inval = 1;
+  g_unk029e3af8 = a;
+  g_unk029e3afc = b;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp

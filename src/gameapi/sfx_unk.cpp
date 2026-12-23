@@ -2748,6 +2748,14 @@ struct Unk6764f0Obj {
   u8 b62[9];
 };
 
+// FUNCTION: LEGOBATMAN 0x006764d0
+void Unk_006764d0(void *unused, Unk6764f0Obj *o) {
+  if (o != NULL) {
+    for (i32 i = 0; i < 9; i++)
+      o->b62[i] = (u8)i;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006764f0
 void Unk_006764f0(void *unused, Unk6764f0Obj *o) {
   if (o != NULL) {

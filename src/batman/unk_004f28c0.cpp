@@ -57,6 +57,13 @@ f32 NuFmax(f32 a, f32 b);
 
 // Arc sine in radians (same polynomial as NuASin in nuinline_unk.h, without the
 // final angle scale).
+extern const f64 g_unk00850f88;
+f32 FUN_004f29c0(f32 value);
+static f32 FUN_004f2b60(f32 value);
+
+// Keeps FUN_004f2b60 alive and static until its caller is in this file.
+void Unk_InlineUser_004f2b60(f32 *v) { v[0] = FUN_004f2b60(v[1]); }
+
 // FUNCTION: LEGOBATMAN 0x004f29c0
 f32 FUN_004f29c0(f32 value) {
   f32 absolute = NuFabs(value);
@@ -165,6 +172,12 @@ f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
+
+// FUNCTION: LEGOBATMAN 0x004f2b60
+__declspec(noinline) static f32 FUN_004f2b60(f32 value) {
+  f32 r = (f32)(g_unk00850f88 - FUN_004f29c0(value));
+  return r;
+}
 
 // GLOBAL: LEGOBATMAN 0x0095f624
 extern char *g_unk0095f624;

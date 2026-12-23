@@ -148,6 +148,18 @@ void FUN_00501270(void) {
   }
 }
 
+struct NuDynamicLight {
+  static void destroy(NuDynamicLight *light);
+};
+
+// FUNCTION: LEGOBATMAN 0x00501370
+void FUN_00501370(void) {
+  if (g_unk009ce750 != 0) {
+    NuDynamicLight::destroy((NuDynamicLight *)g_unk009ce750);
+    g_unk009ce750 = 0;
+  }
+}
+
 struct nuvec_s;
 void NuVecNeg(nuvec_s *out, nuvec_s *v);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);

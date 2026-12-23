@@ -974,6 +974,23 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0065faa0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+struct numtx_s;
+void FUN_006921e0(numtx_s *m, i32 *a);
+
+// FUNCTION: LEGOBATMAN 0x0065fa80
+static void Unk_0065fa80(numtx_s *m, i32 x, i32 y) {
+  i32 a[3];
+  a[0] = x;
+  a[1] = y;
+  FUN_006921e0(m, a);
+}
+
+// Keeps Unk_0065fa80 alive and static; no caller is known.
+void Unk_InlineUser_0065fa80(numtx_s *m, i32 *p) {
+  Unk_0065fa80(m, p[0], p[1]);
+  Unk_0065fa80(m, p[2], p[3]);
+}
+
 struct GIZAIMESSAGE_s {
   NULISTLNK links;     // 0x00
   char name[0x20];     // 0x08
@@ -1759,6 +1776,16 @@ GIZAIMESSAGESYS *CreateGizAIMessageSys(VARIPTR *buffer, VARIPTR *buffer_end,
     }
   }
   return sys;
+}
+
+// FUNCTION: LEGOBATMAN 0x006637e0
+f32 GetGizAIMessageValue(GIZAIMESSAGESYS_s *sys, char const *name,
+                         GIZAIMESSAGE_s *out) {
+  GIZAIMESSAGE_s *msg = CheckGizAIMessage(sys, name, out);
+  if (msg != 0) {
+    return msg->value;
+  }
+  return 0.0f;
 }
 
 // FUNCTION: LEGOBATMAN 0x00663810

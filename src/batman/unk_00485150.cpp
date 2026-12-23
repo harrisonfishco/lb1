@@ -150,6 +150,21 @@ void GizmoBombGen_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x004853c0
+static void Unk_004853c0(GIZBOMBGEN *bomb_generator, i32 visible) {
+  if (bomb_generator != NULL) {
+    GameAnimSet_SetVisibility((GAMEANIMSET_s *)bomb_generator->anim_set,
+                              visible);
+    bomb_generator->visible = visible != 0;
+  }
+}
+
+// Keeps Unk_004853c0 alive and static: no caller of it is known.
+void Unk_InlineUser_004853c0(GIZBOMBGEN *a, GIZBOMBGEN *b, i32 v) {
+  Unk_004853c0(a, v);
+  Unk_004853c0(b, v);
+}
+
 // FUNCTION: LEGOBATMAN 0x004853f0
 void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
   if (gizmo != NULL && gizmo->object != NULL) {

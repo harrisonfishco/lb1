@@ -168,6 +168,16 @@ template bool
 std::basic_string<char, std::char_traits<char>, std::allocator<char>>::_Inside(
     const char *);
 
+template <class T> void SafeDeleteArray(T *&p) {
+  if (p != 0) {
+    delete[] p;
+    p = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0069de40
+template void SafeDeleteArray<char const>(char const *&);
+
 // FUNCTION: LEGOBATMAN 0x0069de60
 template ShaderParserInclude **
 std::_Allocate<ShaderParserInclude *>(unsigned int, ShaderParserInclude **);
@@ -187,6 +197,14 @@ struct Unk_0069df20_Name {
 template std::_Scalar_ptr_iterator_tag std::_Ptr_cat<char *, char *>(char *&,
                                                                      char *&);
 
+// The char_traits<char> copy and move wrappers are byte-identical in pairs:
+// each pair is instantiated under both overloads of _Traits_helper.
+// FUNCTION: LEGOBATMAN 0x0069df50
+template char *std::_Traits_helper::copy_s<std::char_traits<char>>(char *,
+                                                                   size_t,
+                                                                   const char *,
+                                                                   size_t);
+
 // FUNCTION: LEGOBATMAN 0x0069df80
 i32 Unk_0069df80(i32 a) { return a; }
 
@@ -200,8 +218,19 @@ template ShaderParserInclude **
 stdext::unchecked_copy<ShaderParserInclude **, ShaderParserInclude **>(
     ShaderParserInclude **, ShaderParserInclude **, ShaderParserInclude **);
 
+// FUNCTION: LEGOBATMAN 0x0069dfe0
+template char *std::_Traits_helper::move_s<std::char_traits<char>>(char *,
+                                                                   size_t,
+                                                                   const char *,
+                                                                   size_t);
+
 // FUNCTION: LEGOBATMAN 0x0069e010
 void Unk_0069e010(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0069e020
+template void std::_Fill<ShaderParserInclude **, ShaderParserInclude *>(
+    ShaderParserInclude **, ShaderParserInclude **,
+    ShaderParserInclude *const &);
 
 // FUNCTION: LEGOBATMAN 0x0069e040
 template std::_Undefined_move_tag
@@ -222,6 +251,12 @@ template ShaderParserInclude **stdext::_Unchecked_move_backward<
 
 // FUNCTION: LEGOBATMAN 0x0069e090
 i32 Unk_0069e090(i32 a) { return a; }
+
+// FUNCTION: LEGOBATMAN 0x0069e0a0
+template void
+std::_Fill_n<ShaderParserInclude **, unsigned int, ShaderParserInclude *>(
+    ShaderParserInclude **, unsigned int, ShaderParserInclude *const &,
+    std::_Range_checked_iterator_tag);
 
 // FUNCTION: LEGOBATMAN 0x0069e0d0
 template ShaderParserInclude **
@@ -263,6 +298,7 @@ struct StdString {
 
   ~StdString();
   StdString(const char *s);
+  StdString(const StdString &s);
   StdString &assign(const char *s, u32 n);
   StdString &FUN_006a0190(const StdString &s, u32 off, u32 n);
   void FUN_0069f110(u32 n, u32 keep);
@@ -271,7 +307,7 @@ struct StdString {
   char *Myptr() { return cap >= 16 ? u.ptr : u.buf; }
   static void Assign(char &left, const char &right) { left = right; }
   void Eos(u32 n) { Assign(Myptr()[size = n], char()); }
-  StdString &assign(const char *s) { return assign(s, strlen(s)); }
+  StdString &assign(const char *s);
   char *FUN_0069dbf0();
   void Tidy(bool built, u32 newsize = 0) {
     if (built && cap >= 16) {
@@ -306,6 +342,12 @@ ShaderIterIncB &ShaderIterIncB::Inc() {
   ++ptr;
   return *this;
 }
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x0069e460
+template void
+    std::basic_string<char, std::char_traits<char>, std::allocator<char>>::_Eos(
+        size_type);
 
 struct ShaderIterDerefB {
   struct View {
@@ -443,6 +485,12 @@ struct Unk_0069e640Elem;
 template Unk_0069e640Elem **
 stdext::_Unchecked_move_backward<Unk_0069e640Elem **, Unk_0069e640Elem **>(
     Unk_0069e640Elem **, Unk_0069e640Elem **, Unk_0069e640Elem **);
+
+// FUNCTION: LEGOBATMAN 0x0069e670
+template void
+std::_Fill_n<Unk_0069e640Elem **, unsigned int, Unk_0069e640Elem *>(
+    Unk_0069e640Elem **, unsigned int, Unk_0069e640Elem *const &,
+    std::random_access_iterator_tag, std::_Range_checked_iterator_tag);
 
 // FUNCTION: LEGOBATMAN 0x0069e6a0
 // The four _Umove bodies are byte-identical; each is instantiated under another
@@ -674,6 +722,14 @@ struct CharAllocView {
 char *CharAllocView::Allocate(u32 count) {
   return std::_Allocate<char>(count, (char *)0);
 }
+
+// FUNCTION: LEGOBATMAN 0x0069e5c0
+template char *std::_Traits_helper::copy_s<std::char_traits<char>>(
+    char *, size_t, const char *, size_t, std::_Secure_char_traits_tag);
+
+// FUNCTION: LEGOBATMAN 0x0069e5f0
+template char *std::_Traits_helper::move_s<std::char_traits<char>>(
+    char *, size_t, const char *, size_t, std::_Secure_char_traits_tag);
 
 extern "C" int __cdecl memmove_s(void *, unsigned int, const void *,
                                  unsigned int);
@@ -913,6 +969,15 @@ struct LogicError070 : ExcBase070 {
   Str070 msg;
   ~LogicError070();
 };
+
+// FUNCTION: LEGOBATMAN 0x006a0010
+void Unk_006a0010(u32 *first, u32 count, const u32 *value) {
+  u32 n = count;
+  u32 *ptr = first;
+  for (; n > 0; --n, ++ptr) {
+    *ptr = *value;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006a0040
 template ShaderParserInclude **
@@ -1345,6 +1410,12 @@ struct GraphBuilder {
 extern "C" u32 ShaderDeclarationFlags(u8 shared, u8 vertex, u8 pixel);
 
 static inline bool ShaderFlagsUniform(u32 flags) { return (flags & 0x20) != 0; }
+
+// FUNCTION: LEGOBATMAN 0x0069f2f0
+template void
+std::_Fill_n<Unk_0069f260Elem **, unsigned int, Unk_0069f260Elem *>(
+    Unk_0069f260Elem **, unsigned int, Unk_0069f260Elem *const &,
+    std::random_access_iterator_tag, std::_Range_checked_iterator_tag);
 
 // FUNCTION: LEGOBATMAN 0x0069f320
 template Unk_0069f260Elem **
@@ -1864,6 +1935,15 @@ StdString &StdString::assign(const char *s, u32 n) {
   return *this;
 }
 
+// FUNCTION: LEGOBATMAN 0x006a0340
+void Unk_006a0340(u32 *first, u32 count, const u32 *value) {
+  u32 n = count;
+  u32 *ptr = first;
+  for (; n > 0; --n, ++ptr) {
+    *ptr = *value;
+  }
+}
+
 // from saga-pc nu2api/shader_parser.cpp
 // FUNCTION: LEGOBATMAN 0x006a03a0
 void ShaderCompilerParser::ClearIncludes() {
@@ -1872,6 +1952,12 @@ void ShaderCompilerParser::ClearIncludes() {
     delete *i;
   }
   includes.clear();
+}
+
+// FUNCTION: LEGOBATMAN 0x006a0470
+StdString::StdString(const StdString &s) {
+  Tidy(false);
+  FUN_006a0190(s, 0, (u32)-1);
 }
 
 // FUNCTION: LEGOBATMAN 0x006a04a0
@@ -1885,6 +1971,9 @@ ShaderParserIncludeVector::Ufill(ShaderParserInclude **first, u32 count,
   }
   return first + count;
 }
+
+// FUNCTION: LEGOBATMAN 0x006a04d0
+StdString &StdString::assign(const char *s) { return assign(s, strlen(s)); }
 
 // FUNCTION: LEGOBATMAN 0x006a0370
 ShaderParserInclude **

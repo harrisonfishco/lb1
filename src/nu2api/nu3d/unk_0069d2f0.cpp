@@ -7,6 +7,7 @@
 #include <new>
 #include <stddef.h>
 #include <string.h>
+#include <string>
 
 // TCS layout, from saga-pc gamelib/util/CRC16.h
 struct ShaderCompilerBufferAllocator { // size 0x10
@@ -59,6 +60,26 @@ void Unk_0069d310(char *dst, const char *src) { *dst = *src; }
 
 // FUNCTION: LEGOBATMAN 0x0069d320
 i32 Unk_0069d320(const char *text) { return (i32)strlen(text); }
+
+// Header inlines (<string>); their out-of-line copies are kept alive by
+// Unk_CharTraitsUser_unk_0069d2f0 below.
+// FUNCTION: LEGOBATMAN 0x0069d340
+#if 0
+char *std::char_traits<char>::_Copy_s(char *, size_t, const char *, size_t);
+#endif
+
+// FUNCTION: LEGOBATMAN 0x0069d370
+#if 0
+char *std::char_traits<char>::_Move_s(char *, size_t, const char *, size_t);
+#endif
+
+#pragma inline_depth(0)
+void Unk_CharTraitsUser_unk_0069d2f0(char *dst, size_t size, const char *src,
+                                     size_t count) {
+  std::char_traits<char>::_Copy_s(dst, size, src, count);
+  std::char_traits<char>::_Move_s(dst, size, src, count);
+}
+#pragma inline_depth()
 
 // Constructor of an unidentified class: clears its only dword.
 struct Unk0069d3a0 {
@@ -199,6 +220,31 @@ struct ShaderParserBranchNode : ShaderParserNode { // size 0x14
   ShaderParserNode *if_false;                      // 0xc
   ShaderConditionNode *condition;                  // 0x10
   ShaderParserBranchNode(ShaderConditionNode *condition);
+};
+
+struct ShaderParserMacroNode : ShaderParserNode { // size 0x10
+  char *name;                                     // 0x8
+  char *value;                                    // 0xc
+  ShaderParserMacroNode(char *name, char *value);
+};
+
+struct ShaderParserReference : ShaderParserNode { // size 0x14
+  u32 flags;                                      // 0x8
+  i32 alias_depth;                                // 0xc
+  char *name;                                     // 0x10
+  ShaderParserReference(u32 flags, i32 alias_depth, char *name);
+};
+
+struct ShaderParserTextNode : ShaderParserNode { // size 0x10
+  char *bytes;                                   // 0x8
+  i32 count;                                     // 0xc
+  ShaderParserTextNode(char *bytes, i32 count);
+};
+
+struct ShaderParserInclude {            // size 0x14
+  const char *name;                     // 0x0
+  ShaderCompilerBufferAllocator buffer; // 0x4
+  ShaderParserInclude(const char *name, i32 size);
 };
 
 struct ShaderParserUndefNode : ShaderParserNode { // size 0xc
@@ -369,6 +415,11 @@ ShaderParserBranchNode::ShaderParserBranchNode(ShaderConditionNode *condition)
     : ShaderParserNode(0), if_true(NULL), if_false(NULL), condition(condition) {
 }
 
+// from saga-pc nu2api/shader_parser.cpp
+// FUNCTION: LEGOBATMAN 0x0069d5a0
+ShaderParserMacroNode::ShaderParserMacroNode(char *name, char *value)
+    : ShaderParserNode(1), name(name), value(value) {}
+
 // FUNCTION: LEGOBATMAN 0x0069d5c0
 ShaderParserUndefNode::ShaderParserUndefNode(char *name)
     : ShaderParserNode(2), name(name) {}
@@ -382,6 +433,12 @@ ShaderParserDeclaration::ShaderParserDeclaration(
       name(name), semantic(semantic), custom_semantic(custom_semantic),
       vertex_register(vertex_register), pixel_register(pixel_register) {}
 
+// from saga-pc nu2api/shader_parser.cpp
+// FUNCTION: LEGOBATMAN 0x0069d630
+ShaderParserReference::ShaderParserReference(u32 flags, i32 alias_depth,
+                                             char *name)
+    : ShaderParserNode(4), flags(flags), alias_depth(alias_depth), name(name) {}
+
 // FUNCTION: LEGOBATMAN 0x0069d660
 ShaderParserEmit::ShaderParserEmit(u32 flags)
     : ShaderParserNode(6), flags(flags) {}
@@ -389,6 +446,16 @@ ShaderParserEmit::ShaderParserEmit(u32 flags)
 // FUNCTION: LEGOBATMAN 0x0069d680
 ShaderParserToggle::ShaderParserToggle(u8 enabled)
     : ShaderParserNode(5), enabled(enabled) {}
+
+// from saga-pc nu2api/shader_parser.cpp
+// FUNCTION: LEGOBATMAN 0x0069d6a0
+ShaderParserTextNode::ShaderParserTextNode(char *bytes, i32 count)
+    : ShaderParserNode(7), bytes(bytes), count(count) {}
+
+// from saga-pc nu2api/shader_parser.cpp
+// FUNCTION: LEGOBATMAN 0x0069d6c0
+ShaderParserInclude::ShaderParserInclude(const char *name, i32 size)
+    : name(name), buffer(size, true) {}
 
 // TCS layout: Tokenizer::Token is the lexical slice.
 struct Tokenizer {

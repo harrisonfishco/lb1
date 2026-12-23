@@ -669,6 +669,15 @@ static void FUN_0040e670(char *obj) {
   d[2] = g_unk00ab0574;
 }
 
+// FUNCTION: LEGOBATMAN 0x0040e790
+i32 FUN_0040e790(char *obj) {
+  char *p = *(char **)(obj + 0x1148);
+  if (p != 0 && p[0x189] == 0) {
+    return 1;
+  }
+  return 0;
+}
+
 struct Unk0040e990Ent {
   i32 f0;
   char pad4[0xc];

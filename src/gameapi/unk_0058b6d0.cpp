@@ -19,10 +19,22 @@ static void NuMtxSetTransInline(f32 *m, f32 *v);
 
 struct Unk005890d0 {
   char *Get(i32 index);
+  i32 Unk_005890e0(i32 count);
+  i32 Unk_00589100(i32 count);
 };
 
 // FUNCTION: LEGOBATMAN 0x005890d0
 char *Unk005890d0::Get(i32 index) { return (char *)this + index * 16; }
+
+// FUNCTION: LEGOBATMAN 0x005890e0
+i32 Unk005890d0::Unk_005890e0(i32 count) {
+  return (count - 1 > 0 ? count - 1 : 0) / 32;
+}
+
+// FUNCTION: LEGOBATMAN 0x00589100
+i32 Unk005890d0::Unk_00589100(i32 count) {
+  return ((count - 1 > 0 ? count - 1 : 0) / 32 + 1) * 32;
+}
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00588c90
@@ -96,6 +108,22 @@ static void FUN_00588e50(V3 *q0, V3 *q1, V3 *q2, V3 *q3, V3 *q4, V3 *q5) {
 
 extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction,
                                     const NUVEC4 *intensity);
+i32 NuRndrSetAmbientLightPS(NUVEC *colour);
+
+struct Unk4a84c0Vec {
+  f32 x, y, z;
+};
+// GLOBAL: LEGOBATMAN 0x029f1b40
+extern Unk4a84c0Vec g_unk029f1b40;
+
+// FUNCTION: LEGOBATMAN 0x00588f10
+static __declspec(noinline) i32 FUN_00588f10(Unk4a84c0Vec *colour) {
+  g_unk029f1b40 = *colour;
+  return NuRndrSetAmbientLightPS((NUVEC *)colour);
+}
+
+// Keeps FUN_00588f10 alive and static until its caller is in this file.
+void Unk_InlineUser_00588f10(Unk4a84c0Vec *colour) { FUN_00588f10(colour); }
 
 // GLOBAL: LEGOBATMAN 0x029f1bdc
 extern NUVEC g_unk029f1bdc;
@@ -1707,6 +1735,14 @@ void FUN_0058b970(Unk0058b970Elem *e) {
   memset(e, 0, 0x4c);
 }
 
+// GLOBAL: LEGOBATMAN 0x0095e23c
+static NUVEC g_unk0095e23c = {0.1f, 0.1f, 0.1f};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058b9d0
+void rtlSetShadowFlickerScale(NUVEC *scale) { g_unk0095e23c = *scale; }
+
 // GLOBAL: LEGOBATMAN 0x0095e238
 extern f32 g_unk0095e238;
 
@@ -2048,6 +2084,23 @@ static void FUN_0058c100(char *d, RTL_LIGHT *light, f32 v, i32 flag) {
 }
 
 // from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058c2b0
+static __declspec(noinline) void InsertAntiLight(RTL_LIGHT *light,
+                                                 RTL_DATA *data, f32 strength) {
+  if (data->anti_light_count < 3) {
+    data->anti_lights[data->anti_light_count] = light;
+    data->anti_strengths[data->anti_light_count] = strength;
+    ++data->anti_light_count;
+  }
+}
+
+// Keeps InsertAntiLight alive and static until its caller (0x58cc00) is in
+// this file.
+void Unk_InlineUser_0058c2b0(RTL_LIGHT *light, RTL_DATA *data, f32 strength) {
+  InsertAntiLight(light, data, strength);
+}
+
+// from saga-pc gameapi/rtl.cpp
 // from saga-pc gameapi/rtl.cpp
 // FUNCTION: LEGOBATMAN 0x0058c2d0
 static f32 ApplyAntilights(RTL_LIGHT *light, RTL_DATA *lighting_data,
@@ -2142,7 +2195,6 @@ static __inline void NuVecClear(NUVEC *v) { v->x = v->y = v->z = 0.0f; }
 extern "C" i32 dat_029f1b40;
 extern "C" i32 dat_029f1b44;
 extern "C" i32 dat_029f1b48;
-i32 NuRndrSetAmbientLightPS(const void *colour);
 // FUNCTION: LEGOBATMAN 0x0058c440
 void FUN_0058c440(char *obj) {
   FUN_00588d90((V3 *)(obj + 0xd4), (V3 *)(obj + 0xb0), (V3 *)(obj + 0xe0),
@@ -2151,7 +2203,7 @@ void FUN_0058c440(char *obj) {
   dat_029f1b40 = amb[0];
   dat_029f1b44 = amb[1];
   dat_029f1b48 = amb[2];
-  NuRndrSetAmbientLightPS(amb);
+  NuRndrSetAmbientLightPS((NUVEC *)amb);
 }
 
 // FUNCTION: LEGOBATMAN 0x0058c4b0
@@ -2635,8 +2687,6 @@ void FUN_0058cc00(void *a, void *b, void *c, i32 d, i32 e, void *f, i32 g,
 
 void NuVecLerp(nuvec_s *out, nuvec_s *a, nuvec_s *b, f32 t);
 
-// GLOBAL: LEGOBATMAN 0x0095e23c
-extern NUVEC g_unk0095e23c;
 extern f32 g_unk00a37484;
 f32 NuRandFloat(void);
 

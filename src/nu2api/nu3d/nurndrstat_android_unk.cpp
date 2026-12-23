@@ -1018,8 +1018,41 @@ void PCFogSetColour(u32 colour) {
 // FUNCTION: LEGOBATMAN 0x006eccc0
 void Unk_006eccc0(u32 value) { PCDeviceSetRenderState(0x26, value); }
 
+// FUNCTION: LEGOBATMAN 0x006eccd0
+void PCFogSuppressColour(void) {
+  if (g_unk029dccb8 == 0) {
+    PCDeviceSetRenderState(0x22, 0);
+  }
+  g_unk029dccb8 = 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006eccf0
+void PCFogRestoreColour(void) {
+  if (g_unk029dccb8 != 0) {
+    PCDeviceSetRenderState(0x22, g_unk029965ac);
+    g_unk029dccb8 = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006ecd20
+void PCFogSetRange(u32 start, u32 end) {
+  PCDeviceSetRenderState(0x24, start);
+  PCDeviceSetRenderState(0x25, end);
+}
+
 // FUNCTION: LEGOBATMAN 0x006ecd40
 void Unk_006ecd40(u32 value) { PCDeviceSetRenderState(0x26, value); }
+
+// GLOBAL: LEGOBATMAN 0x029dccb4
+extern i32 PCFogEnabled;
+
+// FUNCTION: LEGOBATMAN 0x006ecd50
+i32 PCFogSetEnabled(i32 enable) {
+  i32 previous = PCFogEnabled;
+  PCFogEnabled = enable != 0;
+  PCDeviceSetRenderState(0x1c, PCFogEnabled);
+  return previous;
+}
 
 // FUNCTION: LEGOBATMAN 0x006ecd80
 i32 Unk_006ecd80(void) {
@@ -1398,6 +1431,18 @@ i32 Unk_006ed460(void) {
 
 // FUNCTION: LEGOBATMAN 0x006ed480
 void Unk_006ed480(void) {}
+
+struct Unk73ab20Hier;
+struct numtx_s;
+typedef numtx_s NUMTX;
+i32 FUN_0073ab20(Unk73ab20Hier *hier, NUMTX *world, i32 render_count,
+                 i16 *render_indices, NUMTX *joints, void **weights, i32 flags);
+
+// FUNCTION: LEGOBATMAN 0x006ed4b0
+i32 Unk_006ed4b0(Unk73ab20Hier *hier, NUMTX *world, i32 render_count,
+                 i16 *render_indices, NUMTX *joints) {
+  return FUN_0073ab20(hier, world, render_count, render_indices, joints, 0, 0);
+}
 
 // FUNCTION: LEGOBATMAN 0x006ed500
 void Unk_006ed500(void) {}

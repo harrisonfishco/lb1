@@ -1387,6 +1387,27 @@ static __declspec(noinline) void PcItemInit(PcDlItem *item, u8 type, u8 op,
   PcItemSetOpCases(item, op);
 }
 
+struct PcDlStream {
+  u8 pad0[0x24];
+  PcDlItem *cursor; // 0x24
+};
+
+// FUNCTION: LEGOBATMAN 0x006eae90
+static __declspec(noinline) PcDlItem *PcStreamAdd(PcDlStream *s, u8 type,
+                                                  void *next) {
+  s->cursor->type = type;
+  s->cursor->id = 3;
+  s->cursor->next = next;
+  s->cursor++;
+  return s->cursor - 1;
+}
+
+// Keeps PcStreamAdd alive and static; the exe has no reference to it.
+void Unk_InlineUser_006eae90(PcDlStream *s, u8 *type, void **next) {
+  PcStreamAdd(s, type[0], next[0]);
+  PcStreamAdd(s + 1, type[1], next[1]);
+}
+
 // Keeps PcItemInit alive and static; the exe has no reference to it.
 void Unk_InlineUser_006eaec0(PcDlItem *item, u8 *op, void **next) {
   PcItemInit(item, op[0], op[1], next[0]);
@@ -1604,6 +1625,21 @@ void FUN_006eb340(void) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00b10518
+extern i32 g_unk00b10518;
+// GLOBAL: LEGOBATMAN 0x00b10514
+extern i32 g_unk00b10514;
+// GLOBAL: LEGOBATMAN 0x00b102e2
+extern u16 g_unk00b102e2;
+
+// FUNCTION: LEGOBATMAN 0x006eb420
+void FUN_006eb420(i32 value) {
+  g_unk00b10518 = value;
+  PCRndrGlobalId += 1;
+  g_unk00b102e2 += 1;
+  g_unk00b10514 = 0;
+}
+
 struct Unk6eb4c0Out {
   VuVec pos;
   VuVec a[3];
@@ -1626,14 +1662,9 @@ struct Unk6eb4c0Src {
 };
 struct RndrGlobal;
 
-// GLOBAL: LEGOBATMAN 0x00b10518
-extern i32 g_unk00b10518;
-
 // FUNCTION: LEGOBATMAN 0x006eb450
 i32 Unk_006eb450(void) { return g_unk00b10518; }
 
-// GLOBAL: LEGOBATMAN 0x00b10514
-extern i32 g_unk00b10514;
 // GLOBAL: LEGOBATMAN 0x00b1051c
 extern f32 g_unk00b1051c;
 // GLOBAL: LEGOBATMAN 0x00b10520
@@ -1646,8 +1677,6 @@ extern f32 g_unk00b10528;
 extern f32 g_unk00b1052c;
 // GLOBAL: LEGOBATMAN 0x00b10530
 extern f32 g_unk00b10530;
-// GLOBAL: LEGOBATMAN 0x00b102e2
-extern u16 g_unk00b102e2;
 
 // FUNCTION: LEGOBATMAN 0x006eb460
 void NuRndrStateSetFogState(f32 near_distance, f32 far_distance, u32 colour,

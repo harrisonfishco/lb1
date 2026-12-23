@@ -929,6 +929,22 @@ void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage) {
   }
 }
 
+// ID3DXEffect, down to the one method used here.
+struct PCTexEffect;
+struct PCTexEffectVt {
+  u8 pad00[0xd0];
+  i32(__stdcall *SetTexture)(PCTexEffect *, const char *, void *);
+};
+struct PCTexEffect {
+  PCTexEffectVt *vt;
+};
+
+// FUNCTION: LEGOBATMAN 0x006e52e0
+void PCGraphicsEffectSetTexture(PCEffectTexView *texture, PCTexEffect *effect,
+                                const char *parameter) {
+  effect->vt->SetTexture(effect, parameter, texture->resource);
+}
+
 extern i32 dat_00b10a48;
 extern i32 dat_00b10a4c;
 extern i32 dat_00b10a50;
@@ -2261,6 +2277,33 @@ void NuTexUnk006e6fa0(float f) { NuUnk0069ca10(f); }
 // FUNCTION: LEGOBATMAN 0x006e6fb0
 void Unk_006e6fb0(void) {}
 
+extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data,
+                                                  u32 count);
+extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
+                                                 u32 count);
+
+// FUNCTION: LEGOBATMAN 0x006e6fe0
+static __declspec(noinline) void Unk_006e6fe0(u32 reg, i32 floats,
+                                              const f32 *data) {
+  PCDeviceSetVertexShaderConstantsF(reg, data, (floats + 3) / 4);
+}
+
+// Keeps Unk_006e6fe0 alive and static until its caller is in this file.
+void Unk_InlineUser_006e6fe0(u32 reg, i32 floats, const f32 *data) {
+  Unk_006e6fe0(reg, floats, data);
+}
+
+// FUNCTION: LEGOBATMAN 0x006e7000
+static __declspec(noinline) void Unk_006e7000(u32 reg, i32 floats,
+                                              const f32 *data) {
+  PCDeviceSetPixelShaderConstantsF(reg, data, (floats + 3) / 4);
+}
+
+// Keeps Unk_006e7000 alive and static until its caller is in this file.
+void Unk_InlineUser_006e7000(u32 reg, i32 floats, const f32 *data) {
+  Unk_006e7000(reg, floats, data);
+}
+
 // FUNCTION: LEGOBATMAN 0x006e7020
 static void FUN_006e7020(void **pair) {
   if (pair) {
@@ -2311,6 +2354,16 @@ extern char g_unk012449d0[];
 void Unk_006e7090(void) {
   g_nutex_029dcbec = 0;
   g_nutex_029dcbf0 = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e70a0
+void __stdcall Unk_006e70a0(u32 reg, const f32 *data, i32 floats) {
+  PCDeviceSetVertexShaderConstantsF(reg, data, (floats + 3) / 4);
+}
+
+// FUNCTION: LEGOBATMAN 0x006e70d0
+void __stdcall Unk_006e70d0(u32 reg, const f32 *data, i32 floats) {
+  PCDeviceSetPixelShaderConstantsF(reg, data, (floats + 3) / 4);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e7100
@@ -2862,6 +2915,35 @@ static void PCGraphicsError(...) {
   *out = 0;
 }
 
+// The copies of NuQFntMapLookup inlined into NuQFntCreateBitmap. Calling it
+// from the lookup itself widens the u16 returns, so the body is repeated.
+static __forceinline u16 NuQFntMapFind(VUCHARIDX *map, i32 count, u16 unicode) {
+  for (u16 i = 0; i < count; i++) {
+    if (map[i].unicode == unicode) {
+      return map[i].index;
+    }
+  }
+  return 0xffff;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006e7a00
+static __declspec(noinline) u16 NuQFntMapLookup(VUCHARIDX *map, i32 count,
+                                                u16 unicode) {
+  for (u16 i = 0; i < count; i++) {
+    if (map[i].unicode == unicode) {
+      return map[i].index;
+    }
+  }
+  return 0xffff;
+}
+
+// Keeps NuQFntMapLookup alive and static until its caller is in this file.
+u16 Unk_InlineUser_006e7a00(VUCHARIDX *map, i32 count, u16 unicode) {
+  return NuQFntMapLookup(map, count, unicode);
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e7a30
@@ -2992,15 +3074,6 @@ static inline void NuQFntScanReset(void) {
   NuQFntScanX = 0;
 }
 
-static inline u16 NuQFntMapLookup(VUCHARIDX *map, i32 count, u16 unicode) {
-  for (u16 i = 0; i < count; i++) {
-    if (map[i].unicode == unicode) {
-      return map[i].index;
-    }
-  }
-  return 0xffff;
-}
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e7bf0
@@ -3129,7 +3202,7 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline,
     // Lower case letters without a cell borrow the upper case glyph.
     for (c = 'a'; c <= 'z'; c++) {
       if (map[c].unicode == 0xffff) {
-        glyph = NuQFntMapLookup(map, count, NuToUpper((u8)c));
+        glyph = NuQFntMapFind(map, count, NuToUpper((u8)c));
         if (glyph != 0xffff) {
           NuQFntMapAdd(map, c, (u16)c, glyph);
           if (max_count <= c) {
@@ -3140,22 +3213,22 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline,
     }
     // Accented lower case letters fall back to their upper case forms.
     for (c = 0xe0; c <= 0xff; c++) {
-      if (NuQFntMapLookup(map, index, (u16)c) == 0xffff) {
-        glyph = NuQFntMapLookup(map, count, NuToUpper((u8)c));
+      if (NuQFntMapFind(map, index, (u16)c) == 0xffff) {
+        glyph = NuQFntMapFind(map, count, NuToUpper((u8)c));
         if (glyph != 0xffff) {
           index = NuQFntMapAdd(map, index, (u16)c, glyph);
         }
       }
     }
     // Curly quotes reuse the apostrophe.
-    if (NuQFntMapLookup(map, index, 0x91) == 0xffff) {
-      glyph = NuQFntMapLookup(map, count, '\'');
+    if (NuQFntMapFind(map, index, 0x91) == 0xffff) {
+      glyph = NuQFntMapFind(map, count, '\'');
       if (glyph != 0xffff) {
         index = NuQFntMapAdd(map, index, 0x91, glyph);
       }
     }
-    if (NuQFntMapLookup(map, index, 0x92) == 0xffff) {
-      glyph = NuQFntMapLookup(map, count, '\'');
+    if (NuQFntMapFind(map, index, 0x92) == 0xffff) {
+      glyph = NuQFntMapFind(map, count, '\'');
       if (glyph != 0xffff) {
         index = NuQFntMapAdd(map, index, 0x92, glyph);
       }

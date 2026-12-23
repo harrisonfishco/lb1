@@ -244,6 +244,22 @@ void PC_SHADER_PARAMETER_LOCAL::SetFloat3(const f32 *values) {
     PCDeviceSetPixelShaderConstantsF(register_index, values, 1);
   }
 }
+// Bump allocator with the cursor at 0x4.
+struct Unk00697a90Buffer {
+  i32 f0;
+  u32 cursor;
+};
+
+// FUNCTION: LEGOBATMAN 0x00697a90
+u32 Unk_00697a90(i32 size, Unk00697a90Buffer *buffer, i32 align) {
+  if (align <= 0) {
+    align = size < 0x10 ? size : 0x10;
+  }
+  u32 ptr = (buffer->cursor + align - 1) & ~(align - 1);
+  buffer->cursor = ptr + size;
+  return ptr;
+}
+
 // FUNCTION: LEGOBATMAN 0x00697ad0
 ShaderLexicalClassesHolder::ShaderLexicalClassesHolder() {
   ShaderLexicalClassesInit();

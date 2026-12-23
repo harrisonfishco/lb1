@@ -8,6 +8,7 @@
 // windows.h
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include <stdio.h>
 #include <string.h>
 #include <windows.h>
 
@@ -80,6 +81,13 @@ public:
   unsigned char alternate[0xc]; // 0x320, the decoded WAVEFORMATEX
   u16 block_align;              // 0x32c
 };
+
+// FUNCTION: LEGOBATMAN 0x0053ab30
+i32 Unk_0053ab30(void *f, __int64 offset, i32 whence) {
+  if (f == 0)
+    return -1;
+  return fseek((FILE *)f, (long)offset, whence);
+}
 
 // FUNCTION: LEGOBATMAN 0x0053ab50
 OggReader::OggReader() {
@@ -356,6 +364,13 @@ HRESULT OggReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
 }
 
 // SYNTHETIC: LEGOBATMAN 0x0053b2f0 OggReader::`scalar deleting destructor'
+
+// FUNCTION: LEGOBATMAN 0x0053b310
+i32 Unk_0053b310(void *datasource, __int64 offset, i32 whence) {
+  if (datasource == 0)
+    return -1;
+  return fseek((FILE *)datasource, (long)offset, whence);
+}
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.

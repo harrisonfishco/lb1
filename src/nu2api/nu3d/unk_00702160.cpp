@@ -106,6 +106,7 @@ struct Unk7022b0Entry {
 struct Unk7022b0Table {
   Unk7022b0Entry e[256];
   i32 FUN_007022b0(const char *name, i32 value);
+  i32 FUN_00702340(const char *name);
 };
 
 // FUNCTION: LEGOBATMAN 0x007022b0
@@ -126,6 +127,17 @@ i32 Unk7022b0Table::FUN_007022b0(const char *name, i32 value) {
       p->value = value;
       return p - e;
     }
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00702340
+i32 Unk7022b0Table::FUN_00702340(const char *name) {
+  i32 h = FUN_007021e0(NuStrLen(name), (const i16 *)name);
+  Unk7022b0Entry *end = e + 256;
+  for (Unk7022b0Entry *p = e; p < end; p++) {
+    if (p->count > 0 && p->hash == h)
+      return p - e;
   }
   return -1;
 }
@@ -527,6 +539,9 @@ static __forceinline u32 Unk703550Face(f32 *fr) {
     return 1;
   return 3;
 }
+
+// FUNCTION: LEGOBATMAN 0x00703510
+i32 FUN_00703510(f32 *v) { return Unk703550Face(v); }
 
 // STUB: LEGOBATMAN 0x00703550
 void FUN_00703550(Unk703550View *a, f32 *v, f32 *out) {

@@ -1956,6 +1956,18 @@ void NuGCutSceneSysPostBackgroundLoad_006c91b0();
 // FUNCTION: LEGOBATMAN 0x0061b960
 void bgAckStreamCutScene_0061b960(void *param) { g_streamCutIssued_acb7fc = 0; }
 
+// GLOBAL: LEGOBATMAN 0x009d5844
+extern volatile i32 g_unk009d5844;
+void instNuGCutSceneServiceLoad(void);
+
+// FUNCTION: LEGOBATMAN 0x0061b970
+void bgLoadStreamCutScene_0061b970(void *param) {
+  if (g_cutSceneLoadingInstance_ad7578) {
+    Unk_00618700((char *)g_unk009d5844);
+    instNuGCutSceneServiceLoad();
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0061b990
 void CutScenes_BGLoadManager() {
   if (g_cutSceneLoadingInstance_ad7578 != 0 && g_streamCutIssued_acb7fc == 0) {

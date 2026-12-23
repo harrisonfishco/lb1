@@ -1407,6 +1407,28 @@ void FUN_00721340(NUDISPLAY_LIST_VIEW *scene) {
   }
 }
 
+struct Unk007213b0Data {
+  char pad0[0x12c];
+  u8 *bits;
+};
+struct Unk007213b0Obj {
+  char pad0[0x10];
+  i32 count;
+  char pad14[0x64];
+  Unk007213b0Data *data; // 0x78
+};
+
+// FUNCTION: LEGOBATMAN 0x00721380
+void __fastcall FUN_00721380(Unk007213b0Obj *o) {
+  memset(o->data->bits, 0, (o->count + 7) / 8);
+}
+
+// FUNCTION: LEGOBATMAN 0x007213b0
+void __fastcall FUN_007213b0(u32 i, Unk007213b0Obj *o) {
+  u32 byte = i >> 3;
+  o->data->bits[byte] |= 1 << (i - byte * 8);
+}
+
 // FUNCTION: LEGOBATMAN 0x007213d0
 static void FUN_007213d0(Unk007213d0 *self) {
   if (self->vals == NULL) {

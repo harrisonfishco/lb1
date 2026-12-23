@@ -133,6 +133,14 @@ void FUN_00507330(void) {
   }
 }
 
+extern i32 door_gizmotype_id;
+
+// FUNCTION: LEGOBATMAN 0x005073c0
+void EvilDocks_C_Reset(WORLDINFO_s *world) {
+  g_unk009ca180 = (u8 **)GizmoFindByName(world->gizmoSys2b0c, door_gizmotype_id,
+                                         "door_c_to_b1");
+}
+
 // FUNCTION: LEGOBATMAN 0x005073f0
 void EvilDocks_C_AlwaysUpdate(WORLDINFO_s *world) {
   u8 *o;

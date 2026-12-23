@@ -51,6 +51,14 @@ i32 NetCharMatches(NetCharView *p, i32 v) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x004db990
+void Unk_004db990(NetCharView *p, i32 v) {
+  if (p) {
+    p->v9db = g_unk0096053c;
+    p->v9d0 = v;
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/netplay.cpp
 // FUNCTION: LEGOBATMAN 0x004db9c0
@@ -126,12 +134,16 @@ i32 NETMESSAGE::MessageData::IsReferenced() const { return references > 0; }
 struct MessageDataPool {
   NETMESSAGE::MessageData items[4];
 
+  MessageDataPool();
   void ReleaseAll();
   ~MessageDataPool();
 };
 
 // FUNCTION: LEGOBATMAN 0x004dbac0
 void Unk_004dbac0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x004dbad0
+MessageDataPool::MessageDataPool() {}
 
 // SYNTHETIC: LEGOBATMAN 0x004dbb00 NETMESSAGE::MessageData::`scalar deleting destructor'
 

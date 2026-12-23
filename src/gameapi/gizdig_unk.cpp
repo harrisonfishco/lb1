@@ -21,6 +21,20 @@ static f32 NuCosApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x0063af30
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+extern "C" void *memset(void *dst, int value, unsigned int size);
+
+struct Unk0063af50Obj {
+  u8 pad0[0xb90];
+  void *fb90;
+};
+
+// FUNCTION: LEGOBATMAN 0x0063af50
+void Unk_0063af50(Unk0063af50Obj *obj) {
+  if (obj->fb90) {
+    memset(obj->fb90, 0, 0x630);
+  }
+}
+
 typedef struct nufpcomjmp_s {
   char *fn_name;
   void (*fn)(NUFPAR *parser);

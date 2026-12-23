@@ -74,6 +74,14 @@ i32 FindSfxByName(const char *name, i32 n) {
   return -1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00558e80
+char *FUN_00558e80(i32 sfx_id) {
+  if (sfx_id >= 0 && g_soundInfo != 0) {
+    return g_soundInfo[sfx_id].sfx_name;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00558ea0
 void SetSfxGlobalF32(f32 v) { debris_render_global_time = v; }
 
@@ -706,6 +714,14 @@ void fnReverb(NUFPAR *fpar) {
       reverb_defs[num_reverb_defs++].effect = effect;
     }
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x0055a180
+REVERBDEF *FUN_0055a180(i32 index) {
+  if (index >= 0 && index < num_reverb_defs) {
+    return &reverb_defs[index];
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x0055a1a0

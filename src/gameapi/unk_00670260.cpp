@@ -385,6 +385,18 @@ void MiniCut_UpdateStates(MiniCutWorld *world) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *WORLD;
+
+// FUNCTION: LEGOBATMAN 0x00670a80
+void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
+  if (active != 0) {
+    MINICUT *cut = (MINICUT *)gizmo->object;
+    GizMiniCut_Reset(cut, WORLD);
+    MiniCut_StartParts(cut);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00670b20
 ADDGIZMOTYPE *GizMiniCut_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00ad2970

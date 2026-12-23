@@ -26,6 +26,7 @@ public:
   i32 Find(const char *text, i32 start);
   bool MatchesAt(i32 start, const char *text);
   void OverwriteText(i32 start, const char *text);
+  void WriteBytes(i32 offset, const void *source, i32 count);
 
   void *buffer;   // 0x0
   i32 length;     // 0x4
@@ -972,4 +973,10 @@ void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
   for (; start < length && *text != 0; ++start, ++cursor, ++text) {
     *cursor = *text;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x00699ee0
+void ShaderCompilerBufferAllocator::WriteBytes(i32 offset, const void *source,
+                                               i32 count) {
+  memcpy((char *)buffer + offset, source, count);
 }

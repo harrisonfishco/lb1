@@ -2234,6 +2234,19 @@ Unk006f32e0::Unk006f32e0() {
   f904 = 0;
 }
 
+struct Unk006f3300Item {
+  char pad[0x90];
+};
+struct Unk006f3300Pool {
+  Unk006f3300Item items[16];
+  i32 Contains(Unk006f3300Item *item);
+};
+
+// FUNCTION: LEGOBATMAN 0x006f3300
+i32 Unk006f3300Pool::Contains(Unk006f3300Item *item) {
+  return (u32)(item - items) > 15 ? 0 : 1;
+}
+
 struct POST_SHADER_PROGRAM {
   char pad[16];
 };
@@ -2243,6 +2256,7 @@ struct POST_SHADER_PROGRAM_POOL {
   i32 cursor;
   POST_SHADER_PROGRAM *Allocate(void);
   POST_SHADER_PROGRAM_POOL *ResetPrograms();
+  i32 IsProgramOccupied(i32 index);
   void SetProgramOccupied(i32 index, bool set);
 };
 
@@ -2307,6 +2321,15 @@ Unk006f3440Cat Unk_006f3450(void) {
   return cat;
 }
 
+// FUNCTION: LEGOBATMAN 0x006f3460
+void Unk_006f3460(POST_VERTEX_SHADER_CACHE_ENTRY *first,
+                  POST_VERTEX_SHADER_CACHE_ENTRY *last,
+                  const POST_VERTEX_SHADER_CACHE_ENTRY *value) {
+  for (; first != last; ++first) {
+    *first = *value;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006f3490
 i32 Unk_006f3490(i32 a) { return a; }
 
@@ -2316,6 +2339,14 @@ Unk006f3440Cat Unk_006f34a0(void) {
   return cat;
 }
 
+// FUNCTION: LEGOBATMAN 0x006f34b0
+void Unk_006f34b0(Unk006f33b0Entry *first, Unk006f33b0Entry *last,
+                  const Unk006f33b0Entry *value) {
+  for (; first != last; ++first) {
+    *first = *value;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006f34e0
 i32 Unk_006f34e0(i32 a) { return a; }
 
@@ -2323,6 +2354,22 @@ i32 Unk_006f34e0(i32 a) { return a; }
 Unk006f3440Cat Unk_006f34f0(void) {
   Unk006f3440Cat cat;
   return cat;
+}
+
+struct Unk006f3500Pool {
+  char programs[0x900];
+  i8 occupied[8];
+  i32 IsProgramOccupied(i32 index);
+};
+
+// FUNCTION: LEGOBATMAN 0x006f3500
+i32 Unk006f3500Pool::IsProgramOccupied(i32 index) {
+  return (occupied[index >> 3] >> (index & 7)) & 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006f3520
+i32 POST_SHADER_PROGRAM_POOL::IsProgramOccupied(i32 index) {
+  return ((i8)occupied[index >> 3] >> (index & 7)) & 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006f3540

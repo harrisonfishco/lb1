@@ -169,6 +169,22 @@ static __declspec(noinline) i32 *Unk_0060fdd0(Unk_0060fdd0_s *p) {
 // Keeps Unk_0060fdd0 alive and static until its caller is in this file.
 i32 *Unk_InlineUser_0060fdd0(Unk_0060fdd0_s *p) { return Unk_0060fdd0(p); }
 
+struct Unk_0060fde0_s {
+  f32 x;
+  f32 y;
+  f32 z;
+  f32 w;
+  Unk_0060fde0_s(const Unk_0060fde0_s &v);
+};
+
+// FUNCTION: LEGOBATMAN 0x0060fde0
+Unk_0060fde0_s::Unk_0060fde0_s(const Unk_0060fde0_s &v) {
+  x = v.x;
+  y = v.y;
+  z = v.z;
+  w = v.w;
+}
+
 // FUNCTION: LEGOBATMAN 0x0060fe00
 PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) {
   SetGeometryBasisVector(*this, vector.x, vector.y, vector.z, vector.w);
@@ -426,7 +442,8 @@ f32 *Unk_00610250(i32 i) { return &g_unk00acae00[i * 16]; }
 
 struct Unk610260Item {
   char *name;
-  char pad[0x28];
+  char pad[0x18];
+  char unk1c[0x10];
 };
 struct Unk610260Chars {
   char pad[0x38];
@@ -444,6 +461,26 @@ void *Unk_FindItemType_00610260(i32 i) {
   }
   i32 t = (u16)PlayerItemType_FindIXFromName(it->name);
   return PlayerItemType_FindFromIx((i16)t);
+}
+
+// FUNCTION: LEGOBATMAN 0x006102a0
+void *Unk_006102a0(i32 i) {
+  Unk610260Item *it = ((Unk610260Chars *)g_unk00acad34)->items +
+                      ((u16 *)g_unk009c59d0)[i * 30 + 3];
+  if (it != NULL) {
+    return it->unk1c;
+  }
+  return NULL;
+}
+
+// FUNCTION: LEGOBATMAN 0x006102d0
+char *Unk_006102d0(i32 i) {
+  Unk610260Item *it = ((Unk610260Chars *)g_unk00acad34)->items +
+                      ((u16 *)g_unk009c59d0)[i * 30 + 3];
+  if (it != NULL) {
+    return it->name;
+  }
+  return NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x00610300

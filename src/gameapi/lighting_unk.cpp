@@ -61,6 +61,17 @@ static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0,
                                direction2, colour2);
 }
 
+// Out-of-line copy of LightingSetAmbientLight above (its callers inline it).
+// FUNCTION: LEGOBATMAN 0x0063daa0
+static i32 LightingSetAmbientLight(NUVEC *ambient);
+
+// Keeps that copy alive until a real caller keeps the call.
+#pragma inline_depth(0)
+void Unk_InlineUser_0063daa0(NUVEC *ambient) {
+  LightingSetAmbientLight(ambient);
+}
+#pragma inline_depth()
+
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 struct Unk_0063dda0Obj {
   char pad0[6];
@@ -1186,6 +1197,12 @@ void EnableShadowMapRendering(i32) {
 // FUNCTION: LEGOBATMAN 0x0063fb80
 extern "C" void SetSpotLightMode(void) { NuLightSpotFadeSet(0x80808080); }
 
+// FUNCTION: LEGOBATMAN 0x0063fba0
+void Unk_0063fba0(void) {
+  if (g_shadowsEnabled != 0 && g_shadowMethod == 2)
+    NuSpecialAddShadowLight(PCShadowCurrentLight);
+}
+
 // TCS layout, from saga-pc legoapi/menus/screens/store.h
 
 i32 AddToCollection(i32);
@@ -1257,6 +1274,21 @@ struct Unk_0063fc80Src {
   char pad1[0x59 - 0x30];
   u8 f59;
 };
+
+void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+
+struct Unk_0063fc50Obj {
+  char pad0[0x104];
+  variptr_u buf;     // 0x104
+  variptr_u buf_end; // 0x108
+  char pad1[0x2b00 - 0x10c];
+  void *set; // 0x2b00
+};
+
+// FUNCTION: LEGOBATMAN 0x0063fc50
+void Unk_0063fc50(Unk_0063fc50Obj *o) {
+  o->set = GameBufferAlloc(&o->buf, &o->buf_end, 0x6c);
+}
 
 // FUNCTION: LEGOBATMAN 0x0063fc80
 void FUN_0063fc80(Unk_0063fc80Owner *o, Unk_0063fc80Src *s, i32 id) {
@@ -1783,6 +1815,21 @@ i32 Collection_Got(i32 id) {
     return 0;
   return result;
 }
+
+void FUN_006921e0(NUMTX *m, i32 *a);
+
+// FUNCTION: LEGOBATMAN 0x00641990
+static void Unk_00641990(NUMTX *m, i32 x, i32 y) {
+  i32 angles[3];
+  angles[0] = x;
+  angles[1] = y;
+  FUN_006921e0(m, angles);
+}
+
+// Keeps Unk_00641990 alive and static until its caller is in this file.
+#pragma inline_depth(0)
+void Unk_InlineUser_00641990(NUMTX *m, i32 *a) { Unk_00641990(m, a[0], a[1]); }
+#pragma inline_depth()
 
 // FUNCTION: LEGOBATMAN 0x006419d0
 void InitSnakes(WORLDINFO_s *world) {

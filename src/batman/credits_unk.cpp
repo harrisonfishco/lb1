@@ -36,6 +36,24 @@ static void FUN_004a6350(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5) {
   FUN_006eaf90(a0, a1, a2, a3, a4, a5);
 }
 
+struct Unk4a84c0Vec {
+  f32 x, y, z;
+};
+i32 NuRndrSetAmbientLightPS(nuvec_s *colour);
+// GLOBAL: LEGOBATMAN 0x029f1b40
+extern Unk4a84c0Vec g_unk029f1b40;
+
+// FUNCTION: LEGOBATMAN 0x004a6440
+static __declspec(noinline) i32 Unk_004a6440(Unk4a84c0Vec *colour) {
+  g_unk029f1b40 = *colour;
+  return NuRndrSetAmbientLightPS((nuvec_s *)colour);
+}
+
+// Keeps Unk_004a6440 alive and static until its caller is in this file.
+i32 Unk_InlineUser_004a6440(Unk4a84c0Vec *colour) {
+  return Unk_004a6440(colour);
+}
+
 // FUNCTION: LEGOBATMAN 0x004a6470
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
@@ -1133,9 +1151,6 @@ struct Unk4a84c0Model {
   i32 pad8;
   i32 *anims;
 };
-struct Unk4a84c0Vec {
-  f32 x, y, z;
-};
 Unk4a84c0Model *APICharacterLoaded(i32 character_id);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                  f32 end_frame, i32 flag);
@@ -1160,7 +1175,6 @@ void NuMtxRotateY(numtx_s *m, i32 a);
 void NuMtxRotateZ(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-void NuRndrSetAmbientLightPS(nuvec_s *colour);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -1227,8 +1241,6 @@ extern f32 g_unk0093fa94;
 extern Unk4a84c0Vec g_unk0095fd38;
 // GLOBAL: LEGOBATMAN 0x0095ea64
 extern i32 g_unk0095ea64;
-// GLOBAL: LEGOBATMAN 0x029f1b40
-extern Unk4a84c0Vec g_unk029f1b40;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *g_unk00960894;
 // GLOBAL: LEGOBATMAN 0x00ab093c

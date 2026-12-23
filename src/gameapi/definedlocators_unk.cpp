@@ -171,6 +171,14 @@ void NuFParDestroy(DLFPar *parser);
 i32 Text_StripComments(char *text, char *destination, i32 separators);
 i32 CharIDFromName(char *name);
 
+// FUNCTION: LEGOBATMAN 0x00620b00
+char *DefinedLocator_GetName(i16 i) {
+  if (DefinedLocatorNames && i >= 0 && i < DefinedLocatorCount) {
+    return DefinedLocatorNames[i];
+  }
+  return 0;
+}
+
 // from saga legoapi/characters/core/charconfig.cpp
 // FUNCTION: LEGOBATMAN 0x00620b30
 static i32 RedirectTextFile(char *text, char *filename, i32 name_size,

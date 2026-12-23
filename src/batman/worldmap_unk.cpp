@@ -252,6 +252,7 @@ extern char g_unk009cf69c[]; // shared name buffer
 struct __declspec(align(16)) VuVec {
   f32 x, y, z, w;
   VuVec DividedBy(f32 s) const;
+  VuVec &operator-=(const VuVec &v);
 };
 
 // FUNCTION: LEGOBATMAN 0x00518470
@@ -262,6 +263,14 @@ VuVec VuVec::DividedBy(f32 s) const {
   r.y = y * inv;
   r.z = z * inv;
   return r;
+}
+
+// FUNCTION: LEGOBATMAN 0x005184c0
+VuVec &VuVec::operator-=(const VuVec &v) {
+  x -= v.x;
+  y -= v.y;
+  z -= v.z;
+  return *this;
 }
 
 struct ThisRet_00518560 {
@@ -383,6 +392,15 @@ struct Unk_005185c0_s {
 // FUNCTION: LEGOBATMAN 0x005185c0
 i32 Unk_005185c0_s::Get() { return value; }
 
+static __forceinline u32 Unk_Pack(i32 r, i32 g, i32 b, i32 a) {
+  return ((((a & 0xff) << 8 | (b & 0xff)) << 8 | (g & 0xff)) << 8) | (r & 0xff);
+}
+
+// FUNCTION: LEGOBATMAN 0x005185d0
+u32 __stdcall Unk_005185d0(f32 r, f32 g, f32 b, u8 a) {
+  return Unk_Pack((i32)(r * 255.0), (i32)(g * 255.0), (i32)(b * 255.0), a);
+}
+
 // FUNCTION: LEGOBATMAN 0x00518630
 u32 Color_00518630::Pack(u32 a) {
   struct C3 {
@@ -417,6 +435,23 @@ f32 SeekValF(f32 current, f32 target, f32 rate);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 i32 GetMenuID();
 
+struct Unk_005187e0_s {
+  i32 value; // 0x0
+  f32 scale; // 0x4
+  f32 f8;    // 0x8
+  f32 fc;    // 0xc
+  i32 f10;   // 0x10
+  void Init(i32 v, f32 s);
+};
+
+// FUNCTION: LEGOBATMAN 0x005187e0
+void Unk_005187e0_s::Init(i32 v, f32 s) {
+  f8 = fc = 0.0f;
+  f10 = 0;
+  value = v;
+  scale = s;
+}
+
 struct Unk_00518810_s {
   i32 value; // 0x0
   i32 Get();
@@ -445,6 +480,19 @@ struct Unk_00518840_s {
 
 // FUNCTION: LEGOBATMAN 0x00518840
 f32 Unk_00518840_s::Get() { return value; }
+
+struct Unk_00518850_s {
+  u8 unk_00[0x8];
+  f32 f8; // 0x8
+  f32 fc; // 0xc
+  f32 Ratio();
+};
+
+// FUNCTION: LEGOBATMAN 0x00518850
+f32 Unk_00518850_s::Ratio() {
+  f32 r = fc > 0.0f ? f8 / fc : 0.0f;
+  return r;
+}
 
 // FUNCTION: LEGOBATMAN 0x00519f60
 void WorldMap::RenderTrueHeroInfo(f32 dt) {

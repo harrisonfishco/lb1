@@ -360,6 +360,13 @@ void FUN_00503d50(void) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00503ee0
+void WayneVillainE_Update(WORLDINFO_s *world) {
+  if (g_unk009ca264 == 0) {
+    g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "Disco_Complete", 0);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00503f10
 i32 WayneVillainE_DiscoOn(void) {
   Unk00503f10View *m = (Unk00503f10View *)g_unk009ca264;
@@ -651,6 +658,14 @@ void RoofBottoms_A_Reset(WORLDINFO_s *world) {
   g_unk009cecc8 = CheckGizAIMessage(gizaimessagesys, "DropBomb", 0);
   g_unk009cec94 = 0.0f;
   g_unk009cec98 = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005093e0
+extern "C" void FUN_005093e0(PART_s *part) {
+  part->flags148 &= ~0x10;
+  if ((part->flags148 & 2) != 0) {
+    part->pos.y = part->radius + part->impact_position.y;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x00509410
@@ -1420,6 +1435,14 @@ void Unk_005104e0(void) { g_unk009cefb8->pad4 = 1; }
 
 // FUNCTION: LEGOBATMAN 0x005104f0
 void Unk_005104f0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x00510500
+void Unk_00510500(void) {
+  if (g_unk009cefb8 != 0) {
+    NuDynamicLight::destroy((NuDynamicLight *)g_unk009cefb8);
+  }
+  g_unk009cefb8 = 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00510530
 void Unk_00510530(void) {}
@@ -2983,6 +3006,7 @@ struct __declspec(align(16)) VuMtx {
   f32 t[4]; // 0x30
 
   void SetTranslation(const VuVector &v);
+  void FUN_00512c00(const VuVector &v);
   VuMtx FUN_00512c90(const VuMtx &b) const;
   void FUN_00512c30(i32 *rot);
   VuMtx &FUN_00512c50(const VuMtx &b);
@@ -3055,6 +3079,14 @@ void VuMtx::SetTranslation(const VuVector &v) {
     t[i] = src[i];
   }
   t[3] = 1.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x00512c00
+void VuMtx::FUN_00512c00(const VuVector &v) {
+  m[0] = v.x;
+  m[5] = v.y;
+  m[10] = v.z;
+  t[3] = v.w;
 }
 
 // FUNCTION: LEGOBATMAN 0x00512c30

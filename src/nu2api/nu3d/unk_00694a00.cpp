@@ -84,6 +84,7 @@ struct PC_SHADER_PARAMETER_LOCAL {
   void SetValues(i32 first_element, i32 count, const f32 *values);
   void SetClassValues(i32 first_element, i32 count, const f32 *values);
   void FUN_00694140(i32 first_element, i32 count, const f32 *values);
+  void FUN_006943b0(i32 first_element, i32 count, const f32 *values);
 };
 
 struct ShaderParamTableView {
@@ -104,6 +105,24 @@ void PC_SHADER_PARAMETER_LOCAL::SetValuesByType(i32 first_element, i32 count,
     return;
   case 3:
     p->FUN_00694140(first_element, count, values);
+    return;
+  case 4:
+    return;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006943b0
+void PC_SHADER_PARAMETER_LOCAL::FUN_006943b0(i32 first_element, i32 count,
+                                             const f32 *values) {
+  switch ((i32)(metadata << 4) >> 28) {
+  case 1:
+    SetValues(first_element, count, values);
+    return;
+  case 2:
+    SetClassValues(first_element, count, values);
+    return;
+  case 3:
+    SetTransposedMatrixValues(first_element, count, values);
     return;
   case 4:
     return;
@@ -384,6 +403,19 @@ i32 Unk_InlineUser_006947f0(i32 *a, i32 *b) {
   return Unk_00694800(a, b);
 }
 
+void FUN_00693b10(u32 *out, u32 a, u32 b);
+
+struct ShaderObjectKey {
+  u32 value; // 0x0
+  ShaderObjectKey(u32 a, u32 b);
+};
+
+// FUNCTION: LEGOBATMAN 0x00694810
+ShaderObjectKey::ShaderObjectKey(u32 a, u32 b) {
+  value = 0;
+  FUN_00693b10(&value, a, b);
+}
+
 struct Unk_00694840_s {
   u8 unk_00[0x4];
   i32 value; // 0x4
@@ -430,6 +462,14 @@ i32 Unk_00694880_s::Get() { return value; }
 
 // FUNCTION: LEGOBATMAN 0x00694890
 ShaderBuilderGen::~ShaderBuilderGen() { f208 = 0; }
+
+struct Unk_00694910_s : ShaderMtlDescFilter {
+  Unk_00694910_s(nushadermtldesc_s const *desc, i32 a, i32 b);
+};
+
+// FUNCTION: LEGOBATMAN 0x00694910
+Unk_00694910_s::Unk_00694910_s(nushadermtldesc_s const *desc, i32 a, i32 b)
+    : ShaderMtlDescFilter(desc, 0, a, b) {}
 
 struct Unk_00694940_s {
   u8 unk_00[0xa60];

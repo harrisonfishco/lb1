@@ -151,7 +151,8 @@ struct PC_INPUT_BINDING {
 };
 
 struct PC_INPUT_DEVICE { // size 0x17c
-  u8 pad[0x18];
+  i32 kind;              // 0: no device
+  u8 pad[0x14];
   i16 button_count;
   i8 axis_count;
   i8 pov_count;
@@ -185,17 +186,26 @@ struct PC_INPUT_RECORD { // size 0x6
 struct PC_INPUT_CONFIG;
 
 struct PC_INPUT_RUNTIME {
-  u8 pad0[0x4e34];
+  u8 pad0[0x4e13];
+  char blocked_keys[0x4e34 - 0x4e13];
   PC_INPUT_DEVICE devices[14];
   u8 pad[0x6308 - 0x4e34 - 14 * 0x17c];
   f32 mouse_accumulated[3]; // 0x6308
   u8 pad3[0x6358 - 0x6314];
   PC_INPUT_BINDING auxiliary_bindings[4][32];
-  u8 pad1[0x67e4 - 0x6558];
+  u8 pad1[0x6608 - 0x6558];
+  i32 captured_port; // 0x6608
+  u8 pad4[0x67e0 - 0x660c];
+  i8 keyboard_ui_override; // 0x67e0
+  u8 pad5[3];
   i32 record_count;
   u8 pad2[4];
   i32 replay_length; // 0x67ec
   PC_INPUT_RECORD records[32];
+  void SetBlockedKeys(const char *keys);
+  void SetKeyboardUiOverride(i32 value);
+  i32 KeyboardPortFor(i32 port, i32 index);
+  i32 ConfigChecksumStep(i32 previous, i32 value);
   i32 GetReplayLength();
   void GetDeviceCounts(i32 port, i32 *buttons, i32 *axes, i32 *povs);
   i32 IsActionBound(i32 port, i32 action, i32 auxiliary, i32 bank);
@@ -260,6 +270,15 @@ i32 PC_INPUT_RUNTIME::FindConfigRecord(Rec9c *records, i32 count,
     }
   }
   return -1;
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051c9a0
+i32 PC_INPUT_RUNTIME::ConfigChecksumStep(i32 previous, i32 value) {
+  if (previous & 0x80000000) {
+    return (previous * 2 + 1) ^ value ^ 0x12345678;
+  }
+  return (previous * 2) ^ value ^ 0x12345678;
 }
 
 // FUNCTION: LEGOBATMAN 0x0051c9d0
@@ -664,6 +683,19 @@ void Unk0051dea0View::GenerateAsciiKeyTable(i32 layout_id) {
       text[1] = 0;
       text += 2;
     }
+  }
+}
+
+extern i32 g_unk009cff60;
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051df30
+void PC_INPUT_RUNTIME::SetKeyboardUiOverride(i32 value) {
+  if (value != keyboard_ui_override) {
+    keyboard_ui_override = value;
+    g_unk009cff60 = 6;
+  } else {
+    keyboard_ui_override = value;
   }
 }
 
@@ -1282,6 +1314,37 @@ u32 NuMouseReadButtons(void) { return mbuttons; }
 // FUNCTION: LEGOBATMAN 0x0051eac0
 extern "C" u32 PcMouseGetPressedMask(void) { return PcMousePressedMask; }
 
+// FUNCTION: LEGOBATMAN 0x0051ead0
+u32 FUN_0051ead0(i32 button) {
+  if (button >= 0 && button < 4u) {
+    return mbuttons & (1 << button);
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051eaf0
+u32 FUN_0051eaf0(i32 button) {
+  if (button >= 0 && button < 4u) {
+    return PcMousePressedMask & (1 << button);
+  }
+  return 0;
+}
+
+struct Unk0051eb10View {
+  u8 pad[0x67e4];
+  i32 shutdown_state;
+  void *ScalarDelete(u32 flags);
+};
+
+// FUNCTION: LEGOBATMAN 0x0051eb10
+void *Unk0051eb10View::ScalarDelete(u32 flags) {
+  shutdown_state = 0;
+  if (flags & 1) {
+    ::operator delete(this);
+  }
+  return this;
+}
+
 // FUNCTION: LEGOBATMAN 0x0051eb40
 void Unk_0051eb40(void) {}
 
@@ -1474,6 +1537,12 @@ extern "C" f32 PcInputMouseY(void) {
   return ((Unk0051ee50MouseRuntime *)g_inputRemap)->position_y;
 }
 
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051ee70
+extern "C" void PcInputSetThresholds(f32 threshold, i32 motion, f32 ramp) {
+  ((ThresholdView *)g_inputRemap)->SetThresholds(threshold, motion, ramp);
+}
+
 struct Unk0051efb0MouseRuntime {
   u8 pad[0x6308];
   f32 motion_x;
@@ -1520,6 +1589,14 @@ i32 Unk_0051ef40(i32 port, i32 kind, i32 value) {
   return ((PC_INPUT_RUNTIME *)g_inputRemap)->HasBinding(port, kind, value);
 }
 
+// FUNCTION: LEGOBATMAN 0x0051ef60
+extern "C" i32 PcInputDevicePresent(i32 device) {
+  if (device >= 0) {
+    return ((PC_INPUT_RUNTIME *)g_inputRemap)->devices[device].kind != 0;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0051ef90
 void PcInputCopyCapture(i32 idx, i32 flag, i32 slot) {
   ((Unk0051ddb0View *)g_inputRemap)->CopyCapture(idx, flag, slot);
@@ -1531,6 +1608,24 @@ extern "C" void PcInputResetMouseMotion(void) {
   runtime->motion_z = 0.0f;
   runtime->motion_y = 0.0f;
   runtime->motion_x = 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051efd0
+extern "C" i32 FUN_0051efd0(i32 player) {
+  i32 port = NuPadGetPort(player);
+  if (port == 10 || port == 12) {
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0051eff0
+extern "C" i32 FUN_0051eff0(i32 player) {
+  i32 port = NuPadGetPort(player);
+  if (port == 10 || port == 12) {
+    return 1;
+  }
+  return 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -2204,6 +2299,20 @@ void PcInput_SetValue_0051ff70(i32 v) { g_PcInputValue_009cff64 = v; }
 
 // FUNCTION: LEGOBATMAN 0x0051ff80
 extern "C" i32 PcInput_GetValue_0051ff80() { return g_PcInputValue_009cff64; }
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051ff90
+i32 PC_INPUT_RUNTIME::KeyboardPortFor(i32 port, i32 index) {
+  if (port >= 10 && port <= 13) {
+    if (index != captured_port) {
+      ++port;
+    }
+    if (index >= 0) {
+      port += index * 2;
+    }
+  }
+  return port;
+}
 
 struct KNOWNJOYPADMAPPINGS;
 extern "C" int sprintf(char *, const char *, ...);
@@ -3644,6 +3753,15 @@ extern "C" void PcInputSetAlternateDeadzone(i32 port, i32 value) {
     device->alternate_deadzone = value;
   } else {
     device->alternate_deadzone = 0;
+  }
+}
+
+// from saga-pc nu2api/PCInput.cpp
+// FUNCTION: LEGOBATMAN 0x0051e1c0
+void PC_INPUT_RUNTIME::SetBlockedKeys(const char *keys) {
+  blocked_keys[0] = 0;
+  if (keys != NULL) {
+    NuStrCpy(blocked_keys, keys);
   }
 }
 

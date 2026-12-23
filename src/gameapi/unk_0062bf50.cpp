@@ -813,6 +813,8 @@ extern char *txt_UNKNOWN;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
+extern void Unk_InlineUser_0062d010(f32 *v, f32 a);
+
 // FUNCTION: LEGOBATMAN 0x0062c8e0
 void FUN_0062c8e0(char *arg) {
   Unk62c8e0Obj *o = (Unk62c8e0Obj *)arg;
@@ -951,6 +953,18 @@ void FUN_0062c8e0(char *arg) {
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x0062d010
+static __declspec(noinline) void Unk_0062d010(f32 *v, f32 x, f32 y, f32 z,
+                                              f32 w) {
+  v[0] = x;
+  v[1] = y;
+  v[2] = z;
+  v[3] = w;
+}
+
+// Keeps Unk_0062d010 alive and static until its caller is matched.
+void Unk_InlineUser_0062d010(f32 *v, f32 a) { Unk_0062d010(v, a, a, a, a); }
 
 // FUNCTION: LEGOBATMAN 0x0062d030
 void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {

@@ -496,8 +496,45 @@ struct Unk_00695c30_s {
   i32 Get();
 };
 
+// FUNCTION: LEGOBATMAN 0x00695c10
+static void NuVec4Set695c10(f32 *v, f32 x, f32 y, f32 z, f32 w) {
+  v[0] = x;
+  v[1] = y;
+  v[2] = z;
+  v[3] = w;
+}
+
+// Keeps NuVec4Set695c10 alive and static until its caller is matched.
+void Unk_InlineUser_00695c10(f32 *v, f32 a) { NuVec4Set695c10(v, a, a, a, a); }
+
 // FUNCTION: LEGOBATMAN 0x00695c30
 i32 Unk_00695c30_s::Get() { return value >= 0; }
+
+struct NUNATIVETEX {
+  u8 pad0[0x7c];
+  i32 value; // 0x7c
+};
+NUNATIVETEX *NuTextureGetDimensions(i32 tex_id);
+
+struct Unk00695c40Obj {
+  u8 pad0[0x74];
+  u16 tex74; // 0x74
+  u8 pad76[0xb8 - 0x76];
+  i32 tex[1]; // 0xb8
+};
+
+// STUB: LEGOBATMAN 0x00695c40
+i32 __fastcall FUN_00695c40(Unk00695c40Obj *obj, u8 layer) {
+  i32 tex;
+  if (layer == 0 && obj->tex74 != 0) {
+    tex = (i16)obj->tex74;
+  } else {
+    tex = obj->tex[layer];
+    if (tex == 0)
+      return tex;
+  }
+  return NuTextureGetDimensions(tex)->value;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobject.cpp

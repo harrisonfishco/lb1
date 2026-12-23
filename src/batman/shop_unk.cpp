@@ -75,6 +75,12 @@ NUVEC SubShelfPos[7] = {};
 static i32 g_unk009ccc10 = 0;
 // FUNCTION: LEGOBATMAN 0x004e5960
 bool FUN_004e5960() { return g_unk009ccc10 != 0; }
+
+// FUNCTION: LEGOBATMAN 0x004e5970
+void FUN_004e5970(char *s, i32 b, f32 t) {
+  *(f32 *)(s + 0x1328) = *(f32 *)(s + 0x132c) = t;
+  *(i32 *)(s + 0x1330) = b;
+}
 void PlaySfx(char *name, nuvec_s *pos);
 void GameCam_HitJudder(void);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flag);
@@ -1068,6 +1074,16 @@ extern i32 g_unk009ccca0;
 extern i32 g_unk00943cd4;
 
 extern i32 g_unk009ccce8;
+
+// FUNCTION: LEGOBATMAN 0x004e8160
+static __declspec(noinline) i32 FUN_004e8160(ShopListItem *items, i32 index) {
+  return *(u32 *)(g_unk009c59cc + 0x7bd0) >= items[index].price;
+}
+
+// Keeps FUN_004e8160 alive and static until its caller is in this file.
+i32 Unk_InlineUser_004e8160(ShopListItem *items, i32 index) {
+  return FUN_004e8160(items, index);
+}
 
 struct Unk4e83f0Obj {
   char pad0[0x60];
@@ -2182,6 +2198,26 @@ void FUN_004ec710(void) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x004ec990
+static void FUN_004ec990(void) {
+  if (*(char **)(WORLD + 0x53b0) != 0) {
+    switch (g_unk009ccce8) {
+    default:
+      FUN_004eb900();
+      break;
+    case 4:
+      FUN_004ec310();
+      break;
+    case 2:
+      FUN_004ec4d0();
+      break;
+    case 1:
+      FUN_004ec710();
+      break;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004ec9e0
 void FUN_004ec9e0(ShopArg *a) {
   char *p = a->p;
@@ -2401,6 +2437,21 @@ struct ShopRepeatDelay {
 
 // GLOBAL: LEGOBATMAN 0x00aca684
 extern f32 g_unk00aca684;
+
+// FUNCTION: LEGOBATMAN 0x004ecf90
+void FUN_004ecf90(void) {
+  for (i32 i = 0; i < g_unk009ccca0; i++) {
+    FUN_004ecf00(i);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004ecfc0
+void FUN_004ecfc0(i32 i) {
+  char *p = *(char **)(WORLD + 0x53b0);
+  if (p != 0) {
+    (*(ShopListItem **)(p + 0xc84))[i].unlocked = 1;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x004ecff0
 f32 Unk_004ecff0(void) { return g_unk00aca684; }
@@ -3248,7 +3299,7 @@ i32 FUN_004eef50(i32 x) {
       g_unk009ccc38 = (Unk4ecaa0Fn)0x4ed2d0;
       g_unk009ccc18[++g_unk009ccca4] = g_unk009ccc88;
       g_unk009ccc88 = (void (*)())0x4e8f50;
-      g_unk009ccc10 = 0x4ec990;
+      g_unk009ccc10 = (i32)FUN_004ec990;
     }
   }
   if (*(i32 *)(s + 0x13ec) != 0 && *(f32 *)(s + 0x1328) < 0.0f) {
@@ -3293,7 +3344,7 @@ i32 FUN_004ef7a0(i32 a) {
     return 1;
   }
   g_unk009ccc38 = (Unk4ecaa0Fn)0x4ed2d0;
-  g_unk009ccc10 = 0x4ec990;
+  g_unk009ccc10 = (i32)FUN_004ec990;
   g_unk009ccc88 = (void (*)())0x4e8f50;
   return 1;
 }

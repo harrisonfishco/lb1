@@ -70,6 +70,21 @@ public:
   bool HasLayer(i32 layer);
 };
 
+struct Unk00693c10View : PC_SHADER_MATERIAL_FILTER {
+  i32 FUN_00693c10();
+  i32 FUN_00693c40();
+};
+
+// FUNCTION: LEGOBATMAN 0x00693c10
+i32 Unk00693c10View::FUN_00693c10() {
+  return LayerBit(20) && desc->lightmap_tid0 > parameter;
+}
+
+// FUNCTION: LEGOBATMAN 0x00693c40
+i32 Unk00693c10View::FUN_00693c40() {
+  return LayerBit(20) && desc->lightmap_tid0 <= parameter;
+}
+
 struct LayerCheck {
   bool Check(i32 idx);
 };

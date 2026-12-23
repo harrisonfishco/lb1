@@ -1458,6 +1458,26 @@ void Unk_006a77e0(Unk_006a77e0Obj *obj) {
   }
 }
 
+struct Unk006a7850Obj {
+  u8 pad000[0x15c];
+  Unk_006a77b0Item *cur; // 0x15c
+  u8 pad160[0x170 - 0x160];
+  Unk_006a77b0Item *last; // 0x170
+  u8 pad174[0x29c - 0x174];
+  i32 weight; // 0x29c
+};
+
+// FUNCTION: LEGOBATMAN 0x006a7850
+void Unk_006a7850(Unk006a7850Obj *obj) {
+  if (obj->last != obj->cur) {
+    obj->cur->value += obj->weight;
+    if (obj->last) {
+      obj->last->value -= obj->weight;
+    }
+    obj->last = obj->cur;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006a78a0
 AIANTINODE *AIAntinodeCreate(NUVEC *position, f32 radius) {
   i32 index;

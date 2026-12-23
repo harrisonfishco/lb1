@@ -329,6 +329,41 @@ void Obj00656ba0::Set(i32 unused, i32 randomise, i32 flag) {
   f5 = flag;
 }
 
+struct Obj00656ce0 {
+  u8 b0;
+  u8 flags;
+  char pad2;
+  char count;
+  Special00656990 *cur;
+  char pad8[0xc8 - 8];
+  struct {
+    u8 on;
+    char pad1[3];
+    i32 value;
+    Special00656990 sp;
+    char pad14[4];
+  } e[16];
+  char pad248[0x3c8 - 0xc8 - 0x18 * 16];
+  f32 f3c8;
+  f32 f3cc;
+  f32 f3d0;
+  f32 f3d4;
+  u32 pad3d8;
+  void *f3dc;
+  void *f3e0;
+  i32 Unk_00656c00();
+  void Trigger();
+  void Unk_00656db0();
+  void Unk_00656f60();
+};
+
+// FUNCTION: LEGOBATMAN 0x00656c00
+i32 Obj00656ce0::Unk_00656c00() {
+  if (!b0 && f3c8 <= 0.0f && f3d0 <= 0.0f)
+    return 1;
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00656c30
 void ParticleView::SetFlag10(i32 on) {
   if (on) {
@@ -379,33 +414,6 @@ extern u8 g_unk009672e4;
 extern u8 g_unk009672e8;
 void FUN_0071b100(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
                   u32 colour, void *material);
-
-struct Obj00656ce0 {
-  u8 b0;
-  u8 flags;
-  char pad2;
-  char count;
-  Special00656990 *cur;
-  char pad8[0xc8 - 8];
-  struct {
-    u8 on;
-    char pad1[3];
-    i32 value;
-    Special00656990 sp;
-    char pad14[4];
-  } e[16];
-  char pad248[0x3c8 - 0xc8 - 0x18 * 16];
-  f32 f3c8;
-  f32 f3cc;
-  f32 f3d0;
-  f32 f3d4;
-  u32 pad3d8;
-  void *f3dc;
-  void *f3e0;
-  void Trigger();
-  void Unk_00656db0();
-  void Unk_00656f60();
-};
 
 // FUNCTION: LEGOBATMAN 0x00656ce0
 void Obj00656ce0::Trigger() {

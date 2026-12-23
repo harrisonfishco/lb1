@@ -437,6 +437,23 @@ void Unk_004321d0(Unk4321d0Obj *obj, i32 n) {
   }
 }
 
+struct Unk432200Data {
+  char pad0[0x14];
+  u32 flags14;
+};
+struct Unk432200Obj {
+  char pad0[0x1144];
+  Unk432200Data *data1144;
+};
+
+// FUNCTION: LEGOBATMAN 0x00432200
+i32 Unk_00432200(Unk432200Obj *obj) {
+  if (obj->data1144 != 0 && (obj->data1144->flags14 & 0x40) != 0) {
+    return 1;
+  }
+  return 0;
+}
+
 struct Unk432230Data {
   char pad0[0x13c];
   u32 flags;
@@ -555,6 +572,14 @@ i32 Unk_GetDefaultSfx(Unk432380Obj *obj, i32 sfx) {
   if (sfx == -1)
     return g_unk00941784;
   return sfx;
+}
+
+// FUNCTION: LEGOBATMAN 0x004323f0
+i32 Unk_004323f0(Unk432200Obj *obj) {
+  if (obj->data1144 != 0 && (obj->data1144->flags14 & 0x100) != 0) {
+    return 1;
+  }
+  return 0;
 }
 
 struct GameObject_s;
@@ -740,6 +765,23 @@ i32 GizBuildit_AutoBuildPos_Game(void *context, nuvec_s *position,
     if (angle != 0) {
       *angle = attracto->angle;
     }
+    return 1;
+  }
+  return 0;
+}
+
+struct Unk40c550Obj {
+  char pad0[0x72];
+  u8 f72;
+  char pad73[0x76 - 0x73];
+  u8 f76;
+};
+void FUN_0040c550(Unk40c550Obj *obj);
+
+// FUNCTION: LEGOBATMAN 0x00432810
+i32 Unk_00432810(void *context, Unk40c550Obj *obj, i32 a) {
+  if ((obj->f76 & 0x40) != 0 && obj->f72 != 0) {
+    ((void (*)(Unk40c550Obj *, i32))FUN_0040c550)(obj, a);
     return 1;
   }
   return 0;
@@ -1072,6 +1114,27 @@ f32 Unk_00433420(void) {
   return 1.0f;
 }
 
+// GLOBAL: LEGOBATMAN 0x009ca7f8
+extern char *g_unk009ca7f8;
+// GLOBAL: LEGOBATMAN 0x009ca81c
+extern char *g_unk009ca81c;
+extern i32 g_unk00aca574;
+
+// FUNCTION: LEGOBATMAN 0x00433460
+i32 Unk_00433460(void *context, f32 *out) {
+  if (g_unk00aca574 != 0) {
+    char *level = g_unk00960894->level;
+    if (level != g_unk009ca7f8 && level != g_unk009ca81c) {
+      *out = 1.0f;
+      return 1;
+    }
+    *out = 1.0f;
+    return 0;
+  }
+  *out = 1.0f;
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x004334c0
 i32 Unk_004334c0(void) { return 0; }
 
@@ -1111,6 +1174,14 @@ i32 Unk_00433570(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x00433580
 void FUN_00433580(i32 a, void *position) {
   GameAudio_PlaySfx(0x46, position, 0, 0);
+}
+
+// FUNCTION: LEGOBATMAN 0x004335a0
+char *Unk_004335a0(char *obj) {
+  if (*(i16 *)(obj + 0xe6) == 0xb2) {
+    return *(char **)((char *)g_unk00960894 + 0x2b04) + 0xb30;
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x004335d0
@@ -1213,6 +1284,25 @@ extern "C" void CollectAllCharacters(i32 only_story);
 
 // FUNCTION: LEGOBATMAN 0x00433900
 void Unk_00433900(void) { CollectAllCharacters(0); }
+
+struct Unk433910Data {
+  char pad0[0x228];
+  i8 set_bit;   // 0x228
+  i8 clear_bit; // 0x229
+};
+struct Unk433910Obj {
+  char pad0[0x24];
+  Unk433910Data *data;
+};
+
+// FUNCTION: LEGOBATMAN 0x00433910
+u32 Unk_00433910(void *context, Unk433910Obj *obj, u32 flags) {
+  Unk433910Data *data = obj->data;
+  i32 bit = data->set_bit;
+  u32 set = bit != -1 ? 1 << bit : 0;
+  bit = data->clear_bit;
+  return (flags & ~(bit != -1 ? 1 << bit : 0)) | set;
+}
 
 extern char **TTab;
 extern char *g_unk00acb7f0;

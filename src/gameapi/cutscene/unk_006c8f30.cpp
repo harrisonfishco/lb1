@@ -96,6 +96,23 @@ extern Unk006c9ca0Alloc *g_unk00ad7584_6c9ca0;
 // FUNCTION: LEGOBATMAN 0x006c9080
 void Unk_006c9080(Unk006c9ca0Alloc *alloc) { g_unk00ad7584_6c9ca0 = alloc; }
 
+// GLOBAL: LEGOBATMAN 0x00ad7520
+extern i32 g_unk00ad7520;
+// GLOBAL: LEGOBATMAN 0x00ad7504
+extern i32 g_unk00ad7504;
+// GLOBAL: LEGOBATMAN 0x00ad750c
+extern i32 g_unk00ad750c;
+// GLOBAL: LEGOBATMAN 0x00ad74fc
+extern i32 g_unk00ad74fc;
+
+// FUNCTION: LEGOBATMAN 0x006c9090
+void Unk_006c9090(i32 a, i32 b, i32 c, i32 d) {
+  g_unk00ad7520 = a;
+  g_unk00ad7504 = b;
+  g_unk00ad750c = c;
+  g_unk00ad74fc = d;
+}
+
 // GLOBAL: LEGOBATMAN 0x00ad7540
 extern i32 g_unk00ad7540;
 
@@ -118,6 +135,22 @@ i32 AnyNodeFlagged(void) {
     }
   }
   return 0;
+}
+
+struct Unk006c9110Target {
+  u8 pad0[9];
+  i8 unk9;
+};
+struct Unk006c9110CutScene {
+  u8 pad0[0x9c];
+  Unk006c9110Target *target;
+};
+
+// FUNCTION: LEGOBATMAN 0x006c9110
+void instNuGCutSceneResetCamLock(Unk006c9110CutScene *cs) {
+  if (cs != NULL && cs->target != NULL && cs->target->unk9 >= 0) {
+    g_unk00ad7555 = 0;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006c9130
@@ -302,6 +335,20 @@ void instNuGCutSceneResume(Unk006c93b0CutScene *cs) { cs->flags88 &= ~0x800; }
 
 // FUNCTION: LEGOBATMAN 0x006c9410
 void instNuGCutSceneSuspend(Unk006c93b0CutScene *cs) { cs->flags88 |= 0x800; }
+
+struct Unk006c9420CutScene {
+  u8 pad0[0x88];
+  u32 flags0 : 13;
+  u32 repeat_count : 5;
+};
+
+// FUNCTION: LEGOBATMAN 0x006c9420
+void instNuGCutSceneSetRepeatCount(Unk006c9420CutScene *cs, i32 count) {
+  if (count > 0x1f) {
+    count = 0x1f;
+  }
+  cs->repeat_count = count;
+}
 
 // FUNCTION: LEGOBATMAN 0x006c9450
 void FUN_006c9450(Unk006c93b0CutScene *cs, i32 on) {

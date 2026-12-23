@@ -14,6 +14,15 @@
 // FUNCTION: LEGOBATMAN 0x00665780
 static f32 NuFabs(f32 f);
 
+// FUNCTION: LEGOBATMAN 0x006657a0
+f32 FUN_006657a0(f32 x, f32 a, f32 b) {
+  if (x > 0.0f)
+    x = a;
+  else
+    x = b;
+  return x;
+}
+
 // FUNCTION: LEGOBATMAN 0x006657d0
 f32 NuSinApproxRad_006657d0(f32 angle) {
   f32 t;
@@ -74,6 +83,18 @@ f32 NuASinRad_006658a0(f32 sin) {
           (-0.075f * POW2(b * c * a) * POW3(b * c * a)) +
           (-0.0446429f * POW3(b * c * a) * POW4(b * c * a)) +
           (-0.0303819f * POW4(b * c * a) * POW5(b * c * a)));
+}
+
+// FUNCTION: LEGOBATMAN 0x006659f0
+f32 FUN_006659f0(f32 angle) {
+  angle = (f32)(angle + 1.5707963705062866);
+  return NuSinApproxRad_006657d0(angle);
+}
+
+// FUNCTION: LEGOBATMAN 0x00665a10
+f32 FUN_00665a10(f32 sin) {
+  f32 r = (f32)(1.5707963705062866 - NuASinRad_006658a0(sin));
+  return r;
 }
 
 // FUNCTION: LEGOBATMAN 0x00665a40
