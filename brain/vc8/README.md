@@ -14,6 +14,9 @@ there, and offer saga-pc what's new to them.
 
 Open the one section (`##` heading) that fits your diff, not the whole card.
 
+`tools/idiomscan.py 0x...` tags each differing spot with an entry of [`idioms.md`](idioms.md), saga-pc's
+catalogue of source spellings: grep it for the tag, don't read it whole.
+
 | Your diff shows | Read |
 |---|---|
 | a few instructions off, above 85% | [`near-miss.md`](near-miss.md): sections by diff: constants and globals, stores, loads, loops and branches, stack slots and x87, inlined code |
