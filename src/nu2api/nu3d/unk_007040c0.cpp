@@ -819,6 +819,13 @@ void PostShadowComputeBoundingSpace(const NUVEC4 *points, NUMTX *matrix) {
   NuMtxSetOrthoBlend(matrix, min_x, max_x, min_y, max_y, min_z, max_z);
 }
 
+static inline void PostShadowDivide(NUVEC4 &v, f32 d) {
+  f32 inverse = 1.0f / d;
+  v.x *= inverse;
+  v.y *= inverse;
+  v.z *= inverse;
+}
+
 // STUB: LEGOBATMAN 0x00705d70
 void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near,
                                      NUVEC4 *left, NUVEC4 *right,
@@ -828,31 +835,25 @@ void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near,
       zero_near ? PostShadowPositiveCorners : PostShadowSymmetricCorners;
   NUVEC4 corners[8];
   for (i32 i = 0; i < 8; ++i) {
-    const NUVEC4 *in = &source[i];
-    NUVEC4 result;
-    f32 inverse;
-    NuVec4Transform(&result, in, matrix);
-    inverse = 1.0f / result.w;
-    result.x *= inverse;
-    result.y *= inverse;
-    result.z *= inverse;
-    corners[i].x = result.x;
-    corners[i].y = result.y;
-    corners[i].z = result.z;
-    corners[i].w = result.w;
+    NUVEC4 &out = corners[i];
+    out.x = source[i].x * matrix->m00 + source[i].y * matrix->m10 +
+            source[i].z * matrix->m20 + matrix->m30;
+    out.y = source[i].x * matrix->m01 + source[i].y * matrix->m11 +
+            source[i].z * matrix->m21 + matrix->m31;
+    out.z = source[i].x * matrix->m02 + source[i].y * matrix->m12 +
+            source[i].z * matrix->m22 + matrix->m32;
+    out.w = source[i].x * matrix->m03 + source[i].y * matrix->m13 +
+            source[i].z * matrix->m23 + matrix->m33;
+    PostShadowDivide(corners[i], corners[i].w);
   }
-  NUVEC4 near_up;
-  near_up.x = corners[1].x - corners[0].x;
-  near_up.y = corners[1].y - corners[0].y;
-  near_up.z = corners[1].z - corners[0].z;
   NUVEC4 depth_left;
   depth_left.x = corners[4].x - corners[0].x;
   depth_left.y = corners[4].y - corners[0].y;
   depth_left.z = corners[4].z - corners[0].z;
-  NUVEC4 far_left;
-  far_left.x = corners[5].x - corners[6].x;
-  far_left.y = corners[5].y - corners[6].y;
-  far_left.z = corners[5].z - corners[6].z;
+  NUVEC4 near_up;
+  near_up.x = corners[1].x - corners[0].x;
+  near_up.y = corners[1].y - corners[0].y;
+  near_up.z = corners[1].z - corners[0].z;
   NUVEC4 near_right;
   near_right.x = corners[3].x - corners[0].x;
   near_right.y = corners[3].y - corners[0].y;
@@ -861,10 +862,14 @@ void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near,
   far_down.x = corners[7].x - corners[6].x;
   far_down.y = corners[7].y - corners[6].y;
   far_down.z = corners[7].z - corners[6].z;
-  __declspec(align(16)) NUVEC4 depth_right;
+  NUVEC4 depth_right;
   depth_right.x = corners[2].x - corners[6].x;
   depth_right.y = corners[2].y - corners[6].y;
   depth_right.z = corners[2].z - corners[6].z;
+  NUVEC4 far_left;
+  far_left.x = corners[5].x - corners[6].x;
+  far_left.y = corners[5].y - corners[6].y;
+  far_left.z = corners[5].z - corners[6].z;
   NuVecCross((NUVEC *)left, (NUVEC *)&near_up, (NUVEC *)&depth_left);
   NuVecNorm((NUVEC *)left, (NUVEC *)left);
   f32 dot = (left->y * corners[0].y + left->x * corners[0].x) +

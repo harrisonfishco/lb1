@@ -1778,8 +1778,47 @@ struct CutSceneFixView {
   char *bounds;
   void *trigger_system;
 };
-void CutCameraFixPtrs(CutSceneFixView *scene, i32 string_delta,
-                      i32 relocation_delta, i32 mode);
+struct CutCamFixAnim;
+struct CutCamFixState;
+struct CutCamFixSys {
+  char pad0[4];
+  void *cameras;
+  CutCamFixAnim *animation;
+  CutCamFixState *state_animation;
+  char pad10[0x1c - 0x10];
+  CutCamFixAnim *focus_animation;
+  CutCamFixState *focus_state_animation;
+};
+CutCamFixState *StateAnimFixPtrs(CutCamFixState *state, i32 delta);
+void *FUN_0072c390(void *data, i32 delta, i32 external_delta, i32 flags);
+// Stand-in for 0x006c9bb0 (lives in gcutscn.cpp): the stand-in below takes its
+// delta in eax only when this one is a static with a body.
+static void CutCameraFixPtrs(CutSceneFixView *scene, i32 string_delta,
+                             i32 relocation_delta, i32 mode) {
+  CutCamFixSys *system;
+  if (scene->camera_system != NULL) {
+    system = (CutCamFixSys *)((u32)scene->camera_system + string_delta);
+    scene->camera_system = system;
+    system->cameras =
+        system->cameras ? (void *)((u32)system->cameras + string_delta) : NULL;
+    if (relocation_delta != 0) {
+      if ((scene->version & 0xff) >= 5) {
+        if (system->focus_animation != NULL) {
+          system->focus_animation = (CutCamFixAnim *)FUN_0072c390(
+              system->focus_animation, relocation_delta, mode, 0);
+        }
+        system->focus_state_animation =
+            StateAnimFixPtrs(system->focus_state_animation, relocation_delta);
+      }
+      if (system->animation != NULL) {
+        system->animation = (CutCamFixAnim *)FUN_0072c390(
+            system->animation, relocation_delta, mode, 0);
+      }
+      system->state_animation =
+          StateAnimFixPtrs(system->state_animation, relocation_delta);
+    }
+  }
+}
 void CutLocatorFixPtrs(CutSceneFixView *scene, i32 string_delta,
                        i32 relocation_delta, i32 mode);
 void CutRigidFixPtrs(CutSceneFixView *scene, i32 string_delta,
@@ -1835,7 +1874,7 @@ CutSceneRelocate(CutCleanupScene_s *source, u32 *cursor) {
   return relocated;
 }
 
-// STUB: LEGOBATMAN 0x006d2270
+// FUNCTION: LEGOBATMAN 0x006d2270
 u32 FUN_006d2270(void) {
   u32 cursor;
   CUT_CLEANUP_ENTRY *entry;
@@ -1847,12 +1886,14 @@ u32 FUN_006d2270(void) {
     if ((entry->flags & 1) != 0) {
       continue;
     }
+    i32 shared = 0;
     for (other = entry; other < end; ++other) {
       if ((other->flags & 1) != 0 && entry->scene == other->scene) {
+        shared = 1;
         break;
       }
     }
-    if (other < end) {
+    if (shared) {
       for (other = entry; other < end; ++other) {
         if ((other->flags & 1) != 0 && entry->scene == other->scene) {
           other->flags |= 1;
@@ -1899,8 +1940,9 @@ u32 FUN_006d2270(void) {
   }
   for (entry = g_Defrag_ad7500; entry < end; ++entry) {
     if (entry->flags != 0) {
-      g_Defrag_ad74f8(entry->handle, entry->scene, &cursor)
-          ->accumulated_duration = entry->accumulated_duration;
+      CutCleanupInst_s *instance =
+          g_Defrag_ad74f8(entry->handle, entry->scene, &cursor);
+      instance->accumulated_duration = entry->accumulated_duration;
     } else {
       g_Defrag_ad753c(entry->handle);
     }
