@@ -318,23 +318,27 @@ def declared(facts, own, addr):
     out = []
     marks = [(int(m[2], 16), i + 1) for i, l in enumerate(text.get(own, "").splitlines()) if (m := MARK.match(l))]
     goes = next((n for a, n in marks if a == addr), None) or min((m for m in marks if m[0] > addr), default=(0, 10**9))[1]
-    included, new = {}, [text.get(own, "")]
-    while new:  # every header the file gets, by name
-        names = {Path(n).name for n in re.findall(r'^#include\s+["<]([^">]+)', new.pop(), re.M)}
-        for n in names & headers.keys() - included.keys():
-            included[n] = headers[n]
-            new.append(headers[n])
+    included, new = {}, [(text.get(own, ""), 0)]
+    while new:  # every header the file gets, by name, and the line of the file's own #include that brings it
+        body, via = new.pop()
+        for m in re.finditer(r'^#include\s+["<]([^">]+)', body, re.M):
+            n, line = Path(m[1]).name, via or body.count("\n", 0, m.start()) + 1
+            if n in headers and line < included.get(n, (0, 10**9))[1]:
+                included[n] = headers[n], line
+                new.append(included[n])
     for a in sorted(found):
         here, sig = found[a]
         name = re.search(r"(\w+)\s*\(", sig) or re.search(r"(\w+)(?:\[\w*\])*(?: =.*)?$", sig)
         method = "::" in sig.split("(")[0]  # its class declares it, wherever the body is
         decl = name and not method and re.compile(rf"^\w[^\n(=]*\b{name[1]}\b[^;{{]{{0,200}};", re.M)
         proto = decl and decl.search(text.get(own, ""))
-        header = decl and next((n for n, t in included.items() if decl.search(t)), None)
+        header = decl and min(((line, n) for n, (t, line) in included.items() if decl.search(t)), default=None)
         if proto:
             here, sig = own, " ".join(proto[0].split())[:200]
         if header:
-            here = f"{header}, which your file includes"
+            line, n = header
+            here = f"{n}, which your file includes" + (
+                f" at line {line} (BELOW where this row goes: move the #include up)" if line > goes else "")
         elif here == own:
             at = proto.start() if proto else next(m.start() for m in mark.finditer(text[own]) if int(m[1], 16) == a)
             line = text[own].count("\n", 0, at) + 1
