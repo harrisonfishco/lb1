@@ -36,6 +36,8 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   tools/symbols/sagapc-names.csv  names saga-pc's byte matches give the rest
                                 (tools/sagapc_match.py --names); a Mac name wins
   docs/linkmap.md               leaked source-file anchors
+  tools/symbols/link.tsv        how much of the whole exe src/ produces, per
+                                area, and what a link lacks (tools/linkstat.py)
   src/**                        // FUNCTION: / // STUB: annotations
   brain/fn/*.md                 what each stub waits on (the site's stub board)
   git history of src/           the site's progress chart, recent matches, and who matched what
@@ -750,6 +752,103 @@ def ready(claims, n=12):
     return [[a, w.effort(a), "; ".join(brief.why(w, a, fuzzy))] for a in order[:n]]
 
 
+# --- the whole exe: link.tsv --------------------------------------------------
+LINK = ROOT / "tools/symbols/link.tsv"
+AREA_LABELS = {
+    ("headers", "headers"): "PE headers",
+    (".text", "game"): "game code",
+    (".text", "libraries"): "static libraries",
+    (".text", "thunks"): "incremental-link jump table",
+    (".text", "padding"): "padding and code not listed as the game's",
+    ".rdata": "read-only data",
+    ".data": "initialised globals",
+    "strings": "strings",
+    "functions": "vtables and function pointers",
+    "eh": "exception handling tables",
+    "debug": "debug directory",
+    "other": "constants and tables",
+    "padding": "padding to the section's end",
+    (".idata", "all"): "import tables",
+    (".shr", "all"): "shared section",
+    ("CONST", "all"): "NVIDIA API names",
+    (".rsrc", "RT_RCDATA"): "raw data resources",
+    (".rsrc", "DATA"): "DATA resources",
+    (".rsrc", "RT_ICON"): "icons",
+    (".rsrc", "RT_GROUP_ICON"): "icon groups",
+    (".rsrc", "RT_VERSION"): "version information",
+    (".rsrc", "RT_MANIFEST"): "manifest",
+    (".rsrc", "directory"): "resource directory and padding",
+    (".bss", "all"): "zeroed globals, which take no room in the file",
+}
+
+
+def exe_progress(funcs, lib, by):
+    """{areas: [[section, what, size, done]], file: [done, size], steps, badges}:
+    what it takes for src/ to link into the original file. Game code is counted
+    now, the rest is as of the last make refresh."""
+    areas, syms = [], defaultdict(int)
+    for line in LINK.read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            continue
+        kind, *row = line.split("\t")
+        if kind == "sym":
+            syms[row[0], row[1]] = int(row[2])
+            continue
+        section, area, size, done = row[0], row[1], int(row[2]), int(row[3])
+        if (section, area) == (".text", "game"):
+            done = min(by[MATCHED][1], size)
+        label = AREA_LABELS.get((section, area)) or AREA_LABELS.get(area) or area
+        areas.append([section, label, size, done])
+    in_file = [a for a in areas if a[0] != ".bss"]
+
+    def share(pick):
+        got = [a for a in areas if pick(a[0])]
+        return sum(a[3] for a in got), sum(a[2] for a in got)
+
+    def refs(kind, *statuses):
+        return sum(syms[kind, s] for s in statuses or ("ours", "spelled", "missing"))
+
+    rest = lambda s: s not in (".text", ".rdata", ".data", ".bss", ".rsrc")
+    text = lambda label: next((a[3], a[2]) for a in in_file if a[0] == ".text" and a[1] == label)
+    linker = [a for a in in_file if rest(a[0]) or a[1] in (AREA_LABELS[".text", "thunks"],
+                                                           AREA_LABELS[".text", "padding"])]
+    file = (sum(a[3] for a in in_file), sum(a[2] for a in in_file))
+    functions = sum(1 for a in funcs if a not in lib)
+    # [group, title, what, done, total, unit, badge]
+    steps = [
+        ["run", "game functions written", "matched, or a stub that compiles",
+         by[MATCHED][0] + by[STUB][0], functions, "", None],
+        ["run", "globals defined", "globals src/ uses that some file also defines, not only declares",
+         syms["data", "ours"], refs("data"), "", None],
+        ["run", "functions the linker finds", "functions src/ calls or points at that it also has",
+         syms["function", "ours"], refs("function"), "", None],
+        ["run", "one signature per name", "of those src/ has, referred to by the signature that defines them",
+         refs("data", "ours") + refs("function", "ours"),
+         refs("data", "ours", "spelled") + refs("function", "ours", "spelled"), "", None],
+        ["same", "game code", "functions matched byte for byte", *text(AREA_LABELS[".text", "game"]), "B", None],
+        ["same", "static libraries", "the CRT and other libraries linked in",
+         *text(AREA_LABELS[".text", "libraries"]), "B", None],
+        ["same", ".rdata", "strings, constants, vtables, exception tables",
+         *share(lambda s: s == ".rdata"), "B", "rdata"],
+        ["same", ".data", "globals that start with a value", *share(lambda s: s == ".data"), "B", "data"],
+        ["same", ".bss", "globals that start as zero: defined at the right address and size",
+         *share(lambda s: s == ".bss"), "B", "bss"],
+        ["same", ".rsrc", "icons, version and data resources", *share(lambda s: s == ".rsrc"), "B", "rsrc"],
+        ["same", "the linker's part", "headers, imports, jump table, padding: right once everything else is",
+         sum(a[3] for a in linker), sum(a[2] for a in linker), "B", None],
+    ]
+    linked = [syms["data", "ours"] + syms["function", "ours"], refs("data") + refs("function")]
+    badges = {"exe": ("whole exe", *file), "link": ("symbols", *linked)}
+    badges.update({s[6]: (s[1], s[3], s[4]) for s in steps if s[6]})
+    return {"areas": areas, "file": file, "steps": [s[:6] for s in steps], "badges": badges}
+
+
+def badge(path, label, message):
+    """https://shields.io/badges/endpoint-badge, for the README"""
+    path.write_text(json.dumps({"schemaVersion": 1, "label": label, "message": message,
+                                "color": "ffd500", "labelColor": "0b0d12"}))
+
+
 # --- data.json: everything the GitHub Pages site needs ------------------------
 def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist, who, paid):
     where, src_name = {}, {}
@@ -834,19 +933,22 @@ def write_site(out, funcs, lib, names, state, saga, total, by, pct, claims, hist
         "sources": paid[2],
         "next": ready(claims),
     }
+    exe = exe_progress(funcs, lib, by)
+    badges = exe.pop("badges")
+    data["exe"] = exe
     shutil.copytree(ROOT / "site", out, dirs_exist_ok=True)
     (out / "data.json").write_text(json.dumps(data, separators=(",", ":")))
-    # https://shields.io/badges/endpoint-badge, for the README
-    (out / "badge.json").write_text(json.dumps({
-        "schemaVersion": 1, "label": "matched", "message": f"{pct:.2f}%",
-        "color": "ffd500", "labelColor": "0b0d12"}))
+    badge(out / "badge.json", "matched", f"{pct:.2f}%")
+    for name, (label, done, size) in badges.items():
+        badge(out / f"badge-{name}.json", label, f"{100 * done / size:.2f}%")
     write_report(out, funcs, lib, names, state, where, home, src_name, fuzzy)
 
 
 # --- report.json: objdiff progress report (recomp.fyi, decomp.dev) --------------
 # Same numbers as data.json, in objdiff's report format (version 2, JSON): one
 # unit per source file, todo functions under the file they probably belong to
-# (homes()) or "unassigned". We have no data tracking, so every data measure is 0.
+# (homes()) or "unassigned". link.tsv counts data per area of the exe, not per
+# unit, so every data measure here is 0.
 # CI uploads it as the artifact LEGOBatman_report (progress.yml).
 def write_report(out, funcs, lib, names, state, where, home, src_name, fuzzy):
     def measures(items, units=()):
@@ -917,6 +1019,8 @@ def main(argv):
     total, by, pct = summary(funcs, lib, state)
     print(f"{by[MATCHED][0]} functions matched, {by[MATCHED][1]:,} / {total:,} bytes of game code "
           f"({pct:.2f}%); {by[STUB][0]} stubs; {by[NAMED][0]} named todo; {by[UNKNOWN][0]} unnamed todo.")
+    done, size = exe_progress(funcs, lib, by)["file"]
+    print(f"whole exe: {done:,} / {size:,} bytes come out of src/ ({100 * done / size:.2f}%).")
     outside = sorted(a for a in state if a not in funcs)
     if outside:
         print(f"NOT COUNTED: {len(outside)} annotated functions outside the game code this counts "

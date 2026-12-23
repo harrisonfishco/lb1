@@ -155,6 +155,7 @@ refresh:
 	tools/sagapc_match.py --names
 	tools/linkmap.py > build/linkmap.md && mv build/linkmap.md docs/linkmap.md
 	tools/progress.py --refresh
+	tools/linkstat.py
 	@git status --short -- tools/symbols docs/linkmap.md
 
 # once per clone: pre-commit hook (format + match check) and submodules that

@@ -241,6 +241,17 @@ h3 { margin: 0 0 12px; font: 700 12px/1.2 var(--mono); letter-spacing: .14em; te
 .stack { height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: var(--todo); }
 .stack u { display: block; height: 100%; width: 0; background: var(--good); } .stack u + u { background: var(--stub); }
 
+/* --- the exe -------------------------------------------------------------- */
+.filemap { display: flex; gap: 1px; height: 46px; border-radius: var(--r2); overflow: hidden; }
+.filemap i { flex: 0 1 0; min-width: 0; background: var(--todo); }
+.filemap u { display: block; height: 100%; width: 0; background: var(--good); }
+.filesecs { display: flex; margin-top: 6px; font: 12px var(--mono); color: var(--dim); }
+.filesecs span { flex: 0 1 0; min-width: 0; overflow: hidden; }
+#exe .two, #filetable { margin-top: 20px; }
+#filetable { overflow-x: auto; }
+#filetable :is(th, td):nth-child(2) { text-align: left; }
+#filetable td { white-space: nowrap; } /* scrolls sideways on a phone */
+
 /* --- stubs ---------------------------------------------------------------- */
 .blk { display: grid; grid-template-columns: 210px minmax(0, 1fr) 150px; gap: 14px; align-items: center; padding: 10px 12px; border-radius: var(--r2); cursor: pointer; border: 1px solid transparent; }
 .blk:hover, .blk.on { background: var(--panel2); border-color: var(--line); }

@@ -2,6 +2,13 @@
 
 [![matched](https://img.shields.io/endpoint?url=https://lb1.dev/badge.json&style=for-the-badge)](https://lb1.dev)
 
+[![whole exe](https://img.shields.io/endpoint?url=https://lb1.dev/badge-exe.json&style=flat-square)](https://lb1.dev/#exe)
+[![symbols](https://img.shields.io/endpoint?url=https://lb1.dev/badge-link.json&style=flat-square)](https://lb1.dev/#exe)
+[![.rdata](https://img.shields.io/endpoint?url=https://lb1.dev/badge-rdata.json&style=flat-square)](https://lb1.dev/#exe)
+[![.data](https://img.shields.io/endpoint?url=https://lb1.dev/badge-data.json&style=flat-square)](https://lb1.dev/#exe)
+[![.bss](https://img.shields.io/endpoint?url=https://lb1.dev/badge-bss.json&style=flat-square)](https://lb1.dev/#exe)
+[![.rsrc](https://img.shields.io/endpoint?url=https://lb1.dev/badge-rsrc.json&style=flat-square)](https://lb1.dev/#exe)
+
 Decompilation of LEGO Batman: The Videogame (2008, Windows): C and C++ that
 compiles to the exact bytes of the original. It is a work in progress;
 [lb1.dev](https://lb1.dev) shows every function and how close it is.

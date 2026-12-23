@@ -40,6 +40,12 @@ outside the game runs is checked like the rest and not counted;
 `make match` prints `N/M bytes matched` over the annotated functions it
 compiled.
 
+"Whole exe" is the other count: bytes of the file that `src/` produces at the
+original's address, over the file's size. Game code is live from `src/`; data,
+`.bss` and the symbols a link would lack are as of the last `make refresh`
+(`tools/symbols/link.tsv`; `tools/linkstat.py` says how each is counted).
+`tools/symbols/data.tsv` lists every global whose address is known.
+
 ## written by hand
 
 | file | what |
@@ -65,6 +71,7 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `docs/linkmap.md` | exe, Ghidra's stats dump | `tools/linkmap.py` (skipped without the Ghidra project) |
 | `tools/symbols/sizes.tsv` | exe, the annotations in `src/`, the compile | `tools/progress.py --refresh` |
 | `tools/symbols/fuzzy.tsv` | exe, the stubs in `src/` | `tools/progress.py --refresh` |
+| `tools/symbols/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/linkstat.py` |
 
 The manifest generator never reads `src/`, so a PR can't change what it is
 judged against, and a PR that touches `tools/`, `.github/` or the `Makefile`

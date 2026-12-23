@@ -760,6 +760,26 @@
     `<div class="stack"><u data-w="${(100 * mb / bytes).toFixed(2)}"></u><u data-w="${(100 * sb / bytes).toFixed(2)}"></u></div>` +
     `<div class="pc">${down(100 * mb / bytes, 1)}%<small>${num(nm)} of ${num(nf)}</small></div></div>`).join("") +
     '<p class="sub" style="margin:12px 6px 0;font-size:13px">Sorted by source file name, so it is rough: code whose file has no real name yet, or that has no file, sits in the last row.</p>';
+  // --- the exe: what the whole file takes ----------------------------------------------------------
+  const X = D.exe, [exeDone, exeSize] = X.file, inFile = X.areas.filter(r => r[0] !== ".bss");
+  $("#exesub").textContent = "Matching the code is half of it. The goal is all of LEGOBatman.exe from source, until its hash is the original's: " +
+    down(100 * exeDone / exeSize, 2) + "% of its " + num(exeSize) + " bytes come out of our source today.";
+  $("#filemap").innerHTML = inFile.map(([sec, what, size, done]) =>
+    `<i style="flex-grow:${size}" title="${esc(sec + ", " + what)}: ${kb(done)} of ${kb(size)}"><u data-w="${(100 * done / size || 0).toFixed(2)}"></u></i>`).join("");
+  $("#filesecs").innerHTML = d3.rollups(inFile, v => d3.sum(v, r => r[2]), r => r[0]).map(([sec, size]) =>
+    `<span style="flex-grow:${size}">${size / exeSize > .04 ? esc(sec) : ""}</span>`).join("");
+  for (const [id, group] of [["#torun", "run"], ["#tosame", "same"]]) {
+    $(id).innerHTML = X.steps.filter(r => r[0] === group).map(([, name, what, done, size, unit]) => {
+      const n = unit ? kb : num;
+      return `<div class="area"><b>${esc(name)}<small>${esc(what)}</small></b><div class="stack"><u data-w="${(100 * done / size || 0).toFixed(2)}"></u></div>` +
+        `<div class="pc">${down(100 * done / size || 0, 1)}%<small>${n(done)} of ${n(size)}</small></div></div>`;
+    }).join("");
+  }
+  $("#tosame").insertAdjacentHTML("beforeend", '<p class="sub" style="margin:12px 6px 0;font-size:13px">The order of functions and data, and the header fields, can only be compared once it links.</p>');
+  $("#filetable").innerHTML = '<h3>Every part of the file</h3><table class="tbl"><thead><tr><th>Section</th><th>Holds</th><th>Bytes</th><th>From source</th></tr></thead><tbody>' +
+    X.areas.map(([sec, what, size, done]) => `<tr><td>${esc(sec)}</td><td>${esc(what)}</td><td>${num(size)}</td><td>${down(100 * done / size || 0, 1)}%</td></tr>`).join("") +
+    "</tbody></table>";
+
   const ago = t => {
     const d = Math.max(0, Math.round((Date.parse(D.generated) / 1000 - t) / 86400));
     return d < 1 ? "today" : d === 1 ? "yesterday" : d < 60 ? d + " days ago" : new Date(t * 1000).toLocaleDateString("en", { month: "short", year: "numeric" });
