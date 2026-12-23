@@ -59,3 +59,5 @@ Stack frame size, local ordering, dead parameter slots, and how local declaratio
 - [confirmed] **A 12-byte vector result with a 4-byte hole behind it**, and an operator that writes `x`, `y`,
   `z` straight through the hidden pointer in an aligned frame: it returns a 16-byte class with an empty
   constructor (`NUVEC4 out; ...; return out;`), so `w` is never written (0x004a35f0, caller 0x004a40f0).
+- [confirmed] **Every instruction right, dozens of slots off, around a call inlined twice**: both results go
+  to one local declared at the top (`f32 d;`), not to a block local at each call (0x0065f4b0).
