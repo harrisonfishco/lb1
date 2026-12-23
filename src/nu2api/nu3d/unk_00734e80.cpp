@@ -38,12 +38,14 @@ struct QFntLoadMtl;
 extern QFntLoadMtl **g_unk029f44b0;
 extern u8 *g_unk029ee864;
 extern i32 g_unk029f189c;
-// Empty varargs diagnostic hooks (0x006fceb0, 0x006fced0): VC8 sees that they
+// Empty varargs diagnostic hooks (0x006fceb0 to 0x006fced0): VC8 sees that they
 // clobber nothing.
 static void NuErrorUnk006fceb0(...) {}
 void Unk_HookUser_006fceb0(void *p) { NuErrorUnk006fceb0(p); }
 static void Unk_006fced0(...) {}
 void Unk_HookUser_006fced0(void *p) { Unk_006fced0(p); }
+static void Unk_006fcec0(...) {}
+void Unk_HookUser_006fcec0(void *p) { Unk_006fcec0(p); }
 
 struct QFntLoadMtl {
   char pad0[0x40];
@@ -708,9 +710,8 @@ struct Unk00731950List {
   i32 count;
   Unk00731950Tex **tex;
 };
-extern Unk00731950Tex **g_unk029f1884;
+static Unk00731950Tex **g_unk029f1884 = 0;
 int NuTexGetUnresolvedTextureTIDPS();
-void Unk_006fcec0(void);
 
 typedef struct NUPORTAL_FRUSTUM { // size 0xa0
   f32 transposed_planes[32];      // 0x00
@@ -1232,7 +1233,6 @@ i32 NuPortalVisibility(PortalScene *scene) {
   return 1;
 }
 
-void Unk_006fcec0(i32 x);
 struct Unk00731760Scene {
   i32 *table;
   i32 count;
@@ -1511,7 +1511,7 @@ extern i32 g_unk029f4004;
 // GLOBAL: LEGOBATMAN 0x029f3f4c
 extern Unk00731b70Node *g_unk029f3f4c;
 // GLOBAL: LEGOBATMAN 0x029f3f50
-extern Unk00731b70Node *g_unk029f3f50;
+static Unk00731b70Node *g_unk029f3f50 = 0;
 // GLOBAL: LEGOBATMAN 0x009a6ddc
 extern i32 g_unk009a6ddc;
 // GLOBAL: LEGOBATMAN 0x00adf6d8
@@ -1527,20 +1527,17 @@ static __forceinline void QfntTexAnimAddList(Unk00731b70Anim *anims) {
     return;
   }
   NuThreadCriticalSectionBegin(g_unk009a6ddc);
-  node = g_unk029f3f50;
-  if (node != 0) {
-    Unk00731b70Node **link = &node->link;
-    Unk00731b70Node *tail;
-    if (*link == 0) {
+  if (g_unk029f3f50 != 0) {
+    node = g_unk029f3f50;
+    if (g_unk029f3f50->link == 0) {
       FUN_006fcea0();
     }
-    g_unk029f3f50 = *link;
-    tail = g_unk029f3f4c;
-    *link = tail;
+    g_unk029f3f50 = g_unk029f3f50->link;
+    node->link = g_unk029f3f4c;
     node->back = 0;
     node->list = anims;
-    if (tail != 0) {
-      tail->back = node;
+    if (node->link != 0) {
+      node->link->back = node;
     }
     g_unk029f3f4c = node;
   }
@@ -1801,9 +1798,9 @@ void NuTexCreatePS(NuTex *tex);
 // GLOBAL: LEGOBATMAN 0x029ee878
 extern i32 g_unk029ee878;
 // GLOBAL: LEGOBATMAN 0x029f1aac
-extern i32 *g_unk029f1aac;
+static i32 *g_unk029f1aac = 0;
 // GLOBAL: LEGOBATMAN 0x029e6510
-extern i32 g_unk029e6510;
+static i32 g_unk029e6510 = 0;
 
 static inline Unk00731950Tex *QfntTexGetDimensions(i32 tid) {
   if (tid <= 0) {
@@ -1846,7 +1843,7 @@ static inline i32 QfntTexCreateNative(Unk00731950Tex *tex) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00732220
+// FUNCTION: LEGOBATMAN 0x00732220
 Unk00731b70Scene *FUN_00732220(Unk00731b70Scene *scene, u32 *buf) {
   u32 saved[0xa7];
   u32 size;
@@ -2089,7 +2086,6 @@ struct NuTexDim734bd0 {
 
 // GLOBAL: LEGOBATMAN 0x029f1884
 struct Unk00731950Tex;
-extern Unk00731950Tex **g_unk029f1884;
 
 static inline NuTexDim734bd0 *Unk_TexDim(i32 id) {
   return id <= 0 ? 0 : ((NuTexDim734bd0 **)g_unk029f1884)[id - 1];
@@ -7193,7 +7189,7 @@ struct Unk73a000Display {
   Unk73a000Item *items; // 0x08
   f32 *fade_ranges;     // 0x0c
   u8 pad10[0x38];
-  u8 *visibility_flags; // 0x48
+  i8 *visibility_flags; // 0x48
   u32 pad4c;
   Unk73a000Material **materials; // 0x50
 };
@@ -7222,7 +7218,7 @@ struct Unk006f5070List;
 struct Unk006f5070State;
 struct Unk728050Obj;
 
-void NuDisplayListLinkItems(struct Unk006f16d0Item *item, i32 count);
+VARIPTR *NuDisplayListLinkItems(struct Unk006f16d0Item *item, i32 count);
 i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip,
                             i32 clip_screen);
 void FUN_006f4d60(PartList_s *list_in, void *global_in);
@@ -7230,10 +7226,6 @@ void Unk_006f5070(Unk006f5070List *list, Unk006f5070State *src);
 void FUN_00703f10(char *a);
 void WindShear(NUMTX *output, NUMTX *input, i32 wind_scale, i32 wind_speed);
 f32 DisplaySceneDistanceFadePC(f32 distance, f32 start, f32 end);
-void DisplayListProcessSpecialItemPC(void *material, void *list, void *geometry,
-                                     i32 index, void **output, void *matrix,
-                                     void **packet, void *skin, void *weights,
-                                     f32 alpha, i32 shadow);
 Unk728050Obj *FUN_00728050(Unk728050Obj *a, void *b);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
@@ -7260,36 +7252,187 @@ extern struct nulight_s *nuspecial_shadowlights[4];
 extern u32 g_unk029ee850[];
 extern NUVEC g_unk029f3d50;
 
+struct DLVari;
+struct DLMtx;
+struct DLVec;
+struct SkinCursor;
+struct SkinWeights;
+struct SkinGeometry;
+struct Unk006f1c80Obj;
+struct Unk006f1cd0Obj;
+void *DisplayListCreateGeomTransformPS(DLVari *buffer, DLMtx *matrix,
+                                       void *material, void *geometry,
+                                       void *existing);
+i32 Unk_006f18b0(i32 a, i32 b, i32 c);
+void *FUN_006f18c0(SkinCursor *buffer, numtx_s *skin, SkinWeights *weights,
+                   SkinGeometry *geometry_in, void **render_geometry,
+                   void *unused);
+DLMtx *FUN_006f17b0(DLVari *buffer, DLMtx *matrix, DLVec *vec, i32 *flag);
+i32 Unk_006f1b10(i32 a, i32 b, i32 c);
+void NuSetInnerClamped(Unk006f1c80Obj *obj, i32 b, f32 v);
+void Unk_006f1cd0(Unk006f1cd0Obj *obj, i32 b, i32 c);
+
+static __forceinline Unk73a000Item *AppendCall73a000(Unk73a000List *list,
+                                                     u8 type, void *next) {
+  list->items->type = type;
+  list->items->id = 3;
+  list->items->next = next;
+  list->items++;
+  return list->items - 1;
+}
+static __forceinline void *ItemNext73a000(Unk73a000Item *item) {
+  return item->next;
+}
+
+// Stand-in for 0x00721e50 (lives in nulgt_unk.cpp): gives
+// NuDisplayListRndrSpecial the register convention of the calls.
+static void DisplayListProcessGeomPC(Unk73a000List *list,
+                                     Unk73a000Item *geometry,
+                                     Unk73a000Item **output, void *matrix,
+                                     void **packet, f32 alpha, i32 shadow) {
+  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 2);
+  void *next = geometry->next;
+  void *prepared = (void *)Unk_006f18b0(
+      (i32)buffer, (i32)next,
+      (i32)((Unk73a000Display *)list->scene)->materials[list->material_id]);
+  void *transform = DisplayListCreateGeomTransformPS(
+      (DLVari *)buffer, (DLMtx *)matrix,
+      ((Unk73a000Display *)list->scene)->materials[list->material_id], prepared,
+      *packet);
+  *packet = transform;
+  output[0] = AppendCall73a000(list, 0x8c, transform);
+  output[1] = AppendCall73a000(list, 0x82, prepared);
+  NuSetInnerClamped((Unk006f1c80Obj *)output[0], (i32)output[1], alpha);
+  Unk_006f1cd0((Unk006f1cd0Obj *)output[0], (i32)output[1], shadow);
+}
+
+// Stand-in for 0x00721f10 (lives in nulgt_unk.cpp): gives
+// NuDisplayListRndrSpecial the register convention of the calls.
+static void DisplayListProcessLightmappedPC(Unk73a000List *list,
+                                            Unk73a000Item *geometry,
+                                            Unk73a000Item **output,
+                                            void *matrix, void **packet,
+                                            f32 alpha) {
+  *(u32 *)g_unk029f3d18 = (*(u32 *)g_unk029f3d18 + 15) & ~15;
+  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 3);
+  void *next = geometry->next;
+  void *lightmap = geometry[-2].next;
+  output[0] = AppendCall73a000(list, geometry[-2].type, lightmap);
+  void *transform = DisplayListCreateGeomTransformPS(
+      (DLVari *)buffer, (DLMtx *)matrix,
+      ((Unk73a000Display *)list->scene)->materials[list->material_id], next,
+      *packet);
+  *packet = transform;
+  output[1] = AppendCall73a000(list, 0x8c, transform);
+  output[2] = AppendCall73a000(list, 0x82, next);
+  NuSetInnerClamped((Unk006f1c80Obj *)output[1], (i32)output[2], alpha);
+}
+
+// Stand-in for 0x00721ff0 (lives in nulgt_unk.cpp): gives
+// NuDisplayListRndrSpecial the register convention of the calls.
+static void DisplayListProcessSkinPC(Unk73a000List *list,
+                                     Unk73a000Item *geometry,
+                                     Unk73a000Item **output, void *matrix,
+                                     void **packet, numtx_s *skin,
+                                     void *weights, i32 shadow) {
+  *(u32 *)g_unk029f3d18 = (*(u32 *)g_unk029f3d18 + 15) & ~15;
+  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 3);
+  void *next = geometry->next;
+  void *render_geometry;
+  void *skin_packet =
+      FUN_006f18c0((SkinCursor *)buffer, skin, (SkinWeights *)weights,
+                   (SkinGeometry *)next, &render_geometry, output + 2);
+  void *transform = DisplayListCreateGeomTransformPS(
+      (DLVari *)buffer, (DLMtx *)matrix,
+      ((Unk73a000Display *)list->scene)->materials[list->material_id],
+      render_geometry, *packet);
+  *packet = transform;
+  output[0] = AppendCall73a000(list, 0x8c, transform);
+  output[1] = AppendCall73a000(list, 0x99, skin_packet);
+  output[1] = AppendCall73a000(list, 0x98, render_geometry);
+  NuSetInnerClamped((Unk006f1c80Obj *)output[0], (i32)output[1], 1.0f);
+  Unk_006f1cd0((Unk006f1cd0Obj *)output[0], (i32)output[1], shadow);
+}
+
+// Stand-in for 0x007220f0 (lives in nulgt_unk.cpp): gives
+// NuDisplayListRndrSpecial the register convention of the calls.
+static void DisplayListProcessFaceonPC(Unk73a000List *list,
+                                       Unk73a000Item *geometry,
+                                       Unk73a000Item **output, void *matrix,
+                                       f32 alpha) {
+  VARIPTR *buffer = NuDisplayListLinkItems((Unk006f16d0Item *)list, 2);
+  void *packet = FUN_006f17b0(
+      (DLVari *)buffer, (DLMtx *)matrix,
+      (DLVec *)((Unk73a000Display *)list->scene)->materials[list->material_id],
+      (i32 *)ItemNext73a000(geometry));
+  output[0] = AppendCall73a000(list, 0x90, packet);
+  packet = (void *)Unk_006f1b10((i32)buffer, (i32)ItemNext73a000(geometry),
+                                (i32)matrix);
+  output[1] = AppendCall73a000(list, 0x8f, packet);
+  NuSetInnerClamped((Unk006f1c80Obj *)output[0], (i32)output[1], alpha);
+}
+
+// Stand-in for 0x00722190 (lives in nulgt_unk.cpp): gives
+// NuDisplayListRndrSpecial the register convention of the calls.
+static void DisplayListProcessSpecialItemPC(
+    Unk73a000Material *material, Unk73a000List *list, Unk73a000Item *geometry,
+    i32 index, Unk73a000Item **output, void *matrix, void **packet,
+    numtx_s *skin, void *weights, f32 alpha, i32 shadow) {
+  if (geometry->type != 0x8f) {
+    if (skin == NULL) {
+      if ((*(u32 *)((u8 *)material + 0xb4) & 0x80000000u) != 0 && index > 1 &&
+          (geometry[-2].type == 0xb0 || geometry[-2].type == 0xae ||
+           geometry[-2].type == 0xaf)) {
+        DisplayListProcessLightmappedPC(list, geometry, output, matrix, packet,
+                                        alpha);
+      } else {
+        DisplayListProcessGeomPC(list, geometry, output, matrix, packet, alpha,
+                                 shadow);
+      }
+    } else {
+      DisplayListProcessSkinPC(list, geometry, output, matrix, packet, skin,
+                               weights, shadow);
+    }
+  } else {
+    DisplayListProcessFaceonPC(list, geometry, output, matrix, alpha);
+  }
+}
+
 // from saga-pc nu2api/nu3d_includes.cpp
-// STUB: LEGOBATMAN 0x0073a000
-int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *mtx, int skinned,
+// FUNCTION: LEGOBATMAN 0x0073a000
+int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *matrix, int skinned,
                              int skin, int weights) {
   Unk73a000Handle *handle = (Unk73a000Handle *)sp;
-  if (handle == 0) {
+  NUMTX wind_matrix;
+  NUVEC center;
+  NUVEC minimum;
+  NUVEC maximum;
+  Unk73a000Item *first_and_last[3];
+  Unk73a000Item *shadow_first_and_last[3];
+  void *packet;
+  if (handle == NULL) {
     return 0;
   }
   Unk73a000Special *special = handle->display_special;
-  NUMTX *matrix = mtx;
   if (special->flags & 0x1000) {
     FUN_00703f10((char *)matrix);
   }
-  NUMTX wind_matrix;
-  if (special->wind_speed != 0) {
-    WindShear(&wind_matrix, matrix, special->wind_scale, special->wind_speed);
+  if (handle->display_special->wind_speed != 0) {
+    WindShear(&wind_matrix, matrix, special->wind_speed, special->wind_scale);
     matrix = &wind_matrix;
   }
-  i32 clip = nuspecial_clip_state;
-  if (clip == -1) {
+  i32 clip;
+  if (nuspecial_clip_state == -1) {
     clip = NuCameraClipTestExtents(&special->bounds_min, &special->bounds_max,
                                    matrix, 0.0f, 0);
+  } else {
+    clip = nuspecial_clip_state;
   }
   Unk73a000Display *scene = handle->scene->display_list;
   i32 previous_shadow;
   i32 shadow_clip;
   if ((scene->visibility_flags[special->instance_ix] & 0x20) != 0 &&
       nuspecial_nshadowlights > 0) {
-    NUVEC minimum;
-    NUVEC maximum;
     previous_shadow = nuspecial_shadowLightHaveClipOverrides;
     NuVecMtxTransform(&minimum, &special->bounds_min, matrix);
     NuVecMtxTransform(&maximum, &special->bounds_max, matrix);
@@ -7305,33 +7448,33 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *mtx, int skinned,
     }
     return 0;
   }
-  NUVEC center;
   NuVecAdd(&center, &special->bounds_min, &special->bounds_max);
-  NuVecScale(&center, &center, g_unk008510a4);
+  NuVecScale(&center, &center, 0.5f);
   NuVecMtxTransform(&center, &center, matrix);
-  f32 distance = NuVecDistSqr(&center, &g_unk029f3d50, 0);
+  f32 distance = NuVecDistSqr(&center, &g_unk029f3d50, NULL);
   if (distance < 0.0f) {
     distance = 0.0f;
   }
   Unk73a000Object *object;
-  f32 *range = special->clip_range;
-  if (range[0] != 0.0f) {
-    i32 lod = 0;
+  if (special->clip_range[0] != 0.0f) {
     if (g_unk029f3f60 != 0) {
-      while (range[lod] != 0.0f && lod != g_unk029f3f60) {
+      i32 lod = 0;
+      while (special->clip_range[lod] != 0.0f && lod != g_unk029f3f60) {
         ++lod;
       }
+      object = &special->clip_objects[lod];
     } else {
-      while (range[lod] > distance) {
+      i32 lod = 0;
+      while (distance < special->clip_range[lod]) {
         ++lod;
       }
+      object = &special->clip_objects[lod];
     }
-    object = &special->clip_objects[lod];
   } else {
     object = special->clip_objects;
   }
   f32 alpha = 1.0f;
-  if (scene->fade_ranges != 0 &&
+  if (scene->fade_ranges != NULL &&
       (scene->visibility_flags[special->instance_ix] & 0x40) != 0) {
     alpha = DisplaySceneDistanceFadePC(
         distance, scene->fade_ranges[special->instance_ix * 2],
@@ -7340,18 +7483,18 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *mtx, int skinned,
       return 0;
     }
   }
-  void *packet = 0;
-  void *output[3];
+  packet = NULL;
   for (u32 i = 0; i < (u32)object->material_count; ++i) {
     Unk73a000Material *material = scene->materials[object->material_ids[i]];
-    Unk73a000Material *replacement;
-    if (g_unk029f3f68 != 0 && material->override_slot != 0 &&
-        g_unk029f3f68[material->override_slot] != 0) {
-      replacement = g_unk029f3f68[material->override_slot];
-    } else {
+    Unk73a000Material *replacement = NULL;
+    if (g_unk029f3f68 != NULL && material->override_slot != 0) {
+      if (g_unk029f3f68[material->override_slot] != NULL) {
+        replacement = g_unk029f3f68[material->override_slot];
+      }
+    } else if (g_unk029f3f64 != NULL) {
       replacement = g_unk029f3f64;
     }
-    if (replacement != 0) {
+    if (replacement != NULL) {
       if (material->vertex_format != replacement->vertex_format) {
         material = (Unk73a000Material *)FUN_00728050((Unk728050Obj *)material,
                                                      replacement);
@@ -7359,45 +7502,49 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *mtx, int skinned,
         material = replacement;
       }
     }
-    for (; material != 0; material = material->next) {
+    for (; material != NULL; material = material->next) {
+      bool draw;
       if (g_unk009d10c4 == 1) {
-        if (material->blend_ops[0] != 255 && material->blend_ops[0] +
-                                                     material->blend_ops[1] +
-                                                     material->blend_ops[2] !=
-                                                 0) {
-          continue;
-        }
-      } else if (material->blend_ops[0] == 255) {
+        draw = material->blend_ops[0] == 255 ||
+               material->blend_ops[0] + material->blend_ops[1] +
+                       material->blend_ops[2] ==
+                   0;
+      } else {
+        draw = material->blend_ops[0] != 255;
+      }
+      if (!draw) {
         continue;
       }
       if (clip != 0) {
         Unk73a000List *list = material->list;
         ((Unk73a000Scene *)list->scene)->flags |= 2;
-        Unk73a000Scene *owner = (Unk73a000Scene *)list->scene;
-        u8 *used = owner->material_used[(owner->flags >> 15) & 1];
-        used[list->material_id / 8] |= (u8)(1 << (list->material_id % 8));
+        ((Unk73a000Scene *)list->scene)
+            ->material_used[(((Unk73a000Scene *)list->scene)->flags >> 15) & 1]
+                           [list->material_id / 8] |=
+            1 << (list->material_id % 8);
         FUN_006f4d60((PartList_s *)list, g_unkb102c8);
         i32 index = object->item_indices[i];
+        Unk73a000Item *geometry = scene->items + index;
         DisplayListProcessSpecialItemPC(
-            material, list, &scene->items[index], index, output, matrix,
-            &packet, (void *)skin, (void *)weights, alpha,
+            material, list, geometry, index, first_and_last, matrix, &packet,
+            (numtx_s *)skin, (void *)weights, alpha,
             (scene->visibility_flags[special->instance_ix] & 0x20) > 0);
       }
       if (shadow_clip != 0 && g_unk029f3f20 == 0) {
         for (i32 n = 0; n != nuspecial_nshadowlights; ++n) {
           u8 *light = (u8 *)nuspecial_shadowlights[n];
-          i32 count = *(i32 *)(light + 0x1260);
-          u32 visible = nuspecial_shadowLightHaveClipOverrides == 0
-                            ? ~0u
+          const i32 count = *(i32 *)(light + 0x1260);
+          i32 visible = nuspecial_shadowLightHaveClipOverrides == 0
+                            ? -1
                             : g_unk029ee850[n];
           for (i32 set = 0; set < count; ++set) {
             if (((visible >> set) & 1) == 0) {
               continue;
             }
-            Unk73a000List **lists =
-                (Unk73a000List **)(light + 0x404 + set * 0x2d0);
             Unk73a000List *list =
-                material->shadow_set > 0 ? lists[1] : lists[0];
+                material->shadow_set > 0
+                    ? *(Unk73a000List **)(light + 0x408 + set * 0x2d0)
+                    : *(Unk73a000List **)(light + 0x404 + set * 0x2d0);
             list->scene = scene;
             NuDisplayListLinkItems((Unk006f16d0Item *)list, 1);
             list->items->type = 0x80;
@@ -7407,9 +7554,10 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *mtx, int skinned,
             Unk_006f5070((Unk006f5070List *)list,
                          (Unk006f5070State *)g_unkb102c8);
             i32 index = object->item_indices[i];
+            Unk73a000Item *geometry = scene->items + index;
             DisplayListProcessSpecialItemPC(
-                material, list, &scene->items[index], index, output, matrix,
-                &packet, (void *)skin, (void *)weights, alpha, 1);
+                material, list, geometry, index, shadow_first_and_last, matrix,
+                &packet, (numtx_s *)skin, (void *)weights, alpha, 1);
           }
         }
       }
@@ -8053,7 +8201,6 @@ extern i32 g_unk029f4614;
 struct MovieInitBlock;
 void FUN_006eb810(MovieInitBlock *p);
 void Unk_006f1b00(void *scene);
-void Unk_006fcec0(void);
 i32 FUN_00716bc0(NUVEC4 *min, NUVEC4 *max, f32 far_clip);
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -8304,7 +8451,7 @@ struct Unk73b470Scene {
   Unk73b470Display *display_list; // 0x110
 };
 
-void NuDisplayListLinkItems(struct Unk006f16d0Item *item, i32 count);
+VARIPTR *NuDisplayListLinkItems(struct Unk006f16d0Item *item, i32 count);
 // GLOBAL: LEGOBATMAN 0x029f3d50
 extern NUVEC g_unk029f3d50;
 

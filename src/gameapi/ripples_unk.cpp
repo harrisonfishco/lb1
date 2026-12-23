@@ -249,31 +249,32 @@ void InitRipples(RIPPLE_SET **result, VARIPTR *buffer, VARIPTR *unused_end,
   (*result)->oldest = NULL;
 }
 
-// STUB: LEGOBATMAN 0x00656040
+// FUNCTION: LEGOBATMAN 0x00656040
 static RIPPLE_NODE *RippleAllocNode(RIPPLE_SET *set) {
-  RIPPLE_NODE *node = set->free_head;
+  RIPPLE_NODE *free_head = set->free_head;
   RIPPLE_NODE *newest = set->newest;
   if (set->active_count < set->capacity) {
-    RIPPLE_NODE *free_head;
-    if (node->next == node) {
+    RIPPLE_NODE *node = free_head;
+    if (free_head->next == free_head) {
       free_head = NULL;
     } else {
-      node->next->previous = node->previous;
-      node->previous->next = node->next;
-      free_head = node->next;
+      free_head->next->previous = free_head->previous;
+      free_head->previous->next = free_head->next;
+      free_head = free_head->next;
     }
     if (newest != NULL) {
       node->next = newest->next;
-      newest->next->previous = node;
+      node->next->previous = node;
       node->previous = newest;
       newest->next = node;
     } else {
       node->next = node;
       node->previous = node;
     }
+    newest = node;
     set->active_count++;
     set->free_head = free_head;
-    set->newest = node;
+    set->newest = newest;
     if (set->active_count == set->capacity) {
       set->free_head = NULL;
     }
