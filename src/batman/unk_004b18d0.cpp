@@ -2105,7 +2105,7 @@ extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy,
                           f32 sz, i32 align, i32 red, i32 green, i32 blue,
                           f32 max_width, i32 center);
 
-extern i16 dat_00880fc4;
+extern i16 g_unk009cda9c;
 
 extern char **TTab;
 
@@ -2134,8 +2134,8 @@ void MenuDrawBonusComplete(MENU *menu) {
     red = 191;
     green = 143;
   }
-  SmartText(TTab[dat_00880fc4], 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0, red,
-            green, 0, 1.7f, 1);
+  SmartText(TTab[g_unk009cda9c], 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0,
+            red, green, 0, 1.7f, 1);
 }
 
 struct Unk009cac90Area {

@@ -53,7 +53,7 @@ name of an annotated function (a `// STUB:` by unique name), a label in the
 function's own section (jump tables), `__real@` float constants and string
 literals (our bytes hashed and compared with `consts.tsv`; `__FILE__` strings
 are skipped). A global with no `// GLOBAL:` is taken to be at the address in its
-name (`g_unk029f18a0`). So loading the wrong global, calling the wrong function
+name (`g_unk029f18a0`, `DAT_00850fac`, `g_9ceff8`). So loading the wrong global, calling the wrong function
 or a wrong struct offset in an addend fails with
 `DIFF ... relocation at +0x..`. A target nothing names (a global with neither,
 an overloaded or template function nobody annotated) is counted as "unverified"

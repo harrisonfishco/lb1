@@ -51,8 +51,9 @@ import pefile  # noqa: E402
 ILT_LO, ILT_HI = 0x401005, 0x402996  # the re-link's 1309 incremental-link jmp thunks
 GLOBAL = re.compile(r"//\s*GLOBAL:\s*" + match.MODULE + r"\s+0x([0-9a-fA-F]+)")
 CALLCONV = re.compile(r"(?:__cdecl|__stdcall|__thiscall|__fastcall)\s+([\w:~]+)\s*\(")
-# the address in a placeholder name: g_unk029f18a0, g_unk_0095e230, pc_flag_...
-NAMED = re.compile(r"(?:unk|g|flag)_?(0[02][0-9a-f]{6})$", re.I)
+# the address at the end of a placeholder name: g_unk029f18a0, DAT_00850fac, g_9ceff8.
+# Eight digits, or six or seven as written for .rdata and .data without the zeros
+NAMED = re.compile(r"(?:unk|g|_)_?(0[02][0-9a-f]{6}|29[0-9a-f]{5}|(?=[a-f]*\d)[89a-f][0-9a-f]{5})$", re.I)
 # symbols of the compiler's own tables (vtables, RTTI, exception handling)
 COMPILER = ("??_", "__eh", "__TI", "__CT", "__sehtable$", "$T")
 
@@ -113,8 +114,8 @@ def data_key(d, raw):
         return re.sub(r"@\d+$", "", raw).lstrip("_@")
     if "`" in d:                                   # function-local static: `f'::`2'::name
         return d.rsplit("::", 1)[-1].strip()
-    m = re.search(r"\(\s*(?:__\w+\s*)?\*[\s*]*(?:const\s*)?([A-Za-z_][\w:]*)\s*(?:\[\d*\]\s*)*\)\s*\(", d)
-    if m:                                          # function-pointer variable
+    m = re.search(r"\(\s*(?:__\w+\s*)?\*[\s*]*(?:const\s*)?([A-Za-z_][\w:]*)\s*(?:\[\d*\]\s*)*\)\s*[(\[]", d)
+    if m:                                  # function-pointer variable, or an array of arrays
         return m.group(1)
     m = re.search(r"([A-Za-z_][\w:]*)\s*$", d)
     return m.group(1) if m else d

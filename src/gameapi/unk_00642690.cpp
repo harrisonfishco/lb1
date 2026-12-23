@@ -475,7 +475,7 @@ void FUN_00643460(char *obj) {
 extern f32 g_unk00852224;
 extern double g_unk00850ff8;
 extern f32 EShadY;
-extern u32 ClimbTypes[][7];
+extern u32 g_unk0096274c[][7];
 void KillPart(void *part, i32 reason);
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
@@ -493,7 +493,7 @@ void FUN_006435c0(char *obj) {
       u32 flags;
       if ((u32)layer <= 0x10 && !((flags = *(u32 *)(obj + 0x148)) & 0x8000) &&
           *(f32 *)(obj + 0x34) < shady) {
-        u32 ct = *(volatile u32 *)&ClimbTypes[layer][0];
+        u32 ct = *(volatile u32 *)&g_unk0096274c[layer][0];
         if ((ct & 9) != 0 || layer == 9) {
           *(u32 *)(obj + 0x148) = flags | 0x8000;
         }

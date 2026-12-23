@@ -856,7 +856,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 
 extern i32 menu_flash;
 
-extern i16 dat_0088075c;
+extern i16 g_unk009cd788;
 
 extern char **TTab;
 
@@ -884,8 +884,8 @@ extern "C" void Arcade_DrawEndMenu(MENU *menu) {
   if (MenuStopDraw != 0) {
     return;
   }
-  SmartTextEx(TTab[dat_0088075c], 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0, 0,
-              menu_flash ? 191 : 255, 0, 1.7f, 1, NULL, 0, 128);
+  SmartTextEx(TTab[g_unk009cd788], 0.0f, STATSPOSY, 1.0f, 1.0f, 1.0f, 1.0f, 0,
+              0, menu_flash ? 191 : 255, 0, 1.7f, 1, NULL, 0, 128);
 }
 
 // FUNCTION: LEGOBATMAN 0x00494450
