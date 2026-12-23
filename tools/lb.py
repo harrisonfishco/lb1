@@ -270,30 +270,40 @@ def place(addr, file):
         return f"{out}: {here[1]} at line {here[0]}\n" + "\n".join(lines[here[0] - 1:min(nxt - 1, here[0] + 150)])
     before = max((m for m in marks if m[0] < addr), default=None)
     after = min((m for m in marks if m[0] > addr), default=None)
-    say = lambda m: f"{m[0]:#x} at line {m[1]}" if m else "nothing"
+    say = lambda m: f"line {m[1]} `{lines[m[1] - 1]}`" if m else "nothing"
     return f"{out}: unwritten; goes after {say(before)}, before {say(after)}"
+
+
+def goes(file, addr):
+    """The line a row is at, or that it goes in front of."""
+    path = ROOT / file
+    lines = path.read_text(errors="replace").splitlines() if path.is_file() else []
+    marks = [(int(m[2], 16), i + 1) for i, l in enumerate(lines) if (m := MARK.match(l))]
+    return next((n for a, n in marks if a == addr), None) or min((m for m in marks if m[0] > addr), default=(0, 10**9))[1]
 
 
 @functools.cache
 def outline(file):
-    """The file's types with their line ranges, so nobody reads its top to find one."""
+    """The file's includes and types with their line ranges, so nobody reads its top to find one,
+    and the (name, line) of each type."""
     path = ROOT / file
     if not path.is_file():
-        return ""
+        return "", []
     lines = path.read_text(errors="replace").splitlines()
     out = dict.fromkeys(m[1] for l in lines if (m := re.match(r'#include\s+["<]([^">]+)', l)))
-    types, i = [], 0
+    types, at, i = [], [], 0
     while i < len(lines):
         m = re.match(r"(?:typedef\s+)?(?:struct|union|class|enum)\b\s*(?:__declspec\([^)]*\)+\s*)?(\w*)[^;()]*$", lines[i])
         if m and "{" in "".join(lines[i:i + 2]):
             end = next((k for k in range(i, len(lines)) if re.match(r"\}.*;", lines[k])), None)
             if end is not None:
                 alias = re.match(r"\}\s*(\w+)\s*;", lines[end])
-                types.append(f"{alias[1] if alias else m[1]} {i + 1}-{end + 1}")
+                at.append((alias[1] if alias else m[1], i + 1))
+                types.append(f"{at[-1][0]} {i + 1}-{end + 1}")
                 i = end
         i += 1
     text = "includes: " + (", ".join(out) or "none") + "\ntypes (line range): " + (", ".join(types) or "none")
-    return text if len(text) < 2500 else text[:2500] + " ..."
+    return text if len(text) < 2500 else text[:2500] + " ...", at
 
 
 def declared(facts, own, addr):
@@ -316,8 +326,7 @@ def declared(facts, own, addr):
                 sig = re.split(r"[{;]", re.sub(r"^\s*//.*\n", "", m[2], flags=re.M))[0]
                 found[a] = (here, " ".join(sig.split())[:200])
     out = []
-    marks = [(int(m[2], 16), i + 1) for i, l in enumerate(text.get(own, "").splitlines()) if (m := MARK.match(l))]
-    goes = next((n for a, n in marks if a == addr), None) or min((m for m in marks if m[0] > addr), default=(0, 10**9))[1]
+    here_at = goes(own, addr)
     included, new = {}, [(text.get(own, ""), 0)]
     while new:  # every header the file gets, by name, and the line of the file's own #include that brings it
         body, via = new.pop()
@@ -338,11 +347,11 @@ def declared(facts, own, addr):
         if header:
             line, n = header
             here = f"{n}, which your file includes" + (
-                f" at line {line} (BELOW where this row goes: move the #include up)" if line > goes else "")
+                f" at line {line} (BELOW where this row goes: move the #include up)" if line > here_at else "")
         elif here == own:
             at = proto.start() if proto else next(m.start() for m in mark.finditer(text[own]) if int(m[1], 16) == a)
             line = text[own].count("\n", 0, at) + 1
-            here = f"your file, line {line}" + (" (BELOW where this row goes: declare it above)" if line > goes and not method else "")
+            here = f"your file, line {line}" + (" (BELOW where this row goes: declare it above)" if line > here_at and not method else "")
         elif not here.endswith(".h") and not method:
             here += " (NOT declared in your file)"
         out.append(f"{a:08x} {here}: {sig}")
@@ -437,13 +446,18 @@ def row(addr):
     print("\n## file\n" + place(addr, r.get("file", "")))
     if note.exists():
         print("\n## note\n" + note.read_text()[:5000])
-    if types := outline(r.get("file", "")):
+    types, at = outline(r.get("file", ""))
+    if types:
         shown = r["file"] in OUTLINED
         OUTLINED.add(r["file"])
         print("\n## types in the file\n" + ("as listed above for this file" if shown else types))
     if known := declared("\n".join(brief), r.get("file", ""), addr):
         print("\n## declared in src\n" + known)
-    print("\n## twin\n" + (theirs(r) if r.get("ratio", "-") not in ("-", "") and float(r["ratio"]) >= 0.7 else "") + twin(r))
+    body = (theirs(r) if r.get("ratio", "-") not in ("-", "") and float(r["ratio"]) >= 0.7 else "") + twin(r)
+    print("\n## twin\n" + body)
+    line, named = goes(r.get("file", ""), addr), set(re.findall(r"\w+", "\n".join(brief) + known + body))
+    if late := [f"{name} (line {n})" for name, n in at if name in named and n > line]:
+        print(f"\nNamed above but defined BELOW where this row goes (line {line}): {', '.join(late)}")
     if r.get("ratio", "-") not in ("-", "") and float(r["ratio"]) >= 0.75:
         print("\n## where the twin's own code differs from the original\n" + tool("twindiff", f"{addr:#x}", keep=10**6))
     if near := siblings(addr):
