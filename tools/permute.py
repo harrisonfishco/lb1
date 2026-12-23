@@ -52,7 +52,7 @@ has the instructions the new spelling adds (`reload` often gains score without).
 (`tools/c2trace.py operands`): it tries the behaviour-preserving spellings that
 change how many expression entries or which symbol come first
 (mutate.ENTRY_KINDS), on the code up to the last differing line that has such a
-pair, and then two of them at a time.
+pair, also all sites of a kind at once (a large shift), and then two of them at a time.
 
 Ported from saga-pc's tools/matching/permute2.py (GPL-3.0,
 https://github.com/opensagadev/saga-pc): the search policy and the minimiser
@@ -590,6 +590,20 @@ def rounds(sites, got, best):
     return [[sites[i], sites[j]] for i, j in order if not sites[i].overlaps(sites[j])][:PAIRS]
 
 
+def every(sites):
+    """For each kind with several sites, all of them at once (as many as do not overlap): a large
+    renumbering of the entries takes many places changing together."""
+    groups = []
+    for kind in dict.fromkeys(s.kind for s in sites):
+        group = []
+        for site in (s for s in sites if s.kind == kind):
+            if not any(site.overlaps(other) for other in group):
+                group.append(site)
+        if len(group) > 1:
+            groups.append(group)
+    return groups
+
+
 def each(job):
     """Greedy pass over the sites of `kinds` for one function: (address, report line or None)."""
     addr, kinds = job
@@ -657,11 +671,13 @@ def each(job):
                 return False
 
             singles = [[s] for s in sites]
+            if entries:
+                singles += every(sites)
             codes, got = score(singles)
             if not take(singles, codes, got):
                 if not entries:
                     break
-                pairs = rounds(sites, got, best)
+                pairs = rounds(sites, got[:len(sites)], best)
                 if not pairs or not take(pairs, *score(pairs)):
                     break
             if best["exact"]:

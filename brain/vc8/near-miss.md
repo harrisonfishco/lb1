@@ -32,6 +32,13 @@ the diff shows. Right: what the source was. All seen on the address given.
   one `&&` chain. The original has an inline getter that returns twice, `if (p) return p->bit
   && p->q->state == 2; return 0;`. One of four sites was enough (0x00602830).
 - [confirmed] **`-1` kept in a register**: a `memset(x, -1, n)` near it does that (0x0043b970).
+- [confirmed] **A byte or word compared with `0xff` / `0xffff`, registers off by one**: the field is
+  signed and compared with `-1`. The `cmp` bytes are the same, but -1 is then one constant with the
+  function's other `!= -1` tests and can take a register, which moves the rest (0x0063a750: -1 in ebx,
+  zero to ebp; 0x00420770, 94.1 to exact). Change all compares and stores of the field in the function
+  together; one alone can score lower. `tools/permute.py --each signs` does it; `(i8)x == -1` in a lead
+  is better written as the field's type once its other users are checked. The other way round too: an
+  `i16` compared with -1 can be `u16` with `0xffff` (0x00440fd0, 70.9 to 74.2).
 
 ## stores
 

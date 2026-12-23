@@ -57,14 +57,19 @@ operands: the operand sort (OptCmpHashVal) of commutative operations, where the 
   1, globals from 0x20), an entry's the order HshBuildTable walks the source. Relational float compares
   are not sorted this way. --all: every comparison of every phase, the symbol numbers and the table
   entries (brain/vc8/x87.md, "operand order by entry and symbol number").
+--variants (any view): spellings of the function as tools/spell.py reads them from stdin (`<<<<`,
+  `====`, `>>>>`): the report once as it is, then for each spelling its score and the report's lines that
+  changed. Nothing in src/ is written.
 
 Ported from saga-pc's tools/matching/c2trace.py (GPL-3.0, https://github.com/opensagadev/saga-pc):
 the tracing and the reports are theirs. saga-pc runs cl under Wine; we run it under wibo.
 """
 import argparse
 from collections import OrderedDict
+import difflib
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -115,8 +120,8 @@ def scratch_compiler():
     return target
 
 
-def trace(view, src, addr, symbol):
-    """Compile `src` under gdb; return (events, listing text)."""
+def trace(view, src, addr, symbol, copy=None):
+    """Compile `src` (or `copy`, another text of it) under gdb; return (events, listing text)."""
     if shutil.which("gdb") is None:
         raise TraceError("gdb is required (it is in the `nix develop` shell)")
     OUT.mkdir(parents=True, exist_ok=True)
@@ -129,6 +134,8 @@ def trace(view, src, addr, symbol):
     tmp.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, C2TRACE_OUT=str(events), C2TRACE_FUNCTION=symbol, C2TRACE_VIEW=view, TMPDIR=str(tmp))
     wibo, *arguments = match.cl_command(src, "/FAsc", f"/FaZ:{listing}", f"/FoZ:{obj}", compiler=bin_dir)
+    if copy:
+        arguments[-1:] = [f"/IZ:{src.parent}", f"Z:{copy}"]
     command = ["gdb", "-q", "-batch", "-nx", "-x", str(GDB_SCRIPT), "--args", shutil.which(wibo), *arguments]
     result = subprocess.run(command, env=env, capture_output=True, text=True, errors="replace", timeout=900)
     lines = events.read_text().splitlines() if events.is_file() else []
@@ -1221,6 +1228,9 @@ def demangled(tree):
     return re.sub(r"\?(\w+)@@[\w@$]+", r"\1", tree)
 
 
+SHIFTS = 600  # the furthest renumbering print_operand_pairs tries, each way
+
+
 def moved(key, leaves, kinds, start, step):
     """The key after `step` more numbers of one class (`kinds`) have been taken before number `start`."""
     unit = 0x40 if 3 in kinds else 0x20
@@ -1282,6 +1292,16 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
         (_, ka, la), (_, kb, lb) = pair["sides"]
         return moved(kb, lb, *move) > moved(ka, la, *move)
 
+    def runs(steps):
+        """"+68..+579" for each stretch of consecutive steps."""
+        spans = []
+        for step in steps:
+            if spans and abs(step - spans[-1][1]) == 1:
+                spans[-1][1] = step
+            else:
+                spans.append([step, step])
+        return [f"{a:+}" if a == b else f"{a:+}..{b:+}" for a, b in spans]
+
     def advice(key, pair):
         (a, ka, la), (b, kb, lb) = pair["sides"]
         if ka == kb:
@@ -1293,28 +1313,44 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
         moves = []
         for kind, number, _ in {tuple(leaf) for leaf in la + lb}:
             if kind == 3:
-                moves.append(((3,), number, 3, f"more entries numbered before tmp#{number:x}"))
+                moves.append(((3,), number, 0, f"more entries numbered before tmp#{number:x}"))
             elif kind in (4, 7, 8):
                 kinds = (4,) if kind == 4 else (7, 8)
                 what = "locals" if kind == 4 else "globals"
                 name = names.get((kind, number), "?")
-                moves.append((kinds, number, 7, f"{what} mentioned before the first `{name}`"))
-        found = []
-        for kinds, start, limit, what in sorted(moves, key=lambda m: (m[0], m[1])):
-            groups = {}
-            for step in range(1, limit + 1):
-                move = kinds, start, step
-                if reversed_by(pair, move):
-                    also = tuple(sorted({(line, line in near) for other, p in pairs.items()
-                                         if other != key and reversed_by(p, move) for line in p["at"]}))
-                    groups.setdefault(also, []).append(f"+{step}")
-            for also, steps in groups.items():
-                side = "".join(f"; also reverses {', '.join(map(str, at))}{note}" for at, note in (
-                    ([line for line, differs in also if differs], ""),
-                    ([line for line, differs in also if not differs], ", which match now")) if at)
-                steps = " or ".join([", ".join(steps[:-1]), steps[-1]] if steps[:-1] else steps)
-                found.append(f"{steps} {what}{side}")
-        return found or ["no shift of up to 3 entries or 7 variables reverses it"]
+                moves.append((kinds, number, 1 if kind == 4 else 0x20, f"more {what} mentioned before the first `{name}`"))
+        found, small = [], False
+        for kinds, start, first, what in sorted(moves, key=lambda m: (m[0], m[1])):
+            unit = 0x40 if 3 in kinds else 0x20
+            # the shift wraps with the 16 bits of the key; numbers below `first` do not exist to take away
+            period = 0x10000 // math.gcd(0x10000, *(unit * factor for kind, _, factor in la + lb if kind in kinds))
+            steps = [step for step in range(max(-SHIFTS, first - start), SHIFTS + 1)
+                     if step and reversed_by(pair, (kinds, start, step))]
+            if not steps:
+                continue
+            nearest = min(steps, key=lambda step: (abs(step), step < 0))
+            move = kinds, start, nearest
+            also = sorted({(line, line in near) for other, p in pairs.items()
+                           if other != key and reversed_by(p, move) for line in p["at"]})
+            side = "".join(f"; {nearest:+} also reverses {', '.join(map(str, at))}{note}" for at, note in (
+                ([line for line, differs in also if differs], ""),
+                ([line for line, differs in also if not differs], ", which match now")) if at)
+            small |= abs(nearest) <= (3 if 3 in kinds else 7)
+            if period <= 8:
+                shift = (f"a shift of {' or '.join(str(r) for r in sorted({step % period for step in steps}))} "
+                         f"(mod {period}) in the")
+                what = what.removeprefix("more ")
+            else:
+                shift = " or ".join(", ".join(runs(part)[:3]) for part in (
+                    [s for s in steps if s > 0], [s for s in steps if s < 0][::-1]) if part)
+            found.append(f"{shift} {what}{side}")
+        if not found:
+            return ["no renumbering of its entries or variables reverses it"]
+        if not small:
+            found.append("a large shift comes from anywhere earlier in the function: one `for (i32 i = 0; ...)` "
+                         "counter per loop instead of a shared one (or the reverse), an inline helper or a macro "
+                         "such as MAX against the written-out test, a local against the repeated expression")
+        return found
 
     # the optimiser can file a comparison under the statement after the instructions'
     near = lines | {line + 1 for line in lines}
@@ -1348,6 +1384,39 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
               "the pair.\n   Entries: one per operator, cast or compare, three per load or store through a pointer, "
               "in code on any earlier line)", file=out)
 
+def compare_variants(src, addr, name, arguments, given):
+    """One traced compile per spelling: the report as it is, then what each spelling changes in it."""
+    import spell
+
+    _, texts, said = spell.variants(given, src.read_text(encoding="latin-1"), addr)
+    work = OUT / "variants"
+    arguments = [a for a in arguments if a != "--variants"]
+    first = None
+    try:
+        for number, (text, pick) in enumerate(sorted(texts.items(), key=lambda item: any(item[1]))):
+            copy = work / str(number) / src.name
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            copy.write_text(text, encoding="latin-1")
+            run = subprocess.run([sys.executable, __file__, *arguments, "--copy", str(copy)],
+                                 capture_output=True, text=True, errors="replace")
+            if run.returncode:
+                print(f"\n== {said(pick)}: {(run.stderr or run.stdout).strip()[-600:]}")
+                continue
+            scored = spell.score((src, addr, name, text, copy.with_suffix(".obj")))
+            score = "EXACT" if scored.get("exact") else scored.get("score", scored.get("error"))
+            report = run.stdout.splitlines()
+            if first is None:
+                first = report
+                print(f"== {said(pick)}: {score}", *report, sep="\n")
+                continue
+            changed = list(difflib.unified_diff(first, report, lineterm="", n=0))[2:]
+            print(f"\n== {said(pick)}: {score}" + ("" if changed else "  (same report)"), *changed, sep="\n")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+        shutil.rmtree(spell.WORK, ignore_errors=True)
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("view", choices=("registers", "slots", "operands"))
@@ -1364,6 +1433,10 @@ def main():
     parser.add_argument("--all", action="store_true",
                         help="registers: also candidates left in memory before ordering; operands: every comparison "
                              "of every phase, the symbol numbers and the table entries")
+    parser.add_argument("--variants", action="store_true",
+                        help="read <<<< ==== >>>> spellings (as tools/spell.py takes them) from stdin and show "
+                             "each one's score and the report's lines it changes")
+    parser.add_argument("--copy", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     found = diffclass.targets([args.function])
     if len(found) != 1:
@@ -1372,13 +1445,15 @@ def main():
     src, addr, name, _ = found[0]
     unit = src.relative_to(match.ROOT)
     began = time.time()
+    if args.variants:
+        return compare_variants(src, addr, name, sys.argv[1:], sys.stdin.read())
     try:
         symbol = reloccheck.TU(src, match.compile_tu(src)).symbol(addr, name).name
-        events, listing = trace(args.view, src, addr, symbol)
+        events, listing = trace(args.view, src, addr, symbol, copy=args.copy)
         if not any(event["e"] == "function" for event in events):
             raise TraceError(f"{symbol} was not compiled in {unit} (inlined?)")
         print(f"{symbol} in {unit}")
-        base = function_base(listing, symbol, name.split("::")[-1], src.read_text(errors="replace"))
+        base = function_base(listing, symbol, name.split("::")[-1], (args.copy or src).read_text(errors="replace"))
         if args.view == "registers":
             passes = split_passes(events)
             if args.compare:

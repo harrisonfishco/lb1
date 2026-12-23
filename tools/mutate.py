@@ -953,6 +953,52 @@ def rule_int_type(func):
                            safe=False)
 
 
+NARROW = {ci.TypeKind.UCHAR: ("i8", 0xff), ci.TypeKind.CHAR_U: ("i8", 0xff), ci.TypeKind.SCHAR: ("u8", 0xff),
+          ci.TypeKind.CHAR_S: ("u8", 0xff), ci.TypeKind.USHORT: ("i16", 0xffff), ci.TypeKind.SHORT: ("u16", 0xffff)}
+LITERAL = re.compile(r"(-?)\s*(0x[0-9a-fA-F]+|\d+)[uU]?")
+
+
+def rule_signs(func):
+    """A byte or word compared with all ones: `u8 == 0xff` <-> `i8 == -1`, in every use at once.
+    The compare has the same bytes, but -1 is then the constant of the function's other -1s and can
+    share their register (0x0063a750)."""
+    fields = {}
+    for node in func.nodes:
+        if node.kind != K.BINARY_OPERATOR or func.operator(node) not in ("==", "!=", "="):
+            continue
+        value, constant = func.children(node)
+        if func.operator(node) != "=" and LITERAL.fullmatch(func.src(value).strip()):
+            value, constant = constant, value
+        literal = LITERAL.fullmatch(func.src(constant).strip())
+        value = rewrite.strip(value)
+        narrow = NARROW.get(value.type.get_canonical().kind)
+        if not literal or not narrow:
+            continue
+        referenced = value.referenced if value.kind in (K.MEMBER_REF_EXPR, K.DECL_REF_EXPR) else None
+        if referenced is not None and referenced.is_bitfield():
+            continue
+        key = func.key(referenced) if referenced is not None else func.src(value)
+        new, mask = narrow
+        number = int(literal[2], 0) * (-1 if literal[1] else 1) & mask
+        written = str(number - mask - 1 if new[0] == "i" and number > mask >> 1 else number)
+        if new[0] == "u" and number == mask:
+            written = hex(number)
+        fields.setdefault(key, []).append((func.operator(node), value, constant, new, written, number == mask))
+    for uses in fields.values():
+        if not any(use[5] for use in uses):
+            continue
+        compares, stores = [], []
+        for operator, value, constant, new, written, _ in uses:
+            text = func.src(value)
+            if operator == "=":
+                stores += [(*func.span(value), f"*({new} *)&{rewrite.paren(text)}"), (*func.span(constant), written)]
+            else:
+                compares += [(*func.span(value), f"({new}){rewrite.paren(text)}"), (*func.span(constant), written)]
+        name = func.src(uses[0][1])
+        for edits in filter(None, ([*compares, *stores], compares if stores else None)):
+            yield Site(edits, "signs", f"{name} as {uses[0][3]}", safe=False)
+
+
 def rule_struct_copy(func):
     """a = b; for a struct  <->  member-by-member copies."""
     for node in func.nodes:
@@ -1580,21 +1626,46 @@ def _partial_copies(func):
             yield Site([(a, b, members)], "entries", f"{target} members")
 
 
+def rule_own_counter(func):
+    """`i32 i; ... for (i = 0; ...)` -> `for (i32 i = 0; ...)` in every loop, a counter each."""
+    if func.c:
+        return
+    loops = [n for n in func.nodes if n.kind == K.FOR_STMT]
+    for stmt in (n for n in func.nodes if n.kind == K.DECL_STMT):
+        decls = func.children(stmt)
+        if len(decls) != 1 or decls[0].kind != K.VAR_DECL or decls[0].storage_class == ci.StorageClass.STATIC \
+                or any(c.kind != K.TYPE_REF for c in func.children(decls[0])):
+            continue
+        name, type_text = decls[0].spelling, func.type_text(decls[0])
+        inits, spans = [], []
+        for loop in loops:
+            init = func.children(loop)[0]
+            if init.kind == K.BINARY_OPERATOR and func.operator(init) == "=" \
+                    and func.src(func.children(init)[0]) == name:
+                inits.append(init)
+                spans.append(func.span(loop))
+        if len(inits) < 2 or any(not any(a <= func.span(use)[0] < b for a, b in spans) for use in func.uses(decls[0])):
+            continue
+        edits = [(*func.full(stmt), "")]
+        edits += [(*func.span(init), f"{_declare(type_text, name)} = {func.src(func.children(init)[1])}") for init in inits]
+        yield Site(edits, "own_counter", name)
+
+
 # What `permute.py --each entries` tries: the rule above and the ones that add or drop an entry, or
 # change which symbol the function mentions first.
 ENTRY_KINDS = frozenset({
     "entries", "members_to_struct", "struct_to_members", "temp_expr", "inline_local", "forward_temp",
     "hoist_load", "reload", "keep_value", "read_back", "two_steps", "one_step", "merge_assign",
     "compound_assign", "expand_assign", "swap_decls", "sink_decl", "hoist_decl", "decl_order",
-    "split_init", "join_init", "element_pointer", "inline_pointer", "nest_test", "join_test",
+    "split_init", "join_init", "element_pointer", "inline_pointer", "nest_test", "join_test", "own_counter",
 })
 
 
 RULES = [rule_entries, rule_decl_order, rule_split_multi_decl, rule_copy_param, rule_reuse_variable, rule_split_local,
          rule_temp_expr, rule_hoist_load, rule_reassociate, rule_incdec, rule_loop_form, rule_guard_tail,
-         rule_ternary, rule_element_pointer, rule_inline_pointer, rule_inline_cast, rule_int_type, rule_struct_copy,
+         rule_ternary, rule_element_pointer, rule_inline_pointer, rule_inline_cast, rule_int_type, rule_signs, rule_struct_copy,
          rule_decl_init, rule_stored_value, rule_two_steps, rule_override, rule_switch, rule_nest_test, rule_guard_loop,
-         rule_move_statement, rule_float_type, rule_copy_tail, rule_reload, rule_rewrite, rule_unnatural]
+         rule_move_statement, rule_float_type, rule_copy_tail, rule_reload, rule_own_counter, rule_rewrite, rule_unnatural]
 
 
 YODA = re.compile(r"^[\s(]*(-?\d[\w.]*|0x\w+|NULL|'[^']*')[\s)]*(==|!=|<=|>=|<|>)[^=]")

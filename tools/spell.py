@@ -131,35 +131,11 @@ def spots(given, text, start, end):
     return out
 
 
-def check(src, addr, name, ties):
-    """Puts in every result of `ties` which targets are wrong and which inline stayed a call."""
-    if not ties:
-        return
-    ck, _ = targets.checker()
-    original = diffclass.Original()
-    for _, text, r in ties:
-        _, relocs = match.find(match.functions_in_obj(r["obj"]), name, match.SIG.get((src, addr)))[0]
-        r["calls"] = [h for h in dict.fromkeys(re.findall(r"inline\s[^;{}()=]*?(\w+)\s*\(", text))
-                      if any(re.search(rf"\b{h}\b", t or "") for t in relocs.values())]
-        try:
-            r["wrong"] = [f"+{off:#x} {why}" for off, why in sorted(targets.wrong(ck, reloccheck.TU(src, r["obj"]), addr, name, original))]
-        except LookupError as e:
-            r["wrong"] = [f"not checked: {e}"]
-
-
-def main():
-    if "--at" in sys.argv:
-        os.environ["SPELL_AT"] = sys.argv[sys.argv.index("--at") + 1]
-    goal = (lambda r: len(r.get("at", ()))) if wanted() else (lambda r: -r.get("slots", 0)) if "--slots" in sys.argv else (lambda r: 0)
-    addr = int(sys.argv[1], 16)
-    src = next((f for f in sorted(match.SRC.rglob("*")) if f.suffix in (".c", ".cpp") and re.search(
-        rf"^// (FUNCTION|STUB): LEGOBATMAN 0x{addr:08x}\b", f.read_text(encoding="latin-1"), re.M)), None)
-    if src is None:
-        raise SystemExit(f"{addr:#010x} has no body in src/")
-    name = next(n for stubs in (True, False) for a, n in match.annotations(src, stubs=stubs) if a == addr)
-    text = src.read_text(encoding="latin-1")
+def variants(given, text, addr):
+    """The spellings a <<<< >>>> input stands for: ([spot], {the file's new text: which text each
+    spot took}, a function naming such a pick)."""
     start, _, end = attempt.span(text, addr)
-    places = spots(sys.stdin.read(), text, start, end)
+    places = spots(given, text, start, end)
     typed = [list(new) for *_, new, _ in places]
     words = {}  # {a word, or a spot's own number: how many texts it has}
     for n, (*_, new, word) in enumerate(places):
@@ -189,6 +165,44 @@ def main():
             else:
                 out = out[:at] + new[i] + out[at + size:]
         texts.setdefault(out, pick)
+    block = {}  # {a place: the number of its <<<< in the input}
+    for n, (*_, word) in enumerate(places):
+        block[n] = next((block[k] for k in range(n) if word.startswith("all") and places[k][3] == word), len(set(block.values())) + 1)
+
+    def said(pick):
+        return " + ".join(dict.fromkeys(f"spot {block[n]}: #{typed[n].index(places[n][2][i])}" for n, i in enumerate(pick) if i)) or "as it is"
+
+    return places, texts, said
+
+
+def check(src, addr, name, ties):
+    """Puts in every result of `ties` which targets are wrong and which inline stayed a call."""
+    if not ties:
+        return
+    ck, _ = targets.checker()
+    original = diffclass.Original()
+    for _, text, r in ties:
+        _, relocs = match.find(match.functions_in_obj(r["obj"]), name, match.SIG.get((src, addr)))[0]
+        r["calls"] = [h for h in dict.fromkeys(re.findall(r"inline\s[^;{}()=]*?(\w+)\s*\(", text))
+                      if any(re.search(rf"\b{h}\b", t or "") for t in relocs.values())]
+        try:
+            r["wrong"] = [f"+{off:#x} {why}" for off, why in sorted(targets.wrong(ck, reloccheck.TU(src, r["obj"]), addr, name, original))]
+        except LookupError as e:
+            r["wrong"] = [f"not checked: {e}"]
+
+
+def main():
+    if "--at" in sys.argv:
+        os.environ["SPELL_AT"] = sys.argv[sys.argv.index("--at") + 1]
+    goal = (lambda r: len(r.get("at", ()))) if wanted() else (lambda r: -r.get("slots", 0)) if "--slots" in sys.argv else (lambda r: 0)
+    addr = int(sys.argv[1], 16)
+    src = next((f for f in sorted(match.SRC.rglob("*")) if f.suffix in (".c", ".cpp") and re.search(
+        rf"^// (FUNCTION|STUB): LEGOBATMAN 0x{addr:08x}\b", f.read_text(encoding="latin-1"), re.M)), None)
+    if src is None:
+        raise SystemExit(f"{addr:#010x} has no body in src/")
+    name = next(n for stubs in (True, False) for a, n in match.annotations(src, stubs=stubs) if a == addr)
+    text = src.read_text(encoding="latin-1")
+    places, texts, said = variants(sys.stdin.read(), text, addr)
     try:
         with ProcessPoolExecutor(4) as pool:
             got = list(zip(texts.values(), texts, pool.map(score, [(src, addr, name, t, WORK / f"{n}.obj") for n, t in enumerate(texts)])))
@@ -204,13 +218,6 @@ def main():
         good[:len(ties)] = sorted(ties, key=lambda g: len(g[2]["wrong"]))
     finally:
         shutil.rmtree(WORK, ignore_errors=True)
-
-    block = {}  # {a place: the number of its <<<< in the input}
-    for n, (*_, word) in enumerate(places):
-        block[n] = next((block[k] for k in range(n) if word.startswith("all") and places[k][3] == word), len(set(block.values())) + 1)
-
-    def said(pick):
-        return " + ".join(dict.fromkeys(f"spot {block[n]}: #{typed[n].index(places[n][2][i])}" for n, i in enumerate(pick) if i)) or "as it is"
 
     rank = lambda r: (r.get("exact", False), goal(r), r.get("score", 0), -len(r.get("wrong", ())))
     better = good and any(good[0][0]) and rank(good[0][2]) > rank(now) and (good[0][2]["exact"] or not lost(good[0][2]) and good[0][2].get("aside", 0) >= now.get("aside", 0))
