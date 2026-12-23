@@ -2817,96 +2817,211 @@ void FUN_00439fd0(void *view) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0043a110
-// does not compile yet: C2065: 'GAMEOBJECT' : undeclared identifier
-#if 0
-// from saga-pc legogame/game_deb.cpp
-void AddSurfaceRipples(GAMEOBJECT *object) {
-    NUVEC position;
-    NUVEC normal;
-    NUVEC seed;
-    NUVEC velocity;
-    NUMTX matrix;
-    f32 rate;
-    f32 size;
-    f32 swap_y;
-    f32 swap_x;
-    i32 count;
-    i32 i;
-    if (WORLD->ripple_effects == NULL || object->dead != 0) {
-        return;
+// 0x28 bytes, the array at world+0x4808
+union RippleColor0043a110 {
+  u32 value;
+  struct {
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+  };
+};
+struct RippleType0043a110 {
+  RippleColor0043a110 start_color;
+  RippleColor0043a110 end_color;
+  f32 lifetime;
+  f32 initial_size;
+  f32 end_size;
+  char pad14[0x24 - 0x14];
+  void *material;
+};
+struct World0043a110 {
+  char pad0[0x4808];
+  RippleType0043a110 *ripple_effects;
+  i32 ripple_effect_count;
+  union {
+    struct {
+      i32 water_ripple_effect;
+      i32 sabre_ripple_effect;
+    };
+    i32 ripple_effect_of_type[2];
+  };
+};
+struct Obj0043a110 {
+  char pad0[0x54];
+  struct {
+    char pad0[0x24];
+    struct {
+      char pad0[0xb0];
+      f32 run_speed;
+    } *game_character;
+  } *character_data;
+  char pad58[0x68 - 0x58];
+  nuvec_s velocity;
+  char pad74[0x80 - 0x74];
+  nuvec_s collision_position;
+  char pad8c[0x1dc - 0x8c];
+  f32 bounds_radius;
+  char pad1e0[0x220 - 0x1e0];
+  f32 water_height;
+  char pad224[0x246 - 0x224];
+  u16 angle;
+  char pad248[0x253 - 0x248];
+  u8 water_intersects;
+  u8 model_draw_result;
+  char pad255[0x257 - 0x255];
+  u8 dead;
+  char pad258[0x8a8 - 0x258];
+  nuvec_s contact_position;
+  nuvec_s contact_normal;
+  u8 contact_material;
+  char pad8c1[0x112c - 0x8c1];
+  struct {
+    char pad0[0x28];
+    f32 input_magnitude;
+  } *pad;
+  char pad1130[0x15c0 - 0x1130];
+  u8 contact_count;
+};
+// GLOBAL: LEGOBATMAN 0x009c5b24
+extern struct ripple_set_s *g_unk009c5b24;
+// GLOBAL: LEGOBATMAN 0x00aca588
+extern i32 g_unk00aca588;
+extern "C" f32 NuFsqrt(f32 f);
+void PlaySfx(char *name, struct nuvec_s *position);
+void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis);
+void AddRipple(struct ripple_set_s *set, NUMTX *matrix, f32 size, f32 growth,
+               f32 lifetime, f32 delay, RippleColor0043a110 start_color,
+               RippleColor0043a110 end_color, i32 flags, void *material,
+               NUVEC *velocity);
+
+// FUNCTION: LEGOBATMAN 0x0043a110
+void AddSurfaceRipples(GameObject_s *obj) {
+  Obj0043a110 *object = (Obj0043a110 *)obj;
+#define RIPPLE_WORLD ((World0043a110 *)WORLD)
+  NUVEC position;
+  NUVEC normal;
+  NUVEC seed;
+  NUVEC velocity;
+  NUMTX matrix;
+  if (RIPPLE_WORLD->ripple_effects == NULL || object->dead != 0) {
+    return;
+  }
+  if (object->contact_count == 1 && object->contact_material == 12) {
+    f32 rate = object->pad->input_magnitude /
+               object->character_data->game_character->run_speed * 100.0;
+    if (rate < 0.5f) {
+      rate = 0.5f;
     }
-    if (object->contact_count == 1) {
-        if (object->contact_material[0] == 13 || object->contact_material[0] == 12) {
-            rate = object->player.pad->input_magnitude / object->character_data->game_character->run_speed * ForceFieldRippleRate;
-            if (rate < .5f) {
-                rate = .5f;
-            }
-            count = ParticlesPerSecond(rate, FRAMETIME);
-            if (count > 0) {
-                position = object->contact_position;
-                normal = object->contact_normal;
-                BuildRippleMtx(&matrix, &normal, &position, 0, 0);
-                seed = normal;
-                seed.x = FRAMETIME * seed.x;
-                seed.y = FRAMETIME * seed.y;
-                seed.z = FRAMETIME * seed.z;
-                swap_y = seed.y;
-                seed.y = -seed.z;
-                swap_x = seed.x;
-                seed.x = swap_y;
-                seed.z = -swap_x;
-                for (i = 0; i < count; ++i) {
-                    u16 angle = (u16)qrand();
-                    velocity = seed;
-                    VecRotateAxis(&velocity, angle, &normal);
-                    AddRipple(RippleSet, &matrix, WORLD->ripple_effects[WORLD->sabre_ripple_effect].initial_size,
-                              WORLD->ripple_effects[WORLD->sabre_ripple_effect].end_size,
-                              WORLD->ripple_effects[WORLD->sabre_ripple_effect].lifetime, 0.0f,
-                              WORLD->ripple_effects[WORLD->sabre_ripple_effect].start_color,
-                              WORLD->ripple_effects[WORLD->sabre_ripple_effect].end_color, 15,
-                              WORLD->ripple_effects[WORLD->sabre_ripple_effect].material, &velocity);
-                }
-            }
-            /* The sound position stays unwritten when no particles are emitted. */
-            if (object->player.sabre_contact_sfx_timer <= 0) {
-                PlaySfx("SabFField", &position);
-                object->player.sabre_contact_sfx_timer = RippleSfxCooldown;
-            }
-        }
-        if (object->player.sabre_contact_sfx_timer > 0) {
-            object->player.sabre_contact_sfx_timer -= FRAMETIME;
-        }
-    } else {
-        if (object->water_intersects == 0 || object->model_draw_result == 0) {
-            return;
-        }
-        rate = (f32)(object->player.pad->input_magnitude / object->character_data->game_character->run_speed * 20.0);
-        if (rate < 1.0f) {
-            rate = 1.0f;
-        }
-        count = ParticlesPerSecond(rate, FRAMETIME);
-        if (count <= 0) {
-            return;
-        }
-        position.x = 0.0f;
-        position.y = 0.0f;
-        position.z = 0.0f;
-        BuildRippleMtx(&matrix, &v010, &position, 0, 0);
-        size = (f32)(object->bounds_radius * .5);
-        for (i = 0; i < count; ++i) {
-            matrix.m30 = (f32)(((f64)qrand() * (f64)(1.0f / 65535.0f) - .5) * RipplePerturbation + object->collision_position.x);
-            matrix.m31 = (f32)(object->water_height + (f64).001f);
-            matrix.m32 = (f32)(((f64)qrand() * (f64)(1.0f / 65535.0f) - .5) * RipplePerturbation + object->collision_position.z);
-            RippleRandomRadius = object->bounds_radius + object->bounds_radius + object->bounds_radius;
-            AddRipple(RippleSet, &matrix, size, RippleRandomRadius, WORLD->ripple_effects[WORLD->water_ripple_effect].lifetime, 0.0f,
-                      WORLD->ripple_effects[WORLD->water_ripple_effect].start_color,
-                      WORLD->ripple_effects[WORLD->water_ripple_effect].end_color, 7,
-                      WORLD->ripple_effects[WORLD->water_ripple_effect].material, NULL);
-        }
+    i32 count = ParticlesPerSecond(rate, FRAMETIME);
+    if (count > 0) {
+      position = object->contact_position;
+      normal = object->contact_normal;
+      BuildRippleMtx(&matrix, &normal, &position, 0, 0);
+      seed = normal;
+      seed.x = FRAMETIME * seed.x;
+      seed.y = FRAMETIME * seed.y;
+      seed.z = FRAMETIME * seed.z;
+      f32 swap_y = seed.y;
+      seed.y = -seed.z;
+      f32 swap_x = seed.x;
+      seed.x = swap_y;
+      seed.z = -swap_x;
+      for (i32 i = 0; i < count; ++i) {
+        u16 angle = (u16)qrand();
+        velocity = seed;
+        VecRotateAxis(&velocity, angle, &normal);
+        AddRipple(
+            g_unk009c5b24, &matrix,
+            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
+                .initial_size,
+            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
+                .end_size,
+            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
+                .lifetime,
+            0.0f,
+            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
+                .start_color,
+            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
+                .end_color,
+            15,
+            RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->sabre_ripple_effect]
+                .material,
+            &velocity);
+      }
     }
+    // The position stays unwritten when no particles are emitted.
+    if (ParticlesPerSecond(1.0f, FRAMETIME) > 0) {
+      PlaySfx("SabFField", &position);
+    }
+  } else {
+    if (object->water_intersects == 0 || object->model_draw_result == 0) {
+      return;
+    }
+    f32 speed = NuFsqrt(object->velocity.x * object->velocity.x +
+                        object->velocity.z * object->velocity.z) /
+                object->character_data->game_character->run_speed;
+    if (speed > 1.0f) {
+      speed = 1.0f;
+    }
+    f32 rate = speed * 7.5;
+    if (rate < 1.0f) {
+      rate = 1.0f;
+    }
+    i32 count = ParticlesPerSecond(rate, FRAMETIME);
+    if (count <= 0) {
+      return;
+    }
+    position.x = 0.0f;
+    position.y = 0.0f;
+    position.z = 0.0f;
+    BuildRippleMtx(&matrix, &g_unk0095fd20, &position, 0, 0);
+    for (i32 i = 0; i < count; ++i) {
+      f32 radius = object->bounds_radius;
+      f32 size;
+      f32 growth;
+      matrix.m30 = (qrand() * (f64)(1.0f / 65535.0f) - 0.5) * radius +
+                   object->collision_position.x;
+      matrix.m31 = object->water_height + (f64)0.001f;
+      matrix.m32 = (qrand() * (f64)(1.0f / 65535.0f) - 0.5) * radius +
+                   object->collision_position.z;
+      f32 offset = object->bounds_radius * 0.75 * speed;
+      matrix.m30 += NuSinApprox(object->angle) * offset;
+      matrix.m32 += NuCosApprox(object->angle) * offset;
+      if (g_unk00aca588 != 0) {
+        size = (1.0 - qrand() * (f64)(1.0f / 65535.0f) * 0.5) *
+               object->bounds_radius;
+        growth = (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.5) *
+                 object->bounds_radius;
+      } else {
+        size = (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.0) *
+               object->bounds_radius;
+        if (size < (f64)0.2f) {
+          size = qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f + (f64)0.15f;
+        }
+        growth = (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.25) *
+                 object->bounds_radius;
+        if (growth < 0.3f) {
+          growth = qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f + 0.25;
+        }
+      }
+      AddRipple(g_unk009c5b24, &matrix, size, growth,
+                RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
+                    .lifetime,
+                0.0f,
+                RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
+                    .start_color,
+                RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
+                    .end_color,
+                7,
+                RIPPLE_WORLD->ripple_effects[RIPPLE_WORLD->water_ripple_effect]
+                    .material,
+                NULL);
+    }
+  }
+#undef RIPPLE_WORLD
 }
-#endif
 
 // FUNCTION: LEGOBATMAN 0x0043a810
 void Unk_0043a810(void) {}

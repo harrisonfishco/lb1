@@ -309,8 +309,15 @@ struct AIPACKET {
   f32 turn_x;        // 0x214
   f32 turn_z;        // 0x218
   i32 route_count;   // 0x21c
-  i32 route_first;   // 0x220
-  i32 route_second;  // 0x224
+  union {
+    struct {
+      i32 route_first;  // 0x220
+      i32 route_second; // 0x224
+    };
+    i32 route_nodes[15]; // 0x220
+  };
+  i32 route_links[15]; // 0x25c
+  i32 reset_route;     // 0x298
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad691c
@@ -1351,7 +1358,8 @@ struct Unk6adc10Obj {
 extern i32 g_ad4364;
 
 // STUB: LEGOBATMAN 0x006ad960
-void FUN_006ad960(void *unused, AIPACKET *packet, APIOBJECT *object) {
+void FUN_006ad960(void *unused, AIPACKET *packet, APIOBJECT *object,
+                  i32 checks) {
   AIPATH *path = packet->path_info.path;
   AIPATHNODE *nodes = path->nodes;
   AIPATHCNX *connection = packet->fallback_path_info.connection;
@@ -1469,7 +1477,8 @@ unsigned long __stdcall FUN_006adda0(void *param) {
 }
 
 // STUB: LEGOBATMAN 0x006addf0
-void FUN_006addf0(Unk6addf0Obj *unused, Unk6addf0Obj *self, nuvec_s *p) {
+void FUN_006addf0(Unk6addf0Obj *unused, Unk6addf0Obj *self, nuvec_s *p,
+                  i32 checks) {
   nuvec_s *pos = (nuvec_s *)((char *)p + 0x5c);
   Unk6addf0Sel *sel = self->sel;
   Unk6addf0Set *set = self->set;
@@ -8438,14 +8447,159 @@ void AIFormationFollow(AIPACKET_s *packet) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006b7360
-// partial body: only the region around the call to 0x6ac700 (in-TU caller that
-// makes its `this` argument travel in eax); the rest is not ported.
-__declspec(noinline) void FUN_006b7360(AISYS *system, AIPACKET *packet,
-                                       APIOBJECT *object, i32 checks) {
+// FUNCTION: LEGOBATMAN 0x006b7360
+void FUN_006b7360(AISYS *system, AIPACKET *packet, APIOBJECT *object,
+                  i32 checks) {
+#define AI_MOVE_CALLBACK ((i32 (*)(AIPACKET *, APIOBJECT *, i32))g_unk00ad6954)
+  AIPATH *path = packet->path_info.path;
+  AIPATHCNX *connection = packet->path_info.connection;
+  AIPATHCNX *target;
+  nuvec_s delta;
+  i32 i;
+  i32 direction;
   if (FUN_006ac700((Unk6ac700 *)packet) < 0) {
+    packet->movement_destination = packet->owner->position;
+    packet->movement_stopping_distance = 0.0f;
     return;
   }
+  target = packet->fallback_path_info.connection;
+  if (g_unk00ad6954 != 0) {
+    if (connection != target) {
+      packet->flags |= 0x20000000;
+    }
+    if (AI_MOVE_CALLBACK(packet, object, checks) != 0) {
+      packet->flags |= 0x40080000;
+      return;
+    }
+  }
+  if (WithinConnection(system, &packet->terrain_origin, packet->path_info.path,
+                       packet->fallback_path_info.connection, checks,
+                       packet->path_info.connection, packet->current_route,
+                       object->object_id, NULL, object->collision_radius,
+                       0) != 0) {
+    if (packet->fallback_path_info.connection->node_indices[0] !=
+            packet->path_info.connection->node_indices[0] &&
+        packet->fallback_path_info.connection->node_indices[0] !=
+            packet->path_info.connection->node_indices[1]) {
+      direction = 1;
+    } else {
+      direction = 0;
+    }
+    AISysCharacterSetPathCnx(packet, &object->position,
+                             packet->fallback_path_info.connection, direction);
+  } else if (connection == target) {
+    AISysGetCharacterPathPos(system, object, packet, 0xff, 1);
+  }
+  if (packet->reset_route != 0) {
+    packet->route_count = 0;
+  }
+  if (packet->route_count > 0) {
+    if (packet->path_info.connection->node_indices[0] !=
+            packet->route_nodes[0] &&
+        packet->path_info.connection->node_indices[1] !=
+            packet->route_nodes[0]) {
+      packet->route_count = 0;
+      FUN_006b7360(system, packet, object, checks);
+      return;
+    }
+    for (i = packet->route_count - 1; i > -1; i--) {
+      if (packet->route_nodes[i] == target->node_indices[0] ||
+          packet->route_nodes[i] == target->node_indices[1]) {
+        break;
+      }
+    }
+    if (i < 0) {
+      packet->route_count = 0;
+      FUN_006b7360(system, packet, object, checks);
+      return;
+    }
+    i++;
+    if (i != packet->route_count) {
+      packet->route_count = i;
+    }
+    if (NuVecDist(
+            &object->position,
+            &path->nodes[packet->route_nodes[packet->route_count - 1]].position,
+            NULL) <
+        path->nodes[packet->route_nodes[packet->route_count - 1]].radius +
+            0.5) {
+      target->last_search_checksum = 0;
+      f32 nearest = FLT_MAX;
+      if (CharacterTestPathCnx(packet, system, object, target,
+                               packet->path_info.direction, &nearest) != 0) {
+        packet->path_info.connection = target;
+        packet->route_count = 0;
+        if (g_unk00ad6954 != 0) {
+          if (connection != target) {
+            packet->flags |= 0x20000000;
+          }
+          if (AI_MOVE_CALLBACK(packet, object, checks) != 0) {
+            packet->flags |= 0x40080000;
+            return;
+          }
+        }
+        if (packet->path_info.connection != NULL) {
+          if (g_ad4544 == 0) {
+            FUN_006ad960(system, packet, object, checks);
+          } else {
+            FUN_006addf0((Unk6addf0Obj *)system, (Unk6addf0Obj *)packet,
+                         (nuvec_s *)object, checks);
+          }
+          return;
+        }
+        packet->movement_destination = packet->owner->position;
+        packet->movement_stopping_distance = packet->fallback_stopping_distance;
+        return;
+      }
+    }
+    if (path->nodes[packet->route_nodes[0]].radius + 0.5 >
+        NuVecDist(&path->nodes[packet->route_nodes[0]].position,
+                  &packet->terrain_origin, &delta)) {
+      if (packet->route_links[0] >=
+          path->nodes[packet->route_nodes[0]].connection_count) {
+        FUN_006ad960(system, packet, object, checks);
+        return;
+      }
+      f32 nearest = FLT_MAX;
+      path->nodes[packet->route_nodes[0]]
+          .connections[packet->route_links[0]]
+          ->last_search_checksum = 0;
+      if (CharacterTestPathCnx(packet, system, object,
+                               path->nodes[packet->route_nodes[0]]
+                                   .connections[packet->route_links[0]],
+                               packet->path_info.direction, &nearest) != 0) {
+        packet->path_info.connection = path->nodes[packet->route_nodes[0]]
+                                           .connections[packet->route_links[0]];
+        packet->route_count--;
+        for (i = 0; i < packet->route_count; i++) {
+          packet->route_nodes[i] = packet->route_nodes[i + 1];
+          packet->route_links[i] = packet->route_links[i + 1];
+        }
+        FUN_006ad700(packet, object, -1, 1);
+        packet->movement_stopping_distance = 0.0f;
+        if (g_unk00ad6954 != 0) {
+          if (connection != target) {
+            packet->flags |= 0x20000000;
+          }
+          if (AI_MOVE_CALLBACK(packet, object, checks) != 0) {
+            packet->flags |= 0x40080000;
+            return;
+          }
+        }
+        return;
+      }
+    }
+    FUN_006ad700(packet, object, -1, 0);
+    packet->movement_stopping_distance = 0.0f;
+    return;
+  }
+  if (g_ad4544 == 0) {
+    FUN_006ad960(system, packet, object, checks);
+  } else {
+    FUN_006addf0((Unk6addf0Obj *)system, (Unk6addf0Obj *)packet,
+                 (nuvec_s *)object, checks);
+  }
+#undef AI_MOVE_CALLBACK
 }
 
 struct AIRoutePacketView;
