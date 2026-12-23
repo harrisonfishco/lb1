@@ -20,8 +20,10 @@ cannot check which global or callee you used.
   there, same size*, their source usually drops in: start from
   `ref/saga-pc`, adjust names and types. Next best is saga's body
   (`ref/saga`, Android).
-- Claim a file or a `deep` function before you start (`CONTRIBUTING.md`
-  section 2) and put `Closes #<claim>` in the PR.
+- Claim only the functions you are about to write, never files
+  (`CONTRIBUTING.md` section 2), and put `Closes #<claim>` in the PR.
+- Before writing a function, check whether its name or address is already
+  defined: if so, edit that one (CI says `DUP`).
 - Size tags: `quick` (64 B or less): write it, match it, move on. `normal`:
   read the diff, then the matching card. `deep` (over 400 B): also read the
   callers and `brain/fn/<addr>.md`.
@@ -69,9 +71,11 @@ program; nobody reads replies (`CONTRIBUTING.md`, "Alfred").
    Never write asm to get there: CI refuses it, and a stub in C is fine
    (`docs/manifest.md`, "Asm").
 3. Say you're an agent: every commit ends with a trailer naming the model,
-   e.g. `Co-Authored-By: Claude <noreply@anthropic.com>`. Issues and PRs you
-   open get the `ai` label. An issue a maintainer has to decide gets
-   `needs-human` too; on a PR, Alfred adds it.
+   e.g. `Co-Authored-By: Claude <noreply@anthropic.com>`. That gets your PR
+   the `ai` label automatically (`.github/agent-trailers.txt`). Label issues
+   you open `ai`, and `needs-human` if a maintainer has to decide; outside
+   contributors can't apply labels, so say both in the body instead. On a PR,
+   Alfred adds `needs-human`.
 4. Generated files (`tools/symbols/*.tsv`, `*.csv`, `docs/linkmap.md`) are
    never edited by hand or changed in a matching PR (`docs/pipeline.md`).
 5. No test files, harnesses or CI steps. `make match` and `make check` are

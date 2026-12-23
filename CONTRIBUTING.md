@@ -31,16 +31,17 @@ Ghidra (`make ghidra-import`, 30-60 min) is optional: `make new` and
 
 For anything bigger than a quick function, open a
 [claim](https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml):
-functions, an address range, or a source file. `make next`, the
+function addresses or address ranges, in the title or the first answer of the
+form. A source file path claims nothing. `make next`, the
 [progress map](https://lb1.dev/) and its
 [todo list](https://lb1.dev/todo.md) skip or mark what's claimed.
 
+- At most 20 functions per person across all your open claims, oldest claim
+  first; the rest are ignored.
+- A claim is advisory: it never blocks a PR. Matched something someone else
+  claimed? Send it anyway, it's welcome.
 - Your PR says `Closes #<claim>`; merging it closes the claim.
 - 14 quiet days marks it stale, 3 more frees it. Any comment keeps it.
-- `make next` sees claims live. The map and todo list pick up new ones only
-  when main changes, so check the
-  [open claims](https://github.com/wasdhjklxyz/lb1/issues?q=is%3Aissue+is%3Aopen+label%3Aclaim)
-  before starting on something you found there.
 
 ## 3. match
 
@@ -164,6 +165,9 @@ The lines he quotes from a red `check` are `make check`'s own:
   the fix.
 - `LAYOUT  ...` a matched function in a file whose address range it falls
   outside. `make brief FUNC=0x<addr>` names the file it belongs in.
+- `DUP  ...` the function or address is already defined at the place named.
+  Edit that one. If yours is a different function, give it a different name
+  (names need not be exact); never add a second annotation for one address.
 - step `format`: run `make fmt` and commit the result.
 
 The section disappears when the next run passes. He also runs the nightly

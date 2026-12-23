@@ -34,7 +34,8 @@ reject a correct match, never accept a wrong one.
 A full verify also resolves each relocation's target without the exe and
 compares it with the recorded operand (reloccheck.Checker, fed by Recorded;
 floats and strings by the hashes in tools/symbols/consts.tsv), and checks that
-no two files' matched address ranges interleave (verify_layout).
+no address is annotated twice (duplicate_addresses) and that no two files'
+matched address ranges interleave (verify_layout).
 """
 import bisect, hashlib, os, re, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -675,6 +676,17 @@ def verify_layout(placed, complete):
     return probs
 
 
+def duplicate_addresses(srcs):
+    """Addresses that carry more than one annotation, with every place."""
+    at = {}
+    for src in srcs:
+        rel = src.relative_to(ROOT).as_posix()
+        for n, line in enumerate(src.read_text(errors="replace").splitlines(), 1):
+            for _, a in LOOSE.findall(line):
+                at.setdefault(int(a, 16), []).append(f"{rel}:{n}")
+    return [f"0x{a:08x} is annotated more than once: {' and '.join(p)}" for a, p in at.items() if len(p) > 1]
+
+
 # A brain/fn note written while its function was a stub says what blocks it.
 # Once the function matches the note has to say so, or the next reader works
 # from blockers that are gone.
@@ -698,7 +710,7 @@ def verify(argv):
     stubs = "-s" in argv
     files = {Path(a).resolve() for a in argv if a.endswith((".c", ".cpp"))}
     man = load()
-    good = bad = other = stub_good = stub_bad = 0  # bad: functions; other: LINT, LAYOUT
+    good = bad = other = stub_good = stub_bad = 0  # bad: functions; other: LINT, DUP, LAYOUT
     fails = []
     every = sorted(match.SRC.rglob("*"))
     for src in every:  # lint first, headers included: they get compiled too
@@ -766,6 +778,10 @@ def verify(argv):
     # Whole-tree checks: they need every file built (a missing one could make a
     # callee resolve to a namesake), not every function matching.
     if not files and complete:
+        for why in duplicate_addresses(srcs):
+            other += 1
+            fails.append((0, "-", "duplicate", why))
+            print(f"DUP  {why}")
         for why in verify_layout(placed, not bad):
             other += 1
             fails.append((0, "-", "layout", why))
@@ -785,7 +801,7 @@ def verify(argv):
               f"{s['unverified']} unverified, {s['ambiguous']} ambiguous, {s['file']} __FILE__ skipped")
     line = f"{good} functions match the manifest, {bad} differ"
     if other:
-        line += f", {other} lint/layout problem(s)"
+        line += f", {other} lint/layout/duplicate problem(s)"
     if stubs:
         line += f"; stubs: {stub_good} match, {stub_bad} don't"
     print(line)

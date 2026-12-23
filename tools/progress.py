@@ -49,7 +49,7 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
 Library functions (FID/EH-named by ghidra) are excluded from the denominator.
 """
 import bisect, colorsys, csv, datetime, hashlib, json, os, re, shutil, subprocess, sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
@@ -358,7 +358,7 @@ def write_todo(out, funcs, state, names, saga, by, claims, pc=None):
         "from a weak pairing (Mac order/gapfill, or saga-pc's own guess where TCS's",
         "symbols lack the name): check the code agrees; fix it in",
         "`tools/symbols/confirmed.txt` or `rejected.txt`. **claimed** = someone's on it",
-        "(that issue); pick something else or ask there.",
+        "(that issue); pick something else or ask there. A claim blocks no PR.",
         "",
     ]
     def exact(items):
@@ -441,12 +441,14 @@ def fuzzy_scores(stale=False):
 # --- claims (#6): open issues labelled `claim` --------------------------------
 # Only the issue title and the form's first answer ("What are you taking?")
 # count, so an address mentioned in a note claims nothing. A claim names
-# addresses (0x6dc300: the function containing it), ranges (0x5ae000-0x5b2000,
-# end exclusive, on one line: a list of "- 0x..." is no range)
-# or src/ files (every function between the file's first and last annotated
-# address: a .cpp is one contiguous run of the exe).
+# addresses (0x6dc300: the function containing it) or ranges
+# (0x5ae000-0x5b2000, end exclusive, on one line); a file path claims nothing.
+# Each person holds at most CLAIM_CAP functions over all their open claims,
+# oldest claim first; the rest are ignored. A claim is advisory: it hides
+# functions from `make next`, the map and the todo list, and blocks no PR.
+CLAIM_CAP = 20
+# [ \t], not \s: the dash of the next list item is not a range.
 CLAIM_SPAN = re.compile(r"\b0x([0-9a-fA-F]{5,8})(?:[ \t]*(?:-|\.\.|to)[ \t]*0x([0-9a-fA-F]{5,8}))?")
-CLAIM_FILE = re.compile(r"\bsrc/[\w./-]+\.(?:c|cpp)\b")
 
 
 def first_answer(body):
@@ -470,29 +472,22 @@ def fetch_claims(path=None):
 
 
 def claimed(funcs, claims):
-    """{addr: (issue, login)} of claimed functions; the oldest claim wins.
-    A claimed file covers its own annotated functions and the unannotated ones
-    that follow one of them, not every address between its first and last:
-    one stray function would otherwise claim the files in between."""
+    """{addr: (issue, login)} of claimed functions; the oldest claim wins,
+    and nobody gets more than CLAIM_CAP."""
     starts = sorted(funcs)
-    files, owner = defaultdict(list), {}
-    for name, text in sources():
-        for _, a in ANNOT.findall(text):
-            files[name].append(int(a, 16))
-            owner[int(a, 16)] = name
-    out = {}
+    out, held = {}, Counter()
     for n, who, text in sorted(claims or ()):
-        spans = [(int(lo, 16), int(hi, 16) if hi else int(lo, 16) + 1, None) for lo, hi in CLAIM_SPAN.findall(text)]
-        spans += [(min(files[f]), max(files[f]) + 1, f) for f in CLAIM_FILE.findall(text) if files.get(f)]
-        for lo, hi, name in spans:
+        for lo, hi in CLAIM_SPAN.findall(text):
+            lo, hi = int(lo, 16), int(hi, 16) if hi else int(lo, 16) + 1
             i = bisect.bisect_right(starts, lo) - 1
             if i >= 0 and lo < starts[i] + max(funcs[starts[i]][0], 1):
                 lo = starts[i]  # an address inside a function claims all of it
-            last = name  # file of the nearest annotated function before this one
             for a in starts[bisect.bisect_left(starts, lo):bisect.bisect_left(starts, hi)]:
-                last = owner.get(a, last)
-                if name is None or last == name:
-                    out.setdefault(a, (n, who))
+                if held[who] == CLAIM_CAP:
+                    break
+                if a not in out:
+                    out[a] = (n, who)
+                    held[who] += 1
     return out
 
 

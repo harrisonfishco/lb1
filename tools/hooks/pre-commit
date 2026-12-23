@@ -67,7 +67,7 @@ if [ -n "$code" ] && [ -f "$VC8/Bin/cl.exe" ]; then
   echo "pre-commit: $(tail -1 build/pre-commit-match.log)"
   # same judge as CI, so a commit that passes here passes there
   if ! NO_COLOR=1 tools/manifest.py verify -s $srcs > build/pre-commit-manifest.log 2>&1; then
-    grep -E '^(DIFF|LINT)' build/pre-commit-manifest.log || tail -20 build/pre-commit-manifest.log
+    grep -E '^(DIFF|LINT|DUP)' build/pre-commit-manifest.log || tail -20 build/pre-commit-manifest.log
     echo "pre-commit: the manifest (make check, what CI runs) rejects the above; fix them or mark them // STUB:" >&2
     exit 1
   fi

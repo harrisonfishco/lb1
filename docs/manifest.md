@@ -68,6 +68,12 @@ listed with a measurement in `LAYOUT_EXEMPT` in `tools/manifest.py`; split the
 file and delete its entry (an entry that no longer interleaves is an error).
 Folded inlines and templates that land elsewhere go in the same table.
 
+**Duplicates:** `make check` fails with `DUP`, naming both `file:line` places,
+when one address is annotated `// FUNCTION:`/`// STUB:` twice, or when VC8
+rejects a redefinition (C2084, C2011, C2374, C2086, C2370). Functions in
+different files that merely share a name, and repeated `// GLOBAL:` lines, are
+fine.
+
 CI also refuses, in `src/`: inline asm, `_emit`, `naked`, custom code sections
 (hand-written bytes aren't decompiling), odd file names, and annotations it
 can't check (in headers, or not on a function), `#line`, symlinks, and

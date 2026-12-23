@@ -252,6 +252,18 @@ def obj_key(obj):
     except (OSError, ValueError):
         return None
 
+# VC8's "defined already" errors, each followed by a note naming the first one
+REDEFINED = re.compile(r"^(.+)\((\d+)\) : error (C2011|C2084|C2086|C2370|C2374): (.+)\n\s+(.+)\((\d+)\) : see .*$", re.M)
+
+def redefinitions(said):
+    """A `DUP  ...` line, naming both places, for each redefinition in cl's output."""
+    def at(path, line):
+        p = path.replace("\\", "/").removeprefix("Z:").removeprefix("z:")
+        p = Path(on_disk(p) or p)
+        return f"{p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else p}:{line}"
+    return [f"DUP  {what}: {at(f, n)}, first at {at(g, m)} ({code})"
+            for f, n, code, what, g, m in REDEFINED.findall(said)]
+
 def build(src):
     """(object, None), or (None, the compiler's complaint). The object is
     reused while its tu_key holds: cl's /showIncludes names what it read, kept
@@ -277,7 +289,8 @@ def build(src):
             said.append(line)
     if r.returncode != 0 or not part.exists():
         part.unlink(missing_ok=True)
-        return None, f"compile failed for {src}:\n" + "\n".join(said) + "\n" + r.stderr
+        said = "\n".join(said)
+        return None, "\n".join([f"compile failed for {src}:", said, r.stderr, *redefinitions(said)])
     os.replace(part, obj)
     if None in deps:  # an include we can't locate: never reuse this object
         dep.unlink(missing_ok=True)

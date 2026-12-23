@@ -44,7 +44,7 @@ WELCOME = ("Good day, @{who}, and welcome to the household. Thank you for the co
            "a first visit is always an occasion.")
 AUTO = ("Your changes keep to `src/` and `brain/`, so nobody need review them. I shall merge this myself the "
         "moment `check` is green. Should it turn red, its log names every function at fault (`DIFF`, `LINT`, "
-        "`LAYOUT`), and `make check` shows the same at home.")
+        "`DUP`, `LAYOUT`), and `make check` shows the same at home.")
 DRAFT = ("This is marked a draft, so I shall leave it be. Mark it ready for review and I shall merge it the "
          "moment `check` is green.")
 HUMAN = ("This reaches beyond `src/` and `brain/` ({paths}), which is the maintainer's province: it waits for "
@@ -66,6 +66,8 @@ RED_KIND = {
              "disagree with the manifest. `make match FUNC=0x<address>` shows the difference at home; should it "
              "resist, mark it `// STUB:` again rather than leave it claiming a match."),
     "LINT": "Each `LINT` line names a file and says what it wants done to it; do as it asks and it is satisfied.",
+    "DUP": ("A `DUP` is something defined already, and each line names both places. If the two are one and "
+            "the same, pray keep just one; if yours is another function, it wants another name."),
     "LAYOUT": ("A `LAYOUT` line is a matched function sitting in a file whose address range it falls outside. "
                "`make brief FUNC=0x<address>` names the file it belongs in; pray move it there."),
 }
@@ -190,7 +192,7 @@ def red(pr):
     if step == "format":
         files = sorted(set(re.findall(r"^\S+ (src/[\w./-]+):\d+:\d+: error: code should be clang-formatted", log, re.M)))
         said.append(RED_FORMAT.format(files=" in " + ", ".join(f"`{f}`" for f in files[:10]) if files else ""))
-    elif step == "matches" and (lines := re.findall(r"^\S+ ((?:DIFF|LINT|LAYOUT)  .*)$", log, re.M)):
+    elif step == "matches" and (lines := re.findall(r"^\S+ ((?:DIFF|LINT|DUP|LAYOUT)  .*)$", log, re.M)):
         quoted = "\n".join(l[:300].replace("```", "'''") for l in lines[:30])
         said.append(RED_LINES.format(lines=quoted) + (RED_MORE.format(n=len(lines) - 30) if lines[30:] else ""))
         said += [RED_KIND[k] for k in RED_KIND if any(l.startswith(k) for l in lines)]
@@ -324,7 +326,7 @@ def audit():
         verdict = verdict or last
         ok = ok and r.returncode == 0
         log += [f"$ {' '.join(cmd)}  (exit {r.returncode})"]
-        log += [l for l in lines if re.match(r"(DIFF|MISS|LINT|LAYOUT|STALE)\b", l)][:40] + [last]
+        log += [l for l in lines if re.match(r"(DIFF|MISS|LINT|DUP|LAYOUT|STALE)\b", l)][:40] + [last]
     log = "\n".join(log)
     print(log)
     sha7 = sha[:7]
