@@ -336,7 +336,7 @@ struct Unk532ee0Message {
 };
 struct Unk532ee0Core {
   void SetNextDisplayMode(u32 width, u32 height, u32 depth);
-  char FUN_0052be50();
+  char HaveVideoChangesPending();
   void BuildDeviceFromResolution(i32 flag);
 };
 struct Unk532ee0Settings {
@@ -417,7 +417,7 @@ void SetOptions() {
       g_unk0094c09a = opt->value.i == 1;
     }
   }
-  if (g_unk009d08d0.FUN_0052be50()) {
+  if (g_unk009d08d0.HaveVideoChangesPending()) {
     Unk532ee0Message msg;
     oaInitMessage(&msg);
     msg.type = 2;

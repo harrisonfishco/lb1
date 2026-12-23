@@ -577,8 +577,8 @@ f32 FUN_0070bd00(char *data, i32 quarter, i32 stride, f32 fraction,
                  ANI3_SCALEMIN *scale_min);
 f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
                  ANI3_SCALEMIN *scale_min);
-void FUN_0070dd40(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node,
-                  char *curve_mask);
+void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
+                                  i32 node, char *curve_mask);
 
 static inline f32 Ani3GetBlend6(u32 bits, i32 sub_key) {
   return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
@@ -1605,8 +1605,8 @@ i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
 }
 
 // FUNCTION: LEGOBATMAN 0x0070dd40
-void FUN_0070dd40(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node,
-                  char *curve_mask) {
+void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
+                                  i32 node, char *curve_mask) {
   i32 curve_count;
   i32 n;
   f32 fraction;
@@ -1723,7 +1723,8 @@ void FUN_0070dd40(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node,
 f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame,
                                        char *curve_mask) {
   f32 *values = ((GlobalBufView *)globalbuffer)->animation_values;
-  FUN_0070dd40((ANI3_PLAYHEADER *)anim, frame - 1.0, values, node, curve_mask);
+  ANI_Ani3ExtractAllNodeCurves((ANI3_PLAYHEADER *)anim, frame - 1.0, values,
+                               node, curve_mask);
   return values;
 }
 
@@ -2690,7 +2691,8 @@ void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
   u32 flags = anim->node_flags[node];
   Unk0072d640Vals *values =
       (Unk0072d640Vals *)((GlobalBufView *)globalbuffer)->animation_values;
-  FUN_0070dd40((ANI3_PLAYHEADER *)anim, frame - 1.0, (f32 *)values, node, 0);
+  ANI_Ani3ExtractAllNodeCurves((ANI3_PLAYHEADER *)anim, frame - 1.0,
+                               (f32 *)values, node, 0);
   if (flags & 1) {
     angles.x = (i32)(i64)(values->rot[0] * 10430.3779296875);
     angles.y = (i32)(i64)(values->rot[1] * 10430.3779296875);
@@ -2891,7 +2893,7 @@ struct QFntDestroyView {
   char *material;
 };
 void NuMtlDestroy(void *material);
-void FUN_00728460(int);
+void NuTexDestroy(int);
 
 // FUNCTION: LEGOBATMAN 0x0072d950
 void NuQFntDestroy(VUFNT *fontp) {
@@ -2900,7 +2902,7 @@ void NuQFntDestroy(VUFNT *fontp) {
     i32 texture_id = *(i16 *)(font->material + 0x74);
     NuMtlDestroy(font->material);
     if ((font->flags & 1) == 0) {
-      FUN_00728460(texture_id);
+      NuTexDestroy(texture_id);
     }
   }
 }
@@ -2913,7 +2915,7 @@ extern char g_unk009a2490[];
 QFntLoadResult *FUN_0072db00(const char **path, i32 a, i32 b);
 
 extern "C" void *NuPtrBlockFix(void *block);
-i32 Unk_AddNativeTex(void *tex);
+i32 NuTexCreateNative(void *tex);
 QFntLoadResult *FUN_0072d980(void *a, i32 b, i32 c, i32 d, void *e, i32 f);
 
 // Local view of the material at its used offsets.
@@ -3107,7 +3109,7 @@ __declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
   *pp = tex + 0x80;
   *(i32 *)(tex + 0x74) = v;
   *(i32 *)(tex + 0x78) = 0x200000;
-  i32 id = Unk_AddNativeTex((void *)tex);
+  i32 id = NuTexCreateNative((void *)tex);
   FUN_0072d980(font, id, 4, 0, pp, b);
   return font;
 }
@@ -3695,9 +3697,9 @@ void Unk_006ed650(SCREENGRAB_TILE_PARAMS *params, i32 tiles, f32 b, f32 a,
 void Unk_006ed660(SCREENGRAB_TILE_PARAMS *params);
 void Unk_ClearOut_006ed670(i32 *out);
 void Unk_006ed680(i32 *out);
-void RenderPostViewportSet(f32 source_x, f32 source_y, f32 source_right,
-                           f32 source_bottom, f32 dest_x, f32 dest_y,
-                           f32 dest_right, f32 dest_bottom);
+void NuVpSetRegions(f32 source_x, f32 source_y, f32 source_right,
+                    f32 source_bottom, f32 dest_x, f32 dest_y, f32 dest_right,
+                    f32 dest_bottom);
 
 // FUNCTION: LEGOBATMAN 0x0072f1f0
 i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f32 c,
@@ -3797,9 +3799,9 @@ i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f32 c,
       f64 border_y = -0.125 * h;
       f64 sx = w * xPos * 0.75;
       f64 border_x = -0.125 * w;
-      RenderPostViewportSet((sx + border_x) / scale, (sy + border_y) / scale,
-                            (w + sx + border_x) / scale,
-                            (h + sy + border_y) / scale, 0.0f, 0.0f, w, h);
+      NuVpSetRegions((sx + border_x) / scale, (sy + border_y) / scale,
+                     (w + sx + border_x) / scale, (h + sy + border_y) / scale,
+                     0.0f, 0.0f, w, h);
     }
     return 1;
   }
@@ -3890,8 +3892,8 @@ i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f32 c,
     h = (f32)PS2_VREZ_H;
     y0 = h * yPos * 0.75;
     border_y = -0.125 * h;
-    RenderPostViewportSet(left, (f32)((y0 + border_y) / scale), right,
-                          (f32)((h + y0 + border_y) / scale), 0.0f, 0.0f, w, h);
+    NuVpSetRegions(left, (f32)((y0 + border_y) / scale), right,
+                   (f32)((h + y0 + border_y) / scale), 0.0f, 0.0f, w, h);
     delay = 3;
     return 1;
   }
@@ -3901,7 +3903,7 @@ i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f32 c,
   xTiles = yTiles = xPos = yPos = 0.0f;
   h = (f32)PS2_VREZ_H;
   w = (f32)PS2_VREZ_W;
-  RenderPostViewportSet(0.0f, 0.0f, w, h, 0.0f, 0.0f, w, h);
+  NuVpSetRegions(0.0f, 0.0f, w, h, 0.0f, 0.0f, w, h);
   NuRndrDoingScreenGrab = 0;
   return 0;
 }

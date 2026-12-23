@@ -544,8 +544,8 @@ extern Unk0063b970Player *Player[8];
 float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x0063b970
-static Unk0063b970Elem2 *FUN_0063b970(Unk0063b970Obj *obj, Unk0063b970Ctx *ctx,
-                                      i32 mode, i32 id) {
+static Unk0063b970Elem2 *
+GizDig_FindNearest(Unk0063b970Obj *obj, Unk0063b970Ctx *ctx, i32 mode, i32 id) {
   if (ctx->sys == NULL || obj == NULL) {
     return NULL;
   }
@@ -1072,8 +1072,8 @@ unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void GameCam_HitJudder(void);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-void FUN_005d52f0(i32 id);
-i32 FUN_005cfd10(char *obj);
+void Hint_SetComplete(i32 id);
+i32 ObjLandReady(char *obj);
 i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
 struct Unk0062bf50;
 bool IsUnk0062bf50Clear(Unk0062bf50 *p);
@@ -1164,7 +1164,7 @@ void FUN_0063ca10(Unk63ca10Obj *o) {
       o->b9db = -1;
       o->target->w70 = 1;
       if (o->f1fc & 0x80) {
-        FUN_005d52f0(o->target->mode == 1 ? g_unk00960df4 : g_unk00960df0);
+        Hint_SetComplete(o->target->mode == 1 ? g_unk00960df4 : g_unk00960df0);
       }
       return;
     }
@@ -1241,8 +1241,8 @@ void FUN_0063ca10(Unk63ca10Obj *o) {
       return;
     }
     if (IsUnk0062bf50Clear((Unk0062bf50 *)o)) {
-      void *r = FUN_0063b970((Unk0063b970Obj *)o,
-                             (Unk0063b970Ctx *)g_unk00960894, 1, sel);
+      void *r = GizDig_FindNearest((Unk0063b970Obj *)o,
+                                   (Unk0063b970Ctx *)g_unk00960894, 1, sel);
       if (r != NULL) {
         FUN_0062c880((char *)o, (i32)r, 0x1e);
       }
@@ -1273,7 +1273,7 @@ void FUN_0063ca10(Unk63ca10Obj *o) {
       }
     }
     if (o->f1fc & 0x80) {
-      if (FUN_005cfd10((char *)o) == 0 &&
+      if (ObjLandReady((char *)o) == 0 &&
           !Unk_objInNetWaitContext004019ba(o, g_unk009604cc)) {
         return;
       }

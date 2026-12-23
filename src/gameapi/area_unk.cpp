@@ -324,7 +324,7 @@ void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
               i32 flags, i32 probe, i32 context);
 struct Obj005dfb50;
-i32 FUN_005dfb50(Obj005dfb50 *obj);
+i32 CannotKill(Obj005dfb50 *obj);
 i32 Player_HasInvincibility(GameObject_s *object);
 i32 GizmoBlowUp_Hit(BoltObj_s *owner, nuvec_s *points, i32 count, f32 radius,
                     nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt_ptr,
@@ -473,7 +473,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
           vulnerable = 0;
         }
       }
-      if (vulnerable && !FUN_005dfb50((Obj005dfb50 *)target)) {
+      if (vulnerable && !CannotKill((Obj005dfb50 *)target)) {
         if ((object->b1fc & 0x80) != 0 && Player_HasInvincibility(target)) {
           damage = 0;
         } else if ((explosion->field_0x24 & 0x800) != 0 &&
@@ -1444,7 +1444,7 @@ GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 
 struct NuPadUnk006dd5b0;
-void NuPadUnk006dd5b0(struct NuPadUnk006dd5b0 *p);
+void NuFParDestroy(struct NuPadUnk006dd5b0 *p);
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
@@ -1776,7 +1776,7 @@ void Area_Configure(i32 area, i32 param, AreaExtraModel *models, i16 *s) {
       AreaList[area].object_scale = NuFParGetFloat(fp);
     }
   }
-  NuPadUnk006dd5b0((struct NuPadUnk006dd5b0 *)fp);
+  NuFParDestroy((struct NuPadUnk006dd5b0 *)fp);
 
   if (Area_PlayerModelCount == 0) {
     i32 player_id;
@@ -2170,8 +2170,8 @@ extern u8 g_unk0099e3d8;
 extern u8 g_unk0099e3d9;
 // GLOBAL: LEGOBATMAN 0x0099e3da
 extern u8 g_unk0099e3da;
-void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+              u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 // FUNCTION: LEGOBATMAN 0x005fc730
 static void DrawGoToArea(MENU_s *menu, i32 filtered) {
   char name[0x20];
@@ -2219,8 +2219,8 @@ static void DrawGoToArea(MENU_s *menu, i32 filtered) {
       NuSPrintf(text, "%s[%c%c]", text, mark->b2 != 0 ? 'o' : '-',
                 mark->b3 != 0 ? 's' : '-');
     }
-    FUN_006c2fd0(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, 255, 255,
-                 0, 128);
+    Text3DEx(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, 255, 255, 0,
+             128);
     menu->y = (f32)(menu->row_step + menu->y);
     menu->y = menu->y + menu->row_step;
     for (row = 0; row < area->level_count; row++) {
@@ -2252,8 +2252,8 @@ static void DrawGoToArea(MENU_s *menu, i32 filtered) {
         blue = g_unk0099e3d3;
       }
       NuStrCpy(text, (char *)LDataList + area->levels[row] * 0x150 + 0x40);
-      FUN_006c2fd0(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, red,
-                   green, blue, 128);
+      Text3DEx(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, red, green,
+               blue, 128);
       menu->y = menu->row_step + menu->y;
     }
     menu->x = menu->col_step + menu->x;

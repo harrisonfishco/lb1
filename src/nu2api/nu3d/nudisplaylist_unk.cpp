@@ -469,7 +469,7 @@ void FUN_007395c0(Src007395c0 *src, char **cursor, int arg, void **arr,
                   int *out);
 void FUN_007396f0(Dst007396f0 *self, Src007396f0 *src, char **cursor, int arg);
 void FUN_00707840(Unk707840Light *light, Unk707840Dest *dest, i32 face);
-extern "C++" int NuCameraSphereCulled(nuvec_s *v, f32 r, numtx_s *m);
+extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuMtxInv(numtx_s *m, numtx_s *m0);
@@ -503,7 +503,7 @@ void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
     NuVecAddInline(&a, &light->pos, &b);
     b = a;
     f32 len = light->f34;
-    if (NuCameraSphereCulled(&b, 0.5 * len, &numtx_identity) != 0)
+    if (NuCameraClipTestSphere(&b, 0.5 * len, &numtx_identity) != 0)
       return;
   }
   d = (Unk73a5e0Out *)(((u32)*cursor + 0xf) & 0xfffffff0);

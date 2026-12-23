@@ -437,7 +437,7 @@ struct V3 {
   f32 x, y, z;
 };
 
-extern "C" i32 FUN_00640760(i32 id);
+extern "C" i32 CollectIDUnlocked(i32 id);
 extern "C" void NuMtxSetScale(void *m, void *s);
 extern "C" void NuMtxTranslate(void *m, void *v);
 extern "C" i32 NuSpecialDrawAtAlpha(void *sp, void *m, f32 alpha);
@@ -469,10 +469,10 @@ static void FUN_004e6a00(char *item, f32 *pos, f32 scale, f32 ypush, u16 xrot,
         }
         id = *(u16 *)(item + 0x60);
         unavail = 1;
-        if (FUN_00640760(id) != 0 && item[0x63] == 1) {
+        if (CollectIDUnlocked(id) != 0 && item[0x63] == 1) {
           unavail = 0;
         }
-        alpha = FUN_00640760(id) != 0 ? 1.0f : 0.5f;
+        alpha = CollectIDUnlocked(id) != 0 ? 1.0f : 0.5f;
         sc[0] = sc[1] = sc[2] = (f32)(scale * 3.0);
         NuMtxSetScale(m, sc);
         pos[0] = (f32)(pos[0] - (f64)0.02f);
@@ -1095,7 +1095,7 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
     if (id >= g_unk00acb820 || Collection_Got(id) != 0) {
       return 0;
     }
-    if (FUN_00640760(id) == 0) {
+    if (CollectIDUnlocked(id) == 0) {
       GameAudio_PlaySfx(0x45, 0, 0, 0);
       g_unk009ccc28 = g_unk008510f4;
       return 0;
@@ -1294,7 +1294,7 @@ i32 SelectSubItem(void *shop, i32 a, i32 b);
 
 extern char *WORLD;
 extern "C" i32 FUN_0061d770(i32 index);
-extern "C" i32 FUN_00640760(i32 id);
+extern "C" i32 CollectIDUnlocked(i32 id);
 extern "C" i32 Collection_Got(i32 id);
 
 struct Unk004e8d90Item {
@@ -1344,7 +1344,7 @@ i32 FUN_004e8d90(i32 kind, i32 idx) {
     } else {
       r = 0;
     }
-    if (!FUN_00640760(p->i7c[idx].id)) {
+    if (!CollectIDUnlocked(p->i7c[idx].id)) {
       r = -1;
     }
     break;
@@ -2208,7 +2208,7 @@ i32 __fastcall FUN_004ecb80(char *s) {
     e = &((Unk004e8d90Shop *)s)->i7c[g_unk009ccd34];
     id = e->id;
     if (e->unlocked != 1 && *(u32 *)(g_unk009c59cc + 0x7bd0) >= (u32)e->price &&
-        !Collection_Got(id) && FUN_00640760(id)) {
+        !Collection_Got(id) && CollectIDUnlocked(id)) {
       return 1;
     }
     break;
@@ -2296,7 +2296,7 @@ void FUN_004ecf00(i32 i) {
     *(char *)(*(char **)(p + 0xc80) + i * 0x74 + 0x63) = 1;
 }
 
-extern i32 FUN_00640760(i32 id);
+extern i32 CollectIDUnlocked(i32 id);
 extern i32 Collection_Got(i32 id);
 
 static __forceinline i32 Unk004ed1e0Help(i32 index) {
@@ -2313,7 +2313,7 @@ static __forceinline i32 Unk004ed1e0Help(i32 index) {
   } else {
     r = 0;
   }
-  if (!FUN_00640760(p->i7c[index].id)) {
+  if (!CollectIDUnlocked(p->i7c[index].id)) {
     r = -1;
   }
   return r;

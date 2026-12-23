@@ -543,7 +543,7 @@ static i32 GizSpinner_WithinOutput(SPINNER *spinner) {
   return -1;
 }
 
-i32 GameAnimSet_StopUnk00604a80(GAMEANIMSET_s *set);
+i32 GameAnimSet_Stop(GAMEANIMSET_s *set);
 void GameAnimSet_JumpToPosUnk00604b80(void *set, f32 pos);
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 
@@ -576,7 +576,7 @@ static void SpinnerSeekOutput(SPINNER *spinner, i32 output) {
   f32 frequency = NuFabs(60.0 * spinner->f78 * rate / length);
   f32 difference = NuFabs((f64)target - spinner->f70);
   if (difference < 0.001f) {
-    GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+    GameAnimSet_Stop((GAMEANIMSET_s *)spinner->parts);
     GameAnimSet_JumpToPosUnk00604b80(spinner->parts, target);
     f32 rotation = (f64)duration * 30.0;
     rotation = rotation / length;
@@ -1331,7 +1331,7 @@ void GizSpinner_Update(SPINNER *spinner) {
   spinner->flags84 = flags;
   i32 stopped = 0;
   if (flags & 0x20) {
-    GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+    GameAnimSet_Stop((GAMEANIMSET_s *)spinner->parts);
     stopped = 1;
   }
   nuvec_s minimum;
@@ -1408,7 +1408,7 @@ void GizSpinner_Update(SPINNER *spinner) {
       spinner->f90 = remaining;
       if (remaining <= 0.0f) {
         spinner->s7c = spinner->s7e;
-        GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+        GameAnimSet_Stop((GAMEANIMSET_s *)spinner->parts);
         spinner->f90 = 0.0f;
       } else {
         f32 phase = (f32)(1.0 - remaining * 4.0);
@@ -1439,7 +1439,7 @@ void GizSpinner_Update(SPINNER *spinner) {
       if (play_speed != 0.0f)
         GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, play_speed, 1);
       else
-        GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+        GameAnimSet_Stop((GAMEANIMSET_s *)spinner->parts);
     } else if (spinner->b89 != 0xff && MiniCutCam == 0) {
       if ((spinner->b89 == 0x1e && !(spinner->flags84 & 4)) ||
           (spinner->b89 != 0x1e && (spinner->flags84 & 4)))
@@ -1453,14 +1453,14 @@ void GizSpinner_Update(SPINNER *spinner) {
       if (play_speed != 0.0f)
         GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, play_speed, 1);
       else
-        GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+        GameAnimSet_Stop((GAMEANIMSET_s *)spinner->parts);
     } else if ((spinner->uflagsaa & 0x10) &&
                (!(spinner->flags84 & 0x400) ||
                 ((GAMEANIMSET_s *)spinner->parts)->state != 2) &&
                spinner->f90 <= 0.0f) {
       if (spinner->f90 > -0.0f) {
         spinner->f90 -= FRAMETIME;
-        GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+        GameAnimSet_Stop((GAMEANIMSET_s *)spinner->parts);
       } else {
         if (GameAnimSet_IsAnimationReset((GAMEANIMSET_s *)spinner->parts)) {
           play_speed = 0.0f;
@@ -1476,11 +1476,11 @@ void GizSpinner_Update(SPINNER *spinner) {
         if (play_speed != 0.0f)
           GameAnimSet_Play((GAMEANIMSET_s *)spinner->parts, play_speed, 1);
         else
-          GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+          GameAnimSet_Stop((GAMEANIMSET_s *)spinner->parts);
       }
     } else if ((((GAMEANIMSET_s *)spinner->parts)->b0a & 1) ||
                (spinner->flags84 & 0x40)) {
-      GameAnimSet_StopUnk00604a80((GAMEANIMSET_s *)spinner->parts);
+      GameAnimSet_Stop((GAMEANIMSET_s *)spinner->parts);
       spinner->flags84 &= ~0x40;
     }
     numtx_s matrix;

@@ -147,7 +147,7 @@ void *Unk00603df0(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
 void *Unk00603bc0(variptr_u *buf, variptr_u *buf_end, void *pool,
                   struct GAMEANIMSYS_s *anim_sys);
 i16 Unk005de820(void *world, i32 id);
-void Unk00604a80(GAMEANIMOBJ *parts);
+void GameAnimSet_Stop(GAMEANIMOBJ *parts);
 void Unk00604b00(GAMEANIMOBJ *parts);
 void Unk00604b40(GAMEANIMOBJ *parts);
 
@@ -465,7 +465,7 @@ void GizObstacles_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
 // FUNCTION: LEGOBATMAN 0x005b76b0
 void GizObstacle_Stop(GIZOBSTACLE *obstacle) {
   if (obstacle != NULL)
-    Unk00604a80(obstacle->parts);
+    GameAnimSet_Stop(obstacle->parts);
 }
 
 i32 GameAnimSet_SetRepeating(GAMEANIMOBJ *set, i32 repeating);
@@ -521,11 +521,11 @@ extern i32 (*g_unk00ab06dc)(GIZOBSTACLE *ob, char *o, i32 z);
 extern f32 FRAMETIME;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern "C" f32 NuFsqrt(f32 f);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 f32 GameAnimSet_GetCurrentFrame(GAMEANIMOBJ *set);
-f32 GameAnimSet_GetMinFrameUnk00604cb0(GAMEANIMOBJ *set);
-f32 GameAnimSet_GetMaxFrameUnk00604cc0(GAMEANIMOBJ *set);
-void FUN_006048f0(GAMEANIMOBJ *set, f32 frame, f32 a, f32 b);
+f32 GameAnimSet_GetStartFrame(GAMEANIMOBJ *set);
+f32 GameAnimSet_GetEndFrame(GAMEANIMOBJ *set);
+void GameAnimSet_PlayToFrame(GAMEANIMOBJ *set, f32 frame, f32 a, f32 b);
 extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
@@ -754,11 +754,11 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
       ratio = acc / rate;
       if (ratio > 1.0f) {
         ratio = 1.0f;
-        Unk_005d52f0(g_unk00960e50);
+        Hint_SetComplete(g_unk00960e50);
       } else if (ratio < -1.0f) {
         ratio = -1.0f;
       } else if (ratio >= 1.0f) {
-        Unk_005d52f0(g_unk00960e50);
+        Hint_SetComplete(g_unk00960e50);
       }
       f32 frame = ratio;
       if (obstacle->f70 > 1.0f &&
@@ -770,7 +770,7 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
             obstacle->f54 = obstacle->f50;
             goto after_frame;
           }
-          frame = GameAnimSet_GetMaxFrameUnk00604cc0(parts);
+          frame = GameAnimSet_GetEndFrame(parts);
         } else {
           obstacle->flags |= 0x80000;
           goto after_frame;
@@ -780,8 +780,8 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
           if ((obstacle->flags90 & 0x100000) && !any) {
             ratio = -1.0f;
           }
-          f32 mn = GameAnimSet_GetMinFrameUnk00604cb0(parts);
-          f32 mx = GameAnimSet_GetMaxFrameUnk00604cc0(parts);
+          f32 mn = GameAnimSet_GetStartFrame(parts);
+          f32 mx = GameAnimSet_GetEndFrame(parts);
           if (obstacle->f70 > 1.0f && obstacle->f70 > mn &&
               obstacle->f70 < mx) {
             mx = obstacle->f70;
@@ -789,8 +789,8 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
           f32 mid = (mn + mx) * 0.5;
           frame = mid + (mx - mid) * ratio;
         } else {
-          f32 mn = GameAnimSet_GetMinFrameUnk00604cb0(parts);
-          f32 mx = GameAnimSet_GetMaxFrameUnk00604cc0(parts);
+          f32 mn = GameAnimSet_GetStartFrame(parts);
+          f32 mx = GameAnimSet_GetEndFrame(parts);
           if (obstacle->f70 > 1.0f && obstacle->f70 > mn &&
               obstacle->f70 < mx) {
             mx = obstacle->f70;
@@ -800,7 +800,7 @@ void GizObstacleUpdate_Proximity(GIZOBSTACLE *obstacle) {
       }
     after_frame:
       if (!(obstacle->flags & 0x80000)) {
-        FUN_006048f0(parts, frame, obstacle->f60, obstacle->f64);
+        GameAnimSet_PlayToFrame(parts, frame, obstacle->f60, obstacle->f64);
         return;
       }
     } else {

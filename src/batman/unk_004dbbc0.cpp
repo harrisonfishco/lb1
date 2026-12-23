@@ -133,12 +133,12 @@ extern char **TTab;
 int PcInput_GetCtrlStringPlayer();
 void PcInput_SetCtrlStringPlayer(signed char v);
 extern "C" i32 PcInput_PortIsUC(i32 port);
-i32 NuPadUnk006d5df0(i32 i);
+i32 NuPadGetPort(i32 i);
 i32 GetMenuID();
 i32 Text_ExpandButtonString(char *input, char *output);
 extern "C" int NuSPrintf(char *buf, char *fmt, ...);
-void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+              u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);
@@ -190,7 +190,7 @@ void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
   const i32 selecting[2] = {-1, -1};
   const f32 spacing = g_unk00943850;
   for (i32 player = 0; player < 2; ++player) {
-    const i32 is_uc = PcInput_PortIsUC(NuPadUnk006d5df0(player));
+    const i32 is_uc = PcInput_PortIsUC(NuPadGetPort(player));
     PcInput_SetCtrlStringPlayer(player);
     f32 y = STATSPOSY;
     i32 count = 0;
@@ -249,8 +249,8 @@ void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
         SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, 0, green, 0,
                     max_width, 1, NULL, 0, (u8)(i32)(alpha[player] * 128.0));
       } else {
-        FUN_006c2fd0(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255,
-                     (u8)(i32)(alpha[player] * 128.0));
+        Text3DEx(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255,
+                 (u8)(i32)(alpha[player] * 128.0));
         SmartTextEx(TTab[select[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align,
                     0, green, 0, max_width, 1, NULL, 0,
                     (u8)(i32)(alpha[player] * 128.0));
@@ -583,8 +583,8 @@ extern f32 g_unk0094385c;
 extern double g_unk00851110;
 void Text_MakeTime(float time, i32 show_hours, i32 show_minutes,
                    i32 show_centiseconds, char *text);
-void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+              u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
 // FUNCTION: LEGOBATMAN 0x004dd510
 void FUN_004dd510(f32 y, f32 time, f32 limit, i32 flag, i32 show_hours) {
@@ -598,8 +598,7 @@ void FUN_004dd510(f32 y, f32 time, f32 limit, i32 flag, i32 show_hours) {
     g = 0x1f;
   }
   f32 scale = g_unk00965308;
-  FUN_006c2fd0(time_buf, 0.0f, y, 1.0f, scale, scale, scale, 0, 0xff, g, 0,
-               0x80);
+  Text3DEx(time_buf, 0.0f, y, 1.0f, scale, scale, scale, 0, 0xff, g, 0, 0x80);
   if (limit > 0.0f) {
     Text_MakeTime(limit, show_hours, 1, 1, time_buf);
     NuStrCpy(text, (char *)0x854448);
@@ -608,8 +607,8 @@ void FUN_004dd510(f32 y, f32 time, f32 limit, i32 flag, i32 show_hours) {
     scale = g_unk00965308 * g_unk00851110;
     f32 x = flag == 0 ? -g_unk0094385c : g_unk0094385c;
     x += y;
-    FUN_006c2fd0(text, 0.0f, x, 1.0f, scale, scale, scale, 0, 0xff, 0xff, 0xff,
-                 0x30);
+    Text3DEx(text, 0.0f, x, 1.0f, scale, scale, scale, 0, 0xff, 0xff, 0xff,
+             0x30);
   }
 }
 
@@ -662,8 +661,8 @@ static i32 FUN_004dd750(i32 source, i32 hide_target) {
         NuStrCat(text, auxiliary);
         NuStrCat(text, (char *)0x854444);
         f32 s = g_unk00965308 * g_unk00851110;
-        FUN_006c2fd0(text, 0.0f, y + g_unk0094385c, 1.0f, s, s, s, 0, 255, 255,
-                     255, 48);
+        Text3DEx(text, 0.0f, y + g_unk0094385c, 1.0f, s, s, s, 0, 255, 255, 255,
+                 48);
       }
       if (g_unk00ab0858 >
           *(u32 *)(g_unk009c59cc + g_unk00960304 * 12 + 0x7b3c)) {
@@ -958,21 +957,21 @@ void FUN_004de370(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores) {
   if (!(in_arcade != 0 && goal > 0 && g_unk00ad1168[0] == goal - 1 &&
         g_unk00ad6974 != 0)) {
     NuSPrintf(text, "%i", scores[0]);
-    FUN_006c2fd0(text, -0.015f, y, 1.0f, .7f, .7f, .7f, 8, 255, 255, 255,
-                 (u8)(i32)((active0 != 0 ? 128 : 32) * alpha));
+    Text3DEx(text, -0.015f, y, 1.0f, .7f, .7f, .7f, 8, 255, 255, 255,
+             (u8)(i32)((active0 != 0 ? 128 : 32) * alpha));
   }
-  FUN_006c2fd0(":", 0.0f, y, 1.0f, .7f, .7f, .7f, 0, 255, 191, 0,
-               (u8)(i32)(alpha * 128.0));
+  Text3DEx(":", 0.0f, y, 1.0f, .7f, .7f, .7f, 0, 255, 191, 0,
+           (u8)(i32)(alpha * 128.0));
   if (!(in_arcade != 0 && goal > 0 && g_unk00ad1168[1] == goal - 1 &&
         g_unk00ad6974 != 0)) {
     NuSPrintf(text, "%i", scores[1]);
-    FUN_006c2fd0(text, 0.015f, y, 1.0f, .7f, .7f, .7f, 2, 255, 255, 255,
-                 (u8)(i32)((active1 != 0 ? 128 : 32) * alpha));
+    Text3DEx(text, 0.015f, y, 1.0f, .7f, .7f, .7f, 2, 255, 255, 255,
+             (u8)(i32)((active1 != 0 ? 128 : 32) * alpha));
   }
   if (in_arcade != 0 && goal > 0) {
     NuSPrintf(text, "(%i)", goal);
-    FUN_006c2fd0(text, 0.0f, (f32)(y - .125), 1.0f, .5f, .5f, .5f, 0, 255, 255,
-                 255, 64);
+    Text3DEx(text, 0.0f, (f32)(y - .125), 1.0f, .5f, .5f, .5f, 0, 255, 255, 255,
+             64);
   }
 }
 
@@ -1040,7 +1039,7 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
 void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
                   i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
                   nuhspecial_s *special);
-i32 FUN_006361a0(u32 arg);
+i32 CanDrawCoins(u32 arg);
 char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer,
                       i32 use_file_name);
 i32 GizmoPickup_NumberOfType(WORLDINFO_s *world, i32 type_index,
@@ -1176,15 +1175,15 @@ void FUN_004de8f0(i32 paused) {
   status_y =
       (STATSPOSY - g_unk0094380c) * NuSinApprox((i32)(statstime * 16384.0)) +
       g_unk0094380c;
-  raised_hearts = FUN_006361a0((u32)WORLD);
+  raised_hearts = CanDrawCoins((u32)WORLD);
   GetMenuID();
   flash_alpha = (i32)(NuSinApprox((u16)(i32)(NuFmod(g_unk00a95ff8, 0.5f) *
                                              2.0f * 65536.0)) *
                           16.0 +
                       96.0);
   if (paused != 0 && VersionName[0] != 0) {
-    FUN_006c2fd0(VersionName, -0.85f, status_y + g_unk009437e0, 1.0f, 0.3f,
-                 0.3f, 0.3f, 2, 255, 255, 255, (u8)flash_alpha);
+    Text3DEx(VersionName, -0.85f, status_y + g_unk009437e0, 1.0f, 0.3f, 0.3f,
+             0.3f, 2, 255, 255, 255, (u8)flash_alpha);
   }
   old_input_device = PcInput_GetCtrlStringPlayer();
   for (player = 0; player < 2; ++player) {
@@ -1259,9 +1258,9 @@ void FUN_004de8f0(i32 paused) {
         u32 multiplier = Cheat_MultiplyScore(1);
         if (multiplier > 1) {
           NuSPrintf(text, "x%i", multiplier);
-          FUN_006c2fd0(text, player == 0 ? -ICONX : ICONX,
-                       status_y + HudPausePromptOffsetY, 1.0f, 0.3f, 0.35f,
-                       0.35f, 1, 255, 0, 255, (u8)flash_alpha);
+          Text3DEx(text, player == 0 ? -ICONX : ICONX,
+                   status_y + HudPausePromptOffsetY, 1.0f, 0.3f, 0.35f, 0.35f,
+                   1, 255, 0, 255, (u8)flash_alpha);
         }
       }
       if ((object->b1fc & 0x80) != 0) {
@@ -1301,8 +1300,8 @@ void FUN_004de8f0(i32 paused) {
           x = player == 0 ? -PANEL_COINX : PANEL_COINX;
           scale = object->coin_packet->scale * HudScoreScale;
           y = status_y + PANEL_COINY;
-          FUN_006c2fd0(text, base_alpha, y + HudCoinAdjustY, 1.0f, scale, scale,
-                       scale, alignment, 255, 191, 0, (u8)icon_alpha);
+          Text3DEx(text, base_alpha, y + HudCoinAdjustY, 1.0f, scale, scale,
+                   scale, alignment, 255, 191, 0, (u8)icon_alpha);
           model = 35;
           if (*(u8 *)(WORLD->level_objects + model * 16 + 0xe) != 0) {
             packet = object->coin_packet;
@@ -1319,8 +1318,8 @@ void FUN_004de8f0(i32 paused) {
           x = player == 0 ? -PANEL_COINX : PANEL_COINX;
           scale = object->coin_packet->scale * HudScoreScale;
           y = status_y + PANEL_COINY;
-          FUN_006c2fd0(text, base_alpha, y + HudCoinAdjustY, 1.0f, scale, scale,
-                       scale, alignment, 255, 191, 0, (u8)icon_alpha);
+          Text3DEx(text, base_alpha, y + HudCoinAdjustY, 1.0f, scale, scale,
+                   scale, alignment, 255, 191, 0, (u8)icon_alpha);
           packet = object->coin_packet;
           model = packet->last_coin;
           if (model >= 150 && model <= 153) {
@@ -1410,9 +1409,9 @@ void FUN_004de8f0(i32 paused) {
                 (f32)(*(u16 *)(g_unk009c59cc + 0x7bd4) * 100) /
                     COMPLETIONPOINTS);
       const f32 y = dat_00aca904 != 0 ? 0.1f : 0.0f;
-      FUN_006c2fd0(
-          text, 0.0f, y - STATSPOSY, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 255, 255,
-          (u8)(i32)(NuSinApprox((i32)(goldbricktime * 16384.0)) * 96.0));
+      Text3DEx(text, 0.0f, y - STATSPOSY, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 255,
+               255,
+               (u8)(i32)(NuSinApprox((i32)(goldbricktime * 16384.0)) * 96.0));
     }
   }
   PcInput_SetCtrlStringPlayer(old_input_device);
@@ -1505,8 +1504,8 @@ extern f32 g_unk0094389c;
 extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
 
-void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+              u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 extern f32 FRAMETIME;
 extern f32 g_unk0094388c;
@@ -1706,8 +1705,8 @@ void FUN_004e0af0(i32 value, i32 flag, i32 reset) {
     }
     NuSPrintf(buf, "%d", value);
     f32 t = g_unk0094388c * g_unk00943890;
-    FUN_006c2fd0(buf, 0.0f, g_unk009606c0, 1.0f, t, t, t, 0, 0xff, 0, 0xff,
-                 (u8)(i32)(g_unk00943894 * 128.0));
+    Text3DEx(buf, 0.0f, g_unk009606c0, 1.0f, t, t, t, 0, 0xff, 0, 0xff,
+             (u8)(i32)(g_unk00943894 * 128.0));
   }
 }
 

@@ -566,8 +566,10 @@ void *GameAntinode_RegisterAntiNodeUsingData(void *system, NUVEC *position,
 }
 
 // FUNCTION: LEGOBATMAN 0x0065e4d0
-void *FUN_0065e4d0(void *opaque_system, ANTINODE *node, NUVEC *position,
-                   u16 angle, void *opaque_data, f32 duration, i32 disabled) {
+void *GameAntinode_UpdateAntiNodeUsingData(void *opaque_system, ANTINODE *node,
+                                           NUVEC *position, u16 angle,
+                                           void *opaque_data, f32 duration,
+                                           i32 disabled) {
   ANTINODESYS *system = (ANTINODESYS *)opaque_system;
   ANTINODE_DATA *data = (ANTINODE_DATA *)opaque_data;
   f32 size;

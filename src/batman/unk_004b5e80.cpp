@@ -295,12 +295,12 @@ struct Unk4b6540Obj {
 
 void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out);
 i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 c, i32 d);
-i32 FUN_005cfd10(char *obj);
+i32 ObjLandReady(char *obj);
 void FUN_0062c880(char *obj, i32 a, i32 b);
 struct Unk5e6150Obj;
-void FUN_005e6150(Unk5e6150Obj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
-                  f32 a6);
-void Unk_005d52f0(i32 id);
+void SetHeadTarget(Unk5e6150Obj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
+                   f32 a6);
+void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
@@ -381,7 +381,7 @@ void FUN_004b6540(Unk4b6540Obj *obj, i32 flag) {
     return;
   if ((obj->flags1fc & 0x80) == 0)
     return;
-  if (FUN_005cfd10((char *)obj) == 0)
+  if (ObjLandReady((char *)obj) == 0)
     return;
   candidate = Obj;
   for (index = 0; index < HIGHGAMEOBJECT; index++, candidate++) {
@@ -402,12 +402,12 @@ void FUN_004b6540(Unk4b6540Obj *obj, i32 flag) {
   if (best_target == 0)
     return;
   FUN_0062c880((char *)obj, (i32)best_target, 2);
-  FUN_005e6150((Unk5e6150Obj *)obj, &best_target->pos, 2, 2.0f, 5.0f, 10.0f);
+  SetHeadTarget((Unk5e6150Obj *)obj, &best_target->pos, 2, 2.0f, 5.0f, 10.0f);
   if (flag == 0)
     return;
   if (obj->b68 != obj->b64)
     return;
-  Unk_005d52f0(g_unk00960e8c);
+  Hint_SetComplete(g_unk00960e8c);
   if (FUN_004b6410((GameObject_s *)obj, (GameObject_s *)best_target, 1, 1) ==
       2) {
     obj->b9ed |= 0xc;

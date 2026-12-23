@@ -153,7 +153,8 @@ extern f32 g_unk00851344;
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x004919b0
-Entry004919b0 *FUN_004919b0(Owner004919b0 *owner, nuvec_s *pos, f32 *out_dist) {
+Entry004919b0 *GizTorpMachine_FindNearest(Owner004919b0 *owner, nuvec_s *pos,
+                                          f32 *out_dist) {
   Entry004919b0 *best = NULL;
   f32 best_dist = g_unk00851344;
   if (owner != NULL && owner->list != NULL) {

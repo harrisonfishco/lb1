@@ -154,8 +154,8 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 // from saga-pc legoapi/surfaces.cpp (GetSurfaceInfo)
 // FUNCTION: LEGOBATMAN 0x005f8be0
-void FUN_005f8be0(GameObject_s *game_object, i32 update_fields,
-                  f32 floor_height) {
+void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields,
+                    f32 floor_height) {
   SurfaceObjView *object = (SurfaceObjView *)game_object;
   i32 raw_surface;
   i32 surface_index;
@@ -258,7 +258,7 @@ struct Unk5f8e80View {
 
 extern f64 g_unk008510a8;
 // FUNCTION: LEGOBATMAN 0x005f8e80
-i32 Unk_005f8e80(Unk5f8e80View *o, i32 mode) {
+i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode) {
   i32 r = 0;
   if (o->f21c != 2000000.0) {
     char *w = (char *)WorldInfo_CurrentlyActive();
@@ -870,8 +870,8 @@ void FUN_005f9e70(char *obj, f32 *vec) {
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 f32 FindReflectionNoPlatforms(nuvec_s *position);
-void FUN_005f8be0(GameObject_s *game_object, i32 update_fields,
-                  f32 floor_height);
+void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields,
+                    f32 floor_height);
 extern f32 g_unk009ca98c;
 
 // GLOBAL: LEGOBATMAN 0x00aca208
@@ -882,20 +882,20 @@ i32 Unk_005f9f10(void) { return g_unk00aca208 != 0; }
 
 // from saga-pc legoapi/surfaces.cpp (InitSurfaceInfo)
 // FUNCTION: LEGOBATMAN 0x005f9f20
-void FUN_005f9f20(GameObject_s *game_object) {
+void InitSurfaceInfo(GameObject_s *game_object) {
   SurfaceObjView *object = (SurfaceObjView *)game_object;
 
   object->floor_height =
       GameShadow(game_object, &object->position, g_unk009ca98c, -1);
   if (object->floor_height != 2000000.0) {
-    FUN_005f8be0(game_object, 1, object->floor_height);
+    GetSurfaceInfo(game_object, 1, object->floor_height);
     FindAnglesZX(&object->surface_normal, 0, 0);
     object->surface_pitch = g_unk00aa0560;
     object->shadow_pitch = g_unk00aa0560;
     object->surface_roll = temp_zrot;
     object->shadow_roll = temp_zrot;
   } else {
-    FUN_005f8be0(game_object, 0, object->floor_height);
+    GetSurfaceInfo(game_object, 0, object->floor_height);
     object->jump_animation_state = 0;
     object->raw_surface_id = 0;
     object->surface_normal = g_unk0095fd20;
@@ -909,7 +909,7 @@ void FUN_005f9f20(GameObject_s *game_object) {
   object->roof_height = 2000000.0f;
   object->ground_layer = -1;
   object->roof_surface_id = -1;
-  FUN_005f8be0(game_object, 1, object->floor_height);
+  GetSurfaceInfo(game_object, 1, object->floor_height);
 
   if ((*(u32 *)(*(char **)(object->character_data + 0x24) + 0x13c) & 0x8000) ==
           0 &&

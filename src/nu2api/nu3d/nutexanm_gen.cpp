@@ -122,10 +122,9 @@ void NuTexAnimEnvReset(NuTexAnm *anm) {
   }
 }
 
-// The condition is the operator index NuTexAnmParseCompareOp returns.
+// The condition is the operator index ParGetCC returns.
 // FUNCTION: LEGOBATMAN 0x00711660
-static i32 TextureAnimationConditionPrivate(i32 condition, i32 texture,
-                                            i32 value) {
+static i32 EvalVars(i32 condition, i32 texture, i32 value) {
   switch (condition) {
   case 0:
     if (texture == value) {
@@ -161,14 +160,14 @@ static i32 TextureAnimationConditionPrivate(i32 condition, i32 texture,
   return 0;
 }
 
-// Keeps TextureAnimationConditionPrivate alive and static until its callers
+// Keeps EvalVars alive and static until its callers
 // (0x007126c0, 0x007127b0) are in this file.
 i32 Unk_InlineUser_00711660(const i16 *code, const i32 *reg) {
   i32 n = 0;
-  if (TextureAnimationConditionPrivate(code[0], *reg, code[1])) {
+  if (EvalVars(code[0], *reg, code[1])) {
     n++;
   }
-  if (TextureAnimationConditionPrivate(code[2], *reg, code[3])) {
+  if (EvalVars(code[2], *reg, code[3])) {
     n++;
   }
   return n;
@@ -176,7 +175,7 @@ i32 Unk_InlineUser_00711660(const i16 *code, const i32 *reg) {
 
 // 0 '=', 1 '<', 2 '>', 3 '<=', 4 '>=', 5 '!=' or '<>'.
 // FUNCTION: LEGOBATMAN 0x007116d0
-static int NuTexAnmParseCompareOp(NuParse *p) {
+static int ParGetCC(NuParse *p) {
   char *t;
   NuParseUnk006da8d0(p);
   t = p->token;
@@ -203,7 +202,7 @@ static int NuTexAnmParseCompareOp(NuParse *p) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00711770
-int NuTexAnmFindOrAddName(char *name) {
+int LabTabFind(char *name) {
   int i;
   if (strlen(name) >= 0x15)
     name[0x14] = 0;
@@ -218,7 +217,7 @@ int NuTexAnmFindOrAddName(char *name) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00711800
-int NuTexAnmFindOrAddVar(char *name) {
+int XDefLabTabFind(char *name) {
   int i;
   if (strlen(name) >= 0x15)
     name[0x14] = 0;
@@ -319,7 +318,7 @@ void pftaOff(NuParse *p) {
 void pftaLabel(NuParse *p) {
   int name;
   NuParseUnk006da8d0(p);
-  name = NuTexAnmFindOrAddName(p->token);
+  name = LabTabFind(p->token);
   g_texAnmNameOp[name] = g_texAnmProg->numOps;
 }
 
@@ -328,7 +327,7 @@ void pftaXDef(NuParse *p) {
   int var;
   NuTexAnmProg *prog;
   NuParseUnk006da8d0(p);
-  var = NuTexAnmFindOrAddVar(p->token);
+  var = XDefLabTabFind(p->token);
   prog = g_texAnmProg;
   prog->labelName[prog->numLabels] = (short)var;
   prog->labelOp[prog->numLabels] = prog->numOps;
@@ -340,7 +339,7 @@ void pftaGoto(NuParse *p) {
   int name;
   NuTexAnmProg *prog;
   NuParseUnk006da8d0(p);
-  name = NuTexAnmFindOrAddName(p->token);
+  name = LabTabFind(p->token);
   prog = g_texAnmProg;
   prog->ops[prog->numOps++] = 9;
   prog->ops[prog->numOps++] = (short)name;
@@ -351,7 +350,7 @@ void pftaXRef(NuParse *p) {
   int var;
   NuTexAnmProg *prog;
   NuParseUnk006da8d0(p);
-  var = NuTexAnmFindOrAddVar(p->token);
+  var = XDefLabTabFind(p->token);
   prog = g_texAnmProg;
   prog->ops[prog->numOps++] = 0x11;
   prog->ops[prog->numOps++] = (short)var;
@@ -359,11 +358,11 @@ void pftaXRef(NuParse *p) {
 
 // FUNCTION: LEGOBATMAN 0x00711da0
 void pftaBtex(NuParse *p) {
-  int op = NuTexAnmParseCompareOp(p);
+  int op = ParGetCC(p);
   int value = NuParseIntUnk006dd060(p);
   int name;
   NuParseUnk006da8d0(p);
-  name = NuTexAnmFindOrAddName(p->token);
+  name = LabTabFind(p->token);
   NuTexAnmProg *prog = g_texAnmProg;
   prog->ops[prog->numOps++] = 0xb;
   prog->ops[prog->numOps++] = (short)op;
@@ -376,7 +375,7 @@ void pftaGosub(NuParse *p) {
   int name;
   NuTexAnmProg *prog;
   NuParseUnk006da8d0(p);
-  name = NuTexAnmFindOrAddName(p->token);
+  name = LabTabFind(p->token);
   prog = g_texAnmProg;
   prog->ops[prog->numOps++] = 0xa;
   prog->ops[prog->numOps++] = (short)name;
@@ -408,7 +407,7 @@ void pftaRepend(NuParse *p) {
 
 // FUNCTION: LEGOBATMAN 0x00711f60
 void pftaUntiltex(NuParse *p) {
-  int op = NuTexAnmParseCompareOp(p);
+  int op = ParGetCC(p);
   int value = NuParseIntUnk006dd060(p);
   NuTexAnmProg *prog = g_texAnmProg;
   prog->ops[prog->numOps++] = 0xf;
@@ -480,7 +479,7 @@ NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end,
           p->token[len - 1] == ':') {
         i32 label;
         p->token[len - 1] = 0;
-        label = NuTexAnmFindOrAddName(p->token);
+        label = LabTabFind(p->token);
         g_texAnmNameOp[label] = g_texAnmProg->numOps;
       }
       if ((u32)(prog->ops + prog->numOps) >= end.addr) {
@@ -579,7 +578,7 @@ int NuFParGetLine(NUFPAR *parser);
 int NuFParGetWord(NUFPAR *parser);
 void NuFParClose(NUFPAR *parser);
 struct NuPadUnk006dd5b0;
-void NuPadUnk006dd5b0(struct NuPadUnk006dd5b0 *p); // NuFParDestroy
+void NuFParDestroy(struct NuPadUnk006dd5b0 *p); // NuFParDestroy
 // 0x006fced0: empty, but called with an argument, so a variadic static.
 static void NuDebugUnk006fced0(...) {}
 // GLOBAL: LEGOBATMAN 0x009a6e90
@@ -695,7 +694,7 @@ i32 NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
       list.char_ptr -= NuStrLen(parser->word_buf) + 1;
       NuStrCpy(list.char_ptr, parser->word_buf);
     }
-    NuPadUnk006dd5b0((struct NuPadUnk006dd5b0 *)parser);
+    NuFParDestroy((struct NuPadUnk006dd5b0 *)parser);
   }
   for (cursor = list; *cursor.char_ptr != '\0';
        cursor.char_ptr += NuStrLen(cursor.char_ptr) + 1) {
@@ -821,9 +820,9 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
         env->instruction_index = program->ops[env->instruction_index + 1];
         continue;
       case 11:
-        if (TextureAnimationConditionPrivate(
-                program->ops[env->instruction_index + 1], env->texture_index,
-                program->ops[env->instruction_index + 2])) {
+        if (EvalVars(program->ops[env->instruction_index + 1],
+                     env->texture_index,
+                     program->ops[env->instruction_index + 2])) {
           env->instruction_index = program->ops[env->instruction_index + 3];
         } else {
           env->instruction_index += 4;
@@ -875,9 +874,9 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
         if (env->loop_depth == 0) {
           NuErrorUnk006fceb0(env->instruction_index);
         }
-        if (!TextureAnimationConditionPrivate(
-                program->ops[env->instruction_index + 1], env->texture_index,
-                program->ops[env->instruction_index + 2]) &&
+        if (!EvalVars(program->ops[env->instruction_index + 1],
+                      env->texture_index,
+                      program->ops[env->instruction_index + 2]) &&
             env->loop_counts[env->loop_depth - 1] != 0) {
           env->instruction_index = env->loop_starts[env->loop_depth - 1];
           --env->loop_counts[env->loop_depth - 1];

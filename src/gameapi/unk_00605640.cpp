@@ -563,7 +563,7 @@ void WhipperView::PlayObstacle() {
 
 extern i32 (*g_unk00aca6bc)(i32, i32);
 extern i32 g_unk00960dec;
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 
 extern i16 *g_unk00962eb0;
 extern i16 *g_unk00962eb4;
@@ -941,7 +941,7 @@ void Unk_InlineUser_00606640(Unk606640View *o, Unk606640Target *t, i32 mode) {
 // FUNCTION: LEGOBATMAN 0x00606cf0
 void __fastcall FUN_00606cf0(i32 a, i32 b) {
   if (g_unk00aca6bc == NULL || g_unk00aca6bc(b, a) != 0) {
-    Unk_005d52f0(g_unk00960dec);
+    Hint_SetComplete(g_unk00960dec);
   }
 }
 // write it here

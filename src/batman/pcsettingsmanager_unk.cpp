@@ -30,7 +30,7 @@ struct PadAutoCfgRuntime {
   void AutoConfigurePads(i32 count);
 };
 extern PadAutoCfgRuntime *g_inputRemap_pad;
-int NuPadUnk006d5df0(int i);
+int NuPadGetPort(int i);
 void NuPadMapPlayerToPort(int player, int port);
 void NuPadSetConnected(int pad, char connected);
 
@@ -38,7 +38,7 @@ void NuPadSetConnected(int pad, char connected);
 void PadAutoCfgRuntime::AutoConfigurePads(i32 count) {
   i32 device = 0;
   for (i32 pad = 0; pad < count; ++pad) {
-    i32 linked = NuPadUnk006d5df0(pad);
+    i32 linked = NuPadGetPort(pad);
     for (; device < 14; ++device) {
       if (devices[device].kind != 0 &&
           (device < 10 || device > 13 || devices[device].action_keys_active)) {
@@ -502,10 +502,11 @@ extern u8 g_unk0090a0bc[];
 extern "C" i32 __stdcall DirectInput8Create(void *instance, u32 version,
                                             const void *iid, void **out,
                                             void *outer);
-extern i32 __stdcall InputEnumDevices(const DiInstance *instance, void *unused);
+extern i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance,
+                                           void *unused);
 void PcInput_EnableKeyboards(const i16 *keys, i32 count);
 f32 NuTimeGetFrameTime(void);
-i32 NuPadUnk006d5df0(i32 player);
+i32 NuPadGetPort(i32 player);
 
 struct Unk009d0888Obj {
   u8 *Fn51eb90();
@@ -572,7 +573,7 @@ i32 InputRemapClass::FUN_00523c30(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry,
         sample->buttons = 0;
       }
       int player = g_pcInputUnk009d02a9;
-      i32 linked = NuPadUnk006d5df0(player);
+      i32 linked = NuPadGetPort(player);
       if (port == linked || (linked == -1 && PcInput_PortIsKeyboard(port))) {
         sample->buttons =
             ((Unk00521550Obj *)runtime)->Fn(port, sample->buttons);
@@ -652,9 +653,9 @@ void Unk00528e60Obj::FUN_00523ea0(i32 a, i32 b) {
   PcDiFactory *f = owner->factory;
   PcXInputDeviceCount = 0;
   owner->device_count = 0;
-  f->EnumDevices(3, InputEnumDevices, NULL, 1);
-  owner->factory->EnumDevices(2, InputEnumDevices, NULL, 1);
-  owner->factory->EnumDevices(4, InputEnumDevices, NULL, 1);
+  f->EnumDevices(3, DIEnumDevicesCallback, NULL, 1);
+  owner->factory->EnumDevices(2, DIEnumDevicesCallback, NULL, 1);
+  owner->factory->EnumDevices(4, DIEnumDevicesCallback, NULL, 1);
   nu_keyboard_owner.rescan_interval = g_unk00851af4;
   nu_keyboard_owner.rescan_timer = g_unk00851af4;
   PcInputSelectedPort = -1;
@@ -672,7 +673,7 @@ extern "C" i32 NuPadReadOutputs(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry,
   return 0;
 }
 
-int NuPadUnk006d5df0(int i);
+int NuPadGetPort(int i);
 
 // FUNCTION: LEGOBATMAN 0x005235c0
 extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4) {
@@ -685,7 +686,7 @@ extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out) {
   InputRemapClass *remap = g_inputRemap;
   if (pad < 0)
     pad = 0;
-  pad = NuPadUnk006d5df0(pad);
+  pad = NuPadGetPort(pad);
   if (ctrl >= 0)
     return remap->MakeCtrlStringEx(pad, ctrl, out, 0, 0, 1, 1, "()");
   *out = 0;

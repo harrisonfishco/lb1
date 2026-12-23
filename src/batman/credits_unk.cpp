@@ -678,7 +678,7 @@ struct LEVEL_PROGRESS {
 #define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x134))
 
 void GizmoSysClearLevelProgress(void *world, i32 progress_index);
-void GameAnimSys_ClearProgressUnk00603b40(i32 index);
+void GameAnimSys_ClearProgress(i32 index);
 
 // FUNCTION: LEGOBATMAN 0x004a77e0
 void FUN_004a77e0(i32 index, char *src) {
@@ -693,7 +693,7 @@ void FUN_004a77e0(i32 index, char *src) {
     }
   }
   GizmoSysClearLevelProgress(0, index);
-  GameAnimSys_ClearProgressUnk00603b40(index);
+  GameAnimSys_ClearProgress(index);
 }
 
 // FUNCTION: LEGOBATMAN 0x004a7890
@@ -842,10 +842,10 @@ extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                                  i32 max_lines, void *message_box,
                                  i32 suppress_draw, u32 alpha, i32 limit,
                                  char a18);
-int FUN_006c3c00(void *src);
+int TextTrueCharLength(void *src);
 i32 FUN_0073c990(f32 v);
-void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+              u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 void PlaySfx(char *name, nuvec_s *position);
 float NuFmod(float a, float b);
 // GLOBAL: LEGOBATMAN 0x00a957f8
@@ -912,7 +912,7 @@ static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
     i32 lens[3];
     f32 box[7];
     for (i32 i = 0; i < d->line_count; i++) {
-      lens[i] = FUN_006c3c00(TTab[d->first_line + i]);
+      lens[i] = TextTrueCharLength(TTab[d->first_line + i]);
       total += lens[i];
     }
     i32 shown = (i32)((clock - g_unk009ca978) / (duration - 3.0) * total);
@@ -932,9 +932,9 @@ static void FUN_004a7e70(Unk4a7e70Dialog *d, i32 typing, f32 t, f32 t_end,
       y = y - (box[5] + 0.08f);
     }
     if (typing == 0 && shown == total && g_unk009ca988 == 0 && blink != 0) {
-      FUN_006c2fd0(cursor, g_unk0093fa14, g_unk0093fa18, 1.0f, g_unk0093fa58,
-                   g_unk0093fa58, g_unk0093fa58, g_unk0093fa1c, 0xff, 0xff,
-                   0xff, (u8)(fade * 128.0));
+      Text3DEx(cursor, g_unk0093fa14, g_unk0093fa18, 1.0f, g_unk0093fa58,
+               g_unk0093fa58, g_unk0093fa58, g_unk0093fa1c, 0xff, 0xff, 0xff,
+               (u8)(fade * 128.0));
     }
     if (shown != prev && g_unk009ca964 != 0)
       PlaySfx(g_unk009ca964, 0);
@@ -957,7 +957,7 @@ void FUN_00612c20(struct CustOwner00612c20 *owner);
 void APIDumpCharacterModels(i32 mode);
 void IconScenes_Dump();
 void CharScenes_AreaDump();
-void FUN_007325c0(void *scene);
+void NuGScnRemove(void *scene);
 void Particles_DumpAreaPage();
 
 struct Obj4a9b20 {
@@ -1727,15 +1727,15 @@ void FUN_004a9b20() {
     IconScenes_Dump();
     CharScenes_AreaDump();
     if (big_icon_scene) {
-      FUN_007325c0(big_icon_scene);
+      NuGScnRemove(big_icon_scene);
     }
     big_icon_scene = 0;
     if (area_scene) {
-      FUN_007325c0(area_scene);
+      NuGScnRemove(area_scene);
     }
     area_scene = 0;
     if (vehicle_scene) {
-      FUN_007325c0(vehicle_scene);
+      NuGScnRemove(vehicle_scene);
     }
     vehicle_scene = 0;
     Particles_DumpAreaPage();
@@ -3177,7 +3177,7 @@ void CreditsGetUnk004ab9e0(char *obj, i32 *out) {
 }
 
 void GizSpinners_InitTerrain(WORLDINFO_s *world);
-void InitPlatPickups(struct PickupHolder_s *w);
+void Signals_InitTerrain(struct PickupHolder_s *w);
 void Attractos_InitTerrain(WORLDINFO_s *world);
 void Unk_00629eb0(struct Unk629eb0Obj *obj);
 void Levers_InitTerrain(WORLDINFO_s *world);
@@ -3192,7 +3192,7 @@ void FUN_0060c770(struct Unk60c770World *opaque, void *progress);
 // FUNCTION: LEGOBATMAN 0x004aba20
 void FUN_004aba20(WORLDINFO_s *world) {
   GizSpinners_InitTerrain(world);
-  InitPlatPickups((struct PickupHolder_s *)world);
+  Signals_InitTerrain((struct PickupHolder_s *)world);
   Attractos_InitTerrain(world);
   Unk_00629eb0((struct Unk629eb0Obj *)world);
   Levers_InitTerrain(world);
@@ -3333,7 +3333,7 @@ extern i32 g_unk00acaff8;
 extern f32 g_unk00ac9fe8;
 extern i32 g_unk00ac9fec, g_unk009c6234, g_unk009c6238, g_unk00aca8c8;
 i32 Cheat_IsOn(CHEAT_s *cheat);
-void SC_ClearAreaElems(i32 area);
+void SuperCounters_Reset(i32 area);
 void ResetTimer(TIMER *timer, f32 reset_time);
 void NewAreaMusicChanges(void);
 void ClearTakeOverObjectSys(void);
@@ -3358,7 +3358,7 @@ void FUN_004abda0(void) {
     memcpy(*(char **)(WRLD + 0x134), WRLD + 0x164, 0x2800);
     *(u32 *)(*(char **)(WRLD + 0x134) + 0x2800) |= 1;
   }
-  SC_ClearAreaElems(g_unk009629c4);
+  SuperCounters_Reset(g_unk009629c4);
   FUN_004a7ad0();
   {
     char **q = g_unk00ab3960;
@@ -3479,7 +3479,7 @@ char *FUN_005f27d0(variptr_u *buf, variptr_u *buf_end, i32 count);
 i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
                       variptr_u *buf_end);
 void LevelObjects_InitForLevel(World0060ea60 *world);
-void FUN_005d87d0(WORLDINFO_s *world);
+void InitPredefinedBlowupTypes(WORLDINFO_s *world);
 void GizFlock_ConfigureExtras(WORLDINFO_s *world, char const *config,
                               u32 flags);
 void GizmoBlowupResetNameTable();
@@ -3494,7 +3494,7 @@ CUTSYS *CutScenes_Load(char *config, struct nugscn_s *gscn1,
                        VARIPTR *buf_end, i32 param2, i32 param3,
                        CS_WORLDINFO_s *world);
 void CharScenes_LevelLoad(CSWORLD *world);
-SockSysBlock *FUN_0067eb60(u8 **cursor, u8 *end, void *scene);
+SockSysBlock *SockSysInit(u8 **cursor, u8 *end, void *scene);
 void LevelSplines_InitForLevel(WORLDINFO_s *world);
 void LevelConfig_AfterLoad(LEVELDATA *level, char *buffer,
                            nufpcomjmp_s *keywords);
@@ -3513,8 +3513,8 @@ extern "C" void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32 unused,
                                   VARIPTR *buf, VARIPTR *buf_end,
                                   nugscn_s *gscn);
 void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end);
-void FUN_00647430(MiniKitCollection00647430 *collection, char *world,
-                  variptr_u *buf, variptr_u *buf_end);
+void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
+                            variptr_u *buf, variptr_u *buf_end);
 void *FUN_0072e270(char *name, char *tex_name, i32 unused, i32 unused2,
                    u32 *cursor, u32 *limit);
 void LoadTerrainFile(WORLDINFO *world);
@@ -3524,7 +3524,7 @@ void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,
 void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count);
 Unk5e20e0Buf *FUN_005e20e0(void *cursor, void *end, i32 n);
 void *FUN_0040a820(void *a, void *b);
-void FUN_00470ae0(i32 a, NULISTHDR *list);
+void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list);
 void *CreateClimbObjectSys(VARIPTR *buffer, VARIPTR *end, i32 count);
 APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end);
 void LoadLights(WORLDINFO_s *world, char *path);
@@ -3552,7 +3552,7 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 // WorldInfo_Load
 // FUNCTION: LEGOBATMAN 0x004adf10
-void FUN_004adf10(WORLDINFO_s *world) {
+void WorldInfo_Load(WORLDINFO_s *world) {
   char path[256];
   char ai_name[32];
   char title_light_path[] = "levels\\titles\\titles";
@@ -3635,7 +3635,7 @@ void FUN_004adf10(WORLDINFO_s *world) {
                                      world->bufEnd108.addr, g_unk00963c98);
   LevelObjects_InitForLevel((World0060ea60 *)world);
   if (g_unk009c5a00 != 0)
-    FUN_005d87d0(world);
+    InitPredefinedBlowupTypes(world);
   if (world->config_count > 0)
     GizFlock_ConfigureExtras(world, ConfigBuffer,
                              APICharacterLoaded(g_unk009363bc) != 0 ||
@@ -3691,7 +3691,7 @@ void FUN_004adf10(WORLDINFO_s *world) {
     scene = WF(0x144, void *);
     if (scene == 0)
       scene = world->scn140;
-    world->sock_sys = (SOCKSYS_s *)FUN_0067eb60(
+    world->sock_sys = (SOCKSYS_s *)SockSysInit(
         (u8 **)&world->buf104, (u8 *)world->bufEnd108.addr, scene);
   }
   LevelSplines_InitForLevel(world);
@@ -3723,8 +3723,8 @@ void FUN_004adf10(WORLDINFO_s *world) {
   }
   if (world->area != 0 && (AREAF(0x7c, u32) & 5) == 5 &&
       (world->current_level->flags & 0x4e0) == 0) {
-    FUN_00647430((MiniKitCollection00647430 *)g_unk009c591c, (char *)world,
-                 &world->buf104, &world->bufEnd108);
+    CharacterMiniKits_Load((MiniKitCollection00647430 *)g_unk009c591c,
+                           (char *)world, &world->buf104, &world->bufEnd108);
     if (g_unk00ab39d0 != 0)
       goto abort;
   }
@@ -3773,8 +3773,9 @@ void FUN_004adf10(WORLDINFO_s *world) {
         FUN_005e20e0(&world->buf104, &world->bufEnd108, 0x40);
     world->ai_trigger_set_sys =
         (AITRIGGERSETSYS_s *)FUN_0040a820(&world->buf104, &world->bufEnd108);
-    FUN_00470ae0((i32)world, &global_aiscripts);
-    FUN_00470ae0((i32)world, (NULISTHDR *)((char *)world->aiSys2bf8 + 0x228));
+    GameAIScriptAddLevelSfx((i32)world, &global_aiscripts);
+    GameAIScriptAddLevelSfx((i32)world,
+                            (NULISTHDR *)((char *)world->aiSys2bf8 + 0x228));
     WF(0x478c, void *) =
         CreateClimbObjectSys(&world->buf104, &world->bufEnd108,
                              world->current_level->max_climb_objects);

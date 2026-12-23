@@ -33,8 +33,8 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                   f32 amp);
 i32 GetSfxId(const char *name);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
-void FUN_00636890(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
-void FUN_005d52f0(i32 id);
+void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
+void Hint_SetComplete(i32 id);
 
 // GLOBAL: LEGOBATMAN 0x009372f0
 extern CHEAT_s g_unk009372f0;
@@ -89,9 +89,9 @@ i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker) {
     } else {
       delay = 0;
     }
-    FUN_00636890(&obj->v80, -1, delay, 0, 1);
+    AddMiscPickups(&obj->v80, -1, delay, 0, 1);
   }
-  FUN_005d52f0(g_unk00960ea0);
+  Hint_SetComplete(g_unk00960ea0);
   return 1;
 }
 
@@ -361,7 +361,7 @@ extern f32 FRAMETIME;
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 void FUN_004022b1(i32 a, void *b);
 
 // FUNCTION: LEGOBATMAN 0x004317e0
@@ -375,7 +375,7 @@ void FUN_004317e0(char *obj, f32 dt) {
   char *pad = *(char **)(obj + 0x112c);
   if (pad[0x5a] & 8) {
     *(f32 *)(obj + 0x988) = *(f32 *)(obj + 0x988) - dt * 20.0;
-    Unk_005d52f0(0x1bd);
+    Hint_SetComplete(0x1bd);
   } else {
     *(f32 *)(obj + 0x988) = *(f32 *)(obj + 0x988) - dt;
   }

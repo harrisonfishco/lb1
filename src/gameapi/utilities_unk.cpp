@@ -2085,8 +2085,8 @@ extern i32 g_unk009604c0;
 void *AddGameMsg(Unk5b1ec0Msg *message);
 
 // FUNCTION: LEGOBATMAN 0x005b1ec0
-void FUN_005b1ec0(Unk5b1ec0Obj *obj, char *text, u32 colour, u8 flag, f32 scale,
-                  f32 dz) {
+void DrawText_WOBBLE(Unk5b1ec0Obj *obj, char *text, u32 colour, u8 flag,
+                     f32 scale, f32 dz) {
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   Unk5b1ec0Msg msg = AddGameMsg_Default;
   Unk5b1ec0Area *area = (Unk5b1ec0Area *)world->area;

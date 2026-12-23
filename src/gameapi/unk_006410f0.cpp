@@ -135,7 +135,7 @@ i32 Unk_ItemMaskTest(char *item) {
 extern u32 *g_unk00ad0c10;
 
 // FUNCTION: LEGOBATMAN 0x00641360
-char *FUN_00641360(u32 mask) {
+char *Suits_CollectedFlags(u32 mask) {
   i32 i = 0;
   i32 count = g_itemTable->count;
   if (count > 0) {
@@ -189,7 +189,7 @@ struct Unk641450Obj {
   char pad2[0x15b0 - 0x1148];
   i16 s15b0;
 };
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 extern i32 g_unk00960db0;
 extern i32 g_unk00960db4;
 extern i32 g_unk00966474;
@@ -210,14 +210,14 @@ void FUN_00641450(Unk641450Obj *o) {
       g_unk00ad0c0c = 2;
       id = g_unk00960db4;
     } else if (state == 1) {
-      Unk_005d52f0(g_unk00960db0);
+      Hint_SetComplete(g_unk00960db0);
       return;
     } else if (state == 2) {
       id = g_unk00960db4;
     } else {
       return;
     }
-    Unk_005d52f0(id);
+    Hint_SetComplete(id);
   }
 }
 

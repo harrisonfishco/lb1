@@ -73,7 +73,7 @@ struct Unk636f40World {
 extern i32 g_unk00acde90;
 extern Unk006370f0Ent g_unk00acda50[];
 Unk636f40World *WorldInfo_CurrentlyActive(void);
-void *FUN_006663a0(void *o, void *src, f32 r);
+void *GizFlock_AddDynamicAntinodeSphere(void *o, void *src, f32 r);
 
 // FUNCTION: LEGOBATMAN 0x00636f40
 void FUN_00636f40(f32 *pos, f32 r) {
@@ -90,7 +90,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
     }
     Unk636f40World *w = WorldInfo_CurrentlyActive();
     if (w != 0) {
-      FUN_006663a0(w, pos, r);
+      GizFlock_AddDynamicAntinodeSphere(w, pos, r);
     }
     Unk636f40Aux *a = w->aux;
     if (a != 0) {
@@ -165,7 +165,7 @@ static i32 Unk_00637080(Unk00637080Obj *o) {
 
 extern u32 g_unk009623cc[][7];
 extern i32 g_unk00960e34;
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x006370f0
 i32 Unk_006370f0(f32 *pos, Unk00637080Obj *o) {
@@ -182,7 +182,7 @@ i32 Unk_006370f0(f32 *pos, Unk00637080Obj *o) {
           if (*(i8 *)((char *)o + 0x251) >= 0 &&
               *(i8 *)((char *)o + 0x251) < 0x20 &&
               (g_unk009623cc[*(i8 *)((char *)o + 0x251)][0] & 0x80000)) {
-            Unk_005d52f0(g_unk00960e34);
+            Hint_SetComplete(g_unk00960e34);
           }
         }
         return 1;

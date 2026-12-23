@@ -176,7 +176,7 @@ struct Unk5d87d0Type {
 };
 
 // FUNCTION: LEGOBATMAN 0x005d87d0
-void FUN_005d87d0(WORLDINFO_s *world) {
+void InitPredefinedBlowupTypes(WORLDINFO_s *world) {
   if (world != 0 && world->gizmo_blowup_types != 0) {
     Unk5d87d0Type *types = (Unk5d87d0Type *)world->gizmo_blowup_types +
                            world->current_level->max_gizmoblowuptypes;
@@ -1003,7 +1003,7 @@ extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position,
                                                   i16 z_rotation,
                                                   i16 y_rotation,
                                                   NUMTX *particle_orientation);
-i32 Unk00558ee0(i32 sfx);
+i32 IsSfxLooping(i32 sfx);
 void *GameAntiNode_Add(void *sys, nuvec_s *pos, u16 rot, void *data, f32 f,
                        i32 flag);
 void GameAntiNode_Update(void *sys, void *node, nuvec_s *pos, u16 rot,
@@ -1401,7 +1401,7 @@ void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt) {
           }
         }
       }
-      if (blowup->type->sfx1 != -1 && Unk00558ee0(blowup->type->sfx1) == 1)
+      if (blowup->type->sfx1 != -1 && IsSfxLooping(blowup->type->sfx1) == 1)
         GameAudio_PlaySfxById(blowup->type->sfx1, &blowup->f58, 0, 0);
       if (blowup->b18) {
         if (blowup->fc0 > 0.0f) {
@@ -1906,7 +1906,7 @@ typedef struct GizForceBoltSys_s {
 } GizForceBoltSys;
 
 i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 void GameCam_HitJudder(void);
 void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
@@ -2021,7 +2021,7 @@ i32 GizmoBlowUp_Hit(BoltObj_s *owner, nuvec_s *points, i32 count, f32 radius,
       cause = as_bolt == 0 ? 13 : 3;
     if (GizmoBlowupBlowup(nearest, 1, cause, damage, NULL, 1)) {
       if ((nearest->draw_flags & 2) && (as_bolt == 8 || as_bolt == 2))
-        Unk_005d52f0(g_unk00960e2c);
+        Hint_SetComplete(g_unk00960e2c);
       if (owner != NULL) {
         NewRumble(**(nupad_s ***)((char *)owner + 0x112c), 0.4f, 0);
         GameCam_HitJudder();
@@ -2284,7 +2284,7 @@ typedef struct UNK005EE030_s {
   i16 pickup_type; // 0xf8
 } UNK005EE030;
 
-UNK005EE030 *Unk005ee030(nuhspecial_s *special);
+UNK005EE030 *PlayerItemType_FindFromSpecial(nuhspecial_s *special);
 
 // FUNCTION: LEGOBATMAN 0x005db7c0
 i32 GizBlowup_InitSingleTerrain(GIZMOBLOWUP_s *blowup) {
@@ -2292,7 +2292,8 @@ i32 GizBlowup_InitSingleTerrain(GIZMOBLOWUP_s *blowup) {
       (blowup->draw_flags & 4)) {
     if (blowup->platform_id == -1) {
       i32 instance = NuSpecialGetInstanceix(&blowup->type->animated_special);
-      UNK005EE030 *info = Unk005ee030(&blowup->type->animated_special);
+      UNK005EE030 *info =
+          PlayerItemType_FindFromSpecial(&blowup->type->animated_special);
       if (info != NULL) {
         if (blowup->type->b106 != -1 && info->pickup_type != -1)
           blowup->platform_id = NewPlatPickupInst(blowup, info->pickup_type);
@@ -2995,7 +2996,7 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
 struct Unk675ab0Obj;
 int FUN_00675ab0(Unk675ab0Obj *obj, void **out, int *flags, f32 *vals,
                  int count);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 extra);
 void GameCam_HitJudder(void);
@@ -3145,7 +3146,7 @@ i32 FUN_005de070(GameObject_s *obj, WORLDINFO_s *world) {
     return hits;
   if (state > 0) {
     if (state == 2)
-      Unk_005d52f0(g_unk00960e30);
+      Hint_SetComplete(g_unk00960e30);
     GameCam_NewShake(g_unk0095f624, 1.0f, 1.0f, 1.0f);
     GameCam_HitJudder();
     NewBuzzFrames(esi->p112c->pad0, 2, 0);
@@ -3318,7 +3319,8 @@ char *FUN_005de890(WORLDINFO_s *world, nuvec_s *position, f32 range,
 }
 
 // FUNCTION: LEGOBATMAN 0x005dec50
-Unk5dec50Obj *FUN_005dec50(Unk5dec50World *world, f32 *pos, f32 radius) {
+Unk5dec50Obj *FindNearestGizmoBlowUpRadius(Unk5dec50World *world, f32 *pos,
+                                           f32 radius) {
   if (world != NULL && pos != NULL && world->count > 0) {
     f32 best = g_unk00851344;
     Unk5dec50Obj *obj = world->objs;
@@ -3741,7 +3743,7 @@ struct Obj005dfba0 {
 };
 
 // FUNCTION: LEGOBATMAN 0x005dfba0
-i32 Obj005dfba0Check(Obj005dfba0 *o) {
+i32 NoLayerKill(Obj005dfba0 *o) {
   if ((o->f54->f24->f148 & 8) && o->f24f == 6) {
     return 1;
   }
@@ -3793,7 +3795,7 @@ struct Obj005dfb50 {
 extern CInfoView005dfb50 *CInfo;
 
 // FUNCTION: LEGOBATMAN 0x005dfb50
-i32 FUN_005dfb50(Obj005dfb50 *obj) {
+i32 CannotKill(Obj005dfb50 *obj) {
   if (CInfo[obj->b9db].flags & 0x2000000)
     return 1;
   if ((obj->p54->p24->f144 & 0x800000) && obj->b24c == 0xff)
@@ -3813,7 +3815,7 @@ struct Obj005dfad0 {
 };
 
 // FUNCTION: LEGOBATMAN 0x005dfad0
-void FUN_005dfad0(Obj005dfad0 *obj) {
+void RegenerateHearts(Obj005dfad0 *obj) {
   if (obj->b15c7 > 0 && obj->b15c7 < obj->b15c6 && obj->f154c <= 0.0f &&
       obj->f1534 <= 0.0f) {
     if (ParticlesPerSecond(1.0f, FRAMETIME) > 0) {

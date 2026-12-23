@@ -1358,7 +1358,7 @@ static i32 CutScenePlayOncePrivate(CutWorld *world, CUTINFO *cut) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0061b3b0
-void *CutScene_QueueRequest(void *info, CUTSYS *system, char *name) {
+void *NewCutScene(void *info, CUTSYS *system, char *name) {
   if (info == NULL) {
     if (system == NULL || name == NULL) {
       return NULL;
@@ -1992,8 +1992,8 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, void *animation_a,
                             f32 blend);
 void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, void *animation, f32 frame);
 f32 AnimEndFrame(CutDrawModel *model, i32 animation);
-void FUN_0059a2c0(CutDrawModel *model, NUMTX *world, NUMTX *joints,
-                  NUVEC *positions, NUMTX *matrices);
+void StoreLocatorCoordinates(CutDrawModel *model, NUMTX *world, NUMTX *joints,
+                             NUVEC *positions, NUMTX *matrices);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
@@ -2286,8 +2286,8 @@ void CutScene_Cb_0061bb10(int index, GCutscene *cs, float frame, i32 paused) {
   NUVEC locator_positions[20];
   NUMTX locator_matrices[20];
   NUMTX locator_parent;
-  FUN_0059a2c0(model, &world_matrix, joint_matrices, locator_positions,
-               locator_matrices);
+  StoreLocatorCoordinates(model, &world_matrix, joint_matrices,
+                          locator_positions, locator_matrices);
 
   if (animation_a != NULL && instance->animation_a != 0xff &&
       instance->animation_a > 0 &&
@@ -3389,7 +3389,7 @@ void CutScenes_Start(CutWorld *world) {
 
 struct CamResetView;
 extern CamResetView *GameCam;
-void FUN_005a26f0(CamResetView *cam);
+void GameCam_Reset(CamResetView *cam);
 void FUN_006d1200(void *p);
 extern i32 CutInstEndCount;
 extern i32 g_unk00acb72c;
@@ -3466,7 +3466,7 @@ void FUN_0061e4a0() {
       if (i == g_unk00acb72c) {
         CUTSTOPGAME = 0;
         g_unk00acb71c = NULL;
-        FUN_005a26f0(GameCam);
+        GameCam_Reset(GameCam);
         PcSetFlag009d58f8(0);
       }
     }

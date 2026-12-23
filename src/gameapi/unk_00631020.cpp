@@ -192,8 +192,8 @@ extern f32 g_unk00965078;
 // GLOBAL: LEGOBATMAN 0x0096507c
 extern f32 g_unk0096507c;
 
-i32 FUN_005cfd10(char *obj);
-void FUN_005d52f0(i32 id);
+i32 ObjLandReady(char *obj);
+void Hint_SetComplete(i32 id);
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
@@ -211,7 +211,7 @@ void FUN_00631120(Unk631120Obj *obj) {
     return;
   u32 cls = obj->mid->cls->flags14c;
   i32 sel = (cls & 0x2000) && g_unk00960574 != -1 && obj->kind == g_unk00960574;
-  i32 held = (cls & 0x4000) && FUN_005cfd10((char *)obj);
+  i32 held = (cls & 0x4000) && ObjLandReady((char *)obj);
   if (obj->kind == g_unk00960588) {
     if (obj->anims->loaded[obj->anim] != 0 &&
         AnimPlaying((ANIMPACKET_s *)obj->packet, obj->anim, 1, 0) == 0)
@@ -265,7 +265,7 @@ void FUN_00631120(Unk631120Obj *obj) {
   } else if (sel == 0 && held == 0) {
     if (obj->b24d == held)
       return;
-    if (FUN_005cfd10((char *)obj) == 0)
+    if (ObjLandReady((char *)obj) == 0)
       return;
   }
   if (obj->f1fc & 0x80)
@@ -305,7 +305,7 @@ void FUN_00631120(Unk631120Obj *obj) {
     obj->f9e4 &= ~0x200u;
   }
   if ((obj->f1fc & 0x80) && g_unk00960de0 != -1)
-    FUN_005d52f0(g_unk00960de0);
+    Hint_SetComplete(g_unk00960de0);
 }
 
 struct Unk631670Rec {

@@ -172,7 +172,7 @@ void Unk_00503940(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00503970
-void Unk_00503970(WORLDINFO_s *world) {
+void StreetsChase_C_Reset(WORLDINFO_s *world) {
   g_unk009ce990 = 2;
   g_fa0 = GizObstacle_FindByName(world->giz_obstacle_sys, "HARLQUIN_PAD");
   g_fa1 = GizObstacle_FindByName(world->giz_obstacle_sys, "JOKER_PAD");
@@ -189,7 +189,7 @@ void Unk_00503970(WORLDINFO_s *world) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00503a40
-void Unk_00503a40(WORLDINFO_s *world) {
+void StreetsChase_D_Reset(WORLDINFO_s *world) {
   g_unk009ce988 = AIPathFindLocator(world->aiSys2bf8, "Boss");
   g_unk009ce98c = FindGameObject(g_unk009364a0, 1, 0, 0, 0);
   g_unk009ca264 = CheckGizAIMessage(gizaimessagesys, "DeactivateHits", 0);
@@ -225,7 +225,7 @@ static inline nuvec_s *Unk503ad0Set(nuvec_s *d, Unk503ad0Obj *o, i32 i) {
 void Unk_00503ac0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00503ad0
-void FUN_00503ad0(char *obj, i32 idx) {
+void StreetsChase_VanParticles(char *obj, i32 idx) {
   f32 ab[2];
   u16 v = *(u16 *)(obj + 0x15b0);
   if (v == g_unk0093644c) {
@@ -299,7 +299,7 @@ void FUN_00503d50(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00503f10
-i32 FUN_00503f10(void) {
+i32 WayneVillainE_DiscoOn(void) {
   Unk00503f10View *m = (Unk00503f10View *)g_unk009ca264;
   if (m != NULL && m->value == 1.0f) {
     return 1;
@@ -1692,7 +1692,7 @@ extern nuvec_s g_unk00945614;
 extern i32 g_unk0095ff24;
 extern char *g_unk009cec70;
 extern char *g_unk009cec74;
-void *FUN_0065ecb0(WORLDINFO_s *world, char *name);
+void *edSpline_SplineFind(WORLDINFO_s *world, char *name);
 void InitSplinePosition(SPLINEPOS_s *position, void *spline, f32 start,
                         i32 flag);
 static inline Unk0050b6a0Obj *FUN_0072afd0_Obj(void) {
@@ -1706,7 +1706,7 @@ struct Unk50af50Vec3 {
 // FUNCTION: LEGOBATMAN 0x0050af50
 void EvilArctic_C_Init(WORLDINFO_s *world) {
   memset(&g_unk009cec00, 0, 0x78);
-  void *path = FUN_0065ecb0(world, "lightpath");
+  void *path = edSpline_SplineFind(world, "lightpath");
   g_unk009cec04 = 0.0f;
   g_unk009cec00 = path;
   i32 count = *(i16 *)path;
@@ -2156,9 +2156,9 @@ void FUN_00505b70() {
               }
               *(char **)(*(char **)(c4 + 4) + 0xe4) = set ? pl : NULL;
               g_unk009ce858 = (GameObject_s *)pl;
-              FUN_00503ad0(((char **)g_unk009ce870)[j * 2], 4);
-              FUN_00503ad0(((char **)g_unk009ce870)[j * 2], 5);
-              FUN_00503ad0(((char **)g_unk009ce870)[j * 2], 6);
+              StreetsChase_VanParticles(((char **)g_unk009ce870)[j * 2], 4);
+              StreetsChase_VanParticles(((char **)g_unk009ce870)[j * 2], 5);
+              StreetsChase_VanParticles(((char **)g_unk009ce870)[j * 2], 6);
             }
           }
         }
@@ -2893,10 +2893,11 @@ public:
   void RenderOverlay();
   void RenderSquare(const ShopTextVec &pos, f32 size, const u32 &colour,
                     numtl_s *mtl, f32 depth) const;
-  i32 Unk005c6020(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8,
-                  u8 p9, u8 wrap, i32 nodraw);
+  i32 RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8,
+                 u8 p9, u8 wrap, i32 nodraw);
   void FUN_005c6660(f32 a);
-  void FUN_005c4b20(f32 *pos, f32 w, f32 h, u32 *color, void *mtl, f32 depth);
+  void RenderRectangle(f32 *pos, f32 w, f32 h, u32 *color, void *mtl,
+                       f32 depth);
   void *GetCharacterIconMaterial(WORLDINFO_s *world, i32 character,
                                  i32 alt) const;
   void *GetFrameMaterial(WORLDINFO_s *world, i32 index) const;
@@ -2906,6 +2907,7 @@ void NuGScnRemove(nugscn_s *scene);
 
 class ShopComputer : public InteractiveDisplay {
 public:
+  using InteractiveDisplay::RenderText;
   static i32 IsAnyMenuChanging();
   i32 IsMenuChanging();
   void RenderWhiteNoise() const;
@@ -2925,10 +2927,10 @@ public:
   void Update(f32 dt);
   void FUN_005c40b0(f32 *out, f32 *in);
   void FUN_005c47e0(f32 *a, f32 *b, u32 colour, void *mtl, f32 depth, i32 z);
-  void FUN_005c5220(f32 *v, f32 f, i32 n, void *mtl, u32 colour);
+  void RenderSolidCircle(f32 *v, f32 f, i32 n, void *mtl, u32 colour);
   void FUN_00515540();
-  i32 FUN_005c6020(char *text, ShopTextVec *v, f32 s, i32 a, i32 b, i32 c,
-                   i32 d, i32 e, i32 f, i32 g);
+  i32 RenderText(char *text, ShopTextVec *v, f32 s, i32 a, i32 b, i32 c, i32 d,
+                 i32 e, i32 f, i32 g);
   void FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel);
   void FUN_00514080();
   void FUN_00517f60();
@@ -3017,8 +3019,8 @@ void ShopComputer::FUN_00513240() {
   Unk00512cf0Mtl *mtl = *(Unk00512cf0Mtl **)((char *)this + 0x3f0);
   u32 color = Unk_00512cf0(0, 0x80, 0, 0x40, mtl, 0);
   d = depth;
-  FUN_005c4b20(&pos.x, Vfn17(), 1.0f, &color, *(void **)((char *)this + 0x3f0),
-               d);
+  RenderRectangle(&pos.x, Vfn17(), 1.0f, &color,
+                  *(void **)((char *)this + 0x3f0), d);
 }
 
 // FUNCTION: LEGOBATMAN 0x00514080
@@ -3046,8 +3048,8 @@ void ShopComputer::FUN_00514080() {
     if (st == 1 || st == 2) {
       static ShopTextVec vt(0.5f, 0.66667f, 0.0f, 1.0f);
       depth = 0.5f;
-      FUN_005c6020(TTab[g_unk009cd704], &vt, 0.15f, 0, 0x80, 0x80, 0x80, 0x80,
-                   0, 0);
+      RenderText(TTab[g_unk009cd704], &vt, 0.15f, 0, 0x80, 0x80, 0x80, 0x80, 0,
+                 0);
     }
   }
   depth += 0.05f;
@@ -3108,19 +3110,19 @@ i32 ShopComputer::FUN_00515200(i32 a, char *s, i32 f) {
         NuSPrintf(buf, "%s (%s)", (char *)a, s);
       } else {
         NuSPrintf(buf, "%s", (char *)a);
-        Unk005c6020(buf, &pos.x, 0.05f, 0, 0x80, 0x80, 0x80,
-                    (i32)(alpha_f * 128.0), 0, 0);
+        RenderText(buf, &pos.x, 0.05f, 0, 0x80, 0x80, 0x80,
+                   (i32)(alpha_f * 128.0), 0, 0);
         NuSPrintf(buf, "%s", s);
         pos.y = pos.y + (f64)0.05f;
-        Unk005c6020(buf, &pos.x, 0.05f, 0, 0x80, 0x80, 0x80,
-                    (i32)(alpha_f * 128.0), 0, 0);
+        RenderText(buf, &pos.x, 0.05f, 0, 0x80, 0x80, 0x80,
+                   (i32)(alpha_f * 128.0), 0, 0);
         return 1;
       }
     } else {
       NuSPrintf(buf, "%s", (char *)a);
     }
-    Unk005c6020(buf, &pos.x, 0.05f, 0, 0x80, 0x80, 0x80, (i32)(alpha_f * 128.0),
-                0, 0);
+    RenderText(buf, &pos.x, 0.05f, 0, 0x80, 0x80, 0x80, (i32)(alpha_f * 128.0),
+               0, 0);
     return 1;
   }
   return 0;
@@ -3178,17 +3180,15 @@ void ShopComputer::FUN_005155a0(char *s, f32 *pos, f32 scale, u8 sel) {
   if (0 < len) {
     do {
       ch[0] = s[i];
-      FUN_005c6020(ch, &p, scale * f4dc[i], 0, 0x80, 0x80, 0x80, col.w, 0, 0);
+      RenderText(ch, &p, scale * f4dc[i], 0, 0x80, 0x80, 0x80, col.w, 0, 0);
       if (i == sel) {
         f32 ls = scale * (f64)0.6f;
         f64 d = (f64)1.1f * ls;
         ShopTextVec label = p;
         label.y = p.y - d;
-        FUN_005c6020(g_unk00936e6c, &label, ls, 0, 0x80, 0x80, 0x80, col.w, 0,
-                     0);
+        RenderText(g_unk00936e6c, &label, ls, 0, 0x80, 0x80, 0x80, col.w, 0, 0);
         label.y = (f64)1.2f * ls + d + label.y;
-        FUN_005c6020(g_unk00936e70, &label, ls, 0, 0x80, 0x80, 0x80, col.w, 0,
-                     0);
+        RenderText(g_unk00936e70, &label, ls, 0, 0x80, 0x80, 0x80, col.w, 0, 0);
       }
       i++;
       p.x = p.x + scale * g_unk00945e3c;
@@ -3243,7 +3243,7 @@ void ShopComputer::FUN_00515dd0() {
   RenderBackground(bg, bg, bg, 0);
   static ShopTextVec vs(0.5f, 0.75f, depth, 1.0f);
   depth += 0.05f;
-  FUN_005c6020(base + 0x4b8, &vs, 0.075f, 0, 0x80, 0x80, 0x80, 0x80, 0, 0);
+  RenderText(base + 0x4b8, &vs, 0.075f, 0, 0x80, 0x80, 0x80, 0x80, 0, 0);
   static ShopTextVec vq(0.5f, 0.45f, 0.0f, 1.0f);
   i32 col =
       Unk_00512cf0(0, 0xff, 0, 0x80, *(Unk00512cf0Mtl **)(base + 0x518), 1);
@@ -3678,7 +3678,7 @@ void ShopComputer::FUN_00515860() {
   v50.x = (f32)(v50.x - 0.03);
   v50.y = (f32)((f37c + 0.5) * step) + lo.y;
   u32 col = Unk515860Col(g_unk00945e40, f380, (Unk00512cf0Mtl *)mtl384);
-  FUN_005c5220(&v50.x, 0.02f, 0x10, mtl384, col);
+  RenderSolidCircle(&v50.x, 0.02f, 0x10, mtl384, col);
 }
 
 // FUNCTION: LEGOBATMAN 0x005163f0
@@ -3918,8 +3918,8 @@ void ShopComputer::FUN_00516e90(i32 score, f32 x, f32 y, f32 scale, f32 spacing,
   } else {
     Text_MakeScore(score, buf);
   }
-  Unk005c6020(buf, &pos.x, scale, 0, 0x80, neg ? 0 : 0x80, 0,
-              (u8)(alpha * g_unk00851438), 0, 0);
+  RenderText(buf, &pos.x, scale, 0, 0x80, neg ? 0 : 0x80, 0,
+             (u8)(alpha * g_unk00851438), 0, 0);
   if (!neg) {
     f32 len = (f32)NuStrLen(buf);
     len = len + (1.0f - len / g_unk00854240) * 2.0f;
@@ -4182,8 +4182,8 @@ struct Unk517d90 {
   f32 f22c;
   char pad230[0x4a4 - 0x230];
   Unk517cd0Menu *menu;
-  i32 FUN_005c6020(char *text, Unk517d90Vec *v, f32 s, i32 a, i32 b, i32 c,
-                   i32 d, i32 e, i32 f, i32 g);
+  i32 RenderText(char *text, Unk517d90Vec *v, f32 s, i32 a, i32 b, i32 c, i32 d,
+                 i32 e, i32 f, i32 g);
   i32 FUN_00401bdb(i32 a, i32 b, i32 c);
   void FUN_00401334(i32 a);
   void FUN_00517d90();
@@ -4217,11 +4217,11 @@ void Unk517d90::FUN_00517d90() {
     f22c = (f32)(f22c + g_unk00851038);
     i32 alpha;
     *(u8 *)&alpha = menu ? (u8)(i32)(menu->f8 * 128.0) : 0;
-    i32 r = FUN_005c6020(TTab[*DAT_00ac6f24], &v, g_unk0085f7d4, 0, 0x80, 0x80,
-                         0x80, alpha, 0x38, 1);
+    i32 r = RenderText(TTab[*DAT_00ac6f24], &v, g_unk0085f7d4, 0, 0x80, 0x80,
+                       0x80, alpha, 0x38, 1);
     v.y = v.y - (f32)r * g_unk0085f7c8;
-    FUN_005c6020(TTab[*DAT_00ac6f24], &v, g_unk0085f7d4, 0, 0x80, 0x80, 0x80,
-                 alpha, 0x38, 0);
+    RenderText(TTab[*DAT_00ac6f24], &v, g_unk0085f7d4, 0, 0x80, 0x80, 0x80,
+               alpha, 0x38, 0);
   } else {
     i32 a = FUN_004021a8();
     i32 b = FUN_00401ff5();
@@ -4328,7 +4328,7 @@ i32 GetMenuID() {
 }
 
 // FUNCTION: LEGOBATMAN 0x0060cf10
-i32 GetPrevMenuID() {
+i32 GetParentMenuID() {
   i32 i = g_unk0099e384;
   if (i <= 1) {
     return -1;
@@ -4353,7 +4353,7 @@ extern u8 g_unk00aca818[];
 extern u8 g_unk00aca81a[];
 
 // FUNCTION: LEGOBATMAN 0x0060cfb0
-void FUN_0060cfb0() {
+void MakeMenuPacket() {
   i32 i = 0;
   do {
     PlayerView_0060cfb0 *p = Player[i];
@@ -4370,7 +4370,7 @@ void FUN_0060cfb0() {
 }
 
 // FUNCTION: LEGOBATMAN 0x0060cf50
-i32 FUN_0060cf50(i32 id) {
+i32 MenuHasParentWithId(i32 id) {
   i32 i = g_unk0099e384 - 1;
   if (i > 0) {
     Unk00ad69e4 *p = &g_unk00ad69e4[i];
@@ -4565,7 +4565,7 @@ extern LEVELOBJECT *ObjTabList;
 // GLOBAL: LEGOBATMAN 0x00aca8e8
 extern i32 EXTRALEVELOBJECTCOUNT;
 
-void *FUN_0065ecb0(WORLDINFO_s *world, char *name);
+void *edSpline_SplineFind(WORLDINFO_s *world, char *name);
 // GLOBAL: LEGOBATMAN 0x00aca554
 extern AREADATA *g_unk00aca554_ad;
 
@@ -4643,7 +4643,7 @@ void LevelSplines_InitForLevel(WORLDINFO_s *world) {
         *(LevSplList[i].scene != NULL ? LevSplList[i].scene : &world->scn140);
     if (scene != NULL) {
       splines[i] =
-          (nugspline_s *)FUN_0065ecb0(world, (char *)LevSplList[i].name);
+          (nugspline_s *)edSpline_SplineFind(world, (char *)LevSplList[i].name);
       if (splines[i] != NULL) {
         if (LevSplList[i].min_points > 0 &&
             splines[i]->length < LevSplList[i].min_points) {
@@ -4783,7 +4783,7 @@ extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 extern "C" i32 FindPlatInst(i32 instance);
 
 // FUNCTION: LEGOBATMAN 0x0060ecd0
-void FUN_0060ecd0(WORLDINFO_s *scene) {
+void LevObj_FixUpPlatIDs(WORLDINFO_s *scene) {
   i32 i;
   if (ObjTabList != 0) {
     for (i = 0; i < LEVELOBJECTCOUNT; i++) {
@@ -5060,16 +5060,16 @@ void LC_BL_fix_strobing_anims(NUFPAR *parser) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0060dce0
-static void FUN_0060dce0(NUFPAR *parser, u32 flag) {
+static void LC_AL_SetFlags(NUFPAR *parser, u32 flag) {
   levelconfig_ldata->flags |= flag;
   if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)
     levelconfig_ldata->flags &= ~flag;
 }
 
-// Keeps FUN_0060dce0 alive and static until a caller of it is in this file.
+// Keeps LC_AL_SetFlags alive and static until a caller of it is in this file.
 void Unk_InlineUser_0060dce0(NUFPAR *parser, u32 a, u32 b) {
-  FUN_0060dce0(parser, a);
-  FUN_0060dce0(parser, b);
+  LC_AL_SetFlags(parser, a);
+  LC_AL_SetFlags(parser, b);
 }
 
 // FUNCTION: LEGOBATMAN 0x0060dd20

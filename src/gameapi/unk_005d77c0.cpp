@@ -365,7 +365,8 @@ extern Unk5d8480Mtl *g_unk00ac6f6c;
 extern Unk5d8480Mtl *g_unk00ac6f54;
 // GLOBAL: LEGOBATMAN 0x00961054
 extern f32 g_unk00961054;
-i32 NuRndrStrip3d(void *vertices, i32 count, void *matrix, void *material);
+i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
+                         void *material);
 
 #define STREAK_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define STREAK_ALPHA(c, t)                                                     \
@@ -412,8 +413,8 @@ void FUN_005d7fe0(void) {
       vertices[index].v = v;
       vertices[index + 1].v = v;
     }
-    NuRndrStrip3d(vertices, vertex_count, 0,
-                  header->flags != 0 ? g_unk00ac6f54 : g_unk00ac6f6c);
+    NuRndrTriStrip3dClip(vertices, vertex_count, 0,
+                         header->flags != 0 ? g_unk00ac6f54 : g_unk00ac6f6c);
   }
 }
 
@@ -459,7 +460,7 @@ struct Unk5d8480Mtl {
 };
 extern "C" Unk5d8480Mtl *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(Unk5d8480Mtl *mtl);
-i32 FUN_006e6060(char *path, u32 *cursor, void *tex);
+i32 NuTexRead(char *path, u32 *cursor, void *tex);
 extern u32 g_unk00ac6f68_u;
 extern u32 g_unk00ac6f50_u;
 
@@ -481,7 +482,7 @@ void FUN_005d8480(u32 *cursor, void *tex, char *path) {
   *cursor = (*cursor + 3) & 0xfffffffc;
   g_unk00ac6f6c->b99 = 0x90;
   g_unk00ac6f6c->f64 = 5.0f;
-  g_unk00ac6f6c->s74 = FUN_006e6060(path, cursor, tex);
+  g_unk00ac6f6c->s74 = NuTexRead(path, cursor, tex);
   g_unk00ac6f6c->flags270 |= 0x100000;
   g_unk00ac6f6c->flags270 |= 0x4000;
   NuMtlUpdate(g_unk00ac6f6c);

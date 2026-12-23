@@ -109,7 +109,7 @@ void NuVpSetSize(f32 width, f32 height) {
   NuVpSetSize2(new_width, new_height);
 }
 
-void FUN_00728460(int);
+void NuTexDestroy(int);
 
 void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag);
 
@@ -122,12 +122,12 @@ void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d) {
 void FUN_007329e0(int *obj, int idx) {
   if (obj != 0) {
     if (obj[idx] > 0) {
-      FUN_00728460(obj[idx]);
+      NuTexDestroy(obj[idx]);
       obj[idx] = -1;
       obj[0x10] = 0;
     }
     if (obj[0x11] != 0) {
-      FUN_00728460(obj[idx + 8]);
+      NuTexDestroy(obj[idx + 8]);
       obj[idx + 8] = -1;
       obj[0x11] = 0;
     }
@@ -317,7 +317,7 @@ extern void *g_unk029f4534[24];
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuDisplayListAddRenderScene)
 // FUNCTION: LEGOBATMAN 0x00732d50
-i32 FUN_00732d50(void) {
+i32 NuDisplayListAddRenderScene(void) {
   i32 n = 0;
   void **list = NULL;
   *(u32 *)g_unk029f3d18 = (*(u32 *)g_unk029f3d18 + 15) & ~15u;
@@ -1302,8 +1302,8 @@ struct NuTexDim734bd0 {
 struct NuTex734bd0;
 extern NuTexDim734bd0 **g_unk029f1884;
 void *FUN_006f3890(i32 id);
-void FUN_006e47f0(void *p);
-void FUN_006e61e0(NuTexDim734bd0 *p);
+void NuEffectTexDestroy(void *p);
+void NuTexDestroyPS(NuTexDim734bd0 *p);
 
 struct Unk727b60Flags1f0 {
   u32 lo : 18;
@@ -1724,9 +1724,9 @@ void NuTexDestroyId(i32 texture_id) {
   if (!persistent) {
     void *render_texture = FUN_006f3890(texture_id);
     if (render_texture != 0) {
-      FUN_006e47f0(render_texture);
+      NuEffectTexDestroy(render_texture);
     }
-    FUN_006e61e0(g_unk029f1884[texture_id - 1]);
+    NuTexDestroyPS(g_unk029f1884[texture_id - 1]);
   }
   g_unk029f1884[texture_id - 1] = 0;
 }
@@ -2780,11 +2780,11 @@ struct Unk00737dc0Scene {
 extern Unk00737dc0Scene g_unk029f2b30;
 extern Unk00737dc0Scene g_unk029e3dc0[];
 extern i32 g_unk029df988;
-i32 FUN_00732d50(void);
+i32 NuDisplayListAddRenderScene(void);
 
 // FUNCTION: LEGOBATMAN 0x00737dc0
 void NuRndrEndScene(void) {
-  i32 scene_id = FUN_00732d50();
+  i32 scene_id = NuDisplayListAddRenderScene();
   g_unk029f2b30.scene_id = scene_id;
   if (g_unk029f2b30.dyn_light_count != 0 && scene_id != -1) {
     g_unk029f2b30.scene_id = -1;
@@ -3742,7 +3742,7 @@ struct Src007396f0;
 void *FUN_00737320(Src007396f0 *src, void *item, char **cursor, int arg);
 void FUN_00707840(Unk73a5e0Out *d, int arg);
 int FUN_00716930(nuvec_s *pts, int count, numtx_s *m);
-extern "C++" int NuCameraSphereCulled(nuvec_s *v, f32 r, numtx_s *m);
+extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuMtxGetPerspectiveD3D(numtx_s *m, f32 *fovy, f32 *aspect, f32 *zn,
@@ -3756,7 +3756,7 @@ extern f64 g_unk00856f30;
 void FUN_00739020(Unk73a5e0Light *l, char **cursor, i32 arg, void **arr,
                   i32 *out) {
   *out = 0;
-  if (NuCameraSphereCulled(&l->pos, l->f34, &numtx_identity)) {
+  if (NuCameraClipTestSphere(&l->pos, l->f34, &numtx_identity)) {
     return;
   }
   if (l->b5 != 0) {
@@ -4195,7 +4195,7 @@ void *FUN_007398c0(Hdr00737650 *block, int tag) {
 extern int nuspecial_nshadowlights;
 extern void *nuspecial_shadowlights[4];
 struct QFntViewUnk;
-f32 NuQFntStringWidthUnk(QFntViewUnk *font, u16 *str);
+f32 NuQFntPrintLenW(QFntViewUnk *font, u16 *str);
 u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode);
 extern int nuspecial_shadowLightClipOverrides[4];
 extern int nuspecial_shadowLightHaveClipOverrides;
@@ -4295,7 +4295,7 @@ static inline void SetSpaceWidth739a50(VUFNT *font, f32 width) {
 }
 
 static inline f32 PrintLen739a50(VUFNT *font, u16 *text) {
-  return NuQFntStringWidthUnk((QFntViewUnk *)font, text);
+  return NuQFntPrintLenW((QFntViewUnk *)font, text);
 }
 
 static inline void SetMtx739a50(void *stream, VUFNT *font, NUMTX *matrix) {

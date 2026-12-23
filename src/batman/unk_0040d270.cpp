@@ -476,8 +476,8 @@ struct BatarangView40e1e0 {
 i32 Cheat_IsOn(CHEAT_s *cheat);
 extern CHEAT_s g_unk00937320;
 extern WORLDINFO_s *WORLD;
-void FUN_005a2f40(char *object);
-void Unk_005d52f0(i32 id);
+void HitRumble(char *object);
+void Hint_SetComplete(i32 id);
 i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x0040e1e0
@@ -493,8 +493,8 @@ void FUN_0040e1e0(char *object, i32 mode) {
       (f32)(*(f32 *)(object + 0x6c) * 0.5);
   (*(BatarangView40e1e0 **)(object + 0x1148))->state.velocity.z =
       (f32)(NuSinApprox(*(u16 *)(object + 0x5a) + 0x4000) * 4.0 * scale);
-  FUN_005a2f40(object);
-  Unk_005d52f0(0x19b);
+  HitRumble(object);
+  Hint_SetComplete(0x19b);
   (*(BatarangView40e1e0 **)(object + 0x1148))->state.position =
       *(nuvec_s *)(object + 0x80);
   if (*(u8 *)(object + 0x1310) & 0x20) {
@@ -1306,7 +1306,7 @@ i32 FUN_00401064(char *obj);
 void FUN_0040101e(WORLDINFO_s *w, char *obj);
 void FUN_004019d3(char *obj);
 i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
-i32 FUN_005cfd10(char *obj);
+i32 ObjLandReady(char *obj);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void NewBuzzFrames(void *pad, i32 frames, i32 unused);
 i32 FUN_0073c990(f32 v);
@@ -1386,7 +1386,7 @@ void FUN_0040fc20(char *o) {
         (p = OB(char *, 0x1148)) != 0 && *(u8 *)(p + 0x189) == 0 &&
         OB(u8, 0x15c1) > 0 && (OB(u32, 0x1310) & 0x20) && OB(u8, 0x254) != 0 &&
         OB(f32, 0x10f8) > 0.0f && OB(f32, 0x1270) >= 0.25f &&
-        OB(u8, 0x24d) != 0 && FUN_005cfd10(o) &&
+        OB(u8, 0x24d) != 0 && ObjLandReady(o) &&
         OB(f32, 0x1270) - FRAMETIME < 0.25 && FUN_00401064(o))
       OB(u32, 0x130c) |= 0x1000000;
     return;
@@ -1806,7 +1806,7 @@ extern f32 g_unk008510d4;
 extern Unk410fe0Msg g_unk00960c98;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-void FUN_005a2f40(GameObject_s *object);
+void HitRumble(GameObject_s *object);
 void GameCam_HitJudder(void);
 i32 FUN_00401f32(char *obj, f32 *out);
 i32 FUN_00401cbc(char *obj, char *src, f32 amount, i32 a);
@@ -1865,7 +1865,7 @@ void FUN_00410fe0(char *pl) {
         if (e->idx >= e->count) {
           char *o;
           SB_AT(e->owner, 0x1270, f32) = 0.0f;
-          FUN_005a2f40(e->owner);
+          HitRumble(e->owner);
           FUN_0040eb00((Unk40eb00Plr *)e->owner, (i32)pos);
           o = e->owner;
           if (SB_AT(SB_AT(o, 0x112c, char *), 4, u32) & g_unk0095f72c) {
@@ -1898,7 +1898,7 @@ void FUN_00410fe0(char *pl) {
           char *tgt = sl.target;
           u8 type = sl.type;
           if (type != 3) {
-            FUN_005a2f40(e->owner);
+            HitRumble(e->owner);
             GameCam_HitJudder();
           }
           e->timer = 0.0f;

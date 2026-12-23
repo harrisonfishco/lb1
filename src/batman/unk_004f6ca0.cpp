@@ -285,12 +285,12 @@ extern u32 g_unk0094c070;
 extern Unk4f4ea0Cam *pNuCam;
 extern f32 g_unk009d0f00;
 
-extern void FUN_007325c0(void *);
+extern void NuGScnRemove(void *);
 
 // FUNCTION: LEGOBATMAN 0x004f4e40
 void FUN_004f4e40() {
   if (g_unk009ccedc != 0) {
-    FUN_007325c0(g_unk009ccedc);
+    NuGScnRemove(g_unk009ccedc);
     g_unk009ccedc = 0;
   }
 }
@@ -645,11 +645,11 @@ static int FUN_004f6080(SpecialMtx *mtx, SpecialSlot *out) {
 // FUNCTION: LEGOBATMAN 0x004f6130
 void FUN_004f6130() {
   if (g_unk009cd0c0 != 0) {
-    FUN_007325c0(g_unk009cd0c0);
+    NuGScnRemove(g_unk009cd0c0);
     g_unk009cd0c0 = 0;
   }
   if (g_unk009ccedc != 0) {
-    FUN_007325c0(g_unk009ccedc);
+    NuGScnRemove(g_unk009ccedc);
     g_unk009ccedc = 0;
   }
   FUN_004f5d40();
@@ -672,7 +672,7 @@ void FUN_004f5d40() {
     s++;
   } while ((i32)s < (i32)(g_slots944158 + 4));
   if (g_unk009ccef8 != 0) {
-    FUN_007325c0(g_unk009ccef8);
+    NuGScnRemove(g_unk009ccef8);
     g_unk009ccef8 = 0;
   }
 }

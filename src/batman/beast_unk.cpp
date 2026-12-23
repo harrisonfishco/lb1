@@ -356,7 +356,7 @@ struct SfxView {
 };
 extern f32 g_942e40;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void FUN_005a2f40(GameObject_s *object);
+void HitRumble(GameObject_s *object);
 
 // Stand-in for 0x004bd3b0 (lives in jumping_unk.cpp): gives FUN_004cdef0 its
 // register convention.
@@ -368,7 +368,7 @@ static void Jump_StartSfx(SfxView *o) {
   o->f98c = g_942e40;
   o->f990 = o->f98c;
   GameAudio_PlaySfx(0xbb, (nuvec_s *)o->pos, 0, 0);
-  FUN_005a2f40((GameObject_s *)o);
+  HitRumble((GameObject_s *)o);
 }
 
 struct SmartBombCharData {
@@ -398,7 +398,7 @@ extern GAMECAMERA_s *GameCam;
 extern f32 AreaPickupScale;
 // GLOBAL: LEGOBATMAN 0x008514cc
 extern const f32 g_unk008514cc;
-i32 Collection_FindIndex(i32 id, CollectEntry_s *list, i32 count);
+i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
 EXPLOSION *AddExplosion(nuvec_s *position, f32 radius, f32 strength,
                         GameObject_s *object, i32 a, i32 flags, i32 b);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
@@ -413,7 +413,7 @@ static void SmartBombCode(SmartBombObj *object) {
   SmartBombObj *self = object;
   if (!Cheat_IsOn(&g_unk00936f10[22]) || (object->flags_1fc & 0x80) == 0 ||
       (object->character_data->model_flags & 0x2000) == 0 ||
-      Collection_FindIndex(object->id, 0, 0) == -1) {
+      InCollectList_Index(object->id, 0, 0) == -1) {
     self->combo_input_timer = 0.0f;
     return;
   }

@@ -3143,16 +3143,19 @@ extern u8 g_unk009c5b57[17];
 extern "C++" GameObject_s *FUN_0042d1c0(u32 idx, void *arg);
 extern "C++" void FUN_00427150(struct Unk432c60Obj *obj);
 extern "C++" void FUN_005f52c0(GameObject_s *obj, i32 current);
-extern "C++" void FUN_005f9f20(GameObject_s *obj);
-extern "C++" i32 Unk_005f8e80(struct Unk5f8e80View *o, i32 mode);
+extern "C++" void InitSurfaceInfo(GameObject_s *obj);
+extern "C++" i32 SetObjOnSurface(struct Unk5f8e80View *o, i32 mode);
 extern "C++" void FUN_004b8eb0(GameObject_s *obj);
 extern "C++" void FUN_004d9290(struct Unk4d9290 *o);
 extern "C++" int RtlDynamicAllocUnk(void);
 extern "C++" i32 rtlDynamicSetType(i32 id, i32 type);
 extern "C++" i32 rtlDynamicEnable(i32 id, i32 enabled);
-extern "C++" void FUN_006a9670(struct AIPACKET *packet, struct AIPATH *path);
-extern "C++" void FUN_006b6c40(struct AISYS *system, struct APIOBJECT *object,
-                               struct AIPACKET *packet, i32 checks, i32 ground);
+extern "C++" void AISysCharacterSetPath(struct AIPACKET *packet,
+                                        struct AIPATH *path);
+extern "C++" void AISysGetCharacterPathPos(struct AISYS *system,
+                                           struct APIOBJECT *object,
+                                           struct AIPACKET *packet, i32 checks,
+                                           i32 ground);
 extern "C++" void FUN_0063e260(void *c, void *b, void *a);
 extern "C++" void NuVecSinCosScale(f32 *out, f32 scale, i32 angle);
 extern "C++" void ResetRumble(struct RUMBLE_PACKET_RESOURCE *packet);
@@ -3344,9 +3347,9 @@ GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
     object->use_model_origin = 0;
     object->origin_joint_ready = 0;
     if (spline == NULL) {
-      FUN_005f9f20(obj);
+      InitSurfaceInfo(obj);
       if (set_on_surface != 0) {
-        Unk_005f8e80((struct Unk5f8e80View *)obj, 0);
+        SetObjOnSurface((struct Unk5f8e80View *)obj, 0);
       }
     }
     PortalGameObject(obj, 1, 1, -1, ((DynWorld *)g_unk00960894)->current_gscn);
@@ -3369,17 +3372,17 @@ GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
     object->next_route = 0;
     if (spline == NULL) {
       if (path_info != NULL) {
-        FUN_006a9670((struct AIPACKET *)&object->ai_packet,
-                     (struct AIPATH *)path_info->path);
+        AISysCharacterSetPath((struct AIPACKET *)&object->ai_packet,
+                              (struct AIPATH *)path_info->path);
         AISysCharacterSetPathCnx(
             (struct AIPACKET *)&object->ai_packet, &object->position,
             (struct AIPATHCNX *)path_info->connection, path_info->direction);
       }
       if (object->path_info.connection == NULL) {
-        FUN_006b6c40((struct AISYS *)((DynWorld *)g_unk00960894)->ai_sys,
-                     (struct APIOBJECT *)object,
-                     (struct AIPACKET *)&object->ai_packet, 0xff,
-                     object->ground_flags);
+        AISysGetCharacterPathPos(
+            (struct AISYS *)((DynWorld *)g_unk00960894)->ai_sys,
+            (struct APIOBJECT *)object, (struct AIPACKET *)&object->ai_packet,
+            0xff, object->ground_flags);
       }
     }
     _AIScriptProcessorInit(((DynWorld *)g_unk00960894)->ai_sys,
@@ -3472,10 +3475,10 @@ void FUN_00449a10(struct AISYS *system, nuvec_s *position, void *path_info,
     object.position = *position;
     packet.terrain_origin = *position;
     if (path != NULL) {
-      FUN_006a9670((struct AIPACKET *)&packet, path);
+      AISysCharacterSetPath((struct AIPACKET *)&packet, path);
     }
-    FUN_006b6c40(system, (struct APIOBJECT *)&object,
-                 (struct AIPACKET *)&packet, 0xff, 1);
+    AISysGetCharacterPathPos(system, (struct APIOBJECT *)&object,
+                             (struct AIPACKET *)&packet, 0xff, 1);
     memcpy(path_info, packet.path_info, 0x1c);
     if (path_position != NULL) {
       *path_position = packet.last_path_position;
@@ -3737,8 +3740,8 @@ i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
   plr_lastpos = object->v80;
   object->v8c = object->v80;
   object->velocity = v000;
-  FUN_005f9f20(object);
-  Unk_005f8e80((struct Unk5f8e80View *)object, 0);
+  InitSurfaceInfo(object);
+  SetObjOnSurface((struct Unk5f8e80View *)object, 0);
   object->f15d4 = 0.0f;
   object->b15ca = 0;
   object->b15cb = 0;
@@ -7724,7 +7727,7 @@ f32 Condition_HelpWithTriggers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 extern GameObject_s *Player[8];
-i32 Unk00642b00(GameObject_s *obj);
+i32 SuperCarry_FindCoopCarryByObj(GameObject_s *obj);
 
 // FUNCTION: LEGOBATMAN 0x00450a50
 f32 Condition_HelpWithCarry(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -7735,7 +7738,7 @@ f32 Condition_HelpWithCarry(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     GameObject_s *other = Obj;
     if (packet->pd0->obj == other)
       other++;
-    if (Unk00642b00(other) != 0)
+    if (SuperCarry_FindCoopCarryByObj(other) != 0)
       return 1.0f;
   }
   return 0.0f;

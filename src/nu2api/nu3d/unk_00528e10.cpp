@@ -236,12 +236,14 @@ extern i32 g_unk009d0a14;
 i32 Unk_005290b0(void) { return g_unk009d0a14; }
 
 // FUNCTION: LEGOBATMAN 0x005290c0
-void BeginUnk009d58f4Section(void) {
+void NudxFw_D3DBeginCriticalSection(void) {
   NuThreadCriticalSectionBegin(g_unk009d58f4);
 }
 
 // FUNCTION: LEGOBATMAN 0x005290d0
-void EndUnk009d58f4Section(void) { NuThreadCriticalSectionEnd(g_unk009d58f4); }
+void NudxFw_D3DEndCriticalSection(void) {
+  NuThreadCriticalSectionEnd(g_unk009d58f4);
+}
 
 // FUNCTION: LEGOBATMAN 0x005290f0
 void PcSetFlag009d58f8(u8 v) { pc_flag_009d58f8 = v; }

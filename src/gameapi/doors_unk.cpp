@@ -545,11 +545,11 @@ extern void *g_unk00acb7a8;
 #include "../nu2api/numath/nurand.h"
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
-i32 Unk_005f8e80(Unk5f8e80View *o, i32 mode);
+i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-void FUN_006b6c40(AISYS_s *system, void *object, void *packet, i32 checks,
-                  i32 ground);
-void *CutScene_QueueRequest(void *info, void *system, char *name, i32 extra);
+void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
+                              i32 checks, i32 ground);
+void *NewCutScene(void *info, void *system, char *name, i32 extra);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 HIDOORLEVEL_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
@@ -580,13 +580,13 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       object->pos = pts[4];
       object->vel_z = object->vel_x = 0.0f;
       object->pos3dc = object->pos;
-      FUN_006b6c40(WORLD->aisys, object, object->packet, 0xff, 1);
+      AISysGetCharacterPathPos(WORLD->aisys, object, object->packet, 0xff, 1);
       if (door->teleport_out == 1) {
         object->angle5a = object->angle58 = object->angle246 =
             NuAtan2D(pts[5].x - pts[4].x, pts[5].z - pts[4].z);
         Player_ClearContext(object, 1);
         Player_ResetContexts(object);
-        Unk_005f8e80((Unk5f8e80View *)object, 0);
+        SetObjOnSurface((Unk5f8e80View *)object, 0);
       } else {
         object->angle5a = object->angle58 = object->angle246 = qrand();
         object->vel_y = 0.0f;
@@ -601,8 +601,8 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
       g_unk00acafcc = 0;
     } else if ((cutscene = door->cutscene) != NULL) {
       if (g_unk00acafcc != 0) {
-        CutScene_QueueRequest(
-            cutscene, WorldInfo_CurrentlyActive()->cutscene_sys, NULL, 0);
+        NewCutScene(cutscene, WorldInfo_CurrentlyActive()->cutscene_sys, NULL,
+                    0);
       } else {
         g_unk00acb7a8 = cutscene;
         StartDoorPositions();
@@ -1820,11 +1820,12 @@ apply:
 
 // TCS GameCameraMakeMiniCut3.
 // FUNCTION: LEGOBATMAN 0x00617a60
-void FUN_00617a60(i32 flags, f32 distance, i32 pitch, i32 yaw, i32 roll,
-                  nuvec_s *focus, i32 target_guid, nuvec_s *position,
-                  f32 start_time, f32 blend_in_time, f32 end_time,
-                  f32 blend_out_time, f32 blend_time, f32 hold_time,
-                  f32 max_time, i32 borders, i32 spline, i8 mode, i8 easing) {
+void GameCameraMakeMiniCut3(i32 flags, f32 distance, i32 pitch, i32 yaw,
+                            i32 roll, nuvec_s *focus, i32 target_guid,
+                            nuvec_s *position, f32 start_time,
+                            f32 blend_in_time, f32 end_time, f32 blend_out_time,
+                            f32 blend_time, f32 hold_time, f32 max_time,
+                            i32 borders, i32 spline, i8 mode, i8 easing) {
   f32 remaining;
   GameCam->f1bc = GameCam->f1c0;
   MiniCam.borders = borders;

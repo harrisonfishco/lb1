@@ -274,7 +274,7 @@ struct Unk649e40Mtl {
 };
 extern "C" Unk649e40Mtl *NuMtlCreate3D(i32 count);
 void NuMtlUpdate(Unk649e40Mtl *mtl);
-i32 FUN_006e6060(void *a, u32 *cursor, i32 c);
+i32 NuTexRead(void *a, u32 *cursor, i32 c);
 static Unk649e40Mtl *g_unk00ad11d4;
 
 // FUNCTION: LEGOBATMAN 0x00649e40
@@ -282,7 +282,7 @@ void FUN_00649e40(void *a, u32 *cursor, i32 *c) {
   g_unk00ad11d4 = 0;
   if (a != 0) {
     *cursor = (*cursor + 15) & ~15;
-    i32 tex = FUN_006e6060(a, cursor, *c);
+    i32 tex = NuTexRead(a, cursor, *c);
     if (tex == 0) {
       g_unk00ad11d4 = 0;
       return;
@@ -333,7 +333,7 @@ extern i32 HIGHGAMEOBJECT;
 extern Unk64a070Obj *g_unk00ab364c;
 
 // FUNCTION: LEGOBATMAN 0x0064a070
-void FUN_0064a070(Unk64a070World *w) {
+void TightRopes_LateUpdate(Unk64a070World *w) {
   TIGHTROPE *rope = w->ropes;
   if (rope == NULL)
     return;
@@ -401,13 +401,13 @@ f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void NuVecAddScale(nuvec_s *v, nuvec_s *v0, nuvec_s *v1, f32 k);
-void CameraFacingMtx(f32 *m, f32 *pos);
+void MtxCalcCheapFaceY(f32 *m, f32 *pos);
 void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
 void NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
                           void *material);
 
 // STUB: LEGOBATMAN 0x0064a130
-void FUN_0064a130(Unk64a130World *world) {
+void TightRopes_Draw(Unk64a130World *world) {
   Unk64a130Vtx init[66];
   Unk64a130Vtx vtx[66];
   nuvec_s *pos[64];
@@ -485,7 +485,7 @@ void FUN_0064a130(Unk64a130World *world) {
     f32 step = NuVecMag(&d) / g_unk008510a8;
     NuVecScale(&h, &d, g_unk008510a4);
     NuVecNorm(&h, &h);
-    CameraFacingMtx(cam.m, (f32 *)&h);
+    MtxCalcCheapFaceY(cam.m, (f32 *)&h);
     NuVecMtxTransform(&h, &g_unk00969604, (numtx_s *)&cam);
     NuVecNorm(&h, &h);
     NuVecScale(&d, &h, g_unk00966a7c);
@@ -868,7 +868,7 @@ extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 angle);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 extern i16 g_unk00961a7c, g_unk00961a80, g_unk00961ad4, g_unk00961b1c;
 extern nuvec_s g_unk0095fd20;
 extern i32 g_unk00960dac;
@@ -948,7 +948,7 @@ static i32 FUN_0064b1f0(char *o, void *world, i32 check) {
     }
     rope->users++;
     if (g_unk00960dac != -1 && (*(u8 *)(o + 0x1fc) & 0x80))
-      Unk_005d52f0(g_unk00960dac);
+      Hint_SetComplete(g_unk00960dac);
     return 1;
   }
   return 0;
@@ -995,7 +995,7 @@ extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 angle);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 TIGHTROPE *FUN_00649c50(char *o, void *world, nuvec_s *pos);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 i32 FUN_005cfe60(char *obj, i32 v);

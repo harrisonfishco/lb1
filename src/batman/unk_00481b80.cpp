@@ -323,7 +323,7 @@ struct TechnoTarget_s;
 extern GAMECAMERA_s *GameCam;
 i32 Techno_FindOperator(void *target, GAMEPAD_s **pad,
                         GameObject_s **operator_object);
-void *FUN_005a65a0(TechnoTarget_s *techno);
+void *Technos_FindTgt(TechnoTarget_s *techno);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 
 // FUNCTION: LEGOBATMAN 0x00482aa0
@@ -394,9 +394,9 @@ void GizAction_ChangeTechnoTgt(void *flow, void *box, char **params,
   techno->target_mode = (u8)target_kind;
   techno->complete = 0;
   GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
-  if (FUN_005a65a0((TechnoTarget_s *)techno) == 0) {
+  if (Technos_FindTgt((TechnoTarget_s *)techno) == 0) {
     techno->target_mode = 0;
-    if (FUN_005a65a0((TechnoTarget_s *)techno) == 0) {
+    if (Technos_FindTgt((TechnoTarget_s *)techno) == 0) {
       NuStrCpy(techno->target_name, old_name);
       techno->complete = old_complete;
       techno->target_mode = (u8)target_kind;

@@ -121,11 +121,11 @@ void AIScriptSetBaseScriptStateByName(struct AISCRIPTPROCESS_s *process,
                                       char *name);
 void ResetAICreature(GameObject_s *obj, AISYS_s *sys);
 void ResetAnimPacket(void *packet, i32 animation);
-void FUN_006b6c40(AISYS_s *system, void *object, void *packet, i32 checks,
-                  i32 ground);
-void FUN_005f9f20(GameObject_s *obj);
+void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
+                              i32 checks, i32 ground);
+void InitSurfaceInfo(GameObject_s *obj);
 struct Unk5f8e80View;
-i32 Unk_005f8e80(Unk5f8e80View *o, i32 mode);
+i32 SetObjOnSurface(Unk5f8e80View *o, i32 mode);
 struct LgoObj;
 void LightGameObject(LgoObj *object, void *set);
 
@@ -155,7 +155,8 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
     }
     if (pos != 0) {
       object->position = *(nuvec_s *)pos;
-      FUN_006b6c40(WORLD->ai_sys, object, (char *)object + 0x290, 0xff, 1);
+      AISysGetCharacterPathPos(WORLD->ai_sys, object, (char *)object + 0x290,
+                               0xff, 1);
       object->collision_position = object->position;
       object->initial_position = object->position;
       plr_lastpos = object->collision_position;
@@ -165,8 +166,8 @@ void *ActivateCharacter(char *name, void *pos, i32 has_angle, i32 angle) {
       object->ai_update_position = object->position;
       object->reset_velocity = v000;
       object->velocity = object->reset_velocity;
-      FUN_005f9f20((GameObject_s *)object);
-      Unk_005f8e80((Unk5f8e80View *)object, 0);
+      InitSurfaceInfo((GameObject_s *)object);
+      SetObjOnSurface((Unk5f8e80View *)object, 0);
     }
     LightGameObject((LgoObj *)object, WORLD->rtl_set);
     return object;
@@ -795,7 +796,7 @@ extern GameObject_s *player;
 extern i32 g_unk00966620;
 extern numtx_s numtx_identity;
 extern i32 g_unk00ab0938;
-i32 NuCameraSphereCulled(nuvec_s *v, f32 r, numtx_s *m);
+i32 NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 void ResetPlayerMoves(char *object);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
@@ -815,7 +816,8 @@ i32 FUN_0042e010(Unk0042Obj *object) {
         position.z == ((Unk0042Obj *)player)->position.z) {
       position.z = (f32)((f64)position.z + (f64)0.01f);
     }
-    if (NuCameraSphereCulled(&position, object->radius, &numtx_identity) == 0) {
+    if (NuCameraClipTestSphere(&position, object->radius, &numtx_identity) ==
+        0) {
       ResetPlayerMoves((char *)object);
       Player_ClearContext((GameObject_s *)object, 1);
       Player_ResetContexts((GameObject_s *)object);
@@ -825,8 +827,8 @@ i32 FUN_0042e010(Unk0042Obj *object) {
       object->angle = ((Unk0042Obj *)player)->angle;
       ResetPlayerMoves((char *)object);
       object->respawn_timer = 0.0f;
-      FUN_005f9f20((GameObject_s *)object);
-      Unk_005f8e80((Unk5f8e80View *)object, 1);
+      InitSurfaceInfo((GameObject_s *)object);
+      SetObjOnSurface((Unk5f8e80View *)object, 1);
       GameObjectOrigin((GameObject_s *)object);
       AddGameDebris(WORLD->debris, g_unk00966620, &object->collision_position);
       return 1;
@@ -1038,7 +1040,7 @@ extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
 void PcInput_Call520530(i32 a, i32 b);
 void PauseGame(i32 pad_index);
 void PcControlInit(i32 a, i32 b, i32 c, u8 d);
-menu_s *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
+menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 i32 PC_CtrlConfigGetPlayerPort(i32 player);
 i32 GetMenuID();
 void Unk_00535b70(void);
@@ -1148,7 +1150,7 @@ i32 FUN_0042e500() {
               NuPadMapPlayerToPort(index, port);
               PauseGame(index);
               PcControlInit(2, index, index, 0);
-              NewMenu(0x17, 0, -1);
+              NewMenuBatte(0x17, 0, -1);
               input_join = 0;
               g_unk00936b7d = (i8)index;
             }

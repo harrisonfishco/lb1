@@ -97,7 +97,7 @@ extern "C" i16 EdFileReadShort(void);
 extern "C" char EdFileReadChar(void);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 i32 GetSfxId(const char *name);
-i32 GetSfxFlag15(i32 id);
+i32 IsSfxLooping(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x00674dc0
 void Unk_00674dc0(void) {}
@@ -149,7 +149,7 @@ i32 SpecialSfxLoad(char *path, SpecialSfxWorld *world) {
       name[length] = 0;
       event->sfx_id = (i16)GetSfxId(name);
       event->flags = EdFileReadChar();
-      event->looping = GetSfxFlag15(event->sfx_id);
+      event->looping = IsSfxLooping(event->sfx_id);
       event->trigger_frame = EdFileReadFloat();
       event->previous_frame = EdFileReadFloat();
       ++world->event_count;

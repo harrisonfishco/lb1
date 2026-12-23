@@ -15,7 +15,7 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void PCDeviceCreateVertexDeclaration(const void *elements,
                                                 void **out);
 struct NUNATIVETEX;
-i32 Unk_AddNativeTex(NUNATIVETEX *tex);
+i32 NuTexCreateNative(NUNATIVETEX *tex);
 i32 Unk006fc310(i32 count, ...);
 
 struct Nu360DistortTex {
@@ -77,7 +77,7 @@ extern "C" void Nu360MtlInit(void) {
   memset(tex, 0, 0x80);
   tex->image = g_unk009a1a80;
   tex->size = 0x338;
-  g_unk029dcd94 = Unk_AddNativeTex((NUNATIVETEX *)tex);
+  g_unk029dcd94 = NuTexCreateNative((NUNATIVETEX *)tex);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fcea0
@@ -443,8 +443,8 @@ struct nueffecttex_s;
 
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage);
-u32 Unk006e4950(nueffecttex_s *tex);  // NuEffectTexGetLevels
-void Unk006e47f0(nueffecttex_s *tex); // releases the effect texture
+u32 NuEffectTexGetLevels(nueffecttex_s *tex); // NuEffectTexGetLevels
+void NuEffectTexDestroy(nueffecttex_s *tex);  // releases the effect texture
 
 struct NuPostFilterGen {
   NuPostFilterGen() : enabled(false) {}
@@ -732,7 +732,7 @@ void NuMainFilterGen::initTextureResources(i32 width, i32 height) {
   downsample_texture = NuEffectTexCreate2D(w, h, 1, 0x21, 2);
   texture64 = NuEffectTexCreate2D(texture64_size, texture64_size,
                                   texture64_levels, 0x21, 2);
-  texture64_levels = Unk006e4950(texture64);
+  texture64_levels = NuEffectTexGetLevels(texture64);
   if (downsample_lod >= texture64_levels)
     downsample_lod = texture64_levels - 1;
   if (height < 704) {
@@ -744,9 +744,9 @@ void NuMainFilterGen::initTextureResources(i32 width, i32 height) {
 
 // FUNCTION: LEGOBATMAN 0x006fe6f0
 void NuMainFilterGen::destroyTextureResources() {
-  Unk006e47f0(blur_texture);
-  Unk006e47f0(downsample_texture);
-  Unk006e47f0(texture64);
+  NuEffectTexDestroy(blur_texture);
+  NuEffectTexDestroy(downsample_texture);
+  NuEffectTexDestroy(texture64);
 }
 
 // FUNCTION: LEGOBATMAN 0x006fe720
@@ -1842,11 +1842,11 @@ void FUN_006e5fc0(void *p);
 i32 FUN_006e5ec0(void *p);
 i32 FUN_006e5ed0(void *p);
 
-void FUN_006e47f0(nueffecttex_s *p);
+void NuEffectTexDestroy(nueffecttex_s *p);
 // FUNCTION: LEGOBATMAN 0x006ffb50
 void FUN_006ffb50() {
   if (g_unk029f3e5c != 0) {
-    FUN_006e47f0(g_unk029f3e5c);
+    NuEffectTexDestroy(g_unk029f3e5c);
     g_unk029f3e5c = 0;
   }
 }

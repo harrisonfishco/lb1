@@ -530,7 +530,7 @@ extern NUMTL **g_unk029f44b0;
 void Unk_006fceb0(void);
 
 // FUNCTION: LEGOBATMAN 0x0071fe40
-void NuDisplayQueueMaterialAdd(NUMTL *material) {
+void NuDisplayListCreateMtl(NUMTL *material) {
   NuThreadCriticalSectionBegin(g_unk029f45f4);
   if (g_unk029f44ac == 0x80) {
     Unk_006fceb0();
@@ -560,7 +560,7 @@ void Unk_006fceb0(void);
 #define Unk006fceb0Ret() ((i32 (*)(void))Unk_006fceb0)()
 
 // FUNCTION: LEGOBATMAN 0x0071fe90
-void FUN_0071fe90(Unk71fe90Obj *obj) {
+void NuDisplayListDestroyMtl(Unk71fe90Obj *obj) {
   u32 index;
   i32 found = -1;
   NuThreadCriticalSectionBegin(g_unk029f45f4);

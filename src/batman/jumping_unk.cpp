@@ -1797,7 +1797,7 @@ struct SfxView {
 };
 extern f32 g_942e40;
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
-void FUN_005a2f40(GameObject_s *object);
+void HitRumble(GameObject_s *object);
 
 // FUNCTION: LEGOBATMAN 0x004bd3b0
 static void Jump_StartSfx(SfxView *o) {
@@ -1808,7 +1808,7 @@ static void Jump_StartSfx(SfxView *o) {
   o->f98c = g_942e40;
   o->f990 = o->f98c;
   GameAudio_PlaySfx(0xbb, o->pos, 0, 0);
-  FUN_005a2f40((GameObject_s *)o);
+  HitRumble((GameObject_s *)o);
 }
 
 struct gameobject_s;
@@ -1816,7 +1816,7 @@ struct gameobject_s *GetOtherActivePlayer(struct gameobject_s *object);
 i32 FUN_00492fa0(GameObject_s *object);
 struct Unk631c30Obj;
 i32 FUN_00631c30(Unk631c30Obj *o);
-void FUN_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 u16 GamePad_InputAngle(struct GameObject_s *object, struct GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 f32 SeekValF(f32 current, f32 target, f32 rate);
@@ -1928,7 +1928,7 @@ void FUN_004bd420(GameObject_s *go, i32 jump_pressed, i32 unused, void *pad,
       *(f32 *)(o + 0x98c) = g_942e44;
       ((Unk4bd420Bits *)(o + 0x9e4))->bit9 = qrand() >= 0x8000;
       GameAudio_PlaySfx(0xbb, (nuvec_s *)(o + 0x80), 0, 0);
-      FUN_005d52f0(g_unk00960e60);
+      Hint_SetComplete(g_unk00960e60);
     } else if (roll_request != 0) {
       if (*(u8 *)(o + 0x1325) != 0 && other != 0 &&
           (*(u8 *)(other + 0x9db) == 0x2a || *(u8 *)(other + 0x9db) == 0x36)) {
@@ -2607,7 +2607,7 @@ struct Unk004bf280View {
 };
 struct Unk0042f410Obj;
 i32 FUN_0042f410(Unk0042f410Obj *o);
-i32 FUN_005dfb50(struct Obj005dfb50 *obj);
+i32 CannotKill(struct Obj005dfb50 *obj);
 
 struct CInfoEntry {
   char pad0[8];
@@ -2652,7 +2652,7 @@ static u32 FUN_004bf140(GameObject_s *go, GameObject_s *owner) {
       target->dead != 0 || target->b24d == 0 ||
       (owner != NULL && go == owner) || target->player_index != 0xff ||
       (target->flags_140c & 0x80000000) != 0 ||
-      FUN_005dfb50((Obj005dfb50 *)target) != 0 ||
+      CannotKill((Obj005dfb50 *)target) != 0 ||
       target->character_model->model_data_b->anim104 == NULL) {
     return 0;
   }
@@ -2678,7 +2678,7 @@ static i32 Unk_004bf280(GameObject_s *go, GameObject_s *owner) {
   if (!FUN_0042f410((Unk0042f410Obj *)target) ||
       (owner != NULL && go == owner) || target->player_index != 0xff ||
       (target->flags_140c & 0x80000000) != 0 ||
-      FUN_005dfb50((Obj005dfb50 *)target) != 0) {
+      CannotKill((Obj005dfb50 *)target) != 0) {
     return 0;
   }
   flags = target->character_data->game_character->flags_13c;
@@ -3095,7 +3095,7 @@ extern i32 g_unk00aca574;
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 i32 FUN_0062f510(char *player, char *target, u32 flags, i32 type);
 u32 FUN_0062f2e0(i32 idx, u32 mask);
-i32 FUN_0062f3e0(char *obj);
+i32 SpecialMove_VictimIgnoreAttacks(char *obj);
 
 // FUNCTION: LEGOBATMAN 0x004bfee0
 JObj *FUN_004bfee0(JObj *object, f32 range, f32 extra_radius,
@@ -3168,7 +3168,7 @@ JObj *FUN_004bfee0(JObj *object, f32 range, f32 extra_radius,
     }
     if ((target->character_data->game_character->flags_13c & 0x8000) != 0 ||
         (object->takeover_source != 0 && target == object->takeover_source) ||
-        FUN_0062f3e0((char *)target) != 0) {
+        SpecialMove_VictimIgnoreAttacks((char *)target) != 0) {
       continue;
     }
     if (!(object->flags_1f8 & 0x10000) && !(target->flags_1f8 & 0x10000) &&
@@ -3682,7 +3682,7 @@ struct FlagView {
   char pad9e8[0x1418 - 0x9e8];
   u32 f1418;
 };
-i32 FUN_0062f3e0(char *obj);
+i32 SpecialMove_VictimIgnoreAttacks(char *obj);
 
 struct Unk4c11f0B {
   char pad0[0x124];
@@ -3935,11 +3935,11 @@ struct Unk4c1a90Obj {
   u8 b1319;
 };
 struct Unk63a200Obj;
-i32 FUN_0063a200(Unk63a200Obj *obj);
+i32 NewBlockAction(Unk63a200Obj *obj);
 
 // FUNCTION: LEGOBATMAN 0x004c1a90
 i32 FUN_004c1a90(JObj *o) {
-  if (FUN_0063a200((Unk63a200Obj *)o) != 0) {
+  if (NewBlockAction((Unk63a200Obj *)o) != 0) {
     o->character_context = 0xc;
     o->block_latch = 0;
     if (o->incoming_bolt != NULL) {
@@ -3983,7 +3983,7 @@ i32 FUN_004c1a90(JObj *o) {
 u32 Jump_CheckFlags(FlagView *o) {
   u64 f = CInfo[o->b9db].flags;
   if ((f & 0x4000000) != 0 || ((f & 0x8000000) != 0 && (o->f9e4 & 0x20000)) ||
-      FUN_0062f3e0((char *)o) != 0) {
+      SpecialMove_VictimIgnoreAttacks((char *)o) != 0) {
     return 1;
   }
   return (o->f1418 >> 10) & 1;
@@ -4314,7 +4314,7 @@ i32 Unk_AnimState(void *obj, f32 *out);
 i32 CollectMatching(void *model, i32 a, i32 b, i32 c, i16 *list, i32 n);
 i32 PickRandomExcluding_005e7660(i16 *list, i32 n, i32 exclude);
 i32 Unk_00607140(void *obj, i32 flag);
-i32 FUN_006326e0(void *list, void *obj);
+i32 Rail_GetRailId(void *list, void *obj);
 i32 FUN_0063acd0(void *obj, i32 idx, i32 a, i32 b, i16 *list, i32 n);
 void FUN_0063a750(void *obj, i32 target, f32 a, f32 b);
 void FUN_0063a620(void *obj);
@@ -4641,7 +4641,7 @@ void FUN_004c2340(GameObject_s *obj, i32 a2, i32 a3, i32 a4, i32 a5, f32 a6) {
     }
     if (big) {
       char *lst = *(char **)(world + 0x528c);
-      i32 ri = FUN_006326e0(lst, obj);
+      i32 ri = Rail_GetRailId(lst, obj);
       if (ri < 0 || ri >= *(i16 *)(lst + 6)) {
         return;
       }
@@ -5156,8 +5156,8 @@ i32 GizmoBlowUp_Hit(BoltObj_s *owner, nuvec_s *points, i32 count, f32 radius,
 PART_s *HitParts(GameObject_s *excluded_owner, nuvec_s *points, i32 point_count,
                  f32 radius, nuvec_s *minimum, nuvec_s *maximum, u32 flags);
 void KillPart(PART_s *part, i32 reason);
-void FUN_00435ea0(PART_s *part, Deflector00435ea0 *object, f32 speed,
-                  f32 gravity, i32 deflect, i32 debris);
+void DeflectPart(PART_s *part, Deflector00435ea0 *object, f32 speed,
+                 f32 gravity, i32 deflect, i32 debris);
 void AiSetAlert(void *obj, nuvec_s *pos, int flag);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 
@@ -5418,7 +5418,7 @@ static void FUN_004c3ab0(StreakObj *object, i32 blade, i32 effect) {
     }
     if (nearest != NULL && (object->sabre_flags & 4) != 0) {
       AddGameDebris(WORLD->p138, effect, &points[nearest_point]);
-      if (!FUN_005dfb50((Obj005dfb50 *)nearest) &&
+      if (!CannotKill((Obj005dfb50 *)nearest) &&
           !Jump_CheckFlags((FlagView *)nearest)) {
         i32 damage = object->sabre_damage;
         if (damage > 0 && nearest->player_active) {
@@ -5484,8 +5484,8 @@ static void FUN_004c3ab0(StreakObj *object, i32 blade, i32 effect) {
       if ((*(u32 *)((u8 *)part + 0x10c) & 8) == 0) {
         KillPart(part, 0);
       } else {
-        FUN_00435ea0(part, (Deflector00435ea0 *)object, ForceThrowSpeed,
-                     ForceThrowGravity, 0, effect);
+        DeflectPart(part, (Deflector00435ea0 *)object, ForceThrowSpeed,
+                    ForceThrowGravity, 0, effect);
       }
       AiSetAlert(object, &points[0], 0);
     }

@@ -96,9 +96,9 @@ void NuVpGetSize2(f32 *width, f32 *height) {
   *height = (f32)((vpCurrent.height * 0.0625) / ((f64)PS2_REZ_H / PS2_VREZ_H));
 }
 
-void RenderPostViewportSet(f32 source_x, f32 source_y, f32 source_right,
-                           f32 source_bottom, f32 dest_x, f32 dest_y,
-                           f32 dest_right, f32 dest_bottom);
+void NuVpSetRegions(f32 source_x, f32 source_y, f32 source_right,
+                    f32 source_bottom, f32 dest_x, f32 dest_y, f32 dest_right,
+                    f32 dest_bottom);
 
 // TCS layout, from saga-pc nu2api/nu3d_includes.cpp
 typedef struct NUVIEWPORT2 { // size 0x40
@@ -229,7 +229,7 @@ void NuVpGetRegions(f32 *source_x, f32 *source_y, f32 *source_right,
 void RenderPostViewportReset(void) {
   f32 height = (f32)PS2_VREZ_H;
   f32 width = (f32)PS2_VREZ_W;
-  RenderPostViewportSet(0.0f, 0.0f, width, height, 0.0f, 0.0f, width, height);
+  NuVpSetRegions(0.0f, 0.0f, width, height, 0.0f, 0.0f, width, height);
 }
 
 extern i32 g_unk029dcd40;
@@ -1097,7 +1097,8 @@ i32 FUN_0071d6a0(RndrStripVtx_s *vertices, void *material, void *matrix,
 }
 
 // FUNCTION: LEGOBATMAN 0x0071d740
-i32 NuRndrStrip3d(void *vertices, i32 count, void *matrix, void *material) {
+i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
+                         void *material) {
   return FUN_0071d6a0((RndrStripVtx_s *)vertices, material, matrix, count);
 }
 

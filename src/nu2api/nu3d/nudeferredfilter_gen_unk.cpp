@@ -7,7 +7,7 @@
 
 struct nueffecttex_s;
 
-void Unk006e47f0(nueffecttex_s *tex); // releases the effect texture
+void NuEffectTexDestroy(nueffecttex_s *tex); // releases the effect texture
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage);
 void Unk006e4980(nueffecttex_s *tex, i32 a, i32 b); // NuEffectTexSetLODs
@@ -15,10 +15,10 @@ void Unk006e4b90(nueffecttex_s *tex, i32 a,
                  i32 b);                          // NuEffectTexSetAddressing2D
 void Unk006e49b0(nueffecttex_s *tex, i32 colour); // NuEffectTexSetBorderColour
 void Unk006e49c0(nueffecttex_s *tex, i32 a, i32 b,
-                 i32 c);             // NuEffectTexSetFilters
-i32 Unk006e4900(nueffecttex_s *tex); // NuEffectTexGetWidth
-i32 Unk006e4910(nueffecttex_s *tex); // NuEffectTexGetHeight
-i32 Unk006e4950(nueffecttex_s *tex); // NuEffectTexGetLevels
+                 i32 c);                      // NuEffectTexSetFilters
+i32 Unk006e4900(nueffecttex_s *tex);          // NuEffectTexGetWidth
+i32 Unk006e4910(nueffecttex_s *tex);          // NuEffectTexGetHeight
+i32 NuEffectTexGetLevels(nueffecttex_s *tex); // NuEffectTexGetLevels
 
 struct nushaderprogram_s;
 void Unk00530ca0(i32 state, i32 value); // render state
@@ -132,7 +132,7 @@ void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
     tex18 = g_unk029dcc08;
   else
     tex18 = NuEffectTexCreate2D(0x200, 0x200, 4, 0x21, 2);
-  program = Unk006e4950(tex18) > 4 ? 4 : Unk006e4950(tex18);
+  program = NuEffectTexGetLevels(tex18) > 4 ? 4 : NuEffectTexGetLevels(tex18);
   if (program == 0)
     program = 4;
 }
@@ -141,11 +141,11 @@ void NuDeferredFilterGen::initTextureResources(i32 width, i32 height) {
 void NuDeferredFilterGen::destroyTextureResources() {
   for (i32 i = 0; i < 2; i++) {
     if (tex28[i] != 0) {
-      Unk006e47f0(tex28[i]);
+      NuEffectTexDestroy(tex28[i]);
       tex28[i] = 0;
     }
     if (tex20[i] != 0) {
-      Unk006e47f0(tex20[i]);
+      NuEffectTexDestroy(tex20[i]);
       tex20[i] = 0;
     }
   }

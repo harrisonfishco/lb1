@@ -7,7 +7,7 @@
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 // FUNCTION: LEGOBATMAN 0x00529c30
-void FUN_00529c30() {
+void NudxFw_ReleaseThumbnailScreenshotData() {
   if (g_unk009d58fc != 0) {
     NuMemFreeFn(g_unk009d58fc, ".\\d3dApiCalls.cpp", 0x339);
   }

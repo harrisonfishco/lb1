@@ -191,7 +191,7 @@ void SlumsB_Init(WORLDINFO_s *world_) {
 
 // FUNCTION: LEGOBATMAN 0x0050c8d0
 // Exclude index arrives in edx, the wanted value in edi.
-static i32 FUN_0050c8d0(i32 value, i32 exclude) {
+static i32 PickNextDiscoTile(i32 value, i32 exclude) {
   i32 list[16];
   i32 count = 0;
   i32 i;
@@ -206,11 +206,11 @@ static i32 FUN_0050c8d0(i32 value, i32 exclude) {
   return -1;
 }
 
-// Keeps FUN_0050c8d0 alive and static until its caller (0x0050c930) is in this
-// file.
+// Keeps PickNextDiscoTile alive and static until its caller (0x0050c930) is in
+// this file.
 void Unk_InlineUser_0050c8d0(i32 *out, i32 a, i32 b) {
-  out[0] = FUN_0050c8d0(b, a);
-  out[1] = FUN_0050c8d0(a, b);
+  out[0] = PickNextDiscoTile(b, a);
+  out[1] = PickNextDiscoTile(a, b);
 }
 
 struct Unk0050d330Sp {

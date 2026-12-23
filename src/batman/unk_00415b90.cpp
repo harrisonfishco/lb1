@@ -31,12 +31,12 @@ struct Unk415bc0Obj {
   char pad0[0x54];
   Unk415bc0Sub *sub;
 };
-Unk415bc0Mid *PlayerItems_GetMidIfSet(Unk415bc0Obj *p);
+Unk415bc0Mid *PlayerItems_CurrentItem(Unk415bc0Obj *p);
 
 // FUNCTION: LEGOBATMAN 0x00415bc0
 i32 PlayerItems_GetSlotValue(Unk415bc0Obj *obj, i32 fallback) {
   if (obj != 0) {
-    Unk415bc0Mid *mid = PlayerItems_GetMidIfSet(obj);
+    Unk415bc0Mid *mid = PlayerItems_CurrentItem(obj);
     if (mid != 0) {
       signed char v = mid->info->value;
       if (v != -1) {

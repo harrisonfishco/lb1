@@ -78,7 +78,7 @@ i32 FindSfxByName(const char *name, i32 n) {
 void SetSfxGlobalF32(f32 v) { debris_render_global_time = v; }
 
 // FUNCTION: LEGOBATMAN 0x00558ee0
-i32 GetSfxFlag15(i32 id) {
+i32 IsSfxLooping(i32 id) {
   if (id == -1 || g_soundInfo == 0)
     return -1;
   return (g_soundInfo[id].pad4[0] >> 15) & 1;

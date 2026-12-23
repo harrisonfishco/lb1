@@ -513,9 +513,9 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void GameCam_Judder(void *camera, f32 amount, i32 axis, void *source);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 damage,
                       void *obj, i32 flag);
-i32 FUN_005cfd10(char *obj);
+i32 ObjLandReady(char *obj);
 i32 NuAtan2D(f32 dx, f32 dy);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 extern "C" void *memset(void *dst, int c, unsigned int n);
 
 struct Tf590Set {
@@ -736,7 +736,7 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
   if (obj->f24d == 0) {
     return;
   }
-  if (FUN_005cfd10((char *)obj) == 0 && obj->state != 0xa) {
+  if (ObjLandReady((char *)obj) == 0 && obj->state != 0xa) {
     return;
   }
   if (!((i32 (*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)obj,
@@ -789,11 +789,11 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
     dx = ((Tf590Item *)obj->target)->v58.x - obj->x;
     obj->f5a = NuAtan2D(dx, dz);
     if ((u16)obj->id == g_unk00936454) {
-      Unk_005d52f0(g_unk00960e9c);
+      Hint_SetComplete(g_unk00960e9c);
       return;
     }
     if ((u16)obj->id == g_unk00936440) {
-      Unk_005d52f0(g_unk00960ed4);
+      Hint_SetComplete(g_unk00960ed4);
     }
     return;
   }
@@ -826,6 +826,6 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
     if (obj->duration <= 0.0f) {
       obj->duration = 2.0f;
     }
-    Unk_005d52f0(g_unk00960e9c);
+    Hint_SetComplete(g_unk00960e9c);
   }
 }

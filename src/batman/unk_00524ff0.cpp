@@ -129,7 +129,7 @@ void NuTexInitEx(VARIPTR *buffer, i32 count);
 void FUN_007349e0(u32 *buffer, i32 material_count);
 void NuTimeBarInit(void);
 void NuTimeInitPS(void);
-void StartupOpenDats(const char **names, i32 count, void *arena);
+void NuWin32InitDATFiles(const char **names, i32 count, void *arena);
 void FUN_006ed260(i32 a, i32 b);
 void NuRndrInitStartupMaterials(void);
 void Unk_00710ff0(void);
@@ -675,7 +675,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   NuTimeBarInit();
   NuTimeInitPS();
   NuTimeBarInit();
-  StartupOpenDats(names, dat_count, buffer);
+  NuWin32InitDATFiles(names, dat_count, buffer);
   ((void (*)(i32, VARIPTR *, u32))FUN_006ed260)(stream_size, buffer, end->addr);
   NuRndrInitStartupMaterials();
   ((void (*)(VARIPTR *, u32))Unk_00710ff0)(buffer, end->addr);

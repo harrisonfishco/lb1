@@ -162,7 +162,7 @@ struct PickupHolder_s {
 extern "C" i16 NewPlatPickupInst(void *object, i32 type);
 
 // FUNCTION: LEGOBATMAN 0x004f0440
-void InitPlatPickups(PickupHolder_s *w) {
+void Signals_InitTerrain(PickupHolder_s *w) {
   i32 i;
   for (i = 0; i < w->count; i++) {
     *(i16 *)(w->items + i * 0x3d8 + 0xa8) =

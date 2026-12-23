@@ -545,7 +545,7 @@ struct Unk5e0870Obj {
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x005e0870
-void FUN_005e0870(Unk5e0870Obj *o, nuvec_s *pos, u16 angle) {
+void Ledge_SetPlayerAttach(Unk5e0870Obj *o, nuvec_s *pos, u16 angle) {
   o->angle = angle;
   o->p94c = *pos;
   nuvec_s d;
@@ -563,7 +563,7 @@ void FUN_005e0870(Unk5e0870Obj *o, nuvec_s *pos, u16 angle) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e0970
-static i32 FUN_005e0970(nuvec_s *pos, Unk5e0970Obj *obj) {
+static i32 Ledge_LateralMiss(nuvec_s *pos, Unk5e0970Obj *obj) {
   nuvec_s v;
   v.x = pos->x - obj->f5c;
   v.z = pos->z - obj->f64;
@@ -597,8 +597,8 @@ struct Unk5e09e0World {
 #define TYPE_U16(t, off) (*(u16 *)((u8 *)(t) + (off)))
 
 // STUB: LEGOBATMAN 0x005e09e0
-i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
-                 i32 e, i32 f) {
+i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
+                      i32 d, i32 e, i32 f) {
   Unk5e09e0Obj *obj = (Unk5e09e0Obj *)a;
   Unk5e09e0World *world = (Unk5e09e0World *)b;
   i32 *flagR = (i32 *)d;
@@ -712,7 +712,7 @@ i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
       v.z = 0.0f;
       NuVecRotateY(&v, &v, led->angle);
       NuVecAdd(&t2, &v, &led->position);
-      if (saved && FUN_005e0970(&t2, (Unk5e0970Obj *)obj))
+      if (saved && Ledge_LateralMiss(&t2, (Unk5e0970Obj *)obj))
         continue;
       bestA = dist;
       posA = t2;
@@ -737,7 +737,7 @@ i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
         continue;
       NuVecRotateY(&v, &w2, led->angle);
       NuVecAdd(&t2, &v, &led->position);
-      if (saved && FUN_005e0970(&t2, (Unk5e0970Obj *)obj))
+      if (saved && Ledge_LateralMiss(&t2, (Unk5e0970Obj *)obj))
         continue;
       bestA = dist;
       posA = t2;
@@ -752,7 +752,7 @@ i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
     if (!(bestB <= dsq)) {
       NuVecRotateY(&v, &type->v0c, led->angle);
       NuVecAdd(&t2, &v, &led->position);
-      if (saved && FUN_005e0970(&t2, (Unk5e0970Obj *)obj))
+      if (saved && Ledge_LateralMiss(&t2, (Unk5e0970Obj *)obj))
         continue;
       bestB = dsq;
       posB = t2;
@@ -767,7 +767,7 @@ i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
       continue;
     NuVecRotateY(&v, &type->v18, led->angle);
     NuVecAdd(&t2, &v, &led->position);
-    if (saved && FUN_005e0970(&t2, (Unk5e0970Obj *)obj))
+    if (saved && Ledge_LateralMiss(&t2, (Unk5e0970Obj *)obj))
       continue;
     bestB = dsq;
     posB = t2;
@@ -844,7 +844,7 @@ extern i32 g_unk0096048c;
 extern u32 g_unkab056c[3];
 
 // FUNCTION: LEGOBATMAN 0x005e1230
-i32 FUN_005e1230(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, i32 angle) {
+i32 Ledge_AttachTo(Unk5e1230Obj *obj, u32 a, nuvec_s *pos, i32 angle) {
   i32 has8 = g_unk009618f8 != -1 && obj->model->anims[g_unk009618f8] != 0;
   obj->f9bc = a;
   if (g_unk009618f4 == -1 || obj->model->anims[g_unk009618f4] == 0) {
@@ -888,7 +888,7 @@ done:
   obj->f68 = g_unkab056c[0];
   obj->f6c = g_unkab056c[1];
   obj->f70 = g_unkab056c[2];
-  FUN_005e0870((Unk5e0870Obj *)obj, pos, (u16)(angle + 0x8000));
+  Ledge_SetPlayerAttach((Unk5e0870Obj *)obj, pos, (u16)(angle + 0x8000));
   *(u16 *)((char *)obj + 0x246) = obj->f5a;
   obj->f58 = obj->f5a;
   NewBuzzFrames(obj->pad112c->pad, 2, 0);
@@ -1094,9 +1094,9 @@ void FUN_005e1490(void *world, u8 *o) {
     NuVecAdd(&boxMin, &boxMin, &mv);
     NuVecAdd(&boxMax, &boxMax, &mv);
     pos = *(nuvec_s *)(o + 0x94c);
-    led =
-        (LEDGE *)FUN_005e09e0(o, world, (f32 *)&pos, (f32 *)&boxMin,
-                              (f32 *)&boxMax, &angle, (i32)&fr, (i32)&flagL, 0);
+    led = (LEDGE *)Ledge_AttachPoint(o, world, (f32 *)&pos, (f32 *)&boxMin,
+                                     (f32 *)&boxMax, &angle, (i32)&fr,
+                                     (i32)&flagL, 0);
     if (!led) {
       OB(i16, 0x9d0) = g_unk009618fc;
       return;
@@ -1112,7 +1112,7 @@ void FUN_005e1490(void *world, u8 *o) {
       return;
     }
     OB(LEDGE *, 0x9bc) = led;
-    FUN_005e0870((Unk5e0870Obj *)o, &pos, (u16)(angle + 0x8000));
+    Ledge_SetPlayerAttach((Unk5e0870Obj *)o, &pos, (u16)(angle + 0x8000));
     OB(u32, 0x9e4) = (OB(u32, 0x9e4) & 0xfe7fffff) |
                      (((flagL != 0) << 1 | (fr.i != 0)) << 23);
     if (fr.f == 0.0f)
@@ -1164,8 +1164,9 @@ void FUN_005e1490(void *world, u8 *o) {
   }
   if (bit7)
     g_unk00ac7468 = 1;
-  led = (LEDGE *)FUN_005e09e0(o, world, (f32 *)&pos, (f32 *)&boxMin,
-                              (f32 *)&boxMax, &angle, (i32)&fr, (i32)&flagL, 0);
+  led = (LEDGE *)Ledge_AttachPoint(o, world, (f32 *)&pos, (f32 *)&boxMin,
+                                   (f32 *)&boxMax, &angle, (i32)&fr,
+                                   (i32)&flagL, 0);
   if (!led) {
     OB(u32, 0x1310) &= 0xffbfffff;
     return;
@@ -1183,7 +1184,7 @@ void FUN_005e1490(void *world, u8 *o) {
                              g_unk00aca1f0 | g_unk009623b4 | 0x5f))
       return;
   }
-  FUN_005e1230((Unk5e1230Obj *)o, (u32)led, &pos, angle);
+  Ledge_AttachTo((Unk5e1230Obj *)o, (u32)led, &pos, angle);
   OB(u32, 0x9e4) =
       (OB(u32, 0x9e4) & 0xfe7fffff) | (((flagL != 0) << 1 | (fr.i != 0)) << 23);
   GameCam_Blend(GameCam, 0.4f, 0.0f, 1);
@@ -1254,8 +1255,8 @@ typedef i32 (*Unk5e2220Cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8);
 Unk5e2220Entry *FUN_005e2220(Unk5e2220Table *t, Unk5e22c0 *p, i32 id, u8 a,
                              u8 b, Unk5e2220Cb cb);
 Unk5e2220Entry *FUN_005e2180(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);
-i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
-                 i32 e, i32 f);
+i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
+                      i32 d, i32 e, i32 f);
 // GLOBAL: LEGOBATMAN 0x00851018
 extern const f64 g_unk00851018;
 // GLOBAL: LEGOBATMAN 0x008515ec
@@ -1289,11 +1290,11 @@ void FUN_005e1f10(Unk5e1f10World *world, Unk5e1f10Link *link, i32 id, i32 a,
       mode = 0;
       i32 hit;
       if (a != 0)
-        hit = FUN_005e09e0(0, world, pos, dir, c, &angle, 0, 0, a);
+        hit = Ledge_AttachPoint(0, world, pos, dir, c, &angle, 0, 0, a);
       else if (b != 0)
-        hit = FUN_005e09e0(0, world, pos, dir, c, &angle, 0, 0, b);
+        hit = Ledge_AttachPoint(0, world, pos, dir, c, &angle, 0, 0, b);
       else
-        hit = FUN_005e09e0(0, world, pos, dir, c, &angle, 0, 0, 0);
+        hit = Ledge_AttachPoint(0, world, pos, dir, c, &angle, 0, 0, 0);
       if (hit != 0 && RotDiff(link->angle12, (u16)angle) < 0)
         mode = 1;
     }

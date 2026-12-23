@@ -90,8 +90,8 @@ __declspec(dllimport) void *__stdcall BinkOpenDirectSound(u32 param);
 __declspec(dllimport) void __stdcall BinkSetSoundTrack(u32 total, u32 *tracks);
 }
 
-void Unk005290c0();                                       // render lock
-void Unk005290d0();                                       // render unlock
+void NudxFw_D3DBeginCriticalSection();                    // render lock
+void NudxFw_D3DEndCriticalSection();                      // render unlock
 void Unk00595520(void *device, void *textures, bool all); // Free_Bink_textures
 void Unk005314d0(IDirect3DTexture9 **tex);
 i32 Unk00595670(void *device, void *textures, bool all); // Create_Bink_textures
@@ -322,12 +322,12 @@ bool NuFmvStreamPCBink::TrackExists(u32 track) {
 
 // FUNCTION: LEGOBATMAN 0x00594270
 void NuFmvStreamPCBink::ReleaseTextures(bool all) {
-  Unk005290c0();
+  NudxFw_D3DBeginCriticalSection();
   if (g_unk009d10c4 >= 4)
     Unk00595520(g_unk009d08d8, &textures, all);
   else
     Unk005314d0(&sm1.d3dtex);
-  Unk005290d0();
+  NudxFw_D3DEndCriticalSection();
 }
 
 // FUNCTION: LEGOBATMAN 0x005942c0
@@ -512,7 +512,7 @@ i32 NuFmvStreamPCBink::GetNextFrame() {
 
 // FUNCTION: LEGOBATMAN 0x005948a0
 bool NuFmvStreamPCBink::CreateTextures(bool all) {
-  Unk005290c0();
+  NudxFw_D3DBeginCriticalSection();
   if (g_unk009d10c4 >= 4) {
     if (all) {
       memset(textures.tex, 0, sizeof(textures.tex));
@@ -529,7 +529,7 @@ bool NuFmvStreamPCBink::CreateTextures(bool all) {
     Unk00530110(bink->width, bink->height, 1, 0x200, 0x15, 0, &sm1.d3dtex);
   }
   MapBinkTexturesToTIDs();
-  Unk005290d0();
+  NudxFw_D3DEndCriticalSection();
   return true;
 }
 

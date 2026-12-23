@@ -380,7 +380,7 @@ static DebrisGlassMtl *DebrisGlassCopyMaterial = 0;
 static i32 DebrisGlassInitialized = 0;
 struct MtlFlags;
 void NuMtlDestroy(MtlFlags *material);
-void NuTexRelease(i32 tex_id);
+void NuTexDestroy(i32 tex_id);
 // GLOBAL: LEGOBATMAN 0x00a28ccc
 extern i32 g_unk00a28ccc;
 
@@ -394,7 +394,7 @@ void DebrisGlassClose(void) {
       DebrisGlassCopyMaterial = NULL;
     }
     if (g_unk00a28ccc != 0) {
-      NuTexRelease(g_unk00a28ccc);
+      NuTexDestroy(g_unk00a28ccc);
       g_unk00a28ccc = 0;
     }
     DebrisGlassInitialized = 0;
@@ -478,7 +478,7 @@ void DebrisGlassInit(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00560b00
-void Unk_SetGlobal_00560b00(i32 v) { g_unk_0095dedc = v; }
+void DebrisSetSeed(i32 v) { g_unk_0095dedc = v; }
 
 // FUNCTION: LEGOBATMAN 0x00560b10
 i32 Unk_00560b10(void) { return g_unk_0095dedc; }

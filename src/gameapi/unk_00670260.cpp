@@ -164,7 +164,8 @@ struct World006704c0 {
 GIZMO *GizmoFindByName(void *gizmo_sys, i32 type_id, void *name);
 
 // FUNCTION: LEGOBATMAN 0x006704c0
-i32 FUN_006704c0(GIZMO **out, World006704c0 *world, i32 max, char *name) {
+i32 GizMiniCut_UsingSpecial(GIZMO **out, World006704c0 *world, i32 max,
+                            char *name) {
   i32 found = 0;
   i32 i, j;
   if (world == NULL)
@@ -234,10 +235,10 @@ extern i32 g_unk009cabf4;
 void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void FUN_00617a60(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38,
-                  nuvec_s *position, i32 zero, nuvec_s *offset, f32 f1c,
-                  f32 f24, f32 f20, f32 f28, f32 f3c, f32 f40, f32 f2c, i32 a,
-                  i32 b, i8 c, i8 d);
+void GameCameraMakeMiniCut3(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38,
+                            nuvec_s *position, i32 zero, nuvec_s *offset,
+                            f32 f1c, f32 f24, f32 f20, f32 f28, f32 f3c,
+                            f32 f40, f32 f2c, i32 a, i32 b, i8 c, i8 d);
 
 // FUNCTION: LEGOBATMAN 0x00670760
 static void MiniCut_StartParts(MINICUT *cut) {
@@ -268,9 +269,10 @@ static void MiniCut_StartParts(MINICUT *cut) {
     if (p->f40 > 0.0f) {
       flags |= 0x1000;
     }
-    FUN_00617a60(flags, p->f30, (u16)p->s34, (u16)p->s36, (u16)p->s38,
-                 p->resolved_position, 0, &v, cut->f1c, cut->f24, cut->f20,
-                 cut->f28, p->f3c, p->f40, cut->f2c, 0, 0, -1, 2);
+    GameCameraMakeMiniCut3(flags, p->f30, (u16)p->s34, (u16)p->s36, (u16)p->s38,
+                           p->resolved_position, 0, &v, cut->f1c, cut->f24,
+                           cut->f20, cut->f28, p->f3c, p->f40, cut->f2c, 0, 0,
+                           -1, 2);
     if (g_unk009cabf4 == 0) {
       cut->state = 2;
     }
@@ -329,7 +331,6 @@ i32 GizMiniCut_Load(void *world, void *unused);
 void GizMiniCut_Update(void *world, void *unused, f32 dt);
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active);
 i32 GizMiniCut_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
-i32 GizMiniCut_UsingSpecial(void);
 
 // GLOBAL: LEGOBATMAN 0x009683e4
 i32 minicut_gizmotype_id = -1;

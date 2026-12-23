@@ -14,7 +14,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 i32 NuFParGetWord(NUFPAR *parser);
 i32 Unk0061ff40(char *name);
-i32 Unk00629850(char *name);
+i32 SecurityDoor_FindTypeIX(char *name);
 
 struct CHARCONFIG_RUNTIME_s {
   u8 pad0[0x22b];
@@ -44,7 +44,8 @@ void CC_variant(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x0041d090
 void CC_security_guard(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
-    charconfig.runtime->security_guard = Unk00629850(parser->word_buf);
+    charconfig.runtime->security_guard =
+        SecurityDoor_FindTypeIX(parser->word_buf);
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)
       charconfig.runtime->security_guard = 0xff;
   }
@@ -53,7 +54,8 @@ void CC_security_guard(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x0041d110
 void CC_security_access(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0) {
-    charconfig.runtime->security_access = Unk00629850(parser->word_buf);
+    charconfig.runtime->security_access =
+        SecurityDoor_FindTypeIX(parser->word_buf);
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)
       charconfig.runtime->security_access = 0xff;
   }

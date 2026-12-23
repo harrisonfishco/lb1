@@ -48,7 +48,7 @@ static CollectEntry_s *g_unk00ad0bf4;
 extern GCDataView_s *GCDataList;
 
 // FUNCTION: LEGOBATMAN 0x0063ff70
-i32 Collection_FindIndex(i32 id, CollectEntry_s *list, i32 count) {
+i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
   if (id == -1)
     return -1;
   if (list && list != g_unk00ad0bf4) {
@@ -111,7 +111,7 @@ void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
     if (entry->id == -1) {
       continue;
     }
-    if (Collection_FindIndex(entry->id, g_unk00ad0bf4, g_unk00ad0bf0) != -1) {
+    if (InCollectList_Index(entry->id, g_unk00ad0bf4, g_unk00ad0bf0) != -1) {
       CollectionConfigDiagnostic(file, parser->word_buf);
       continue;
     }
@@ -344,7 +344,7 @@ struct CompletionView {
   u8 b2;
 };
 extern "C" i32 FUN_00648e40(u8 mask, i32 *total);
-extern "C" i32 AreaCheck_006477f0(char *p, u32 mask);
+extern "C" i32 AllMiniKitsDone(char *p, u32 mask);
 extern "C" i32 Game_100PercentComplete();
 extern AreaSaveView *Game_AreaSave;
 extern CompletionView *Game_CompletionSave;
@@ -416,19 +416,19 @@ static __forceinline i32 Collection_IsUnlocked(CollectEntry_s *list, i32 idx,
   case 11:
     return Game_100PercentComplete();
   case 8:
-    return AreaCheck_006477f0((char *)Game_AreaSave, 0);
+    return AllMiniKitsDone((char *)Game_AreaSave, 0);
   }
   return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00640760
-COLLECTID *Collection_GetUnlocked(i32 id) {
+COLLECTID *CollectIDUnlocked(i32 id) {
   i32 idx;
   i32 n;
   CollectEntry_s *list;
   n = g_unk00ad0bf0;
   list = g_unk00ad0bf4;
-  idx = Collection_FindIndex(id, list, n);
+  idx = InCollectList_Index(id, list, n);
   if (idx != -1 && Collection_IsUnlocked(list, idx, id)) {
     return (COLLECTID *)g_unk00ad0bf4 + idx;
   }

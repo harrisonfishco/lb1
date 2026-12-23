@@ -72,7 +72,7 @@ void *FUN_005a7dd0(void *obj);
 void *Detonator_FindOldest(void *obj, f32 range);
 void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
                    i32 mode);
-u8 *Unk_FindGrabbed(void);
+u8 *Grabber_FindControllerObj(void);
 void FUN_005a2500(Unk418efVec *out, Unk418efVec *in, Unk418efVec *target,
                   i32 arg);
 void NuVecSub(Unk418efVec *out, Unk418efVec *a, Unk418efVec *b);
@@ -246,7 +246,7 @@ static void Unk418ef0(u8 *obj, Unk418efVec *out, i32 arg) {
       U418_RAW(u8 *, world, 0x4800) != 0) {
     u8 *w = U418_RAW(u8 *, world, 0x4800);
     if (U418_RAW(u32, w, 0x694) & 0x200) {
-      u8 *g = Unk_FindGrabbed();
+      u8 *g = Grabber_FindControllerObj();
       if (g != 0) {
         mid.x = (U418_RAW(f32, g, 0xc08) + out->x) * 0.5;
         mid.y = out->y;

@@ -788,8 +788,8 @@ extern "C" void PCDeviceSetTexture(u32 stage, void *texture) {
   g_unk009d6970 = device->SetTexture(stage, (IDirect3DBaseTexture9 *)texture);
 }
 
-extern void BeginUnk009d58f4Section(void);
-extern void EndUnk009d58f4Section(void);
+extern void NudxFw_D3DBeginCriticalSection(void);
+extern void NudxFw_D3DEndCriticalSection(void);
 
 // FUNCTION: LEGOBATMAN 0x00531110
 extern "C" void NuVpSubmit(const void *viewport) {
@@ -802,10 +802,10 @@ extern "C" void NuVpSubmit(const void *viewport) {
 extern "C" i32 PCDeviceShowCursor(i32 show) {
   extern i32 g_unk009d6970;
   if (g_unk009d08d8 != NULL) {
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
     g_unk009d6970 = device->ShowCursor(show);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
   }
   return 0;
 }

@@ -2315,8 +2315,8 @@ struct PoiLayersAt59a2c0 {
 };
 
 // FUNCTION: LEGOBATMAN 0x0059a2c0
-void FUN_0059a2c0(PoiLayersAt59a2c0 *layers, NUMTX *world, NUMTX *joints,
-                  nuvec_s *vecs, NUMTX *mtxs) {
+void StoreLocatorCoordinates(PoiLayersAt59a2c0 *layers, NUMTX *world,
+                             NUMTX *joints, nuvec_s *vecs, NUMTX *mtxs) {
   NUMTX tmp;
   nuvec_s *vec;
   if (vecs != 0 || mtxs != 0) {
@@ -2417,8 +2417,8 @@ void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
   } else {
     FUN_00713060(model->hierarchy, 0, NULL, joint_matrices);
   }
-  FUN_0059a2c0((PoiLayersAt59a2c0 *)model, world_matrix, joint_matrices,
-               locator_positions, locator_matrices);
+  StoreLocatorCoordinates((PoiLayersAt59a2c0 *)model, world_matrix,
+                          joint_matrices, locator_positions, locator_matrices);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -3395,8 +3395,8 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
     FUN_00713060(model->hierarchy, joint_count, joint_overrides,
                  output_matrices);
   evaluated:
-    FUN_0059a2c0((PoiLayersAt59a2c0 *)model, matrix, output_matrices,
-                 locator_positions, locator_matrices);
+    StoreLocatorCoordinates((PoiLayersAt59a2c0 *)model, matrix, output_matrices,
+                            locator_positions, locator_matrices);
     drawcharactermodel_locatorsupdated = 1;
 
     if (locator_matrices != NULL && paused == 0 && character_data != NULL &&

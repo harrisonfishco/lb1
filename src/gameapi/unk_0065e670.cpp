@@ -14,15 +14,15 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 void Unk_InlineUser_0065e670(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 // FUNCTION: LEGOBATMAN 0x0065e690
-i32 FUN_0065e690(char *p) { return *(i32 *)(p + 0x4820); }
+i32 edSpline_GetNumSplines(char *p) { return *(i32 *)(p + 0x4820); }
 
 // FUNCTION: LEGOBATMAN 0x0065e6a0
-i32 FUN_0065e6a0(char *p, i32 i) {
+i32 edSpline_GetSplineType(char *p, i32 i) {
   return *(i16 *)(*(char **)(p + 0x481c) + i * 24 + 0x14);
 }
 
 // FUNCTION: LEGOBATMAN 0x0065e6c0
-i32 FUN_0065e6c0(char *p, i32 i) {
+i32 edSpline_GetSplinePtr(char *p, i32 i) {
   return *(i32 *)(*(char **)(p + 0x481c) + i * 24);
 }
 
@@ -36,7 +36,7 @@ static IndexEntryView *g_unk00ad1fc8;
 extern i32 g_unk00ad1fcc;
 
 // FUNCTION: LEGOBATMAN 0x0065e6e0
-void IndexEntriesInit(IndexEntryView *entries) {
+void edSpline_RegisterSplineTypes(IndexEntryView *entries) {
   i32 n = 0;
   g_unk00967968 = -2;
   g_unk0096796c = -1;
@@ -68,7 +68,7 @@ extern "C" void *NuSpecialGetDrawMtx(void *sp);
 extern "C" void NuVecMtxTransform(void *out, void *v, void *m);
 
 // FUNCTION: LEGOBATMAN 0x0065e720
-static void SpecialTransformVerts_0065e720(SpecialObj0065e720 *o) {
+static void edSpline_UpdateFromOffset(SpecialObj0065e720 *o) {
   if (o) {
     if (NuSpecialExistsFn(o->special)) {
       void *m = NuSpecialGetDrawMtx(o->special);
@@ -183,7 +183,7 @@ i32 LoadEditorSplines(WORLDINFO_s *world, char *path, variptr_u *buf,
           v->z = EdFileReadFloat();
         }
         if (has_offset) {
-          SpecialTransformVerts_0065e720(&world->splines[i]);
+          edSpline_UpdateFromOffset(&world->splines[i]);
         }
       } else {
         for (i32 p = 0; p < world->splines[i].src->count; p++) {
@@ -244,7 +244,7 @@ struct Unk0065ecb0Owner {
 };
 
 // FUNCTION: LEGOBATMAN 0x0065ecb0
-void *FUN_0065ecb0(Unk0065ecb0Owner *owner, char *name) {
+void *edSpline_SplineFind(Unk0065ecb0Owner *owner, char *name) {
   void *scene = owner->scene;
   i32 i;
   if (owner->slots != 0) {
@@ -269,7 +269,7 @@ void FUN_0065ed40(char *obj) {
         char *anim = (char *)NuSpecialGetInstAnim(e + 8);
         if ((*(u8 *)(e + 0x16) & 1) ||
             (anim != 0 && (*(u8 *)(anim + 0x50) & 1))) {
-          SpecialTransformVerts_0065e720((SpecialObj0065e720 *)e);
+          edSpline_UpdateFromOffset((SpecialObj0065e720 *)e);
         }
       }
       e += 0x18;

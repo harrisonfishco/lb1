@@ -519,7 +519,7 @@ void FUN_0041e3e0() {
 
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void NewBuzzFrames(void *pad, i32 frames, i32 unused);
-void FUN_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 extern f32 FRAMETIME;
 extern i32 g_unk00960e48;
 
@@ -1610,7 +1610,7 @@ static __declspec(noinline) void FUN_00420700(char *obj) {
     NewBuzzFrames(**(void ***)(obj + 0x112c), 1, 0);
   }
   if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) & 0x1000) {
-    FUN_005d52f0(g_unk00960e48);
+    Hint_SetComplete(g_unk00960e48);
   }
 }
 
@@ -1717,7 +1717,7 @@ struct Unk423780Mid {
   i32 pad0[2];
   char *f8;
 };
-Unk423780Mid *PlayerItems_GetMidIfSet(char *player);
+Unk423780Mid *PlayerItems_CurrentItem(char *player);
 
 #define UNK423780_TBL (*(i32 **)(*(char **)(obj + 0x50) + 0xc))
 static __inline void Set423780(char *obj, i16 *slot, i16 v) {
@@ -1758,7 +1758,7 @@ void FUN_00423780(char *obj, i32 flag) {
   if (flag != 0) {
     return;
   }
-  Unk423780Mid *mid = PlayerItems_GetMidIfSet(obj);
+  Unk423780Mid *mid = PlayerItems_CurrentItem(obj);
   if (mid != NULL) {
     UNK423780_SET(0x162c, 0xce)
     UNK423780_SET(0x162e, 0xe0)
@@ -3547,14 +3547,14 @@ PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type,
                                   GIZMOBLOWUP_s *blowup, i32 held, i32 current,
                                   i32 def, f32 f);
-void FUN_005f9f20(GameObject_s *obj);
-i32 Unk_005f8e80(struct Unk5f8e80View *o, i32 mode);
+void InitSurfaceInfo(GameObject_s *obj);
+i32 SetObjOnSurface(struct Unk5f8e80View *o, i32 mode);
 void NuVecSinCosScale(f32 *out, f32 scale, i32 angle);
-void FUN_006a9670(void *packet, void *path);
+void AISysCharacterSetPath(void *packet, void *path);
 void AISysCharacterSetPathCnx(void *packet, NUVEC *position, void *connection,
                               i32 direction);
-void FUN_006b6c40(AISYS_s *system, void *object, void *packet, i32 checks,
-                  i32 ground);
+void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
+                              i32 checks, i32 ground);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet);
 void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
@@ -3838,11 +3838,11 @@ void ResetPlayer(char *object, i32 reset_moves, nuvec_s *position,
     OF(u8, object, 0x15c1) = 0;
     OF(u8, object, 0x258) = 0;
     OF(u8, object, 0x15c0) = 0;
-    FUN_005f9f20(object_);
+    InitSurfaceInfo(object_);
     surface_y = FUN_00402892(object_);
     if (snap_to_surface != 0 &&
         (OF(u32, OF(char *, object, 0x54), 4) & 0x2000) == 0) {
-      Unk_005f8e80((Unk5f8e80View *)object, 0);
+      SetObjOnSurface((Unk5f8e80View *)object, 0);
     } else if ((f64)surface_y != 2000000.0) {
       OF(f32, object, 0x60) = surface_y;
       OF(nuvec_s, object, 0x80) = OF(nuvec_s, object, 0x5c);
@@ -4023,8 +4023,8 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused) {
   OF(f32, object, 0x120c) = 2.0f;
   OF(f32, object, 0x1234) = TOGGLEHOLDTIME;
   OF(u32, object, 0x1410) |= 0x800;
-  FUN_005f9f20((GameObject_s *)object);
-  on_surface = Unk_005f8e80((Unk5f8e80View *)object, 1);
+  InitSurfaceInfo((GameObject_s *)object);
+  on_surface = SetObjOnSurface((Unk5f8e80View *)object, 1);
   FUN_00401d43((GameObject_s *)object);
   FUN_00402162((GameObject_s *)object);
   OF(f32, object, 0x13fc) = 0.0f;
@@ -4162,18 +4162,18 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   OF(NUVEC, object, 0x8c) = OF(NUVEC, object, 0x80);
   OF(NUVEC, object, 0x128c) = v000;
   OF(NUVEC, object, 0x68) = OF(NUVEC, object, 0x128c);
-  FUN_005f9f20(object_);
+  InitSurfaceInfo(object_);
   if (VehicleArea != 0 &&
       (OF(u32, OF(char *, OF(char *, object, 0x54), 0x24), 0x14c) & 0x6000) !=
           0) {
-    Unk_005f8e80((struct Unk5f8e80View *)object, 1);
+    SetObjOnSurface((struct Unk5f8e80View *)object, 1);
   } else {
-    Unk_005f8e80((struct Unk5f8e80View *)object, 0);
+    SetObjOnSurface((struct Unk5f8e80View *)object, 0);
   }
   OF(u16, object, 0x5a) = OF(u16, object, 0x58) = OF(u16, object, 0x246) =
       (u16)angle;
   NuVecSinCosScale(&OF(f32, object, 0x1464), 1.0f, (u16)angle);
-  FUN_006a9670(object + 0x290, OF(void *, path_info, 0));
+  AISysCharacterSetPath(object + 0x290, OF(void *, path_info, 0));
   AISysCharacterSetPathCnx(object + 0x290, &OF(NUVEC, object, 0x5c),
                            OF(void *, path_info, 4), OF(u8, path_info, 8));
   OF(u8, object, 0x257) = 0;
@@ -4182,8 +4182,8 @@ void ResetAICreature(GameObject_s *object_, AISYS_s *system) {
   OF(i16, object, 0x3b4) = -1;
   OF(u8, object, 0x3cc) = 0xff;
   OF(u8, object, 0x3cd) = 0;
-  FUN_006b6c40(((WORLDINFO_s *)WORLD_)->aiSys2bf8, object, object + 0x290, 0xff,
-               OF(i8, object, 0x24d));
+  AISysGetCharacterPathPos(((WORLDINFO_s *)WORLD_)->aiSys2bf8, object,
+                           object + 0x290, 0xff, OF(i8, object, 0x24d));
   ResetAnimPacket(object + 8, OF(i16, object, 0x162c));
   SetAnimTimeRandom(OF(void *, object, 0x50), object + 8);
   OF(NUVEC, object, 0x394) = OF(NUVEC, object, 0x5c);
@@ -4834,12 +4834,12 @@ extern Unk42a440World *g_unk42a440_world;
 extern u16 g_unk009363cc;
 // GLOBAL: LEGOBATMAN 0x009370c0
 extern CHEAT_s g_unk009370c0;
-void *PlayerItems_GetMidIfSet(void *player);
+void *PlayerItems_CurrentItem(void *player);
 i32 LevelObject_GetReflection(i32 index);
 i32 Draw3DObjectMtx(void *world, i32 object_index, void *matrix);
 i32 FUN_00402973(void *obj);
 // STUB: LEGOBATMAN 0x0042a440
-void FUN_0042a440(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
+void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
   i32 ids[4] = {-1, -1, -1, -1};
   i32 main_id = -1;
   i32 refl[4] = {-1, -1, -1, -1};
@@ -4849,7 +4849,7 @@ void FUN_0042a440(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
   if (g_unk00962144 != 0) {
     return;
   }
-  mid = PlayerItems_GetMidIfSet(o);
+  mid = PlayerItems_CurrentItem(o);
   if (scale > 0.0f && !(o->f54->f24->f148 & 2))
     for (slot = 0; slot < 4; slot++) {
       Unk42a440P24 *p24 = o->f54->f24;

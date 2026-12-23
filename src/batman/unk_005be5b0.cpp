@@ -1160,7 +1160,7 @@ struct Unk_WorldApiObjSys {
   unsigned __int64 line_of_sight[64]; // 0x8, bit per object index
 };
 
-i32 Unk0062f3e0(GameObject_s *object);
+i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *object);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
@@ -1252,7 +1252,7 @@ GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position,
               ->line_of_sight[object->b259] &
           ((unsigned __int64)1 << target->b259)))
       continue;
-    if (Unk0062f3e0(target))
+    if (SpecialMove_VictimIgnoreAttacks(target))
       continue;
     if (target->v80.x < min.x || target->v80.x > max.x ||
         target->v80.z < min.z || target->v80.z > max.z)

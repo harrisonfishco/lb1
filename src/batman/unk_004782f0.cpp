@@ -415,7 +415,7 @@ extern i32 g_unk00ad15ac;
 extern f32 g_unk00966b4c;
 
 struct Unk0047c3c0Obj;
-void FUN_0064d030(Unk0047c3c0Obj *obj);
+void NextStatusStage(Unk0047c3c0Obj *obj);
 void FUN_0064c5a0(void *packet, i32 mode);
 void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 delay, i32 mode);
 void PlaySfx(char *name, nuvec_s *pos);
@@ -551,7 +551,7 @@ void TrueHero_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     g_unk009c61fc += (u16)(dt * 65536.0 * 4.0);
     if (now >= stage->duration) {
       if (KIND(raw) == 2) {
-        FUN_0064d030((Unk0047c3c0Obj *)pkt);
+        NextStatusStage((Unk0047c3c0Obj *)pkt);
         return;
       }
       stage->time = 0.0f;
@@ -587,7 +587,7 @@ void TrueHero_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     } else if (stage->duration == 3.0f) {
       g_unk009c61fc = 0;
     } else if (stage->duration == 4.0f) {
-      FUN_0064d030((Unk0047c3c0Obj *)pkt);
+      NextStatusStage((Unk0047c3c0Obj *)pkt);
     }
     if (stage->time >= stage->duration) {
       if (stage->duration == 1.0f) {
@@ -936,7 +936,7 @@ int FindGameMsgs(int type, int unused, int clear, int player,
                  GAMEMESSAGE_s *exclude, GAMEMESSAGE_s **out);
 void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, unsigned char red,
                      unsigned char green, unsigned char blue, float field_0xd4);
-int AreaCheck_006477f0(char *p, u32 mask);
+int AllMiniKitsDone(char *p, u32 mask);
 int FUN_0064e810(int unused, f32 *p);
 void FUN_0064ef10(i32 count, i32 id);
 
@@ -1044,7 +1044,7 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     g_unk009c61fc = 0;
     stage->time += dt;
     if (stage->duration <= stage->time) {
-      FUN_0064d030((Unk0047c3c0Obj *)pkt);
+      NextStatusStage((Unk0047c3c0Obj *)pkt);
     }
     break;
   case 5: {
@@ -1053,9 +1053,8 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
     stage->time += dt;
     if (stage->duration <= stage->time) {
       if (previous < stage->duration) {
-        if (AreaCheck_006477f0((char *)g_unk00aca594,
-                               *(u32 *)(*(u8 **)(raw + 0x20) + 0x7c) &
-                                   0xc000)) {
+        if (AllMiniKitsDone((char *)g_unk00aca594,
+                            *(u32 *)(*(u8 **)(raw + 0x20) + 0x7c) & 0xc000)) {
           FUN_0064ef10(0x14, 3);
         } else {
           FUN_0064ef10(0xa, 2);
@@ -1064,7 +1063,7 @@ void MiniKit_Update(Unk47e300State *stage, void *pkt, f32 dt) {
         GameAudio_PlaySfx(0x83, 0, 0, 0);
       } else if (!FindGameMsgs(1, 0, 0, -1, 0, 0)) {
         PlaySfx("Shop_BuyCheat", 0);
-        FUN_0064d030((Unk0047c3c0Obj *)pkt);
+        NextStatusStage((Unk0047c3c0Obj *)pkt);
       }
     } else {
       u32 frame = g_unk00a9602c;
@@ -1466,14 +1465,14 @@ struct Unk0047c3c0Obj {
   u32 f94;
 };
 void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
-void FUN_0064d030(struct StatusPacket64 *packet);
+void NextStatusStage(struct StatusPacket64 *packet);
 
 // FUNCTION: LEGOBATMAN 0x0047c3c0
 void FUN_0047c3c0(i32 unused, Unk0047c3c0Obj *obj) {
   IncreaseScore(obj->total, obj->f90 + obj->f94, 0);
   obj->f90 = 0;
   obj->f94 = 0;
-  FUN_0064d030(obj);
+  NextStatusStage(obj);
 }
 
 struct Unk47c860Player {
@@ -1513,8 +1512,8 @@ extern i16 g_unk009cd910;
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                       void *special, i32 rotate_order, f32 alpha);
-void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+              u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 void Text_MakeScore(u32 score, char *text);
 
 // STUB: LEGOBATMAN 0x0047c860
@@ -1661,10 +1660,10 @@ void FUN_0047c860(Unk47e300State *ctx, Unk47c860Player *player, f32 x) {
     dn = (f32)(1.0 - h);
     small = (f32)(dn * p);
     al = (u8)((1.0 - c) * 128.0);
-    FUN_006c2fd0(buf2, 0.0f, 0.0f, 1.0f, small, small, small, 0, g_unk00966b58,
-                 g_unk00966b5c, g_unk00ad1a08, al);
-    FUN_006c2fd0(buf2, 0.0f, 0.0f, 1.0f, big, big, big, 0, g_unk00966b58,
-                 g_unk00966b5c, g_unk00ad1a08, al);
+    Text3DEx(buf2, 0.0f, 0.0f, 1.0f, small, small, small, 0, g_unk00966b58,
+             g_unk00966b5c, g_unk00ad1a08, al);
+    Text3DEx(buf2, 0.0f, 0.0f, 1.0f, big, big, big, 0, g_unk00966b58,
+             g_unk00966b5c, g_unk00ad1a08, al);
     s10 = (f32)(d * 1.5);
     s = NuSinApprox((i32)(i64)(a * 16384.0));
     sz = (f32)(g_unk0096530c * (s * s10));
@@ -1936,7 +1935,7 @@ void FUN_0047e030(Unk47e300State *ctx, Unk47e030Packet *packet, f32 elapsed) {
     f32 t = elapsed + ctx->time;
     ctx->time = t;
     if (ctx->time > ctx->duration) {
-      FUN_0064d030((Unk0047c3c0Obj *)packet);
+      NextStatusStage((Unk0047c3c0Obj *)packet);
     }
   }
 }

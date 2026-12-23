@@ -385,7 +385,7 @@ void UpdateRippleSet(RIPPLE_SET *set) {
 }
 
 void NuMtlDestroy(void *material);
-void FUN_00728460(int);
+void NuTexDestroy(int);
 
 struct RippleMtlEntry {
   char pad0[0x24];
@@ -471,7 +471,7 @@ void FUN_00656610(RippleMtlOwner *owner) {
   for (i = 0; i < owner->count; i++) {
     char *m = owner->entries[i].mtl;
     if (m != NULL) {
-      FUN_00728460(*(short *)(m + 0x74));
+      NuTexDestroy(*(short *)(m + 0x74));
       NuMtlDestroy(owner->entries[i].mtl);
     }
   }

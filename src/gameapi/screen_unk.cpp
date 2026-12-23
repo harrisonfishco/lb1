@@ -1633,7 +1633,7 @@ struct FadeSystem {
 };
 
 // FUNCTION: LEGOBATMAN 0x005a6050
-void FUN_005a6050(i32 frames) {
+void FinishLoop(i32 frames) {
   if (g_unk0095f834 == 0) {
     return;
   }
@@ -1711,7 +1711,7 @@ void FadeLoop(char *text, i32 direction, f32 duration, void (*draw)(f32)) {
   }
   if (direction == 1) {
     FadeLoop_ObjScene = NULL;
-    FUN_005a6050(2);
+    FinishLoop(2);
   }
 }
 

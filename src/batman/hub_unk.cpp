@@ -382,7 +382,7 @@ void Unk_SetCutscene(char *name) {
 extern i32 g_unk009c9f68;
 extern i32 g_unk009ca990;
 extern f32 g_unk00a97d74;
-void *CutScene_QueueRequest(void *info, void *system, char *name, i32 extra);
+void *NewCutScene(void *info, void *system, char *name, i32 extra);
 void BackupMenu(void);
 struct HubFadeType {
   i32 type;
@@ -405,8 +405,8 @@ void Hub_StartLevelEntry(char *level) {
   if (flag == 0 && g_unk009c971c != 0) {
     *(i16 *)((char *)g_unk009c971c + 0xf4) = *(i16 *)(CurLevelData + 0x62);
     CurLevelData = 0;
-    CutScene_QueueRequest(g_unk009c971c,
-                          *(void **)((char *)g_unk00960894 + 0x2af0), 0, 0);
+    NewCutScene(g_unk009c971c, *(void **)((char *)g_unk00960894 + 0x2af0), 0,
+                0);
     if (g_unk0099e384 != 0) {
       do {
         BackupMenu();
@@ -866,7 +866,7 @@ struct HubCollectionView {
 extern HubCollectionView MiniKitCollection;
 // GLOBAL: LEGOBATMAN 0x00ab36f8
 extern i16 PlayerList[2];
-i32 Collection_FindIndex(i32 id, void *list, i32 count);
+i32 InCollectList_Index(i32 id, void *list, i32 count);
 void MakeFreePlayModelList(i32 first, i32 second, i32 area, i32 a, i32 b);
 
 struct HubFreeLevel { // size 0x150
@@ -894,8 +894,8 @@ static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
     for (i32 index = 0; index < FreePlayModelCount; ++index) {
       const i32 model = FreePlayModelList[index].model_id;
       if ((((HubFreeChar *)CDataList)[model].model_flags & 0x4000000) == 0 ||
-          Collection_FindIndex(model, MiniKitCollection.list,
-                               MiniKitCollection.count) == -1 ||
+          InCollectList_Index(model, MiniKitCollection.list,
+                              MiniKitCollection.count) == -1 ||
           model == PlayerList[0] || model == PlayerList[1] ||
           Collection_Got(model) == 0) {
         continue;
@@ -1097,7 +1097,7 @@ void Unk_00494f30(void) {
       g_unk009c9124 = 1;
       g_unk009c90a0 = 0.0f;
       for (player = 0; player < 2; ++player) {
-        g_unk009c9174[player] = Collection_FindIndex(
+        g_unk009c9174[player] = InCollectList_Index(
             HubFreePlayModel[player], collection->list, collection->count);
         if (g_unk009c9174[player] == -1) {
           g_unk009c9174[player] = player;
@@ -1536,7 +1536,7 @@ struct nuhspecial_s;
 void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
                   i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
                   nuhspecial_s *special);
-i32 Collection_FindIndex(i32 id, struct CollectEntry_s *list, i32 count);
+i32 InCollectList_Index(i32 id, struct CollectEntry_s *list, i32 count);
 struct HubCursorIcon {
   u8 pad0[0x14];
   f32 grid_x; // 0x14
@@ -1574,7 +1574,7 @@ void HubDrawIconCursors(HubCursorCollection *collection, i32 active_cursors,
   for (i32 player = 1; player >= 0; --player) {
     i32 model = HubFreePlayModel[player];
     const i32 index =
-        Collection_FindIndex(model, collection->list, collection->count);
+        InCollectList_Index(model, collection->list, collection->count);
     if (index == -1) {
       continue;
     }
@@ -1701,8 +1701,8 @@ i32 Unk_004963e0(void) {
 // FUNCTION: LEGOBATMAN 0x00496420
 void Unk_00496420(void) {}
 
-void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+              u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 i32 FUN_0073c990(f64 v);
 void FUN_0040150a(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, i32 d);
 extern f32 g_unk00966830;
@@ -1729,7 +1729,8 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
 int sprintf(char *buf, const char *fmt, ...);
 
 // STUB: LEGOBATMAN 0x00496440
-static void FUN_00496440(i32 count, f32 x, f32 y, i32 total, f32 alpha) {
+static void Hub_DrawMiniKitCount(i32 count, f32 x, f32 y, i32 total,
+                                 f32 alpha) {
   char buf[128];
   u16 ang;
   f32 v;
@@ -1740,8 +1741,8 @@ static void FUN_00496440(i32 count, f32 x, f32 y, i32 total, f32 alpha) {
   } else {
     sprintf(buf, "%i/%i", count, total);
   }
-  FUN_006c2fd0(buf, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
-               g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(alpha * 128.0));
+  Text3DEx(buf, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
+           g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(alpha * 128.0));
   ang = (u16)(i32)((f64)NuFmod(g_unk00a95ff0, g_unk008513fc) * 0.25 * 65536.0);
   v = NuSinApprox((i32)(i64)(alpha * 16384.0)) * g_unk0096682c;
   DrawPanel3DObjectNoAlpha(
@@ -1790,8 +1791,8 @@ void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count,
     } else {
       sprintf(text, "%i/%i", count, total);
     }
-    FUN_006c2fd0(text, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
-                 g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(alpha * 128.0));
+    Text3DEx(text, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
+             g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(alpha * 128.0));
   }
 }
 
@@ -1858,8 +1859,8 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
           NuStrCpy(text, *(u8 *)(g_unk009c59cc + area_index * 12 + 0x77d8) != 0
                              ? "$"
                              : "X");
-          FUN_006c2fd0(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
-                       g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
+          Text3DEx(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
+                   g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
           SmartTextEx(TTab[g_unk009cd8d8], x,
                       HubTrueJediLabelOffset + HubEpisodeTitleY, 1.0f,
                       HubTrueJediLabelScale, HubTrueJediLabelScale,
@@ -1875,8 +1876,8 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
           NuStrCpy(text, *(u8 *)(g_unk009c59cc + area_index * 12 + 0x77d9) != 0
                              ? "$"
                              : "X");
-          FUN_006c2fd0(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
-                       g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
+          Text3DEx(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
+                   g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
           SmartTextEx(TTab[g_unk009cd8dc], x,
                       HubTrueJediLabelOffset + HubEpisodeTitleY, 1.0f,
                       HubTrueJediLabelScale, HubTrueJediLabelScale,
@@ -1896,15 +1897,15 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
                                0
                        ? "$"
                        : "X");
-          FUN_006c2fd0(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
-                       g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f,
-                       (u8)(phase * 128.0));
+          Text3DEx(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
+                   g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f,
+                   (u8)(phase * 128.0));
         }
       }
       x = HubAreaPanelX[0];
       if (x > -99.0f) {
-        FUN_00496440(*(u8 *)(g_unk009c59cc + area_index * 12 + 0x77dd), x,
-                     HubEpisodeTitleY, 10, phase);
+        Hub_DrawMiniKitCount(*(u8 *)(g_unk009c59cc + area_index * 12 + 0x77dd),
+                             x, HubEpisodeTitleY, 10, phase);
       }
       x = HubAreaPanelX[2];
       if (x > -99.0f) {
@@ -1924,8 +1925,8 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
       x = HubAreaPanelX[5];
       if (x > -99.0f) {
         g_unk009c974c = 1;
-        FUN_00496440(EpCharKitCount, x, HubEpisodeTitleY, EpCharKitTotal,
-                     phase);
+        Hub_DrawMiniKitCount(EpCharKitCount, x, HubEpisodeTitleY,
+                             EpCharKitTotal, phase);
       }
     }
   } else if (*(i8 *)(area + 0x8f) != -1 &&
@@ -1942,8 +1943,8 @@ void FUN_00496b60(f32 phase, i32 area_index, i32 flag) {
 static void Hub_DrawCounter(i32 cur, f32 x, f32 y, i32 max, f32 a) {
   char buf[32];
   NuSPrintf(buf, "%i/%i", cur, max);
-  FUN_006c2fd0(buf, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
-               g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(a * 128.0));
+  Text3DEx(buf, x, y, 1.0f, g_unk00966834 * g_unk0093ea0c, g_unk00966834,
+           g_unk00966834, 0, 0xff, 0, 0x7f, (u8)(i32)(a * 128.0));
   FUN_0040150a(x, g_unk00966830 + y - g_unk00966838, 100, 100,
                NuSinApprox((i32)(i64)(a * 16384.0)), 1.0f, a, 0);
 }
@@ -2391,7 +2392,7 @@ struct Hub4988f0Obj {
   Hub4988f0Inner *inner; // 0x18
 };
 i32 Episode_CountOpenAreas(i32 episode, i32 area);
-void FUN_0060cfb0();
+void MakeMenuPacket();
 void Hint_CancelCurrent(void);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 extern Hub4988f0Obj *g_unk00acb6c8;
@@ -2413,7 +2414,7 @@ i32 Unk_00498890(HINT *hint) {
 // FUNCTION: LEGOBATMAN 0x004988f0
 void Unk_004988f0(Hub4988f0Obj *obj) {
   if (obj && obj->inner && Episode_CountOpenAreas(obj->inner->episode, -1)) {
-    FUN_0060cfb0();
+    MakeMenuPacket();
     g_unk00acb6c8 = obj;
     NewMenuBatte(0x10, -1, -1);
     Hint_CancelCurrent();
@@ -2499,8 +2500,8 @@ static void Hub_DrawEpisodeStats(i32 index, f32 phase) {
         FUN_0040150a(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                      100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
         sprintf(text, "%i/%i", EpStoryBuildUpCount, EpStoryBuildUpTotal);
-        FUN_006c2fd0(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
-                     g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
+        Text3DEx(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834, g_unk00966834,
+                 g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
         SmartTextEx(
             TTab[g_unk009cd8d8], x, HubTrueJediLabelOffset + HubEpisodeTitleY,
             1.0f, HubTrueJediLabelScale, HubTrueJediLabelScale,
@@ -2513,8 +2514,8 @@ static void Hub_DrawEpisodeStats(i32 index, f32 phase) {
         FUN_0040150a(x2, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                      100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
         sprintf(text, "%i/%i", EpFreePlayBuildUpCount, EpFreePlayBuildUpTotal);
-        FUN_006c2fd0(text, x2, HubEpisodeTitleY, 1.0f, g_unk00966834,
-                     g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
+        Text3DEx(text, x2, HubEpisodeTitleY, 1.0f, g_unk00966834, g_unk00966834,
+                 g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
         SmartTextEx(
             TTab[g_unk009cd8dc], x2, HubTrueJediLabelOffset + HubEpisodeTitleY,
             1.0f, HubTrueJediLabelScale, HubTrueJediLabelScale,
@@ -2528,13 +2529,14 @@ static void Hub_DrawEpisodeStats(i32 index, f32 phase) {
         FUN_0040150a(x, HubEpisodeTitleY + g_unk00966830 - g_unk00966838, 100,
                      100, NuSinApprox((i32)(16384.0 * phase)), 1.0f, 1.0f, 0);
         sprintf(text, "%i/%i", EpBuildUpCount, EpBuildUpTotal);
-        FUN_006c2fd0(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834,
-                     g_unk00966834, g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
+        Text3DEx(text, x, HubEpisodeTitleY, 1.0f, g_unk00966834, g_unk00966834,
+                 g_unk00966834, 0, 0xff, 0, 0x7f, alpha);
       }
     }
     f32 px = HubAreaPanelX[0];
     if (px > -99.0f) {
-      FUN_00496440(EpMiniKitCount, px, HubEpisodeTitleY, EpMiniKitTotal, phase);
+      Hub_DrawMiniKitCount(EpMiniKitCount, px, HubEpisodeTitleY, EpMiniKitTotal,
+                           phase);
     }
     px = HubAreaPanelX[2];
     if (px > -99.0f) {
@@ -2549,7 +2551,8 @@ static void Hub_DrawEpisodeStats(i32 index, f32 phase) {
     px = HubAreaPanelX[5];
     if (px > -99.0f) {
       g_unk009c974c = 1;
-      FUN_00496440(EpCharKitCount, px, HubEpisodeTitleY, EpCharKitTotal, phase);
+      Hub_DrawMiniKitCount(EpCharKitCount, px, HubEpisodeTitleY, EpCharKitTotal,
+                           phase);
     }
   }
   if (episode->text_id != -1) {
@@ -3545,13 +3548,15 @@ static void Hub_DrawMiniKitPanel(i32 index, f32 phase) {
     text = title;
   } else if (*(u8 *)(save + 0x77dd) > 0) {
     scale = HubEpisodeSubtitleSize;
-    FUN_00496440(*(u8 *)(save + 0x77dd), 0.0f, HubEpisodeTitleY, 10, phase);
+    Hub_DrawMiniKitCount(*(u8 *)(save + 0x77dd), 0.0f, HubEpisodeTitleY, 10,
+                         phase);
     text = TTab[*(i16 *)(area + 0x78)];
   } else if (g_unk009c9130 != 0) {
     const i32 episode = *(i8 *)(area + 0x8e);
     if (episode != -1 && *(i8 *)(area + 0x8f) != -1) {
       scale = HubEpisodeSubtitleSize;
-      FUN_00496440(*(u8 *)(save + 0x77dd), 0.0f, HubEpisodeTitleY, 10, phase);
+      Hub_DrawMiniKitCount(*(u8 *)(save + 0x77dd), 0.0f, HubEpisodeTitleY, 10,
+                           phase);
       NuSPrintf(title, "%s, %s %i",
                 TTab[*(i16 *)(*(char **)&EDataList + episode * 0x20)],
                 TTab[g_unk009cd728],
@@ -3562,7 +3567,8 @@ static void Hub_DrawMiniKitPanel(i32 index, f32 phase) {
     }
   } else if (*(u8 *)(save + 0x77da) != 0) {
     scale = HubEpisodeSubtitleSize;
-    FUN_00496440(*(u8 *)(save + 0x77dd), 0.0f, HubEpisodeTitleY, 10, phase);
+    Hub_DrawMiniKitCount(*(u8 *)(save + 0x77dd), 0.0f, HubEpisodeTitleY, 10,
+                         phase);
     sprintf(title, "%s", TTab[*(i16 *)(area + 0x78)]);
     text = title;
   } else {
@@ -3622,9 +3628,9 @@ static void HubDrawSuperBonusStats(HubStatsArea *area, f32 alpha) {
                       ->area_save[area->index]
                       .challenge_trial_time,
                   1, 1, 1, text);
-    FUN_006c2fd0(text, 0.0f, HubEpisodeTitleY, 1.0f, HubEpisodeSubtitleSize,
-                 HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0, 255, 255,
-                 255, opacity);
+    Text3DEx(text, 0.0f, HubEpisodeTitleY, 1.0f, HubEpisodeSubtitleSize,
+             HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0, 255, 255, 255,
+             opacity);
     if (EpisodeGoldBrickForSuperBonus != 0) {
       Hub_DrawImportantBrick(181, 0.0f, (f32)(HubEpisodeTitleY + 0.125), alpha,
                              -1, -1);
@@ -3670,9 +3676,9 @@ static void HubDrawBonusStats(f32 alpha, i32 area, i32 episode, i32 mode) {
                 1.0f, HubEpisodeTitleSize, HubEpisodeTitleSize,
                 HubEpisodeTitleSize, 0, 191, 0, 127, 0.7f, 1, NULL, 0, opacity);
     Text_MakeScore(*(u32 *)(g_unk009c59cc + episode * 12 + 0x7b3c), score);
-    FUN_006c2fd0(score, 0.4f, HubEpisodeTitleY, 1.0f, HubEpisodeSubtitleSize,
-                 HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0, 255, 255,
-                 255, opacity);
+    Text3DEx(score, 0.4f, HubEpisodeTitleY, 1.0f, HubEpisodeSubtitleSize,
+             HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0, 255, 255, 255,
+             opacity);
     break;
   case 1:
     if (character_area == -1) {
@@ -3698,9 +3704,9 @@ static void HubDrawBonusStats(f32 alpha, i32 area, i32 episode, i32 mode) {
                 HubEpisodeTitleSize, HubEpisodeTitleSize, HubEpisodeTitleSize,
                 0, 191, 0, 127, 0.7f, 1, NULL, 0, opacity);
     Text_MakeTime(time, 1, 1, 1, text);
-    FUN_006c2fd0(text, x, HubEpisodeTitleY, 1.0f, HubEpisodeSubtitleSize,
-                 HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0, 255, 255,
-                 255, opacity);
+    Text3DEx(text, x, HubEpisodeTitleY, 1.0f, HubEpisodeSubtitleSize,
+             HubEpisodeSubtitleSize, HubEpisodeSubtitleSize, 0, 255, 255, 255,
+             opacity);
   } else {
     i32 total = 0;
     i32 count = 0;
@@ -3739,7 +3745,7 @@ extern f32 g_unk00ad7300;
 extern i32 last_hub_area;
 extern f32 MainRenderTime;
 void FUN_00496b60(f32 alpha, i32 area, i32 flag);
-i32 GetPrevMenuID(void);
+i32 GetParentMenuID(void);
 
 // FUNCTION: LEGOBATMAN 0x0049a810
 void HubDrawSelectMode(void) {
@@ -3784,7 +3790,7 @@ void HubDrawSelectMode(void) {
                g_unk00943814, STATSPOSY, 0.0f, g_unk00943810, 0x84,
                second_alpha, second_alpha, 1, 0);
 
-  if (GetPrevMenuID() == 0x10) {
+  if (GetParentMenuID() == 0x10) {
     HubDrawSelectModeMenu(1, g_unk00ad7300 * alpha);
   } else {
     if (MainRenderTime <= 0.0f) {
@@ -3893,19 +3899,19 @@ void HubDrawBonusMode(void) {
         horizontal_alpha = 128;
       }
       const f32 left = HubBlipL[player] > 0.0f ? 0.015000001f : 0.0f;
-      FUN_006c2fd0("<", (f32)(x - 0.05000000074505806 - left), y, 1.0f, 0.5f,
-                   0.5f, 0.5f, 0, colour, colour, colour, horizontal_alpha);
+      Text3DEx("<", (f32)(x - 0.05000000074505806 - left), y, 1.0f, 0.5f, 0.5f,
+               0.5f, 0, colour, colour, colour, horizontal_alpha);
       const f32 right = HubBlipR[player] > 0.0f ? 0.015000001f : 0.0f;
-      FUN_006c2fd0(">", (f32)(x + 0.05000000074505806 + right), y, 1.0f, 0.5f,
-                   0.5f, 0.5f, 0, colour, colour, colour, horizontal_alpha);
+      Text3DEx(">", (f32)(x + 0.05000000074505806 + right), y, 1.0f, 0.5f, 0.5f,
+               0.5f, 0, colour, colour, colour, horizontal_alpha);
       const f32 up = HubBlipU[player] > 0.0f ? -0.021000002f : 0.0f;
-      FUN_006c2fd0(g_unk00936e6c, x, (f32)(y - (-0.07000000029802322) - up),
-                   1.0f, 0.5f, 0.5f, 0.5f, 0, colour, colour, colour,
-                   g_unk009c9170 != 0 ? 128 : 32);
+      Text3DEx(g_unk00936e6c, x, (f32)(y - (-0.07000000029802322) - up), 1.0f,
+               0.5f, 0.5f, 0.5f, 0, colour, colour, colour,
+               g_unk009c9170 != 0 ? 128 : 32);
       const f32 down = HubBlipD[player] > 0.0f ? -0.021000002f : 0.0f;
-      FUN_006c2fd0(g_unk00936e70, x, (f32)(y - 0.07000000029802322 + down),
-                   1.0f, 0.5f, 0.5f, 0.5f, 0, colour, colour, colour,
-                   g_unk009c9170 >= 4 ? 32 : 128);
+      Text3DEx(g_unk00936e70, x, (f32)(y - 0.07000000029802322 + down), 1.0f,
+               0.5f, 0.5f, 0.5f, 0, colour, colour, colour,
+               g_unk009c9170 >= 4 ? 32 : 128);
     }
   }
   DrawPlayerIconPrompts(HubMissionActive0, g_unk009cd8bc, prompt_alpha, -1,
@@ -4375,7 +4381,7 @@ void HubDrawFreePlaySelect(void) {
         frame = 0x84;
       } else {
         const i32 index =
-            Collection_FindIndex(model, collection->list, collection->count);
+            InCollectList_Index(model, collection->list, collection->count);
         if (index == -1) {
           continue;
         }
@@ -4453,9 +4459,9 @@ u16 SeekRot(u16 current, u16 target, f32 rate);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
-void FUN_005c1d80(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
-                  i32 object_, i32 excluded, i32 excluded_count,
-                  f32 speed_multiplier, i32 flags);
+void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
+              i32 object_, i32 excluded, i32 excluded_count,
+              f32 speed_multiplier, i32 flags);
 struct AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
 extern i32 AREACOUNT;
 
@@ -4649,8 +4655,8 @@ void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
       }
     }
     if (count[i] > 0 && kit->displayed_count > 0) {
-      FUN_005c1d80(&kit->center, kit->radius, (i32)&kit->min, (i32)&kit->max, 0,
-                   0, 0, 2.5f, 5);
+      PushAway(&kit->center, kit->radius, (i32)&kit->min, (i32)&kit->max, 0, 0,
+               0, 2.5f, 5);
       AIAntinodeCreateSingleFrame(&kit->center, kit->radius);
     }
   }
@@ -4751,7 +4757,7 @@ void Hub_UpdateKit(void) {
       }
       if (g_unk00acb6dc != 0 && (pad->pressed & g_unk0095f778) != 0) {
         if (FUN_00499d70() != 0) {
-          FUN_0060cfb0();
+          MakeMenuPacket();
           Hint_CancelCurrent();
           NewMenuBatte(0xf, 1, -1);
           g_unk009c9700 = 1;
@@ -5077,7 +5083,7 @@ void HubUpdateSelectMode(void) {
   i32 first;
   i32 second;
   if (g_unk00a97d70 > 0.0f ||
-      (MainRenderTime > 0.0f && GetPrevMenuID() != 0x10)) {
+      (MainRenderTime > 0.0f && GetParentMenuID() != 0x10)) {
     return;
   }
   const i32 area = *(i8 *)(LDataList + hub_new_level * 0x150 + 0xab);
@@ -5150,7 +5156,7 @@ void HubUpdateSelectMode(void) {
       g_unk009c909c = 0.6f;
     } else if (cancel) {
       GameAudio_PlaySfx(0x44, NULL, 0, 0);
-      if (GetPrevMenuID() == 0x10) {
+      if (GetParentMenuID() == 0x10) {
         BackupMenu();
         return;
       }

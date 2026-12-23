@@ -150,7 +150,7 @@ void FUN_006e84e0(i32 a, f32 x, f32 y, f32 z, f32 w, i32 b) {
 // FUNCTION: LEGOBATMAN 0x006e8570
 void __stdcall Unk_006e8570(int a, int b) {}
 
-extern void FUN_006e47f0(PC_EFFECT_TEXTURE *tex);
+extern void NuEffectTexDestroy(PC_EFFECT_TEXTURE *tex);
 extern void FUN_006ffb50();
 // GLOBAL: LEGOBATMAN 0x029dcc0c
 extern nueffecttex_s *g_unk029dcc0c;
@@ -158,8 +158,8 @@ extern nueffecttex_s *g_unk029dcc0c;
 // FUNCTION: LEGOBATMAN 0x006e8480
 void FUN_006e8480() {
   FUN_006ffb50();
-  FUN_006e47f0((PC_EFFECT_TEXTURE *)g_unk029dcc08);
-  FUN_006e47f0((PC_EFFECT_TEXTURE *)g_unk029dcc0c);
+  NuEffectTexDestroy((PC_EFFECT_TEXTURE *)g_unk029dcc08);
+  NuEffectTexDestroy((PC_EFFECT_TEXTURE *)g_unk029dcc0c);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e8580
@@ -172,7 +172,7 @@ void PC_EFFECT_SURFACE::Reset() {
     surface = 0;
   }
   if (texture != 0 && owns_texture) {
-    FUN_006e47f0(texture);
+    NuEffectTexDestroy(texture);
   }
   texture = 0;
   owns_texture = 0;
@@ -393,7 +393,8 @@ struct Unk006e8d00Tga {
 
 // GLOBAL: LEGOBATMAN 0x029dcc1c
 extern u32 g_unk029dcc1c;
-extern "C" void PCDeviceUnk00531350(void *data, u32 size, void *dest);
+extern "C" void d3dxCreateTextureFromFileInMemory(void *data, u32 size,
+                                                  void *dest);
 
 // A 64x64 BGRA image of random unit vectors (x, y in b, g, noise in r).
 struct Unk006e8d00Obj {
@@ -430,7 +431,7 @@ void Unk006e8d00Obj::Unk006e8d00(i32 a, i32 b) {
     f32 q = (f32)rv / 32767.0;
     p[i + 2] = (u8)(q * 255.0);
   }
-  PCDeviceUnk00531350(&tga, 0x4012, &g_unk029dcc1c);
+  d3dxCreateTextureFromFileInMemory(&tga, 0x4012, &g_unk029dcc1c);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e8ea0

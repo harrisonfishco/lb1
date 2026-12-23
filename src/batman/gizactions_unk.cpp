@@ -126,8 +126,8 @@ void FUN_0060efc0(i32 idx);
 extern i32 FreePlay;
 
 // FUNCTION: LEGOBATMAN 0x00483510
-void GizActions_FreeplayLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
-                              char **params, int count) {
+void GizActions_GoToNewLevel(GIZFLOW_s *unused0, FLOWBOX_s *unused1,
+                             char **params, int count) {
   LEVELDATA_s483510 *level = 0;
   LEVELDATA_s483510 *freeplay_level = 0;
   char *cutscene = 0;
@@ -397,8 +397,8 @@ void GizActions_CanReleaseTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box,
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 char *NuSpecialGetInstAnim(nuhspecial_s *sp);
-void FUN_00632630(void *list, i32 index, void *special);
-void SetEntryFlag1(void *list, i32 index, i32 on);
+void Rail_SetRailSpecial(void *list, i32 index, void *special);
+void Rail_SetJump(void *list, i32 index, i32 on);
 
 // FUNCTION: LEGOBATMAN 0x00484c00
 void GizActions_SetRailSpecial(void *flow, void *box, char **params,
@@ -426,12 +426,12 @@ void GizActions_SetRailSpecial(void *flow, void *box, char **params,
     if (name != 0) {
       if (NuSpecialExistsFn(&special)) {
         *(f32 *)(NuSpecialGetInstAnim(&special) + 0x4c) = 1.0f;
-        FUN_00632630(*(void **)(world + 0x528c), player_id, &special);
+        Rail_SetRailSpecial(*(void **)(world + 0x528c), player_id, &special);
       } else {
-        FUN_00632630(*(void **)(world + 0x528c), player_id, 0);
+        Rail_SetRailSpecial(*(void **)(world + 0x528c), player_id, 0);
       }
     }
-    SetEntryFlag1(*(void **)(world + 0x528c), player_id, jump);
+    Rail_SetJump(*(void **)(world + 0x528c), player_id, jump);
   }
 }
 

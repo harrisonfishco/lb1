@@ -14,7 +14,7 @@ i32 NuFParGetWordW(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 int NuStrLenW(const unsigned short *s);
-unsigned char *NuPadUtf8Encode(unsigned char *dst, unsigned short c);
+unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c);
 
 // FUNCTION: LEGOBATMAN 0x0059d850
 static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
@@ -54,7 +54,7 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
           if (length > 0) {
             table[index] = (char *)out;
             do {
-              out = NuPadUtf8Encode(out, *word);
+              out = NuUTF8CharFromUnicode(out, *word);
               word++;
               length--;
             } while (length > 0);
@@ -93,7 +93,7 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer,
                   *out++ = *word;
                 } else {
                   unsigned short c = *word;
-                  out = NuPadUtf8Encode(out, c);
+                  out = NuUTF8CharFromUnicode(out, c);
                 }
                 ++word;
               } while (--length > 0);

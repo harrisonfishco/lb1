@@ -871,7 +871,7 @@ NULISTLNK *NuListGetHead(NULISTHDR *list);
 i32 Unk_0062bf50(void *obj, i32 kind);
 void Unk_0062c880(void *obj, LEVER *lever, i32 kind);
 LEVER *Unk_0062c340(void *obj);
-void Unk_005d52f0(i32 hint);
+void Hint_SetComplete(i32 hint);
 
 // FUNCTION: LEGOBATMAN 0x005bb620
 void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
@@ -980,7 +980,7 @@ void Lever_MoveCode(WORLDINFO_s *world, GameObject_s *object) {
   obj->lever->pull = 0.0f;
   obj->lever->f7c = 0.0f;
   if (obj->b1fc & 0x80)
-    Unk_005d52f0(g_unk00960e08);
+    Hint_SetComplete(g_unk00960e08);
 }
 
 // FUNCTION: LEGOBATMAN 0x005bba50

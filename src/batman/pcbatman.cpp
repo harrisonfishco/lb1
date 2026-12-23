@@ -1431,8 +1431,8 @@ extern "C" void NuQFntSetScale(struct vufnt_s *font, f32 x, f32 y);
 extern "C" void NuQFntSetScale2d(struct vufnt_s *font, f32 x, f32 y);
 extern "C" f32 NuQFntBaseline(struct vufnt_s *font);
 f32 FUN_007106b0(struct vufnt_s *font, char *string);
-void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+              u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern "C" i32 PcControlWrapText(char *string, f32 max_width);
 
 // FUNCTION: LEGOBATMAN 0x00406f60
@@ -1456,8 +1456,8 @@ f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z,
     }
   }
   colour = ScaleAlpha(opacity, colour);
-  FUN_006c2fd0(string, x, y, z, scale_x, scale_y, 1.0f, alignment, colour,
-               colour >> 8, colour >> 16, colour >> 24);
+  Text3DEx(string, x, y, z, scale_x, scale_y, 1.0f, alignment, colour,
+           colour >> 8, colour >> 16, colour >> 24);
   return height;
 }
 
@@ -1823,7 +1823,7 @@ i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second,
 // FUNCTION: LEGOBATMAN 0x004084f0
 void PcControlDraw(void) { PcControlScreen.Draw(); }
 
-i32 NuPadUnk006d5df0(i32 i);
+i32 NuPadGetPort(i32 i);
 extern "C" i32 NuPadGetDeadzoneByPortPS(i32 port);
 extern "C" i32 PcInputAlternateDeadzone(i32 port);
 extern "C" void PcInputSuppressKeyOne(u8 key);
@@ -1855,7 +1855,7 @@ void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank,
     original_ports[i] = -1;
   }
   for (i32 i = 0; i < player_count; ++i) {
-    ports[i] = NuPadUnk006d5df0(i);
+    ports[i] = NuPadGetPort(i);
     original_ports[i] = ports[i];
     if (ports[i] == -1) {
       ports[i] = saved_ports[i];

@@ -486,8 +486,8 @@ inline void SceneInstance::operator delete(void *memory) {
 
 struct PortalRefOut;
 struct RiaScene;
-i32 Unk_00719c70(RiaScene *scene);
-void Unk_00719c90(PortalRefOut *out, RiaScene *scene, i32 idx);
+i32 NuGScnNumSpecials(RiaScene *scene);
+void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
 
 struct SceneSlotEntry {
   RiaScene *scene; // 0x00
@@ -514,7 +514,7 @@ void SceneObjectHelper::LoadSlot(u32 slot) {
   if (scene == NULL) {
     return;
   }
-  i32 count = Unk_00719c70(scene);
+  i32 count = NuGScnNumSpecials(scene);
   slots_9c[slot] = count;
   slots_1c[slot] = (u32)g_unk02a125cc->Alloc(
       count * 4, 1,
@@ -524,7 +524,7 @@ void SceneObjectHelper::LoadSlot(u32 slot) {
   for (i32 index = 0; index < (i32)slots_9c[slot]; index++) {
     SceneObject *object = new SceneObject(0);
     ((SceneObject **)slots_1c[slot])[index] = object;
-    Unk_00719c90((PortalRefOut *)&object->special, scene, index);
+    NuGScnGetSpecial((PortalRefOut *)&object->special, scene, index);
     object->attributes = 0x12400000;
     object->led_file = (char)slot;
     NuSpecialSetAppData(&object->special, object);
@@ -3788,8 +3788,8 @@ extern i32 g_unk02a141a8;
 // GLOBAL: LEGOBATMAN 0x02a141b0
 extern Unk007a4660Entry g_unk02a141b0[];
 
-void BeginUnk009d58f4Section(void);
-void EndUnk009d58f4Section(void);
+void NudxFw_D3DBeginCriticalSection(void);
+void NudxFw_D3DEndCriticalSection(void);
 extern "C" void
 PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements,
                                 IDirect3DVertexDeclaration9 **decl);
@@ -4078,10 +4078,10 @@ i32 FUN_007a46d0(i32 a, i32 b) {
     Unk007a46d0ElementSet(&elements[element_count], 0xff, 0, D3DDECLTYPE_UNUSED,
                           0, 0);
     record->key = descriptor;
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     PCDeviceCreateVertexDeclaration(
         elements, (IDirect3DVertexDeclaration9 **)&record->unknown_04);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
     record->unknown_08 = offset;
   }
   if (stride != NULL) {

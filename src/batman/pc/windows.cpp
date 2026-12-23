@@ -40,7 +40,7 @@ extern u8 g_mouseCursorBits[0x1080];
 // GLOBAL: LEGOBATMAN 0x009d1368
 extern CURSORMTL_s *g_mouseCursorMtl;
 
-i32 Unk00728220(CURSORTEX_s *tex);
+i32 NuTexCreateNative(CURSORTEX_s *tex);
 CURSORMTL_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(CURSORMTL_s *mtl);
 
@@ -51,7 +51,7 @@ void PCCreateMouseCursorMaterial() {
     memset(tex, 0, 0x80);
     tex->bits = g_mouseCursorBits;
     tex->size = 0x1080;
-    g_mouseCursorTid = Unk00728220(tex);
+    g_mouseCursorTid = NuTexCreateNative(tex);
   }
   g_mouseCursorMtl = NuMtlCreate(1);
   g_mouseCursorMtl->f54 = 1.0f;
@@ -77,7 +77,7 @@ extern i32 NuPrimCSPos;
 extern i32 NuPrimCoordSystemStack[];
 
 // FUNCTION: LEGOBATMAN 0x00527e40
-extern "C" void PcDrawMouseCursor(f32 size) {
+extern "C" void PCRenderMouseCursor(f32 size) {
   f32 x = PcInputMouseX();
   f32 y = PcInputMouseY();
   f32 width;
@@ -123,7 +123,7 @@ __declspec(dllimport) void __stdcall CoUninitialize(void);
 __declspec(dllimport) i32 __stdcall
 SystemParametersInfoA(u32 action, u32 param, void *data, u32 flags);
 __declspec(dllimport) u32 __stdcall SetThreadExecutionState(u32 flags);
-void FUN_00529c30();
+void NudxFw_ReleaseThumbnailScreenshotData();
 void NuRndrShutdown_00528ea0(void);
 void PcDestroyPlatform(void);
 void RelaunchMediaCenterIfNecessary();
@@ -132,7 +132,7 @@ void RelaunchMediaCenterIfNecessary();
 extern "C" __declspec(noinline) void FUN_00527f00(void) {
   g_PCSettings.FUN_00524330();
   DestroyWindow(g_hwnd_0ad31c4);
-  FUN_00529c30();
+  NudxFw_ReleaseThumbnailScreenshotData();
   NuRndrShutdown_00528ea0();
   PcDestroyPlatform();
   CoUninitialize();

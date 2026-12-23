@@ -582,11 +582,11 @@ public:
 void NuQFntDestroy(struct vufnt_s *fontp);
 void FUN_00665f10(Unk665f10 *o);
 void ClearLinkedCutSceneMusic(void *context);
-void Unk647660_Free(Unk647660Obj *o);
+void CharacterMiniKits_Dump(Unk647660Obj *o);
 void FUN_00648040(Unk00648040Obj *o);
 void CharScenes_LevelDump(CSWORLD_s *world);
 void CutScenes_Destroy(cutsys_s *system);
-void FUN_007325c0(Unk007325c0Obj *obj);
+void NuGScnRemove(Unk007325c0Obj *obj);
 void FUN_005819e0(i8 page);
 void FUN_00581b20(i8 page);
 void edpartStopPage(char page);
@@ -613,7 +613,7 @@ void edgraStartPage(i8 page);
 void TerrainPlatformOldUpdate(void);
 void TerrainPlatformNewUpdate(void);
 extern "C" void TerrainSetWallDeflectYScale(f32 scale);
-void FUN_0060ecd0(WORLDINFO_s *scene);
+void LevObj_FixUpPlatIDs(WORLDINFO_s *scene);
 void Unk_006ece40(void);
 void FUN_00738160(void *scene, f32 t);
 void FUN_00663910(void);
@@ -729,7 +729,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   TerrainPlatformOldUpdate();
   TerrainPlatformNewUpdate();
   TerrainSetWallDeflectYScale(1.0f);
-  FUN_0060ecd0(world);
+  LevObj_FixUpPlatIDs(world);
   if (g_unk00a28b4c == 0) {
     FUN_005360e0();
   }
@@ -848,12 +848,12 @@ void FUN_005c93b0(WORLDINFO *world) {
       ClearLinkedCutSceneMusic(world->cutscene_sys->records[i]->instance);
     }
   }
-  Unk647660_Free((Unk647660Obj *)world);
+  CharacterMiniKits_Dump((Unk647660Obj *)world);
   FUN_00648040((Unk00648040Obj *)world);
   CharScenes_LevelDump((CSWORLD_s *)world);
   CutScenes_Destroy(world->cutscene_sys);
   if (world->icons_scene != NULL) {
-    FUN_007325c0((Unk007325c0Obj *)world->icons_scene);
+    NuGScnRemove((Unk007325c0Obj *)world->icons_scene);
     world->icons_scene = NULL;
   }
   if (world->page_pp != -1) {
@@ -893,15 +893,15 @@ void FUN_005c93b0(WORLDINFO *world) {
   FUN_007329e0((int *)&world->ripple_mtls, 0);
   FUN_00656610((RippleMtlOwner *)world);
   if (world->current_gscn != NULL) {
-    FUN_007325c0((Unk007325c0Obj *)world->current_gscn);
+    NuGScnRemove((Unk007325c0Obj *)world->current_gscn);
     world->current_gscn = NULL;
   }
   if (world->unk148 != NULL) {
-    FUN_007325c0((Unk007325c0Obj *)world->unk148);
+    NuGScnRemove((Unk007325c0Obj *)world->unk148);
     world->unk148 = NULL;
   }
   if (world->unk144 != NULL) {
-    FUN_007325c0((Unk007325c0Obj *)world->unk144);
+    NuGScnRemove((Unk007325c0Obj *)world->unk144);
     world->unk144 = NULL;
   }
   world->unk110 = 0;
@@ -979,7 +979,7 @@ extern int g_unk00aca34c;
 extern int g_unk009608a8;
 
 // FUNCTION: LEGOBATMAN 0x005c9800
-void FUN_005c9800(void) {
+void WorldInfo_ClearAllIfScreenFaded(void) {
   if (LastLData == g_unk00aca8a8 || g_unk009cae34 != 0 ||
       g_unk009629c4 != g_unk00aca34c || g_unk00940f40 == 0) {
     FUN_005c9620(WorldInfo, -1);
@@ -988,16 +988,16 @@ void FUN_005c9800(void) {
   }
 }
 
-extern void BeginUnk009d58f4Section(void);
-extern void EndUnk009d58f4Section(void);
+extern void NudxFw_D3DBeginCriticalSection(void);
+extern void NudxFw_D3DEndCriticalSection(void);
 extern void PCDeviceSetDefaultRenderStates(void);
 extern i32 FUN_005fa160(i32 area);
 void FUN_00401866(void *w);
 // FUNCTION: LEGOBATMAN 0x005c9860
 void FUN_005c9860(void) {
-  BeginUnk009d58f4Section();
+  NudxFw_D3DBeginCriticalSection();
   PCDeviceSetDefaultRenderStates();
-  EndUnk009d58f4Section();
+  NudxFw_D3DEndCriticalSection();
   i32 a = g_unk009629c4;
   if (a == -1 ||
       (!(*(u8 *)(ADataList + a * 0xbc + 0x7c) & 8) && FUN_005fa160(a) != 0)) {

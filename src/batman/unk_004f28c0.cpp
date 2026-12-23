@@ -451,8 +451,8 @@ i32 qrand(void);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 flags);
 void NewBuzzFrames(void *pad, i32 frames, i32 arg);
-void Unk_005d52f0(i32 id);
-i32 FUN_005cfd10(char *obj);
+void Hint_SetComplete(i32 id);
+i32 ObjLandReady(char *obj);
 // GLOBAL: LEGOBATMAN 0x00937270
 extern CHEAT_s g_unk00937270;
 // GLOBAL: LEGOBATMAN 0x00937290
@@ -605,10 +605,10 @@ void FUN_004f37e0(void *w, GameObject_s *o2) {
         GizmoBlowupBlowup(blowup, 1, 6, 1, 0, 1);
         NewBuzzFrames(*(void **)PTR(obj, 0x112c), 2, 0);
         if (*(u8 *)(obj + 0x1fc) & 0x80)
-          Unk_005d52f0(g_unk00960e1c);
+          Hint_SetComplete(g_unk00960e1c);
       }
     }
-  } else if (U8(obj, 0x24d) != 0 && FUN_005cfd10(obj) != 0 &&
+  } else if (U8(obj, 0x24d) != 0 && ObjLandReady(obj) != 0 &&
              (*(u32 *)(PTR(obj, 0x112c) + 8) & g_unk0095f730)) {
     u16 id, id2;
     U8(obj, 0x9db) = 0x54;

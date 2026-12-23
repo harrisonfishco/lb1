@@ -9,7 +9,7 @@ struct nueffecttex_s;
 
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
                                               i32 format, i32 usage);
-void Unk006e47f0(nueffecttex_s *tex); // releases the effect texture
+void NuEffectTexDestroy(nueffecttex_s *tex); // releases the effect texture
 
 struct NuPostFilterGen {
   NuPostFilterGen() : enabled(false) {}
@@ -74,7 +74,7 @@ void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {
 
 // FUNCTION: LEGOBATMAN 0x007013a0
 void NuMotionAccumFilterGen::destroyTextureResources() {
-  Unk006e47f0(accumulation_texture);
+  NuEffectTexDestroy(accumulation_texture);
 }
 
 f32 NuPowCached(f32 x, f32 y);

@@ -81,7 +81,7 @@ void Unk00603f10(void *anim_set, nuhspecial_s *special, f32 a, f32 b, i32 c,
                  i32 d);
 
 // FUNCTION: LEGOBATMAN 0x00662ac0
-GIZMO_s *GizSpecial_AddByName(void *unused, char *name) {
+GIZMO_s *createGizSpecial(void *unused, char *name) {
   WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
   nuhspecial_s special;
   char gizmo_name[0x20];

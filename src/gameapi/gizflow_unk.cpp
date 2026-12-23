@@ -676,7 +676,7 @@ typedef struct GIZMO_s GIZMO;
 GIZMO *createGizTimer(void *unused, f32 time, i32 random_time, char *name);
 GIZMO *createGizRandom(void *unused, i32 output_count, i32 *output_weights,
                        char *name);
-GIZMO_s *GizSpecial_AddByName(void *unused, char *name);
+GIZMO_s *createGizSpecial(void *unused, char *name);
 GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 void Unk_00653450(void);
 int NuStrNCat(char *dst, const char *src, int n);
@@ -755,7 +755,7 @@ void xGizmo(NUFPAR *parser) {
         NULL, load_r_noutputs, load_r_outputChance, load_gizmoname);
   } else if (load_gizmotype == gizspecial_gizmotype_id) {
     data->gizmos[data->gizmo_count]->gizmo =
-        GizSpecial_AddByName(NULL, load_gizmoname);
+        createGizSpecial(NULL, load_gizmoname);
     if (data->gizmos[data->gizmo_count]->gizmo != NULL) {
       NuStrCpy(data->gizmos[data->gizmo_count]->name,
                gizmotypes->types[load_gizmotype].prefix);

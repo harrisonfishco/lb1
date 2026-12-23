@@ -651,7 +651,7 @@ struct PART_s;
 void PartStop_Flickerer(PART_s *part);
 i32 FUN_005f7d00(PART_s *part);
 void FUN_00401a0a(void);
-void FUN_00636080(struct Unk00636080Obj *o);
+void PartUpdate_Heart(struct Unk00636080Obj *o);
 void FUN_005f8a00(void);
 void FUN_005f8a10(void);
 void FUN_0048cf80(void);
@@ -679,7 +679,7 @@ void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e) {
   if (VehicleArea == 0) {
     p.f40 = (void *)FUN_005f8a10;
   }
-  p.f4c = (u32)FUN_00636080;
+  p.f4c = (u32)PartUpdate_Heart;
   p.f3c = (void *)FUN_00401a0a;
   p.flags = 0x256;
   if (FUN_006338d0(w) != 0 &&
@@ -789,7 +789,7 @@ u32 GizmoBlowups_TotalScore(void *world);
 u32 GizBuildIts_TotalScore(void *world);
 i32 FUN_004028c4(void *world);
 i32 FUN_005b9aa0(void *world);
-i32 TurretSumCounts(void *world);
+i32 GizTurrets_TotalScore(void *world);
 i32 FUN_00401aaf(void);
 
 extern f32 g_unk0093e578;
@@ -850,7 +850,7 @@ i32 FUN_0048da20(char *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4, i32 *o5,
   total += v;
   if (o5)
     *o5 = v;
-  v = TurretSumCounts(world);
+  v = GizTurrets_TotalScore(world);
   total += v;
   if (o6)
     *o6 = v;

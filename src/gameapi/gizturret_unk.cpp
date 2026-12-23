@@ -1037,7 +1037,7 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 nuvec_s *position, nuvec_s *direction, f32 unused,
                 i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
                 i32 random_types, i32 panel);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 void NewBuzz(void *pad, f32 duration, i32 a);
 extern void *GameCam;
 extern nuvec_s g_unk0095fd20;
@@ -1104,7 +1104,7 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
     }
     if ((*(u32 *)(t + 0x108) & 0x4000) && !(*(u32 *)(t + 0x108) & 0x10) &&
         g_unk00960d98 != -1) {
-      Unk_005d52f0(g_unk00960d98);
+      Hint_SetComplete(g_unk00960d98);
     }
   } else if (player != -1 && (Player[player]->flags & 0x80) != 0) {
     NewBuzz(Player[player]->pad->bound_pad, 0.1f, 0);
@@ -1400,7 +1400,7 @@ i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system,
 }
 
 // FUNCTION: LEGOBATMAN 0x00662870
-i32 TurretSumCounts(TurretOwnerView *owner) {
+i32 GizTurrets_TotalScore(TurretOwnerView *owner) {
   i32 sum = 0;
   TurretListView *l = owner->list;
   if (l != NULL) {

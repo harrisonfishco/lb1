@@ -535,8 +535,8 @@ Unk0062c540Target *FUN_0062c540(Unk0062c540Obj *o);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 void FUN_004013ca(void *a, void *b, i32 c);
 i32 Unk_objInNetWaitContext004019ba(void *obj, i32 context);
-i32 FUN_005cfd10(char *obj);
-void Unk_005d52f0(i32 id);
+i32 ObjLandReady(char *obj);
+void Hint_SetComplete(i32 id);
 char *FUN_0066cc20(char *o, f32 d, void *t);
 extern nuvec_s g_unkab056c;
 
@@ -692,7 +692,7 @@ void FUN_0066d190(char *o, i32 arg2) {
       return;
     if (!(O66D(u8, 0x1fc) & 0x80) && O66D(u8, 0x1420) != 3)
       return;
-    if (!FUN_005cfd10(o)) {
+    if (!ObjLandReady(o)) {
       if (g_unk009604a4 == -1 || O66D(i8, 0x9db) != g_unk009604a4) {
         if (!Unk_objInNetWaitContext004019ba(o, g_unk00960544))
           return;
@@ -740,8 +740,8 @@ void FUN_0066d190(char *o, i32 arg2) {
       PlayGruntSfx((GameObject_s *)o);
       GameCam_Blend(0, 0.5f, 0.0f, 1);
       if (O66D(u8, 0x1fc) & 0x80) {
-        Unk_005d52f0(g_unk00960dc0);
-        Unk_005d52f0(g_unk00960dc4);
+        Hint_SetComplete(g_unk00960dc0);
+        Hint_SetComplete(g_unk00960dc4);
       }
       O66D(i16, 0x9d0) = g_unk00961a48;
       O66D(u8, 0x9d9) = 0;

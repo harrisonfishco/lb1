@@ -492,7 +492,7 @@ i32 Text_GetMaxOverallStrings(void) { return Text_MaxStrings_Overall; }
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // FUNCTION: LEGOBATMAN 0x0059dea0
-void Text_ExpandButtons(char *src, char *dst) {
+void Text_ExpandAllButtonStrings(char *src, char *dst) {
   char button[0x40];
   char name[0x100];
   i32 n;
@@ -693,7 +693,7 @@ void NuQFntPopPrintMode(void);
 i32 NuQFntSetCoordinateSystem(i32 mode);
 void NuQFntSetColour(VUFNT *font, u32 colour);
 void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale);
-f32 NuQFntStringWidthUnk(VUFNT *font, u16 *str);
+f32 NuQFntPrintLenW(VUFNT *font, u16 *str);
 void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 void NuQFntPrintW(VUFNT *font, u16 *text);
 f32 NuQFntHeight(VUFNT *font);
@@ -856,32 +856,32 @@ void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
       NuQFntSetScale(QFont3DZ, TextCrawlScaleX, TextCrawlScaleY);
     }
     Text3DStringEncode(lines[0], encoded);
-    NuQFntMove(QFont3DZ, (f32)(-NuQFntStringWidthUnk(QFont3DZ, encoded) * 0.5),
-               y, 0.0f);
+    NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y,
+               0.0f);
     NuQFntPrintW(QFont3DZ, encoded);
     y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
   }
   if (lines[1] != NULL) {
     NuQFntSetScale(QFont3DZ, TextCrawlScaleX, (f32)(TextCrawlScaleY * 2.0));
     Text3DStringEncode(lines[1], encoded);
-    NuQFntMove(QFont3DZ, (f32)(-NuQFntStringWidthUnk(QFont3DZ, encoded) * 0.5),
-               y, 0.0f);
+    NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y,
+               0.0f);
     NuQFntPrintW(QFont3DZ, encoded);
     y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
   }
   if (lines[2] != NULL) {
     NuQFntSetScale(QFont3DZ, TextCrawlScaleX, TextCrawlScaleY);
     Text3DStringEncode(lines[2], encoded);
-    NuQFntMove(QFont3DZ, (f32)(-NuQFntStringWidthUnk(QFont3DZ, encoded) * 0.5),
-               y, 0.0f);
+    NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y,
+               0.0f);
     NuQFntPrintW(QFont3DZ, encoded);
     y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
   }
   if (lines[3] != NULL) {
     NuQFntSetScale(QFont3DZ, TextCrawlScaleX, (f32)(TextCrawlScaleY * 2.0));
     Text3DStringEncode(lines[3], encoded);
-    NuQFntMove(QFont3DZ, (f32)(-NuQFntStringWidthUnk(QFont3DZ, encoded) * 0.5),
-               y, 0.0f);
+    NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y,
+               0.0f);
     NuQFntPrintW(QFont3DZ, encoded);
     y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
   }

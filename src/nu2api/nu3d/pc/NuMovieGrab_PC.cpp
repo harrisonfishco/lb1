@@ -30,7 +30,7 @@ extern NUDISPLAYMODE *g_unk009d0eec; // display mode table
 // GLOBAL: LEGOBATMAN 0x009d0ef0
 extern i32 g_unk009d0ef0; // current display mode index
 
-void Unk006e47f0(void *shader);
+void NuEffectTexDestroy(void *shader);
 
 // GLOBAL: LEGOBATMAN 0x029f1b38
 extern void *g_nuInstSurfGeomUnk029f1b38;
@@ -39,8 +39,8 @@ extern void *g_nuInstSurfGeomUnk029f1b3c;
 
 // FUNCTION: LEGOBATMAN 0x006e8f20
 i32 NuInstSurfGeom::DestroyPS() {
-  Unk006e47f0(g_nuInstSurfGeomUnk029f1b38);
-  Unk006e47f0(g_nuInstSurfGeomUnk029f1b3c);
+  NuEffectTexDestroy(g_nuInstSurfGeomUnk029f1b38);
+  NuEffectTexDestroy(g_nuInstSurfGeomUnk029f1b3c);
   return 1;
 }
 
@@ -55,13 +55,13 @@ extern i32 g_nuScreenDumpUnk029d1050;
 // GLOBAL: LEGOBATMAN 0x029d1054
 extern i32 g_nuScreenDumpUnk029d1054;
 
-void Unk00529d40(i32 a, i32 b);
+void NudxFw_GrabThumbnailScreenshotAsBMP(i32 a, i32 b);
 void *Unk006dd970(char *name, i32 mode);
 i32 Unk00529c10();
 i32 Unk00529c20();
 void Unk006d3260(void *file, i32 a, i32 b);
 void Unk006dcb00(void *file);
-void Unk00529c30();
+void NudxFw_ReleaseThumbnailScreenshotData();
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
 
@@ -704,13 +704,14 @@ extern "C" void NuScreenDump(void) {
   char name[0x100];
   if (g_nuScreenDumpPending) {
     sprintf(name, "%s_%d.bmp", g_nuScreenDumpName, g_nuScreenDumpIndex);
-    Unk00529d40(g_nuScreenDumpUnk029d1050, g_nuScreenDumpUnk029d1054);
+    NudxFw_GrabThumbnailScreenshotAsBMP(g_nuScreenDumpUnk029d1050,
+                                        g_nuScreenDumpUnk029d1054);
     void *file = Unk006dd970(name, 1);
     if (file != NULL) {
       Unk006d3260(file, Unk00529c20(), Unk00529c10());
       Unk006dcb00(file);
     }
-    Unk00529c30();
+    NudxFw_ReleaseThumbnailScreenshotData();
     g_nuScreenDumpPending = 0;
   }
 }
@@ -744,7 +745,7 @@ i32 NuMovieGrabGetFrame(NUMOVIEGRABINFO *info) {
   i32 width = info->width;
   i32 height = info->height;
   u8 *bitmap = 0;
-  i32 size = g_d3dCoreGrab.Unk0052bbf0(width, height, &bitmap);
+  i32 size = g_d3dCoreGrab.SaveBackBufferAsBMPInMemory(width, height, &bitmap);
   if (size == *(i32 *)(bitmap + 2)) {
     u8 *pixels = bitmap + 0x36;
     if (info->bpp == 4) {
@@ -1710,7 +1711,7 @@ void FUN_006eb8c0(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006eb920
-void FUN_006eb920(u8 a, u8 b, f32 c, f32 *v) {
+void RndrStateSetConstAlphaTint(u8 a, u8 b, f32 c, f32 *v) {
   DAT_00b104a4 = c;
   DAT_00b104a1 = a;
   DAT_00b104a2 = b;

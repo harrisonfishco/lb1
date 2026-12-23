@@ -202,7 +202,7 @@ void Unk_InlineUser_backdrop_unk(f32 *v, f32 a, i32 i) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00658200
-i32 Backdrop_platformList(NUFPAR *parser) {
+i32 BackdropIsCurrentPlatform(NUFPAR *parser) {
   i32 n = 0;
   while (NuFParGetWord(parser) != 0) {
     n++;
@@ -254,7 +254,7 @@ void BackdropSys_Configure(BDWORLD_s *world, char *config) {
           NuFParInterpretWord(parser);
         }
       } else if (NuStrICmp(parser->word_buf, "backdrop_start") == 0 &&
-                 Backdrop_platformList(parser)) {
+                 BackdropIsCurrentPlatform(parser)) {
         g_unk00ad1bfc =
             &world->backdrop_sys->backdrops[world->backdrop_sys->count];
         inside = 1;

@@ -409,7 +409,7 @@ void GameAISysStartFrame(Ai446990Sys *system);
 void FUN_0048e060(void);
 void DoInput(WORLDINFO_s *world);
 i32 MenuAutosaveBusyCheck(void);
-menu_s *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
+menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 void PauseGame(i32 pad_index);
 void Unk_00535a80(i32 dolby_surround, i32 a);
 void FUN_005360e0();
@@ -472,7 +472,7 @@ void UpdateExplosions(void);
 void FUN_006381c0(i32 effect0, i32 effect1, i32 count);
 void UpdateRepeatSfx(void);
 void GizmoSysLateUpdate(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
-void FUN_00632480(List00632480 *list, f32 blend);
+void RailSys_Update(List00632480 *list, f32 blend);
 void FUN_0065ed40(char *obj);
 void FUN_00430ff0(List00430f60 *l, f32 dt);
 void UpdateRadios();
@@ -655,14 +655,14 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
         if (MenuAutosaveBusyCheck() == 0 &&
             g_unk0099e4e0[g_unk00ad69e4[g_unk0099e384].menu].id != 1 &&
             g_unk0099e4e0[g_unk00ad69e4[g_unk0099e384].menu].id != 4) {
-          NewMenu(0x3f3, 0, -1);
+          NewMenuBatte(0x3f3, 0, -1);
         } else {
           memcard_autosavedisabled = 0;
           memcard_autosaveenabled = 0;
         }
       } else if (world != 0 && world->current_level->bits.status) {
         if (g_unk00ad19e0->state == 0xb) {
-          NewMenu(0x3f3, 0, -1);
+          NewMenuBatte(0x3f3, 0, -1);
         }
       } else if (Paused == 0) {
         for (i = 0; i < 2; ++i) {
@@ -831,7 +831,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
                    world->game_debris_sys->entries[21].effect, 180);
       UpdateRepeatSfx();
       GizmoSysLateUpdate(world->gizmo_sys, world, FRAMETIME);
-      FUN_00632480((List00632480 *)world->f528c, FRAMETIME);
+      RailSys_Update((List00632480 *)world->f528c, FRAMETIME);
       FUN_0065ed40((char *)world);
       FUN_00430ff0(world->f5300, FRAMETIME);
       UpdateRadios();
@@ -1235,7 +1235,7 @@ void NuSoundSetScaledValue(f32 v);
 void FUN_0063f340(void);
 void GamePads_Init(void);
 void bgProcInit(void);
-void FUN_005a6050(i32 frames);
+void FinishLoop(i32 frames);
 void Text_InitLanguageList(LANGUAGEDATA_s *language_list);
 void Text_SetLanguage(void);
 void StartPerm(void);
@@ -1244,7 +1244,7 @@ void EndPerm(void);
 i32 FUN_00674a00(const char *name, void *buffer, void **end, f32 frameTime,
                  i32 (*callback)(void), f32 volume);
 void Unk004091f0(void);
-void FUN_00436c80(i32 flag);
+void Areas_OpenAll(i32 flag);
 void Hub_MakeModelList(AREADATA_s *area);
 void FUN_00434630();
 void NuFrameBegin(void);
@@ -1330,7 +1330,7 @@ i32 FUN_0041e150(i32 count);
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
 void FreeGameObjectLights();
 void FUN_004a9b20();
-void FUN_005c9800(void);
+void WorldInfo_ClearAllIfScreenFaded(void);
 i32 Game_Exit(i32 last_area);
 
 static __forceinline void NuRndrSwapStreamBuffers004b01d0(void) {
@@ -1379,7 +1379,7 @@ i32 Batte_main(i32 argc, char **argv) {
   FUN_0063f340();
   GamePads_Init();
   bgProcInit();
-  FUN_005a6050(2);
+  FinishLoop(2);
   Text_InitLanguageList(g_unk00944cd0);
   ((void (*)(i32, i32))Text_SetLanguage)(-1, 0);
   StartPerm();
@@ -1395,12 +1395,12 @@ i32 Batte_main(i32 argc, char **argv) {
         g_unk00936e80[0].name, &g_unk00a958bc, (void **)&g_unk00a958c0,
         g_unk00a95fe4, 0, (f32)(g_unk009c59cc->options.music_volume / 10.0),
         g_unk009c59cc->options.widescreen);
-    FUN_005a6050(2);
+    FinishLoop(2);
     Unk004091f0();
     g_unk00960894 = saved_world;
   }
   if (g_unk009cac00 != 0) {
-    FUN_00436c80(0);
+    Areas_OpenAll(0);
   }
   if (g_unk00aca8c4 == -1) {
     g_unk00aca8c4 = 0;
@@ -1447,7 +1447,7 @@ i32 Batte_main(i32 argc, char **argv) {
         (g_unk00aca898->flags & 0x400) != 0 &&
         (g_unk009629c4 == -1 || (!g_unk00aca554[g_unk009629c4].ending &&
                                  !g_unk00aca554[g_unk009629c4].hub))) {
-      FUN_005a6050(2);
+      FinishLoop(2);
     }
     ResetAndInitGameAISys();
     InitObstacleCallbacks();
@@ -1716,7 +1716,7 @@ i32 Batte_main(i32 argc, char **argv) {
       NuPause(0);
       ViewCamSetActive(0, 0);
       if (g_unk009c5a10 == 0 && g_unk00ad31bc == 0) {
-        FUN_005a6050(2);
+        FinishLoop(2);
       }
       g_unk0095f834 = 1;
       Unk_00535b70();
@@ -1872,7 +1872,7 @@ i32 Batte_main(i32 argc, char **argv) {
       NuMemDumpFn(0);
     }
     MenuReset();
-    FUN_005c9800();
+    WorldInfo_ClearAllIfScreenFaded();
     if (Game_Exit(g_unk00aca34c) != 0) {
       break;
     }

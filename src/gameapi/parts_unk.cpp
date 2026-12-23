@@ -1119,7 +1119,7 @@ struct LpTerrain {
 };
 extern struct TERRAIN_SET *CurrentTerrain;
 #define CurrentTerrain_x ((LpTerrain *)CurrentTerrain)
-void Unk_00719c90(PortalRefOut *out, RiaScene *scene, i32 idx);
+void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 i32 NuGScnFindSpecialByName(char *name, struct NUGSCN_s *scene);
 extern i32 edanim_params_used;
@@ -1288,8 +1288,8 @@ i32 edanimLoadPage(char *path, struct NUGSCN_s *scene, void *terrain) {
             EdFileReadNuVec(&discarded_position);
           }
         }
-        Unk_00719c90((PortalRefOut *)&special, (RiaScene *)scene,
-                     AnimParams[slot].instance_id);
+        NuGScnGetSpecial((PortalRefOut *)&special, (RiaScene *)scene,
+                         AnimParams[slot].instance_id);
         instance = NuSpecialGetInstanceix(&special);
         AnimParams[slot].platform_id = LpFindPlat(instance);
         if (version >= 4) {
@@ -1359,7 +1359,7 @@ void FUN_0057fa50(i32 page) {
 
 struct PortalRefOut;
 struct RiaScene;
-void Unk_00719c90(PortalRefOut *out, RiaScene *scene, i32 idx);
+void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
 extern "C" void PlatInstBounce(i32 index, f32 impulse, f32 spring, f32 damping);
@@ -1424,9 +1424,9 @@ void edanimUpdateObjects(f32 elapsed) {
     }
     animation = NULL;
     if (edanim_page_scene[AnimParams[index].page] != NULL) {
-      Unk_00719c90((PortalRefOut *)&special,
-                   edanim_page_scene[AnimParams[index].page],
-                   AnimParams[index].instance_id);
+      NuGScnGetSpecial((PortalRefOut *)&special,
+                       edanim_page_scene[AnimParams[index].page],
+                       AnimParams[index].instance_id);
       animation = (EdAnimInstView *)NuSpecialGetInstAnim(&special);
       NuSpecialGetInstanceix(&special);
     }
@@ -1610,7 +1610,7 @@ i32 edanimParamCreate(i32 instance_id) {
   if (found != 0) {
     AnimParams[edanim_next_param].instance_id = instance_id;
     AnimParams[edanim_next_param].effect_count = 0;
-    Unk_00719c90((PortalRefOut *)&special, edbits_base_scene, instance_id);
+    NuGScnGetSpecial((PortalRefOut *)&special, edbits_base_scene, instance_id);
     AnimParams[edanim_next_param].platform_id =
         FindPlatInst(NuSpecialGetInstanceix(&special));
     AnimParams[edanim_next_param].bounce_impulse = 0.0f;

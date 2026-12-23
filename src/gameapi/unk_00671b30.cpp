@@ -251,7 +251,7 @@ struct Unk672310View {
 
 extern i32 GAMEDEMO;
 i32 Game_100PercentComplete();
-i32 Collection_FindIndex(i32 id, struct CollectEntry_s *list, i32 count);
+i32 InCollectList_Index(i32 id, struct CollectEntry_s *list, i32 count);
 i32 Collection_Got(i32 id);
 i32 FUN_00640950(i32 a, u32 mask);
 
@@ -295,7 +295,7 @@ i32 Cls00672d90::Available(Entry672270 *e) {
   if ((e->f12 & 0x180) && !Game_100PercentComplete())
     return 0;
   if (e->id != 0xffff) {
-    if (Collection_FindIndex((i16)e->id, 0, 0) == -1)
+    if (InCollectList_Index((i16)e->id, 0, 0) == -1)
       goto ok;
     if (!Collection_Got((i16)e->id))
       return 0;
@@ -670,7 +670,7 @@ void __stdcall Unk_GetModes_00672ad0(i32 *a, i32 *b) {
 }
 
 extern char *Game_AreaSave;
-i32 AreaCheck_006477f0(char *p, u32 mask);
+i32 AllMiniKitsDone(char *p, u32 mask);
 i32 Game_100PercentComplete();
 
 struct Unk672c00View {
@@ -728,10 +728,10 @@ i32 Unk672b80View::Exists(i32 a, i32 b) {
 
 // FUNCTION: LEGOBATMAN 0x00672c00
 i32 Cls00672d90::Check(Unk672c00View *p) {
-  if (p->mode28 == 1 && !AreaCheck_006477f0(Game_AreaSave, 0x4000)) {
+  if (p->mode28 == 1 && !AllMiniKitsDone(Game_AreaSave, 0x4000)) {
     return 0;
   }
-  if (p->mode28 == 2 && !AreaCheck_006477f0(Game_AreaSave, 0x8000)) {
+  if (p->mode28 == 2 && !AllMiniKitsDone(Game_AreaSave, 0x8000)) {
     return 0;
   }
   if ((p->flags12 & 0x180) && !Game_100PercentComplete()) {
@@ -774,7 +774,7 @@ struct Cls00672ed0 {
 Ent00672ed0 *FUN_0060ff90(i32 x, i32 y);
 extern Cd00672ed0 *CDataList;
 
-i16 FUN_005ee0f0(char *name);
+i16 PlayerItemType_FindIXFromName(char *name);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 
 // FUNCTION: LEGOBATMAN 0x00672c60
@@ -814,7 +814,7 @@ i32 Cls00672d90::Fn(i32 a, i32 b) {
       return 0;
     }
     if (a == 3) {
-      i32 ix = FUN_005ee0f0(e->name);
+      i32 ix = PlayerItemType_FindIXFromName(e->name);
       return PlayerItemType_FindFromIx(ix) != 0;
     }
   }

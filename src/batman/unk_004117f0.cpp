@@ -27,11 +27,11 @@ struct nuvec_s {
   f32 x, y, z;
 };
 struct AISYS_s;
-i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
-                 i32 e, i32 f);
-void FUN_005e1230(void *o, i32 hit, f32 *pos, i32 v);
-void FUN_006b6c40(AISYS_s *system, void *object, void *packet, i32 checks,
-                  i32 ground);
+i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
+                      i32 d, i32 e, i32 f);
+void Ledge_AttachTo(void *o, i32 hit, f32 *pos, i32 v);
+void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
+                              i32 checks, i32 ground);
 struct nuhspecial_s;
 struct TeleportNodeView;
 struct UnkAIResetView;
@@ -110,10 +110,11 @@ extern nuvec_s v000;
     loc[0] = UAT(o, 0x80, u32);                                                \
     loc[1] = UAT(o, 0x84, u32);                                                \
     loc[2] = UAT(o, 0x88, u32);                                                \
-    hit = FUN_005e09e0(o, WORLD_, (f32 *)loc, 0, 0, &out, 0, 0, 0);            \
+    hit = Ledge_AttachPoint(o, WORLD_, (f32 *)loc, 0, 0, &out, 0, 0, 0);       \
     if (hit != 0)                                                              \
-      FUN_005e1230(o, hit, (f32 *)loc, out);                                   \
-    FUN_006b6c40(UAT(WORLD_, 0x2bf8, AISYS_s *), o, o + 0x290, 0xff, 1);       \
+      Ledge_AttachTo(o, hit, (f32 *)loc, out);                                 \
+    AISysGetCharacterPathPos(UAT(WORLD_, 0x2bf8, AISYS_s *), o, o + 0x290,     \
+                             0xff, 1);                                         \
     return 1;                                                                  \
   }
 
@@ -927,20 +928,20 @@ void FUN_004151c0(void *ent) {
               mx.x = 1000000000.0f;
               mx.y = (UAT(a, 0x20, f32) + UAT(b, 0x20, f32)) * 0.5;
               mx.z = 1000000000.0f;
-              if (FUN_005e09e0(0, ent, &pos.x, &mn.x, &mx.x, &out, 0, 0, 0) !=
-                      0 &&
+              if (Ledge_AttachPoint(0, ent, &pos.x, &mn.x, &mx.x, &out, 0, 0,
+                                    0) != 0 &&
                   RotDiff(UAT(e, 0x12, u16), out) < 0)
                 flag = 1;
               pos = UAT(b, 4, nuvec_s);
               mn.y = UAT(b, 0x18, f32);
               mx.y = UAT(b, 0x20, f32);
-              i32 r1 =
-                  FUN_005e09e0(0, ent, &pos.x, &mn.x, &mx.x, &out, 0, 0, 0);
+              i32 r1 = Ledge_AttachPoint(0, ent, &pos.x, &mn.x, &mx.x, &out, 0,
+                                         0, 0);
               pos = UAT(a, 4, nuvec_s);
               mn.y = UAT(a, 0x18, f32);
               mx.y = UAT(a, 0x20, f32);
-              i32 r2 =
-                  FUN_005e09e0(0, ent, &pos.x, &mn.x, &mx.x, &out, 0, 0, 0);
+              i32 r2 = Ledge_AttachPoint(0, ent, &pos.x, &mn.x, &mx.x, &out, 0,
+                                         0, 0);
               void *n = FUN_005e2180(UAT(ent, 0x4784, void *), e, 0xff, r1, 2);
               if (n != 0) {
                 UAT(n, 0xe, u8) = flag;

@@ -488,7 +488,7 @@ CopyMtl *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(CopyMtl *mtl);
 CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode,
                        i32 depth_mode, i32 filter_mode);
-i32 FUN_006e6060(char *path, variptr_u *buf, variptr_u buf_end);
+i32 NuTexRead(char *path, variptr_u *buf, variptr_u buf_end);
 
 // The copy of CreateCopyMat (0x55cd50) that is inlined into DebrisSetup2.
 static __forceinline CopyMtl *
@@ -524,7 +524,7 @@ static __forceinline CopyMtl *
 CreateAlphaBlendTexture(variptr_u *buffer, variptr_u buffer_end, char *name,
                         i32 disable_depth_write, i32 alpha_mode,
                         i32 sort_priority, i32 depth_mode) {
-  i32 texture_id = FUN_006e6060(name, buffer, buffer_end);
+  i32 texture_id = NuTexRead(name, buffer, buffer_end);
   buffer->addr = (buffer->addr + 15) & ~15;
   CopyMtl *material = NuMtlCreate3D(1);
   material->dx = 1.0f;
@@ -2203,8 +2203,8 @@ i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 void FUN_00643e20(char *obj, f32 *out, f32 *add);
-void FUN_005c1d80(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
-                  i32 h);
+void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
+              i32 h);
 
 // Vehicle/beast/cannon contact pass: gathers up to 8 contact points (the held
 // object, the grabbed item, the linked object's hit points) and pushes the
@@ -2301,7 +2301,7 @@ int FUN_00675b60(char *obj, i32 a2, i32 a3, i32 a4) {
       if (s != -1 && tab[s + 0] != 0)
         mode = 0x21;
     }
-    FUN_005c1d80((NUVEC *)p, vals[i], 0, 0, 0, (i32)list2, count2, 2.0f, mode);
+    PushAway((NUVEC *)p, vals[i], 0, 0, 0, (i32)list2, count2, 2.0f, mode);
     if (flags[i] == 0)
       continue;
     if (!(*(u8 *)(obj + 0x1fc) & 0x80) && !(*(u32 *)(obj + 0x1414) & 0x400) &&
@@ -2345,7 +2345,7 @@ int FUN_00675b60(char *obj, i32 a2, i32 a3, i32 a4) {
       char *who = obj;
       if (*(i32 *)(obj + 0x1164) == 2 && *(char **)(obj + 0x1160) != 0)
         who = *(char **)(obj + 0x1160);
-      FUN_005c1d80(&hit, 10.0f, 0, 0, (i32)who, 0, 0, t, 0x41);
+      PushAway(&hit, 10.0f, 0, 0, (i32)who, 0, 0, t, 0x41);
     }
     plat = *(u16 *)(obj + 0x15bc);
     if (plat != 0xffff)
@@ -3013,8 +3013,8 @@ bool IsUnk0062bf50Clear(Unk0062bf50 *p);
 Unk0062c450Target *FUN_0062c450(Unk0062c450Obj *o);
 __int64 GetUnk5f10f0(Unk5f10f0View *p);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
-void Unk_005d52f0(i32 id);
-i32 FUN_005cfd10(char *obj);
+void Hint_SetComplete(i32 id);
+i32 ObjLandReady(char *obj);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 extern GAMECAMERA_s *GameCam;
@@ -3358,7 +3358,7 @@ void FUN_00676fc0(char *obj, i32 hold) {
     }
     part = SF_AT(obj, 0x9bc, char *);
     if (part != NULL && (SF_AT(part, 0x54, u8) & 4)) {
-      Unk_005d52f0(g_unk00960e28);
+      Hint_SetComplete(g_unk00960e28);
     }
     if (SF_AT(obj, 0x9db, i8) == -1) {
       GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
@@ -3378,7 +3378,7 @@ void FUN_00676fc0(char *obj, i32 hold) {
       if (had == 0) {
         Unk_005f40d0((u8 *)obj, 0x100000, 0, 1, 0);
       }
-      if (a != 0 && SF_AT(obj, 0x24d, u8) != 0 && FUN_005cfd10(obj) != 0 &&
+      if (a != 0 && SF_AT(obj, 0x24d, u8) != 0 && ObjLandReady(obj) != 0 &&
           (PlayerItems_GetAllCarriedItemFlags((GameObject_s *)obj) &
            0x100000) != 0) {
         if ((GetUnk5f10f0((Unk5f10f0View *)obj) & 0x100000) == 0) {
@@ -3392,8 +3392,8 @@ void FUN_00676fc0(char *obj, i32 hold) {
         NuVecSub((NUVEC *)&vec, (NUVEC *)(target + 0x10),
                  (NUVEC *)(obj + 0x80));
         SF_AT(obj, 0x5a, u16) = (u16)NuAtan2D(vec.x, vec.z);
-        Unk_005d52f0(g_unk00960e20);
-        Unk_005d52f0(g_unk00960e24);
+        Hint_SetComplete(g_unk00960e20);
+        Hint_SetComplete(g_unk00960e24);
         GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
       } else {
         SF_AT(obj, 0x1310, u32) |= 0x100;

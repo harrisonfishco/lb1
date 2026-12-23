@@ -1798,7 +1798,7 @@ struct SelectCfgView {
   i32 ResolveAuxiliaryConflicts(i32 bank, i32 bank_count);
   i32 SelectConfiguration(i32 port, i32 key, i32 auxiliary_index);
 };
-int NuPadUnk006d5df0(int i);
+int NuPadGetPort(int i);
 
 // FUNCTION: LEGOBATMAN 0x00520480
 i32 SelectCfgView::SelectConfiguration(i32 port, i32 key, i32 auxiliary_index) {
@@ -1817,7 +1817,7 @@ i32 SelectCfgView::SelectConfiguration(i32 port, i32 key, i32 auxiliary_index) {
   if (auxiliary_index >= 0 && (u32)(port - 10) <= 3) {
     i32 ports[4];
     for (i32 device = 0; device < 3; ++device) {
-      ports[device] = NuPadUnk006d5df0(device);
+      ports[device] = NuPadGetPort(device);
     }
     if (ResolveAuxiliaryConflicts(auxiliary_index, 4)) {
       config = NULL;
@@ -1838,7 +1838,7 @@ u8 Unk00520530View::Fn(i32 port, i32 player_index) {
     if (bank == player_index) {
       continue;
     }
-    i32 linked_port = ports[bank] = NuPadUnk006d5df0(bank);
+    i32 linked_port = ports[bank] = NuPadGetPort(bank);
     if (linked_port < 0) {
       continue;
     }
@@ -3140,7 +3140,8 @@ struct RsOwner {
 };
 extern "C" i32 __stdcall XInputGetCapabilities(u32 port, u32 flags, void *caps);
 struct DiInstance;
-extern i32 __stdcall InputEnumDevices(const DiInstance *instance, void *unused);
+extern i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance,
+                                           void *unused);
 // GLOBAL: LEGOBATMAN 0x009cff8c
 static i32 PcXInputDeviceCount = 0;
 extern RsCom *g_nuKeyboardDevice;
@@ -3358,11 +3359,11 @@ void RsOwner::RescanDevices() {
   RsCom *f = factory;
   device_count = 0;
   PcXInputDeviceCount = 0;
-  f->methods->enum_devices(f, 3, InputEnumDevices, NULL, 1);
+  f->methods->enum_devices(f, 3, DIEnumDevicesCallback, NULL, 1);
   f = factory;
-  f->methods->enum_devices(f, 2, InputEnumDevices, NULL, 1);
+  f->methods->enum_devices(f, 2, DIEnumDevicesCallback, NULL, 1);
   f = factory;
-  f->methods->enum_devices(f, 4, InputEnumDevices, NULL, 1);
+  f->methods->enum_devices(f, 4, DIEnumDevicesCallback, NULL, 1);
 }
 
 // FUNCTION: LEGOBATMAN 0x005206c0
@@ -4240,7 +4241,7 @@ extern GUID PcSystemKeyboardId;
 extern "C" i32 __stdcall XInputGetCapabilities(u32 port, u32 flags, void *caps);
 
 // FUNCTION: LEGOBATMAN 0x00522fe0
-i32 __stdcall InputEnumDevices(const DiInstance *instance, void *unused) {
+i32 __stdcall DIEnumDevicesCallback(const DiInstance *instance, void *unused) {
   pcfull::PC_INPUT_RUNTIME *state = (pcfull::PC_INPUT_RUNTIME *)g_inputRemap;
   pcfull::PC_INPUT_DEVICE *devices = state->devices;
   DiDevice *device;

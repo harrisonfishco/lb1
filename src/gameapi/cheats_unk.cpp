@@ -297,7 +297,7 @@ static inline i32 CheatHasFlag(i32 i, unsigned __int64 mask) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005cf000
-i32 Cheat_CountSlot(i32 slot, i32 flag) {
+i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag) {
   i32 count = 0;
   for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
     i8 b = CheatSystem->cheats[i].b19;

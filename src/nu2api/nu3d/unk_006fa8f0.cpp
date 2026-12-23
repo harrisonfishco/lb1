@@ -327,8 +327,8 @@ void Unk_007207b0(void);
 void Unk_007207c0(void);
 void FUN_007216d0(void);
 void FUN_007177b0(i32 a, i32 b);
-void BeginUnk009d58f4Section(void);
-void EndUnk009d58f4Section(void);
+void NudxFw_D3DBeginCriticalSection(void);
+void NudxFw_D3DEndCriticalSection(void);
 void FUN_0052fef0();
 void FUN_00530350();
 i32 FUN_00531520(Unk_VtObj *o);
@@ -452,7 +452,7 @@ i32 NuRndrSwapScreen(i32 mode) {
   if ((capture || g_unk029dcc12) && last == -1)
     last = 0;
 
-  BeginUnk009d58f4Section();
+  NudxFw_D3DBeginCriticalSection();
   FUN_0052fef0();
   PCDeviceSetTexture(0, 0);
   PCDeviceSetTexture(1, 0);
@@ -468,9 +468,9 @@ i32 NuRndrSwapScreen(i32 mode) {
   g_nutex_029dcbec = 0;
   g_nutex_029dcbf0 = 0;
   if (g_unk029d1040) {
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     FUN_00531520((Unk_VtObj *)g_unk029d106c);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
     g_unk029d1040 = 0;
   }
   i32 n = nuspecial_vertex_noffsets;
@@ -657,7 +657,7 @@ i32 NuRndrSwapScreen(i32 mode) {
   FUN_00530350();
   PcInputEndFrame();
   ((CD3DCorePresent *)&g_d3dCoreGrab)->FUN_0052e170(0, 0, 0, 0);
-  EndUnk009d58f4Section();
+  NudxFw_D3DEndCriticalSection();
   Unk_0051fd20();
   NuTimeBarSlotEnd(-1, 4);
   g_unk029df988 = 0;
@@ -729,8 +729,8 @@ struct ParticleChunk {
 struct Unk_VtObj2;
 struct PartPacket_s;
 
-void BeginUnk009d58f4Section(void);
-void EndUnk009d58f4Section(void);
+void NudxFw_D3DBeginCriticalSection(void);
+void NudxFw_D3DEndCriticalSection(void);
 void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 void AddParticleGroupToDisplayList(PartPacket_s *group);
 void FUN_006f9d80(DebrisPartHeader *header, DebrisChunk *chunk,
@@ -815,10 +815,10 @@ void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
     packet->vertex_count = 0;
     NuDebrisCurrentPacket = packet;
     if (NuDebrisVertexData == NULL) {
-      BeginUnk009d58f4Section();
+      NudxFw_D3DBeginCriticalSection();
       FUN_005314f0(0, NuDebrisVertexBufferSize, (i32)&NuDebrisVertexData,
                    0x2000, NuDebrisVertexBuffers[NuDebrisUseSystemMemory]);
-      EndUnk009d58f4Section();
+      NudxFw_D3DEndCriticalSection();
     }
     AddParticleGroupToDisplayList((PartPacket_s *)NuDebrisCurrentPacket);
     NuDebrisLastHeader = header;

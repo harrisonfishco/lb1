@@ -19,12 +19,12 @@ extern "C" i32 __stdcall Unk_0076a146(void *device, u32 a, u32 b, u32 c);
 extern "C" i64 NuFileSize(char *filepath);
 extern "C" void *NuFileLoad(char *filepath);
 extern "C" void NuMemFreeFn(void *p, const char *file, i32 line);
-extern void BeginUnk009d58f4Section(void);
-extern void EndUnk009d58f4Section(void);
+extern void NudxFw_D3DBeginCriticalSection(void);
+extern void NudxFw_D3DEndCriticalSection(void);
 
 // FUNCTION: LEGOBATMAN 0x00531230
 extern "C" void PCDeviceLoadFileLockedUnk(char *path, u32 c) {
-  BeginUnk009d58f4Section();
+  NudxFw_D3DBeginCriticalSection();
   u32 size = (u32)NuFileSize(path);
   if (size > 0) {
     void *data = NuFileLoad(path);
@@ -33,7 +33,7 @@ extern "C" void PCDeviceLoadFileLockedUnk(char *path, u32 c) {
       NuMemFreeFn(data, ".\\d3dCalls.cpp", 0x41c);
     }
   }
-  EndUnk009d58f4Section();
+  NudxFw_D3DEndCriticalSection();
 }
 
 extern "C" i32 __stdcall D3DXCreateRenderToSurface(void *device, u32 width,
@@ -88,7 +88,7 @@ extern "C" void PCDeviceCreateEffectFromFile(const char *path,
 }
 
 // FUNCTION: LEGOBATMAN 0x00531350
-extern "C" void PCDeviceUnk00531350(u32 a, u32 b, u32 c) {
+extern "C" void d3dxCreateTextureFromFileInMemory(u32 a, u32 b, u32 c) {
   PCDeviceLastResult = Unk_0076a146(g_unk009d08d8, a, b, c);
 }
 
@@ -177,7 +177,7 @@ extern "C" void NuPCSaveSurfaceToFile(const char *prefix,
   i32 index;
   i32 y;
 
-  BeginUnk009d58f4Section();
+  NudxFw_D3DBeginCriticalSection();
   surface->GetDesc(&desc);
   width = desc.Width;
   height = desc.Height;
@@ -228,7 +228,7 @@ extern "C" void NuPCSaveSurfaceToFile(const char *prefix,
     copy->Release();
     copy = NULL;
   }
-  EndUnk009d58f4Section();
+  NudxFw_D3DEndCriticalSection();
 }
 
 struct PC_DEVICE_STATE_CACHE {

@@ -481,7 +481,7 @@ extern "C" i32 Players_BothActive();
 void *GizSpinner_Find(void *world, nuvec_s *position, i32 flag);
 void *GizObstacle_FindNearest(void *sys, nuvec_s *position, void *obj,
                               f32 *dist, i32 mask);
-i32 FUN_005cfd10(char *obj);
+i32 ObjLandReady(char *obj);
 void *AddGameMsg(Unk65a100Msg *message);
 
 // FUNCTION: LEGOBATMAN 0x0065a100
@@ -502,7 +502,7 @@ i32 FUN_0065a100(Unk65a100Obj *obj, Unk65a100Input *input) {
     }
   } else if ((obj->f1fc & 0x80) == 0 ||
              (obj->f54->f24->flags13c & 0x800000) == 0 ||
-             FUN_005cfd10((char *)obj) == 0 ||
+             ObjLandReady((char *)obj) == 0 ||
              (CInfo[obj->b9db].flags & 0x2000)) {
     e->timer = 0.0f;
   } else {

@@ -696,7 +696,7 @@ struct Unk5a7b30Target {
   u32 flags;
 };
 
-void FUN_005a65a0(char *obj);
+void Technos_FindTgt(char *obj);
 i32 NuSpecialGetVisibilityFn(void *sp);
 
 struct Unk5a7970Vt {
@@ -789,7 +789,7 @@ i32 FUN_005a7970(Unk5a7970Obj *obj, i32 anim, f32 *out) {
 i32 Unk5a7b30(Unk5a7b30Obj *obj) {
   if (obj) {
     if (obj->target == 0) {
-      FUN_005a65a0((char *)obj);
+      Technos_FindTgt((char *)obj);
     }
     switch (obj->kind) {
     case 1: {
@@ -892,8 +892,8 @@ unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
 u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 char *FUN_0062c4c0(char *obj);
-i32 FUN_005cfd10(char *obj);
-void Unk_005d52f0(i32 id);
+i32 ObjLandReady(char *obj);
+void Hint_SetComplete(i32 id);
 struct Unk0062bf50;
 bool IsUnk0062bf50Clear(Unk0062bf50 *p);
 
@@ -1027,7 +1027,7 @@ void FUN_005a8400(char *world, char *obj) {
   if (*(i32 *)(obj + 0xb64) == 0 || *(u8 *)(obj + 0xb82) != 0x20)
     return;
   char *e = FUN_0062c4c0(obj);
-  if (e == 0 || *(u8 *)(obj + 0x24d) == 0 || !FUN_005cfd10(obj))
+  if (e == 0 || *(u8 *)(obj + 0x24d) == 0 || !ObjLandReady(obj))
     return;
   nuvec_s *pe = (nuvec_s *)(e + 0x5c);
   f32 d2 = NuVecDistSqr(obj + 0x19c, pe, 0);
@@ -1070,7 +1070,7 @@ void FUN_005a8400(char *world, char *obj) {
       if (*(u8 *)(t + 0x82) != 2)
         return;
       if (*(u32 *)(obj + 0x1fc) & 0x80)
-        Unk_005d52f0(g_unk00960dfc);
+        Hint_SetComplete(g_unk00960dfc);
       if (*(u8 *)(*(char **)(e + 0x78) + 0x12) & 0x40)
         return;
       if (!(*(u8 *)(*(char **)(obj + 0x9bc) + 0x84) & 4))

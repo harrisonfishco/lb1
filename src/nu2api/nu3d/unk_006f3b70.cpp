@@ -203,8 +203,8 @@ extern u16 g_unkb109b0;
 // GLOBAL: LEGOBATMAN 0x00b109b4
 extern void **g_unkb109b4;
 struct Unk6f0f50Arg;
-extern void BeginUnk009d58f4Section(void);
-extern void EndUnk009d58f4Section(void);
+extern void NudxFw_D3DBeginCriticalSection(void);
+extern void NudxFw_D3DEndCriticalSection(void);
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
                                            u32 vertex_format, i32 pool,
                                            void **resource);
@@ -234,11 +234,11 @@ void FUN_006f0da0(Unk006f0da0Scene *scene) {
       }
     } else if (geometry->vertex_format != 0) {
       dynamic = 1;
-      BeginUnk009d58f4Section();
+      NudxFw_D3DBeginCriticalSection();
       PCDeviceCreateVertexBuffer(geometry->vertex_stride *
                                      geometry->vertex_count,
                                  0x208, 0, 0, &geometry->dynamic_buffer);
-      EndUnk009d58f4Section();
+      NudxFw_D3DEndCriticalSection();
     }
   }
   if (dynamic != 0) {
@@ -299,8 +299,8 @@ struct Unk6f0f50Arg {
   u8 pad14[0x1d0 - 0x14];
   Unk6f0f50Sub *sub;
 };
-extern void BeginUnk009d58f4Section(void);
-extern void EndUnk009d58f4Section(void);
+extern void NudxFw_D3DBeginCriticalSection(void);
+extern void NudxFw_D3DEndCriticalSection(void);
 extern "C" void PCDeviceReleaseTexture(void *texture);
 char *Unk_006930b0(u32 index);
 // GLOBAL: LEGOBATMAN 0x029dcde8
@@ -311,19 +311,19 @@ void FUN_006f0f50(Unk6f0f50Arg *arg) {
   Unk6f0f50Sub *sub = arg->sub;
   u32 i;
   for (i = 0; i != sub->count0; i++) {
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     PCDeviceReleaseTexture(&sub->tex0[i]);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
   }
   for (i = 0; i != sub->count1; i++) {
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     PCDeviceReleaseTexture(&sub->tex1[i]);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
   }
   for (i = 0; i != (u32)arg->count; i++) {
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     PCDeviceReleaseTexture((void **)(arg->textures[i] + 0x7c));
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
   }
   u32 j;
   bool any = false;
@@ -331,9 +331,9 @@ void FUN_006f0f50(Unk6f0f50Arg *arg) {
     Unk6f0f50Item *it = sub->items[j];
     if (it->flags != 0 && (it->flags & 0xf000) == 0) {
       any = true;
-      BeginUnk009d58f4Section();
+      NudxFw_D3DBeginCriticalSection();
       it->com->vtbl->Release(it->com);
-      EndUnk009d58f4Section();
+      NudxFw_D3DEndCriticalSection();
     }
   }
   if (any) {
@@ -409,8 +409,8 @@ struct Unk006f10f0Scene {
   char pad0[0x1d0];
   Unk006f10f0Native *native_scene;
 };
-void BeginUnk009d58f4Section(void);
-void EndUnk009d58f4Section(void);
+void NudxFw_D3DBeginCriticalSection(void);
+void NudxFw_D3DEndCriticalSection(void);
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
                                            u32 vertex_format, i32 pool,
                                            void **resource);
@@ -427,9 +427,9 @@ void NuGScnReleaseDynamicBuffers(void) {
         Unk006f10f0Geom *geometry = native->geometries[j];
         if (geometry->vertex_format != 0 &&
             (geometry->vertex_format & 0xf000) == 0) {
-          BeginUnk009d58f4Section();
+          NudxFw_D3DBeginCriticalSection();
           geometry->buf->vt->release(geometry->buf);
-          EndUnk009d58f4Section();
+          NudxFw_D3DEndCriticalSection();
         }
       }
     }
@@ -448,11 +448,11 @@ void NuGScnRestoreDynamicBuffers(void) {
         Unk006f10f0Geom *geometry = native->geometries[j];
         if (geometry->vertex_format != 0 &&
             (geometry->vertex_format & 0xf000) == 0) {
-          BeginUnk009d58f4Section();
+          NudxFw_D3DBeginCriticalSection();
           PCDeviceCreateVertexBuffer(geometry->vertex_stride *
                                          geometry->vertex_count,
                                      0x208, 0, 0, (void **)&geometry->buf);
-          EndUnk009d58f4Section();
+          NudxFw_D3DEndCriticalSection();
         }
       }
     }
@@ -907,11 +907,11 @@ void *FUN_006f18c0(SkinCursor *buffer, NUMTX *skin, SkinWeights *weights,
     copy = (SkinGeometry *)*render_geometry;
     *copy = *geometry;
     locked = 0;
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     FUN_005314f0(geometry->base_vertex * geometry->vertex_stride,
                  geometry->vertex_count * geometry->vertex_stride, (i32)&locked,
                  0x10, (Unk_VtObj2 *)geometry->vertex_buffer);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
     copy->dynamic_vertices = (u8 *)((buffer->addr + 31) & ~31u);
     buffer->addr = (buffer->addr + 31) & ~31u;
     buffer->addr += geometry->vertex_stride * geometry->vertex_count;
@@ -933,9 +933,9 @@ void *FUN_006f18c0(SkinCursor *buffer, NUMTX *skin, SkinWeights *weights,
       locked = (u8 *)locked + geometry->vertex_stride;
       destination += geometry->vertex_stride;
     }
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     FUN_00531520((Unk_VtObj *)geometry->vertex_buffer);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
   } else {
     geometry->dynamic_vertices = 0;
     *render_geometry = geometry;
@@ -2068,13 +2068,13 @@ void FUN_006f3720(void) {
   }
 }
 
-extern void FUN_006e47f0(void *tex);
+extern void NuEffectTexDestroy(void *tex);
 
 // FUNCTION: LEGOBATMAN 0x006f3770
 void FUN_006f3770(void) {
   for (i32 i = 0; i != 32; ++i) {
     g_unk0299656c[i] = 0;
-    FUN_006e47f0(&g_unk00b10ad8[i]);
+    NuEffectTexDestroy(&g_unk00b10ad8[i]);
   }
 }
 
@@ -3693,10 +3693,10 @@ void FUN_006f5b20(u32 primitive_type, u32 vertex_format, PrimMtl *material) {
   PrimPacket *packet;
   if (g_unk029d1040 == 0) {
     g_unk029dcd54 = 0;
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     FUN_005314f0(0, 0, (i32)&g_unk029d1040, 0x2000,
                  (Unk_VtObj2 *)g_unk029d106c);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
     g_unk029dcd34 = &g_unk029d1040;
   }
   if (material == 0) {
@@ -3763,10 +3763,10 @@ void FUN_006f5cc0(u32 primitive_type, u32 vertex_format, PrimMtl *material,
   PrimPacket *packet;
   if (g_unk029d1040 == 0) {
     g_unk029dcd54 = 0;
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     FUN_005314f0(0, 0, (i32)&g_unk029d1040, 0x2000,
                  (Unk_VtObj2 *)g_unk029d106c);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
     g_unk029dcd34 = &g_unk029d1040;
   }
   if (material == 0) {
@@ -4616,7 +4616,7 @@ struct Unk6f6e20Tex {
 };
 // GLOBAL: LEGOBATMAN 0x009a228c
 extern u8 g_unk009a228c;
-extern void FUN_006e47f0(void *tex);
+extern void NuEffectTexDestroy(void *tex);
 
 struct Unk6f6e20Com {
   struct V {
@@ -4643,7 +4643,7 @@ struct Unk6f6e20Surf {
       surface = 0;
     }
     if (texture && owns_texture) {
-      FUN_006e47f0(texture);
+      NuEffectTexDestroy(texture);
     }
     PcSurfaceRegistry[registry_index] = 0;
   }

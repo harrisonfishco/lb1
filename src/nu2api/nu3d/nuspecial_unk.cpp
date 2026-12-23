@@ -382,8 +382,8 @@ int nuspecial_const_alpha_enabled;
 // GLOBAL: LEGOBATMAN 0x029f3f0c
 int nuspecial_const_tint_enabled;
 
-void NuRndrSetConstColourUnk006eb920(int alpha_enabled, int tint_enabled,
-                                     float alpha, nuvec_s *tint);
+void RndrStateSetConstAlphaTint(int alpha_enabled, int tint_enabled,
+                                float alpha, nuvec_s *tint);
 
 // FUNCTION: LEGOBATMAN 0x0070f430
 void NuSpecialConstAlpha(int enabled, float alpha) {
@@ -395,9 +395,9 @@ void NuSpecialConstAlpha(int enabled, float alpha) {
     nuspecial_draw_state &= ~1;
   }
   nuspecial_const_alpha_enabled = enabled;
-  NuRndrSetConstColourUnk006eb920(nuspecial_const_alpha_enabled,
-                                  nuspecial_const_tint_enabled,
-                                  nuspecial_const_alpha, &nuspecial_const_tint);
+  RndrStateSetConstAlphaTint(nuspecial_const_alpha_enabled,
+                             nuspecial_const_tint_enabled,
+                             nuspecial_const_alpha, &nuspecial_const_tint);
 }
 
 // FUNCTION: LEGOBATMAN 0x0070f480
@@ -411,9 +411,9 @@ void NuSpecialConstTint(int enabled, nuvec_s *tint) {
     nuspecial_const_tint_enabled = 0;
     nuspecial_draw_state &= ~2;
   }
-  NuRndrSetConstColourUnk006eb920(nuspecial_const_alpha_enabled,
-                                  nuspecial_const_tint_enabled,
-                                  nuspecial_const_alpha, &nuspecial_const_tint);
+  RndrStateSetConstAlphaTint(nuspecial_const_alpha_enabled,
+                             nuspecial_const_tint_enabled,
+                             nuspecial_const_alpha, &nuspecial_const_tint);
 }
 
 // from saga nu2api/nu3d/nuspecial.cpp
@@ -1248,7 +1248,7 @@ extern f32 g_NuSpecialF_009a6dc8;
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
 // FUNCTION: LEGOBATMAN 0x007105a0
-f32 NuQFntStringWidthUnk(QFntViewUnk *font, u16 *str) {
+f32 NuQFntPrintLenW(QFntViewUnk *font, u16 *str) {
   VUFNT *vufnt;
   f32 length;
   f32 x_scale;

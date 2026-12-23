@@ -585,7 +585,7 @@ BOLT *FindIncomingBolt(BoltObj_s *object, i32 check_owner, i32 mark_hit) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005e8620
-BoltSlotFind *FUN_005e8620(i32 type, nuvec_s *pos, void *owner) {
+BoltSlotFind *Bolt_Find(i32 type, nuvec_s *pos, void *owner) {
   f32 best = 1000000.0f;
   BoltSlotFind *found;
   BoltSlotFind *s;
@@ -1866,9 +1866,9 @@ void GameCam_HitJudder(void);
 struct FlagView;
 u32 Jump_CheckFlags(FlagView *o);
 struct Obj005dfb50;
-i32 FUN_005dfb50(Obj005dfb50 *obj);
+i32 CannotKill(Obj005dfb50 *obj);
 struct Unk63a200Obj;
-i32 FUN_0063a200(Unk63a200Obj *obj);
+i32 NewBlockAction(Unk63a200Obj *obj);
 i32 FreezePlayer(GameObject_s *obj, f32 amount, GameObject_s *attacker);
 i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
@@ -1985,10 +1985,10 @@ void Bolt_HitGameObjectRC(NETMESSAGE &message) {
               ((CInfo[object->character_context].flags & 0x1000000) != 0 &&
                (object->jump_flags & 1) != 0) ||
               (object->flags_1418 & 0x400) != 0 ||
-              FUN_005dfb50((Obj005dfb50 *)object))) {
+              CannotKill((Obj005dfb50 *)object))) {
     BoltSys->debris(bolt, points, hit, &object->velocity, 1);
     if (g_unk00960480 != -1 && object->character_context == g_unk00960480) {
-      FUN_0063a200((Unk63a200Obj *)object);
+      NewBlockAction((Unk63a200Obj *)object);
     }
     GameAudio_PlaySfx(0x3d, &points[hit], 0, 0);
     g_unk00ac9ccc = 1;

@@ -139,7 +139,7 @@ struct Unk663df0Entry {
 };
 
 // FUNCTION: LEGOBATMAN 0x00663df0
-Unk663db0Entry *FUN_00663df0(void *key) {
+Unk663db0Entry *RideObject_FindByObj(void *key) {
   i32 i;
   if (key != 0) {
     for (i = 0; i < 4; i++) {
@@ -183,7 +183,7 @@ struct Unk663e30Obj {
 };
 
 // FUNCTION: LEGOBATMAN 0x00663e30
-Unk663db0Entry *FUN_00663e30(Unk663e30Obj *obj, int flag) {
+Unk663db0Entry *RideObject_FindAvailable(Unk663e30Obj *obj, int flag) {
   int i;
   for (i = 0; i < 4; i++) {
 #define E ((Unk663e30Ent *)lbl_00ad2198)[i]
@@ -418,7 +418,7 @@ void GizObstacle_SetTechnoControlled(GIZOBSTACLE_s *obstacle, f32 amount);
 GIZMO_s *GizmoFindByData(GIZMOSYS_s *sys, i32 type, void *data);
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 a, i32 b);
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
-void FUN_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 void PlaySfxById(i32 sfx_id, Unk664920Vec *position);
 f32 NuFmax(f32 a, f32 b);
 void ConstantRumble(Unk663fb0Obj *obj, f32 a, f32 b);
@@ -545,7 +545,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
         if (g_unk00ad2278[obj->b24c] < 0.0f) {
           g_unk00ad2278[obj->b24c] = 0.0f;
         }
-        FUN_005d52f0(g_unk00960e54);
+        Hint_SetComplete(g_unk00960e54);
         PlaySfxById(0x9f, &obj->pos);
         g_unk00ad2278[obj->b24c] =
             SeekLinearF(g_unk00ad2278[obj->b24c], 1.0f, FRAMETIME * 2.5);
@@ -631,7 +631,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
     Unk664920Mtx *m;
     Unk664920Vec dd;
     f32 d;
-    e = (Unk663fb0Ent *)FUN_00663e30((Unk663e30Obj *)obj, 1);
+    e = (Unk663fb0Ent *)RideObject_FindAvailable((Unk663e30Obj *)obj, 1);
     if ((obj->flags1fc & 0x80) == 0 || e == 0) {
       return;
     }
@@ -660,7 +660,7 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
 int FUN_00664920(void *unused, Unk663e30Obj *o) {
   Unk664920Obj *obj = (Unk664920Obj *)o;
   f32 d;
-  Unk664920Ent *e = (Unk664920Ent *)FUN_00663e30(o, 1);
+  Unk664920Ent *e = (Unk664920Ent *)RideObject_FindAvailable(o, 1);
   if ((obj->flags & 0x80) && e && MiniCutCam == 0) {
     Unk664920Mtx *m = NuSpecialGetDrawMtx(e->special);
     Unk664920Vec v;

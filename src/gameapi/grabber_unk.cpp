@@ -409,7 +409,7 @@ struct GRVVictim {
 struct GameObject_s;
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 extern i16 LEGOACT_FALL;
 // GLOBAL: LEGOBATMAN 0x0096054c
 extern u8 g_unk0096054c;
@@ -430,7 +430,7 @@ static void Grabber_GrabVictim(GRVVictim *victim) {
   victim->ctx_duration = 0.75f;
   victim->ext = victim->start_pos;
   victim->ctx_phase = 0;
-  Unk_005d52f0(g_unk00960dd8);
+  Hint_SetComplete(g_unk00960dd8);
 }
 
 struct Unk00601460Mtx {
@@ -635,14 +635,14 @@ extern f32 g_unk008510bc;
 extern f32 g_unk0085d328;
 extern f32 g_unk00962c44;
 static f32 g_unk00962db0 = 0.5f;
-void FUN_005c1d80(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
-                  i32 h);
+void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
+              i32 h);
 Unk601750Hit *FUN_0066e8b0(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
                            u32 mask, void *only);
 extern "C++" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x00601750
-void FUN_00601750(Unk601750Obj *obj, f32 dt) {
+void PartMove_Grabber(Unk601750Obj *obj, f32 dt) {
   char *info = obj->p220;
   nuvec_s *pos = &obj->pos;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
@@ -654,7 +654,7 @@ void FUN_00601750(Unk601750Obj *obj, f32 dt) {
   temp3 = probe.y;
   temp = temp3 - (f64)0.4f;
   probe.y = temp;
-  FUN_005c1d80(&probe, g_unk008510bc, 0, 0, 0, 0, 0, g_unk0085d328, 1);
+  PushAway(&probe, g_unk008510bc, 0, 0, 0, 0, 0, g_unk0085d328, 1);
   f32 ground = GameShadow(0, pos, 1.0f, 0);
   nuvec_s probe2 = *pos;
   probe2.y = ground;
@@ -674,7 +674,7 @@ void FUN_00601750(Unk601750Obj *obj, f32 dt) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00601a40
-Unk601a40Obj *Unk_FindGrabbed(void) {
+Unk601a40Obj *Grabber_FindControllerObj(void) {
   Unk601a40Obj *o;
   i32 i;
   if (g_unk009ca220 != 0) {
@@ -879,9 +879,9 @@ static __forceinline GRVVec *Grabber_GetGrabPos(GRV *g) {
   return (GRVVec *)&g->gx;
 }
 
-void FUN_0058bf70(char *o, i32 flag);
+void rtlResetEx(char *o, i32 flag);
 void FUN_0058c440(char *obj);
-void FUN_0058dce0(void *a, void *b, void *c, i32 d, i32 e, f32 f, i32 g);
+void rtlApplySetScale(void *a, void *b, void *c, i32 d, i32 e, f32 f, i32 g);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 i32 FUN_0059b990(void *model, void *character_data, void *animation,
@@ -928,9 +928,9 @@ void Grabber_Draw(WORLDINFO_s *world) {
   }
   if (g->model != 0) {
     grab_position = (nuvec_s *)Grabber_GetGrabPos(g);
-    FUN_0058bf70((char *)&lights, 1);
-    FUN_0058dce0(g_unk00960894->rtl_set, &lights, grab_position, 0, -1, 1.0f,
-                 0);
+    rtlResetEx((char *)&lights, 1);
+    rtlApplySetScale(g_unk00960894->rtl_set, &lights, grab_position, 0, -1,
+                     1.0f, 0);
     FUN_0058c440((char *)&lights);
   } else if (!NuSpecialGetVisibilityFn(&g->special)) {
     return;
@@ -940,7 +940,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
     if ((g->flags & 0x20) &&
         (g->model == 0 || g->model->hierarchy->shadow_groups == 0)) {
       Unk601a40Obj *grabbed;
-      if ((g->flags & 0x200) && (grabbed = Unk_FindGrabbed()) != 0) {
+      if ((g->flags & 0x200) && (grabbed = Grabber_FindControllerObj()) != 0) {
         position.x = grabbed->xc08;
         position.y = g->floor_h + 0.005f;
         position.z = grabbed->zc08;
@@ -976,7 +976,7 @@ void Grabber_Draw(WORLDINFO_s *world) {
       ResetShadowMapRendering();
     }
     Unk601a40Obj *grabbed;
-    if ((g->flags & 0x200) && (grabbed = Unk_FindGrabbed()) != 0) {
+    if ((g->flags & 0x200) && (grabbed = Grabber_FindControllerObj()) != 0) {
       matrix.m30 = grabbed->xc08;
       matrix.m31 = grabbed->yc08;
       matrix.m32 = grabbed->zc08;
@@ -1308,7 +1308,7 @@ void Grabber_Drop(GRD *grabber, nuvec_s *previous) {
       }
     }
     if ((grabber->flags & 0x80)) {
-      params.fn34 = (void *)FUN_00601750;
+      params.fn34 = (void *)PartMove_Grabber;
       params.fn3c = (void *)FUN_006018d0;
     }
     params.time_step = FRAMETIME;
@@ -1379,7 +1379,7 @@ void UpdateAnimPacket(void *model, ANIMPACKET_s *packet, f32 frame_step,
                       f32 movement_speed, f32 blend_step,
                       f32 backwards_multiplier);
 GRVPickupSys *GetGizmoPickupSys();
-GRVPickup *FUN_00635180(void *area, i32 player, f32 *centre, f32 *half);
+GRVPickup *GizmoPickup_InBox(void *area, i32 player, f32 *centre, f32 *half);
 i32 FUN_00601ac0(GameObject_s *object);
 GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude,
                                     u32 required_flags, f32 radius,
@@ -1476,7 +1476,7 @@ void Grabber_Update(GRVWorld *world) {
   grabber->tx = grabber->ty = grabber->tz = 0.0f;
   previous = *(nuvec_s *)&grabber->gx;
   moved = 0;
-  control = (GameObject_s *)Unk_FindGrabbed();
+  control = (GameObject_s *)Grabber_FindControllerObj();
   if (control != NULL) {
     pad = (GRVPad *)control->p112c;
     if (grabber->bits.driven && grabber->b692 == 0) {
@@ -1578,7 +1578,7 @@ void Grabber_Update(GRVWorld *world) {
     }
   }
   if (grabber->bits.driven) {
-    Unk601a40Obj *grabbed = Unk_FindGrabbed();
+    Unk601a40Obj *grabbed = Grabber_FindControllerObj();
     if (grabbed != NULL) {
       Grabber_Terrain((GrabberTerrainView *)grabber, (nuvec_s *)&grabbed->xc08,
                       1);
@@ -1634,7 +1634,8 @@ void Grabber_Update(GRVWorld *world) {
     high.y = position->y + 0.5f;
     low.z = position->z - 0.5f;
     high.z = position->z + 0.5f;
-    pickup = FUN_00635180(world, GetGizmoPickupSys()->type, &low.x, &high.x);
+    pickup =
+        GizmoPickup_InBox(world, GetGizmoPickupSys()->type, &low.x, &high.x);
     if (pickup != NULL) {
       pickup->flags = (pickup->flags & 0xfff9) | 8;
       if ((pickup->flags & 0x40) != 0) {
@@ -1646,7 +1647,7 @@ void Grabber_Update(GRVWorld *world) {
         GetGizmoPickupSys()->types[type].collect(world, pickup, -1, control, 1);
       }
       NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
-      Unk_005d52f0(g_unk00960dd8);
+      Hint_SetComplete(g_unk00960dd8);
     } else {
       grabber->victim = (GRVVictim *)FindNearestGameObject(
           position, NULL, 0, 0.5f, 0.0f, -1, -1, -1, NULL, 0, FUN_00601ac0);
@@ -1664,7 +1665,7 @@ void Grabber_Update(GRVWorld *world) {
           grabber->carried_height_offset =
               grabber->blowup->matrix.m31 - grabber->blowup->mid_position.y;
           NewRumbleAllPlayers(0.0f, 0.1f, 0, 0);
-          Unk_005d52f0(g_unk00960dd8);
+          Hint_SetComplete(g_unk00960dd8);
         } else if (moved == 0) {
           goto lifted;
         }

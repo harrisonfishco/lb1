@@ -595,7 +595,7 @@ void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, nuvec_s *position, f32 volume,
                                      f32 pitch);
 
 // FUNCTION: LEGOBATMAN 0x0059f6d0
-void FUN_0059f6d0(Unk59f6d0Obj *obj, i32 flag, i32 amount) {
+void EngineNoiseCode(Unk59f6d0Obj *obj, i32 flag, i32 amount) {
   if ((*(u32 *)((u8 *)WORLD->current_level + 0x64) & 0x4e0) == 0) {
     Unk59f6d0Char *chr = obj->f54->chr;
     i32 sfx = chr->f1a8;
@@ -1420,7 +1420,7 @@ void PlayerRumblePulse(GameObject_s *object) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005a2ed0
-void PlayerRumblePulseMedium(GameObject_s *object) {
+void KillRumble(GameObject_s *object) {
   if (object != 0 && (object->flags_low & 0x80)) {
     NewRumble(object->pad_gamepad->pad, 0.5f, 0);
     nupad_s *pad = object->pad_gamepad->pad;
@@ -1431,7 +1431,7 @@ void PlayerRumblePulseMedium(GameObject_s *object) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005a2f40
-void FUN_005a2f40(GameObject_s *object) {
+void HitRumble(GameObject_s *object) {
   if (object != 0 && (object->flags_low & 0x80)) {
     NewRumble(object->pad_gamepad->pad, 0.25f, 0);
     nupad_s *pad = object->pad_gamepad->pad;
@@ -1442,7 +1442,7 @@ void FUN_005a2f40(GameObject_s *object) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005a2fb0
-void FUN_005a2fb0(GameObject_s *object) {
+void TakeHitRumble(GameObject_s *object) {
   if (object != 0 && (object->flags_low & 0x80)) {
     NewRumble(object->pad_gamepad->pad, 0.5f, 0);
     nupad_s *pad = object->pad_gamepad->pad;
@@ -1757,7 +1757,7 @@ struct DoInputMenu {
   u8 pad2[0xe0 - 2];
 };
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
-int NuPadUnk006d5df0(int i);
+int NuPadGetPort(int i);
 i32 NuKeyboard_db(i32 key);
 i32 PlayersDropInOut(void);
 void ResumeGame(i32 play_sound);
@@ -1810,10 +1810,10 @@ void DoInput(WORLDINFO_s *world) {
     input[index] = ReadPad(index);
   }
   keyboard_port = -1;
-  if (PcInput_PortIsKeyboard(NuPadUnk006d5df0(0))) {
+  if (PcInput_PortIsKeyboard(NuPadGetPort(0))) {
     keyboard_port = 0;
   }
-  if (PcInput_PortIsKeyboard(NuPadUnk006d5df0(1))) {
+  if (PcInput_PortIsKeyboard(NuPadGetPort(1))) {
     keyboard_port = 1;
   }
   changed = PlayersDropInOut();
@@ -1981,7 +1981,7 @@ struct GIZMOSYS_s;
 struct GIZMO_s;
 struct nugscn_s;
 struct nuhspecial_s;
-// Views of TECHNO_s and the world as used by FUN_005a65a0.
+// Views of TECHNO_s and the world as used by Technos_FindTgt.
 struct TechnoTarget_s {
   u8 pad0[0x83];
   u8 target_mode; // 0x83
@@ -2004,7 +2004,7 @@ i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 void Unk_005a63b0(char *name);
 
 // FUNCTION: LEGOBATMAN 0x005a65a0
-void *FUN_005a65a0(TechnoTarget_s *techno) {
+void *Technos_FindTgt(TechnoTarget_s *techno) {
   void *target;
   if (techno == 0)
     return 0;
@@ -2075,7 +2075,7 @@ void *FUN_005a65a0(TechnoTarget_s *techno) {
 
 struct GIZOBSTACLE_s;
 void GizObstacle_SetTechnoControlled(GIZOBSTACLE_s *obstacle, f32 control);
-void FUN_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 current, i32 a);
 // GLOBAL: LEGOBATMAN 0x0095f72c
@@ -2121,7 +2121,7 @@ void FUN_005a6750(char *t, char *o) {
         } else if (m == g_unk0095f72c) {
           *(f32 *)(t + 0x74) = -1.0f;
           if ((t[0x84] & 1) == 0) {
-            FUN_005d52f0(g_unk00960e00);
+            Hint_SetComplete(g_unk00960e00);
           }
         } else if (hold && linked != 0) {
           *(f32 *)(t + 0x74) = -1.0f;
@@ -2141,7 +2141,7 @@ void FUN_005a6750(char *t, char *o) {
           } else if (m == g_unk0095f72c) {
             *(f32 *)(t + 0x74) = -1.0f;
             if ((t[0x84] & 1) == 0) {
-              FUN_005d52f0(g_unk00960e00);
+              Hint_SetComplete(g_unk00960e00);
             }
           }
         }
@@ -2170,7 +2170,7 @@ void FUN_005a6750(char *t, char *o) {
     *(f32 *)(t + 0x74) = 0.0f;
   }
   if (*(char **)(t + 0xb8) == 0) {
-    FUN_005a65a0((TechnoTarget_s *)t);
+    Technos_FindTgt((TechnoTarget_s *)t);
   }
   if (t[0x83] == 3 && (*(u8 *)(*(char **)(t + 0xb8) + 6)) == g_unk0095ff24) {
     char *g = **(char ***)(t + 0xb8);

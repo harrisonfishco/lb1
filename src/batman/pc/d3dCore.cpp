@@ -22,13 +22,14 @@ extern CD3DCoreGrabView g_d3dCoreGrab;
 extern i32 g_unk0094c070;
 
 // FUNCTION: LEGOBATMAN 0x00529d40
-void FUN_00529d40(int width, int height) {
+void NudxFw_GrabThumbnailScreenshotAsBMP(int width, int height) {
   if (g_unk009d58fc != 0) {
     NuMemFreeFn(g_unk009d58fc, ".\\d3dApiCalls.cpp", 0x339);
   }
   g_unk009d58fc = 0;
   g_unk009d5900 = 0;
-  g_unk009d5900 = g_d3dCoreGrab.Unk0052bbf0(width, height, &g_unk009d58fc);
+  g_unk009d5900 =
+      g_d3dCoreGrab.SaveBackBufferAsBMPInMemory(width, height, &g_unk009d58fc);
 }
 
 // FUNCTION: LEGOBATMAN 0x00529dd0
@@ -98,7 +99,7 @@ public:
   void FUN_0052b8b0();
   void FUN_0052d130(struct RtView *rt, i32 index);
   void FUN_0052bb90(i32 index, IDirect3DSurface9 *surface);
-  i32 FUN_0052be50();
+  i32 HaveVideoChangesPending();
   u32 FUN_0052bec0();
   void FUN_0052ddc0(char skip);
   void FUN_0052df40(u32 color);
@@ -1058,7 +1059,7 @@ void CD3DCore::FUN_0052ac00() {
   }
 }
 
-extern void FUN_006e47f0(void *p);
+extern void NuEffectTexDestroy(void *p);
 
 #define D3DC_REL(o)                                                            \
   if (*(IUnknown **)((char *)this + o) != 0) {                                 \
@@ -1083,13 +1084,13 @@ void CD3DCore::FUN_0052ada0() {
   D3DC_REL(0x6b8);
   for (int i = 0; i < 4; i++) {
     D3DC_REL(0x6fc + i * 4);
-    FUN_006e47f0(*(void **)((char *)this + 0x6ec + i * 4));
+    NuEffectTexDestroy(*(void **)((char *)this + 0x6ec + i * 4));
     *(void **)((char *)this + 0x6ec + i * 4) = 0;
     *(int *)((char *)this + 0x730 + i * 4) = 0;
   }
   *(int *)((char *)this + 0x740) = -1;
   D3DC_REL(0x72c);
-  FUN_006e47f0(*(void **)((char *)this + 0x728));
+  NuEffectTexDestroy(*(void **)((char *)this + 0x728));
   *(void **)((char *)this + 0x728) = 0;
 }
 
@@ -1672,7 +1673,8 @@ void CD3DCoreRes::SaveSettings() {
 
 // Screenshot as an in-memory BMP, returning its size.
 // FUNCTION: LEGOBATMAN 0x0052bbf0
-int CD3DCoreGrabView::Unk0052bbf0(int width, int height, void **bitmap) {
+int CD3DCoreGrabView::SaveBackBufferAsBMPInMemory(int width, int height,
+                                                  void **bitmap) {
   CD3DCore *core = (CD3DCore *)this;
   if (width == 0) {
     width = core->back_width;
@@ -1737,7 +1739,7 @@ int CD3DCoreGrabView::Unk0052bbf0(int width, int height, void **bitmap) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0052be50
-i32 CD3DCore::FUN_0052be50() {
+i32 CD3DCore::HaveVideoChangesPending() {
   u8 *p = (u8 *)this;
   if (p[0x664] == (*(i32 *)(p + 0x160) == 1) &&
       *(i32 *)(p + 0x668) == *(i32 *)(p + 0x620) && p[0x66c] == p[0x634] &&
@@ -2029,7 +2031,7 @@ void CD3DCore::FUN_0052c230() {
 
   for (i = 0; i != 4; i++) {
     D3DC_REL(0x6fc + i * 4);
-    FUN_006e47f0(*(void **)(p + 0x6ec + i * 4));
+    NuEffectTexDestroy(*(void **)(p + 0x6ec + i * 4));
     *(void **)(p + 0x6ec + i * 4) = 0;
     *(i32 *)(p + 0x730 + i * 4) = 0;
   }
@@ -2062,7 +2064,7 @@ void CD3DCore::FUN_0052c230() {
   }
 
   D3DC_REL(0x72c);
-  FUN_006e47f0(*(void **)(p + 0x728));
+  NuEffectTexDestroy(*(void **)(p + 0x728));
   *(void **)(p + 0x728) = 0;
   if (*(i32 *)(p + 0x744) != 0) {
     void **tex = (void **)Unk006f3990(1, 1, 0xd);
@@ -2454,8 +2456,8 @@ extern void (*g_unk009d596c)(D3DPRESENT_PARAMETERS *parameters);
 extern i32 g_unk009d6970;
 
 void FUN_00528eb0(void);
-void BeginUnk009d58f4Section(void);
-void EndUnk009d58f4Section(void);
+void NudxFw_D3DBeginCriticalSection(void);
+void NudxFw_D3DEndCriticalSection(void);
 void FUN_00529c90(int mode);
 u32 FUN_00532460(void);
 void NuVideoSetBrightnessPS(void);
@@ -2529,7 +2531,7 @@ struct CD3DCoreBuildView {
 // STUB: LEGOBATMAN 0x0052d450
 void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   CD3DCoreBuildView *s = (CD3DCoreBuildView *)this;
-  BeginUnk009d58f4Section();
+  NudxFw_D3DBeginCriticalSection();
   s->thread_id = GetCurrentThreadId();
   bool rebuild = true;
   s->saved_windowed = s->pp.Windowed == 1;
@@ -2817,7 +2819,7 @@ void CD3DCore::BuildDeviceFromResolution(i32 reposition) {
   s->next_multisample = s->multisample_index;
   s->requested_target_count = s->target_count;
   NuVideoSetBrightnessPS();
-  EndUnk009d58f4Section();
+  NudxFw_D3DEndCriticalSection();
 }
 
 // FUNCTION: LEGOBATMAN 0x0052ddc0

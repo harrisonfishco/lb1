@@ -242,9 +242,9 @@ i32 qrand(void);
 void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out);
 void FUN_004b5f50(WORLDINFO_s *world, Zap4e0Obj *obj, nuvec_s *a, nuvec_s *b,
                   f32 dist);
-void FUN_005e6220(Zap4e0Obj *object, Zap4e0Obj *target, i32 priority, f32 a,
-                  f32 b, f32 c);
-i32 FUN_005cfd10(char *obj);
+void SetObjAsHeadTarget(Zap4e0Obj *object, Zap4e0Obj *target, i32 priority,
+                        f32 a, f32 b, f32 c);
+i32 ObjLandReady(char *obj);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 b);
 i32 GetSfxId(const char *name);
@@ -372,7 +372,7 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
         }
       }
     }
-    FUN_005e6220(obj, target, 3, 1.0f, 0.0f, 0.0f);
+    SetObjAsHeadTarget(obj, target, 3, 1.0f, 0.0f, 0.0f);
     temp = obj->timer - FRAMETIME;
     obj->timer = temp;
     if (temp <= 0.0f) {
@@ -397,7 +397,7 @@ void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
     anim = 0x3c;
   } else {
     void **table;
-    if (obj->b24d == 0 || FUN_005cfd10((char *)obj) == 0) {
+    if (obj->b24d == 0 || ObjLandReady((char *)obj) == 0) {
       return;
     }
     table = obj->model->table;
@@ -675,10 +675,10 @@ i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                   f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
                   f32 amp);
-void FUN_00636890(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
-void FUN_005d52f0(i32 id);
+void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
+void Hint_SetComplete(i32 id);
 void Player_ClearContext(GameObject_s *obj, i32 mode);
-i32 FUN_005dfb50(struct Obj005dfb50 *obj);
+i32 CannotKill(struct Obj005dfb50 *obj);
 void SlowWeaponIn(GameObject_s *object);
 void FastWeaponIn(GameObject_s *obj, i32 force_sound);
 void NuMtxSetIdentity(numtx_s *m);
@@ -763,7 +763,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
             KillGameObject((GameObject_s *)target, 2, 0);
             points = target->b9da * 100;
             if (points > 0) {
-              FUN_00636890(&target->pos80, -1, points, 0, 1);
+              AddMiscPickups(&target->pos80, -1, points, 0, 1);
             }
           }
           if ((obj->flags1fc & 0x80) != 0) {
@@ -777,7 +777,8 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
                               GameAudio_GetPlrSfxBits(obj), 1);
       }
     }
-    FUN_005e6220((Zap4e0Obj *)obj, (Zap4e0Obj *)target, 3, 1.0f, 0.0f, 0.0f);
+    SetObjAsHeadTarget((Zap4e0Obj *)obj, (Zap4e0Obj *)target, 3, 1.0f, 0.0f,
+                       0.0f);
     return;
   }
   if (obj->state == 0x71) {
@@ -798,7 +799,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
   if ((obj->ch->game->f150 & 1) == 0) {
     return;
   }
-  if (FUN_005cfd10((char *)obj) == 0) {
+  if (ObjLandReady((char *)obj) == 0) {
     return;
   }
   if (obj->model->table[0x117] == 0) {
@@ -807,7 +808,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
   if (obj->b24d == 0) {
     return;
   }
-  if (FUN_005cfd10((char *)obj) == 0) {
+  if (ObjLandReady((char *)obj) == 0) {
     return;
   }
   temp = 0.36f;
@@ -827,7 +828,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
       if (cand->p1158 != 0 && cand->state == 0x3b) {
         continue;
       }
-      if (FUN_005dfb50((Obj005dfb50 *)cand) != 0) {
+      if (CannotKill((Obj005dfb50 *)cand) != 0) {
         continue;
       }
       if (cand->f1534 > 0.0f) {
@@ -876,7 +877,7 @@ void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {
     target->anim = target->model->table[0x117] != 0 ? 0x117 : 5;
     target->flags9e4 &= ~1;
     target->b9da = (u8)level;
-    FUN_005d52f0(0x1c0);
+    Hint_SetComplete(0x1c0);
   }
   if ((obj->f130c & 0x80000) != 0 && obj->b131d == 0 && obj->state != 6 &&
       obj->state != 7) {

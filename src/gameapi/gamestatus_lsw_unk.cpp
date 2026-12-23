@@ -62,7 +62,7 @@ void NuQFntPopPrintMode(void);
 void NuQFntSetColour(VUFNT *font, u32 colour);
 void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale);
 f32 NuQFntHeight(VUFNT *font);
-f32 FUN_007105a0(VUFNT *font, u16 *text);
+f32 NuQFntPrintLenW(VUFNT *font, u16 *text);
 void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 void NuQFntPrintW(VUFNT *font, u16 *text);
 void Text3DStringEncode(void *text, u16 *out);
@@ -109,12 +109,12 @@ void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour,
                0.0f);
     break;
   case 8:
-    NuQFntMove(g_unk00ad7444, -FUN_007105a0(g_unk00ad7444, encoded),
+    NuQFntMove(g_unk00ad7444, -NuQFntPrintLenW(g_unk00ad7444, encoded),
                (f32)(-NuQFntHeight(g_unk00ad7444) * 0.5), 0.0f);
     break;
   default:
     NuQFntMove(g_unk00ad7444,
-               (f32)(-FUN_007105a0(g_unk00ad7444, encoded) * 0.5),
+               (f32)(-NuQFntPrintLenW(g_unk00ad7444, encoded) * 0.5),
                (f32)(-NuQFntHeight(g_unk00ad7444) * 0.5), 0.0f);
     break;
   }
@@ -150,7 +150,7 @@ void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
   NuQFntSetScale(g_unk00ad7444, scale, scale);
   sprintf(text, "%i/%i", current, total);
   Text3DStringEncode(text, encoded);
-  full_width = FUN_007105a0(g_unk00ad7444, encoded);
+  full_width = NuQFntPrintLenW(g_unk00ad7444, encoded);
   height = NuQFntHeight(g_unk00ad7444);
   NuQFntMove(g_unk00ad7444, (f32)(-full_width * 0.5), (f32)(-height * 0.5),
              0.0f);
@@ -170,24 +170,25 @@ void FUN_0064c930(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale,
     sprintf(text, "/%i", total);
     Text3DStringEncode(text, encoded);
     half_full_width = full_width * 0.5;
-    f32 suffix_x = (f32)((full_width - FUN_007105a0(g_unk00ad7444, encoded)) -
-                         half_full_width);
+    f32 suffix_x =
+        (f32)((full_width - NuQFntPrintLenW(g_unk00ad7444, encoded)) -
+              half_full_width);
     NuQFntMove(g_unk00ad7444, suffix_x,
                (f32)(-NuQFntHeight(g_unk00ad7444) * 0.5), 0.0f);
     NuQFntPrintW(g_unk00ad7444, encoded);
     sprintf(text, "%i", current);
     Text3DStringEncode(text, encoded);
-    f32 current_width = FUN_007105a0(g_unk00ad7444, encoded);
+    f32 current_width = NuQFntPrintLenW(g_unk00ad7444, encoded);
     NuQFntSetScale(g_unk00ad7444, large_scale, large_scale);
     current_center = (f64)current_width * 0.5 - half_full_width;
     full_width =
-        (f32)(current_center - FUN_007105a0(g_unk00ad7444, encoded) * 0.5);
+        (f32)(current_center - NuQFntPrintLenW(g_unk00ad7444, encoded) * 0.5);
     NuQFntMove(g_unk00ad7444, full_width,
                (f32)(-NuQFntHeight(g_unk00ad7444) * 0.5), 0.0f);
     NuQFntPrintW(g_unk00ad7444, encoded);
     NuQFntSetScale(g_unk00ad7444, small_scale, small_scale);
     full_width =
-        (f32)(current_center - FUN_007105a0(g_unk00ad7444, encoded) * 0.5);
+        (f32)(current_center - NuQFntPrintLenW(g_unk00ad7444, encoded) * 0.5);
     NuQFntMove(g_unk00ad7444, full_width,
                (f32)(-NuQFntHeight(g_unk00ad7444) * 0.5), 0.0f);
     NuQFntPrintW(g_unk00ad7444, encoded);
@@ -357,7 +358,7 @@ static inline void StatusStage_Reset64(StatusStage64 *stage) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0064d030
-void FUN_0064d030(StatusPacket64 *packet) {
+void NextStatusStage(StatusPacket64 *packet) {
   if (packet->stage != 0 && packet->stage->step == -1 &&
       packet->stage->step_time < packet->stage_delay) {
     packet->flags |= 2;
@@ -658,7 +659,7 @@ struct AreaList00648de0;
 struct Unk00648d80Obj;
 int Episode_CountOpenAreas(AreaList00648de0 *list, int *num_done);
 i32 FUN_00648d80(Unk00648d80Obj *o, u32 mask, u32 value);
-int AreaCheck_006477f0(char *p, u32 mask);
+int AllMiniKitsDone(char *p, u32 mask);
 i32 FUN_006409e0(i32 id);
 void FUN_00647f80(i32 idx);
 void FUN_005fcbd0(i32 v);
@@ -745,7 +746,7 @@ static __forceinline void StatusFinishStages(StatusPacket64d2c0 *p) {
   p->stage_types[p->stage_count] = -1;
   p->current = -1;
   p->next_stage = Unk_0064cdd0(p->stage_types[0]);
-  FUN_0064d030((StatusPacket64 *)p);
+  NextStatusStage((StatusPacket64 *)p);
 }
 
 // STUB: LEGOBATMAN 0x0064d2c0
@@ -1226,7 +1227,7 @@ void FUN_0064d2c0(void *world) {
         Unk_PushPair((char *)p, 4, gold2);
       }
       if (p->flags.minikit_gold &&
-          AreaCheck_006477f0((char *)g_unk00aca594, 0) != 0 &&
+          AllMiniKitsDone((char *)g_unk00aca594, 0) != 0 &&
           g_unk00ad1a0c != 0 && *g_unk00ad1a0c != -1) {
         FUN_006409e0(*g_unk00ad1a0c);
         Unk_PushPair((char *)p, 0x11, 0);
@@ -1478,7 +1479,7 @@ extern u16 g_unk00ad0bde;
 extern u32 g_unk00ab08d0;
 i32 Unk_00401b68(void *a);
 struct CollectEntry_s;
-i32 Collection_FindIndex(i32 id, CollectEntry_s *list, i32 count);
+i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
 void AddToCompletionPoints(u32 points);
 
 struct StatusLighting64 {
@@ -1692,8 +1693,8 @@ int FUN_0064f380(u8 *p) {
       if (k == n) {
         if (Game_CharacterSave == 0 || (Game_CharacterSave[id] & 1) == 0 ||
             Unk_00401b68(p) != 0) {
-          i32 idx = Collection_FindIndex(id, (CollectEntry_s *)g_unk00ad0bd8,
-                                         g_unk00ad0bde);
+          i32 idx = InCollectList_Index(id, (CollectEntry_s *)g_unk00ad0bd8,
+                                        g_unk00ad0bde);
           if (idx != -1) {
             u8 *fl = (u8 *)g_unk00ad0bd8 + idx * 28 + 8;
             if ((*fl & 2) == 0) {
@@ -1910,8 +1911,8 @@ extern f32 g_unk00966b84;
 extern i16 *g_unk00a95848;
 // GLOBAL: LEGOBATMAN 0x00a95850
 extern i16 *g_unk00a95850;
-void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+              u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_seconds,
                    char *out);
 void NuStrCat(char *dst, const char *src);
@@ -1945,8 +1946,8 @@ void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha) {
   }
   {
     f32 time_y = (f64)y + 0.0;
-    FUN_006c2fd0(time, 0.0f, time_y, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255,
-                 alpha);
+    Text3DEx(time, 0.0f, time_y, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255, 255,
+             alpha);
   }
   Text_MakeTime(packet->previous_best, 1, 1, 1, time);
   NuStrCpy(previous, "(");
@@ -1954,8 +1955,8 @@ void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha) {
   NuStrCat(previous, ")");
   {
     f32 previous_y = (f64)y - (f64)0.15f;
-    FUN_006c2fd0(previous, 0.0f, previous_y, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255,
-                 255, 255, (u8)alpha >> 1);
+    Text3DEx(previous, 0.0f, previous_y, 1.0f, 0.7f, 0.7f, 0.7f, 0, 255, 255,
+             255, (u8)alpha >> 1);
   }
 }
 
@@ -2130,8 +2131,8 @@ void FUN_0064fca0(void) {
           (nuhspecial_s *)&((StatusWorldObjects64 *)g_unk00960894)
               ->objects[g_unk0096772c],
           2);
-      FUN_006c2fd0((char *)"+1", g_unk00966b60, g_unk00966b64 - 0.15f, 1.0f,
-                   0.5f, 0.5f, 0.5f, 0, 255, 0, 255, (u8)(alpha * 128.0f));
+      Text3DEx((char *)"+1", g_unk00966b60, g_unk00966b64 - 0.15f, 1.0f, 0.5f,
+               0.5f, 0.5f, 0, 255, 0, 255, (u8)(alpha * 128.0f));
     }
   draw_stages:
     for (i32 i = 0; ((StatusStage64 *)g_unk00ad1880)[i].type != -1; i++) {

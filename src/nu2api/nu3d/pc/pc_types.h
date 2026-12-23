@@ -8,7 +8,7 @@ public:
   void FUN_0052afb0();
   void FUN_0052b750(const void *vp);
   void FUN_0052af60();
-  i32 Unk0052bbf0(i32 width, i32 height, u8 **bitmap);
+  i32 SaveBackBufferAsBMPInMemory(i32 width, i32 height, u8 **bitmap);
   void FUN_0052b1c0();
   void FUN_0052b0e0(char flag);
   void FUN_0052bb00(char a, char b, i32 mode);

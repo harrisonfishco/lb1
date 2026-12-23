@@ -110,8 +110,8 @@ void PC_SHADER_PARAMETER_LOCAL::SetValuesByType(i32 first_element, i32 count,
   }
 }
 
-extern void BeginUnk009d58f4Section(void);
-extern void EndUnk009d58f4Section(void);
+extern void NudxFw_D3DBeginCriticalSection(void);
+extern void NudxFw_D3DEndCriticalSection(void);
 void FUN_00696130(void *p);
 
 struct ComLike {
@@ -243,20 +243,20 @@ void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index,
       return;
     }
   }
-  BeginUnk009d58f4Section();
+  NudxFw_D3DBeginCriticalSection();
   PCDeviceCreateVertexShader(
       (const unsigned long *)vertex_code->GetBufferPointer(),
       &((PCShaderObjectView *)shader)->vertex_shader);
-  EndUnk009d58f4Section();
+  NudxFw_D3DEndCriticalSection();
   if (pixel_source != NULL) {
     if (bgProcIsBgThread() && PcGetFlag009d58f8()) {
       Sleep(10);
     }
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     PCDeviceCreatePixelShader(
         (const unsigned long *)pixel_code->GetBufferPointer(),
         &((PCShaderObjectView *)shader)->pixel_shader);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
   }
   PCShaderProbeHLSLConstants(shader, vertex_constants, pixel_constants);
   if (vertex_code != NULL) {
@@ -283,7 +283,7 @@ void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index,
 
 // FUNCTION: LEGOBATMAN 0x00694660
 void FUN_00694660(Obj00694660 *o) {
-  BeginUnk009d58f4Section();
+  NudxFw_D3DBeginCriticalSection();
   if (o->a) {
     o->a->vt->release(o->a);
     o->a = 0;
@@ -292,7 +292,7 @@ void FUN_00694660(Obj00694660 *o) {
     o->b->vt->release(o->b);
     o->b = 0;
   }
-  EndUnk009d58f4Section();
+  NudxFw_D3DEndCriticalSection();
   FUN_00696130(o);
 }
 

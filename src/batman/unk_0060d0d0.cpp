@@ -83,7 +83,7 @@ typedef struct LEVELDATA_s {
 } LEVELDATA;
 
 struct NuPadUnk006dd5b0;
-void NuPadUnk006dd5b0(struct NuPadUnk006dd5b0 *p);
+void NuFParDestroy(struct NuPadUnk006dd5b0 *p);
 NUFPAR *NuFParCreate(char *filename);
 int NuFParGetLine(NUFPAR *parser);
 int NuFParGetWord(NUFPAR *parser);
@@ -273,7 +273,7 @@ LEVELDATA *Levels_ConfigureList(char *path, VARIPTR *buffer,
     }
   }
 
-  NuPadUnk006dd5b0((struct NuPadUnk006dd5b0 *)parser);
+  NuFParDestroy((struct NuPadUnk006dd5b0 *)parser);
   if (level_count > 0) {
     buffer->void_ptr = current_level;
     if (count_out != 0) {

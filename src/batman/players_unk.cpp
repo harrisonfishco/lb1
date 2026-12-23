@@ -792,7 +792,7 @@ void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 void PlaySfx(char *name, nuvec_s *position);
 i32 GameAudio_GetPlrSfxBits(void *object);
 void FUN_00443e60(GameObject_s *object, nuvec_s *position, i32 a);
-void FUN_005a2fb0(GameObject_s *object);
+void TakeHitRumble(GameObject_s *object);
 extern "C" i32 Player_HasInvincibility(GameObject_s *object);
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x00941744
@@ -820,7 +820,7 @@ void ObjHitShield(GameObject_s *attacker, GameObject_s *target, i32 damage,
   }
   GameAudio_PlaySfx(0x56, (nuvec_s *)(t + 0x80), GameAudio_GetPlrSfxBits(a), 0);
   if (t[0x1fc] & 0x80) {
-    FUN_005a2fb0((GameObject_s *)t);
+    TakeHitRumble((GameObject_s *)t);
   }
   if (MiniCutCam != 0 && (t[0x1fc] & 0x80)) {
     damage = 0;
@@ -1573,7 +1573,7 @@ extern u32 PickupFlickerFrame;
 
 struct RUMBLE_PACKET_RESOURCE;
 struct Obj005dfad0;
-void FUN_005dfad0(Obj005dfad0 *obj);
+void RegenerateHearts(Obj005dfad0 *obj);
 f32 SeekLinearF(f32 current, f32 target, f32 rate);
 void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound);
 struct Unk_WorldInfo5220Entry;
@@ -1904,7 +1904,7 @@ void UpdateGameObjects(WORLDINFO_s *world) {
     PowerupTimerTick((char *)object);
     if (object->b1fc_7 && (object->f1278 > 0.0f || Cheats_CheckFlags(0x1000) ||
                            object->cd->cfg->b14c_25))
-      FUN_005dfad0((Obj005dfad0 *)object);
+      RegenerateHearts((Obj005dfad0 *)object);
     object->b1414_30 = 0;
     if (object->f133c < 1.0f)
       object->f133c = SeekLinearF(object->f133c, 1.0f, FRAMETIME);
@@ -3397,9 +3397,9 @@ i32 NuAtan2D(f32 dx, f32 dy);
 
 // from saga-pc legoapi/players.cpp (PushAway)
 // FUNCTION: LEGOBATMAN 0x005c1d80
-void FUN_005c1d80(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
-                  i32 object_, i32 excluded, i32 excluded_count,
-                  f32 speed_multiplier, i32 flags) {
+void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
+              i32 object_, i32 excluded, i32 excluded_count,
+              f32 speed_multiplier, i32 flags) {
   GameObject_s *object = (GameObject_s *)object_;
   i32 count;
   nuvec_s bounds_min;
@@ -3594,9 +3594,9 @@ i32 Customiser_GetSlotState_00610300(i32 i);
 struct Unk631c30Obj;
 i32 FUN_00631c30(Unk631c30Obj *o);
 i32 GetUnk0093618c(void);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 struct CollectEntry_s;
-i32 Collection_FindIndex(i32 id, CollectEntry_s *list, i32 count);
+i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
 i32 AreaFromMiniKitID(i32 minikitId);
 i32 Collection_Got(i32 id);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
@@ -3740,7 +3740,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
   if (Player_ToggleSubCharacterFn != NULL &&
       Player_ToggleSubCharacterFn(object, left, sound) != 0) {
     if (object->flags1fc & 0x80) {
-      Unk_005d52f0(LEGOHINT_FREEPLAYTOGGLE);
+      Hint_SetComplete(LEGOHINT_FREEPLAYTOGGLE);
     }
     return;
   }
@@ -3776,7 +3776,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
         break;
       }
     }
-    collected = Collection_FindIndex(id, NULL, 0);
+    collected = InCollectList_Index(id, NULL, 0);
     if (!(((Unk005c2250CharSys *)g_unk00a94740)->models[index].flags02 & 1)) {
       continue;
     }
@@ -3858,7 +3858,7 @@ void Player_ToggleCharacter(GameObject_s *object, i32 direction, i32 sound) {
     return;
   }
   if (object->flags1fc & 0x80) {
-    Unk_005d52f0(LEGOHINT_FREEPLAYTOGGLE);
+    Hint_SetComplete(LEGOHINT_FREEPLAYTOGGLE);
     if (g_unk00aca574 == 0) {
       GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
     }
@@ -4055,7 +4055,7 @@ typedef struct GAMECHARACTERDATA_s {
 extern GCDATA *GCDataList;
 
 i32 InStory(void);
-i32 HasFlagsUnk00641360(u32 flags);
+i32 Suits_CollectedFlags(u32 flags);
 
 // FUNCTION: LEGOBATMAN 0x005c2ed0
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
@@ -4109,7 +4109,7 @@ i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
       if ((GCDataList[i].flags13c & 0x80000000) && !Cheats_CheckFlags(0x100))
         continue;
       if (flags1144 != 0) {
-        if (HasFlagsUnk00641360(flags1144)) {
+        if (Suits_CollectedFlags(flags1144)) {
           if (!require_all)
             return 1;
         } else if (require_all)
@@ -4417,10 +4417,10 @@ struct InteractiveDisplay {
                                  i32 alt) const;
   void Unk005c5e50(i32 slot, f32 x, f32 y, f32 depth, f32 h, i32 frame,
                    f32 alpha, f32 alpha2, i32 u0, i32 u1);
-  i32 Unk005c6020(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8,
-                  u8 p9, u8 wrap, i32 nodraw);
+  i32 RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6, u8 p7, u8 p8,
+                 u8 p9, u8 wrap, i32 nodraw);
   void Unk005c5070(f32 *c, f32 r, i32 p4, i32 segs, void *mtl, u32 colour);
-  void Unk005c5220(IDVEC2_s *c, f32 r, i32 segs, void *mtl, u32 colour);
+  void RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs, void *mtl, u32 colour);
   void Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width, f32 p5, void *mtl,
                    u32 colour, i32 closed, i32 aspect, f32 *cap_a, f32 *cap_b);
   void Unk005c7400(f32 *a, f32 *b, f32 f, i32 c, void *d, f32 *e, f32 *g);
@@ -4437,8 +4437,8 @@ struct InteractiveDisplay {
   u8 Unk005c3f90() const;
   void Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour, numtl_s *mtl,
                    f32 depth, i32 flag) const;
-  void Unk005c4b20(IDVEC2_s *pos, f32 a, f32 b, u32 *colour, numtl_s *mtl,
-                   f32 depth) const;
+  void RenderRectangle(IDVEC2_s *pos, f32 a, f32 b, u32 *colour, numtl_s *mtl,
+                       f32 depth) const;
   void Unk005c3fd0(void *a, void *b);
   __declspec(noinline) void Unk005c45a0(f32 x, f32 y, f32 z) const;
 
@@ -4753,6 +4753,7 @@ struct IDV4 {
   f32 x, y, z, w;
 };
 
+// Mac: RenderRectangle too; make match cannot tell a call to it from 0x5c4b20.
 // FUNCTION: LEGOBATMAN 0x005c47e0
 void InteractiveDisplay::Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour,
                                      numtl_s *mtl, f32 depth, i32 flag) const {
@@ -4814,8 +4815,9 @@ void InteractiveDisplay::Unk005c47e0(IDVEC2_s *pos, IDVEC2_s *size, u32 colour,
 }
 
 // FUNCTION: LEGOBATMAN 0x005c4b20
-void InteractiveDisplay::Unk005c4b20(IDVEC2_s *pos, f32 a, f32 b, u32 *colour,
-                                     numtl_s *mtl, f32 depth) const {
+void InteractiveDisplay::RenderRectangle(IDVEC2_s *pos, f32 a, f32 b,
+                                         u32 *colour, numtl_s *mtl,
+                                         f32 depth) const {
   f64 width = g_unk00960870[0];
   __declspec(align(16)) IDV4 e = *(IDV4 *)g_unk00960870;
   IDVEC2_s *centre = pos;
@@ -4965,8 +4967,8 @@ void InteractiveDisplay::Unk005c5070(f32 *c, f32 r, i32 p4, i32 segs, void *mtl,
 }
 
 // FUNCTION: LEGOBATMAN 0x005c5220
-void InteractiveDisplay::Unk005c5220(IDVEC2_s *c, f32 r, i32 segs, void *mtl,
-                                     u32 colour) {
+void InteractiveDisplay::RenderSolidCircle(IDVEC2_s *c, f32 r, i32 segs,
+                                           void *mtl, u32 colour) {
   __declspec(align(16)) f32 m[16];
   if (segs < 3) {
     segs = 3;
@@ -5178,8 +5180,8 @@ void Unk006c3d00(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e,
                  i32 f, u32 colour, numtx_s *mtx, i32 g);
 
 // FUNCTION: LEGOBATMAN 0x005c6020
-i32 InteractiveDisplay::Unk005c6020(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
-                                    u8 p7, u8 p8, u8 p9, u8 wrap, i32 nodraw) {
+i32 InteractiveDisplay::RenderText(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
+                                   u8 p7, u8 p8, u8 p9, u8 wrap, i32 nodraw) {
   char buf[128];
   i32 count = 0;
   if (str == 0)
@@ -5213,7 +5215,7 @@ i32 InteractiveDisplay::Unk005c6020(char *str, f32 *pos, f32 lh, i32 p5, u8 p6,
       copy:
         NuStrNCpy(buf, str, n + 1);
         if (nodraw == 0)
-          Unk005c6020(buf, cur, lh, p5, p6, p7, p8, p9, 0, 0);
+          RenderText(buf, cur, lh, p5, p6, p7, p8, p9, 0, 0);
         len -= n;
         cur[1] = cur[1] + lh;
         str += n;

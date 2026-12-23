@@ -1641,7 +1641,7 @@ extern "C" void ReadInstanceIDs(NUFILE file, NUGSCN *scene) {
 extern i32 g_unk029f4004;
 
 // FUNCTION: LEGOBATMAN 0x00719c70
-i32 Unk_00719c70(RiaScene *scene) {
+i32 NuGScnNumSpecials(RiaScene *scene) {
   if (scene != NULL) {
     if (scene->display_list != NULL) {
       return scene->display_list->special_count;
@@ -1658,7 +1658,7 @@ struct PortalRefOut {
 };
 
 // FUNCTION: LEGOBATMAN 0x00719c90
-void Unk_00719c90(PortalRefOut *out, RiaScene *scene, i32 idx) {
+void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx) {
   if (scene != NULL && out != NULL) {
     char *dl = (char *)scene->display_list;
     if (dl != NULL && idx < *(i32 *)(dl + 0x6c)) {

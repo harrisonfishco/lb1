@@ -536,7 +536,7 @@ extern NUMTX g_unk009a7150;
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 
 // FUNCTION: LEGOBATMAN 0x00716860
-i32 NuCameraSphereCulled(NUVEC *v, f32 r, NUMTX *m) {
+i32 NuCameraClipTestSphere(NUVEC *v, f32 r, NUMTX *m) {
   NUVEC a;
   NUVEC4 b;
   NuVecMtxTransform(&a, v, m);

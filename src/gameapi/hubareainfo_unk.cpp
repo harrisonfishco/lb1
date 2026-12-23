@@ -301,7 +301,7 @@ void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door,
 }
 
 extern TERRSURFACE_s TerSurface[32];
-i32 Unk005cfd10(GameObject_s *obj);
+i32 ObjLandReady(GameObject_s *obj);
 // GLOBAL: LEGOBATMAN 0x0096057c
 extern i32 g_unk0096057c;
 // GLOBAL: LEGOBATMAN 0x00960580
@@ -320,7 +320,7 @@ u32 Hub_CanStartMenu(u32 mask, u32 *out) {
       continue;
     if (obj->b24d == 0 && !(obj->f11c0 > 0.0f))
       continue;
-    if (!Unk005cfd10(obj) &&
+    if (!ObjLandReady(obj) &&
         (g_unk0096057c == -1 || obj->b9db != g_unk0096057c) &&
         (g_unk00960580 == -1 || obj->b9db != g_unk00960580))
       continue;

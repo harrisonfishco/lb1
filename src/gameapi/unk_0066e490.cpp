@@ -356,7 +356,7 @@ struct Unk66e9c0Techno {
 };
 
 // FUNCTION: LEGOBATMAN 0x0066e9c0
-void FUN_0066e9c0(Unk66e9c0World *world) {
+void Plugs_Update(Unk66e9c0World *world) {
   Unk66e9c0Plug *plug;
   Unk66e9c0Sys *sys;
   GameObject_s **pp;
@@ -436,7 +436,7 @@ struct Unk66ebf0 {
 extern void (*lbl_00ad2698)(Unk66ebf0 *, i32, i32);
 
 // FUNCTION: LEGOBATMAN 0x0066ebf0
-i32 FUN_0066ebf0(Unk66ebf0 *p, i32 a, i32 b) {
+i32 Plug_Plug(Unk66ebf0 *p, i32 a, i32 b) {
   if (p != 0) {
     p->f2c |= p->f22 & b;
     if (lbl_00ad2698 != 0) {

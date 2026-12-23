@@ -316,7 +316,7 @@ extern i32 g_unk00960e90;
 extern f32 FRAMETIME;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene, nuinstanim_s *anim);
-void Unk005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 u16 SeekRot(u16 current, u16 target, f32 rate);
@@ -428,7 +428,7 @@ void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
             if (end < t) {
               panel->anim_time = 1.0f;
             }
-            Unk005d52f0(g_unk00960e90);
+            Hint_SetComplete(g_unk00960e90);
           }
         }
       }

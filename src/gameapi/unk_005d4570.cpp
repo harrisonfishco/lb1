@@ -54,7 +54,7 @@ extern HINT *g_unk00ac6f24;
 extern char **TTab;
 
 // FUNCTION: LEGOBATMAN 0x005d47b0
-i32 Hint_IsAvailable_005d47b0(i32 id) {
+i32 Hint_isAvailable(i32 id) {
   HINT *h;
   if (g_unk00ac6f24 == NULL || g_unk00ac6f24->id != id) {
     if (id >= 0 && TTab[id] != NULL) {
@@ -70,7 +70,7 @@ i32 Hint_IsAvailable_005d47b0(i32 id) {
 extern i32 g_unk00ac6f20;
 
 // FUNCTION: LEGOBATMAN 0x005d4800
-u32 Hint_GetByte16(i32 id) {
+u32 Hint_isComplete(i32 id) {
   if (g_unk00ac6f20 != 0) {
     HINT *h = Hint_FindHint(id);
     if (h != NULL) {
@@ -89,7 +89,7 @@ public:
   static IDISPLAY *IsDisplayOfClassInteractiveMode(char const *name);
 };
 f32 CurrentHintAlpha(void);
-void Text_ExpandButtons(char *src, char *dst);
+void Text_ExpandAllButtonStrings(char *src, char *dst);
 float NuFmod(float a, float b);
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
@@ -153,7 +153,7 @@ void DrawHint_005d4840(HINT *hint, i32 max_lines) {
   }
   icon_x = -g_unk00943814;
   if (TTab[hint->id] != NULL) {
-    Text_ExpandButtons(TTab[hint->id], expanded);
+    Text_ExpandAllButtonStrings(TTab[hint->id], expanded);
     pulse = NuSinApprox(
                 (u16)(i32)((f64)NuFmod(g_unk00a95ff8, 0.5f) * 2.0 * 65536.0)) *
                 0.5 +
@@ -436,7 +436,7 @@ struct Sel005d5150 {
 };
 extern char *Game_AreaSave;
 i32 Game_100PercentComplete();
-int FUN_00640760(int);
+int CollectIDUnlocked(int);
 int FUN_0040189d();
 
 // FUNCTION: LEGOBATMAN 0x005d5150
@@ -454,7 +454,7 @@ int FUN_005d5150(Sel005d5150 *s) {
   } else if (k == 2) {
     unsigned short *q = (unsigned short *)s->p;
     if (q != 0 && *q != 0xffff) {
-      if (FUN_00640760((short)*q) == 0) {
+      if (CollectIDUnlocked((short)*q) == 0) {
         return 0;
       }
     }
@@ -534,7 +534,7 @@ struct Unk005d5330View {
 };
 
 // FUNCTION: LEGOBATMAN 0x005d52f0
-void Unk_005d52f0(i32 id) {
+void Hint_SetComplete(i32 id) {
   if (id != -1) {
     Unk005d5330View *h = (Unk005d5330View *)Hint_FindHint(id);
     if (h != NULL && h->f16 == 0 && h->f14 != 0) {

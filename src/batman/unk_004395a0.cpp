@@ -414,7 +414,7 @@ extern f32 g_f50;
 i32 DebrisPreCheckCollisions(void *position, f32 radius);
 i32 DebrisCollisionCheck3(nuvec_s *position, f32 radius, f32 y_scale);
 i32 DebrisTorusCollisionCheck3(nuvec_s *position, f32 radius, f32 y_scale);
-i32 FUN_005dfb50(void *obj);
+i32 CannotKill(void *obj);
 i32 Player_HasInvincibility(void *object);
 void ObjHitObj(void *a, void *target, i32 damage, i32 b, i32 c, i32 context);
 
@@ -434,7 +434,7 @@ void FUN_004396c0(void) {
   for (Fun4396c0Obj **pp = Player; (i32)pp < (i32)(Player + 8); pp++) {
     Fun4396c0Obj *p = *pp;
     if (p && (p->f1fc & 0x1000) && p->f257 == 0 && p->f154c <= z &&
-        !(p->f1534 > z) && !(p->f1410 & 0x4000000) && FUN_005dfb50(p) == 0 &&
+        !(p->f1534 > z) && !(p->f1410 & 0x4000000) && CannotKill(p) == 0 &&
         Player_HasInvincibility(p) == 0 && !(p->a->c->f13c & 0x4008000)) {
       if (DebrisCollisionCheck3(&p->pos, p->f0ac, p->f1538) != -1) {
         ObjHitObj(0, p, 1, 0, 0, 1);
@@ -607,7 +607,7 @@ struct MtlView439e00 {
 MtlView439e00 *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(MtlView439e00 *mtl);
 void NuMtlDestroy(MtlView439e00 *mtl);
-i32 FUN_006e6060(char *path, i32 *cursor, void *tex);
+i32 NuTexRead(char *path, i32 *cursor, void *tex);
 
 // FUNCTION: LEGOBATMAN 0x00439e00
 void MaterialCreateFromName(char *name, MtlView439e00 **out, i32 *cursor,
@@ -624,7 +624,7 @@ void MaterialCreateFromName(char *name, MtlView439e00 **out, i32 *cursor,
     (*out)->f40 = ((*out)->f40 & 0xfffeffff) | 0x20000;
     NuStrCat(path, name);
     *cursor = (*cursor + 0xf) & 0xfffffff0;
-    (*out)->s74 = (u16)FUN_006e6060(path, cursor, *tex);
+    (*out)->s74 = (u16)NuTexRead(path, cursor, *tex);
     if ((*out)->s74 == 0) {
       NuMtlDestroy(*out);
       *out = NULL;

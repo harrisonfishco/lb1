@@ -855,7 +855,7 @@ struct Unk60a3a0 {
   char pad2[4];
   u8 bits;
 };
-void GameCam_RandomJudder(void);
+void GameCam_HitRoll(void);
 void NewBuzz(void *pad, f32 duration, i32 frames);
 
 // FUNCTION: LEGOBATMAN 0x0060a3a0
@@ -866,7 +866,7 @@ void FUN_0060a3a0(Unk60a3a0 *o, i32 bit) {
     o->flags |= 0x02000100u;
   }
   if (o->player != NULL) {
-    GameCam_RandomJudder();
+    GameCam_HitRoll();
     NewBuzz(o->player->p112c->pad0, 0.1f, 0);
   }
 }
@@ -1040,7 +1040,7 @@ void *PushBlocks_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0060bd90
-void PushBlocks_ClearProgress(void *world, void *progress_ptr) {
+void Push_ClearProgress(void *world, void *progress_ptr) {
   PUSHBLOCKPROGRESS *progress = (PUSHBLOCKPROGRESS *)progress_ptr;
   if (progress != NULL) {
     memset(progress->f14, 0, sizeof(progress->f14));
@@ -1059,14 +1059,13 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 
 // FUNCTION: LEGOBATMAN 0x0060bde0
-void PushBlocks_StoreProgress(void *world_ptr, void *unused,
-                              void *progress_ptr) {
+void Push_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   PUSHBLOCKPROGRESS *progress = (PUSHBLOCKPROGRESS *)progress_ptr;
   PUSHBLOCK *pb;
   i32 i;
   i32 j;
-  PushBlocks_ClearProgress(world, progress);
+  Push_ClearProgress(world, progress);
   if (progress == NULL || world == NULL)
     return;
   pb = world->pushblocks;
@@ -1323,8 +1322,8 @@ ADDGIZMOTYPE *PushBlocks_RegisterGizmo(i32 type_id) {
   addtype.fns.get_best_bolt_target_fn = NULL;
   addtype.fns.bolt_hit_fn = NULL;
   addtype.fns.allocate_progress_data_fn = PushBlocks_AllocateProgressData;
-  addtype.fns.clear_progress_fn = PushBlocks_ClearProgress;
-  addtype.fns.store_progress_fn = PushBlocks_StoreProgress;
+  addtype.fns.clear_progress_fn = Push_ClearProgress;
+  addtype.fns.store_progress_fn = Push_StoreProgress;
   addtype.fns.reset_fn = PushBlocks_Reset;
   addtype.fns.reserve_buffer_space_fn = PushBlocks_ReserveBufferSpace;
   addtype.fns.load_fn = PushBlocks_Load;

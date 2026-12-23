@@ -859,7 +859,7 @@ void TorpedoHitTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
   packet->flags = 1;
 }
 
-void *FUN_00508720();
+void *GetTurretTorpedoPacket();
 void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet);
 void Bolt_End(struct bolt_s *bolt, i32 run_callback);
 i32 FUN_005eb160(struct bolt_s *bolt, NUVEC *points, NUVEC *minimum,
@@ -875,7 +875,7 @@ void Torpedo_UpdateBolt(TorpBolt *bolt) {
 
   packet = bolt->owner != NULL && bolt->owner->packet != NULL
                ? bolt->owner->packet
-               : (TORPEDOPACKET *)FUN_00508720();
+               : (TORPEDOPACKET *)GetTurretTorpedoPacket();
   if (packet == NULL) {
     return;
   }
@@ -936,7 +936,7 @@ extern i32 g_unk00961c0c, g_unk00961c10, g_unk00961c38, g_unk00961c3c,
 extern u16 g_unk009364c0, g_unk0093648c, g_unk009364c4, g_unk00936548;
 Unk004fdce0Bolt *FUN_005ebf50(char *owner, nuvec_s *pos, f32 *mtx, i32 type_id,
                               u32 hit_flags);
-void FUN_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 
 struct Unk004fdce0Obj {
   char pad0[0x1fc];
@@ -990,9 +990,9 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
   obj->f114c[0]--;
   obj->f114c[1] |= 2;
   if (obj->player_active && obj->f15b0 == g_unk0093648c) {
-    FUN_005d52f0(0x1f2);
+    Hint_SetComplete(0x1f2);
   } else if (obj->player_active && obj->f15b0 == g_unk00936474) {
-    FUN_005d52f0(0x1ed);
+    Hint_SetComplete(0x1ed);
   }
 }
 
@@ -1051,7 +1051,7 @@ extern i32 g_unk00961c40;
 extern i32 g_unk00961c44;
 
 struct BoltSlotFind;
-BoltSlotFind *FUN_005e8620(i32 type, nuvec_s *pos, void *owner);
+BoltSlotFind *Bolt_Find(i32 type, nuvec_s *pos, void *owner);
 struct nupad_s;
 struct CHEAT_s;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -1079,7 +1079,8 @@ struct Entry004919b0 {
   u8 flags; // 0x2d
   char pad2e[2];
 };
-Entry004919b0 *FUN_004919b0(Owner004919b0 *owner, nuvec_s *pos, f32 *out_dist);
+Entry004919b0 *GizTorpMachine_FindNearest(Owner004919b0 *owner, nuvec_s *pos,
+                                          f32 *out_dist);
 void FUN_005d4220(void);
 // GLOBAL: LEGOBATMAN 0x009371d0
 extern CHEAT_s g_unk009371d0;
@@ -1150,21 +1151,21 @@ void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
   if (obj->cooldown > 0.0f) {
     obj->cooldown -= FRAMETIME;
   }
-  if (obj->bolt_type >= 0 && FUN_005e8620(obj->bolt_type, 0, obj) != 0) {
+  if (obj->bolt_type >= 0 && Bolt_Find(obj->bolt_type, 0, obj) != 0) {
     obj->packet->flags |= 2;
   } else if (g_unk00960894 != 0 && g_unk00960894->area != 0 &&
              (*((u8 *)g_unk00960894->area + 0x7c) & 4) != 0 &&
-             FUN_005e8620(g_unk00961c0c, 0, obj) != 0) {
+             Bolt_Find(g_unk00961c0c, 0, obj) != 0) {
     obj->packet->flags |= 2;
-  } else if (FUN_005e8620(g_unk00961c38, 0, obj) != 0) {
+  } else if (Bolt_Find(g_unk00961c38, 0, obj) != 0) {
     obj->packet->flags |= 2;
-  } else if (FUN_005e8620(g_unk00961c3c, 0, obj) != 0) {
+  } else if (Bolt_Find(g_unk00961c3c, 0, obj) != 0) {
     obj->packet->flags |= 2;
-  } else if (FUN_005e8620(g_unk00961c40, 0, obj) != 0) {
+  } else if (Bolt_Find(g_unk00961c40, 0, obj) != 0) {
     obj->packet->flags |= 2;
-  } else if (FUN_005e8620(g_unk00961c44, 0, obj) != 0) {
+  } else if (Bolt_Find(g_unk00961c44, 0, obj) != 0) {
     obj->packet->flags |= 2;
-  } else if (FUN_005e8620(g_unk00961c34, 0, obj) != 0) {
+  } else if (Bolt_Find(g_unk00961c34, 0, obj) != 0) {
     obj->packet->flags |= 2;
   } else {
     obj->packet->flags &= ~2;
@@ -1186,13 +1187,13 @@ void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
     obj->f140c |= 0x8000;
     obj->packet->ricochet_count = 0;
     if (obj->player_active && obj->model == g_unk0093648c) {
-      FUN_005d52f0(0x1f2);
+      Hint_SetComplete(0x1f2);
     } else if (obj->player_active && obj->model == g_unk00936474) {
-      FUN_005d52f0(0x1ed);
+      Hint_SetComplete(0x1ed);
     } else if (obj->player_active && obj->model == g_unk009364c0) {
-      FUN_005d52f0(0x1ee);
+      Hint_SetComplete(0x1ee);
     } else if (obj->player_active && obj->model == g_unk009364c4) {
-      FUN_005d52f0(0x1f0);
+      Hint_SetComplete(0x1f0);
     }
   }
   i32 maximum = obj->model == g_unk00936474 ? 1 : 3;
@@ -1229,8 +1230,8 @@ void Unk_004fe0c0(Unk004fe0c0Obj *obj, i32 fire, f32 fire_cooldown) {
     obj->packet->pickup_timer = 0.0f;
     obj->packet->pickup_state = 0;
   } else if (obj->packet->count < maximum && (obj->f54->f24[0x144] & 4) != 0) {
-    Entry004919b0 *machine = FUN_004919b0((Owner004919b0 *)g_unk00960894,
-                                          &obj->collision_position, &distance);
+    Entry004919b0 *machine = GizTorpMachine_FindNearest(
+        (Owner004919b0 *)g_unk00960894, &obj->collision_position, &distance);
     if (machine != NULL && (machine->flags & 1) != 0 &&
         (machine->type == 0 ||
          (machine->type == 1 && (obj->f54->f4 & 4) == 0) ||

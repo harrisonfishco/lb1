@@ -26,7 +26,7 @@ extern Unk595Obj *g_unk00a9472c;
 extern Unk595Obj *g_unk00a94730;
 
 // FUNCTION: LEGOBATMAN 0x005953a0
-void FUN_005953a0(void) {
+void Free_Bink_shaders(void) {
   if (g_unk00a94730 != 0) {
     g_unk00a94730->vtbl->Release(g_unk00a94730);
     g_unk00a94730 = 0;

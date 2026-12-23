@@ -27,7 +27,7 @@ struct nupad_s;
 struct nuvec_s;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 extern i32 g_unk00960df8;
 
 struct ViewA_005a7d20 {
@@ -79,14 +79,14 @@ void FUN_005a7d20(ViewA_005a7d20 *a, ViewB_005a7d20 *b) {
   NewBuzzFrames(*b->pad112c, 2, 0);
   PlaySfxById(*(short *)(a->p78 + 0x9c), (nuvec_s *)((char *)b + 0x80));
   if (b->flags1fc & 0x80) {
-    Unk_005d52f0(g_unk00960df8);
+    Hint_SetComplete(g_unk00960df8);
   }
 }
 
 struct nuhspecial_s;
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo);
-void FUN_005a65a0(char *obj);
+void Technos_FindTgt(char *obj);
 struct TechnoWorldView {
   char pad0[0x2b0c];
   GIZMOSYS_s *gizmo_sys;
@@ -99,7 +99,7 @@ void *FUN_005a7dd0(char *obj) {
     return 0;
   }
   if (*(void **)(obj + 0xb8) == 0) {
-    FUN_005a65a0(obj);
+    Technos_FindTgt(obj);
   }
   switch (*(u8 *)(obj + 0x83)) {
   case 1:
@@ -199,7 +199,7 @@ extern GRAPPLEMTL_s *GrappleMtls[4];
 GRAPPLEMTL_s *NuMtlCreate(i32 count);
 void NuMtlUpdate(GRAPPLEMTL_s *mtl);
 void Unk007280b0(GRAPPLEMTL_s *mtl);
-i32 Unk006e6060(char *name, variptr_u *buffer, variptr_u buffer_end);
+i32 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
 
 struct Unk5a9830Inner {
   char pad0[0xa0];
@@ -537,8 +537,8 @@ extern const f64 g_unk00851018;
 // nuvec_s) and returns how many are distinct: 1 or 2. Original takes obj in
 // ecx, out in esi and target in a stack slot.
 // FUNCTION: LEGOBATMAN 0x005aa000
-static __declspec(noinline) i32 Unk_005aa000(char *obj, nuvec_s *out,
-                                             char *target) {
+static __declspec(noinline) i32 Grapple_GetAttachPoints(char *obj, nuvec_s *out,
+                                                        char *target) {
   i32 n = 1;
   i32 a = *(i8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x20a);
   if (a != -1 && *(i32 *)(*(char **)(obj + 0x50) + 0x14 + a * 4) != 0) {
@@ -592,7 +592,7 @@ void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
       mtl->attrib16 = 2;
       sprintf(name, "stuff\\Rope%i", i + 1);
       buffer->addr = (buffer->addr + 0xf) & ~0xf;
-      i32 tid = Unk006e6060(name, buffer, *buffer_end);
+      i32 tid = NuTexRead(name, buffer, *buffer_end);
       if (tid == 0) {
         Unk007280b0(mtl);
       } else {
@@ -880,7 +880,7 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 // Draws every dynamic grapple (register convention: world in edi, count in
 // eax, first grapple in ecx).
 // FUNCTION: LEGOBATMAN 0x005a9d00
-static void Unk5a9d00(char *world, GRAPPLE *g, i32 count) {
+static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
   if (world != 0 && g != 0) {
     numtx_s m;
     for (i32 i = 0; i < count; i++) {
@@ -942,8 +942,9 @@ static void Unk5a9d00(char *world, GRAPPLE *g, i32 count) {
 // Keeps the static above alive with both call shapes of its caller (0x5a9f90,
 // not matched yet).
 void Unk_InlineUser_005a9d00(char *world) {
-  Unk5a9d00(world, *(GRAPPLE **)(world + 0x51f4), *(i32 *)(world + 0x51f8));
-  Unk5a9d00(world, DynamicGrapple, 4);
+  Grapples_DrawList(world, *(GRAPPLE **)(world + 0x51f4),
+                    *(i32 *)(world + 0x51f8));
+  Grapples_DrawList(world, DynamicGrapple, 4);
 }
 
 // FUNCTION: LEGOBATMAN 0x005a9520
@@ -984,7 +985,7 @@ struct Unk5aa2b0V {
 };
 f32 *FUN_007163b0();
 // FUNCTION: LEGOBATMAN 0x005aa2b0
-void CameraFacingMtx(f32 *m, f32 *pos) {
+void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
   f32 *vp = (f32 *)FUN_007163b0();
   Unk5aa2b0V v;
   Unk5aa2b0V w;
@@ -1088,7 +1089,7 @@ void FUN_005aa370(i32 a, i32 b) {
   for (i = 0; i < 11; i++)
     vtx[i].color = g_unk0095fc2c;
   if (id == g_unk00961974 && *(f32 *)(obj + 0x98c) > 0.10000000149011612) {
-    cnt = Unk_005aa000(obj, out, (char *)g);
+    cnt = Grapple_GetAttachPoints(obj, out, (char *)g);
     hook = *(nuvec_s *)((char *)g + 0x30);
     anchor = out[0];
     d.x = hook.x - out[0].x;
@@ -1106,7 +1107,7 @@ void FUN_005aa370(i32 a, i32 b) {
     vtx[1].pos = out[0];
   } else {
     vtx[0].pos = *(nuvec_s *)((char *)g + 0x30);
-    cnt = Unk_005aa000(obj, out, (char *)g);
+    cnt = Grapple_GetAttachPoints(obj, out, (char *)g);
     vtx[1].pos = out[0];
   }
   k = 2;
@@ -1115,7 +1116,7 @@ void FUN_005aa370(i32 a, i32 b) {
     k = 3;
   }
   if (tgt != 0) {
-    i32 c2 = Unk_005aa000(tgt, out2, *(char **)(tgt + 0x9bc));
+    i32 c2 = Grapple_GetAttachPoints(tgt, out2, *(char **)(tgt + 0x9bc));
     vtx[k++].pos = out2[0];
     if (c2 == 2)
       vtx[k++].pos = out2[1];
@@ -1441,7 +1442,7 @@ void FUN_005aaf40(char *world) {
       if (cnt > 0) {
         nuvec_s out[2];
         sel = cnt == 1 ? pair[0] : pair[1];
-        i32 n = Unk_005aa000(sel, out, (char *)g);
+        i32 n = Grapple_GetAttachPoints(sel, out, (char *)g);
         P = n == 2 ? out[1] : out[0];
       } else {
         f32 a1 = g->rope_length * 0.3330000042915344;
@@ -1801,7 +1802,7 @@ struct Unk5abbd0Obj {
 };
 // Flags dword at 0x1fc shares the object; read through a cast below.
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
-void FUN_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 extern i32 g_unk00960da8;
 extern const f64 g_unk0085ca08;
 extern f32 FRAMETIME;
@@ -1816,7 +1817,7 @@ static void Unk5abbd0(Unk5abbd0Obj *o) {
   o->f1310 |= 0x8000;
   GameAudio_PlaySfx(0x60, &o->pos80, 0, 0);
   if (*(u8 *)((char *)o + 0x1fc) & 0x80) {
-    FUN_005d52f0(g_unk00960da8);
+    Hint_SetComplete(g_unk00960da8);
   }
   a = o->p9bc;
   if (a->c1c == 0 && o->c9d9 == 1) {

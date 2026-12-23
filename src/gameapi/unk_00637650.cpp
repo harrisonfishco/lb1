@@ -55,7 +55,7 @@ extern i32 g_unk00965484;
 extern f32 g_unk00ace06c;
 
 // FUNCTION: LEGOBATMAN 0x00637680
-void SetUnk00637680(i32 mode, f32 a, i32 b) {
+void Tag_SetMode(i32 mode, f32 a, i32 b) {
   g_unk00965484 = mode;
   if (mode == 2) {
     g_unk00ace06c = a;
@@ -69,7 +69,7 @@ void SetUnk00637680(i32 mode, f32 a, i32 b) {
 i32 GetUnk00ace070() { return g_unk00ace070; }
 
 // FUNCTION: LEGOBATMAN 0x006376c0
-void Unk006376c0(char *obj) {
+void Tag_SetDone(char *obj) {
   if (*(u32 *)(obj + 0x1fc) & 0x80) {
     if (g_unk009c9f54 == 0) {
       g_unk009c9f54 = 1;
@@ -132,7 +132,7 @@ extern i32 g_unk00960544;
 // Returns the cached target slot in obj+0x9ef (and clears it), otherwise scans
 // the object table round-robin from obj+0x259 for the next valid target and
 // returns its obj+0x24c; -1 when none qualifies.
-i32 FUN_00637710(char *obj) {
+i32 Tag_FindGameObject_TOGGLE(char *obj) {
   i32 n = g_unk00ab3648 - 1;
   i32 idx = *(u8 *)(obj + 0x259);
   if (*(i8 *)(obj + 0x9ef) != -1) {
@@ -175,7 +175,7 @@ i32 FUN_00637710(char *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00637880
-char *FUN_00637880(char *me) {
+char *Tag_FindGameObject_TRANSFER(char *me) {
   f32 dist2;
   if (g_unk0096058c != -1 && *(i8 *)(me + 0x9db) == g_unk0096058c) {
     dist2 = g_unk0086e0c8;
@@ -227,7 +227,7 @@ char *FUN_00637880(char *me) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00637a70
-char *FUN_00637a70(char *src) {
+char *Tag_FindGameObject_HUBTOGGLE(char *src) {
   char *best = 0;
   i32 n = HIGHGAMEOBJECT;
   for (i32 i = 0; i < n; i++) {
@@ -260,7 +260,7 @@ void ClearTakeOverObjectSys(void) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00637c00
-void FUN_00637c00(char *obj) {
+void RegisterTakeOverObject(char *obj) {
   if (!(*(u8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x13c) & 0x80) &&
       (*(u32 *)(obj + 0x1f8) & 0x4000) && !(WORLD->p12c->f64 & 0x100000)) {
     i32 v = WORLD->p12c->b_d8;
@@ -666,7 +666,7 @@ extern f32 FRAMETIME;
 extern i32 g_unk00960e4c;
 extern char *Player[];
 void FUN_0040215d(char *obj, i32 a);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x006386f0
 void FUN_006386f0(char *obj, i32 flag) {
@@ -700,7 +700,7 @@ void FUN_006386f0(char *obj, i32 flag) {
           *(f32 *)(pl + 0x70) =
               NuSinApprox(a + 0x4000) * *(f32 *)(*(char **)(q + 0x24) + 0xb0);
           *(f32 *)(pl + 0x133c) = 0.0f;
-          Unk_005d52f0(g_unk00960e4c);
+          Hint_SetComplete(g_unk00960e4c);
         }
       }
     }

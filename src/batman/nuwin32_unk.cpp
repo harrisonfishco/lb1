@@ -251,7 +251,7 @@ extern void *NuDatOpen(const char *filepath, void *buf, i32 *unused);
 extern void NuSoundSetUnk009e6e18(int value);
 
 // FUNCTION: LEGOBATMAN 0x005261b0
-void StartupOpenDats(const char **names, i32 count, void *arena) {
+void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
   i32 index;
 
   g_nuWin32Unk009d10cc = count;
@@ -476,22 +476,22 @@ extern char g_unk009d1490[];
 extern "C" __declspec(dllimport) HRESULT __stdcall
 SHGetFolderPathA(HWND, int, HANDLE, DWORD, LPSTR);
 
-extern void BeginUnk009d58f4Section(void);
-extern void EndUnk009d58f4Section(void);
+extern void NudxFw_D3DBeginCriticalSection(void);
+extern void NudxFw_D3DEndCriticalSection(void);
 extern MSG g_unk009d1184;
 
 // FUNCTION: LEGOBATMAN 0x00527150
 i32 _NuProcessSystemEvents(void) {
-  BeginUnk009d58f4Section();
+  NudxFw_D3DBeginCriticalSection();
   while (PeekMessageA(&g_unk009d1184, NULL, 0, 0, PM_REMOVE)) {
     TranslateMessage(&g_unk009d1184);
     DispatchMessageA(&g_unk009d1184);
     if (g_unk009d1184.message == WM_QUIT) {
-      EndUnk009d58f4Section();
+      NudxFw_D3DEndCriticalSection();
       return 0;
     }
   }
-  EndUnk009d58f4Section();
+  NudxFw_D3DEndCriticalSection();
   return 1;
 }
 

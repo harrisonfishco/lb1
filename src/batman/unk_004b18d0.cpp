@@ -274,8 +274,8 @@ extern i32 g_unk00ad33f0[];
 extern i32 g_unk00ad31d0[];
 extern char *g_unk009c59cc;
 extern "C" int NuSPrintf(char *buf, char *fmt, ...);
-void FUN_006c2fd0(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
-                  u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
+              u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 // The original passes the colours as bytes (no zero extension).
 typedef void (*Unk004b1d00TextFn)(char *, f32, f32, f32, f32, f32, f32, u32, u8,
                                   u8, u8, u8);
@@ -303,17 +303,16 @@ void FUN_004b1d00(f32 x, f32 y, i32 highlight, i32 slot) {
     green = g_unk00ad7356;
     blue = g_unk0099e3da;
   }
-  ((Unk004b1d00TextFn)FUN_006c2fd0)(game_name, x, (f32)(y - spacing * 1.5),
-                                    1.0f, scale, scale, scale, 0, red, green,
-                                    blue, (u8)MenuA);
+  ((Unk004b1d00TextFn)Text3DEx)(game_name, x, (f32)(y - spacing * 1.5), 1.0f,
+                                scale, scale, scale, 0, red, green, blue,
+                                (u8)MenuA);
   if (slot == -1 || g_unk00ad33f0[slot] != 0) {
     i32 completion =
         slot == -1 ? *(u16 *)(g_unk009c59cc + 0x7bd4) : g_unk00ad31d0[slot];
     NuSPrintf(progress, "%.1f%%", (f64)(completion * 100) / COMPLETIONPOINTS);
     scale = (f32)(scale * 1.5);
-    FUN_006c2fd0(progress, x, (f32)(y + spacing * 0.5), 1.0f, scale, scale,
-                 scale, 0, g_unk00ad7351, g_unk0099e3d2, g_unk0099e3d3,
-                 (u8)MenuA);
+    Text3DEx(progress, x, (f32)(y + spacing * 0.5), 1.0f, scale, scale, scale,
+             0, g_unk00ad7351, g_unk0099e3d2, g_unk0099e3d3, (u8)MenuA);
   } else if (saveload_freespace >= g_unk0099efdc) {
     SmartTextEx(TTab[g_unk009cda90], x, (f32)(y + spacing * 0.5), 1.0f, scale,
                 scale, scale, 0, 0, 0xff, 0, 0.45f, 2, 0, 0, MenuA);
@@ -383,7 +382,7 @@ struct OPTIONSSAVE_s {
   i32 field_c;
 };
 extern char g_9c59f0[];
-i32 GetPrevMenuID(void);
+i32 GetParentMenuID(void);
 void legoSetMusicVolume(float v);
 f32 GameGetMusicVolume(OPTIONSSAVE_s *options);
 
@@ -410,7 +409,7 @@ void Unk_InlineUser_004b2270(OPTIONSSAVE_s *a, OPTIONSSAVE_s *b, f32 *out) {
 // from saga-pc legogame/menu.cpp
 // FUNCTION: LEGOBATMAN 0x004b22b0
 void FUN_004b22b0(void) {
-  i32 parent = GetPrevMenuID();
+  i32 parent = GetParentMenuID();
   if (parent == 2 || parent == 1) {
     *(OPTIONSSAVE_s *)g_9c59f0 = *(OPTIONSSAVE_s *)(g_unk009c59cc + 4);
   }
@@ -481,7 +480,7 @@ f32 GameGetMusicVolume(OPTIONSSAVE_s *options);
 void legoSetMusicVolume(float v);
 void MusicClearAll(void);
 void FUN_0055acd0(void);
-void FUN_005a6050(i32 frames);
+void FinishLoop(i32 frames);
 struct Unk5a08a0Obj;
 struct Unk5a0960Flag;
 void FUN_005a0960(Unk5a08a0Obj *o, i32 same, Unk5a0960Flag *f, i32 flag);
@@ -554,7 +553,7 @@ static i32 FUN_004b2a10(MENU *menu) {
                      &g_unk00a958c0, g_unk00a95fe4, 0,
                      (f32)(u8)g_unk009c59cc[0xa] / 10.0f,
                      (u8)g_unk009c59cc[0x10]);
-        FUN_005a6050(2);
+        FinishLoop(2);
         g_unk009cae68 = 0;
         ResetTimer((TIMER_s *)&g_unk00a96020, 0.0f);
         CUTINFO_s *cut =
@@ -1020,7 +1019,7 @@ extern f32 g_unk00a96020;
 extern i32 g_unk009cacc4;
 extern i32 saveload_savepresent;
 i32 Unk_00522300(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check);
-MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
+MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 void PcInput_SetCtrlStringPlayer(signed char v);
 extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
 char PcInput_SelectConfiguration(i32 a, i32 b, i32 c);
@@ -1040,7 +1039,7 @@ void FUN_004b3be0(MENU *unused0) {
     BackupMenu();
   } else if (result == 3) {
     BackupMenu();
-    NewMenu(1, saveload_savepresent != 0, -1);
+    NewMenuBatte(1, saveload_savepresent != 0, -1);
   }
 }
 
@@ -1074,10 +1073,10 @@ void FUN_004b3c60(MENU *menu) {
   NuPadUpdatePads();
   PcInput_SetCtrlStringPlayer(0);
   if (PcInput_SelectConfiguration(port, 0, -1)) {
-    NewMenu(1, saveload_savepresent != 0, -1);
+    NewMenuBatte(1, saveload_savepresent != 0, -1);
     GameAudio_PlaySfx(0x43, 0, 0, 0);
   } else {
-    NewMenu(0x18, 0, -1);
+    NewMenuBatte(0x18, 0, -1);
     GameAudio_PlaySfx(0x43, 0, 0, 0);
   }
 }
@@ -1383,22 +1382,22 @@ void MenuDrawMiniKit(MENU *menu) {
     }
     if (HubMissionActive0 != 0) {
       scale = (f32)(0.5 - pulse);
-      FUN_006c2fd0("[[lb]]", -g_unk00943814, g_unk00941084 + STATSPOSY, 1.0f,
-                   scale, scale, scale, 0, 0xff, 0xff, 0xff, opacity);
+      Text3DEx("[[lb]]", -g_unk00943814, g_unk00941084 + STATSPOSY, 1.0f, scale,
+               scale, scale, 0, 0xff, 0xff, 0xff, opacity);
       scale = (f32)(pulse + 0.5);
-      FUN_006c2fd0("[[rb]]", -g_unk00943814, g_unk00941088 + STATSPOSY, 1.0f,
-                   scale, scale, scale, 0, 0xff, 0xff, 0xff, opacity);
+      Text3DEx("[[rb]]", -g_unk00943814, g_unk00941088 + STATSPOSY, 1.0f, scale,
+               scale, scale, 0, 0xff, 0xff, 0xff, opacity);
       SmartTextEx(TTab[g_unk009cd8bc], -g_unk00943814,
                   g_unk0094108c + STATSPOSY, 1.0f, 0.3f, 0.3f, 0.3f, 0, colour,
                   colour, colour, 0.15f, 1, 0, 0, opacity);
     }
     if (HubMissionActive1 != 0) {
       scale = (f32)(0.5 - pulse);
-      FUN_006c2fd0("[[lb]]", g_unk00943814, g_unk00941084 + STATSPOSY, 1.0f,
-                   scale, scale, scale, 0, 0xff, 0xff, 0xff, opacity);
+      Text3DEx("[[lb]]", g_unk00943814, g_unk00941084 + STATSPOSY, 1.0f, scale,
+               scale, scale, 0, 0xff, 0xff, 0xff, opacity);
       scale = (f32)(pulse + 0.5);
-      FUN_006c2fd0("[[rb]]", g_unk00943814, g_unk00941088 + STATSPOSY, 1.0f,
-                   scale, scale, scale, 0, 0xff, 0xff, 0xff, opacity);
+      Text3DEx("[[rb]]", g_unk00943814, g_unk00941088 + STATSPOSY, 1.0f, scale,
+               scale, scale, 0, 0xff, 0xff, 0xff, opacity);
       SmartTextEx(TTab[g_unk009cd8bc], g_unk00943814, g_unk0094108c + STATSPOSY,
                   1.0f, 0.3f, 0.3f, 0.3f, 0, colour, colour, colour, 0.15f, 1,
                   0, 0, opacity);

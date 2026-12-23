@@ -868,8 +868,8 @@ void AddFootSteps(HeadObj *object) {
 
 // FUNCTION: LEGOBATMAN 0x005e6150
 extern double g_unk008514b0;
-void FUN_005e6150(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
-                  f32 a6) {
+void SetHeadTarget(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
+                   f32 a6) {
   if (target != 0) {
     if (o->target == 0 || (target != o->target && prio >= o->prio)) {
       i32 q = qrand();
@@ -900,14 +900,14 @@ struct Unk5e6220B {
 };
 
 // FUNCTION: LEGOBATMAN 0x005e6220
-void FUN_005e6220(HeadObj *a, Unk5e6220B *b) {
+void SetObjAsHeadTarget(HeadObj *a, Unk5e6220B *b) {
   if (a != 0 && b != 0 && b->p54 != 0) {
     i32 idx = (i8)b->p54->p24[0x214];
     if (idx != -1)
-      FUN_005e6150(a, (nuvec_s *)((char *)b + idx * 64 + 0xbc8), 3, 1.0f, 0.0f,
-                   0.0f);
+      SetHeadTarget(a, (nuvec_s *)((char *)b + idx * 64 + 0xbc8), 3, 1.0f, 0.0f,
+                    0.0f);
     else
-      FUN_005e6150(a, (nuvec_s *)((char *)b + 0x80), 3, 1.0f, 0.0f, 0.0f);
+      SetHeadTarget(a, (nuvec_s *)((char *)b + 0x80), 3, 1.0f, 0.0f, 0.0f);
   }
 }
 
@@ -916,7 +916,7 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00961b34
 static f32 HeadMovementThreshold = 0.0017453294f;
 f32 NuAtan2(f32 x, f32 y);
-void NuVecInvMtxRotateTranslate(nuvec_s *out, nuvec_s *v, HeadMtx *m);
+void NuVecInvMtxTransform(nuvec_s *out, nuvec_s *v, HeadMtx *m);
 
 // FUNCTION: LEGOBATMAN 0x005e6280
 static void HeadMovementLegacy(HeadObj *object) {
@@ -958,8 +958,8 @@ static void HeadMovementLegacy(HeadObj *object) {
   }
   if (object->target != NULL && object->f151c >= object->f1520 &&
       object->cdata->gc->head_locator != -1 && allowed) {
-    NuVecInvMtxRotateTranslate(&direction, &object->pos,
-                               &object->loc[object->cdata->gc->head_locator]);
+    NuVecInvMtxTransform(&direction, &object->pos,
+                         &object->loc[object->cdata->gc->head_locator]);
     if (direction.z < 0.0f) {
       f32 yaw = NuAtan2(-direction.x, -direction.z);
       first = object->ovr[object->count].rx - yaw;
@@ -1062,8 +1062,8 @@ static void HeadMovementAlternate(HeadObj *object) {
     if (object->target != NULL && object->f151c >= object->f1520 &&
         object->cdata->gc->head_locator != -1 && allowed) {
       object->flags1410 |= 0x100000u;
-      NuVecInvMtxRotateTranslate(&direction, &object->pos,
-                                 &object->loc[object->cdata->gc->head_locator]);
+      NuVecInvMtxTransform(&direction, &object->pos,
+                           &object->loc[object->cdata->gc->head_locator]);
       if (direction.z < 0.0f) {
         f32 pitch = NuAtan2(-direction.y, NuFsqrt(direction.x * direction.x +
                                                   direction.z * direction.z));
@@ -1170,8 +1170,8 @@ static void HeadMovementOrdinary(HeadObj *object) {
     if (object->target != NULL && object->f151c >= object->f1520 &&
         object->cdata->gc->head_locator != -1 && allowed) {
       object->flags1410 |= 0x100000u;
-      NuVecInvMtxRotateTranslate(&direction, &object->pos,
-                                 &object->loc[object->cdata->gc->head_locator]);
+      NuVecInvMtxTransform(&direction, &object->pos,
+                           &object->loc[object->cdata->gc->head_locator]);
       if (direction.z < 0.0f) {
         f32 pitch = NuAtan2(-direction.y, NuFsqrt(direction.x * direction.x +
                                                   direction.z * direction.z));

@@ -89,7 +89,7 @@ struct SHADOWMTL_s {
 extern SHADOWMTL_s *CharShadowMtl;
 
 SHADOWMTL_s *Unk00727dd0(i32 count);
-u16 Unk006e6060(char *name, variptr_u *buffer, variptr_u buffer_end);
+u16 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
 void NuMtlUpdate(SHADOWMTL_s *mtl);
 
 struct Unk_0062c5b0Entry {
@@ -966,7 +966,7 @@ void CharShadows_InitMaterial(variptr_u *buffer, variptr_u buffer_end) {
   CharShadowMtl->attrib20 = 1;
   CharShadowMtl->w76 = 0xff;
   CharShadowMtl->attrib16 = 2;
-  CharShadowMtl->tid = Unk006e6060("stuff\\gradient", buffer, buffer_end);
+  CharShadowMtl->tid = NuTexRead("stuff\\gradient", buffer, buffer_end);
   CharShadowMtl->flags270 |= 0x100000;
   CharShadowMtl->flags270 |= 0x4000;
   NuMtlUpdate(CharShadowMtl);

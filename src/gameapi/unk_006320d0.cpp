@@ -114,7 +114,7 @@ struct Big006326e0;
 extern Big006326e0 *g_unk00ab364c;
 Rail00632230World *WorldInfo_CurrentlyActive(void);
 void FUN_00427de0(char *obj, i32 a, i32 b, i32 c);
-void *FUN_0065ecb0(Rail00632230World *owner, char *name);
+void *edSpline_SplineFind(Rail00632230World *owner, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00632230
 i32 RailSys_CreateRailCreature(RailSys00632230 *sys, char *obj, i32 arg) {
@@ -147,14 +147,14 @@ i32 RailSys_CreateRailCreature(RailSys00632230 *sys, char *obj, i32 arg) {
     }
     FUN_00427de0(obj, -1, *(i16 *)(obj + 0x15b0), 1);
     NuSPrintf(name, "rail_%d", i + 1);
-    *(void **)(e + 0xa60) = FUN_0065ecb0(world, name);
+    *(void **)(e + 0xa60) = edSpline_SplineFind(world, name);
     return i;
   }
   return -1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006323a0
-void Unk006323a0(List006323a0 *list) {
+void Rail_Reset(List006323a0 *list) {
   i32 i;
   if (list == 0) {
     return;
@@ -215,7 +215,7 @@ extern i32 HIGHGAMEOBJECT;
 extern Obj00632480 *g_objs00632480;
 
 // FUNCTION: LEGOBATMAN 0x00632480
-void FUN_00632480(List00632480 *list, f32 blend) {
+void RailSys_Update(List00632480 *list, f32 blend) {
   i32 i;
   if (list == 0) {
     return;
@@ -259,7 +259,7 @@ void FUN_00632480(List00632480 *list, f32 blend) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00632630
-void SetEntryPos(EntryList00632630 *list, i32 index, u32 *pos) {
+void Rail_SetRailSpecial(EntryList00632630 *list, i32 index, u32 *pos) {
   if (list && index >= 0 && index <= list->count) {
     if (NuSpecialExistsFn((nuhspecial_s *)pos)) {
       list->entries[index].prev = list->entries[index].cur;
@@ -269,7 +269,7 @@ void SetEntryPos(EntryList00632630 *list, i32 index, u32 *pos) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006326a0
-void SetEntryFlag1(List006326a0 *list, i32 index, i32 on) {
+void Rail_SetJump(List006326a0 *list, i32 index, i32 on) {
   if (list && index >= 0 && index <= list->count) {
     ((ListEntry006326a0 *)(list->entries + index * 0xa84))->bit1 = (on != 0);
   }
@@ -286,7 +286,7 @@ struct Big006326e0 {
 extern Big006326e0 *g_unk00ab364c;
 
 // FUNCTION: LEGOBATMAN 0x006326e0
-i32 FUN_006326e0(List006326a0 *list, Big006326e0 *e) {
+i32 Rail_GetRailId(List006326a0 *list, Big006326e0 *e) {
   if (list != 0 && e != 0) {
     i32 key = e - g_unk00ab364c;
     i32 i = 0;
@@ -441,7 +441,7 @@ i32 MovePlayer_Rails(GameObject_s *obj_) {
         0x20000000)) {
     return 0;
   }
-  idx = FUN_006326e0(sys, (Big006326e0 *)obj);
+  idx = Rail_GetRailId(sys, (Big006326e0 *)obj);
   if (idx != -1) {
     v2 = g_unk0095fd2c;
 #define EN ((Unk632a00Ent *)(sys->entries + idx * 0xa84))
@@ -591,7 +591,7 @@ void FUN_00633360(List006326a0 *list, nuvec_s *a, nuvec_s *pos, char **objs,
     for (i = 0; i < count; i++) {
       char *o = objs[i];
       if (o != 0 && (*(u8 *)(o + 0x1fc) & 0x80)) {
-        i32 idx = FUN_006326e0(list, (Big006326e0 *)o);
+        i32 idx = Rail_GetRailId(list, (Big006326e0 *)o);
         if (idx != -1) {
           sum += *(f32 *)(list->entries + idx * 0xa84 + 0xa78);
           n++;

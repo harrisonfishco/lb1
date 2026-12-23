@@ -219,8 +219,8 @@ struct QFntLoadView {
 extern "C" int sprintf(char *, const char *, ...);
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 struct QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit);
-i32 FUN_006e6060(char *path, u32 *cursor, u32 limit);
-void FUN_00728460(int);
+i32 NuTexRead(char *path, u32 *cursor, u32 limit);
+void NuTexDestroy(int);
 // FUNCTION: LEGOBATMAN 0x0072e270
 void *FUN_0072e270(char *name, char *texture_path, i32 flags, i32 plane,
                    VARIPTR *buffer, VARIPTR *end) {
@@ -264,7 +264,7 @@ void *FUN_0072e270(char *name, char *texture_path, i32 flags, i32 plane,
     } else {
       sprintf(filename, "%s", texture_path);
     }
-    texture_id = FUN_006e6060(filename, (u32 *)buffer, end->addr);
+    texture_id = NuTexRead(filename, (u32 *)buffer, end->addr);
     if (texture_id != 0) {
       font->mtl = (QFntLoadMtl *)NuMtlCreate(1);
       if (font->mtl != NULL) {
@@ -284,7 +284,7 @@ void *FUN_0072e270(char *name, char *texture_path, i32 flags, i32 plane,
         NuMtlUpdate((NUMTL *)font->mtl);
         return font;
       }
-      FUN_00728460(texture_id);
+      NuTexDestroy(texture_id);
     }
   }
   Unk_006fced0(name);
@@ -1398,7 +1398,7 @@ u32 NuFileReadUnsignedInt(int file);
 extern void FUN_006fcea0(...);
 extern void FUN_006fcec0(...);
 i32 FUN_006f0520(u32 *buf, u32 end, i32 file, char *path, void *scene);
-i32 Unk_AddNativeTex(void *tex);
+i32 NuTexCreateNative(void *tex);
 struct NuTexAnm;
 NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4);
 struct NUDISPLAY_LIST_VIEW;
@@ -1631,7 +1631,7 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, u32 end,
     if (scene->texs[i]->refcnt < 0) {
       scene->tids[i] = 0xabcdabcd;
     } else {
-      scene->tids[i] = Unk_AddNativeTex(scene->texs[i]);
+      scene->tids[i] = NuTexCreateNative(scene->texs[i]);
       if (scene->tids[i] == 0) {
         FUN_006fcea0(pathbuf);
         goto fail;
@@ -1777,7 +1777,7 @@ struct Unk007325c0Obj {
   i32 f110;
 };
 void FUN_00712d80(i32 key);
-void FUN_006e61e0(Unk00731950Tex *tex);
+void NuTexDestroyPS(Unk00731950Tex *tex);
 void FUN_00720900(i32 v);
 void FUN_006f0f50(void *p);
 
@@ -1797,7 +1797,7 @@ static inline i32 QfntTexGetRefCount(i32 tid) {
 static inline void QfntTexDestroy(i32 tid) {
   i32 index = tid - 1;
   if (QfntTexGetRefCount(tid) <= 0) {
-    FUN_006e61e0(g_unk029f1884[index]);
+    NuTexDestroyPS(g_unk029f1884[index]);
     g_unk029f1884[index] = 0;
   } else {
     Unk00731950Tex *t = g_unk029f1884[index];
@@ -1807,7 +1807,7 @@ static inline void QfntTexDestroy(i32 tid) {
   }
 }
 // STUB: LEGOBATMAN 0x007325c0
-void FUN_007325c0(Unk007325c0Obj *obj) {
+void NuGScnRemove(Unk007325c0Obj *obj) {
   if (obj->key != 0) {
     FUN_00712d80(obj->key);
   }

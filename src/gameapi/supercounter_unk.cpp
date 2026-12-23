@@ -164,7 +164,7 @@ struct SCArea {
 extern SCArea *ADataList;
 
 // FUNCTION: LEGOBATMAN 0x00652620
-void SC_ClearAreaElems(i32 area) {
+void SuperCounters_Reset(i32 area) {
   i32 i;
   if (area != -1 && ADataList[area].elems != 0) {
     for (i = 0; i < ADataList[area].count; i++) {
@@ -206,7 +206,7 @@ struct SCInitWorld {
 };
 
 // FUNCTION: LEGOBATMAN 0x00652680
-void SuperCounter_InitItems_00652680(u8 *wp) {
+void SuperCounters_FixUpGizmos(u8 *wp) {
   SCInitWorld *world = (SCInitWorld *)wp;
   if (world->area == NULL || world->area->counters == NULL) {
     return;
@@ -301,8 +301,7 @@ struct SCFWorld {
 };
 
 // FUNCTION: LEGOBATMAN 0x00652780
-u8 *SuperCounters_FindNearestPickup(u8 *world, void *gizmo, void *position,
-                                    u8 **out) {
+u8 *SuperCounters_FindPickup(u8 *world, void *gizmo, void *position, u8 **out) {
   SCFArea *area = *(SCFArea **)(world + 0x130);
   u8 *counter;
   if (area == 0 || (counter = area->counters) == 0) {
@@ -457,7 +456,7 @@ struct Owner00652b90 {
 };
 
 // FUNCTION: LEGOBATMAN 0x00652b90
-void Counter_ClearFlag_00652b90(Owner00652b90 *o) {
+void SuperCounters_ResetProcessed(Owner00652b90 *o) {
   int i;
   if (o->counter && o->counter->items) {
     for (i = 0; i < o->counter->count; i++) {
@@ -478,7 +477,7 @@ struct Unk00653000Obj {
 };
 
 // FUNCTION: LEGOBATMAN 0x00652bf0
-void FUN_00652bf0(char *obj, u16 *mask, i32 n) {
+void SuperCounters_SetFromSave(char *obj, u16 *mask, i32 n) {
   if (obj != NULL && mask != NULL && n >= 1 && n > 0) {
     u16 *p = (u16 *)(obj + 0x516);
     i32 r = n;
@@ -519,7 +518,7 @@ struct Obj00652d00 {
 extern Obj00652d00 *Obj;
 
 // FUNCTION: LEGOBATMAN 0x00652d00
-void FUN_00652d00(char *base, u16 *mask, i32 count) {
+void SuperCounters_TurnOffChars(char *base, u16 *mask, i32 count) {
   if (base == NULL || mask == NULL || count < 1) {
     return;
   }
@@ -575,7 +574,7 @@ i32 SuperCounter_CharCheck(i32 id1, SCVec3 *pos, i32 id3, char *base,
 }
 
 // FUNCTION: LEGOBATMAN 0x00653000
-i32 FUN_00653000(i32 id, Unk00653000Obj *obj, u16 *mask) {
+i32 SuperCounter_AreaStatus(i32 id, Unk00653000Obj *obj, u16 *mask) {
   if (id != -1 && obj != NULL) {
     Unk00653000Entry *e = (Unk00653000Entry *)obj;
     for (i32 i = 0; i < (i32)obj->count; i++, e++) {
@@ -591,7 +590,8 @@ i32 FUN_00653000(i32 id, Unk00653000Obj *obj, u16 *mask) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00653080
-i32 FUN_00653080(SCVec3 *pos, i32 id, char *base, char *mask, i32 count) {
+i32 SuperCounter_AreaCheck(SCVec3 *pos, i32 id, char *base, char *mask,
+                           i32 count) {
   if (pos == NULL || id == -1 || base == NULL || mask == NULL || count < 1) {
     return 0;
   }

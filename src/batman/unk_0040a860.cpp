@@ -962,9 +962,9 @@ static void FUN_0040c990(Unk0040c990Obj *obj) {
 extern u32 g_unk0095f730;
 i32 AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
 void NewBuzzFrames(void *pad, i32 frames, i32 c);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 f32 SeekValF(f32 current, f32 target, f32 rate);
-i32 FUN_005cfd10(char *obj);
+i32 ObjLandReady(char *obj);
 i32 NuAtan2D(f32 dx, f32 dy);
 u64 Cheats_CheckFlags(u64 flags);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
@@ -1004,7 +1004,7 @@ void FUN_0040ca00(WORLDINFO_s *world, char *obj) {
           *(u8 *)(*(char **)(obj + 0x9bc) + 0x5f) <
               *(u8 *)(*(char **)(obj + 0x9bc) + 0x5e)) {
         GameAudio_PlaySfx(0xb0, (nuvec_s *)(obj + 0x80), 0, 0);
-        Unk_005d52f0(0x1a3);
+        Hint_SetComplete(0x1a3);
         f32 c = f_851364;
         *(u16 *)(obj + 0x15ac) -= 1;
         *(u8 *)(*(char **)(obj + 0x9bc) + 0x5f) += 1;
@@ -1118,7 +1118,7 @@ void FUN_0040ca00(WORLDINFO_s *world, char *obj) {
     GameAudio_PlaySfx(0xad, (nuvec_s *)(obj + 0x80), 0, 0);
     return;
   }
-  if (held == 0 || *(u8 *)(obj + 0x24d) == 0 || FUN_005cfd10(obj) == 0) {
+  if (held == 0 || *(u8 *)(obj + 0x24d) == 0 || ObjLandReady(obj) == 0) {
     return;
   }
   f32 reach = *(f32 *)(obj + 0x1dc) + 0.25;

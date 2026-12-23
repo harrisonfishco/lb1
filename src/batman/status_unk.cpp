@@ -13,11 +13,11 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern i32 dat_009c61d8[4];
 extern i32 dat_00ad1fd0[4];
 extern char dat_0093d674[];
-void FUN_0065e6e0(char *);
+void edSpline_RegisterSplineTypes(char *);
 
 // FUNCTION: LEGOBATMAN 0x00478140
 void Status_LoadVec(void) {
-  FUN_0065e6e0(dat_0093d674);
+  edSpline_RegisterSplineTypes(dat_0093d674);
   dat_00ad1fd0[3] = dat_009c61d8[1];
   dat_00ad1fd0[0] = dat_009c61d8[2];
   dat_00ad1fd0[2] = dat_009c61d8[0];
@@ -67,10 +67,10 @@ void SetDrawGoldBrick(STATUSPACKET_s *packet, i32 draw);
 void NextStatusStage(STATUSPACKET_s *packet);
 void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 delay, i32 mode);
 
-void FUN_0064d030(i32 a);
+void NextStatusStage(i32 a);
 
 // FUNCTION: LEGOBATMAN 0x0047e790
-void FUN_0047e790(i32 unused, i32 a) { FUN_0064d030(a); }
+void FUN_0047e790(i32 unused, i32 a) { NextStatusStage(a); }
 
 struct IconDrawName;
 struct nuhspecial_s;
@@ -184,7 +184,7 @@ void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     break;
   case 3:
     if (stage->timer > stage->duration) {
-      FUN_0064d030((i32)packet);
+      NextStatusStage((i32)packet);
     }
     break;
   }
@@ -203,7 +203,7 @@ void FUN_0047f700(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     FUN_006409e0(g_unk00ad1260[stage->state - 1]);
     stage->state++;
   }
-  FUN_0064d030((i32)packet);
+  NextStatusStage((i32)packet);
 }
 
 // STUB: LEGOBATMAN 0x0047ea60
@@ -395,7 +395,7 @@ void FUN_0047ff80(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
   if (stage->type == 0x17 && packet->mission_state == 2) {
     *packet->score = packet->reward_score;
   }
-  FUN_0064d030((i32)packet);
+  NextStatusStage((i32)packet);
 }
 
 // FUNCTION: LEGOBATMAN 0x0047ffe0
@@ -429,7 +429,7 @@ void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
       if (packet->stage->type == 0x17 && packet->mission_state == 2) {
         *packet->score = packet->reward_score;
       }
-      FUN_0064d030((i32)packet);
+      NextStatusStage((i32)packet);
       return;
     }
     if (previous < 0.5f && stage->timer >= 0.5f) {
@@ -588,7 +588,7 @@ void FUN_004818e0(Unk4818e0State *s, Unk4818e0Player *p, f32 dt) {
           p->b2 == 0) {
         p->flags = f | 0x1000;
       }
-      FUN_0064d030((i32)p);
+      NextStatusStage((i32)p);
     }
     return;
   }

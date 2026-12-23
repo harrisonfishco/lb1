@@ -31,7 +31,7 @@ extern i32 g_unk00960eb4;
 extern "C" f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
 struct GameObject_s;
 void SuperCarry_PickUpBlowUp(GameObject_s *obj);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 
 void NuVecRotateY(void *v, void *v0, i32 a);
 f32 NuVecDistSqr(void *a, void *b, void *d);
@@ -110,7 +110,7 @@ void Unk_00664c20(char *o, i32 a, i32 *p) {
   *(f32 *)(o + 0x998) = *(f32 *)(o + 0x98c);
   *(f32 *)(o + 0x970) = zero;
   SuperCarry_PickUpBlowUp((GameObject_s *)o);
-  Unk_005d52f0(g_unk00960eb4);
+  Hint_SetComplete(g_unk00960eb4);
 }
 
 struct Unk00664d00Vec {
@@ -375,7 +375,7 @@ void FUN_00665380(char *o) {
     if (*(i8 *)(o + 0x9db) == *(i32 *)&g_unk009605a4) {
       if (*(i32 *)(o + 0x9bc) != 0) {
         i32 ang;
-        Unk_005d52f0(g_unk00960eb4);
+        Hint_SetComplete(g_unk00960eb4);
         GameCam_NewShake(0, g_unk0085158c, g_unk008510a4, g_unk00851120);
         NuVecSub(v, *(char **)(o + 0x9bc) + 0x58, o + 0x80);
         ang = NuAtan2D(v[0], v[2]);

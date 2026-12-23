@@ -208,17 +208,18 @@ extern NUVEC APIObjectZeroMomentumPC;
 
 extern NUVEC LightingUnitDirection;
 
-extern void FUN_0058bf70(void *a, i32 b);
-extern void FUN_0058dce0(void *a, void *b, void *c, i32 d, i32 e, f32 f, i32 g);
+extern void rtlResetEx(void *a, i32 b);
+extern void rtlApplySetScale(void *a, void *b, void *c, i32 d, i32 e, f32 f,
+                             i32 g);
 
 extern char LevelLightingData[];
 extern f32 LevelLightingAmbient[3];
 extern nuvec_s g_unk029f3d50;
-f32 Unk_0058cba0(char *p);
+f32 rtlSpecularValue(char *p);
 void Unk_0058cbc0(char *p, f32 v);
 void FUN_0058c4f0(char *obj);
 void FUN_0063de30(void *a, f32 b);
-void FUN_0063df30(void *a, f32 b);
+void SetLights_Specular_RTLDATA(void *a, f32 b);
 struct LvlAmbient4 {
   f32 x, y, z, w;
 };
@@ -251,7 +252,7 @@ void FUN_0063de30(void *a, f32 b) {
 extern void FUN_0058c4b0(void *a);
 
 // FUNCTION: LEGOBATMAN 0x0063df30
-void FUN_0063df30(void *a, f32 b) {
+void SetLights_Specular_RTLDATA(void *a, f32 b) {
   Unk63de30Buf local = *(Unk63de30Buf *)a;
   f32 *p = (f32 *)&local;
   p[0x2c] *= b;
@@ -271,13 +272,13 @@ void FUN_0063df30(void *a, f32 b) {
 
 // FUNCTION: LEGOBATMAN 0x0063e030
 void SetLevelLights(void *set, f32 scale) {
-  f32 old_specular = Unk_0058cba0(LevelLightingData);
+  f32 old_specular = rtlSpecularValue(LevelLightingData);
   LvlAmbient4 ambient;
-  FUN_0058bf70(LevelLightingData, 1);
-  FUN_0058dce0(set, LevelLightingData, &g_unk029f3d50, 0, 0x10, 1.0f, 2);
-  FUN_0063df30(LevelLightingData, scale);
-  FUN_0058dce0(set, LevelLightingData, &g_unk029f3d50, 0, 0x10, 1.0f, 0);
-  if (Unk_0058cba0(LevelLightingData) == 0.0f) {
+  rtlResetEx(LevelLightingData, 1);
+  rtlApplySetScale(set, LevelLightingData, &g_unk029f3d50, 0, 0x10, 1.0f, 2);
+  SetLights_Specular_RTLDATA(LevelLightingData, scale);
+  rtlApplySetScale(set, LevelLightingData, &g_unk029f3d50, 0, 0x10, 1.0f, 0);
+  if (rtlSpecularValue(LevelLightingData) == 0.0f) {
     Unk_0058cbc0(LevelLightingData, old_specular);
   }
   FUN_0063de30(LevelLightingData, scale);
@@ -353,9 +354,9 @@ void FUN_0063e140(f32 intensity) {
 
 // FUNCTION: LEGOBATMAN 0x0063e260
 void FUN_0063e260(void *c, void *b, void *a) {
-  FUN_0058bf70(b, 1);
+  rtlResetEx(b, 1);
   if (c != NULL) {
-    FUN_0058dce0(a, b, c, 0, -1, 1.0f, 0);
+    rtlApplySetScale(a, b, c, 0, -1, 1.0f, 0);
   }
 }
 
@@ -420,9 +421,9 @@ void FUN_0063e330(void *c, f32 f, void *a, void *buf) {
     buf = &local;
   }
   memset(buf, 0, 0x2ec);
-  FUN_0058bf70(buf, 1);
+  rtlResetEx(buf, 1);
   SetUnk0095e230(0);
-  FUN_0058dce0(a, buf, c, 0, -1, f, 0);
+  rtlApplySetScale(a, buf, c, 0, -1, f, 0);
   SetUnk0095e230(1);
   FUN_0058c440(buf);
 }
@@ -474,7 +475,7 @@ extern f32 g_unk00850fac;
 // FUNCTION: LEGOBATMAN 0x0063e5d0
 void LightGameObject(LgoObj *object, void *set) {
   i32 index;
-  FUN_0058bf70(object->packet, 1);
+  rtlResetEx(object->packet, 1);
   if (WORLD->p140 != NULL && WORLD->p140->f20c != NULL) {
     if (FUN_00703d20(WORLD->p140->f20c, &object->pos, object->pk_intensity,
                      object->pk_direction) != 0) {
@@ -491,10 +492,10 @@ void LightGameObject(LgoObj *object, void *set) {
       object->pk_ambient.y = WORLD->amb[1];
       object->pk_ambient.z = WORLD->amb[2];
     } else {
-      FUN_0058dce0(set, object->packet, &object->pos, 0, -1, 1.0f, 0);
+      rtlApplySetScale(set, object->packet, &object->pos, 0, -1, 1.0f, 0);
     }
   } else {
-    FUN_0058dce0(set, object->packet, &object->pos, 0, -1, 1.0f, 0);
+    rtlApplySetScale(set, object->packet, &object->pos, 0, -1, 1.0f, 0);
   }
   if (object->flags & 0x800) {
     object->st_ambient = object->pk_ambient;
@@ -2390,7 +2391,7 @@ have_angle:
 
 u16 SeekRot(u16 current, u16 target, f32 rate);
 u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
-SCSlot *FUN_00642b00(void *obj);
+SCSlot *SuperCarry_FindCoopCarryByObj(void *obj);
 
 // GLOBAL: LEGOBATMAN 0x00961984
 extern u16 g_unk00961984;
@@ -2398,7 +2399,7 @@ f32 AnimSpeedZ(void *model, i32 animation);
 
 // STUB: LEGOBATMAN 0x00644dc0
 i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
-  SCSlot *s = FUN_00642b00(obj);
+  SCSlot *s = SuperCarry_FindCoopCarryByObj(obj);
   OF(obj, f32, 0x1440) = 0.0f;
   OF(obj, f32, 0x1448) = 0.0f;
   if (s != 0) {
@@ -2527,7 +2528,7 @@ i32 FUN_006451c0(GameObject_s *obj, i32 target) {
   } else {
     if (mode != 2 && mode != 3 && mode != 6)
       return 1;
-    SCSlot *s = FUN_00642b00(obj);
+    SCSlot *s = SuperCarry_FindCoopCarryByObj(obj);
     if (s != 0) {
       if (s->b1 == 0)
         return 1;

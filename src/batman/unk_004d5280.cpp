@@ -453,7 +453,8 @@ i32 NetCharMatches(NetCharView *p, i32 v);
 i32 qrand(void);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
-void FUN_005e6150(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5, f32 a6);
+void SetHeadTarget(HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
+                   f32 a6);
 void BobaRocket_Move(MovePart *part, f32 elapsed);
 void PartRandomizeSeedsUnk(char *p);
 void FUN_004c6fa0(Unk4c6fa0Obj *obj, i32 arg);
@@ -499,8 +500,8 @@ static void ForceDeflectCode(char *object, i32 pressed, i32 held) {
               (nuvec_s *)(OF(char *, 0x1140) + 0x80), &velocity, g_unk00942e64);
       OF(char *, 0xb68) = OF(char *, 0x1140);
       OF(u8, 0xb83) = 3;
-      FUN_005e6150((HeadObj *)object, (nuvec_s *)(OF(char *, 0x1140) + 0x30), 3,
-                   1.0f, 0.0f, 0.0f);
+      SetHeadTarget((HeadObj *)object, (nuvec_s *)(OF(char *, 0x1140) + 0x30),
+                    3, 1.0f, 0.0f, 0.0f);
       if (*(void **)(OF(char *, 0x1140) + 0x1b4) == (void *)&BobaRocket_Move) {
         *(void **)(OF(char *, 0x1140) + 0x1b4) = NULL;
         *(void **)(OF(char *, 0x1140) + 0x1b8) = NULL;
@@ -556,8 +557,8 @@ static void ForceDeflectCode(char *object, i32 pressed, i32 held) {
   OF(u32, 0x130c) |= 0x100000;
   OF(char *, 0xb68) = part;
   OF(u8, 0xb83) = 3;
-  FUN_005e6150((HeadObj *)object, (nuvec_s *)(part + 0x30), 3, 1.0f, 0.0f,
-               0.0f);
+  SetHeadTarget((HeadObj *)object, (nuvec_s *)(part + 0x30), 3, 1.0f, 0.0f,
+                0.0f);
   if (pressed == 0 && assist == NULL && !waiting) {
     return;
   }
@@ -655,7 +656,7 @@ void FUN_00631120(GameObject_s *o);
 void FUN_004317e0(GameObject_s *o, f32 dt);
 void FUN_004c2340(GameObject_s *o, u32 a, u32 b, i32 c, i32 d, f32 e);
 void FUN_00675b60(GameObject_s *o, i32 a, i32 b, i32 c);
-void FUN_0059f6d0(GameObject_s *o, i32 flag, i32 amount);
+void EngineNoiseCode(GameObject_s *o, i32 flag, i32 amount);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count,
                                  i16 z_rotation, i16 y_rotation);
@@ -958,7 +959,7 @@ static void FireCode(GameObject_s *go, i32 pressed, i32 held, f32 fire_delay,
 // Stand-in for 0x4cd690 (lives in batman/beast_unk.cpp): gives Move_VEHICLE
 // its register convention.
 struct CollectEntry_s;
-i32 Collection_FindIndex(i32 id, CollectEntry_s *list, i32 count);
+i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
 struct EXPLOSION;
 struct NUVEC;
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
@@ -981,7 +982,7 @@ static void SmartBombCode(GameObject_s *go) {
   char *object = (char *)go;
   if (!Cheat_IsOn(&g_unk00936f10[22]) || (OF(u8, 0x1fc) & 0x80) == 0 ||
       (*(u32 *)(OF(char *, 0x54) + 4) & 0x2000) == 0 ||
-      Collection_FindIndex(OF(i16, 0x15b0), 0, 0) == -1) {
+      InCollectList_Index(OF(i16, 0x15b0), 0, 0) == -1) {
     OF(f32, 0x11e8) = 0.0f;
     return;
   }
@@ -1146,7 +1147,7 @@ void Move_VEHICLE(GameObject_s *go) {
       volume = OF(f32, 0x228) / *(f32 *)(VEH_DATA + 0xb0);
     }
   }
-  FUN_0059f6d0(go, deactivated, (i32)volume);
+  EngineNoiseCode(go, deactivated, (i32)volume);
   if (((((OF(u32, 0x1fc) >> 7) & 1) && OF(i8, 0x15c7) == 1) ||
        (((OF(u32, 0x1fc) >> 7) & 1) == 0 && OF(i8, 0x15c7) < 2)) &&
       *(u8 *)(VEH_DATA + 0x22b) == 5 &&

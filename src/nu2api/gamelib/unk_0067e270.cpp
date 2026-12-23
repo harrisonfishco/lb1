@@ -442,7 +442,7 @@ struct SockSysBlock {
 };
 
 // FUNCTION: LEGOBATMAN 0x0067eb60
-SockSysBlock *FUN_0067eb60(u8 **cursor, u8 *end, void *scene) {
+SockSysBlock *SockSysInit(u8 **cursor, u8 *end, void *scene) {
   SockSysBlock *blk = (SockSysBlock *)(((u32)*cursor + 3) & ~3);
   *cursor = (u8 *)blk;
   if ((u8 *)blk + 0x3088 >= end) {

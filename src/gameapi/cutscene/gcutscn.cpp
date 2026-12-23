@@ -587,7 +587,7 @@ struct cut_locator_function_entry_s { // size 0x14
 };
 
 /* cut_script_node_s.type: the cut scene script command each node holds
- * (CutScriptParseBlock keywords). */
+ * (NuScriptLoadCommands keywords). */
 #define CUTSCRIPT_START 0            /* STARTCUTSCENEINST */
 #define CUTSCRIPT_PLAY 1             /* PLAYCUTSCENEINST forward|backward */
 #define CUTSCRIPT_CHAIN 2            /* CHAINCUTSCENEINST */
@@ -3127,8 +3127,8 @@ static CUT_SCRIPT_NODE *CutScriptNodeAlloc(i32 type, CutVariPtr *buffer,
 }
 
 // FUNCTION: LEGOBATMAN 0x006cd280
-CUT_SCRIPT_NODE *CutScriptParseBlock(NUFPAR *fp, CutVariPtr *buffer,
-                                     i32 unused) {
+CUT_SCRIPT_NODE *NuScriptLoadCommands(NUFPAR *fp, CutVariPtr *buffer,
+                                      i32 unused) {
   CUT_SCRIPT_NODE *head = NULL;
   CUT_SCRIPT_NODE *prev = NULL;
   CUT_SCRIPT_NODE *node;
@@ -3231,9 +3231,9 @@ CUT_SCRIPT_NODE *CutScriptParseBlock(NUFPAR *fp, CutVariPtr *buffer,
       prev = node;
       node->a.param = NuFParGetInt(fp);
       node->b.value = NuFParGetInt(fp);
-      node->c = CutScriptParseBlock(fp, buffer, unused);
+      node->c = NuScriptLoadCommands(fp, buffer, unused);
       if (NuStrICmp(fp->word_buf, "ELSE") == 0) {
-        node->d = CutScriptParseBlock(fp, buffer, unused);
+        node->d = NuScriptLoadCommands(fp, buffer, unused);
       }
     } else if (NuStrICmp(fp->word_buf, "SETPARAM") == 0) {
       node = CutScriptNodeAlloc(CUTSCRIPT_SET_PARAM, buffer, prev, &head);
@@ -3248,9 +3248,9 @@ CUT_SCRIPT_NODE *CutScriptParseBlock(NUFPAR *fp, CutVariPtr *buffer,
       node->a.name = buffer->char_ptr;
       buffer->addr += strlen(fp->word_buf) + 1;
       sprintf(node->a.name, fp->word_buf);
-      node->b.block = CutScriptParseBlock(fp, buffer, unused);
+      node->b.block = NuScriptLoadCommands(fp, buffer, unused);
       if (NuStrICmp(fp->word_buf, "ELSE") == 0) {
-        node->c = CutScriptParseBlock(fp, buffer, unused);
+        node->c = NuScriptLoadCommands(fp, buffer, unused);
       }
     } else if (NuStrICmp(fp->word_buf, "IFTRIGGERNOTPULLED") == 0) {
       node =
@@ -3260,9 +3260,9 @@ CUT_SCRIPT_NODE *CutScriptParseBlock(NUFPAR *fp, CutVariPtr *buffer,
       node->a.name = buffer->char_ptr;
       buffer->addr += strlen(fp->word_buf) + 1;
       sprintf(node->a.name, fp->word_buf);
-      node->c = CutScriptParseBlock(fp, buffer, unused);
+      node->c = NuScriptLoadCommands(fp, buffer, unused);
       if (NuStrICmp(fp->word_buf, "ELSE") == 0) {
-        node->b.block = CutScriptParseBlock(fp, buffer, unused);
+        node->b.block = NuScriptLoadCommands(fp, buffer, unused);
       }
     } else if (NuStrICmp(fp->word_buf, "ENABLETRIGGER") == 0) {
       node = CutScriptNodeAlloc(CUTSCRIPT_ENABLE_TRIGGER, buffer, prev, &head);
@@ -3303,7 +3303,7 @@ static CUT_SCRIPT *CutScriptRead(NUFPAR *fp, CutVariPtr *buffer, i32 unused) {
   script->name = buffer->char_ptr;
   buffer->addr += strlen(fp->word_buf) + 1;
   sprintf(script->name, fp->word_buf);
-  script->nodes = CutScriptParseBlock(fp, buffer, unused);
+  script->nodes = NuScriptLoadCommands(fp, buffer, unused);
   return script;
 }
 

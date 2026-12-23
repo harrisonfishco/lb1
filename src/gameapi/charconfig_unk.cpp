@@ -1632,7 +1632,7 @@ void CC_tightrope_walk(NUFPAR *parser) { CC_SetGCDataFlagsj(parser, 0x80000); }
 // FUNCTION: LEGOBATMAN 0x006251e0
 void CC_car_wheels(NUFPAR *parser) { CC_SetGCDataFlagsj(parser, 0x100000); }
 
-i16 Unk005ee0f0(char *name);
+i16 PlayerItemType_FindIXFromName(char *name);
 
 // FUNCTION: LEGOBATMAN 0x00625430
 void CC_default_item(NUFPAR *parser) {
@@ -1648,7 +1648,8 @@ void CC_default_item(NUFPAR *parser) {
         break;
     }
     if (i < 5)
-      charconfig.runtime->default_items[i] = Unk005ee0f0(parser->word_buf);
+      charconfig.runtime->default_items[i] =
+          PlayerItemType_FindIXFromName(parser->word_buf);
   }
 }
 

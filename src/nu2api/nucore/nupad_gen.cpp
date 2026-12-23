@@ -219,14 +219,14 @@ void NuPadSetConnected(int pad, char connected) {
 void NuPadUnk006d5ca0(int value) { g_nuPadUnk099f2dc = value; }
 
 // FUNCTION: LEGOBATMAN 0x006d5df0
-int NuPadUnk006d5df0(int i) {
+int NuPadGetPort(int i) {
   if (g_nuPadUnk0aecb64[i].valid)
     return g_nuPadUnk0aecb64[i].value;
   return -1;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d5e10
-int NuPadUnk006d5e10(int pad) {
+int NuPadGetPlayer(int pad) {
   int result = -1;
   if (g_nuPads[pad].connected)
     result = g_nuPads[pad].i4;
@@ -694,7 +694,7 @@ NUWCHAR *NuStringTableGetByName(char *name) {
 i32 Unk_006dcbb0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006dd5b0
-void NuPadUnk006dd5b0(NuPadUnk006dd5b0 *p) {
+void NuFParDestroy(NuPadUnk006dd5b0 *p) {
   p->a = 0;
   Unk006dcb00(p->b);
 }
@@ -775,7 +775,7 @@ char *NuStrStr(char *haystack, const char *needle) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d86f0
-unsigned char *NuPadUtf8Encode(unsigned char *dst, unsigned short c) {
+unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c) {
   if (c < 0x80) {
     *dst++ = (unsigned char)c;
   } else if (c < 0x800) {
@@ -818,7 +818,7 @@ void NuPadUnk006d57e0(int slot, int state) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d6100
-void NuPadUnk006d6100(int *slot) {
+void NuPadSetMotors(int *slot) {
   if (g_nuPadUnk0b038f4) {
     int pad = *slot;
     if (g_nuPads[pad].connected) {
@@ -832,7 +832,7 @@ void NuPadUnk006d6100(int *slot) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d6150
-void NuPadUnk006d6150(int keep) {
+void NuPadResetState(int keep) {
   g_nuPadUnk0b038f8 = 0;
   g_nuPadUnk099f2d8 = -1;
   g_nuPadUnk0aecb64[0].value = -1;
@@ -959,7 +959,7 @@ __int64 NuFileOpenSize(int id) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d9450
-__int64 NuFileUnk006d9450(int id) {
+__int64 NuMemFilePos(int id) {
   if (id >= 0x800) {
     NuFileUnk0ae3f80 *e = &g_nuFileUnk0ae3f80[id - 0x800];
     return e->i10 - e->i8;
@@ -1297,7 +1297,7 @@ __int64 NuFilePos(int file) {
   if (file >= 0x1000)
     return 0;
   if (file >= 0x400)
-    return NuFileUnk006d9450(file);
+    return NuMemFilePos(file);
   file -= 1;
   FILEINFO *info = &file_info[file];
   if (info->use_buf != 0)
@@ -1492,7 +1492,7 @@ int NuIsAlNum(char c) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006d84e0
-void NuPadWideToUtf8(unsigned char *dst, const unsigned short *src) {
+void NuUnicodeToUTF8(unsigned char *dst, const unsigned short *src) {
   if (!src)
     return;
   if (!dst)
@@ -5678,7 +5678,7 @@ int NuStringFilterBadWords(unsigned char *dest, unsigned char *source,
   NuUTF8ToUnicode(text, source);
   NuUTF8ToUnicode(substitute, replacement);
   changed = NuStringFilterBadWordsW(text, text, substitute);
-  NuPadWideToUtf8(dest, text);
+  NuUnicodeToUTF8(dest, text);
   return changed;
 }
 
@@ -8120,7 +8120,7 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                 buf->addr += len * 2;
                 NuStrCpyW(strings[i].str_utf16, (NUWCHAR *)parser->word_buf);
               } else {
-                NuPadWideToUtf8((unsigned char *)tmp_buf,
+                NuUnicodeToUTF8((unsigned char *)tmp_buf,
                                 (NUWCHAR *)parser->word_buf);
                 len = NuStrLen(tmp_buf) + 1;
                 strings[i].str_utf16 = (NUWCHAR *)((buf->addr + 1) & ~1);
@@ -8228,7 +8228,7 @@ int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
             }
           }
         } else {
-          NuPadWideToUtf8((unsigned char *)tmp_buf,
+          NuUnicodeToUTF8((unsigned char *)tmp_buf,
                           (NUWCHAR *)parser->word_buf);
           len = NuStrLen(tmp_buf) + 1;
           strings[i].str_utf16 = (NUWCHAR *)((buf->addr + 1) & ~1);

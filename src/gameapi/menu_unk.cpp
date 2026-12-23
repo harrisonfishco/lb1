@@ -566,7 +566,7 @@ extern int g_Unk0099e398;
 extern int g_Unk0099e39c;
 
 // FUNCTION: LEGOBATMAN 0x006bf590
-void SetUnk006bf590(int a, int b, int c, int d) {
+void MenuRegisterSoundFX(int a, int b, int c, int d) {
   g_Unk0099e390 = a;
   g_Unk0099e394 = b;
   g_Unk0099e398 = c;
@@ -603,7 +603,7 @@ extern i32 CurrentMenuId;
 typedef void (*MENUEXITFN)(MENU *);
 
 // FUNCTION: LEGOBATMAN 0x006bf620
-MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused) {
+MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
   MENU *menu = 0;
   i32 index;
   i32 selected = -1;
@@ -987,7 +987,7 @@ i32 FUN_006bfaf0(u32 primary_held, u32 primary_pressed, u32 alternate_held,
     if (menu->transition_time >= menu->transition_duration) {
       menu->transition_time = menu->transition_duration;
       if (menu->flags_17 != -1) {
-        NewMenu(menu->flags_17, -1, -1);
+        NewMenuBatte(menu->flags_17, -1, -1);
       }
     }
   } else {
@@ -1180,16 +1180,16 @@ void MenuEnterSave(MENU *menu) {
   header_r = MENUHEADERR;
   header_g = MENUHEADERG;
   if (saveload_cardtype != 2) {
-    NewMenu(0x3ea, -1, -1);
+    NewMenuBatte(0x3ea, -1, -1);
   } else if (saveload_filecorrupt != 0) {
-    NewMenu(0x3fc, -1, -1);
+    NewMenuBatte(0x3fc, -1, -1);
   } else if (saveload_cardformatted == 0) {
-    NewMenu(0x3ee, 1, -1);
+    NewMenuBatte(0x3ee, 1, -1);
   } else if (saveload_savepresent == 0 && saveload_freespace < SAVESIZE) {
-    NewMenu(0x3eb, -1, -1);
+    NewMenuBatte(0x3eb, -1, -1);
   } else if (Menu_InHeaderSave != 0) {
     memcard_slot = -1;
-    NewMenu(0x3f0, 1, -1);
+    NewMenuBatte(0x3f0, 1, -1);
   }
 }
 
@@ -1287,7 +1287,7 @@ void MenuUpdateNotEnoughSpace(MENU *menu) {
   if (menu->confirm_pressed != 0 && menu->selected_row == menu->last_row) {
     MenuSFX = g_Unk0099e394;
     BackupMenuNoFn();
-    NewMenu(0x3f8, 1, -1);
+    NewMenuBatte(0x3f8, 1, -1);
   }
 }
 

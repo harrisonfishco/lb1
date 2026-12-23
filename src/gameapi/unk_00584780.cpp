@@ -385,7 +385,7 @@ void CastPart(PartX *part, f32 time) {
 
 extern u32 partseed;
 // FUNCTION: LEGOBATMAN 0x00583f00
-void PartSetSeed(u32 seed) { partseed = seed; }
+void NuPartSetSeed(u32 seed) { partseed = seed; }
 
 extern PART_s *Part;
 extern i32 MAXPARTS;
@@ -648,7 +648,7 @@ f32 NuRandFloatSeeded(u32 *seed);
 i32 FUN_0073c990(f32 v);
 
 // FUNCTION: LEGOBATMAN 0x00584940
-void FUN_00584940(i32 index, f32 offset) {
+void PARTStartOffset(i32 index, f32 offset) {
   if (index == -1)
     return;
   PART_EMIT *e = &part_emits[index];
@@ -775,7 +775,7 @@ extern u32 partseed;
 i32 AddPARTEffect(i32 effect, nuvec_s *position);
 f32 NuRandFloatSeeded(u32 *seed);
 
-void FUN_00584940(i32 index, f32 offset);
+void PARTStartOffset(i32 index, f32 offset);
 
 // FUNCTION: LEGOBATMAN 0x00584cb0
 i32 AddPARTEffect(i32 effect, nuvec_s *position) {
@@ -788,7 +788,7 @@ i32 AddPARTEffect(i32 effect, nuvec_s *position) {
       part_emits[i].position = *(NUVEC *)position;
       part_emits[i].effect_id = effect;
       NuStrNCpy(part_emits[i].name, part_types[effect].name, 16);
-      FUN_00584940(i, 0.0f);
+      PARTStartOffset(i, 0.0f);
       part_emits[i].camera_distance = 9999.9f;
       ++g_unk00a37414;
       part_emits[i].rotation_30 = 0;
@@ -1413,7 +1413,7 @@ i32 edpartLoadPageEx(char *path, i8 mode, struct NUGSCN_s **scenes,
         }
         if (part_emits[emitter_slot].effect_id != -1) {
           ++g_unk00a37414;
-          FUN_00584940(emitter_slot, 0.0f);
+          PARTStartOffset(emitter_slot, 0.0f);
           part_emits[emitter_slot].state = 1;
         }
       }
@@ -1889,7 +1889,7 @@ void UpdatePartEmits(f32 time) {
         }
       }
       if (part_emits[i].state == 2) {
-        FUN_00584940(i, 0.0f);
+        PARTStartOffset(i, 0.0f);
         shift = part_emits[i].time_24 - partglobaltime;
         part_emits[i].time_24 -= shift;
         part_emits[i].time_28 -= shift;

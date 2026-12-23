@@ -41,9 +41,10 @@ static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
 static f32 NuVecMagSqrInline(f32 *v);
 
 // d3dCalls.cpp / d3dApiCalls.cpp wrappers (batman/), not yet named.
-extern "C" void D3DUnk005290c0();
-extern "C" void D3DUnk005290d0();
-extern "C" void D3DUnk00531350(int a, int b, IDirect3DTexture9 **out);
+extern "C" void NudxFw_D3DBeginCriticalSection();
+extern "C" void NudxFw_D3DEndCriticalSection();
+extern "C" void d3dxCreateTextureFromFileInMemory(int a, int b,
+                                                  IDirect3DTexture9 **out);
 extern "C" void D3DUnk005314d0(IDirect3DTexture9 **tex);
 extern "C" void D3DUnk00531110(D3DVIEWPORT9 *vp);
 extern "C" void D3DUnk00531060(void *p);
@@ -344,7 +345,7 @@ i32 Unk_006e47d0(void) { return 0; }
 i32 Unk_006e47e0(void) { return 0; }
 
 // FUNCTION: LEGOBATMAN 0x006e47f0
-void FUN_006e47f0(Unk6e47f0Tex *t) {
+void NuEffectTexDestroy(Unk6e47f0Tex *t) {
   if (t == 0) {
     return;
   }
@@ -385,7 +386,7 @@ i32 PCGraphicsEffectTextureHeight(UnkGraphicsRenderTexture *texture) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006e4950
-i32 PCGraphicsEffectTextureMipCount(UnkGraphicsRenderTexture *texture) {
+i32 NuEffectTexGetLevels(UnkGraphicsRenderTexture *texture) {
   return texture->mip_count;
 }
 
@@ -1191,7 +1192,7 @@ extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 extern "C" i64 NuFileOpenSize(i32 id);
 extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
 void Unk_006e40e0(void);
-int Unk_AddNativeTex(void *tex);
+int NuTexCreateNative(void *tex);
 struct Unk6e6060Tex {
   u8 pad0[0x74];
   void *data;
@@ -1221,7 +1222,7 @@ void Unk_006e6040(void) {}
 void Unk_006e6050(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e6060
-int FUN_006e6060(char *path, Unk6e6060Tex **cursor) {
+int NuTexRead(char *path, Unk6e6060Tex **cursor) {
   char buf[0x400];
   if (*path == 0) {
     return 0;
@@ -1243,19 +1244,19 @@ int FUN_006e6060(char *path, Unk6e6060Tex **cursor) {
   memset(tex, 0, 0x80);
   tex->data = data;
   tex->size = size;
-  int id = Unk_AddNativeTex(tex);
+  int id = NuTexCreateNative(tex);
   NuMemFreeFn(data, __FILE__, 0x5c);
   return id;
 }
 
 // FUNCTION: LEGOBATMAN 0x006e6170
-void NuTexUpdateSize(NuTex *tex) {
+void NuTexCreatePS(NuTex *tex) {
   D3DSURFACE_DESC desc;
   if (tex && tex->unk74 && tex->unk78) {
-    D3DUnk005290c0();
-    D3DUnk00531350(tex->unk74, tex->unk78, &tex->d3dtex);
+    NudxFw_D3DBeginCriticalSection();
+    d3dxCreateTextureFromFileInMemory(tex->unk74, tex->unk78, &tex->d3dtex);
     tex->d3dtex->GetLevelDesc(0, &desc);
-    D3DUnk005290d0();
+    NudxFw_D3DEndCriticalSection();
     tex->width = desc.Width;
     tex->height = desc.Height;
   }
@@ -1265,11 +1266,11 @@ void NuTexUpdateSize(NuTex *tex) {
 void Unk_006e61d0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006e61e0
-void NuTexUnk006e61e0(NuTex *tex) {
+void NuTexDestroyPS(NuTex *tex) {
   if (tex && tex->unk74 && tex->unk78) {
-    D3DUnk005290c0();
+    NudxFw_D3DBeginCriticalSection();
     D3DUnk005314d0(&tex->d3dtex);
-    D3DUnk005290d0();
+    NudxFw_D3DEndCriticalSection();
   }
 }
 
@@ -1630,8 +1631,8 @@ struct Unk6e6920Tex {
   char pad20[0x80 - 0x20];
   char data[1]; // 0x80
 };
-void BeginUnk009d58f4Section(void);
-void EndUnk009d58f4Section(void);
+void NudxFw_D3DBeginCriticalSection(void);
+void NudxFw_D3DEndCriticalSection(void);
 u8 PcGetFlag009d58f8(void);
 void Unk_006e40d0(void);
 int bgProcIsBgThread(void);
@@ -1669,11 +1670,11 @@ void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
     if (skip >= levels) {
       skip = 0;
     }
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     u32 w = tex->w >> skip < 1 ? 1 : tex->w >> skip;
     u32 h = tex->h >> skip < 1 ? 1 : tex->h >> skip;
     PCDeviceCreateTexture(h, w, levels - skip, 0, format, 1, (void **)out);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
     if (bgProcIsBgThread() != 0 && PcGetFlag009d58f8() != 0) {
       Sleep(10);
     }
@@ -1687,9 +1688,9 @@ void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
         src += row * bw;
       } else {
         D3DLOCKED_RECT lr;
-        BeginUnk009d58f4Section();
+        NudxFw_D3DBeginCriticalSection();
         HRESULT hr = (*out)->LockRect(i - skip, &lr, 0, 0);
-        EndUnk009d58f4Section();
+        NudxFw_D3DEndCriticalSection();
         if (hr >= 0) {
           char *dst = (char *)lr.pBits;
           for (u32 n = 0; n < bw; n++) {
@@ -1697,19 +1698,19 @@ void FUN_006e6920(Unk6e6920Info *info, Unk6e6920Tex *tex, u32 size,
             src += row;
             dst += lr.Pitch;
           }
-          BeginUnk009d58f4Section();
+          NudxFw_D3DBeginCriticalSection();
           (*out)->UnlockRect(i - skip);
-          EndUnk009d58f4Section();
+          NudxFw_D3DEndCriticalSection();
         }
       }
       hh = hh >> 1 < 1 ? 1 : hh >> 1;
       ww = ww >> 1 < 1 ? 1 : ww >> 1;
     }
   } else {
-    BeginUnk009d58f4Section();
+    NudxFw_D3DBeginCriticalSection();
     PCDeviceCreateTextureFromMemoryEx(tex, size, -3, -3, -1, 0, 0, 1, -1, -1, 0,
                                       0, 0, (void **)out);
-    EndUnk009d58f4Section();
+    NudxFw_D3DEndCriticalSection();
   }
 }
 
@@ -1842,8 +1843,8 @@ struct Unk_VtObj2;
 struct Unk_VtObj;
 void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 i32 FUN_00531520(Unk_VtObj *o);
-void BeginUnk009d58f4Section(void);
-void EndUnk009d58f4Section(void);
+void NudxFw_D3DBeginCriticalSection(void);
+void NudxFw_D3DEndCriticalSection(void);
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
                                            u32 vertex_format, i32 pool,
                                            void **resource);
@@ -1864,7 +1865,7 @@ void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom,
     PCDeviceCreateVertexBuffer(0x17700, 0x208, 0, 0,
                                (void **)&g_nutex_029dcbe8);
   }
-  BeginUnk009d58f4Section();
+  NudxFw_D3DBeginCriticalSection();
   FUN_005314f0(geom->surface->first_vertex * 0x24, geom->vertex_count * 0x24,
                (i32)&vertices, 0, (Unk_VtObj2 *)geom->vertex_buffer);
   FUN_005314f0(0, 0, (i32)&indices, 0x2000, (Unk_VtObj2 *)g_nutex_029dcbe8);
@@ -1888,7 +1889,7 @@ void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom,
   } else {
     PCDeviceSetStreamSource(1, g_nutex_029dcbe8, 0, 4);
   }
-  EndUnk009d58f4Section();
+  NudxFw_D3DEndCriticalSection();
 }
 
 // FUNCTION: LEGOBATMAN 0x006e6fa0
@@ -2640,9 +2641,9 @@ static inline u16 NuQFntMapLookup(VUCHARIDX *map, i32 count, u16 unicode) {
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006e7bf0
-VUFNT *NuQFntCreateFromBmp(char *path, i32 cell_height, i32 baseline,
-                           i32 key_colour, u16 *text, i32 flags, i32 plane,
-                           VARIPTR *buffer, VARIPTR end) {
+VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline,
+                          i32 key_colour, u16 *text, i32 flags, i32 plane,
+                          VARIPTR *buffer, VARIPTR end) {
   f32 width;
   f32 y;
   f32 x;
@@ -2808,7 +2809,7 @@ VUFNT *NuQFntCreateFromBmp(char *path, i32 cell_height, i32 baseline,
     texture->height = bitmap->height;
     PCDeviceCreateTexture(bitmap->width, bitmap->height, bitmap->mips, 0, 0x15,
                           1, (void **)&texture->d3dtex);
-    texture_id = Unk_AddNativeTex(texture);
+    texture_id = NuTexCreateNative(texture);
     if (texture_id == 0) {
       PCGraphicsError();
     }

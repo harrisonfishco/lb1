@@ -410,7 +410,7 @@ i32 NuFParGetLine(NuFParView005a0e40 *p);
 i32 NuFParGetWord(NuFParView005a0e40 *p);
 void NuFParDestroy(NuFParView005a0e40 *p);
 i32 GetSfxId(char *name);
-void SetUnk006bf590(i32 a, i32 b, i32 c, i32 d);
+void MenuRegisterSoundFX(i32 a, i32 b, i32 c, i32 d);
 
 // FUNCTION: LEGOBATMAN 0x005a0e40
 void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
@@ -440,8 +440,8 @@ void LoadGameAudioSfx(char *filename, i32 a, i32 b) {
     }
     NuFParDestroy(p);
   }
-  SetUnk006bf590(GameAudio->sfx[66], GameAudio->sfx[67], GameAudio->sfx[68],
-                 GameAudio->sfx[69]);
+  MenuRegisterSoundFX(GameAudio->sfx[66], GameAudio->sfx[67],
+                      GameAudio->sfx[68], GameAudio->sfx[69]);
 }
 
 // FUNCTION: LEGOBATMAN 0x005a21e0
@@ -500,7 +500,7 @@ void NuMtxScale(SceNumtx *m, SceNuvec *s);
 i32 NuRndrSetFxMtx_006ecb20(SceNumtx *m);
 
 // FUNCTION: LEGOBATMAN 0x005a23d0
-void GameCam_RandomJudder(void) {
+void GameCam_HitRoll(void) {
   f32 amount = qrand() < 0x8000 ? -0.25f : 0.25f;
   GameCam_Judder(GameCam, amount, 2, 0);
 }
@@ -687,7 +687,7 @@ extern void FUN_005a1720(CamResetView *cam);
 extern void FUN_00616390(void);
 
 // FUNCTION: LEGOBATMAN 0x005a26f0
-void FUN_005a26f0(CamResetView *cam) {
+void GameCam_Reset(CamResetView *cam) {
   if (cam == 0) {
     cam = (CamResetView *)GameCam;
   }

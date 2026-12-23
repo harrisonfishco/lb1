@@ -44,7 +44,7 @@ extern f32 g_unk00967800;
 struct nuvec_s;
 struct GameObject_s;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-void FUN_005a2f40(GameObject_s *object);
+void HitRumble(GameObject_s *object);
 struct Obj0065c530 {
   char pad0[0x80];
   char pos[0x908];
@@ -58,7 +58,7 @@ void FUN_0065c530(Obj0065c530 *obj) {
   obj->f988 = 1.0f;
   obj->b9d9 = 2;
   GameAudio_PlaySfx(0xbb, (nuvec_s *)obj->pos, 0, 0);
-  FUN_005a2f40((GameObject_s *)obj);
+  HitRumble((GameObject_s *)obj);
 }
 
 extern f32 FRAMETIME;

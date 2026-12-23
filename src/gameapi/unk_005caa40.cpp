@@ -313,8 +313,8 @@ struct Unk5caf40Obj {
   u8 index;
 };
 
-extern void FUN_005e6150(void *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
-                         f32 a6);
+extern void SetHeadTarget(void *o, nuvec_s *target, i8 prio, f32 a4, f32 a5,
+                          f32 a6);
 
 // FUNCTION: LEGOBATMAN 0x005caf40
 void FUN_005caf40(Unk5caf40Obj *self, void *o) {
@@ -322,8 +322,8 @@ void FUN_005caf40(Unk5caf40Obj *self, void *o) {
     i32 i = self->index;
     if (i >= (i32)self->count)
       i = self->count - 1;
-    FUN_005e6150(o, (nuvec_s *)(self->entries[i]->p24 + 0x30), 0, 2.0f, 1.0f,
-                 2.0f);
+    SetHeadTarget(o, (nuvec_s *)(self->entries[i]->p24 + 0x30), 0, 2.0f, 1.0f,
+                  2.0f);
   }
 }
 
@@ -347,8 +347,8 @@ struct BuildItPiece {
 
 extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
 void NuSpecialGetRadius(void *special, nuvec_s *center, f32 *radius);
-void FUN_005c1d80(nuvec_s *centre, f32 radius, nuvec_s *min, nuvec_s *max,
-                  GameObject_s *player, void *a, i32 b, f32 c, i32 d);
+void PushAway(nuvec_s *centre, f32 radius, nuvec_s *min, nuvec_s *max,
+              GameObject_s *player, void *a, i32 b, f32 c, i32 d);
 
 extern "C" {
 void NuMtxToQuat(NUMTX *m, NUQUAT *q);
@@ -603,7 +603,7 @@ void GizBuildItPushAwayFromStart(GameObject_s *player, GIZBUILDIT *buildit) {
   maximum.z += centre.z;
   minimum.x += centre.x;
   minimum.z += centre.z;
-  FUN_005c1d80(&centre, radius, &minimum, &maximum, player, NULL, 0, 1.0f, 0);
+  PushAway(&centre, radius, &minimum, &maximum, player, NULL, 0, 1.0f, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x005cbd70
@@ -697,7 +697,7 @@ void GizBuildItPushAwayFromEnd(GameObject_s *player) {
     minimum.x += centre.x;
     minimum.y = centre.y;
     minimum.z += centre.z;
-    FUN_005c1d80(&centre, radius, &minimum, &maximum, player, NULL, 0, 1.0f, 0);
+    PushAway(&centre, radius, &minimum, &maximum, player, NULL, 0, 1.0f, 0);
   }
 }
 
@@ -1212,7 +1212,7 @@ extern f32 g_unk008510d4;
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 
 // FUNCTION: LEGOBATMAN 0x005ccee0
-void Unk_005ccee0(Unk5ccee0Obj *obj, i32 a, i32 b) {
+void GizBuildIt_SetToStart(Unk5ccee0Obj *obj, i32 a, i32 b) {
   i32 restored_count;
   i32 i;
   f32 progress;
@@ -1455,7 +1455,7 @@ i32 Unk_0062bf50(void *obj, i32 kind);
 GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 a);
 void Unk_0062c880(void *obj, void *buildit, i32 kind);
 GIZBUILDIT *Unk_0062c240(void *obj);
-void Unk_005d52f0(i32 id);
+void Hint_SetComplete(i32 id);
 
 struct ANIMPACKET_s;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
@@ -1569,7 +1569,7 @@ void BuildIt_MoveCode(GameObject_s *player) {
     player->b9da = 0;
     GizBuildIt_SetStepTime(buildit, player);
     GameCam_Blend(g_unk0095f624, 0.5f, 0.0f, 1);
-    Unk_005d52f0(g_unk00960da4);
+    Hint_SetComplete(g_unk00960da4);
   }
   if ((player->b1fc & 0x80) && player->b24d != 0) {
     GizBuildItPushAwayFromEnd(player);

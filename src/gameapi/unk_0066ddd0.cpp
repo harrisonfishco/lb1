@@ -122,9 +122,9 @@ void GameAnimSet_GetFrameRangeUnk00603ea0(GAMEANIMSET *set);
 
 // from saga-pc legoapi/edbobs.cpp (GizmoFileReadGameAnimSet)
 // FUNCTION: LEGOBATMAN 0x0066e2e0
-i32 FUN_0066e2e0(GAMEANIMSET *set, char *world,
-                 void (*read_data)(GAMEANIMOBJ *, u8), u8 version, char *prefix,
-                 char *suffix) {
+i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world,
+                             void (*read_data)(GAMEANIMOBJ *, u8), u8 version,
+                             char *prefix, char *suffix) {
   i32 success = 1;
   i32 i;
   u8 file_version = EdFileReadChar();

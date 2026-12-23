@@ -354,7 +354,7 @@ struct Unk610260Chars {
   char pad[0x38];
   Unk610260Item *items;
 };
-i16 FUN_005ee0f0(char *name);
+i16 PlayerItemType_FindIXFromName(char *name);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 
 // FUNCTION: LEGOBATMAN 0x00610260
@@ -364,7 +364,7 @@ void *Unk_FindItemType_00610260(i32 i) {
   if (it == NULL) {
     return NULL;
   }
-  i32 t = (u16)FUN_005ee0f0(it->name);
+  i32 t = (u16)PlayerItemType_FindIXFromName(it->name);
   return PlayerItemType_FindFromIx((i16)t);
 }
 
@@ -769,8 +769,8 @@ struct CustomiserCfg611070 {
 };
 extern CustSlot611070 g_unkaca988[2][11];
 extern CustApiChars611070 *apicharsys;
-void FUN_007325c0(void *p);
-void FUN_00728460(void *p);
+void NuGScnRemove(void *p);
+void NuTexDestroy(void *p);
 void NuMtlUpdate(CustSlotMtl611070 *mtl);
 
 // FUNCTION: LEGOBATMAN 0x00611070
@@ -795,7 +795,7 @@ void CustomiserFlushMaterials(i32 a) {
         continue;
       }
       if (resource->ptr0 != 0) {
-        FUN_007325c0((void *)resource->ptr0);
+        NuGScnRemove((void *)resource->ptr0);
         resource->ptr0 = 0;
       } else if (resource->p14 != 0) {
         i32 material_index = resource->idx1c;
@@ -803,7 +803,7 @@ void CustomiserFlushMaterials(i32 a) {
             resource->v10;
         NuMtlUpdate(
             (CustSlotMtl611070 *)resource->h20->list->arr[material_index]);
-        FUN_00728460((void *)resource->p14);
+        NuTexDestroy((void *)resource->p14);
       }
     }
   }
@@ -1012,7 +1012,7 @@ extern void *g_unk00acaf80;
 #define MTL006111A0 ((Mtl006111a0 *)g_unk00acaf80)
 void Unk_0060f8d0(char *path);
 void *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
-i32 FUN_006e6060(char *path, variptr_u *buf, variptr_u buf_end);
+i32 NuTexRead(char *path, variptr_u *buf, variptr_u buf_end);
 i32 NuSpecialFind(void *scene, i32 *out, char *name, i32 flags);
 struct NUMTL *NuMtlCreate(i32 count);
 void NuMtlUpdate(Mtl006111a0 *mtl);
@@ -1088,7 +1088,7 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
                    -1) {
           NuStrCat(path, ".pnt");
           if (res->tex == 0) {
-            res->tex = FUN_006e6060(path, &world->buf, world->buf_end);
+            res->tex = NuTexRead(path, &world->buf, world->buf_end);
             if (res->tex != 0) {
               Unk_0060f8d0(path);
             } else {
@@ -1554,7 +1554,7 @@ void FUN_00612090() {
           Piece00612090 *p =
               &((Cust00612090 *)g_unk00acad34)
                    ->sets[3][((u16 *)g_unk009c59d0)[side * 0x1e + 3]];
-          cfg->f1cc = FUN_005ee0f0(p->name);
+          cfg->f1cc = PlayerItemType_FindIXFromName(p->name);
         }
         {
           Piece00612090 *p =
@@ -1881,7 +1881,7 @@ void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode) {
             res->tex = Customiser_Lookup_00610d60(id, cat);
           } else {
             res->tex =
-                FUN_006e6060(path, (variptr_u *)buf, *(variptr_u *)&buf_end);
+                NuTexRead(path, (variptr_u *)buf, *(variptr_u *)&buf_end);
           }
           if (res->tex == 0) {
             continue;
@@ -2040,15 +2040,15 @@ void FUN_00612c20(CustOwner00612c20 *owner) {
              j++, it++) {
           if (it->ptr0 != 0) {
             if (it->ptr0 != owner->slots[i]) {
-              FUN_007325c0((void *)it->ptr0);
+              NuGScnRemove((void *)it->ptr0);
             }
             it->ptr0 = 0;
           } else if (it->p14 != 0) {
-            FUN_00728460((void *)it->p14);
+            NuTexDestroy((void *)it->p14);
           }
         }
         if (owner->slots[i] != 0) {
-          FUN_007325c0((void *)owner->slots[i]);
+          NuGScnRemove((void *)owner->slots[i]);
           owner->slots[i] = 0;
         }
       }
@@ -2057,7 +2057,7 @@ void FUN_00612c20(CustOwner00612c20 *owner) {
       NuMtlDestroy(g_unk00acaf80);
     }
     if (owner->f52ec != 0) {
-      FUN_007325c0((void *)owner->f52ec);
+      NuGScnRemove((void *)owner->f52ec);
       owner->f52ec = 0;
     }
     g_unk00acad30 = NULL;
@@ -2240,8 +2240,8 @@ extern f32 g_unk009635c0[3];
 i32 Unk_JumpSlotFromId(i32 id, i32 *next_out);
 extern f32 g_unk00acad68[];
 void FUN_0059ab00(void *model, void *anim, f32 a, f32 b, f32 c, f32 d);
-void FUN_005c1d80(void *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
-                  i32 h);
+void PushAway(void *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
+              i32 h);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 float SeekLinearF(float current, float target, float step);
 i32 GetMenuID();
@@ -2376,7 +2376,7 @@ void FUN_006130b0(CustomiserOwnerView *o) {
     f32 e = g_unk00acad78 != 0 ? 1.5f : 0.5f;
     if (Customiser_GetSlotState_00610300(i) != 2) {
       if (e > 0.0f) {
-        FUN_005c1d80(g_unk00acae30_pos[i], e, 0, 0, 0, 0, 0, 2.5f, 5);
+        PushAway(g_unk00acae30_pos[i], e, 0, 0, 0, 0, 0, 2.5f, 5);
       }
     }
   }
@@ -2420,8 +2420,8 @@ struct Unk429060Mtx;
 void FloorTarget_Draw(Unk5a73d0World *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
-void FUN_0058bf70(void *a, i32 b);
-void FUN_0058dce0(void *a, void *b, void *c, i32 d, i32 e, f32 f, i32 g);
+void rtlResetEx(void *a, i32 b);
+void rtlApplySetScale(void *a, void *b, void *c, i32 d, i32 e, f32 f, i32 g);
 void FUN_0063de30(void *a, f32 b);
 void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag);
 void _NuRndrCurve(f32 *pts, i32 n, i32 flag, f32 w, f32 a, void *mtl, i32 z,
@@ -2506,8 +2506,8 @@ void Customiser::Draw3D() {
       if (((Unk672520View *)&g_unk00acad30)->Get(i) >= 0xb) {
         sel = -1;
       }
-      FUN_0058bf70(lightA, 1);
-      FUN_0058dce0(world->lights, lightB, pos, 0, -1, 1.0f, 0);
+      rtlResetEx(lightA, 1);
+      rtlApplySetScale(world->lights, lightB, pos, 0, -1, 1.0f, 0);
       FUN_0063de30(lightA, 1.0f);
       ((Cls00673be0 *)&g_unk00acad30)->Fn((i32)row);
       u32 r[2];
@@ -2633,7 +2633,7 @@ void Customiser::Draw3D() {
         u8 *itemType = NULL;
         u8 *dp;
         if (entry != NULL) {
-          i16 ix = FUN_005ee0f0(*(char **)entry);
+          i16 ix = PlayerItemType_FindIXFromName(*(char **)entry);
           itemType = (u8 *)PlayerItemType_FindFromIx(ix);
         }
         if (itemType != NULL) {

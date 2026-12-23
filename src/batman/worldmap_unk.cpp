@@ -183,11 +183,11 @@ public:
   void ToggleInteractive(int on, int instant); // WorldMapBase
   WMLOCATION_s *GetLocation(const void *area);
   void FUN_005c40b0(void *out, WMLOCATION_s *loc);
-  void FUN_005c4b20(VuVec *pos, f32 w, f32 h, u32 *color, WMSquareMtl *mtl,
-                    f32 depth);
+  void RenderRectangle(VuVec *pos, f32 w, f32 h, u32 *color, WMSquareMtl *mtl,
+                       f32 depth);
   void RenderTrueHeroInfo(f32 dt);
   void FUN_005c5070(void *c, f32 r, f32 w, i32 segs, WMMTL_s *mtl, u32 colour);
-  void FUN_005c5220(void *v, f32 r, i32 segs, WMMTL_s *mtl, u32 colour);
+  void RenderSolidCircle(void *v, f32 r, i32 segs, WMMTL_s *mtl, u32 colour);
   void FUN_005c5660(void *v, i32 a, i32 b, f32 w, f32 one, WMMTL_s *mtl,
                     u32 colour, i32 z0, i32 z1, i32 z2, i32 z3);
   void FUN_0067abf0(f32 a, f32 b);
@@ -195,8 +195,8 @@ public:
   void FUN_004016a9(VuVec *v, i32 n, f32 s);
   void FUN_004019d8(VuVec *v, i32 a, i32 b, f32 s);
   void FUN_004027f7(VuVec *v, i32 flag, f32 s);
-  i32 FUN_005c6020(char *text, void *v, f32 s, i32 a, i32 b, i32 c, i32 d,
-                   i32 e, i32 f, i32 g);
+  i32 RenderText(char *text, void *v, f32 s, i32 a, i32 b, i32 c, i32 d, i32 e,
+                 i32 f, i32 g);
   void RenderSquare(const void *pos, f32 size, u32 *color, WMMTL_s *mtl,
                     f32 depth);
   u32 FUN_00401776(u32 a);
@@ -682,7 +682,7 @@ void WorldMap::RenderFadeLayer() {
     u32 color = MtlColour(mtl, 0, 0, 0, al, 0.0);
     WMSquareMtl *m2 = mtl2cc;
     f32 depth_ = depth;
-    FUN_005c4b20(&pos, Slot17(), 1.0f, &color, m2, depth_);
+    RenderRectangle(&pos, Slot17(), 1.0f, &color, m2, depth_);
   }
 }
 
@@ -938,12 +938,12 @@ void WorldMap::RenderLocations() {
 
     f32 d2 = depth;
     depth = (f32)(depth + 0.05f);
-    FUN_005c5220(loc, (f32)(b->f4 * 0.35f), 0x40, mtl974, col1);
+    RenderSolidCircle(loc, (f32)(b->f4 * 0.35f), 0x40, mtl974, col1);
     char buf[16];
     NuIToA(((i32)((i8)((u8 *)loc->area)[0x8f])) + 1, buf, 10);
     depth = f988;
     f32 s = (f32)(v * 0.012f * u + 0.03f);
-    FUN_005c6020(buf, loc, s, 0, 0xff, 0xff, 0xff, hi, 0, 0);
+    RenderText(buf, loc, s, 0, 0xff, 0xff, 0xff, hi, 0, 0);
     depth = (f32)(d2 + 0.05f);
   }
   depth = (f32)(depth + 0.05f);
@@ -1068,7 +1068,7 @@ void WorldMap::RenderPointer() {
             }
           }
         }
-        FUN_005c5220(&h, t3, 16, mtl974, color);
+        RenderSolidCircle(&h, t3, 16, mtl974, color);
         placed[count] = h;
         count++;
       }
@@ -1110,7 +1110,7 @@ extern u8 *g_unk009c59cc;
 // GLOBAL: LEGOBATMAN 0x00a957f8
 extern char **g_unk00a957f8;
 u32 FUN_004017ee(i32 r, i32 g, i32 b, i32 a, void *mtl, i32 z);
-i32 FUN_00653000(i32 id, void *obj, i32 scale);
+i32 SuperCounter_AreaStatus(i32 id, void *obj, i32 scale);
 
 // STUB: LEGOBATMAN 0x0051b900
 void WorldMap::RenderSelectedLocationInfo() {
@@ -1172,7 +1172,7 @@ void WorldMap::RenderSelectedLocationInfo() {
     q.z = p.z - d.z * s_main;
     FUN_005c7400(&p, &q, s_line);
     depth = (f32)(depth - (f64)0.05f);
-    FUN_005c4b20(&c, s_w, s_main, &color, (WMSquareMtl *)mtl974, depth);
+    RenderRectangle(&c, s_w, s_main, &color, (WMSquareMtl *)mtl974, depth);
     depth = (f32)(depth + 0.1);
     r.x = g_unk00945e70[0] * s_main + g_unk00945e80[0] * s_w;
     r.y = g_unk00945e70[1] * s_main + g_unk00945e80[1] * s_w;
@@ -1190,8 +1190,8 @@ void WorldMap::RenderSelectedLocationInfo() {
     static f32 s_icon = 0.02f;
     static f32 s_gap = 0.035f;
     tab = g_unk009c59cc + 0x7e10;
-    flags = FUN_00653000(*(u8 *)((char *)area + 0x84), tab,
-                         (i32)(f9ac * (f64)0.65f * 128.0));
+    flags = SuperCounter_AreaStatus(*(u8 *)((char *)area + 0x84), tab,
+                                    (i32)(f9ac * (f64)0.65f * 128.0));
     if (flags & 2) {
       color = FUN_004017ee(0x80, 0x80, 0x80, (i32)(f9ac * (f64)0.65f * 128.0),
                            mtl9a4, 0);
@@ -1205,8 +1205,8 @@ void WorldMap::RenderSelectedLocationInfo() {
     c.x = tv.x;
     c.y = tv.y;
     c.z = tv.z - s_gap * 0.5 + s_off;
-    FUN_005c6020(g_unk00a957f8[*(i16 *)(area + 0x78)], &c, (f32)(f9ac * 100.0),
-                 0, 0x80, 0x80, 0x80, (i32)(f9ac * 100.0), 0, 0);
+    RenderText(g_unk00a957f8[*(i16 *)(area + 0x78)], &c, (f32)(f9ac * 100.0), 0,
+               0x80, 0x80, 0x80, (i32)(f9ac * 100.0), 0, 0);
     c.x = s_gap * 0.5 + c.x - s_off;
     c.y = c.y - s_main * (f64)0.2f;
     FUN_004016a9(&c, g_unk009c59cc[*(u8 *)(area + 0x84) * 12 + 0x77dd],

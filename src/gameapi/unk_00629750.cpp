@@ -99,7 +99,7 @@ void SecurityDoorType_SetTable(SECURITYDOORTYPE *types) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00629850
-i32 SecurityDoorType_Find(char *name) {
+i32 SecurityDoor_FindTypeIX(char *name) {
   SECURITYDOORTYPE *t = SecurityDoorTypes;
   if (t != 0) {
     i32 i = 0;
@@ -137,7 +137,8 @@ int NuSpecialExistsFn(void *sp);
 DrawMtxView *NuSpecialGetDrawMtx(void *sp);
 
 // FUNCTION: LEGOBATMAN 0x006298d0
-static void GetObjPosRot(PosRotView *o, f32 *pos, i16 *rot) {
+static void SecurityDoor_GetCurrentPosAndYRot(PosRotView *o, f32 *pos,
+                                              i16 *rot) {
   *(nuvec_s *)pos = *(nuvec_s *)o->pos;
   *rot = o->rot;
   if (NuSpecialExistsFn(o->special)) {
@@ -183,7 +184,7 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
   nuvec_s v = {0.0f, 0.0f, 0.0f};
   i16 rot;
   char *m = (char *)door;
-  GetObjPosRot((PosRotView *)door, &pos.x, &rot);
+  SecurityDoor_GetCurrentPosAndYRot((PosRotView *)door, &pos.x, &rot);
   if (DT.anim0 != -1) {
     NuMtxSetTranslation(m, &v);
     NuMtxRotateY(m, (u16)rot);
@@ -300,7 +301,6 @@ extern "C" i16 EdFileReadShort(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 i32 GizmoFileReadName(char *name);
-char SecurityDoor_FindTypeUnk00629850(char *name);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00629ce0
@@ -318,7 +318,7 @@ i32 SecurityDoors_Load(void *world_ptr, void *sys_ptr) {
       door->s16a = EdFileReadShort();
       door->type = 0;
       if (version >= 2 && GizmoFileReadName(name))
-        door->type = SecurityDoor_FindTypeUnk00629850(name);
+        door->type = SecurityDoor_FindTypeIX(name);
       memset(door->special1c4, 0, sizeof(door->special1c4));
       if (version >= 3 && GizmoFileReadName(name))
         NuSpecialFind(world->scn140, (nuhspecial_s *)door->special1c4, name, 1);
@@ -768,7 +768,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
       nuvec_s pos;
       i16 rot;
       nuvec_s v;
-      GetObjPosRot((PosRotView *)door, &pos.x, &rot);
+      SecurityDoor_GetCurrentPosAndYRot((PosRotView *)door, &pos.x, &rot);
       v = type->hold;
       NuVecRotateY(&v, &v, (u16)rot + 0x8000);
       NuVecAdd(&v, &v, &pos);
@@ -826,8 +826,8 @@ extern const f32 g_unk00851344;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x0062acf0
-Unk62acf0Entry *FUN_0062acf0(Unk62acf0World *world, nuvec_s *pos, i32 mode,
-                             f32 *out, i32 id1, i32 id2) {
+Unk62acf0Entry *SecurityDoor_FindNearest(Unk62acf0World *world, nuvec_s *pos,
+                                         i32 mode, f32 *out, i32 id1, i32 id2) {
   f32 best = g_unk00851344;
   Unk62acf0Entry *result;
   Unk62acf0Entry *e;
@@ -1028,12 +1028,12 @@ static i32 FUN_0062b540(SecDoorView_0062b540 *door, SecObj_0062b540 *a,
   }
   *out1 = -1;
   *out2 = -1;
-  if (door->type == SecurityDoorType_Find(DAT_00853230)) {
+  if (door->type == SecurityDoor_FindTypeIX(DAT_00853230)) {
     if (DAT_00961b00 != -1 && door->c1b8 >= 0 &&
         apicharsys->ents[apicharsys->map[door->c1b8]].tab[DAT_00961b00] != 0) {
       *out1 = DAT_00961b00;
     }
-  } else if (door->type == SecurityDoorType_Find(DAT_00853264)) {
+  } else if (door->type == SecurityDoor_FindTypeIX(DAT_00853264)) {
     if (DAT_00961af8 != -1 && door->c1b8 >= 0 &&
         apicharsys->ents[apicharsys->map[door->c1b8]].tab[DAT_00961af8] != 0) {
       *out1 = DAT_00961af8;
@@ -1160,8 +1160,8 @@ i32 FUN_0062b910(Unk62acf0World *world, Unk62b910Obj *obj) {
   f32 d;
   if (SuperCarry_CarryingType(obj, g_unk00ac739c) != 0) {
     y = obj->f1dc + 0.25;
-    if (FUN_0062acf0(world, &obj->pos19c, (i32)obj, &d, g_unk00964b04, -1) !=
-        0) {
+    if (SecurityDoor_FindNearest(world, &obj->pos19c, (i32)obj, &d,
+                                 g_unk00964b04, -1) != 0) {
       if (IsLess(d, y * y)) {
         return 1;
       }
@@ -1182,7 +1182,7 @@ extern const f64 g_unk008513c0;
 extern const f64 g_unk008513a0;
 f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(void *model, i32 animation, i32 frame);
-i32 FUN_005cfd10(char *obj);
+i32 ObjLandReady(char *obj);
 
 // FUNCTION: LEGOBATMAN 0x0062b9a0
 void FUN_0062b9a0(Unk62acf0World *world, char *o) {
@@ -1219,7 +1219,7 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
     f32 d;
     f32 rad;
     char *res;
-    if (FUN_005cfd10(o) != 0) {
+    if (ObjLandReady(o) != 0) {
       id2 = g_unk00964b04;
       carry = 1;
     } else if (g_unk00964b04 != -1 &&
@@ -1229,8 +1229,8 @@ void FUN_0062b9a0(Unk62acf0World *world, char *o) {
       carry = 1;
     }
     rad = *(f32 *)(o + 0x1dc) + g_unk008513c0;
-    res = (char *)FUN_0062acf0(world, (nuvec_s *)(o + 0x19c), (i32)o, &d, id1,
-                               id2);
+    res = (char *)SecurityDoor_FindNearest(world, (nuvec_s *)(o + 0x19c),
+                                           (i32)o, &d, id1, id2);
     if (res == 0) {
       return;
     }

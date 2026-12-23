@@ -775,7 +775,7 @@ void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006a63a0
-i32 Unk_SelectListName(Unk6a63a0Obj *obj, const char *name) {
+i32 AISysSetLevelPath(Unk6a63a0Obj *obj, const char *name) {
   char *found;
   i32 i;
   if (obj != NULL && obj->list != NULL) {
@@ -1964,7 +1964,7 @@ void Unk_InlineUser_006a9610(AIPATH *path) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006a9670
-void FUN_006a9670(AIPACKET *packet, AIPATH *path) {
+void AISysCharacterSetPath(AIPACKET *packet, AIPATH *path) {
   i32 route;
 
   if (packet->path_info.path == path) {
@@ -2356,7 +2356,7 @@ struct AINodeAnimView {
 f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
 // STUB: LEGOBATMAN 0x006a9e20
-void FUN_006a9e20(void *context, AIPATH *path, AIPATHNODE *node) {
+void AIPathNodeBeenMoved(void *context, AIPATH *path, AIPATHNODE *node) {
   i32 node_index;
   i32 index;
   AIPATHCNX *connection;
@@ -2450,7 +2450,7 @@ void FUN_006a9f40(void *context, AIPATH *path, AIPATHNODE *node) {
   NuVecMtxTransform((nuvec_s *)&node->position,
                     (nuvec_s *)&node->special_position,
                     NuSpecialGetDrawMtx(&node->special_handle));
-  FUN_006a9e20(context, path, node);
+  AIPathNodeBeenMoved(context, path, node);
 
   if (node->position.x != previous_position.x ||
       node->position.y != previous_position.y ||
