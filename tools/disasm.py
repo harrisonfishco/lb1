@@ -2,13 +2,15 @@
 """tools/disasm.py ADDR [ADDR ...]: disassemble functions from orig/LEGOBatman.exe.
 
 Annotates .rdata operands with the string, or the f32/f64 value when it is
-not a string, and call targets with their Mac name (tools/symbols/pc-names.csv)
-or the annotated src/ name, through incremental-link thunks. A switch's jump
+not a string (`const 0.25f`: what an x87 or SSE instruction reads there, a
+literal of the source), and call targets with their Mac name
+(tools/symbols/pc-names.csv) or the annotated src/ name, through
+incremental-link thunks. A switch's jump
 table is printed as `table` lines: target, then the values that go there (as
 they are at the `jmp` or the byte table: after the `sub`/`add` before the `cmp`).
 Faster than ghidra for "what does this compile to".
 """
-import csv, os, re, struct, sys
+import csv, math, os, re, struct, sys
 from pathlib import Path
 import pefile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
@@ -40,6 +42,19 @@ def string_at(va):
     s = d[:d.find(b"\0")]
     text = len(s) >= 2 and all(32 <= c < 127 or c in b"\t\r\n" for c in s)
     return s.decode().replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t") if text else None
+
+def constant(i, v):
+    """The literal that float instruction `i` reads at .rdata address v, as C writes it."""
+    m = re.search(rf"\b([dq]word) ptr \[{v:#x}\]", i.op_str)
+    if not m or not (i.mnemonic.startswith("f") and not i.mnemonic.startswith("fi")
+                     or i.mnemonic.endswith(("ss", "sd")) and not i.mnemonic.startswith("cvtsi")):
+        return None
+    kind = "<f" if m[1] == "dword" else "<d"
+    x = struct.unpack(kind, pe.get_data(v - base, struct.calcsize(kind)))[0]
+    if not math.isfinite(x):
+        return None
+    digits = next((d for p in range(1, 17) if struct.pack(kind, float(d := f"{x:.{p}g}")) == struct.pack(kind, x)), f"{x:.17g}")
+    return repr(float(digits)) + ("f" if kind == "<f" else "")
 
 def through(v):
     """Where a jmp thunk leads; any other address as it is."""
@@ -100,8 +115,9 @@ for arg in sys.argv[1:]:
             elif i.mnemonic == "call" and v in names:
                 extra += f"  ; {names[v]}"
             elif rlo <= v < rhi:
-                s = string_at(v)
-                if s:
+                if c := constant(i, v):
+                    extra += f"  ; const {c}"
+                elif s := string_at(v):
                     extra += f'  ; "{s}"'
                 else:
                     d = pe.get_data(v - base, 8)

@@ -438,9 +438,22 @@ def theirs(r):
 OUTLINED = set()  # files whose types this call has printed
 
 
+def literals(brief, code):
+    """brief.py's `globals:` line without the .rdata floats the code reads: those are
+    literals in the source, and listed as globals they get declared `extern`."""
+    found = {int(a, 16): c for a, c in re.findall(r"\[(0x[0-9a-f]+)\].*; const (\S+)", code)}
+    m = found and re.search(r"^  globals: (.*)$", brief, re.M)
+    if not m:
+        return brief
+    kept = [g for g in m[1].split(", ") if not (a := re.match(r"0x([0-9a-f]+)", g)) or int(a[1], 16) not in found]
+    lines = ["  globals: " + ", ".join(kept)] if kept else []
+    lines.append("  literals (write the number, declare no global): " + ", ".join(f"{a:#x} = {c}" for a, c in sorted(found.items())))
+    return brief[:m.start()] + "\n".join(lines) + brief[m.end():]
+
+
 def row(addr):
     r = tsv_row(addr)
-    brief = [l[:160] for l in facts(addr).splitlines()]
+    brief = [l if l.startswith("  literals") else l[:160] for l in literals(facts(addr), CODE.get(addr, "")).splitlines()]
     note = ROOT / f"brain/fn/{addr:08x}.md"
     print("\n".join(brief[:45]))
     print("\n## file\n" + place(addr, r.get("file", "")))
