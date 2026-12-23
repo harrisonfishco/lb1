@@ -5,6 +5,10 @@
     tools/whyline.py 0x0041de50 --context 2 # more equal instructions around each spot
     make whyline FUNC=0x0041de50
 
+The `hint:` lines come first: float constants and calls to annotated functions
+that only one side has. The alignment masks every address, so a `0.1` written
+for `0.1f` or a call to the wrong function changes no instruction.
+
 The file that defines the function is compiled again into build/whyline/ with
 the project flags plus `/FAsc` (assembly listing with source lines and code
 offsets). The function's bytes and relocations from that compile are compared
@@ -25,14 +29,17 @@ tools/match.py and tools/diffclass.py here.
 """
 import argparse
 import bisect
+import collections
 import difflib
 import re
+import struct
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import diffclass  # noqa: E402
 import match  # noqa: E402
+import reloccheck  # noqa: E402
 
 OUT = match.BUILD / "whyline"
 SOURCE_LINE = re.compile(r"^; (\d+)\s*:")
@@ -156,6 +163,54 @@ def report(target, base, entries, source_lines, context=1, registers=True, out=s
     return found
 
 
+def hints(target, addr, code, relocs, names):
+    """[(text, offset in ours or None)] for float constants and calls to annotated
+    functions that only one side has. `target` is the original's bytes, `relocs`
+    ours as match.find returns them."""
+    exe = reloccheck.Exe()
+    rdata = next(s for s in exe.pe.sections if s.Name.startswith(b".rdata"))
+    lo = exe.base + rdata.VirtualAddress
+    known = set(names.values())
+    consts, calls, where = ({}, {}), (collections.Counter(), collections.Counter()), {}
+    for side, data in enumerate((target, code)):
+        for i in match.MD.disasm(data, addr):
+            off = i.address - addr
+            sym = next((v for k, v in relocs.items() if off <= k < off + i.size), None) if side else None
+            if i.mnemonic in ("call", "jmp"):
+                if not side and i.operands[0].type == match.X86_OP_IMM:
+                    sym = names.get(exe.thunk(i.operands[0].imm))
+                elif sym and (hexed := re.search(r"(?:FUN|Unk|DAT)_?0*([4-9a-f][0-9a-f]{5})(?!\w)", sym)):
+                    sym = names.get(int(hexed[1], 16), sym)  # a local alias of an annotated address
+                if sym in known:
+                    calls[side][sym] += 1
+                    where.setdefault(sym, off if side else None)
+            elif i.mnemonic.startswith("f"):
+                raw = None
+                if sym and sym.startswith("real@"):
+                    raw = bytes.fromhex(sym[5:])[::-1]
+                elif not side:
+                    for o in i.operands:
+                        if o.type == match.X86_OP_MEM and not (o.mem.base or o.mem.index) \
+                                and lo <= o.mem.disp < lo + rdata.Misc_VirtualSize:
+                            raw = exe.read(o.mem.disp, o.size)
+                if raw and len(raw) in (4, 8):
+                    consts[side].setdefault(raw, off if side else None)
+    only = [[v for v in consts[side] if v not in consts[1 - side]] for side in (0, 1)]
+    lost = [calls[side] - calls[1 - side] for side in (0, 1)]
+    out = []
+    for side, who in enumerate(("original", "ours")):
+        # a constant or callee missing on one side alone is often just a name we
+        # can't resolve (an extern const, a folded function): report swaps only
+        if only[0] and only[1]:
+            for raw in only[side]:
+                value = struct.unpack("<f" if len(raw) == 4 else "<d", raw)[0]
+                out.append((f"only {who} reads {'float' if len(raw) == 4 else 'double'} {value!r}", consts[side][raw]))
+        if lost[0] and lost[1]:
+            for name, k in lost[side].items():
+                out.append((f"{who} calls {name} {k} more time(s)", where[name]))
+    return out
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("function", help="original address (0x...) or name of an annotated function")
@@ -180,10 +235,11 @@ def main():
     original = diffclass.Original()
     target, base, exact = original.sides(addr, code, relocs)
     print(f"{name} ({symbol}) 0x{addr:08x} size {original.size(addr, len(code))} file {rel}")
-    if exact:
+    size = original.size(addr, len(code))
+    found = hints(original.pe.get_data(addr - original.base, size), addr, code, relocs, original.names)
+    if exact and not found:
         print("exact")
         return 0
-    print(diffclass.describe(target, base))
     entries = parse_listing(listing.read_text(errors="replace"), symbol)
     # the listing names files as cl saw them: z:\..., lower case
     index = {str(p).lower(): p for p in match.SRC.rglob("*") if p.is_file()}
@@ -198,7 +254,13 @@ def main():
         lines = cache[path]
         return lines[line - 1].strip() if 0 < line <= len(lines) else "?"
 
-    report(target, base, entries, source_lines, args.context, not args.no_registers)
+    for text, offset in found:
+        file, lines = (None, []) if offset is None else lines_at(entries, offset)
+        label = "" if file is None else Path(file.replace("\\", "/")).name + ":"
+        print(f"hint: {text}" + (f"  -> {label}{lines[-1]}: {source_lines(file, lines[-1])}" if lines else ""))
+    if not exact:
+        print(diffclass.describe(target, base))
+        report(target, base, entries, source_lines, args.context, not args.no_registers)
     return 0
 
 
