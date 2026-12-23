@@ -21,6 +21,13 @@ the original's operand against it (tools/match.py runs the same check):
   - string literals (??_C@..., $SG...): the same bytes up to the NUL; our
     __FILE__ strings are skipped (the build path is never TT's)
 
+With the exe, the initial value of every variable a matched function refers to
+is compared too, at the address its operand has, so a file static or a global
+without // GLOBAL is covered (Checker.initial): the bytes the debug info says
+the variable has, .bss being zeros, and for each pointer in it the string,
+function or variable it points at. A variable a dynamic initializer fills is
+only compared where ours is not zero.
+
 For a resolved target the original's dword must be target + addend (DIR32)
 or target + addend - (site + 4) (REL32), after following the re-link's
 incremental-link thunks. Anything unresolved counts as unverified.
@@ -43,6 +50,8 @@ import pefile  # noqa: E402
 ILT_LO, ILT_HI = 0x401005, 0x402996  # the re-link's 1309 incremental-link jmp thunks
 GLOBAL = re.compile(r"//\s*GLOBAL:\s*" + match.MODULE + r"\s+0x([0-9a-fA-F]+)")
 CALLCONV = re.compile(r"(?:__cdecl|__stdcall|__thiscall|__fastcall)\s+([\w:~]+)\s*\(")
+# symbols of the compiler's own tables (vtables, RTTI, exception handling)
+COMPILER = ("??_", "__eh", "__TI", "__CT", "__sehtable$", "$T")
 
 
 def sources():
@@ -137,6 +146,16 @@ class TU:
         return {self.dem.get(s.name, s.name): s
                 for s in self.obj.symbols if s.type == 32 and s.section_idx > 0}
 
+    @cached_property
+    def types(self):
+        return coff.data_types(self.obj)
+
+    @cached_property
+    def runtime(self):
+        """The symbols a dynamic initializer refers to."""
+        filled = {s.section_idx for s in self.obj.symbols if s.name.startswith("??__E") and s.section_idx > 0}
+        return {r.symbol for i in filled for r in self.secs[i - 1].relocations}
+
     def symbol(self, addr, name):
         _, key = match.find({k: None for k in self.funcs}, name, match.SIG.get((self.src, addr)))
         return self.funcs[key]
@@ -165,12 +184,40 @@ def demangle_all(tus):
     match.demangle({s.name for tu in tus for s in tu.obj.symbols})
 
 
+class Image:
+    """The original as it is loaded: bytes by address, zero past a section's raw data."""
+
+    def __init__(self, pe):
+        self.pe, self.base = pe, pe.OPTIONAL_HEADER.ImageBase
+        self.sections = {}  # name -> (va, virtual size, raw size, raw bytes)
+        for s in pe.sections:
+            raw = s.get_data()[:min(s.Misc_VirtualSize, s.SizeOfRawData)]
+            self.sections[s.Name.rstrip(b"\0").decode()] = (
+                self.base + s.VirtualAddress, s.Misc_VirtualSize, s.SizeOfRawData, raw)
+
+    def section_of(self, va):
+        for name, (start, size, _, _) in self.sections.items():
+            if start <= va < start + size:
+                return name
+        return None
+
+    def read(self, va, n):
+        name = self.section_of(va)
+        if name is None:
+            return b""
+        start, size, _, raw = self.sections[name]
+        n = min(n, start + size - va)
+        got = raw[va - start:va - start + n]
+        return got + bytes(n - len(got))
+
+
 class Exe:
     """The original's operands, from the exe."""
 
     def __init__(self):
         self.pe = pefile.PE(str(match.EXE), fast_load=True)
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
+        self.image = Image(self.pe)
 
     def read(self, va, n):
         try:
@@ -196,6 +243,16 @@ class Exe:
         """None if the original's bytes at va are want, else what is there."""
         have = self.read(va, len(want))
         return None if have == want else f"holds {have[:40].hex() if tag in '48' else repr(have[:40])}"
+
+
+def shown(b, kind):
+    """A differing value for a message: a float as one, other words in hex with the float they could be."""
+    if kind:
+        return f"{struct.unpack('<f' if len(b) == 4 else '<d', b)[0]:.9g}{'f' if len(b) == 4 else ''}"
+    s = f"{int.from_bytes(b, 'little'):#0{2 + 2 * len(b)}x}"
+    if len(b) == 4 and 0x30 <= b[3] & 0x7F <= 0x4F:
+        s += f" ({struct.unpack('<f', b)[0]:.9g}f)"
+    return s
 
 
 def literal(secs, sym, addend):
@@ -228,6 +285,112 @@ class Checker:
             for addr, name in match.annotations(src, stubs=True):
                 self.stubs[name].add(addr)
         self.stats = defaultdict(int)
+        self.tus = tus
+        self.values = {}     # (object, symbol, address) -> value()
+        self.external = {}   # name -> [(TU, symbol)] that define it
+        self.variables = set()  # (name, address) of those compared
+
+    @cached_property
+    def definers(self):
+        """{name: [TU]} of the variables with external linkage."""
+        out = defaultdict(list)
+        for tu in self.tus:
+            for s in tu.obj.symbols:
+                if s.storage_class == coff.EXTERNAL and s.section_idx > 0 and s.type != 32:
+                    out[s.name].append(tu)
+        return out
+
+    def definitions(self, tu, sym):
+        """[(TU, symbol)] that hold our value of what tu refers to as sym."""
+        if sym.section_idx > 0:
+            return [(tu, sym)]
+        found = self.external.get(sym.name)
+        if found is None:
+            found = self.external[sym.name] = []
+            for other in self.definers.get(sym.name, ()):
+                obj, err = match.build(other.src)  # it may be older than its source
+                if not err:
+                    other = TU(other.src, obj)
+                    found += [(other, s) for s in other.obj.symbols
+                              if s.name == sym.name and s.section_idx > 0]
+        if not found and sym.value and sym.storage_class == coff.EXTERNAL:  # a C tentative definition
+            return [(tu, sym)]
+        return found
+
+    def initial(self, tu, sym, va):
+        """What is wrong in the initial value of sym, which the original has at
+        va, and of everything it points at."""
+        bad, seen = [], set()
+        todo = [(t, s, va) for t, s in self.definitions(tu, sym)]
+        while todo:
+            t, s, va = todo.pop()
+            key = (t.path, s, va)
+            if key in seen:
+                continue
+            seen.add(key)
+            if key not in self.values:
+                self.values[key] = self.value(t, s, va)
+            bad += self.values[key][0]
+            todo += self.values[key][1]
+        return bad
+
+    def value(self, tu, sym, va):
+        """([what differs], [(TU, symbol, address) it points at]) for one variable."""
+        if sym.section_idx == 0:
+            content, relocs, start, size, kind = bytes(sym.value), (), 0, sym.value, None
+        else:
+            if sym not in tu.types:
+                self.stats["untyped"] += 1
+                return [], []
+            size, kind = tu.types[sym]
+            sec = tu.secs[sym.section_idx - 1]
+            content, relocs, start = sec.content, sec.relocations, sym.value
+        ours = bytearray(content[start:start + size])
+        theirs = bytearray(self.orig.image.read(va, size))
+        name = data_key(tu.dem.get(sym.name, sym.name), sym.name)
+        where = f"[{tu.src.relative_to(match.ROOT).as_posix()}]"
+        self.variables.add((sym.name, va))
+        if len(theirs) < size:
+            return [f"{name} {where}: {size} B at {va:#x} run past the original's section"], []
+        bad, more = [], []
+        for r in relocs:
+            off = r.address - start
+            if not 0 <= off <= size - 4 or r.type != coff.DIR32:
+                continue
+            to, addend = r.symbol, struct.unpack_from("<i", content, r.address)[0]
+            got = struct.unpack_from("<I", theirs, off)[0]
+            ours[off:off + 4] = theirs[off:off + 4] = bytes(4)
+            slot = f"{name}+{off:#x} {where}: points at {tu.dem.get(to.name, to.name)}, original at {va + off:#x}"
+            if to.name.startswith(("??_C@", "$SG")) and to.section_idx > 0:
+                want = literal(tu.secs, to, addend)
+                if str(match.ROOT).encode() in want.replace(b"\\", b"/"):
+                    continue
+                have = self.orig.image.read(got, len(want))
+                if have != want:
+                    bad.append(f"{name}+{off:#x} {where}: ours points at {want[:40]!r}, original at "
+                               f"{va + off:#x} points at {got:#x} holding {have[:40]!r}")
+                continue
+            if not got:
+                bad.append(f"{slot} is null")
+                continue
+            got = self.orig.thunk(got)
+            if to.section_idx == 0 or to.type == 32:
+                exp = self.resolve(tu, to)
+                if not isinstance(exp, str) and got != (exp + addend) & 0xffffffff:
+                    bad.append(f"{slot} has {got:#x}, not {(exp + addend) & 0xffffffff:#x}")
+                    continue
+            if to.type != 32 and not to.name.startswith(COMPILER):
+                more += [(t, s, (got - addend) & 0xffffffff) for t, s in self.definitions(tu, to)]
+        if ours != theirs and not (sym in tu.runtime and not any(ours)):
+            width = 8 if kind == coff.REAL64 else 4
+            differ = [i for i in range(0, size, width) if ours[i:i + width] != theirs[i:i + width]]
+            for i in differ[:8]:
+                a, b = bytes(ours[i:i + width]), bytes(theirs[i:i + width])
+                bad.append(f"{name}{f'+{i:#x}' if i else ''} {where}: ours {shown(a, kind)}, "
+                           f"original has {shown(b, kind)} at {va + i:#x}")
+            if len(differ) > 8:
+                bad.append(f"{name} {where}: {len(differ) - 8} more values differ")
+        return bad, more
 
     def resolve(self, tu, sym):
         """Expected target address of sym, or a reason it can't be checked."""
@@ -297,6 +460,9 @@ class Checker:
                 continue
             else:
                 a = self.resolve(tu, sym)
+                if (isinstance(orig, Exe) and sym.type != 32 and not sym.name.startswith(COMPILER)
+                        and (isinstance(a, str) or target == (a + addend) & 0xffffffff)):
+                    bad += [(off, msg) for msg in self.initial(tu, sym, (target - addend) & 0xffffffff)]
                 if isinstance(a, str):
                     self.stats[a] += 1
                     if verbose:
@@ -343,6 +509,7 @@ def main(argv):
     print(f"\n{s['checked']} symbol, {s['const']} constant, {s['string']} string relocations checked; "
           f"{s['unverified']} unverified, {s['ambiguous']} ambiguous, {s['file']} __FILE__ skipped; "
           f"{nbad} bad in {len(funcs)} function(s)")
+    print(f"initial values of {len(ck.variables)} variables compared")
     if ck.mismatch:
         print(f"{sum(ck.mismatch.values())} calls to {len(ck.mismatch)} functions use a prototype "
               f"that disagrees with the definition (a full link would fail): "

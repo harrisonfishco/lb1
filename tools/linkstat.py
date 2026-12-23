@@ -36,33 +36,6 @@ LITERAL = ("??_C@", "$SG", "__real@")  # an object always defines its own
 STRING = re.compile(rb"[\t\n\r\x20-\x7e]{4,}\x00")
 
 
-class Image:
-    """The original as it is loaded: bytes by address, zero past a section's raw data."""
-
-    def __init__(self, pe):
-        self.pe, self.base = pe, pe.OPTIONAL_HEADER.ImageBase
-        self.sections = {}  # name -> (va, virtual size, raw size, raw bytes)
-        for s in pe.sections:
-            raw = s.get_data()[:min(s.Misc_VirtualSize, s.SizeOfRawData)]
-            self.sections[s.Name.rstrip(b"\0").decode()] = (
-                self.base + s.VirtualAddress, s.Misc_VirtualSize, s.SizeOfRawData, raw)
-
-    def section_of(self, va):
-        for name, (start, size, _, _) in self.sections.items():
-            if start <= va < start + size:
-                return name
-        return None
-
-    def read(self, va, n):
-        name = self.section_of(va)
-        if name is None:
-            return b""
-        start, size, _, raw = self.sections[name]
-        n = min(n, start + size - va)
-        got = raw[va - start:va - start + n]
-        return got + bytes(n - len(got))
-
-
 # --- the areas of the file ----------------------------------------------------
 def claim(owner, start, end, area):
     """Give [start, end) of a section to area, where nothing has it yet."""
@@ -403,7 +376,7 @@ def main():
     reloccheck.demangle_all(tus)
     orig = reloccheck.Exe()
     pe = pefile.PE(str(match.EXE))
-    img = Image(pe)
+    img = reloccheck.Image(pe)
     ck = reloccheck.Checker(tus, orig)
     objs = [Obj(tu) for tu in tus]
     data = Data(ck, orig, img)

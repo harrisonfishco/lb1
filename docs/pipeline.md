@@ -18,7 +18,7 @@ The rest are closer or faster looks at the same question:
 | run | what it adds | needs |
 |---|---|---|
 | `make match FUNC=0x...` | the diff against the real bytes, instruction by instruction, and wrong globals and callees | VC8, exe |
-| `tools/reloccheck.py` | what each relocation points at, read from the exe | VC8, exe |
+| `tools/reloccheck.py` | what each relocation points at, and the initial value of every variable of ours it points at (by the type the compiler recorded), read from the exe. `make check` has no exe and does not check values | VC8, exe |
 | the pre-commit hook | both of those and `make check`, on the files you staged (every file when a header is staged) | VC8, exe |
 
 A function in `src/` is in one of two states: `// FUNCTION:` (byte-exact,
