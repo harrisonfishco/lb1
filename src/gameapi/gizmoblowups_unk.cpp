@@ -126,6 +126,32 @@ void *GizmoBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 extern "C" void PlatOnOff(i32 id, i32 on);
 
+// GLOBAL: LEGOBATMAN 0x00961110
+extern u32 flagremaptab[32][2];
+
+static inline u32 RemapTypeFlagToBlowupFlag(u32 flag) {
+  i32 i;
+  for (i = 0; i < 32; ++i) {
+    if (flagremaptab[i][0] == flag) {
+      return flagremaptab[i][1];
+    }
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x005d8780
+u32 RemapAllTypeFlagsToBlowupFlags(u32 flags) {
+  u32 result = 0;
+  i32 bit;
+  for (bit = 0; bit < 32; ++bit) {
+    u32 flag = flags & (1 << bit);
+    if (flag != 0) {
+      result |= RemapTypeFlagToBlowupFlag(flag);
+    }
+  }
+  return result;
+}
+
 struct Unk5d87d0Vec {
   i32 x;
   i32 y;

@@ -3095,6 +3095,21 @@ void CC_layer(NUFPAR *parser) {
   charconfig.runtime->layer_fn = (void *)Unk0061fc90;
 }
 
+// FUNCTION: LEGOBATMAN 0x00620e10
+static i32 CC_ReadOnOff(NUFPAR *parser) {
+  if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
+    return 0;
+  }
+  return 1;
+}
+
+// Keeps CC_ReadOnOff alive and static until its callers are matched.
+void Unk_InlineUser_00620e10(NUFPAR *parser, i32 *out) {
+  out[0] = CC_ReadOnOff(parser);
+  out[1] = CC_ReadOnOff(parser);
+  out[2] = CC_ReadOnOff(parser);
+}
+
 // FUNCTION: LEGOBATMAN 0x00620e40
 void CC_fixed_layers(NUFPAR *parser) {
   ((CCBits *)&charconfig.runtime->flags144)->b15 =

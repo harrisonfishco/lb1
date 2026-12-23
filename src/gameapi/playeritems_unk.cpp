@@ -5826,6 +5826,17 @@ void FUN_0063a110(Obj0063a110 *o) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00639fe0
+void FUN_00639fe0(GameObject_s *object) {
+  if (g_unk00962144 != 0) {
+    return;
+  }
+  object->flags130c &= ~0x80000;
+  object->weapon_scale = 0.0f;
+  object->flags140c &= ~0x100;
+  object->weapon_scale_state = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0063a020
 void FUN_0063a020(GameObject_s *object) {
   if (g_unk00962144 != 0) {
@@ -6062,6 +6073,17 @@ void FUN_0063a620(char *obj) {
 
 // FUNCTION: LEGOBATMAN 0x0063a690
 void FUN_0063a690(char *obj) {
+  if (g_unk00960480 != -1 && *(i8 *)(obj + 0x9db) == g_unk00960480) {
+    if (*(f32 *)(obj + 0x98c) > 0.0f) {
+      *(f32 *)(obj + 0x98c) = *(f32 *)(obj + 0x98c) - FRAMETIME;
+    } else if ((*(u32 *)(*(char **)(obj + 0x112c) + 4) & g_unk0095f72c) == 0) {
+      *(i8 *)(obj + 0x9db) = -1;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0063a6f0
+void FUN_0063a6f0(char *obj) {
   if (g_unk00960480 != -1 && *(i8 *)(obj + 0x9db) == g_unk00960480) {
     if (*(f32 *)(obj + 0x98c) > 0.0f) {
       *(f32 *)(obj + 0x98c) = *(f32 *)(obj + 0x98c) - FRAMETIME;

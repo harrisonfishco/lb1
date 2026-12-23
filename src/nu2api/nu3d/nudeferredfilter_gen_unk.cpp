@@ -403,6 +403,20 @@ static void Unk_WriteHeader(i32 file, Unk708e10Data *s) {
   NuFileWriteUnsignedInt(file, s->k);
 }
 
+// FUNCTION: LEGOBATMAN 0x00708e90
+static void FUN_00708e90(i32 file, u32 *values) {
+  NuFileWriteInt(file, values[0]);
+  NuFileWriteInt(file, values[1]);
+  NuFileWriteInt(file, values[2]);
+  NuFileWriteInt(file, values[3]);
+}
+
+// Keeps FUN_00708e90 alive and static until its caller is in this file.
+void Unk_InlineUser_00708e90(u32 *a, u32 *b, i32 file) {
+  FUN_00708e90(file, a);
+  FUN_00708e90(file, b);
+}
+
 // FUNCTION: LEGOBATMAN 0x00708ec0
 static void FUN_00708ec0(i32 file, u32 *header) {
   NuFileWriteInt(file, header[0]);
@@ -811,6 +825,24 @@ extern "C" i32 NuMovieGrabFrame(void) {
 
 // FUNCTION: LEGOBATMAN 0x00709d30
 void Unk_00709d30(i32 value) { g_unk029f3eb4 = value; }
+
+// GLOBAL: LEGOBATMAN 0x009a246c
+extern i32 g_unk009a246c;
+// GLOBAL: LEGOBATMAN 0x009a2470
+extern i32 g_unk009a2470;
+// GLOBAL: LEGOBATMAN 0x009a2474
+extern i32 g_unk009a2474;
+// GLOBAL: LEGOBATMAN 0x009a2478
+extern i32 g_unk009a2478;
+extern i32 g_unk009a2460;
+
+// FUNCTION: LEGOBATMAN 0x00709d70
+void Unk_00709d70(i32 value) {
+  g_unk009a2460 = value;
+  g_unk009a246c = 1;
+  g_unk009a2470 = 1;
+  g_unk009a2478 = g_unk009a2474 = value != 0;
+}
 
 // GLOBAL: LEGOBATMAN 0x009a2464
 extern i32 g_unk009a2464;

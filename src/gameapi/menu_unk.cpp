@@ -164,6 +164,29 @@ struct Unk_006bee30_s {
 // FUNCTION: LEGOBATMAN 0x006bee30
 i32 Unk_006bee30_s::Get() { return value; }
 
+// TCS layout; only the fields the function below reads are kept.
+struct PC_DEVICE_BACKEND {
+  u8 unk_00[0x63c];
+  u8 multisample_enabled;     // 0x63c
+  u8 pad63d[3];               // 0x63d
+  i32 multisample_quality[5]; // 0x640
+  bool SupportsMultisample(i32 type) {
+    return multisample_enabled && multisample_quality[type] != -1;
+  }
+  u8 SupportsAnyMultisample();
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x006bee40
+u8 PC_DEVICE_BACKEND::SupportsAnyMultisample() {
+  for (i32 index = 0; index != 5; index++) {
+    if (index != 0 && SupportsMultisample(index)) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 struct Unk_006bee70_s {
   u8 unk_00[0x668];
   i32 value; // 0x668
@@ -1259,6 +1282,15 @@ extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu) {
 
 extern f32 memcard_formatresult_delay;
 
+// FUNCTION: LEGOBATMAN 0x006c0740
+void MenuUpdateNotEnoughSpace(MENU *menu) {
+  if (menu->confirm_pressed != 0 && menu->selected_row == menu->last_row) {
+    MenuSFX = g_Unk0099e394;
+    BackupMenuNoFn();
+    NewMenu(0x3f8, 1, -1);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006c07f0
 void Unk_006c07f0(void) {}
 
@@ -1295,6 +1327,40 @@ void MenuUpdateDeleting(MENU *menu) {
   }
   if (memcard_deleteresult_delay <= 0.0f) {
     BackupMenu();
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006c0df0
+void Unk_006c0df0(MENU *menu) {
+  if (menu->confirm_pressed != 0) {
+    if (menu->selected_row == 0) {
+      BackupMenuNoFn();
+      BackupMenu();
+      MenuSFX = g_Unk0099e394;
+    } else {
+      BackupMenu();
+      MenuSFX = g_Unk0099e394;
+    }
+  } else if (menu->cancel_pressed != 0) {
+    BackupMenu();
+    MenuSFX = g_Unk0099e394;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006c0e40
+void Unk_006c0e40(MENU *menu) {
+  if (menu->confirm_pressed != 0) {
+    if (menu->selected_row == 0) {
+      BackupMenuNoFn();
+      BackupMenu();
+      MenuSFX = g_Unk0099e394;
+    } else {
+      BackupMenu();
+      MenuSFX = g_Unk0099e394;
+    }
+  } else if (menu->cancel_pressed != 0) {
+    BackupMenu();
+    MenuSFX = g_Unk0099e394;
   }
 }
 

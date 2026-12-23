@@ -117,6 +117,15 @@ f32 AiDistSqXZ(f32 *a, f32 *b) {
   return d.x * d.x + d.y * d.y + d.z * d.z;
 }
 
+// FUNCTION: LEGOBATMAN 0x006a1670
+f32 Unk_Floorf_006a1670(f32 value) {
+  f32 result = (i32)value;
+  if (result > value) {
+    result -= 1.0f;
+  }
+  return result;
+}
+
 struct ChainNode {
   ChainNode *next;
 };
@@ -734,6 +743,18 @@ struct Unk6a63a0Obj {
   char pad0[0x21c];
   Unk6a63a0List *list;
 };
+
+// FUNCTION: LEGOBATMAN 0x006a6310
+void AIScriptClearInterrupt(AISCRIPTPROCESS *processor, char *state_name) {
+  if (processor->interrupt_state != NULL) {
+    if (NuStrCmp(state_name, processor->interrupt_state->name) == 0) {
+      processor->interrupt_timer = 0.0f;
+      processor->interrupt_priority = 0;
+      processor->interrupt_id = 0;
+      processor->interrupt_state = NULL;
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006a6350
 void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size) {

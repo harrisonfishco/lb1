@@ -160,6 +160,21 @@ void NuVec4MtxTransformVU0x4(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
   }
 }
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/numaths.c
+// FUNCTION: LEGOBATMAN 0x00692180
+void NuMtxPreScaleUVU0(NUMTX *matrix, f32 scale) {
+  matrix->m00 *= scale;
+  matrix->m01 *= scale;
+  matrix->m02 *= scale;
+  matrix->m10 *= scale;
+  matrix->m11 *= scale;
+  matrix->m12 *= scale;
+  matrix->m20 *= scale;
+  matrix->m21 *= scale;
+  matrix->m22 *= scale;
+}
+
 // FUNCTION: LEGOBATMAN 0x006921e0
 void FUN_006921e0(NUMTX *m, i32 *a) {
   f32 cosx = NuSinApprox(a[0] + 0x4000);
@@ -454,16 +469,24 @@ struct Obj00694660;
 void FUN_00694660(Obj00694660 *o);
 
 struct Unk00692f20Slot {
-  char pad0[4];
-  int count;
-  char pad8[0x5b0 - 8];
+  int marker; // 0x0, < 0 = unused
+  int count;  // 0x4
+  u32 key;    // 0x8
+  char padc[0x5a4 - 0xc];
+  void *vertex_shader; // 0x5a4
+  void *pixel_shader;  // 0x5a8
+  int pad5ac;
 };
 
 struct Unk00692f20Mgr {
   char pad0[4];
   Unk00692f20Slot slots[1000];
-  int cur;
+  int cur;                // 0x163784
+  Unk00692f20Slot *bound; // 0x163788
   Obj00694660 *Alloc(int *out_index);
+  void DestroyShaders();
+  void BindShader(Unk00692f20Slot *slot);
+  Unk00692f20Slot *FindShader(const u32 *key);
 };
 
 struct NuPadUnk006d7400 {
@@ -481,6 +504,9 @@ struct NuPadUnk006d7400 {
 
 struct ShaderManagerHLSL {
   ShaderManagerHLSL(NuPadUnk006d7400 &a) throw();
+  void BuildPrecompiledShader(i32 flags, i32 selector, const char *vertex_text,
+                              i32 vertex_length, const char *pixel_text,
+                              i32 pixel_length);
 };
 
 extern ShaderManagerHLSL *g_unk00ad3c1c_sm;
@@ -520,8 +546,29 @@ void FUN_00692c70(char **mem, char *end) {
   g_unk00ad3c1c_sm = r;
 }
 
+// name is a pairing hint (saga-pc-guess): verify
+// FUNCTION: LEGOBATMAN 0x00692ce0
+extern "C" void NuShaderManagerBuildPrecompiledShader(i32 flags, i32 selector,
+                                                      const char *vertex_text,
+                                                      i32 vertex_length,
+                                                      const char *pixel_text,
+                                                      i32 pixel_length) {
+  g_unk00ad3c1c_sm->BuildPrecompiledShader(
+      flags, selector, vertex_text, vertex_length, pixel_text, pixel_length);
+}
+
 // FUNCTION: LEGOBATMAN 0x00692dc0
 void __stdcall Unk_00692dc0(i32 a, i32 b, i32 c) {}
+
+// FUNCTION: LEGOBATMAN 0x00692de0
+void Unk00692f20Mgr::DestroyShaders() {
+  Unk00692f20Slot *slot = slots;
+  for (i32 i = 0; i < 1000; ++i, ++slot) {
+    if (slot->marker >= 0) {
+      FUN_00694660((Obj00694660 *)slot);
+    }
+  }
+}
 
 struct Unk_00692e40_s {
   u8 unk_00[0x163788];
@@ -541,6 +588,18 @@ struct Unk_00692e50_s {
 // FUNCTION: LEGOBATMAN 0x00692e50
 i32 Unk_00692e50_s::Get() { return value; }
 
+// FUNCTION: LEGOBATMAN 0x00692e80
+void Unk00692f20Mgr::BindShader(Unk00692f20Slot *slot) {
+  if (bound == slot) {
+    return;
+  }
+  bound = slot;
+  if (slot != 0) {
+    PCDeviceSetVertexShader(slot->vertex_shader);
+    PCDeviceSetPixelShader(slot->pixel_shader);
+  }
+}
+
 // GLOBAL: LEGOBATMAN 0x00969f00
 extern f32 g_unk00969f00;
 
@@ -549,6 +608,16 @@ void Unk_00692ec0(f32 value) { g_unk00969f00 = value; }
 
 // FUNCTION: LEGOBATMAN 0x00692ed0
 f32 Unk_00692ed0(void) { return g_unk00969f00; }
+
+// FUNCTION: LEGOBATMAN 0x00692ee0
+Unk00692f20Slot *Unk00692f20Mgr::FindShader(const u32 *key) {
+  for (i32 i = 0; i < 1000; ++i) {
+    if (*key == slots[i].key) {
+      return &slots[i];
+    }
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x00692f20
 Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
@@ -572,12 +641,23 @@ Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x00692fc0
+void FUN_00692fc0(void) {
+  ((Unk00692f20Mgr *)g_unk00ad3c1c_sm)->DestroyShaders();
+  g_unk00ad3c1c_sm = 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00693000
 void Unk_00693000(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00693010
 void NuShaderManagerReleaseShader(Unk00693010Shader *shader) {
   --shader->ref_count;
+}
+
+// FUNCTION: LEGOBATMAN 0x00693020
+void FUN_00693020(void) {
+  ((Unk00692f20Mgr *)g_unk00ad3c1c_sm)->DestroyShaders();
 }
 
 struct PC_SHADER_MATERIAL_DESC {

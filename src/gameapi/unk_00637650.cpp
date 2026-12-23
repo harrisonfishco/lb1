@@ -431,6 +431,21 @@ void FUN_00637e50(i32 restore_progress) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00638040
+static void TagGetPoint(GameObject_s *object, nuvec_s *point, f32 height) {
+  f32 lower;
+  point->x = object->v80.x;
+  point->z = object->v80.z;
+  lower = object->collision_min.y;
+  point->y = lower + (object->collision_max.y - lower) * height;
+}
+
+// Keeps TagGetPoint alive and static until its callers are in this file.
+void Unk_InlineUser_00638040(GameObject_s **objects, nuvec_s *points, f32 h) {
+  TagGetPoint(objects[0], &points[0], h);
+  TagGetPoint(objects[1], &points[1], h);
+}
+
 // from saga-pc legoapi/tagging.cpp
 // FUNCTION: LEGOBATMAN 0x00638080
 void Tag_ResetTransfers(void) {

@@ -13,6 +13,133 @@ void Unk_InlineUser_005d77c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 #include "../nu2api/numath/nuvec.h"
 
+struct Unk5d83f0A {
+  Unk5d83f0A *next;
+  Unk5d83f0A *prev;
+  char pad8[4];
+  short idx;
+  char padE[6];
+  int f14;
+  char pad18[8];
+};
+struct Unk5d83f0B {
+  Unk5d83f0B *next;
+  Unk5d83f0B *prev;
+  char pad8[0xe0];
+};
+extern Unk5d83f0A *g_unk00ac6f68;
+// GLOBAL: LEGOBATMAN 0x00ac6f60
+extern Unk5d83f0A *g_unk00ac6f60;
+struct Unk5d7ee0Node;
+// GLOBAL: LEGOBATMAN 0x00ac6f64
+static Unk5d7ee0Node *g_unk00ac6f64 = 0;
+static Unk5d83f0B *g_unk00ac6f50;
+static int g_unk00ac6f58;
+// GLOBAL: LEGOBATMAN 0x00ac6f5c
+static Unk5d83f0B *g_unk00ac6f5c;
+
+struct Unk5d7ee0Child {
+  Unk5d7ee0Child *next;
+  Unk5d7ee0Child *prev;
+  NUVEC position;
+  NUVEC previous_position;
+  NUVEC start_tangent;
+  NUVEC end_tangent;
+  NUVEC positions[7];
+  NUVEC tangents[7];
+  i32 segment_count;
+  f32 time;
+};
+struct Unk5d7ee0Node {
+  Unk5d7ee0Node *next;
+  Unk5d7ee0Node *prev;
+  Unk5d7ee0Child *child;
+  char padC[2];
+  u8 flags;
+  int f10;
+  Unk5d7ee0Node **f14;
+  u32 colour;
+  void *owner;
+};
+
+// from saga-pc legoapi/streaks.cpp StreakNodeFree
+// FUNCTION: LEGOBATMAN 0x005d77e0
+static void StreakNodeFree(Unk5d7ee0Child *node, Unk5d7ee0Node *header) {
+  if (node->prev != 0)
+    node->prev->next = node->next;
+  else
+    header->child = node->next;
+  if (node->next != 0)
+    node->next->prev = node->prev;
+  node->next = (Unk5d7ee0Child *)g_unk00ac6f5c;
+  g_unk00ac6f5c = (Unk5d83f0B *)node;
+}
+
+// from saga-pc legoapi/streaks.cpp StreakNodeAlloc
+// FUNCTION: LEGOBATMAN 0x005d7820
+static Unk5d7ee0Child *StreakNodeAlloc(Unk5d7ee0Node *header) {
+  Unk5d7ee0Child *node = (Unk5d7ee0Child *)g_unk00ac6f5c;
+  if (node != 0) {
+    Unk5d7ee0Child *first;
+    g_unk00ac6f5c = (Unk5d83f0B *)node->next;
+    first = header->child;
+    node->next = first;
+    if (first != 0)
+      first->prev = node;
+    node->prev = 0;
+    header->child = node;
+  }
+  return node;
+}
+
+// from saga-pc legoapi/streaks.cpp StreakHeaderFree
+// FUNCTION: LEGOBATMAN 0x005d7850
+static void StreakHeaderFree(Unk5d7ee0Node *header) {
+  if (header->prev != 0)
+    header->prev->next = header->next;
+  else
+    g_unk00ac6f64 = header->next;
+  if (header->next != 0)
+    header->next->prev = header->prev;
+  header->next = (Unk5d7ee0Node *)g_unk00ac6f60;
+  g_unk00ac6f60 = (Unk5d83f0A *)header;
+}
+
+// from saga-pc legoapi/streaks.cpp StreakHeaderAlloc
+// FUNCTION: LEGOBATMAN 0x005d7890
+static Unk5d7ee0Node *StreakHeaderAlloc(void) {
+  Unk5d7ee0Node *header = (Unk5d7ee0Node *)g_unk00ac6f60;
+  if (header != 0) {
+    g_unk00ac6f60 = (Unk5d83f0A *)header->next;
+    Unk5d7ee0Node *used = g_unk00ac6f64;
+    header->next = used;
+    if (used != 0)
+      used->prev = header;
+    header->prev = 0;
+    g_unk00ac6f64 = header;
+    header->child = 0;
+  }
+  if (header->f14 != 0) {
+    *header->f14 = 0;
+    header->f14 = 0;
+  }
+  return header;
+}
+
+// Keeps the streak list helpers above alive and static until their real
+// callers are matched.
+void Unk_InlineUser_005d77e0(Unk5d7ee0Node **handle, Unk5d7ee0Child *node,
+                             Unk5d7ee0Node *header) {
+  StreakNodeFree(node, header);
+  StreakNodeFree(header->child, header);
+  *handle = StreakHeaderAlloc();
+  StreakNodeAlloc(*handle);
+  StreakNodeAlloc(header);
+  StreakHeaderFree(header);
+  StreakHeaderFree(*handle);
+  *handle = StreakHeaderAlloc();
+}
+
 void NuVecScale(NUVEC *dst, NUVEC *src, f32 scale);
 
 void NuVecAdd(NUVEC *dst, const NUVEC *a, const NUVEC *b);
@@ -51,87 +178,10 @@ static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
               control_b.z * control_b_weight + end->z * end_weight;
 }
 
-struct Unk5d83f0A {
-  Unk5d83f0A *next;
-  Unk5d83f0A *prev;
-  char pad8[4];
-  short idx;
-  char padE[6];
-  int f14;
-  char pad18[8];
-};
-struct Unk5d83f0B {
-  Unk5d83f0B *next;
-  Unk5d83f0B *prev;
-  char pad8[0xe0];
-};
-extern Unk5d83f0A *g_unk00ac6f68;
-extern Unk5d83f0A *g_unk00ac6f60;
-struct Unk5d7ee0Node;
-// GLOBAL: LEGOBATMAN 0x00ac6f64
-static Unk5d7ee0Node *g_unk00ac6f64 = 0;
-static Unk5d83f0B *g_unk00ac6f50;
-static int g_unk00ac6f58;
-static Unk5d83f0B *g_unk00ac6f5c;
-
-struct Unk5d7ee0Child {
-  Unk5d7ee0Child *next;
-  Unk5d7ee0Child *prev;
-  NUVEC position;
-  NUVEC previous_position;
-  NUVEC start_tangent;
-  NUVEC end_tangent;
-  NUVEC positions[7];
-  NUVEC tangents[7];
-  i32 segment_count;
-  f32 time;
-};
-struct Unk5d7ee0Node {
-  Unk5d7ee0Node *next;
-  Unk5d7ee0Node *prev;
-  Unk5d7ee0Child *child;
-  char padC[2];
-  u8 flags;
-  int f10;
-  Unk5d7ee0Node **f14;
-  u32 colour;
-  void *owner;
-};
-
 extern f32 FRAMETIME;
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecAddScale(nuvec_s *v, nuvec_s *v0, nuvec_s *v1, f32 k);
 float NuVecNorm(nuvec_s *out, nuvec_s *v);
-
-static inline Unk5d7ee0Node *StreakHeaderAlloc005d7a10(void) {
-  Unk5d7ee0Node *header = (Unk5d7ee0Node *)g_unk00ac6f60;
-  if (header != 0) {
-    g_unk00ac6f60 = (Unk5d83f0A *)header->next;
-    Unk5d7ee0Node *used = g_unk00ac6f64;
-    header->next = used;
-    if (used != 0)
-      used->prev = header;
-    header->prev = 0;
-    g_unk00ac6f64 = header;
-    header->child = 0;
-  }
-  return header;
-}
-
-static inline Unk5d7ee0Child *StreakNodeAlloc005d7a10(Unk5d7ee0Node *header) {
-  Unk5d7ee0Child *node = (Unk5d7ee0Child *)g_unk00ac6f5c;
-  if (node != 0) {
-    Unk5d7ee0Child *first;
-    g_unk00ac6f5c = (Unk5d83f0B *)node->next;
-    first = header->child;
-    node->next = first;
-    if (first != 0)
-      first->prev = node;
-    node->prev = 0;
-    header->child = node;
-  }
-  return node;
-}
 
 // from saga-pc legoapi/streaks.cpp AddStreakPoints
 // STUB: LEGOBATMAN 0x005d7a10
@@ -143,11 +193,7 @@ void FUN_005d7a10(NUVEC *points, f32 duration, u32 colour,
   NUVEC edge_b;
   Unk5d7ee0Node *header = *handle;
   if (header == 0) {
-    header = StreakHeaderAlloc005d7a10();
-    if (header->f14 != 0) {
-      *header->f14 = 0;
-      header->f14 = 0;
-    }
+    header = StreakHeaderAlloc();
     header->f14 = handle;
     *handle = header;
     header->colour = colour;
@@ -161,7 +207,7 @@ void FUN_005d7a10(NUVEC *points, f32 duration, u32 colour,
   }
   header->f10 = 1;
   header->colour = colour;
-  StreakNodeAlloc005d7a10(header);
+  StreakNodeAlloc(header);
   if (header->child == 0)
     return;
   header->child->position = points[0];

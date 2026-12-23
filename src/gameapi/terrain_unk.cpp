@@ -186,6 +186,17 @@ i32 WorldInfo_OtherLevel(WORLDINFO *world) {
   return -1;
 }
 
+extern "C" void SetUnk00a28d00(void *value);
+void Unk_00560bb0(void);
+extern "C" void SetUnk00a28d08(void *value);
+
+// FUNCTION: LEGOBATMAN 0x005c81a0
+void WorldInfo_Register(WORLDINFO *world) {
+  SetUnk00a28d00(world->current_gscn);
+  ((void (*)(void *))Unk_00560bb0)(world->current_gscn);
+  SetUnk00a28d08(world->terrain);
+}
+
 // FUNCTION: LEGOBATMAN 0x005c81d0
 void WorldInfo_UpdateRoomVisibility(WORLDINFO *world, i32 param) {
   u8 *vis = world->rooms_visible;
@@ -593,9 +604,6 @@ void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world);
 extern "C" void SfxBitsCopyGlobalToGlobal(void);
 void FUN_00401370(i32 a);
 void FUN_005360e0();
-extern "C" void SetUnk00a28d00(void *value);
-void Unk_00560bb0(void);
-extern "C" void SetUnk00a28d08(void *value);
 void FUN_005818d0(i32 page);
 void edpartStartPage(char page);
 extern "C" void noterraininit(void);

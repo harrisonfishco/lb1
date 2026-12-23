@@ -782,6 +782,19 @@ extern i16 dat_0088075c;
 extern char **TTab;
 
 // from saga-pc legogame/hub.cpp
+void PlaySfx(char *name, struct nuvec_s *position);
+extern char *g_unk00aca89c;
+
+// FUNCTION: LEGOBATMAN 0x00494350
+void Unk_00494350(MENU *menu) {
+  if (menu->menu_time >= 5.0f) {
+    g_unk00aca89c = (char *)g_unk00960894->current_level;
+  } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
+    PlaySfx("Victory", NULL);
+    BonusWinFlag = 1;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004943c0
 extern "C" void Arcade_DrawEndMenu(MENU *menu) {
   if (MenuStopDraw != 0) {
@@ -1994,6 +2007,44 @@ void Unk_InlineUser_004979c0(i32 index, f32 phase) {
   Hub_DrawSuperBonusStats(index, phase);
 }
 
+// FUNCTION: LEGOBATMAN 0x00497e30
+void Unk_00497e30(WORLDINFO_s *wi) {
+  if (wi != NULL && wi->current_level != NULL &&
+      (*(u32 *)((u8 *)wi->current_level + 0x64) & 0x8000000) != 0) {
+    void *data = *(void **)((u8 *)wi + 0x53c4);
+    if (data != NULL) {
+      memset(data, 0, 0x7e18);
+      *(void **)((u8 *)wi + 0x53c4) = 0;
+    }
+  }
+}
+
+// GLOBAL: LEGOBATMAN 0x009ca7a4
+extern void *g_unk009ca7a4;
+// GLOBAL: LEGOBATMAN 0x009ca7b4
+extern void *g_unk009ca7b4;
+// GLOBAL: LEGOBATMAN 0x009c9754
+extern NuDynamicLight *g_unk009c9754;
+// GLOBAL: LEGOBATMAN 0x009c9758
+extern NuDynamicLight *g_unk009c9758;
+
+// The second branch clears the first pointer, as in the original.
+// FUNCTION: LEGOBATMAN 0x00497e90
+void Unk_00497e90(WORLDINFO_s *wi) {
+  if ((void *)wi->current_level != g_unk009ca7a4 &&
+      (void *)wi->current_level != g_unk009ca7b4) {
+    return;
+  }
+  if (g_unk009c9754) {
+    NuDynamicLight::destroy(g_unk009c9754);
+    g_unk009c9754 = 0;
+  }
+  if (g_unk009c9758) {
+    NuDynamicLight::destroy(g_unk009c9758);
+    g_unk009c9754 = 0;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00497d70
 void InitializeDummyChars(WORLDINFO_s *wi) {
   g_unk009c9134 = Unk0044c930(wi->aiSys2bf8, "dummychar_1");
@@ -2098,10 +2149,6 @@ extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 // GLOBAL: LEGOBATMAN 0x009c9710
 extern void (*g_unk009c9710)(WORLDINFO_s *wi);
-// GLOBAL: LEGOBATMAN 0x009ca7a4
-extern void *g_unk009ca7a4;
-// GLOBAL: LEGOBATMAN 0x009ca7b4
-extern void *g_unk009ca7b4;
 // GLOBAL: LEGOBATMAN 0x009ca300
 extern nuhspecial_s g_unk009ca300;
 // GLOBAL: LEGOBATMAN 0x009ca30c
@@ -2137,10 +2184,6 @@ extern char g_unk009ca3c0[], g_unk009ca3cc[], g_unk009ca3d8[], g_unk009ca3e4[],
     g_unk009ca420[];
 // GLOBAL: LEGOBATMAN 0x009ca438
 extern nuhspecial_s g_unk009ca438[2];
-// GLOBAL: LEGOBATMAN 0x009c9754
-extern NuDynamicLight *g_unk009c9754;
-// GLOBAL: LEGOBATMAN 0x009c9758
-extern NuDynamicLight *g_unk009c9758;
 // GLOBAL: LEGOBATMAN 0x009c9110
 extern f32 g_unk009c9110;
 // GLOBAL: LEGOBATMAN 0x009c96dc
@@ -2352,6 +2395,20 @@ void FUN_0060cfb0();
 void Hint_CancelCurrent(void);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 extern Hub4988f0Obj *g_unk00acb6c8;
+
+extern LEVELDATA_s *g_unk00aca8b4;
+
+// from saga-pc legogame/hub.cpp
+// FUNCTION: LEGOBATMAN 0x00498890
+i32 Unk_00498890(HINT *hint) {
+  if (hint->unknown_15[1] == 0 &&
+      g_unk00960894->current_level == g_unk00aca8b4 && g_unk00a97d70 == 0.0f &&
+      g_unk009c59cc[0x7bd9] != 0) {
+    hint->colour_index = 4;
+    return 1;
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x004988f0
 void Unk_004988f0(Hub4988f0Obj *obj) {

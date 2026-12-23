@@ -307,6 +307,23 @@ struct GIZMOPICKUPSYS_s {
 
 // GLOBAL: LEGOBATMAN 0x009652e4
 extern GIZMOPICKUPSYS_s *GizmoPickupSys;
+
+// FUNCTION: LEGOBATMAN 0x00633e40
+static i32 FindPickupTypeIndex(u8 type_code) {
+  i32 index;
+  for (index = 0; index < GizmoPickupSys->count; ++index) {
+    if ((u8)GizmoPickupSys->types[index].code == type_code) {
+      return index;
+    }
+  }
+  return 0;
+}
+// Keeps FindPickupTypeIndex alive and static until its callers are in this
+// file.
+void Unk_InlineUser_00633e40(u8 *codes, i32 *out) {
+  out[0] = FindPickupTypeIndex(codes[0]);
+  out[1] = FindPickupTypeIndex(codes[1]);
+}
 struct MISSIONSYS_s;
 // GLOBAL: LEGOBATMAN 0x00acd7f8
 extern MISSIONSYS_s *MissionSys;

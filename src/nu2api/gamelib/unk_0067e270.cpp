@@ -73,6 +73,10 @@ typedef struct SOCKPOSITION_s { // size 0x38
 
 // LB1 layout: 0x184 bytes, 32 per system. Offsets up to 0xd8 follow saga-pc
 // socksys.h; from 0xdc LB1 has a single overlap mask dword.
+struct SockObject {
+  u8 pad[0xc];
+};
+
 typedef struct SOCK_s {
   NUGSPLINE *cam;     // 0x00
   NUGSPLINE *a;       // 0x04
@@ -102,7 +106,8 @@ typedef struct SOCK_s {
   u16 flags;                      // 0x68 (0x100 = turned off)
   u8 pad6a[0x6d - 0x6a];          // 0x6a
   u8 look_ahead_segments;         // 0x6d
-  u8 pad6e[0x74 - 0x6e];          // 0x6e
+  u16 input_yaw;                  // 0x6e
+  u8 pad70[0x74 - 0x70];          // 0x70
   f32 mid_force_inner_radius;     // 0x074, saga-pc socksys.h
   f32 mid_force_outer_radius;     // 0x078, saga-pc socksys.h
   f32 look_scale;                 // 0x07c
@@ -128,7 +133,9 @@ typedef struct SOCK_s {
   u32 overlap_exclusion_mask[1];  // 0xdc
   char name[0x10];                // 0xe0
   f32 overlap_blend_ratio;        // 0xf0
-  u8 pad3[0x120 - 0xf4];
+  struct SockObject *objects;     // 0xf4
+  u16 object_count;               // 0xf8
+  u8 pad3[0x120 - 0xfa];
   f32 camera_tilt_angle_change; // 0x120, saga-pc socksys.h
   f32 camera_tilt_angle_rate;   // 0x124, saga-pc socksys.h
   u8 pad4[0x184 - 0x128];
@@ -162,12 +169,6 @@ extern SOCK *sockpar_sock;
 extern u8 SockSys_ConfigKeywords[];
 
 #include "../numath/nuvec.h"
-
-static f32 DistanceToPlane(NUVEC *point, NUVEC *plane_point, NUVEC *normal) {
-  return normal->x * (point->x - plane_point->x) +
-         normal->y * (point->y - plane_point->y) +
-         normal->z * (point->z - plane_point->z);
-}
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
@@ -244,6 +245,13 @@ static i32 SockOnOrOutsidePlane(NUVEC *point, NUVEC *plane_point,
 // FUNCTION: LEGOBATMAN 0x0067e500
 int TriangleWindingTest(f32 ax, f32 ay, f32 bx, f32 by, f32 cx, f32 cy) {
   return ((ax - bx) * (cy - by) + (ay - by) * (bx - cx)) >= 0.0;
+}
+
+// FUNCTION: LEGOBATMAN 0x0067e550
+static f32 DistanceToPlane(NUVEC *point, NUVEC *plane_point, NUVEC *normal) {
+  return normal->x * (point->x - plane_point->x) +
+         normal->y * (point->y - plane_point->y) +
+         normal->z * (point->z - plane_point->z);
 }
 
 // from saga-pc nu2api/socksysall.c
@@ -1048,6 +1056,14 @@ void SetSockPostion(SOCKSYS *system, SOCKPOSITION *position, u32 index,
   SockSysPointAlongMID(sock, position, &position->midpoint);
 }
 
+// FUNCTION: LEGOBATMAN 0x0067ff20
+i32 SockBitSet(SOCK *sock, i32 index) {
+  if (sock->overlap_exclusion_mask[index / 32] & (1 << (index & 31))) {
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0067ff50
 f32 MidDistanceFromSockStart(SOCKSYS *system, SOCKPOSITION *position) {
   if (system != NULL && position->sock_index != -1) {
@@ -1103,6 +1119,19 @@ i32 SockSegmentsAhead(SOCK *sock, i32 segment, i32 *from_segment,
     }
   }
   return advanced;
+}
+
+// FUNCTION: LEGOBATMAN 0x00680090
+f32 EnforceSockYLimits(f32 y, SOCKPOSITION *position, SOCKSYS *sock_sys) {
+  if (sock_sys != NULL) {
+    if (y < position->camera_position.y) {
+      y = position->camera_position.y;
+    } else if (sock_sys->socks[position->sock_index].mid != NULL &&
+               position->midpoint.y < y) {
+      y = position->midpoint.y;
+    }
+  }
+  return y;
 }
 
 // from saga-pc nu2api/socksysall.c
@@ -1236,6 +1265,17 @@ void SockParCamDistToTarget(NUFPAR *parser, void *) {
 // from saga-pc nu2api/socksysall.c
 // FUNCTION: LEGOBATMAN 0x00680610
 void SockParYLimits(NUFPAR *, void *) { sockpar_sock->flags |= 0x20; }
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x00680620
+void SockParMoveAngle(NUFPAR *parser, void *) {
+  i32 angle;
+
+  sockpar_sock->flags |= 0x40;
+  angle = NuFParGetInt(parser) % 360;
+  angle <<= 16;
+  sockpar_sock->input_yaw = (u16)(angle / 360);
+}
 
 // FUNCTION: LEGOBATMAN 0x00680670
 void SockParCamBehind(NUFPAR *parser, void *) {
@@ -1539,6 +1579,21 @@ f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved,
   return distance;
 }
 
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x00681330
+f32 CalculateDistanceToSpecificSideOrEnd(i32 side, NUVEC *position,
+                                         SOCKPOSITION *resolved, i32 unused,
+                                         SOCKSYS *system) {
+  switch (side) {
+  case 0:
+    return CalculateDistanceToNearestSide(position, resolved, unused, system);
+  case 1:
+    return CalculateDistanceToNearestEnd(position, resolved, unused, system);
+  default:
+    return 0.0f;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00681380
 void Unk_00681380(Unk681ca0Sock **socks, u32 index) {
   g_unk00ad39bc[0] = 0;
@@ -1588,6 +1643,23 @@ void SockOff(SOCKSYS *sys, i32 index) {
   if (sys != NULL && (u32)index <= 31 &&
       (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) == 0) {
     sys->socks[index].flags |= SOCK_FLAG_TURN_OFF;
+  }
+}
+
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+
+// from saga-pc nu2api/socksysall.c
+// FUNCTION: LEGOBATMAN 0x00681d00
+void SockSysSetObjectVisibility(SOCKSYS *system, i32 index, i32 visible) {
+  if (system != NULL) {
+    SOCK *sock = &system->socks[index];
+    if (sock->objects != NULL) {
+      i32 i;
+
+      for (i = 0; i < sock->object_count; ++i) {
+        NuSpecialSetVisibility(&sock->objects[i], visible);
+      }
+    }
   }
 }
 
@@ -1798,13 +1870,6 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
   }
 }
 
-static i32 SockBitSet(SOCK *sock, i32 index) {
-  if (sock->overlap_exclusion_mask[index / 32] & (1 << (index & 31))) {
-    return 1;
-  }
-  return 0;
-}
-
 // GLOBAL: LEGOBATMAN 0x009693f0
 static i32 complexsockposition_forcesock = -1;
 
@@ -1923,19 +1988,6 @@ static f32 SockFabs(f32 f) {
 
   *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
   return rv;
-}
-
-static f32 EnforceSockYLimits(f32 y, SOCKPOSITION *position,
-                              SOCKSYS *sock_sys) {
-  if (sock_sys != NULL) {
-    if (y < position->camera_position.y) {
-      y = position->camera_position.y;
-    } else if (sock_sys->socks[position->sock_index].mid != NULL &&
-               position->midpoint.y < y) {
-      y = position->midpoint.y;
-    }
-  }
-  return y;
 }
 
 // FUNCTION: LEGOBATMAN 0x006826d0

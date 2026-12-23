@@ -51,6 +51,41 @@ void FUN_0043d5b0(Unk43d5b0 *p) {
   }
 }
 
+struct Unk43d630Obj {
+  char pad0[0x1fc];
+  u8 pad1fc : 7;
+  u8 player_controlled : 1; // 0x1fc bit 7
+  char pad1fd[0x11d8 - 0x1fd];
+  f32 weapon_scale; // 0x11d8
+  char pad11dc[0x130c - 0x11dc];
+  u32 pad130c : 19;
+  u32 weapon_animation : 1; // 0x130c bit 19
+  char pad1310[0x13e4 - 0x1310];
+  f32 timer; // 0x13e4
+};
+struct GameObject_s;
+GameObject_s *Player_FindByID(i32 id);
+// GLOBAL: LEGOBATMAN 0x0093af94
+extern f32 DEFENDTIME;
+
+// from saga-pc legogame/game_obj.cpp
+// FUNCTION: LEGOBATMAN 0x0043d630
+void FindPlayerAndSetWeapon(i32 id, i32 weapon) {
+  Unk43d630Obj *object = (Unk43d630Obj *)Player_FindByID(id);
+  if (object == NULL) {
+    return;
+  }
+  object->weapon_animation = weapon;
+  if (weapon != 0) {
+    object->weapon_scale = 1.0f;
+    if (!object->player_controlled) {
+      object->timer = DEFENDTIME;
+    }
+  } else {
+    object->weapon_scale = 0.0f;
+  }
+}
+
 struct Unk43d6a0GameChar {
   char pad0[0x144];
   u32 flags144;
@@ -156,6 +191,17 @@ void SetKillPartMom(NUVEC *momentum) {
   NuVecRotateX(momentum, momentum, qrand());
 }
 
+struct APIDEBRISSYS_s;
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+
+// from saga-pc legogame/game_obj.cpp (TiePart_KillExplode)
+// FUNCTION: LEGOBATMAN 0x0043d950
+static void FUN_0043d950(void *part) {
+  nuvec_s *position = (nuvec_s *)((char *)part + 0x30);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x71, position);
+  AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138, 0x72, position);
+}
+
 struct Unk43eb20Stat {
   char pad0[0x12c];
   f32 thresh;
@@ -250,6 +296,14 @@ void FUN_0043da90(Unk43d9d0Obj *o, f32 f) {
   v[2] = o->dz * g_unk0093af4c;
   AddVariableShotDebrisEffectTimed3(g_unk43d9d0World->p138->p8->f960, &o->px, v,
                                     10, FRAMETIME, 0, 0);
+}
+
+// from saga-pc legogame/game_obj.cpp (TiePart_Move)
+// FUNCTION: LEGOBATMAN 0x0043db90
+static void FUN_0043db90(Unk43d9d0Obj *o, f32 f) {
+  *(i32 *)((char *)o + 0x134) = -32768;
+  o->f140 = (u16)(i32)(-32768.0 * FRAMETIME);
+  FUN_0043d9d0(o, f);
 }
 
 // KillParts view of the object tree (offsets from the disassembly).
@@ -635,9 +689,7 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
 
 void FUN_0043d8c0(void *);
 void FUN_0043d8f0(void *);
-void FUN_0043d950(void *);
 void FUN_0043d9a0(void *);
-void FUN_0043db90(void *);
 extern nuvec_s g_unk0095fd20;
 extern nuvec_s v000;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);

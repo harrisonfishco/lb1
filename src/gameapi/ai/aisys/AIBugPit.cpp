@@ -1947,6 +1947,36 @@ void FUN_006aefa0(Unk006aefa0 *p) {
   }
 }
 
+struct AIMessage_006af000 {
+  NULISTLNK link;
+  u8 pad8[0x2c - sizeof(NULISTLNK)];
+  f32 value; // 0x2c
+};
+struct AIMessageSys_006af000 {
+  u8 pad0[0x10];
+  NULISTHDR list; // 0x10
+};
+
+// FUNCTION: LEGOBATMAN 0x006af000
+void FUN_006af000(AIMessageSys_006af000 *sys) {
+  NULISTLNK *node;
+  if (sys == NULL) {
+    return;
+  }
+  for (node = (NULISTLNK *)NuListGetHead(&sys->list); node != NULL;
+       node = NuListGetNext(&sys->list, node)) {
+    ((AIMessage_006af000 *)node)->value = 0.0f;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006af040
+NULISTLNK *FUN_006af040(AIMessageSys_006af000 *sys, NULISTLNK *message) {
+  if (message == NULL) {
+    return (NULISTLNK *)NuListGetHead(&sys->list);
+  }
+  return NuListGetNext(&sys->list, message);
+}
+
 // FUNCTION: LEGOBATMAN 0x006af100
 void Unk_006af100(i32 value) { g_aiSysNextGen = value; }
 
@@ -2264,6 +2294,20 @@ i32 BugPitPosInCylinder(BugPitPos *pos, BugPitCyl *cyl) {
 
 // FUNCTION: LEGOBATMAN 0x006af8b0
 void Unk_006af8b0(void) {}
+
+f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
+// GLOBAL: LEGOBATMAN 0x00ad6964
+extern i32 g_unk00ad6964;
+
+// FUNCTION: LEGOBATMAN 0x006af8c0
+f32 FUN_006af8c0(NUVEC *position, f32 height_above, f32 height_below,
+                 i32 terrain_mask) {
+  f32 height;
+  if (g_unk00ad6964 == 0) {
+    height = NewShadow(position, height_above, height_below, terrain_mask);
+  }
+  return height;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
@@ -2619,6 +2663,14 @@ void Unk_006b0cc0(void) {}
 // FUNCTION: LEGOBATMAN 0x006b0cd0
 void Unk_006b0cd0(void) {}
 
+f32 NuPowCached(f32 base, f32 exponent);
+
+// FUNCTION: LEGOBATMAN 0x006b0ce0
+f32 FUN_006b0ce0(f32 period, f32 time) {
+  time /= period;
+  return 1.0f - 1.0f / NuPowCached(2.0f, time);
+}
+
 // FUNCTION: LEGOBATMAN 0x006b10f0
 i32 Unk6b10f0::Clip(BugPitVec4 *point, nuvec_s *dir, f32 *tmin, f32 *tmax) {
   for (i32 i = 0; i < 5; i++) {
@@ -2884,6 +2936,34 @@ struct Unk_006b23f0_s {
 
 // FUNCTION: LEGOBATMAN 0x006b23f0
 i32 Unk_006b23f0_s::Get() { return value; }
+
+struct Unk006b2460Node {
+  Unk006b2460Node *prev; // 0x0
+  Unk006b2460Node *next; // 0x4
+};
+struct Unk006b2460List {
+  Unk006b2460Node *head; // 0x0
+  Unk006b2460Node *tail; // 0x4
+  i32 count;             // 0x8
+  void Remove(Unk006b2460Node *node);
+};
+
+// FUNCTION: LEGOBATMAN 0x006b2460
+void Unk006b2460List::Remove(Unk006b2460Node *node) {
+  if (node->prev) {
+    node->prev->next = node->next;
+  } else {
+    tail = node->next;
+  }
+  if (node->next) {
+    node->next->prev = node->prev;
+  } else {
+    head = node->prev;
+  }
+  node->prev = 0;
+  node->next = 0;
+  count--;
+}
 
 // FUNCTION: LEGOBATMAN 0x006b24d0
 void AIBugPitGridBase::CellOf(int index, int *ix, int *iz) {
@@ -6401,7 +6481,8 @@ void FUN_006b9720(BugPitScriptOwner *self, char *owner) {
 
 AISTATE *AIStateFind(char *name, AISCRIPT *script);
 
-static i32 AIScriptSetStateByName(AISCRIPTPROCESS_s *processor, char *name) {
+// FUNCTION: LEGOBATMAN 0x006b9770
+i32 AIScriptSetStateByName(AISCRIPTPROCESS_s *processor, char *name) {
   AISTATE *state;
 
   if (name != NULL && processor != NULL && processor->script != NULL) {
@@ -10002,6 +10083,9 @@ struct BugPitDataList {
                     char **argv, void *&out, void *mtx,
                     struct nugscn_s **scenes, i32 a8);
   void DestroyNode(struct BugPitRawBlock *&blk, BugPitData *&node);
+  void SpecialParseOne(struct biospline_s *spline, void *unused, i32 argc,
+                       char **argv, void *&out, void *mtx,
+                       struct nugscn_s *scene);
 };
 
 // FUNCTION: LEGOBATMAN 0x006be490
@@ -10130,6 +10214,14 @@ void AIBugPitOwnerD::Release() {
     g_memPool->Free(data, size, 0);
     data = 0;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x006be7e0
+void BugPitDataList::SpecialParseOne(struct biospline_s *spline, void *unused,
+                                     i32 argc, char **argv, void *&out,
+                                     void *mtx, struct nugscn_s *scene) {
+  struct nugscn_s *scenes[1] = {scene};
+  SpecialParse(spline, unused, argc, argv, out, mtx, scenes, 1);
 }
 
 // Size-bucketed free-list pool (0x20-byte buckets) behind g_memPool.

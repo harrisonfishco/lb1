@@ -1463,6 +1463,14 @@ GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
   return (GIZAIMESSAGE_s *)node;
 }
 
+// FUNCTION: LEGOBATMAN 0x00663510
+NULISTLNK *QueryGizAIMessage(GIZAIMESSAGESYS_s *sys, GIZAIMESSAGE_s *message) {
+  if (message == NULL) {
+    return NuListGetHead(&sys->active_list);
+  }
+  return NuListGetNext(&sys->active_list, &message->links);
+}
+
 typedef struct GIZMOSYS_s GIZMOSYS;
 
 // GLOBAL: LEGOBATMAN 0x00ad210c

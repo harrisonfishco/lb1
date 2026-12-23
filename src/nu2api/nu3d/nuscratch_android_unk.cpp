@@ -49,6 +49,35 @@ void Unk_00528740(void) {}
 // FUNCTION: LEGOBATMAN 0x00528750
 void Unk_00528750(void) {}
 
+struct BGPROC_HANDLER {
+  BGPROC_HANDLER *next;  // 0x0
+  u32 unk4;              // 0x4
+  void (*handler)(void); // 0x8
+};
+
+// GLOBAL: LEGOBATMAN 0x009d57fc
+extern i32 PcHandlersRunning;
+// GLOBAL: LEGOBATMAN 0x009d5808
+extern BGPROC_HANDLER *PcFrameHandlers;
+// GLOBAL: LEGOBATMAN 0x009d5810
+extern i32 PcVBlankHandlersEnabled;
+// GLOBAL: LEGOBATMAN 0x009d5818
+extern BGPROC_HANDLER *PcVBlankHandlers;
+// GLOBAL: LEGOBATMAN 0x009d5844
+extern volatile i32 g_unk009d5844;
+
+// FUNCTION: LEGOBATMAN 0x00528760
+i32 BgProcRunHandlers(void) {
+  BGPROC_HANDLER *handler;
+
+  PcHandlersRunning = 1;
+  for (handler = PcFrameHandlers; handler != NULL; handler = handler->next) {
+    handler->handler();
+  }
+  PcHandlersRunning = 0;
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x005287a0
 void Unk_005287a0(void) {}
 
@@ -60,6 +89,21 @@ void Unk_005287c0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005287d0
 void Unk_005287d0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005287e0
+i32 PcRunVBlankHandlers(void) {
+  BGPROC_HANDLER *handler;
+
+  PcHandlersRunning = 1;
+  ++g_unk009d5844;
+  if (PcVBlankHandlersEnabled) {
+    for (handler = PcVBlankHandlers; handler != NULL; handler = handler->next) {
+      handler->handler();
+    }
+  }
+  PcHandlersRunning = 0;
+  return 1;
+}
 
 // FUNCTION: LEGOBATMAN 0x00528840
 void Unk_00528840(void) {}

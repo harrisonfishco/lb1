@@ -908,6 +908,34 @@ Iter006fb4a0 Vec006fb500::End() {
   return Iter006fb4a0(last, first, last, this);
 }
 
+// The empty iterator-category tag of the STL's _Ptr_cat: passed uninitialised.
+struct Unk006fbCat {};
+static inline Unk006fbCat Unk006fbPtrCat() {
+  Unk006fbCat cat;
+  return cat;
+}
+struct Unk006fb6a0Tag {
+  char c;
+};
+void FillPairs(u32 *dest, u32 count, u32 *src, void *self, Unk006fbCat cat,
+               Unk006fb6a0Tag t);
+void FillPairs2(u32 *dest, u32 count, u32 *src, void *self, Unk006fbCat cat,
+                Unk006fb6a0Tag t);
+
+// FUNCTION: LEGOBATMAN 0x006fb560
+void FUN_006fb560(u32 *dest, u32 count, u32 *src, void *al) {
+  Unk006fb6a0Tag t;
+  t.c = 0;
+  FillPairs(dest, count, src, al, Unk006fbPtrCat(), t);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fb590
+void FUN_006fb590(u32 *dest, u32 count, u32 *src, void *al) {
+  Unk006fb6a0Tag t;
+  t.c = 0;
+  FillPairs2(dest, count, src, al, Unk006fbPtrCat(), t);
+}
+
 struct VecTidy006fb7d0 {
   u32 pad0;
   void *first;
@@ -943,18 +971,6 @@ Elem8_006fb5d0 *MoveBackward8(Elem8_006fb5d0 *first, Elem8_006fb5d0 *last,
   return stdext::_Unchecked_move_backward(first, last, dest_end);
 }
 
-struct Unk006fb6a0Tag {
-  char c;
-};
-// The empty iterator-category tag of the STL's _Ptr_cat: passed uninitialised.
-struct Unk006fbCat {};
-static inline Unk006fbCat Unk006fbPtrCat() {
-  Unk006fbCat cat;
-  return cat;
-}
-void FillPairs(u32 *dest, u32 count, u32 *src, void *self, Unk006fbCat cat,
-               Unk006fb6a0Tag t);
-
 struct Unk006fb6a0Obj {
   __declspec(noinline) u32 *Run(u32 *a, u32 b, u32 *c);
 };
@@ -966,9 +982,6 @@ u32 *Unk006fb6a0Obj::Run(u32 *a, u32 b, u32 *c) {
   FillPairs(a, b, c, this, Unk006fbPtrCat(), t);
   return a + b * 2;
 }
-
-void FillPairs2(u32 *dest, u32 count, u32 *src, void *self, Unk006fbCat cat,
-                Unk006fb6a0Tag t);
 
 struct Unk006fb6e0Obj {
   __declspec(noinline) u32 *Run(u32 *a, u32 b, u32 *c);
@@ -996,6 +1009,51 @@ void __stdcall Unk_006fb720(i32 a, i32 b) {}
 // FUNCTION: LEGOBATMAN 0x006fb730
 void __stdcall Unk_006fb730(i32 a, i32 b) {}
 
+struct Unk006fb800Tag {
+  char c;
+};
+u32 *CopyPairs(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
+               Unk006fb800Tag t);
+u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
+                Unk006fb800Tag t);
+
+// VC8 <memory>: _Unchecked_uninitialized_move passes _Move_cat(dest) and a tag
+// to _Uninit_move, which drops both for unchecked_uninitialized_copy.
+static inline Unk006fbCat Unk006fbMoveCat(u32 *const &) {
+  Unk006fbCat cat;
+  return cat;
+}
+static inline u32 *Unk006fbUninitCopy(u32 *first, u32 *last, u32 *dest,
+                                      void *al) {
+  Unk006fb800Tag t;
+  t.c = 0;
+  return CopyPairs(first, last, dest, al, Unk006fbPtrCat(), t);
+}
+static inline u32 *Unk006fbUninitMove(u32 *first, u32 *last, u32 *dest,
+                                      void *al, Unk006fbCat) {
+  return Unk006fbUninitCopy(first, last, dest, al);
+}
+static inline u32 *Unk006fbUninitCopy2(u32 *first, u32 *last, u32 *dest,
+                                       void *al) {
+  Unk006fb800Tag t;
+  t.c = 0;
+  return CopyPairs2(first, last, dest, al, Unk006fbPtrCat(), t);
+}
+static inline u32 *Unk006fbUninitMove2(u32 *first, u32 *last, u32 *dest,
+                                       void *al, Unk006fbCat) {
+  return Unk006fbUninitCopy2(first, last, dest, al);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fb740
+u32 *FUN_006fb740(u32 *first, u32 *last, u32 *dest, void *al) {
+  return Unk006fbUninitMove(first, last, dest, al, Unk006fbMoveCat(dest));
+}
+
+// FUNCTION: LEGOBATMAN 0x006fb770
+u32 *FUN_006fb770(u32 *first, u32 *last, u32 *dest, void *al) {
+  return Unk006fbUninitMove2(first, last, dest, al, Unk006fbMoveCat(dest));
+}
+
 // FUNCTION: LEGOBATMAN 0x006fb7a0
 VecDtor006fb7a0::~VecDtor006fb7a0() {
   if (first) {
@@ -1016,12 +1074,6 @@ void VecTidy006fb7d0::Tidy() {
   end = 0;
 }
 
-struct Unk006fb800Tag {
-  char c;
-};
-u32 *CopyPairs(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
-               Unk006fb800Tag t);
-
 struct Unk006fb800Obj {
   __declspec(noinline) u32 *Run(u32 *a, u32 *b, u32 *c);
 };
@@ -1032,9 +1084,6 @@ u32 *Unk006fb800Obj::Run(u32 *a, u32 *b, u32 *c) {
   t.c = 0;
   return CopyPairs(a, b, c, this, Unk006fbPtrCat(), t);
 }
-
-u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat,
-                Unk006fb800Tag t);
 
 struct Unk006fb830Obj {
   __declspec(noinline) u32 *Run(u32 *a, u32 *b, u32 *c);
@@ -1072,6 +1121,62 @@ void FUN_006fb8c0(void) { throw std::length_error("vector<T> too long"); }
 
 // FUNCTION: LEGOBATMAN 0x006fb940
 void FUN_006fb940(void) { throw std::length_error("vector<T> too long"); }
+
+struct POST_VERTEX_SHADER_CACHE_ENTRY {
+  u32 f0;
+  u32 f4;
+};
+struct Unk006f33b0Entry {
+  u32 f0;
+  u32 f4;
+};
+
+// std::vector<T>::_Buy for two 8-byte element types.
+struct Vec006fb9c0 {
+  u32 pad0;
+  POST_VERTEX_SHADER_CACHE_ENTRY *first;
+  POST_VERTEX_SHADER_CACHE_ENTRY *last;
+  POST_VERTEX_SHADER_CACHE_ENTRY *end;
+  bool Buy(u32 n);
+};
+
+struct Vec006fba10 {
+  u32 pad0;
+  Unk006f33b0Entry *first;
+  Unk006f33b0Entry *last;
+  Unk006f33b0Entry *end;
+  bool Buy(u32 n);
+};
+
+// FUNCTION: LEGOBATMAN 0x006fb9c0
+bool Vec006fb9c0::Buy(u32 n) {
+  first = 0;
+  last = 0;
+  end = 0;
+  if (n == 0)
+    return false;
+  if (n > 0x1fffffff)
+    FUN_006fb8c0();
+  first = std::_Allocate(n, (POST_VERTEX_SHADER_CACHE_ENTRY *)0);
+  last = first;
+  end = first + n;
+  return true;
+}
+
+// FUNCTION: LEGOBATMAN 0x006fba10
+bool Vec006fba10::Buy(u32 n) {
+  first = 0;
+  last = 0;
+  end = 0;
+  if (n == 0)
+    return false;
+  if (n > 0x1fffffff)
+    FUN_006fb940();
+  first = std::_Allocate(n, (Unk006f33b0Entry *)0);
+  last = first;
+  end = first + n;
+  return true;
+}
 
 extern "C" void __invalid_parameter_noinfo(void);
 
@@ -1140,14 +1245,6 @@ inline Iter006fc060 &Iter006fc060::operator+=(int off) {
   return *this;
 }
 
-struct POST_VERTEX_SHADER_CACHE_ENTRY {
-  u32 f0;
-  u32 f4;
-};
-struct Unk006f33b0Entry {
-  u32 f0;
-  u32 f4;
-};
 namespace std {
 template <class T> T *_Allocate(unsigned int n, T *);
 }

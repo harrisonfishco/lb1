@@ -480,6 +480,16 @@ void fnReverb(NUFPAR *fpar) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0055a1a0
+void *FUN_0055a1a0(const char *name) {
+  for (i32 i = 0; i < num_reverb_defs; i++) {
+    if (NuStrICmp(reverb_defs[i].name, name) == 0) {
+      return reverb_defs[i].effect;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0055a200
 void fnIfPlatform(NUFPAR *fpar) {
   i32 match = 0;
@@ -533,6 +543,7 @@ typedef struct music_playback_s { // size 0x24
   void *track_data;               // 0x20
 } MUSICPLAYBACK;
 
+// GLOBAL: LEGOBATMAN 0x0095da68
 extern MUSICPLAYBACK Music;
 
 i32 NuSound3PlayStereoV(i32 token, ...);
@@ -761,6 +772,27 @@ extern f32 g_unk0095da7c;
 
 // FUNCTION: LEGOBATMAN 0x0055a790
 void Unk_0055a790(f32 value) { g_unk0095da7c = value; }
+
+// GLOBAL: LEGOBATMAN 0x0095d908
+extern f32 MusicVolume;
+// GLOBAL: LEGOBATMAN 0x00a28b4c
+extern i32 g_unk00a28b4c;
+// GLOBAL: LEGOBATMAN 0x00a28b50
+extern i32 g_unk00a28b50;
+void NuSoundUnk005356c0(int which, int vol);
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0055a7a0
+void SetMusicVolume(f32 volume) {
+  if (g_unk00a28b4c == 0 && g_unk00a28b50 == 0) {
+    MusicVolume = volume;
+    if (Music.state == MUSIC_PLAYBACK_PLAYING) {
+      NuSoundUnk005356c0(
+          Music.primary_stream,
+          (i32)((f32)g_sfxFileTable[Music.current_track].index * volume));
+    }
+  }
+}
 
 // GLOBAL: LEGOBATMAN 0x0095d90c
 extern f32 g_unk0095d90c;

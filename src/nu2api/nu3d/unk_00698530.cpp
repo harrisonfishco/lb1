@@ -23,6 +23,9 @@ public:
   void Resize(i32 size);
   void AppendBytes(const char *source, i32 count);
   char *CopyTerminated();
+  i32 Find(const char *text, i32 start);
+  bool MatchesAt(i32 start, const char *text);
+  void OverwriteText(i32 start, const char *text);
 
   void *buffer;   // 0x0
   i32 length;     // 0x4
@@ -920,4 +923,42 @@ void ShaderCompilerBufferAllocator::AppendBytes(const char *source, i32 count) {
   }
   strncpy((char *)buffer + length, source, count);
   length += count;
+}
+
+// FUNCTION: LEGOBATMAN 0x00699e20
+i32 ShaderCompilerBufferAllocator::Find(const char *text, i32 start) {
+  const char *match = text;
+  char *cursor = (char *)buffer + start;
+  for (; start < length; ++start, ++cursor) {
+    if (*match == 0) {
+      return start - (match - text);
+    }
+    if (*cursor != *match) {
+      if (match != text) {
+        match = text;
+      }
+    } else {
+      ++match;
+    }
+  }
+  return -1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00699e70
+bool ShaderCompilerBufferAllocator::MatchesAt(i32 start, const char *text) {
+  char *cursor = (char *)buffer + start;
+  for (; start < length && *text != 0; ++start, ++cursor, ++text) {
+    if (*cursor != *text) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// FUNCTION: LEGOBATMAN 0x00699eb0
+void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
+  char *cursor = (char *)buffer + start;
+  for (; start < length && *text != 0; ++start, ++cursor, ++text) {
+    *cursor = *text;
+  }
 }

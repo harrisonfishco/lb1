@@ -1404,6 +1404,14 @@ void FUN_004c5860(GameObject_s *o, u32 a, u32 b, u32 c, u32 d);
 void FUN_004c4d40(void);
 void BeastStartFallCode(GameObject_s *o);
 
+// FUNCTION: LEGOBATMAN 0x004d8b20
+void FUN_004d8b20(GameObject_s *object) {
+  FUN_0042de40(object);
+  if ((*(u32 *)((char *)object + 0x130c) & 0x20) == 0) {
+    ApplyGravity(object, NULL, 0.0f, 0.0f, NULL);
+  }
+}
+
 // Callees at 0x4bf320, 0x4c6ae0, 0x4c9750, 0x4ca4a0, 0x4c5860, 0x4c65f0,
 // 0x4ccb30 and 0x4c8de0 are register-convention statics of other files.
 // STUB: LEGOBATMAN 0x004d8b60
@@ -1520,6 +1528,12 @@ void Move_JEDI(GameObject_s *object) {
     ConstantRumble(object, (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.5f),
                    (f32)((f64) * (u8 *)(o + 0x259) * 0.3f));
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x004d9250
+void Move_BARMAN(GameObject_s *object) {
+  FUN_0042de40(object);
+  ApplyGravity(object, NULL, 0.0f, 0.0f, NULL);
 }
 
 // STUB: LEGOBATMAN 0x004dabe0

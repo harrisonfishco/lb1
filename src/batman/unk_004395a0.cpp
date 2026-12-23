@@ -289,6 +289,25 @@ i32 Unk_004372a0(void) { return 0; }
 // FUNCTION: LEGOBATMAN 0x004372b0
 i32 Unk_004372b0(void) { return 0; }
 
+struct GIZOBSTACLE_s {
+  u8 pad0[0x58];
+  f32 trigger_radius; // 0x58
+  u8 pad5c[0xc0 - 0x5c];
+  i16 start_sfx_id; // 0xc0
+  u8 padc2[0xc5 - 0xc2];
+  u8 mode; // 0xc5
+};
+
+i32 GetSfxId(const char *name);
+
+// from saga-pc legogame/game.cpp
+// FUNCTION: LEGOBATMAN 0x004373d0
+void GizObstacle_SetDefaultSFXFn_BATMAN(void *world, GIZOBSTACLE_s *obstacle) {
+  if (obstacle->mode == 2 && obstacle->trigger_radius < 0.25f) {
+    obstacle->start_sfx_id = (i16)GetSfxId("SwPPad");
+  }
+}
+
 // from saga-pc legogame/game.cpp
 // FUNCTION: LEGOBATMAN 0x00437420
 void SpeedBlur_Update(void) {

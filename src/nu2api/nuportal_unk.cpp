@@ -245,6 +245,16 @@ i32 NuTimeBarSlotEnd(i32 bar, i32 slot) {
   return b->buffers[3 - b->current[slot]][slot];
 }
 
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00717930
+void NuTimeBarSlotSet(i32 bar, i32 slot, i32 value) {
+  NUTIMEBAR *b;
+  if (g_nuTimeBarEnabled != 0) {
+    b = (NUTIMEBAR *)g_timeBarTable[bar + 1];
+    b->buffers[3 - b->current[slot]][slot] = value;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00717990
 void _NuTimeBarSlotSetEx(i32 bar, i32 slot, i32 a, i32 value) {
   NUTIMEBAR *b;
@@ -1695,6 +1705,19 @@ void FUN_00719db0(NUHGOBJ_EVAL *object, NUMTX *mtx, NUMTX *mtxs) {
   }
 }
 
+struct nudisplay_list_s { // partial layout
+  u8 pad0[0x74];
+  u32 flags_74 : 5;
+  u32 material_layer_mask : 8; // 0x74 bit 5
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00719ec0
+u8 NuGScnMtlLayerMask(NUGSCN *scene, u8 mask) {
+  scene->display_list->material_layer_mask = mask;
+  return scene->display_list->material_layer_mask;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00719ef0
@@ -1777,6 +1800,26 @@ i32 FUN_0071a020(i32 v) {
 
 extern f32 g_unk029e3af0;
 extern f32 g_unk029e3af4;
+
+struct Unk0071a1c0Node {
+  u8 pad0[0x1ec];
+  Unk0071a1c0Node *next; // 0x1ec
+  u8 pad1f0[8];
+  f32 value; // 0x1f8
+};
+
+// Sets the value of the index-th (1-based) node of a list.
+// FUNCTION: LEGOBATMAN 0x0071a1c0
+i32 FUN_0071a1c0(Unk0071a1c0Node *node, i32 index, f32 value) {
+  while (node != NULL) {
+    if (--index == 0) {
+      node->value = value;
+      return 1;
+    }
+    node = node->next;
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0071a200
 void Unk_0071a200(f32 a, f32 b) {

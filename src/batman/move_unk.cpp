@@ -2977,6 +2977,26 @@ void MoveUnk4cc9f0Obj::Update() {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x004ccad0
+// saga-pc UpdateFallAnimationTimer
+static void UpdateFallAnimationTimer(MoveObj *object) {
+  i16 animation = object->requested_animation;
+  if (animation == 5 ||
+      ((object->character_data->model_flags & 0x20) != 0 &&
+       (animation == 0x28 || animation == 0x4b || animation == 0x4c))) {
+    object->fall_animation_timer += FRAMETIME;
+  } else {
+    object->fall_animation_timer = 0.0f;
+  }
+}
+
+// Keeps UpdateFallAnimationTimer alive and static until its caller is in this
+// file.
+void Unk_InlineUser_004ccad0(MoveObj *a, MoveObj *b) {
+  UpdateFallAnimationTimer(a);
+  UpdateFallAnimationTimer(b);
+}
+
 void FUN_005cfe60(MoveObj *obj, i32 v);
 
 // FUNCTION: LEGOBATMAN 0x004ccb30

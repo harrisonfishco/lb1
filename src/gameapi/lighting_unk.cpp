@@ -109,6 +109,26 @@ void Light63dba0::SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
   LightingLookAtD3D(&view, eye, target, up);
 }
 
+extern "C" void NuMtxSetOrthoBlend(f32 *mtx, f32 l, f32 r, f32 b, f32 t, f32 n,
+                                   f32 f);
+
+struct Unk0063dc40Light {
+  i32 parameter_4; // 0x00
+  u8 pad4[0x120 - 4];
+  f32 projection[16]; // 0x120
+  void SetOrthoProjection(f32 left, f32 right, f32 bottom, f32 top,
+                          f32 near_plane, f32 far_plane);
+};
+
+// FUNCTION: LEGOBATMAN 0x0063dc40
+void Unk0063dc40Light::SetOrthoProjection(f32 left, f32 right, f32 bottom,
+                                          f32 top, f32 near_plane,
+                                          f32 far_plane) {
+  parameter_4 = 0;
+  NuMtxSetOrthoBlend(projection, left, right, bottom, top, near_plane,
+                     far_plane);
+}
+
 struct Unk63dc90Obj {
   void SetParam(i32 id, f32 v);
 };

@@ -216,6 +216,20 @@ int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern,
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0070f210
+i32 NuSpecialTestAnim(nuhspecial_s *special) {
+  if (special->display_special != NULL) {
+    if (special->display_special->instance_animation != (nuinstanim_s *)-1 &&
+        special->display_special->instance_animation != NULL) {
+      return 1;
+    }
+  } else if (special->special != NULL &&
+             special->special->instance->animation != NULL) {
+    return 1;
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0070f250
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp) {
   if (sp->display_special)
@@ -1613,6 +1627,7 @@ static PC_TEXTURE_ANIM_LIST *ntal_free = 0;
 
 static PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64] = {0};
 
+// GLOBAL: LEGOBATMAN 0x029f3f48
 static void *GHGTextureProgramsPC = 0;
 
 // FUNCTION: LEGOBATMAN 0x00710ff0
@@ -1718,11 +1733,8 @@ void NuTexAnimProgSysInit(void) {
   texanim_rand.value = 0;
 }
 
-// GLOBAL: LEGOBATMAN 0x029f3f48
-extern i32 g_unk029f3f48;
-
 // FUNCTION: LEGOBATMAN 0x00711220
-void Unk_00711220(void) { g_unk029f3f48 = 0; }
+void Unk_00711220(void) { GHGTextureProgramsPC = 0; }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1736,6 +1748,26 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgFind(const char *name) {
     }
   }
   return program;
+}
+
+extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
+
+// FUNCTION: LEGOBATMAN 0x00711260
+void _NuTexAnimProgDestroy(TEXTURE_ANIM_PROGRAM *program) {
+  if (program->previous != NULL) {
+    program->previous->next = program->next;
+  } else {
+    GHGTextureProgramsPC = program->next;
+  }
+  if (program->next != NULL) {
+    program->next->previous = program->previous;
+  }
+  if ((program->flags & 1) != 0) {
+    NuMemFreeFn(program,
+                "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\"
+                "nutexanm_gen.cpp",
+                353);
+  }
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp

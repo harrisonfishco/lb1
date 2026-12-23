@@ -741,6 +741,19 @@ struct Unk42def0C {
 };
 extern "C" i32 FUN_004a3e80(void *a, void *b, i32 c);
 
+// from saga-pc legogame/dropinout.cpp
+// FUNCTION: LEGOBATMAN 0x0042dfc0
+i32 GetNumLocalPlayers(void) {
+  i32 count = 0;
+  if (Player[0] != 0 && (((Unk42def0A *)Player[0])->f1fc & 0x80)) {
+    count = 1;
+  }
+  if (Player[1] != 0 && (((Unk42def0A *)Player[1])->f1fc & 0x80)) {
+    count++;
+  }
+  return count < 0 ? 0 : count;
+}
+
 // FUNCTION: LEGOBATMAN 0x0042def0
 void FUN_0042def0() {
   Unk42de40 **a = Player;

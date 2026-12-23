@@ -168,6 +168,15 @@ i32 FUN_0070a220(IsgKey *format, void *palette, void *morph) {
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x0070a3e0
+InstSurfEntry44 *FUN_0070a3e0(void *key) {
+  for (i32 i = 0; i < g_unk029f3ec0; i++) {
+    if (key == g_unk029f3ec4[i].key)
+      return &g_unk029f3ec4[i];
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0070a420
 bool InstSurfSlots::Add(InstSurfSlot *slot) {
   if (slot != NULL && slot->owner == 0 && slot->b4 != 0) {

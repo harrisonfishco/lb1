@@ -358,6 +358,26 @@ i32 FUN_00637430(Unk00637430Obj *o) {
   return 0;
 }
 
+struct GameObject_s;
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern GameObject_s *player;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern GameObject_s *player2;
+
+// FUNCTION: LEGOBATMAN 0x006374b0
+i32 FUN_006374b0(void) {
+  i32 id = g_unk00960554;
+  if (id != -1) {
+    if (player != 0 && ((Unk637200Obj *)player)->slot == id) {
+      return 1;
+    }
+    if (player2 != 0 && ((Unk637200Obj *)player2)->slot == id) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 struct Unk006374f0Obj {
   char pad0[0x5c];
   f32 pos[1];

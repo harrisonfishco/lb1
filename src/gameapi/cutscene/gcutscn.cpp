@@ -1,6 +1,7 @@
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numath_types.h"
+#include "../../nu2api/numath/numtx.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "../../nu2api/numath/nuvec4.h"
@@ -23,6 +24,20 @@ static f32 NuFdiv(f32 a, f32 b);
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x006c8e60
 static f32 NuCosApprox(i32 angle);
+// FUNCTION: LEGOBATMAN 0x006c8e70
+static void Nu3dIncludesMtxFlipZ(numtx_s *matrix) {
+  matrix->m02 = -matrix->m02;
+  matrix->m12 = -matrix->m12;
+  matrix->m20 = -matrix->m20;
+  matrix->m21 = -matrix->m21;
+  matrix->m23 = -matrix->m23;
+  matrix->m32 = -matrix->m32;
+}
+
+// Keeps Nu3dIncludesMtxFlipZ alive and static until its caller is in this
+// file.
+void Unk_InlineUser_006c8e70(numtx_s *matrix) { Nu3dIncludesMtxFlipZ(matrix); }
+
 // FUNCTION: LEGOBATMAN 0x006c8eb0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // gameapi/cutscene/gcutscn.cpp: certain range 0x006c9ca0..0x006ceef0.
@@ -1877,6 +1892,17 @@ int Unk_KeepFUN_006cb1e0(CutObjView *obj, int dir) {
   return FUN_006cb1e0(obj, dir);
 }
 
+// FUNCTION: LEGOBATMAN 0x006cb230
+void NuGCutRigidForceInstanced(CUT_SCENE_LOAD *scene) {
+  CUT_LOAD_RIGID_SYSTEM *system = scene->rigid_system;
+  if (system != NULL) {
+    for (i32 i = 0; i < system->count; i++) {
+      CUT_LOAD_RIGID *rigid = &system->rigids[i];
+      rigid->flags |= CUTRIGID_INSTANCED;
+    }
+  }
+}
+
 typedef struct cut_load_character_animation_s { // size 0x10
   u32 character_id;                             // 0x0
   void *animation;                              // 0x4
@@ -2094,6 +2120,21 @@ CutSceneRigidSysReset(CUT_LOAD_RIGID_INSTANCE_SYSTEM *states,
     }
   }
 }
+
+// FUNCTION: LEGOBATMAN 0x006cb7f0
+i32 instNuGCutSceneHasInstancedRigids(INSTNUGCUTSCENE *instance) {
+  CUT_LOAD_RIGID_SYSTEM *system = instance->scene->rigid_system;
+  i32 count = system->count;
+  i32 i;
+  for (i = 0; i < count; ++i) {
+    if ((system->rigids[i].flags & CUTRIGID_FOUND) != 0 &&
+        (system->rigids[i].flags & CUTRIGID_INSTANCED) != 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x006cb840
 static void FUN_006cb840(INSTNUGCUTSCENE *instance) {
   // The dead aligned local reproduces the original's and-esp,-16 frame.
@@ -2826,8 +2867,25 @@ extern void *g_Defrag_ad7528;
 extern void *g_Defrag_ad752c;
 // GLOBAL: LEGOBATMAN 0x00ad7530
 extern INSTNUGCUTSCENE *(*g_Defrag_ad7530)(void *);
+// GLOBAL: LEGOBATMAN 0x00ad7538
+extern CUT_CLEANUP_ENTRY *g_Defrag_ad7538;
 // GLOBAL: LEGOBATMAN 0x00ad75d8
 extern i32 g_Defrag_ad75d8;
+// FUNCTION: LEGOBATMAN 0x006ccb60
+void instNuGCutSceneAddCleanUpItem(void *handle, i32 enabled) {
+  INSTNUGCUTSCENE *instance = g_Defrag_ad7530(handle);
+  CUT_CLEANUP_ENTRY *entry;
+  if ((instance->flags_88 & 2) != 0) {
+    FUN_006c8d20();
+  }
+  entry = g_Defrag_ad7538++;
+  entry->handle = handle;
+  entry->scene = instance->scene;
+  entry->accumulated_duration = instance->accumulated_duration;
+  entry->flags = enabled ? 7 : 0;
+  ++g_Defrag_ad75d8;
+}
+
 void FUN_006f5b20(i32 a, i32 b, void *c);
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
@@ -3254,18 +3312,39 @@ CUT_SCRIPT *Unk_KeepCutScriptRead(NUFPAR *fp, CutVariPtr *buffer, i32 unused) {
 }
 
 // GLOBAL: LEGOBATMAN 0x00ad751c
-extern i32 g_unk00ad751c;
+extern CUT_TRIGGER_SET *g_unk00ad751c;
 
 // FUNCTION: LEGOBATMAN 0x006cddb0
 void Unk_006cddb0(void) { g_unk00ad751c = 0; }
 
 // GLOBAL: LEGOBATMAN 0x00ad74d4
-extern i32 g_unk00ad74d4;
+extern CUT_TRIGGER_SET *g_unk00ad74d4;
 
 // FUNCTION: LEGOBATMAN 0x006cddc0
 void Unk_006cddc0(void) {
   g_unk00ad751c = 0;
   g_unk00ad74d4 = 0;
+}
+
+// Moves the pending trigger sets onto the active list.
+// STUB: LEGOBATMAN 0x006cddd0
+void CutTriggerActivatePending(void) {
+  CUT_TRIGGER_SET *pending = g_unk00ad751c;
+  if (pending != NULL) {
+    CUT_TRIGGER_SET *active = g_unk00ad74d4;
+    do {
+      CUT_TRIGGER_SET *set = pending;
+      pending = set->next;
+      set->next = active;
+      if (active != NULL) {
+        active->prev = set;
+      }
+      set->prev = NULL;
+      active = set;
+    } while (pending != NULL);
+    g_unk00ad74d4 = active;
+    g_unk00ad751c = pending;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006ce030
@@ -3449,6 +3528,18 @@ int CutTriggerIsPulled(Unk006ce780 *cs, const char *name) {
       return cs->states[i].b3 & 1;
   }
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006ce830
+void CutTriggerPull(Unk006ce780 *cs, const char *name) {
+  Unk006ce780Defs *d = cs->defs;
+  int i;
+  for (i = 0; i < d->count; i++) {
+    if (NuStrICmp(d->triggers[i].name, name) == 0) {
+      cs->states[i].b3 |= 1;
+      return;
+    }
+  }
 }
 
 struct CutSceneFixView {
@@ -4117,6 +4208,62 @@ void instNuGCutScenePlay(INSTNUGCUTSCENE *instance, i32 forward) {
   }
 }
 
+// Stand-in for 0x006c9c40 (lives in unk_006c8f30.cpp): gives the
+// instNuGCutScene matrix setters its register convention.
+static void NuGCutSceneUpdateMtx(INSTNUGCUTSCENE *instance, NUMTX *matrix) {
+  CUT_SCENE_LOAD *scene = instance->scene;
+  if (scene->bounds != NULL) {
+    instance->center.x =
+        (f32)((scene->bounds->max.x + scene->bounds->min.x) * 0.5);
+    instance->center.y =
+        (f32)((scene->bounds->max.y + scene->bounds->min.y) * 0.5);
+    instance->center.z =
+        (f32)((scene->bounds->max.z + scene->bounds->min.z) * 0.5);
+  } else {
+    instance->center.x = 0.0f;
+    instance->center.y = 0.0f;
+    instance->center.z = 0.0f;
+  }
+  if (matrix != NULL) {
+    NuVecMtxTransform(&instance->center, &instance->center, matrix);
+  }
+}
+
+void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
+void NuMtxRotateY(numtx_s *m, i32 a);
+
+// FUNCTION: LEGOBATMAN 0x006cf350
+void instNuGCutSceneSetTranslation(INSTNUGCUTSCENE *instance,
+                                   nuvec_s *translation) {
+  instance->flags_88 |= 0x80;
+  NuMtxSetTranslation(&instance->matrix, translation);
+  NuGCutSceneUpdateMtx(instance, &instance->matrix);
+}
+
+// FUNCTION: LEGOBATMAN 0x006cf380
+void instNuGCutSceneTranslate(INSTNUGCUTSCENE *instance, nuvec_s *translation) {
+  if ((instance->flags_88 & 0x80) == 0) {
+    instance->flags_88 |= 0x80;
+    NuMtxSetIdentity(&instance->matrix);
+  }
+  NuMtxTranslate(&instance->matrix, translation);
+  NuGCutSceneUpdateMtx(instance, &instance->matrix);
+}
+
+// FUNCTION: LEGOBATMAN 0x006cf3d0
+void instNuGCutSceneSetMtx(INSTNUGCUTSCENE *instance, NUMTX *mtx) {
+  instance->flags_88 |= 0x80;
+  instance->matrix = *mtx;
+  NuGCutSceneUpdateMtx(instance, &instance->matrix);
+}
+
+// FUNCTION: LEGOBATMAN 0x006cf400
+void instNuGCutSceneRotateY(INSTNUGCUTSCENE *instance, i32 angle) {
+  instance->flags_88 |= 0x80;
+  NuMtxRotateY(&instance->matrix, angle);
+  NuGCutSceneUpdateMtx(instance, &instance->matrix);
+}
+
 struct CsNode;
 struct CsNode {
   CsNode *next;
@@ -4627,6 +4774,25 @@ void Unk_KeepCutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance,
                                          NUMTX *parent,
                                          INSTNUGCUTSCENE *owner) {
   CutSceneLocatorLookAtUpdate(instance, locator, frame, parent, owner);
+}
+
+void NuMemCpy(void *destination, const void *source, u32 count);
+
+// FUNCTION: LEGOBATMAN 0x006d02e0
+CUT_SCENE_LOAD *RelocateCutScene(CUT_SCENE_LOAD *source, VARIPTR *buffer) {
+  CUT_SCENE_LOAD *scene;
+  i32 delta;
+  buffer->addr = (buffer->addr + 3) & ~3;
+  scene = (CUT_SCENE_LOAD *)buffer->void_ptr;
+  delta = (i32)scene - (i32)source;
+  if (delta != 0) {
+    source->string_delta = delta;
+    source->relocation_delta = delta;
+    NuMemCpy(scene, source, source->loaded_size);
+    NuGCutSceneFixPtrs((CutSceneFixView *)scene, delta, 1);
+  }
+  buffer->addr += scene->loaded_size;
+  return scene;
 }
 
 // FUNCTION: LEGOBATMAN 0x006d0330

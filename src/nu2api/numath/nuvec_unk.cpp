@@ -500,6 +500,14 @@ void NuVec4ScaleAccum(NUVEC4 *out, NUVEC4 *v, f32 scale) {
   out->w += v->w * scale;
 }
 
+// FUNCTION: LEGOBATMAN 0x006852e0
+void NuVec4ScaleAdd(NUVEC4 *out, NUVEC4 *a, NUVEC4 *v, f32 scale) {
+  out->x = v->x * scale + a->x;
+  out->y = v->y * scale + a->y;
+  out->z = v->z * scale + a->z;
+  out->w = v->w * scale + a->w;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00685320
@@ -590,6 +598,11 @@ void NuVec4Min(NUVEC4 *out, NUVEC4 *a, NUVEC4 *b) {
 // FUNCTION: LEGOBATMAN 0x00685590
 f32 NuVec4Mag(NUVEC4 *v) {
   return NuFsqrt(v->w * v->w + v->x * v->x + v->y * v->y + v->z * v->z);
+}
+
+// FUNCTION: LEGOBATMAN 0x006855d0
+f32 NuVec4MagSqr(NUVEC4 *v) {
+  return v->w * v->w + v->x * v->x + v->y * v->y + v->z * v->z;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -2355,6 +2368,15 @@ void NuQuatToMtx(NUQUAT *quat, NUMTX *out) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006898b0
+extern "C" void NuQuatAdd(NUQUAT *out, NUQUAT *q0, NUQUAT *q1) {
+  out->w = q0->w + q1->w;
+  out->x = q0->x + q1->x;
+  out->y = q0->y + q1->y;
+  out->z = q0->z + q1->z;
+}
+
+// from saga-pc nu2api/numath_includes.cpp
 // FUNCTION: LEGOBATMAN 0x006898e0
 extern "C" void NuQuatSub(NUQUAT *out, NUQUAT *q0, NUQUAT *q1) {
   out->w = q0->w - q1->w;
@@ -2404,6 +2426,12 @@ void NuQuatNormalise(NUQUAT *out, NUQUAT *q) {
   } else {
     *out = *q;
   }
+}
+
+// from saga-pc nu2api/numath_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00689ad0
+extern "C" f32 NuQuatMagnitude(NUQUAT *q) {
+  return q->w * q->w + q->x * q->x + q->y * q->y + q->z * q->z;
 }
 
 // from saga-pc nu2api/numath_includes.cpp

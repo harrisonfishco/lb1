@@ -970,6 +970,20 @@ void UpdateLevelSfx(WORLDINFO_s *world, i32 paused) {
     GameAudio_PlaySfxById(world->current_level->ambient_sfx, 0, 0, 0);
 }
 
+// GLOBAL: LEGOBATMAN 0x00a95db4
+extern i32 ticktock;
+
+// FUNCTION: LEGOBATMAN 0x005a04e0
+void TickTockSfx(void) {
+  if (ticktock != 0) {
+    PlaySfxById(GameAudio->sfx_ids[0x2d], NULL);
+    ticktock = 0;
+  } else {
+    PlaySfxById(GameAudio->sfx_ids[0x2e], NULL);
+    ticktock = 1;
+  }
+}
+
 struct RepeatSfx {
   i16 sfx_id;           // 0x0
   char state;           // 0x2

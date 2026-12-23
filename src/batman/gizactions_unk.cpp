@@ -381,6 +381,20 @@ void GizActions_GetNextSignalSuit(void *flow, void *box, char **params,
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x009c9f68
+extern i32 g_unk009c9f68;
+
+// FUNCTION: LEGOBATMAN 0x00484a40
+void GizActions_CanReleaseTakeOver(GIZFLOW_s *flow, FLOWBOX_s *box,
+                                   char **params, int count) {
+  for (i32 index = 0; index < count; ++index) {
+    if (NuStrICmp(params[index], "TRUE") == 0)
+      g_unk009c9f68 = 0;
+    if (NuStrICmp(params[index], "FALSE") == 0)
+      g_unk009c9f68 = 1;
+  }
+}
+
 int NuSpecialExistsFn(nuhspecial_s *sp);
 char *NuSpecialGetInstAnim(nuhspecial_s *sp);
 void FUN_00632630(void *list, i32 index, void *special);

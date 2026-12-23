@@ -86,6 +86,8 @@ public:
                     char flag);
   void FUN_0052bb00(char a, char b, i32 mode);
   void SetViewport(const D3DVIEWPORT9 *vp);
+  void ApplyAspectMode(i32 mode);
+  void CopySurfaceTarget(char *target, D3DTEXTUREFILTERTYPE filter);
   i32 FUN_0052bac0();
   void FUN_0052b150(char *target, D3DTEXTUREFILTERTYPE filter);
   void FUN_0052ab90();
@@ -629,6 +631,25 @@ struct Unk_0052a270_s {
 // FUNCTION: LEGOBATMAN 0x0052a270
 void Unk_0052a270_s::Set(u8 v) { value = v; }
 
+struct PCSettingsView3 {
+  void SetV(i32 v);
+  void FUN_00524330();
+};
+extern PCSettingsView3 g_PCSettings;
+extern i32 g_unk0094c070;
+extern i32 g_unkadf658;
+
+// FUNCTION: LEGOBATMAN 0x0052a280
+void CD3DCore::ApplyAspectMode(i32 mode) {
+  g_PCSettings.SetV(mode);
+  g_PCSettings.FUN_00524330();
+  i32 v = g_unk0094c070;
+  if (v == 3) {
+    v = nominal_aspect2;
+  }
+  g_unkadf658 = v;
+}
+
 struct Unk_0052a2d0_s {
   u8 unk_00[0x8];
   i32 value; // 0x8
@@ -1166,6 +1187,12 @@ void CD3DCore::FUN_0052b150(char *target, D3DTEXTUREFILTERTYPE filter) {
   device->StretchRect(src, 0, *(IDirect3DSurface9 **)(target + 8), 0, filter);
 }
 
+// FUNCTION: LEGOBATMAN 0x0052b190
+void CD3DCore::CopySurfaceTarget(char *target, D3DTEXTUREFILTERTYPE filter) {
+  device->StretchRect(*(IDirect3DSurface9 **)((char *)this + 0x6e8), 0,
+                      *(IDirect3DSurface9 **)(target + 8), 0, filter);
+}
+
 // FUNCTION: LEGOBATMAN 0x0052b1c0
 void CD3DCore::FUN_0052b1c0() {
   u32 t = f6ec;
@@ -1383,11 +1410,6 @@ void CD3DCore::FUN_0052b7b0() {
   NuVpSubmit(&viewport);
 }
 
-struct PCSettingsView3 {
-  void SetV(i32 v);
-  void FUN_00524330();
-};
-extern PCSettingsView3 g_PCSettings;
 struct Unk52b8b0Settings {
   void SetFlag(bool v);
 };
@@ -1600,6 +1622,53 @@ extern "C" HRESULT WINAPI D3DXSaveSurfaceToFileInMemory(
     const PALETTEENTRY *palette, const RECT *rect);
 void NuMemCpy(void *destination, const void *source, u32 count);
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+
+struct CD3DCoreRes {
+  char pad0[0x160];
+  i32 f160;
+  char pad9[0x618 - 0x164];
+  i32 f618;
+  char pad1[4];
+  i32 f620;
+  char pad2[0x62c - 0x624];
+  i32 f62c;
+  char pad3[0x634 - 0x630];
+  u8 f634;
+  char pad10[3];
+  i32 f638;
+  char pad11[0x664 - 0x63c];
+  u8 f664;
+  char pad4[3];
+  i32 f668;
+  u8 f66c;
+  char pad5[3];
+  i32 f670;
+  u16 f674;
+  u8 f676;
+  char pad6;
+  i32 f678;
+  u8 f67c;
+  char pad7[3];
+  i32 f680;
+  u16 f684;
+  char pad8[2];
+  i32 f688;
+  char pad12[0x71c - 0x68c];
+  u16 f71c;
+  void BuildDeviceFromResolution(int);
+  void FUN_0052e230();
+  void SaveSettings();
+};
+
+// FUNCTION: LEGOBATMAN 0x0052be00
+void CD3DCoreRes::SaveSettings() {
+  f676 = f160 == 1;
+  f678 = f620;
+  f67c = f634;
+  f680 = f638;
+  f684 = f71c;
+  f688 = g_unk0094c070;
+}
 
 // Screenshot as an in-memory BMP, returning its size.
 // FUNCTION: LEGOBATMAN 0x0052bbf0
@@ -1871,37 +1940,6 @@ void Unk_InlineUser_2_d3dCore(f32 *v, f32 a, i32 i) {
 void Unk_InlineUser_VecWrap_00529f60(f32 *v) {
   NuVecMtxTransformInline(v, v + 4, v + 8);
 }
-
-extern i32 g_unk0094c070;
-extern i32 g_unkadf658;
-
-struct CD3DCoreRes {
-  char pad0[0x618];
-  i32 f618;
-  char pad1[4];
-  i32 f620;
-  char pad2[0x62c - 0x624];
-  i32 f62c;
-  char pad3[0x664 - 0x630];
-  u8 f664;
-  char pad4[3];
-  i32 f668;
-  u8 f66c;
-  char pad5[3];
-  i32 f670;
-  u16 f674;
-  u8 f676;
-  char pad6;
-  i32 f678;
-  u8 f67c;
-  char pad7[3];
-  i32 f680;
-  u16 f684;
-  char pad8[2];
-  i32 f688;
-  void BuildDeviceFromResolution(int);
-  void FUN_0052e230();
-};
 
 struct CD3DCoreStretch2 {
   char pad0[8];

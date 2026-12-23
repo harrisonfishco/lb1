@@ -1569,11 +1569,22 @@ struct CharNameView {
   char *name;
   char pad10[0x48 - 0x10];
 };
+struct CharModelView {
+  char pad0[4];
+  void *hierarchy;
+  char pad8[0x6c - 8];
+};
 struct CharSysNameView {
-  char pad0[0x20];
-  CharNameView *chars;
+  i32 count;
+  char pad4[0x18 - 4];
+  CharModelView *models; // 0x18
+  i16 *model_index;      // 0x1c
+  CharNameView *chars;   // 0x20
 };
 extern CharSysNameView *apicharsys;
+
+// GLOBAL: LEGOBATMAN 0x0093afb8
+extern char *g_unk0093afb8[];
 
 // FUNCTION: LEGOBATMAN 0x00446d50
 char FindStoryCharByName(char *name) {
@@ -1593,6 +1604,34 @@ char FindStoryCharByName(char *name) {
   }
   return -1;
 }
+// from saga-pc legogame/gameai.cpp
+// FUNCTION: LEGOBATMAN 0x00446de0
+static i32 IsSpecialRouteCharacterSkipped(char *name) {
+  for (i32 i = 0; g_unk0093afb8[i] != NULL; ++i) {
+    if (NuStrICmp(name, g_unk0093afb8[i]) == 0) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+// Keeps IsSpecialRouteCharacterSkipped alive and static until its callers are
+// in this file.
+i32 Unk_InlineUser_00446de0(char *a, char *b, char *c) {
+  return IsSpecialRouteCharacterSkipped(a) + IsSpecialRouteCharacterSkipped(b) +
+         IsSpecialRouteCharacterSkipped(c);
+}
+
+// from saga-pc legogame/gameai.cpp (LevelCharacterName)
+// FUNCTION: LEGOBATMAN 0x00446fd0
+char *FUN_00446fd0(u8 index) {
+  if (index != 0xff && CurrentStoryCList != NULL &&
+      CurrentStoryCList[index].model_id != -1) {
+    return apicharsys->chars[CurrentStoryCList[index].model_id].name;
+  }
+  return NULL;
+}
+
 // from saga-pc legogame/gameai.cpp
 // FUNCTION: LEGOBATMAN 0x00447150
 extern "C" i32 LevelCharacterGlobalID(u8 index) {
@@ -1651,6 +1690,29 @@ i16 FindCharItemByName(i32 charidx, const char *name) {
     } while (i < 5);
   }
   return 0;
+}
+
+// from saga-pc legogame/gameai.cpp (GlobalCharacterTypeID)
+// FUNCTION: LEGOBATMAN 0x004472a0
+i32 FUN_004472a0(char *name) {
+  for (i32 i = 0; i < apicharsys->count; ++i) {
+    if (NuStrICmp(name, apicharsys->chars[i].name) == 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+// from saga-pc legogame/gameai.cpp (GlobalCharacterHGobj)
+// FUNCTION: LEGOBATMAN 0x00447330
+void *FUN_00447330(i32 id) {
+  if (id != -1) {
+    i16 model = apicharsys->model_index[id];
+    if (model != -1) {
+      return apicharsys->models[model].hierarchy;
+    }
+  }
+  return NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x00447740
@@ -1744,6 +1806,38 @@ i32 FUN_00447990(char *ai) {
   return 0;
 }
 
+struct Unk447c70Obj {
+  char pad0[0x1fc];
+  u32 flags; // 0x1fc
+  char pad200[0x257 - 0x200];
+  u8 dead; // 0x257
+  char pad258[0x3ce - 0x258];
+  u8 reset_mode; // 0x3ce
+  char pad3cf[0x1544 - 0x3cf];
+  f32 invulnerable_timer; // 0x1544
+  char pad1548[0x1648 - 0x1548];
+};
+
+// from saga-pc legogame/gameai.cpp (GameAPIOBJECTFromObjID)
+// FUNCTION: LEGOBATMAN 0x00447c70
+void *FUN_00447c70(u8 id) {
+  if (id < HIGHGAMEOBJECT) {
+    Unk447c70Obj *object = &((Unk447c70Obj *)g_unk00ab364c)[id];
+    u32 flags = object->flags;
+    if ((flags & 1) == 0) {
+      return NULL;
+    }
+    if ((flags & 0x1000) == 0 && object->reset_mode != 3) {
+      return NULL;
+    }
+    if (object->dead != 0 && !(object->invulnerable_timer > 0.0f)) {
+      return NULL;
+    }
+    return object;
+  }
+  return NULL;
+}
+
 // FUNCTION: LEGOBATMAN 0x00447ce0
 void ResetAndInitGameAISys(void) {
   g_unkac74ec = 0;
@@ -1762,11 +1856,8 @@ struct UnkAIResetView {
 };
 
 void FUN_00446e30();
-void FUN_00446fd0();
 void FUN_00447020();
-void FUN_004472a0();
 void FUN_00447300();
-void FUN_00447330();
 void FUN_00447400();
 void FUN_004474a0();
 void FUN_004474d0();
@@ -4108,6 +4199,75 @@ f32 Condition_PlayerDeflectingPart(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   if (player != NULL && ((void **)player)[0x1140 / 4] != NULL)
     return 1.0f;
   return 0.0f;
+}
+
+struct UnkInterfaceTarget4a {
+  char pad0[0x58];
+  char name[1];
+};
+struct UnkInterfaceTarget {
+  char pad0[0x40];
+  char name[1];
+};
+struct UnkInterfaceUser {
+  char pad0[0x9bc];
+  void *target; // 0x9bc
+  char pad9c0[0x9db - 0x9c0];
+  u8 context; // 0x9db
+};
+
+// from saga-pc legogame/gameaiscript.cpp (PlayerUsingPanel)
+// FUNCTION: LEGOBATMAN 0x0044e1e0
+static i32 FUN_0044e1e0(UnkInterfaceUser *object, char *name) {
+  UnkInterfaceTarget4a *target;
+  if (object != NULL && object->context == 0x4a &&
+      (target = (UnkInterfaceTarget4a *)object->target) != NULL &&
+      (name == NULL || NuStrICmp(target->name, name) == 0)) {
+    return 1;
+  }
+  return 0;
+}
+
+// Keeps FUN_0044e1e0 alive and static until its callers are in this file.
+i32 Unk_InlineUser_0044e1e0(UnkInterfaceUser **o, char **n) {
+  return FUN_0044e1e0(o[0], n[0]) + FUN_0044e1e0(o[1], n[1]) +
+         FUN_0044e1e0(o[2], n[2]);
+}
+
+// from saga-pc legogame/gameaiscript.cpp (PlayerUsingPanel)
+// FUNCTION: LEGOBATMAN 0x0044e230
+static i32 FUN_0044e230(UnkInterfaceUser *object, char *name) {
+  UnkInterfaceTarget *target;
+  if (object != NULL && object->context == 0xb &&
+      (target = (UnkInterfaceTarget *)object->target) != NULL &&
+      (name == NULL || NuStrICmp(target->name, name) == 0)) {
+    return 1;
+  }
+  return 0;
+}
+
+// Keeps FUN_0044e230 alive and static until its callers are in this file.
+i32 Unk_InlineUser_0044e230(UnkInterfaceUser **o, char **n) {
+  return FUN_0044e230(o[0], n[0]) + FUN_0044e230(o[1], n[1]) +
+         FUN_0044e230(o[2], n[2]);
+}
+
+// from saga-pc legogame/gameaiscript.cpp (PlayerUsingPanel)
+// FUNCTION: LEGOBATMAN 0x0044e280
+static i32 FUN_0044e280(UnkInterfaceUser *object, char *name) {
+  UnkInterfaceTarget *target;
+  if (object != NULL && object->context == 0x51 &&
+      (target = (UnkInterfaceTarget *)object->target) != NULL &&
+      (name == NULL || NuStrICmp(target->name, name) == 0)) {
+    return 1;
+  }
+  return 0;
+}
+
+// Keeps FUN_0044e280 alive and static until its callers are in this file.
+i32 Unk_InlineUser_0044e280(UnkInterfaceUser **o, char **n) {
+  return FUN_0044e280(o[0], n[0]) + FUN_0044e280(o[1], n[1]) +
+         FUN_0044e280(o[2], n[2]);
 }
 
 // FUNCTION: LEGOBATMAN 0x0044f390

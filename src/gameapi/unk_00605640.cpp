@@ -1162,6 +1162,18 @@ i32 FUN_00606f10(WhipTargetObj *obj) {
   return 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x00aca6b4
+extern i32 g_unk00aca6b4;
+// GLOBAL: LEGOBATMAN 0x00aca6b8
+extern i32 g_unk00aca6b8;
+
+// FUNCTION: LEGOBATMAN 0x00607110
+i32 FUN_00607110(void) {
+  return g_unk00aca6b4 != 0 &&
+         (g_unk00aca6bc == NULL ||
+          g_unk00aca6bc(g_unk00aca6b4, g_unk00aca6b8) != 0);
+}
+
 struct Unk00607140Obj {
   char pad0[0x9d9];
   u8 b9d9;

@@ -36,6 +36,57 @@ extern "C" void PCDeviceLoadFileLockedUnk(char *path, u32 c) {
   EndUnk009d58f4Section();
 }
 
+extern "C" i32 __stdcall D3DXCreateRenderToSurface(void *device, u32 width,
+                                                   u32 height, i32 format,
+                                                   i32 depth_stencil,
+                                                   i32 depth_stencil_format,
+                                                   void **render);
+extern "C" i32 __stdcall D3DXCreateFontA(void *device, i32 height, u32 width,
+                                         u32 weight, u32 mip_levels, i32 italic,
+                                         u32 char_set, u32 output_precision,
+                                         u32 quality, u32 pitch_and_family,
+                                         const char *face_name, void **font);
+extern "C" i32 __stdcall
+D3DXCreateEffectFromFileA(void *device, const char *path, const void *defines,
+                          void *include, u32 flags, void *pool, void **effect,
+                          void **errors);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCalls.cpp
+// FUNCTION: LEGOBATMAN 0x00531290
+extern "C" void PCDeviceCreateRenderToSurface(u32 width, u32 height, i32 format,
+                                              i32 depth_stencil,
+                                              i32 depth_stencil_format,
+                                              void **render) {
+  PCDeviceLastResult =
+      D3DXCreateRenderToSurface(g_unk009d08d8, width, height, format,
+                                depth_stencil, depth_stencil_format, render);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCalls.cpp
+// FUNCTION: LEGOBATMAN 0x005312c0
+extern "C" void PCDeviceCreateFont(i32 height, u32 width, u32 weight,
+                                   u32 mip_levels, i32 italic, u32 char_set,
+                                   u32 output_precision, u32 quality,
+                                   u32 pitch_and_family, const char *face_name,
+                                   void **font) {
+  PCDeviceLastResult = D3DXCreateFontA(
+      g_unk009d08d8, height, width, weight, mip_levels, italic, char_set,
+      output_precision, quality, pitch_and_family, face_name, font);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCalls.cpp
+// FUNCTION: LEGOBATMAN 0x00531310
+extern "C" void PCDeviceCreateEffectFromFile(const char *path,
+                                             const void *defines, void *include,
+                                             u32 flags, void *pool,
+                                             void **effect, void **errors) {
+  PCDeviceLastResult = D3DXCreateEffectFromFileA(
+      g_unk009d08d8, path, defines, include, flags, pool, effect, errors);
+}
+
 // FUNCTION: LEGOBATMAN 0x00531350
 extern "C" void PCDeviceUnk00531350(u32 a, u32 b, u32 c) {
   PCDeviceLastResult = Unk_0076a146(g_unk009d08d8, a, b, c);
@@ -77,6 +128,22 @@ extern "C" void PCDeviceLoadFileUnk(char *path, u32 c) {
       NuMemFreeFn(data, ".\\d3dCalls.cpp", 0x470);
     }
   }
+}
+
+extern "C" i32 __stdcall D3DXCreateEffect(void *device, const void *data,
+                                          u32 size, const void *defines,
+                                          void *include, u32 flags, void *pool,
+                                          void **effect, void **errors);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nuwin32/d3dCalls.cpp
+// FUNCTION: LEGOBATMAN 0x00531470
+extern "C" void PCDeviceCreateEffect(const void *data, u32 size,
+                                     const void *defines, void *include,
+                                     u32 flags, void *pool, void **effect,
+                                     void **errors) {
+  PCDeviceLastResult = D3DXCreateEffect(g_unk009d08d8, data, size, defines,
+                                        include, flags, pool, effect, errors);
 }
 
 extern u8 PCDeviceStateCacheEnabled;

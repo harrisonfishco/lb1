@@ -609,6 +609,20 @@ static i32 FUN_004b8420(JObj *object) {
 #define ACTION_FALL4 76
 #define ACTION_EXTRA_FALL 116
 
+// FUNCTION: LEGOBATMAN 0x004b8610
+i32 FUN_004b8610(JObj *object) {
+  if (object->character_context == 0x42) {
+    return 1;
+  }
+  if (object->character_context == 0x1c) {
+    JObj *holder = object->force_target;
+    if (holder != NULL && (holder->flags_130c & 0x100) != 0) {
+      return 1;
+    }
+  }
+  return object->character_context == 0x71;
+}
+
 // FUNCTION: LEGOBATMAN 0x004b8660
 static i32 IsAFallAnim(i32 animation) {
   if (animation == ACTION_FALL) {
@@ -3980,15 +3994,7 @@ struct BoltObj_s;
 bolt_s *FindIncomingBolt(BoltObj_s *object, i32 check_owner, i32 mark_hit);
 static JObj *BlockFindAttack(JObj *object);
 static JObj *BlockFindSpecialAttack(JObj *object);
-
-static JBolt *BlockFindBolt(JObj *object) {
-  void **animations = (void **)object->character_model->model_data_b;
-  if (animations[0x1a] != NULL || animations[0x1b] != NULL ||
-      animations[0x1c] != NULL) {
-    return (JBolt *)FindIncomingBolt((BoltObj_s *)object, 0, 0);
-  }
-  return NULL;
-}
+static JBolt *BlockFindBolt(JObj *object);
 
 // FUNCTION: LEGOBATMAN 0x004c1c60
 static void FUN_004c1c60(JObj *object, i32 pressed, i32 held, i32 jump_pressed,
@@ -4115,6 +4121,16 @@ struct JumpTgtView {
 };
 extern i32 HIGHGAMEOBJECT;
 extern HighObjView *g_ab364c;
+
+// FUNCTION: LEGOBATMAN 0x004c17a0
+static JBolt *BlockFindBolt(JObj *object) {
+  void **animations = (void **)object->character_model->model_data_b;
+  if (animations[0x1a] != NULL || animations[0x1b] != NULL ||
+      animations[0x1c] != NULL) {
+    return (JBolt *)FindIncomingBolt((BoltObj_s *)object, 0, 0);
+  }
+  return NULL;
+}
 
 // FUNCTION: LEGOBATMAN 0x004c17e0
 static JObj *BlockFindAttack(JObj *object) {

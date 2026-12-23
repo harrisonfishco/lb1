@@ -367,6 +367,7 @@ void FUN_00659480(char *sys) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00659440
 static TrafficLink *TrafficAnimSys_Free(TRAFFICANIMSYS_s *system,
                                         TrafficLink *instance) {
   if (system != NULL && instance != NULL) {

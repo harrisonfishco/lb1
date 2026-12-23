@@ -1559,6 +1559,44 @@ i32 FUN_0061b620(char *a, char *b) {
   return 0;
 }
 
+struct CutResetState {
+  i32 pad0;
+  f32 blend_progress; // 0x4
+  u8 pad8[0x14 - 0x8];
+  u8 flags;             // 0x14
+  u8 current_animation; // 0x15
+  u8 pad16[2];
+};
+struct CutResetStates {
+  CutResetState *characters;
+};
+struct CutResetSystem {
+  i32 pad0;
+  u16 count; // 0x4
+};
+struct CutResetScene {
+  u8 pad0[0x18];
+  CutResetSystem *character_system; // 0x18
+};
+struct CutResetInstance {
+  u8 pad0[0x58];
+  CutResetScene *scene; // 0x58
+  u8 pad5c[0xa4 - 0x5c];
+  CutResetStates *character_instance; // 0xa4
+};
+
+// FUNCTION: LEGOBATMAN 0x0061b750
+void CutScene_ResetCharacters(CutResetInstance *instance) {
+  CutResetSystem *system = instance->scene->character_system;
+  CutResetStates *states = instance->character_instance;
+  for (i32 i = 0; i < system->count; ++i) {
+    CutResetState *state = &states->characters[i];
+    state->blend_progress = 0;
+    state->flags = 0;
+    state->current_animation = 0xff;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0061b7a0
 static char *FUN_0061b7a0(char *obj) {
   char *p = *(char **)(obj + 0x130);
@@ -3218,7 +3256,8 @@ void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
 }
 
 struct CutsceneEntry_s {
-  i32 pad0;
+  i16 id; // 0x0
+  i16 pad2;
   void *ptr;
   char pad8[0x64];
 };
@@ -3228,6 +3267,16 @@ struct CutsceneOwner_s {
   i32 count;
 };
 void FUN_00732690(void *p);
+
+// FUNCTION: LEGOBATMAN 0x0061e000
+i32 FUN_0061e000(CutsceneOwner_s *o, i32 id) {
+  for (i32 i = 0; i < o->count; i++) {
+    if (o->entries[i].id == id) {
+      return 1;
+    }
+  }
+  return 0;
+}
 
 // FUNCTION: LEGOBATMAN 0x0061e040
 void FUN_0061e040(CutsceneOwner_s *o) {

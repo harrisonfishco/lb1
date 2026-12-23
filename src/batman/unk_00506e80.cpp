@@ -585,6 +585,16 @@ extern Unk508840Cfg *g_unk009ca128;
 extern Unk508840Entry *g_unk009ca160;
 extern Unk508840Player *g_unk00ab3960[8];
 
+struct GIZOBSTACLE_s *GizObstacle_FindByName(struct GIZOBSTACLESYS_s *sys,
+                                             char *name);
+
+// FUNCTION: LEGOBATMAN 0x005087f0
+void NastySewersA_Reset(WORLDINFO_s *world) {
+  g_unk009ca128 =
+      (Unk508840Cfg *)GizObstacle_FindByName(world->giz_obstacle_sys, "WD1");
+  g_unk009ca160 = (Unk508840Entry *)AISysFindArea(world->aiSys2bf8, "Jammin");
+}
+
 // FUNCTION: LEGOBATMAN 0x00508840
 i32 FUN_00508840() {
   if (g_unk009ca128 != 0 && g_unk009ca160 != 0 && (g_unk009ca128->fc8 & 1)) {

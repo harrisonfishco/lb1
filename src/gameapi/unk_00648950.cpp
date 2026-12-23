@@ -288,6 +288,18 @@ i32 FUN_00648e40(u8 mask, i32 *total) {
   return done;
 }
 
+// FUNCTION: LEGOBATMAN 0x00648f00
+i32 FUN_00648f00(i32 level) {
+  for (i32 episode = 0; episode < EPISODECOUNT; ++episode) {
+    for (i32 i = 0; i < EDataList[episode].level_count; ++i) {
+      if (EDataList[episode].levels[i] == level) {
+        return episode;
+      }
+    }
+  }
+  return -1;
+}
+
 struct EpSaveEntry00648f60 {
   char pad0[8];
   u8 superstory_complete;

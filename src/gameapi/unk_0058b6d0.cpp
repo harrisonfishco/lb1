@@ -178,9 +178,7 @@ struct EdRefConstruct : EdRef {
 
 struct EdRefFog : EdRefConstruct {
   EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size,
-           i32 member_attributes, EdControl *control, i32 group)
-      : EdRefConstruct(type_name, member_name, offset, member_size,
-                       member_attributes, control, group) {}
+           i32 member_attributes, EdControl *control);
   virtual void *GetMemberObject(void *object);
   virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
   virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
@@ -215,9 +213,7 @@ struct RTL_LIGHT_VIEW {
 
 struct EdRefRTL : EdRefConstruct {
   EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size,
-           i32 member_attributes, EdControl *control, i32 group)
-      : EdRefConstruct(type_name, member_name, offset, member_size,
-                       member_attributes, control, group) {}
+           i32 member_attributes, EdControl *control);
   virtual void *GetMemberObject(void *object);
   virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
   virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
@@ -483,6 +479,12 @@ Unk00589670 *Unk00589670::Init() {
 // FUNCTION: LEGOBATMAN 0x005896a0
 void Unk_005896a0(void) {}
 
+// FUNCTION: LEGOBATMAN 0x005896e0
+EdRefRTL::EdRefRTL(char *type_name, char *member_name, i32 offset,
+                   i32 member_size, i32 member_attributes, EdControl *control)
+    : EdRefConstruct(type_name, member_name, offset, member_size,
+                     member_attributes, control, 0) {}
+
 // FUNCTION: LEGOBATMAN 0x00589720
 void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32,
                              i16 *) {
@@ -569,12 +571,12 @@ void __fastcall FUN_00589920(u32 *prev) {
       (Unk0079df00Table *)((EdRegistry *)&g_unk009a92f0)
           ->AddTable1cEntry((u32) "Light", prev, 0x8400000, "_rtl");
   table->FUN_0079df00(
-      new EdRefRTL("String", "Name", 0x80000002, 0x40, 0x10000002, 0, 0));
+      new EdRefRTL("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
   table->FUN_0079df00(
       new EdRefConstruct("Char", "LEDFile", 0x80, 0, 0x10000100, 0, 0));
   table->FUN_0079df00(
       new EdRefConstruct("Char", "Platform", 0x81, 0, 0x200, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "Type", 0x80000004, 0, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "Type", 0x80000004, 0, 0, 0));
   table->FUN_0079df00(
       new EdRefConstruct("Colour3", "Hi Col", 0x24, 0, 0, 0, 0));
   table->FUN_0079df00(
@@ -589,23 +591,19 @@ void __fastcall FUN_00589920(u32 *prev) {
       new EdRefConstruct("Float", "Low Time", 0x4c, 0, 0, 0, 0));
   table->FUN_0079df00(
       new EdRefConstruct("Float", "Low Rand", 0x50, 0, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("VuMtx", "Pos/Rot", 0x80000003, 0, 0x18, 0));
+  table->FUN_0079df00(new EdRefRTL("Float", "Inner", 0x80000009, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Float", "Outer", 0x8000000a, 0, 0, 0));
   table->FUN_0079df00(
-      new EdRefRTL("VuMtx", "Pos/Rot", 0x80000003, 0, 0x18, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Float", "Inner", 0x80000009, 0, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Float", "Outer", 0x8000000a, 0, 0, 0, 0));
+      new EdRefRTL("Int", "Associate IDs", 0x8000000b, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "Exclude IDs", 0x8000000c, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "User ID", 0x8000000d, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "Group ID", 0x8000000e, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "Modifier Id", 0x8000000f, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "Cast Shadows", 0x80000006, 0, 0, 0));
+  table->FUN_0079df00(new EdRefRTL("Int", "Specular", 0x80000007, 0, 0, 0));
   table->FUN_0079df00(
-      new EdRefRTL("Int", "Associate IDs", 0x8000000b, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefRTL("Int", "Exclude IDs", 0x8000000c, 0, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "User ID", 0x8000000d, 0, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "Group ID", 0x8000000e, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefRTL("Int", "Modifier Id", 0x8000000f, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefRTL("Int", "Cast Shadows", 0x80000006, 0, 0, 0, 0));
-  table->FUN_0079df00(new EdRefRTL("Int", "Specular", 0x80000007, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefRTL("Int", "Specular Only", 0x80000008, 0, 0, 0, 0));
+      new EdRefRTL("Int", "Specular Only", 0x80000008, 0, 0, 0));
   table->FUN_0079df00(
       new EdRefConstruct("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
 }
@@ -741,6 +739,12 @@ void Unk_0058a410(void) {}
 // FUNCTION: LEGOBATMAN 0x0058a420
 void Unk_0058a420(void) {}
 
+// FUNCTION: LEGOBATMAN 0x0058a430
+EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset,
+                   i32 member_size, i32 member_attributes, EdControl *control)
+    : EdRefConstruct(type_name, member_name, offset, member_size,
+                     member_attributes, control, 0) {}
+
 // FUNCTION: LEGOBATMAN 0x0058a470
 void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data,
                              i32) {
@@ -848,30 +852,28 @@ void __fastcall FUN_0058a880(u32 *prev) {
       (Unk0079df00Table *)((EdRegistry *)&g_unk009a92f0)
           ->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
   table->FUN_0079df00(
-      new EdRefFog("String", "Name", 0x80000002, 0x40, 0x10000002, 0, 0));
+      new EdRefFog("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
   table->FUN_0079df00(
       new EdRefConstruct("Char", "LEDFile", 0x38, 0, 0x10000100, 0, 0));
   table->FUN_0079df00(
       new EdRefConstruct("Char", "Platform", 0x39, 0, 0x200, 0, 0));
   table->FUN_0079df00(
-      new EdRefFog("Colour3", "Fog Colour", 0x80000003, 0, 0, 0, 0));
+      new EdRefFog("Colour3", "Fog Colour", 0x80000003, 0, 0, 0));
   table->FUN_0079df00(
-      new EdRefFog("Float", "Fog Alpha", 0x80000004, 0, 0x10000000, 0, 0));
+      new EdRefFog("Float", "Fog Alpha", 0x80000004, 0, 0x10000000, 0));
   table->FUN_0079df00(
       new EdRefConstruct("Float", "Fog Density", 0x2c, 0, 0, 0, 0));
   table->FUN_0079df00(new EdRefConstruct("Float", "Fog Start", 0, 0, 0, 0, 0));
   table->FUN_0079df00(new EdRefConstruct("Float", "Fog End", 4, 0, 0, 0, 0));
   table->FUN_0079df00(
-      new EdRefFog("Colour3", "Haze Colour", 0x80000005, 0, 0, 0, 0));
+      new EdRefFog("Colour3", "Haze Colour", 0x80000005, 0, 0, 0));
   table->FUN_0079df00(
-      new EdRefFog("Float", "Haze Density", 0x80000006, 0, 0x10000000, 0, 0));
+      new EdRefFog("Float", "Haze Density", 0x80000006, 0, 0x10000000, 0));
   table->FUN_0079df00(
-      new EdRefFog("Float", "Blur Density", 0x80000007, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefFog("Float", "DOF F-Stop", 0x80000008, 0, 0, 0, 0));
+      new EdRefFog("Float", "Blur Density", 0x80000007, 0, 0, 0));
+  table->FUN_0079df00(new EdRefFog("Float", "DOF F-Stop", 0x80000008, 0, 0, 0));
   table->FUN_0079df00(new EdRefConstruct("Float", "Range", 0x1c, 0, 0, 0, 0));
-  table->FUN_0079df00(
-      new EdRefFog("VuVec", "Position", 0x80000009, 0, 8, 0, 0));
+  table->FUN_0079df00(new EdRefFog("VuVec", "Position", 0x80000009, 0, 8, 0));
 }
 
 // FUNCTION: LEGOBATMAN 0x0058adb0
@@ -1194,6 +1196,20 @@ i32 rtlDynamicSetPos(i32 id, NUVEC *position) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0058b370
+i32 FUN_0058b370(i32 id, NUVEC *position) {
+  RTL_LIGHT *light;
+  if (rtl_dynamic_pool == NULL || id < 0 || id >= rtl_dynamic_max) {
+    return 0;
+  }
+  light = (RTL_LIGHT *)NuLstGetByIdx(rtl_dynamic_pool, id);
+  if (light != NULL && position != NULL) {
+    *position = light->position;
+    return 1;
+  }
+  return 0;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
 // FUNCTION: LEGOBATMAN 0x0058b3c0
@@ -1483,6 +1499,7 @@ extern i32 modifier_cnt;
 
 extern char **modifier_names;
 
+// GLOBAL: LEGOBATMAN 0x0095e258
 extern f32 *modifiers;
 
 typedef struct RTL_DATA {                  // size 0x144
@@ -1530,6 +1547,20 @@ void FUN_0058b970(Unk0058b970Elem *e) {
     e++;
   }
   memset(e, 0, 0x4c);
+}
+
+// GLOBAL: LEGOBATMAN 0x0095e238
+extern f32 g_unk0095e238;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058b9f0
+void rtlSetShadowFlickerBlendTime(f32 time) {
+  if (time != 0.0f) {
+    g_unk0095e238 = 1.0f / time;
+  } else {
+    g_unk0095e238 = 10000.0f;
+  }
 }
 
 // Lookup grid stored behind an RTL_SET by FUN_0058ba30.
@@ -1712,6 +1743,21 @@ struct Unk58bf70Vec {
   f32 x, y, z;
 };
 extern Unk58bf70Vec g_unk009695f8;
+
+int NuFileOpen(char *path, int mode);
+int NuFileWrite(int file, void *data, int size);
+void NuFileClose(int file);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058bf20
+void rtlSaveSet(char *path, RTL_SET *set) {
+  int file = NuFileOpen(path, 1);
+  if (file != 0) {
+    NuFileWrite(file, set, sizeof(RTL_SET));
+    NuFileClose(file);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x0058bf70
 void FUN_0058bf70(char *o, i32 flag) {
@@ -2428,8 +2474,6 @@ void FUN_0058cc00(void *a, void *b, void *c, i32 d, i32 e, void *f, i32 g,
 
 void NuVecLerp(nuvec_s *out, nuvec_s *a, nuvec_s *b, f32 t);
 
-// GLOBAL: LEGOBATMAN 0x0095e238
-extern f32 g_unk0095e238;
 // GLOBAL: LEGOBATMAN 0x0095e23c
 extern NUVEC g_unk0095e23c;
 extern f32 g_unk00a37484;
@@ -2627,6 +2671,26 @@ void Unk_InlineUser_0058e140(RTL_LIGHT *light) {
   if (light->next_index != -1 && light->previous_index == -1) {
     RtlApplyModifiersToChainPrivate(light);
   }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/rtl.cpp
+// FUNCTION: LEGOBATMAN 0x0058e2e0
+static void RtlApplyModifiersToSinglePrivate(RTL_LIGHT *light) {
+  f32 scale;
+  if (light->next_index == -1 && light->previous_index == -1) {
+    return;
+  }
+  scale = modifiers[light->modifier];
+  light->ambient.x += light->colour.x * scale;
+  light->ambient.y += light->colour.y * scale;
+  light->ambient.z += light->colour.z * scale;
+}
+
+// Keeps RtlApplyModifiersToSinglePrivate alive and static until its caller
+// (0x0058e330) is in this file.
+void Unk_InlineUser_0058e2e0(RTL_LIGHT *light) {
+  RtlApplyModifiersToSinglePrivate(light);
 }
 
 extern f32 g_unk00a37484;

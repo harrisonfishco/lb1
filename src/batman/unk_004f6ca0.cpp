@@ -354,13 +354,18 @@ struct Unk4f5000Obj {
   i32 *p1c;
 };
 
-inline Unk4f5000Tbl *Unk4f5000Find(const char *name) {
+// FUNCTION: LEGOBATMAN 0x004f4f40
+static Unk4f5000Tbl *Unk4f5000Find(const char *name) {
   for (i32 j = 0; j < 4; j++) {
     if (NuStrICmp(name, g_unk00944158[j].name) == 0)
       return &g_unk00944158[j];
   }
   return 0;
 }
+
+// Keeps Unk4f5000Find alive and static until its caller (0x4f4fa0) is in this
+// file.
+void *Unk_InlineUser_004f4f40(const char *name) { return Unk4f5000Find(name); }
 
 // FUNCTION: LEGOBATMAN 0x004f5000
 void Unk4f5000(Unk4f5000Obj *obj) {
@@ -1109,6 +1114,26 @@ void FUN_0071af80(i32 a, i32 b, i32 c, i32 d, u32 e, i32 f);
 void FUN_004f6860(i32 unused, i32 unused2, f32 v) {
   u32 c = ((u32)(i32)(v * 100.0) << 24) | 0xffffff;
   FUN_0071af80(0, 0, 0x2800, 0xe20, c, g_unk00a97ce8);
+}
+
+void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end);
+
+// FUNCTION: LEGOBATMAN 0x004f68d0
+void Unk_004f68d0(variptr_u *buf, variptr_u *buf_end) {
+  if (g_unk0095eb8c == 0) {
+    Text_LoadFont("stuff\\text\\batman_font_j", buf, buf_end);
+  } else {
+    Text_LoadFont("stuff\\text\\batman_font", buf, buf_end);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004f6920
+void Unk_004f6920(variptr_u *buf, variptr_u *buf_end) {
+  if (g_unk0095eb8c == 0) {
+    Text_LoadFont("stuff\\text\\batman_font_j", buf, buf_end);
+  } else {
+    Text_LoadFont("stuff\\text\\batman_font", buf, buf_end);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x004f6970

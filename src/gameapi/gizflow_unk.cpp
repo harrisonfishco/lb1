@@ -184,7 +184,33 @@ typedef struct GIZFLOW {     // size 0x10
   u8 pointers_need_reset;    // 0xd
 } GIZFLOW;
 
+struct FLOWBOXGIZMO {
+  void *gizmo;
+  char *name;
+};
+struct FLOWBOXGIZMODATA {
+  i32 gizmo_count;
+  i32 capacity;
+  FLOWBOXGIZMO **gizmos;
+};
+void GizmoActivate(void *gizmo_sys, void *gizmo, i32 active, i32 b);
+
 extern TIMER GameTimer;
+
+// from saga-pc legoapi/gizflow.cpp
+// FUNCTION: LEGOBATMAN 0x006535c0
+void ResetGizmoFlowBox(GIZFLOW *system, FLOWBOX *box) {
+  FLOWBOXGIZMODATA *data;
+  i32 i;
+
+  data = (FLOWBOXGIZMODATA *)box->data;
+  if ((box->state_flags & 0x1000) != 0) {
+    return;
+  }
+  for (i = 0; i < data->gizmo_count; ++i) {
+    GizmoActivate(system->gizmo_sys, data->gizmos[i]->gizmo, 0, 1);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006536c0
 i32 LoopCountLoopingInputsEx(FLOWBOX *root, FLOWBOX *box, i32 count,
@@ -213,17 +239,6 @@ static i32 LoopCountLoopingInputs(FLOWBOX *loop, u8 checksum) {
   }
   return count;
 }
-
-struct FLOWBOXGIZMO {
-  void *gizmo;
-  char *name;
-};
-struct FLOWBOXGIZMODATA {
-  i32 gizmo_count;
-  i32 capacity;
-  FLOWBOXGIZMO **gizmos;
-};
-void GizmoActivate(void *gizmo_sys, void *gizmo, i32 active, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x00653750
 void ResetForLoopEx(GIZFLOW *flow, FLOWBOX *root, FLOWBOX *box, i32 checksum) {
@@ -919,19 +934,24 @@ struct FLOWBOXACTION_s {
 // GLOBAL: LEGOBATMAN 0x00ad1bcc
 static GIZACTIONDEFN_s *gizactiondefs;
 
+// FUNCTION: LEGOBATMAN 0x00654b40
 static GIZACTIONDEFN_s *GizFlowFindActionDef(char *name) {
   GIZACTIONDEFN_s *definition = gizactiondefs;
-  if (definition != NULL) {
-    for (; definition->name != NULL; ++definition) {
-      if (NuStrICmp(name, definition->name) == 0) {
-        return definition;
-      }
+  if (definition == NULL) {
+    return NULL;
+  }
+  char *action_name;
+  while ((action_name = definition->name) != NULL) {
+    if (NuStrICmp(name, action_name) == 0) {
+      return definition;
     }
+    ++definition;
   }
   return NULL;
 }
 
 // A copy of text in the level buffer, NULL for an empty string.
+// FUNCTION: LEGOBATMAN 0x00654b80
 static char *GizFlowCopyString(char *text, VARIPTR *buffer, VARIPTR *end) {
   char *copy = NULL;
   if (text != NULL) {

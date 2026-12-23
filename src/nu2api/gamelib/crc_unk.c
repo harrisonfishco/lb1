@@ -255,6 +255,70 @@ void SetSfxBitOnByIndex(i32 index) {
   }
 }
 
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005585d0
+void SetSfxBit_Off(i32 index) {
+  if (index >= 0 && g_soundInfo != 0) {
+    SetSfxBit_OffEx(g_soundInfo[index].sfx_id);
+  }
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558660
+void SetSfxBitTab_OnEx(u16 *bits, i32 sfx_id) {
+  i32 word;
+  if ((u32)sfx_id <= 0x63f) {
+    word = sfx_id / 16;
+    if (word < 100) {
+      bits[word] |= (u16)(1u << (sfx_id & 0xf));
+    }
+  }
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005586a0
+void SetSfxBitTab_OffEx(u16 *bits, i32 sfx_id) {
+  i32 word;
+  if ((u32)sfx_id <= 0x63f) {
+    word = sfx_id / 16;
+    if (word < 100) {
+      bits[word] &= (u16)(0xffff - (1u << (sfx_id & 0xf)));
+    }
+  }
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005586e0
+i32 SfxBitTabEx(const u16 *bits, i32 sfx_id) {
+  i32 word;
+  if ((u32)sfx_id <= 0x63f) {
+    word = sfx_id / 16;
+    if (word < 100) {
+      if (bits[word] & (u16)(1 << (sfx_id & 0xf))) {
+        return 1;
+      }
+      return 0;
+    }
+  }
+  return -1;
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558720
+void SetSfxBitTab_On(u16 *bits, i32 index) {
+  if (index >= 0 && g_soundInfo != 0) {
+    SetSfxBitTab_OnEx(bits, g_soundInfo[index].sfx_id);
+  }
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558770
+void SetSfxBitTab_Off(u16 *bits, i32 index) {
+  if (index >= 0 && g_soundInfo != 0) {
+    SetSfxBitTab_OffEx(bits, g_soundInfo[index].sfx_id);
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x00558800
@@ -318,6 +382,17 @@ void MaskSounds(const u16 *mask) {
 
 extern i32 g_numGroups;
 extern i32 g_lenGroupBuffer;
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00558a60
+void GroupBuffer_AddToGroup(i32 group_id, i32 sample_id) {
+  if (g_lenGroupBuffer == 0x4b0) {
+    return;
+  }
+  NuSound3GroupSampleIds[g_lenGroupBuffer++] = (i16)sample_id;
+  NuSound3Groups[group_id].sample_count++;
+  NuSound3Groups[group_id].cursor = 0;
+}
 
 typedef struct SOUNDINFO_00558c20 {
   char pad0[0x14];

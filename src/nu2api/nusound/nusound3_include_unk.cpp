@@ -570,7 +570,21 @@ struct NARROWSOCKEXCEPTION {
   f32 end_distance;       // 0xc
 };
 // GLOBAL: LEGOBATMAN 0x00a96378
-extern NARROWSOCKEXCEPTION *NarrowSockException;
+static NARROWSOCKEXCEPTION *NarrowSockException;
+LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
+
+// FUNCTION: LEGOBATMAN 0x005a2580
+void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
+  i32 level_index;
+  if (exceptions == 0) {
+    return;
+  }
+  NarrowSockException = exceptions;
+  for (; exceptions->level_name != 0; ++exceptions) {
+    Level_FindByName((char *)exceptions->level_name, &level_index);
+    exceptions->level_index = level_index;
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x005a25c0
 static i32 NarrowSockPositionAllowed(SndBank *system, SndInst *position,

@@ -1912,6 +1912,21 @@ i32 AddScaledVariableShotDebrisEffect3(i32 effect, NUVEC *position,
   return scaled;
 }
 
+// FUNCTION: LEGOBATMAN 0x0057d7f0
+i32 AddScaledVariableShotDebrisEffect4(i32 effect, NUVEC *position,
+                                       NUVEC *momentum, i32 count, f32 time,
+                                       NUMTX *emitter_orientation,
+                                       NUMTX *particle_orientation,
+                                       u16 priority, i8 flags, f32 scale) {
+  i32 scaled = CreateScaledEffect(effect, scale);
+  if (scaled != -1) {
+    AddVariableShotDebrisEffectTimed5(scaled, position, momentum, NULL, count,
+                                      time, emitter_orientation,
+                                      particle_orientation, priority, flags);
+  }
+  return scaled;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x0057d850

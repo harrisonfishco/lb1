@@ -1345,6 +1345,22 @@ void FUN_0071de90(i32 material) {
   g_unk029f19d4 = 0;
 }
 
+// numath/numtx.h declares numtx_identity differently from this file.
+struct numtx_s {
+  f32 m[16];
+};
+void NuMtxSetIdentity(numtx_s *m);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+
+// FUNCTION: LEGOBATMAN 0x0071e290
+extern "C" void NuRndrAxisArrows(nuvec_s *position, void *unused, f32 length,
+                                 void *material) {
+  numtx_s matrix;
+  NuMtxSetIdentity(&matrix);
+  NuMtxTranslate(&matrix, position);
+  NuRndrAxisArrowsMtx(&matrix, length, material);
+}
+
 // GLOBAL: LEGOBATMAN 0x02a10c20
 extern f32 g_unk02a10c20[9];
 // GLOBAL: LEGOBATMAN 0x008513fc
@@ -1579,4 +1595,23 @@ extern "C" void NuRndrCurve(f32 *pts, i32 count, i32 sub, f32 width, f32 h,
   i32 mode = g_unk00b0bab4[n];
   g_unk029dcd40 = n - 1;
   FUN_006ef3d0(mode);
+}
+
+struct NUWIND {
+  i32 texture_ids[8]; // 0x00
+  u8 unk20[0x48 - 0x20];
+  u32 current; // 0x48
+};
+
+// GLOBAL: LEGOBATMAN 0x00adf6cc
+extern NUWIND *g_unk00adf6cc;
+
+// FUNCTION: LEGOBATMAN 0x0071f170
+extern "C" void NuWindSetCurrent(NUWIND *wind, u32 index) {
+  if (wind == NULL || index >= 8) {
+    g_unk00adf6cc = NULL;
+  } else if (wind->texture_ids[index] >= 0) {
+    wind->current = index;
+    g_unk00adf6cc = wind;
+  }
 }

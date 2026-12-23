@@ -187,6 +187,19 @@ void Unk_005a3e90(void) {}
 // FUNCTION: LEGOBATMAN 0x005a3ea0
 void Unk_005a3ea0(void) {}
 
+int NuSpecialFind(struct NUGSCN_s *scene, nuhspecial_s *out, char *name,
+                  int flag);
+
+// from saga-pc legoapi/screen.cpp
+// FUNCTION: LEGOBATMAN 0x005a3eb0
+void FadeLoop_SetObj(struct NUGSCN_s *scene, char *name) {
+  FadeLoop_ObjScene = scene;
+  if (scene != NULL &&
+      NuSpecialFind(scene, &FadeLoop_ObjHSpecial, name, 1) == 0) {
+    FadeLoop_ObjScene = NULL;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005a3ee0
 i32 Unk_005a3ee0(void) { return FadeLoop_ObjScene != 0; }
 

@@ -608,6 +608,22 @@ void FUN_00737e10(i32 v);
 void FUN_0057f3e0(void);
 void Unk004198d0(void);
 
+// from saga-pc batman.cpp
+// FUNCTION: LEGOBATMAN 0x004aee50
+static void DrawSortedDebris(i32 paused) {
+  UpdateDebrisRenderStackPriority();
+  SortDebrisRenderStack();
+  DebrisDraw(paused ^ g_unk009cabf4, 1);
+  DebrisDraw(paused ^ g_unk009cabf4, 0);
+}
+
+// Keeps DrawSortedDebris alive and static; its caller is not known.
+void Unk_InlineUser_004aee50(i32 paused) {
+  DrawSortedDebris(paused);
+  DrawSortedDebris(paused);
+  DrawSortedDebris(paused);
+}
+
 // FUNCTION: LEGOBATMAN 0x004aee90
 static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
                                                    i32 *frame_flag) {

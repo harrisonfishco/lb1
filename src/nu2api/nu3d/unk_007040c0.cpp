@@ -179,7 +179,11 @@ struct OccluderSet { // size 0xa0
   u32 GetCount();
   u32 GetCapacity();
   bool QueriesPrepared();
-  void Clear();
+  void Clear() {
+    count = 0;
+    valid_count = 0;
+    queries_prepared = false;
+  }
 };
 
 struct PC_OCCLUDER_RECORD { // size 0xa0
@@ -265,6 +269,18 @@ i32 Unk_00705050(void) { return g_unk029ee87c; }
 // FUNCTION: LEGOBATMAN 0x007051d0
 void Unk_007051d0(void) {}
 
+#include "../numath/nuplane.h"
+
+static inline f32 PlnDot(const NUVEC *left, const NUVEC *right) {
+  return left->x * right->x + left->y * right->y + left->z * right->z;
+}
+
+// FUNCTION: LEGOBATMAN 0x007051e0
+f32 Unk_007051e0(NUPLANE *plane, NUVEC *point) {
+  f32 distance = PlnDot(point, (const NUVEC *)plane) + plane->d;
+  return distance;
+}
+
 typedef struct Unk_007053a0_s {
   u8 unk_00[0x1260];
   i32 value; // 0x1260
@@ -327,8 +343,6 @@ void Cam00705500::Init() {
   f170 = 100.0f;
   f174 = 110.0f;
 }
-
-#include "../numath/nuplane.h"
 
 // LB1 layout, from tools/disasm.py of 0x7055c0: groups start at 0x180, stride
 // 0x2d0.
@@ -788,12 +802,26 @@ static i32 ShadowSegmentClip(const SscVec *start, const SscVec *end,
   return difference_squared > distance ? 1 : 2;
 }
 
-// Stand-in for the real caller (a PC_SPECIAL_SHADOW_LIGHT method elsewhere) so
-// the static is emitted.
-i32 Unk_ShadowSegmentClip_Caller(const SscVec *start, const SscVec *end,
-                                 const SscVec *point, f32 radius0,
-                                 f32 radius1) {
-  return ShadowSegmentClip(start, end, point, radius0, radius1);
+struct Unk00706b80Set { // stride 0x2d0
+  SscVec endpoint0;     // 0x00
+  f32 w0;
+  SscVec endpoint1; // 0x10
+  f32 w1;
+  f32 shadow_radius; // 0x20
+  u8 unknown_24[0x2d0 - 0x24];
+};
+
+class Unk00706b80Light {
+public:
+  u8 unknown_0000[0x3e0];
+  Unk00706b80Set sets[1]; // 0x3e0
+  i32 TestSphere(const SscVec *center, f32 radius, i32 set);
+};
+
+// FUNCTION: LEGOBATMAN 0x00706b80
+i32 Unk00706b80Light::TestSphere(const SscVec *center, f32 radius, i32 set) {
+  return ShadowSegmentClip(&sets[set].endpoint0, &sets[set].endpoint1, center,
+                           sets[set].shadow_radius, radius);
 }
 
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
@@ -2067,6 +2095,17 @@ void OccluderSet::RenderOccluders(bool depth_only) const {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x009a7330
+extern OcclusionManager g_OcclusionManager;
+
+// FUNCTION: LEGOBATMAN 0x00704fb0
+extern "C" i32 NuOcclusionManagerIsEnabled(void) {
+  // The int ternary narrowed to bool gives `mov eax, 1` / `test al, al`.
+  return (bool)(g_OcclusionManager.initialized && g_OcclusionManager.enabled
+                    ? 1
+                    : 0) != 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00705210
 static NUVEC4 *NuVec4Min(NUVEC4 *out, const NUVEC4 *a, const NUVEC4 *b) {
   struct {
@@ -2099,9 +2138,39 @@ static NUVEC4 *NuVec4Max(NUVEC4 *out, const NUVEC4 *a, const NUVEC4 *b) {
   return out;
 }
 
+struct PcShadowLight00705330 {
+  i32 parameter_4; // 0x000
+  u8 unknown_004[0x120 - 4];
+  NUMTX projection; // 0x120
+};
+
+void NuMtxSetOrthoBlend(NUMTX *mtx, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);
+
+// FUNCTION: LEGOBATMAN 0x00705330
+extern "C" void NuDynamicLightSetDirectional(PcShadowLight00705330 *light,
+                                             f32 left, f32 right, f32 bottom,
+                                             f32 top, f32 near_plane,
+                                             f32 far_plane) {
+  light->parameter_4 = 0;
+  NuMtxSetOrthoBlend(&light->projection, left, right, bottom, top, near_plane,
+                     far_plane);
+}
+
 void Unk_NuVec4MinMax_Caller(NUVEC4 *o, NUVEC4 *a, NUVEC4 *b) {
   NuVec4Min(o, a, b);
   NuVec4Max(o + 1, a, b);
+}
+
+// FUNCTION: LEGOBATMAN 0x0072a1e0
+void OcclusionManager::BeginFrame() {
+  if (initialized && enabled) {
+    OccluderSet *previous = building_set;
+    building_set = current_set;
+    current_set = previous;
+    building_set->Clear();
+    occluded_count = 0;
+    query_count = 0;
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x0072a240

@@ -552,6 +552,7 @@ public:
   i32 id;            // 0x0c
   void Initialise(void *begin, void *finish, i32 value);
   static void WriteMetaData(i32 file, i32 type, i32 version, i32 count);
+  static void WriteBeginBlock(i32 file, i32 type);
 };
 
 struct Unk_00796500_s {
@@ -616,6 +617,23 @@ void BaseEditor::Initialise(void *begin, void *finish, i32 value) {
   id = value;
 }
 
+__int64 NuFilePos(i32 file);
+
+// GLOBAL: LEGOBATMAN 0x02a12598
+extern i32 g_unk02a12598[8]; // saga BaseEditor::blockStart
+// GLOBAL: LEGOBATMAN 0x02a125b8
+extern i32 g_unk02a125b8; // saga BaseEditor::blockDepth
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00796620
+void BaseEditor::WriteBeginBlock(i32 file, i32 type) {
+  g_unk02a12598[g_unk02a125b8++] = (i32)NuFilePos(file);
+  NuFileWriteInt(file, type);
+  NuFileWriteInt(file, 0);
+  NuFileWriteInt(file, 0);
+  NuFileWriteInt(file, 0);
+}
+
 // FUNCTION: LEGOBATMAN 0x007966d0
 void BaseEditor::WriteMetaData(i32 file, i32 type, i32 version, i32 count) {
   NuFileWriteInt(file, 1);
@@ -648,7 +666,7 @@ struct EdClassIfaceView {
   virtual void V18() = 0;
   virtual void V19(i32 a) = 0;
   virtual void V20(i32 a) = 0;
-  virtual void V21() = 0;
+  virtual void V21(MemoryBuffer *a, MemoryBuffer *b) = 0;
   virtual void V22(MemoryBuffer *a, MemoryBuffer *b) = 0;
   virtual void V23(MemoryBuffer *a, MemoryBuffer *b) = 0;
   virtual void V24() = 0;
@@ -673,6 +691,7 @@ struct ClassEditorView {
   void Unk796800();
   void Unk796840();
   void Unk796880();
+  void Unk7968c0(MemoryBuffer *a, MemoryBuffer *b);
   void Unk796910(MemoryBuffer *a, MemoryBuffer *b);
   void Unk796960(MemoryBuffer *a, MemoryBuffer *b);
   void Unk7969b0();
@@ -737,6 +756,17 @@ void ClassEditorView::Unk796880() {
   for (i = 0; i < g_unk009a9330; i++) {
     if (g_unk009a930c[i].object_interface != NULL) {
       g_unk009a930c[i].object_interface->V16();
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x007968c0
+void ClassEditorView::Unk7968c0(MemoryBuffer *a, MemoryBuffer *b) {
+  i32 i;
+  for (i = 0; i < g_unk009a9330; i++) {
+    EdClassView *c = &g_unk009a930c[i];
+    if (c->object_interface != NULL) {
+      c->object_interface->V21(a, b);
     }
   }
 }
@@ -885,6 +915,16 @@ extern i32 NewMtl;
 // GLOBAL: LEGOBATMAN 0x02a125c8
 extern NUMTX *NewMtx;
 
+// from saga-pc editor/edlevelall.cpp (EdDrawMtx)
+// FUNCTION: LEGOBATMAN 0x00796be0
+void Unk00796be0(NUMTX *matrix) {
+  EdDrawEnd();
+  Unk796af0();
+  NewPrim = EDDRAW_PRIM_PENDING;
+  NewMtl = 0;
+  NewMtx = matrix;
+}
+
 void Unk006f5cc0(i32 type, i32 format, NUMTL *mtl, NUMTX *mtx);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuMtxTranslate(NUMTX *m, nuvec_s *v);
@@ -1016,10 +1056,11 @@ struct LevelEditor {
   i32 reset_pending; // 0x30 (scene count)
   struct Scene {
     char name[0xa0];
-    void *scene; // 0xa0
-    u32 active;
-  } scenes[10]; // 0x34, stride 0xa8
-  u32 unk6c4[0x3a0];
+    void *scene;    // 0xa0
+    i32 active : 1; // 0xa4
+    i32 editable : 1;
+  } scenes[32]; // 0x34, stride 0xa8
+  u32 unk1534[4];
   char save_filename[0x80];   // 0x1544
   char editor_filename[0x80]; // 0x15c4
   u32 unk1644;
@@ -1034,6 +1075,9 @@ struct LevelEditor {
   void EndMultiLoad(VARIPTR *buffer, VARIPTR *buffer_end);
   void SetSaveFilename(char *name);
   void *FindScene(char *name);
+  i32 FindSceneId(char *name);
+  i32 IsSceneActive(void *scene);
+  i32 IsEditable(i32 index);
 };
 
 // GLOBAL: LEGOBATMAN 0x009a9228
@@ -1100,6 +1144,17 @@ struct Unk_00798b60_s {
 // FUNCTION: LEGOBATMAN 0x00798b60
 void Unk_00798b60_s::Set() { value = 0; }
 
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00798b70
+i32 LevelEditor::FindSceneId(char *name) {
+  for (i32 i = 0; i < 32; i++) {
+    if (NuStrICmp(scenes[i].name, name) == 0) {
+      return i;
+    }
+  }
+  return -1;
+}
+
 // FUNCTION: LEGOBATMAN 0x00798bb0
 void *LevelEditor::FindScene(char *name) {
   for (i32 i = 0; i < reset_pending; i++) {
@@ -1108,6 +1163,29 @@ void *LevelEditor::FindScene(char *name) {
     }
   }
   return NULL;
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00798c40
+i32 LevelEditor::IsSceneActive(void *scene) {
+  for (i32 i = 0; i < reset_pending; i++) {
+    if (scene == scenes[i].scene) {
+      return scenes[i].active;
+    }
+  }
+  return 0;
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00798c90
+i32 LevelEditor::IsEditable(i32 index) {
+  if (index == -1) {
+    return 1;
+  }
+  if ((u32)index <= 31 && (scenes[index].editable || !scenes[index].active)) {
+    return 1;
+  }
+  return 0;
 }
 
 struct Unk00798d40String {
@@ -1206,6 +1284,8 @@ struct PlaceableInterface {
   virtual void V3() = 0;
   virtual void *GetNextObject(void *object) = 0;
 
+  void *object_class; // 0x04
+
   Placeable *Find(char *name);
   i32 Find(char *name, Placeable **objects, i32 capacity);
   i32 DebugOutputObjects();
@@ -1248,6 +1328,11 @@ i32 PlaceableInterface::DebugOutputObjects() {
 }
 
 // from saga-pc editor/edlevelall.cpp
+struct ClassObject {
+  void *ed_class; // 0x00
+  void *object;   // 0x04
+};
+
 struct PlaceableHelper {
   struct ObjectType {
     char *name;
@@ -1260,6 +1345,8 @@ struct PlaceableHelper {
 
   void *GetNextObject(void *object);
   Placeable *Find(char *name);
+  i32 Find(char *name, Placeable **objects, i32 capacity);
+  i32 IsEditorObject(ClassObject &object);
 };
 
 // FUNCTION: LEGOBATMAN 0x007990a0
@@ -1291,6 +1378,31 @@ Placeable *PlaceableHelper::Find(char *name) {
     }
   }
   return NULL;
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00799190
+i32 PlaceableHelper::Find(char *name, Placeable **objects, i32 capacity) {
+  i32 count = 0;
+  for (i32 index = 0; index < object_type_count; index++) {
+    PlaceableInterface *object_interface = object_types[index].object_interface;
+    count += object_interface->Find(name, objects + count, capacity - count);
+  }
+  return count;
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x007991e0
+i32 PlaceableHelper::IsEditorObject(ClassObject &object) {
+  if (object.object != NULL) {
+    for (i32 index = 0; index < object_type_count; index++) {
+      if (object_types[index].object_interface->object_class ==
+          object.ed_class) {
+        return 1;
+      }
+    }
+  }
+  return 0;
 }
 
 // Value type ids registered by the class editor.

@@ -550,6 +550,34 @@ i32 FUN_004121f0(void *self, void *p2, void *p3) {
   return 0;
 }
 
+struct Owner00412f80 {
+  char pad0[0x418];
+  char *node; // 0x418
+  char pad41c[0x958 - 0x41c];
+  nuvec_s launch_origin; // 0x958
+  char pad964[0x9db - 0x964];
+  u8 context; // 0x9db
+};
+
+struct Object00412f80 {
+  Owner00412f80 *owner;
+  char pad4[0x25e - 4];
+  u16 flags; // 0x25e
+};
+
+// from saga-pc legogame/starwars_gameai.cpp (StarWars_MidSpecialMove_BigJump)
+// FUNCTION: LEGOBATMAN 0x00412f80
+i32 FUN_00412f80(void *system, void *packet, Object00412f80 *object) {
+  Owner00412f80 *owner = object->owner;
+  if (owner->context == 0x1f) {
+    owner->launch_origin = *(nuvec_s *)(owner->node + 4);
+    object->flags |= 0x4000;
+    return 1;
+  }
+  UnkAIReset((UnkAIResetView *)owner);
+  return 0;
+}
+
 static __inline i32 Stop413470(Packet00411d90 *packet, void *p2) {
   packet->movement_stopping_distance = 0.0f;
   UAT(p2, 0x25e, u16) |= 0x2000;

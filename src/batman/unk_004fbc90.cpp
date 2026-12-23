@@ -642,7 +642,9 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
 struct TorpBoltOwner {
   char pad0[0x80];
   NUVEC position; // 0x80
-  char pad8c[0x24c - 0x8c];
+  char pad8c[0x1dc - 0x8c];
+  f32 bounds_radius; // 0x1dc
+  char pad1e0[0x24c - 0x1e0];
   i8 player_index; // 0x24c
   char pad24d[0x964 - 0x24d];
   f32 f964; // 0x964
@@ -908,6 +910,15 @@ void Torpedo_UpdateBolt(TorpBolt *bolt) {
   if (bolt->time > 20.0f) {
     Bolt_End((struct bolt_s *)bolt, 1);
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x004fdbc0
+f32 Torpedo_Scale(TorpBolt *bolt) {
+  if (bolt != NULL && bolt->owner != NULL) {
+    f32 scale = bolt->owner->bounds_radius * 8.0;
+    return scale;
+  }
+  return 3.0f;
 }
 
 struct Unk004fdce0BoltSys {

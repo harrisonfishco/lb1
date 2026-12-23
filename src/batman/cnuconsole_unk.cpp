@@ -117,6 +117,19 @@ void CNuConsole::ExitNow(char *fmt, ...) {
   _exit(3);
 }
 
+// CNuConsole::WarningBox: the class in nu2api_types.h does not declare it yet,
+// so the this pointer is spelled out (same __cdecl code).
+// FUNCTION: LEGOBATMAN 0x0052e6a0
+void CNuConsole_WarningBox(CNuConsole *console, char *fmt, ...) {
+  if (fmt != NULL) {
+    va_list args;
+    va_start(args, fmt);
+    vsprintf(g_error_text, fmt, args);
+  }
+  sprintf(g_error_msg, "\n%s\n", g_error_text);
+  MessageBoxA(g_hwnd_0ad31c4, g_error_msg, "", MB_ICONWARNING);
+}
+
 // FUNCTION: LEGOBATMAN 0x0052e7b0
 void CNuConsole::SendWarning(char *fmt, ...) {
   if (fmt != NULL) {
@@ -471,6 +484,17 @@ extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags,
                                 colour, depth, stencil);
 }
 
+// FUNCTION: LEGOBATMAN 0x0052ffb0
+extern "C" void PCDeviceCreateCubeTexture(u32 edge_length, u32 levels,
+                                          u32 usage, i32 format, i32 pool,
+                                          void **texture, HANDLE *shared) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->CreateCubeTexture(
+      edge_length, levels, usage, (D3DFORMAT)format, (D3DPOOL)pool,
+      (IDirect3DCubeTexture9 **)texture, shared);
+}
+
 // FUNCTION: LEGOBATMAN 0x0052fff0
 // does not compile yet: C2061: syntax error : identifier 'PC_TEXTURE_RESOURCE'
 extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format,
@@ -497,6 +521,18 @@ extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
   g_unk009d6970 = device->CreateIndexBuffer(
       size, usage, (D3DFORMAT)format, (D3DPOOL)pool,
       (IDirect3DIndexBuffer9 **)resource, shared_handle);
+}
+
+// FUNCTION: LEGOBATMAN 0x00530070
+extern "C" void PCDeviceCreateOffscreenPlainSurface(u32 width, u32 height,
+                                                    i32 format, i32 pool,
+                                                    void **surface,
+                                                    HANDLE *shared) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->CreateOffscreenPlainSurface(
+      width, height, (D3DFORMAT)format, (D3DPOOL)pool,
+      (IDirect3DSurface9 **)surface, shared);
 }
 
 // FUNCTION: LEGOBATMAN 0x00530110
@@ -543,6 +579,23 @@ extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex,
       start_index, primitive_count);
 }
 
+// FUNCTION: LEGOBATMAN 0x00530260
+extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(
+    i32 type, u32 minimum_vertex, u32 vertex_count, u32 primitive_count,
+    const void *indices, i32 index_format, const void *vertices, u32 stride) {
+  extern i32 g_unk009d1088;
+  extern void *g_unk009d697c;
+  extern void *g_unk009d6980;
+  extern i32 g_unk009d6970;
+  ++g_unk009d1088;
+  g_unk009d6980 = NULL;
+  g_unk009d697c = NULL;
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  g_unk009d6970 = device->DrawIndexedPrimitiveUP(
+      (D3DPRIMITIVETYPE)type, minimum_vertex, vertex_count, primitive_count,
+      indices, (D3DFORMAT)index_format, vertices, stride);
+}
+
 // FUNCTION: LEGOBATMAN 0x005302f0
 extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count,
                                           const void *vertices, u32 stride) {
@@ -572,6 +625,42 @@ extern "C" void PCDeviceEvictManagedResources() {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
   extern i32 g_unk009d6970;
   g_unk009d6970 = device->EvictManagedResources();
+}
+
+// FUNCTION: LEGOBATMAN 0x005307a0
+extern "C" void PCDeviceGetStreamSource(u32 stream, void **buffer, u32 *offset,
+                                        u32 *stride) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->GetStreamSource(
+      stream, (IDirect3DVertexBuffer9 **)buffer, offset, stride);
+}
+
+// GLOBAL: LEGOBATMAN 0x009d0a48
+extern PC_VIEWPORT g_unk009d0a48;
+
+// FUNCTION: LEGOBATMAN 0x00530950
+extern "C" void NuPs2GetViewport(PC_VIEWPORT *viewport) {
+  if (viewport != NULL) {
+    viewport->x = g_unk009d0a48.x;
+    viewport->y = g_unk009d0a48.y;
+    viewport->width = g_unk009d0a48.width;
+    viewport->height = g_unk009d0a48.height;
+    memcpy(&viewport->min_z, &g_unk009d0a48.min_z, sizeof(viewport->min_z));
+    memcpy(&viewport->max_z, &g_unk009d0a48.max_z, sizeof(viewport->max_z));
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005309d0
+extern "C" void PCDeviceProcessVertices(u32 source_start, u32 destination_index,
+                                        u32 vertex_count, void *destination,
+                                        void *declaration, u32 flags) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = device->ProcessVertices(
+      source_start, destination_index, vertex_count,
+      (IDirect3DVertexBuffer9 *)destination,
+      (IDirect3DVertexDeclaration9 *)declaration, flags);
 }
 
 // FUNCTION: LEGOBATMAN 0x00530ca0
@@ -828,6 +917,16 @@ extern "C" void PCDeviceCreateVertexShader(const DWORD *function,
                                            IDirect3DVertexShader9 **shader) {
   IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
   g_unk009d6970 = device->CreateVertexShader(function, shader);
+}
+
+// FUNCTION: LEGOBATMAN 0x005301d0
+extern "C" void PCDeviceCreateVolumeTexture(u32 width, u32 height, u32 depth,
+                                            u32 levels, u32 usage, i32 format,
+                                            i32 pool, void **texture) {
+  IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009d08d8;
+  g_unk009d6970 = device->CreateVolumeTexture(
+      width, height, depth, levels, usage, (D3DFORMAT)format, (D3DPOOL)pool,
+      (IDirect3DVolumeTexture9 **)texture, NULL);
 }
 
 // FUNCTION: LEGOBATMAN 0x00530f70

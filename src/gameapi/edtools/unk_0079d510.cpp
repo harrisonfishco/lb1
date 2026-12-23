@@ -13,6 +13,8 @@ struct EdType {
   i32 size;            // 0x4
   void (*serialise)(); // 0x8
   void (*extra)();     // 0xc
+
+  void Serialise(EdStream &stream);
 };
 
 typedef void (*EdTypeSerialiseFn)(EdStream &stream, void *data, i32 size,
@@ -341,6 +343,7 @@ struct EdClass {     // size 0x28
   EdRef *FindTypeRef(char *member_name, i32 recursive);
   EdRef *FindTypeRef(i32 attributes, i32 recursive);
   i32 FindMember(EdMember *result, void *object, i32 attributes, i32 recursive);
+  i32 SerialiseObjectHeader(EdStream &stream, void *object);
 };
 
 static inline EdClass *GetClass(i32 id) {
@@ -408,6 +411,16 @@ void EdDefunctList::ReviveAll(i32 flags) {
   }
 }
 
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x0079dc00
+void EdType::Serialise(EdStream &stream) {
+  if (stream.BeginBlock("Type")) {
+    stream.SerialiseString(&name);
+    stream.SerialiseBuffer(&size, sizeof(size), 1);
+    stream.EndBlock();
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0079dc50
 void EdClass::SerialiseObject(EdStream &stream, void *object) {
   if (stream.BeginBlock("Object") == NULL)
@@ -438,6 +451,17 @@ void EdClass::SerialiseObject(EdStream &stream, void *object) {
     }
   }
   stream.EndBlock();
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x0079dde0
+i32 EdClass::SerialiseObjectHeader(EdStream &stream, void *object) {
+  u8 present = 0;
+  if (stream.mode == 2 && object != NULL) {
+    present = 1;
+  }
+  stream.SerialiseBuffer(&present, 1, 1);
+  return present;
 }
 
 // FUNCTION: LEGOBATMAN 0x0079de20
@@ -524,6 +548,32 @@ EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
   return NULL;
 }
 
+struct Unk_0079e130_Entry {
+  Unk_0079e130_Entry *next; // 0x0
+  i32 unk4;
+  EdString name; // 0x8
+
+  char *Name() { return name.data != NULL ? name.data + 1 : NULL; }
+};
+
+struct Unk_0079e130_s {
+  u8 pad0[0x18];
+  Unk_0079e130_Entry *first; // 0x18
+
+  Unk_0079e130_Entry *Unk_0079e130(const char *name);
+};
+
+// FUNCTION: LEGOBATMAN 0x0079e130
+Unk_0079e130_Entry *Unk_0079e130_s::Unk_0079e130(const char *name) {
+  Unk_0079e130_Entry *entry;
+  for (entry = first; entry != NULL; entry = entry->next) {
+    if (NuStrICmp(entry->Name(), name) == 0) {
+      break;
+    }
+  }
+  return entry;
+}
+
 // FUNCTION: LEGOBATMAN 0x0079e170
 i32 EdClass::FindMember(EdMember *result, void *object, i32 attributes,
                         i32 recursive) {
@@ -562,6 +612,38 @@ void EditorSettings::Serialise(EdStream &stream) {
   stream.SerialiseBuffer(&snap_terrain, sizeof(snap_terrain), 1);
 }
 
+struct nuhspecial_s {
+  void *scene;
+  void *special;
+  void *display_special;
+};
+
+void NuSpecialClear(nuhspecial_s *special) throw();
+
+extern u8 g_Placeable_CurrentLedFile;
+
+// saga: EdPlaceableBase (also in unk_007994c0.cpp).
+struct EdPlaceableBase {
+  virtual ~EdPlaceableBase();
+  u16 scene_id;
+  u8 led_file;
+  i32 attributes;
+  EdString name;
+  EdString params;
+  i32 reserved_14;
+  EdPlaceableBase()
+      : scene_id(0), led_file(g_Placeable_CurrentLedFile), attributes(0),
+        reserved_14(0) {}
+};
+
+struct SpecialObject : EdPlaceableBase {
+  nuhspecial_s special; // 0x18
+  SpecialObject();
+};
+
+// FUNCTION: LEGOBATMAN 0x0079e230
+SpecialObject::SpecialObject() { NuSpecialClear(&special); }
+
 struct Unk_0079e270 {
   u8 pad0[0x18];
   i32 unk18;
@@ -570,3 +652,25 @@ struct Unk_0079e270 {
 
 // FUNCTION: LEGOBATMAN 0x0079e270
 i32 *Unk_0079e270::Unk_0079e270_Get() { return &unk18; }
+
+struct EdRefConstruct : EdRef {
+  EdRefConstruct(char *type_name, char *member_name, i32 offset,
+                 i32 member_size, i32 member_attributes,
+                 EdControl *member_control, i32 group);
+};
+
+struct EdRefFog : EdRefConstruct {
+  EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size,
+           i32 member_attributes, EdControl *member_control);
+  virtual void *GetMemberObject(void *object);
+  virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
+  virtual void SetMemberData(void *object, i32 type, void *data, i32 size,
+                             i16 *changed);
+};
+
+// FUNCTION: LEGOBATMAN 0x0079e290
+EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset,
+                   i32 member_size, i32 member_attributes,
+                   EdControl *member_control)
+    : EdRefConstruct(type_name, member_name, offset, member_size,
+                     member_attributes, member_control, 0) {}

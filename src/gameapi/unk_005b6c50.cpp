@@ -1332,6 +1332,17 @@ i32 FUN_005b9aa0(Unk5b9aaObj *obj) {
   return total;
 }
 
+// FUNCTION: LEGOBATMAN 0x005b9c80
+void FUN_005b9c80(GIZOBSTACLE *obstacle) {
+  if (obstacle->flags90 & 0x800) {
+    obstacle->flags |= 0x4000;
+    GizObstacleUpdate_Proximity(obstacle);
+  } else if (!(obstacle->flags & 0x4000) &&
+             (!obstacle->parts->state || obstacle->parts->state == 4)) {
+    GizObstacle_PlayForwards(obstacle);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005b9cd0
 ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id) {
   // GLOBAL: LEGOBATMAN 0x00960030

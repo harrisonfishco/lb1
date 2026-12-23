@@ -656,6 +656,25 @@ void NuDisplayListDrawItems(void *items) {
   NuDisplayListExecute(items, CurrentItemTable);
 }
 
+struct Unk006f14e0SortPri {
+  u32 f0;
+  void *items;
+  char pad8[0x1c];
+};
+
+struct Unk006f14e0List {
+  char pad0[0x60];
+  i32 sort_count;
+  Unk006f14e0SortPri *sort_pris;
+};
+
+// FUNCTION: LEGOBATMAN 0x006f14e0
+void NuDisplayListDrawSortPris(Unk006f14e0List *display) {
+  for (i32 i = 0; i < display->sort_count; ++i) {
+    NuDisplayListExecute(display->sort_pris[i].items, CurrentItemTable);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006f15e0
 void NuDisplayListAddCmd87(void *state) {
   u8 *ptr = (u8 *)state;
@@ -1038,6 +1057,39 @@ i32 Unk006f1b70(Unk006f1b70Obj *a, Unk006f1b70Obj *b, u32 *cursor, u32 limit) {
   return 1;
 }
 
+struct Unk006f1c10Packet {
+  i32 count;
+  NUVEC4 values[1];
+};
+extern void FUN_00692d30(i32 a, i32 b, i32 c);
+
+struct Unk006f1bd0Packet {
+  i32 count;
+  i32 pad4;
+  NUVEC4 values[1];
+};
+
+// FUNCTION: LEGOBATMAN 0x006f1bd0
+void FUN_006f1bd0(void *arg) {
+  Unk006f1bd0Packet *packet = (Unk006f1bd0Packet *)arg;
+  NUVEC4 *values = packet->values;
+  i32 groups = (i32)((u32)packet->count + 3u) / 4;
+  for (i32 i = 0; i < groups && i < 32; ++i, ++values) {
+    FUN_00692d30(0x4e, i, (i32)values);
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006f1c10
+void FUN_006f1c10(void *arg) {
+  Unk006f1c10Packet *packet = (Unk006f1c10Packet *)arg;
+  i32 count = packet->count;
+  i32 i;
+  NUVEC4 *values = packet->values;
+  for (i = 0; i < count && i < 8; ++i, ++values) {
+    FUN_00692d30(0x4d, i, (i32)&values->x);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x006f1c50
 void PostShadowSelectHandlers(i32 mode) {
   switch (mode) {
@@ -1187,6 +1239,41 @@ void NuCameraGetGlobalParameters(NUMTX *mtx, f32 *fov, f32 *aspect,
   *near_clip = global_camera.near_clip;
   *far_clip = global_camera.far_clip;
   *portal_nearclip = global_camera.portal_nearclip;
+}
+
+struct Unk006f1ff0Entry {
+  NUCAMERA camera;
+  i32 camera_id;
+};
+// GLOBAL: LEGOBATMAN 0x009a2010
+extern Unk006f1ff0Entry *g_unk009a2010;
+// GLOBAL: LEGOBATMAN 0x029941f8
+extern Unk006f1ff0Entry g_unk029941f8[64];
+// GLOBAL: LEGOBATMAN 0x00b102e0
+extern i16 g_unk00b102e0;
+
+// FUNCTION: LEGOBATMAN 0x006f1ff0
+void FUN_006f1ff0(void) {
+  if (g_unk009a2010 != g_unk029941f8 + 64) {
+    g_unk009a2010->camera = global_camera;
+    g_unk009a2010->camera_id = g_unk00b102e0;
+    g_unk009a2010++;
+  } else {
+    Unk_006e40d0();
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x006f2030
+void FUN_006f2030(void) {
+  if (g_unk009a2010 != g_unk029941f8) {
+    g_unk009a2010--;
+    if (g_unk009a2010->camera_id != g_unk00b102e0) {
+      FUN_0072ffc0((Unk6f1ed0Cam *)&g_unk009a2010->camera, 0);
+      g_unk00b102e0 = g_unk009a2010->camera_id;
+    }
+  } else {
+    Unk_006e40d0();
+  }
 }
 
 NUMTX *NuCameraGetClippingMtx(void);
@@ -1845,6 +1932,23 @@ std::_Allocate<POST_VERTEX_SHADER_CACHE_ENTRY>(
 template Unk006f33b0Entry *std::_Allocate<Unk006f33b0Entry>(unsigned int,
                                                             Unk006f33b0Entry *);
 
+struct Unk006f3410Pool {
+  char programs[0x900];
+  u8 occupied[8];
+  void SetProgramOccupied(i32 index, bool set);
+};
+
+// FUNCTION: LEGOBATMAN 0x006f3410
+void Unk006f3410Pool::SetProgramOccupied(i32 index, bool set) {
+  i32 bit = index & 7;
+
+  if (set) {
+    occupied[index >> 3] |= 1 << bit;
+  } else {
+    occupied[index >> 3] &= ~(1 << bit);
+  }
+}
+
 struct Unk6e4dd0Tex;
 extern void FUN_006e4dd0(Unk6e4dd0Tex *t);
 
@@ -1853,6 +1957,28 @@ i32 Unk_006f3490(i32 a) { return a; }
 
 // FUNCTION: LEGOBATMAN 0x006f34e0
 i32 Unk_006f34e0(i32 a) { return a; }
+
+struct POST_SHADER_PROGRAM {
+  char pad[16];
+};
+struct POST_SHADER_PROGRAM_POOL {
+  POST_SHADER_PROGRAM programs[64];
+  u8 occupied[8];
+  i32 cursor;
+  POST_SHADER_PROGRAM *Allocate(void);
+  void SetProgramOccupied(i32 index, bool set);
+};
+
+// FUNCTION: LEGOBATMAN 0x006f3540
+void POST_SHADER_PROGRAM_POOL::SetProgramOccupied(i32 index, bool set) {
+  i32 bit = index & 7;
+
+  if (set) {
+    occupied[index >> 3] |= 1 << bit;
+  } else {
+    occupied[index >> 3] &= ~(1 << bit);
+  }
+}
 
 typedef struct Unk_006f3570_s {
   i32 value; // 0x0
@@ -1874,12 +2000,81 @@ void Unk_006f35b0(void) {}
 // FUNCTION: LEGOBATMAN 0x006f35e0
 void Unk_006f35e0(void) {}
 
+struct Unk006f35f0Pair {
+  u32 a;
+  u32 b;
+};
+
+// FUNCTION: LEGOBATMAN 0x006f35f0
+template Unk006f35f0Pair *
+std::_Copy_backward_opt<Unk006f35f0Pair *, Unk006f35f0Pair *,
+                        std::forward_iterator_tag>(
+    Unk006f35f0Pair *, Unk006f35f0Pair *, Unk006f35f0Pair *,
+    std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag,
+    std::_Range_checked_iterator_tag);
+
+struct Unk006f3620Pair {
+  u32 a;
+  u32 b;
+};
+
+// FUNCTION: LEGOBATMAN 0x006f3620
+template Unk006f3620Pair *
+std::_Copy_backward_opt<Unk006f3620Pair *, Unk006f3620Pair *,
+                        std::forward_iterator_tag>(
+    Unk006f3620Pair *, Unk006f3620Pair *, Unk006f3620Pair *,
+    std::forward_iterator_tag, std::_Nonscalar_ptr_iterator_tag,
+    std::_Range_checked_iterator_tag);
+
+// GLOBAL: LEGOBATMAN 0x00b102d4
+extern i32 g_unkb102d4;
+// GLOBAL: LEGOBATMAN 0x00b102d8
+extern u16 PCRndrAmbientId;
+// GLOBAL: LEGOBATMAN 0x00b102ec
+extern i32 PCRndrAmbientFlag;
+// GLOBAL: LEGOBATMAN 0x00b102f0
+extern f32 PCRndrAmbientR;
+// GLOBAL: LEGOBATMAN 0x00b102f4
+extern f32 PCRndrAmbientG;
+// GLOBAL: LEGOBATMAN 0x00b102f8
+extern f32 PCRndrAmbientB;
+// GLOBAL: LEGOBATMAN 0x029f1b40
+extern NUVEC g_unk029f1b40;
+
+static inline void SetAmbientIntensity_006f3650(const NUVEC *colour) {
+  PCRndrAmbientR = colour->x;
+  PCRndrAmbientG = colour->y;
+  PCRndrAmbientB = colour->z;
+  ++g_unkb102d4;
+  ++PCRndrAmbientId;
+  PCRndrAmbientFlag = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006f3650
+static void PcSetAmbientLight(const NUVEC *colour) {
+  g_unk029f1b40 = *colour;
+  SetAmbientIntensity_006f3650(colour);
+}
+
+// Keeps PcSetAmbientLight alive and static until its caller is in this file.
+void Unk_InlineUser_006f3650(const NUVEC *colour) { PcSetAmbientLight(colour); }
+
 // FUNCTION: LEGOBATMAN 0x006f3720
 void FUN_006f3720(void) {
   memset(g_unk00b10ad8, 0, 0x700);
   for (int i = 0; i != 32; i++) {
     g_unk0299656c[i] = 0;
     FUN_006e4dd0((Unk6e4dd0Tex *)&g_unk00b10ad8[i]);
+  }
+}
+
+extern void FUN_006e47f0(void *tex);
+
+// FUNCTION: LEGOBATMAN 0x006f3770
+void FUN_006f3770(void) {
+  for (i32 i = 0; i != 32; ++i) {
+    g_unk0299656c[i] = 0;
+    FUN_006e47f0(&g_unk00b10ad8[i]);
   }
 }
 
@@ -1989,6 +2184,16 @@ static inline i32 Contains006f3890(Unk006f3890Tex *record) {
   return index >= 0 && index < 16;
 }
 
+struct Unk6e5060Out;
+void FUN_006e5060(Unk6e5060Out *out, i32 tex_id);
+
+// FUNCTION: LEGOBATMAN 0x006f3830
+nueffecttex_s *FUN_006f3830(i32 tex_id) {
+  nueffecttex_s *tex = NuEffectTexAlloc();
+  FUN_006e5060((Unk6e5060Out *)tex, tex_id);
+  return tex;
+}
+
 // FUNCTION: LEGOBATMAN 0x006f3890
 void *FUN_006f3890(i32 tex_id) {
   Unk006f3890Tex *texture = NuTextureGetDimensions(tex_id);
@@ -2057,6 +2262,16 @@ nueffecttex_s *Unk006f3990(u32 div, i32 levels, i32 usage) {
   Unk6f3990Tex *t = (Unk6f3990Tex *)tex;
   t->flags = (t->flags & 0xffffdbff) | 0x1b00;
   return tex;
+}
+
+extern void PCGraphicsResizeEffectTexture(Unk6e4dd0Tex *texture, i32 width,
+                                          i32 height, i32 levels);
+
+// FUNCTION: LEGOBATMAN 0x006f3ad0
+void PCGraphicsResizeEffectTextureToScreen(Unk6e4dd0Tex *texture, u32 divisor,
+                                           i32 levels) {
+  PCGraphicsResizeEffectTexture(texture, g_unk009d0a10 / divisor,
+                                g_unk009d0a14 / divisor, levels);
 }
 
 // FUNCTION: LEGOBATMAN 0x006f3b10
@@ -2223,11 +2438,6 @@ extern i32 PCFogEnabled;
 
 extern f32 g_rndr_global_specular;
 extern NUVEC g_rndr_ambient;
-extern u16 PCRndrAmbientId;
-extern i32 PCRndrAmbientFlag;
-extern f32 PCRndrAmbientR;
-extern f32 PCRndrAmbientG;
-extern f32 PCRndrAmbientB;
 
 struct VtxElem {
   unsigned short stream;
@@ -3121,16 +3331,6 @@ void PCFogSetMode(i32 enable, i32 mode) {
   }
 }
 
-struct POST_SHADER_PROGRAM {
-  char pad[16];
-};
-struct POST_SHADER_PROGRAM_POOL {
-  POST_SHADER_PROGRAM programs[64];
-  u8 occupied[8];
-  i32 cursor;
-  POST_SHADER_PROGRAM *Allocate(void);
-};
-
 struct Unk006f6730Iter {
   struct View {
     char pad0[8];
@@ -3468,8 +3668,6 @@ extern PrimMtl *g_unk029de420;
 extern u8 g_unk029dcc13;
 // GLOBAL: LEGOBATMAN 0x029f44d0
 extern PartList_s g_unk029f44d0;
-// GLOBAL: LEGOBATMAN 0x00b102d4
-extern i32 g_unkb102d4;
 // GLOBAL: LEGOBATMAN 0x00b102d2
 extern u16 g_unkb102d2;
 // GLOBAL: LEGOBATMAN 0x00b104a4
@@ -4133,6 +4331,27 @@ i32 Unk006f68d0Iter::Diff(const Unk006f68d0Iter &other) const {
   return ptr - other.ptr;
 }
 
+struct Unk006f69b0Cont {
+  int f0;
+  char *lo;
+  char *hi;
+};
+
+struct Unk006f6900Iter {
+  Unk006f69b0Cont *cont;
+  char *ptr;
+  Unk006f6900Iter(char *p, Unk006f69b0Cont *c);
+};
+
+// FUNCTION: LEGOBATMAN 0x006f6900
+Unk006f6900Iter::Unk006f6900Iter(char *p, Unk006f69b0Cont *c) : cont(0) {
+  if (c == 0 || c->lo > p || p > c->hi) {
+    __invalid_parameter_noinfo();
+  }
+  cont = c;
+  ptr = p;
+}
+
 struct Unk006f6940Iter {
   void *cont;
   char *ptr;
@@ -4147,11 +4366,20 @@ int Unk006f6940Iter::Diff(const Unk006f6940Iter &o) {
   return (ptr - o.ptr) >> 3;
 }
 
-struct Unk006f69b0Cont {
-  int f0;
-  char *lo;
-  char *hi;
+struct Unk006f6970Iter {
+  Unk006f69b0Cont *cont;
+  char *ptr;
+  Unk006f6970Iter(char *p, Unk006f69b0Cont *c);
 };
+
+// FUNCTION: LEGOBATMAN 0x006f6970
+Unk006f6970Iter::Unk006f6970Iter(char *p, Unk006f69b0Cont *c) : cont(0) {
+  if (c == 0 || c->lo > p || p > c->hi) {
+    __invalid_parameter_noinfo();
+  }
+  cont = c;
+  ptr = p;
+}
 
 struct Unk006f69b0Iter {
   Unk006f69b0Cont *cont;
@@ -4268,6 +4496,26 @@ void __stdcall Unk_006f6bf0(i32 a) {}
 // FUNCTION: LEGOBATMAN 0x006f6c20
 void __stdcall Unk_006f6c20(i32 a) {}
 
+struct Unk006f6c30Pair {
+  u32 a;
+  u32 b;
+};
+
+// FUNCTION: LEGOBATMAN 0x006f6c30
+template Unk006f6c30Pair *
+stdext::_Unchecked_move_backward<Unk006f6c30Pair *, Unk006f6c30Pair *>(
+    Unk006f6c30Pair *, Unk006f6c30Pair *, Unk006f6c30Pair *);
+
+struct Unk006f6c70Pair {
+  u32 a;
+  u32 b;
+};
+
+// FUNCTION: LEGOBATMAN 0x006f6c70
+template Unk006f6c70Pair *
+stdext::_Unchecked_move_backward<Unk006f6c70Pair *, Unk006f6c70Pair *>(
+    Unk006f6c70Pair *, Unk006f6c70Pair *, Unk006f6c70Pair *);
+
 // FUNCTION: LEGOBATMAN 0x006f6cb0
 u32 *CopyPairs(u32 *first, u32 *last, u32 *dest) {
   for (; first != last; first += 2, dest += 2) {
@@ -4333,6 +4581,26 @@ void FUN_006f6d20(void) {
         }
       }
     }
+  }
+}
+
+void NuTexDestroyId(i32 texture_id);
+// The pool's bookkeeping, right after its 16 records.
+struct Unk006f6dc0Pool {
+  u8 occupied[4];
+  i32 cursor;
+};
+// GLOBAL: LEGOBATMAN 0x029dd980
+extern Unk006f6dc0Pool g_unk029dd980;
+
+// FUNCTION: LEGOBATMAN 0x006f6dc0
+void FUN_006f6dc0(void *, i32 texture_id) {
+  Unk006f3890Tex *texture = NuTextureGetDimensions(texture_id);
+  if (texture != NULL) {
+    NuTexDestroyId(texture_id);
+    i32 index = texture - g_Unk029dd080;
+    g_unk029dd980.occupied[index >> 3] &= ~(1 << (index & 7));
+    g_unk029dd980.cursor = index;
   }
 }
 
@@ -5488,6 +5756,82 @@ PairIterPostInc2 PairIterPostInc2::PostInc(int) {
   return tmp;
 }
 
+struct Unk006fa350Iter {
+  Unk006f69b0Cont *cont;
+  char *ptr;
+  Unk006fa350Iter(char *p, Unk006f69b0Cont *c);
+};
+
+// FUNCTION: LEGOBATMAN 0x006fa350
+Unk006fa350Iter::Unk006fa350Iter(char *p, Unk006f69b0Cont *c) : cont(0) {
+  if (c == 0 || c->lo > p || p > c->hi) {
+    __invalid_parameter_noinfo();
+  }
+  cont = c;
+  ptr = p;
+}
+
+struct Unk006fa390Iter {
+  Unk006f69b0Cont *cont;
+  char *ptr;
+  Unk006fa390Iter(char *p, Unk006f69b0Cont *c);
+};
+
+// FUNCTION: LEGOBATMAN 0x006fa390
+Unk006fa390Iter::Unk006fa390Iter(char *p, Unk006f69b0Cont *c) : cont(0) {
+  if (c == 0 || c->lo > p || p > c->hi) {
+    __invalid_parameter_noinfo();
+  }
+  cont = c;
+  ptr = p;
+}
+
+struct Unk006fa3d0Iter {
+  Unk006f69b0Cont *cont;
+  char *ptr;
+  Unk006fa3d0Iter &operator+=(int n) {
+    if (cont == 0) {
+      __invalid_parameter_noinfo();
+    }
+    char *p = ptr + n * 8;
+    if (p > cont->hi || p < cont->lo) {
+      __invalid_parameter_noinfo();
+    }
+    ptr += n * 8;
+    return *this;
+  }
+  Unk006fa3d0Iter operator+(int n) const;
+};
+
+// FUNCTION: LEGOBATMAN 0x006fa3d0
+Unk006fa3d0Iter Unk006fa3d0Iter::operator+(int n) const {
+  Unk006fa3d0Iter tmp = *this;
+  return tmp += n;
+}
+
+struct Unk006fa410Iter {
+  Unk006f69b0Cont *cont;
+  char *ptr;
+  Unk006fa410Iter &operator+=(int n) {
+    if (cont == 0) {
+      __invalid_parameter_noinfo();
+    }
+    char *p = ptr + n * 8;
+    if (p > cont->hi || p < cont->lo) {
+      __invalid_parameter_noinfo();
+    }
+    ptr += n * 8;
+    return *this;
+  }
+  Unk006fa410Iter operator+(int n) const;
+};
+
+// FUNCTION: LEGOBATMAN 0x006fa410
+Unk006fa410Iter Unk006fa410Iter::operator+(int n) const {
+  Unk006fa410Iter tmp = *this;
+  return tmp += n;
+}
+
 // FUNCTION: LEGOBATMAN 0x006fa470
 void FUN_006fa470(Pair8 *first, Pair8 *last, const Pair8 *value) {
   while (first != last) {
@@ -5554,8 +5898,68 @@ struct Unk006fa630Src {
 // FUNCTION: LEGOBATMAN 0x006fa530
 void Unk_006fa530(void) {}
 
+struct Unk006fa540Pair {
+  u32 a;
+  u32 b;
+};
+
+// FUNCTION: LEGOBATMAN 0x006fa540
+template Unk006fa540Pair *
+stdext::_Unchecked_move_backward<Unk006fa540Pair *, Unk006fa540Pair *>(
+    Unk006fa540Pair *, Unk006fa540Pair *, Unk006fa540Pair *);
+
 // FUNCTION: LEGOBATMAN 0x006fa580
 void Unk_006fa580(void) {}
+
+struct Unk006fa590Pair {
+  u32 a;
+  u32 b;
+};
+
+// FUNCTION: LEGOBATMAN 0x006fa590
+template Unk006fa590Pair *
+stdext::_Unchecked_move_backward<Unk006fa590Pair *, Unk006fa590Pair *>(
+    Unk006fa590Pair *, Unk006fa590Pair *, Unk006fa590Pair *);
+
+// The 6-argument view of CopyPairs/CopyPairs2 (defined above with the three
+// they read), as the STL's _Uninit_move passes them.
+struct Unk006fa5d0Tag {
+  char c;
+};
+// The empty iterator-category tag of the STL's _Ptr_cat: passed uninitialised.
+struct Unk006fa5d0Cat {};
+static inline Unk006fa5d0Cat Unk006fa5d0PtrCat(u32 *const &) {
+  Unk006fa5d0Cat cat;
+  return cat;
+}
+u32 *CopyPairs(u32 *first, u32 *last, u32 *dest, void *al, Unk006fa5d0Cat cat,
+               Unk006fa5d0Tag t);
+u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *al, Unk006fa5d0Cat cat,
+                Unk006fa5d0Tag t);
+
+static inline u32 *Unk006fa5d0UninitMove(u32 *first, u32 *last, u32 *dest,
+                                         void *al, Unk006fa5d0Cat cat) {
+  Unk006fa5d0Tag t;
+  t.c = 0;
+  return CopyPairs(first, last, dest, al, cat, t);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fa5d0
+u32 *FUN_006fa5d0(u32 *first, u32 *last, u32 *dest, void *al) {
+  return Unk006fa5d0UninitMove(first, last, dest, al, Unk006fa5d0PtrCat(last));
+}
+
+static inline u32 *Unk006fa600UninitMove(u32 *first, u32 *last, u32 *dest,
+                                         void *al, Unk006fa5d0Cat cat) {
+  Unk006fa5d0Tag t;
+  t.c = 0;
+  return CopyPairs2(first, last, dest, al, cat, t);
+}
+
+// FUNCTION: LEGOBATMAN 0x006fa600
+u32 *FUN_006fa600(u32 *first, u32 *last, u32 *dest, void *al) {
+  return Unk006fa600UninitMove(first, last, dest, al, Unk006fa5d0PtrCat(last));
+}
 
 // FUNCTION: LEGOBATMAN 0x006fa630
 i32 FUN_006fa630(Unk006fa630Src *src) {

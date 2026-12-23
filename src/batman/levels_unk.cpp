@@ -605,6 +605,23 @@ void DeathStarBattleDReset(WORLDINFO_s *) {
   memset(&trenchrun, 0, sizeof(trenchrun));
 }
 
+struct GameObject_s;
+struct GIZMOBLOWUP_s;
+GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
+GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
+// GLOBAL: LEGOBATMAN 0x009cead8
+extern GameObject_s *g_unk009cead8;
+// GLOBAL: LEGOBATMAN 0x009ceadc
+extern GIZMOBLOWUP_s *g_unk009ceadc;
+extern nuhspecial_s g_unk009ceae0;
+
+// FUNCTION: LEGOBATMAN 0x0050a380
+void RoofBottoms_B_Reset(WORLDINFO_s *world) {
+  g_unk009cead8 = GetNamedGameObject(world->aiSys2bf8, "rcCopter_gre_1");
+  g_unk009ceadc = GizmoBlowUp_FindByName(world, "SilverSAFE11");
+  NuSpecialFind(world->scn140, &g_unk009ceae0, "heli_bomb", 0);
+}
+
 extern void *g_unk00acb71c;
 extern u8 g_unk009f7808[4];
 
@@ -843,8 +860,17 @@ struct View_00510220 {
   char pad0[0x28];
   f32 f28;
 };
+// GLOBAL: LEGOBATMAN 0x009cef58
 extern View_00510220 *g_unk009cef58;
+// GLOBAL: LEGOBATMAN 0x009cef4c
 extern const char *g_unk009cef4c;
+// GLOBAL: LEGOBATMAN 0x009cef50
+extern nuvec_s *g_unk009cef50;
+// GLOBAL: LEGOBATMAN 0x009cef54
+extern f32 g_unk009cef54;
+// GLOBAL: LEGOBATMAN 0x009cef5c
+extern GIZAIMESSAGE_s *g_unk009cef5c;
+extern nuvec_s v000;
 
 struct Unk0050b6a0V3 {
   f32 x, y, z;
@@ -1050,6 +1076,16 @@ extern i32 g_unk0094574c, g_unk00945750, g_unk00945754;
 Unk5103a0Obj *FUN_0072afd0(void);
 i32 FUN_0050be00(f32 sin);
 
+// FUNCTION: LEGOBATMAN 0x00510290
+void EvilSlums_A_Reset(WORLDINFO_s *) {
+  g_unk009cef58 =
+      (View_00510220 *)CheckGizAIMessage(gizaimessagesys, "LapCounter", 0);
+  g_unk009cef5c = CheckGizAIMessage(gizaimessagesys, "RaceComplete", 0);
+  g_unk009cef54 = 0.15f;
+  g_unk009cef4c = "0/3";
+  g_unk009cef50 = &v000;
+}
+
 // FUNCTION: LEGOBATMAN 0x00510300
 void Unk_00510300(void) {}
 
@@ -1087,9 +1123,23 @@ extern char g_unk009ca300[];
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 extern i16 g_unk0093653c;
+// GLOBAL: LEGOBATMAN 0x009cec78
 extern Unk0050b6a0Obj *g_unk009cec78;
+// GLOBAL: LEGOBATMAN 0x009ceaec
 extern Unk0050b6a0Obj *g_unk009ceaec;
 extern f32 g_unk0094562c;
+
+// FUNCTION: LEGOBATMAN 0x0050a9a0
+void FUN_0050a9a0(void) {
+  if (g_unk009cec78 != NULL) {
+    NuDynamicLight::destroy((NuDynamicLight *)g_unk009cec78);
+    g_unk009cec78 = NULL;
+  }
+  if (g_unk009ceaec != NULL) {
+    NuDynamicLight::destroy((NuDynamicLight *)g_unk009ceaec);
+    g_unk009ceaec = NULL;
+  }
+}
 
 struct __declspec(align(16)) View50b7f0Vec {
   f32 x, y, z, w;
@@ -4748,6 +4798,18 @@ void FUN_0060ecd0(WORLDINFO_s *scene) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x0060ed60
+void *LevObj_FindByPlatID(WORLDINFO_s *world, i32 platform_id) {
+  LEVEL_OBJECT_RUNTIME_s *object = world->lev_objs;
+  i32 i;
+  for (i = 0; i < LEVELOBJECTCOUNT; ++i, ++object) {
+    if (object->platform_id == platform_id) {
+      return object;
+    }
+  }
+  return NULL;
+}
+
 // from saga-pc legoapi/levels.cpp
 // FUNCTION: LEGOBATMAN 0x0060eda0
 char *LevelObject_FindNameFromIndex(i32 index) {
@@ -4995,6 +5057,19 @@ void LC_AL_backb(NUFPAR *parser) {
 // FUNCTION: LEGOBATMAN 0x0060d8d0
 void LC_BL_fix_strobing_anims(NUFPAR *parser) {
   levelconfig_ldata->flags |= 0x100;
+}
+
+// FUNCTION: LEGOBATMAN 0x0060dce0
+static void FUN_0060dce0(NUFPAR *parser, u32 flag) {
+  levelconfig_ldata->flags |= flag;
+  if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0)
+    levelconfig_ldata->flags &= ~flag;
+}
+
+// Keeps FUN_0060dce0 alive and static until a caller of it is in this file.
+void Unk_InlineUser_0060dce0(NUFPAR *parser, u32 a, u32 b) {
+  FUN_0060dce0(parser, a);
+  FUN_0060dce0(parser, b);
 }
 
 // FUNCTION: LEGOBATMAN 0x0060dd20
@@ -5390,6 +5465,24 @@ static i32 FUN_0060f420(i32 id, f32 t, i32 idx) {
 // 0x0060f4c0, 0x0060f510) are in this file.
 i32 Unk_InlineUser_0060f420(i32 id, f32 t, i32 idx) {
   return FUN_0060f420(id, t, idx);
+}
+
+// FUNCTION: LEGOBATMAN 0x0060f490
+void FUN_0060f490(i32 id, i32 idx, f32 t) {
+  if (FUN_0060f420(id, t, idx)) {
+    FUN_0060eff0(g_unk00960894);
+  }
+}
+
+void *NewCutScene(void *a, void *cutscene_sys, char *name, i32 b);
+
+// FUNCTION: LEGOBATMAN 0x0060f510
+i32 FUN_0060f510(i32 id, i32 idx, f32 t, char *name) {
+  if (FUN_0060f420(id, t, idx)) {
+    NewCutScene(NULL, g_unk00960894->cutscene_sys, name, 1);
+    return 1;
+  }
+  return 0;
 }
 
 extern i32 g_unk00aca950;

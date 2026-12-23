@@ -12,6 +12,27 @@
 // FUNCTION: LEGOBATMAN 0x0069ae20
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
+struct ShaderMtlFilterDesc {
+  u8 pad0[0x1b8];
+  u32 layer_flags; // 0x1b8
+};
+
+struct ShaderMtlFilterView {
+  ShaderMtlFilterDesc *descriptor; // 0x0
+  u8 pad4[0x10 - 4];
+  u8 variant10; // 0x10
+  u8 pad11[0x16 - 0x11];
+  u8 variant16; // 0x16
+  bool LacksVariantAndLayerFlag12() const;
+};
+
+// FUNCTION: LEGOBATMAN 0x0069ae40
+bool ShaderMtlFilterView::LacksVariantAndLayerFlag12() const {
+  i32 flagged = variant10 != 0 || variant16 != 0 ||
+                (descriptor->layer_flags & 0x1000) != 0;
+  return (u8)flagged == 0;
+}
+
 struct nushadermtldesc_s;
 struct numtl_s;
 
@@ -66,6 +87,14 @@ class ShaderBuilderGen {
 public:
   u8 pad4[0x100];
   char include_directories[0x100]; // 0x104
+  u8 pad204[4];
+  ShaderParserNode *parsed_source; // 0x208
+  u8 pad20c[0xca0 - 0x20c];
+  ShaderCompilerBufferAllocator source_buffer; // 0xca0
+  u8 padcac[0xcb0 - 0xcac];
+  u8 parser_memory[4]; // 0xcb0
+
+  bool LoadFile(const char *name);
 
   ShaderParserNode *ParseFile(const char *filename,
                               ShaderCompilerBufferAllocator *input, i32 offset,
@@ -160,6 +189,13 @@ ShaderBuilderGen::ParseFile(const char *filename,
 void ShaderBuilderGen::buildHeader(ShaderMtlDescFilter const *filter,
                                    PreInterpretor &interp) {}
 #endif
+
+// FUNCTION: LEGOBATMAN 0x0069c710
+bool ShaderBuilderGen::LoadFile(const char *name) {
+  parsed_source = ParseFile(name, &source_buffer, 0x10400,
+                            (VirtualStackAllocator *)parser_memory);
+  return parsed_source != NULL;
+}
 
 struct ShaderBlob;
 

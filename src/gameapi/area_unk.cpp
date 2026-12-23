@@ -1875,6 +1875,22 @@ i32 AreaFromMiniKitID(i32 minikitId) {
   return -1;
 }
 
+struct AreaBuildUpSave {
+  u8 true_hero_complete[2]; // 0x0
+  u8 pad2[0xc - 2];
+};
+
+// FUNCTION: LEGOBATMAN 0x005fc390
+void Areas_CompleteAllBuildUps(AreaBuildUpSave *save) {
+  if (save == NULL) {
+    return;
+  }
+  for (i32 i = 0; i < AREACOUNT; ++i) {
+    save[i].true_hero_complete[0] = 1;
+    save[i].true_hero_complete[1] = 1;
+  }
+}
+
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_area_unk(f32 *v, f32 a, i32 i) {

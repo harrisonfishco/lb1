@@ -153,6 +153,23 @@ extern i32 g_unk009ccad8;
 // FUNCTION: LEGOBATMAN 0x004dbe60
 void Unk_004dbe60(void) { g_unk009ccad8 = 1; }
 
+// GLOBAL: LEGOBATMAN 0x00ad6974
+extern i32 g_unk00ad6974;
+
+// FUNCTION: LEGOBATMAN 0x004dc880
+static void GetHubPromptColour(i32 *red, i32 *green, i32 *blue) {
+  *red = g_unk00ad6974 != 0 ? g_unk00943840 : g_unk00943834;
+  *green = g_unk00ad6974 != 0 ? g_unk00943844 : g_unk00943838;
+  *blue = g_unk00ad6974 != 0 ? g_unk00943848 : g_unk0094383c;
+}
+
+// Keeps GetHubPromptColour alive and static (the exe has no direct call to it).
+void Unk_InlineUser_004dc880(i32 *a, i32 *b, i32 *c) {
+  GetHubPromptColour(a, b, c);
+  GetHubPromptColour(b, c, a);
+  GetHubPromptColour(c, a, b);
+}
+
 // STUB: LEGOBATMAN 0x004dc8e0
 void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0,
                            i32 back0, i32 alternate0, i32 selecting0,
@@ -983,6 +1000,12 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 extern f32 g_unk00a96028, g_unk009437cc, g_unk009437d0;
 extern char **TTab;
 extern i16 g_unk009cd9d4;
+
+// FUNCTION: LEGOBATMAN 0x004de7a0
+f32 FUN_004de7a0(void) {
+  i32 angle = (i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0f * 65536.0);
+  return (f32)(NuSinApprox(angle) * (f64)0.2f + 0.5);
+}
 
 // FUNCTION: LEGOBATMAN 0x004de800
 void FUN_004de800(f32 a) {

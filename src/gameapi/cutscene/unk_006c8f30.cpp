@@ -149,6 +149,47 @@ i32 instNuGCutSceneIsFinished(void *cutscene) {
   return bit;
 }
 
+struct CsTimeScene {
+  i32 version;
+  u8 pad4[4];
+  f32 duration;
+  u8 padc[0x42 - 0xc];
+  u16 total_stream_frames;
+};
+struct CsTimeInst {
+  u8 pad0[0x58];
+  CsTimeScene *scene;
+  CsTimeScene *saved_scene;
+  u8 pad60[0x90 - 0x60];
+  f32 current_frame;
+  u8 pad94[4];
+  f32 rate;
+  u8 pad9c[0xe0 - 0x9c];
+  f32 accumulated_duration;
+};
+
+// FUNCTION: LEGOBATMAN 0x006c92c0
+f32 instCutSceneTimeElapsed(CsTimeInst *instance) {
+  if (instance == 0 || instance->scene == 0) {
+    return 0.0f;
+  }
+  if (instance->rate == 0.0f) {
+    return 0.0f;
+  }
+  return NuFdiv(instance->accumulated_duration + instance->current_frame - 1.0,
+                instance->rate);
+}
+
+// FUNCTION: LEGOBATMAN 0x006c9320
+f32 instNuGCutSceneTotalTime(CsTimeInst *instance) {
+  if (instance == 0 || instance->scene == 0 || instance->scene->version < 10 ||
+      instance->rate == 0.0f) {
+    return 0.0f;
+  }
+  return NuFdiv((f32)instance->saved_scene->total_stream_frames,
+                instance->rate);
+}
+
 struct Unk006c9390CutScene {
   u8 pad0[0x88];
   u32 flags0 : 2;
@@ -190,6 +231,45 @@ void instNuGCutSceneEndButNotSystems(Unk006c93b0CutScene *cs) {
   cs->flags88 = (cs->flags88 & ~2) | 0x1000;
   if (cs->aux && cs->aux->b9 >= 0)
     g_Unk00ad7555 = 0;
+}
+
+struct CsCamTarget {
+  void *target;
+  f32 start_frame;
+  f32 duration;
+  i8 target_index;
+  u8 padd[3];
+};
+struct CsCamState {
+  u8 flags;
+  u8 event_index;
+  u8 pad2[2];
+};
+struct CsCamInst {
+  CsCamTarget *targets;
+  CsCamState *states;
+  u8 state_index;
+  u8 camera_index;
+  u8 next_target_index;
+  u8 target_capacity;
+  u8 target_count;
+};
+struct CsCamOwner {
+  u8 pad0[0x9c];
+  CsCamInst *camera_instance;
+};
+
+// FUNCTION: LEGOBATMAN 0x006c94b0
+void instNuGCutSceneAllocCameraTargets(CsCamOwner *instance, i32 count,
+                                       CsVariptr *buffer) {
+  CsCamInst *camera = instance->camera_instance;
+  if (camera != 0 && count != 0) {
+    camera->target_capacity = count;
+    buffer->addr = (buffer->addr + 15) & ~15;
+    camera->targets = (CsCamTarget *)buffer->addr;
+    buffer->addr += count * sizeof(CsCamTarget);
+    memset(camera->targets, 0, count * sizeof(CsCamTarget));
+  }
 }
 
 struct Unk006c9c40Bounds {
@@ -375,6 +455,33 @@ ActInst *instNuGCutSceneFindActive(char *name) {
   }
   Unk_006c8d40(name);
   return NULL;
+}
+
+struct CsUserView {
+  u32 pad0;
+  i32 f4;
+  i32 f8;
+};
+
+// FUNCTION: LEGOBATMAN 0x006c9540
+i32 Unk_006c9540(CsUserView *a, CsUserView *b) {
+  return a != NULL && b != NULL && a->f8 == b->f8 && a->f4 == b->f4;
+}
+
+// FUNCTION: LEGOBATMAN 0x006c95d0
+i32 instNuGCutSceneAddCamTgt(CsCamOwner *owner, void *target, f32 start_frame,
+                             f32 duration, i8 target_index) {
+  CsCamInst *camera = owner->camera_instance;
+  CsCamTarget *entry;
+  if (camera == NULL || camera->target_count >= camera->target_capacity) {
+    return 0;
+  }
+  entry = &camera->targets[camera->target_count++];
+  entry->target = target;
+  entry->start_frame = start_frame;
+  entry->duration = duration;
+  entry->target_index = target_index;
+  return 1;
 }
 
 struct SwBounds {
@@ -722,4 +829,31 @@ static Unk006c9ca0Out *Unk_006c9ca0(u32 *arena, i32 *count) {
 // is matched.
 Unk006c9ca0Out *__fastcall Unk_InlineUser_006c9ca0(u32 *arena, i32 *count) {
   return Unk_006c9ca0(arena, count);
+}
+
+struct CsCamStartSys {
+  u32 count;
+  u8 pad4[0x10 - 4];
+  u8 starting_camera;
+};
+
+// FUNCTION: LEGOBATMAN 0x006c9d40
+static void CutCameraSysStart(CsCamInst *state, CsCamStartSys *system) {
+  u32 i;
+  state->state_index = 0;
+  state->camera_index = system->starting_camera;
+  state->next_target_index = 0;
+  for (i = 0; i < system->count; ++i) {
+    CsCamState *camera_state = &state->states[i];
+    camera_state->flags &= ~2;
+    camera_state->event_index = 0;
+  }
+}
+
+// Keeps CutCameraSysStart alive and static until its caller (0x006cf190,
+// gcutscn.cpp) can share it.
+void Unk_InlineUser_006c9d40(CsCamInst *a, CsCamStartSys *b, CsCamInst *c,
+                             CsCamStartSys *d) {
+  CutCameraSysStart(a, b);
+  CutCameraSysStart(c, d);
 }

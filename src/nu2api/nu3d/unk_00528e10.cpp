@@ -159,6 +159,22 @@ void FUN_00528eb0(void) {
   FUN_006e6320();
 }
 
+class CD3DCore {
+public:
+  void SetNextDisplayMode(unsigned int width, unsigned int height,
+                          unsigned int depth);
+  void BuildDeviceFromResolution(i32 reposition);
+};
+extern u8 g_unk009d0f34;
+
+// FUNCTION: LEGOBATMAN 0x00528f70
+extern "C" void PCDeviceSetMode(u32 width, u32 height, u32 refresh,
+                                i32 windowed, i32 reposition_window) {
+  ((CD3DCore *)&g_d3dCoreGrab)->SetNextDisplayMode(width, height, refresh);
+  g_unk009d0f34 = windowed == 1;
+  ((CD3DCore *)&g_d3dCoreGrab)->BuildDeviceFromResolution(reposition_window);
+}
+
 // GLOBAL: LEGOBATMAN 0x009d0f08
 extern i32 g_unk009d0f08;
 
@@ -520,6 +536,57 @@ void SetGamma_005299b0(f32 gamma) {
   NuThreadCriticalSectionBegin(g_unk009d58f4);
   PCDeviceSetGammaRamp(&ramp);
   NuThreadCriticalSectionEnd(g_unk009d58f4);
+}
+
+extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels,
+                                      u32 usage, i32 format, i32 pool,
+                                      void **texture);
+
+// FUNCTION: LEGOBATMAN 0x00529b10
+extern "C" void PCTextureCreate(i32 format, u32 width, u32 height, u32 levels,
+                                i32 render_target, void **texture) {
+  if (render_target == 0) {
+    PCDeviceCreateTexture(width, height, levels, 0, format, 1, texture);
+  } else {
+    PCDeviceCreateTexture(width, height, 1, 1, format, 0, texture);
+  }
+}
+
+// D3DSURFACE_DESC
+struct PC_TEXTURE_LEVEL_DESC {
+  u8 data[0x20];
+};
+// The IDirect3DTexture9 slot that is used: GetLevelDesc at 0x44.
+struct PC_TEXTURE_RESOURCE {
+  virtual void v0();
+  virtual void v1();
+  virtual void v2();
+  virtual void v3();
+  virtual void v4();
+  virtual void v5();
+  virtual void v6();
+  virtual void v7();
+  virtual void v8();
+  virtual void v9();
+  virtual void v10();
+  virtual void v11();
+  virtual void v12();
+  virtual void v13();
+  virtual void v14();
+  virtual void v15();
+  virtual void v16();
+  virtual long __stdcall GetLevelDesc(u32 level, PC_TEXTURE_LEVEL_DESC *desc);
+};
+
+// FUNCTION: LEGOBATMAN 0x00529b60
+extern "C" PC_TEXTURE_LEVEL_DESC *
+PCTextureGetLevelDesc(PC_TEXTURE_RESOURCE *texture, u32 level) {
+  // GLOBAL: LEGOBATMAN 0x009d594c
+  static PC_TEXTURE_LEVEL_DESC description;
+  if (texture != 0) {
+    return texture->GetLevelDesc(level, &description) < 0 ? 0 : &description;
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00529ba0

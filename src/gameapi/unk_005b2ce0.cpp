@@ -1530,6 +1530,27 @@ static GameObject_s *FUN_005b2f60(void *key) {
   return 0;
 }
 
+extern void *g_unk00a958ac;
+
+// FUNCTION: LEGOBATMAN 0x005b2fa0
+static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special,
+                              char *name) {
+  NuSpecialFind(world->scn140, special, name, 0);
+  if (NuSpecialExistsFn(special) != 0) {
+    return 1;
+  }
+  NuSpecialFind((nugscn_s *)g_unk00a958ac, special, name, 0);
+  return NuSpecialExistsFn(special) != 0;
+}
+
+// Keeps SpinnerFindSpecial alive and static until its caller is in this file.
+void Unk_InlineUser_005b2fa0(WORLDINFO_s *world, nuhspecial_s *special,
+                             char *name, i32 *out) {
+  out[0] = SpinnerFindSpecial(world, special, name);
+  out[1] = SpinnerFindSpecial(world, special + 1, name);
+  out[2] = SpinnerFindSpecial(world, special + 2, name);
+}
+
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 SPINNER *GizSpinner_FindNearest(nuvec_s *position, WORLDINFO_s *world,
                                 f32 *distance);

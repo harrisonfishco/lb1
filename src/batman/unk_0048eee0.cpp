@@ -323,7 +323,8 @@ u16 SeekRot(u16 current, u16 target, f32 rate);
 void PlaySfx(char *name, nuvec_s *position);
 
 struct HatFindPanel {
-  char pad0[0x62];
+  char pad0[0x40];
+  char name[0x22]; // 0x40
   u8 flags;
   char pad63[5];
   f32 f68;
@@ -340,6 +341,20 @@ struct HatFindWorld {
 extern f32 g_unk00851344;
 extern const f64 g_unk00851338;
 extern "C" i32 Unk_ObjectWeirdTest(void *obj, void *other);
+
+// FUNCTION: LEGOBATMAN 0x0048f580
+HatFindPanel *FUN_0048f580(HatFindWorld *world, const char *name) {
+  if (world == NULL || world->sys == NULL) {
+    return NULL;
+  }
+  HatFindPanel *panel = world->sys->panels;
+  for (i32 i = 0; i < world->sys->count; i++, panel++) {
+    if (NuStrICmp(panel->name, name) == 0) {
+      return panel;
+    }
+  }
+  return NULL;
+}
 
 // FUNCTION: LEGOBATMAN 0x0048f5f0
 HatFindPanel *FUN_0048f5f0(HatFindWorld *world, nuvec_s *pos, void *obj,
@@ -972,6 +987,18 @@ void GizPanels_Reset(void *world_ptr, void *unused, void *data) {
       panel->b62_2 = (progress[word + 2] & bit) != 0;
       panel->b62_3 = (progress[word + 1] & bit) != 0;
     }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x004914b0
+void FUN_004914b0(PANEL_MOVEMENT *panel, NUVEC *position) {
+  if (position != NULL && panel != NULL) {
+    if (panel->model_variant == 0) {
+      ((void (*)(PANEL_MOVEMENT *, NUVEC *, i32))Hat_GetAbsTargetPos)(
+          panel, position, 0);
+      return;
+    }
+    *position = panel->floor_position;
   }
 }
 

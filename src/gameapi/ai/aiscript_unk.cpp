@@ -1104,6 +1104,7 @@ struct Unk6a3880Obj {
   Unk6a3880Pos *pd0;
 };
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
 // FUNCTION: LEGOBATMAN 0x006a3880
 f32 AIUnk_DistToObjPos(Unk6a3880Sys *sys, void *unused, Unk6a3880Obj *obj) {
@@ -1164,6 +1165,16 @@ struct AIUnk6a3ad0Sys {
   AIUnk6a3ad0Player *player0;
   AIUnk6a3ad0Player *player1;
 };
+
+// FUNCTION: LEGOBATMAN 0x006a3a70
+f32 AIUnk_IsIndexCurrentPlayer(AIUnk6a3ad0Sys *sys, void *unused, void *unused1,
+                               void *unused2, i32 value) {
+  if (sys && sys->player0 && value) {
+    if (sys->player0->obj->index == (value - sys->mid->inner->base) / 92)
+      return 1.0f;
+  }
+  return 0.0f;
+}
 
 // FUNCTION: LEGOBATMAN 0x006a3ad0
 f32 AIUnk_IsIndexCurrentEither(AIUnk6a3ad0Sys *sys, void *unused, void *unused1,
@@ -1541,6 +1552,51 @@ f32 Condition_AlwaysTrue(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return value;
 }
 
+// FUNCTION: LEGOBATMAN 0x006a35b0
+f32 Condition_LocatorRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                           AIPACKET_s *packet, char *str, void *argument) {
+  if (packet != NULL && packet->pd0 != NULL) {
+    u8 *locator = (u8 *)argument;
+    if (locator == NULL)
+      locator = (u8 *)process->locator;
+    // 0x10: the locator position.
+    if (locator != NULL) {
+      nuvec_s d;
+      return NuVecDist(&packet->pos14c, (nuvec_s *)(locator + 0x10), &d);
+    }
+  }
+  return FLT_MAX;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a3600
+f32 Condition_LocatorRangeXZ(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                             AIPACKET_s *packet, char *str, void *argument) {
+  if (packet != NULL && packet->pd0 != NULL) {
+    u8 *locator = (u8 *)argument;
+    if (locator == NULL)
+      locator = (u8 *)process->locator;
+    if (locator != NULL) {
+      nuvec_s d;
+      return NuVecXZDist(&packet->pos14c, (nuvec_s *)(locator + 0x10), &d);
+    }
+  }
+  return FLT_MAX;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a3650
+f32 Condition_LocatorRangeY(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                            AIPACKET_s *packet, char *str, void *argument) {
+  if (packet != NULL && packet->pd0 != NULL) {
+    u8 *locator = (u8 *)argument;
+    if (locator == NULL)
+      locator = (u8 *)process->locator;
+    // 0x14: the locator position's y.
+    if (locator != NULL)
+      return packet->pd0->pos5c.y - *(f32 *)(locator + 0x14);
+  }
+  return 0.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x006a3690
 f32 Condition_GotLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                          AIPACKET_s *packet, char *str, void *argument) {
@@ -1605,12 +1661,93 @@ f32 Condition_CurrentLocatorIs(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
+// FUNCTION: LEGOBATMAN 0x006a3780
+f32 Condition_InTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                            AIPACKET_s *packet, char *str, void *argument) {
+  if (packet != NULL) {
+    AiMaskHolder *object = (AiMaskHolder *)packet->pd0;
+    if (object != NULL) {
+      AIAREA_s *area = (AIAREA_s *)argument;
+      if (area == NULL)
+        area = process->unknown_a0;
+      if (area != NULL && area->owner != NULL) {
+        i32 index = area - (AIAREA_s *)((AiSlotOwner *)area->owner)->base;
+        __int64 mask = (i32)(1u << index);
+        if (object->mask & mask)
+          return 1.0f;
+      }
+    }
+  }
+  return 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a37e0
+f32 Condition_PlayerRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                          AIPACKET_s *packet, char *str, void *argument) {
+  if (packet != NULL && packet->pd0 != NULL && sys != NULL) {
+    // 0x1698: player 1.
+    Unk_AIPacketObj *player = *(Unk_AIPacketObj **)((u8 *)sys + 0x1698);
+    if (player != NULL) {
+      nuvec_s d;
+      return NuVecDist(&player->pos5c, &packet->pd0->pos5c, &d);
+    }
+  }
+  return FLT_MAX;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a3830
+f32 Condition_Player2Range(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                           AIPACKET_s *packet, char *str, void *argument) {
+  if (packet != NULL && packet->pd0 != NULL && sys != NULL) {
+    // 0x169c: player 2.
+    Unk_AIPacketObj *player = *(Unk_AIPacketObj **)((u8 *)sys + 0x169c);
+    if (player != NULL) {
+      nuvec_s d;
+      return NuVecDist(&player->pos5c, &packet->pd0->pos5c, &d);
+    }
+  }
+  return FLT_MAX;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a3b60
+f32 Condition_NodeRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                        AIPACKET_s *packet, char *str, void *argument) {
+  if (packet != NULL && packet->pd0 != NULL && argument != NULL) {
+    nuvec_s d;
+    // 0x4: the node's position.
+    return NuVecDist((nuvec_s *)((u8 *)argument + 4), &packet->pd0->pos5c, &d);
+  }
+  return FLT_MAX;
+}
+
 // FUNCTION: LEGOBATMAN 0x006a3ba0
 f32 Condition_GotTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                              AIPACKET_s *packet, char *str, void *argument) {
   // 0xa4: the process's current trigger area.
   if (process->unknown_a0 != NULL)
     return 1.0f;
+  return 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a3c30
+f32 Condition_Player2InTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                                   AIPACKET_s *packet, char *str,
+                                   void *argument) {
+  if (sys != NULL) {
+    // 0x169c: player 2.
+    AiMaskHolder *object = ((AiMaskCtx *)sys)->h2;
+    if (object != NULL) {
+      AIAREA_s *area = (AIAREA_s *)argument;
+      if (area == NULL)
+        area = process->unknown_a0;
+      if (area != NULL && area->owner != NULL) {
+        i32 index = area - (AIAREA_s *)((AiSlotOwner *)area->owner)->base;
+        __int64 mask = (i32)(1u << index);
+        if (object->mask & mask)
+          return 1.0f;
+      }
+    }
+  }
   return 0.0f;
 }
 
@@ -1645,6 +1782,74 @@ f32 Condition_GotOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   if (packet != NULL && packet->pe4 != NULL)
     return 1.0f;
   return 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a3e50
+f32 Condition_OpponentOnSamePath(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                                 AIPACKET_s *packet, char *str,
+                                 void *argument) {
+  if (packet == NULL || packet->pe4 == NULL || packet->path_set == NULL)
+    return 0.0f;
+  Unk_AIPacketObj *opponent = packet->pe4;
+  if (opponent->ai != NULL &&
+      packet->path_set == ((AIPACKET_s *)opponent->ai)->path_set)
+    return 1.0f;
+  return 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a3f60
+f32 Condition_OpponentBelow(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                            AIPACKET_s *packet, char *str, void *argument) {
+  if (packet != NULL && packet->pe4 != NULL &&
+      (f64)packet->pe4->pos5c.y < (f64)packet->pd0->pos5c.y - (f64)0.1f)
+    return 1.0f;
+  return 0.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a4180
+f32 Condition_OpponentToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                                AIPACKET_s *packet, char *str, void *argument) {
+  if (packet != NULL && packet->pe4 != NULL) {
+    u8 *locator = (u8 *)argument;
+    if (locator == NULL)
+      locator = (u8 *)process->locator;
+    // 0x10: the locator position.
+    if (locator != NULL) {
+      nuvec_s d;
+      return NuVecDist(&packet->pe4->pos5c, (nuvec_s *)(locator + 0x10), &d);
+    }
+  }
+  return FLT_MAX;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a41d0
+f32 Condition_OpponentToLocatorXZ(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                                  AIPACKET_s *packet, char *str,
+                                  void *argument) {
+  if (packet != NULL && packet->pe4 != NULL) {
+    u8 *locator = (u8 *)argument;
+    if (locator == NULL)
+      locator = (u8 *)process->locator;
+    if (locator != NULL) {
+      nuvec_s d;
+      return NuVecXZDist(&packet->pe4->pos5c, (nuvec_s *)(locator + 0x10), &d);
+    }
+  }
+  return FLT_MAX;
+}
+
+// FUNCTION: LEGOBATMAN 0x006a4220
+f32 Condition_OpponentToLocatorY(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                                 AIPACKET_s *packet, char *str,
+                                 void *argument) {
+  if (packet != NULL && packet->pe4 != NULL) {
+    u8 *locator = (u8 *)argument;
+    if (locator == NULL)
+      locator = (u8 *)process->locator;
+    if (locator != NULL)
+      return packet->pe4->pos5c.y - *(f32 *)(locator + 0x14);
+  }
+  return FLT_MAX;
 }
 
 // FUNCTION: LEGOBATMAN 0x006a4390

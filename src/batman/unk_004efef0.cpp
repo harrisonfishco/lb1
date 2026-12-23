@@ -228,6 +228,21 @@ nuvec_s *Signal_GetPos(GIZMO *gizmo) {
   return NULL;
 }
 
+struct Unk004f0650View {
+  char pad0[0x30];
+  nuvec_s pos; // 0x30
+  char pad3c[0x50 - 0x3c];
+  nuvec_s pos2; // 0x50
+};
+
+// FUNCTION: LEGOBATMAN 0x004f0650
+void Unk_004f0650(Unk004f0650View *view, const nuvec_s *pos) {
+  if (view != NULL && pos != NULL) {
+    view->pos2 = *pos;
+    view->pos = *pos;
+  }
+}
+
 struct Unk4f0c80Cam {
   char pad0[0x11c];
   f32 x, y, z;

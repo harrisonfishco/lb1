@@ -1615,6 +1615,14 @@ void NuTexInitEx(VARIPTR *buffer, i32 count) {
   NuTexInitExPS(buffer);
 }
 
+// Empty in the retail build (lives in pc/nutex_pc.cpp).
+void NuTexUnk006e6310(void *out, void *arg, f32 a, f32 b, f32 c, f32 d, f32 e);
+
+// FUNCTION: LEGOBATMAN 0x007281e0
+void FUN_007281e0(void *out, void *arg, f32 a, f32 b, f32 c, f32 d, f32 e) {
+  NuTexUnk006e6310(out, arg, a, b, c, d, e);
+}
+
 // FUNCTION: LEGOBATMAN 0x00728220
 i32 Unk_AddNativeTex(NUNATIVETEX *tex) {
   if (tex == NULL) {
@@ -1760,6 +1768,35 @@ void FUN_007284b0(i32 a, i32 b) {
   FUN_006fa630(tex);
 }
 
+// Shader program pools: 240 entries of 0x30 or 0x10 bytes, then one occupied
+// bit per entry.
+struct Unk_00728750_s {
+  u8 entries[240][0x30]; // 0x0
+  u8 occupied[240 / 8];  // 0x2d00
+  i32 f2d20;             // 0x2d20
+  Unk_00728750_s();
+  void SetOccupied(i32 index, bool set);
+};
+
+struct Unk_00728790_s {
+  u8 entries[240][0x10]; // 0x0
+  u8 occupied[240 / 8];  // 0xf00
+  i32 ff20;              // 0xf20
+  Unk_00728790_s();
+};
+
+// FUNCTION: LEGOBATMAN 0x00728750
+Unk_00728750_s::Unk_00728750_s() {
+  memset(occupied, 0, sizeof(occupied));
+  f2d20 = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00728790
+Unk_00728790_s::Unk_00728790_s() {
+  memset(occupied, 0, sizeof(occupied));
+  ff20 = 0;
+}
+
 // Copied float by float (fld/fstp), not as dwords.
 struct Vec4Copy007287d0 {
   f32 x, y, z, w;
@@ -1795,6 +1832,17 @@ struct Unk_007288b0_s {
 
 // FUNCTION: LEGOBATMAN 0x007288b0
 i32 Unk_007288b0_s::Get() { return value >= 0; }
+
+// from saga-pc nu3d_pc_includes.cpp POST_SHADER_PROGRAM_POOL
+// FUNCTION: LEGOBATMAN 0x007288e0
+void Unk_00728750_s::SetOccupied(i32 index, bool set) {
+  i32 bit = index & 7;
+  if (set) {
+    occupied[index >> 3] |= 1 << bit;
+  } else {
+    occupied[index >> 3] &= ~(1 << bit);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x0072b040
 void NuDynamicLight::destroy(NuDynamicLight *light) {

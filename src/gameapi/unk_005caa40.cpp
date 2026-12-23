@@ -275,6 +275,23 @@ GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 mode) {
   return nearest;
 }
 
+// FUNCTION: LEGOBATMAN 0x005cae80
+GIZBUILDIT *FUN_005cae80(WORLDINFO_s *world) {
+  GIZBUILDITSYS *system = world->giz_buildit_sys;
+  if (system != NULL) {
+    GIZBUILDIT *buildit = system->buildits;
+    i32 count = system->count;
+    for (i32 index = 0; index < count; ++index, ++buildit) {
+      u16 flags = *(u16 *)((u8 *)buildit + 0x7e);
+      if ((flags & 2) != 0 && (flags & 4) != 0 && buildit->b72 == 0 &&
+          (flags & 1) != 0) {
+        return buildit;
+      }
+    }
+  }
+  return NULL;
+}
+
 // FUNCTION: LEGOBATMAN 0x005caef0
 int IsByte71Two(Byte71View *p) {
   if (p && p->v == 2)

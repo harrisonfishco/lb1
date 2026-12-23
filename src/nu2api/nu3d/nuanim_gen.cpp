@@ -168,6 +168,9 @@ typedef i32 NUANG;
 // chained stores, declaration order and later statements don't move it.
 void GameObjectOrigin(GameObject_s *object);
 
+// GLOBAL: LEGOBATMAN 0x029f3ee8
+extern i32 MaxAnimJoints;
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x0070b610
@@ -181,6 +184,13 @@ ANI3_BUFFER *NuAnimBuffCreate(i32 max_joints, VARIPTR *buffer, VARIPTR) {
   anim_buffer->max_joints = max_joints;
   anim_buffer->joint_count = 0;
   return anim_buffer;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070b660
+void NuAnimBuffInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
+  MaxAnimJoints = max_joints;
+  globalbuffer = (NUANIMBUFF *)NuAnimBuffCreate(max_joints, buffer, end);
 }
 
 // FUNCTION: LEGOBATMAN 0x0070b6c0
@@ -629,6 +639,18 @@ f32 FUN_0070bd00(char *data, i32 quarter, i32 stride, f32 fraction,
     break;
   }
   return result;
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0070bf40
+static f32 ANI_GetBlend2(u32 bits, i32 sub_key) {
+  return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
+}
+
+// Keeps ANI_GetBlend2 alive until its callers use it.
+f32 Unk_InlineUser_0070bf40(u32 *bits, i32 sub_key) {
+  return ANI_GetBlend2(bits[0], sub_key) + ANI_GetBlend2(bits[1], sub_key + 1) +
+         ANI_GetBlend2(bits[2], sub_key + 2);
 }
 
 // A type 6 key (4 bytes: an 8-bit value plus four 6-bit blend weights) mixed
@@ -3962,6 +3984,32 @@ void OctreeRndr(u8 *results, NUVISIOCTREENODE *root, i32 instance_count) {
 }
 
 #include "../numath/nutrig_unk.h"
+
+struct Unk0072fd50Octree {
+  NUVISIOCTREENODE *root;
+};
+struct Unk0072fd50Result {
+  i32 instance_count;        // 0x00
+  Unk0072fd50Octree *octree; // 0x04
+  char pad8[0x20 - 8];
+  u8 *clip_results; // 0x20
+  u32 pad24;
+  u32 flags; // 0x28
+};
+// GLOBAL: LEGOBATMAN 0x029f3fa8
+extern i32 do_octree;
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0072fd50
+void NuVisiOctree(Unk0072fd50Result *result) {
+  if (result->octree != NULL && do_octree != 0) {
+    OctreeRndr(result->clip_results, result->octree->root,
+               result->instance_count);
+    result->flags |= 4;
+  } else {
+    result->flags &= ~4u;
+  }
+}
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 extern f32 g_unk009a6ecc;

@@ -375,6 +375,47 @@ extern i32 g_unk009d58f0;
 extern char *g_unk009d5898;
 extern char *g_unk009d58c4;
 
+struct OPTIONSSAVE_s {
+  i32 field_0;
+  u8 pad4[3];
+  u8 music_enabled; // 0x7
+  i32 field_8;
+  i32 field_c;
+};
+extern char g_9c59f0[];
+i32 GetPrevMenuID(void);
+void legoSetMusicVolume(float v);
+f32 GameGetMusicVolume(OPTIONSSAVE_s *options);
+
+static __forceinline f32 OptionsMusicVolume(OPTIONSSAVE_s *options) {
+  if (options->music_enabled == 0) {
+    return 0.0f;
+  }
+  return GameGetMusicVolume((OPTIONSSAVE_s *)g_9c59f0);
+}
+
+// FUNCTION: LEGOBATMAN 0x004b2270
+static f32 FUN_004b2270(OPTIONSSAVE_s *options) {
+  f32 volume = OptionsMusicVolume(options);
+  legoSetMusicVolume(volume);
+  return volume;
+}
+
+// Keeps FUN_004b2270 alive and static until its caller is in this file.
+void Unk_InlineUser_004b2270(OPTIONSSAVE_s *a, OPTIONSSAVE_s *b, f32 *out) {
+  out[0] = FUN_004b2270(a);
+  out[1] = FUN_004b2270(b);
+}
+
+// from saga-pc legogame/menu.cpp
+// FUNCTION: LEGOBATMAN 0x004b22b0
+void FUN_004b22b0(void) {
+  i32 parent = GetPrevMenuID();
+  if (parent == 2 || parent == 1) {
+    *(OPTIONSSAVE_s *)g_9c59f0 = *(OPTIONSSAVE_s *)(g_unk009c59cc + 4);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004b2710
 void MenuDrawOptions(MENU *menu) {
   char text[256];
@@ -696,6 +737,32 @@ struct Unk004b3560Player {
   char pad200[0x112c - 0x200];
   Unk004b3560Pad *pad; // 0x112c
 };
+typedef struct LANGUAGEDATA_s {
+  i32 language;
+  char *name;
+} LANGUAGEDATA;
+extern LANGUAGEDATA *Text_LanguageList;
+extern i32 LANGUAGECOUNT;
+void Text_SetLanguage(i32 language, i32 unused);
+void BackupMenu(void);
+
+// from saga-pc legogame/menu.cpp
+// FUNCTION: LEGOBATMAN 0x004b34d0
+void FUN_004b34d0(MENU *menu) {
+  if (menu->confirm_pressed || menu->time_04 >= 10.0f) {
+    Text_SetLanguage(Text_LanguageList[menu->selected_item].language, 1);
+    BackupMenu();
+  }
+}
+
+// from saga-pc legogame/menu.cpp
+// FUNCTION: LEGOBATMAN 0x004b3520
+void MenuDrawSelectLanguage(MENU *menu) {
+  for (i32 i = 0; i < LANGUAGECOUNT; ++i) {
+    GameDrawMenuEntry(menu, Text_LanguageList[i].name);
+  }
+}
+
 // GLOBAL: LEGOBATMAN 0x0099e384
 extern i32 g_unk0099e384;
 extern char GameMenu[];
@@ -958,6 +1025,24 @@ void PcInput_SetCtrlStringPlayer(signed char v);
 extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
 char PcInput_SelectConfiguration(i32 a, i32 b, i32 c);
 void NuPadUpdatePads(void);
+
+i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second,
+                    f32 elapsed);
+// GLOBAL: LEGOBATMAN 0x00a96384
+extern struct FRAME_PAD **g_unk00a96384;
+
+// from saga-pc legogame/menu.cpp
+// FUNCTION: LEGOBATMAN 0x004b3be0
+void FUN_004b3be0(MENU *unused0) {
+  i32 result =
+      PcControlUpdate(g_unk00a96384[0], g_unk00a96384[1], g_unk00a95fe0);
+  if (result == 2) {
+    BackupMenu();
+  } else if (result == 3) {
+    BackupMenu();
+    NewMenu(1, saveload_savepresent != 0, -1);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x004b3c40
 void Unk_004b3c40(void) {}
@@ -1321,6 +1406,22 @@ void MenuDrawMiniKit(MENU *menu) {
   }
 }
 
+struct WORLDINFO_s;
+struct nuvec_s;
+void FUN_0060eff0(WORLDINFO_s *world);
+void PlaySfx(char *name, struct nuvec_s *position);
+
+// from saga-pc legogame/missions.cpp
+// FUNCTION: LEGOBATMAN 0x004b5790
+void FUN_004b5790(MENU *menu) {
+  if (menu->menu_time >= 5.0f) {
+    FUN_0060eff0((WORLDINFO_s *)g_unk00960894);
+  } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
+    PlaySfx("Victory", 0);
+    BonusWinFlag = 1;
+  }
+}
+
 // from saga-pc legogame/menu.cpp
 // FUNCTION: LEGOBATMAN 0x004b5800
 void MenuDrawBonusWin(MENU *unused0) {
@@ -1346,6 +1447,17 @@ extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy,
 extern i16 dat_00880fc4;
 
 extern char **TTab;
+
+// from saga-pc legogame/missions.cpp
+// FUNCTION: LEGOBATMAN 0x004b58c0
+void FUN_004b58c0(MENU *menu) {
+  if (menu->menu_time >= 5.0f) {
+    FUN_0060eff0((WORLDINFO_s *)g_unk00960894);
+  } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
+    PlaySfx("Victory", 0);
+    BonusWinFlag = 1;
+  }
+}
 
 // from saga-pc legogame/menu.cpp
 // FUNCTION: LEGOBATMAN 0x004b5930

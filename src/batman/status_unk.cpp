@@ -190,6 +190,22 @@ void FUN_0047e7a0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00ad1260
+extern i16 g_unk00ad1260[];
+i32 FUN_006409e0(i32 id);
+
+// FUNCTION: LEGOBATMAN 0x0047f700
+void FUN_0047f700(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+  if (stage->state <= 0) {
+    stage->state = 1;
+  }
+  while (g_unk00ad1260[stage->state - 1] != -1) {
+    FUN_006409e0(g_unk00ad1260[stage->state - 1]);
+    stage->state++;
+  }
+  FUN_0064d030((i32)packet);
+}
+
 // STUB: LEGOBATMAN 0x0047ea60
 void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
   i32 i;
@@ -370,6 +386,17 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
 static u16 g_unk009c61fc;
 // GLOBAL: LEGOBATMAN 0x009cca78
 extern f32 g_unk009cca78;
+
+// FUNCTION: LEGOBATMAN 0x0047ff80
+void FUN_0047ff80(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+  if (stage->type == 0x1a && packet->challenge_state == 2) {
+    *packet->score = packet->reward_score;
+  }
+  if (stage->type == 0x17 && packet->mission_state == 2) {
+    *packet->score = packet->reward_score;
+  }
+  FUN_0064d030((i32)packet);
+}
 
 // FUNCTION: LEGOBATMAN 0x0047ffe0
 void FUN_0047ffe0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {

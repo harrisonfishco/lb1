@@ -204,6 +204,20 @@ struct Unk_0060fe80_s {
 // FUNCTION: LEGOBATMAN 0x0060fe80
 Unk_0060fe80_s *Unk_0060fe80_s::Get() { return this; }
 
+struct PlayerView00610300 {
+  char pad0[0x1fc];
+  u8 flags_1fc; // 0x1fc, 0x80 = active
+  char pad1fd[0x15b0 - 0x1fd];
+  i16 id;
+};
+extern PlayerView00610300 *Player[8];
+
+// FUNCTION: LEGOBATMAN 0x0060fe90
+i32 Customiser_BothPlayersActive(void) {
+  return Player[0] != NULL && (Player[0]->flags_1fc & 0x80) != 0 &&
+         Player[1] != NULL && (Player[1]->flags_1fc & 0x80) != 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x0060fef0
 i32 Customiser_GetUnk00acacf4(void) { return g_unk00acacf4; }
 
@@ -281,15 +295,10 @@ struct CustomiserOwnerView {
   i32 *table;
 };
 
-struct PlayerView00610300 {
-  char pad0[0x15b0];
-  i16 id;
-};
 struct Chars00610300 {
   char pad0[0x84];
   i16 ids[2];
 };
-extern PlayerView00610300 *Player[8];
 extern i32 g_unk00acad38[];
 
 struct Customiser006101c0 {

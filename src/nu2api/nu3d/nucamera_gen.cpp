@@ -814,3 +814,18 @@ void BoxTreeRndrRec(NUVISIBOXTREE *tree, u8 *results, NUVISIBOXTREENODE *node,
     }
   }
 }
+
+extern void *g_timeBarTable[16];
+void Unk_006fceb0(void);
+
+// FUNCTION: LEGOBATMAN 0x00717370
+i32 TimeBarAddSet(void *timebar) {
+  for (i32 i = 0; i < 16; ++i) {
+    if (g_timeBarTable[i] == NULL) {
+      g_timeBarTable[i] = timebar;
+      return i - 1;
+    }
+  }
+  Unk_006fceb0();
+  return 0;
+}

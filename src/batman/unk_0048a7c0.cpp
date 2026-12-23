@@ -283,6 +283,17 @@ i32 FUN_0048ae10(char *obstacle, char *object) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0048ae60
+void Unk_0048ae60(char *obstacle, i32 on) {
+  if (on == 1) {
+    if (*(u8 *)(obstacle + 0x94) & 1) {
+      *(u32 *)(obstacle + 0x90) |= 0x800;
+    } else {
+      *(u32 *)(obstacle + 0x90) &= ~0x800u;
+    }
+  }
+}
+
 void Unk_0048aea0(void *world, void *obstacle);
 void Unk_00401b7c(void *world, void *obstacle);
 

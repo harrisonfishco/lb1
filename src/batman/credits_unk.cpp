@@ -3176,6 +3176,35 @@ void CreditsGetUnk004ab9e0(char *obj, i32 *out) {
   }
 }
 
+void GizSpinners_InitTerrain(WORLDINFO_s *world);
+void InitPlatPickups(struct PickupHolder_s *w);
+void Attractos_InitTerrain(WORLDINFO_s *world);
+void Unk_00629eb0(struct Unk629eb0Obj *obj);
+void Levers_InitTerrain(WORLDINFO_s *world);
+void FUN_0048f030(struct Unk0048f030World *w);
+void ZipUps_InitTerrain(WORLDINFO_s *world);
+void Whippers_RestartSfxUnk006058c0(WORLDINFO_s *world);
+void Techno_InitPickups(struct PickupWorld *world);
+void FUN_005dcfe0(WORLDINFO_s *world);
+void FUN_005e4b30(struct Unk5e4b30World *w);
+void FUN_0060c770(struct Unk60c770World *opaque, void *progress);
+
+// FUNCTION: LEGOBATMAN 0x004aba20
+void FUN_004aba20(WORLDINFO_s *world) {
+  GizSpinners_InitTerrain(world);
+  InitPlatPickups((struct PickupHolder_s *)world);
+  Attractos_InitTerrain(world);
+  Unk_00629eb0((struct Unk629eb0Obj *)world);
+  Levers_InitTerrain(world);
+  FUN_0048f030((struct Unk0048f030World *)world);
+  ZipUps_InitTerrain(world);
+  Whippers_RestartSfxUnk006058c0(world);
+  Techno_InitPickups((struct PickupWorld *)world);
+  FUN_005dcfe0(world);
+  FUN_005e4b30((struct Unk5e4b30World *)world);
+  FUN_0060c770((struct Unk60c770World *)world, 0);
+}
+
 // FUNCTION: LEGOBATMAN 0x004aba90
 i32 Credits_GetUnk00aca694(void) { return g_unk_00aca694; }
 

@@ -90,6 +90,15 @@ void NuFParPopCom(NUFPAR *parser) {
     parser->command_pos--;
 }
 
+// GLOBAL: LEGOBATMAN 0x00afa240
+extern NUFPAR _fpars[4];
+// GLOBAL: LEGOBATMAN 0x00adf740
+extern char _fparbuffers[4 * 0x1000];
+// GLOBAL: LEGOBATMAN 0x00b038b8
+extern NUFPAR *fpars;
+// GLOBAL: LEGOBATMAN 0x00b038bc
+extern char *fparbuffers;
+
 // annotated in nufpar_unk.cpp (0x00b038c0)
 extern nufpcomfn *fnInterpreterError;
 
@@ -100,14 +109,12 @@ nufpcomfn *NuFParSetInterpreterErrorHandler(nufpcomfn *fn) {
   return old;
 }
 
-// GLOBAL: LEGOBATMAN 0x00afa240
-extern NUFPAR _fpars[4];
-// GLOBAL: LEGOBATMAN 0x00adf740
-extern char _fparbuffers[4 * 0x1000];
-// GLOBAL: LEGOBATMAN 0x00b038b8
-extern NUFPAR *fpars;
-// GLOBAL: LEGOBATMAN 0x00b038bc
-extern char *fparbuffers;
+// FUNCTION: LEGOBATMAN 0x006d3ff0
+void NuFParInit(i32 max_count, i32 buffer_size) {
+  fpars = _fpars;
+  memset(fpars, 0, sizeof(_fpars));
+  fparbuffers = _fparbuffers;
+}
 
 // saga nu2api/nufile/nufpar.cpp with NuFParInit written in; not static here
 // (NuFParCreate in the next TU calls it).

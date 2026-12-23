@@ -163,8 +163,10 @@ typedef struct nudisplay_scene_view_s {
   NUDISPLAYLISTITEM *items; // 0x08
   u8 padc[4];
   u32 clip_count; // 0x10
-  u8 pad14[0x1c];
-  void *clip_used[2]; // 0x30
+  u8 pad14[0x14];
+  f32 *fade_levels;     // 0x28
+  f32 *far_clip_ranges; // 0x2c
+  void *clip_used[2];   // 0x30
   u8 pad38[0x10];
   i8 *material_flags;             // 0x48
   u32 material_count;             // 0x4c
@@ -470,6 +472,29 @@ static void Nu3dIncludesItemInit(NUDISPLAYLISTITEM *item, u8 type, u8 op,
   Nu3dIncludesItemSetOp(item, op);
 }
 
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x0071fd40
+static void DisplayRemoveSortPC(NUSORTPRI *sort) {
+  NUSORTPRI *previous = NULL;
+  NUSORTPRI *current = (NUSORTPRI *)g_unk029f452c;
+  while (current != sort) {
+    previous = current;
+    current = current->sys_next;
+  }
+  if (previous == NULL) {
+    g_unk029f452c = (NUDISPLAYSORTNODE *)current->sys_next;
+  } else {
+    previous->sys_next = current->sys_next;
+  }
+  --g_unk029f4528;
+}
+
+// Keeps DisplayRemoveSortPC alive and static until its callers use it.
+void Unk_InlineUser_0071fd40(NUSORTPRI *a, NUSORTPRI *b) {
+  DisplayRemoveSortPC(a);
+  DisplayRemoveSortPC(b);
+}
+
 // FUNCTION: LEGOBATMAN 0x0071fd80
 NUDISPLAYLISTITEM *NuDisplayListCreateMtlDlist(NUDISPLAYLISTITEM *unused,
                                                MtlView74 *material,
@@ -497,6 +522,21 @@ extern "C" void NuDisplayListBeginCriticalSection() {
 
 // FUNCTION: LEGOBATMAN 0x0071fe30
 extern "C" void NuDisplayListEndCriticalSection() {
+  NuThreadCriticalSectionEnd(g_unk029f45f4);
+}
+
+extern i32 g_unk029f44ac;
+extern NUMTL **g_unk029f44b0;
+void Unk_006fceb0(void);
+
+// FUNCTION: LEGOBATMAN 0x0071fe40
+void NuDisplayQueueMaterialAdd(NUMTL *material) {
+  NuThreadCriticalSectionBegin(g_unk029f45f4);
+  if (g_unk029f44ac == 0x80) {
+    Unk_006fceb0();
+    return;
+  }
+  g_unk029f44b0[g_unk029f44ac++] = material;
   NuThreadCriticalSectionEnd(g_unk029f45f4);
 }
 
@@ -1347,6 +1387,16 @@ struct Unk007213d0 {
 
 extern void FUN_006f1c80(void *a, void *b, f32 v);
 
+// FUNCTION: LEGOBATMAN 0x00721340
+void FUN_00721340(NUDISPLAY_LIST_VIEW *scene) {
+  i32 i;
+  for (i = 0; i < (i32)scene->clip_count; ++i) {
+    if (scene->fade_levels[i] != 0.0f) {
+      scene->fade_levels[i] = 99999.0f;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x007213d0
 static void FUN_007213d0(Unk007213d0 *self) {
   if (self->vals == NULL) {
@@ -2095,6 +2145,18 @@ void FUN_00722430(void) {
       j++;
       p++;
     } while (j < g_unk029f4018);
+  }
+}
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00722660
+void NuDisplaySceneResetClipRanges(NUDISPLAY_LIST_VIEW *scene) {
+  i32 i;
+  for (i = 0; i < (i32)scene->clip_count; ++i) {
+    if (scene->fade_levels[i] != 0.0f) {
+      scene->fade_levels[i] = 3.402823466e+38f;
+    }
+    scene->far_clip_ranges[i] = 3.402823466e+38f;
   }
 }
 
@@ -2850,6 +2912,15 @@ void FUN_00723da0(u8 t, NUVEC *a, NUVEC *b, NUVEC *c, f32 f4, f32 f5, f32 f6,
   ++g_unk029f1a1c;
 }
 
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00723f20
+void NuLgtArcLaser(u8 type, NUVEC *start, NUVEC *end, NUVEC *bend, f32 width,
+                   f32 segment_length, f32 wobble, f32 bend_amount,
+                   i32 colour) {
+  FUN_00723da0(type, start, end, bend, width, segment_length, wobble,
+               bend_amount, colour, 0);
+}
+
 // FUNCTION: LEGOBATMAN 0x00723f70
 void Unk_00723f70(void) {}
 
@@ -2865,6 +2936,19 @@ void Unk_00723f90(void) {}
 extern "C" u8 NuPrim2DAddCLR(i32 minimum_unused, i32 maximum_unused,
                              f32 value) {
   return (u8)MIN(255.0f, MAX(0.0f, value));
+}
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00722720
+void NuLgtSetArcMatEx(i32 type, i32 material, f32 u0, f32 v0, f32 u1, f32 v1) {
+  if (type >= 4) {
+    return;
+  }
+  g_arr029ee7f0[type].material = material;
+  g_arr029ee7f0[type].u0 = u0;
+  g_arr029ee7f0[type].v0 = v0;
+  g_arr029ee7f0[type].u1 = u1;
+  g_arr029ee7f0[type].v1 = v1;
 }
 
 // FUNCTION: LEGOBATMAN 0x00722770

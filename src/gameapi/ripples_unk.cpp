@@ -197,6 +197,7 @@ static RIPPLE_NODE **RippleAllocEraseList(VARIPTR *buffer, i32 count) {
   return erase_list;
 }
 
+// FUNCTION: LEGOBATMAN 0x00655f60
 static RIPPLE_NODE *RippleAllocPool(VARIPTR *buffer, i32 count) {
   RIPPLE_NODE *nodes = RippleAllocNodes(buffer, count);
   SetupMainPoolPtrs(nodes, count);

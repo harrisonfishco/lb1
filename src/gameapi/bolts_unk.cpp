@@ -1309,8 +1309,13 @@ struct NETMESSAGE_DATA {
   u8 bytes[0x4b0];
   u32 references; // 0x4b0
 };
+struct NETMESSAGE_POOL {
+  NETMESSAGE_DATA items[4];
+
+  NETMESSAGE_DATA *Allocate();
+};
 // GLOBAL: LEGOBATMAN 0x009cb360
-extern NETMESSAGE_DATA g_unk009cb360[4];
+extern NETMESSAGE_POOL g_unk009cb360;
 
 struct NETMESSAGE {
   char *data; // 0x0, NETMESSAGE_DATA *
@@ -1442,21 +1447,20 @@ void NETMESSAGE::Read(const void *dst, i32 size, i32 count) {
   read += total;
 }
 
-static NETMESSAGE_DATA *NetMessageAlloc() {
-  NETMESSAGE_DATA *p = g_unk009cb360;
-  do {
+// FUNCTION: LEGOBATMAN 0x005ead80
+NETMESSAGE_DATA *NETMESSAGE_POOL::Allocate() {
+  for (NETMESSAGE_DATA *p = items; p != items + 4; p++) {
     if (!(p->references > 0u)) {
       p->references = 1;
       return p;
     }
-    p++;
-  } while (p != g_unk009cb360 + 4);
+  }
   return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x005eadb0
 NETMESSAGE::NETMESSAGE(u32 offset) {
-  data = (char *)NetMessageAlloc();
+  data = (char *)g_unk009cb360.Allocate();
   read = offset;
   write = offset;
 }
@@ -2787,7 +2791,7 @@ struct NetMessageInl {
   u32 read;
   u32 write;
   __forceinline NetMessageInl(u32 offset) {
-    data = (char *)NetMessageAlloc();
+    data = (char *)g_unk009cb360.Allocate();
     read = offset;
     write = offset;
   }

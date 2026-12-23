@@ -57,6 +57,24 @@ struct Unk_00699fe0_s {
 // FUNCTION: LEGOBATMAN 0x00699fe0
 void Unk_00699fe0_s::Set(i32 v) { value = v; }
 
+struct Unk_0069a010_def {
+  u8 unk_00[0x20];
+  i32 expansion_state; // 0x20
+};
+struct Unk_0069a010 {
+  u8 unk_00[0x57c];
+  Unk_0069a010_def *definitions[0x104]; // 0x57c
+  i32 definition_count;                 // 0x98c
+  void ResetDefinitionExpansion();
+};
+
+// FUNCTION: LEGOBATMAN 0x0069a010
+void Unk_0069a010::ResetDefinitionExpansion() {
+  for (i32 i = 0; i < definition_count; ++i) {
+    definitions[i]->expansion_state = 0;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0069a060
 u32 Unk_0069a060::FUN_0069a060() {
   if (flag == 0 && flag2 == 0) {

@@ -27,6 +27,7 @@ public:
     u8 flags1b4;
     u8 pad1b5[3];
     u32 flags1b8;
+    u32 flags1bc;
   };
   Desc *desc;
   u32 pad4;
@@ -69,11 +70,25 @@ public:
     return (desc->flags13c >> 8) & 1 ? true : false;
   }
   u32 GetVertexFlags();
+  bool HasLayerVertexFlag8(i32 layer);
+  struct LayerWord {
+    u32 flags;
+    u32 flags4;
+  };
+  LayerWord GetLayerWord();
 
   bool UnfilteredHasLayer(i32 layer);
   __declspec(noinline) bool HasLayer(i32 layer);
   i32 HasEnoughLayers(i32 layer);
 };
+
+// FUNCTION: LEGOBATMAN 0x006935e0
+bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) {
+  if ((filtered && (desc->flags1b4 & 0xf) == 0) || layer != 0)
+    return false;
+  u32 flag8 = (desc->flags13c >> 8) & 1;
+  return flag8;
+}
 
 // FUNCTION: LEGOBATMAN 0x00693610
 bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 layer) {
@@ -139,6 +154,20 @@ u8 Unk_00693850(void) { return 1; }
 
 // FUNCTION: LEGOBATMAN 0x00693880
 u8 Unk_00693880(void) { return 1; }
+
+// FUNCTION: LEGOBATMAN 0x00693a60
+PC_SHADER_MATERIAL_FILTER::LayerWord PC_SHADER_MATERIAL_FILTER::GetLayerWord() {
+  LayerWord layers;
+  if (filtered) {
+    memset(&layers, 0, sizeof(layers));
+    layers.flags |= 0x1000;
+  } else {
+    memcpy(&layers, &desc->flags1b8, sizeof(layers));
+    layers.flags &= ~0x1c0;
+    layers.flags4 &= ~0x400000;
+  }
+  return layers;
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey.cpp

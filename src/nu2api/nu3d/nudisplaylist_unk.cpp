@@ -620,6 +620,32 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0073aa40
+i32 NuSpecialDrawSmoothSkin(nuhspecial_s *special, numtx_s *skin_matrices,
+                            numtx_s *world_matrix) {
+  if (special->scene == NULL) {
+    return 0;
+  }
+  if (special->display_special == NULL) {
+    return 0;
+  }
+  return NuDisplayListRndrSpecial(special, world_matrix, 2, (int)skin_matrices,
+                                  0);
+}
+
+// FUNCTION: LEGOBATMAN 0x0073aa70
+i32 NuSpecialDrawSmoothSkinDwa(nuhspecial_s *special, numtx_s *skin_matrices,
+                               numtx_s *world_matrix, void *blend_values) {
+  if (special->scene == NULL) {
+    return 0;
+  }
+  if (special->display_special == NULL) {
+    return 0;
+  }
+  return NuDisplayListRndrSpecial(special, world_matrix, 2, (int)skin_matrices,
+                                  (int)blend_values);
+}
+
 #include "../numath/nuvec4.h"
 
 #include "nugscn_unk.h"
@@ -694,7 +720,8 @@ extern "C" void NuScratchRelease(void);
 
 // STUB: LEGOBATMAN 0x0073ab20
 i32 FUN_0073ab20(Unk73ab20Hier *hier, NUMTX *world, i32 render_count,
-                 i16 *render_indices, NUMTX *joints, void **weights) {
+                 i16 *render_indices, NUMTX *joints, void **weights,
+                 i32 flags) {
   NUMTX matrix;
   NUVEC min, max;
   i32 scratch_depth = 0;
@@ -1293,6 +1320,19 @@ static inline void Unk73b470AppendItem(Unk73b470List *list, u8 type,
   Unk73b470ItemSetCall(list->items);
   list->items->next = next;
   list->items++;
+}
+
+struct Unk73b440Eval {
+  Unk73ab20Hier *hier;
+};
+
+// GLOBAL: LEGOBATMAN 0x009a7888
+extern i16 g_unk009a7888[];
+
+// FUNCTION: LEGOBATMAN 0x0073b440
+i32 FUN_0073b440(Unk73b440Eval *eval, NUMTX *world, NUMTX *joints) {
+  return FUN_0073ab20(eval->hier, world, eval->hier->render_count,
+                      g_unk009a7888, joints, NULL, 0);
 }
 
 static inline void Unk73b470AppendJump(Unk73b470List *list, void *next,

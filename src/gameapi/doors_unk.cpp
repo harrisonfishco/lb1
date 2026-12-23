@@ -372,6 +372,28 @@ u8 *FindDoorEntry_00615490(u8 *ctx, i32 level, i32 id, nuvec_s *pos) {
   return best;
 }
 
+i32 FUN_0061b460(i32 *key);
+// GLOBAL: LEGOBATMAN 0x00acafcc
+extern i32 g_unk00acafcc;
+
+// FUNCTION: LEGOBATMAN 0x006152c0
+static void *Door_UnplayedCutScene(DOOR_s *door) {
+  if (door->cutscene != NULL && FUN_0061b460((i32 *)door->cutscene) == 0) {
+    return door->cutscene;
+  }
+  g_unk00acafcc = 0;
+  return NULL;
+}
+
+// Keeps Door_UnplayedCutScene alive and static until its caller is found.
+void *Unk_InlineUser_006152c0(DOOR_s *a, DOOR_s *b) {
+  void *first = Door_UnplayedCutScene(a);
+  if (first != NULL) {
+    return first;
+  }
+  return Door_UnplayedCutScene(b);
+}
+
 // 0x2e90 bytes per entry; only the completion flag byte is evidenced.
 struct Unk009ca958 {
   u8 pad0000[0x2800];
@@ -509,8 +531,6 @@ extern i32 FreePlay;
 extern i32 ChallengeMode;
 // GLOBAL: LEGOBATMAN 0x00ab089c
 extern u32 ResetBits;
-// GLOBAL: LEGOBATMAN 0x00acafcc
-extern i32 g_unk00acafcc;
 // GLOBAL: LEGOBATMAN 0x00acafd0
 extern i32 g_unk00acafd0;
 // GLOBAL: LEGOBATMAN 0x00acaff8
@@ -529,7 +549,6 @@ i32 Unk_005f8e80(Unk5f8e80View *o, i32 mode);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void FUN_006b6c40(AISYS_s *system, void *object, void *packet, i32 checks,
                   i32 ground);
-i32 FUN_0061b460(i32 *key);
 void *CutScene_QueueRequest(void *info, void *system, char *name, i32 extra);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 HIDOORLEVEL_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
@@ -652,6 +671,16 @@ extern i32 g_unk00960488;
 extern i32 g_unk00960544;
 // GLOBAL: LEGOBATMAN 0x00960548
 extern i32 g_unk00960548;
+
+// FUNCTION: LEGOBATMAN 0x00615d00
+void Doors_SetLastDoor(DOOR_s *door) {
+  if (door != NULL && door != setlastdoor_last) {
+    NuStrCpy(Door_ExitName, door->name);
+    StartDoorPositions();
+    setlastdoor_last = door;
+    g_unk00acaff8 = door;
+  }
+}
 
 // from saga-pc legoapi/doors.cpp
 // FUNCTION: LEGOBATMAN 0x00615d40
@@ -825,6 +854,7 @@ void D_vehicle(NUFPAR *parser) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x00614bf0
 static i32 D_ParseGround(NUFPAR *parser) {
   if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "air") == 0)
     return 0;

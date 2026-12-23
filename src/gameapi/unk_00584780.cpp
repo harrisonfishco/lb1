@@ -806,6 +806,33 @@ i32 AddPARTEffect(i32 effect, nuvec_s *position) {
   return -1;
 }
 
+// FUNCTION: LEGOBATMAN 0x00584db0
+void RemovePARTEffect(i32 index) {
+  if (index != -1 && index < 40 && part_emits[index].effect_id != -1) {
+    --g_unk00a37414;
+    part_emits[index].effect_id = -1;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00584de0
+void PARTEmitterPos(i32 index, f32 x, f32 y, f32 z) {
+  if (index != -1 && index < 40 && part_emits[index].effect_id != -1) {
+    part_emits[index].position.x = x;
+    part_emits[index].position.y = y;
+    part_emits[index].position.z = z;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00584e20
+void PARTEmitterOrientation(i32 index, i16 emitrotz, i16 emitroty,
+                            i16 emitrotx) {
+  if (index != -1 && index < 40 && part_emits[index].effect_id != -1) {
+    part_emits[index].rotation_30 = emitrotx;
+    part_emits[index].rotation_2e = emitroty;
+    part_emits[index].rotation_2c = emitrotz;
+  }
+}
+
 // from saga legoapi/render/fx/parts.cpp
 // FUNCTION: LEGOBATMAN 0x00584e60
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count) {
@@ -2695,6 +2722,16 @@ i32 CreateScaledPARTEffect(i32 effect_index, f32 requested_scale) {
     }
   }
   return result;
+}
+
+// FUNCTION: LEGOBATMAN 0x00588bf0
+i32 AddScaledFiniteShotPART(i32 effect, nuvec_s *position, i32 count,
+                            f32 scale) {
+  i32 scaled = CreateScaledPARTEffect(effect, scale);
+  if (scaled != -1) {
+    return AddFiniteShotPART(scaled, position, count);
+  }
+  return -1;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

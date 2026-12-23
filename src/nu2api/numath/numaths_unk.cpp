@@ -2,6 +2,7 @@
 // (0x006900c0); NuVecMag is inlined into NuVecDist, so they share it.
 
 #include "../nu2api_types.h"
+#include "../nucore/nufile.h"
 #include "nufloat.h"
 #include "numath.h"
 #include "numath_types.h"
@@ -485,6 +486,42 @@ extern "C" f32 NuLineToLineDist(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d) {
   dot = offset.x * normal.x + offset.y * normal.y + offset.z * normal.z;
   return dot / NuFsqrt(normal.x * normal.x + normal.y * normal.y +
                        normal.z * normal.z);
+}
+
+int NuFileWrite(int file, void *data, int size);
+extern "C" i32 nugraphFileLoadGraphOnlyToFile(nugraph_s *graph, i32 file);
+
+// Inlined into nugraphFileSaveGraphOnly; its own copy is in nugraph_gen.cpp.
+static i32 nugraphFileSaveGraphOnlyToFile(nugraph_s *graph, i32 file) {
+  i32 version = 2;
+  if (file != 0) {
+    NuFileWrite(file, &version, sizeof(version));
+    NuFileWrite(file, graph, sizeof(*graph));
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00691680
+extern "C" i32 nugraphFileSaveGraphOnly(nugraph_s *graph, char *filename) {
+  i32 result = 0;
+  i32 file = NuFileOpen(filename, 1);
+  if (file != 0) {
+    result = nugraphFileSaveGraphOnlyToFile(graph, file);
+    NuFileClose(file);
+  }
+  return result;
+}
+
+// FUNCTION: LEGOBATMAN 0x006916d0
+extern "C" i32 nugraphFileLoadGraphOnly(nugraph_s *graph, char *filename) {
+  i32 result = 0;
+  i32 file = NuFileOpen(filename, 0);
+  if (file != 0) {
+    result = nugraphFileLoadGraphOnlyToFile(graph, file);
+    NuFileClose(file);
+  }
+  return result;
 }
 
 // from saga-pc nu2api/numath_includes.cpp

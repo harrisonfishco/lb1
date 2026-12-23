@@ -1700,6 +1700,30 @@ static void *FUN_00598f60(char *name, i32 *block, i32 flag, i32 tag,
   return 0;
 }
 
+// GLOBAL: LEGOBATMAN 0x00a94754
+extern i32 (*RedirectAnimFn)(char *dir, void *list, CHARACTERANIM_s *animation,
+                             char *path);
+// GLOBAL: LEGOBATMAN 0x00a94758
+extern void *RedirectAnimList;
+// GLOBAL: LEGOBATMAN 0x0095ea68
+extern char RedirectAnimDir[];
+
+// FUNCTION: LEGOBATMAN 0x00599030
+void APIObjectRegisterAnimRedirect(i32 (*callback)(char *dir, void *list,
+                                                   CHARACTERANIM_s *animation,
+                                                   char *path),
+                                   void *list, char *directory) {
+  i32 length = NuStrLen(directory);
+  RedirectAnimFn = callback;
+  RedirectAnimList = list;
+  if (length < 64) {
+    NuStrCpy(RedirectAnimDir, directory);
+    if (directory[length - 1] != '\\') {
+      NuStrCat(RedirectAnimDir, "\\");
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00599090
 void APIResetCharacterRemap(void) {
   for (i32 i = 0; i < apicharsys->character_count; ++i) {
@@ -1809,14 +1833,6 @@ void FUN_00595e90(...);
 extern i32 g_unk00a9474c;
 // GLOBAL: LEGOBATMAN 0x00a94750
 extern i32 g_unk00a94750;
-// GLOBAL: LEGOBATMAN 0x00a94754
-extern i32 (*RedirectAnimFn)(char *dir, void *list, CHARACTERANIM_s *animation,
-                             char *path);
-// GLOBAL: LEGOBATMAN 0x00a94758
-extern void *RedirectAnimList;
-// GLOBAL: LEGOBATMAN 0x0095ea68
-extern char RedirectAnimDir[];
-
 // FUNCTION: LEGOBATMAN 0x00599350
 void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
                             VARIPTR *buffer, VARIPTR buffer_end,

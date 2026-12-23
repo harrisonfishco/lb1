@@ -567,21 +567,6 @@ struct ID3DXConstantTable {
                                                   const char *name);
 };
 
-static const char *PCShaderFindConstant(ShaderUniformRecord *uniform,
-                                        ID3DXConstantTable *table,
-                                        const char *name, i32 stage) {
-  const char *handle;
-  if (name != NULL && table != NULL) {
-    handle = table->GetConstantByName(NULL, name);
-  } else {
-    handle = NULL;
-  }
-  if (handle != NULL && uniform->register_index >= 0) {
-    uniform->stage_mask |= stage;
-  }
-  return handle;
-}
-
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
 
 struct Unk_00695c80_s {
@@ -721,6 +706,23 @@ static void PCShaderSamplerWrap(i32 u_mode, u32 stage, i32 v_mode) {
 // convention, until its real caller (0x6964a0) is matched.
 void Unk_InlineUser_00695df0(i32 u_mode, u32 stage, i32 v_mode) {
   PCShaderSamplerWrap(u_mode, stage, v_mode);
+}
+
+// FUNCTION: LEGOBATMAN 0x00695e70
+// from saga-pc nu2api/nushaderobject.cpp
+static const char *PCShaderFindConstant(ShaderUniformRecord *uniform,
+                                        ID3DXConstantTable *table,
+                                        const char *name, i32 stage) {
+  const char *handle;
+  if (name != NULL && table != NULL) {
+    handle = table->GetConstantByName(NULL, name);
+  } else {
+    handle = NULL;
+  }
+  if (handle != NULL && uniform->register_index >= 0) {
+    uniform->stage_mask |= stage;
+  }
+  return handle;
 }
 
 // FUNCTION: LEGOBATMAN 0x00695ea0

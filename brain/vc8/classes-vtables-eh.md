@@ -26,6 +26,9 @@ Constructors, destructors, vtable layout, virtual calls and EH frames.
   at 0x5923a0); `tools/scratch/sdd.py` lists slot 0 of every RTTI vtable.
 - [confirmed] **In a ctor, a field store after the vptr** comes from the derived ctor
   body; before the vptr, from a base-ctor initializer.
+- [confirmed] **A derived constructor with one parameter fewer than its base** passes a literal
+  for the last one: `ret 0x18` and a `push 0` before the base call (0x007a0780, 0x007a07c0,
+  0x005896e0, 0x0058a430). Drop the argument at every `new` site too.
 - [confirmed] **A scalar deleting destructor is only emitted in TUs that use the vtable**
   (a ctor or an out-of-line dtor); annotate it in the ctor's file even when
   it sits far away (0x729ad0).

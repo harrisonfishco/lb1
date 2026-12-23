@@ -8614,6 +8614,23 @@ char *TerrErrorString(i32 error) {
   return errstr[index];
 }
 
+typedef struct SOUND_REGISTRY {
+  u16 bits[100];
+  char **names; // 0xc8
+} SOUND_REGISTRY;
+i32 GetSfxId(const char *name);
+
+// FUNCTION: LEGOBATMAN 0x005796a0
+void RegisterSounds(SOUND_REGISTRY *registry) {
+  char **name = registry->names;
+  memset(registry->bits, 0, sizeof(registry->bits));
+  // The original tests the advancing cursor rather than the name it points at.
+  while (name != NULL) {
+    i32 id = GetSfxId(*name++);
+    registry->bits[id >> 4] |= 1 << (id & 0xf);
+  }
+}
+
 typedef struct TerrSndInfo40 {
   char pad0[0x14];
   i16 group;

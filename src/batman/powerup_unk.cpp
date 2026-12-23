@@ -89,9 +89,18 @@ static void FUN_0048b910(i32 flag) {
   AddGameMsg(&msg);
 }
 
-// Keeps FUN_0048b910 alive and static until its caller (0x0048b9d0) is in this
-// file.
-void Unk_InlineUser_0048b910(char *obj) { FUN_0048b910(*(i8 *)(obj + 0x101)); }
+int FindGameMsgs(int type, int unused, int clear, int player,
+                 struct GAMEMESSAGE_s *exclude, struct GAMEMESSAGE_s **out);
+
+// from saga-pc legogame/gizmopickup.cpp (PowerUp_EndMsg)
+// FUNCTION: LEGOBATMAN 0x0048b9d0
+static void FUN_0048b9d0(void *message) {
+  GameAudio_PlaySfx(0x39, 0, 0, 0);
+  if (FindGameMsgs(7, 0, 0, *(i8 *)((char *)message + 0x101),
+                   (GAMEMESSAGE_s *)message, 0)) {
+    FUN_0048b910(*(i8 *)((char *)message + 0x101));
+  }
+}
 
 extern i32 ONEPLAYERPOWERUPS;
 extern f32 g_unk009437d4;
@@ -103,7 +112,7 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 void Cheat_StartPowerUp(nuvec_s *position, GameObject_s *object);
 void FUN_0048b870(void *);
-void FUN_0048b9d0(void *);
+static void FUN_0048b9d0(void *);
 
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048ba20
@@ -1144,6 +1153,14 @@ void Pup_CollectCoin(void *world, PupPickupView *pickup, int type, void *object,
                      int flags) {
   GizmoPickup_CollectCoin(world, &pickup->position, type, pickup->model_variant,
                           object, flags);
+}
+
+// from saga-pc legogame/gizmopickup.cpp (Pup_CollectRedBrick)
+// FUNCTION: LEGOBATMAN 0x0048e4a0
+void FUN_0048e4a0(void *world, PupPickupView *pickup, int type, void *object,
+                  int flags) {
+  FUN_0048c970((nuvec_s *)&pickup->position);
+  NewBuzz(**(nupad_s ***)((char *)object + 0x112c), 0.2f, 0);
 }
 
 extern unsigned char DAT_0093e5a0[4];

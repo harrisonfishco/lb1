@@ -120,6 +120,19 @@ void GizTorp_Activate(GIZMO *gizmo, i32 active) {
   }
 }
 
+// from saga-pc legogame/lever.cpp (Lever_ActivateRev)
+// FUNCTION: LEGOBATMAN 0x00491960
+static i32 GizTorp_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
+  if (gizmo != NULL && gizmo->object != NULL) {
+    GIZTORPMACHINE *machine = (GIZTORPMACHINE *)gizmo->object;
+    if ((query & 1) != 0) {
+      return machine->active ? value : value == 0;
+    }
+    machine->active = value == 0;
+  }
+  return 1;
+}
+
 #include "../nu2api/numath/nuvec.h"
 struct Entry004919b0 {
   char pad0[0x10];
@@ -336,7 +349,6 @@ void GizTorpedoes_SetReset(void *world, void *system_ptr, void *progress_ptr) {
 // GLOBAL: LEGOBATMAN 0x009c8fe4
 i32 giztorpmachine_gizmotype_id;
 
-void GizTorp_ActivateRev(GIZMO *gizmo, i32 a, i32 b);
 void GizTorp_Draw(void *world, void *unused, f32 dt);
 i32 GizTorp_Load(void *world, void *unused);
 void *GizTorps_ReserveBufferSpace(void *world);

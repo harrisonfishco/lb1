@@ -28,6 +28,25 @@ void SockParBATMAN_two_player_only(NUFPAR *parser, void *ctx) {
     ((SOCKPARBATMAN_s *)ctx)->flags |= 2;
 }
 
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParPushComCTX(NUFPAR *parser, void *commands);
+i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
+void NuFParPopCom(NUFPAR *parser);
+
+// GLOBAL: LEGOBATMAN 0x00935b14
+extern char g_unk00935b14[];
+
+// FUNCTION: LEGOBATMAN 0x004159b0
+void FUN_004159b0(NUFPAR *parser, void *ctx) {
+  if (ctx != 0) {
+    if (NuFParGetWord(parser)) {
+      NuFParPushComCTX(parser, g_unk00935b14);
+      NuFParInterpretWordCTX(parser, ctx);
+      NuFParPopCom(parser);
+    }
+  }
+}
+
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_sockpar_unk(f32 *v, f32 a, i32 i) {

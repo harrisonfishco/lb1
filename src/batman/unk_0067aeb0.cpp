@@ -32,6 +32,13 @@ extern char g_savePath2[];
 extern void PcCreateUserFolder(char *path);
 extern void _NuFileCreateDir(char *path);
 
+// FUNCTION: LEGOBATMAN 0x0067af00
+char *FUN_0067af00(void) {
+  PcCreateUserFolder(g_savePath1);
+  strcat(g_savePath1, "Saved Games");
+  return g_savePath1;
+}
+
 // FUNCTION: LEGOBATMAN 0x0067af40
 void FUN_0067af40(i32 slot) {
   i32 i;
@@ -218,6 +225,16 @@ i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size) {
     return 1;
   }
   return 0;
+}
+
+extern "C++" void Unk_00743174(char *s);
+extern i32 g_unk0094d3ac;
+
+// FUNCTION: LEGOBATMAN 0x0067b590
+i32 FUN_0067b590(i32 slot) {
+  sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094d3ac);
+  Unk_00743174(g_saveGameName);
+  return 1;
 }
 
 // FUNCTION: LEGOBATMAN 0x0067b5c0

@@ -157,6 +157,24 @@ struct Unk_00408770_s {
 // FUNCTION: LEGOBATMAN 0x00408770
 u8 Unk_00408770_s::Get() { return value; }
 
+// GLOBAL: LEGOBATMAN 0x0093547c
+extern i32 g_unk0093547c;
+// GLOBAL: LEGOBATMAN 0x00a958a0
+extern VARIPTR g_unk00a958a0;
+// GLOBAL: LEGOBATMAN 0x00a9589c
+extern VARIPTR g_unk00a9589c;
+// GLOBAL: LEGOBATMAN 0x00a958d8
+extern VARIPTR g_unk00a958d8;
+extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+
+// from saga-pc legogame/pcbatman.cpp
+// FUNCTION: LEGOBATMAN 0x004087e0
+void FUN_004087e0(void) {
+  g_unk00a958a0.void_ptr = NuMemAllocFn(g_unk0093547c, ".\\pcbatman.cpp", 0x66);
+  g_unk00a958d8.addr = g_unk00a958a0.addr + (u32)g_unk0093547c;
+  g_unk00a9589c = g_unk00a958a0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00408820
 void Unk_00408820(void) {}
 
@@ -217,11 +235,7 @@ f32 SetMusicVolumeFromOptions0059f3c0(OPTIONSSAVE_s *options);
 void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product,
                   const char *icon, const char *title, i32 flags);
 
-extern i32 g_unk0093547c;
-extern VARIPTR g_unk00a958a0;
 extern VARIPTR g_unk00a958a8;
-extern VARIPTR g_unk00a9589c;
-extern VARIPTR g_unk00a958d8;
 extern char g_unk009be490[];
 extern i32 *g_unk00a96384;
 extern i32 g_unk00a97b88[];

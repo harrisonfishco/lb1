@@ -284,6 +284,39 @@ struct HintEnt005d4ee0 {
   u8 f16;
   char pad17[5];
 };
+
+// FUNCTION: LEGOBATMAN 0x005d4e60
+void Hint_ResetHint(i32 hint_id, i32 reset_completed) {
+  HintEnt005d4ee0 *hint = (HintEnt005d4ee0 *)g_unk00ac6f20;
+  if (hint == 0) {
+    return;
+  }
+  while (hint->id != -1) {
+    if (hint->id == hint_id) {
+      if (reset_completed == 1) {
+        hint->f16 = 0;
+      }
+      g_unk00ac6f34 = 0.0f;
+      return;
+    }
+    ++hint;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x005d4ea0
+void Hint_ClearHintsAndDoneFlags(void) {
+  HintEnt005d4ee0 *e = (HintEnt005d4ee0 *)g_unk00ac6f20;
+  g_unk009c9f54 = 0;
+  g_unk009c9f50 = 0;
+  if (e != 0) {
+    while (e->id != -1) {
+      e->f16 = 0;
+      e->f14 = 0;
+      e++;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x005d4ee0
 void Unk_005d4ee0() {
   HintEnt005d4ee0 *e = (HintEnt005d4ee0 *)g_unk00ac6f20;

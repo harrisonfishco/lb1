@@ -108,6 +108,20 @@ NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4) {
   return anm;
 }
 
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00711620
+void NuTexAnimEnvReset(NuTexAnm *anm) {
+  if (anm != NULL) {
+    anm->f4 = 0;
+    anm->f88 = 0;
+    anm->fcc = 0;
+    anm->fd0 = 0;
+    anm->fd4 = 0;
+    anm->fd8 = 0;
+    anm->fe4 = 0;
+  }
+}
+
 // The condition is the operator index NuTexAnmParseCompareOp returns.
 // FUNCTION: LEGOBATMAN 0x00711660
 static i32 TextureAnimationConditionPrivate(i32 condition, i32 texture,
@@ -1131,6 +1145,19 @@ TEXTURE_ANIMATION *NuTexAnimFind(TEXTURE_ANIMATION *animation,
     animation = animation->next;
   }
   return NULL;
+}
+
+extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00712f00
+void NuTexAnimDestroy(TEXTURE_ANIMATION *animation) {
+  if (animation->environment != NULL && (animation->environment->flags & 1)) {
+    NuMemFreeFn(animation->environment, __FILE__, 0x218);
+  }
+  if (animation->flags != 0) {
+    NuMemFreeFn(animation, __FILE__, 0x6ca);
+  }
 }
 
 void NuMtxSetRotateXYZVU0(NUMTX *m, const NUANGVEC *angles);

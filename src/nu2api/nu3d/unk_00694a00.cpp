@@ -478,6 +478,9 @@ void NuShaderObjectInit(char *shader);
 
 struct NuShaderObject {
   NuShaderObject();
+  void InitHLSL(const u32 *key, i32 index, const char *vertex_source,
+                i32 vertex_length, const char *pixel_source, i32 pixel_length,
+                i32 version);
 };
 
 struct Unk_00694a70_s {
@@ -516,6 +519,15 @@ struct NuShaderObjectUnk {
 
 // FUNCTION: LEGOBATMAN 0x00694b80
 void NuShaderObjectUnk::Unk00694b80() { FUN_00694290(this); }
+
+// FUNCTION: LEGOBATMAN 0x00694b90
+void NuShaderObject::InitHLSL(const u32 *key, i32 index,
+                              const char *vertex_source, i32 vertex_length,
+                              const char *pixel_source, i32 pixel_length,
+                              i32 version) {
+  PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)this, key, index, vertex_source,
+                           vertex_length, pixel_source, pixel_length, version);
+}
 
 void FUN_00693c70(u32 *key, ShaderMtlDescFilter *filter, i32 c);
 

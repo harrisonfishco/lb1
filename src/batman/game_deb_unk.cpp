@@ -373,6 +373,34 @@ i32 DebrisAllCollisionCheckScaleYFlag(NUVEC *p, f32 r, f32 y, u8 f) {
   return result;
 }
 
+struct DebrisGlassMtl;
+// GLOBAL: LEGOBATMAN 0x00a28ce4
+static DebrisGlassMtl *DebrisGlassCopyMaterial = 0;
+// GLOBAL: LEGOBATMAN 0x00a28ce8
+static i32 DebrisGlassInitialized = 0;
+struct MtlFlags;
+void NuMtlDestroy(MtlFlags *material);
+void NuTexRelease(i32 tex_id);
+// GLOBAL: LEGOBATMAN 0x00a28ccc
+extern i32 g_unk00a28ccc;
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x005609c0
+void DebrisGlassClose(void) {
+  if (DebrisGlassInitialized != 0) {
+    if (DebrisGlassCopyMaterial != NULL) {
+      NuMtlDestroy((MtlFlags *)DebrisGlassCopyMaterial);
+      DebrisGlassCopyMaterial = NULL;
+    }
+    if (g_unk00a28ccc != 0) {
+      NuTexRelease(g_unk00a28ccc);
+      g_unk00a28ccc = 0;
+    }
+    DebrisGlassInitialized = 0;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00560a10
 void Unk_00560a10(void) {}
 
@@ -412,10 +440,6 @@ extern i32 PS2_REZ_H;
 extern f32 DebrisGlassU1;
 // GLOBAL: LEGOBATMAN 0x009e8194
 extern f32 DebrisGlassV1;
-// GLOBAL: LEGOBATMAN 0x00a28ce4
-static DebrisGlassMtl *DebrisGlassCopyMaterial = 0;
-// GLOBAL: LEGOBATMAN 0x00a28ce8
-static i32 DebrisGlassInitialized = 0;
 i32 NuPower2(i32 value);
 DebrisGlassMtl *NuMtlCreateEx(i32 count, u32 plane);
 void NuMtlUpdate(DebrisGlassMtl *mtl);
@@ -735,5 +759,14 @@ extern "C" void edanimStartPage(i32 page) {
   if (g_unk00a28ab8[page] != 0 && g_unk00a0f8cc[page] != 0 &&
       g_unk009f7a10[page] == 0) {
     g_unk009f7a10[page] = 1;
+  }
+}
+
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x00561530
+extern "C" void edanimStartAllPages(void) {
+  i32 page;
+  for (page = 0; page < 8; ++page) {
+    edanimStartPage(page);
   }
 }

@@ -122,6 +122,7 @@ NETMESSAGE::MessageData::~MessageData() {}
 struct MessageDataPool {
   NETMESSAGE::MessageData items[4];
 
+  void ReleaseAll();
   ~MessageDataPool();
 };
 
@@ -136,6 +137,15 @@ struct Unk_004dbb20_s {
 
 // FUNCTION: LEGOBATMAN 0x004dbb20
 void Unk_004dbb20_s::Set() { value = 0; }
+
+// FUNCTION: LEGOBATMAN 0x004dbb30
+void MessageDataPool::ReleaseAll() {
+  for (NETMESSAGE::MessageData *p = items; p != items + 4; ++p) {
+    if (p->references > 0) {
+      p->references = 0;
+    }
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x004dbb70
 MessageDataPool::~MessageDataPool() {

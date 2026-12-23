@@ -172,6 +172,18 @@ void Techno_InitPickups(PickupWorld *world) {
   }
 }
 
+// FUNCTION: LEGOBATMAN 0x005a6df0
+void *Technos_ReserveBufferSpace(WORLDINFO_s *world) {
+  world->technos = NULL;
+  world->techno_count = 0;
+  if (world->current_level->max_technos > 0) {
+    world->buf104.addr = (world->buf104.addr + 0xf) & ~0xfu;
+    world->technos = (TECHNO_s *)world->buf104.addr;
+    world->buf104.addr += world->current_level->max_technos * sizeof(TECHNO);
+  }
+  return world->technos;
+}
+
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NewTerrPlatformsOff(void);

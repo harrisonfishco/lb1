@@ -88,6 +88,7 @@ struct PC_EFFECT_SURFACE {
   u16 height;
   void Reset();
   void Set(PC_EFFECT_TEXTURE *tex, u32 lvl, char owns);
+  void CopyFrom(PC_EFFECT_SURFACE *source);
   static void ReleaseResources();
   static void RestoreResources();
 };
@@ -211,6 +212,16 @@ void PC_EFFECT_SURFACE::Set(PC_EFFECT_TEXTURE *tex, u32 lvl, char owns) {
     if (texture != 0)
       texture->stamp = g_unk00adf68c;
   }
+}
+
+extern "C" void PCDeviceStretchRect(PC_SURFACE_OBJ *src, const void *src_rect,
+                                    PC_SURFACE_OBJ *dst, const void *dst_rect,
+                                    i32 filter);
+
+// FUNCTION: LEGOBATMAN 0x006e86a0
+void PC_EFFECT_SURFACE::CopyFrom(PC_EFFECT_SURFACE *source) {
+  bool resize = width != source->width || height != source->height;
+  PCDeviceStretchRect(source->surface, 0, surface, 0, resize ? 2 : 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x006e86e0

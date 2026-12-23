@@ -690,6 +690,15 @@ i32 NuMovieGrabCopyEntries(MovieGrabSrc *src, PC_GEOMETRY_OUTPUT *dest,
   return 1;
 }
 
+// FUNCTION: LEGOBATMAN 0x006ea170
+void NuScreenDumpRequest_006ea170(char *name, i32 index, i32 a, i32 b) {
+  g_nuScreenDumpName = name;
+  g_nuScreenDumpPending = 1;
+  g_nuScreenDumpIndex = index;
+  g_nuScreenDumpUnk029d1050 = a;
+  g_nuScreenDumpUnk029d1054 = b;
+}
+
 // FUNCTION: LEGOBATMAN 0x006ea1a0
 extern "C" void NuScreenDump(void) {
   char name[0x100];
@@ -1348,6 +1357,16 @@ void FUN_006eb080(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5) {
   PCRndrAmbientFlag = 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x006eb280
+i32 NuRndrStateSetSpecularLight(const SpecMtx *matrix, const NUVEC *colour) {
+  PCRndrSpecular.mtx = *matrix;
+  PCRndrSpecular.colour = *colour;
+  ++PCRndrGlobalId;
+  ++PCRndrAmbientId;
+  PCRndrAmbientFlag = 0;
+  return 1;
+}
+
 // FUNCTION: LEGOBATMAN 0x006eb2d0
 void NuRndrStateSetSpecularLightEx(const NUVEC *direction,
                                    const SpecMtx *matrix, const NUVEC *colour) {
@@ -1471,6 +1490,37 @@ extern i32 g_unk00b10518;
 
 // FUNCTION: LEGOBATMAN 0x006eb450
 i32 Unk_006eb450(void) { return g_unk00b10518; }
+
+// GLOBAL: LEGOBATMAN 0x00b10514
+extern i32 g_unk00b10514;
+// GLOBAL: LEGOBATMAN 0x00b1051c
+extern f32 g_unk00b1051c;
+// GLOBAL: LEGOBATMAN 0x00b10520
+extern f32 g_unk00b10520;
+// GLOBAL: LEGOBATMAN 0x00b10524
+extern u32 g_unk00b10524;
+// GLOBAL: LEGOBATMAN 0x00b10528
+extern f32 g_unk00b10528;
+// GLOBAL: LEGOBATMAN 0x00b1052c
+extern f32 g_unk00b1052c;
+// GLOBAL: LEGOBATMAN 0x00b10530
+extern f32 g_unk00b10530;
+// GLOBAL: LEGOBATMAN 0x00b102e2
+extern u16 g_unk00b102e2;
+
+// FUNCTION: LEGOBATMAN 0x006eb460
+void NuRndrStateSetFogState(f32 near_distance, f32 far_distance, u32 colour,
+                            f32 density, f32 a, f32 b) {
+  g_unk00b1051c = near_distance;
+  g_unk00b10520 = far_distance;
+  g_unk00b10524 = colour;
+  g_unk00b10528 = density;
+  g_unk00b10514 = 0;
+  g_unk00b1052c = a;
+  g_unk00b10530 = b;
+  ++PCRndrGlobalId;
+  ++g_unk00b102e2;
+}
 
 // FUNCTION: LEGOBATMAN 0x006eb4c0
 void *FUN_006eb4c0(RndrGlobal *g) {

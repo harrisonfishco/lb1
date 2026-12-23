@@ -78,6 +78,21 @@ void Unk00501a40(Unk00501a40Obj *obj) {
 // FUNCTION: LEGOBATMAN 0x00501b70
 void Unk_00501b70(void) {}
 
+struct WORLDINFO_s {
+  char pad0[0x47b4];
+  struct GIZOBSTACLESYS_s *giz_obstacle_sys; // 0x47b4
+};
+struct GIZOBSTACLE_s *GizObstacle_FindByName(struct GIZOBSTACLESYS_s *sys,
+                                             char *name);
+
+// FUNCTION: LEGOBATMAN 0x00501b80
+void Cathedral_C_Reset(WORLDINFO_s *world) {
+  dat_009ca128 = (Top00501bd0 *)GizObstacle_FindByName(world->giz_obstacle_sys,
+                                                       "BELL_L_RING");
+  dat_009ca12c = (Top00501bd0 *)GizObstacle_FindByName(world->giz_obstacle_sys,
+                                                       "BELL_R_RING");
+}
+
 // FUNCTION: LEGOBATMAN 0x00501bd0
 void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
   Top00501bd0 *t;

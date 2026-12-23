@@ -239,6 +239,28 @@ void MenuUpdateMissions(MENU *menu) {
   }
 }
 
+struct MENU {
+  f32 menu_time;
+};
+
+struct WORLDINFO_s;
+void FUN_0060eff0(WORLDINFO_s *world);
+void PlaySfx(char *name, nuvec_s *position);
+// GLOBAL: LEGOBATMAN 0x00960894
+extern WORLDINFO_s *g_unk00960894;
+// GLOBAL: LEGOBATMAN 0x00ab088c
+extern i32 BonusWinFlag;
+
+// FUNCTION: LEGOBATMAN 0x004b7640
+void MenuUpdateEndMission(MENU *menu) {
+  if (menu->menu_time >= 5.0f) {
+    FUN_0060eff0(g_unk00960894);
+  } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
+    PlaySfx("Victory", 0);
+    BonusWinFlag = 1;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004b76b0
 void MenuDrawEndMission(MENU *menu) {
   char text[32];

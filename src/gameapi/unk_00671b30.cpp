@@ -116,6 +116,29 @@ static void MtxMul_00671e10(f32 *dst, f32 *a, f32 *b) {
   MtxCopy_00671d10(dst, t);
 }
 
+// GLOBAL: LEGOBATMAN 0x0086ed24
+extern char g_unk0086ed24[];
+
+// FUNCTION: LEGOBATMAN 0x00671ff0
+static i32 Customise_FindLetter(char character) {
+  i32 letter;
+  for (letter = 0; letter < 38; ++letter) {
+    if (g_unk0086ed24[letter] == character) {
+      break;
+    }
+  }
+  if (letter >= 38) {
+    return 0;
+  }
+  return letter;
+}
+// Keeps Customise_FindLetter alive and static until its callers are in this
+// file.
+void Unk_InlineUser_00671ff0(char *s, i32 *out) {
+  out[0] = Customise_FindLetter(s[0]);
+  out[1] = Customise_FindLetter(s[1]);
+}
+
 // FUNCTION: LEGOBATMAN 0x00672020
 void __stdcall Vec_SetRandomZ(NuVecAng_s *v) {
   v->az = 0;

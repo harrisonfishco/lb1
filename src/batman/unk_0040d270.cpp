@@ -677,6 +677,16 @@ extern Unk0040e990Ent g_unk009be7dc[8];
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                             f32 end_frame, i32 subtract_blend_out);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+struct ANIMPACKET_s;
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+
+// FUNCTION: LEGOBATMAN 0x0040e7c0
+void FUN_0040e7c0(char *o) {
+  ResetAnimPacket((ANIMPACKET_s *)(o + 8), -1);
+  *(u8 *)(o + 0x9db) = 0x5e;
+  *(i16 *)(o + 0x9d0) = 0xb3;
+  *(f32 *)(o + 0x98c) = AnimDuration(*(i16 *)(o + 0x15b0), 0xb3, 0.0f, 0.0f, 1);
+}
 
 // FUNCTION: LEGOBATMAN 0x0040e830
 void FUN_0040e830(char *o) {

@@ -1166,5 +1166,21 @@ void *FUN_00605570(void *set, void *scene, char *name, f32 a, f32 b, i32 c,
   return 0;
 }
 
+int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+
+// FUNCTION: LEGOBATMAN 0x006055e0
+void GameAnimSet_RemoveSpecial(GAMEANIMSET *set, nuhspecial_s *special) {
+  if (set == NULL || special == NULL) {
+    return;
+  }
+  GAMEANIMOBJ *object = set->objects;
+  while (object != NULL && NuSpecialCompare(&object->special, special) == 0) {
+    object = object->next;
+  }
+  if (object != NULL) {
+    GameAnimSet_RemoveObject(set, object);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00605630
 void Unk_00605630(void) {}

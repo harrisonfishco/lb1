@@ -51,6 +51,26 @@ void CreatureCrate_Stop(PART_s *part) {
   }
 }
 
+struct CC_Part_s {
+  u8 pad0[0x1b4];
+  u32 f1b4;
+  u8 pad1b8[0x1d8 - 0x1b8];
+  u32 f1d8;
+  u8 pad1dc[0x21c - 0x1dc];
+  f32 f21c;
+  u8 pad220[0x228 - 0x220];
+  u32 f228;
+};
+
+// FUNCTION: LEGOBATMAN 0x0043aa90
+void FUN_0043aa90(CC_Part_s *part, f32 elapsed) {
+  part->f21c -= elapsed;
+  if (part->f21c <= 0.0f) {
+    part->f1b4 = 0;
+    part->f1d8 = 0;
+  }
+}
+
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_creaturecrate_unk(f32 *v, f32 a, i32 i) {
@@ -81,16 +101,6 @@ struct CC_AddPart_s {
   u32 pad5c[(0x9c - 0x5c) / 4];
   f32 time_step;
   u32 pada0[(0xd8 - 0xa0) / 4];
-};
-struct CC_Part_s {
-  u8 pad0[0x1b4];
-  u32 f1b4;
-  u8 pad1b8[0x1d8 - 0x1b8];
-  u32 f1d8;
-  u8 pad1dc[0x21c - 0x1dc];
-  f32 f21c;
-  u8 pad220[0x228 - 0x220];
-  u32 f228;
 };
 struct CC_Obj_s {
   u8 pad0[0x80];

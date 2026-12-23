@@ -104,11 +104,38 @@ struct ShaderCompilerBufferAllocator { // size 0x10
   }
 };
 
+// TCS layout, from saga-pc nu2api/shader_parser.cpp
+struct ShaderParserNode { // size 0x8
+  i32 kind;               // 0x0
+  ShaderParserNode *next; // 0x4
+
+  ShaderParserNode(i32 node_kind) : kind(node_kind), next(NULL) {}
+};
+
+struct ShaderParserDeclaration : ShaderParserNode { // size 0x28
+  u32 flags;                                        // 0x8
+  i32 type;                                         // 0xc
+  i32 array_count;                                  // 0x10
+  char *name;                                       // 0x14
+  i32 semantic;                                     // 0x18
+  char *custom_semantic;                            // 0x1c
+  i32 vertex_register;                              // 0x20
+  i32 pixel_register;                               // 0x24
+  ShaderParserDeclaration(u32 flags, i32 type, i32 array_count, char *name,
+                          i32 semantic, char *custom_semantic,
+                          i32 vertex_register, i32 pixel_register);
+};
+
 struct ShaderCompilerParser {
-  char dirs[1];
+  char dirs[0x114];
+  ShaderParserNode *head;  // 0x114
+  ShaderParserNode **tail; // 0x118
 
   void SetIncludeDirectories(const char *src);
   bool NextIncludeDirectory(const char *paths, i32 *cursor, char *directory);
+  bool ReadLine(const ShaderCompilerBufferAllocator *text, i32 *position,
+                ShaderCompilerBufferAllocator *line);
+  void AppendNodeHook(ShaderParserNode *node);
 };
 
 // FUNCTION: LEGOBATMAN 0x0069d6e0
@@ -121,6 +148,29 @@ void ShaderCompilerParser::SetIncludeDirectories(const char *src) {
     dst[s - src] = c;
     s++;
   } while (c != 0);
+}
+
+// from saga-pc nu2api/shader_parser.cpp
+// FUNCTION: LEGOBATMAN 0x0069d700
+bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text,
+                                    i32 *position,
+                                    ShaderCompilerBufferAllocator *line) {
+  if (*position >= text->length) {
+    return false;
+  }
+  const char *c = text->data + *position;
+  const char *end = text->data + text->length;
+  i32 count = 0;
+  while (c < end) {
+    ++count;
+    if (*c == '\n') {
+      break;
+    }
+    ++c;
+  }
+  line->AppendBytes(text->data + *position, count);
+  *position += count;
+  return true;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -203,6 +253,15 @@ ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
   return operand;
 }
 
+// from saga-pc nu2api/shader_parser.cpp
+// FUNCTION: LEGOBATMAN 0x0069d5e0
+ShaderParserDeclaration::ShaderParserDeclaration(
+    u32 flags, i32 type, i32 array_count, char *name, i32 semantic,
+    char *custom_semantic, i32 vertex_register, i32 pixel_register)
+    : ShaderParserNode(3), flags(flags), type(type), array_count(array_count),
+      name(name), semantic(semantic), custom_semantic(custom_semantic),
+      vertex_register(vertex_register), pixel_register(pixel_register) {}
+
 // TCS layout: Tokenizer::Token is the lexical slice.
 struct Tokenizer {
   typedef ShaderLexicalSlice Token;
@@ -269,6 +328,18 @@ i32 GraphBuilder::convertToSemantic(Tokenizer::Token const &token) {
   if (slice.Equals("semantic_blendWeight0"))
     return 0x17;
   return slice.Equals("semantic_index") ? 0x18 : 0;
+}
+
+// from saga-pc nu2api/shader_parser.cpp
+// FUNCTION: LEGOBATMAN 0x0069db20
+void ShaderCompilerParser::AppendNodeHook(ShaderParserNode *node) {
+  if (tail == NULL) {
+    head = node;
+    tail = &node->next;
+  } else {
+    *tail = node;
+    tail = &node->next;
+  }
 }
 
 #include <new>

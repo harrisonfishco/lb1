@@ -435,6 +435,18 @@ struct ShaderCompilerOwner_97e40 {
   ~ShaderCompilerOwner_97e40();
 };
 
+struct ShaderRegisterBlock {
+  char name[0x10];    // 0x00
+  i32 register_count; // 0x10
+  void SetRegisterBlock(const char *block_name, i32 count);
+};
+
+// FUNCTION: LEGOBATMAN 0x00697e10
+void ShaderRegisterBlock::SetRegisterBlock(const char *block_name, i32 count) {
+  NuMemCpy(name, block_name, NuStrLen(block_name) + 1);
+  register_count = count;
+}
+
 // FUNCTION: LEGOBATMAN 0x00697e40
 ShaderCompilerOwner_97e40::~ShaderCompilerOwner_97e40() {}
 

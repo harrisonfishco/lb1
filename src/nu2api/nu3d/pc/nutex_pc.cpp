@@ -131,6 +131,22 @@ void Unk_InlineUser_006e4320(NUMTX *out, NUMTX *matrix) {
 
 extern i32 g_unk009d1018;
 
+// FUNCTION: LEGOBATMAN 0x006e43b0
+static void FUN_006e43b0(NUVEC *out, const NUVEC *in, const NUMTX *matrix) {
+  f32 x = in->x * matrix->m00 + in->y * matrix->m10 + in->z * matrix->m20;
+  f32 y = in->x * matrix->m01 + in->y * matrix->m11 + in->z * matrix->m21;
+  f32 z = in->x * matrix->m02 + in->y * matrix->m12 + in->z * matrix->m22;
+  out->z = z;
+  out->x = x;
+  out->y = y;
+}
+
+// Keeps FUN_006e43b0 alive and static until its callers are in this file.
+void Unk_InlineUser_006e43b0(NUVEC *a, NUVEC *b, NUMTX *m) {
+  FUN_006e43b0(a, b, m);
+  FUN_006e43b0(b, a, m + 1);
+}
+
 struct Unk_006e4410_s {
   Unk_006e4410_s *Get();
 };
@@ -221,6 +237,18 @@ static i32 PCGraphicsFormatToD3d(i32 format) {
   default:
     return -1;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x006e4670
+static u32 PCGraphicsUsageToD3d(i32 format, i32 usage) {
+  u32 d3d_usage = 0;
+  if (usage == 1) {
+    d3d_usage = format == 4 || format == 5 || format == 6 || format == 7 ||
+                        format == 13 || format == 15
+                    ? 2
+                    : 1;
+  }
+  return d3d_usage;
 }
 
 // FUNCTION: LEGOBATMAN 0x006e46b0
@@ -554,17 +582,6 @@ extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels,
 static inline void SamplerReset_006e5060(void **tuple) {
   *(i32 *)(tuple + 1) = 0;
   *tuple = g_unk012449d0;
-}
-
-static u32 PCGraphicsUsageToD3d(i32 format, i32 usage) {
-  u32 d3d_usage = 0;
-  if (usage == 1) {
-    d3d_usage = format == 4 || format == 5 || format == 6 || format == 7 ||
-                        format == 13 || format == 15
-                    ? 2
-                    : 1;
-  }
-  return d3d_usage;
 }
 
 // FUNCTION: LEGOBATMAN 0x006e4ea0
@@ -950,6 +967,20 @@ extern i32 g_rndr_9a1a7c;
 
 // GLOBAL: LEGOBATMAN 0x00b109c0
 extern u8 g_unk00b109c0[];
+
+extern "C" void FUN_00692d10(i32 a, i32 b);
+
+// FUNCTION: LEGOBATMAN 0x006e5720
+static void PcDisplaySetTint(const NUVEC4 *tint) {
+  *(NUVEC4 *)g_unk00b109c0 = *tint;
+  FUN_00692d10(0x37, (i32)tint);
+}
+
+// Keeps PcDisplaySetTint alive and static until its callers are in this file.
+void Unk_InlineUser_006e5720(NUVEC4 *tint) {
+  PcDisplaySetTint(tint);
+  PcDisplaySetTint(tint + 1);
+}
 
 // FUNCTION: LEGOBATMAN 0x006e5750
 u8 *Unk_006e5750(void) { return g_unk00b109c0; }
@@ -1530,6 +1561,23 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x006e6830
+NuTexBmp *FUN_006e6830(char *path) {
+  NuTexBmp *bitmap =
+      (NuTexBmp *)NuMemAllocFn(sizeof(NuTexBmp),
+                               "c:\\tt\\legobatman1_clean\\batman_"
+                               "resub2\\nu2api\\nu3d\\pc\\nutex_pc.cpp",
+                               0x20f);
+  if (!_NuTexReadBitmapMM2(path, 0, bitmap)) {
+    NuMemFreeFn(bitmap,
+                "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\pc\\"
+                "nutex_pc.cpp",
+                0x213);
+    return NULL;
+  }
+  return bitmap;
+}
+
 struct NuTexUnk006e6880Tex {
   char pad0[0x7c];
   IDirect3DTexture9 *d3dtex;
@@ -1948,6 +1996,14 @@ void NuTexSetViewport(int x, int y, int w, int h) {
   D3DUnk00531110(&g_nutex_viewport);
 }
 
+// FUNCTION: LEGOBATMAN 0x006e7250
+void FUN_006e7250(i32 *x, i32 *y, i32 *width, i32 *height) {
+  *x = g_nutex_viewport.X;
+  *y = g_nutex_viewport.Y;
+  *width = g_nutex_viewport.Width;
+  *height = g_nutex_viewport.Height;
+}
+
 void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
 void NuMtxSetScale(numtx_s *m, nuvec_s *s);
 void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
@@ -2140,55 +2196,6 @@ typedef struct nutexbmp_s { // size 0x24
   u32 unknown_18[3];        // 0x18
 } NUTEXBMP;
 
-static i32 NuQFntColumnDiffers8(NUTEXBMP *bitmap, i32 x, i32 y, i32 count,
-                                i32 value) {
-  i32 width = bitmap->width;
-  u8 *texel = bitmap->data + width * y + x;
-  i32 i;
-
-  for (i = 0; i < count; i++) {
-    if (*texel != value) {
-      return 1;
-    }
-    texel += width;
-  }
-  return 0;
-}
-
-static i32 NuQFntFindGlyphEnd8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y,
-                               i32 value) {
-  while (1) {
-    if (!NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
-      return 1;
-    }
-    (*x)++;
-    if (*x >= bitmap->width) {
-      *x = 0;
-      *y += count;
-      if (*y + count >= bitmap->height) {
-        return 0;
-      }
-    }
-  }
-}
-
-static i32 NuQFntFindGlyphStart8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y,
-                                 i32 value) {
-  while (1) {
-    if (NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
-      return 1;
-    }
-    (*x)++;
-    if (*x >= bitmap->width) {
-      *x = 0;
-      *y += count;
-      if (*y + count >= bitmap->height) {
-        return 0;
-      }
-    }
-  }
-}
-
 extern i32 NuQFntScanY;
 
 extern i32 NuQFntScanX;
@@ -2236,6 +2243,71 @@ void NuQFntAsciiToQCode(VUFNT *font, u16 *encoded, const char *text) {
     encoded++;
   }
   *encoded = 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e7600
+static i32 NuQFntColumnDiffers8(NUTEXBMP *bitmap, i32 x, i32 y, i32 count,
+                                i32 value) {
+  i32 width = bitmap->width;
+  u8 *texel = bitmap->data + width * y + x;
+  i32 i;
+
+  for (i = 0; i < count; i++) {
+    if (*texel != value) {
+      return 1;
+    }
+    texel += width;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006e7640
+static i32 NuQFntColumnOpaque32(NUTEXBMP *bitmap, i32 x, i32 y, i32 count) {
+  i32 width = bitmap->width;
+  u8 *alpha = bitmap->data + (width * y + x) * 4 + 3;
+  i32 i;
+
+  for (i = 0; i < count && y + i < bitmap->height; i++) {
+    if (*alpha != 0) {
+      return 1;
+    }
+    alpha += width * 4;
+  }
+  return 0;
+}
+
+static i32 NuQFntFindGlyphEnd8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y,
+                               i32 value) {
+  while (1) {
+    if (!NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
+      return 1;
+    }
+    (*x)++;
+    if (*x >= bitmap->width) {
+      *x = 0;
+      *y += count;
+      if (*y + count >= bitmap->height) {
+        return 0;
+      }
+    }
+  }
+}
+
+static i32 NuQFntFindGlyphStart8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y,
+                                 i32 value) {
+  while (1) {
+    if (NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
+      return 1;
+    }
+    (*x)++;
+    if (*x >= bitmap->width) {
+      *x = 0;
+      *y += count;
+      if (*y + count >= bitmap->height) {
+        return 0;
+      }
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006e7690
@@ -2359,20 +2431,6 @@ i32 NuQFntNextGlyph8(NUTEXBMP *bitmap, i32 count, i32 value, f32 *x, f32 *y,
   }
   *width = (f32)(NuQFntScanX - start);
   return exhausted;
-}
-
-static i32 NuQFntColumnOpaque32(NUTEXBMP *bitmap, i32 x, i32 y, i32 count) {
-  i32 width = bitmap->width;
-  u8 *alpha = bitmap->data + (width * y + x) * 4 + 3;
-  i32 i;
-
-  for (i = 0; i < count && y + i < bitmap->height; i++) {
-    if (*alpha != 0) {
-      return 1;
-    }
-    alpha += width * 4;
-  }
-  return 0;
 }
 
 static i32 NuQFntFindGlyphEnd32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {

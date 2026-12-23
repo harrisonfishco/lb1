@@ -2536,6 +2536,35 @@ void FUN_00737880(i32 a, i32 b, i32 c) {
   i32 v = 0;
   FUN_00737780(a, b, c, &v);
 }
+
+struct nuanimdatachunk_s;
+void NuAnimDataChunkDestroy(nuanimdatachunk_s *chunk);
+extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
+
+struct NuAnimData7378b0 {
+  i32 unk00;                  // 0x00
+  char *name;                 // 0x04
+  i32 chunk_count;            // 0x08
+  nuanimdatachunk_s **chunks; // 0x0c
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x007378b0
+void NuAnimDataDestroy(NuAnimData7378b0 *data) {
+  for (i32 i = 0; i < data->chunk_count; ++i) {
+    NuAnimDataChunkDestroy(data->chunks[i]);
+  }
+  if (data->name != NULL) {
+    NuMemFreeFn(data->name,
+                "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\"
+                "nuanim_gen.cpp",
+                0x513);
+  }
+  NuMemFreeFn(data,
+              "c:\\tt\\legobatman1_clean\\batman_resub2\\nu2api\\nu3d\\"
+              "nuanim_gen.cpp",
+              0x515);
+}
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00737930
@@ -2686,6 +2715,20 @@ void NuQFntPrint2dU(VUFNT *font, char *text) {
     g_unk029edb20[g_unk029f3f40++] = g_unk029f3f38;
   }
   g_unk029f3f38 = 2;
+  NuQFntPrintU(font, text);
+  if (g_unk029f3f40 > 0) {
+    g_unk029f3f38 = g_unk029edb20[--g_unk029f3f40];
+  }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x00737cd0
+void NuQFntPrint3DU(VUFNT *font, char *text) {
+  if (g_unk029f3f40 < 16) {
+    g_unk029edb20[g_unk029f3f40++] = g_unk029f3f38;
+  }
+  g_unk029f3f38 = 4;
   NuQFntPrintU(font, text);
   if (g_unk029f3f40 > 0) {
     g_unk029f3f38 = g_unk029edb20[--g_unk029f3f40];

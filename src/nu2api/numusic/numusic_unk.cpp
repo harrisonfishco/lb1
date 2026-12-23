@@ -1108,6 +1108,19 @@ extern "C" i32 NuSoundPlayStereoV(i32 token, ...) {
   return 1;
 }
 
+f32 NuLog10(f32 value);
+
+// FUNCTION: LEGOBATMAN 0x00537cb0
+f32 NuMusicGainToDecibels(f32 gain) {
+  if (gain <= 0.0f) {
+    return -100.0f;
+  }
+  if (gain >= 1.0f) {
+    return 0.0f;
+  }
+  return NuLog10(gain) * 20.0;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // Uncalled out of line: the attenuation parsers inline it.
 // from saga-pc nu2api/nusound_music.cpp

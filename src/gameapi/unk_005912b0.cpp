@@ -1113,6 +1113,7 @@ public:
   virtual void DisplayThings(ThingRenderData *data);
   virtual void EffectsThings(ThingRenderData *data);
   void RenderTimingBars() const;
+  void EnableActions(u32 id, u32 flags, i32 clear);
 
   BaseThing *things[0x40]; // 0x004
   i32 count;               // 0x104
@@ -1664,6 +1665,22 @@ struct Unk_00591e70_s {
 // FUNCTION: LEGOBATMAN 0x00591e70
 i32 Unk_00591e70_s::Get() { return value; }
 
+struct Unk_00591ea0_s {
+  i32 items[0x100]; // 0x000
+  i32 unk400;
+  i32 next; // 0x404
+  void Add(i32 item);
+};
+
+// FUNCTION: LEGOBATMAN 0x00591ea0
+void Unk_00591ea0_s::Add(i32 item) {
+  items[next] = item;
+  next++;
+  if (next >= 0x100) {
+    next = 0;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00591f90
 void UnkPool00591f90::Free(int n) {
   int i = 0;
@@ -1778,6 +1795,20 @@ BaseThing *ThingManager::AddThingAfterThis(BaseThing *thing) {
     return thing;
   }
   return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x00591440
+void ThingManager::EnableActions(u32 id, u32 flags, i32 clear) {
+  for (i32 i = 0; i < count; i++) {
+    if (things[i] != NULL && things[i]->u04 == id) {
+      if (clear != 0) {
+        things[i]->flags &= ~flags;
+      } else {
+        things[i]->flags |= flags;
+      }
+      return;
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x005914a0

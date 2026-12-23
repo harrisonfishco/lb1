@@ -134,6 +134,11 @@ the diff shows. Right: what the source was. All seen on the address given.
 - [likely] **A later field load moves**: an inlined helper's constant argument left a dead
   branch, `first != 0 ? first + 1 : n` (0x0072e970).
 
+- [confirmed] **Masking in `al` or `eax`, `movzx edx, al` or `mov edx, eax; and edx, 0xff`**: give the
+  masked value its own `u32` local. `u32 b = (flags >> 8) & 1; return b;` from a `bool`
+  function gives `and al, 1` (0x006935e0); a `u32` for one byte and an `i32` for the final sum
+  fixed a colour swap (0x006ed040).
+
 ## loops and branches
 
 - [confirmed] **The base loaded after the loop's count test**: compute `b = base + i * stride`
