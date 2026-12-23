@@ -3840,3 +3840,9 @@
 005663b0 DrawMSitu  saga body (group shapes through TerrDraw 0x564da0); Mac order after DrawPlatform; matched
 00570050 TerrainWallAng  saga body (stores wallover 0xa0f874, which 0x570060 and 0x5829c0 test as the walkable-normal override right after the -1.1 default, as saga's wallover); Mac order NewTerrStoreAnyInfo, TerrainWallAng, TerrainIntensityInfo; matched (renamed from SetUnk00a0f874)
 005721a0 AddPickupTerrRot  saga body (AddPickupTerr for static pickups, else a platform from PickupTerr's group with previous matrix/rotating, active platform list at TERRSET+0x6c/0x12c); Mac order AddPickupTerr, AddPickupTerrRot, NewTerrHitInfo; matched
+00684d30 NuVecCross  cross product of two vectors; the Mac has it elsewhere in the file, so order can't pair it; matched
+00684d80 NuVecCrossRel  saga-pc's NuVecCrossRel byte for byte; Mac order before NuVecDot; matched
+00684df0 NuVecDot  a.x*b.x + a.y*b.y + a.z*b.z; Mac order after NuVecCrossRel; matched
+00684f50 NuVecMagSqr  x*x + y*y + z*z of one vector; matched
+005c3310 LoseHitPoints  heart positions, player and boss; Mac order right after LoseHP_EndDelay, not LoseCoins; matched
+006d9450 NuMemFilePos  saga-pc's NuMemFilePos byte for byte; current minus start of a memory file; matched
