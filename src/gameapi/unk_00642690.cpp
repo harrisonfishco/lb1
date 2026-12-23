@@ -399,7 +399,7 @@ void FUN_006430b0(char *obj) {
     NuMemCpy(inner, m, 0x40);
     NuMemCpy(obj, m, 0x40);
     KillPart(obj, 0);
-    if (g_unk00ad10a4 != 0 || g_unk00850fac < *(f32 *)(obj + 0x22c)) {
+    if (g_unk00ad10a4 != 0 || *(f32 *)(obj + 0x22c) > g_unk00850fac) {
       GizmoBlowupBlowup(inner, 0, -1, 0, 0, 0);
       GizmoBlowupAddDefaultExplosionDebris((nuvec_s *)(obj + 0x30));
       GizmoBlowUp_AddEffects((nuvec_s *)(obj + 0x30), (GIZMOBLOWUP_s *)inner, 1,

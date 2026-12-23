@@ -549,7 +549,12 @@ i32 GetSfxId(const char *name);
 #define ANIM_PTR(ix) (&((Unk62a250Anim *)world->anims)[ix])
 #define DT (((Unk629950Type *)SecurityDoorTypes)[door->type])
 
-// STUB: LEGOBATMAN 0x0062a250
+static inline void LoadSfx(i16 *sfx, const char *name) {
+  if (name != NULL)
+    *sfx = GetSfxId(name);
+}
+
+// FUNCTION: LEGOBATMAN 0x0062a250
 void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
   Unk629950World *world = (Unk629950World *)world_ptr;
   SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
@@ -593,10 +598,8 @@ void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
       if (frame > t->f70)
         t->f70 = frame;
       t->sfx[0] = -1;
-      if (t->sfx_name[0] != NULL)
-        t->sfx[0] = GetSfxId(t->sfx_name[0]);
-      if (t->sfx_name[1] != NULL)
-        t->sfx[1] = GetSfxId(t->sfx_name[1]);
+      LoadSfx(&t->sfx[0], t->sfx_name[0]);
+      LoadSfx(&t->sfx[1], t->sfx_name[1]);
       t->f88 = 1.0f;
       if (t->anim5 != -1 && ANIM_PTR(t->anim5)->exists) {
         Unk62a250InstAnim *a =
@@ -1262,10 +1265,8 @@ void SecurityDoors_AddLevelSfx(void *world, void *sys_ptr, i32 *ids, i32 *count,
     for (Unk629950Type *t = (Unk629950Type *)SecurityDoorTypes;
          t != NULL && t->name != NULL; t++) {
       t->sfx[0] = -1;
-      if (t->sfx_name[0] != NULL)
-        t->sfx[0] = GetSfxId(t->sfx_name[0]);
-      if (t->sfx_name[1] != NULL)
-        t->sfx[1] = GetSfxId(t->sfx_name[1]);
+      LoadSfx(&t->sfx[0], t->sfx_name[0]);
+      LoadSfx(&t->sfx[1], t->sfx_name[1]);
     }
     if (SecurityDoorTypes != NULL) {
       SECURITYDOOR *door = sys->doors;
