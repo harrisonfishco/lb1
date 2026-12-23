@@ -508,9 +508,7 @@ def fine(file):
 
 def score(addr):
     """(idiomscan's line, the score in its second column; 0 if it gave none)."""
-    out = tool("idiomscan", f"{addr:#x}", keep=10**6)
-    if errors := [l for l in out.splitlines() if re.search(r": (?:fatal )?error C\d+", l)]:  # not below pages of warnings
-        return "does not compile:\n" + "\n".join(errors[:20]), 0.0
+    out = tool("idiomscan", f"{addr:#x}")
     m = re.search(rf"^{addr:08x}\s+(\d+(?:\.\d+)?)\s", out, re.M)
     return out, float(m[1]) if m else 0.0
 
@@ -540,8 +538,6 @@ def why(addr):
         return
     line, pct = score(addr)
     print(line)
-    if line.startswith("does not compile"):
-        return
     if pct and pct < 100:
         distance, shape = structure(addr)
         if distance is None:
@@ -591,7 +587,9 @@ def asm(addr, start, stop="ffffffff"):
 
 
 def spots(addr):
-    out = tool("whyline", f"{addr:#x}", keep=40000)
+    out = tool("whyline", f"{addr:#x}", keep=10**6)
+    if errors := [l for l in out.splitlines() if re.search(r": (?:fatal )?error C\d+", l)]:  # not below pages of warnings
+        return "\n".join(errors)
     out = re.sub(r"\bdword ptr \[", "[", out)
     out = re.sub(r"\b([bwq])(?:yte|ord|word) ptr \[", r"\1[", out)
     out = re.sub(r" ([+*-]) (?=[^\[\]\n]*\])", r"\1", out)
