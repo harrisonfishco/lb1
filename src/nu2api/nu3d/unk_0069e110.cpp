@@ -769,6 +769,11 @@ void ShaderVecFree::Clear() {
   end = 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x0069ff50
+template bool
+std::basic_string<char, std::char_traits<char>, std::allocator<char>>::_Grow(
+    unsigned int, bool);
+
 struct ExcBase070 {
   char pad4[8];
   ExcBase070();

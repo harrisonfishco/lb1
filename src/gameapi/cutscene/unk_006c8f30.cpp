@@ -6,6 +6,7 @@
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "cutscene_types.h"
+#include <float.h>
 #include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x006c8f30
@@ -62,7 +63,9 @@ struct CsVariptr {
 // FUNCTION: LEGOBATMAN 0x006c9030
 void Unk_006c9030(void) {}
 
-struct numtx_s;
+struct numtx_s {
+  f32 m[16];
+};
 void NuMtxSetIdentity(numtx_s *m);
 struct ListNodeView {
   ListNodeView *next;
@@ -153,7 +156,11 @@ struct CsTimeScene {
   i32 version;
   u8 pad4[4];
   f32 duration;
-  u8 padc[0x42 - 0xc];
+  u8 padc[0x38 - 0xc];
+  u8 flags;
+  u8 pad39[7];
+  u8 last_stream;
+  u8 pad41;
   u16 total_stream_frames;
 };
 struct CsTimeInst {
@@ -167,6 +174,33 @@ struct CsTimeInst {
   u8 pad9c[0xe0 - 0x9c];
   f32 accumulated_duration;
 };
+
+// FUNCTION: LEGOBATMAN 0x006c9230
+f32 instNuGCutSceneTimeLeft(CsTimeInst *instance) {
+  CsTimeScene *scene;
+  f32 frames_left;
+  f32 time_left = 0.0f;
+
+  if (instance != NULL && instance->scene != NULL) {
+    scene = instance->scene;
+    if (scene->version >= 10) {
+      frames_left = scene->total_stream_frames - instance->current_frame;
+    } else {
+      if (scene->version >= 2 && (scene->flags & 1) != 0 &&
+          scene->last_stream != 0) {
+        return FLT_MAX;
+      }
+      frames_left = scene->duration - 1.0 - instance->current_frame;
+    }
+    if (frames_left > time_left) {
+      if (instance->rate == 0.0f) {
+        return FLT_MAX;
+      }
+      return NuFdiv(frames_left, instance->rate);
+    }
+  }
+  return time_left;
+}
 
 // FUNCTION: LEGOBATMAN 0x006c92c0
 f32 instCutSceneTimeElapsed(CsTimeInst *instance) {
@@ -312,7 +346,8 @@ struct CutRigidSys {
   u16 count;
 };
 struct CutChar {
-  u8 pad0[0x44];
+  numtx_s matrix;
+  char *name;
   void *animation;
   void *face_animation;
   void *extra_animation;
@@ -757,6 +792,21 @@ i32 FUN_006c9a80(Unk006c9a80Obj *o, i32 arg) {
 void HoldInst::Hold() {
   current_frame = scene->duration - 1.0f;
   Unk_006c8d40(scene->filename);
+}
+
+// FUNCTION: LEGOBATMAN 0x006c9b40
+i32 instNuGCutSceneCharGetStartMtx(CsTimeInst *owner, char *name,
+                                   numtx_s *out) {
+  CutCharSys *system = ((CUT_SCENE_LOAD *)owner->scene)->character_system;
+  i32 i;
+  for (i = 0; i < system->count; ++i) {
+    CutChar *character = &system->characters[i];
+    if (NuStrICmp(name, character->name) == 0) {
+      *out = character->matrix;
+      return 1;
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x006c9c40

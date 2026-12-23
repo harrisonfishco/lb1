@@ -618,6 +618,7 @@ struct Table698350 {
   Named698350 *items[0x15e];
   i32 count;
   Named698350 *Find(const char *name);
+  void Remove(const char *name);
 };
 
 // FUNCTION: LEGOBATMAN 0x006981a0
@@ -651,6 +652,20 @@ const char *PreInterpretor::getDefineMarker(const Variable &v) {
     break;
   }
   return a7c.TerminatedText();
+}
+
+// FUNCTION: LEGOBATMAN 0x006982e0
+void Table698350::Remove(const char *name) {
+  i32 i;
+  for (i = 0; i < count; ++i) {
+    if (strcmp(items[i]->name, name) == 0) {
+      break;
+    }
+  }
+  if (i < count - 1) {
+    items[i] = items[count - 1];
+  }
+  count--;
 }
 
 // FUNCTION: LEGOBATMAN 0x00698350

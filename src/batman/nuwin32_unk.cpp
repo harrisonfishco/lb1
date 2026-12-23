@@ -510,6 +510,59 @@ extern "C" char *PcGetUserFolder(const char *unused_company,
   return g_unk009d1490;
 }
 
+// FUNCTION: LEGOBATMAN 0x00527210
+// from saga-pc nu2api/platform_files.cpp (read counterpart of 0x527440)
+extern "C" i32 PcReadUserFile(const char *name, const char *prefix,
+                              i32 use_user_folder, void *buffer, i32 size) {
+  char path[256];
+  if (use_user_folder == 1) {
+    strcpy(path, PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+    strcat(path, "\\");
+    strcat(path, (char *)g_unk0094d3a8);
+    strcat(path, "\\");
+    strcat(path, (char *)g_unk0094d3ac);
+    strcat(path, "\\");
+    strcat(path, prefix);
+  } else {
+    strcpy(path, prefix);
+  }
+  strcat(path, name);
+  FILE *file = fopen(path, "rb");
+  if (!file) {
+    return 0;
+  }
+  fread(buffer, size, 1, file);
+  fclose(file);
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x00527440
+// from saga-pc nu2api/platform_files.cpp
+extern "C" i32 PcWriteUserFile(const char *name, const char *prefix,
+                               i32 use_user_folder, const void *buffer,
+                               i32 size) {
+  char path[256];
+  if (use_user_folder == 1) {
+    strcpy(path, PcGetUserFolder((char *)g_unk0094d3a8, (char *)g_unk0094d3ac));
+    strcat(path, "\\");
+    strcat(path, (char *)g_unk0094d3a8);
+    strcat(path, "\\");
+    strcat(path, (char *)g_unk0094d3ac);
+    strcat(path, "\\");
+    strcat(path, prefix);
+  } else {
+    strcpy(path, prefix);
+  }
+  strcat(path, name);
+  FILE *file = fopen(path, "wb");
+  if (!file) {
+    return 0;
+  }
+  fwrite(buffer, size, 1, file);
+  fclose(file);
+  return 1;
+}
+
 // GLOBAL: LEGOBATMAN 0x009d1698
 extern char PcFileDirectory[256];
 // GLOBAL: LEGOBATMAN 0x009d1598

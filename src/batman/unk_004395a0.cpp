@@ -330,6 +330,54 @@ extern i32 g_unk00acad34;
 // FUNCTION: LEGOBATMAN 0x004374d0
 i32 Unk_004374d0(void) { return g_unk00acad34; }
 
+struct GAMESAVE_s;
+
+struct AreaView004374e0 {
+  u8 pad0[0x7c];
+  u32 flags; // 0x7c
+};
+
+struct WorldView004374e0 {
+  u8 pad0[0x130];
+  AreaView004374e0 *area; // 0x130
+  u8 pad134[0x13c - 0x134];
+  PARTDEBRISSYS *part_debris_sys; // 0x13c
+};
+
+struct BuildItView004374e0 {
+  u8 pad0[0x34];
+  NUVEC position; // 0x34
+};
+
+// GLOBAL: LEGOBATMAN 0x009c9fc0
+extern void *g_9c9fc0;
+// GLOBAL: LEGOBATMAN 0x009c59cc
+extern GAMESAVE_s *g_unk009c59cc;
+// GLOBAL: LEGOBATMAN 0x009cdaa0
+extern i16 g_unk009cdaa0;
+// GLOBAL: LEGOBATMAN 0x00a957f8
+extern char **TTab;
+
+void FUN_00434630();
+void FUN_00434da0();
+void FUN_005d40a0(char *text, f32 x, f32 y, f32 scale, f32 duration,
+                  i32 message_id, u8 red, u8 green, u8 blue);
+void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position);
+
+// Hub build-it finish callback (saga-pc GizBuildIt_FinishFn_Game).
+// FUNCTION: LEGOBATMAN 0x004374e0
+void FUN_004374e0(void *buildit) {
+  if (((WorldView004374e0 *)WORLD)->area != NULL &&
+      (((WorldView004374e0 *)WORLD)->area->flags & 0x40) != 0 &&
+      buildit == g_9c9fc0 && (*((u8 *)g_unk009c59cc + 0x7bd8) & 0x80) == 0) {
+    FUN_005d40a0(TTab[g_unk009cdaa0], 0.0f, 0.0f, 0.6f, 1.25f, 1, 255, 0, 0);
+    FUN_00434da0();
+    FUN_00434630();
+    AddPartDebris(((WorldView004374e0 *)WORLD)->part_debris_sys, 2,
+                  &((BuildItView004374e0 *)g_9c9fc0)->position);
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004395a0
 static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00439660

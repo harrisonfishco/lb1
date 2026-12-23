@@ -5355,6 +5355,49 @@ void FUN_0060eff0(WORLDINFO_s *world) {
   }
 }
 
+// GLOBAL: LEGOBATMAN 0x00acb710
+extern GameObject_s *g_unk00acb710; // CutDeadVehiclePlayer
+// GLOBAL: LEGOBATMAN 0x00ab089c
+extern u32 ResetBits;
+// GLOBAL: LEGOBATMAN 0x00ab3980
+extern GameObject_s *player;
+// GLOBAL: LEGOBATMAN 0x00ab3984
+extern GameObject_s *player2;
+// GLOBAL: LEGOBATMAN 0x009c5a5c
+extern i32 g_unk009c5a5c;
+// GLOBAL: LEGOBATMAN 0x009c5a58
+extern i32 g_unk009c5a58;
+// GLOBAL: LEGOBATMAN 0x009652c4
+extern i32 pickup_gizmotype_id;
+extern WORLDINFO_s *WORLD;
+void *NewCutScene(void *a, void *cutscene_sys, char *name, i32 b);
+void NewGameMode();
+void GizmoTypeStoreProgress(GIZMOSYS_s *gizmo_sys, void *world,
+                            i32 progress_index, i32 type_id, char *name);
+
+// FUNCTION: LEGOBATMAN 0x0060f050
+void FUN_0060f050(WORLDINFO_s *world, char *cutscene) {
+  g_unk00acb710 = NULL;
+  if (world != NULL &&
+      NewCutScene(NULL, world->cutscene_sys, cutscene, 0) != NULL) {
+    ResetBits |= 7;
+    if (player != NULL && ((u8 *)player)[0x257] != 0) {
+      g_unk00acb710 = player;
+    } else if (player2 != NULL && ((u8 *)player2)[0x257] != 0) {
+      g_unk00acb710 = player2;
+    }
+    g_unk009c5a5c = 1;
+  } else {
+    NewGameMode();
+    ResetBits |= 0x17;
+    g_unk009c5a58 = 1;
+    g_unk00a97d5c = 1;
+    GizmoTypeStoreProgress(WORLD->gizmoSys2b0c, WORLD,
+                           ((i8 *)WORLD->current_level)[0xd8],
+                           pickup_gizmotype_id, NULL);
+  }
+}
+
 struct Unk5dfbd0;
 Unk5dfbd0 *FUN_005dfbd0(i32 id);
 extern u8 g_unk00aca880[];

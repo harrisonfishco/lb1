@@ -12,6 +12,14 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_00593480(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
+struct Unk_005934a0_s {
+  u8 flag; // 0x0
+  void Clear();
+};
+
+// FUNCTION: LEGOBATMAN 0x005934a0
+void Unk_005934a0_s::Clear() { flag = 0; }
+
 // GLOBAL: LEGOBATMAN 0x0095e610
 static i32 g_unk0095e610[3] = {-1, -1, -1};
 

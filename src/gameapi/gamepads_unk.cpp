@@ -1284,6 +1284,42 @@ void PlayFootStepSfx(GameObject_s *object_) {
   }
 }
 
+#include "../nu2api/numath/nuvec4.h"
+
+extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction,
+                                    const NUVEC4 *intensity);
+
+// GLOBAL: LEGOBATMAN 0x029f1bdc
+extern NUVEC g_unk029f1bdc;
+// GLOBAL: LEGOBATMAN 0x029f1be8
+extern i32 g_unk029f1be8;
+// GLOBAL: LEGOBATMAN 0x029f1bec
+extern NUVEC4 g_unk029f1bec;
+// GLOBAL: LEGOBATMAN 0x029f1bfc
+extern i32 g_unk029f1bfc;
+
+// FUNCTION: LEGOBATMAN 0x005a1670
+static void FUN_005a1670(const NUVEC *direction, const NUVEC4 *intensity) {
+  if (direction != NULL) {
+    g_unk029f1bdc = *direction;
+    g_unk029f1be8 = 0;
+  } else {
+    g_unk029f1be8 = 1;
+  }
+  if (intensity != NULL) {
+    g_unk029f1bec = *intensity;
+    g_unk029f1bfc = 1;
+  } else {
+    g_unk029f1bfc = 0;
+  }
+  NuRndrSetSpecularLightPS(direction, intensity);
+}
+
+// Keeps FUN_005a1670 alive and static until its caller is in this file.
+void Unk_InlineUser_005a1670(const NUVEC *direction, const NUVEC4 *intensity) {
+  FUN_005a1670(direction, intensity);
+}
+
 // FUNCTION: LEGOBATMAN 0x005a1fb0
 void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
                       float speed) {

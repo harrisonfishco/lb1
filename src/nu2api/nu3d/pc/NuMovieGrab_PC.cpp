@@ -1670,7 +1670,31 @@ void FUN_006eb810(MovieInitBlock *p) {
   p->d[0x24 / 4] = 0;
   p->d[0x26c / 4] = 0;
 }
-// write it here
+
+// GLOBAL: LEGOBATMAN 0x029f3f14
+extern i32 nuspecial_vertex_noffsets;
+// GLOBAL: LEGOBATMAN 0x029f3f18
+extern u32 nuspecial_vertex_offsets;
+
+// FUNCTION: LEGOBATMAN 0x006eb7b0
+u32 *NuDisplayListWriteVertexOffsets(void) {
+  DLVertexGroupCursor *cursor;
+  u32 *packet;
+
+  if (nuspecial_vertex_noffsets > 0) {
+    NuDisplayListStreamCursor->addr =
+        (NuDisplayListStreamCursor->addr + 15) & ~15;
+    cursor = NuDisplayListStreamCursor;
+    packet = cursor->u32_ptr;
+    *packet = nuspecial_vertex_noffsets;
+    cursor->addr += 4;
+    NuMemCpy(cursor->u32_ptr, (void *)nuspecial_vertex_offsets,
+             nuspecial_vertex_noffsets * 16);
+    cursor->addr += nuspecial_vertex_noffsets * 16;
+    return packet;
+  }
+  return 0;
+}
 
 extern u8 DAT_00b104a1;
 extern u8 DAT_00b104a2;
@@ -1686,8 +1710,12 @@ void FUN_006eb840(char *p);
 // FUNCTION: LEGOBATMAN 0x006eb8a0
 void FUN_006eb8a0(void) { FUN_006eb840((char *)&DAT_00b102c8); }
 
-extern char g_mtx029960d0[], g_mtx00b05940[];
-extern f32 g_f009a1958;
+// GLOBAL: LEGOBATMAN 0x029960d0
+extern NUMTX RndrStateTransform;
+// GLOBAL: LEGOBATMAN 0x00b05940
+extern NUMTX RndrStateScaledTransform;
+// GLOBAL: LEGOBATMAN 0x009a1958
+extern f32 RndrStateTransformScale;
 extern i32 g_i00b10514, g_i00b10518;
 void NuMtxSetIdentity(numtx_s *m);
 
@@ -1700,9 +1728,9 @@ u8 *Unk_006eb8b0(void) { return g_unk00b102c8; }
 // FUNCTION: LEGOBATMAN 0x006eb8c0
 void FUN_006eb8c0(void) {
   memset(&DAT_00b102c8, 0, 0x29c);
-  NuMtxSetIdentity((numtx_s *)g_mtx029960d0);
-  NuMtxSetIdentity((numtx_s *)g_mtx00b05940);
-  g_f009a1958 = 1.0f;
+  NuMtxSetIdentity(&RndrStateTransform);
+  NuMtxSetIdentity(&RndrStateScaledTransform);
+  RndrStateTransformScale = 1.0f;
   g_rndr_state_global_id += 1;
   DAT_00b102e2 += 1;
   g_i00b10518 = 0;
@@ -1724,6 +1752,61 @@ void RndrStateSetConstAlphaTint(u8 a, u8 b, f32 c, f32 *v) {
   PCRndrGlobalId += one;
   DAT_00b102d2 += one;
   DAT_00b10534 = 0;
+}
+
+struct NuRndrStateMtl {
+  u8 pad0[0x30];
+  NuRndrStateMtl *next; // 0x30
+  u8 pad34[0x60 - 0x34];
+  f32 transform_scale; // 0x60
+  u8 pad64[0x99 - 0x64];
+  u8 material_kind; // 0x99
+};
+void NuMtxPreScale(numtx_s *m, nuvec_s *s);
+
+// FUNCTION: LEGOBATMAN 0x006eb980
+void NuRndrStateGetTransform(NUMTX *output, const NuRndrStateMtl *material) {
+  const NuRndrStateMtl *selected = material;
+  f32 scale;
+  NUVEC scaling;
+
+  if (selected->next != 0) {
+    selected = selected->next;
+  }
+  if (selected->material_kind != 0x81 && selected->material_kind != 0x85) {
+    *output = RndrStateTransform;
+    return;
+  }
+  scale = selected->transform_scale != 0.0f ? selected->transform_scale : 1.0f;
+  if (scale != RndrStateTransformScale) {
+    RndrStateTransformScale = scale;
+    RndrStateScaledTransform = RndrStateTransform;
+    if (scale != 1.0f) {
+      scaling.z = scale;
+      scaling.y = scale;
+      scaling.x = scale;
+      NuMtxPreScale(&RndrStateScaledTransform, &scaling);
+    }
+  }
+  *output = RndrStateScaledTransform;
+}
+
+// FUNCTION: LEGOBATMAN 0x006eba50
+void NuRndrStateSetTransform(const NUMTX *matrix) {
+  f32 temporary;
+
+  RndrStateTransformScale = 1.0f;
+  RndrStateTransform = *matrix;
+  temporary = RndrStateTransform.m01;
+  RndrStateTransform.m01 = RndrStateTransform.m10;
+  RndrStateTransform.m10 = temporary;
+  temporary = RndrStateTransform.m02;
+  RndrStateTransform.m02 = RndrStateTransform.m20;
+  RndrStateTransform.m20 = temporary;
+  temporary = RndrStateTransform.m21;
+  RndrStateTransform.m21 = RndrStateTransform.m12;
+  RndrStateTransform.m12 = temporary;
+  RndrStateScaledTransform = RndrStateTransform;
 }
 
 extern u16 DAT_00b102e0;

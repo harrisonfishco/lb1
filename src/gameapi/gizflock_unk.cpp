@@ -103,6 +103,33 @@ f32 NuSqrtSafe(f32 x) {
 // FUNCTION: LEGOBATMAN 0x00665b40
 static f32 NuVecMagSqrInline(f32 *v);
 
+static __forceinline void FlockVecSub(f32 *out, f32 *a, f32 *b) {
+  out[0] = a[0] - b[0];
+  out[1] = a[1] - b[1];
+  out[2] = a[2] - b[2];
+}
+
+static __forceinline f32 FlockVecMagSqr(f32 *v) {
+  return v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+}
+
+// FUNCTION: LEGOBATMAN 0x00665b70
+static f32 NuVecDistSqrUnk(f32 *v0, f32 *v1, f32 *d) {
+  f32 dist[3];
+  if (d != 0) {
+    FlockVecSub(d, v0, v1);
+    return FlockVecMagSqr(d);
+  } else {
+    FlockVecSub(dist, v0, v1);
+    return FlockVecMagSqr(dist);
+  }
+}
+
+// Keeps NuVecDistSqrUnk alive and static until its caller is in this file.
+f32 Unk_InlineUser_00665b70(f32 *a, f32 *b, f32 *d) {
+  return NuVecDistSqrUnk(a, b, d) + NuVecDistSqrUnk(b, a, d);
+}
+
 typedef struct nufpar_s NUFPAR;
 
 f32 NuFParGetFloat(NUFPAR *parser);

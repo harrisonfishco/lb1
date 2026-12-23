@@ -3,6 +3,8 @@
 
 #include "../nucore/common.h"
 #include "../numath/nuinline_unk.h"
+#include "../numath/numtx.h"
+#include "../numath/nuvec.h"
 #include "nu3d_types.h"
 #include <stddef.h>
 
@@ -262,6 +264,22 @@ extern i32 g_unk009d5834;
 
 // FUNCTION: LEGOBATMAN 0x00528af0
 void Unk_00528af0(void) { g_unk009d5834 = 1; }
+
+// GLOBAL: LEGOBATMAN 0x009d57b8
+extern NUMTX g_unk009d57b8;
+
+// FUNCTION: LEGOBATMAN 0x00528b00
+void Unk_00528b00(NUVEC *out, NUVEC *in) {
+  out->x = in->z * g_unk009d57b8.m20 +
+           (in->x * g_unk009d57b8.m00 + in->y * g_unk009d57b8.m10) +
+           g_unk009d57b8.m30;
+  out->y = in->z * g_unk009d57b8.m21 +
+           (in->x * g_unk009d57b8.m01 + in->y * g_unk009d57b8.m11) +
+           g_unk009d57b8.m31;
+  out->z = in->z * g_unk009d57b8.m22 +
+           (in->x * g_unk009d57b8.m02 + in->y * g_unk009d57b8.m12) +
+           g_unk009d57b8.m32;
+}
 
 // FUNCTION: LEGOBATMAN 0x00528b80
 i32 Unk_00528b80(void) { return 0; }

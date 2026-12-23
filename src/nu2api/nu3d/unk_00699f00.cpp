@@ -407,6 +407,31 @@ void BSGObj::buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps) {
 // FUNCTION: LEGOBATMAN 0x0069a950
 void Unk_0069a950(void) {}
 
+extern "C" int sprintf(char *, const char *, ...);
+int NuFileOpen(char *path, int mode);
+int NuFileWrite(int file, void *data, int size);
+void NuFileClose(int file);
+
+class ShaderBuilderGen {
+public:
+  void printFile(char *suffix, const char *name, const char *data, i32 size);
+
+  char pad0[4];
+  char save_dir[0x100]; // 0x4
+};
+
+// FUNCTION: LEGOBATMAN 0x0069a960
+void ShaderBuilderGen::printFile(char *suffix, const char *name,
+                                 const char *data, i32 size) {
+  char path[0x100];
+  sprintf(path, "%s\\%s%s", save_dir, name, suffix);
+  i32 file = NuFileOpen(path, 1);
+  if (file != 0) {
+    NuFileWrite(file, (void *)data, size);
+    NuFileClose(file);
+  }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_compiler.cpp
 // FUNCTION: LEGOBATMAN 0x0069a9f0

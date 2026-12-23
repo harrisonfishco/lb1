@@ -1463,6 +1463,78 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius,
 
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuAngSub(i32 a, i32 b);
+
+// GLOBAL: LEGOBATMAN 0x0099e29c
+extern f32 Unk_99e29c;
+// GLOBAL: LEGOBATMAN 0x0099e2a0
+extern f32 Unk_99e2a0;
+extern f32 ai_moveradius;
+
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a7a10
+void AISysCheckAntinode_Circle(APIOBJECT *object, AIANTINODE *antinode,
+                               NUVEC *difference, f32 radius) {
+  i32 angle;
+  i32 turn;
+  f32 turn_fraction;
+  i32 max_turn;
+  f32 squared_distance;
+  squared_distance =
+      difference->x * difference->x + difference->z * difference->z;
+  if (squared_distance < radius * radius) {
+    object->flags_low |= 0x40000;
+    if ((antinode->game_flags & 8) == 0) {
+      difference->x = object->position.x - antinode->position.x;
+      difference->z = object->position.z - antinode->position.z;
+      angle = NuAtan2D(difference->x, difference->z);
+      difference->x = object->ai->movement_destination.x - antinode->position.x;
+      difference->z = object->ai->movement_destination.z - antinode->position.z;
+      turn = NuAtan2D(difference->x, difference->z);
+      turn = NuAngSub(turn, angle);
+      if (object->ai->antinode_timer > 0.0f) {
+        if (((!object->ai->path_info.on_path &&
+              object->ai->path_info.was_on_path) ||
+             object->respawn_timer > 1.0f) &&
+            object->ai->antinode_timer < Unk_99e29c) {
+          object->ai->antinode_clockwise = !object->ai->antinode_clockwise;
+          object->ai->antinode_timer = Unk_99e29c + Unk_99e2a0;
+        }
+        if (object->ai->antinode_clockwise) {
+          if (turn < 0) {
+            turn += 0x10000;
+          }
+        } else if (turn > 0) {
+          turn -= 0x10000;
+        }
+      } else {
+        if (turn > 0) {
+          object->ai->antinode_clockwise = 1;
+        } else {
+          object->ai->antinode_clockwise = 0;
+        }
+      }
+      if ((antinode->game_flags & 2) == 0 &&
+          object->ai->antinode_timer < Unk_99e29c) {
+        object->ai->antinode_timer = Unk_99e29c;
+      }
+      turn_fraction = ai_moveradius / radius;
+      max_turn = (i32)(turn_fraction * (f64)10430.378f);
+      if (turn > max_turn) {
+        turn = max_turn;
+      } else if (turn < -max_turn) {
+        turn = -max_turn;
+      }
+      angle = NuAngAdd(angle, turn);
+      difference->x = 0.0f;
+      difference->y = 0.0f;
+      difference->z = radius;
+      NuVecRotateY(difference, difference, angle);
+      object->ai->movement_position.x = difference->x + antinode->position.x;
+      object->ai->movement_position.y = object->ai->movement_destination.y;
+      object->ai->movement_position.z = difference->z + antinode->position.z;
+    }
+  }
+}
 extern "C" int __cdecl abs(int n);
 #pragma intrinsic(abs)
 
@@ -1472,11 +1544,6 @@ static f32 SafeDivide6a7c50(f32 numerator, f32 denominator) {
   }
   return numerator / denominator;
 }
-
-// GLOBAL: LEGOBATMAN 0x0099e29c
-extern f32 Unk_99e29c;
-// GLOBAL: LEGOBATMAN 0x0099e2a0
-extern f32 Unk_99e2a0;
 
 // FUNCTION: LEGOBATMAN 0x006a7c50
 void FUN_006a7c50(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference,
@@ -1816,6 +1883,108 @@ void FUN_006a85a0(AISYSV *system, i32 object_count, APIOBJECT **objects,
   AIAntinodeCullSingleFrame();
 }
 
+// FUNCTION: LEGOBATMAN 0x006a8800
+void FUN_006a8800(AISYSV *system, i32 object_count, APIOBJECT **objects,
+                  i32 *immovable, f32 delta_time) {
+  i32 index;
+  i32 first_index;
+  i32 second_index;
+  i32 first_fixed;
+  i32 second_fixed;
+  APIOBJECT *first;
+  APIOBJECT *second;
+  NUVEC difference;
+  f32 radius;
+  f32 distance;
+  f32 overlap;
+
+  for (index = 0; index < object_count; ++index) {
+    first = objects[index];
+    first->ai->antinode_timer -= delta_time;
+    if (first->ai->antinode_timer < 0.0f) {
+      first->ai->antinode_timer = 0.0f;
+    }
+  }
+  for (first_index = 0; first_index < object_count - 1; ++first_index) {
+    first = objects[first_index];
+    for (second_index = first_index + 1; second_index < object_count;
+         ++second_index) {
+      second = objects[second_index];
+      radius = first->ai->mover_height + second->ai->mover_height;
+      if (first->collision_link == second || second->collision_link == first) {
+        second_fixed = first_fixed = 1;
+      } else {
+        first_fixed = immovable[first_index];
+        second_fixed = immovable[second_index];
+      }
+      if (first->flags_low & 0x80) {
+        first_fixed = 1;
+      }
+      if (second->flags_low & 0x80) {
+        second_fixed = 1;
+      }
+      if (first_fixed && second_fixed) {
+        continue;
+      }
+      difference.x =
+          first->ai->movement_position.x - second->ai->movement_position.x;
+      if (difference.x > radius || difference.x < -radius) {
+        continue;
+      }
+      difference.z =
+          first->ai->movement_position.z - second->ai->movement_position.z;
+      if (difference.z > radius || difference.z < -radius) {
+        continue;
+      }
+      if (first->collision_min_y > second->collision_max_y ||
+          second->collision_min_y > first->collision_max_y) {
+        continue;
+      }
+      distance =
+          NuFsqrt(difference.x * difference.x + difference.z * difference.z);
+      if (!(distance < radius)) {
+        continue;
+      }
+      difference.y = 0.0f;
+      overlap = radius - distance;
+      if (first_fixed) {
+        NuVecScale(&difference, &difference, overlap / distance);
+        NuVecSub(&second->ai->movement_position, &second->ai->movement_position,
+                 &difference);
+      } else if (second_fixed) {
+        NuVecScale(&difference, &difference, overlap / distance);
+        NuVecAdd(&first->ai->movement_position, &first->ai->movement_position,
+                 &difference);
+      } else {
+        NuVecScale(&difference, &difference, overlap / distance);
+        NuVecSub(&second->ai->movement_position, &second->ai->movement_position,
+                 &difference);
+      }
+      if (first->ai->antinode_timer > Unk_99e29c &&
+          second->ai->antinode_timer > Unk_99e29c) {
+        if (first->ai->antinode_timer > second->ai->antinode_timer) {
+          second->ai->antinode_timer = first->ai->antinode_timer;
+          second->ai->antinode_clockwise = first->ai->antinode_clockwise;
+        } else {
+          first->ai->antinode_timer = second->ai->antinode_timer;
+          first->ai->antinode_clockwise = second->ai->antinode_clockwise;
+        }
+      } else if (second->ai->antinode_timer > Unk_99e29c) {
+        first->ai->antinode_timer = second->ai->antinode_timer;
+        first->ai->antinode_clockwise = second->ai->antinode_clockwise;
+      } else if (first->ai->antinode_timer > 0.0f) {
+        second->ai->antinode_timer = first->ai->antinode_timer;
+        second->ai->antinode_clockwise = first->ai->antinode_clockwise;
+      }
+      if ((first->motion_flags ^ second->motion_flags) & 1) {
+        first->ai->flags |= 0x4000;
+        second->ai->flags |= 0x4000;
+      }
+    }
+  }
+  FUN_006a85a0(system, object_count, objects, immovable);
+}
+
 // FUNCTION: LEGOBATMAN 0x006a8cb0
 void FUN_006a8cb0(AISYSV *system, i32 object_count, APIOBJECT **objects,
                   i32 *immovable, f32 delta_time) {
@@ -1932,6 +2101,93 @@ void FUN_006a8cb0(AISYSV *system, i32 object_count, APIOBJECT **objects,
       } else if (first->ai->antinode_timer > 0.0f) {
         second->ai->antinode_timer = first->ai->antinode_timer;
         second->ai->antinode_clockwise = first->ai->antinode_clockwise;
+      }
+      if ((first->motion_flags ^ second->motion_flags) & 1) {
+        first->ai->flags |= 0x4000;
+        second->ai->flags |= 0x4000;
+      }
+    }
+  }
+  FUN_006a85a0(system, object_count, objects, immovable);
+}
+
+// FUNCTION: LEGOBATMAN 0x006a9230
+void FUN_006a9230(AISYSV *system, i32 object_count, APIOBJECT **objects,
+                  i32 *immovable, f32 delta_time) {
+  i32 index;
+  i32 first_index;
+  i32 second_index;
+  i32 first_fixed;
+  i32 second_fixed;
+  APIOBJECT *first;
+  APIOBJECT *second;
+  NUVEC difference;
+  f32 radius;
+  f32 distance;
+  f32 overlap;
+
+  for (index = 0; index < object_count; ++index) {
+    first = objects[index];
+    first->ai->antinode_timer -= delta_time;
+    if (first->ai->antinode_timer < 0.0f) {
+      first->ai->antinode_timer = 0.0f;
+    }
+  }
+  for (first_index = 0; first_index < object_count - 1; ++first_index) {
+    first = objects[first_index];
+    for (second_index = first_index + 1; second_index < object_count;
+         ++second_index) {
+      second = objects[second_index];
+      radius = first->ai->mover_height + second->ai->mover_height;
+      if (first->collision_link == second || second->collision_link == first) {
+        second_fixed = first_fixed = 1;
+      } else {
+        first_fixed = immovable[first_index];
+        second_fixed = immovable[second_index];
+      }
+      if (first->flags_low & 0x80) {
+        first_fixed = 1;
+      }
+      if (second->flags_low & 0x80) {
+        second_fixed = 1;
+      }
+      if (first_fixed && second_fixed) {
+        continue;
+      }
+      difference.x =
+          first->ai->movement_position.x - second->ai->movement_position.x;
+      if (difference.x > radius || difference.x < -radius) {
+        continue;
+      }
+      difference.z =
+          first->ai->movement_position.z - second->ai->movement_position.z;
+      if (difference.z > radius || difference.z < -radius) {
+        continue;
+      }
+      difference.y =
+          first->ai->movement_position.y - second->ai->movement_position.y;
+      if (difference.y > radius || difference.y < -radius) {
+        continue;
+      }
+      distance =
+          NuFsqrt(difference.x * difference.x + difference.y * difference.y +
+                  difference.z * difference.z);
+      if (!(distance < radius)) {
+        continue;
+      }
+      overlap = radius - distance;
+      if (first_fixed) {
+        NuVecScale(&difference, &difference, overlap / distance);
+        NuVecSub(&second->ai->movement_position, &second->ai->movement_position,
+                 &difference);
+      } else if (second_fixed) {
+        NuVecScale(&difference, &difference, overlap / distance);
+        NuVecAdd(&first->ai->movement_position, &first->ai->movement_position,
+                 &difference);
+      } else {
+        NuVecScale(&difference, &difference, overlap / distance);
+        NuVecSub(&second->ai->movement_position, &second->ai->movement_position,
+                 &difference);
       }
       if ((first->motion_flags ^ second->motion_flags) & 1) {
         first->ai->flags |= 0x4000;
@@ -2325,6 +2581,33 @@ void *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path, char *from_name,
       if (from->connections[index]->idx1 == to_index) {
         *direction = 0;
         return from->connections[index];
+      }
+    }
+  }
+  return NULL;
+}
+
+// from saga-pc gameapi/aisysall.c
+// FUNCTION: LEGOBATMAN 0x006a9da0
+AIPATHCNXIDX_s *AIPathFindPathCnxFromIX(AISYS_s *system, AIPATH_s *path,
+                                        u8 from_index, u8 to_index) {
+  AIPATHNODE_s *node;
+  i32 index;
+  if (path == NULL) {
+    if (system == NULL || system->path_sys == NULL ||
+        system->path_sys->path_count == 0) {
+      return NULL;
+    }
+    path = system->path_sys->active_path;
+  }
+  if (path != NULL && from_index < path->node_count) {
+    node = &path->nodes[from_index];
+    if (from_index != to_index) {
+      for (index = 0; index < node->connection_count; ++index) {
+        if (node->connections[index]->idx0 == to_index ||
+            node->connections[index]->idx1 == to_index) {
+          return node->connections[index];
+        }
       }
     }
   }

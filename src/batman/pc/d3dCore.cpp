@@ -92,7 +92,10 @@ public:
   i32 FUN_0052bac0();
   void FUN_0052b150(char *target, D3DTEXTUREFILTERTYPE filter);
   void FUN_0052ab90();
+  void FUN_0052a890();
   void FUN_0052a9a0();
+  void FUN_0052aab0();
+  void FUN_0052ab20();
   i32 FUN_0052bae0();
   void FUN_0052d040();
   void FUN_0052b7b0();
@@ -687,6 +690,9 @@ u16 PC_EFFECT_SURFACE::GetWidth() { return width; }
 // FUNCTION: LEGOBATMAN 0x0052a310
 u16 PC_EFFECT_SURFACE::GetHeight() { return height; }
 
+// FUNCTION: LEGOBATMAN 0x0052a340
+void FUN_0052a340() {}
+
 // The whole CD3DCore layout as its constructor writes it.
 struct CD3DCoreInit {
   u32 f0;
@@ -925,6 +931,41 @@ i32 CD3DCore::FindNearestMode(unsigned int width, unsigned int height,
   return selected;
 }
 
+// FUNCTION: LEGOBATMAN 0x0052a890
+void CD3DCore::FUN_0052a890() {
+  u32 original = next_mode;
+  i32 index = (i32)original;
+  i32 visited = 0;
+  while (visited != mode_count && modes[index].Width == modes[original].Width &&
+         modes[index].Height == modes[original].Height) {
+    ++index;
+    if (index == mode_count) {
+      index = 0;
+    }
+    ++visited;
+  }
+  i32 first = index;
+  i32 selected = index;
+  i32 reference = index;
+  i32 closest = 1000;
+  while (index < mode_count && modes[index].Width == modes[first].Width &&
+         modes[index].Height == modes[first].Height) {
+    if (modes[index].RefreshRate == modes[original].RefreshRate) {
+      next_mode = index;
+      return;
+    }
+    i32 difference =
+        abs((i32)(modes[index].RefreshRate - modes[reference].RefreshRate));
+    if (difference < closest) {
+      closest = difference;
+      selected = index;
+      reference = index;
+    }
+    ++index;
+  }
+  next_mode = selected;
+}
+
 // FUNCTION: LEGOBATMAN 0x0052a9a0
 void CD3DCore::FUN_0052a9a0() {
   u32 original = next_mode;
@@ -958,6 +999,42 @@ void CD3DCore::FUN_0052a9a0() {
     --index;
   }
   next_mode = (u32)selected;
+}
+
+// FUNCTION: LEGOBATMAN 0x0052aab0
+void CD3DCore::FUN_0052aab0() {
+  u32 original = next_mode;
+  i32 index = (i32)original;
+  for (i32 visited = 0; visited < mode_count; ++visited) {
+    if (modes[index].Width == modes[original].Width &&
+        modes[index].Height == modes[original].Height &&
+        modes[index].RefreshRate != modes[original].RefreshRate) {
+      next_mode = index;
+      return;
+    }
+    ++index;
+    if (index >= mode_count) {
+      index = 0;
+    }
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x0052ab20
+void CD3DCore::FUN_0052ab20() {
+  u32 original = next_mode;
+  i32 index = (i32)original;
+  for (i32 visited = 0; visited < mode_count; ++visited) {
+    if (modes[index].Width == modes[original].Width &&
+        modes[index].Height == modes[original].Height &&
+        modes[index].RefreshRate != modes[original].RefreshRate) {
+      next_mode = index;
+      return;
+    }
+    --index;
+    if (index < 0) {
+      index = mode_count - 1;
+    }
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x0052ab90

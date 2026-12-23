@@ -426,6 +426,24 @@ struct Unk_00692aa0_s {
 // FUNCTION: LEGOBATMAN 0x00692aa0
 i32 Unk_00692aa0_s::Get() { return value >= 0; }
 
+// Handle accessors (the value and the payload after the header). Static and
+// noinline: the original takes the pointer in eax.
+struct Unk_00692ad0_s {
+  i32 marker;    // 0x0
+  i32 ref_count; // 0x4
+  u8 data[4];    // 0x8
+};
+
+// FUNCTION: LEGOBATMAN 0x00692ad0
+static __declspec(noinline) i32 Unk_00692ad0(Unk_00692ad0_s *p) {
+  return p->ref_count;
+}
+
+// FUNCTION: LEGOBATMAN 0x00692ae0
+static __declspec(noinline) u8 *Unk_00692ae0(Unk_00692ad0_s *p) {
+  return p->data;
+}
+
 struct Unk_00692af0_s {
   i32 value; // 0x0
   i32 Get();
@@ -440,6 +458,16 @@ void Unk_00692b00(void) {}
 // FUNCTION: LEGOBATMAN 0x00692b10
 void Unk_00692b10(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00692b40
+static __declspec(noinline) i32 Unk_00692b40(Unk_00692ad0_s *p) {
+  return p->ref_count;
+}
+
+// FUNCTION: LEGOBATMAN 0x00692b50
+static __declspec(noinline) u8 *Unk_00692b50(Unk_00692ad0_s *p) {
+  return p->data;
+}
+
 struct Unk_00692b60_s {
   i32 value; // 0x0
   i32 Get();
@@ -451,6 +479,16 @@ i32 Unk_00692b60_s::Get() { return value >= 0; }
 // FUNCTION: LEGOBATMAN 0x00692b90
 void Unk_00692b90(void) {}
 
+// FUNCTION: LEGOBATMAN 0x00692bc0
+static __declspec(noinline) u8 *Unk_00692bc0(Unk_00692ad0_s *p) {
+  return p->data;
+}
+
+// FUNCTION: LEGOBATMAN 0x00692bd0
+static __declspec(noinline) i32 Unk_00692bd0(Unk_00692ad0_s *p) {
+  return p->ref_count;
+}
+
 struct Unk_00692bf0_s {
   i32 value; // 0x0
   i32 Get();
@@ -458,6 +496,17 @@ struct Unk_00692bf0_s {
 
 // FUNCTION: LEGOBATMAN 0x00692bf0
 i32 Unk_00692bf0_s::Get() { return value >= 0; }
+
+// Keeps the accessors above alive and static until their callers are in this
+// file.
+void Unk_InlineUser_00692ad0(Unk_00692ad0_s **p, i32 *v, u8 **d) {
+  v[0] = Unk_00692ad0(p[0]);
+  d[0] = Unk_00692ae0(p[1]);
+  v[1] = Unk_00692b40(p[2]);
+  d[1] = Unk_00692b50(p[3]);
+  d[2] = Unk_00692bc0(p[4]);
+  v[2] = Unk_00692bd0(p[5]);
+}
 
 // FUNCTION: LEGOBATMAN 0x00692c00
 void Unk00692c00Obj::Unk00692c00() {

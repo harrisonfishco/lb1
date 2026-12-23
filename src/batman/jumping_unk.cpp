@@ -672,7 +672,8 @@ f32 FUN_004b8690(Unk4b8690Obj *o) {
 struct Unk4c3920World {
   char pad0[0x12c];
   char *p12c;
-  char pad130[0x138 - 0x130];
+  u8 *p130;
+  char pad134[0x138 - 0x134];
   void *p138;
 };
 // GLOBAL: LEGOBATMAN 0x00960894
@@ -3815,6 +3816,91 @@ void FUN_004c11f0(GameObject_s *go, i32 fall) {
   }
 }
 
+void PlayLandSfx(GameObject_s *object, i32 type, i32 unk);
+void FastWeaponIn(GameObject_s *object, i32 force_sound);
+i32 ObjLandReady(char *obj);
+
+// The jet pack's per-frame jump code (saga-pc JetPackCode).
+// FUNCTION: LEGOBATMAN 0x004c12e0
+void FUN_004c12e0(GameObject_s *go, i32 jump_pressed, i32 fall) {
+  JObj *object = (JObj *)go;
+  i8 context = object->character_context;
+  if (context == 2 || context == 0x19 ||
+      (((u8 *)object->character_data->game_character)[0x22b] == 2 &&
+       context == 1)) {
+    object->context_timer -= FRAMETIME;
+    if (object->context_timer <= 0.0f) {
+      object->character_context = 0xff;
+    }
+    return;
+  }
+  if (context == 0) {
+    if (object->b24d == 0) {
+      return;
+    }
+    object->context_timer = 0.0f;
+    if (object->context_animation == 0x49 &&
+        ((void **)object->character_model->model_data_b)[0x4a] != 0) {
+      object->context_animation = 0x4a;
+      object->context_timer =
+          AnimDuration((i16)object->id, 0x4a, 0.0f, 0.0f, 1);
+      if (object->context_timer > 0.0f) {
+        object->character_context = 0x19;
+      }
+    } else {
+      object->context_animation = 0xa;
+      object->context_timer = AnimDuration((i16)object->id, 0xa, 0.0f, 0.0f, 1);
+      if (object->context_timer > 0.0f) {
+        object->character_context = 2;
+      }
+    }
+    if (object->context_timer > 0.0f) {
+      ResetAnimPacket((u8 *)object + 8, -1);
+    } else {
+      object->character_context = 0xff;
+    }
+    PlayLandSfx(go, 0, 0);
+    return;
+  }
+  if (object->b131c == 1) {
+    if ((jump_pressed != 0 || fall != 0) && context == -1) {
+      FUN_004c11f0(go, fall);
+    }
+    return;
+  }
+  if (context == 0x13) {
+    if (AnimPlaying((ANIMPACKET_s *)((u8 *)object + 8),
+                    object->context_animation, 1, 0) == 0) {
+      return;
+    }
+    object->context_timer -= FRAMETIME;
+    if (!(object->context_timer <= 0.0f)) {
+      return;
+    }
+    JumpStart((JumpObj *)object);
+    object->character_context = 0xff;
+    return;
+  }
+  if (jump_pressed == 0 ||
+      (object->b24d == 0 && !(*(f32 *)((char *)object + 0x11c0) > 0.0f)) ||
+      ObjLandReady((char *)object) == 0) {
+    return;
+  }
+  if (object->character_context == 6) {
+    FastWeaponIn(go, 0);
+  } else if (object->character_context == 7) {
+    FastWeaponOut(object, 0);
+  }
+  object->context_animation = 0x48;
+  object->context_timer = AnimDuration((i16)object->id, 0x48, 0.0f, 0.0f, 1);
+  if (object->context_timer <= 0.0f) {
+    JumpStart((JumpObj *)object);
+  } else {
+    object->character_context = 0x13;
+  }
+  *(f32 *)((char *)object + 0x1244) = 2000000.0f;
+}
+
 // FUNCTION: LEGOBATMAN 0x004c1650
 void ComboRotateCode(GameObject_s *go, i32 action_held) {
   JObj *object = (JObj *)go;
@@ -4264,6 +4350,27 @@ static void FUN_004c2000(JObj *object) {
   if (object->character_context != 0x25) {
     object->context_animation = previous_animation;
   }
+}
+
+// FUNCTION: LEGOBATMAN 0x004c2210
+i32 FUN_004c2210() {
+  if (WORLD->p130 != 0 && (WORLD->p130[0x7c] & 0x40) != 0) {
+    return 0;
+  }
+  for (i32 index = 0; index < 8; ++index) {
+    JObj *object = (JObj *)Player[index];
+    if (object != 0) {
+      if ((object->character_data->model_flags & 0x2000) != 0) {
+        return 0;
+      }
+      if ((object->flags_1fc & 0x80) != 0 && (object->flags_140c & 1) != 0 &&
+          (((void **)object->character_model->model_data_b)[0x4f] != 0 ||
+           ((void **)object->character_model->model_data_b)[0x26] != 0)) {
+        return 1;
+      }
+    }
+  }
+  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x004c22a0

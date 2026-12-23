@@ -491,6 +491,21 @@ struct Unk_00694a70_s {
 // FUNCTION: LEGOBATMAN 0x00694a70
 i32 Unk_00694a70_s::Get() { return value >= 0; }
 
+// FUNCTION: LEGOBATMAN 0x00694a90
+static __declspec(noinline) i32 Unk_00694a90(i32 *p) { return p[1]; }
+
+// FUNCTION: LEGOBATMAN 0x00694aa0
+static __declspec(noinline) i32 Unk_00694aa0(i32 *p) { return p[0]; }
+
+// FUNCTION: LEGOBATMAN 0x00694ab0
+static __declspec(noinline) char *Unk_00694ab0(char *p) { return p + 8; }
+
+// Keeps the three accessors above alive and static until their callers are
+// matched.
+i32 Unk_InlineUser_00694a90(i32 *p) {
+  return Unk_00694a90(p) + Unk_00694aa0(p) + *Unk_00694ab0((char *)p);
+}
+
 struct Unk_00694ac0_s {
   i32 value; // 0x0
   i32 Get();
@@ -499,6 +514,12 @@ struct Unk_00694ac0_s {
 // FUNCTION: LEGOBATMAN 0x00694ac0
 i32 Unk_00694ac0_s::Get() { return value >= 0; }
 
+// FUNCTION: LEGOBATMAN 0x00694ad0
+static __declspec(noinline) i32 Unk_00694ad0(i32 *p) { return p[0]; }
+
+// Keeps Unk_00694ad0 alive and static until its caller is matched.
+i32 Unk_InlineUser_00694ad0(i32 *p) { return Unk_00694ad0(p); }
+
 struct Unk_00694b10_s {
   i32 value; // 0x0
   i32 Get();
@@ -506,6 +527,12 @@ struct Unk_00694b10_s {
 
 // FUNCTION: LEGOBATMAN 0x00694b10
 i32 Unk_00694b10_s::Get() { return value >= 0; }
+
+// FUNCTION: LEGOBATMAN 0x00694b20
+static __declspec(noinline) i32 Unk_00694b20(i32 *p) { return p[0]; }
+
+// Keeps Unk_00694b20 alive and static until its caller is matched.
+i32 Unk_InlineUser_00694b20(i32 *p) { return Unk_00694b20(p); }
 
 // FUNCTION: LEGOBATMAN 0x00694b70
 NuShaderObject::NuShaderObject() { NuShaderObjectInit((char *)this); }

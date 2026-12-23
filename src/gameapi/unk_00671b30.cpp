@@ -116,6 +116,12 @@ static void MtxMul_00671e10(f32 *dst, f32 *a, f32 *b) {
   MtxCopy_00671d10(dst, t);
 }
 
+// FUNCTION: LEGOBATMAN 0x00671fd0
+static __declspec(noinline) u8 *FUN_00671fd0(u8 *p) { return p + 0x30; }
+
+// Keeps FUN_00671fd0 alive and static: its callers are not known.
+u8 *Unk_InlineUser_00671fd0(u8 *p) { return FUN_00671fd0(p); }
+
 // GLOBAL: LEGOBATMAN 0x0086ed24
 extern char g_unk0086ed24[];
 

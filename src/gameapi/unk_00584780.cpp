@@ -751,6 +751,9 @@ char *GetPartName(i32 index) {
   return part_types[index].name;
 }
 
+// FUNCTION: LEGOBATMAN 0x00584c40
+void FUN_00584c40(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00584c50
 f32 PARTGetTotalOnTime(i32 index) {
   if (index >= 0)

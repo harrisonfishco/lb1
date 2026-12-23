@@ -134,6 +134,42 @@ static void SetGlobalsAndCall(V3_6d *a0, V3_6d *a1, V3_6d *a2, V3_6d *a3,
   FUN_006eaf90(a0, a1, a2, a3, a4, a5);
 }
 
+#include "../numath/nuvec.h"
+#include "../numath/nuvec4.h"
+
+// GLOBAL: LEGOBATMAN 0x029f1bdc
+extern NUVEC g_unk029f1bdc;
+// GLOBAL: LEGOBATMAN 0x029f1be8
+extern i32 g_unk029f1be8;
+// GLOBAL: LEGOBATMAN 0x029f1bec
+extern NUVEC4 g_unk029f1bec;
+// GLOBAL: LEGOBATMAN 0x029f1bfc
+extern i32 g_unk029f1bfc;
+i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006fd310
+static void Unk_006fd310(NUVEC *direction, NUVEC4 *intensity) {
+  if (direction != 0) {
+    g_unk029f1bdc = *direction;
+    g_unk029f1be8 = 0;
+  } else {
+    g_unk029f1be8 = 1;
+  }
+  if (intensity != 0) {
+    g_unk029f1bec = *intensity;
+    g_unk029f1bfc = 1;
+  } else {
+    g_unk029f1bfc = 0;
+  }
+  NuRndrSetSpecularLightPS(direction, intensity);
+}
+
+// Keeps Unk_006fd310 alive until its real caller is matched.
+void Unk_InlineUser_006fd310(NUVEC *direction, NUVEC4 *intensity) {
+  Unk_006fd310(direction, intensity);
+}
+
 // Keeps SetGlobalsAndCall alive and static until its caller (0x00703f10) is in
 // this file.
 void Unk_InlineUser_006fd220(V3_6d *a, V3_6d *b, V3_6d *c, V3_6d *d, V3_6d *e,
@@ -690,6 +726,85 @@ static void Unk_006fdf00(const NUVEC4 *tint) {
 
 // Keeps Unk_006fdf00 alive until its real caller is matched.
 void Unk_InlineUser_006fdf00(const NUVEC4 *tint) { Unk_006fdf00(tint); }
+
+// GLOBAL: LEGOBATMAN 0x009a1a7c
+extern i32 g_unk009a1a7c;
+extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006fdf30
+static void Unk_006fdf30(i32 mode) {
+  switch (mode) {
+  case 0:
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 0);
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(7, 0);
+    PCDeviceSetRenderState(0x34, 0);
+    break;
+  case 2:
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 0);
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 0);
+    PCDeviceSetRenderState(0x17, 4);
+    break;
+  case 1:
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 0);
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 1);
+    PCDeviceSetRenderState(0x17, 8);
+    break;
+  case 4:
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 1);
+    PCDeviceSetRenderState(0x1b, 1);
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0x17, 4);
+    break;
+  }
+}
+
+// Keeps Unk_006fdf30 alive and static until its real caller is matched.
+void Unk_InlineUser_006fdf30(i32 mode) { Unk_006fdf30(mode); }
+
+// from saga-pc nu2api/nu3d_pc_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006fe2d0
+static void Unk_006fe2d0(i32 mode) {
+  g_unk009a1a7c = mode;
+  switch (mode) {
+  case 0:
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 1);
+    PCDeviceSetRenderState(0x17, 4);
+    break;
+  case 1:
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 0);
+    PCDeviceSetRenderState(0x17, 4);
+    break;
+  case 2:
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 1);
+    PCDeviceSetRenderState(0x17, 8);
+    break;
+  case 3:
+    PCDeviceSetRenderState(7, 0);
+    break;
+  }
+}
+
+// Keeps Unk_006fe2d0 alive until its real caller is matched.
+void Unk_InlineUser_006fe2d0(i32 mode) { Unk_006fe2d0(mode); }
+
+// FUNCTION: LEGOBATMAN 0x006fe480
+void Unk_006fe480(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006fe490
+void Unk_006fe490(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006fe540
 static void Nu3dSetShaders(Unk006fe540Shaders *shaders) {
@@ -1588,6 +1703,45 @@ void Unk_006ff540(Unk_006ff540Arg *a) {
   }
 }
 
+struct Unk_006ff570Main {
+  char pad0[0x98];
+  NUMTX previous; // 0x98
+  NUMTX current;  // 0xd8
+  f32 scale;      // 0x118
+  f32 maximum;    // 0x11c
+  f32 falloff;    // 0x120
+};
+
+struct Unk_006ff570Motion {
+  char pad0[0x30];
+  NUMTX previous; // 0x30
+  NUMTX current;  // 0x70
+  f32 scale;      // 0xb0
+  f32 maximum;    // 0xb4
+  f32 falloff;    // 0xb8
+};
+
+// from saga-pc nu2api/nu3d_includes.cpp
+// FUNCTION: LEGOBATMAN 0x006ff570
+void Unk_006ff570(const NUMTX *previous, const NUMTX *current, f32 scale,
+                  f32 maximum, f32 falloff) {
+  Unk_006ff570Main *main = (Unk_006ff570Main *)g_unk029f3e04;
+  if (main == 0) {
+    return;
+  }
+  main->previous = *previous;
+  main->current = *current;
+  main->scale = scale;
+  main->maximum = maximum;
+  main->falloff = falloff;
+  Unk_006ff570Motion *motion = (Unk_006ff570Motion *)g_unk029f3e0c;
+  motion->previous = *previous;
+  motion->current = *current;
+  motion->scale = scale;
+  motion->maximum = maximum;
+  motion->falloff = falloff;
+}
+
 struct View6ff600A {
   char pad0[0x124];
   i32 f124;
@@ -2116,6 +2270,34 @@ static __forceinline void PostBlurTapSet(UnkPostBlurVec4 *v, f32 x, f32 y,
 extern f32 g_unk009a7654; // saga: PostBlurHighInputBias
 // GLOBAL: LEGOBATMAN 0x009a7650
 extern f32 g_unk009a7650; // saga: PostBlurHighOutputBias
+// GLOBAL: LEGOBATMAN 0x029f3e40
+extern Unk006fe540Shaders *g_unk029f3e40; // saga: PostCombineProgram
+
+// from saga-pc nu2api/nu3d_includes.cpp (PostFilterCombineTextures)
+// FUNCTION: LEGOBATMAN 0x00700200
+void FUN_00700200(UnkGraphicsRenderTexture *tex0,
+                  UnkGraphicsRenderTexture *tex1, void *framebuffer) {
+  FUN_006e5fc0(framebuffer);
+  Nu3dSetShaders(g_unk029f3e40);
+  if (tex0 != 0) {
+    u32 *t = PCGraphicsEffectTextureSampler(tex0);
+    if (g_unk00b09808[0] != t[0] || g_unk00b09808[1] != t[1]) {
+      PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(tex0));
+    }
+  }
+  PCGraphicsBindEffectTexture(tex0, 0);
+  if (tex1 != 0) {
+    u32 *t = PCGraphicsEffectTextureSampler(tex1);
+    if (g_unk00b09810[0] != t[0] || g_unk00b09810[1] != t[1]) {
+      PCGraphicsSetSamplerTuple(1, PCGraphicsEffectTextureSampler(tex1));
+    }
+  }
+  PCGraphicsBindEffectTexture(tex1, 1);
+  FUN_006e84a0();
+  PCGraphicsBindEffectTexture(0, 0);
+  PCGraphicsBindEffectTexture(0, 1);
+}
+
 // GLOBAL: LEGOBATMAN 0x029f3e4c
 extern Unk006fe540Shaders *g_unk029f3e4c; // saga: PostBlur7x7Program
 

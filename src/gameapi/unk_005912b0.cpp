@@ -1445,21 +1445,24 @@ BaseThing::~BaseThing() {}
 struct UnkListObj;
 struct UnkLink {
   UnkListObj *next;
+  UnkListObj *prev;
 };
 struct UnkListObj : UnkLink {
   virtual ~UnkListObj();
 };
 struct UnkList00591d20 {
   UnkListObj *head;
-  int tail;
+  UnkListObj *tail;
   int count;
   void Clear();
+  void InsertAfter(UnkListObj *entry, UnkListObj *position);
 };
 struct UnkList00591df0 {
   UnkListObj *head;
-  int tail;
+  UnkListObj *tail;
   int count;
   void Clear();
+  void InsertAfter(UnkListObj *entry, UnkListObj *position);
 };
 
 struct Unk00591b20Buf {
@@ -1625,6 +1628,32 @@ struct Unk_00591d70_s {
 // FUNCTION: LEGOBATMAN 0x00591d70
 i32 Unk_00591d70_s::Get() { return value; }
 
+// FUNCTION: LEGOBATMAN 0x00591d80
+void UnkList00591d20::InsertAfter(UnkListObj *entry, UnkListObj *position) {
+  if (position) {
+    entry->prev = position;
+    entry->next = position->next;
+    if (position->next) {
+      position->next->prev = entry;
+    } else {
+      tail = entry;
+    }
+    position->next = entry;
+    count++;
+  } else {
+    entry->next = 0;
+    entry->prev = tail;
+    if (tail) {
+      tail->next = entry;
+    }
+    tail = entry;
+    if (!head) {
+      head = entry;
+    }
+    count++;
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x00591df0
 void UnkList00591df0::Clear() {
   if (head) {
@@ -1678,6 +1707,32 @@ void Unk_00591ea0_s::Add(i32 item) {
   next++;
   if (next >= 0x100) {
     next = 0;
+  }
+}
+
+// FUNCTION: LEGOBATMAN 0x00591f20
+void UnkList00591df0::InsertAfter(UnkListObj *entry, UnkListObj *position) {
+  if (position) {
+    entry->prev = position;
+    entry->next = position->next;
+    if (position->next) {
+      position->next->prev = entry;
+    } else {
+      tail = entry;
+    }
+    position->next = entry;
+    count++;
+  } else {
+    entry->next = 0;
+    entry->prev = tail;
+    if (tail) {
+      tail->next = entry;
+    }
+    tail = entry;
+    if (!head) {
+      head = entry;
+    }
+    count++;
   }
 }
 

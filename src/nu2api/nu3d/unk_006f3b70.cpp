@@ -1565,8 +1565,70 @@ extern f32 g_unk00b1bf6c;
 // FUNCTION: LEGOBATMAN 0x006f2ae0
 void Unk_006f2ae0(i32 value) { PCClipExtentsEnabled = value; }
 
+struct Unk006f2af0CameraState {
+  NUCAMERA camera;
+  NUMTX view;
+  NUMTX projection;
+  NUMTX screen;
+  NUMTX view_projection;
+  NUMTX view_projection_scissor;
+  NUMTX view_projection_viewport;
+  NUMTX viewport;
+  NUMTX view_projection_screen;
+  NUMTX projection_screen;
+  i32 effects;
+  f32 zx;
+  f32 zy;
+  f32 zxs;
+  f32 zys;
+  char pad2c0[0x150];
+};
+// GLOBAL: LEGOBATMAN 0x029df990
+extern Unk006f2af0CameraState CameraSavedStates[];
+// GLOBAL: LEGOBATMAN 0x029f3fb4
+extern i32 g_unk029f3fb4;
+// GLOBAL: LEGOBATMAN 0x029f3fb0
+extern i32 g_unk029f3fb0;
+// GLOBAL: LEGOBATMAN 0x029e3c6c
+extern f32 g_unk029e3c6c;
+// GLOBAL: LEGOBATMAN 0x029edc9c
+extern f32 g_unk029edc9c;
+extern NUMTX g_unk009a6fd0;
+// GLOBAL: LEGOBATMAN 0x009a6ed0
+extern NUMTX vmtx;
 // GLOBAL: LEGOBATMAN 0x009a6f90
 extern u8 g_unk009a6f90[];
+// GLOBAL: LEGOBATMAN 0x009a7090
+extern NUMTX g_unk009a7090;
+// GLOBAL: LEGOBATMAN 0x009a70d0
+extern NUMTX g_unk009a70d0;
+// GLOBAL: LEGOBATMAN 0x009a7110
+extern NUMTX g_unk009a7110;
+i32 NuAtan2D(f32 dx, f32 dy);
+
+// FUNCTION: LEGOBATMAN 0x006f2af0
+void FUN_006f2af0(i32 handle) {
+  i32 index = handle - 1;
+  if (index < g_unk029f3fb4) {
+    Unk006f2af0CameraState *state = &CameraSavedStates[index];
+    global_camera = state->camera;
+    vmtx = state->view;
+    g_unk009a6f10 = state->projection;
+    *(NUMTX *)g_unk009a6f90 = state->screen;
+    g_unk009a6fd0 = state->view_projection;
+    g_unk009a7010 = state->view_projection_scissor;
+    g_unk009a7050 = state->view_projection_viewport;
+    g_unk009a7090 = state->viewport;
+    g_unk009a70d0 = state->view_projection_screen;
+    g_unk009a7110 = state->projection_screen;
+    g_unk029f3fb0 = state->effects;
+    zx = state->zx;
+    zy = state->zy;
+    g_unk029e3c6c = state->zxs;
+    g_unk029edc9c = state->zys;
+    NuAtan2D(-global_camera.mtx.m20, -global_camera.mtx.m22);
+  }
+}
 
 // FUNCTION: LEGOBATMAN 0x006f2c20
 u8 *Unk_006f2c20(void) { return g_unk009a6f90; }
@@ -2434,6 +2496,7 @@ NuSSAOFilter::~NuSSAOFilter() {}
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
+// GLOBAL: LEGOBATMAN 0x029dccb4
 extern i32 PCFogEnabled;
 
 extern f32 g_rndr_global_specular;
@@ -4196,6 +4259,57 @@ void FUN_006f6410(Unk006f6410Obj *o) {
   PCDeviceSetRenderState(0x39, a);
   PCDeviceSetRenderState(0x3a, -1);
   PCDeviceSetRenderState(0x3b, -1);
+}
+
+// GLOBAL: LEGOBATMAN 0x029dcda4
+extern f32 g_unk029dcda4;
+// GLOBAL: LEGOBATMAN 0x029dcda8
+extern f32 g_unk029dcda8;
+// GLOBAL: LEGOBATMAN 0x029dcdac
+extern u32 g_unk029dcdac;
+// GLOBAL: LEGOBATMAN 0x029dcdb0
+extern u32 g_unk029dcdb0;
+// GLOBAL: LEGOBATMAN 0x029dcdd4
+extern u32 g_unk029dcdd4;
+// GLOBAL: LEGOBATMAN 0x009a1e50
+extern f32 g_unk009a1e50;
+// GLOBAL: LEGOBATMAN 0x029965ac
+extern u32 g_unk029965ac;
+// GLOBAL: LEGOBATMAN 0x029dccb8
+extern u32 g_unk029dccb8;
+
+// Stand-ins for the fog setters NuRndrSetFog inlines (PCFogSetColour lives in
+// nurndrstat_android_unk.cpp).
+static inline void PCFogSetColour(u32 colour) {
+  g_unk029965ac = colour & 0xffffff;
+  PCDeviceSetRenderState(0x22, colour);
+  g_unk029dccb8 = 0;
+}
+static inline void PCFogSetRange(f32 start, f32 end) {
+  PCDeviceSetRenderState(0x24, *(u32 *)&start);
+  PCDeviceSetRenderState(0x25, *(u32 *)&end);
+}
+static inline void PCFogSetDensity(f32 density) {
+  PCDeviceSetRenderState(0x26, *(u32 *)&density);
+}
+
+// FUNCTION: LEGOBATMAN 0x006f6530
+void NuRndrSetFog(f32 near_distance, f32 far_distance, u32 colour, u32 alpha,
+                  i32 mode) {
+  g_unk029dcda4 = near_distance;
+  g_unk029dcda8 = far_distance;
+  g_unk029dcdb0 = alpha << 24;
+  g_unk029dcdd4 = (mode >> 24) & 0xff;
+  g_unk029dcdac = ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) +
+                  (colour & 0xff000000) + (colour & 0xff00);
+  if (near_distance != far_distance && colour >> 24 > 2) {
+    PCFogSetMode(1, 1);
+    PCFogSetColour(g_unk029dcdac);
+    PCFogSetRange(g_unk029dcda4, g_unk029dcda8);
+    PCFogSetDensity(g_unk009a1e50);
+  } else {
+    PCFogSetMode(0, 0);
+  }
 }
 
 // FUNCTION: LEGOBATMAN 0x006f6660

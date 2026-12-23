@@ -37,6 +37,57 @@ i32 NuInstSurfGeom::Destroy() {
   return 1;
 }
 
+struct InstSurfEntry44 {
+  void *key;
+  char pad4[0x10 - 4];
+  void *x10;
+  void *x14;
+  char pad18[0x2c - 0x18];
+};
+// GLOBAL: LEGOBATMAN 0x029f3ec0
+extern i32 g_unk029f3ec0;
+// GLOBAL: LEGOBATMAN 0x029f3ec4
+extern InstSurfEntry44 *g_unk029f3ec4;
+
+struct RelHolder;
+i32 FUN_006e92a0(RelHolder *h);
+extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+
+// FUNCTION: LEGOBATMAN 0x0070a0a0
+i32 Unk_0070a0a0(void *key) {
+  for (i32 i = 0; i < g_unk029f3ec0; i++) {
+    if (key == g_unk029f3ec4[i].key) {
+      FUN_006e92a0((RelHolder *)&g_unk029f3ec4[i]);
+      if (g_unk029f3ec0 == 1) {
+        NuMemFreeFn(g_unk029f3ec4, __FILE__, 0x10b);
+        g_unk029f3ec4 = NULL;
+        g_unk029f3ec0 = 0;
+      } else {
+        InstSurfEntry44 *old = g_unk029f3ec4;
+        g_unk029f3ec4 = (InstSurfEntry44 *)NuMemAllocFn(
+            (g_unk029f3ec0 - 1) * sizeof(InstSurfEntry44), __FILE__, 0x113);
+        i32 n = 0;
+        for (i32 j = 0; j < g_unk029f3ec0; j++) {
+          if (key != old[j].key)
+            g_unk029f3ec4[n++] = old[j];
+        }
+        if (old != NULL) {
+          if (old->x10 != NULL)
+            NuMemFreeFn(old->x10, __FILE__, 0x124);
+          if (old->x14 != NULL)
+            NuMemFreeFn(old->x14, __FILE__, 0x126);
+          NuMemFreeFn(old, __FILE__, 0x128);
+        }
+        g_unk029f3ec0--;
+        return 1;
+      }
+    }
+  }
+  if (g_unk029f3ec0 == 0)
+    NuInstSurfGeom::Destroy();
+  return 0;
+}
+
 extern i32 NuAnimDataBitCountInitialized;
 
 extern u8 NuAnimDataBitCount[256];
@@ -51,12 +102,6 @@ struct InstSurfSlot {
   i32 owner;
 };
 
-struct InstSurfEntry44 {
-  void *key;
-  char pad[0x28];
-};
-extern i32 g_unk029f3ec0;
-extern InstSurfEntry44 *g_unk029f3ec4;
 // FUNCTION: LEGOBATMAN 0x0070a1e0
 InstSurfEntry44 *FUN_0070a1e0(void *key) {
   for (i32 i = 0; i < g_unk029f3ec0; i++) {

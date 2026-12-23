@@ -790,6 +790,26 @@ static __inline i16 TorpedoACos(f32 ratio) {
   return 0x4000 - ((i16 (*)(f32))NuASin)(ratio);
 }
 
+void *GetTurretTorpedoPacket();
+
+// FUNCTION: LEGOBATMAN 0x004fd630
+void Torpedo_InitRicochet(TorpBolt *bolt, NUVEC *position) {
+  TORPEDOPACKET *packet;
+  if (bolt != NULL &&
+      ((bolt->owner != NULL && (packet = bolt->owner->packet) != NULL) ||
+       (packet = (TORPEDOPACKET *)GetTurretTorpedoPacket()) != NULL) &&
+      packet->target == NULL) {
+    if (packet->ricochet_count > 0) {
+      packet->flags |= 0x10;
+    } else {
+      packet->flags |= 8;
+      packet->ricochet_position = *position;
+      packet->ricochet_time = 0.0f;
+      packet->ricochet_count++;
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x004fd6b0
 void Torpedo_Ricochet(TorpBolt *bolt, TORPEDOPACKET *packet) {
   NUVEC axis;
@@ -859,7 +879,6 @@ void TorpedoHitTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
   packet->flags = 1;
 }
 
-void *GetTurretTorpedoPacket();
 void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET *packet);
 void Bolt_End(struct bolt_s *bolt, i32 run_callback);
 i32 FUN_005eb160(struct bolt_s *bolt, NUVEC *points, NUVEC *minimum,

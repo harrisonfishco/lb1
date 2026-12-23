@@ -613,6 +613,62 @@ void PartStop_Grabber(Unk6014c0Part *part) {
   }
 }
 
+struct GrabberBlowupType {
+  u8 pad0[0xa4];
+  i16 particle_types[7]; // 0xa4
+};
+struct GrabberCarriedBlowup {
+  u8 pad0[0xb0];
+  GrabberBlowupType *type; // 0xb0
+};
+struct GrabberPart {
+  u8 pad0[0x30];
+  nuvec_s position; // 0x30
+  u8 pad3c[0x220 - 0x3c];
+  GrabberCarriedBlowup *carried_blowup; // 0x220
+};
+
+struct GAMECAMERA_s;
+struct APIDEBRISSYS_s;
+struct GameObject_s;
+struct EXPLOSION;
+extern GAMECAMERA_s *GameCam;
+void PlaySfx(char *name, nuvec_s *pos);
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis,
+                    nuvec_s *source);
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
+EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
+                        GameObject_s *object, i32 effect, i32 flags, i32 b);
+void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
+                      float speed);
+void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
+extern WORLDINFO_s *g_unk00960894;
+
+// FUNCTION: LEGOBATMAN 0x00601630
+void PartKill_Grabber(PART_s *part_in, i32 unused) {
+  GrabberPart *part = (GrabberPart *)part_in;
+  GrabberCarriedBlowup *blowup = part->carried_blowup;
+  nuvec_s *position = &part->position;
+  i32 i;
+  PlaySfx("Explode2", position);
+  GameCam_Judder(GameCam, 0.5f, 0, position);
+  for (i = 4; i < 7; ++i) {
+    if (blowup->type->particle_types[i] != -1) {
+      AddGameDebris((APIDEBRISSYS_s *)g_unk00960894->p138,
+                    blowup->type->particle_types[i], position);
+    }
+  }
+  for (i = 0; i < 2; ++i) {
+    if (blowup->type->particle_types[i] != -1) {
+      AddFiniteShotPART(blowup->type->particle_types[i], position, 1);
+    }
+  }
+  AddExplosion(position, 0.6f, 0.3f, 0, -1, 0x27, -1);
+  GameCam_NewShake(GameCam, 0.5f, 0.5f, 1.0f);
+  NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);
+}
+
 struct Unk601750Hit {
   char pad0[0x10];
   f32 x10;

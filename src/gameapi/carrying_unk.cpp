@@ -1238,6 +1238,9 @@ void FUN_00645f20(WORLDINFO_s *world, GameObject_s *object) {
 }
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
+// FUNCTION: LEGOBATMAN 0x00646f50
+void Unk_00646f50(void) {}
+
 // FUNCTION: LEGOBATMAN 0x00647150
 void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf,
                         variptr_u *buf_end) {
@@ -1594,6 +1597,51 @@ void FUN_00647b60(Unk00647b60Obj *o) {
   o->fe2 = (u16)(i32)((f32)o->ffa / o->fc0 * FRAMETIME +
                       (FRAMETIME * 16384.0 + (f64)o->fe2));
   o->fe0 = (u16)(i32)(NuSinApprox(o->fe2 * 2) * 1820.0);
+}
+
+void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
+struct GAMECAMERA_s;
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
+void EndChallenge(i32 mode, i32 b);
+// GLOBAL: LEGOBATMAN 0x0095f624
+extern GAMECAMERA_s *GameCam;
+// GLOBAL: LEGOBATMAN 0x00ad10c8
+extern f32 g_unk00ad10c8;
+// GLOBAL: LEGOBATMAN 0x00aca424
+extern i32 g_unk00aca424;
+// GLOBAL: LEGOBATMAN 0x00aca42c
+extern i32 g_unk00aca42c;
+// GLOBAL: LEGOBATMAN 0x00aca434
+extern i32 g_unk00aca434;
+// GLOBAL: LEGOBATMAN 0x00aca438
+extern i32 g_unk00aca438;
+
+struct Unk00647dd0Msg {
+  char pad0[0xe6];
+  u16 icon;
+};
+
+// from saga-pc legoapi/minikits.cpp (MiniKit_GameMsg_End)
+// FUNCTION: LEGOBATMAN 0x00647dd0
+void FUN_00647dd0(Unk00647dd0Msg *message) {
+  g_unk00ad10c8 = 2.0f;
+  if (WorldInfo_CurrentlyActive()->area != NULL && (i16)message->icon != -1) {
+    if ((i16)message->icon == g_unk009631c0) {
+      ++g_unk00aca42c;
+      if (g_unk00aca42c > g_unk00aca424) {
+        g_unk00aca42c = g_unk00aca424;
+      }
+    } else if ((i16)message->icon == g_unk009631bc &&
+               g_unk00aca438 < g_unk00aca434) {
+      ++g_unk00aca438;
+      if (g_unk00aca438 == g_unk00aca434 && g_unk00aca434 >= 10) {
+        EndChallenge(2, 1);
+      }
+    }
+  }
+  GameAudio_PlaySfx(0x39, NULL, 0, 0);
+  NewRumbleAllPlayers(0.6f, 0.0f, 0, 0);
+  GameCam_Judder(GameCam, -0.2f, 0, NULL);
 }
 
 // FUNCTION: LEGOBATMAN 0x00647eb0

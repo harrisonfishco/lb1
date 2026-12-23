@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
+#include <string.h>
 #include <windows.h>
 
 // FUNCTION: LEGOBATMAN 0x005262c0
@@ -520,6 +521,21 @@ extern const GUID PcPlatformPolicyInterfaceId;
 extern char PcExecutableFilename[];
 extern HWND g_hwnd_0ad31c4;
 int NuLanguageGet(void);
+
+// FUNCTION: LEGOBATMAN 0x00526e40
+extern "C" BOOL PcIsWindowsVistaOrLater(void) {
+  OSVERSIONINFOEXA info;
+  DWORDLONG condition;
+  memset(&info, 0, sizeof(info));
+  info.dwOSVersionInfoSize = sizeof(info);
+  info.dwMajorVersion = 6;
+  info.dwMinorVersion = 0;
+  condition = VerSetConditionMask(0, VER_MAJORVERSION, VER_GREATER_EQUAL);
+  condition =
+      VerSetConditionMask(condition, VER_MINORVERSION, VER_GREATER_EQUAL);
+  return VerifyVersionInfoA(&info, VER_MAJORVERSION | VER_MINORVERSION,
+                            condition);
+}
 
 struct PC_PLATFORM_POLICY;
 struct PC_PLATFORM_POLICY_METHODS {

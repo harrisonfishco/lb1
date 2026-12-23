@@ -627,6 +627,23 @@ extern "C" void PCDeviceEvictManagedResources() {
   g_unk009d6970 = device->EvictManagedResources();
 }
 
+// FUNCTION: LEGOBATMAN 0x00530460
+extern "C" HRESULT PCDeviceCheckFormat(i32 format, i32 resource_type,
+                                       u32 usage) {
+  D3DCAPS9 caps;
+  D3DDISPLAYMODE mode;
+  ((IDirect3DDevice9 *)g_unk009d08d8)->GetDeviceCaps(&caps);
+  ((IDirect3D9 *)g_unk009d08d4)
+      ->GetAdapterDisplayMode(caps.AdapterOrdinal, &mode);
+  return ((IDirect3D9 *)g_unk009d08d4)
+      ->CheckDeviceFormat(caps.AdapterOrdinal, caps.DeviceType, mode.Format,
+                          usage, (D3DRESOURCETYPE)resource_type,
+                          (D3DFORMAT)format);
+}
+
+// FUNCTION: LEGOBATMAN 0x005305b0
+f32 FUN_005305b0(void) { return 0.0f; }
+
 // FUNCTION: LEGOBATMAN 0x005307a0
 extern "C" void PCDeviceGetStreamSource(u32 stream, void **buffer, u32 *offset,
                                         u32 *stride) {
@@ -851,6 +868,17 @@ i32 FUN_00531560(Unk_VtObj *o) { return o->vt->fn(o); }
 
 // FUNCTION: LEGOBATMAN 0x00531570
 void Unk_00531570(void) {}
+
+// FUNCTION: LEGOBATMAN 0x005315b0
+extern "C" void PCDeviceSetVertexShaderRows(u32 start, const f32 *rows) {
+  extern i32 g_unk009d6970;
+  g_unk009d6970 = ((IDirect3DDevice9 *)g_unk009d08d8)
+                      ->SetVertexShaderConstantF(start, rows, 1);
+  g_unk009d6970 = ((IDirect3DDevice9 *)g_unk009d08d8)
+                      ->SetVertexShaderConstantF(start + 1, rows + 3, 1);
+  g_unk009d6970 = ((IDirect3DDevice9 *)g_unk009d08d8)
+                      ->SetVertexShaderConstantF(start + 2, rows + 6, 1);
+}
 
 // FUNCTION: LEGOBATMAN 0x00531620
 extern "C" void PCDeviceSetGammaRamp(const D3DGAMMARAMP *ramp) {

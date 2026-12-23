@@ -630,6 +630,43 @@ void Credits_FillFlags(char *p) {
   }
 }
 
+struct Unk4a7630Progress {
+  u8 pad0[0x2dbc];
+  char disabled_effect_names[12][16]; // 0x2dbc
+};
+
+// FUNCTION: LEGOBATMAN 0x004a7630
+i32 FUN_004a7630(Unk4a7630Progress *progress, char *name, i32 visible) {
+  i32 i;
+
+  if (progress != NULL && name != NULL && NuStrLen(name) < 16) {
+    for (i = 0; i < 12; ++i) {
+      if (NuStrICmp(progress->disabled_effect_names[i], name) == 0) {
+        break;
+      }
+    }
+    if (i < 12) {
+      if (visible != 0) {
+        progress->disabled_effect_names[i][0] = '\0';
+        return 2;
+      }
+      return 3;
+    }
+    if (visible == 0) {
+      for (i = 0; i < 12; ++i) {
+        if (progress->disabled_effect_names[i][0] == '\0') {
+          break;
+        }
+      }
+      if (i < 12) {
+        NuStrCpy(progress->disabled_effect_names[i], name);
+      }
+      return 1;
+    }
+  }
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x004a7780
 void CreditsClearDebris(char *obj) {
   if (obj) {
@@ -3154,6 +3191,60 @@ extern "C" void FixUpLevels(struct level_fixup_s *fixup) {
     }
 }
 #endif
+
+// FUNCTION: LEGOBATMAN 0x004ab800
+void FUN_004ab800(LEVELDATA_s *level) {
+  level->max_gameantinodes = 0x100;
+  level->max_gizmoblowups = 0x40;
+  level->max_pickups = 0x100;
+  level->max_obstacle_objects = 0x80;
+  level->max_buildit_objects = 0x80;
+  level->maxdig_objects = 0x80;
+  level->max_force_objects = 0x80;
+  level->max_bombgen_objects = 0x10;
+
+  level->max_tightropes = 10;
+  level->max_gizmoblowuptypes = 0x20;
+  level->max_timers = 8;
+  level->max_signals = 10;
+  level->max_levers = 10;
+  level->max_technos = 10;
+  level->max_zipups = 10;
+  level->max_grapples = 10;
+  level->max_obstacles = 0x20;
+  level->max_buildits = 0x10;
+  level->maxdig = 0x10;
+  level->max_shards = 0x40;
+  level->max_spinners = 4;
+  level->max_minicuts = 8;
+  level->max_minicutParts = 2;
+  level->max_gizspecials = 0x20;
+  level->max_attractos = 5;
+  level->max_whippers = 0x10;
+  level->max_climb_objects = 10;
+  level->max_ledges = 0x60;
+  level->max_securitydoors = 5;
+  level->max_tubes = 5;
+  level->max_gizpanels = 8;
+  level->max_force = 0x20;
+  level->max_pushblocks = 0x10;
+  level->max_pushblock_endpos = 8;
+  level->max_doors = 0x10;
+  level->max_teleports = 4;
+  level->max_puzzles = 2;
+  level->max_gizrandoms = 8;
+  level->max_torpmachines = 2;
+  level->max_spinneranim_objs = 0x28;
+  level->max_turrets = 0x10;
+  level->max_bombgens = 8;
+  level->max_plugs = 10;
+  level->max_railcreatures = 0;
+
+  level->wind_size = 512.0f;
+  level->wind_speed = 3.0f;
+  level->slide_speed = 1.2f;
+  level->lateral_slide_speed = 1.0f;
+}
 
 struct AREAFIXUP;
 void Areas_FixUp(AREAFIXUP *fixup);

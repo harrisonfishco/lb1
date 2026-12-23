@@ -156,6 +156,19 @@ static inline void SetGeometryBasisVector(PC_GEOMETRY_BASIS_VECTOR &output,
   output.w = w;
 }
 
+struct Unk_0060fdd0_s {
+  u8 unk_00[0x30];
+  i32 value; // 0x30
+};
+
+// FUNCTION: LEGOBATMAN 0x0060fdd0
+static __declspec(noinline) i32 *Unk_0060fdd0(Unk_0060fdd0_s *p) {
+  return &p->value;
+}
+
+// Keeps Unk_0060fdd0 alive and static until its caller is in this file.
+i32 *Unk_InlineUser_0060fdd0(Unk_0060fdd0_s *p) { return Unk_0060fdd0(p); }
+
 // FUNCTION: LEGOBATMAN 0x0060fe00
 PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4 &vector) {
   SetGeometryBasisVector(*this, vector.x, vector.y, vector.z, vector.w);
@@ -263,6 +276,9 @@ i32 Customiser::HasChangedSinceSave() {
     return 1;
   return 0;
 }
+
+// FUNCTION: LEGOBATMAN 0x00610150
+void Unk_00610150(void) {}
 
 // FUNCTION: LEGOBATMAN 0x00610160
 void Customiser::MenuEnd() {
@@ -1191,6 +1207,39 @@ void FUN_00611640() {
       }
     }
   }
+}
+
+struct Unk006117b0Piece {
+  const char *name;
+  char pad4[0x2c - 0x4];
+};
+struct Unk006117b0Cust {
+  char pad0[0x2c];
+  Unk006117b0Piece *sets[11];
+  i32 counts[11];
+};
+
+// from saga-pc legoapi/customiser.cpp (Customiser_FindPieceByName)
+// FUNCTION: LEGOBATMAN 0x006117b0
+Unk006117b0Piece *FUN_006117b0(char *name, i32 *category, i32 *index) {
+  if (g_unk00acad34 == NULL) {
+    return NULL;
+  }
+  for (i32 i = 0; i < 11; i++) {
+    for (i32 j = 0; j < ((Unk006117b0Cust *)g_unk00acad34)->counts[i]; j++) {
+      if (NuStrICmp(name,
+                    ((Unk006117b0Cust *)g_unk00acad34)->sets[i][j].name) == 0) {
+        if (category != NULL) {
+          *category = i;
+        }
+        if (index != NULL) {
+          *index = j;
+        }
+        return &((Unk006117b0Cust *)g_unk00acad34)->sets[i][j];
+      }
+    }
+  }
+  return NULL;
 }
 
 // FUNCTION: LEGOBATMAN 0x00611850

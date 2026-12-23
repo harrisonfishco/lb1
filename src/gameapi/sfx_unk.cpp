@@ -1171,6 +1171,19 @@ void DebFreeAllCreatedEffects(void) {
   }
 }
 
+// from saga-pc gameapi/gameliball.cpp
+// FUNCTION: LEGOBATMAN 0x0057bff0
+void DebFreeAllPanelEffects(void) {
+  i32 j;
+  for (j = 0; j < maxdebkeys; ++j) {
+    if (debkeydata[j].effect_index != 0 &&
+        debtab[debkeydata[j].effect_index]->time_group == 4) {
+      i32 key = j;
+      DebFreeInstantly(&key);
+    }
+  }
+}
+
 // FUNCTION: LEGOBATMAN 0x0057c050
 void SfxResetEntryMtx(i32 index, i16 rot_z, i16 rot_y) {
   if (index != -1) {
@@ -2119,6 +2132,9 @@ void SfxThingManager_Create(void) { g_sfxThingManager = new SfxThingManager(); }
 
 // SYNTHETIC: LEGOBATMAN 0x00674cd0 SfxThingManager::`scalar deleting destructor'
 SfxThingManager::~SfxThingManager() { g_sfxThingManager = 0; }
+
+// FUNCTION: LEGOBATMAN 0x00674d00
+void Unk_00674d00(void) {}
 
 struct Unk675ab0B {
   char pad0[0x24];

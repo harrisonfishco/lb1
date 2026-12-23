@@ -553,6 +553,7 @@ public:
   void Initialise(void *begin, void *finish, i32 value);
   static void WriteMetaData(i32 file, i32 type, i32 version, i32 count);
   static void WriteBeginBlock(i32 file, i32 type);
+  static void WriteEndBlock(i32 file);
 };
 
 struct Unk_00796500_s {
@@ -632,6 +633,20 @@ void BaseEditor::WriteBeginBlock(i32 file, i32 type) {
   NuFileWriteInt(file, 0);
   NuFileWriteInt(file, 0);
   NuFileWriteInt(file, 0);
+}
+
+int NuFileAlign(int file, int mask);
+__int64 NuFileSeek(int file, __int64 offset, int whence);
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00796670
+void BaseEditor::WriteEndBlock(i32 file) {
+  g_unk02a125b8--;
+  NuFileAlign(file, 15);
+  i32 end = (i32)NuFilePos(file);
+  NuFileSeek(file, g_unk02a12598[g_unk02a125b8] + 4, 0);
+  NuFileWriteInt(file, end - g_unk02a12598[g_unk02a125b8]);
+  NuFileSeek(file, end, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x007966d0
@@ -932,6 +947,24 @@ void NuMtxTranslateNeg(NUMTX *m, nuvec_s *v);
 void Unk00691d10(NUMTX *m, NUANGVEC *angles); // saga NuMtxSetRotateXYZVU0
 void Unk00797cb0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius,
                  i32 segments, i32 colour, i32 cap_bottom, i32 cap_top);
+
+void NuPrimFlushCount2(void);
+
+// FUNCTION: LEGOBATMAN 0x00796c30
+void Unk00796c30(NUVEC *a, NUVEC *b, NUVEC *c, i32 *colour) {
+  Unk006f5cc0(0xc, 5, EdDrawMtl[0], NewMtx);
+  u32 vertex_colour = 0xffff0000;
+  if (colour != NULL) {
+    vertex_colour = *colour;
+  }
+  NuPrim2DAddCLR(vertex_colour);
+  NuPrim2DAddXYZInline(a->x, a->y, a->z);
+  NuPrim2DAddCLR(vertex_colour);
+  NuPrim2DAddXYZInline(b->x, b->y, b->z);
+  NuPrim2DAddCLR(vertex_colour);
+  NuPrim2DAddXYZInline(c->x, c->y, c->z);
+  NuPrimFlushCount2();
+}
 
 // from saga-pc editor/edlevelall.cpp
 // FUNCTION: LEGOBATMAN 0x00797910
@@ -1344,10 +1377,29 @@ struct PlaceableHelper {
   ObjectType object_types[16]; // 0x08
 
   void *GetNextObject(void *object);
+  void *GetNextObject(void *object, i32 (*filter)(void *));
+  Placeable *FindObject(char *name);
   Placeable *Find(char *name);
   i32 Find(char *name, Placeable **objects, i32 capacity);
   i32 IsEditorObject(ClassObject &object);
 };
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x00799020
+Placeable *PlaceableHelper::FindObject(char *name) {
+  for (i32 index = 0; index < object_type_count; index++) {
+    PlaceableInterface *object_interface = object_types[index].object_interface;
+    for (Placeable *object =
+             static_cast<Placeable *>(object_interface->GetNextObject(NULL));
+         object != NULL; object = static_cast<Placeable *>(
+                             object_interface->GetNextObject(object))) {
+      if (NuStrICmp((char *)object->GetName(), name) == 0) {
+        return object;
+      }
+    }
+  }
+  return NULL;
+}
 
 // FUNCTION: LEGOBATMAN 0x007990a0
 void *PlaceableHelper::GetNextObject(void *object) {
@@ -1367,6 +1419,18 @@ void *PlaceableHelper::GetNextObject(void *object) {
     }
   }
   return next;
+}
+
+// from saga-pc editor/edlevelall.cpp
+// FUNCTION: LEGOBATMAN 0x007990e0
+void *PlaceableHelper::GetNextObject(void *object, i32 (*filter)(void *)) {
+  for (object = GetNextObject(object); object != NULL;
+       object = GetNextObject(object)) {
+    if (filter(object) != 0) {
+      break;
+    }
+  }
+  return object;
 }
 
 // FUNCTION: LEGOBATMAN 0x00799150
