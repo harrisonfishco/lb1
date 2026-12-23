@@ -168,7 +168,7 @@ struct WORLDINFO {
   char pad0[0x53b4];
   SpecialList00656990 *hidden;
 };
-extern "C" int NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 WORLDINFO *WorldInfo_CurrentlyLoading(void);
 
 struct ParserView {

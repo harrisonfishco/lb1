@@ -753,8 +753,7 @@ extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern Unk4b9810Obj *Player2[];
 extern nuvec_s g_unkab056c;
-extern "C" void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target,
-                        f32 rate);
+extern "C" void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate);
 
 extern nuvec_s v000;
 extern i16 g_unk00961a88;
@@ -1792,7 +1791,7 @@ i32 FUN_00492fa0(GameObject_s *object);
 struct Unk631c30Obj;
 i32 FUN_00631c30(Unk631c30Obj *o);
 void FUN_005d52f0(i32 id);
-u16 GamePad_InputAngle(GameObject_s *object, void *pad);
+u16 GamePad_InputAngle(struct GameObject_s *object, struct GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -2616,7 +2615,8 @@ i32 DeactivatePlayer(GameObject_s *obj, f32 time, GameObject_s *by);
 void FUN_0043d5b0(Unk43d5b0 *p);
 i32 Techno_FindOperator(void *target, Unk_GameObject112c **pad,
                         GameObject_s **operator_object);
-extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
+extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                            f32 end_frame, i32 subtract_blend_out);
 extern "C" i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 void PlaySfx(char *name, struct nuvec_s *position);
 void GameCam_HitJudder(void);
@@ -2840,7 +2840,8 @@ struct Unk4bfe50Obj {
 };
 extern f32 _AnimDuration(i32 a, i32 b, f32 c, f32 d, i32 e);
 
-extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
+extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                            f32 end_frame, i32 subtract_blend_out);
 
 // FUNCTION: LEGOBATMAN 0x004bf930
 void FUN_004bf930(char *o, i32 v) {
@@ -4239,8 +4240,8 @@ void SelectOpponent(void *obj, f32 range, f32 angle, i32 a, i32 b,
                     J2340Opp *out, u32 flags);
 void SetWeaponIn(GameObject_s *object);
 void SetWeaponOut(void *obj);
-void FastWeaponOut(void *obj, i32 force);
-u16 GamePad_InputAngle(void *obj, void *pad);
+void FastWeaponOut(GameObject_s *object, i32 force_sound);
+u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 
 #define O(T, off) (*(T *)(o + (off)))
 #define R(T, off) (*(T *)(r + (off)))
@@ -6274,7 +6275,7 @@ static void FUN_004c69f0(JObj *object, u8 *animation, JForce *force) {
 
 i32 Giz_Check_004875b0(void *g);
 i32 Unk_HasMatchingListId(void *obj, void *src);
-void AiSetAlert(void *obj, nuvec_s *pos, int flag);
+void AiSetAlert(struct AiAlertObj *obj, struct nuvec_s *pos, i32 flag);
 u16 GizForces_AngleToForce(nuvec_s *position, void *force);
 void FUN_00489c60(void *a, void *b);
 void NewRumble(struct nupad_s *pad, f32 strength, i32 frames);

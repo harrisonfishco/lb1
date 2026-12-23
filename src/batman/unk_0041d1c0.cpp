@@ -360,7 +360,7 @@ void ResetPlayerAI(GameObject_s *obj) {
 void FUN_005bea10(char *obj);
 
 struct MISSIONSYS;
-void *Mission_Active(MISSIONSYS *ms);
+struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
@@ -889,7 +889,8 @@ void MoveSplinePosition(void *position, f32 distance);
 void PointAlongSpline(void *spline, f32 along, nuvec_s *position, u16 *angle,
                       u16 *pitch, i32 looping);
 f32 FUN_004b8940(GameObject_s *obj, void *a);
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 mask);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
 void APIObjectVelocities(GameObject_s *object);
 void GameObjectOrigin(GameObject_s *object);
 struct Unk631c30Obj;
@@ -2880,12 +2881,12 @@ extern Unk426270Sc g_unk00938378[];
 extern char *WORLD_;
 void FUN_00599350(Unk426270Ent *ents, i32 a, u32 *b, u32 c, i32 d, i32 e, i32 f,
                   i32 g);
-Unk426270Model *APICharacterLoaded(i32 character_id);
+struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 void FUN_0061f120(i32 idx);
 void ExtraModels_MakeList(Unk426270Ent *models, i32 count, void *extra,
                           i16 *out, i32 max);
 void FUN_0061f6b0(Unk426270Ent *list, i32 unused, u32 *b, u32 *c);
-void *IconScene_FindById(i32 id);
+struct NUGSCN *IconScene_FindById(i32 id);
 i32 NuSpecialFind(void *scene, void *out, char *name, i32 flags);
 
 struct Unk426270Spec {
@@ -2980,11 +2981,11 @@ extern i32 g_unk00acb820;
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern char *g_unk00a94740;
 i32 GetMenuID(void);
-i32 bgGetProcActive(void);
+struct nulstnode_s *bgGetProcActive(void);
 i32 Players_AveragePos(void *position, void *socket);
 i32 FUN_0061f150(i32 idx);
 i32 Collection_Got(i32 id);
-void bgPostRequest(void *fn, void *par, void *a, void *b);
+struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, i32 size);
 
 struct Unk426510Model {
   u8 pad0[0x148];
@@ -3551,10 +3552,10 @@ void AISysCharacterSetPathCnx(void *packet, NUVEC *position, void *connection,
                               i32 direction);
 void FUN_006b6c40(AISYS_s *system, void *object, void *packet, i32 checks,
                   i32 ground);
-void ResetAnimPacket(void *packet, i32 anim);
-void SetAnimTimeRandom(void *model, void *packet);
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet);
 void PortalGameObject(GameObject_s *object, i32 enabled, i32 update_room,
-                      i16 room, void *scene);
+                      i16 room, nugscn_s *scene);
 
 struct Unk427150Bits {
   u32 lo : 10;
@@ -4302,9 +4303,9 @@ extern i32 Paused;
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 i32 NuSpecialDrawAt(void *special, void *matrix);
-void NuRndrStartReflectionRender(i32 value);
-void NuRndrEndReflectionRender(void);
-void NuMtxPreScale(void *m, nuvec_s *s);
+extern "C" void NuRndrStartReflectionRender(i32 value);
+extern "C" void NuRndrEndReflectionRender(void);
+void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 void FUN_004023fb(void);
 f32 FUN_0040238d(void *object);
 i32 FUN_0059b990(void *model, void *character_data, void *animation,
@@ -4995,8 +4996,8 @@ struct Unk42a990Mtx {
   f32 m[16];
 };
 
-i32 MatrixReflection(void *matrix, i32 axis, f32 plane, f32 override_plane,
-                     void *out);
+i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
+                     numtx_s *result);
 void FUN_00401c58(void *a, i32 b, void *c, i32 d, void *e, i32 f, i32 g, i32 h,
                   i32 i);
 

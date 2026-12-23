@@ -53,7 +53,7 @@ typedef struct PUZZLEPROGRESS_s {
   u32 visible[1]; // 0x04
 } PUZZLEPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // GLOBAL: LEGOBATMAN 0x00968a80

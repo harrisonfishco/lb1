@@ -936,8 +936,8 @@ void NuFileUnk006d9400(int id) {
   g_nuFileUnk0afa0a8[id - 0x400].i10 = 0;
 }
 
-extern "C" __int64 NuPSFileLSeek(int fh, __int64 offset, int whence);
-extern "C" int NuPSFileClose(int fh);
+extern "C" i64 NuPSFileLSeek(i32 fh, i64 offset, i32 whence);
+extern "C" i32 NuPSFileClose(i32 fh);
 
 struct NUFILEDEVICE {
   int id;      // 0x0
@@ -1170,7 +1170,7 @@ int NuFileEOF(int file) {
   __int64 size = NuFileOpenSize(file);
   return position >= size;
 }
-extern "C" int NuPSFileWrite(int fh, void *buf, int size);
+extern "C" i32 NuPSFileWrite(i32 fh, void *buf, i32 size);
 
 int NuFileWrite(int file, void *data, int size);
 
@@ -2327,7 +2327,7 @@ void NuFileClose(int file) {
   memset(info, 0, sizeof(FILEINFO));
 }
 
-extern "C" int NuPSFileRead(int fh, void *buf, int size);
+extern "C" i32 NuPSFileRead(i32 fh, void *buf, i32 size);
 // GLOBAL: LEGOBATMAN 0x00af3190
 static FILEBUFINFO file_buff[4];
 // GLOBAL: LEGOBATMAN 0x00b03888
@@ -2397,7 +2397,7 @@ int NuMemFileWrite(int file, void *data, int size) {
   return size;
 }
 
-extern "C" int NuPSFileWrite(int fh, void *buf, int size);
+extern "C" i32 NuPSFileWrite(i32 fh, void *buf, i32 size);
 
 // FUNCTION: LEGOBATMAN 0x006d3260
 int NuFileWrite(int file, void *data, int size) {
@@ -3800,17 +3800,17 @@ void NuRndrEndScene(void);
 void NuMtlAnimate(f32 frame_time);
 void NuTexAnimProcess(f32 frame_time);
 void NuWindAnimate(void *wind, f32 frame_time);
-void NuOcclusionManagerEndFrame(void);
-void NuDisplayListBeginCriticalSection(void);
-void NuDisplayListEndCriticalSection(void);
+extern "C" void NuOcclusionManagerEndFrame();
+extern "C" void NuDisplayListBeginCriticalSection();
+extern "C" void NuDisplayListEndCriticalSection();
 int NuProcessSystemEvents(void);
 void NuPCShowWinCursor(int show);
-int NudxInput_SetMouseExclusive(int exclusive);
+extern "C" i32 NudxInput_SetMouseExclusive(i32 value);
 void NuSoundSystemSuspend(void);
 void NuSoundSystemResume(void);
 extern "C" void NuIsRenderingPossible();
 void NuTimeBarSetRender(int);
-int NuRndrSwapScreenEx(int mode, void (*callback)(void));
+extern "C" i32 NuRndrSwapScreenEx(i32 mode, void (*callback)(void));
 f32 NuTimeSeconds(NUTIME *t);
 void NuTimeBarSlotSetEx(int bar, int slot, int value, char *name);
 void bgSuspendMain(int lines);

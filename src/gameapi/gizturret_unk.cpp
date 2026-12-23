@@ -116,18 +116,18 @@ typedef struct TURRETANIMSET_s {
 // GLOBAL: LEGOBATMAN 0x00967a18
 extern u8 g_unk00967a18; // turret file version
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 void GizmoFileReadGameAnimSet(void *set, void *world,
                               void (*fn)(TURRETANIMOBJ *, u8), u8 version,
                               char *type_name, char *name);
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
-extern "C" i32 GetSfxId(char *name);
+extern "C" i32 GetSfxId(const char *name);
 i32 BoltType_FindIDByName(char *name, void *world);
 
 // FUNCTION: LEGOBATMAN 0x0065fac0
@@ -410,7 +410,7 @@ struct TurretResetView {
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetInstanceix(nuhspecial_s *sp);
-i32 FindPlatInst(i32 instance);
+extern "C" i32 FindPlatInst(i32 instance);
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 i32 GameAnimSet_GetAveragePos(void *set, nuvec_s *position, i32 a, i32 b,
                               i32 c);
@@ -1026,15 +1026,17 @@ extern "C" i32 FUN_005ae160(void);
 void GameCam_Judder(void *camera, f32 amount, i32 axis, nuvec_s *source);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
 void GameAnimSet_SetVisibility(void *set, i32 visibility);
-void NuSpecialSetVisibility(void *sp, i32 v);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
 nuvec_s *NuSpecialGetDrawPos(void *sp);
 void GizmoBlowUpTypeBlowUp(void *world, i32 type_index, nuvec_s *pos);
 void FUN_00604320(void *set, nuvec_s *a, void *b, i32 c, i32 d, i32 e, i32 f);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecRotateX(nuvec_s *out, nuvec_s *v, i32 a);
-void AddPickups(i32 a, i32 b, i32 c, i32 d, nuvec_s *pos, nuvec_s *dir, f32 e,
-                i32 f, f32 g, f32 h, void *i, i32 j, i32 k);
+void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
+                nuvec_s *position, nuvec_s *direction, f32 unused,
+                i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
+                i32 random_types, i32 panel);
 void Unk_005d52f0(i32 id);
 void NewBuzz(void *pad, f32 duration, i32 a);
 extern void *GameCam;

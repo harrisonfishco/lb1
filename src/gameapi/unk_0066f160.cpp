@@ -40,7 +40,7 @@ typedef struct GIZPORTALPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x009680d4
 extern char *g_unk009680d4; // "portal_"
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void NuPortalSetActiveDirect(NUPORTAL *portal, i32 active);
 void PortalDoors_Reset(WORLDINFO_s *world);

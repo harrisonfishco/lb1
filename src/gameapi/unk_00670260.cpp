@@ -51,15 +51,15 @@ typedef struct MINICUT_s {
   f32 f2c;  // 0x2c
 } MINICUT;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 int sprintf(char *buf, const char *fmt, ...);
 void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world);
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
 
 // FUNCTION: LEGOBATMAN 0x00670280
 i32 GizMiniCut_Load(void *world_ptr, void *unused) {
@@ -287,7 +287,7 @@ i32 GizMiniCut_GetGuid(GIZMO *gizmo) {
 struct Special006708d0 {
   int a, b, c;
 };
-void *GetNamedGameObject(AISYS_s *sys, char *name);
+GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 int NuSpecialFind(nugscn_s *scene, Special006708d0 *out, char *name, i32 flags);
 int NuSpecialExistsFn(Special006708d0 *sp);
 nuvec_s *NuSpecialGetDrawPos(Special006708d0 *sp);

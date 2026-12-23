@@ -59,7 +59,7 @@ f32 NuFParGetFloat(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 i32 NuAToI(const char *s);
 i32 CharIDFromName(char *name);
-void *Level_FindByName(char *name, i32 *idx_out);
+struct LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 i32 Cheat_FindByName(char *name);
 void Cheat_SetArea(i32 cheat, i32 area_id);
 void Unk_005fa130(char *path);

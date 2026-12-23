@@ -58,7 +58,7 @@ typedef struct GIZMOSYS_s GIZMOSYS;
 // GLOBAL: LEGOBATMAN 0x009c5a60
 extern i32 g_unk009c5a60; // saga: come_from_an_editor
 
-void AddGizmo(GIZMOSYS *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 struct GAMEANIMSET_s;
 void GameAnimSet_SetVisibility(struct GAMEANIMSET_s *set, i32 visible);
@@ -66,12 +66,12 @@ i32 GameAnimSet_ResetUnk00604730(struct GAMEANIMSET_s *set);
 i32 GameAnimSet_Play(struct GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 void GameAnimSet_EvalAnim(struct GAMEANIMSET_s *set);
 
-char EdFileReadChar();
-i16 EdFileReadShort();
-i32 EdFileReadInt();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" i32 EdFileReadInt(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 type,
                                    u16 count);

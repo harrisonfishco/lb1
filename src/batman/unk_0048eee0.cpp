@@ -61,10 +61,10 @@ typedef struct GIZPANELSYS_s {
   GIZPANEL *panels; // 0x04
 } GIZPANELSYS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 extern "C" i32 DeletePlatinst(i32 index);
-extern "C" i16 NewPlatPickupInst(void *m, i32 type);
+extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
 // FUNCTION: LEGOBATMAN 0x0048efd0
@@ -78,12 +78,12 @@ static void GizPanel_CreateTerrain(GIZPANEL *panel) {
   PlatInstRotate(panel->platform_id, 1);
 }
 
-i32 EdFileReadInt();
-u16 EdFileReadUnsignedShort();
-f32 EdFileReadFloat();
-char EdFileReadChar();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" char EdFileReadChar(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 struct Unk0048f030World {
   char pad0[0x51e4];
@@ -719,7 +719,7 @@ extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
 extern "C" i32 qrand(void);
 extern "C" f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern "C" void NuLgtLaser(i32 type, f32 width, f32 segment_length,
-                           f32 width_wobble, nuvec_s *start, nuvec_s *delta,
+                           f32 width_wobble, NUVEC *start, NUVEC *delta,
                            u32 colour, f32 end_width, f32 length);
 struct nupad_s;
 void NewRumble(nupad_s *pad, float strength, i32);
@@ -913,7 +913,8 @@ extern const f32 g_unk008510bc;
 extern const f32 g_unk00851af4;
 extern const f32 g_unk0093e70c;
 extern nuvec_s ShadNorm;
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuMtxSetRotationY(void *m, i32 a);

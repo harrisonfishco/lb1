@@ -390,7 +390,7 @@ struct Unk432480World {
 int sprintf(char *buf, const char *fmt, ...);
 AISCRIPT *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default, i32 a,
                        i32 b);
-void *Mission_Active(void *ms);
+struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 void AIScriptProcessorInit(AISYS_s *sys, void *ai, void *process, void *a,
                            char *name, void *c, i32 d, void *script,
                            void *state);
@@ -2102,7 +2102,7 @@ extern char *g_unk00ab3960;
 extern char *g_unk00ab3964;
 extern const f32 g_unk00851af4;
 void NewBuzz(void *pad, f32 duration, i32 a);
-void NewRumble(void *pad, f32 strength, i32 a);
+void NewRumble(struct nupad_s *pad, f32 strength, i32 a);
 
 struct GameCharacter00436170 {
   char pad0[0xb0];

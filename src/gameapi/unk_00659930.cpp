@@ -331,7 +331,8 @@ struct Unk659fb0Obj {
 };
 extern Unk659fb0Info *CInfo;
 extern i32 g_unk009604bc;
-void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
+void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
+                   i32 mode);
 
 static __inline void EndForce_00659fb0(Unk659fb0Obj *obj) {
   obj->f1250 = 0.0f;

@@ -32,12 +32,12 @@ typedef struct GIZTIMER_s {
   char name[0x10]; // 0x0c
 } GIZTIMER;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
-i32 EdFileReadInt();
-f32 EdFileReadFloat();
-u16 EdFileReadUnsignedShort();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" i32 EdFileReadInt(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 
 // GLOBAL: LEGOBATMAN 0x00968338

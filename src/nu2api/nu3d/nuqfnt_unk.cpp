@@ -40,7 +40,7 @@ typedef struct vufnt_s {
 extern i32 numtl_renderplane;
 
 void NuMemCpy(unsigned char *dst, unsigned char *src, int n);
-void NuMtlUpdatePS(NUMTL *mtl);
+extern "C" void NuMtlUpdatePS(NUMTL *material);
 
 #include "../nucore/nuthread.h"
 extern i32 g_unk029f45f4;
@@ -1394,7 +1394,7 @@ void FUN_00731a50(Unk00731950List *list) {
 
 extern "C" int NuFileExtConvert(char *dest, char *path, i32 size);
 extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
-extern "C" __int64 NuFileOpenSize(i32 id);
+extern "C" i64 NuFileOpenSize(i32 id);
 extern "C" void *NuPtrBlockFix(void *block);
 i32 NuFileReadInt(int file);
 u32 NuFileReadUnsignedInt(int file);

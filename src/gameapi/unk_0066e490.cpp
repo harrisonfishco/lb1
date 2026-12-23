@@ -53,7 +53,7 @@ typedef struct PLUGPROGRESS_s {
   u8 b48[0x80];     // 0x48
 } PLUGPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // GLOBAL: LEGOBATMAN 0x00967ff4
@@ -64,13 +64,13 @@ static char *Plug_OutputNames[7] = {"Plugged", "ID1", "ID2",       "ID3",
 // GLOBAL: LEGOBATMAN 0x009680c0
 static char *Plug_Name = "Plug";
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
-u16 EdFileReadUnsignedShort();
-u8 EdFileReadUnsignedChar();
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" u8 EdFileReadUnsignedChar(void);
 
 // STUB: LEGOBATMAN 0x0066e4b0
 // loop head: orig keeps plug_sys in eax and zero in ecx, reload after store.

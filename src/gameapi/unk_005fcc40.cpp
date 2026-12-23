@@ -145,7 +145,7 @@ typedef struct ZIPUPSTATE_s {
   i16 sfx; // 0x34
 } ZIPUPSTATE;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Unk005c2ed0(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
 i16 Unk00573e30(numtx_s *mtx, i32 sfx);
@@ -208,11 +208,11 @@ i32 ZipUp_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
   return 1;
 }
 
-i32 EdFileReadInt();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
-u16 EdFileReadUnsignedShort();
-u8 EdFileReadUnsignedChar();
+extern "C" i32 EdFileReadInt(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" u8 EdFileReadUnsignedChar(void);
 
 // FUNCTION: LEGOBATMAN 0x005fd160
 i32 ZipUps_Load(void *world_ptr, void *unused) {
@@ -1105,7 +1105,7 @@ struct ZipDrawView {
 };
 void NuMtxRotateZ(numtx_s *m, i32 a);
 void NuMtxRotateX(numtx_s *m, i32 a);
-i32 NuSpecialDrawAtAlpha(void *handle, numtx_s *matrix, f32 alpha);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
 // FUNCTION: LEGOBATMAN 0x005fedc0
 static void ZipUp_DrawPart(ZipDrawView *z, i32 idx, i32 slot, u16 angle,
@@ -1139,7 +1139,7 @@ void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-void FloorTarget_Draw(void *world, nuvec_s *position, u16 x_rotation,
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
 

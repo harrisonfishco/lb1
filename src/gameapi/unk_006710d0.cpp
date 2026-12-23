@@ -60,9 +60,9 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NeedScreenGrab(i32 a);
 void DrawSpinScreen(i32 a, f32 t);
 
-void DrawFadeScreenWipe();
+extern "C" void DrawFadeScreenWipe(void);
 void DrawStillScreen(i32 a);
-void DrawPauseScreenWipe();
+extern "C" void DrawPauseScreenWipe(void);
 
 struct numtl_s;
 

@@ -46,7 +46,7 @@ typedef struct TECHNOPROGRESS_s {
   u32 done[1];    // 0x08
 } TECHNOPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // GLOBAL: LEGOBATMAN 0x0095fb50
@@ -63,12 +63,12 @@ typedef struct TECHNOTYPE_s {
 // GLOBAL: LEGOBATMAN 0x0095fb48
 extern TECHNOTYPE **g_unk0095fb48;
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 i32 GizmoFileReadName(char *name);
 
 // FUNCTION: LEGOBATMAN 0x005a6ae0
@@ -139,8 +139,8 @@ i32 Technos_Load(void *world_ptr, void *unused) {
   return 0;
 }
 
-i32 NewPlatPickupInst(void *object, i32 type);
-void PlatInstRotate(i32 index, i32 rotate);
+extern "C" i32 NewPlatPickupInst(void *object, i32 type);
+extern "C" void PlatInstRotate(i32 index, i32 rotate);
 
 struct PickupTypeView {
   char pad0[0x15];
@@ -174,8 +174,9 @@ void Techno_InitPickups(PickupWorld *world) {
 
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NewTerrPlatformsOff(void);
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
+extern "C" void NewTerrPlatformsOff(void);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
@@ -414,7 +415,7 @@ extern Unk5a73d0Player *g_unk00ab3964;
 
 f32 NuFmod(f32 a, f32 b);
 f32 NuSinApprox(i32 angle);
-void NuMtxSetRotationY(void *m, i32 a);
+void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxTranslate(void *m, nuvec_s *v);
 void NuMtxRotateY(void *m, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);

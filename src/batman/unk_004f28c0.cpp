@@ -51,7 +51,7 @@ extern Unk3f g_unk0095fd38;
 char *FUN_0066b920(char *world, i32 value);
 i32 Unk006661b0(char *world, nuhspecial_s *special, char *name);
 
-f32 NuFsqrt(f32 f);
+extern "C" f32 NuFsqrt(f32 f);
 f32 NuFmin(f32 a, f32 b);
 f32 NuFmax(f32 a, f32 b);
 

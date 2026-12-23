@@ -70,7 +70,7 @@ typedef struct GIZMOPICKUPPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x00965300
 extern char *GizmoPickup_OutputName;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 struct GIZMOPICKUPSYS_s;
@@ -145,7 +145,7 @@ extern PickupValue00633910 g_unk0093e358[];
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 Arcade_GetMode(u32 *flags);
-void *Mission_Active(void *ms);
+struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 void PlaySfx(char *name, nuvec_s *position);
 i32 qrand(void);
 void FUN_005f7f40(nuvec_s *out, nuvec_s *normal, f32 scale);
@@ -337,7 +337,7 @@ void NuMtxPreScaleU(numtx_s *m, f32 s);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-void FUN_007328a0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d);
+void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 i32 FUN_0073c990(f32 v);
 
 // STUB: LEGOBATMAN 0x00633ef0
@@ -747,7 +747,8 @@ extern PICKUPLEVELLIST_s *g_unk00aca8fc;
 extern u8 *g_unk00aca594;
 
 extern "C" void NewTerrPlatformsOff(void);
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *pos);
 void *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world,
@@ -864,11 +865,11 @@ void GizmoPickups_PostLoad(void *a, void *b);
 // GLOBAL: LEGOBATMAN 0x009652c4
 i32 pickup_gizmotype_id = -1;
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 // FUNCTION: LEGOBATMAN 0x00634ef0
 i32 GizmoPickups_Load(void *world_ptr, void *unused) {

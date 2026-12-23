@@ -152,7 +152,7 @@ void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
-i32 TerrainPlatId(void);
+extern "C" i32 TerrainPlatId(void);
 
 typedef struct DETONATOR_s {
   nuvec_s pos;  // 0x00
@@ -674,7 +674,8 @@ struct Unk0040e990Ent {
 };
 extern Unk0040e990Ent g_unk009be7dc[8];
 
-extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
+extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                            f32 end_frame, i32 subtract_blend_out);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 
 // FUNCTION: LEGOBATMAN 0x0040e830
@@ -886,7 +887,7 @@ void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
-i32 TerrainPlatId(void);
+extern "C" i32 TerrainPlatId(void);
 struct Unk40ef70Ent {
   void *ptr;
   u8 type;
@@ -1564,7 +1565,7 @@ f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void FUN_00684ad0(nuvec_s *out, nuvec_s *v, i32 a);
 void NuMtxSetRotationX(void *m, i32 a);
-void NewRayCastGetImpactNormal(nuvec_s *normal);
+extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
 void FUN_004016e5(char *obj, nuvec_s *normal);
 void FUN_00401ea6(char *obj);
 void FUN_005d7a10(nuvec_s *segment, f32 width, u32 colour, f32 *state, i32 a,
@@ -1795,7 +1796,7 @@ extern f32 g_unk008510d4;
 extern Unk410fe0Msg g_unk00960c98;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-void FUN_005a2f40(char *object);
+void FUN_005a2f40(GameObject_s *object);
 void GameCam_HitJudder(void);
 i32 FUN_00401f32(char *obj, f32 *out);
 i32 FUN_00401cbc(char *obj, char *src, f32 amount, i32 a);

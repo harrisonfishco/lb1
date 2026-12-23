@@ -45,12 +45,12 @@ typedef struct GIZTORPMACHINESYS_s {
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-i32 EdFileReadInt();
-i16 EdFileReadShort();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
+extern "C" i32 EdFileReadInt(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
 void EdFileReadNuVec(f32 *v);
-u8 EdFileReadUnsignedChar();
+extern "C" u8 EdFileReadUnsignedChar(void);
 
 // FUNCTION: LEGOBATMAN 0x004916f0
 i32 GizTorp_Load(void *world_ptr, void *unused) {
@@ -188,7 +188,7 @@ void ResetShadowMapRendering();
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, f32 *v);
 void NuMtxPreScaleU(numtx_s *m, f32 s);
-i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 // GLOBAL: LEGOBATMAN 0x00aca584
 extern i32 g_unk00aca584;
 
@@ -242,7 +242,7 @@ i32 GizTorp_GetMaxGizmos(void *world_ptr) {
 }
 
 typedef struct GIZMOSYS_s GIZMOSYS;
-void AddGizmo(GIZMOSYS *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 // Batman's form of saga giztorpedo.cpp's GizTorp_AddGizmos
 // FUNCTION: LEGOBATMAN 0x00491d90

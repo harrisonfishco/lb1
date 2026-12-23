@@ -391,7 +391,7 @@ extern i32 g_unk009d08d0;
 i32 GetUnk009d08d0() { return g_unk009d08d0; }
 
 // FUNCTION: LEGOBATMAN 0x0052fee0
-bool FUN_0052fee0() { return g_unk009d08d8 == 0; }
+i32 FUN_0052fee0() { return g_unk009d08d8 == 0; }
 
 extern CD3DCoreGrab g_d3dCoreGrab;
 extern PC_DEVICE_STATE_CACHE g_unk009d6978_cache;

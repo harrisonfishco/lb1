@@ -892,8 +892,8 @@ void Unk_006e5fc0(void) {}
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-extern "C" __int64 NuFileOpenSize(int id);
-extern "C" int NuFileRead(int file, void *buf, int size);
+extern "C" i64 NuFileOpenSize(i32 id);
+extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
 void Unk_006e40e0(void);
 int Unk_AddNativeTex(void *tex);
 struct Unk6e6060Tex {
@@ -1726,7 +1726,7 @@ void Unk_InlineUser_VecWrap_006e4250(f32 *v) {
 
 extern i32 PCDeviceSamplerInvalidation[16][2];
 
-void PCDeviceSetSamplerState(u32, i32, u32);
+extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -1764,7 +1764,7 @@ void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple) {
 
 #define NUMTL_ZMODE_NORMAL 0 /* z test (less or equal) and z write */
 
-void PCDeviceSetRenderState(i32, u32);
+extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
 extern i32 NuDisplayHandlerZMode;
 

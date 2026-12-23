@@ -10,8 +10,8 @@ void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
 
 struct nueffecttex_s;
 
-nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
-                                   i32 format, i32 usage);
+extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
+                                              i32 format, i32 usage);
 void Unk006e49c0(nueffecttex_s *tex, i32 a, i32 b, i32 c); // sampler state
 void Unk006e4b90(nueffecttex_s *tex, i32 a, i32 b);        // address mode
 void Unk006e47f0(nueffecttex_s *tex); // releases the effect texture

@@ -1781,7 +1781,7 @@ struct RfScene {
   RfLocSys *locator_system;
 };
 extern "C" int NuSpecialFind(void *scene, void *out, char *name, i32 flags);
-void Unk_006c8d40(char *name);
+void Unk_006c8d40(void);
 
 // FUNCTION: LEGOBATMAN 0x006cb090
 static void CutSceneRigidFixUp(RfScene *scene, void *gscene) {
@@ -4377,8 +4377,9 @@ struct NUHGOBJ_EVAL {
   u8 unknown_10[0x64 - 0x10];       // 0x10
   CUT_HGOBJ_TEXTURE_ANIM *textures; // 0x64
 };
-void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, struct ANI3_HEADER *animation,
-                      f32 time, i32 flags, void *overrides, NUMTX *joints);
+void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time,
+                      i32 override_count, NUHGOBJ_JOINT_OVERRIDE *overrides,
+                      NUMTX *matrices);
 void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
 f32 NuVecNorm(NUVEC *out, NUVEC *v);
 void NuMtlUpdate(NUMTL *mtl);

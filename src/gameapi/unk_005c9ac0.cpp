@@ -58,12 +58,12 @@ extern SHARDSYS *ShardSys;
 // GLOBAL: LEGOBATMAN 0x0096096c
 extern char *Shard_OutputName;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-i32 EdFileReadInt();
-i16 EdFileReadShort();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxRotateX(numtx_s *m, i32 a);
 void NuMtxRotateZ(numtx_s *m, i32 a);

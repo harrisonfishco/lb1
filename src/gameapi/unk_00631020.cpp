@@ -200,7 +200,7 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 mode);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 flags);
+                            f32 end_frame, i32 subtract_blend_out);
 
 #define UNK631120_CLIMB_200(o)                                                 \
   ((o)->b251 >= 0 && (o)->b251 < 0x20 && (ClimbTypes[(o)->b251].flags & 0x200))

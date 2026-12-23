@@ -1476,8 +1476,9 @@ extern f32 g_unk00943878;
 extern f32 g_unk009606c4;
 extern f32 g_unk00943880;
 extern f32 g_unk00943884;
-void FUN_0061f8f0(i32 id, i32 zero, f32 x, f32 y, f32 z, f32 scale, i32 a,
-                  f32 alpha0, f32 alpha1, i32 one, void *special);
+void FUN_0061f8f0(i32 id, struct IconDrawName *name, f32 x, f32 y, f32 z,
+                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
+                  i32 draw_icon, struct NUHSPECIAL *special);
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                        f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                        u8 green, u8 blue);

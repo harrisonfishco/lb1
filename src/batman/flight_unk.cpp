@@ -109,7 +109,7 @@ extern i32 g_unk009ca8b8;
 extern u8 g_unk00961c48;
 int NuSpecialFind(void *scene, nuhspecial_s *out, char *name, int flags);
 int NuSpecialExistsFn(nuhspecial_s *sp);
-f32 *NuSpecialGetPos(nuhspecial_s *sp);
+struct nuvec_s *NuSpecialGetPos(struct nuhspecial_s *sp);
 void *GizTurret_FindByName(void *system, char *name);
 void *GizmoBlowUp_FindByName(WORLDINFO *world, char *name);
 
@@ -275,8 +275,8 @@ void Flight_C_Init(WORLDINFO *world) {
 
 // GLOBAL: LEGOBATMAN 0x00ad210c
 extern GIZAIMESSAGESYS *gizaimessagesys;
-GIZAIMESSAGE *CheckGizAIMessage(GIZAIMESSAGESYS *sys, char const *name,
-                                GIZAIMESSAGE *message);
+GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name,
+                                  GIZAIMESSAGE_s *message);
 FLIGHTOBJ *AIFindObjectUnk0044c930(void *ai_sys, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00511650

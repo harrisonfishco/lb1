@@ -2172,7 +2172,7 @@ extern u32 g_unk009623b4;
 f32 NuVecNorm(NUVEC *out, NUVEC *v);
 i32 ClimbType_Allowed(void *obj, u32 type);
 f32 Obj_GetAnimSpeed(Obj0065cc10 *obj);
-i32 NewRayCastGetImpactTerrainType(void);
+extern "C" i32 NewRayCastGetImpactTerrainType(void);
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 extern "C" void PlatOnOff(i32 index, i32 enabled);

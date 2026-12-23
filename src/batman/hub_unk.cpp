@@ -411,7 +411,7 @@ extern i32 g_unk0096068c[2];
 extern i32 HIGHGAMEOBJECT;
 extern char *g_unk00ab364c;
 extern "C" i32 Collection_Got(i32 id);
-void *APICharacterLoaded(i32 id);
+struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 
 // FUNCTION: LEGOBATMAN 0x00493210
 i32 Hub_FindFreeCharacter() {
@@ -1452,7 +1452,7 @@ struct nuhspecial_s;
 void FUN_0061f8f0(i32 id, IconDrawName *name, f32 x, f32 y, f32 z, f32 scale,
                   i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
                   nuhspecial_s *special);
-i32 Collection_FindIndex(i32 id, void *list, i32 count);
+i32 Collection_FindIndex(i32 id, struct CollectEntry_s *list, i32 count);
 struct HubCursorIcon {
   u8 pad0[0x14];
   f32 grid_x; // 0x14
@@ -2023,7 +2023,7 @@ struct CustomiserOwnerView;
 void FUN_00614650(CustomiserOwnerView *o);
 struct HUBEPISODEINFO *HubEpisodeInfo_Get();
 extern "C" int NuSPrintf(char *buf, char *fmt, ...);
-extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 // GLOBAL: LEGOBATMAN 0x009c9710
 extern void (*g_unk009c9710)(WORLDINFO_s *wi);
@@ -4765,7 +4765,7 @@ extern NUVEC4 g_unk0093f5e0;
 extern NUVEC4 g_unk0093f600;
 // GLOBAL: LEGOBATMAN 0x0093f630
 extern NUVEC4 g_unk0093f630;
-extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void FUN_00401370(i32 a);
 

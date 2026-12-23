@@ -89,7 +89,7 @@ typedef struct LEVERPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x00960050
 extern char *Lever_OutputName;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
@@ -121,12 +121,12 @@ static void Lever_SetColour(LEVER *lever) {
 // GLOBAL: LEGOBATMAN 0x00960044
 extern f32 g_unk00960044;
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x005b9fd0
@@ -194,7 +194,7 @@ i32 Levers_Load(void *world_ptr, void *unused) {
 // GLOBAL: LEGOBATMAN 0x0096004c
 extern i32 g_unk0096004c; // lever platform type
 
-extern "C" i16 NewPlatPickupInst(void *m, i32 type);
+extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
 // FUNCTION: LEGOBATMAN 0x005ba330
@@ -581,7 +581,8 @@ extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void NuMtxSetRotationY(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);

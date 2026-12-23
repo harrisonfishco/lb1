@@ -7,8 +7,8 @@
 
 struct nueffecttex_s;
 
-nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
-                                   i32 format, i32 usage);
+extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
+                                              i32 format, i32 usage);
 void Unk006e47f0(nueffecttex_s *tex); // releases the effect texture
 
 struct NuPostFilterGen {

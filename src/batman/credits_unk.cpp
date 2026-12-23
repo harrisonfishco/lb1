@@ -543,7 +543,7 @@ struct TitleFade {
 extern TitleFade g_unk0093fa28[2];
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
-                      void *special, i32 rotate_order, f32 alpha);
+                      nuhspecial_s *special, i32 rotate_order, f32 alpha);
 void FUN_006f1e80(NUCAMERA *cam);
 // GLOBAL: LEGOBATMAN 0x0093fa38
 extern f32 g_unk0093fa38;
@@ -1098,7 +1098,7 @@ void NuMtxRotateZ(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 void NuRndrSetAmbientLightPS(nuvec_s *colour);
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 qrand(void);
@@ -1426,7 +1426,7 @@ extern Unk4a64e0Entry Hub_ModelList[];
 extern Unk4a64e0Entry g_unk00aca490[];
 // GLOBAL: LEGOBATMAN 0x00aca288
 extern Unk4a64e0Entry g_unk00aca288[];
-void *Mission_Active(void *ms);
+struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 
 // FUNCTION: LEGOBATMAN 0x004a9250
 static void FUN_004a9250(i32 area, Unk4a64e0Entry **list,
@@ -1814,7 +1814,7 @@ struct SPROG_ANIM {
   u16 animation_index;
 };
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
-void *NuSpecialGetInstAnim(nuhspecial_s *sp);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x004a9d10
 void StoreSceneProgress(SPROG_SCN *scene, SPROG *progress, i32 copy_tfactor) {

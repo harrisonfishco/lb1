@@ -40,18 +40,18 @@ typedef struct TUBEPROGRESS_s {
   u32 active[1];  // 0x04
 } TUBEPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // GLOBAL: LEGOBATMAN 0x009617e4
 static char *Tube_OutputName = "Active";
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
-int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x005e4f80
@@ -1513,7 +1513,7 @@ extern "C" Unk5e7980Fpar *NuFParCreate(char *filename);
 extern "C" int NuFParGetLine(Unk5e7980Fpar *parser);
 extern "C" int NuFParGetWord(Unk5e7980Fpar *parser);
 extern "C" void NuFParDestroy(Unk5e7980Fpar *parser);
-extern "C" int ActionFromName(char *name);
+extern "C" i32 ActionFromName(const char *name);
 
 // FUNCTION: LEGOBATMAN 0x005e7980
 void Unk_LoadActionIndex(char *filename, char **arena) {

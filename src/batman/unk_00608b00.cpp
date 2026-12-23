@@ -115,7 +115,7 @@ extern char PushBlock_OutputNameBuf[];
 
 char *NuIToA(i32 value, char *buffer, i32 radix);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void PushBlocks_ResetUnk00608d30(void *world, void *progress);
 void PushBlock_ActivateUnk00608c40(WORLDINFO_s *world, PUSHBLOCK *block,
@@ -207,7 +207,7 @@ void PushBlock_ActivateUnk00608c40(WORLDINFO_s *world, PUSHBLOCK *block,
   }
 }
 
-void *NuSpecialGetInstAnim(nuhspecial_s *sp);
+struct nuinstanim_s *NuSpecialGetInstAnim(struct nuhspecial_s *sp);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 void NuSpecialUpdate(nuhspecial_s *special);
 
@@ -1108,10 +1108,10 @@ void PushBlocks_StoreProgress(void *world_ptr, void *unused,
 // GLOBAL: LEGOBATMAN 0x00963070
 static i32 g_pushblock_version = -1;
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
 char *NuSpecialGetName(nuhspecial_s *sp);
 i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name,
                         i32 flags, GIZMOSYS_s *gizmo_sys, char *prefix,
@@ -1416,7 +1416,8 @@ extern "C" void PlatOnOff(i32 id, i32 on);
 extern "C" i32 ShadowInfo(void);
 extern "C" i32 EShadowInfo(void);
 extern "C" void NewTerrPlatformsOff(void);
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
 // STUB: LEGOBATMAN 0x0060c770

@@ -386,7 +386,7 @@ extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
 extern i32 SetUnk0095e230(i32 value);
-extern void FUN_0058c440(void *a);
+void FUN_0058c440(char *obj);
 struct Unk2ec {
   int d[0xbb];
 };
@@ -734,7 +734,8 @@ struct Unk63f0f0Block {
   u32 f5;
 };
 
-i32 Players_AveragePos(nuvec_s *position, void *socket_position);
+i32 Players_AveragePos(struct nuvec_s *position,
+                       struct SOCKPOSITION_s *socket_position);
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern "C" f32 FUN_00716f20(f32 x);
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
@@ -1558,7 +1559,7 @@ static f32 NuFsign(f32 f);
 // FUNCTION: LEGOBATMAN 0x00641850
 static i32 NuASin(f32 sin);
 
-void rtlDynamicFree(i32 id);
+extern "C" void rtlDynamicFree(i32 id);
 
 i32 NuFileExists(char *name);
 void *rtlLoadSet(char *file, variptr_u *buffer, variptr_u buffer_end);
@@ -2172,7 +2173,8 @@ struct SCSlot {
 extern SCSlot g_unk00ad1080[1];
 extern i16 g_unk0096197c;
 extern u16 g_unk00961980;
-extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
+extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                            f32 end_frame, i32 subtract_blend_out);
 void NuMtxRotateY(numtx_s *m, i32 a);
 i32 FUN_005f5350(GameObject_s *obj, void *blowup, i32 a);
 struct Slot00ad1080;
@@ -2480,7 +2482,7 @@ extern f64 g_unk008513a0;
 extern f64 g_unk00851130;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 angle);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-void *PlayerItemType_FindFromIx(i32 ix);
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, void *type);
 
 // FUNCTION: LEGOBATMAN 0x00644ab0

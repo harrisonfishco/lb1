@@ -73,16 +73,16 @@ typedef struct SIGNALPROGRESS_s {
   u32 visible_mask;      // 0x24
 } SIGNALPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
-u8 EdFileReadUnsignedChar();
-int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" u8 EdFileReadUnsignedChar(void);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 struct GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
 
@@ -254,7 +254,8 @@ extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void FUN_00684ad0(nuvec_s *out, nuvec_s *in, i32 a);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
 void FUN_0063e260(void *c, void *b, void *a);
 extern "C" nuvec_s ShadNorm;
 extern "C" f32 ShadRoofY;

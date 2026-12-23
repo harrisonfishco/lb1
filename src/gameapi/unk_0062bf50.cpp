@@ -640,9 +640,9 @@ static char *FUN_0062c5e0(char *obj) {
 }
 
 #include "../nu2api/numath/nuvec.h"
-void *PlayerItemType_FindFromIx(i32 ix);
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
-i32 TerrainPlatId(void);
+extern "C" i32 TerrainPlatId(void);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern const f64 g_unk00851018;
@@ -1169,7 +1169,7 @@ extern i32 g_unk009604ec, g_unk009604f0, g_unk009604f4;
 
 struct Unk42e480;
 f32 FUN_0042e480(Unk42e480 *o);
-void FUN_007328a0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d);
+void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 
 // FUNCTION: LEGOBATMAN 0x0062d440
 void FUN_0062d440(void) {

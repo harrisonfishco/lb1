@@ -1693,12 +1693,12 @@ struct CutReflectWorld {
 f32 NuVecDistSqr(void *a, void *b, void *d);
 f32 GameShadow(void *object, void *position, f32 probe_height, i32 mask);
 extern "C" i32 ShadowInfo(void);
-char *NuSpecialGetName(void *sp);
+char *NuSpecialGetName(nuhspecial_s *sp);
 i32 LevelObject_FindIndexFromName_RefOnly(char *name);
 i32 LevelObject_GetReflection(i32 index);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
-i32 NuSpecialDrawAt(void *sp, void *mtx);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // FUNCTION: LEGOBATMAN 0x0061b9d0
 void CutScene_Cb_0061b9d0(void *rigid, nuhspecial_s *instance, NUMTX *matrix) {
@@ -1964,7 +1964,7 @@ f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha);
 void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation);
 void FUN_007328a0(NUVEC *position, f32 radius, i32 alpha, i32 x_rotation,
                   i32 y_rotation, i32 z_rotation);
-i32 NewShadowOnPlatform(void);
+extern "C" i32 NewShadowOnPlatform(void);
 f32 FindReflectionNoPlatforms(NUVEC *position);
 i32 MatrixReflection(NUMTX *matrix, i32 axis, f32 plane, f32 override_plane,
                      NUMTX *out);
@@ -2672,7 +2672,7 @@ struct CfgPlayer_unk {
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-i32 Unk_00618700(char *name);
+void Unk_00618700(void);
 i32 FUN_00674860(const char *name);
 AREADATA *Area_FindByName(char *name, i32 *indexDest);
 extern int (*g_cutAccept_acb808)(CfgClip_unk *);

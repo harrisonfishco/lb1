@@ -1525,7 +1525,7 @@ void ReleaseTakeOver(GameObject_s *object, i32 unk);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void ScaleGameObject(GameObject_s *object);
 void GameObjectDimensions(GameObject_s *object);
-i32 Techno_GetFlag25(TechnoFlagView *object);
+u32 Techno_GetFlag25(TechnoFlagView *t);
 void AddSurfaceRipples(GameObject_s *object);
 void FUN_00439850(char *object);
 void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count, f32 *mtx);
@@ -2226,9 +2226,9 @@ extern i32 ChallengeMode;
 // GLOBAL: LEGOBATMAN 0x00ad1178
 extern i32 Arcade;
 
-char EdFileReadChar();
+extern "C" char EdFileReadChar(void);
 
-void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileRead(void *buf, i32 len);
 
 // Empty debug hooks (0x5bba50 and 0x5bba60 are lone `ret`s); the Mac has
 // _NuError and _NuDebugMsg at this spot.
@@ -2921,7 +2921,7 @@ static void GizmoSys_WriteToErrorLog(GIZMOSYS_s *gizmo_sys, char *text) {
 
 struct nugscn_s;
 struct nuhspecial_s;
-int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
 // from saga legoapi/gizmo/base/gizmo.cpp
 // FUNCTION: LEGOBATMAN 0x005bd230
@@ -4461,7 +4461,8 @@ extern WORLDINFO_s *WORLD;
 
 unsigned int NuRandInt(void);
 
-void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count, f32 *mtx);
+void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
+                                 NUMTX *matrix);
 
 struct IDProj {
   u32 pad0[0x9c / 4];
@@ -4493,7 +4494,7 @@ struct IDProj {
   void Unk005c4550(f32 *screen, f32 x, f32 y, f32 z);
 };
 
-float NuVecNorm(f32 *out, f32 *v);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x005c40b0
 void IDProj::Unk005c40b0(f32 *out, f32 *in) {
@@ -5556,7 +5557,7 @@ extern f32 g_unk00969630[16];
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, f32 *a, f32 *b);
 void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 void NuMtxTranspose(numtx_s *m, numtx_s *m0);
-extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *special);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void GetUnk716ae0(nuvec_s *out);
 
 struct IDU4 {

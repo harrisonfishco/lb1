@@ -44,7 +44,7 @@ struct nuvec_s;
 void PlaySfx(char *name, nuvec_s *position);
 extern "C" void Hub_ClearStats(void);
 void Text_FillInExtendedSaveInfo();
-extern "C" i32 TriggerAutoSave();
+extern "C" i32 TriggerAutoSave(void);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
 
 struct TIMER_s;
@@ -284,7 +284,7 @@ struct Unk610260Chars {
   Unk610260Item *items;
 };
 i16 FUN_005ee0f0(char *name);
-void *PlayerItemType_FindFromIx(i32 ix);
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 
 // FUNCTION: LEGOBATMAN 0x00610260
 void *Unk_FindItemType_00610260(i32 i) {
@@ -943,7 +943,7 @@ void Unk_0060f8d0(char *path);
 void *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
 i32 FUN_006e6060(char *path, variptr_u *buf, variptr_u buf_end);
 i32 NuSpecialFind(void *scene, i32 *out, char *name, i32 flags);
-void *NuMtlCreate(i32 count);
+struct NUMTL *NuMtlCreate(i32 count);
 void NuMtlUpdate(Mtl006111a0 *mtl);
 
 // STUB: LEGOBATMAN 0x006111a0
@@ -1184,7 +1184,7 @@ extern f32 g_unk00acad40;
 extern void *g_unk00a958ac;
 extern CData006118e0 *g_unk00acb81c;
 void ResetAnimPacket(void *packet, i32 animation);
-i32 NuSpecialFind(void *scene, i32 *out, char *name, i32 flags);
+i32 NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *out, char *name);
 u8 *Unk_0060ff90(i32 idx, i32 saved);
 i32 NuAtan2D(f32 dx, f32 dy);
 
@@ -1565,9 +1565,9 @@ extern i16 g_unk009cda70;
 struct Unk672520View {
   i32 Get(i32 i);
 };
-void FUN_0061f8f0(i32 id, void *name, f32 x, f32 y, f32 z, f32 scale,
-                  i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
-                  void *special);
+void FUN_0061f8f0(i32 id, struct IconDrawName *name, f32 x, f32 y, f32 z,
+                  f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
+                  i32 draw_icon, struct NUHSPECIAL *special);
 void DrawPlayerIconPrompts(i32, i32, f32, i32, i32, i32, i32, i32, i32, f32,
                            i32, i32, i32, i32);
 
@@ -2642,7 +2642,7 @@ void Customiser_CopyNames_006145d0(void) {
 
 extern f32 g_unk00acad68[];
 void FUN_006125f0(i32 a, void *b, u32 c, i32 d);
-void ResetAnimPacket(void *packet, i32 animation);
+void ResetAnimPacket(struct ANIMPACKET_s *packet, i32 animation);
 void SetAnimTimeRandom(void *model, void *packet);
 
 struct Chars00614650 {

@@ -345,7 +345,7 @@ void FUN_004b8eb0(GameObject_s *go);
 struct Unk4d9290;
 void FUN_004d9290(Unk4d9290 *o);
 struct TORPEDOPACKET_s;
-struct TORPEDOPACKET_s *GetTorpedoPacket(void);
+struct TORPEDOPACKET *GetTorpedoPacket(void);
 i32 GetMaxHitPoints(GameObject_s *obj);
 void SetHitPoints(GameObject_s *obj, i32 hp);
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
@@ -857,7 +857,7 @@ extern "C" void SetPlayerControl(void *obj, i32 on);
 extern "C" void FUN_0041e4f0(void *obj);
 extern "C" void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
 extern "C" void FUN_005bdb90(i32 play_sound);
-extern "C" i32 Unk_00499190(void);
+extern "C" i32 Unk_00499190();
 
 // FUNCTION: LEGOBATMAN 0x0042e280
 void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {

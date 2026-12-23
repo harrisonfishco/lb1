@@ -75,7 +75,7 @@ extern i32 g_unk00960534; // the whip special move
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *g_unk00ab3960[8];
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i16 Unk00573e30(numtx_s *mtx, i32 sfx);
 void Unk00574270(i32 handle);
@@ -90,12 +90,12 @@ static void Whipper_RestartSfx(WHIPPER *whipper) {
     whipper->sfx = Unk00573e30(&whipper->mtx, Whipper_State->sfx);
 }
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 // FUNCTION: LEGOBATMAN 0x00605760
 i32 Whippers_Load(void *world_ptr, void *unused) {
@@ -272,7 +272,7 @@ extern "C++" void AddPartDebris(void *sys, i32 index, nuvec_s *position);
 extern "C++" void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags,
                                     i32 volume);
 extern "C" i32 DeletePlatinst(i32 index);
-i32 NewPlatPickupInst(void *object, i32 type);
+extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern WORLDINFO_s *WORLD;
 
 // FUNCTION: LEGOBATMAN 0x00605cb0
@@ -1227,9 +1227,9 @@ struct WhipDrawObj {
 void NuMtxSetIdentity(numtx_s *m);
 void FUN_00643aa0(char *obj, void *m, nuvec_s *out);
 void FUN_00643d10(char *obj, f32 *out, f32 offset);
-void QuatInterpolateRotationMatrix(void *result, void *first, void *second,
+void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
                                    f32 fraction);
-i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // FUNCTION: LEGOBATMAN 0x006071b0
 void FUN_006071b0(WhipDrawObj *o) {

@@ -1168,7 +1168,7 @@ void Player_ClearContext(GameObject_s *object, i32 mode);
 void Player_ResetContexts(GameObject_s *object);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 flag);
+                            f32 end_frame, i32 subtract_blend_out);
 
 // FUNCTION: LEGOBATMAN 0x0043c900
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *att) {

@@ -1463,7 +1463,7 @@ struct Unk0047c3c0Obj {
   u32 f94;
 };
 void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
-void FUN_0064d030(Unk0047c3c0Obj *obj);
+void FUN_0064d030(struct StatusPacket64 *packet);
 
 // FUNCTION: LEGOBATMAN 0x0047c3c0
 void FUN_0047c3c0(i32 unused, Unk0047c3c0Obj *obj) {

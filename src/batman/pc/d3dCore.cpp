@@ -811,7 +811,7 @@ void CD3DCore::FUN_0052af60() {
 // FUNCTION: LEGOBATMAN 0x0052afb0
 i32 CD3DCore::FUN_0052afb0() { return device->EndScene(); }
 
-extern "C" void PCDeviceSetVertexDeclaration(void *declaration);
+extern "C" void PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl);
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset,
                                         u32 stride);
 extern "C" void PCDeviceSetIndices(void *indices);

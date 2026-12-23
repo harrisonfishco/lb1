@@ -2227,7 +2227,7 @@ struct RtlGridView {
 extern void *dbg_rtlindex;
 // GLOBAL: LEGOBATMAN 0x00a3748c
 extern f32 rtlwob;
-f32 NuFsqrt(f32 f);
+extern "C" f32 NuFsqrt(f32 f);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 // STUB: LEGOBATMAN 0x0058cc00

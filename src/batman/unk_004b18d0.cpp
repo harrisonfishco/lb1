@@ -964,7 +964,7 @@ void FUN_004b3c60(MENU *menu) {
 }
 
 extern "C" i32 Players_BothActive();
-extern "C" void *Mission_Active(void *ms);
+extern "C" struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 extern "C" void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
 extern "C" void FUN_0040200e(void *a, void *b, i32 c);
 extern "C" i32 g_unk009cae30;

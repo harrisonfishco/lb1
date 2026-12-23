@@ -113,7 +113,7 @@ void FUN_00728460(int);
 void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag);
 
 // FUNCTION: LEGOBATMAN 0x007328a0
-void FUN_007328a0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d) {
+void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d) {
   FUN_0071ddc0(p, r, a, b, c, d, 0);
 }
 
@@ -2482,7 +2482,7 @@ void *FUN_00737650(u16 tag, Hdr00737650 **pp) {
 
 extern void FUN_0072d640(i32 a, i32 b, f32 c, i32 d);
 
-extern "C" __int64 NuFileOpenSize(i32 id);
+extern "C" i64 NuFileOpenSize(i32 id);
 extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
 extern void FUN_006fcea0(...);
 extern void FUN_006fcec0(...);
@@ -3422,7 +3422,7 @@ public:
   bool TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index);
 };
 
-void NuMtxLookAtD3D(void *m, f32 *from, f32 *to, f32 *up);
+void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up);
 void FUN_00688cf0(void *m, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 // GLOBAL: LEGOBATMAN 0x009a2338
@@ -4097,7 +4097,7 @@ extern void *g_nutex_029dcbec;
 extern void *g_nutex_029dcbf0;
 // GLOBAL: LEGOBATMAN 0x009d1020
 extern char g_unk009d1020;
-void FUN_006930d0(char *s);
+void FUN_006930d0(struct ShaderPair *s);
 void FUN_006f4a80(void *color, void *depth, u32 level);
 void FUN_006ea560(char flag);
 void NuMovieGrabClear(u32 flags, u32 color, f32 z);

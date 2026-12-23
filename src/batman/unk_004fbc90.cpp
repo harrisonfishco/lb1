@@ -151,8 +151,8 @@ void FreeTorpedoPacket(TORPEDOPACKET **packet) {
 }
 
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
-                NUVEC *position, NUVEC *direction, f32 unused, i32 player_index,
-                f32 speed, f32 lifetime, struct gameobject_s *owner,
+                nuvec_s *position, nuvec_s *direction, f32 unused,
+                i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
                 i32 random_types, i32 panel);
 
 extern NUVEC v010;
@@ -386,7 +386,7 @@ extern f32 g_unk00945000;
 
 extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern "C" f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 NuAngAdd(i32 a, i32 b);
 void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
@@ -631,9 +631,9 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
 extern NUVEC v000;
 
 extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" f32 NuVecDot(NUVEC *a, NUVEC *b);
-extern "C" void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
-extern "C" void NuVecMtxRotate(NUVEC *out, NUVEC *v, numtx_s *m);
+extern "C" f32 NuVecDot(nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+extern "C" void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 extern "C" void NuMtxSetIdentity(numtx_s *m);
 void FUN_006858d0(numtx_s *m, i32 angle, NUVEC *axis);
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,

@@ -1107,8 +1107,8 @@ void Unk_006ff660(i32 v) {
 }
 
 struct nueffecttex_s;
-nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
-                                   i32 format, i32 usage);
+extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
+                                              i32 format, i32 usage);
 extern i32 g_unk009a18ec;
 extern i32 g_unk009a18e8;
 extern nueffecttex_s *g_unk029f3e5c;
@@ -1388,7 +1388,7 @@ void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture,
                                           u32 low, u32 high);
 extern u32 g_unk00b09808[2];
 extern u32 g_unk00b09810[2];
-void Unk_006e5f60(i32, u8);
+void Unk_006e5f60(void);
 
 extern Unk006fe540Shaders *g_unk029f3e30;
 extern u32 g_unk00b09830[2];

@@ -43,8 +43,8 @@ void SuperCounterConfig_Reset(SUPERCOUNTER *counter) {
 
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
-void *Level_FindByName(char *name, i32 *idx_out);
-void *Area_FindByName(char *name, i32 *idx_out);
+struct LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
+struct AREADATA *Area_FindByName(char *name, i32 *indexDest);
 i32 CharIDFromName(char *name);
 
 // FUNCTION: LEGOBATMAN 0x00652290
@@ -270,7 +270,7 @@ int NuSpecialExistsFn(void *sp);
 SCVec3 *NuSpecialGetDrawPos(void *sp);
 void AddGameMsgCount(SCVec3 *position, i32 count, i32 total, u8 red, u8 green,
                      u8 blue, f32 scale);
-void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 extern const f32 g_unk00851344;
 f32 NuVecDistSqr(void *a, void *b, void *d);

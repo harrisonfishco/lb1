@@ -399,7 +399,7 @@ struct IconObjTab {
 IconDrawWorld *WorldInfo_CurrentlyActive(void);
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                       f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
-                      void *special, i32 rotate_order, f32 alpha);
+                      nuhspecial_s *special, i32 rotate_order, f32 alpha);
 // GLOBAL: LEGOBATMAN 0x00aca8dc
 extern IconObjTab *IconObjTabList;
 // GLOBAL: LEGOBATMAN 0x00a958ac

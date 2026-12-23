@@ -258,8 +258,8 @@ extern u16 g_unk00936540;
 extern u32 g_unk0095f72c;
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
-                      i32 c);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
+                      i32 damage, GameObject_s *object, i32 hit_context);
 static f32 NuSinApprox(i32 angle);
 
 // FUNCTION: LEGOBATMAN 0x00503d50
@@ -683,7 +683,7 @@ struct Unk00492cb0 {
 extern f32 g_unk00851400;
 extern "C" void FUN_005093e0(PART_s *part);
 extern "C" void FUN_00509620(PART_s *part);
-extern "C" void FUN_005f7d00(PART_s *part);
+extern "C" i32 FUN_005f7d00(PART_s *part);
 
 // FUNCTION: LEGOBATMAN 0x005096b0
 void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
@@ -4662,7 +4662,7 @@ extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 i32 Text_StripComments(char *in, char *out, i32 flag);
 
 extern "C" int NuSpecialExistsFn(void *sp);
-extern "C" i32 NuSpecialGetInstanceix(void *handle);
+extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 extern "C" i32 FindPlatInst(i32 instance);
 
 // FUNCTION: LEGOBATMAN 0x0060ecd0
@@ -5145,7 +5145,7 @@ extern f32 DoubleScoreTime;
 extern f32 g_unk00a96020;
 extern f32 g_unk00a96024;
 extern i32 g_unk00aca418;
-void GameAudio_PlaySfxAndSetVolume(i32 sfx, void *position, f32 volume);
+void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 u64 Cheats_CheckFlags(u64 flags);
 
 struct Unk0060ef10Vt {
@@ -5268,7 +5268,8 @@ void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c) {
   }
 }
 
-extern i32 Players_AveragePos(nuvec_s *position, void *socket_position);
+i32 Players_AveragePos(struct nuvec_s *position,
+                       struct SOCKPOSITION_s *socket_position);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern void *FUN_00615490(WORLDINFO_s *world, i32 a, i32 b, nuvec_s *pos);
 extern i32 g_unk009608a0;

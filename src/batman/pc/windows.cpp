@@ -152,7 +152,7 @@ extern "C" void SetAccessibility(u8 restore);
 extern "C" void NuPCProcessCommandLineArguments(char *);
 extern "C" i32 PcPlatformPolicy(u8 report_error);
 extern "C" void CpuDetectFeatures(void);
-extern "C" void NuLanguageSet(int value);
+extern "C" void NuLanguageSet(i32 value);
 extern "C" void FUN_00401668(void *, void *);
 extern "C" void Hub_ResetPanel(void);
 extern void *(__stdcall *g_fn_02a17908)(i32);

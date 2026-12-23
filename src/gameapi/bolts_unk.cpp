@@ -283,9 +283,9 @@ void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
-i32 TerrainPlatId(void);
-i32 NewRayCastGetImpactTerrainType(void);
-void NewRayCastGetImpactNormal(NUVEC *normal);
+extern "C" i32 TerrainPlatId(void);
+extern "C" i32 NewRayCastGetImpactTerrainType(void);
+extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
 // GLOBAL: LEGOBATMAN 0x00ac75c0
@@ -529,8 +529,8 @@ struct BoltSlotFind {
 };
 extern f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-extern "C" i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction,
-                                   nuvec_s *center, f32 radius_squared,
+extern "C" i32 LineIntersectSphere(NUVEC *origin, NUVEC *direction,
+                                   NUVEC *center, f32 radius_squared,
                                    f32 *distance_squared);
 i32 LineIntersectCircle(nuvec_s *origin, nuvec_s *direction, nuvec_s *center,
                         f32 radius_squared);

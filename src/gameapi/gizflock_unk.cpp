@@ -313,7 +313,7 @@ typedef struct GIZFLOCKPROGRESS_s {
   u32 ac[1]; // 0x0c
 } GIZFLOCKPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 i32 NuSpecialExistsFn(nuhspecial_s *special);

@@ -180,7 +180,7 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 pool,
                                            u32 fvf, void *out);
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
                                           i32 pool, void **resource,
-                                          void **shared_handle);
+                                          struct HANDLE *shared_handle);
 
 struct Unk_VtObj;
 i32 FUN_00531520(Unk_VtObj *o);
@@ -806,8 +806,8 @@ struct Unk006ea3e0Surface {
 };
 extern i32 g_unk_029dcc2c;
 extern i32 g_unk_00adf68c;
-extern "C" void PCDeviceClear(u32 count, const void *rectangles, u32 flags,
-                              u32 color, f32 z, u32 stencil);
+extern "C" void PCDeviceClear(u32 count, const struct RECT *rectangles,
+                              u32 flags, u32 colour, f32 depth, u32 stencil);
 
 // FUNCTION: LEGOBATMAN 0x006ea3e0
 void NuMovieGrabClear(u32 flags, u32 color, f32 z) {
@@ -984,8 +984,8 @@ extern u32 g_unk029f463c;
 extern u32 *g_unk029e3c58;
 extern i32 *g_unk029ee870;
 
-extern "C" void PCDeviceSetVertexShader(void *shader);
-extern "C" void PCDeviceSetPixelShader(void *shader);
+extern "C" void PCDeviceSetVertexShader(struct IDirect3DVertexShader9 *shader);
+extern "C" void PCDeviceSetPixelShader(struct IDirect3DPixelShader9 *shader);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture);
 extern "C" void PCDeviceSetTextureStageState(u32 stage, u32 type, u32 value);
@@ -1290,7 +1290,7 @@ struct V3 {
 extern V3 g_unkb102fc, g_unkb10308, g_unkb10314, g_unkb10320, g_unkb1032c,
     g_unkb10338;
 void NuVecMtxRotate(V3 *out, V3 *v, void *m);
-f32 NuVecNorm(V3 *out, V3 *v);
+f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x006eaf90
 void FUN_006eaf90(V3 *a0, V3 *a1, V3 *a2, V3 *a3, V3 *a4, V3 *a5) {

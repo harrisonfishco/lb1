@@ -1673,9 +1673,9 @@ NUVEC *FUN_00447740(char *ctx, char *obj) {
   return (NUVEC *)(obj + 0xf8);
 }
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-void EdFileRead(void *buf, i32 len);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" void EdFileRead(void *buf, i32 len);
 void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, u32 size);
 
 // FUNCTION: LEGOBATMAN 0x00447850
@@ -1954,7 +1954,7 @@ void *CutScene_FindInst(cutsys_s *system, char *name);
 char *FUN_005cab70(Unk005cab70Obj *obj, const char *name);
 GIZDIG_s *GizDigs_FindDig(WORLDINFO_s *world, char *name);
 void *FlowBoxFindByName(void *flow, char *name);
-extern "C" i32 NuSpecialExistsFn(nuhspecial_s *special);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 // GLOBAL: LEGOBATMAN 0x0093e144
 extern i32 force_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x0095ff24
@@ -2742,7 +2742,7 @@ typedef struct AIPROCESSORGIZMO_s {
 // GLOBAL: LEGOBATMAN 0x0093b0a8
 extern char AIProcessor_OutputName[];
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
@@ -4982,7 +4982,7 @@ f32 Condition_OpponentRangeY(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 i32 GizmoGetOutput(GIZMOSYS_s *sys, GIZMO_s *gizmo, i32 output, i32 a);
 i32 GizmoGetVisibility(GIZMOSYS_s *sys, GIZMO_s *gizmo);
-void *FlowBoxFindByName(void *flow, char *name);
+struct FLOWBOX *FlowBoxFindByName(struct GIZFLOW *system, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00451ec0
 void *Condition_GizmoOutputInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
@@ -5179,7 +5179,7 @@ f32 Condition_MusicOn(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 void *CharIDFromName(char *name);
-void *APICharacterLoaded(i32 id);
+struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 
 // FUNCTION: LEGOBATMAN 0x00452440
 void *Condition_CharacterLoadedInit(AISYS_s *sys, char *argument,
@@ -5195,7 +5195,7 @@ f32 Condition_CharacterLoaded(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-void *Area_FindByName(char *name, void *unk);
+AREADATA *Area_FindByName(char *name, i32 *indexDest);
 
 // FUNCTION: LEGOBATMAN 0x00452530
 void *Condition_AreaCompleteInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
@@ -5597,7 +5597,7 @@ f32 Condition_OpponentIsAVehicle(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-void *AISysFindArea(AISYS_s *sys, char *name);
+AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00452fd0
 void *Condition_NeutralInTriggerAreaInit(AISYS_s *sys, char *name,
@@ -6033,7 +6033,7 @@ f32 Condition_Freeplay(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return (f32)FreePlay;
 }
 
-void *Mission_Active(void *mission);
+struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 
 // FUNCTION: LEGOBATMAN 0x004506d0
 f32 Condition_MissionMode(AISYS_s *sys, AISCRIPTPROCESS_s *process,

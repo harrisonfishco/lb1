@@ -867,7 +867,7 @@ extern i32 g_unk00960ea8;
 // GLOBAL: LEGOBATMAN 0x00964fb4
 extern f32 g_unk00964fb4;
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 flag);
+                            f32 end_frame, i32 subtract_blend_out);
 void Player_ClearContext(GameObject_s *object, i32 mode);
 void SetWeaponIn(GameObject_s *object);
 void ResetAnimPacket(void *packet, i32 animation);

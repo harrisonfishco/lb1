@@ -82,7 +82,7 @@ void NuAPIInit(void) {
 void NuPortalInit(void);
 void NuTexUnk006e6ba0(void); // NuWaterReset
 void NuMouseRead(void);
-void NuKeyboardRead(void);
+extern "C" void NuKeyboardRead(void);
 void NuOcclusionManagerBeginFrame(void);
 // GLOBAL: LEGOBATMAN 0x029e6380
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;

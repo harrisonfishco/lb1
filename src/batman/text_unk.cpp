@@ -128,7 +128,7 @@ i32 PC_WINDOW_OPTIONS::GetBloomMethod() { return bloommethod; }
 // FUNCTION: LEGOBATMAN 0x00408750
 i32 PC_WINDOW_OPTIONS::GetDesiredBloomMethod() { return desiredbloommethod; }
 
-i32 PcInput_PortIsKeyboard(i32);
+extern "C" i32 PcInput_PortIsKeyboard(i32 port);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legogame/pcbatman.cpp
@@ -144,7 +144,7 @@ extern "C" char __ImageBase;
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 extern "C" void NuFileSetAppDirectory(char *path);
 extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...);
-extern "C" int NuRegionGet(void);
+extern "C" i32 NuRegionGet(void);
 extern "C" void InitPadDescriptors(const u16 *first, const u16 *second,
                                    const u16 *third, const u16 *fourth,
                                    const i8 *order);

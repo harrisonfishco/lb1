@@ -42,7 +42,7 @@ typedef struct GIZSPECIALPROGRESS_s {
   u32 reversed[8]; // 0x20
 } GIZSPECIALPROGRESS;
 
-GIZMO_s *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void GameAnimSet_JumpToStart(void *anim_set);
 void GameAnimSet_Play(void *anim_set, f32 speed, i32 a);

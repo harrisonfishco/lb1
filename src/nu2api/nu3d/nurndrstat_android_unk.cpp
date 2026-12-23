@@ -720,7 +720,7 @@ struct RndrSizePacket {
 };
 extern i32 g_rndr_size_c;
 extern i32 g_rndr_size_8;
-void FUN_00692d10(i32 id, RndrSizePacket *p);
+void FUN_00692d10(i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x006ecb40
 void NuRndrSetSize(RndrSizePacket *p) {

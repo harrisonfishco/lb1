@@ -104,7 +104,8 @@ i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 struct numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 void NuSpecialSetDrawMtx(nuhspecial_s *sp, struct numtx_s *mtx);
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 a);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);

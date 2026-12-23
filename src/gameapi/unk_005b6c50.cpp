@@ -138,7 +138,7 @@ extern OBSTACLETRIGGER GizObstacle_Triggers[16];
 // GLOBAL: LEGOBATMAN 0x00ab06d0
 extern i32 GizObstacle_TriggerCount;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
@@ -151,18 +151,18 @@ void Unk00604a80(GAMEANIMOBJ *parts);
 void Unk00604b00(GAMEANIMOBJ *parts);
 void Unk00604b40(GAMEANIMOBJ *parts);
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 void GizmoFileReadGameAnimSet(GAMEANIMOBJ *set, void *world,
                               void (*fn)(GAMEANIMOBJ *, u8), u8 version,
                               char *type_name, char *name);
 i32 GizmoBlowupGetNameTableId(char *name);
 i32 GizmoFileReadName(char *name);
-extern "C" i32 GetSfxId(char *name);
+extern "C" i32 GetSfxId(const char *name);
 
 // GLOBAL: LEGOBATMAN 0x00ab06e0
 extern void (*g_unk00ab06e0)(void *world, GIZOBSTACLE *obstacle);

@@ -1955,7 +1955,7 @@ extern "C" i32 AiSysIsCurrentPlatform(char *name) {
   return 0;
 }
 
-i32 NewShadowOnPlatform(void);
+extern "C" i32 NewShadowOnPlatform(void);
 
 extern i32 geom;
 
@@ -3048,7 +3048,7 @@ struct AISYS_s;
 // GLOBAL: LEGOBATMAN 0x0099e290
 extern i32 ai_usepackfile;
 
-i32 NuFileSize(char *path);
+i64 NuFileSize(char *filepath);
 void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                     i32 alignment);
 void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buf,
@@ -3974,7 +3974,7 @@ i32 AIScriptSetInterrupt(AISCRIPTPROCESS_s *processor, u8 priority, u8 id,
                          char *state_name, f32 time);
 
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
-i32 NuRand(void *rand);
+i32 NuRand(struct NURAND *rand);
 
 #define RESPAWN_LOCATOR(packet) (*(void **)((u8 *)(packet) + 0x1b4))
 
@@ -9434,9 +9434,9 @@ void AIBugPitOwnerB::Release() {
 // Script condition inits (saga aisys.cpp), reached through the condition
 // keyword table.
 
-void *AISysFindArea(AISYS_s *sys, char *name);
+AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
-void *AIPathFindNode(AISYS_s *sys, void *path, char *name);
+AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name);
 
 struct AIPathSysInit_s {
   u8 path_count; // 0x00
@@ -9783,8 +9783,7 @@ struct BugPitCrawly {
   BugPitCrawly *next;
 };
 
-int NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *dest, char *name,
-                  int flags);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
 static __forceinline i32 BugPitBoxHas(Unk6b15b0 *box, AIVec *p) {
   if (p->x > box->f[0] && p->x < box->f[4] && p->y > box->f[1] &&
@@ -9971,7 +9970,7 @@ struct Unk006be0e0Proc {
   char pad8[0x64 - 8];
   i32 active_ref_count;
 };
-void *AIStateFind(char *name, void *script);
+AISTATE *AIStateFind(char *name, AISCRIPT *script);
 void AIScriptProcessorInit(void *, void *, void *, void *, void *, void *, i32,
                            void *, void *);
 void FUN_006b9720(Unk006be0e0Proc *self, void *state);

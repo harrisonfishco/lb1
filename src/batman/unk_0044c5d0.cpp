@@ -31,7 +31,7 @@ void Unk_InlineUser_unk_0044c5d0(f32 *v, f32 a, i32 i) {
 
 #include "../nu2api/numath/nurand.h"
 
-void *APICharacterLoaded(i32 id);
+struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 // GLOBAL: LEGOBATMAN 0x00960894
 extern u8 *WORLD;
 // GLOBAL: LEGOBATMAN 0x0093b104

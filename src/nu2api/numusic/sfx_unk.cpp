@@ -112,7 +112,7 @@ struct SfxListenerView {
   nuvec_s position; // 0x30
 };
 
-i32 GroupBuffer_GetSample(i32 group_id, i32 sequential);
+extern "C" i32 GroupBuffer_GetSample(i32 group_id, i32 sequential);
 void *FUN_00533d90(void);
 extern "C" f32 numusicGetDuckVolume();
 unsigned int NuRandIntSeeded(unsigned int *seed);

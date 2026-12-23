@@ -1824,11 +1824,11 @@ retry:
   memcpy(TempSLoc, result, sizeof(TempSLoc));
 }
 
-extern "C" void NuVecRotateX(NUVEC *v, NUVEC *v0, i32 a);
+extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 f32 NuVecDot(NUVEC *a, NUVEC *b);
 f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
-f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
+extern "C" f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
 
 static f32 SockFabs(f32 f) {
   f32 rv;

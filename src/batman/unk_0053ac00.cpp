@@ -45,13 +45,13 @@ struct OGGMEM_s {
   u32 time; // 0x10c
 };
 
-i32 ov_clear(OggVorbis_File *vf);
+extern "C" i32 ov_clear(OggVorbis_File *vf);
 i32 ov_raw_seek(OggVorbis_File *vf, __int64 pos);
 __int64 ov_pcm_total(OggVorbis_File *vf, i32 i);
-i32 ov_time_seek(OggVorbis_File *vf, double pos);
+extern "C" i32 ov_time_seek(OggVorbis_File *vf, f64 seconds);
 __int64 ov_pcm_tell(OggVorbis_File *vf);
-i32 ov_read(OggVorbis_File *vf, char *buffer, i32 length, i32 bigendianp,
-            i32 word, i32 sgned, i32 *bitstream);
+extern "C" long ov_read(OggVorbis_File *vf, char *buffer, i32 length,
+                        i32 bigendianp, i32 word, i32 sgned, i32 *bitstream);
 extern "C" unsigned int NuTimeGetTime(void);
 
 // GLOBAL: LEGOBATMAN 0x009e8178

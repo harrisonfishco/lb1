@@ -2908,14 +2908,15 @@ extern "C" void *NuScratchAlloc32(i32 size);
 extern "C" void NuScratchRelease(void);
 void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags);
 i32 PlatformChecks(i32 count, NUVEC *movement);
-void DerotateMovementVector(void);
-i32 HitTerrain(void);
-void TerrainImpactNorm(void);
-void StorePlatImpact(void);
-void NewTerrStoreAnyInfo(void);
+extern "C" void DerotateMovementVector(void);
+extern "C" i32 HitTerrain(void);
+extern "C" void TerrainImpactNorm(void);
+extern "C" void StorePlatImpact(void);
+extern "C" void NewTerrStoreAnyInfo(void);
 i32 TerrainPlatformEmbedded(NUVEC *movement);
-i32 TerrShapeSideStep(NUVEC *position, NUVEC *movement, u8 *hit_flags);
-void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags);
+extern "C" i32 TerrShapeSideStep(NUVEC *position, NUVEC *movement,
+                                 u8 *hit_flags);
+extern "C" void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags);
 
 static inline SyTrackSlot *SyScanTerrId(void *id) {
   i32 i;
@@ -2935,13 +2936,14 @@ extern NUMTX tertempmat;
 // GLOBAL: LEGOBATMAN 0x009e956c
 extern nuvec4_s tertempvec4;
 
-void FullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
-i32 FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result);
-void PlatformConnect(char *track_id, NUVEC *position_delta,
-                     NUVEC *movement_delta, i32 platform_index);
-i32 TerrainImpactPlatform(unsigned char *hit_flags);
-i32 TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal, i32 platform_index,
-                             i32 resolve_impact, i32 keep_embedded_disabled);
+extern "C" void FullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
+extern "C" i32 FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result);
+extern "C" void PlatformConnect(char *track_id, NUVEC *position_delta,
+                                NUVEC *movement_delta, i32 platform_index);
+extern "C" i32 TerrainImpactPlatform(u8 *hit_flags);
+extern "C" i32 TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal,
+                                        i32 platform_index, i32 resolve_impact,
+                                        i32 keep_embedded_disabled);
 extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m);
 
 // STUB: LEGOBATMAN 0x00581ec0

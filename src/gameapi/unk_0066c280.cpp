@@ -66,7 +66,7 @@ typedef struct TELEPORTPROGRESS_s {
   u32 visible[1]; // 0x04
 } TELEPORTPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 // GLOBAL: LEGOBATMAN 0x00967e74
@@ -81,13 +81,13 @@ i32 teleport_gizmotype_id = -1;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
-u16 EdFileReadUnsignedShort();
-int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" u16 EdFileReadUnsignedShort(void);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
 extern f32 g_unk00851344;
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
@@ -301,7 +301,7 @@ void FUN_0066ca00(WORLDINFO_s *world) {
 
 extern WORLDINFO_s *WORLD;
 
-extern i32 NuSpecialExistsFn(void *sp);
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 // GLOBAL: LEGOBATMAN 0x00ad2614
@@ -458,7 +458,7 @@ extern char *GAMEOBJECTS_unk;
 extern "C++" u16 SeekRot(u16 cur, u16 tgt, f32 rate);
 extern f32 SeekLinearF(f32 cur, f32 tgt, f32 step);
 extern i32 NuSpecialExistsFn(void *sp);
-extern numtx_s *NuSpecialGetDrawMtx(void *sp);
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 extern void NuMtxPreRotateX(numtx_s *m, i32 a);
 
 static inline void SpinPanel(u16 *rot, nuhspecial_s *sp, numtx_s *m) {

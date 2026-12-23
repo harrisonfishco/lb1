@@ -229,7 +229,8 @@ struct World005c8350 {
 };
 extern i32 g_unk00963190;
 i32 InsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1);
-i32 Players_AveragePos(nuvec_s *position, void *socket_position);
+i32 Players_AveragePos(struct nuvec_s *position,
+                       struct SOCKPOSITION_s *socket_position);
 
 struct Obj005c8340 {
   void Destroy();
@@ -586,7 +587,7 @@ void FUN_00656610(RippleMtlOwner *owner);
 
 void ShadowLightSetFlag(ShadowObjView *obj);
 void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world);
-void SfxBitsCopyGlobalToGlobal(void);
+extern "C" void SfxBitsCopyGlobalToGlobal(void);
 void FUN_00401370(i32 a);
 void FUN_005360e0();
 extern "C" void SetUnk00a28d00(void *value);
@@ -594,13 +595,13 @@ void Unk_00560bb0(void);
 extern "C" void SetUnk00a28d08(void *value);
 void FUN_005818d0(i32 page);
 void edpartStartPage(char page);
-void noterraininit(void);
-void TerrainSetCur(void *terrain);
-void TerrSetPlatScanDist(f32 dist);
+extern "C" void noterraininit(void);
+extern "C" void TerrainSetCur(void *terrain);
+extern "C" void TerrSetPlatScanDist(f32 dist);
 void edgraStartPage(i8 page);
 void TerrainPlatformOldUpdate(void);
 void TerrainPlatformNewUpdate(void);
-void TerrainSetWallDeflectYScale(f32 scale);
+extern "C" void TerrainSetWallDeflectYScale(f32 scale);
 void FUN_0060ecd0(WORLDINFO_s *scene);
 void Unk_006ece40(void);
 void FUN_00738160(void *scene, f32 t);
@@ -1011,7 +1012,7 @@ extern i32 g_unk009cac38;
 extern i32 g_unk0096089c;
 // GLOBAL: LEGOBATMAN 0x00ab39e4
 extern i32 g_unk00ab39e4;
-void *Mission_Active(void *ms);
+struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 void Unk_00719d90Set(i32 v);
 

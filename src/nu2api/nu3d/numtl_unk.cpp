@@ -853,7 +853,7 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage,
                                            void **resource);
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format,
                                           i32 pool, void **resource,
-                                          void *handle);
+                                          struct HANDLE *shared_handle);
 extern void FUN_006e6920(Unk6f0520Entry *info, void *tex, u32 size, void **out);
 
 // STUB: LEGOBATMAN 0x006f0520

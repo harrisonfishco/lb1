@@ -28,8 +28,9 @@ i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 void ObjHitObj(GameObject_s *a, GameObject_s *b, i32 c, i32 d, i32 e, i32 f);
-void FUN_0043de90(GameObject_s *obj, i32 a, i32 b, i32 c, f32 d, i32 e, i32 f,
-                  f32 g);
+void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
+                  f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
+                  f32 amp);
 i32 GetSfxId(const char *name);
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 void FUN_00636890(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);

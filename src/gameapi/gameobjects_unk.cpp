@@ -23,11 +23,11 @@ struct EQUIVALENTOBJECTGROUP_s {
   nuhspecial_s objects[];
 };
 
-i32 NuSpecialExistsFn(void *special);
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 i32 NuSpecialCompare(nuhspecial_s *first, nuhspecial_s *second);
 
-i32 NuSpecialGetVisibilityFn(void *special);
+i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 struct SOCKPOSITION_s {
   u8 unk0;

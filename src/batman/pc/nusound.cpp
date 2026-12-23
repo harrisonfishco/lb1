@@ -687,7 +687,7 @@ bool Unk534980Obj::FUN_00534980(int a, int b, int *out) {
 extern float g_unk0094eaa8;
 extern float g_unk0094eaac;
 void NuVecInvMtxRotateTranslate(NUVEC *out, NUVEC *v, NUMTX *m);
-extern "C" float NuVecMagSqr(NUVEC *v);
+extern "C" f32 NuVecMagSqr(nuvec_s *v);
 // FUNCTION: LEGOBATMAN 0x005349f0
 static int FUN_005349f0(NUVEC *out, NUVEC *v, int n) {
   NUMTX *m = (NUMTX *)g_unk009e6e20;

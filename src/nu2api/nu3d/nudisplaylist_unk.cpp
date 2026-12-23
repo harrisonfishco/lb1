@@ -683,7 +683,9 @@ extern u32 *g_unk029f3d18;
 i32 FUN_00719db0(NUHGOBJ_EVAL *object, NUMTX *mtx, NUMTX *mtxs);
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count);
-i32 _NuSpecialClipTestShadowLights(NUVEC *min, NUVEC *max, i32 force);
+extern "C" i32 _NuSpecialClipTestShadowLights(struct ClipV3 *minimum,
+                                              struct ClipV3 *maximum,
+                                              i32 force);
 i32 Unk_006f2db0(Unk006f2db0Obj *obj);
 void FUN_006eac90(Unk6eac90Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap);
 i32 FUN_0073c990(f32 value);

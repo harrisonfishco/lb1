@@ -36,7 +36,7 @@ typedef struct GIZRANDOMSYS_s {
   i32 capacity;       // 0x08
 } GIZRANDOMSYS;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
 
 // GLOBAL: LEGOBATMAN 0x00968284

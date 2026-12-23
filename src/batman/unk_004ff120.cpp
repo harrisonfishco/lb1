@@ -117,7 +117,7 @@ struct FzObj {
   nuvec_s v80;
 };
 extern i8 g_unk009ce749;
-extern "C" void NuVecRotateY(nuvec_s *out, nuvec_s *v, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern "C" int NuSPrintf(char *buf, char *fmt, ...);
 // GLOBAL: LEGOBATMAN 0x0095fd2c
@@ -390,8 +390,9 @@ extern "C" void AddVariableShotDebrisEffectTimed3(i32 effect, nuvec_s *pos,
                                                   f32 time, void *emitter,
                                                   void *particle);
 extern "C" void *AddGameMessage(char *text, nuvec_s *position, f32 scale,
-                                nuvec_s *target, f32 target_scale, u8 r, u8 g,
-                                u8 b, u32 flags, f32 f);
+                                nuvec_s *target_position, f32 target_scale,
+                                u8 red, u8 green, u8 blue, u32 flags,
+                                f32 duration);
 extern char *pNuCam;
 extern char *GameCam;
 extern char GAMERAND[];

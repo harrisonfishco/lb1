@@ -706,10 +706,10 @@ extern i32 turret_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00961104
 extern i32 blowup_gizmotype_id;
 
-void GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *pos, i32 a,
-                    i32 damage);
-void GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage,
-                       GameObject_s *obj, i32 c);
+i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position,
+                   i32 player, i32 damage);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
+                      i32 damage, GameObject_s *object, i32 hit_context);
 f32 NuAToF(char *string);
 
 // GLOBAL: LEGOBATMAN 0x00967e84
@@ -845,7 +845,7 @@ typedef struct GIZFORCEPROGRESS_s {
   u8 a70[0x40]; // 0x70
 } GIZFORCEPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void Unk00604f10(void *parts, i32 visible);
@@ -854,12 +854,12 @@ void *Unk00603bc0(variptr_u *buf, variptr_u *buf_end, void *pool,
                   struct GAMEANIMSYS_s *anim_sys);
 i16 Unk005de820(void *world, i32 id);
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 void GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, void *world,
                               void (*fn)(GAMEANIMOBJ_s *, u8), u8 version,
                               char *type_name, char *name);
@@ -2064,7 +2064,7 @@ i32 SuperWeirdo(GameObject_s *object);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 y_scale, i32 terrain_mask, i32 flags);
-i32 TerrainPlatId(void);
+extern "C" i32 TerrainPlatId(void);
 
 static __forceinline GIZFORCE_s *GfGroup_Last(GfGroup *group) {
   return (GIZFORCE_s *)group->forces[group->count - 1];

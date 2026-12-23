@@ -76,7 +76,7 @@ extern i32 g_unk0096048c;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *g_unk00ab3960[8];
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void NuMtxSetRotationY(numtx_s *m, i32 a);
@@ -98,7 +98,7 @@ struct Unk_GameObject1144 {
 extern nuvec_s v001;
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" void NuMemCpy(void *dst, void *src, i32 n);
+extern "C" void NuMemCpy(void *destination, const void *source, u32 count);
 
 // GLOBAL: LEGOBATMAN 0x00a958c8
 extern nugscn_s *area_scene;
@@ -108,14 +108,14 @@ extern nugscn_s *things_scene;
 // GLOBAL: LEGOBATMAN 0x00961598
 static char *Ledge_OutputNames[2] = {"CanUse", "Occupied"};
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
-u8 EdFileReadUnsignedChar();
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" u8 EdFileReadUnsignedChar(void);
 i32 GizmoFileReadName(char *name);
-int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
 // FUNCTION: LEGOBATMAN 0x005dfd10
 i32 Ledges_Load(void *world_ptr, void *unused) {

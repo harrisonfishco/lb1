@@ -75,19 +75,19 @@ i32 gizmoerrorlogsize = 0x800;
 
 GIZMOTYPES *gizmotypes;
 
-void EdFileSetMedia(i32 media);
+extern "C" void EdFileSetMedia(i32 media);
 
 extern "C" i32 EdFileOpen(char *filepath, i32 mode);
 
-i32 EdFileReadInt();
+extern "C" i32 EdFileReadInt(void);
 
-void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileRead(void *buf, i32 len);
 
 i32 GizmoGetTypeIDByName(GIZMOSYS *gizmo_sys, char *name);
 
-char EdFileReadChar();
+extern "C" char EdFileReadChar(void);
 
-i32 EdFileClose();
+extern "C" i32 EdFileClose(void);
 
 // the attribs byte6 bit7 set (asm has no `orb $0x80,0x46` here). The material
 // is queued for dynamic display-list creation and the platform pass runs with

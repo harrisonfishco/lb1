@@ -145,7 +145,7 @@ struct APICHARACTERSYS_s {
 // GLOBAL: LEGOBATMAN 0x00a94740
 extern APICHARACTERSYS_s *apicharsys;
 
-f32 NuAnimEndFrame(void *anim);
+extern "C" f32 NuAnimEndFrame(void *animation_data);
 
 // FUNCTION: LEGOBATMAN 0x00595fb0
 f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation) {

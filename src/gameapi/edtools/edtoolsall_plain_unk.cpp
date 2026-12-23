@@ -218,7 +218,7 @@ struct EdgraSample {
 extern NUMTX *edgra_page_matrix_stack[8];
 
 #include "../../nu2api/numath/nutrig_unk.h"
-f32 NuFsqrt(f32 f);
+extern "C" f32 NuFsqrt(f32 f);
 u32 NuRandIntSeeded(u32 *seed);
 f32 NuRandFloatSeeded(u32 *seed);
 void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 angle);

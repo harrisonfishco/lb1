@@ -440,7 +440,7 @@ struct GammaRampView {
   unsigned short green[256];
   unsigned short blue[256];
 };
-extern "C" void PCDeviceSetGammaRamp(const GammaRampView *ramp);
+extern "C" void PCDeviceSetGammaRamp(const struct D3DGAMMARAMP *ramp);
 extern i32 g_unk009d58f4;
 
 // FUNCTION: LEGOBATMAN 0x005299b0

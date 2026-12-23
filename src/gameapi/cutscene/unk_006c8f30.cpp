@@ -595,7 +595,7 @@ struct HoldInst {
   f32 current_frame;
   void Hold();
 };
-void Unk_006c8d40(char *name);
+void Unk_006c8d40(void);
 
 void Unk_006c8d50(i32 arg);
 

@@ -159,7 +159,7 @@ i32 Door_Start;
 i32 Door_NextSock = -1;
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
-void NuFParPushCom(NUFPAR *parser, void *commands);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
@@ -955,7 +955,7 @@ void Minicam_AddSubtitle(const MINICAM_ADDSUBTITLE_s *add) {
 // GLOBAL: LEGOBATMAN 0x00963708
 i32 door_gizmotype_id = -1;
 
-void AddGizmo(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 i32 GizmoGetUniqueName(GIZMOSYS_s *gizmo_sys, char *prefix, char *name,
                        char *result, i32 result_size);
 

@@ -2299,7 +2299,7 @@ void FUN_006a9e20(void *context, AIPATH *path, AIPATHNODE *node) {
   node->runtime_flags &= ~0x02;
 }
 
-void *NuSpecialGetInstAnim(nuhspecial_s *sp);
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 // FUNCTION: LEGOBATMAN 0x006a9f40
 void FUN_006a9f40(void *context, AIPATH *path, AIPATHNODE *node) {

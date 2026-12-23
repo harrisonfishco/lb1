@@ -228,7 +228,7 @@ struct Unk672310View {
 
 extern i32 GAMEDEMO;
 i32 Game_100PercentComplete();
-i32 Collection_FindIndex(i32 id, void *list, i32 count);
+i32 Collection_FindIndex(i32 id, struct CollectEntry_s *list, i32 count);
 i32 Collection_Got(i32 id);
 i32 FUN_00640950(i32 a, u32 mask);
 
@@ -752,7 +752,7 @@ Ent00672ed0 *FUN_0060ff90(i32 x, i32 y);
 extern Cd00672ed0 *CDataList;
 
 i16 FUN_005ee0f0(char *name);
-void *PlayerItemType_FindFromIx(i32 ix);
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 
 // FUNCTION: LEGOBATMAN 0x00672c60
 i32 CustomiserInternal::FindSetFromName(char *name) {
@@ -1664,7 +1664,7 @@ struct Cls00674610 {
 void FUN_00612090();
 void ResetAnimPacket(void *packet, i32 animation);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 flags);
+                            f32 end_frame, i32 subtract_blend_out);
 
 struct Unk674610Vec3 {
   f32 x, y, z;

@@ -486,7 +486,7 @@ i32 Unk005cfd70(char *obj) {
 extern i16 g_unk009619bc;
 struct GameObject_s;
 void PlayJumpSfx(GameObject_s *object_, i32 type);
-void NewRumble(void *pad, f32 strength, i32 a);
+void NewRumble(struct nupad_s *pad, f32 strength, i32 a);
 
 extern i32 g_unk00960504;
 extern f32 g_unk00851af4;
@@ -534,7 +534,7 @@ extern i32 (*g_unk00ac757c)(char *, i32);
 void PlayLandSfx(GameObject_s *object, i32 type, i32 unk);
 void ResetMiniAnimPacket(void *packet, i32 animation);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 flag);
+                            f32 end_frame, i32 subtract_blend_out);
 struct GAMECAMERA_s;
 extern GAMECAMERA_s *GameCam;
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, void *source);
@@ -607,9 +607,9 @@ i32 FUN_005cfe60(char *obj, i32 action) {
 extern i32 g_unk009604d8;
 extern i16 g_unk00961954;
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 flag);
-void ResetAnimPacket(void *packet, i32 animation);
-void PlayJumpSfx(void *object_, i32 type);
+                            f32 end_frame, i32 subtract_blend_out);
+void ResetAnimPacket(struct ANIMPACKET_s *packet, i32 animation);
+void PlayJumpSfx(GameObject_s *object_, i32 type);
 
 // FUNCTION: LEGOBATMAN 0x005d0080
 i32 FUN_005d0080(char *obj) {
@@ -744,7 +744,7 @@ extern "C" f32 *AnimPlaying(void *packet, i32 animation, i32 target,
 extern "C" void NuVecRotateY(V3_5d0400 *v, V3_5d0400 *v0, i32 a);
 extern "C" void NuVecAdd(V3_5d0400 *out, V3_5d0400 *a, V3_5d0400 *b);
 extern "C" void NuVecSub(V3_5d0400 *out, V3_5d0400 *a, V3_5d0400 *b);
-void ResetMiniAnimPacket(void *packet, i32 animation);
+void ResetMiniAnimPacket(struct MINIANIMPACKET_s *packet, i32 animation);
 u64 Cheats_CheckFlags(u64 flags);
 void FUN_005d7a10(V3_5d0400 *p, f32 f, i32 i, void *x, i32 z, char *obj);
 

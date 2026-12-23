@@ -20,7 +20,7 @@ struct RIPPLEEFFECT_s {
 };
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
-void NuFParPushCom(NUFPAR *parser, void *commands);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
@@ -616,7 +616,7 @@ extern u8 Lightning_ConfigKeywords[];
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-void NuMtlDestroy(void *material);
+void NuMtlDestroy(struct MtlFlags *material);
 
 struct LightningMtlView {
   char pad0[0x3dc];

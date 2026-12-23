@@ -1677,7 +1677,8 @@ void TerrDraw(TERRAIN_SHAPE *terrain, i16 index) {
 
 void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index);
 void SphereDrawEx(NUVEC *centre, f32 radius, f32 vertical_scale, i32 colour);
-void NuVec4MtxTransformVU0(NUVEC4 *out, NUVEC4 *in, void *m);
+void NuVec4MtxTransformVU0(struct nuvec4_s *out, struct nuvec4_s *in,
+                           struct numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x00565490
 void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index) {

@@ -76,17 +76,17 @@ extern i32 g_unk009604f4;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void PlaySfx(char *name, nuvec_s *position);
 void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count,
                          i32 max_sfx);
-i32 EdFileReadInt();
-char EdFileReadChar();
-u16 EdFileReadUnsignedShort();
-u8 EdFileReadUnsignedChar();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" u8 EdFileReadUnsignedChar(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 // FUNCTION: LEGOBATMAN 0x00649880
 i32 TightRopes_Load(void *world_ptr, void *unused) {
@@ -858,7 +858,7 @@ static i32 FUN_0064aed0(char *o, i32 flag) {
 }
 
 extern void *WORLD;
-void GameObjectOrigin(void *);
+void GameObjectOrigin(GameObject_s *object);
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
@@ -984,7 +984,7 @@ i32 FUN_0064b500(GameObject_s *object, nuvec_s *position) {
 }
 
 struct Unk64b630Cam;
-void GameCam_Blend(Unk64b630Cam *camera, f32 duration, f32 curve, i32 mode);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 void ResetAnimPacket(void *packet, i32 animation);
 void PlayJumpSfx(void *object_, i32 type);

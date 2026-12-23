@@ -81,7 +81,7 @@ i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParGetInt(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 i32 CharIDFromName(char *name);
-void *Area_FindByName(char *name, i32 *index_dest);
+struct AREADATA *Area_FindByName(char *name, i32 *indexDest);
 void CollectionConfigDiagnostic(char *file, ...);
 extern i32 g_unk00ad0bf8;
 

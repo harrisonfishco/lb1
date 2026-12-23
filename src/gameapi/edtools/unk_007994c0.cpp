@@ -410,7 +410,7 @@ struct SpecialObject {
   void GetDrawPosCopy(nuvec_s *out);
 };
 
-void *NuSpecialGetMtl(nuhspecial_s *sp, i32 index);
+extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, i32 index);
 extern "C" void _NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 void NuSpecialSetMtx(nuhspecial_s *sp, numtx_s *matrix);

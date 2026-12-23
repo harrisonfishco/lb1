@@ -1328,7 +1328,7 @@ void FUN_0071de90(i32 material) {
 extern f32 g_unk02a10c20[9];
 // GLOBAL: LEGOBATMAN 0x008513fc
 extern f32 g_unk008513fc;
-extern "C" int NuVideoGetAspect(void);
+extern "C" i32 NuVideoGetAspect(void);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 extern const f32 g_unk00859ad0[3];
 

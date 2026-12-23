@@ -69,17 +69,17 @@ typedef struct ATTRACTOPROGRESS_s {
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 typedef struct GIZMOSYS_s GIZMOSYS;
-void AddGizmo(GIZMOSYS *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 // GLOBAL: LEGOBATMAN 0x0093578c
 static char *Attracto_OutputName = "Filled";
 
-i32 EdFileReadInt();
-i16 EdFileReadShort();
-u8 EdFileReadUnsignedChar();
-char EdFileReadChar();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" u8 EdFileReadUnsignedChar(void);
+extern "C" char EdFileReadChar(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 // FUNCTION: LEGOBATMAN 0x0040a9a0
 i32 Attractos_Load(void *context, void *unused) {

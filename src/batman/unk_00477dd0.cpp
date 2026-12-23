@@ -53,7 +53,7 @@ extern i32 g_unk00960da8, g_unk00960dac, g_unk00960db0, g_unk00960db4,
     g_unk00960ec0, g_unk00960ec8, g_unk00960ec4, g_unk00960e88, g_unk00960db8,
     g_unk00960ecc, g_unk00960ed0, g_unk00960ed4;
 void HintSys_Setup_005d4d90(void *fn, void *a, void *b, i32 c);
-void *Hint_FindHint(i32 id);
+HINT *Hint_FindHint(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x00477ec0
 void FUN_00477ec0(void) {

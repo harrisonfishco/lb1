@@ -206,7 +206,7 @@ extern void *GameCam;
 void SetBonusWinner(i32 player);
 void NewMenuBatte(i32, i32, i32);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flag);
-void GameCam_Judder(void *camera, f32 amount, i32 axis, NUVEC *source);
+void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, NUVEC *source);
 void GameCam_NewShake(void *camera, f32 amount, f32 duration, f32 extra);
 void *AddGameMsg(ArcMsg *message);
 

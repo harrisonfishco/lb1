@@ -123,7 +123,7 @@ extern numtx_s numtx_identity;
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 extern "C" void PlatOnOff(i32 id, i32 on);
 
 struct Unk5d87d0Vec {
@@ -802,7 +802,7 @@ EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 nuvec_s *position, nuvec_s *direction, f32 unused,
-                i32 player_index, f32 speed, f32 lifetime, void *owner,
+                i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
                 i32 random_types, i32 panel);
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
 struct GAMECAMERA_s;
@@ -813,7 +813,7 @@ extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
+extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 extern "C" void NuMtxSetIdentity(numtx_s *m);
 
 // GLOBAL: LEGOBATMAN 0x0095fd20
@@ -972,9 +972,11 @@ void EvaluateBlowupAnimToMtx(GIZMOBLOWUP_s *blowup, GIZMOBLOWUPTYPE_s *type,
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
                       i32 damage, GameObject_s *object, i32 hit_context);
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
-                                                  i32 count, f32 time, i16 rz,
-                                                  i16 ry, numtx_s *m);
+extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position,
+                                                  i32 count, f32 time,
+                                                  i16 z_rotation,
+                                                  i16 y_rotation,
+                                                  NUMTX *particle_orientation);
 i32 Unk00558ee0(i32 sfx);
 void *GameAntiNode_Add(void *sys, nuvec_s *pos, u16 rot, void *data, f32 f,
                        i32 flag);
@@ -1500,8 +1502,9 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" i32 NewShadowOnPlatform(void);
-extern "C" void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 count,
-                                            i32 a, i32 b);
+extern "C" void AddVariableShotDebrisEffect(i32 effect, NUVEC *position,
+                                            i32 count, i16 z_rotation,
+                                            i16 y_rotation);
 void Unk005d4220(void);
 
 #define CABLE_P4(p) (*(u8 **)((u8 *)(p)->cable157c + 4))
@@ -2246,7 +2249,7 @@ i32 GizmoBlowupTypeNameBlank(char *name) {
 extern "C" i32 DeletePlatinst(i32 index);
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
-extern "C" i16 NewPlatPickupInst(void *m, i32 type);
+extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 i16 Unk00573890(void *object, i32 instance);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
@@ -2450,12 +2453,12 @@ i32 NumTorpedoTypes;
 extern i32 g_unk00968eb4;
 
 struct GAMEANTINODEDATA_s;
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name,
                         i32 flag, GIZMOSYS_s *sys, char *label,
                         char *type_name);
@@ -2464,7 +2467,7 @@ i32 PARTLookupType(char *name);
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 i32 LookupDebrisEffect(char *name);
 void GameAntiNodeData_Read(void *data);
-extern "C" i32 GetSfxId(char *name);
+extern "C" i32 GetSfxId(const char *name);
 i32 GizmoFileReadName(char *name);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
@@ -3442,7 +3445,8 @@ i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144,
                       i32 weapon, i32 (*fn)(struct GAMECHARACTERDATA_s *),
                       i32 require_all);
 void SetLevelLights(void *rtl_set, f32 scale);
-void NuCameraTransformScreenClip(nuvec_s *out, nuvec_s *in, i32 n, void *clip);
+void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
+                                 NUMTX *matrix);
 void ResetShadowMapRendering(void);
 void EnableShadowMapRendering(i32 enable);
 void NuMtxSetRotationZ(numtx_s *m, i32 a);
@@ -3660,7 +3664,8 @@ ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-i32 Techno_FindOperator(void *object, void **pad, GameObject_s **out);
+i32 Techno_FindOperator(void *target, Unk_GameObject112c **pad,
+                        GameObject_s **operator_object);
 
 // FUNCTION: LEGOBATMAN 0x005dfa60
 i32 ObjHitObj_Flags(GameObject_s *object) {

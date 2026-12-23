@@ -100,7 +100,7 @@ u16 FUN_005a28f0(struct Unk5a28f0 *camera);
 i32 RotDiff(u16 current, u16 target);
 struct nupad_s;
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-void NewBuzz(void *pad, f32 duration, i32 mode);
+void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 void Cheat_StartPowerUp(nuvec_s *position, GameObject_s *object);
 void FUN_0048b870(void *);
 void FUN_0048b9d0(void *);
@@ -187,8 +187,8 @@ struct Unk48be60Tbl {
   i32 *ids;
 };
 extern f32 g_unk0093e344;
-void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 count, i32 a,
-                                 i32 b);
+void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
+                                 i16 z_rotation, i16 y_rotation);
 
 // FUNCTION: LEGOBATMAN 0x0048be60
 static void FUN_0048be60(i32 index, nuvec_s *position) {
@@ -278,7 +278,8 @@ void NewBuzzFrames(void *pad, i32 frames, i32 flags);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void PlaySfx(char *name, nuvec_s *position);
 i32 CoinsGoToMainTotal(void);
-void ScoreMultiplier_IncrementMultiplier(void *obj, i32 a, i32 b, f32 c);
+void ScoreMultiplier_IncrementMultiplier(GameObject_s *object, i32 amount,
+                                         i32 max, f32 time);
 void GameMsg_DrawAdjustNewPos_CoinToTotal(void *);
 void EndScoreMessage(void *);
 
@@ -639,7 +640,7 @@ void AddOffsetToVec80(char *obj) {
 struct Unk0048d800Mtx;
 struct PART_s;
 void PartStop_Flickerer(PART_s *part);
-i32 FUN_005f7d00(Unk0048d800Mtx *m);
+i32 FUN_005f7d00(PART_s *part);
 void FUN_00401a0a(void);
 void FUN_00636080(struct Unk00636080Obj *o);
 void FUN_005f8a00(void);
@@ -866,7 +867,7 @@ struct PowerObjView {
 i32 AddGameDebrisMom(void *system, i32 type, nuvec_s *position, i32 a,
                      nuvec_s *b);
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-void NewBuzz(void *pad, f32 duration, i32);
+void NewBuzz(nupad_s *pad, f32 duration, i32);
 
 // FUNCTION: LEGOBATMAN 0x0048db00
 void FUN_0048db00(PowerObjView *obj, nuvec_s *pos) {
@@ -1015,7 +1016,7 @@ extern i32 g_unk009c59d4;
 extern "C" i32 Player_HasInvincibility(GameObject_s *object);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
-i32 FUN_006338d0(void *o);
+i32 FUN_006338d0(struct PickV *o);
 struct Unk0048df00Obj {
   char pad0[0x54];
   struct {
@@ -1233,7 +1234,7 @@ void FUN_0048e780(i32 type_id, void *position, void *velocity, f32 lifetime,
 }
 
 struct MISSIONSYS_s;
-void *Mission_Active(MISSIONSYS_s *ms);
+struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 extern f32 g_unk00acd9a0[];
 
 // from saga-pc legogame/gizmopickup.cpp

@@ -3022,7 +3022,7 @@ __declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
   return font;
 }
 
-extern "C" __int64 NuFileOpenSize(i32 id);
+extern "C" i64 NuFileOpenSize(i32 id);
 // Stand-in for 0x006fcec0 (lives in numainfilter_gen_unk.cpp): an empty
 // report hook that clobbers nothing, so FUN_0072db50 keeps eax across it.
 static void Unk_006fcec0(...) {}

@@ -43,7 +43,7 @@ typedef struct numtl_s {
   u16 tid; // 0x74
 } NUMTL;
 
-NUMTL *NuMtlCreateEx3D(i32 count, i32 flags);
+NUMTL *NuMtlCreateEx3D(i32 count, u32 plane);
 void NuMtlUpdate(NUMTL *mtl);
 
 // Slot order from the PC vtable at 0x0085d75c (src/batman/unk_004f6ca0.cpp).

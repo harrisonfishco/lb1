@@ -206,7 +206,7 @@ GameObject_s *AddDynamicCreature(i32 type, nuvec_s *pos, i32 angle,
                                  i32 creature_set, void *item);
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 nuvec_s *position, nuvec_s *direction, f32 unused,
-                i32 player_index, f32 speed, f32 lifetime, void *owner,
+                i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
                 i32 random_types, i32 panel);
 
 // FUNCTION: LEGOBATMAN 0x00436e50
@@ -630,7 +630,8 @@ extern char g_unk029f3d50[];
 void edrtlCalculateBurnoutEx(void *set, BurnParams00439fd0 *parameters,
                              void *camera_position, f32 frame_time);
 void Unk_SetPostBlock(void *unused, void *src);
-i32 Players_AveragePos(nuvec_s *position, void *socket_position);
+i32 Players_AveragePos(struct nuvec_s *position,
+                       struct SOCKPOSITION_s *socket_position);
 extern "C" void NuRndrSetShadowCoefficient(i32 index, f32 value);
 void UpdateShadowFlag(void);
 

@@ -591,7 +591,7 @@ void NuMtxTranslate(void *m, nuvec_s *v);
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object);
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-void *PlayerItemType_FindFromIx(i32 ix);
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, void *type);
 
 // Stand-in for 0x00642e40 (lives in unk_00642690.cpp): gives FUN_00645f20 its
@@ -1294,7 +1294,7 @@ void Unk_InlineUser_carrying_unk(f32 *v, f32 a, i32 i) {
 
 extern "C" void NuRndrEndReflectionRender(void);
 
-void NuRndrStartReflectionRender(i32);
+extern "C" void NuRndrStartReflectionRender(i32 value);
 
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *result);
@@ -1361,7 +1361,7 @@ extern i32 g_unk00a958bc;
 extern variptr_u g_unk00a958c0;
 // GLOBAL: LEGOBATMAN 0x00ad1158
 extern MINIKIT **Char_MiniKit;
-void *APICharacterLoaded(i32 character_id);
+struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 
 // from saga-pc legoapi/minikits.cpp (CharacterMiniKits_Load)
 // FUNCTION: LEGOBATMAN 0x00647430

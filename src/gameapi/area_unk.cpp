@@ -2039,7 +2039,7 @@ extern i32 g_unk009629c4;
 extern i32 ChallengeMode;
 extern void *MissionSys;
 extern LEVELDATA *LDataList;
-void *Mission_Active(void *ms);
+struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 void Mission_Clear(void *ms);
 void BackupMenu(void);
 void FUN_0060f100(LEVELDATA *cur, i32 b, i32 c, i32 d);

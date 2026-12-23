@@ -1858,7 +1858,7 @@ void CC_can_shoot_offscreen(NUFPAR *parser) {
 void CC_can_fire(NUFPAR *parser) { CC_SetCDataFlagsj(parser, 0x10000000); }
 
 struct WORLDINFO_s;
-i32 BoltType_FindIDByName(char *name, WORLDINFO_s *world);
+i32 BoltType_FindIDByName(char *name, struct BTWorld_s *world);
 
 // FUNCTION: LEGOBATMAN 0x00625ca0
 void CC_bolt_type(NUFPAR *parser) {
@@ -2610,7 +2610,7 @@ NUFPAR *NuFParCreate(char *filename);
 void NuFParDestroy(NUFPAR *parser);
 void NuMemCpy(void *destination, const void *source, u32 count);
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 buffer_size);
-i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
+extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
 i32 Text_StripComments(char *text, char *dest, i32 separators);
 void FUN_00621fd0(NUFPAR *parser);
 extern "C" void *memset(void *dst, int c, size_t n);

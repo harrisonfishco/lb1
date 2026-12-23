@@ -471,7 +471,7 @@ void FUN_005e2de0(Unk5e2de0A *a, Unk5e2de0B *b, f32 rate) {
 
 extern u32 g_unk009623b4;
 i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
-i32 NewRayCastGetImpactTerrainType(void);
+extern "C" i32 NewRayCastGetImpactTerrainType(void);
 
 struct Unk5e2e90Ent {
   void *spline; // 0x00
@@ -903,7 +903,7 @@ struct GameObject_s;
 struct WORLDINFO_s;
 i32 NuAtan2D(f32 dx, f32 dy);
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
-u16 GamePad_InputAngle(GameObject_s *object, void *pad);
+u16 GamePad_InputAngle(struct GameObject_s *object, struct GAMEPAD_s *pad);
 i32 RotDiff(u16 current, u16 target);
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);

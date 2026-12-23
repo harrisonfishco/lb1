@@ -1358,10 +1358,10 @@ void DrawRectRGBA(float x, float y, float width, float height, u32 colour,
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-extern "C" void NuMtxMulVU0(numtx_s *out, numtx_s *a, numtx_s *b);
+extern "C" void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 // Names after saga (0x7163a0, 0x6edd70).
 numtx_s *NuCameraGetMtx(void);
-void NuSpecialDrawAtAlpha(nuhspecial_s *special, numtx_s *matrix, f32 alpha);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
 NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
@@ -1922,7 +1922,7 @@ static FLOORTARGET FloorTarget;
 // GLOBAL: LEGOBATMAN 0x00a958ac
 extern nugscn_s *things_scene;
 
-int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
 // FUNCTION: LEGOBATMAN 0x005b22d0
 void FloorTarget_Init(char *name, f32 period, char *name2, f32 period2,

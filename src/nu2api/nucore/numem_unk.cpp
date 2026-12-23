@@ -92,7 +92,7 @@ static NUMEMEXTERNAL *memexternal;
 // GLOBAL: LEGOBATMAN 0x00b03968
 static i32 g_nuMemUnk00b03968;
 
-void NuHeapFree(void *heap, void *ptr);
+extern "C" void NuHeapFree(void *heap, void *ptr);
 extern "C" void free(void *ptr);
 
 // --- NuMemAllocFn (matohero numem.c shape plus LB debug hooks) --------------

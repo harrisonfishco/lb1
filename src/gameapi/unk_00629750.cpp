@@ -65,7 +65,7 @@ typedef struct SECURITYDOORPROGRESS_s {
 // GLOBAL: LEGOBATMAN 0x00964b08
 extern char *SecurityDoor_OutputName;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
@@ -115,7 +115,7 @@ i32 SecurityDoorType_Find(char *name) {
   return -1;
 }
 
-extern "C" i16 NewPlatPickupInst(void *object, i32 type);
+extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 
 struct PosRotView {
   char pad0[0x150];
@@ -295,13 +295,13 @@ static void SecurityDoor_PlatsOnOff(SECURITYDOOR *door, i32 on) {
   } while (--n);
 }
 
-i32 EdFileReadInt();
-i16 EdFileReadShort();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 i32 GizmoFileReadName(char *name);
 char SecurityDoor_FindTypeUnk00629850(char *name);
-int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00629ce0
 i32 SecurityDoors_Load(void *world_ptr, void *sys_ptr) {
@@ -412,7 +412,7 @@ void NuVecAdd(void *out, void *a, void *b);
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(void *object, void *position, f32 probe_height, i32 a);
 void FindAnglesZX(void *normal, u16 *x_rotation, u16 *z_rotation);
-void PlatInstRotate(i32 index, i32 rotate);
+extern "C" void PlatInstRotate(i32 index, i32 rotate);
 void ResetMiniAnimPacket(void *packet, i32 animation);
 
 struct Ent629fa0 {

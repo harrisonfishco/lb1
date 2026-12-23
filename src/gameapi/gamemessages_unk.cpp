@@ -437,8 +437,8 @@ typedef struct GAMEMESSAGE_s {
 // GLOBAL: LEGOBATMAN 0x00abe2f8
 extern GAMEMESSAGE_s GameMsgs[128];
 
-void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count,
-                                 f32 *mtx);
+void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
+                                 NUMTX *matrix);
 
 static f32 GameMessagesFabs(f32 f) {
   f32 rv;
@@ -1184,9 +1184,9 @@ f32 NuVecMagSqr(NUVEC *v);
 void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count, f32 *mtx);
 void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
 void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate);
-void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
-i32 NewRayCastGetImpactTerrainType(void);
-void NewRayCastGetImpactNormal(NUVEC *normal);
+extern "C" void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
+extern "C" i32 NewRayCastGetImpactTerrainType(void);
+extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
 f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 flags);
 void FUN_00684ad0(NUVEC *out, NUVEC *v, i32 a);
 void FUN_0065da20(void *world, Unk5d6000Node *node, f32 a, f32 b, u8 *c, u8 *d,
@@ -1569,7 +1569,7 @@ f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-void *APICharacterLoaded(i32 id);
+struct APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 i32 FUN_005cfd10(char *obj);
 void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position,
                                     f32 radius, f32 extent_x, f32 extent_z,

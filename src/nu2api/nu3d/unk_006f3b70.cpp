@@ -2127,7 +2127,7 @@ NuSSAOFilter::~NuSSAOFilter() {}
 
 #define D3DRS_FOGENABLE 28
 
-void PCDeviceSetRenderState(i32, u32);
+extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
 extern i32 PCFogEnabled;
 
@@ -5481,7 +5481,7 @@ void NuPostFilter::copy(nueffecttex_s *a0, i32 a1, nueffecttex_s *a2, i32 a3,
 
 void NuMovieGrabClear(u32 flags, u32 color, f32 z);
 void FUN_00707150(void *item, i32 index);
-void FUN_006e7280(void *a, void *b);
+void FUN_006e7280(NUMTX *view, NUMTX *projection);
 struct Unk6f9820Obj {
   char pad0[0x50];
   void **items; // 0x50

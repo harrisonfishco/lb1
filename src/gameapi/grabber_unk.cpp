@@ -467,9 +467,10 @@ struct ClimbTypeEnt {
 extern ClimbTypeEnt ClimbTypes[];
 extern f32 g_unk009ca98c;
 extern f32 ShadNorm[];
-f32 GameShadow(void *object, nuvec_s *position, f32 probe_height, i32 flag);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
+               i32 terrain_mask);
 extern "C" i32 ShadowInfo(void);
-void NewTerrPlatformsOff(void);
+extern "C" void NewTerrPlatformsOff(void);
 void FindAnglesZX(void *normal, u16 *x_rotation, u16 *z_rotation);
 
 // FUNCTION: LEGOBATMAN 0x006012c0
@@ -866,8 +867,8 @@ extern i32 obstacle_gizmotype_id;
 extern GRVWorldPtr *WORLD;
 extern GRVLevelEnt *LevelProgressData;
 void ResetAnimPacket(void *packet, i32 animation);
-i32 NuSpecialGetInstanceix(void *handle);
-i32 FindPlatInst(i32 instance);
+i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
+extern "C" i32 FindPlatInst(i32 instance);
 
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
@@ -897,7 +898,7 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-void FUN_007328a0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d);
+void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *g_unk00960894;
 // GLOBAL: LEGOBATMAN 0x0095ea64

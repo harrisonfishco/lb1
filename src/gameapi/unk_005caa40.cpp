@@ -111,7 +111,7 @@ extern i32 g_unk009604c8; // the build-it special move
 // GLOBAL: LEGOBATMAN 0x00abe218
 extern void (*GizBuildIt_FinishFn)(GIZBUILDIT *buildit);
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Player_HasFastBuild(GameObject_s *player);
@@ -982,7 +982,7 @@ extern KPAddPart Default_ADDPART;
 extern nuvec_s v000;
 extern f32 FRAMETIME;
 KPPart *AddPart(KPAddPart *part);
-extern "C" void PartStop_Flickerer(void);
+extern "C" void PartStop_Flickerer(PART_s *part);
 extern "C" void PartDraw_Flickerer(void);
 extern "C" void PartImpact_Brick(void);
 
@@ -1142,12 +1142,12 @@ void GizBuildIt_SetStepTime(GIZBUILDIT *buildit, GameObject_s *player) {
   buildit->step_timer = buildit->step_duration;
 }
 
-i32 EdFileReadInt();
-char EdFileReadChar();
-i16 EdFileReadShort();
-f32 EdFileReadFloat();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 void GizmoFileReadGameAnimSet(void *set, void *world, void *fn, u8 version,
                               char *type_name, char *name);
 i32 GizmoBlowupGetNameTableId(char *name);

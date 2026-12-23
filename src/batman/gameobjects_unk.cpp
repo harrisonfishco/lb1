@@ -948,11 +948,13 @@ void FUN_0041e4f0(char *obj);
 void FUN_004b62e0(GameObject_s *obj);
 void FUN_00638420(char *obj, char *target);
 i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
-void FUN_006b9ae0(Ai446990Sys *system, void *a, void *b, void *processor,
-                  f32 frametime);
+void FUN_006b9ae0(struct AISYS *system_, struct APIOBJECT *object,
+                  struct AIPACKET *packet_, struct AISCRIPTPROCESS_s *processor,
+                  f32 elapsed);
 AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 extern "C" int NuSPrintf(char *buf, char *fmt, ...);
-void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
+void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
+                   i32 mode);
 extern WORLDINFO_s *g_unk00960894;
 extern void *g_unk0095f624;
 extern i32 g_unk009c9f68;
@@ -1108,8 +1110,8 @@ void ReleaseBuildIt(struct GameObject_s *player, i32 blend);
 void FUN_00659fb0(char *obj);
 void Player_ResetContexts(struct GameObject_s *object);
 void SetWeaponIn(struct GameObject_s *object);
-void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
-void NewBuzzFrames(void *pad, i32 frames, i32);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+void NewBuzzFrames(struct nupad_s *pad, i32 frames, i32);
 void GameCam_Judder(void *camera, f32 amount, i32 axis, void *source);
 
 // FUNCTION: LEGOBATMAN 0x004a4750
@@ -1164,7 +1166,8 @@ void FUN_004a48a0(char *a, char *b, i32 c) {
 extern char *g_unk00ab364c;
 extern i32 HIGHGAMEOBJECT;
 extern f32 g_unk008510a4;
-extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
+extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
+                            f32 end_frame, i32 subtract_blend_out);
 struct ANIMPACKET_s;
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 void PlayJumpSfx(struct GameObject_s *object_, i32 type);
@@ -1599,7 +1602,7 @@ struct AISYS_s;
 struct AIAREA_s;
 struct WORLDINFO_s;
 GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
-void *Hint_FindHint(i32 id);
+HINT *Hint_FindHint(i32 id);
 unsigned int Unk_GetByte16_005d4830(const unsigned char *p);
 void Unk_005d5330(Unk005d5330View *h);
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);

@@ -16,7 +16,7 @@ static void NuPrim2DAddUVInline(f32 u, f32 v);
 
 void NuHeapDestroy(void *heap);
 extern "C" void *NuHeapAllocAligned(void *heap, u32 size, u32 alignment);
-void NuHeapFree(void *heap, void *ptr);
+extern "C" void NuHeapFree(void *heap, void *ptr);
 
 class NuFmvBuffer {
 public:

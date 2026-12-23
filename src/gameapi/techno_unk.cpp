@@ -628,20 +628,20 @@ typedef struct GRAPPLEPROGRESS_s {
   u32 visible[1]; // 0x04
 } GRAPPLEPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Grapple_OccupiedUnk005a9640(GRAPPLE *grapple, i32 a, i32 b);
 void Grapples_Update(void *world, void *unused, f32 dt);
 void Grapples_Draw(void *world, void *unused, f32 dt);
 
-i32 EdFileReadInt();
+extern "C" i32 EdFileReadInt(void);
 int NuSpecialExistsFn(nuhspecial_s *sp);
-u16 EdFileReadUnsignedShort();
-f32 EdFileReadFloat();
-char EdFileReadChar();
-u8 EdFileReadUnsignedChar();
-void EdFileRead(void *buf, i32 len);
-void EdFileReadNuVec(nuvec_s *v);
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" char EdFileReadChar(void);
+extern "C" u8 EdFileReadUnsignedChar(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 // FUNCTION: LEGOBATMAN 0x005a8e30
 i32 Grapples_Load(void *world_ptr, void *unused) {

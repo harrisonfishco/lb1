@@ -258,7 +258,7 @@ extern "C" i32 NewRayCastGetImpactTerrainType(void);
 extern "C" f32 NewRayCastGetTOFI(void);
 extern "C" i32 NewRayCastHitWallSpline(void);
 extern "C" f32 NewRayCastGetEmbedDist(void);
-i32 TerrainPlatId(void);
+extern "C" i32 TerrainPlatId(void);
 f32 NuVecMagSqr(NUVEC *v);
 
 // GLOBAL: LEGOBATMAN 0x0095e158
@@ -1778,7 +1778,7 @@ void FUN_005867a0(void) {
   }
 }
 
-i32 NuRndrSetAmbientLightPS(NUVEC *colour);
+void NuRndrSetAmbientLightPS(NUVEC *colour);
 void NuMtxPreScale(NUMTX *matrix, NUVEC *scale);
 i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
 
@@ -1792,7 +1792,7 @@ void NuVecRotateX(NUVEC *out, NUVEC *v, i32 a);
 void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m);
 void PlaySfxById(i32 sfx_id, NUVEC *position);
-void SetSfxBitOnByIndex(i32 index);
+extern "C" void SetSfxBitOnByIndex(i32 index);
 f32 CameraEmitterDistance(NUVEC *pos);
 extern NUMTX numtx_identity;
 // GLOBAL: LEGOBATMAN 0x009f7808
@@ -2217,7 +2217,7 @@ void AddVariableShotPARTEffect(i32 effect_index, NUVEC *position, f32 rate,
 void DebrisStatusAlwaysOff(i32 *handle);
 void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z);
 void DebrisOrientationMtx(i32 handle, NUMTX *source);
-void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
+extern "C" void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
 i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *orientation, f32 scale);

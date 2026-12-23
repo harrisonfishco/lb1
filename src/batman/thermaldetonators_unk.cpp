@@ -239,7 +239,7 @@ void PartCollide_3D(PART_s *part);
 void PartDraw_ThermalDetonator(PART_s *part);
 void PartKill_ThermalDetonator(PART_s *part, i32 reason);
 PART_s *AddPart(TdAddPart *part);
-u32 ObjHitObj_Flags(GameObject_s *obj);
+i32 ObjHitObj_Flags(GameObject_s *object);
 void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
@@ -557,7 +557,7 @@ extern "C" f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target,
 extern "C" f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 flag);
+                            f32 end_frame, i32 subtract_blend_out);
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner);
 // GLOBAL: LEGOBATMAN 0x009364fc
 extern u16 g_unk009364fc;

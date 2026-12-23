@@ -253,7 +253,7 @@ void SetWeaponOut(GameObject_s *object);
 extern "C" f32 NuFloatRand(NURAND_s *rand);
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" void NuVecRotateY(nuvec_s *out, nuvec_s *v, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x0042f4e0
@@ -667,12 +667,14 @@ extern i16 g_unk00936408;
 extern GAMECAMERA_s *g_unk0095f624;
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 speed);
-void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos, i32 count,
-                                       f32 time, i32 a, i32 b, i32 c);
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
+                                       f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *particle_orientation);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
-void FUN_0043de90(GameObject_s *obj, i32 a, i32 b, i32 c, f32 d, i32 e, i32 f,
-                  f32 g);
+void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
+                  f32 vertical_scale, i32 use_reset_velocity, u16 *angle,
+                  f32 amp);
 void FUN_00636890(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e);
 void FUN_005d52f0(i32 id);
 void Player_ClearContext(GameObject_s *obj, i32 mode);

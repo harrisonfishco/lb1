@@ -39,11 +39,11 @@ static i32 g_unk009cf408 = 0;
 
 extern char g_unk009cf404;
 // FUNCTION: LEGOBATMAN 0x0050c0f0
-bool FUN_0050c0f0() { return g_unk009cf404 != 0; }
+i32 FUN_0050c0f0() { return g_unk009cf404 != 0; }
 
 extern char g_unk009cf3bc[];
 extern char g_unk009cf3cc;
-i32 NuRand(void *rand);
+i32 NuRand(struct NURAND *rand);
 
 struct Unk50c100Sp {
   u32 d[3];
@@ -282,7 +282,7 @@ extern Unk0050d450Area *g_unk009ca160[3];
 extern void *gizaimessagesys;
 Unk0050db90Obj *GetNamedGameObject(void *sys, char *name);
 Unk0050db90Tgt *CheckGizAIMessage(void *sys, const char *name, void *msg);
-Unk0050d450Area *AISysFindArea(void *sys, char *name);
+struct AIAREA_s *AISysFindArea(struct AISYS_s *sys, char *name);
 
 // FUNCTION: LEGOBATMAN 0x0050d450
 void SlumsD_Update(WORLDINFO_s *world_) {

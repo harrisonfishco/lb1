@@ -180,7 +180,7 @@ extern u16 g_unk009c58f2;
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NuAtan2D(f32 dx, f32 dy);
-void *NuSplineFind(void *scene, char *name);
+struct nugspline_s *NuSplineFind(struct nugscn_s *scene, char *name);
 
 struct Unk4e5b70Spline {
   i16 count;
@@ -240,7 +240,7 @@ static void FUN_004e5d80(ShopObj *o) {
   }
 }
 int NuSpecialFind(void *scene, void *out, char *name, int flag);
-void NuSpecialSetVisibility(void *special, int vis);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
 
 i32 NuAtan2D(f32 dx, f32 dy);
 void *NuSplineFind(void *scene, char *name);
@@ -644,7 +644,7 @@ struct Unk4e70a0V3 {
 };
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-u32 CRC_ProcessStringIgnoreCase(const char *str);
+extern "C" u32 CRC_ProcessStringIgnoreCase(const char *str);
 i32 CutScenePlayer_GetId_0061d740(void);
 void *CutScenePlayer_Active_0061d730(void);
 extern "C" i32 Collection_Got(i32 id);
@@ -1038,7 +1038,7 @@ static __declspec(noinline) i32 FUN_004e83f0(Unk4e83f0Obj *o) {
 extern "C" void FUN_004e8190(char *shop, char *items, i32 idx, i32 flag);
 extern "C" void FUN_005bde60(i32 pts);
 extern "C" i32 FUN_006409e0(i32 id);
-extern "C" i32 FUN_0061d770(i32 idx);
+extern "C" i32 FUN_0061d770(i32 index);
 i32 FUN_0061d8d0(i32 index);
 extern "C" i32 thunk_FUN_00499cf0(void *world);
 typedef int (*Unk4ecaa0Fn)(int);
@@ -1050,7 +1050,7 @@ static int g_unk009ccca4 = 0;
 static void (*g_unk009ccc88)() = 0;
 extern i32 g_unk009ccd14;
 extern "C" i32 Collection_Got(i32 id);
-extern "C" i32 CheatUnlocked(i32 id);
+extern "C" i32 CheatUnlocked(i32 cheat);
 extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);
 extern const f32 g_unk008510f4;
 extern f32 g_unk009cca78, g_unk009ccc28;
@@ -1290,7 +1290,7 @@ extern char g_str00859e14[];
 i32 SelectSubItem(void *shop, i32 a, i32 b);
 
 extern char *WORLD;
-extern "C" i32 FUN_0061d770(i32 id);
+extern "C" i32 FUN_0061d770(i32 index);
 extern "C" i32 FUN_00640760(i32 id);
 extern "C" i32 Collection_Got(i32 id);
 
@@ -1812,7 +1812,7 @@ extern f32 g_unk009ccd0c;
 extern char **g_unk00960af4;
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern char *g_unk00aca894;
-extern "C" i32 CheatUnlocked(i32 id);
+extern "C" i32 CheatUnlocked(i32 cheat);
 i32 FUN_0061d770(i32 id);
 void FUN_004e6d80(char *item, f32 *pos, f32 scale, f32 alpha, i32 opaque,
                   f32 ypush, u16 xrot, u16 yrot, u16 zrot);
@@ -2734,10 +2734,10 @@ extern f32 g_unk0085d310;
 // GLOBAL: LEGOBATMAN 0x00ab08f0
 extern i32 g_unk00ab08f0;
 extern u8 *Game_CharacterSave;
-extern i32 CRC_ProcessStringIgnoreCase(char *s);
+extern "C" u32 CRC_ProcessStringIgnoreCase(const char *str);
 void AddToCompletionPoints(u32 points);
 extern "C" i32 FUN_006409e0(i32 id);
-extern "C" i32 CheatUnlocked(i32 id);
+extern "C" i32 CheatUnlocked(i32 cheat);
 extern "C" void UnlockCheat(i32 cheat);
 extern "C" i32 Cheat_SetOn(void *cheat, i32 on, i32 unused);
 extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);

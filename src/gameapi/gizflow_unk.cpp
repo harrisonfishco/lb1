@@ -862,7 +862,8 @@ struct GIZVIEW {
   u8 type_id;
 };
 void *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
-void GizmoSetVisibility(void *gizmo_sys, void *gizmo, i32 visible, i32 b);
+void GizmoSetVisibility(struct GIZMOSYS_s *gizmo_sys, struct GIZMO *gizmo,
+                        i32 visible, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x00654e20
 void SetGizActionDefs(GIZACTIONDEFN_s *defs) { gizactiondefs = defs; }

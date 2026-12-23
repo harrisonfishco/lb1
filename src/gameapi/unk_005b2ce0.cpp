@@ -133,7 +133,7 @@ typedef struct SPINNERPROGRESS_s {
 extern char Spinner_OutputNameBuf[];
 
 char *NuIToA(i32 value, char *buffer, i32 radix);
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 void *Unk00603df0(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);

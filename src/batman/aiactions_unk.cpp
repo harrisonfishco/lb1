@@ -16,8 +16,9 @@
 // GLOBAL: LEGOBATMAN 0x00ad6918
 extern i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
-void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *pos, f32 height,
-                       AIPATHINFO *path_info, i32 type, f32 param);
+extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination,
+                                  f32 stopping_distance, AIPATHINFO *path_info,
+                                  i32 mode, f32 movement_parameter);
 void Player_ClearContext(GameObject_s *obj, i32 mode);
 extern u8 aicreature_sets_alive[16];
 
@@ -3976,7 +3977,7 @@ extern i32 blowup_gizmotype_id;
 void FastWeaponIn(GameObject_s *obj, i32 force_sound);
 void FastWeaponOut(GameObject_s *obj, i32 force_sound);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
-                            f32 end_frame, i32 subtract_frame_time);
+                            f32 end_frame, i32 subtract_blend_out);
 
 GameObject_s *AddDynamicCreature(i32 type, nuvec_s *pos, i32 angle,
                                  char *script, AIPATHINFO *path_info,
@@ -5535,8 +5536,8 @@ struct GIZMOBLOWUP_s {
   f32 fb4;                 // 0xb4
 };
 
-void GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage,
-                       GameObject_s *obj, i32 c);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
+                      i32 damage, GameObject_s *object, i32 hit_context);
 
 // FUNCTION: LEGOBATMAN 0x00464f80
 i32 Action_TriggerBlowUp(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -5996,8 +5997,9 @@ extern u32 g_unk0095f73c;
 i32 FUN_005e09e0(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 d,
                  i32 e, i32 f);
 void FUN_005e1230(void *o, i32 hit, f32 *pos, i32 v);
-i32 StartBigJump(GameObject_s *obj, nuvec_s *dest, i32 mode, f32 height_scale,
-                 f32 speed_scale, i32 anim, i32 flags);
+i32 StartBigJump(struct GameObject_s *object, struct V3_5cfa30 *destination,
+                 i32 mode, f32 height, f32 duration_scale, i32 animation,
+                 i32 use_dest);
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
 f32 NuFdiv(f32 a, f32 b);
@@ -7780,7 +7782,8 @@ struct TechnoTgtView_s {
 
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 i32 FUN_005a65a0(TechnoTgtView_s *techno);
-i32 Techno_FindOperator(void *object, void **pad, GameObject_s **out);
+i32 Techno_FindOperator(void *target, Unk_GameObject112c **pad,
+                        GameObject_s **operator_object);
 i32 NuStrNCpy(char *dst, const char *src, i32 n);
 i32 NuStrCpy(char *dst, const char *src);
 

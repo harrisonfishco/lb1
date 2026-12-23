@@ -1496,7 +1496,7 @@ struct Unk0063a2f0Slot {
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern Unk0063a2f0Slot *CInfo;
 i32 RotDiff(u16 current, u16 target);
-i32 TerrainPlatId(void);
+extern "C" i32 TerrainPlatId(void);
 void *FUN_0066e8b0(void *list, nuvec_s *pos, f32 *out_dist, i32 filter, i32 id,
                    i32 x);
 i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c,
@@ -2433,7 +2433,7 @@ struct Unk5f2d70Part {
 };
 extern Unk5f2d70Add Default_ADDPART;
 Unk5f2d70Part *AddPart(Unk5f2d70Add *params);
-u32 ObjHitObj_Flags(GameObject_s *obj);
+i32 ObjHitObj_Flags(GameObject_s *object);
 void NuSpecialGetRadius(void *sp, nuvec_s *center, f32 *radius);
 
 // FUNCTION: LEGOBATMAN 0x005f2d70
@@ -3151,7 +3151,7 @@ u8 *Unk_005f40d0(u8 *obj, u64 need, u64 excl, i32 c, i32 b) {
 }
 
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
-extern "C" i16 NewPlatPickupInst(void *m, i32 type);
+extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
 struct Unk5f4270Sub24 {
@@ -4621,7 +4621,7 @@ i32 CharIDFromName(char *name);
 void NuFParDestroy(NUFPAR *parser);
 
 extern i32 ChallengeMode;
-void *Mission_Active(void *ms);
+struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 i32 Arcade_GetMode(u32 *flags);
 
 struct Unk00636080Obj {
@@ -5243,8 +5243,10 @@ extern i32 HIGHGAMEOBJECT;
 extern Unk639100Obj *g_unk00ab364c;
 extern "C" i32 FindPlatInst(i32 instance);
 extern i32 NuSpecialGetInstanceix(void *handle);
-extern void NuSpecialSetVisibility(void *special, i32 visible);
-extern GameObject_s *FindGameObject(i32 a, i32 b, i32 c, i32 d, i32 e);
+extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
+GameObject_s *FindGameObject(i32 character_id, u32 required_flags,
+                             i32 alive_only, i32 vehicle_only,
+                             i32 non_level_only);
 
 // FUNCTION: LEGOBATMAN 0x00639100
 void FUN_00639100(Unk639100Sys *sys) {

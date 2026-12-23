@@ -241,7 +241,7 @@ void NuMusic::Album::Initialise() {
 // FUNCTION: LEGOBATMAN 0x005366d0
 const char *NuMusic::ClassToName(u32 class_mask) { return "UNKNOWN"; }
 
-extern "C" int NuSoundUnk00535660(int which);
+extern "C" i32 NuSoundUnk00535660(i32 which);
 
 // from saga-pc nu2api/nusound_music.cpp
 // FUNCTION: LEGOBATMAN 0x005366e0
@@ -1114,7 +1114,7 @@ f32 NuMusicDecibelsToGain(f32 decibels) {
   return NuExp10((f32)(decibels / 20.0));
 }
 
-extern "C" int NuSoundUnk00535660(int which);
+extern "C" i32 NuSoundUnk00535660(i32 which);
 
 // FUNCTION: LEGOBATMAN 0x00537d50
 i32 NuMusic::Voice::Load(Track *track, i32 subtrack) {

@@ -368,7 +368,7 @@ void PC_CONTROL_SCREEN::ResetReleaseFrames(void) {
   PcInputResetMouseMotion();
 }
 
-i32 PcInput_PortIsKeyboard(i32);
+extern "C" i32 PcInput_PortIsKeyboard(i32 port);
 
 extern "C" void PcInputSetDeadzone(i32 port, i32 value);
 
@@ -429,7 +429,8 @@ u8 PC_CONTROL_SCREEN::PortAllowed(i32 player, i32 port,
   return 1;
 }
 
-i32 PcInputBindingPresent(i32 port, i32 action, i32 auxiliary, i32 player);
+extern "C" i32 PcInputBindingPresent(i32 port, i32 action, i32 auxiliary,
+                                     i32 bank);
 
 // FUNCTION: LEGOBATMAN 0x00404ab0
 // from saga-pc legoapi/control_setup.cpp
@@ -957,7 +958,7 @@ extern u32 PcControlHeld[2];
 // GLOBAL: LEGOBATMAN 0x009be478
 extern u32 PcControlPressed[2];
 }
-extern "C" i32 PcInput_GetCtrlStringPlayer(void);
+extern "C" i32 PcInput_GetCtrlStringPlayer();
 extern "C" i32 NuKeyboard(i32 key);
 extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
 void PcInput_SelectConfiguration(i32 a, i32 b, i32 c);

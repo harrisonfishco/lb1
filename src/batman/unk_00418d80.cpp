@@ -70,7 +70,8 @@ i32 GizSpinner_LookAtPos(void *obj, Unk418efVec *pos);
 void FUN_00604320(void *a, Unk418efVec *out, i32 b, i32 c, i32 d, i32 e, i32 f);
 void *FUN_005a7dd0(void *obj);
 void *Detonator_FindOldest(void *obj, f32 range);
-void GameCam_Blend(void *camera, f32 duration, f32 curve, i32 mode);
+void GameCam_Blend(struct GAMECAMERA_s *camera, f32 duration, f32 curve,
+                   i32 mode);
 u8 *Unk_FindGrabbed(void);
 void FUN_005a2500(Unk418efVec *out, Unk418efVec *in, Unk418efVec *target,
                   i32 arg);
@@ -440,7 +441,7 @@ extern Unk4199a0World *WORLD;
 extern "C" f32 FRAMETIME;
 i32 GetMenuID();
 i32 qrand(void);
-i32 TerrainPlatId(void);
+extern "C" i32 TerrainPlatId(void);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 NewRayCastScaleYMask(Unk4198e0Vec *, Unk4198e0Vec *, f32, f32, i32, u32);
 i32 Obj_CheckSurfaceHeight(void *obj);

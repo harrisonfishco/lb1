@@ -1977,7 +1977,7 @@ i32 PcInputCommandAllowed(i32 port, i32 command);
 void FUN_00408830(i32 v);
 void FUN_004373d0();
 void FUN_004ab800(LEVELDATA_s *level);
-void FUN_0063e9b0();
+extern "C" void FUN_0063e9b0(struct Unk63e9b0Owner *object);
 void FUN_006c1e90();
 void FUN_0070b420();
 

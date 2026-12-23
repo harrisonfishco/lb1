@@ -146,7 +146,8 @@ extern const f32 g_unk008514cc;
 extern const f64 g_unk008510a8;
 extern GameObject_s *Player[8];
 extern "C" void NuSoundAddRumble(void *pad, f32 a, i32 b, f32 c, f32 d);
-void GameCam_NewShake(void *camera, f32 amount, f32 duration, f32 speed);
+void GameCam_NewShake(struct GAMECAMERA_s *camera, f32 amount, f32 duration,
+                      f32 speed);
 void GameCam_HitJudder(void);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
                       i32 c);
@@ -338,13 +339,13 @@ extern const f64 g_unk008543e8;
 extern const f32 g_unk0086e9ec;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-void *WorldInfo_CurrentlyActive(void);
+struct WORLDINFO *WorldInfo_CurrentlyActive(void);
 void *FUN_00664ab0(void *world, char *player);
 void FUN_00664c20(char *o, void *a, i32 b);
 void FUN_0062c880(char *o, void *a, i32 b);
 void NuVecSub(void *out, void *a, void *b);
 void NuVecScale(void *out, void *v, f32 s);
-void NuVecRotateY(void *v, void *v0, i32 a);
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuAtan2D(f32 dx, f32 dy);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 
