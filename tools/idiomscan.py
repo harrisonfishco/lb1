@@ -78,6 +78,8 @@ SETCC = re.compile(r"^set[a-z]+$")
 FRAME = re.compile(r"^esp, (0x[0-9a-f]+|\d+)$")
 MEMORY = re.compile(r"\[([^\]]+)\]")
 COMMUTATIVE = {"fadd", "fmul", "faddp", "fmulp"}
+BINARY = {"fadd", "fmul", "add", "imul", "and", "or", "xor"}  # commutative with one operand loaded first
+OPERAND_ORDER = {"U1", "U9", "I25", "I31"}  # tags that `c2trace.py operands` explains
 FILLER = re.compile(r"^(nop|int3|mov edi, edi|lea (\w+), \[\2\]|lea (\w+), \[\3 \+ 0\])$")
 NUMBER = re.compile(r"(?<!st\()\b(0x[0-9a-f]+|\d+)\b")
 X87 = re.compile(r"st\(\d\)")
@@ -212,6 +214,18 @@ def _width(left, right):
 def _jump_condition(left, right):
     return (len(left) == len(right) == 1 and left[0][0].startswith("j") and right[0][0].startswith("j")
             and left[0][0] != right[0][0] and "jmp" not in (left[0][0], right[0][0]))
+
+
+def _sources_swapped(left, right):
+    """U9: `load a; op b` against `load b; op a` for a commutative `op`."""
+    if len(left) != 2 or len(right) != 2:
+        return False
+    (load, a), (op, b) = left
+    (load_r, c), (op_r, d) = right
+    if load != load_r or load not in ("mov", "fld") or op != op_r or op not in BINARY:
+        return False
+    a, b, c, d = (operand.split(", ", 1)[-1] for operand in (a, b, c, d))
+    return a != b and a == d and b == c
 
 
 def _commutative_swapped(left, right):
@@ -358,6 +372,8 @@ def spot_tags(target, base):
             frame = any(m in ("sub", "add") and FRAME.match(o) for m, o in left + right)
             if _sib_swapped(left, right):
                 tags.add("U1")
+            elif _sources_swapped(left, right):
+                tags.add("U9")
             elif frame:
                 tags.add("I8")
             elif regs:
@@ -397,7 +413,7 @@ def spot_tags(target, base):
             tags.add("I22")
         if _float_order(left, right):
             tags.add("I25")
-        elif _commutative_swapped(left, right):
+        elif _commutative_swapped(left, right) or _sources_swapped(left, right):
             tags.add("U9")
         if (len(left) == len(right) and [m for m, _ in left] == [m for m, _ in right]
                 and [X87.sub("st", o) for _, o in left] == [X87.sub("st", o) for _, o in right]):

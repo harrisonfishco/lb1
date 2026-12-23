@@ -326,6 +326,11 @@ def main():
     if not exact:
         print(diffclass.describe(target, base))
         target, base = without_tables(target, base, addr, relocs)
+        import idiomscan  # it imports this module
+        tagged = idiomscan.spot_tags([i[1:3] for i in target], [i[1:3] for i in base])
+        if any(idiomscan.OPERAND_ORDER.intersection(tags) for _, tags in tagged):
+            print(f"hint: operand order differs: `tools/c2trace.py operands {addr:#010x}` prints each pair's sort "
+                  "key and what reverses it")
         report(target, base, entries, source_lines, args.context, not args.no_registers, addr=addr)
         slots(target, base, listing.read_text(errors="replace"), symbol)
     return 0

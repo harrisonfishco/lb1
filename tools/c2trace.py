@@ -46,13 +46,14 @@ slots: the stack slot colouring (colorElemental), value by value in the order it
   restarts the count and skips ebp operands. Code that branches with different depths, or a callee that
   pops without saying so, makes offsets after it unreliable; the check line says how many named
   operands land on their slot.
-operands: every comparison of the operand sort (OptCmpHashVal) of commutative operations: the source
-  line, the two trees, their keys, and which is placed first (the larger key; equal keys keep their
-  order). Phases are printed as they start; the last phase decides the code. Each distinct comparison is
-  listed once per phase; comparisons against a constant (key below 0x10000, always last) only with
-  --constants. All symbols are numbered at the top (parameters, locals, globals; numbers follow the
-  first reference), and the temporaries of the last phase's table with the expression they stand for
-  and the first line that uses them.
+operands: the operand sort (OptCmpHashVal) of commutative operations, where the larger key is evaluated
+  first (loaded; the other is the memory operand; the base of [a+b]). By default only the last phase's
+  pairs on source lines whose instructions differ from the original: each side's key, the variables and
+  table entries (tmp#N) it hashes, and which renumbering reverses it, with the other pairs that the same
+  renumbering reverses. A variable's number follows its first mention in the function text (locals from
+  1, globals from 0x20), an entry's the order HshBuildTable walks the source. Relational float compares
+  are not sorted this way. --all: every comparison of every phase, the symbol numbers and the table
+  entries (brain/vc8/x87.md, "operand order by entry and symbol number").
 
 Ported from saga-pc's tools/matching/c2trace.py (GPL-3.0, https://github.com/opensagadev/saga-pc):
 the tracing and the reports are theirs. saga-pc runs cl under Wine; we run it under wibo.
@@ -1016,6 +1017,10 @@ def symbol_numbers(events):
 
 
 def print_operands(events, out=sys.stdout, constants=False, base=0):
+    for event in events:
+        if event["e"] == "entry" and event["line"]:
+            print(f"entry {event['number']} (tmp#{event['number']:x}, mod 4 = {event['number'] % 4}) line "
+                  f"{base + event['line'] - 1} op{event['opcode']:x}({', '.join(event['sources'])})", file=out)
     numbers = symbol_numbers(events)
     if numbers:
         print("symbol numbers of the function (a plain variable's key is 0x10000 | number << 5). They follow the\n"
@@ -1071,6 +1076,134 @@ def print_operands(events, out=sys.stdout, constants=False, base=0):
           "  tree has none); cvt: the conversion around a float operand", file=out)
 
 
+def differing_lines(src, addr, name, listing, symbol):
+    """(lines of our file with a differing instruction, those among them with an x87 compare)."""
+    obj = OUT / f"{addr:08x}.obj"
+    (code, relocs), _ = match.find(match.functions_in_obj(obj), name, match.SIG.get((src, addr)))
+    target, base, _ = diffclass.Original().sides(addr, code, relocs)
+    target, base = whyline.without_tables(target, base, addr, relocs)
+    entries = whyline.parse_listing(listing, symbol)
+    lines, compares = set(), set()
+    spots = whyline.spots([i[1:3] for i in target], [i[1:3] for i in base], True) + whyline.jumps(target, base, addr)
+    for _, i1, i2, j1, j2 in spots:
+        offsets = [base[j][0] for j in range(j1, j2)] or [base[min(j1, len(base) - 1)][0]]
+        found = {line for offset in offsets for file, at in [whyline.lines_at(entries, offset)]
+                 if file is None or file.replace("\\", "/").lower().endswith(src.name.lower()) for line in at}
+        lines |= found
+        if any(i[1].startswith(("fcom", "fucom")) for i in target[i1:i2] + base[j1:j2]):
+            compares |= found
+    return lines, compares
+
+
+def demangled(tree):
+    return re.sub(r"\?(\w+)@@[\w@$]+", r"\1", tree)
+
+
+def moved(key, leaves, kinds, start, step):
+    """The key after `step` more numbers of one class (`kinds`) have been taken before number `start`."""
+    unit = 0x40 if 3 in kinds else 0x20
+    low = key + sum(factor * unit * step for kind, number, factor in leaves if kind in kinds and number >= start)
+    return key & ~0xFFFF | low & 0xFFFF
+
+
+def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
+    """The last phase's pairs on the lines that differ from the original, and what would reverse each."""
+    names = {(kind, number): demangled(plain(name or "?")) for kind, number, name in symbol_numbers(events)}
+    where, meaning, pairs = {}, {}, {}
+    for event in events:
+        if event["e"] == "phase":
+            pairs = {}
+        elif event["e"] == "entry" and event["line"]:
+            where[event["number"]] = base + event["line"] - 1
+            meaning[event["number"]] = f"op{event['opcode']:x}({', '.join(map(demangled, event['sources']))})"
+        elif event["e"] == "compare" and min(event["ka"], event["kb"]) >= 0x10000:
+            first, second = [(demangled(event[s]), event["k" + s], event["l" + s]) for s in "ab"]
+            if second[1] > first[1]:
+                first, second = second, first
+            pair = pairs.setdefault(frozenset((first[0], second[0])), {"at": set()})
+            pair["sides"] = first, second
+            if event.get("line"):
+                pair["at"].add(base + event["line"] - 1)
+
+    def known(leaf):
+        kind, number, _ = leaf
+        if kind != 3:
+            return f"{names.get((kind, number), '?')} = {KINDS.get(kind, kind)} #{number:x}"
+        made = f", {meaning[number]}, line {where[number]}" if number in where else ""
+        return f"tmp#{number:x} = entry {number} (mod 4 = {number % 4}{made})"
+
+    def reversed_by(pair, move):
+        (_, ka, la), (_, kb, lb) = pair["sides"]
+        return moved(kb, lb, *move) > moved(ka, la, *move)
+
+    def advice(key, pair):
+        (a, ka, la), (b, kb, lb) = pair["sides"]
+        if ka == kb:
+            return ["equal keys: the written order stays, swap the operands in the source"]
+        # two variables as such: whichever is mentioned later in the function has the larger number
+        if len(la) == 1 and len(lb) == 1 and la[0][2] == lb[0][2] == 1 and la[0][0] == lb[0][0] in (4, 7, 8):
+            x, y = names.get(tuple(la[0][:2]), a), names.get(tuple(lb[0][:2]), b)
+            return [f"mention `{x}` earlier in the function text than `{y}` (a dead mention counts)"]
+        moves = []
+        for kind, number, _ in {tuple(leaf) for leaf in la + lb}:
+            if kind == 3:
+                moves.append(((3,), number, 3, f"more entries numbered before tmp#{number:x}"))
+            elif kind in (4, 7, 8):
+                kinds = (4,) if kind == 4 else (7, 8)
+                what = "locals" if kind == 4 else "globals"
+                name = names.get((kind, number), "?")
+                moves.append((kinds, number, 7, f"{what} mentioned before the first `{name}`"))
+        found = []
+        for kinds, start, limit, what in sorted(moves, key=lambda m: (m[0], m[1])):
+            groups = {}
+            for step in range(1, limit + 1):
+                move = kinds, start, step
+                if reversed_by(pair, move):
+                    also = tuple(sorted({(line, line in near) for other, p in pairs.items()
+                                         if other != key and reversed_by(p, move) for line in p["at"]}))
+                    groups.setdefault(also, []).append(f"+{step}")
+            for also, steps in groups.items():
+                side = "".join(f"; also reverses {', '.join(map(str, at))}{note}" for at, note in (
+                    ([line for line, differs in also if differs], ""),
+                    ([line for line, differs in also if not differs], ", which match now")) if at)
+                steps = " or ".join([", ".join(steps[:-1]), steps[-1]] if steps[:-1] else steps)
+                found.append(f"{steps} {what}{side}")
+        return found or ["no shift of up to 3 entries or 7 variables reverses it"]
+
+    # the optimiser can file a comparison under the statement after the instructions'
+    near = lines | {line + 1 for line in lines}
+    shown, sized = 0, 0
+    for key, pair in sorted(pairs.items(), key=lambda item: min(item[1]["at"] or {0})):
+        at = sorted(pair["at"] & near)
+        if not at:
+            continue
+        (a, ka, la), (b, kb, lb) = pair["sides"]
+        if ka >> 16 != kb >> 16:
+            sized += 1
+            continue
+        shown += 1
+        print(f"line {', '.join(map(str, at))}: ours evaluates  {a} [{ka:#x}]  before  {b} [{kb:#x}]", file=out)
+        for leaf in {tuple(leaf): None for leaf in la + lb}:
+            print(f"    {known(leaf)}", file=out)
+        for text in advice(key, pair):
+            print(f"  reverse: {text}", file=out)
+    if not lines:
+        print("no instruction differs from the original: nothing to reorder", file=out)
+        return
+    if compares:
+        print(f"x87 compare on line {', '.join(map(str, sorted(compares)))}: a relational float compare is not "
+              "sorted by key; only the written operands can move it (brain/vc8/x87.md)", file=out)
+    if sized:
+        print(f"{sized} pair(s) on these lines differ in size or depth, which orders them whatever the numbers "
+              "are (--all)", file=out)
+    if not shown and not compares:
+        print(f"no operand sort on the lines that differ ({', '.join(map(str, sorted(lines)))}): the order there "
+              "has another cause (registers view, statement order)", file=out)
+    elif shown:
+        print("  (ours: the first is loaded, or is the base of [a+b]; if the original has it that way round, leave "
+              "the pair.\n   Entries: one per operator, cast or compare, three per load or store through a pointer, "
+              "in code on any earlier line)", file=out)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("view", choices=("registers", "slots", "operands"))
@@ -1085,7 +1218,8 @@ def main():
     parser.add_argument("--constants", action="store_true",
                         help="operands: also comparisons against a constant (which always goes last)")
     parser.add_argument("--all", action="store_true",
-                        help="registers: also candidates left in memory before ordering")
+                        help="registers: also candidates left in memory before ordering; operands: every comparison "
+                             "of every phase, the symbol numbers and the table entries")
     args = parser.parse_args()
     found = diffclass.targets([args.function])
     if len(found) != 1:
@@ -1115,8 +1249,10 @@ def main():
             if args.retail:
                 print()
                 print_retail_frame(src, addr, name, listing)
-        else:
+        elif args.all or args.constants:
             print_operands(events, constants=args.constants, base=base)
+        else:
+            print_operand_pairs(events, *differing_lines(src, addr, name, listing, symbol), base=base)
     except TraceError as error:
         print(f"c2trace: {error}", file=sys.stderr)
         return 1

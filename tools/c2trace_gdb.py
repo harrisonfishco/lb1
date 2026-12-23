@@ -69,6 +69,9 @@ NUM_COLORS, COLORT, LIVE_ON_DEF, NUM_PARAMETERS = 0x10D0FA98, 0x10D0FA9C, 0x10D0
 # operands
 COMPARE = 0x10BB6490            # OptCmpHashVal, entry: ecx, edx = the two trees
 CUR_TUPLE = 0x10D11010          # _Cur_tuple: the instruction the optimiser works on
+ENTERED = 0x10B5F8AE            # HshInsertEntry+0x2e, after SymMakeHashVar: eax = the new table symbol, ebp = opcode
+SOURCES = 0x10D11798            # _HshSrcArray: the operands of the expression being entered, null-terminated
+LINE_OFFSET = 0x10D0D6FC        # _LineOffset: line in the function of the instruction being walked
 BE_SYMTAB = 0x10D40E4C          # _BESymTab: [0] symbol counter, [4] first pool of 0x60-byte symbols (+0 next)
 PHASES = {
     0x10C06890: "initial optimisation",    # dop2_InitialOptsAndSetup
@@ -295,7 +298,7 @@ class Tracer:
                     LOW_BENEFIT]
         if self.view == "slots":
             return [COLOR_STACK, ELEMENTAL, HOME, UNDO, *SORT]
-        return [COMPARE, *PHASES]
+        return [COMPARE, ENTERED, *PHASES]
 
     # Stops that only matter for some candidates: gdb tests these itself, without a Python round trip.
     CONDITIONS = {address: "*(unsigned char *)(*(unsigned int *)$ebp + 4) == 13" for address in BENEFIT}
@@ -436,6 +439,13 @@ class Tracer:
         if pc in PHASES:
             self.emit(e="phase", name=PHASES[pc], symbols=user_symbols())
             return
+        if pc == ENTERED:
+            sources = []
+            while len(sources) < 8 and read(SOURCES + 4 * len(sources)):
+                sources.append(node(read(SOURCES + 4 * len(sources))))
+            self.emit(e="entry", number=read(register("eax") + 0x1C), sources=sources, opcode=register("ebp"),
+                      line=read(LINE_OFFSET))
+            return
         left, right = register("ecx"), register("edx")
         symbols = []
         for tree in (left, right):
@@ -447,7 +457,26 @@ class Tracer:
         if not line and read(CUR_TUPLE):
             line = read(read(CUR_TUPLE) + 0x14, 2)
         self.emit(e="compare", a=node(left), b=node(right), ka=read(left + 0x10), kb=read(right + 0x10),
-                  syms=symbols, line=line)
+                  syms=symbols, line=line, la=leaves(left), lb=leaves(right))
+
+
+def leaves(pointer, factor=1, depth=0):
+    """[(kind, number, factor)]: the variables and table entries in a tree, with what the hash in its key
+    multiplies their own by: 256 under a memory reference, 2**i as operand i of an operator."""
+    if not pointer or depth > 6 or not factor & 0xFFFF:
+        return []
+    kind = read(pointer + 8, 1)
+    if kind in (1, 2, 3, 4):
+        symbol = read(pointer + 0x18)
+        return [(read(symbol + 4, 1), read(symbol + 0x1C), factor)]
+    if kind in (5, 6):
+        return (leaves(read(pointer + 0x2C), factor << 8, depth + 1)
+                + leaves(read(pointer + 0x30), factor << 8, depth + 1))
+    found, child, position = [], read(pointer + 0x28) if kind > 12 else 0, 0
+    while child and position < 8:
+        found += leaves(child, factor << position, depth + 1)
+        child, position = read(child), position + 1
+    return found
 
 
 def collect(pointer, symbols, depth=0):
