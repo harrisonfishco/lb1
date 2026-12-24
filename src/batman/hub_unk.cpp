@@ -358,18 +358,14 @@ void FUN_00492ec0(i32 a, i32 b) {
     g_unk009cf57c = 1;
     g_unk009cf578 = 1;
   }
-  if (a != 0) {
-    if (g_unk009cf570 != 0) {
-      g_unk009cf574 = b;
-      g_unk009cf570 = a;
-      return;
+  if (a == 0 || g_unk009cf570 == 0) {
+    if (a == 0) {
+      m_noFocusCameraTime = 0.0f;
     }
-  } else {
-    m_noFocusCameraTime = 0.0f;
+    GameCam_Blend(g_unk0095f624, 1.2f, 0.0f, 1);
   }
-  GameCam_Blend(g_unk0095f624, 1.2f, 0.0f, 1);
-  g_unk009cf574 = b;
   g_unk009cf570 = a;
+  g_unk009cf574 = b;
 }
 
 struct Unk_00492f80_s {
@@ -5984,7 +5980,7 @@ GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 mode);
 #define HUB_IS_PLAYER(object) ((object) != 0 && ((object)->flags1fc & 0x80))
 
 // Per-frame update of the hub (Batcave / Arkham) level.
-// STUB: LEGOBATMAN 0x0049ed00
+// FUNCTION: LEGOBATMAN 0x0049ed00
 void Hub_Update(WORLDINFO_s *world) {
   static const f32 kZero = 0.0f;
   u32 start_mask = 0;
@@ -6193,7 +6189,9 @@ void Hub_Update(WORLDINFO_s *world) {
   } else if (g_unk00aca844 > 0.0f) {
     g_unk00aca844 -= FRAMETIME;
   } else if (GetMenuID() == -1 && can) {
-    Unk_004988f0((Hub4988f0Obj *)HubEpisodeInfo_FindNearestMapToPlayers(can));
+    Hub4988f0Obj *nearest =
+        (Hub4988f0Obj *)HubEpisodeInfo_FindNearestMapToPlayers(can);
+    Unk_004988f0(nearest);
   }
 
   if (g_unk00acb6c0 != 0) {
@@ -6290,10 +6288,9 @@ void Hub_Update(WORLDINFO_s *world) {
     g_unk00acb6a8 = -1;
     g_unk00acb6ac = 0.0f;
   } else {
-    i = 0;
     if (episodes != 0) {
       i32 episode;
-      for (; (episode = episodes[i].episode) != -1; i++) {
+      for (i = 0; (episode = episodes[i].episode) != -1; i++) {
         if (episodes[i].gizmo != 0 &&
             GizmoGetOutput(world->gizmoSys2b0c, (GIZMO_s *)episodes[i].gizmo,
                            episodes[i].output, 0)) {

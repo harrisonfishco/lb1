@@ -1878,7 +1878,8 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
         }
       }
     }
-    if (mode == 1) {
+    i32 which = mode;
+    if (which == 1) {
       target = NULL;
       if (kind == -1) {
         if (IsUnk0062bf50Clear((Unk0062bf50 *)object, 0x14)) {
@@ -2054,7 +2055,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
           return;
         }
       }
-    } else if (mode == 2) {
+    } else if (which == 2) {
       FUN_0062c880((char *)object, (i32)1, 0x1a);
       if (Unk_0062c5b0((char *)object) && pressed && kind == -1) {
         if (WHIP(object)->pad->stick > 0.0f && g_unk00961a08 != -1 &&
