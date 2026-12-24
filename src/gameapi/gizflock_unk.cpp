@@ -2246,9 +2246,9 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
         FlockPerp_00667c60(&side.x, &dir.x);
         NuVecSubInline(&delta.x, &pos.x, &hit.x);
         dist2 = NuVecMagSqrInline(&delta.x);
-        delta.x += side.x;
         delta.y += side.y;
         delta.z += side.z;
+        delta.x += side.x;
         if (dist2 > NuVecMagSqrInline(&delta.x)) {
           FlockNegXZ_00667c60(&side.x, &side.x);
         }
@@ -2576,8 +2576,8 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
       look = speed * look_time;
       nearest = look;
       nearest2 = look * look;
-      side.x = 0.0f;
       side.z = 0.0f;
+      side.x = 0.0f;
       hit_type = 0;
       avoiding = 0;
       scared = 0;
