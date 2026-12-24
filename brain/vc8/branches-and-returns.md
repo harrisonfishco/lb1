@@ -127,6 +127,24 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
 - [confirmed] **Swap the arms with `!( ... )`** when the big arm sits behind the small one;
   the condition stays as it was (0x4c9100). The permuter finds this one by itself.
 
+## tail merging: which copy survives, and reading it backwards
+
+From c2scope [`il_fg.md`](https://github.com/NoahBPeterson/c2scope/blob/main/docs/c2/il_fg.md) s7.
+
+- [confirmed] **Jump against the code falling into its label** (`FgTryTailMerge`): no size limit, the
+  falling copy stays, its instructions re-emitted by dependency, so two independent ones come out in a
+  fixed order (`if (u64_flags & 7)` always gives `xor ecx,ecx; and eax,7`). A second merge does not turn
+  it back, and no spelling of the test does.
+- [confirmed] **Jump against jump to one label** (`FgTryCommonTailMerge`): the copy earlier in the
+  label's list stays, order kept. It needs more than 20 bytes counted from the first shared instruction
+  (exactly 20 blocks it), unless the later copy matched as a whole block.
+- [confirmed] **A shared tail with the wrong instruction order was never merged**: everything from the
+  first wrong pair on is one statement after the if/else; calls and stores in a fixed order stay in each
+  arm. Failing paths skip it with `T *item = NULL;` in front and `if (item != NULL && ...)` behind
+  (0x005f56d0). Moving more out than that changes block pressure and so register priorities.
+- [confirmed] **One test per `case`**: `return p != 0 && ...;` in *all* cases, not
+  `if (...) return 1; break;` (0x004bee60; only some changed scores 65 to 78).
+
 ## values from a condition (`sete`, `?:`, flags)
 
 - [confirmed] **`x = x >> 1 >= 1 ? x >> 1 : 1`** gives store, `jae`, store 1; the `< 1 ? 1 :` form gives `jb`

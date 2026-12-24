@@ -2176,7 +2176,7 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
                                            point->f18, look, flock->radius);
             if (dist < nearest) {
               nearest = dist;
-              nearest2 = dist * dist;
+              nearest2 = nearest * nearest;
               hit = point->pos;
               sign = 1.0f;
               hit_type = 1;
@@ -2208,7 +2208,7 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
                                          0.0f, 0.0f);
           if (dist < nearest) {
             nearest = dist;
-            nearest2 = dist * dist;
+            nearest2 = nearest * nearest;
             hit = *(nuvec_s *)boid->pos;
             sign = 1.0f;
             hit_type = 3;
@@ -2246,7 +2246,9 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
         FlockPerp_00667c60(&side.x, &dir.x);
         NuVecSubInline(&delta.x, &pos.x, &hit.x);
         dist2 = NuVecMagSqrInline(&delta.x);
-        NuVecAddInline(&delta.x, &delta.x, &side.x);
+        delta.x += side.x;
+        delta.y += side.y;
+        delta.z += side.z;
         if (dist2 > NuVecMagSqrInline(&delta.x)) {
           FlockNegXZ_00667c60(&side.x, &side.x);
         }

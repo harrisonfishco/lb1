@@ -3633,24 +3633,18 @@ static __forceinline Unk4bee60Obj *Unk4bee60FindByFlag(u32 mask) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x004bee60
+// FUNCTION: LEGOBATMAN 0x004bee60
 i32 Fire_UpdateHint(HINT_s *hint) {
   Unk4bee60Obj *p;
   switch (*(i16 *)hint) {
   case 0x1b6:
     p = Unk4bee60FindById(g_unk00936454);
-    if (p != 0 && p->p4->held != 0 && (p->flags_1fc & 0x80) &&
-        p->p4->held->dead == 0) {
-      return 1;
-    }
-    break;
+    return p != 0 && p->p4->held != 0 && (p->flags_1fc & 0x80) &&
+           p->p4->held->dead == 0;
   case 0x1b8: {
     Unk4bee60Msg *msg = (Unk4bee60Msg *)CheckGizAIMessage(
         gizaimessagesys, "PlaySpecialThrowHint", 0);
-    if (msg != 0 && msg->value != 0.0f) {
-      return 1;
-    }
-    break;
+    return msg != 0 && msg->value != 0.0f;
   }
   case 0x19c:
     if (g_unk00aca574 == 0 && g_unk00aca58c != 0) {
@@ -3660,10 +3654,8 @@ i32 Fire_UpdateHint(HINT_s *hint) {
         return 1;
       }
       p = (Unk4bee60Obj *)g_ab3964;
-      if (p != 0 && (p->flags_1fc & 0x80) && p->ai_opponent != 0 &&
-          !(p->data->game_character->f148 & 0x200000)) {
-        return 1;
-      }
+      return p != 0 && (p->flags_1fc & 0x80) && p->ai_opponent != 0 &&
+             !(p->data->game_character->f148 & 0x200000);
     }
     break;
   case 0x1b2:
@@ -3682,9 +3674,7 @@ i32 Fire_UpdateHint(HINT_s *hint) {
         return 1;
       }
       p = (Unk4bee60Obj *)g_ab3964;
-      if (p != 0 && p->data->game_character->b22b == 0xb) {
-        return 1;
-      }
+      return p != 0 && p->data->game_character->b22b == 0xb;
     }
     break;
   }

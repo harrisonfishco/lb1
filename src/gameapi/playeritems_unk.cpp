@@ -5038,7 +5038,7 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
 // out, 6 put into a plug, 7 hand over. Otherwise mode 0 plugs or swings the
 // held item, mode 1 aims and throws, mode 2 swaps between the hand and the
 // back.
-// STUB: LEGOBATMAN 0x005f56d0
+// FUNCTION: LEGOBATMAN 0x005f56d0
 void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                   i32 mode) {
   i32 plug_flags = 0;
@@ -5079,6 +5079,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                           PIOBJ(obj)->anim, 1, 0);
       if ((start > 1.0f && frame != NULL && *frame >= start) ||
           PIOBJ(obj)->timer <= 0.0f) {
+        PIItem *item = NULL;
         if (PIOBJ(obj)->stage == 0) {
           PIBlowup *blowup = ((PIBlowup *)PIOBJ(obj)->item);
           if (blowup != NULL) {
@@ -5086,7 +5087,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
               PIItemType *type =
                   (PIItemType *)PlayerItemType_FindFromIx(blowup->kind->f106);
               if (type != NULL) {
-                PIItem *item = (PIItem *)PlayerItems_AddItem(
+                item = (PIItem *)PlayerItems_AddItem(
                     obj, (PLAYERITEMTYPE_s *)type, (GIZMOBLOWUP_s *)blowup, 1,
                     1, 0, type->f40);
                 if (item != NULL) {
@@ -5100,9 +5101,6 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                   }
                   Unk_005f0ec0((Unk5f0ec0Obj *)obj, (Unk5f0ec0Type *)type);
                   item->b27 |= 4;
-                  if (item->type->flags & 7) {
-                    PIOBJ(obj)->fb84 = 5.0f;
-                  }
                 }
               }
             } else {
@@ -5116,7 +5114,7 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
             if (type != NULL) {
               GIZMOBLOWUP_s *blowup = (GIZMOBLOWUP_s *)FUN_005edc20(
                   (Unk5edc20World *)g_unk00960894, &part->id);
-              PIItem *item = (PIItem *)PlayerItems_AddItem(
+              item = (PIItem *)PlayerItems_AddItem(
                   obj, (PLAYERITEMTYPE_s *)type, blowup, 1, 1, 0, part->f21c);
               if (item != NULL) {
                 ((PIPart *)PIOBJ(obj)->item)->f1c4 = NULL;
@@ -5124,12 +5122,12 @@ void FUN_005f56d0(GameObject_s *obj, u32 attack_pressed, u32 use_pressed,
                 PIOBJ(obj)->item = NULL;
                 Unk_005f0ec0((Unk5f0ec0Obj *)obj, (Unk5f0ec0Type *)type);
                 item->b27 |= 4;
-                if (item->type->flags & 7) {
-                  PIOBJ(obj)->fb84 = 5.0f;
-                }
               }
             }
           }
+        }
+        if (item != NULL && (item->type->flags & 7)) {
+          PIOBJ(obj)->fb84 = 5.0f;
         }
         if (PIOBJ(obj)->timer <= 0.0f) {
           PIOBJ(obj)->context = -1;
