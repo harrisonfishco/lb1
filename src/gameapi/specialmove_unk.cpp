@@ -1393,15 +1393,23 @@ extern i32 g_unk0096052c;
 // GLOBAL: LEGOBATMAN 0x00965604
 extern f32 PUNCHGAP;
 
-// STUB: LEGOBATMAN 0x006308f0
-static __declspec(noinline) void FUN_006308f0(f32 *gap, f32 *a, f32 *b) {
+// FUNCTION: LEGOBATMAN 0x006308f0
+// Exact, but this spelling is a guess: `flag` and the two equal arms make `a`
+// and `b` count twice when registers are given out; the branch folds away.
+static __declspec(noinline) void FUN_006308f0(f32 *gap, f32 *a, f32 *b,
+                                              i32 flag) {
   *gap = PUNCHGAP;
-  *a = g_unk00965608;
-  *b = g_unk00965614;
+  if (flag) {
+    *a = g_unk00965608;
+    *b = g_unk00965614;
+  } else {
+    *a = g_unk00965608;
+    *b = g_unk00965614;
+  }
 }
 
 // Keeps FUN_006308f0 alive and static until its caller is in this file.
-void Unk_InlineUser_006308f0(f32 *v) { FUN_006308f0(&v[0], &v[1], &v[2]); }
+void Unk_InlineUser_006308f0(f32 *v) { FUN_006308f0(&v[0], &v[1], &v[2], 0); }
 
 // FUNCTION: LEGOBATMAN 0x00630910
 void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {

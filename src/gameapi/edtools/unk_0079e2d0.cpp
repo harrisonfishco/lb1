@@ -3428,11 +3428,12 @@ void SplineObject::GenPointsAndCentre() {
   }
 }
 
-// STUB: LEGOBATMAN 0x007a29b0
+// FUNCTION: LEGOBATMAN 0x007a29b0
 SplineObject *SplineObject::Clone(i32) {
   SplineObject *clone = (SplineObject *)new EdPlaceableDerived;
-  const char *name = GetName();
-  clone->SetName(name);
+  // Exact, but this spelling is a guess: a `?:` whose test folds only after
+  // inlining keeps the name in its own register.
+  clone->SetName(true ? GetName() : NULL);
   SplineKnot *source = knots.first;
   for (i32 index = 0; index < knots.count; index++) {
     SplineKnot *knot = new SplineKnot;

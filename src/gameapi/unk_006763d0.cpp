@@ -535,7 +535,7 @@ struct Unk676fc0Part {
 
 // Steps the puzzle `obj` is using (its part at +0x9bc): moves the cursor with
 // the pad, then slides the picked piece / plays the solve animation.
-// STUB: LEGOBATMAN 0x00676a00
+// FUNCTION: LEGOBATMAN 0x00676a00
 static void FUN_00676a00(char *obj, Unk676fc0Part *part) {
   nuvec_s delta = v000;
   i32 left, right, up, down;
@@ -545,7 +545,15 @@ static void FUN_00676a00(char *obj, Unk676fc0Part *part) {
       f32 radius = NuVecMagXZ(&delta);
       AIAntinodeCreateSingleFrame((NUVEC *)&part->pos, radius);
     }
-    left = PAD_DIR(obj, g_unk0095f748);
+    // Exact, but this spelling is a guess: a release assert that compiles to
+    // __assume gives the first pad read its own address value, so that it does
+    // not share its load with the later reads. A null pad would crash here.
+    char *&pad = PAD_AT(obj);
+    __assume(pad != 0);
+    left = ((SF_AT(pad, 0x10, u32) & g_unk0095f748) ||
+            (SF_AT(PAD_AT(obj), 8, u32) & g_unk0095f748))
+               ? 1
+               : 0;
     right = PAD_DIR(obj, g_unk0095f74c);
     if (left && right) {
       left = right = 0;

@@ -410,7 +410,7 @@ void FUN_00714f20(i32 a, f32 *v);
 void FUN_00692d70(i32 a, i32 b, i32 c, i32 d);
 extern i32 g_unk009d10c4;
 
-// STUB: LEGOBATMAN 0x006ec180
+// FUNCTION: LEGOBATMAN 0x006ec180
 void Unk_006ec180(f32 *p) {
   f32 a = p[0x3c / 4];
   f32 b = p[0x2c / 4];
@@ -424,7 +424,14 @@ void Unk_006ec180(f32 *p) {
   FUN_00714f20(g_rndr_29dcbf4, &p[0x30 / 4]);
   p[0x3c / 4] = 1.0f;
   p[0x2c / 4] = 0.0f;
-  FUN_00692d10(0x11, (RndrSizePacket *)p);
+  // Exact, but this spelling is a guess: the branch with two equal arms keeps
+  // this call's argument pops apart from the calls before it, then folds away.
+  // The condition is borrowed from 0x006ec540.
+  if (g_unk009d10c4 >= 4) {
+    FUN_00692d10(0x11, (RndrSizePacket *)p);
+  } else {
+    FUN_00692d10(0x11, (RndrSizePacket *)p);
+  }
   p[0x3c / 4] = a;
   p[0x2c / 4] = b;
 }

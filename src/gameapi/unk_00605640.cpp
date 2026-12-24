@@ -1510,7 +1510,7 @@ void AiSetAlert(AiAlertObj *obj, nuvec_s *pos, int flag);
 // looks for something to whip and starts the move: mode 0 looks for a whip
 // point first, mode 1 for an opponent or a blowup, mode 2 whips without a
 // target.
-// STUB: LEGOBATMAN 0x006073a0
+// FUNCTION: LEGOBATMAN 0x006073a0
 void FUN_006073a0(GameObject_s *object, i32 mode) {
   if (g_unk00960534 == -1) {
     return;
@@ -1878,6 +1878,8 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
         }
       }
     }
+    // Exact, but this spelling is a guess: testing a copy of `mode` keeps the
+    // compiler from jumping past the second test.
     i32 which = mode;
     if (which == 1) {
       target = NULL;
@@ -2069,9 +2071,13 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
     if (kind == 2) {
       strong = 1;
     } else if (kind == 3 || kind == 9) {
-      if (whole && g_unk00961a18 != -1 &&
-          WHIP(object)->model->tbl[g_unk00961a18] != 0) {
-        strong = 1;
+      // Exact, but this spelling is a guess: the one-pass loop keeps the
+      // compiler from jumping past the `whole` test where `whole` is known.
+      for (i32 i = 0; i < 1; i++) {
+        if (whole && g_unk00961a18 != -1 &&
+            WHIP(object)->model->tbl[g_unk00961a18] != 0) {
+          strong = 1;
+        }
       }
     }
     if (kind != -1) {

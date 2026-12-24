@@ -79,6 +79,8 @@ and runs the match. Without a body it leaves a TODO with the Mac signature.
 - **close but not exact?** Mark it `// STUB:` and send it anyway. Stubs show
   up on the map with a fuzzy %, and someone can finish it later. One that
   plays right but differs is still a stub.
+- **exact, but only with an odd line?** It needs a `// Exact, but this spelling
+  is a guess: ...` comment saying why, and must not change behaviour.
 - **it had a `brain/fn/` note?** Delete the note, or keep what still holds
   and add `- [confirmed] matched: <what did it>`. `make check` fails on a
   note that leaves a matched function looking stuck.

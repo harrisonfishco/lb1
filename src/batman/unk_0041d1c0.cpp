@@ -6555,13 +6555,12 @@ static __forceinline i32 RemoteNumberText_Find(char *obj) {
   return -1;
 }
 
-// STUB: LEGOBATMAN 0x0042ad10
+// FUNCTION: LEGOBATMAN 0x0042ad10
 void FUN_0042ad10(void *object) {
   char *obj = (char *)object;
   f32 fraction;
   nuvec_s offset;
   nuvec_s carried_pos;
-  nuvec_s pos;
   nuvec_s scale;
   nuvec_s ice_scale;
   numtx_s matrix;
@@ -6651,9 +6650,8 @@ void FUN_0042ad10(void *object) {
         ((i32 *)&offset)[0] = -0x4000;
         ((i32 *)&offset)[1] = OF(u16, obj, 0x246);
         FUN_006921e0((NUMTX *)&matrix, (i32 *)&offset);
-        matrix.m30 =
-            NuSinApprox(OF(u16, obj, 0x246)) * OF(f32, obj, 0x1dc) * 1.75f +
-            OF(f32, obj, 0x5c);
+        f32 yaw_sin = NuSinApprox(OF(u16, obj, 0x246));
+        matrix.m30 = yaw_sin * OF(f32, obj, 0x1dc) * 1.75f + OF(f32, obj, 0x5c);
         matrix.m31 = (OF(f32, obj, 0x188) - OF(f32, obj, 0x17c)) * 0.6f +
                      OF(f32, obj, 0x17c);
         matrix.m32 =
@@ -6757,10 +6755,11 @@ void FUN_0042ad10(void *object) {
   if (OF(u8, obj, 0x9db) == 0x22) {
     if (OF(char *, WORLD_, 0x130) != 0 &&
         (OF(u8, OF(char *, WORLD_, 0x130), 0x7c) & 0x40) != 0) {
+      nuvec_s pos;
       pos.x = OF(f32, obj, 0x80);
-      pos.y = OF(f32, obj, 0x1524) * OF(f32, obj, 0xa8) + OF(f32, obj, 0x60) +
-              (OF(f32, obj, 0x1528) - OF(f32, obj, 0x1524)) * 0.5f *
-                  OF(f32, obj, 0xa8);
+      pos.y = OF(f32, obj, 0xa8) * OF(f32, obj, 0x1524) + OF(f32, obj, 0x60) +
+              OF(f32, obj, 0xa8) *
+                  ((OF(f32, obj, 0x1528) - OF(f32, obj, 0x1524)) * 0.5f);
       pos.z = OF(f32, obj, 0x88);
       fraction = OF(f32, obj, 0x1dc) > OF(f32, obj, 0x1e0)
                      ? OF(f32, obj, 0x1dc)
@@ -6841,6 +6840,7 @@ void FUN_0042ad10(void *object) {
     if (model != 0) {
       if (AnimFrameFraction_00425560((AnimObjView *)obj, OF(i16, obj, 0x9d0),
                                      &fraction) != 0) {
+        nuvec_s pos;
         i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x220);
         if (locator != -1 &&
             OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) {
@@ -6956,19 +6956,24 @@ drawn:
           (OF(f32, obj, 0xb6c) * 0.20000005f + 1.4f) * OF(f32, obj, 0xb78),
           OF(f32, obj, 0xb6c) * 0.6f + 0.4f);
     }
-    u32 pressed;
-    if ((OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x13c) & 0x800) !=
-        0) {
-      pressed =
-          (g_unk0095f730 | g_unk0095f72c) & OF(u32, OF(char *, obj, 0x112c), 4);
-    } else {
-      pressed = OF(u32, OF(char *, obj, 0x112c), 4) & g_unk0095f730;
-    }
-    if (pressed != 0) {
-      if (OF(u8, obj, 0x9d9) == 4) {
-        FUN_004021ad(obj, (nuvec_s *)(OF(char *, obj, 0x9bc) + 0x40));
-      } else if (OF(u8, obj, 0x9d9) == 5) {
-        FUN_004021ad(obj, (nuvec_s *)(OF(char *, obj, 0x9bc) + 0x28));
+    // Exact, but this spelling is a guess: the one-pass loop shifts the
+    // compiler's numbering of the globals, so that the two button masks are
+    // or'ed before the pad is read. Nine more globals above do the same.
+    for (i32 i = 0; i < 1; i++) {
+      u32 pressed;
+      if ((OF(u32, OF(char *, OF(char *, obj, 0x54), 0x24), 0x13c) & 0x800) !=
+          0) {
+        pressed = (g_unk0095f72c | g_unk0095f730) &
+                  OF(u32, OF(char *, obj, 0x112c), 4);
+      } else {
+        pressed = OF(u32, OF(char *, obj, 0x112c), 4) & g_unk0095f730;
+      }
+      if (pressed != 0) {
+        if (OF(u8, obj, 0x9d9) == 4) {
+          FUN_004021ad(obj, (nuvec_s *)(OF(char *, obj, 0x9bc) + 0x40));
+        } else if (OF(u8, obj, 0x9d9) == 5) {
+          FUN_004021ad(obj, (nuvec_s *)(OF(char *, obj, 0x9bc) + 0x28));
+        }
       }
     }
   }
@@ -7006,33 +7011,33 @@ drawn:
   if (OF(char *, obj, 0x1144) == 0 ||
       (OF(u8, OF(char *, obj, 0x1144), 0x14) & 0x80) != 0) {
     DrawHose((GameObject_s *)obj);
-  }
-  if (OF(char *, obj, 0x1144) != 0 &&
-      (OF(u8, OF(char *, obj, 0x1144), 0x14) & 0x80) != 0 &&
-      (OF(u8, obj, 0x1310) & 0x20) != 0) {
-    if (OF(u16, obj, 0x15ac) < 10) {
-      NuSPrintf(text, "0%i", OF(u16, obj, 0x15ac));
-    } else {
-      NuSPrintf(text, "%i", OF(u16, obj, 0x15ac));
-    }
-    i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x224);
-    if (locator != -1 &&
-        OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) {
-      i32 index = RemoteNumberText_Find(obj);
-      if (index == -1) {
-        index = 0;
+    if (OF(char *, obj, 0x1144) != 0 &&
+        (OF(u8, OF(char *, obj, 0x1144), 0x14) & 0x80) != 0 &&
+        (OF(u8, obj, 0x1310) & 0x20) != 0) {
+      if (OF(u16, obj, 0x15ac) < 10) {
+        NuSPrintf(text, "0%i", OF(u16, obj, 0x15ac));
+      } else {
+        NuSPrintf(text, "%i", OF(u16, obj, 0x15ac));
       }
-      f32 scale = g_unk00935750[index].scale;
-      if (OF(u8, obj, 0x9db) == 0x52) {
-        scale += OF(f32, obj, 0x988) / 0.2f * g_unk00935750[index].scale_add;
+      i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x224);
+      if (locator != -1 &&
+          OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) {
+        i32 index = RemoteNumberText_Find(obj);
+        if (index == -1) {
+          index = 0;
+        }
+        f32 scale = g_unk00935750[index].scale;
+        if (OF(u8, obj, 0x9db) == 0x52) {
+          scale += OF(f32, obj, 0x988) / 0.2f * g_unk00935750[index].scale_add;
+        }
+        matrix2 = OF(numtx_s, obj + locator * 0x40, 0xb98);
+        NuMtxPreRotateY(&matrix2, 0x8000);
+        MatrixText(
+            InteractiveDisplayQFont3DZ, (unsigned char *)text, 0.0f,
+            g_unk00935750[index].y, g_unk00935750[index].z, scale, scale, 0,
+            ((u8)((g_unk00a96078 * 0.2f + 0.6f) * 128.0f) << 24) | 0xffffff,
+            &matrix2, 0);
       }
-      matrix2 = OF(numtx_s, obj + locator * 0x40, 0xb98);
-      NuMtxPreRotateY(&matrix2, 0x8000);
-      MatrixText(
-          InteractiveDisplayQFont3DZ, (unsigned char *)text, 0.0f,
-          g_unk00935750[index].y, g_unk00935750[index].z, scale, scale, 0,
-          ((u8)((g_unk00a96078 * 0.2f + 0.6f) * 128.0f) << 24) | 0xffffff,
-          &matrix2, 0);
     }
   }
   if (g_unk00960578 != -1 && (OF(i8, obj, 0x9db) == g_unk00960578 ||
