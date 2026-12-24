@@ -979,6 +979,11 @@ void FUN_006f1e80(i32 a);
 f32 NuCameraFocalLenToFOV(f32 focal_length);
 
 // Saga's MoveGameCamera by its caller; saga-pc has no source for it.
+static __forceinline f32 MagSqrXZ(NUVEC v) { return v.x * v.x + v.z * v.z; }
+static __forceinline f32 DotXZ(NUVEC a, NUVEC b) {
+  return a.x * b.x + a.z * b.z;
+}
+
 // STUB: LEGOBATMAN 0x0041a080
 void FUN_0041a080(GAMECAMERA_s *cam) {
   NUVEC pos;
@@ -1482,7 +1487,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
         if (PLAYER41A080(i) != 0) {
           d.x = PLAYER41A080(i)->collision_position.x - target.x;
           d.z = PLAYER41A080(i)->collision_position.z - target.z;
-          f32 dot = d.x * v8c.x + d.z * v8c.z;
+          f32 dot = DotXZ(d, v8c);
           v50.x += dot * v8c.x;
           v50.z += dot * v8c.z;
           n++;
@@ -1498,7 +1503,7 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
       target.x = along.x + v50.x;
       target.z = along.z + v50.z;
       NuVecSub(&v50, &target, &pos);
-      pitch = -NuAtan2D(v50.y, NuFsqrt(v50.x * v50.x + v50.z * v50.z));
+      pitch = -NuAtan2D(v50.y, NuFsqrt(MagSqrXZ(v50)));
       yaw = NuAtan2D(v50.x, v50.z);
       position_seek = 8.0f;
       break;

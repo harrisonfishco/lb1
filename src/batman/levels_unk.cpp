@@ -4353,6 +4353,11 @@ void *Unk00600530(char *class_name, i32 index);
 
 struct SHOPMENU_s {
   void Unk00511aa0(WORLDINFO_s *world, i32 a2, i32 a3);
+  void SetIcon(i32 index, void *icon) { icons[index] = icon; }
+  void ResetScroll() {
+    f1c = 1.0f;
+    f8 = 0.0f;
+  }
 
   void **icons; // 0x00
   i32 count;    // 0x04
@@ -5215,9 +5220,7 @@ void ShopComputer::InitializeLevel(WORLDINFO_s *world) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00514d10
-// one instruction off: the icon store is scheduled after "push ebx" in the orig
-// (store order, buffer scope, ternary tried)
+// FUNCTION: LEGOBATMAN 0x00514d10
 void ShopComputer::ActivateLevel(WORLDINFO_s *world) {
   if (NuStrICmp((char *)world, level_name) == 0 && i4c8++ == 0) {
     menu_data[1].Unk00511aa0(world, Unk004e8d00(0, world), 0);
@@ -5227,7 +5230,6 @@ void ShopComputer::ActivateLevel(WORLDINFO_s *world) {
     menu_data[5].Unk00511aa0(world, Unk004e8d00(4, world), 0);
     menu_data[6].Unk00511aa0(world, Unk004e8d00(5, world), 0);
     for (i32 i = 0; i < 6; i++) {
-      SHOPMENU_s *sub = &menu_data[i + 1];
       for (i32 j = 0; j < Unk004e8d00(i, world); j++) {
         char name[32];
         NuSPrintf(name, "%s_%i", g_shopIconNames[i], j);
@@ -5235,9 +5237,8 @@ void ShopComputer::ActivateLevel(WORLDINFO_s *world) {
             icons_scene, name);
         if (icon == NULL)
           icon = menu_data[0].icons[i];
-        sub->f1c = 1.0f;
-        sub->icons[j] = icon;
-        sub->f8 = 0.0f;
+        menu_data[i + 1].SetIcon(j, icon);
+        menu_data[i + 1].ResetScroll();
       }
     }
     SCMTL_s *frame = (SCMTL_s *)GetFrameMaterial(world, g_unk009631a8);

@@ -83,7 +83,9 @@ For a stub above about 85%, where only registers, slots or order are left:
 
 - `tools/lb.py puzzle 0x...`: our body, its spots, wrong targets, and matched
   functions that have the original's instructions at each spot, with the
-  source that made them (`tools/like.py`). Copy that spelling.
+  source that made them (`tools/like.py`). Copy that spelling. From an exact
+  sibling, copy all its forms at once: forms noted as "no gain" alone closed
+  0x70cbb0 from 57.8 together.
 - `tools/spell.py 0x... <<'E'`: scores many spellings in one call, and every
   combination of them, mostly in one compile. Put ten ideas in one call, not
   one idea in ten. `--show N` prints row N's differing instructions. Five

@@ -1178,7 +1178,7 @@ void FUN_0068a430(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
 // Blend variant of the Quat3 player (saga-pc
 // ANI_SimpleAni3PlayerV4Joint_Blend_Quat3): the quaternion w comes from
 // sqrt(1 - x*x - y*y - z*z); sampled rotations are slerped onto the buffer.
-// STUB: LEGOBATMAN 0x0070cbb0
+// FUNCTION: LEGOBATMAN 0x0070cbb0
 i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                  f32 blend, i32 joint_count, i32 first_joint, f32 *root) {
   f32 inverse_blend = 1.0f - blend;
@@ -1227,20 +1227,18 @@ i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
     root = 0;
   }
   for (; node_flags < end_flags; ++node_flags) {
-    flags = *node_flags;
     for (group = 0; group < 3; ++group) {
-      if ((flags & CurveGroupMasks[group]) == 0) {
+      if ((*node_flags & CurveGroupMasks[group]) == 0) {
         out += 4;
         curve_types += 3;
       } else {
         for (i = 0; i < 3; ++i) {
-          type = curve_types[i];
+          type = *curve_types++;
           if (type < 16) {
             keys += KeyStructSizes[type];
             ++scale_min;
           }
         }
-        curve_types += 3;
         out += 4;
       }
     }
@@ -1332,18 +1330,22 @@ i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
           f32 value;
           f32 delta;
           type = *curve_types++;
-          if (type == 6) {
+          switch (type) {
+          case 6:
             value = FUN_0070bf70((char *)keys, quarter, stride, fraction,
                                  scale_min);
             keys += 4;
             ++scale_min;
-          } else if (type == 7) {
+            break;
+          case 7:
             value = CalcValue1648((char *)keys, quarter, stride, fraction,
                                   scale_min);
             keys += 8;
             ++scale_min;
-          } else {
+            break;
+          default:
             value = (f32)constants[type] * anim->scale + anim->minimum;
+            break;
           }
           delta = value - *out;
           if (root != 0) {

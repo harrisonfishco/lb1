@@ -1595,7 +1595,6 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
       i32 uploaded;
       i32 done;
       i32 chunk;
-      i32 k;
       char *dest;
       u32 *header;
       NuFileClose(file);
@@ -1617,7 +1616,7 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
       }
       done = 0;
       dest = (char *)header;
-      for (k = 0; k < remaining; k += 0x100000) {
+      for (i = 0; i < remaining; i += 0x100000) {
         chunk = 0x100000;
         if (done + 0x100000 > remaining) {
           chunk = remaining - done;
@@ -1637,7 +1636,6 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
     } else {
       i32 done;
       i32 chunk;
-      i32 k;
       i32 remaining;
       char *dest;
       if (gfx_offset == 0) {
@@ -1656,7 +1654,7 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
       dest = (char *)data_start + 16;
       remaining = size - 16;
       done = 0;
-      for (k = 0; k < remaining; k += 0x100000) {
+      for (i = 0; i < remaining; i += 0x100000) {
         chunk = 0x100000;
         if (done + 0x100000 > remaining) {
           chunk = size - done - 16;
@@ -1757,8 +1755,7 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
       }
       prog = prog->next;
     }
-    u32 mtl = anim->mtl;
-    anim->env = NuTexAnimEnvCreate((int *)buf, mtl, anim->ids, (int)prog);
+    anim->env = NuTexAnimEnvCreate((int *)buf, anim->mtl, anim->ids, (int)prog);
   }
   for (i = 0; i < scene->nanim - 1; i++) {
     scene->anims[i].next = &scene->anims[i + 1];
