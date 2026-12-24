@@ -31,6 +31,7 @@ import argparse
 import bisect
 import collections
 import difflib
+import os
 import re
 import struct
 import sys
@@ -90,10 +91,15 @@ def compile_listing(src):
     OUT.mkdir(parents=True, exist_ok=True)
     stem = OUT / src.relative_to(match.ROOT).as_posix().replace("/", "__")
     obj, listing = Path(f"{stem}.obj"), Path(f"{stem}.cod")
-    obj.unlink(missing_ok=True)
-    result = match.cl(src, "/FAsc", f"/FaZ:{listing}", f"/FoZ:{obj}")
-    if result.returncode or not obj.is_file():
+    # runs on one source may be side by side: land by rename, as match.build does
+    parts = [p.with_name(f"{p.name}.{os.getpid()}") for p in (obj, listing)]
+    result = match.cl(src, "/FAsc", f"/FaZ:{parts[1]}", f"/FoZ:{parts[0]}")
+    if result.returncode or not parts[0].is_file():
+        for part in parts:
+            part.unlink(missing_ok=True)
         raise SystemExit("Compilation failed:\n" + (result.stdout + result.stderr)[-3000:])
+    for part, path in zip(parts, (obj, listing)):
+        os.replace(part, path)
     return obj, listing
 
 

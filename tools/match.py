@@ -748,7 +748,10 @@ def main(argv):
         die("no annotated function matches " + " ".join(argv))
     if checker is None:
         print("globals and callees not checked: run a full `make match` once")
-    print(f"\n{matched}/{total} bytes matched, {bad} function(s) differ")
+    # a stub named on the command line is compared above but is in neither number
+    stubs = [f"{addr:08x}" for _, ann in todo for addr, _, is_stub in ann if is_stub]
+    note = f"; NOT COUNTED, still // STUB: {' '.join(stubs)}" if stubs else ""
+    print(f"\n{matched}/{total} bytes matched, {bad} function(s) differ{note}")
     return bad
 
 if __name__ == "__main__":
