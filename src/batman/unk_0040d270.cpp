@@ -1615,7 +1615,7 @@ extern CHEAT_s g_unk00937360;
 // Moves a hovering craft toward the point FUN_0040e510 picks for it: steers
 // its velocity, banks and spins it, draws the trail and debris sprays.
 // Returns 1 once it is within 0.25 of the point.
-// STUB: LEGOBATMAN 0x004108c0
+// FUNCTION: LEGOBATMAN 0x004108c0
 i32 FUN_004108c0(char *obj, nuvec_s *out) {
   f32 amount[2] = {0.0f, 0.0f};
   i32 arrived = 0;
@@ -1651,14 +1651,15 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
   if (!(SB_AT(obj, 0x18c, u8) & 1)) {
     NuVecSub(&dir, &pos, (nuvec_s *)(obj + 0xc8));
     NuVecNorm(&dir, &dir);
+    nuvec_s *vel = (nuvec_s *)(obj + 0xd4);
     if (Cheat_IsOn(&g_unk00937320)) {
       NuVecScale(&dir, &dir, 7.5f);
     } else {
       NuVecScale(&dir, &dir, 5.0f);
     }
-    SB_AT(obj, 0xd4, f32) = SeekValF(SB_AT(obj, 0xd4, f32), dir.x, rate);
-    SB_AT(obj, 0xd8, f32) = SeekValF(SB_AT(obj, 0xd8, f32), dir.y, rate);
-    SB_AT(obj, 0xdc, f32) = SeekValF(SB_AT(obj, 0xdc, f32), dir.z, rate);
+    vel->x = SeekValF(vel->x, dir.x, rate);
+    vel->y = SeekValF(vel->y, dir.y, rate);
+    vel->z = SeekValF(vel->z, dir.z, rate);
     SB_AT(obj, 0x168, f32) += FRAMETIME;
     if (SB_AT(obj, 0x168, f32) > (f64)0.2f && SB_AT(obj, 0x18b, i8) > 0) {
       SB_AT(obj, 0x168, f32) = 0.0f;
@@ -1667,7 +1668,7 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
   } else {
     FUN_00401ea6(obj);
   }
-  SB_AT(obj, 0xc8, f32) += FRAMETIME * SB_AT(obj, 0xd4, f32);
+  SB_AT(obj, 0xc8, f32) += SB_AT(obj, 0xd4, f32) * FRAMETIME;
   SB_AT(obj, 0xcc, f32) += SB_AT(obj, 0xd8, f32) * FRAMETIME;
   SB_AT(obj, 0xd0, f32) += SB_AT(obj, 0xdc, f32) * FRAMETIME;
   if (NuVecDistSqr((nuvec_s *)(obj + 0xc8), &pos, 0) < 0.0625f) {

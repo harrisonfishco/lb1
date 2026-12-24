@@ -3697,8 +3697,8 @@ void NewScanRot(NUVEC *position, i32 terrain_mask) {
 // STUB: LEGOBATMAN 0x0056a350
 f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
   TERRAIN_SCAN_WORD *scan;
-  i32 roof_group;
-  i32 eroof_group;
+  i16 roof_group;
+  i16 eroof_group;
   f32 floor_y;
   f32 roof_y;
   NUVEC floor_normal;
@@ -3714,7 +3714,8 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
   i32 group_index;
   i32 i;
   i32 facing;
-  i32 side;
+  i32 plane;
+  i16 side;
   f32 x;
   f32 y;
   f32 z;
@@ -3742,29 +3743,29 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
     entry = scan + 1;
     for (i = scan->header.shape_count; i > 0; --i, ++entry) {
       TERRAIN_SHAPE *surface = entry->shape;
+      facing = 0;
       if (surface->normals[1].y > 65535.0) {
         /* Triangle: a single plane. */
         if (surface->normals[0].y > 0.0f) {
-          if (!InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
-                           surface->vectors[0].x, surface->vectors[0].z) ||
-              !InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
-                           surface->vectors[2].x, surface->vectors[2].z) ||
-              !InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
-                           surface->vectors[1].x, surface->vectors[1].z)) {
-            continue;
+          if (InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
+                          surface->vectors[0].x, surface->vectors[0].z) &&
+              InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
+                          surface->vectors[2].x, surface->vectors[2].z) &&
+              InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
+                          surface->vectors[1].x, surface->vectors[1].z)) {
+            facing = 1;
           }
-          facing = 1;
         } else if (surface->normals[0].y < 0.0f) {
-          if (!InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
-                           surface->vectors[1].x, surface->vectors[1].z) ||
-              !InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
-                           surface->vectors[0].x, surface->vectors[0].z) ||
-              !InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
-                           surface->vectors[2].x, surface->vectors[2].z)) {
-            continue;
+          if (InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
+                          surface->vectors[1].x, surface->vectors[1].z) &&
+              InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
+                          surface->vectors[0].x, surface->vectors[0].z) &&
+              InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
+                          surface->vectors[2].x, surface->vectors[2].z)) {
+            facing = 2;
           }
-          facing = 2;
-        } else {
+        }
+        if (facing == 0) {
           continue;
         }
         /* The height of the chosen plane under the point; keep the nearest
@@ -3805,47 +3806,42 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
         if (surface->normals[0].y > 0.0f) {
           side = InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
                              surface->vectors[1].x, surface->vectors[1].z);
-          if (side != 0) {
-            if (!InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
-                             surface->vectors[0].x, surface->vectors[0].z) ||
-                !InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
-                             surface->vectors[2].x, surface->vectors[2].z)) {
-              continue;
-            }
-          } else if (!InsideLineF(x, z, surface->vectors[3].x,
-                                  surface->vectors[3].z, surface->vectors[1].x,
-                                  surface->vectors[1].z) ||
-                     !InsideLineF(x, z, surface->vectors[2].x,
-                                  surface->vectors[2].z, surface->vectors[3].x,
-                                  surface->vectors[3].z)) {
-            continue;
+          plane = side;
+          if ((side != 0 &&
+               InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
+                           surface->vectors[0].x, surface->vectors[0].z) &&
+               InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
+                           surface->vectors[2].x, surface->vectors[2].z)) ||
+              (side == 0 &&
+               InsideLineF(x, z, surface->vectors[3].x, surface->vectors[3].z,
+                           surface->vectors[1].x, surface->vectors[1].z) &&
+               InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
+                           surface->vectors[3].x, surface->vectors[3].z))) {
+            facing = 1;
           }
-          facing = 1;
         } else if (surface->normals[0].y < 0.0f) {
           side = InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
                              surface->vectors[2].x, surface->vectors[2].z);
-          if (side != 0) {
-            if (!InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
-                             surface->vectors[1].x, surface->vectors[1].z) ||
-                !InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
-                             surface->vectors[0].x, surface->vectors[0].z)) {
-              continue;
-            }
-          } else if (!InsideLineF(x, z, surface->vectors[1].x,
-                                  surface->vectors[1].z, surface->vectors[3].x,
-                                  surface->vectors[3].z) ||
-                     !InsideLineF(x, z, surface->vectors[3].x,
-                                  surface->vectors[3].z, surface->vectors[2].x,
-                                  surface->vectors[2].z)) {
-            continue;
+          plane = side;
+          if ((side != 0 &&
+               InsideLineF(x, z, surface->vectors[0].x, surface->vectors[0].z,
+                           surface->vectors[1].x, surface->vectors[1].z) &&
+               InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
+                           surface->vectors[0].x, surface->vectors[0].z)) ||
+              (side == 0 &&
+               InsideLineF(x, z, surface->vectors[1].x, surface->vectors[1].z,
+                           surface->vectors[3].x, surface->vectors[3].z) &&
+               InsideLineF(x, z, surface->vectors[3].x, surface->vectors[3].z,
+                           surface->vectors[2].x, surface->vectors[2].z))) {
+            facing = 2;
           }
-          facing = 2;
-        } else {
+        }
+        if (facing == 0) {
           continue;
         }
         /* The height of the chosen plane under the point; keep the nearest
          * floor below and roof above. */
-        if (side == 0 && surface->normals[1].y != 0.0f) {
+        if (plane == 0 && surface->normals[1].y != 0.0f) {
           y = ((x - surface->vectors[3].x) * surface->normals[1].x +
                (z - surface->vectors[3].z) * surface->normals[1].z) /
               -surface->normals[1].y;
@@ -3954,19 +3950,25 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
       EShadNorm.y = eroof_normal.y;
       EShadNorm.z = eroof_normal.z;
     }
-  } else if (!(efloor_y > -2000000.0) ||
-             (floor_y > -2000000.0 && floor_y > efloor_y)) {
+  } else if (efloor_y > -2000000.0) {
+    if (floor_y > -2000000.0 && floor_y > efloor_y) {
+      eshadhit = 3;
+      EShadPoly = NULL;
+      EShadY = 2000000.0f;
+      EShadNorm.y = 1.0f;
+    } else {
+      EShadY = efloor_y;
+      eshadhit = 2;
+      EShadNorm.x = efloor_normal.x;
+      EShadPoly = efloor_poly;
+      EShadNorm.y = efloor_normal.y;
+      EShadNorm.z = efloor_normal.z;
+    }
+  } else {
     eshadhit = 3;
     EShadPoly = NULL;
     EShadY = 2000000.0f;
     EShadNorm.y = 1.0f;
-  } else {
-    EShadY = efloor_y;
-    eshadhit = 2;
-    EShadNorm.x = efloor_normal.x;
-    EShadPoly = efloor_poly;
-    EShadNorm.y = efloor_normal.y;
-    EShadNorm.z = efloor_normal.z;
   }
 
   if (roof_y < 2000000.0 && roof_normal.y < 0.0f &&

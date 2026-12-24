@@ -2479,9 +2479,9 @@ i32 GizmoFileReadName(char *name);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 // STUB: LEGOBATMAN 0x005dbd80
-// close (34 diff lines): our instance loop keeps 0 in esi (memset arg,
-// t != NULL, score/draw_flags/sa8 stores) where the orig uses immediates and
-// pushes skip's edi; the b11c/b11d else arm is also laid out differently.
+// close: from the memset to the draw_flags arms our instance loop keeps 0 in
+// esi (memset arg, t != NULL, score/draw_flags stores) where the orig pushes
+// skip's edi and stores immediates; the rest is loop alignment.
 i32 gizmoblowup_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZMOBLOWUP_s *dst_blowup = NULL;

@@ -58,6 +58,8 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
   `value`->ecx / old byte->edx; casts, types and compare order alone did not move it.
   A `return` counts the same way: `return 1;` closing the last `if` block as well as the
   function, though VC8 merges the two (0x0045fdf0; saga-pc's twin was a register off without it).
+  A shared tail written in both arms (`g = 0; BackupMenu();`) does it for a constant: 0 took EBX from the
+  byte constant 1 (0x00497c60).
 
 ## memset runs and `or reg, -1`
 
@@ -106,7 +108,8 @@ is referenced, minus pressure x weight where it only lives through; declaration 
   `i8` for `u8` and array indexing all leave the constant 1 the same candidate (0x00497c60).
 - [confirmed] **One local reused for two lifetimes scores the same** as two locals: each lifetime is its own
   candidate (0x004fdfa0).
-- [open] 0x00497c60: retail has 0 in EBX where we have the byte constant 1 (priority -4 against -13).
+- [confirmed] 0x00497c60: retail has 0 in EBX, not the byte constant 1 (priority -4 against -13): the closing
+  statements written in both arms give 0 the extra references (see the both-arms entry above).
 
 ## register allocation from expression spelling
 

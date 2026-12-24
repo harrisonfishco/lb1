@@ -982,8 +982,9 @@ struct Unk0040ca00Model {
 
 struct Unk0040ca00Def {
   char pad0[0x14];
-  u8 f14_0 : 7;
-  u8 f14_7 : 1; // 0x14 bit 7
+  u32 f14_0 : 7;
+  u32 f14_7 : 1; // 0x14 bit 7
+  u32 f14_8 : 24;
 };
 
 struct Unk0040ca00Obj {
@@ -999,9 +1000,10 @@ struct Unk0040ca00Obj {
   char pad1a8[0x1dc - 0x1a8];
   f32 radius; // 0x1dc
   char pad1e0[0x1fc - 0x1e0];
-  u8 f1fc_0 : 7;
-  u8 f1fc_7 : 1; // 0x1fc bit 7
-  char pad1fd[0x24d - 0x1fd];
+  u32 f1fc_0 : 7;
+  u32 f1fc_7 : 1; // 0x1fc bit 7
+  u32 f1fc_8 : 24;
+  char pad200[0x24d - 0x200];
   u8 b24d; // 0x24d
   char pad24e[0x254 - 0x24e];
   u8 b254; // 0x254
@@ -1035,7 +1037,7 @@ struct Unk0040ca00Obj {
   i16 id; // 0x15b0
 };
 
-// STUB: LEGOBATMAN 0x0040ca00
+// FUNCTION: LEGOBATMAN 0x0040ca00
 void FUN_0040ca00(WORLDINFO_s *world, Unk0040ca00Obj *obj) {
   i32 held;
   f32 x;
@@ -1044,11 +1046,7 @@ void FUN_0040ca00(WORLDINFO_s *world, Unk0040ca00Obj *obj) {
   i32 red;
   i32 green;
   i32 blue;
-  if (obj->f1fc_7 && obj->f1144 != NULL && obj->f1144->f14_7) {
-    held = 1;
-  } else {
-    held = 0;
-  }
+  held = obj->f1fc_7 && obj->f1144 != NULL && obj->f1144->f14_7;
   if (obj->state == 0x53) {
     GameAudio_PlaySfx(0xb1, &obj->pos, 0, 0);
     if (obj->model->animations[obj->animation] == NULL ||

@@ -6118,17 +6118,18 @@ struct NearestPlayerView {
   f32 NearestPlayerDist();
 };
 
-// STUB: LEGOBATMAN 0x005c6270
+// FUNCTION: LEGOBATMAN 0x005c6270
 f32 NearestPlayerView::NearestPlayerDist() {
   f32 a = 0.0f;
   __declspec(align(16)) NUVEC p;
-  __declspec(align(16)) NUVEC d;
   if (Player[0]) {
+    __declspec(align(16)) NUVEC d;
     p = Player[0]->position;
     NuVecSubInline(&d.x, &pos.x, &p.x);
-    a = NuFsqrt(NuVecDotInline(&d.x, &d.x));
+    a = NuFsqrt(d.y * d.y + d.x * d.x + d.z * d.z);
   }
   if (Player[1]) {
+    __declspec(align(16)) NUVEC d;
     p = Player[1]->position;
     NuVecSubInline(&d.x, &pos.x, &p.x);
     f32 b = NuFsqrt(NuVecDotInline(&d.x, &d.x));

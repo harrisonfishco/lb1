@@ -2060,7 +2060,7 @@ extern u8 *g_unk00aca594;
 void Hint_CancelCurrent(void);
 void MakeMenuPacket();
 
-// STUB: LEGOBATMAN 0x00497c60
+// FUNCTION: LEGOBATMAN 0x00497c60
 void FUN_00497c60(MENU *menu) {
   if (g_unk009c96fc <= 0.0f) {
     for (i32 i = 0; i < 2; i++) {
@@ -2081,9 +2081,12 @@ void FUN_00497c60(MENU *menu) {
           g_unk009cca78 = 1.5f;
           g_unk009c9708 += 1;
           PlaySfx("Shop_BuyCheat", 0);
+          g_unk009c9700 = 0;
+          BackupMenu();
+        } else {
+          g_unk009c9700 = 0;
+          BackupMenu();
         }
-        g_unk009c9700 = 0;
-        BackupMenu();
       }
     }
   }

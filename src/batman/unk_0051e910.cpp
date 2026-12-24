@@ -2469,7 +2469,7 @@ struct Unk00520530View {
   u8 Fn(i32 port, i32 player_index);
 };
 
-// STUB: LEGOBATMAN 0x00520530
+// FUNCTION: LEGOBATMAN 0x00520530
 u8 Unk00520530View::Fn(i32 port, i32 player_index) {
   char *base = (char *)this;
   i32 ports[4];
@@ -2486,9 +2486,9 @@ u8 Unk00520530View::Fn(i32 port, i32 player_index) {
              0x80);
   }
   SelectCfgView *v = (SelectCfgView *)this;
-  i32 key = player_index;
   PC_INPUT_CONFIG *config = NULL;
-  i32 search_key = key;
+  ports[player_index] = port;
+  i32 search_key = player_index;
   for (i32 attempt = 0; attempt < 3; ++attempt) {
     config = v->FindConfig(3, port, search_key);
     if (config != NULL) {
@@ -3989,7 +3989,7 @@ struct Unk522d00View {
 extern u8 g_unk0094c048;
 extern u8 g_unk009cff50;
 
-// STUB: LEGOBATMAN 0x00522be0
+// FUNCTION: LEGOBATMAN 0x00522be0
 void Unk522d00View::FUN_00522be0(KNOWNJOYPADMAPPINGS *records, i32 count,
                                  char *directory) {
   if (!g_unk0094c048) {
@@ -4006,8 +4006,9 @@ void Unk522d00View::FUN_00522be0(KNOWNJOYPADMAPPINGS *records, i32 count,
       fwrite(records, count * sizeof(*records), 1, file);
       fclose(file);
     }
-    if (count > 0) {
-      for (i = 0; i < count; ++i) {
+    i = 0;
+    if (count != 0) {
+      for (; i < count; ++i) {
         if (records[i].name[0] && g_unk009cff50) {
           ((InputRemapClass *)this)
               ->DebugSaveMappingAsText(directory, &records[i]);

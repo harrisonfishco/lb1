@@ -2436,12 +2436,14 @@ extern f32 g_unk00851084;
 
 struct __declspec(align(16)) Vec006130b0 { // VuVec
   f32 x, y, z, w;
+  Vec006130b0() {}
+  Vec006130b0(f32 a, f32 b, f32 c) {
+    x = a;
+    y = b;
+    z = c;
+  }
   Vec006130b0 operator*(f32 s) const {
-    Vec006130b0 r;
-    r.x = x * s;
-    r.y = y * s;
-    r.z = z * s;
-    return r;
+    return Vec006130b0(x * s, y * s, z * s);
   }
   Vec006130b0 &operator=(const Vec006130b0 &v) {
     x = v.x;
@@ -2491,10 +2493,11 @@ struct Obj6130b0 {
 };
 #define CUST006130B0 ((Cust6130b0 *)g_unk00acad34)
 static inline void Customiser_SetAnimation(i32 side, i32 animation) {
-  CUST006130B0->animation_packets[side].requested_animation = animation;
+  Cust6130b0 *chars = (Cust6130b0 *)CUSTOMISER_SLOTS->chars;
+  chars->animation_packets[side].requested_animation = animation;
 }
 
-// STUB: LEGOBATMAN 0x006130b0
+// FUNCTION: LEGOBATMAN 0x006130b0
 void FUN_006130b0(CustomiserOwnerView *world) {
 #define SAVE006130B0 ((Save006130b0 *)g_unk009c59d0)
   Cust6130b0 *customiser = CUST006130B0;
@@ -2539,8 +2542,8 @@ void FUN_006130b0(CustomiserOwnerView *world) {
       if (customiser->animation_state[side] > 0) {
         --customiser->animation_state[side];
       }
-      CUST006130B0->animation_packets[side].previous_animation =
-          CUST006130B0->animation_packets[side].animation_index;
+      Packet006130b0 *packet = &CUST006130B0->animation_packets[side];
+      packet->previous_animation = packet->animation_index;
       Obj6130b0 *object = (Obj6130b0 *)Unk_FindItemType_00610260(side);
       if (object != NULL) {
         Customiser_SetAnimation(side, object->animation);
