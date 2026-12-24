@@ -213,8 +213,6 @@ struct Unk00737dc0Scene {
 
 // GLOBAL: LEGOBATMAN 0x009a2344
 extern f32 g_unk009a2344;
-// GLOBAL: LEGOBATMAN 0x0085caec
-extern const f32 g_unk0085caec;
 // GLOBAL: LEGOBATMAN 0x029e3dc0
 extern Unk00737dc0Scene g_unk029e3dc0[];
 // GLOBAL: LEGOBATMAN 0x029df988
@@ -369,7 +367,7 @@ static void FUN_006f9820(Unk00737dc0Scene *obj, char skip_post) {
   if (obj->filter3c[6] == 0) {
     f32 d = v - 1.0;
     *(u32 *)&d &= 0x7fffffff;
-    if (g_unk0085caec > d) {
+    if (0.001f > d) {
       return;
     }
   }

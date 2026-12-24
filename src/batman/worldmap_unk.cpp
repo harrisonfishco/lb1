@@ -648,8 +648,6 @@ struct WMGrid {
   void FUN_0051a1e0(const VuVec &pos, i32 count, f32 alpha);
 };
 
-// GLOBAL: LEGOBATMAN 0x0085caec
-extern const f32 g_unk0085caec;
 // GLOBAL: LEGOBATMAN 0x0085f90c
 extern const f32 g_unk0085f90c;
 // GLOBAL: LEGOBATMAN 0x00945e70

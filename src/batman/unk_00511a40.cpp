@@ -65,8 +65,6 @@ extern const f64 g_unk00851130;
 extern const f64 g_unk00851088;
 extern const f32 g_unk00859ad4;
 extern const f32 g_unk00945a0c;
-// GLOBAL: LEGOBATMAN 0x0085caec
-static const f32 g_unk0085caec = 0.001f;
 extern const f32 g_unk00945a08;
 f32 SeekValF(f32 current, f32 target, f32 step);
 
@@ -107,13 +105,13 @@ void Unk00511b40::Update(f32 dt) {
   case 2:
     f1c = 5.0 * dt + f1c;
     f1c = g_unk00851088 < f1c ? 1.0f : f1c;
-    if (f1c == 1.0f && f8 <= g_unk0085caec)
+    if (f1c == 1.0f && f8 <= 0.001f)
       state = 0;
     fc = 0.0f;
     break;
   case 4:
     fc = 0.0f;
-    if (state == 4 && f8 <= g_unk0085caec)
+    if (state == 4 && f8 <= 0.001f)
       state = 0;
     break;
   }

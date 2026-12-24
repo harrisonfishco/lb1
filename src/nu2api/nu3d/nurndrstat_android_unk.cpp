@@ -217,8 +217,6 @@ static void SetDepthMode(i32 mode) {
 }
 // GLOBAL: LEGOBATMAN 0x00851018
 extern f64 g_unk00851018;
-// GLOBAL: LEGOBATMAN 0x0085caec
-extern f32 g_unk0085caec;
 // GLOBAL: LEGOBATMAN 0x0094e324
 extern u8 g_unk0094e324;
 // GLOBAL: LEGOBATMAN 0x009a195c
