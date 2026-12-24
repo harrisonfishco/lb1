@@ -16,6 +16,7 @@
 6e2520  # NuMemCheck
 70bf30  # after 70bd00's jump table
 73c8fa  # a lone ret after 73c770, the CRT follows
+7a4de8  # library code, unaligned, after 7a46d0's jump tables
 -69f220  # 69f110's catch block, 16-aligned by chance
 -70bf20  # 70bd00's jump table
 -69ab20  # 69aa50's switch case (jump table at 69ad88); ghidra calls it caseD_a
