@@ -192,6 +192,9 @@ def check(src, addr, name, ties):
 
 
 def main():
+    if sys.argv[1:2] in (["-h"], ["--help"]):
+        print(__doc__)
+        return
     if "--at" in sys.argv:
         os.environ["SPELL_AT"] = sys.argv[sys.argv.index("--at") + 1]
     goal = (lambda r: len(r.get("at", ()))) if wanted() else (lambda r: -r.get("slots", 0)) if "--slots" in sys.argv else (lambda r: 0)

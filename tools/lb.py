@@ -6,7 +6,7 @@
     tools/lb.py page 0xADDR N [puzzle] page N of a `row` (or `puzzle`) that did not fit in one output
     tools/lb.py why 0xADDR [0x...]     score, structural distance, idiom tags, differing spots with the source lines
     tools/lb.py more 0xADDR            the spots `why` had no room for
-    tools/lb.py asm 0xADDR FROM [TO]   the original's instructions from offset to offset, as `why` numbers them
+    tools/lb.py asm 0xADDR [FROM [TO]] the original's instructions from offset to offset, as `why` numbers them
     tools/lb.py def [FILE] NAME...     the types, functions, globals and macros of those names, whole
     tools/lb.py end FILE...            manifest line, bad relocations, clang-format
 
@@ -635,7 +635,7 @@ def more(addr):
     print((rest[:11000] or "`why` showed every spot") + ("\n[cut again: fix these first]" if len(rest) > 11000 else ""))
 
 
-def asm(addr, start, stop="ffffffff"):
+def asm(addr, start="0", stop="ffffffff"):
     start, stop = (int(x.lstrip("+"), 16) for x in (start, stop))
     out, size = [], 0
     for m in re.finditer(r"^([0-9a-f]{8})  [0-9a-f]+ +(\S.*)", tool("disasm", f"{addr:#x}", keep=10**6), re.M):
