@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_00593480.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nucore/common.h"
 #include "../nucore/nuthread.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
@@ -155,7 +156,8 @@ f32 NuTimeSeconds(NUTIME *t);
 i32 NuLanguageGet(void);
 void NuPadUpdatePads(void);
 void FUN_00594f50(f32 dt);
-void _NuFmvInitSubtitles(char *filename, u8 **mem, u8 *mem_end, u32 arg);
+void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
+                         u32 arg);
 
 // GLOBAL: LEGOBATMAN 0x00a94000
 extern void *g_unk00a94000_mtl;
@@ -217,7 +219,7 @@ i32 NuFmvPlayV(i32 option, ...) {
   NuFmvStreamPCBink *stream_raw;
   FmvSlot18 *slot_raw;
   NUTIME now, last, dt;
-  u8 *mem;
+  VARIPTR mem;
   f32 sx, sy;
   i32 st, skip, stopped;
 
@@ -313,20 +315,22 @@ i32 NuFmvPlayV(i32 option, ...) {
     slot->used = 0;
     return 0;
   }
-  mem = 0;
+  mem.void_ptr = 0;
   if (subs != 0) {
     NuStrCpy(subname, subs);
     NuStrCpy(NuStrRChr(subname, '.'), ".sub");
-    mem = (u8 *)slot->Alloc(0x19000, 0x10);
-    _NuFmvInitSubtitles(subname, &mem, mem + 0x19000, t.sub_arg);
+    mem.void_ptr = slot->Alloc(0x19000, 0x10);
+    VARIPTR mem_end;
+    mem_end.u8_ptr = mem.u8_ptr + 0x19000;
+    _NuFmvInitSubtitles(subname, &mem, mem_end, t.sub_arg);
   }
   i32 lang = NuLanguageGet();
   if (lang == 3)
     lang = 2;
   if (!stream->Open(path, lang, slot, g_unk00a94000, 6)) {
     Unk_FmvUnlockAll();
-    if (mem != 0)
-      slot->Free(mem);
+    if (mem.void_ptr != 0)
+      slot->Free(mem.u8_ptr);
     slot->Close();
     stream->open = 0;
     slot->used = 0;
@@ -379,8 +383,8 @@ i32 NuFmvPlayV(i32 option, ...) {
     NuPadUpdatePads();
     NuRndrSwapScreen(0);
   } while (st != 3);
-  if (mem != 0)
-    slot->Free(mem);
+  if (mem.void_ptr != 0)
+    slot->Free(mem.u8_ptr);
   g_unk00adf6fc = 0;
   stream->Close();
   stream->open = 0;

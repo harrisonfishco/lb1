@@ -2491,16 +2491,16 @@ struct Unk581730Eff {
   f32 f38;
 };
 
-// STUB: LEGOBATMAN 0x00581730
+// FUNCTION: LEGOBATMAN 0x00581730
 void FUN_00581730(i32 count) {
-  i32 i;
+  i32 first;
   i32 end;
   if (count < 1) {
-    i = 0;
+    first = 0;
     end = 0x200;
   } else {
-    i = g_unk00a29564;
-    end = i + count;
+    first = g_unk00a29564;
+    end = g_unk00a29564 + count;
     if (end >= 0x200) {
       end = 0x200;
       g_unk00a29564 = 0;
@@ -2508,7 +2508,7 @@ void FUN_00581730(i32 count) {
       g_unk00a29564 = end;
     }
   }
-  for (; i < end; i++) {
+  for (i32 i = first; i < end; i++) {
     if (edpp_ptls[i].instance_id != -1 &&
         g_unk00a0fa1c[edpp_ptls[i].page] != 0 &&
         edpp_ptls[i].effect_index != -1 &&
@@ -2516,25 +2516,32 @@ void FUN_00581730(i32 count) {
       Unk581730Eff *e = 0;
       f32 dist = 0.0f;
       if (g_unk009e8954[edpp_ptls[i].page] != 0) {
-        if (Unk_a28c9c_camera != 0) {
-          dist = NuVecDist(&edpp_ptls[i].position, Unk_a28c9c_camera, 0);
-        }
+        dist = Unk_a28c9c_camera != 0
+                   ? NuVecDist(&edpp_ptls[i].position, Unk_a28c9c_camera, 0)
+                   : 0.0f;
         e = ((Unk581730Eff **)debtab)[edpp_ptls[i].effect_index];
       }
+      i32 start = 0;
+      i32 stop = 0;
       if (edpp_ptls[i].instance_id == 99999) {
-        if (g_unk009e8954[edpp_ptls[i].page] == 0 ||
-            !(dist < e->f34 || (e->f38 > 0.0f && e->f38 < dist))) {
-          edpp_ptls[i].instance_id = -1;
-          edppStartSingleEffect(i);
-          if (edpp_ptls[i].instance_id == -1) {
-            edpp_ptls[i].instance_id = 99999;
-          }
+        start = 1;
+        if (g_unk009e8954[edpp_ptls[i].page] != 0 &&
+            (dist < e->f34 || (e->f38 > 0.0f && e->f38 < dist))) {
+          start = 0;
         }
-      } else if (g_unk009e8954[edpp_ptls[i].page] != 0) {
-        if (dist < e->f34 || (e->f38 > 0.0f && e->f38 < dist)) {
-          DebFree(&edpp_ptls[i].instance_id);
+      } else if (g_unk009e8954[edpp_ptls[i].page] != 0 &&
+                 (dist < e->f34 || (e->f38 > 0.0f && e->f38 < dist))) {
+        stop = 1;
+      }
+      if (start) {
+        edpp_ptls[i].instance_id = -1;
+        edppStartSingleEffect(i);
+        if (edpp_ptls[i].instance_id == -1) {
           edpp_ptls[i].instance_id = 99999;
         }
+      } else if (stop) {
+        DebFree(&edpp_ptls[i].instance_id);
+        edpp_ptls[i].instance_id = 99999;
       }
     }
   }

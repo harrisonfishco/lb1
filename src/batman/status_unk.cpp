@@ -282,8 +282,9 @@ void FUN_0047f770(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
   }
 }
 
-// Guess: retail reads a named constant somewhere in 0x0047ea60. Other 1.0f
-// sites in it match as well; with literals only, it does not.
+// Guess: retail reads a named constant somewhere in 0x0047ea60 and in
+// 0x00480420. Other 1.0f sites in them match as well; with literals only,
+// they do not.
 static const f32 kPanelZ = 1.0f;
 
 // FUNCTION: LEGOBATMAN 0x0047ea60
@@ -707,7 +708,7 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale,
 #define STATUS_RGBA(r, g, b, a)                                                \
   (((((((b) & 0xff) | ((a) << 8)) << 8) | ((g) & 0xff)) << 8) | ((r) & 0xff))
 
-// STUB: LEGOBATMAN 0x00480420
+// FUNCTION: LEGOBATMAN 0x00480420
 void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
   char text[256];
   if (current == 0) {
@@ -855,7 +856,7 @@ void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
                -((STATSPOSY - g_unk0094380c) *
                      NuSinApprox((i32)(slide * 16384.0)) +
                  g_unk0094380c),
-               1.0f, 0.6f, 0.6f, 0.6f, 0, g_unk00966b58, g_unk00966b5c,
+               kPanelZ, 0.6f, 0.6f, 0.6f, 0, g_unk00966b58, g_unk00966b5c,
                g_unk00ad1a08);
       }
       if (stage->type == 0x17) {
@@ -869,7 +870,7 @@ void FUN_00480420(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
                -((STATSPOSY - g_unk0094380c) *
                      NuSinApprox((i32)(slide * 16384.0)) +
                  g_unk0094380c),
-               1.0f, 0.6f, 0.6f, 0.6f, 0, g_unk00966b58, g_unk00966b5c,
+               kPanelZ, 0.6f, 0.6f, 0.6f, 0, g_unk00966b58, g_unk00966b5c,
                g_unk00ad1a08);
       }
     }

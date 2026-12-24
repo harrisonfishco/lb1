@@ -144,7 +144,8 @@ struct Owner004316f0 {
 struct Slot00430f60 {
   u8 pad0[0x40];
   f32 f40;
-  u8 flags;
+  char active : 1;
+  char sfx_played : 1;
   u8 pad45[0x48 - 0x45];
 };
 struct List00430f60 {
@@ -163,8 +164,9 @@ i32 List00430f60Add(List00430f60 *l, Src00430f60 *src) {
   if (l && src) {
     Slot00430f60 *p = l->items;
     for (i32 i = 0; i < l->count; i++, p++) {
-      if (!(p->flags & 1)) {
-        p->flags = (p->flags & 0xfd) | 1;
+      if (!p->active) {
+        p->active = 1;
+        p->sfx_played = 0;
         *(Src00430f60 *)p = *src;
         p->f40 = 0.0f;
         GameAudio_PlaySfx(0xb9, src->pos, 0, 0);
@@ -188,18 +190,18 @@ void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, Slot00430f60 *m);
 void FUN_00686340(numtx_s *m, i32 angle);
 void AddPartDebris(void *sys, i32 index, f32 *position);
 
-// STUB: LEGOBATMAN 0x00430ff0
+// FUNCTION: LEGOBATMAN 0x00430ff0
 void FUN_00430ff0(List00430f60 *l, f32 dt) {
   nuvec_s v;
   numtx_s m;
   if (l) {
     Slot00430f60 *p = l->items;
     for (i32 i = 0; i < l->count; i++, p++) {
-      if (p->flags & 1) {
+      if (p->active) {
         f32 t = dt + p->f40;
         p->f40 = t;
         if (t > 2.0f) {
-          p->flags &= 0xfe;
+          p->active = 0;
           v.x = -1.0f;
           v.y = g_unk0085241c;
           v.z = 0.0f;
@@ -247,7 +249,7 @@ void FUN_00431190(List00430f60 *l) {
   if (l) {
     Slot00430f60 *p = l->items;
     for (i32 i = 0; i < l->count; i++, p++) {
-      if (p->flags & 1) {
+      if (p->active) {
         f32 a;
         i32 ang;
         i32 fin = 0;
@@ -276,9 +278,9 @@ void FUN_00431190(List00430f60 *l) {
           a = NuSinApprox((i32)(x / 0.3f * 16384.0 + 32768.0) + 0x4000) + 1.0;
           ang = (i32)(a * 14563.0 + 1820.0);
         } else {
-          if (!(p->flags & 2)) {
+          if (!p->sfx_played) {
             sfx = 1;
-            p->flags |= 2;
+            p->sfx_played = 1;
           }
           a = 1.0f;
           fin = 1;

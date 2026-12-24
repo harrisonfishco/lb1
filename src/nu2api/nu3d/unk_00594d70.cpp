@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_00594d70.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "../nucore/common.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 
@@ -64,15 +65,15 @@ int _NuStrLen(const char *s);
 int _NuStrCpy(char *dst, const char *src);
 char *_NuStringTableGetByName(char *name);
 
-// STUB: LEGOBATMAN 0x00594dc0
-void _NuFmvInitSubtitles(char *filename, u8 **mem, SubEntry00594dc0 *buf) {
+// FUNCTION: LEGOBATMAN 0x00594dc0
+void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end,
+                         u32 arg) {
   SubPos00594dc0 pos;
   i32 from_strings;
   g_unk00a946a4 = 0.0f;
   from_strings = 0;
-  g_unk00a946b0 = (i32)buf;
+  g_unk00a946b0 = arg;
   g_unk00a946a0 = 0;
-  SubEntry00594dc0 *top = buf;
   if (filename != 0) {
     SubParser00594dc0 *p = _NuFParCreate(filename);
     if (p != 0) {
@@ -86,31 +87,35 @@ void _NuFmvInitSubtitles(char *filename, u8 **mem, SubEntry00594dc0 *buf) {
           FUN_006d3e80(p, &pos);
         }
       }
+      SubEntry00594dc0 *e = (SubEntry00594dc0 *)mem_end.void_ptr - 1;
       _NuFParGetLine(p);
       while (*p->line != 0) {
-        buf--;
-        buf->time = _NuFParGetFloatRDP(p);
+        e->time = _NuFParGetFloatRDP(p);
         _NuFParGetWord(p);
         if (from_strings != 0) {
-          buf->text = _NuStringTableGetByName(p->word);
+          e->text = _NuStringTableGetByName(p->word);
         } else {
           char *src = p->word;
-          char *dst = (char *)*mem;
-          *mem = (u8 *)(dst + _NuStrLen(src) + 1);
+          int len = _NuStrLen(src);
+          char *dst = mem->char_ptr;
+          mem->char_ptr = dst + len + 1;
           _NuStrCpy(dst, src);
-          buf->text = dst;
+          e->text = dst;
         }
         _NuFParGetLine(p);
         g_unk00a946a0++;
+        e--;
       }
       NuFParDestroy(p);
       i32 n = g_unk00a946a0;
       if (n != 0) {
-        SubEntry00594dc0 *dst = (SubEntry00594dc0 *)(((i32)*mem + 3) & ~3);
-        *mem = (u8 *)(dst + n);
-        g_unk00a946a8 = (f32 *)dst;
+        g_unk00a946a8 = (f32 *)((mem->addr + 3) & ~3u);
+        mem->addr = ((mem->addr + 3) & ~3) + n * 8;
+        SubEntry00594dc0 *dst = (SubEntry00594dc0 *)g_unk00a946a8;
+        SubEntry00594dc0 *s = (SubEntry00594dc0 *)mem_end.void_ptr;
         for (i32 i = 0; i < n; i++) {
-          dst[i] = top[-1 - i];
+          s--;
+          dst[i] = *s;
         }
         g_unk00a946ac = g_unk00a946a8;
       }

@@ -7434,26 +7434,24 @@ void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 f32 NuVecMag(nuvec_s *v);
 
-// STUB: LEGOBATMAN 0x006ac960
+// FUNCTION: LEGOBATMAN 0x006ac960
 f32 FUN_006ac960(BPSrc *p, BPCtx *ctx) {
-  BPNode *a = p->node;
-  if (a && a->link) {
-    BPLink *const &l = p->node->link;
-    BPEnt *pe = &ctx->ents[p->idx];
+  if (p->node && p->node->link) {
+    BPNode *a = p->node;
+    BPLink *l = p->node->link;
     nuvec_s v1, v2;
     v1.x = ctx->ents[l->idx].pos.x - ctx->ents[a->idx].pos.x;
     v1.y = ctx->ents[l->idx].pos.y - ctx->ents[a->idx].pos.y;
     v1.z = ctx->ents[l->idx].pos.z - ctx->ents[a->idx].pos.z;
-    v2.x = pe->pos.x - ctx->ents[a->idx].pos.x;
-    v2.y = pe->pos.y - ctx->ents[a->idx].pos.y;
-    v2.z = pe->pos.z - ctx->ents[a->idx].pos.z;
+    v2.x = ctx->ents[p->idx].pos.x - ctx->ents[a->idx].pos.x;
+    v2.y = ctx->ents[p->idx].pos.y - ctx->ents[a->idx].pos.y;
+    v2.z = ctx->ents[p->idx].pos.z - ctx->ents[a->idx].pos.z;
     NuVecNorm(&v1, &v1);
     NuVecNorm(&v2, &v2);
     NuVecScale(&v1, &v1, ctx->ents[a->idx].f10);
     NuVecScale(&v2, &v2, ctx->ents[a->idx].f10);
     NuVecSub(&v1, &v1, &v2);
-    f32 m = NuVecMag(&v1);
-    return ctx->ents[a->idx].f10 * 2.0f - m;
+    return NuVecMag(&v1) - ctx->ents[a->idx].f10 * 2.0f;
   }
   return 0.0f;
 }
@@ -7557,12 +7555,7 @@ extern "C" NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
 #define BEND (nodes[g->ents[cur->idx].ptrs[k]->b[sel]])
 #define BEEO (g->ents[g->ents[cur->idx].ptrs[k]->b[sel]])
 
-static __inline f32 BE0Cost(nuvec_s *a, nuvec_s *b, BE0Req *x) {
-  nuvec_s d;
-  return NuVecDist(a, b, &d) + x->f24;
-}
-
-// STUB: LEGOBATMAN 0x006acbe0
+// FUNCTION: LEGOBATMAN 0x006acbe0
 __int64 FUN_006acbe0(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
   BE0Pair *p0 = (BE0Pair *)dst->p0;
   BE0Req *x = (BE0Req *)dst->i4;
@@ -7576,7 +7569,6 @@ __int64 FUN_006acbe0(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
   BE0Node *n;
   nuvec_s t1;
   f32 d;
-  f32 corner;
   u32 e;
   u32 w;
   u32 m;
@@ -7588,10 +7580,10 @@ __int64 FUN_006acbe0(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
   l1.h = 0;
   l1.t = 0;
   for (i = 0; i < 2; i++) {
-    BE0List *list;
     nodes[q->b[i]].g =
         NuVecDist((nuvec_s *)&dst->v8, &g->ents[q->b[i]].pos, &t1);
-    nodes[q->b[i]].h = BE0Cost((nuvec_s *)&dst->v14, &g->ents[q->b[i]].pos, x);
+    nodes[q->b[i]].h = FUN_006ac930((Unk6ac930 *)q, (nuvec_s *)&dst->v14,
+                                    &g->ents[q->b[i]].pos);
     nodes[q->b[i]].prev = 0;
     nodes[q->b[i]].f14 = (nodes[q->b[i]].f14 & 0xfffffffd) | 1;
     nodes[q->b[i]].idx = q->b[i];
@@ -7602,7 +7594,7 @@ __int64 FUN_006acbe0(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
       if (w != 0 && (w & dst->i24) == 0) {
         continue;
       }
-      list = &l2;
+      NuListAppend(BE0L(l2), BE0N(&nodes[q->b[i]]));
     } else {
       if (i == 1) {
         h = BE0HEAD(l1);
@@ -7615,9 +7607,8 @@ __int64 FUN_006acbe0(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
         }
         break;
       }
-      list = &l1;
+      NuListAppend(BE0L(l1), BE0N(&nodes[q->b[i]]));
     }
-    NuListAppend(BE0L(*list), BE0N(&nodes[q->b[i]]));
   }
   cur = BE0HEAD(l2);
   if (cur == 0) {
@@ -7636,10 +7627,11 @@ __int64 FUN_006acbe0(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
           continue;
         }
         if ((BEND.f14 & 3) == 0) {
-          BEND.h = BE0Cost((nuvec_s *)&dst->v14, &BEEO.pos, x);
+          BEND.h = FUN_006ac930((Unk6ac930 *)g->ents[cur->idx].ptrs[k],
+                                (nuvec_s *)&dst->v14, &BEEO.pos);
           BEND.prev = cur;
           BEND.g = NuVecDist(&BEEO.pos, &g->ents[cur->idx].pos, &t1) + cur->g;
-          corner = FUN_006ac960((BPSrc *)&BEND, (BPCtx *)g);
+          f32 corner = FUN_006ac960((BPSrc *)&BEND, (BPCtx *)g);
           if (corner < BEND.g) {
             BEND.g += corner;
           } else {
@@ -7676,18 +7668,19 @@ __int64 FUN_006acbe0(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
             return *(__int64 *)&l1;
           }
           d = NuVecDist(&BEEO.pos, &g->ents[cur->idx].pos, &t1) + cur->g;
-          corner = FUN_006ac960((BPSrc *)&BEND, (BPCtx *)g);
+          f32 corner = FUN_006ac960((BPSrc *)&BEND, (BPCtx *)g);
           if (corner < d) {
             BEND.g += corner;
           } else {
             AIDebugUnk006a10b0();
           }
-          d += BE0Cost(&BEEO.pos, (nuvec_s *)&dst->v14, x);
+          d += FUN_006ac930((Unk6ac930 *)g->ents[cur->idx].ptrs[k], &BEEO.pos,
+                            (nuvec_s *)&dst->v14);
           if (d < BEND.h + BEND.g) {
             BEND.g = NuVecDist(&BEEO.pos, &g->ents[cur->idx].pos, &t1) + cur->g;
-            corner = FUN_006ac960((BPSrc *)&BEND, (BPCtx *)g);
-            if (corner < BEND.g) {
-              BEND.g += corner;
+            f32 new_corner = FUN_006ac960((BPSrc *)&BEND, (BPCtx *)g);
+            if (new_corner < BEND.g) {
+              BEND.g += new_corner;
             } else {
               AIDebugUnk006a10b0();
             }
@@ -7855,17 +7848,13 @@ struct Unk6addf0Set {
 };
 struct Unk6addf0Obj {
   char pad0[0x104];
-  i32 f104;
-  i32 f108;
-  i32 f10c;
+  nuvec_s v104;
   f32 f110;
   char pad1[0x158 - 0x114];
   Unk6addf0Set *set;
   Unk6addf0Sel *cur;
   char pad2[0x1b8 - 0x160];
-  i32 f1b8;
-  i32 f1bc;
-  i32 f1c0;
+  nuvec_s v1b8;
   f32 f1c4;
   char pad3[0x1d4 - 0x1c8];
   Unk6addf0Sel *sel;
@@ -7886,37 +7875,34 @@ struct Unk6adc10Obj {
 // GLOBAL: LEGOBATMAN 0x00ad4364
 extern i32 g_ad4364;
 
-// STUB: LEGOBATMAN 0x006ad960
+// FUNCTION: LEGOBATMAN 0x006ad960
 void FUN_006ad960(void *unused, AIPACKET *packet, APIOBJECT *object,
                   i32 checks) {
   AIPATH *path = packet->path_info.path;
-  AIPATHNODE *nodes = path->nodes;
   AIPATHCNX *connection = packet->fallback_path_info.connection;
-  AIPATHNODE *first = &nodes[connection->node_indices[0]];
-  AIPATHNODE *second;
   nuvec_s tmp;
-  __int64 hdr;
   Unk6ad660Dst dst;
   Unk6ad900Buf buf;
   if (NuVecDist(&object->position,
                 &path->nodes[connection->node_indices[0]].position,
-                &tmp) > first->radius) {
-    first = &path->nodes[connection->node_indices[0]];
+                &tmp) > path->nodes[connection->node_indices[0]].radius) {
     if (NuVecDist(&object->position,
-                  &nodes[connection->node_indices[1]].position,
+                  &path->nodes[connection->node_indices[1]].position,
                   &tmp) > path->nodes[connection->node_indices[0]].radius) {
       goto rebuild;
     }
   }
-  second = &path->nodes[connection->node_indices[1]];
-  if (!(NuVecDist(&object->position, &first->position, &tmp) >
-        second->radius) ||
-      !(NuVecDist(&object->position, &second->position, &tmp) >
-        path->nodes[connection->node_indices[1]].radius)) {
+  if (!(NuVecDist(&object->position,
+                  &path->nodes[connection->node_indices[0]].position,
+                  &tmp) > path->nodes[connection->node_indices[1]].radius) ||
+      !(NuVecDist(&object->position,
+                  &path->nodes[connection->node_indices[1]].position,
+                  &tmp) > path->nodes[connection->node_indices[1]].radius)) {
     goto arrived;
   }
 rebuild:
   if (packet->path_info.connection != packet->fallback_path_info.connection) {
+    __int64 hdr;
     packet->movement_stopping_distance = packet->fallback_stopping_distance;
     FUN_006ad660((Unk6ad660Src *)packet, &dst);
     memset(&buf, 0, sizeof(buf));
@@ -8005,21 +7991,21 @@ unsigned long __stdcall FUN_006adda0(void *param) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006addf0
+// FUNCTION: LEGOBATMAN 0x006addf0
 void FUN_006addf0(Unk6addf0Obj *unused, Unk6addf0Obj *self, nuvec_s *p,
                   i32 checks) {
   nuvec_s *pos = (nuvec_s *)((char *)p + 0x5c);
   Unk6addf0Sel *sel = self->sel;
   Unk6addf0Set *set = self->set;
-  Unk6addf0Ent *base = set->ents;
-  Unk6addf0Ent *e = &set->ents[sel->a];
-  Unk6addf0Ent *f;
   nuvec_s tmp;
-  if ((NuVecDistSqr(pos, &set->ents[sel->a].pos, &tmp) > e->radius &&
-       NuVecDistSqr(pos, &base[sel->b].pos, &tmp) >
-           (e = &set->ents[sel->a])->radius) ||
-      (NuVecDistSqr(pos, &e->pos, &tmp) > (f = &set->ents[sel->b])->radius &&
-       NuVecDistSqr(pos, &f->pos, &tmp) > set->ents[sel->b].radius)) {
+  if ((NuVecDistSqr(pos, &set->ents[sel->a].pos, &tmp) >
+           set->ents[sel->a].radius &&
+       NuVecDistSqr(pos, &set->ents[sel->b].pos, &tmp) >
+           set->ents[sel->a].radius) ||
+      (NuVecDistSqr(pos, &set->ents[sel->a].pos, &tmp) >
+           set->ents[sel->b].radius &&
+       NuVecDistSqr(pos, &set->ents[sel->b].pos, &tmp) >
+           set->ents[sel->b].radius)) {
     if (self->cur != self->sel) {
       i32 i;
       i32 free = -1;
@@ -8050,9 +8036,7 @@ void FUN_006addf0(Unk6addf0Obj *unused, Unk6addf0Obj *self, nuvec_s *p,
   }
   if (self->sel)
     self->cur = self->sel;
-  self->f104 = self->f1b8;
-  self->f108 = self->f1bc;
-  self->f10c = self->f1c0;
+  self->v104 = self->v1b8;
   self->f110 = self->f1c4;
 }
 
@@ -8994,19 +8978,43 @@ struct BugPitLerpVec {
   f32 x, y, z;
 };
 
-// Closest-segment search on a polyline: returns segment index + parameter along
-// the segment, or -10000 when no segment qualifies.
-struct BugPitPolyline {
-  char pad0[0x34];
-  i32 count;
-  char pad38[8];
-  char f40[0x40];
-  f32 *points; // 0x80, stride 16
-  f32 *dirs;   // 0x84, stride 16
-  char pad88[4];
-  f32 *cross_div; // 0x8c
-  f32 *dot_div;   // 0x90
+struct BioVec4 {
+  f32 x, y, z, w;
 };
+
+// Runtime form of a spline: bounds, centre, then the point, segment, normal and
+// length arrays that follow it in the same block.
+struct BioSpline {
+  BioVec4 min;    // 0x00
+  BioVec4 max;    // 0x10
+  BioVec4 centre; // 0x20
+  i32 size;       // 0x30
+  i32 count;      // 0x34
+  u32 loop : 1;   // 0x38
+  char *source_name;
+  char name[0x40];  // 0x40
+  BioVec4 *points;  // 0x80
+  BioVec4 *dirs;    // 0x84
+  BioVec4 *normals; // 0x88
+  f32 *length;      // 0x8c
+  f32 *length_sq;   // 0x90
+  i32 flags;        // 0x94
+  char pad98[8];
+};
+
+static inline void BioVec3Sub(BioVec4 &d, const BioVec4 &a, const BioVec4 &b) {
+  d.x = a.x - b.x;
+  d.y = a.y - b.y;
+  d.z = a.z - b.z;
+}
+
+static inline f32 BioVec3Dot(const BioVec4 &a, const BioVec4 &b) {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+static inline f32 BioVec3LenSq(const BioVec4 &v) {
+  return v.x * v.x + v.y * v.y + v.z * v.z;
+}
 
 // FUNCTION: LEGOBATMAN 0x006af990
 i32 FUN_006af990(i32 lo, i32 hi) {
@@ -9034,27 +9042,24 @@ extern const f32 g_unk00851070;
 // GLOBAL: LEGOBATMAN 0x008673a8
 extern const f32 g_unk008673a8;
 
+// Closest-segment search on a spline: returns segment index + parameter along
+// the segment, or -10000 when no segment qualifies.
 // STUB: LEGOBATMAN 0x006afa10
-f32 FUN_006afa10(void *o, AIVec *p, i32 a) {
-  BugPitPolyline *pl = (BugPitPolyline *)o;
+f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a) {
   f32 t[100];
   f32 u[100];
+  __declspec(align(16)) BioVec4 d;
   f32 best_t = 0.0f;
-  i32 n = pl->count - 1;
+  i32 n = s->count - 1;
   if (n > 100) {
-    AIDebugUnk006a10a0((char *)o + 0x40);
+    AIDebugUnk006a10a0(s->name);
   }
   for (i32 i = 0; i < n; i++) {
-    AIVec *pt = &((AIVec *)pl->points)[i];
-    AIVec *dir = &((AIVec *)pl->dirs)[i];
-    AIVec d;
-    d.x = p->x - pt->x;
-    d.y = p->y - pt->y;
-    d.z = p->z - pt->z;
-    f32 dot = dir->x * d.x + dir->y * d.y + dir->z * d.z;
-    t[i] = dot / pl->dot_div[i];
-    f32 c = d.x * dir->z - d.z * dir->x;
-    u[i] = NuFabs(c) / pl->cross_div[i];
+    BioVec3Sub(d, *(BioVec4 *)p, s->points[i]);
+    t[i] = BioVec3Dot(s->dirs[i], d) / s->length_sq[i];
+    f32 c = d.x * s->dirs[i].z - d.z * s->dirs[i].x;
+    c = NuFabs(c);
+    u[i] = c / s->length[i];
   }
   f32 best = 100.0f;
   i32 idx = -1;
@@ -9065,14 +9070,13 @@ f32 FUN_006afa10(void *o, AIVec *p, i32 a) {
       best_t = t[i];
     }
   }
-  for (i32 i = 0; i < n; i++) {
-    if (t[n - 1] > 1.0f && t[i] < 0.0f) {
-      AIVec *pt = &((AIVec *)pl->points)[i];
-      AIVec d;
-      d.x = p->x - pt->x;
-      d.y = p->y - pt->y;
-      d.z = p->z - pt->z;
-      f32 len = NuFsqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+  // Past the end of one segment and before the start of the next: the corner
+  // between them is the closest point.
+  i32 prev = n - 1;
+  for (i32 i = 0; i < n; prev = i++) {
+    if (t[prev] > 1.0f && t[i] < 0.0f) {
+      BioVec3Sub(d, *(BioVec4 *)p, s->points[i]);
+      f32 len = NuFsqrt(BioVec3LenSq(d));
       if (len < best) {
         best = len;
         idx = i;
@@ -9081,7 +9085,8 @@ f32 FUN_006afa10(void *o, AIVec *p, i32 a) {
     }
   }
   if (idx != -1) {
-    return (f32)idx + best_t;
+    f32 r = idx + best_t;
+    return r;
   }
   return -10000.0f;
 }
@@ -9325,7 +9330,7 @@ int BugPitSeqFrame(BugPitSeq *p, f32 t, BugPitFrame *out, int c) {
 
 // FUNCTION: LEGOBATMAN 0x006b0790
 int FUN_006b0790(BugPitSeq *p, AIVec *pos, BugPitFrame *out, int c) {
-  return BugPitSeqFrame(p, FUN_006afa10(p, pos, c), out, c);
+  return BugPitSeqFrame(p, FUN_006afa10((BioSpline *)p, pos, c), out, c);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b07c0
@@ -9343,7 +9348,7 @@ int BugPitSeqEval(BugPitSeq *p, f32 t, int a, int c) {
 
 // FUNCTION: LEGOBATMAN 0x006b0840
 int FUN_006b0840(BugPitSeq *p, AIVec *pos, int out, int c) {
-  return BugPitSeqEval(p, FUN_006afa10(p, pos, c), out, c);
+  return BugPitSeqEval(p, FUN_006afa10((BioSpline *)p, pos, c), out, c);
 }
 
 static __forceinline void BugPitSetPoint(BugPitVec4 *out, const BugPitVec3 &v,
@@ -9395,30 +9400,6 @@ void Unk_006b08c0(Unk6b08c0Set *set, nuvec_s *min, nuvec_s *max) {
   }
 }
 
-struct BioVec4 {
-  f32 x, y, z, w;
-};
-
-// Runtime form of a spline: bounds, centre, then the point, segment, normal and
-// length arrays that follow it in the same block.
-struct BioSpline {
-  BioVec4 min;    // 0x00
-  BioVec4 max;    // 0x10
-  BioVec4 centre; // 0x20
-  i32 size;       // 0x30
-  i32 count;      // 0x34
-  u32 loop : 1;   // 0x38
-  char *source_name;
-  char name[0x40];  // 0x40
-  BioVec4 *points;  // 0x80
-  BioVec4 *dirs;    // 0x84
-  BioVec4 *normals; // 0x88
-  f32 *length;      // 0x8c
-  f32 *length_sq;   // 0x90
-  i32 flags;        // 0x94
-  char pad98[8];
-};
-
 static inline void BioVec4Copy(BioVec4 &d, const BioVec4 &s) {
   d.x = s.x;
   d.y = s.y;
@@ -9437,16 +9418,6 @@ static inline void BioVec3Scale(BioVec4 &d, f32 s) {
   d.x *= k;
   d.y *= k;
   d.z *= k;
-}
-
-static inline void BioVec3Sub(BioVec4 &d, const BioVec4 &a, const BioVec4 &b) {
-  d.x = a.x - b.x;
-  d.y = a.y - b.y;
-  d.z = a.z - b.z;
-}
-
-static inline f32 BioVec3LenSq(const BioVec4 &v) {
-  return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
 // FUNCTION: LEGOBATMAN 0x006b0950
@@ -15824,7 +15795,7 @@ extern const f64 g_unk00851130;
 extern i32 g_unk0099e2c4;
 // GLOBAL: LEGOBATMAN 0x00867ec8
 extern const f64 g_unk00867ec8;
-f32 FUN_006afa10(void *o, AIVec *p, i32 a);
+f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a);
 
 // FUN_006af920 inlined.
 static __forceinline f32 BugPitRandRange(f32 lo, f32 hi) {
@@ -15983,7 +15954,7 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
     }
     if (bad && tries <= 1) {
       AIVec out;
-      f32 tt = FUN_006afa10(box, &p, 1);
+      f32 tt = FUN_006afa10((BioSpline *)box, &p, 1);
       if (tt < 0.0f) {
         tt = 0.0f;
       }
@@ -16086,7 +16057,8 @@ float *BugPitProcNode::FUN_006bd010(void *owner) {
     if (bad) {
       if (tries <= 1) {
         AIVec out;
-        if (BugPitSeqEval((BugPitSeq *)box, FUN_006afa10(box, &p, 1), (int)&out,
+        if (BugPitSeqEval((BugPitSeq *)box,
+                          FUN_006afa10((BioSpline *)box, &p, 1), (int)&out,
                           1)) {
           BugPitCopyVec(p, out);
         }
