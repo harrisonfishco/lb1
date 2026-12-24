@@ -48,7 +48,14 @@ Stack frame size, local ordering, dead parameter slots, and how local declaratio
 - [confirmed] **Struct/matrix locals at function scope vs an inner block** change how
   their stores interleave with argument pushes (and can stop a tail call).
 - [confirmed] **Dead locals matter**: an unused `T *p = &arr[i];` flipped base/index order
-  in the addressing (Signals_Load).
+  in the addressing (Signals_Load); dead initialisers in front of a pointer do too (0x632a00).
+- [confirmed] **Unexplained gaps between vectors**: a 16-byte aligned vector class with operators, and
+  locals of one kind as one array (`ends[2][2]`, `cnt[2]`) (0x5aa370).
+- [confirmed] **Same-named vectors are one per branch or one at function scope**; the frame size tells which
+  (0x632a00, 0x480420).
+- [confirmed] **A local in the wrong slot can be an existing variable reused** (`acceleration` also holds
+  gravity, 0x4cffa0).
+- [confirmed] **A body repeated in `if` / `else if`** adds the one reference that orders the rest (0x4d9330).
 - [confirmed] **Locals split into an inner block can share a stack slot** (NuFrameEnd).
 - [confirmed] **An initialised local array shares a later array's slot** unless its address is taken
   (0x64a130).

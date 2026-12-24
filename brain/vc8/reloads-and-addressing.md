@@ -67,6 +67,11 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
   A shared tail written in both arms (`g = 0; BackupMenu();`) does it for a constant: 0 took EBX from the
   byte constant 1 (0x00497c60).
 
+- [confirmed] **`obj->a = v; obj->pos = v;` with the full path** keeps the stores interleaved; a pointer local
+  forces them into order (0x00663fb0).
+- [confirmed] **`right`/`bottom` of a RECT built from globals, one register pair swapped**: `right = w;
+  bottom = h;` first, then `right += left; bottom += top;` (0x0052d450).
+
 ## memset runs and `or reg, -1`
 
 - [confirmed] **`memset(&node, 0, 8)`** is the `xor eax; mov; mov` that zeroes a list link.
@@ -106,6 +111,16 @@ higher priority chooses first and takes the first free of EAX, ECX, EDX, ESI, ED
 ESI, EDI, EBX, EBP). Priority is the sum over basic blocks of cost x pressure x loop weight where the value
 is referenced, minus pressure x weight where it only lives through; declaration order plays no part.
 
+- [likely] The same in numbers, from [c2scope](https://github.com/NoahBPeterson/c2scope) (MIT;
+  [`regalloc.md`](https://github.com/NoahBPeterson/c2scope/blob/main/docs/c2/regalloc.md) s3.2): priority of
+  `v` = sum over blocks using `v` of `2 * refs * P * w`, minus `P * w` for each block `v` only lives through;
+  `w` = 2^loop depth, `P` = distinct candidates used in that block, constants included.
+- [confirmed] **Two values with tied priority**: re-read a global instead of its local copy, or the full
+  member path instead of a local; each read moves the priority (0x00581730).
+- [confirmed] **`ebx`/`esi` swapped between a static and the local filled with it**: assign the static first
+  and the local from it, `dbg = expr; grid = dbg;` (0x0058cc00).
+- [confirmed] **Pointer, counter and `n` in rotated registers**: `n = 0` moved from just before the loop to
+  the start of the enclosing `if` takes one candidate out of the loop's entry block (0x00638900).
 - [confirmed] **The numbers add up as written**: in 0x006115a0 (22 stores of -1 through `this`) `this` has
   132 = 2 x 22 x 3 and the constant 66 = 1 x 22 x 3 (a constant costs 1 where a register can replace an
   immediate or memory operand). Retail gives the constant EAX, which needs it first; separate statements,

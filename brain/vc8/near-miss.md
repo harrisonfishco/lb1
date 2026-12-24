@@ -27,8 +27,9 @@ the diff shows. Right: what the source was. All seen on the address given.
 
 - [confirmed] **A byte field compared with `0xff` may be `i8` compared with `-1`**: the `cmp` bytes are the
   same, the registers of every constant are not (0 kept in `ebp`, `xor ebp,ebp; cmp edi,ebp`, where
-  ours uses immediates). The compares join the other `-1`s. Change every compare of the field
-  together: one alone scores far lower (0x0063a750).
+  ours uses immediates). The compares join the other `-1`s. All compares of the field together at
+  0x0063a750 (one alone scored far lower), but only some at 0x0043b970 and 0x0050cc30 (the `-1` entry
+  below).
 
 - [confirmed] **`fld; fcompp` where the original has `fcomp mem`, or a store that will not
   move past a `fld`**: the `extern` float in .rdata is a literal, `0.5f` (0x005d5e80,
@@ -52,7 +53,10 @@ the diff shows. Right: what the source was. All seen on the address given.
   The same when `fld1` sits above a `switch` and the original loads it in each case
   (0x0047d990).
 - [confirmed] **Neighbouring globals reloaded in the wrong order**: one array, `p[0..2]`
-  (0x0050d450).
+  (0x0050d450), or `Player[0]`/`Player[1]` of one declared array at every use (0x004e8430, 45.9 to exact).
+- [confirmed] **`mov r,[g]; mov r2,[g+4]; mov [t],r; fild [t]` where ours has `fild [g]`**: two
+  neighbouring globals copied as one struct, `Size size = *(Size *)&g;` (0x006f8c00, 93.5 to 99.0; a
+  `tex` local reused for both binds then closed it).
 - [confirmed] **A global pointer loaded again after a store to the global beside it**: both are
   members of one struct; reach both through it, in the inlined helpers too. Then write one
   `if (...) continue;` per test instead of a `||` chain (`CustomiserSlots`: 0x00612dd0,
@@ -65,12 +69,16 @@ the diff shows. Right: what the source was. All seen on the address given.
 - [confirmed] **Two constants (0 and 2) in each other's registers all the way**: a flag built in
   one `&&` chain. The original has an inline getter that returns twice, `if (p) return p->bit
   && p->q->state == 2; return 0;`. One of four sites was enough (0x00602830).
-- [confirmed] **`-1` kept in a register**: a `memset(x, -1, n)` near it does that (0x0043b970).
+- [confirmed] **A constant or local in `ebx` where the original keeps another value, or the frame 4 too
+  big, and an `i8`/`char` is tested against -1**: write one or two of those tests as `(u8)x != 0xff`
+  (same bytes, one use less of the constant -1), not all: 0x0043b970 needed 2 of 5 (and clears with a
+  loop, not a `memset`), 0x0050cc30 the pair in the loop. `c2trace.py registers --scratch` shows the
+  `const -1` line beating or tying with the value that should win.
 - [confirmed] **A byte or word compared with `0xff` / `0xffff`, registers off by one**: the field is
   signed and compared with `-1`. The `cmp` bytes are the same, but -1 is then one constant with the
   function's other `!= -1` tests and can take a register, which moves the rest (0x0063a750: -1 in ebx,
-  zero to ebp; 0x00420770, 94.1 to exact). Change all compares and stores of the field in the function
-  together; one alone can score lower. `tools/permute.py --each signs` does it; `(i8)x == -1` in a lead
+  zero to ebp; 0x00420770, 94.1 to exact). Try all compares and stores of the field together, then mixes:
+  some functions want only some (above). `tools/permute.py --each signs` does it; `(i8)x == -1` in a lead
   is better written as the field's type once its other users are checked. The other way round too: an
   `i16` compared with -1 can be `u16` with `0xffff` (0x00440fd0, 70.9 to 74.2).
 - [confirmed] **Two bits of one word tested, registers off**: `f & 0xa00` and `(f & 0x200) || (f & 0x800)`
@@ -106,8 +114,8 @@ the diff shows. Right: what the source was. All seen on the address given.
   in both sub-branches (0x00659d40).
 - [confirmed] **Two callee-saved registers swapped, or one register off down a whole
   function**: the statement after an `if` written at the end of both arms (`return 1;`,
-  `if (!pos) return e;`, `o->slot = -1;`, `h.scene = p;`). The copies merge again but
-  count twice in the register priorities (0x0045fdf0, 0x00615490, 0x00637200, 0x0073b110,
+  `if (!pos) return e;`, `o->slot = -1;`, `h.scene = p;`, `k = 2;`). The copies merge again but
+  count twice in the register priorities (0x0045fdf0, 0x005aa370, 0x00615490, 0x00637200, 0x0073b110,
   0x0073b270). Or one read of a local spelled as the load it came from, `t = a[15];
   if (a[15] != 0)` (0x0070b740). The same respelling can fix the operand order of an
   x87 `fadd` (0x004883b0). `tools/permute.py --each copy_tail,reload` tries every such
@@ -135,6 +143,28 @@ the diff shows. Right: what the source was. All seen on the address given.
   mask expression (0x005cc3e0).
 
 ## loads
+- [confirmed] **One `i*4` offset shared by `Player[i]` and a field array of a global struct, ours walks a
+  pointer**: declare the global with its real struct type (not `extern u32` and a cast) and read
+  `Player[i]` at every use; either alone does nothing (0x0064d2c0, 98.7 to exact).
+- [confirmed] **`movzx dx,al; movzx ebp,dx`, then `push ebp` with no extension**: the variable is a plain
+  `i16` everywhere, callee included; `i32` with casts adds a third `movzx` (0x0045c1d0).
+- [confirmed] **`movsx ebx,ax` before a call, `add ebx,-1` after it**: `u32 n = p->count;` (an `i16`) before
+  the call, then `f() % (n - 1)`; `count - 1` gives `sub` (0x00666a30).
+- [confirmed] **A flock function far off**: every access as `f->creatures[i].field`, vectors as `nuvec_s`
+  through the `NuVec*Inline` helpers, `i32` counters against a `u16` count (0x00666a30, 86 to 97.6).
+- [confirmed] **Struct copy as load/load/store pairs where ours is strictly load/store**: `if {..} else
+  {..}`, not `if {..; continue;}`; the source pointer was set in another block (0x006f3fe0).
+- [confirmed] **A local passed by address: the original keeps it in `eax` and stores it right before the
+  call**: copy it (`i32 face = corner;`), pass `&face`, index with `corner` (0x00702e00, 92.9 to exact).
+- [confirmed] **Two zero stores to a local struct, each with its own `xor`**: the struct is a by-value
+  copy (inlined helper's parameter, or `T key = init;`), not the filled one (0x007a46d0).
+- [confirmed] **`lea ebp,[edi+0x10]` above a `switch`, used once after it, ours sinks it**: a single-use
+  address is sunk, so it had a second use folded into another operand (the `switch` read the next array
+  through it, 0x0052c230).
+- [confirmed] **`mov ebp,20` for a `div`, then the register stored, ours stores the immediate**: the `% 20`
+  came first, `u32 next = (k + 1) % 20;` in front of the store and used twice (0x0052c230).
+- [confirmed] **A mask of a value just proved 0 kept, ours folds it**: `if (x != 0) {..} if (x == 0) {..}`,
+  not `else`. `xor edx,edx; mov dh,bh; mov dl,[p]`: do the `or` inside the loop that uses it (0x006d4c20).
 - [confirmed] **Two scratch registers swapped before a call**: a `VARIPTR` passed by value from a
   local, not a `u32` (0x00736e20).
 - [confirmed] **`ecx` reloaded, or not, after a call**: VC8 keeps `ecx` across a same-file callee it
@@ -235,6 +265,18 @@ the diff shows. Right: what the source was. All seen on the address given.
   fixed a colour swap (0x006ed040).
 
 ## loops and branches
+- [confirmed] **A pointer set early loses its register to a loop temporary**: keep the early local and copy
+  it to a second one right before the loop (0x006e6920, 64.0 to 97.6).
+- [confirmed] **A counted loop whose `jle` also skips the final `mov [global],reg`**: the global is the
+  counter, `g = 0; for (..) g++;` (0x0066b400).
+- [confirmed] **A box test where only the max tests load the extent before the centre**: read the centre
+  through `nuvec_s *center` there, the full path in the min tests (0x0066b400).
+- [confirmed] **A loop counter's `sub` in the wrong place, and moving it swaps two registers**: the sum in a
+  local, then the counter steps, then `size += level_size;` (0x006e6490).
+- [confirmed] **`add esp` and a store swapped in a shared `switch` arm**: one identical body per `case`
+  label (0x0052c230).
+- [confirmed] **A later branch's pointer in the wrong register**: that branch declares its own block-scoped
+  local, the earlier one stays at function scope (0x00663fb0).
 - [confirmed] **A cast pointer tested before it is stored**: write the cast expression out in the
   early-out tests and assign the local only after them (0x005cb1f0).
 - [confirmed] **A compare hoisted above a run of plane stores**: one row pointer per plane
@@ -413,9 +455,10 @@ the diff shows. Right: what the source was. All seen on the address given.
   after it, not a `return` in each arm (0x00737780).
 - [confirmed] **Frame 4 short, temporaries in the parameter's home slot, and a `void *vp` cast into a
   local**: give the parameter its real type and drop the local (0x0065bed0).
-- [likely, cause unknown] **Frame 4 short, temporaries in a dead parameter's home slot**: `void
-  *&ref = param;` first in the body keeps the slot and was exact, but nobody writes that; left a
-  STUB (0x005d7a10). Passing the parameter by reference to inline helpers does not keep it.
+- [confirmed] **Frame 4 short, temporaries in a dead parameter's home slot**: c2 lends the slot only if a
+  read of the parameter that is not an argument dominates the exit, so an early `return` before that
+  read is missing, even one c2 deletes (`if (header == 0) return;` after an inlined alloc that read
+  through `header` leaves no code; 0x005d7a10).
 - [confirmed] **A parameter's home slot lent to temporaries in ours only**: cast it
   (`T *c = (T *)p;`) after the first early return, not at the top (0x0061ce10).
 - [confirmed] **A large frame with several matrix users**: declare the matrices once at the top of

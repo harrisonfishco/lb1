@@ -102,6 +102,9 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
 
 ## matching a caller whose callee is elsewhere or unwritten
 
+- [confirmed] **"Stack operands off" from the entry on**: a parameter is missing (0x594dc0).
+- [confirmed] **A `static` callee's parameter order sets the caller's `push`/`lea` order** (0x709970).
+- [confirmed] **A parameter arrives in `ebp` at entry**: the function is `static` in the original (0x4e8430).
 - [confirmed] **`static` changes the code even when the arguments stay on the
   stack**: it shifts the register allocation of the function itself. Try it on
   any near stub. If nothing in the file calls it, add `static` plus an

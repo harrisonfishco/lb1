@@ -80,8 +80,21 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
   `if (...) continue;` between them (0x5c09f0). The permuter's `best 100.0` without `exact`
   was this one; try its patch by hand.
 
+- [confirmed] **`jne A; jmp B` where the original has `je B; jmp A`, on a flag tested in two arms**: one `&&`
+  chain naming the flag twice, `((x && y) || f) && (f || z ..)`; the second test is threaded away
+  (0x0042e500, 97.1 to exact).
+- [confirmed] **One `x |= bit` shared by some paths and copied in others**: set `hit = 1` in each path and do
+  the work once under `if (hit)` (0x0059ab00, 97.4 to exact).
+- [confirmed] **Several `goto cleanup` guards into one exit, split cut differently**: make one guard a nested
+  positive `if`, another an `else { goto cleanup; }` (0x0059b990).
+
 ## if/else layout and tail merging
 
+- [confirmed] **A small `else` block laid behind the big arm**: set `state` 0/1/2 in the chain, then
+  `if (state == 1) {..} else if (state == 2) {..}`; a store ending both inner arms goes once behind them
+  (0x0059ab00, 94.5 to 97.4).
+- [confirmed] **Identical stores before several returns, all from one scratch register**: one shared store
+  at the end (0x006e6920).
 - [confirmed] **Branch order is source order.** `x = a; if (c) x = b;` and
   `if (c) return b; return a;` are the same program and different bytes.
 - [confirmed] **Two calls in if/else with different string arguments tail-merge** into
@@ -116,6 +129,11 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
 
 ## values from a condition (`sete`, `?:`, flags)
 
+- [confirmed] **`x = x >> 1 >= 1 ? x >> 1 : 1`** gives store, `jae`, store 1; the `< 1 ? 1 :` form gives `jb`
+  (0x006e6920).
+- [confirmed] **`cmp eax,-1` kept after an arm that sets a known constant, ours jumps past it**: the
+  constant was not assigned but listed like its siblings (`list[n++] = 0x123`); VC8 folds `list[0]` back
+  only after it has threaded the jumps (0x0043cd40).
 - [confirmed] **`a || b` as 0 or 1 with the 1 first** (`je one; jne zero; one: mov eax,1; jmp; zero: xor
   eax,eax`; ours has the `xor` first): an inline helper with `if ((a || b) != 0) return 1; else return 0;`.
   `return a || b`, `?:` and a plain `if (a || b)` all put the 0 first (0x0040d7a0).
