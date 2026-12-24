@@ -936,7 +936,7 @@ void Hint_SetComplete(i32 id);
 void AddShoveObject(nuhspecial_s *special, i16 platform_id);
 
 // Mac: UpdatePushBlocks. Snaps, pushes, drops and animates every block.
-// STUB: LEGOBATMAN 0x0060a410
+// FUNCTION: LEGOBATMAN 0x0060a410
 void PushBlocks_Update(void *world_ptr, void *unused, f32 dt) {
   // GLOBAL: LEGOBATMAN 0x0096306c
   static f32 snap_time = 0.5f;
@@ -1007,7 +1007,8 @@ void PushBlocks_Update(void *world_ptr, void *unused, f32 dt) {
           f32 y = p->snap_positions[j].y - position->y;
           z = p->snap_positions[j].z - position->z;
           f32 y_squared = y * y;
-          if (!((f64)x * x + y_squared + (f64)z * z < (f64)p->f40 * p->f40)) {
+          if (((f64)x * x + y_squared + (f64)z * z < (f64)p->f40 * p->f40) ==
+              0) {
             continue;
           }
           if (FUN_0060a2f0(world, p, &p->snap_positions[j], index) != 0) {

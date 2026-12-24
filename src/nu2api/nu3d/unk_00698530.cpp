@@ -17,22 +17,6 @@ void Unk_InlineUser_00698530(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include <stdlib.h>
 #include <string.h>
 
-struct Unk699cc0Varip {
-  char pad0[4];
-  u32 pos;
-};
-
-struct Unk699cc0 {
-  u32 buffer;
-  i32 length;
-  i32 capacity;
-  u8 owns;
-  __declspec(noinline) Unk699cc0(Unk699cc0Varip *buf, i32 size);
-  ~Unk699cc0();
-};
-
-#include <string.h>
-
 struct ShaderConditionNode {
   ShaderConditionNode *left;
   ShaderConditionNode *right;
@@ -64,10 +48,10 @@ struct PreInterpretorEntry {
   PreInterpretorEntry() : flag(0), value(0) {}
 };
 
-// Unk699cc0 as the original sees it here: a ctor defined elsewhere, so it may
-// throw.
+// ShaderCompilerBufferAllocator as the original sees it here: a ctor defined
+// elsewhere, so it may throw.
 struct Unk699cc0View {
-  Unk699cc0View(Unk699cc0Varip *buf, i32 size);
+  Unk699cc0View(VirtualStackAllocator &memory, i32 size);
   ~Unk699cc0View();
   u32 pad[4];
 };
@@ -98,7 +82,7 @@ public:
 // FUNCTION: LEGOBATMAN 0x00698550
 PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
     : pool_a((int *)&alloc, 0x4000), pool_b((int *)&alloc, 0x4800),
-      buf((Unk699cc0Varip *)&alloc, 0x100) {
+      buf(alloc, 0x100) {
   fa8c = 0;
   ShaderLexicalClassesInit();
   fa68 = lang;
@@ -859,15 +843,17 @@ void Unk699740Interp::Expand(Unk6999b0Node *node, Unk699740Out *out) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00699cc0
-Unk699cc0::Unk699cc0(Unk699cc0Varip *buf, i32 size) {
+__declspec(noinline)
+ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(
+    VirtualStackAllocator &memory, i32 size) {
   i32 s = size;
   i32 align = (s < 0x10) ? s : 0x10;
-  u32 p = (buf->pos + align - 1) & ~(align - 1);
-  buf->pos = p + s;
-  buffer = p;
+  u32 p = ((u32)memory.cursor + align - 1) & ~(align - 1);
+  memory.cursor = (u8 *)(p + s);
+  data = (char *)p;
   capacity = s;
   length = 0;
-  owns = 0;
+  owns_memory = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00699d00

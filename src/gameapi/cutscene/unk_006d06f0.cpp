@@ -573,6 +573,32 @@ struct CutUpdateScene_s {
   u8 pad3c[4];
   u8 last_stream; // 0x40
 };
+enum CutInstFlag_e {
+  CUT_INST_ADVANCING = 0x1,
+  CUT_INST_PLAYING = 0x2,
+  CUT_INST_PAUSED = 0x4,
+  CUT_INST_LOOP = 0x8,
+  CUT_INST_PING_PONG = 0x10,
+  CUT_INST_HOLD_FIRST_FRAME = 0x20,
+  CUT_INST_AUTO_START = 0x40,
+  CUT_INST_VISIBLE = 0x400,
+  CUT_INST_SUSPENDED = 0x800,
+  CUT_INST_ENDED = 0x1000,
+  CUT_INST_REVERSE = 0x40000,
+  CUT_INST_NEXT_STREAM_READY = 0x8000000,
+  CUT_INST_STREAM_BUFFER_1 = 0x10000000,
+  CUT_INST_STREAMED = 0x20000000,
+  CUT_INST_SKIPPING = 0x40000000
+};
+enum CutPlayFlag_e {
+  CUT_PLAY_SKIPPABLE = 0x10,
+  CUT_PLAY_SFX_FIXUP = 0x20,
+  CUT_PLAY_HOLD_LAST_FRAME = 0x40,
+  CUT_PLAY_STREAM_LOADING = 0x80,
+  CUT_PLAY_LOCK_PLAYER = 0x200,
+  CUT_PLAY_STREAM_SKIP = 0x400,
+  CUT_PLAY_CAMERA_CHANGED = 0x1000
+};
 struct CutUpdateInst_s {
   CutUpdateInst_s *next; // 0x00
   u8 pad4[0x18 - 4];
@@ -584,7 +610,7 @@ struct CutUpdateInst_s {
   f32 bounds_max[3];             // 0x78
   f32 radius_squared;            // 0x84
   union {
-    i32 flags_88;
+    u32 flags_88; // CutInstFlag_e
     struct {
       u32 advancing : 1;        // 0x1
       u32 playing : 1;          // 0x2
@@ -608,7 +634,7 @@ struct CutUpdateInst_s {
     };
   };
   union {
-    u32 flags_8c;
+    u32 flags_8c; // CutPlayFlag_e
     struct {
       i32 skip_frames : 4;
       u32 skippable : 1;       // 0x10
@@ -637,16 +663,17 @@ struct CutUpdateInst_s {
   u8 padc4[0xd8 - 0xc4];
   u16 skip_countdown; // 0xd8
   u8 padda[5];
-  u8 stream_index;          // 0xdf
-  f32 accumulated_duration; // 0xe0
-  f32 elapsed;              // 0xe4
-  f32 alpha;                // 0xe8
-  void *pending_stream;     // 0xec
+  u8 stream_index;               // 0xdf
+  f32 accumulated_duration;      // 0xe0
+  f32 elapsed;                   // 0xe4
+  f32 alpha;                     // 0xe8
+  void *volatile pending_stream; // 0xec, volatile in saga-pc's header too
   u8 padf0[4];
   CutUpdateInst_s *queued_stream_instance; // 0xf4
 };
 extern CutUpdateInst_s *g_cutNodeList_ad7534;
-extern i32 g_cutCounter_ad754c;
+// GLOBAL: LEGOBATMAN 0x00ad754c
+static i32 g_cutCounter_ad754c = 0;
 extern i32 g_cutAnyFlagged_ad7540;
 extern i32 g_cut_ad756c;
 extern i32 g_cut_ad7570;
@@ -794,10 +821,10 @@ static void CutSceneTriggerSysUpdate(CutUpdateInst_s *instance, f32 frame) {
   }
 }
 
-// Per-frame update of one cutscene instance.
+// Queues the other stream buffer for loading; 0 if a load is still pending.
 static inline i32 CutSceneSwapStreamBuffers(CutUpdateInst_s *instance,
                                             i32 force) {
-  if (instance->stream_loading && force == 0) {
+  if ((instance->flags_8c & CUT_PLAY_STREAM_LOADING) != 0 && force == 0) {
     Unk_006c8d50(instance->scene->filename);
     return 0;
   }
@@ -805,26 +832,28 @@ static inline i32 CutSceneSwapStreamBuffers(CutUpdateInst_s *instance,
     Unk_006c8d50(instance->scene->filename);
     return 0;
   }
-  if (instance->active_stream_buffer) {
-    instance->active_stream_buffer = 0;
+  if ((instance->flags_88 & CUT_INST_STREAM_BUFFER_1) != 0) {
+    instance->flags_88 &= ~CUT_INST_STREAM_BUFFER_1;
     instance->pending_stream = instance->stream_buffers[1];
   } else {
-    instance->active_stream_buffer = 1;
+    instance->flags_88 |= CUT_INST_STREAM_BUFFER_1;
     instance->pending_stream = instance->stream_buffers[0];
   }
   Unk_006c8d50(instance->scene->filename);
   return 1;
 }
 
-// STUB: LEGOBATMAN 0x006d14e0
+// Per-frame update of one cutscene instance.
+// FUNCTION: LEGOBATMAN 0x006d14e0
 void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
                   f32 elapsed) {
   f32 overflow;
   f64 end_frame;
-  instance->camera_changed = 0;
+  instance->flags_8c &= ~CUT_PLAY_CAMERA_CHANGED;
   instance->synchro = g_cutCounter_ad754c;
   CutUpdateScene_s *scene = instance->scene;
-  if ((instance->flags_88 & 0x800) != 0 || (scene->flags & 8) != 0) {
+  if ((instance->flags_88 & CUT_INST_SUSPENDED) != 0 ||
+      (scene->flags & 8) != 0) {
     return;
   }
   instance->elapsed = elapsed;
@@ -839,25 +868,29 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
       g_unk00ad75c0(instance);
     }
   }
-  instance->skipping = 0;
-  if (instance->skip_countdown != 0 && !instance->advancing &&
+  instance->flags_88 &= ~CUT_INST_SKIPPING;
+  if (instance->skip_countdown != 0 &&
+      (instance->flags_88 & CUT_INST_ADVANCING) == 0 &&
       instance->skip_frames != 0) {
     instance->skip_frames--;
-    instance->skipping = 1;
+    instance->flags_88 |= CUT_INST_SKIPPING;
     paused = 1;
   }
-  if (!instance->playing) {
-    if (instance->advancing || !instance->auto_start) {
+  if ((instance->flags_88 & CUT_INST_PLAYING) == 0) {
+    if ((instance->flags_88 & CUT_INST_ADVANCING) != 0 ||
+        (instance->flags_88 & CUT_INST_AUTO_START) == 0) {
       return;
     }
     instNuGCutSceneStart((instnugcutscene_s *)instance);
   }
-  if ((scene->flags & 8) != 0 && !instance->next_stream_ready) {
+  if ((scene->flags & 8) != 0 &&
+      (instance->flags_88 & CUT_INST_NEXT_STREAM_READY) == 0) {
     return;
   }
   if (instance->scene->version >= 2) {
-    if (instance->streamed && g_cutSceneLoadingInstance_ad7578 == NULL &&
-        !instance->next_stream_ready &&
+    if ((instance->flags_88 & CUT_INST_STREAMED) != 0 &&
+        g_cutSceneLoadingInstance_ad7578 == NULL &&
+        (instance->flags_88 & CUT_INST_NEXT_STREAM_READY) == 0 &&
         instance->stream_index != instance->saved_scene->last_stream) {
       g_cutSceneLoadingInstance_ad7578 = instance;
     } else if (instance->queued_stream_instance != NULL &&
@@ -868,40 +901,40 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
     }
   }
   instNuGCutSceneClipTest((SwClipInstance *)instance);
-  if (!instance->visible) {
+  if ((instance->flags_88 & CUT_INST_VISIBLE) == 0) {
     return;
   }
-  if (instance->paused_flag) {
+  if ((instance->flags_88 & CUT_INST_PAUSED) != 0) {
     paused = 1;
   }
-  if ((g_unk00ad7580 != 0 || instance->skippable) && scene->version >= 2 &&
-      (scene->flags & 1) != 0) {
+  if ((g_unk00ad7580 != 0 || (instance->flags_8c & CUT_PLAY_SKIPPABLE) != 0) &&
+      scene->version >= 2 && (scene->flags & 1) != 0) {
     if (skip != 0) {
-      instance->stream_skip = 1;
+      instance->flags_8c |= CUT_PLAY_STREAM_SKIP;
     } else {
       g_cut_ad7570 = 1;
     }
-  } else if (instance->skippable) {
+  } else if ((instance->flags_8c & CUT_PLAY_SKIPPABLE) != 0) {
     if (skip != 0) {
       instance->current_frame =
-          scene->duration - 1.0 - instance->rate * elapsed;
+          scene->duration - 1.0 - (instance->rate * elapsed);
       g_cut_ad7574 = 1;
     } else {
       g_cut_ad7570 = 1;
     }
   }
-  if (instance->lock_player) {
+  if ((instance->flags_8c & CUT_PLAY_LOCK_PLAYER) != 0) {
     g_cut_ad757c = 1;
   }
-  if (instance->advancing) {
+  if ((instance->flags_88 & CUT_INST_ADVANCING) != 0) {
     if (paused == 0) {
       instance->current_frame += instance->rate * elapsed;
-      if (instance->stream_skip) {
+      if ((instance->flags_8c & CUT_PLAY_STREAM_SKIP) != 0) {
         Unk_006cf6b0(instance, elapsed);
       }
       if (instance->current_frame < 1.0f) {
-        if (instance->ping_pong) {
-          if (instance->loop) {
+        if ((instance->flags_88 & CUT_INST_PING_PONG) != 0) {
+          if ((instance->flags_88 & CUT_INST_LOOP) != 0) {
             if (instance->rate < 0.0f) {
               instance->rate = -instance->rate;
             }
@@ -911,8 +944,8 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
               overflow = 1.0f - instance->current_frame;
               instance->repeat_count--;
               instNuGCutSceneStart((instnugcutscene_s *)instance);
-              instance->advancing = 1;
               instance->current_frame += overflow;
+              instance->flags_88 |= CUT_INST_ADVANCING;
             } else if (instance->chained_instance != NULL) {
               overflow = 1.0f - instance->current_frame;
               FUN_006d1300((CutEndInst_s *)instance);
@@ -929,7 +962,7 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
               return;
             }
           }
-        } else if (instance->hold_first_frame) {
+        } else if ((instance->flags_88 & CUT_INST_HOLD_FIRST_FRAME) != 0) {
           instance->current_frame = 1.0f;
         } else {
           FUN_006d1300((CutEndInst_s *)instance);
@@ -940,14 +973,14 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
           CutUpdateScene_s *current = instance->scene;
           if (current->version >= 2 && (current->flags & 1) != 0) {
             if (instance->stream_index >= instance->saved_scene->last_stream) {
-              if (instance->hold_last_frame) {
-                instance->ended = 1;
+              if ((instance->flags_8c & CUT_PLAY_HOLD_LAST_FRAME) != 0) {
+                instance->flags_88 |= CUT_INST_ENDED;
                 instance->current_frame = end_frame;
               } else {
                 FUN_006d1200((CutEndInst_s *)instance);
                 instance->accumulated_duration = 0.0f;
               }
-            } else if (!instance->next_stream_ready) {
+            } else if ((instance->flags_88 & CUT_INST_NEXT_STREAM_READY) == 0) {
               ((HoldInst *)instance)->Hold();
             } else {
               overflow = instance->current_frame - (current->duration - 1.0);
@@ -968,20 +1001,20 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
                 } else {
                   CutSceneSwapStreamAsset((SwInstance *)instance);
                 }
-                instance->next_stream_ready = 0;
+                instance->flags_88 &= ~CUT_INST_NEXT_STREAM_READY;
                 instNuGCutSceneStart((instnugcutscene_s *)instance);
+                instance->flags_88 |= CUT_INST_ADVANCING;
                 instance->current_frame += overflow;
-                instance->advancing = 1;
               }
             }
-          } else if (instance->ping_pong) {
+          } else if ((instance->flags_88 & CUT_INST_PING_PONG) != 0) {
             overflow = instance->current_frame - (scene->duration - 1.0);
             instance->current_frame = (scene->duration - 1.0) - overflow;
             if (instance->rate > 0.0f) {
               instance->rate = -instance->rate;
             }
-          } else if (instance->hold_last_frame) {
-            instance->ended = 1;
+          } else if ((instance->flags_8c & CUT_PLAY_HOLD_LAST_FRAME) != 0) {
+            instance->flags_88 |= CUT_INST_ENDED;
             instance->current_frame = end_frame;
           } else {
             if (instance->end_callback != NULL) {
@@ -996,8 +1029,8 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
                 overflow = 0.0f;
               }
               instNuGCutSceneStart((instnugcutscene_s *)instance);
-              instance->advancing = 1;
               instance->current_frame += overflow;
+              instance->flags_88 |= CUT_INST_ADVANCING;
             } else if (instance->chained_instance != NULL) {
               overflow = instance->current_frame - (scene->duration - 1.0);
               if (overflow > scene->duration) {
@@ -1012,14 +1045,14 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
               FUN_006d14e0(instance->chained_instance, 0, skip, elapsed);
               instance->chained_instance = NULL;
               return;
-            } else if (instance->loop) {
+            } else if ((instance->flags_88 & CUT_INST_LOOP) != 0) {
               overflow = instance->current_frame - (scene->duration - 1.0);
               if (overflow > scene->duration) {
                 overflow = 0.0f;
               }
               instNuGCutSceneStart((instnugcutscene_s *)instance);
-              instance->advancing = 1;
               instance->current_frame += overflow;
+              instance->flags_88 |= CUT_INST_ADVANCING;
             } else {
               FUN_006d1200((CutEndInst_s *)instance);
             }
@@ -1028,13 +1061,13 @@ void FUN_006d14e0(CutUpdateInst_s *instance, i32 paused, i32 skip,
       }
     }
   } else if (paused == 0) {
-    instance->advancing = 1;
+    instance->flags_88 |= CUT_INST_ADVANCING;
   }
-  if (!instance->playing) {
+  if ((instance->flags_88 & CUT_INST_PLAYING) == 0) {
     return;
   }
   instance->render_frame = instance->current_frame;
-  if (instance->reverse) {
+  if ((instance->flags_88 & CUT_INST_REVERSE) != 0) {
     if (g_unk0099f178 != 0 && instance->camera_instance != NULL) {
       FUN_006cf820((instnugcutscene_s *)instance,
                    scene->duration - instance->current_frame);
@@ -1105,7 +1138,7 @@ void FUN_006d1e40(i32 a, i32 b, f32 f) {
     b = 0;
   }
   for (; n != 0; n = n->next) {
-    if (((n->flags_88 << 5) >> 24) != g_cutCounter_ad754c) {
+    if (((i32)(n->flags_88 << 5) >> 24) != g_cutCounter_ad754c) {
       FUN_006d14e0(n, a, b, f);
     }
   }

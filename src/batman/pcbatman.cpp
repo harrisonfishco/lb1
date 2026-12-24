@@ -1,3 +1,4 @@
+#include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -983,11 +984,16 @@ extern "C" i32 PcInputAlternateDeadzone(i32 port);
 void PcInput_Call520220(i32 a, i32 b);
 void NuPadMapPlayerToPort(i32 player, i32 port);
 
-// STUB: LEGOBATMAN 0x00406050
+// FUNCTION: LEGOBATMAN 0x00406050
 i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
-  i32 device = PcInput_GetCtrlStringPlayer();
-  if (device < 0) {
-    device = 0;
+  i32 player = PcInput_GetCtrlStringPlayer();
+  i32 device;
+  if (player >= 0) {
+    device = player;
+  } else {
+    // Keeps device in its stack slot, as in the original: a plain store gives
+    // it a register.
+    memset(&device, 0, sizeof(device));
   }
   elapsed = dt;
   active = 1;
@@ -1382,6 +1388,20 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
             break;
           }
           break;
+        case 0:
+          if (!ItemAllowsBinding(row, row->selected, selected_player)) {
+            if (play_sound) {
+              play_sound(6);
+            }
+            break;
+          }
+          if (play_sound) {
+            play_sound(2);
+          }
+          release_frames = release_reset = 3;
+          PcInputResetMouseMotion();
+          capture_state = 1;
+          break;
         case 2:
           if (!ItemAllowsBinding(row, row->selected, selected_player)) {
             if (play_sound) {
@@ -1401,20 +1421,6 @@ i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
             saved_deadzone[selected_player] = deadzone[selected_player];
             capture_state = 3;
           }
-          break;
-        case 0:
-          if (!ItemAllowsBinding(row, row->selected, selected_player)) {
-            if (play_sound) {
-              play_sound(6);
-            }
-            break;
-          }
-          if (play_sound) {
-            play_sound(2);
-          }
-          release_frames = release_reset = 3;
-          PcInputResetMouseMotion();
-          capture_state = 1;
           break;
         }
       }

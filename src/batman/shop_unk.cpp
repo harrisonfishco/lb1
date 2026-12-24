@@ -2565,10 +2565,16 @@ void Unk004ecb50() {
 
 extern char *WORLD;
 
-// STUB: LEGOBATMAN 0x004ecb80
+// FUN_004e8160, inlined.
+static __forceinline i32 Unk004e8160Inline(Unk004e8d90Item *items, i32 index) {
+  return *(u32 *)(g_unk009c59cc + 0x7bd0) >= (u32)items[index].price;
+}
+
+// FUNCTION: LEGOBATMAN 0x004ecb80
 i32 __fastcall FUN_004ecb80(char *s) {
   Unk004e8d90Item *e;
   u32 id;
+  i32 index;
   switch (g_unk009ccce8) {
   case 1:
     e = &((Unk004e8d90Shop *)s)->i7c[g_unk009ccd34];
@@ -2579,37 +2585,44 @@ i32 __fastcall FUN_004ecb80(char *s) {
     }
     break;
   case 0:
-    e = &((Unk004e8d90Shop *)s)->i80[*(i32 *)(s + 0x1344)];
-    if (*(u32 *)(g_unk009c59cc + 0x7bd0) >= (u32)e->price && e->unlocked != 1) {
+    index = *(i32 *)(s + 0x1344);
+    e = &((Unk004e8d90Shop *)s)->i80[index];
+    if (Unk004e8160Inline(((Unk004e8d90Shop *)s)->i80, index) &&
+        e->unlocked != 1) {
       return FUN_004e83f0((Unk4e83f0Obj *)e) != 0;
     }
     break;
   case 2:
-    e = &((Unk004e8d90Shop *)s)->i74[*(i32 *)(s + 0x137c)];
-    if (*(u32 *)(g_unk009c59cc + 0x7bd0) >= (u32)e->price) {
+    index = *(i32 *)(s + 0x137c);
+    e = &((Unk004e8d90Shop *)s)->i74[index];
+    if (Unk004e8160Inline(((Unk004e8d90Shop *)s)->i74, index)) {
       char c = *(char *)(*(char **)CheatSystem + e->id * 28 + 0xf);
       if (c == -1 || (*(u8 *)(g_unk009c59cc + c * 12 + 0x77df) & 1)) {
-        if (!CheatUnlocked(e->id) && e->unlocked != 1) {
-          return 1;
+        if (CheatUnlocked(e->id) || e->unlocked == 1) {
+          return 0;
         }
+        return 1;
       }
     }
     break;
   default:
     break;
   case 4:
-    if (FUN_0061d770(*(i32 *)(s + 0x13b4))) {
+    index = *(i32 *)(s + 0x13b4);
+    if (FUN_0061d770(index)) {
       return 1;
     }
     break;
   case 5:
-    e = &((Unk004e8d90Shop *)s)->i8c[*(i32 *)(s + 0x13d0)];
-    if (*(u32 *)(g_unk009c59cc + 0x7bd0) >= (u32)e->price) {
+    index = *(i32 *)(s + 0x13d0);
+    e = &((Unk004e8d90Shop *)s)->i8c[index];
+    if (Unk004e8160Inline(((Unk004e8d90Shop *)s)->i8c, index)) {
       char c = *(char *)(*(char **)CheatSystem + e->id * 28 + 0xf);
       if (c == -1 || (*(u8 *)(g_unk009c59cc + c * 12 + 0x77df) & 1)) {
-        if (!CheatUnlocked(e->id) && e->unlocked != 1) {
-          return 1;
+        if (CheatUnlocked(e->id) || e->unlocked == 1) {
+          return 0;
         }
+        return 1;
       }
     }
     break;

@@ -276,11 +276,12 @@ static __forceinline void Teleport_SetOffset(nuvec_s *v) {
     }                                                                          \
   }
 
-// STUB: LEGOBATMAN 0x0066c770
+// FUNCTION: LEGOBATMAN 0x0066c770
 void Teleports_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   TELEPORTPROGRESS *progress = (TELEPORTPROGRESS *)progress_ptr;
   TELEPORT *t = world->teleports;
+  nuvec_s v;
   if (t == NULL)
     return;
   for (i32 i = 0; i < world->teleport_count; i++, t++) {
@@ -290,7 +291,6 @@ void Teleports_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     for (i32 k = 0; k < 2; k++) {
       t->rot[k] = t->rot[k + 2] = 0;
     }
-    nuvec_s v;
     TELEPORT_RESET_END(t->v40, t->v70, t->v4c, t->saa, t->s16c, t->s170);
     TELEPORT_RESET_END(t->v64, t->v7c, t->v58, t->sac, t->s16e, t->s172);
     t->f174 = 0.0f;
@@ -313,9 +313,11 @@ extern nuvec_s g_unk00967f30;
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern nuvec_s g_unkab056c;
 
-// STUB: LEGOBATMAN 0x0066ca00
+// FUNCTION: LEGOBATMAN 0x0066ca00
 void FUN_0066ca00(WORLDINFO_s *world) {
   TELEPORT *t = world->teleports;
+  numtx_s m;
+  nuvec_s p;
   if (t != NULL) {
     i32 i;
     EnableShadowMapRendering(0);
@@ -324,20 +326,16 @@ void FUN_0066ca00(WORLDINFO_s *world) {
         i32 k;
         g_unk00967f30.y = t->f94;
         for (k = 0; k < 2; k++) {
-          numtx_s m;
-          nuvec_s p;
           NuMtxSetTranslation(&m, &(&t->v70)[k]);
           NuMtxPreRotateY(&m, (&t->saa)[k]);
           NuSpecialDrawAt(&t->special_c0, &m);
           m = t->mtx[k];
-          *(u32 *)&m.m30 = *(u32 *)&g_unkab056c.x;
-          *(u32 *)&m.m31 = *(u32 *)&g_unkab056c.y;
-          *(u32 *)&m.m32 = *(u32 *)&g_unkab056c.z;
+          *(nuvec_s *)&m.m30 = g_unkab056c;
           NuMtxRotateY(&m, (&t->saa)[k]);
           p = (&t->v70)[k];
-          p.x = g_unk00967f30.x + p.x;
-          p.y = g_unk00967f30.y + p.y;
-          p.z = g_unk00967f30.z + p.z;
+          p.x += g_unk00967f30.x;
+          p.y += g_unk00967f30.y;
+          p.z += g_unk00967f30.z;
           NuMtxTranslate(&m, &p);
           NuSpecialDrawAt(&(&t->special_cc)[k], &m);
         }

@@ -299,32 +299,32 @@ void Unk_InlineUser_006fd5e0(f32 *out, f32 *src_) {
   VuVecNormaliseSse(out, src_);
 }
 
-// STUB: LEGOBATMAN 0x006fd630
+// FUNCTION: LEGOBATMAN 0x006fd630
 // from saga-pc nu2api/nu3d_includes.cpp (NuQuatMulAligned)
 static void NuQuatMulAligned(f32 *out, const f32 *parent, const f32 *rotation) {
   __m128 p = _mm_load_ps(parent);
   __m128 q = _mm_load_ps(rotation);
-  __m128 r0, r1, r2, r3;
-  r0 = _mm_mul_ps(q, p);
+  __m128 a = _mm_mul_ps(q, p);
   q = _mm_shuffle_ps(q, q, 0x1b);
-  r1 = _mm_mul_ps(q, p);
+  __m128 b = _mm_mul_ps(q, p);
   q = _mm_shuffle_ps(q, q, 0xb1);
-  r2 = _mm_mul_ps(q, p);
+  __m128 c = _mm_mul_ps(q, p);
+  a = _mm_sub_ps(_mm_setzero_ps(), a);
   q = _mm_shuffle_ps(q, q, 0x1b);
-  r0 = _mm_sub_ps(_mm_setzero_ps(), r0);
-  r3 = _mm_mul_ps(q, p);
-  r2 = _mm_shuffle_ps(r2, r2, 0x36);
-  r3 = _mm_shuffle_ps(r3, r3, 0x6c);
-  r1 = _mm_shuffle_ps(r1, r1, 0xb4);
-  __m128 t0 = _mm_unpacklo_ps(r1, r2);
-  __m128 t1 = _mm_unpackhi_ps(r1, r2);
-  __m128 t2 = _mm_unpacklo_ps(r3, r0);
-  __m128 t3 = _mm_unpackhi_ps(r3, r0);
-  __m128 sum = _mm_movelh_ps(t0, t2);
-  sum = _mm_add_ps(sum, _mm_movehl_ps(t2, t0));
-  sum = _mm_add_ps(sum, _mm_movelh_ps(t1, t3));
-  sum = _mm_sub_ps(sum, _mm_movehl_ps(t3, t1));
-  _mm_store_ps(out, sum);
+  __m128 d = _mm_mul_ps(q, p);
+  c = _mm_shuffle_ps(c, c, 0x36);
+  d = _mm_shuffle_ps(d, d, 0x6c);
+  b = _mm_shuffle_ps(b, b, 0xb4);
+  __m128 t0 = _mm_unpacklo_ps(b, c);
+  __m128 t1 = _mm_unpacklo_ps(d, a);
+  b = _mm_unpackhi_ps(b, c);
+  d = _mm_unpackhi_ps(d, a);
+  c = _mm_movelh_ps(b, d);
+  a = _mm_movelh_ps(t0, t1);
+  a = _mm_add_ps(a, _mm_movehl_ps(t1, t0));
+  a = _mm_add_ps(a, c);
+  d = _mm_movehl_ps(d, b);
+  _mm_store_ps(out, _mm_sub_ps(a, d));
 }
 
 // Keeps NuQuatMulAligned alive, emitted out-of-line with the original's
@@ -2453,21 +2453,20 @@ struct View6ff600B {
 extern View6ff600A *g_v6ff600A;
 extern View6ff600B *g_v6ff600B;
 
-// STUB: LEGOBATMAN 0x006ff600
+// FUNCTION: LEGOBATMAN 0x006ff600
 void FUN_006ff600(i32 a, f32 b, f32 c, i32 d) {
   View6ff600A *p = g_v6ff600A;
   if (p != 0) {
+    p->f124 = a;
     p->f128 = b;
     p->f12c = c;
-    p->f124 = a;
     p->f130 = d;
-    View6ff600B *q = g_v6ff600B;
-    if (q != 0) {
+    if (g_v6ff600B != 0) {
+      View6ff600B *q = g_v6ff600B;
+      i32 *r = (i32 *)g_v6ff600B + 0x10 / 4;
       q->f18 = c;
       q->f14 = b;
-      i32 *r = (i32 *)q;
-      r += 0x10 / 4;
-      *r = a;
+      q->f10 = a;
       if (d < 1) {
         d = 1;
       }
@@ -3123,13 +3122,14 @@ void Unk007002c0(nueffecttex_s *source, i32 source_lod, nueffecttex_s *textures,
   PCGraphicsBindEffectTexture(0, 0);
 }
 
-// STUB: LEGOBATMAN 0x00700ac0
+// FUNCTION: LEGOBATMAN 0x00700ac0
 // from saga-pc nu2api/nu3d_includes.cpp
 extern "C" void PostBlur7x7Direct(UnkPostBlurTex *source, i32 source_lod,
                                   UnkPostBlurTex *textures, i32 first_lod,
                                   i32 iterations, i32 levels, bool mip_chain,
                                   f32 radius, Unk006fe540Shaders *program) {
   f32 offset = 0.0f;
+  f64 step = 1.0;
   Nu3dSetShaders(program);
   for (i32 lod = 0; lod < levels; ++lod) {
     UnkPostBlurTex *input;
@@ -3158,14 +3158,15 @@ extern "C" void PostBlur7x7Direct(UnkPostBlurTex *source, i32 source_lod,
       UnkPostBlurVec4 vertical[7];
       PostBlurTapSet(&horizontal[0], dx * offset, 0, .34f, 0);
       PostBlurTapSet(&vertical[0], 0, dy * offset, .34f, 0);
-      PostBlurTapSet(&horizontal[1], dx, 0, .18f, 0);
+      PostBlurTapSet(&horizontal[1], (f32)(dx * step), 0, .18f, 0);
       PostBlurTapSet(&vertical[1], 0, dy, .18f, 0);
       PostBlurTapSet(&horizontal[2], (f32)(dx * 2.0), 0, .10f, 0);
       PostBlurTapSet(&vertical[2], 0, (f32)(dy * 2.0), .10f, 0);
       PostBlurTapSet(&horizontal[3], (f32)(dx * 3.0), 0, .05f, 0);
       PostBlurTapSet(&vertical[3], 0, (f32)(dy * 3.0), .05f, 0);
-      PostBlurTapSet(&horizontal[4], (f32) - (dx * (offset + 1.0)), 0, .18f, 0);
-      PostBlurTapSet(&vertical[4], 0, (f32) - (dy * (offset + 1.0)), .18f, 0);
+      PostBlurTapSet(&horizontal[4], (f32) - (dx * (offset + step)), 0, .18f,
+                     0);
+      PostBlurTapSet(&vertical[4], 0, (f32) - (dy * (offset + step)), .18f, 0);
       PostBlurTapSet(&horizontal[5], (f32) - (dx * 2.0), 0, .10f, 0);
       PostBlurTapSet(&vertical[5], 0, (f32) - (dy * 2.0), .10f, 0);
       PostBlurTapSet(&horizontal[6], (f32) - (dx * 3.0), 0, .05f, 0);

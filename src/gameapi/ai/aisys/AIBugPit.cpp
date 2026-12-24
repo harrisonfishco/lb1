@@ -10434,7 +10434,7 @@ struct Unk6b2800Src {
 };
 i32 NuAToI(const char *s);
 f32 AiParseExpression(char *expr);
-void FUN_006b2650(void *a, void *b, void *c, void *d, void *e);
+i32 FUN_006b2650(void *a, void *proc, void *packet, void *node, i32 idx);
 extern i32 g_unk00ad4530;
 
 static __forceinline int Unk6b2800Op(const char *s, Unk6b2800Rec *r) {
@@ -10465,9 +10465,43 @@ static __forceinline int Unk6b2800Op(const char *s, Unk6b2800Rec *r) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x006b2800
-void ConditionsParseLineRunTime(void *a0, void *a1, Unk6b2800Src *src,
-                                char **args, void *a4) {
+static __forceinline int Unk6b2800FirstOp(const char *s, Unk6b2800Rec *r) {
+  if (NuStrICmp(s, "=") == 0) {
+    r->op = 0;
+    return 1;
+  }
+  if (NuStrICmp(s, "==") == 0) {
+    r->op = 0;
+    return 1;
+  }
+  if (NuStrICmp(s, "<") == 0) {
+    r->op = 1;
+    return 1;
+  }
+  if (NuStrICmp(s, ">") == 0) {
+    r->op = 2;
+    return 1;
+  }
+  if (NuStrICmp(s, "<=") == 0) {
+    r->op = 3;
+    return 1;
+  }
+  if (NuStrICmp(s, ">=") == 0) {
+    r->op = 4;
+    return 1;
+  }
+  if (NuStrICmp(s, "!=") == 0) {
+    r->op = 5;
+    return 1;
+  }
+  return 0;
+}
+
+// FUNCTION: LEGOBATMAN 0x006b2800
+static i32 ConditionsParseLineRunTime(AISYS_s *sys, AIPACKET_s *packet,
+                                      AISCRIPTPROCESS_s *process, char **args,
+                                      i32 index) {
+  Unk6b2800Src *src = (Unk6b2800Src *)process;
   char *name = args[0];
   void *cond = AIConditionFind(name);
   Unk6b2800Rec rec;
@@ -10476,9 +10510,11 @@ void ConditionsParseLineRunTime(void *a0, void *a1, Unk6b2800Src *src,
     rec.cond = cond;
     char *t = args[1];
     int idx = 2;
-    if (!Unk6b2800Op(t, &rec)) {
+    if (!Unk6b2800FirstOp(t, &rec)) {
       rec.tok = t;
-      Unk6b2800Op(args[idx++], &rec);
+      t = args[2];
+      idx = 3;
+      Unk6b2800Op(t, &rec);
     }
     char *e = args[idx];
     if (rec.f28 == 0) {
@@ -10492,15 +10528,18 @@ void ConditionsParseLineRunTime(void *a0, void *a1, Unk6b2800Src *src,
         int k = 0;
         do {
           char *nm = *(char **)(src->sub + 0x1c + k * 8);
-          if (nm != 0 && NuStrICmp(nm, e) == 0) {
+          if (nm == 0) {
+            k++;
+            continue;
+          }
+          if (NuStrICmp(nm, e) == 0) {
             rec.idx = (u8)k;
             rec.flags |= 4;
-            goto done;
+            break;
           }
           k++;
         } while (k < 4);
       }
-    done:
       if ((rec.flags & 4) == 0) {
         rec.value = AiParseExpression(e);
         if (g_unk00ad4530 != 0) {
@@ -10519,7 +10558,7 @@ void ConditionsParseLineRunTime(void *a0, void *a1, Unk6b2800Src *src,
                          *(i32 *)(src->tail + 0x18));
     }
   }
-  FUN_006b2650(a0, src, a1, &rec, a4);
+  return FUN_006b2650(sys, process, packet, &rec, index);
 }
 
 // FUNCTION: LEGOBATMAN 0x006b2aa0
@@ -15974,13 +16013,6 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
   best = FLT_MAX;
 }
 
-static __forceinline i32 BugPitNoTarget(short flag) {
-  if (flag == 0) {
-    return 1;
-  }
-  return 0;
-}
-
 static __forceinline void BugPitCopyVec(AIVec &d, const AIVec &s) {
   d.x = s.x;
   d.y = s.y;
@@ -15988,27 +16020,49 @@ static __forceinline void BugPitCopyVec(AIVec &d, const AIVec &s) {
   d.w = s.w;
 }
 
-// STUB: LEGOBATMAN 0x006bd010
+static __forceinline void BugPitAddVec(AIVec &d, const AIVec &a,
+                                       const AIVec &b) {
+  d.x = a.x + b.x;
+  d.y = a.y + b.y;
+  d.z = a.z + b.z;
+}
+
+static __forceinline i32 BugPitGetProcCell(Unk006b93a0Grid *g, int i,
+                                           BugPitProcCell **out) {
+  if (i < 0 || i >= g->cellCount) {
+    return 0;
+  }
+  *out = &((BugPitProcCell *)g->cells)[i];
+  return 1;
+}
+
+// FUNCTION: LEGOBATMAN 0x006bd010
 float *BugPitProcNode::FUN_006bd010(void *owner) {
   BugPitProcOwner *o = (BugPitProcOwner *)owner;
   Unk006b93a0Grid *g = o->grid;
   int i = g->IndexOfPos((const AIVec *)this);
-  if (i < 0 || i >= g->cellCount) {
+  BugPitProcCell *cell;
+  if (!BugPitGetProcCell(g, i, &cell)) {
     return 0;
   }
-  BugPitProcCell *cell = &((BugPitProcCell *)g->cells)[i];
   if (cell == 0 || cell->pos == 0) {
     return (float *)cell;
   }
-  if (!BugPitNoTarget(flag)) {
-    int iz = g->IndexOf((int)((tx - g->originX) * g->invCellSize),
-                        (int)((tz - g->originZ) * g->invCellSize));
-    if (iz >= 0 && iz < g->cellCount) {
-      BugPitProcCell *c2 = &((BugPitProcCell *)g->cells)[iz];
+  i32 pick = flag == 0;
+  if (!pick) {
+    Unk006b93a0Grid *g1 = o->grid;
+    int iz = g1->IndexOf((int)((tx - g1->originX) * g1->invCellSize),
+                         (int)((tz - g1->originZ) * g1->invCellSize));
+    pick = 1;
+    if (iz >= 0 && iz < g1->cellCount) {
+      BugPitProcCell *c2 = &((BugPitProcCell *)g1->cells)[iz];
       if (c2 != 0 && c2->pos == 0) {
-        return (float *)cell;
+        pick = 0;
       }
     }
+  }
+  if (!pick) {
+    return (float *)cell;
   }
   int tries = 3;
   f32 r = g->cellSize + g->cellSize;
@@ -16020,17 +16074,16 @@ float *BugPitProcNode::FUN_006bd010(void *owner) {
     r = (f32)(r * g_unk00851018);
     AIVec rnd;
     rnd.x = FUN_006af920(-hi, hi);
+    rnd.y = 0.0f;
     rnd.z = FUN_006af920(-hi, hi);
     AIVec t;
-    t.x = rnd.x + cell->pos[0];
-    t.z = cell->pos[2] + rnd.z;
+    BugPitAddVec(t, *(const AIVec *)cell->pos, rnd);
     BugPitCopyVec(p, t);
     p.y = y;
-    bad = 0;
-    if (box != 0 &&
-        (!NuVecInBoxInline(&p.x, &box->lo.x, &box->hi.x) ||
-         FUN_006b00e0(box->points, box->count, (BugPitLerpVec *)&p) == 0)) {
-      bad = 1;
+    bad = box != 0 &&
+          (!NuVecInBoxInline(&p.x, &box->lo.x, &box->hi.x) ||
+           FUN_006b00e0(box->points, box->count, (BugPitLerpVec *)&p) == 0);
+    if (bad) {
       if (tries <= 1) {
         AIVec out;
         if (BugPitSeqEval((BugPitSeq *)box, FUN_006afa10(box, &p, 1), (int)&out,
@@ -16065,7 +16118,24 @@ float *BugPitProcNode::FUN_006bd010(void *owner) {
 // GLOBAL: LEGOBATMAN 0x00ad43b8
 extern f32 g_ad43b8;
 
-// STUB: LEGOBATMAN 0x006bd2c0
+struct BugPitFloat {
+  float f;
+  BugPitFloat(float a) : f(a) {}
+};
+
+static __forceinline void BugPitSetRow(float *row, const AIVec &v) {
+  *(BugPitFloat *)&row[0] = BugPitFloat(v.x);
+  *(BugPitFloat *)&row[1] = BugPitFloat(v.y);
+  *(BugPitFloat *)&row[2] = BugPitFloat(v.z);
+  *(BugPitFloat *)&row[3] = BugPitFloat(v.w);
+}
+
+static __forceinline void BugPitSeek(float &v, float target) {
+  float d = target - v;
+  v = d * g_ad43b8 + v;
+}
+
+// FUNCTION: LEGOBATMAN 0x006bd2c0
 void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
   Unk006b94c0Grid *g = ((BugPitDrawOwner *)owner)->grid;
   int i = g->IndexOfPos((const AIVec *)this);
@@ -16118,26 +16188,19 @@ void BugPitProcNode::FUN_006bd2c0(void *owner, float f, void *sp) {
   n.x = x - v.x;
   n.y = y - v.y;
   n.z = z - v.z;
-  mtx.m[12] = n.x;
-  mtx.m[13] = n.y;
-  mtx.m[14] = n.z;
-  mtx.m[15] = n.w;
+  BugPitSetRow(&mtx.m[12], n);
   if (h != 0) {
-    float dh = h[1] - mtx.m[13];
-    mtx.m[13] = dh * g_ad43b8 + mtx.m[13];
+    BugPitSeek(mtx.m[13], h[1]);
   }
   mtx.m[3] = 0.0f;
   mtx.m[7] = 0.0f;
   mtx.m[11] = 0.0f;
   mtx.m[15] = 1.0f;
   float w = best;
-  x = mtx.m[12];
-  y = mtx.m[13];
-  z = mtx.m[14];
+  BugPitCopyVec(*(AIVec *)this, *(AIVec *)&mtx.m[12]);
   best = w;
   if (h != 0) {
-    float dh = h[1] - y;
-    y = dh * g_ad43b8 + y;
+    BugPitSeek(y, h[1]);
   }
 }
 
@@ -16651,9 +16714,6 @@ i32 Action_NotifyStateChange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
     AiSysSetStateDebugee(NULL);
   return 1;
 }
-
-i32 ConditionsParseLineRunTime(AISYS_s *sys, AIPACKET_s *packet,
-                               AISCRIPTPROCESS_s *process, char **args, i32 a);
 
 // 0xb5 bits 0-1: if/else state of the process.
 struct AIIfStateB_s {

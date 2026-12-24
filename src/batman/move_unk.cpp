@@ -6187,24 +6187,28 @@ static inline i32 DebrisType004c3920(char *p) {
   return -1;
 }
 
-// STUB: LEGOBATMAN 0x004c3920
+// FUNCTION: LEGOBATMAN 0x004c3920
 void FUN_004c3920(char *p) {
   nuvec_s v[3];
   i32 idx = DebrisType004c3920(p);
-  if (p[0x258] != 0 && (*(u32 *)(p + 0x130c) & 0x20000000) != 0 && idx != -1) {
-    char *q = *(char **)(*(char **)(p + 0x54) + 0x24);
-    i32 a = (i8)q[0x1f8];
-    if (a != -1) {
-      char *t = *(char **)(p + 0x50);
-      if (*(i32 *)(t + a * 4 + 0x14) != 0) {
-        i32 b = (i8)q[0x1f9];
-        if (b != -1 && *(i32 *)(t + b * 4 + 0x14) != 0) {
-          v[0] = *(nuvec_s *)(p + 0xbc8 + a * 0x40);
-          v[2] = *(nuvec_s *)(p + 0xbc8 + b * 0x40);
-          NuVecAdd(&v[1], &v[0], &v[2]);
-          NuVecScale(&v[1], &v[1], 0.5f);
-          for (i32 i = 0; i < 3; i++) {
-            AddGameDebris(((Unk4c3920World *)WORLD)->p138, idx, &v[i]);
+  // One pass, over the joint pairs FUN_004c4d40 walks four of.
+  for (i32 blade = 0; blade < 1; blade++) {
+    if (idx != -1 && p[0x258] != 0 &&
+        (*(u32 *)(p + 0x130c) & 0x20000000) != 0) {
+      char *q = *(char **)(*(char **)(p + 0x54) + 0x24);
+      i32 a = ((i8(*)[2])(q + 0x1f8))[blade][0];
+      if (a != -1) {
+        char *t = *(char **)(p + 0x50);
+        if (*(i32 *)(t + a * 4 + 0x14) != 0) {
+          i32 b = ((i8(*)[2])(q + 0x1f8))[blade][1];
+          if (b != -1 && *(i32 *)(t + b * 4 + 0x14) != 0) {
+            v[0] = *(nuvec_s *)(p + 0xbc8 + a * 0x40);
+            v[2] = *(nuvec_s *)(p + 0xbc8 + b * 0x40);
+            NuVecAdd(&v[1], &v[0], &v[2]);
+            NuVecScale(&v[1], &v[1], 0.5f);
+            for (i32 i = 0; i < 3; i++) {
+              AddGameDebris(((Unk4c3920World *)WORLD)->p138, idx, &v[i]);
+            }
           }
         }
       }

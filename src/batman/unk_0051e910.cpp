@@ -4489,7 +4489,7 @@ void pcfull::PC_INPUT_RUNTIME::ApplyMouseAxis(PC_INPUT_SAMPLE *sample) {
   sample->analog[1] = (u8)(i32)scaled_x;
 }
 
-// STUB: LEGOBATMAN 0x00521670
+// FUNCTION: LEGOBATMAN 0x00521670
 void pcfull::PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
   u32 mask = 1u << port;
   if (!(action_mask & mask) || (completed_mask & mask)) {
@@ -4503,6 +4503,7 @@ void pcfull::PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
       return;
     }
     capture_available = 1;
+    port = 10;
     i32 groups = (nu_keyboard_owner.key_count + 3) / 4;
     for (i32 group = 0; group < groups; ++group) {
       if (((const u32 *)keyboard_state)[group] != 0) {
@@ -4512,8 +4513,8 @@ void pcfull::PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
             break;
           }
           if (keyboard_state[key]) {
-            captures[10].kind[0] = PC_BINDING_KEY;
-            captures[10].value[0] = (i16)key;
+            captures[port].kind[0] = PC_BINDING_KEY;
+            captures[port].value[0] = (i16)key;
             break;
           }
         }
@@ -4525,42 +4526,38 @@ void pcfull::PC_INPUT_RUNTIME::CaptureBinding(i32 port) {
         nu_keyboard_owner.mouse_buttons >= 2) {
       for (i32 button = 0; button < 8; ++button) {
         if (mouse.buttons[button]) {
-          captures[10].kind[1] = PC_BINDING_MOUSE_BUTTON;
-          captures[10].value[1] = (i16)button;
+          captures[port].kind[1] = PC_BINDING_MOUSE_BUTTON;
+          captures[port].value[1] = (i16)button;
           break;
         }
       }
-      i16 *value = captures[10].value;
       i32 x = (i32)mouse.accumulated[0];
       i32 y = (i32)mouse.accumulated[1];
       i32 z = (i32)mouse.accumulated[2];
       if (abs(x) > abs(y)) {
         if (abs(x) > motion_threshold) {
           if (x > 0) {
-            captures[10].kind[2] = PC_BINDING_MOUSE_AXIS;
-            value[2] = 0;
+            captures[port].kind[2] = PC_BINDING_MOUSE_AXIS;
           } else {
-            captures[10].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-            value[2] = 0;
+            captures[port].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
           }
+          captures[port].value[2] = 0;
         }
       } else if (abs(y) > motion_threshold) {
         if (y > 0) {
-          captures[10].kind[2] = PC_BINDING_MOUSE_AXIS;
-          value[2] = 1;
+          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS;
         } else {
-          captures[10].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-          value[2] = 1;
+          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
         }
+        captures[port].value[2] = 1;
       }
       if (z) {
         if (z > 0) {
-          captures[10].kind[2] = PC_BINDING_MOUSE_AXIS;
-          value[2] = 2;
+          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS;
         } else {
-          captures[10].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
-          value[2] = 2;
+          captures[port].kind[2] = PC_BINDING_MOUSE_AXIS_REVERSED;
         }
+        captures[port].value[2] = 2;
       }
     }
     return;

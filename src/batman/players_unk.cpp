@@ -1813,7 +1813,7 @@ void APIObjectCollisions(i32 count, APIOBJECT_s **objects, nuvec_s *minimums,
                          i32 (*collide)(APIOBJECT_s *, APIOBJECT_s *));
 
 // from saga-pc legogame/game_obj.cpp
-// STUB: LEGOBATMAN 0x00440fd0
+// FUNCTION: LEGOBATMAN 0x00440fd0
 void CollideGameObjects(WORLDINFO_s *world) {
   i32 index;
   i32 player;
@@ -1851,13 +1851,13 @@ void CollideGameObjects(WORLDINFO_s *world) {
     if (object->player_index != -1) {
       player_slot_mask |= bit;
     }
-    if (object->character_data->game_character->hover_height > 0.0f) {
+    data = object->character_data->game_character;
+    if (data->hover_height > 0.0f) {
       hover_mask |= bit;
     } else {
       no_hover_mask |= bit;
     }
-    data = object->character_data->game_character;
-    is_player = (flags >> 7) & 1;
+    is_player = (object->flags1fc >> 7) & 1;
     if ((is_player || (object->flags1414 & 0x200000)) &&
         !(data->flags13c & 0x40)) {
       player_collision_mask |= bit;
@@ -1876,111 +1876,109 @@ void CollideGameObjects(WORLDINFO_s *world) {
   for (index = 0, object = (Unk440fd0Obj *)g_unk00ab364c;
        index < HIGHGAMEOBJECT; ++index, ++object) {
     object->flags1f8 &= ~0x100000;
-    if (!(object->flags1fc & 1) || !(object->flags1fc & 0x1000) ||
-        object->dead != 0 || object->model_draw_result == 0 ||
-        object->b15c1 < 2) {
-      continue;
-    }
-    context = object->context;
-    if ((CInfo[context].flags & 0x8000) || context == 0x3b || context == 0x3c ||
-        context == 0xf || context == 0x68 || context == 0x39) {
-      continue;
-    }
-    if (context == g_unk0096052c && object->special_move != -1) {
-      continue;
-    }
-    if (context == 0x1f && object->context_phase == 1) {
-      continue;
-    }
-    data = object->character_data->game_character;
-    if ((data->flags13c & 0x8000) || object->no_object_collision ||
-        (data->flags14c & 0x8000000) || (object->flags130c & 0x20) ||
-        (context == 0x47 && (object->context_target->be8 & 1))) {
-      continue;
-    }
-    if (object->i1164 == 2 && object->coupled_trailer != 0) {
-      continue;
-    }
-    *minimum_cursor++ = object->collision_min;
-    *maximum_cursor++ = object->collision_max;
-    *object_cursor++ = (APIOBJECT_s *)object;
-    ++collision_count;
-    object->collision_exclusion_bits = 0;
-    data = object->character_data->game_character;
-    if (data->flags13c & 0x1000) {
-      object->collision_exclusion_bits = flattened_mask;
-    }
-    if (object->platform_id != -1) {
-      i8 locator = object->character_data->game_character->platform_locator;
-      if (locator == -1 || object->p50->locator_present[locator] == 0) {
-        object->collision_exclusion_bits |= player_collision_mask;
-        for (player = 0; player < 8; ++player) {
-          selected_player = (Unk440fd0Obj *)Player[player];
-          if (selected_player == 0 || !(selected_player->flags1fc & 1) ||
-              !(selected_player->flags1fc & 0x1000) ||
-              object == selected_player || (object->flags1fc & 2) ||
-              !(selected_player->platform_push_timer > 0.0f) ||
-              selected_player->supporting_platform_id !=
-                  (u16)object->platform_id ||
-              (selected_player->terrain_platform_id ==
-                   (u16)object->platform_id &&
-               (selected_player->ground_flags != 0 ||
-                GameObjectNearFloor((GameObject_s *)selected_player, 3.0f, 0) !=
-                    0))) {
-            continue;
+    if ((object->flags1fc & 1) && (object->flags1fc & 0x1000) &&
+        object->dead == 0 && object->model_draw_result != 0 &&
+        object->b15c1 >= 2) {
+      context = object->context;
+      if (!(CInfo[context].flags & 0x8000) && context != 0x3b &&
+          context != 0x3c && context != 0xf && context != 0x68 &&
+          context != 0x39 &&
+          !(context == g_unk0096052c && object->special_move != -1) &&
+          !(context == 0x1f && object->context_phase == 1)) {
+        data = object->character_data->game_character;
+        if (!(data->flags13c & 0x8000) && !object->no_object_collision &&
+            !(data->flags14c & 0x8000000) && !(object->flags130c & 0x20) &&
+            !(context == 0x47 && (object->context_target->be8 & 1)) &&
+            !(object->i1164 == 2 && object->coupled_trailer != 0)) {
+          *minimum_cursor++ = object->collision_min;
+          *maximum_cursor++ = object->collision_max;
+          *object_cursor++ = (APIOBJECT_s *)object;
+          ++collision_count;
+          object->collision_exclusion_bits = 0;
+          data = object->character_data->game_character;
+          if (data->flags13c & 0x1000) {
+            object->collision_exclusion_bits = flattened_mask;
           }
-          direction.x = object->collision_position.x -
-                        selected_player->collision_position.x;
-          direction.y = 0.0f;
-          direction.z = object->collision_position.z -
-                        selected_player->collision_position.z;
-          NuVecNorm((nuvec_s *)&direction.x, (nuvec_s *)&direction.x);
-          object->movement_direction_x = direction.x;
-          object->movement_direction_z = direction.z;
+          if (object->platform_id != -1) {
+            i8 locator =
+                object->character_data->game_character->platform_locator;
+            if (locator == -1 || object->p50->locator_present[locator] == 0) {
+              object->collision_exclusion_bits |= player_collision_mask;
+              for (player = 0; player < 8; ++player) {
+                selected_player = (Unk440fd0Obj *)Player[player];
+                if (selected_player == 0 || !(selected_player->flags1fc & 1) ||
+                    !(selected_player->flags1fc & 0x1000) ||
+                    object == selected_player || (object->flags1fc & 2) ||
+                    !(selected_player->platform_push_timer > 0.0f) ||
+                    selected_player->supporting_platform_id !=
+                        (u16)object->platform_id ||
+                    (selected_player->terrain_platform_id ==
+                         (u16)object->platform_id &&
+                     (selected_player->ground_flags != 0 ||
+                      GameObjectNearFloor((GameObject_s *)selected_player, 3.0f,
+                                          0) != 0))) {
+                  continue;
+                }
+                direction.x = object->collision_position.x -
+                              selected_player->collision_position.x;
+                direction.y = 0.0f;
+                direction.z = object->collision_position.z -
+                              selected_player->collision_position.z;
+                NuVecNorm((nuvec_s *)&direction.x, (nuvec_s *)&direction.x);
+                object->movement_direction_x = direction.x;
+                object->movement_direction_z = direction.z;
+              }
+            }
+          }
+          if (object->context == 0 && object->airborne_collision_target != 0) {
+            object->collision_exclusion_bits |=
+                (unsigned __int64)1
+                << object->airborne_collision_target->object_id;
+          }
+          if (object->context == 0x46 && object->context_target != 0) {
+            if (object->context_target->b1e & 4) {
+              object->collision_exclusion_bits |= target_mask;
+            } else if (object->context_target->b1c != 0 &&
+                       object->context_target->user != 0 &&
+                       object->context_target->b1d == 0) {
+              object->collision_exclusion_bits |=
+                  object->context_target->user->collide_mask;
+            }
+          }
+          if (object->sb54 != -1 && object->bb57 != 0) {
+            object->collision_exclusion_bits = (unsigned __int64)-1;
+          }
+          if (object->context == g_unk00960528 && object->special_move != -1 &&
+              object->force_target != 0) {
+            object->collision_exclusion_bits |=
+                (unsigned __int64)1 << object->force_target->object_id;
+          }
+          if (g_unk00aca574 != 0) {
+            if (object->player_index != -1) {
+              if (object->character_data->game_character->hover_height !=
+                  0.0f) {
+                object->collision_exclusion_bits |= hover_mask;
+              } else {
+                object->collision_exclusion_bits |=
+                    ~player_slot_mask & hover_mask;
+              }
+            } else {
+              if (object->character_data->game_character->hover_height !=
+                  0.0f) {
+                object->collision_exclusion_bits |=
+                    (hover_mask & player_slot_mask) | no_hover_mask;
+              } else {
+                object->collision_exclusion_bits |=
+                    ~player_slot_mask & hover_mask;
+              }
+            }
+          }
+          if (object->context == 0x26 &&
+              !(object->character_data->game_character->flags13c & 0x1000)) {
+            object->flags1f8 |= 0x100000;
+          }
         }
       }
-    }
-    if (object->context == 0 && object->airborne_collision_target != 0) {
-      object->collision_exclusion_bits |=
-          (unsigned __int64)1 << object->airborne_collision_target->object_id;
-    }
-    if (object->context == 0x46 && object->context_target != 0) {
-      if (object->context_target->b1e & 4) {
-        object->collision_exclusion_bits |= target_mask;
-      } else if (object->context_target->b1c != 0 &&
-                 object->context_target->user != 0 &&
-                 object->context_target->b1d == 0) {
-        object->collision_exclusion_bits |=
-            object->context_target->user->collide_mask;
-      }
-    }
-    if (object->sb54 != -1 && object->bb57 != 0) {
-      object->collision_exclusion_bits = (unsigned __int64)-1;
-    }
-    if (object->context == g_unk00960528 && object->special_move != -1 &&
-        object->force_target != 0) {
-      object->collision_exclusion_bits |= (unsigned __int64)1
-                                          << object->force_target->object_id;
-    }
-    if (g_unk00aca574 != 0) {
-      if (object->player_index != -1) {
-        if (object->character_data->game_character->hover_height != 0.0f) {
-          object->collision_exclusion_bits |= hover_mask;
-        } else {
-          object->collision_exclusion_bits |= ~player_slot_mask & hover_mask;
-        }
-      } else {
-        if (object->character_data->game_character->hover_height != 0.0f) {
-          object->collision_exclusion_bits |=
-              (hover_mask & player_slot_mask) | no_hover_mask;
-        } else {
-          object->collision_exclusion_bits |= ~player_slot_mask & hover_mask;
-        }
-      }
-    }
-    if (object->context == 0x26 &&
-        !(object->character_data->game_character->flags13c & 0x1000)) {
-      object->flags1f8 |= 0x100000;
     }
   }
   APIObjectCollisions(collision_count, collision_objects, collision_minimums,

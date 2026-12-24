@@ -1751,14 +1751,18 @@ bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text,
   if (*position >= text->length) {
     return false;
   }
+  const char *c = text->data + *position;
+  const char *end = text->data + text->length;
   i32 count = 0;
-  for (i32 i = *position; i < text->length; ++i) {
+  while (c < end) {
     ++count;
-    if (text->data[i] == '\n') {
+    if (*c == '\n') {
       break;
     }
+    ++c;
   }
-  line->AppendBytes(text->data + *position, count);
+  const char *source = text->data;
+  line->AppendBytes(source + *position, count);
   *position += count;
   return true;
 }
@@ -1779,7 +1783,7 @@ static bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line,
 }
 
 // from saga-pc nu2api/shader_parser.cpp
-// STUB: LEGOBATMAN 0x0069e160
+// FUNCTION: LEGOBATMAN 0x0069e160
 void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input,
                                            i32 offset) {
   char line_memory[0x220];
@@ -2290,8 +2294,26 @@ int NuFileOpen(char *path, int mode);
 int NuFileRead(int file, void *buf, int size);
 void NuFileClose(int file);
 
+// The original sees this body here: `cursor`'s slot is free after the calls.
+bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *cursor,
+                                                char *directory) {
+  if (*cursor >= (i32)strlen(paths)) {
+    return false;
+  }
+  paths += *cursor;
+  while (*paths != 0 && *paths != ';') {
+    *directory++ = *paths++;
+    ++*cursor;
+  }
+  *directory = 0;
+  if (*paths == ';') {
+    ++*cursor;
+  }
+  return true;
+}
+
 // from saga-pc nu2api/shader_parser.cpp
-// STUB: LEGOBATMAN 0x006a0be0
+// FUNCTION: LEGOBATMAN 0x006a0be0
 ShaderCompilerBufferAllocator *
 ShaderCompilerParser::LoadInclude(const char *name) {
   for (std::vector<ShaderParserInclude *>::iterator i = includes.begin();
