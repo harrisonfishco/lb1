@@ -374,6 +374,12 @@ the diff shows. Right: what the source was. All seen on the address given.
   0x00649410).
 
 ## stack slots and x87
+- [confirmed] **The original keeps the address of a field (`lea ebp,[esi+eax+0x62]`), ours the index**: read
+  the field in two ways in the same chain, some tests through a pointer and some as `items[i].type`; the
+  index then loses its register (89 -> 96.5). Cross the ways per test, a byte local included; "all the
+  same" never does it (0x004e8190). A global that only this file uses was the rest: `static`.
+- [confirmed] **`movsx` where ours has `movzx` or none before a push**: test the callee with an `i32`
+  parameter: if it still matches, its prototype was wrong (0x005d50f0, for 0x004e8190).
 - [confirmed] **A local kept on the x87 stack that the original reloads from its slot**: recount the slot
   after every `push`; it was another local of the same formula (`1 / limit`, not `1 / quarter`,
   91 -> exact, 0x004bd970). saga-pc's twin had it right: compare which variable, not only the shape.

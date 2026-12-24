@@ -634,19 +634,21 @@ void FUN_004e6e80(char *s) {
 }
 
 struct Unk5d51e0Hint;
-void FUN_005d50f0(i16 id, f32 duration, f32 repeat);
+void FUN_005d50f0(i32 id, f32 duration, f32 repeat);
 void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3);
-extern f32 g_unk00943cd8;
+// GLOBAL: LEGOBATMAN 0x00943cd8
+static f32 g_unk00943cd8 = 0.35f;
 extern f32 g_unk00ac6f34;
 extern f32 g_unk00ac6f38;
 // GLOBAL: LEGOBATMAN 0x00ac6f24
 extern Unk5d51e0Hint *g_unk00ac6f24;
 
-// STUB: LEGOBATMAN 0x004e8190
+// FUNCTION: LEGOBATMAN 0x004e8190
 i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
   u32 *bits = NULL;
   u8 *type = &items[index].type;
-  if (*type == 0) {
+  u8 t = *type;
+  if (items[index].type == 0) {
     bits = (u32 *)(g_unk009c59cc + 0x7b80);
   } else if (*type == 1) {
     bits = (u32 *)(g_unk009c59cc + 0x7b88);
@@ -660,10 +662,10 @@ i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
               .data,
           1, 1);
     }
-  } else if (*type == 4) {
+  } else if (t == 4) {
     PlaySfx("MenuSelect", 0);
     return 1;
-  } else if (*type == 5) {
+  } else if (t == 5) {
     bits = (u32 *)(g_unk009c59cc + 0x7ba8);
     Cheat_SetOn(
         CheatSystem->cheats[(*(ShopListItem **)(shop + 0xc8c))[index].id].data,
@@ -675,8 +677,8 @@ i32 BuyShopItem(char *shop, ShopListItem *items, i32 index, i32 charge) {
   if (charge != 0) {
     *(u32 *)(g_unk009c59cc + 0x7bd0) -= items[index].price;
   }
-  *(f32 *)(shop + 0x13f0) = g_unk00943cd8;
   items[index].unlocked = 1;
+  *(f32 *)(shop + 0x13f0) = g_unk00943cd8;
   if (*type == 0) {
     g_unk00ac6f34 = 0.0f;
     g_unk00ac6f38 = 0.0f;
@@ -2134,8 +2136,6 @@ void FUN_004eb810(char *s) {
 
 // GLOBAL: LEGOBATMAN 0x009ccbe0
 extern f32 g_unk009ccbe0;
-// GLOBAL: LEGOBATMAN 0x00943cd8
-extern f32 g_unk00943cd8;
 // GLOBAL: LEGOBATMAN 0x00943cdc
 extern f32 g_unk00943cdc;
 // GLOBAL: LEGOBATMAN 0x00943ce0
@@ -2792,7 +2792,7 @@ void GameCam_Blend(GAMECAMERA_s *cam, f32 duration, f32 curve, i32 mode);
 extern "C" void GameAudio_PlaySfx(i32 id, void *pos, i32 a, i32 b);
 extern i32 g_unk009ccce8;
 void FUN_004022fc(char *shop);
-void FUN_005d50f0(i16 id, f32 duration, f32 repeat);
+void FUN_005d50f0(i32 id, f32 duration, f32 repeat);
 void FUN_005d51e0(Unk5d51e0Hint *h, i32 force, i32 arg3);
 void Hint_CancelCurrent(void);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
@@ -2853,7 +2853,7 @@ i32 FUN_004ed2d0(void) {
               .id) {
         g_unk00ac6f34 = 0.0f;
         g_unk00ac6f38 = 0.0f;
-        ((void (*)(i32, f32, f32))FUN_005d50f0)(
+        FUN_005d50f0(
             g_unk009ccd18[(*(ShopListItem **)(s + 0xc80))[*(i32 *)(s + 0x1344)]
                               .id]
                 .id,
