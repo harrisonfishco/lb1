@@ -93,6 +93,9 @@ For a stub above about 85%, where only registers, slots or order are left:
 - `tools/statics.py src/FILE`: tries the file's `extern` globals as defined
   here or `static`. VC8 orders loads and stores by that. `EXACT` with nothing
   lost is a match.
+- `tools/mac.py 0x...`: the Mac twin's names, source file and disassembly.
+  Reading it closed DoInput (80.1), RenderPointer (49.3) and DebrisDraw; where
+  the two differ, the PC exe decides. The find is from discussion #526.
 - `tools/permute.py 0x...`: run it unattended, after you are done.
   `tools/permute.py --all` sweeps every stub with edits that have closed a
   function before (0x5193e0 went from 49.3 to 81.7). Most of the first sweep's

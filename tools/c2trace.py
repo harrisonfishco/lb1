@@ -64,9 +64,10 @@ operands: the operand sort (OptCmpHashVal) of commutative operations, where the 
   table entries (tmp#N) it hashes, and which renumbering reverses it, with the other pairs that the same
   renumbering reverses. A variable's number follows its first mention in the function text (locals from
   1, globals from 0x20), an entry's the order HshBuildTable walks the source. Relational float compares
-  are not sorted this way. The table has one row per number that can turn a pair: the number now (mod 4
-  where only that counts), what it has to be and the nearest shifts each way. Locals take their numbers in
-  blocks of 32 between which other classes take theirs (#1 to #1f, then for instance #1e0), so one local
+  are not sorted this way. A temporary with a single definition counts as that definition, so its own
+  number turns nothing and has no row. The table has one row per number that can turn a pair: the number
+  now (mod 4 where only that counts), what it has to be and the nearest shifts each way. Locals take their
+  numbers in blocks of 32 between which other classes take theirs (#1 to #1f, then for instance #1e0), so one local
   fewer can move a number by hundreds; the shifts count along those blocks and stop where they end. A
   shift that crosses into another block can land a multiple of 32 off (the remainder is still right).
   --all: per pair its keys, what each number stands for and every shift that reverses it. --comparisons:
@@ -83,12 +84,15 @@ import argparse
 import bisect
 from collections import OrderedDict
 import difflib
+import gzip
 import hashlib
 import itertools
 import json
 import math
 import os
+from multiprocessing import util
 from pathlib import Path
+import pickle
 import re
 import shutil
 import struct
@@ -137,13 +141,86 @@ def scratch_compiler():
     return target
 
 
-def trace(view, src, addr, symbol, copy=None):
-    """Compile `src` (or `copy`, another text of it) under gdb; return (events, listing text)."""
+def run_dir():
+    """This process's own files, removed when it ends: several runs, even of one function, share a worktree."""
+    path = OUT / f"run.{os.getpid()}"
+    if not path.is_dir():
+        path.mkdir(parents=True)
+        # unlike atexit, also run by the pool workers of tools/permute.py
+        util.Finalize(None, shutil.rmtree, (path,), {"ignore_errors": True}, exitpriority=0)
+    return path
+
+
+# the events each view reads, of the "all" trace that holds every view's
+VIEW_EVENTS = {
+    "registers": {"benefit", "block", "choose", "cost", "cut", "idle", "insert", "note", "round", "scratch", "taken"},
+    "slots": {"elements", "home", "place", "sort", "undo"},
+    "operands": {"compare", "entry", "phase"},
+}
+
+
+def trace_key(src, symbol, copy=None):
+    """Hash of what a trace depends on: the preprocessed source, the flags and the tracer. None: it does not build."""
+    command = match.cl_command(src, "/E")
+    if copy:
+        command[-1:] = [f"/IZ:{src.parent}", f"Z:{copy}"]
+    result = subprocess.run(command, capture_output=True, env={**os.environ, "TMPDIR": str(run_dir())})
+    if result.returncode:
+        return None  # the traced compile reports why
+    digest = hashlib.sha256(re.sub(rb'(?m)^(#line \d+) ".*"', rb"\1", result.stdout))  # paths differ per copy
+    digest.update(repr((symbol, match.cflags(src))).encode())
+    digest.update(GDB_SCRIPT.read_bytes())
+    return digest.hexdigest()
+
+
+def trace(view, src, addr, symbol, copy=None, everything=False):
+    """(events, listing text) of compiling `src` (or `copy`, another text of it) under gdb, from build/c2trace/cache/
+    when the same preprocessed source was traced before. everything: a new trace records every view, so that the
+    other views of this body cost nothing."""
+    cache = OUT / "cache"
+    key = trace_key(src, symbol, copy)
+    built = run_dir() / f"{addr:08x}.obj"  # the reports compare its code with retail's
+    if key:
+        for held in (view, "all"):
+            try:
+                with gzip.open(cache / f"{key}.{held}.gz", "rb") as saved:
+                    text, listing, code = pickle.load(saved)
+            except FileNotFoundError:
+                continue
+            built.write_bytes(code)
+            return read_events(view, text), listing
+    traced = "all" if everything else view
+    text, listing = run_trace(traced, src, addr, symbol, copy)
+    if key:
+        cache.mkdir(parents=True, exist_ok=True)
+        for old in cache.iterdir():
+            try:
+                if time.time() - old.stat().st_mtime > 86400:
+                    old.unlink()
+            except FileNotFoundError:
+                pass
+        part = cache / f"{key}.{os.getpid()}"
+        with gzip.open(part, "wb", compresslevel=1) as out:
+            pickle.dump((text, listing, built.read_bytes()), out, pickle.HIGHEST_PROTOCOL)
+        part.replace(cache / f"{key}.{traced}.gz")
+    return read_events(view, text), listing
+
+
+def read_events(view, text):
+    keep = VIEW_EVENTS[view] | {"function", "error", "end"}
+    parsed = [event for event in map(json.loads, text.splitlines()) if event["e"] in keep]
+    errors = [event for event in parsed if event["e"] == "error"]
+    if errors:
+        print(f"c2trace: {len(errors)} events could not be read; the trace may be incomplete", file=sys.stderr)
+    return parsed
+
+
+def run_trace(view, src, addr, symbol, copy):
+    """Compile under gdb; return (the events as JSON lines, listing text)."""
     if shutil.which("gdb") is None:
         raise TraceError("gdb is required (it is in the `nix develop` shell)")
-    OUT.mkdir(parents=True, exist_ok=True)
+    stem = run_dir() / f"{addr:08x}"
     bin_dir = scratch_compiler()
-    stem = OUT / f"{addr:08x}"
     obj, listing, events = stem.with_suffix(".obj"), stem.with_suffix(".cod"), stem.with_suffix(f".{view}.json")
     for path in (obj, listing, events):
         path.unlink(missing_ok=True)
@@ -159,13 +236,10 @@ def trace(view, src, addr, symbol, copy=None):
     if not obj.is_file() or not obj.stat().st_size or not lines or json.loads(lines[-1])["e"] != "end":
         # gdb reports every stop at the hooked int3, which buries the compiler's own message
         said = [line for line in (result.stdout + result.stderr).splitlines()
-                if line and not re.match(r"(Program received signal SIGTRAP|0x[0-9a-f]+ in \?\? \(\))", line)]
+                if line and not re.match(r"(Program received signal SIGTRAP|(Breakpoint -?\d+, )?0x[0-9a-f]+ in \?\? \(\))",
+                                         line)]
         raise TraceError("the traced compile failed:\n" + "\n".join(said)[-3000:])
-    parsed = [json.loads(line) for line in lines]
-    errors = [event for event in parsed if event["e"] == "error"]
-    if errors:
-        print(f"c2trace: {len(errors)} events could not be read; the trace may be incomplete", file=sys.stderr)
-    return parsed, listing.read_text(errors="replace")
+    return "\n".join(lines), listing.read_text(errors="replace")
 
 
 # ---- reading the events
@@ -1247,7 +1321,7 @@ def print_operands(events, out=sys.stdout, constants=False, base=0):
 
 def differing_lines(src, addr, name, listing, symbol):
     """(lines of our file with a differing instruction, those among them with an x87 compare)."""
-    obj = OUT / f"{addr:08x}.obj"
+    obj = run_dir() / f"{addr:08x}.obj"
     (code, relocs), _ = match.find(match.functions_in_obj(obj), name, match.SIG.get((src, addr)))
     target, base, _ = diffclass.Original().sides(addr, code, relocs)
     target, base = whyline.without_tables(target, base, addr, relocs)
@@ -1277,7 +1351,7 @@ def registers_in(operands):
 def register_swaps(src, addr, name, listing, symbol):
     """{(our register, retail's register): [instruction count, our source lines]} where the two differ only
     in which register holds a value."""
-    obj = OUT / f"{addr:08x}.obj"
+    obj = run_dir() / f"{addr:08x}.obj"
     (code, relocs), _ = match.find(match.functions_in_obj(obj), name, match.SIG.get((src, addr)))
     target, base, _ = diffclass.Original().sides(addr, code, relocs)
     target, base = whyline.without_tables(target, base, addr, relocs)
@@ -1292,7 +1366,7 @@ def register_swaps(src, addr, name, listing, symbol):
                 continue
             lines = {line for file, at in [whyline.lines_at(entries, ours[0])]
                      if file is None or file.replace("\\", "/").lower().endswith(src.name.lower()) for line in at}
-            for pair in set(zip(left, right)):
+            for pair in dict.fromkeys(zip(left, right)):
                 if pair[0] != pair[1]:
                     swap = swaps.setdefault(pair, [0, set()])
                     swap[0] += 1
@@ -1412,23 +1486,23 @@ def class_of(kinds, number, numbers):
 def moved(key, leaves, kinds, start, step, numbers):
     """The key after `step` more numbers of one class (`kinds`) have been taken before number `start`, or None
     where that runs past the blocks the class has (where the next one starts is not known)."""
-    low, unit = key, 0x40 if 3 in kinds else 0x20
+    low = key
     of = class_of(kinds, start, numbers)
     order = numbers[of]
-    for kind, number, factor in leaves:
+    for kind, number, weight in leaves:
         if kind not in kinds or number < start or class_of(kinds, number, numbers) != of:
             continue
         at = bisect.bisect_left(order, number) + step
         if not 0 <= at < len(order):
             return None
-        low += factor * unit * (order[at] - number)
+        low += weight * (order[at] - number)
     return key & ~0xFFFF | low & 0xFFFF
 
 
 def repositioned(key, leaves, numbers):
     """The key after the parameters are renumbered ({old: new}), as writing them in another order does."""
-    low = key + sum(factor * 0x20 * (numbers.get(number, number) - number)
-                    for kind, number, factor in leaves if kind == 5)
+    low = key + sum(weight * (numbers.get(number, number) - number)
+                    for kind, number, weight in leaves if kind == 5)
     return key & ~0xFFFF | low & 0xFFFF
 
 
@@ -1521,7 +1595,7 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0, detaile
         """(first, second) names where both sides are a variable as such: the one mentioned later in the
         function has the larger number."""
         (a, _, la), (b, _, lb) = pair["sides"]
-        if len(la) == 1 and len(lb) == 1 and la[0][2] == lb[0][2] == 1 and la[0][0] == lb[0][0] in (4, 7, 8):
+        if len(la) == 1 and len(lb) == 1 and la[0][2] == lb[0][2] == 0x20 and la[0][0] == lb[0][0] in (4, 7, 8):
             return names.get(tuple(la[0][:2]), a), names.get(tuple(lb[0][:2]), b)
         return None
 
@@ -1531,9 +1605,8 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0, detaile
         for number, kinds in sorted({(number, {3: (3,), 4: (4,)}.get(kind, (7, 8)))
                                      for kind, number, _ in la + lb if kind in (3, 4, 7, 8)},
                                     key=lambda m: (m[1], m[0])):
-            unit = 0x40 if 3 in kinds else 0x20
             # the shift wraps with the 16 bits of the key
-            period = 0x10000 // math.gcd(0x10000, *(unit * factor for kind, _, factor in la + lb if kind in kinds))
+            period = 0x10000 // math.gcd(0x10000, *(weight for kind, _, weight in la + lb if kind in kinds))
             steps = [step for step in range(-SHIFTS, SHIFTS + 1)
                      if step and reversed_by(pair, moved, kinds, number, step, class_order)]
             if steps:
@@ -1748,7 +1821,7 @@ def main():
         return compare_variants(src, addr, name, sys.argv[1:], sys.stdin.read())
     try:
         symbol = reloccheck.TU(src, match.compile_tu(src)).symbol(addr, name).name
-        events, listing = trace(args.view, src, addr, symbol, copy=args.copy)
+        events, listing = trace(args.view, src, addr, symbol, copy=args.copy, everything=not args.copy)
         if not any(event["e"] == "function" for event in events):
             raise TraceError(f"{symbol} was not compiled in {unit} (inlined?)")
         print(f"{symbol} in {unit}")

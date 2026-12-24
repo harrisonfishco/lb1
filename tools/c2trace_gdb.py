@@ -294,6 +294,9 @@ def block_lines(block):
     return lines
 
 
+VIEWS = ("registers", "slots", "operands")
+
+
 class Tracer:
     def __init__(self, out, wanted, view):
         self.out, self.wanted, self.view = out, wanted, view
@@ -308,7 +311,9 @@ class Tracer:
                     LOW_BENEFIT]
         if self.view == "slots":
             return [COLOR_STACK, ELEMENTAL, HOME, UNDO, *SORT]
-        return [COMPARE, ENTERED, *PHASES]
+        if self.view == "operands":
+            return [COMPARE, ENTERED, *PHASES]
+        return [address for view in VIEWS for address in Tracer(None, None, view).addresses()]  # "all"
 
     # Stops that only matter for some candidates: gdb tests these itself, without a Python round trip.
     CONDITIONS = {address: "*(unsigned char *)(*(unsigned int *)$ebp + 4) == 13" for address in BENEFIT}
@@ -334,9 +339,12 @@ class Tracer:
             self.active = active
 
     def stop(self, pc):
-        if self.view == "registers":
+        view = self.view
+        if view == "all":
+            view = next(v for v in VIEWS if pc in Tracer(None, None, v).addresses())
+        if view == "registers":
             self.registers(pc)
-        elif self.view == "slots":
+        elif view == "slots":
             self.slots(pc)
         else:
             self.operands(pc)
@@ -472,12 +480,23 @@ class Tracer:
 
 
 def leaves(pointer, factor=1, depth=0):
-    """[(kind, number, factor)]: the variables and table entries in a tree, with what the hash in its key
-    multiplies their own by: 256 under a memory reference, 2**i as operand i of an operator."""
-    if not pointer or depth > 6 or not factor & 0xFFFF:
+    """[(kind, number, weight)]: the symbols whose numbers count in the hash in an operand's key, with what
+    each is multiplied by: 64 for a temporary or table entry, 32 for a variable, 1 for its address; times 256
+    under a memory reference and 2**i as operand i of an operator (OptHashNode 0x10bb6720). A symbol with a
+    single definition counts as that definition, whatever its own number, and so does a memory reference
+    through one, without the 256 (OptLeftWeightTree 0x10bb64b0). A call's result has key 0."""
+    if not pointer or depth > 12 or not factor & 0xFFFF:
         return []
     kind = read(pointer + 8, 1)
-    if kind in (1, 2, 3, 4):
+    parts = (pointer,) if kind in (1, 2) else (read(pointer + 0x2C), read(pointer + 0x30)) if kind in (5, 6) else ()
+    for part in parts:
+        if part and read(part + 8, 1) in (1, 2) and (definition := read(read(part + 0x18) + 0x14)):
+            return leaves(definition, factor, depth + 1) if read(definition + 0x10) else []
+    if kind in (1, 2):
+        symbol = read(pointer + 0x18)
+        of = read(symbol + 4, 1)
+        return [(of, read(symbol + 0x1C), factor * (0x40 if of == 3 else 0x20))]
+    if kind == 3:
         symbol = read(pointer + 0x18)
         return [(read(symbol + 4, 1), read(symbol + 0x1C), factor)]
     if kind in (5, 6):

@@ -14,6 +14,7 @@
 `row` shows saga-pc's most similar function once tools/twinmap.py has run, and
 our own once tools/siblings.py has. How to work with it: docs/agents.md.
 """
+from concurrent.futures import ThreadPoolExecutor
 import contextlib
 import csv
 import difflib
@@ -128,7 +129,7 @@ class Rounds:
 
     def settle(self):
         """An edit sent in the same response may still be landing: wait for it."""
-        end = time.time() + 8
+        end = time.time() + 2
         while self.digest() == self.known["file"] and time.time() < end:
             time.sleep(0.2)
         if self.digest() == self.known["file"]:
@@ -617,15 +618,21 @@ def structure(addr):
 def why(addr):
     rounds = Rounds(addr)
     before = rounds.known.get("spots", {})
+    pool = ThreadPoolExecutor()  # for separate processes that do not depend on each other
+    # the same file so far: read its spots during the wait for an edit
+    early = pool.submit(spots, addr) if rounds.known["scores"] and rounds.digest() == rounds.known["file"] else None
     if not rounds.settle() and rounds.known["scores"]:
-        got = spots(addr)
+        got = early.result() if early else spots(addr)
         print("the file has not changed since your last look, so this is no new round; the same spots again:\n"
               + (got if isinstance(got, str) else "\n".join(render(got, {}, MOST - 1))))
         return
-    line, pct = score(addr)
+    line, pct = score(addr)  # alone first: it compiles the unit, which the tools below then share
     out = [f"{line}  {tsv_row(addr).get('file', '')}"]
+    spotted = pool.submit(spots, addr) if pct != 100 else None
     if pct and pct < 100:
-        distance, shape = structure(addr)
+        shaped = pool.submit(structure, addr)
+        pool.submit(rounds.committed).result()  # verdict reads what it keeps
+        distance, shape = shaped.result()
         if distance is None:
             distance = (rounds.known.get("distances") or [0])[-1]
         out += capped(shape.splitlines(), 7, "structure lines")
@@ -647,7 +654,7 @@ def why(addr):
                 print("NOT DONE: the instructions agree and the bytes do not; look at the order of the `case`s"
                       " (the jump table) and at constant data")
         return
-    got = spots(addr)
+    got = spotted.result()
     if isinstance(got, str):  # no spots to show: the instructions agree, or whyline.py failed
         rounds.save()
         print("\n".join([got, *(targets(addr) if pct and pct >= 70 else [])]))
