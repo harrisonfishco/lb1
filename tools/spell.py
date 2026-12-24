@@ -37,6 +37,7 @@ what stopped it. --slots puts the ones with the fewest stack operands off first,
 then --keep keeps by that too.
 Spots must not overlap: make two that do one spot.
 """
+import argparse
 import difflib
 import functools
 import itertools
@@ -199,13 +200,19 @@ def check(src, addr, name, ties):
 
 
 def main():
-    if sys.argv[1:2] in (["-h"], ["--help"]):
-        print(__doc__)
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("addr", type=lambda s: int(s, 16))
+    p.add_argument("--keep", action="store_true")
+    p.add_argument("--slots", action="store_true")
+    p.add_argument("--at")
+    if len(sys.argv) == 1:
+        p.print_help()
         return
-    if "--at" in sys.argv:
-        os.environ["SPELL_AT"] = sys.argv[sys.argv.index("--at") + 1]
-    goal = (lambda r: len(r.get("at", ()))) if wanted() else (lambda r: -r.get("slots", 0)) if "--slots" in sys.argv else (lambda r: 0)
-    addr = int(sys.argv[1], 16)
+    args = p.parse_args()
+    if args.at:
+        os.environ["SPELL_AT"] = args.at
+    goal = (lambda r: len(r.get("at", ()))) if wanted() else (lambda r: -r.get("slots", 0)) if args.slots else (lambda r: 0)
+    addr = args.addr
     src = next((f for f in sorted(match.SRC.rglob("*")) if f.suffix in (".c", ".cpp") and re.search(
         rf"^// (FUNCTION|STUB): LEGOBATMAN 0x{addr:08x}\b", f.read_text(encoding="latin-1"), re.M)), None)
     if src is None:
@@ -232,7 +239,7 @@ def main():
     rank = lambda r: (r.get("exact", False), goal(r), r.get("score", 0), -len(r.get("wrong", ())))
     better = good and any(good[0][0]) and rank(good[0][2]) > rank(now) and (good[0][2]["exact"] or not lost(good[0][2]) and good[0][2].get("aside", 0) >= now.get("aside", 0))
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # `| head` may close early
-    if "--keep" in sys.argv and better:
+    if args.keep and better:
         src.write_text(good[0][1], encoding="latin-1")
         print(f"kept {said(good[0][0])}" + ("; mark it // FUNCTION: and run lb.py end" if good[0][2]["exact"] else ". The source now reads:"))
         if not good[0][2]["exact"]:
@@ -261,7 +268,7 @@ def main():
             print(f"        WRONG TARGET {w}")
     if any(re.search(r"C3861|C2065", r["error"]) for _, r in broken) and len(places) > 1 and not all(s[3] for s in places):
         print("a helper and its use belong together: open both spots with the same word, `<<<< a`")
-    if "--keep" in sys.argv:
+    if args.keep:
         if better:
             print(f"src/ now has {said(good[0][0])}")
             return

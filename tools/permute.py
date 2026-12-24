@@ -74,6 +74,7 @@ import os
 import random
 import re
 import shutil
+import signal
 import sys
 import time
 from pathlib import Path
@@ -110,6 +111,7 @@ _job = None
 
 def _init(*job):
     global _job
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # a worker that dies on Ctrl-C loses its task and join() waits for it
     _job = Scorer(*job, WORK / str(os.getpid()))
 
 
@@ -325,14 +327,15 @@ def unified(src, a, b):
     return "".join(difflib.unified_diff(a.splitlines(True), b.splitlines(True), "a/" + rel, "b/" + rel))
 
 
-def search(addr, minutes, seed=0, workers=None, start_code=None, neutral=0.15, log=lambda m: None):
+def search(addr, minutes, seed=0, workers=None, start_code=None, neutral=0.15, log=lambda m: None, save=lambda r: None):
     """Permute the function at `addr` (int, or name) for `minutes`.
 
     {"exact", "source" (the whole function definition when exact, or when strictly better
     than the start; else None), "score", "start", "tried",
     "patch" (unified diff of the file, "" without a source), plus hunks, start_hunks,
     gains {mutation kind: new bests it took part in}, path (kinds applied to the best), seconds, rate (candidates/s)}.
-    `start_code` replaces the function's current text as the starting point."""
+    `start_code` replaces the function's current text as the starting point.
+    `save` gets the result as soon as it is known, before the workers are shut down."""
     src, addr, name = locate(addr)
     raw = src.read_bytes()
     if not raw.isascii():
@@ -364,11 +367,13 @@ def search(addr, minutes, seed=0, workers=None, start_code=None, neutral=0.15, l
             log(f"linkage flipped: {init['score']}% hunks {init['hunks']}")
         break
     if init["exact"]:
-        return {"exact": True, "source": first, "score": 100.0, "start": plain_score, "tried": 0,
-                "patch": unified(src, plain, base) if linkage else "", "hunks": 0, "start_hunks": plain_hunks,
-                "gains": dict.fromkeys(linkage, 1), "path": linkage, "seconds": round(time.time() - began, 1),
-                "rate": 0, "duplicates": 0, "file": src.relative_to(match.ROOT).as_posix(), "name": name,
-                "addr": f"{addr:#010x}"}
+        r = {"exact": True, "source": first, "score": 100.0, "start": plain_score, "tried": 0,
+             "patch": unified(src, plain, base) if linkage else "", "hunks": 0, "start_hunks": plain_hunks,
+             "gains": dict.fromkeys(linkage, 1), "path": linkage, "seconds": round(time.time() - began, 1),
+             "rate": 0, "duplicates": 0, "file": src.relative_to(match.ROOT).as_posix(), "name": name,
+             "addr": f"{addr:#010x}"}
+        save(r)
+        return r
     rng = random.Random(seed)
     parser = mutate.Parser(src, rewrite.analysis_args(src))
     tu = parser.parse(base)
@@ -483,48 +488,54 @@ def search(addr, minutes, seed=0, workers=None, start_code=None, neutral=0.15, l
                         cur_text, cur, cur_path = prefix + best_code + suffix, best, best_path
                     else:
                         cur_text, cur, cur_path = base, init, []
+        pool.close()
+        searched = time.time() - began
+        final = None
+        scorer = Scorer(*job, WORK / "main")
+
+        def smallest(code, good):
+            """`code` minimised to what the whole file still finds good. The reduced unit may choose the
+            hunks; when the whole file disagrees with it, the whole file chooses them."""
+            for score in dict.fromkeys((scorer.fast if unit else None, scorer.full)):
+                if score is None:
+                    continue
+                one = (lambda c: score([c])[0]) if score == scorer.fast else score
+                result = minimise(lambda c: None if "error" in (r := one(c)) else r, first, code, good)
+                check = scorer.full(result)
+                if "error" not in check and good(check):
+                    return result, check
+            return code, scorer.full(code)
+
+        if exact_code is not None:
+            if not scorer.full(exact_code).get("exact"):
+                log("exact find does not reproduce in a fresh compile; dropped")
+                exact_code, best = None, init
+            else:
+                final, _ = smallest(exact_code, lambda r: r["exact"])
+                log(f"minimised: {len(hunks_of(first, exact_code)[2])} -> {len(hunks_of(first, final)[2])} hunks")
+        elif key(best) > key(init):
+            floor = key(best)
+            final, best = smallest(best_code, lambda r: key(r) >= floor)
+        exact = exact_code is not None and final is not None
+        if linkage:
+            final = final or first
+            gains.update(linkage)
+        changed = final and prefix + final + suffix != plain
+        r = {"exact": exact, "source": final, "score": 100.0 if exact else best["score"], "start": plain_score,
+             "tried": tried, "patch": unified(src, plain, prefix + final + suffix) if changed else "",
+             "hunks": 0 if exact else best["hunks"], "start_hunks": plain_hunks, "gains": dict(gains),
+             "path": linkage + best_path, "seconds": round(time.time() - began, 1),
+             "rate": round(tried / searched, 2), "duplicates": duplicates,
+             "file": src.relative_to(match.ROOT).as_posix(), "name": name, "addr": f"{addr:#010x}"}
+        save(r)
     finally:
-        pool.terminate()
+        # Never terminate(): while the task handler is still writing a task larger than the pipe,
+        # Pool's drain can see the pipe empty between two writes, stop, and then wait for that
+        # writer for ever. close() lets the workers take what is queued and exit by themselves.
+        pool.close()
         pool.join()
-    searched = time.time() - began
-    final = None
-    scorer = Scorer(*job, WORK / "main")
-
-    def smallest(code, good):
-        """`code` minimised to what the whole file still finds good. The reduced unit may choose the
-        hunks; when the whole file disagrees with it, the whole file chooses them."""
-        for score in dict.fromkeys((scorer.fast if unit else None, scorer.full)):
-            if score is None:
-                continue
-            one = (lambda c: score([c])[0]) if score == scorer.fast else score
-            result = minimise(lambda c: None if "error" in (r := one(c)) else r, first, code, good)
-            check = scorer.full(result)
-            if "error" not in check and good(check):
-                return result, check
-        return code, scorer.full(code)
-
-    if exact_code is not None:
-        if not scorer.full(exact_code).get("exact"):
-            log("exact find does not reproduce in a fresh compile; dropped")
-            exact_code, best = None, init
-        else:
-            final, _ = smallest(exact_code, lambda r: r["exact"])
-            log(f"minimised: {len(hunks_of(first, exact_code)[2])} -> {len(hunks_of(first, final)[2])} hunks")
-    elif key(best) > key(init):
-        floor = key(best)
-        final, best = smallest(best_code, lambda r: key(r) >= floor)
-    shutil.rmtree(WORK, ignore_errors=True)
-    exact = exact_code is not None and final is not None
-    if linkage:
-        final = final or first
-        gains.update(linkage)
-    changed = final and prefix + final + suffix != plain
-    return {"exact": exact, "source": final, "score": 100.0 if exact else best["score"], "start": plain_score,
-            "tried": tried, "patch": unified(src, plain, prefix + final + suffix) if changed else "",
-            "hunks": 0 if exact else best["hunks"], "start_hunks": plain_hunks, "gains": dict(gains),
-            "path": linkage + best_path, "seconds": round(time.time() - began, 1),
-            "rate": round(tried / searched, 2), "duplicates": duplicates,
-            "file": src.relative_to(match.ROOT).as_posix(), "name": name, "addr": f"{addr:#010x}"}
+        shutil.rmtree(WORK, ignore_errors=True)
+    return r
 
 
 # --- command line ----------------------------------------------------------
@@ -553,11 +564,10 @@ def near_exact():
 def run(sel, args, record):
     log = lambda m: print(f"{time.strftime('%H:%M:%S')} [{sel}] {m}", file=sys.stderr, flush=True)
     code = Path(args.from_file).read_text().strip("\n") if args.from_file else None
-    try:
-        r = search(sel, args.minutes, args.seed, args.workers, code, args.neutral, log)
-    except (ValueError, LookupError) as e:
-        r = {"addr": sel if isinstance(sel, str) else f"{sel:#010x}", "error": str(e)[:300]}
-    if record:
+
+    def save(r):
+        if not record:
+            return
         OUT.mkdir(parents=True, exist_ok=True)
         if r.get("patch"):
             patch = OUT / f"{int(r['addr'], 16):08x}.patch"
@@ -565,6 +575,12 @@ def run(sel, args, record):
             r["patch_file"] = patch.relative_to(match.ROOT).as_posix()
         with JOURNAL.open("a") as f:
             f.write(json.dumps({k: v for k, v in r.items() if k not in ("patch", "source")}) + "\n")
+
+    try:
+        r = search(sel, args.minutes, args.seed, args.workers, code, args.neutral, log, save)
+    except (ValueError, LookupError) as e:
+        r = {"addr": sel if isinstance(sel, str) else f"{sel:#010x}", "error": str(e)[:300]}
+        save(r)
     shown = {k: v for k, v in r.items() if k != "patch"}
     print(json.dumps(shown), flush=True)
     return r
