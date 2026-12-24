@@ -3408,7 +3408,7 @@ i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
 i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
                          i32 *size);
 
-// STUB: LEGOBATMAN 0x00629270
+// FUNCTION: LEGOBATMAN 0x00629270
 void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
   i32 size;
   void *address;
@@ -3418,10 +3418,14 @@ void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
   char directory[256];
   char original_path[256];
   g_unk00acb85c = permanent;
-  if (g_unk00963fc4 != 0 && permanent != 0) {
-    VARIPTR cursor;
-    cursor.addr = superbuffer_end.addr - 0x100000;
-    pak = NuFilePakLoad("chars\\charstxt.fpk", &cursor, superbuffer_end, 4);
+  if (g_unk00963fc4 != 0) {
+    if (permanent != 0) {
+      VARIPTR cursor;
+      cursor.addr = superbuffer_end.addr - 0x100000;
+      pak = NuFilePakLoad("chars\\charstxt.fpk", &cursor, superbuffer_end, 4);
+    } else {
+      pak = NULL;
+    }
   } else {
     pak = NULL;
   }

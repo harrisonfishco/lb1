@@ -1676,23 +1676,22 @@ void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 target_guid,
 extern i32 MiniCutCam;
 
 // TCS Minicam_Update.
-// STUB: LEGOBATMAN 0x00617280
+// FUNCTION: LEGOBATMAN 0x00617280
 void Minicam_Update(void) {
   f32 distance = MiniCam.distance;
   i32 pitch = MiniCam.pitch;
   i32 yaw = MiniCam.yaw;
   i32 roll = MiniCam.roll;
-  NUVEC position = MiniCam.position;
   i32 pitch_rate = 0;
   i32 yaw_rate = 0;
   i32 roll_rate = 0;
-  f32 command_duration = 0.0f;
   NUVEC *focus = MiniCam.focus;
+  NUVEC position = MiniCam.position;
+  f32 command_duration = 0.0f;
   i32 type;
   i32 done = 0;
 
-  for (; MiniCam.current_command < MiniCam.command_count;
-       ++MiniCam.current_command) {
+  while (!done && MiniCam.current_command < MiniCam.command_count) {
     switch (MiniCam.commands[MiniCam.current_command].type) {
     case 0:
       return;
@@ -1735,48 +1734,57 @@ void Minicam_Update(void) {
       if (old_distance == distance) {
         distance = MiniCam.target_distance;
       }
+      ++MiniCam.current_command;
       break;
     }
     case 7:
       MiniCam.easing = MiniCam.commands[MiniCam.current_command].argument;
+      ++MiniCam.current_command;
       break;
     case 8:
       focus = MiniCam.commands[MiniCam.current_command].target;
+      ++MiniCam.current_command;
       break;
     case 9:
       distance = MiniCam.commands[MiniCam.current_command].duration;
+      ++MiniCam.current_command;
       break;
     case 10:
       pitch = MiniCam.commands[MiniCam.current_command].argument;
+      ++MiniCam.current_command;
       break;
     case 11:
       yaw = MiniCam.commands[MiniCam.current_command].argument;
+      ++MiniCam.current_command;
       break;
     case 12:
       roll = MiniCam.commands[MiniCam.current_command].argument;
+      ++MiniCam.current_command;
       break;
     case 13:
       pitch_rate = MiniCam.commands[MiniCam.current_command].argument;
+      ++MiniCam.current_command;
       break;
     case 14:
       yaw_rate = MiniCam.commands[MiniCam.current_command].argument;
+      ++MiniCam.current_command;
       break;
     case 15:
       roll_rate = MiniCam.commands[MiniCam.current_command].argument;
+      ++MiniCam.current_command;
       break;
     case 16:
       position = MiniCam.commands[MiniCam.current_command].position;
+      ++MiniCam.current_command;
       break;
     case 17:
       MiniCam.position_spline =
           (NUGSPLINE *)MiniCam.commands[MiniCam.current_command].target;
+      ++MiniCam.current_command;
       break;
     default:
       ++MiniCam.current_command;
       return;
-    }
-    if (done) {
-      break;
     }
   }
 

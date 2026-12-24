@@ -2569,6 +2569,11 @@ struct Unk00592df0Obj {
 char NuFilePeekCharUnk006deb50(int file);
 unsigned char NuFileReadUnsignedChar(int file);
 
+static inline bool Eof(int f) { return NuFilePeekCharUnk006deb50(f) < 0; }
+static inline i32 Read1(Unk00592df0Obj *o) {
+  o->col++;
+  return (char)NuFileReadUnsignedChar(o->file);
+}
 static inline void Unk00592b00Assign(Unk00591c70Obj *dst, const char *s) {
   memset(dst->data, 0, dst->cap);
   dst->len = NuStrLen(s);
@@ -2610,26 +2615,21 @@ void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
   NuStrNCpy(tmp.data, "", tmp.len + 1);
   Unk00591c70Obj *b = &buf;
   b->Copy((Unk00591c70Obj *)&tmp);
-  if (file != 0 && NuFilePeekCharUnk006deb50(file) >= 0) {
+  if (file != 0 && !Eof(file)) {
     done = false;
     do {
-      c = 0;
-      col++;
-      c = (char)NuFileReadUnsignedChar(file);
+      c = Read1(this);
       if (c == '"') {
-        col++;
-        c = (char)NuFileReadUnsignedChar(file);
+        c = Read1(this);
         while (c != '"') {
           if (b->len + 1 < b->cap) {
             b->data[b->len] = c;
             b->len++;
             b->data[b->len] = 0;
           }
-          col++;
-          c = (char)NuFileReadUnsignedChar(file);
+          c = Read1(this);
         }
-        col++;
-        c = (char)NuFileReadUnsignedChar(file);
+        c = Read1(this);
       }
       if (c == ' ' || c == ',' || c <= 13 || c == ';') {
         if (b->len > 0) {
@@ -2647,7 +2647,7 @@ void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
         line++;
         col = 0;
       }
-    } while (NuFilePeekCharUnk006deb50(file) >= 0 && !done);
+    } while (!Eof(file) && !done);
   }
   if (out != 0) {
     Unk00592b00Assign(out, buf.data);

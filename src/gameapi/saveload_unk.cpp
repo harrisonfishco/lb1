@@ -266,7 +266,7 @@ void SaveGame_SetSlotName(i32 slot);
 void Unk_0067b6c0(void);
 
 // from saga gameapi/gamemenuall.cpp
-// STUB: LEGOBATMAN 0x006c16e0
+// FUNCTION: LEGOBATMAN 0x006c16e0
 void UpdateSaveSlots(void) {
   const f32 elapsed = NuTimeGetFrameTime();
   if (memcard_autosavecanceldelay > 0.0f) {
@@ -408,7 +408,12 @@ void UpdateSaveSlots(void) {
     }
   } else if (memcard_savestarted != 0 && saveload_status == 1) {
     memcard_savestarted = 0;
-    if (saveload_error != 0) {
+    if (saveload_error == 0) {
+      MenuSaveOccurred = 1;
+      if (savesuccessfn != NULL) {
+        savesuccessfn();
+      }
+    } else {
       memcard_savefailed = 1;
       if (saveload_autosave != -1) {
         saveload_autosavedisabled = 1;
@@ -416,17 +421,12 @@ void UpdateSaveSlots(void) {
         saveload_autosave = -1;
         memcard_autosavedisabled = 1;
       }
-      memcard_autosaveinprogress = 0;
       memcard_autosavestarted = 0;
-    } else {
-      MenuSaveOccurred = 1;
-      if (savesuccessfn != NULL) {
-        savesuccessfn();
-      }
-      if (memcard_autosavestarted != 0) {
-        memcard_autosavepostdelay = 1.0f;
-        memcard_autosavestarted = 0;
-      }
+      memcard_autosaveinprogress = 0;
+    }
+    if (memcard_autosavestarted != 0) {
+      memcard_autosavestarted = 0;
+      memcard_autosavepostdelay = 1.0f;
     }
   }
 
@@ -2179,7 +2179,7 @@ void DrawMenuButtonPrompts(i32 confirm, i32 cancel, i32 enabled, u8 red,
 }
 
 void saveloadASCallEachFrame(void);
-void FUN_006c16e0(void);
+void UpdateSaveSlots(void);
 extern i32 saveload_cardchanged;
 extern i32 saveload_slotused[];
 
@@ -2402,7 +2402,7 @@ void loadsaveCallEachFrame(void) {
   if (saveload_cardchanged != 0) {
     memcard_cardchanged = 1;
   }
-  FUN_006c16e0();
+  UpdateSaveSlots();
   memcard_slotsused = 0;
   if (saveload_savepresent != 0) {
     i32 i;

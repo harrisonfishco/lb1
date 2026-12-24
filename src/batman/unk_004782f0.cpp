@@ -717,7 +717,11 @@ static __inline f32 StatusFadeRatio2(f32 time, f32 duration, f32 length) {
 #define PANEL_COLOUR(a)                                                        \
   PACK_COLOUR(a, g_unk00ad1a08, g_unk00966b5c, g_unk00966b58)
 
-// STUB: LEGOBATMAN 0x00479990
+// Guess: retail reads a named constant somewhere in 0x00479990 and 0x0047be50.
+// Any other 1.0f in them matches as well; with literals only, neither does.
+static const f32 kPanelZ = 1.0f;
+
+// FUNCTION: LEGOBATMAN 0x00479990
 void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current) {
   u8 *raw = (u8 *)pkt;
   char text[32];
@@ -962,7 +966,7 @@ void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current) {
     }
     if (stage->duration < 5.0f) {
       f32 t = (f32)(percent_alpha * 0.333f);
-      FUN_00650790(0.0f, 0.0f, 1.0f, t, t, raw[0xc2] + *(i32 *)(raw + 0xa4),
+      FUN_00650790(0.0f, 0.0f, kPanelZ, t, t, raw[0xc2] + *(i32 *)(raw + 0xa4),
                    (Unk47e300Player *)raw, extra, g_unk00ad12b4);
       FUN_0064c5d0(
           g_unk00a957f8[((*(Unk479990Flags **)(raw + 0x20))->flags & 0x4000)
@@ -1545,7 +1549,7 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y,
                              u16 rotate_z, nuhspecial_s *special,
                              i32 rotate_order);
 
-// STUB: LEGOBATMAN 0x0047be50
+// FUNCTION: LEGOBATMAN 0x0047be50
 void FUN_0047be50(Unk47e300State *stage, Unk47be50Packet *packet, i32 current) {
   if (current == 0 || stage->state <= 0) {
     return;
@@ -1643,7 +1647,7 @@ void FUN_0047be50(Unk47e300State *stage, Unk47be50Packet *packet, i32 current) {
           ((u32)(u8)g_unk00966b5c << 8) | (u8)g_unk00966b58,
       0);
   u16 rotation = (u16)(NuFmod(g_unk00a95ff0, 4.0f) * 0.25 * 65536.0);
-  DrawPanel3DObjectNoAlpha(0.0f, 0.0f, 1.0f, brick_scale, brick_scale,
+  DrawPanel3DObjectNoAlpha(0.0f, 0.0f, kPanelZ, brick_scale, brick_scale,
                            brick_scale,
                            (u16)(NuSinApprox(rotation * 2) * 1820.0), rotation,
                            0, (nuhspecial_s *)(g_unk00960894->panels + 180), 2);

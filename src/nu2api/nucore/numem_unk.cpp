@@ -484,17 +484,18 @@ void NuMemCopy128(void *dst, void *src, i32 count) {
 // FUNCTION: LEGOBATMAN 0x006e2520
 void NuMemCheck(void) {}
 
-// esi/edi swapped (size vs previous) whichever order the locals take.
-// STUB: LEGOBATMAN 0x006e2530
+// FUNCTION: LEGOBATMAN 0x006e2530
 NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
   NUMEMDISCARDABLE *previous = NuMemSetDiscardable(0);
   NUMEMDISCARDABLE *pool = (NUMEMDISCARDABLE *)NuMemAllocFn(
       size + sizeof(NUMEMDISCARDABLE), ".\\numem_gen.cpp", 0x7b);
-  NuMemSetDiscardable(previous);
   if (pool != 0) {
+    NuMemSetDiscardable(previous);
     pool->capacity = size;
     pool->remaining = size;
     pool->cursor = (u8 *)(pool + 1);
+  } else {
+    NuMemSetDiscardable(previous);
   }
   return pool;
 }

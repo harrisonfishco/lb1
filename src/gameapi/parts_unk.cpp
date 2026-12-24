@@ -408,138 +408,146 @@ f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
 // STUB: LEGOBATMAN 0x0057e1d0
 void DebrisDraw(i32 unused, i32 pass) {
+  NUVEC minimum;
+  NUVEC maximum;
   DdChunk *chunk;
   NUMTX matrix;
   NUVEC position;
-  NUVEC minimum;
-  NUVEC maximum;
+  i32 visible;
   i32 drawn = 0;
   if (debris_suspended != 0) {
     return;
   }
   NuTimeBarSlotBegin(0, 12, "deb");
   DebMat[7]->texture_id = debris_rt;
-  for (chunk = ParticleChunkRenderStack[pass]; chunk != NULL;
-       chunk = chunk->next) {
-    DdEffect *effect;
-    DEBRISKEY *key;
-    f32 render_time;
-    if (chunk->particle_chunk == NULL) {
-      continue;
-    }
-    effect = chunk->effect;
-    key = chunk->key;
-    if (DebrisCutSceneMode != 0 && effect->cutscene_only != 0) {
-      continue;
-    }
-    if (DebrisSuspendDrawObjectSwitch != -1 && key != NULL &&
-        key->trigger_second == DebrisSuspendDrawObjectSwitch) {
-      continue;
-    }
-    if (effect->native_data == NULL) {
-      if (freeDmaDebType == EDPP_MAX_DMADEBTYPES) {
-        DebrisFreeOldestDmaDebTypeTable();
-      }
-      FUN_006eea60(effect);
-      if (effect->native_data == NULL) {
+  chunk = ParticleChunkRenderStack[pass];
+  while (chunk != NULL) {
+    if (chunk->particle_chunk != NULL) {
+      DdEffect *effect;
+      DEBRISKEY *key;
+      f32 render_time;
+      effect = chunk->effect;
+      key = chunk->key;
+      if (DebrisCutSceneMode != 0 && effect->cutscene_only != 0) {
+        chunk = chunk->next;
         continue;
       }
-    }
-    if (key != NULL) {
-      i32 assigned = 0;
-      i32 visible = 1;
-      i32 i;
-      for (i = 0; i < 8; ++i) {
-        if (effect->particle_keys[i] != -1 &&
-            &debkeydata[effect->particle_keys[i]] == key) {
-          assigned = 1;
-          break;
+      if (DebrisSuspendDrawObjectSwitch != -1 && key != NULL &&
+          key->trigger_second == DebrisSuspendDrawObjectSwitch) {
+        chunk = chunk->next;
+        continue;
+      }
+      if (effect->native_data == NULL) {
+        if (freeDmaDebType == EDPP_MAX_DMADEBTYPES) {
+          DebrisFreeOldestDmaDebTypeTable();
         }
+        FUN_006eea60(effect);
       }
-      if (!assigned && effect->sound_range > 0.0f &&
-          effect->use_explicit_clip_box == 0 &&
-          key->cutoff_distance > effect->sound_range) {
-        visible = 0;
-      }
-      if (key->draw_enabled == 0) {
-        visible = 0;
-      }
-      if (pass != 4 && visible && effect->generator_type == 0 &&
-          effect->use_explicit_clip_box == 0 && !assigned) {
-        if (key->clip_radius == 0.0f || *edbits_editor_enabled != 0) {
-          DebrisDrawCalculateClipBoxes(effect, key);
-        }
-        if (edbits_editmode == 0 && key->gscene != NULL &&
-            key->portal_room != -1) {
-          if (NuPortalClipTest(key->gscene, &key->position, key->clip_radius,
-                               key->portal_room) == 0) {
+      if (effect->native_data != NULL) {
+        visible = 1;
+        if (key != NULL) {
+          i32 assigned = 0;
+          i32 i;
+          for (i = 0; i < 8; ++i) {
+            if (effect->particle_keys[i] != -1 &&
+                &debkeydata[effect->particle_keys[i]] == key) {
+              assigned = 1;
+              break;
+            }
+          }
+          if (!assigned && effect->sound_range > 0.0f &&
+              effect->use_explicit_clip_box == 0 &&
+              key->cutoff_distance > effect->sound_range) {
             visible = 0;
           }
+          if (key->draw_enabled == 0) {
+            visible = 0;
+          }
+          if (pass != 4 && visible && effect->generator_type == 0 &&
+              effect->use_explicit_clip_box == 0 && !assigned) {
+            if (key->clip_radius == 0.0f || *edbits_editor_enabled != 0) {
+              DebrisDrawCalculateClipBoxes(effect, key);
+            }
+            if (edbits_editmode == 0 && key->gscene != NULL &&
+                key->portal_room != -1) {
+              if (NuPortalClipTest(key->gscene, &key->position,
+                                   key->clip_radius, key->portal_room) == 0) {
+                visible = 0;
+              }
+            }
+            minimum = key->clip_min;
+            maximum = key->clip_max;
+            if (FUN_006f2490(&minimum, &maximum, &key->clip_matrix, 0.0f, 0) ==
+                0) {
+              visible = 0;
+            }
+          }
+          if (visible) {
+            NuMtxCopyInline((f32 *)&matrix, (f32 *)&key->effect_orientation);
+            position.x = key->position.x;
+            position.y = key->position.y;
+            position.z = key->position.z;
+          }
+        } else {
+          f32 distance =
+              !Unk_a28c9c_camera
+                  ? 0.0f
+                  : NuVecDist(&chunk->position, Unk_a28c9c_camera, NULL);
+          if (effect->sound_range > 0.0f &&
+              effect->use_explicit_clip_box == 0 &&
+              distance > effect->sound_range) {
+            visible = 0;
+          }
+          if (visible) {
+            matrix = chunk->effect_orientation;
+            position.x = chunk->position.x;
+            position.y = chunk->position.y;
+            position.z = chunk->position.z;
+          }
         }
-        minimum = key->clip_min;
-        maximum = key->clip_max;
-        if (FUN_006f2490(&minimum, &maximum, &key->clip_matrix, 0.0f, 0) == 0) {
-          continue;
+        if (visible) {
+          drawn = 1;
+          NuMtxTranslate(&matrix, &position);
+          if (pass == 4) {
+            NuMtxMulVU0(&matrix, &matrix, NuCameraGetAxes2());
+            render_time = debris_render_panel_time;
+            effect->last_render_time = panelglobaltime;
+          } else {
+            render_time = debris_render_global_time;
+            effect->last_render_time = globaltime;
+          }
+          if (key != NULL && key->custom_facing != 0) {
+            FUN_006ee540(&key->particle_orientation);
+          } else if (effect->camera_facing != 0) {
+            FUN_006ee540(&xzfacingmtx);
+          } else {
+            FUN_006ee540(NULL);
+          }
+          NuMtxPreScaleX(&matrix, debris_render_scale);
+          if (effect->particle_type == 7) {
+            FUN_006fb1e0(chunk->particle_chunk, chunk->effect->native_data,
+                         DebMat[chunk->effect->particle_type], render_time,
+                         &matrix, 4, effect->particle_parameter_a,
+                         effect->particle_parameter_b, effect->clip_extent,
+                         effect->camera_cutoff_radius);
+          } else if (effect->use_explicit_clip_box != 0) {
+            NuRndrSetDebBox(&effect->particle_box);
+            FUN_006fb1e0(chunk->particle_chunk, chunk->effect->native_data,
+                         DebMat[chunk->effect->particle_type], render_time,
+                         &matrix, 6, effect->particle_parameter_a,
+                         effect->particle_parameter_b, effect->clip_extent,
+                         effect->camera_cutoff_radius);
+          } else {
+            FUN_006fb1e0(chunk->particle_chunk, chunk->effect->native_data,
+                         DebMat[chunk->effect->particle_type], render_time,
+                         &matrix, 0, effect->particle_parameter_a,
+                         effect->particle_parameter_b, effect->clip_extent,
+                         effect->camera_cutoff_radius);
+          }
         }
       }
-      if (!visible) {
-        continue;
-      }
-      NuMtxCopyInline((f32 *)&matrix, (f32 *)&key->effect_orientation);
-      position.x = key->position.x;
-      position.y = key->position.y;
-      position.z = key->position.z;
-    } else {
-      f32 distance = !Unk_a28c9c_camera
-                         ? 0.0f
-                         : NuVecDist(&chunk->position, Unk_a28c9c_camera, NULL);
-      if (effect->sound_range > 0.0f && effect->use_explicit_clip_box == 0 &&
-          distance > effect->sound_range) {
-        continue;
-      }
-      matrix = chunk->effect_orientation;
-      position.x = chunk->position.x;
-      position.y = chunk->position.y;
-      position.z = chunk->position.z;
     }
-    drawn = 1;
-    NuMtxTranslate(&matrix, &position);
-    if (pass == 4) {
-      NuMtxMulVU0(&matrix, &matrix, NuCameraGetAxes2());
-      render_time = debris_render_panel_time;
-      effect->last_render_time = panelglobaltime;
-    } else {
-      render_time = debris_render_global_time;
-      effect->last_render_time = globaltime;
-    }
-    if (key != NULL && key->custom_facing != 0) {
-      FUN_006ee540(&key->particle_orientation);
-    } else if (effect->camera_facing != 0) {
-      FUN_006ee540(&xzfacingmtx);
-    } else {
-      FUN_006ee540(NULL);
-    }
-    NuMtxPreScaleX(&matrix, debris_render_scale);
-    if (effect->particle_type == 7) {
-      FUN_006fb1e0(chunk->particle_chunk, chunk->effect->native_data,
-                   DebMat[chunk->effect->particle_type], render_time, &matrix,
-                   4, effect->particle_parameter_a,
-                   effect->particle_parameter_b, effect->clip_extent,
-                   effect->camera_cutoff_radius);
-    } else if (effect->use_explicit_clip_box != 0) {
-      NuRndrSetDebBox(&effect->particle_box);
-      FUN_006fb1e0(chunk->particle_chunk, chunk->effect->native_data,
-                   DebMat[chunk->effect->particle_type], render_time, &matrix,
-                   6, effect->particle_parameter_a,
-                   effect->particle_parameter_b, effect->clip_extent,
-                   effect->camera_cutoff_radius);
-    } else {
-      FUN_006fb1e0(chunk->particle_chunk, chunk->effect->native_data,
-                   DebMat[chunk->effect->particle_type], render_time, &matrix,
-                   0, effect->particle_parameter_a,
-                   effect->particle_parameter_b, effect->clip_extent,
-                   effect->camera_cutoff_radius);
-    }
+    chunk = chunk->next;
   }
   if (drawn != 0) {
     g_renderingDebris = g_renderingDebris == 0;
@@ -1055,7 +1063,6 @@ int NuTexUnk006e6220(int a, int b);
 int NuTexUnk006e6230(int a);
 void NuTexUnk006e6240(int a);
 void FUN_00713aa0(int a, int b, int c);
-void FUN_0057e1d0(int a, int b);
 void Unk_0067dca0(int a);
 void NuRndrEndScene(void);
 
@@ -1072,7 +1079,7 @@ void FUN_0057f370(i32 flicker) {
       FUN_00713aa0(1, 2, 1);
     }
     if (g_unk00a0f9c4 > 0) {
-      FUN_0057e1d0(0, 2);
+      DebrisDraw(0, 2);
     }
     Unk_0067dca0(h);
     NuRndrEndScene();
@@ -1087,7 +1094,7 @@ void FUN_0057f3e0(void) {
     g_unk0095da8c = h;
     FUN_00713aa0(1, 2, 1);
     if (g_unk00a0f9c4 > 0) {
-      FUN_0057e1d0(0, 2);
+      DebrisDraw(0, 2);
     }
     Unk_0067dca0(h);
     NuRndrEndScene();

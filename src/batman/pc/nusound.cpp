@@ -540,8 +540,9 @@ int Unk534510Obj::FUN_00534510(char *name, int index) {
 struct Unk534560Slot {
   NuDSoundBuffer *buf;
   char pad4[0x404 - 4];
-  unsigned char unk_404;
-  unsigned char unk_405;
+  // Set by the sample worker thread, read by the game thread.
+  volatile unsigned char unk_404;
+  volatile unsigned char unk_405;
   char pad406[0x40c - 0x406];
 };
 struct Unk534560Play {
@@ -1153,8 +1154,9 @@ void NuSoundSetUnk009e6e18(int value) { g_nuSoundUnk009e6e18 = value; }
 // 0x40c-byte per-channel records; only the bytes at +0x404/+0x405 are known.
 struct UnkNuSoundChannel {
   unsigned char pad[0x404];
-  unsigned char active;
-  unsigned char busy;
+  // Set by the sample worker thread, read by the game thread.
+  volatile unsigned char active;
+  volatile unsigned char busy;
   unsigned char pad2[0x40c - 0x406];
 };
 
@@ -1210,13 +1212,13 @@ void Unk_InlineUser_00535270(int x, int y, int *out) {
 // FUNCTION: LEGOBATMAN 0x005352a0
 void NuSoundUnk005352a0(int chan, int vol, int p3, int p4, float p5, int p6,
                         float p7, float p8, int p9) {
-  if (g_nuSoundChannels && g_nuSoundChannels[chan].active) {
-    if (g_nuSoundVolumeScale != 0x4000)
-      vol = g_nuSoundVolumeScale * vol >> 15;
-    int handle = g_nuSoundMgr.Unk005346b0(chan, 0);
-    if (handle > -1)
-      g_nuSoundMgr.Unk005347c0(handle, 0, NuSoundVolume(vol), 0);
-  }
+  if (!((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345a0(chan))
+    return;
+  if (g_nuSoundVolumeScale != 0x4000)
+    vol = g_nuSoundVolumeScale * vol >> 15;
+  int handle = g_nuSoundMgr.Unk005346b0(chan, 0);
+  if (handle > -1)
+    g_nuSoundMgr.Unk005347c0(handle, 0, NuSoundVolume(vol), 0);
 }
 
 void NuSoundUnk00535360(int, int, int, int, int, float, int, float, float, int);
@@ -1388,7 +1390,7 @@ extern int g_nuSoundUnk009e6df4;
 void NuSoundUnk00535360(const float *pos, int chan, int vol, int p4, int p5,
                         float p6, int p7, float p8, float p9, int p10) {
   NUVEC local;
-  if (g_nuSoundChannels && g_nuSoundChannels[chan].active &&
+  if (((Unk534560Obj *)&g_nuSoundMgr)->FUN_005345a0(chan) &&
       (pos < g_nuSoundUnk009e7be4 || pos > g_nuSoundUnk009e7be4 + 9 ||
        pos[0] != g_nuSoundListenerPos[0] || pos[1] != g_nuSoundListenerPos[1] ||
        pos[2] != g_nuSoundListenerPos[2])) {
@@ -1705,7 +1707,7 @@ void FUN_00534c90(int a, int b, int c) {
 }
 
 // Sound loader thread: brings the channels in line with the wanted bit mask.
-// STUB: LEGOBATMAN 0x00534e00
+// FUNCTION: LEGOBATMAN 0x00534e00
 DWORD WINAPI FUN_00534e00(LPVOID p) {
   do {
     WaitForSingleObject(g_nuSoundThreadEvent, INFINITE);

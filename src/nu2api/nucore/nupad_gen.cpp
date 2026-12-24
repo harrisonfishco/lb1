@@ -3702,10 +3702,7 @@ static __forceinline __int64 NuDatFileSeekStart(int file, __int64 offset) {
 // GLOBAL: LEGOBATMAN 0x00b03898
 int g_nuDatUnk0b03898;
 
-// STUB: LEGOBATMAN 0x006deec0
-// Same size and instructions; the original places the buf == NULL failure
-// block and the epilogue inside the second retry loop, and keeps offset in
-// esi:ebp there (ours hoists a zero into ebp).
+// FUNCTION: LEGOBATMAN 0x006deec0
 NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out, short mode) {
   char name[256];
   int file;
@@ -3752,12 +3749,16 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out, short mode) {
     if (buf != NULL) {
       hdr = (NUDATHDR *)((buf->addr + 0xf) & ~0xf);
       buf->addr += size;
-      if (size_out != NULL) {
+      if (size_out != NULL)
         *size_out = size;
-        hdr->unknown = 0;
-      } else {
-        hdr->unknown = 0;
-      }
+      hdr->unknown = 0;
+    } else {
+      hdr = NULL;
+    }
+    if (hdr == NULL) {
+      Unk006d24b0();
+      NuFileClose(file);
+    } else {
       p.addr = (unsigned int)hdr + sizeof(NUDATHDR) + len;
       hdr->name = (char *)(hdr + 1);
       NuStrCpy(hdr->name, name);
@@ -3832,11 +3833,11 @@ NUDATHDR *NuDatOpenEx(char *filepath, VARIPTR *buf, int *size_out, short mode) {
       nufile_buffering_enabled = buffering;
       return hdr;
     }
-    Unk006d24b0();
-    NuFileClose(file);
+  } else {
+    hdr = NULL;
   }
   nufile_buffering_enabled = buffering;
-  return NULL;
+  return hdr;
 }
 
 // --- NuFrameEnd (Mac order: NuRndrBeginScene, GetPCStartupMessage,

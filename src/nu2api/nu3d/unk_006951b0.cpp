@@ -59,7 +59,45 @@ struct NuShaderObject {
   NuShaderObject();
   ~NuShaderObject();
   void AddRef() { refs++; }
+  void ShaderUnInit() { FUN_00694660((Obj00694660 *)this); }
+  i32 GetMarker();
+  u32 *GetKeyAddress();
 };
+
+// from saga-pc nu3d/nushaderobject_access.h, ShaderObjectKey.h
+static i32 NuShaderObjectBaseGetMarker(const NuShaderObject *shader) {
+  return shader->state;
+}
+
+static u32 *NuShaderObjectBaseGetKeyAddress(NuShaderObject *shader) {
+  return &shader->key;
+}
+
+static i32 PCShaderObjectGetMarkerHLSLPc(const NuShaderObject *shader) {
+  return NuShaderObjectBaseGetMarker(shader);
+}
+
+static u32 *PCShaderObjectGetKeyAddressHLSLPc(NuShaderObject *shader) {
+  return NuShaderObjectBaseGetKeyAddress(shader);
+}
+
+static i32 NuShaderObjectGetMarker(const NuShaderObject *shader) {
+  return PCShaderObjectGetMarkerHLSLPc(shader);
+}
+
+static u32 *NuShaderObjectGetKeyAddress(NuShaderObject *shader) {
+  return PCShaderObjectGetKeyAddressHLSLPc(shader);
+}
+
+inline i32 NuShaderObject::GetMarker() { return NuShaderObjectGetMarker(this); }
+
+inline u32 *NuShaderObject::GetKeyAddress() {
+  return NuShaderObjectGetKeyAddress(this);
+}
+
+static void ClearKey(u32 *key) { *key = 0; }
+
+static bool KeysEqual(const u32 *a, const u32 *b) { return *a == *b; }
 
 struct Unk69a610VSA;
 
@@ -118,15 +156,22 @@ struct Unk695380Base {
   virtual ~Unk695380Base() {}
 };
 
+// from saga-pc nu3d/ShaderObjectKey.h: two words of the shader material
+// description from layer_flags on, passed by value.
+struct PC_SHADER_LAYER_WORD {
+  u32 flags;
+  u32 selectors;
+};
+
 struct ShaderManagerHLSL : Unk695380Base {
   HLSLShaderBuilder *compiler;
   ShaderCompilerBufferAllocator a;
   ShaderCompilerBufferAllocator b;
   ShaderManagerHLSL(VirtualStackAllocator &allocator);
   ~ShaderManagerHLSL();
-  void BuildPrecompiledShader(i32 flags, i32 selector, const char *vertex_text,
-                              i32 vertex_length, const char *pixel_text,
-                              i32 pixel_length);
+  void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers,
+                              const char *vertex_text, i32 vertex_length,
+                              const char *pixel_text, i32 pixel_length);
 };
 
 // FUNCTION: LEGOBATMAN 0x006951f0
@@ -163,36 +208,62 @@ struct Unk695430Mgr {
   void FUN_00695920(u32 idx, u32 first, i32 count, f32 *data);
 };
 void FUN_00693b10(u32 *out, u32 a, u32 b);
+// from saga-pc nu3d/nushaderobject_access.h (AllocateSlot, a header template
+// member): the caller sees that `out_index` does not escape. Matched copy in
+// numath/nuvec4_unk.cpp.
 struct Unk00692f20Mgr {
+  char pad0[4];
+  NuShaderObject slots[1000];
+  int cur; // 0x163784
   Obj00694660 *Alloc(int *out_index);
 };
+inline Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
+  i32 i;
+  for (i = cur + 1; i < 1000; ++i) {
+    if (slots[i].refs <= 0) {
+      cur = i;
+      slots[i].ShaderUnInit();
+      *out_index = i;
+      return (Obj00694660 *)&slots[i];
+    }
+  }
+  for (i = 0; i < cur; ++i) {
+    if (slots[i].refs <= 0) {
+      cur = i;
+      slots[i].ShaderUnInit();
+      *out_index = i;
+      return (Obj00694660 *)&slots[i];
+    }
+  }
+  return 0;
+}
 void PCShaderObjectInitHLSLPc(struct nushaderobject_s *shader, const u32 *key,
                               i32 index, const char *vertex_source,
                               i32 vertex_length, const char *pixel_source,
                               i32 pixel_length, i32 version);
 
-// STUB: LEGOBATMAN 0x00695430
-void ShaderManagerHLSL::BuildPrecompiledShader(i32 flags, i32 selector,
+// FUNCTION: LEGOBATMAN 0x00695430
+void ShaderManagerHLSL::BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers,
                                                const char *vertex_text,
                                                i32 vertex_length,
                                                const char *pixel_text,
                                                i32 pixel_length) {
-  u32 key = 0;
-  FUN_00693b10(&key, flags, selector);
+  u32 key;
+  ClearKey(&key);
+  FUN_00693b10(&key, layers.flags, layers.selectors);
   NuShaderObject *shader = NULL;
   for (i32 i = 0; i < 1000; i++) {
-    if (key == slots[i].key) {
+    if (KeysEqual(&key, slots[i].GetKeyAddress())) {
       shader = &slots[i];
       break;
     }
   }
   i32 index;
   if (shader != NULL) {
-    index = shader->state;
-    FUN_00694660((Obj00694660 *)shader);
+    index = shader->GetMarker();
+    shader->ShaderUnInit();
   } else {
-    shader = (NuShaderObject *)((Unk00692f20Mgr *)this)->Alloc(&flags);
-    index = flags;
+    shader = (NuShaderObject *)((Unk00692f20Mgr *)this)->Alloc(&index);
   }
   PCShaderObjectInitHLSLPc((struct nushaderobject_s *)shader, &key, index,
                            vertex_text, vertex_length, pixel_text, pixel_length,

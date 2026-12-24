@@ -1429,22 +1429,18 @@ extern NUVEC4BLOCK ClipTransformedBlocks[2];
 // GLOBAL: LEGOBATMAN 0x00b06000
 extern u32 clip_outcode_workspace_prefix[8];
 
-// STUB: LEGOBATMAN 0x006f20c0
+// FUNCTION: LEGOBATMAN 0x006f20c0
 void NuVecMtxTransformBlock(NUVEC *out, NUVEC *vectors, NUMTX *matrix,
                             i32 count) {
   i32 index;
 
   for (index = 0; index < count; ++index) {
-    out->x = vectors->x * matrix->m00 + vectors->y * matrix->m10 +
-             vectors->z * matrix->m20 + matrix->m30;
-    out->y =
-        matrix->m31 + (vectors->x * matrix->m01 + vectors->y * matrix->m11 +
-                       vectors->z * matrix->m21);
-    f32 zt = matrix->m32;
-    f32 zy = vectors->y;
-    f32 zx = vectors->x;
-    out->z =
-        zy * matrix->m12 + zx * matrix->m02 + vectors->z * matrix->m22 + zt;
+    out->x = (vectors->x * matrix->m00) + (vectors->y * matrix->m10) +
+             (vectors->z * matrix->m20) + matrix->m30;
+    out->y = (vectors->x * matrix->m01) + (vectors->y * matrix->m11) +
+             (vectors->z * matrix->m21) + matrix->m31;
+    out->z = (vectors->x * matrix->m02) + (vectors->y * matrix->m12) +
+             (vectors->z * matrix->m22) + matrix->m32;
     out++;
     vectors++;
   }
@@ -2718,7 +2714,7 @@ struct NuMainFilter : NuMainFilterGen {
   NuMainFilter();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
-  void Unk006f7b30(); // the shader model 1 render path
+  void RenderBloom(); // the shader model 1 render path
 
   NUATTACH_s attachment; // 0x134
 };
@@ -6121,15 +6117,23 @@ struct Unk6f7b30Params {
   char pad18[8];
   f32 blend; // 0x20
   char pad24[4];
-  i32 directional; // 0x28
-  f32 direction_x; // 0x2c
-  f32 direction_y; // 0x30
-  f32 direction_z; // 0x34
-  f32 near_angle2; // 0x38
-  f32 near_scale2; // 0x3c
-  f32 far_angle2;  // 0x40
-  f32 far_scale2;  // 0x44
-  f32 bias;        // 0x48
+  i32 directional;          // 0x28
+  NUVEC direction;          // 0x2c
+  f32 direction_near_angle; // 0x38
+  f32 direction_far_scale;  // 0x3c
+  f32 direction_far_angle;  // 0x40
+  f32 direction_near_scale; // 0x44
+  f32 direction_bias;       // 0x48
+};
+struct __declspec(align(16)) Unk6f7b30Vec {
+  union {
+    struct {
+      f32 x, y, z;
+    };
+    NUVEC xyz;
+  };
+  f32 w; // 0x0c
+  Unk6f7b30Vec() {}
 };
 struct Unk6f7b30View {
   char pad0[0x20];
@@ -6156,83 +6160,85 @@ void NuMtxGetFrustumD3D(NUMTX *matrix, f32 *left, f32 *right, f32 *bottom,
 float NuVecNorm(nuvec_s *out, nuvec_s *v);
 extern NUMTX g_unk029965b0;
 
-// STUB: LEGOBATMAN 0x006f7b30
-void NuMainFilter::Unk006f7b30() {
+static void SetVec6f7b30(Unk6f7b30Vec &output, f32 x, f32 y, f32 z, f32 w) {
+  output.x = x;
+  output.y = y;
+  output.z = z;
+  output.w = w;
+}
+
+static void NormVec6f7b30(Unk6f7b30Vec &output, Unk6f7b30Vec &input) {
+  NuVecNorm(&output.xyz, &input.xyz);
+  output.w = 1.0f;
+}
+
+// FUNCTION: LEGOBATMAN 0x006f7b30
+void NuMainFilter::RenderBloom() {
   Unk6f7b30View *self = (Unk6f7b30View *)this;
   i32 mode = g_unk029dcc24;
   Unk6f3d80Tex *src = g_unk009d0fbc;
-  NUMTX view_inverse;
   ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b150((char *)&attachment, 2);
   NuPostFilter::blurSM1(g_unk029dcc08, 0, g_unk029dcc08, 0, 2, 1, false, 1.0f,
                         g_unk029dcbf8);
   FUN_006f49e0(mode);
+  void **program;
   if (self->bloom->directional) {
-    FUN_006e7020((mode == 3 && src) ? self->directional_program
-                                    : self->program);
+    program = mode == 3 && src ? self->directional_program : self->program;
   } else {
-    FUN_006e7020((mode == 3 && src) ? self->directional_plain : self->plain);
+    program = mode == 3 && src ? self->directional_plain : self->plain;
   }
+  FUN_006e7020(program);
   if (g_unk009d10c4 < 4) {
+    NUMTX view_inverse;
     NuMtxInvH(&view_inverse, (NUMTX *)g_unkb109d0);
-    PCDeviceSetVertexShaderConstantsF(12, (const f32 *)&view_inverse, 4);
-    f32 fovy, aspect, z_near, z_far;
+    PCDeviceSetVertexShaderConstantsF(12, &view_inverse.m00, 4);
+    f32 fovy;
+    f32 aspect;
+    f32 z_near;
+    f32 z_far;
     NuMtxGetPerspectiveD3D(&g_unk029965b0, &fovy, &aspect, &z_near, &z_far);
-    NUVEC4 depth;
-    depth.x = z_near;
-    depth.y = z_far;
-    depth.z = z_far - z_near;
-    depth.w = 1.0f / g_unk029965b0.m22;
+    __declspec(align(16)) NUVEC4 depth = {z_near, z_far, z_far - z_near,
+                                          1.0f / g_unk029965b0.m22};
     PCDeviceSetVertexShaderConstantsF(49, &depth.x, 1);
-    NUVEC4 frustum;
+    __declspec(align(16)) NUVEC4 frustum;
     NuMtxGetFrustumD3D(&g_unk029965b0, &frustum.x, &frustum.y, &frustum.z,
                        &frustum.w, &z_near, &z_far);
     frustum.y = frustum.y - frustum.x;
     frustum.w = frustum.w - frustum.z;
     PCDeviceSetVertexShaderConstantsF(50, &frustum.x, 1);
   }
-  {
-    f32 blend = (f32)(self->bloom->blend / 10.0);
-    f32 intensity = self->bloom->intensity * self->program_scale;
-    __declspec(align(16)) NUVEC4 primary;
-    primary.x = intensity;
-    primary.y = blend;
-    primary.z = 0.0f;
-    primary.w = 0.0f;
-    PCDeviceSetVertexShaderConstantsF(self->uniforms[0], &primary.x, 1);
-  }
-  {
-    Unk6f7b30Params *bloom = self->bloom;
-    f32 range = (bloom->far_scale - bloom->near_scale) * bloom->intensity;
-    f32 near_angle = (f32)(bloom->near_angle / 180.0);
-    f32 far_angle = (f32)((bloom->far_angle - bloom->near_angle) / 180.0);
-    NUVEC4 second;
-    second.x = bloom->intensity * bloom->near_scale;
-    second.y = range;
-    second.z = near_angle;
-    second.w = far_angle;
-    PCDeviceSetVertexShaderConstantsF(self->uniforms[1], &second.x, 1);
-  }
+  f32 blend = self->bloom->blend / 10.0;
+  f32 intensity = self->bloom->intensity * self->program_scale;
+  __declspec(align(16)) NUVEC4 primary = {intensity, blend, 0.0f, 0.0f};
+  PCDeviceSetVertexShaderConstantsF(self->uniforms[0], &primary.x, 1);
+  f32 scale_range = (self->bloom->far_scale - self->bloom->near_scale) *
+                    self->bloom->intensity;
+  f32 near_angle = self->bloom->near_angle / 180.0;
+  f32 angle_range = 180.0 / (self->bloom->far_angle - self->bloom->near_angle);
+  __declspec(align(16)) NUVEC4 threshold = {
+      self->bloom->near_scale * self->bloom->intensity, scale_range, near_angle,
+      angle_range};
+  PCDeviceSetVertexShaderConstantsF(self->uniforms[1], &threshold.x, 1);
   if (self->bloom->directional) {
-    Unk6f7b30Params *bloom = self->bloom;
-    f32 range =
-        (self->bloom->near_scale2 - bloom->far_scale2) * bloom->intensity;
-    f32 near_angle = (f32)(bloom->near_angle2 * 3.1415927410125732 / 180.0);
-    f32 far_angle = (f32)((bloom->far_angle2 - bloom->near_angle2) *
-                          3.1415927410125732 / 180.0);
-    NUVEC4 third;
-    third.x = bloom->far_scale2 * bloom->intensity;
-    third.y = range;
-    third.z = near_angle;
-    third.w = far_angle;
-    PCDeviceSetVertexShaderConstantsF(self->uniforms[2], &third.x, 1);
-    NUVEC4 direction;
-    direction.x = self->bloom->direction_x;
-    direction.y = self->bloom->direction_y;
-    direction.z = self->bloom->direction_z;
-    direction.w = 1.0f;
-    NuVecNorm((nuvec_s *)&direction, (nuvec_s *)&direction);
-    direction.w = 1.0f;
-    direction.w = self->bloom->bias;
+    f32 directional_range =
+        (self->bloom->direction_far_scale - self->bloom->direction_near_scale) *
+        self->bloom->intensity;
+    f32 direction_angle =
+        self->bloom->direction_near_angle * 3.1415927410125732 / 180.0;
+    f32 direction_angle_range = 180.0 / ((self->bloom->direction_far_angle -
+                                          self->bloom->direction_near_angle) *
+                                         3.1415927410125732);
+    __declspec(align(16)) NUVEC4 directional = {
+        self->bloom->intensity * self->bloom->direction_near_scale,
+        directional_range, direction_angle, direction_angle_range};
+    PCDeviceSetVertexShaderConstantsF(self->uniforms[2], &directional.x, 1);
+    const NUVEC *source = &self->bloom->direction;
+    f32 direction_y = source->y;
+    f32 direction_z = source->z;
+    Unk6f7b30Vec direction;
+    SetVec6f7b30(direction, source->x, direction_y, direction_z, 1.0f);
+    NormVec6f7b30(direction, direction);
+    direction.w = self->bloom->direction_bias;
     PCDeviceSetVertexShaderConstantsF(self->uniforms[3], &direction.x, 1);
   }
   if (mode == 3 && src) {

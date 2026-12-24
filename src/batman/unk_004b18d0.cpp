@@ -152,24 +152,37 @@ void FUN_004b1a20(char *text, Unk004b1a20Obj *obj, f32 y_offset, i32 big) {
   }
 }
 
-// STUB: LEGOBATMAN 0x004b1c60
+// from saga-pc legogame/menu.cpp (MenuUpdateButtonHistory)
+// FUNCTION: LEGOBATMAN 0x004b1c60
 void FUN_004b1c60() {
-  i32 i;
-  i32 id = GetMenuID();
-  if (Paused == 0 && id == -1) {
-    NuKeyboard_db(0x3f);
-    NuKeyboard_db(0x40);
-    NuKeyboard_db(0x41);
-    NuKeyboard_db(0x42);
-    i32 v = GamePad[0].buttons_pressed;
-    if (v != 0) {
-      for (i = 14; i > 0; i--) {
-        g_unk009cadf0[i] = g_unk009cadf0[i - 1];
-      }
-      g_unk009cadf0[0] = v;
-    }
+  const i32 menu_id = GetMenuID();
+  if (Paused != 0 || menu_id != -1) {
+    memset(g_unk009cadf0, 0, sizeof(g_unk009cadf0));
   } else {
-    memset(g_unk009cadf0, 0, 0x3c);
+    // F5 to F8 pick a command this build no longer has: only its test is left.
+    i32 command = 0;
+    if (NuKeyboard_db(0x3f) != 0) {
+      command = 1;
+    }
+    if (NuKeyboard_db(0x40) != 0) {
+      command = 2;
+    }
+    if (NuKeyboard_db(0x41) != 0) {
+      command = 3;
+    }
+    if (NuKeyboard_db(0x42) != 0) {
+      command = 4;
+    }
+    const i32 buttons = GamePad[0].buttons_pressed;
+    if (buttons != 0) {
+      for (i32 index = 14; index > 0; --index) {
+        g_unk009cadf0[index] = g_unk009cadf0[index - 1];
+      }
+      g_unk009cadf0[0] = buttons;
+    }
+    if (command == 0) {
+      return;
+    }
   }
 }
 

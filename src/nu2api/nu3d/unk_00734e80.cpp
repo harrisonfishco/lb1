@@ -2171,7 +2171,7 @@ extern char g_unk029f441c[];
 // original
 static i32 g_unk009a7264 = 8;
 // GLOBAL: LEGOBATMAN 0x009a7268
-extern i32 g_unk009a7268;
+static i32 g_unk009a7268 = 6;
 // GLOBAL: LEGOBATMAN 0x009a7830
 extern char *g_unk009a7830;
 // GLOBAL: LEGOBATMAN 0x029f4424

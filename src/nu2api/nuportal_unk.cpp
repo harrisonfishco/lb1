@@ -1634,28 +1634,35 @@ struct Unk719950Table {
 static void Hook_006fced0(...) {}
 void Unk_HookUser_006fced0(void *p) { Hook_006fced0(p); }
 
-// STUB: LEGOBATMAN 0x00719950
+// FUNCTION: LEGOBATMAN 0x00719950
 i32 FUN_00719950(Unk719950Table *tbl, u8 *idx, u8 *out, f32 t) {
   i32 changed = 0;
-  if (*idx < tbl->count && tbl->times[*idx] <= t) {
-    do {
+  if (*idx < tbl->count) {
+    while (tbl->times[*idx] <= t) {
       *out = tbl->values[*idx];
-      *idx = *idx + 1;
-      changed++;
-    } while (*idx < tbl->count && tbl->times[*idx] <= t);
-    return changed != 0;
-  }
-  if (*idx != 0 && tbl->times[*idx - 1] > t) {
-    do {
-      *idx -= 1;
-      if (*idx != 0) {
-        *out = tbl->values[*idx - 1];
-      } else {
-        Hook_006fced0();
-        *out = tbl->values[0];
-      }
+      *idx += 1;
       changed = 1;
-    } while (*idx != 0 && tbl->times[*idx - 1] > t);
+      if (*idx >= tbl->count) {
+        break;
+      }
+    }
+  }
+  if (!changed) {
+    if (*idx != 0) {
+      while (tbl->times[*idx - 1] > t) {
+        *idx -= 1;
+        if (*idx != 0) {
+          *out = tbl->values[*idx - 1];
+        } else {
+          Hook_006fced0();
+          *out = tbl->values[0];
+        }
+        changed = 1;
+        if (*idx == 0) {
+          break;
+        }
+      }
+    }
   }
   return changed;
 }

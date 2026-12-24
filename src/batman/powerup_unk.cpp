@@ -56,9 +56,14 @@ struct Unk48b910Msg {
   u32 w18;
   f32 delay;
   u32 pad20;
-  u32 pad24;
+  i16 pad24;
+  i16 icon;
   void *p2c;
-  u32 pad2c[9];
+  u32 pad2c[4];
+  void (*tick)(void *);
+  u32 pad40[2];
+  void (*end)(void *);
+  u8 b4c, b4d, b4e, b4f;
 };
 #include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
@@ -219,62 +224,42 @@ void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count,
 extern f32 g_unk0096681c, g_unk00966820, g_unk00966830, g_unk0096682c;
 extern f32 g_unk00ad10d8;
 extern i32 g_unk00aca434;
-struct Msg48bd00 {
-  char *text;
-  void *position;
-  void *target;
-  f32 scale;
-  f32 target_scale;
-  u32 pad14;
-  u32 w18;
-  f32 delay;
-  u32 pad20;
-  i16 pad24;
-  i16 icon;
-  void *p2c;
-  u32 pad2c[4];
-  void (*tick)(void *);
-  u32 pad40[2];
-  void (*end)(void *);
-  u8 b4c, b4d, b4e, b4f;
-};
 void MiniKit_Tick(void *);
 void MiniKit_End(void *);
 
 // from saga-pc legogame/gizmopickup.cpp (_Pup_CollectCharKit)
-// STUB: LEGOBATMAN 0x0048bd00
-void FUN_0048bd00(void *world, char *pickup, i32 type, char *object) {
-  nuvec_s target;
-  Msg48bd00 msg;
-  LEVEL_OBJECT_RUNTIME_s *objects;
+// FUNCTION: LEGOBATMAN 0x0048bd00
+void FUN_0048bd00(void *world, char *pickup, i32 type, char *object,
+                  i32 flags) {
   NewBuzz(**(nupad_s ***)(object + 0x112c), 0.2f, 0);
   AddGameDebris(WORLD->p138, 0xc, (nuvec_s *)(pickup + 8));
-  objects = WORLD->lev_objs;
-  if (objects[0xb1].active == 0) {
-    return;
-  }
-  target.x = g_unk0096681c;
-  target.y = g_unk00966820 + g_unk00966830;
-  target.z = 1.0f;
-  msg = *(Msg48bd00 *)&AddGameMsg_Default;
-  msg.position = pickup + 8;
-  msg.target = &target;
-  msg.scale = AreaPickupScale;
-  msg.target_scale = g_unk0096682c;
-  msg.w18 = 0x2112d;
-  msg.delay = 1.0f;
-  msg.icon = 0xb1;
-  msg.p2c = (void *)&objects[0xb1].special;
-  msg.tick = MiniKit_Tick;
-  msg.end = MiniKit_End;
-  msg.b4d = 1;
-  char *queued = (char *)AddGameMsg((Unk48b910Msg *)&msg);
-  if (queued != 0) {
-    *(u8 *)(queued + 0x102) = 6;
-  }
-  g_unk00ad10d8 = 2.0f;
-  if (g_unk00aca434 < 10) {
-    g_unk00aca434++;
+  if (WORLD->lev_objs[0xb1].active != 0) {
+    nuvec_s target;
+    Unk48b910Msg msg;
+    char *queued;
+    target.x = g_unk0096681c;
+    target.y = g_unk00966820 + g_unk00966830;
+    target.z = 1.0f;
+    msg = AddGameMsg_Default;
+    msg.position = pickup + 8;
+    msg.target = &target;
+    msg.scale = AreaPickupScale;
+    msg.target_scale = g_unk0096682c;
+    msg.w18 = 0x2112d;
+    msg.delay = 1.0f;
+    msg.icon = 0xb1;
+    msg.p2c = (void *)&WORLD->lev_objs[0xb1].special;
+    msg.tick = MiniKit_Tick;
+    msg.end = MiniKit_End;
+    msg.b4d = 1;
+    queued = (char *)AddGameMsg(&msg);
+    if (queued != 0) {
+      *(u8 *)(queued + 0x102) = 6;
+    }
+    g_unk00ad10d8 = 2.0f;
+    if (g_unk00aca434 < 10) {
+      ++g_unk00aca434;
+    }
   }
 }
 

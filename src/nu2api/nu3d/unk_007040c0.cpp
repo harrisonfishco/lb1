@@ -24,13 +24,41 @@ extern i32 cubeEdgeTopologies[12][2];
 // GLOBAL: LEGOBATMAN 0x009a76c8
 extern f32 PostShadowPlaneExtrusion;
 
-// operator-'s result: 16-byte temporaries in AddOccluder
-struct __declspec(align(16)) NUVEC3A : nuvec_s {};
+static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
+  difference.x = a.x - b.x;
+  difference.y = a.y - b.y;
+  difference.z = a.z - b.z;
+}
+
+// saga-pc's VuVec
 struct __declspec(align(16)) NUVEC4 {
-  f32 x, y, z, w;
+  union {
+    struct {
+      f32 x, y, z;
+    };
+    NUVEC xyz;
+  };
+  f32 w;
 
   NUVEC4() {}
-  NUVEC3A operator-(const NUVEC4 &o) const;
+  NUVEC4(f32 x, f32 y, f32 z, f32 w);
+  f32 Dot(const NUVEC4 &o) const;
+  void Cross(const NUVEC4 &a, const NUVEC4 &b);
+  void SetXYZW(f32 new_x, f32 new_y, f32 new_z, f32 new_w) {
+    x = new_x;
+    y = new_y;
+    z = new_z;
+    w = new_w;
+  }
+  NUVEC4 &Set(const NUVEC4 &v) {
+    SetXYZW(v.x, v.y, v.z, v.w);
+    return *this;
+  }
+  NUVEC4 operator-(const NUVEC4 &o) const {
+    NUVEC4 difference;
+    OccluderVecSub(difference.xyz, xyz, o.xyz);
+    return difference;
+  }
   NUVEC4 operator+(const NUVEC4 &o) const {
     NUVEC4 result;
     result.x = x + o.x;
@@ -932,24 +960,21 @@ static __declspec(noinline) void NuMtxCopyRaw(NUMTX *destination,
   destination->m33 = source->m33;
 }
 
-#define POST_SHADOW_FAR_CORNER_X(corners, far_scale, i, x_expr)                \
-  do {                                                                         \
-    __declspec(align(16)) NUVEC4 scaled;                                       \
-    scaled.x = x_expr;                                                         \
-    scaled.y = corners[i].y * far_scale;                                       \
-    scaled.z = corners[i].z * far_scale;                                       \
-    OccluderVertexSet(&corners[(i) + 4], scaled.x, scaled.y, scaled.z,         \
-                      scaled.w);                                               \
-  } while (0)
+// Leaves w unwritten, and the copy below takes that word too.
+static inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
+  NUVEC4 result;
+  result.x = v.x * scale;
+  result.y = v.y * scale;
+  result.z = v.z * scale;
+  return result;
+}
 
-#define POST_SHADOW_FAR_CORNER(corners, far_scale, i)                          \
-  POST_SHADOW_FAR_CORNER_X(corners, far_scale, i, corners[i].x *far_scale)
-
-// STUB: LEGOBATMAN 0x007061e0
+// The parentheses around the fov product order the operands of a later one.
+// FUNCTION: LEGOBATMAN 0x007061e0
 void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *corners,
                                   NUVEC4 *plane) {
-  f32 half_fov = (f32)((f64)camera->fov * 0.5);
-  i32 angle = (i32)(10430.3779296875 * ((f64)half_fov));
+  f32 half_fov = (camera->fov * 0.5f);
+  i32 angle = (i32)(half_fov * 10430.3779296875);
   f32 height =
       NuSinApprox(angle) * camera->near_clip / NuSinApprox(angle + 0x4000);
   f32 width = height / camera->aspect;
@@ -958,10 +983,14 @@ void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *corners,
   OccluderVertexSet(&corners[1], -width, height, camera->near_clip, 1.0f);
   OccluderVertexSet(&corners[2], width, height, camera->near_clip, 1.0f);
   OccluderVertexSet(&corners[3], width, -height, camera->near_clip, 1.0f);
-  POST_SHADOW_FAR_CORNER(corners, far_scale, 0);
-  POST_SHADOW_FAR_CORNER(corners, far_scale, 1);
-  POST_SHADOW_FAR_CORNER(corners, far_scale, 2);
-  POST_SHADOW_FAR_CORNER(corners, far_scale, 3);
+  NUVEC4 far_0 = far_scale * corners[0];
+  corners[4].Set(far_0);
+  NUVEC4 far_1 = far_scale * corners[1];
+  corners[5].Set(far_1);
+  NUVEC4 far_2 = far_scale * corners[2];
+  corners[6].Set(far_2);
+  NUVEC4 far_3 = far_scale * corners[3];
+  corners[7].Set(far_3);
   NUMTX matrix;
   NuMtxCopyRaw(&matrix, &camera->mtx);
   for (i32 i = 0; i < 8; ++i) {
@@ -2210,8 +2239,8 @@ static f32 Nu3dIncludesFabs(f32 f) {
   return rv;
 }
 
-static inline void OccluderCross(NUVEC *dst, const NUVEC &a, const NUVEC &b) {
-  NuVecCross(dst, (NUVEC *)&a, (NUVEC *)&b);
+static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
+  NuVecCross(dst, (const NUVEC *)&a, (const NUVEC *)&b);
 }
 
 // FUNCTION: LEGOBATMAN 0x0072abf0
@@ -2293,23 +2322,21 @@ i32 OccluderSet::SortByDepth(const void *left, const void *right) {
   return records[a].depth < records[b].depth ? -1 : 1;
 }
 
-struct VuVec00704400 {
-  f32 x, y, z, w;
-};
-
-static f32 VuVecDot00704400(const VuVec00704400 &a, const VuVec00704400 &b) {
+static f32 OccluderDot(const NUVEC4 &a, const NUVEC4 &b) {
   return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-static inline NUVEC4 OccluderDelta(const NUVEC4 &a, const NUVEC4 &b) {
-  NUVEC4 result;
-  result.x = a.x - b.x;
-  result.y = a.y - b.y;
-  result.z = a.z - b.z;
-  return result;
+inline NUVEC4::NUVEC4(f32 x, f32 y, f32 z, f32 w) {
+  OccluderVertexSet(this, x, y, z, w);
 }
 
-// STUB: LEGOBATMAN 0x00704400
+inline f32 NUVEC4::Dot(const NUVEC4 &o) const { return OccluderDot(*this, o); }
+
+inline void NUVEC4::Cross(const NUVEC4 &a, const NUVEC4 &b) {
+  OccluderCross(&xyz, a, b);
+}
+
+// FUNCTION: LEGOBATMAN 0x00704400
 bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
   if (!queries_prepared || valid_count == 0) {
     return false;
@@ -2338,14 +2365,10 @@ bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
         projected.y + screen_radius < record.min_y) {
       continue;
     }
-    __declspec(align(16)) NUVEC4 cross;
-    OccluderCross((NUVEC *)&cross,
-                  record.transformed[2] - record.transformed[0],
-                  record.transformed[1] - record.transformed[0]);
+    NUVEC4 cross;
+    cross.Cross(record.transformed[2] - record.transformed[0],
+                record.transformed[1] - record.transformed[0]);
     bool clockwise = cross.z > 0.0f;
-    __declspec(align(16)) NUVEC4 normal;
-    normal.z = 0.0f;
-    normal.w = 0.0f;
     bool inside = true;
     for (i32 edge = 0; edge != 4; ++edge) {
       i32 start = edge;
@@ -2356,14 +2379,12 @@ bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
       }
       const NUVEC4 &first = record.transformed[start];
       const NUVEC4 &second = record.transformed[end];
-      normal.x = second.y - first.y;
-      normal.y = -(second.x - first.x);
-      NuVecNorm((NUVEC *)&normal, (NUVEC *)&normal);
+      NUVEC4 normal(second.y - first.y, -(second.x - first.x), 0.0f, 0.0f);
+      NuVecNorm(&normal.xyz, &normal.xyz);
       normal.z = normal.w = 0.0f;
-      NUVEC4 delta = OccluderDelta(projected, first);
+      NUVEC4 delta = projected - first;
       delta.z = 0.0f;
-      f32 distance =
-          VuVecDot00704400(*(VuVec00704400 *)&normal, *(VuVec00704400 *)&delta);
+      f32 distance = normal.Dot(delta);
       if (distance - screen_radius < 0.0) {
         inside = false;
         break;
@@ -2376,27 +2397,7 @@ bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
   return false;
 }
 
-// NUVEC4 with its inline operators; 16-byte aligned like every value here.
-struct __declspec(align(16)) OccluderVec4 {
-  f32 x, y, z, w;
-
-  OccluderVec4() {}
-
-  f32 Dot(const OccluderVec4 &o) const { return x * o.x + y * o.y + z * o.z; }
-  void Cross(const OccluderVec4 &a, const OccluderVec4 &b) {
-    NuVecCross((NUVEC *)this, (const NUVEC *)&a, (const NUVEC *)&b);
-  }
-};
-
-static inline OccluderVec4 OccluderSub(const NUVEC4 &a, const NUVEC4 &b) {
-  OccluderVec4 result;
-  result.x = a.x - b.x;
-  result.y = a.y - b.y;
-  result.z = a.z - b.z;
-  return result;
-}
-
-// STUB: LEGOBATMAN 0x007046f0
+// FUNCTION: LEGOBATMAN 0x007046f0
 bool OccluderSet::IsOccludedOBB(const NUVEC *minimum, const NUVEC *maximum,
                                 const NUMTX *matrix) {
   f32 min_x = 1000000.0f;
@@ -2462,13 +2463,10 @@ bool OccluderSet::IsOccludedOBB(const NUVEC *minimum, const NUVEC *maximum,
         max_y < record.min_y) {
       continue;
     }
-    OccluderVec4 cross;
-    cross.Cross(OccluderSub(record.transformed[2], record.transformed[0]),
-                OccluderSub(record.transformed[1], record.transformed[0]));
+    NUVEC4 cross;
+    cross.Cross(record.transformed[2] - record.transformed[0],
+                record.transformed[1] - record.transformed[0]);
     bool clockwise = cross.z > 0.0f;
-    OccluderVec4 normal;
-    normal.z = 0.0f;
-    normal.w = 0.0f;
     bool separated = false;
     for (i32 edge = 0; edge != 4; ++edge) {
       i32 start = edge;
@@ -2479,12 +2477,11 @@ bool OccluderSet::IsOccludedOBB(const NUVEC *minimum, const NUVEC *maximum,
       }
       const NUVEC4 &first = record.transformed[start];
       const NUVEC4 &second = record.transformed[end];
-      normal.x = second.y - first.y;
-      normal.y = -(second.x - first.x);
-      NuVecNorm((NUVEC *)&normal, (NUVEC *)&normal);
+      NUVEC4 normal(second.y - first.y, -(second.x - first.x), 0.0f, 0.0f);
+      NuVecNorm(&normal.xyz, &normal.xyz);
       normal.z = normal.w = 0.0f;
       for (i32 corner = 0; corner != 8; ++corner) {
-        OccluderVec4 delta = OccluderSub(corners[corner], first);
+        NUVEC4 delta = corners[corner] - first;
         delta.z = 0.0f;
         f32 distance = normal.Dot(delta);
         if (distance < 0.01f) {

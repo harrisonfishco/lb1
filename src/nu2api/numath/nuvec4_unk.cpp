@@ -703,11 +703,18 @@ struct NuPadUnk006d7400 {
   void setExternalMemoryPool(void *pool, unsigned long size) throw();
 };
 
+// from saga-pc nu3d/ShaderObjectKey.h: two words of the shader material
+// description from layer_flags on, passed by value.
+struct PC_SHADER_LAYER_WORD {
+  u32 flags;
+  u32 selectors;
+};
+
 struct ShaderManagerHLSL {
   ShaderManagerHLSL(NuPadUnk006d7400 &a) throw();
-  void BuildPrecompiledShader(i32 flags, i32 selector, const char *vertex_text,
-                              i32 vertex_length, const char *pixel_text,
-                              i32 pixel_length);
+  void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers,
+                              const char *vertex_text, i32 vertex_length,
+                              const char *pixel_text, i32 pixel_length);
 };
 
 extern ShaderManagerHLSL *g_unk00ad3c1c_sm;
@@ -762,13 +769,11 @@ void FUN_00692c70(char **mem, char *end) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // FUNCTION: LEGOBATMAN 0x00692ce0
-extern "C" void NuShaderManagerBuildPrecompiledShader(i32 flags, i32 selector,
-                                                      const char *vertex_text,
-                                                      i32 vertex_length,
-                                                      const char *pixel_text,
-                                                      i32 pixel_length) {
-  g_unk00ad3c1c_sm->BuildPrecompiledShader(
-      flags, selector, vertex_text, vertex_length, pixel_text, pixel_length);
+extern "C" void NuShaderManagerBuildPrecompiledShader(
+    PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length,
+    const char *pixel_text, i32 pixel_length) {
+  g_unk00ad3c1c_sm->BuildPrecompiledShader(layers, vertex_text, vertex_length,
+                                           pixel_text, pixel_length);
 }
 
 // GLOBAL: LEGOBATMAN 0x00969d60
