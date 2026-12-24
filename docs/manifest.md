@@ -47,7 +47,7 @@ only padding up to Ghidra's size). A wrong guess in the manifest can make a corr
 **Relocation targets** (a whole-tree `make check`; not when you name files):
 every relocation of our object is resolved to a game address without the exe
 and compared with what the manifest recorded for that operand: target +
-addend must equal it, after following the re-link's incremental-link thunks.
+addend must equal it, after following the exe's incremental-link thunks.
 Resolved by `// GLOBAL:` (the same file's annotation wins), the exact mangled
 name of an annotated function (a `// STUB:` by unique name), a label in the
 function's own section (jump tables), `__real@` float constants and string

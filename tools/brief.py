@@ -32,7 +32,7 @@ QUICK, DEEP = 64, 400  # bytes: effort tags (how much thinking a function needs)
 
 
 def thunk_rule(man=None):
-    """(functions that have a jmp thunk, the last of them). The re-link made one per external
+    """(functions that have a jmp thunk, the last of them). The linker made one per external
     function, up to that address, so a function below it without one was `static` (a header
     inline or a library function aside)."""
     out = {t for a, (_, relocs, _) in (man or manifest()[0]).items() if ILT[0] <= a < ILT[1] for t in relocs}

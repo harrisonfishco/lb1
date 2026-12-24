@@ -52,7 +52,8 @@ evidence: `docs/recon.md`.
   whose strings name functions that retail has unnamed.
 - [confirmed] Calls go through incremental-link `jmp` thunks at
   0x401005-0x402996; vtables and callback tables point at thunks, not
-  functions.
+  functions. They predate the 2025 re-link: the 2008 GOG exe has the same
+  1,309 at the same address (#341).
 - [confirmed] Jump tables sit in `.text` right after their function, and
   `catch` blocks are separate small functions that are not 16-aligned. Tools
   (ghidra included) miss starts around both; see `vc8/tooling.md`.

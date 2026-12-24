@@ -155,7 +155,7 @@ def text_bounds(pe, base):
 # Data pointers don't cut: SEH scope tables point at __except blocks inside
 # functions.
 CUTS = ("ghidra", "call", "ilt", "post-int3", "extra")
-ILT = (0x401005, 0x402996)  # the re-link's incremental-link jmp thunks
+ILT = (0x401005, 0x402996)  # the exe's incremental-link jmp thunks
 
 
 def starts(pe, base):

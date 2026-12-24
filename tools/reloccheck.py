@@ -30,7 +30,7 @@ function or variable it points at. A variable a dynamic initializer fills is
 only compared where ours is not zero.
 
 For a resolved target the original's dword must be target + addend (DIR32)
-or target + addend - (site + 4) (REL32), after following the re-link's
+or target + addend - (site + 4) (REL32), after following the original link's
 incremental-link thunks. Anything unresolved counts as unverified.
 Exit code = number of bad relocations (capped at 255).
 
@@ -48,7 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coff  # noqa: E402
 import match  # noqa: E402
 import pefile  # noqa: E402
-ILT_LO, ILT_HI = 0x401005, 0x402996  # the re-link's 1309 incremental-link jmp thunks
+ILT_LO, ILT_HI = 0x401005, 0x402996  # the exe's 1309 incremental-link jmp thunks
 GLOBAL = re.compile(r"//\s*GLOBAL:\s*" + match.MODULE + r"\s+0x([0-9a-fA-F]+)")
 CALLCONV = re.compile(r"(?:__cdecl|__stdcall|__thiscall|__fastcall)\s+([\w:~]+)\s*\(")
 # the address at the end of a placeholder name: g_unk029f18a0, DAT_00850fac, g_9ceff8.
@@ -241,7 +241,7 @@ class Exe:
         return (got + addr + off + 4 if rel32 else got) & 0xffffffff
 
     def thunk(self, va):
-        """Follow the re-link's incremental-link thunks (jmp rel32) to the target."""
+        """Follow the exe's incremental-link thunks (jmp rel32) to the target."""
         for _ in range(2):
             b = self.read(va, 5)
             if len(b) < 5 or b[0] != 0xE9 or not (ILT_LO <= va < ILT_HI and (va - ILT_LO) % 5 == 0):
