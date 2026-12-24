@@ -4122,7 +4122,9 @@ static __forceinline void Unk6f5590SetShaders(Unk6f5590Shaders *s) {
 
 // STUB: LEGOBATMAN 0x006f5590
 void FUN_006f5590(void) {
-  for (u32 i = 0; i != 8; i++) {
+  f32 white[4];
+  i32 i;
+  for (i = 0; i != 8; i++) {
     PCDeviceSetTexture(i, 0);
   }
   i32 mode = g_unk029dcc24;
@@ -4132,110 +4134,115 @@ void FUN_006f5590(void) {
   PCDeviceSetRenderState(0xce, 0);
   PCDeviceSetRenderState(7, 0);
   Unk6f5590Tex *tex = g_unk009d0ff8_tex;
-  if (tex) {
-    if (g_unk009d1021 == 0) {
-      FUN_006f4a80(g_unk029dcc0c_tex, 0, 0);
-      PCDeviceSetRenderState(0x34, 0);
-      PCDeviceSetRenderState(0x34, 1);
-      PCDeviceSetRenderState(0x38, 8);
-      PCDeviceSetRenderState(0x37, 3);
-      PCDeviceSetRenderState(0x39, 0);
-      ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052bb00(0, 0, 0);
-      g_nutex_029dcbec = 0;
-      g_nutex_029dcbf0 = 0;
-      FUN_006e7020((void **)g_unk029dcd7c_shaders);
-      tex = g_unk009d0ff8_tex;
-      if (tex) {
-        u32 *s = tex->sampler;
-        if (g_unk00b09808 != s[0] || g_unk00b0980c != s[1]) {
-          PCGraphicsSetSamplerTuple(0, s);
-        }
-        PCDeviceSetTexture(0, tex->tex);
-      } else {
-        PCDeviceSetTexture(0, 0);
-      }
-      ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
-      PCDeviceSetRenderState(0x34, 0);
-      FUN_006f49e0(mode);
-      return;
-    }
+  if (tex && g_unk009d1021 == 0) {
+    FUN_006f4a80(g_unk029dcc0c_tex, 0, 0);
+    PCDeviceSetRenderState(0x34, 0);
+    PCDeviceSetRenderState(0x34, 1);
+    PCDeviceSetRenderState(0x38, 8);
+    PCDeviceSetRenderState(0x37, 3);
+    PCDeviceSetRenderState(0x39, 0);
+    ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052bb00(0, 0, 0);
+    g_nutex_029dcbec = 0;
+    g_nutex_029dcbf0 = 0;
+    FUN_006e7020((void **)g_unk029dcd7c_shaders);
+    BindStageChecked6f7080(0, (StageTexView *)g_unk009d0ff8_tex);
+    ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
+    PCDeviceSetRenderState(0x34, 0);
   } else {
-    tex = g_unk009d0fc8_tex;
-  }
-  FUN_006f4a80(g_unk029dcc0c_tex, (Unk006f4a80Tex *)tex, 0);
-  u32 flags = 0;
-  if (g_unk029dcc24 != 4 || g_unk029dcc28 != 0) {
-    flags = 1;
-  }
-  PCDeviceClear(0, 0, flags, 0, 0.0f, 0);
-  i32 m = g_unk029dcc24;
-  if (m > 0) {
-    if (m > 2) {
-      if (m == 4) {
-        if (g_unk029dcc28 != 0) {
-          g_unk029dcc28[0x34 / 4] = g_unkadf68c;
+    if (!tex) {
+      tex = g_unk009d0fc8_tex;
+    }
+    FUN_006f4a80(g_unk029dcc0c_tex, (Unk006f4a80Tex *)tex, 0);
+    u32 flags = 0;
+    if (g_unk029dcc24 != 4 || g_unk029dcc28 != 0) {
+      flags = 1;
+    }
+    PCDeviceClear(0, 0, flags, 0, 0.0f, 0);
+    i32 m = g_unk029dcc24;
+    if (m > 0) {
+      if (m > 2) {
+        if (m == 4) {
+          if (g_unk029dcc28 != 0) {
+            g_unk029dcc28[0x34 / 4] = g_unkadf68c;
+          }
         }
+      } else {
+        g_d3dCoreGrab.FUN_0052b0e0(m == 2);
       }
-    } else {
-      g_d3dCoreGrab.FUN_0052b0e0(m == 2);
     }
-  }
-  PCDeviceSetRenderState(0x34, 1);
-  PCDeviceSetRenderState(0x38, 6);
-  PCDeviceSetRenderState(0x37, 1);
-  PCDeviceSetRenderState(0x39, 0);
-  Unk6f5590SetShaders(g_unk029dcd80_shaders);
-  f32 c[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-  PCDeviceSetPixelShaderConstantsF(0x85, c, 1);
-  if (g_unk0094c0a4) {
-    PCDeviceSetRenderState(0xa8, 1);
-    PCDeviceSetRenderState(0x3a, 0x80);
-    ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
+    PCDeviceSetRenderState(0x34, 1);
+    PCDeviceSetRenderState(0x38, 6);
+    PCDeviceSetRenderState(0x37, 1);
+    PCDeviceSetRenderState(0x39, 0);
+    g_nutex_029dcbec = 0;
+    g_nutex_029dcbf0 = 0;
+    FUN_006e7020((void **)g_unk029dcd80_shaders);
+    white[0] = 1.0f;
+    white[1] = 1.0f;
+    white[2] = 1.0f;
+    white[3] = 1.0f;
+    PCDeviceSetPixelShaderConstantsF(0x85, white, 1);
     if (g_unk0094c0a4) {
-      PCDeviceSetRenderState(0xa8, 2);
-      PCDeviceSetRenderState(0x3a, 0x40);
+      PCDeviceSetRenderState(0xa8, 1);
+      PCDeviceSetRenderState(0x3a, 0x80);
       ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
+      if (g_unk0094c0a4) {
+        PCDeviceSetRenderState(0xa8, 2);
+        PCDeviceSetRenderState(0x3a, 0x40);
+        ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
+      }
     }
-  }
-  if (g_unk0094c097 && g_unk0094c096) {
-    PCDeviceSetRenderState(0x1b, 1);
-    PCDeviceSetRenderState(0x13, 2);
-    PCDeviceSetRenderState(0x14, 2);
-    PCDeviceSetRenderState(0xab, 1);
-    PCDeviceSetRenderState(0xa8, 4);
-    {
-      f32 c1[4] = {1.0f, 1.0f, 0.6666667f, 1.0f};
-      PCDeviceSetPixelShaderConstantsF(0x85, c1, 1);
-    }
-    PCDeviceSetRenderState(0x3a, 0x20);
-    ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
-    {
-      f32 c2[4] = {1.0f, 1.0f, 0.33333334f, 1.0f};
-      PCDeviceSetPixelShaderConstantsF(0x85, c2, 1);
-    }
-    PCDeviceSetRenderState(0x3a, 0x10);
-    ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
-    PCDeviceSetRenderState(0x1b, 0);
-  }
-  if (g_unk0094c0a8 == 2) {
-    PCDeviceSetRenderState(0x1b, 1);
-    PCDeviceSetRenderState(0xce, 1);
-    PCDeviceSetRenderState(0xcf, 2);
-    PCDeviceSetRenderState(0xd0, 2);
-    PCDeviceSetRenderState(0xd1, 1);
-    PCDeviceSetRenderState(0xa8, 8);
-    for (i32 i = 0; i != 4; i++) {
-      i32 bit = 1 << i;
-      f32 d[4] = {1.0f, 1.0f, 1.0f, (f32)bit / 15.0};
-      PCDeviceSetPixelShaderConstantsF(0x85, d, 1);
-      PCDeviceSetRenderState(0x3a, bit);
+    if (g_unk0094c097 && g_unk0094c096) {
+      PCDeviceSetRenderState(0x1b, 1);
+      PCDeviceSetRenderState(0x13, 2);
+      PCDeviceSetRenderState(0x14, 2);
+      PCDeviceSetRenderState(0xab, 1);
+      PCDeviceSetRenderState(0xa8, 4);
+      {
+        f32 c[4];
+        c[0] = 1.0f;
+        c[1] = 1.0f;
+        c[2] = 0.6666667f;
+        c[3] = 1.0f;
+        PCDeviceSetPixelShaderConstantsF(0x85, c, 1);
+      }
+      PCDeviceSetRenderState(0x3a, 0x20);
       ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
+      {
+        f32 c[4];
+        c[0] = 1.0f;
+        c[1] = 1.0f;
+        c[2] = 0.33333334f;
+        c[3] = 1.0f;
+        PCDeviceSetPixelShaderConstantsF(0x85, c, 1);
+      }
+      PCDeviceSetRenderState(0x3a, 0x10);
+      ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
+      PCDeviceSetRenderState(0x1b, 0);
     }
-    PCDeviceSetRenderState(0x1b, 0);
+    if (g_unk0094c0a8 == 2) {
+      PCDeviceSetRenderState(0x1b, 1);
+      PCDeviceSetRenderState(0xce, 1);
+      PCDeviceSetRenderState(0xcf, 2);
+      PCDeviceSetRenderState(0xd0, 2);
+      PCDeviceSetRenderState(0xd1, 1);
+      PCDeviceSetRenderState(0xa8, 8);
+      for (i = 0; i != 4; i++) {
+        f32 c[4];
+        c[0] = 1.0f;
+        c[1] = 1.0f;
+        c[2] = 1.0f;
+        c[3] = (f32)(1 << i) / 15.0;
+        PCDeviceSetPixelShaderConstantsF(0x85, c, 1);
+        PCDeviceSetRenderState(0x3a, 1 << i);
+        ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
+      }
+      PCDeviceSetRenderState(0x1b, 0);
+    }
+    PCDeviceSetRenderState(0x3a, -1);
+    PCDeviceSetRenderState(0x34, 0);
+    ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052bb00(0, 0, 0);
   }
-  PCDeviceSetRenderState(0x3a, -1);
-  PCDeviceSetRenderState(0x34, 0);
-  ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052bb00(0, 0, 0);
   FUN_006f49e0(mode);
 }
 

@@ -9057,7 +9057,7 @@ f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a) {
   for (i32 i = 0; i < n; i++) {
     BioVec3Sub(d, *(BioVec4 *)p, s->points[i]);
     t[i] = BioVec3Dot(s->dirs[i], d) / s->length_sq[i];
-    f32 c = d.x * s->dirs[i].z - d.z * s->dirs[i].x;
+    f32 c = -s->dirs[i].x * d.z + s->dirs[i].z * d.x;
     c = NuFabs(c);
     u[i] = c / s->length[i];
   }
@@ -15784,7 +15784,8 @@ struct BugPitProcOwner {
   i32 f44;
   char pad48[0x48];
   BugPitPoly4 *f90;
-  char pad94[0x20];
+  char pad94[0x1c];
+  Unk006b94c0Grid *cell_grid;
   Unk006b93a0Grid *grid;
 };
 extern const f64 g_unk00851018;
@@ -15852,34 +15853,32 @@ f32 FUN_006bc9e0(char *self, const char *name, int item) {
 // FUNCTION: LEGOBATMAN 0x006bca10
 Unk006bca10::Unk006bca10() : f10(100000000) { f4ac = 0; }
 
-// STUB: LEGOBATMAN 0x006bca40
+static __forceinline void BugPitCopyVec(AIVec &d, const AIVec &s) {
+  d.x = s.x;
+  d.y = s.y;
+  d.z = s.z;
+  d.w = s.w;
+}
+
+// FUNCTION: LEGOBATMAN 0x006bca40
 void BugPitProcNode::FUN_006bca40(void *owner) {
   BugPitProcOwner *o = (BugPitProcOwner *)owner;
-  Unk006b94c0Grid *g = *(Unk006b94c0Grid **)((char *)owner + 0xb0);
-  AIVec d;
-  d.x = x - g->originX;
-  d.z = z - g->originZ;
-  f32 s = g->invCellSize;
-  d.x *= s;
-  d.z *= s;
-  i32 ix = (i32)d.x;
-  i32 iz = (i32)d.z;
+  Unk006b94c0Grid *g = o->cell_grid;
+  i32 ix;
+  i32 iz;
+  g->WorldToCell((const AIVec *)this, &ix, &iz);
   AIBugPitCell32 *cells[9];
   i32 counts[9];
-  i32 n = 0;
+  i32 k = 0;
   i32 sum = 0;
   i32 mx = 0;
-  i32 k = 0;
+  i32 n = 0;
   for (i32 jx = ix - 1; jx <= ix + 1; jx++) {
-    for (i32 jz = iz - 1; jz <= iz + 1; jz++) {
+    for (i32 jz = iz - 1; jz <= iz + 1; jz++, k++) {
       cells[k] = 0;
       counts[k] = 0;
       if (jx >= 0 && jx < g->width && jz >= 0 && jz < g->height) {
-        i32 idx = g->IndexOf(jx, jz);
-        AIBugPitCell32 *c = 0;
-        if (idx >= 0 && idx < g->cellCount) {
-          c = g->cells + idx;
-        }
+        AIBugPitCell32 *c = BugPitCellAt(g, g->IndexOf(jx, jz));
         cells[k] = c;
         if (c != 0) {
           i32 v = c->cur;
@@ -15891,7 +15890,6 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
           }
         }
       }
-      k++;
     }
   }
   i32 tries = 3;
@@ -15900,13 +15898,7 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
   do {
     i32 base = g_unk0099e2c4 + mx;
     i32 tot = base * n - sum;
-    i32 t = (i32)(NuRandFloat() * (tot + 1));
-    if (t < 0) {
-      t = 0;
-    }
-    if (t > tot) {
-      t = tot;
-    }
+    i32 t = FUN_006af990(0, tot);
     i32 pick = -1;
     for (k = 0; k < 9; k++) {
       if (cells[k] != 0) {
@@ -15917,10 +15909,9 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
         }
       }
     }
-    Unk006b94c0Grid *g2 = *(Unk006b94c0Grid **)((char *)owner + 0xb0);
-    f32 half = g2->cellSize * g_unk00851018;
-    f32 rz = BugPitRandRange(-half, half);
-    f32 rx = BugPitRandRange(-half, half);
+    f32 half = o->cell_grid->cellSize * g_unk00851018;
+    f32 rz = FUN_006af920(-half, half);
+    f32 rx = FUN_006af920(-half, half);
     if (pick == -1 && n != 0) {
       for (k = 0; k < 9; k++) {
         if (cells[k] != 0) {
@@ -15929,55 +15920,41 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
         }
       }
     }
-    if (pick == -1) {
-      AIVec tmp;
-      tmp.x = x + rx;
-      tmp.y = y + g_unk00851130;
-      tmp.z = z + rz;
-      p.x = tmp.x;
-      p.y = tmp.y;
-      p.z = tmp.z;
-      p.w = tmp.w;
-    } else {
+    if (pick != -1) {
       f32 *c = (f32 *)cells[pick];
       AIVec tmp;
       tmp.x = c[0] + rx;
       tmp.y = c[1] + g_unk00851130;
       tmp.z = c[2] + rz;
-      p.x = tmp.x;
-      p.y = tmp.y;
-      p.z = tmp.z;
-      p.w = tmp.w;
-    }
-    BioSpline *box = (BioSpline *)&o->lo;
-    if (box == 0) {
-      bad = 0;
+      BugPitCopyVec(p, tmp);
     } else {
-      bad = !(box->min.x < p.x && p.x < box->max.x && box->min.y < p.y &&
-              p.y < box->max.y && box->min.z < p.z && p.z < box->max.z &&
-              FUN_006b00e0((BugPitPoly4 *)box->points, box->count,
-                           (BugPitLerpVec *)&p) != 0);
+      AIVec tmp;
+      tmp.x = x + rx;
+      tmp.y = y + g_unk00851130;
+      tmp.z = z + rz;
+      BugPitCopyVec(p, tmp);
     }
-    if (bad && tries <= 1) {
-      AIVec out;
-      f32 tt = FUN_006afa10(box, &p, 1);
-      if (tt < 0.0f) {
-        tt = 0.0f;
+    BugPitProcBox *box = (BugPitProcBox *)&o->lo;
+    bad = box != 0 &&
+          (!NuVecInBoxInline(&p.x, &box->lo.x, &box->hi.x) ||
+           FUN_006b00e0(box->points, box->count, (BugPitLerpVec *)&p) == 0);
+    if (bad) {
+      if (tries <= 1) {
+        AIVec out;
+        if (BugPitSeqEval((BugPitSeq *)box,
+                          FUN_006afa10((BioSpline *)box, &p, 1), (int)&out,
+                          1)) {
+          BugPitCopyVec(p, out);
+        }
       }
-      f32 f = (f32)(box->count - 1);
-      if (tt > f) {
-        tt = f - g_unk00867ec8;
-      }
-      FUN_006b0560((BugPitLerpVec *)&out, (BugPitLerpVec *)box->points, tt,
-                   box->count - 1, 1);
-      p.y = out.y;
-      p.z = out.z;
-      p.w = out.w;
     }
-    Unk006b93a0Grid *g3 = *(Unk006b93a0Grid **)((char *)owner + 0xb4);
-    i32 gi = g3->IndexOfPos(&p);
-    if (gi >= 0 && gi < g3->cellCount) {
-      BugPitProcCell *pc = (BugPitProcCell *)((char *)g3->cells + gi * 0x30);
+    Unk006b93a0Grid *g2 = o->grid;
+    i32 cx;
+    i32 cz;
+    g2->WorldToCell(&p, &cx, &cz);
+    i32 gi = g2->IndexOf(cx, cz);
+    if (gi >= 0 && gi < g2->cellCount) {
+      BugPitProcCell *pc = &((BugPitProcCell *)g2->cells)[gi];
       if (pc != 0 && pc->pos != 0) {
         bad = 1;
       }
@@ -15988,13 +15965,6 @@ void BugPitProcNode::FUN_006bca40(void *owner) {
   tz = p.z;
   flag = 0;
   best = FLT_MAX;
-}
-
-static __forceinline void BugPitCopyVec(AIVec &d, const AIVec &s) {
-  d.x = s.x;
-  d.y = s.y;
-  d.z = s.z;
-  d.w = s.w;
 }
 
 static __forceinline void BugPitAddVec(AIVec &d, const AIVec &a,

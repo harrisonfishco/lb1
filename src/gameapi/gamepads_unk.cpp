@@ -1820,14 +1820,12 @@ void DoInput(WORLDINFO_s *world) {
   }
   if (PcInput_PortIsKeyboard(NuPadGetPort(1))) {
     keyboard_port = 1;
-    changed = PlayersDropInOut();
-  } else {
-    changed = PlayersDropInOut();
   }
+  changed = PlayersDropInOut();
   for (index = 0; index < 2; ++index) {
     FRAME_PAD *pad = GamePad[index].bound_pad;
     DoInputPlayer *player = (DoInputPlayer *)Player[index];
-    f32 idle = 0.0f;
+    f64 idle = 0.0f;
     if (g_unk00acb714 == 0 && (g_unk00ab39dc == -1 || g_unk00acb7a4 == 0) &&
         MiniCutCam == 0 &&
         (world == 0 || (world->current_level != g_unk00aca8a8 &&
@@ -1837,13 +1835,17 @@ void DoInput(WORLDINFO_s *world) {
       if (Paused == 0 && GetMenuID() != -1) {
         idle = 0.0f;
       } else if (player != 0 && (player->flags1fc & 0x80)) {
-        if (input[index] != 1 && !player->dead && !(player->f1534 > 0.0f) &&
-            !(player->f120c > 0.0f) &&
-            !(NuVecDist(&player->position, &player->previous, 0) / FRAMETIME >
-              player->model->data->fb0 * 0.05f) &&
-            (input[index] == 0 ||
-             (pad->digital_buttons == 0 && GamePad[index].left_held == 0 &&
-              player->gamepad->input_magnitude == 0.0f))) {
+        if (input[index] == 1 || player->dead || player->f1534 > 0.0f ||
+            player->f120c > 0.0f ||
+            NuVecDist(&player->position, &player->previous, 0) / FRAMETIME >
+                player->model->data->fb0 * 0.05f) {
+          idle = 0.0f;
+        } else if (input[index] != 0 &&
+                   (pad->digital_buttons != 0 ||
+                    GamePad[index].left_held != 0 ||
+                    player->gamepad->input_magnitude != 0.0f)) {
+          idle = 0.0f;
+        } else {
           idle = g_unk00ab399c[index] + FRAMETIME;
         }
       } else {
@@ -1873,19 +1875,20 @@ void DoInput(WORLDINFO_s *world) {
         continue;
       }
     }
-    if (!(pad->digital_buttons_pressed & g_unk0095f724)) {
-      if (GetMenuID() != -1) {
-        continue;
-      }
-      i32 escape = NuKeyboard_db(1);
+    i32 start = pad->digital_buttons_pressed & g_unk0095f724;
+    if (!start && GetMenuID() == -1) {
       if (keyboard_port >= 0) {
-        if (!escape) {
-          continue;
+        if (NuKeyboard_db(1)) {
+          start = 1;
+          g_unk009cae30 = 1;
         }
-      } else if (!escape && !NuKeyboard_db(14) && !NuKeyboard_db(197)) {
-        continue;
+      } else if (NuKeyboard_db(1) || NuKeyboard_db(14) || NuKeyboard_db(197)) {
+        start = 1;
+        g_unk009cae30 = 1;
       }
-      g_unk009cae30 = 1;
+    }
+    if (!start) {
+      continue;
     }
     if (player == 0 || NewMode != 0 || g_unk00aca89c != 0 ||
         g_unk00a97d70 != 0.0f || g_unk009cabf4 != 0 ||
