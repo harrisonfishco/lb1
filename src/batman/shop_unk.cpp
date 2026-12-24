@@ -3536,13 +3536,13 @@ i32 FUN_004eef50(i32 x) {
     if (*(u8 *)(s + g_unk009ccce8 * 0x74 + 0xa1e) == 3) {
       g_unk009ccd00[++g_unk009ccc90] = g_unk009ccc38;
       *(f32 *)(s + 0x132c) = wait;
+      g_unk009ccc18[++g_unk009ccca4] = g_unk009ccc88;
       *(f32 *)(s + 0x1328) = wait;
       *(i32 *)(s + 0x13e8) = 1;
       *(i32 *)(s + 0x1330) = 0;
       *(i32 *)(s + 0x1320) = 0;
       g_unk009ccd20 = -1;
       g_unk009ccc38 = (Unk4ecaa0Fn)FUN_004ee0a0;
-      g_unk009ccc18[++g_unk009ccca4] = g_unk009ccc88;
       g_unk009ccc88 = Unk004e68c0;
       g_unk009ccc10 = (i32)FUN_004eebe0;
     } else {

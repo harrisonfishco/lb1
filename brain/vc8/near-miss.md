@@ -355,6 +355,13 @@ the diff shows. Right: what the source was. All seen on the address given.
 - [confirmed] **`add eax, N; push eax` where ours works on bytes**: the callee takes `i32`, although
   it stores bytes (0x0064d2c0).
 
+- [confirmed] **Ours threads every later test past the original's, from the top of the function on**: two
+  locals start from one global and ours copies the first (`picked = entry;`). Read the global twice
+  (`entry = g; picked = g;`), as saga-pc's twin does: 58 -> 84 in one edit (0x004eef50).
+- [confirmed] **A pointer or counter loaded above the `if`, used in both arms**: the statement stands
+  inside both arms and VC8 hoists the common part. `++level` before the `if` keeps the loads below (0x004eef50).
+- [confirmed] **A literal float kept on the x87 stack over several blocks, the original loads it each
+  time**: it is a named `static const f32` there (0x004eef50).
 - [confirmed] **A jump past a later test, or one `je` shared by two tests**: VC8 threads a value it
   knows into a later test, so write the test once and set the value on the earlier path.
   `if (w == 0) w = 0; else w = 1;` falling into the next `case`'s `(u16)w != 0`, not `w = w != 0`
