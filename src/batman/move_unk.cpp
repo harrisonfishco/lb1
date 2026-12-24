@@ -1219,43 +1219,43 @@ extern nuvec_s g_unk00a960f8;
 // GLOBAL: LEGOBATMAN 0x00a96104
 extern nuvec_s g_unk00a96104;
 
-// STUB: LEGOBATMAN 0x004b9a00
+// The doubled parentheses are the original's (likely a macro): without them the
+// product loads its operands in the other order.
+// FUNCTION: LEGOBATMAN 0x004b9a00
 void FUN_004b9a00(Unk4b9a00Obj *obj, i32 check_x, i32 check_near,
                   i32 check_far) {
   f32 dist;
   obj->flags |= 0x40000000;
-  if (!(g_unk00a95fa4 < 1.0f)) {
-    if (check_x != 0) {
-      OnOrInsidePlane(&obj->pos, &g_unk00a960b0, &g_unk00a960bc, 0, 0.0f,
+  if (g_unk00a95fa4 < 1.0f) {
+    return;
+  }
+  if (check_x != 0) {
+    OnOrInsidePlane(&obj->pos, &g_unk00a960b0, &g_unk00a960bc, 0, 0.0f, &dist);
+    if (dist < 1.0f) {
+      obj->f1440 +=
+          obj->data->game_character->fb0 * 2.0f * (((dist - 1.0f) * -2.0f));
+    } else {
+      OnOrInsidePlane(&obj->pos, &g_unk00a960c8, &g_unk00a960d4, 0, 0.0f,
                       &dist);
       if (dist < 1.0f) {
         obj->f1440 +=
-            ((dist - 1.0) * -2.0) * obj->data->game_character->fb0 * 2.0f;
-      } else {
-        OnOrInsidePlane(&obj->pos, &g_unk00a960c8, &g_unk00a960d4, 0, 0.0f,
-                        &dist);
-        if (dist < 1.0f) {
-          obj->f1440 +=
-              (-obj->data->game_character->fb0 * 2.0f) * ((dist - 1.0) * -2.0);
-        }
+            (-obj->data->game_character->fb0 * 2.0f) * ((dist - 1.0f) * -2.0f);
       }
     }
-    if (check_near != 0) {
-      OnOrInsidePlane(&obj->pos, &g_unk00a960e0, &g_unk00a960ec, 0, 0.0f,
-                      &dist);
-    } else {
-      dist = 1000000000.0f;
-    }
-    if (dist != 1000000000.0 && dist < 1.0f) {
+  }
+  if (check_near != 0) {
+    OnOrInsidePlane(&obj->pos, &g_unk00a960e0, &g_unk00a960ec, 0, 0.0f, &dist);
+  } else {
+    dist = 1000000000.0f;
+  }
+  if (dist != 1000000000.0 && dist < 1.0f) {
+    obj->f1444 +=
+        (-obj->data->game_character->fb0 * 2.0f) * ((dist - 1.0f) * -2.0f);
+  } else if (check_far != 0) {
+    OnOrInsidePlane(&obj->pos, &g_unk00a960f8, &g_unk00a96104, 0, 0.0f, &dist);
+    if (dist < 1.0f) {
       obj->f1444 +=
-          (-obj->data->game_character->fb0 * 2.0f) * ((dist - 1.0) * -2.0);
-    } else if (check_far != 0) {
-      OnOrInsidePlane(&obj->pos, &g_unk00a960f8, &g_unk00a96104, 0, 0.0f,
-                      &dist);
-      if (dist < 1.0f) {
-        obj->f1444 +=
-            ((dist - 1.0) * -2.0) * obj->data->game_character->fb0 * 2.0f;
-      }
+          obj->data->game_character->fb0 * 2.0f * (((dist - 1.0f) * -2.0f));
     }
   }
 }
