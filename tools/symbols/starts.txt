@@ -18,6 +18,7 @@
 73c8fa  # a lone ret after 73c770, the CRT follows
 -69f220  # 69f110's catch block, 16-aligned by chance
 -70bf20  # 70bd00's jump table
+-69ab20  # 69aa50's switch case (jump table at 69ad88); ghidra calls it caseD_a
 # unused code the linker kept: right after a ret, and no jump crosses them
 51cb80
 51eff0

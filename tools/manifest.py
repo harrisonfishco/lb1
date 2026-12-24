@@ -230,8 +230,10 @@ def ends(region, insns, addr, starts_set, gbytes, capped):
     Candidates: VC8 16-aligns functions with int3 padding, so a function ends
     where padding runs to the next 16-byte boundary, flush against a 16-aligned
     neighbour after ret/jmp, or after the int3 VC8 puts behind a call that never
-    returns. In code an end must be an instruction boundary (a 0x90 or 0xcc
-    inside an instruction is not padding); in a trailing data table any byte.
+    returns. At a ghidra start, a ret as the first instruction ends it wherever
+    it is: nothing runs past it. In code an end must be an instruction boundary
+    (a 0x90 or 0xcc inside an instruction is not padding); in a trailing data
+    table any byte.
     The region's end counts only if a start is there (capped: it isn't).
 
     A candidate is then dropped if it can't be the whole function:
@@ -258,6 +260,8 @@ def ends(region, insns, addr, starts_set, gbytes, capped):
         if i.mnem not in ("int3", "nop") and region[e] in PAD and pads_to_boundary(e):
             cand.add(e)
         if i.mnem in ("ret", "jmp") and (addr + e) % 16 == 0:
+            cand.add(e)
+        if i.mnem == "ret" and i.off == 0 and gbytes:  # an empty function
             cand.add(e)
         if i.mnem == "call" and region[e] == 0xCC:
             cand.add(e + 1)

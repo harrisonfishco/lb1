@@ -759,7 +759,7 @@ struct Unk_0069aa50_Material {
   f32 v134[2];
 };
 
-// STUB: LEGOBATMAN 0x0069aa50
+// FUNCTION: LEGOBATMAN 0x0069aa50
 void __stdcall FUN_0069aa50(Unk_0069aa50_Material *m, u32 id, char *buf,
                             i32 size) {
   switch (id) {
