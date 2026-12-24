@@ -7,6 +7,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
@@ -154,9 +155,6 @@ static i32 FUN_0040d670(Batarang40d670 *b, void *selected, i32 type) {
 }
 
 #include "../nu2api/numath/nuvec.h"
-extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 extern "C" i32 TerrainPlatId(void);
@@ -816,14 +814,6 @@ static void FUN_0040eb00(Unk40eb00Plr *plr, i32 arg) {
 }
 
 struct numtx_s;
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
-float NuVecDot(nuvec_s *a, nuvec_s *b);
-f32 NuVecMag(nuvec_s *v);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuMtxSetIdentity(numtx_s *m);
 void FUN_006858d0(numtx_s *m, i32 angle, nuvec_s *axis);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 Cheat_IsOn(CHEAT_s *cheat);
@@ -904,8 +894,6 @@ void Unk_0040eee0(Unk0040eee0Obj *o) {
 }
 
 struct nuvec_s;
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 extern "C" i32 TerrainPlatId(void);
@@ -937,10 +925,6 @@ static i32 Unk_0040ef70(char *o) {
   return 0;
 }
 
-void NuMtxSetRotationZ(void *m, i32 a);
-void NuMtxRotateY(void *m, i32 a);
-void NuMtxPreRotateY(void *m, i32 a);
-void NuMtxTranslate(void *m, void *v);
 i32 NuSpecialDrawAt(void *sp, void *mtx);
 i32 NuSpecialDrawAtAlpha(void *sp, void *mtx, f32 alpha);
 extern const f32 g_unk008510a4;
@@ -969,10 +953,10 @@ void FUN_0040f070(void) {
   Unk40f070Rec *r = (Unk40f070Rec *)DAT_009be678;
   for (i32 i = 0; i < 8; i++, r++) {
     if (r->active) {
-      NuMtxSetRotationZ(mtx, r->rot);
-      NuMtxRotateY(mtx, r->ry);
-      NuMtxPreRotateY(mtx, r->pry);
-      NuMtxTranslate(mtx, &r->pos);
+      NuMtxSetRotationZ((numtx_s *)mtx, r->rot);
+      NuMtxRotateY((numtx_s *)mtx, r->ry);
+      NuMtxPreRotateY((numtx_s *)mtx, r->pry);
+      NuMtxTranslate((numtx_s *)mtx, &r->pos);
       if (r->s1 != -1) {
         if (((char *)WORLD->lev_objs)[r->s1 * 16 + 0xe]) {
           NuSpecialDrawAt((char *)WORLD->lev_objs + r->s1 * 16, mtx);
@@ -1125,7 +1109,6 @@ extern Unk40f6a0Obj *player2;
 extern i32 g_unk009ca7bc;
 extern i32 g_unk009ca7c0;
 extern "C" char *AISysFindArea(Unk40f6a0Sys *sys, const char *name);
-extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 struct Unk40f480Sys {
   char pad0[0x5228];
@@ -1145,7 +1128,6 @@ struct Unk40f480Obj {
 };
 extern f32 g_unk00851344;
 extern i32 g_unk00a9606c;
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x0040f480
 void Unk_0040f480(Unk40f480Sys *sys, Unk40f480Obj *obj) {
@@ -1322,7 +1304,6 @@ struct Unk40fa30Msg {
 extern Unk40fa30Msg AddGameMsg_Default;
 f32 FUN_0068fd60(f32 base, f32 exponent);
 void AddGameMsg(Unk40fa30Msg *m);
-f32 NuVecDistSqr(void *a, void *b, void *d);
 
 // FUNCTION: LEGOBATMAN 0x0040fa30
 void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
@@ -1340,8 +1321,9 @@ void Unk0040fa30(char *obj, Unk40fa30Msg *msg, u8 alpha, f32 scale) {
   if (i > 0) {
     i32 j = i * 2;
     do {
-      if (NuVecDistSqr(*(char **)(obj + 0x1148) + i * 12 + 0xec,
-                       *(char **)(obj + 0x1148) + i * 12 + 0xe0, 0) != 0.0f) {
+      if (NuVecDistSqr((nuvec_s *)(*(char **)(obj + 0x1148) + i * 12 + 0xec),
+                       (nuvec_s *)(*(char **)(obj + 0x1148) + i * 12 + 0xe0),
+                       0) != 0.0f) {
         msg->pos = *(char **)(obj + 0x1148) + i * 12 + 0xec;
         msg->a = (u8)(FUN_0068fd60(0.75f, (f32)j) *
                       ((g_unk00a96078 * (f64)0.2f + (f64)0.8f) * 128.0));
@@ -1613,10 +1595,7 @@ void FUN_0040fc20(char *o) {
 struct CHEAT_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 f32 SeekValF(f32 current, f32 target, f32 rate);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void FUN_00684ad0(nuvec_s *out, nuvec_s *v, i32 a);
-void NuMtxSetRotationX(void *m, i32 a);
 extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
 void FUN_004016e5(char *obj, nuvec_s *normal);
 void FUN_00401ea6(char *obj);
@@ -1691,7 +1670,7 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
   SB_AT(obj, 0xc8, f32) += FRAMETIME * SB_AT(obj, 0xd4, f32);
   SB_AT(obj, 0xcc, f32) += SB_AT(obj, 0xd8, f32) * FRAMETIME;
   SB_AT(obj, 0xd0, f32) += SB_AT(obj, 0xdc, f32) * FRAMETIME;
-  if (NuVecDistSqr(obj + 0xc8, &pos, 0) < 0.0625f) {
+  if (NuVecDistSqr((nuvec_s *)(obj + 0xc8), &pos, 0) < 0.0625f) {
     arrived = 1;
   }
   SB_AT(obj, 0x180, u16) =
@@ -1754,8 +1733,8 @@ i32 FUN_004108c0(char *obj, nuvec_s *out) {
     if (amount[i] > 0.0f && effect[i] != -1 &&
         SB_AT(SB_AT(SB_AT(WORLD, 0x138, char *), 8, char *), effect[i] * 20,
               i32) != -1) {
-      NuMtxSetRotationX((f32 *)&mtx, 0x4000);
-      NuMtxRotateY((f32 *)&mtx, SB_AT(obj, 0x180, u16));
+      NuMtxSetRotationX((numtx_s *)&mtx, 0x4000);
+      NuMtxRotateY((numtx_s *)&mtx, SB_AT(obj, 0x180, u16));
       _AddVariableShotDebrisEffectTimed5(
           SB_AT(SB_AT(SB_AT(WORLD, 0x138, char *), 8, char *), effect[i] * 20,
                 i32),

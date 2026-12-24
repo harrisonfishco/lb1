@@ -120,6 +120,7 @@ GIZMOBLOWUP_s *SuperCarry_CarryingType(GameObject_s *object,
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -266,10 +267,6 @@ extern u32 g_unk009623b4;
 
 void FUN_00643e20(char *obj, f32 *out, f32 *add);
 extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-f32 NuVecMag(nuvec_s *v);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 void PushAway(nuvec_s *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
@@ -365,11 +362,7 @@ extern WORLDINFO_s *g_unk00960894;
 Unk00ad1080 *SuperCarry_FindCoopCarryByObj(void *key);
 void FUN_00643aa0(char *obj, void *m, nuvec_s *out);
 void FUN_00643d10(char *obj, f32 *out, f32 offset);
-void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-void NuMtxSetIdentity(numtx_s *m);
-void NuMtxRotateX(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
 void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,
                                    f32 fraction);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -590,11 +583,8 @@ i32 Plug_Plug(void *p, i32 a, i32 b);
 void Hint_SetComplete(i32 id);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 void GizmoBlowup_SetVisibility(void *blowup, i32 vis);
-void NuMtxSetRotationY(void *m, i32 a);
-void NuMtxTranslate(void *m, nuvec_s *v);
 void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
                             i32 flags, GameObject_s *object);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, void *type);
 
@@ -650,12 +640,12 @@ static i32 FUN_00642e40(f32 *from, char *inner, char *pos, u16 rot, char flag) {
   }
   if (flag == 0) {
     if (g_unk00966720 != 0) {
-      NuMtxSetRotationY(inner, rot);
+      NuMtxSetRotationY((numtx_s *)inner, rot);
       *(u16 *)(inner + 0xf6) = rot;
     } else {
       *(Unk642e40Mtx *)inner = g_unk009696f0;
     }
-    NuMtxTranslate(inner, (nuvec_s *)pos);
+    NuMtxTranslate((numtx_s *)inner, (nuvec_s *)pos);
     *(u32 *)(inner + 0xa0) = (*(u32 *)(inner + 0xa0) & 0x9fffffff) | 0x800000;
     GizmoBlowup_SetVisibility(inner, 1);
     *(u32 *)(inner + 0xa0) |= 0x10000;
@@ -1332,8 +1322,6 @@ i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *result);
 
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 

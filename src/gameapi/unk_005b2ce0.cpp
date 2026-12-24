@@ -3,6 +3,7 @@
 
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
@@ -148,7 +149,6 @@ void *Unk00603bc0(variptr_u *buf, variptr_u *buf_end, void *pool,
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
 extern nuhspecial_s g_unk00ab05ac;
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern nuhspecial_s thingsSceneBase;
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
@@ -449,10 +449,6 @@ void *GizSpinner_ReserveBufferSpace(void *world_ptr) {
 
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
-void NuMtxSetIdentity(numtx_s *m);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 extern "C" i32 FindPlatInst(i32 instance);
 extern "C" i16 NewPlatPickupInst(numtx_s *m, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
@@ -1063,8 +1059,6 @@ void Unk00604b40(void *parts);
 
 i32 GameAnimSet_JumpToEnd(void *set);
 void GameAnimSet_JumpToPosUnk00604b80(void *set, f32 pos);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 extern "C" void NewTerrPlatformsOff(void);
 extern "C" i32 ShadowInfo(void);
 int NuSpecialExistsFn(nuhspecial_s *sp);
@@ -1247,8 +1241,6 @@ i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
   return count;
 }
 
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
 // The bolt-type fields the spinners' bolt hit and auto-aim read.
 struct BoltTypeKw_s {
   u8 pad0[0x58];
@@ -1338,9 +1330,6 @@ struct GIZMOSYS_s {
 };
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 extern nuvec_s v000;
 extern nuvec_s v001;
 extern i32 spinner_gizmotype_id;
@@ -1749,8 +1738,6 @@ struct HINT_s;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 FUN_005b49d0(SPINNER *s, nuvec_s *p, nuvec_s *d);
 
 struct SpinnerDebris {

@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 
 // FUNCTION: LEGOBATMAN 0x006410f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -263,7 +264,6 @@ struct DETONATOR_s;
 struct nuvec_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 DETONATOR_s *DetonatorSys_GetList(i32 *count);
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 struct Unk641560Det {
   char pad0[0x24];

@@ -185,6 +185,7 @@ struct Unk5cfc30Arr {
 };
 
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 
 struct Mtx5cfc30 {
   f32 m[12];
@@ -1094,7 +1095,6 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength,
                         GameObject_s *object, i32 effect, i32 flags, i32 b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
 void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object,
                               AIPACKET *packet, i32 checks, i32 ground);
 // GLOBAL: LEGOBATMAN 0x009618c8

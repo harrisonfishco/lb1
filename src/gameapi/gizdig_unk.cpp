@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -561,7 +562,6 @@ struct Unk0063b970Player {
 };
 
 extern Unk0063b970Player *Player[8];
-float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x0063b970
 static Unk0063b970Elem2 *
@@ -673,10 +673,6 @@ extern GameObject_s *g_unk00ab3980;
 extern nuvec_s g_unk0095fd20;
 
 i32 FUN_0048dc20(void);
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -1343,8 +1339,6 @@ extern i32 g_unk009622f4;
 extern i16 g_unk00961948;
 struct CHARACTERMODEL_s;
 struct ANIMPACKET_s;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 void AddPartDebris(void *sys, i32 index, nuvec_s *position);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -1651,8 +1645,6 @@ extern Unk0063d1f0Target g_unk00acedd8[];
 extern i32 g_unk00a9606c;
 
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement,
                                     f32 radius, f32 scale_y, i32 scan_flags,
                                     u32 terrain_mask);
@@ -1815,8 +1807,6 @@ i32 FUN_0063d1f0(Unk0063d1f0Sys *system, Unk0063d1f0Object *object) {
 void Unk_0063d900(void) {}
 
 #include "../nu2api/numath/numtx.h"
-
-void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up);
 
 // FUNCTION: LEGOBATMAN 0x0063d910
 static __declspec(noinline) void FUN_0063d910(NUMTX *mtx, NUVEC *eye,

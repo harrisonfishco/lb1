@@ -4,9 +4,9 @@
 
 #include "../nucore/common.h"
 #include "../numath/numtx.h"
+#include "../numath/numtx_api.h"
 #include "../numath/nuvec4.h"
 void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
-void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
 
 struct nueffecttex_s;
 

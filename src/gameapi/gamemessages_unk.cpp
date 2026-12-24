@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -851,8 +852,6 @@ void Detonators_Reset() {
   }
 }
 
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
 // GLOBAL: LEGOBATMAN 0x00936f10
 extern CHEAT_s g_unk00936f10[];
 // GLOBAL: LEGOBATMAN 0x00960b00
@@ -1119,7 +1118,6 @@ f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out, i32 *a, i32 *b, f32 *c,
                  f32 *d, f32 *e);
 // GLOBAL: LEGOBATMAN 0x009ca80c
 extern i32 g_unk009ca80c;
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 
 struct DetDrawWorld {
   u8 pad0[0x12c];
@@ -1186,7 +1184,6 @@ struct Unk5d5f70Obj {
   Unk5d5f70P *p;
   i32 FUN_005d5f70();
 };
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 
@@ -1205,9 +1202,6 @@ i32 Unk5d5f70Obj::FUN_005d5f70() {
   return z;
 }
 
-void NuVecRotateX(NUVEC *v, NUVEC *v0, i32 a);
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-f32 NuVecMagSqr(NUVEC *v);
 void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count, f32 *mtx);
 void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
 void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate);
@@ -1221,7 +1215,6 @@ void FUN_0065da20(void *world, Unk5d6000Node *node, f32 a, f32 b, u8 *c, u8 *d,
 void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
               i32 h);
 void *FindNearestGizmoBlowUpRadius(void *world, f32 *pos, f32 radius);
-f32 NuVecDot(NUVEC *a, NUVEC *b);
 void Hint_SetComplete(i32 id);
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 g_unk00a95fe0;
@@ -1446,11 +1439,6 @@ struct DetDrawOwner {
 extern u32 PickupFlickerFrame;
 // GLOBAL: LEGOBATMAN 0x00960f94
 extern f32 g_unk00960f94;
-void NuMtxSetRotationY(f32 *m, i32 a);
-void NuMtxRotateZ(f32 *m, i32 a);
-void NuMtxRotateX(f32 *m, i32 a);
-void NuMtxTranslate(f32 *m, void *v);
-void NuMtxPreTranslate(f32 *m, void *v);
 char NuSpecialDrawAt(void *sp, f32 *m);
 
 // FUNCTION: LEGOBATMAN 0x005d6870
@@ -1462,13 +1450,14 @@ void FUN_005d6870() {
       d->flags &= 0xfd;
       if ((d->flags & 1) && d->pad28 <= Detonator->bomb_count) {
         if ((i16)Detonator->bombs[d->pad28].u0a >= 0) {
-          NuMtxSetRotationY(mtx, *(u16 *)((u8 *)d + 0x2c));
-          NuMtxRotateZ(mtx, *(u16 *)((u8 *)d + 0x2e));
-          NuMtxRotateX(mtx, *(u16 *)((u8 *)d + 0x2a));
-          NuMtxTranslate(mtx, d);
+          NuMtxSetRotationY((numtx_s *)mtx, *(u16 *)((u8 *)d + 0x2c));
+          NuMtxRotateZ((numtx_s *)mtx, *(u16 *)((u8 *)d + 0x2e));
+          NuMtxRotateX((numtx_s *)mtx, *(u16 *)((u8 *)d + 0x2a));
+          NuMtxTranslate((numtx_s *)mtx, (nuvec_s *)d);
           NuSpecialDrawAt(&WORLD->specials[(i16)Detonator->bombs[d->pad28].u0a],
                           mtx);
-          NuMtxPreTranslate(mtx, &Detonator->bombs[d->pad28].v10);
+          NuMtxPreTranslate((numtx_s *)mtx,
+                            (nuvec_s *)&Detonator->bombs[d->pad28].v10);
         }
         if (PickupFlickerFrame % 6 < 3 &&
             (d->timer >= Detonator->bombs[d->pad28].f00 ||
@@ -1509,11 +1498,8 @@ struct Unk5d6ac0Obj {
   char pad2e[6];
   Unk5d5f70P *p;
 };
-f32 NuVecDot(NUVEC *a, NUVEC *b);
-f32 NuVecNorm(NUVEC *out, NUVEC *v);
 void *FUN_0065f4b0(void *ctx, NUVEC *pos, f32 *dist, NUVEC *pt, i32 mode,
                    void **entry);
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 f32 *FUN_005dda90(f32 *pos, f32 *dir, f32 radius, i32 angle, i32 xz,
                   u32 require, u32 exclude);
 // GLOBAL: LEGOBATMAN 0x00ad1fd4

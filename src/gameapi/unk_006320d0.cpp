@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
@@ -453,14 +454,6 @@ struct Unk632a00Rd {
 };
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 f32 SeekValF(f32 current, f32 target, f32 rate);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecNeg(nuvec_s *out, nuvec_s *v);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
-void NuMtxPreRotateY(numtx_s *m, i32 a);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);

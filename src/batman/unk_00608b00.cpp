@@ -34,6 +34,7 @@ void Unk_InlineUser_00608b00(f32 *v, f32 a, i32 i) {
 // RegisterGizmo 0x60c5d0); callbacks named by their RegisterGizmo slot.
 
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
@@ -143,7 +144,6 @@ struct PushBlockDirView {
   char padb0[0xe4 - 0xb0];
   u32 flags;
 };
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
 // FUNCTION: LEGOBATMAN 0x00608bf0
 void PushBlock_SetDirection(PushBlockDirView *block, nuvec_s *v) {
@@ -315,7 +315,6 @@ extern u16 g_unk00963050;
 static f32 g_unk00962f84 = 0.01f;
 int FUN_0070f780(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
-extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 static __inline f32 PushblocksFabs(f32 value) {
   f32 result;
   *(i32 *)&result = *(i32 *)&value & 0x7fffffff;
@@ -1406,7 +1405,6 @@ struct NearBoxWorld {
   i32 count;
 };
 extern const f32 g_unk00851344;
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x0060b890
 NearBoxEnt *FUN_0060b890(NearBoxWorld *world, nuvec_s *position, f32 range) {
@@ -1831,7 +1829,6 @@ struct PushBlockPickView {
   char pad8[0x100 - 8];
   i16 platinst;
 };
-extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x0060c430
 i32 PushBlock_BoltHitPlat(void *world_ptr, void *blocks_ptr,

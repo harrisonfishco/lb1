@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "ai/aisys_alloc.h"
@@ -295,12 +296,7 @@ u32 NuRandInt(void);
 
 i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
 
-void NuVecScale(NUVEC *dst, NUVEC *src, f32 scale);
-
 f32 APIObjectSafeDivide(f32 a, f32 b);
-
-void NuVecAdd(NUVEC *dst, const NUVEC *a, const NUVEC *b);
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/apiobject.c
@@ -528,8 +524,6 @@ void APIObjectVelocities(GameObject_s *object) {
 
 extern f32 MINFORCEAPART;
 extern f32 MAXFORCEAPART;
-f32 NuVecDot(NUVEC *a, NUVEC *b);
-f32 NuVecNorm(NUVEC *out, NUVEC *v);
 #define U64_PAIR(x) (x)
 
 // FUNCTION: LEGOBATMAN 0x00596960
@@ -1176,9 +1170,6 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, nuvec_s *position,
 
 // GLOBAL: LEGOBATMAN 0x00ad3b60
 extern nuvec_s nuvec_zero;
-
-void NuMtxSetRotationX(numtx_s *m, i32 angle);
-void NuMtxMulR(numtx_s *out, numtx_s *a, numtx_s *b);
 
 // FUNCTION: LEGOBATMAN 0x00598130
 i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, nuvec_s *position,

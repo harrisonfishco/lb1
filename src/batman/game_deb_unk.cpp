@@ -3,6 +3,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numusic/numusic_types.h"
 #include <stddef.h>
@@ -60,8 +61,6 @@ extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page) {
 
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-
 void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
 
 extern NUGSCN *edanim_page_scene[8];
@@ -70,11 +69,7 @@ NUVEC *edmainQueryLocVec(void);
 
 extern struct debris_key_s *debkeydata;
 
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
 extern nuvec_s *g_cameraEmitterPos;
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -203,9 +198,6 @@ i32 DebrisTorusCollisionCheckScaleYFlag(NUVEC *, f32, f32, u8);
 i32 DebrisCollisionCheckScaleYFlag(NUVEC *, f32, f32, u8);
 
 extern NUVEC debris_collide_pt;
-
-f32 NuVecNorm(NUVEC *v, NUVEC *v0);
-void NuVecScale(NUVEC *v, NUVEC *v0, f32 k);
 
 // from saga-pc gameapi/gameliball.cpp
 // FUNCTION: LEGOBATMAN 0x005601b0
@@ -659,8 +651,6 @@ float edanimPlayerAnimDistance(i32 parameter_index) {
   }
   return 0.0f;
 }
-
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 extern i32 edanim_nearest;
 

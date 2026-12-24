@@ -14,6 +14,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "batman_types.h"
 #include "worldinfo_unk.h"
 #include <stddef.h>
@@ -37,8 +38,6 @@ struct UnkAIArea {
   f32 half_depth;
   i16 rotation;
 };
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 extern "C++" i32 Unk_0065c4c0(char *obj);
 
@@ -276,7 +275,6 @@ struct AiSelectWorld {
   u8 *rooms_visible_ptr; // 0x2ad8
 };
 #define AI_SELECT_WORLD ((AiSelectWorld *)g_unk00960894)
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern f32 FRAMETIME;
 extern GameObject_s *player;
 extern GameObject_s *player2;
@@ -936,7 +934,6 @@ struct Ai2DObj {
 };
 i32 NuAngSub(i32 a, i32 b);
 i32 NuAngAdd(i32 a, i32 b);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 FUN_0073c990(f32 v);
 // GLOBAL: LEGOBATMAN 0x0099e294
 extern f32 ai_moveradius;
@@ -1168,9 +1165,6 @@ struct WallShuffleObj {
 };
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-void NuVecScale(nuvec_s *v, nuvec_s *v0, f32 k);
 // GLOBAL: LEGOBATMAN 0x00aca1f0
 extern u32 g_unk00aca1f0;
 // GLOBAL: LEGOBATMAN 0x009623b4
@@ -2844,12 +2838,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // FUNCTION: LEGOBATMAN 0x0044c580
 static f32 NuFdiv(f32 a, f32 b);
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 NuAngSub(i32 a, i32 b);
 
 // 0x44-byte AI locators (AISYS_s +0x234).
@@ -3057,8 +3045,6 @@ typedef struct AIPROCESSORGIZMO_s {
 extern char AIProcessor_OutputName[];
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
-
-f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00448bc0
 void oneAtOnce_MaintainArray(void) {
@@ -3394,7 +3380,6 @@ extern "C++" void InitSplinePosition(struct SPLINEPOS_s *position,
 extern "C++" void PointAlongSpline(struct nugspline_s *spline, f32 along,
                                    NUVEC *position, u16 *angle, u16 *pitch,
                                    i32 looping);
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 extern "C" void _AIScriptProcessorInit(void *, void *, void *, int, int, int,
                                        int, void *, void *);
 extern "C++" void GetTopBot(GameObject_s *object);
@@ -4928,8 +4913,6 @@ void GameAISysReset(AISYS_s *system) {
   g_unk0093b108 = g_unk0093b104 = -1;
 }
 
-f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void NuVecScale(nuvec_s *v, nuvec_s *v0, f32 k);
 i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center,
                         f32 radius_squared, f32 *distance_squared);
 
@@ -6394,8 +6377,6 @@ i32 Condition_SideInit(AISYS_s *sys, char *str, AISCRIPT_s *script) {
   }
   return 0;
 }
-
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00451da0
 f32 Condition_OpponentToPlayerRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -8666,8 +8647,6 @@ f32 Condition_HeadTurnRestricted(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   return 0.0f;
 }
 
-f32 NuVecDist(nuvec_s *a, nuvec_s *b, nuvec_s *diff);
-
 // FUNCTION: LEGOBATMAN 0x00451870
 f32 Condition_TakeOverRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                             AIPACKET_s *packet, char *str, void *argument) {
@@ -8939,8 +8918,6 @@ f32 Condition_HelpWithCoupledTakeOver(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   }
   return 0.0f;
 }
-
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00451510
 f32 Condition_LastAttackerRange(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -9290,8 +9267,6 @@ f32 Condition_GotGun(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 i32 Unk00461220(char *name);
-
-f32 NuVecMagSqr(nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x004530b0
 i32 Action_SetTakeOverTarget(AISYS_s *sys, AISCRIPTPROCESS_s *process,

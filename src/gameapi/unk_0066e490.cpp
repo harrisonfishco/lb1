@@ -217,6 +217,7 @@ i32 Plug_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
 }
 
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 
 // TCS layout, from saga-pc legoapi/gizmos/door/plugs.h
 typedef struct carry_plug_s { // size 0x34
@@ -232,14 +233,6 @@ typedef struct carry_plug_s { // size 0x34
   u8 unknown_23 : 5;          // 0x23:3
   u8 unknown_24[0x10];        // 0x24
 } CARRY_PLUG;
-
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-
-void NuMtxRotateX(numtx_s *m, i32 a);
-
-void NuMtxRotateZ(numtx_s *m, i32 a);
-
-void NuMtxSetRotationY(numtx_s *m, i32 a);
 
 struct Unk66e8b0Ent {
   char pad0[0x10];
@@ -259,7 +252,6 @@ struct Unk66e8b0List {
   Unk66e8b0Ent *items;
   i32 count;
 };
-extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 // FUNCTION: LEGOBATMAN 0x0066e890
 static void Unk_0066e890(Unk66e8b0Ent *e) {
   e->f3c = 0.0f;
@@ -335,7 +327,6 @@ u16 GetUnk5f1810(Unk5f1810View *p);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 void *AddPulseGameMsg(void *position, f32 intensity);
 char FUN_006f2490(f32 *min, f32 *max, f32 *mtx, f32 r, i32 z);
-void NuMtxSetTranslation(NUMTX *m, nuvec_s *v);
 
 // GLOBAL: LEGOBATMAN 0x009604fc
 extern i32 LEGOCONTEXT_SUPERCARRY;

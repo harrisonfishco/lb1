@@ -11,14 +11,13 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_005a1700(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 
 typedef struct KEEP_SCREEN_PLANE { // size 0x18
   NUVEC point;                     // 0x00
   NUVEC normal;                    // 0x0c
 } KEEP_SCREEN_PLANE;
-
-void NuVecSub(NUVEC *dst, NUVEC *a, NUVEC *b);
 
 struct CamResetView {
   u8 pad0[0x218];
@@ -238,8 +237,6 @@ extern NUVEC PlayPlaneCorners[4];
 extern f32 PP_dist;
 extern i32 PlayPlanesUseRenderMtx;
 extern KEEP_SCREEN_PLANE PlayPlane[6];
-void NuVecMtxRotate(NUVEC *out, NUVEC *v, numtx_s *m);
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 
 // FUNCTION: LEGOBATMAN 0x005a1e30
 void MakePlayPlanes(PlayCam *camera) {

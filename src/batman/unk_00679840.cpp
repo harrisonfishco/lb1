@@ -7,6 +7,7 @@
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include <string.h>
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -261,8 +262,6 @@ struct VecMinView {
 void VecMinView::Min(VecMinView *o) {
   NuVecMin((struct nuvec_s *)this, (struct nuvec_s *)this, (struct nuvec_s *)o);
 }
-
-void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
 
 // FUNCTION: LEGOBATMAN 0x00678d00
 void VecMinView::Max(VecMinView *o) {
@@ -573,9 +572,6 @@ VuVec WorldMapBase::GetDefaultCameraPosition() const {
   r.z = r.z + v.z;
   return r;
 }
-
-void NuVecMin(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
-void NuVecMax(struct nuvec_s *v, struct nuvec_s *v0, struct nuvec_s *v1);
 
 // FUNCTION: LEGOBATMAN 0x006796e0
 void WorldMapBase::GetBounds(VuVec *mn, VuVec *mx) {

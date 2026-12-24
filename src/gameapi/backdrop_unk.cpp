@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x00657e40
@@ -322,7 +323,6 @@ extern "C" NULISTLNK *NuListGetTail(NULISTHDR *list);
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern "C" i32 NuSpecialDrawAt(void *sp, void *mtx);
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, void *min, void *max);
-extern "C" void NuMtxSetTranslation(void *m, void *v);
 i32 qrand(void);
 
 #include "../nu2api/numath/nuvec.h"
@@ -456,7 +456,7 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
       t.y = bd->posy;
       t.z = pos.z;
     }
-    NuMtxSetTranslation(&node->m, &t);
+    NuMtxSetTranslation((numtx_s *)&node->m, &t);
     node->backdrop = bd;
     node->piece = next;
   }

@@ -159,12 +159,11 @@ void NuRndrEndScene();
 #include "../nu2api/nu3d/nuspecial.h"
 
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 
 #include "../nu2api/numath/nuvec.h"
 
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32);
-
-void NuMtxSetScale(numtx_s *m, nuvec_s *s);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 

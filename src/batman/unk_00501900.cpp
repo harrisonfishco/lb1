@@ -173,6 +173,7 @@ void FUN_00501bd0(Obj00501bd0 *obj, i32 *out, i32 *count) {
 // move (seven states in a view at +0x68): it steers the character towards one
 // of four anchor points, with camera shake and a laser beam in between.
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 struct Unk00501c60State {
   char pad0[0x68];
   u8 state;
@@ -265,8 +266,6 @@ extern Unk00501c60Player *g_unk00ab3984;
 // GLOBAL: LEGOBATMAN 0x0085e140 (-1.3f)
 // GLOBAL: LEGOBATMAN 0x008514d0 (-1.0f)
 // GLOBAL: LEGOBATMAN 0x0085e130 (-8192.0 as double)
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 u16 SeekRot(u16 current, u16 target, f32 rate);

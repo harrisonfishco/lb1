@@ -447,6 +447,7 @@ f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
 }
 
 #include "../numath/numtx.h"
+#include "../numath/numtx_api.h"
 
 #define ANI3_NODE_SCALE 0x8
 
@@ -468,11 +469,7 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
   matrix->m32 = -matrix->m32;
 }
 
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-
 void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
-
-void NuMtxSetIdentity(numtx_s *m);
 
 void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
 

@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "batman_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00431950
@@ -1243,7 +1244,6 @@ extern char *g_unk009ca8a4;
 // GLOBAL: LEGOBATMAN 0x009ca840
 extern char *g_unk009ca840;
 extern i32 g_unk009ca23c[8];
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 struct Unk433310Obj {
   char pad0[0x5c];
@@ -1553,7 +1553,6 @@ extern char *g_unk00acb7f0;
 extern i16 g_unk009cd6f8;
 
 #include "../nu2api/numath/nuvec.h"
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 
 // GLOBAL: LEGOBATMAN 0x0093a4ac
@@ -2977,7 +2976,6 @@ void KillPart(PART_s *part, i32 reason);
 PART_s *AddPart(ADDPART_s *parameters);
 void PartCollide_3D(PART_s *part);
 void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 ObjHitObj_Flags(GameObject_s *object);
 struct Unk63a200Obj;
 i32 NewBlockAction(Unk63a200Obj *obj);
@@ -3162,7 +3160,6 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage,
 i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
                               float y_radius_a, nuvec_s *position_b,
                               float radius_b, float y_radius_b);
-float NuVecNorm(nuvec_s *out, nuvec_s *v);
 i32 NuAtan2D(f32 dx, f32 dy);
 void FUN_0048db00(PowerObjView *obj, nuvec_s *pos);
 void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation);

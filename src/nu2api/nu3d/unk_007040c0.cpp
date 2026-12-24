@@ -8,6 +8,7 @@
 #include "../nucore/common.h"
 #include "../nucore/nuthread.h"
 #include "../numath/numtx.h"
+#include "../numath/numtx_api.h"
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
 #include "nucamera.h"
@@ -47,12 +48,6 @@ struct __declspec(align(16)) NUVEC4 {
   }
 };
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
-
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
-void NuVecCross(NUVEC *out, const NUVEC *l, const NUVEC *r);
-f32 NuVecNorm(NUVEC *out, NUVEC *v);
-f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, NUMTX *m);
 
 struct NuPostFilterGen {
   NuPostFilterGen() : enabled(false) {}
@@ -789,8 +784,6 @@ extern NUVEC4 PostShadowSymmetricCorners[8];
 // GLOBAL: LEGOBATMAN 0x009a7520
 extern NUVEC4 PostShadowPositiveCorners[8];
 
-void NuMtxSetOrthoBlend(NUMTX *mtx, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);
-
 // FUNCTION: LEGOBATMAN 0x00705ab0
 void PostShadowComputeBoundingSpace(const NUVEC4 *points, NUMTX *matrix) {
   f32 min_x = 3.402823466e38f;
@@ -1248,7 +1241,6 @@ u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-void NuMtxSetIdentity(numtx_s *m);
 void FUN_00692d70(i32 a, i32 b, i32 c, numtx_s *m);
 void FUN_006ea560(char flag);
 void FUN_006e84c0(char flag);
@@ -1388,7 +1380,6 @@ struct Unk707da0Mtx {
 };
 
 void NuMtxSetIdentity(Unk707da0Mtx *m);
-void NuVecNeg(NUVEC *out, NUVEC *v);
 void NuMtxInv(Unk707da0Mtx *m, Unk707da0Mtx *m0);
 
 void NuMtxTranspose(Unk707da0Mtx *m, Unk707da0Mtx *m0);
@@ -1859,8 +1850,6 @@ NUVEC *Unk_InlineUser_00707b90(NUVEC *out, const NUVEC *l, const NUVEC *r) {
   return Unk_00707b90(out, l, r);
 }
 
-float NuVecDot(nuvec_s *a, nuvec_s *b);
-
 // FUNCTION: LEGOBATMAN 0x00707ba0
 static __declspec(noinline) float Unk_00707ba0(nuvec_s *a, nuvec_s *b) {
   return NuVecDot(a, b);
@@ -2002,7 +1991,6 @@ void Unk_00707da0_Caller(Unk707da0Mtx *in, char *out) {
   FUN_00707e60(in, out);
 }
 
-void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
 // GLOBAL: LEGOBATMAN 0x00897df0
 extern NUMTX g_unk00897df0;
 
@@ -2691,8 +2679,6 @@ struct PcShadowLight00705330 {
   NUMTX projection; // 0x120
 };
 
-void NuMtxSetOrthoBlend(NUMTX *mtx, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);
-
 // FUNCTION: LEGOBATMAN 0x00705330
 extern "C" void NuDynamicLightSetDirectional(PcShadowLight00705330 *light,
                                              f32 left, f32 right, f32 bottom,
@@ -3134,9 +3120,6 @@ extern nuwind_s *g_unk00adf6cc;
 struct Unk71f3f0View;
 void FUN_0071f3f0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b);
 void FUN_0071f6b0(Unk71f3f0View *obj, f32 *out, f32 a, f32 b);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecInvMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 struct NuAngVecUnk {
   i32 x, y, z;
 };
@@ -3314,10 +3297,6 @@ struct Vec4Copy007287d0 {
   f32 x, y, z, w;
 };
 void FUN_007287d0(Vec4Copy007287d0 *dst, Vec4Copy007287d0 *src, i32 n);
-void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *znear,
-                            f32 *zfar);
-f32 NuVecDot(NUVEC *a, NUVEC *b);
-void NuMtxSetTranslation(NUMTX *m, NUVEC *v);
 void NuMtxSetFrustumBlend(NUMTX *m, f32 left, f32 right, f32 bottom, f32 top,
                           f32 znear, f32 zfar);
 

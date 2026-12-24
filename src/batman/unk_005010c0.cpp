@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include <string.h>
 
@@ -35,7 +36,6 @@ extern int g_unk009ce754;
 int NuSpecialExistsFn(void *sp);
 void *NuSpecialGetMtx(void *sp);
 nuvec_s *NuSpecialGetPos(void *sp);
-void NuVecMtxRotate(void *out, void *v, void *m);
 
 struct World00501100 {
   char pad0[0x140];
@@ -133,7 +133,7 @@ void FUN_00501100(World00501100 *world) {
 void FUN_00501270(void) {
   nuvec_s v = *(nuvec_s *)&g_unk0095fd2c;
   if (NuSpecialExistsFn(&g_unk009ce754)) {
-    NuVecMtxRotate(&v, &v, NuSpecialGetMtx(&g_unk009ce754));
+    NuVecMtxRotate(&v, &v, (numtx_s *)NuSpecialGetMtx(&g_unk009ce754));
     Vec4Set_005010c0(g_unk009ce750->b, v.x, v.y, v.z, 1.0f);
     nuvec_s *pos = NuSpecialGetPos(&g_unk009ce754);
     nuvec_s p;
@@ -157,8 +157,6 @@ void FUN_00501370(void) {
 }
 
 struct nuvec_s;
-void NuVecNeg(nuvec_s *out, nuvec_s *v);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 void AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position,
                                        nuvec_s *momentum, nuvec_s *delta,
                                        i32 count, f32 duration, void *emitter,

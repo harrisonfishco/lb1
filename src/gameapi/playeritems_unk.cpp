@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numusic/sfx_id.h"
@@ -1213,7 +1214,6 @@ static f32 NuFabs(f32 f);
 extern "C" i32 Unk_ObjAction00402685(void *a, i32 b, i32 c, i32 d, i32 e,
                                      i32 f);
 extern "C" NUANG NuAngSub(NUANG a, NUANG b);
-extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x005f04d0
 i32 FUN_005f04d0(Unk5f04d0Obj *p, i32 v) {
@@ -1295,7 +1295,6 @@ __declspec(noinline) void SetUnk5f06a0Field238(Unk5f06a0View *p, i32 v) {
 }
 
 extern const f32 g_unk00851af4;
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
 struct Unk5f06c0Data {
   char pad0[0x30];
@@ -1363,10 +1362,6 @@ struct Unk5f0f60Item {
   Unk5f0f60Cnt *p8;
 };
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuMtxSetRotationX(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxPreRotateY(numtx_s *m, i32 a);
 extern f32 FRAMETIME;
 
 struct Unk5f0720 {
@@ -1414,7 +1409,6 @@ void FUN_005f0720(Unk5f0720 *o, f32 dt) {
   o->vel.y += dt * o->f_e8;
 }
 
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage,
                       GameObject_s *obj, i32 c);
 i32 Plug_Plug(void *p, i32 a, i32 b);
@@ -1460,7 +1454,6 @@ struct Unk5f08a0Obj {
   char pad23d[0x244 - 0x23d];
   Unk5f08a0Type *type;
 };
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 static __inline f32 PlayerItems_Fdiv(f32 a, f32 b) {
   if (a == 0.0f || b == 0.0f)
     return 0.0f;
@@ -1561,9 +1554,6 @@ extern u8 *Part;
 i32 FUN_005f7d00(void *p);
 void SetLevelLights(void *set, f32 scale);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-void NuMtxSetRotationZ(numtx_s *m, i32 a);
-void NuMtxMulR(numtx_s *m, numtx_s *m0, numtx_s *m1);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 f32 NuFmod(f32 a, f32 b);
 i32 FUN_0073c990(f32 v);
 
@@ -2006,8 +1996,6 @@ i32 FUN_005f1480(Unk5f1480Obj *o) {
   return 0;
 }
 
-f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
 // FUNCTION: LEGOBATMAN 0x005f14c0
 i32 FUN_005f14c0(nuvec_s *a, nuvec_s *b, nuvec_s *out) {
   if (a == NULL || b == NULL || out == NULL) {
@@ -2119,8 +2107,6 @@ extern f32 g_unk00851344;
 extern u8 *Part;
 extern i32 MAXPARTS;
 extern const f64 g_unk00851bb8;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x005f1620
 V5f1620 *FUN_005f1620(V5f1620 *ref, f32 range, f32 extra, V5f1620 *only) {
@@ -2219,8 +2205,6 @@ void *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist, i32 filter,
                        i32 id, i32 x);
 i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c,
                          u32 mask);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern nuvec_s v001;
 
 // STUB: LEGOBATMAN 0x005f1850
@@ -2496,8 +2480,6 @@ struct Unk005f2190Obj {
   Unk005f2190Mtx mtx[1];
 };
 extern "C" void FUN_00691d10(void *a, void *s);
-void NuMtxMulR(void *m, void *m0, void *m1);
-void NuMtxTranslate(void *m, void *v);
 
 #include "../nu2api/numath/nuvec.h"
 struct Unk5f1Tgt {
@@ -2508,7 +2490,6 @@ struct Unk5f1Tgt {
   f32 pad5c;
   f32 z;
 };
-extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 extern "C" i32 AnimSpeedXZ(void *model, i32 animation, f32 *x, f32 *z);
 extern "C" f32 AnimSpeedZ(void *model, i32 animation);
 extern "C" void NuVecRotateY2(nuvec_s *v, nuvec_s *v0, i32 a);
@@ -2579,11 +2560,11 @@ static void FUN_005f2190(Unk005f2190Obj *self, Unk005f2190Item2 *item,
         Unk005f2190Mtx tmp;
         FUN_00691d10(&tmp, item->info->rot);
         nuvec_s trans = *(nuvec_s *)&out->m[12];
-        NuMtxMulR(out, &tmp, out);
+        NuMtxMulR((numtx_s *)out, (numtx_s *)&tmp, (numtx_s *)out);
         *(nuvec_s *)&out->m[12] = trans;
       }
       if (item->info->flags20 & 1) {
-        NuMtxTranslate(out, (char *)item->info + 4);
+        NuMtxTranslate((numtx_s *)out, (nuvec_s *)((char *)item->info + 4));
       }
     } else {
       *out = *(Unk005f2190Mtx *)((char *)_t + 0xb8);
@@ -2595,8 +2576,6 @@ extern f32 g_unk00851344;
 extern nuvec_s v001;
 extern i32 MAXPARTS;
 extern u8 *Part;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 PlayerItems_DontPickUpItemType(void *obj, void *type);
 
 // FUNCTION: LEGOBATMAN 0x005f2270
@@ -2777,7 +2756,6 @@ void LightList_DestroyAll(LightList005f2830 *list) {
   }
 }
 
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 i32 FUN_006f2490(nuvec_s *min, nuvec_s *max, numtx_s *m, f32 r, i32 z);
 
 struct Unk00492cb0 {
@@ -3069,7 +3047,6 @@ struct Unk5f3720Mtx {
 extern const f32 g_unk00851120;
 // GLOBAL: LEGOBATMAN 0x009623b4
 extern u32 g_unk009623b4;
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c,
                          u32 mask);
 struct Unk5f3520Res;
@@ -5967,8 +5944,6 @@ struct MkdCam {
 extern const char *g_unk00a957fc;
 extern const char *g_unk00a95800;
 extern MkdCam *GameCam;
-extern "C" f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-extern "C" void NuVecNeg(nuvec_s *out, nuvec_s *v);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz,
               u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
@@ -6189,8 +6164,6 @@ struct Unk00636080Obj {
   char pad3c[0x13e - 0x3c];
   u16 s13e;
 };
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
 struct Unk00636060Msg {
   u8 unk_00[0x88];
@@ -6470,9 +6443,6 @@ i32 SuperCounter_AnyCollected(SUPERCOUNTER *counter, WORLDINFO_s *world);
 void MiniKitDetector(nuvec_s *position);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
 
-void NuMtxSetScale(numtx_s *m, nuvec_s *s);
-void NuMtxRotateX(numtx_s *m, i32 a);
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);

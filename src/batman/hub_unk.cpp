@@ -4,6 +4,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -157,7 +158,6 @@ Vec3Add_492ba0 *Vec3Add_492ba0::Add(const Vec3Add_492ba0 *o) {
 
 struct nuvec_s;
 struct numtx_s;
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 struct Unk_00492bd0_s {
   Unk_00492bd0_s *Get();
@@ -2514,7 +2514,6 @@ struct STATUSCOLLECT_s {
 extern STATUSCOLLECT_s *Game_CompletionSave;
 extern i32 COMPLETIONPOINTS;
 extern GameObject_s *Player[8];
-float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x0093f5bc
 extern nuvec_s g_unk0093f5bc;
 
@@ -4945,13 +4944,6 @@ void SetLevelLights(void *set, f32 scale);
 void FUN_0063e330(void *position, f32 scale, void *set, void *buf);
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *out);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuMtxSetRotationX(numtx_s *m, i32 a);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxPreRotateZ(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-void NuMtxMulVU0(numtx_s *result, numtx_s *left, numtx_s *right);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 extern "C" i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *matrix);
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
@@ -5527,7 +5519,6 @@ void NuQFntSetMtx(struct vufnt_s *font, numtx_s *mtx);
 void NuQFntSetColour(struct vufnt_s *font, u32 colour);
 void NuQFntMove(struct vufnt_s *font, f32 x, f32 y, f32 z);
 void NuQFntPrintU(struct vufnt_s *font, char *text);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
@@ -6045,10 +6036,6 @@ extern MISSIONSYS *MissionSys;
 // GLOBAL: LEGOBATMAN 0x00ad11c4
 extern i32 g_unk00ad11c4;
 
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 MenuHasParentWithId(i32 id);
 void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
                   i32 mode);

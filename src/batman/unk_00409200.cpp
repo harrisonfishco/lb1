@@ -81,6 +81,7 @@ char *FindGameObjectByOwner(char *a, char *skip, i32 c);
 i32 FUN_005a7b30(char *obj);
 
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 struct GameObject_s;
 struct GIZMO_s;
 struct AISYS_s;
@@ -326,7 +327,6 @@ struct TechnoViewWorld;
 struct TechnoViewTech;
 i32 Lever_BeingPulled(LEVER_s *lever);
 i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno);
-extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 FUN_0040202c(char *obj, char *force);
 i32 FUN_004014d8(char *force);
 

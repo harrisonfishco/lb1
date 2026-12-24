@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "gameapi_types.h"
 #include <stddef.h>
 
@@ -97,7 +98,6 @@ extern nuvec_s g_unk00acb6f0;
 // GLOBAL: LEGOBATMAN 0x00acb700
 extern nuvec_s g_unk00acb700;
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 qrand(void);
 i32 FUN_00648d80(Unk00648d80Obj *o, u32 mask, u32 value);
 u8 *FindDoorEntry_00615490(u8 *ctx, i32 level, i32 id, nuvec_s *pos);

@@ -7,6 +7,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/nufile/nufpar.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -103,7 +104,6 @@ extern Unk006559e0Cam *pNuCam;
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 f32 NuSpecialGetAnimPos(nuhspecial_s *sp);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
 // FUNCTION: LEGOBATMAN 0x006559e0

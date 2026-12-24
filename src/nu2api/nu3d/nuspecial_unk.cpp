@@ -8,6 +8,7 @@
 #include "../nucore/nufile.h"
 #include "../nucore/nustring.h"
 #include "../nucore/nuthread.h"
+#include "../numath/nuvec_api.h"
 #include "nu3d_types.h"
 #include "nuspecial.h"
 #include <stdarg.h>
@@ -16,7 +17,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-float NuVecMag(nuvec_s *v);
 extern int special_debug;
 
 // 0x006fced0 again: static and empty, but called with a pointer argument, so
@@ -1037,8 +1037,6 @@ nugspline_s *NuSplineFindNextBeg(nugscn_s *scene, char *name,
   }
   return 0;
 }
-
-void NuVecLerp(nuvec_s *out, nuvec_s *left, nuvec_s *right, f32 t);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00710150

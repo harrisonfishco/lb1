@@ -3,6 +3,7 @@
 #include "nu2api_types.h"
 #include "nu3d/nurndr_dbg.h"
 #include "nucore/common.h"
+#include "numath/numtx_api.h"
 #include "numath/nutrig_unk.h"
 #include "numath/nuvec.h"
 #include <stddef.h>
@@ -1489,11 +1490,6 @@ void FUN_0071ddc0(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d, int flag) {
   }
 }
 
-void NuMtxSetRotationY(void *m, i32 a);
-void NuMtxRotateZ(void *m, i32 a);
-void NuMtxRotateX(void *m, i32 a);
-void NuVecMtxRotate(void *out, void *v, void *m);
-
 #define MARKER_UV(pu, pv)                                                      \
   {                                                                            \
     PrimVtx_s *o = g_unk029dcd34->vertex_ptr;                                  \
@@ -1543,17 +1539,17 @@ void FUN_0071de90(i32 material) {
     v[9] = n;
     v[10] = 0.0f;
     v[11] = s;
-    NuMtxSetRotationY(m, e->c);
+    NuMtxSetRotationY((numtx_s *)m, e->c);
     if (((M *)g_unk029f1880)[i].d != 0) {
-      NuMtxRotateZ(m, (i16)((M *)g_unk029f1880)[i].d);
+      NuMtxRotateZ((numtx_s *)m, (i16)((M *)g_unk029f1880)[i].d);
     }
     if (((M *)g_unk029f1880)[i].b != 0) {
-      NuMtxRotateX(m, (i16)((M *)g_unk029f1880)[i].b);
+      NuMtxRotateX((numtx_s *)m, (i16)((M *)g_unk029f1880)[i].b);
     }
-    NuVecMtxRotate(&v[0], &v[0], m);
-    NuVecMtxRotate(&v[6], &v[6], m);
-    NuVecMtxRotate(&v[3], &v[3], m);
-    NuVecMtxRotate(&v[9], &v[9], m);
+    NuVecMtxRotate((nuvec_s *)&v[0], (nuvec_s *)&v[0], (numtx_s *)m);
+    NuVecMtxRotate((nuvec_s *)&v[6], (nuvec_s *)&v[6], (numtx_s *)m);
+    NuVecMtxRotate((nuvec_s *)&v[3], (nuvec_s *)&v[3], (numtx_s *)m);
+    NuVecMtxRotate((nuvec_s *)&v[9], (nuvec_s *)&v[9], (numtx_s *)m);
     FUN_006f5cc0(12, 7, (void *)material, 0);
     u32 colour = alpha << 24;
     FUN_006fda90(colour);
@@ -1579,12 +1575,8 @@ void FUN_0071de90(i32 material) {
   g_unk029f19d4 = 0;
 }
 
-void NuMtxSetIdentity(numtx_s *m);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-
 struct NuAngVecUnk;
 void NuMtxSetRotateXYZUnk(numtx_s *m, NuAngVecUnk *a);
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 
 // FUNCTION: LEGOBATMAN 0x0071e210
 extern "C" void NuRndrSphereTRS(nuvec_s *translation, NuAngVecUnk *rotation,
@@ -1626,7 +1618,6 @@ static CurveV4 g_unk02a10c30;
 // GLOBAL: LEGOBATMAN 0x02a10c40
 static f32 g_unk02a10c40;
 extern "C" i32 NuVideoGetAspect(void);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 #define CURVE_VTX(px, py, pz, pu, pv)                                          \
   {                                                                            \
@@ -1742,7 +1733,6 @@ static u8 _AddCurvePoint(CurveV4 *a, u8 draw, CurveV4 *c, f32 w, f32 *acc,
 }
 
 extern "C" void NuVec4MtxTransformVU0(CurveV4 *out, CurveV4 *in, void *m);
-void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
 // GLOBAL: LEGOBATMAN 0x009a7050
 extern u8 g_unk009a7050[64];
 // GLOBAL: LEGOBATMAN 0x009a1e40

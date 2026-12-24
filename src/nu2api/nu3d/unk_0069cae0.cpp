@@ -3,6 +3,7 @@
 
 #include "../nucore/nuapi_unk.h"
 #include "../numath/nuinline_unk.h"
+#include "../numath/numtx_api.h"
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
 #include "nucamera.h"
@@ -15,9 +16,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_0069cae0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
-void NuMtxInvR(numtx_s *m, numtx_s *m0);
-void NuMtxScale(numtx_s *m, nuvec_s *s);
-f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, NUMTX *m);
 float NuRandFloatSeeded(unsigned int *seed);
 
 extern NUCAMERA global_camera;

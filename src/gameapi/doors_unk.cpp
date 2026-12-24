@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "gameapi_types.h"
 #include "gizmo_unk.h"
 #include <stddef.h>
@@ -85,11 +86,6 @@ typedef struct WORLDINFO_s {
 // GLOBAL: LEGOBATMAN 0x00acb080
 DOOR_s *setlastdoor_last;
 
-void NuVecAdd(NUVEC *v, NUVEC *v0, NUVEC *v1);
-void NuVecScale(NUVEC *v, NUVEC *v0, f32 k);
-f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
-void NuVecSurfaceNormal(NUVEC *v, NUVEC *v0, NUVEC *v1, NUVEC *v2);
-void NuVecSub(NUVEC *v, NUVEC *v0, NUVEC *v1);
 void NuPlnEqn(NUPLANE *out, NUVEC *pnt0, NUVEC *pnt1, NUVEC *pnt2);
 
 // from saga-pc legoapi/doors.cpp
@@ -367,15 +363,12 @@ void Door_SetCutCam(DOOR_s *door) {
 // GLOBAL: LEGOBATMAN 0x00ab3710
 extern PLAYERSTARTENTRY PlayerStart[8];
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
 #include "../batman/leveldata_unk.h"
 
 // GLOBAL: LEGOBATMAN 0x00aca894
 extern LEVELDATA *LDataList;
 
 extern f32 g_unk0085cae0;
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00615490
 u8 *FindDoorEntry_00615490(u8 *ctx, i32 level, i32 id, nuvec_s *pos) {
@@ -734,8 +727,6 @@ void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
 typedef struct MISSIONSYS_s MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
 MISSIONDATA *Mission_Active(MISSIONSYS *ms);
-float NuVecDot(nuvec_s *a, nuvec_s *b);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANE *plane);
 
 typedef i32 (*DoorCheckCallback)(WORLDINFO_s *world, DOOR_s *door,
@@ -1414,8 +1405,6 @@ void Minicam_AddCommand(i32 type, f32 duration, i32 argument, void *target,
 
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale,
                             f32 y_scale, f32 z_scale, u32 alignment, u8 red,
                             u8 green, u8 blue, f32 max_width, i32 max_lines,
@@ -1574,13 +1563,7 @@ void Minicam_ResetForNextCommand(void) {
 // FUNCTION: LEGOBATMAN 0x00617010
 void FUN_00617010(void) { memset(&MiniCam, 0, sizeof(MiniCam)); }
 
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
 extern i16 ObstacleCamRotZ;
-
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 
 // from saga-pc legoapi/minicamcut.cpp
 // FUNCTION: LEGOBATMAN 0x00617030

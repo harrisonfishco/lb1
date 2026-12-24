@@ -22,6 +22,7 @@ void Unk_InlineUser_005dfcf0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -81,15 +82,10 @@ extern GameObject_s *g_unk00ab3960[8];
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 i32 RotDiff(u16 current, u16 target);
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 struct Unk_GameObject1144 {
   u8 pad0[0x14];
@@ -98,8 +94,6 @@ struct Unk_GameObject1144 {
 
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // GLOBAL: LEGOBATMAN 0x00a958c8
 extern nugscn_s *area_scene;
@@ -543,7 +537,6 @@ struct Unk5e0870Obj {
   char pad97c[0x9bc - 0x97c];
   Unk5e0870Cam *cam;
 };
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x005e0870
 void Ledge_SetPlayerAttach(Unk5e0870Obj *o, nuvec_s *pos, u16 angle) {
@@ -578,7 +571,6 @@ static i32 Ledge_LateralMiss(nuvec_s *pos, Unk5e0970Obj *obj) {
   return 0;
 }
 
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x00ac7468
 extern i32 g_unk00ac7468;
 struct Unk5e09e0Obj {
@@ -970,7 +962,6 @@ f32 AnimSpeedZ(void *model, i32 anim);
 u16 GamePad_InputAngle(void *obj, void *pad);
 f32 PushingTowardsAngle(u16 a, u16 b);
 extern "C" f32 NuFsqrt(f32 f);
-f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 void GameCam_Blend(Unk5e0970Cam *camera, f32 duration, f32 curve, i32 mode);

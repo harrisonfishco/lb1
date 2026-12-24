@@ -5,6 +5,7 @@
 #include "../nu2api/nu3d/nuspecial.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gameapi_types.h"
@@ -98,7 +99,6 @@ struct Light63dba0 {
   NUMTX view; // 0xe0
   void SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up);
 };
-void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up);
 
 static void LightingLookAtD3D(NUMTX *view, NUVEC *eye, NUVEC *target,
                               NUVEC *up) {
@@ -120,9 +120,6 @@ void Light63dba0::SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
   LightingLookAtD3D(&view, eye, target, up);
 }
 
-extern "C" void NuMtxSetOrthoBlend(f32 *mtx, f32 l, f32 r, f32 b, f32 t, f32 n,
-                                   f32 f);
-
 struct Unk0063dc40Light {
   i32 parameter_4; // 0x00
   u8 pad4[0x120 - 4];
@@ -136,8 +133,8 @@ void Unk0063dc40Light::SetOrthoProjection(f32 left, f32 right, f32 bottom,
                                           f32 top, f32 near_plane,
                                           f32 far_plane) {
   parameter_4 = 0;
-  NuMtxSetOrthoBlend(projection, left, right, bottom, top, near_plane,
-                     far_plane);
+  NuMtxSetOrthoBlend((numtx_s *)projection, left, right, bottom, top,
+                     near_plane, far_plane);
 }
 
 struct Unk63dc90Obj {
@@ -451,8 +448,6 @@ struct Unk63f480Player {
   f32 f808;
 };
 extern nuvec_s nuvec_zero;
-extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
 extern i32 SetUnk0095e230(i32 value);
 void FUN_0058c440(char *obj);
@@ -483,8 +478,6 @@ struct PcShadowLightView {
 };
 extern "C" PcShadowLightView *FUN_00735140(void);
 extern "C" void NuDynamicLightSetParameterf(void *light, i32 idx, f32 v);
-extern "C" void NuMtxSetOrthoBlend(f32 *mtx, f32 l, f32 r, f32 b, f32 t, f32 n,
-                                   f32 f);
 
 struct LgoWorld140 {
   char pad0[0x20c];
@@ -805,7 +798,6 @@ struct Unk63f0f0Block {
 
 i32 Players_AveragePos(struct nuvec_s *position,
                        struct SOCKPOSITION_s *socket_position);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern "C" f32 FUN_00716f20(f32 x);
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
 nuvec_s *NuCameraGetAxes(void);
@@ -923,7 +915,8 @@ void FUN_0063f340(void) {
   NuDynamicLightSetParameterf(PCShadowCurrentLight, 0x10, 0.0001f);
   PcShadowLightView *p = (PcShadowLightView *)PCShadowCurrentLight;
   p->f0 = 0;
-  NuMtxSetOrthoBlend(p->mtx, -60.0f, 60.0f, -60.0f, 60.0f, 0.0f, 300.0f);
+  NuMtxSetOrthoBlend((numtx_s *)p->mtx, -60.0f, 60.0f, -60.0f, 60.0f, 0.0f,
+                     300.0f);
 }
 
 // FUNCTION: LEGOBATMAN 0x0063f480
@@ -988,7 +981,6 @@ struct Unk736ba0 {
 };
 
 f32 FUN_0068fd60(f32 value, f32 power);
-extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // GLOBAL: LEGOBATMAN 0x0096592c
 extern nuvec_s g_unk0096592c;
@@ -1536,12 +1528,10 @@ void LightingWorldFreeBuf(LightingWorld_s *w) {
 extern f32 g_unk00966530;
 i32 NuAngAdd(i32 a, i32 b);
 void FUN_006921e0(NUMTX *m, i32 *a);
-void NuMtxPreScale(NUMTX *m, NUVEC *s);
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, NUMTX *mtx);
 
 struct GameObject_s;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 angle);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -2043,7 +2033,6 @@ extern i16 g_unk0096197c;
 extern u16 g_unk00961980;
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                             f32 end_frame, i32 subtract_blend_out);
-void NuMtxRotateY(numtx_s *m, i32 a);
 i32 FUN_005f5350(GameObject_s *obj, void *blowup, i32 a);
 struct Slot00ad1080;
 Slot00ad1080 *Unk_00642ac0(void *p);
@@ -2351,8 +2340,6 @@ extern f32 g_unk0095fd2c[3];
 extern f64 g_unk008513a0;
 // GLOBAL: LEGOBATMAN 0x00851130
 extern f64 g_unk00851130;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 angle);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 i32 PlayerItems_DontPickUpItemType(GameObject_s *obj, void *type);
 

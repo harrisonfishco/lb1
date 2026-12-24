@@ -12,6 +12,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 void Unk_InlineUser_005d77c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 
 struct Unk5d83f0A {
   Unk5d83f0A *next;
@@ -140,10 +141,6 @@ void Unk_InlineUser_005d77e0(Unk5d7ee0Node **handle, Unk5d7ee0Child *node,
   *handle = StreakHeaderAlloc();
 }
 
-void NuVecScale(NUVEC *dst, NUVEC *src, f32 scale);
-
-void NuVecAdd(NUVEC *dst, const NUVEC *a, const NUVEC *b);
-
 // from saga-pc legoapi/streaks.cpp
 // FUNCTION: LEGOBATMAN 0x005d78d0
 static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
@@ -179,9 +176,6 @@ static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
 }
 
 extern f32 FRAMETIME;
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAddScale(nuvec_s *v, nuvec_s *v0, nuvec_s *v1, f32 k);
-float NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 // from saga-pc legoapi/streaks.cpp AddStreakPoints
 // STUB: LEGOBATMAN 0x005d7a10

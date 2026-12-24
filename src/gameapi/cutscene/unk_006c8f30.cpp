@@ -64,7 +64,7 @@ struct CsVariptr {
 void Unk_006c9030(void) {}
 
 #include "../../nu2api/numath/numtx.h"
-void NuMtxSetIdentity(numtx_s *m);
+#include "../../nu2api/numath/numtx_api.h"
 struct ListNodeView {
   ListNodeView *next;
   ListNodeView *prev;
@@ -398,8 +398,6 @@ struct Unk006c9c40CutScene {
   u8 pad1[0x60 - 0x5c];
   f32 center[3]; // 0x60
 };
-
-void NuVecMtxTransform(f32 *out, f32 *v, f32 *m);
 
 struct CutLoc {
   u8 pad0[0x50];
@@ -958,7 +956,8 @@ static void NuGCutSceneUpdateMtx(Unk006c9c40CutScene *cs, f32 *mtx) {
     cs->center[2] = 0.0f;
   }
   if (mtx != 0)
-    NuVecMtxTransform(cs->center, cs->center, mtx);
+    NuVecMtxTransform((nuvec_s *)cs->center, (nuvec_s *)cs->center,
+                      (numtx_s *)mtx);
 }
 
 // Keeps the register-convention static above alive until its real callers

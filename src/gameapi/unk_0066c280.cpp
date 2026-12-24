@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
 
@@ -92,7 +93,6 @@ extern "C" u16 EdFileReadUnsignedShort(void);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
 extern f32 g_unk00851344;
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 static inline f32 TeleMin(f32 a, f32 b) {
   if (a <= b) {
@@ -246,9 +246,6 @@ void Teleports_StoreProgress(void *world_ptr, void *unused,
   }
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NewTerrPlatformsOff(void);
 struct GameObject_s;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -308,10 +305,6 @@ void Teleports_Reset(void *world_ptr, void *unused, void *progress_ptr) {
 
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
-void NuMtxPreRotateY(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void Unk005b2480(WORLDINFO_s *world, nuvec_s *pos, i32 rx, i32 rz, f32 scale,
                  f32 alpha, i32 a, i32 b);
@@ -477,7 +470,6 @@ static void FUN_0066ce30(Obj0066ce30 *o, i32 *a, i32 *b) {
 
 struct CHARACTERMODEL_s;
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
-f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // GLOBAL: LEGOBATMAN 0x00851400
 extern const f32 g_unk00851400;
@@ -521,7 +513,6 @@ extern "C++" u16 SeekRot(u16 cur, u16 tgt, f32 rate);
 extern f32 SeekLinearF(f32 cur, f32 tgt, f32 step);
 extern i32 NuSpecialExistsFn(void *sp);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
-extern void NuMtxPreRotateX(numtx_s *m, i32 a);
 
 static inline void SpinPanel(u16 *rot, nuhspecial_s *sp, numtx_s *m) {
   *rot = SeekRot(*rot, rot[2], 5.0f);
@@ -585,7 +576,6 @@ extern i32 g_unk00960544;
 extern GAMECAMERA_s *g_unk0095f624;
 i32 SuperWeirdo(GameObject_s *object);
 i32 NuAtan2D(f32 dx, f32 dy);
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
 i32 CurrentAnim(ANIMPACKET_s *packet);

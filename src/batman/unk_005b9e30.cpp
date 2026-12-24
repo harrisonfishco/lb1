@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -263,8 +264,6 @@ void Lever_GetAbsTargetPos(LEVER *lever, nuvec_s *out) {
   }
 }
 
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
 // FUNCTION: LEGOBATMAN 0x005ba530
 LEVER *Lever_FindNearest(WORLDINFO_s *world, nuvec_s *pos, GameObject_s *obj,
                          f32 *out) {
@@ -321,13 +320,8 @@ void ResetShadowMapRendering(void);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 f32 Unk_AnimEndFrame0070b990(void *anim);
 void EvalAnim(nuhspecial_s *sp, f32 frame, numtx_s *m, i32 a);
-void NuMtxMulVU0(numtx_s *m, numtx_s *m0, numtx_s *m1);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void Unk_SpecialDrawAtAlpha006edd70(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
-void NuMtxSetRotationX(numtx_s *m, i32 a);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
@@ -579,13 +573,9 @@ i32 Levers_UpdateHint(void *hint) {
 // GLOBAL: LEGOBATMAN 0x009f7a44
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
 static inline void Lever_AbsTargetPosInline(LEVER *lever, nuvec_s *out) {
   nuvec_s t = lever->v40;

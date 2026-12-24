@@ -24,6 +24,7 @@ u32 GetUnk4b5eb0Flag(Unk4b5eb0View *p) {
 }
 
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 struct Unk4b5ed0Slot {
   nuvec_s pos;
   char pad[0x40 - 12];
@@ -80,9 +81,6 @@ extern "C++" i32 rtlDynamicSetRadii(i32 id, f32 inner, f32 outer);
 extern "C++" i32 rtlDynamicSetColours(i32 id, nuvec_s *colour,
                                       nuvec_s *secondary);
 extern "C++" i32 rtlDynamicSetPos(i32 id, nuvec_s *position);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void NuVecNeg(nuvec_s *out, nuvec_s *v);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 qrand(void);
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
                                                   i32 count, f32 time, i32 a,

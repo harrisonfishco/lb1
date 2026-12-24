@@ -1,6 +1,7 @@
 #include "../nu2api/nu3d/nu3d_types.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "edtools/edref_unk.h"
@@ -1173,8 +1174,6 @@ struct RtlDynLightUnk {
 static u16 rtl_uid_unk = 1;
 struct nulstnode_s;
 nulstnode_s *NuLstAllocTail(struct nulsthdr_s *list);
-void NuVecRotateX(NUVEC *v, NUVEC *v0, i32 a);
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x0058b120
 int RtlDynamicAllocUnk(void) {
@@ -2239,10 +2238,6 @@ void FUN_0058c4f0(char *obj) {
   }
 }
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 // GLOBAL: LEGOBATMAN 0x029f3d20
 extern NUMTX CameraMtx;
 // GLOBAL: LEGOBATMAN 0x00969604
@@ -2547,7 +2542,6 @@ struct RtlGridView {
 // GLOBAL: LEGOBATMAN 0x00a37494
 extern void *dbg_rtlindex;
 extern "C" f32 NuFsqrt(f32 f);
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
@@ -2851,8 +2845,6 @@ void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *view,
   }
 }
 
-void NuVecLerp(nuvec_s *out, nuvec_s *a, nuvec_s *b, f32 t);
-
 extern f32 g_unk00a37484;
 f32 NuRandFloat(void);
 
@@ -2968,7 +2960,6 @@ extern f32 g_unkadf700;
 extern f32 g_unkadf704;
 // GLOBAL: LEGOBATMAN 0x00adf708
 extern f32 g_unkadf708;
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 i32 FUN_00703d20(void *obj, void *v, void *out, void *axes);
 
 // FUNCTION: LEGOBATMAN 0x0058df00
@@ -3234,7 +3225,6 @@ void rtlFrameUpdate(f32 frame_time) {
 }
 
 extern BURN_SET *edrtl_edit_burnset;
-extern "C++" f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
 // GLOBAL: LEGOBATMAN 0x00a37488
 extern i32 rtl_light_mask;
@@ -3579,7 +3569,6 @@ void Unk0058f050::CopyFromGlobal2() { NuMtxCopyInline(m, g_unk00969630); }
 
 // SYNTHETIC: LEGOBATMAN 0x0058f090 Unk0058f090::`scalar deleting destructor'
 
-void NuMtxAlignZ(f32 *m, nuvec_s *v);
 // FUNCTION: LEGOBATMAN 0x0058f0b0
 
 void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
@@ -3594,7 +3583,7 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
     f32 *matrix = static_cast<f32 *>(data);
     NuMtxCopyInline(matrix, (f32 *)&vumtx_identity);
     *reinterpret_cast<nuvec_s *>(matrix + 12) = light->position;
-    NuMtxAlignZ(matrix, &light->direction);
+    NuMtxAlignZ((numtx_s *)matrix, &light->direction);
     break;
   }
   case 0x80000004:

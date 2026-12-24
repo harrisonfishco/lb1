@@ -1,4 +1,3 @@
-
 // The rest of this TU is the Mac's Tubes file (Tubes_Load ..
 // Tubes_RegisterGizmo 0x5e5d70); callbacks named by their RegisterGizmo slot.
 
@@ -721,6 +720,7 @@ ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id) {
 }
 
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 struct HeadAnimCfg {
   u32 pad0;
   u32 flags; // 0x04
@@ -963,7 +963,6 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00961b34
 static f32 HeadMovementThreshold = 0.0017453294f;
 f32 NuAtan2(f32 x, f32 y);
-void NuVecInvMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x005e6280
 static void HeadMovementLegacy(HeadObj *object) {

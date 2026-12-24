@@ -1574,7 +1574,7 @@ extern void *g_unk00ad744c;
 extern f32 g_unk0099f02c;
 
 #include "../nu2api/numath/numtx.h"
-void NuMtxMul(struct numtx_s *m, struct numtx_s *m0, struct numtx_s *m1);
+#include "../nu2api/numath/numtx_api.h"
 void NuQFntPushPrintMode(u32 mode);
 void NuQFntPopPrintMode(void);
 void NuQFntPushCoordinateSystem(i32 mode);

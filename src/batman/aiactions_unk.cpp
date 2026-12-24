@@ -7,6 +7,7 @@
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
@@ -45,8 +46,6 @@ extern u8 (*g_unk00ad68ec)(char *name);
 // GLOBAL: LEGOBATMAN 0x00ad68fc
 extern i32 (*g_unk00ad68fc)(i32 id);
 AISTATE *AIStateFind(char *name, AISCRIPT *script);
-f32 NuVecMagSqr(nuvec_s *v);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // 0xa8-byte creature origins at AISYS_s +0x224 (GameObject_s::b3c8 indexes).
 
@@ -411,7 +410,6 @@ i32 Action_SetScriptState(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 int sprintf(char *buf, const char *fmt, ...);
 i32 NuRand(void *seed);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 
 // FUNCTION: LEGOBATMAN 0x00456060
@@ -648,11 +646,6 @@ extern u32 g_unk0095f72c;
 // GLOBAL: LEGOBATMAN 0x0093b11c
 extern f32 direction_scale;
 
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 i32 SuperCarry_Carrying(GameObject_s *object);
 // GLOBAL: LEGOBATMAN 0x00851344
 extern const f32 g_unk00851344; // nearest-player start distance
@@ -663,7 +656,6 @@ extern GameObject_s *player;
 extern GameObject_s *player2;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 
@@ -869,8 +861,6 @@ void SetSockPostion(SnapSockSys_s *system, SnapSockPos_s *position, u32 index,
                     i32 segment, f32 ratio);
 void MoveSockPosition(SnapSockSys_s *system, SnapSockPos_s *source,
                       f32 distance, SnapSockPos_s *out);
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
 i32 NuAngAdd(i32 a, i32 b);
 
 // FUNCTION: LEGOBATMAN 0x00457ff0
@@ -2438,7 +2428,6 @@ extern f32 DEFAULT_MOVE_RANGE;
 
 i32 PARTLookupType(char *name);
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x0045eac0
 i32 Action_AddPartDebris(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -2528,12 +2517,6 @@ extern i32 guided_rotate_speed;
 i32 NuAtan2D(f32 dx, f32 dy);
 i32 NuAngAdd(i32 a, i32 b);
 u16 SeekRot(u16 current, u16 target, f32 rate);
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuMtxSetRotationX(void *m, i32 a);
-void NuMtxRotateY(void *m, i32 a);
-void NuMtxPreRotateY(void *m, i32 a);
-void NuMtxTranslate(void *m, nuvec_s *v);
-void NuMtxPreScale(void *m, nuvec_s *s);
 i32 ParticlesPerFrame(f32 particles_per_frame, f32 frame_time);
 i32 AddGameDebrisMom(void *system, i32 type, nuvec_s *position, i32 count,
                      nuvec_s *momentum);
@@ -2582,13 +2565,13 @@ void GuidedMissile_Move(Unk0045ef10Part *part, f32 time) {
     position.y =
         part->position.y + part->velocity.y * time + part->gravity * time;
     position.z = part->position.z + part->velocity.z * time;
-    NuMtxSetRotationX(part, NuAngAdd(part->rot_x, 0x4000));
-    NuMtxRotateY(part, part->rot_y);
-    NuMtxPreRotateY(part, part->rot_z);
-    NuMtxTranslate(part, &position);
+    NuMtxSetRotationX((numtx_s *)part, NuAngAdd(part->rot_x, 0x4000));
+    NuMtxRotateY((numtx_s *)part, part->rot_y);
+    NuMtxPreRotateY((numtx_s *)part, part->rot_z);
+    NuMtxTranslate((numtx_s *)part, &position);
     if (part->scale_time < 0.2f) {
       scale.x = scale.y = scale.z = part->scale_time / 0.2f;
-      NuMtxPreScale(part, &scale);
+      NuMtxPreScale((numtx_s *)part, &scale);
     }
     if ((part->active & 0x80) != 0) {
       i32 count = ParticlesPerFrame(1.0f, FRAMETIME);
@@ -2657,10 +2640,6 @@ void PartCollide_3D(PART_s *part);
 void FUN_0045f340(Unk0045ef10Part *part);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *special);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-nuvec_s NuMtxGetScale(numtx_s *m);
-void NuMtxTranslate(void *m, nuvec_s *v);
-void NuMtxPreScale(void *m, nuvec_s *s);
 
 // FUNCTION: LEGOBATMAN 0x0045f370
 i32 Action_LaunchGuidedMissile(AISYS_s *sys, AISCRIPTPROCESS_s *processor,
@@ -4339,7 +4318,6 @@ struct CABLE_s {
   GameObject_s *target; // 0x04
 };
 
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx,
                      i32 flags);
 
@@ -4625,7 +4603,6 @@ extern i32 lightning_col[2];
 
 void ForceLightning_Origin(GameObject_s *obj, nuvec_s *primary,
                            nuvec_s *secondary);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, u32 col, f32 endw, f32 len);
 void PlaySfx(char *name, nuvec_s *pos);
@@ -6796,7 +6773,6 @@ extern "C" void SuperCarry_Start(GameObject_s *obj, GIZMOBLOWUP_s *blowup,
 
 // GLOBAL: LEGOBATMAN 0x00960550
 extern i32 g_unk00960550;
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern f32 ai_moveradius;
 extern f32 g_unk009ca98c;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -6927,7 +6903,6 @@ void Ledge_AttachTo(void *o, i32 hit, f32 *pos, i32 v);
 i32 StartBigJump(struct GameObject_s *object, struct V3_5cfa30 *destination,
                  i32 mode, f32 height, f32 duration_scale, i32 animation,
                  i32 use_dest);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
 f32 NuFdiv(f32 a, f32 b);
 
@@ -8485,7 +8460,6 @@ struct RIDEOBJECT_s {
 
 RIDEOBJECT_s *RideObject_FindAvailable(GameObject_s *obj, i32 a);
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *special);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00473050
 i32 Action_GetInRideObject(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -9643,8 +9617,6 @@ struct GoToLocatorLoc_s {
 
 // GLOBAL: LEGOBATMAN 0x00ad6920
 extern i32 (*AIBigJumpToDestinationFn)(Unk_AIPacketObj *obj, nuvec_s *pos);
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 // GLOBAL: LEGOBATMAN 0x0099e294
 extern f32 ai_moveradius;
 
@@ -10621,7 +10593,6 @@ i32 Action_SpecialObjSetPos(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 AIPATH_s *AISysFindPath(AISYS_s *sys, char *name);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *special);
-void NuVecInvMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x00472640
 i32 Action_AttachNodeToPlatform(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -10897,7 +10868,6 @@ struct GoToLevelPathNode_s {
   u16 connection;   // 0x2c
 };
 
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void AISysCharacterSetPathCnx(AIPACKET_s *packet, nuvec_s *pos,
                               GoToLevelPathCnx_s *cnx, i32 a);
 
@@ -11711,7 +11681,6 @@ extern f32 FRAMETIME;
 
 void MakeThrowVector(nuvec_s *out, nuvec_s *from, nuvec_s *to, nuvec_s *vel,
                      f32 speed, f32 gravity);
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
 // FUNCTION: LEGOBATMAN 0x0045e830
@@ -11842,8 +11811,6 @@ i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
     PlayRepeatSfx(name, -1, start_delay, play_count, repeat_delay, pos_ptr);
   return 1;
 }
-
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x004688a0
 i32 Action_SpinOnSpot(AISYS_s *sys, AISCRIPTPROCESS_s *process,
@@ -12027,7 +11994,6 @@ f32 GizSpinner_GetNearestTargetPoint(SPINNER *spinner, nuvec_s *origin,
 i32 Techno_CheckFlag(struct TechnoViewWorld *world,
                      struct TechnoViewTech *techno);
 void UnkAIReset(struct UnkAIResetView *o);
-void NuVecAddScale(nuvec_s *v, nuvec_s *v0, nuvec_s *v1, f32 k);
 // GLOBAL: LEGOBATMAN 0x0095fe74
 extern i32 spinner_gizmotype_id;
 // GLOBAL: LEGOBATMAN 0x00960048
@@ -12504,7 +12470,6 @@ i32 Action_UseTechno(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 
 // GLOBAL: LEGOBATMAN 0x00ab083c
 extern u32 g_unk00ab083c;
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x0046a920
 // Walks to a grapple gizmo (name=) or a locator (locator=) and uses it.

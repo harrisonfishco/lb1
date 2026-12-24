@@ -29,6 +29,7 @@ void Unk_InlineUser_00605640(f32 *v, f32 a, i32 i) {
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include <stddef.h>
 
 typedef struct WHIPPER_s {
@@ -154,10 +155,6 @@ void *Whippers_ReserveBufferSpace(void *world_ptr) {
 
 void Whippers_Reset(void *world, void *unused, void *progress);
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 struct GIZOBSTACLE_s;
 GIZOBSTACLE_s *GizObstacle_FindByName(GIZOBSTACLESYS_s *sys, char *name);
 extern WORLDINFO_s *WORLD;
@@ -346,7 +343,6 @@ void Whippers_LateUpdate(void *world_ptr, void *unused, f32 dt) {
 }
 
 extern f32 g_unk00851344;
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00605e30
 u8 *FindNearestEntry_00605e30(u8 *ctx, nuvec_s *pos, u8 *obj, f32 *out) {
@@ -1287,7 +1283,6 @@ struct WhipDrawObj {
   u8 flags; // 0x9e4
 };
 
-void NuMtxSetIdentity(numtx_s *m);
 void FUN_00643aa0(char *obj, void *m, nuvec_s *out);
 void FUN_00643d10(char *obj, f32 *out, f32 offset);
 void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second,

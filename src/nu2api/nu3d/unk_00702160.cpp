@@ -4,6 +4,7 @@
 
 #include "../nucore/common.h"
 #include "../nucore/nustring.h"
+#include "../numath/numtx_api.h"
 
 struct NuPostFilterGen {
   NuPostFilterGen() : enabled(false) {}
@@ -246,7 +247,6 @@ u8 FUN_007027a0(u32 *face, u8 *mask) {
 
 struct nuvec_s;
 struct numtx_s;
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 struct Unk702b80View {
   char pad0[0x40];
@@ -480,7 +480,6 @@ void FUN_00702e00(char *view, f32 *v, f32 *out) {
 
 struct nuvec_s;
 struct numtx_s;
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 struct Unk703350View {
   char pad0[0x34];

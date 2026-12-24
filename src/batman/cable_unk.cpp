@@ -3,6 +3,7 @@
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "worldinfo_unk.h"
 #include <math.h>
 #include <string.h>
@@ -318,10 +319,6 @@ extern u32 g_unk00aca1f0;
 extern i32 g_unk00aca580;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 i32 qrand(void);
 i32 Cheat_IsOn(CHEAT_s *cheat);
 void NewRumble(nupad_s *pad, float strength, i32);
@@ -330,9 +327,6 @@ void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle);
 i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
-f32 NuLineSegToPointDistSqrEx(nuvec_s *start, nuvec_s *end, nuvec_s *point,
-                              nuvec_s *closest);
-extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // STUB: LEGOBATMAN 0x004165a0
 void UpdateCables(void) {

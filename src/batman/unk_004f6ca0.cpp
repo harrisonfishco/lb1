@@ -7,6 +7,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/numusic_unk.h"
 #include "batman_types.h"
@@ -197,8 +198,6 @@ struct HintMtx {
   f32 m[4][4];
 };
 #include "../nu2api/numath/nuvec.h"
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 extern "C" i32 NuSpecialExistsFn(SpecialSlot *sp);
 extern "C" void NuMtxSetScale(HintMtx *m, nuvec_s *s);
 extern "C" void NuMtxRotateX(HintMtx *m, i32 a);
@@ -547,7 +546,6 @@ extern void EnableShadowMapRendering(i32 enable);
 extern void ResetShadowMapRendering(void);
 extern void FUN_0063e330(void *c, f32 f, void *a, void *buf);
 extern void FUN_006cd190(u8 a, u8 b);
-extern void NuMtxMul(void *m, void *m0, void *m1);
 extern void FUN_0073ab20(void *model, void *mtx, i32 count, u16 *list,
                          void *buf, void *shadow, u32 flag);
 
@@ -623,7 +621,7 @@ void Unk_004f5150(i32 idx, ShObj *obj, f32 t) {
             FUN_006cd190(q->f41, 1);
           }
           if ((obj->f88 & 0x80) != 0) {
-            NuMtxMul(mtx, mtx, obj->mtx);
+            NuMtxMul((numtx_s *)mtx, (numtx_s *)mtx, (numtx_s *)obj->mtx);
           }
           FUN_0073ab20(model, mtx, count, list, c1044, shadow, rec->f5c & 8);
           ResetShadowMapRendering();

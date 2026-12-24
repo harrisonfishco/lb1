@@ -133,6 +133,7 @@ i32 NuFadeSetFxCodeMtls(FadeGeom *geometry, u8 *codes) {
 }
 
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 struct FadeGrpView {
   i16 active;
   u8 pad2[2];
@@ -204,9 +205,6 @@ f32 *FUN_0067b920(f32 *out, void *pos) {
   return out;
 }
 
-void NuMtxRotateZ(f32 *m, i32 a);
-void NuMtxRotateX(f32 *m, i32 a);
-
 // FUNCTION: LEGOBATMAN 0x0067b9c0
 void FUN_0067b9c0(f32 *m) {
   f32 *pos = m + 12;
@@ -223,8 +221,8 @@ void FUN_0067b9c0(f32 *m) {
   m[14] = 0.0f;
   m[13] = 0.0f;
   pos[0] = 0.0f;
-  NuMtxRotateZ(m, (i32)rot[2]);
-  NuMtxRotateX(m, (i32)rot[0]);
+  NuMtxRotateZ((numtx_s *)m, (i32)rot[2]);
+  NuMtxRotateX((numtx_s *)m, (i32)rot[0]);
   pos[0] = saved[0];
   m[13] = saved[1];
   m[14] = saved[2];

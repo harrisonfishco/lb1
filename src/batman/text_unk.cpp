@@ -525,6 +525,7 @@ void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
 i32 Text_GetMaxOverallStrings(void) { return Text_MaxStrings_Overall; }
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 
@@ -660,19 +661,11 @@ typedef struct textcrawl_s { // size 0x10
 
 extern f32 TextCrawlTime;
 
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-
 static NUVEC TextCrawlOffset = {0.0f, -1.0f, 10.0f};
-
-void NuMtxRotateZ(numtx_s *m, i32 a);
 
 extern u16 TextCrawlRotateZ;
 
-void NuMtxRotateY(numtx_s *m, i32 a);
-
 extern u16 TextCrawlRotateY;
-
-void NuMtxSetRotationX(numtx_s *m, i32 a);
 
 extern u16 TextCrawlRotateX;
 
@@ -726,7 +719,6 @@ struct MISSIONSYS_s;
 
 TextCrawlMission *Mission_Active(MISSIONSYS_s *ms);
 NUMTX *NuCameraGetAxes2(void);
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 void NuQFntSet(VUFNT *font);
 void NuQFntSetMtx(VUFNT *font, NUMTX *mtx);
 void NuQFntPushPrintMode(u32 mode);

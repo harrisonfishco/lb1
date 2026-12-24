@@ -2,6 +2,7 @@
 
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -162,7 +163,6 @@ struct BOLTTYPE_s {
     };
 };
 
-
 BOLTSYS *BoltSys = &BoltSys_Default;
 
 static __used__ void Bolt_Debris_Default(BOLT_s *bolt, nuvec_s *points, int point, nuvec_s *, int);
@@ -268,14 +268,6 @@ typedef struct bolt_s {        // size 0x138
 typedef i32 NUANG;
 
 void FindAnglesXY(NUVEC *, u16 *, u16 *);
-
-void NuMtxSetRotationX(NUMTX *matrix, NUANG angle);
-
-void NuMtxRotateY(NUMTX *matrix, NUANG angle);
-
-void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
@@ -542,7 +534,6 @@ struct BoltSlotFind {
   u8 type;
   char pad104[0x138 - 0x104];
 };
-extern f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 extern "C" i32 LineIntersectSphere(NUVEC *origin, NUVEC *direction,
                                    NUVEC *center, f32 radius_squared,
@@ -1657,7 +1648,6 @@ extern i32 g_unk00ac9ccc;
 i32 qrand();
 BOLT *Bolt_Add(BoltObj_s *owner, NUVEC *position, NUMTX *matrix, i32 type_id,
                u32 hit_flags);
-f32 NuVecNorm(NUVEC *out, NUVEC *v);
 
 // FUNCTION: LEGOBATMAN 0x005e8210
 void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal,
@@ -1831,9 +1821,6 @@ struct BoltWorld_s {
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 int NuSpecialDrawAt(nuhspecial_s *sp, NUMTX *mtx);
-void NuMtxPreScale(NUMTX *m, NUVEC *s);
-void NuMtxTranslate(NUMTX *m, NUVEC *v);
-void NuMtxSetScale(NUMTX *m, NUVEC *s);
 i32 MatrixReflectionVU0_AXISY(NUMTX *matrix, f32 plane, f32 reflect_y,
                               NUMTX *out);
 // GLOBAL: LEGOBATMAN 0x00ab093c
@@ -2226,12 +2213,8 @@ extern NUVEC g_unk00ac75b0;
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
 
-void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
-f32 NuVecDist(NUVEC *a, NUVEC *b, NUVEC *d);
-f32 NuVecXZDist(NUVEC *a, NUVEC *b, NUVEC *d);
 void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
                               f32 speed, NUVEC *out, NUVEC *extra);
-void NuMtxPreRotateY(NUMTX *m, i32 a);
 
 // GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s g_unk0095fd20;
@@ -2267,8 +2250,6 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 f32 FindReflectionNoPlatforms(nuvec_s *position);
-f32 NuVecMag(nuvec_s *v);
-void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 i32 Bolt_HitGameObject(BOLT *bolt, BoltObj_s *object, NUVEC *points,
                        NUVEC *minimum, NUVEC *maximum, f32 radius,
                        u8 *hit_flags);
@@ -2814,7 +2795,6 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position,
                                 NUVEC *emitter_momentum,
                                 NUVEC *particle_momentum, i32 count);
 extern "C" f32 NewRayCastGetTOFI(void);
-void NuMtxMulR(numtx_s *m, numtx_s *m0, numtx_s *m1);
 struct GIZMOSYS_s;
 struct Unk0048acaBolt;
 i32 GizmoSys_BoltHit(GIZMOSYS_s *system, void *world, Unk0048acaBolt *bolt,

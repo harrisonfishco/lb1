@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005f8a20
@@ -809,7 +810,6 @@ void FUN_005f9b90(char *obj) {
 
 struct GameObject_s;
 i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 struct Obj005f9ce0 {
   char pad0[0x5a];

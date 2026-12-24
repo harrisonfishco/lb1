@@ -205,6 +205,7 @@ void WorldInfo_LoadObjectAnimFile(WORLDINFO *world) {
 }
 
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 struct Line005c8350 {
   f32 x0, y0, z0, x1, y1, z1;
 };
@@ -302,7 +303,6 @@ struct LevelLoad_unk {
 };
 
 i32 Door_DestinationLevel(DOOR_s *door);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 InStory(void);
 LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
 void *CutScenePlayer_Active(void);

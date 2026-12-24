@@ -13,6 +13,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
@@ -912,11 +913,6 @@ void APIObjectVelocities(GameObject_s *object);
 void GameObjectOrigin(GameObject_s *object);
 struct Unk631c30Obj;
 i32 FUN_00631c30(Unk631c30Obj *o);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // MovePlayerSpline
 // Fields of GameObject_s that FUN_0041f150 and MovePlayer use.
@@ -1448,7 +1444,6 @@ f32 FUN_005a2b30(PlayerObj005a2b30 *object);
 i32 GamePad_Waggle(GAMEPAD *pad);
 i32 GetUnk0093618c();
 NUANG NuAngSub(NUANG a, NUANG b);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern "C" f32 NuFsqrt(f32 f);
 void ShoveSystemCheckGameObject(GameObject_s *game_object);
 i32 MovePlayer_Rails(GameObject_s *obj);
@@ -2034,8 +2029,6 @@ void NewTerrainScaleYMask(nuvec_s *position, nuvec_s *movement, u8 *hit_flags,
                           i32 object_index, f32 radius, f32 collision_radius,
                           f32 object_scale, i32 embedded_retry, i32 scan_flags,
                           i32 terrain_mask);
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, NUMTX *m);
 NUANG NuAngAdd(NUANG a, NUANG b);
 void NuVecSinCosScale(f32 *out, f32 scale, i32 angle);
 void GetSurfaceInfo(GameObject_s *object, i32 update_fields, f32 floor_height);
@@ -3513,8 +3506,6 @@ struct Unk424a20World {
   Unk424a20Pw *f12c;
 };
 extern u32 PickupFlickerFrame;
-void NuMtxSetScale(numtx_s *m, nuvec_s *s);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 i32 Draw3DObjectMtx(void *world, i32 object_index, numtx_s *mtx);
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *out);
@@ -3669,7 +3660,6 @@ struct Unk424bf0Noise {
   char pad0[0x1314];
   u8 noise[4];
 };
-void NuMtxPreScale(void *m, nuvec_s *s);
 i32 LevelObject_GetReflection(i32 index);
 
 // ParaphernaliaThrust
@@ -3726,9 +3716,7 @@ void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
 }
 
 i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
-void NuMtxPreRotateY(void *m, i32 a);
 
-nuvec_s NuMtxGetScale(numtx_s *m);
 // GLOBAL: LEGOBATMAN 0x009363f8
 extern u16 g_unk009363f8;
 // GLOBAL: LEGOBATMAN 0x009364e4
@@ -4061,7 +4049,6 @@ static __declspec(noinline) i32 AnimFrameFraction_00425af0(AnimObjView *obj,
 // GLOBAL: LEGOBATMAN 0x00a96020
 extern f32 g_unk00a96020;
 f32 NuFmod(f32 a, f32 b);
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x00425c60
 static __declspec(noinline) void FUN_00425c60(GameObject_s *obj, i32 reflect) {
@@ -4104,9 +4091,6 @@ static __declspec(noinline) void FUN_00425c60(GameObject_s *obj, i32 reflect) {
 }
 
 extern i16 g_unk009363e0;
-void NuMtxScaleU(numtx_s *m, f32 s);
-void NuMtxRotateX(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
 void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            i32 object_id, nuhspecial_s *special, i32 locator,
                            i32 second_locator, numtx_s *joints, i32 reflect,
@@ -4179,14 +4163,11 @@ void Unk_Caller_004251d0(i32 l, GameObject_s *o, i32 m, i32 e, i32 r, i32 n) {
 void Unk_Caller_004256d0(i32 l, GameObject_s *o, i32 m, i32 e, i32 r, i32 n) {
   FUN_004256d0(l, o, m, e, r, n);
 }
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 void ResetPlayer(struct gameobject_s *arg0, i32 arg1, struct nuvec_s *arg2,
                  i32 arg3);
 
 extern struct gameobject_s *Player[8];
-
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 extern i32 PLAYERCOUNT;
 
@@ -5689,7 +5670,6 @@ void ResetShadowMapRendering(void);
 i32 NuSpecialDrawAt(void *special, void *matrix);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 void FUN_004023fb(void);
 f32 FUN_0040238d(void *object);
 i32 FUN_0059b990(void *model, void *character_data, void *animation,
@@ -5941,16 +5921,9 @@ extern i32 g_unk00aca580;
 void FUN_005e1ed0(char *object, nuvec_s *out);
 void FUN_005adeb0(char *object, nuvec_s *out);
 void FUN_00606d60(char *object, nuvec_s *out);
-void NuMtxSetScale(numtx_s *m, nuvec_s *s);
-void NuMtxMulVU0(numtx_s *result, numtx_s *left, numtx_s *right);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-void NuMtxPreRotateX(numtx_s *m, i32 a);
-void NuMtxPreRotateY(numtx_s *m, i32 a);
 void FUN_00686340(numtx_s *m, i32 a);
 void FUN_004021b2(char *object, numtx_s *m);
 void FUN_006928c0(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 MatrixReflection(void *matrix, i32 axis, f32 plane, f32 override_plane,
                      void *out);
 
@@ -6465,8 +6438,6 @@ void FUN_0042ab30(Unk42a990Obj *obj, numtx_s *joints, i32 a3) {
 }
 
 struct GAMECHARACTERDATA_s;
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void NuMtxSetIdentity(numtx_s *m);
 void FUN_00610df0(void *obj, void *matrices);
 void FUN_00401b9a(void *obj, void *joints);
 u32 FUN_00402969(u32 bits, void *obj);

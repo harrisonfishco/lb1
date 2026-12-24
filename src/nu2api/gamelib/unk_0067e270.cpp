@@ -30,6 +30,7 @@ void Unk_InlineUser_0067e270(f32 *v, f32 a, i32 i) {
 #include "../nufile/nufpar.h"
 #include "../numath/numath_types.h"
 #include "../numath/numtx.h"
+#include "../numath/numtx_api.h"
 #include <stddef.h>
 
 #include "../numath/nuvec.h"
@@ -189,10 +190,6 @@ extern u8 SockSys_ConfigKeywords[];
 
 #include "../nu3d/nuhspecial.h"
 #include "../numath/nuvec.h"
-
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
 // from saga-pc nu2api/socksysall.c
 static i32 SockAngleDifference(u16 from, u16 to) {
@@ -612,8 +609,6 @@ void SockSysPointAlongSpline(NUVEC *result, NUGSPLINE *spline, i32 segment,
   result->z = from->z + (to->z - from->z) * ratio;
 }
 
-f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
-
 // FUNCTION: LEGOBATMAN 0x0067f020
 i32 SockSysTrackInSplineInfo(SOCKSYS *system, SOCKPOSITION *position,
                              NUVEC *point, f32 *distance) {
@@ -702,7 +697,6 @@ static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position,
   result->z = from->z + (to->z - from->z) * position->ratio;
 }
 
-f32 NuVecDistSqr(NUVEC *a, NUVEC *b, NUVEC *d);
 i32 TriangleWindingTest(f32 ax, f32 ay, f32 bx, f32 by, f32 cx, f32 cy);
 f32 FUN_0067e680(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *e);
 // GLOBAL: LEGOBATMAN 0x02a14f60
@@ -1705,8 +1699,6 @@ struct Unk681ca0Sys {
   Unk681ca0Sock *socks;
 };
 
-f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
-
 // FUNCTION: LEGOBATMAN 0x00680e60
 void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second,
                       NUVEC *camera_position) {
@@ -1722,8 +1714,6 @@ void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second,
 }
 
 extern u32 g_unk00ad39bc[];
-
-f32 NuVecDistSqr(NUVEC *a, NUVEC *b, NUVEC *d);
 
 // FUNCTION: LEGOBATMAN 0x00680ee0
 f32 CalculateDistanceToNearestSide(NUVEC *position, SOCKPOSITION *resolved,
@@ -1907,9 +1897,6 @@ void FUN_006814b0(Unk681ca0Sock **socks) {
   }
 }
 
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
-float NuVecNorm(nuvec_s *out, nuvec_s *v);
-void NuMtxSetIdentity(numtx_s *m);
 void NuMtxToQuat(NUMTX *m, NUQUAT *out);
 void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
 void NuQuatLerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
@@ -2120,8 +2107,6 @@ void SockSysSetObjectVisibility(SOCKSYS *system, i32 index, i32 visible) {
     }
   }
 }
-
-void NuVecSurfaceNormal(NUVEC *out, NUVEC *a, NUVEC *b, NUVEC *c);
 
 // FUNCTION: LEGOBATMAN 0x00681d60
 void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
@@ -2431,10 +2416,6 @@ retry:
   memcpy(TempSLoc, result, sizeof(TempSLoc));
 }
 
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
-f32 NuVecDot(NUVEC *a, NUVEC *b);
-f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 extern "C" f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
 
 static f32 SockFabs(f32 f) {

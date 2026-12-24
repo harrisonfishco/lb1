@@ -112,6 +112,7 @@ extern f64 g_unk00851590;
 extern char *g_unk00ab364c;
 
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 // GLOBAL: LEGOBATMAN 0x00851ae8
 extern f64 g_unk00851ae8;
 // GLOBAL: LEGOBATMAN 0x00960894
@@ -130,7 +131,6 @@ extern i32 g_unk009439d0;
 extern f32 g_unk009439d4;
 // GLOBAL: LEGOBATMAN 0x00963230
 extern i32 g_unk00963230;
-void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
 __int64 PlayerItems_GetField64(char *p);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 void AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position,

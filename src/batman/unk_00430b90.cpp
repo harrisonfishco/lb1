@@ -176,6 +176,7 @@ i32 List00430f60Add(List00430f60 *l, Src00430f60 *src) {
 }
 
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 struct World00430ff0 {
   char pad0[0x13c];
@@ -185,7 +186,6 @@ extern World00430ff0 *WORLD;
 extern f32 g_unk0085241c;
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, Slot00430f60 *m);
 void FUN_00686340(numtx_s *m, i32 angle);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void AddPartDebris(void *sys, i32 index, f32 *position);
 
 // STUB: LEGOBATMAN 0x00430ff0

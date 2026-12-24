@@ -43,8 +43,7 @@ struct Unk631040Obj {
   u16 rot;
 };
 #include "../nu2api/numath/nuvec.h"
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+#include "../nu2api/numath/nuvec_api.h"
 
 // FUNCTION: LEGOBATMAN 0x00631040
 void Unk631040(Unk631040Obj *obj, f32 *m, nuvec_s *out) {
@@ -422,7 +421,6 @@ void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 void PlayHurtSfx(Unk631670Obj *o);
 void FUN_0043eab0(Unk631670Obj *o, i32 a, f32 b);
 void KillPlayer(Unk631670Obj *o, i32 a, i32 b, nuvec_s *c);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 qrand(void);
 
 // FUNCTION: LEGOBATMAN 0x00631670
@@ -511,10 +509,6 @@ i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 a,
               i32 b, i32 c);
 void FUN_005cf760(char *obj, i32 type, i32 sfx);
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
-float NuVecNorm(nuvec_s *out, nuvec_s *v);
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00631960
 void FUN_00631960(Unk631670Obj *object) {

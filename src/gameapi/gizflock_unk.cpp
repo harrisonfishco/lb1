@@ -909,6 +909,7 @@ void FUN_006667f0(Unk006667f0Spline *s, f32 *out, i32 i) {
 struct FlockRawVec3 {
   u32 x, y, z;
 };
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 
 // Advance along the spline from segment *seg / fraction *frac by dist; writes
@@ -1939,7 +1940,6 @@ void UpdateMiniAnimPacket(CHARACTER_MODEL_LAYERS *model,
                           MINIANIMPACKET_s *mini_packet, f32 frame_step,
                           f32 movement_speed, f32 blend_step);
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 SetRndrBlock(Blk8 *src, i32 value);
 void FUN_00401c58(void *a, void *b, void *c, i32 d, i32 e, i32 f, i32 g, i32 h,

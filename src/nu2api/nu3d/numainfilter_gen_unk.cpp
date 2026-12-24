@@ -5,6 +5,7 @@
 #include "../nucore/common.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/numtx.h"
+#include "../numath/numtx_api.h"
 #include "../numath/numtx_inline_unk.h"
 #include "../numath/nutrig_unk.h"
 
@@ -105,8 +106,6 @@ void Unk_006fcec0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006fced0
 void Unk_006fced0(void) {}
-
-void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up);
 
 // FUNCTION: LEGOBATMAN 0x006fcee0
 static __declspec(noinline) void Unk_006fcee0(NUMTX *mtx, NUVEC *eye,
@@ -1390,10 +1389,6 @@ void NuMainFilterGen::preprocessBlurTextures(nueffecttex_s *color,
   }
 }
 
-void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
-                            f32 *zFar);
-void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
-void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data,
                                                  u32 count);
 void FUN_006f4a80(void *info, i32 zero, void *tex);

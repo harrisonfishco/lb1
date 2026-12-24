@@ -94,6 +94,7 @@ struct NuPostFilterGen {
 };
 
 #include "../../numath/numtx.h"
+#include "../../numath/numtx_api.h"
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -2209,9 +2210,6 @@ void NuTexUnk006e6ba0() {
 }
 
 float NuRandFloatSeeded(unsigned int *seed);
-void NuMtxInvR(numtx_s *m, numtx_s *m0);
-void NuMtxScale(numtx_s *m, nuvec_s *s);
-f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, NUMTX *m);
 
 // The fields of NUMTL the water table update reads.
 struct WaterMaterial {
@@ -2515,13 +2513,6 @@ void FUN_006e7250(i32 *x, i32 *y, i32 *width, i32 *height) {
   *height = g_nutex_viewport.Height;
 }
 
-void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
-void NuMtxSetScale(numtx_s *m, nuvec_s *s);
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
-void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear,
-                            f32 *zFar);
-void NuMtxGetFrustumD3D(NUMTX *matrix, f32 *left, f32 *right, f32 *bottom,
-                        f32 *top, f32 *z_near_out, f32 *z_far_out);
 // GLOBAL: LEGOBATMAN 0x009a18e4
 extern f32 g_unk009a18e4;
 // GLOBAL: LEGOBATMAN 0x009a1a18

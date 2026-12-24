@@ -86,6 +86,7 @@ void Unk_InlineUser_2_unk_004fbc90(f32 *v, f32 a, i32 i) {
 // Keeps the NuASin copy above alive.
 i32 Unk_InlineUser_NuASin_004fbd40(f32 a) { return NuASin(a); }
 
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 
 #include <stddef.h>
@@ -259,7 +260,6 @@ static nuvec_s *Unk_004fc480(char *obj, u8 type, f32 *radius) {
 extern WORLDINFO_s *WORLD;
 #include "../nu2api/numath/numtx.h"
 extern "C" int FUN_005f7d00(void *);
-extern void NuMtxPreScaleU(void *m, f32 s);
 extern int NuSpecialDrawAt(void *sp, void *mtx);
 
 extern "C" int GizObstacles_Hit(void *world, void *obstacle, void *position,
@@ -285,8 +285,6 @@ static void FUN_004fc520(void *obj, void *pos, void *dir, u8 type) {
     }
   }
 }
-
-extern f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // 0x12c-byte entries of the list at world+0x5230
 struct Unk004fcca0Ent {
@@ -413,10 +411,6 @@ extern f32 g_unk00944ffc;
 // GLOBAL: LEGOBATMAN 0x00945000
 extern f32 g_unk00945000;
 
-extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-extern "C" f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 NuAngAdd(i32 a, i32 b);
 void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 u16 SeekRot(u16 current, u16 target, f32 rate);
@@ -658,11 +652,6 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
 // GLOBAL: LEGOBATMAN 0x00ab056c
 extern NUVEC v000;
 
-extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-extern "C" void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-extern "C" void NuMtxSetIdentity(numtx_s *m);
 void FUN_006858d0(numtx_s *m, i32 angle, NUVEC *axis);
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, u16 a, u16 b, void *c);
@@ -710,7 +699,6 @@ float SeekLinearF(float current, float target, float step);
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 struct BoltTypeKw_s *BoltType_FindByName(char *name, struct BTWorld_s *world);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x009450dc
 extern f32 g_unk009450dc;
 
@@ -877,9 +865,6 @@ void Torpedo_Ricochet(TorpBolt *bolt, TORPEDOPACKET *packet) {
   }
   bolt->lifetime = (f32)(bolt->time + (f64)0.0001f);
 }
-
-extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" f32 NuVecMagSqr(nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x004fd8e0
 void TorpedoHitTarget(TorpBolt *bolt, TORPEDOPACKET *packet) {
@@ -1103,9 +1088,6 @@ struct BoltTypeKw_s {
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 i32 RotDiff(u16 current, u16 target);
 i32 FUN_0073c990(f64 v);
-void NuMtxPreRotateX(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-void NuMtxPreScaleU(numtx_s *m, f32 s);
 
 // GLOBAL: LEGOBATMAN 0x00969630
 extern numtx_s g_unk00969630;

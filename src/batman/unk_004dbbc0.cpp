@@ -5,6 +5,7 @@
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include <string.h>
@@ -760,8 +761,6 @@ struct PanelOptions_004ddc80 {
 };
 struct nuhspecial_s;
 i32 GetMenuID();
-void NuMtxSetScale(numtx_s *m, nuvec_s *s);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha);
 
 extern i32 g_unk009ccadc;
@@ -2004,7 +2003,6 @@ void DrawGameMessages(void);
 void FUN_0060f640(void);
 void Arcade_DrawPanel(i32 paused);
 GameObject_s *Mission_FindTarget(MISSIONSYS *ms, u64 *mask);
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern "C" f32 NuFsqrt(f32 f);
 void CS_DrawSubtitle(void);
 void CS_DrawSubtitles(void);

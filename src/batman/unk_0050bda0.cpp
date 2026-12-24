@@ -3,6 +3,7 @@
 
 #include "../gameapi/gameobject_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
 
@@ -883,9 +884,6 @@ struct Unk0050dcd0Obj {
 };
 extern char g_unk009c59e4[];
 extern f32 brickimpactwait;
-f32 NuVecMagSqr(nuvec_s *v);
-f32 NuVecMag(nuvec_s *v);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 flags);
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);
@@ -1086,9 +1084,6 @@ void FUN_004b5f50(void *world, Unk4b5f50Obj *obj, nuvec_s *a, nuvec_s *b,
                   f32 prob);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 f32 SeekValF(f32 current, f32 target, f32 rate);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix,
               i32 include_instance_translation);
 void *AddGameMessage(char *text, nuvec_s *position, f32 scale,

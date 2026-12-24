@@ -3,6 +3,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -1341,11 +1342,6 @@ void GameCam_NewShake(GAMECAMERA_s *camera, float amount, float duration,
 
 struct numtx_s;
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
-f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
-void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 angle);
-void NuMtxPreRotateX(numtx_s *m, i32 a);
-void NuMtxPreRotateY(numtx_s *m, i32 a);
 // GLOBAL: LEGOBATMAN 0x0095f66c
 extern f32 GameCamShakeRadius;
 // GLOBAL: LEGOBATMAN 0x0095f670
@@ -1813,7 +1809,6 @@ i32 NuKeyboard_db(i32 key);
 i32 PlayersDropInOut(void);
 void ResumeGame(i32 play_sound);
 void RestoreOptions(void);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x00acb714
 extern i32 g_unk00acb714;
 // GLOBAL: LEGOBATMAN 0x00ab39dc

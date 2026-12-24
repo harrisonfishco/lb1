@@ -3,6 +3,7 @@
 #include "../../nu2api/numath/nuinline_unk.h"
 #include "../../nu2api/numath/numath_types.h"
 #include "../../nu2api/numath/numtx.h"
+#include "../../nu2api/numath/numtx_api.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "../../nu2api/numath/nutrig_unk.h"
 #include "../../nu2api/numath/nuvec4.h"
@@ -142,8 +143,6 @@ struct Unk006ca380 {
 };
 
 #include "../../nu2api/numath/numtx.h"
-
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 #include "../../nu2api/nu3d/nu3d_types.h"
 #include "../../nu2api/nu3d/nuspecial.h"
@@ -984,8 +983,6 @@ struct CutAngVec3 {
 extern f64 AIPathAngularScale;
 f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame,
                                        char *curve_mask);
-void NuMtxSetIdentity(numtx_s *m);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void NuMtxSetRotateXYZUnk(numtx_s *m, CutAngVec3 *a);
 // FUNCTION: LEGOBATMAN 0x006c9e40
 f32 *PCCutLocatorAni3(CutLocAni3Ref *locator, numtx_s *matrix, f32 frame) {
@@ -1532,9 +1529,7 @@ struct HgObjView {
   char pad0[0x16c];
   HgJointView *joints;
 };
-void NuMtxMulVU0(numtx_s *m, numtx_s *m0, numtx_s *m1);
 void NuMtxTransposeR(numtx_s *m, numtx_s *m0);
-void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 
 // FUNCTION: LEGOBATMAN 0x006caaf0
 void CutGetJointOverrideMatrix(HgObjView *hierarchy, i32 index, NUMTX *matrix) {
@@ -1586,8 +1581,6 @@ void DebFreeInstantly(i32 *handle);
 i32 AddScaledVariableShotDebrisEffect2(i32 effect, NUVEC *position, i32 count,
                                        f32 time, NUMTX *emitter,
                                        NUMTX *particle, f32 scale);
-void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
 // FUNCTION: LEGOBATMAN 0x006cabb0
 static void CutSceneLocatorDebrisUpdate(CUT_LOAD_LOCATOR *locator,
@@ -1676,8 +1669,6 @@ STATE_ANIM *StateAnimFixPtrs(STATE_ANIM *state, i32 delta);
 extern void (*UpdateLocatorVfxFn)(i32, NUMTX *);
 extern i32 (*TriggerLocatorVfxFn)(i32, NUMTX *);
 extern void (*ReleaseLocatorVfxFn)(i32);
-void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
 // FUNCTION: LEGOBATMAN 0x006cae70
 static void CutSceneLocatorVfxUpdate(CUT_LOAD_LOCATOR_SYSTEM *system,
@@ -1900,7 +1891,6 @@ struct CutRigAni3Ref {
   char pad1[0x10];
   CutLocAni3View *animation;
 };
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 // Stand-in for 0x006c8d20 (lives elsewhere, a bare ret).
 static void FUN_006c8d20(...) {}
 void Unk_HookUser_006c8d20(void *p) { FUN_006c8d20(p); }
@@ -2406,7 +2396,6 @@ i32 PCCutAni3CurveInteger(Ani3CurveView *animation, f32 *values, i32 index) {
   return raw;
 }
 
-nuvec_s NuMtxGetScale(numtx_s *m);
 void FUN_00691da0(numtx_s *m, nuvec_s *s);
 
 // FUNCTION: LEGOBATMAN 0x006cbed0
@@ -3159,9 +3148,6 @@ struct Unk006ce780 {
   Unk006ce780State *states;
 };
 
-void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 static f32 CutTriggerFabs(f32 f) {
   u32 b = *(u32 *)&f & 0x7fffffff;
   return *(f32 *)&b;
@@ -4612,9 +4598,6 @@ static void NuGCutSceneUpdateMtx(INSTNUGCUTSCENE *instance, NUMTX *matrix) {
   }
 }
 
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
-void NuMtxRotateY(numtx_s *m, i32 a);
-
 // FUNCTION: LEGOBATMAN 0x006cf350
 void instNuGCutSceneSetTranslation(INSTNUGCUTSCENE *instance,
                                    nuvec_s *translation) {
@@ -4830,11 +4813,9 @@ void Unk_KeepUnk_006cf6b0(INSTNUGCUTSCENE *p, f32 dt) { Unk_006cf6b0(p, dt); }
 namespace CutGlobal {
 extern "C" f32 NuFsign(f32 value);
 }
-void NuMtxLookAtZ(numtx_s *m, nuvec_s *pnt);
 void NuMtxToQuat(NUMTX *m, NUQUAT *out);
 void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
-void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);
 int NuAnimNumNodes(void *animation);
 struct Unk0072d640Anim;
 void FUN_0072d640(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix);
@@ -5058,7 +5039,6 @@ void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time,
                       i32 override_count, NUHGOBJ_JOINT_OVERRIDE *overrides,
                       NUMTX *matrices);
 void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
-f32 NuVecNorm(NUVEC *out, NUVEC *v);
 void NuMtlUpdate(NUMTL *mtl);
 
 // FUNCTION: LEGOBATMAN 0x006cfdf0

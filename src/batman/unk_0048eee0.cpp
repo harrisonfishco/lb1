@@ -23,6 +23,7 @@ void Unk_InlineUser_0048eee0(f32 *v, f32 a, i32 i) {
 // GizPanel_MoveCode); callbacks named by their GizPanel_RegisterGizmo slot.
 
 #include "../gameapi/area_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -261,8 +262,6 @@ struct HATMACHINE {       // size 0xa0
   u8 reserved_9c[4];     // 0x9c
 };
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-
 // from saga-pc legogame/hatmachine.cpp
 // FUNCTION: LEGOBATMAN 0x0048f490
 extern "C" void Hat_GetAbsTargetPos(HATMACHINE *machine, NUVEC *position) {
@@ -351,7 +350,6 @@ extern f32 FRAMETIME;
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene, nuinstanim_s *anim);
 void Hint_SetComplete(i32 id);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 void PlaySfx(char *name, nuvec_s *position);
@@ -573,19 +571,6 @@ extern i32 g_unk009cabf4;
 
 void EnableShadowMapRendering(i32 mode);
 void ResetShadowMapRendering(void);
-void NuMtxSetRotationY(void *m, i32 a);
-void NuMtxTranslate(void *m, nuvec_s *v);
-void NuMtxSetRotationX(numtx_s *m, i32 a);
-void NuMtxRotateX(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxRotateZ(numtx_s *m, i32 a);
-void NuMtxPreRotateX(numtx_s *m, i32 a);
-void NuMtxPreRotateZ(numtx_s *m, i32 a);
-void NuMtxPreScaleU(numtx_s *m, f32 s);
-void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecNeg(nuvec_s *out, nuvec_s *v);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix,
@@ -978,7 +963,6 @@ extern "C" f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target,
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                             f32 end_frame, i32 subtract_blend_out);
 extern "C" i32 qrand(void);
-extern "C" f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern "C" void NuLgtLaser(i32 type, f32 width, f32 segment_length,
                            f32 width_wobble, NUVEC *start, NUVEC *delta,
                            u32 colour, f32 end_width, f32 length);
@@ -1177,9 +1161,6 @@ extern nuvec_s ShadNorm;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuMtxSetRotationY(void *m, i32 a);
-void NuMtxTranslate(void *m, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x004910e0
 i32 FUN_004910e0(i16 *arg) {
@@ -1233,8 +1214,8 @@ void FUN_00491200(char *o) {
   *(u16 *)(o + 0x80) = 0;
   *(f32 *)(o + 0x88) = 0.0f;
   *(f32 *)(o + 0x90) = 1.0f;
-  NuMtxSetRotationY(o, *(u16 *)(o + 0x5c));
-  NuMtxTranslate(o, (nuvec_s *)(o + 0x50));
+  NuMtxSetRotationY((numtx_s *)o, *(u16 *)(o + 0x5c));
+  NuMtxTranslate((numtx_s *)o, (nuvec_s *)(o + 0x50));
 }
 
 // FUNCTION: LEGOBATMAN 0x004913b0

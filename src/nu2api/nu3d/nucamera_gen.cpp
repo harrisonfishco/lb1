@@ -4,12 +4,12 @@
 #include "../nu2api_types.h"
 #include "../numath/nufloat.h"
 #include "../numath/numtx.h"
+#include "../numath/numtx_api.h"
 #include "../numath/nuvec.h"
 #include "nu3d_types.h"
 
 #include "nucamera.h"
 
-void NuMtxSetIdentity(NUMTX *m);
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
@@ -117,7 +117,6 @@ extern double g_unk00852290;
 extern double g_unk0085ca08;
 extern NUMTX g_unk02a10b60;
 void FUN_006922f0(NUMTX *m, NUMTX *m0);
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
 // FUNCTION: LEGOBATMAN 0x00715200
 void FUN_00715200(CamProjView *c, CamSrcView *src, int skip) {
@@ -297,9 +296,6 @@ void FUN_00715310() {
   TransposePlanes(g_unk029e3cb0, pb);
   AbsTable(g_unk029e3d80, g_unk029e3cb0);
 }
-
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
 // GLOBAL: LEGOBATMAN 0x029e640c
 extern f32 zx;
@@ -507,8 +503,6 @@ void NuCameraGetClipMtx(NUMTX *viewport, NUMTX *scissor) {
 // FUNCTION: LEGOBATMAN 0x00716460
 NUMTX *Unk_00716460(void) { return &g_unk009a7150; }
 
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
 extern NUCAMERA global_camera;
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -519,10 +513,6 @@ extern "C" void NuCameraRayCast(NUVEC *point, f32 x, f32 y) {
   point->z = 1.0f;
   NuVecMtxRotate(point, point, &global_camera.mtx);
 }
-
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
 // GLOBAL: LEGOBATMAN 0x029f3fb4
 extern i32 g_unk029f3fb4;
@@ -610,9 +600,6 @@ void NuCameraTransformView(NUVEC *view, NUVEC *world, i32 count,
 }
 
 extern nuvec_s g_unk029f3d50;
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
-f32 NuVecMtxTransformH(NUVEC *, NUVEC *, struct numtx_s *);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00716660
@@ -764,8 +751,6 @@ i32 Unk_00716a60(const void *a) {
 f32 DistSqrToUnk716a80(nuvec_s *a) {
   return NuVecDistSqr(a, &g_unk029f3d50, 0);
 }
-
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00716aa0
 f32 DistToUnk716aa0(nuvec_s *a) { return NuVecDist(a, &g_unk029f3d50, 0); }

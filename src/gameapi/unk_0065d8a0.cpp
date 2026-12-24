@@ -29,6 +29,7 @@ void Unk_InlineUser_0065d8a0(f32 *v, f32 a, i32 i) {
 #include <stddef.h>
 
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nuvec_api.h"
 
 #include "../nu2api/numath/nuvec.h"
 
@@ -478,10 +479,6 @@ void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
 
 void *GameAntinode_RegisterAntiNode(void *, NUVEC *, f32, f32, f32, u16, i32,
                                     f32);
-
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 extern NUVEC v000;
 void GameAntinode_FindGridPosition(void *world, NUVEC *pos, f32 w, f32 h,

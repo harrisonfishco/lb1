@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -289,8 +290,6 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position,
                               i32 frame_selection, i32 include_animated,
                               i32 include_static);
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
                            char *script_name, DynPathInfo *path_info,
                            DynGroup *group, i32 set_on_surface,
@@ -310,7 +309,6 @@ extern CHEAT_s g_unk00936f60;
 struct APIDEBRISSYS_s;
 i32 Cheat_IsOn(CHEAT_s *cheat);
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
-float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
 static __forceinline i32 Unk_DragBombModel() {

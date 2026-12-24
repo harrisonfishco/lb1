@@ -244,6 +244,7 @@ i32 FUN_006e90b0(GeomStrip *g, i32 count) {
 
 #include "../../numath/nuvec4.h"
 
+#include "../../numath/numtx_api.h"
 #include "../../numath/nuvec.h"
 
 // TCS layout, from saga-pc nu2api/nucore/nuvuvectype.h
@@ -355,11 +356,6 @@ struct Unk006e94b0Arg {
   u32 done;
 };
 extern char *g_nuInstSurfGeomUnk029f3ecc;
-extern f32 NuVecNorm(void *out, void *v);
-extern void NuVecCross(void *out, void *l, void *r);
-
-extern void NuVecAdd(void *out, void *a, void *b);
-extern void NuVecSub(void *out, void *a, void *b);
 
 struct Unk006e92e0Geom {
   char pad0[0x10];
@@ -381,24 +377,24 @@ i32 __stdcall FUN_006e92e0(Unk006e94b0Arg *a) {
     char *v0 = g_nuInstSurfGeomUnk029f3ecc + tri.a * 0x40;
     char *v1 = g_nuInstSurfGeomUnk029f3ecc + tri.b * 0x40;
     char *v2 = g_nuInstSurfGeomUnk029f3ecc + tri.c * 0x40;
-    NuVecSub(e1, v1, v0);
+    NuVecSub((nuvec_s *)e1, (nuvec_s *)v1, (nuvec_s *)v0);
     f32 dv1 = *(f32 *)(v1 + 0x34) - *(f32 *)(v0 + 0x34);
-    NuVecSub(e2, v2, v1);
+    NuVecSub((nuvec_s *)e2, (nuvec_s *)v2, (nuvec_s *)v1);
     f32 dv2 = *(f32 *)(v2 + 0x34) - *(f32 *)(v1 + 0x34);
-    NuVecNorm(n1, e1);
-    NuVecNorm(n2, e2);
-    NuVecCross(c, n2, n1);
-    NuVecNorm(c, c);
+    NuVecNorm((nuvec_s *)n1, (nuvec_s *)e1);
+    NuVecNorm((nuvec_s *)n2, (nuvec_s *)e2);
+    NuVecCross((nuvec_s *)c, (nuvec_s *)n2, (nuvec_s *)n1);
+    NuVecNorm((nuvec_s *)c, (nuvec_s *)c);
     t[0] = e1[0] * dv2 - e2[0] * dv1;
     t[1] = e1[1] * dv2 - e2[1] * dv1;
     t[2] = e1[2] * dv2 - e2[2] * dv1;
-    NuVecNorm(t, t);
-    NuVecAdd(v0 + 0x10, v0 + 0x10, c);
-    NuVecAdd(v1 + 0x10, v1 + 0x10, c);
-    NuVecAdd(v2 + 0x10, v2 + 0x10, c);
-    NuVecAdd(v0 + 0x20, v0 + 0x20, t);
-    NuVecAdd(v1 + 0x20, v1 + 0x20, t);
-    NuVecAdd(v2 + 0x20, v2 + 0x20, t);
+    NuVecNorm((nuvec_s *)t, (nuvec_s *)t);
+    NuVecAdd((nuvec_s *)(v0 + 0x10), (nuvec_s *)(v0 + 0x10), (nuvec_s *)c);
+    NuVecAdd((nuvec_s *)(v1 + 0x10), (nuvec_s *)(v1 + 0x10), (nuvec_s *)c);
+    NuVecAdd((nuvec_s *)(v2 + 0x10), (nuvec_s *)(v2 + 0x10), (nuvec_s *)c);
+    NuVecAdd((nuvec_s *)(v0 + 0x20), (nuvec_s *)(v0 + 0x20), (nuvec_s *)t);
+    NuVecAdd((nuvec_s *)(v1 + 0x20), (nuvec_s *)(v1 + 0x20), (nuvec_s *)t);
+    NuVecAdd((nuvec_s *)(v2 + 0x20), (nuvec_s *)(v2 + 0x20), (nuvec_s *)t);
   }
   a->done = 1;
   return 1;
@@ -409,10 +405,10 @@ i32 __stdcall FUN_006e94b0(Unk006e94b0Arg *a) {
   f32 t1[3];
   for (u32 i = a->start; i < a->end; i++) {
     char *p = g_nuInstSurfGeomUnk029f3ecc + i * 0x40;
-    NuVecNorm(p + 0x10, p + 0x10);
-    NuVecNorm(p + 0x20, p + 0x20);
-    NuVecCross(t1, p + 0x10, p + 0x20);
-    NuVecCross(p + 0x20, t1, p + 0x10);
+    NuVecNorm((nuvec_s *)(p + 0x10), (nuvec_s *)(p + 0x10));
+    NuVecNorm((nuvec_s *)(p + 0x20), (nuvec_s *)(p + 0x20));
+    NuVecCross((nuvec_s *)t1, (nuvec_s *)(p + 0x10), (nuvec_s *)(p + 0x20));
+    NuVecCross((nuvec_s *)(p + 0x20), (nuvec_s *)t1, (nuvec_s *)(p + 0x10));
   }
   a->done = 1;
   return 1;
@@ -455,9 +451,6 @@ extern i32 g_unk029f1b1c;
 extern Unk006e9c90Item g_unk029f1ad0[];
 extern PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3ed8;
 void FUN_006e8fc0(i32 a, i32 b, i32 c, i32(__stdcall *fn)(void *));
-void NuVecMtxTransform(struct nuvec_s *out, struct nuvec_s *v,
-                       struct numtx_s *m);
-void NuVecScale(struct nuvec_s *out, struct nuvec_s *v, float s);
 
 static void fun_005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
   result.x = a.x + b.x;
@@ -1235,7 +1228,6 @@ struct Unk6eac90Obj {
 extern u8 g_shadowsEnabled;
 extern i32 g_shadowMethod;
 extern i32 g_unk009a727c;
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
 // FUNCTION: LEGOBATMAN 0x006eac90
 void FUN_006eac90(Unk6eac90Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap) {
@@ -1448,8 +1440,6 @@ struct numtx_s;
 numtx_s *FUN_007163b0(void);
 extern nuvec_s g_unkb102fc, g_unkb10308, g_unkb10314, g_unkb10320, g_unkb1032c,
     g_unkb10338;
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, void *m);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x006eaf90
 void FUN_006eaf90(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
@@ -1458,9 +1448,9 @@ void FUN_006eaf90(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
   g_unkb10320 = *a1;
   g_unkb1032c = *a3;
   g_unkb10338 = *a5;
-  NuVecMtxRotate(&g_unkb102fc, a0, vp);
-  NuVecMtxRotate(&g_unkb10308, a2, vp);
-  NuVecMtxRotate(&g_unkb10314, a4, vp);
+  NuVecMtxRotate(&g_unkb102fc, a0, (numtx_s *)vp);
+  NuVecMtxRotate(&g_unkb10308, a2, (numtx_s *)vp);
+  NuVecMtxRotate(&g_unkb10314, a4, (numtx_s *)vp);
   NuVecNorm(&g_unkb102fc, &g_unkb102fc);
   NuVecNorm(&g_unkb10308, &g_unkb10308);
   NuVecNorm(&g_unkb10314, &g_unkb10314);
@@ -1479,9 +1469,9 @@ void FUN_006eb080(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
   g_unkb10368 = *a1;
   g_unkb10374 = *a3;
   g_unkb10380 = *a5;
-  NuVecMtxRotate(&g_unkb10344, a0, vp);
-  NuVecMtxRotate(&g_unkb10350, a2, vp);
-  NuVecMtxRotate(&g_unkb1035c, a4, vp);
+  NuVecMtxRotate(&g_unkb10344, a0, (numtx_s *)vp);
+  NuVecMtxRotate(&g_unkb10350, a2, (numtx_s *)vp);
+  NuVecMtxRotate(&g_unkb1035c, a4, (numtx_s *)vp);
   NuVecNorm(&g_unkb10344, &g_unkb10344);
   NuVecNorm(&g_unkb10350, &g_unkb10350);
   NuVecNorm(&g_unkb1035c, &g_unkb1035c);
@@ -1904,7 +1894,6 @@ extern NUMTX RndrStateScaledTransform;
 // GLOBAL: LEGOBATMAN 0x009a1958
 extern f32 RndrStateTransformScale;
 extern i32 g_i00b10514, g_i00b10518;
-void NuMtxSetIdentity(numtx_s *m);
 
 // GLOBAL: LEGOBATMAN 0x00b102c8
 extern u8 g_unk00b102c8[];
@@ -1949,7 +1938,6 @@ struct NuRndrStateMtl {
   u8 pad64[0x99 - 0x64];
   u8 material_kind; // 0x99
 };
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 
 // FUNCTION: LEGOBATMAN 0x006eb980
 void NuRndrStateGetTransform(NUMTX *output, const NuRndrStateMtl *material) {

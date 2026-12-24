@@ -6,6 +6,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "worldinfo_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
@@ -1032,7 +1033,6 @@ char *WorldMap::GetPointerSpecialName(WORLDINFO_s *world, int pointer) const {
   return g_unk009cf69c;
 }
 
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 typedef f32(__thiscall *WMVFn)(WorldMap *self);
 
 struct WMVec2 {

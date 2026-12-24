@@ -19,6 +19,7 @@ void Unk_InlineUser_00603a30(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/nulist.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include <stddef.h>
 
 typedef struct nuinstanim_s {
@@ -113,8 +114,6 @@ i32 MatrixReflection(numtx_s *mtx, i32 axis, f32 plane, f32 y, numtx_s *out);
 extern "C" void NuRndrStartReflectionRender(i32 a);
 extern "C" void NuRndrEndReflectionRender(void);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flag);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
 void EvalAnim2(nuhspecial_s *special, f32 frame);
@@ -540,7 +539,6 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET *set, nuvec_s *position,
 }
 
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 extern "C" f32 NuFsqrt(f32 f);
 
 // FUNCTION: LEGOBATMAN 0x00604320

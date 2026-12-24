@@ -5,6 +5,7 @@
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "gameapi_types.h"
 #include <stddef.h>
 #include <string.h>
@@ -204,7 +205,6 @@ HUBEPISODEINFO *HubEpisodeInfo_FindFromEpisodeIndex(i32 index) {
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 extern GameObject_s *Player[8];
 
 // FUNCTION: LEGOBATMAN 0x006183e0

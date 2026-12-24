@@ -5,6 +5,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -150,7 +151,6 @@ struct Owner004919b0 {
   List004919b0 *list;
 };
 extern f32 g_unk00851344;
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x004919b0
 Entry004919b0 *GizTorpMachine_FindNearest(Owner004919b0 *owner, nuvec_s *pos,
@@ -199,9 +199,6 @@ extern i32 Draw3DObject(void *world, i32 idx, f32 *pos, i32 a, i32 b, i32 c,
                         f32 x, f32 y, f32 z, i32 d);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering();
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, f32 *v);
-void NuMtxPreScaleU(numtx_s *m, f32 s);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 // GLOBAL: LEGOBATMAN 0x00aca584
 extern i32 g_unk00aca584;
@@ -222,7 +219,7 @@ void GizTorp_Draw(void *world_ptr, void *unused, f32 elapsed) {
     GIZTORPMACHINE *machine = &system->machines[index];
     if (machine->visible && g_unk009cabf4 != 0) {
       NuMtxSetRotationY(&matrix, (u16)machine->s20);
-      NuMtxTranslate(&matrix, machine->position);
+      NuMtxTranslate(&matrix, (nuvec_s *)machine->position);
       NuMtxPreScaleU(&matrix, system->f8);
       if (!machine->b2 && world->lev_objs[0xe8].active != 0)
         NuSpecialDrawAt(&world->lev_objs[0xe8].special, &matrix);

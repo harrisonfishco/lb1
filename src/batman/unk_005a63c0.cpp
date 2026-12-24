@@ -1,4 +1,3 @@
-
 // The rest of this TU is the Mac's Techno file (.. Technos_RegisterGizmo
 // 0x5a82d0); callbacks named by their RegisterGizmo slot.
 
@@ -6,6 +5,7 @@
 #include "../gameapi/gameapi_types.h"
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -192,14 +192,10 @@ void *Technos_ReserveBufferSpace(WORLDINFO_s *world) {
   return world->technos;
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 int qrand(void);
 // GLOBAL: LEGOBATMAN 0x009ca98c
 extern f32 g_unk009ca98c;
@@ -331,7 +327,6 @@ i32 Techno_CheckFlag(TechnoViewWorld *world, TechnoViewTech *techno) {
 }
 
 extern f32 g_unk00851344;
-f32 NuVecDistSqr(void *a, void *b, void *d);
 
 struct Unk5a7140Ent {
   char pad0[0x50];
@@ -360,11 +355,11 @@ Unk5a7140Ent *FindNearestTechno(Unk5a7140World *world, f32 *pos,
       if ((e->flags8b & 2) && (e->flags8b & 1) &&
           *(f32 *)((char *)e + 0x60) != 2000000.0 &&
           Techno_CheckFlag(tw, (TechnoViewTech *)e))
-        d = NuVecDistSqr(pos, e->p5c, 0);
+        d = NuVecDistSqr((nuvec_s *)pos, (nuvec_s *)e->p5c, 0);
       else
         continue;
     } else {
-      d = NuVecDistSqr(pos, e->p50, 0);
+      d = NuVecDistSqr((nuvec_s *)pos, (nuvec_s *)e->p50, 0);
     }
     if (d < best) {
       best = d;
@@ -457,16 +452,8 @@ extern Unk5a73d0Player *g_unk00ab3960;
 extern Unk5a73d0Player *g_unk00ab3964;
 
 f32 NuFmod(f32 a, f32 b);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxTranslate(void *m, nuvec_s *v);
-void NuMtxRotateY(void *m, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NuSpecialDrawAt(Unk5a73d0Special *sp, void *mtx);
 i32 NuSpecialDrawAtAlpha(Unk5a73d0Special *sp, void *mtx, f32 alpha);
-void NuMtxSetTranslation(void *m, nuvec_s *v);
-void NuMtxSetRotationX(void *m, i32 a);
-void NuMtxSetRotationY(void *m, i32 a);
-void NuMtxSetRotationZ(void *m, i32 a);
 
 struct Unk5a7210Obj {
   char pad0[0x1fc];
@@ -529,18 +516,18 @@ static void FUN_005a7310(Unk5a73d0Ent *ent, i32 index, void *mtx) {
     }
     turn += ent->type->a[index].angle;
     if (ent->type->a[index].axis == 1) {
-      NuMtxSetRotationX(mtx, turn);
+      NuMtxSetRotationX((numtx_s *)mtx, turn);
     } else if (axis == 2) {
-      NuMtxSetRotationY(mtx, turn);
+      NuMtxSetRotationY((numtx_s *)mtx, turn);
     } else {
-      NuMtxSetRotationZ(mtx, turn);
+      NuMtxSetRotationZ((numtx_s *)mtx, turn);
     }
-    NuMtxTranslate(mtx, &ent->type->a[index].v);
+    NuMtxTranslate((numtx_s *)mtx, &ent->type->a[index].v);
   } else {
-    NuMtxSetTranslation(mtx, (nuvec_s *)(slot + 0x24));
+    NuMtxSetTranslation((numtx_s *)mtx, (nuvec_s *)(slot + 0x24));
   }
-  NuMtxRotateY(mtx, (u16)ent->s7c);
-  NuMtxTranslate(mtx, &ent->p50);
+  NuMtxRotateY((numtx_s *)mtx, (u16)ent->s7c);
+  NuMtxTranslate((numtx_s *)mtx, &ent->p50);
 }
 void FloorTarget_Draw(Unk5a73d0World *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
@@ -602,9 +589,9 @@ void FUN_005a73d0(Unk5a73d0World *world) {
                    (NuSinApprox(0x4000 - (i32)(ent->f68 * -32768.0)) + 1.0f) *
                        0.5) *
                   29127.0);
-        NuMtxSetRotationY(mtx, i != 0 ? -a : a);
-        NuMtxTranslate(mtx, &ent->type->b[i].v);
-        NuMtxRotateY(mtx, (u16)ent->s7c);
+        NuMtxSetRotationY((numtx_s *)mtx, i != 0 ? -a : a);
+        NuMtxTranslate((numtx_s *)mtx, &ent->type->b[i].v);
+        NuMtxRotateY((numtx_s *)mtx, (u16)ent->s7c);
         NuVecAdd((nuvec_s *)&mtx[12], (nuvec_s *)&mtx[12], &ent->p50);
         NuSpecialDrawAt(&world->specials[ent->type->b[i].id], mtx);
       }
@@ -954,8 +941,6 @@ f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void *FUN_005a7dd0(char *obj);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void KillGameObject(GameObject_s *obj, i32 a, i32 b);
 nuvec_s *FUN_00447740(char *ctx, char *obj);
 void FUN_00415d00(f32 *pos, i32 a, f32 b);
@@ -1103,8 +1088,8 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
     }
     if (player->techno != NULL) {
       player->timer += FRAMETIME;
-      dist = NuVecDistSqr((char *)&player->reach_pos,
-                          (char *)&player->techno->stand_pos, 0);
+      dist = NuVecDistSqr((nuvec_s *)(char *)&player->reach_pos,
+                          (nuvec_s *)(char *)&player->techno->stand_pos, 0);
       radius = (f32)(player->radius + 0.25);
       if ((player->techno != NULL && (player->techno->type->flags & 0x80)) ||
           !(dist > radius * radius)) {
@@ -1217,8 +1202,8 @@ void FUN_005a8400(TechnoHoldWorld *world, TechnoHoldPlayer *player) {
   if (player->fb64 != NULL && player->b82 == 0x20) {
     techno = (TechnoHoldTarget *)FUN_0062c4c0((char *)player);
     if (techno != NULL && player->b24d != 0 && ObjLandReady((char *)player)) {
-      dist = NuVecDistSqr((char *)&player->reach_pos,
-                          (char *)&techno->stand_pos, 0);
+      dist = NuVecDistSqr((nuvec_s *)(char *)&player->reach_pos,
+                          (nuvec_s *)(char *)&techno->stand_pos, 0);
       if (techno->built && dist < radius * radius &&
           ((player->pad->pressed & g_unk0095f730) || player->b1420 == 2)) {
         if (Unk5a7b30((Unk5a7b30Obj *)techno)) {

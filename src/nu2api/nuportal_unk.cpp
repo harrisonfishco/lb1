@@ -3,6 +3,7 @@
 #include "nucore/common.h"
 #include <stddef.h>
 
+#include "numath/numtx_api.h"
 #include "numath/nuvec.h"
 
 #include "nu2api_types.h"
@@ -44,8 +45,6 @@ extern NUMTX VisibilityAlternateAbsoluteMatrix;
 // GLOBAL: LEGOBATMAN 0x029edbf0
 extern NUMTX VisibilityAlternateWorldMatrix;
 
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
 // GLOBAL: LEGOBATMAN 0x029f2da0
 extern NUMTX VisibilityPrimaryAbsoluteMatrix;
 
@@ -81,8 +80,6 @@ void Unk_InlineUser_006fd8f0(NUVEC *output, const NUVEC *input,
   Unk_006fd8f0(output, input, matrix);
   Unk_006fd8f0(output + 1, input + 1, matrix + 1);
 }
-
-void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count);
 
 // FUNCTION: LEGOBATMAN 0x006fd950
 static void Unk_006fd950(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
@@ -494,9 +491,6 @@ void VisibilityTreeInitialise(void) {
     VisibilityAlternatePlaneMatrix.m23 = VisibilityAlternatePlaneMatrix.m22;
   }
 }
-
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
-float NuVecMagSqr(nuvec_s *v);
 
 // GLOBAL: LEGOBATMAN 0x029f3d50
 extern NUVEC g_unk029f3d50;
@@ -1123,10 +1117,6 @@ extern numtx_s vpc_vport_mtx;
 NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009695ec
 NUVEC NuPortalBoundsMinusOne = {-1.0f, -1.0f, -1.0f};
-void NuMtxInvH(numtx_s *mi, const numtx_s *m0);
-f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, numtx_s *m);
-void NuVecMax(NUVEC *v, NUVEC *v0, NUVEC *v1);
-void NuVecMin(NUVEC *v, NUVEC *v0, NUVEC *v1);
 
 struct Unk718ba0Plane {
   f32 a, b, c, d;
@@ -1455,9 +1445,6 @@ i32 Unk_InlineUser_00731180(NUPORTAL_FRUSTUM *frustum, NUPORTAL *portal) {
                                 &maximum, &minimum, &maximum);
 }
 
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
-void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
-f32 NuVecNorm(NUVEC *out, NUVEC *v);
 // FUNCTION: LEGOBATMAN 0x00719530
 // from saga-pc nu2api/nu3d_includes.cpp
 static NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id) {
@@ -1687,8 +1674,6 @@ STATE_ANIM *StateAnimFixPtrs(STATE_ANIM *state, i32 delta) {
 
 #include "nu3d/nuhgobj_unk.h"
 
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-
 // TCS layout, from saga-pc nu2api/nufile/nufile.h
 typedef i32 NUFILE;
 
@@ -1882,9 +1867,6 @@ void Unk_00719d90Set(i32 v) { g_unk029f4004 = v; }
 // FUNCTION: LEGOBATMAN 0x00719da0
 i32 Unk_00719da0Get(void) { return g_unk029f4004; }
 
-void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
-void NuVecNeg(NUVEC *out, NUVEC *v);
-void NuMtxPreTranslate(NUMTX *m, NUVEC *t);
 void FUN_006f2490(NUVEC *min, NUVEC *max, NUMTX *m, f32 r, i32 z);
 extern u8 g_unk_029f400c;
 extern u8 g_unk_029f400d;
@@ -2017,9 +1999,6 @@ struct Unk0071a1c0Node {
   u8 pad1f0[8];
   f32 value; // 0x1f8
 };
-
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
 // FUNCTION: LEGOBATMAN 0x0071a030
 Unk0071a1c0Node *FUN_0071a030(Unk0071a1c0Node *node, char *mtx, i32 *count,

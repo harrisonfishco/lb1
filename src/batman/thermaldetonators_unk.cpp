@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "batman_types.h"
@@ -201,8 +202,6 @@ extern u8 *CInfo;
 extern i32 DAT_00965618;
 extern nuvec_s v001;
 u16 GamePad_InputAngle(GameObject_s *object, void *pad);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 RotDiff(u16 current, u16 target);
 
 struct CHEAT_s;
@@ -284,9 +283,6 @@ i32 PartDraw_ThermalDetonator(PART_s *part);
 void PartKill_ThermalDetonator(PART_s *part, i32 reason);
 PART_s *AddPart(TdAddPart *part);
 i32 ObjHitObj_Flags(GameObject_s *object);
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c,
                          u32 mask);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);

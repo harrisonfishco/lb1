@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x004ff120
@@ -115,8 +116,6 @@ struct FzObj {
   nuvec_s v80;
 };
 extern i8 g_unk009ce749;
-extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 // GLOBAL: LEGOBATMAN 0x009451c8
@@ -276,11 +275,6 @@ struct DrawBeamObj {
   char pad8c[0x246 - 0x8c];
   u16 f246;
 };
-extern "C" f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-f32 NuVecMag(nuvec_s *v);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void NuMtxSetRotationX(void *m, i32 a);
-void NuMtxRotateY(void *m, i32 a);
 void AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position,
                                        nuvec_s *momentum, nuvec_s *delta,
                                        i32 count, f32 duration, void *emitter,
@@ -384,8 +378,8 @@ void Transform_DrawBeam(DrawBeamObj *obj, nuvec_s *target) {
     if (v.y > 0.0f) {
       ang = -ang;
     }
-    NuMtxSetRotationX(&m, ang + 0x4000);
-    NuMtxRotateY(&m, obj->f246);
+    NuMtxSetRotationX((numtx_s *)&m, ang + 0x4000);
+    NuMtxRotateY((numtx_s *)&m, obj->f246);
     AddVariableShotDebrisEffectTimed5(WORLD->p138->p8->e870, from, &v, &v, 0x40,
                                       FRAMETIME, &m, 0, 20000, 0);
     AddVariableShotDebrisEffectTimed5(WORLD->p138->p8->e870, from, &v, &v, 0x40,
@@ -430,9 +424,6 @@ struct TdWorld {
 };
 
 extern "C" TdWorld *WorldInfo_CurrentlyActive(void);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 extern "C" f32 NuFloatRand(void *rand);
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos,
                                                   i32 count, f32 time, i32 a,

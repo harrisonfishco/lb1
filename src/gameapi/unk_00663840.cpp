@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00663840
@@ -337,7 +338,6 @@ struct Unk664920Obj {
 };
 extern int MiniCutCam;
 Unk664920Mtx *NuSpecialGetDrawMtx(void *sp);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 struct Ent00663ec0 {
   void *key;
@@ -512,10 +512,8 @@ struct Unk663fb0World {
 // GLOBAL: LEGOBATMAN 0x00960894
 extern Unk663fb0World *g_unk00960894;
 
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 Unk663fb0Anim *NuSpecialGetInstAnim(void *sp);
 void EvalAnim(void *special, f32 frame, numtx_s *m, i32 flag);
-void NuMtxPreRotateY(numtx_s *m, i32 angle);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 f32 SeekLinearF(f32 current, f32 target, f32 rate);

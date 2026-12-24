@@ -934,6 +934,7 @@ void CustomiserFlushMaterials(i32 a) {
 }
 
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 struct Res00610df0 {
   i32 pad0;
   i32 special[8];
@@ -2678,8 +2679,6 @@ i32 GameDrawCharacterModel(char *model, void *animation, Unk429060Mtx *matrix,
                            Unk429060Mtx *secondary, Unk429060Mtx *reflection,
                            Unk429060Mtx *auxiliary, char *object, u32 flags,
                            void *character_data);
-void NuMtxPreRotateX(void *m, i32 a);
-void NuMtxPreRotateY(void *m, i32 a);
 void FUN_00686340(void *m, i32 a);
 void FUN_006863f0(void *m, void *angles);
 char *NuSpecialGetName(void *sp);
@@ -2924,13 +2923,13 @@ void Customiser::Draw3D() {
       CustomiserMtxMulUnk(rot, rot, m);
       if (item == NULL &&
           NuStrICmp(NuSpecialGetName(special), "MachineGun") == 0) {
-        NuMtxPreRotateX(rot, -5000);
+        NuMtxPreRotateX((numtx_s *)rot, -5000);
       }
       static VuVec00612dd0 offset(0.01f, -0.01f, 0.005f, 1.0f);
       if (item == NULL &&
           NuStrICmp(NuSpecialGetName(special), "batarang") == 0) {
         FUN_00686340(rot, g_unk00963644);
-        NuMtxPreRotateY(rot, g_unk00963640);
+        NuMtxPreRotateY((numtx_s *)rot, g_unk00963640);
         FUN_00686340(rot, g_unk00acafa4);
         NuMtxCopyInline(tmp, g_unk00969630);
         ((VuMtx *)tmp)->SetTranslation(*(VuVector *)&offset);

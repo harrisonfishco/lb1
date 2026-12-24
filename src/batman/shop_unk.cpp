@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -184,7 +185,6 @@ struct ShopObj {
 extern ShopSrc *g_unk009c58ec;
 extern u16 g_unk009c58f2;
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NuAtan2D(f32 dx, f32 dy);
 struct nugspline_s *NuSplineFind(struct nugscn_s *scene, char *name);
 
@@ -496,8 +496,6 @@ int NuSpecialDrawAt(void *sp, void *mtx);
 #include "../nu2api/numath/nuvec.h"
 
 extern "C" i32 CollectIDUnlocked(i32 id);
-extern "C" void NuMtxSetScale(void *m, void *s);
-extern "C" void NuMtxTranslate(void *m, void *v);
 extern "C" i32 NuSpecialDrawAtAlpha(void *sp, void *m, f32 alpha);
 extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00acb81c
@@ -532,19 +530,19 @@ static void FUN_004e6a00(char *item, f32 *pos, f32 scale, f32 ypush, u16 xrot,
         }
         alpha = CollectIDUnlocked(id) != 0 ? 1.0f : 0.5f;
         sc[0] = sc[1] = sc[2] = (f32)(scale * 3.0);
-        NuMtxSetScale(m, sc);
+        NuMtxSetScale((numtx_s *)m, (nuvec_s *)sc);
         pos[0] = (f32)(pos[0] - (f64)0.02f);
         pos[2] = (f32)(pos[2] - (f64)0.4f);
-        NuMtxTranslate(m, pos);
+        NuMtxTranslate((numtx_s *)m, (nuvec_s *)pos);
         m[13] = m[13] + ypush;
         NuSpecialDrawAtAlpha(s + 0xc, m, 1.0f);
         sc[0] = sc[1] = sc[2] = scale;
-        NuMtxSetScale(m, sc);
+        NuMtxSetScale((numtx_s *)m, (nuvec_s *)sc);
         NuMtxRotateXInline(m, xrot);
         NuMtxRotateYInline(m, yrot);
         NuMtxRotateZInline(m, zrot);
         pos[0] = (f32)(pos[0] + (f64)0.02f);
-        NuMtxTranslate(m, pos);
+        NuMtxTranslate((numtx_s *)m, (nuvec_s *)pos);
         m[13] = m[13] + ypush;
         icon = *(i16 *)(CDataList + id * 0x48 + 0x16);
         if (icon != -1) {
@@ -2363,8 +2361,6 @@ void FUN_004ec310(void) {
 }
 
 extern "C" i32 CheatUnlocked(i32 cheat);
-extern "C" void NuMtxSetRotationY(void *m, i32 a);
-extern "C" void NuMtxTranslate(void *m, void *v);
 extern f32 g_unk00a96020;
 
 // FUNCTION: LEGOBATMAN 0x004ec4d0
@@ -2403,8 +2399,9 @@ void FUN_004ec4d0(void) {
         sp[0] = &((WORLDINFO_s *)w)->lev_objs[0xb4].special;
         a = (*(u16 **)(p + 0xc78))[k];
       }
-      NuMtxSetRotationY(&mtx, a);
-      NuMtxTranslate(&mtx, &(*(nuvec_s **)(*(char **)(p + 0x614) + 8))[k]);
+      NuMtxSetRotationY((numtx_s *)&mtx, a);
+      NuMtxTranslate((numtx_s *)&mtx,
+                     &(*(nuvec_s **)(*(char **)(p + 0x614) + 8))[k]);
       for (i32 j = 0; j < 2; j++) {
         if (sp[j] != 0 && NuSpecialExistsFn(sp[j]) != 0) {
           NuSpecialDrawAt(sp[j], &mtx);

@@ -46,6 +46,7 @@ struct Unk004f2bc0Slot {
 extern Unk004f2bc0Slot g_unk009cce68[2];
 extern f32 g_unk00851120;
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 extern nuvec_s g_unk0095fd38;
 char *FUN_0066b920(char *world, i32 value);
 i32 Unk006661b0(char *world, nuhspecial_s *special, char *name);
@@ -165,8 +166,6 @@ struct Unk004f3110Obj {
 #define OBJ(n) (((Unk004f3110Obj *)g_unk00ab364c)[n])
 // GLOBAL: LEGOBATMAN 0x00851ae8
 extern const f64 g_unk00851ae8;
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 
@@ -191,7 +190,6 @@ extern const f32 g_unk00851344;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 f32 NuRandFloat(void);
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 f32 FUN_004f29c0(f32 x);
 
 struct Unk004f2da0Part {
@@ -453,8 +451,6 @@ struct GIZMOBLOWUP_s;
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 a, i32 b);
 i32 RotDiff(u16 current, u16 target);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 qrand(void);
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,

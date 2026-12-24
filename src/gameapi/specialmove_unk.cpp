@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "anim_unk.h"
 #include "gameapi_types.h"
@@ -773,10 +774,7 @@ void FUN_0062f420(i32 idx, char *obj, f32 *out) {
   }
 }
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
 extern u32 g_unk009623b4;
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 i32 NewRayCastScaleYMask(nuvec_s *, nuvec_s *, f32, f32, i32, u32);
 
 // FUNCTION: LEGOBATMAN 0x0062f480
@@ -1148,7 +1146,6 @@ void FUN_0062fd70(char *obj) {
 }
 
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x0062ffc0
 void FUN_0062ffc0(char *obj) {

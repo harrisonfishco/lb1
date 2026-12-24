@@ -3,6 +3,7 @@
 
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 
@@ -65,7 +66,6 @@ struct SpecialObj0065e720 {
 
 extern "C" int NuSpecialExistsFn(void *sp);
 extern "C" void *NuSpecialGetDrawMtx(void *sp);
-extern "C" void NuVecMtxTransform(void *out, void *v, void *m);
 
 // FUNCTION: LEGOBATMAN 0x0065e720
 static void edSpline_UpdateFromOffset(SpecialObj0065e720 *o) {
@@ -73,7 +73,8 @@ static void edSpline_UpdateFromOffset(SpecialObj0065e720 *o) {
     if (NuSpecialExistsFn(o->special)) {
       void *m = NuSpecialGetDrawMtx(o->special);
       for (int i = 0; i < o->src->count; i++) {
-        NuVecMtxTransform(o->src->verts + i * 12, o->dst->verts + i * 12, m);
+        NuVecMtxTransform((nuvec_s *)(o->src->verts + i * 12),
+                          (nuvec_s *)(o->dst->verts + i * 12), (numtx_s *)m);
       }
     }
   }
@@ -489,10 +490,6 @@ void FUN_0065f0d0(char *obj) {
 }
 
 struct nuvec_s;
-extern "C++" f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-f32 NuLineSegToPointDistSqrEx(nuvec_s *start, nuvec_s *end, nuvec_s *point,
-                              nuvec_s *closest);
 
 // FUNCTION: LEGOBATMAN 0x0065f200
 // Nearest point on a polyline path: returns the squared distance, writes the

@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include <stddef.h>
@@ -76,7 +77,6 @@ extern f32 g_unk00943b08; // radio pulse period
 // GLOBAL: LEGOBATMAN 0x00943b0c
 extern f32 g_unk00943b0c; // radio pulse scale
 
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 numtx_s *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
 i32 NuSpecialExistsFn(NUHSPECIAL *sp);
 

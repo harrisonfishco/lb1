@@ -37,6 +37,7 @@ void Unk_InlineUser_0040a860(f32 *v, f32 a, i32 i) {
 }
 
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 #include "leveldata_unk.h"
 #include "worldinfo_unk.h"
@@ -151,10 +152,6 @@ struct nuhspecial_s;
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 extern "C" i32 FindPlatInst(i32 instance);
 extern "C" i32 DeletePlatinst(i32 index);
-void NuMtxSetIdentity(numtx_s *m);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x0040aba0
 void Attracto_SetVisibility(GIZMO *gizmo, i32 visible) {
@@ -177,8 +174,6 @@ void Attracto_SetVisibility(GIZMO *gizmo, i32 visible) {
   }
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" void NewTerrPlatformsOff(void);
 struct GameObject_s;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -351,11 +346,6 @@ extern f32 g_unk00a96078;
 i32 NuSpecialDrawAt(void *special, numtx_s *mtx);
 void Unk005b2480(WORLDINFO_s *world, nuvec_s *pos, i32 angle_z, i32 angle_x,
                  f32 scale, f32 alpha, i32 a, i32 b);
-void NuMtxPreRotateZ(numtx_s *m, i32 a);
-void NuMtxPreRotateY(numtx_s *m, i32 a);
-void NuMtxPreRotateX(numtx_s *m, i32 a);
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 void Unk006c3d00(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e,
                  i32 f, u32 colour, numtx_s *mtx, i32 g);
 
@@ -613,11 +603,6 @@ struct Unk0040c0d0Shard {
 // GLOBAL: LEGOBATMAN 0x0009be5dc
 extern i32 g_unk009be5dc;
 u64 Cheats_CheckFlags(u64 flags);
-void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 angle);
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *out);
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius,
                          f32 scale_y, i32 flags, i32 mask);
 
@@ -848,7 +833,6 @@ struct Unk40c550Obj {
 // GLOBAL: LEGOBATMAN 0x00851344
 extern const f32 g_unk00851344;
 void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
                 nuvec_s *dir, u32 col, f32 endw, f32 len);
 void NuMtxToQuat(numtx_s *m, NUQUAT *q);

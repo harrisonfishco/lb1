@@ -22,6 +22,7 @@ void Unk_InlineUser_005c9ac0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include <stddef.h>
 #include <string.h>
 
@@ -64,13 +65,8 @@ extern "C" i32 EdFileReadInt(void);
 extern "C" i16 EdFileReadShort(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 extern "C" void EdFileReadNuVec(nuvec_s *out);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxRotateX(numtx_s *m, i32 a);
-void NuMtxRotateZ(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void NuVecRotateZUnk00684ad0(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 
@@ -238,10 +234,6 @@ extern char *g_unk00a95800;
 
 void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count,
                                  numtx_s *matrix);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 angle);
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 i32 qrand(void);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);

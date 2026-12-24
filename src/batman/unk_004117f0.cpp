@@ -24,6 +24,7 @@ extern u16 DAT_009618fc;
 
 struct GameObject_s;
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 struct AISYS_s;
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
                       i32 *d, i32 *e, i32 f);
@@ -54,9 +55,6 @@ void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b,
                          f32 time);
 i32 FUN_005adb00(TechnoView_005adb00 *t);
 i32 NuSpecialExistsFn(nuhspecial_s *special);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x00960894
 extern char *WORLD_;
 // GLOBAL: LEGOBATMAN 0x0096048c
@@ -142,8 +140,6 @@ i32 FUN_00411890(GameObject_s *go) {
 
 struct AIPATH;
 struct AIPATHNODE;
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 void FUN_006a9f40(void *context, AIPATH *path, AIPATHNODE *node);
 // GLOBAL: LEGOBATMAN 0x009f78f4
@@ -295,8 +291,6 @@ i32 FUN_00411d90(void *system, Packet00411d90 *packet, void **object) {
   UAT(object, 0x25e, u16) |= 0x4000;
   return 1;
 }
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 struct Unk5e5a20Obj;
 int FUN_005e5a20(Unk5e5a20Obj *o);
 int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
@@ -1317,9 +1311,6 @@ i32 FUN_00414850(void *system, void *packet, Object00412f80 *object) {
   return 0;
 }
 
-f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 i32 NuRndrLine3d(void *vertices, i32 a, i32 b);
 
 #define LF(i) (*(f32 *)&L[i])

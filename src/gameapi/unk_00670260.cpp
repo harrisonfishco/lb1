@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "gizmo_unk.h"
 
 // FUNCTION: LEGOBATMAN 0x00670260
@@ -232,9 +233,6 @@ void *GizMiniCut_ReserveBufferSpace(void *world_ptr) {
 extern i32 MiniCutCam;
 // GLOBAL: LEGOBATMAN 0x009cabf4
 extern i32 g_unk009cabf4;
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void GameCameraMakeMiniCut3(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38,
                             nuvec_s *position, i32 zero, nuvec_s *offset,
                             f32 f1c, f32 f24, f32 f20, f32 f28, f32 f3c,

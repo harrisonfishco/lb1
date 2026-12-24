@@ -67,6 +67,7 @@ nusound_filename_info_s *ConfigureMusic(char *file, VARIPTR *bufferStart,
 }
 
 #include "../numath/nuvec.h"
+#include "../numath/nuvec_api.h"
 
 struct GAMECAMERA_s {
   u8 pad0[0x11c];
@@ -111,8 +112,6 @@ extern i32 VehicleArea;
 extern GAMECAMERA_s *GameCam;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *WORLD;
-
-f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
 static inline f32 NuFabs(f32 f) {
   *(u32 *)&f &= 0x7fffffff;

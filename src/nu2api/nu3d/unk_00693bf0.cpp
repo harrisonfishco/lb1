@@ -291,7 +291,7 @@ void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count,
 }
 
 #include "../numath/numtx.h"
-extern "C" void NuMtxTranspose(numtx_s *m, numtx_s *m0);
+#include "../numath/numtx_api.h"
 
 // FUNCTION: LEGOBATMAN 0x00694140
 void PC_SHADER_PARAMETER_LOCAL::SetMatrixValues(i32 first_element, i32 count,

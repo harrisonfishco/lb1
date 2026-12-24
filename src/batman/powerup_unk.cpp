@@ -27,7 +27,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 extern f32 AreaPickupScale;
 
 extern struct nuvec_s g_unk009c59e4;
-void NuVecAdd(struct nuvec_s *out, struct nuvec_s *a, struct nuvec_s *b);
 
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
@@ -61,6 +60,7 @@ struct Unk48b910Msg {
   void *p2c;
   u32 pad2c[9];
 };
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nuvec.h"
 extern Unk48b910Msg AddGameMsg_Default;
 extern f32 g_unk00943814, STATSPOSY;
@@ -205,7 +205,6 @@ struct Unk0048d210Obj {
 };
 extern f32 g_unk0093e5b4;
 extern f32 g_unk0093e5bc;
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
 
 extern WORLDINFO_s *WORLD;
@@ -1070,8 +1069,6 @@ extern u8 g_unk0048dd90Tab[];
 i32 FUN_005f7d00(numtx_s *m);
 i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
 
-void NuMtxSetRotationY(void *m, i32 a);
-void NuMtxTranslate(void *m, nuvec_s *v);
 extern f32 g_unk00a96020;
 
 struct Unk0048d720Obj {
@@ -1085,8 +1082,8 @@ struct Unk0048d720Obj {
 void FUN_0048d720(Unk0048d720Obj *o) {
   nuvec_s pos = o->pos;
   o->f13e = (u16)(i32)(NuFmod(g_unk00a96020, 4.0f) * 0.25 * 65536.0);
-  NuMtxSetRotationY(o, o->f13e);
-  NuMtxTranslate(o, &pos);
+  NuMtxSetRotationY((numtx_s *)o, o->f13e);
+  NuMtxTranslate((numtx_s *)o, &pos);
   FUN_0048b7b0((char *)WorldInfo_CurrentlyActive(), &pos);
   PlaySfx("Grv_GuardWeaponLp", &pos);
 }
@@ -1194,7 +1191,6 @@ struct PowerObjView {
 };
 i32 AddGameDebrisMom(void *system, i32 type, nuvec_s *position, i32 a,
                      nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 void NewBuzz(nupad_s *pad, f32 duration, i32);
 
 // FUNCTION: LEGOBATMAN 0x0048db00

@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numusic/sfx_id.h"
 #include "ai/aisys_alloc.h"
@@ -394,14 +395,8 @@ nuvec_s *GizTurret_GetPos(GIZMO *gizmo) {
   return NULL;
 }
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-
 struct numtx_s;
 extern i32 g_unk00967a1c;
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target,
                               nuvec_s *velocity, f32 speed, nuvec_s *direction,
                               nuvec_s *intercept);
@@ -468,8 +463,6 @@ i32 GameAnimSet_GetAveragePos(void *set, nuvec_s *position, i32 a, i32 b,
                               i32 c);
 void GameAnimSet_EvaluateState(void *set);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
-void NuMtxInv(numtx_s *m, numtx_s *m0);
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
 // FUNCTION: LEGOBATMAN 0x00660250
 static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
@@ -701,11 +694,6 @@ BOLT_s *Bolt_Add(BoltObj_s *owner, nuvec_s *position, numtx_s *matrix,
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 i32 NuSpecialGetOnScreenFn(nuhspecial_s *special);
 void NuSpecialUpdate(nuhspecial_s *special);
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
-void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
-void NuMtxPreRotateX(numtx_s *m, i32 a);
-void NuMtxPreRotateY(numtx_s *m, i32 a);
-void NuVecInvMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 f32 NuRandFloat(void);
 f32 NuAtan2(f32 x, f32 y);
 i32 NuAngAdd(i32 a, i32 b);
@@ -1192,7 +1180,6 @@ void Unk_InlineUser_006616b0(GIZTURRET_s *turret, nuvec_s *position) {
   GizTurretPointWithinBounds(turret, position);
 }
 
-f32 NuVecDistSqr(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 extern f32 g_unk00851344;
 
 struct TurretApiObject {
@@ -1598,8 +1585,6 @@ nuvec_s *NuSpecialGetDrawPos(void *sp);
 void GizmoBlowUpTypeBlowUp(void *world, i32 type_index, nuvec_s *pos);
 void FUN_00604320(void *set, nuvec_s *a, void *b, i32 c, i32 d, i32 e, i32 f);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecRotateX(nuvec_s *out, nuvec_s *v, i32 a);
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
                 nuvec_s *position, nuvec_s *direction, f32 unused,
                 i32 player_id, f32 speed, f32 lifetime, GameObject_s *owner,
@@ -1701,8 +1686,6 @@ struct TurretTargetObject {
 struct BTWorld_s;
 struct BoltTypeKw_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 // GLOBAL: LEGOBATMAN 0x0095fd2c
 extern nuvec_s v001;
 
@@ -1929,7 +1912,6 @@ BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
 f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
                            u8 *processed);
 void GameCam_HitJudder(void);

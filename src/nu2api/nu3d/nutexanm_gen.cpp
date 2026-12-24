@@ -1108,6 +1108,7 @@ void NuTexAnimProcess(f32 frame_time) {
 
 #include "nuspecial.h"
 
+#include "../numath/numtx_api.h"
 #include "../numath/nuvec.h"
 
 #include "../numath/numtx.h"
@@ -1144,8 +1145,6 @@ typedef struct NUANIM_LEGACY_HEADER {  // size 0x10
   i32 chunk_count;                     // 0x8
   struct NUANIM_LEGACY_CHUNK **chunks; // 0xc
 } NUANIM_LEGACY_HEADER;
-
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
 void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *, NUANIM_TIME2 *,
                                       NUANIM_LEGACY_SET *, NUANIM_TIME2 *, f32,
@@ -1241,7 +1240,6 @@ void NuTexAnimProcessMask(f32 frame_time, u16 mask) {
 }
 
 void NuMtxSetRotateXYZVU0(NUMTX *m, const NUANGVEC *angles);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 // GLOBAL: LEGOBATMAN 0x029f3eec
 extern NUANGVEC g_unk029f3eec;
 
@@ -1957,8 +1955,6 @@ void WindShear(NUMTX *output, NUMTX *input, i32 wind_scale, i32 wind_speed) {
   output->m13 = shear_x * input->m03 + input->m13 + shear_z * input->m23;
 }
 
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-
 extern i32 g_unk029f3f84;
 
 // GLOBAL: LEGOBATMAN 0x029f3f80
@@ -2453,8 +2449,6 @@ extern "C" void NuRndrSetShadowCoefficient(i32 index, f32 value) {
     break;
   }
 }
-
-void NuMtxInv(numtx_s *m, numtx_s *m0);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 // FUNCTION: LEGOBATMAN 0x00714d50

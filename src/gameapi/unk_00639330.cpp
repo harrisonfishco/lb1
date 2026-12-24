@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 
 // FUNCTION: LEGOBATMAN 0x00639330
 static f32 NuSinApprox(i32 angle);
@@ -57,8 +58,6 @@ void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode,
 }
 
 extern nuvec_s v001;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00639580
 i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent,

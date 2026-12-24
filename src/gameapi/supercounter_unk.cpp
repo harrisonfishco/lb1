@@ -232,6 +232,7 @@ void SuperCounters_FixUpGizmos(u8 *wp) {
 }
 
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 struct SCPickupView {
   u8 pad0[4];
   void *position_gizmo;
@@ -271,7 +272,6 @@ void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, u8 red, u8 green,
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 extern const f32 g_unk00851344;
-f32 NuVecDistSqr(void *a, void *b, void *d);
 struct SCFPickup {
   void *gizmo;
   void *position_gizmo;
@@ -325,7 +325,7 @@ u8 *SuperCounters_FindPickup(u8 *world, void *gizmo, void *position, u8 **out) {
         }
         void *pos = GizmoGetPos(*(void **)(world + 0x2b0c), target);
         if (pos) {
-          f32 d = NuVecDistSqr(position, pos, 0);
+          f32 d = NuVecDistSqr((nuvec_s *)position, (nuvec_s *)pos, 0);
           if (d < best) {
             best = d;
             best_counter = counter;

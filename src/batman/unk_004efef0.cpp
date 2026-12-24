@@ -5,6 +5,8 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 
@@ -262,13 +264,6 @@ extern const f32 g_unk0085d328;
 
 extern char *Unk_FindItemByByte19(char key);
 extern "C" void NewTerrPlatformsOff(void);
-extern "C" void NuMtxSetRotationY(numtx_s *m, i32 a);
-extern "C" void NuMtxRotateZ(numtx_s *m, i32 a);
-extern "C" void NuMtxRotateX(numtx_s *m, i32 a);
-extern "C" void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 void FUN_00684ad0(nuvec_s *out, nuvec_s *in, i32 a);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
@@ -408,7 +403,6 @@ struct Unk4f0a70Object {
 };
 
 extern char *g_unk00ab3960[8];
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 char *Unk_FindItemByIds(i32 id);
 
 // FUNCTION: LEGOBATMAN 0x004f0a70
@@ -525,12 +519,9 @@ static void Signal_ResetAnim(SignalAnimView *signal) {
 }
 
 extern f32 g_unk00851344;
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 extern "C" f32 FRAMETIME;
 extern char *g_unk00ab3960[8];
-extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 extern "C" i32 qrand(void);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -681,9 +672,6 @@ char *FindPickupByName(PickupHolder_s *w, char *name) {
   return NULL;
 }
 
-#include "../nu2api/numath/numtx.h"
-extern "C" void NuMtxSetScale(numtx_s *m, nuvec_s *s);
-extern "C" void NuMtxMulR(numtx_s *m, numtx_s *m0, numtx_s *m1);
 int NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
 extern f32 g_unk00a96020;
 extern WORLDINFO_s *g_unk00960894;
@@ -734,7 +722,6 @@ extern i16 g_unk009364e8;
 extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00960894
 extern WORLDINFO_s *g_unk00960894;
-extern "C" void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini, Unk4f1550Anim *packet);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 FUN_00401c58(char *model, void *animation, numtx_s *matrix,

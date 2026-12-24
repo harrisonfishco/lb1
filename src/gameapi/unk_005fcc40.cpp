@@ -75,6 +75,7 @@ void Unk_InlineUser_005fcc40(f32 *v, f32 a, i32 i) {
 #include "../batman/leveldata_unk.h"
 #include "../batman/worldinfo_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "area_unk.h"
 #include "gameobject_unk.h"
 #include <stddef.h>
@@ -154,11 +155,6 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 Unk005c2ed0(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
 i16 Unk00573e30(numtx_s *mtx, i32 sfx);
 void Unk00574270(i32 handle);
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -410,7 +406,6 @@ struct Unk5fd7a0World {
   Unk5fd7a0Ent *ents;
   i32 count;
 };
-extern "C" f32 NuVecDistSqr(void *a, void *b, void *d);
 extern f64 g_unk00851338;
 
 extern i32 Unk_InlineUser_005fd970(Unk5fd7a0Ent *e);
@@ -478,7 +473,7 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
         }
         v.x = e->pos[k * 3];
         v.z = e->pos[k * 3 + 2];
-        d = NuVecDistSqr(pos, &v, 0);
+        d = NuVecDistSqr((nuvec_s *)pos, &v, 0);
         if (d < best) {
           best = d;
           result = e;
@@ -608,9 +603,6 @@ void SetHeadTarget(GameObject_s *object, nuvec_s *target, i8 flag, f32 a, f32 b,
                    f32 c);
 void FastWeaponOut(GameObject_s *object, i32 force_sound);
 void SetWeaponIn(GameObject_s *object);
-f32 NuVecXZDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
 f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
 f32 AnimListFrame(void *model, i32 animation, i32 frame);
 f32 AnimEndFrame(void *model, i32 animation);
@@ -1154,8 +1146,6 @@ struct ZipDrawView {
   u16 rotx[2];
   u16 rotz[2];
 };
-void NuMtxRotateZ(numtx_s *m, i32 a);
-void NuMtxRotateX(numtx_s *m, i32 a);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
 // FUNCTION: LEGOBATMAN 0x005fedc0
@@ -1184,9 +1174,6 @@ extern f32 g_unk00a96020;
 extern f32 g_unk00a96028;
 
 float NuFmod(float a, float b);
-void NuMtxSetRotationX(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 void EnableShadowMapRendering(i32 enable);
 void ResetShadowMapRendering(void);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -1569,7 +1556,6 @@ extern u32 g_unk00962b70;
 // GLOBAL: LEGOBATMAN 0x00aca634
 extern f32 g_unk00aca634;
 
-f32 NuVecMag(nuvec_s *v);
 void NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
                           void *material);
 

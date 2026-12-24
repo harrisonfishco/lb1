@@ -19,6 +19,7 @@
 #include "../nu2api/numath/nuinline_unk.h"
 #undef NuFsign
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
@@ -140,8 +141,6 @@ i32 i_temp_xrot;
 // GLOBAL: LEGOBATMAN 0x00aa0560
 i16 temp_xrot;
 
-void NuVecRotateX(NUVEC *v, NUVEC *v0, i32 a);
-
 // GLOBAL: LEGOBATMAN 0x00aa055c
 i16 temp_zrot;
 
@@ -179,9 +178,6 @@ i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a,
   f32 radius = radius_b + radius_a;
   return dx * dx + dy * dy + dz * dz <= radius * radius;
 }
-
-void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // FUNCTION: LEGOBATMAN 0x005ae490
 i32 OnOrInsidePlane(nuvec_s *point, nuvec_s *plane_point, nuvec_s *plane_normal,
@@ -249,8 +245,6 @@ void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation) {
   if (x_rotation != NULL)
     *x_rotation = temp_xrot;
 }
-
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x005ae6c0
 void GetRotationAngles(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation) {
@@ -360,8 +354,6 @@ void AnglesBetweenPoints(nuvec_s *from, nuvec_s *to, u16 *vertical,
 // GLOBAL: LEGOBATMAN 0x0095fd14
 extern nuvec_s v100;
 
-void NuVecCross(nuvec_s *v, nuvec_s *v0, nuvec_s *v1);
-
 // FUNCTION: LEGOBATMAN 0x005aea20
 i32 RotatingSameDirection(u16 a, u16 b, u16 c) {
   NUVEC va = v100;
@@ -378,9 +370,6 @@ i32 RotatingSameDirection(u16 a, u16 b, u16 c) {
          (cross_b.y >= 0.0f && cross_c.y >= 0.0f);
 }
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAddScale(nuvec_s *v, nuvec_s *v0, nuvec_s *v1, f32 k);
-
 // FUNCTION: LEGOBATMAN 0x005aeb30
 void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
                               f32 speed, NUVEC *direction, NUVEC *intercept) {
@@ -394,10 +383,6 @@ void CalculateInterceptVector(NUVEC *origin, NUVEC *target, NUVEC *velocity,
   if (intercept != NULL)
     *intercept = prediction;
 }
-
-void NuMtxRotateX(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxRotateZ(numtx_s *m, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x005aec10
 void RotateGameMatrix(numtx_s *matrix, i32 order, u16 x, u16 y, u16 z) {
@@ -491,8 +476,6 @@ i32 MatrixReflectionVU0_AXISY(numtx_s *matrix, f32 plane, f32 override_plane,
   result->m31 = plane - (result->m31 - plane);
   return 1;
 }
-
-float NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 // No caller found and no Mac counterpart: seeks the three rotation rows of
 // `result` from `current` towards `target`, then renormalises them.
@@ -888,8 +871,6 @@ i32 XZLinesIntersect(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, float *first,
   return 0;
 }
 
-f32 NuVecXZDist(NUVEC *, NUVEC *, NUVEC *);
-
 // FUNCTION: LEGOBATMAN 0x005afc40
 static f32 XZPointToSegment(NUVEC *point, f32 *fraction, NUVEC *start,
                             NUVEC *end, f32 length) {
@@ -1150,7 +1131,6 @@ extern const f32 g_unk00851344;
 extern const f32 g_unk0085eab8;
 f32 XZLinesClosest(NUVEC *a0, NUVEC *a1, NUVEC *b0, NUVEC *b1, f32 *ta,
                    f32 *tb);
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // Nearest control point of a spline to a position.
 // FUNCTION: LEGOBATMAN 0x005b0510
@@ -1455,7 +1435,6 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
 
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
-void NuMtxSetIdentity(numtx_s *m);
 // Names after saga (0x737910, 0x72d910).
 void NuAnimData2CalcMatrix(void *animation, i32 unused, f32 frame,
                            numtx_s *matrix);
@@ -1623,7 +1602,6 @@ void DrawRectRGBA(float x, float y, float width, float height, u32 colour,
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-extern "C" void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 // Names after saga (0x7163a0, 0x6edd70).
 numtx_s *NuCameraGetMtx(void);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
@@ -1677,9 +1655,6 @@ void NuTexAnimSetSignals(u32 signals);
 
 // FUNCTION: LEGOBATMAN 0x005b1500
 void SetTexAnimSignals(void) { NuTexAnimSetSignals(texanimbits); }
-
-void NuMtxSetScale(numtx_s *m, nuvec_s *s);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x005b1510
 i32 Draw3DObject(WORLDINFO_s *world, i32 object_index, nuvec_s *position,
@@ -1867,12 +1842,7 @@ extern i32 DisguiseAdjustFn;
 extern DcoObjTab *ObjTabList;
 // GLOBAL: LEGOBATMAN 0x00963964
 extern DcoCutScene *CutSceneSys;
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
-void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
-void NuMtxMulR(numtx_s *m, numtx_s *m0, numtx_s *m1);
 void FUN_00686340(numtx_s *m, u32 angle);
-void NuMtxPreScaleU(numtx_s *m, f32 s);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
@@ -2225,9 +2195,6 @@ void FloorTarget_Update(void) {
   }
 }
 
-void NuMtxSetRotationY(numtx_s *m, i32 a);
-void NuMtxPreScaleU(numtx_s *m, f32 s);
-
 // FUNCTION: LEGOBATMAN 0x005b2480
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
@@ -2417,7 +2384,6 @@ f32 FindReflectionNoPlatforms(nuvec_s *position) {
   return 2000000.0f;
 }
 
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
 
 // FUNCTION: LEGOBATMAN 0x005b2c20

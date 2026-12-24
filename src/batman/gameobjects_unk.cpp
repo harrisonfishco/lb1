@@ -4,6 +4,7 @@
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numath/nuvec.h"
 #include <stddef.h>
@@ -841,8 +842,6 @@ struct Obj_004a4040Src {
   char pad0[0x58];
   i16 s58;
 };
-extern "C" void NuMtxSetTranslation(void *m, void *v);
-extern "C" void NuMtxPreRotateY(void *m, i32 a);
 void GameObjectOrigin(void *);
 
 // FUNCTION: LEGOBATMAN 0x004a4040
@@ -858,8 +857,8 @@ static void FUN_004a4040(nuvec_s *v, Obj_004a4040 *o) {
     o->s246 = ((Obj_004a4040Src *)o->p1158)->s58;
     o->s58 = ((Obj_004a4040Src *)o->p1158)->s58;
     o->s5a = ((Obj_004a4040Src *)o->p1158)->s58;
-    NuMtxSetTranslation(o->mtx, &o->v5c);
-    NuMtxPreRotateY(o->mtx, (u16)o->s246);
+    NuMtxSetTranslation((numtx_s *)o->mtx, &o->v5c);
+    NuMtxPreRotateY((numtx_s *)o->mtx, (u16)o->s246);
   }
   GameObjectOrigin(o);
 }
@@ -1610,7 +1609,6 @@ GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 HINT *Hint_FindHint(i32 id);
 unsigned int Unk_GetByte16_005d4830(const unsigned char *p);
 void Unk_005d5330(Unk005d5330View *h);
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 extern WORLDINFO_s *g_unk00960894;

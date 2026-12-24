@@ -6,6 +6,7 @@
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nufloat.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -838,12 +839,8 @@ struct GAMECAMERA_s;
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration,
                       f32 extra);
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 // GLOBAL: LEGOBATMAN 0x00a95fe0
 extern f32 FRAMETIME;
-extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-extern "C" void NuMtxSetIdentity(numtx_s *m);
 
 // GLOBAL: LEGOBATMAN 0x0095fd20
 extern nuvec_s g_unk0095fd20;
@@ -1017,8 +1014,6 @@ void GameAntiNode_Remove(void *sys, void *node);
 extern nuvec_s v000;
 
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
-void NuMtxMulVU0(numtx_s *m, numtx_s *m0, numtx_s *m1);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
 typedef struct BLOWUPHITOBJ_s {
   u8 pad0[0x80];
@@ -1214,7 +1209,6 @@ i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type,
 
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x005da440
 void UpdateMidPos(GIZMOBLOWUP_s *blowup) {
@@ -1522,14 +1516,11 @@ extern ADDGAMEMSG AddGameMsg_Default;
 
 void *AddGameMsg(ADDGAMEMSG *message);
 u8 *Hint_FindHint(i32 id);
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 Transform_TargettedByObj(GIZMOBLOWUP_s *blowup);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 u64 Cheats_CheckFlags(u64 flags);
 void MiniKitDetector(nuvec_s *position);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern "C" i32 NewShadowOnPlatform(void);
 extern "C" void AddVariableShotDebrisEffect(i32 effect, NUVEC *position,
                                             i32 count, i16 z_rotation,
@@ -1766,8 +1757,6 @@ typedef struct BlowupOpponentObj_s {
 
 struct BlowupTarget_s;
 
-extern "C" f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
 // GLOBAL: LEGOBATMAN 0x00ac7380
 extern i32 g_unk00ac7380;
 // GLOBAL: LEGOBATMAN 0x00ac7384
@@ -1914,7 +1903,6 @@ void NewRumble(nupad_s *pad, f32 strength, i32 unused);
 void GameCam_HitJudder(void);
 void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal,
                            u8 *processed);
-extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // GLOBAL: LEGOBATMAN 0x00962094
 extern GizForceBoltSys *BoltSys;
@@ -2066,7 +2054,6 @@ GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name) {
 }
 
 extern f32 g_unk00851344;
-extern "C" f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 
 struct Unk5dda90View {
   char pad0[0x5234];
@@ -2365,12 +2352,6 @@ void GizBlowup_DeleteTerrain() {
 }
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxPreRotateX(numtx_s *m, i32 a);
-void NuMtxPreRotateY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-void NuMtxSetIdentity(numtx_s *m);
-void NuMtxSetScale(numtx_s *m, nuvec_s *s);
 
 // GLOBAL: LEGOBATMAN 0x0095fd38
 extern nuvec_s g_unk0095fd38;
@@ -2390,8 +2371,6 @@ void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup) {
   NuMtxPreRotateY((numtx_s *)blowup, blowup->rot_z);
   NuMtxTranslate((numtx_s *)blowup, &position);
 }
-
-void NuMtxScaleU(numtx_s *m, f32 s);
 
 // FUNCTION: LEGOBATMAN 0x005dbb40
 void GizmoBlowupGenDecalMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m,
@@ -3473,9 +3452,6 @@ void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count,
                                  NUMTX *matrix);
 void ResetShadowMapRendering(void);
 void EnableShadowMapRendering(i32 enable);
-void NuMtxSetRotationZ(numtx_s *m, i32 a);
-void NuMtxMulR(numtx_s *m, numtx_s *m0, numtx_s *m1);
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 i32 MatrixReflection(numtx_s *m, i32 axis, f32 a, f32 b, numtx_s *out);
 extern "C" void NuRndrStartReflectionRender(i32 a);

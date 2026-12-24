@@ -25,6 +25,7 @@ extern "C" void edbitsRegisterThingsScene(struct nugscn_s *scene) {
 // FUNCTION: LEGOBATMAN 0x00561580
 extern "C" void SetUnk00a28d08(void *value) { unk_00a28d08 = value; }
 
+#include "../../nu2api/numath/numtx_api.h"
 #include "../../nu2api/numath/nuvec.h"
 
 // TCS layout, from saga-pc gameapi/edptl.h
@@ -244,16 +245,7 @@ extern NUMTX *edgra_page_matrix_stack[8];
 extern "C" f32 NuFsqrt(f32 f);
 u32 NuRandIntSeeded(u32 *seed);
 f32 NuRandFloatSeeded(u32 *seed);
-void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 angle);
-void NuVecRotateY(NUVEC *out, NUVEC *v, i32 angle);
 f32 *FUN_0067b920(f32 *out, void *pos);
-void NuMtxSetIdentity(NUMTX *m);
-void NuMtxRotateX(NUMTX *m, i32 a);
-void NuMtxRotateY(NUMTX *m, i32 a);
-void NuMtxRotateZ(NUMTX *m, i32 a);
-void NuMtxPreRotateY(NUMTX *m, i32 a);
-void NuMtxScale(NUMTX *m, NUVEC *s);
-void NuMtxTranslate(NUMTX *m, NUVEC *v);
 
 // from saga-pc gameapi/gameliball.cpp (edgraCalculatePage)
 // FUNCTION: LEGOBATMAN 0x00561840

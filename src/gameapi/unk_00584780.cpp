@@ -7,6 +7,7 @@
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nuvec.h"
@@ -287,7 +288,6 @@ extern "C" f32 NewRayCastGetTOFI(void);
 extern "C" i32 NewRayCastHitWallSpline(void);
 extern "C" f32 NewRayCastGetEmbedDist(void);
 extern "C" i32 TerrainPlatId(void);
-f32 NuVecMagSqr(NUVEC *v);
 
 // GLOBAL: LEGOBATMAN 0x0095e158
 extern f32 PARTSCALEUPTIME;
@@ -562,8 +562,6 @@ void PartsRunCallback_005845c0(void) {
   }
 }
 
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
-
 // from saga gameapi/objectsall.cpp
 // FUNCTION: LEGOBATMAN 0x00584600
 PART_s *HitParts(GameObject_s *excluded_owner, NUVEC *points, i32 point_count,
@@ -639,8 +637,6 @@ void KillAllParts(void) {
     }
   }
 }
-
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00584870
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner) {
@@ -1609,9 +1605,6 @@ struct AddPartParams {             // size 0xd8
   u8 flicker_flags;                // 0xd4
 };
 
-void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
-void NuVecRotateY(NUVEC *out, NUVEC *v, i32 a);
-void NuMtxSetTranslation(NUMTX *m, NUVEC *v);
 i32 FUN_0057c1a0(i32 effect, f32 scale);
 void AddDebrisEffect(i32 *key, i32 effect, f32 x, f32 y, f32 z);
 void FUN_0057dd70(i32 handle, f32 value);
@@ -1854,17 +1847,9 @@ void FUN_005867a0(void) {
   }
 }
 
-void NuMtxPreScale(NUMTX *matrix, NUVEC *scale);
 i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
 
 extern AddPartParams Default_ADDPART;
-void NuMtxRotateX(NUMTX *m, i32 a);
-void NuMtxRotateY(NUMTX *m, i32 a);
-void NuMtxRotateZ(NUMTX *m, i32 a);
-void NuMtxSetIdentity(NUMTX *m);
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-void NuVecRotateX(NUVEC *out, NUVEC *v, i32 a);
-void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 void FUN_006928c0(NUVEC *out, NUVEC *v, NUMTX *m);
 void PlaySfxById(i32 sfx_id, NUVEC *position);
 extern "C" void SetSfxBitOnByIndex(i32 index);
@@ -2311,13 +2296,7 @@ i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count,
                                        f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *orientation, f32 scale);
 i32 rtlDynamicSetPos(i32 id, NUVEC *position);
-void NuVecAddScale(NUVEC *out, NUVEC *a, NUVEC *b, f32 k);
-void NuMtxAlignY(NUMTX *m, NUVEC *v);
 void NuMtxLookAtY(NUMTX *m, NUVEC *v);
-void NuMtxLookAtZ(NUMTX *m, NUVEC *v);
-void NuMtxPreRotateX(NUMTX *m, i32 a);
-void NuMtxPreRotateY(NUMTX *m, i32 a);
-void NuMtxPreRotateZ(NUMTX *m, i32 a);
 
 // GLOBAL: LEGOBATMAN 0x00a37400
 extern i16 g_unk00a37400[4]; // PartPlatformImpactList

@@ -4,6 +4,7 @@
 #include "../gameapi/gameobject_unk.h"
 #include "../gameapi/headtarget.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/numusic/sfx_id.h"
@@ -250,10 +251,6 @@ void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 b);
 i32 FaceOpponent(GameObject_s *object, nuvec_s *position);
 void SetWeaponOut(GameObject_s *object);
 extern "C" f32 NuFloatRand(NURAND_s *rand);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x0042f4e0
 void FUN_0042f4e0(Zap4e0Obj *obj, i32 unused, i32 pressed) {
@@ -490,8 +487,6 @@ fail:
 }
 
 struct nuvec_s;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 struct Unk42fec0Target {
   char pad0[0x5a];
@@ -565,9 +560,6 @@ extern f32 g_unk009ca98c; // GameShadow probe height
 // GLOBAL: LEGOBATMAN 0x00851338
 extern const f64 g_unk00851338;
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-extern "C" void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height,
                i32 terrain_mask);
@@ -681,7 +673,6 @@ void Player_ClearContext(GameObject_s *obj, i32 mode);
 i32 CannotKill(struct Obj005dfb50 *obj);
 void SlowWeaponIn(GameObject_s *object);
 void FastWeaponIn(GameObject_s *obj, i32 force_sound);
-void NuMtxSetIdentity(numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x0042ffd0
 void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed) {

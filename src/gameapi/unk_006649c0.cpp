@@ -3,6 +3,8 @@
 
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "../nu2api/nusound/nusound_api.h"
@@ -36,8 +38,6 @@ struct GameObject_s;
 void SuperCarry_PickUpBlowUp(GameObject_s *obj);
 void Hint_SetComplete(i32 id);
 
-void NuVecRotateY(void *v, void *v0, i32 a);
-f32 NuVecDistSqr(void *a, void *b, void *d);
 // GLOBAL: LEGOBATMAN 0x00851130
 extern const f64 g_unk00851130;
 // GLOBAL: LEGOBATMAN 0x00ab0648
@@ -47,7 +47,6 @@ extern f32 g_unk0095fd2c[3];
 
 // Nearest valid target in the world's 0x12c-byte entry array, in front of the
 // player (a pickup/grab candidate).
-#include "../nu2api/numath/nuvec.h"
 
 // FUNCTION: LEGOBATMAN 0x00664ab0
 void *FUN_00664ab0(void *world, char *player) {
@@ -67,12 +66,14 @@ void *FUN_00664ab0(void *world, char *player) {
           nuvec_s diff;
           nuvec_s dir;
           f32 radius;
-          f32 d = NuVecDistSqr(entry + 0x40, player + 0x80, &diff);
+          f32 d = NuVecDistSqr((nuvec_s *)(entry + 0x40),
+                               (nuvec_s *)(player + 0x80), &diff);
           g_unk00ab0648 = d < 4.0f;
           if (best > d) {
             radius = *(f32 *)(player + 0x1dc) + (f64)0.35f;
             if (d < radius * radius) {
-              NuVecRotateY(&dir, g_unk0095fd2c, *(u16 *)(player + 0x58));
+              NuVecRotateY(&dir, (nuvec_s *)g_unk0095fd2c,
+                           *(u16 *)(player + 0x58));
               if (diff.x * dir.x + diff.z * dir.z > 0.0f) {
                 best = d;
                 result = entry;
@@ -115,8 +116,6 @@ void Unk_00664c20(char *o, i32 a, i32 *p) {
 }
 
 extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
-void NuMtxPreRotateX(void *m, i32 a);
-void NuMtxPreRotateY(void *m, i32 a);
 void FUN_00686340(void *m, i32 a);
 i32 NuSpecialDrawAt(void *sp, void *mtx);
 
@@ -129,8 +128,10 @@ i32 FUN_00664d00(char *o) {
   NuSpecialGetBounds(sp, &mn, &mx);
   NuMemCpy(m, o, 0x40);
   f32 s = (f32)(*(f32 *)(o + 0xfc) / 10.0 * 360.0);
-  NuMtxPreRotateX(m, (i32)(((i32) * (i8 *)(p + 0x11e) * s * 65536.0) / 360.0));
-  NuMtxPreRotateY(m, (i32)(((i32) * (i8 *)(p + 0x11f) * s * 65536.0) / 360.0));
+  NuMtxPreRotateX((numtx_s *)m,
+                  (i32)(((i32) * (i8 *)(p + 0x11e) * s * 65536.0) / 360.0));
+  NuMtxPreRotateY((numtx_s *)m,
+                  (i32)(((i32) * (i8 *)(p + 0x11f) * s * 65536.0) / 360.0));
   FUN_00686340(m, (i32)(((i32) * (i8 *)(p + 0x120) * s * 65536.0) / 360.0));
   NuSpecialDrawAt(sp, m);
   return 0;
@@ -148,7 +149,6 @@ void GameCam_HitJudder(void);
 i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b,
                       i32 c);
 void FUN_005d9840(void *a, void *b, i32 c, i32 d, i32 e);
-f32 NuVecDist(void *v0, void *v1, void *d);
 i32 ObjHitObj(void *a, void *b, i32 c, i32 d, i32 e, i32 f);
 void NewRumble(void *pad, f32 strength, i32 frames);
 void NewBuzz(void *pad, f32 duration, i32 frames);
@@ -176,7 +176,8 @@ void FUN_00664e00(char *o) {
     do {
       char *t = (char *)*p;
       if (t && (*(u8 *)(t + 0x1fc) & 0x80) && *(u8 *)(t + 0x257) == 0) {
-        dist = NuFabs(NuVecDist(t + 0x80, pos, d));
+        dist = NuFabs(
+            NuVecDist((nuvec_s *)(t + 0x80), (nuvec_s *)pos, (nuvec_s *)d));
         if (dist <
             *(f32 *)((char *)*p + 0x1dc) + *(f32 *)(o + 0xe0) + g_unk008510a8) {
           ObjHitObj(pl, *p, 2, 0, 0, 1);
@@ -191,9 +192,6 @@ void FUN_00664e00(char *o) {
 }
 
 extern u32 g_unk00ab056c, g_unk00ab0570, g_unk00ab0574;
-#include "../nu2api/numath/numtx.h"
-void NuMtxSetIdentity(void *m);
-void NuVecAdd(void *out, void *a, void *b);
 void FUN_00643d10(char *obj, f32 *out, f32 offset);
 
 // FUNCTION: LEGOBATMAN 0x00664f90
@@ -213,8 +211,8 @@ void FUN_00664f90(char *o, f32 *m) {
   posb[0] = q[0];
   posb[1] = q[1];
   posb[2] = q[2];
-  NuMtxSetIdentity(lm);
-  NuMtxSetIdentity(m);
+  NuMtxSetIdentity((numtx_s *)lm);
+  NuMtxSetIdentity((numtx_s *)m);
   src = *(u32 **)(o + 0x9bc);
   ((u32 *)lm)[0] = src[0];
   ((u32 *)lm)[1] = src[1];
@@ -226,14 +224,14 @@ void FUN_00664f90(char *o, f32 *m) {
   ((u32 *)lm)[9] = src[9];
   ((u32 *)lm)[10] = src[10];
   FUN_00643d10(o, off, 0.0f);
-  NuVecAdd(off, off, vec);
+  NuVecAdd((nuvec_s *)off, (nuvec_s *)off, (nuvec_s *)vec);
   if (*(f32 *)(o + 0x98c) >= 0.0f) {
     t = *(f32 *)(o + 0x98c) / *(f32 *)(o + 0x970);
   } else {
     t = 1.0f;
   }
   *(numtx_s *)m = *(numtx_s *)lm;
-  NuMtxPreRotateX(m, (i32)((1.0f - t) * -30.0 * 65536.0 / 360.0));
+  NuMtxPreRotateX((numtx_s *)m, (i32)((1.0f - t) * -30.0 * 65536.0 / 360.0));
   m[12] = t * (off[0] - pos[0]) + pos[0];
   m[13] = t * (off[1] - pos[1]) + pos[1] +
           NuSinApprox((i32)(t * 32768.0)) * g_unk008510a8;
@@ -337,9 +335,6 @@ struct WORLDINFO *WorldInfo_CurrentlyActive(void);
 void *FUN_00664ab0(void *world, char *player);
 void FUN_00664c20(char *o, void *a, i32 b);
 void FUN_0062c880(char *o, void *a, i32 b);
-void NuVecSub(void *out, void *a, void *b);
-void NuVecScale(void *out, void *v, f32 s);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 
 struct Unk665380V3 {
@@ -370,16 +365,18 @@ void FUN_00665380(char *o) {
         i32 ang;
         Hint_SetComplete(g_unk00960eb4);
         GameCam_NewShake(0, g_unk0085158c, g_unk008510a4, g_unk00851120);
-        NuVecSub(v, *(char **)(o + 0x9bc) + 0x58, o + 0x80);
+        NuVecSub((nuvec_s *)v, (nuvec_s *)(*(char **)(o + 0x9bc) + 0x58),
+                 (nuvec_s *)(o + 0x80));
         ang = NuAtan2D(v[0], v[2]);
         *(u16 *)(o + 0x5a) = ang;
         c[1] = c[0] = 0.0f;
         c[2] = g_unk008543e8 - *(f32 *)(o + 0xac);
-        NuVecRotateY(c, c, (u16)ang);
-        NuVecAdd(c, *(char **)(o + 0x9bc) + 0x40, c);
-        NuVecSub(v, c, o + 0x80);
+        NuVecRotateY((nuvec_s *)c, (nuvec_s *)c, (u16)ang);
+        NuVecAdd((nuvec_s *)c, (nuvec_s *)(*(char **)(o + 0x9bc) + 0x40),
+                 (nuvec_s *)c);
+        NuVecSub((nuvec_s *)v, (nuvec_s *)c, (nuvec_s *)(o + 0x80));
         v[1] = 0.0f;
-        NuVecScale(v, v, g_unk0086e9ec);
+        NuVecScale((nuvec_s *)v, (nuvec_s *)v, g_unk0086e9ec);
         *(Unk665380V3 *)(o + 0x68) = *(Unk665380V3 *)v;
       }
       if (*(u8 *)(o + 0x9d9) == 1) {

@@ -4,6 +4,7 @@
 #include "../gameapi/sfx_unk.h"
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -128,7 +129,6 @@ extern "C" void g_unk004018c0(void);
 CC_Part_s *AddPart(CC_AddPart_s *part);
 u32 ObjHitObj_Flags(void *obj);
 int NuSpecialExistsFn(nuhspecial_s *sp);
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x0043ab10
 void CreateCrateDebrisPart(CC_Obj_s *obj, f32 y_offset, f32 arg3) {

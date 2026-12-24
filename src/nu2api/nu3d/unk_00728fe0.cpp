@@ -1,6 +1,7 @@
 // nu2api/nu3d, file unknown: NuMotionFilterGen::destroyResources (RTTI
 // vtable 0x89842c slot 2; Mac releases four shader handles).
 
+#include "../numath/nuvec_api.h"
 #include <stdlib.h>
 
 #include "../nucore/common.h"
@@ -42,7 +43,6 @@ void FUN_006e84a0();
 void Unk_006fceb0();
 void FUN_006ea620();
 struct nuvec_s;
-float NuVecNorm(nuvec_s *out, nuvec_s *v);
 void Unk_006e5f60();
 i32 Unk_006e5eb0();
 void Unk_006e5fc0();

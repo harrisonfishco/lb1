@@ -3,6 +3,7 @@
 
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
@@ -135,10 +136,6 @@ void *TightRopes_ReserveBufferSpace(void *world_ptr) {
   return world->tightropes;
 }
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-f32 NuVecMag(nuvec_s *v);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-
 // FUNCTION: LEGOBATMAN 0x00649a20
 static void TightRope_Reset(TIGHTROPE *rope) {
   NuVecSub(&rope->dir, &rope->end, &rope->position);
@@ -192,7 +189,6 @@ struct Unk649b90World {
   i32 rope_count;
 };
 extern f32 g_unk00851344;
-extern "C" f32 NuVecDistSqr(void *a, void *b, void *d);
 
 // FUNCTION: LEGOBATMAN 0x00649b90
 char *FUN_00649b90(void *pos, Unk649b90World *world, i32 *out_j, f32 *out_d) {
@@ -202,7 +198,7 @@ char *FUN_00649b90(void *pos, Unk649b90World *world, i32 *out_j, f32 *out_d) {
   i32 best_j = -1;
   for (i32 i = 0; i < world->rope_count; i++, rope += 0x64) {
     for (i32 j = 0; j < 2; j++) {
-      f32 d = NuVecDistSqr(pos, rope + j * 0xc, 0);
+      f32 d = NuVecDistSqr((nuvec_s *)pos, (nuvec_s *)(rope + j * 0xc), 0);
       if (d < best_d) {
         best_d = d;
         best = rope;
@@ -218,8 +214,6 @@ char *FUN_00649b90(void *pos, Unk649b90World *world, i32 *out_j, f32 *out_d) {
   }
   return best;
 }
-
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 // FUNCTION: LEGOBATMAN 0x00649c50
 TIGHTROPE *FUN_00649c50(char *o, WORLDINFO_s *world, nuvec_s *position) {
@@ -416,7 +410,6 @@ struct Unk64a130World {
   TIGHTROPE *ropes;
   i32 count;
 };
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 // GLOBAL: LEGOBATMAN 0x00966a78
 extern u16 *g_unk00966a78;
 // GLOBAL: LEGOBATMAN 0x00966a7c
@@ -431,14 +424,7 @@ extern numtx_s numtx_identity;
 extern i16 g_unk00961a88;
 // GLOBAL: LEGOBATMAN 0x009618d0
 extern i16 LEGOACT_FALL;
-void NuMtxSetRotationX(numtx_s *m, i32 a);
-void NuMtxRotateY(numtx_s *m, i32 a);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
-void NuVecAddScale(nuvec_s *v, nuvec_s *v0, nuvec_s *v1, f32 k);
 void MtxCalcCheapFaceY(f32 *m, f32 *pos);
 void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
 void NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
@@ -735,7 +721,6 @@ ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 // GLOBAL: LEGOBATMAN 0x008514cc
 extern const f32 g_unk008514cc;
 
@@ -804,7 +789,6 @@ u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 void Unk005cf920(char *obj);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 // GLOBAL: LEGOBATMAN 0x00961a7c
 extern i16 g_unk00961a7c;
 // GLOBAL: LEGOBATMAN 0x00961a80
@@ -900,11 +884,7 @@ extern void *WORLD;
 void GameObjectOrigin(GameObject_s *object);
 
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 RotDiff(u16 current, u16 target);
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 angle);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void Hint_SetComplete(i32 id);
 extern i16 g_unk00961a7c, g_unk00961a80, g_unk00961ad4, g_unk00961b1c;
@@ -1025,12 +1005,9 @@ struct Unk64b630Cam;
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 void ResetAnimPacket(void *packet, i32 animation);
+void ResetAnimPacket(void *packet, i32 animation);
 void PlayJumpSfx(void *object_, i32 type);
-f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 i32 RotDiff(u16 current, u16 target);
-extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 angle);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 void Hint_SetComplete(i32 id);
 TIGHTROPE *FUN_00649c50(char *o, void *world, nuvec_s *pos);

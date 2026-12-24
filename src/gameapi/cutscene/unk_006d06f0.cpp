@@ -8,6 +8,7 @@
 #include "../../nu2api/nucore/numem.h"
 #include "../../nu2api/nucore/nustring.h"
 #include "../../nu2api/numath/numtx.h"
+#include "../../nu2api/numath/numtx_api.h"
 #include "../../nu2api/numath/numtx_inline_unk.h"
 #include "cutscene_types.h"
 #include <stddef.h>
@@ -65,7 +66,6 @@ struct CutLocState_s {
   i32 index; // 0x4
 };
 extern void (*ReleaseLocatorVfxFn)(i32);
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 void DebFreeInstantly(i32 *p);
 
 struct CutRigidAnim_s;

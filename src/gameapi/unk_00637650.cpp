@@ -36,6 +36,7 @@ void Unk_InlineUser_unk_00637650(f32 *v, f32 a, i32 i) {
 #include "gameobject_unk.h"
 
 #include "../nu2api/numath/nuvec.h"
+#include "../nu2api/numath/nuvec_api.h"
 
 // TCS layout, from saga-pc legoapi/actions/character/tagging.h
 typedef struct tag_transfer_s { // size 0x38
@@ -106,7 +107,6 @@ extern i32 g_unk00ace068;
 extern TagWorld00637c00 *WORLD;
 
 i32 Collection_Got(i32 id);
-f32 NuVecDistSqr(NUVEC *a, NUVEC *b, NUVEC *d);
 struct Unk637a70Info {
   i32 pad0[2];
   u64 f8;
@@ -123,7 +123,6 @@ extern char *g_unk00ab364c;
 extern f32 g_unk00965488;
 extern const f32 g_unk0086e0c8;
 extern char *Player[];
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 // GLOBAL: LEGOBATMAN 0x00960544
 extern i32 g_unk00960544;

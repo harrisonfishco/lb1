@@ -3,6 +3,8 @@
 
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/nutrig.h"
 #include "../nu2api/numath/nutrig_unk.h"
 #include "gizmo_unk.h"
@@ -158,10 +160,6 @@ static void SecurityDoor_GetCurrentPosAndYRot(PosRotView *o, f32 *pos,
   }
 }
 
-extern "C" void NuMtxSetTranslation(void *m, void *v);
-extern "C" void NuMtxTranslate(void *m, void *v);
-extern "C" void NuMtxRotateY(void *m, i32 a);
-extern "C" void NuMtxMul(void *m, void *m0, void *m1);
 void EvalAnim(void *special, f32 frame, void *matrix, i32 flags);
 
 struct Unk629950Type {
@@ -208,9 +206,9 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
   char *m = (char *)door;
   SecurityDoor_GetCurrentPosAndYRot((PosRotView *)door, &pos.x, &rot);
   if (DT.anim0 != -1) {
-    NuMtxSetTranslation(m, &v);
-    NuMtxRotateY(m, (u16)rot);
-    NuMtxTranslate(m, &pos);
+    NuMtxSetTranslation((numtx_s *)m, &v);
+    NuMtxRotateY((numtx_s *)m, (u16)rot);
+    NuMtxTranslate((numtx_s *)m, &pos);
   }
   {
     i16 a = DT.anim3;
@@ -219,9 +217,9 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
       v.x = DT.b[0];
       v.y = DT.b[1];
       v.z = DT.b[2];
-      NuMtxTranslate(m + 0xc0, &v);
-      NuMtxRotateY(m + 0xc0, (u16)rot);
-      NuMtxTranslate(m + 0xc0, &pos);
+      NuMtxTranslate((numtx_s *)(m + 0xc0), &v);
+      NuMtxRotateY((numtx_s *)(m + 0xc0), (u16)rot);
+      NuMtxTranslate((numtx_s *)(m + 0xc0), &pos);
     }
   }
   {
@@ -231,9 +229,9 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
       v.x = -DT.b[0];
       v.y = DT.b[1];
       v.z = DT.b[2];
-      NuMtxTranslate(m + 0x100, &v);
-      NuMtxRotateY(m + 0x100, (u16)rot);
-      NuMtxTranslate(m + 0x100, &pos);
+      NuMtxTranslate((numtx_s *)(m + 0x100), &v);
+      NuMtxRotateY((numtx_s *)(m + 0x100), (u16)rot);
+      NuMtxTranslate((numtx_s *)(m + 0x100), &pos);
     }
   }
   {
@@ -244,15 +242,16 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
         v.x = DT.a[0] - DT.b[0];
         v.y = DT.a[1] - DT.b[0];
         v.z = DT.a[2] - DT.b[0];
-        NuMtxTranslate(m + 0x40, &v);
-        NuMtxMul(m + 0x40, m + 0x40, m + 0xc0);
+        NuMtxTranslate((numtx_s *)(m + 0x40), &v);
+        NuMtxMul((numtx_s *)(m + 0x40), (numtx_s *)(m + 0x40),
+                 (numtx_s *)(m + 0xc0));
       } else {
         v.x = DT.a[0];
         v.y = DT.a[1];
         v.z = DT.a[2];
-        NuMtxTranslate(m + 0x40, &v);
-        NuMtxRotateY(m + 0x40, (u16)rot);
-        NuMtxTranslate(m + 0x40, &pos);
+        NuMtxTranslate((numtx_s *)(m + 0x40), &v);
+        NuMtxRotateY((numtx_s *)(m + 0x40), (u16)rot);
+        NuMtxTranslate((numtx_s *)(m + 0x40), &pos);
       }
     }
   }
@@ -264,15 +263,16 @@ static void FUN_00629950(SECURITYDOOR *door, Unk629950World *world, f32 frame_a,
         v.x = -DT.a[0] - -DT.b[0];
         v.y = DT.a[1] - DT.b[1];
         v.z = DT.a[2] - DT.b[2];
-        NuMtxTranslate(m + 0x80, &v);
-        NuMtxMul(m + 0x80, m + 0x80, m + 0x100);
+        NuMtxTranslate((numtx_s *)(m + 0x80), &v);
+        NuMtxMul((numtx_s *)(m + 0x80), (numtx_s *)(m + 0x80),
+                 (numtx_s *)(m + 0x100));
       } else {
         v.x = -DT.a[0];
         v.y = DT.a[1];
         v.z = DT.a[2];
-        NuMtxTranslate(m + 0x80, &v);
-        NuMtxRotateY(m + 0x80, (u16)rot);
-        NuMtxTranslate(m + 0x80, &pos);
+        NuMtxTranslate((numtx_s *)(m + 0x80), &v);
+        NuMtxRotateY((numtx_s *)(m + 0x80), (u16)rot);
+        NuMtxTranslate((numtx_s *)(m + 0x80), &pos);
       }
     }
   }
@@ -430,8 +430,6 @@ extern i16 g_unk00961af4;
 extern i16 g_unk00961b04;
 // GLOBAL: LEGOBATMAN 0x00961b08
 extern i16 g_unk00961b08;
-void NuVecRotateY(void *v, void *v0, i32 a);
-void NuVecAdd(void *out, void *a, void *b);
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(void *object, void *position, f32 probe_height, i32 a);
 void FindAnglesZX(void *normal, u16 *x_rotation, u16 *z_rotation);
@@ -470,8 +468,10 @@ static void FUN_00629fa0(char *o) {
   *(f32 *)(o + 0x178) = 0.0f;
   *(f32 *)(o + 0x174) = 0.0f;
   *(f32 *)(o + 0x17c) = g_unk008510bc;
-  NuVecRotateY(o + 0x174, o + 0x174, *(u16 *)(o + 0x16a));
-  NuVecAdd(o + 0x174, o + 0x174, o + 0x150);
+  NuVecRotateY((nuvec_s *)(o + 0x174), (nuvec_s *)(o + 0x174),
+               *(u16 *)(o + 0x16a));
+  NuVecAdd((nuvec_s *)(o + 0x174), (nuvec_s *)(o + 0x174),
+           (nuvec_s *)(o + 0x150));
   NewTerrPlatformsOff();
   shadow = GameShadow(0, o + 0x174, g_unk009ca98c, -1);
   i = 0;
@@ -943,7 +943,6 @@ struct Unk62acf0World {
   Unk62acf0List *list;
 };
 extern const f32 g_unk00851344;
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 struct numtx_s;
 struct nuhspecial_s;
@@ -960,8 +959,6 @@ i32 FUN_00401c58(char *model, void *animation, void *matrix, void *secondary,
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
-void NuMtxPreRotateY(numtx_s *m, i32 a);
-void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 extern const f32 g_unk00850fac;
 extern const f32 g_unk008510a4;
@@ -970,7 +967,6 @@ extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00a96028
 extern f32 g_unk00a96028;
 
-#include "../nu2api/numath/numtx.h"
 struct Unk62adf0AnimPacket {
   u32 data[0x12];
 };

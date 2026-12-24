@@ -3,6 +3,7 @@
 
 #include "../nu2api/numath/nuinline_unk.h"
 #include "../nu2api/numath/nutrig_unk.h"
+#include "../nu2api/numath/nuvec_api.h"
 #include "../nu2api/numusic/sfx_id.h"
 
 // FUNCTION: LEGOBATMAN 0x006573a0
@@ -277,9 +278,6 @@ struct PulsePlayer {
 i32 GizmoGetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-float NuVecNorm(nuvec_s *out, nuvec_s *v);
 struct GameObject_s;
 i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, int damage, int a,
               int b, int c);

@@ -5,6 +5,7 @@
 #include "../nu2api/nu3d/pc/pc_types.h"
 #include "../nu2api/nucore/common.h"
 #include "../nu2api/nucore/nustring.h"
+#include "../nu2api/numath/nuvec_api.h"
 
 struct SCOREMULTIPLIER_s {
   u8 pad00[0xa];
@@ -47,10 +48,6 @@ struct ADDGAMEMSG {
 };
 extern ADDGAMEMSG AddGameMsg_Default;
 void *AddGameMsg(ADDGAMEMSG *message);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x00635b70
 void ScoreMultiplier_DrawGameMessage(GameObject_s *object,

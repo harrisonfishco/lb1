@@ -7,6 +7,7 @@
 #include "../gameapi/gizmo_unk.h"
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig.h"
@@ -19,10 +20,6 @@
 
 // TCS layout, from saga-pc nu2api/numath/nuang.h
 typedef i32 NUANG;
-
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
-
-void NuVecRotateZ(NUVEC *out, NUVEC *input, NUANG angle);
 
 struct Unk43d5b0 {
   char pad0[0x50];
@@ -279,7 +276,6 @@ struct Unk43d9d0Obj {
 };
 extern f32 FRAMETIME;
 extern Unk43d9d0World *g_unk43d9d0World;
-void NuMtxRotateZ(void *m, i32 a);
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos,
                                                   i32 count, f32 time, i32 a,
                                                   i32 b, i32 c);
@@ -290,7 +286,7 @@ static void FUN_0043d9d0(Unk43d9d0Obj *o, f32 f) {
   t[0] = o->dx * f + o->px;
   t[1] = o->dy * f + o->py;
   t[2] = o->dz * f + o->pz;
-  NuMtxRotateZ(o, o->f140);
+  NuMtxRotateZ((numtx_s *)o, o->f140);
   o->px = t[0];
   o->py = t[1];
   o->pz = t[2];
@@ -302,7 +298,6 @@ static void FUN_0043d9d0(Unk43d9d0Obj *o, f32 f) {
 static i32 g_unk0093ae68 = 200000;
 extern f32 g_unk0093af4c;
 extern f32 g_unk0093af50[];
-void NuMtxPreTranslate(void *m, void *t);
 extern "C" void AddVariableShotDebrisEffectTimed3(i32 effect, void *pos,
                                                   f32 *vec, i32 count, f32 time,
                                                   i32 a, i32 b);
@@ -312,7 +307,7 @@ void FUN_0043da90(Unk43d9d0Obj *o, f32 f) {
   f32 v[3];
   *(i32 *)((char *)o + 0x134) = g_unk0093ae68;
   o->f140 = (u16)((f32)g_unk0093ae68 * FRAMETIME);
-  NuMtxPreTranslate(o, g_unk0093af50);
+  NuMtxPreTranslate((numtx_s *)o, (nuvec_s *)g_unk0093af50);
   FUN_0043d9d0(o, f);
   v[0] = o->dx * g_unk0093af4c;
   v[1] = o->dy * g_unk0093af4c;
@@ -468,13 +463,11 @@ extern void *g_unk009ca900;
 extern "C" {
 void EvalModelAnim(void *model, void *packet, void *world, numtx_s *joints,
                    void *a, void *b, void *c, u32 layer_mask);
-void NuMtxMul(numtx_s *out, numtx_s *a, numtx_s *b);
 void *AddPart(KnPartParams *params);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 }
 struct nuhspecial_s;
 static f32 NuSinApprox(i32 angle);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 u64 Cheats_CheckFlags(u64 flags);
 void PartStop_Flickerer(void *);
 void FUN_005f7bb0(void *);
@@ -710,7 +703,6 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
 
 extern nuvec_s g_unk0095fd20;
 extern nuvec_s v000;
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 void PlaySfx(char *name, nuvec_s *position);
 
 // from saga-pc legogame/game_obj.cpp (KillParts_TIEFIGHTER)
@@ -1815,7 +1807,6 @@ extern GameObject_s *g_unk00ab364c;
 extern GameObject_s *Player[8];
 // GLOBAL: LEGOBATMAN 0x00960528
 extern i32 g_unk00960528;
-float NuVecNorm(f32 *out, f32 *v);
 i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
 void APIObjectCollisions(i32 count, APIOBJECT_s **objects, nuvec_s *minimums,
                          nuvec_s *maximums,
@@ -1943,7 +1934,7 @@ void CollideGameObjects(WORLDINFO_s *world) {
           direction.y = 0.0f;
           direction.z = object->collision_position.z -
                         selected_player->collision_position.z;
-          NuVecNorm(&direction.x, &direction.x);
+          NuVecNorm((nuvec_s *)&direction.x, (nuvec_s *)&direction.x);
           object->movement_direction_x = direction.x;
           object->movement_direction_z = direction.z;
         }
@@ -2360,7 +2351,6 @@ void PlaySfx(char *name, nuvec_s *position);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
 i32 TagCode(GameObject_s *to, GameObject_s *from, i32 a, i32 b, i32 c);
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 #define UGO_GAME(object) ((GameObject_s *)(object))
 
@@ -4399,8 +4389,6 @@ void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum,
   }
 }
 
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
 // from saga-pc legoapi/players.cpp (FindNearestPlayerToVec)
 // FUNCTION: LEGOBATMAN 0x005c2110
 bool FindNearestPlayerToVec(nuvec_s *position, GameObject_s **found,
@@ -4936,8 +4924,6 @@ i32 Player_HasFastMech(GameObject_s *object) {
     return 1;
   return 0;
 }
-
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x005c2e50
 i32 ActivePlayerInRange(nuvec_s *position, float range_squared,
@@ -5525,8 +5511,6 @@ struct IDProj {
   void Unk005c4550(f32 *screen, f32 x, f32 y, f32 z);
 };
 
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-
 // FUNCTION: LEGOBATMAN 0x005c40b0
 void IDProj::Unk005c40b0(f32 *out, f32 *in) {
   f32 len = e[0] * e[0] + e[1] * e[1] + e[2] * e[2];
@@ -5538,7 +5522,7 @@ void IDProj::Unk005c40b0(f32 *out, f32 *in) {
     NuVecScaleInline(a, c, in[0]);
     NuVecAddInline(p, a, v);
     NuVecSubInline(v, g, p);
-    NuVecNorm(v, v);
+    NuVecNorm((nuvec_s *)v, (nuvec_s *)v);
     f32 inv = 1.0f / NuVecDotInline(v, e);
     NuVecScaleInline(v, v, inv);
     __declspec(align(16)) f32 r[4];
@@ -5574,7 +5558,7 @@ void IDProj::Unk005c4310(f32 *out, f32 x, f32 y, f32 z) {
     NuVecScaleInline(a, c2, x);
     NuVecAddInline(p, a, v);
     NuVecSubInline(v, g2, p);
-    NuVecNorm(v, v);
+    NuVecNorm((nuvec_s *)v, (nuvec_s *)v);
     f32 inv = 1.0f / NuVecDotInline(v, e2);
     NuVecScaleInline(v, v, inv);
     NuVecAddInline(a, pos2, p);
@@ -6004,7 +5988,7 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
     if (0.0f == d.x && 0.0f == d.y && 0.0f == d.z) {
       continue;
     }
-    NuVecNorm(&d.x, &d.x);
+    NuVecNorm((nuvec_s *)&d.x, (nuvec_s *)&d.x);
     d.w = 1.0f;
     dir = d;
     if (aspect) {
@@ -6600,8 +6584,6 @@ void InteractiveDisplay::Render() { RenderWhiteNoise(1.0f); }
 // GLOBAL: LEGOBATMAN 0x009607d0
 extern f32 g_unk009607d0[3];
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, f32 *a, f32 *b);
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
-void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void GetUnk716ae0(nuvec_s *out);
 

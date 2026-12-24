@@ -3,6 +3,7 @@
 
 #include "../nu2api/nucore/nustring.h"
 #include "../nu2api/numath/nuinline_unk.h"
+#include "../nu2api/numath/numtx_api.h"
 #include "../nu2api/numath/numtx_inline_unk.h"
 #include "../nu2api/numath/nurand.h"
 #include "../nu2api/numath/nutrig_unk.h"
@@ -338,7 +339,6 @@ void Unk_InlineUser_00633e40(u8 *codes, i32 *out) {
   out[0] = FindPickupTypeIndex(codes[0]);
   out[1] = FindPickupTypeIndex(codes[1]);
 }
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 // FUNCTION: LEGOBATMAN 0x00633e70
 Unk_WorldInfo5220Entry *FUN_00633e70(WORLDINFO_s *world, nuvec_s *position,
@@ -393,11 +393,6 @@ struct Unk633ef0Level {
 };
 #include "../nu2api/numath/nuvec.h"
 f32 NuFmod(f32 a, f32 b);
-void NuMtxSetScale(numtx_s *m, nuvec_s *s);
-void NuMtxMulR(numtx_s *out, numtx_s *a, numtx_s *b);
-void NuMtxPreScaleU(numtx_s *m, f32 s);
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void FUN_007328a0(f32 *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 i32 FUN_0073c990(f32 v);
