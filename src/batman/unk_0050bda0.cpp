@@ -442,10 +442,10 @@ static __forceinline i32 Unk0050cc30AreaSeen(WORLDINFO_s *world_, void *area) {
               ->p1698->area_mask) != 0;
 }
 
-// STUB: LEGOBATMAN 0x0050cc30
+// FUNCTION: LEGOBATMAN 0x0050cc30
 void FUN_0050cc30(WORLDINFO_s *world_) {
   i32 i;
-  nuvec_s *pos;
+  nuvec_s *pos = 0;
   i32 tile;
   i32 on[2];
   g_unk009cf402 = 0;
@@ -461,16 +461,16 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
     for (i = 0; i < g_disco009cf3bc.count; i++) {
       g_disco009cf3bc.tile[i] = 4;
     }
-    g_disco009cf3bc.timer += FRAMETIME;
+    g_disco009cf3bc.timer = g_disco009cf3bc.timer + FRAMETIME;
     break;
   case 1:
     tile = -1;
-    pos = 0;
     for (i = 0; i < 2; i++) {
       i32 old = g_disco009cf3bc.tile[g_disco009cf3bc.select[i]];
       g_disco009cf3bc.tile[g_disco009cf3bc.select[i]] = 1;
       on[i] = 0;
-      if (g_disco009cf3bc.select[0] != -1 && g_disco009cf3bc.select[1] != -1) {
+      if ((u8)g_disco009cf3bc.select[0] != 0xff &&
+          (u8)g_disco009cf3bc.select[1] != 0xff) {
         pos = NuSpecialGetPos(
             (nuhspecial_s *)&g_9cf0bc[g_disco009cf3bc.select[i]]);
       }
@@ -515,7 +515,7 @@ void FUN_0050cc30(WORLDINFO_s *world_) {
       }
       break;
     }
-    g_disco009cf3bc.timer += FRAMETIME;
+    g_disco009cf3bc.timer = g_disco009cf3bc.timer + FRAMETIME;
     if (g_disco009cf3bc.timer > g_unk0094582c) {
       g_disco009cf3bc.timer = 0.0f;
       for (i = 0; i < 2; i++) {

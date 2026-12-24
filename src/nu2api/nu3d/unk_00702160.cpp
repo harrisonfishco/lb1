@@ -406,7 +406,7 @@ static __forceinline void Unk702e00Lerp9(f32 *d, f32 *a, f32 *b, f32 wa,
 // Trilinear sample of a lighting grid: transforms the point into grid space,
 // picks the 8 surrounding 16-byte cells (three colour triples + a mask each),
 // blends the cell pairs along x, then along z, then along y, into out[9].
-// STUB: LEGOBATMAN 0x00702e00
+// FUNCTION: LEGOBATMAN 0x00702e00
 void FUN_00702e00(char *view, f32 *v, f32 *out) {
   Unk702b80View *a = (Unk702b80View *)view;
   f32 p[3];
@@ -427,14 +427,15 @@ void FUN_00702e00(char *view, f32 *v, f32 *out) {
   fr[2] = p[2] - (f32)(i32)p[2];
   corner = FUN_00702d90(fr, idx);
   cells[0] = a->f98 + idx * 16;
-  cells[2] = a->f98 + (idx + 1) * 16;
   cells[1] = a->f98 + (idx + a->f90 * a->f94) * 16;
+  cells[2] = a->f98 + (idx + 1) * 16;
   cells[3] = a->f98 + (idx + a->f90 * a->f94 + 1) * 16;
   cells[4] = a->f98 + (idx + a->f94) * 16;
   cells[5] = a->f98 + (idx + (a->f90 + 1) * a->f94) * 16;
   cells[6] = a->f98 + (idx + a->f94 + 1) * 16;
   cells[7] = a->f98 + (idx + (a->f90 + 1) * a->f94 + 1) * 16;
-  u32 m = FUN_007023a0(&corner, (u32 *)(cells[corner] + 0xc));
+  i32 face = corner;
+  u8 m = FUN_007023a0(&face, (u32 *)(cells[corner] + 0xc));
   u8 f1 = m & 2;
   u8 f0 = m & 1;
   FUN_00702480(cells[0], cells[1], fr, &f0, &f1, &o1[0], &o1[3], &o1[6]);

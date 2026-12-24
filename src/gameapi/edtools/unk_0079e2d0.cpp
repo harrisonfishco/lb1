@@ -283,10 +283,29 @@ struct EdSubSystemList {
   i32 count;
 };
 
+// The flag word of an editor class, an object or a stream, tested bit by bit.
+struct EdFlagBits {
+  u32 unknown_0 : 22;
+  u32 not_in_state : 1; // 0x400000, for a stream: this is a state stream
+  u32 unknown_23 : 2;
+  u32 named : 1;      // 0x2000000, the object is found by name
+  u32 clone_only : 1; // 0x4000000
+  u32 unknown_27 : 1;
+  u32 not_in_file : 1; // 0x10000000
+  u32 unknown_29 : 3;
+};
+union EdFlags {
+  i32 value;
+  EdFlagBits bits;
+};
+
 // LB1 theRegistry class table entry, 0x28 bytes.
 struct EdClassEntry {
-  char *name;             // 0x00
-  i32 flags;              // 0x04
+  char *name; // 0x00
+  union {
+    i32 flags; // 0x04
+    EdFlagBits flag_bits;
+  };
   u32 unknown_08;         // 0x08
   u32 members[6];         // 0x0c
   void *object_interface; // 0x24
@@ -905,7 +924,10 @@ public:
   i32 layer;                      // 0x14
   MemoryBuffer *memory_buffer;    // 0x18
   MemoryBuffer *secondary_buffer; // 0x1c
-  i32 flags;                      // 0x20
+  union {
+    i32 flags; // 0x20
+    EdFlagBits flag_bits;
+  };
 };
 
 class EdOutputStream : public EdStream {
@@ -1061,7 +1083,10 @@ struct EdClass;
 
 struct EdClass { // size 0x28
   char *name;
-  i32 flags;
+  union {
+    i32 flags;
+    EdFlagBits flag_bits;
+  };
   u32 unknown_08;
   CSList<EdRef> members;  // 0x0c
   u32 unknown_18[3];      // 0x18
@@ -2852,12 +2877,12 @@ extern i32 g_unk02a125e0;
 static inline i32 EdStreamIncludesClass(EdStream &stream,
                                         EdClassEntry *object_class) {
   i32 result = 1;
-  if (stream.flags & 0x400000) {
-    if (object_class->flags & 0x400000) {
+  if (stream.flag_bits.not_in_state) {
+    if (object_class->flag_bits.not_in_state) {
       result = 0;
     }
   } else {
-    if (object_class->flags & 0x10000000) {
+    if (object_class->flag_bits.not_in_file) {
       result = 0;
     }
     if ((i32)object_class->unknown_08 != stream.layer) {
@@ -3831,9 +3856,9 @@ NotifyCreateClassObject(void *object, EdClass *object_class, i32 flags) {
   }
 }
 
-// STUB: LEGOBATMAN 0x007a3b70
+// FUNCTION: LEGOBATMAN 0x007a3b70
 void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
-  i32 object_flags;
+  EdFlags object_flags;
   i32 layer_mask;
   char object_name[256];
   i32 object_count;
@@ -3886,7 +3911,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
           continue;
         }
         stream.BeginBlock("Object");
-        object_flags = 0;
+        object_flags.value = 0;
         object_class->GetAttributeData(object, 1, g_unk02a125e0, &object_flags,
                                        0);
         stream.SerialiseBuffer(&object_flags, sizeof(object_flags), 1);
@@ -3894,8 +3919,7 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
         object_class->GetAttributeData(object, 0x200, g_unk02a125d8,
                                        &layer_mask, 0);
         stream.SerialiseBuffer(&layer_mask, sizeof(layer_mask), 1);
-        if ((object_flags & 0x2000000) != 0 ||
-            (object_class->flags & 0x4000000) != 0) {
+        if (object_flags.bits.named || object_class->flag_bits.clone_only) {
           object_class->GetAttributeData(object, 4, g_unk02a125f0, object_name,
                                          sizeof(object_name));
           stream.SerialiseString(object_name, sizeof(object_name));
@@ -3937,10 +3961,10 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
               if (layer_mask != 0 && (unknown_0c & layer_mask) == 0) {
                 unknown_10[0]++;
               } else {
-                if (object_flags & 0x2000000) {
+                if (object_flags.bits.named) {
                   stream.SerialiseString(object_name, sizeof(object_name));
                   object = object_class->FindObject(object_name);
-                } else if (object_class->flags & 0x4000000) {
+                } else if (object_class->flag_bits.clone_only) {
                   stream.SerialiseString(object_name, sizeof(object_name));
                   object = object_class->FindObject(object_name);
                   object = object != NULL
@@ -3979,10 +4003,10 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
             for (object_index = 0; object_index < object_count;
                  object_index++) {
               stream.SerialiseBuffer(&object_flags, sizeof(object_flags), 1);
-              if (object_flags & 0x2000000) {
+              if (object_flags.bits.named) {
                 stream.SerialiseString(object_name, sizeof(object_name));
                 object = object_class->FindObject(object_name);
-              } else if (object_class->flags & 0x4000000) {
+              } else if (object_class->flag_bits.clone_only) {
                 stream.SerialiseString(object_name, sizeof(object_name));
                 object = object_class->FindObject(object_name);
                 object =
@@ -4175,9 +4199,15 @@ static __forceinline void Unk007a46d0ElementSet(D3DVERTEXELEMENT9 *element,
   element->UsageIndex = usage_index;
 }
 
+// Looks a key up in the vertex declaration table.
+static __forceinline Unk007a4660Entry *Unk007a46d0Find(Unk007a4660Entry key,
+                                                       u8 *found) {
+  return Unk_007a4660(&key, g_unk02a141b0, g_unk02a141a8, found);
+}
+
 // Returns the cached vertex declaration for a vertex format descriptor,
 // building it on first use.
-// STUB: LEGOBATMAN 0x007a46d0
+// FUNCTION: LEGOBATMAN 0x007a46d0
 i32 FUN_007a46d0(i32 a, i32 b) {
   u32 descriptor = a;
   i32 *stride = (i32 *)b;
@@ -4186,8 +4216,7 @@ i32 FUN_007a46d0(i32 a, i32 b) {
   key.unknown_04 = 0;
   key.unknown_08 = 0;
   key.key = descriptor;
-  Unk007a4660Entry *record =
-      Unk_007a4660(&key, g_unk02a141b0, g_unk02a141a8, &found);
+  Unk007a4660Entry *record = Unk007a46d0Find(key, &found);
   if (!found) {
     D3DVERTEXELEMENT9 elements[24];
     i32 position;

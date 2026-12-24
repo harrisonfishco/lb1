@@ -682,7 +682,7 @@ struct StatusArea64;
 extern StatusArea64 *g_unk00aca554;
 extern u8 *g_unk00ad11c0;
 extern u8 *g_unk00aca594;
-extern u32 g_unk00ad18a8;
+extern StatusPacket64d2c0 g_unk00ad18a8;
 extern f32 STATSPOSY;
 extern f32 g_unk00ad1258;
 extern f32 g_unk00ad127c;
@@ -744,6 +744,7 @@ extern i32 g_unk00ad1270;
 #define STATUS_EPISODE(i) (((StatusEpisode64d2c0 *)g_unk00ad11c0)[i])
 #define STATUS_SAVE ((StatusAreaSave64d2c0 *)g_unk00aca594)
 #define STATUS_WORLD ((StatusWorld64d2c0 *)g_unk00960894)
+#define STATUS_PLAYER(i) ((StatusInitObject64d2c0 *)Player[i])
 
 static __forceinline void StatusAddStage(StatusPacket64d2c0 *p, i32 type,
                                          i32 gold) {
@@ -759,9 +760,9 @@ static __forceinline void StatusFinishStages(StatusPacket64d2c0 *p) {
   NextStatusStage((StatusPacket64 *)p);
 }
 
-// STUB: LEGOBATMAN 0x0064d2c0
+// FUNCTION: LEGOBATMAN 0x0064d2c0
 void FUN_0064d2c0(void *world) {
-  StatusPacket64d2c0 *p = (StatusPacket64d2c0 *)&g_unk00ad18a8;
+  StatusPacket64d2c0 *p = &g_unk00ad18a8;
   i32 i;
   i32 area;
   i32 episode;
@@ -785,12 +786,11 @@ void FUN_0064d2c0(void *world) {
   g_unk00ad12a8 = 0;
   if (netclient == 0) {
     for (i = 0; i < 2; ++i) {
-      StatusInitObject64d2c0 *object = (StatusInitObject64d2c0 *)Player[i];
-      if (object != 0) {
-        p->player_models[i] = object->id;
-        p->player_active[i] = (u8)((object->flags >> 7) & 1);
-        if (object->coin_packet != 0) {
-          p->coins_remaining[i] = *object->coin_packet;
+      if (Player[i] != 0) {
+        p->player_models[i] = STATUS_PLAYER(i)->id;
+        p->player_active[i] = (u8)((STATUS_PLAYER(i)->flags >> 7) & 1);
+        if (STATUS_PLAYER(i)->coin_packet != 0) {
+          p->coins_remaining[i] = *STATUS_PLAYER(i)->coin_packet;
           ++p->status_flags;
         } else {
           p->coins_remaining[i] = 0;
@@ -2061,7 +2061,6 @@ extern i32 g_unk0085ad44;
 extern i32 g_unk00ab0950;
 extern i32 g_unk0096030c;
 extern i32 g_unk00ad1a10;
-extern u32 g_unk00ad18a8;
 float NuFmod(float a, float b);
 void NuRndrEndScene(void);
 extern "C" void NuRndrBeginScene(i32 hint);
@@ -2319,7 +2318,7 @@ void FUN_005a57d0(void);
 void InitChallenge(i32 area);
 void InitMission(MISSIONSYS *system, i32 index);
 void FUN_00535b70(void);
-extern u32 g_unk00ad18a8, g_unk00ad18b0, g_unk00ad1964;
+extern u32 g_unk00ad18b0, g_unk00ad1964;
 
 // FUNCTION: LEGOBATMAN 0x00650410
 void FUN_00650410(i32 choice) {
@@ -2387,14 +2386,14 @@ void FUN_00650410(i32 choice) {
 // FUNCTION: LEGOBATMAN 0x006506b0
 void Unk_006506b0(void) {}
 
-extern u32 g_unk00ad18a8, g_unk00ad18ac, g_unk00ad18b0, g_unk00ad18b4;
+extern u32 g_unk00ad18ac, g_unk00ad18b0, g_unk00ad18b4;
 extern u32 g_unk00ad18b8, g_unk00ad18bc, g_unk00ad18c0, g_unk00ad18c4;
 extern f32 g_unk00ad191c;
 
 // FUNCTION: LEGOBATMAN 0x006506c0
 void FUN_006506c0(Unk0064cdd0Entry *entry, u32 *src) {
   g_unk00ad1880 = entry;
-  g_unk00ad18a8 = src[0];
+  g_unk00ad18a8.lsw_packet = (void *)src[0];
   g_unk00ad18ac = src[1];
   g_unk00ad18b0 = src[2];
   g_unk00ad18b4 = src[3];

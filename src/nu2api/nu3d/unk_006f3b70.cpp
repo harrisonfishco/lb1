@@ -6308,13 +6308,17 @@ extern char g_unk029de3c9;
 // GLOBAL: LEGOBATMAN 0x00b09808
 extern u32 g_unk00b09808_pairs[][2];
 
+// GLOBAL: LEGOBATMAN 0x029f3e2c
+extern nushaderprogram_s *g_unk029f3e2c;
+
 struct Unk6f8c00Params {
   f32 f00, f04, f08, f0c, f10, f14;
 };
 struct Unk6f8c00Obj {
   void FUN_006f8c00();
   char pad0[8];
-  void **pair;             // 0x08
+  void **pair; // 0x08
+  char pad0c[4];
   Unk6f8c00Params *params; // 0x10
   i32 count;               // 0x14
   f32 data[1];             // 0x18
@@ -6323,16 +6327,17 @@ struct Unk6f8c00Obj {
 static void Unk6f8c00Bind(u32 stage, Unk6f3d80Tex *tex) {
   u32 *flags = &tex->sampler[0];
   *flags = (*flags & 0xfc13dbff) | 0x121b00;
-  if (g_unk00b09808_pairs[stage][0] != tex->sampler[0] ||
-      g_unk00b09808_pairs[stage][1] != tex->sampler[1]) {
-    PCGraphicsSetSamplerTuple(stage, tex->sampler);
-  }
-  PCDeviceSetTexture(stage, tex->tex);
+  BindStage6f7080(stage, (StageTexView *)tex);
 }
+
+struct Unk6f8c00Size {
+  u32 width;
+  u32 height;
+};
 
 static f32 Unk6f8c00Tan(f32 x) { return (f32)tan(x); }
 
-// STUB: LEGOBATMAN 0x006f8c00
+// FUNCTION: LEGOBATMAN 0x006f8c00
 void Unk6f8c00Obj::FUN_006f8c00() {
   i32 mode = g_unk029dcc24;
   f32 fovy;
@@ -6340,8 +6345,7 @@ void Unk6f8c00Obj::FUN_006f8c00() {
   f32 near_z;
   f32 far_z;
   NuMtxGetPerspectiveD3D(&g_unk029965b0, &fovy, &aspect, &near_z, &far_z);
-  f32 half = fovy * 3.1415927410125732 / 360.0;
-  f32 tan_half = Unk6f8c00Tan(half);
+  f32 tan_half = Unk6f8c00Tan(fovy * 3.1415927410125732 / 360.0);
   f32 p0 = params->f00;
   f32 radians = params->f0c * 3.1415927410125732 / 180.0;
   PCDeviceSetRenderState(0x16, 1);
@@ -6351,17 +6355,8 @@ void Unk6f8c00Obj::FUN_006f8c00() {
   PCDeviceSetRenderState(0x34, 0);
   FUN_006f49e0(mode);
   if (mode == 3) {
-    FUN_006e7020(0);
-    Unk6f3d80Tex *tex = g_unk009d0fbc;
-    if (tex) {
-      if (g_unk00b09808_pairs[0][0] != tex->sampler[0] ||
-          g_unk00b09808_pairs[0][1] != tex->sampler[1]) {
-        PCGraphicsSetSamplerTuple(0, tex->sampler);
-      }
-      PCDeviceSetTexture(0, tex->tex);
-    } else {
-      PCDeviceSetTexture(0, 0);
-    }
+    FUN_006e7020((void **)g_unk029f3e2c);
+    BindStageChecked6f7080(0, (StageTexView *)g_unk009d0fbc);
     ((CD3DCoreB *)&g_d3dCoreGrab)->FUN_0052b200();
   }
   FUN_006e7020(pair);
@@ -6369,7 +6364,7 @@ void Unk6f8c00Obj::FUN_006f8c00() {
   c[0] = p0;
   c[1] = params->f04;
   c[2] = params->f08;
-  f64 inverse = 1.0 / tan_half;
+  f64 inverse = 1.0 / p0;
   c[3] = inverse;
   PCDeviceSetPixelShaderConstantsF(0x6e, c, 1);
   f32 tan_radians = Unk6f8c00Tan(radians);
@@ -6379,34 +6374,33 @@ void Unk6f8c00Obj::FUN_006f8c00() {
   c[3] = inverse * inverse;
   PCDeviceSetPixelShaderConstantsF(0x6f, c, 1);
   c[0] = params->f10;
-  c[1] = params->f10 + params->f14;
+  c[1] = params->f14 + params->f10;
   c[2] = 1.0f / params->f14;
   c[3] = 0.0f;
   PCDeviceSetPixelShaderConstantsF(0x70, c, 1);
-  f32 inv_radians = 1.0f / radians;
-  c[0] = tan_radians * inv_radians;
-  c[1] = inv_radians;
-  c[2] = radians / tan_radians;
-  c[3] = radians;
+  c[0] = aspect * (1.0f / tan_half);
+  c[1] = 1.0f / tan_half;
+  c[2] = tan_half / aspect;
+  c[3] = tan_half;
   PCDeviceSetPixelShaderConstantsF(0x71, c, 1);
   PCDeviceSetVertexShaderConstantsF(0x71, c, 1);
-  i32 width, height;
-  Unk_006ea580(&width, &height);
-  u32 wi = g_unk029f3f74;
-  u32 hi = g_unk029f3f78;
-  f32 wf = (f32)wi;
-  f32 hf = (f32)hi;
-  c[0] = wf;
-  c[1] = hf;
-  c[2] = 1.0f / wf;
-  c[3] = 1.0f / hf;
+  {
+    i32 width, height;
+    Unk_006ea580(&width, &height);
+  }
+  Unk6f8c00Size size = *(Unk6f8c00Size *)&g_unk029f3f74;
+  c[0] = (f32)size.width;
+  c[1] = (f32)size.height;
+  c[2] = 1.0f / c[0];
+  c[3] = 1.0f / c[1];
   PCDeviceSetPixelShaderConstantsF(0x72, c, 1);
   PCDeviceSetPixelShaderConstantsF(0x73, data, (count * 4 + 3) / 4);
-  Unk6f8c00Bind(1, g_unk009d0fc0);
-  Unk6f3d80Tex *tex2 = g_unk009d0ff8;
-  if (!tex2)
-    tex2 = g_unk009d0fc8;
-  Unk6f8c00Bind(2, tex2);
+  Unk6f3d80Tex *tex = g_unk009d0fc0;
+  Unk6f8c00Bind(1, tex);
+  tex = g_unk009d0ff8;
+  if (!tex)
+    tex = g_unk009d0fc8;
+  Unk6f8c00Bind(2, tex);
   PCDeviceSetSamplerState(3, 1, 3);
   PCDeviceSetSamplerState(3, 2, 3);
   PCDeviceSetSamplerState(3, 5, 1);
@@ -6442,9 +6436,6 @@ void Unk6f8c00Obj::FUN_006f8c00() {
 }
 
 f32 FUN_0068fd60(f32 base, f32 exponent);
-struct nushaderprogram_s;
-// GLOBAL: LEGOBATMAN 0x029f3e2c
-extern nushaderprogram_s *g_unk029f3e2c;
 struct Unk6f8280Obj {
   void FUN_006f8280();
   char pad0[8];
@@ -7111,9 +7102,6 @@ i32 FUN_006fa630(Unk006fa630Src *src) {
   return item->f84;
 }
 
-struct nushaderprogram_s;
-// GLOBAL: LEGOBATMAN 0x029f3e2c
-extern nushaderprogram_s *g_unk029f3e2c;
 extern "C" void PCDeviceStretchRect(void *src, const void *src_rect, void *dst,
                                     const void *dst_rect, i32 filter);
 void FUN_007000d0(void *info, void *src, void *tex0, i32 nib,

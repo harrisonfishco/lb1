@@ -2087,18 +2087,14 @@ GameObject_s *AddDynamicCreature(i32 type, nuvec_s *pos, i32 angle,
 i32 RailSys_CreateRailCreature(void *sys, char *obj, i32 arg);
 void Rail_SetRailSpecial(void *list, i32 index, void *special);
 
-inline u16 Unk_TypeByName_0045c1d0(char *name) {
-  if (g_unk00ad68ec)
-    return g_unk00ad68ec(name);
-  return 0;
-}
+typedef i16 (*GlobalTypeFn_0045c1d0)(i16 id);
 
-// STUB: LEGOBATMAN 0x0045c1d0
+// FUNCTION: LEGOBATMAN 0x0045c1d0
 i32 Action_CreateRailCreature(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                               AIPACKET_s *packet, char **args, int argc,
                               int flags, f32 time) {
-  i32 driver = -1;
-  i32 passenger = -1;
+  i16 driver = -1;
+  i16 passenger = -1;
   nuhspecial_s special = {0};
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   char name[0x40] = "default";
@@ -2110,16 +2106,16 @@ i32 Action_CreateRailCreature(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       if ((value = NuStrIStr(args[i], "driver_type")) != NULL) {
         value += NuStrLen("driver_type") + 1;
         if (g_unk00ad68ec != NULL && g_unk00ad68fc != NULL) {
-          driver = Unk_TypeByName_0045c1d0(value);
-          if ((u16)driver != 0xff)
-            driver = (u16)g_unk00ad68fc(driver);
+          driver = g_unk00ad68ec(value);
+          if (driver != 0xff)
+            driver = ((GlobalTypeFn_0045c1d0)g_unk00ad68fc)(driver);
         }
       } else if ((value = NuStrIStr(args[i], "passenger_type")) != NULL) {
         value += NuStrLen("passenger_type") + 1;
         if (g_unk00ad68ec != NULL && g_unk00ad68fc != NULL) {
-          passenger = Unk_TypeByName_0045c1d0(value);
-          if ((u16)passenger != 0xff)
-            passenger = (u16)g_unk00ad68fc(passenger);
+          passenger = g_unk00ad68ec(value);
+          if (passenger != 0xff)
+            passenger = ((GlobalTypeFn_0045c1d0)g_unk00ad68fc)(passenger);
         }
       } else if ((value = NuStrIStr(args[i], "obj")) != NULL) {
         NuSpecialFind(world->scn140, &special, value + 4, 0);
@@ -2131,11 +2127,11 @@ i32 Action_CreateRailCreature(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       }
       i++;
     } while (i < argc);
-    if ((i16)driver != -1 && NuSpecialExistsFn(&special)) {
-      GameObject_s *obj = AddDynamicCreature((i16)driver, &v000, 0, name, NULL,
-                                             NULL, 0, NULL, NULL, 0, set, NULL);
+    if (driver != -1 && NuSpecialExistsFn(&special)) {
+      GameObject_s *obj = AddDynamicCreature(driver, &v000, 0, name, NULL, NULL,
+                                             0, NULL, NULL, 0, set, NULL);
       i32 idx = RailSys_CreateRailCreature(*(void **)((u8 *)world + 0x528c),
-                                           (char *)obj, (i16)passenger);
+                                           (char *)obj, passenger);
       if (idx != -1)
         Rail_SetRailSpecial(*(void **)((u8 *)world + 0x528c), idx, &special);
     }

@@ -178,7 +178,7 @@ static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end,
 extern f32 FRAMETIME;
 
 // from saga-pc legoapi/streaks.cpp AddStreakPoints
-// STUB: LEGOBATMAN 0x005d7a10
+// FUNCTION: LEGOBATMAN 0x005d7a10
 void FUN_005d7a10(NUVEC *points, f32 duration, u32 colour,
                   Unk5d7ee0Node **handle, i32 mode, void *owner) {
   NUVEC incoming;
@@ -188,6 +188,8 @@ void FUN_005d7a10(NUVEC *points, f32 duration, u32 colour,
   Unk5d7ee0Node *header = *handle;
   if (header == 0) {
     header = StreakHeaderAlloc();
+    if (header == 0)
+      return;
     header->f14 = handle;
     *handle = header;
     header->colour = colour;

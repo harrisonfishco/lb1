@@ -799,8 +799,8 @@ extern char *CDataList;
 Unk638900World *WorldInfo_CurrentlyActive(void);
 void *AddGameMsg(Unk638900Msg *message);
 
-// STUB: LEGOBATMAN 0x00638900
-void FUN_00638900(char *obj, u8 alpha) {
+// FUNCTION: LEGOBATMAN 0x00638900
+void FUN_00638900(char *o, u8 alpha) {
   Unk638900Msg msg;
   Unk638900World *world = WorldInfo_CurrentlyActive();
   nuvec_s pos;
@@ -812,14 +812,12 @@ void FUN_00638900(char *obj, u8 alpha) {
   u32 id;
   i32 n;
   msg = AddGameMsg_Default;
-  if (*(char **)((char *)world + 0x130) != 0) {
-    factor = *(f32 *)(*(char **)((char *)world + 0x130) + 0xb8);
-  } else {
-    factor = 1.0f;
-  }
-  factor *= 2.0f;
+  factor = (*(char **)((char *)world + 0x130) != 0
+                ? *(f32 *)(*(char **)((char *)world + 0x130) + 0xb8)
+                : 1.0f) *
+           2.0f;
   f32 sc;
-  if (*(u8 *)(obj + 0x24c) == 0) {
+  if (*(u8 *)(o + 0x24c) == 0) {
     red = 0;
     green = 0x7f;
     blue = 0xff;
@@ -832,16 +830,16 @@ void FUN_00638900(char *obj, u8 alpha) {
     id = g_unk009631ac;
     sc = 0.0f;
   }
-  char *o = obj;
-  if (*(char **)(obj + 0x1158) != 0 && g_unk009604c0 != -1 &&
-      *(i8 *)(*(char **)(obj + 0x1158) + 0x9db) == g_unk009604c0) {
-    o = *(char **)(obj + 0x1158);
+  if (*(char **)(o + 0x1158) != 0 && g_unk009604c0 != -1 &&
+      *(i8 *)(*(char **)(o + 0x1158) + 0x9db) == g_unk009604c0) {
+    o = *(char **)(o + 0x1158);
   }
   pos.x = *(f32 *)(o + 0x190);
   pos.y = *(f32 *)(o + 0x1528) * *(f32 *)(o + 0xa8) + *(f32 *)(o + 0x60) +
           factor * 0.5 * (f64)0.05f;
   pos.z = *(f32 *)(o + 0x198);
   if (*(u8 *)(o + 0x1310) & 0x20) {
+    n = 0;
     half = *(f32 *)(o + 0x1dc);
     if (*(f32 *)(o + 0x1e0) > half) {
       half = *(f32 *)(o + 0x1e0);
@@ -856,7 +854,6 @@ void FUN_00638900(char *obj, u8 alpha) {
     sum.z = 0.0f;
     sum.x = 0.0f;
     sum.y = *(f32 *)(o + 0x84);
-    n = 0;
     for (i32 k = 0; k < 20; k++) {
       nuvec_s *p = (nuvec_s *)(o + 0xbc8 + k * 0x40);
       if ((*(Unk638900Tab **)(o + 0x50))->present[k] && !(p->x < lo.x) &&
@@ -879,11 +876,11 @@ void FUN_00638900(char *obj, u8 alpha) {
   }
   msg = AddGameMsg_Default;
   msg.position = (f32 *)&pos;
-  msg.f34 = sc;
-  msg.scale = factor;
   msg.red = red;
   msg.green = green;
   msg.blue = blue;
+  msg.f34 = sc;
+  msg.scale = factor;
   msg.b4e = 2;
   msg.alpha = alpha;
   msg.text = g_unk00a95800;
@@ -891,8 +888,8 @@ void FUN_00638900(char *obj, u8 alpha) {
   AddGameMsg(&msg);
   msg.text = 0;
   msg.flags = 0x11087;
-  pos.y = g_unk009654a0 * half * 0.5 + pos.y;
-  msg.scale = half * g_unk00943810;
+  pos.y = g_unk009654a0 * factor * 0.5 + pos.y;
+  msg.scale = factor * g_unk00943810;
   {
     msg.id26 = *(u16 *)(CDataList + *(i16 *)(o + 0x15b0) * 0x48 + 0x16);
     if (msg.id26 != 0xffff) {

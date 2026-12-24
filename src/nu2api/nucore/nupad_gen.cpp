@@ -5968,7 +5968,7 @@ static void NuPPGetBit(REG *bits, REG *bit, REG *src) {
 
 // RNC method 2 decoder; the header is skipped since NuPPLoadBuffer already
 // knows the sizes.
-// STUB: LEGOBATMAN 0x006d4c20
+// FUNCTION: LEGOBATMAN 0x006d4c20
 extern "C" void NuPPUnpack(void *source, void *destination) {
   REG temp;
   REG bit;
@@ -6134,8 +6134,8 @@ extern "C" void NuPPUnpack(void *source, void *destination) {
       distance.l >>= 8;
       distance.l |= temp.l;
     }
-    distance.l &= 0xff00;
-    temp.l = *src.b_ptr;
+    temp.l = distance.l & 0xff00;
+    distance.l = *src.b_ptr;
     src.b_ptr++;
     distance.l |= temp.l;
     copy.l = dst.l - distance.l;
@@ -6159,15 +6159,17 @@ extern "C" void NuPPUnpack(void *source, void *destination) {
         length.l--;
         dst.b_ptr += 2;
       } while (length.sl >= 0);
-    } else {
+    }
+    if (distance.l == 0) {
       // A zero offset repeats the previous byte.
-      temp.l = distance.l & 0xff00;
-      distance.l = *copy.b_ptr;
-      distance.l |= temp.l;
+      second.l = *copy.b_ptr;
+      distance.l &= 0xff00;
       do {
-        dst.b_ptr[0] = distance.b;
+        temp.l = second.l;
+        temp.l |= distance.l;
+        dst.b_ptr[0] = temp.b;
         length.l--;
-        dst.b_ptr[1] = distance.b;
+        dst.b_ptr[1] = temp.b;
         dst.b_ptr += 2;
       } while (length.sl >= 0);
     }
@@ -8075,8 +8077,6 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
 int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end);
 
 // STUB: LEGOBATMAN 0x006e0e90
-// Inlining differs: the original calls NuAsciiToUnicode out of line here
-// (and inlines it in NuStringTableSaveCharacterList); ours 1381 B.
 int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                          char *label, char *language) {
   int parse_buf_size;
@@ -8127,7 +8127,7 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
     Unk006d24b0();
 
   word_buf = (char *)((unsigned int)mem_buf + bytes_read);
-  line_buf = (char *)((unsigned int)mem_buf + bytes_read + parse_buf_size);
+  line_buf = word_buf + parse_buf_size;
   tmp_buf = (char *)((unsigned int)mem_buf + bytes_read + parse_buf_size +
                      parse_buf_size);
 
@@ -8177,11 +8177,11 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
           }
           column++;
         }
-        if (lang_column >= 0 && label_column >= 0)
+        if (label_column >= 0 && lang_column >= 0)
           break;
       }
 
-      if (label_column >= 0 && lang_column >= 0) {
+      if (lang_column >= 0 && label_column >= 0) {
         while (NuFParGetLine(parser) != 0) {
           column = 0;
           while (NuFParGetWord(parser) != 0) {

@@ -44,7 +44,7 @@ EpArea *Area_FindByName(char *name, i32 *indexDest);
 // callers keep ecx across it, so it is visible and variadic here.
 static void Unk_00648940(...) {}
 
-// STUB: LEGOBATMAN 0x00648970
+// FUNCTION: LEGOBATMAN 0x00648970
 EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
                                    VARIPTR *buffer_end, i32 max_count,
                                    i32 *count_out) {
@@ -85,29 +85,23 @@ EpisodeRec *Episodes_ConfigureList(char *path, VARIPTR *buffer,
         if (episode->area_count < 10 && NuFParGetWord(parser) != 0) {
           EpArea *area;
           i32 area_index;
-          i32 prior_episode_index;
-          i32 area_slot;
+          i32 i;
+          i32 j;
           i32 found;
 
           area = Area_FindByName(parser->word, &area_index);
           if (area_index != -1) {
-            for (area_slot = 0; area_slot < episode->area_count; area_slot++) {
-              if (episode->area_ids[area_slot] == area_index) {
+            for (i = 0; i < episode->area_count; i++) {
+              if (episode->area_ids[i] == area_index) {
                 break;
               }
             }
 
-            if (area_slot == episode->area_count) {
+            if (i == episode->area_count) {
               found = 0;
-              for (prior_episode_index = 0;
-                   found == 0 && prior_episode_index < episode_count;
-                   prior_episode_index++) {
-                for (area_slot = 0;
-                     found == 0 &&
-                     area_slot < episode_base[prior_episode_index].area_count;
-                     area_slot++) {
-                  if (episode_base[prior_episode_index].area_ids[area_slot] ==
-                      area_index) {
+              for (i = 0; found == 0 && i < episode_count; i++) {
+                for (j = 0; found == 0 && j < episode_base[i].area_count; j++) {
+                  if (episode_base[i].area_ids[j] == area_index) {
                     found = 1;
                     break;
                   }

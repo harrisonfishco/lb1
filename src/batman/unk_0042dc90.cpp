@@ -1050,7 +1050,7 @@ void FUN_0040f450(Obj0040f450 *o);
    (o)->screen_y > 1.0f)
 
 // Drops players in and out (saga PlayersDropInOut).
-// STUB: LEGOBATMAN 0x0042e500
+// FUNCTION: LEGOBATMAN 0x0042e500
 i32 FUN_0042e500() {
   Unk42e500Obj *object;
   i32 force_join = 0;
@@ -1168,18 +1168,14 @@ i32 FUN_0042e500() {
     join = g_unk00aca574 != 0 && g_unk00ab0938 != 0 && object->context != 0x24;
     if (!join && g_unk00acb714 == 0 && MiniCutCam != 2 &&
         !(object->tag_flags & 2) && !(object->flags140c & 0x40000000) &&
-        object->context != 0x24 && object->context != 0x1f) {
-      if (object->f254 != 0 && ON_SCREEN(object)) {
-        if (force_join || object->f24d != 0 ||
-            (object->f131c == 1 && object->f54->p24->f_bc > 0.0f) ||
-            object->context == 0x4b ||
-            (((Unk42def0Fl148 *)object->f54->p24)->flags148 & 0x20000000) ||
-            object->context == 0x5b) {
-          join = 1;
-        }
-      } else if (force_join) {
-        join = 1;
-      }
+        object->context != 0x24 && object->context != 0x1f &&
+        ((object->f254 != 0 && ON_SCREEN(object)) || force_join) &&
+        (force_join || object->f24d != 0 ||
+         (object->f131c == 1 && object->f54->p24->f_bc > 0.0f) ||
+         object->context == 0x4b ||
+         (((Unk42def0Fl148 *)object->f54->p24)->flags148 & 0x20000000) ||
+         object->context == 0x5b)) {
+      join = 1;
     }
     if (!join) {
       i32 target_index;
