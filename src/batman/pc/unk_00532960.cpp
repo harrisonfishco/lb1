@@ -12,54 +12,6 @@ extern i32 g_unk0094e494;
 // FUNCTION: LEGOBATMAN 0x00532494
 i32 GetUnk0094e494() { return g_unk0094e494; }
 
-typedef void *(__stdcall *Unk0053249aLoadLibraryFn)(const char *);
-typedef void *(__stdcall *Unk0053249aGetProcFn)(void *, const char *);
-typedef i32 (*Unk0053249aInitFn)(void);
-typedef void *(*Unk0053249aLookupFn)(const char *);
-struct Unk0053249aImport {
-  void *fn;
-  const char *name;
-};
-extern Unk0053249aLoadLibraryFn g_unk_02a17928;
-extern Unk0053249aGetProcFn g_unk_02a17924;
-// GLOBAL: LEGOBATMAN 0x02a1b000
-extern char g_unk02a1b000[];
-// GLOBAL: LEGOBATMAN 0x02a1b00a
-extern char g_unk02a1b00a[];
-// GLOBAL: LEGOBATMAN 0x0150e828
-extern char g_unk0150e828[];
-// GLOBAL: LEGOBATMAN 0x0094e490
-extern i32 g_unk0094e490;
-// GLOBAL: LEGOBATMAN 0x0094e498
-extern Unk0053249aImport g_unk0094e498[];
-
-// STUB: LEGOBATMAN 0x0053249a
-i32 FUN_0053249a(void) {
-  g_unk0094e490 = -2;
-  void *library = g_unk_02a17928(g_unk02a1b000);
-  if (library != 0) {
-    Unk0053249aLookupFn lookup =
-        (Unk0053249aLookupFn)g_unk_02a17924(library, g_unk02a1b00a);
-    if (lookup != 0) {
-      Unk0053249aInitFn init = (Unk0053249aInitFn)lookup(g_unk0150e828);
-      if (init != 0 && init() >= 0) {
-        g_unk0094e490 = 0;
-        g_unk0094e494 = -3;
-        for (Unk0053249aImport *entry = g_unk0094e498; entry->name != 0;
-             entry++) {
-          void *fn = lookup(entry->name);
-          if (fn != 0) {
-            entry->fn = fn;
-          }
-        }
-      } else {
-        g_unk0094e490 = -1;
-      }
-    }
-  }
-  return g_unk0094e490;
-}
-
 // FUNCTION: LEGOBATMAN 0x00532840
 int Unk00532840(void) { return -3; }
 

@@ -78,7 +78,10 @@ SAGAPC_NAMES = ROOT / "tools/symbols/sagapc-names.csv"
 # Static-library code inside GAME that ghidra left as FUN_:
 # 0x532846 NvAPI_Initialize of NVIDIA's nvapi.lib. Hand-written asm (pushad,
 # popad) that fills the table at 0x94e8d0 through nvapi_QueryInterface.
-LIBRARY = {0x00532846}
+# 0x53249a the same of a second copy: it loads "nvapi.dll", asks
+# nvapi_QueryInterface for 0x0150e828 (NvAPI_Initialize) and fills the table at
+# 0x94e490 whose `jmp [table]` thunks start at 0x53251a.
+LIBRARY = {0x0053249a, 0x00532846}
 
 
 def in_game(a):
