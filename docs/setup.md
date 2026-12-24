@@ -55,8 +55,8 @@ make ghidra                   # open the GUI (see "one-time ghidra GUI setup")
 ```
 
 The devshell also exports `ANALYZE_HEADLESS`/`GHIDRA_RUN` (nix wraps ghidra
-in exec shims, so there is no stock install dir) and `LB1_TOOLCHAIN`,
-`VC8`, `WINSDK6`, `DXSDK`. Wine lives in a separate shell
+in exec shims), `GHIDRA_INSTALL_DIR`/`JAVAC` (what `make ghidra` builds its
+plugin with) and `LB1_TOOLCHAIN`, `VC8`, `WINSDK6`, `DXSDK`. Wine lives in a separate shell
 (`nix develop .#play`) that `make play` enters by itself, so nobody else
 downloads it.
 
@@ -74,6 +74,7 @@ downloads it.
 4. **Ghidra 12.2** (https://github.com/NationalSecurityAgency/ghidra/releases)
    with JDK 25; `export GHIDRA_INSTALL_DIR=/path/to/ghidra_12.2_PUBLIC`. The
    Makefile uses `$GHIDRA_INSTALL_DIR/support/analyzeHeadless` and `ghidraRun`.
+   Put that JDK's `javac` on `PATH`: `make ghidra` builds its plugin with it.
    Extensions via File > Install Extensions, then restart:
    [ReVa](https://github.com/cyberkaida/reverse-engineering-assistant/releases)
    and [delinker](https://github.com/boricj/ghidra-delinker-extension/releases)
@@ -167,6 +168,42 @@ second program.
 
 Never open the GUI while `make ghidra-import`, `make ghidra-sync` or
 `make fid*` runs: headless holds the project lock.
+
+### what is matched, in Ghidra
+
+`make ghidra` also shows what `src/` matches, through a plugin it builds from
+`tools/ghidra-plugin/` into `build/`. There is nothing to configure, and the
+project is not changed. A bare `ghidra` does not load it. It compiles `src/`
+first, so it takes longer and needs VC8. On nix, enter `nix develop` again if
+your shell is from before the plugin.
+
+Quick start: `make ghidra`, open `LEGOBatman.exe`, click anywhere. The listing
+is coloured and the **LB1 Source** panel on the right is about what you clicked.
+
+| colour | meaning |
+| --- | --- |
+| green | matched |
+| amber | stub |
+| red | not matched |
+| blue | static library or compiler-generated code |
+| purple | written by the linker |
+
+A function is green when `src/` marks it `// FUNCTION:`; `make match` judges
+that, not the view. Data is green when the objects built from `src/` hold the
+exe's bytes at that address.
+
+| to | do |
+| --- | --- |
+| see status, size and file of an address, and its code in `src/` | click it; the panel reads the file again at every move |
+| see which functions use a piece of data | click the data, then a name under "used by" |
+| go to something the shown code names | double-click the name |
+| find work | click something of the kind you want (a function, a string, ...), then the panel's down arrow: the next one that is a stub or not matched |
+| see your edits or a pull | the panel's refresh button: compiles `src/` again and warns about files that don't compile |
+| see the whole exe at once | the ▾ menu in the listing's title bar, "Show LB1 status"; hover for the kind, click to jump |
+| change a colour | in the project window, Edit > Theme > Configure: the `color.lb1.*` entries |
+
+A global that `src/` only declares `extern` is red even with a `// GLOBAL`
+comment: nothing built from `src/` holds its bytes.
 
 ## one-time ghidra GUI setup
 

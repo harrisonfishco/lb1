@@ -361,7 +361,8 @@ def symbols(objs, ck, data):
     return out
 
 
-def main():
+def walk():
+    """(objects, checker, Data) of all of src/, compiled and compared with the exe."""
     if not match.EXE.exists():
         sys.exit(f"linkstat: {match.EXE} is missing")
     srcs = reloccheck.sources()
@@ -381,7 +382,12 @@ def main():
     objs = [Obj(tu) for tu in tus]
     data = Data(ck, orig, img)
     data.run(objs)
-    done = merged(data.done)
+    return objs, ck, data
+
+
+def main():
+    objs, ck, data = walk()
+    img, done = data.img, merged(data.done)
 
     funcs, lib, _, state = progress.load()
     game_bytes = progress.summary(funcs, lib, state)[0]

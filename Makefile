@@ -19,6 +19,14 @@ STATS             = $(GHIDRA_PROJ)/$(notdir $(EXE)).stats.tsv
 KNOWN_DIR        := $(abspath build/ghidra)
 KNOWN            := $(KNOWN_DIR)/known.tsv
 GHIDRA_C         := $(abspath build/ghidra-c)
+# the plugin make ghidra loads. Ghidra only searches <module>/lib/<module>*.jar
+JAVAC            ?= javac
+PLUGIN           := $(abspath build/ghidra-plugin/Lb1Match)
+PLUGIN_SRC       := $(wildcard tools/ghidra-plugin/*.java)
+PLUGIN_THEME     := tools/ghidra-plugin/lb1.theme.properties
+# rewritten only when the Ghidra, the javac or the list of sources changes
+PLUGIN_STAMP     := build/ghidra-plugin/inputs
+PLUGIN_INPUTS     = $(GHIDRA_INSTALL_DIR) $(JAVAC) $(PLUGIN_SRC)
 
 # --- compiler (tools/vc8.sh) -------------------------------------------------
 TOOLCHAIN ?= toolchain
@@ -125,9 +133,28 @@ ghidra-sync: verify ghidra-check
 		-postScript ExportC.java $(KNOWN) $(GHIDRA_C) \
 		-postScript DumpStats.java $(STATS)
 
-# open the project in the GUI
-ghidra: ghidra-check
-	$(GHIDRA_RUN) $(abspath $(GHIDRA_PROJ)/$(GHIDRA_NAME).gpr)
+# open the project in the GUI, with the plugin that colours what src/ matches
+# and shows its code (docs/setup.md)
+ghidra: ghidra-check $(PLUGIN)/lib/Lb1Match.jar
+	tools/ghidra-plugin/status.py $(PLUGIN)/status.tsv
+	GHIDRA_GUI_JAVA_OPTIONS="$$GHIDRA_GUI_JAVA_OPTIONS -Dghidra.external.modules=$(PLUGIN) -Dlb1.root=$(CURDIR) -Dlb1.status=$(PLUGIN)/status.tsv" \
+		$(GHIDRA_RUN) $(abspath $(GHIDRA_PROJ)/$(GHIDRA_NAME).gpr)
+
+$(PLUGIN_STAMP): ghidra-inputs
+	@mkdir -p $(@D)
+	@echo '$(PLUGIN_INPUTS)' | cmp -s - $@ || echo '$(PLUGIN_INPUTS)' > $@
+
+$(PLUGIN)/lib/Lb1Match.jar: $(PLUGIN_SRC) $(PLUGIN_THEME) $(PLUGIN_STAMP)
+	@case "$(CURDIR)" in *" "*) echo "ghidra: the repo's path must not contain spaces" >&2; exit 1;; esac
+	@[ -d "$(GHIDRA_INSTALL_DIR)/Ghidra" ] && command -v "$(JAVAC)" >/dev/null \
+		|| { echo "ghidra: GHIDRA_INSTALL_DIR or javac is missing: enter nix develop again, or see docs/setup.md" >&2; exit 1; }
+	rm -rf $(PLUGIN)
+	mkdir -p $(PLUGIN)/lib $(PLUGIN)/data $(PLUGIN)/classes
+	touch $(PLUGIN)/Module.manifest
+	cp $(PLUGIN_THEME) $(PLUGIN)/data/
+	$(JAVAC) -d $(PLUGIN)/classes \
+		-cp "$$(find "$(GHIDRA_INSTALL_DIR)/Ghidra" -name '*.jar' | paste -sd:)" $(PLUGIN_SRC)
+	$(patsubst %javac,%jar,$(JAVAC)) --create --file $@ -C $(PLUGIN)/classes .
 
 ghidra-check:
 	@command -v "$(ANALYZE_HEADLESS)" >/dev/null && command -v "$(GHIDRA_RUN)" >/dev/null \
@@ -189,4 +216,4 @@ fid-apply: ghidra-check
 		-preScript ApplyFid.java $(FIDB) \
 		-postScript DumpStats.java $(STATS)
 
-.PHONY: all verify check progress refresh hooks new next brief play play-setup dxsdk match match-v fmt fmt-check vc8 ghidra-import ghidra-sync ghidra ghidra-check fid fid-import fid-build fid-apply
+.PHONY: all verify check progress refresh hooks new next brief play play-setup dxsdk match match-v fmt fmt-check vc8 ghidra-import ghidra-sync ghidra ghidra-check ghidra-inputs fid fid-import fid-build fid-apply
