@@ -23,6 +23,8 @@ One compile measures everything, as renamed copies after the function. Member
 and static functions, changes above the function, or an unchanged copy that
 differs from the function itself get a compile each. Copies shift c2's symbol
 numbers, so the best is confirmed with a normal compile.
+Many spellings of a member or static function are first compiled in a reduced
+unit (tools/reduced.py) and only the best distinct results in the whole file.
 A row is the spellings that score and differ alike; `--show N` prints row N's
 instructions (original | ours). "slots aside" forgives registers and stack
 slots: a right merge of two locals can lower the plain score and still be right.
@@ -31,6 +33,7 @@ original's and "slots aside" does not fall (an exact one always). --at puts
 first (and --keep goes by) those right at the original's instructions there.
 """
 import argparse
+import copy
 import difflib
 import functools
 import itertools
@@ -39,18 +42,23 @@ import re
 import shutil
 import signal
 import sys
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent / "loop")]
 import attempt  # noqa: E402
 import diffclass  # noqa: E402
 import match  # noqa: E402
+import mutate  # noqa: E402
+import reduced  # noqa: E402
 import reloccheck  # noqa: E402
+import rewrite  # noqa: E402
 import targets  # noqa: E402
 import whyline  # noqa: E402
 
 LIMIT, TIES, SHOWN = 400, 40, 12
+SCREEN, BATCH, FINAL = 48, 4, 24  # spellings worth a reduced unit, per cl run, compiled again in the whole file
+COOKIE = 0x73ca3b  # __security_check_cookie
 STACK = re.compile(r"\[e[sb]p[^\]]*\]")
 ERROR = re.compile(r"\((\d+)\) : (?:fatal )?error C\d+")
 DEFINED = re.compile(r"^(?:static|inline|__inline|__forceinline|template)\b[^;{}()=]*?(\w+)\s*\([^;{}]*\)\s*\{", re.M)
@@ -88,20 +96,39 @@ def measure(addr, name, sig, funcs, listings, copy, line=lambda n: n):
     out["entries"] = [(at, file, [line(n) for n in lines] if own else lines)
                       for at, file, lines in whyline.parse_listing(listing, symbol)
                       for own in [not file or file.replace("\\", "/").lower().endswith("/" + copy.lower())]]
-    ours = diffclass.instructions(code, addr, relocs=relocs)
-    out["n_calls"] = sum(i[1] == "call" for i in ours)
+    out["n_calls"] = calls(code, addr, relocs)
     if not out["exact"]:
-        o = judge().original
-        theirs = o.target(addr, o.size(addr))[1]
-        both = [[i[1:3] for i in side] for side in (theirs, ours)]
-        left, right = (diffclass.normalize(side, True, True) for side in both)
-        blocks = difflib.SequenceMatcher(None, left, right, autojunk=False).get_matching_blocks()
-        out["aside"] = round(200 * sum(b.size for b in blocks) / (len(left) + len(right)), 1)
-        out["slots"] = sum(STACK.findall(both[0][i + k][1]) != STACK.findall(both[1][j + k][1]) for i, j, n in blocks for k in range(n))
-        raw = [diffclass.normalize(side) for side in both]
-        fine = {theirs[i + k][0] for i, j, n in blocks for k in range(n) if raw[0][i + k] == raw[1][j + k]}
+        out["aside"], out["slots"], fine = towards(addr, code, relocs)
         out["at"] = [f"{o:#x}" for o in wanted() if o in fine]
     return out
+
+
+def calls(code, addr, relocs):
+    """Calls in our code. The compiler's own cookie check comes and goes with a stack buffer: not one of
+    the function's."""
+    n = sum(i[1] == "call" for i in diffclass.instructions(code, addr, relocs=relocs))
+    return n - sum("security_check_cookie" in t for t in relocs.values())
+
+
+def original_calls(addr):
+    exe, original = reloccheck.Exe(), judge().original
+    return sum(not (i.op_str.startswith("0x") and exe.thunk(int(i.op_str, 16)) == COOKIE)
+               for i in match.MD.disasm(original.pe.get_data(addr - original.base, original.size(addr)), addr)
+               if i.mnemonic == "call")
+
+
+def towards(addr, code, relocs):
+    """(similarity with the stack slots set aside, instructions that differ only in a stack slot,
+    addresses of the original's instructions that ours has)."""
+    o = judge().original
+    theirs = o.target(addr, o.size(addr))[1]
+    both = [[i[1:3] for i in side] for side in (theirs, diffclass.instructions(code, addr, relocs=relocs))]
+    left, right = (diffclass.normalize(side, True, True) for side in both)
+    blocks = difflib.SequenceMatcher(None, left, right, autojunk=False).get_matching_blocks()
+    aside = round(200 * sum(b.size for b in blocks) / (len(left) + len(right)), 1)
+    slots = sum(STACK.findall(both[0][i + k][1]) != STACK.findall(both[1][j + k][1]) for i, j, n in blocks for k in range(n))
+    raw = [diffclass.normalize(side) for side in both]
+    return aside, slots, {theirs[i + k][0] for i, j, n in blocks for k in range(n) if raw[0][i + k] == raw[1][j + k]}
 
 
 def score(job):
@@ -131,6 +158,74 @@ def score(job):
     return out
 
 
+def screen(src, addr, name, spellings, numbers, full, rank):
+    """Of many spellings that need a compile each (a member or static function), those worth a
+    whole-file one: ({n: whole-file result}, {n: [spellings with identical output]}). The reduced
+    compile (tools/reduced.py) is a filter only; what is printed or kept comes from full(numbers)."""
+    results, same, around = {}, {}, {}  # a spot can be above the function: one unit per text around it
+    for n in numbers:
+        try:
+            marker, _, end = piece(spellings[n], addr)
+        except (AttributeError, ValueError, LookupError):  # its own compile says what is wrong
+            results.update(full([n]))
+            continue
+        around.setdefault((spellings[n][:marker], spellings[n][end:]), []).append((n, spellings[n][marker:end]))
+    parser = None
+    for group, ((prefix, _), ((first, code), *rest)) in enumerate(around.items()):
+        results.update(full([first]))
+        if len(rest) < SCREEN or "error" in results[first]:
+            results.update(full([n for n, _ in rest]))
+            continue
+        work = WORK / f"unit{group}"
+        try:
+            symbol = judge().symbol(src, addr, name, results[first]["obj"])
+            parser = parser or mutate.Parser(src, rewrite.analysis_args(src))
+            unit = reduced.Unit(src, spellings[first], len(prefix), len(prefix) + len(code),
+                                parser.parse(spellings[first]), work,
+                                frozenset().union(*(reduced.names(c) for _, c in rest)))
+            unit.fit(code, symbol, attempt.read_function(results[first]["obj"], symbol))
+        except (LookupError, ValueError, StopIteration, OSError) as e:
+            print(f"no reduced unit, compiling the whole file for {len(rest)} spellings: {e}")
+            results.update(full([n for n, _ in rest]))
+            continue
+
+        def batch(job):
+            k, some = job
+            own = copy.copy(unit)
+            own.work = work / str(k)  # compile() writes its files there
+            own.work.mkdir(parents=True, exist_ok=True)
+            return own.compile([c for _, c in some], symbol)
+
+        batches = [rest[k:k + BATCH] for k in range(0, len(rest), BATCH)]
+        classes, again = {}, []
+        with ThreadPoolExecutor(os.cpu_count()) as threads:  # the work is the cl process
+            for some, out in zip(batches, threads.map(batch, enumerate(batches))):
+                for (n, code), got in zip(some, out):
+                    if got is None:  # does not compile, or its symbol changed
+                        again.append(n)
+                        continue
+                    # the strings too: $SG names are numbered alike whatever they hold
+                    key = got[0], tuple(sorted(got[1].items())), tuple(re.findall(r'"(?:\\.|[^"\\\n])*"', code))
+                    classes.setdefault(key, []).append(n)
+        results.update(full(again))
+
+        def ranked(key):
+            r = dict(judge().rank(addr, key[0], dict(key[1])), at=[], n_calls=calls(key[0], addr, dict(key[1])))
+            if not r["exact"]:
+                r["aside"], _, fine = towards(addr, key[0], dict(key[1]))
+                r["at"] = [f"{o:#x}" for o in wanted() if o in fine]
+            return rank(r), r.get("aside", 100.0)
+
+        order = {k: ranked(k) for k in classes}
+        best = sorted(order, key=order.get, reverse=True)[:FINAL]
+        if best:
+            best.append(max(order, key=lambda k: order[k][1]))  # the shape may be right while the score is low
+        got = full([classes[k][0] for k in dict.fromkeys(best)])
+        results.update(got)
+        same.update({classes[k][0]: classes[k] for k in dict.fromkeys(best)})
+    return results, same
+
+
 def piece(text, addr):
     """(start of the marker line, start of the line after it, end of the function)"""
     marker = re.search(rf"^// (?:FUNCTION|STUB): LEGOBATMAN 0x{addr:08x}\b[^\n]*\n", text, re.M)
@@ -151,12 +246,16 @@ def together(src, addr, name, text, spellings):
             continue  # its own compile says what is wrong
         if new[:marker] != text[:marker] or new[stop:] != text[end:]:
             continue
+        if re.search(r"\bstatic\b", new[body:new.find("{", body)]):
+            continue  # nothing calls a static copy, so cl drops it
         inline = new[marker:at]  # variants() puts a new inline above the marker line
         own = "|".join(map(re.escape, {name, *DEFINED.findall(inline)}))
         copies[n] = (re.sub(rf"\b({own})\b", rf"\1_v{n}", inline + new[body:stop]), inline.count("\n"),
                      new.count("\n", 0, marker) + 1, new.count("\n", 0, body) + 1)
     if len(copies) < 2:
         return {}
+    # copies after a function can change its own code, so the yardstick is a compile without them
+    alone = ThreadPoolExecutor(1).submit(score, (src, addr, name, text, WORK / "as_is.obj"))
     broken = set()
     while True:
         out, where = text[:end], {}
@@ -177,11 +276,11 @@ def together(src, addr, name, text, spellings):
         _, inline, above, below = copies[n]
         line = lambda at: at if not first <= at <= last else above + at - first if at - first < inline else below + at - first - inline
         results[n] = measure(addr, f"{name}_v{n}", None, funcs, listings, src.name, line)
-    as_is = measure(addr, name, match.SIG.get((src, addr)), funcs, listings, src.name)
-    if 0 not in results or output(results[0]) != output(as_is):
+    as_is = alone.result()
+    if "error" in as_is or 0 not in results or output(results[0]) != output(as_is):
         print("the unchanged copy does not compile like the function itself: one compile per spelling")
         return {}
-    results[0] = dict(as_is, obj=WORK / "all" / "out.obj")  # this one is not a copy
+    results[0] = as_is  # this one is not a copy
     return results
 
 
@@ -243,7 +342,8 @@ def variants(given, text, addr):
     for pick in picks[:LIMIT]:
         out = text
         for (at, size, new, _), i in sorted(zip(places, pick), reverse=True):  # from the end, so offsets hold
-            if i and marker < at < head and new[i].endswith(new[0]):  # a helper in front of the function
+            # a helper in front of the function ends its own line; `static i32 Foo(` changes the first line
+            if i and marker < at < head and new[i].endswith(new[0]) and new[i][:-len(new[0])].rstrip(" \t").endswith("\n"):
                 out = out[:marker] + new[i][:-len(new[0])] + out[marker:]
             else:
                 out = out[:at] + new[i] + out[at + size:]
@@ -258,9 +358,21 @@ def variants(given, text, addr):
     return places, texts, said
 
 
+@functools.cache
+def checker():
+    return targets.checker()[0]
+
+
+def relocated(src, addr, name, obj):
+    """What `make match` says is wrong behind the masked bytes of an exact function: [message]."""
+    bad = checker().check(reloccheck.TU(src, obj), addr, name, False)
+    return [f"+{off:#x} {why}" for off, why in sorted(bad)]
+
+
 def check(src, addr, name, ties):
-    """Puts in every result of `ties` which targets are wrong and which inline stayed a call."""
-    ck, _ = targets.checker()
+    """Puts in every result of `ties` which targets are wrong and which inline stayed a call, and takes
+    "exact" from one whose relocations `make match` would refuse."""
+    ck = checker()
     for _, text, r in ties:
         r["calls"] = [h for h in dict.fromkeys(re.findall(r"inline\s[^;{}()=]*?(\w+)\s*\(", text))
                       if any(re.search(rf"\b{h}\b", t or "") for t in r["relocs"].values())]
@@ -270,6 +382,10 @@ def check(src, addr, name, ties):
                 r["wrong"] = [f"+{off:#x} {why}" for off, why in sorted(targets.wrong(ck, reloccheck.TU(src, r["obj"]), addr, name, judge().original))]
             except LookupError as e:
                 r["wrong"] = [f"not checked: {e}"]
+        if r["exact"]:
+            bad = relocated(src, addr, name, r["obj"]) if "obj" in r else ["not checked: only measured as a copy"]
+            if bad:
+                r.update(exact=False, masked=True, aside=100.0, slots=0, wrong=list(dict.fromkeys(bad + r["wrong"])))
 
 
 def differing(addr, r):
@@ -313,8 +429,8 @@ def main():
     text = src.read_text(encoding="latin-1")
     places, texts, said = variants(sys.stdin.read(), text, addr)
     spellings, picks = list(texts), list(texts.values())
-    (start, opened, _), original = attempt.span(text, addr), judge().original
-    their_calls = sum(i[1] == "call" for i in original.target(addr, original.size(addr))[1])
+    start, opened, _ = attempt.span(text, addr)
+    their_calls = original_calls(addr)
     try:
         results = {} if "::" in name or re.search(r"\bstatic\b", text[start:opened]) else together(src, addr, name, text, spellings)
         copied = {n for n in results if n}  # measured as a copy, not yet by a normal compile
@@ -325,10 +441,16 @@ def main():
                 return zip(numbers, pool.map(score, jobs))
 
             compiled = len(results)
-            results.update(alone([n for n in range(len(spellings)) if n not in results]))
+            if 0 not in results:
+                results.update(alone([0]))
             now = results[0]
             lost = lambda r: abs(r["n_calls"] - their_calls) > abs(now.get("n_calls", their_calls) - their_calls)
             rank = lambda r: (r["exact"], not lost(r), goal(r), r["score"])
+            got, same = screen(src, addr, name, spellings, [n for n in range(len(spellings)) if n not in results],
+                               lambda ns: dict(alone(ns)), rank)
+            results.update(got)
+            for n, members in same.items():  # identical output: identical result
+                results.update({m: dict(results[n]) for m in members[1:]})
             first = True
             while True:
                 good = sorted((n for n, r in results.items() if "error" not in r),
@@ -351,7 +473,7 @@ def main():
                         copied.discard(m)
         if good:
             check(src, addr, name, [(picks[n], spellings[n], results[n]) for n in ties])
-            good[:len(ties)] = sorted(ties, key=lambda n: len(results[n]["wrong"]))
+            good[:len(ties)] = sorted(ties, key=lambda n: (not results[n]["exact"], len(results[n]["wrong"])))
     finally:
         shutil.rmtree(WORK, ignore_errors=True)
 
@@ -363,6 +485,15 @@ def main():
                            tuple(r.get("wrong", ())), tuple(r.get("calls", ())), r["n_calls"], tuple(diffs[n])), []).append(n)
     rows = list(groups.items())
     falls = lambda key: not key[0] and "aside" in now and key[1] < now["score"] and key[2] - now["aside"] >= 3
+
+    def beats(r):
+        return goal(r) > goal(now) if goal(r) != goal(now) else (r["exact"], r["score"], -len(r.get("wrong", ()))) > (
+            now.get("exact", False), now.get("score", 0), -len(now.get("wrong", ())))
+
+    best = results[good[0]] if good else None
+    better = best and any(picks[good[0]]) and beats(best) and (best["exact"] or not lost(best) and best.get("aside", 0) >= now.get("aside", 0))
+    if args.keep and better:  # before the first print: `| head` kills this process
+        src.write_text(spellings[good[0]], encoding="latin-1")
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # `| head` may close early
     for number in args.show or ():
         if not 0 < number <= len(rows):
@@ -392,14 +523,7 @@ def main():
         for w in wrong[:4]:
             print(f"     WRONG TARGET {w}")
 
-    def beats(r):
-        return goal(r) > goal(now) if goal(r) != goal(now) else (r["exact"], r["score"], -len(r.get("wrong", ()))) > (
-            now.get("exact", False), now.get("score", 0), -len(now.get("wrong", ())))
-
-    best = results[good[0]] if good else None
-    better = best and any(picks[good[0]]) and beats(best) and (best["exact"] or not lost(best) and best.get("aside", 0) >= now.get("aside", 0))
     if args.keep and better:
-        src.write_text(spellings[good[0]], encoding="latin-1")
         print(f"kept {said(picks[good[0]])}" + ("; mark it // FUNCTION: and run lb.py end" if best["exact"] else ". The source now reads:"))
         if not best["exact"]:
             print("\n  --\n".join(dict.fromkeys(new[i] for (*_, new, _), i in zip(places, picks[good[0]]) if i)))

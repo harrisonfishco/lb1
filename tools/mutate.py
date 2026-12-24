@@ -26,6 +26,7 @@ rewrite.py is included as well.
 """
 import collections
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -1952,6 +1953,260 @@ def rule_early_return(func):
                                f"{line}, {what}, {k} twice")
 
 
+# --- habits (tools/permute.py --each habits only: edits that have closed functions, FINDINGS.md) ---
+
+JUMPS = (K.RETURN_STMT, K.CONTINUE_STMT, K.BREAK_STMT, K.GOTO_STMT)
+
+
+def _jumps(func, arm):
+    inner = func.children(arm) if arm.kind == K.COMPOUND_STMT else [arm]
+    return bool(inner) and inner[-1].kind in JUMPS
+
+
+def rule_else_chain(func):
+    """`if (a) {A} if (b) {B}` <-> `if (a) {A} else if (b) {B}`. Safe when the arms of the first leave."""
+    for compound, stmts in _runs(func):
+        for first, second in zip(stmts, stmts[1:]):
+            if first.kind != K.IF_STMT or second.kind != K.IF_STMT:
+                continue
+            arms, last = [], first
+            while True:
+                parts = func.children(last)
+                arms.append(parts[1])
+                if len(parts) != 3 or parts[2].kind != K.IF_STMT:
+                    break
+                last = parts[2]
+            if len(parts) == 2:
+                at = func.span(second)[0]
+                yield Site([(at, at, "else ")], "else_chain", f"else before line {second.location.line}",
+                           all(_jumps(func, a) for a in arms))
+        for stmt in stmts:
+            head, arms = stmt, []
+            while head.kind == K.IF_STMT:
+                parts = func.children(head)
+                if len(parts) != 3 or parts[2].kind != K.IF_STMT:
+                    break
+                arms.append(parts[1])
+                yield Site([(func.full(parts[1])[1], func.span(parts[2])[0], "\n")], "else_chain",
+                           f"separate if at line {parts[2].location.line}", all(_jumps(func, a) for a in arms))
+                head = parts[2]
+
+
+def rule_drop_return(func):
+    """No `return 0;` at the end of the function or of an arm: the value is then whatever eax holds."""
+    for block in [func.body, *(n for n in func.nodes if n.kind == K.COMPOUND_STMT)]:
+        stmts = func.children(block)
+        if not stmts or stmts[-1].kind != K.RETURN_STMT:
+            continue
+        up = func.up(block)
+        value = func.children(stmts[-1])
+        if value and func.src(value[0]) in ("0", "NULL", "false") and \
+                (func.key(block) == func.key(func.body) or up is not None and up.kind == K.IF_STMT):
+            yield Site([(*func.full(stmts[-1]), "")], "drop_return", f"line {stmts[-1].location.line}", False)
+
+
+def rule_bool_flag(func):
+    """A flag that only ever holds 0 or 1: `i32` <-> `bool`."""
+    values = ("0", "1", "true", "false")
+    for stmt in (n for n in func.nodes if n.kind == K.DECL_STMT):
+        decls = func.children(stmt)
+        if len(decls) != 1 or decls[0].kind != K.VAR_DECL:
+            continue
+        text, decl = func.src(stmt), decls[0]
+        old = re.match(r"(i32|int|bool)\b(?!\s*[*&])", text)
+        if not old or "[" in decl.type.spelling or func.address_taken(decl):
+            continue
+        inits = [c for c in func.children(decl) if c.kind != K.TYPE_REF]
+        stored = [func.src(c) for c in inits]
+        ok = True
+        for use in func.uses(decl):
+            up = func.up(use)
+            if up.kind == K.BINARY_OPERATOR and func.operator(up) == "=" \
+                    and func.key(func.children(up)[0]) == func.key(use):
+                stored.append(func.src(func.children(up)[1]))
+            elif up.kind in (K.COMPOUND_ASSIGNMENT_OPERATOR, K.UNARY_OPERATOR) and func.src(up).lstrip()[:1] != "!":
+                ok = False
+        if ok and stored and all(v in values for v in stored):
+            at = func.span(stmt)[0]
+            new = "i32" if old[1] == "bool" else "bool"
+            yield Site([(at, at + len(old[1]), new)], "bool_flag", f"{decl.spelling} {old[1]}->{new}")
+
+
+def rule_shared_counter(func):
+    """`for (i32 i = ..)` .. `for (i32 j = ..)` -> one `i32 i;` that both loops count with."""
+    if func.c:
+        return
+    loops = []
+    for loop in (n for n in func.nodes if n.kind == K.FOR_STMT):
+        parts = func.children(loop)
+        decls = func.children(parts[0]) if parts and parts[0].kind == K.DECL_STMT else []
+        if len(decls) != 1 or decls[0].kind != K.VAR_DECL:
+            continue
+        inits = [c for c in func.children(decls[0]) if c.kind != K.TYPE_REF]
+        type_text = func.type_text(decls[0])
+        if inits and type_text:
+            loops.append((loop, parts[0], decls[0], inits[-1], type_text))
+    taken = {d.spelling for s in func.decl_run(func.body)[0] for d in func.children(s)} | \
+        {p.spelling for p in func.params}
+    for i, first in enumerate(loops):
+        name, type_text = first[2].spelling, first[4]
+        for second in loops[i + 1:]:
+            other = second[2].spelling
+            if second[4] != type_text or func.span(second[0])[0] < func.span(first[0])[1]:
+                continue
+            if name != other and any(n.kind == K.VAR_DECL and n.spelling == name for n in func.walk(second[0])):
+                continue
+            if name in taken:  # the new declaration would be a second one of its scope
+                continue
+            at = func.decl_insert_point(func.body)
+            edits = [(at, at, f"\n  {_declare(type_text, name)};")]
+            edits += [(*func.full(loop[1]), f"{name} = {func.src(loop[3])};") for loop in (first, second)]
+            if name != other:
+                inside = func.span(second[1])
+                edits += [(*func.span(use), name) for use in func.uses(second[2])
+                          if not inside[0] <= func.span(use)[0] < inside[1]]
+            yield Site(edits, "shared_counter", f"{name} also for the loop at line {second[0].location.line}")
+
+
+def rule_move_decl(func):
+    """A declaration further down, at most to its first use, or back up: `i32 r = 0; if (x) return 0;`
+    <-> `if (x) return 0; i32 r = 0;`. Safe when the initialiser is a literal."""
+    for block in [func.body, *(n for n in func.nodes if n.kind == K.COMPOUND_STMT)]:
+        stmts = func.children(block)
+        for i, stmt in enumerate(stmts):
+            decls = func.children(stmt) if stmt.kind == K.DECL_STMT else []
+            if len(decls) != 1 or decls[0].kind != K.VAR_DECL or decls[0].storage_class == ci.StorageClass.STATIC:
+                continue
+            inits = [c for c in func.children(decls[0]) if c.kind != K.TYPE_REF]
+            safe = not inits or bool(LITERAL.fullmatch(func.src(inits[-1]).strip()))
+            uses = [func.span(use)[0] for use in func.uses(decls[0])]
+            first = next((j for j in range(i + 1, len(stmts))
+                          if any(func.span(stmts[j])[0] <= u < func.span(stmts[j])[1] for u in uses)), None)
+            if first is None:
+                continue
+            a, b = func.full(stmt)
+            text = func.full_src(stmt)
+            for k in [*range(i + 2, first + 1), *range(i - 1, -1, -1)][:8]:
+                if stmts[k].kind in (K.CASE_STMT, K.DEFAULT_STMT, K.LABEL_STMT):
+                    continue
+                at = func.span(stmts[k])[0]
+                yield Site([(a, b, ""), (at, at, f"{text}\n")], "move_decl",
+                           f"{decls[0].spelling} to line {stmts[k].location.line}", safe)
+
+
+def rule_static(func):
+    """`static` on the function itself, or off it: VC8 then picks its own calling convention. The caller
+    of this rule has to know that no other file names the function."""
+    node = func.function
+    if node.semantic_parent.kind != K.TRANSLATION_UNIT:
+        return
+    at = func.span(node)[0]
+    head = func.data[at:func.span(func.body)[0]].decode("latin-1")
+    word = re.search(r"\bstatic\s+", head)
+    if word:
+        yield Site([(at + word.start(), at + word.end(), "")], "static", "off the function")
+    elif func.mine(node.canonical):  # not declared in a header
+        linkage = re.match(r'extern\s*"C"\s*', head)
+        at += linkage.end() if linkage else 0
+        yield Site([(at, at, "static ")], "static", "on the function")
+
+
+def rule_reread(func):
+    """A local that is never assigned again, written out in full at every use: the value is read again
+    by its whole path. Only right when nothing on the way writes what it reads."""
+    for _, stmt, decl in _declared(func):
+        inits = [c for c in func.children(decl) if c.kind != K.TYPE_REF]
+        if not inits or "=" not in func.src(stmt) or "[" in decl.type.spelling:
+            continue
+        uses = func.uses(decl)
+        nodes = [inits[-1], *func.walk(inits[-1])]
+        if not uses or len(uses) > 8 or any(rewrite._assigned(func, use) for use in uses) \
+                or any(n.kind in (K.CALL_EXPR, K.INIT_LIST_EXPR) for n in nodes):
+            continue
+        value = rewrite.paren(func.src(inits[-1]))
+        if _bare_type(decl) != _bare_type(inits[-1]):
+            value = f"(({func.type_text(decl)}){value})"
+        a, b = func.full(stmt)
+        yield Site([(a, b, ""), *((*func.span(use), value) for use in uses)], "reread", decl.spelling, False)
+
+
+def rule_hoist_top(func):
+    """A declaration made at the top of the function, its value still assigned where it was."""
+    if func.has_goto:
+        return
+    at = func.span(func.body)[0] + 1
+    names = [d.spelling for d in func.locals] + [p.spelling for p in func.params]
+    top = {func.key(s) for s in func.decl_run(func.body)[0]}
+    for _, stmt, decl in _declared(func):
+        type_text = func.type_text(decl)
+        kind = decl.type.get_canonical()
+        if func.key(stmt) in top or not type_text or names.count(decl.spelling) != 1 or kind.is_const_qualified() \
+                or kind.kind in (ci.TypeKind.LVALUEREFERENCE, ci.TypeKind.CONSTANTARRAY):
+            continue
+        inits = [c for c in func.children(decl) if c.kind != K.TYPE_REF]
+        assigned = f"{decl.spelling} = {func.src(inits[-1])};" if inits and "=" in func.src(stmt) else ""
+        if (inits and not assigned) or (func.c and at == func.span(stmt)[0]):
+            continue
+        yield Site([(at, at, f"\n  {_declare(type_text, decl.spelling)};"), (*func.full(stmt), assigned)],
+                   "hoist_top", decl.spelling)
+
+
+def _declared(func):
+    """(block, statement, declaration) of every automatic variable declared alone."""
+    for block in [func.body, *(n for n in func.nodes if n.kind == K.COMPOUND_STMT)]:
+        for stmt in func.children(block):
+            decls = func.children(stmt) if stmt.kind == K.DECL_STMT else []
+            if len(decls) == 1 and decls[0].kind == K.VAR_DECL and decls[0].storage_class != ci.StorageClass.STATIC:
+                yield block, stmt, decls[0]
+
+
+def rule_cast(func):
+    """A redundant cast dropped or added: `(i64)` on a float-to-int conversion, `(f64)0.01f`, and the
+    double literal against the float one."""
+    for node in func.nodes:
+        if node.kind == K.CSTYLE_CAST_EXPR:
+            inner = [c for c in func.children(node) if c.kind != K.TYPE_REF]
+            if len(inner) != 1 or node.type.get_canonical().kind in (ci.TypeKind.POINTER, ci.TypeKind.RECORD):
+                continue
+            a, b = func.span(node)
+            yield Site([(a, b, rewrite.paren(func.src(inner[0])))], "cast", f"dropped, line {node.location.line}",
+                       False)
+            if rewrite.is_float(inner[0]) and not rewrite.is_float(node) and node.type.get_size() == 4:
+                at = func.span(inner[0])[0]
+                yield Site([(at, at, "(i64)")], "cast", f"(i64) added, line {node.location.line}")
+        elif node.kind == K.FLOATING_LITERAL:
+            a, b = func.span(node)
+            text = func.src(node)
+            line = node.location.line
+            if text.endswith(("f", "F")):
+                value = float(text[:-1])
+                exact = struct.unpack("f", struct.pack("f", value))[0] == value
+                yield Site([(a, b, f"(f64){text}")], "cast", f"(f64){text}, line {line}")
+                yield Site([(a, b, text[:-1])], "cast", f"{text[:-1]}, line {line}", exact)
+            else:
+                yield Site([(a, b, f"{text}f")], "cast", f"{text}f, line {line}", False)
+
+
+def rule_mirror_literal(func):
+    """`x > 0.0f` <-> `0.0f < x`."""
+    mirror = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "==": "==", "!=": "!="}
+    for node in func.nodes:
+        if node.kind != K.BINARY_OPERATOR or func.operator(node) not in mirror:
+            continue
+        left, right = func.children(node)
+        if not any(re.fullmatch(r"-?\d+(\.\d*)?f?", func.src(side).strip()) for side in (left, right)):
+            continue
+        a, b = func.span(node)
+        yield Site([(a, b, f"{func.src(right)} {mirror[func.operator(node)]} {func.src(left)}")], "mirror_literal",
+                   f"line {node.location.line}")
+
+
+# #522: these often only work two or three at once
+TOGETHER_RULES = [rule_static, rule_reread, rule_hoist_top, rule_cast, rule_mirror_literal]
+HABIT_RULES = [*TOGETHER_RULES, rule_else_chain, rule_drop_return, rule_bool_flag, rule_shared_counter,
+               rule_move_decl]
+
+
 # What `permute.py --each entries` tries: the rule above and the ones that add or drop an entry, or
 # change which symbol the function mentions first.
 ENTRY_KINDS = frozenset({
@@ -1977,13 +2232,13 @@ RULES = [rule_entries, rule_decl_order, rule_split_multi_decl, rule_copy_param, 
 YODA = re.compile(r"^[\s(]*(-?\d[\w.]*|0x\w+|NULL|'[^']*')[\s)]*(==|!=|<=|>=|<|>)[^=]")
 
 
-def sites(func, unnatural=False):
+def sites(func, unnatural=False, rules=RULES):
     """All mutation sites of the parsed function (natural ones only unless asked)."""
     out, seen = [], set()
-    for rule in RULES:
+    for rule in rules:
         try:
             for site in rule(func):
-                if site.natural and any(YODA.match(e[2]) for e in site.edits):
+                if site.natural and site.kind != "mirror_literal" and any(YODA.match(e[2]) for e in site.edits):
                     site.kind, site.natural = "yoda_compare", False
                 if not site.natural and not unnatural and site.kind not in EXCEPTION_KINDS:
                     continue

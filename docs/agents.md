@@ -92,6 +92,11 @@ For a stub above about 85%, where only registers, slots or order are left:
   here or `static`. VC8 orders loads and stores by that. `EXACT` with nothing
   lost is a match.
 - `tools/permute.py 0x...`: run it unattended, after you are done.
+  `tools/permute.py --all` sweeps every stub with edits that have closed a
+  function before (0x5193e0 went from 49.3 to 81.7). Most of the first sweep's
+  higher scores (0x521f40, 0x6137e0, 0x593600, 0x5394e0, 0x42ad10) were refused
+  because they changed behaviour or store order: check every gain against the
+  disassembly.
 
 Then the card in `brain/vc8/` for the kind of diff
 ([index](../brain/vc8/README.md)), first [`near-miss.md`](../brain/vc8/near-miss.md).

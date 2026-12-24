@@ -89,8 +89,9 @@ def names(text):
     return set(IDENT.findall("".join(c for _, c in attempt.code_chars(text))))
 
 
-def keep_set(roots, defs, text):
-    """Definitions whose bodies stay when those of `roots` do (module docstring)."""
+def keep_set(roots, defs, text, uses=frozenset()):
+    """Definitions whose bodies stay when those of `roots` do (module docstring), and of the functions
+    named in `uses`."""
     by_name = {}
     for d in defs:
         by_name.setdefault(d.name, []).append(d)
@@ -102,6 +103,7 @@ def keep_set(roots, defs, text):
         at = d.end
     named = names("".join(outside) + text[at:])
     pending = list(roots) + [d for d in defs if d.special or d.static and d.name in named]
+    pending += [d for n in uses & by_name.keys() for d in by_name[n]]
     keep = set()
     while pending:
         d = pending.pop()
@@ -134,10 +136,11 @@ def macro_block(used, values, files):
 
 
 class Unit:
-    """The reduced unit of one function: `text` is the file, `start:end` the function in it."""
+    """The reduced unit of one function: `text` is the file, `start:end` the function in it, `uses`
+    what the candidates may name besides it."""
 
-    def __init__(self, src, text, start, end, tu, work):
-        self.suffix, self.text, self.work = src.suffix, text, work
+    def __init__(self, src, text, start, end, tu, work, uses=frozenset()):
+        self.suffix, self.text, self.work, self.uses = src.suffix, text, work, uses
         self.flags = [f for f in match.cflags(src) if f != "/Z7"]  # debug info is not code
         work.mkdir(parents=True, exist_ok=True)
         self.defs = sorted((Definition(c) for c in functions(tu, src)), key=lambda d: d.start)
@@ -145,7 +148,7 @@ class Unit:
         if self.target is None:
             raise LookupError("the function's definition is not where its annotation is")
         # Every name the function uses, each after a mark: what comes back changed is a macro.
-        wanted = sorted(names(text[start:end]) | EXTRA)
+        wanted = sorted(names(text[start:end]) | uses | EXTRA)
         marks = [(start, "".join(f" LB1MARK_probe_{k} {n}" for k, n in enumerate(wanted)) + " LB1MARK_target_0 "),
                  (end, " LB1MARK_end_0 ")]
         for k, d in enumerate(self.defs):
@@ -164,7 +167,7 @@ class Unit:
         expanded = {int(k): " ".join(after.split()) for kind, k, after in self._marks() if kind == "probe"}
         values = {n: expanded[k] for k, n in enumerate(wanted) if expanded.get(k, n) != n}
         own = next((after for kind, _, after in self._marks() if kind == "target"), "")
-        used = names(text[start:end]) - set(IDENT.findall(own)) | set(values)
+        used = (names(text[start:end]) | uses) - set(IDENT.findall(own)) | set(values)
         files = dict.fromkeys(m.replace("\\\\", "/")[2:] for m in re.findall(r'^#line \d+ "(\w:.*)"', r.stdout, re.M))
         files = [match.on_disk(f) for f in files if not f.lower().endswith("/" + src.name.lower())] if used else []
         self.defines, self.undefs = macro_block(used, values, [Path(f) for f in files if f] + [text[:start]])
@@ -177,7 +180,7 @@ class Unit:
     def reduce(self, before):
         """Drop every body that may go, but none of the `before` definitions in front of the target."""
         roots = self.defs[max(0, self.target - before):self.target + 1]
-        keep = keep_set(roots, self.defs, self.text)
+        keep = keep_set(roots, self.defs, self.text, self.uses)
         self.kept = len(keep)
         out, side, skip = [[self.parts[0]], [], []], 0, None
         for kind, k, after in self._marks():

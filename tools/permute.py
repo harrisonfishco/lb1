@@ -48,6 +48,23 @@ so an interrupted pass resumes with the same command (delete the file to start
 over). A better score is only a lead: check in tools/match.py that the original
 has the instructions the new spelling adds (`reload` often gains score without).
 
+`--each habits [FUNC]`, or `--all` for every stub, needs no one watching: only
+edits that have closed a function before (else-if chains, a tail in every arm,
+declaration order and scope, `x = a; x *= b;`, a local or the full path, a
+shared loop counter, ...), many per compile (tools/spell.py), then pairs of those
+that moved the code towards the original. Moved declarations (most of the sites)
+are tried only when the rest moves nothing. 5 cores at nice 19; a patch per
+improved stub (build/permute/habit-ADDR.patch) and the table
+build/permute/habits.tsv, whose stubs the next run skips. "EXACT" is only said
+when the relocations are right too.
+
+`--shift [ADDR,...]` changes nothing: for each stub it compiles a copy with
+N = 1 to 64 unused declarations above it, unused locals in it, or statements
+that c2 numbers and then drops, and lists the N that make it exact or differ in
+fewer places (build/permute/shift.tsv). Exact at some N: the body is right and
+the original has that many more symbols or entries. 3 cores; the addresses
+given go first.
+
 `--flag-inline [FUNC]` moves flag tests into an inline helper. `--callee-inline [FUNC]` puts `inline` on or off the callees of the same file. `--params [FUNC]` tries parameter orders of static functions (a parameter's place sets
 its symbol number), rewriting the calls with them; the patch is build/permute/ADDR.patch.
 
@@ -65,8 +82,11 @@ parallel processes. Needs libclang's python bindings.
 """
 import argparse
 import collections
+import contextlib
 import copy
 import difflib
+import functools
+import io
 import itertools
 import json
 import multiprocessing
@@ -91,6 +111,7 @@ import clang.cindex as ci  # noqa: E402
 import mutate  # noqa: E402
 import reduced  # noqa: E402
 import rewrite  # noqa: E402
+import spell  # noqa: E402
 
 OUT = match.BUILD / "permute"
 WORK = OUT / ("work-" + os.environ.setdefault("LB1_PERMUTE_ID", str(os.getpid())))
@@ -729,6 +750,441 @@ def each(job):
         shutil.rmtree(work, ignore_errors=True)
 
 
+# --- habits (--each habits, --all) ---------------------------------------------
+
+HABITS = frozenset({
+    "decl_order", "split_multi_decl", "swap_decls", "sink_decl", "hoist_decl", "split_init", "join_init",
+    "inline_local", "temp_expr", "hoist_load", "reload", "forward_temp", "element_pointer", "inline_pointer",
+    "keep_value", "read_back", "merge_assign", "compound_assign", "expand_assign", "two_steps", "one_step",
+    "int_type", "signedness", "signs", "invert_if", "guard_to_else", "else_to_guard", "wrap_to_guard",
+    "guard_to_wrap", "early_return", "copy_tail", "join_tail", "reuse_variable", "own_counter",
+})
+# May change the meaning, but a habit: kept when only closer, and marked for a human to read.
+CHECK = frozenset({"two_steps", "one_step", "int_type", "signedness", "signs", "bool_flag", "reload",
+                   "keep_value", "read_back", "reread", "cast"})
+HABIT_BATCH, HABIT_PAIRS, HABIT_STEPS, HABIT_COMBOS = 24, 200, 6, 400
+STEERING = re.compile(r"\bvolatile\b|\bregister\b|\b__assume\b|\bif\s*\((?:0|false)\)")
+TWIN_ARMS = re.compile(r"\{([^{}]*)\}else\{\1\}")
+TABLE = OUT / "habits.tsv"
+BELOW_ZERO = re.compile(r"\((?:unsigned[\w ]*|u8|u16|u32|u64)\)\s*\(?[^;<>&|=]*?\)?\s*<\s*0\b(?!\.)")
+RETYPED = re.compile(r"([\w.]+) ([iu])(\d+)->([iu])(\d+)")
+
+
+def loses(site, code):
+    """A retyped local that drops bits, or that makes a `< 0` test never true."""
+    change = RETYPED.search(site.note)
+    if not change or site.kind not in ("int_type", "signedness"):
+        return False
+    name, was, width, now, new_width = change.groups()
+    return int(new_width) < int(width) \
+        or was == "i" and now == "u" and bool(re.search(rf"\b{re.escape(name)}\b\s*<\s*0\b(?!\.)", code))
+
+
+def steers(old, new):
+    """Does `new` force the compiler's hand where `old` did not?"""
+    squash = lambda c: re.sub(r"\s+", "", re.sub(r"//[^\n]*", "", c))
+    return len(STEERING.findall(new)) > len(STEERING.findall(old)) \
+        or len(BELOW_ZERO.findall(new)) > len(BELOW_ZERO.findall(old)) \
+        or len(TWIN_ARMS.findall(squash(new))) > len(TWIN_ARMS.findall(squash(old)))
+
+
+def static_head(code):
+    return bool(re.search(r"\bstatic\b", code[:code.find("{")]))
+
+
+@functools.cache
+def sources():
+    return {f: f.read_text(encoding="latin-1") for f in match.SRC.rglob("*") if f.suffix in (".c", ".cpp", ".h")}
+
+
+def used_elsewhere(name, src):
+    """Does another file name the function? Then it cannot be `static`."""
+    word = re.compile(rf"\b{re.escape(name)}\b")
+    return any(f != src and word.search(text) for f, text in sources().items())
+
+
+def combos(sites, moved):
+    """Pairs, then triples, of the sites that often only work together; those with a site that alone
+    moved the output first."""
+    for size in (2, 3):
+        picks = (p for p in itertools.combinations(sites, size)
+                 if not any(a.overlaps(b) for a, b in itertools.combinations(p, 2)))
+        rare = ("static", "reread", "hoist_top")  # few sites, among hundreds of casts and compares
+        yield from sorted(picks, key=lambda p: (-sum(s in moved for s in p),
+                                                -sum(s.kind in rare for s in p)))[:HABIT_COMBOS]
+
+
+def static_callees(src, addr, name, text, parser, work, matched):
+    """(description, edits) putting `static` on the callees only this file names."""
+    tu = parser.parse(text)
+    func = mutate.Function(tu, text, src, name.split("::")[-1], offset=attempt.span(text, addr)[1])
+    found = []
+    for callee, nodes in file_callees(tu, func).items():
+        if callee.semantic_parent.kind != ci.CursorKind.TRANSLATION_UNIT or used_elsewhere(callee.spelling, src) \
+                or any(n.storage_class == ci.StorageClass.STATIC for n in nodes):
+            continue
+        edits = []
+        for node in nodes:
+            at = func.span(node)[0]
+            linkage = re.match(r'extern\s*"C"\s*', text[at:at + 20])
+            at += linkage.end() if linkage else 0
+            edits.append((at, at, "static "))
+        found.append((callee.spelling, edits))
+    groups = [[c] for c in found] + ([found] if len(found) > 1 else [])
+    return [("static (callee " + ",".join(n for n, _ in g) + ")", [e for _, edits in g for e in edits])
+            for g in groups]
+
+
+def habits(addr):
+    """Every habit edit of one stub, many per compile, then pairs of those that moved the code towards
+    the original, then pairs and triples of TOGETHER_RULES: (addr, row of TABLE)."""
+    work = WORK / f"habits_{addr:08x}"
+    row = lambda before, after, edit, rel="": (addr, f"{addr:#010x}\t{before}\t{after}\t{edit}\t{rel}")
+    try:
+        src, addr, name = locate(addr)
+        text = src.read_bytes().decode("latin-1")
+        start, opened, end = attempt.span(text, addr)
+        prefix, suffix = text[:start], text[end:]
+        whole_of = lambda c: prefix + c + suffix
+        shutil.rmtree(work, ignore_errors=True)
+        work.mkdir(parents=True)
+        spell.WORK = work
+        judge = spell.judge()
+        parser = mutate.Parser(src, rewrite.analysis_args(src))
+        theirs = spell.original_calls(addr)
+        batched = "::" not in name
+        rank = lambda r: (r["exact"], r["score"], r["aside"])
+
+        def real(c):
+            """One normal compile; "exact" only if `make match` would agree."""
+            r = spell.score((src, addr, name, whole_of(c), work / "one.obj"))
+            if r.get("exact"):
+                bad = spell.relocated(src, addr, name, r["obj"])
+                r.update(aside=100.0, slots=0)
+                if bad:
+                    r.update(exact=False, wrong=bad)
+            return r
+
+        code = original = text[start:end]
+        first = best = real(code)
+        if "error" in first:
+            return row("-", "-", f"does not compile: {first['error']}"[:160].replace("\t", " "))
+        if first["exact"]:
+            return row(100.0, "EXACT", "already exact")
+        symbol = judge.symbol(src, addr, name, work / "one.obj")
+        reference = attempt.read_function(work / "one.obj", symbol)
+
+        def measure(base, tu, codes):
+            """Each code's result, or None where it does not compile."""
+            nonlocal batched
+            got = [None] * len(codes)
+            static = static_head(base)
+            alike = [i for i, c in enumerate(codes) if static_head(c) == static]
+            for k in range(0, len(alike), HABIT_BATCH):
+                if not batched or static:  # copies of a static function change each other's convention
+                    break
+                some = alike[k:k + HABIT_BATCH]
+                with contextlib.redirect_stdout(io.StringIO()):
+                    results = spell.together(src, addr, name, whole_of(base),
+                                             [whole_of(c) for c in [base, *(codes[i] for i in some)]])
+                batched = bool(results)
+                for n, r in results.items():
+                    if n:
+                        got[some[n - 1]] = r
+            # a `static` put on or taken off needs the whole file
+            for i in set(range(len(codes))) - set(alike):
+                r = real(codes[i])
+                got[i] = None if "error" in r else r
+            missing = [i for i in alike if got[i] is None]
+            unit = None
+            if len(missing) > 3:
+                try:
+                    unit = reduced.Unit(src, whole_of(base), start, start + len(base), tu, work / "unit")
+                    unit.fit(base, symbol, reference if base == original and not path else
+                             attempt.read_function(work / "base.obj", symbol))
+                except (LookupError, OSError):
+                    unit = None
+            if unit:
+                for i, pair in zip(missing, unit.compile([codes[i] for i in missing], symbol)):
+                    if pair:
+                        r = dict(judge.rank(addr, *pair), code=pair[0], relocs=pair[1])
+                        if not r["exact"]:
+                            r["aside"], r["slots"], _ = spell.towards(addr, *pair)
+                        got[i] = r
+            else:
+                for i in missing:
+                    r = real(codes[i])
+                    got[i] = None if "error" in r else r
+            for r in got:
+                if r and r["exact"]:
+                    r.update(aside=100.0, slots=0)
+            return got
+
+        def better(r, now):
+            if r["exact"]:
+                return True
+            if abs(r["n_calls"] - theirs) > abs(now["n_calls"] - theirs):  # a call inlined away or added
+                return False
+            return r["score"] >= now["score"] and r["aside"] >= now["aside"] and rank(r) > rank(now)
+
+        def take(variants, got):
+            """Move to the best variant a normal compile confirms."""
+            nonlocal code, best
+            here = spell.output(best)
+            up = sorted((i for i, (v, _) in enumerate(variants)
+                         if (r := got[i]) and (r["exact"] or r["score"] >= best["score"] and r["aside"] >= best["aside"]
+                                               and rank(r) > rank(best) and all(s.safe or s.kind in CHECK for s in v))),
+                        key=lambda i: rank(got[i]), reverse=True)
+            tried = {here}
+            for i in up:
+                if spell.output(got[i]) in tried:
+                    continue
+                tried.add(spell.output(got[i]))
+                v, new = variants[i]
+                r = real(new)
+                if "error" not in r and better(r, best) and (r["exact"] or all(s.safe or s.kind in CHECK for s in v)):
+                    code, best = new, r
+                    shutil.copyfile(r["obj"], work / "base.obj")
+                    path.extend(v)
+                    return True
+                if len(tried) > 6:
+                    break
+            return False
+
+        path = []
+        matched = [(a, n) for a, n in match.annotations(src) if a != addr]
+
+        def callees():
+            """`static` on callees, outside the function: whole-file compiles, matched ones stay exact."""
+            nonlocal prefix, suffix, start, best
+            exact = None
+            for what, edits in static_callees(src, addr, name, whole_of(code), parser, work, matched):
+                new = mutate.apply(whole_of(code), [mutate.Site(edits, "static")])
+                got = whole_file(judge, src, addr, name, new, work / "callee", matched)
+                if exact is None:
+                    exact = whole_file(judge, src, addr, name, whole_of(code), work / "callee", matched)[1]
+                if not got or not got[1] >= exact:
+                    continue
+                begin = attempt.span(new, addr)
+                kept = prefix, suffix
+                prefix, suffix = new[:begin[0]], new[begin[2]:]
+                r = real(code)
+                if "error" in r or not better(r, best):
+                    prefix, suffix = kept
+                    continue
+                start, best = len(prefix), r
+                shutil.copyfile(r["obj"], work / "base.obj")
+                path.append(mutate.Site(edits, what))
+                return
+
+        shutil.copyfile(work / "one.obj", work / "base.obj")
+        callees()
+        while len(path) < HABIT_STEPS and not best["exact"]:
+            whole = whole_of(code)
+            tu = parser.parse(whole)
+            func = mutate.Function(tu, whole, src, name.split("::")[-1], offset=attempt.span(whole, addr)[1])
+            sites = [s for s in mutate.sites(func) if s.kind in HABITS] + mutate.sites(func, rules=mutate.HABIT_RULES)
+            sites = [s for s in sites if not loses(s, code)]
+            if used_elsewhere(name, src):
+                sites = [s for s in sites if (s.kind, s.note) != ("static", "on the function")]
+            together = mutate.sites(func, rules=mutate.TOGETHER_RULES)
+            together = [s for s in sites if s.edits in {t.edits for t in together}]
+            cut = lambda v: mutate.apply(whole, v)[start:len(mutate.apply(whole, v)) - len(suffix)]
+            near = []
+            # moved declarations are most of the sites and rarely the answer: after everything else
+            for group in ([s for s in sites if s.kind != "move_decl"], [s for s in sites if s.kind == "move_decl"]):
+                singles = [([s], c) for s in group if not steers(code, c := cut([s]))]
+                got = measure(code, tu, [c for _, c in singles])
+                if take(singles, got):
+                    break
+                here = spell.output(best)
+                new = [(singles[i][0][0], r) for i, r in enumerate(got) if r and spell.output(r) != here
+                       and (r["score"] > best["score"] or r["aside"] > best["aside"]
+                            or r["aside"] == best["aside"] and r["slots"] < best.get("slots", 0))]
+                both = sorted(itertools.chain(itertools.combinations(new, 2), itertools.product(near, new)),
+                              key=lambda p: -(p[0][1]["aside"] + p[1][1]["aside"]))
+                near += new
+                pairs = []
+                for (a, _), (b, _) in both:
+                    if len(pairs) == HABIT_PAIRS:
+                        break
+                    if not a.overlaps(b) and not steers(code, c := cut([a, b])):
+                        pairs.append(([a, b], c))
+                if pairs and take(pairs, measure(code, tu, [c for _, c in pairs])):
+                    break
+                if not group or group[0].kind == "move_decl":
+                    continue
+                several = [(list(p), c) for p in combos(together, {s for s, _ in near})
+                           if not steers(code, c := cut(list(p)))]
+                if several and take(several, measure(code, tu, [c for _, c in several])):
+                    break
+            else:
+                break
+        rel = src.relative_to(match.ROOT).as_posix()
+        if not path:
+            return row(first["score"], first["score"], "-", rel)
+        (OUT / f"habit-{addr:08x}.patch").write_text(unified(src, text, whole_of(code)), encoding="latin-1")
+        edit = " + ".join(f"{s.kind} ({s.note})" for s in path)
+        if not all(s.safe for s in path):
+            edit += " [check meaning]"
+        if best["score"] == first["score"]:
+            edit += f" [slots aside {first['aside']} -> {best['aside']}]"
+        if best.get("wrong") and best["score"] == 100.0:
+            edit += " [relocations wrong]"
+        return row(first["score"], "EXACT" if best["exact"] else best["score"], edit, rel)
+    except (OSError, ValueError, LookupError, UnicodeError) as e:  # one stub must not stop the sweep
+        return row("-", "-", f"skipped: {e}"[:160].replace("\t", " ").replace("\n", " "))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def sweep(sel):
+    """habits() over one function, or every stub (85-98 first): patches and a table in build/permute/."""
+    os.nice(19)
+    os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:5])  # inherited by every cl
+    WORK.mkdir(parents=True, exist_ok=True)
+    rows = dict(l.split("\t", 1) for l in TABLE.read_text().splitlines()) if TABLE.exists() else {}
+    if sel:
+        addrs = [locate(sel)[1]]
+    else:
+        scores = fuzzy.stub_scores(match.orig_sizes().get)
+        addrs = sorted((a for f in sorted(match.SRC.rglob("*.cpp")) for a, _ in match.annotations(f, stubs=True)
+                        if f"{a:#010x}" not in rows), key=lambda a: (not 85 <= scores.get(a, 0) <= 98, -scores.get(a, 0), a))
+        print(f"{len(addrs)} stubs to sweep ({len(rows)} in {TABLE.relative_to(match.ROOT)})", flush=True)
+    if not addrs:
+        return
+    spell.checker()  # built once, shared with the forked workers
+    with multiprocessing.get_context("fork").Pool(min(5, len(addrs)), maxtasksperchild=4) as pool:
+        for addr, line in pool.imap_unordered(habits, addrs):
+            before, after, edit = line.split("\t")[1:4]
+            if after != before and after != "-" or sel or "[slots" in edit:
+                print(line.replace("\t", "  "), flush=True)
+            if not sel:
+                with TABLE.open("a") as out:
+                    out.write(line + "\n")
+
+
+# --- shift probe (--shift): a diagnosis, never a source change ------------------
+
+SHIFTS = 64
+SHIFT_TABLE = OUT / "shift.tsv"
+# What each way writes N of: (above the marker, at the start of the body). Each compiles away; only
+# the compiler's numbers move: symbols for `decls` and `locals`, optimiser entries for `entries`.
+WAYS = {
+    "decls": ("extern int shift_d{k};", ""),
+    "locals": ("", "int shift_l{k} = shift_g;"),
+    "entries": ("", "shift_p[{k}] += 0;"),
+}
+
+
+def shifted(src, text, addr, way, n):
+    """The file with N of `way` around the function at `addr`; N = 0 is the same file for every way."""
+    marker = spell.piece(text, addr)[0]
+    brace = attempt.span(text, addr)[1] + 1
+    above, inside = WAYS[way]
+    if way == "entries" and src.suffix == ".c":  # C89: nothing but declarations may stand here
+        inside = "int shift_e{k} = (shift_p[{k}] += 0);"
+    head = "extern int shift_g; extern int *shift_p; " + " ".join(above.format(k=k) for k in range(n))
+    return (text[:marker] + head + "\n" + text[marker:brace] + "\n" + " ".join(inside.format(k=k) for k in range(n))
+            + text[brace:])
+
+
+def shift_one(job):
+    """One variant in one normal compile (a batch of copies would number each other)."""
+    src, addr, name, text, way, n = job
+    obj = spell.WORK / f"{os.getpid()}.obj"
+    r = spell.score((src, addr, name, shifted(src, text, addr, way, n), obj))
+    if "error" in r:
+        return way, n, None
+    if r["exact"] and spell.relocated(src, addr, name, r["obj"]):
+        r.update(exact=False, hunks=0)
+    return way, n, (r["exact"], r["hunks"], r["score"], r.get("slots", 0))
+
+
+def ranges(numbers):
+    out = []
+    for n in sorted(numbers):
+        if out and n == out[-1][1] + 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ",".join(str(a) if a == b else f"{a}-{b}" for a, b in out)
+
+
+def entry_shift(src, addr, name, text, n):
+    """By how much N of `entries` moves the number of the first entry of the function's own lines."""
+    obj = spell.WORK / "trace.obj"
+    spell.score((src, addr, name, text, obj))
+    symbol = spell.judge().symbol(src, addr, name, obj)
+    first = []
+    for count in (0, n):
+        copy = spell.WORK / src.name
+        copy.write_text(shifted(src, text, addr, "entries", count), encoding="latin-1")
+        where = c2trace.operand_pairs(c2trace.trace("operands", src, addr, symbol, copy=copy)[0])[1]
+        first.append(min((number for number, line in where.items() if line >= 3), default=0))
+    return first[1] - first[0]
+
+
+def shift(sel, first):
+    """Which N of each way makes a stub exact, or differ in fewer places: rows in build/permute/shift.tsv.
+    `first` are addresses to do before the rest (best score first)."""
+    os.nice(19)
+    cpus = sorted(os.sched_getaffinity(0))
+    os.sched_setaffinity(0, cpus[-3:])  # --all takes the first five
+    OUT.mkdir(parents=True, exist_ok=True)
+    spell.WORK = OUT / f"work-shift-{os.getpid()}"
+    spell.WORK.mkdir(exist_ok=True)
+    done = {line.split("\t")[0] for line in SHIFT_TABLE.read_text().splitlines()} if SHIFT_TABLE.exists() else set()
+    if sel:
+        addrs = [locate(sel)[1]]
+    else:
+        scores = fuzzy.stub_scores(match.orig_sizes().get)
+        stubs = [a for f in sorted(match.SRC.rglob("*.cpp")) + sorted(match.SRC.rglob("*.c"))
+                 for a, _ in match.annotations(f, stubs=True)]
+        addrs = sorted((a for a in stubs if f"{a:#010x}" not in done),
+                       key=lambda a: (first.index(a) if a in first else len(first), -scores.get(a, 0), a))
+    spell.checker()
+    with multiprocessing.get_context("fork").Pool(3) as pool:
+        for addr in addrs:
+            try:
+                src, addr, name = locate(addr)
+                text = src.read_bytes().decode("latin-1")
+                base = shift_one((src, addr, name, text, "locals", 0))[2]
+                if not base:
+                    rows = [f"{addr:#010x}\tPROBE\t-\t-\t-\t-\t-\tdoes not compile with the probe's externs"]
+                else:
+                    got = collections.defaultdict(dict)
+                    for way, n, r in pool.imap_unordered(shift_one, [(src, addr, name, text, way, n) for way in WAYS
+                                                                     for n in range(1, SHIFTS + 1)]):
+                        if r:
+                            got[way][n] = r
+                    rows = []
+                    # fewer differing places, then fewer stack slots, then score
+                    spots = lambda r: (not r[0], r[1], r[3])  # exact, differing places, moved stack slots
+                    rank = lambda r: (*spots(r), -r[2])
+                    for way in WAYS:
+                        best = min(got[way].values(), key=rank, default=None)
+                        row = f"{addr:#010x}\tPROBE\t{way}\t{base[1]} ({base[2]})"
+                        if not best or spots(best) >= spots(base):
+                            rows.append(f"{row}\t-\t-\t-\t{len(got[way])}/{SHIFTS} compiled")
+                            continue
+                        at = [n for n, r in got[way].items() if spots(r) == spots(best)]
+                        more = ""
+                        if way == "entries":
+                            try:
+                                more = f"numbers +{entry_shift(src, addr, name, text, min(at))} at N={min(at)}"
+                            except (OSError, ValueError, LookupError, c2trace.TraceError) as e:
+                                more = f"shift not measured: {e}"[:120].replace("\n", " ")
+                        rows.append(f"{row}\t{'EXACT' if best[0] else best[1]} ({best[2]})\t{ranges(at)}\t{len(at)}\t{more}")
+            except (OSError, ValueError, LookupError, UnicodeError) as e:
+                rows = [f"{addr:#010x}\tPROBE\t-\t-\t-\t-\t-\tskipped: {e}"[:200].replace("\n", " ")]
+            print("\n".join(rows), flush=True)
+            if not sel:
+                with SHIFT_TABLE.open("a") as out:
+                    out.write("".join(row + "\n" for row in rows))
+    shutil.rmtree(spell.WORK, ignore_errors=True)
+
+
 # --- parameter order (--params) ------------------------------------------------
 
 def param_slots(tu, func, src):
@@ -882,6 +1338,20 @@ def flag_inline(addr):
 INLINE = re.compile(rb"\b(?:__forceinline|__inline|inline|__declspec\s*\(\s*noinline\s*\))[ \t]*")
 
 
+def file_callees(tu, func):
+    """{callee: its declarations in this file} of the functions the parsed one calls."""
+    functions = (ci.CursorKind.FUNCTION_DECL, ci.CursorKind.CXX_METHOD)
+    called = {node.referenced.canonical for node in func.nodes
+              if node.kind == ci.CursorKind.CALL_EXPR and node.referenced is not None
+              and node.referenced.kind in functions} - {func.function.canonical}
+    declared = collections.defaultdict(list)
+    if called:
+        for node in tu.cursor.walk_preorder():
+            if node.kind in functions and node.canonical in called and func.mine(node):
+                declared[node.canonical].append(node)
+    return declared
+
+
 def callee_inline(addr):
     """Mark each callee defined in the same file `inline`, or take `inline`, `__forceinline` and
     `noinline` away from it, each alone and all together. An inline callee is still emitted and called,
@@ -895,17 +1365,8 @@ def callee_inline(addr):
         judge = attempt.Judge()
         tu = mutate.Parser(src, rewrite.analysis_args(src)).parse(text)
         func = mutate.Function(tu, text, src, name.split("::")[-1], offset=attempt.span(text, addr)[1])
-        functions = (ci.CursorKind.FUNCTION_DECL, ci.CursorKind.CXX_METHOD)
-        called = {node.referenced.canonical for node in func.nodes
-                  if node.kind == ci.CursorKind.CALL_EXPR and node.referenced is not None
-                  and node.referenced.kind in functions} - {func.function.canonical}
-        declared = collections.defaultdict(list)  # callee -> its declarations in this file
-        if called:
-            for node in tu.cursor.walk_preorder():
-                if node.kind in functions and node.canonical in called and func.mine(node):
-                    declared[node.canonical].append(node)
         add, remove = [], []  # (qualified name, edits)
-        for callee, nodes in declared.items():
+        for callee, nodes in file_callees(tu, func).items():
             body = next((n for n in nodes if n.is_definition()), None)
             if body is None or any(n.lexical_parent.kind in (ci.CursorKind.CLASS_DECL, ci.CursorKind.STRUCT_DECL)
                                    and n.is_definition() for n in nodes):
@@ -974,6 +1435,11 @@ def main():
     p.add_argument("--neutral", type=float, default=0.15, help="probability of accepting an equal score")
     p.add_argument("--from-file", help="start from the function definition in this file (not journalled)")
     p.add_argument("--each", help="comma separated mutation kinds: try every site (all stubs without FUNC)")
+    p.add_argument("--all", action="store_true",
+                   help="the same as --each habits over every stub: 5 cores, nice 19, patches and a table in build/permute/")
+    p.add_argument("--shift", nargs="?", const="", metavar="ADDR,...",
+                   help="diagnosis only: how many unused declarations, locals or optimiser entries make each stub exact "
+                        "or differ less (build/permute/shift.tsv, marked PROBE); the addresses given go first")
     p.add_argument("--params", action="store_true",
                    help="try each parameter of a static function in another place, with its calls (all stubs without FUNC)")
     p.add_argument("--flag-inline", action="store_true",
@@ -995,6 +1461,12 @@ def main():
                     print(line or nothing, flush=True)
         if not args.func:
             print(f"{len(addrs)} stubs tried, {better} better")
+        return
+    if args.all or args.each == "habits":
+        sweep(args.func)
+        return
+    if args.shift is not None:
+        shift(args.func, [int(a, 16) for a in args.shift.split(",") if a])
         return
     if args.each:
         kinds = frozenset(args.each.split(","))
