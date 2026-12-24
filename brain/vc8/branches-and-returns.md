@@ -122,6 +122,8 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
 - [confirmed] **`int r = 0; if (f() == x) r = 1; return r;`** gives `xor esi, esi` before
   the call and `lea eax, [esi+1]`.
 - [confirmed] **Comparing a saved BOOL after a store** gives `sete`.
+- [confirmed] **`xor ecx, ecx; cmp; setne cl; mov al, cl`** is `return arr[i].f != x;` from a `bool`
+  function with `arr` declared `volatile`; a `u8` return has no `xor` (0x006e39f0).
 - [confirmed] **`sign ? v * sign : v` vs `if (sign) return sign * v; return v;`**
   allocate registers differently.
 - [confirmed] **`if (x) return true; return false;`** gives `sete`; `return x == 0;`

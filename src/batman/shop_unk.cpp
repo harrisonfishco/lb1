@@ -1142,7 +1142,6 @@ static __declspec(noinline) i32 FUN_004e83f0(Unk4e83f0Obj *o) {
   return FUN_005d5150(e);
 }
 
-extern "C" void FUN_004e8190(char *shop, char *items, i32 idx, i32 flag);
 extern "C" void FUN_005bde60(i32 pts);
 extern "C" i32 FUN_006409e0(i32 id);
 extern "C" i32 FUN_0061d770(i32 index);
@@ -1169,18 +1168,18 @@ static i32 g_unk009ccc94[3] = {0}, g_unk009ccc3c[3] = {0};
 static i32 g_unk009ccc34 = 0, g_unk009ccd10 = 0, g_unk009ccc0c = 0,
            g_unk009ccc24 = 0, g_unk009ccc8c = 0;
 
-// STUB: LEGOBATMAN 0x004e8430
-i32 SelectSubItem(char *shop, char *items, i32 idx) {
+// FUNCTION: LEGOBATMAN 0x004e8430
+static i32 SelectSubItem(char *shop, ShopListItem *items, i32 idx) {
   i32 bought = 0;
   char *world = (char *)WorldInfo_CurrentlyActive();
-  char *it = items + idx * 0x74;
+  ShopListItem *it = &items[idx];
   i32 id;
-  switch (*(u8 *)(it + 0x62)) {
+  switch (it->type) {
   case 1:
-    if (it[0x63] == 1) {
+    if (it->unlocked == 1) {
       return 0;
     }
-    id = *(u16 *)(it + 0x60);
+    id = it->id;
     if (id < 0 || id >= (i32)g_unk00acb820 || Collection_Got(id) != 0) {
       return 0;
     }
@@ -1189,7 +1188,7 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
       g_unk009ccc28 = 1.5f;
       return 0;
     }
-    if (*(u32 *)(g_unk009c59cc + 0x7bd0) < *(u32 *)(it + 0x64)) {
+    if (*(u32 *)(g_unk009c59cc + 0x7bd0) < it->price) {
       g_unk009cca78 = 1.5f;
       return -1;
     }
@@ -1199,16 +1198,16 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
     }
     break;
   case 0: {
-    id = *(u16 *)(it + 0x60);
-    if (it[0x63] == 1 || *(u32 *)(it + 0x64) == 0) {
-      return 1;
+    id = it->id;
+    if (items[idx].unlocked == 1 || it->price == 0) {
+      break;
     }
     if (FUN_004e83f0((Unk4e83f0Obj *)it) == 0) {
       GameAudio_PlaySfx(0x45, 0, 0, 0);
       g_unk009ccc28 = 1.5f;
       return 0;
     }
-    if (*(u32 *)(g_unk009c59cc + 0x7bd0) < *(u32 *)(it + 0x64)) {
+    if (*(u32 *)(g_unk009c59cc + 0x7bd0) < it->price) {
       g_unk009cca78 = 1.5f;
       return -1;
     }
@@ -1220,8 +1219,8 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
     break;
   }
   case 2: {
-    id = *(u16 *)(it + 0x60);
-    if (it[0x63] == 1 || CheatUnlocked(id) != 0) {
+    id = it->id;
+    if (it->unlocked == 1 || CheatUnlocked(id) != 0) {
       return 0;
     }
     char area = *(*(char **)CheatSystem + 0xf + id * 0x1c);
@@ -1230,7 +1229,7 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
       g_unk009ccc28 = 1.5f;
       return 0;
     }
-    if (*(u32 *)(g_unk009c59cc + 0x7bd0) < *(u32 *)(it + 0x64)) {
+    if (*(u32 *)(g_unk009c59cc + 0x7bd0) < it->price) {
       g_unk009cca78 = 1.5f;
       return -1;
     }
@@ -1255,20 +1254,18 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
     g_unk00acb700[0] = ((u32 *)p)[0];
     g_unk00acb700[1] = ((u32 *)p)[1];
     g_unk00acb700[2] = ((u32 *)p)[2];
-    g_unk009ccc94[0] = (i32)g_unk009ccc18[0];
-    g_unk009ccc3c[0] = (i32)g_unk009ccd00[0];
     g_unk009ccc34 = (i32)g_unk009ccc38;
-    g_unk009ccc94[1] = (i32)g_unk009ccc18[1];
-    g_unk009ccc3c[1] = (i32)g_unk009ccd00[1];
-    g_unk009ccc94[2] = (i32)g_unk009ccc18[2];
-    g_unk009ccc3c[2] = (i32)g_unk009ccd00[2];
+    for (i32 i = 0; i < 3; i++) {
+      g_unk009ccc94[i] = (i32)g_unk009ccc18[i];
+      g_unk009ccc3c[i] = (i32)g_unk009ccd00[i];
+    }
     g_unk009ccd10 = (i32)g_unk009ccc88;
     g_unk009ccc0c = g_unk009ccc10;
+    g_unk009ccc24 = g_unk009ccc90;
+    g_unk009ccc8c = g_unk009ccca4;
     g_unk009ccc30 = g_unk009ccce8;
     *(f32 *)(shop + 0x13e0) = *(f32 *)(shop + 0x1104);
-    g_unk009ccc24 = g_unk009ccc90;
     *(f32 *)(shop + 0x13e4) = *(f32 *)(shop + 0x10bc);
-    g_unk009ccc8c = g_unk009ccca4;
     g_unk009ccc38 = 0;
     g_unk009ccc18[0] = 0;
     g_unk009ccd00[0] = 0;
@@ -1279,7 +1276,7 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
     g_unk009ccc90 = 0;
     g_unk009ccca4 = 0;
     g_unk009ccd14 = 0;
-    FUN_004e8190(shop, items, idx, 0);
+    BuyShopItem(shop, items, idx, 0);
     *(f32 *)(shop + 0x13f0) = 0.0f;
     if (world != 0 && *(char **)(world + 0x53c4) != 0) {
       char *saved = *(char **)(world + 0x53c4);
@@ -1293,8 +1290,8 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
     break;
   }
   case 5: {
-    id = *(u16 *)(it + 0x60);
-    if (it[0x63] == 1 || CheatUnlocked(id) != 0) {
+    id = it->id;
+    if (it->unlocked == 1 || CheatUnlocked(id) != 0) {
       return 0;
     }
     char area = *(*(char **)CheatSystem + 0xf + id * 0x1c);
@@ -1303,7 +1300,7 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
       g_unk009ccc28 = 1.5f;
       return 0;
     }
-    if (*(u32 *)(g_unk009c59cc + 0x7bd0) < *(u32 *)(it + 0x64)) {
+    if (*(u32 *)(g_unk009c59cc + 0x7bd0) < it->price) {
       g_unk009cca78 = 1.5f;
       return -1;
     }
@@ -1316,7 +1313,7 @@ i32 SelectSubItem(char *shop, char *items, i32 idx) {
     return -1;
   }
   if (bought != 0) {
-    FUN_004e8190(shop, items, idx, 1);
+    BuyShopItem(shop, items, idx, 1);
   }
   return 1;
 }
@@ -1478,7 +1475,6 @@ extern i32 g_unk009ccce8;
 static i32 g_unk009ccd30 = 0, g_unk009ccd34 = 0, g_unk009ccd38 = 0;
 extern f32 g_unk009ccbe4;
 extern char g_str00859e14[];
-i32 SelectSubItem(void *shop, i32 a, i32 b);
 
 extern char *WORLD;
 extern "C" i32 FUN_0061d770(i32 index);
@@ -2128,7 +2124,7 @@ void FUN_004eb810(char *s) {
   }
   if (a == 0 || b == -1)
     return;
-  i32 r = SelectSubItem(s, a, b);
+  i32 r = SelectSubItem(s, (ShopListItem *)a, b);
   if (r == -1) {
     PlaySfx("Shop_NotEnufMuny", 0);
     return;

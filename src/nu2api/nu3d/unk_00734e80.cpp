@@ -6884,7 +6884,12 @@ extern f32 g_unk009a6dd0;
 extern f32 g_unk009a6dd4;
 
 static inline void SetICGap739a50(VUFNT *font, f32 ic_gap) {
-  font->ic_gap = ic_gap;
+  if (font == NULL) {
+    font = system_qfont;
+  }
+  if (font != NULL) {
+    font->ic_gap = ic_gap;
+  }
 }
 
 static inline void SetSpaceWidth739a50(VUFNT *font, f32 width) {

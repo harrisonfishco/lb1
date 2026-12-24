@@ -369,9 +369,7 @@ extern i8 g_unk009ce592;
 // GLOBAL: LEGOBATMAN 0x009ce593
 extern i8 g_unk009ce593;
 // GLOBAL: LEGOBATMAN 0x00ab3960
-extern Unk004fcca0Obj *Player;
-// GLOBAL: LEGOBATMAN 0x00ab3964
-extern Unk004fcca0Obj *g_ab3964;
+extern Unk004fcca0Obj *Player[8];
 extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 struct TorpObj {
@@ -601,8 +599,8 @@ void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius,
           continue;
         }
       } else {
-        if (p == Player || p == g_ab3964 || (CInfo[p->f9db].f8 & 0x8000) != 0 ||
-            !(p->f54->f24[0x144] & 0x20) ||
+        if (p == Player[0] || p == Player[1] ||
+            (CInfo[p->f9db].f8 & 0x8000) != 0 || !(p->f54->f24[0x144] & 0x20) ||
             (p->f15b0 == g_unk009364c4 && !(p->f1310 & 0x20000000))) {
           continue;
         }
@@ -1220,21 +1218,21 @@ struct Unk004fdfa0Obj {
 };
 extern i32 g_unk00aca574;
 
+#define UNK_PLAYER(i) ((Unk004fdfa0Obj *)Player[i])
 static __forceinline i32 Unk_AnyPlayerTargeting(u16 model) {
-  Unk004fdfa0Obj *first = (Unk004fdfa0Obj *)Player;
-  if (first != NULL && first->packet != NULL && first->packet->target != NULL &&
-      first->model == model) {
+  if (UNK_PLAYER(0) != NULL && UNK_PLAYER(0)->packet != NULL &&
+      UNK_PLAYER(0)->packet->target != NULL && UNK_PLAYER(0)->model == model) {
     return 1;
   }
-  Unk004fdfa0Obj *second = (Unk004fdfa0Obj *)g_ab3964;
-  if (second != NULL && second->packet != NULL &&
-      second->packet->target != NULL && second->model == model) {
+  if (UNK_PLAYER(1) != NULL && UNK_PLAYER(1)->packet != NULL &&
+      UNK_PLAYER(1)->packet->target != NULL && UNK_PLAYER(1)->model == model) {
     return 1;
   }
   return 0;
 }
+#undef UNK_PLAYER
 
-// STUB: LEGOBATMAN 0x004fdfa0
+// FUNCTION: LEGOBATMAN 0x004fdfa0
 i32 FUN_004fdfa0(i16 *id) {
   switch (*id) {
   case 0x1f2:

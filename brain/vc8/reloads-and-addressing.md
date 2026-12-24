@@ -144,3 +144,7 @@ is referenced, minus pressure x weight where it only lives through; declaration 
   inside the comparison the member is loaded before it (0x00516830).
 - [confirmed] **An argument that is the field just stored**: pass `p->f` again, not the
   global or local it came from (0x64b1f0).
+- [confirmed] **eax and ecx swapped around two adjacent player globals**: declare one array and read
+  `Player[0]` / `Player[1]` at each use, no pointer local (0x004fdfa0).
+- [confirmed] **An argument re-read from the stack where ours keeps it in a register**: in one switch
+  case write `items[idx].field`, in the others `it->field` (0x004e8430).

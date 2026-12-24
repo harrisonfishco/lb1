@@ -1098,7 +1098,9 @@ struct FLOWBOXACTION_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00ad1bcc
-static GIZACTIONDEFN_s *gizactiondefs;
+extern "C" {
+GIZACTIONDEFN_s *gizactiondefs;
+}
 
 // FUNCTION: LEGOBATMAN 0x00654b40
 static GIZACTIONDEFN_s *GizFlowFindActionDef(char *name) {
@@ -1106,9 +1108,8 @@ static GIZACTIONDEFN_s *GizFlowFindActionDef(char *name) {
   if (definition == NULL) {
     return NULL;
   }
-  char *action_name;
-  while ((action_name = definition->name) != NULL) {
-    if (NuStrICmp(name, action_name) == 0) {
+  while (definition->name != NULL) {
+    if (NuStrICmp(name, definition->name) == 0) {
       return definition;
     }
     ++definition;
@@ -1131,7 +1132,7 @@ static char *GizFlowCopyString(char *text, VARIPTR *buffer, VARIPTR *end) {
 }
 
 // keyword "Action" in table 0x00966ec8
-// STUB: LEGOBATMAN 0x00654bc0
+// FUNCTION: LEGOBATMAN 0x00654bc0
 void xAction(NUFPAR *parser) {
   i32 i;
   FLOWBOXACTION_s *previous = NULL;
@@ -1165,8 +1166,8 @@ void xAction(NUFPAR *parser) {
     } else {
       load_flowbox->actions = action;
     }
-    action->definition = definition;
     previous = action;
+    action->definition = definition;
     count = 0;
     while (NuFParGetWord(parser)) {
       if (NuStrCmp(parser->word_buf, "\\") == 0) {

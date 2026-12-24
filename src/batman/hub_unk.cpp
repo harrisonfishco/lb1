@@ -5986,6 +5986,7 @@ GIZBUILDIT *FUN_005cac90(WORLDINFO_s *world, GameObject_s *player, i32 mode);
 // Per-frame update of the hub (Batcave / Arkham) level.
 // STUB: LEGOBATMAN 0x0049ed00
 void Hub_Update(WORLDINFO_s *world) {
+  static const f32 kZero = 0.0f;
   u32 start_mask = 0;
   i32 menu = GetMenuID();
   HubUpdateArea *areas = (HubUpdateArea *)HubAreaInfo_Get();
@@ -6080,7 +6081,7 @@ void Hub_Update(WORLDINFO_s *world) {
       HubLight *light = (HubLight *)g_unk009c9758;
       light->f30 = 20.0f;
       light->f34 = 40.0f;
-      ((Unk00492cb0 *)g_unk009c9758)->SetPos(&origin->x);
+      ((Unk00492cb0 *)light)->SetPos(&origin->x);
       light->colour = colour;
       ((Unk00492d00 *)light)->SetPos(&direction.x);
       if (g_unk0093f928 > 0.0f) {
@@ -6288,7 +6289,6 @@ void Hub_Update(WORLDINFO_s *world) {
   if (g_unk00a97d70 != 0.0f) {
     g_unk00acb6a8 = -1;
     g_unk00acb6ac = 0.0f;
-    active = -1;
   } else {
     i = 0;
     if (episodes != 0) {
@@ -6344,8 +6344,8 @@ void Hub_Update(WORLDINFO_s *world) {
       target = g_unk00acb6a8 != -1 && g_unk00acb6a8 == active ? 1.0f : 0.0f;
       g_unk00acb6ac = SeekLinearF(g_unk00acb6ac, target, FRAMETIME * 2.0f);
     }
-    active = -1;
   }
+  active = -1;
   if (areas != 0) {
     for (i = 0; i < g_unk00ad11c4; i++) {
       HubUpdateEpisode *entry =
@@ -6445,7 +6445,7 @@ void Hub_Update(WORLDINFO_s *world) {
   if (g_unk00a97d70 != 0.0f) {
     g_unk009c90b0 = 0.0f;
     g_unk009c910c = -1;
-    g_unk009c912c = 0.0f;
+    g_unk009c912c = kZero;
   } else if (!g_unk00aca82e) {
     i32 area = -1;
     if (!(g_unk00acb6a8 != -1 && g_unk00acb6ac > 0.0f) &&
