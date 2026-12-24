@@ -3120,7 +3120,7 @@ static i16 ShadRoofGroup;
 // GLOBAL: LEGOBATMAN 0x009f78e0
 static NUVEC ShadRoofNorm;
 
-// STUB: LEGOBATMAN 0x005690c0
+// FUNCTION: LEGOBATMAN 0x005690c0
 void NewScanRot(NUVEC *position, i32 terrain_mask) {
   TERRAIN_GROUP *group;
   TERRAIN_SHAPE *shape;
@@ -3270,54 +3270,50 @@ void NewScanRot(NUVEC *position, i32 terrain_mask) {
       for (i = 0; i < CurTerr->cells[cell_index].group_count; ++i, ++indices) {
         group = &groups[*indices];
 
-        if (!(max_x >= group->bounds_min.x && max_z >= group->bounds_min.z &&
-              group->bounds_max.x >= min_x && group->bounds_max.z > min_z) ||
-            group->chunk_type == -1) {
-          continue;
-        }
-        local_max_x = max_x - group->origin.x;
-        local_max_z = max_z - group->origin.z;
-        local_min_x = min_x - group->origin.x;
-        local_min_z = min_z - group->origin.z;
-        if (group->scene_index < 0) {
-          TerrainSkinAllocate(group);
-        }
-        batch = group->data;
-        while (batch->kind >= 0) {
-          i32 count;
-          shape = batch->polygons;
-          count = batch->count;
-
-          if (local_max_x >= batch->min_x && batch->max_x > local_min_x &&
-              local_max_z >= batch->min_z && batch->max_z > local_min_z) {
-            i32 remaining;
-
-            remaining = count;
-            if (remaining > 0) {
-              do {
-                if ((local_max_x >= shape->min_x &&
-                     shape->max_x > local_min_x &&
-                     local_max_z >= shape->min_z &&
-                     shape->max_z > local_min_z) &&
-                    cursor < limit &&
-                    TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
-                  (cursor++)->shape = shape;
-                  ++shape_count;
-                }
-                ++shape;
-              } while (--remaining > 0);
-            }
-            batch = (TERRAIN_SKIN_STREAM *)shape;
-          } else {
-            batch = (TERRAIN_SKIN_STREAM *)(shape + count);
+        if (max_x >= group->bounds_min.x && max_z >= group->bounds_min.z &&
+            group->bounds_max.x >= min_x && group->bounds_max.z > min_z &&
+            group->chunk_type != -1) {
+          local_max_x = max_x - group->origin.x;
+          local_max_z = max_z - group->origin.z;
+          local_min_x = min_x - group->origin.x;
+          local_min_z = min_z - group->origin.z;
+          if (group->scene_index < 0) {
+            TerrainSkinAllocate(group);
           }
-        }
-        if (shape_count != 0) {
-          group_header->header.shape_count = (i16)shape_count;
-          group_header->header.terrain_group = *indices;
-          group_header = cursor;
-          cursor++;
-          shape_count = 0;
+          batch = group->data;
+          while (batch->kind >= 0) {
+            i32 count;
+            shape = batch->polygons;
+            count = batch->count;
+
+            if (local_max_x >= batch->min_x && batch->max_x > local_min_x) {
+              if (local_max_z >= batch->min_z && batch->max_z > local_min_z) {
+                for (; count > 0; --count, ++shape) {
+                  if ((local_max_x >= shape->min_x &&
+                       shape->max_x > local_min_x &&
+                       local_max_z >= shape->min_z &&
+                       shape->max_z > local_min_z) &&
+                      cursor < limit &&
+                      TERRAIN_SHAPE_MATERIAL_OK(shape, terrain_mask)) {
+                    (cursor++)->shape = shape;
+                    ++shape_count;
+                  }
+                }
+                batch = (TERRAIN_SKIN_STREAM *)shape;
+              } else {
+                batch = (TERRAIN_SKIN_STREAM *)(shape + count);
+              }
+            } else {
+              batch = (TERRAIN_SKIN_STREAM *)(shape + count);
+            }
+          }
+          if (shape_count != 0) {
+            group_header->header.shape_count = (i16)shape_count;
+            group_header->header.terrain_group = *indices;
+            group_header = cursor;
+            cursor++;
+            shape_count = 0;
+          }
         }
       }
     }

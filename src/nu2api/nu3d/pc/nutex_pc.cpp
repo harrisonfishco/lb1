@@ -1916,7 +1916,7 @@ extern char g_unk029dddf0[];
 // GLOBAL: LEGOBATMAN 0x029dde70
 extern NuTexBmpColour g_unk029dde70[256];
 
-// STUB: LEGOBATMAN 0x006e6490
+// FUNCTION: LEGOBATMAN 0x006e6490
 i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
   i32 file;
   NuTexBmpFileHeader file_header;
@@ -1987,10 +1987,11 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
       levels = mips + 1;
       size = 0;
       do {
-        levels--;
-        size += NuTexFormatBpp(bitmap->type) * height * width / 8;
+        i32 level_size = NuTexFormatBpp(bitmap->type) * height * width / 8;
         width >>= 1;
         height >>= 1;
+        levels--;
+        size += level_size;
       } while (levels != 0);
       bitmap->data = (u8 *)NuMemAllocFn(
           size,

@@ -1800,7 +1800,7 @@ struct RtlIndexGrid { // size 0x28
 void Unk_0058ba20(void) {}
 
 // from saga-pc gameapi/rtl.cpp (IndexLights)
-// STUB: LEGOBATMAN 0x0058ba30
+// FUNCTION: LEGOBATMAN 0x0058ba30
 void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
   RTL_LIGHT *light;
   f32 minimum_x;
@@ -1866,16 +1866,36 @@ void FUN_0058ba30(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
       *indices = 0;
       minimum_x = (f32)(column) / grid->scale - grid->offset_x;
       maximum_x = (f32)(column + 1) / grid->scale - grid->offset_x;
-      for (index = 0, light = set->lights; light->type != 0; ++index, ++light) {
-        if (light->type == 5 ||
-            !(light->position.x + light->outer_radius < minimum_x ||
-              light->position.x - light->outer_radius > maximum_x ||
-              light->position.z + light->outer_radius < minimum_z ||
-              light->position.z - light->outer_radius > maximum_z)) {
-          ++*indices;
-          indices[*indices] = (i8)index;
-          ++buffer->addr;
+      light = set->lights;
+      index = 0;
+      while (light->type != 0) {
+        if (light->type != 5) {
+          if (light->position.x + light->outer_radius < minimum_x) {
+            ++index;
+            ++light;
+            continue;
+          }
+          if (light->position.x - light->outer_radius > maximum_x) {
+            ++index;
+            ++light;
+            continue;
+          }
+          if (light->position.z + light->outer_radius < minimum_z) {
+            ++index;
+            ++light;
+            continue;
+          }
+          if (light->position.z - light->outer_radius > maximum_z) {
+            ++index;
+            ++light;
+            continue;
+          }
         }
+        ++indices[0];
+        indices[indices[0]] = (i8)index;
+        ++buffer->addr;
+        ++index;
+        ++light;
       }
     }
   }

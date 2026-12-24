@@ -809,7 +809,7 @@ extern i32 g_unk00966a80;
 // GLOBAL: LEGOBATMAN 0x00851120
 extern f32 g_unk00851120;
 
-// STUB: LEGOBATMAN 0x0064aed0
+// FUNCTION: LEGOBATMAN 0x0064aed0
 // Walks the player along a tightrope for one frame; flag != 0 is the
 // non-input (auto-walk) variant that releases the rope when blocked.
 static i32 FUN_0064aed0(char *o, i32 flag) {
@@ -825,7 +825,6 @@ static i32 FUN_0064aed0(char *o, i32 flag) {
     nuvec_s old = *(nuvec_s *)(o + 0x958);
     f32 *pos = (f32 *)(o + 0x958);
     f32 input;
-    nuvec_s step;
     if ((*(TIGHTROPE **)(o + 0x9bc))->steep) {
       nuvec_s dir = (*(TIGHTROPE **)(o + 0x9bc))->dir;
       if (dir.y > 0.0f) {
@@ -877,6 +876,7 @@ static i32 FUN_0064aed0(char *o, i32 flag) {
         *(i16 *)(o + 0x9d0) = g_unk00961a80;
       }
     } else {
+      nuvec_s step;
       NuVecScale(&step, &(*(TIGHTROPE **)(o + 0x9bc))->dir,
                  speed * input * FRAMETIME);
       NuVecAdd((nuvec_s *)pos, (nuvec_s *)pos, &step);

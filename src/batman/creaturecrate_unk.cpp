@@ -758,7 +758,7 @@ i32 qrand(void);
 void DebFreeInstantly(i32 *handle);
 
 #define object ((MGO_Obj_s *)obj)
-// STUB: LEGOBATMAN 0x0043b970
+// FUNCTION: LEGOBATMAN 0x0043b970
 i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
   nuvec_s momentum;
   nuvec_s position;
@@ -1077,21 +1077,20 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
       }
     }
     if (terminal_kill != 0 && object->b24c == -1) {
-      if (requested_reason == 5) {
-      disable:
-        object->flags1fc &= ~0x1000;
-        object->reset_mode = 4;
-      } else {
-        u32 persistent = object->respawnable;
-        i32 respawn = 0;
-        MGO_Creature_s *creature = NULL;
+      MGO_Creature_s *creature;
+      i32 respawn;
+      i32 persistent = 0;
+      if (requested_reason != 5) {
+        persistent = object->respawnable;
+        respawn = 0;
+        creature = NULL;
         if ((object->flags1f8 & 0x4000) != 0 &&
             (object->flags1f8 & 0x400) != 0) {
           creature = &MGO_SYS->creatures[object->creature_index];
           respawn = object->respawn_at_origin;
           if (!persistent) {
             u32 limit;
-            if (creature->max_respawn_count != -1 &&
+            if ((u8)creature->max_respawn_count != 0xff &&
                 object->respawn_locator == NULL) {
               limit =
                   creature->min_respawn_count +
@@ -1103,35 +1102,35 @@ i32 KillGameObject(GameObject_s *obj, i32 reason, i32 unused) {
               limit = object->respawn_count + 1;
             }
             if (object->respawn_count < limit) {
-              goto do_respawn;
+              persistent = 1;
+              respawn = 1;
             }
           }
         }
-        if (!(persistent > 0))
-          goto disable;
-        if (respawn) {
-        do_respawn:
-          if (creature != NULL) {
-            object->flags1fc &= ~0x1000;
-            object->reset_mode = 1;
-            f32 delay = (f32)(1.0 - ((f64)g_unk009c59cc[1] - 1.0) / 9.0);
-            object->spawn_delay = delay;
-            if (creature->min_respawn_time > 0.0f &&
-                creature->max_respawn_time > 0.0f) {
-              object->spawn_delay = creature->max_respawn_time * delay +
-                                    creature->min_respawn_time * (1.0f - delay);
-            } else {
-              object->spawn_delay = (f32)(qrand() * (f64)(1.0f / 65535.0f) *
-                                          2.0 * (f64)object->spawn_delay);
-            }
-            goto done;
-          }
-        }
-        object->invulnerable_timer = 1.0f;
       }
-    done:;
+      if (persistent) {
+        if (respawn && creature != NULL) {
+          object->flags1fc &= ~0x1000;
+          object->reset_mode = 1;
+          f32 delay = (f32)(1.0 - ((f64)g_unk009c59cc[1] - 1.0) / 9.0);
+          object->spawn_delay = delay;
+          if (creature->min_respawn_time > 0.0f &&
+              creature->max_respawn_time > 0.0f) {
+            object->spawn_delay = creature->max_respawn_time * delay +
+                                  creature->min_respawn_time * (1.0f - delay);
+          } else {
+            object->spawn_delay = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 2.0 *
+                                        (f64)object->spawn_delay);
+          }
+        } else {
+          object->invulnerable_timer = 1.0f;
+        }
+      } else {
+        object->flags1fc &= ~0x1000;
+        object->reset_mode = 4;
+      }
     }
-    if (object->torpedo != NULL && object->b24c == -1) {
+    if (object->torpedo != NULL && (u8)object->b24c == 0xff) {
       FreeTorpedoPacket(&object->torpedo);
       object->torpedo = NULL;
     }
@@ -1353,7 +1352,7 @@ f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 i32 SpecialMove_VictimIgnoreAttacks(char *obj);
 int ReturnZero_00433140(i32 character_id);
 
-// STUB: LEGOBATMAN 0x0043cd40
+// FUNCTION: LEGOBATMAN 0x0043cd40
 i32 StunGameObject(GameObject_s *obj, GameObject_s *att, float duration,
                    i32 flags) {
   SGO_Obj_s *object = (SGO_Obj_s *)obj;
@@ -1380,7 +1379,7 @@ i32 StunGameObject(GameObject_s *obj, GameObject_s *att, float duration,
   if (object->b24c == -1 || (flags & 0x80000)) {
     if (flags & 0x8000) {
       if (object->p50->pc[0x123] != 0) {
-        animation = 0x123;
+        list[n++] = 0x123;
       }
     } else if (attacker != NULL && (attacker->b1fc & 0x80) &&
                !(flags & 0x200) && NuRandFloat() < object->p54->p24->f128) {

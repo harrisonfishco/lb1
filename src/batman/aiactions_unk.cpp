@@ -659,22 +659,20 @@ extern nuvec_s v001;
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 
-// STUB: LEGOBATMAN 0x00456e00
-// Only diff: the jump_near_player radius sum loads target->p4 before obj->p4
-// in the original; ours always loads obj's first (operand order, splitting
-// into locals and helper shapes tried).
+// FUNCTION: LEGOBATMAN 0x00456e00
 i32 Action_BigJump(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                    char **args, int argc, int flags, f32 time) {
   f32 jump_factor = 1.0f;
   i32 slam = 0;
   i32 check_terrain = 0;
   i32 to_origin = 0;
+  GameObject_s *obj = NULL;
   GameObject_s *target = NULL;
   i32 near_player = 0;
   nuvec_s dest = {1000000000.0f, 1000000000.0f, 1000000000.0f};
   if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL)
     return 1;
-  GameObject_s *obj = packet->pd0->obj;
+  obj = packet->pd0->obj;
   if (flags != 0) {
     for (i32 i = 0; i < argc; i++) {
       char *value;

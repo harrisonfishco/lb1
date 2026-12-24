@@ -3268,11 +3268,36 @@ extern i32 g_unk029f1b10;
 // GLOBAL: LEGOBATMAN 0x029f3ec8
 extern i32 g_unk029f3ec8;
 
+static inline void Unk006f3fe0Scale(NUVEC &o, const NUVEC &a, f32 scale) {
+  o.x = a.x * scale;
+  o.y = a.y * scale;
+  o.z = a.z * scale;
+}
+
+static inline void Unk006f3fe0Add(NUVEC &o, const NUVEC &a, const NUVEC &b) {
+  o.x = a.x + b.x;
+  o.y = a.y + b.y;
+  o.z = a.z + b.z;
+}
+
 struct Unk006f3fe0Vec {
   NUVEC xyz;
   f32 w;
 };
-typedef __declspec(align(16)) Unk006f3fe0Vec Unk006f3fe0VecA;
+// Mac: class VuVec (16 bytes, 16-aligned), as far as it is used here.
+struct __declspec(align(16)) Unk006f3fe0VecA : Unk006f3fe0Vec {
+  Unk006f3fe0VecA() {}
+  Unk006f3fe0VecA operator+(const Unk006f3fe0VecA &other) const {
+    Unk006f3fe0VecA sum;
+    Unk006f3fe0Add(sum.xyz, xyz, other.xyz);
+    return sum;
+  }
+  Unk006f3fe0VecA operator*(f32 scale) const {
+    Unk006f3fe0VecA product;
+    Unk006f3fe0Scale(product.xyz, xyz, scale);
+    return product;
+  }
+};
 struct Unk006f3fe0Record {
   Unk006f3fe0Vec rows[3];
   f32 u, v;
@@ -3307,37 +3332,30 @@ void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
-static inline void Unk006f3fe0Rotate(const NUMTX *m, NUVEC &o, const NUVEC &v) {
-  f32 x = (v.x * m->m00) + (v.y * m->m10) + (v.z * m->m20);
-  f32 y = (v.x * m->m01) + (v.y * m->m11) + (v.z * m->m21);
-  o.z = (v.x * m->m02) + (v.y * m->m12) + (v.z * m->m22);
-  o.x = x;
-  o.y = y;
+static inline NUMTX *Unk006f3fe0Bone(NUMTX *palette, NUMTX *identity, u8 bone) {
+  return bone < 0xff ? &palette[bone] : identity;
 }
 
-static inline void Unk006f3fe0Scale(NUVEC &o, const NUVEC &a, f32 scale) {
-  o.x = (a.x * scale);
-  o.y = (a.y * scale);
-  o.z = (a.z * scale);
+static inline void Unk006f3fe0Rotate(Unk006f3fe0VecA &o,
+                                     const Unk006f3fe0Vec &v, const NUMTX &m) {
+  f32 x = (v.xyz.x * m.m00) + (v.xyz.y * m.m10) + (v.xyz.z * m.m20);
+  f32 y = (v.xyz.x * m.m01) + (v.xyz.y * m.m11) + (v.xyz.z * m.m21);
+  o.xyz.z = (v.xyz.x * m.m02) + (v.xyz.y * m.m12) + (v.xyz.z * m.m22);
+  o.xyz.x = x;
+  o.xyz.y = y;
 }
 
-static inline void Unk006f3fe0Add(NUVEC &o, const NUVEC &a, const NUVEC &b) {
-  o.x = a.x + b.x;
-  o.y = a.y + b.y;
-  o.z = a.z + b.z;
-}
-
-// STUB: LEGOBATMAN 0x006f3fe0
+// FUNCTION: LEGOBATMAN 0x006f3fe0
 i32 __stdcall FUN_006f3fe0(void *a) {
   Unk006f3fe0Job *job = (Unk006f3fe0Job *)a;
   __declspec(align(16)) NUMTX identity;
   i32 morph_count;
 
   NuMtxCopyInline((f32 *)&identity, g_unk00969630);
-  Unk006f3fe0Source *source = (Unk006f3fe0Source *)g_unk029f1b04;
   morph_count = 0;
-  if (g_unk029f1b0c != 0 && source->morph_sets > 0) {
-    morph_count = source->morphs->count;
+  if (g_unk029f1b0c != 0 &&
+      ((Unk006f3fe0Source *)g_unk029f1b04)->morph_sets > 0) {
+    morph_count = ((Unk006f3fe0Source *)g_unk029f1b04)->morphs->count;
   }
   for (u32 i = job->begin; i < job->end; ++i) {
     Unk006f3fe0Record *input =
@@ -3351,118 +3369,56 @@ i32 __stdcall FUN_006f3fe0(void *a) {
       g_unk029f3ecc[i].rows[3].xyz.y = input->v;
       g_unk029f3ecc[i].rows[3].xyz.z = 0.0f;
       g_unk029f3ecc[i].rows[3].w = 0.0f;
-      continue;
-    }
-    Unk006f3fe0Vec point = input->rows[0];
-    for (i32 j = 0; j < morph_count; ++j) {
-      NUVEC delta;
-      NuVecScale(&delta,
-                 &((Unk006f3fe0Source *)g_unk029f1b04)
-                      ->morphs->vectors[i * morph_count + j]
-                      .xyz,
-                 (*(f32 **)g_unk029f1b0c)[j + 2]);
-      NuVecAdd(&point.xyz, &point.xyz, &delta);
-    }
-    NUMTX *palette = (NUMTX *)g_unk029f1b08;
-    NUMTX *matrices[3];
-    matrices[0] =
-        input->bones[0] < 0xff ? &palette[input->bones[0]] : &identity;
-    matrices[1] =
-        input->bones[1] < 0xff ? &palette[input->bones[1]] : &identity;
-    matrices[2] =
-        input->bones[2] < 0xff ? &palette[input->bones[2]] : &identity;
-    Unk006f3fe0VecA t0;
-    Unk006f3fe0VecA t1;
-    Unk006f3fe0VecA t2;
-    NuVecMtxTransform(&t0.xyz, &point.xyz, matrices[0]);
-    NuVecMtxTransform(&t1.xyz, &point.xyz, matrices[1]);
-    NuVecMtxTransform(&t2.xyz, &point.xyz, matrices[2]);
-    {
-      Unk006f3fe0VecA p0;
-      Unk006f3fe0VecA p1;
-      Unk006f3fe0VecA p2;
-      Unk006f3fe0VecA partial;
-      Unk006f3fe0VecA sum;
-      {
-        f32 scale = input->weights.z;
-        Unk006f3fe0Scale(p2.xyz, t2.xyz, scale);
+    } else {
+      Unk006f3fe0Vec point = input->rows[0];
+      for (i32 j = 0; j < morph_count; ++j) {
+        NUVEC delta;
+        Unk006f3fe0Morph *morph = ((Unk006f3fe0Source *)g_unk029f1b04)->morphs;
+        Unk006f3fe0Vec *target = morph->vectors;
+        f32 weight = (*(f32 **)g_unk029f1b0c)[j + 2];
+        NuVecScale(&delta, &target[i * morph_count + j].xyz, weight);
+        NuVecAdd(&point.xyz, &point.xyz, &delta);
       }
-      {
-        f32 scale = input->weights.y;
-        Unk006f3fe0Scale(p1.xyz, t1.xyz, scale);
+      NUMTX *palette = (NUMTX *)g_unk029f1b08;
+      NUMTX *matrices[3];
+      matrices[0] = Unk006f3fe0Bone(palette, &identity, input->bones[0]);
+      matrices[1] = Unk006f3fe0Bone(palette, &identity, input->bones[1]);
+      matrices[2] = Unk006f3fe0Bone(palette, &identity, input->bones[2]);
+      NUVEC *position = &point.xyz;
+      const NUVEC &weights = input->weights;
+      Unk006f3fe0VecA t0;
+      Unk006f3fe0VecA t1;
+      Unk006f3fe0VecA t2;
+      NuVecMtxTransform(&t0.xyz, position, matrices[0]);
+      NuVecMtxTransform(&t1.xyz, position, matrices[1]);
+      NuVecMtxTransform(&t2.xyz, position, matrices[2]);
+      g_unk029f3ecc[i].rows[0] =
+          t0 * weights.x + t1 * weights.y + t2 * weights.z;
+      g_unk029f3ecc[i].rows[3].xyz.x = input->u;
+      g_unk029f3ecc[i].rows[3].xyz.y = input->v;
+      g_unk029f3ecc[i].rows[3].xyz.z = 0.0f;
+      g_unk029f3ecc[i].rows[3].w = 0.0f;
+      if (g_unk029f1b10) {
+        g_unk029f3ecc[i].rows[1].xyz.x = 0.0f;
+        g_unk029f3ecc[i].rows[1].xyz.y = 0.0f;
+        g_unk029f3ecc[i].rows[1].xyz.z = 0.0f;
+        g_unk029f3ecc[i].rows[1].w = 0.0f;
+        g_unk029f3ecc[i].rows[2].xyz.x = 0.0f;
+        g_unk029f3ecc[i].rows[2].xyz.y = 0.0f;
+        g_unk029f3ecc[i].rows[2].xyz.z = 0.0f;
+        g_unk029f3ecc[i].rows[2].w = 0.0f;
+      } else {
+        Unk006f3fe0Rotate(t0, input->rows[1], *matrices[0]);
+        Unk006f3fe0Rotate(t1, input->rows[1], *matrices[1]);
+        Unk006f3fe0Rotate(t2, input->rows[1], *matrices[2]);
+        g_unk029f3ecc[i].rows[1] =
+            t0 * weights.x + t1 * weights.y + t2 * weights.z;
+        Unk006f3fe0Rotate(t0, input->rows[2], *matrices[0]);
+        Unk006f3fe0Rotate(t1, input->rows[2], *matrices[1]);
+        Unk006f3fe0Rotate(t2, input->rows[2], *matrices[2]);
+        g_unk029f3ecc[i].rows[2] =
+            t0 * weights.x + t1 * weights.y + t2 * weights.z;
       }
-      {
-        f32 scale = input->weights.x;
-        Unk006f3fe0Scale(p0.xyz, t0.xyz, scale);
-      }
-      Unk006f3fe0Add(partial.xyz, p0.xyz, p1.xyz);
-      Unk006f3fe0Add(sum.xyz, partial.xyz, p2.xyz);
-      g_unk029f3ecc[i].rows[0] = sum;
-    }
-    g_unk029f3ecc[i].rows[3].xyz.x = input->u;
-    g_unk029f3ecc[i].rows[3].xyz.y = input->v;
-    g_unk029f3ecc[i].rows[3].xyz.z = 0.0f;
-    g_unk029f3ecc[i].rows[3].w = 0.0f;
-    if (g_unk029f1b10) {
-      g_unk029f3ecc[i].rows[1].xyz.x = 0.0f;
-      g_unk029f3ecc[i].rows[1].xyz.y = 0.0f;
-      g_unk029f3ecc[i].rows[1].xyz.z = 0.0f;
-      g_unk029f3ecc[i].rows[1].w = 0.0f;
-      g_unk029f3ecc[i].rows[2].xyz.x = 0.0f;
-      g_unk029f3ecc[i].rows[2].xyz.y = 0.0f;
-      g_unk029f3ecc[i].rows[2].xyz.z = 0.0f;
-      g_unk029f3ecc[i].rows[2].w = 0.0f;
-      continue;
-    }
-    Unk006f3fe0Rotate(matrices[0], t0.xyz, input->rows[1].xyz);
-    Unk006f3fe0Rotate(matrices[1], t1.xyz, input->rows[1].xyz);
-    Unk006f3fe0Rotate(matrices[2], t2.xyz, input->rows[1].xyz);
-    {
-      Unk006f3fe0VecA p0;
-      Unk006f3fe0VecA p1;
-      Unk006f3fe0VecA p2;
-      Unk006f3fe0VecA partial;
-      Unk006f3fe0VecA sum;
-      {
-        f32 scale = input->weights.z;
-        Unk006f3fe0Scale(p2.xyz, t2.xyz, scale);
-      }
-      {
-        f32 scale = input->weights.y;
-        Unk006f3fe0Scale(p1.xyz, t1.xyz, scale);
-      }
-      {
-        f32 scale = input->weights.x;
-        Unk006f3fe0Scale(p0.xyz, t0.xyz, scale);
-      }
-      Unk006f3fe0Add(partial.xyz, p0.xyz, p1.xyz);
-      Unk006f3fe0Add(sum.xyz, partial.xyz, p2.xyz);
-      g_unk029f3ecc[i].rows[1] = sum;
-    }
-    Unk006f3fe0Rotate(matrices[0], t0.xyz, input->rows[2].xyz);
-    Unk006f3fe0Rotate(matrices[1], t1.xyz, input->rows[2].xyz);
-    Unk006f3fe0Rotate(matrices[2], t2.xyz, input->rows[2].xyz);
-    {
-      Unk006f3fe0VecA p0;
-      Unk006f3fe0VecA p1;
-      Unk006f3fe0VecA p2;
-      Unk006f3fe0VecA partial;
-      Unk006f3fe0VecA sum;
-      {
-        f32 scale = input->weights.z;
-        Unk006f3fe0Scale(p2.xyz, t2.xyz, scale);
-      }
-      {
-        f32 scale = input->weights.y;
-        Unk006f3fe0Scale(p1.xyz, t1.xyz, scale);
-      }
-      {
-        f32 scale = input->weights.x;
-        Unk006f3fe0Scale(p0.xyz, t0.xyz, scale);
-      }
-      Unk006f3fe0Add(partial.xyz, p0.xyz, p1.xyz);
-      Unk006f3fe0Add(sum.xyz, partial.xyz, p2.xyz);
-      g_unk029f3ecc[i].rows[2] = sum;
     }
   }
   job->done = 1;
@@ -5937,16 +5893,6 @@ static __forceinline void SetStageLod6f7080(StageTexView *texture, u32 lo,
   ((Unk6f7080Lod *)&texture->flags)->min_lod = lo;
   ((Unk6f7080Lod *)&texture->flags)->max_lod = hi;
 }
-static __forceinline void SetViewport6f7080(u32 x, u32 y, u32 width,
-                                            u32 height) {
-  g_nutex_viewport.MinZ = 0.0f;
-  g_nutex_viewport.MaxZ = 1.0f;
-  g_nutex_viewport.X = x;
-  g_nutex_viewport.Y = y;
-  g_nutex_viewport.Width = width;
-  g_nutex_viewport.Height = height;
-  NuVpSubmit(&g_nutex_viewport);
-}
 
 // GLOBAL: LEGOBATMAN 0x029f3e5c
 extern nueffecttex_s *g_unk029f3e5c; // the blur's work texture
@@ -5957,11 +5903,12 @@ extern f32 g_unk009a2290;
 // GLOBAL: LEGOBATMAN 0x009a2294
 extern f32 g_unk009a2294;
 
-// STUB: LEGOBATMAN 0x006f7080
+// FUNCTION: LEGOBATMAN 0x006f7080
 void NuPostFilter::blurSM1(nueffecttex_s *src, i32 src_level,
                            nueffecttex_s *dst, i32 dst_level, i32 a, i32 b,
                            bool c, f32 scale, nushaderprogram_s *program) {
   f32 weights[4] = {0.25f, 0.25f, 0.25f, 0.25f};
+  f32 offset = 1.0f;
   f32 radius = (f32)ceil((f64)scale);
   i32 guard = (i32)radius * 3;
   i32 work_width = ((Unk006f4a80Tex *)g_unk029f3e5c)->width;
@@ -5973,22 +5920,12 @@ void NuPostFilter::blurSM1(nueffecttex_s *src, i32 src_level,
     if (lod == 0) {
       input = src;
       input_lod = src_level;
-    } else if (c) {
-      input = dst;
-      input_lod = dst_level + lod - 1;
     } else {
-      input = dst + dst_level + lod - 1;
-      input_lod = 0;
+      input = c ? dst : dst + dst_level + lod - 1;
+      input_lod = c ? dst_level + lod - 1 : 0;
     }
-    nueffecttex_s *output;
-    i32 output_lod;
-    if (c) {
-      output = dst;
-      output_lod = dst_level + lod;
-    } else {
-      output = dst + dst_level + lod;
-      output_lod = 0;
-    }
+    nueffecttex_s *output = c ? dst : dst + dst_level + lod;
+    i32 output_lod = c ? dst_level + lod : 0;
     for (i32 pass = 0; pass < a; ++pass) {
       i32 width =
           ((u32)((Unk006f4a80Tex *)input)->width >> (u16)input_lod) & ~1;
@@ -6019,20 +5956,20 @@ void NuPostFilter::blurSM1(nueffecttex_s *src, i32 src_level,
       vertical[3].z = 0.0f;
       vertical[3].w = 0.0f;
       horizontal[0].x = dx * -0.5;
-      horizontal[0].y = dy;
+      horizontal[0].y = dy * offset;
       vertical[0].x = dx * 0.5;
-      vertical[0].y = dy;
-      horizontal[1].x = dx;
+      vertical[0].y = dy * offset;
+      horizontal[1].x = dx * offset;
       horizontal[1].y = dy * 0.5;
-      vertical[1].x = dx;
+      vertical[1].x = dx * offset;
       vertical[1].y = dy * -0.5;
       horizontal[2].x = dx * 0.5;
-      horizontal[2].y = dy * -1.0;
+      horizontal[2].y = dy * -offset;
       vertical[2].x = dx * -0.5;
-      vertical[2].y = dy * -1.0;
-      horizontal[3].x = dx * -1.0;
+      vertical[2].y = dy * -offset;
+      horizontal[3].x = dx * -offset;
       horizontal[3].y = dy * 0.5;
-      vertical[3].x = dx * -1.0;
+      vertical[3].x = dx * -offset;
       vertical[3].y = dy * -0.5;
       f32 bias[4] = {1.0f, 1.0f, g_unk009a2294 / (f32)width,
                      g_unk009a2294 / (f32)height};
@@ -6058,12 +5995,12 @@ void NuPostFilter::blurSM1(nueffecttex_s *src, i32 src_level,
       if (output_height < work_height) {
         f32 edge[4] = {1.0f, 0.0f, 0.0f, 1.0f};
         PCDeviceSetVertexShaderConstantsF(0, edge, 1);
-        SetViewport6f7080(0, output_height, output_width, guard);
+        SetVp6f4a80(0, output_height, output_width, guard);
         g_d3dCoreGrab.FUN_0052b200();
       }
       if (output_width < work_width) {
         f32 edge[4] = {0.0f, 1.0f, 1.0f, 0.0f};
-        SetViewport6f7080(output_width, 0, guard, output_height);
+        SetVp6f4a80(output_width, 0, guard, output_height);
         PCDeviceSetVertexShaderConstantsF(0, edge, 1);
         g_d3dCoreGrab.FUN_0052b200();
       }

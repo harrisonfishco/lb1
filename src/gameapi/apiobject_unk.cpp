@@ -2615,7 +2615,7 @@ static f32 UpdateAnimTimer(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
   return time;
 }
 
-// STUB: LEGOBATMAN 0x0059ab00
+// FUNCTION: LEGOBATMAN 0x0059ab00
 void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
                       f32 frame_step, f32 movement_speed, f32 blend_step,
                       f32 backwards_multiplier) {
@@ -2652,6 +2652,7 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
   }
 
   if (packet->overlay_animation == -1) {
+    // 0: keep playing, 1: start the requested animation, 2: only take its index
     i32 transition = 0;
     if (packet->blending != 0) {
       if (packet->requested_animation != -1 &&
@@ -2698,16 +2699,15 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
           transition = 1;
         }
       }
-    } else if (packet->requested_animation == packet->previous_animation &&
-               !(force_restart != 0 &&
-                 packet->requested_animation == packet->animation_index &&
-                 model->model_data_b[packet->animation_index] != NULL)) {
-      packet->animation_index = packet->requested_animation;
-      packet->blending = 0;
-    } else {
+    } else if (packet->requested_animation != packet->previous_animation ||
+               (force_restart != 0 &&
+                packet->requested_animation == packet->animation_index &&
+                model->model_data_b[packet->animation_index] != NULL)) {
       transition = 1;
+    } else {
+      transition = 2;
     }
-    if (transition) {
+    if (transition == 1) {
       if (packet->previous_animation != -1 &&
           packet->requested_animation != -1 &&
           model->model_data_b[packet->previous_animation] != NULL &&
@@ -2764,7 +2764,6 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
               model->animation_configs[packet->blend_animation_a]
                   ->blend_out_time;
         }
-        packet->flags |= 0x04;
       } else {
         packet->animation_index = packet->requested_animation;
         if (backwards != 0 &&
@@ -2780,8 +2779,11 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
         }
         packet->blending = 0;
         packet->previous_time = packet->current_time;
-        packet->flags |= 0x04;
       }
+      packet->flags |= 0x04;
+    } else if (transition == 2) {
+      packet->animation_index = packet->requested_animation;
+      packet->blending = 0;
     }
   }
 
@@ -2844,21 +2846,27 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet,
     event_frame = (f32)model->animation_configs[index]->event_frames[event];
     if (event_frame > 0.0f) {
       u8 flags = packet->flags;
+      i32 hit = 0;
       if ((flags & 8) == 0) {
-        if (event_frame < time
-                ? (packet->previous_time <= event_frame ||
-                   ((flags & 2) != 0 && packet->previous_time > time))
-                : ((flags & 2) != 0 && packet->previous_time > time &&
-                   packet->previous_time <= event_frame)) {
-          packet->event_mask |= 1 << event;
+        if (event_frame < time) {
+          if (packet->previous_time <= event_frame ||
+              ((flags & 2) != 0 && packet->previous_time > time)) {
+            hit = 1;
+          }
+        } else if ((flags & 2) != 0 && packet->previous_time > time &&
+                   packet->previous_time <= event_frame) {
+          hit = 1;
         }
       } else {
         if (event_frame > time ||
             ((flags & 2) != 0 && packet->previous_time < time)) {
           if (packet->previous_time >= event_frame) {
-            packet->event_mask |= 1 << event;
+            hit = 1;
           }
         }
+      }
+      if (hit) {
+        packet->event_mask |= 1 << event;
       }
     }
   }
@@ -3255,7 +3263,7 @@ struct Unk59b990Obj {
 #define CFGF(i) (model->animation_configs[i]->flags & 0x220)
 #define SIZEMAX(a, b) ((a) > (b) ? (a) : (b))
 
-// STUB: LEGOBATMAN 0x0059b990
+// FUNCTION: LEGOBATMAN 0x0059b990
 // from saga-pc gameapi/apiobject.c (APIDrawCharacterModel)
 i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
                  void *matrix_ptr, void *secondary, void *reflection_ptr,
@@ -3339,161 +3347,166 @@ i32 FUN_0059b990(void *model_ptr, void *character_data, void *animation_ptr,
         NuCameraClipTestExtents(&bounds_min, &bounds_max, matrix, far_clip,
                                 0) == 0 &&
         (object == NULL || (object->flags_1fc & 0x200000) == 0)) {
-      if (evaluate_only == 0) {
+      if (evaluate_only != 0) {
+        evaluate_only = 1;
+      } else {
         goto cleanup;
       }
-      evaluate_only = 1;
     } else {
       evaluate_only = 0;
     }
 
     i16 render_indices[32];
     i32 render_count = MakeLayerList(model, render_indices, flags);
-    if (render_count < 1) {
-      goto cleanup;
-    }
+    if (render_count >= 1) {
 
-    if (evaluate_only == 0) {
-      if (animation != NULL && drawcharactermodel_nobsa == 0 &&
-          drawcharactermodel_restpose == 0 && animation->blending != 0 &&
-          MODOK(animation->blend_animation_a, model_data_c) &&
-          MODOK(animation->blend_animation_b, model_data_c)) {
-        dwa = NuHGobjEvalDwaBlend2(
-            render_count, render_indices, DWA(animation->blend_animation_a),
-            animation->blend_source_time, DWA(animation->blend_animation_b),
-            animation->blend_target_time,
-            animation->blend_elapsed / animation->blend_duration);
-      } else if (animation != NULL && drawcharactermodel_nobsa == 0 &&
-                 drawcharactermodel_restpose == 0 && animation->blending != 0 &&
-                 MODOK(animation->blend_animation_b, model_data_c)) {
-        dwa = FUN_007133c0(render_count, render_indices,
-                           DWA(animation->blend_animation_b),
-                           animation->blend_target_time);
-      } else if (animation != NULL && drawcharactermodel_nobsa == 0 &&
-                 drawcharactermodel_restpose == 0 && animation->blending != 0 &&
-                 MODOK(animation->blend_animation_a, model_data_c)) {
-        dwa = FUN_007133c0(render_count, render_indices,
-                           DWA(animation->blend_animation_a),
-                           animation->blend_source_time);
-      } else if (animation != NULL && drawcharactermodel_nobsa == 0 &&
-                 drawcharactermodel_restpose == 0 && animation->blending == 0 &&
-                 MODOK(animation->animation_index, model_data_c)) {
-        dwa = FUN_007133c0(render_count, render_indices,
-                           DWA(animation->animation_index),
-                           animation->current_time);
-      } else {
-        dwa = NULL;
+      if (evaluate_only == 0) {
+        if (animation != NULL && drawcharactermodel_nobsa == 0 &&
+            drawcharactermodel_restpose == 0 && animation->blending != 0 &&
+            MODOK(animation->blend_animation_a, model_data_c) &&
+            MODOK(animation->blend_animation_b, model_data_c)) {
+          dwa = NuHGobjEvalDwaBlend2(
+              render_count, render_indices, DWA(animation->blend_animation_a),
+              animation->blend_source_time, DWA(animation->blend_animation_b),
+              animation->blend_target_time,
+              animation->blend_elapsed / animation->blend_duration);
+        } else if (animation != NULL && drawcharactermodel_nobsa == 0 &&
+                   drawcharactermodel_restpose == 0 &&
+                   animation->blending != 0 &&
+                   MODOK(animation->blend_animation_b, model_data_c)) {
+          dwa = FUN_007133c0(render_count, render_indices,
+                             DWA(animation->blend_animation_b),
+                             animation->blend_target_time);
+        } else if (animation != NULL && drawcharactermodel_nobsa == 0 &&
+                   drawcharactermodel_restpose == 0 &&
+                   animation->blending != 0 &&
+                   MODOK(animation->blend_animation_a, model_data_c)) {
+          dwa = FUN_007133c0(render_count, render_indices,
+                             DWA(animation->blend_animation_a),
+                             animation->blend_source_time);
+        } else if (animation != NULL && drawcharactermodel_nobsa == 0 &&
+                   drawcharactermodel_restpose == 0 &&
+                   animation->blending == 0 &&
+                   MODOK(animation->animation_index, model_data_c)) {
+          dwa = FUN_007133c0(render_count, render_indices,
+                             DWA(animation->animation_index),
+                             animation->current_time);
+        } else {
+          dwa = NULL;
+        }
       }
-    }
 
-    if (animation != NULL && drawcharactermodel_noani == 0 &&
-        drawcharactermodel_restpose == 0) {
-      if (animation->overlay_animation != -1) {
-        if (MODOK(animation->requested_animation, model_data_b) &&
-            MODOK(animation->overlay_animation, model_data_b)) {
+      if (animation != NULL && drawcharactermodel_noani == 0 &&
+          drawcharactermodel_restpose == 0) {
+        if (animation->overlay_animation != -1) {
+          if (MODOK(animation->requested_animation, model_data_b) &&
+              MODOK(animation->overlay_animation, model_data_b)) {
+            FUN_00737d60((i32)model->hierarchy,
+                         (u32 *)ANI(animation->requested_animation),
+                         animation->blend_source_time,
+                         (i32)ANI(animation->overlay_animation),
+                         animation->blend_source_time, animation->field_0x44,
+                         joint_count, (i32)joint_overrides,
+                         (i32)output_matrices);
+            goto evaluated;
+          }
+        } else if (animation->blending != 0 &&
+                   MODOK(animation->blend_animation_a, model_data_b) &&
+                   MODOK(animation->blend_animation_b, model_data_b)) {
+          f32 fraction = animation->blend_elapsed / animation->blend_duration;
           FUN_00737d60((i32)model->hierarchy,
-                       (u32 *)ANI(animation->requested_animation),
+                       (u32 *)ANI(animation->blend_animation_a),
                        animation->blend_source_time,
-                       (i32)ANI(animation->overlay_animation),
-                       animation->blend_source_time, animation->field_0x44,
-                       joint_count, (i32)joint_overrides, (i32)output_matrices);
+                       (i32)ANI(animation->blend_animation_b),
+                       animation->blend_target_time, fraction, joint_count,
+                       (i32)joint_overrides, (i32)output_matrices);
+          goto evaluated;
+        } else if (animation->blending != 0 &&
+                   MODOK(animation->blend_animation_b, model_data_b)) {
+          NuHGobjEvalAnim2(model->hierarchy, ANI(animation->blend_animation_b),
+                           animation->blend_target_time, joint_count,
+                           joint_overrides, output_matrices);
+          goto evaluated;
+        } else if (animation->blending != 0 &&
+                   MODOK(animation->blend_animation_a, model_data_b)) {
+          NuHGobjEvalAnim2(model->hierarchy, ANI(animation->blend_animation_a),
+                           animation->blend_source_time, joint_count,
+                           joint_overrides, output_matrices);
+          goto evaluated;
+        } else if (animation->blending == 0 &&
+                   MODOK(animation->animation_index, model_data_b)) {
+          NuHGobjEvalAnim2(model->hierarchy, ANI(animation->animation_index),
+                           animation->current_time, joint_count,
+                           joint_overrides, output_matrices);
           goto evaluated;
         }
-      } else if (animation->blending != 0 &&
-                 MODOK(animation->blend_animation_a, model_data_b) &&
-                 MODOK(animation->blend_animation_b, model_data_b)) {
-        f32 fraction = animation->blend_elapsed / animation->blend_duration;
-        FUN_00737d60((i32)model->hierarchy,
-                     (u32 *)ANI(animation->blend_animation_a),
-                     animation->blend_source_time,
-                     (i32)ANI(animation->blend_animation_b),
-                     animation->blend_target_time, fraction, joint_count,
-                     (i32)joint_overrides, (i32)output_matrices);
-        goto evaluated;
-      } else if (animation->blending != 0 &&
-                 MODOK(animation->blend_animation_b, model_data_b)) {
-        NuHGobjEvalAnim2(model->hierarchy, ANI(animation->blend_animation_b),
-                         animation->blend_target_time, joint_count,
-                         joint_overrides, output_matrices);
-        goto evaluated;
-      } else if (animation->blending != 0 &&
-                 MODOK(animation->blend_animation_a, model_data_b)) {
-        NuHGobjEvalAnim2(model->hierarchy, ANI(animation->blend_animation_a),
-                         animation->blend_source_time, joint_count,
-                         joint_overrides, output_matrices);
-        goto evaluated;
-      } else if (animation->blending == 0 &&
-                 MODOK(animation->animation_index, model_data_b)) {
-        NuHGobjEvalAnim2(model->hierarchy, ANI(animation->animation_index),
-                         animation->current_time, joint_count, joint_overrides,
-                         output_matrices);
-        goto evaluated;
       }
-    }
-    FUN_00713060(model->hierarchy, joint_count, joint_overrides,
-                 output_matrices);
-  evaluated:
-    StoreLocatorCoordinates((PoiLayersAt59a2c0 *)model, matrix, output_matrices,
-                            locator_positions, locator_matrices);
-    drawcharactermodel_locatorsupdated = 1;
+      FUN_00713060(model->hierarchy, joint_count, joint_overrides,
+                   output_matrices);
+    evaluated:
+      StoreLocatorCoordinates((PoiLayersAt59a2c0 *)model, matrix,
+                              output_matrices, locator_positions,
+                              locator_matrices);
+      drawcharactermodel_locatorsupdated = 1;
 
-    if (locator_matrices != NULL && paused == 0 && character_data != NULL &&
-        ((CHARACTERDATA *)character_data)->effects != NULL) {
-      FUN_00598240((APICHARACTERMODEL *)model, character_data, animation,
-                   locator_matrices, (Unk598240Object *)object,
-                   (Unk598240Effect *)((CHARACTERDATA *)apicharsys
-                                           ->char_data)[model->model_id]
-                       .effects,
-                   0, frametime, (void (*)(void *, void *, i32, i32))callback,
-                   (APIDEBRISSYS_s *)debris);
-    }
-
-    i32 render_flags = object == NULL || (object->flags_1f8 & 0x200) == 0;
-    if (object != NULL && apicharsys->set_creature_lights != NULL) {
-      ((void (*)(void *))apicharsys->set_creature_lights)(object);
-    }
-
-    if (evaluate_only == 0) {
-      if (object != NULL && (object->flags_1f8 & 0x20000) != 0) {
-        if (APIObjResetShadowMapRenderingFn != NULL) {
-          APIObjResetShadowMapRenderingFn();
-        }
-        FUN_0059b860((char *)model->hierarchy, (i32)matrix, render_count,
-                     render_indices, (i32)output_matrices, (i32)dwa,
-                     render_flags);
-        if (APIObjEnableShadowMapRenderingFn != NULL) {
-          APIObjEnableShadowMapRenderingFn();
-        }
+      if (locator_matrices != NULL && paused == 0 && character_data != NULL &&
+          ((CHARACTERDATA *)character_data)->effects != NULL) {
+        FUN_00598240((APICHARACTERMODEL *)model, character_data, animation,
+                     locator_matrices, (Unk598240Object *)object,
+                     (Unk598240Effect *)((CHARACTERDATA *)apicharsys
+                                             ->char_data)[model->model_id]
+                         .effects,
+                     0, frametime, (void (*)(void *, void *, i32, i32))callback,
+                     (APIDEBRISSYS_s *)debris);
       }
-      result = FUN_0073ab20(model->hierarchy, (i32)matrix, render_count,
-                            render_indices, (i32)output_matrices, (i32)dwa,
-                            render_flags);
-      if (object != NULL && object->surface_effect_count != 0) {
-        NUVEC points[16];
 
-        if (object->surface_effect_count > 16) {
-          object->surface_effect_count = 16;
-        }
-        FUN_007143f0(model->hierarchy, matrix, output_matrices,
-                     object->surface_effect_count, points, 0);
-        for (i32 i = 0; i < object->surface_effect_count; i++) {
-          AddVariableShotDebrisEffect(object->surface_effect_id,
-                                      (nuvec_s *)&points[i], 1, 0, 0);
-        }
-        object->surface_effect_count = 0;
+      i32 render_flags = object == NULL || (object->flags_1f8 & 0x200) == 0;
+      if (object != NULL && apicharsys->set_creature_lights != NULL) {
+        ((void (*)(void *))apicharsys->set_creature_lights)(object);
       }
-      if (reflection != NULL) {
-        ((Unk59b990Hier *)model->hierarchy)->suppress_shadow_points = 1;
-        if (object == NULL || (object->flags_1f8 & 0x1000) == 0) {
-          g_unk029f3f60 = 1;
+
+      if (evaluate_only == 0) {
+        if (object != NULL && (object->flags_1f8 & 0x20000) != 0) {
+          if (APIObjResetShadowMapRenderingFn != NULL) {
+            APIObjResetShadowMapRenderingFn();
+          }
+          FUN_0059b860((char *)model->hierarchy, (i32)matrix, render_count,
+                       render_indices, (i32)output_matrices, (i32)dwa,
+                       render_flags);
+          if (APIObjEnableShadowMapRenderingFn != NULL) {
+            APIObjEnableShadowMapRenderingFn();
+          }
         }
-        NuRndrStartReflectionRender(result);
-        FUN_0073ab20(model->hierarchy, (i32)reflection, render_count,
-                     render_indices, (i32)output_matrices, (i32)dwa,
-                     render_flags);
-        NuRndrEndReflectionRender();
-        if (object == NULL || (object->flags_1f8 & 0x1000) == 0) {
-          g_unk029f3f60 = 0;
+        result = FUN_0073ab20(model->hierarchy, (i32)matrix, render_count,
+                              render_indices, (i32)output_matrices, (i32)dwa,
+                              render_flags);
+        if (object != NULL && object->surface_effect_count != 0) {
+          NUVEC points[16];
+
+          if (object->surface_effect_count > 16) {
+            object->surface_effect_count = 16;
+          }
+          FUN_007143f0(model->hierarchy, matrix, output_matrices,
+                       object->surface_effect_count, points, 0);
+          for (i32 i = 0; i < object->surface_effect_count; i++) {
+            AddVariableShotDebrisEffect(object->surface_effect_id,
+                                        (nuvec_s *)&points[i], 1, 0, 0);
+          }
+          object->surface_effect_count = 0;
+        }
+        if (reflection != NULL) {
+          ((Unk59b990Hier *)model->hierarchy)->suppress_shadow_points = 1;
+          if (object == NULL || (object->flags_1f8 & 0x1000) == 0) {
+            g_unk029f3f60 = 1;
+          }
+          NuRndrStartReflectionRender(result);
+          FUN_0073ab20(model->hierarchy, (i32)reflection, render_count,
+                       render_indices, (i32)output_matrices, (i32)dwa,
+                       render_flags);
+          NuRndrEndReflectionRender();
+          if (object == NULL || (object->flags_1f8 & 0x1000) == 0) {
+            g_unk029f3f60 = 0;
+          }
         }
       }
     }
