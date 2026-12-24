@@ -1949,7 +1949,7 @@ void FUN_00536080(int signal) {
 }
 
 // FUNCTION: LEGOBATMAN 0x005360e0
-void FUN_005360e0() {
+void NuSound3Update() {
   if (g_nuSoundUnk009e6ddc) {
     if (g_nuSoundUnk009e6dd0 && g_nuSoundUnk009e6dd8)
       memcpy((void *)g_nuSoundUnk009e6ddc, (void *)g_nuSoundUnk009e6dd0,

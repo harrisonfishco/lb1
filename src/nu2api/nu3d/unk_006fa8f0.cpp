@@ -730,10 +730,10 @@ void NudxFw_D3DBeginCriticalSection(void);
 void NudxFw_D3DEndCriticalSection(void);
 void FUN_005314f0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 void AddParticleGroupToDisplayList(PartPacket_s *group);
-void FUN_006f9d80(DebrisPartHeader *header, DebrisChunk *chunk,
-                  DebrisMaterial *material, f32 time, NUMTX *matrix,
-                  i32 particle_type, f32 unused_a, f32 unused_b, f32 unused_c,
-                  f32 near_clip);
+void BuildDebrisVerts(DebrisPartHeader *header, DebrisChunk *chunk,
+                      DebrisMaterial *material, f32 time, NUMTX *matrix,
+                      i32 particle_type, f32 unused_a, f32 unused_b,
+                      f32 unused_c, f32 near_clip);
 
 // GLOBAL: LEGOBATMAN 0x00b097c8
 extern NUMTX NuRndr_DebrisMtx;
@@ -741,10 +741,10 @@ extern NUMTX NuRndr_DebrisMtx;
 extern DebrisPlane NuRndr_DebrisPlane;
 // GLOBAL: LEGOBATMAN 0x029dcd0c
 extern NUMTX *g_unk_029dcd0c; // NuRndr_DebrisRotMtxPtr
-// These four are also defined static in unk_006f3b70.cpp, whose FUN_006f9d80
-// shares them: one unit in the original. Static is needed for the match, and
-// with both functions in one file the last three arguments load in another
-// order.
+// These four are also defined static in unk_006f3b70.cpp, whose
+// BuildDebrisVerts shares them: one unit in the original. Static is needed for
+// the match, and with both functions in one file the last three arguments load
+// in another order.
 // GLOBAL: LEGOBATMAN 0x029dcd10
 static u32 NuDebrisCurrentBufferIndex;
 // GLOBAL: LEGOBATMAN 0x029dcd14
@@ -832,15 +832,16 @@ void FUN_006fb1e0(void *chunks, void *header_p, DdMaterial *material, f32 time,
     switch (command) {
     case 0x4e:
       if (next != NULL) {
-        FUN_006f9d80(header, (DebrisChunk *)data, (DebrisMaterial *)material,
-                     time, matrix, particle_type, a, b, c, near_clip);
+        BuildDebrisVerts(header, (DebrisChunk *)data,
+                         (DebrisMaterial *)material, time, matrix,
+                         particle_type, a, b, c, near_clip);
         data = next;
         chunk = next;
       }
       break;
     case 0x52:
-      FUN_006f9d80(header, (DebrisChunk *)data, (DebrisMaterial *)material,
-                   time, matrix, particle_type, a, b, c, near_clip);
+      BuildDebrisVerts(header, (DebrisChunk *)data, (DebrisMaterial *)material,
+                       time, matrix, particle_type, a, b, c, near_clip);
       done = 1;
       break;
     }

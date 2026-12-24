@@ -166,7 +166,7 @@ i32 Arcade_GetMode(u32 *flags);
 struct MISSIONDATA *Mission_Active(struct MISSIONSYS *ms);
 void PlaySfx(char *name, nuvec_s *position);
 i32 qrand(void);
-void FUN_005f7f40(nuvec_s *out, nuvec_s *normal, f32 scale);
+void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale);
 // The trailing flag is pushed by this caller; the callees never read it.
 void FUN_0048e9e0(i32 coins, nuvec_s *position, i32 player, f32 unused,
                   void *owner, i32 random_types, i32 panel);
@@ -273,7 +273,7 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
     if (to_panel) {
       velocity = v000;
     } else {
-      FUN_005f7f40(&velocity, direction, speed);
+      MakePartVector(&velocity, direction, speed);
     }
     GameObject_s *recipient = NULL;
     if (both_players) {
@@ -296,12 +296,12 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups,
     FUN_0048d480(recipient, position, &velocity, scale, lifetime, 1);
   }
   for (i32 j = 0; j < torpedoes; j++) {
-    FUN_005f7f40(&velocity, direction, speed);
+    MakePartVector(&velocity, direction, speed);
     FUN_0048d2c0(position, &velocity, scale, lifetime, 1);
   }
   if (!FUN_006338d0(world)) {
     for (i32 k = 0; k < powerups; k++) {
-      FUN_005f7f40(&velocity, direction, speed);
+      MakePartVector(&velocity, direction, speed);
       FUN_0048d870(position, &velocity, scale, lifetime, 1);
     }
   }

@@ -370,7 +370,7 @@ i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
 
 // from saga-pc legoapi/streaks.cpp DrawStreaks
 // FUNCTION: LEGOBATMAN 0x005d7fe0
-void FUN_005d7fe0(void) {
+void DrawStreaks(void) {
   Unk5d7fe0Vtx vertices[256];
   for (Unk5d7ee0Node *header = g_unk00ac6f64; header; header = header->next) {
     i32 vertex_count = 0;

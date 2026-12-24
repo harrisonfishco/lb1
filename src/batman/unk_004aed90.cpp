@@ -430,7 +430,7 @@ i32 MenuAutosaveBusyCheck(void);
 menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 void PauseGame(i32 pad_index);
 void Unk_00535a80(i32 dolby_surround, i32 a);
-void FUN_005360e0();
+void NuSound3Update();
 void UpdateLevelSfx(WORLDINFO_s *world, i32 paused);
 void Unk_00535b90(void *pad0, void *pad1);
 void Unk_00535b80(f32 frame_time);
@@ -588,7 +588,7 @@ void FUN_005a4780(nuhspecial_s *sp);
 void FUN_005c82d0(WorldView140 *w);
 void FUN_0060efa0(Unk0060efa0Obj *obj);
 void DrawFaders(WORLDINFO_s *world);
-void FUN_005d7fe0(void);
+void DrawStreaks(void);
 void Bolts_Draw(BoltWorld_s *world);
 void Unk_005f6ea0(void);
 void FUN_005ffe80();
@@ -721,7 +721,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     } else {
       Unk_00535a80(g_unk009c59cc->options.dolby_surround, 0);
     }
-    FUN_005360e0();
+    NuSound3Update();
     UpdateLevelSfx((WORLDINFO_s *)world, Paused);
     Unk_00535b90(g_unk009c59cc->options.rumble[0] != 0 && Player[0] != 0 &&
                          Player[0]->active
@@ -1003,7 +1003,7 @@ static __declspec(noinline) void NuMainRenderWorld(World004afd60 *world) {
     FUN_005c82d0((WorldView140 *)world);
     FUN_0060efa0((Unk0060efa0Obj *)world);
     DrawFaders((WORLDINFO_s *)world);
-    FUN_005d7fe0();
+    DrawStreaks();
     Bolts_Draw((BoltWorld_s *)world);
     Unk_005f6ea0();
     FUN_005ffe80();
@@ -1586,12 +1586,12 @@ i32 Batte_main(i32 argc, char **argv) {
       }
       FUN_005f7b30((Unk005f7b30View *)g_unk00960894);
       if (g_unk00a28b4c == 0) {
-        FUN_005360e0();
+        NuSound3Update();
       }
       ClearPause();
       NuPause(0);
       if (g_unk00a28b4c == 0) {
-        FUN_005360e0();
+        NuSound3Update();
       }
       if (g_unk00a97d6c.pending_type == -1) {
         fade_type.type = g_unk009441a0();
@@ -1611,7 +1611,7 @@ i32 Batte_main(i32 argc, char **argv) {
       if (g_unk00963954 != 0) {
         RestoreGameCut();
         music_man.ResumeTrack(0x10);
-        FUN_005360e0();
+        NuSound3Update();
         g_unk00963954 = 0;
       }
       frame_flag = 0;
@@ -1743,7 +1743,7 @@ i32 Batte_main(i32 argc, char **argv) {
       CutScenes_Stop(g_unk00960894->cutscene_sys);
       if (g_unk00a28b4c == 0) {
         Unk_00535a00();
-        FUN_005360e0();
+        NuSound3Update();
       }
       CreditsObjRelease((CreditsObj_s *)g_unk00960894);
       if (netclient == 0) {

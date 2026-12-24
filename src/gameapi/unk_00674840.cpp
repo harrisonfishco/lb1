@@ -105,7 +105,7 @@ i32 FUN_00674960(void) {
 
 i32 FUN_005a39b0(void);
 void NuSoundMgrUnk00536140();
-void FUN_005360e0();
+void NuSound3Update();
 i32 NuFmvPlayV(i32 option, ...);
 
 // FUNCTION: LEGOBATMAN 0x00674a00
@@ -133,7 +133,7 @@ i32 FUN_00674a00(const char *name, void *buffer, void **end, f32 frameTime,
 
   if (g_unk00a28b4c == 0) {
     NuSoundMgrUnk00536140();
-    FUN_005360e0();
+    NuSound3Update();
   }
   g_unk00ad2a40 = 0.0f;
   g_unk00ad2a48 = callback;

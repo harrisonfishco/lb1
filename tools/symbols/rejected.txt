@@ -18,6 +18,8 @@
 004cb910 fires the bounty hunter rocket, not Move_CHARACTER
 005352a0 sets the volume of a playing channel, not NuSoundPlay3d
 00535470 9-argument wrapper that passes 0 as a tenth, not NUAPIAudio::InstanceSetVolume(int, long)
+005fc5c0 calls the area menu position setter 0x5fc4d0 with 0, not PartCollide_2D (that body, PartCollide(part, 0), is 0x5f8a00)
+005fc5e0 calls the area menu position setter 0x5fc4d0 with 1, not PartCollide_3D (that body, PartCollide(part, 1), is 0x5f8a10)
 00535110 sound shutdown, not NuSoundPlayPri
 00533a00 splits an OA init string at the first ';', not oaAddFrameValue
 005c6270 distance to the nearest player, not InteractiveDisplay::InitializeLevel

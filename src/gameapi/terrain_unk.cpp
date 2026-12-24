@@ -578,7 +578,7 @@ void ShadowLightSetFlag(ShadowObjView *obj);
 void GizmoPickups_SetAreaGlobals(WORLDINFO_s *world);
 extern "C" void SfxBitsCopyGlobalToGlobal(void);
 void FUN_00401370(i32 a);
-void FUN_005360e0();
+void NuSound3Update();
 void FUN_005818d0(i32 page);
 void edpartStartPage(char page);
 extern "C" void noterraininit(void);
@@ -684,7 +684,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   FUN_00401370((i32)world);
   g_unk00ab089c |= 1;
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   SetUnk00a28d00(world->current_gscn);
   ((void (*)(void *))Unk_00560bb0)(world->current_gscn);
@@ -706,7 +706,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   TerrainSetWallDeflectYScale(1.0f);
   LevObj_FixUpPlatIDs(world);
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   Unk_006ece40();
   TerrainPlatformOldUpdate();
@@ -715,7 +715,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   }
   TerrainPlatformNewUpdate();
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   if (world->level_progress != NULL &&
       (world->level_progress->flags & 1) == 0) {
@@ -735,12 +735,12 @@ void WorldInfo_Init(WORLDINFO *world) {
   FUN_005edf00((BTWorld_s *)world);
   FUN_0040210d();
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   rtlResetDynamic();
   SetPartRTLSet(world->rtl_set);
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   world->room_visibility_flag = 1;
   world->rooms_visible_ptr = world->rooms_visible;
@@ -752,7 +752,7 @@ void WorldInfo_Init(WORLDINFO *world) {
     init_fn(world);
   }
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   if (g_unk00abe178 != NULL) {
     g_unk00abe178(world, &menu_id, &menu_y);
@@ -775,7 +775,7 @@ void WorldInfo_Init(WORLDINFO *world) {
   MenuReset();
   NewMenuBatte(menu_id, menu_y, -1);
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   if (g_unk00aca8a0 != 0 && (world->current_level->flags & 0xe0) == 0) {
     g_unk00aca8a0 = 0;
@@ -796,7 +796,7 @@ void WorldInfo_Init(WORLDINFO *world) {
     g_unk00abe17c(world);
   }
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   InteractiveDisplayManager::ActivateLevel(world);
 }

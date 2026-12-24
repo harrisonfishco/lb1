@@ -2903,8 +2903,8 @@ void FUN_007233b0(i32 paused) {
 #undef e
 
 // FUNCTION: LEGOBATMAN 0x00723da0
-void FUN_00723da0(u8 t, NUVEC *a, NUVEC *b, NUVEC *c, f32 f4, f32 f5, f32 f6,
-                  f32 f7, i32 colour, u32 k9) {
+void NuLgtArcLaserEx(u8 t, NUVEC *a, NUVEC *b, NUVEC *c, f32 f4, f32 f5, f32 f6,
+                     f32 f7, i32 colour, u32 k9) {
   i32 i;
   u32 red;
   u32 green;
@@ -2960,8 +2960,8 @@ void FUN_00723da0(u8 t, NUVEC *a, NUVEC *b, NUVEC *c, f32 f4, f32 f5, f32 f6,
 void NuLgtArcLaser(u8 type, NUVEC *start, NUVEC *end, NUVEC *bend, f32 width,
                    f32 segment_length, f32 wobble, f32 bend_amount,
                    i32 colour) {
-  FUN_00723da0(type, start, end, bend, width, segment_length, wobble,
-               bend_amount, colour, 0);
+  NuLgtArcLaserEx(type, start, end, bend, width, segment_length, wobble,
+                  bend_amount, colour, 0);
 }
 
 // FUNCTION: LEGOBATMAN 0x00723f70

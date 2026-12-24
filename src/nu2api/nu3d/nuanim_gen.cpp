@@ -698,8 +698,8 @@ typedef struct ani3_playheader_s { // size 0x3c
 } ANI3_PLAYHEADER;
 
 extern "C" f32 NuFmax(f32 a, f32 b);
-f32 FUN_0070bd00(char *data, i32 quarter, i32 stride, f32 fraction,
-                 ANI3_SCALEMIN *scale_min);
+f32 CalcValue1648(char *data, i32 quarter, i32 stride, f32 fraction,
+                  ANI3_SCALEMIN *scale_min);
 f32 FUN_0070bf70(char *data, i32 quarter, i32 stride, f32 fraction,
                  ANI3_SCALEMIN *scale_min);
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
@@ -717,8 +717,8 @@ static inline f32 Ani3GetBlend6(u32 bits, i32 sub_key) {
 
 // from saga-pc nu2api/nu3d_includes.cpp (CalcValue1648)
 // FUNCTION: LEGOBATMAN 0x0070bd00
-f32 FUN_0070bd00(char *data, i32 quarter, i32 stride, f32 fraction,
-                 ANI3_SCALEMIN *scale_min) {
+f32 CalcValue1648(char *data, i32 quarter, i32 stride, f32 fraction,
+                  ANI3_SCALEMIN *scale_min) {
   u16 *keys;
   u16 *next;
   i32 start;
@@ -1029,8 +1029,8 @@ i32 FUN_0070c240(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
             ++scale_min;
             break;
           case 7:
-            *out = FUN_0070bd00((char *)keys, quarter, stride, fraction,
-                                scale_min);
+            *out = CalcValue1648((char *)keys, quarter, stride, fraction,
+                                 scale_min);
             keys += 8;
             ++scale_min;
             break;
@@ -1153,8 +1153,8 @@ i32 FUN_0070c860(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
             ++scale_min;
             break;
           case 7:
-            *out = FUN_0070bd00((char *)keys, quarter, stride, fraction,
-                                scale_min);
+            *out = CalcValue1648((char *)keys, quarter, stride, fraction,
+                                 scale_min);
             keys += 8;
             ++scale_min;
             break;
@@ -1339,8 +1339,8 @@ i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
             keys += 4;
             ++scale_min;
           } else if (type == 7) {
-            value = FUN_0070bd00((char *)keys, quarter, stride, fraction,
-                                 scale_min);
+            value = CalcValue1648((char *)keys, quarter, stride, fraction,
+                                  scale_min);
             keys += 8;
             ++scale_min;
           } else {
@@ -1570,8 +1570,8 @@ i32 FUN_0070d1e0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
             ++scale_min;
             break;
           case 7:
-            value = FUN_0070bd00((char *)keys, quarter, stride, fraction,
-                                 scale_min);
+            value = CalcValue1648((char *)keys, quarter, stride, fraction,
+                                  scale_min);
             keys += 8;
             ++scale_min;
             break;
@@ -1701,8 +1701,8 @@ i32 FUN_0070d900(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
             ++scale_min;
             break;
           case 7:
-            value = FUN_0070bd00((char *)keys, quarter, stride, fraction,
-                                 scale_min);
+            value = CalcValue1648((char *)keys, quarter, stride, fraction,
+                                  scale_min);
             keys += 8;
             ++scale_min;
             break;
@@ -1830,7 +1830,7 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
       break;
     case 7:
       *values =
-          FUN_0070bd00((char *)keys, quarter, stride, key_fraction, scale_min);
+          CalcValue1648((char *)keys, quarter, stride, key_fraction, scale_min);
       keys += 8;
       ++scale_min;
       break;
@@ -3180,7 +3180,7 @@ QFntLoadResult *FUN_0072db00(const char **path, i32 a, i32 b);
 
 extern "C" void *NuPtrBlockFix(void *block);
 i32 NuTexCreateNative(void *tex);
-QFntLoadResult *FUN_0072d980(void *a, i32 b, i32 c, i32 d, void *e, i32 f);
+QFntLoadResult *NuQFntReadPS(void *a, i32 b, i32 c, i32 d, void *e, i32 f);
 
 extern Mtl727b60 *g_unk029ee864;
 extern i32 g_unk029f189c;
@@ -3285,7 +3285,7 @@ struct MtlShaderDescBlob;
 void NuMtlSetShaderDesc(MtlColourView *mtl, MtlShaderDescBlob *src);
 
 // FUNCTION: LEGOBATMAN 0x0072d980
-QFntLoadResult *FUN_0072d980(void *font, i32 texture_id, i32 flags, i32 plane,
+QFntLoadResult *NuQFntReadPS(void *font, i32 texture_id, i32 flags, i32 plane,
                              void *buffer_in, i32 end) {
   QDesc description;
   QFntW *reader = (QFntW *)font;
@@ -3339,7 +3339,7 @@ __declspec(noinline) QFntLoadResult *FUN_0072db00(const char **path, i32 a,
   *(i32 *)(tex + 0x74) = v;
   *(i32 *)(tex + 0x78) = 0x200000;
   i32 id = NuTexCreateNative((void *)tex);
-  FUN_0072d980(font, id, 4, 0, pp, b);
+  NuQFntReadPS(font, id, 4, 0, pp, b);
   return font;
 }
 

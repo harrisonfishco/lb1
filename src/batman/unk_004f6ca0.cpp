@@ -2377,7 +2377,7 @@ f32 NuFrameEnd(void);
 void ReadPads(void);
 void FUN_004b3560(Unk004b3560Pad *pad, i32 check_buttons);
 void UpdateTimer(TIMER *timer);
-void FUN_005360e0();
+void NuSound3Update();
 void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta);
 vufnt_s *Text_IsFontLoaded(void);
 MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
@@ -2511,7 +2511,7 @@ void FUN_004f84b0(void) {
       UpdateTimer((TIMER *)&g_unk00a95ff0);
       g_unk00ad6974 = NuFmod(g_unk00a95ff8, 0.2f) < 0.1f ? 1 : 0;
       if (g_unk00a28b4c == 0) {
-        FUN_005360e0();
+        NuSound3Update();
         NuMusic_Process_005380f0(&music_man, g_unk00a95fe0);
       }
       if (save_icon_time < Unk_004f4e70(2.5f) && g_unk00a958b4 != NULL) {

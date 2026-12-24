@@ -2161,7 +2161,7 @@ struct OcclusionManager { // size 0x170
   void OnCameraSet();
   void RenderZPass() const;
   void RenderStats() const;
-  void FUN_0072a240(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
+  void AddOccluder(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
   void AddOccluder(const NUVEC *, f32);
   void AddOccluder(const NUVEC *, const NUVEC *, const NUMTX *);
   bool IsInitialized();
@@ -2717,8 +2717,8 @@ void OcclusionManager::FUN_0072a220() {
 }
 
 // FUNCTION: LEGOBATMAN 0x0072a240
-void OcclusionManager::FUN_0072a240(const NUVEC *a, const NUVEC *b,
-                                    const NUVEC *c, const NUVEC *d) {
+void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b,
+                                   const NUVEC *c, const NUVEC *d) {
   if (!initialized || !enabled ||
       building_set->count >= building_set->capacity) {
     return;
@@ -2838,8 +2838,8 @@ void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
     v[3].x -= f.x;
     v[3].y -= f.y;
     v[3].z -= f.z;
-    FUN_0072a240((const NUVEC *)&v[0], (const NUVEC *)&v[1],
-                 (const NUVEC *)&v[2], (const NUVEC *)&v[3]);
+    AddOccluder((const NUVEC *)&v[0], (const NUVEC *)&v[1],
+                (const NUVEC *)&v[2], (const NUVEC *)&v[3]);
   }
 }
 
@@ -2896,10 +2896,10 @@ void OcclusionManager::AddOccluder(const NUVEC *min, const NUVEC *max,
       NuVecMtxTransform((nuvec_s *)p, (nuvec_s *)p, (numtx_s *)mtx);
       ++p;
     } while (--i != 0);
-    self->FUN_0072a240((const NUVEC *)&c[0], (const NUVEC *)&c[1],
-                       (const NUVEC *)&c[2], (const NUVEC *)&c[3]);
-    self->FUN_0072a240((const NUVEC *)&c[4], (const NUVEC *)&c[5],
-                       (const NUVEC *)&c[6], (const NUVEC *)&c[7]);
+    self->AddOccluder((const NUVEC *)&c[0], (const NUVEC *)&c[1],
+                      (const NUVEC *)&c[2], (const NUVEC *)&c[3]);
+    self->AddOccluder((const NUVEC *)&c[4], (const NUVEC *)&c[5],
+                      (const NUVEC *)&c[6], (const NUVEC *)&c[7]);
   }
 }
 
@@ -3103,7 +3103,7 @@ void Unk_0072af00(void) {
 // FUNCTION: LEGOBATMAN 0x0072af20
 void Unk_0072af20(const NUVEC *a, const NUVEC *b, const NUVEC *c,
                   const NUVEC *d) {
-  g_OcclusionManager.FUN_0072a240(a, b, c, d);
+  g_OcclusionManager.AddOccluder(a, b, c, d);
 }
 
 struct Unk_00729d50_wind {

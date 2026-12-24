@@ -1516,7 +1516,7 @@ void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
 }
 
 extern unsigned char DAT_0093e5a0[4];
-void FUN_005f7f40(nuvec_s *out, int a, float f);
+void MakePartVector(nuvec_s *out, int a, float f);
 void FUN_00401217(int a, int b, nuvec_s *v, float f1, float f2, int c);
 
 extern char *Player[2];
@@ -1785,7 +1785,7 @@ void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
     int idx = DAT_0093e5a0[i];
     for (int j = 0; j < counts[idx]; j++) {
       nuvec_s v;
-      FUN_005f7f40(&v, a2, f4);
+      MakePartVector(&v, a2, f4);
       FUN_00401217(idx, a3, &v, f5, f6, 1);
     }
   }

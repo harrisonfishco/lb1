@@ -894,7 +894,7 @@ i32 instNuGCutScenePreload(i32 inst) {
 }
 
 // FUNCTION: LEGOBATMAN 0x006c9a80
-i32 FUN_006c9a80(Unk006c9a80Obj *o, i32 arg) {
+i32 instNuGCutSceneSwapBuffers(Unk006c9a80Obj *o, i32 arg) {
   if ((o->flags8c & 0x80) != 0 && arg == 0) {
     Unk_006c8d50(o->scene->v2c);
     return 0;

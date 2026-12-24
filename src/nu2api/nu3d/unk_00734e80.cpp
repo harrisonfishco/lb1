@@ -213,8 +213,8 @@ struct QFntLoadResult *FUN_0072db50(char *name, u32 *cursor, u32 limit);
 i32 NuTexRead(char *path, u32 *cursor, u32 limit);
 void NuTexDestroy(int);
 // FUNCTION: LEGOBATMAN 0x0072e270
-void *FUN_0072e270(char *name, char *texture_path, i32 flags, i32 plane,
-                   VARIPTR *buffer, VARIPTR *end) {
+void *NuQFntLoadPtr(char *name, char *texture_path, i32 flags, i32 plane,
+                    VARIPTR *buffer, VARIPTR *end) {
   VARIPTR saved;
   i32 texture_id;
   char filename[1024];

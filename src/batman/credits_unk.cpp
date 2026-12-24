@@ -3740,7 +3740,7 @@ BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 struct nulstnode_s *bgGetProcActive(void);
 void NuFrameBegin(void);
 f32 NuFrameEnd(void);
-void FUN_005360e0();
+void NuSound3Update();
 void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta);
 i32 NuRndrBeginScene(i32 flags);
 void NuRndrEndScene(void);
@@ -3906,7 +3906,7 @@ void FUN_004ac000(void) {
         NuFrameBegin();
         time += g_unk00a95fe0;
         if (g_unk00a28b4c == 0) {
-          FUN_005360e0();
+          NuSound3Update();
           NuMusic_Process_005380f0(&music_man, g_unk00a95fe0);
         }
         g_unk00a97d6c.Update();
@@ -4053,7 +4053,7 @@ void FUN_004ac000(void) {
                    (Unk5a0960Flag *)(g_unk009c59cc + 4), 1);
     }
     music_man.SetFader(1.0f, 0.25f);
-    FUN_005360e0();
+    NuSound3Update();
   }
   bgPostRequest((void *)LoadAreaData, 0, 0, 0);
   faded_in = 0;
@@ -4147,7 +4147,7 @@ void FUN_004ac000(void) {
       BackDrop_UpdateColours(1);
     }
     if (g_unk00a28b4c == 0) {
-      FUN_005360e0();
+      NuSound3Update();
       NuMusic_Process_005380f0(&music_man, g_unk00a95fe0);
     }
     NuMusic_Process_005380f0(&music_man, g_unk00a95fe0);
@@ -4469,8 +4469,8 @@ extern "C" void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32 unused,
 void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end);
 void CharacterMiniKits_Load(MiniKitCollection00647430 *collection, char *world,
                             variptr_u *buf, variptr_u *buf_end);
-void *FUN_0072e270(char *name, char *tex_name, i32 unused, i32 unused2,
-                   u32 *cursor, u32 *limit);
+void *NuQFntLoadPtr(char *name, char *tex_name, i32 unused, i32 unused2,
+                    u32 *cursor, u32 *limit);
 void LoadTerrainFile(WORLDINFO *world);
 void LoadGrassFile(WORLDINFO *world);
 void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene,
@@ -4685,8 +4685,8 @@ void WorldInfo_Load(WORLDINFO_s *world) {
   if ((world->current_level->flags & 0x400) != 0 ||
       world->current_level == g_unk00aca8c0)
     WF(0x53ac, void *) =
-        FUN_0072e270("stuff\\text\\font2", "stuff\\text\\font2", 4, 1,
-                     (u32 *)&world->buf104, (u32 *)&world->bufEnd108);
+        NuQFntLoadPtr("stuff\\text\\font2", "stuff\\text\\font2", 4, 1,
+                      (u32 *)&world->buf104, (u32 *)&world->bufEnd108);
   if (world->current_level == g_unk00aca8a8) {
     Credits_TitlePath_004a6f40(path);
     NuStrCat(path, ".gsc");

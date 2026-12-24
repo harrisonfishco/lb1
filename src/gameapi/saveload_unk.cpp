@@ -2756,7 +2756,7 @@ void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32,
 
 extern char *apitxt_NOTENOUGHSPACE;
 
-extern void *FUN_0072e270(void *a, void *b, i32 c, void *d, void *e, void *f);
+extern void *NuQFntLoadPtr(void *a, void *b, i32 c, void *d, void *e, void *f);
 
 // FUNCTION: LEGOBATMAN 0x006c6110
 void *FUN_006c6110(void *a1, void *a2, void *a3, void *a4, void *a5,
@@ -2764,7 +2764,7 @@ void *FUN_006c6110(void *a1, void *a2, void *a3, void *a4, void *a5,
   g_unk0099f02c = scale;
   void *r = g_unk00ad744c;
   if (r == NULL) {
-    r = FUN_0072e270(a1, a2, 4, a5, a3, a4);
+    r = NuQFntLoadPtr(a1, a2, 4, a5, a3, a4);
     g_unk00ad744c = r;
     if (r != NULL) {
       FUN_006c3f10((Fnt006c3f10 *)g_unk00ad7434, (Fnt006c3f10 *)r);
@@ -2779,7 +2779,7 @@ void *FUN_006c6170(void *a1, void *a2, void *a3, void *a4, void *a5) {
   g_unk0099f02c = 1.0f;
   void *r = g_unk00ad744c;
   if (r == NULL) {
-    r = FUN_0072e270(a1, a2, 4, a5, a3, a4);
+    r = NuQFntLoadPtr(a1, a2, 4, a5, a3, a4);
     g_unk00ad744c = r;
     if (r != NULL) {
       FUN_006c3f10((Fnt006c3f10 *)g_unk00ad7434, (Fnt006c3f10 *)r);

@@ -32,7 +32,7 @@ i32 saveload_slotused[6] = {0};
 extern char g_saveGameName[];
 
 // FUNCTION: LEGOBATMAN 0x0067aed0
-char *FUN_0067aed0(i32 slot) {
+char *slotname(i32 slot) {
   sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk0094d3ac);
   return g_saveGameName;
 }

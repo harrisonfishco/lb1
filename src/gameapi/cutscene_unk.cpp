@@ -3754,7 +3754,7 @@ LEVELDATA *Area_FindNextPlayLevel(i32 levelIdx);
 void Unk_00719d90Set(i32 v);
 void NeedScreenGrab(i32 needed);
 void PauseGameCut(void);
-void FUN_005360e0();
+void NuSound3Update();
 DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
 void FUN_006158f0(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object,
                   i32 mode);
@@ -4068,7 +4068,7 @@ found:
       g_unk00acb7a4 = 1;
       PauseGameCut();
       music_man.PauseTrack(16);
-      FUN_005360e0();
+      NuSound3Update();
       g_unk00963954 = 1;
     }
   } else {

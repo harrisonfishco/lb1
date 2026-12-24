@@ -4690,7 +4690,7 @@ extern i32 g_Unk0099f174;
 extern volatile INSTNUGCUTSCENE *g_Unk00ad7578;
 // GLOBAL: LEGOBATMAN 0x00ad75cc
 extern i32 g_unk00ad75cc;
-i32 FUN_006c9a80(void *instance, i32 force);
+i32 instNuGCutSceneSwapBuffers(void *instance, i32 force);
 char *NuStrStr(char *haystack, const char *needle);
 // Stand-in for 0x006c8d50 (lives elsewhere, a bare ret): lets
 // instNuGCutSceneServiceLoad keep values in caller-saved registers across it.
@@ -4760,7 +4760,7 @@ void instNuGCutSceneServiceLoad(void) {
   g_Unk00ad7578->flags_88 = g_Unk00ad7578->flags_88 | 0x8000000;
   if (g_Unk00ad7578->stream_index == 0 &&
       (g_Unk00ad7578->scene->flags & 8) != 0) {
-    FUN_006c9a80((INSTNUGCUTSCENE *)g_Unk00ad7578, 1);
+    instNuGCutSceneSwapBuffers((void *)g_Unk00ad7578, 1);
     stream = (CUT_SCENE_LOAD *)g_Unk00ad7578->scene->stream_buffer_1;
     if (g_unk0099f174 < 2) {
       copyAnims(g_Unk00ad7578->scene, stream);

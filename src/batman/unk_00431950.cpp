@@ -2555,7 +2555,7 @@ void ResetScene(RS_SCN *scene, RS_PROG *progress);
 void GizmoBlowupVisibilityOverrides(WORLDINFO_s *world);
 void SetTexAnimSignals(void);
 void CutScenes_Reset(CutWorld *world);
-void FUN_005360e0();
+void NuSound3Update();
 void Rail_Reset(List006323a0 *list);
 void FUN_00612090();
 void FUN_005f8b30();
@@ -2646,13 +2646,13 @@ void CheckResetBits() {
   SetTexAnimSignals();
   CutScenes_Reset((CutWorld *)g_unk00960894);
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   if ((ResetBits & 0x40) == 0) {
     FUN_00434f60();
   }
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   Rail_Reset(WORLD00435140->list528c);
   FUN_00612090();
@@ -2847,7 +2847,7 @@ void CheckResetBits() {
   g_unk009c5a5c = 0;
   Unk_0061b560();
   if (g_unk00a28b4c == 0) {
-    FUN_005360e0();
+    NuSound3Update();
   }
   g_unk00936944 = g_unk008514cc;
   WORLD00435140->resetFlags = 1;

@@ -775,7 +775,7 @@ extern f32 AreaPickupGravity;
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 // FUNCTION: LEGOBATMAN 0x005f7f40
-void FUN_005f7f40(nuvec_s *out, nuvec_s *normal, f32 scale) {
+void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale) {
   if (normal != 0) {
     i32 spread;
     u16 z_random;

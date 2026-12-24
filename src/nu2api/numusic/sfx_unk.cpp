@@ -833,7 +833,6 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
 void FUN_00534c90(SFX_FILE_INFO *e, i32 a, i32 b);
 void NuSoundUnk00535970(char *p, i32 n);
-void FUN_005360e0(void);
 
 // FUNCTION: LEGOBATMAN 0x0055a2a0
 void LoadAudioConfig(char *filename, i32 a, i32 b) {
@@ -862,7 +861,7 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
   if (g_sfxFlag == 0) {
     NuSoundUnk00535970(g_sfxClear, 100);
   }
-  FUN_005360e0();
+  NuSound3Update();
 }
 
 // GLOBAL: LEGOBATMAN 0x00a28b40
@@ -1205,14 +1204,13 @@ i32 NuSoundGetStereoStreamStatus(i32 stream);
 
 void Unk_00535a00(void);
 void FUN_00536140(void);
-void FUN_005360e0(void);
 
 // FUNCTION: LEGOBATMAN 0x0055acd0
 void FUN_0055acd0(void) {
   SoundStopMusic();
   Unk_00535a00();
   FUN_00536140();
-  FUN_005360e0();
+  NuSound3Update();
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1271,7 +1269,6 @@ extern i32 PCStereoChannel1B;
 
 void NuSound3PauseStereoStream(i32 index);
 int NuSoundUnk00535680(int which);
-void FUN_005360e0(void);
 void Unk_00535c00(void);
 int NuSoundUnk005356a0(int which);
 int NuSoundUnk00535740(int flag);
@@ -1298,7 +1295,7 @@ i32 PlayCutMusic(i32 track, i32 state, void *context) {
       NuSoundUnk005356c0(
           1 - Music.primary_stream,
           (i32)((f32)g_sfxFileTable[track].index * g_unk0095d90c));
-      FUN_005360e0();
+      NuSound3Update();
     } else {
       started = 1;
       PlayAMusic(1 - Music.primary_stream, track,
@@ -1330,7 +1327,7 @@ void PlayAltGameMusic(i32 track) {
     NuSoundUnk00535680(1 - Music.primary_stream);
     NuSoundUnk005356c0(1 - Music.primary_stream,
                        (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
-    FUN_005360e0();
+    NuSound3Update();
     Music.resume_track = -1;
   } else {
     PlayAMusic(1 - Music.primary_stream, track,
@@ -1490,7 +1487,7 @@ void PlayMusic(i32 track, i32 mode) {
           mode == 3 ? MUSIC_PLAYBACK_CROSSFADE_FAST : MUSIC_PLAYBACK_CROSSFADE;
       NuSoundUnk00535680(Music.primary_stream);
       NuSoundUnk005356c0(Music.primary_stream, 0);
-      FUN_005360e0();
+      NuSound3Update();
     } else {
       Music.state = mode == 3 ? MUSIC_PLAYBACK_CROSSFADE_FAST_START
                               : MUSIC_PLAYBACK_CROSSFADE_START;
@@ -1513,7 +1510,7 @@ void PlayMusic(i32 track, i32 mode) {
     NuSoundUnk00535680(Music.primary_stream);
     NuSoundUnk005356c0(Music.primary_stream,
                        (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
-    FUN_005360e0();
+    NuSound3Update();
   } else {
     PlayAMusic(Music.primary_stream, track,
                (i32)((f32)g_sfxFileTable[track].index * MusicVolume), 0);
@@ -1558,7 +1555,7 @@ void SwapMusic(i32 mode) {
         (i32)((f32)g_sfxFileTable[track].index * Music.transition));
     Music.state = mode == 3 ? 6 : 5;
   }
-  FUN_005360e0();
+  NuSound3Update();
 }
 
 extern "C" void NuSound3SetStreamVolume(i32 stream, i32 vol);

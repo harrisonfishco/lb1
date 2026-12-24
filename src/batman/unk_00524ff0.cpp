@@ -142,7 +142,7 @@ void FUN_0072dc80(i32 a, i32 b);
 void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end);
 int NuSoundInitV(int a, int b, int c, int key, ...);
 void NuSoundUnk00535970(int value, int count);
-void FUN_005360e0();
+void NuSound3Update();
 void FUN_006ef3d0(i32 mode);
 i32 NuQFntSetCoordinateSystem(i32 mode);
 void NuPadInit(void);
@@ -749,7 +749,7 @@ extern "C" i32 NuInitHardware(VARIPTR *buffer, VARIPTR *end, ...) {
   if (sound_a != 0 && sound_c != 0 && sound_d != 0) {
     NuSoundUnk00535970(sound_c, sound_d);
   }
-  FUN_005360e0();
+  NuSound3Update();
   FUN_006ef3d0(0);
   NuQFntSetCoordinateSystem(1);
   NuPadInit();

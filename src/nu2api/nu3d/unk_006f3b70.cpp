@@ -6750,10 +6750,10 @@ static DebrisPacket *NuDebrisCurrentPacket = 0;
 extern u32 NuDebrisFrameVertexCount;
 
 // FUNCTION: LEGOBATMAN 0x006f9d80
-void FUN_006f9d80(DebrisPartHeader *header, DebrisChunk *chunk,
-                  DebrisMaterial *material, f32 time, NUMTX *matrix,
-                  i32 particle_type, f32 unused_a, f32 unused_b, f32 unused_c,
-                  f32 near_clip) {
+void BuildDebrisVerts(DebrisPartHeader *header, DebrisChunk *chunk,
+                      DebrisMaterial *material, f32 time, NUMTX *matrix,
+                      i32 particle_type, f32 unused_a, f32 unused_b,
+                      f32 unused_c, f32 near_clip) {
   u32 emitted = 0;
   f32 u0;
   f32 v0;
