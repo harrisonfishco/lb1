@@ -157,7 +157,7 @@ void HiresTextureManager::DumpLevel(WORLDINFO_s *world) {
 
 void NuSevereWarning(const char *fmt, ...);
 
-// STUB: LEGOBATMAN 0x0067aae0
+// FUNCTION: LEGOBATMAN 0x0067aae0
 i32 HiresTextureManager::GetTexture_Internal(char *name, WORLDINFO_s *world) {
   if (name == 0 || NuStrLen(name) == 0)
     return 0;
@@ -167,26 +167,33 @@ i32 HiresTextureManager::GetTexture_Internal(char *name, WORLDINFO_s *world) {
   HTWORLD_s *w = (HTWORLD_s *)world;
   variptr_u *buf = &w->buf;
   void *saved = buf->void_ptr;
+  HiresTexture *tex;
+  i32 slot = -1;
   for (i32 i = 0; i < 0x10; i++) {
-    if (textures[i] == 0) {
-      buf->addr = (buf->addr + 0xf) & ~0xf;
-      HiresTexture *tex = new (buf->void_ptr) HiresTexture;
-      textures[i] = tex;
-      buf->addr += sizeof(HiresTexture);
-      tex->world = 0;
-      tex->tid = 0;
-      tex->name = "";
-      tid = NuTexRead(name, buf, w->buf_end);
-      tex->tid = tid;
-      if (tid != 0) {
-        tex->name = name;
-        tex->world = world;
-      } else {
-        buf->void_ptr = saved;
-        textures[i] = 0;
-      }
-      return tid;
+    tex = textures[i];
+    if (tex == 0) {
+      slot = i;
+      break;
     }
+  }
+  if (tex == 0) {
+    buf->addr = (buf->addr + 0xf) & ~0xf;
+    tex = new (buf->void_ptr) HiresTexture;
+    textures[slot] = tex;
+    buf->addr += sizeof(HiresTexture);
+    tex->world = 0;
+    tex->tid = 0;
+    tex->name = "";
+    tid = NuTexRead(name, buf, w->buf_end);
+    tex->tid = tid;
+    if (tid != 0) {
+      tex->name = name;
+      tex->world = world;
+    } else {
+      buf->void_ptr = saved;
+      textures[slot] = 0;
+    }
+    return tid;
   }
   NuSevereWarning(name);
   return 0;

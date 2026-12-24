@@ -2768,7 +2768,7 @@ static __forceinline i32 CustomiserInMenu006137e0() {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x006137e0
+// FUNCTION: LEGOBATMAN 0x006137e0
 void Customiser::Draw3D() {
   __declspec(align(16)) f32 m[16];
   __declspec(align(16)) f32 rot[16];
@@ -2972,9 +2972,10 @@ void Customiser::Draw3D() {
         NuMtxCopyInline(rot, tmp2);
       }
       NuSpecialDrawAt(special, rot);
-      if (sel == 3) {
-        SetLevelLights(world->lights, 1.0f);
+      if (sel != 3) {
+        continue;
       }
+      SetLevelLights(world->lights, 1.0f);
     }
     SetLevelLights(world->lights, 1.0f);
   }
