@@ -26,7 +26,7 @@ struct GameObject_s;
 #include "../nu2api/numath/nuvec.h"
 struct AISYS_s;
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out,
-                      i32 d, i32 e, i32 f);
+                      i32 *d, i32 *e, i32 f);
 void Ledge_AttachTo(void *o, i32 hit, f32 *pos, i32 v);
 void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet,
                               i32 checks, i32 ground);
@@ -798,9 +798,10 @@ i32 FUN_00413330(void *system, Packet00411d90 *packet, Object00412f80 *object) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x00413470
+// FUNCTION: LEGOBATMAN 0x00413470
 i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
   char *go = UAT(p2, 0, char *);
+  nuvec_s pos;
   if (UAT(go, 0x15d4, f32) <= g_unk00935990) {
     Connection00411d90 *connection = packet->connection;
     u8 dir = packet->direction;
@@ -827,7 +828,6 @@ i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
     if (UAT(go, 0x15d0, i32) != 0) {
       void *other = UAT(UAT(go, 0x15d0, char *),
                         4 + (packet->direction == 0) * 4, void *);
-      nuvec_s pos;
       if (UAT(go, 0x9db, i8) == g_unk0096048c &&
           (other == UAT(go, 0x9bc, void *) || other == 0)) {
         pos.x = UAT(go, 0x5c, f32);
