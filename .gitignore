@@ -12,5 +12,3 @@ orig/*.exe
 !/ref/saga-pc
 __pycache__/
 /play/
-# an agent harness's local files (plans, settings)
-/.omp/

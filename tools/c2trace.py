@@ -1420,7 +1420,7 @@ def compare_variants(src, addr, name, arguments, given):
     import spell
 
     _, texts, said = spell.variants(given, src.read_text(encoding="latin-1"), addr)
-    work = OUT / f"variants.{os.getpid()}"  # wave workers share one worktree
+    work = OUT / f"variants.{os.getpid()}"  # concurrent runs share one worktree
     arguments = [a for a in arguments if a != "--variants"]
     first = None
     try:

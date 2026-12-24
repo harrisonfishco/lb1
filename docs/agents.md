@@ -108,11 +108,11 @@ is in another file:
 
 ## picking work
 
-- `make next`, or the todo list. Functions nobody has written pay best: an
-  attempt at one gave about 400 matched bytes, one at a stub 60 to 80. Of the
-  stubs over 800 B we retried, 2 of 111 closed.
+- `make next`, or the todo list. Nearly everything left is a stub, and stubs
+  pay less than unwritten functions did: an attempt gave 60 to 80 matched
+  bytes against about 400, and of those over 800 B we retried, 2 of 111 closed.
 - Among those, the ones with a twin at 0.85 or more (`build/sagapc-map.tsv`).
-- Stubs: `tools/fuzzy.py | sort -k2 -rn` lists every one, closest first
+- `tools/fuzzy.py | sort -k2 -rn` lists every stub, closest first
   (`make next` shows only named functions). Skip those whose `brain/fn/` note
   names a blocker.
 - Before spending a model on stubs, `tools/permute.py --batch --minutes 1`

@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
-"""Turn one model reply into a measured candidate, without touching src/.
+"""Measure a candidate body of one function, without touching src/.
 
-    parse(reply, name)                  the one function in the reply, or why it is refused
-    evaluate(src, addr, name, code, d)  compile it in a copy of its file under `d`, score it
+    Judge().evaluate(src, addr, name, code, d)
+        compile `code` in place of the function in a copy of its file under `d`, score it
 
-A reply is accepted only as exactly one fenced code block holding exactly one
-function definition with the target's name: no preprocessor lines, no goto,
-nothing tools/manifest.py forbids (inline asm, naked, code sections). The
-function replaces the target's definition in a copy of the source file under
-build/loop/tu/, compiled with the file's own flags and its directory on the
-include path. So a candidate can change one function body and nothing else,
-and src/ only ever sees a winner the caller writes.
+tools/permute.py and tools/spell.py judge through this. The candidate replaces
+the target's definition in a copy of the source file, compiled with the file's
+own flags and its directory on the include path, so src/ only ever sees a winner
+the caller writes.
 
 Exact means what CI means: bytes equal at our relocations, no code missing
 at the end (tools/match.py) and the manifest entry satisfied

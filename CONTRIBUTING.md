@@ -64,7 +64,7 @@ Alfred adds it.
 ```
 make next                  # todo functions most ready to match, and why
 make brief FUNC=0x5b2ce0   # everything known about one
-make new                   # a random small todo that saga has a body for
+make new                   # a random todo (small, unwritten and in saga, while any is)
 make new FUNC=0x5b2ce0     # or a specific one
 make match FUNC=0x5b2ce0   # until it says matched
 make match-v FUNC=0x5b2ce0 # side by side even when it matches
