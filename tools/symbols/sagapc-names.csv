@@ -876,8 +876,6 @@ pc_addr,name,method
 005f7f40,MakePartVector,saga-pc
 005f8b10,SurfaceMaskOn,saga-pc
 005fc3c0,Area_CharIDInCurrentList,saga-pc
-005fc5c0,PartCollide_2D,saga-pc
-005fc5e0,PartCollide_3D,saga-pc
 0060f1d0,LevelStreaming_DoorOverride,saga-pc
 006152c0,Door_UnplayedCutScene,saga-pc-guess
 00615d00,Doors_SetLastDoor,saga-pc
