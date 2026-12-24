@@ -132,16 +132,14 @@ i32 NuFadeSetFxCodeMtls(FadeGeom *geometry, u8 *codes) {
   return count;
 }
 
-struct FadeMtx {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 struct FadeGrpView {
   i16 active;
   u8 pad2[2];
   void *scene;
   void *special;
   u8 pad10[8];
-  FadeMtx *matrices;
+  numtx_s *matrices;
   u8 pad18[0x28 - 0x18];
   u8 drawn;
   u8 in_range;
@@ -159,7 +157,7 @@ struct FadeSpecial {
 extern i32 NuFadeObjEnabled;
 extern FadeGrpView *NuFadeObjCurGrp;
 extern f32 FadeCamX, FadeCamY, FadeCamZ;
-extern "C" i32 NuSpecialDrawAt(FadeSpecial *sp, FadeMtx *mtx);
+extern "C" i32 NuSpecialDrawAt(FadeSpecial *sp, numtx_s *mtx);
 
 struct FadeDispSpecial {
   u8 pad[0xc0];
@@ -178,7 +176,7 @@ struct FadeGrpFull {
   void *terrain;
   i16 instance_index;
   u8 pad12[2];
-  FadeMtx *matrices;
+  numtx_s *matrices;
   i16 *platforms;
   f32 cx, cy, cz;
   u8 pad28;
@@ -233,11 +231,11 @@ void FUN_0067b9c0(f32 *m) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0067bac0
-FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, FadeMtx *matrices,
+FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, numtx_s *matrices,
                                 i16 count, f32 near_distance, f32 far_distance,
                                 i32 flags) {
   FadeGrpFull *group;
-  FadeMtx *matrix = matrices;
+  numtx_s *matrix = matrices;
   i16 *platform;
   i32 i;
   f32 min_x;
@@ -270,23 +268,23 @@ FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, FadeMtx *matrices,
     max_x = max_y = max_z = -10000000.0f;
     for (i = 0; i < count; ++i, ++matrix, ++platform) {
       *platform = -1;
-      if (matrix->m[12] < min_x) {
-        min_x = matrix->m[12];
+      if (matrix->m30 < min_x) {
+        min_x = matrix->m30;
       }
-      if (matrix->m[13] < min_y) {
-        min_y = matrix->m[13];
+      if (matrix->m31 < min_y) {
+        min_y = matrix->m31;
       }
-      if (matrix->m[14] < min_z) {
-        min_z = matrix->m[14];
+      if (matrix->m32 < min_z) {
+        min_z = matrix->m32;
       }
-      if (matrix->m[12] > max_x) {
-        max_x = matrix->m[12];
+      if (matrix->m30 > max_x) {
+        max_x = matrix->m30;
       }
-      if (matrix->m[13] > max_y && matrix->m[13] < 2000000.0) {
-        max_y = matrix->m[13];
+      if (matrix->m31 > max_y && matrix->m31 < 2000000.0) {
+        max_y = matrix->m31;
       }
-      if (matrix->m[14] > max_z) {
-        max_z = matrix->m[14];
+      if (matrix->m32 > max_z) {
+        max_z = matrix->m32;
       }
     }
     group->cx = (max_x + min_x) * 0.5;
@@ -303,19 +301,17 @@ FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, FadeMtx *matrices,
   return NULL;
 }
 
-struct FadePos {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 extern "C" i32 NewPlatInst(void *object, i32 instance);
 extern "C" void PlatInstRotate(i32 index, i32 rotate);
 // FUNCTION: LEGOBATMAN 0x0067bce0
 // from saga-pc nu2api/nuobject.c
-void NuFadeObjUpdateArray(FadePos **positions) {
+void NuFadeObjUpdateArray(nuvec_s **positions) {
   i32 i;
   i32 g;
   i32 p;
   i32 nearby;
-  FadeMtx *matrix;
+  numtx_s *matrix;
   i16 *platform;
   FadeGrpFull *group = (FadeGrpFull *)NuFadeObjGroup;
   void *terrain;
@@ -341,12 +337,12 @@ void NuFadeObjUpdateArray(FadePos **positions) {
             nearby = 0;
             for (p = 0; p < 8; ++p) {
               if (positions[p]) {
-                if ((matrix->m[12] - positions[p]->x) *
-                            (matrix->m[12] - positions[p]->x) +
-                        (matrix->m[13] - positions[p]->y) *
-                            (matrix->m[13] - positions[p]->y) +
-                        (matrix->m[14] - positions[p]->z) *
-                            (matrix->m[14] - positions[p]->z) <
+                if ((matrix->m30 - positions[p]->x) *
+                            (matrix->m30 - positions[p]->x) +
+                        (matrix->m31 - positions[p]->y) *
+                            (matrix->m31 - positions[p]->y) +
+                        (matrix->m32 - positions[p]->z) *
+                            (matrix->m32 - positions[p]->z) <
                     4.0) {
                   nearby = 1;
                   break;
@@ -373,8 +369,8 @@ void NuFadeObjUpdateArray(FadePos **positions) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0067be90
-void NuFadeObjUpdateOne(FadePos *pos) {
-  FadePos *positions[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+void NuFadeObjUpdateOne(nuvec_s *pos) {
+  nuvec_s *positions[8] = {0, 0, 0, 0, 0, 0, 0, 0};
   positions[0] = pos;
   NuFadeObjUpdateArray(positions);
 }
@@ -386,7 +382,7 @@ void Unk_0067bed0(void) {}
 void NuFadeObjDraw(void) {
   i32 i;
   i32 g;
-  FadeMtx *matrix;
+  numtx_s *matrix;
   FadeGrpView *group;
   f32 near_squared;
   f32 far_squared;
@@ -408,15 +404,14 @@ void NuFadeObjDraw(void) {
         continue;
       }
       for (i = 0; i < group->count; ++i, ++matrix) {
-        distance_squared =
-            (matrix->m[12] - FadeCamX) * (matrix->m[12] - FadeCamX) +
-            (matrix->m[13] - FadeCamY) * (matrix->m[13] - FadeCamY) +
-            (matrix->m[14] - FadeCamZ) * (matrix->m[14] - FadeCamZ);
+        distance_squared = (matrix->m30 - FadeCamX) * (matrix->m30 - FadeCamX) +
+                           (matrix->m31 - FadeCamY) * (matrix->m31 - FadeCamY) +
+                           (matrix->m32 - FadeCamZ) * (matrix->m32 - FadeCamZ);
         if (distance_squared < far_squared) {
           if (distance_squared < near_squared) {
-            matrix->m[11] = 0.0f;
+            matrix->m23 = 0.0f;
           } else {
-            matrix->m[11] = 1.0e-11f;
+            matrix->m23 = 1.0e-11f;
           }
           special.scene = group->scene;
           special.special = group->special;

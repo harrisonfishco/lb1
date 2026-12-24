@@ -410,9 +410,7 @@ struct Unk64a130Vtx {
   u32 col;   // 0x18
   f32 u, v;  // 0x1c
 };
-struct Unk64a130Mtx {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 struct Unk64a130World {
   char pad0[0x51cc];
   TIGHTROPE *ropes;
@@ -455,7 +453,7 @@ void TightRopes_Draw(Unk64a130World *world) {
 
   nuvec_s *pos[64];
   f32 dist[64];
-  Unk64a130Mtx mtx;
+  numtx_s mtx;
 
   nuvec_s d, h;
   i32 k;
@@ -524,7 +522,7 @@ void TightRopes_Draw(Unk64a130World *world) {
     f32 step = NuVecMag(&d) / 0.1f;
     NuVecScale(&h, &d, 0.5f);
     NuVecNorm(&h, &h);
-    MtxCalcCheapFaceY(mtx.m, (f32 *)&h);
+    MtxCalcCheapFaceY(&mtx.m00, (f32 *)&h);
     NuVecMtxTransform(&h, &g_unk00969604, (numtx_s *)&mtx);
     NuVecNorm(&h, &h);
     NuVecScale(&d, &h, g_unk00966a7c);

@@ -196,17 +196,15 @@ void FindSpecialSlots(void) {
 struct HintMtx {
   f32 m[4][4];
 };
-struct HintVec {
-  f32 x, y, z;
-};
-extern "C" void NuVecRotateX(HintVec *v, HintVec *v0, i32 a);
-extern "C" void NuVecRotateY(HintVec *v, HintVec *v0, i32 a);
+#include "../nu2api/numath/nuvec.h"
+extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 extern "C" i32 NuSpecialExistsFn(SpecialSlot *sp);
-extern "C" void NuMtxSetScale(HintMtx *m, HintVec *s);
+extern "C" void NuMtxSetScale(HintMtx *m, nuvec_s *s);
 extern "C" void NuMtxRotateX(HintMtx *m, i32 a);
 extern "C" void NuMtxRotateY(HintMtx *m, i32 a);
 extern "C" void NuMtxRotateZ(HintMtx *m, i32 a);
-extern "C" void NuMtxTranslate(HintMtx *m, HintVec *v);
+extern "C" void NuMtxTranslate(HintMtx *m, nuvec_s *v);
 extern void DrawPanel3DObjectMtxNoAlpha(SpecialSlot *sp, HintMtx *m);
 extern void FUN_0063e140(f32 v);
 // GLOBAL: LEGOBATMAN 0x00944140
@@ -220,11 +218,11 @@ extern u16 g_unk00944138;
 // GLOBAL: LEGOBATMAN 0x00944144
 extern f32 g_unk00944144;
 // GLOBAL: LEGOBATMAN 0x00944128
-extern HintVec g_unk00944128;
+extern nuvec_s g_unk00944128;
 // GLOBAL: LEGOBATMAN 0x009440dc
-extern HintVec g_unk009440dc;
+extern nuvec_s g_unk009440dc;
 // GLOBAL: LEGOBATMAN 0x0095fd2c
-extern HintVec g_unk0095fd2c;
+extern nuvec_s g_unk0095fd2c;
 // GLOBAL: LEGOBATMAN 0x009cca74
 extern f32 g_unk009cca74;
 // GLOBAL: LEGOBATMAN 0x009ccac4
@@ -233,7 +231,7 @@ extern f32 g_unk009ccac4;
 // FUNCTION: LEGOBATMAN 0x004f4720
 void FUN_004f4720(f32 t, f32 p) {
   HintMtx m;
-  HintVec v;
+  nuvec_s v;
   i32 i;
   if (p == 0.0f || p >= g_unk0094413c + g_unk00944140 || g_unk009ccedc == 0) {
     return;
@@ -2451,7 +2449,7 @@ void FUN_004f84b0(void) {
     HintMtx save_icon_mtx;
     SpecialMtx legal_mtx;
     SpecialMtx logo_mtx;
-    HintVec scale;
+    nuvec_s scale;
     f32 save_icon_time;
     f32 menu_time;
     f32 card_time;

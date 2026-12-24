@@ -224,9 +224,7 @@ struct PlayCorner {
   NUVEC near_point;
   NUVEC far_point;
 };
-struct numtx_s {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 struct PlayCam {
   u8 pad0[0x78];
   numtx_s target_mtx;

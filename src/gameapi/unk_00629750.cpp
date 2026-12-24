@@ -970,9 +970,7 @@ extern f32 g_unk00a96020;
 // GLOBAL: LEGOBATMAN 0x00a96028
 extern f32 g_unk00a96028;
 
-struct Unk62adf0Mtx {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 struct Unk62adf0AnimPacket {
   u32 data[0x12];
 };
@@ -988,7 +986,7 @@ struct Unk62adf0World {
   Unk62adf0Special *specials; // 0x2b04
 };
 struct Unk62adf0Door {
-  Unk62adf0Mtx mtx[5];
+  numtx_s mtx[5];
   char pad140[0x16c - 0x140];
   u16 flags;  // 0x16c
   u16 pad16e; // 0x16e
@@ -1068,7 +1066,7 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
     Unk62adf0Type *type;
     nuvec_s pos;
     u16 rot;
-    Unk62adf0Mtx mtx;
+    numtx_s mtx;
     door->flags &= 0x7ff7;
     if (!(door->flags & 2))
       continue;
@@ -1086,7 +1084,7 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
     if (door->character_id >= 0 && (door->flags & 0x4000) &&
         APICharacterLoaded(door->character_id) != NULL) {
       Unk62adf0AnimPacket packet;
-      Unk62adf0Mtx locators[20];
+      numtx_s locators[20];
       NuMtxSetTranslation(&mtx, &type->hold);
       NuMtxRotateY(&mtx, rot + 0x8000);
       NuMtxTranslate(&mtx, &pos);

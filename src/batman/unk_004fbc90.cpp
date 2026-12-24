@@ -257,9 +257,7 @@ static nuvec_s *Unk_004fc480(char *obj, u8 type, f32 *radius) {
 }
 
 extern WORLDINFO_s *WORLD;
-struct Unk004fdf00Mtx {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 extern "C" int FUN_005f7d00(void *);
 extern void NuMtxPreScaleU(void *m, f32 s);
 extern int NuSpecialDrawAt(void *sp, void *mtx);
@@ -1084,11 +1082,11 @@ void FUN_004fdce0(Unk004fdce0Obj *obj) {
 }
 
 // FUNCTION: LEGOBATMAN 0x004fdf00
-int Unk_004fdf00(Unk004fdf00Mtx *mtx) {
+int Unk_004fdf00(numtx_s *mtx) {
   int r = FUN_005f7d00(mtx);
   if (r != 0) {
     if (WORLD->lev_objs[0x6e].active != 0) {
-      Unk004fdf00Mtx tmp = *mtx;
+      numtx_s tmp = *mtx;
       NuMtxPreScaleU(&tmp, 4.0f);
       NuSpecialDrawAt(&WORLD->lev_objs[0x6e].special, &tmp);
     }
@@ -1097,9 +1095,6 @@ int Unk_004fdf00(Unk004fdf00Mtx *mtx) {
 }
 
 struct nuvec_s;
-struct numtx_s {
-  f32 m[16];
-};
 struct BTWorld_s;
 struct BoltTypeKw_s {
   u8 pad0[0x20];
@@ -1536,24 +1531,24 @@ void Unk_004fecd0(Unk004fecd0Obj *obj) {
                     (f64)NuSinApprox((i32)(obj->packet->pickup_timer /
                                            (f64)0.4f * 16384.0)));
     }
-    matrix.m[0] = g_unk00969630.m[0];
-    matrix.m[1] = g_unk00969630.m[1];
-    matrix.m[2] = g_unk00969630.m[2];
-    matrix.m[3] = g_unk00969630.m[3];
-    matrix.m[4] = g_unk00969630.m[4];
-    matrix.m[5] = g_unk00969630.m[5];
-    matrix.m[6] = g_unk00969630.m[6];
-    matrix.m[7] = g_unk00969630.m[7];
-    matrix.m[8] = g_unk00969630.m[8];
-    matrix.m[9] = g_unk00969630.m[9];
-    matrix.m[10] = g_unk00969630.m[10];
-    matrix.m[11] = g_unk00969630.m[11];
-    matrix.m[12] = g_unk00969630.m[12];
-    matrix.m[13] = g_unk00969630.m[13];
-    matrix.m[14] = g_unk00969630.m[14];
-    matrix.m[15] = g_unk00969630.m[15];
+    matrix.m00 = g_unk00969630.m00;
+    matrix.m01 = g_unk00969630.m01;
+    matrix.m02 = g_unk00969630.m02;
+    matrix.m03 = g_unk00969630.m03;
+    matrix.m10 = g_unk00969630.m10;
+    matrix.m11 = g_unk00969630.m11;
+    matrix.m12 = g_unk00969630.m12;
+    matrix.m13 = g_unk00969630.m13;
+    matrix.m20 = g_unk00969630.m20;
+    matrix.m21 = g_unk00969630.m21;
+    matrix.m22 = g_unk00969630.m22;
+    matrix.m23 = g_unk00969630.m23;
+    matrix.m30 = g_unk00969630.m30;
+    matrix.m31 = g_unk00969630.m31;
+    matrix.m32 = g_unk00969630.m32;
+    matrix.m33 = g_unk00969630.m33;
     NuMtxPreRotateX(&matrix, 0x4000 - pitch);
-    NuMtxRotateYInline(matrix.m, obj->f246);
+    NuMtxRotateYInline(&matrix.m00, obj->f246);
     NuMtxTranslate(&matrix, (nuvec_s *)&obj->packet->pickup_positions[index]);
     if (obj->f15b0 == g_unk009364c0) {
       id = g_unk00961c38;

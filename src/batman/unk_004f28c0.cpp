@@ -45,10 +45,8 @@ struct Unk004f2bc0Slot {
 };
 extern Unk004f2bc0Slot g_unk009cce68[2];
 extern f32 g_unk00851120;
-struct Unk3f {
-  f32 x, y, z;
-};
-extern Unk3f g_unk0095fd38;
+#include "../nu2api/numath/nuvec.h"
+extern nuvec_s g_unk0095fd38;
 char *FUN_0066b920(char *world, i32 value);
 i32 Unk006661b0(char *world, nuhspecial_s *special, char *name);
 
@@ -134,7 +132,7 @@ void FUN_004f2bc0(char *world) {
     *(f32 *)(o + 0x7c) = 0.1f;
     *(f32 *)(o + 0xb4) = 1.0f;
     *(f32 *)(o + 0x1a0) = 1.0f;
-    *(Unk3f *)(o + 0x1a4) = g_unk0095fd38;
+    *(nuvec_s *)(o + 0x1a4) = g_unk0095fd38;
     *(f32 *)(o + 0x18c) = 2.0f;
     *(f32 *)(o + 0x188) = 0.0f;
     memset(o + 0xbc, 0, 12);

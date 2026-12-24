@@ -1552,11 +1552,9 @@ extern char **TTab;
 extern char *g_unk00acb7f0;
 extern i16 g_unk009cd6f8;
 
-struct Vec433c40 {
-  f32 x, y, z;
-};
-void NuVecRotateY(Vec433c40 *v, Vec433c40 *v0, i32 a);
-i32 AddGameDebris(void *system, i32 type, Vec433c40 *position);
+#include "../nu2api/numath/nuvec.h"
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+i32 AddGameDebris(void *system, i32 type, nuvec_s *position);
 
 // GLOBAL: LEGOBATMAN 0x0093a4ac
 extern i32 g_unk0093a4ac;
@@ -1593,7 +1591,7 @@ void FUN_00433c40(char *obj) {
         *(u8 *)(obj + 0x9db) == 0xff && !(*(u32 *)(p54 + 4) & 0x40002000) &&
         !(flags & 0x101000)) {
       f32 best = -100.0f;
-      Vec433c40 pos;
+      nuvec_s pos;
       pos.x = *(f32 *)(obj + 0x5c);
       pos.y = *(f32 *)(obj + 0x1524) * *(f32 *)(obj + 0xa8) +
               *(f32 *)(obj + 0x60) + 0.05f;
@@ -1603,7 +1601,7 @@ void FUN_00433c40(char *obj) {
       for (; i < 20; i++, p += 16) {
         if (*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x174) &
             (1 << i)) {
-          Vec433c40 tmp;
+          nuvec_s tmp;
           tmp.x = p[-2] - *(f32 *)(obj + 0x5c);
           tmp.z = p[0] - *(f32 *)(obj + 0x64);
           NuVecRotateY(&tmp, &tmp, -(i32) * (u16 *)(obj + 0x246));
@@ -3012,7 +3010,7 @@ void DeflectPart(PART_s *part, Deflector00435ea0 *object, f32 speed,
       velocity.z = 2.0f;
       NuVecRotateX(&velocity, &velocity,
                    (i32)(qrand() * (1.0f / 65535.0f) * -5461.0f));
-      NuVecRotateY((Vec433c40 *)&velocity, (Vec433c40 *)&velocity,
+      NuVecRotateY((nuvec_s *)&velocity, (nuvec_s *)&velocity,
                    (i32)(qrand() * (1.0f / 65535.0f) * 10922.0f +
                          (object->facingAngle - 0x1555)));
     }

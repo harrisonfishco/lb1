@@ -933,9 +933,7 @@ void CustomiserFlushMaterials(i32 a) {
   }
 }
 
-struct M16_00610df0 {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 struct Res00610df0 {
   i32 pad0;
   i32 special[8];
@@ -963,7 +961,7 @@ struct Obj00610df0 {
     CharData00610df0 *data;
   } *cd;
   char pad58[0xb98 - 0x58];
-  M16_00610df0 locators[1];
+  numtx_s locators[1];
   char padbd8[0x1548 - 0xbd8];
   f32 f1548;
   char pad154c[0x1574 - 0x154c];
@@ -1591,11 +1589,7 @@ struct CamSlot00611d20 {
   f32 z;
   f32 pad[13];
 };
-struct V3_00611d20 {
-  f32 x;
-  f32 y;
-  f32 z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct V4_00611d20 {
   f32 x;
   f32 y;
@@ -1627,9 +1621,9 @@ extern i32 g_unk00acadac;
 f32 NuFmod(f32 a, f32 b);
 
 // FUNCTION: LEGOBATMAN 0x00611d20
-void FUN_00611d20(V3_00611d20 *position, V3_00611d20 *target) {
-  __declspec(align(16)) V3_00611d20 look;
-  __declspec(align(16)) V3_00611d20 cur;
+void FUN_00611d20(nuvec_s *position, nuvec_s *target) {
+  __declspec(align(16)) nuvec_s look;
+  __declspec(align(16)) nuvec_s cur;
   i32 mode_a = 0;
   i32 mode_b = 0;
   if (g_unk0096350c >= 0) {

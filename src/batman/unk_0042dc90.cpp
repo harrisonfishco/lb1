@@ -605,9 +605,7 @@ void Unk_InlineUser_0042dc90(f32 *v, f32 a, i32 i) {
   NuVec4Set(v, a, a, a, a);
 }
 
-struct Unk42de40V3 {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct Unk42de40Flags {
   int pad0;
   unsigned int flags;
@@ -616,7 +614,7 @@ struct Unk42de40 {
   char pad0[0x54];
   Unk42de40Flags *fl;
   char pad58[4];
-  Unk42de40V3 pos;
+  nuvec_s pos;
   f32 f68;
   f32 f6c;
   char pad70[0x24d - 0x70];

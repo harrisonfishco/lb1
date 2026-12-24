@@ -3278,9 +3278,7 @@ static void FUN_004be680(GameObject_s *go) {
                object->movement_angle);
 }
 
-struct Unk4be910Vec {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct CHEAT_s;
 extern f32 FRAMETIME;
 extern f32 *_AnimPlaying(void *packet, i32 anim, i32 target, i32 source);
@@ -3291,11 +3289,10 @@ extern void Arcade_Kill(i32 player_index, i32 killed_player);
 extern i32 FUN_0048dc20(void);
 extern void FUN_0043de90(char *o, i32 a, i32 b, i32 c, f32 d, i32 e, i32 f,
                          f32 g);
-extern void FUN_005dd5a0(GameObject_s *p, Unk4be910Vec *pos, i32 a, f32 r,
-                         Unk4be910Vec *lo, Unk4be910Vec *hi, i32 b, i32 c,
-                         i32 d);
-extern void AddPickups(i32 type, i32 a, i32 b, i32 c, Unk4be910Vec *pos,
-                       Unk4be910Vec *vel, f32 f1, i32 d, f32 f2, f32 f3,
+extern void FUN_005dd5a0(GameObject_s *p, nuvec_s *pos, i32 a, f32 r,
+                         nuvec_s *lo, nuvec_s *hi, i32 b, i32 c, i32 d);
+extern void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos,
+                       nuvec_s *vel, f32 f1, i32 d, f32 f2, f32 f3,
                        GameObject_s *obj, i32 e, i32 f);
 extern i32 BonusArea;
 extern i32 g_unk00ad1178;
@@ -3326,7 +3323,7 @@ struct Unk4be910Obj {
   Unk4be910Model *character_model;   // 0x50
   Unk4be910CharData *character_data; // 0x54
   char pad58[0x80 - 0x58];
-  Unk4be910Vec collision_position; // 0x80
+  nuvec_s collision_position; // 0x80
   char pad8c[0x1dc - 0x8c];
   f32 radius; // 0x1dc
   char pad1e0[0x24c - 0x1e0];
@@ -3392,9 +3389,9 @@ void FUN_004be910(GameObject_s *obj) {
         mode = 2;
         GameObject_s *p = PlayerIdToGameObj(object->hit_variant);
         if (p != 0) {
-          Unk4be910Vec *pos = &object->collision_position;
+          nuvec_s *pos = &object->collision_position;
           f32 r = object->radius * 1.5;
-          Unk4be910Vec lo, hi;
+          nuvec_s lo, hi;
           lo.x = pos->x - r;
           lo.z = object->collision_position.z - r;
           hi.x = pos->x + r;

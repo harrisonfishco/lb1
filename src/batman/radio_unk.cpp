@@ -25,14 +25,12 @@ void Unk_InlineUser_radio_unk(f32 *v, f32 a, i32 i) {
 }
 
 #include "../nu2api/nu3d/nuhspecial.h"
-typedef struct numtx_s {
-  f32 m[16];
-} NUMTX;
+#include "../nu2api/numath/numtx.h"
 typedef struct GIZMOSYS_s GIZMOSYS;
 typedef struct nugscn_s NUGSCN;
 
 typedef struct RADIOBLOWUP_s {
-  NUMTX transform; // 0x00
+  numtx_s transform; // 0x00
   u8 pad40[0xa0 - 0x40];
   u32 flags; // 0xa0
   u8 pada4[0xfe - 0xa4];
@@ -66,8 +64,8 @@ extern f32 g_unk00943b04; // radio play time
 GIZMO *GizmoFindByName(GIZMOSYS *gizmo_sys, i32 type_id, char *name);
 i32 NuSpecialFind(NUGSCN *scene, NUHSPECIAL *out, char *name, i32 flags);
 char *NuSpecialGetName(NUHSPECIAL *sp);
-NUMTX *NuSpecialGetMtx(NUHSPECIAL *sp);
-NUMTX *NuSpecialGetInstanceMtx(NUHSPECIAL *sp);
+numtx_s *NuSpecialGetMtx(NUHSPECIAL *sp);
+numtx_s *NuSpecialGetInstanceMtx(NUHSPECIAL *sp);
 void NuSpecialUpdate(NUHSPECIAL *sp);
 void GizmoBlowupUpdateMatrix(RADIOBLOWUP *blowup);
 
@@ -78,8 +76,8 @@ extern f32 g_unk00943b08; // radio pulse period
 // GLOBAL: LEGOBATMAN 0x00943b0c
 extern f32 g_unk00943b0c; // radio pulse scale
 
-void NuMtxPreScale(NUMTX *m, nuvec_s *s);
-NUMTX *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
+void NuMtxPreScale(numtx_s *m, nuvec_s *s);
+numtx_s *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
 i32 NuSpecialExistsFn(NUHSPECIAL *sp);
 
 // TCS layout, from saga-pc legoapi/audio/radio.h
@@ -128,13 +126,13 @@ void UpdateRadios() {
       scale.y = scale.z = scale.x;
       NuMtxPreScale(&radio->blowup->transform, &scale);
       radio->blowup->flags |= 0x10000;
-      PlaySfx("swdisco", (nuvec_s *)&radio->blowup->transform.m[12]);
+      PlaySfx("swdisco", (nuvec_s *)&radio->blowup->transform.m30);
     } else {
       if (NuSpecialExistsFn(&radio->special) == 0) {
         continue;
       }
-      NUMTX *source = NuSpecialGetMtx(&radio->special);
-      NUMTX *matrix = NuSpecialGetDrawMtx(&radio->special);
+      numtx_s *source = NuSpecialGetMtx(&radio->special);
+      numtx_s *matrix = NuSpecialGetDrawMtx(&radio->special);
       *matrix = *source;
       if (angle != 0) {
         scale.x = (f32)((f64)NuSinApprox(angle) * (f64)g_unk00943b0c + 1.0);
@@ -142,7 +140,7 @@ void UpdateRadios() {
         NuMtxPreScale(matrix, &scale);
         NuSpecialUpdate(&radio->special);
       }
-      PlaySfx("swdisco", (nuvec_s *)&matrix->m[12]);
+      PlaySfx("swdisco", (nuvec_s *)&matrix->m30);
     }
   }
 }
@@ -190,8 +188,8 @@ void PlayRadio(char *special_name, char *blowup_name, i32 play) {
       if (special_name != NULL) {
         char *name = NuSpecialGetName(&radio->special);
         if (name != NULL && NuStrICmp(name, special_name) == 0) {
-          NUMTX *source = NuSpecialGetMtx(&radio->special);
-          NUMTX *instance = NuSpecialGetInstanceMtx(&radio->special);
+          numtx_s *source = NuSpecialGetMtx(&radio->special);
+          numtx_s *instance = NuSpecialGetInstanceMtx(&radio->special);
           *instance = *source;
           NuSpecialUpdate(&radio->special);
           memset(radio, 0, sizeof(*radio));

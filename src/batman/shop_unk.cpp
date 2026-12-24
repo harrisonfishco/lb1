@@ -493,9 +493,7 @@ extern "C" void FUN_00691d20(void *m, void *s);
 int NuSpecialExistsFn(void *sp);
 int NuSpecialDrawAt(void *sp, void *mtx);
 
-struct V3 {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 
 extern "C" i32 CollectIDUnlocked(i32 id);
 extern "C" void NuMtxSetScale(void *m, void *s);
@@ -579,7 +577,7 @@ static void FUN_004e6c90(void *sp, f32 *pos, f32 scale, f32 ypush, u16 xrot,
       s[0] = extra + scale;
     }
     FUN_00691d20(m, s);
-    *(V3 *)(m + 12) = *(V3 *)pos;
+    *(nuvec_s *)(m + 12) = *(nuvec_s *)pos;
     m[13] = m[13] + ypush;
     NuSpecialDrawAt(sp, m);
   }
@@ -597,7 +595,7 @@ static void Shop_DrawItem(char *item, f32 *pos, f32 scale, f32 alpha,
     FUN_00691d10((i32)m, r);
     s[0] = s[1] = s[2] = scale;
     FUN_00691d20(m, s);
-    *(V3 *)(m + 12) = *(V3 *)pos;
+    *(nuvec_s *)(m + 12) = *(nuvec_s *)pos;
     m[13] = m[13] + ypush;
     if (opaque != 0) {
       NuSpecialDrawAt(item + 0x68, m);
@@ -1751,7 +1749,7 @@ static void DrawSubItemMenu2D(void) {
 // FUNCTION: LEGOBATMAN 0x004e94e0
 static i32 FUN_004e94e0(char *shop, char *pos, char *grid, i32 count) {
   i32 *ids = (i32 *)grid;
-  V3 *positions = (V3 *)pos;
+  nuvec_s *positions = (nuvec_s *)pos;
   f32 t;
   f32 phase;
   f32 reverse_phase;
@@ -1763,13 +1761,13 @@ static i32 FUN_004e94e0(char *shop, char *pos, char *grid, i32 count) {
     if (ids[6] >= count) {
       ids[6] = 0;
     }
-    positions[0] = ((V3 *)(shop + 0x1008))[0];
-    positions[1] = ((V3 *)(shop + 0x1008))[1];
-    positions[2] = ((V3 *)(shop + 0x1008))[2];
-    positions[3] = ((V3 *)(shop + 0x1008))[3];
-    positions[4] = ((V3 *)(shop + 0x1008))[4];
-    positions[5] = ((V3 *)(shop + 0x1008))[5];
-    positions[6] = ((V3 *)(shop + 0x1008))[6];
+    positions[0] = ((nuvec_s *)(shop + 0x1008))[0];
+    positions[1] = ((nuvec_s *)(shop + 0x1008))[1];
+    positions[2] = ((nuvec_s *)(shop + 0x1008))[2];
+    positions[3] = ((nuvec_s *)(shop + 0x1008))[3];
+    positions[4] = ((nuvec_s *)(shop + 0x1008))[4];
+    positions[5] = ((nuvec_s *)(shop + 0x1008))[5];
+    positions[6] = ((nuvec_s *)(shop + 0x1008))[6];
     *(f32 *)(shop + 0x1328) = 0.0f;
     g_unk009ccc04 = g_unk009ccc14;
     g_unk009ccbd8 = 0;
@@ -1790,7 +1788,7 @@ static i32 FUN_004e94e0(char *shop, char *pos, char *grid, i32 count) {
   phase = t;
   reverse_phase = 1.0f - t;
   t = 1.0f - (NuSinApprox(0x4000 - (i32)((f64)t * -32768.0)) + 1.0f) * 0.5f;
-  V3 *shelf = (V3 *)(shop + 0x1008);
+  nuvec_s *shelf = (nuvec_s *)(shop + 0x1008);
   t = MAX(0.0f, MIN(t, 1.0f));
   positions[1].x = shelf[1].x + (shelf[0].x - shelf[1].x) * t;
   positions[1].y = shelf[1].y + (shelf[0].y - shelf[1].y) * t;
@@ -1837,7 +1835,7 @@ static i32 FUN_004e94e0(char *shop, char *pos, char *grid, i32 count) {
 // FUNCTION: LEGOBATMAN 0x004e9d70
 static i32 FUN_004e9d70(char *shop, char *pos, char *grid, i32 count) {
   i32 *ids = (i32 *)grid;
-  V3 *positions = (V3 *)pos;
+  nuvec_s *positions = (nuvec_s *)pos;
   f32 t;
   f32 phase;
   f32 reverse_phase;
@@ -1849,13 +1847,13 @@ static i32 FUN_004e9d70(char *shop, char *pos, char *grid, i32 count) {
     if (ids[0] < 0) {
       ids[0] = count - 1;
     }
-    positions[0] = ((V3 *)(shop + 0x1008))[0];
-    positions[1] = ((V3 *)(shop + 0x1008))[1];
-    positions[2] = ((V3 *)(shop + 0x1008))[2];
-    positions[3] = ((V3 *)(shop + 0x1008))[3];
-    positions[4] = ((V3 *)(shop + 0x1008))[4];
-    positions[5] = ((V3 *)(shop + 0x1008))[5];
-    positions[6] = ((V3 *)(shop + 0x1008))[6];
+    positions[0] = ((nuvec_s *)(shop + 0x1008))[0];
+    positions[1] = ((nuvec_s *)(shop + 0x1008))[1];
+    positions[2] = ((nuvec_s *)(shop + 0x1008))[2];
+    positions[3] = ((nuvec_s *)(shop + 0x1008))[3];
+    positions[4] = ((nuvec_s *)(shop + 0x1008))[4];
+    positions[5] = ((nuvec_s *)(shop + 0x1008))[5];
+    positions[6] = ((nuvec_s *)(shop + 0x1008))[6];
     *(f32 *)(shop + 0x1328) = 0.0f;
     g_unk009ccc04 = g_unk009ccc14;
     g_unk009ccbd8 = 0;
@@ -1876,7 +1874,7 @@ static i32 FUN_004e9d70(char *shop, char *pos, char *grid, i32 count) {
   phase = t;
   reverse_phase = 1.0f - t;
   t = 1.0f - (NuSinApprox(0x4000 - (i32)((f64)t * -32768.0)) + 1.0f) * 0.5f;
-  V3 *shelf = (V3 *)(shop + 0x1008);
+  nuvec_s *shelf = (nuvec_s *)(shop + 0x1008);
   t = MAX(0.0f, MIN(t, 1.0f));
   positions[5].x = shelf[5].x + (shelf[6].x - shelf[5].x) * t;
   positions[5].y = shelf[5].y + (shelf[6].y - shelf[5].y) * t;
@@ -1922,7 +1920,7 @@ static i32 FUN_004e9d70(char *shop, char *pos, char *grid, i32 count) {
 // FUNCTION: LEGOBATMAN 0x004ea600
 static i32 FUN_004ea600(char *shop, char *pos, char *grid, i32 count) {
   i32 *ids = (i32 *)grid;
-  V3 *positions = (V3 *)pos;
+  nuvec_s *positions = (nuvec_s *)pos;
   f32 t;
   f32 reverse_phase;
   f32 phase;
@@ -1939,13 +1937,13 @@ static i32 FUN_004ea600(char *shop, char *pos, char *grid, i32 count) {
     if (ids[6] != ids[3] + 3) {
       ids[6] = ids[3] + 3;
     }
-    positions[0] = ((V3 *)(shop + 0x1008))[0];
-    positions[1] = ((V3 *)(shop + 0x1008))[1];
-    positions[2] = ((V3 *)(shop + 0x1008))[2];
-    positions[3] = ((V3 *)(shop + 0x1008))[3];
-    positions[4] = ((V3 *)(shop + 0x1008))[4];
-    positions[5] = ((V3 *)(shop + 0x1008))[5];
-    positions[6] = ((V3 *)(shop + 0x1008))[6];
+    positions[0] = ((nuvec_s *)(shop + 0x1008))[0];
+    positions[1] = ((nuvec_s *)(shop + 0x1008))[1];
+    positions[2] = ((nuvec_s *)(shop + 0x1008))[2];
+    positions[3] = ((nuvec_s *)(shop + 0x1008))[3];
+    positions[4] = ((nuvec_s *)(shop + 0x1008))[4];
+    positions[5] = ((nuvec_s *)(shop + 0x1008))[5];
+    positions[6] = ((nuvec_s *)(shop + 0x1008))[6];
     *(f32 *)(shop + 0x1328) = 0.0f;
     g_unk009ccc04 = g_unk009ccc14;
     g_unk009ccbd8 = 0;
@@ -1966,7 +1964,7 @@ static i32 FUN_004ea600(char *shop, char *pos, char *grid, i32 count) {
   phase = t;
   reverse_phase = 1.0f - t;
   t = 1.0f - (NuSinApprox(0x4000 - (i32)((f64)t * -32768.0)) + 1.0f) * 0.5f;
-  V3 *shelf = (V3 *)(shop + 0x1008);
+  nuvec_s *shelf = (nuvec_s *)(shop + 0x1008);
   t = MAX(0.0f, MIN(t, 1.0f));
   positions[1].x = shelf[1].x + (shelf[0].x - shelf[1].x) * t;
   positions[1].y = shelf[1].y + (shelf[0].y - shelf[1].y) * t;
@@ -2012,7 +2010,7 @@ static i32 FUN_004ea600(char *shop, char *pos, char *grid, i32 count) {
 // FUNCTION: LEGOBATMAN 0x004eaf10
 static i32 FUN_004eaf10(char *shop, char *pos, char *grid) {
   i32 *ids = (i32 *)grid;
-  V3 *positions = (V3 *)pos;
+  nuvec_s *positions = (nuvec_s *)pos;
   f32 t;
   f32 phase;
   f32 reverse_phase;
@@ -2029,13 +2027,13 @@ static i32 FUN_004eaf10(char *shop, char *pos, char *grid) {
     if (ids[6] != ids[3] + 3) {
       ids[6] = ids[3] + 3;
     }
-    positions[0] = ((V3 *)(shop + 0x1008))[0];
-    positions[1] = ((V3 *)(shop + 0x1008))[1];
-    positions[2] = ((V3 *)(shop + 0x1008))[2];
-    positions[3] = ((V3 *)(shop + 0x1008))[3];
-    positions[4] = ((V3 *)(shop + 0x1008))[4];
-    positions[5] = ((V3 *)(shop + 0x1008))[5];
-    positions[6] = ((V3 *)(shop + 0x1008))[6];
+    positions[0] = ((nuvec_s *)(shop + 0x1008))[0];
+    positions[1] = ((nuvec_s *)(shop + 0x1008))[1];
+    positions[2] = ((nuvec_s *)(shop + 0x1008))[2];
+    positions[3] = ((nuvec_s *)(shop + 0x1008))[3];
+    positions[4] = ((nuvec_s *)(shop + 0x1008))[4];
+    positions[5] = ((nuvec_s *)(shop + 0x1008))[5];
+    positions[6] = ((nuvec_s *)(shop + 0x1008))[6];
     *(f32 *)(shop + 0x1328) = 0.0f;
     g_unk009ccc04 = g_unk009ccc14;
     g_unk009ccbd8 = 0;
@@ -2056,7 +2054,7 @@ static i32 FUN_004eaf10(char *shop, char *pos, char *grid) {
   phase = t;
   reverse_phase = 1.0f - t;
   t = 1.0f - (NuSinApprox(0x4000 - (i32)((f64)t * -32768.0)) + 1.0f) * 0.5f;
-  V3 *shelf = (V3 *)(shop + 0x1008);
+  nuvec_s *shelf = (nuvec_s *)(shop + 0x1008);
   t = MAX(0.0f, MIN(t, 1.0f));
   positions[5].x = shelf[5].x + (shelf[6].x - shelf[5].x) * t;
   positions[5].y = shelf[5].y + (shelf[6].y - shelf[5].y) * t;
@@ -2338,7 +2336,7 @@ void FUN_004eb900(void) {
 void FUN_004ec310(void) {
   char *s = *(char **)(WORLD + 0x53b0);
   if (s != 0 && *(char **)(s + 0x640) != 0) {
-    V3 pos = **(V3 **)(*(char **)(s + 0x640) + 8);
+    nuvec_s pos = **(nuvec_s **)(*(char **)(s + 0x640) + 8);
     i32 n = g_unk009ccd38;
     pos.z = (f32)(pos.z - (f64)4.4838f);
     pos.y = (f32)(pos.y - (f64)0.1f);
@@ -2406,7 +2404,7 @@ void FUN_004ec4d0(void) {
         a = (*(u16 **)(p + 0xc78))[k];
       }
       NuMtxSetRotationY(&mtx, a);
-      NuMtxTranslate(&mtx, &(*(V3 **)(*(char **)(p + 0x614) + 8))[k]);
+      NuMtxTranslate(&mtx, &(*(nuvec_s **)(*(char **)(p + 0x614) + 8))[k]);
       for (i32 j = 0; j < 2; j++) {
         if (sp[j] != 0 && NuSpecialExistsFn(sp[j]) != 0) {
           NuSpecialDrawAt(sp[j], &mtx);
@@ -2420,7 +2418,7 @@ extern i32 g_unk009ccd14;
 
 struct Unk004ec710Spline {
   i32 pad0[2];
-  V3 *pts;
+  nuvec_s *pts;
 };
 struct Unk004ec710Shop {
   char pad0[0x62c];
@@ -2443,8 +2441,8 @@ void FUN_004ec710(void) {
   if (p != 0 && p->spline != 0) {
     i32 cur = (p->num + g_unk009ccd34 - 3) % p->num;
     for (i32 i = 0; i < 7; i++, cur = (cur + 1) % p->num) {
-      V3 *c = &p->spline->pts[i];
-      V3 pos = *c;
+      nuvec_s *c = &p->spline->pts[i];
+      nuvec_s pos = *c;
       i32 mode;
       if (g_unk009ccd14 != 0 && p->time > 0.0f &&
           ((mode = p->mode) == 1 || mode == 2)) {
@@ -2454,7 +2452,7 @@ void FUN_004ec710(void) {
           if (i == 0) {
             continue;
           }
-          V3 *o = &p->spline->pts[i - 1];
+          nuvec_s *o = &p->spline->pts[i - 1];
           pos.x = (p->spline->pts[i - 1].x - c->x) * k + c->x;
           pos.y = (o->y - c->y) * k + c->y;
           pos.z = (o->z - c->z) * k + c->z;
@@ -2462,7 +2460,7 @@ void FUN_004ec710(void) {
           if (i == 6) {
             continue;
           }
-          V3 *o = &p->spline->pts[i + 1];
+          nuvec_s *o = &p->spline->pts[i + 1];
           pos.x = (p->spline->pts[i + 1].x - c->x) * k + c->x;
           pos.y = (o->y - c->y) * k + c->y;
           pos.z = (o->z - c->z) * k + c->z;
@@ -3376,7 +3374,7 @@ void FUN_004eebe0(void) {
     i32 idx[6];
     for (i = 0; i < 6; i++) {
       f32 f;
-      V3 pos;
+      nuvec_s pos;
       if (((char *)&g_unk00943d74)[i] <= 'Z' &&
           ((char *)&g_unk00943d74)[i] >= 'A') {
         idx[i] = ((char *)&g_unk00943d74)[i] - 'A';
@@ -3388,7 +3386,7 @@ void FUN_004eebe0(void) {
       }
       f = g_unk00943d64 +
           ((f32 *)(s + 0x110c))[i] * (g_unk00943d68 - g_unk00943d64);
-      pos = ((V3 *)*(char **)(*(char **)(s + 0xfc) + 8))[i];
+      pos = ((nuvec_s *)*(char **)(*(char **)(s + 0xfc) + 8))[i];
       f32 p = ((f32 *)(s + 0x110c))[i];
       pos.y = p * g_unk00943d70 + pos.y;
       FUN_004e6c90(s + 0x54, &pos.x, f, 0.0f, 0, *(u16 *)(s + 0x2b4), 0, 0.0f);
@@ -3396,7 +3394,7 @@ void FUN_004eebe0(void) {
                    *(u16 *)(s + 0x2b4), 0, 0.0f);
       if (g_unk009ccd14 != 0 && i == g_unk009ccd2c &&
           g_unk009ccc38 == (Unk4ecaa0Fn)0x4ee0a0 && *(i32 *)(s + 0x13ec) == 0) {
-        V3 pos2 = pos;
+        nuvec_s pos2 = pos;
         f32 t = *(f32 *)(s + 0x132c) == 0.0f
                     ? 1.0f
                     : 1.0f - *(f32 *)(s + 0x1328) / *(f32 *)(s + 0x132c);
@@ -3776,16 +3774,16 @@ void FUN_004efca0(void) {
 
 struct Unk004efda0Obj {
   char pad0[8];
-  V3 *pos;
+  nuvec_s *pos;
 };
 struct Unk004efda0List {
   i16 count;
   char pad2[6];
-  V3 *points;
+  nuvec_s *points;
 };
 
 // FUNCTION: LEGOBATMAN 0x004efda0
-i32 FUN_004efda0(V3 *pos, V3 *target) {
+i32 FUN_004efda0(nuvec_s *pos, nuvec_s *target) {
   char *p = *(char **)(WORLD + 0x53b0);
   if (p == 0) {
     return 0;

@@ -23,11 +23,9 @@ u32 GetUnk4b5eb0Flag(Unk4b5eb0View *p) {
   return 0;
 }
 
-struct Unk4b5ed0Vec {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct Unk4b5ed0Slot {
-  Unk4b5ed0Vec pos;
+  nuvec_s pos;
   char pad[0x40 - 12];
 };
 struct Unk4b5ed0Data {
@@ -42,13 +40,13 @@ struct Unk4b5ed0Obj {
   char pad0[0x54];
   Unk4b5ed0Mid *mid;
   char pad58[0x190 - 0x58];
-  Unk4b5ed0Vec pos190;
+  nuvec_s pos190;
   char pad19c[0xbc8 - 0x19c];
   Unk4b5ed0Slot slots[1];
 };
 
 // FUNCTION: LEGOBATMAN 0x004b5ed0
-void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out) {
+void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, nuvec_s *out) {
   i8 s = obj->mid->data->slot214;
   if (s != -1) {
     *out = obj->slots[s].pos;
@@ -291,7 +289,7 @@ struct Unk4b6540Obj {
   char pad141c[0x1648 - 0x141c];
 };
 
-void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, Unk4b5ed0Vec *out);
+void GetUnk4b5ed0Pos(Unk4b5ed0Obj *obj, nuvec_s *out);
 i32 FUN_004b6410(GameObject_s *a, GameObject_s *b, i32 c, i32 d);
 i32 ObjLandReady(char *obj);
 void FUN_0062c880(char *obj, i32 a, i32 b);
@@ -367,7 +365,7 @@ void FUN_004b6540(Unk4b6540Obj *obj, i32 flag) {
           ((i32 *)&own)[1] = ((i32 *)&obj->pos190)[1];
           ((i32 *)&own)[2] = ((i32 *)&obj->pos190)[2];
         }
-        GetUnk4b5ed0Pos((Unk4b5ed0Obj *)target, (Unk4b5ed0Vec *)&other);
+        GetUnk4b5ed0Pos((Unk4b5ed0Obj *)target, (nuvec_s *)&other);
         FUN_004b5f50(world, (Unk4b5f50Obj *)obj, &own, &other, dist);
       }
       return;

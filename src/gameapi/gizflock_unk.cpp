@@ -909,9 +909,7 @@ void FUN_006667f0(Unk006667f0Spline *s, f32 *out, i32 i) {
 struct FlockRawVec3 {
   u32 x, y, z;
 };
-struct FlockVecF {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 
 // Advance along the spline from segment *seg / fraction *frac by dist; writes
 // the position to pos. Returns 1 when the end is reached without wrapping.
@@ -1476,15 +1474,15 @@ f32 Unk_InlineUser_006690a0(f32 *o, f32 *d, f32 *c, f32 a, f32 x, f32 y) {
          FlockRayCircleExit_006690a0(c + 3, d + 3, o + 3, x, a, y);
 }
 
-static __inline void FlockSetX_00669500(FlockVecF *p, f64 x, const f32 *u) {
+static __inline void FlockSetX_00669500(nuvec_s *p, f64 x, const f32 *u) {
   p->x = x;
   p->z = x * u[2] / u[0];
 }
-static __inline void FlockSetZ_00669500(FlockVecF *p, f64 z, const f32 *u) {
+static __inline void FlockSetZ_00669500(nuvec_s *p, f64 z, const f32 *u) {
   p->x = u[0] * z / u[2];
   p->z = z;
 }
-static __inline void FlockScale_00669280(FlockVecF *p, const f32 *u, f32 s) {
+static __inline void FlockScale_00669280(nuvec_s *p, const f32 *u, f32 s) {
   p->x = u[0] * s;
   p->z = u[2] * s;
 }
@@ -1498,11 +1496,11 @@ static __inline f32 FlockSqr_00669280(f32 a) {
 // FUNCTION: LEGOBATMAN 0x006677c0
 static f32 FlockRayBox3_006677c0(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
                                  f32 margin) {
-  FlockVecF p;
-  FlockVecF h = *(FlockVecF *)ext;
+  nuvec_s p;
+  nuvec_s h = *(nuvec_s *)ext;
   h.x += margin;
   h.z += margin;
-  FlockVecF d;
+  nuvec_s d;
   d.x = a[0] - b[0];
   d.y = a[1] - b[1];
   d.z = a[2] - b[2];
@@ -1541,12 +1539,12 @@ static f32 FlockRayBox3_006677c0(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
   return g_unk00851344;
 }
 
-static __inline void FlockSetZ_00667aa0(FlockVecF *p, f64 z, const f32 *u) {
+static __inline void FlockSetZ_00667aa0(nuvec_s *p, f64 z, const f32 *u) {
   p->x = u[0] * z / u[2];
   p->z = z;
 }
 
-static __inline void FlockSetX_00667aa0(FlockVecF *p, f64 x, const f32 *u) {
+static __inline void FlockSetX_00667aa0(nuvec_s *p, f64 x, const f32 *u) {
   p->x = x;
   p->y = 0.0f;
   p->z = x * u[2] / u[0];
@@ -1556,11 +1554,11 @@ static __inline void FlockSetX_00667aa0(FlockVecF *p, f64 x, const f32 *u) {
 // ecx/edx/esi.
 // FUNCTION: LEGOBATMAN 0x00667aa0
 static f32 FlockRayBox2_00667aa0(f32 *ext, f32 *u, f32 *b, f32 *a, f32 margin) {
-  FlockVecF p;
-  FlockVecF h = *(FlockVecF *)ext;
+  nuvec_s p;
+  nuvec_s h = *(nuvec_s *)ext;
   h.x += margin;
   h.z += margin;
-  FlockVecF d;
+  nuvec_s d;
   d.x = a[0] - b[0];
   d.z = a[2] - b[2];
   if (u[0] < 0.0f) {
@@ -1588,7 +1586,7 @@ f32 Unk_InlineUser_006677c0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
 
 // FUNCTION: LEGOBATMAN 0x00667ba0
 static void FlockBounce_00667ba0(f32 *vec, f32 *vel, f32 *pos, f32 *s, f32 f) {
-  FlockVecF b = *(FlockVecF *)vec;
+  nuvec_s b = *(nuvec_s *)vec;
   b.x += f;
   b.z += f;
   if (vel[0] < 0.0f) {
@@ -1647,11 +1645,11 @@ void Unk_InlineUser_006691c0(f32 *p, f32 *q, f32 a, f32 b) {
 // FUNCTION: LEGOBATMAN 0x00669280
 static f32 FlockRayBox_00669280(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
                                 f32 margin) {
-  FlockVecF p;
-  FlockVecF h = *(FlockVecF *)ext;
+  nuvec_s p;
+  nuvec_s h = *(nuvec_s *)ext;
   h.x += margin;
   h.z += margin;
-  FlockVecF d;
+  nuvec_s d;
   d.x = a[0] - b[0];
   d.z = a[2] - b[2];
   f32 d2 = d.x * d.x + d.z * d.z;
@@ -1697,11 +1695,11 @@ f32 Unk_InlineUser_00669280(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
 // near-parallel early out. Original takes u/a/b in ecx/edx/esi.
 // FUNCTION: LEGOBATMAN 0x00669500
 static f32 FlockRayBox2_00669500(f32 *ext, f32 *u, f32 *b, f32 *a, f32 margin) {
-  FlockVecF p;
-  FlockVecF h = *(FlockVecF *)ext;
+  nuvec_s p;
+  nuvec_s h = *(nuvec_s *)ext;
   h.x += margin;
   h.z += margin;
-  FlockVecF d;
+  nuvec_s d;
   d.x = a[0] - b[0];
   d.z = a[2] - b[2];
   if (NuFabs(u[2] + u[0]) < (f64)0.0001f) {
@@ -1738,7 +1736,7 @@ f32 Unk_InlineUser_00667c60(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
 // original takes vel/pos/s in ecx/edx/esi.
 // FUNCTION: LEGOBATMAN 0x00669620
 static void FlockBounce_00669620(f32 *vec, f32 *vel, f32 *pos, f32 *s, f32 f) {
-  FlockVecF b = *(FlockVecF *)vec;
+  nuvec_s b = *(nuvec_s *)vec;
   b.x += f;
   b.z += f;
   if (vel[0] < 0.0f) {

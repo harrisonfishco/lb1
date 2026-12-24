@@ -325,9 +325,7 @@ extern "C" void NuSpecialGetBounds(nuhspecial_s *special, void *min, void *max);
 extern "C" void NuMtxSetTranslation(void *m, void *v);
 i32 qrand(void);
 
-struct BDVec3 {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 
 // A live piece instance: list link, piece template, owner and draw matrix.
 struct BDNODE_s {
@@ -358,10 +356,10 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
   if (node != 0) {
     NULISTHDR *list = (NULISTHDR *)((u8 *)bd + 0x4b0);
     BDNODE_s *tail = (BDNODE_s *)NuListGetTail(list);
-    BDVec3 pos;
+    nuvec_s pos;
     f32 prev_size;
     f32 size;
-    BDVec3 mx, mn;
+    nuvec_s mx, mn;
     i32 mode;
     if (tail != 0) {
       i32 idx = ((u8 *)tail->piece - (u8 *)bd) / 100;
@@ -443,7 +441,7 @@ static BDNODE_s *FUN_006584f0(BACKDROP_s *bd, BDSYS_s *sys) {
     NuListRemove((NULISTHDR *)((u8 *)sys + 0x3160), (NULISTLNK *)node);
     memset(node, 0, 0x50);
     NuListAppend(list, (NULISTLNK *)node);
-    BDVec3 t;
+    nuvec_s t;
     mode = *(i32 *)((u8 *)sys + 0x316c);
     if (mode == 0 || mode == 1) {
       t.x = pos.x;

@@ -43,12 +43,10 @@ typedef struct FLIGHTP138_s {
   FLIGHTEFFECTS *effects; // 0x08
 } FLIGHTP138;
 
-struct V3 {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct FLIGHTTURRET {
   u8 pad0[0xe4];
-  V3 *pe4; // 0xe4
+  nuvec_s *pe4; // 0xe4
   u8 pade8[0xf8 - 0xe8];
   f32 ff8; // 0xf8
   u8 padfc[0x12c - 0xfc];
@@ -66,7 +64,7 @@ struct FLIGHTTURRETENT {
   FLIGHTBLOWUP *blowup; // 0x04
   u16 count;            // 0x08
   u16 index;            // 0x0a
-  V3 *vecs;             // 0x0c
+  nuvec_s *vecs;        // 0x0c
   u16 state;            // 0x10
   f32 timer;            // 0x14
 };
@@ -75,7 +73,7 @@ typedef struct FLIGHTDATA_s {
   i32 count;                   // 0x00
   FLIGHTTURRETENT ent[3];      // 0x04
   i32 vcount;                  // 0x4c
-  V3 vecs[10];                 // 0x50
+  nuvec_s vecs[10];            // 0x50
   GIZAIMESSAGE *mad_turret[2]; // 0xc8
   FLIGHTOBJ *boss_chopper;     // 0xd0
 } FLIGHTDATA;
@@ -117,7 +115,7 @@ void Flight_Reset(WORLDINFO *world) {
     return;
   memset(&FlightData, 0, sizeof(FlightData));
   if (*(i32 *)((char *)world + 0x12c) == g_unk009ca8b8) {
-    V3 *v = FlightData.vecs;
+    nuvec_s *v = FlightData.vecs;
     i32 i = 0;
     i32 n = 10;
     do {
@@ -125,7 +123,7 @@ void Flight_Reset(WORLDINFO *world) {
       NuSPrintf(name, "MAD_turret%02d", i);
       NuSpecialFind(*(void **)((char *)world + 0x140), &sp, name, 0);
       if (NuSpecialExistsFn(&sp)) {
-        *v = *(V3 *)NuSpecialGetPos(&sp);
+        *v = *(nuvec_s *)NuSpecialGetPos(&sp);
         FlightData.vcount++;
       }
       v++;

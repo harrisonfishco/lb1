@@ -1042,26 +1042,24 @@ i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners,
   return count;
 }
 
-struct SscVec {
-  f32 x, y, z;
-};
-static inline f32 SscLenSq(const SscVec &v) {
+#include "../numath/nuvec.h"
+static inline f32 SscLenSq(const nuvec_s &v) {
   return v.x * v.x + v.y * v.y + v.z * v.z;
 }
-static inline void SscAdd(SscVec &o, const SscVec &a, const SscVec &b) {
+static inline void SscAdd(nuvec_s &o, const nuvec_s &a, const nuvec_s &b) {
   o.x = a.x + b.x;
   o.y = a.y + b.y;
   o.z = a.z + b.z;
 }
-static inline void SscScale(SscVec &o, const SscVec &v, f32 s) {
+static inline void SscScale(nuvec_s &o, const nuvec_s &v, f32 s) {
   o.x = v.x * s;
   o.y = v.y * s;
   o.z = v.z * s;
 }
-static inline f32 SscDot(const SscVec &a, const SscVec &b) {
+static inline f32 SscDot(const nuvec_s &a, const nuvec_s &b) {
   return a.x * b.x + a.y * b.y + a.z * b.z;
 }
-static inline void SscSub(SscVec &o, const SscVec &a, const SscVec &b) {
+static inline void SscSub(nuvec_s &o, const nuvec_s &a, const nuvec_s &b) {
   o.x = a.x - b.x;
   o.y = a.y - b.y;
   o.z = a.z - b.z;
@@ -1075,31 +1073,32 @@ void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners,
   center->z = corners[0].z;
   center->w = corners[0].w;
   for (i32 i = 1; i < 8; ++i) {
-    SscAdd(*(SscVec *)center, *(const SscVec *)&corners[i], *(SscVec *)center);
+    SscAdd(*(nuvec_s *)center, *(const nuvec_s *)&corners[i],
+           *(nuvec_s *)center);
   }
-  SscScale(*(SscVec *)center, *(SscVec *)center, 0.125f);
+  SscScale(*(nuvec_s *)center, *(nuvec_s *)center, 0.125f);
   *radius = 0.0f;
   f32 distance;
   NUVEC4 delta;
   for (i32 i = 0; i < 8; ++i) {
-    SscSub(*(SscVec *)&delta, *(SscVec *)center, *(SscVec *)&corners[i]);
-    distance = SscLenSq(*(SscVec *)&delta);
+    SscSub(*(nuvec_s *)&delta, *(nuvec_s *)center, *(nuvec_s *)&corners[i]);
+    distance = SscLenSq(*(nuvec_s *)&delta);
     if (distance > *radius) {
       *radius = distance;
     }
   }
   *radius = NuFsqrt(distance);
   NUVEC4 scaled;
-  SscScale(*(SscVec *)&scaled, *(const SscVec *)direction, 100.0f);
-  SscSub(*(SscVec *)&delta, *(SscVec *)center, *(SscVec *)&scaled);
+  SscScale(*(nuvec_s *)&scaled, *(const nuvec_s *)direction, 100.0f);
+  SscSub(*(nuvec_s *)&delta, *(nuvec_s *)center, *(nuvec_s *)&scaled);
   OccluderVertexSet(endpoint, delta.x, delta.y, delta.z, delta.w);
 }
 
 // FUNCTION: LEGOBATMAN 0x007069d0
-static i32 ShadowSegmentClip(const SscVec *start, const SscVec *end,
-                             const SscVec *point, f32 radius0, f32 radius1) {
-  __declspec(align(16)) SscVec segment;
-  SscVec delta;
+static i32 ShadowSegmentClip(const nuvec_s *start, const nuvec_s *end,
+                             const nuvec_s *point, f32 radius0, f32 radius1) {
+  __declspec(align(16)) nuvec_s segment;
+  nuvec_s delta;
   SscSub(segment, *end, *start);
   f32 length = SscLenSq(segment);
   SscSub(delta, *point, *start);
@@ -1121,9 +1120,9 @@ static i32 ShadowSegmentClip(const SscVec *start, const SscVec *end,
 }
 
 struct Unk00706b80Set { // stride 0x2d0
-  SscVec endpoint0;     // 0x00
+  nuvec_s endpoint0;    // 0x00
   f32 w0;
-  SscVec endpoint1; // 0x10
+  nuvec_s endpoint1; // 0x10
   f32 w1;
   f32 shadow_radius; // 0x20
   u8 unknown_24[0x2d0 - 0x24];
@@ -1133,11 +1132,11 @@ class Unk00706b80Light {
 public:
   u8 unknown_0000[0x3e0];
   Unk00706b80Set sets[1]; // 0x3e0
-  i32 TestSphere(const SscVec *center, f32 radius, i32 set);
+  i32 TestSphere(const nuvec_s *center, f32 radius, i32 set);
 };
 
 // FUNCTION: LEGOBATMAN 0x00706b80
-i32 Unk00706b80Light::TestSphere(const SscVec *center, f32 radius, i32 set) {
+i32 Unk00706b80Light::TestSphere(const nuvec_s *center, f32 radius, i32 set) {
   return ShadowSegmentClip(&sets[set].endpoint0, &sets[set].endpoint1, center,
                            sets[set].shadow_radius, radius);
 }

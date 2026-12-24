@@ -1787,9 +1787,7 @@ void ResetAnimPacket(void *packet, i32 animation);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                             f32 end_frame, i32 subtract_blend_out);
 
-struct Unk674610Vec3 {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 
 // FUNCTION: LEGOBATMAN 0x00674610
 void Cls00674610::Fn(i32 a) {
@@ -1822,11 +1820,10 @@ void Cls00674610::Fn(i32 a) {
   t[1] = g[1];
   t[2] = g[2];
   NuVecAddInline(t, v150[a], t);
-  *(Unk674610Vec3 *)((Pl00674610 *)Player[idx])->pos = *(Unk674610Vec3 *)t;
+  *(nuvec_s *)((Pl00674610 *)Player[idx])->pos = *(nuvec_s *)t;
   ((Pl00674610 *)Player[idx])->a5a = (u16)(g_unk00acaea4[a * 3] + 0x8000);
   ((Pl00674610 *)Player[idx])->a58 = ((Pl00674610 *)Player[idx])->a5a;
-  *(Unk674610Vec3 *)((Pl00674610 *)Player[idx])->vel =
-      *(Unk674610Vec3 *)g_unk00968670;
+  *(nuvec_s *)((Pl00674610 *)Player[idx])->vel = *(nuvec_s *)g_unk00968670;
   fc0[idx] = 1;
   u16 anim = *(u16 *)(p4 + 0xc2 + a * 0x48);
   ResetAnimPacket(((Pl00674610 *)Player[idx])->anim, (i16)anim);

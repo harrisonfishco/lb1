@@ -484,13 +484,10 @@ void GameCam_HitJudder(void) {
 struct SceNumtx {
   f32 m[4][4];
 };
-struct SceNuvec {
-  f32 x, y, z;
-};
 // GLOBAL: LEGOBATMAN 0x029f3d20
 extern SceNumtx g_camera_mtx_029f3d20;
 void NuMtxInvR(SceNumtx *m, SceNumtx *m0);
-void NuMtxScale(SceNumtx *m, SceNuvec *s);
+void NuMtxScale(SceNumtx *m, nuvec_s *s);
 i32 NuRndrSetFxMtx_006ecb20(SceNumtx *m);
 
 // FUNCTION: LEGOBATMAN 0x005a23d0
@@ -502,7 +499,7 @@ void GameCam_HitRoll(void) {
 // FUNCTION: LEGOBATMAN 0x005a2460
 void SetCameraEffectMatrix(void) {
   SceNumtx effect_matrix;
-  SceNuvec scale;
+  nuvec_s scale;
   scale.x = 0.5f;
   scale.y = 0.5f;
   scale.z = 0.5f;

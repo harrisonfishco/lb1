@@ -330,11 +330,9 @@ static void FUN_0043db90(Unk43d9d0Obj *o, f32 f) {
 }
 
 // KillParts view of the object tree (offsets from the disassembly).
-struct KnMtx {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 struct KnPartParams {
-  KnMtx *matrix;          // 0x00
+  numtx_s *matrix;        // 0x00
   u32 pad04;              // 0x04
   nuvec_s *velocity;      // 0x08
   u32 pad0c[2];           // 0x0c
@@ -410,7 +408,7 @@ struct KnModel {
 };
 struct KnMiniPiece {
   u32 special[3]; // 0x00
-  KnMtx matrix;   // 0x0c
+  numtx_s matrix; // 0x0c
   u32 pad4c[(0x68 - 0x4c) / 4];
 };
 struct KnMiniKit {
@@ -428,7 +426,7 @@ struct KnObj {
   u32 pad74[(0x80 - 0x74) / 4];
   nuvec_s pos80; // 0x80
   u32 pad8c[(0xb8 - 0x8c) / 4];
-  KnMtx world; // 0xb8
+  numtx_s world; // 0xb8
   u32 pad0f8[(0x22c - 0xf8) / 4];
   f32 speed; // 0x22c
   u32 pad230[(0x530 - 0x230) / 4];
@@ -468,9 +466,9 @@ extern void *g_unk009ca938;
 extern void *g_unk009ca900;
 
 extern "C" {
-void EvalModelAnim(void *model, void *packet, void *world, KnMtx *joints,
+void EvalModelAnim(void *model, void *packet, void *world, numtx_s *joints,
                    void *a, void *b, void *c, u32 layer_mask);
-void NuMtxMul(KnMtx *out, KnMtx *a, KnMtx *b);
+void NuMtxMul(numtx_s *out, numtx_s *a, numtx_s *b);
 void *AddPart(KnPartParams *params);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 }
@@ -497,8 +495,8 @@ void FUN_0043de90(GameObject_s *go, i32 animation, i32 excluded, i32 mode,
                   f32 amp) {
   KnObj *obj = (KnObj *)go;
   KnPartParams params;
-  KnMtx matrix;
-  KnMtx joints[64];
+  numtx_s matrix;
+  numtx_s joints[64];
   nuvec_s momentum;
   i16 render_indices[32];
   u32 layers;
@@ -6610,9 +6608,6 @@ void GetUnk716ae0(nuvec_s *out);
 struct IDU4 {
   u32 a, b, c, d;
 };
-struct IDM16 {
-  f32 m[16];
-};
 
 // Mac: class VuVec (16 bytes, 16-aligned) and its inline operators, as far as
 // they are used here.
@@ -6712,7 +6707,7 @@ void InteractiveDisplay::UpdateInGameSurfaceData() {
     P[2].y = P[3].y;
     P[0] = P[3];
     P[0].y = P[1].y;
-    *(IDM16 *)m160 = *(IDM16 *)NuSpecialGetDrawMtx(&special90);
+    *(numtx_s *)m160 = *(numtx_s *)NuSpecialGetDrawMtx(&special90);
   } else {
     FUN_005c63c0(&P[0].x, m160);
   }

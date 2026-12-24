@@ -197,15 +197,13 @@ struct MenuInfo004aee90 {
   i32 id;
   u32 pad4[(0x1c - 4) / 4];
 };
-struct Mtx004aee90 {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 struct NuCam004aee90 {
-  Mtx004aee90 mtx;
+  numtx_s mtx;
 };
 struct GameCam004aee90 {
   u8 pad0[0xb8];
-  Mtx004aee90 render_mtx; // 0xb8
+  numtx_s render_mtx; // 0xb8
 };
 struct Cut004aee90 {
   u8 pad0[0x50];

@@ -34,6 +34,10 @@ A type with several different bodies is a set of partial views, not a copy.
   expression does not match.
 - [confirmed] A view that looks in conflict may only have two names swapped:
   two `numtl_s` views had `alpha_mode`/`filter_mode` at each other's bits.
+- [confirmed] Local three-float and `f32 m[16]` structs are `nuvec_s`/`numtx_s`:
+  renaming them and writing `m[12]` as `m30` changes no byte. Do not add an
+  `f32 m[16]` union to `numtx_s`: the union alone changes the scheduling of
+  `Grabber_Configure` (0x00600e90). Views used by claimed functions were left.
 - [open] Views of the material under other names remain: `MtlColourView`,
   `UnkAnimMtl`, `Unk_00727b10_Mtl`, `MtlPoolEntry` (`numtl_unk.cpp`) and
   `QFntLoadMtl` (`unk_00734e80.cpp`). `MtlColourView` is part of

@@ -629,24 +629,22 @@ bool FUN_007037d0(Unk703350View *a, f32 *v, f32 *out) {
   return false;
 }
 
-struct V3_703f {
-  f32 x, y, z;
-};
+#include "../numath/nuvec.h"
 struct Unk703f10Obj {
   char pad[0x20c];
   void *f20c;
 };
 extern Unk703f10Obj *g_adf710;
 extern f32 g_adf700, g_adf704, g_adf708;
-extern V3_703f g_29f1b40;
-i32 FUN_00703d20(void *obj, V3_703f *v, V3_703f *out, V3_703f *axes);
-extern V3_703f g_29f1b4c[6];
-void FUN_006eaf90(V3_703f *a0, V3_703f *a1, V3_703f *a2, V3_703f *a3,
-                  V3_703f *a4, V3_703f *a5);
+extern nuvec_s g_29f1b40;
+i32 FUN_00703d20(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
+extern nuvec_s g_29f1b4c[6];
+void FUN_006eaf90(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3,
+                  nuvec_s *a4, nuvec_s *a5);
 // Stand-in for 0x006fd220 (lives in numainfilter_gen_unk.cpp): gives
 // FUN_00703f10 its register convention.
-static void SetGlobalsAndCall(V3_703f *a0, V3_703f *a3, V3_703f *a1,
-                              V3_703f *a4, V3_703f *a2, V3_703f *a5) {
+static void SetGlobalsAndCall(nuvec_s *a0, nuvec_s *a3, nuvec_s *a1,
+                              nuvec_s *a4, nuvec_s *a2, nuvec_s *a5) {
   g_29f1b4c[0] = *a0;
   g_29f1b4c[1] = *a1;
   g_29f1b4c[2] = *a2;
@@ -655,7 +653,7 @@ static void SetGlobalsAndCall(V3_703f *a0, V3_703f *a3, V3_703f *a1,
   g_29f1b4c[5] = *a5;
   FUN_006eaf90(a0, a1, a2, a3, a4, a5);
 }
-void NuRndrSetAmbientLightPS(V3_703f *colour);
+void NuRndrSetAmbientLightPS(nuvec_s *colour);
 
 struct Unk7038b0View {
   char pad0[0x34];
@@ -767,16 +765,16 @@ extern const f32 g_unk00867c98, g_unk00adf70c;
 void FUN_00702e00(char *a, f32 *v, f32 *out);
 
 // FUNCTION: LEGOBATMAN 0x00703d20
-i32 FUN_00703d20(void *obj, V3_703f *pv, V3_703f *pout, V3_703f *paxes) {
+i32 FUN_00703d20(void *obj, nuvec_s *pv, nuvec_s *pout, nuvec_s *paxes) {
   f32 *v = (f32 *)pv;
   u32 i;
   Unk703d20Set *s = (Unk703d20Set *)obj;
   f32 best = 1000.0f;
   i32 count = 0;
   f32 *out = (f32 *)pout;
-  V3_703f *a0 = &paxes[0];
-  V3_703f *a1 = &paxes[1];
-  V3_703f *a2 = &paxes[2];
+  nuvec_s *a0 = &paxes[0];
+  nuvec_s *a1 = &paxes[1];
+  nuvec_s *a2 = &paxes[2];
   out[0] = 0.0f;
   out[1] = 0.0f;
   out[2] = 0.0f;
@@ -839,8 +837,8 @@ i32 FUN_00703d20(void *obj, V3_703f *pv, V3_703f *pout, V3_703f *paxes) {
 // FUNCTION: LEGOBATMAN 0x00703f10
 void FUN_00703f10(char *a) {
   if (g_adf710 != 0 && g_adf710->f20c != 0) {
-    V3_703f v[7];
-    FUN_00703d20(g_adf710->f20c, (V3_703f *)(a + 0x30), &v[4], &v[1]);
+    nuvec_s v[7];
+    FUN_00703d20(g_adf710->f20c, (nuvec_s *)(a + 0x30), &v[4], &v[1]);
     v[0].x = g_adf700;
     v[0].y = g_adf704;
     v[0].z = g_adf708;
@@ -851,15 +849,15 @@ void FUN_00703f10(char *a) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00703fc0
-void FUN_00703fc0(char *a, V3_703f *out) {
+void FUN_00703fc0(char *a, nuvec_s *out) {
   out->x = 0.0f;
   out->y = 0.0f;
   out->z = 0.0f;
   void *obj;
   if (g_adf710 != 0 && (obj = g_adf710->f20c) != 0) {
-    V3_703f p[3];
-    V3_703f axes[3];
-    if (FUN_00703d20(obj, (V3_703f *)(a + 0x30), p, axes)) {
+    nuvec_s p[3];
+    nuvec_s axes[3];
+    if (FUN_00703d20(obj, (nuvec_s *)(a + 0x30), p, axes)) {
       f32 x = out->x + p[0].x;
       x += p[1].x;
       x += p[2].x;

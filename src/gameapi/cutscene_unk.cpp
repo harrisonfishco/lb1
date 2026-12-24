@@ -1973,9 +1973,6 @@ void CutScenes_BGLoadManager() {
 
 struct CamResetView;
 extern CamResetView *GameCam;
-struct Unk0061b9d0Mtx {
-  f32 m[16];
-};
 struct Unk0061b9d0Surf {
   u32 pad0;
   u32 flags;

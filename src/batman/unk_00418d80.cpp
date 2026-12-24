@@ -30,13 +30,11 @@ void Unk_InlineUser_Hs_00418da0(f32 *v, i32 i) {
   v[1] = (f32)NuAngSubInline(i, (i32)v[0]);
 }
 
-struct Unk00419830Vec {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 
 struct Unk00419830Player {
   u8 pad0[0x80];
-  Unk00419830Vec pos;
+  nuvec_s pos;
 };
 
 // GLOBAL: LEGOBATMAN 0x00ab3980
@@ -44,7 +42,7 @@ extern Unk00419830Player *g_unk00ab3980;
 // GLOBAL: LEGOBATMAN 0x00936168
 extern void *g_unk00936168;
 // GLOBAL: LEGOBATMAN 0x0093616c
-extern Unk00419830Vec g_unk0093616c;
+extern nuvec_s g_unk0093616c;
 // GLOBAL: LEGOBATMAN 0x0093618c
 extern i32 g_unk0093618c;
 
@@ -297,7 +295,7 @@ void *GetUnk00936168() { return g_unk00936168; }
 i32 GetUnk0093618c() { return g_unk0093618c; }
 
 // FUNCTION: LEGOBATMAN 0x004198c0
-Unk00419830Vec *GetUnk0093616cPtr() { return &g_unk0093616c; }
+nuvec_s *GetUnk0093616cPtr() { return &g_unk0093616c; }
 
 // FUNCTION: LEGOBATMAN 0x004198d0
 void Unk004198d0(void) {}

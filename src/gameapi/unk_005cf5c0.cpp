@@ -184,13 +184,11 @@ struct Unk5cfc30Arr {
   i32 slots[1];
 };
 
-struct V3_5cfa30 {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 
 struct Mtx5cfc30 {
   f32 m[12];
-  V3_5cfa30 translation;
+  nuvec_s translation;
   f32 w;
 };
 
@@ -262,11 +260,11 @@ struct GameObject_s {
   CharacterData *character_data;   // 0x54
   u16 facing_angle;
   u16 movement_facing_angle;
-  V3_5cfa30 position;
-  V3_5cfa30 velocity; // 0x68
+  nuvec_s position;
+  nuvec_s velocity; // 0x68
   char pad74[0x80 - 0x74];
-  V3_5cfa30 collision_position; // 0x80
-  V3_5cfa30 start_position;     // 0x8c
+  nuvec_s collision_position; // 0x80
+  nuvec_s start_position;     // 0x8c
   char pad98[0xa8 - 0x98];
   f32 origin_scale;
   char padac[0x17c - 0xac];
@@ -292,8 +290,8 @@ struct GameObject_s {
   char pad41c[0x480 - 0x41c];
   u32 ai_flags;
   char pad484[0x94c - 0x484];
-  V3_5cfa30 external_force;
-  V3_5cfa30 launch_origin;
+  nuvec_s external_force;
+  nuvec_s launch_origin;
   char pad964[0x978 - 0x964];
   f32 jump_press_timer; // 0x978
   char pad97c[0x98c - 0x97c];
@@ -304,7 +302,7 @@ struct GameObject_s {
   f32 jump_start_height; // 0x9a4
   i32 targets_9a8[3];    // 0x9a8
   char pad9b4[0x9bc - 0x9b4];
-  V3_5cfa30 *big_jump_destination;
+  nuvec_s *big_jump_destination;
   char pad9c0[0x9d0 - 0x9c0];
   i16 context_animation;
   char pad9d2[0x9d7 - 0x9d2];
@@ -384,7 +382,7 @@ extern i32 g_unk009604a0;
 extern i16 (*g_unk00960bd4)(GameObject_s *);
 
 // FUNCTION: LEGOBATMAN 0x005cfa30
-i32 StartBigJump(GameObject_s *object, V3_5cfa30 *destination, i32 mode,
+i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode,
                  f32 height, f32 duration_scale, i32 animation, i32 use_dest) {
   if (g_unk009604a0 == -1) {
     return 0;
@@ -429,7 +427,7 @@ i32 StartBigJump(GameObject_s *object, V3_5cfa30 *destination, i32 mode,
 }
 
 // FUNCTION: LEGOBATMAN 0x005cfc30
-void FUN_005cfc30(Unk5cfc30Obj *obj, V3_5cfa30 *start, V3_5cfa30 *end) {
+void FUN_005cfc30(Unk5cfc30Obj *obj, nuvec_s *start, nuvec_s *end) {
   i32 joint;
   if (g_unk00abe2e4 != 0 && g_unk00abe2e4(obj)) {
     start->x = obj->f80;
@@ -1372,15 +1370,15 @@ void JumpCode(GameObject_s *object, i32 jump_pressed, i32 jump_held,
       object->character_context = -1;
     } else if (object->character_context == g_unk00960518) {
       i32 count = ParticlesPerSecond(25.0f, FRAMETIME);
-      V3_5cfa30 start;
-      V3_5cfa30 end;
+      nuvec_s start;
+      nuvec_s end;
       FUN_005cfc30((Unk5cfc30Obj *)object, &start, &end);
       AddGameDebrisRot(*(APIDEBRISSYS_s **)((char *)world + 0x138), hit_effect,
                        (nuvec_s *)&start, ParticlesPerSecond(20.0f, FRAMETIME),
                        0, 0);
       while (count > 0) {
         const f32 t = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f));
-        V3_5cfa30 position;
+        nuvec_s position;
         position.x = (end.x - start.x) * t + start.x;
         position.y = (end.y - start.y) * t + start.y;
         position.z = (end.z - start.z) * t + start.z;
@@ -2055,7 +2053,7 @@ void FUN_005d2c50(char *obj) {
         *(f32 *)(obj + 0x68) = *(f32 *)(obj + 0x6c) = *(f32 *)(obj + 0x70) =
             0.0f;
         if (*(u32 *)(obj + 0x1410) & 0x20000) {
-          FUN_005cfc30((Unk5cfc30Obj *)obj, (V3_5cfa30 *)origin, 0);
+          FUN_005cfc30((Unk5cfc30Obj *)obj, (nuvec_s *)origin, 0);
           AddExplosion((nuvec_s *)origin, 2.0f, 0.4f, (GameObject_s *)obj,
                        *(i8 *)(obj + 0x132a), 0x19, -1);
         }

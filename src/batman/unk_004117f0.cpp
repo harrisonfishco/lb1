@@ -38,9 +38,6 @@ struct BugPitCyl;
 struct Unk5e2220Entry;
 struct Unk5e2220Table;
 struct Unk5e22c0;
-struct BugPitPos {
-  f32 x, y, z;
-};
 typedef i32 (*Unk5e2220Cb)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8);
 i32 FUN_00411890(GameObject_s *o);
 i32 FUN_0044c150(GameObject_s *object, TeleportNodeView *node, i32 tightrope,
@@ -49,7 +46,7 @@ i32 FUN_004121f0(void *self, void *p2, void *p3);
 Unk5e2220Entry *FUN_005e2220(Unk5e2220Table *t, Unk5e22c0 *p, i32 id, u8 a,
                              u8 b, Unk5e2220Cb cb);
 i32 FUN_005e22c0(Unk5e22c0 *p, u8 v);
-i32 BugPitPosInCylinder(BugPitPos *pos, BugPitCyl *cyl);
+i32 BugPitPosInCylinder(nuvec_s *pos, BugPitCyl *cyl);
 i32 StartBigJump(GameObject_s *, nuvec_s *, i32, f32, f32, i32, i32);
 void UnkAISet(UnkAIResetView *o, u32 a, u32 b, u8 c);
 void UnkAIReset(UnkAIResetView *o);
@@ -381,7 +378,7 @@ i32 FUN_004121f0(void *self, void *p2, void *p3) {
       }
     } else {
       if (UAT(owner, 0x9db, i8) == g_unk0096048c) {
-        BugPitPos pos;
+        nuvec_s pos;
         pos.x = UAT(owner, 0x5c, f32);
         pos.y = UAT(owner, 0x950, f32);
         pos.z = UAT(owner, 0x64, f32);
@@ -833,8 +830,7 @@ i32 FUN_00413470(Packet00411d90 *packet, void *p2, void *p3) {
         pos.x = UAT(go, 0x5c, f32);
         pos.y = UAT(go, 0x950, f32);
         pos.z = UAT(go, 0x64, f32);
-        if (BugPitPosInCylinder((BugPitPos *)&pos, (BugPitCyl *)destination) !=
-            0)
+        if (BugPitPosInCylinder((nuvec_s *)&pos, (BugPitCyl *)destination) != 0)
           return 0;
       }
       pos = destination->position;

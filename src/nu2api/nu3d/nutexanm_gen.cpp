@@ -2617,9 +2617,6 @@ struct Unk714f20Col {
   u32 r, g, b;
   f32 a;
 };
-struct Unk714f20Mtx {
-  f32 m[16];
-};
 
 struct Unk714f20Light {
   i32 type;
@@ -2633,7 +2630,7 @@ struct Unk714f20Light {
   f32 pos[3];
   f32 spot;
   char padac[0xe4 - 0xac];
-  Unk714f20Mtx mtx;
+  numtx_s mtx;
 };
 
 struct NuPostFilterGen;
@@ -2661,7 +2658,7 @@ struct Unk714f20Spot {
   Unk714f20Vec pos;
   Unk714f20Col col;
   f32 extra[4];
-  Unk714f20Mtx mtx;
+  numtx_s mtx;
 };
 struct Unk714f20Buf {
   Unk714f20Vec pointPos[4];

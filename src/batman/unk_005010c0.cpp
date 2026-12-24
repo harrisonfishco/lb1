@@ -12,9 +12,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_005010c0(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
-typedef struct V3_005010c0 {
-  f32 x, y, z;
-} V3_005010c0;
+#include "../nu2api/numath/nuvec.h"
 struct Slot005010c0 {
   i32 i0;
   u8 pad4;
@@ -36,7 +34,7 @@ extern Slot005010c0 *g_unk009ce750;
 extern int g_unk009ce754;
 int NuSpecialExistsFn(void *sp);
 void *NuSpecialGetMtx(void *sp);
-V3_005010c0 *NuSpecialGetPos(void *sp);
+nuvec_s *NuSpecialGetPos(void *sp);
 void NuVecMtxRotate(void *out, void *v, void *m);
 
 struct World00501100 {
@@ -72,7 +70,7 @@ static __forceinline void Vec4Set_005010c0(f32 *dst, f32 x, f32 y, f32 z,
 // GLOBAL: LEGOBATMAN 0x0085e098
 static f32 g_unk0085e098 = 2.0f;
 // GLOBAL: LEGOBATMAN 0x0085e09c
-static V3_005010c0 g_unk0085e09c = {2.0f, 2.0f, 1.0f};
+static nuvec_s g_unk0085e09c = {2.0f, 2.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x0085e0ac
 static f32 g_unk0085e0ac = 0.82f;
 
@@ -83,8 +81,8 @@ static __forceinline i16 Angle_005010c0(f32 sine) {
 }
 
 static __forceinline void Aim_005010c0(Slot005010c0 **light,
-                                       const V3_005010c0 &colour, f32 sine) {
-  *(V3_005010c0 *)(*light)->v48 = colour;
+                                       const nuvec_s &colour, f32 sine) {
+  *(nuvec_s *)(*light)->v48 = colour;
   Slot005010c0 *o = *light;
   o->f38 = (f32)Angle_005010c0(sine) * 0.0054931640625;
   o->f40 = 1.0f;
@@ -122,7 +120,7 @@ void FUN_00501100(World00501100 *world) {
     g_unk009ce750->b5 = 1;
     g_unk009ce750->b6 = 0;
     g_unk009ce750->i0 = 2;
-    V3_005010c0 *pos = NuSpecialGetPos(&g_unk009ce754);
+    nuvec_s *pos = NuSpecialGetPos(&g_unk009ce754);
     Vec4SetP_005010c0(&g_unk009ce750, pos->x, pos->y, pos->z, 1.0f);
     Aim_005010c0(&g_unk009ce750, g_unk0085e09c, g_unk0085e0ac);
     Slot005010c0 *o = g_unk009ce750;
@@ -133,12 +131,12 @@ void FUN_00501100(World00501100 *world) {
 
 // FUNCTION: LEGOBATMAN 0x00501270
 void FUN_00501270(void) {
-  V3_005010c0 v = *(V3_005010c0 *)&g_unk0095fd2c;
+  nuvec_s v = *(nuvec_s *)&g_unk0095fd2c;
   if (NuSpecialExistsFn(&g_unk009ce754)) {
     NuVecMtxRotate(&v, &v, NuSpecialGetMtx(&g_unk009ce754));
     Vec4Set_005010c0(g_unk009ce750->b, v.x, v.y, v.z, 1.0f);
-    V3_005010c0 *pos = NuSpecialGetPos(&g_unk009ce754);
-    V3_005010c0 p;
+    nuvec_s *pos = NuSpecialGetPos(&g_unk009ce754);
+    nuvec_s p;
     p.x = pos->x;
     p.y = pos->y;
     p.z = pos->z;

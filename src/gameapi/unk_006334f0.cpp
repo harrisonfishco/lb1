@@ -391,9 +391,7 @@ struct Unk633ef0Level {
   u8 pad0[0xa9];
   u8 intensity; // 0xa9
 };
-struct Unk633ef0Vec {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 f32 NuFmod(f32 a, f32 b);
 void NuMtxSetScale(numtx_s *m, nuvec_s *s);
 void NuMtxMulR(numtx_s *out, numtx_s *a, numtx_s *b);
@@ -412,8 +410,8 @@ static void FUN_00633ef0(Unk_WorldInfo5220Entry *pickup, WORLDINFO_s *world,
   i32 model_index;
   Unk633ef0Type *type;
   f32 matrix[16];
-  Unk633ef0Vec shadow_position;
-  Unk633ef0Vec scale;
+  nuvec_s shadow_position;
+  nuvec_s scale;
   f32 draw_distance;
   f32 maximum_distance_squared;
   f32 shadow_distance_squared;

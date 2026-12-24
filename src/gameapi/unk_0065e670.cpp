@@ -494,10 +494,6 @@ extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 f32 NuLineSegToPointDistSqrEx(nuvec_s *start, nuvec_s *end, nuvec_s *point,
                               nuvec_s *closest);
 
-struct Unk65f200V {
-  f32 x, y, z;
-};
-
 // FUNCTION: LEGOBATMAN 0x0065f200
 // Nearest point on a polyline path: returns the squared distance, writes the
 // closest point, the two bracketing node indices and the path fractions.
@@ -507,15 +503,15 @@ __forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
   short *path = (short *)surf;
   if (path == 0)
     return 1000000000.0f;
-  Unk65f200V closest;
-  Unk65f200V prev, cur, c;
-  Unk65f200V segA0, segA1;
+  nuvec_s closest;
+  nuvec_s prev, cur, c;
+  nuvec_s segA0, segA1;
   f32 bestSeg;
   f32 bestAcc;
   i32 index = -1;
   closest.z = closest.y = closest.x = 1000000000.0f;
   char *data = *(char **)(path + 4);
-  prev = *(Unk65f200V *)data;
+  prev = *(nuvec_s *)data;
   f32 seg = 0.0f;
   f32 acc = 0.0f;
   f32 best = 1000000000.0f;
@@ -523,7 +519,7 @@ __forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
   if (1 < *path) {
     do {
       data += path[1];
-      cur = *(Unk65f200V *)data;
+      cur = *(nuvec_s *)data;
       f32 d = NuLineSegToPointDistSqrEx((nuvec_s *)&prev, (nuvec_s *)&cur, pos,
                                         (nuvec_s *)&c);
       if (frac2 != 0 || frac != 0 || total != 0) {
@@ -544,7 +540,7 @@ __forceinline f32 FUN_0065f200(void *surf, nuvec_s *pos, nuvec_s *out,
     } while (i < *path);
   }
   if (out != 0) {
-    *(Unk65f200V *)out = closest;
+    *(nuvec_s *)out = closest;
   }
   if (total != 0) {
     *total = acc;
@@ -615,8 +611,8 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, f32 *outPt, i32 mode,
   char *obj = *(char **)(ctx + 0x140);
   void *winner = 0;
   char *winnerEntry = 0;
-  Unk65f200V winnerPt;
-  Unk65f200V pt;
+  nuvec_s winnerPt;
+  nuvec_s pt;
   f32 d;
   if (obj == 0 || pos == 0 || mode == g_unk0096796c) {
     return 0;
@@ -659,7 +655,7 @@ void *FUN_0065f4b0(char *ctx, nuvec_s *pos, f32 *outDist, f32 *outPt, i32 mode,
       *outDist = bestDist;
     }
     if (outPt != 0) {
-      *(Unk65f200V *)outPt = winnerPt;
+      *(nuvec_s *)outPt = winnerPt;
     }
     return winner;
   }

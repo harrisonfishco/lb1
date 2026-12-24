@@ -294,17 +294,15 @@ void Unk_00492d50_s::Set(f32 x, f32 y) {
   b = y;
 }
 
-struct Vec3_492de0 {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct Unk_00492de0_s {
   u8 unk_00[0x48];
-  Vec3_492de0 value; // 0x48
-  void Set(const Vec3_492de0 *v);
+  nuvec_s value; // 0x48
+  void Set(const nuvec_s *v);
 };
 
 // FUNCTION: LEGOBATMAN 0x00492de0
-void Unk_00492de0_s::Set(const Vec3_492de0 *v) { value = *v; }
+void Unk_00492de0_s::Set(const nuvec_s *v) { value = *v; }
 
 i32 Customiser_GetSlotState_00610300(i32 i);
 

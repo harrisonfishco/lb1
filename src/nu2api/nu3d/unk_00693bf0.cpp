@@ -290,9 +290,7 @@ void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count,
   }
 }
 
-struct numtx_s {
-  f32 m[16];
-};
+#include "../numath/numtx.h"
 extern "C" void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 
 // FUNCTION: LEGOBATMAN 0x00694140
@@ -307,10 +305,10 @@ void PC_SHADER_PARAMETER_LOCAL::SetMatrixValues(i32 first_element, i32 count,
                          : (i8)register_count - first_element * 4;
   if ((metadata & 0xf0000000u) == 0x10000000u) {
     PCDeviceSetVertexShaderConstantsF(register_index + first_element * 4,
-                                      transposed[0].m, vector_count);
+                                      &transposed[0].m00, vector_count);
   } else {
     PCDeviceSetPixelShaderConstantsF(register_index + first_element * 4,
-                                     transposed[0].m, vector_count);
+                                     &transposed[0].m00, vector_count);
   }
 }
 

@@ -2499,9 +2499,7 @@ extern "C" void FUN_00691d10(void *a, void *s);
 void NuMtxMulR(void *m, void *m0, void *m1);
 void NuMtxTranslate(void *m, void *v);
 
-struct Unk5f1Vec {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct Unk5f1Tgt {
   char pad0[8];
   char *p8;
@@ -2510,26 +2508,26 @@ struct Unk5f1Tgt {
   f32 pad5c;
   f32 z;
 };
-extern "C" f32 NuVecNorm(Unk5f1Vec *out, Unk5f1Vec *v);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 extern "C" i32 AnimSpeedXZ(void *model, i32 animation, f32 *x, f32 *z);
 extern "C" f32 AnimSpeedZ(void *model, i32 animation);
-extern "C" void NuVecRotateY2(Unk5f1Vec *v, Unk5f1Vec *v0, i32 a);
+extern "C" void NuVecRotateY2(nuvec_s *v, nuvec_s *v0, i32 a);
 static f32 NuSinApprox(i32 angle);
 
 // FUNCTION: LEGOBATMAN 0x005f1ff0
 i32 FUN_005f1ff0(char *o) {
-  Unk5f1Vec *vel = (Unk5f1Vec *)(o + 0x1440);
+  nuvec_s *vel = (nuvec_s *)(o + 0x1440);
   *(f32 *)(o + 0x1440) = 0.0f;
   *(f32 *)(o + 0x1448) = 0.0f;
   if (*(u8 *)(o + 0x9d9) == 0) {
     Unk5f1Tgt *t = *(Unk5f1Tgt **)(o + 0x9bc);
     if (t != NULL) {
-      Unk5f1Vec p;
+      nuvec_s p;
       if (*(u8 *)(o + 0x9e1) != 0) {
         p.x = t->x;
         p.z = t->z;
       } else {
-        Unk5f1Vec d;
+        nuvec_s d;
         d.x = *(f32 *)(o + 0x5c) - t->x;
         d.y = 0.0f;
         d.z = *(f32 *)(o + 0x64) - t->z;
@@ -2543,7 +2541,7 @@ i32 FUN_005f1ff0(char *o) {
       vel->x = (p.x - *(f32 *)(o + 0x5c)) * 5.0;
       *(f32 *)(o + 0x1448) = (p.z - *(f32 *)(o + 0x64)) * 5.0;
     } else {
-      Unk5f1Vec v;
+      nuvec_s v;
       if (AnimSpeedXZ(*(void **)(o + 0x50), *(i16 *)(o + 0x9d0), &v.x, &v.z)) {
         NuVecRotateY((nuvec_s *)vel, (nuvec_s *)&v, *(u16 *)(o + 0x5a));
       }
@@ -2801,9 +2799,7 @@ struct Unk5f2880Set {
   i8 count;
   i8 cur;
 };
-struct Unk5f2880Mtx {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 
 // FUNCTION: LEGOBATMAN 0x005f2880
 void Unk_005f2880(Unk5f2880Set *set, f32 *pos, f32 r, u32 color) {
@@ -2811,7 +2807,7 @@ void Unk_005f2880(Unk5f2880Set *set, f32 *pos, f32 r, u32 color) {
   f32 *pos_local = pos;
   nuvec_s lo;
   nuvec_s hi;
-  Unk5f2880Mtx m;
+  numtx_s m;
   c.x = (f32)(color & 0xff) / 255.0;
   c.y = (f32)((color >> 8) & 0xff) / 255.0;
   c.z = (f32)((color >> 16) & 0xff) / 255.0;
@@ -3057,7 +3053,7 @@ struct Unk5f3720Obj {
   char pad180[8];
   f32 f188;
   char pad18c[0xb98 - 0x18c];
-  Unk5f2880Mtx mtx[1];
+  numtx_s mtx[1];
 };
 struct Unk5f3720Mtx {
   nuvec_s r0;
@@ -3301,10 +3297,10 @@ void FUN_005f3160(GameObject_s *obj, PLAYERITEM_s *item) {
   nuvec_s v;
   nuvec_s dir;
   if (idx != -1 && o->f50->f14[idx] != 0) {
-    *(Unk5f2880Mtx *)&m = o->mtx[idx];
-    NuVecNorm((Unk5f1Vec *)&m.r0, (Unk5f1Vec *)&m.r0);
-    NuVecNorm((Unk5f1Vec *)&m.r1, (Unk5f1Vec *)&m.r1);
-    NuVecNorm((Unk5f1Vec *)&m.r2, (Unk5f1Vec *)&m.r2);
+    *(numtx_s *)&m = o->mtx[idx];
+    NuVecNorm((nuvec_s *)&m.r0, (nuvec_s *)&m.r0);
+    NuVecNorm((nuvec_s *)&m.r1, (nuvec_s *)&m.r1);
+    NuVecNorm((nuvec_s *)&m.r2, (nuvec_s *)&m.r2);
     v.x = o->pos.x;
     v.y = (o->f188 - o->f17c) * 0.75 + o->f17c;
     v.z = o->pos.z;
@@ -3519,10 +3515,10 @@ int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop,
   nuvec_s dir;
   nuvec_s u;
   if (idx != -1 && o->f50->f14[idx] != 0) {
-    *(Unk5f2880Mtx *)&m = o->mtx[idx];
-    NuVecNorm((Unk5f1Vec *)&m.r0, (Unk5f1Vec *)&m.r0);
-    NuVecNorm((Unk5f1Vec *)&m.r1, (Unk5f1Vec *)&m.r1);
-    NuVecNorm((Unk5f1Vec *)&m.r2, (Unk5f1Vec *)&m.r2);
+    *(numtx_s *)&m = o->mtx[idx];
+    NuVecNorm((nuvec_s *)&m.r0, (nuvec_s *)&m.r0);
+    NuVecNorm((nuvec_s *)&m.r1, (nuvec_s *)&m.r1);
+    NuVecNorm((nuvec_s *)&m.r2, (nuvec_s *)&m.r2);
     v.x = o->pos.x;
     v.y = (o->f188 - o->f17c) * 0.75 + o->f17c;
     v.z = o->pos.z;
@@ -6870,12 +6866,9 @@ struct Unk6391b0Obj {
   i16 plat;
   char pad15be[0x1648 - 0x15be];
 };
-struct Unk6391b0Mtx {
-  f32 m[16];
-};
 
 extern f32 g_unk00a96020;
-extern Unk6391b0Mtx *NuSpecialGetDrawMtx(void *sp);
+extern numtx_s *NuSpecialGetDrawMtx(void *sp);
 extern void NuSpecialUpdate(void *sp);
 
 // FUNCTION: LEGOBATMAN 0x006391b0
@@ -6893,7 +6886,7 @@ void FUN_006391b0(Unk639100Sys *sys) {
     for (i32 j = 0; j < HIGHGAMEOBJECT; j++, o++) {
       if ((o->flags & 1) && (o->flags & 0x1000) && o->b257 == 0 &&
           o->plat == e->plat) {
-        Unk6391b0Mtx *m = NuSpecialGetDrawMtx(e);
+        numtx_s *m = NuSpecialGetDrawMtx(e);
         if (m != 0) {
           f32 *src;
           if ((o->f1310 & 0x20) &&
@@ -6906,10 +6899,10 @@ void FUN_006391b0(Unk639100Sys *sys) {
           } else {
             src = o->mtx;
           }
-          *m = *(Unk6391b0Mtx *)src;
+          *m = *(numtx_s *)src;
           f32 t = g_unk00a96020 + g_unk00a96020;
           if (t < 1.0f) {
-            m->m[13] = m->m[13] - (1.0f - t);
+            m->m31 = m->m31 - (1.0f - t);
           }
           NuSpecialUpdate(e);
         }

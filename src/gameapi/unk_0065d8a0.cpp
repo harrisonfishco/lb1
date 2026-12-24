@@ -122,9 +122,6 @@ struct Unk65dc50Box {
 };
 extern Unk65dc50Player *Player;
 
-struct Unk65dc50V {
-  f32 x, y, z;
-};
 // FUNCTION: LEGOBATMAN 0x0065dc50
 void FUN_0065dc50(Unk65dc50Box *b) {
   f32 cell_x = (b->x1 - b->x0) * (1.0 / 64.0);
@@ -132,8 +129,8 @@ void FUN_0065dc50(Unk65dc50Box *b) {
   f32 i;
   f64 x;
   f64 z;
-  Unk65dc50V start;
-  Unk65dc50V end;
+  nuvec_s start;
+  nuvec_s end;
   for (i = 0.0f; i < 64.0f; i++) {
     x = i * cell_x + b->x0;
     start.x = x;

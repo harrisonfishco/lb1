@@ -47,9 +47,7 @@ extern f32 g_unk0095fd2c[3];
 
 // Nearest valid target in the world's 0x12c-byte entry array, in front of the
 // player (a pickup/grab candidate).
-struct Unk664ab0Vec {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 
 // FUNCTION: LEGOBATMAN 0x00664ab0
 void *FUN_00664ab0(void *world, char *player) {
@@ -66,8 +64,8 @@ void *FUN_00664ab0(void *world, char *player) {
           (*(u8 *)(entry + 0xa8) & 8)) {
         u16 id = *(u16 *)(entry + 0x10e);
         if (id == 0xffff || *(u16 *)(player + 0x15b8) != id) {
-          Unk664ab0Vec diff;
-          Unk664ab0Vec dir;
+          nuvec_s diff;
+          nuvec_s dir;
           f32 radius;
           f32 d = NuVecDistSqr(entry + 0x40, player + 0x80, &diff);
           g_unk00ab0648 = d < 4.0f;
@@ -116,11 +114,7 @@ void Unk_00664c20(char *o, i32 a, i32 *p) {
   Hint_SetComplete(g_unk00960eb4);
 }
 
-struct Unk00664d00Vec {
-  f32 x, y, z;
-};
-extern "C" void NuSpecialGetBounds(void *special, Unk00664d00Vec *min,
-                                   Unk00664d00Vec *max);
+extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
 void NuMtxPreRotateX(void *m, i32 a);
 void NuMtxPreRotateY(void *m, i32 a);
 void FUN_00686340(void *m, i32 a);
@@ -130,7 +124,7 @@ i32 NuSpecialDrawAt(void *sp, void *mtx);
 i32 FUN_00664d00(char *o) {
   char *p = *(char **)(o + 0x228);
   char *sp = *(char **)(p + 0xb0) + 0x30;
-  Unk00664d00Vec mn, mx;
+  nuvec_s mn, mx;
   f32 m[16];
   NuSpecialGetBounds(sp, &mn, &mx);
   NuMemCpy(m, o, 0x40);
@@ -197,9 +191,7 @@ void FUN_00664e00(char *o) {
 }
 
 extern u32 g_unk00ab056c, g_unk00ab0570, g_unk00ab0574;
-struct Unk00664f90Mtx {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 void NuMtxSetIdentity(void *m);
 void NuVecAdd(void *out, void *a, void *b);
 void FUN_00643d10(char *obj, f32 *out, f32 offset);
@@ -240,7 +232,7 @@ void FUN_00664f90(char *o, f32 *m) {
   } else {
     t = 1.0f;
   }
-  *(Unk00664f90Mtx *)m = *(Unk00664f90Mtx *)lm;
+  *(numtx_s *)m = *(numtx_s *)lm;
   NuMtxPreRotateX(m, (i32)((1.0f - t) * -30.0 * 65536.0 / 360.0));
   m[12] = t * (off[0] - pos[0]) + pos[0];
   m[13] = t * (off[1] - pos[1]) + pos[1] +

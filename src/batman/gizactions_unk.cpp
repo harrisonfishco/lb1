@@ -1503,9 +1503,7 @@ struct Unk00487280Player {
 };
 extern Unk00487280Player *Player[];
 
-struct Unk004870b0Vec {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct Unk004870b0Node {
   Unk004870b0Node *next;
   char special[4];
@@ -1520,8 +1518,7 @@ struct Unk004870b0Obj {
 };
 extern f32 g_unk00851344;
 extern f32 g_unk008515ec;
-extern "C" void NuSpecialGetBounds(void *special, Unk004870b0Vec *min,
-                                   Unk004870b0Vec *max);
+extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
 
 void FUN_00604320(GAMEANIMSET_s *set, nuvec_s *centre, f32 *radius, i32 a,
                   i32 frames, i32 b, i32 c);
@@ -1655,7 +1652,7 @@ static f32 GizForce_GetHeight(Unk004870b0Obj *o) {
     f32 lo = g_unk00851344;
     f32 hi = g_unk008515ec;
     for (Unk004870b0Node *n = o->inner->list; n != 0; n = n->next) {
-      Unk004870b0Vec mn, mx;
+      nuvec_s mn, mx;
       NuSpecialGetBounds(n->special, &mn, &mx);
       if (mn.y < lo)
         lo = mn.y;

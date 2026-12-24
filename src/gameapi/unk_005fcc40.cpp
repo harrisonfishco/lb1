@@ -366,9 +366,7 @@ struct Unk5fead0Tbl {
   char pad0[0x14];
   i32 flag[1];
 };
-struct Unk5fead0Vec {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 struct Unk5fead0Locator {
   char pad0[0x30];
   nuvec_s translation;
@@ -411,9 +409,6 @@ struct Unk5fd7a0World {
   char pad0[0x4798];
   Unk5fd7a0Ent *ents;
   i32 count;
-};
-struct Unk5fd7a0Vec {
-  f32 x, y, z;
 };
 extern "C" f32 NuVecDistSqr(void *a, void *b, void *d);
 extern f64 g_unk00851338;
@@ -463,7 +458,7 @@ Unk5fd7a0Ent *FUN_005fd7a0(Unk5fd7a0World *world, void *pos, f32 radius,
     run: {
       i32 k;
       for (k = 0; k < 3; k++) {
-        Unk5fd7a0Vec v;
+        nuvec_s v;
         f32 d;
         if (obj != NULL) {
           if (k == 1) {

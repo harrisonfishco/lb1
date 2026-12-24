@@ -1029,12 +1029,9 @@ void GizBuildIts_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
   ResetShadowMapRendering();
 }
 
-struct KPMtx {
-  f32 m[16];
-};
 struct KPAnimData {
   char pad0[0x40];
-  KPMtx end_mtx;
+  numtx_s end_mtx;
 };
 struct KPObj {
   KPObj *next;
@@ -1047,7 +1044,7 @@ struct KPAnimSet {
   KPObj *objects;
 };
 struct KPAddPart {
-  KPMtx *matrix;
+  numtx_s *matrix;
   u32 pad4;
   nuvec_s *velocity;
   u32 padc[2];
@@ -1098,7 +1095,7 @@ void GizBuildIt_KillParts(GIZBUILDIT *buildit) {
   object = ((KPAnimSet *)buildit->parts)->objects;
   while (object != NULL) {
     KPPart *part;
-    KPMtx matrix;
+    numtx_s matrix;
     KPAddPart params = Default_ADDPART;
     KPAnimData *data = object->data;
     matrix = data->end_mtx;

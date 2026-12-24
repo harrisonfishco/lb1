@@ -175,27 +175,23 @@ i32 List00430f60Add(List00430f60 *l, Src00430f60 *src) {
   return 0;
 }
 
-struct Vec00430ff0 {
-  f32 x, y, z;
-};
-struct Mtx00430ff0 {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
+#include "../nu2api/numath/nuvec.h"
 struct World00430ff0 {
   char pad0[0x13c];
   void *debris;
 };
 extern World00430ff0 *WORLD;
 extern f32 g_unk0085241c;
-void NuVecMtxRotate(Vec00430ff0 *out, Vec00430ff0 *v, Slot00430f60 *m);
-void FUN_00686340(Mtx00430ff0 *m, i32 angle);
-void NuMtxTranslate(Mtx00430ff0 *m, Vec00430ff0 *v);
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, Slot00430f60 *m);
+void FUN_00686340(numtx_s *m, i32 angle);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void AddPartDebris(void *sys, i32 index, f32 *position);
 
 // STUB: LEGOBATMAN 0x00430ff0
 void FUN_00430ff0(List00430f60 *l, f32 dt) {
-  Vec00430ff0 v;
-  Mtx00430ff0 m;
+  nuvec_s v;
+  numtx_s m;
   if (l) {
     Slot00430f60 *p = l->items;
     for (i32 i = 0; i < l->count; i++, p++) {
@@ -208,18 +204,18 @@ void FUN_00430ff0(List00430f60 *l, f32 dt) {
           v.y = g_unk0085241c;
           v.z = 0.0f;
           NuVecMtxRotate(&v, &v, p);
-          m = *(Mtx00430ff0 *)p;
+          m = *(numtx_s *)p;
           FUN_00686340(&m, 0x4000);
           NuMtxTranslate(&m, &v);
-          AddPartDebris(WORLD->debris, 3, &m.m[12]);
+          AddPartDebris(WORLD->debris, 3, &m.m30);
           v.x = 1.0f;
           v.y = g_unk0085241c;
           v.z = 0.0f;
           NuVecMtxRotate(&v, &v, p);
-          m = *(Mtx00430ff0 *)p;
+          m = *(numtx_s *)p;
           FUN_00686340(&m, -0x4000);
           NuMtxTranslate(&m, &v);
-          AddPartDebris(WORLD->debris, 3, &m.m[12]);
+          AddPartDebris(WORLD->debris, 3, &m.m30);
         }
       }
     }
@@ -295,37 +291,37 @@ void FUN_00431190(List00430f60 *l) {
         } else {
           b = 0.5f;
         }
-        Vec00430ff0 v;
-        Mtx00430ff0 m;
+        nuvec_s v;
+        numtx_s m;
         a = NuSinApprox((i32)(a * 16384.0)) * 0.175f;
         v.x = -b;
         v.y = a;
         v.z = 0.0f;
         NuVecMtxRotate(&v, &v, p);
-        m = *(Mtx00430ff0 *)p;
+        m = *(numtx_s *)p;
         FUN_00686340(&m, ang);
         NuMtxTranslate(&m, &v);
         NuSpecialDrawAt(((World00431190 *)WORLD)->special + 0x450, &m);
         if (fin) {
           AddVariableShotDebrisEffectTimed1(
-              ((World00431190 *)WORLD)->fx->eff->effect, &m.m[12], 0x43,
+              ((World00431190 *)WORLD)->fx->eff->effect, &m.m30, 0x43,
               FRAMETIME, 0, 0, 0);
         }
         v.x = b;
         v.y = a;
         v.z = 0.0f;
         NuVecMtxRotate(&v, &v, p);
-        m = *(Mtx00430ff0 *)p;
+        m = *(numtx_s *)p;
         FUN_00686340(&m, -ang);
         NuMtxTranslate(&m, &v);
         NuSpecialDrawAt(((World00431190 *)WORLD)->special + 0x460, &m);
         if (fin) {
           AddVariableShotDebrisEffectTimed1(
-              ((World00431190 *)WORLD)->fx->eff->effect, &m.m[12], 0x43,
+              ((World00431190 *)WORLD)->fx->eff->effect, &m.m30, 0x43,
               FRAMETIME, 0, 0, 0);
         }
         if (sfx) {
-          GameAudio_PlaySfx(0xb9, &m.m[12], 0, 0);
+          GameAudio_PlaySfx(0xb9, &m.m30, 0, 0);
         }
       }
     }

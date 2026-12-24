@@ -3476,9 +3476,6 @@ struct AnimObjView {
 };
 extern "C" float NuAnimEndFrame(void *animation_data);
 
-struct Unk424a20Mtx {
-  f32 m[16];
-};
 struct Unk424a20Ch {
   char pad0[0x213];
   signed char f213;
@@ -3496,8 +3493,8 @@ struct Unk424a20Obj {
   char pad58[0x80 - 0x58];
   nuvec_s f80;
   char pad8c[0xbc8 - 0x8c];
-  Unk424a20Mtx fbc8[1];
-  char pad_after[0x11cc - 0xbc8 - sizeof(Unk424a20Mtx)];
+  numtx_s fbc8[1];
+  char pad_after[0x11cc - 0xbc8 - sizeof(numtx_s)];
   f32 f11cc;
   f32 f11d0;
   char pad11d4[0x1321 - 0x11d4];
@@ -3516,11 +3513,11 @@ struct Unk424a20World {
   Unk424a20Pw *f12c;
 };
 extern u32 PickupFlickerFrame;
-void NuMtxSetScale(Unk424a20Mtx *m, nuvec_s *s);
-void NuMtxTranslate(Unk424a20Mtx *m, nuvec_s *v);
-i32 Draw3DObjectMtx(void *world, i32 object_index, Unk424a20Mtx *mtx);
-i32 MatrixReflection(Unk424a20Mtx *matrix, i32 axis, f32 plane,
-                     f32 override_plane, Unk424a20Mtx *out);
+void NuMtxSetScale(numtx_s *m, nuvec_s *s);
+void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+i32 Draw3DObjectMtx(void *world, i32 object_index, numtx_s *mtx);
+i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
+                     numtx_s *out);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 
@@ -3533,14 +3530,14 @@ extern f32 g_unk0096586c;
 // GLOBAL: LEGOBATMAN 0x00965870
 extern f32 g_unk00965870;
 // GLOBAL: LEGOBATMAN 0x00ac9ffc
-extern void (*g_unkac9ffc)(char *, Unk424a20Mtx *, char *, f32);
+extern void (*g_unkac9ffc)(char *, numtx_s *, char *, f32);
 f32 NuFmod(f32 a, f32 b);
 void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            i32 object_id, nuhspecial_s *special, i32 locator,
                            i32 second_locator, numtx_s *joints, i32 reflect,
                            u32 layers, numtx_s *rotation, nuvec_s *translation,
                            f32 alpha, f32 scale, i32 extra, numtx_s *out);
-void FUN_00691d10(Unk424a20Mtx *out, char *src);
+void FUN_00691d10(numtx_s *out, char *src);
 extern "C" void FUN_0063e9b0(char *obj);
 
 static __forceinline i32 PulsePeriod_00424720(char *n, f32 *period) {
@@ -3586,13 +3583,13 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
                              At<i16>(q, 0) + 0x1dc);
         u8 qflags = At<u8>(q, 0x20);
         nuvec_s *translation = 0;
-        Unk424a20Mtx rot;
-        Unk424a20Mtx out;
+        numtx_s rot;
+        numtx_s out;
         f32 period;
         if (qflags & 1) {
           translation = (nuvec_s *)(q + 4);
         }
-        Unk424a20Mtx *rotation = 0;
+        numtx_s *rotation = 0;
         if (qflags & 2) {
           FUN_00691d10(&rot, q + 0x10);
           rotation = &rot;
@@ -3649,7 +3646,7 @@ static __declspec(noinline) void FUN_00424a20(Unk424a20Obj *obj, i32 reflect) {
       return;
     s.x = obj->f11cc;
   }
-  Unk424a20Mtx m;
+  numtx_s m;
   s.y = s.z = s.x;
   NuMtxSetScale(&m, &s);
   if (idx != -1 && *(i32 *)(obj->f50 + idx * 4 + 0x14) != 0)
@@ -3658,7 +3655,7 @@ static __declspec(noinline) void FUN_00424a20(Unk424a20Obj *obj, i32 reflect) {
     NuMtxTranslate(&m, &obj->f80);
   Draw3DObjectMtx(0, obj->f11d0 > 0.0f ? 0x65 : 0x64, &m);
   if (reflect != 0) {
-    Unk424a20Mtx r;
+    numtx_s r;
     if (MatrixReflection(&m, obj->f15c3, obj->f1548,
                          ((Unk424a20World *)WORLD)->f12c->fd0, &r) != 0) {
       NuRndrStartReflectionRender(0);
@@ -3687,8 +3684,8 @@ void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
     for (locator = 0; locator < 20; ++locator) {
       f32 ratio;
       nuvec_s scaling;
-      Unk424a20Mtx matrix;
-      Unk424a20Mtx reflected;
+      numtx_s matrix;
+      numtx_s reflected;
       i32 first;
       i32 second;
       if ((At<u32>(obj->p54->p24, 0x178) & (1u << locator)) == 0 ||
@@ -3703,7 +3700,7 @@ void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
       }
       scaling.x *= At<f32>(obj->p54->p24, 0x138);
       scaling.y = scaling.z = scaling.x;
-      matrix = At<Unk424a20Mtx>(obj, 0xb98 + locator * 0x40);
+      matrix = At<numtx_s>(obj, 0xb98 + locator * 0x40);
       NuMtxPreScale(&matrix, &scaling);
       Draw3DObjectMtx(0, 0x66, &matrix);
       Draw3DObjectMtx(0, 0x67, &matrix);
@@ -3728,10 +3725,10 @@ void FUN_00424bf0(GameObject_s *obj, i32 reflect) {
   }
 }
 
-i32 NuSpecialDrawAt(void *sp, Unk424a20Mtx *mtx);
+i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
 void NuMtxPreRotateY(void *m, i32 a);
 
-nuvec_s NuMtxGetScale(Unk424a20Mtx *m);
+nuvec_s NuMtxGetScale(numtx_s *m);
 // GLOBAL: LEGOBATMAN 0x009363f8
 extern u16 g_unk009363f8;
 // GLOBAL: LEGOBATMAN 0x009364e4
@@ -3744,8 +3741,8 @@ void FUN_00424e90(GameObject_s *obj, i32 reflect) {
   i32 locator = At<i8>(ch, 0x216);
   i32 model;
   i32 reflection_model;
-  Unk424a20Mtx matrix;
-  Unk424a20Mtx reflected;
+  numtx_s matrix;
+  numtx_s reflected;
   nuvec_s scaling;
   nuvec_s blend_scaling;
   u16 angle;
@@ -3783,7 +3780,7 @@ void FUN_00424e90(GameObject_s *obj, i32 reflect) {
       }
     }
   }
-  matrix = At<Unk424a20Mtx>(obj, 0xb98 + locator * 0x40);
+  matrix = At<numtx_s>(obj, 0xb98 + locator * 0x40);
   if (At<f32>(obj, 0x11d4) != 1.0f) {
     blend_scaling.z = At<f32>(obj, 0x11d4);
     blend_scaling.x = blend_scaling.y = blend_scaling.z;
@@ -3827,8 +3824,8 @@ static __declspec(noinline) void FUN_004251d0(i32 locator, GameObject_s *obj,
                                               i32 model, i32 extra_model,
                                               i32 reflect, i32 normalise) {
   nuvec_s scaling;
-  Unk424a20Mtx matrix;
-  Unk424a20Mtx reflected;
+  numtx_s matrix;
+  numtx_s reflected;
   f32 *frame;
   f32 end;
   f32 start;
@@ -3869,11 +3866,11 @@ static __declspec(noinline) void FUN_004251d0(i32 locator, GameObject_s *obj,
     scaling.x = 1.0f;
   }
   scaling.y = scaling.z = scaling.x;
-  matrix = At<Unk424a20Mtx>(obj, 0xb98 + locator * 0x40);
+  matrix = At<numtx_s>(obj, 0xb98 + locator * 0x40);
   if (normalise != 0) {
-    NuVecNorm((nuvec_s *)&matrix.m[0], (nuvec_s *)&matrix.m[0]);
-    NuVecNorm((nuvec_s *)&matrix.m[4], (nuvec_s *)&matrix.m[4]);
-    NuVecNorm((nuvec_s *)&matrix.m[8], (nuvec_s *)&matrix.m[8]);
+    NuVecNorm((nuvec_s *)&matrix.m00, (nuvec_s *)&matrix.m00);
+    NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
+    NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
   }
   if (model == 0xd3) {
     NuMtxPreRotateY(&matrix, At<u16>(obj, 0x9ca));
@@ -3941,8 +3938,8 @@ static __declspec(noinline) void FUN_004256d0(i32 locator, GameObject_s *obj,
                                               i32 model, i32 extra_model,
                                               i32 reflect, i32 normalise) {
   nuvec_s scaling;
-  Unk424a20Mtx matrix;
-  Unk424a20Mtx reflected;
+  numtx_s matrix;
+  numtx_s reflected;
   f32 *frame;
   f32 end;
   f32 start;
@@ -3995,11 +3992,11 @@ static __declspec(noinline) void FUN_004256d0(i32 locator, GameObject_s *obj,
     scaling.x = 1.0f - (*frame - fade_start) / (fade_end - fade_start);
   }
   scaling.y = scaling.z = scaling.x;
-  matrix = At<Unk424a20Mtx>(obj, 0xb98 + locator * 0x40);
+  matrix = At<numtx_s>(obj, 0xb98 + locator * 0x40);
   if (normalise != 0) {
-    NuVecNorm((nuvec_s *)&matrix.m[0], (nuvec_s *)&matrix.m[0]);
-    NuVecNorm((nuvec_s *)&matrix.m[4], (nuvec_s *)&matrix.m[4]);
-    NuVecNorm((nuvec_s *)&matrix.m[8], (nuvec_s *)&matrix.m[8]);
+    NuVecNorm((nuvec_s *)&matrix.m00, (nuvec_s *)&matrix.m00);
+    NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
+    NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
   }
   if (model == 0xd3) {
     NuMtxPreRotateY(&matrix, At<u16>(obj, 0x9ca));
@@ -4064,14 +4061,14 @@ static __declspec(noinline) i32 AnimFrameFraction_00425af0(AnimObjView *obj,
 // GLOBAL: LEGOBATMAN 0x00a96020
 extern f32 g_unk00a96020;
 f32 NuFmod(f32 a, f32 b);
-void NuMtxSetTranslation(Unk424a20Mtx *m, nuvec_s *v);
+void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x00425c60
 static __declspec(noinline) void FUN_00425c60(GameObject_s *obj, i32 reflect) {
   f32 scale;
   nuvec_s scaling;
-  Unk424a20Mtx matrix;
-  Unk424a20Mtx reflected;
+  numtx_s matrix;
+  numtx_s reflected;
   u16 angle;
   i32 model;
   i32 locator;
@@ -4107,9 +4104,9 @@ static __declspec(noinline) void FUN_00425c60(GameObject_s *obj, i32 reflect) {
 }
 
 extern i16 g_unk009363e0;
-void NuMtxScaleU(Unk424a20Mtx *m, f32 s);
-void NuMtxRotateX(Unk424a20Mtx *m, i32 a);
-void NuMtxRotateY(Unk424a20Mtx *m, i32 a);
+void NuMtxScaleU(numtx_s *m, f32 s);
+void NuMtxRotateX(numtx_s *m, i32 a);
+void NuMtxRotateY(numtx_s *m, i32 a);
 void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            i32 object_id, nuhspecial_s *special, i32 locator,
                            i32 second_locator, numtx_s *joints, i32 reflect,
@@ -4129,7 +4126,7 @@ void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
         if (end >= start && start < *cur && *cur < end) {
           f32 last = (*cur - start) / (end - start);
           nuvec_s scaling;
-          Unk424a20Mtx m;
+          numtx_s m;
           if (last < 0.1f) {
             scaling.x = last / 0.1f;
           } else if (last < 0.9f) {
@@ -4145,7 +4142,7 @@ void FUN_00425ed0(i32 slot, CHARACTERMODEL_s *model, ANIMPACKET_s *packet,
           NuMtxRotateX(&m, (u16)(i32)(last * -65536.0f));
           NuMtxRotateY(&m, angle);
           NuMtxTranslate(&m, pos);
-          m.m[13] = NuSinApprox((i32)(last * 32768.0f)) * 0.2f + m.m[13];
+          m.m31 = NuSinApprox((i32)(last * 32768.0f)) * 0.2f + m.m31;
           if (special == 0) {
             DrawObjectOnCharacter((WORLDINFO_s *)WORLD, obj, 0xda, 0, 0, -1,
                                   (numtx_s *)&m, At<u8>(obj, 0x15c4),
@@ -5660,9 +5657,6 @@ void ResetAICreatures(AISYS_s *system) {
   }
 }
 
-struct Unk429060Mtx {
-  f32 m[16];
-};
 struct Unk429060Out {
   u32 d[0x400];
 };
@@ -5810,13 +5804,13 @@ i32 InitCreature(char *object, i32 id, i32 parameter) {
 }
 
 // FUNCTION: LEGOBATMAN 0x00429060
-i32 GameDrawCharacterModel(char *model, void *animation, Unk429060Mtx *matrix,
-                           Unk429060Mtx *secondary, Unk429060Mtx *reflection,
-                           Unk429060Mtx *auxiliary, char *object, u32 flags,
+i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix,
+                           numtx_s *secondary, numtx_s *reflection,
+                           numtx_s *auxiliary, char *object, u32 flags,
                            void *character_data) {
-  Unk429060Mtx special_matrix;
-  Unk429060Mtx scaled_matrix;
-  Unk429060Mtx scaled_reflection;
+  numtx_s special_matrix;
+  numtx_s scaled_matrix;
+  numtx_s scaled_reflection;
   Unk429060Out output_matrices;
   i32 drag_bomb;
   i32 complex_shadow;
@@ -5880,12 +5874,11 @@ i32 GameDrawCharacterModel(char *model, void *animation, Unk429060Mtx *matrix,
     if (object != NULL && auxiliary != NULL && OF(i32, object, 0x1164) == 0) {
       for (i = 0; i < 20; i++) {
         if (OF(void *, model, 0x14 + i * 4) != NULL) {
-          auxiliary[i] = OF(Unk429060Mtx, object, 0xb8);
+          auxiliary[i] = OF(numtx_s, object, 0xb8);
           OF(nuvec_s, &auxiliary[i], 0x30) = OF(nuvec_s, object, 0x80);
-          auxiliary[i].m[13] =
-              auxiliary[i].m[13] -
-              (OF(f32, object, 0x1528) + OF(f32, object, 0x1524)) *
-                  OF(f32, object, 0xa8) * 0.5;
+          auxiliary[i].m31 = auxiliary[i].m31 - (OF(f32, object, 0x1528) +
+                                                 OF(f32, object, 0x1524)) *
+                                                    OF(f32, object, 0xa8) * 0.5;
         }
       }
     }
@@ -5914,7 +5907,7 @@ i32 GameDrawCharacterModel(char *model, void *animation, Unk429060Mtx *matrix,
           }
           if (radius > 0.0f) {
             radius = FUN_0040238d(object) * radius;
-            FUN_007328a0(&secondary->m[12], OF(f32, object, 0xa8) * radius,
+            FUN_007328a0(&secondary->m30, OF(f32, object, 0xa8) * radius,
                          (i32)(alpha * OF(f32, object, 0x1554) *
                                OF(f32, object, 0x1450)),
                          OF(u16, object, 0x159e), 0, OF(u16, object, 0x15a0));
@@ -6201,9 +6194,6 @@ struct Unk42a440Obj {
   char pad15b2[0x15c3 - 0x15b2];
   u8 f15c3;
 };
-struct Unk42a440Mtx {
-  f32 m[16];
-};
 struct Unk42a440World {
   char pad0[0x12c];
   struct {
@@ -6292,10 +6282,10 @@ void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
         }
       }
       if (count > 0) {
-        Unk42a440Mtx *src = (Unk42a440Mtx *)((char *)o + idx * 0x40 + 0xb98);
-        Unk42a440Mtx mtx1;
-        Unk42a440Mtx mtx2;
-        Unk42a440Mtx mtx3;
+        numtx_s *src = (numtx_s *)((char *)o + idx * 0x40 + 0xb98);
+        numtx_s mtx1;
+        numtx_s mtx2;
+        numtx_s mtx3;
         nuvec_s v3;
         v3.x = v3.y = v3.z = scale;
         mtx1 = *src;
@@ -6310,11 +6300,11 @@ void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
         NuMtxPreScale(&mtx1, &v3);
         for (i = 0; i < 4; i++) {
           if (ids[i] != -1) {
-            Unk42a440Mtx *m;
+            numtx_s *m;
             if (i == 3) {
-              mtx1.m[12] = o->f10e4[0] + mtx1.m[12];
-              mtx1.m[13] = o->f10e4[1] + mtx1.m[13];
-              mtx1.m[14] = o->f10e4[2] + mtx1.m[14];
+              mtx1.m30 = o->f10e4[0] + mtx1.m30;
+              mtx1.m31 = o->f10e4[1] + mtx1.m31;
+              mtx1.m32 = o->f10e4[2] + mtx1.m32;
             }
             m = (ids[i] == main_id) ? &mtx2 : &mtx1;
             Draw3DObjectMtx(0, ids[i], m);
@@ -6333,9 +6323,9 @@ void DrawWeapons(Unk42a440Obj *o, i32 draw_reflection, f32 scale) {
             }
           } else if (spec[i] != 0) {
             if (i == 3) {
-              mtx1.m[12] = o->f10e4[0] + mtx1.m[12];
-              mtx1.m[13] = o->f10e4[1] + mtx1.m[13];
-              mtx1.m[14] = o->f10e4[2] + mtx1.m[14];
+              mtx1.m30 = o->f10e4[0] + mtx1.m30;
+              mtx1.m31 = o->f10e4[1] + mtx1.m31;
+              mtx1.m32 = o->f10e4[2] + mtx1.m32;
             }
             NuSpecialDrawAt(spec[i], &mtx1);
           }
@@ -6367,9 +6357,6 @@ struct Unk42a990World {
   char pad0[0x12c];
   Unk42a990WorldPlayer *f12c;
 };
-struct Unk42a990Mtx {
-  f32 m[16];
-};
 
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane,
                      numtx_s *result);
@@ -6377,14 +6364,14 @@ void FUN_00401c58(void *a, i32 b, void *c, i32 d, void *e, i32 f, i32 g, i32 h,
                   i32 i);
 
 // FUNCTION: LEGOBATMAN 0x0042a990
-static void FUN_0042a990(i32 locator, Unk42a990Mtx *override_matrix,
-                         Unk42a990Obj *obj, i32 ci, Unk42a990Mtx *joints,
-                         i32 a4, i32 reflect, i32 a6, i32 a7) {
+static void FUN_0042a990(i32 locator, numtx_s *override_matrix,
+                         Unk42a990Obj *obj, i32 ci, numtx_s *joints, i32 a4,
+                         i32 reflect, i32 a6, i32 a7) {
   i16 model_index;
   char *model;
-  Unk42a990Mtx matrix;
-  Unk42a990Mtx reflected;
-  Unk42a990Mtx *reflection;
+  numtx_s matrix;
+  numtx_s reflected;
+  numtx_s *reflection;
   if (override_matrix == 0 &&
       (locator == -1 || *(i32 *)(obj->f50 + locator * 4 + 0x14) == 0)) {
     return;
@@ -6410,8 +6397,8 @@ static void FUN_0042a990(i32 locator, Unk42a990Mtx *override_matrix,
 }
 
 // FUNCTION: LEGOBATMAN 0x0042aaf0
-void FUN_0042aaf0(Unk42a990Obj *obj, i32 a2, i32 locator, Unk42a990Mtx *a4,
-                  i32 a5, Unk42a990Mtx *mtx, i32 a7, i32 a8) {
+void FUN_0042aaf0(Unk42a990Obj *obj, i32 a2, i32 locator, numtx_s *a4, i32 a5,
+                  numtx_s *mtx, i32 a7, i32 a8) {
   FUN_0042a990(locator, mtx, obj, a2, a4, a5, a7, a8, -1);
 }
 
@@ -6434,9 +6421,9 @@ extern i16 g_unk0093643c;
 extern i16 g_unk00936404;
 
 // FUNCTION: LEGOBATMAN 0x0042ab30
-void FUN_0042ab30(Unk42a990Obj *obj, Unk42a990Mtx *joints, i32 a3) {
+void FUN_0042ab30(Unk42a990Obj *obj, numtx_s *joints, i32 a3) {
   Unk42ab30Packet packet;
-  Unk42a990Mtx *override_matrix = 0;
+  numtx_s *override_matrix = 0;
   i32 a4 = 0;
   i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x221);
   i32 ci;
@@ -6461,7 +6448,7 @@ void FUN_0042ab30(Unk42a990Obj *obj, Unk42a990Mtx *joints, i32 a3) {
     ci = g_unk00936404;
     packet = OF(Unk42ab30Packet, obj, 8);
     if (locator == -1 || OF(i32, obj->f50 + locator * 4, 0x14) == 0)
-      override_matrix = (Unk42a990Mtx *)((char *)obj + 0xb8);
+      override_matrix = (numtx_s *)((char *)obj + 0xb8);
   } else {
     return;
   }
@@ -6478,15 +6465,14 @@ void FUN_0042ab30(Unk42a990Obj *obj, Unk42a990Mtx *joints, i32 a3) {
 }
 
 struct GAMECHARACTERDATA_s;
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, Unk424a20Mtx *m);
-void NuMtxSetIdentity(Unk424a20Mtx *m);
+void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+void NuMtxSetIdentity(numtx_s *m);
 void FUN_00610df0(void *obj, void *matrices);
 void FUN_00401b9a(void *obj, void *joints);
 u32 FUN_00402969(u32 bits, void *obj);
 void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis,
                       f32 reflection_plane, f32 reflection_height);
-void CharScene_Draw(void *world, i32 id, Unk424a20Mtx *mtx,
-                    Unk424a20Mtx *reflection_mtx);
+void CharScene_Draw(void *world, i32 id, numtx_s *mtx, numtx_s *reflection_mtx);
 i16 Detonators_GetBombLight(i16 bomb);
 void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection);
 i32 FUN_00401447(void *obj);
@@ -6504,7 +6490,7 @@ f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 void DrawHose(GameObject_s *object);
 extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
                            f32 x_scale, f32 y_scale, u32 alignment, u32 colour,
-                           Unk424a20Mtx *matrix, i32 camera_relative);
+                           numtx_s *matrix, i32 camera_relative);
 float SeekLinearF(float current, float target, float step);
 struct NURAND_s;
 struct GAMECHARACTERDATA_s;
@@ -6605,9 +6591,9 @@ void FUN_0042ad10(void *object) {
   nuvec_s pos;
   nuvec_s scale;
   nuvec_s ice_scale;
-  Unk424a20Mtx matrix;
-  Unk424a20Mtx matrix2;
-  Unk424a20Mtx reflected;
+  numtx_s matrix;
+  numtx_s matrix2;
+  numtx_s reflected;
   Unk42ab30Packet packet;
   char text[8];
   if (g_unk0093691c == 0) {
@@ -6624,16 +6610,16 @@ void FUN_0042ad10(void *object) {
     i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x21a);
     if (locator != -1 &&
         OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) {
-      matrix = OF(Unk424a20Mtx, obj + locator * 0x40, 0xb98);
+      matrix = OF(numtx_s, obj + locator * 0x40, 0xb98);
     } else {
       carried_pos.y = OF(f32, obj, 0x1e0);
       carried_pos.x = 0.0f;
-      NuVecMtxRotate(&carried_pos, &carried_pos, (Unk424a20Mtx *)(obj + 0xb8));
+      NuVecMtxRotate(&carried_pos, &carried_pos, (numtx_s *)(obj + 0xb8));
       NuVecAdd(&carried_pos, &carried_pos, (nuvec_s *)(obj + 0x80));
-      matrix = OF(Unk424a20Mtx, obj, 0xb8);
-      *(nuvec_s *)&matrix.m[12] = carried_pos;
+      matrix = OF(numtx_s, obj, 0xb8);
+      *(nuvec_s *)&matrix.m30 = carried_pos;
     }
-    Unk424a20Mtx *reflection;
+    numtx_s *reflection;
     if (OF(u8, carried, 0x15c3) != 0 && OF(f32, carried, 0x1548) != 2000000.0 &&
         OF(f32, obj, 0x1550) < (f32)OF(u8, OF(char *, WORLD_, 0x12c), 0xdd) &&
         MatrixReflection(
@@ -6687,17 +6673,17 @@ void FUN_0042ad10(void *object) {
       i32 locator = OF(i8, OF(char *, OF(char *, obj, 0x54), 0x24), 0x1ec);
       if (locator != -1 &&
           OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) {
-        matrix = OF(Unk424a20Mtx, obj + locator * 0x40, 0xb98);
+        matrix = OF(numtx_s, obj + locator * 0x40, 0xb98);
       } else {
         ((i32 *)&offset)[0] = -0x4000;
         ((i32 *)&offset)[1] = OF(u16, obj, 0x246);
         FUN_006921e0((NUMTX *)&matrix, (i32 *)&offset);
-        matrix.m[12] =
+        matrix.m30 =
             NuSinApprox(OF(u16, obj, 0x246)) * OF(f32, obj, 0x1dc) * 1.75f +
             OF(f32, obj, 0x5c);
-        matrix.m[13] = (OF(f32, obj, 0x188) - OF(f32, obj, 0x17c)) * 0.6f +
-                       OF(f32, obj, 0x17c);
-        matrix.m[14] =
+        matrix.m31 = (OF(f32, obj, 0x188) - OF(f32, obj, 0x17c)) * 0.6f +
+                     OF(f32, obj, 0x17c);
+        matrix.m32 =
             NuCosApprox(OF(u16, obj, 0x246)) * OF(f32, obj, 0x1dc) * 1.75f +
             OF(f32, obj, 0x64);
       }
@@ -6718,9 +6704,9 @@ void FUN_0042ad10(void *object) {
     matrix = (locator != -1 &&
               OF(i32, OF(char *, obj, 0x50) + locator * 4, 0x14) != 0) &&
                      OF(u8, obj, 0x254) != 0
-                 ? OF(Unk424a20Mtx, obj + locator * 0x40, 0xb98)
-                 : OF(Unk424a20Mtx, obj, 0xb8);
-    reflected = OF(Unk424a20Mtx, obj, 0x138);
+                 ? OF(numtx_s, obj + locator * 0x40, 0xb98)
+                 : OF(numtx_s, obj, 0xb8);
+    reflected = OF(numtx_s, obj, 0x138);
     CharScene_Draw(WORLD_, OF(i16, obj, 0x15b0), &matrix,
                    OF(u8, obj, 0x15c4) != 0 ? &reflected : 0);
   }
@@ -7034,7 +7020,7 @@ drawn:
             scale.x = 1.0f - (t - 0.9f) / 0.1f;
           }
           scale.y = scale.z = scale.x;
-          matrix = OF(Unk424a20Mtx, obj, 0xb98);
+          matrix = OF(numtx_s, obj, 0xb98);
           NuMtxPreScale(&matrix, &scale);
           DrawObjectOnCharacter((WORLDINFO_s *)WORLD_, (GameObject_s *)obj, 11,
                                 0, 0, -1, (numtx_s *)&matrix,
@@ -7067,7 +7053,7 @@ drawn:
       if (OF(u8, obj, 0x9db) == 0x52) {
         scale += OF(f32, obj, 0x988) / 0.2f * g_unk00935750[index].scale_add;
       }
-      matrix2 = OF(Unk424a20Mtx, obj + locator * 0x40, 0xb98);
+      matrix2 = OF(numtx_s, obj + locator * 0x40, 0xb98);
       NuMtxPreRotateY(&matrix2, 0x8000);
       MatrixText(
           InteractiveDisplayQFont3DZ, (unsigned char *)text, 0.0f,
@@ -7079,7 +7065,7 @@ drawn:
   if (g_unk00960578 != -1 && (OF(i8, obj, 0x9db) == g_unk00960578 ||
                               (OF(u32, obj, 0x1418) & 0x4000) != 0)) {
     if (((WORLDINFO_s *)WORLD_)->lev_objs[0x44].active != 0) {
-      matrix2 = OF(Unk424a20Mtx, obj, 0xb8);
+      matrix2 = OF(numtx_s, obj, 0xb8);
       if (OF(f32, obj, 0x988) > 9.25f) {
         if (VehicleArea == 0) {
           f32 t = (10.0f - OF(f32, obj, 0x988)) / 0.75f;

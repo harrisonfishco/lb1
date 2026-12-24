@@ -1573,9 +1573,7 @@ struct Fnt006c3f10 {
 extern void *g_unk00ad744c;
 extern f32 g_unk0099f02c;
 
-struct NumtxMT {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 void NuMtxMul(struct numtx_s *m, struct numtx_s *m0, struct numtx_s *m1);
 void NuQFntPushPrintMode(u32 mode);
 void NuQFntPopPrintMode(void);
@@ -1597,11 +1595,11 @@ extern f32 g_unk0099eff8;
 // FUNCTION: LEGOBATMAN 0x006c3d00
 extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
                            f32 x_scale, f32 y_scale, u32 alignment, u32 colour,
-                           NumtxMT *matrix, i32 camera_relative) {
+                           numtx_s *matrix, i32 camera_relative) {
   u16 encoded[512];
   f32 width;
   f32 height;
-  NumtxMT draw_matrix;
+  numtx_s draw_matrix;
   if (text == NULL || text[0] == '\0' || MenuStopDraw != 0) {
     return;
   }

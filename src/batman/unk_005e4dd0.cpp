@@ -720,9 +720,7 @@ ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id) {
   return &addtype;
 }
 
-struct HeadMtx {
-  f32 m[16];
-};
+#include "../nu2api/numath/numtx.h"
 struct HeadAnimCfg {
   u32 pad0;
   u32 flags; // 0x04
@@ -786,7 +784,7 @@ struct HeadObj {
   u8 pad9d8[3];
   i8 context; // 0x9db
   u32 pad9dc[0x6f];
-  HeadMtx loc[32]; // 0xb98
+  numtx_s loc[32]; // 0xb98
   u32 pad1398[30];
   u32 flags1410; // 0x1410
   u32 pad1414[23];
@@ -965,7 +963,7 @@ extern f32 FRAMETIME;
 // GLOBAL: LEGOBATMAN 0x00961b34
 static f32 HeadMovementThreshold = 0.0017453294f;
 f32 NuAtan2(f32 x, f32 y);
-void NuVecInvMtxTransform(nuvec_s *out, nuvec_s *v, HeadMtx *m);
+void NuVecInvMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 // FUNCTION: LEGOBATMAN 0x005e6280
 static void HeadMovementLegacy(HeadObj *object) {

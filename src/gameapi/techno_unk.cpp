@@ -1332,15 +1332,13 @@ void Grapples_Reset(void *world_ptr, void *unused, void *progress_ptr) {
   }
 }
 
-struct Unk5aa2b0V {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 f32 *FUN_007163b0();
 // FUNCTION: LEGOBATMAN 0x005aa2b0
 void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
   f32 *vp = (f32 *)FUN_007163b0();
-  Unk5aa2b0V v;
-  Unk5aa2b0V w;
+  nuvec_s v;
+  nuvec_s w;
   v.x = -vp[0];
   v.y = 0.0f;
   v.z = -vp[8];

@@ -614,19 +614,15 @@ struct EdRefAttribute : EdRef {
 // GLOBAL: LEGOBATMAN 0x02a12604
 extern i32 g_unk02a12604;
 
-struct EdMatrixValue {
-  f32 m[16];
-};
-
 // FUNCTION: LEGOBATMAN 0x007994f0
 i32 EdRefAttribute::GetAttributeData(void *object, i32 attribute,
                                      i32 requested_type, void *data,
                                      i32 data_size) {
   if (attributes & attribute) {
     if ((attribute & 8) && type_id == g_unk02a12604) {
-      __declspec(align(16)) EdMatrixValue matrix;
+      __declspec(align(16)) numtx_s matrix;
       GetMemberData(object, g_unk02a12604, &matrix, 0);
-      NuMemCpy(data, &matrix.m[12], 0x10);
+      NuMemCpy(data, &matrix.m30, 0x10);
       return 1;
     }
     GetMemberData(object, requested_type, data, data_size);
@@ -642,9 +638,9 @@ i32 EdRefAttribute::SetAttributeData(void *object, i32 attribute,
                                      i32 data_size) {
   if (attributes & attribute) {
     if ((attribute & 8) && type_id == g_unk02a12604) {
-      __declspec(align(16)) EdMatrixValue matrix;
+      __declspec(align(16)) numtx_s matrix;
       GetMemberData(object, g_unk02a12604, &matrix, 0);
-      NuMemCpy(&matrix.m[12], data, 0x10);
+      NuMemCpy(&matrix.m30, data, 0x10);
       SetMemberData(object, g_unk02a12604, &matrix, 0, 0);
       return 1;
     }

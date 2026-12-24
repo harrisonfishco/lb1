@@ -61,9 +61,7 @@ struct Unk48b910Msg {
   void *p2c;
   u32 pad2c[9];
 };
-struct Unk48b910Vec {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 extern Unk48b910Msg AddGameMsg_Default;
 extern f32 g_unk00943814, STATSPOSY;
 extern f32 g_unk00851108, g_unk00851124;
@@ -91,7 +89,7 @@ static void FUN_0048b870(void *message) {
 
 // FUNCTION: LEGOBATMAN 0x0048b910
 static void FUN_0048b910(i32 flag) {
-  Unk48b910Vec v;
+  nuvec_s v;
   Unk48b910Msg msg;
   v.x = flag ? g_unk00943814 : -g_unk00943814;
   v.y = FUN_004dbdd0(flag) + STATSPOSY;
@@ -135,7 +133,7 @@ static void FUN_0048b9d0(void *);
 // from saga-pc legogame/gizmopickup.cpp
 // FUNCTION: LEGOBATMAN 0x0048ba20
 void FUN_0048ba20(char *object, nuvec_s *position, u16 rotation, i32 flags) {
-  Unk48b910Vec target;
+  nuvec_s target;
   Unk48b910Msg msg;
   u16 panel_rotation;
   if (object == 0 ||
@@ -196,12 +194,7 @@ void PowerupTimerTick(char *obj) {
   }
 }
 
-struct Unk0048d210Mtx {
-  f32 m[16];
-};
-struct Unk0048d210Vec {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/numtx.h"
 struct Unk0048d210Obj {
   char pad0[0x100];
   f32 f100;
@@ -212,8 +205,8 @@ struct Unk0048d210Obj {
 };
 extern f32 g_unk0093e5b4;
 extern f32 g_unk0093e5bc;
-void NuMtxPreScale(Unk0048d210Mtx *m, Unk0048d210Vec *s);
-i32 NuSpecialDrawAt(void *sp, Unk0048d210Mtx *mtx);
+void NuMtxPreScale(numtx_s *m, nuvec_s *s);
+i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
 
 extern WORLDINFO_s *WORLD;
 struct Unk48be60Tbl {
@@ -252,7 +245,7 @@ void MiniKit_End(void *);
 // from saga-pc legogame/gizmopickup.cpp (_Pup_CollectCharKit)
 // STUB: LEGOBATMAN 0x0048bd00
 void FUN_0048bd00(void *world, char *pickup, i32 type, char *object) {
-  Unk48b910Vec target;
+  nuvec_s target;
   Msg48bd00 msg;
   LEVEL_OBJECT_RUNTIME_s *objects;
   NewBuzz(**(nupad_s ***)(object + 0x112c), 0.2f, 0);
@@ -541,7 +534,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
   i32 main_total;
   i32 model_id;
   i32 multiplier;
-  Unk48b910Vec target;
+  nuvec_s target;
   f32 target_scale;
   CoinMsg message;
   if (object != 0) {
@@ -645,7 +638,7 @@ void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position,
   AddGameMsg((Unk48b910Msg *)&message);
   if (multiplier > 0) {
     char text[8];
-    Unk48b910Vec tp;
+    nuvec_s tp;
     NuSPrintf(text, "x%i", multiplier);
     message = *(CoinMsg *)&AddGameMsg_Default;
     message.scale = 1.5f;
@@ -684,7 +677,7 @@ void FUN_0048c970(nuvec_s *pos) {
   GameAudio_PlaySfx(0x38, pos, 3, 0);
   i32 i = *(i32 *)((char *)WORLD + 0x124);
   if (i == -1 || !(g_unk009c59cc[i * 12 + 0x77df] & 1)) {
-    Unk48b910Vec v;
+    nuvec_s v;
     Unk48b910Msg msg;
     v.x = g_unk0094381c;
     v.y = g_unk00943820;
@@ -739,7 +732,7 @@ struct CoinPartViewImpact {
 // FUNCTION: LEGOBATMAN 0x0048cae0
 void FUN_0048cae0(nuvec_s *position, char *name, u16 rotation) {
   Unk48b910Msg msg;
-  Unk48b910Vec target;
+  nuvec_s target;
   i32 area_id;
   if (WORLD->lev_objs[0xad].active == 0) {
     return;
@@ -880,10 +873,10 @@ void FUN_0048d120(char *o) {
 
 // FUNCTION: LEGOBATMAN 0x0048d210
 i32 FUN_0048d210(Unk0048d210Obj *o) {
-  Unk0048d210Vec v;
+  nuvec_s v;
   v.x = (1.0f - o->f100 / g_unk0093e5b4) * g_unk0093e5bc;
   if (v.x > 0.0f) {
-    Unk0048d210Mtx m = *(Unk0048d210Mtx *)o;
+    numtx_s m = *(numtx_s *)o;
     v.z = v.x;
     v.y = v.x;
     NuMtxPreScale(&m, &v);
@@ -976,7 +969,7 @@ void AddOffsetToVec80(char *obj) {
   NuVecAdd(v, &g_unk009c59e4, v);
 }
 
-struct Unk0048d800Mtx;
+struct numtx_s;
 struct PART_s;
 void PartStop_Flickerer(PART_s *part);
 i32 FUN_005f7d00(PART_s *part);
@@ -1074,11 +1067,8 @@ struct Unk0048dd90Obj {
 
 extern u8 g_unk0048dd90Tab[];
 
-struct Unk0048d800Mtx {
-  f32 m[16];
-};
-i32 FUN_005f7d00(Unk0048d800Mtx *m);
-i32 NuSpecialDrawAt(void *sp, Unk0048d800Mtx *mtx);
+i32 FUN_005f7d00(numtx_s *m);
+i32 NuSpecialDrawAt(void *sp, numtx_s *mtx);
 
 void NuMtxSetRotationY(void *m, i32 a);
 void NuMtxTranslate(void *m, nuvec_s *v);
@@ -1102,11 +1092,11 @@ void FUN_0048d720(Unk0048d720Obj *o) {
 }
 
 // FUNCTION: LEGOBATMAN 0x0048d800
-i32 FUN_0048d800(Unk0048d800Mtx *m) {
+i32 FUN_0048d800(numtx_s *m) {
   i32 r = FUN_005f7d00(m);
   if (r != 0) {
     if (WORLD->lev_objs[0xb3].active != 0) {
-      Unk0048d800Mtx tmp = *m;
+      numtx_s tmp = *m;
       NuSpecialDrawAt(&WORLD->lev_objs[0xb3].special, &tmp);
     }
   }
@@ -1530,11 +1520,8 @@ void Pup_CollectHeart(void *world, PupPickupView *pickup, int type,
 }
 
 extern unsigned char DAT_0093e5a0[4];
-struct Vec3Tmp {
-  float x, y, z;
-};
-void FUN_005f7f40(Vec3Tmp *out, int a, float f);
-void FUN_00401217(int a, int b, Vec3Tmp *v, float f1, float f2, int c);
+void FUN_005f7f40(nuvec_s *out, int a, float f);
+void FUN_00401217(int a, int b, nuvec_s *v, float f1, float f2, int c);
 
 extern char *Player[2];
 extern "C" void FUN_00401de8(i32 a, void *out);
@@ -1700,7 +1687,7 @@ void FUN_0048e9e0(i32 coins, nuvec_s *position, i32 player, f32 unused,
   i32 main_total;
   i32 j;
   u8 counts[10];
-  Unk48b910Vec target;
+  nuvec_s target;
   f32 target_scale;
   Unk0093e348 *pickup;
   Unk48b910Msg message;
@@ -1801,7 +1788,7 @@ void FUN_0048ee10(unsigned char *counts, int a2, int a3, float f4, float f5,
   for (int i = 0; i < 4; i++) {
     int idx = DAT_0093e5a0[i];
     for (int j = 0; j < counts[idx]; j++) {
-      Vec3Tmp v;
+      nuvec_s v;
       FUN_005f7f40(&v, a2, f4);
       FUN_00401217(idx, a3, &v, f5, f6, 1);
     }

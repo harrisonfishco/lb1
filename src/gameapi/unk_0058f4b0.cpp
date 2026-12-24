@@ -38,16 +38,14 @@ extern i32 g_unk00a37464;
 extern "C" void NuVecRotateX(void *v, void *v0, i32 a);
 extern "C" void NuVecRotateY(void *v, void *v0, i32 a);
 
-struct Unk58f350V3 {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 
 struct Unk58f350Light {
   Unk58f350IV3 pos;
   Unk58f350IV3 dir;
   char pad18[0xc];
-  Unk58f350V3 colour;
-  Unk58f350V3 colour2;
+  nuvec_s colour;
+  nuvec_s colour2;
   f32 f3c, f40;
   f32 params[4];
   f32 f54;

@@ -63,9 +63,7 @@ struct CsVariptr {
 // FUNCTION: LEGOBATMAN 0x006c9030
 void Unk_006c9030(void) {}
 
-struct numtx_s {
-  f32 m[16];
-};
+#include "../../nu2api/numath/numtx.h"
 void NuMtxSetIdentity(numtx_s *m);
 struct ListNodeView {
   ListNodeView *next;
@@ -655,7 +653,6 @@ struct SwClipInstance {
   f32 radius_squared;
   u32 flags;
 };
-extern f32 numtx_identity[16];
 f32 DistSqrToUnk716a80(f32 *a);
 i32 FUN_006f2490(SwBounds *b, f32 *min, f32 *mtx, f32 r, i32 z);
 
@@ -679,8 +676,8 @@ static void instNuGCutSceneClipTest(SwClipInstance *instance) {
                        0.0f, 0) == 0) {
         instance->flags &= ~0x400;
       }
-    } else if (FUN_006f2490(scene->bounds, scene->bounds->min, numtx_identity,
-                            0.0f, 0) == 0) {
+    } else if (FUN_006f2490(scene->bounds, scene->bounds->min,
+                            &numtx_identity.m00, 0.0f, 0) == 0) {
       instance->flags &= ~0x400;
     }
   }

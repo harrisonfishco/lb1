@@ -363,9 +363,6 @@ void Unk_InlineUser_Hs_00600910(f32 *v, i32 i) {
   NuMtxRotateXInline(v + 16, i);
 }
 
-struct GRVVec {
-  f32 x, y, z;
-};
 struct GRVVicModel {
   char pad0[0xc];
   void **anims;
@@ -377,7 +374,7 @@ struct GRVVictim {
   f32 x, y, z;
   nuvec_s velocity; // 0x68
   char pad74[0x8c - 0x74];
-  GRVVec start_pos; // 0x8c
+  nuvec_s start_pos; // 0x8c
   char pad98[0x1e0 - 0x98];
   f32 half_h;
   char pad1e4[0x1fc - 0x1e4];
@@ -389,7 +386,7 @@ struct GRVVictim {
   char pad24e[0x257 - 0x24e];
   u8 dead; // 0x257
   char pad258[0x94c - 0x258];
-  GRVVec ext;
+  nuvec_s ext;
   char pad958[0x98c - 0x958];
   f32 ctx_timer;
   char pad990[0x998 - 0x990];
@@ -403,7 +400,7 @@ struct GRVVictim {
   char pad9dc[0x1410 - 0x9dc];
   u32 flags_1410;
   char pad1414[0x1608 - 0x1414];
-  GRVVec ai_pos;
+  nuvec_s ai_pos;
 };
 
 struct GameObject_s;
@@ -546,18 +543,15 @@ void GizmoBlowup_SetVisibility(void *blowup, i32 visible);
 extern i32 blowup_gizmotype_id;
 extern const char g_unk0086b268[];
 
-struct Unk6014c0Mtx {
-  f32 m[16];
-};
 struct Unk6014c0Blow {
-  Unk6014c0Mtx mtx;
+  numtx_s mtx;
   char pad40[0x60];
   u32 flags;
   char pad04[0xb0 - 0xa4];
   char *pb0;
 };
 struct Unk6014c0Part {
-  Unk6014c0Mtx mtx;
+  numtx_s mtx;
   char pad40[0xa4 - 0x40];
   f32 x, y, z;
   char pad0b0[0x21a - 0xb0];
@@ -585,7 +579,7 @@ void PartStop_Grabber(Unk6014c0Part *part) {
   Unk6014c0Blow *blowup = part->blowup;
   if (blowup != 0) {
     u32 f = part->flags21a & 1;
-    Unk6014c0Mtx mtx = part->mtx;
+    numtx_s mtx = part->mtx;
     if (f) {
       char name[32] = "";
       NuStrCpy(name, blowup->pb0 + 0xdc);
@@ -597,9 +591,9 @@ void PartStop_Grabber(Unk6014c0Part *part) {
         GizmoActivate(world->gizmo_sys, gizmo, 1, 0);
         GizmoBlowupBlowup(blowup, 0, -1, -1, 0, 1);
         GizmoBlowup_SetVisibility(blowup, 0);
-        mtx.m[12] = part->x;
-        mtx.m[13] = part->y;
-        mtx.m[14] = part->z;
+        mtx.m30 = part->x;
+        mtx.m31 = part->y;
+        mtx.m32 = part->z;
         blowup = nb;
       }
     }
@@ -1001,11 +995,11 @@ extern "C" i32 FindPlatInst(i32 instance);
 
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
-static __forceinline GRVVec *Grabber_GetGrabPos(GRV *g) {
+static __forceinline nuvec_s *Grabber_GetGrabPos(GRV *g) {
   if (g->model != NULL && (g->flags & 1) != 0 && g->model->poi != NULL) {
-    return (GRVVec *)&g->grab_matrix.m30;
+    return (nuvec_s *)&g->grab_matrix.m30;
   }
-  return (GRVVec *)&g->gx;
+  return (nuvec_s *)&g->gx;
 }
 
 void rtlResetEx(char *o, i32 flag);
@@ -1157,8 +1151,8 @@ void Unk00601f70(char *a, char *b) {
 // FUNCTION: LEGOBATMAN 0x00601fe0
 static void Grabber_SetVictimPos(GRV *g) {
   GRVVictim *victim;
-  GRVVec position;
-  GRVVec start;
+  nuvec_s position;
+  nuvec_s start;
   f32 fraction;
 
   victim = g->victim;
@@ -1190,10 +1184,10 @@ static void Grabber_SetVictimPos(GRV *g) {
     g->victim->z =
         position.z - NuSinApprox(victim->angle + 0x4000) * g->victim->half_h;
   } else {
-    *(GRVVec *)&victim->x = position;
+    *(nuvec_s *)&victim->x = position;
   }
   g->victim->flags_1410 &= ~0x20000000;
-  g->victim->ai_pos = *(GRVVec *)&g->victim->x;
+  g->victim->ai_pos = *(nuvec_s *)&g->victim->x;
 }
 
 #define GRV_PAD(slot, name)                                                    \

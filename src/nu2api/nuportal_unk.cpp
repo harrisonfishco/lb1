@@ -1114,20 +1114,17 @@ i32 clipTestBox(NUVEC *minimum, NUVEC *maximum, NUPLANE *planes,
   return inside_vertices == plane_count * 8 ? 1 : 2;
 }
 
-struct PortalMtx {
-  f32 m[16];
-};
 // GLOBAL: LEGOBATMAN 0x02a10ba0
-PortalMtx NuPortalProjectionInverse = {0};
+numtx_s NuPortalProjectionInverse = {0};
 // GLOBAL: LEGOBATMAN 0x02a10be0
-PortalMtx NuPortalProjectionScratch = {0};
-extern PortalMtx vpc_vport_mtx;
+numtx_s NuPortalProjectionScratch = {0};
+extern numtx_s vpc_vport_mtx;
 // GLOBAL: LEGOBATMAN 0x009695e0
 NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
 // GLOBAL: LEGOBATMAN 0x009695ec
 NUVEC NuPortalBoundsMinusOne = {-1.0f, -1.0f, -1.0f};
-void NuMtxInvH(PortalMtx *mi, const PortalMtx *m0);
-f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, PortalMtx *m);
+void NuMtxInvH(numtx_s *mi, const numtx_s *m0);
+f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, numtx_s *m);
 void NuVecMax(NUVEC *v, NUVEC *v0, NUVEC *v1);
 void NuVecMin(NUVEC *v, NUVEC *v0, NUVEC *v1);
 
@@ -1700,22 +1697,19 @@ void *NuMemFileAddr(int file);
 i32 NuFileReadInt(int file);
 
 extern "C" void *Unk_006f04e0(i32 size, i32 align);
-struct RiaMtx {
-  f32 m[16];
-};
 struct RiaAnim {
-  RiaMtx matrix;
+  numtx_s matrix;
   char pad40[0x1e];
   u16 instance_index;
 };
 struct RiaInstance {
-  RiaMtx matrix;
+  numtx_s matrix;
   char pad40[0x48 - 0x40];
   RiaAnim *anim;
   char pad4c[0x50 - 0x4c];
 };
 struct RiaSpecial {
-  RiaMtx matrix;
+  numtx_s matrix;
   char pad40[0xc4 - 0x40];
   RiaAnim *anim;
   char pad_c8[0xd0 - 0xc8];

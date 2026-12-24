@@ -53,9 +53,7 @@ struct Unk006370f0Ent {
 struct Unk636f40V3 {
   u32 x, y, z;
 };
-struct Unk636f40F3 {
-  f32 x, y, z;
-};
+#include "../nu2api/numath/nuvec.h"
 __declspec(align(16)) struct Unk636f40V4 {
   f32 x, y, z, w;
 };
@@ -95,7 +93,7 @@ void FUN_00636f40(f32 *pos, f32 r) {
     Unk636f40Aux *a = w->aux;
     if (a != 0) {
       Unk636f40V3 t = *(Unk636f40V3 *)pos;
-      Unk636f40F3 f;
+      nuvec_s f;
       f.x = *(f32 *)&t.x;
       f.y = *(f32 *)&t.y;
       Unk636f40V4 v;

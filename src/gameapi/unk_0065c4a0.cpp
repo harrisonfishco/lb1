@@ -326,15 +326,13 @@ extern i16 g_anim0065cc10;
 f32 AnimSpeedZ(void *model, i32 animation);
 
 extern u8 g_unk0096274c[];
-struct Vec0065cad0 {
-  f32 x, y, z;
-};
-extern Vec0065cad0 v000;
-extern i32 (*g_unk00967808)(char *obj, Vec0065cad0 *v);
+#include "../nu2api/numath/nuvec.h"
+extern nuvec_s v000;
+extern i32 (*g_unk00967808)(char *obj, nuvec_s *v);
 
 // FUNCTION: LEGOBATMAN 0x0065cad0
 i32 FUN_0065cad0(char *obj) {
-  Vec0065cad0 v;
+  nuvec_s v;
   if ((*(u8 *)(obj + 0x1fc) & 0x80) != 0 && g_unk00960574 != -1 &&
       *(signed char *)(obj + 0x9db) == g_unk00960574) {
     if (*(signed char *)(obj + 0x24f) >= 0) {
