@@ -3676,7 +3676,10 @@ void NewScanRot(NUVEC *position, i32 terrain_mask) {
   group_header->header.terrain_group = 0;
 }
 
-// STUB: LEGOBATMAN 0x0056a350
+/* Guess: the original's name and use of this helper are not known. */
+static __inline i32 IsAbove(f32 y, f32 height) { return y > height; }
+
+// FUNCTION: LEGOBATMAN 0x0056a350
 f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
   TERRAIN_SCAN_WORD *scan;
   i16 roof_group;
@@ -3697,7 +3700,6 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
   i32 i;
   i32 facing;
   i32 side;
-  i32 plane;
   f32 x;
   f32 y;
   f32 z;
@@ -3717,16 +3719,13 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
   scan = (TERRAIN_SCAN_WORD *)TerI->scan_list_storage;
   while (scan->header.shape_count > 0) {
     TERRAIN_SCAN_WORD *entry;
-    NUVEC *origin = &CurTerr->groups[scan->header.terrain_group].origin;
-    i32 count;
     group_index = scan->header.terrain_group;
     x = position->x;
-    x -= origin->x;
+    x -= CurTerr->groups[scan->header.terrain_group].origin.x;
     z = position->z;
-    z -= origin->z;
-    count = scan->header.shape_count;
+    z -= CurTerr->groups[scan->header.terrain_group].origin.z;
     entry = scan + 1;
-    for (i = count; i > 0; --i, ++entry) {
+    for (i = scan->header.shape_count; i > 0; --i, ++entry) {
       TERRAIN_SHAPE *surface = entry->shape;
       facing = 0;
       if (surface->normals[1].y > 65535.0) {
@@ -3758,7 +3757,9 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
         y = ((x - surface->vectors[0].x) * surface->normals[0].x +
              (z - surface->vectors[0].z) * surface->normals[0].z) /
             -surface->normals[0].y;
-        y += surface->vectors[0].y + CurTerr->groups[group_index].origin.y;
+        // Exact, but this spelling is a guess: `y = y + (...)` here and the
+        // IsAbove calls below number the later operands as the original does.
+        y = y + (surface->vectors[0].y + CurTerr->groups[group_index].origin.y);
         if (surface->material[1] != 0) {
           if (y <= position->y && y > efloor_y && facing == 1) {
             efloor_y = y;
@@ -3773,12 +3774,12 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
             eroof_group = group_index;
           }
         } else {
-          if (y <= position->y && y > floor_y && facing == 1) {
+          if (y <= position->y && IsAbove(y, floor_y) && facing == 1) {
             floor_y = y;
             floor_poly = surface;
             floor_normal = surface->normals[0];
             castnum = group_index;
-          } else if (position->y < y && roof_y >= y &&
+          } else if (IsAbove(y, position->y) && roof_y >= y &&
                      (y != roof_y || surface->normals[0].y < roof_normal.y)) {
             roof_poly = surface;
             roof_normal = surface->normals[0];
@@ -3802,10 +3803,12 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
                InsideLineF(x, z, surface->vectors[2].x, surface->vectors[2].z,
                            surface->vectors[3].x, surface->vectors[3].z))) {
             facing = 1;
+            // Exact, but this spelling is a guess: the 1/0 stores are folded
+            // away and give the original's registers for `side` and `facing`.
             if (side != 0) {
-              plane = 1;
+              side = 1;
             } else {
-              plane = 0;
+              side = 0;
             }
           }
         } else if (surface->normals[0].y < 0.0f) {
@@ -3821,7 +3824,6 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
                            surface->vectors[3].x, surface->vectors[3].z) &&
                InsideLineF(x, z, surface->vectors[3].x, surface->vectors[3].z,
                            surface->vectors[2].x, surface->vectors[2].z))) {
-            plane = side;
             facing = 2;
           }
         }
@@ -3830,7 +3832,7 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
         }
         /* The height of the chosen plane under the point; keep the nearest
          * floor below and roof above. */
-        if (plane == 0 && surface->normals[1].y != 0.0f) {
+        if (side == 0 && surface->normals[1].y != 0.0f) {
           y = ((x - surface->vectors[3].x) * surface->normals[1].x +
                (z - surface->vectors[3].z) * surface->normals[1].z) /
               -surface->normals[1].y;

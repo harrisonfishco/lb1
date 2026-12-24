@@ -8076,7 +8076,7 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                          char *label, char *language);
 int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end);
 
-// STUB: LEGOBATMAN 0x006e0e90
+// FUNCTION: LEGOBATMAN 0x006e0e90
 int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                          char *label, char *language) {
   int parse_buf_size;
@@ -8181,7 +8181,7 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
           break;
       }
 
-      if (lang_column >= 0 && label_column >= 0) {
+      if (label_column >= 0 && lang_column >= 0) {
         while (NuFParGetLine(parser) != 0) {
           column = 0;
           while (NuFParGetWord(parser) != 0) {
@@ -8195,7 +8195,11 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end,
                 len = NuStrLen(parser->word_buf) + 1;
                 strings[i].id = buf->char_ptr;
                 buf->addr += len * sizeof(char);
-                NuStrCpy(strings[i].id, parser->word_buf);
+                // Exact, but this spelling is a guess: the __assume keeps `id`
+                // a variable of its own, so `label_column` stays on the stack.
+                char *id = strings[i].id;
+                __assume(id != NULL);
+                NuStrCpy(id, parser->word_buf);
               }
             }
             if (column == lang_column) {

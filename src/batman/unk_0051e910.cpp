@@ -3298,7 +3298,7 @@ void PC_INPUT_RUNTIME::AddInputRecord(i32 a, i32 b, i32 c, u16 d) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00521f40
+// FUNCTION: LEGOBATMAN 0x00521f40
 void Fwd521f40View::AssignBinding(i32 action, i32 port, i32 kind, i32 value,
                                   i32 unused, i32 auxiliary, i32 bank,
                                   u32 excluded) {
@@ -3366,13 +3366,16 @@ void Fwd521f40View::AssignBinding(i32 action, i32 port, i32 kind, i32 value,
         if (bindings[i].kind == positive) {
           index += 2;
         }
-        i8 cmd_active = commands[i].active;
-        if (cmd_active == 2) {
+        // Exact, but this spelling is a guess: the tests inside the first arm
+        // never pass; their blocks keep the commands[i] pointer in memory.
+        if (commands[i].active == 2) {
           ++index;
-          if (commands[i].active == 3) {
-            index += 8;
+          if (commands[i].active >= 3) {
+            if (commands[i].active == 3) {
+              index += 8;
+            }
           }
-        } else if (cmd_active == 3) {
+        } else if (commands[i].active == 3) {
           index += 8;
         }
         bindings[i].kind = axis_remap[index];
@@ -3401,18 +3404,25 @@ void Fwd521f40View::AssignBinding(i32 action, i32 port, i32 kind, i32 value,
   if (axis < 0) {
     return;
   }
-  if (simple && (value == 6 || value == 7)) {
-    bindings[action].value = (u16)value;
-    bindings[action].kind = (u8)kind;
+  // Exact, but this spelling is a guess: the test of active stands in both
+  // arms and is merged again; the extra reads give active the lower slot.
+  if (simple) {
+    if (value == 6 || value == 7) {
+      bindings[action].value = (u16)value;
+      bindings[action].kind = (u8)kind;
+      return;
+    }
+    if (active != 2 && active != 1) {
+      return;
+    }
+  } else if (active != 2 && active != 1) {
     return;
   }
-  if (active == 2 || active == 1) {
-    for (i32 i = 0; i < 32; ++i) {
-      if ((commands[i].active == 2 || commands[i].active == 1) &&
-          commands[i].axis == axis) {
-        bindings[i].kind = (u8)kind;
-        bindings[i].value = (u16)value;
-      }
+  for (i32 i = 0; i < 32; ++i) {
+    if ((commands[i].active == 2 || commands[i].active == 1) &&
+        commands[i].axis == axis) {
+      bindings[i].kind = (u8)kind;
+      bindings[i].value = (u16)value;
     }
   }
 }

@@ -984,7 +984,7 @@ static __forceinline f32 DotXZ(NUVEC a, NUVEC b) {
   return a.x * b.x + a.z * b.z;
 }
 
-// STUB: LEGOBATMAN 0x0041a080
+// FUNCTION: LEGOBATMAN 0x0041a080
 void FUN_0041a080(GAMECAMERA_s *cam) {
   NUVEC pos;
   NUVEC target;
@@ -1161,16 +1161,21 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
         }
       }
     }
-    if (cam->mode == 2 || cam->mode == 4) {
-      if (cam->blend_time < cam->blend_duration) {
-        MiniCutCam = 1;
-      } else {
-        MiniCutCam = g_unk00acb68c != 0 ? 3 : 2;
+    // Exact, but this spelling is a guess: the one-pass loop shifts the
+    // compiler's numbering as the original has it. The Mac compiler removes
+    // such loops.
+    for (i32 j = 0; j < 1; j++) {
+      if (cam->mode == 2 || cam->mode == 4) {
+        if (cam->blend_time < cam->blend_duration) {
+          MiniCutCam = 1;
+        } else {
+          MiniCutCam = g_unk00acb68c != 0 ? 3 : 2;
+        }
+      } else if (cam->blend_time < cam->blend_duration &&
+                 (cam->previous_camera_mode == 2 ||
+                  cam->previous_camera_mode == 4)) {
+        MiniCutCam = 4;
       }
-    } else if (cam->blend_time < cam->blend_duration &&
-               (cam->previous_camera_mode == 2 ||
-                cam->previous_camera_mode == 4)) {
-      MiniCutCam = 4;
     }
     pos = *g_unk00ab3710;
     position_seek = WORLD41A080->level->position_seek;
@@ -1519,30 +1524,34 @@ void FUN_0041a080(GAMECAMERA_s *cam) {
         GameCam_Blend(cam, 1.0f, 0.0f, 1);
       }
     }
-    if (cam->reset_blend != 0) {
-      cam->reset_blend = 0;
-      cam->blend_destination_pos = pos;
-      cam->blend_destination_target = target;
-    }
-    if (cam->blend_time < cam->blend_duration) {
-      if (cam->blend_curve > 0.0f) {
-        cam->blend_curve -= FRAMETIME;
-      } else {
-        cam->blend_time += FRAMETIME;
-        if (cam->blend_duration < cam->blend_time) {
-          cam->blend_time = cam->blend_duration;
+    // Exact, but this spelling is a guess: a second one-pass loop, for the same
+    // reason.
+    for (i32 j = 0; j < 1; j++) {
+      if (cam->reset_blend != 0) {
+        cam->reset_blend = 0;
+        cam->blend_destination_pos = pos;
+        cam->blend_destination_target = target;
+      }
+      if (cam->blend_time < cam->blend_duration) {
+        if (cam->blend_curve > 0.0f) {
+          cam->blend_curve -= FRAMETIME;
+        } else {
+          cam->blend_time += FRAMETIME;
+          if (cam->blend_duration < cam->blend_time) {
+            cam->blend_time = cam->blend_duration;
+          }
         }
       }
-    }
-    if (cam->blend_time < cam->blend_duration) {
-      ratio = cam->blend_time / cam->blend_duration;
-      eased = ratio;
-      eased += ratio;
-      if (eased > 1.0f) {
-        eased = 1.0f;
+      if (cam->blend_time < cam->blend_duration) {
+        ratio = cam->blend_time / cam->blend_duration;
+        eased = ratio;
+        eased += ratio;
+        if (eased > 1.0f) {
+          eased = 1.0f;
+        }
+      } else {
+        ratio = eased = 0.0f;
       }
-    } else {
-      ratio = eased = 0.0f;
     }
     if (cam->blend_time < cam->blend_duration) {
       cam->blend_start_position.x =

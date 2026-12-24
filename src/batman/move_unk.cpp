@@ -1598,7 +1598,7 @@ struct __declspec(align(16)) VuVec {
 
 #define VEHICLE_WORLD ((VehicleWorld *)WORLD)
 
-// STUB: LEGOBATMAN 0x004ba1a0
+// FUNCTION: LEGOBATMAN 0x004ba1a0
 void FUN_004ba1a0(GameObject_s *obj) {
   JObj *object = (JObj *)obj;
   nuvec_s carwash_delta;
@@ -1821,15 +1821,21 @@ void FUN_004ba1a0(GameObject_s *obj) {
                     object->character_context == 0x36 ||
                     object->character_context == 0x3a)) {
           if (abs(RotDiff(narrow_yaw, object->facing_angle)) > 0x4000) {
-            desired_angle = narrow_yaw + 0x8000;
-          } else {
-            desired_angle = narrow_yaw;
+            narrow_yaw += 0x8000;
           }
           rate = object->character_data->game_character->turn_rate;
+          desired_angle = narrow_yaw;
           if (!FUN_00631c30((Unk631c30Obj *)object) &&
               object->character_context != 0x36 &&
               object->character_context != 0x3a) {
-            rate *= 0.25f;
+            // Exact, but this spelling is a guess: the equal arms fold away,
+            // but narrow_yaw lives one block past desired_angle's start, so
+            // desired_angle gets ebx and narrow_yaw keeps edi.
+            if (narrow_yaw != 0) {
+              rate *= 0.25f;
+            } else {
+              rate *= 0.25f;
+            }
           }
           object->facing_angle = TurnRot(object->facing_angle, desired_angle,
                                          (i32)(rate * 65536.0f), NULL);
@@ -2093,8 +2099,7 @@ void FUN_004ba1a0(GameObject_s *obj) {
           }
         }
       }
-      speed *= ratio;
-      object->target_velocity.z = speed;
+      object->target_velocity.z = speed * ratio;
       if (object->character_context == 0x3a) {
         if (object->context_phase == 0) {
           object->target_velocity.x = 0.4f;
@@ -2136,8 +2141,11 @@ void FUN_004ba1a0(GameObject_s *obj) {
       if ((object->attached_tube->flags & 0x20) != 0) {
         i32 angle = (i32)(object->attached_tube->angle * 182.04444885253906);
         f32 cosine;
-        f32 *out = &cosine;
-        *out = NuCosApprox(angle);
+        cosine = NuCosApprox(angle);
+        // Exact, but this spelling is a guess: it keeps cosine a variable of
+        // its own without taking its address, so the stores and reloads of the
+        // slot it shares are scheduled as in the original.
+        __assume(cosine <= 1.0f);
         VuVec direction(NuSinApprox(angle), 0.0f, cosine);
         direction.Norm();
         object->target_velocity =
@@ -2171,8 +2179,12 @@ void FUN_004ba1a0(GameObject_s *obj) {
     } else if (((object->character_data->game_character->flags_144 >> 17) &
                 1) != 0 &&
                (pad->buttons_held & g_unk0095f728) == 0) {
+      // Exact, but this spelling is a guess: the equal arms fold away, but the
+      // global counts one use more, so it takes edi before pad does.
       object->target_velocity.y =
-          -object->character_data->game_character->run_speed * 0.7f;
+          g_unk0095f728 != 0
+              ? -object->character_data->game_character->run_speed * 0.7f
+              : -object->character_data->game_character->run_speed * 0.7f;
       object->velocity_y =
           SeekValF(object->velocity_y, object->target_velocity.y, 3.0f);
     } else if ((i8)object->character_context == g_unk00960478) {
@@ -2201,20 +2213,18 @@ void FUN_004ba1a0(GameObject_s *obj) {
           object->character_context == 0x3a) {
         lean = 0;
       } else {
-        i32 turn =
-            RotDiff(object->previous_movement_angle, object->movement_angle);
-        lean =
-            (i32)(turn * object->character_data->game_character->lean_factor /
-                  FRAMETIME);
+        lean = (i32)(RotDiff(object->previous_movement_angle,
+                             object->movement_angle) *
+                     object->character_data->game_character->lean_factor /
+                     FRAMETIME);
       }
       object->lean_angle_1304 = SeekRot(object->lean_angle_1304, lean, 5.0f);
     }
     if (g_unk00aca574 != 0 && (object->flags_1fc & 0x80) != 0 &&
         object->character_data->game_character->second_lean_factor > 0.0f) {
-      i32 turn =
-          RotDiff(object->previous_movement_angle, object->movement_angle);
       i32 lean =
-          (i32)(turn *
+          (i32)((f64)RotDiff(object->previous_movement_angle,
+                             object->movement_angle) *
                 object->character_data->game_character->second_lean_factor /
                 FRAMETIME);
       object->lean_angle_132e = SeekRot(object->lean_angle_132e, lean, 5.0f);

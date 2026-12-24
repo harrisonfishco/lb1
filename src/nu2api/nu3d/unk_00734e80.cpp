@@ -6943,7 +6943,7 @@ static inline void Move739a50(void *stream, VUFNT *font, f32 x, f32 y, f32 z) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuQFntPrintJustifiedRSW)
-// STUB: LEGOBATMAN 0x00739a50
+// FUNCTION: LEGOBATMAN 0x00739a50
 f32 NuQFntPrintJustifiedRSW(void *stream, VUFNT *font, u16 *text, f32 x, f32 y,
                             f32 z, f32 sx, f32 sy, f32 width, f32 line_spacing,
                             u32 colour, NUMTX *matrix) {
@@ -6979,8 +6979,14 @@ f32 NuQFntPrintJustifiedRSW(void *stream, VUFNT *font, u16 *text, f32 x, f32 y,
   if (matrix != NULL) {
     SetMtx739a50(stream, font, matrix);
   }
-  line_height = font->height * *font->y_scale * g_NuSpecialF_009a6dcc;
-  hyphen = UnicodeToIndexFast(font->unicode_map, font->unicode_count, '-');
+  // Exact, but this spelling is a guess: a release assert that compiles to
+  // __assume keeps `y_scale` a variable of its own, so it is loaded first.
+  f32 *y_scale = font->y_scale;
+  __assume(y_scale != 0);
+  i32 unicode_count = font->unicode_count;
+  VUCHARIDX *unicode_map = font->unicode_map;
+  line_height = font->height * *y_scale * g_NuSpecialF_009a6dcc;
+  hyphen = UnicodeToIndexFast(unicode_map, unicode_count, '-');
   do {
     words = 0;
     words_width = 0.0f;
