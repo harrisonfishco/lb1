@@ -387,7 +387,9 @@ i32 SoundQueue::CreateBuffer(const SqFormat *format) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x005394e0
+// The compiled-out sprintf leaves only its buffer's security cookie (that there
+// was a message is a guess: only the cookie is evidenced).
+// FUNCTION: LEGOBATMAN 0x005394e0
 i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
   u32 read_count;
   if (stream_state != 1 && stream_state != 2) {
@@ -397,6 +399,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     return 0;
   }
   u32 play_cursor;
+  i32 filled = 0;
   HRESULT result = volume_sink->GetCurrentPosition(&play_cursor, NULL);
   if (result >= 0) {
     i32 total = wave_format.avg_bytes_per_sec * buffer_seconds;
@@ -406,8 +409,9 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     }
     if ((flags & 2) == 0) {
       bytes = MIN(available, 2 * (i32)wave_format.avg_bytes_per_sec);
-      if (bytes + buffer_write_position > total) {
-        bytes = total - buffer_write_position;
+      i32 &position = buffer_write_position;
+      if (bytes + position > total) {
+        bytes = total - position;
       }
     }
   }
@@ -423,21 +427,21 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     decoded = decoder->GetSize() - decoded_bytes;
   }
   void *ptr[2];
-  union {
-    char raw[12];
-    u32 v[3];
-  } size;
-  result = volume_sink->Lock(buffer_write_position, bytes, &ptr[0], &size.v[0],
-                             &ptr[1], &size.v[1], 0);
+  u32 size[2];
+  if (0) {
+    char message[256];
+    sprintf(message, "");
+  }
+  result = volume_sink->Lock(buffer_write_position, bytes, &ptr[0], &size[0],
+                             &ptr[1], &size[1], 0);
   if (result == (HRESULT)0x88780096) {
-    if (volume_sink->Restore() < 0) {
-      return 0;
+    if (volume_sink->Restore() >= 0) {
+      result = volume_sink->Lock(buffer_write_position, bytes, &ptr[0],
+                                 &size[0], &ptr[1], &size[1], 0);
     }
-    result = volume_sink->Lock(buffer_write_position, bytes, &ptr[0],
-                               &size.v[0], &ptr[1], &size.v[1], 0);
   }
   if (result >= 0) {
-    if (size.v[0] < (u32)bytes) {
+    if (size[0] < (u32)bytes) {
       volume_sink->Unlock(ptr[0], 0, ptr[1], 0);
     } else {
       if ((flags & 1) != 0) {
@@ -504,9 +508,9 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     buffer_write_position =
         (u32)(buffer_write_position + bytes) %
         (u32)(buffer_seconds * wave_format.avg_bytes_per_sec);
-    return 1;
+    filled = 1;
   }
-  return 0;
+  return filled;
 }
 
 struct Unk5398d0 : Unk5393a0 {

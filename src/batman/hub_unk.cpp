@@ -2705,9 +2705,9 @@ void ExtraModels_MakeList(APICHARACTERMODELLIST_s *models, i32 count,
 
 struct HubWmArea {
   u32 pad0[0x60 / 4];
-  i16 id; // 0x60
-  i16 pad62;
-  u32 pad64[(0x84 - 0x64) / 4];
+  i16 levels[0xe]; // 0x60, as in AREADATA (area_unk.h)
+  u32 pad7c;
+  u32 pad80;
   u8 area; // 0x84
 };
 struct HubWmDisp {
@@ -6556,7 +6556,7 @@ void Hub_Update(WORLDINFO_s *world) {
   fun_00476210();
 }
 
-// STUB: LEGOBATMAN 0x004a1e10
+// FUNCTION: LEGOBATMAN 0x004a1e10
 void Unk_004a1e10(void) {
   i32 i = 0;
   i32 enter = 0;
@@ -6578,14 +6578,17 @@ void Unk_004a1e10(void) {
         } else {
           sel = 0;
         }
-        if (sel != 0) {
-          GameAudio_PlaySfx(0x43, NULL, 0, 0);
-          last_hub_area = sel->area;
-          hub_new_level = sel->id;
-          g_unk00acb6ac = 0.0f;
-          g_unk00acb6a4 = 0.0f;
-          NewMenuBatte(0x11, -1, -1);
-          return;
+        // One pass: the original keeps the test of sel after the join above, as
+        // VC8 does behind a loop head. The Mac compiler removes such loops.
+        for (i32 level = 0; level < 1; level++) {
+          if (sel != 0) {
+            GameAudio_PlaySfx(0x43, NULL, 0, 0);
+            last_hub_area = sel->area;
+            hub_new_level = sel->levels[level];
+            g_unk00acb6ac = 0.0f;
+            g_unk00acb6a4 = 0.0f;
+            NewMenuBatte(0x11, -1, -1);
+          }
         }
       } else if (cancel != 0) {
         GameAudio_PlaySfx(0x44, NULL, 0, 0);
