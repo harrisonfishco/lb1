@@ -1080,18 +1080,7 @@ void TextResetState_0059ef00(TextResetView *view) {
 // FUNCTION: LEGOBATMAN 0x005a0fa0
 static f32 NuSinApprox(i32 angle);
 
-struct TIMER_s {
-  union {
-    struct {
-      f32 time_elapsed;
-      f32 last_time_elapsed;
-      f32 time_elapsed_mod_seconds;
-    };
-    NUVEC elapsed_components;
-  };
-  i32 update_count;
-};
-typedef struct TIMER_s TIMER;
+#include "../gameapi/timer_unk.h"
 
 void Text_InsertCommasIntoNumber(char *number, char *text, i32 length);
 

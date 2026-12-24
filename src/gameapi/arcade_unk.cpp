@@ -18,18 +18,7 @@ static f32 NuSinApprox(i32 angle);
 // FUNCTION: LEGOBATMAN 0x00648120
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-struct TIMER_s {
-  union {
-    struct {
-      f32 time_elapsed;
-      f32 last_time_elapsed;
-      f32 time_elapsed_mod_seconds;
-    };
-    NUVEC elapsed_components;
-  };
-  i32 update_count;
-};
-typedef struct TIMER_s TIMER;
+#include "timer_unk.h"
 
 i32 Arcade;
 

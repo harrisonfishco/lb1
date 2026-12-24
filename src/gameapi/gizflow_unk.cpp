@@ -116,13 +116,7 @@ typedef struct GIZACTIONDEF { // size 0x8
   GIZACTIONFN action_fn;      // 0x4
 } GIZACTIONDEF;
 
-// TCS layout, from saga-pc legoapi/core/input/timer.h
-typedef struct TIMER_s {        // size 0x10
-  f32 time_elapsed;             // 0x0
-  f32 last_time_elapsed;        // 0x4
-  f32 time_elapsed_mod_seconds; // 0x8
-  u32 update_count;             // 0xc
-} TIMER;
+#include "timer_unk.h"
 
 // TCS layout, from saga-pc legoapi/gizmo/base/gizflow.h
 typedef struct FLOWBOXACTION {     // size 0x10

@@ -1438,12 +1438,7 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32) {
   }
 }
 
-struct TIMER_s {
-  f32 time_elapsed;
-  f32 last_time_elapsed;
-  f32 time_elapsed_mod_seconds;
-  i32 update_count;
-};
+#include "timer_unk.h"
 extern TIMER_s GameTimer;
 // sine of a 16-bit angle (polynomial)
 f32 NuSinUnk005a2970(i32 angle);

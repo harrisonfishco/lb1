@@ -30,18 +30,7 @@ struct MISSIONSAVE_s;
 typedef struct MISSIONDATA_s MISSIONDATA;
 typedef struct MISSIONSAVE_s MISSIONSAVE;
 
-struct TIMER_s {
-  union {
-    struct {
-      f32 time_elapsed;
-      f32 last_time_elapsed;
-      f32 time_elapsed_mod_seconds;
-    };
-    NUVEC elapsed_components;
-  };
-  i32 update_count;
-};
-typedef struct TIMER_s TIMER;
+#include "timer_unk.h"
 
 struct MISSIONSYS_s {
   MISSIONDATA *missions;       // mission table

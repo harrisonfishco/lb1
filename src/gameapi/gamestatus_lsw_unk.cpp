@@ -659,12 +659,7 @@ struct StatusMissionData64d2c0 {
   char pad0[0x10];
   u16 time;
 };
-typedef struct TIMER_s {
-  f32 time_elapsed;
-  f32 last_time_elapsed;
-  f32 time_elapsed_mod_seconds;
-  u32 update_count;
-} TIMER;
+#include "timer_unk.h"
 struct StatusCollect64d2c0 {
   u8 completion_points;
   u8 pad1;

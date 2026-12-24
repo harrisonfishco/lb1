@@ -982,12 +982,7 @@ struct Unk42def0Fl148 {
   char pad0[0x148];
   u32 flags148;
 };
-struct TIMER_s {
-  f32 time_elapsed;
-  f32 last_time_elapsed;
-  f32 time_elapsed_mod_seconds;
-  u32 update_count;
-};
+#include "../gameapi/timer_unk.h"
 struct menu_s;
 struct Unk486120View;
 struct Obj0040f450;

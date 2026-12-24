@@ -41,7 +41,7 @@ public:
 void Unk0070a4c0(i32 a);
 void NuSound3StopRumble(void);
 extern "C" void NewMenuBatte(i32 a, i32 b, i32 c);
-typedef struct TIMER_s TIMER;
+#include "../gameapi/timer_unk.h"
 void ResetTimer(TIMER *timer, f32 reset_time);
 struct nuvec_s;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -481,10 +481,6 @@ extern i32 g_unk00aca438;
 extern f32 MiniKitScale;
 // GLOBAL: LEGOBATMAN 0x00ad10dc
 extern f32 minikittime;
-
-struct TIMER_s {
-  f32 time_elapsed;
-};
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
 // FUNCTION: LEGOBATMAN 0x005be100
