@@ -36,6 +36,11 @@ concurrency:
 jobs:
   triage:
     runs-on: ubuntu-latest
+    # one writer of Alfred's comments at a time, across PRs and with
+    # alfred.yml and claims.yml (alfred.yml says why)
+    concurrency:
+      group: alfred-notes
+      queue: max
     permissions: # the Actions token's, for when there is no App
       contents: write # enable auto-merge
       pull-requests: write # labels, auto-merge

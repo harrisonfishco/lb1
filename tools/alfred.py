@@ -120,6 +120,7 @@ ON_SITE = ("Your work is on `main` as {sha} and on the map at " + SITE + ", cred
 CLOSED = ("Closed without merging, I see. Nothing further is required of you; the door remains open should you "
           "wish to return to it.")
 FOOT = "<sub>Alfred, at your service. I keep this one note current rather than write you several.</sub>"
+TWICE = "I wrote twice here by mistake; [the first note]({url}) is the one I keep current."
 
 EXE_OK = "All in order against the original: {verdict}"
 EXE_BAD = "I regret that main is at odds with the original: {verdict}"
@@ -336,9 +337,9 @@ def is_open(n):
 
 def close(n, said, reason):
     del held()[n]  # its functions are free: no other note counts it
-    mine = my_comment(n)
+    notes = my_comments(n)
     if is_open(n):
-        post(n, mine, [said])
+        post(n, notes, [said])
         write(f"issues/{n}", "PATCH", state="closed", state_reason=reason)
 
 
@@ -381,9 +382,9 @@ def claim(n):
             said += shared + [CLAIM_END]
         said.append(CLAIM_LEAVES.format(n=n))
     said.append(CLAIM_UNTIL.format(until=until, n=n))
-    mine = my_comment(n)
+    notes = my_comments(n)
     if is_open(n):
-        post(n, mine, said)
+        post(n, notes, said)
 
 
 def claims():
@@ -391,17 +392,26 @@ def claims():
         claim(n)
 
 
-def my_comment(n):
-    return next((c for c in api(f"issues/{n}/comments?per_page=100") if c["body"].startswith(MARK)), None)
+def my_comments(n):
+    """The comments on n that carry his mark, his own before anyone's who pasted it, oldest first."""
+    marked = [c for c in api(f"issues/{n}/comments?per_page=100") if c["body"].startswith(MARK)]
+    return sorted(marked, key=lambda c: c["user"]["login"] != BOT)
 
 
-def post(n, mine, said):
-    """Write his one comment on n, or amend it (mine) where it differs."""
+def post(n, notes, said):
+    """Write his one comment on n, or amend it (the first of notes) where it differs. A later one of his own
+    (two runs once wrote at the same time) is cut to a line pointing at the first."""
     body = "\n\n".join([MARK, *said, FOOT])
-    if mine is None:
+    if not notes:
         write(f"issues/{n}/comments", "POST", body=body)
-    elif mine["body"] != body:
-        write(f"issues/comments/{mine['id']}", "PATCH", body=body)
+        return
+    first, *later = notes
+    if first["body"] != body:
+        write(f"issues/comments/{first['id']}", "PATCH", body=body)
+    for c in later:
+        pointer = f"{MARK}\n\n{TWICE.format(url=first['html_url'])}"
+        if c["user"]["login"] == BOT and c["body"] != pointer:
+            write(f"issues/comments/{c['id']}", "PATCH", body=pointer)
 
 
 def ask_review(pr):
@@ -422,12 +432,12 @@ def note(n, credited=False):
     A red `check` is read out on a draft as on any other."""
     pr = settled(n)
     labels = {l["name"] for l in pr["labels"]}
-    mine = my_comment(n)
-    credited = credited or bool(mine and CREDITED in mine["body"])
+    notes = my_comments(n)
+    credited = credited or bool(notes and CREDITED in notes[0]["body"])
     first = "first-time contributor" in labels and pr["user"]["type"] == "User"
     sha = (pr.get("merge_commit_sha") or "")[:7]
     said = [WELCOME.format(who=pr["user"]["login"])] if first else []
-    speak = first or bool(mine)
+    speak = first or bool(notes)
     if pr["merged"]:
         if credited:
             said.append((ON_SITE_FIRST if first else ON_SITE).format(sha=sha) + "\n" + CREDITED)
@@ -459,7 +469,7 @@ def note(n, credited=False):
             said.append(why)
             speak = True
     if speak:
-        post(n, mine, said)
+        post(n, notes, said)
 
 
 def tidy():

@@ -40,6 +40,12 @@ jobs:
       github.event.action != 'labeled' && !contains(github.event.issue.labels.*.name, 'claim') &&
       startsWith(github.event.issue.title, 'claim'))))
     runs-on: ubuntu-latest
+    # one writer of his comments at a time, with pr.yml and claims.yml: he
+    # reads, then writes, and two at once would each write a first one. max:
+    # nothing waiting is dropped for a later one
+    concurrency:
+      group: alfred-notes
+      queue: max
     permissions:
       contents: read
     steps:

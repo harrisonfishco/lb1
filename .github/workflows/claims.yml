@@ -21,6 +21,10 @@ permissions:
 jobs:
   claims:
     runs-on: ubuntu-latest
+    # one writer of Alfred's comments at a time (alfred.yml says why)
+    concurrency:
+      group: alfred-notes
+      queue: max
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
