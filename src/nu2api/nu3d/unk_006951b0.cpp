@@ -6,6 +6,7 @@
 #include "../numath/numtx_api.h"
 #include "../numath/nutrig_unk.h"
 #include "../numath/nuvec4_state.h"
+#include "shader_alloc_unk.h"
 #include <stddef.h>
 
 // FUNCTION: LEGOBATMAN 0x006951b0
@@ -58,27 +59,6 @@ struct NuShaderObject {
   NuShaderObject();
   ~NuShaderObject();
   void AddRef() { refs++; }
-};
-
-struct ShaderCompilerBufferAllocator {
-  char *data;
-  i32 length;
-  i32 capacity;
-  char pad[4];
-  ShaderCompilerBufferAllocator(i32 size, bool owns);
-  ~ShaderCompilerBufferAllocator();
-};
-
-struct VirtualStackAllocator { // size 0x10
-  char *start;
-  char *cursor;
-  char *end;
-  char pad0c[4];
-  void *Alloc(i32 size) {
-    char *memory = (char *)((u32)(cursor + 0xf) & 0xfffffff0);
-    cursor = memory + size;
-    return memory;
-  }
 };
 
 struct Unk69a610VSA;

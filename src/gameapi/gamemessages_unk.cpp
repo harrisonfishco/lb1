@@ -1604,10 +1604,6 @@ GameObject_s *FUN_00448f80(i32 model, NUVEC *position, i32 angle,
 extern i32 g_unk00960568;
 // GLOBAL: LEGOBATMAN 0x0095f730
 extern u32 g_unk0095f730;
-struct CHARCONTEXTINFO {
-  u8 pad0[8];
-  u64 flags; // 0x08
-};
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x00ac6f4c

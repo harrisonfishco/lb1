@@ -331,3 +331,8 @@ extern u32 g_unk00aca1f0;
 extern u8 (*g_unk00ad68ec)(char *name);
 extern u8 *Game_CharacterSave;
 extern void *edgra_page_scene[8];
+
+typedef struct CHARCONTEXTINFO_s {
+  u8 pad0[8];
+  unsigned __int64 flags; // 0x08, 0x10: the context owns the animation
+} CHARCONTEXTINFO;

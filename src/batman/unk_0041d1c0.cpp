@@ -1396,10 +1396,6 @@ void FUN_0041f150(GameObject_s *obj) {
 
 struct CHARCONTEXTINFO_s;
 typedef struct CHARCONTEXTINFO_s CHARCONTEXTINFO;
-struct CHARCONTEXTINFO_s {
-  u8 pad0[8];
-  unsigned __int64 flags; // 0x08
-};
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x0095f740

@@ -1,31 +1,18 @@
 // gameapi/gizmo_sys_unk.cpp: placed by tools/new.py; file name unproven.
 
 #include "../nu2api/nucore/common.h"
+#include "gizmo_unk.h"
 #include <stddef.h>
 
 // LoadGizmoSys (0x5bd2d0) lives in batman/players_unk.cpp with the register
 // statics it calls; saga's body kept here for reference.
 #if 0
-typedef struct GIZMOSYS_s {
-    GIZMOSET *sets;
-    char *error_log;
-    u8 flags;
-} GIZMOSYS;
-
 typedef struct gizmotype_s {
     char name[32];
     char prefix[8];
     GIZMOFNS fns;
     VARIPTR *buffer;
 } GIZMOTYPE;
-
-typedef struct GIZMOSET_s {
-    struct gizmotype_s *type;
-    i32 count;
-    i32 max_count;
-    GIZMO *gizmos;
-    void *unknown;
-} GIZMOSET;
 
 typedef struct GIZMOFNS_s {
     i16 unknown1;
@@ -121,7 +108,7 @@ void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
                     i32 type_id = GizmoGetTypeIDByName(gizmo_sys, gizmo_name);
                     if (data_length > 0 && type_id >= 0 && type_id < gizmotypes->count &&
                         gizmotypes->types[type_id].fns.load_fn != NULL &&
-                        gizmotypes->types[type_id].fns.load_fn(world, gizmo_sys->sets[type_id].unknown) != 0) {
+                        gizmotypes->types[type_id].fns.load_fn(world, gizmo_sys->sets[type_id].data) != 0) {
                         name_length = EdFileReadInt();
                         continue;
                     }
@@ -141,7 +128,7 @@ void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
                 GIZMOSET *set = gizmo_sys->sets;
                 for (i32 type_id = 0; type_id < gizmotypes->count; ++type_id, ++type, ++set) {
                     if (type->fns.post_load_fn != NULL) {
-                        type->fns.post_load_fn(world, set->unknown);
+                        type->fns.post_load_fn(world, set->data);
                     }
                 }
             }

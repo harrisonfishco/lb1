@@ -16,16 +16,6 @@
 struct GIZFLOW_s;
 struct FLOWBOX_s;
 
-typedef struct GIZMOSET_s {
-  struct gizmotype_s *type; // 0x00
-  i32 count;                // 0x04
-  i32 max_count;            // 0x08
-  GIZMO *gizmos;            // 0x0c
-  void *data;               // 0x10
-} GIZMOSET;
-struct GIZMOSYS_s {
-  GIZMOSET *sets; // 0x00
-};
 struct GIZFLOW_s {
   GIZMOSYS_s *gizmo_sys; // 0x00
 };

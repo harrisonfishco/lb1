@@ -7,6 +7,7 @@
 #include "../nu2api/numath/nurand.h"
 #include "gameapi_types.h"
 #include "gameobject_unk.h"
+#include "menu_unk.h"
 
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x005ce6f0
@@ -378,16 +379,6 @@ i32 Cheat_GetRealRedBrickIndex(i32 slot, i32 flag) {
   }
   return slot;
 }
-
-// The fields of the menu MenuDrawExtras reads.
-typedef struct menu_s {
-  u8 pad0[0xa];
-  i16 selected_row; // 0x0a
-  u8 pad0c[0x90 - 0xc];
-  f32 item_scale; // 0x90
-  f32 draw_x;     // 0x94
-  f32 draw_y;     // 0x98
-} MENU;
 
 void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
 

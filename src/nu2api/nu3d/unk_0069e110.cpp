@@ -4,6 +4,7 @@
 #include "../nucore/nustub.h"
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
+#include "shader_alloc_unk.h"
 #include <memory>
 #include <string>
 #include <vector>
@@ -1023,27 +1024,6 @@ extern "C" const char *__fastcall logic_error_what(void *this_,
 
 // SYNTHETIC: LEGOBATMAN 0x006a00d0 LogicErrorLike::`scalar deleting destructor'
 
-struct VirtualStackAllocator { // size 0x10
-  int pad0;
-  int cursor; // 0x4
-  int pad8[2];
-
-  VirtualStackAllocator(void *start, u32 length);
-  ~VirtualStackAllocator();
-};
-
-struct ShaderCompilerBufferAllocator { // size 0x10
-  char *data;                          // 0x0
-  i32 length;                          // 0x4
-  i32 capacity;                        // 0x8
-  u8 owns_memory;                      // 0xc
-
-  ~ShaderCompilerBufferAllocator();
-  ShaderCompilerBufferAllocator(i32 size, bool owns);
-  ShaderCompilerBufferAllocator(VirtualStackAllocator &memory, i32 size);
-  void Resize(i32 size);
-  void AppendBytes(const char *source, i32 count);
-};
 extern "C" void ShaderLexicalClassesInit(void);
 
 void operator delete[](void *p) throw();
@@ -1179,8 +1159,8 @@ struct ShaderParserTextNode {
 void ShaderCompilerParser::AddFlagNode(u8 flag) {
   FlushText();
   VirtualStackAllocator *a = arena;
-  int p = (a->cursor + 3) & ~3;
-  a->cursor = p + 0xc;
+  int p = ((int)a->cursor + 3) & ~3;
+  a->cursor = (u8 *)(p + 0xc);
   ShaderParserTextNode *n;
   if (p != 0) {
     n = (ShaderParserTextNode *)p;
@@ -1208,8 +1188,8 @@ struct ShaderParserValueNode {
 void ShaderCompilerParser::AddValueNode(int value) {
   FlushText();
   VirtualStackAllocator *a = arena;
-  int p = (a->cursor + 3) & ~3;
-  a->cursor = p + 0xc;
+  int p = ((int)a->cursor + 3) & ~3;
+  a->cursor = (u8 *)(p + 0xc);
   ShaderParserValueNode *n;
   if (p != 0) {
     n = (ShaderParserValueNode *)p;
@@ -1270,8 +1250,8 @@ u32 ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *input,
   ShaderLexicalSlice slice(NULL, 0);
   while (((ShaderLexicalReader *)lexical_state)->Next(input, cursor, &slice)) {
     char *token = slice.ArenaCopy(arena);
-    void *memory = (void *)((arena->cursor + 3) & ~3);
-    arena->cursor = (int)memory + sizeof(ShaderConditionNode);
+    void *memory = (void *)(((u32)arena->cursor + 3) & ~3);
+    arena->cursor = (u8 *)memory + sizeof(ShaderConditionNode);
     ShaderConditionNode *node =
         new (memory) ShaderConditionNode(token, NULL, NULL);
     if (current == NULL) {
@@ -1349,8 +1329,8 @@ void ShaderCompilerParser::AddTextNode(const char *text) {
   FlushText();
   char *s = ShaderCloneArenaString(text, arena);
   VirtualStackAllocator *a = arena;
-  int p = (a->cursor + 3) & ~3;
-  a->cursor = p + 0xc;
+  int p = ((int)a->cursor + 3) & ~3;
+  a->cursor = (u8 *)(p + 0xc);
   ShaderParserStrNode *n;
   if (p != 0) {
     n = (ShaderParserStrNode *)p;
@@ -1381,8 +1361,8 @@ void ShaderCompilerParser::AddCmdNode(int a, int b, const char *text) {
   FlushText();
   char *s = ShaderCloneArenaString(text, arena);
   VirtualStackAllocator *v = arena;
-  int p = (v->cursor + 3) & ~3;
-  v->cursor = p + 0x14;
+  int p = ((int)v->cursor + 3) & ~3;
+  v->cursor = (u8 *)(p + 0x14);
   ShaderParserCmdNode *n;
   if (p != 0) {
     n = (ShaderParserCmdNode *)p;
@@ -1743,8 +1723,8 @@ void ShaderCompilerParser::FlushText() {
     v->cursor += n;
     memcpy(data, *(void **)((char *)this + 0x124), n);
     v = arena;
-    int p = (v->cursor + 3) & ~3;
-    v->cursor = p + 0x10;
+    int p = ((int)v->cursor + 3) & ~3;
+    v->cursor = (u8 *)(p + 0x10);
     ShaderParserBlobNode *node;
     if (p != 0) {
       node = (ShaderParserBlobNode *)p;

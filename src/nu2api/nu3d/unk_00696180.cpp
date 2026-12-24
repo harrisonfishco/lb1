@@ -33,23 +33,8 @@ void Unk_InlineUser_00696240(i32 *v, i32 lo, i32 hi) {
   v[2] = Unk_00696240(v[2], lo, hi);
 }
 
+#include "shader_alloc_unk.h"
 #include <string.h>
-
-// TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
-struct VirtualStackAllocator { // size 0x10
-  u8 owns_memory;              // 0x0
-  u8 *cursor;                  // 0x4
-  u8 *end;                     // 0x8
-  u8 *base;                    // 0xc
-  VirtualStackAllocator();
-  VirtualStackAllocator(i32);
-  VirtualStackAllocator(void *, u32);
-  VirtualStackAllocator(VirtualStackAllocator &, u32);
-  ~VirtualStackAllocator();
-  void setExternalMemoryPool(void *, u32);
-  void TakeFrom(VirtualStackAllocator &parent, u32 size);
-  i32 GetUsed2() const;
-};
 
 // TCS layout, from saga-pc nu2api/nu3d/nushaderobject.h
 struct PC_SHADER_PARAMETER_LOCAL { // size 0xc
@@ -1257,19 +1242,6 @@ struct ShaderCompilerState {
   i32 arg_a74;
   const char *suffix;
   void SetTypeArgs(i32 new_type, i32 a, i32 b);
-};
-
-struct ShaderCompilerBufferAllocator {
-  char *data;
-  i32 length;
-  i32 capacity;
-  char pad[4];
-  ~ShaderCompilerBufferAllocator();
-  void Resize(i32 n);
-  void AppendChar(char value);
-  char *TerminatedText();
-  void Append(const char *str);
-  ShaderCompilerBufferAllocator &AppendStr(const char *str);
 };
 
 // FUNCTION: LEGOBATMAN 0x00697b00

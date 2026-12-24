@@ -7,6 +7,7 @@
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
 #include "nucamera.h"
+#include "shader_alloc_unk.h"
 #include <string.h>
 
 // FUNCTION: LEGOBATMAN 0x0069cae0
@@ -95,22 +96,6 @@ void FUN_0069cb00(ShaderParamTableView *shader, Unk0069cb00Material *material) {
   g_unk00ad4240 = material;
   g_unk0099dad8 = nuapi.frame_count;
 }
-
-// TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
-struct VirtualStackAllocator { // size 0x10
-  u8 owns_memory;              // 0x0
-  u8 *cursor;                  // 0x4
-  u8 *end;                     // 0x8
-  u8 *base;                    // 0xc
-  VirtualStackAllocator();
-  VirtualStackAllocator(i32);
-  VirtualStackAllocator(void *, u32);
-  VirtualStackAllocator(VirtualStackAllocator &, u32);
-  ~VirtualStackAllocator();
-  void setExternalMemoryPool(void *, u32);
-  void TakeFrom(VirtualStackAllocator &parent, u32 size);
-  i32 GetUsed2() const;
-};
 
 // TCS layout, from saga-pc gamelib/util/CRC16.h
 
@@ -228,11 +213,6 @@ static char ShaderLexicalClasses[256] = {0};
 static inline bool IsDigitChar(char c) {
   return (ShaderLexicalClasses[(u8)c] & SHADER_CHAR_DIGIT) != 0;
 }
-
-struct ShaderCompilerBufferAllocator {
-  char *data;
-  i32 length;
-};
 
 // FUNCTION: LEGOBATMAN 0x0069cee0
 bool __stdcall ShaderLexicalReaderNext(ShaderCompilerBufferAllocator *input,

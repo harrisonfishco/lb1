@@ -1106,11 +1106,6 @@ struct Unk0062d160Obj {
   u8 pad15c2[0x1648 - 0x15c2];
 };
 
-struct CHARCONTEXTINFO_s {
-  u8 pad0[8];
-  unsigned __int64 flags; // 0x08
-};
-
 // GLOBAL: LEGOBATMAN 0x00ab3648
 extern i32 HIGHGAMEOBJECT;
 // GLOBAL: LEGOBATMAN 0x00ab364c

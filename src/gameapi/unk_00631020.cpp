@@ -44,6 +44,7 @@ struct Unk631040Obj {
 };
 #include "../nu2api/numath/nuvec.h"
 #include "../nu2api/numath/nuvec_api.h"
+#include "gameapi_types.h"
 
 // FUNCTION: LEGOBATMAN 0x00631040
 void Unk631040(Unk631040Obj *obj, f32 *m, nuvec_s *out) {
@@ -490,10 +491,6 @@ i32 FUN_00631670(Unk631670Obj *a, Unk631670Obj *b) {
   return 0;
 }
 
-struct CHARCONTEXTINFO_s {
-  u8 pad0[8];
-  unsigned __int64 flags;
-};
 typedef struct CHARCONTEXTINFO_s CHARCONTEXTINFO;
 extern CHARCONTEXTINFO *CInfo;
 // GLOBAL: LEGOBATMAN 0x009ca8cc

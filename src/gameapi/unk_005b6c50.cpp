@@ -899,18 +899,6 @@ void GizObstacle_ShakeUnk005b8370(void) {
   GameCam_NewShake(g_unk0095f624, 1.0f, 1.0f, 1.0f);
 }
 
-typedef struct GIZMOSET_s {
-  void *type;    // 0x00
-  i32 count;     // 0x04
-  i32 max_count; // 0x08
-  GIZMO *gizmos; // 0x0c
-  void *data;    // 0x10
-} GIZMOSET;
-
-struct GIZMOSYS_s {
-  GIZMOSET *sets; // 0x00
-};
-
 // GLOBAL: LEGOBATMAN 0x0095ff68
 extern void (*GizObstacleUpdateFns[])(GIZOBSTACLE *obstacle);
 // GLOBAL: LEGOBATMAN 0x0095fd20

@@ -622,18 +622,6 @@ void GizDigs_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
     dig->flags &= ~0x200000;
 }
 
-typedef struct GIZMOSET_s {
-  void *type;    // 0x00
-  i32 count;     // 0x04
-  i32 max_count; // 0x08
-  GIZMO *gizmos; // 0x0c
-  void *data;    // 0x10
-} GIZMOSET;
-
-struct GIZMOSYS_s {
-  GIZMOSET *sets; // 0x00
-};
-
 struct DigDebrisEntry {
   i32 effect; // 0x00
   u8 pad4[0x14 - 4];

@@ -1221,10 +1221,6 @@ void TakeOverGameObject(struct GameObject_s *rider,
   }
 }
 
-typedef struct CHARCONTEXTINFO_s {
-  u8 pad0[8];
-  unsigned __int64 flags; // 0x08
-} CHARCONTEXTINFO;
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO *CInfo;
 

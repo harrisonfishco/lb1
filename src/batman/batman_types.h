@@ -11,11 +11,6 @@ struct AIAreaOwner_s {
   AIAREA_s *areas; // 0x244
 };
 
-typedef struct CHARCONTEXTINFO_s {
-  u8 pad0[8];
-  unsigned __int64 flags; // 0x08, 0x10: the context owns the animation
-} CHARCONTEXTINFO;
-
 class InputRemapClass {
 public:
   u8 pad_0x0[0x1];

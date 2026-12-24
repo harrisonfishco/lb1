@@ -4,49 +4,11 @@
 #include "../numath/nuinline_unk.h"
 #include "../numath/nutrig_unk.h"
 #include "nu3d_types.h"
+#include "shader_alloc_unk.h"
 #include <new>
 #include <stddef.h>
 #include <string.h>
 #include <string>
-
-// TCS layout, from saga-pc gamelib/util/CRC16.h
-struct ShaderCompilerBufferAllocator { // size 0x10
-  char *data;                          // 0x0
-  i32 length;                          // 0x4
-  i32 capacity;                        // 0x8
-  u8 owns_memory;                      // 0xc
-  ShaderCompilerBufferAllocator(i32, bool);
-  ShaderCompilerBufferAllocator(VirtualStackAllocator &, i32);
-  ~ShaderCompilerBufferAllocator();
-  char *CopyText();
-  void Resize(i32);
-  void AppendBytes(const char *, i32);
-  i32 Find(const char *text, i32 start);
-  bool MatchesAt(i32 start, const char *text);
-  void OverwriteText(i32 start, const char *text);
-  void WriteBytes(i32 offset, const void *source, i32 count);
-  void AppendText(const char *);
-  ShaderCompilerBufferAllocator &operator<<(const char *);
-  ShaderCompilerBufferAllocator &operator<<(i32);
-  void AppendInt(i32);
-  void AppendSlice(const ShaderLexicalSlice &slice);
-  ShaderCompilerBufferAllocator &operator<<(const ShaderLexicalSlice &slice);
-  void AppendChar(char value);
-  char *TerminatedText();
-
-  i32 GetLength() { return length; }
-
-  char *GetData() { return data; }
-
-  void Clear() { length = 0; }
-
-  void SetLength(i32 new_length) {
-    if (capacity < new_length) {
-      Resize(new_length);
-    }
-    length = new_length;
-  }
-};
 
 // FUNCTION: LEGOBATMAN 0x0069d2f0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
@@ -149,22 +111,6 @@ i32 ShaderLexicalTokenPredicate::IsSpecialToken(const char *token) {
   return (ShaderLexicalClasses[(u8)token[0]] & SHADER_CHAR_OPERATOR) != 0 ||
          strcmp(token, "defined") == 0;
 }
-
-// TCS layout, from saga-pc gamelib/util/gamelib_util_types.h
-struct VirtualStackAllocator { // size 0x10
-  u8 owns_memory;              // 0x0
-  u8 *cursor;                  // 0x4
-  u8 *end;                     // 0x8
-  u8 *base;                    // 0xc
-  VirtualStackAllocator();
-  VirtualStackAllocator(i32);
-  VirtualStackAllocator(void *, u32);
-  VirtualStackAllocator(VirtualStackAllocator &, u32);
-  ~VirtualStackAllocator();
-  void setExternalMemoryPool(void *, u32);
-  void TakeFrom(VirtualStackAllocator &parent, u32 size);
-  i32 GetUsed2() const;
-};
 
 // TCS layout, from saga-pc gamelib/util/CRC16.h
 

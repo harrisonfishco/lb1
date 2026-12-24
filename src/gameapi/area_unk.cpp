@@ -258,10 +258,6 @@ static void FUN_005f6eb0(Unk5f6eb0Obj *o) {
 
 extern f32 FRAMETIME;
 
-struct CHARCONTEXTINFO_s {
-  u8 pad0[8];
-  unsigned __int64 flags; // 0x08
-};
 // GLOBAL: LEGOBATMAN 0x0094176c
 extern CHARCONTEXTINFO_s *CInfo;
 // GLOBAL: LEGOBATMAN 0x00ab3648

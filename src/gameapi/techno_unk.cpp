@@ -355,14 +355,6 @@ void FUN_005a7e40(TechnoArrayWorld_005a7e40 *world) {
   }
 }
 
-struct GIZMOTYPE_005a81a0 {
-  char name[0xa0]; // 0x00, type name first
-};
-struct GIZMOTYPES_s {
-  i32 count;                 // 0x00
-  i32 unk4;                  // 0x04
-  GIZMOTYPE_005a81a0 *types; // 0x08
-};
 // GLOBAL: LEGOBATMAN 0x00ab07f4
 extern GIZMOTYPES_s *gizmotypes;
 extern u32 g_unk0095f730;

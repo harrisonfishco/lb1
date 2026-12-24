@@ -12,27 +12,10 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_00698530(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
+#include "shader_alloc_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
-
-class ShaderCompilerBufferAllocator {
-public:
-  ShaderCompilerBufferAllocator(i32 size, bool owns);
-  ~ShaderCompilerBufferAllocator();
-  void Resize(i32 size);
-  void AppendBytes(const char *source, i32 count);
-  char *CopyTerminated();
-  i32 Find(const char *text, i32 start);
-  bool MatchesAt(i32 start, const char *text);
-  void OverwriteText(i32 start, const char *text);
-  void WriteBytes(i32 offset, const void *source, i32 count);
-
-  void *buffer;   // 0x0
-  i32 length;     // 0x4
-  i32 capacity;   // 0x8
-  u8 owns_buffer; // 0xc
-};
 
 struct Unk699cc0Varip {
   char pad0[4];
@@ -316,12 +299,6 @@ public:
   Unk699740Out *active_output; // 0xa8c
 };
 
-struct VirtualStackAllocator { // size 0x10
-  u8 owns_memory;
-  u8 *cursor; // 0x4
-  u8 *end;
-  u8 *base;
-};
 char *ShaderCloneArenaString(const char *source, VirtualStackAllocator *arena);
 struct ShaderSourceNode { // size 0x24
   char pad0[0x24];
@@ -895,25 +872,25 @@ Unk699cc0::Unk699cc0(Unk699cc0Varip *buf, i32 size) {
 
 // FUNCTION: LEGOBATMAN 0x00699d00
 ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
-  if (buffer != NULL && owns_buffer) {
-    free(buffer);
-    buffer = NULL;
+  if (data != NULL && owns_memory) {
+    free(data);
+    data = NULL;
   }
 }
 
 // FUNCTION: LEGOBATMAN 0x00699c90
 ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size,
                                                              bool owns) {
-  buffer = malloc(size);
+  data = (char *)malloc(size);
   capacity = size;
-  owns_buffer = owns;
+  owns_memory = owns;
   length = 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00699d20
 char *ShaderCompilerBufferAllocator::CopyTerminated() {
   char *copy = new char[length + 1];
-  memcpy(copy, buffer, length);
+  memcpy(copy, data, length);
   copy[length] = 0;
   return copy;
 }
@@ -922,9 +899,9 @@ char *ShaderCompilerBufferAllocator::CopyTerminated() {
 void ShaderCompilerBufferAllocator::Resize(i32 size) {
   char *memory = new char[size];
   i32 copied = length < size ? length : size;
-  memcpy(memory, buffer, copied);
-  delete[] (char *)buffer;
-  buffer = memory;
+  memcpy(memory, data, copied);
+  delete[] data;
+  data = memory;
   capacity = size;
   if (length > size) {
     length = size;
@@ -936,14 +913,14 @@ void ShaderCompilerBufferAllocator::AppendBytes(const char *source, i32 count) {
   if (length + count > capacity) {
     Resize((3 * (length + count)) / 2);
   }
-  strncpy((char *)buffer + length, source, count);
+  strncpy(data + length, source, count);
   length += count;
 }
 
 // FUNCTION: LEGOBATMAN 0x00699e20
 i32 ShaderCompilerBufferAllocator::Find(const char *text, i32 start) {
   const char *match = text;
-  char *cursor = (char *)buffer + start;
+  char *cursor = data + start;
   for (; start < length; ++start, ++cursor) {
     if (*match == 0) {
       return start - (match - text);
@@ -961,7 +938,7 @@ i32 ShaderCompilerBufferAllocator::Find(const char *text, i32 start) {
 
 // FUNCTION: LEGOBATMAN 0x00699e70
 bool ShaderCompilerBufferAllocator::MatchesAt(i32 start, const char *text) {
-  char *cursor = (char *)buffer + start;
+  char *cursor = data + start;
   for (; start < length && *text != 0; ++start, ++cursor, ++text) {
     if (*cursor != *text) {
       return false;
@@ -972,7 +949,7 @@ bool ShaderCompilerBufferAllocator::MatchesAt(i32 start, const char *text) {
 
 // FUNCTION: LEGOBATMAN 0x00699eb0
 void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
-  char *cursor = (char *)buffer + start;
+  char *cursor = data + start;
   for (; start < length && *text != 0; ++start, ++cursor, ++text) {
     *cursor = *text;
   }
@@ -981,5 +958,5 @@ void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
 // FUNCTION: LEGOBATMAN 0x00699ee0
 void ShaderCompilerBufferAllocator::WriteBytes(i32 offset, const void *source,
                                                i32 count) {
-  memcpy((char *)buffer + offset, source, count);
+  memcpy(data + offset, source, count);
 }

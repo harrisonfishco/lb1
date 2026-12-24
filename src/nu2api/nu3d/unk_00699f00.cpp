@@ -13,6 +13,7 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 // matched.
 void Unk_InlineUser_00699f00(f32 *v, f32 a, i32 i) { NuVec4Set(v, a, a, a, a); }
 
+#include "shader_alloc_unk.h"
 #include <string.h>
 
 struct Unk_0069a240 {
@@ -74,20 +75,12 @@ void Unk_00699f50::FUN_00699f50(i32 v) {
   AppendBytes(buf, strlen(buf));
 }
 
-struct ShaderCompilerBufferAllocator {
-  char *data;
-  i32 len; // 0x4
-  i32 cap; // 0x8
-  void Resize(i32 size);
-  void SetLength(i32 n);
-};
-
 // FUNCTION: LEGOBATMAN 0x00699fb0
 void ShaderCompilerBufferAllocator::SetLength(i32 n) {
-  if (cap < n) {
+  if (capacity < n) {
     Resize(n);
   }
-  len = n;
+  length = n;
 }
 
 struct Unk_00699fd0 {
