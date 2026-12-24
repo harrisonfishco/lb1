@@ -8,9 +8,9 @@ section 1 (including `make hooks`) and work inside `nix develop`.
 
 ```
 make next                      # todo functions most ready to match, and why
-tools/lb.py row 0x6dc300       # everything to know: brief, file, types, note, twin's body, asm
+tools/lb.py row 0x6dc300       # everything to know: brief, file, types, note, twin's body, asm (--body: ours too)
                                # write it, in address order in its file
-tools/lb.py why 0x6dc300       # score, what to fix first, source line of each differing spot
+tools/lb.py why 0x6dc300       # score, what to fix first, the differing spots by source line
 make match FUNC=0x6dc300       # the verdict: says matched
 tools/lb.py end src/FILE.cpp   # before the commit: neighbours, call targets, format
 ```
@@ -64,7 +64,9 @@ cannot check which global or callee you used.
 - Only registers, stack slots or order differ? Before spending thought, run
   `tools/permute.py 0x...` and `tools/permute.py --each copy_tail,reload 0x...`.
   They write `build/permute/<addr>.patch` and leave `src/` alone. A higher
-  score is a lead, not a match.
+  score is a lead, not a match. Why the compiler chose so:
+  `tools/c2trace.py registers|slots|operands 0x...`; with `--variants` it reads
+  spellings like `tools/spell.py` and prints what each one changes.
 
 Changed a shared header or struct? Run a full `make match`.
 

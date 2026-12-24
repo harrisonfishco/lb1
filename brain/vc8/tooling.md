@@ -55,4 +55,6 @@ Which tool for which step: [`docs/agents.md`](../../docs/agents.md).
   `tools/c2trace.py registers|slots|operands 0x...` traces c2.dll's own
   choices (gdb under wibo); `slots --retail` puts the original's frame next
   to ours (0x004ddc80), and `slots --swap A B` says which reference count
-  changes would exchange two slots.
+  changes would exchange two slots. `registers --brief NAME NAME@LINE` prints
+  only those variables; `--variants` (any view) reads spellings from stdin
+  like `tools/spell.py` and prints what each one changes in the report.

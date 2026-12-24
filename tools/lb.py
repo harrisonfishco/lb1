@@ -2,10 +2,11 @@
 """One call per step of matching a function; works from any directory, in or out of `nix develop`.
 
     tools/lb.py row 0xADDR [0x...]     all there is to know before writing: brief, note, twin, disassembly
+                                       (--body: and the body src/ has now)
     tools/lb.py puzzle 0xADDR [0x...]  the same for a stub that is almost there: our body, its spots, lookalikes
     tools/lb.py page 0xADDR N [puzzle] page N of a `row` (or `puzzle`) that did not fit in one output
-    tools/lb.py why 0xADDR [0x...]     score, structural distance, idiom tags, differing spots with the source lines
-    tools/lb.py more 0xADDR            the spots `why` had no room for
+    tools/lb.py why 0xADDR [0x...]     score, structural distance, idiom tags, the differing spots by source line
+                                       (--all: every one; after an edit, what changed comes first)
     tools/lb.py asm 0xADDR [FROM [TO]] the original's instructions from offset to offset, as `why` numbers them
     tools/lb.py def [FILE] NAME...     the types, functions, globals and macros of those names, whole
     tools/lb.py end FILE...            manifest line, bad relocations, clang-format
@@ -15,6 +16,7 @@ our own once tools/siblings.py has. How to work with it: docs/agents.md.
 """
 import contextlib
 import csv
+import difflib
 import functools
 import hashlib
 import importlib.util
@@ -26,10 +28,12 @@ import shutil
 import signal
 import subprocess
 import sys
+import textwrap
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
 MAIN = Path(subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT,
                            capture_output=True, text=True).stdout.strip() or ROOT / ".git").parent
 SAGA_PC = next((p for p in (Path(os.environ.get("SAGA_PC", ROOT / "ref/saga-pc")), MAIN / "ref/saga-pc") if (p / "src").exists()),
@@ -96,8 +100,10 @@ def tsv_row(addr):
         out["file"] = str(here.relative_to(ROOT))
     elif m := re.search(r"^  file: (src/\S+)", facts(addr), re.M):
         out["file"] = m[1]
-    if "size" not in out and (m := re.search(r"  (\d+) B  \[", facts(addr))):
-        out["size"] = m[1]
+    if "size" not in out:
+        import match  # needs the devshell's packages, so not at the top
+        if size := match.orig_sizes().get(addr):
+            out["size"] = str(size)
     return out
 
 
@@ -269,7 +275,7 @@ def volatiles(path, body):
     return "\n### volatile over there, so also in ours\n" + "\n".join(out) if out else ""
 
 
-def place(addr, file):
+def place(addr, file, body):
     """Where the row goes, or is, in its file."""
     path = ROOT / file
     if not file or not path.exists():
@@ -280,6 +286,8 @@ def place(addr, file):
     out = f"{path} ({len(lines)} lines)"
     if here:
         nxt = min((n for _, n, _ in marks if n > here[0]), default=len(lines) + 1)
+        if not body:
+            return f"{out}: {here[1]} at line {here[0]} to {nxt - 1} (`row --body` prints it)"
         return f"{out}: {here[1]} at line {here[0]}\n" + "\n".join(lines[here[0] - 1:min(nxt - 1, here[0] + 150)])
     before = max((m for m in marks if m[0] < addr), default=None)
     after = min((m for m in marks if m[0] > addr), default=None)
@@ -469,7 +477,7 @@ def row(addr):
     brief = [l if l.startswith("  literals") else l[:160] for l in literals(facts(addr), CODE.get(addr, "")).splitlines()]
     note = ROOT / f"brain/fn/{addr:08x}.md"
     print("\n".join(brief[:45]))
-    print("\n## file\n" + place(addr, r.get("file", "")))
+    print("\n## file\n" + place(addr, r.get("file", ""), BODY))
     if note.exists():
         print("\n## note\n" + note.read_text()[:5000])
     types, at = outline(r.get("file", ""))
@@ -516,12 +524,14 @@ def permuted(addr):
 def puzzle(addr):
     """A stub that is almost there: our body, its spots, and matched functions that have the original's code there."""
     r = tsv_row(addr)
-    print(re.split(r"(?<=\n})\n", place(addr, r.get("file", "")))[0])
+    print(re.split(r"(?<=\n})\n", place(addr, r.get("file", ""), True))[0])
     note = ROOT / f"brain/fn/{addr:08x}.md"
     if note.exists():
         print("\n## note\n" + note.read_text()[:2500])
-    print("\n## where ours differs from the original\n" + spots(addr)[:SHOWN])
-    targets(addr)
+    got = spots(addr)
+    print("\n## where ours differs from the original\n" + (got if isinstance(got, str) else "\n".join(render(got, {}, 10**6))))
+    for line in targets(addr):
+        print(line)
     permuted(addr)
     print("\n## matched functions with the original's instructions at those spots\n" + tool("like", f"{addr:#x}", keep=5000))
     rounds = Rounds(addr)
@@ -550,12 +560,17 @@ def pages(addr, what, text=None):
 
 
 def rows(addrs, show=row):
+    """Runs `row` or `puzzle`, keeps the output for `page` and returns its pages."""
     load(addrs)
     with contextlib.redirect_stdout(io.StringIO()) as buf:
         for a in addrs:
             show(a)
     what = show.__name__
-    got = pages(addrs[0], what, buf.getvalue())
+    return pages(addrs[0], what, buf.getvalue())
+
+
+def first(addrs, show=row):
+    got, what = rows(addrs, show), show.__name__
     print(got[0], end="")
     if len(got) > 1:
         print(f"[page 1 of {len(got)}. Get the rest now, one call each, all in one response: "
@@ -586,9 +601,6 @@ def score(addr):
     return out, float(m[1]) if m else 0.0
 
 
-SHOWN = 9000
-
-
 def structure(addr):
     """(fingerprint.py's distance, None if it gave none; what it says to print of it).
     Its lines come in the order to fix them; the mnemonic counts are left to the spots."""
@@ -604,25 +616,28 @@ def structure(addr):
 
 def why(addr):
     rounds = Rounds(addr)
+    before = rounds.known.get("spots", {})
     if not rounds.settle() and rounds.known["scores"]:
-        out = spots(addr)
-        print("the file has not changed since your last look, so this is no new round; the same spots again:\n" + out[:SHOWN]
-              + (f"\n[cut: `lb.py more {addr:#x}` has the rest]" if len(out) > SHOWN else ""))
+        got = spots(addr)
+        print("the file has not changed since your last look, so this is no new round; the same spots again:\n"
+              + (got if isinstance(got, str) else "\n".join(render(got, {}, MOST - 1))))
         return
     line, pct = score(addr)
-    print(line)
+    out = [f"{line}  {tsv_row(addr).get('file', '')}"]
     if pct and pct < 100:
         distance, shape = structure(addr)
         if distance is None:
             distance = (rounds.known.get("distances") or [0])[-1]
-        print(shape)
-        print(rounds.verdict(pct, distance))
+        out += capped(shape.splitlines(), 7, "structure lines")
+        out += rounds.verdict(pct, distance).splitlines()
     if "fine" in rounds.known:
         now = [a for a in broken(str(rounds.src.relative_to(ROOT))) if a in rounds.known["fine"]]
         if now:
-            print("YOUR EDIT BROKE A NEIGHBOUR that matched before: " + " ".join(now))
-    rounds.save()
+            out.append("YOUR EDIT BROKE A NEIGHBOUR that matched before: " + " ".join(now))
+    print("\n".join(out))
     if pct == 100:  # the score does not see which global or callee an instruction uses
+        rounds.known.pop("spots", None)
+        rounds.save()
         if bad := [l for l in tool("reloccheck", rounds.src.relative_to(ROOT), keep=10**6).splitlines() if l.startswith(f"BAD  {addr:08x}+")]:
             print("NOT DONE, a wrong global or callee:\n" + "\n".join(bad))
         elif any(m and m[1] == "STUB" and int(m[2], 16) == addr for m in map(MARK.match, rounds.src.read_text(errors="replace").splitlines())):
@@ -632,58 +647,227 @@ def why(addr):
                 print("NOT DONE: the instructions agree and the bytes do not; look at the order of the `case`s"
                       " (the jump table) and at constant data")
         return
-    out = spots(addr)
-    print(out[:SHOWN] + (f"\n[cut: fix these first; `lb.py more {addr:#x}` has the rest]" if len(out) > SHOWN else ""))
-    if pct and pct >= 70:
-        targets(addr)
+    got = spots(addr)
+    if isinstance(got, str):  # no spots to show: the instructions agree, or whyline.py failed
+        rounds.save()
+        print("\n".join([got, *(targets(addr) if pct and pct >= 70 else [])]))
+        return
+    wrong = []  # with instructions missing or spare the alignment is off and every other target "wrong"
+    if pct >= 70 and got["counts"][0] == got["counts"][1]:
+        wrong = targets(addr)
+    print("\n".join(render(got, before, MOST - len(out) - len(wrong))))
+    if wrong:
+        print("\n".join(wrong))
+    rounds.known["spots"] = signatures(got["spots"])
+    rounds.save()
 
 
 def targets(addr):
+    """The lines that say which callees, globals and constants are wrong."""
     bad = [l for l in tool("targets", f"{addr:#x}", keep=40000).splitlines() if l.startswith("WRONG")]
-    if bad:
-        print("\nno score shows these, and they must be right too (calls out of order often mean blocks out of order):\n" + "\n".join(bad[:8])
-              + (f"\n... {len(bad) - 8} more: `tools/targets.py {addr:#x}`" if len(bad) > 8 else ""))
-
-
-def more(addr):
-    rest = spots(addr)[SHOWN:]
-    print((rest[:11000] or "`why` showed every spot") + ("\n[cut again: fix these first]" if len(rest) > 11000 else ""))
+    if not bad:
+        return []
+    return ["no score shows these, and they must be right too (calls out of order often mean blocks out of order):",
+            *capped(bad, 6, f"(`tools/targets.py {addr:#x}`)")]
 
 
 def asm(addr, start="0", stop="ffffffff"):
     start, stop = (int(x.lstrip("+"), 16) for x in (start, stop))
-    out, size = [], 0
-    for m in re.finditer(r"^([0-9a-f]{8})  [0-9a-f]+ +(\S.*)", tool("disasm", f"{addr:#x}", keep=10**6), re.M):
+    listing = tool("disasm", f"{addr:#x}", keep=10**6)
+    out, size, cut = [], 0, None
+    for m in re.finditer(r"^([0-9a-f]{8})  [0-9a-f]+ +(\S.*)", listing, re.M):
         at = int(m[1], 16) - addr
         if start <= at <= stop:
             jump = re.fullmatch(r"(j\w+) 0x([0-9a-f]+)", m[2])
             line = f"{at:x} " + (f"{jump[1]} +{int(jump[2], 16) - addr:#x}" if jump else m[2].replace("dword ptr ", ""))
-            if (size := size + len(line) + 1) > 11000:
-                out.append(f"[cut: go on with `lb.py asm {addr:#x} {at:x}`]")
-                break
-            out.append(line)
+            if cut is None and (size := size + len(line) + 1) > 11000:
+                cut = at
+            if cut is None:
+                out.append(line)
+            last = at
     print("\n".join(out))
+    if cut is not None:
+        print(f"[cut: +{cut:x} to +{last:x} left out: go on with `lb.py asm {addr:#x} {cut:x}`]")
+    if "Traceback" in listing:
+        print("[INCOMPLETE: tools/disasm.py died here]\n" + listing[listing.index("Traceback"):][-1500:])
+
+
+MOST = 38  # lines of `why` without --all: agents read every one, every round
+WIDTH = 110
+ALL = BODY = False  # --all, --body
+
+REGISTER = re.compile(r"\b(e?(?:ax|bx|cx|dx|si|di|bp)|[abcd][lh])\b")
+STACK = re.compile(r"\[e[sb]p(?:\+e\w\w(?:\*\d)?)?([+-](?:0x[0-9a-f]+|\d+))?\]")
+ROW = re.compile(r"\s*(\*?)\s*([0-9a-f]+) (.*?)\s*$")
+
+
+def full(register):
+    """The 32-bit register that `cl`, `cx` and `ecx` are parts of."""
+    return f"e{register[0]}x" if register[-1] in "lh" else register if len(register) == 3 else "e" + register
 
 
 def spots(addr):
+    """What whyline.py found: its hints, the instruction counts, the stack slots and the spots, or why it failed."""
     out = tool("whyline", f"{addr:#x}", keep=10**6)
     if errors := [l for l in out.splitlines() if re.search(r": (?:fatal )?error C\d+", l)]:  # not below pages of warnings
-        return "\n".join(errors)
+        return "\n".join(errors[:10])
     out = re.sub(r"\bdword ptr \[", "[", out)
     out = re.sub(r"\b([bwq])(?:yte|ord|word) ptr \[", r"\1[", out)
     out = re.sub(r" ([+*-]) (?=[^\[\]\n]*\])", r"\1", out)
-    out = re.sub(r" {2,}\|", " |", out)
-    out, slots, moved = out.partition("\n== locals by stack slot")
-    head, *found = re.split(r"\n(?=== spot )", "\n".join(l for l in out.splitlines() if l.strip()))
-    head += slots + moved
-    noise = [s for s in found if "(regstack)" in s.split("\n", 1)[0]]
-    if len(out) > SHOWN and 0 < len(noise) < len(found):  # real differences first; registers follow from them
-        found = [s for s in found if s not in noise] + ["== only registers or stack slots differ, one line per spot:"]
-        for s in noise:
-            pair = next((l for l in s.splitlines()[1:] if "*" in l), "")
-            line = re.search(r"-> (\S+:\d+):", s)
-            found.append(" ".join(pair.split()) + (f"  -> {line[1]}" if line else ""))
-    return "\n".join([head, *found])
+    count = re.search(r"^\d+ differing spots \(original (\d+) instructions, ours (\d+)\)", out, re.M)
+    if not count:
+        return out[-1500:]
+    out, _, slots = out.partition("\n== locals by stack slot")
+    found = []
+    for part in re.split(r"\n(?=== spot )", out)[1:]:
+        lines = part.splitlines()
+        head = re.match(r"== spot \d+ \((.*)\) original \+0x([0-9a-f]+) / ours \+0x([0-9a-f]+)", lines[0])
+        spot = {"tag": head[1], "at": int(head[2], 16), "ours_at": int(head[3], 16), "t": [], "o": [], "src": []}
+        for line in lines[1:]:
+            if m := re.match(r"  -> (?:(.*?):)?(\d+): (.*)", line):
+                spot["src"].append((m[1] or "", int(m[2]), m[3]))
+            elif " |" in line:
+                for cell, side in zip(line.split(" |", 1), ("t", "o")):
+                    if (m := ROW.match(cell)) and m[1]:
+                        spot[side].append((int(m[2], 16), m[3]))
+        found.append(spot)
+    hints = [l for l in out.splitlines() if l.startswith("hint:")]
+    slots = [" ".join(l.split()) for l in slots.splitlines() if re.match(r"  [+-]0x", l)]
+    return {"counts": (int(count[1]), int(count[2])), "hints": hints, "slots": slots, "spots": found}
+
+
+def cause(spot):
+    """What a spot that differs only in registers or stack offsets comes from."""
+    registers, shifts = set(), set()
+    for (_, a), (_, b) in zip(spot["t"], spot["o"]):
+        registers |= {tuple(sorted((full(x), full(y)))) for x, y in zip(REGISTER.findall(a), REGISTER.findall(b)) if full(x) != full(y)}
+        shifts |= {int(x or "0", 0) - int(y or "0", 0) for x, y in zip(STACK.findall(a), STACK.findall(b)) if x != y}
+    parts = [f"{a}<->{b}" for a, b in sorted(registers)]
+    if shifts:
+        parts.append("stack slot, original = ours " + ", ".join(f"{x:+#x}" for x in sorted(shifts)))
+    return ", ".join(parts) or "x87 stack order or operand size"
+
+
+def plain(asm):
+    """An instruction as both sides would write it: no register names, stack offsets or targets."""
+    mnemonic = asm.split(" ", 1)[0]
+    if mnemonic.startswith("j") or mnemonic == "call":
+        return mnemonic
+    return STACK.sub("[S]", REGISTER.sub("R", asm))
+
+
+def arm(rows):
+    return f"+0x{rows[0][0]:x}..+0x{rows[-1][0]:x} ({len(rows)} instructions)"
+
+
+def short(rows, room=44):
+    text = "; ".join(a for _, a in rows)
+    return text if len(text) <= room else f"{text[:room]}... ({len(rows)})"
+
+
+def describe(found):
+    """[(spot, its line)] for the spots that are more than registers, moved blocks first."""
+    out, used = [], set()
+    for i, a in enumerate(found):
+        if len(a["t"]) < 4 or a["tag"].startswith(("jump", "regstack")):
+            continue
+        for j, b in enumerate(found):
+            if i != j and (j, "o") not in used and len(b["o"]) >= 4 and difflib.SequenceMatcher(
+                    None, [plain(x) for _, x in a["t"]], [plain(x) for _, x in b["o"]], autojunk=False).ratio() >= 0.75:
+                used |= {(i, "t"), (j, "o")}
+                out.append((a, f"+0x{a['at']:x} moved: original {arm(a['t'])} is at ours {arm(b['o'])}"))
+                break
+    for i, s in enumerate(found):
+        if s["tag"] == "regstack":
+            continue
+        t, o = [] if (i, "t") in used else s["t"], [] if (i, "o") in used else s["o"]
+        at = f"+0x{s['at']:x}"
+        if s["tag"].startswith("jump"):
+            line = f"{at} {short(t)}: {s['tag'][6:]}"
+        elif len(t) >= 6 and len(o) <= 1:
+            line = f"{at} only in the original: {arm(t)}: {short(t[:2])}"
+        elif len(o) >= 6 and len(t) <= 1:
+            line = f"{at} only in ours: {arm(o)}: {short(o[:2])}"
+        elif t and o:
+            line = f"{at} {short(t)} | ours {short(o)}"
+        elif t:
+            line = f"{at} only in the original: {short(t, 70)}"
+        elif o:
+            line = f"{at} only in ours (+0x{o[0][0]:x}): {short(o, 70)}"
+        else:
+            continue
+        out.append((s, line))
+    return out
+
+
+def where(spot):
+    """(file, first line, last line, that first line's text) of the source behind a spot."""
+    if not spot["src"]:
+        return "", 0, 0, ""
+    file = spot["src"][0][0]
+    lines = sorted((n, text) for f, n, text in spot["src"] if f == file)
+    return file, lines[0][0], lines[-1][0], lines[0][1]
+
+
+def capped(lines, most, what):
+    return lines if ALL or len(lines) <= most else lines[:most - 1] + [f"... {len(lines) - most + 1} more {what}: --all"]
+
+
+def signatures(found):
+    """{offset in the original: what differs there}, to tell the next round what changed."""
+    out = {}
+    for s in found:
+        text = "|".join("; ".join(a.split(" ")[0] if a.startswith("j") else a for _, a in s[side]) for side in "to")
+        out[str(s["at"])] = out.get(str(s["at"]), "") + text
+    return out
+
+
+def render(got, before, room):
+    """The lines that show `got`, in `room` lines unless --all; what differs from `before` (signatures) first."""
+    found = got["spots"]
+    now = signatures(found)
+    new = {int(k) for k, v in now.items() if before and before.get(k) != v}
+    offsets = lambda keys: " ".join(f"+0x{int(k):x}" for k in sorted(keys, key=int)[:8]) + (" ..." if len(keys) > 8 else "")
+    out = []
+    if before:
+        delta = [f"{len(keys)} {word} ({offsets(keys)})" for word, keys in (
+            ("gone", before.keys() - now.keys()), ("new", now.keys() - before.keys()),
+            ("changed", {k for k in now.keys() & before.keys() if now[k] != before[k]})) if keys]
+        out.append("since last look: " + (", ".join(delta) + "; `!` marks new or changed" if delta else "the same spots"))
+    out.append(f"{len(found)} spots, instructions original {got['counts'][0]} / ours {got['counts'][1]}")
+    out += got["hints"] if ALL else capped([h[:WIDTH] for h in got["hints"]], 4, "hints")
+    if got["slots"]:
+        wrapped = textwrap.wrap("slots, ours -> original's: " + "; ".join(got["slots"]), WIDTH, subsequent_indent="  ",
+                                break_long_words=False, break_on_hyphens=False)
+        out += capped(wrapped, 4, "slot lines")
+    causes = {}
+    for s in found:
+        if s["tag"] == "regstack":
+            causes.setdefault(cause(s), []).append(s)
+    lines = []
+    for why_, group in sorted(causes.items(), key=lambda c: (not any(s["at"] in new for s in c[1]), -len(c[1]))):
+        at = " ".join(f"{'!' * (s['at'] in new)}+0x{s['at']:x}" for s in (group if ALL else group[:8]))
+        src = sorted({where(s)[1] for s in group} - {0})
+        lines.append(f"{why_} only: {len(group)} spot{'s' * (len(group) > 1)} {at}{' ...' if len(group) > 8 and not ALL else ''}"
+                     f" (lines {' '.join(map(str, src if ALL else src[:6]))})")
+    registers = capped(lines, 6, "register or slot causes")
+    groups = {}
+    for spot, line in describe(found):
+        file, first, last, text = where(spot)
+        groups.setdefault((file, first, last, text), []).append((spot["at"], line))
+    blocks = []
+    for (file, first, last, text), group in sorted(groups.items(), key=lambda g: (
+            not any(at in new for at, _ in g[1]), min(at for at, _ in g[1]))):
+        head = f"{file or 'no source line'}:{first}{f'-{last}' if last != first else ''}  {text}"
+        blocks.append([head[:WIDTH]] + [("! " if at in new else "  ") + line for at, line in sorted(group)])
+    left = sum(len(b) - 1 for b in blocks)
+    for block in blocks:
+        if not ALL and len(out) + len(registers) + len(block) > room - 1:
+            out.append(f"... {left} more spots: `lb.py why ADDR --all`")
+            break
+        out += block
+        left -= len(block) - 1
+    return out + registers
 
 
 def end(files):
@@ -728,9 +912,10 @@ if __name__ == "__main__":
     if {"-h", "--help"} & set(sys.argv):
         print(__doc__)
         sys.exit()
-    if len(sys.argv) < 3 or sys.argv[1] not in ("row", "puzzle", "page", "why", "more", "asm", "def", "end"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("row", "puzzle", "page", "why", "asm", "def", "end"):
         sys.exit(__doc__)
-    what, args = sys.argv[1], sys.argv[2:]
+    what, args = sys.argv[1], [a for a in sys.argv[2:] if a not in ("--all", "--body")]
+    ALL, BODY = "--all" in sys.argv, "--body" in sys.argv
     # before shell(): a typo is said at once, not after the devshell has started
     addrs = [] if what in ("def", "end") else [address(a) for a in (args[:1] if what in ("asm", "page") else args)]
     shell()
@@ -739,13 +924,16 @@ if __name__ == "__main__":
     elif what == "end":
         end(args)
     elif what == "row":
-        rows(addrs)
+        first(addrs)
     elif what == "puzzle":
-        rows(addrs, puzzle)
+        first(addrs, puzzle)
     elif what == "asm":
         asm(addrs[0], *args[1:3])
     elif what == "page":
-        print(pages(addrs[0], args[2] if len(args) > 2 else "row")[int(args[1]) - 1], end="")
+        kind, n = args[2] if len(args) > 2 else "row", int(args[1])
+        stored = (ROOT / f"build/rows/{addrs[0]:08x}.{kind}.txt").exists()
+        got = pages(addrs[0], kind) if stored else rows(addrs, {"row": row, "puzzle": puzzle}[kind])
+        print(got[n - 1] if 0 < n <= len(got) else f"lb.py: there are {len(got)} pages\n", end="")
     else:
         for a in addrs:
-            {"why": why, "more": more}[what](a)
+            why(a)

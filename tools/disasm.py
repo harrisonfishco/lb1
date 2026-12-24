@@ -10,7 +10,7 @@ table is printed as `table` lines: target, then the values that go there (as
 they are at the `jmp` or the byte table: after the `sub`/`add` before the `cmp`).
 Faster than ghidra for "what does this compile to".
 """
-import csv, math, os, re, struct, sys
+import csv, ctypes, math, os, re, struct, sys
 from pathlib import Path
 import pefile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
@@ -53,7 +53,8 @@ def constant(i, v):
     x = struct.unpack(kind, pe.get_data(v - base, struct.calcsize(kind)))[0]
     if not math.isfinite(x):
         return None
-    digits = next((d for p in range(1, 17) if struct.pack(kind, float(d := f"{x:.{p}g}")) == struct.pack(kind, x)), f"{x:.17g}")
+    back = ctypes.c_float if kind == "<f" else ctypes.c_double
+    digits = next((d for p in range(1, 17) if back(float(d := f"{x:.{p}g}")).value == x), f"{x:.17g}")
     return repr(float(digits)) + ("f" if kind == "<f" else "")
 
 def through(v):

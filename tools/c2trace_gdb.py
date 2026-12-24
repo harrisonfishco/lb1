@@ -252,15 +252,25 @@ def has_memory_operand(instruction):
     return any(read(operand + 8, 1) in (2, 5, 6) for operand in operands(instruction))
 
 
+# The class a symbol's number comes from, by its kind: each class takes numbers in blocks of 32 (one pool each)
+NUMBER_CLASS = {1: "temporary", 2: "temporary", 3: "temporary", 6: "temporary", 4: "local", 5: "local", 13: "local",
+                7: "global", 8: "global"}
+
+
 def user_symbols():
-    """[kind, number, name] of every parameter, local, global and static the back end holds now."""
-    table, result = read(BE_SYMTAB), []
+    """([kind, number, name] of every parameter, local, global and static the back end holds now,
+    [first number, class] of every block of 32 numbers handed out so far)."""
+    table, result, blocks = read(BE_SYMTAB), [], []
     pool = read(table + 0x10)
     for _ in range(256):
         if not pool:
             break
         size = read(pool + 4) - pool - 0xC
         data = bytes(gdb.selected_inferior().read_memory(pool + 0xC, size)) if 0 < size <= 0x10000 else b""
+        owners = [(int.from_bytes(data[o + 0x1C:o + 0x20], "little"), NUMBER_CLASS.get(data[o + 4]))
+                  for o in range(0, len(data) - 0x5F, 0x60)]
+        if owner := next((owner for owner in owners if owner[1]), None):
+            blocks.append([owner[0] & ~31, owner[1]])
         for offset in range(0, len(data) - 0x5F, 0x60):
             kind = data[offset + 4]
             if kind in (4, 5, 7, 8):
@@ -268,7 +278,7 @@ def user_symbols():
                 result.append([kind, int.from_bytes(data[offset + 0x1C:offset + 0x20], "little"),
                                symbol_name(symbol)])
         pool = read(pool)
-    return result
+    return result, sorted(blocks)
 
 
 def block_lines(block):
@@ -437,7 +447,8 @@ class Tracer:
 
     def operands(self, pc):
         if pc in PHASES:
-            self.emit(e="phase", name=PHASES[pc], symbols=user_symbols())
+            symbols, blocks = user_symbols()
+            self.emit(e="phase", name=PHASES[pc], symbols=symbols, blocks=blocks)
             return
         if pc == ENTERED:
             sources = []

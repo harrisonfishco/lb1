@@ -134,12 +134,14 @@ def spots(target, base, registers=True):
 
 
 def without_tables(target, base, addr, relocs):
-    """Both lists up to their jump tables, which decode as nonsense."""
+    """Both lists up to their jump tables, which decode as nonsense. The original's jumps through them lose the
+    table's address, which ours, a relocation, does not show."""
     tables = [int(m[1], 16) - addr for _, mnemonic, operands, _ in target
               if mnemonic == "jmp" and (m := re.search(r"\*4 ?\+ ?(0x[0-9a-f]+)\]", operands))]
     theirs = min((t for t in tables if t > 0), default=1 << 30)
     ours = min((at for at in relocs if at + 4 in relocs), default=1 << 30)  # no code has two addresses in a row
-    return [i for i in target if i[0] < theirs], [i for i in base if i[0] < ours]
+    return ([(o, m, re.sub(r"\*4 ?\+ ?0x[0-9a-f]+\]", "*4]", ops) if m == "jmp" else ops, text)
+             for o, m, ops, text in target if o < theirs], [i for i in base if i[0] < ours])
 
 
 def jumps(target, base, addr):

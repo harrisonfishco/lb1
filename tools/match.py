@@ -20,7 +20,7 @@ mask hides is then checked for each function whose bytes match
 object of every file, so it is left out, and said so, until a full run built them.
 Exit code is the number of mismatching functions.
 """
-import atexit, hashlib, json, os, pickle, re, subprocess, sys, threading
+import atexit, hashlib, json, os, pickle, re, signal, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -672,6 +672,9 @@ def parse_selectors(argv):
     return addrs, names
 
 def main(argv):
+    if {"-h", "--help"} & set(argv):
+        print(__doc__)
+        return 0
     sys.modules.setdefault("match", sys.modules[__name__])  # one copy for both
     import reloccheck
     init_colors()
@@ -755,4 +758,5 @@ def main(argv):
     return bad
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # `| head` ends it quietly
     sys.exit(main(sys.argv[1:]))

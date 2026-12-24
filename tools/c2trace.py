@@ -35,6 +35,9 @@ registers: the global register allocator. The allocator runs per register class 
   that has both). Blocks are named by the source lines of their instructions, the compiler's line
   numbers counted from the function's opening brace; lines of code inlined from another function are
   not checked and may be off.
+  --brief NAME...: only these candidates, one short row per pass: priority, register, why. NAME is a name
+  as the report prints it, `#3c`, NAME@LINE (its lifetime around that source line) or @LINE (everything
+  referenced there); a struct's name stands for all its members.
   --scratch: the integer scratch temporaries in code order: line, what the temporary holds, and its turn
   in the rotation through EAX, ECX and EDX (`hint`: a preferred register, no turn).
 slots: the stack slot colouring (colorElemental), value by value in the order it runs: the value, its
@@ -61,8 +64,14 @@ operands: the operand sort (OptCmpHashVal) of commutative operations, where the 
   table entries (tmp#N) it hashes, and which renumbering reverses it, with the other pairs that the same
   renumbering reverses. A variable's number follows its first mention in the function text (locals from
   1, globals from 0x20), an entry's the order HshBuildTable walks the source. Relational float compares
-  are not sorted this way. --all: every comparison of every phase, the symbol numbers and the table
-  entries (brain/vc8/x87.md, "operand order by entry and symbol number").
+  are not sorted this way. The table has one row per number that can turn a pair: the number now (mod 4
+  where only that counts), what it has to be and the nearest shifts each way. Locals take their numbers in
+  blocks of 32 between which other classes take theirs (#1 to #1f, then for instance #1e0), so one local
+  fewer can move a number by hundreds; the shifts count along those blocks and stop where they end. A
+  shift that crosses into another block can land a multiple of 32 off (the remainder is still right).
+  --all: per pair its keys, what each number stands for and every shift that reverses it. --comparisons:
+  every comparison of every phase, the symbol numbers and the table entries (brain/vc8/x87.md, "operand
+  order by entry and symbol number").
 --variants (any view): spellings of the function as tools/spell.py reads them from stdin (`<<<<`,
   `====`, `>>>>`): the report once as it is, then for each spelling its score and the report's lines that
   changed. Nothing in src/ is written.
@@ -71,6 +80,7 @@ Ported from saga-pc's tools/matching/c2trace.py (GPL-3.0, https://github.com/ope
 the tracing and the reports are theirs. saga-pc runs cl under Wine; we run it under wibo.
 """
 import argparse
+import bisect
 from collections import OrderedDict
 import difflib
 import hashlib
@@ -518,6 +528,33 @@ def find_candidate(passes, name):
             if hit and row["listed"]:
                 found.append((index, row))
     return found
+
+
+def print_brief(passes, base, names, out=sys.stdout):
+    """Only the candidates `names` denote: a printed name (a prefix up to `+` or ` (` is enough), #cand,
+    NAME@LINE, or @LINE for every candidate referenced on that source line."""
+    rows, missing = [], []
+    for wanted in names:
+        name, at, line = wanted.rpartition("@") if re.search(r"@\d+$", wanted) else (wanted, "", "")
+        before = len(rows)
+        for entry in passes:
+            for row in allocation_order(list(entry["candidates"].values())):
+                printed = row_name(row, base)
+                if name and name not in (printed, f"#{row['num']:x}", re.split(r" [(=]|\+0x", printed)[0],
+                                         printed.split(" (")[0]):
+                    continue
+                if at and int(line) - (base - 1 if base else 0) not in (row.get("lines") or ()):
+                    continue
+                cells = (entry["number"], printed, f"#{row['num']:x}", row.get("priority", "") if row["listed"] else "",
+                         outcome(row), why(row, base))
+                if cells not in rows:
+                    rows.append(cells)
+        if len(rows) == before and not any(wanted == cells[2] for cells in rows):
+            missing.append(wanted)
+    if rows:
+        table(sorted(rows, key=lambda cells: cells[0]), ("pass", "name", "cand", "priority", "register", "why"), out)
+    if missing:
+        raise TraceError(f"{', '.join(missing)}: no such candidate (names as the full view prints them)")
 
 
 def compare(passes, base, first, second, pass_number=None, out=sys.stdout, all_blocks=False):
@@ -1353,10 +1390,38 @@ def demangled(tree):
 SHIFTS = 600  # the furthest renumbering print_operand_pairs tries, each way
 
 
-def moved(key, leaves, kinds, start, step):
-    """The key after `step` more numbers of one class (`kinds`) have been taken before number `start`."""
-    unit = 0x40 if 3 in kinds else 0x20
-    low = key + sum(factor * unit * step for kind, number, factor in leaves if kind in kinds and number >= start)
+def class_numbers(events):
+    """{class: the numbers it takes, in order}. A class takes numbers in blocks of 32 and the blocks of all
+    classes interleave, so its numbers jump: a function's locals run #1 to #1f and go on at, say, #1e0.
+    "temporary": those made before the optimiser's table; "entry": the table's own, which come last, from
+    blocks nobody interrupts."""
+    blocks = [event["blocks"] for event in events if event["e"] == "phase"]
+    start = min((event["number"] for event in events if event["e"] == "entry"), default=1 << 15)
+    order = {name: [number for first, owner in (blocks[-1] if blocks else []) if owner == name
+                    for number in range(first or 1, first + 32) if name != "temporary" or number < start]
+             for name in ("local", "global", "temporary")}
+    return {**order, "entry": range(start, 1 << 16)}
+
+
+def class_of(kinds, number, numbers):
+    if 3 in kinds:
+        return "entry" if number >= numbers["entry"].start else "temporary"
+    return "local" if 4 in kinds else "global"
+
+
+def moved(key, leaves, kinds, start, step, numbers):
+    """The key after `step` more numbers of one class (`kinds`) have been taken before number `start`, or None
+    where that runs past the blocks the class has (where the next one starts is not known)."""
+    low, unit = key, 0x40 if 3 in kinds else 0x20
+    of = class_of(kinds, start, numbers)
+    order = numbers[of]
+    for kind, number, factor in leaves:
+        if kind not in kinds or number < start or class_of(kinds, number, numbers) != of:
+            continue
+        at = bisect.bisect_left(order, number) + step
+        if not 0 <= at < len(order):
+            return None
+        low += factor * unit * (order[at] - number)
     return key & ~0xFFFF | low & 0xFFFF
 
 
@@ -1405,8 +1470,10 @@ def pairs_near(pairs, where, meaning, lines):
     return found
 
 
-def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
-    """The last phase's pairs on the lines that differ from the original, and what would reverse each."""
+def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0, detailed=False):
+    """The last phase's pairs on the lines that differ from the original, and what would reverse each: a table
+    with the nearest shifts, or (`detailed`) every number and every range."""
+    class_order = class_numbers(events)
     names = {(kind, number): demangled(plain(name or "?")) for kind, number, name in symbol_numbers(events)}
     pairs, where, meaning = operand_pairs(events, base)
 
@@ -1419,7 +1486,8 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
 
     def reversed_by(pair, shift, *move):
         (_, ka, la), (_, kb, lb) = pair["sides"]
-        return shift(kb, lb, *move) > shift(ka, la, *move)
+        ka, kb = shift(ka, la, *move), shift(kb, lb, *move)
+        return None not in (ka, kb) and kb > ka
 
     # parameters are numbered from the last one, referenced or not
     signature = sorted((number for kind, number in names if kind == 5), reverse=True)
@@ -1429,9 +1497,12 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
         order.insert(position, number)
         return {old: len(order) - at for at, old in enumerate(order)}
 
-    def also_reverses(key, label, shift, *move):
-        also = sorted({(line, line in near) for other, p in pairs.items()
+    def side_effects(key, shift, *move):
+        return sorted({(line, line in near) for other, p in pairs.items()
                        if other != key and reversed_by(p, shift, *move) for line in p["at"]})
+
+    def also_reverses(key, label, shift, *move):
+        also = side_effects(key, shift, *move)
         return "".join(f"; {label} also reverses {', '.join(map(str, at))}{note}" for at, note in (
             ([line for line, differs in also if differs], ""),
             ([line for line, differs in also if not differs], ", which match now")) if at)
@@ -1446,34 +1517,88 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
                 spans.append([step, step])
         return [f"{a:+}" if a == b else f"{a:+}..{b:+}" for a, b in spans]
 
+    def mention_order(pair):
+        """(first, second) names where both sides are a variable as such: the one mentioned later in the
+        function has the larger number."""
+        (a, _, la), (b, _, lb) = pair["sides"]
+        if len(la) == 1 and len(lb) == 1 and la[0][2] == lb[0][2] == 1 and la[0][0] == lb[0][0] in (4, 7, 8):
+            return names.get(tuple(la[0][:2]), a), names.get(tuple(lb[0][:2]), b)
+        return None
+
+    def renumberings(pair):
+        """(kinds, number, shifts that reverse the pair, period) for each number its keys hash."""
+        (_, _, la), (_, _, lb) = pair["sides"]
+        for number, kinds in sorted({(number, {3: (3,), 4: (4,)}.get(kind, (7, 8)))
+                                     for kind, number, _ in la + lb if kind in (3, 4, 7, 8)},
+                                    key=lambda m: (m[1], m[0])):
+            unit = 0x40 if 3 in kinds else 0x20
+            # the shift wraps with the 16 bits of the key
+            period = 0x10000 // math.gcd(0x10000, *(unit * factor for kind, _, factor in la + lb if kind in kinds))
+            steps = [step for step in range(-SHIFTS, SHIFTS + 1)
+                     if step and reversed_by(pair, moved, kinds, number, step, class_order)]
+            if steps:
+                yield kinds, number, steps, period
+
+    def name_of(kinds, number):
+        return f"tmp#{number:x}" if 3 in kinds else \
+            next((names[kind, number] for kind in kinds if (kind, number) in names), "?")
+
+    def spelled(text, depth=0):
+        """`text` with every entry as what it stands for: `a + 4` for a member's address, else the operator
+        and its operands. An entry whose making was not seen, or that gets too long, stays tmp#N."""
+        text = re.sub(r"op2a5\(([^(),]+), ([^(),]+)\)", r"\1 + \2", text)
+        text = re.sub(r"op291\(([^(),]+)\)", r"cvt \1", text)
+
+        def stands_for(found):
+            number = int(found[1], 16)
+            inner = spelled(meaning[number], depth + 1) if number in meaning and depth < 3 else found[0]
+            return inner if len(inner) <= 40 else found[0]
+        return re.sub(r"tmp#([0-9a-f]+)", stands_for, text)
+
+    def rows_of(key, pair, at):
+        """The short table's rows for one pair: one per number that can move."""
+        (a, ka, _), (b, kb, _) = pair["sides"]
+        head = ", ".join(map(str, at)), f"{spelled(a)}  >  {spelled(b)}"
+        if ka == kb:
+            return [(*head, "", "", "", "equal keys: swap in the source")]
+        if order := mention_order(pair):
+            return [(*head, "", "", "", f"mention {order[0]} before {order[1]}")]
+        rows = []
+        for kinds, number, steps, period in renumberings(pair):
+            up, down = [s for s in steps if s > 0], [s for s in steps if s < 0]
+            nearest = [*up[:1], *down[-1:]]
+            if period <= 8:
+                now, needed = f"{number % period} mod {period}", \
+                    f"{' or '.join(map(str, sorted({(number + s) % period for s in steps})))} mod {period}"
+            else:
+                order = class_order[class_of(kinds, number, class_order)]
+                place = bisect.bisect_left(order, number)
+                now, needed = str(number), " or ".join(str(order[place + s]) for s in nearest)
+            best = min(nearest, key=lambda s: (abs(s), s < 0))
+            breaks = [line for line, differs in side_effects(key, moved, kinds, number, best, class_order)
+                      if not differs]
+            rows.append((*(head if not rows else ("", "")),
+                         f"{class_of(kinds, number, class_order)} {spelled(name_of(kinds, number))}"
+                         + (f" ({where[number]})" if 3 in kinds and number in where else ""),
+                         now, needed, " or ".join(f"{s:+}" for s in nearest)
+                         + (f"  ({best:+} also turns {', '.join(map(str, breaks[:4]))}"
+                            f"{',...' if len(breaks) > 4 else ''})" if breaks else "")))
+        return rows or [(*head, "", "", "", "parameter order (--all)" if any(
+            leaf[0] == 5 for _, _, leaves in pair["sides"] for leaf in leaves) else "no renumbering")]
+
     def advice(key, pair):
         (a, ka, la), (b, kb, lb) = pair["sides"]
         if ka == kb:
             return ["equal keys: the written order stays, swap the operands in the source"]
-        # two variables as such: whichever is mentioned later in the function has the larger number
-        if len(la) == 1 and len(lb) == 1 and la[0][2] == lb[0][2] == 1 and la[0][0] == lb[0][0] in (4, 7, 8):
-            x, y = names.get(tuple(la[0][:2]), a), names.get(tuple(lb[0][:2]), b)
-            return [f"mention `{x}` earlier in the function text than `{y}` (a dead mention counts)"]
-        moves = []
-        for kind, number, _ in {tuple(leaf) for leaf in la + lb}:
-            if kind == 3:
-                moves.append(((3,), number, 0, f"more entries numbered before tmp#{number:x}"))
-            elif kind in (4, 7, 8):
-                kinds = (4,) if kind == 4 else (7, 8)
-                what = "locals" if kind == 4 else "globals"
-                name = names.get((kind, number), "?")
-                moves.append((kinds, number, 1 if kind == 4 else 0x20, f"more {what} mentioned before the first `{name}`"))
+        if order := mention_order(pair):
+            return [f"mention `{order[0]}` earlier in the function text than `{order[1]}` (a dead mention counts)"]
         found, small = [], False
-        for kinds, start, first, what in sorted(moves, key=lambda m: (m[0], m[1])):
-            unit = 0x40 if 3 in kinds else 0x20
-            # the shift wraps with the 16 bits of the key; numbers below `first` do not exist to take away
-            period = 0x10000 // math.gcd(0x10000, *(unit * factor for kind, _, factor in la + lb if kind in kinds))
-            steps = [step for step in range(max(-SHIFTS, first - start), SHIFTS + 1)
-                     if step and reversed_by(pair, moved, kinds, start, step)]
-            if not steps:
-                continue
+        for kinds, start, steps, period in renumberings(pair):
+            what = f"more {'entries' if start in class_order['entry'] else 'temporaries'} numbered before " \
+                f"tmp#{start:x}" if 3 in kinds else \
+                f"more {'locals' if 4 in kinds else 'globals'} mentioned before the first `{name_of(kinds, start)}`"
             nearest = min(steps, key=lambda step: (abs(step), step < 0))
-            side = also_reverses(key, f"{nearest:+}", moved, kinds, start, nearest)
+            side = also_reverses(key, f"{nearest:+}", moved, kinds, start, nearest, class_order)
             small |= abs(nearest) <= (3 if 3 in kinds else 7)
             if period <= 8:
                 shift = (f"a shift of {' or '.join(str(r) for r in sorted({step % period for step in steps}))} "
@@ -1504,14 +1629,20 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
 
     # the optimiser can file a comparison under the statement after the instructions'
     near = lines | {line + 1 for line in lines}
-    shown, sized = 0, 0
+    shown, sized, short, same = 0, 0, [], 0
     for key, at in sorted(pairs_near(pairs, where, meaning, near).items(), key=lambda item: min(item[1])):
         pair, at = pairs[key], sorted(at)
         (a, ka, la), (b, kb, lb) = pair["sides"]
         if ka >> 16 != kb >> 16:
             sized += 1
             continue
+        if a == b:
+            same += 1  # a square: both orders are the same code
+            continue
         shown += 1
+        if not detailed:
+            short += rows_of(key, pair, at)
+            continue
         print(f"line {', '.join(map(str, at))}: ours evaluates  {a} [{ka:#x}]  before  {b} [{kb:#x}]", file=out)
         for leaf in {tuple(leaf): None for leaf in la + lb}:
             print(f"    {known(leaf)}", file=out)
@@ -1520,6 +1651,11 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
     if not lines:
         print("no instruction differs from the original: nothing to reorder", file=out)
         return
+    if short:
+        table(short, ("line", "ours: first > second", "number (its line)", "now", "needed", "shift that reverses it"),
+              out)
+    if same:
+        print(f"{same} square(s) on these lines not shown: both orders are the same", file=out)
     if compares:
         print(f"x87 compare on line {', '.join(map(str, sorted(compares)))}: a relational float compare is not "
               "sorted by key; only the written operands can move it (brain/vc8/x87.md)", file=out)
@@ -1529,6 +1665,11 @@ def print_operand_pairs(events, lines, compares, out=sys.stdout, base=0):
     if not shown and not compares:
         print(f"no operand sort on the lines that differ ({', '.join(map(str, sorted(lines)))}): the order there "
               "has another cause (registers view, statement order)", file=out)
+    elif shown and not detailed:
+        print("  (leave a pair the original has the same way round. shift: that many more entries, locals or globals\n"
+              "   made before this one; mod 4: any shift with that remainder. Code before the table only moves it by\n"
+              "   32s. `--variants` tries spellings, `--all` has every range; what adds an entry or a local:\n"
+              "   brain/vc8/x87.md)", file=out)
     elif shown:
         print("  (ours: the first is loaded, or is the base of [a+b]; if the original has it that way round, leave "
               "the pair.\n   Entries: one per operator, cast or compare, three per load or store through a pointer, "
@@ -1554,7 +1695,7 @@ def compare_variants(src, addr, name, arguments, given):
                 continue
             scored = spell.score((src, addr, name, text, copy.with_suffix(".obj")))
             score = "EXACT" if scored.get("exact") else scored.get("score", scored.get("error"))
-            report = run.stdout.splitlines()
+            report = [re.sub(r" {2,}", "  ", line) for line in run.stdout.splitlines()]  # column widths differ
             if first is None:
                 first = report
                 print(f"== {said(pick)}: {score}", *report, sep="\n")
@@ -1571,6 +1712,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("view", choices=("registers", "slots", "operands"))
     parser.add_argument("function", help="0xADDR or name of a FUNCTION or STUB in src/")
+    parser.add_argument("--brief", nargs="+", metavar="NAME",
+                        help="registers: only these candidates (NAME, #cand, NAME@LINE, or @LINE)")
     parser.add_argument("--compare", nargs=2, metavar=("A", "B"), help="registers: two candidates block by block")
     parser.add_argument("--pass", dest="pass_number", type=int, help="registers: the pass for --compare")
     parser.add_argument("--all-blocks", action="store_true",
@@ -1583,10 +1726,12 @@ def main():
     parser.add_argument("--max", type=int, default=2, help="slots --swap: largest change tried per slot")
     parser.add_argument("--no-fewer", action="store_true", help="slots --swap: only added references")
     parser.add_argument("--constants", action="store_true",
-                        help="operands: also comparisons against a constant (which always goes last)")
+                        help="operands --comparisons: also those against a constant (which always goes last)")
     parser.add_argument("--all", action="store_true",
-                        help="registers: also candidates left in memory before ordering; operands: every comparison "
-                             "of every phase, the symbol numbers and the table entries")
+                        help="registers: also candidates left in memory before ordering; operands: for each pair the "
+                             "keys, what each number stands for and every shift that reverses it")
+    parser.add_argument("--comparisons", action="store_true",
+                        help="operands: every comparison of every phase, the symbol numbers and the table entries")
     parser.add_argument("--variants", action="store_true",
                         help="read <<<< ==== >>>> spellings (as tools/spell.py takes them) from stdin and show "
                              "each one's score and the report's lines it changes")
@@ -1610,7 +1755,9 @@ def main():
         base = function_base(listing, symbol, name.split("::")[-1], (args.copy or src).read_text(errors="replace"))
         if args.view == "registers":
             passes = split_passes(events)
-            if args.compare:
+            if args.brief:
+                print_brief(passes, base, args.brief)
+            elif args.compare:
                 compare(passes, base, *args.compare, pass_number=args.pass_number, all_blocks=args.all_blocks)
             else:
                 print_registers(passes, base, everything=args.all)
@@ -1624,10 +1771,11 @@ def main():
             if args.retail:
                 print()
                 print_retail_frame(src, addr, name, listing)
-        elif args.all or args.constants:
+        elif args.comparisons or args.constants:
             print_operands(events, constants=args.constants, base=base)
         else:
-            print_operand_pairs(events, *differing_lines(src, addr, name, listing, symbol), base=base)
+            print_operand_pairs(events, *differing_lines(src, addr, name, listing, symbol), base=base,
+                                detailed=args.all)
     except TraceError as error:
         print(f"c2trace: {error}", file=sys.stderr)
         return 1
