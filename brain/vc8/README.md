@@ -26,6 +26,7 @@ catalogue of source spellings: grep it for the tag, don't read it whole.
 | arguments in other registers or on the stack, `ret N` | [`calling-conventions.md`](calling-conventions.md): when a static gets a register convention; `ebx` and arguments that should be on the stack; which register or stack slot an argument takes; matching a caller whose callee is elsewhere or unwritten; `this`, imports and members |
 | a call ours has and the original not, or the reverse; TU boundaries | [`inlining-and-tu.md`](inlining-and-tu.md): inlined helpers and `__forceinline`; empty debug functions and varargs hooks; what VC8 knows about the rest of the file; header statics and stand-ins; translation unit boundaries |
 | frame size or stack slots | [`locals-and-frame.md`](locals-and-frame.md) |
+| registers tied, or a constant in a register on one side only | [`reloads-and-addressing.md`](reloads-and-addressing.md): registers swapped: the allocator's priority |
 | a `/GS` security cookie | [`gs-cookie.md`](gs-cookie.md) |
 | flag words, bitfields, globals, struct layouts | [`structs-bitfields-globals.md`](structs-bitfields-globals.md) |
 | loop shape, switches, search loops | [`loops-and-switch.md`](loops-and-switch.md) |

@@ -195,7 +195,7 @@ static __forceinline void Unk_FmvClearScreen(void) {
   NuVideoSetSwapMode(old);
 }
 
-// STUB: LEGOBATMAN 0x00593600
+// FUNCTION: LEGOBATMAN 0x00593600
 i32 NuFmvPlayV(i32 option, ...) {
   va_list ap;
   char path[0x200];
@@ -207,9 +207,8 @@ i32 NuFmvPlayV(i32 option, ...) {
   f32 *volume = 0;
   i32 (*callback)(void) = 0;
   void (*draw)(void) = 0;
-  struct {
-    void *start, *end;
-  } buf = {0, 0};
+  void *start = 0;
+  void *end = 0;
   i32 stop = 1;
   Unk5936Stream *stream;
   Unk5936Slot *slot;
@@ -247,8 +246,8 @@ i32 NuFmvPlayV(i32 option, ...) {
       draw = va_arg(ap, Unk5936Draw);
       break;
     case 8:
-      buf.start = va_arg(ap, void *);
-      buf.end = va_arg(ap, void *);
+      start = va_arg(ap, void *);
+      end = va_arg(ap, void *);
       break;
     case 13:
       stop = 0;
@@ -271,7 +270,7 @@ i32 NuFmvPlayV(i32 option, ...) {
 
   if (name == 0)
     return 0;
-  Unk_FmvLockAll();
+  NuFmvLock(-1, 1);
   NuSoundMgrStopAllWait(stop);
   if (NuStrIStr(name, ".bik") != 0)
     NuStrCpy(path, name);
@@ -286,6 +285,10 @@ i32 NuFmvPlayV(i32 option, ...) {
       scale.x = 0.75f;
       scale.y = 1.0f;
     }
+    break;
+  case 1:
+    scale.x = 1.0f;
+    scale.y = 1.0f;
     break;
   case 2:
     if (aspect == 0) {
@@ -302,21 +305,21 @@ i32 NuFmvPlayV(i32 option, ...) {
   case 4:
   case 5:
   case 6:
-    Unk_FmvUnlockAll();
+    NuFmvLock(-1, 0);
     return 0;
   }
   if (NuStrICmp(path, "FMVLEGAL.BIK") != 0 && !NuFileExists(path)) {
-    Unk_FmvUnlockAll();
+    NuFmvLock(-1, 0);
     return 0;
   }
   Unk_FmvClearScreen();
   if (!NuFmvAllocSlots((i32)path, (NuFmvStreamPCBink **)&stream,
                        (FmvSlot18 **)&slot)) {
-    Unk_FmvUnlockAll();
+    NuFmvLock(-1, 0);
     return 0;
   }
-  if (!slot->Init(buf.start, (i32)buf.end, 1)) {
-    Unk_FmvUnlockAll();
+  if (!slot->Init(start, (i32)end, 1)) {
+    NuFmvLock(-1, 0);
     stream->open = 0;
     slot->used = 0;
     return 0;
@@ -336,7 +339,7 @@ i32 NuFmvPlayV(i32 option, ...) {
   if (lang == 3)
     lang = 2;
   if (!stream->Open(path, lang, slot, g_unk00a94000, 6)) {
-    Unk_FmvUnlockAll();
+    NuFmvLock(-1, 0);
     if (sub_mem != 0)
       slot->Free(sub_mem);
     slot->Close();
@@ -400,7 +403,7 @@ i32 NuFmvPlayV(i32 option, ...) {
   slot->Close();
   slot->used = 0;
   Unk_FmvClearScreen();
-  Unk_FmvUnlockAll();
+  NuFmvLock(-1, 0);
   NuPadUpdatePads();
   return 1;
 }

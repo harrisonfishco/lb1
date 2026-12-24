@@ -1577,9 +1577,9 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
     if (frame != NULL) {
       WHIP(object)->timer += FRAMETIME;
       if (!WHIP(object)->hit_done) {
-        f32 hit_frame = AnimListFrame((CHARACTERMODEL_s *)WHIP(object)->model,
-                                      WHIP(object)->anim, 0);
-        if (hit_frame >= 1.0f && *frame >= hit_frame) {
+        size = AnimListFrame((CHARACTERMODEL_s *)WHIP(object)->model,
+                             WHIP(object)->anim, 0);
+        if (size >= 1.0f && *frame >= size) {
           hit = 1;
         }
       }

@@ -115,6 +115,15 @@ is referenced, minus pressure x weight where it only lives through; declaration 
   [`regalloc.md`](https://github.com/NoahBPeterson/c2scope/blob/main/docs/c2/regalloc.md) s3.2): priority of
   `v` = sum over blocks using `v` of `2 * refs * P * w`, minus `P * w` for each block `v` only lives through;
   `w` = 2^loop depth, `P` = distinct candidates used in that block, constants included.
+- [confirmed] **Equal priority**: within one block the value *defined* first wins; across blocks the one
+  defined in the later block; declaration order and web number count only if that ties too. Break a
+  tie with one candidate more or fewer (2 x refs x w each) in a block where the two have different
+  reference counts, not by reordering declarations (5 of 5 ties at 0x005a3510, 3 of 3 at 0x0057e1d0).
+- [confirmed] **When a constant gets a register**: it needs two uses, or one in a loop. Benefit = uses
+  beside a memory operand with a displacement, times `w`, minus the load; `var = 0` counts only if
+  `var` is spilled. At 0 or less it stays an immediate (0x005a3510, 0x0057e1d0); above 0 it takes the
+  first free register at its turn. A callee-saved register that also holds a variable anywhere in the
+  function is not given back, even at benefit 1 (0x00731b70).
 - [confirmed] **Two values with tied priority**: re-read a global instead of its local copy, or the full
   member path instead of a local; each read moves the priority (0x00581730).
 - [confirmed] **`ebx`/`esi` swapped between a static and the local filled with it**: assign the static first

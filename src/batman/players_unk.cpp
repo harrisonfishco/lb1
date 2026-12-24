@@ -6202,15 +6202,14 @@ static __forceinline u32 TintedColour(IDSTROBEMTL_s *m, u8 r, u8 g, u8 b,
   return ((a << 8 | b) << 8 | g) << 8 | r;
 }
 
-// STUB: LEGOBATMAN 0x005c6660
+// FUNCTION: LEGOBATMAN 0x005c6660
 void InteractiveDisplay::RenderWhiteNoise(f32 alpha) const {
   if (GetUsesWhiteNoise()) {
     u8 a = (u8)(alpha * 128.0);
-    const u16 *p = noise;
     f32 y = 0.0f;
-    for (i32 n = 50; n != 0; n--) {
-      if (*p != 0) {
-        u16 s = *p;
+    for (i32 i = 0; i < 50; i++, y = y + (f64)0.02f) {
+      if (noise[i] != 0) {
+        u16 s = noise[i];
         IDSTROBEMTL_s *m = (IDSTROBEMTL_s *)white_noise_mtl;
         u32 colour = TintedColour(m, (u8)s, (u8)s, (u8)s, a);
         IDVEC2_s pos, size;
@@ -6225,8 +6224,6 @@ void InteractiveDisplay::RenderWhiteNoise(f32 alpha) const {
         size.w = h;
         Unk005c47e0(&pos, &size, colour, (numtl_s *)white_noise_mtl, f22c, 0);
       }
-      p++;
-      y = y + (f64)0.02f;
     }
   }
 }
