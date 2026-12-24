@@ -10647,12 +10647,6 @@ static i32 FUN_004cb870(char *obj, char *other, i32 a, i32 b) {
   return 0;
 }
 
-// Keeps the register-convention FUN_004cb870 alive until
-// FUN_004d9330/FUN_004d9430 are ported.
-i32 MoveUnk4cb870Keep(char *obj, char *other, i32 a, i32 b) {
-  return FUN_004cb870(obj, other, a, b);
-}
-
 extern const f64 g_unk00851048;
 extern const f32 g_unk008510d4;
 extern const f64 g_unk00851338;
@@ -12479,14 +12473,13 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
     return;
   }
 
-  i8 context = object->context;
-  if (context == 0x22) {
+  if (object->context == 0x22) {
     hover_height = g_unk009cb0b8;
     seek_rate = 8.0f;
-  } else if (context == 0x42) {
+  } else if (object->context == 0x42) {
     hover_height = g_unk00942e14;
     seek_rate = 8.0f;
-  } else if (context == 0x1c && object->force_target != NULL &&
+  } else if (object->context == 0x1c && object->force_target != NULL &&
              ((object->force_target->flags130c & 0x80) != 0 ||
               (object->force_target->flags130c & 0x100) != 0)) {
     target = object->force_target;
@@ -12498,10 +12491,10 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
          (object->data->type->flags13c & 0x4000) == 0)) {
       target_ground_height = target->lower_y;
       ground_height = &target_ground_height;
-      hover_height = (target->upper_y - target->lower_y) * 0.75;
+      hover_height = (target->upper_y - target->lower_y) * 0.0;
       seek_rate = 8.0f;
     }
-  } else if (context == 0x5d && object->hover_target_y != 1.0e9 &&
+  } else if (object->context == 0x5d && object->hover_target_y != 1.0e9 &&
              object->context_phase != 2) {
     target_velocity = (object->position.y - object->hover_target_y) *
                       object->data->type->gravity * 0.333f;
@@ -12526,7 +12519,7 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
       hover_height = hover_height - object->fall_recovery_timer * 0.5;
     }
   }
-  if (context != 0x33) {
+  if (object->context != 0x33) {
     if ((object->ground_flags & 1) != 0 && object->contact_count == 0 &&
         !object->velocity.y && object->surface_normal_y > NuSinApprox(0x438e)) {
       object->ground_flags &= ~1;
@@ -12542,7 +12535,7 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
     acceleration = *gravity;
   } else {
     if (object->floor_height != 2.0e6 && hover_height != 0.0f) {
-      if (context == 0x2b) {
+      if (object->context == 0x2b) {
         goto default_gravity;
       }
       if (hover_mode == 2) {
@@ -12620,11 +12613,11 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
       goto default_gravity;
     }
 
-    if (context == 0 && object->jump_kind == 4) {
+    if (object->context == 0 && object->jump_kind == 4) {
       acceleration = g_unk00960be0;
       goto check_fall;
     }
-    if (context == 0 && object->jump_kind == 5) {
+    if (object->context == 0 && object->jump_kind == 5) {
       i32 released = 0;
       if (object->surface == 0x1a) {
         object->jump_state = 3;
@@ -12651,7 +12644,7 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
     } else {
       acceleration = object->data->type->gravity;
     }
-    if (context == 0x2b) {
+    if (object->context == 0x2b) {
       if (object->jump_kind == 3) {
         acceleration = -acceleration;
       } else if (object->jump_kind == 2) {
@@ -12659,7 +12652,7 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
       } else if (object->jump_kind == 4) {
         acceleration = -2.0f;
       }
-    } else if (g_unk00aca574 != 0 && context == 0x70 &&
+    } else if (g_unk00aca574 != 0 && object->context == 0x70 &&
                (object->flags9e4 & 0x200) != 0 && object->f98c >= 2.0f) {
       f32 scale = object->f98c - 2.0 + 1.0;
       if (scale > 5.0f) {
@@ -12686,7 +12679,7 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
   if (object->ground_flags == 0 || object->ground_flags == 2) {
     object->velocity.y = FRAMETIME * acceleration + object->velocity.y;
   }
-  if (context == 0x2b) {
+  if (object->context == 0x2b) {
     if (object->jump_kind == 3) {
       if (object->velocity.y < (f64)0.1f) {
         object->velocity.y = 0.1f;
@@ -16060,7 +16053,6 @@ void FUN_00500590(void *w, GameObject_s *o, u32 a, f32 b);
 void FUN_0066d190(GameObject_s *o, u32 a);
 u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *o);
 void FUN_0040ca00(void *w, GameObject_s *o);
-static i32 FUN_004d9330(GameObject_s *o, u32 a, i32 b, i32 c, i32 d, i32 e);
 void FUN_0040fc20(GameObject_s *o);
 void ElectricShock_MoveCode(GameObject_s *go, int unused, int pressed);
 void FUN_004b6540(GameObject_s *o, u32 a);
@@ -16260,123 +16252,164 @@ void Move_BARMAN(GameObject_s *object) {
   ApplyGravity(object, NULL, 0.0f, 0.0f, NULL);
 }
 
-struct Unk5f10c0View;
-struct Unk5f10f0View;
-struct PLAYERITEM_s;
-i32 GetUnk5f10c0(Unk5f10c0View *p);
-__int64 GetUnk5f10f0(Unk5f10f0View *p);
-PLAYERITEM_s *FUN_005f1260(GameObject_s *obj, u64 mask);
-void FUN_00423780(char *obj, i32 flag);
-void FUN_005f25e0(void *msg);
+struct Unk4d9290Cfg {
+  char pad0[0x1ae];
+  i16 f1ae;
+  char pad1[0x233 - 0x1b0];
+  u8 f233;
+};
+struct Unk4d9290A {
+  char pad0[0x18];
+  i32 f18;
+  char pad1[0x24 - 0x1c];
+  Unk4d9290Cfg *c;
+};
+struct Unk4d9290 {
+  char pad0[0x54];
+  Unk4d9290A *a;
+  char pad1[0x1308 - 0x58];
+  u16 f1308;
+  char pad2[0x1312 - 0x130a];
+  u8 f1312;
+  char pad3[0x15c9 - 0x1313];
+  u8 f15c9;
+};
+extern void FUN_0062c8e0(void *);
+extern void ChatterSfx(void *g, i32 a, f32 b);
+
+// FUNCTION: LEGOBATMAN 0x004d9290
+void FUN_004d9290(Unk4d9290 *o) {
+  FUN_0062c8e0(o);
+  o->f15c9 = 0;
+  if (o->a->c->f1ae != -1) {
+    ChatterSfx(o, o->a->c->f1ae, (f32)o->a->c->f233);
+  }
+  if (o->a->f18 != 0x401212 && o->f1308 != 0 && !(o->f1312 & 1)) {
+    o->f1308 = 0;
+  }
+}
+
 // GLOBAL: LEGOBATMAN 0x00937020
-extern CHEAT_s g_unk00937020;
-// GLOBAL: LEGOBATMAN 0x00943458
-extern f32 g_unk00943458;
-// GLOBAL: LEGOBATMAN 0x02a14db0
-extern f32 g_unk02a14db0;
+extern char g_unk00937020[];
 // GLOBAL: LEGOBATMAN 0x009604bc
 extern i32 g_unk009604bc;
-// GLOBAL: LEGOBATMAN 0x00859b84
-extern char g_unk00859b84[];
-// GLOBAL: LEGOBATMAN 0x00a96028
-extern f32 g_unk00a96028;
 // GLOBAL: LEGOBATMAN 0x00960694
 extern u8 g_unk00960694[][3];
+// GLOBAL: LEGOBATMAN 0x00a96028
+extern f32 g_unk00a96028;
+// GLOBAL: LEGOBATMAN 0x02a14db0
+extern f32 animduration_blendouttime;
+void FUN_00423780(char *obj, i32 flag);
+i32 GetUnk5f10c0(struct Unk5f10c0View *p);
+__int64 GetUnk5f10f0(struct Unk5f10f0View *p);
+struct PLAYERITEM_s *FUN_005f1260(GameObject_s *obj, u64 mask);
+void FUN_005f25e0(struct Unk005f25e0Msg *message, nuvec_s *position, f32 scale);
 
-// STUB: LEGOBATMAN 0x004d9330
-static i32 FUN_004d9330(GameObject_s *o, u32 a, i32 b, i32 c, i32 d, i32 e) {
-  char *obj = (char *)o;
-  void *carried_obj = NULL;
-  void *world = WorldInfo_CurrentlyActive();
-  if (*(u8 *)(obj + 0x9db) == 0x1e) {
+#define SHOOT_CONFIG (*(char **)(OF(char *, 0x54) + 0x24))
+#define SHOOT_HAS_ANIM(anim)                                                   \
+  ((*(void ***)(OF(char *, 0x50) + 0xc))[anim] != NULL)
+
+// Fires, draws and holsters the character's gun.
+// from saga-pc legogame/move.cpp; the name is in LB1's Mac symbols too
+// FUNCTION: LEGOBATMAN 0x004d9330
+static i32 ShootCode(GameObject_s *o, i32 pressed, i32 special_pressed,
+                     i32 weapon_mode, i32 allow_airborne, i32 fire_mode) {
+  // GLOBAL: LEGOBATMAN 0x00943458
+  static f32 hack_shoot_delay = 0.25f;
+  char *object = (char *)o;
+  u8 *weapon = NULL;
+  i32 bolt_id;
+  MoveBolt *bolt;
+  i32 previous_animation;
+  i8 context;
+  nuvec_s position;
+  nuvec_s direction;
+  nuvec_s forward;
+  f32 range;
+  f32 range_squared;
+  f32 time;
+  WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+  if (OF(i8, 0x9db) == 0x1e) {
     return 0;
   }
-  i32 bolt_id = PlayerItems_GetSlotValue(o, g_unk00961c20);
-  BoltTypeKw_s *bolt = BoltType_FindByID(bolt_id, (BTWorld_s *)world);
-  if (*(f32 *)(obj + 0x1204) > 0.0f) {
-    *(f32 *)(obj + 0x1204) -= g_unk00a95fe0;
+  bolt_id = PlayerItems_GetSlotValue(o, g_unk00961c20);
+  bolt = (MoveBolt *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
+  if (OF(f32, 0x1204) > 0.0f) {
+    OF(f32, 0x1204) -= FRAMETIME;
   }
-
-  if (*(u8 *)(obj + 0x9db) == 0xa) {
-    char *cfg = *(char **)(*(char **)(obj + 0x54) + 0x24);
-    if (g_unk00962144 != 0 && (*(u32 *)(cfg + 0x148) & 0x80000000) == 0) {
-      if (c != 0) {
-        if ((PlayerItems_GetAllCarriedItemFlags(o) & 1) != 0) {
-          u8 *item = Unk_005f40d0((u8 *)obj, 1ULL, 0ULL, 1, 1);
-          if (item != NULL) {
-            carried_obj = *(void **)(item + 8);
-            bolt_id = GetUnk5f10c0((Unk5f10c0View *)obj);
-            bolt = BoltType_FindByID(bolt_id, (BTWorld_s *)world);
-          } else {
-            *(u8 *)(obj + 0x9db) = 0xff;
-            return 0;
-          }
-        } else {
-          *(u8 *)(obj + 0x9db) = 0xff;
+  context = OF(i8, 0x9db);
+  if (context == 0xa) {
+    i32 ammunition;
+    if (g_unk00962144 != 0 &&
+        (*(u32 *)(SHOOT_CONFIG + 0x148) & 0x80000000) != 0x80000000) {
+      if (weapon_mode != 0) {
+        u8 *item;
+        if ((PlayerItems_GetAllCarriedItemFlags(o) & 1) == 0 ||
+            (item = Unk_005f40d0((u8 *)object, 1, 0, 1, 1)) == NULL) {
+          OF(i8, 0x9db) = -1;
           return 0;
         }
+        weapon = *(u8 **)(item + 8);
+        bolt_id = GetUnk5f10c0((Unk5f10c0View *)object);
+        bolt = (MoveBolt *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
       }
-    } else if ((*(u8 *)(*(char **)(obj + 0x54) + 4) & 0x80) == 0 &&
-               (*(u32 *)(cfg + 0x148) & 0x80000000) == 0) {
-      *(u8 *)(obj + 0x9db) = 0xff;
+    } else if ((*(u32 *)(OF(char *, 0x54) + 4) & 0x80) == 0 &&
+               (*(u32 *)(SHOOT_CONFIG + 0x148) & 0x80000000) != 0x80000000) {
+      OF(i8, 0x9db) = -1;
       return 0;
     }
-
-    if (AnimPlaying((ANIMPACKET_s *)(obj + 8), *(i16 *)(obj + 0x9d0), 1, 0) ==
+    if (AnimPlaying((ANIMPACKET_s *)(object + 8), OF(i16, 0x9d0), 1, 0) ==
         NULL) {
       return 0;
     }
-
-    i32 can_fire = 1;
-    if (g_unk00962144 != 0 && (*(u32 *)(cfg + 0x148) & 0x80000000) == 0) {
-      can_fire = FUN_005f1480(o);
+    ammunition = 1;
+    if (g_unk00962144 != 0 &&
+        (*(u32 *)(SHOOT_CONFIG + 0x148) & 0x80000000) != 0x80000000) {
+      ammunition = FUN_005f1480(o);
     }
-
-    if (a != 0 && can_fire != 0) {
-      if (*(f32 *)(obj + 0x1204) <= 0.0f && *(i16 *)(obj + 0x9d0) == 0x57 &&
-          *(u8 *)(obj + 0x1324) < 3) {
-        PlayerPad *pad = *(PlayerPad **)(obj + 0x112c);
-        if (*(f32 *)((char *)pad + 0x28) > 0.0f) {
-          u16 ang = GamePad_InputAngle(o, pad);
-          *(u16 *)(obj + 0x246) = ang;
-          *(u16 *)(obj + 0x5a) = ang;
-          *(u16 *)(obj + 0x58) = ang;
+    if (pressed != 0 && ammunition != 0) {
+      if (OF(f32, 0x1204) <= 0.0f && OF(i16, 0x9d0) == 0x57 &&
+          OF(u8, 0x1324) < 3) {
+        if (*(f32 *)(OF(char *, 0x112c) + 0x28) > 0.0f) {
+          OF(u16, 0x58) = OF(u16, 0x5a) = OF(u16, 0x246) =
+              GamePad_InputAngle(o, OF(GAMEPAD_s *, 0x112c));
         }
         StartQuickShoot(o, 0x57);
-        if (*(u8 *)(obj + 0x1324) == 3) {
-          *(f32 *)(obj + 0x1204) = 0.5f;
-          return 0;
+        if (OF(u8, 0x1324) == 3) {
+          OF(f32, 0x1204) = 0.5f;
         }
-      } else {
-        u64 bflags = *(u64 *)((char *)bolt + 0x58);
-        if ((bflags & 0x80000000ULL) != 0 ||
-            ((bflags & 0x40000000000ULL) != 0 &&
-             (*(u8 *)(obj + 0x1fc) & 0x80) != 0) ||
-            *(u16 *)(obj + 0x15b0) == g_unk009364f8) {
-          if (*(f32 *)(obj + 0x1204) <= 0.0f) {
-            *(f32 *)(obj + 0x1204) = 0.5f;
-            FUN_004c0be0((JObj *)obj, (JBolt *)carried_obj, bolt_id, 3);
-          }
-          return 0;
+        return 0;
+      }
+      if ((bolt->flags & 0x80000000) != 0) {
+        if (OF(f32, 0x1204) <= 0.0f) {
+          OF(f32, 0x1204) = 0.5f;
+          FUN_004c0be0((JObj *)object, (JBolt *)weapon, bolt_id, 3);
         }
+        return 0;
+      }
+      if (((bolt->flags & 0x40000000000) != 0 && (OF(u8, 0x1fc) & 0x80) != 0) ||
+          OF(u16, 0x15b0) == g_unk009364f8) {
+        if (OF(f32, 0x1204) <= 0.0f) {
+          OF(f32, 0x1204) = 0.5f;
+          FUN_004c0be0((JObj *)object, (JBolt *)weapon, bolt_id, 3);
+        }
+        return 0;
       }
     }
-
-    if ((g_unk00942cb0[*(i16 *)(obj + 0x9d0) * 2 + 1] & 0xe000) != 0) {
+    if ((g_unk00942cb0[OF(i16, 0x9d0) * 2 + 1] & 0xe000) != 0) {
       for (i32 i = 0; i < 4; i++) {
-        if ((*(u8 *)(obj + 0x131b) & (1 << i)) == 0) {
-          f32 ev = AnimListFrame(*(CHARACTERMODEL_s **)(obj + 0x50),
-                                 *(i16 *)(obj + 0x9d0), i);
-          if (ev >= 1.0f) {
-            f32 cur =
-                *(u8 *)(obj + 0x39) ? *(f32 *)(obj + 0x1c) : *(f32 *)(obj + 8);
-            if (cur >= ev) {
-              if (can_fire != 0) {
-                FUN_004c0be0((JObj *)obj, (JBolt *)carried_obj, bolt_id,
+        if ((OF(u8, 0x131b) & (1 << i)) == 0) {
+          f32 frame =
+              AnimListFrame(OF(CHARACTERMODEL_s *, 0x50), OF(i16, 0x9d0), i);
+          if (frame > 1.0f) {
+            time = OF(u8, 0x39) != 0 ? OF(f32, 0x1c) : OF(f32, 8);
+            if (time >= frame) {
+              if (ammunition != 0) {
+                FUN_004c0be0((JObj *)object, (JBolt *)weapon, bolt_id,
                              i != 0 ? 2 : 1);
-                *(u32 *)(obj + 0x130c) |= 0x800;
+                OF(u32, 0x130c) |= 0x800;
               }
-              *(u8 *)(obj + 0x131b) |= (u8)(1 << i);
+              OF(u8, 0x131b) |= 1 << i;
               break;
             }
           }
@@ -16384,417 +16417,394 @@ static i32 FUN_004d9330(GameObject_s *o, u32 a, i32 b, i32 c, i32 d, i32 e) {
       }
     } else {
       for (i32 i = 1; i < 4; i++) {
-        if ((*(u8 *)(obj + 0x131b) & (1 << i)) == 0) {
-          f32 ev = AnimListFrame(*(CHARACTERMODEL_s **)(obj + 0x50),
-                                 *(i16 *)(obj + 0x9d0), i);
-          if (ev >= 1.0f) {
-            f32 cur =
-                *(u8 *)(obj + 0x39) ? *(f32 *)(obj + 0x1c) : *(f32 *)(obj + 8);
-            if (cur >= ev) {
-              if (can_fire != 0) {
-                FUN_004c0be0((JObj *)obj, (JBolt *)carried_obj, bolt_id, 2);
+        if ((OF(u8, 0x131b) & (1 << i)) == 0) {
+          f32 frame =
+              AnimListFrame(OF(CHARACTERMODEL_s *, 0x50), OF(i16, 0x9d0), i);
+          if (frame > 1.0f) {
+            time = OF(u8, 0x39) != 0 ? OF(f32, 0x1c) : OF(f32, 8);
+            if (time >= frame) {
+              if (ammunition != 0) {
+                FUN_004c0be0((JObj *)object, (JBolt *)weapon, bolt_id, 2);
               }
-              *(u8 *)(obj + 0x131b) |= (u8)(1 << i);
+              OF(u8, 0x131b) |= 1 << i;
               break;
             }
           }
         }
       }
     }
-
-    *(f32 *)(obj + 0x98c) -= g_unk00a95fe0;
-    if (*(f32 *)(obj + 0x98c) <= 0.0f) {
-      *(u32 *)(obj + 0x130c) &= ~0x800;
-      *(u8 *)(obj + 0x9db) = 0xff;
-      if ((g_unk00942cb0[*(i16 *)(obj + 0x9d0) * 2 + 1] & 0xe000) != 0 &&
-          (*(u8 *)(obj + 0x131b) & 1) == 0 && can_fire != 0) {
-        FUN_004c0be0((JObj *)obj, (JBolt *)carried_obj, bolt_id, 1);
-      }
+    f32 remaining = OF(f32, 0x98c) - FRAMETIME;
+    OF(f32, 0x98c) = remaining;
+    if (!(remaining <= 0.0f)) {
+      return 0;
+    }
+    OF(u32, 0x130c) &= ~0x800;
+    OF(i8, 0x9db) = -1;
+    if ((g_unk00942cb0[OF(i16, 0x9d0) * 2 + 1] & 0xe000) != 0 &&
+        (OF(u8, 0x131b) & 1) == 0 && ammunition != 0) {
+      FUN_004c0be0((JObj *)object, (JBolt *)weapon, bolt_id, 1);
     }
     return 0;
   }
 
-  if ((*(u8 *)(obj + 0x140c) & 0x80) != 0 && a != 0) {
-    u8 ctx = *(u8 *)(obj + 0x9db);
-    char *cfg = *(char **)(*(char **)(obj + 0x54) + 0x24);
-    u32 is_player = (*(u32 *)(obj + 0x1fc) >> 7) & 1;
-    if ((((MoveVehCInfoEntry *)CInfo)[(i8)ctx].flags & 0x20) == 0 &&
-        ((*(u32 *)(cfg + 0x14c) & 0x10000000) == 0 || is_player != 0) &&
-        (is_player != 0 || (ctx != 6 && ctx != 7)) &&
-        (is_player != 0 || ctx != 1 ||
-         (*(u16 *)(obj + 0x9d0) != 0x59 && *(u16 *)(obj + 0x9d0) != 0xb4))) {
-      if (ctx == 0xff && *(u8 *)(obj + 0x131c) == 1) {
-        e = 2;
-      }
-
-      if (g_unk00962144 != 0) {
-        if (c != 0) {
-          if (FUN_004cb870(obj, NULL, d, e) != 0 &&
-              (PlayerItems_GetAllCarriedItemFlags(o) & 1) != 0 &&
-              (PlayerItems_GetField64(obj) & 0x100000000ULL) == 0) {
-            u8 *item;
-            if (*(u8 *)(obj + 0x24d) != 0 && ObjLandReady(obj) != 0 &&
-                *(f32 *)((char *)*(PlayerPad **)(obj + 0x112c) + 0x28) > 0.0f) {
-              item = Unk_005f40d0((u8 *)obj, 1ULL, 0ULL, 1, 1);
-            } else {
-              u8 *prev = *(u8 **)(obj + 0xb20);
-              item = Unk_005f40d0((u8 *)obj, 1ULL, 0ULL, 1, 0);
-              if (item == NULL) {
-                return 0;
-              }
-              if (g_unk00967804(o) != 0) {
-                if (*(char **)(item + 0x14) != NULL) {
-                  *(f32 *)(item + 0x1c) =
-                      *(f32 *)(*(char **)(item + 0x14) + 0x1c);
-                }
-                FUN_00423780(obj, 0);
-              } else if (item == prev) {
-                if (*(char **)(item + 0x14) != NULL) {
-                  *(f32 *)(item + 0x1c) =
-                      *(f32 *)(*(char **)(item + 0x14) + 0x1c);
-                }
-              }
-            }
-            if (item == NULL) {
-              return 0;
-            }
-            carried_obj = *(void **)(item + 8);
-            bolt_id = GetUnk5f10c0((Unk5f10c0View *)obj);
-            bolt = BoltType_FindByID(bolt_id, (BTWorld_s *)world);
-          } else if ((*(u32 *)(cfg + 0x148) & 0x80000000) != 0) {
-            bolt_id = PlayerItems_GetSlotValue(o, g_unk00961c20);
-            bolt = BoltType_FindByID(bolt_id, (BTWorld_s *)world);
-          } else {
+  if ((OF(u8, 0x140c) & 0x80) == 0 || pressed == 0 ||
+      (((MoveVehCInfoEntry *)CInfo)[context].flags & 0x20) != 0) {
+    goto weapon_in;
+  }
+  if ((*(u32 *)(SHOOT_CONFIG + 0x14c) & 0x10000000) != 0 &&
+      (OF(u8, 0x1fc) & 0x80) == 0) {
+    goto weapon_in;
+  }
+  if (((OF(u32, 0x1fc) >> 7) & 1) == 0 && (context == 6 || context == 7)) {
+    goto weapon_in;
+  }
+  if (((OF(u32, 0x1fc) >> 7) & 1) == 0 && context == 1 &&
+      (OF(i16, 0x9d0) == 0x59 || OF(i16, 0x9d0) == 0xb4)) {
+    goto weapon_in;
+  }
+  if (context == -1 && OF(u8, 0x131c) == 1) {
+    fire_mode = 2;
+  }
+  if (g_unk00962144 != 0) {
+    if (weapon_mode != 0) {
+      if (FUN_004cb870(object, NULL, allow_airborne, fire_mode) != 0 &&
+          (PlayerItems_GetAllCarriedItemFlags(o) & 1) != 0 &&
+          (PlayerItems_GetField64(object) & 0x100000000) == 0) {
+        u8 *item;
+        if (OF(u8, 0x24d) != 0 && ObjLandReady(object) != 0 &&
+            *(f32 *)(OF(char *, 0x112c) + 0x28) == 0.0f) {
+          item = Unk_005f40d0((u8 *)object, 1, 0, 1, 1);
+        } else {
+          u8 *held = OF(u8 *, 0xb20);
+          item = Unk_005f40d0((u8 *)object, 1, 0, 1, 0);
+          if (item == NULL) {
             return 0;
           }
+          if (g_unk00967804(o) != 0) {
+            if (*(u8 **)(item + 0x14) != NULL) {
+              *(f32 *)(item + 0x1c) = *(f32 *)(*(u8 **)(item + 0x14) + 0x1c);
+            }
+            FUN_00423780(object, 0);
+          } else if (item == held && *(u8 **)(item + 0x14) != NULL) {
+            *(f32 *)(item + 0x1c) = *(f32 *)(*(u8 **)(item + 0x14) + 0x1c);
+          }
         }
-      } else if ((*(u8 *)(*(char **)(obj + 0x54) + 4) & 0x80) == 0) {
-        return 0;
-      }
-
-      ctx = *(u8 *)(obj + 0x9db);
-      if ((ctx == 6 || ctx == 7) && (*(u8 *)(cfg + 0x147) & 1) != 0) {
-        return 0;
-      }
-      if (BonusWinner != -1) {
-        return 0;
-      }
-      if ((*(u32 *)(cfg + 0x148) & 0x4000) != 0 && ctx == 0xa) {
-        SetWeaponIn(o);
-        return 0;
-      }
-
-      if (g_unk00962144 == 0 && c != 0 &&
-          (*(u32 *)(obj + 0x130c) & 0x80000) == 0) {
-        if (c == 2) {
-          SetWeaponOut(o);
-        } else if (*(u8 *)(obj + 0x131d) == 0 && *(u8 *)(obj + 0x24d) != 0 &&
-                   *(f32 *)((char *)*(PlayerPad **)(obj + 0x112c) + 0x28) >
-                       0.0f &&
-                   ((i32 *)*(void **)((char *)*(void **)(obj + 0x50) +
-                                      0xc))[*(i16 *)(obj + 0x1636)] != 0 &&
-                   (ctx == 0xff ||
-                    (((MoveVehCInfoEntry *)CInfo)[(i8)ctx].flags & 4) != 0)) {
-          SlowWeaponOut(o);
-          return 0;
-        } else {
-          FastWeaponOut(o, 1);
+        if (item == NULL) {
           return 0;
         }
-      }
-
-      if (g_unk009c5a00 != 0 && FUN_005f1480(o) == 0 &&
-          (*(u32 *)(cfg + 0x148) & 0x80000000) == 0) {
-        return 0;
-      }
-      if (*(f32 *)(obj + 0x1204) > 0.0f || *(u8 *)(obj + 0x257) != 0) {
-        return 0;
-      }
-      if (FUN_004cb870(obj, (char *)carried_obj, d, e) == 0) {
-        return 0;
-      }
-      if ((*(u32 *)(cfg + 0x144) & 0x4000) != 0) {
-        return 0;
-      }
-      if (Cheat_IsOn(&g_unk00937020) &&
-          (*(u8 *)(cfg + 0x22b) == 1 || *(u8 *)(cfg + 0x22b) == 4)) {
-        if ((*(u8 *)(obj + 0x1fc) & 0x80) != 0) {
-          GameAudio_PlaySfx(0x45, (nuvec_s *)(obj + 0x80), 0, 0);
-        }
-        return 0;
-      }
-
-      i16 saved_anim = *(i16 *)(obj + 0x9d0);
-      *(i16 *)(obj + 0x9d0) = *(i16 *)(obj + 0x1638);
-      if (b == 2) {
-        *(i16 *)(obj + 0x9d0) = 0x3c;
-      }
-
-      if (UnderPlayerControl(o)) {
-        nuvec_s origin = *(nuvec_s *)(obj + 0x80);
-        nuvec_s dir;
-        ((MoveVehBoltSys *)BoltSys)->shoot_direction(o, &dir, bolt);
-        f32 range =
-            *(f32 *)((char *)bolt + 0x10) * *(f32 *)((char *)bolt + 0x14);
-        f32 range_sq = range * range;
-        i32 targeted = 0;
-
-        if (carried_obj != NULL &&
-            (*(u32 *)((char *)carried_obj + 0x34) & 0x100) != 0) {
-          void *blowup = FUN_005ddcd0(o, &origin, &dir, range, range_sq, 1, 0,
-                                      bolt_id, 0x42);
-          if (blowup != NULL) {
-            FUN_004cb750((Unk004cb750Obj *)o, (Unk004cb750Src *)blowup);
-            targeted = 1;
-          }
-        }
-
-        if (!targeted) {
-          GameObject_s *target =
-              TargetGameObject(o, &origin, &dir, range, range_sq, 0, 1, 0,
-                               bolt_id, 0.0f, NULL, 0);
-          if (target == NULL && (*(u8 *)(obj + 0x1fc) & 0x80) != 0 &&
-              *(f32 *)((char *)*(PlayerPad **)(obj + 0x112c) + 0x28) > 0.0f &&
-              *(u8 *)(obj + 0x24d) != 0 && *(u8 *)(obj + 0x9db) != 0) {
-            i32 *anims =
-                (i32 *)*(void **)((char *)*(void **)(obj + 0x50) + 0xc);
-            i16 rear_anim = *(i16 *)(obj + 0x163e);
-            if (anims[rear_anim] != 0 && AnimPlaying((ANIMPACKET_s *)(obj + 8),
-                                                     rear_anim, 1, 1) == NULL) {
-              nuvec_s alt = {-dir.x, 0.0f, -dir.z};
-              target = TargetGameObject(o, &origin, &alt, range, range_sq, 0, 1,
-                                        1, bolt_id, 0.0f, NULL, 0);
-              if (target != NULL) {
-                *(i16 *)(obj + 0x9d0) = rear_anim;
-              }
-            }
-            if (target == NULL) {
-              i16 right_anim = *(i16 *)(obj + 0x163c);
-              if (anims[right_anim] != 0 &&
-                  AnimPlaying((ANIMPACKET_s *)(obj + 8), right_anim, 1, 1) ==
-                      NULL) {
-                nuvec_s alt = {-dir.z, 0.0f, dir.x};
-                target = TargetGameObject(o, &origin, &alt, range, range_sq, 0,
-                                          1, 1, bolt_id, 0.0f, NULL, 0);
-                if (target != NULL) {
-                  *(i16 *)(obj + 0x9d0) = right_anim;
-                }
-              }
-            }
-            if (target == NULL) {
-              i16 left_anim = *(i16 *)(obj + 0x163a);
-              if (anims[left_anim] != 0 &&
-                  AnimPlaying((ANIMPACKET_s *)(obj + 8), left_anim, 1, 1) ==
-                      NULL) {
-                nuvec_s alt = {dir.z, 0.0f, -dir.x};
-                target = TargetGameObject(o, &origin, &alt, range, range_sq, 0,
-                                          1, 1, bolt_id, 0.0f, NULL, 0);
-                if (target != NULL) {
-                  *(i16 *)(obj + 0x9d0) = left_anim;
-                }
-              }
-            }
-          }
-
-          if (target != NULL) {
-            FUN_004cb620(obj, (char *)target);
-          } else if (FUN_0048a980(
-                         *(void **)((char *)((DragWorld *)WORLD) + 0x2b0c),
-                         ((DragWorld *)WORLD), o, &origin, &dir, range,
-                         range_sq, 1, 0, bolt_id) == 0) {
-            void *blowup = FUN_005ddcd0(o, &origin, &dir, range, range_sq, 1, 0,
-                                        bolt_id, 0);
-            if (blowup != NULL) {
-              FUN_004cb750((Unk004cb750Obj *)o, (Unk004cb750Src *)blowup);
-            } else {
-              void *part =
-                  FUN_005f80c0(o, &origin, &dir, range, range_sq, 1, bolt_id);
-              if (part != NULL) {
-                FUN_004cb7e0((Unk004cb7e0Obj *)o, (Unk004cb7e0Src *)part);
-              } else {
-                target = TargetGameObject(o, &origin, &dir, range, range_sq,
-                                          0x200, 1, 0, bolt_id, 0.0f, NULL, 0);
-                if (target != NULL) {
-                  FUN_004cb620(obj, (char *)target);
-                }
-              }
-            }
-          }
-        }
-      }
-
-      *(f32 *)(obj + 0x1204) = AnimDuration(
-          *(i16 *)(obj + 0x15b0), *(i16 *)(obj + 0x9d0), 0.0f, 0.0f, 0);
-      if ((*(u32 *)((char *)bolt + 0x58) & 0x80000000) != 0) {
-        *(f32 *)(obj + 0x1204) = g_unk00943458;
-      }
-      *(u8 *)(obj + 0x131b) = 0;
-
-      i32 instant = 0;
-      if (*(f32 *)(obj + 0x1204) > 0.0f) {
-        i16 cur_anim = *(i16 *)(obj + 0x9d0);
-        i16 base_anim = *(i16 *)(obj + 0x3e);
-        if ((g_unk00942cb0[cur_anim * 2 + 1] & 0xe000) == 0 &&
-            (*(u32 *)(cfg + 0x148) & 0x8000) == 0) {
-          if ((*(u8 *)(cfg + 0x22b) == 3 && base_anim == 3) ||
-              (base_anim == 0x17 &&
-               ((i32 *)*(void **)((char *)*(void **)(obj + 0x50) +
-                                  0xc))[0x17] != 0) ||
-              ((GetUnk5f10f0((Unk5f10f0View *)obj) & 0x400000000ULL) != 0 &&
-               (g_unk00942cb0[base_anim * 2 + 1] & 4) != 0) ||
-              (*(u8 *)(cfg + 0x22b) == 0 && base_anim == 0x73 &&
-               ((i32 *)*(void **)((char *)*(void **)(obj + 0x50) +
-                                  0xc))[0x73] != 0) ||
-              ((APIActionInfo[base_anim].flags & 0x400) != 0 &&
-               ((i32 *)*(void **)((char *)*(void **)(obj + 0x50) +
-                                  0xc))[base_anim] != 0)) {
-            instant = 1;
-          }
-        }
+        weapon = *(u8 **)(item + 8);
+        bolt_id = GetUnk5f10c0((Unk5f10c0View *)object);
+        bolt = (MoveBolt *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
       } else {
-        instant = 1;
-      }
-
-      if (instant && g_unk00967804(o) == 0) {
-        if ((*(u8 *)(cfg + 0x14a) & 1) == 0 || *(f32 *)(obj + 0x1204) <= 0.0f) {
-          FUN_004c0be0((JObj *)obj, (JBolt *)carried_obj, bolt_id, 3);
-          *(f32 *)(obj + 0x68) *= 0.5f;
-          *(f32 *)(obj + 0x70) *= 0.5f;
+        if ((*(u32 *)(SHOOT_CONFIG + 0x148) & 0x80000000) != 0x80000000) {
+          return 0;
         }
-      } else if ((g_unk00942cb0[*(i16 *)(obj + 0x9d0) * 2 + 1] & 0xe000) != 0 &&
-                 AnimListFrame(*(CHARACTERMODEL_s **)(obj + 0x50),
-                               *(i16 *)(obj + 0x9d0), 0) >= 1.0f) {
-        f32 dur = *(f32 *)(obj + 0x1204) - g_unk02a14db0;
-        *(f32 *)(obj + 0x98c) = dur;
-        if (dur > 0.0f) {
-          *(f32 *)(obj + 0x1204) = dur;
-        } else {
-          if (g_unk009604bc != -1 &&
-              (i8) * (u8 *)(obj + 0x9db) == g_unk009604bc) {
-            GameCam_Blend(0, 0.5f, dur, 1);
-          }
-          *(u8 *)(obj + 0x9db) = 0xa;
-          *(f32 *)(obj + 0x998) = *(f32 *)(obj + 0x98c);
-        }
-      } else {
-        f32 dur = *(f32 *)(obj + 0x1204) - g_unk02a14db0;
-        if (dur >= 0.0f) {
-          if (g_unk009604bc != -1 &&
-              (i8) * (u8 *)(obj + 0x9db) == g_unk009604bc) {
-            GameCam_Blend(0, 0.5f, dur, 1);
-          }
-          *(f32 *)(obj + 0x98c) = dur;
-          *(f32 *)(obj + 0x998) = dur;
-          *(u8 *)(obj + 0x9db) = 0xa;
-          if ((*(u8 *)(cfg + 0x14c) & 0x40) == 0) {
-            ResetAnimPacket((ANIMPACKET_s *)(obj + 8), -1);
-          }
-          *(u8 *)(obj + 0x38) |= 0x10;
-          SetWeaponOut(o);
-        }
-        if ((*(u8 *)(cfg + 0x14a) & 1) == 0) {
-          i32 flags = 3;
-          if (dur >= 0.0f && AnimListFrame(*(CHARACTERMODEL_s **)(obj + 0x50),
-                                           *(i16 *)(obj + 0x9d0), 1) > 1.0f) {
-            flags = 1;
-          }
-          FUN_004c0be0((JObj *)obj, (JBolt *)carried_obj, bolt_id, flags);
-        }
+        bolt_id = PlayerItems_GetSlotValue(o, g_unk00961c20);
+        bolt = (MoveBolt *)BoltType_FindByID(bolt_id, (BTWorld_s *)world);
       }
-
-      if (*(f32 *)(obj + 0x1204) <= 0.0f) {
-        *(f32 *)(obj + 0x1204) =
-            (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f);
-      }
-
-      if (*(u8 *)(obj + 0x9db) != 0xa) {
-        *(i16 *)(obj + 0x9d0) = saved_anim;
-        return 1;
-      }
-      *(u32 *)(obj + 0x9e4) &= ~0x40;
-      if (*(void **)(*(char **)(obj + 0x54) + 0x18) == (void *)Move_CANNON) {
-        u16 ang = *(u16 *)(obj + 0x246);
-        *(u16 *)(obj + 0x58) = ang;
-        *(u16 *)(obj + 0x5a) = ang;
-      }
-      return 1;
     }
+  } else if ((*(u32 *)(OF(char *, 0x54) + 4) & 0x80) == 0) {
+    return 0;
   }
-
-  if (g_unk00962144 != 0) {
-    if (UnderPlayerControl(o) &&
-        (PlayerItems_GetField64(obj) & 0x10000000000ULL) != 0) {
-      PLAYERITEM_s *pi = FUN_005f1260(o, 0x10000000000ULL);
-      if (pi != NULL && *(char **)((char *)pi + 8) != NULL) {
-        i32 bid = *(i8 *)(*(char **)((char *)pi + 8) + 0xfb);
-        BoltTypeKw_s *bt = BoltType_FindByID(bid, (BTWorld_s *)WORLD);
-        nuvec_s origin = *(nuvec_s *)(obj + 0x80);
-        nuvec_s dir;
-        ((MoveVehBoltSys *)BoltSys)->shoot_direction(o, &dir, bt);
-        f32 range = *(f32 *)((char *)bt + 0x10) * *(f32 *)((char *)bt + 0x14);
-        f32 range_sq = range * range;
-        void *found =
-            FUN_005ddcd0(o, &origin, &dir, range, range_sq, 1, 0, bid, 0x42);
-        if (found != NULL && (*(u8 *)((char *)found + 0xa4) & 0x42) != 0) {
-          struct Msg4d9330 {
-            char pad0[0xf4];
-            u8 r, g, b, alpha;
-            char padf8[0x18];
-            void (*fn110)(void *);
-          };
-          Msg4d9330 *msg = (Msg4d9330 *)AddGameMessage(
-              g_unk00859b84, (nuvec_s *)((char *)found + 0x58), 2.0f, NULL,
-              0.0f, 0xff, 0xff, 0xff, 0x10c7, 0.0f);
-          if (msg != NULL) {
-            msg->fn110 = FUN_005f25e0;
-            i8 pidx = *(i8 *)(obj + 0x24c);
-            if (pidx == 0 || pidx == 1) {
-              msg->r = g_unk00960694[pidx][0];
-              msg->g = g_unk00960694[pidx][1];
-              msg->b = g_unk00960694[pidx][2];
-            }
-            msg->alpha = (u8)(NuSinApprox((u16)(NuFmod(g_unk00a96028, 0.5f) *
-                                                2.0f * 65536.0)) *
-                                  48.0 +
-                              80.0);
-          }
+  if ((OF(i8, 0x9db) == 6 || OF(i8, 0x9db) == 7) &&
+      (*(u8 *)(SHOOT_CONFIG + 0x147) & 1) != 0) {
+    return 0;
+  }
+  if (BonusWinner != -1) {
+    return 0;
+  }
+  if ((*(u32 *)(SHOOT_CONFIG + 0x148) & 0x4000) != 0 && OF(i8, 0x9db) == 0xa) {
+    goto set_weapon_in;
+  }
+  if (g_unk00962144 == 0 && weapon_mode != 0 &&
+      (OF(u32, 0x130c) & 0x80000) == 0) {
+    if (weapon_mode == 2) {
+      SetWeaponOut(o);
+    } else {
+      if (OF(u8, 0x131d) == 0 && OF(u8, 0x24d) != 0 &&
+          *(f32 *)(OF(char *, 0x112c) + 0x28) == 0.0f &&
+          SHOOT_HAS_ANIM(OF(i16, 0x1636)) &&
+          (OF(i8, 0x9db) == -1 ||
+           (((MoveVehCInfoEntry *)CInfo)[OF(i8, 0x9db)].flags & 4) != 0)) {
+        SlowWeaponOut(o);
+        if ((*(u32 *)(SHOOT_CONFIG + 0x144) & 0x1000000) != 0) {
+          return 0;
         }
+      } else {
+        FastWeaponOut(o, 1);
       }
       return 0;
     }
+  }
+  if (g_unk009c5a00 != 0 && FUN_005f1480(o) == 0 &&
+      (*(u32 *)(SHOOT_CONFIG + 0x148) & 0x80000000) != 0x80000000) {
     return 0;
   }
-
-  if (c != 0) {
-    PlayerPad *pad = *(PlayerPad **)(obj + 0x112c);
-    if (((*(u8 *)((char *)pad + 0x5a) & 4) != 0 || b != 0) &&
-        (*(u32 *)(obj + 0x130c) & 0x80000) != 0 && *(u8 *)(obj + 0x131d) == 0) {
-      u8 ctx = *(u8 *)(obj + 0x9db);
-      char *cfg = *(char **)(*(char **)(obj + 0x54) + 0x24);
-      if (ctx != 6 && ctx != 7 && ctx != 0x47 && ctx != 0xb && ctx != 0x2e &&
-          ctx != 0x46 && ctx != 0x6b && ctx != 0x6c &&
-          !(*(u8 *)(cfg + 0x22b) == 2 && *(u8 *)(obj + 0x131c) == 1) &&
-          ctx != 8 && ctx != 0x1b && ctx != 0x1d) {
-        if (c == 2) {
-          SetWeaponIn(o);
-          return 0;
+  if (!(OF(f32, 0x1204) <= 0.0f) || OF(u8, 0x257) != 0) {
+    return 0;
+  }
+  if (FUN_004cb870(object, (char *)weapon, allow_airborne, fire_mode) == 0) {
+    return 0;
+  }
+  if ((*(u32 *)(SHOOT_CONFIG + 0x144) & 0x4000) != 0) {
+    return 0;
+  }
+  if (Cheat_IsOn((CHEAT_s *)g_unk00937020)) {
+    u8 kind = *(u8 *)(SHOOT_CONFIG + 0x22b);
+    if (kind == 1 || kind == 4) {
+      if ((OF(u8, 0x1fc) & 0x80) != 0) {
+        GameAudio_PlaySfx(0x45, (nuvec_s *)(object + 0x80), 0, 0);
+      }
+      return 0;
+    }
+  }
+  previous_animation = OF(i16, 0x9d0);
+  OF(i16, 0x9d0) = OF(i16, 0x1638);
+  if (fire_mode == 2) {
+    OF(i16, 0x9d0) = 0x3c;
+  }
+  if (UnderPlayerControl(o) != 0) {
+    position = OF(nuvec_s, 0x80);
+    GameObject_s *target;
+    void *blowup;
+    ((MoveVehBoltSys *)BoltSys)
+        ->shoot_direction(o, &direction, (BoltTypeKw_s *)bolt);
+    forward = direction;
+    range = bolt->duration * bolt->speed;
+    range_squared = range * range;
+    if (weapon != NULL && (*(u64 *)(weapon + 0x30) & 0x10000000000) != 0 &&
+        (blowup = FUN_005ddcd0(o, &position, &forward, range, range_squared, 1,
+                               0, bolt_id, 0x42)) != NULL) {
+      FUN_004cb750((Unk004cb750Obj *)o, (Unk004cb750Src *)blowup);
+    } else {
+      target = TargetGameObject(o, &position, &direction, range, range_squared,
+                                0, 1, 0, bolt_id, 0.0f, NULL, 0);
+      if (target == NULL && (OF(u8, 0x1fc) & 0x80) != 0 &&
+          *(f32 *)(OF(char *, 0x112c) + 0x28) == 0.0f && OF(u8, 0x24d) != 0 &&
+          OF(i8, 0x9db) != 0) {
+        if (SHOOT_HAS_ANIM(OF(i16, 0x163e)) &&
+            AnimPlaying((ANIMPACKET_s *)(object + 8), OF(i16, 0x163e), 1, 1) ==
+                NULL) {
+          direction.x = forward.z;
+          direction.z = -forward.x;
+          target =
+              TargetGameObject(o, &position, &direction, range, range_squared,
+                               0, 1, 1, bolt_id, 0.0f, NULL, 0);
+          if (target != NULL) {
+            OF(i16, 0x9d0) = OF(i16, 0x163e);
+          }
         }
-        if (*(u8 *)(obj + 0x24d) != 0 && *(f32 *)((char *)pad + 0x28) > 0.0f &&
-            ((i32 *)*(void **)((char *)*(void **)(obj + 0x50) +
-                               0xc))[*(i16 *)(obj + 0x1634)] != 0 &&
-            (ctx == 0xff ||
-             (((MoveVehCInfoEntry *)CInfo)[(i8)ctx].flags & 4) != 0)) {
-          SlowWeaponIn(o);
-          return 0;
+        if (target == NULL && SHOOT_HAS_ANIM(OF(i16, 0x163c)) &&
+            AnimPlaying((ANIMPACKET_s *)(object + 8), OF(i16, 0x163c), 1, 1) ==
+                NULL) {
+          direction.x = -forward.z;
+          direction.z = forward.x;
+          target =
+              TargetGameObject(o, &position, &direction, range, range_squared,
+                               0, 1, 1, bolt_id, 0.0f, NULL, 0);
+          if (target != NULL) {
+            OF(i16, 0x9d0) = OF(i16, 0x163c);
+          }
         }
-        FastWeaponIn(o, 1);
+        if (target == NULL && SHOOT_HAS_ANIM(OF(i16, 0x163a)) &&
+            AnimPlaying((ANIMPACKET_s *)(object + 8), OF(i16, 0x163a), 1, 1) ==
+                NULL) {
+          direction.x = -forward.x;
+          direction.z = -forward.z;
+          target =
+              TargetGameObject(o, &position, &direction, range, range_squared,
+                               0, 1, 1, bolt_id, 0.0f, NULL, 0);
+          if (target != NULL) {
+            OF(i16, 0x9d0) = OF(i16, 0x163a);
+          }
+        }
+      }
+      if (target != NULL) {
+        FUN_004cb620(object, (char *)target);
+      } else if (FUN_0048a980(*(void **)((char *)WORLD + 0x2b0c),
+                              ((DragWorld *)WORLD), o, &position, &forward,
+                              range, range_squared, 1, 0, bolt_id) == 0) {
+        blowup = FUN_005ddcd0(o, &position, &forward, range, range_squared, 1,
+                              0, bolt_id, 0);
+        if (blowup != NULL) {
+          FUN_004cb750((Unk004cb750Obj *)o, (Unk004cb750Src *)blowup);
+        } else {
+          void *part = FUN_005f80c0(o, &position, &forward, range,
+                                    range_squared, 1, bolt_id);
+          if (part != NULL) {
+            FUN_004cb7e0((Unk004cb7e0Obj *)o, (Unk004cb7e0Src *)part);
+          } else {
+            target =
+                TargetGameObject(o, &position, &forward, range, range_squared,
+                                 0x200, 1, 0, bolt_id, 0.0f, NULL, 0);
+            if (target != NULL) {
+              FUN_004cb620(object, (char *)target);
+            }
+          }
+        }
       }
     }
+  }
+  OF(f32, 0x1204) =
+      AnimDuration(OF(i16, 0x15b0), OF(i16, 0x9d0), 0.0f, 0.0f, 0);
+  if ((bolt->flags & 0x80000000) != 0) {
+    OF(f32, 0x1204) = hack_shoot_delay;
+  }
+  OF(u8, 0x131b) = 0;
+  if (OF(f32, 0x1204) == 0.0f) {
+    goto immediate_shot;
+  }
+  if ((g_unk00942cb0[OF(i16, 0x9d0) * 2 + 1] & 0xe000) == 0) {
+    char *config = SHOOT_CONFIG;
+    if ((*(u32 *)(config + 0x148) & 0x8000) == 0 &&
+        ((*(u8 *)(config + 0x22b) == 3 && OF(i16, 0x3e) == 3) ||
+         (OF(i16, 0x3e) == 0x17 && SHOOT_HAS_ANIM(0x17)) ||
+         ((GetUnk5f10f0((Unk5f10f0View *)object) & 0x400000000) != 0 &&
+          (g_unk00942cb0[OF(i16, 0x3e) * 2 + 1] & 4) != 0) ||
+         (*(u8 *)(SHOOT_CONFIG + 0x22b) == 0 && OF(i16, 0x3e) == 0x73 &&
+          SHOOT_HAS_ANIM(0x73)) ||
+         ((APIActionInfo[OF(i16, 0x3e)].flags & 0x400) != 0 &&
+          SHOOT_HAS_ANIM(OF(i16, 0x3e))))) {
+    immediate_shot:
+      if (g_unk00967804(o) == 0) {
+        if ((*(u8 *)(SHOOT_CONFIG + 0x14a) & 1) == 0) {
+          FUN_004c0be0((JObj *)object, (JBolt *)weapon, bolt_id, 3);
+          OF(f32, 0x68) = OF(f32, 0x68) * 0.5;
+          OF(f32, 0x70) = 0.5 * OF(f32, 0x70);
+        } else if (OF(f32, 0x1204) == 0.0f) {
+          FUN_004c0be0((JObj *)object, (JBolt *)weapon, bolt_id, 3);
+          OF(f32, 0x68) = OF(f32, 0x68) * 0.5;
+          OF(f32, 0x70) = 0.5 * OF(f32, 0x70);
+        }
+        goto cooldown;
+      }
+    }
+  }
+  if ((g_unk00942cb0[OF(i16, 0x9d0) * 2 + 1] & 0xe000) != 0 &&
+      AnimListFrame(OF(CHARACTERMODEL_s *, 0x50), OF(i16, 0x9d0), 0) > 1.0f) {
+    f32 duration = OF(f32, 0x1204) - animduration_blendouttime;
+    OF(f32, 0x98c) = duration;
+    if (duration > 0.0f) {
+      if (g_unk009604bc != -1 && OF(i8, 0x9db) == g_unk009604bc) {
+        GameCam_Blend(NULL, 0.5f, 0.0f, 1);
+      }
+      OF(i8, 0x9db) = 0xa;
+      OF(f32, 0x998) = OF(f32, 0x98c);
+      goto cooldown;
+    }
+    OF(f32, 0x1204) = 0.0f;
+    goto finish;
+  }
+  time = OF(f32, 0x1204) - animduration_blendouttime;
+  if (time > 0.0f) {
+    if (g_unk009604bc != -1 && OF(i8, 0x9db) == g_unk009604bc) {
+      GameCam_Blend(NULL, 0.5f, 0.0f, 1);
+    }
+    OF(f32, 0x998) = OF(f32, 0x98c) = time;
+    OF(i8, 0x9db) = 0xa;
+    if ((*(u32 *)(SHOOT_CONFIG + 0x14c) & 0x40) == 0) {
+      ResetAnimPacket((ANIMPACKET_s *)(object + 8), -1);
+    }
+    OF(u8, 0x38) |= 0x10;
+    SetWeaponOut(o);
+  }
+  if ((*(u8 *)(SHOOT_CONFIG + 0x14a) & 1) == 0) {
+    i32 flags;
+    if (time > 0.0f &&
+        AnimListFrame(OF(CHARACTERMODEL_s *, 0x50), OF(i16, 0x9d0), 1) > 1.0f) {
+      flags = 1;
+    } else {
+      flags = 3;
+    }
+    FUN_004c0be0((JObj *)object, (JBolt *)weapon, bolt_id, flags);
+  }
+cooldown:
+  if (OF(f32, 0x1204) <= 0.0f) {
+    OF(f32, 0x1204) = (f32)(qrand() * (f64)(1.0f / 65535.0f) * 0.2f + 0.2f);
+  }
+finish:
+  if (OF(i8, 0x9db) != 0xa) {
+    OF(i16, 0x9d0) = previous_animation;
+  } else {
+    OF(u32, 0x9e4) &= ~0x40;
+    if (*(void **)(OF(char *, 0x54) + 0x18) == (void *)Move_CANNON) {
+      OF(u16, 0x58) = OF(u16, 0x246);
+      OF(u16, 0x5a) = OF(u16, 0x246);
+    }
+  }
+  return 1;
+
+weapon_in:
+  if (g_unk00962144 != 0 && UnderPlayerControl(o) != 0 &&
+      (PlayerItems_GetField64(object) & 0x10000000000) != 0) {
+    char *item = (char *)FUN_005f1260(o, 0x10000000000);
+    if (item != NULL && *(char **)(item + 8) != NULL) {
+      i32 item_bolt_id = (*(char **)(item + 8))[0xfb];
+      MoveBolt *item_bolt =
+          (MoveBolt *)BoltType_FindByID(item_bolt_id, (BTWorld_s *)WORLD);
+      position = OF(nuvec_s, 0x80);
+      ((MoveVehBoltSys *)BoltSys)
+          ->shoot_direction(o, &direction, (BoltTypeKw_s *)item_bolt);
+      forward = direction;
+      range = item_bolt->duration * item_bolt->speed;
+      range_squared = range * range;
+      char *blowup =
+          (char *)FUN_005ddcd0(o, &position, &forward, range, range_squared, 1,
+                               0, item_bolt_id, 0x42);
+      if (blowup != NULL && (*(u32 *)(blowup + 0xa4) & 0x42) != 0) {
+        u8 *message =
+            (u8 *)AddGameMessage("X", (nuvec_s *)(blowup + 0x58), 2.0f, NULL,
+                                 0.0f, 0xff, 0xff, 0xff, 0x10c7, 0.0f);
+        if (message != NULL) {
+          *(void (**)(Unk005f25e0Msg *, nuvec_s *, f32))(message + 0x110) =
+              FUN_005f25e0;
+          if (OF(i8, 0x24c) == 0 || OF(i8, 0x24c) == 1) {
+            message[0xf4] = g_unk00960694[OF(i8, 0x24c)][0];
+            message[0xf5] = g_unk00960694[OF(i8, 0x24c)][1];
+            message[0xf6] = g_unk00960694[OF(i8, 0x24c)][2];
+          }
+          message[0xf7] = (u8)(NuSinApprox((u16)(NuFmod(g_unk00a96028, 0.5f) *
+                                                 2.0f * 65536.0)) *
+                                   48.0 +
+                               80.0);
+        }
+      }
+    }
+    return 0;
+  }
+  if (g_unk00962144 != 0 || weapon_mode == 0 ||
+      ((*(u8 *)(OF(char *, 0x112c) + 0x5a) & 4) == 0 && special_pressed == 0) ||
+      (OF(u32, 0x130c) & 0x80000) == 0 || OF(u8, 0x131d) != 0) {
+    return 0;
+  }
+  context = OF(i8, 0x9db);
+  if (context == 6 || context == 7 || context == 0x47 || context == 0xb ||
+      context == 0x2e || context == 0x46 || context == 0x6b ||
+      context == 0x6c ||
+      (*(u8 *)(SHOOT_CONFIG + 0x22b) == 2 && OF(u8, 0x131c) == 1) ||
+      context == 8 || context == 0x1b || context == 0x1d) {
+    return 0;
+  }
+  if (weapon_mode == 2) {
+  set_weapon_in:
+    SetWeaponIn(o);
+    return 0;
+  } else if (OF(u8, 0x24d) != 0 &&
+             *(f32 *)(OF(char *, 0x112c) + 0x28) == 0.0f &&
+             SHOOT_HAS_ANIM(OF(i16, 0x1634)) &&
+             (context == -1 ||
+              (((MoveVehCInfoEntry *)CInfo)[context].flags & 4) != 0)) {
+    SlowWeaponIn(o);
+  } else {
+    FastWeaponIn(o, 1);
   }
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x004dabe0
+#undef SHOOT_HAS_ANIM
+#undef SHOOT_CONFIG
+
+// FUNCTION: LEGOBATMAN 0x004dabe0
 void FUN_004dabe0(GameObject_s *object) {
   char *c = (char *)object;
   PlayerPad *pad = *(PlayerPad **)(c + 0x112c);
@@ -16809,8 +16819,8 @@ void FUN_004dabe0(GameObject_s *object) {
   u32 bit;
   u32 carried;
   Techno_FindOperator(object, &pad, 0);
-  pa_2c = pad->lo & g_unk0095f72c;
   pb_2c = pad->hi & g_unk0095f72c;
+  pa_2c = pad->lo & g_unk0095f72c;
   pb_28 = pad->hi & g_unk0095f728;
   pa_28 = pad->lo & g_unk0095f728;
   pb_30 = pad->hi & g_unk0095f730;
@@ -16900,8 +16910,8 @@ after_move:
     FUN_005e25e0(object);
   }
   FUN_005e3850(object);
-  FUN_0064b630(object, pa_30);
-  ForcePushCode((MoveObj *)object, pb_30, pb_34);
+  FUN_0064b630(object, pb_28);
+  ForcePushCode((MoveObj *)object, pb_30, pa_30);
   ForcePushed_MoveCode((MoveObj *)object);
   ForcedBackCode((MoveObj *)object);
   FUN_005e5850(object, ((DragWorld *)WORLD));
@@ -16919,9 +16929,10 @@ after_move:
          *(u8 *)(((char **)Player)[0] + 0x9db) == 0x3c) ||
         (((char **)Player)[1] &&
          *(u8 *)(((char **)Player)[1] + 0x9db) == 0x3c)) {
-      pb_34 = 0;
+      TakeOverCode(object, 0);
+    } else {
+      TakeOverCode(object, pb_34);
     }
-    TakeOverCode(object, pb_34);
   } else if (*(i8 *)(c + 0x9db) != 0x72) {
     TakeOverCode(object, pb_34);
   }
@@ -16930,7 +16941,7 @@ after_move:
                (g_unk0095f730 | g_unk0095f728 | g_unk0095f72c) & pad->hi,
                (g_unk0095f728 | g_unk0095f72c) & pad->lo, 0, 0.0f);
   FUN_005d0400(object);
-  FUN_005fd990(object, pb_30, pa_30);
+  FUN_005fd990(object, pb_30, pb_28);
   k = *(char **)(*(char **)(c + 0x54) + 0x24);
   if (*(u32 *)(k + 0x144) & 0x2000) {
     FUN_005d0dd0(object, 0, 0, 0x80, 0, 0, -1);
@@ -16939,7 +16950,7 @@ after_move:
     if (*(u32 *)(k + 0x13c) & 0x400000) {
       f = 0x109;
     }
-    FUN_005d0dd0(object, pa_30, pa_28, f, pb_2c, pa_2c, -1);
+    FUN_005d0dd0(object, pb_28, pa_28, f, pb_2c, pa_2c, -1);
   }
   GizPanel_MoveCode(((DragWorld *)WORLD), object, pb_30);
   if (*(u32 *)(*(char **)(c + 0x54) + 4) & 0x100000) {
@@ -17012,27 +17023,25 @@ after_move:
         (bf = *(u64 *)((char *)bolt + 0x58),
          ((bf & 0x80000000ULL) || (bf & 0x40000000000ULL))) &&
         ((*(u8 *)(c + 0x1fc) & 0x80) || *(u8 *)(c + 0x1420) == 9)) {
-      i8 st = *(i8 *)(c + 0x9db);
-      if (st == -1) {
-        FUN_004d9330(object, pb_30, 0, 0, 1, 0);
-      } else if (st == 0xa) {
-        if (bf & 0x40000000000ULL) {
-          FUN_004d9330(object, pb_30, 0, 0, 1, 0);
-        } else if (st == 0xa) {
-          FUN_004d9330(object, pa_30 | pb_30, 0, 0, 1, 0);
-        }
+      if (*(i8 *)(c + 0x9db) == -1) {
+        ShootCode(object, pb_30, 0, 0, 1, 0);
+      } else if (*(i8 *)(c + 0x9db) == 0xa && (bf & 0x40000000000ULL)) {
+        ShootCode(object, pb_30, 0, 0, 1, 0);
+      } else if (*(i8 *)(c + 0x9db) == 0xa) {
+        ShootCode(object, pa_30 | pb_30, 0, 0, 1, 0);
       }
     } else {
       u32 nf;
       k = *(char **)(*(char **)(c + 0x54) + 0x24);
       nf = (~(*(u32 *)(k + 0x14c) >> 0x1c)) & 1;
       if (*(u16 *)(c + 0x15b0) == g_unk009364f8) {
-        i8 st = *(i8 *)(c + 0x9db);
-        if (st == -1 || st == 0xa) {
-          FUN_004d9330(object, carried | pb_2c, 0, 0, 1, 0);
+        if (*(i8 *)(c + 0x9db) == -1) {
+          ShootCode(object, pa_2c | pb_2c, 0, 0, 1, 0);
+        } else if (*(i8 *)(c + 0x9db) == 0xa) {
+          ShootCode(object, pa_2c | pb_2c, 0, 0, 1, 0);
         }
       } else {
-        if (!FUN_004d9330(object, pb_2c, nf, pb_30, 1, 0) &&
+        if (!ShootCode(object, pb_2c, pb_30, nf, 1, 0) &&
             *(u32 *)(c + 0x1148)) {
           FUN_0040fc20(object);
         }
