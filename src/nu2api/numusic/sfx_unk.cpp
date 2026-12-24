@@ -1890,85 +1890,13 @@ void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count,
   }
 }
 
-struct debris_chunk_control_s;
 struct debris_particle_chunk_s;
-extern i32 debris_setup_called;
-extern char *debris_chunk_controls;
-extern struct debris_chunk_control_s **freechunkcontrols;
 extern struct debris_particle_chunk_s **freedebchunks;
 extern struct debris_particle_chunk_s **freedebchunksglass;
 extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
 extern i32 freedebchkptr;
 extern i32 freedebchkptrg;
 extern struct debris_part_header_s **DmaDebTypes;
-extern struct debris_chunk_control_s *debris_chunk_control_stack[2];
-extern i32 freechunkcontrolsptr;
-extern struct debris_render_chunk_s *ParticleChunkRenderStack[5];
-struct debris_particle_chunk_s *CreateDmaParticleSet(void *memory, i32 *size);
-struct debris_particle_chunk_s *CreateDmaParticleSetGlass(void *memory,
-                                                          i32 *size);
-struct debris_part_header_s *CreateDmaPartEffectList(void *memory, i32 *size);
-
-// FUNCTION: LEGOBATMAN 0x0055ce60
-// from saga-pc gameapi/gameliball.cpp
-void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
-  u32 cursor;
-  i32 i;
-  i32 size;
-  if (debris_setup_called == 0) {
-    return;
-  }
-  cursor = debris_trash_space;
-  if (cursor == 0) {
-    if (buffer == NULL) {
-      return;
-    }
-    buffer->addr = (buffer->addr + 0xf) & ~0xf;
-    cursor = buffer->addr;
-  }
-  memset(debris_chunk_controls, 0,
-         (debrischunks + debrischunksglass) * 2 * 0x2c);
-  memset(freechunkcontrols, 0, (debrischunks + debrischunksglass) * 2 * 4);
-  memset(freedebchunks, 0, debrischunks * 4);
-  memset(freedebchunksglass, 0, debrischunksglass * 4);
-  memset(ParticleChunkToRender, 0, (debrischunks + debrischunksglass) * 0x64);
-  for (i = 0; i < debrischunks; ++i) {
-    freedebchunks[i] = CreateDmaParticleSet((void *)cursor, &size);
-    cursor += size;
-  }
-  for (i = 0; i < debrischunksglass; ++i) {
-    freedebchunksglass[i] = CreateDmaParticleSetGlass((void *)cursor, &size);
-    cursor += size;
-  }
-  freedebchkptr = 0;
-  freedebchkptrg = 0;
-  for (i = 0; i < EDPP_MAX_DMADEBTYPES; ++i) {
-    DmaDebTypes[i] = CreateDmaPartEffectList((void *)cursor, &size);
-    cursor += size;
-  }
-  if (debris_trash_space == 0) {
-    debris_trash_space = buffer->addr;
-    debris_trash_size = cursor - buffer->addr;
-    buffer->addr = cursor;
-  }
-  debris_chunk_control_stack[0] = NULL;
-  debris_chunk_control_stack[1] = NULL;
-  for (i = 0; i < (debrischunks + debrischunksglass) * 2; ++i) {
-    freechunkcontrols[i] =
-        (struct debris_chunk_control_s *)(debris_chunk_controls + i * 0x2c);
-  }
-  freechunkcontrolsptr = 0;
-  for (i = 0; i < (debrischunks + debrischunksglass); ++i) {
-    ParticleChunkToRender[i].particle_chunk = NULL;
-    ParticleChunkToRender[i].effect = NULL;
-    ParticleChunkToRender[i].key = NULL;
-    ParticleChunkToRender[i].previous = NULL;
-    ParticleChunkToRender[i].next = NULL;
-  }
-  for (i = 0; i < 5; ++i) {
-    ParticleChunkRenderStack[i] = NULL;
-  }
-}
 
 i32 NuTexRead(char *path, VARIPTR *buf, VARIPTR buf_end);
 

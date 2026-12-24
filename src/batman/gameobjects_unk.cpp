@@ -1620,7 +1620,7 @@ extern i32 g_unk00ab0938;
 extern i32 g_unk009ca7c0;
 extern i32 buildit_gizmotype_id;
 
-// STUB: LEGOBATMAN 0x004a54c0
+// FUNCTION: LEGOBATMAN 0x004a54c0
 i32 Tag_UpdateHint(HINT_s *hint) {
   if (*(i16 *)hint == -1) {
     return 0;
@@ -1705,24 +1705,23 @@ i32 Tag_UpdateHint(HINT_s *hint) {
         (((Tag4a54c0World *)g_unk00960894)->area[0x7c] & 0x40) != 0) {
       return 0;
     }
-    if (!((g_unk00ab3980 != NULL && g_unk00ab3980->f1158 == NULL) ||
-          (g_unk00ab3984 != NULL && g_unk00ab3984->f1158 == NULL))) {
-      return 0;
-    }
-    AIAREA_s *area =
-        AISysFindArea(*(AISYS_s **)((u8 *)g_unk00960894 + 0x2bf8), "BankOut");
-    i32 index = ((u8 *)area -
-                 (*(Tag4a54c0Areas **)((u8 *)g_unk00960894 + 0x2bf8))->areas) >>
-                6;
-    if (area != NULL) {
-      if ((g_unk00ab3980 != NULL &&
-           (g_unk00ab3980->areas & ((u64)1 << index)) != 0) ||
-          (g_unk00ab3984 != NULL &&
-           (g_unk00ab3984->areas & ((u64)1 << index)) > 0)) {
-        return 1;
+    if ((g_unk00ab3980 != NULL && g_unk00ab3980->f1158 == NULL) ||
+        (g_unk00ab3984 != NULL && g_unk00ab3984->f1158 == NULL)) {
+      AIAREA_s *area =
+          AISysFindArea(*(AISYS_s **)((u8 *)g_unk00960894 + 0x2bf8), "BankOut");
+      i32 index =
+          ((u8 *)area -
+           (*(Tag4a54c0Areas **)((u8 *)g_unk00960894 + 0x2bf8))->areas) >>
+          6;
+      if (area != NULL) {
+        if ((g_unk00ab3980 != NULL &&
+             (g_unk00ab3980->areas & ((u64)1 << index)) != 0) ||
+            (g_unk00ab3984 != NULL &&
+             (g_unk00ab3984->areas & ((u64)1 << index)) != 0)) {
+          return 1;
+        }
       }
     }
-    return 0;
   } else if (id == g_unk00960dcc) {
     if ((Player[0] != NULL && (Player[0]->flags1fc & 0x80) != 0 &&
          Player[0]->f1158 != NULL && Player[0]->f13bc == 0 &&
@@ -1756,7 +1755,7 @@ i32 Tag_UpdateHint(HINT_s *hint) {
     if ((Player[0] != NULL && (Player[0]->flags1fc & 0x80) != 0 &&
          (Player[0]->data->p24->f148 & 0x8000000) != 0) ||
         (Player[1] != NULL && (Player[1]->flags1fc & 0x80) != 0 &&
-         (Player[1]->data->p24->f148 & 0x8000000) > 0)) {
+         (Player[1]->data->p24->f148 & 0x8000000) != 0)) {
       return 1;
     }
   }

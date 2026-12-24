@@ -611,11 +611,90 @@ extern debris_particle_chunk_s **freedebchunks;
 
 void NuRegisterEndFrameCallBackFn(void (*callback)(void));
 void DebrisProcessTimeSlip(void);
-void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end);
+extern u32 debris_trash_size;
+extern i32 freedebchkptr;
+extern i32 freedebchkptrg;
+extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
+struct debris_particle_chunk_s *CreateDmaParticleSet(void *memory, i32 *size);
+struct debris_particle_chunk_s *CreateDmaParticleSetGlass(void *memory,
+                                                          i32 *size);
+struct debris_part_header_s *CreateDmaPartEffectList(void *memory, i32 *size);
+
+// The trash space's overflow report, compiled out. The test in front of it is
+// what tells DebrisSetup2's compile that the end is read.
+static inline void DebrisTrashReport(u32 cursor, u32 end) {}
+
+// FUNCTION: LEGOBATMAN 0x0055ce60
+// from saga-pc gameapi/gameliball.cpp
+void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
+  u32 cursor;
+  i32 i;
+  i32 size;
+  if (debris_setup_called == 0) {
+    return;
+  }
+  cursor = debris_trash_space;
+  if (cursor == 0) {
+    if (buffer == NULL) {
+      return;
+    }
+    buffer->addr = (buffer->addr + 0xf) & ~0xf;
+    cursor = buffer->addr;
+  }
+  memset(debris_chunk_controls, 0,
+         (debrischunks + debrischunksglass) * 2 * sizeof(DEBRIS_CHUNK_CONTROL));
+  memset(freechunkcontrols, 0,
+         (debrischunks + debrischunksglass) * 2 *
+             sizeof(DEBRIS_CHUNK_CONTROL *));
+  memset(freedebchunks, 0, debrischunks * sizeof(debris_particle_chunk_s *));
+  memset(freedebchunksglass, 0,
+         debrischunksglass * sizeof(debris_particle_chunk_s *));
+  memset(ParticleChunkToRender, 0,
+         (debrischunks + debrischunksglass) * sizeof(DEBRIS_RENDER_CHUNK));
+  for (i = 0; i < debrischunks; ++i) {
+    freedebchunks[i] = CreateDmaParticleSet((void *)cursor, &size);
+    cursor += size;
+  }
+  for (i = 0; i < debrischunksglass; ++i) {
+    freedebchunksglass[i] = CreateDmaParticleSetGlass((void *)cursor, &size);
+    cursor += size;
+  }
+  freedebchkptr = 0;
+  freedebchkptrg = 0;
+  for (i = 0; i < EDPP_MAX_DMADEBTYPES; ++i) {
+    DmaDebTypes[i] = CreateDmaPartEffectList((void *)cursor, &size);
+    cursor += size;
+  }
+  if (cursor > end->addr) {
+    DebrisTrashReport(cursor, end->addr);
+  }
+  if (debris_trash_space == 0) {
+    debris_trash_space = buffer->addr;
+    debris_trash_size = cursor - buffer->addr;
+    buffer->addr = cursor;
+  }
+  debris_chunk_control_stack[0] = NULL;
+  debris_chunk_control_stack[1] = NULL;
+  for (i = 0; i < (debrischunks + debrischunksglass) * 2; ++i) {
+    freechunkcontrols[i] = &debris_chunk_controls[i];
+  }
+  freechunkcontrolsptr = 0;
+  for (i = 0; i < (debrischunks + debrischunksglass); ++i) {
+    ParticleChunkToRender[i].particle_chunk = NULL;
+    ParticleChunkToRender[i].effect = NULL;
+    ParticleChunkToRender[i].key = NULL;
+    ParticleChunkToRender[i].previous = NULL;
+    ParticleChunkToRender[i].next = NULL;
+  }
+  for (i = 0; i < 5; ++i) {
+    ParticleChunkRenderStack[i] = NULL;
+  }
+}
+
 void NuMtxSetIdentity(NUMTX *m);
 void NuMtxRotateX(NUMTX *m, i32 a);
 
-// STUB: LEGOBATMAN 0x0057a450
+// FUNCTION: LEGOBATMAN 0x0057a450
 void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer,
                   VARIPTR trash_end, char *texture_name, i32 chunk_count,
                   i32 glass_chunk_count, i32 key_count, i32 effect_count) {
@@ -2240,41 +2319,42 @@ void PushAway(NUVEC *pos, f32 a, i32 b, i32 c, i32 d, i32 e, i32 f, f32 g,
 // Vehicle/beast/cannon contact pass: gathers up to 8 contact points (the held
 // object, the grabbed item, the linked object's hit points) and pushes the
 // object away from each one with a ray cast.
-// STUB: LEGOBATMAN 0x00675b60
-int FUN_00675b60(char *obj, i32 a2, i32 a3, i32 a4) {
+// FUNCTION: LEGOBATMAN 0x00675b60
+void FUN_00675b60(char *obj, i32 a2, i32 a3, i32 a4) {
   f32 vals[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-  i32 kind[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-  i32 flags[8] = {0, 0, 0, 0, 0, 0, 0, 0};
   void *ptrs[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+  i32 flags[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+  i32 kind[8] = {0, 0, 0, 0, 0, 0, 0, 0};
   void *list2[3] = {obj, 0, 0};
   i32 count2 = 1;
-  i32 n = 0;
-  NUVEC v, d, nrm, hit;
-  NUVEC hold_pos;
-  f32 t = 0.0f;
+  i32 n;
+  NUVEC v, d, nrm, hit, out;
+  NUVEC points[8];
+  f32 t;
 
   if (*(u8 *)(obj + 0x258) == 0 || *(u8 *)(obj + 0x254) == 0)
-    return 0;
+    return;
+  n = 0;
   signed char hold = *(signed char *)(obj + 0x9db);
   if (hold != -1 && (hold == g_unk009605a8 || hold == g_unk009605ac))
-    return 0;
+    return;
   if (a3 != 0) {
     if (!(*(u8 *)(obj + 0x1fc) & 0x80))
-      return 0;
+      return;
     if (g_unk00960574 == -1 || hold != g_unk00960574)
-      return 0;
+      return;
     signed char s =
         *(signed char *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x214);
     if (s == -1 || (*(i32 **)(obj + 0x50))[s + 5] == 0)
-      return 0;
+      return;
     vals[0] = 0.075f;
     ptrs[0] = obj + s * 64 + 0xbc8;
     flags[0] = 1;
     n = 1;
   } else if (a2 != 0) {
-    FUN_00643e20(obj, (f32 *)&hit, (f32 *)&nrm);
+    FUN_00643e20(obj, &out.x, &points[0].x);
     vals[0] = 0.1f;
-    ptrs[0] = &hold_pos;
+    ptrs[0] = &points[0];
     flags[0] = 1;
     n = 1;
   } else {
@@ -2282,8 +2362,8 @@ int FUN_00675b60(char *obj, i32 a2, i32 a3, i32 a4) {
                     hold == g_unk00960528 && *(u8 *)(obj + 0x9d9) != -1)) {
       char *held = *(char **)(obj + 0x9a8);
       if (held != 0 && (*(u8 *)(held + 0x1310) & 0x20)) {
-        signed char s = *(
-            signed char *)(*(char **)(*(char **)(held + 0x54) + 0x24) + 0x214);
+        i32 s = *(signed char *)(*(char **)(*(char **)(held + 0x54) + 0x24) +
+                                 0x214);
         if (s != -1 && (*(i32 **)(held + 0x50))[s + 5] != 0) {
           vals[0] = 0.125f;
           ptrs[0] = held + s * 64 + 0xbc8;
@@ -2313,16 +2393,14 @@ int FUN_00675b60(char *obj, i32 a2, i32 a3, i32 a4) {
   if (*(i32 *)(obj + 0x1164) != 0 && *(void **)(obj + 0x1160) != 0)
     list2[count2++] = *(void **)(obj + 0x1160);
   n += FUN_00675ab0((Unk675ab0Obj *)obj, ptrs + n, flags + n, vals + n, 8 - n);
-  if (n <= 0)
-    return 0;
   for (i32 i = 0; i < n; i++) {
+    char *p = (char *)ptrs[i];
     if ((f32)kind[i] <= 0.0f)
       kind[i] = 3;
-    char *p = (char *)ptrs[i];
     if (p == 0)
       continue;
     i32 mode = 1;
-    if (*(u16 *)(obj + 0x15bc) != 0xffff) {
+    if (*(i16 *)(obj + 0x15bc) != -1) {
       signed char s =
           *(signed char *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x222);
       if (s != -1 && (*(i32 **)(obj + 0x50))[s + 5] != 0)
@@ -2337,19 +2415,19 @@ int FUN_00675b60(char *obj, i32 a2, i32 a3, i32 a4) {
       if (*(i32 *)(obj + 0x1164) != 2 || *(i32 *)(obj + 0x1160) == 0)
         continue;
     }
-    bool flat;
+    i32 flat;
     if (flags[i] == 1) {
       v = *(NUVEC *)(obj + 0x80);
       if (*(f32 *)(obj + 0x21c) != 2000000.0) {
         f32 half = vals[i] * 0.5;
-        if (*(f32 *)(obj + 0x21c) > ((NUVEC *)p)->y - half)
+        if (((NUVEC *)p)->y - half < *(f32 *)(obj + 0x21c))
           continue;
       }
-      flat = false;
+      flat = 0;
     } else {
       v.x = *(f32 *)(obj + 0x80);
       v.y = flags[i] == 4 ? ((NUVEC *)p)->y : *(f32 *)(obj + 0x84);
-      flat = true;
+      flat = 1;
       v.z = *(f32 *)(obj + 0x88);
     }
     NuVecSub(&d, (NUVEC *)p, &v);
@@ -2379,7 +2457,6 @@ int FUN_00675b60(char *obj, i32 a2, i32 a3, i32 a4) {
     if (plat != 0xffff)
       PlatOnOff((i16)plat, 1);
   }
-  return 0;
 }
 
 // FUNCTION: LEGOBATMAN 0x00676300

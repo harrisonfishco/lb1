@@ -537,7 +537,7 @@ extern LEVELDATA *g_unk00aca8b4;
 extern LEVELDATA *LDataList;
 extern AREADATA *ADataList;
 // GLOBAL: LEGOBATMAN 0x00acb720
-extern i32 CS_area;
+static i32 CS_area;
 
 // FUNCTION: LEGOBATMAN 0x006193f0
 static void CS_level(NUFPAR *parser, i16 *dest) {
@@ -620,7 +620,7 @@ struct CS_WORLDINFO_s {
 };
 
 // GLOBAL: LEGOBATMAN 0x00acb790
-extern CS_WORLDINFO_s *CS_worldinfo;
+static CS_WORLDINFO_s *CS_worldinfo;
 
 i32 NuSpecialFind(struct nugscn_s *scene, void *out, char *name, i32 a);
 
@@ -1149,7 +1149,7 @@ void NuGCutSceneFixUpExtra(void *asset, void *gscene);
 struct instnugcutscene_s *FUN_006ceef0(void *scene, i32 a, i32 b, char *name,
                                        VARIPTR *buf, i32 c, i32 d);
 
-// STUB: LEGOBATMAN 0x0061a760
+// FUNCTION: LEGOBATMAN 0x0061a760
 static CUTSYS *CutScenesLoadListed(struct nugscn_s *gscn1,
                                    struct nugscn_s *gscn2, i32 fixup_mode,
                                    VARIPTR *buf, VARIPTR *buf_end, i32 area,
@@ -1160,9 +1160,9 @@ static CUTSYS *CutScenesLoadListed(struct nugscn_s *gscn1,
   CUTINFO_s *entries[32];
   char path[128];
   char config_path[128];
-  CS_area = area;
   initial = buf->void_ptr;
-  sys = (CUTSYS *)(((u32)initial + 3) & ~3U);
+  sys = (CUTSYS *)((buf->addr + 3) & ~3U);
+  CS_area = area;
   buf->addr = ((u32)sys + 15) & ~3U;
   CS_worldinfo = world;
   sys->count = 0;
@@ -1174,7 +1174,7 @@ static CUTSYS *CutScenesLoadListed(struct nugscn_s *gscn1,
       continue;
     }
     void *mark = buf->void_ptr;
-    entries[sys->count] = (CUTINFO_s *)mark;
+    entries[sys->count] = (CUTINFO_s *)buf->void_ptr;
     buf->addr = (buf->addr + sizeof(CUTINFO_s) + 3) & ~3U;
     cut = entries[sys->count];
     NuStrCpy(path, "cut\\");

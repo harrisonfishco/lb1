@@ -664,8 +664,11 @@ void FUN_005d5360(f32 elapsed) {
        g_unk00acb6c4 != NULL && g_unk00acb6c4() != 0)) {
     available = 0;
   }
-  if (ChallengeMode != 0 || Mission_Active(NULL) != NULL ||
-      g_unk00aca890 > 0.0f) {
+  if (ChallengeMode != 0) {
+    available = 0;
+  } else if (Mission_Active(NULL) != NULL) {
+    available = 0;
+  } else if (g_unk00aca890 > 0.0f) {
     available = 0;
   }
   if (g_unk00a97d70 != 0.0f) {

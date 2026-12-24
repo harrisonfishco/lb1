@@ -608,12 +608,9 @@ struct Tf590Item {
   char pad123[0x128 - 0x123];
   f32 f128;
 };
-struct Tf590Skel {
-  char pad0[0x280];
-  struct {
-    char pad0[4];
-    u8 flags;
-  } *f280;
+struct Tf590Anim {
+  char pad0[4];
+  u8 flags;
 };
 struct Tf590Char {
   char pad0[0x13c];
@@ -627,7 +624,7 @@ struct Tf590Obj {
   char pad0c[0x50 - 0xc];
   struct {
     char pad0[8];
-    Tf590Skel *skel;
+    Tf590Anim **anims;
     void **table;
   } *model;
   struct {
@@ -676,11 +673,13 @@ extern void *g_GameCam;
 extern i32 g_unk00960e9c;
 // GLOBAL: LEGOBATMAN 0x00960ed4
 extern i32 g_unk00960ed4;
-// STUB: LEGOBATMAN 0x00500590
+// FUNCTION: LEGOBATMAN 0x00500590
 void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
   f32 range;
   Tf590Item *item;
   Tf590Obstacle *obstacle;
+  Tf590Obstacle *near_obstacle;
+  Tf590Item *near_item;
   if (obj->state == 0x56) {
     f32 *pt = 0;
     i32 reached = 0;
@@ -706,10 +705,10 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
       obj->timer = t;
       if (obj->duration <= t) {
         if (obj->mode == 4) {
+          reached = 1;
           if ((obj->flags & 0x40) == 0) {
             done = 1;
           }
-          reached = 1;
         }
       }
     } else {
@@ -808,28 +807,26 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
                                                          0x24)) {
     return;
   }
+  near_item = 0;
+  near_obstacle = 0;
   range = radius * radius;
   item = (Tf590Item *)FUN_004ff450((FzObj *)obj, (Tf450World *)world, &range,
                                    radius);
   obstacle = (Tf590Obstacle *)Transform_FindFreezeObstacleTarget(
       (FzObj *)obj, world, &range, radius);
   if (obstacle == 0) {
-    Tf590Item *cur;
-    f32 dx;
-    f32 dz;
     if (item == 0) {
       return;
     }
     FUN_0062c880((char *)obj, (i32)item, 0x25);
     if (obj->glow_target != 0 && obj->fb82 == 0x25) {
-      cur = (Tf590Item *)FUN_0062bff0((Unk0062bff0Obj *)obj);
-    } else {
-      cur = 0;
+      near_item = (Tf590Item *)FUN_0062bff0((Unk0062bff0Obj *)obj);
     }
-    if (cur != item) {
+    if (near_item != item) {
       return;
     }
-    Transform_DrawTarget((cur->f122 >> 1) & 3, 1, &cur->v58, 1.0f, 1.0f);
+    Transform_DrawTarget((near_item->f122 >> 1) & 3, 1, &near_item->v58, 1.0f,
+                         1.0f);
     if (flag == 0) {
       return;
     }
@@ -839,8 +836,8 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
     obj->target = item;
     obj->anim = 0xa0;
     obj->mode = 4;
-    if (obj->model->skel->f280 != 0 &&
-        (obj->model->skel->f280->flags & 2) == 0) {
+    if (obj->model->anims[0xa0] != 0 &&
+        (obj->model->anims[0xa0]->flags & 2) == 0) {
       obj->duration = AnimDuration(obj->id, 0xa0, 0.0f, 0.0f, 1);
     } else {
       obj->duration = 2.0f;
@@ -848,9 +845,8 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
     if (obj->duration <= 0.0f) {
       obj->duration = 2.0f;
     }
-    dz = ((Tf590Item *)obj->target)->v58.z - obj->z;
-    dx = ((Tf590Item *)obj->target)->v58.x - obj->x;
-    obj->f5a = NuAtan2D(dx, dz);
+    obj->f5a = NuAtan2D(((Tf590Item *)obj->target)->v58.x - obj->x,
+                        ((Tf590Item *)obj->target)->v58.z - obj->z);
     if ((u16)obj->id == g_unk00936454) {
       Hint_SetComplete(g_unk00960e9c);
       return;
@@ -861,34 +857,31 @@ void FUN_00500590(FzWorld *world, Tf590Obj *obj, i32 flag, f32 radius) {
     return;
   }
   FUN_0062c880((char *)obj, (i32)obstacle, 0x24);
-  {
-    Tf590Obstacle *cur = 0;
-    if (obj->glow_target != 0 && obj->fb82 == 0x24) {
-      cur = (Tf590Obstacle *)FUN_0062c070((Unk0062c070Obj *)obj);
-      obstacle->f98 |= 1;
-    }
-    if (cur != obstacle) {
-      return;
-    }
-    Transform_DrawTarget(obj->f54->ch->f237, 1, &cur->v28, 1.0f, 1.0f);
-    if (flag == 0) {
-      return;
-    }
-    obj->flags &= ~0x40;
-    obj->timer = 0.0f;
-    obj->state = 0x56;
-    obj->target = obstacle;
-    obj->anim = 0xa0;
-    obj->mode = 5;
-    if (obj->model->skel->f280 != 0 &&
-        (obj->model->skel->f280->flags & 2) == 0) {
-      obj->duration = AnimDuration(obj->id, 0xa0, 0.0f, 0.0f, 1);
-    } else {
-      obj->duration = 2.0f;
-    }
-    if (obj->duration <= 0.0f) {
-      obj->duration = 2.0f;
-    }
-    Hint_SetComplete(g_unk00960e9c);
+  if (obj->glow_target != 0 && obj->fb82 == 0x24) {
+    near_obstacle = (Tf590Obstacle *)FUN_0062c070((Unk0062c070Obj *)obj);
+    obstacle->f98 |= 1;
   }
+  if (near_obstacle != obstacle) {
+    return;
+  }
+  Transform_DrawTarget(obj->f54->ch->f237, 1, &near_obstacle->v28, 1.0f, 1.0f);
+  if (flag == 0) {
+    return;
+  }
+  obj->flags &= ~0x40;
+  obj->timer = 0.0f;
+  obj->state = 0x56;
+  obj->target = obstacle;
+  obj->anim = 0xa0;
+  obj->mode = 5;
+  if (obj->model->anims[0xa0] != 0 &&
+      (obj->model->anims[0xa0]->flags & 2) == 0) {
+    obj->duration = AnimDuration(obj->id, 0xa0, 0.0f, 0.0f, 1);
+  } else {
+    obj->duration = 2.0f;
+  }
+  if (obj->duration <= 0.0f) {
+    obj->duration = 2.0f;
+  }
+  Hint_SetComplete(g_unk00960e9c);
 }

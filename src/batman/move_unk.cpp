@@ -447,25 +447,64 @@ static f32 NuVecDotInline(f32 *a, f32 *b);
 
 i16 DefinedLocators_FindIX(char *name);
 
-struct Unk4b8340Vec {
-  f32 x, y, z;
-  f32 Dot(Unk4b8340Vec *o);
-  void Scale(Unk4b8340Vec *out, f32 s);
+struct __declspec(align(16)) NUVEC4 {
+  f32 x, y, z, w;
+  NUVEC4() {}
+  NUVEC4(const nuvec_s &v);
+  f32 Length() const;
+  f32 Dot(const NUVEC4 &o) const;
+  NUVEC4 operator-(const NUVEC4 &o) const;
+  NUVEC4 operator*(f32 s) const;
+  void NormaliseXYZ();
 };
 
+// NUVEC4's copy constructor, under the name batman/hub_unk.cpp gives it.
+struct Vec4Rot_492b00 {
+  f32 x, y, z, w;
+  Vec4Rot_492b00 *Rot(const Vec4Rot_492b00 *o);
+};
+
+// Header inlines (out-of-line copies: 0x00492b00, 0x004a3570, 0x004a35b0,
+// 0x004a35f0, 0x00492b50).
+inline Vec4Rot_492b00 *Vec4Rot_492b00::Rot(const Vec4Rot_492b00 *o) {
+  f32 a = o->y;
+  f32 b = o->z;
+  f32 c = o->w;
+  x = o->x;
+  y = a;
+  z = b;
+  w = c;
+  return this;
+}
+inline NUVEC4::NUVEC4(const nuvec_s &v) {
+  f32 vy = v.y;
+  f32 vz = v.z;
+  x = v.x;
+  y = vy;
+  z = vz;
+  w = 1.0f;
+}
+inline f32 NUVEC4::Length() const { return NuFsqrt(x * x + y * y + z * z); }
+inline NUVEC4 NUVEC4::operator-(const NUVEC4 &o) const {
+  NUVEC4 out;
+  out.x = x - o.x;
+  out.y = y - o.y;
+  out.z = z - o.z;
+  return out;
+}
+inline void NUVEC4::NormaliseXYZ() { NuVec4NormInline(&x, &x); }
+
 // FUNCTION: LEGOBATMAN 0x004b8300
-void Unk4b8340Vec::Scale(Unk4b8340Vec *out, f32 s) {
-  __declspec(align(16)) Unk4b8340Vec unused;
-  unused.x = 0.0f;
-  out->x = x * s;
-  out->y = y * s;
-  out->z = z * s;
+NUVEC4 NUVEC4::operator*(f32 s) const {
+  NUVEC4 out;
+  out.x = x * s;
+  out.y = y * s;
+  out.z = z * s;
+  return out;
 }
 
 // FUNCTION: LEGOBATMAN 0x004b8340
-f32 Unk4b8340Vec::Dot(Unk4b8340Vec *o) {
-  return o->y * y + o->x * x + o->z * z;
-}
+f32 NUVEC4::Dot(const NUVEC4 &o) const { return o.y * y + o.x * x + o.z * z; }
 struct ThisRet {
   void *Self();
 };
@@ -473,12 +512,11 @@ struct ThisRet {
 void *ThisRet::Self() { return this; }
 
 // FUNCTION: LEGOBATMAN 0x004b8380
-Unk4b8340Vec *FUN_004b8380(Unk4b8340Vec *out, f32 s, Unk4b8340Vec *v) {
-  __declspec(align(16)) Unk4b8340Vec unused;
-  unused.x = 0.0f;
-  out->x = v->x * s;
-  out->y = v->y * s;
-  out->z = v->z * s;
+NUVEC4 operator*(f32 s, const NUVEC4 &v) {
+  NUVEC4 out;
+  out.x = v.x * s;
+  out.y = v.y * s;
+  out.z = v.z * s;
   return out;
 }
 
@@ -1538,6 +1576,17 @@ struct __declspec(align(16)) VuVec {
   f32 x, y, z, w;
   VuVec() {}
   VuVec(const nuvec_s &v, f32 w) : x(v.x), y(v.y), z(v.z), w(w) {}
+  VuVec(f32 ax, f32 ay, f32 az) {
+    x = ax;
+    y = ay;
+    z = az;
+    w = 1.0f;
+  }
+  void Norm() {
+    NuVecNorm((nuvec_s *)this, (nuvec_s *)this);
+    w = 1.0f;
+  }
+  VuVec operator*(f32 s) const { return VuVec(x * s, y * s, z * s); }
   VuVec &operator=(const VuVec &v) {
     x = v.x;
     y = v.y;
@@ -1547,11 +1596,6 @@ struct __declspec(align(16)) VuVec {
   }
 };
 
-static __forceinline VuVec VuVecNormalised(const VuVec &a) {
-  VuVec v;
-  NuVec4NormInline(&v.x, (f32 *)&a.x);
-  return v;
-}
 #define VEHICLE_WORLD ((VehicleWorld *)WORLD)
 
 // STUB: LEGOBATMAN 0x004ba1a0
@@ -1573,6 +1617,7 @@ void FUN_004ba1a0(GameObject_s *obj) {
   f32 rate;
   i32 delta;
   i32 degrees;
+  i32 desired_angle;
   u16 normal_yaw;
   u16 tangent;
   i32 outside;
@@ -1592,7 +1637,7 @@ void FUN_004ba1a0(GameObject_s *obj) {
   inside = 0;
   in_pull = 0;
 
-  if (g_unk009cf40c == NULL && object->id == g_unk00936544 &&
+  if (g_unk009cf40c == NULL && object->id == (i16)g_unk00936544 &&
       VEHICLE_WORLD->current_level == g_unk009ca854 && g_unk009ca128 != NULL) {
     nuvec_s position = g_unk009ca128->position;
     NuVecAdd(&position, &position, &g_unk00943428);
@@ -1734,10 +1779,10 @@ void FUN_004ba1a0(GameObject_s *obj) {
             if (size < 2730) {
               rate *= size / 2730.0;
             }
-            object->turn_seek =
-                SeekLinearF(object->turn_seek, steer, FRAMETIME * 3.0f);
-            object->facing_angle +=
-                (u16)(rate * 65536.0f * object->turn_seek * FRAMETIME);
+            f32 seek = FRAMETIME * 3.0f;
+            seek = SeekLinearF(object->turn_seek, steer, seek);
+            object->turn_seek = seek;
+            object->facing_angle += (u16)(rate * 65536.0f * seek * FRAMETIME);
           } else {
             object->facing_angle = TurnRot(object->facing_angle, input_yaw,
                                            (i32)(rate * 65536.0f), NULL);
@@ -1775,11 +1820,11 @@ void FUN_004ba1a0(GameObject_s *obj) {
                     FUN_00631c30((Unk631c30Obj *)object) ||
                     object->character_context == 0x36 ||
                     object->character_context == 0x3a)) {
-          u16 desired_angle;
-          if (abs(RotDiff(narrow_yaw, object->facing_angle)) > 0x4000) {
-            narrow_yaw = (u16)(narrow_yaw + 0x8000);
-          }
           desired_angle = narrow_yaw;
+          if (abs(RotDiff(desired_angle, object->facing_angle)) > 0x4000) {
+            desired_angle += 0x8000;
+          }
+          desired_angle = (u16)desired_angle;
           rate = object->character_data->game_character->turn_rate;
           if (!FUN_00631c30((Unk631c30Obj *)object) &&
               object->character_context != 0x36 &&
@@ -2035,8 +2080,11 @@ void FUN_004ba1a0(GameObject_s *obj) {
           inner = (object->unknown_1dc + other->unknown_1dc) * 2.0f;
           if (distance > inner) {
             outer = (object->unknown_1dc + other->unknown_1dc) * 5.0f + 0.1f;
-            amount =
-                distance > outer ? 1.0f : (distance - inner) / (outer - inner);
+            if (distance > outer) {
+              amount = 1.0f;
+            } else {
+              amount = (distance - inner) / (outer - inner);
+            }
             ahead = forwards ? longitudinal > 0.0f : longitudinal < 0.0f;
             factor = other->dead ? 1.0f : 0.75f;
             if (!ahead) {
@@ -2087,15 +2135,13 @@ void FUN_004ba1a0(GameObject_s *obj) {
     if (FUN_005e5a20((Unk5e5a20Obj *)object)) {
       if ((object->attached_tube->flags & 0x20) != 0) {
         i32 angle = (i32)(object->attached_tube->angle * 182.04444885253906);
-        nuvec_s axis;
-        axis.z = NuCosApprox(angle);
-        axis.y = 0.0f;
-        axis.x = NuSinApprox(angle);
-        VuVec direction = VuVecNormalised(VuVec(axis, 1.0f));
-        nuvec_s scaled;
-        NuVecScaleInline(&scaled.x, &direction.x,
-                         object->attached_tube->momentum_y);
-        object->target_velocity = scaled;
+        f32 cosine;
+        f32 *out = &cosine;
+        *out = NuCosApprox(angle);
+        VuVec direction(NuSinApprox(angle), 0.0f, cosine);
+        direction.Norm();
+        object->target_velocity =
+            *(nuvec_s *)&(direction * object->attached_tube->momentum_y);
         object->velocity_x =
             SeekValF(object->velocity_x, object->target_velocity.x, 10.0f);
         object->velocity_y =
@@ -2422,18 +2468,6 @@ void FUN_004bc680(GameObject_s *go) {
   FUN_005de070(g_unk00960894, go);
 }
 
-struct Vec4Rot_492b00 {
-  f32 x, y, z, w;
-  Vec4Rot_492b00 *Rot(const Vec4Rot_492b00 *o);
-};
-struct __declspec(align(16)) NUVEC4 {
-  f32 x, y, z, w;
-  NUVEC4() {}
-  NUVEC4(const nuvec_s &v);
-  f32 Length() const;
-  NUVEC4 operator-(const NUVEC4 &o) const;
-  void NormaliseXYZ();
-};
 void FUN_0062fd70(char *obj);
 void FUN_004fc590(void *obj);
 void Tag_Check(GameObject_s *obj);
@@ -2444,13 +2478,13 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 void APIObjectVelocities(GameObject_s *object);
 void GameObjectOrigin(GameObject_s *object);
 extern f32 g_942e18;
-extern Unk4b8340Vec g_unk00942ed0;
+extern NUVEC4 g_unk00942ed0;
 extern f32 FRAMETIME;
 extern nuvec_s v000;
 
 #define OF(T, off) (*(T *)(o + (off)))
 
-// STUB: LEGOBATMAN 0x004bcae0
+// FUNCTION: LEGOBATMAN 0x004bcae0
 // Rides a link: object o follows slot OF(0x1168) of the linked object.
 i32 FUN_004bcae0(char *o) {
   if (o == 0 || OF(i32, 0x1164) != 2) {
@@ -2485,29 +2519,27 @@ i32 FUN_004bcae0(char *o) {
   Tag_Check((GameObject_s *)o);
   if (*(i32 *)(*(char **)(link + 0x50) + 0x14 + OF(i32, 0x1168) * 4) != 0) {
     if (OF(i32, 0x116c) > -1) {
-      Vec4Rot_492b00 p0;
-      p0.Rot((Vec4Rot_492b00 *)(link + 0xbc8 + OF(i32, 0x1168) * 64));
+      NUVEC4 p0;
+      ((Vec4Rot_492b00 *)&p0)
+          ->Rot((Vec4Rot_492b00 *)(link + 0xbc8 + OF(i32, 0x1168) * 64));
       NUVEC4 pos(*(nuvec_s *)(o + 0x5c));
-      Vec4Rot_492b00 p1;
-      p1.Rot((Vec4Rot_492b00 *)(o + 0xbc8 + OF(i32, 0x116c) * 64));
-      p1.x = pos.x;
-      p0.x = pos.x;
-      NUVEC4 d1 = *(NUVEC4 *)&p1 - pos;
-      NUVEC4 t2 = pos - d1;
-      NUVEC4 n = *(NUVEC4 *)&p0 - t2;
-      n.NormaliseXYZ();
-      Unk4b8340Vec v;
-      FUN_004b8380(&v, d1.Length(), (Unk4b8340Vec *)&n);
-      NUVEC4 d2 = *(NUVEC4 *)&p0 - *(NUVEC4 *)&p1;
-      f32 inv_len = 1.0f / d2.Length();
-      Unk4b8340Vec out;
-      ((Unk4b8340Vec *)&d2)->Scale(&out, inv_len);
+      NUVEC4 p1;
+      ((Vec4Rot_492b00 *)&p1)
+          ->Rot((Vec4Rot_492b00 *)(o + 0xbc8 + OF(i32, 0x116c) * 64));
+      p1.y = pos.y;
+      p0.y = pos.y;
+      NUVEC4 grip = p1 - pos;
+      NUVEC4 dir = p0 - (pos - grip);
+      dir.NormaliseXYZ();
+      NUVEC4 offset = grip.Length() * dir;
+      NUVEC4 target = p0 - offset;
+      NUVEC4 unit = offset * (1.0f / offset.Length());
       i32 sign = -1;
-      if (!(out.x < 0.0f)) {
+      if (!(unit.x < 0.0f)) {
         sign = 1;
       }
-      i32 ang = Jumping_AcosFromSin(out.Dot(&g_unk00942ed0));
-      *(nuvec_s *)(o + 0x5c) = *(nuvec_s *)&t2;
+      i32 ang = Jumping_AcosFromSin(unit.Dot(g_unk00942ed0));
+      *(nuvec_s *)(o + 0x5c) = *(nuvec_s *)&target;
       i32 w = ang * sign;
       OF(u16, 0x246) = (u16)w;
       OF(u16, 0x58) = (u16)w;
@@ -2524,10 +2556,10 @@ i32 FUN_004bcae0(char *o) {
   if (OF(u32, 0x1310) & 0x10000000) {
     return 1;
   }
-  u16 input = GamePad_InputAngle((GameObject_s *)o, pad);
+  OF(u16, 0x12f8) = GamePad_InputAngle((GameObject_s *)o, pad);
   OF(u32, 0x130c) |= 0x800000;
-  OF(u16, 0x12f8) = input;
-  u16 diff = (u16)(input - *(u16 *)(link + 0x5a));
+  u16 link_yaw = *(u16 *)(link + 0x5a);
+  u16 diff = (u16)(OF(u16, 0x12f8) - link_yaw);
   if (OF(u8, 0x1fc) & 0x80) {
     if (*(f32 *)((char *)pad + 0x28) <= 0.0f) {
       diff = OF(u16, 0x58);
@@ -2544,20 +2576,21 @@ i32 FUN_004bcae0(char *o) {
     if (ad < 0xaaa) {
       k = (f32)(ad / 2730.0 * 0.25);
     }
-    f32 s = SeekLinearF(OF(f32, 0x1340), q, (f32)(FRAMETIME * 3.0));
+    f32 s = (f32)(FRAMETIME * 3.0);
+    s = SeekLinearF(OF(f32, 0x1340), q, s);
     OF(f32, 0x1340) = s;
     OF(u16, 0x5a) += (u16)(s * (k * 65536.0) * FRAMETIME);
   } else if (*(i32 *)(*(char **)(link + 0x50) + 0x14 + OF(i32, 0x1168) * 4) !=
              0) {
     OF(u16, 0x5a) = 0;
   } else {
-    OF(u16, 0x5a) = diff;
+    OF(u16, 0x5a) = link_yaw;
   }
   OF(u16, 0x58) = TurnRot(OF(u16, 0x58), OF(u16, 0x5a), 0x6000, 0);
   OF(u16, 0x246) = SeekRot(OF(u16, 0x246), OF(u16, 0x58), 10.0f);
+  OF(u16, 0x5a) = OF(u16, 0x58);
   OF(u32, 0x1fc) |= 0x10000;
   OF(u32, 0x1410) &= 0xffffbfff;
-  OF(u16, 0x5a) = OF(u16, 0x58);
   OF(u16, 0x15ba) = 0xffff;
   *(nuvec_s *)(o + 0x68) = v000;
   *(nuvec_s *)(o + 0x74) = *(nuvec_s *)(o + 0x68);
@@ -5602,11 +5635,12 @@ struct PunchObj {
   u8 attack_override; // 0x15c9
 };
 
-// STUB: LEGOBATMAN 0x004c2340
+// FUNCTION: LEGOBATMAN 0x004c2340
 // Saga PunchCode.
-void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held, i32 require_target,
-                  i32 suppress_combo, f32 cooldown) {
+static void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held,
+                         i32 require_target, i32 suppress_combo, f32 cooldown) {
   PunchObj *object = (PunchObj *)obj;
+  i32 rail_fighter = object->data->type->rail_fighter;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   if (object->quick_shoot_timer > 0.0f) {
     object->quick_shoot_timer -= FRAMETIME;
@@ -5660,14 +5694,14 @@ void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held, i32 require_target,
         object->move.input_latched = qrand() / 0x8000 + 1;
       }
     }
+    f32 end_frame;
     if (!object->move.hit_done) {
-      f32 hit_frame = AnimListFrame((CHARACTERMODEL_s *)object->model,
-                                    object->move.animation, 3);
-      if (hit_frame >= 1.0f && *frame >= hit_frame) {
+      end_frame = AnimListFrame((CHARACTERMODEL_s *)object->model,
+                                object->move.animation, 3);
+      if (end_frame >= 1.0f && *frame >= end_frame) {
         object->move.hit_done = 1;
       }
     }
-    f32 end_frame;
     if (object->move.kind == 1 && object->move.input_latched != 0 &&
         (end_frame = AnimListFrame((CHARACTERMODEL_s *)object->model,
                                    object->move.animation, 3)) >= 1.0f &&
@@ -5817,7 +5851,7 @@ void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held, i32 require_target,
     object->quick_shoot_timer -= FRAMETIME;
     return;
   }
-  if (object->ground_flags == 0 && !object->data->type->rail_fighter) {
+  if (object->ground_flags == 0 && !rail_fighter) {
     return;
   }
   if (object->context != -1 && object->context != g_9605b0 &&
@@ -5870,7 +5904,7 @@ void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held, i32 require_target,
       move.b8d = 1;
       move.behind = 0;
       move.stage = 0;
-    } else if (object->data->type->rail_fighter) {
+    } else if (rail_fighter) {
       i32 rail = Rail_GetRailId(((PunchWorld *)world)->rails, object);
       if (rail < 0 || rail >= ((PunchWorld *)world)->rails->count) {
         return;
@@ -5949,12 +5983,12 @@ void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held, i32 require_target,
         break;
       }
     } else {
-      toggle_style = 1;
-      previous_style = object->combo_style;
       move.animation = 0x51;
       move.kind = 0;
       move.behind = 0;
       move.stage = 0;
+      toggle_style = 1;
+      previous_style = object->combo_style;
     }
   }
 
@@ -6011,13 +6045,10 @@ selected_animation:
     }
     object->move = move;
     object->move.timer = duration;
+    object->context = 0x26;
+    *(J2340Opp *)&object->move.target = opponent;
     object->move.event_done = 0;
     object->move.hit_done = 0;
-    object->context = 0x26;
-    object->move.target = opponent.a;
-    object->move.blowup = opponent.b;
-    object->move.target_c = opponent.c;
-    object->move.target_d = opponent.d;
     object->move.input_latched = 0;
     f32 extra = object->move.combo ? 0.2f : 0.0f;
     object->move.duration = extra;

@@ -4355,11 +4355,15 @@ struct SHOPMENU_s {
   void Unk00511aa0(WORLDINFO_s *world, i32 a2, i32 a3);
 
   void **icons; // 0x00
-  u32 pad4;
-  f32 f8; // 0x08
-  u32 padc[(0x1c - 0xc) / 4];
-  f32 f1c; // 0x1c
-  u32 pad20[(0x28 - 0x20) / 4];
+  i32 count;    // 0x04
+  f32 f8;       // 0x08
+  u32 padc;
+  f32 *sizes; // 0x10, per icon
+  u32 pad14;
+  f32 f18;      // 0x18
+  f32 f1c;      // 0x1c
+  i32 selected; // 0x20
+  u32 pad24;
 };
 
 void NuGScnRemove(nugscn_s *scene);
@@ -4678,7 +4682,8 @@ struct Unk00515dd0Mtl {
 struct Unk00515dd0Icon {
   char pad0[0x70];
   f32 f70;
-  char pad74[0xb8 - 0x74];
+  i16 s74;
+  char pad76[0xb8 - 0x76];
   i32 fb8;
 };
 
@@ -5407,172 +5412,136 @@ char *FUN_004e8a50(i32 n);
 i32 FUN_004e8d90(i32 kind, i32 idx);
 i32 FUN_004ed1e0(i32 index, i32 *out);
 
+// NuFabs with the result in a float of its own: each use keeps its own slot.
+static __forceinline f32 ShopFabs(f32 f) {
+  f32 rv;
+  *(u32 *)&rv = *(u32 *)&f & 0x7fffffff;
+  return rv;
+}
+
 // STUB: LEGOBATMAN 0x00517290
 void ShopComputer::FUN_00517290() {
   char *base = (char *)this;
   u32 menuIdx = FUN_004e8a30();
   i32 flag40;
   if (IsInteractiveMode() != 0 &&
-      (*(f32 *)(base + 0x3a8) > g_unk0085caec ||
-       *(f32 *)(base + 0x394) <= (f64)0.999f) &&
+      !(menu_data[0].f1c < 0.001f && menu_data[0].f8 > 0.999f) &&
       menuIdx <= 5) {
     flag40 = 1;
   } else {
     flag40 = 0;
   }
-  char *m = *(char **)(base + 0x4a4);
-  i32 count = *(i32 *)(m + 4);
-  if (g_unk0085caec < *(f32 *)(m + 8) && count != 0) {
-    i32 sel = *(i32 *)(m + 0x20);
-    if (IsInteractiveMode() != 0 && *(char **)(base + 0x4a4) == base + 0x38c) {
-      FUN_00515200((i32)FUN_004e8a50(sel), 0, 1);
+  i32 count = menu->count;
+  if (menu->f8 > 0.001f && count != 0) {
+    i32 sel = menu->selected;
+    if (IsInteractiveMode() != 0 && menu == &menu_data[0]) {
+      char *name = FUN_004e8a50(sel);
+      FUN_00515200((i32)name, 0, 1);
     }
-    m = *(char **)(base + 0x4a4);
-    i32 isMenu2 = (m == base + 0x3dc);
-    i32 isMenu0 = (m == base + 0x38c);
-    f32 off0 = (f32)sel * (0.13f / 1.8f) -
-               (0.13f / 1.8f) * (f32)(*(i32 *)(m + 4)) * *(f32 *)(m + 0x18);
-    i32 i = 0;
-    i32 byteoff = sel * 4 - 0x10;
-    for (;;) {
-      i32 j = sel + i - 4;
-      i32 off2 = byteoff;
+    i32 isMenu2 = (menu == &menu_data[2]);
+    i32 isMenu0 = (menu == &menu_data[0]);
+    f32 off0 = sel * (0.13f / 1.8f) - (0.13f / 1.8f) * count * menu->f18;
+    for (i32 i = -4; i <= 4; i++) {
+      i32 j = sel + i;
       if (j >= count) {
-        j = sel - count + i - 4;
-        off2 -= count * 4;
+        j -= count;
       }
       if (j < 0) {
         j += count;
-        off2 += count * 4;
       }
-      if (*(char **)(base + 0x4a4) == base + 0x38c && flag40 != 0 && j == sel) {
-        goto next;
+      if (menu == &menu_data[0] && flag40 != 0 && j == sel) {
+        continue;
       }
-      {
-        void *mat = 0;
-        if (isMenu2 != 0) {
-          i32 tmp = 0;
-          i32 ch = FUN_004ed1e0(j, &tmp);
-          i32 k = i;
-          if (k >= 9) {
-            k = 9;
-          }
-          Unk00515dd0Icon *ic = (Unk00515dd0Icon *)GetCharacterIconMaterial(
-              (WORLDINFO_s *)g_unk00960894, ch, 0);
-          if (ic == 0) {
-            mat = ((void **)menu_data[0].icons)[1];
-          } else {
-            Unk00515dd0Mtl *mt = (Unk00515dd0Mtl *)mtls[k];
-            mat = mt;
-            mt->col =
-                (tmp != 0) ? *(Unk00515dd0Col *)&g_unk0085f688 : g_unk0085f694;
-            mt->f70 = ic->f70;
-            i16 s = (i16)(*(u16 *)((char *)ic + 0x74));
-            mt->s74 = (s != 0) ? s : (i16)ic->fb8;
-            NuMtlUpdate((SCMTL_s *)mt);
-          }
+      void *mat = 0;
+      if (isMenu2 != 0) {
+        i32 tmp = 0;
+        i32 ch = FUN_004ed1e0(j, &tmp);
+        i32 k = i + 4;
+        if (k >= 9) {
+          k = 9;
         }
-        f32 x = (f32)(i - 4) * (0.13f / 1.8f) + off0 + (f64)0.5;
-        f32 t = (x > 0.5f && j != sel)
-                    ? *(f32 *)((*(char **)(base + 0x4a4)) + 0x1c)
-                    : -*(f32 *)((*(char **)(base + 0x4a4)) + 0x1c);
-        t = t * (f64)0.3f + x;
-        f32 d = t - 0.5;
-        f32 ad = d;
-        *(u32 *)&ad &= 0x7fffffff;
-        if (ad <= 0.325f) {
-          ShopTextVec pos(t, 0.5f, 0.0f, 1.0f);
-          f32 e = (d + (f64)0.325f) / (f64)0.65f;
-          if (e < 0.0) {
-            e = 0.0f;
-          }
-          if (e > 1.0) {
-            e = 1.0f;
-          }
-          f32 sn = NuSinApprox(0x4000 - FUN_0073c990(e * -32768.0));
-          f32 asn = sn;
-          *(u32 *)&asn &= 0x7fffffff;
-          u8 a = (u8)(i32)((1.0f - asn) * 128.0 * *(f32 *)(m + 8));
-          f32 savedDepth = depth;
-          u32 col = Unk_00512cf0(0xff, 0xff, 0xff, a,
-                                 *(Unk00512cf0Mtl **)(base + 0x518), 1);
-          count = 1;
-          i32 r = FUN_004e8d90(FUN_004e8a30(), j);
-          if (isMenu0 == 0) {
-            if (r == -1) {
-              col = Unk_00512cf0(0xff, 0, 0, a,
-                                 *(Unk00512cf0Mtl **)(base + 0x518), 1);
-            } else if (r > 0) {
-              col = Unk_00512cf0(0, 0xff, 0, a,
-                                 *(Unk00512cf0Mtl **)(base + 0x518), 1);
-            }
-          }
-          if (isMenu2 != 0 && *(char **)(base + 0x518) != 0) {
-            RenderSquare(
-                pos,
-                *(f32 *)(*(char **)(*(char **)(base + 0x4a4) + 0x10) + off2) *
-                    0.1f,
-                col, *(numtl_s **)(base + 0x518), depth);
-            depth = depth + 0.05f;
-          }
-          void *mat2;
-          if (*(u32 *)&sn != 0) {
-            if (isMenu2 != 0) {
-              mat2 = mat;
-            } else {
-              mat2 = *(void **)(*(char **)(*(char **)(base + 0x4a4)) + off2);
-            }
-          } else if (isMenu2 != 0) {
-            mat2 = mat;
-          } else {
-            mat2 = *(void **)menu_data[0].icons;
-          }
-          if (mat2 != 0) {
-            u32 col2;
-            if (isMenu2 != 0 && *(u32 *)&sn == 0) {
-              col2 = Unk_00512cf0(0, 0, 0, a, (Unk00512cf0Mtl *)mat2, 1);
-            } else {
-              col2 =
-                  Unk_00512cf0(0xff, 0xff, 0xff, a, (Unk00512cf0Mtl *)mat2, 1);
-            }
-            RenderSquare(
-                pos,
-                *(f32 *)(*(char **)(*(char **)(base + 0x4a4) + 0x10) + off2) *
-                    0.1f,
-                col2, (numtl_s *)mat2, depth);
-          }
-          if (*(u32 *)&sn == 0 && *(char **)(base + 0x4a4) != base + 0x38c &&
-              isMenu2 == 0 && mtl51c != 0) {
-            depth = depth + 0.05f;
-            RenderSquare(
-                pos,
-                *(f32 *)(*(char **)(*(char **)(base + 0x4a4) + 0x10) + off2) *
-                    (0.05f * 2.25),
-                col, (numtl_s *)mtl51c, depth);
-          }
-          depth = savedDepth;
+        Unk00515dd0Icon *ic = (Unk00515dd0Icon *)GetCharacterIconMaterial(
+            (WORLDINFO_s *)g_unk00960894, ch, 0);
+        if (ic == 0) {
+          mat = menu_data[0].icons[1];
+        } else {
+          mat = mtls[k];
+          ((Unk00515dd0Mtl *)mtls[k])->col =
+              (tmp != 0) ? *(Unk00515dd0Col *)&g_unk0085f688 : g_unk0085f694;
+          ((Unk00515dd0Mtl *)mtls[k])->f70 = ic->f70;
+          ((Unk00515dd0Mtl *)mtls[k])->s74 = (ic->s74 != 0) ? ic->s74 : ic->fb8;
+          NuMtlUpdate(mtls[k]);
         }
       }
-    next:
-      byteoff += 4;
-      i++;
-      if (i - 4 > 4) {
-        break;
+      f32 x = i * (0.13f / 1.8f);
+      x += off0;
+      x += 0.5;
+      f32 t = (x > 0.5f && j != sel) ? menu->f1c : -menu->f1c;
+      t = t * 0.3f + x;
+      f64 d = t - 0.5f;
+      if (!(ShopFabs((f32)d) > 0.325f)) {
+        ShopTextVec pos(t, 0.5f, 0.0f, 1.0f);
+        f32 e = d + 0.325f;
+        e /= 0.65f;
+        if (0.0 > e) {
+          e = 0.0f;
+        }
+        if (1.0 < e) {
+          e = 1.0f;
+        }
+        f32 sn = NuSinApprox(0x4000 - (i32)(i64)(e * -32768.0));
+        f32 fade = 1.0f - ShopFabs(sn);
+        u8 a = (u8)(i32)(fade * 128.0 * menu->f8);
+        f32 savedDepth = depth;
+        u32 col =
+            Unk_00512cf0(0xff, 0xff, 0xff, a, (Unk00512cf0Mtl *)mtl518, 1);
+        i32 available = 1;
+        u32 kind = FUN_004e8a30();
+        u32 r = FUN_004e8d90(kind, j);
+        if (isMenu0 == 0) {
+          if (r == -1) {
+            available = 0;
+            col = Unk_00512cf0(0xff, 0, 0, a, (Unk00512cf0Mtl *)mtl518, 1);
+          } else if (r > 0) {
+            available = 0;
+            col = Unk_00512cf0(0, 0xff, 0, a, (Unk00512cf0Mtl *)mtl518, 1);
+          }
+        }
+        if (isMenu2 != 0 && mtl518 != 0) {
+          RenderSquare(pos, menu->sizes[j] * 0.1f, col, (numtl_s *)mtl518,
+                       depth);
+          depth += 0.05f;
+        }
+        void *mat2;
+        if (available != 0) {
+          mat2 = (isMenu2 != 0) ? mat : menu->icons[j];
+        } else {
+          mat2 = (isMenu2 != 0) ? mat : menu_data[0].icons[0];
+        }
+        if (mat2 != 0) {
+          u32 col2;
+          if (isMenu2 != 0 && available == 0) {
+            col2 = Unk_00512cf0(0, 0, 0, a, (Unk00512cf0Mtl *)mat2, 1);
+          } else {
+            col2 = Unk_00512cf0(0xff, 0xff, 0xff, a, (Unk00512cf0Mtl *)mat2, 1);
+          }
+          RenderSquare(pos, menu->sizes[j] * 0.1f, col2, (numtl_s *)mat2,
+                       depth);
+        }
+        if (available == 0 && menu != &menu_data[0] && isMenu2 == 0 &&
+            mtl51c != 0) {
+          depth += 0.05f;
+          RenderSquare(pos, menu->sizes[j] * (0.05f * 2.25), col,
+                       (numtl_s *)mtl51c, depth);
+        }
+        depth = savedDepth;
       }
     }
   }
-  char *icn = (char *)((void **)menu_data[0].icons)[menuIdx];
+  char *icn = (char *)menu_data[0].icons[menuIdx];
   if (flag40 != 0 && icn != 0) {
     ShopTextVec pos(0.5f, f4a8, 0.0f, 1.0f);
-    u8 r = 0xff;
-    u8 g = 0xff;
-    u8 b = 0xff;
-    if (!DynamicMaterialManager::IsDynamicMaterial((numtl_s *)icn)) {
-      r = (u8)(i32)(*(f32 *)(icn + 0x54) * 255.0);
-      g = (u8)(i32)(*(f32 *)(icn + 0x58) * 255.0);
-      b = (u8)(i32)(255.0 * *(f32 *)(icn + 0x5c));
-    }
-    u32 col = ((((u32)b | 0x7f00) << 8 | g) << 8) | r;
+    u32 col = Unk_00512cf0(0xff, 0xff, 0xff, 0x7f, (Unk00512cf0Mtl *)icn, 0);
     RenderSquare(pos, *(f32 *)(base + 0x4ac) * 0.1f, col, (numtl_s *)icn,
                  depth);
   }

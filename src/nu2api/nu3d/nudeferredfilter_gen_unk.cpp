@@ -767,7 +767,7 @@ extern u32 *g_unk029ee7a4;
 // GLOBAL: LEGOBATMAN 0x029edc94
 extern u32 *g_unk029edc94;
 
-// STUB: LEGOBATMAN 0x00709080
+// FUNCTION: LEGOBATMAN 0x00709080
 extern "C" i32 NuMovieGrabBegin(void) {
   char path[0x100];
   char app_dir[0x100];
@@ -777,50 +777,43 @@ extern "C" i32 NuMovieGrabBegin(void) {
   u32 strh[14];
   u32 dmlh;
   i32 file;
-  i32 pos;
 
-  if (g_unk029f1898 == 0) {
-    g_unk029f1940.width = g_unk029f3ea8;
-    g_unk029f1940.height = g_unk029f3eac;
-    g_unk029f1940.bpp = (g_unk029f3ea0 != 0) + 3;
-    g_unk029f1940.flags = g_unk029f3eb8 != 0 ? 0x5a : 0;
-    if (NuMovieGrabAttachFrameBuffer(&g_unk029f1940) == 0)
-      return 0;
-    g_unk009a2354 = g_unk029f1940.height;
-    g_unk009a2350 = g_unk029f1940.width;
-    g_unk009a234c =
-        0x7ffff800u / (u32)(g_unk029f1940.height * g_unk029f1940.width * 3);
-    g_unk029e6518 = 0;
-    g_unk029e3ad0 = 0;
-    g_unk029df928 = 0;
-    NuFileGetAppDirectory(app_dir);
-    if (g_unk029f3ea0 != 0) {
-      sprintf(path, "%s_%05d.tga", g_unk009a2360,
-              g_unk029f3ea4 + g_unk029e3ad0);
-    } else {
-      sprintf(path, "%s_%03d.avi", g_unk009a2360, g_unk029f3e9c);
-      if (g_unk029f3eb0 == 0) {
-        for (;;) {
-          file = NuFileOpen(path, 0);
-          if (file == 0)
-            goto opened;
-          NuFileClose(file);
-          g_unk029f3e9c++;
-          sprintf(path, "%s_%03d.avi", g_unk009a2360, g_unk029f3e9c);
-          if (g_unk029f3eb0 != 0)
-            break;
-        }
-      }
-      g_unk029f3eb0 = 0;
+  if (g_unk029f1898 != 0)
+    return 0;
+  g_unk029f1940.bpp = (g_unk029f3ea0 != 0) + 3;
+  g_unk029f1940.width = g_unk029f3ea8;
+  g_unk029f1940.height = g_unk029f3eac;
+  g_unk029f1940.flags = g_unk029f3eb8 != 0 ? 0x5a : 0;
+  if (NuMovieGrabAttachFrameBuffer(&g_unk029f1940) == 0)
+    return 0;
+  g_unk009a2350 = g_unk029f1940.width;
+  g_unk009a2354 = g_unk029f1940.height;
+  g_unk009a234c =
+      0x7ffff800u / (u32)(g_unk029f1940.height * g_unk029f1940.width * 3);
+  g_unk029e6518 = 0;
+  g_unk029e3ad0 = 0;
+  g_unk029df928 = 0;
+  NuFileGetAppDirectory(app_dir);
+  if (g_unk029f3ea0 != 0) {
+    sprintf(path, "%s_%05d.tga", g_unk009a2360, g_unk029f3ea4 + g_unk029e3ad0);
+  } else {
+    sprintf(path, "%s_%03d.avi", g_unk009a2360, g_unk029f3e9c);
+    if (g_unk029f3eb0 == 0) {
+      do {
+        i32 existing = NuFileOpen(path, 0);
+        if (existing == 0)
+          goto opened;
+        NuFileClose(existing);
+        g_unk029f3e9c++;
+        sprintf(path, "%s_%03d.avi", g_unk009a2360, g_unk029f3e9c);
+      } while (g_unk029f3eb0 == 0);
     }
-  opened:
-    file = NuFileOpen(path, 1);
-    g_unk029f1898 = file;
-    if (file == 0) {
-      sprintf_s(message, 0x400, "Failed to write TGA to path %s!", path);
-      NuMovieGrabDetachFrameBuffer(&g_unk029f1940);
-      return 0;
-    }
+    g_unk029f3eb0 = 0;
+  }
+opened:
+  file = NuFileOpen(path, 1);
+  g_unk029f1898 = file;
+  if (file != 0) {
     if (g_unk029f3ea0 != 0) {
       NuFileClose(file);
       g_unk029f1898 = 0;
@@ -872,13 +865,15 @@ extern "C" i32 NuMovieGrabBegin(void) {
     }
     NuFileEndBlock(file);
     NuFileWriteBlockHeader(file, (void *)"JUNK", 0);
-    pos = NuFilePos(file);
+    i32 pos = NuFilePos(file);
     if (pos < 0x7f4)
       NuFileWrite(file, g_unk029ee7a4, 0x7f4 - pos);
     NuFileEndBlock(file);
     NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"movi");
     return 1;
   }
+  sprintf_s(message, 0x400, "Failed to write TGA to path %s!", path);
+  NuMovieGrabDetachFrameBuffer(&g_unk029f1940);
   return 0;
 }
 

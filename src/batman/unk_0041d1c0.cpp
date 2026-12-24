@@ -2878,20 +2878,23 @@ void FUN_004208f0(GameObject_s *obj) {
                           NULL) {
                     object->context_animation = object->requested_animation;
                   }
-                  i8 *context = &object->character_context;
-                  u8 *state = &object->jump_variant_state;
                   f32 *water = &object->water_height;
-                  *context = 0x2b;
-                  *state = 0;
-                  object->f988 = *water;
                   if (object->ground_layer == 5) {
+                    object->character_context = 0x2b;
+                    object->jump_variant_state = 0;
+                    object->f988 = *water;
                     object->action_movement_state = 3;
-                  } else if (deadly_surface || object->ground_layer == 6) {
-                    object->velocity.y = -0.25f;
-                    object->action_movement_state = 2;
-                    NewBuzz(PAD_BOUND(object), 0.1f, 0);
                   } else {
-                    object->action_movement_state = 1;
+                    object->character_context = 0x2b;
+                    object->jump_variant_state = 0;
+                    object->f988 = *water;
+                    if (deadly_surface || object->ground_layer == 6) {
+                      object->velocity.y = -0.25f;
+                      object->action_movement_state = 2;
+                      NewBuzz(PAD_BOUND(object), 0.1f, 0);
+                    } else {
+                      object->action_movement_state = 1;
+                    }
                   }
                   object->turn_braking = 0.0f;
                   if (PlayDoomedSfx(obj) == 0) {

@@ -3768,7 +3768,7 @@ struct Unk5f3f00Bits {
   u32 b25 : 1;
 };
 
-// STUB: LEGOBATMAN 0x005f3f00
+// FUNCTION: LEGOBATMAN 0x005f3f00
 u8 *Unk_005f3f00(u8 *obj, u8 *item, i32 c, i32 b) {
   if (obj != 0 && item != 0 &&
       !(g_playeritem_962148 > 0.0f &&
@@ -3776,7 +3776,7 @@ u8 *Unk_005f3f00(u8 *obj, u8 *item, i32 c, i32 b) {
         (item[0x25] & 1) == 0 && item[0x24] == 0) &&
       Unk_005edb40((Unk5edb40Item *)item) == 0) {
     FUN_005f3bf0(obj);
-    ((Unk5f3f00Bits *)(item + 0x24))->b25 = 1;
+    item[0x27] |= 2;
     if (*(i16 *)(*(u8 **)(item + 8) + 0x5c) != -1) {
       FUN_005f3bf0(obj);
       if (item[0x26] == 2) {
@@ -3791,9 +3791,9 @@ u8 *Unk_005f3f00(u8 *obj, u8 *item, i32 c, i32 b) {
           obj[0x9d9] = 5;
           *(u8 **)(obj + 0x9bc) = item;
           obj[0x9e1] = (u8)c;
-          u16 anim = *(u16 *)(*(u8 **)(item + 8) + 0xd2);
-          if (anim != 0xffff)
-            *(u16 *)(obj + 0x9d0) = anim;
+          i16 anim = *(i16 *)(*(u8 **)(item + 8) + 0xd2);
+          if (anim != -1)
+            *(i16 *)(obj + 0x9d0) = anim;
           else
             *(i16 *)(obj + 0x9d0) = g_unk00961aa8;
           f32 d = AnimDuration(*(i16 *)(obj + 0x15b0), *(i16 *)(obj + 0x9d0),

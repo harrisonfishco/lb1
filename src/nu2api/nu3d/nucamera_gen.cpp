@@ -240,7 +240,20 @@ static __forceinline void AbsTable(f32 *ab, const f32 *p) {
   ab[15] = 0.0f;
 }
 
-// STUB: LEGOBATMAN 0x00715310
+static __forceinline void BuildNearFarPlanes(f32 *out, const NUMTX *m,
+                                             f32 near_clip, f32 far_clip) {
+  out[0] = -m->m20;
+  out[4] = -m->m21;
+  out[8] = -m->m22;
+  f32 dot = m->m20 * m->m30 + m->m21 * m->m31 + m->m22 * m->m32;
+  out[12] = far_clip + dot;
+  out[1] = m->m20;
+  out[5] = m->m21;
+  out[9] = m->m22;
+  out[13] = -dot - near_clip;
+}
+
+// FUNCTION: LEGOBATMAN 0x00715310
 void FUN_00715310() {
   NUVEC4 pa[4];
   NUVEC4 pb[4];
@@ -260,7 +273,7 @@ void FUN_00715310() {
   m.m01 *= sy;
   m.m11 *= sy;
   m.m21 *= sy;
-  m.m31 *= sy;
+  m.m21 *= sy; // the game scales m21 twice and leaves m31
   NuMtxMulH(&r, &g_unk009a6ed0, &m);
   ExtractSidePlanes(pb, &r);
 
@@ -270,31 +283,22 @@ void FUN_00715310() {
   }
 
   TransposePlanes(g_unk029e3c70, pa);
-  AbsTable(g_unk029e3d40, g_unk029e3c70);
+  AbsTable(g_unk029e3c70 + 52, g_unk029e3c70);
 
   NUCAMERA *camera = (NUCAMERA *)&g_unk029f3d20;
-  g_unk029e3cf0[0] = -camera->mtx.m20;
-  g_unk029e3cf0[4] = -camera->mtx.m21;
-  g_unk029e3cf0[8] = -camera->mtx.m22;
-  NUVEC *pos = (NUVEC *)&camera->mtx.m30;
-  NUVEC *dir = (NUVEC *)&camera->mtx.m20;
-  f32 dot = dir->x * pos->x + dir->y * pos->y + dir->z * pos->z;
-  g_unk029e3cf0[12] = g_unk029f3d70 + dot;
-  g_unk029e3cf0[1] = camera->mtx.m20;
-  g_unk029e3cf0[5] = camera->mtx.m21;
-  g_unk029e3cf0[9] = camera->mtx.m22;
-  g_unk029e3cf0[13] = -dot - g_unk029f3d6c;
-  g_unk029e3cf0[2] = NuFabs(g_unk029e3cf0[0]);
-  g_unk029e3cf0[6] = NuFabs(g_unk029e3cf0[4]);
-  g_unk029e3cf0[10] = NuFabs(g_unk029e3cf0[8]);
-  g_unk029e3cf0[14] = NuFabs(g_unk029e3cf0[12]);
-  g_unk029e3cf0[3] = NuFabs(g_unk029e3cf0[1]);
-  g_unk029e3cf0[7] = NuFabs(g_unk029e3cf0[5]);
-  g_unk029e3cf0[11] = NuFabs(g_unk029e3cf0[9]);
-  g_unk029e3cf0[15] = NuFabs(g_unk029e3cf0[13]);
+  BuildNearFarPlanes(g_unk029e3c70 + 32, &camera->mtx, g_unk029f3d6c,
+                     g_unk029f3d70);
+  g_unk029e3c70[34] = NuFabs(g_unk029e3c70[32]);
+  g_unk029e3c70[38] = NuFabs(g_unk029e3c70[36]);
+  g_unk029e3c70[42] = NuFabs(g_unk029e3c70[40]);
+  g_unk029e3c70[46] = NuFabs(g_unk029e3c70[44]);
+  g_unk029e3c70[35] = NuFabs(g_unk029e3c70[33]);
+  g_unk029e3c70[39] = NuFabs(g_unk029e3c70[37]);
+  g_unk029e3c70[43] = NuFabs(g_unk029e3c70[41]);
+  g_unk029e3c70[47] = NuFabs(g_unk029e3c70[45]);
 
-  TransposePlanes(g_unk029e3cb0, pb);
-  AbsTable(g_unk029e3d80, g_unk029e3cb0);
+  TransposePlanes(g_unk029e3c70 + 16, pb);
+  AbsTable(g_unk029e3c70 + 68, g_unk029e3c70 + 16);
 }
 
 // GLOBAL: LEGOBATMAN 0x029e640c

@@ -1403,26 +1403,18 @@ static __declspec(noinline) void FUN_006308f0(f32 *gap, f32 *a, f32 *b) {
 // Keeps FUN_006308f0 alive and static until its caller is in this file.
 void Unk_InlineUser_006308f0(f32 *v) { FUN_006308f0(&v[0], &v[1], &v[2]); }
 
-// STUB: LEGOBATMAN 0x00630910
+// FUNCTION: LEGOBATMAN 0x00630910
 void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
   i32 has_flag = 0;
-  CONTEXTOPPONENT ctx;
   f32 *fp;
   f32 step;
-  f32 frame;
   char *move;
   u32 m1, m2, m3;
   WorldInfo_CurrentlyActive();
-  m1 = g_unk0095f72c;
-  m3 = g_unk0095f730;
-  m2 = g_unk0095f728;
-  ctx.object = 0;
-  ctx.blowup = 0;
-  ctx.pad08[0] = 0;
-  ctx.pad08[1] = 0;
-  m3 &= mask;
-  m1 &= mask;
-  m2 &= mask;
+  CONTEXTOPPONENT ctx = {0};
+  m1 = mask & g_unk0095f72c;
+  m3 = mask & g_unk0095f730;
+  m2 = mask & g_unk0095f728;
   if (obj == 0)
     return;
   if (g_unk00960528 != -1 && *(i8 *)(obj + 0x9db) == g_unk00960528 &&
@@ -1433,7 +1425,7 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
         FastWeaponOut((GameObject_s *)obj, 1);
       *(i8 *)(obj + 0x9db) = -1;
       if (dt != 0.0f)
-        *(f32 *)(obj + 0x1204) = 0.0f;
+        *(f32 *)(obj + 0x1204) = dt;
       return;
     }
     fp = FUN_0062ef90((SMObj0062ef90 *)obj);
@@ -1445,7 +1437,7 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
       f32 d = FUN_0062f230(obj);
       step = FRAMETIME * 30.0 * *fp * d;
     }
-    if (*(u8 *)(obj + 0x9d6) == 0 && *(f32 *)(move + 0x90) <= step) {
+    if (*(u8 *)(obj + 0x9d6) == 0 && step >= *(f32 *)(move + 0x90)) {
       if (m1)
         *(u8 *)(obj + 0x9d6) = 1;
       else if (m3)
@@ -1454,14 +1446,14 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
         *(u8 *)(obj + 0x9d6) = 3;
     }
     if (!(*(u32 *)(obj + 0x9e4) & 0x40000000)) {
-      frame = AnimListFrame(*(CHARACTERMODEL_s **)(obj + 0x50),
-                            *(i16 *)(obj + 0x9d0), 3);
+      f32 frame = AnimListFrame(*(CHARACTERMODEL_s **)(obj + 0x50),
+                                *(i16 *)(obj + 0x9d0), 3);
       if (frame >= 1.0f && frame <= *fp)
         *(u32 *)(obj + 0x9e4) |= 0x40000000;
     }
     if (!(*(u8 *)(obj + 0x9e4) & 0x40)) {
-      frame = AnimListFrame(*(CHARACTERMODEL_s **)(obj + 0x50),
-                            *(i16 *)(obj + 0x9d0), 0);
+      f32 frame = AnimListFrame(*(CHARACTERMODEL_s **)(obj + 0x50),
+                                *(i16 *)(obj + 0x9d0), 0);
       if (frame > 0.0f && frame <= step) {
         void *anim = ((void **)*(char **)(*(char **)(obj + 0x50) +
                                           8))[*(i16 *)(obj + 0x9d0)];
@@ -1478,34 +1470,31 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
     *(f32 *)(obj + 0x98c) -= FRAMETIME;
     {
       i32 span = *(i32 *)(move + 0x88);
-      u32 angle;
+      u16 angle;
       if (span != 0) {
         i32 lo = *(u8 *)(move + 0x82);
-        i32 hi = *(u8 *)(move + 0x83);
-        if (*fp < (f32)lo) {
-          angle = lo;
-        } else {
-          f32 slope = (f32)(span / (hi - lo));
-          f32 x = (f32)hi < *fp ? (f32)hi : *fp;
-          f32 t = (f32)lo - x;
+        if (*fp >= (f64)lo) {
+          f32 slope = (f32)(span / (*(u8 *)(move + 0x83) - lo));
+          f32 x = (f32) * (u8 *)(move + 0x83) < *fp
+                      ? (f32) * (u8 *)(move + 0x83)
+                      : *fp;
+          f32 t = (f64)lo - x;
           u16 old = *(u16 *)(obj + 0x9ce);
-          *(u16 *)(obj + 0x5a) = (u16)((f32)old + t * slope);
+          *(u16 *)(obj + 0x5a) = (u16)(t * slope + (f32)old);
           angle = old;
         }
       } else {
         angle = *(u16 *)(obj + 0x5a);
       }
-      *(u32 *)(obj + 0x97c) = *(u32 *)(obj + 0x80);
-      *(u32 *)(obj + 0x980) = *(u32 *)(obj + 0x84);
-      *(u32 *)(obj + 0x984) = *(u32 *)(obj + 0x88);
+      *(nuvec_s *)(obj + 0x97c) = *(nuvec_s *)(obj + 0x80);
       *(u16 *)(obj + 0x9ce) = (u16)angle;
     }
     if (FUN_0062eed0((SMObjView2_s *)obj) &&
-        0.0f < *(f32 *)(*(char **)(obj + 0x112c) + 0x28))
+        *(f32 *)(*(char **)(obj + 0x112c) + 0x28) > 0.0f)
       *(u32 *)(obj + 0x9e4) |= 0x400;
     else
       *(u32 *)(obj + 0x9e4) &= ~0x400u;
-    if (0.0f < *(f32 *)(obj + 0x98c) &&
+    if (!(*(f32 *)(obj + 0x98c) <= 0.0f) &&
         (has_flag == 0 || *(u8 *)(obj + 0x9d6) == 0))
       return;
     if (*(i8 *)(move + 0x98) != -1 && *(i32 *)(obj + 0x9a8) != 0) {
@@ -1517,12 +1506,10 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
                             i16 *)((char *)SpecialMoves + next * 0x9c)] != 0) {
         FUN_0062f750(obj, *(char **)(obj + 0x9a8), next, 0);
       } else {
-        i32 m;
         if (has_flag)
           FUN_0062fc50(obj);
-        m = *(i8 *)(obj + 0x9de);
         *(i8 *)(obj + 0x9db) = -1;
-        if (m != -1 && (*(u8 *)((char *)SpecialMoves + m * 0x9c + 0x74) & 8)) {
+        if (SpecialMoveObjFlag(obj, 8)) {
           char *other = *(char **)(obj + 0x9a8);
           if (other != 0 && (*(u8 *)(other + 0x1fc) & 0x80))
             TakeHitRumble((GameObject_s *)obj);
@@ -1530,9 +1517,8 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
         }
       }
     } else {
-      i32 m = *(i8 *)(obj + 0x9de);
       *(i8 *)(obj + 0x9db) = -1;
-      if (m != -1 && (*(u8 *)((char *)SpecialMoves + m * 0x9c + 0x74) & 8)) {
+      if (SpecialMoveObjFlag(obj, 8)) {
         char *other = *(char **)(obj + 0x9a8);
         if (other != 0 && (*(u8 *)(other + 0x1fc) & 0x80))
           TakeHitRumble((GameObject_s *)obj);
@@ -1543,46 +1529,46 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
       if (*(u8 *)(obj + 0x1310) & 1)
         FastWeaponOut((GameObject_s *)obj, 1);
       if (dt != 0.0f)
-        *(f32 *)(obj + 0x1204) = 0.0f;
+        *(f32 *)(obj + 0x1204) = dt;
     }
     return;
   }
   if (!(*(u8 *)(obj + 0x1fc) & 0x80))
     return;
-  if (dt != 0.0f && 0.0f < *(f32 *)(obj + 0x1204)) {
+  if (dt != 0.0f && *(f32 *)(obj + 0x1204) > 0.0f) {
     *(f32 *)(obj + 0x1204) -= FRAMETIME;
     return;
   }
   if (*(u8 *)(obj + 0x24d) == 0 || *(i8 *)(obj + 0x9db) != -1)
     return;
   {
-    i32 idx = -1;
-    i32 anim = mask;
-    char *target;
+    i32 idx;
+    i32 anim;
+
     if (m3) {
       nuvec_s rot;
       NuVecRotateY(&rot, &v001, *(u16 *)(obj + 0x246));
+      SelectOpponent((GameObject_s *)obj, g_unk00965614, g_unk00965608, 1,
+                     *(u8 *)(obj + 0x1420) == 5, &ctx, 3);
+    } else {
+      SelectOpponent((GameObject_s *)obj, g_unk00965614, g_unk00965608, 1,
+                     *(u8 *)(obj + 0x1420) == 5, &ctx, 3);
     }
-    SelectOpponent((GameObject_s *)obj, g_unk00965614, g_unk00965608, 1,
-                   *(u8 *)(obj + 0x1420) == 5, &ctx, 3);
-    target = (char *)ctx.object;
-    if (target == 0)
+    if (ctx.object == 0)
       return;
-    if (*(i8 *)(target + 0x9db) == g_unk0096052c)
+    idx = -1;
+    if (*(i8 *)((char *)ctx.object + 0x9db) == g_unk0096052c)
       return;
     if (g_unk00960578 != -1) {
-      if (*(i8 *)(target + 0x9db) == g_unk00960578)
+      if (*(i8 *)((char *)ctx.object + 0x9db) == g_unk00960578)
         return;
-      if (*(u32 *)(target + 0x1418) & 0x4000)
+      if (*(u32 *)((char *)ctx.object + 0x1418) & 0x4000)
         return;
     }
-    if (m1) {
-      idx = FUN_0062f510(obj, target, 0, 0);
-      if (idx != -1)
-        anim = FUN_0062f130(idx);
-    }
-    if (idx == -1 && m3) {
-      idx = FUN_0062f510(obj, target, 0x200, 0);
+    if (m1 && (idx = FUN_0062f510(obj, (char *)ctx.object, 0, 0)) != -1) {
+      anim = FUN_0062f130(idx);
+    } else if (m3) {
+      idx = FUN_0062f510(obj, (char *)ctx.object, 0x200, 0);
       if (idx == -1)
         return;
       anim = FUN_0062f130(idx);
@@ -1594,7 +1580,7 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
     {
       f32 dur = AnimDuration(*(i16 *)(obj + 0x15b0), anim, 0.0f, 0.0f, 0);
       f32 r = (f64)dur / FUN_0062f230(obj);
-      if (!(r > g_unk00850fb4))
+      if (!(r > 0.0f))
         return;
     }
     if (!(*(u8 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x14c) & 0x80))
@@ -1602,6 +1588,6 @@ void FUN_00630910(char *obj, u32 mask, i32 a3, i32 a4, f32 dt) {
     if (!(*(u32 *)(*(char **)(*(char **)(obj + 0x54) + 0x24) + 0x148) &
           0x20000))
       FUN_005a0200(obj);
-    FUN_0062f750(obj, target, idx, 1);
+    FUN_0062f750(obj, (char *)ctx.object, idx, 1);
   }
 }

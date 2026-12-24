@@ -976,17 +976,34 @@ void Unk_006f0500(void) {}
 
 // FUNCTION: LEGOBATMAN 0x006f0510
 void Unk_006f0510(void) {}
+// Table counts and pointers of the scene being uploaded, cleared as one block.
+struct SceneVideoResources {
+  u16 vertex_buffer_count;
+  void **vertex_buffers; // 0x04
+  u16 index_buffer_count;
+  void **index_buffers; // 0x0c
+  u16 texture_count;
+  void **textures; // 0x14
+};
+// GLOBAL: LEGOBATMAN 0x00b109a8
+extern SceneVideoResources SceneVideoResourcesPC;
+// Stand-in for 0x006e40e0 (nufile_pc.cpp): the visible empty
+// body lets VC8 keep registers across the call.
+static void NuPtlDmaSlotsExhausted006e40e0(...) {
+  i32 length;
+  i32 *out = &length;
+  *out = 0;
+}
 
 // STUB: LEGOBATMAN 0x006f0520
 i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
                  Unk6f0520Scene *scene) {
-  i32 section_size = 0;
+  i32 section_size;
   i32 bytes_read;
   u32 i;
-  Unk6f0520Hdr hdr;
-  u32 &size = hdr.words[0];
   u8 *data;
-  void *&locked = *(void **)&hdr.words[1];
+  i32 total_size;
+  section_size = 0;
   if (g_unk029dcdd8 == 0) {
     g_unk029dcdd8 =
         (u8 *)NuMemAllocFn(g_unk009a1e70,
@@ -996,63 +1013,58 @@ i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
     g_unk029dcde0 = g_unk029dcdd8 + g_unk009a1e70;
   }
   g_unk029dcddc = g_unk029dcdd8;
-  g_unkb109a8 = 0;
-  g_unkb109ac = 0;
-  g_unkb109b0 = 0;
-  g_unkb109b4 = 0;
-  g_unkb109b8 = 0;
-  g_unkb109bc = 0;
+  memset(&SceneVideoResourcesPC, 0, sizeof(SceneVideoResourcesPC));
   bytes_read = NuFileRead(file, &section_size, 4);
   if (scene != 0) {
-    *(u16 *)&g_unkb109b8 = (u16)scene->count;
-    g_unkb109bc = (void **)g_unk029dcddc;
+    SceneVideoResourcesPC.texture_count = (u16)scene->count;
+    SceneVideoResourcesPC.textures = (void **)g_unk029dcddc;
     g_unk029dcddc += scene->count * 4;
-    memset(g_unkb109bc, 0, scene->count * 4);
-    if (scene->count != 0) {
-      i = 0;
-      do {
-        Unk6f0520Entry *entry = scene->items[i];
-        data = g_unk029dcddc;
-        g_unk029dcddc += entry->size;
-        bytes_read += NuFileRead(file, data, entry->size);
-        if (entry->flags & 8) {
-          g_unkb109bc[i] = 0;
-          NudxFw_D3DBeginCriticalSection();
-          PCDeviceUnk005313f0((u32)data, entry->size, (u32)&g_unkb109bc[i]);
-          NudxFw_D3DEndCriticalSection();
-          i += 5;
-        } else {
-          g_unkb109bc[i] = 0;
-          FUN_006e6920(entry, data, entry->size, &g_unkb109bc[i]);
-        }
-        g_unk029dcddc -= entry->size;
-        i++;
-      } while (i != scene->count);
+    memset(SceneVideoResourcesPC.textures, 0, scene->count * 4);
+    for (i = 0; i != scene->count; i++) {
+      Unk6f0520Entry *entry = scene->items[i];
+      data = g_unk029dcddc;
+      g_unk029dcddc += entry->size;
+      bytes_read += NuFileRead(file, data, entry->size);
+      if (entry->flags & 8) {
+        SceneVideoResourcesPC.textures[i] = 0;
+        NudxFw_D3DBeginCriticalSection();
+        PCDeviceUnk005313f0((u32)data, entry->size,
+                            (u32)&SceneVideoResourcesPC.textures[i]);
+        NudxFw_D3DEndCriticalSection();
+        i += 5;
+      } else {
+        SceneVideoResourcesPC.textures[i] = 0;
+        FUN_006e6920(entry, data, entry->size,
+                     &SceneVideoResourcesPC.textures[i]);
+      }
+      g_unk029dcddc -= entry->size;
     }
   } else {
-    bytes_read += NuFileRead(file, &g_unkb109b8, 2);
-    g_unkb109bc = (void **)g_unk029dcddc;
-    g_unk029dcddc += (u16)g_unkb109b8 * 4;
+    bytes_read += NuFileRead(file, &SceneVideoResourcesPC.texture_count, 2);
+    SceneVideoResourcesPC.textures = (void **)g_unk029dcddc;
+    g_unk029dcddc += SceneVideoResourcesPC.texture_count * 4;
     if (g_unk029dcddc >= g_unk029dcde0) {
       Unk_006e40c0(a4);
       return -1;
     }
-    memset(g_unkb109bc, 0, (u16)g_unkb109b8 * 4);
-    for (i = 0; i != (u16)g_unkb109b8; i++) {
+    memset(SceneVideoResourcesPC.textures, 0,
+           SceneVideoResourcesPC.texture_count * 4);
+    for (i = 0; i != SceneVideoResourcesPC.texture_count; i++) {
+      Unk6f0520Hdr hdr;
       bytes_read += NuFileRead(file, &hdr, 0x18);
       if (hdr.size == 0) {
-        g_unkb109bc[i] = 0;
+        SceneVideoResourcesPC.textures[i] = 0;
         if (hdr.width < 0) {
-          g_unkb109bc[i + 1] = 0;
-          g_unkb109bc[i + 2] = 0;
-          g_unkb109bc[i + 3] = 0;
-          g_unkb109bc[i + 4] = 0;
-          g_unkb109bc[i + 5] = 0;
+          SceneVideoResourcesPC.textures[i + 1] = 0;
+          SceneVideoResourcesPC.textures[i + 2] = 0;
+          SceneVideoResourcesPC.textures[i + 3] = 0;
+          SceneVideoResourcesPC.textures[i + 4] = 0;
+          SceneVideoResourcesPC.textures[i + 5] = 0;
           i += 5;
         }
       } else if (hdr.width == 0) {
-        Unk_006e40e0();
-        g_unkb109bc[i] = 0;
+        NuPtlDmaSlotsExhausted006e40e0();
+        SceneVideoResourcesPC.textures[i] = 0;
       } else {
         data = g_unk029dcddc;
         g_unk029dcddc += hdr.size;
@@ -1064,25 +1076,27 @@ i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
         if (hdr.width < 0) {
           hdr.width = -hdr.width;
           NudxFw_D3DBeginCriticalSection();
-          PCDeviceUnk005313f0((u32)data, hdr.size, (u32)&g_unkb109bc[i]);
+          PCDeviceUnk005313f0((u32)data, hdr.size,
+                              (u32)&SceneVideoResourcesPC.textures[i]);
           NudxFw_D3DEndCriticalSection();
-          g_unkb109bc[i + 1] = 0;
-          g_unkb109bc[i + 2] = 0;
-          g_unkb109bc[i + 3] = 0;
-          g_unkb109bc[i + 4] = 0;
-          g_unkb109bc[i + 5] = 0;
+          SceneVideoResourcesPC.textures[i + 1] = 0;
+          SceneVideoResourcesPC.textures[i + 2] = 0;
+          SceneVideoResourcesPC.textures[i + 3] = 0;
+          SceneVideoResourcesPC.textures[i + 4] = 0;
+          SceneVideoResourcesPC.textures[i + 5] = 0;
           i += 5;
         } else {
           i32 skip = 0;
           if (g_unk0094c074 == 0)
             skip = 1;
-          g_unkb109bc[i] = 0;
+          SceneVideoResourcesPC.textures[i] = 0;
           NudxFw_D3DBeginCriticalSection();
           PCDeviceCreateTextureFromMemoryEx(data, hdr.size, -3, -3, -1, 0, 0, 1,
                                             -1, ((skip & 0x1f) << 26) | 5, 0, 0,
-                                            0, &g_unkb109bc[i]);
+                                            0,
+                                            &SceneVideoResourcesPC.textures[i]);
           NudxFw_D3DEndCriticalSection();
-          if (g_unkb109bc[i] == 0) {
+          if (SceneVideoResourcesPC.textures[i] == 0) {
             Unk_006e40c0(a4);
             return -1;
           }
@@ -1091,20 +1105,22 @@ i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
       }
     }
   }
-  bytes_read += NuFileRead(file, &g_unkb109a8, 2);
-  g_unkb109ac = (void **)g_unk029dcddc;
-  g_unk029dcddc += (u16)g_unkb109a8 * 4;
-  if (g_unk029dcddc >= g_unk029dcde0) {
-    Unk_006e40c0(a4);
-    return -1;
-  }
-  if ((u16)g_unkb109a8 != 0) {
-    for (i = 0; i != (u16)g_unkb109a8; i++) {
-      size = 0;
+  {
+    void *locked = 0;
+    bytes_read +=
+        NuFileRead(file, &SceneVideoResourcesPC.vertex_buffer_count, 2);
+    SceneVideoResourcesPC.vertex_buffers = (void **)g_unk029dcddc;
+    g_unk029dcddc += SceneVideoResourcesPC.vertex_buffer_count * 4;
+    if (g_unk029dcddc >= g_unk029dcde0) {
+      Unk_006e40c0(a4);
+      return -1;
+    }
+    for (i = 0; i != SceneVideoResourcesPC.vertex_buffer_count; i++) {
+      u32 size = 0;
       bytes_read += NuFileRead(file, &size, 4);
       if (size == 0) {
-        Unk_006e40e0();
-        g_unkb109ac[i] = 0;
+        NuPtlDmaSlotsExhausted006e40e0();
+        SceneVideoResourcesPC.vertex_buffers[i] = 0;
       } else {
         data = g_unk029dcddc;
         g_unk029dcddc += size;
@@ -1114,31 +1130,37 @@ i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
         }
         bytes_read += NuFileRead(file, data, size);
         NudxFw_D3DBeginCriticalSection();
-        PCDeviceCreateVertexBuffer(size, 0, 0, 1, &g_unkb109ac[i]);
-        ((Unk6f0520Buf *)g_unkb109ac[i])
-            ->vtbl->Lock((Unk6f0520Buf *)g_unkb109ac[i], 0, 0, &locked, 0);
+        PCDeviceCreateVertexBuffer(size, 0, 0, 1,
+                                   &SceneVideoResourcesPC.vertex_buffers[i]);
+        ((Unk6f0520Buf *)SceneVideoResourcesPC.vertex_buffers[i])
+            ->vtbl->Lock(
+                (Unk6f0520Buf *)SceneVideoResourcesPC.vertex_buffers[i], 0, 0,
+                &locked, 0);
         memcpy(locked, data, size);
-        ((Unk6f0520Buf *)g_unkb109ac[i])
-            ->vtbl->Unlock((Unk6f0520Buf *)g_unkb109ac[i]);
+        ((Unk6f0520Buf *)SceneVideoResourcesPC.vertex_buffers[i])
+            ->vtbl->Unlock(
+                (Unk6f0520Buf *)SceneVideoResourcesPC.vertex_buffers[i]);
         NudxFw_D3DEndCriticalSection();
         g_unk029dcddc -= size;
       }
     }
   }
-  bytes_read += NuFileRead(file, &g_unkb109b0, 2);
-  g_unkb109b4 = (void **)g_unk029dcddc;
-  g_unk029dcddc += (u16)g_unkb109b0 * 4;
-  if (g_unk029dcddc >= g_unk029dcde0) {
-    Unk_006e40c0(a4);
-    return -1;
-  }
-  if ((u16)g_unkb109b0 != 0) {
-    for (i = 0; i != (u16)g_unkb109b0; i++) {
-      size = 0;
+  {
+    void *locked = 0;
+    bytes_read +=
+        NuFileRead(file, &SceneVideoResourcesPC.index_buffer_count, 2);
+    SceneVideoResourcesPC.index_buffers = (void **)g_unk029dcddc;
+    g_unk029dcddc += SceneVideoResourcesPC.index_buffer_count * 4;
+    if (g_unk029dcddc >= g_unk029dcde0) {
+      Unk_006e40c0(a4);
+      return -1;
+    }
+    for (i = 0; i != SceneVideoResourcesPC.index_buffer_count; i++) {
+      u32 size = 0;
       bytes_read += NuFileRead(file, &size, 4);
       if (size == 0) {
-        Unk_006e40e0();
-        g_unkb109b4[i] = 0;
+        NuPtlDmaSlotsExhausted006e40e0();
+        SceneVideoResourcesPC.index_buffers[i] = 0;
       } else {
         data = g_unk029dcddc;
         g_unk029dcddc += size;
@@ -1148,28 +1170,28 @@ i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
         }
         bytes_read += NuFileRead(file, data, size);
         NudxFw_D3DBeginCriticalSection();
-        PCDeviceCreateIndexBuffer(size, 0, 0x65, 1, &g_unkb109b4[i], 0);
-        ((Unk6f0520Buf *)g_unkb109b4[i])
-            ->vtbl->Lock((Unk6f0520Buf *)g_unkb109b4[i], 0, 0, &locked, 0);
+        PCDeviceCreateIndexBuffer(size, 0, 0x65, 1,
+                                  &SceneVideoResourcesPC.index_buffers[i], 0);
+        ((Unk6f0520Buf *)SceneVideoResourcesPC.index_buffers[i])
+            ->vtbl->Lock((Unk6f0520Buf *)SceneVideoResourcesPC.index_buffers[i],
+                         0, 0, &locked, 0);
         memcpy(locked, data, size);
-        ((Unk6f0520Buf *)g_unkb109b4[i])
-            ->vtbl->Unlock((Unk6f0520Buf *)g_unkb109b4[i]);
+        ((Unk6f0520Buf *)SceneVideoResourcesPC.index_buffers[i])
+            ->vtbl->Unlock(
+                (Unk6f0520Buf *)SceneVideoResourcesPC.index_buffers[i]);
         NudxFw_D3DEndCriticalSection();
         g_unk029dcddc -= size;
       }
     }
   }
-  section_size += 4;
-  if (bytes_read < section_size) {
-    i32 n = section_size - bytes_read;
-    if (n != 0) {
-      do {
-        NuFileRead(file, &size, 1);
-        n--;
-      } while (n != 0);
+  total_size = section_size + 4;
+  if (bytes_read < total_size) {
+    for (i32 n = 0; n != total_size - bytes_read; n++) {
+      u8 padding;
+      NuFileRead(file, &padding, 1);
     }
   }
-  return section_size;
+  return total_size;
 }
 
 // name is a pairing hint (saga-pc-guess): verify

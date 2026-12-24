@@ -1183,6 +1183,7 @@ i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
                  f32 blend, i32 joint_count, i32 first_joint, f32 *root) {
   f32 inverse_blend = 1.0f - blend;
   u8 *node_flags = anim->node_flags;
+  f32 key;
   f32 *out;
   i32 whole;
   i32 quarter;
@@ -1200,9 +1201,9 @@ i32 FUN_0070cbb0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer,
   u8 flags;
   u32 type;
 
-  frame = frame - (f32)anim->first_frame;
-  frame = frame * (anim->key_count - 1);
-  frame = frame / (anim->frame_count - 1);
+  key = frame - (f32)anim->first_frame;
+  key = key * (anim->key_count - 1);
+  frame = key / (anim->frame_count - 1);
   frame = NuFmax(frame, 0.0f);
   if (frame >= anim->key_count) {
     frame = (f32)(anim->key_count - 1);

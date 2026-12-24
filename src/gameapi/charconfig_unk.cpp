@@ -2638,23 +2638,34 @@ extern "C" void *memset(void *dst, int c, size_t n);
 extern "C" void *memcpy(void *dst, const void *src, size_t n);
 #pragma intrinsic(memcpy)
 
+// Inlined in every caller. The dead `from_end` arm is inferred: it is what
+// makes AnimInclude_Init keep a /GS shadow copy of its last parameter.
+static __forceinline void AlignCharConfigBuffer(VARIPTR *buf, VARIPTR *buf_end,
+                                                i32 from_end) {
+  if (from_end) {
+    buf_end->addr = buf_end->addr & ~3;
+  } else {
+    buf->addr = (buf->addr + 3) & ~3;
+  }
+}
+
 // STUB: LEGOBATMAN 0x006285d0
 void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2) {
   char names[0x31][0x20];
   char path[0x60];
   AnimIncEntry list[0x30];
   void *ptrs[0x30];
-  mem->addr = (mem->addr + 3) & ~3;
+  AlignCharConfigBuffer(mem, mem2, 0);
   g_unk00acd760 = 0;
   g_unk00acb858 = 0;
   if (filename == 0) {
     return;
   }
-  i32 n = 0;
   NUFPAR *fp = NuFParCreate(filename);
   if (fp == 0) {
     return;
   }
+  i32 n = 0;
   while (NuFParGetLine(fp)) {
     if (n >= 0x30) {
       break;
@@ -2679,7 +2690,7 @@ void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2) {
       if (Text_StripComments(ConfigBuffer, ConfigBuffer, 1) > 0) {
         AnimIncEntry *e = &list[g_unk00acb858];
         NuStrCpy(e->name, names[k]);
-        mem->addr = (mem->addr + 3) & ~3;
+        AlignCharConfigBuffer(mem, mem2, 0);
         list[g_unk00acb858].data = mem->void_ptr;
         list[g_unk00acb858].count = 0;
         memset(&g_unk00acb860, 0, 0x1ef4);
@@ -2715,14 +2726,15 @@ void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2) {
     k++;
   }
   if (g_unk00acb858 > 0) {
-    mem->addr = (mem->addr + 3) & ~3;
+    AlignCharConfigBuffer(mem, mem2, 0);
     for (i32 i = 0; i < g_unk00acb858; i++) {
       ptrs[i] = mem->void_ptr;
       NuMemCpy(mem->void_ptr, &list[i], 0x28);
       mem->addr += 0x28;
     }
     g_unk00acd760 = mem->void_ptr;
-    memcpy(mem->void_ptr, ptrs, g_unk00acb858 * 4);
+    for (i32 i = 0; i < g_unk00acb858; i++)
+      ((void **)g_unk00acd760)[i] = ptrs[i];
     mem->addr += g_unk00acb858 * 4;
   }
 }

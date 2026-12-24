@@ -202,29 +202,26 @@ i32 NuFmvPlayV(i32 option, ...) {
   char subname[0x200];
   char *name = 0;
   i32 mode = 1;
-  union {
-    i32 stop;
-    f32 fade;
-  } u;
-  union {
-    u32 sub_arg;
-    f32 elapsed;
-  } t;
+  char *subs = 0;
+  u32 sub_arg = 0;
   f32 *volume = 0;
   i32 (*callback)(void) = 0;
-  char *subs = 0;
   void (*draw)(void) = 0;
-  void *buf_start = 0;
-  void *buf_end = 0;
-  NuFmvStreamPCBink *stream_raw;
-  FmvSlot18 *slot_raw;
+  struct {
+    void *start, *end;
+  } buf = {0, 0};
+  i32 stop = 1;
+  Unk5936Stream *stream;
+  Unk5936Slot *slot;
   NUTIME now, last, dt;
-  VARIPTR mem;
-  f32 sx, sy;
+  void *sub_mem;
+  VARIPTR mem, mem_end;
+  struct {
+    f32 x, y;
+  } scale;
+  f32 fade;
   i32 st, skip, stopped;
 
-  t.sub_arg = 0;
-  u.stop = 1;
   va_start(ap, option);
   while (option != 1) {
     switch (option) {
@@ -238,7 +235,7 @@ i32 NuFmvPlayV(i32 option, ...) {
       subs = va_arg(ap, char *);
       break;
     case 6:
-      t.sub_arg = va_arg(ap, u32);
+      sub_arg = va_arg(ap, u32);
       break;
     case 14:
       volume = va_arg(ap, f32 *);
@@ -250,15 +247,21 @@ i32 NuFmvPlayV(i32 option, ...) {
       draw = va_arg(ap, Unk5936Draw);
       break;
     case 8:
-      buf_start = va_arg(ap, void *);
-      buf_end = va_arg(ap, void *);
+      buf.start = va_arg(ap, void *);
+      buf.end = va_arg(ap, void *);
       break;
     case 13:
-      u.stop = 0;
+      stop = 0;
       break;
     case 10:
+      (void)va_arg(ap, i32);
+      break;
     case 11:
+      (void)va_arg(ap, i32);
+      break;
     case 12:
+      (void)va_arg(ap, i32);
+      break;
     case 17:
       (void)va_arg(ap, i32);
       break;
@@ -269,27 +272,31 @@ i32 NuFmvPlayV(i32 option, ...) {
   if (name == 0)
     return 0;
   Unk_FmvLockAll();
-  NuSoundMgrStopAllWait(u.stop);
+  NuSoundMgrStopAllWait(stop);
   if (NuStrIStr(name, ".bik") != 0)
     NuStrCpy(path, name);
   else
     NuFileExtConvert(path, name, 0x200);
   i32 aspect = NuVideoGetAspect();
-  sx = 1.0f;
-  sy = 1.0f;
+  scale.x = 1.0f;
+  scale.y = 1.0f;
   switch (mode) {
   case 0:
-    if (aspect == 1)
-      sx = 0.75f;
+    if (aspect == 1) {
+      scale.x = 0.75f;
+      scale.y = 1.0f;
+    }
     break;
   case 2:
-    if (aspect == 0)
-      sy = 0.75f;
+    if (aspect == 0) {
+      scale.x = 1.0f;
+      scale.y = 0.75f;
+    }
     break;
   case 3:
     if (aspect == 0) {
-      sx = 1.3333334f;
-      sy = 1.3333334f;
+      scale.x = 1.3333334f;
+      scale.y = 1.3333334f;
     }
     break;
   case 4:
@@ -303,88 +310,90 @@ i32 NuFmvPlayV(i32 option, ...) {
     return 0;
   }
   Unk_FmvClearScreen();
-  if (!NuFmvAllocSlots((i32)&dt, &stream_raw, &slot_raw)) {
+  if (!NuFmvAllocSlots((i32)path, (NuFmvStreamPCBink **)&stream,
+                       (FmvSlot18 **)&slot)) {
     Unk_FmvUnlockAll();
     return 0;
   }
-  Unk5936Stream *stream = (Unk5936Stream *)stream_raw;
-  Unk5936Slot *slot = (Unk5936Slot *)slot_raw;
-  if (!slot->Init(buf_start, (i32)buf_end, 1)) {
+  if (!slot->Init(buf.start, (i32)buf.end, 1)) {
     Unk_FmvUnlockAll();
     stream->open = 0;
     slot->used = 0;
     return 0;
   }
-  mem.void_ptr = 0;
+  sub_mem = 0;
   if (subs != 0) {
     NuStrCpy(subname, subs);
-    NuStrCpy(NuStrRChr(subname, '.'), ".sub");
+    char *ext = NuStrRChr(subname, '.');
+    NuStrCpy(ext, ".sub");
+
     mem.void_ptr = slot->Alloc(0x19000, 0x10);
-    VARIPTR mem_end;
+    sub_mem = mem.void_ptr;
     mem_end.u8_ptr = mem.u8_ptr + 0x19000;
-    _NuFmvInitSubtitles(subname, &mem, mem_end, t.sub_arg);
+    _NuFmvInitSubtitles(subname, &mem, mem_end, sub_arg);
   }
   i32 lang = NuLanguageGet();
   if (lang == 3)
     lang = 2;
   if (!stream->Open(path, lang, slot, g_unk00a94000, 6)) {
     Unk_FmvUnlockAll();
-    if (mem.void_ptr != 0)
-      slot->Free(mem.u8_ptr);
+    if (sub_mem != 0)
+      slot->Free(sub_mem);
     slot->Close();
     stream->open = 0;
     slot->used = 0;
     return 0;
   }
   g_unk00adf6fc = 1;
-  u.fade = 1.0f;
-  stream->Start();
+  fade = 1.0f;
   stopped = 0;
   skip = 0;
+  stream->Start();
   NuPadUpdatePads();
   NuTimeGet(&last);
   do {
     st = 0;
     if (callback != 0)
       st = callback();
-    if (skip != 0 || st == 2) {
-      skip = st - 1;
-      if (u.fade > 0.0f) {
-        u.fade -= 0.03333333507180214;
-        if (u.fade < 0.0f) {
+    if (skip == 0 && st == 2)
+      skip = 1;
+    if (skip != 0) {
+      if (fade > 0.0f) {
+        fade -= 0.03333333507180214;
+        if (fade < 0.0f) {
           stream->Stop();
-          u.fade = 0.0f;
+          fade = 0.0f;
         }
       }
     }
     if (stopped == 0) {
-      if (st == 1 || u.fade == 0.0f) {
+      if (st == 1 || fade == 0.0f) {
         stream->Stop();
         stopped = 1;
       }
     }
     if (volume != 0)
-      stream->SetVolume(u.fade * *volume);
+      stream->SetVolume(fade * *volume);
     else
-      stream->SetVolume(u.fade);
-    st = stream->Update(g_unk00a94000, sx, sy, u.fade);
+      stream->SetVolume(fade);
+    st = stream->Update(g_unk00a94000, scale.x, scale.y, fade);
     NuTimeGet(&now);
     NuTimeSub(&dt, &now, &last);
     last = now;
-    t.elapsed = NuTimeSeconds(&dt);
+    f32 elapsed = NuTimeSeconds(&dt);
     if (st == 1) {
       NuRndrBeginScene(1);
       if (draw != 0)
         draw();
       if (subs != 0)
-        FUN_00594f50(t.elapsed);
+        FUN_00594f50(elapsed);
       NuRndrEndScene();
     }
     NuPadUpdatePads();
     NuRndrSwapScreen(0);
   } while (st != 3);
-  if (mem.void_ptr != 0)
-    slot->Free(mem.u8_ptr);
+  if (sub_mem != 0)
+    slot->Free(sub_mem);
   g_unk00adf6fc = 0;
   stream->Close();
   stream->open = 0;

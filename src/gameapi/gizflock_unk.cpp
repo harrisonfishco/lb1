@@ -2103,6 +2103,7 @@ static __inline f32 FlockAngle_00667c60(f32 *dir) {
 // STUB: LEGOBATMAN 0x00667c60
 void FUN_00667c60(void *world, GIZFLOCK *f) {
   FlockView_00667c60 *flock = (FlockView_00667c60 *)f;
+  sGizFlockSys *sys = (sGizFlockSys *)world;
   f32 max_speed = flock->max_speed;
   f32 slow_speed = flock->slow_factor * flock->max_speed;
   f32 scared_speed = flock->scared_factor * flock->max_speed;
@@ -2143,7 +2144,7 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
       f32 angle;
       f32 dist;
       f32 dist2;
-      f32 limit;
+      f32 dot;
       i32 hit_type; // kind of the nearest hit, then the number of close
                     // creatures
       i32 avoiding;
@@ -2159,17 +2160,15 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
         look = flock->radius;
       }
       nearest = look;
-      nearest2 = look * look;
+      nearest2 = nearest * nearest;
       hit_type = 0;
       avoiding = 0;
       scared = 0;
       GIZFLOCKPOINT *point = flock->points;
-      for (j = 0;
-           j < (u32)(flock->point_count + ((sGizFlockSys *)world)->moved_count +
-                     ((sGizFlockSys *)world)->w2c);
+      for (j = 0; j < (u32)(flock->point_count + sys->moved_count + sys->w2c);
            j++, point++) {
         if (j == flock->point_count) {
-          point = ((sGizFlockSys *)world)->points_end;
+          point = sys->points_end;
         }
         if (point->flags & 4) {
           if (point->type == 0) {
@@ -2198,8 +2197,7 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
       for (j = 0; j < (u32)g_unk00ad2588; j++) {
         Boid0066b400 *boid = &g_unk00ad2288[j];
         NuVecSubInline(&delta.x, &pos.x, boid->pos);
-        dist = look + boid->scale;
-        if (NuVecMagSqrInline(&delta.x) < FlockSq(dist)) {
+        if (NuVecMagSqrInline(&delta.x) < FlockSq(look + boid->scale)) {
           target_speed = scared_speed;
           creature->rest_timer = 0.0f;
           if (speed < slow_speed) {
@@ -2207,7 +2205,7 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
           }
           scared = 1;
           dist = FlockRaySphere_006673f0(boid->pos, &pos.x, &dir.x, boid->scale,
-                                         look, 0.0f);
+                                         0.0f, 0.0f);
           if (dist < nearest) {
             nearest = dist;
             nearest2 = dist * dist;
@@ -2223,7 +2221,8 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
               FlockRayBox2_00667aa0(&flock->area_size.x, &dir.x,
                                     &flock->center.x, &pos.x, -flock->radius);
           if (dist < nearest2) {
-            nearest = NuSqrtSafe(dist);
+            dist = NuSqrtSafe(dist);
+            nearest = dist;
             hit = flock->center;
             sign = -1.0f;
             hit_type = 4;
@@ -2242,7 +2241,8 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
       if (hit_type != 0) {
         avoiding = 1;
       }
-      if (hit_type != 0) {
+      switch (hit_type) {
+      default:
         FlockPerp_00667c60(&side.x, &dir.x);
         NuVecSubInline(&delta.x, &pos.x, &hit.x);
         dist2 = NuVecMagSqrInline(&delta.x);
@@ -2266,8 +2266,10 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
           target_speed = slow_speed;
         }
         FlockAddXZ_00667c60(&step.x, &step.x, &side.x);
-      } else {
+        break;
+      case 0:
         creature->flags = flags & 0xf3;
+        break;
       }
       if (flock->spline.hdr != NULL) {
         segment = creature->segment;
@@ -2302,13 +2304,9 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
               }
             }
           } else if (radius2 > 0.0f) {
-            f32 k;
-            if (dist2 > radius2) {
-              k = dist2 / radius2 * 0.005f;
-            } else {
-              k = dist2 / radius2 * 0.002f;
-            }
-            NuVecScaleInline(&delta.x, &delta.x, k);
+            NuVecScaleInline(&delta.x, &delta.x,
+                             dist2 > radius2 ? dist2 / radius2 * 0.005f
+                                             : dist2 / radius2 * 0.002f);
             NuVecAddInline(&step.x, &step.x, &delta.x);
           }
         }
@@ -2334,25 +2332,28 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
         }
         if (creature->rest_timer <= flock->rest_max) {
           if (flock->turn_rate > 0.0f) {
-            creature->turn += FlockRandSigned() * FRAMETIME * flock->turn_rate;
-            limit = -flock->turn_max;
-            if (creature->turn < limit) {
-              creature->turn = limit;
+            creature->turn +=
+                FRAMETIME * (FlockRandSigned() * flock->turn_rate);
+            if (creature->turn < -flock->turn_max) {
+              creature->turn = -flock->turn_max;
             } else if (creature->turn > flock->turn_max) {
               creature->turn = flock->turn_max;
             }
             FlockRotateY_00667c60(&delta.x, &v001.x, creature->turn * 0.2f);
             NuVecAddInline(&delta.x, &delta.x, &v001.x);
             NuVecScaleInline(&delta.x, &delta.x, 0.5f);
-            FlockRotateY_00667c60(&step.x, &step.x,
-                                  FlockAngle_00667c60(&delta.x));
+            dot = NuVecDotInline(&delta.x, &v001.x);
+            angle = FUN_00665a10(dot);
+            if (delta.x < 0.0f) {
+              angle = 6.2831854820251465 - angle;
+            }
+            FlockRotateY_00667c60(&step.x, &step.x, angle);
           }
           if (flock->climb_rate > 0.0f) {
             creature->climb +=
-                FlockRandSigned() * FRAMETIME * flock->climb_rate;
-            limit = -flock->climb_max;
-            if (creature->climb < limit) {
-              creature->climb = limit;
+                FRAMETIME * (FlockRandSigned() * flock->climb_rate);
+            if (creature->climb < -flock->climb_max) {
+              creature->climb = -flock->climb_max;
             } else if (creature->climb > flock->climb_max) {
               creature->climb = flock->climb_max;
             }
@@ -2424,7 +2425,11 @@ void FUN_00667c60(void *world, GIZFLOCK *f) {
       NuVec3NormaliseUnk(&step.x, &step.x);
       dir = step;
       NuVecScaleInline(&step.x, &step.x, speed);
-      angle = FlockAngle_00667c60(&dir.x);
+      dot = NuVecDotInline(&dir.x, &v001.x);
+      angle = FUN_00665a10(dot);
+      if (dir.x < 0.0f) {
+        angle = 6.2831854820251465 - angle;
+      }
       NuVecScaleInline(&step.x, &step.x, FRAMETIME);
       NuVecAddInline(&pos.x, &pos.x, &step.x);
       if (!(flock->flags & 0x4000)) {

@@ -1242,30 +1242,32 @@ struct Alloc00590df0 {
   i32 Free(char *ptr, i32 n);
 };
 
-// STUB: LEGOBATMAN 0x00590ca0
+// FUNCTION: LEGOBATMAN 0x00590ca0
 i32 Alloc00590df0::Free(char *ptr, i32 n) {
   FreeNode00590df0 *cur = head;
   i32 m = n - 1 > 0 ? n - 1 : 0;
   i32 b1 = Bit();
   u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + Bit2();
-  i32 hdr = Bit() + Bit2();
+  const i32 &hdr = Bit() + Bit2();
   FreeNode00590df0 *node = (FreeNode00590df0 *)(ptr - hdr);
   FreeNode00590df0 *end;
   FreeNode00590df0 *nx;
   u32 sz;
-  if (cur == 0 || (end = (FreeNode00590df0 *)((char *)node + size)) < cur) {
-    node->next = cur;
+  FreeNode00590df0 *&first = head;
+  if (first == 0 || (end = (FreeNode00590df0 *)((char *)node + size)) < cur) {
+    node->next = first;
     head = node;
     node->size = size;
     return size - Bit() * 2 - Bit2();
   }
   end = (FreeNode00590df0 *)((char *)node + size);
-  if (end == cur) {
+  if (end == first) {
     sz = cur->size;
     node->next = cur->next;
     head = node;
-    node->size = sz + size;
-    return node->size - Bit() * 2 - Bit2();
+    sz += size;
+    node->size = sz;
+    return sz - Bit() * 2 - Bit2();
   }
   nx = cur->next;
   do {
@@ -1285,8 +1287,9 @@ i32 Alloc00590df0::Free(char *ptr, i32 n) {
         sz = nx->size;
         node->next = nx->next;
         cur->next = node;
-        node->size = sz + size;
-        return node->size - Bit() * 2 - Bit2();
+        sz += size;
+        node->size = sz;
+        return sz - Bit() * 2 - Bit2();
       }
       if (end < nx) {
         cur->next = node;
