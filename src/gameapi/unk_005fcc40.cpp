@@ -1149,8 +1149,8 @@ struct ZipDrawView {
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
 // FUNCTION: LEGOBATMAN 0x005fedc0
-static void ZipUp_DrawFloorTarget(ZipDrawView *z, i32 idx, i32 slot, u16 angle,
-                                  WORLDINFO_s *world, f32 alpha) {
+static void ZipUp_DrawFloorTarget(ZipDrawView *z, i32 idx, WORLDINFO_s *world,
+                                  u16 angle, f32 alpha, i32 slot) {
   numtx_s mtx;
   nuvec_s v;
   if (slot == -1)
@@ -1181,7 +1181,7 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation,
                       u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
 
-// STUB: LEGOBATMAN 0x005fee90
+// FUNCTION: LEGOBATMAN 0x005fee90
 void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   ZIPUP *zipup;
@@ -1189,8 +1189,6 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
   f32 alpha;
   i32 i;
   numtx_s mtx;
-  nuvec_s v;
-  nuvec_s sum;
   if (world == NULL)
     return;
   zipup = world->zipups;
@@ -1202,6 +1200,8 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
           0.8f;
   for (i = 0; i < world->zipup_count; i++, zipup++) {
     ZIPUPSTATE *st;
+    nuvec_s v;
+    nuvec_s sum;
     if (!zipup->active || !zipup->visible)
       continue;
     st = ZipUp_State;
@@ -1234,12 +1234,11 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
       }
       st = ZipUp_State;
       if (st->sfx == -1) {
-        ZipUp_DrawFloorTarget((ZipDrawView *)zipup, 0, (i16)st->swirl_b, spin,
-                              world, alpha);
+        ZipUp_DrawFloorTarget((ZipDrawView *)zipup, 0, world, spin, alpha,
+                              (i16)st->swirl_b);
         if (zipup->has_upper) {
-          ZipUp_DrawFloorTarget((ZipDrawView *)zipup, 2,
-                                (i16)(ZipUp_State)->swirl_b, spin, world,
-                                alpha);
+          ZipUp_DrawFloorTarget((ZipDrawView *)zipup, 2, world, spin, alpha,
+                                (i16)(ZipUp_State)->swirl_b);
         }
       }
       st = ZipUp_State;
@@ -1307,13 +1306,12 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
             &world->lev_objs[(i16)(ZipUp_State)->endpoint].special, &mtx, 1.0f);
       }
       if (zipup->config2) {
-        i32 slot = (i16)ZipUp_State->swirl_a;
-        ZipUp_DrawFloorTarget((ZipDrawView *)zipup, 0, slot, spin, world,
-                              alpha);
+        st = ZipUp_State;
+        ZipUp_DrawFloorTarget((ZipDrawView *)zipup, 0, world, spin, alpha,
+                              (i16)st->swirl_a);
         if (zipup->has_upper) {
-          ZipUp_DrawFloorTarget((ZipDrawView *)zipup, 2,
-                                (i16)(ZipUp_State)->swirl_a, spin, world,
-                                alpha);
+          ZipUp_DrawFloorTarget((ZipDrawView *)zipup, 2, world, spin, alpha,
+                                (i16)(ZipUp_State)->swirl_a);
         }
       }
     }

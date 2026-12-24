@@ -5741,51 +5741,35 @@ struct __declspec(align(16)) ClipVec {
   }
 };
 
-// STUB: LEGOBATMAN 0x005c4c60
+// FUNCTION: LEGOBATMAN 0x005c4c60
 i32 FUN_005c4c60(f32 *pa, f32 *pb) {
   ClipVec &a = *(ClipVec *)pa;
   ClipVec &b = *(ClipVec *)pb;
-  ClipVec d;
-  d.x = b.x - a.x;
-  d.y = b.y - a.y;
-  d.z = b.z - a.z;
+  ClipVec d = b - a;
   if ((a.x > 1.0f && b.x > 1.0f) || (a.y > 1.0f && b.y > 1.0f) ||
       (a.x < 0.0f && b.x < 0.0f) || (a.y < 0.0f && b.y < 0.0f)) {
     return 1;
   }
   if (a.y >= 0.0f && b.y < 0.0f) {
-    b = d * (0.0f - a.y) / d.y + a;
-    return 2;
-  }
-  if (b.y >= 0.0f && a.y < 0.0f) {
+    b = d * (0.0f - a.y) / (b.y - a.y) + a;
+  } else if (b.y >= 0.0f && a.y < 0.0f) {
     a = d * (0.0f - b.y) / (a.y - b.y) + b;
-    return 2;
-  }
-  if (a.y <= 1.0f && b.y > 1.0f) {
-    b = a + d * (1.0f - a.y) / d.y;
-    return 2;
-  }
-  if (b.y <= 1.0f && a.y > 1.0f) {
+  } else if (a.y <= 1.0f && b.y > 1.0f) {
+    b = a + d * (1.0f - a.y) / (b.y - a.y);
+  } else if (b.y <= 1.0f && a.y > 1.0f) {
     a = b + d * (1.0f - b.y) / (a.y - b.y);
-    return 2;
-  }
-  if (a.x >= 0.0f && b.x < 0.0f) {
-    b = a + d * (0.0f - a.x) / d.x;
-    return 2;
-  }
-  if (b.x >= 0.0f && a.x < 0.0f) {
+  } else if (a.x >= 0.0f && b.x < 0.0f) {
+    b = a + d * (0.0f - a.x) / (b.x - a.x);
+  } else if (b.x >= 0.0f && a.x < 0.0f) {
     a = b + d * (0.0f - b.x) / (a.x - b.x);
-    return 2;
-  }
-  if (a.x <= 1.0f && b.x > 1.0f) {
-    b = a + d * (1.0f - a.x) / d.x;
-    return 2;
-  }
-  if (b.x <= 1.0f && a.x > 1.0f) {
+  } else if (a.x <= 1.0f && b.x > 1.0f) {
+    b = a + d * (1.0f - a.x) / (b.x - a.x);
+  } else if (b.x <= 1.0f && a.x > 1.0f) {
     a = b + d * (1.0f - b.x) / (a.x - b.x);
-    return 2;
+  } else {
+    return 0;
   }
-  return 0;
+  return 2;
 }
 
 // FUNCTION: LEGOBATMAN 0x005c5070
@@ -5957,14 +5941,32 @@ struct __declspec(align(16)) IDVec {
   }
 };
 
-// STUB: LEGOBATMAN 0x005c5660
+__forceinline void AddLineVertex(IDProj *proj, u32 colour, f32 x, f32 y,
+                                 f32 z) {
+  f32 out[4];
+  NuPrim2DAddCLR(colour);
+  proj->Unk005c4310(out, x, y, z);
+  (*g_unk029dcd34)->x = out[0];
+  (*g_unk029dcd34)->y = out[1];
+  (*g_unk029dcd34)->z = out[2];
+  (*g_unk029dcd34)++;
+  g_unk029dcd38++;
+}
+
+// Draws a thick line strip: per segment, two triangles offset sideways by
+// width.
+// FUNCTION: LEGOBATMAN 0x005c5660
 void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
                                      f32 p5, void *mtl, u32 colour, i32 closed,
                                      i32 aspect, f32 *cap_a, f32 *cap_b) {
   i32 started = 0;
   f32 *p = pts;
   for (i32 i = 0;; i++, p += 4) {
-    if (i >= (closed ? count : count - 1)) {
+    i32 last = count;
+    if (!closed) {
+      last = count - 1;
+    }
+    if (i >= last) {
       break;
     }
     IDVec a, b;
@@ -5992,8 +5994,9 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
     f32 k = dir.x;
     IDVec a2 = a;
     IDVec b2 = b;
-    dir.x = (f64)(dir.y * -1.0) / GetDisplayAspectRatio();
+    dir.x = dir.y * -1.0;
     dir.y = k;
+    dir.x = (f64)dir.x / GetDisplayAspectRatio();
     a -= dir * width;
     b -= dir * width;
     a2 += dir * width;
@@ -6009,66 +6012,12 @@ void InteractiveDisplay::Unk005c5660(f32 *pts, i32 count, i32 p3, f32 width,
       started = 1;
     }
     f32 z = f22c;
-    {
-      f32 out[4];
-      NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, a2.x, a2.y, z);
-      (*g_unk029dcd34)->x = out[0];
-      (*g_unk029dcd34)->y = out[1];
-      (*g_unk029dcd34)->z = out[2];
-      (*g_unk029dcd34)++;
-      g_unk029dcd38++;
-    }
-    {
-      f32 out[4];
-      NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, a.x, a.y, z);
-      (*g_unk029dcd34)->x = out[0];
-      (*g_unk029dcd34)->y = out[1];
-      (*g_unk029dcd34)->z = out[2];
-      (*g_unk029dcd34)++;
-      g_unk029dcd38++;
-    }
-    {
-      f32 out[4];
-      NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, b.x, b.y, z);
-      (*g_unk029dcd34)->x = out[0];
-      (*g_unk029dcd34)->y = out[1];
-      (*g_unk029dcd34)->z = out[2];
-      (*g_unk029dcd34)++;
-      g_unk029dcd38++;
-    }
-    {
-      f32 out[4];
-      NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, a2.x, a2.y, z);
-      (*g_unk029dcd34)->x = out[0];
-      (*g_unk029dcd34)->y = out[1];
-      (*g_unk029dcd34)->z = out[2];
-      (*g_unk029dcd34)++;
-      g_unk029dcd38++;
-    }
-    {
-      f32 out[4];
-      NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, b.x, b.y, z);
-      (*g_unk029dcd34)->x = out[0];
-      (*g_unk029dcd34)->y = out[1];
-      (*g_unk029dcd34)->z = out[2];
-      (*g_unk029dcd34)++;
-      g_unk029dcd38++;
-    }
-    {
-      f32 out[4];
-      NuPrim2DAddCLR(colour);
-      ((IDProj *)this)->Unk005c4310(out, b2.x, b2.y, z);
-      (*g_unk029dcd34)->x = out[0];
-      (*g_unk029dcd34)->y = out[1];
-      (*g_unk029dcd34)->z = out[2];
-      (*g_unk029dcd34)++;
-      g_unk029dcd38++;
-    }
+    AddLineVertex((IDProj *)this, colour, a2.x, a2.y, z);
+    AddLineVertex((IDProj *)this, colour, a.x, a.y, z);
+    AddLineVertex((IDProj *)this, colour, b.x, b.y, z);
+    AddLineVertex((IDProj *)this, colour, a2.x, a2.y, z);
+    AddLineVertex((IDProj *)this, colour, b.x, b.y, z);
+    AddLineVertex((IDProj *)this, colour, b2.x, b2.y, z);
   }
   if (started) {
     NuPrimFlushCount2();

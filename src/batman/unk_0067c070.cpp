@@ -213,7 +213,7 @@ struct NuWVec {
 };
 
 // from saga-pc nu2api/nuwind.c
-// STUB: LEGOBATMAN 0x0067c6b0
+// FUNCTION: LEGOBATMAN 0x0067c6b0
 void NuWindUpdateArray(NuWVec **positions) {
   i32 instance;
   i32 index;
@@ -246,11 +246,12 @@ void NuWindUpdateArray(NuWVec **positions) {
   any_interaction = 0;
   for (index = 0; index < g_nuWindCount; ++index, ++group) {
     if (group->in_use != 0) {
-      if ((group->center.x - g_nuWindCamX) * (group->center.x - g_nuWindCamX) +
-              (group->center.y - g_nuWindCamY) *
-                  (group->center.y - g_nuWindCamY) +
-              (group->center.z - g_nuWindCamZ) *
-                  (group->center.z - g_nuWindCamZ) <
+      if (((group->center.x - g_nuWindCamX) *
+           (group->center.x - g_nuWindCamX)) +
+              ((group->center.y - g_nuWindCamY) *
+               (group->center.y - g_nuWindCamY)) +
+              ((group->center.z - g_nuWindCamZ) *
+               (group->center.z - g_nuWindCamZ)) <
           group->extended_radius_squared) {
         group->visible = 1;
         if (group->drawn != 0 && group->value20 > 0.0f) {
@@ -259,12 +260,12 @@ void NuWindUpdateArray(NuWVec **positions) {
             for (object = 0; object < 8; ++object) {
               if (positions[object] == 0) {
                 nearby[object] = 0;
-              } else if ((group->center.x - positions[object]->x) *
-                                 (group->center.x - positions[object]->x) +
-                             (group->center.y - positions[object]->y) *
-                                 (group->center.y - positions[object]->y) +
-                             (group->center.z - positions[object]->z) *
-                                 (group->center.z - positions[object]->z) <
+              } else if (((group->center.x - positions[object]->x) *
+                          (group->center.x - positions[object]->x)) +
+                             ((group->center.y - positions[object]->y) *
+                              (group->center.y - positions[object]->y)) +
+                             ((group->center.z - positions[object]->z) *
+                              (group->center.z - positions[object]->z)) <
                          group->radius_squared) {
                 nearby[object] = 1;
                 any_interaction = 1;
@@ -311,10 +312,10 @@ void NuWindUpdateArray(NuWVec **positions) {
               closest = -1;
               for (object = 0; object < 8; ++object) {
                 if (positions[object] != 0) {
-                  squared = (matrix->m30 - positions[object]->x) *
-                                (matrix->m30 - positions[object]->x) +
-                            (matrix->m32 - positions[object]->z) *
-                                (matrix->m32 - positions[object]->z);
+                  squared = ((matrix->m30 - positions[object]->x) *
+                             (matrix->m30 - positions[object]->x)) +
+                            ((matrix->m32 - positions[object]->z) *
+                             (matrix->m32 - positions[object]->z));
                   if (squared < closest_squared) {
                     closest_squared = squared;
                     closest = object;
@@ -345,8 +346,8 @@ void NuWindUpdateArray(NuWVec **positions) {
                           positions[closest]->x;
               contact_z = (matrix->m12 * contact_height + matrix->m32) -
                           positions[closest]->z;
-              scale = contact_x * contact_x + contact_z * contact_z;
-              if (scale >= contact_radius * contact_radius) {
+              scale = (contact_x * contact_x) + (contact_z * contact_z);
+              if (scale >= (contact_radius * contact_radius)) {
                 target_x =
                     matrix->m33 * wind.x *
                     (NuSinApprox((i32)((f32)g_nuWindState0 +
@@ -361,7 +362,7 @@ void NuWindUpdateArray(NuWVec **positions) {
                      1.0f);
                 contact_x = 0.2f * (target_x - matrix->m10);
                 contact_z = 0.2f * (target_z - matrix->m12);
-                scale = contact_x * contact_x + contact_z * contact_z;
+                scale = (contact_x * contact_x) + (contact_z * contact_z);
                 if (scale > 0.000144f) {
                   scale = 0.012f / NuFsqrt(scale);
                   contact_x *= scale;
@@ -384,7 +385,7 @@ void NuWindUpdateArray(NuWVec **positions) {
                 contact_z = (0.3f * ((positions[closest]->z + contact_z) -
                                      matrix->m32)) /
                             contact_height;
-                scale = contact_x * contact_x + contact_z * contact_z;
+                scale = (contact_x * contact_x) + (contact_z * contact_z);
                 if (scale > 0.25f) {
                   scale = 0.5f / NuFsqrt(scale);
                   contact_x *= scale;
@@ -394,7 +395,7 @@ void NuWindUpdateArray(NuWVec **positions) {
                     (contact_x - matrix->m10) * group->contact_stiffness;
                 contact_z =
                     (contact_z - matrix->m12) * group->contact_stiffness;
-                scale = contact_x * contact_x + contact_z * contact_z;
+                scale = (contact_x * contact_x) + (contact_z * contact_z);
                 if (scale > group->max_bend_squared) {
                   scale = group->max_bend / NuFsqrt(scale);
                   contact_x *= scale;
@@ -417,9 +418,9 @@ void NuWindUpdateArray(NuWVec **positions) {
                 matrix->m10 += (target_x - matrix->m10) * 0.05f;
                 matrix->m12 += (target_z - matrix->m12) * 0.05f;
               }
-              scale = 1.0f - NuFsqrt(matrix->m10 * matrix->m10 +
-                                     matrix->m12 * matrix->m12) *
-                                 0.35f;
+              scale = 1.0f - (NuFsqrt(matrix->m10 * matrix->m10 +
+                                      matrix->m12 * matrix->m12) *
+                              0.35f);
               if (scale < 0.05f) {
                 scale = 0.05f;
               }

@@ -2066,7 +2066,7 @@ extern u16 g_unk00866a80[36];
 // Rebuilds the device-dependent resources: back buffer, depth surface, the
 // effect textures, and the fullscreen-triangle, grid, ring, box and sphere
 // vertex/index buffers.
-// STUB: LEGOBATMAN 0x0052c230
+// FUNCTION: LEGOBATMAN 0x0052c230
 void CD3DCore::FUN_0052c230() {
   u8 *p = (u8 *)this;
   IUnknown **r;
@@ -2116,17 +2116,23 @@ void CD3DCore::FUN_0052c230() {
       *(u16 *)(p + 0x71c) = 4;
     }
   }
-  IDirect3DSurface9 **surfaces = (IDirect3DSurface9 **)(p + 0x6fc);
   for (i = 0; i != *(u16 *)(p + 0x71c); i++) {
+    IDirect3DSurface9 **surface = (IDirect3DSurface9 **)(p + 0x6fc + i * 4);
     void **slot = (void **)(p + 0x6ec + i * 4);
-    IDirect3DSurface9 **surface = &surfaces[i];
-    switch (*(i32 *)(p + 0x70c + i * 4)) {
+    // The four formats (0x70c) sit right behind the four surfaces.
+    switch (*(i32 *)(surface + 4)) {
     case -1:
       Unk_00529dd0();
       break;
     case 0:
+      *slot = Unk006f38d0(1, 1);
+      break;
     case 1:
+      *slot = Unk006f38d0(1, 1);
+      break;
     case 3:
+      *slot = Unk006f38d0(1, 1);
+      break;
     case 4:
       *slot = Unk006f38d0(1, 1);
       break;
@@ -2298,12 +2304,13 @@ void CD3DCore::FUN_0052c230() {
     {
       u16 *idx = (u16 *)ptr;
       for (u32 k = 0; k < 20; k++) {
+        u32 next = (k + 1) % 20;
         *idx++ = 20;
-        *idx++ = (u16)((k + 1) % 20);
+        *idx++ = (u16)next;
         *idx++ = (u16)k;
         *idx++ = 21;
         *idx++ = (u16)k;
-        *idx++ = (u16)((k + 1) % 20);
+        *idx++ = (u16)next;
       }
     }
     FUN_00531560(*(Unk_VtObj **)(p + 0x6a4));

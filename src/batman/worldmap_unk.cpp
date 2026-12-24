@@ -944,16 +944,15 @@ static __forceinline f32 BeaconProgress(WMBEACON_s *b) {
   return b->fc > 0.0f ? b->f8 / b->fc : 0.0f;
 }
 
-// STUB: LEGOBATMAN 0x00518b70
+// FUNCTION: LEGOBATMAN 0x00518b70
 void WorldMap::RenderLocations() {
   i32 count = location_count;
   for (i32 i = 0; i < count; i++) {
-    WMBEACON_s *b = &beacons[i];
-    WMLOCATION_s *loc = b->location;
-    if (loc->area == 0 || i == current_location ||
-        (loc->open == 0 && loc->complete == 0)) {
+    if (!IsBeaconVisible(i)) {
       continue;
     }
+    WMBEACON_s *b = &beacons[i];
+    WMLOCATION_s *loc = b->location;
     u8 s20 = (u8)((1.0 - b->f4) * 16.0);
     u8 s24 = (u8)((1.0 - b->f4) * 95.0);
     u32 col1 = MtlColourRGB((WMSquareMtl *)mtl974, g_unk00945f62, g_unk00945f62,
@@ -968,43 +967,41 @@ void WorldMap::RenderLocations() {
     f32 d1 = (f32)(depth + 0.05f);
     depth = d1;
     u8 hi;
-    if (loc9b0 != 0 && loc9b0->area != loc->area) {
+    if (loc9b0 != 0 && loc9b0->area != b->location->area) {
       hi = (u8)(f9b8 * 128.0);
     } else {
       hi = 0x80;
     }
-    u32 c3 = loc->complete == 0 ? FUN_00401776(hi) : FUN_004028bf(hi);
-    RenderSquare(loc->pos, 0.06f, &c3, mtl998, d1);
+    u32 colour =
+        b->location->complete == 0 ? FUN_00401776(hi) : FUN_004028bf(hi);
+    RenderSquare(loc->pos, 0.06f, &colour, mtl998, d1);
     f32 d_pop = (f32)(depth - 0.05f);
     depth = d_pop;
 
     f32 u = (f32)(1.0 - BeaconProgress(b));
-    f32 sv = NuSinApprox(
-        (i32)(BeaconProgress(b) * 360.0 * 182.04444885253906 * 3.0));
-    if (sv < 0.0f) {
-      sv = 0.0f;
-    } else {
-      sv = NuSinApprox(
-          (i32)(BeaconProgress(b) * 360.0 * 182.04444885253906 * 3.0));
-    }
+    f32 sv = 0.0f > NuSinApprox((i32)(BeaconProgress(b) * 360.0 *
+                                      182.04444885253906 * 3.0))
+                 ? 0.0f
+                 : NuSinApprox((i32)(BeaconProgress(b) * 360.0 *
+                                     182.04444885253906 * 3.0));
     f32 v = sv * u;
-    u32 c4;
-    if (loc->complete == 0) {
-      c4 = FUN_00401776((u8)(i32)(hi * v));
+    if (b->location->complete == 0) {
+      colour = FUN_00401776((u8)(i32)(hi * v));
     } else {
-      c4 = FUN_004028bf((u8)(i32)(hi * v));
+      colour = FUN_004028bf((u8)(i32)(hi * v));
     }
-    RenderSquare(loc->pos, 0.089999996f, &c4, mtl99c, d_pop);
+    RenderSquare(loc->pos, 0.089999996f, &colour, mtl99c, d_pop);
 
-    f32 d2 = depth;
-    depth = (f32)(depth + 0.05f);
+    depth += 0.05f;
+    depth += 0.05f;
     RenderSolidCircle(loc, (f32)(b->f4 * 0.35f), 0x40, mtl974, col1);
-    char buf[4];
-    NuIToA(((i32)((i8)((u8 *)loc->area)[0x8f])) + 1, buf, 10);
+    char buf[3];
+    NuIToA(((i32)((i8)((u8 *)b->location->area)[0x8f])) + 1, buf, 10);
+    f32 saved = depth;
     depth = f988;
     f32 s = (f32)(v * 0.012f * u + 0.03f);
     RenderText(buf, loc, s, 0, 0xff, 0xff, 0xff, hi, 0, 0);
-    depth = (f32)(d2 + 0.05f);
+    depth = (f32)(saved + 0.05f);
   }
   depth = (f32)(depth + 0.05f);
 }

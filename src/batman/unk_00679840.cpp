@@ -79,6 +79,13 @@ struct __declspec(align(16)) VuVec {
     z += v.z;
     return *this;
   }
+  VuVec &operator-=(const VuVec &v) {
+    x -= v.x;
+    y -= v.y;
+    z -= v.z;
+    return *this;
+  }
+  VuVec operator*(f32 s) const { return VuVec(x * s, y * s, z * s); }
   VuVec &operator*=(f32 s) {
     x *= s;
     y *= s;
@@ -751,10 +758,7 @@ extern f32 g_unk00aca67c;
 extern f32 g_unk00aca680;
 
 // FUNCTION: LEGOBATMAN 0x00679c70
-f32 FUN_00679c70() {
-  f32 d = g_unk00aca67c - g_unk00aca680;
-  return d;
-}
+f32 FUN_00679c70() { return g_unk00aca67c - g_unk00aca680; }
 
 // FUNCTION: LEGOBATMAN 0x00679c90
 void WorldMapBase::FUN_00679c90() { UpdateLocationNodesScale(0.0f, 1); }
@@ -781,7 +785,7 @@ extern f32 g_unk00968c60[4];
 // GLOBAL: LEGOBATMAN 0x0086efd0
 extern f32 g_unk0086efd0;
 
-// STUB: LEGOBATMAN 0x00679e40
+// FUNCTION: LEGOBATMAN 0x00679e40
 void WorldMapBase::UpdatePointer(f32 dt) {
   i950 = -1;
   hover_area = 0;
@@ -799,25 +803,16 @@ void WorldMapBase::UpdatePointer(f32 dt) {
     step.x = v940.x;
     step.y = v940.y;
     step.z = v940.z;
-    target.x -= step.x;
-    target.y -= step.y;
-    target.z -= step.z;
-    step.x = target.x * 10.0;
-    step.y = target.y * 10.0;
-    step.z = target.z * 10.0;
-    target.x = step.x * dt;
-    target.y = step.y * dt;
-    target.z = step.z * dt;
-    v940 += target;
+    target -= step;
+    v940 += target * 10.0f * dt;
+    v940.z = 0.0f;
     f32 len = v940.Length();
-    if (len > 0.5f) {
-      len = 0.5 / len;
-      v940 *= len;
+    f32 max = 0.5f;
+    if (len > max) {
+      f32 s = max / len;
+      v940 *= s;
     }
-    step.x = v940.x * dt;
-    step.y = v940.y * dt;
-    step.z = v940.z * dt;
-    v930 += step;
+    v930 += v940 * dt;
     VuVec limit = g_unk00968c10;
     NuVecMax((struct nuvec_s *)&v930, (struct nuvec_s *)&v930,
              (struct nuvec_s *)&limit);
@@ -826,38 +821,29 @@ void WorldMapBase::UpdatePointer(f32 dt) {
              (struct nuvec_s *)&limit);
     f32 best = g_unk0086efd0;
     for (i32 i = 0; i <= location_count; i++) {
-      WorldMapLocation *l = &locations[i];
-      if (l->area == 0 || i == i360)
+      if (locations[i].area == 0 || i == i360)
         continue;
-      if (l->open == 0 && l->complete == 0)
+      if (locations[i].open == 0 && locations[i].complete == 0)
         continue;
-      VuVec d;
-      d.x = l->pos.x - v930.x;
-      d.y = l->pos.y - v930.y;
+      VuVec d = locations[i].pos - v930;
       d.z = 0.0f;
       d.x = Unk00000044() * d.x;
       f32 dist2 = d.LengthSq();
-      if (Unk0000005c() * Unk0000005c() < dist2)
+      if (dist2 > Unk0000005c() * Unk0000005c())
         continue;
-      if (best > dist2)
+      if (dist2 < best)
         best = dist2;
       if (dist2 == best) {
         i950 = i;
-        hover_area = l->area;
+        hover_area = locations[i].area;
       }
     }
   }
-  f32 trig = g_unk00aca67c - g_unk00aca680;
-  if (trig > 0.0f || fade_mode == 3 || fade_mode == 4) {
+  if (FUN_00679c70() > 0.0f || fade_mode == 3 || fade_mode == 4) {
     if (i950 >= 0) {
       VuVec p = locations[i950].pos;
       VuVec d = p - v930;
-      p.x = d.x * (f64)0.02f;
-      p.y = d.y * (f64)0.02f;
-      p.z = d.z * (f64)0.02f;
-      v930.x += p.x;
-      v930.y += p.y;
-      v930.z += p.z;
+      v930 += d * 0.02f;
     }
   }
 }

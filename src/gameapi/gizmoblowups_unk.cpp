@@ -2996,7 +2996,7 @@ extern i32 g_unk00ac73b4;
 // GLOBAL: LEGOBATMAN 0x00960e30
 extern i32 g_unk00960e30;
 
-// STUB: LEGOBATMAN 0x005de070
+// FUNCTION: LEGOBATMAN 0x005de070
 i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
   i32 a = 0;
   i32 d = 0;
@@ -3091,9 +3091,13 @@ i32 FUN_005de070(WORLDINFO_s *world, GameObject_s *obj) {
     if (bl->fc4 > 0.0f) {
       bl->flags |= 0x40000;
       bl->fc0 = bl->fc4;
-    } else if (anim != NULL && !(bl->flags & 0x80000)) {
-      bl->flags |= 0x2080000;
-      bl->fc8 = 0.0f;
+    } else if (anim != NULL) {
+      if (!(bl->flags & 0x80000)) {
+        bl->flags |= 0x2080000;
+        bl->fc8 = 0.0f;
+      } else {
+        e = 1;
+      }
     } else {
       e = 1;
     }

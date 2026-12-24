@@ -1221,7 +1221,7 @@ static CUTSYS *CutScenesLoadListed(struct nugscn_s *gscn1,
   return NULL;
 }
 
-// STUB: LEGOBATMAN 0x0061aa60
+// FUNCTION: LEGOBATMAN 0x0061aa60
 CUTSYS *CutScenes_Load(char *config, struct nugscn_s *gscn1,
                        struct nugscn_s *gscn2, i32 param1, VARIPTR *buf,
                        VARIPTR *buf_end, i32 param2, i32 param3,
@@ -1264,7 +1264,7 @@ CUTSYS *CutScenes_Load(char *config, struct nugscn_s *gscn1,
     }
 
     void *mark = buf->void_ptr;
-    entries[sys->count] = (CUTINFO_s *)mark;
+    entries[sys->count] = (CUTINFO_s *)buf->void_ptr;
     buf->addr = (buf->addr + sizeof(CUTINFO_s) + 3) & ~3U;
     cut = entries[sys->count];
     NuStrLwr(name, fp->word_buf);
@@ -1333,7 +1333,8 @@ CUTSYS *CutScenes_Load(char *config, struct nugscn_s *gscn1,
     sys->records = (CUTINFO_s **)buf->void_ptr;
     u32 size = sys->count * sizeof(CUTINFO_s *);
     NuMemCpy(sys->records, entries, size);
-    buf->addr = (buf->addr + sys->count * size + 3) & ~3U;
+    buf->addr = buf->addr + sys->count * size + 3;
+    buf->addr &= ~3U;
     return sys;
   }
   buf->void_ptr = initial;

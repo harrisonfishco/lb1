@@ -956,16 +956,19 @@ struct GameObject_s;
 struct GIZMOBLOWUP_s;
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
+// The rooftop level's copter and the safe it lifts.
+struct RoofBottomsB {
+  GameObject_s *copter;
+  GIZMOBLOWUP_s *safe;
+};
 // GLOBAL: LEGOBATMAN 0x009cead8
-extern GameObject_s *g_unk009cead8;
-// GLOBAL: LEGOBATMAN 0x009ceadc
-extern GIZMOBLOWUP_s *g_unk009ceadc;
+extern RoofBottomsB g_unk009cead8;
 extern nuhspecial_s g_unk009ceae0;
 
 // FUNCTION: LEGOBATMAN 0x0050a380
 void RoofBottoms_B_Reset(WORLDINFO_s *world) {
-  g_unk009cead8 = GetNamedGameObject(world->aiSys2bf8, "rcCopter_gre_1");
-  g_unk009ceadc = GizmoBlowUp_FindByName(world, "SilverSAFE11");
+  g_unk009cead8.copter = GetNamedGameObject(world->aiSys2bf8, "rcCopter_gre_1");
+  g_unk009cead8.safe = GizmoBlowUp_FindByName(world, "SilverSAFE11");
   NuSpecialFind(world->scn140, &g_unk009ceae0, "heli_bomb", 0);
 }
 
@@ -1319,34 +1322,37 @@ void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
 
 extern u32 g_unk0095f730;
 
-// STUB: LEGOBATMAN 0x0050a6a0
+// FUNCTION: LEGOBATMAN 0x0050a6a0
 void FUN_0050a6a0(void) {
-  if (g_unk009cead8 != NULL) {
+  if (g_unk009cead8.copter != NULL) {
     i32 fell = 0;
-    if (g_unk009cead8->position.x < -4.2f) {
-      g_unk009cead8->position.x = -4.2f;
-      *(nuvec_s *)((u8 *)g_unk009cead8 + 0x1608) = g_unk009cead8->position;
-      g_unk009cead8->v8c = *(nuvec_s *)((u8 *)g_unk009cead8 + 0x1608);
-      g_unk009cead8->facing_angle = 0x4000;
-      NuVecZeroInline(&g_unk009cead8->velocity.x);
+    if (g_unk009cead8.copter->position.x < -4.2f) {
+      g_unk009cead8.copter->position.x = -4.2f;
+      *(nuvec_s *)((u8 *)g_unk009cead8.copter + 0x1608) =
+          g_unk009cead8.copter->position;
+      g_unk009cead8.copter->v8c =
+          *(nuvec_s *)((u8 *)g_unk009cead8.copter + 0x1608);
+      g_unk009cead8.copter->facing_angle = 0x4000;
+      NuVecZeroInline(&g_unk009cead8.copter->velocity.x);
       fell = 1;
     }
     for (i32 i = 0; i < 2; i++) {
       GameObject_s *p = (GameObject_s *)Player[i];
       if (p != NULL && p->b9db == 0x51 && p->techno != NULL &&
-          *(GameObject_s **)((u8 *)p->techno + 0xb8) == g_unk009cead8) {
+          *(GameObject_s **)((u8 *)p->techno + 0xb8) == g_unk009cead8.copter) {
         if (fell) {
-          *(i32 *)((u8 *)p->techno + 0x70) = 0;
+          *(i32 *)((u8 *)((GameObject_s *)Player[i])->techno + 0x70) = 0;
           ((GameObject_s *)Player[i])->b9db = -1;
           return;
         }
         if (*(u32 *)((u8 *)p->p112c + 8) & g_unk0095f730) {
           nuvec_s vec;
-          vec.y = GameShadow(g_unk009cead8, &g_unk009cead8->position, 1.0f, -1);
-          if (g_unk009cead8->position.y > vec.y + (f64)0.2f) {
-            vec.x = g_unk009cead8->position.x;
-            vec.z = g_unk009cead8->position.z;
-            FUN_0050a3e0(g_unk009cead8, &vec);
+          vec.y = GameShadow(g_unk009cead8.copter,
+                             &g_unk009cead8.copter->position, 1.0f, -1);
+          if (g_unk009cead8.copter->position.y > vec.y + (f64)0.2f) {
+            vec.x = g_unk009cead8.copter->position.x;
+            vec.z = g_unk009cead8.copter->position.z;
+            FUN_0050a3e0(g_unk009cead8.copter, &vec);
           }
         }
       }

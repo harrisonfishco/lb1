@@ -3144,11 +3144,12 @@ extern i16 g_unk009cd6c8;
 extern char **TTab;
 extern char *CDataList;
 
-// STUB: LEGOBATMAN 0x004ee0a0
+// FUNCTION: LEGOBATMAN 0x004ee0a0
 i32 FUN_004ee0a0(void) {
   static f32 wait = 0.001f;
   ShopStickIn in;
   char code[7];
+  i32 i;
   i32 down = 0, up = 0, right = 0, left = 0, confirm = 0, cancel = 0;
   char *s = *(char **)(WORLD + 0x53b0);
   if (s == 0) {
@@ -3229,7 +3230,7 @@ i32 FUN_004ee0a0(void) {
       if (c == 0) {
         g_unk009ccc08 = 0;
       } else {
-        for (i32 i = 0; i < 0x24; i++) {
+        for (i = 0; i < 0x24; i++) {
           if (c == g_unk00943d3c[i]) {
             g_unk009ccc08 = i;
             break;
@@ -3253,7 +3254,7 @@ i32 FUN_004ee0a0(void) {
       if (c == 0) {
         g_unk009ccc08 = 0;
       } else {
-        for (i32 i = 0; i < 0x24; i++) {
+        for (i = 0; i < 0x24; i++) {
           if (c == g_unk00943d3c[i]) {
             g_unk009ccc08 = i;
             break;
@@ -3277,8 +3278,8 @@ i32 FUN_004ee0a0(void) {
       *(i32 *)(s + 0x13ec) = 1;
       GameAudio_PlaySfx(0x44, 0, 0, 0);
     } else if (confirm) {
-      i32 i;
       u32 crc;
+      i32 accepted;
       ((char *)&g_unk00943d74)[g_unk009ccd2c] = g_unk00943d3c[g_unk009ccc08];
       memcpy(code, &g_unk00943d74, 6);
       code[6] = 0;
@@ -3292,6 +3293,7 @@ i32 FUN_004ee0a0(void) {
       if (i >= 0xc7) {
         PlaySfx("Shop_NotEnufMuny", 0);
         *(i32 *)(s + 0x1320) = 0;
+        accepted = 0;
       } else {
         if (i < *(i32 *)(s + 0x13f8)) {
           if (Game_CharacterSave != 0 &&
@@ -3366,6 +3368,9 @@ i32 FUN_004ee0a0(void) {
             *(char **)(s + 0x1320) = TTab[g_unk009cd6c8];
           }
         }
+        accepted = 1;
+      }
+      if (accepted) {
         *(f32 *)(s + 0x13f0) = g_unk00943cd8;
         *(f32 *)(s + 0x1324) = 3.1499999f;
       }

@@ -397,10 +397,10 @@ static void FUN_006f9820(Unk00737dc0Scene *obj, char skip_post) {
 }
 
 static __inline u32 Argb006fa950(u8 a, u8 r, u8 g, u8 b) {
-  return (((a << 24) | (r << 16)) + (g << 8)) + b;
+  return (((((a << 8) + r) << 8) + g) << 8) + b;
 }
 
-// STUB: LEGOBATMAN 0x006fa950
+// FUNCTION: LEGOBATMAN 0x006fa950
 i32 NuRndrSwapScreen(i32 mode) {
   i32 first = -1;
   i32 last = -1;
@@ -522,23 +522,30 @@ i32 NuRndrSwapScreen(i32 mode) {
       FUN_006ff1a0(0x100);
       done = 1;
     }
+    u32 vw, vh;
     if (last != -1 && i == 0) {
       g_d3dCoreGrab.FUN_0052ddc0(0);
       g_unk029dcc24 = 1;
+      vw = g_unk009d0a10;
+      vh = g_unk009d0a14;
     } else if (last != -1 && i <= last) {
       g_d3dCoreGrab.FUN_0052ddc0(1);
       g_unk029dcc24 = 2;
+      vw = g_unk009d0a10;
+      vh = g_unk009d0a14;
     } else {
       g_d3dCoreGrab.FUN_0052d040();
       g_unk029dcc24 = 3;
+      vw = g_unk009d0a10;
+      vh = g_unk009d0a14;
     }
 
     g_nutex_viewport.MinZ = 0.0f;
     g_nutex_viewport.MaxZ = 1.0f;
     g_nutex_viewport.X = 0;
     g_nutex_viewport.Y = 0;
-    g_nutex_viewport.Width = g_unk009d0a10;
-    g_nutex_viewport.Height = g_unk009d0a14;
+    g_nutex_viewport.Width = vw;
+    g_nutex_viewport.Height = vh;
     NuVpSubmit(&g_nutex_viewport);
 
     u32 height, width;
@@ -624,18 +631,19 @@ i32 NuRndrSwapScreen(i32 mode) {
       DrawBucketFlush_007330f0(s->bucket, 1);
     if (s->texture) {
       NUNATIVETEX *tex = NuTextureGetDimensions(s->texture);
-      if ((u32)(tex - g_Unk029dd080) <= 15) {
+      i32 index = tex - g_Unk029dd080;
+      if (index >= 0 && index < 16) {
         GRAPHICS_RENDER_TEXTURE *target = tex->target;
         if (target) {
           switch (g_unk029dcc24) {
           case 1:
           case 2:
-            ((CD3DCoreStretch2 *)&g_d3dCoreGrab)
-                ->FUN_0052d240((target->f30 = g_unk00adf68c, target));
+            target->f30 = g_unk00adf68c;
+            ((CD3DCoreStretch2 *)&g_d3dCoreGrab)->FUN_0052d240(target);
             break;
           case 3:
-            ((CD3DCoreStretch *)&g_d3dCoreGrab)
-                ->FUN_0052d320((target->f30 = g_unk00adf68c, target));
+            target->f30 = g_unk00adf68c;
+            ((CD3DCoreStretch *)&g_d3dCoreGrab)->FUN_0052d320(target);
             break;
           case 4:
             Unk_006e40d0();
