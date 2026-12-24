@@ -2854,27 +2854,27 @@ extern i32 g_94343c;
 extern u16 g_9cb118;
 void FUN_00686340(numtx_s *m, i32 a);
 
-// STUB: LEGOBATMAN 0x004bd970
+// FUNCTION: LEGOBATMAN 0x004bd970
 void Jump_ContextSway(JObj *o, numtx_s *m) {
   f32 timer;
-  f32 quarter;
-  f32 limit;
+  f32 pitch_duration;
+  f32 turn_duration;
   if (o->character_data->game_character->unknown_bc > 0.0f) {
     timer = o->context_timer;
     g_94343c = 200;
     g_9cb118 = 0x14;
-    quarter = (f32)(o->context_duration * 0.5) * 0.5f;
-    limit = g_942e48 * o->context_duration;
-    if (!(timer < limit))
+    pitch_duration = (f32)(o->context_duration * 0.5) * 0.5f;
+    turn_duration = g_942e48 * o->context_duration;
+    if (!(timer < turn_duration))
       return;
-    if (quarter > timer) {
+    if (pitch_duration > timer) {
       f32 s = NuSinApprox(
-          (i32)((1.0f - timer * (1.0f / quarter)) * 16384.0 + 32768.0) +
+          (i32)((1.0f - timer * (1.0f / pitch_duration)) * 16384.0 + 32768.0) +
           0x4000);
       NuMtxPreRotateX(m, (i16)(i32)((s + 1.0) * -3640.0));
     }
-    f32 s = NuSinApprox(0x4000 -
-                        (i32)((1.0f - timer * (1.0f / quarter)) * -32768.0));
+    f32 s = NuSinApprox(
+        0x4000 - (i32)((1.0f - timer * (1.0f / turn_duration)) * -32768.0));
     FUN_00686340(m, (i16)(i32)((1.0f - (s + 1.0f) * 0.5f) *
                                (((i32)g_943438 << 16) / 360)));
   } else {

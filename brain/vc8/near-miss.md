@@ -355,6 +355,13 @@ the diff shows. Right: what the source was. All seen on the address given.
 - [confirmed] **`add eax, N; push eax` where ours works on bytes**: the callee takes `i32`, although
   it stores bytes (0x0064d2c0).
 
+- [confirmed] **Ours threads every later test past the original's, from the top of the function on**: two
+  locals start from one global and ours copies the first (`picked = entry;`). Read the global twice
+  (`entry = g; picked = g;`), as saga-pc's twin does: 58 -> 84 in one edit (0x004eef50).
+- [confirmed] **A pointer or counter loaded above the `if`, used in both arms**: the statement stands
+  inside both arms and VC8 hoists the common part. `++level` before the `if` keeps the loads below (0x004eef50).
+- [confirmed] **A literal float kept on the x87 stack over several blocks, the original loads it each
+  time**: it is a named `static const f32` there (0x004eef50).
 - [confirmed] **A jump past a later test, or one `je` shared by two tests**: VC8 threads a value it
   knows into a later test, so write the test once and set the value on the earlier path.
   `if (w == 0) w = 0; else w = 1;` falling into the next `case`'s `(u16)w != 0`, not `w = w != 0`
@@ -367,6 +374,19 @@ the diff shows. Right: what the source was. All seen on the address given.
   0x00649410).
 
 ## stack slots and x87
+- [confirmed] **A field reloaded (`fmul [edx]`) where ours reuses the local that was stored into it**: the
+  local was overwritten in between, one variable for the old and the new value (`x = v[0] * k; v[0] = x;
+  ... x = a * x - b * v[1]; v[1] = b * v[0] + ...`), seen as two values in one stack slot. Joining the
+  variables alone did nothing: `v[0] *= k; f32 x = v[0];` had to become the form above (0x005c4740).
+- [confirmed] **The original keeps the address of a field (`lea ebp,[esi+eax+0x62]`), ours the index**: read
+  the field in two ways in the same chain, some tests through a pointer and some as `items[i].type`; the
+  index then loses its register (89 -> 96.5). Cross the ways per test, a byte local included; "all the
+  same" never does it (0x004e8190). A global that only this file uses was the rest: `static`.
+- [confirmed] **`movsx` where ours has `movzx` or none before a push**: test the callee with an `i32`
+  parameter: if it still matches, its prototype was wrong (0x005d50f0, for 0x004e8190).
+- [confirmed] **A local kept on the x87 stack that the original reloads from its slot**: recount the slot
+  after every `push`; it was another local of the same formula (`1 / limit`, not `1 / quarter`,
+  91 -> exact, 0x004bd970). saga-pc's twin had it right: compare which variable, not only the shape.
 - [confirmed] **A slot offset that looks wrong can be a wrong variable**: allow for arguments still
   on the stack at each load before blaming the frame (0x00425ed0, a local re-read where ours
   read a matrix field).
@@ -374,6 +394,9 @@ the diff shows. Right: what the source was. All seen on the address given.
   itself may be wrong, not its spelling (0x0079f210).
 - [confirmed] **An EXACT helper can still read a table one element off** (`tab[n]; n--` against
   `n--; tab[n]`); in the caller that inlines it the sign is a misplaced `add esp` (0x00709550).
+- [confirmed] **`fstp t; fld t; fst v; fstp [field]`, ours the field first or one store short**: the sum
+  is an `f64` local written to both, `f64 t = p->x + dt; v = t; p->x = t;`, with `v` the function-level
+  variable that is reused further down (0x006381c0; chains, `f32 t` and inline helpers all miss).
 - [likely] **A float stored twice, `fstp t; fld t; fstp v`**: a scale of one as a named constant,
   `v = (f32)((f32)(x * 0.5) * kScale);` with `static const f32 kScale = 1.0f;` (0x00713f50).
 - [confirmed] **Frame 12 short, scratch registers one turn off**: a local pointer array filled by

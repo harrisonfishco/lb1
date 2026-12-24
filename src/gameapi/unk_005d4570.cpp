@@ -469,7 +469,7 @@ void Unk_ClearHintFloat_005d50e0(void) { g_HintFloat_00ac6f38 = 0.0f; }
 extern HINT g_unk00ac6f04;
 
 // FUNCTION: LEGOBATMAN 0x005d50f0
-void FUN_005d50f0(i16 id, f32 duration, f32 repeat) {
+void FUN_005d50f0(i32 id, f32 duration, f32 repeat) {
   g_unk00ac6f04.id = id;
   g_unk00ac6f04.display_duration = duration;
   g_unk00ac6f04.repeat_delay = repeat;
