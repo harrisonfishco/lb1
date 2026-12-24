@@ -53,6 +53,7 @@ pc_addr,name,method
 0044c4d0,AIPathCnxControlSysCreate,saga-pc
 0044cd40,LocalGetNearestLocator,saga-pc
 00477e00,CurrentHintAlpha,saga-pc
+00478320,FadeSystem::SetFade,saga-pc
 00486f40,GizForce_PlayForwardsFn,saga-pc-guess
 00486fc0,GizForce_PlayBackwardsFn,saga-pc-guess
 004871e0,ForceGroupPop,saga-pc-guess
@@ -67,7 +68,8 @@ pc_addr,name,method
 0048e4e0,Pup_CollectHeart,saga-pc
 0048f490,Hat_GetAbsTargetPos,saga-pc
 004909b0,GizPanel_PlaySfx,saga-pc
-00492b50,NUVEC4::NormaliseXYZ,saga-pc-guess
+00492b50,VuVec::NormaliseXYZ,saga-pc-guess
+00492ba0,public: struct VuVec & __thiscall VuVec::operator+=(struct VuVec const &),saga-pc-guess
 00492c30,PC_DEVICE_BACKEND::GetActiveAspect,saga-pc-guess
 004942b0,fun_00476210,saga-pc-guess
 004942f0,Arcade_Kill,saga-pc
@@ -78,6 +80,7 @@ pc_addr,name,method
 00498790,Hub_ClearStats,saga-pc
 004991e0,Hub_ResetPanel,saga-pc
 00499d30,Hub_PanelBusy,saga-pc
+004a35f0,public: struct VuVec __thiscall VuVec::operator-(struct VuVec const &) const,saga-pc-guess
 004a4720,ReleaseAllTakeOvers,saga-pc
 004a4b30,TakeOverGameObject,saga-pc
 004a7190,Titles_Update,saga-pc
@@ -88,6 +91,7 @@ pc_addr,name,method
 004aee50,DrawSortedDebris,saga-pc-guess
 004b19c0,PC_WINDOW_OPTIONS::SetBloomMethod,saga-pc-guess
 004b19d0,PC_WINDOW_OPTIONS::SetDesiredBloomMethod,saga-pc-guess
+004b1c60,MenuUpdateButtonHistory,saga-pc-guess
 004b2130,DrawSaveSlotsImpl,saga-pc-guess
 004b2230,DrawSaveSlots,saga-pc
 004b2ee0,MenuEnterNewGame,saga-pc
@@ -100,7 +104,8 @@ pc_addr,name,method
 004b6a70,UpdateMissionIconX,saga-pc-guess
 004b6b80,MenuInitMissions,saga-pc
 004b76b0,MenuDrawEndMission,saga-pc
-004b8380,"struct NUVEC4 __cdecl operator*(float, struct NUVEC4 const &)",saga-pc-guess
+004b8300,public: struct VuVec __thiscall VuVec::operator*(float) const,saga-pc-guess
+004b8380,"struct VuVec __cdecl operator*(float, struct VuVec const &)",saga-pc-guess
 004b8660,IsAFallAnim,saga-pc
 004c17a0,BlockFindBolt,saga-pc-guess
 004c9d00,SetForceBack,saga-pc
@@ -123,11 +128,12 @@ pc_addr,name,method
 004fc2c0,GetTorpedoPacket,saga-pc
 004fc310,FreeTorpedoPacket,saga-pc
 004fc3a0,DropTorpedoPickups,saga-pc
-00512030,public: struct NUVEC4 & __thiscall NUVEC4::operator*=(float),saga-pc-guess
+00512030,public: struct VuVec & __thiscall VuVec::operator*=(float),saga-pc-guess
 00512bd0,VuMtx::SetTranslation,saga-pc-guess
 00512c90,public: struct VuMtx __thiscall VuMtx::operator*(struct VuMtx const &) const,saga-pc-guess
+00514820,public: struct VuVec __thiscall VuVec::operator+(struct VuVec const &) const,saga-pc-guess
 00518470,VuVec::DividedBy,saga-pc-guess
-005184c0,public: struct NUVEC4 & __thiscall NUVEC4::operator-=(struct NUVEC4 const &),saga-pc-guess
+005184c0,public: struct VuVec & __thiscall VuVec::operator-=(struct VuVec const &),saga-pc-guess
 0051c7d0,PC_INPUT_RUNTIME::SetSuppressKey,saga-pc-guess
 0051c7e0,PC_INPUT_RUNTIME::SetActionKeysActive,saga-pc-guess
 0051c800,PC_INPUT_RUNTIME::SetCapturedPort,saga-pc-guess
@@ -228,6 +234,7 @@ pc_addr,name,method
 0051fb20,NuKeyGet,saga-pc
 0051fb80,NuKeyFlush,saga-pc
 0051fb90,QueueKeyPress,saga-pc-guess
+0051fbf0,PcKeyDown,saga-pc-guess
 0051fd50,PcKeyboardKeyAutoRepeat,saga-pc-guess
 0051fe00,NuKeyboard,saga-pc
 0051fe20,NuKeyboard_db,saga-pc
@@ -246,6 +253,7 @@ pc_addr,name,method
 00520f60,PC_INPUT_RUNTIME::TranslateBindings,saga-pc-guess
 005214b0,PC_INPUT_RUNTIME::MergeKeyMouseButton,saga-pc-guess
 00521550,PC_INPUT_RUNTIME::CombineUiButtons,saga-pc-guess
+00521670,PC_INPUT_RUNTIME::CaptureBinding,saga-pc-guess
 00521940,PC_INPUT_RUNTIME::ServicePendingCapture,saga-pc-guess
 00521f00,PC_INPUT_RUNTIME::AddInputRecord,saga-pc-guess
 00522220,NuKeyboardOwner::Shutdown,saga-pc-guess
@@ -320,8 +328,8 @@ pc_addr,name,method
 00529b10,PCTextureCreate,saga-pc-guess
 00529b60,PCTextureGetLevelDesc,saga-pc-guess
 00529c60,PcDestroyPlatform,saga-pc-guess
-00529f70,NUVEC4::SetXYZW,saga-pc-guess
-00529fb0,NUVEC4::Transform,saga-pc-guess
+00529f70,VuVec::SetXYZW,saga-pc-guess
+00529fb0,VuVec::Transform,saga-pc-guess
 00529fd0,PC_WINDOW_OPTIONS::GetClientWidth,saga-pc-guess
 00529fe0,PC_WINDOW_OPTIONS::GetClientHeight,saga-pc-guess
 00529ff0,PC_WINDOW_OPTIONS::GetAspectMode,saga-pc-guess
@@ -343,6 +351,7 @@ pc_addr,name,method
 0052a5b0,PCGraphicsModeCompare,saga-pc-guess
 0052abd0,PC_DEVICE_BACKEND::GetMultisampleType,saga-pc-guess
 0052e580,PC_NATIVE_DEBUG_STATE::InitializeHeader,saga-pc-guess
+0052e8e0,PC_NATIVE_DEBUG_STATE::UpdateGeometry,saga-pc-guess
 0052fcd0,PC_NATIVE_DEBUG_STATE::PC_NATIVE_DEBUG_STATE,saga-pc-guess
 0052fdc0,PC_DEVICE_STATE_CACHE::Invalidate,saga-pc-guess
 0052ff20,PCDeviceClear,saga-pc-guess
@@ -491,7 +500,7 @@ pc_addr,name,method
 00535780,PCStereoStartPacket,saga-pc-guess
 00535c70,NuSound3SetLoopHoldTime,saga-pc-guess
 00535dd0,NuSound3DestroyStereoStreams,saga-pc-guess
-00535df0,SoundVoiceManagerPC::~SoundVoiceManagerPC,saga-pc-guess
+00535df0,SoundVoiceManagerPC::Release,saga-pc-guess
 00535ec0,SoundVoiceManagerPC::StopAllVoices,saga-pc-guess
 00535f30,SoundVoiceManagerPC::UpdateVoices,saga-pc-guess
 00536080,PCSoundMixCopy,saga-pc-guess
@@ -609,6 +618,7 @@ pc_addr,name,method
 0055ba40,SolveQuadratic,saga-pc
 0055bc40,GenDebIndex,saga-pc
 0055bf20,GenDebIndexRadial,saga-pc
+0055c210,GenDebIndexRadialRotor,saga-pc
 0055cc30,GenDebMomAdjFromPosAll,saga-pc
 0055cc60,GenDebMomAdjFromPosRev,saga-pc
 0055ccc0,GenDebMomAdjFromPosRevTree,saga-pc
@@ -649,6 +659,7 @@ pc_addr,name,method
 0055e3a0,RemoveDebrisEffectFromStack,saga-pc
 0055e410,DebrisProcessSpheres,saga-pc
 0055e570,DebrisDrawCalculateClipBoxes,saga-pc
+0055f1a0,DebrisTimeSlip,saga-pc
 0055f570,DebrisProcessTimeSlip,saga-pc-guess
 0055f610,DebrisFreeOldestDmaDebTypeTable,saga-pc
 0055f850,DebrisResetGlobalTime,saga-pc-guess
@@ -685,12 +696,16 @@ pc_addr,name,method
 00561780,GetIndGrassClump,saga-pc
 005617a0,edgraSetup,saga-pc-guess
 00562100,edgraClumpsReset,saga-pc-guess
+00564660,TerrainPlatformNewUpdate,saga-pc-guess
 005666c0,DrawWallSpline,saga-pc
 00567960,InsidePolLines,saga-pc
+00567fb0,NewScan,saga-pc
+005690c0,NewScanRot,saga-pc
 0056b1c0,CheckCylinder,saga-pc
 0056ba30,CheckSphere,saga-pc
 0056cf80,HitTerrPoly,saga-pc
 0056f610,TerrainScanWallSpline,saga-pc-guess
+00570060,TerrainImpact,saga-pc
 005708d0,TerrainImpactPlatform,saga-pc
 005709f0,TerrainPlatformMoveCheck,saga-pc
 00570c80,TerrainPlatformEmbedded,saga-pc
@@ -701,6 +716,7 @@ pc_addr,name,method
 00573310,NewRayCastMask,saga-pc-guess
 005734a0,NewRayCastSet,saga-pc-guess
 00573630,NewRayCastSetMask,saga-pc-guess
+00574480,NewScanHandelFull,saga-pc
 005755e0,NewScanHandelSubset,saga-pc
 00576400,ScanTerrainHandel,saga-pc
 00577170,NewRayCastSetHandel,saga-pc-guess
@@ -709,8 +725,10 @@ pc_addr,name,method
 00577680,ScanTerrainPlatform,saga-pc
 00578480,NewRayCastPlatForm,saga-pc-guess
 00578620,TerrShowCamTerr,saga-pc
+005787d0,TerrainSkinPrepareGroup,saga-pc-guess
 00578db0,TerrainSkinCreateInfo,saga-pc-guess
 00578fe0,TerrainSkinCreateInfoCurrent,saga-pc-guess
+00579010,TerrainSkinRebuildIndex,saga-pc-guess
 005796a0,RegisterSounds,saga-pc-guess
 005798d0,GenDebIndexSpheroid,saga-pc
 0057af30,DebrisSetup,saga-pc-guess
@@ -773,6 +791,7 @@ pc_addr,name,method
 0058b940,fogAlloc,saga-pc-guess
 0058b9d0,rtlSetShadowFlickerScale,saga-pc-guess
 0058b9f0,rtlSetShadowFlickerBlendTime,saga-pc-guess
+0058ba30,IndexLights,saga-pc-guess
 0058bf20,rtlSaveSet,saga-pc-guess
 0058c2b0,InsertAntiLight,saga-pc
 0058c2d0,ApplyAntilights,saga-pc
@@ -847,7 +866,7 @@ pc_addr,name,method
 005bdc30,NewGameMode,saga-pc
 005bdc90,InitSuperStory,saga-pc
 005bdfb0,InitChallenge,saga-pc
-005c3d60,public: struct NUVEC4 & __thiscall NUVEC4::operator/=(float),saga-pc-guess
+005c3d60,public: struct VuVec & __thiscall VuVec::operator/=(float),saga-pc-guess
 005c3dd0,VuMtx::VuMtx,saga-pc-guess
 005c9600,WorldInfo_Activate,saga-pc
 005d41c0,AddFancyMessage,saga-pc
@@ -949,6 +968,7 @@ pc_addr,name,method
 00655f60,RippleAllocPool,saga-pc-guess
 00655f90,RippleAllocSet,saga-pc-guess
 00655fa0,InitRipples,saga-pc
+00656040,RippleAlloc,saga-pc-guess
 006560b0,RippleFreeNode,saga-pc-guess
 00656130,AddRipple,saga-pc
 00656200,RippleErase,saga-pc-guess
@@ -1312,6 +1332,7 @@ pc_addr,name,method
 0069d6e0,ShaderCompilerParser::SetIncludeDirectories,saga-pc-guess
 0069d760,ShaderLineIsDirective,saga-pc-guess
 0069d7c0,ShaderConditionPrecedence,saga-pc-guess
+0069db20,ShaderCompilerParser::AppendNode,saga-pc-guess
 0069db60,ShaderCompilerParser::NextIncludeDirectory,saga-pc-guess
 0069dbc0,"public: bool __thiscall std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>>::operator<(class std::_Vector_const_iterator<struct ShaderParserInclude *, class std::allocator<struct ShaderParserInclude *>> const &) const",saga-pc-guess
 0069dc00,capacity,saga-pc-guess
@@ -1349,6 +1370,7 @@ pc_addr,name,method
 006a0a20,insert,saga-pc-guess
 006a0b70,push_back,saga-pc-guess
 006a17e0,SetScriptErrorLevel,saga-pc-guess
+006a17f0,AIScriptBufferAlloc,saga-pc
 006a1890,AIActionFind,saga-pc
 006a18f0,RegisterAIScriptActions,saga-pc
 006a1a90,AIScriptCopyString,saga-pc
@@ -1616,6 +1638,7 @@ pc_addr,name,method
 006ece10,NuRndrCreateBlendShapeDWAPointers,saga-pc
 006ece70,RendererClearAdd,saga-pc-guess
 006ecf30,RendererClearUpdate,saga-pc-guess
+006ed040,NuRndrFxSet,saga-pc-guess
 006ed090,NuRndrFxApplyHeight,saga-pc-guess
 006ed0e0,NuRndrFx,saga-pc-guess
 006ed150,fun_005fe8b0,saga-pc-guess
@@ -1659,7 +1682,9 @@ pc_addr,name,method
 006f1c50,PostShadowSelectHandlers,saga-pc-guess
 006f1db0,NuCameraLookAt,saga-pc-guess
 006f1f80,NuCameraGetGlobalParameters,saga-pc-guess
+006f20c0,NuVecMtxTransformBlock,saga-pc
 006f22c0,PCVecMtxTransformClipBlocks,saga-pc-guess
+006f2490,NuCameraClipTestExtents,saga-pc
 006f2d80,NuCameraClipTestExtentsDefault,saga-pc-guess
 006f2dd0,fun_00604b80,saga-pc-guess
 006f2df0,NuHGobjPOILocalMtxFromIX,saga-pc-guess
@@ -1684,9 +1709,10 @@ pc_addr,name,method
 006fd4b0,Nu3dIncludesVecNeg,saga-pc-guess
 006fd500,AnimQuatNegate,saga-pc-guess
 006fd560,AnimQuatAlign,saga-pc-guess
+006fd630,NuQuatMulAligned,saga-pc-guess
 006fd880,VisibilityTransformFour,saga-pc-guess
-006fd9d0,public: struct NUVEC4 __thiscall NUVEC4::operator-(void) const,saga-pc-guess
-006fda00,public: struct NUVEC4 __thiscall NUVEC4::operator*(int) const,saga-pc-guess
+006fd9d0,public: struct VuVec __thiscall VuVec::operator-(void) const,saga-pc-guess
+006fda00,public: struct VuVec __thiscall VuVec::operator*(int) const,saga-pc-guess
 006fda50,VuMtx::fun_005c1eb0,saga-pc-guess
 006fdc90,NuPostFilterGen::releaseAllResources,saga-pc-guess
 006fde60,Nu3dIncludesBindEffectTexture,saga-pc-guess
@@ -1796,6 +1822,7 @@ pc_addr,name,method
 007167f0,NuCameraTransformScreenVU0,saga-pc-guess
 00716930,NuCameraClipTestPoints,saga-pc-guess
 00716b00,NuCameraGetClippingRatios,saga-pc-guess
+00716bc0,NuCameraClipTestExtentsAxisAligned,saga-pc
 00716ee0,NuCameraFocalLenToFOV,saga-pc-guess
 00716f80,NuCameraCalcAperture,saga-pc-guess
 00716fd0,NuCameraCalcRootFStop,saga-pc-guess
@@ -1821,6 +1848,7 @@ pc_addr,name,method
 007186c0,NuPortalGetRoomCount,saga-pc-guess
 007188d0,clipTestSphere,saga-pc-guess
 007189b0,clipTestBox,saga-pc-guess
+00718ba0,NuPortalClipTestBox,saga-pc-guess
 00718c80,transposeClipPlanes,saga-pc
 00719110,clipPortalAgainstFrustrum,saga-pc-guess
 00719380,computePortalExtents,saga-pc
@@ -1830,6 +1858,7 @@ pc_addr,name,method
 00719760,NuPortalRoomClipTestAll,saga-pc-guess
 007197e0,NuPortalClipTest,saga-pc-guess
 007198b0,StateAnimEvaluate2,saga-pc-guess
+00719950,StateAnimEvaluate,saga-pc-guess
 00719a30,StateAnimFixPtrs,saga-pc-guess
 00719a70,ReadInstAnimBlockDlist,saga-pc
 00719b40,ReadInstanceIDs,saga-pc
@@ -1880,6 +1909,7 @@ pc_addr,name,method
 00722190,DisplayListProcessSpecialItemPC,saga-pc-guess
 00722270,NuDisplayListResetMaterialCursor,saga-pc-guess
 00722290,fun_005e0b60,saga-pc-guess
+00722300,UpdateMaterialClipBitsPC,saga-pc-guess
 00722660,NuDisplaySceneResetClipRanges,saga-pc-guess
 007226a0,NuDisplayListExecute,saga-pc-guess
 00722720,NuLgtSetArcMatEx,saga-pc
