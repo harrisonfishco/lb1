@@ -140,6 +140,12 @@ is referenced, minus pressure x weight where it only lives through; declaration 
   candidate (0x004fdfa0).
 - [confirmed] 0x00497c60: retail has 0 in EBX, not the byte constant 1 (priority -4 against -13): the closing
   statements written in both arms give 0 the extra references (see the both-arms entry above).
+- [confirmed] **A store after an `if` may be written in both arms**: `if (a) { ...; g = 0; } else { g = 0; }`
+  gave 0 its register before the byte constant 1; the same store once after the `if` did not (0x00497c60).
+- [confirmed] **A bool condition compared with 0**: `if ((a && b && c) != 0) x = 1; else x = 0;` builds the
+  flag differently from `if (a && b && c)` (0x0040ca00).
+- [confirmed] **A helper used by one file may be `static`**, and an address read twice may be written out twice
+  instead of kept in a local; both together closed 0x0049d190.
 
 ## register allocation from expression spelling
 

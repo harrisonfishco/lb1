@@ -2479,9 +2479,8 @@ i32 GizmoFileReadName(char *name);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 // STUB: LEGOBATMAN 0x005dbd80
-// close: from the memset to the draw_flags arms our instance loop keeps 0 in
-// esi (memset arg, t != NULL, score/draw_flags stores) where the orig pushes
-// skip's edi and stores immediates; the rest is loop alignment.
+// close: ours keeps `flags` in esi where the orig has it in eax; the rest is
+// loop alignment.
 i32 gizmoblowup_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZMOBLOWUP_s *dst_blowup = NULL;
@@ -2725,8 +2724,8 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
 
     for (i = 0; i < ninst; i++) {
       i32 skip;
-      memset(&blowup, 0, sizeof(blowup));
       skip = 0;
+      memset(&blowup, 0, sizeof(blowup));
       len = EdFileReadChar();
       EdFileRead(text, len);
       if (version >= 2) {
@@ -2750,21 +2749,22 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
       blowup.score_mult = 1;
       blowup.b118 = 0;
       if (version >= 2) {
+        i32 flags;
         if (version < 20) {
           blowup.draw_flags = 0;
-          blowup.draw_flags = EdFileReadShort();
+          flags = EdFileReadShort();
         } else if (version < 28) {
           blowup.draw_flags = 0;
-          blowup.draw_flags = EdFileReadInt();
+          flags = EdFileReadInt();
         } else if (version < 29) {
           blowup.draw_flags = 0;
-          i32 df = EdFileReadInt();
+          flags = EdFileReadInt();
           EdFileReadInt();
-          blowup.draw_flags = df;
         } else {
           blowup.draw_flags = 0;
-          blowup.draw_flags = EdFileReadInt();
+          flags = EdFileReadInt();
         }
+        blowup.draw_flags = flags;
         if (version <= 40)
           blowup.draw_flags &= ~0x4000;
         blowup.sa8 = 0;
