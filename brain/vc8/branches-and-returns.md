@@ -132,6 +132,8 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
   g = 31; }` matched; saga's ternaries did not (MenuDrawEndChallenge).
 - [confirmed] **`return *found ? true : false;`** matched where `!= NULL` didn't
   (FindFurthestPlayerFromVec).
+- [confirmed] **`shr; not; and; or` picking one of two constants by a flag** is `if (flag) x = 1; else x = 5;`,
+  not the bit arithmetic spelled out, which narrows the `not` to a byte (0x0042ddb0).
 
 ## comparisons and integer spellings
 

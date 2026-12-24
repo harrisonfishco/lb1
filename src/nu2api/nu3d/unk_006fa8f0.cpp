@@ -55,7 +55,7 @@ struct NuMainFilterGen {
 struct NuMainFilter : NuMainFilterGen {
   virtual void render();
 
-  void Unk006f7b30(); // the shader model 1 render path
+  void RenderBloom(); // the shader model 1 render path
 };
 
 // Slot order from the NuDeferredFilterGen vtable 0x897e34
@@ -109,7 +109,7 @@ void NuMainFilter::render() {
   if (g_unk0094c0bb)
     NuMainFilterGen::render();
   else if (bloom_enabled)
-    Unk006f7b30();
+    RenderBloom();
 }
 
 // FUNCTION: LEGOBATMAN 0x006fa8f0

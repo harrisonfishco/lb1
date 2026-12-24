@@ -9188,23 +9188,23 @@ void *Condition_TakenOverInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
   return obj;
 }
 
-// STUB: LEGOBATMAN 0x00451150
+// FUNCTION: LEGOBATMAN 0x00451150
 f32 Condition_EitherPlayerTakenOver(AISYS_s *sys, AISCRIPTPROCESS_s *process,
                                     AIPACKET_s *packet, char *str, void *data) {
-  if (str != NULL) {
-    GameObject_s *obj = GetNamedGameObject(sys, str);
-    if (obj == NULL || *(void **)obj == NULL)
-      return 0.0f;
-    if ((player != NULL && player->p1158 != NULL &&
-         NuStrICmp(player->p54->file, str) == 0 && player->b9db != 0x3b) ||
-        (player2 != NULL && player2->p1158 != NULL &&
-         NuStrICmp(player2->p54->file, str) == 0 && player2->b9db != 0x3b))
+  GameObject_s *obj = NULL;
+  if (str != NULL)
+    obj = GetNamedGameObject(sys, str);
+  if (str == NULL) {
+    if ((player != NULL && player->p1158 != NULL && player->b9db != 0x3b) ||
+        (player2 != NULL && player2->p1158 != NULL && player2->b9db != 0x3b))
       return 1.0f;
-  } else if ((player != NULL && player->p1158 != NULL &&
-              player->b9db != 0x3b) ||
-             (player2 != NULL && player2->p1158 != NULL &&
-              player2->b9db != 0x3b)) {
-    return 1.0f;
+  } else if (obj != NULL) {
+    if (player != NULL && player->p1158 != NULL &&
+        NuStrICmp(player->p54->file, str) == 0 && player->b9db != 0x3b)
+      return 1.0f;
+    if (player2 != NULL && player2->p1158 != NULL &&
+        NuStrICmp(player2->p54->file, str) == 0 && player2->b9db != 0x3b)
+      return 1.0f;
   }
   return 0.0f;
 }

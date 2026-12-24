@@ -282,7 +282,11 @@ void FUN_0047f770(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
   }
 }
 
-// STUB: LEGOBATMAN 0x0047ea60
+// Guess: retail reads a named constant somewhere in 0x0047ea60. Other 1.0f
+// sites in it match as well; with literals only, it does not.
+static const f32 kPanelZ = 1.0f;
+
+// FUNCTION: LEGOBATMAN 0x0047ea60
 void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
   f32 x;
   f32 y;
@@ -370,13 +374,13 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       FUN_0061f8f0(id, item, 0.0f, 0.0f, 0.0f, scale * 0.2f, 0x86, alpha, alpha,
                    1, 0);
       SmartTextEx(g_unk00a957f8[g_unk00965a14->items[g_unk009c6210].name->text],
-                  0.0f, -0.25f, 1.0f, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
+                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
                   g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0,
                   (u16)(alpha * 128.0));
     } else if (stage->timer < 2.0f) {
       FUN_0061f8f0(id, item, 0.0f, 0.0f, 0.0f, 0.2f, 0x86, 1.0f, 1.0f, 1, 0);
       SmartTextEx(g_unk00a957f8[g_unk00965a14->items[g_unk009c6210].name->text],
-                  0.0f, -0.25f, 1.0f, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
+                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
                   g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0, 0x80);
     } else if (stage->timer < 2.5f) {
       f32 time = stage->timer - 2.0;
@@ -398,7 +402,7 @@ void FUN_0047ea60(STATUS_STAGE_s *stage, i32 unused, i32 draw) {
       time =
           NuSinApprox((i32)((1.0f - time) * 16384.0 + 32768.0) + 0x4000) + 1.0;
       SmartTextEx(g_unk00a957f8[g_unk00965a14->items[g_unk009c6210].name->text],
-                  0.0f, -0.25f, 1.0f, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
+                  0.0f, -0.25f, kPanelZ, 0.5f, 0.5f, 0.5f, 0, g_unk00966b58,
                   g_unk00966b5c, g_unk00ad1a08, 1.7f, 1, 0, 0,
                   (u16)(time * 128.0));
       if (!g_unk009c6218) {

@@ -2878,9 +2878,12 @@ void FUN_004208f0(GameObject_s *obj) {
                           NULL) {
                     object->context_animation = object->requested_animation;
                   }
-                  object->character_context = 0x2b;
-                  object->jump_variant_state = 0;
-                  object->f988 = object->water_height;
+                  i8 *context = &object->character_context;
+                  u8 *state = &object->jump_variant_state;
+                  f32 *water = &object->water_height;
+                  *context = 0x2b;
+                  *state = 0;
+                  object->f988 = *water;
                   if (object->ground_layer == 5) {
                     object->action_movement_state = 3;
                   } else if (deadly_surface || object->ground_layer == 6) {

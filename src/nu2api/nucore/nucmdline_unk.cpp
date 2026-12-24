@@ -42,27 +42,20 @@ char UseCorrectDeadZoning;
 // --- NuAPIInit: nuapi (saga NUAPI) is 0xf4 bytes at 0x00adf648; its fields
 // are separate globals in this tree.
 // GLOBAL: LEGOBATMAN 0x009d5844
-extern int nuapi_forced_frame_time;
+extern volatile int nuapi_forced_frame_time;
 // GLOBAL: LEGOBATMAN 0x0099f294
 extern int nuapi_padrec_buffersize;
 
 // The whole struct, for the memset (its fields are declared above).
-// STUB: LEGOBATMAN 0x006d5210
-// Our cl sinks the swap_mode=5 / multi_thread_render=1 stores below the
-// zero stores; the original keeps them among the floats.
+// FUNCTION: LEGOBATMAN 0x006d5210
 void NuAPIInit(void) {
   memset(&nuapi, 0, sizeof(nuapi));
-  nuapi.fps = 60.0f;
-  nuapi.unkb8[0] = 0.0f;
-  nuapi.unkb8[1] = 0.0f;
-  nuapi.unkb8[2] = 0.0f;
-  nuapi.unkb8[3] = 0.0f;
   nuapi.video_mode = 2;
-  nuapi.unk50 = nuapi_forced_frame_time;
+  nuapi.fps = 60.0f;
   nuapi.video_swap_mode = 5;
+  nuapi.unk50 = nuapi_forced_frame_time;
   nuapi.language = 2;
   nuapi.unk04 = 0;
-  nuapi.unkf0 = 1.0f;
   nuapi.video_aspect = 0;
   nuapi.disable_os_menu_freeze = 0;
   nuapi.multi_thread_render = 1;
@@ -74,6 +67,10 @@ void NuAPIInit(void) {
   nuapi.pad_record.buf_size = nuapi_padrec_buffersize;
   nuapi.unka8 = 4;
   nuapi.unka4 = 8;
+  for (i32 i = 0; i < 4; i++) {
+    nuapi.unkb8[i] = 0.0f;
+  }
+  nuapi.unkf0 = 1.0f;
   memset(nuapi.unke0, 0, sizeof(nuapi.unke0));
 }
 

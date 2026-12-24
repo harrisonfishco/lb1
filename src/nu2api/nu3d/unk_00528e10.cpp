@@ -272,7 +272,7 @@ void NudxFw_D3DEndCriticalSection(void) {
   NuThreadCriticalSectionEnd(g_unk009d58f4);
 }
 
-u8 NuIsCriticalSectionLocked(i32 cs);
+bool NuIsCriticalSectionLocked(i32 cs);
 
 // FUNCTION: LEGOBATMAN 0x005290e0
 u8 NudxFw_IsD3DCriticalSectionLocked(void) {

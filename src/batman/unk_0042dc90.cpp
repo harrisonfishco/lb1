@@ -661,13 +661,15 @@ struct Unk_0042dda0_s {
 // FUNCTION: LEGOBATMAN 0x0042dda0
 i32 Unk_0042dda0_s::Get() { return value; }
 
-// STUB: LEGOBATMAN 0x0042ddb0
+// FUNCTION: LEGOBATMAN 0x0042ddb0
 // (takes the object in eax, as called by 0x42e500)
 static __declspec(noinline) void FUN_0042ddb0(Unk42ddb0 *o) {
   Unk42ddb0Fl *fl = o->f54;
   o->f9db = 0x23;
-  o->f9d0 = fl->f4 >> 11;
-  o->f9d0 = ~o->f9d0 & 4 | 1;
+  if (fl->f4 & 0x2000)
+    o->f9d0 = 1;
+  else
+    o->f9d0 = 5;
   o->f98c = 0.0f;
   o->f998 = 0.5f;
 }

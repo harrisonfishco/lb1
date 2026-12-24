@@ -58,13 +58,6 @@ public:
   HiresTexture *textures[0x10]; // 0x00
 };
 
-static __inline void *HtAlloc(variptr_u *buf, i32 size) {
-  buf->addr = (buf->addr + 0xf) & ~0xf;
-  void *p = buf->void_ptr;
-  buf->addr += size;
-  return p;
-}
-
 // FUNCTION: LEGOBATMAN 0x0067a810
 u32 DynamicMaterialManager::StringToHash(char const *str) {
   u32 hash = 0x811c9dc5;
@@ -176,21 +169,23 @@ i32 HiresTextureManager::GetTexture_Internal(char *name, WORLDINFO_s *world) {
   void *saved = buf->void_ptr;
   for (i32 i = 0; i < 0x10; i++) {
     if (textures[i] == 0) {
-      HiresTexture *tex = new (HtAlloc(buf, sizeof(HiresTexture))) HiresTexture;
+      buf->addr = (buf->addr + 0xf) & ~0xf;
+      HiresTexture *tex = new (buf->void_ptr) HiresTexture;
       textures[i] = tex;
+      buf->addr += sizeof(HiresTexture);
       tex->world = 0;
       tex->tid = 0;
       tex->name = "";
-      tex->tid = NuTexRead(name, buf, w->buf_end);
-      i32 r = tex->tid;
-      if (r != 0) {
+      tid = NuTexRead(name, buf, w->buf_end);
+      tex->tid = tid;
+      if (tid != 0) {
         tex->name = name;
         tex->world = world;
-        return r;
+        return tid;
       }
       buf->void_ptr = saved;
       textures[i] = 0;
-      return r;
+      return tid;
     }
   }
   NuSevereWarning(name);

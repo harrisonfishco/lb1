@@ -3626,7 +3626,6 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data,
 }
 
 extern f32 g_unk0095e224;
-extern "C" void FUN_006878f0(f32 *m, f32 *rot);
 
 struct Unk58f250V4 {
   f32 x, y, z, w;
@@ -3636,23 +3635,38 @@ struct Unk58f250V4 {
     dst[2] = z;
     dst[3] = w;
   }
+  void Scale(f32 s) {
+    x *= s;
+    y *= s;
+    z *= s;
+  }
 };
 
-// STUB: LEGOBATMAN 0x0058f250
+static inline void Unk58f250_Scale(Unk58f250V4 *dst, Unk58f250V4 *v, f64 s) {
+  dst->x = v->x * s;
+  dst->y = v->y * s;
+  dst->z = v->z * s;
+}
+
+static inline void Unk58f250_Add(Unk58f250V4 *dst, Unk58f250V4 *a,
+                                 Unk58f250V4 *b) {
+  dst->x = a->x + b->x;
+  dst->y = a->y + b->y;
+  dst->z = a->z + b->z;
+}
+
+// FUNCTION: LEGOBATMAN 0x0058f250
 void __stdcall FUN_0058f250(f32 *m, f32 *p) {
-  __declspec(align(16)) nuvec_s pos = *(nuvec_s *)p;
-  __declspec(align(16)) nuvec_s rot = *(nuvec_s *)(p + 3);
-  __declspec(align(16)) nuvec_s off;
-  __declspec(align(16)) Unk58f250V4 t;
-  NuVecScaleInline(&rot.x, &rot.x, -g_unk0095e224);
+  __declspec(align(16)) Unk58f250V4 pos;
+  __declspec(align(16)) Unk58f250V4 rot;
+  __declspec(align(16)) Unk58f250V4 off;
+  *(nuvec_s *)&pos = *(nuvec_s *)p;
+  *(nuvec_s *)&rot = *(nuvec_s *)(p + 3);
+  rot.Scale(-g_unk0095e224);
   NuMtxCopyInline(m, (f32 *)&vumtx_identity);
-  FUN_006878f0(m, (f32 *)&rot);
-  off.x = rot.x * -0.5;
-  off.y = rot.y * -0.5;
-  off.z = -0.5 * rot.z;
-  t.x = pos.x + off.x;
-  t.y = pos.y + off.y;
-  t.z = pos.z + off.z;
-  t.Store(m + 12);
+  NuMtxAlignZ((numtx_s *)m, (nuvec_s *)&rot);
+  Unk58f250_Scale(&off, &rot, -0.5);
+  Unk58f250_Add(&rot, &pos, &off);
+  rot.Store(m + 12);
   m[15] = 1.0f;
 }

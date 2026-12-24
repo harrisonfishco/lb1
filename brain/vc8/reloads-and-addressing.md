@@ -39,6 +39,12 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
   not on the pointer or a field, reloads per half and fixes the store order
   (0x6d8ed0, 0x6dca60). It looks like a register or scheduling difference. Use it
   only where saga-pc declares it so.
+- [confirmed] **The guard's load is read again for the first use inside**: take the field's address in a
+  local (`T **pp = &p->field; x = (*pp)->y;`), which stops VC8 reusing the value tested (0x005b99c0).
+- [confirmed] **Every access re-walks the whole chain from the root**: no pointer locals, write the full
+  path each time (0x006addf0, 0x006ad960).
+- [confirmed] **A pointer tested apart from the block that fills it**: declare it at function scope as
+  `NULL`, assign under one `if`, test it in a separate one (0x00451150).
 
 ## order of stores and assignments
 

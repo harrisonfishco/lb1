@@ -1154,14 +1154,25 @@ i32 NuTexRead(char *path, variptr_u *buf, variptr_u buf_end);
 i32 NuSpecialFind(void *scene, i32 *out, char *name, i32 flags);
 struct NUMTL *NuMtlCreate(i32 count);
 void NuMtlUpdate(Mtl006111a0 *mtl);
+extern "C" int NuFileExtConvert(char *dest, char *path, i32 size);
+i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
+i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr,
+                         i32 *size);
+extern "C" void *NuPtrBlockFix(void *block);
+i32 NuTexCreateNative(void *tex);
 
-// STUB: LEGOBATMAN 0x006111a0
+// FUNCTION: LEGOBATMAN 0x006111a0
 void Customiser::LoadAll(WORLDINFO_s *world_in) {
 #define world ((World006111a0 *)world_in)
 #define customiser ((Cust006111a0 *)g_unk00acad34)
+  char converted_path[0x80];
   char path[0x80];
   char piece_name[0x80];
   char icon_path[0x400];
+  // LB1 has no all_textures.fpk, so the pack stays NULL and its block below is
+  // dead; saga-pc loads it (src/legoapi/customiser.cpp:406, 440-450).
+  void *texture_pack = NULL;
+  i32 size;
   i32 cat;
   i32 piece;
   if (g_unk00acad34 == NULL || g_unk009c5874 != 0 || g_unk00963508 <= -1 ||
@@ -1174,8 +1185,9 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
   for (cat = 0; cat < 11; cat++) {
     if (customiser->counts[cat] > 0 && customiser->cats[cat]->name != NULL) {
       world->res[cat] = (Res006111a0 *)world->buf.void_ptr;
-      memset(world->res[cat], 0, customiser->counts[cat] * sizeof(Res006111a0));
-      world->buf.addr += customiser->counts[cat] * sizeof(Res006111a0);
+      size = customiser->counts[cat] * sizeof(Res006111a0);
+      memset(world->res[cat], 0, size);
+      world->buf.addr += size;
     } else {
       world->res[cat] = NULL;
     }
@@ -1222,6 +1234,17 @@ void Customiser::LoadAll(WORLDINFO_s *world_in) {
           }
         } else if (customiser->cats[cat]->material_tag != -1) {
           NuStrCat(path, ".pnt");
+          if (texture_pack != NULL) {
+            void *data;
+            NuFileExtConvert(converted_path, path, 0x80);
+            i32 item = NuFilePakGetItem(texture_pack, converted_path);
+            if (item != -1 &&
+                NuFilePakGetItemInfo(texture_pack, item, &data, &size) != 0) {
+              data = NuPtrBlockFix(data);
+              res->tex = NuTexCreateNative(data);
+              Unk_0060f8d0(path);
+            }
+          }
           if (res->tex == 0) {
             res->tex = NuTexRead(path, &world->buf, world->buf_end);
             if (res->tex != 0) {

@@ -906,7 +906,7 @@ void Unk694f70Mgr::AdaptDescriptor(AdaptDesc *desc, AdaptMaterial *material) {
   }
 }
 
-// STUB: LEGOBATMAN 0x00694f70
+// FUNCTION: LEGOBATMAN 0x00694f70
 bool Unk694f70Mgr::Build(ShaderMtlDescFilter *filter, bool c,
                          Unk694f70Slot *slot, u32 key) {
   u32 key2 = 0;
@@ -914,12 +914,13 @@ bool Unk694f70Mgr::Build(ShaderMtlDescFilter *filter, bool c,
   FUN_00693c70(&key2, filter, c != 0);
   b0.clear();
   b1.clear();
-  StringBuffer *ps = &b1;
-  StringBuffer *vs = &b0;
-  gen->buildShaderCode(filter, vs, ps);
-  PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)slot, &key2, key, vs->c_str(),
-                           vs->size(), ps->c_str(), ps->size(),
-                           *(i32 *)((char *)gen + 0xc70));
+  gen->buildShaderCode(filter, &b0, &b1);
+  // The original tests the pixel text here: VC8 removes the branch late, but
+  // the text stays in ebp and is loaded before the first push.
+  i32 pixel_length = b1.size();
+  PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)slot, &key2, key, b0.c_str(),
+                           b0.size(), b1.c_str() != NULL ? b1.c_str() : NULL,
+                           pixel_length, *(i32 *)((char *)gen + 0xc70));
   struct Bits {
     u32 b0 : 1;
     u32 b1 : 1;

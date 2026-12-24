@@ -6300,7 +6300,6 @@ void *NuMemFileUnk006db2d0(int file) {
 extern i32 g_unk00b03938;
 // GLOBAL: LEGOBATMAN 0x009d5844
 extern volatile i32 g_unk009d5844;
-#define VU50 (*(volatile i32 *)&nuapi.unk50)
 
 // STUB: LEGOBATMAN 0x006db310
 void NuFrameLimitUnk006db310(void) {
@@ -6327,9 +6326,9 @@ void NuFrameLimitUnk006db310(void) {
   }
   base = 1.0f / nuapi.fps;
   per = base * frames;
-  if (g_unk00b03938 == 0 || g_unk009d5844 - VU50 < frames) {
-    if (g_unk009d5844 - VU50 < frames) {
-      while (g_unk009d5844 - VU50 < frames) {
+  if (g_unk00b03938 == 0 || g_unk009d5844 - nuapi.unk50 < frames) {
+    if (g_unk009d5844 - nuapi.unk50 < frames) {
+      while (g_unk009d5844 - nuapi.unk50 < frames) {
       }
       nuapi.unk50 = g_unk009d5844;
       return;
