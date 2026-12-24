@@ -455,10 +455,11 @@ def note(n, credited=False):
         elif up := brought_up_to_date(pr):
             said.append(UPDATED.format(sha=up))
             speak = True
-        if "src-only" in labels:
+        # from the files, not the src-only label: pr.yml may not have set it yet (tidy gets here too)
+        out = sorted({f["filename"] for f in changed(n) if not f["filename"].startswith(("src/", "brain/"))})
+        if not out:
             said.append(DRAFT if pr["draft"] else AUTO)
         else:
-            out = sorted({f["filename"] for f in changed(n) if not f["filename"].startswith(("src/", "brain/"))})
             said.append(HUMAN.format(paths=", ".join(f"`{p}`" for p in out[:3]) + (" and more" if out[3:] else "")))
             speak = True
             ask_review(pr)
