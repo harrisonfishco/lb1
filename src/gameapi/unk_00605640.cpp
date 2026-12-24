@@ -1947,7 +1947,6 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
                 WHIP(object)->angle =
                     NuAtan2D(target->pos.x - WHIP(object)->pos.x,
                              target->pos.z - WHIP(object)->pos.z);
-                strong = 1;
               }
             }
           }
@@ -2028,7 +2027,6 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
                 WHIP(object)->angle =
                     NuAtan2D(blowup->x30 - WHIP(object)->pos.x,
                              blowup->z38 - WHIP(object)->pos.z);
-                strong = 1;
               }
             }
           }
@@ -2062,7 +2060,6 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
         if (WHIP(object)->pad->stick > 0.0f && g_unk00961a08 != -1 &&
             WHIP(object)->model->tbl[g_unk00961a08] != 0) {
           kind = 2;
-          strong = 1;
         } else {
           kind = 1;
         }
@@ -2071,9 +2068,8 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
     if (kind == 2) {
       strong = 1;
     } else if (kind == 3 || kind == 9) {
-      i16 whole_anim = g_unk00961a18;
-      if (whole && whole_anim != -1 &&
-          WHIP(object)->model->tbl[whole_anim] != 0) {
+      if (whole && g_unk00961a18 != -1 &&
+          WHIP(object)->model->tbl[g_unk00961a18] != 0) {
         strong = 1;
       }
     }

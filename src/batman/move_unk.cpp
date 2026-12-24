@@ -1609,7 +1609,7 @@ void FUN_004ba1a0(GameObject_s *obj) {
   JPad *pad;
   JObj *other;
   JObj *operator_object;
-  i32 narrow_yaw;
+  u16 narrow_yaw;
   f32 requested_speed;
   u16 input_yaw;
   f32 ratio = 0.0f;
@@ -1820,11 +1820,11 @@ void FUN_004ba1a0(GameObject_s *obj) {
                     FUN_00631c30((Unk631c30Obj *)object) ||
                     object->character_context == 0x36 ||
                     object->character_context == 0x3a)) {
-          desired_angle = narrow_yaw;
-          if (abs(RotDiff(desired_angle, object->facing_angle)) > 0x4000) {
-            desired_angle += 0x8000;
+          if (abs(RotDiff(narrow_yaw, object->facing_angle)) > 0x4000) {
+            desired_angle = narrow_yaw + 0x8000;
+          } else {
+            desired_angle = narrow_yaw;
           }
-          desired_angle = (u16)desired_angle;
           rate = object->character_data->game_character->turn_rate;
           if (!FUN_00631c30((Unk631c30Obj *)object) &&
               object->character_context != 0x36 &&
@@ -2201,18 +2201,20 @@ void FUN_004ba1a0(GameObject_s *obj) {
           object->character_context == 0x3a) {
         lean = 0;
       } else {
-        lean = (i32)(RotDiff(object->previous_movement_angle,
-                             object->movement_angle) *
-                     object->character_data->game_character->lean_factor /
-                     FRAMETIME);
+        i32 turn =
+            RotDiff(object->previous_movement_angle, object->movement_angle);
+        lean =
+            (i32)(turn * object->character_data->game_character->lean_factor /
+                  FRAMETIME);
       }
       object->lean_angle_1304 = SeekRot(object->lean_angle_1304, lean, 5.0f);
     }
     if (g_unk00aca574 != 0 && (object->flags_1fc & 0x80) != 0 &&
         object->character_data->game_character->second_lean_factor > 0.0f) {
+      i32 turn =
+          RotDiff(object->previous_movement_angle, object->movement_angle);
       i32 lean =
-          (i32)(RotDiff(object->previous_movement_angle,
-                        object->movement_angle) *
+          (i32)(turn *
                 object->character_data->game_character->second_lean_factor /
                 FRAMETIME);
       object->lean_angle_132e = SeekRot(object->lean_angle_132e, lean, 5.0f);

@@ -2638,18 +2638,20 @@ extern "C" void *memset(void *dst, int c, size_t n);
 extern "C" void *memcpy(void *dst, const void *src, size_t n);
 #pragma intrinsic(memcpy)
 
-// Inlined in every caller. The dead `from_end` arm is inferred: it is what
-// makes AnimInclude_Init keep a /GS shadow copy of its last parameter.
+// Inlined in every caller. The dead `from_end` arm and `align` are inferred:
+// the arm is what makes AnimInclude_Init keep a /GS shadow copy of its last
+// parameter.
 static __forceinline void AlignCharConfigBuffer(VARIPTR *buf, VARIPTR *buf_end,
                                                 i32 from_end) {
+  i32 align = 4;
   if (from_end) {
-    buf_end->addr = buf_end->addr & ~3;
+    buf_end->addr = buf_end->addr & ~(align - 1);
   } else {
-    buf->addr = (buf->addr + 3) & ~3;
+    buf->addr = (buf->addr + align - 1) & ~(align - 1);
   }
 }
 
-// STUB: LEGOBATMAN 0x006285d0
+// FUNCTION: LEGOBATMAN 0x006285d0
 void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2) {
   char names[0x31][0x20];
   char path[0x60];
