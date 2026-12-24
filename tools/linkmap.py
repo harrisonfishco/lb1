@@ -8,10 +8,10 @@ markdown table; `make refresh` writes docs/linkmap.md.
 
 Usage: tools/linkmap.py [ADDR ...]   (with addresses: print the bracketing anchors)
 """
-import bisect, re, struct, sys
+import bisect, os, re, struct, sys
 import pefile
 
-EXE = "orig/LEGOBatman.exe"
+EXE = os.environ.get("EXE", "orig/LEGOBatman.exe")
 FUNCS = "tools/symbols/functions.tsv"
 
 def main(argv):

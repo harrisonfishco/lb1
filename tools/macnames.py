@@ -23,7 +23,7 @@ is a run of functions around one by order: it doesn't line up.
 Usage: tools/macnames.py  (reads orig/LEGOBatman.exe, "orig/donors/mac/LEGO Batman"
        and tools/symbols/functions.tsv)
 """
-import bisect, csv, hashlib, re, subprocess, sys
+import bisect, csv, hashlib, os, re, subprocess, sys
 from collections import Counter
 from pathlib import Path
 import pefile, lief
@@ -31,7 +31,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM
 
 ROOT = Path(__file__).resolve().parent.parent
-PC = ROOT / "orig/LEGOBatman.exe"
+PC = Path(os.environ.get("EXE", ROOT / "orig/LEGOBatman.exe"))
 MAC = ROOT / "orig/donors/mac/LEGO Batman"
 MAC_SHA256 = "0eea1a078d22b15cfd281ef7f8b238c7527b016edccd1314638dbf87b74b83fe"  # docs/credits.md
 FUNCTIONS = ROOT / "tools/symbols/functions.tsv"

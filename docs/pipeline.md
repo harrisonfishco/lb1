@@ -100,10 +100,12 @@ they feed the site and `make next`:
 
 - `sizes.tsv` has the exact size of every matched function Ghidra sized
   wrongly or missed: what it compiles to, which is what the exe has. A
-  function matched since the last refresh is counted at Ghidra's size, or
-  the manifest's shortest where Ghidra missed it, which can be short of the
-  real one and never over it. After `make refresh` the matched bytes of
-  `make progress` equal `tools/match.py`'s to the byte.
+  function matched since the last refresh is counted at the longer of
+  Ghidra's size and the manifest's shortest, and no start of Ghidra's inside
+  it counts, so a merged match or manifest fix shows without waiting for a
+  refresh. That can be short of the real size (a switch's jump table) and is
+  never over it. After `make refresh` the matched bytes of `make progress`
+  equal `tools/match.py`'s to the byte.
 - `fuzzy.tsv` keeps each stub's score with the sha1 of its file. When the
   file changes, the site still shows the score, marked as older.
   `tools/progress.py` prints how many are current, older and never scored.
@@ -145,6 +147,10 @@ Setup, once, on the machine that has `orig/` and the toolchain:
   `tools/alfred.py audit` inside `nix develop`. Set `$VC8`, `$WINSDK6` and
   `$DXSDK` inside it, not before: the dev shell points them at
   `./toolchain`.
+
+To refresh without waiting for the timer, start by hand the unit it starts
+(`systemctl --user start lb1-audit.service`). It does nothing if main's head
+already has its `exe` status.
 
 ## generated, never committed
 

@@ -205,6 +205,7 @@ def load(refresh=False):
         # annotated since the last refresh and unknown to ghidra: the manifest
         # has every function of the original, generated from the exe, so PRs
         # can't fake it
+        recorded = set(sized)
         missing = [a for a in annotated if a not in funcs and not sized.get(a)]
         unsized = [a for a in missing if a not in man]
         if unsized:
@@ -212,6 +213,18 @@ def load(refresh=False):
                      f"{SIZES.relative_to(ROOT)} or the manifest (first {unsized[0]:08x}); "
                      "run make refresh where orig/ has the exe and commit it")
         sized.update((a, man[a]) for a in missing)
+        # matched since the last refresh: it is at least as long as its
+        # shortest manifest entry, and a start of ghidra's inside that is no
+        # function
+        order = sorted(funcs)
+        for a in annotated:
+            if state[a] != MATCHED or a in recorded or a not in man:
+                continue
+            if a not in funcs or man[a] > funcs[a][0]:
+                sized[a] = man[a]
+            for s in order[bisect.bisect_right(order, a):bisect.bisect_left(order, a + man[a])]:
+                if s not in state:
+                    sized[s] = 0
     for a, n in sized.items():
         if n:
             if a in state:
