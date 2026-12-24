@@ -64,6 +64,8 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
   range check that `&&` produces.
 - [confirmed] **The first half of an `&&` is re-tested on the fall-through** of
   `if (i + 1 >= len && looping) ... else if (i + 1 < len)` (SplinePointAngles).
+- [confirmed] **A flag test after the outer `if` on the same flag, not inside it**, leaves no
+  instruction of its own; the sign is a fresh `lea` of an address already in a register (0x5d6000).
 - [confirmed] **A returning chain wrapped in one `||` condition** puts the `return 0`
   tail last (PlayerToggle_UpdateHint).
 - [confirmed] **`if (u && A && B && x > 0.0f) u = 0;`** matched where `u = !(x > 0.0f)`

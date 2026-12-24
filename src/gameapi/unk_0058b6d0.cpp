@@ -2473,13 +2473,6 @@ static RTL_LIGHT *GetNextRTL(RTL_SET *set, RTL_LIGHT *light, i8 *indices,
   return light;
 }
 
-// Keeps GetNextRTL alive, emitted out-of-line with the original's convention,
-// until its real caller (0x58cc00) is matched.
-void Unk_InlineUser_0058cb50(RTL_SET *set, RTL_LIGHT *light, i8 *indices,
-                             i32 *index) {
-  GetNextRTL(set, light, indices, index);
-}
-
 // FUNCTION: LEGOBATMAN 0x0058cba0
 f32 rtlSpecularValue(char *p) {
   if (p != 0)
@@ -2524,8 +2517,9 @@ struct RtlSrchView {
 };
 extern char DAT_0086841c[];
 void rtlResetEx(void *a, i32 b);
-void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *view,
-                  NUMTX *projection, i32 identity, i32 spots, i32 mode);
+static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
+                         NUMTX *view, NUMTX *projection, i32 identity,
+                         i32 spots, i32 mode);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, const char *value);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 
@@ -2540,18 +2534,19 @@ struct RtlGridView {
   i8 **cells;   // 0x20
 };
 // GLOBAL: LEGOBATMAN 0x00a37494
-extern void *dbg_rtlindex;
+static RtlGridView *dbg_rtlindex = 0;
 extern "C" f32 NuFsqrt(f32 f);
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-// STUB: LEGOBATMAN 0x0058cc00
+// FUNCTION: LEGOBATMAN 0x0058cc00
 // Per-object light gather (saga-pc rtlApplySetScaleLoop) with LB1's extra
 // arguments. The object is either a point (position) or a box given by its
 // world to local matrix and that box's projection (view, projection).
 // spots: fill the point and spot tables instead of the directional ones.
-void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *view,
-                  NUMTX *projection, i32 identity, i32 spots, i32 mode) {
+static void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position,
+                         NUMTX *view, NUMTX *projection, i32 identity,
+                         i32 spots, i32 mode) {
 
   RTL_LIGHT *light;
   i8 *indices = NULL;
@@ -2564,8 +2559,8 @@ void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *view,
   data->specular_value = 0.0f;
   if (set != NULL) {
     light = set->lights;
-    RtlGridView *grid = (RtlGridView *)((char *)set + 0x4f84);
-    dbg_rtlindex = grid;
+    dbg_rtlindex = (RtlGridView *)((char *)set + 0x4f84);
+    RtlGridView *grid = dbg_rtlindex;
     if (grid->enabled != 0 && position != NULL) {
       i32 x = (i32)((position->x + grid->offset_x) * grid->scale);
       if (x < grid->width && x >= 0) {
@@ -2739,7 +2734,7 @@ void FUN_0058cc00(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *view,
                     data->point_strengths[data->point_light_count - 1] <=
                         strength)
                   skip = 0;
-                if (light->type == 9 && data->spot_light_count != 0 &&
+                if (light->type != 9 || data->spot_light_count == 0 ||
                     data->spot_strengths[data->spot_light_count - 1] <=
                         strength)
                   skip = 0;

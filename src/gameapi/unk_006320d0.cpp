@@ -461,21 +461,17 @@ f32 NuSpecialGetAnimEndFrame(void *special);
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flag);
 void FUN_005de070(char *a, char *b);
 
-// STUB: LEGOBATMAN 0x00632a00
+// FUNCTION: LEGOBATMAN 0x00632a00
 i32 MovePlayer_Rails(GameObject_s *object) {
-  char *world = (char *)WorldInfo_CurrentlyActive();
-  Unk632a00List *sys = *(Unk632a00List **)(world + 0x528c);
-  i32 idx;
-  nuvec_s v2;
-  nuvec_s d;
-  nuvec_s v1;
-  nuhspecial_s *sp;
+  i32 idx = -1;
+  nuhspecial_s *sp = 0;
+  f32 fa = 0.0f;
   f32 fb;
-  f32 fa;
   f32 step;
-  Unk632a00Rd *rd;
-  v1 = g_unk0095fd2c;
-  rd = *(Unk632a00Rd **)((char *)object + 0x112c);
+  char *world = (char *)WorldInfo_CurrentlyActive();
+  Unk632a00Rd *rd = *(Unk632a00Rd **)((char *)object + 0x112c);
+  Unk632a00List *sys = *(Unk632a00List **)(world + 0x528c);
+  nuvec_s v1 = g_unk0095fd2c;
   if (sys != 0) {
     fa = rd->fa;
     fb = rd->fb;
@@ -483,12 +479,13 @@ i32 MovePlayer_Rails(GameObject_s *object) {
         0x20000000) {
       idx = Rail_GetRailId((List006326a0 *)sys, (Big006326e0 *)object);
       if (idx != -1) {
-        v2 = g_unk0095fd2c;
+        nuvec_s v2 = g_unk0095fd2c;
+        nuvec_s neg;
         sp = (nuhspecial_s *)&sys->entries[idx];
         if (*(u8 *)((char *)object + 0x1fc) & 0x80) {
           f32 f_old = ((Unk632a00Ent *)sp)->f;
           sys->entries[idx].g = SeekLinearF(
-              sys->entries[idx].g, fa, g_unk009651e4 * FRAMETIME * NuFabs(fa));
+              sys->entries[idx].g, fa, FRAMETIME * g_unk009651e4 * NuFabs(fa));
           sys->entries[idx].g =
               SeekLinearF(sys->entries[idx].g, 0.0f, g_unk009651e8 * FRAMETIME);
           sys->entries[idx].f =
@@ -513,6 +510,7 @@ i32 MovePlayer_Rails(GameObject_s *object) {
             }
           }
         } else if (*(u8 *)((char *)object + 0x24c) != 0xff) {
+          nuvec_s d;
           NuVecDist((nuvec_s *)((char *)object + 0x80),
                     (nuvec_s *)(g_unk00ab3960 + 0x80), &d);
           NuVecRotateY(&d, &d, *(u16 *)((char *)object + 0x246));
@@ -529,6 +527,7 @@ i32 MovePlayer_Rails(GameObject_s *object) {
             sys->entries[idx].h = 0.0f;
           }
         } else {
+          nuvec_s d;
           NuVecDist((nuvec_s *)((char *)object + 0x80),
                     (nuvec_s *)(g_unk00ab3960 + 0x80), &d);
           NuVecRotateY(&d, &d, *(u16 *)((char *)object + 0x246));
@@ -606,7 +605,6 @@ i32 MovePlayer_Rails(GameObject_s *object) {
           }
           nuvec_s *position = (nuvec_s *)((char *)object + 0x10c8);
           numtx_s mtx = *(numtx_s *)((char *)object + 0x1098);
-          nuvec_s neg;
           NuVecDist(position, (nuvec_s *)((char *)object + 0x5c),
                     (nuvec_s *)((char *)object + 0x1440));
           NuVecScale((nuvec_s *)((char *)object + 0x1440),

@@ -445,7 +445,7 @@ void NuDeferredFilterGen::template_blurLuminanceMap() {
 
 i32 NuFileWrite(i32 file, void *data, i32 size);
 i32 NuFileWriteInt(i32 file, i32 value);
-i32 NuFilePos(i32 file);
+__int64 NuFilePos(i32 file);
 extern i32 g_unk029e6518;
 extern i32 g_unk029f18a0[];
 
@@ -562,7 +562,7 @@ static i32 NuFileWriteBlockHeader(i32 file, void *data, void *data2) {
 u32 NuFileWriteUnsignedInt(i32 file, u32 value);
 
 // FUNCTION: LEGOBATMAN 0x00708d50
-static i32 FUN_00708d50(u32 size, u32 *extra, i32 file, const char *tag) {
+static i32 FUN_00708d50(i32 file, const char *tag, u32 size, u32 *extra) {
   char buf[12];
   *(u32 *)buf = *(const u32 *)tag;
   *(u32 *)(buf + 4) = size;
@@ -753,7 +753,7 @@ extern i32 g_unk009a235c;
 // GLOBAL: LEGOBATMAN 0x009a234c
 extern u32 g_unk009a234c;
 // GLOBAL: LEGOBATMAN 0x029e3ad0
-extern i32 g_unk029e3ad0;
+static i32 g_unk029e3ad0;
 // GLOBAL: LEGOBATMAN 0x029df928
 extern i32 g_unk029df928;
 // GLOBAL: LEGOBATMAN 0x029df92c
@@ -968,7 +968,7 @@ void FUN_00709550(void) {
   g_unk029f3eb8 = 0;
 }
 
-// STUB: LEGOBATMAN 0x00709970
+// FUNCTION: LEGOBATMAN 0x00709970
 extern "C" i32 NuMovieGrabFrame(void) {
   char path[0x100];
   char app_dir[0x100];
@@ -989,7 +989,7 @@ extern "C" i32 NuMovieGrabFrame(void) {
       NuMovieGrabGetFrame(&g_unk029f1940);
       NuFileGetAppDirectory(app_dir);
       sprintf(path, "%s_%05d.tga", g_unk009a2360,
-              g_unk029f3ea4 + g_unk029e3ad0);
+              g_unk029e3ad0 + g_unk029f3ea4);
       file = NuFileOpen(path, 1);
       if (file == 0)
         return 0;
@@ -1033,13 +1033,10 @@ extern "C" i32 NuMovieGrabFrame(void) {
       NuMovieGrabGetFrame(&g_unk029f1940);
       if (g_unk029f1940.size % 2 != 0)
         g_unk029f1940.size++;
-      i32 n = g_unk029e3ad0 * 4;
-      i32 pos = NuFilePos(g_unk029f1898);
-      file = g_unk029f1898;
-      *(u32 *)((char *)g_unk029ee7a4 + n) =
-          pos - g_unk029f18a0[g_unk029e6518 - 1] - 4;
-      *(u32 *)((char *)g_unk029edc94 + n) = g_unk029f1940.size;
-      FUN_00708d50(g_unk029f1940.size, 0, file, "00dc");
+      g_unk029ee7a4[g_unk029e3ad0] =
+          NuFilePos(g_unk029f1898) - g_unk029f18a0[g_unk029e6518 - 1] - 4;
+      g_unk029edc94[g_unk029e3ad0] = g_unk029f1940.size;
+      FUN_00708d50(g_unk029f1898, "00dc", g_unk029f1940.size, 0);
       NuFileWrite(g_unk029f1898,
                   (char *)g_unk029f1940.buffer +
                       g_unk029f1940.width * g_unk029f1940.height * 3,
@@ -1047,10 +1044,11 @@ extern "C" i32 NuMovieGrabFrame(void) {
       g_unk029e3ad0++;
       return 1;
     }
-    i32 pos = NuFilePos(g_unk029f1898);
-    g_unk029ee7a4[g_unk029e3ad0] = pos - g_unk029f18a0[g_unk029e6518 - 1] - 4;
+    g_unk029ee7a4[g_unk029e3ad0] =
+        NuFilePos(g_unk029f1898) - g_unk029f18a0[g_unk029e6518 - 1] - 4;
     NuMovieGrabGetFrame(&g_unk029f1940);
-    FUN_00708d50(g_unk009a2354 * g_unk009a2350 * 3, 0, g_unk029f1898, "00db");
+    u32 size = g_unk009a2354 * g_unk009a2350 * 3;
+    FUN_00708d50(g_unk029f1898, "00db", size, 0);
     NuFileWrite(g_unk029f1898, g_unk029f1940.buffer,
                 g_unk009a2354 * g_unk009a2350 * 3);
     g_unk029e3ad0++;

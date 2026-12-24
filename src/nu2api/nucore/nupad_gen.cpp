@@ -6301,7 +6301,7 @@ extern i32 g_unk00b03938;
 // GLOBAL: LEGOBATMAN 0x009d5844
 extern volatile i32 g_unk009d5844;
 
-// STUB: LEGOBATMAN 0x006db310
+// FUNCTION: LEGOBATMAN 0x006db310
 void NuFrameLimitUnk006db310(void) {
   i32 frames;
   NUTIME cur;
@@ -6330,8 +6330,6 @@ void NuFrameLimitUnk006db310(void) {
     if (g_unk009d5844 - nuapi.unk50 < frames) {
       while (g_unk009d5844 - nuapi.unk50 < frames) {
       }
-      nuapi.unk50 = g_unk009d5844;
-      return;
     }
   } else {
     NuTimeGetChecked(&cur);

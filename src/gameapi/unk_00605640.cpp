@@ -1756,11 +1756,11 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
     i32 whole = 0;
     i32 strong = 0;
     WhipBlowup *blowup = NULL;
-    i32 low = 0;
     if (g_unk009619f0 == -1 || WHIP(object)->model->tbl[anim] == 0) {
       strong = 1;
     }
     NuVecRotateY(&dir, &v001, WHIP(object)->facing);
+    i32 low = 0;
     switch (mode) {
     case 0:
       if (!(PlayerItems_GetField64((char *)object) & 2)) {
@@ -2068,9 +2068,12 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
     }
     if (kind == 2) {
       strong = 1;
-    } else if ((kind == 3 || kind == 9) && whole && g_unk00961a18 != -1 &&
-               WHIP(object)->model->tbl[g_unk00961a18] != 0) {
-      strong = 1;
+    } else if (kind == 3 || kind == 9) {
+      i16 whole_anim = g_unk00961a18;
+      if (whole && whole_anim != -1 &&
+          WHIP(object)->model->tbl[whole_anim] != 0) {
+        strong = 1;
+      }
     }
     if (kind != -1) {
       AiSetAlert((AiAlertObj *)object, &WHIP(object)->collision_position, 1);

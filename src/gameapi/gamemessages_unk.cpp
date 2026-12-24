@@ -1239,12 +1239,15 @@ struct Unk5dec50Hit {
   u8 fa4;
 };
 
-// STUB: LEGOBATMAN 0x005d6000
+// FUNCTION: LEGOBATMAN 0x005d6000
 void FUN_005d6000(void *world) {
   if (Detonator != 0) {
+    NUVEC v;
     Unk5d6000Det *d = (Unk5d6000Det *)Detonator->detonators;
     for (i32 i = 0; i < Detonator->count; i++, d++) {
-      if ((d->flags & 1) && d->type <= Detonator->bomb_count) {
+      if (d->flags & 1) {
+        if (d->type > Detonator->bomb_count)
+          continue;
         d->timer = g_unk00a95fe0 + d->timer;
         NuCameraTransformScreenClip((f32 *)&d->screen, (f32 *)&d->pos2, 1, 0);
         if (d->timer >= Detonator->bombs[d->type].f00 + (f64)0.7f) {
@@ -1267,7 +1270,6 @@ void FUN_005d6000(void *world) {
           if ((flags & 1) && d->character != 0) {
             if (flags & 2) {
               i16 moved = 0;
-              NUVEC v;
               if (flags & 8) {
                 void *hit;
                 f32 dist;
@@ -1420,10 +1422,10 @@ void FUN_005d6000(void *world) {
             }
           }
         }
-        if ((d->flags & 1) && Detonator->bombs[d->type].u28 == -1) {
-          PushAway(&d->pos2, 0.0775f, 0, 0, 0, 0, 0,
-                   (d->timer < 0.5f ? d->timer + d->timer : 1.0f) * 2.0f, 5);
-        }
+      }
+      if ((d->flags & 1) && Detonator->bombs[d->type].u28 == -1) {
+        PushAway(&d->pos2, 0.0775f, 0, 0, 0, 0, 0,
+                 (d->timer < 0.5f ? d->timer + d->timer : 1.0f) * 2.0f, 5);
       }
     }
   }

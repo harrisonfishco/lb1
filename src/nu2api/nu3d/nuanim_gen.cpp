@@ -2500,6 +2500,7 @@ void FUN_0072c870(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
   i32 parent;
   u8 flags;
   u8 *joint_flags;
+  ANI3_BUFFER *evaluated;
 
   count = buffer->joint_count;
   if (count > object->joint_count) {
@@ -2514,6 +2515,7 @@ void FUN_0072c870(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
   quaternions = (NUQUAT *)(((u32)quaternions + 15) & ~15);
   rotation = quaternions;
   identity.w = 1.0f;
+  evaluated = buffer != NULL ? buffer : (ANI3_BUFFER *)globalbuffer;
   if (g_unk029f3ef0 != NULL && g_unk029f3ef4 != NULL) {
     memset(callback_data, 0, object->joint_count * sizeof(void *));
     for (index = 0; g_unk029f3ef0[index] != NULL; ++index) {
@@ -2534,12 +2536,12 @@ void FUN_0072c870(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
     root_scale->x = root_scale->y = root_scale->z = 1.0f;
     quaternions[count] = identity;
   }
-  joint = buffer->joints;
+  joint = evaluated->joints;
   nodes = object->joints;
   matrix = matrices;
   scale = scales;
   root_values.x = root_values.y = root_values.z = 0.0f;
-  joint_flags = buffer->joint_flags;
+  joint_flags = evaluated->joint_flags;
   for (index = 0; index < count;
        ++index, ++rotation, ++nodes, ++joint, ++matrix, ++scale) {
     parent = nodes->parent_index;

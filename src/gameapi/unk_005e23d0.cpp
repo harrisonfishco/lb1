@@ -484,16 +484,23 @@ struct Unk5e2e90World {
   Unk5e2e90Ent *ents; // 0x481c
   i32 count;          // 0x4820
 };
-struct Unk5e2e90SplinePos {
-  void *spline;
-  u32 w[3];
+struct SPLINEPOS_s {
+  struct nugspline_s *spline; // 0x00
+  i16 segment;                // 0x04
+  u8 looping;                 // 0x06
+  u8 finished;                // 0x07
+  f32 distance;               // 0x08
+  f32 segment_length;         // 0x0c
+  nuvec_s position;           // 0x10
+  f32 along;                  // 0x1c
 };
 
 i32 NuSpecialExistsFn(void *sp);
 i32 NuSpecialGetVisibilityFn(void *sp);
 f32 SplineLength(void *spline, i32 closed);
-void InitSplinePosition(Unk5e2e90SplinePos *pos, void *spline, f32 d, i32 a);
-void MoveSplinePosition(Unk5e2e90SplinePos *pos, f32 d);
+void InitSplinePosition(SPLINEPOS_s *pos, struct nugspline_s *spline, f32 d,
+                        i32 a);
+void MoveSplinePosition(SPLINEPOS_s *pos, f32 d);
 f32 NuVecMag(nuvec_s *v);
 extern i32 g_unk0096664c;
 // GLOBAL: LEGOBATMAN 0x00ad1fdc
@@ -511,15 +518,11 @@ void FUN_005e2e90(Unk5e2e90World *w) {
         NuSpecialGetVisibilityFn(w->ents[i].sp) != 0 &&
         !(NuRandFloat() > rate * (f64)0.1f)) {
       f32 len = SplineLength(w->ents[i].spline, 0);
-      Unk5e2e90SplinePos pos;
+      SPLINEPOS_s pos;
       nuvec_s dir, best;
-      struct {
-        nuvec_s v;
-        f32 w;
-      } hit;
       f32 bestd;
       i32 a;
-      void *spline = w->ents[i].spline;
+      nugspline_s *spline = (nugspline_s *)w->ents[i].spline;
       f32 d;
       pos.spline = spline;
       d = NuRandFloat() * len;
@@ -532,12 +535,12 @@ void FUN_005e2e90(Unk5e2e90World *w) {
         dir.y = 0.0f;
         dir.z = NuSinApprox(a / 0x168 + 0x4000);
         NuVecScale(&dir, &dir, 0.4f);
-        if (NewRayCastScaleYMask(&hit.v, &dir, 0.0f, 1.0f, 0,
+        if (NewRayCastScaleYMask(&pos.position, &dir, 0.0f, 1.0f, 0,
                                  g_unk009623b4 | g_unk00aca1f0 | 0x5f) != 0 &&
             NewRayCastGetImpactTerrainType() == 5) {
           f32 m = NuVecMag(&dir);
           if (m < bestd) {
-            NuVecAdd(&dir, &hit.v, &dir);
+            NuVecAdd(&dir, &pos.position, &dir);
             best = dir;
             bestd = m;
           }
@@ -566,28 +569,12 @@ struct Unk5e30f0World {
   Unk5e3410Ent *tbl; // 0x53a4
   i32 tblcount;      // 0x53a8
 };
-struct Unk5e30f0Pos {
-  u32 w0;
-  u16 w4;
-  u8 w6;
-  u8 done; // 0x07
-  u32 w8;
-  u32 wc;
-};
-void InitSplinePosition(Unk5e30f0Pos *pos, void *spline, f32 d, i32 a);
-void MoveSplinePosition(Unk5e30f0Pos *pos, f32 d);
 
-// STUB: LEGOBATMAN 0x005e30f0
+// FUNCTION: LEGOBATMAN 0x005e30f0
 void FUN_005e30f0(Unk5e30f0World *w, u32 *mem) {
   f32 buf[384];
-  struct {
-    nuvec_s v;
-    f32 w;
-  } hit;
-  Unk5e30f0Pos pos;
+  SPLINEPOS_s pos;
   nuvec_s best;
-  f32 m;
-  i32 off;
   i32 i;
   nuvec_s dir;
   f32 bestd;
@@ -601,7 +588,6 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem) {
     *mem += 0x2a0;
     memset(w->tbl, 0, 0x2a0);
     w->tblcount = 0;
-    off = 0;
     for (i = 0; i < w->count; i++) {
       if (w->ents[i].id == g_unk00ad1fdc &&
           NuSpecialExistsFn(w->ents[i].sp) == 0) {
@@ -609,8 +595,8 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem) {
         if (sp != 0 && *sp >= 1) {
           n = 0;
           memset(buf, 0, 0x600);
-          InitSplinePosition(&pos, w->ents[i].spline, 0.0f, 0);
-          if (pos.done == 0) {
+          InitSplinePosition(&pos, (nugspline_s *)w->ents[i].spline, 0.0f, 0);
+          if (pos.finished == 0) {
             out = buf;
             do {
               if (total == 0x80)
@@ -623,13 +609,13 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem) {
                 dir.y = 0.0f;
                 dir.z = NuSinApprox(a / 0x168 + 0x4000);
                 NuVecScale(&dir, &dir, 0.4f);
-                if (NewRayCastScaleYMask(&hit.v, &dir, 0.0f, 1.0f, 0,
+                if (NewRayCastScaleYMask(&pos.position, &dir, 0.0f, 1.0f, 0,
                                          g_unk009623b4 | g_unk00aca1f0 |
                                              0x5f) != 0 &&
                     NewRayCastGetImpactTerrainType() == 5) {
-                  m = NuVecMag(&dir);
+                  f32 m = NuVecMag(&dir);
                   if (m < bestd) {
-                    NuVecAdd(&dir, &hit.v, &dir);
+                    NuVecAdd(&dir, &pos.position, &dir);
                     best = dir;
                     bestd = m;
                   }
@@ -642,7 +628,7 @@ void FUN_005e30f0(Unk5e30f0World *w, u32 *mem) {
                 n++;
                 out += 3;
               }
-            } while (pos.done == 0);
+            } while (pos.finished == 0);
             if (n != 0) {
               i32 size = n * 0xc;
               *(u32 *)((char *)w->tbl + w->tblcount * 0x54 + 0x4c) = *mem;

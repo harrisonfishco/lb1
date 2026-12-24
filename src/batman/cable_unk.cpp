@@ -268,7 +268,11 @@ struct CableLink {
   u8 point_count;      // 0x1f7
   u8 wrap_count;       // 0x1f8
   u8 flags1f9;         // 0x1f9
-  u8 flags1fa;         // 0x1fa
+  u8 active : 1;       // 0x1fa
+  u8 can_detach : 1;
+  u8 released : 1;
+  u8 reeling_in : 1;
+  u8 unused1fa : 4;
   u8 pad1fb;
 };
 struct Unk006be0e0Proc;
@@ -328,7 +332,7 @@ i32 AIScriptSetBaseScriptStateByName(Unk006be0e0Proc *processor, char *name);
 i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius,
                          f32 scale_y, i32 scan_flags, u32 terrain_mask);
 
-// STUB: LEGOBATMAN 0x004165a0
+// FUNCTION: LEGOBATMAN 0x004165a0
 void UpdateCables(void) {
   CableLink *cable = (CableLink *)g_unk009c44c0;
   nuvec_s closest;
@@ -340,7 +344,6 @@ void UpdateCables(void) {
   i32 index;
 
   for (index = 0; index < 8; index++, cable++) {
-    CableTargetView *source;
     CableTargetView *target;
     i32 release;
     i32 snapped;
@@ -349,10 +352,10 @@ void UpdateCables(void) {
     i32 i;
     f32 distance;
 
-    if (!(cable->flags1fa & 1)) {
+    if (!cable->active) {
       continue;
     }
-    if (cable->flags1fa & 4) {
+    if (cable->released) {
       i32 grounded = 1;
       cable->total_length = 0.0f;
       for (i = 0; i < cable->point_count; i++) {
@@ -387,7 +390,7 @@ void UpdateCables(void) {
       if (grounded) {
         FUN_00416380((CABLE_s *)cable);
       }
-    } else if (cable->flags1fa & 8) {
+    } else if (cable->reeling_in) {
       f32 along = 0.0f;
       cable->total_length -= g_unk00936014 * g_unk00a95fe0;
       for (i = 0; i < cable->point_count - 1; i++) {
@@ -417,35 +420,33 @@ void UpdateCables(void) {
       if (target && target->floor_height < -100.0) {
         release = 1;
       }
-      source = cable->source;
-      if (!source || !(source->flags1fc & 0x1000) || source->dead ||
-          (source->flags130c & 0x20) ||
+      if (!cable->source || !(cable->source->flags1fc & 0x1000) ||
+          cable->source->dead || (cable->source->flags130c & 0x20) ||
           ((!target || (target->context == 0x17 && (cable->flags1f9 & 1))) &&
            !cable->target2) ||
-          ((cable->flags1fa & 2) && source->pad &&
-           (source->pad->pressed & g_unk0095f730)) ||
+          (cable->can_detach && cable->source->pad &&
+           (cable->source->pad->pressed & g_unk0095f730)) ||
           (g_unk00960894->current_level == g_unk009ca8c0 &&
-           source->id == g_unk009364fc)) {
+           cable->source->id == g_unk009364fc)) {
         release = 1;
       } else {
-        cable->flags1fa |= 2;
+        cable->can_detach = 1;
         count = 1;
-        GetCableObjPos((CableObjView *)source, &path[0]);
+        GetCableObjPos((CableObjView *)cable->source, &path[0]);
         if ((!target || !(target->flags1fc & 0x1000) || target->dead) &&
             !cable->target2) {
           release = 1;
         } else {
-          if (target && (target->model->data->flags144 & 8)) {
-            target->context = 0x34;
+          if (cable->target && (cable->target->model->data->flags144 & 8)) {
+            cable->target->context = 0x34;
             cable->target->context_timer = 0.0f;
           }
           if (cable->wrap_count != 0) {
             for (i = cable->wrap_count - 1; i >= 0; i--) {
-              i32 locator = cable->wrap_indices[i];
-              if (cable->target->character_model->points_of_interest[locator]) {
-                path[count++] =
-                    *(nuvec_s *)cable->target
-                         ->locator_matrices[g_unk00936004[locator]][3];
+              if (cable->target->character_model
+                      ->points_of_interest[cable->wrap_indices[i]]) {
+                path[count++] = *(nuvec_s *)cable->target->locator_matrices
+                                     [g_unk00936004[cable->wrap_indices[i]]][3];
               }
             }
           } else if (cable->target) {
