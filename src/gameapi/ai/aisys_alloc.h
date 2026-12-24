@@ -1,5 +1,5 @@
 #pragma once
-// AI system bump allocator (ai/aistate_unk.cpp).
+// AI system bump allocator (ai/aisys/AIBugPit.cpp).
 
 #include "../../nu2api/nucore/common.h"
 

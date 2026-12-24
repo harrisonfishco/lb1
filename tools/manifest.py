@@ -578,8 +578,6 @@ LAYOUT_EXEMPT = {
         "18 matched functions in 2 runs of the exe with 5 functions of 1 other file between them",
     "src/batman/unk_0067a810.cpp":
         "7 matched functions in 2 runs of the exe with 1 functions of 1 other file between them",
-    "src/gameapi/ai/aistate_unk.cpp":
-        "71 matched functions in 2 runs of the exe with 69 functions of 1 other file between them",
     "src/gameapi/area_unk.cpp":
         "24 matched functions in 3 runs of the exe with 24 functions of 3 other files between them",
     "src/gameapi/cutscene/gcutscn.cpp":
