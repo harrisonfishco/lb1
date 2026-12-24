@@ -1979,7 +1979,7 @@ void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t);
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 f32 NuVecNorm(NUVEC *out, NUVEC *v);
 f32 NuVecDot(NUVEC *a, NUVEC *b);
-void NuVecNeg(NUVEC *out, NUVEC *v);
+#include "../numath/nuvec_api.h"
 void NuRndrStateSetSpecularLightEx(const NUVEC *direction, const NUMTX *m,
                                    const NUVEC *intensity);
 
