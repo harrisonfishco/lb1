@@ -75,6 +75,10 @@ MATCHED, STUB, NAMED, UNKNOWN = "matched", "stub", "named", "unknown"
 METHOD = {}                   # addr -> how its name was paired (tools/macnames.py)
 WEAK = ("order", "gapfill", "saga-pc-guess")
 SAGAPC_NAMES = ROOT / "tools/symbols/sagapc-names.csv"
+# Static-library code inside GAME that ghidra left as FUN_:
+# 0x532846 NvAPI_Initialize of NVIDIA's nvapi.lib. Hand-written asm (pushad,
+# popad) that fills the table at 0x94e8d0 through nvapi_QueryInterface.
+LIBRARY = {0x00532846}
 
 
 def in_game(a):
@@ -121,7 +125,7 @@ def load(refresh=False):
             continue
         a, s, n = line.rstrip("\n").split("\t")
         funcs[int(a, 16)] = (int(s), n)
-    lib = {a for a, (_, n) in funcs.items() if not n.startswith(("FUN_", "thunk_"))}
+    lib = {a for a, (_, n) in funcs.items() if a in LIBRARY or not n.startswith(("FUN_", "thunk_"))}
 
     names = {}
     for r in csv.DictReader(open(ROOT / "tools/symbols/pc-names.csv")):
