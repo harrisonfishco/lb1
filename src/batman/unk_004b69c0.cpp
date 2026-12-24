@@ -116,17 +116,10 @@ extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy,
                           f32 sz, i32 align, i32 red, i32 green, i32 blue,
                           f32 max_width, i32 center);
 
-struct MS_PAD {
-  u32 buttons_pressed; // 0x00
-  u32 pad04;
-  u32 stick_pressed; // 0x08
-  u8 pad0c[0x60 - 0xc];
-};
+#include "../gameapi/gamepads_unk.h"
 struct MS_LDATA {
   u8 pad[0x150];
 };
-// GLOBAL: LEGOBATMAN 0x00a96390
-extern MS_PAD MissionPads[2];
 // GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 MissionPacket[]; // [0..1] active_player, [2..3] selected
 #define MissionActivePlayer MissionPacket
@@ -183,14 +176,14 @@ void MenuUpdateMissions(MENU *menu) {
     cancel = 1;
   }
   for (; player < 2; ++player) {
-    MS_PAD *pad;
+    GAMEPAD_s *pad;
     if (start != 0 || cancel != 0) {
       break;
     }
     if (MissionActivePlayer[player] == 0) {
       continue;
     }
-    pad = &MissionPads[player];
+    pad = &GamePad[player];
     if (pad->buttons_pressed & g_unk0095f778) {
       if (MissionActivePlayer[0] == 0 || MissionActivePlayer[1] == 0) {
         start = 1;
@@ -211,10 +204,10 @@ void MenuUpdateMissions(MENU *menu) {
         GameAudio_PlaySfx(0x44, 0, 0, 0);
       }
     } else if (MissionSelected(0) == 0 && MissionSelected(1) == 0) {
-      if ((pad->stick_pressed & g_unk0095f748) != 0 ||
+      if ((pad->left_pressed & g_unk0095f748) != 0 ||
           (pad->buttons_pressed & g_unk0095f748) != 0) {
         left = 1;
-      } else if ((pad->stick_pressed & g_unk0095f74c) != 0 ||
+      } else if ((pad->left_pressed & g_unk0095f74c) != 0 ||
                  (pad->buttons_pressed & g_unk0095f74c) != 0) {
         right = 1;
       }

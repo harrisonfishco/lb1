@@ -999,15 +999,7 @@ struct HubFreePlayCollection {
   u16 columns;
   u16 count;
 };
-// The pad and its menu button state, one per player.
-struct HubPadSlot {
-  char *pad;
-  u32 held;
-  u32 pressed;
-  u32 left_held;
-  u32 left_pressed;
-  u8 pad14[0x60 - 0x14];
-};
+#include "../gameapi/gamepads_unk.h"
 struct AREADATA_s;
 struct COLLECTION_s;
 struct LEVELDATA;
@@ -1040,8 +1032,6 @@ extern i32 g_unk009c9174[2];
 extern i32 g_unk009c911c[2];
 extern i16 HubFreePlayModel[2];
 extern u8 g_unk00aca818[];
-// GLOBAL: LEGOBATMAN 0x00a96388
-extern HubPadSlot g_unk00a96388[2];
 extern u32 g_unk0095f740;
 extern u32 g_unk0095f744;
 extern u32 g_unk0095f748;
@@ -1132,15 +1122,17 @@ void Unk_00494f30(void) {
       const i32 previous = g_unk009c9174[player];
       i32 index = previous;
       if (g_unk00aca818[player] != 0) {
-        if (*(u32 *)(g_unk00a96388[player].pad + 0x78) & g_unk0095f778) {
+        if (GamePad[player].bound_pad->digital_buttons_pressed &
+            g_unk0095f778) {
           select = 1;
-        } else if (*(u32 *)(g_unk00a96388[player].pad + 0x78) & g_unk0095f77c) {
+        } else if (GamePad[player].bound_pad->digital_buttons_pressed &
+                   g_unk0095f77c) {
           cancel = 1;
         } else if (g_unk009c911c[player] == 0) {
           const u32 held =
-              g_unk00a96388[player].left_held | g_unk00a96388[player].held;
-          const u32 pressed = g_unk00a96388[player].left_pressed |
-                              g_unk00a96388[player].pressed;
+              GamePad[player].left_held | GamePad[player].buttons_held;
+          const u32 pressed =
+              GamePad[player].left_pressed | GamePad[player].buttons_pressed;
           i32 up = g_unk0095f740 & pressed;
           i32 up_held = g_unk0095f740 & held;
           i32 down = g_unk0095f744 & pressed;
@@ -2067,7 +2059,7 @@ void FUN_00497c60(MENU *menu) {
       if (g_unk00aca818[i] == 0) {
         continue;
       }
-      if ((g_unk00a96388[i].pressed & g_unk0095f77c) != 0) {
+      if ((GamePad[i].buttons_pressed & g_unk0095f77c) != 0) {
         MakeMenuPacket();
         Hint_CancelCurrent();
         BackupMenu();
@@ -4073,12 +4065,6 @@ extern i32 g_unk00acb6dc;
 extern i32 g_unk00aca560;
 extern char *g_unk00aca554;
 extern nuvec_s g_unk0093ea38;
-struct HubPadView {
-  u32 held;
-  u32 pressed;
-  char pad8[0x58];
-};
-extern HubPadView g_unk00a9638c[2];
 i32 TriggerAutoSave(void);
 void PlaySfx(char *name, struct nuvec_s *position);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -4595,6 +4581,7 @@ extern i32 AREACOUNT;
 
 // FUNCTION: LEGOBATMAN 0x0049c700
 void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
+  f32 target;
   i32 count[72];
   if (g_unk009c96b4 != 0) {
     g_unk009c96b4->f28 = 0.0f;
@@ -4657,7 +4644,6 @@ void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
       }
     }
     i32 selected;
-    f32 target;
     if (g_unk009c9130 != 0) {
       selected = g_unk009c96ec;
       kit->scale = 1.0f;
@@ -4693,9 +4679,11 @@ void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
       kit->target_count = count[i];
       if (viewer && visible >= pieces->piece_count) {
         if ((HubMissionActive0 != 0 &&
-             (g_unk00a9638c[0].held & (g_unk0095f728 | g_unk0095f72c)) != 0) ||
+             (GamePad[0].buttons_held & (g_unk0095f728 | g_unk0095f72c)) !=
+                 0) ||
             (HubMissionActive1 != 0 &&
-             (g_unk00a9638c[1].held & (g_unk0095f728 | g_unk0095f72c)) != 0)) {
+             (GamePad[1].buttons_held & (g_unk0095f728 | g_unk0095f72c)) !=
+                 0)) {
           kit->target_count = 1;
         }
       }
@@ -5116,15 +5104,15 @@ void Hub_UpdateKit(void) {
       if (g_unk00aca818[i] == 0) {
         continue;
       }
-      if ((g_unk00a9638c[i].held & g_unk0095f738) != 0 &&
-          (g_unk00a9638c[i].held & g_unk0095f73c) == 0) {
+      if ((GamePad[i].buttons_held & g_unk0095f738) != 0 &&
+          (GamePad[i].buttons_held & g_unk0095f73c) == 0) {
         left++;
-      } else if ((g_unk00a9638c[i].held & g_unk0095f73c) != 0 &&
-                 (g_unk00a9638c[i].held & g_unk0095f738) == 0) {
+      } else if ((GamePad[i].buttons_held & g_unk0095f73c) != 0 &&
+                 (GamePad[i].buttons_held & g_unk0095f738) == 0) {
         right++;
       }
-      HubPadView *pad = &g_unk00a9638c[i];
-      if ((pad->pressed & g_unk0095f77c) != 0) {
+      GAMEPAD_s *pad = &GamePad[i];
+      if ((pad->buttons_pressed & g_unk0095f77c) != 0) {
         if ((g_unk00aca594[g_unk009c910c * 12 + 7] & 4) != 0 &&
             g_unk009c9708 != 0) {
           if (TriggerAutoSave() != 0) {
@@ -5138,7 +5126,7 @@ void Hub_UpdateKit(void) {
           cancel = 1;
         }
       }
-      if (g_unk00acb6dc != 0 && (pad->pressed & g_unk0095f778) != 0) {
+      if (g_unk00acb6dc != 0 && (pad->buttons_pressed & g_unk0095f778) != 0) {
         if (FUN_00499d70() != 0) {
           MakeMenuPacket();
           Hint_CancelCurrent();
@@ -5198,14 +5186,6 @@ after:
   }
 }
 
-struct HubPad { // size 0x60
-  u32 pressed;
-  u32 unk4;
-  u32 left;
-  u32 rest[21];
-};
-// GLOBAL: LEGOBATMAN 0x00a96390
-extern HubPad HubPads[2];
 // GLOBAL: LEGOBATMAN 0x00aca818
 extern u8 g_unk00aca818[2];
 // GLOBAL: LEGOBATMAN 0x00a97c54
@@ -6622,15 +6602,15 @@ void Unk_004a1e10(void) {
       i32 last = inner->count - 1;
       for (; i < 2 && enter == 0 && back == 0; i++) {
         if (g_unk00aca818[i] != 0) {
-          if ((g_unk0095f778 & HubPads[i].pressed) != 0) {
+          if ((g_unk0095f778 & GamePad[i].buttons_pressed) != 0) {
             enter = 1;
-          } else if ((g_unk0095f77c & HubPads[i].pressed) != 0) {
+          } else if ((g_unk0095f77c & GamePad[i].buttons_pressed) != 0) {
             back = 1;
-          } else if ((g_unk0095f740 & HubPads[i].left) != 0 ||
-                     (g_unk0095f740 & HubPads[i].pressed) != 0) {
+          } else if ((g_unk0095f740 & GamePad[i].left_pressed) != 0 ||
+                     (g_unk0095f740 & GamePad[i].buttons_pressed) != 0) {
             left = 1;
-          } else if ((g_unk0095f744 & HubPads[i].left) != 0 ||
-                     (g_unk0095f744 & HubPads[i].pressed) != 0) {
+          } else if ((g_unk0095f744 & GamePad[i].left_pressed) != 0 ||
+                     (g_unk0095f744 & GamePad[i].buttons_pressed) != 0) {
             right = 1;
           }
         }
@@ -6730,15 +6710,15 @@ void HubUpdateSelectMode(void) {
     }
     for (i32 player = 0; player < 2 && !confirm && !cancel; ++player) {
       if (g_unk00aca818[player] != 0) {
-        if (g_unk0095f778 & HubPads[player].pressed) {
+        if (g_unk0095f778 & GamePad[player].buttons_pressed) {
           confirm = 1;
         } else if (g_unk00aca690 != 0) {
           cancel = 1;
-        } else if ((g_unk0095f740 & HubPads[player].left) != 0 ||
-                   (g_unk0095f740 & HubPads[player].pressed) != 0) {
+        } else if ((g_unk0095f740 & GamePad[player].left_pressed) != 0 ||
+                   (g_unk0095f740 & GamePad[player].buttons_pressed) != 0) {
           up = 1;
-        } else if ((g_unk0095f744 & HubPads[player].left) != 0 ||
-                   (g_unk0095f744 & HubPads[player].pressed) != 0) {
+        } else if ((g_unk0095f744 & GamePad[player].left_pressed) != 0 ||
+                   (g_unk0095f744 & GamePad[player].buttons_pressed) != 0) {
           down = 1;
         }
       }
@@ -6910,21 +6890,21 @@ void HubUpdateBonusMode(void) {
     confirm = cancel = up = down = left = right = 0;
     for (i32 player = 0; player < 2 && !confirm && !cancel; ++player) {
       if (g_unk00aca818[player] != 0) {
-        if ((HubPads[player].pressed & g_unk0095f778) != 0) {
+        if ((GamePad[player].buttons_pressed & g_unk0095f778) != 0) {
           confirm = 1;
-        } else if ((HubPads[player].pressed & g_unk0095f77c) != 0) {
+        } else if ((GamePad[player].buttons_pressed & g_unk0095f77c) != 0) {
           cancel = 1;
-        } else if ((HubPads[player].left & g_unk0095f740) != 0 ||
-                   (HubPads[player].pressed & g_unk0095f740) != 0) {
+        } else if ((GamePad[player].left_pressed & g_unk0095f740) != 0 ||
+                   (GamePad[player].buttons_pressed & g_unk0095f740) != 0) {
           player_up[player] = up = 1;
-        } else if ((HubPads[player].left & g_unk0095f744) != 0 ||
-                   (HubPads[player].pressed & g_unk0095f744) != 0) {
+        } else if ((GamePad[player].left_pressed & g_unk0095f744) != 0 ||
+                   (GamePad[player].buttons_pressed & g_unk0095f744) != 0) {
           player_down[player] = down = 1;
-        } else if ((HubPads[player].left & g_unk0095f748) != 0 ||
-                   (HubPads[player].pressed & g_unk0095f748) != 0) {
+        } else if ((GamePad[player].left_pressed & g_unk0095f748) != 0 ||
+                   (GamePad[player].buttons_pressed & g_unk0095f748) != 0) {
           player_left[player] = left = 1;
-        } else if ((HubPads[player].left & g_unk0095f74c) != 0 ||
-                   (HubPads[player].pressed & g_unk0095f74c) != 0) {
+        } else if ((GamePad[player].left_pressed & g_unk0095f74c) != 0 ||
+                   (GamePad[player].buttons_pressed & g_unk0095f74c) != 0) {
           player_right[player] = right = 1;
         }
       }

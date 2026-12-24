@@ -2159,11 +2159,7 @@ SCSlot *SuperCarry_FindCoopCarryByObj(void *obj);
 extern u16 g_unk00961984;
 f32 AnimSpeedZ(void *model, i32 animation);
 
-struct SuperCarryPad {
-  u8 pad0[0x26];
-  u16 angle;
-  f32 magnitude;
-};
+#include "gamepads_unk.h"
 
 static __forceinline i32 SuperCarry_Walk(GameObject_s *obj, u16 angle,
                                          f32 speed) {
@@ -2199,9 +2195,10 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
             return SuperCarry_Walk(obj, NuAtan2D(d.x, d.z), half);
           } else {
             OF(obj, nuvec_s, 0x1440).x =
-                NuSinApprox(OF(obj, SuperCarryPad *, 0x112c)->angle) * half;
+                NuSinApprox(OF(obj, GAMEPAD_s *, 0x112c)->input_angle) * half;
             OF(obj, nuvec_s, 0x1440).z =
-                NuSinApprox(OF(obj, SuperCarryPad *, 0x112c)->angle + 0x4000) *
+                NuSinApprox(OF(obj, GAMEPAD_s *, 0x112c)->input_angle +
+                            0x4000) *
                 half;
             return 0;
           }
@@ -2219,7 +2216,7 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
           return SuperCarry_Walk(obj, NuAtan2D(-d.x, -d.z), half);
         } else if (s->f4 + 0.1f > dist) {
           return SuperCarry_Walk(obj, NuAtan2D(d.x, d.z), half);
-        } else if (OF(other, SuperCarryPad *, 0x112c)->magnitude == 0.0f) {
+        } else if (OF(other, GAMEPAD_s *, 0x112c)->input_magnitude == 0.0f) {
           OF(obj, nuvec_s, 0x1440).x = 0.0f;
           OF(obj, nuvec_s, 0x1440).y = 0.0f;
           OF(obj, nuvec_s, 0x1440).z = 0.0f;
@@ -2261,7 +2258,7 @@ i32 FUN_00644dc0(GameObject_s *obj, f32 speed, u16 target) {
     }
   } else if (s != NULL && s->b1 != 0 && !(OF(obj, u8, 0x1fc) & 0x80)) {
     void *other = s->p[obj == s->p[0]];
-    if (OF(other, SuperCarryPad *, 0x112c)->magnitude != 0.0f) {
+    if (OF(other, GAMEPAD_s *, 0x112c)->input_magnitude != 0.0f) {
       OF(obj, nuvec_s, 0x1440) = OF(other, nuvec_s, 0x1440);
     }
   }

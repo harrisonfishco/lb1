@@ -772,7 +772,7 @@ extern i32 g_unk009ccf04;
 extern i32 g_unk00a28b4c, g_unk00a28b50;
 extern f32 g_unk00a95fe0;
 extern f32 g_unk009cd0b4;
-extern u32 g_unk00a963f0;
+#include "../gameapi/gamepads_unk.h"
 extern volatile i32 g_unk00944098;
 extern void FUN_006cf0c0(void *cutscene);
 extern void instNuGCutSceneStart(void *cutscene);
@@ -827,8 +827,8 @@ void Unk_004f5740(f32 a, f32 b) {
       g_unk009cd0b8 = 7;
     } else if (g_unk009ccf60 >= g_unk00944198) {
       g_unk009cd0b4 = g_unk009cd0b4 + g_unk00a95fe0;
-      if ((g_unk00a96390 & g_unk0095f750) != 0 ||
-          (g_unk00a963f0 & g_unk0095f750) != 0) {
+      if ((GamePad[0].buttons_pressed & g_unk0095f750) != 0 ||
+          (GamePad[1].buttons_pressed & g_unk0095f750) != 0) {
         FUN_006d1200(g_unk009ccf0c);
         g_unk009cd0b8 = 7;
         music_man.StopAll(0);
@@ -2360,7 +2360,6 @@ void Unk_004f7d80(i32 show_legal) {
   g_unk00944098 = 1;
 }
 
-struct Unk004b3560Pad;
 struct TIMER;
 struct MENU;
 struct APIOBJECTSYS_s;
@@ -2375,7 +2374,7 @@ BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 void NuFrameBegin(void);
 f32 NuFrameEnd(void);
 void ReadPads(void);
-void FUN_004b3560(Unk004b3560Pad *pad, i32 check_buttons);
+void FUN_004b3560(GAMEPAD_s *pad, i32 check_buttons);
 void UpdateTimer(TIMER *timer);
 void NuSound3Update();
 void __fastcall NuMusic_Process_005380f0(NuMusic *music, f32 delta);
@@ -2405,8 +2404,6 @@ extern SpecialMtx g_unk009696f0; // identity
 extern i32 g_unk00ab0950;
 // GLOBAL: LEGOBATMAN 0x00a97ba8
 extern i32 g_unk00a97ba8;
-// GLOBAL: LEGOBATMAN 0x00a96388
-extern Unk004b3560Pad g_unk00a96388;
 // GLOBAL: LEGOBATMAN 0x00a95ff8
 extern f32 g_unk00a95ff8;
 // GLOBAL: LEGOBATMAN 0x00ad6974
@@ -2493,7 +2490,7 @@ void FUN_004f84b0(void) {
       NuFrameBegin();
       g_unk00a97ba8 = 1;
       ReadPads();
-      FUN_004b3560(&g_unk00a96388, 0);
+      FUN_004b3560(GamePad, 0);
       Unk_004f5740(legal_time, logo_time);
       if (g_unk009ccedc != NULL && legal_time >= Unk_004f4e70(5.0f) &&
           logo_time >= Unk_004f4e70(4.0f) &&

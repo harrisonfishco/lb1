@@ -835,9 +835,7 @@ i32 FUN_0042e010(Unk0042Obj *object) {
   return 0;
 }
 
-struct Unk42e280Pad {
-  u8 pad[0x60];
-};
+#include "../gameapi/gamepads_unk.h"
 struct Unk42e280Slot {
   u8 b0;
   u8 pad[19];
@@ -852,7 +850,7 @@ struct Unk42e280Obj {
   char pad3[0x9db - 0x258];
   u8 f9db;
   char pad4[0x112c - 0x9dc];
-  Unk42e280Pad *f112c;
+  GAMEPAD_s *f112c;
   char pad5[0x1278 - 0x1130];
   f32 f1278;
   char pad6[0x1304 - 0x127c];
@@ -866,7 +864,6 @@ struct Unk42e280Obj {
 extern Unk42e280Obj *g_unk00ab3960[8];
 extern Unk42e280Slot g_unk00ab3660[8];
 extern u8 g_unk00aca818[2];
-extern Unk42e280Pad g_unk00a96388[];
 extern i32 g_unk00ab0938;
 extern void *g_unk0095f624;
 extern "C" void NuPadSetStatus(i32 slot, i32 state);
@@ -886,7 +883,7 @@ void FUN_0042e280(i32 player, i32 resume, i32 quiet, i32 unused) {
   Unk42e280Obj *o = g_unk00ab3960[player];
   if (o != 0) {
     if (quiet == 0) {
-      NuPadSetStatus(o->f112c - g_unk00a96388, 0);
+      NuPadSetStatus(o->f112c - GamePad, 0);
       GameAudio_PlaySfx(0x30, &o->pos80, 0, 0);
     }
     ReleaseTakeOver(o, 1);

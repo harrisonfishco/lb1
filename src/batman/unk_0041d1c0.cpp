@@ -1435,9 +1435,9 @@ extern u16 g_unk00acb6a0[2]; // Hub_PadAngle
 // GLOBAL: LEGOBATMAN 0x00acb6b4
 extern f32 g_unk00acb6b4[2]; // Hub_PadSpeed
 struct PlayerObj005a2b30;
-struct GAMEPAD;
+struct GAMEPAD_s;
 f32 FUN_005a2b30(PlayerObj005a2b30 *object);
-i32 GamePad_Waggle(GAMEPAD *pad);
+i32 GamePad_Waggle(GAMEPAD_s *pad);
 i32 GetUnk0093618c();
 NUANG NuAngSub(NUANG a, NUANG b);
 extern "C" f32 NuFsqrt(f32 f);
@@ -1598,7 +1598,7 @@ void MovePlayer(GameObject_s *obj) {
         if (pad->input_magnitude > 0.0f) {
           pad->input_angle = NuAtan2D(pad->input_direction_z, input.z);
         }
-        pad->waggle = GamePad_Waggle((GAMEPAD *)object->pad);
+        pad->waggle = GamePad_Waggle((GAMEPAD_s *)object->pad);
         pad->waggle_magnitude = (char *)object == g_unk00ab3960[0] ||
                                         (char *)object == g_unk00ab3960[1]
                                     ? FUN_005a2b30((PlayerObj005a2b30 *)object)

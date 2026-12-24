@@ -421,11 +421,7 @@ void NextStatusStage(StatusPacket64 *packet) {
 void AddToGoldBricks();
 extern i32 g_unk00ad12a8;
 
-struct PadSlot64cf80 {
-  void *pad;
-  char pad4[0x5c];
-};
-extern PadSlot64cf80 g_unk00a96388[];
+#include "gamepads_unk.h"
 extern char *Game_OptionsSave;
 extern double g_unk00850fd8;
 void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
@@ -445,10 +441,10 @@ void Unk_UpdateAllRumble() {
       } else {
         motor1 = 0;
       }
-      NuPadSetMotors(g_unk00a96388[player].pad,
+      NuPadSetMotors(GamePad[player].bound_pad,
                      packet->f3 > 0.0f || packet->b > 0, motor1);
     } else {
-      NuPadSetMotors(g_unk00a96388[player].pad, 0, 0);
+      NuPadSetMotors(GamePad[player].bound_pad, 0, 0);
     }
   }
 }
@@ -2656,16 +2652,6 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 void FUN_00650410(i32 a);
 void Unk_UpdateAllRumble();
 
-struct HubPad {
-  u32 pressed;
-  u8 pad4[4];
-  u32 stick;
-  u8 padc[0x54];
-};
-
-// GLOBAL: LEGOBATMAN 0x00a96390
-extern HubPad HubPads[2];
-
 struct StatusArea650df0 {
   u8 pad0[4];
   u16 id;
@@ -2705,13 +2691,13 @@ void FUN_00650df0(void) {
           if (g_unk00ad1958[player] == 0) {
             continue;
           }
-          if ((HubPads[player].pressed & g_unk0095f778) != 0) {
+          if ((GamePad[player].buttons_pressed & g_unk0095f778) != 0) {
             select = 1;
-          } else if ((HubPads[player].stick & g_unk0095f740) != 0 ||
-                     (HubPads[player].pressed & g_unk0095f740) != 0) {
+          } else if ((GamePad[player].left_pressed & g_unk0095f740) != 0 ||
+                     (GamePad[player].buttons_pressed & g_unk0095f740) != 0) {
             up = 1;
-          } else if ((HubPads[player].stick & g_unk0095f744) != 0 ||
-                     (HubPads[player].pressed & g_unk0095f744) != 0) {
+          } else if ((GamePad[player].left_pressed & g_unk0095f744) != 0 ||
+                     (GamePad[player].buttons_pressed & g_unk0095f744) != 0) {
             down = 1;
           }
         }
@@ -2763,8 +2749,8 @@ void FUN_00650df0(void) {
         &((StatusArea650df0 *)g_unk00ad11c0)->id != NULL &&
         g_unk00ad19d0 == ((StatusArea650df0 *)g_unk00ad11c0)->id)) {
     u32 button = Text_Language == 0 ? g_unk0095f778 : g_unk0095f728;
-    if ((g_unk00ad1958[0] != 0 && (HubPads[0].pressed & button) != 0) ||
-        (g_unk00ad1958[1] != 0 && (HubPads[1].pressed & button) != 0) ||
+    if ((g_unk00ad1958[0] != 0 && (GamePad[0].buttons_pressed & button) != 0) ||
+        (g_unk00ad1958[1] != 0 && (GamePad[1].buttons_pressed & button) != 0) ||
         (g_unk00ad1964 & 2) != 0) {
       if ((g_unk00ad1964 & 0x2000) == 0) {
         stage = (StatusStage650df0 *)g_unk00ad19e0;

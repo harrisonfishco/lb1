@@ -2,6 +2,7 @@
 // copies (the functions after them are not matched yet).
 
 #include "../gameapi/gameapi_types.h"
+#include "../gameapi/gamepads_unk.h"
 #include "../gameapi/menu_unk.h"
 #include "../nu2api/nucore/numem.h"
 #include "../nu2api/nucore/nustring.h"
@@ -160,7 +161,7 @@ void FUN_004b1c60() {
     NuKeyboard_db(0x40);
     NuKeyboard_db(0x41);
     NuKeyboard_db(0x42);
-    i32 v = g_unk00a96390;
+    i32 v = GamePad[0].buttons_pressed;
     if (v != 0) {
       for (i = 14; i > 0; i--) {
         g_unk009cadf0[i] = g_unk009cadf0[i - 1];
@@ -709,23 +710,6 @@ void MenuEnterNewGame(MENU *menu) {
   }
 }
 
-struct Unk004b2f10Device {
-  i32 device;
-  char pad4[0x80 - 0x4];
-  u8 flags_80; // 0x80
-};
-struct Unk004b3560Pad {
-  Unk004b2f10Device *bound; // 0x0
-  u32 held;                 // 0x4
-  u32 pressed;              // 0x8
-  u32 alternate_held;       // 0xc
-  u32 alternate_pressed;    // 0x10
-  char pad14[0x24 - 0x14];
-  u8 input_ready; // 0x24
-  char pad25[0x60 - 0x25];
-};
-// GLOBAL: LEGOBATMAN 0x00a96388
-extern Unk004b3560Pad g_unk00a96388[2];
 struct Unk004b3560Progress {
   u8 active;
   u8 pad01[0x14 - 0x1];
@@ -810,19 +794,19 @@ void FUN_004b2f10(MENU *menu) {
   }
 
   for (i32 player = 0; player < 2; ++player) {
-    if ((g_unk00a96388[player].held & g_unk0095f724) != 0) {
-      NuPadUnk006d57e0(g_unk00a96388[player].bound->device, 1);
+    if ((GamePad[player].buttons_held & g_unk0095f724) != 0) {
+      NuPadUnk006d57e0(GamePad[player].bound_pad->device, 1);
     }
-    if (g_unk00a96388[player].input_ready == 0 ||
-        (g_unk00a96388[player].bound->flags_80 & 4) == 0) {
+    if (GamePad[player].input_ready == 0 ||
+        (GamePad[player].bound_pad->flags & 4) == 0) {
       g_unk00ab365eProgress[player].active = 0;
-    } else if ((g_unk00a96388[player].held &
+    } else if ((GamePad[player].buttons_held &
                 (g_unk0095f740 | g_unk0095f744 | g_unk0095f748 | g_unk0095f74c |
                  g_unk0095f724 | g_unk0095f728 | g_unk0095f72c | g_unk0095f730 |
                  g_unk0095f734 | g_unk0095f738 | g_unk0095f73c)) != 0 ||
-               (g_unk00a96388[player].alternate_held &
-                (g_unk0095f740 | g_unk0095f744 | g_unk0095f748 |
-                 g_unk0095f74c)) != 0) {
+               (GamePad[player].left_held & (g_unk0095f740 | g_unk0095f744 |
+                                             g_unk0095f748 | g_unk0095f74c)) !=
+                   0) {
       g_unk00ab365eProgress[player].active = 1;
     }
   }
@@ -966,7 +950,7 @@ struct Unk004b3560Player {
   u32 flags_1f8; // 0x1f8
   u32 flags_1fc; // 0x1fc
   char pad200[0x112c - 0x200];
-  Unk004b3560Pad *pad; // 0x112c
+  GAMEPAD_s *pad; // 0x112c
 };
 typedef struct LANGUAGEDATA_s {
   i32 language;
@@ -1047,7 +1031,7 @@ i32 FUN_006bfaf0(u32 held, u32 pressed, u32 alternate_held,
                  u32 start, u32 back);
 
 // FUNCTION: LEGOBATMAN 0x004b3560
-void FUN_004b3560(Unk004b3560Pad *pad, i32 check_buttons) {
+void FUN_004b3560(GAMEPAD_s *pad, i32 check_buttons) {
   MENU *menu;
   i32 menu_id = GetMenuID();
   i32 menu_active;
@@ -1082,7 +1066,7 @@ void FUN_004b3560(Unk004b3560Pad *pad, i32 check_buttons) {
   previous_menu = menu->menu;
   both_pads = 0;
   if ((g_unk00ab093c != 0 || g_unk00ab0940 != 0) && pause_i_pad != -1) {
-    pad = &g_unk00a96388[pause_i_pad];
+    pad = &GamePad[pause_i_pad];
   } else if (g_unk00960894 == 0) {
     both_pads = 1;
   } else if (menu_id != -1 &&
@@ -1095,12 +1079,12 @@ void FUN_004b3560(Unk004b3560Pad *pad, i32 check_buttons) {
               g_unk00ab3960[1] != 0 &&
               (g_unk00ab3960[1]->flags_1fc & 0x80) != 0)) {
     both_pads = 1;
-  } else if (pad == &g_unk00a96388[0]) {
+  } else if (pad == &GamePad[0]) {
     if (*(i32 *)(g_unk00960894 + 0x12c) == g_unk00aca8c0) {
       first_active = g_unk00ab365eProgress[0].active;
       second_active = g_unk00ab365eProgress[1].active;
       if (second_active != 0 && first_active == 0) {
-        pad = &g_unk00a96388[1];
+        pad = &GamePad[1];
       }
     } else if (g_unk00ab3960[0] != 0 && g_unk00ab3960[1] != 0) {
       first_active = (g_unk00ab3960[0]->flags_1fc >> 7) & 1;
@@ -1148,18 +1132,16 @@ void FUN_004b3560(Unk004b3560Pad *pad, i32 check_buttons) {
       alternate_pressed = 0;
       alternate_held = 0;
     } else if (both_pads != 0) {
-      held = g_unk00a96388[0].held | g_unk00a96388[1].held;
-      pressed = g_unk00a96388[0].pressed | g_unk00a96388[1].pressed;
-      alternate_held =
-          g_unk00a96388[0].alternate_held | g_unk00a96388[1].alternate_held;
-      alternate_pressed = g_unk00a96388[0].alternate_pressed |
-                          g_unk00a96388[1].alternate_pressed;
+      held = GamePad[0].buttons_held | GamePad[1].buttons_held;
+      pressed = GamePad[0].buttons_pressed | GamePad[1].buttons_pressed;
+      alternate_held = GamePad[0].left_held | GamePad[1].left_held;
+      alternate_pressed = GamePad[0].left_pressed | GamePad[1].left_pressed;
     } else {
-      Unk004b3560Pad *input = pad;
-      held = input->held;
-      pressed = input->pressed;
-      alternate_held = input->alternate_held;
-      alternate_pressed = input->alternate_pressed;
+      GAMEPAD_s *input = pad;
+      held = input->buttons_held;
+      pressed = input->buttons_pressed;
+      alternate_held = input->left_held;
+      alternate_pressed = input->left_pressed;
     }
     previous_item = menu->selected_item;
     previous_column = menu->selected_item_column;
@@ -1373,7 +1355,7 @@ void FUN_004b3d60(MENU *menu) {
 
 struct Unk004b3e80Player {
   char pad0[0x112c];
-  Unk004b3560Pad *pad; // 0x112c
+  GAMEPAD_s *pad; // 0x112c
   char pad1130[0x1410 - 0x1130];
   u32 flags_1410; // 0x1410
 };
@@ -1422,7 +1404,7 @@ void FUN_004b3e80(MENU *menu) {
     if (item == drop_item) {
       i32 player = -1;
       for (i32 i = 0; i < 8; ++i) {
-        if (Player[i] && Player[i]->pad == &g_unk00a96388[pause_i_pad]) {
+        if (Player[i] && Player[i]->pad == &GamePad[pause_i_pad]) {
           player = i;
         }
         if (Player[i]) {

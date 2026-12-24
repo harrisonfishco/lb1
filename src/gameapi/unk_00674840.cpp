@@ -54,11 +54,8 @@ extern i32 (*g_unk00ad2a48)(void);
 extern f32 g_unk00ad2a4c;
 extern i32 g_unk00a28b4c;
 
-struct HubPadSlot {
-  char *pad;
-  char pad4[0x5c];
-};
-extern HubPadSlot g_unk00a96388[2];
+#include "gamepads_unk.h"
+
 extern i32 Paused;
 
 struct MovieFrameData {
@@ -92,8 +89,8 @@ i32 FUN_00674960(void) {
     skipped = 1;
     g_unk00ad2a44 = 1;
   }
-  pads[0] = g_unk00a96388[0].pad;
-  pads[1] = g_unk00a96388[1].pad;
+  pads[0] = (char *)GamePad[0].bound_pad;
+  pads[1] = (char *)GamePad[1].bound_pad;
   frame.frame_time = g_unk00ad2a4c;
   frame.paused = Paused;
   frame.pads = pads;

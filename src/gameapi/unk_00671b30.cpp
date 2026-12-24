@@ -1058,7 +1058,7 @@ struct Cls00674140 {
 void PlaySfx(char *name, nuvec_s *position);
 void NewBuzzFrames(void *pad, i32 frames, i32 a);
 void FUN_00611850(i32 x, i32 y);
-extern void *g_unk00a96388[];
+#include "gamepads_unk.h"
 struct Ent00673ef0 {
   char pad0[0x3a];
   u8 b3a;
@@ -1470,7 +1470,7 @@ void Cls00673ef0::RandomizeCharacter(i32 i) {
   } else {
     j = i;
   }
-  NewBuzzFrames(g_unk00a96388[j * 24], 1, 0);
+  NewBuzzFrames(GamePad[j].bound_pad, 1, 0);
   i32 k = 0;
   do {
     i32 n = p4->cnt[k];
@@ -1717,9 +1717,8 @@ void Cls00674420::Fn() {
   g_unk00ad29f4[1] = 0.0f;
   g_unk00ad29f4[0] = 0.0f;
   for (i32 k = 0; k < 2; k++) {
-    u32 *p = (u32 *)&g_unk00a96388[2] + k * 0x18;
-    u32 b = p[-1] | p[1];
-    u32 a = p[2] | p[0];
+    u32 b = GamePad[k].left_held | GamePad[k].buttons_held;
+    u32 a = GamePad[k].left_pressed | GamePad[k].buttons_pressed;
     i32 sl = Unk_Slot00674420(k, f7c);
     if (Customiser_GetSlotState_00610300(sl) == 0) {
       f74[sl] = 0.0f;
@@ -1734,12 +1733,12 @@ void Cls00674420::Fn() {
         ((Cls00674140 *)this)->Fn(sl, -1);
       } else if ((a & g_unk0095f74c) != 0 || (b & g_unk0095f74c) != 0) {
         ((Cls00674140 *)this)->Fn(sl, 1);
-      } else if ((g_unk0095f778 & p[0]) != 0) {
+      } else if ((g_unk0095f778 & GamePad[k].buttons_pressed) != 0) {
         ((Cls00674010 *)this)->Fn(sl);
-      } else if ((held & p[0]) != 0 &&
+      } else if ((held & GamePad[k].buttons_pressed) != 0 &&
                  Customiser_GetSlotState_00610300(sl) == 0 && f6c[sl] == 0.0f) {
         fc8[sl] = 1;
-      } else if ((p[0] & g_unk0095f77c) != 0) {
+      } else if ((GamePad[k].buttons_pressed & g_unk0095f77c) != 0) {
         if (Customiser_GetSlotState_00610300(sl) == 1) {
           FUN_0060ff20(sl, 0);
         } else {

@@ -2262,12 +2262,7 @@ void FUN_0047d990(Unk47e300State *stage, Unk47d990Packet *packet, i32 current) {
   }
 }
 
-struct HubPad { // size 0x60
-  u32 pressed;
-  u32 unk4;
-  u32 left;
-  u32 rest[21];
-};
+#include "../gameapi/gamepads_unk.h"
 struct Unk47e030Area {
   u8 pad0[0x7c];
   u8 flags; // 0x7c
@@ -2291,8 +2286,6 @@ struct Unk47e030Save {
   u8 pad1[11];
 };
 
-// GLOBAL: LEGOBATMAN 0x00a96390
-extern HubPad HubPads[2];
 // GLOBAL: LEGOBATMAN 0x0095f740
 extern u32 g_unk0095f740;
 // GLOBAL: LEGOBATMAN 0x0095f744
@@ -2313,9 +2306,9 @@ void FUN_0047e030(Unk47e300State *ctx, Unk47e030Packet *packet, f32 elapsed) {
     if (ctx->time >= 0.5f) {
       for (i32 i = 0;
            i < 2 && selected == 0 && moved_up == 0 && moved_down == 0; i++) {
-        HubPad *pad = &HubPads[i];
+        GAMEPAD_s *pad = &GamePad[i];
         if (packet->active[i] != 0) {
-          if (pad->pressed & g_unk0095f778) {
+          if (pad->buttons_pressed & g_unk0095f778) {
             selected = 1;
           } else if ((!(packet->flags & 0x40) && (packet->flags & 8) &&
                       (packet->next_area == -1 ||
@@ -2325,13 +2318,14 @@ void FUN_0047e030(Unk47e300State *ctx, Unk47e030Packet *packet, f32 elapsed) {
                                .complete != 0)) ||
                      (packet->flags & 0x100) || packet->challenge != 0 ||
                      packet->mission != 0) {
-            if (g_unk00ad1884 > 0 && ((pad->left & g_unk0095f740) ||
-                                      (pad->pressed & g_unk0095f740))) {
+            if (g_unk00ad1884 > 0 && ((pad->left_pressed & g_unk0095f740) ||
+                                      (pad->buttons_pressed & g_unk0095f740))) {
               GameAudio_PlaySfx(0x42, NULL, 0, 0);
               g_unk00ad1884--;
               moved_up = 1;
-            } else if (g_unk00ad1884 < 1 && ((pad->left & g_unk0095f744) ||
-                                             (pad->pressed & g_unk0095f744))) {
+            } else if (g_unk00ad1884 < 1 &&
+                       ((pad->left_pressed & g_unk0095f744) ||
+                        (pad->buttons_pressed & g_unk0095f744))) {
               GameAudio_PlaySfx(0x42, NULL, 0, 0);
               g_unk00ad1884++;
               moved_down = 1;

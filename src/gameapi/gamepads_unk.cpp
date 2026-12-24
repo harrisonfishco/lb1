@@ -242,11 +242,7 @@ static f32 NuCosApprox(i32 angle);
 
 typedef struct nupad_s nupad_s;
 
-typedef struct GAMEPAD_s {
-  nupad_s *pad;
-  u8 pad4[0x26 - 4];
-  u16 input_angle; // 0x26
-} GAMEPAD_s;
+#include "gamepads_unk.h"
 
 struct GruntCharacterData_s;
 
@@ -1430,8 +1426,8 @@ void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32) {
   for (i32 i = 0; i < 8; i++) {
     GameObject_s *object = Player[i];
     if (object != 0 && (object->flags_low & 0x80)) {
-      if (object->pad_gamepad->pad != 0) {
-        NuSoundAddRumble(object->pad_gamepad->pad, duration,
+      if ((nupad_s *)object->pad_gamepad->bound_pad != 0) {
+        NuSoundAddRumble((nupad_s *)object->pad_gamepad->bound_pad, duration,
                          (i32)(strength * 255.0f), 0.0f, strength);
       }
     }
@@ -1446,8 +1442,8 @@ f32 NuSinUnk005a2970(i32 angle);
 // FUNCTION: LEGOBATMAN 0x005a2e70
 void PlayerRumblePulse(GameObject_s *object) {
   if (object != 0 && (object->flags_low & 0x80)) {
-    NewRumble(object->pad_gamepad->pad, 1.0f, 0);
-    nupad_s *pad = object->pad_gamepad->pad;
+    NewRumble((nupad_s *)object->pad_gamepad->bound_pad, 1.0f, 0);
+    nupad_s *pad = (nupad_s *)object->pad_gamepad->bound_pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 0.1f, 0, 0.0f, 0.0f);
     }
@@ -1457,8 +1453,8 @@ void PlayerRumblePulse(GameObject_s *object) {
 // FUNCTION: LEGOBATMAN 0x005a2ed0
 void KillRumble(GameObject_s *object) {
   if (object != 0 && (object->flags_low & 0x80)) {
-    NewRumble(object->pad_gamepad->pad, 0.5f, 0);
-    nupad_s *pad = object->pad_gamepad->pad;
+    NewRumble((nupad_s *)object->pad_gamepad->bound_pad, 0.5f, 0);
+    nupad_s *pad = (nupad_s *)object->pad_gamepad->bound_pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 2.0 / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -1468,8 +1464,8 @@ void KillRumble(GameObject_s *object) {
 // FUNCTION: LEGOBATMAN 0x005a2f40
 void HitRumble(GameObject_s *object) {
   if (object != 0 && (object->flags_low & 0x80)) {
-    NewRumble(object->pad_gamepad->pad, 0.25f, 0);
-    nupad_s *pad = object->pad_gamepad->pad;
+    NewRumble((nupad_s *)object->pad_gamepad->bound_pad, 0.25f, 0);
+    nupad_s *pad = (nupad_s *)object->pad_gamepad->bound_pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 1.0f / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -1479,8 +1475,8 @@ void HitRumble(GameObject_s *object) {
 // FUNCTION: LEGOBATMAN 0x005a2fb0
 void TakeHitRumble(GameObject_s *object) {
   if (object != 0 && (object->flags_low & 0x80)) {
-    NewRumble(object->pad_gamepad->pad, 0.5f, 0);
-    nupad_s *pad = object->pad_gamepad->pad;
+    NewRumble((nupad_s *)object->pad_gamepad->bound_pad, 0.5f, 0);
+    nupad_s *pad = (nupad_s *)object->pad_gamepad->bound_pad;
     if (pad != 0) {
       NuSoundAddRumble(pad, 1.0f / DEFAULTFPS, 0, 0.0f, 0.0f);
     }
@@ -1502,7 +1498,7 @@ void ConstantRumble(GameObject_s *object, float strength, float phase) {
   strength = weight * strength;
   if (object != 0) {
     if (object->flags_low & 0x80)
-      NewRumble(object->pad_gamepad->pad, strength, 0);
+      NewRumble((nupad_s *)object->pad_gamepad->bound_pad, strength, 0);
   } else {
     NewRumbleAllPlayers(strength, 0.0f, 0, 0);
   }
@@ -1534,38 +1530,6 @@ i32 ReadPad(i32 port);
 
 i32 GetMenuID();
 
-struct InputAllowedPadFlags_s {
-  u8 pad00[0x70];
-  u32 digital_buttons; // 0x70
-  u8 pad74[0x78 - 0x74];
-  u32 digital_buttons_pressed; // 0x78
-  u8 pad7c[0x80 - 0x7c];
-  u32 flags; // 0x80
-  u8 pad84[0x90 - 0x84];
-  u8 analog_right_x; // 0x90
-  u8 analog_right_y; // 0x91
-  u8 analog_left_x;  // 0x92
-  u8 analog_left_y;  // 0x93
-};
-
-struct InputAllowedPlayer_s {
-  InputAllowedPadFlags_s *pad; // 0x00
-  u32 buttons_held;            // 0x04
-  u32 buttons_pressed;         // 0x08
-  u32 left_held;               // 0x0c
-  u32 left_pressed;            // 0x10
-  u32 left_previous;           // 0x14
-  u32 right_held;              // 0x18
-  u32 right_pressed;           // 0x1c
-  u32 right_previous;          // 0x20
-  u8 active;                   // 0x24
-  u8 pad25[0x28 - 0x25];
-  f32 f28; // 0x28
-  u8 pad2c[0x60 - 0x2c];
-};
-
-// GLOBAL: LEGOBATMAN 0x00a96388
-extern InputAllowedPlayer_s g_unk00a96388[];
 // GLOBAL: LEGOBATMAN 0x00963088
 extern i32 g_unk00963088;
 // GLOBAL: LEGOBATMAN 0x00963094
@@ -1574,8 +1538,8 @@ extern i32 g_unk00963094;
 // FUNCTION: LEGOBATMAN 0x005a3100
 i32 GamePad_InputAllowed(i32 player, i32 check_active) {
   i32 menu = GetMenuID();
-  if (!check_active || g_unk00a96388[player].active) {
-    if (!(g_unk00a96388[player].pad->flags & 4)) {
+  if (!check_active || GamePad[player].input_ready) {
+    if (!(GamePad[player].bound_pad->flags & 4)) {
       if (g_unk00963088 == -1 || menu != g_unk00963088) {
         if (g_unk00963094 == -1 || menu != g_unk00963094) {
           return 1;
@@ -1615,9 +1579,9 @@ void FUN_005a3160(i32 pad, PlrView *plr) {
     return;
   i32 menu = GetMenuID();
 
-  if (g_unk00a96388[pad].active == 0)
+  if (GamePad[pad].input_ready == 0)
     return;
-  if ((g_unk00a96388[pad].pad->flags & 4) != 0)
+  if ((GamePad[pad].bound_pad->flags & 4) != 0)
     return;
   if (g_unk00963088 != -1 && menu == g_unk00963088)
     return;
@@ -1650,7 +1614,7 @@ extern i32 g_unk00ab3988;
 // GLOBAL: LEGOBATMAN 0x00aca8c0
 extern LEVELDATA_s *g_unk00aca8c0;
 // GLOBAL: LEGOBATMAN 0x00a97ba4
-extern InputAllowedPadFlags_s *g_unk00a97ba4;
+extern FRAME_PAD *g_unk00a97ba4;
 // GLOBAL: LEGOBATMAN 0x0095f724
 extern u32 g_unk0095f724;
 // GLOBAL: LEGOBATMAN 0x0095f740
@@ -1678,8 +1642,8 @@ i32 Unk_005a3280(void) { return 0; }
 // from saga-pc legoapi/gamepads.cpp
 // FUNCTION: LEGOBATMAN 0x005a3290
 i32 ReadPad(i32 port) {
-  InputAllowedPlayer_s *gamepad = &g_unk00a96388[port];
-  InputAllowedPadFlags_s *pad = gamepad->pad;
+  GAMEPAD_s *gamepad = &GamePad[port];
+  FRAME_PAD *pad = gamepad->bound_pad;
   WORLDINFO_s *world = WorldInfo_CurrentlyActive();
   i32 mode;
   f32 axis_x;
@@ -1707,7 +1671,7 @@ i32 ReadPad(i32 port) {
   gamepad->right_pressed = 0;
   gamepad->buttons_held = 0;
   gamepad->buttons_pressed = 0;
-  if (pad == 0 || GamePadReadBackend((struct FRAME_PAD *)pad, 0) == 0) {
+  if (pad == 0 || GamePadReadBackend(pad, 0) == 0) {
     if (mode != 1) {
       mode = 0;
     }
@@ -1747,10 +1711,10 @@ i32 ReadPad(i32 port) {
       gamepad->right_pressed =
           (gamepad->right_previous ^ gamepad->right_held) & gamepad->right_held;
       gamepad->right_previous = gamepad->right_held;
-      gamepad->active = 1;
+      gamepad->input_ready = 1;
       gamepad->buttons_held = pad->digital_buttons;
       gamepad->buttons_pressed = pad->digital_buttons_pressed;
-      g_unk00a97ba4 = gamepad->pad;
+      g_unk00a97ba4 = gamepad->bound_pad;
     }
   }
   return mode;
@@ -1788,7 +1752,7 @@ struct DoInputPlayer {
   u8 pad258[0x9db - 0x258];
   i8 context; // 0x9db
   u8 pad9dc[0x112c - 0x9dc];
-  InputAllowedPlayer_s *gamepad; // 0x112c
+  GAMEPAD_s *gamepad; // 0x112c
   u8 pad1130[0x120c - 0x1130];
   f32 f120c; // 0x120c
   u8 pad1210[0x1534 - 0x1210];
@@ -1861,8 +1825,8 @@ void DoInput(WORLDINFO_s *world) {
     changed = PlayersDropInOut();
   }
   for (index = 0; index < 2; ++index) {
-    InputAllowedPlayer_s *gamepad = &g_unk00a96388[index];
-    InputAllowedPadFlags_s *pad = gamepad->pad;
+    GAMEPAD_s *gamepad = &GamePad[index];
+    FRAME_PAD *pad = gamepad->bound_pad;
     DoInputPlayer *player = (DoInputPlayer *)Player[index];
     f32 idle = 0.0f;
     if (g_unk00acb714 == 0 && (g_unk00ab39dc == -1 || g_unk00acb7a4 == 0) &&
@@ -1879,9 +1843,9 @@ void DoInput(WORLDINFO_s *world) {
             !(player->f120c > 0.0f) &&
             !(NuVecDist(&player->position, &player->previous, 0) / FRAMETIME >
               player->model->data->fb0 * 0.05f) &&
-            (input[index] == 0 ||
-             (gamepad->pad->digital_buttons == 0 && gamepad->left_held == 0 &&
-              player->gamepad->f28 == 0.0f))) {
+            (input[index] == 0 || (gamepad->bound_pad->digital_buttons == 0 &&
+                                   gamepad->left_held == 0 &&
+                                   player->gamepad->input_magnitude == 0.0f))) {
           idle = g_unk00ab399c[index] + FRAMETIME;
         }
       } else {
@@ -1935,7 +1899,7 @@ void DoInput(WORLDINFO_s *world) {
         g_unk00acb788 == 0 && g_unk00acb714 == 0 && MiniCutCam == 0 &&
         memcard_autosavestarted == 0 && !(memcard_autosavepostdelay > 0.0f) &&
         !(memcard_autosavepredelay > 0.0f) && PickupFlickerFrame > 0) {
-      PauseGame(player->gamepad - g_unk00a96388);
+      PauseGame(player->gamepad - GamePad);
       changed = 1;
     } else if ((Paused != 0 || NetPaused != 0) &&
                (pause_i_pad == -1 || index == pause_i_pad)) {
@@ -1966,9 +1930,6 @@ i32 Unk_00522300(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check);
 void Unk_0051fd20(void);
 i32 NuKeyboard_db(i32 key);
 extern i32 g_unk00ab0950;
-extern i32 g_unk00a9638c;
-extern i32 g_unk00a963ec;
-extern i32 g_unk00a963f0;
 extern i32 g_unk00a97ba8;
 
 // FUNCTION: LEGOBATMAN 0x005a39b0
@@ -1989,8 +1950,8 @@ i32 FUN_005a39b0(void) {
       pressed_device = 1;
     }
   }
-  if ((g_unk00a9638c & g_unk0095f750) != 0 || pressed_device != 0 ||
-      (g_unk00a963ec & g_unk0095f750) != 0) {
+  if ((GamePad[0].buttons_held & g_unk0095f750) != 0 || pressed_device != 0 ||
+      (GamePad[1].buttons_held & g_unk0095f750) != 0) {
     skipped = 1;
   }
   Unk_0051fd20();
@@ -2001,8 +1962,7 @@ i32 FUN_005a39b0(void) {
   }
   if (skipped != 0) {
     for (port = 0; port < 2; ++port) {
-      g_unk00a96388[port].buttons_held = g_unk00a96388[port].buttons_pressed =
-          0;
+      GamePad[port].buttons_held = GamePad[port].buttons_pressed = 0;
     }
   }
   return skipped;

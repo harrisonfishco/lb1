@@ -1852,10 +1852,7 @@ struct Unk004e0d90Player {
   char pad8c[0x1fc - 0x8c];
   u8 flags_1fc;
 };
-struct Unk004e0d90Pad {
-  i32 *bound_pad;
-  char pad4[0x5c];
-};
+#include "../gameapi/gamepads_unk.h"
 struct Unk004e0d90Level {
   char pad0[0x64];
   u32 flags; // 0x64
@@ -1927,8 +1924,6 @@ extern i32 g_unk00940f40;
 extern i32 g_unk009cac38;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOBATMAN 0x00a96388
-extern Unk004e0d90Pad g_unk00a96388[];
 // GLOBAL: LEGOBATMAN 0x0099e498
 extern char *g_unk0099e498;
 // GLOBAL: LEGOBATMAN 0x00aca8bc
@@ -2060,7 +2055,7 @@ void DrawPanel(void) {
   if (Player[0] != NULL && (PLAYER(Player[0])->flags_1fc & 0x80) != 0 &&
       GamePad_InputAllowed(0, 1) != 0 &&
       (LEVEL == NULL || (LEVEL->flags & 0xe0) == 0) && FUN_006c1050() == 0) {
-    removed_controller = *g_unk00a96388[0].bound_pad;
+    removed_controller = GamePad[0].bound_pad->device;
     NuSPrintf(first_text, g_unk0099e498, removed_controller + 1,
               removed_controller + 1);
     SmartTextEx(first_text, 0.0f, 0.5f, 1.0f, 0.4f, 0.4f, 0.4f, 0, 63, 127, 255,
@@ -2069,7 +2064,7 @@ void DrawPanel(void) {
   if (Player[1] != NULL && (PLAYER(Player[1])->flags_1fc & 0x80) != 0 &&
       GamePad_InputAllowed(1, 1) != 0 &&
       (LEVEL == NULL || (LEVEL->flags & 0xe0) == 0) && FUN_006c1050() == 0) {
-    removed_controller = *g_unk00a96388[1].bound_pad;
+    removed_controller = GamePad[1].bound_pad->device;
     NuSPrintf(second_text, g_unk0099e498, removed_controller + 1,
               removed_controller + 1);
     SmartTextEx(second_text, 0.0f, -0.5f, 1.0f, 0.4f, 0.4f, 0.4f, 0, 0, 255, 0,

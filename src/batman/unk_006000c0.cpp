@@ -156,31 +156,15 @@ void InteractiveDisplayManager::DumpLevel(WORLDINFO_s *world) {
     m_oSingleton.displays[i]->DumpLevel(world);
 }
 
-// Raw views for UpdateInputs.
-struct IDMPAD_s {
-  u8 pad00[0x70];
-  u32 held; // 0x70
-  u8 pad74[0x78 - 0x74];
-  u32 pressed; // 0x78
-  u8 pad7c[0x92 - 0x7c];
-  u8 analog_left_x; // 0x92
-  u8 analog_left_y; // 0x93
-};
+#include "../gameapi/gamepads_unk.h"
 
-struct IDMPLAYERPAD_s {
-  IDMPAD_s *pad; // 0x00
-  u8 pad04[0x24 - 4];
-  u8 active; // 0x24
-  u8 pad25[0x60 - 0x25];
-};
+// Raw view for UpdateInputs.
 
 struct IDMPLAYER_s {
   u8 pad000[0x1fc];
   u8 flags1fc; // 0x1fc
 };
 
-// GLOBAL: LEGOBATMAN 0x00a96388
-extern IDMPLAYERPAD_s g_unk00a96388[2];
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern IDMPLAYER_s *g_unk00ab3960[2];
 // GLOBAL: LEGOBATMAN 0x0095f740
@@ -202,15 +186,16 @@ void InteractiveDisplayManager::UpdateInputs() {
   f4c = f50 = 0.0f;
   i54 = i58 = 0;
   for (i32 i = 0; i < 2; i++) {
-    if (g_unk00a96388[i].active && g_unk00ab3960[i] &&
+    if (GamePad[i].input_ready && g_unk00ab3960[i] &&
         (g_unk00ab3960[i]->flags1fc & 0x80)) {
-      if (g_unk00a96388[i].pad->pressed & g_unk0095f778) {
+      if (GamePad[i].bound_pad->digital_buttons_pressed & g_unk0095f778) {
         i54 = 1;
-      } else if (g_unk00a96388[i].pad->pressed & g_unk0095f77c) {
+      } else if (GamePad[i].bound_pad->digital_buttons_pressed &
+                 g_unk0095f77c) {
         i58 = 1;
       } else {
-        f32 x = g_unk00a96388[i].pad->analog_left_x * 0.0078125 - 1.0;
-        f32 y = g_unk00a96388[i].pad->analog_left_y * 0.0078125 - 1.0;
+        f32 x = GamePad[i].bound_pad->analog_left_x * 0.0078125 - 1.0;
+        f32 y = GamePad[i].bound_pad->analog_left_y * 0.0078125 - 1.0;
         y *= -1.0;
         f32 ax = NuFabs(x);
         if (ax < deadzone)
@@ -218,15 +203,15 @@ void InteractiveDisplayManager::UpdateInputs() {
         f32 ay = NuFabs(y);
         if (ay < deadzone)
           y = 0.0f;
-        if (g_unk00a96388[i].pad->held & g_unk0095f740)
+        if (GamePad[i].bound_pad->digital_buttons & g_unk0095f740)
           f50 = f50 + 1.0f;
-        else if (g_unk00a96388[i].pad->held & g_unk0095f744)
+        else if (GamePad[i].bound_pad->digital_buttons & g_unk0095f744)
           f50 = f50 - 1.0f;
         else
           f50 = y + f50;
-        if (g_unk00a96388[i].pad->held & g_unk0095f748)
+        if (GamePad[i].bound_pad->digital_buttons & g_unk0095f748)
           f4c = f4c - 1.0f;
-        else if (g_unk00a96388[i].pad->held & g_unk0095f74c)
+        else if (GamePad[i].bound_pad->digital_buttons & g_unk0095f74c)
           f4c = f4c + 1.0f;
         else
           f4c = f4c + x;

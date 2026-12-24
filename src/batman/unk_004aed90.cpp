@@ -143,11 +143,7 @@ struct GameThings004afd60 {
   virtual void RenderThings(void *p);
 };
 
-struct Pad004aee90 {
-  void *bound_pad; // 0x0
-  u8 pad4[0x40 - 4];
-  u8 rumble[0x60 - 0x40]; // 0x40
-};
+#include "../gameapi/gamepads_unk.h"
 struct Object004aee90 {
   u8 pad0[0x19c];
   f32 lower_position[3]; // 0x19c
@@ -160,7 +156,7 @@ struct Object004aee90 {
   u8 pad24d[0xb88 - 0x24d];
   struct COINPACKET_s *coin_packet; // 0xb88
   u8 padb8c[0x112c - 0xb8c];
-  Pad004aee90 *pad; // 0x112c
+  GAMEPAD_s *pad; // 0x112c
   u8 pad1130[0x15b0 - 0x1130];
   i16 id; // 0x15b0
 };
@@ -306,7 +302,6 @@ struct NUCAMERA;
 struct CHEAT_s;
 struct Ai446990Sys;
 struct Ai447fb0System;
-struct Unk004b3560Pad;
 struct Unk431ac0Ctr;
 struct SockOwnerView;
 struct Unk5a08a0Obj;
@@ -361,8 +356,6 @@ extern MenuInfo004aee90 g_unk0099e4e0[];
 extern Mission004aee90 *g_unk00ad19e0;
 // GLOBAL: LEGOBATMAN 0x00ab3960
 extern Object004aee90 *Player[8];
-// GLOBAL: LEGOBATMAN 0x00a96388
-extern Pad004aee90 g_unk00a96388[2];
 // GLOBAL: LEGOBATMAN 0x00a28b4c
 extern i32 g_unk00a28b4c;
 // GLOBAL: LEGOBATMAN 0x009c59f0
@@ -440,7 +433,7 @@ void SetUnk009a7284(f32 v);
 void SetUnk009a6dd8(u16 v);
 void SetUnk029f3f84(i32 v);
 void FUN_006f1e80(NUCAMERA *cam);
-void FUN_004b3560(Unk004b3560Pad *pad, i32 check_buttons);
+void FUN_004b3560(GAMEPAD_s *pad, i32 check_buttons);
 void UpdateCoinPacket(COINPACKET_s *packet, i32 active, i32 player_index);
 void FUN_005836a0(i32 a);
 void rtlFrameUpdate(f32 frame_time);
@@ -701,15 +694,15 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
         for (i = 0; i < 2; ++i) {
           object = Player[i];
           if (object != 0 && object->active) {
-            PauseGame(object->pad - g_unk00a96388);
+            PauseGame(object->pad - GamePad);
             break;
           }
         }
       }
     }
   }
-  pads[0] = g_unk00a96388[0].bound_pad;
-  pads[1] = g_unk00a96388[1].bound_pad;
+  pads[0] = GamePad[0].bound_pad;
+  pads[1] = GamePad[1].bound_pad;
   packet.frame_time = FRAMETIME;
   packet.paused = Paused;
   packet.pads = pads;
@@ -749,7 +742,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     SetUnk029f3f84(1);
     pNuCam->mtx = GameCam->render_mtx;
     FUN_006f1e80((NUCAMERA *)pNuCam);
-    FUN_004b3560((Unk004b3560Pad *)g_unk00a96388, 1);
+    FUN_004b3560(GamePad, 1);
     for (i = 0; i < 2; ++i) {
       object = Player[i];
       if (object != 0) {
@@ -822,7 +815,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
       for (i = 0; i < 8; ++i) {
         object = Player[i];
         if (object != 0 && object->active && object->pad->bound_pad != 0) {
-          UpdateRumble((RUMBLE_PACKET_RESOURCE *)object->pad->rumble);
+          UpdateRumble(&object->pad->rumble);
         }
       }
     }
@@ -874,7 +867,7 @@ static __declspec(noinline) void NuMainUpdateFrame(World004afd60 *world,
     if (world->f53b4 != 0) {
       world->f53b4->Unk_00656db0();
     }
-    FUN_004b3560((Unk004b3560Pad *)g_unk00a96388, 1);
+    FUN_004b3560(GamePad, 1);
     FUN_005836a0(0);
     if (g_unk00acb714 == 0) {
       FUN_004396c0();

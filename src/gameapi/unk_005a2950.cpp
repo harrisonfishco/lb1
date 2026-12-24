@@ -22,75 +22,16 @@ void Unk_InlineUser_005a2950(f32 *v, f32 a, i32 i) {
 
 #include <stddef.h>
 
-// TCS layout, from saga-pc legoapi/legoapi_types.h
-typedef struct RUMBLE_PACKET_RESOURCE { // size 0x14
-
-  union { // size 0x4
-    u8 unknown_00[4];
-    f32 intensity;
-  }; // 0x00
-
-  f32 amount; // 0x04
-
-  union { // size 0x4
-    u8 unknown_08[4];
-    f32 decay_duration;
-  }; // 0x08
-
-  f32 duration; // 0x0c
-  u8 active;    // 0x10
-} RUMBLE_PACKET_RESOURCE;
-
-// TCS layout, from saga-pc legoapi/characters/motion/move.h
-typedef struct GAMEPAD {         // size 0x60
-  struct FRAME_PAD *bound_pad;   // 0x00
-  u32 buttons_held;              // 0x04
-  u32 buttons_pressed;           // 0x08
-  u32 left_held;                 // 0x0c
-  u32 left_pressed;              // 0x10
-  u32 left_previous;             // 0x14
-  u32 right_held;                // 0x18
-  u32 right_pressed;             // 0x1c
-  u32 right_previous;            // 0x20
-  u8 input_ready;                // 0x24
-  u8 input_mode;                 // 0x25
-  u16 input_angle;               // 0x26
-  f32 input_magnitude;           // 0x28
-  f32 input_direction_z;         // 0x2c
-  f32 input_direction_x;         // 0x30
-  f32 animation_input_magnitude; // 0x34
-  f32 previous_input_magnitude;  // 0x38
-  f32 waggle_magnitude;          // 0x3c
-
-  RUMBLE_PACKET_RESOURCE rumble; // 0x40
-
-  NUVEC *operator_data;     // 0x54
-  u16 previous_input_angle; // 0x58
-
-  union { // size 0x2
-    u16 runtime_flags;
-
-    struct {             // size 0x2
-      u16 allocated : 1; // 0x5a:0 (GamePad_Allocate)
-      u16 : 2;           // 0x5a:1
-      u16 waggle : 1;    // 0x5a:3 (GAMEPAD_WAGGLE)
-      u16 : 12;          // 0x5a:4
-    };
-  }; // 0x5a
-
-  u8 pad_5c[4]; // 0x5c
-} GAMEPAD;
-
-extern GAMEPAD GamePadStorage[64];
+#include "gamepads_unk.h"
 
 // from saga-pc legoapi/gamepads.cpp
 // FUNCTION: LEGOBATMAN 0x005a2a40
-GAMEPAD *GamePad_Allocate(void) {
+GAMEPAD_s *GamePad_Allocate(void) {
   i32 index;
   for (index = 0; index < 64; ++index) {
-    if ((GamePadStorage[index].runtime_flags & 1) == 0) {
-      GamePadStorage[index].runtime_flags |= 1;
-      return &GamePadStorage[index];
+    if ((GamePad[index].runtime_flags & 1) == 0) {
+      GamePad[index].runtime_flags |= 1;
+      return &GamePad[index];
     }
   }
   return NULL;
@@ -105,19 +46,19 @@ GAMEPAD *GamePad_Allocate(void) {
 void GamePads_Init(void) {
   i32 i;
 
-  memset(GamePadStorage, 0, sizeof(GamePadStorage));
-  GamePadStorage[0].bound_pad = Game_NuPad[0];
-  if (GamePadStorage[0].bound_pad != NULL) {
-    GamePadStorage[0].bound_pad->deadzone = 0x2a;
-    GamePadStorage[0].bound_pad->deadzone_max = 0x60;
-    GamePadStorage[0].bound_pad->button_threshold = 0x38;
+  memset(GamePad, 0, sizeof(GamePad));
+  GamePad[0].bound_pad = Game_NuPad[0];
+  if (GamePad[0].bound_pad != NULL) {
+    GamePad[0].bound_pad->deadzone = 0x2a;
+    GamePad[0].bound_pad->deadzone_max = 0x60;
+    GamePad[0].bound_pad->button_threshold = 0x38;
   }
 
-  GamePadStorage[1].bound_pad = Game_NuPad[1];
-  if (GamePadStorage[1].bound_pad != NULL) {
-    GamePadStorage[1].bound_pad->deadzone = 0x2a;
-    GamePadStorage[1].bound_pad->deadzone_max = 0x60;
-    GamePadStorage[1].bound_pad->button_threshold = 0x38;
+  GamePad[1].bound_pad = Game_NuPad[1];
+  if (GamePad[1].bound_pad != NULL) {
+    GamePad[1].bound_pad->deadzone = 0x2a;
+    GamePad[1].bound_pad->deadzone_max = 0x60;
+    GamePad[1].bound_pad->button_threshold = 0x38;
   }
 }
 
@@ -125,15 +66,9 @@ void GamePads_Init(void) {
 
 i32 RotDiff(u16 current, u16 target);
 
-struct PlayerData005a2b30 {
-  char pad0[0x25];
-  u8 b25;
-  u16 s26;
-  f32 f28;
-};
 struct PlayerObj005a2b30 {
   char pad0[0x112c];
-  PlayerData005a2b30 *data;
+  GAMEPAD_s *pad;
 };
 extern PlayerObj005a2b30 *Player[2];
 extern f32 FRAMETIME;
@@ -153,7 +88,7 @@ void Unk_005a2b20(void) {}
 
 // FUNCTION: LEGOBATMAN 0x005a2b30
 f32 FUN_005a2b30(PlayerObj005a2b30 *object) {
-  PlayerData005a2b30 *pad;
+  GAMEPAD_s *pad;
   i32 index;
   i32 current_delta;
   i32 previous_delta;
@@ -164,12 +99,12 @@ f32 FUN_005a2b30(PlayerObj005a2b30 *object) {
   } else {
     return 0.0f;
   }
-  pad = object->data;
-  if (pad->f28 != 0.0f && g_unk00a97b9c[index] != 0.0f &&
+  pad = object->pad;
+  if (pad->input_magnitude != 0.0f && g_unk00a97b9c[index] != 0.0f &&
       g_unk00a97b90[index] != 0.0f) {
-    current_delta = RotDiff(g_unk00a96380[index], pad->s26);
+    current_delta = RotDiff(g_unk00a96380[index], pad->input_angle);
     previous_delta = RotDiff(g_unk00a97b98[index], g_unk00a96380[index]);
-    i32 limit = pad->b25 == 1 ? 0x6aaa : 0x2000;
+    i32 limit = pad->input_mode == 1 ? 0x6aaa : 0x2000;
     if ((current_delta < 0 && previous_delta < 0 && current_delta > -limit &&
          previous_delta > -limit) ||
         (current_delta > 0 && previous_delta > 0 && current_delta < limit &&
@@ -182,7 +117,7 @@ f32 FUN_005a2b30(PlayerObj005a2b30 *object) {
 
 // from saga-pc legoapi/gamepads.cpp
 // FUNCTION: LEGOBATMAN 0x005a2c30
-i32 GamePad_Waggle(GAMEPAD *pad) {
+i32 GamePad_Waggle(GAMEPAD_s *pad) {
   if (pad->input_magnitude != 0.0f &&
       abs(RotDiff(pad->previous_input_angle, pad->input_angle)) > 0x2000) {
     return 1;
