@@ -374,6 +374,10 @@ the diff shows. Right: what the source was. All seen on the address given.
   0x00649410).
 
 ## stack slots and x87
+- [confirmed] **A field reloaded (`fmul [edx]`) where ours reuses the local that was stored into it**: the
+  local was overwritten in between, one variable for the old and the new value (`x = v[0] * k; v[0] = x;
+  ... x = a * x - b * v[1]; v[1] = b * v[0] + ...`), seen as two values in one stack slot. Joining the
+  variables alone did nothing: `v[0] *= k; f32 x = v[0];` had to become the form above (0x005c4740).
 - [confirmed] **The original keeps the address of a field (`lea ebp,[esi+eax+0x62]`), ours the index**: read
   the field in two ways in the same chain, some tests through a pointer and some as `items[i].type`; the
   index then loses its register (89 -> 96.5). Cross the ways per test, a byte local included; "all the

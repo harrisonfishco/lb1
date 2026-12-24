@@ -53,16 +53,16 @@ static i32 FUN_00532160(u32 *out) {
   b.in[3] = 0;
   b.in[4] = 0x40;
   b.in[5] = 1;
-  // one dword short of b.out
-  memset(&b.in[0x13], 0, 0x140);
+  memset(b.out, 0, 0x140);
   void *dc = g_unk_02a17818("DISPLAY", 0, 0, 0);
+  i32 result = 0;
   i32 r = g_unk_02a17814(dc, 0x7306, 0x50, b.in, 0x140, b.out);
   g_unk_02a1781c(dc);
   if (r == 0) {
     *out = b.out[1];
-    return 1;
+    result = 1;
   }
-  return 0;
+  return result;
 }
 
 extern "C" __declspec(dllimport) void *__stdcall LoadLibraryA(const char *name);

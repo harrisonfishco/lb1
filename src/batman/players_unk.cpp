@@ -5598,19 +5598,19 @@ int FUN_005c4610(float *a, float *b) {
   return 0;
 }
 
-// STUB: LEGOBATMAN 0x005c4740
+// FUNCTION: LEGOBATMAN 0x005c4740
 void Unk_RotateScaledAround(f32 *v, f32 *c, i32 angle, f32 k) {
   v[0] -= c[0];
   v[1] -= c[1];
-  v[0] *= k;
-  f32 xk = v[0];
+  f32 x = v[0] * k;
+  v[0] = x;
   f32 a = NuSinApprox(angle + 0x4000);
   f32 b = NuSinApprox(angle);
-  f32 nx = xk * a - v[1] * b;
-  v[1] = v[0] * b + v[1] * a;
-  v[0] = nx / k;
-  v[0] = v[0] + c[0];
-  v[1] = v[1] + c[1];
+  x = a * x - b * v[1];
+  v[1] = b * v[0] + a * v[1];
+  v[0] = x / k;
+  v[0] += c[0];
+  v[1] += c[1];
 }
 
 // GLOBAL: LEGOBATMAN 0x00960870
