@@ -374,6 +374,9 @@ the diff shows. Right: what the source was. All seen on the address given.
   0x00649410).
 
 ## stack slots and x87
+- [confirmed] **A local kept on the x87 stack that the original reloads from its slot**: recount the slot
+  after every `push`; it was another local of the same formula (`1 / limit`, not `1 / quarter`,
+  91 -> exact, 0x004bd970). saga-pc's twin had it right: compare which variable, not only the shape.
 - [confirmed] **A slot offset that looks wrong can be a wrong variable**: allow for arguments still
   on the stack at each load before blaming the frame (0x00425ed0, a local re-read where ours
   read a matrix field).
