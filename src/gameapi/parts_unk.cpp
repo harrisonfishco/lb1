@@ -406,7 +406,7 @@ void NuTimeBarSlotBegin(i32 bar, i32 slot, const char *name);
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
-// STUB: LEGOBATMAN 0x0057e1d0
+// FUNCTION: LEGOBATMAN 0x0057e1d0
 void DebrisDraw(i32 unused, i32 pass) {
   NUVEC minimum;
   NUVEC maximum;
@@ -414,9 +414,14 @@ void DebrisDraw(i32 unused, i32 pass) {
   NUMTX matrix;
   NUVEC position;
   i32 visible;
+  // Not steering: the Mac build (GCC) also stores and reloads `pass` here.
+  volatile i32 saved_pass = pass;
   i32 drawn = 0;
   if (debris_suspended != 0) {
     return;
+  }
+  if (pass == 4) {
+    pass = saved_pass;
   }
   NuTimeBarSlotBegin(0, 12, "deb");
   DebMat[7]->texture_id = debris_rt;

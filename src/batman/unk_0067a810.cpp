@@ -181,10 +181,10 @@ i32 HiresTextureManager::GetTexture_Internal(char *name, WORLDINFO_s *world) {
       if (tid != 0) {
         tex->name = name;
         tex->world = world;
-        return tid;
+      } else {
+        buf->void_ptr = saved;
+        textures[i] = 0;
       }
-      buf->void_ptr = saved;
-      textures[i] = 0;
       return tid;
     }
   }

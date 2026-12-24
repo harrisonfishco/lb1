@@ -1428,7 +1428,7 @@ struct WhipUser {
   u32 b4 : 2;       // bit 4
   u32 hit_done : 1; // bit 6
   u32 b7 : 1;       // bit 7
-  u32 strong : 1;   // bit 8
+  u32 whole : 1;    // bit 8
   u32 b9 : 1;       // bit 9
   u32 b10 : 10;     // bit 10
   u32 placed : 1;   // bit 20
@@ -1787,17 +1787,19 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
         if (WHIP(object)->queued != NULL && WHIP(object)->queued_type == 0x13) {
           whipper = (WHIPPER *)FUN_0062c1d0((Unk0062c1d0Obj *)object);
           if (whipper != NULL) {
-            i16 swing;
             if (whipper->b6e == 0) {
-              swing = g_unk00961a28;
               kind = 7;
+              if (g_unk00961a28 != -1 &&
+                  WHIP(object)->model->tbl[g_unk00961a28] != 0) {
+                anim = g_unk00961a28;
+              }
+              WHIP(object)->v94c = WHIP(object)->pos;
+              GameCam_Blend(0, 0.5f, 0.0f, 1);
             } else if (whipper->b6e == 1) {
-              swing = g_unk00961a34;
               kind = 8;
-            }
-            if (kind != -1) {
-              if (swing != -1 && WHIP(object)->model->tbl[swing] != 0) {
-                anim = swing;
+              if (g_unk00961a34 != -1 &&
+                  WHIP(object)->model->tbl[g_unk00961a34] != 0) {
+                anim = g_unk00961a34;
               }
               WHIP(object)->v94c = WHIP(object)->pos;
               GameCam_Blend(0, 0.5f, 0.0f, 1);
@@ -2096,7 +2098,7 @@ void FUN_006073a0(GameObject_s *object, i32 mode) {
       WHIP(object)->target = NULL;
       WHIP(object)->gizmo = NULL;
       WHIP(object)->placed = 0;
-      WHIP(object)->strong = strong;
+      WHIP(object)->whole = whole;
       WHIP(object)->b9de = -1;
       if (WHIP(object)->kind == 7) {
         WHIP(object)->gizmo = whipper;

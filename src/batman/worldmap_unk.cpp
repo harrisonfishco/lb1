@@ -1030,7 +1030,8 @@ struct WMVec2 {
 void WorldMap::RenderPointer() {
   VuVec line[2];
   {
-    f32 size = GetPointerRadius() + (Slot24() - GetPointerRadius()) * 1.3f;
+    f32 size = GetPointerRadius();
+    size += (Slot24() - GetPointerRadius()) * 1.3f;
     u32 color = MtlColour((WMSquareMtl *)mtl994, 0xff, 0xff, 0xff, 0x3c, 255.0);
     RenderSquare(GetPointerPos(), size * 2.0f, &color, mtl994, depth);
   }
@@ -1043,7 +1044,8 @@ void WorldMap::RenderPointer() {
     i32 placed_count = 0;
     for (i32 i = 0; i < count; i++) {
       if (IsBeaconVisible(i)) {
-        WMLOCATION_s *loc = beacons[i].location;
+        WMBEACON_s *b = &beacons[i];
+        WMLOCATION_s *loc = b->location;
         VuVec dir;
         dir = loc->pos - GetPointerPos();
         dir.z = dir.w = 0.0f;
@@ -1052,14 +1054,15 @@ void WorldMap::RenderPointer() {
         line[0].x /= Slot17();
         f32 inner_len = line[0].Length();
         line[0] += GetPointerPos();
-        line[1] = dir * (Slot24() - 0.0075f);
-        line[1].x /= Slot17();
-        f32 outer_len = line[1].Length();
-        line[1] += GetPointerPos();
+        VuVec &outer = line[1];
+        outer = dir * (Slot24() - 0.0075f);
+        outer.x /= Slot17();
+        f32 outer_len = outer.Length();
+        outer += GetPointerPos();
         if (outer_len > inner_len) {
           u32 color =
               MtlColour((WMSquareMtl *)mtl974, 0xff, 0xff, 0xff, 0x5a, 255.0);
-          VuVec mid = (line[1] + line[0]) * 0.5f;
+          VuVec mid = (outer + line[0]) * 0.5f;
           f32 r = (Slot24() - GetPointerRadius()) * 0.5f - 0.0075f;
           for (i32 k = 0; k < placed_count; k++) {
             if ((mid - placed[k]).Length() < r * 2.0f) {

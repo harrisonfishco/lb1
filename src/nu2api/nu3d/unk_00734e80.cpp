@@ -1757,7 +1757,8 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
       }
       prog = prog->next;
     }
-    anim->env = NuTexAnimEnvCreate((int *)buf, anim->mtl, anim->ids, (int)prog);
+    u32 mtl = anim->mtl;
+    anim->env = NuTexAnimEnvCreate((int *)buf, mtl, anim->ids, (int)prog);
   }
   for (i = 0; i < scene->nanim - 1; i++) {
     scene->anims[i].next = &scene->anims[i + 1];

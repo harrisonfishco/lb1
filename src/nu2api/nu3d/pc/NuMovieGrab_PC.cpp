@@ -488,7 +488,8 @@ i32 __stdcall FUN_006e9550(void *arg) {
       PC_GEOMETRY_BASIS_VECTOR partial0;
       PC_GEOMETRY_BASIS_VECTOR row0;
       PcVecScale(p02.xyz, *(NUVEC *)&m[2]->m00, input->basis_weights.z);
-      PcVecScale(p01.xyz, *(NUVEC *)&m[1]->m00, input->basis_weights.y);
+      f32 weight_y = input->basis_weights.y;
+      PcVecScale(p01.xyz, *(NUVEC *)&m[1]->m00, weight_y);
       PcVecScale(p00.xyz, *(NUVEC *)&m[0]->m00, input->basis_weights.x);
       fun_005f74e0(partial0.xyz, p00.xyz, p01.xyz);
       fun_005f74e0(row0.xyz, partial0.xyz, p02.xyz);

@@ -1802,7 +1802,7 @@ extern i32 NetPaused;
 extern i32 pause_i_pad;
 
 // from saga-pc legoapi/gamepads.cpp
-// STUB: LEGOBATMAN 0x005a3510
+// FUNCTION: LEGOBATMAN 0x005a3510
 void DoInput(WORLDINFO_s *world) {
   i32 input[2];
   i32 keyboard_port;
@@ -1823,36 +1823,37 @@ void DoInput(WORLDINFO_s *world) {
   }
   changed = PlayersDropInOut();
   for (index = 0; index < 2; ++index) {
-    FRAME_PAD *pad = GamePad[index].bound_pad;
     DoInputPlayer *player = (DoInputPlayer *)Player[index];
-    f64 idle = 0.0f;
+    FRAME_PAD *pad = GamePad[index].bound_pad;
     if (g_unk00acb714 == 0 && (g_unk00ab39dc == -1 || g_unk00acb7a4 == 0) &&
-        MiniCutCam == 0 &&
-        (world == 0 || (world->current_level != g_unk00aca8a8 &&
-                        world->current_level != g_unk00aca8c0 &&
-                        !(world->current_level->flags & 0x4e0) &&
-                        (world->current_level->flags & 2)))) {
-      if (Paused == 0 && GetMenuID() != -1) {
-        idle = 0.0f;
+        MiniCutCam == 0) {
+      if (world != 0 && (world->current_level == g_unk00aca8a8 ||
+                         world->current_level == g_unk00aca8c0 ||
+                         (world->current_level->flags & 0x4e0) ||
+                         !(world->current_level->flags & 2))) {
+        g_unk00ab399c[index] = 0.0f;
+      } else if (Paused == 0 && GetMenuID() != -1) {
+        g_unk00ab399c[index] = 0.0f;
       } else if (player != 0 && (player->flags1fc & 0x80)) {
         if (input[index] == 1 || player->dead || player->f1534 > 0.0f ||
             player->f120c > 0.0f ||
             NuVecDist(&player->position, &player->previous, 0) / FRAMETIME >
                 player->model->data->fb0 * 0.05f) {
-          idle = 0.0f;
+          g_unk00ab399c[index] = 0.0f;
         } else if (input[index] != 0 &&
                    (pad->digital_buttons != 0 ||
                     GamePad[index].left_held != 0 ||
                     player->gamepad->input_magnitude != 0.0f)) {
-          idle = 0.0f;
+          g_unk00ab399c[index] = 0.0f;
         } else {
-          idle = g_unk00ab399c[index] + FRAMETIME;
+          g_unk00ab399c[index] += FRAMETIME;
         }
       } else {
-        idle = g_unk00ab399c[index] + FRAMETIME;
+        g_unk00ab399c[index] += FRAMETIME;
       }
+    } else {
+      g_unk00ab399c[index] = 0.0f;
     }
-    g_unk00ab399c[index] = idle;
 
     if (g_unk00a97bb4 != 0 && g_unk00a97bb4(world) != 0) {
       continue;
