@@ -32,7 +32,6 @@ import whyline  # noqa: E402
 TU = match.BUILD / "loop" / "tu"
 WIBO = shutil.which("wibo")
 NUMBERED = re.compile(r"^\$(SG|LN|L|T)\d+")  # names the compiler numbers by position in the file
-FENCE = re.compile(r"```[\w+]*[ \t]*\n(.*?)```", re.S)
 
 
 def code_chars(text, start=0, end=None):
@@ -92,38 +91,6 @@ def span(text, addr):
         start += len(line)
     opened, end = body(text, start)
     return start, opened, end
-
-
-def parse(reply, name):
-    """(code, None) or (None, why the reply is refused). Of several code
-    blocks the last usable one is the answer."""
-    why = "no code block"
-    for block in reversed(FENCE.findall(reply)):
-        code, why = check(block.strip(), name)
-        if code:
-            return code, None
-    return None, why
-
-
-def check(code, name):
-    """(code, None) when `code` is one natural definition of `name`, else (None, why not)."""
-    if manifest.FORBIDDEN.search(code):
-        return None, "forbidden construct " + manifest.FORBIDDEN.search(code).group(0)
-    bare = "".join(c for _, c in code_chars(code))
-    if re.search(r"^\s*#", bare, re.M):
-        return None, "preprocessor line"
-    if re.search(r"\bgoto\b", bare):
-        return None, "goto"
-    try:
-        opened, end = body(code, 0)
-    except LookupError as e:
-        return None, str(e)
-    if any(not c.isspace() for _, c in code_chars(code, end)):
-        return None, "more than one definition"
-    head = "".join(c for _, c in code_chars(code, 0, opened))
-    if not re.search(r"(?:^|[\s*&])" + r"\s*::\s*".join(map(re.escape, name.split("::"))) + r"\s*\(", head):
-        return None, f"the function is not {name}"
-    return code, None
 
 
 def cl(src, copy, *args):
