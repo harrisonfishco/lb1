@@ -3,6 +3,26 @@
 What closed (or clearly moved) functions that were already 85% or better. Left: what
 the diff shows. Right: what the source was. All seen on the address given.
 
+## start here: the common spots
+
+- [likely] original loads `n` and compares the register before a loop, ours compares memory: `if (n > 0)` around the `for`.
+- [confirmed] original loads a field and then `test`s the register, ours does `cmp [mem], 0`: the test went through an inline getter with its own null check (`if (e) return e->b0e; return 0;`, returning `i32` or the pointer), even right after the same check (0x00452980, 0x00445f00).
+- [confirmed] a store moved across an `fld` or a constant: the global is `static` in the original (0x0047ffe0), only if no other file of `src/` declares it (`grep -rl`).
+- [confirmed] pointer set up before the counter: all steps in the `for` header, `for (n = 0; n < 3; n++, i++, e++)` (0x00511010).
+- [likely] extra register or stack slot on our side: one local fewer, or two locals that were one variable. On theirs: the opposite.
+- [likely] registers swapped between two locals: the one with more uses wins. Declaration order, scope (inside the loop or outside), a parameter copied into a local or used directly.
+- [confirmed] two flags in each other's stack slots: the tail that tests them is written the other way round (0x0046e4e0).
+- [confirmed] a `push esi` later than ours: the outer `if` has its own `return 0;`, and there is one more after the last call (0x00475500).
+- [confirmed] last pair of stores: an inline reset helper that takes a pointer to the pair (0x006e5060).
+- [confirmed] vector code: `NuVecScaleInline(&v.x, &v.x, s)`, `NuVecSubInline`, `VuVecCopy`, `operator*`, one per line; a `VuVec` declared in its own block for each use (0x007981e0, 0x007987b0).
+- [confirmed] x87 operands or an `fld`/`fmul` pair the other way round: read "Operand order" at the top of `ref/saga-pc/docs/compiler/x87.md`, then in one call try, on each float statement up to ten lines BEFORE the spot too, one loaded field or parameter copied into its own `f32` or `f64` local first. It adds no code and flips later pairs (0x0072d000, 0x005b0e00, 0x006826d0).
+- [confirmed] zero stores that sit too early or late, or push another store out of place: `memset(&obj->a, 0, 12)` over the neighbours instead of `= 0` for each (0x004f6080, 0x0041de50, 0x00660250).
+- [confirmed] `cmp eax, ebx` where ours has `test eax, eax`: the result went into a local that is compared again later as the known zero (0x0042ffd0).
+- [confirmed] a register or stack slot kept for a result: one tail that reuses the local, `result = x; return result;` (0x0057c640); two swapped locals: `if (A || B) x = 1; else if (C) x = 1;` (0x005a39b0).
+- [confirmed] pointer to an array element: `T *e = &tab[n];` with everything written through `e`, then `n++` (0x00637020); test `f->a[i].flags` first and set `c = &f->a[i]` after (0x0066ad60); flag bytes as bitfields `u8 b0 : 1` (0x0040c450).
+- [confirmed] `mov cx, 0x4000; sub cx, ax` after a call: the callee returns `u16` in this file (0x005103a0); a `pop` in the middle of equal stores: they were a `for` loop (0x00514bd0).
+- [confirmed] x87 pops before a jump into a body: `if (v < 0 ? (a || b) : (v > 0 && c))` (0x005a7970); a minus on the wrong constant: `x / 0.15f * -32768.0f` against `-32768.0f * (x / 0.15f)` (0x005ba620).
+
 ## constants and globals
 
 - [confirmed] **A byte field compared with `0xff` may be `i8` compared with `-1`**: the `cmp` bytes are the

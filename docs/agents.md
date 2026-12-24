@@ -6,7 +6,8 @@ rules (names, files, PRs) see `CONTRIBUTING.md`; this is only about speed.
 Time goes into turns, not typing: every look at one thing is a round trip that
 sends your whole context again. In our logs a quarter of all turns looked up a
 single name. So: one command per step, and everything independent in one
-response.
+response. What a command prints is sent again every turn after, so cut long
+output with `head` or a line range.
 
 ## once per clone
 
@@ -88,6 +89,7 @@ For a stub above about 85%, where only registers, slots or order are left:
 
 Then the card in `brain/vc8/` for the kind of diff
 ([index](../brain/vc8/README.md)), first [`near-miss.md`](../brain/vc8/near-miss.md).
+Cards are long: read its "start here" list, and `grep` for the rest.
 
 ## register arguments
 
@@ -110,6 +112,12 @@ is in another file:
   attempt at one gave about 400 matched bytes, one at a stub 60 to 80. Of the
   stubs over 800 B we retried, 2 of 111 closed.
 - Among those, the ones with a twin at 0.85 or more (`build/sagapc-map.tsv`).
+- Stubs: `tools/fuzzy.py | sort -k2 -rn` lists every one, closest first
+  (`make next` shows only named functions). Skip those whose `brain/fn/` note
+  names a blocker.
+- Before spending a model on stubs, `tools/permute.py --batch --minutes 1`
+  searches every one at 95% or more by itself, an hour or so the first time.
+  `build/permute/journal.jsonl` marks the `exact` finds.
 - Do not write one-line functions by hand. `tools/tiny.py` writes getters,
   setters and forwarding calls from their bytes; its first run gave 1,087
   matches. If you see many small ones that look alike, add the shape to
@@ -132,9 +140,14 @@ What worked in rounds of 150 to 400 functions:
 - Check each batch yourself (`tools/lb.py end`), commit it when it is done, and
   put all batches of a round in one PR. Leave out functions that are in someone
   else's open PR.
+- Read the diff before committing: revert what was added only to steer the
+  compiler (a stand-in that does not do what the real callee does, sink
+  globals, fake `volatile`).
 - Start with a few batches, and read what got in their way before you start the
   rest. Ask each agent for that. Most tools on this page came out of it.
 - A smaller model is enough where there is a good twin.
+- No subagents? The same works one file at a time, a fresh session for each.
+- Looping by itself? Stop after a round that matches nothing.
 
 What the last rounds cost, at list prices with that smaller model: 0.85 twins
 under 200 B, 124 of 124 matched for about $0.04 each; unwritten functions
