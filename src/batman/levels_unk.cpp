@@ -1039,8 +1039,8 @@ i32 ObjHitObj_Flags(GameObject_s *obj);
 i32 GameAudio_GetPlrSfxBits(void *object_ptr);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 arg);
-void FUN_005f8a00(PART_s *part);
-void FUN_005f8a10(PART_s *part);
+void PartCollide_2D(PART_s *part);
+void PartCollide_3D(PART_s *part);
 void FUN_005f7bb0(PART_s *part);
 
 extern nuhspecial_s g_unk009ceca0;
@@ -1129,7 +1129,7 @@ void FUN_005096b0(i32 a, GameObject_s *obj, nuvec_s *pos) {
       }
       part.fade_time = a == 0 ? g_unk0085e660 : g_unk00851400;
       part.time_step = FRAMETIME;
-      part.collide = FUN_005f8a00;
+      part.collide = PartCollide_2D;
       Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart(&part);
       if (p != 0) {
         i32 hit = ObjHitObj_Flags(obj);
@@ -1301,7 +1301,7 @@ void FUN_0050a3e0(GameObject_s *obj, nuvec_s *pos) {
     part.impact_fn = g_unk00401032;
     part.kill_fn = g_unk00402720;
     part.fade_time = g_unk0085e650;
-    part.collide = FUN_005f8a10;
+    part.collide = PartCollide_3D;
     Unk50a3e0Part *p = (Unk50a3e0Part *)AddPart(&part);
     if (p != 0) {
       i32 hit = ObjHitObj_Flags(obj);
@@ -1588,7 +1588,7 @@ void FUN_0050b530(void) {
   params.fade_time = g_unk00851b50;
   params.flags = 0x8800393;
   params.impact_fn = FUN_005f7bb0;
-  params.collide = FUN_005f8a10;
+  params.collide = PartCollide_3D;
 
   AddPart(&params);
 }
@@ -2263,7 +2263,6 @@ extern f32 g_unk0085e648;
 extern nuvec_s v000;
 static void FUN_00508a10(PART_s *part);
 extern "C" void g_unk005f7cc0(PART_s *part);
-extern "C" void g_unk005f8a00(PART_s *part);
 void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav);
 
 // GLOBAL: LEGOBATMAN 0x009cea80
@@ -2380,7 +2379,7 @@ void FUN_00508b40(i32 mode, GameObject_s *obj, nuvec_s *pos) {
     part.time_step = FRAMETIME;
     part.fade_time = g_unk0085e650;
     part.kill_fn = g_unk00402720;
-    part.collide = g_unk005f8a00;
+    part.collide = PartCollide_2D;
     Unk508b40Part *p = (Unk508b40Part *)AddPart(&part);
     if (p != 0) {
       ObjHitObj_Flags(obj);
@@ -2497,7 +2496,6 @@ void FUN_00508e60(WORLDINFO_s *world) {
 extern "C" void g_unk0040279d(PART_s *part);
 extern "C" void g_unk0040104b(PART_s *part);
 extern "C" void g_unk0040248c(PART_s *part);
-extern "C" void g_unk005f8a10(PART_s *part);
 extern f32 g_unk009454f8;
 extern f32 g_unk008510a4;
 extern f32 g_unk00851400;
@@ -2557,7 +2555,7 @@ void BotanicGardens_D_FireSeed(GameObject_s *obj, i32 type) {
   part.fade_time = g_unk00851b50;
   part.pad50 = 0;
   part.flags = 0x8800393;
-  part.collide = g_unk005f8a10;
+  part.collide = PartCollide_3D;
   AddPart(&part);
 }
 

@@ -973,7 +973,7 @@ extern f32 g_unk008510d4;
 extern f64 g_unk00851018;
 extern "C" void g_unk004028e7(PART_s *part);
 extern "C" void g_unk00402720(PART_s *part);
-void FUN_005f8a10(PART_s *part);
+void PartCollide_3D(PART_s *part);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 PART_s *AddPart(Unk50de30Part *part);
 
@@ -993,7 +993,7 @@ static void FUN_0050de30(void *obj) {
     part.kill_fn = g_unk00402720;
     part.flags = 0x8800212;
     part.impact_fn = g_unk004028e7;
-    part.collide = FUN_005f8a10;
+    part.collide = PartCollide_3D;
     part.time_step = FRAMETIME;
     part.fade_time = g_unk00851b50;
     part.f20 = g_unk008510d4;

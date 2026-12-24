@@ -1165,10 +1165,10 @@ void FUN_005f83e0(KpObj *obj, i32 animation, i32 excluded, i32 mode,
 void PartCollide(PART_s *part, i32 threeDimensional);
 
 // FUNCTION: LEGOBATMAN 0x005f8a00
-void FUN_005f8a00(PART_s *part) { PartCollide(part, 0); }
+void PartCollide_2D(PART_s *part) { PartCollide(part, 0); }
 
 // FUNCTION: LEGOBATMAN 0x005f8a10
-void FUN_005f8a10(PART_s *part) { PartCollide(part, 1); }
+void PartCollide_3D(PART_s *part) { PartCollide(part, 1); }
 
 // FUNCTION: LEGOBATMAN 0x005fb060
 AREADATA *Area_FindByName(char *name, i32 *indexDest) {

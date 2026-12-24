@@ -525,7 +525,8 @@ void GameObject_Release_00432420(void);
 void FUN_00432780(void);
 void FUN_004e2810(void);
 void FUN_004e29d0(void);
-void FUN_005f8a10(void);
+struct PART_s;
+void PartCollide_3D(PART_s *part);
 void FUN_004e2b10(void);
 void FUN_004e3060(void);
 void Unk_ReturnZero_004e3370(void);
@@ -2194,7 +2195,7 @@ void InitGameAfterConfig(void) {
   g_unk00962ecc = 1;
   g_unk00aca004 = (void *)FUN_004e2810;
   g_unk00ac9ff4 = (void *)FUN_004e29d0;
-  g_unk00ac9ff8 = (void *)FUN_005f8a10;
+  g_unk00ac9ff8 = (void *)PartCollide_3D;
   g_unk00ac9ffc = (void *)FUN_004e2b10;
   g_unk00aca000 = (void *)FUN_004e3060;
   g_unk00aca00c = (void *)Unk_ReturnZero_004e3370;

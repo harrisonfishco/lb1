@@ -974,8 +974,8 @@ void PartStop_Flickerer(PART_s *part);
 i32 FUN_005f7d00(PART_s *part);
 void FUN_00401a0a(void);
 void PartUpdate_Heart(struct Unk00636080Obj *o);
-void FUN_005f8a00(void);
-void FUN_005f8a10(void);
+void PartCollide_2D(PART_s *part);
+void PartCollide_3D(PART_s *part);
 i32 FUN_006338d0(void *o);
 extern f32 g_unk0093e488;
 extern f32 g_unk0093e4a8;
@@ -996,9 +996,9 @@ void FUN_0048d480(void *a, void *b, void *c, f32 d, f32 e) {
   p.f28 = 0xaa;
   p.special = &w->lev_objs[0xaa].special;
   p.f98 = e;
-  p.f40 = (void *)FUN_005f8a00;
+  p.f40 = (void *)PartCollide_2D;
   if (VehicleArea == 0) {
-    p.f40 = (void *)FUN_005f8a10;
+    p.f40 = (void *)PartCollide_3D;
   }
   p.f4c = (u32)PartUpdate_Heart;
   p.f3c = (void *)FUN_00401a0a;

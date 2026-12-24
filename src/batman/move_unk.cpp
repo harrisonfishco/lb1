@@ -4611,7 +4611,8 @@ extern f32 g_a96020;
 extern "C" void NuSpecialGetRadius(void *sp, nuvec_s *center, f32 *radius);
 Unk4c0de0Part *AddPart(Unk4c0de0Add *part);
 u32 ObjHitObj_Flags(void *obj);
-void FUN_005f8a10(void *part);
+struct PART_s;
+void PartCollide_3D(PART_s *part);
 
 // FUNCTION: LEGOBATMAN 0x004c0de0
 void FUN_004c0de0(Unk4c0de0Obj *o) {
@@ -4653,7 +4654,7 @@ void FUN_004c0de0(Unk4c0de0Obj *o) {
   p.gravity = 0.5f;
   p.object = o;
   p.fa0 = o->b259;
-  p.collide = (void *)FUN_005f8a10;
+  p.collide = (void *)PartCollide_3D;
   if (((Unk4c0de0World *)((Unk4c3920World *)WORLD))->lev_objs[215].active !=
       0) {
     p.fbc = (u16)(NuFmod(g_a96020, 0.4f) / (f64)0.4f * 65536.0);
@@ -15035,7 +15036,6 @@ void FUN_0040e1e0(char *object, i32 mode);
 void FUN_00643ec0(char *obj, i32 mode);
 void BobaRocket_Kill(MovePart *part);
 void Unk_004cb370(char *part);
-void FUN_005f8a10(PART_s *part);
 PART_s *AddPart(AddPartParams *parameters);
 i32 ObjHitObj_Flags(GameObject_s *object);
 void FUN_004fa390(GameObject_s *object);
@@ -15305,7 +15305,7 @@ void FUN_004d6360(void) {
         part.kill_fn = BobaRocket_Kill;
         part.move_fn = BobaRocket_Move;
         part.deflect_fn = Unk_004cb370;
-        part.collision_fn = FUN_005f8a10;
+        part.collision_fn = PartCollide_3D;
         part.time_step = FRAMETIME;
         part.gravity = 0.0f;
         part.fade_time =
