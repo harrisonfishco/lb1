@@ -110,6 +110,7 @@ class Rounds:
     A long function's score can fall while it gets better (0x005bf600): twice the patience."""
 
     def __init__(self, addr):
+        self.addr = addr
         self.path = ROOT / f"build/rounds/{addr:08x}.json"
         row = tsv_row(addr)
         self.src = ROOT / row.get("file", "-")
@@ -136,8 +137,17 @@ class Rounds:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(self.known))
 
+    def committed(self):
+        """(-distance, score) of HEAD's body once the function reads otherwise, else None."""
+        if "committed" not in self.known:
+            out = tool("fingerprint", f"{self.addr:#x}", "--committed")
+            if m := re.search(r"^committed (\d+) ([\d.]+)$", out, re.M):
+                self.known["committed"] = [int(m[1]), float(m[2])]
+        if found := self.known.get("committed"):
+            return -found[0], found[1]
+
     def verdict(self, pct, distance):
-        """The rounds so far, this one against the best of them, and whether to go on.
+        """The rounds so far, this one against the best of them and the committed body, and whether to go on.
         A round is better when its structural distance is lower, or the same and its score higher."""
         s, d = self.known["scores"], self.known.setdefault("distances", [])
         if pct < 100:
@@ -146,9 +156,12 @@ class Rounds:
         keys = [(-x, p) for x, p in zip(d, s[-len(d):])]
         line = (f"round {len(s)}, scores {' '.join(f'{x:g}' for x in s[-8:])}, "
                 f"distances {' '.join(map(str, d[-8:]))}")
-        if len(keys) > 1 and keys[-1] != (best := max(keys[:-1])):
-            line += ("\nbetter than your best: keep it" if keys[-1] > best else
-                     f"\nworse than your best (distance {-best[0]}, score {best[1]:g}): put that one back")
+        best, whose = max(keys[:-1], default=None), "your best"
+        if pct < 100 and (head := self.committed()) and (best is None or head > best):
+            best, whose = head, "the committed body"
+        if best and keys[-1] != best:
+            line += (f"\nbetter than {whose}: keep it" if keys[-1] > best else
+                     f"\nworse than {whose} (distance {-best[0]}, score {best[1]:g}): put that one back")
         stalled = len(keys) > self.STALL and max(keys[-self.STALL:]) <= max(keys[:-self.STALL])
         if pct < 100 and self.known.get("capped", True) and (stalled or len(s) >= self.MOST):
             return line + "\nSTOP: this one is over. Restore the best version, leave it `// STUB:` with its note, take the next."
@@ -479,6 +492,7 @@ def row(addr):
     rounds = Rounds(addr)
     rounds.known["fine"] = fine(r.get("file", ""))
     rounds.known["scores"], rounds.known["distances"] = [], []  # earlier rounds were on another body
+    rounds.known.pop("committed", None)
     rounds.known["capped"] = True
     rounds.save()
 
@@ -513,6 +527,7 @@ def puzzle(addr):
     rounds = Rounds(addr)
     rounds.known["fine"] = fine(r.get("file", ""))
     rounds.known["scores"], rounds.known["distances"] = [], []
+    rounds.known.pop("committed", None)
     rounds.known["capped"] = False  # here the calls of spell.py count, not the rounds
     rounds.save()
 
@@ -701,24 +716,36 @@ def shell():
                dict(ENV, LB1_LB="1"))
 
 
+def address(text):
+    try:
+        return int(text, 16)
+    except ValueError:
+        sys.exit(f"lb.py: not an address: {text}\n\n{__doc__}")
+
+
 if __name__ == "__main__":
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # `| head` ends it quietly
+    if {"-h", "--help"} & set(sys.argv):
+        print(__doc__)
+        sys.exit()
     if len(sys.argv) < 3 or sys.argv[1] not in ("row", "puzzle", "page", "why", "more", "asm", "def", "end"):
         sys.exit(__doc__)
-    shell()
     what, args = sys.argv[1], sys.argv[2:]
+    # before shell(): a typo is said at once, not after the devshell has started
+    addrs = [] if what in ("def", "end") else [address(a) for a in (args[:1] if what in ("asm", "page") else args)]
+    shell()
     if what == "def":
         define(args)
     elif what == "end":
         end(args)
     elif what == "row":
-        rows([int(a, 16) for a in args])
+        rows(addrs)
     elif what == "puzzle":
-        rows([int(a, 16) for a in args], puzzle)
+        rows(addrs, puzzle)
     elif what == "asm":
-        asm(int(args[0], 16), *args[1:3])
+        asm(addrs[0], *args[1:3])
     elif what == "page":
-        print(pages(int(args[0], 16), args[2] if len(args) > 2 else "row")[int(args[1]) - 1], end="")
+        print(pages(addrs[0], args[2] if len(args) > 2 else "row")[int(args[1]) - 1], end="")
     else:
-        for a in args:
-            {"why": why, "more": more}[what](int(a, 16))
+        for a in addrs:
+            {"why": why, "more": more}[what](a)

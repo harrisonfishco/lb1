@@ -42,6 +42,12 @@ slots: the stack slot colouring (colorElemental), value by value in the order it
   lifetime overlap with a named user), and the slot it joined or the new slot it opened; then the sorted
   list (size ascending, then reference count descending) with the permutation of slot numbers, and our
   offsets from the listing (`_name$`, `tvNNN`; block locals keep their `$NNN` suffix), grouped by slot.
+  Where the slots were sorted, the sort is replayed: does a model of it give our order, and each slot's
+  count per byte, size and reference count. --swap A B (values as the report prints them; repeatable):
+  which changes of one or two slots' reference counts, up to --max (2) each, would swap the two
+  slots' places; --no-fewer tries only added references (when retail has as many operands per slot as
+  we do). "moved": the slot was also made earlier or later, its first value passing another in count
+  order. The model keeps which values share a slot, which a source change can alter: check the result.
   --retail: the original's stack operands of the same function (the exe, capstone) by offset next to
   ours, normalised to our frame base, with access counts; marks offsets with no counterpart and counts
   or sizes that differ. Its esp is tracked linearly: pushes, sub/add esp,
@@ -68,6 +74,7 @@ import argparse
 from collections import OrderedDict
 import difflib
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -774,6 +781,118 @@ def print_slots(events, listing, symbol, out=sys.stdout, base=0):
           "  offset share a slot", file=out)
 
 
+# ---- the slot sort, replayed
+
+def quicksort(sequence, before):
+    """QSortColors: the middle slot as pivot, every slot that sorts strictly before it swapped forward."""
+    a = list(sequence)
+
+    def sort(low, high):
+        if low >= high:
+            return
+        middle = (low + high) // 2
+        a[low], a[middle] = a[middle], a[low]
+        last = low
+        for i in range(low + 1, high + 1):
+            if before(a[i], a[low]):
+                last += 1
+                a[last], a[i] = a[i], a[last]
+        a[low], a[last] = a[last], a[low]
+        sort(low, last - 1)
+        sort(last + 1, high)
+    sort(0, len(a) - 1)
+    return a
+
+
+def replay(sequence, slots, counts, level_sign):
+    keys = {i: (level_sign * slots[i]["level"], counts[i] * 1000 // slots[i]["size"]) for i in sequence}
+    return quicksort(sequence, lambda x, y: keys[x] > keys[y])
+
+
+def print_slot_sort(events, listing, symbol, swaps=(), most=2, fewer=True, out=sys.stdout):
+    """Replays the slot sort on the slots as they were before it; with `swaps` [(value, value)], says which
+    reference count changes would have given the order with those slots exchanged."""
+    names = {name for name, _, _ in listing_slots(listing, symbol)}
+    elements, _, _, before, after = slot_history(events, names)
+    cookie = any("___security_cookie" in line for line in function_text(listing, symbol))
+    if before is None or after is None:
+        if swaps:
+            sys.exit("--swap: the slots of this function were not sorted (a frame of 0x80 bytes or less and no "
+                     "/GS cookie): reference counts do not order them")
+        return
+    by_bit = {e["bit"]: e for e in elements}
+    members = [[by_bit[b] for b in slot["members"] if b in by_bit] for slot in before]
+    called = [[label(element_name(e, names)) for e in m] for m in members]
+    counts = {i: slot["count"] for i, slot in enumerate(before)}
+    index = {tuple(slot["members"]): i for i, slot in enumerate(before)}
+    result = [index.get(tuple(slot["members"])) for slot in after]
+    parameters = 0
+    while parameters < len(before) and any(e["kind"] == 5 for e in members[parameters]):
+        parameters += 1
+    # the parameters' homes may stay where they are, and the levels may sort either way
+    for skip, sign in ((s, g) for s in dict.fromkeys((parameters, 0)) for g in (1, -1)):
+        sequence = list(range(skip, len(before)))
+        if result[:skip] == list(range(skip)) and replay(sequence, before, counts, sign) == result[skip:]:
+            break
+    else:
+        why = ("this function has a /GS cookie, and the replay does not handle its frame" if cookie else
+               "the replay does not give our own order")
+        if swaps:
+            sys.exit(f"--swap: {why}: no answer")
+        print(f"  replay: {why}", file=out)
+        return
+    ours = result[skip:]
+    print(f"  replay: the model gives our order ({len(sequence)} slots, {skip} parameter slot(s) left out)",
+          file=out)
+    table([(counts[i] * 1000 // before[i]["size"], before[i]["size"], counts[i], i, ", ".join(called[i][:5]))
+           for i in ours], ("refs per 1000 bytes", "size", "refs", "slot before", "values"), out)
+    if not swaps:
+        return
+
+    def slot_of(value):
+        hits = [i for i in sequence if value in called[i] or any(n.split("$")[0] == value for n in called[i])]
+        if len(hits) != 1:
+            sys.exit(f"--swap {value}: in {len(hits)} sorted slots; give the full name from the list above")
+        return hits[0]
+    wanted_order = list(ours)
+    for pair in swaps:
+        x, y = (wanted_order.index(slot_of(value)) for value in pair)
+        wanted_order[x], wanted_order[y] = wanted_order[y], wanted_order[x]
+
+    def orders(change):
+        """The creation orders to try: as it is, and with each changed slot moved past those its first
+        value passes."""
+        yield "", sequence
+        if all(members[i] for i in sequence):
+            def by_count(change):
+                # equal counts: the one that was raised comes after the ones already there
+                return sorted(sequence, key=lambda i: (members[i][0]["size"],
+                                                       -members[i][0]["count"] - change.get(i, 0), i))
+            if by_count({}) == sequence and (moved := by_count(change)) != sequence:
+                yield " (moved)", moved
+
+    steps = [s for n in range(1, most + 1) for s in ((n, -n) if fewer else (n,))]
+    found, enough = False, set()
+    print("\n  reference count changes that give the swapped order:", file=out)
+    for width in (1, 2):
+        for picked in itertools.combinations(sequence, width):
+            for by in itertools.product(steps, repeat=width):
+                change = dict(zip(picked, by))
+                new = {i: counts[i] + change.get(i, 0) for i in counts}
+                # a pair one of whose changes is an answer by itself says nothing new
+                if enough & set(change.items()) or min(new[i] for i in picked) < 1:
+                    continue
+                for note, order in orders(change):
+                    if replay(order, before, new, sign) == wanted_order:
+                        print("  " + ", ".join(f"{'/'.join(called[i][:3])} {d:+d}" for i, d in change.items())
+                              + note, file=out)
+                        found = True
+                        if width == 1:
+                            enough.add((picked[0], by[0]))
+    if not found:
+        print("  none: no change of one or two slots gives that order", file=out)
+
+
 # ---- retail's frame
 
 def callee_pops(name):
@@ -1459,6 +1578,10 @@ def main():
     parser.add_argument("--scratch", action="store_true", help="registers: also the scratch temporaries")
     parser.add_argument("--retail", action="store_true",
                         help="slots: also retail's stack operands by offset next to ours")
+    parser.add_argument("--swap", nargs=2, action="append", default=[], metavar=("A", "B"),
+                        help="slots: which reference count changes would swap the slots of these values")
+    parser.add_argument("--max", type=int, default=2, help="slots --swap: largest change tried per slot")
+    parser.add_argument("--no-fewer", action="store_true", help="slots --swap: only added references")
     parser.add_argument("--constants", action="store_true",
                         help="operands: also comparisons against a constant (which always goes last)")
     parser.add_argument("--all", action="store_true",
@@ -1497,6 +1620,7 @@ def main():
                     print_scratch(events, base)
         elif args.view == "slots":
             print_slots(events, listing, symbol, base=base)
+            print_slot_sort(events, listing, symbol, args.swap, args.max, not args.no_fewer)
             if args.retail:
                 print()
                 print_retail_frame(src, addr, name, listing)

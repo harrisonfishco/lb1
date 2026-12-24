@@ -37,8 +37,11 @@ https://github.com/opensagadev/saga-pc): the facts, groups and distance are
 theirs. saga-pc compares linked bytes; we resolve relocations instead.
 """
 import collections
+import os
 import re
+import shutil
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -372,7 +375,48 @@ class Project:
         return features(original, addr, theirs), features(code, addr, ours), exact, size
 
 
+def committed(selector):
+    """Print `committed DISTANCE SCORE` (tools/idiomscan.py's score) of the body HEAD has for a function,
+    compiled in today's file; nothing when the function still reads the same, HEAD has no body of it, or
+    that body no longer compiles here. tools/lb.py holds each round against it."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "loop"))
+    import attempt
+    import idiomscan
+    (src, addr, name, _), = diffclass.targets([selector])
+    old = subprocess.run(["git", "show", f"HEAD:{src.relative_to(match.ROOT).as_posix()}"], cwd=match.ROOT,
+                         capture_output=True)
+    if old.returncode:
+        return 0
+    old, now = old.stdout.decode("latin-1"), src.read_text(encoding="latin-1")
+    try:
+        a, _, b = attempt.span(old, addr)
+    except (ValueError, LookupError):
+        return 0
+    c, _, d = attempt.span(now, addr)
+    if old[a:b] == now[c:d]:
+        return 0
+    work = match.BUILD / "committed" / str(os.getpid())
+    work.mkdir(parents=True, exist_ok=True)
+    copy, obj = work / src.name, work / "out.obj"
+    try:
+        copy.write_text(now[:c] + old[a:b] + now[d:], encoding="latin-1")
+        if attempt.cl(src, copy, f"/FoZ:{obj}").returncode:
+            return 0
+        project = Project([src])
+        project.tus[src] = reloccheck.TU(src, obj)
+        reloccheck.demangle_all([project.tus[src]])
+        retail, ours, exact, _ = project.function(src, addr, name)
+        distance = 0 if exact else compare(retail, ours, project.symbols.show)[1]
+        score = idiomscan.analyse(project.original, {src: match.functions_in_obj(obj)}, src, addr, name)[0]
+        print(f"committed {distance} {score:.1f}")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    return 0
+
+
 def main(argv):
+    if argv[1:] == ["--committed"]:
+        return committed(argv[0])
     found = diffclass.targets(argv)
     if not found:
         sys.exit("no annotated function matches " + " ".join(argv))

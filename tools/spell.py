@@ -30,10 +30,12 @@ one line, "24x" with the shortest of them. Of the best, the ones that call and
 use what the original does come first; `WRONG TARGET` says what is still wrong.
 "slots aside" is the score that forgives registers and stack slots: a right merge
 of two locals can lower the plain score and still be right.
---keep writes the best one to src/ if it beats what is there. --slots puts the
-ones with the fewest stack operands off first, --at those where the original's
-instructions at these offsets come out right: then --keep keeps by that too,
-unless "slots aside" falls.
+--keep writes the best one to src/ if it beats what is there, loses no call the
+original has and "slots aside" does not fall (an exact one always), and says
+what stopped it. --slots puts the ones with the fewest stack operands off first,
+--at those where the original's instructions at these offsets come out right:
+then --keep keeps by that too.
+Spots must not overlap: make two that do one spot.
 """
 import difflib
 import functools
@@ -128,6 +130,11 @@ def spots(given, text, start, end):
     out = [s for s in out if not s[3] or s[3] not in lost]
     if not out:
         raise SystemExit("no spot to try" if lost else __doc__)
+    ordered = sorted(out, key=lambda s: s[0])
+    for (at, size, old, _), (after, _, other, _) in zip(ordered, ordered[1:]):
+        if after < at + size:
+            raise SystemExit(f"two spots overlap, so changing both would garble the function; make them one spot:\n"
+                             f"{old[0]}\n--- and ---\n{other[0]}")
     return out
 
 
@@ -255,7 +262,22 @@ def main():
     if any(re.search(r"C3861|C2065", r["error"]) for _, r in broken) and len(places) > 1 and not all(s[3] for s in places):
         print("a helper and its use belong together: open both spots with the same word, `<<<< a`")
     if "--keep" in sys.argv:
-        print(f"src/ now has {said(good[0][0])}" if better else "src/ is unchanged: nothing scored higher")
+        if better:
+            print(f"src/ now has {said(good[0][0])}")
+            return
+        # the first in order if it beats what is there, else the highest score: was it higher and held back?
+        pick, _, r = good[0] if good and any(good[0][0]) and rank(good[0][2]) > rank(now) else max(
+            good, key=lambda g: g[2]["score"], default=((), "", {}))
+        held = []
+        if any(pick) and (rank(r) > rank(now) or r["score"] > now.get("score", 0)):
+            if lost(r):
+                held.append(f"it has {r['n_calls']} calls, the original {their_calls}")
+            if not r["exact"] and r.get("aside", 0) < now.get("aside", 0):
+                held.append(f"\"slots aside\" falls from {now['aside']} to {r['aside']}")
+            if goal(r) < goal(now):
+                held.append(f"it does worse by {'--at' if wanted() else '--slots'}")
+        print(f"src/ is unchanged: {said(pick)} ({r['score']}, now {now.get('score', '?')}) is not kept: {'; '.join(held)}"
+              if held else "src/ is unchanged: nothing scored higher")
 
 
 if __name__ == "__main__":
