@@ -381,6 +381,9 @@ the diff shows. Right: what the source was. All seen on the address given.
   itself may be wrong, not its spelling (0x0079f210).
 - [confirmed] **An EXACT helper can still read a table one element off** (`tab[n]; n--` against
   `n--; tab[n]`); in the caller that inlines it the sign is a misplaced `add esp` (0x00709550).
+- [confirmed] **`fstp t; fld t; fst v; fstp [field]`, ours the field first or one store short**: the sum
+  is an `f64` local written to both, `f64 t = p->x + dt; v = t; p->x = t;`, with `v` the function-level
+  variable that is reused further down (0x006381c0; chains, `f32 t` and inline helpers all miss).
 - [likely] **A float stored twice, `fstp t; fld t; fstp v`**: a scale of one as a named constant,
   `v = (f32)((f32)(x * 0.5) * kScale);` with `static const f32 kScale = 1.0f;` (0x00713f50).
 - [confirmed] **Frame 12 short, scratch registers one turn off**: a local pointer array filled by
