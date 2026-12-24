@@ -430,13 +430,12 @@ void AddVariableShotDebrisEffect(i32 effect, f32 *pos, i32 a, i32 b, i32 c);
 void NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix,
                           void *material);
 
-// STUB: LEGOBATMAN 0x0064a130
-void TightRopes_Draw(Unk64a130World *world) {
-  struct {
-    Unk64a130Vtx strip[132];
-    Unk64a130Vtx line[66];
-  } v;
+i32 NuRndrLine3d(void *vertices, void *material, void *unused);
 
+// FUNCTION: LEGOBATMAN 0x0064a130
+void TightRopes_Draw(Unk64a130World *world) {
+  Unk64a130Vtx strip[132];
+  Unk64a130Vtx line[66];
   nuvec_s *pos[64];
   f32 dist[64];
   numtx_s mtx;
@@ -448,7 +447,7 @@ void TightRopes_Draw(Unk64a130World *world) {
   if (rope == NULL)
     return;
   for (idx = 0; idx < 66; idx++)
-    v.line[idx].col = 0xffffffff;
+    line[idx].col = 0xffffffff;
   for (i32 i = 0; i < world->count; i++, rope++) {
     for (k = 0; k < 2; k++) {
       if (rope->visible || (rope->b56 != 0 && k < 1)) {
@@ -513,37 +512,37 @@ void TightRopes_Draw(Unk64a130World *world) {
     NuVecNorm(&h, &h);
     NuVecScale(&d, &h, g_unk00966a7c);
 
-    NuVecAdd(&v.strip[0].p, &(&rope->position)[rope->appear > 0.0 ? 1 : 0], &d);
-    v.strip[0].n.x = 0.0f;
-    v.strip[0].n.y = 0.0f;
-    v.strip[0].n.z = -1.0f;
-    v.strip[0].col = 0xffffffff;
-    v.strip[0].u = v.strip[0].v = 0.0f;
-    NuVecSub(&v.strip[1].p, &(&rope->position)[rope->appear > 0.0 ? 1 : 0], &d);
-    v.strip[1].n.x = 0.0f;
-    v.strip[1].n.y = 0.0f;
-    v.strip[1].n.z = -1.0f;
-    v.strip[1].col = 0xffffffff;
-    v.strip[1].u = 0.0f;
-    v.strip[1].v = 1.0f;
+    NuVecAdd(&strip[0].p, &(&rope->position)[rope->appear > 0.0 ? 1 : 0], &d);
+    strip[0].n.x = 0.0f;
+    strip[0].n.y = 0.0f;
+    strip[0].n.z = -1.0f;
+    strip[0].col = 0xffffffff;
+    strip[0].u = strip[0].v = 0.0f;
+    NuVecSub(&strip[1].p, &(&rope->position)[rope->appear > 0.0 ? 1 : 0], &d);
+    strip[1].n.x = 0.0f;
+    strip[1].n.y = 0.0f;
+    strip[1].n.z = -1.0f;
+    strip[1].col = 0xffffffff;
+    strip[1].u = 0.0f;
+    strip[1].v = 1.0f;
     idx = 2;
     for (k = 0; k < n; k++) {
       u += step;
-      NuVecAdd(&v.strip[idx].p, pos[k], &d);
-      v.strip[idx].n.x = 0.0f;
-      v.strip[idx].n.y = 0.0f;
-      v.strip[idx].n.z = -1.0f;
-      v.strip[idx].u = u;
-      v.strip[idx].v = 0.0f;
-      v.strip[idx].col = 0xffffffff;
+      NuVecAdd(&strip[idx].p, pos[k], &d);
+      strip[idx].n.x = 0.0f;
+      strip[idx].n.y = 0.0f;
+      strip[idx].n.z = -1.0f;
+      strip[idx].u = u;
+      strip[idx].v = 0.0f;
+      strip[idx].col = 0xffffffff;
       idx++;
-      NuVecSub(&v.strip[idx].p, pos[k], &d);
-      v.strip[idx].n.x = 0.0f;
-      v.strip[idx].n.y = 0.0f;
-      v.strip[idx].n.z = -1.0f;
-      v.strip[idx].u = u;
-      v.strip[idx].v = 1.0f;
-      v.strip[idx].col = 0xffffffff;
+      NuVecSub(&strip[idx].p, pos[k], &d);
+      strip[idx].n.x = 0.0f;
+      strip[idx].n.y = 0.0f;
+      strip[idx].n.z = -1.0f;
+      strip[idx].u = u;
+      strip[idx].v = 1.0f;
+      strip[idx].col = 0xffffffff;
       idx++;
     }
     u += step;
@@ -552,30 +551,40 @@ void TightRopes_Draw(Unk64a130World *world) {
       step = 1.0f - rope->appear;
       NuVecAddScale(&h, &rope->end, &h, step);
 
-      NuVecAdd(&v.strip[idx].p, &h, &d);
-      NuVecSub(&v.strip[idx + 1].p, &h, &d);
+      NuVecAdd(&strip[idx].p, &h, &d);
+      NuVecSub(&strip[idx + 1].p, &h, &d);
       AddVariableShotDebrisEffect(
           *(i32 *)(*(char **)((char *)g_unk00960894->p138 + 8) +
                    g_unk0096661c * 0x14),
           (f32 *)&h, 8, 0, 0);
     } else {
-      NuVecAdd(&v.strip[idx].p, &rope->end, &d);
-      NuVecSub(&v.strip[idx + 1].p, &rope->end, &d);
+      NuVecAdd(&strip[idx].p, &rope->end, &d);
+      NuVecSub(&strip[idx + 1].p, &rope->end, &d);
     }
-    v.strip[idx].n.x = 0.0f;
-    v.strip[idx].n.y = 0.0f;
-    v.strip[idx].n.z = -1.0f;
-    v.strip[idx].col = 0xffffffff;
-    v.strip[idx].u = u;
-    v.strip[idx].v = 0.0f;
+    strip[idx].n.x = 0.0f;
+    strip[idx].n.y = 0.0f;
+    strip[idx].n.z = -1.0f;
+    strip[idx].col = 0xffffffff;
+    strip[idx].u = u;
+    strip[idx].v = 0.0f;
     idx++;
-    v.strip[idx].n.x = 0.0f;
-    v.strip[idx].n.y = 0.0f;
-    v.strip[idx].n.z = -1.0f;
-    v.strip[idx].col = 0xffffffff;
-    v.strip[idx].u = u;
-    v.strip[idx].v = 1.0f;
-    NuRndrTriStrip3dClip(v.strip, n * 2 + 4, &numtx_identity, g_unk00ad11d4);
+    strip[idx].n.x = 0.0f;
+    strip[idx].n.y = 0.0f;
+    strip[idx].n.z = -1.0f;
+    strip[idx].col = 0xffffffff;
+    strip[idx].u = u;
+    strip[idx].v = 1.0f;
+    // The line rope of LEGO Star Wars TCS, compiled out here: only its colour
+    // loop above and the stack space of `line` are left in the original.
+    if (0) {
+      line[0].p = rope->position;
+      for (k = 0; k < n; k++)
+        line[k + 1].p = *pos[k];
+      line[n + 1].p = rope->end;
+      for (k = 0; k <= n; k++)
+        NuRndrLine3d(&line[k], g_unk00ad11d4, NULL);
+    }
+    NuRndrTriStrip3dClip(strip, n * 2 + 4, &numtx_identity, g_unk00ad11d4);
   }
 }
 

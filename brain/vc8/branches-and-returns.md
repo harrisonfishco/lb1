@@ -96,6 +96,8 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
   branches, or cl merges them.
 - [confirmed] **`goto fail` into a later failure block** reproduces two failure tails
   sharing one block.
+- [confirmed] **An end label moves the merged tail from the last arm into the first**: `goto done;`
+  in the first arm with `done:` at the function's end, for a plain `return;` (0x4cffa0).
 - [confirmed] **A flag re-tested where two branches join** is two identical tail-merged
   calls: `if (a && !b) X; else if (a) Y; else X;`.
 - [confirmed] **An if/else with two calls in a loop** is tail-merged into one call with

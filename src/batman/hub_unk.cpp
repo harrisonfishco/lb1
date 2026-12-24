@@ -1573,6 +1573,7 @@ static void HubDrawIconCursors(HubCursorCollection *collection,
   }
   f32 z = 0.0f;
   for (i32 player = 1; player >= 0; --player) {
+    const i32 wibble = player << 1;
     i32 model = HubFreePlayModel[player];
     i32 index = InCollectList_Index(model, collection->list, collection->count);
     if (index == -1) {
@@ -1581,36 +1582,36 @@ static void HubDrawIconCursors(HubCursorCollection *collection,
     if (!Collection_Got(model)) {
       model = -1;
     }
-    u16 frame = player != 0 ? 0x84 : 0x85;
+    const i32 frame = player != 0 ? 0x84 : 0x85;
     if (active_cursors != 0 && g_unk00aca818[player] != 0) {
       z = (f32)(z - 0.0024999999441206455);
       f32 size = g_unk0093ea68;
+      f32 amount;
       if (g_unk00ab0578 != NULL && g_unk00ab0578[0xc] != 0) {
         size = (f32)(size * 0.875);
       }
       const f64 ratio = collection->scale / 0.675000011920929;
       size = (f32)(size * ratio);
       if (g_unk009c96b8[player] > 0.0f) {
-        f32 progress = g_unk009c96b8[player] / g_unk0093f584;
+        amount = g_unk009c96b8[player] / g_unk0093f584;
         if (g_unk009c911c[player] == 0) {
-          progress = 1.0f - progress;
+          amount = 1.0f - amount;
         }
         size = (f32)(size *
                      (1.0 -
-                      (NuSinApprox(0x4000 - (i32)(progress * -32768.0)) + 1.0) *
+                      (NuSinApprox(0x4000 - (i32)(amount * -32768.0)) + 1.0) *
                           0.5));
       } else if (g_unk009c911c[player] != 0) {
         size = 0.0f;
       }
       size *= scale;
-      if (size > 0.0f) {
-        const f32 offset = (f32)(ratio * 0.009999999776482582);
+      if (0.0f < size) {
+        amount = (f32)(ratio * 0.009999999776482582);
         FUN_0061f8f0(model, NULL,
                      collection->list[index].grid_x +
-                         offset * NuSinApprox(HubIconWibbleAngle[player * 2]),
+                         amount * NuSinApprox(HubIconWibbleAngle[wibble]),
                      collection->list[index].grid_y +
-                         offset *
-                             NuSinApprox(HubIconWibbleAngle[player * 2 + 1]),
+                         amount * NuSinApprox(HubIconWibbleAngle[wibble + 1]),
                      z, size, frame, alpha, alpha, 1, NULL);
       }
     } else {

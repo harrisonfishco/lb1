@@ -534,13 +534,7 @@ void GameCam_NewShake(GAMECAMERA_s *camera, f32 a, f32 b, f32 c);
 void FUN_00663ad0_4(Unk663fb0Obj *obj, f32 scale, f32 intensity,
                     const char *text);
 
-static void Unk663fb0AddPos(nuvec_s *out, nuvec_s *a, Unk664920Mtx *m) {
-  out->x = a->x + m->x;
-  out->y = a->y + m->y;
-  out->z = a->z + m->z;
-}
-
-// STUB: LEGOBATMAN 0x00663fb0
+// FUNCTION: LEGOBATMAN 0x00663fb0
 void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
   Unk663fb0Ent *e;
   nuvec_s tgt;
@@ -566,10 +560,8 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
       obj->pos.y = SeekValF(obj->pos.y, tgt.y, 100.0f);
       obj->pos.z = SeekValF(obj->pos.z, tgt.z, 10.0f);
     }
-    nuvec_s *pp;
     obj->p10c8 = obj->pos;
-    pp = &obj->pos;
-    obj->p5c = *pp;
+    obj->p5c = obj->pos;
     obj->p5c.y = obj->pos.y - (obj->f1528 + obj->f1524) * obj->fa8 * 0.5;
     switch (obj->b9d9) {
     case 0: {
@@ -729,21 +721,23 @@ void FUN_00663fb0(void *unused, Unk663fb0Obj *obj) {
           }
         }
         obj->p5c = tgt;
-        *pp = tgt;
+        obj->pos = tgt;
       }
       return;
     }
     }
   } else if (obj->b9db == -1) {
-    Unk664920Mtx *m;
     nuvec_s dd;
     f32 d;
-    e = (Unk663fb0Ent *)RideObject_FindAvailable((Unk663e30Obj *)obj, 1);
+    Unk663fb0Ent *e =
+        (Unk663fb0Ent *)RideObject_FindAvailable((Unk663e30Obj *)obj, 1);
     if ((obj->flags1fc & 0x80) == 0 || e == 0) {
       return;
     }
-    m = NuSpecialGetDrawMtx(e->special);
-    Unk663fb0AddPos(&tgt, &e->off, m);
+    dm = NuSpecialGetDrawMtx(e->special);
+    tgt.x = e->off.x + dm->x;
+    tgt.y = e->off.y + dm->y;
+    tgt.z = e->off.z + dm->z;
     d = NuVecDistSqr(&tgt, &obj->pos, &dd);
     if (!(d < e->radius)) {
       return;

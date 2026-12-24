@@ -5675,12 +5675,13 @@ void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held, i32 require_target,
       }
     }
     f32 end_frame;
-    if ((object->move.kind == 1 && object->move.input_latched != 0 &&
-         (end_frame = AnimListFrame((CHARACTERMODEL_s *)object->model,
-                                    object->move.animation, 3)) >= 1.0f &&
-         *frame >= end_frame) ||
-        (object->move.input_latched != 0 &&
-         object->move.timer <= object->move.duration)) {
+    if (object->move.kind == 1 && object->move.input_latched != 0 &&
+        (end_frame = AnimListFrame((CHARACTERMODEL_s *)object->model,
+                                   object->move.animation, 3)) >= 1.0f &&
+        *frame >= end_frame) {
+      object->move.timer = 0.0f;
+    } else if (object->move.input_latched != 0 &&
+               object->move.timer <= object->move.duration) {
       object->move.timer = 0.0f;
     } else {
       object->move.timer -= FRAMETIME;
@@ -5775,10 +5776,10 @@ void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held, i32 require_target,
             }
             if (duration > 0.0f) {
               object->move.timer = duration;
+              object->context = 0x26;
               object->move.target = opponent.a;
               object->move.blowup = opponent.b;
               object->move.target_c = opponent.c;
-              object->context = 0x26;
               if (object->move.combo && object->move.stage < 2) {
                 object->move.duration = 0.2f;
               } else {
@@ -5844,8 +5845,8 @@ void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held, i32 require_target,
     return;
   }
 
-  i32 previous_style = -1;
   i32 toggle_style = 0;
+  i32 previous_style = -1;
   SelectOpponent(object, opponent_range, punch_charge_gap, 1,
                  object->use_action == 5, &opponent, 3);
   if (g_960534 != -1 && object->context == g_960534) {
@@ -5887,18 +5888,21 @@ void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held, i32 require_target,
           return;
         }
         move.animation = g_961b28;
+        move.behind = g_9cb06c;
+        move.stage = 2;
+        move.kind = 0;
       } else if (object->pad->input_angle > 0x1555 &&
                  object->pad->input_angle < 0x6aaa) {
         if (!(((PunchWorld *)world)->rails->rails[rail].side > 0.01f)) {
           return;
         }
         move.animation = g_961b2c;
+        move.behind = g_9cb06c;
+        move.stage = 2;
+        move.kind = 0;
       } else {
         return;
       }
-      move.behind = g_9cb06c;
-      move.stage = 2;
-      move.kind = 0;
     } else if (opponent.a != 0 && g_9cb06c != 0) {
       move.behind = 1;
       move.animation = 0x94;
@@ -5952,10 +5956,10 @@ void FUN_004c2340(GameObject_s *obj, i32 pressed, i32 held, i32 require_target,
         break;
       }
     } else {
-      previous_style = object->combo_style;
       toggle_style = 1;
-      move.kind = 0;
+      previous_style = object->combo_style;
       move.animation = 0x51;
+      move.kind = 0;
       move.behind = 0;
       move.stage = 0;
     }
@@ -6010,17 +6014,17 @@ selected_animation:
   }
   if (duration > 0.0f) {
     if (object->context == 0x59) {
-      GameCam_Blend(0, 0.5f, duration, 1);
+      GameCam_Blend(NULL, 0.5f, 0.0f, 1);
     }
     object->move = move;
     object->move.timer = duration;
     object->move.event_done = 0;
     object->move.hit_done = 0;
+    object->context = 0x26;
     object->move.target = opponent.a;
     object->move.blowup = opponent.b;
     object->move.target_c = opponent.c;
     object->move.target_d = opponent.d;
-    object->context = 0x26;
     object->move.input_latched = 0;
     f32 extra = object->move.combo ? 0.2f : 0.0f;
     object->move.duration = extra;
@@ -12363,7 +12367,7 @@ struct GravityObj {
 // FUNCTION: LEGOBATMAN 0x004cff90
 i32 Unk_004cff90(void) { return 0; }
 
-// STUB: LEGOBATMAN 0x004cffa0
+// FUNCTION: LEGOBATMAN 0x004cffa0
 // Saga ApplyGravity.
 void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
                   f32 *ground_height) {
@@ -12374,7 +12378,6 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
   f32 target_velocity;
   f32 floor_height;
   f32 offset;
-  f32 pull;
   f32 middle;
   f32 origin_height;
   f32 previous_velocity;
@@ -12499,7 +12502,7 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
     target_velocity = (object->position.y - object->hover_target_y) *
                       object->data->type->gravity * 0.333f;
     object->velocity.y = SeekValF(object->velocity.y, target_velocity, 8.0f);
-    return;
+    goto done;
   }
 
   if (object->hover_override != 1.0e9) {
@@ -12598,13 +12601,13 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
           !(g_unk00a95fa4 >= 1.0f) ||
           !((f32)(hover_height * 5.0) + floor_height < origin_height)) {
         object->terrain_offset = hover_height;
-        pull = object->data->type->gravity;
+        acceleration = object->data->type->gravity;
         if (object->draw_result != 0 || FRAMETIME < 0.016666668f) {
-          target_velocity =
-              (origin_height - (floor_height + hover_height)) * pull * 0.333f;
+          target_velocity = (origin_height - (floor_height + hover_height)) *
+                            acceleration * 0.333f;
         } else {
           target_velocity = (origin_height - (floor_height + hover_height)) *
-                            pull / (FRAMETIME * 180.0);
+                            acceleration / (FRAMETIME * 180.0);
         }
         object->velocity.y =
             SeekValF(object->velocity.y, target_velocity, seek_rate);
@@ -12701,6 +12704,8 @@ void FUN_004cffa0(void *obj, f32 *gravity, f32 hover_height, f32 seek_rate,
       object->jump_state = 3;
     }
   }
+done:
+  return;
 }
 
 extern i32 g_9cb0c0;

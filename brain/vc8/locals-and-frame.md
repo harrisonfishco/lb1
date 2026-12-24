@@ -9,6 +9,20 @@ Stack frame size, local ordering, dead parameter slots, and how local declaratio
   local (or join two) until the counts agree (`--swap A B`: which count changes exchange two
   slots), then swap neighbouring stores for the last tied pair
   (0x004ddc80).
+- [confirmed] **The slot sort can be replayed exactly** (frame over 0x80 bytes). `QSortColors` in c2.dll is a
+  K&R quicksort: middle slot `(low + high) / 2` as pivot, a slot moves forward only when its key is strictly
+  greater, key `count * 1000 / size` in integers over the whole slot (all values that share it). Parameter
+  slots are left out. Input order: slots as they were made, from values sorted by size ascending, then count
+  descending, then earlier last reference. Replayed to our own order in 0x4208f0 (25 slots), 0x440fd0,
+  0x6afa10, 0x480420 and 0x5394e0.
+  - By hand: `tools/c2trace.py slots 0x... --retail` gives refs, sizes and slot numbers. Equal keys are
+    permuted by the pivot swaps, so a tie depends on every slot, not only on the two that are swapped.
+  - What to change: raise or lower counts in the replay until retail's order comes out, then look for source
+    that adds that reference. A slot cannot have fewer references than retail's asm shows operands; it can
+    have more, because the count is taken before equal tails are merged (`shadow = 1` in two arms, one
+    store in the asm).
+  - [likely] In 0x4208f0 (`terrain_mask` against `terrain_moved`) the smallest such change is one more merged
+    reference to `shadow_grounding` and one to `terrain_moved`'s slot. No source form found yet: still a stub.
 - [confirmed] **A vector the original keeps on the stack, ours forwards away**: build
   `Vec v(1, 1, 1, 1)`, then `v.x *= <the whole f64 product>` per component; the second write keeps
   the slot. A named `f32` factor adds a store and reload (0x00516e90).
@@ -36,6 +50,10 @@ Stack frame size, local ordering, dead parameter slots, and how local declaratio
 - [confirmed] **Dead locals matter**: an unused `T *p = &arr[i];` flipped base/index order
   in the addressing (Signals_Load).
 - [confirmed] **Locals split into an inner block can share a stack slot** (NuFrameEnd).
+- [confirmed] **An initialised local array shares a later array's slot** unless its address is taken
+  (0x64a130).
+- [confirmed] **Type a parameter as the struct**, not as a `void *` copied to a local of that type
+  (0x6afa10).
 - [confirmed] **Float locals landing in dead parameter slots** mean the source used
   scalar floats, not a NUVEC (SplinePointAngles).
 - [confirmed] **`x &= 10; if (x == 8)`** masks the parameter register in place;
