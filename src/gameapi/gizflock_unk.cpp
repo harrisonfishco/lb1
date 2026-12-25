@@ -2569,8 +2569,8 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
       i32 both_clear; // nothing ahead on either side
       u32 j;
       pos = creature->pos;
-      speed = creature->speed;
       dir = creature->dir;
+      speed = creature->speed;
       FlockScaleXZ_00667c60(&step.x, &dir.x, speed);
       target_speed = max_speed;
       look = speed * look_time;
