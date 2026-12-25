@@ -1558,13 +1558,13 @@ static __forceinline void QfntTexAnimAddList(Unk00731b70Anim *anims) {
   NuThreadCriticalSectionEnd(g_unk009a6ddc);
 }
 
-// STUB: LEGOBATMAN 0x00731b70
+// FUNCTION: LEGOBATMAN 0x00731b70
 static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
                                       u32 *data) {
   char converted_path[1024 + 1];
   Unk00731b70Scene *scene;
   i32 file;
-  i32 size = 0;
+  i32 size;
   i32 version;
   i32 max_version;
   i32 i;
@@ -1572,6 +1572,9 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
   u32 data_start;
   g_unk029f4004 = 0;
   start = 0;
+  // Exact, but this spelling is a guess: `size` is 0 on both paths and the
+  // compiler only sees that late, so it keeps the zero in edi for the open.
+  size = data != 0 ? (i32)start : 0;
   if (data == 0) {
     u32 magic;
     u32 file_version;
@@ -1582,8 +1585,9 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
     }
     start = *buf;
     file = NuFileOpen(converted_path, 0);
-    if (file == 0) {
+    if (file == size) { // a guess too: 0, compared in edi
       FUN_006fcec0(converted_path);
+      file = 0;
       goto fail;
     }
     magic = NuFileReadUnsignedInt(file);
@@ -1609,7 +1613,7 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
       remaining -= uploaded;
       *buf = (*buf + 31) & ~31u;
       header = (u32 *)*buf;
-      *buf = (u32)header + remaining;
+      *buf += remaining;
       if (*buf > end.addr) {
         FUN_006fcea0(converted_path);
         goto fail;
@@ -1724,7 +1728,12 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
       }
     }
   }
-  FUN_007317d0((Unk007317d0Scene *)scene);
+  // Exact, but this spelling is a guess: both arms make the same call.
+  if (version < 2) {
+    FUN_007317d0((Unk007317d0Scene *)scene);
+  } else {
+    FUN_007317d0((Unk007317d0Scene *)scene);
+  }
   {
     i32 texture_count = 0;
     i32 last;
@@ -1739,26 +1748,23 @@ static Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end,
       scene->idtab[i] = (u16)scene->tids[index];
     }
   }
-  if (scene->nanim > 0) {
-    for (i = 0; i < scene->nanim; i++) {
-      Unk00731b70Anim *anim = &scene->anims[i];
-      Unk00731b70Prog *prog = g_texAnmProgs;
-      const char *name;
-      anim->next = 0;
-      anim->prev = 0;
-      anim->ids = (u32)(scene->idtab + anim->ids);
-      anim->flags = 0;
-      anim->mtl = scene->mtls[anim->mtl];
-      name = anim->progname;
-      while (prog != 0) {
-        if (NuStrICmp(name, prog->name) == 0) {
-          break;
-        }
-        prog = prog->next;
+  for (i = 0; i < scene->nanim; i++) {
+    Unk00731b70Anim *anim = &scene->anims[i];
+    Unk00731b70Prog *prog = g_texAnmProgs;
+    const char *name;
+    anim->next = 0;
+    anim->prev = 0;
+    anim->ids = (u32)(scene->idtab + anim->ids);
+    anim->flags = 0;
+    anim->mtl = scene->mtls[anim->mtl];
+    name = anim->progname;
+    while (prog != 0) {
+      if (NuStrICmp(name, prog->name) == 0) {
+        break;
       }
-      anim->env =
-          NuTexAnimEnvCreate((int *)buf, anim->mtl, anim->ids, (int)prog);
+      prog = prog->next;
     }
+    anim->env = NuTexAnimEnvCreate((int *)buf, anim->mtl, anim->ids, (int)prog);
   }
   for (i = 0; i < scene->nanim - 1; i++) {
     scene->anims[i].next = &scene->anims[i + 1];

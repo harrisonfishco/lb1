@@ -111,6 +111,11 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
   branches, or cl merges them.
 - [confirmed] **`goto fail` into a later failure block** reproduces two failure tails
   sharing one block.
+- [confirmed] **The same call in both arms (`if (version < 2) f(x); else f(x);`)** folds late and leaves no code,
+  but its test and block change which constants and locals get registers far away: 0x731b70, 98.4 to 99.8 from
+  one of them. Only the right condition does it: try every live local.
+- [confirmed] **`cmp reg, edi` where ours has `test reg, reg`** and edi is a zero that is also a variable: give the
+  variable a zero that folds late (`size = data != 0 ? start : 0;`) and compare with it (0x731b70).
 - [confirmed] **`if (!c) {} else { x; }` for `if (c) x;`** adds a block that disappears late. Same code there, but
   the live ranges around it are cut elsewhere: at 0x5dbd80 it took constant 0 out of esi 0x170 bytes *above*
   the statement. `do { if (!c) break; x; } while (0);`, `if (!c) goto l; x; l:;` and `if (c || c) x;` do the
