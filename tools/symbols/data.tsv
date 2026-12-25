@@ -1597,7 +1597,9 @@
 0094c078	-	?g_unk_0094c078@@3DA	.data	-
 0094c079	-	?g_unk0094c079@@3EA	.data	-
 0094c07c	-	?g_unk0094c07c@@3HA	.data	-
+0094c096	-	?g_unk0094c096@@3DA	.data	-
 0094c096	-	?g_unk0094c096@@3EA	.data	-
+0094c097	-	?g_unk0094c097@@3DA	.data	-
 0094c097	-	?g_unk0094c097@@3EA	.data	-
 0094c097	-	?g_unk0094c097b@@3EA	.data	-
 0094c098	-	?g_unk0094c098@@3EA	.data	-
@@ -3165,6 +3167,7 @@
 00968c60	-	?g_unk00968c60@@3PAMA	.data	-
 00968c74	-	?g_unk00968c74@@3MA	.data	-
 00968de4	-	?g_unk00968de4@@3FA	.data	-
+00968eb4	-	?g_unk00968eb4@@3HA	.data	-
 00968f60	-	?PS2_VCNTR_X@@3HA	.data	-
 00968f60	-	?g_unk0968f60@@3HA	.data	-
 00968f64	-	?PS2_VCNTR_Y@@3HA	.data	-
@@ -3516,6 +3519,7 @@
 0099f774	-	?g_nuCritSecUnlocked@@3JA	.data	-
 0099f820	-	?g_nuPSFileCritSec@@3HC	.data	-
 0099f830	-	?g_nutex_unresolved_bits@@3PAEA	.data	-
+009a18b8	-	?g_unk009a18b8@@3MA	.data	-
 009a18bc	-	?g_unk009a18bc@@3MA	.data	-
 009a18c0	-	?g_unk009a18c0@@3MA	.data	-
 009a18c8	-	?g_unk009a18c8@@3HA	.data	-
@@ -3528,6 +3532,8 @@
 009a18ec	-	?g_unk009a18ec@@3HA	.data	-
 009a18ec	-	?g_unk009a18ec@@3IA	.data	-
 009a18f0	-	?g_unk009a18f0@@3PAUVtxElem@@A	.data	-
+009a1928	-	?g_unk009a1928@@3UUnk6f9060Peel@@A	.data	-
+009a1940	-	?g_unk009a1940@@3UUnk6f9060Peel@@A	.data	-
 009a1958	-	?RndrStateTransformScale@@3MA	.data	-
 009a195c	-	?g_unk009a195c@@3MA	.data	-
 009a1960	-	?g_rndr_9a1960@@3HA	.data	-
@@ -3577,6 +3583,7 @@
 009a1e5c	-	?g_unk009a1e5c@@3HA	.data	-
 009a1e60	-	?g_unk009a1e60@@3HA	.data	-
 009a1e64	-	?g_unk009a1e64@@3HA	.data	-
+009a1e70	-	?g_unk009a1e70@@3HA	.data	-
 009a1e74	-	?CurrentItemTable@@3PAP6AXPAX@ZA	.data	-
 009a1e78	-	?PCDisplayItemHandlerPrefix@@3PAP6AXPAX@ZA	.data	-
 009a1f40	-	?PCDisplayShadowItemHandlers@@3PAP6AXPAX@ZA	.data	-
@@ -5069,15 +5076,18 @@
 009d0fc8	-	?g_unk009d0fc8@@3PAUUnk6f3d80Tex@@A	.bss	-
 009d0fc8	-	?g_unk009d0fc8@@3PAUUnkGraphicsRenderTexture@@A	.bss	-
 009d0fc8	-	?g_unk009d0fc8@@3PAUUnkRenderTexFilter@@A	.bss	-
+009d0fc8	-	?g_unk009d0fc8_tex@@3PAUUnk6f5590Tex@@A	.bss	-
 009d0ff8	-	?g_unk009d0ff8@@3HA	.bss	-
 009d0ff8	-	?g_unk009d0ff8@@3PAUUnk6f3d80Tex@@A	.bss	-
 009d0ff8	-	?g_unk009d0ff8@@3PAUUnkGraphicsRenderTexture@@A	.bss	-
 009d0ff8	-	?g_unk009d0ff8@@3PAUUnkRenderTexFilter@@A	.bss	-
+009d0ff8	-	?g_unk009d0ff8_tex@@3PAUUnk6f5590Tex@@A	.bss	-
 009d1014	-	?g_unk009d1014@@3HA	.bss	-
 009d1018	-	?g_unk009d1018@@3HA	.bss	-
 009d101c	-	?g_unk009d101c@@3HA	.bss	-
 009d1020	-	?g_unk009d1020@@3DA	.bss	-
 009d1020	-	?g_unk009d1020@@3EA	.bss	-
+009d1021	-	?g_unk009d1021@@3DA	.bss	-
 009d1021	-	?g_unk009d1021@@3EA	.bss	-
 009d1024	-	?g_unk009d1024@@3PAHA	.bss	-
 009d104c	-	?g_unk009d104c@@3HA	.bss	-
@@ -8345,6 +8355,7 @@
 00b10558	-	?g_rndr_fog_b10558@@3MA	.bss	-
 00b10560	-	?g_unk00b10560@@3HA	.bss	-
 00b105a8	-	?PcSurfaceRegistry@@3PAPAUPC_EFFECT_SURFACE@@A	.bss	-
+00b109a8	-	?SceneVideoResourcesPC@@3USceneVideoResources@@A	.bss	-
 00b109a8	-	?g_unkb109a8@@3GA	.bss	-
 00b109ac	-	?g_unkb109ac@@3PAPAXA	.bss	-
 00b109b0	-	?g_unkb109b0@@3GA	.bss	-
@@ -8496,6 +8507,8 @@
 029dcbb8	-	?g_unk029dcbb8@@3HA	.bss	-
 029dcbbc	-	?g_LegoEnvTexture@@3PAUIDirect3DBaseTexture9@@A	.bss	-
 029dcbc0	-	?g_PhongEnvTexture@@3PAUIDirect3DBaseTexture9@@A	.bss	-
+029dcbcc	-	?g_unk029dcbcc@@3MA	.bss	-
+029dcbd0	-	?g_unk029dcbd0@@3MA	.bss	-
 029dcbd4	4	?g_nutex_029dcbd4@@3HA	.bss	src/nu2api/nu3d/pc/nutex_pc.cpp
 029dcbd8	-	?g_unk029dcbd8@@3HA	.bss	-
 029dcbdc	4	?g_nutex_029dcbdc@@3HA	.bss	src/nu2api/nu3d/pc/nutex_pc.cpp
@@ -8504,6 +8517,7 @@
 029dcbe8	4	?g_nutex_029dcbe8@@3PAUIUnknown@@A	.bss	src/nu2api/nu3d/pc/nutex_pc.cpp
 029dcbec	-	?g_nutex_029dcbec@@3PAUIDirect3DVertexShader9@@A	.bss	-
 029dcbec	4	?g_nutex_029dcbec@@3PAXA	.bss	src/nu2api/nu3d/pc/nutex_pc.cpp
+029dcbec	-	?g_unk029dcbec@@3PAXA	.bss	-
 029dcbf0	-	?g_nutex_029dcbf0@@3PAUIDirect3DPixelShader9@@A	.bss	-
 029dcbf0	4	?g_nutex_029dcbf0@@3PAXA	.bss	src/nu2api/nu3d/pc/nutex_pc.cpp
 029dcbf4	-	?g_rndr_29dcbf4@@3HA	.bss	-
@@ -8627,7 +8641,9 @@
 029dcd78	-	?g_unk029dcd78@@3HA	.bss	-
 029dcd78	-	?g_unk029dcd78@@3PAXA	.bss	-
 029dcd7c	-	?g_unk029dcd7c@@3HA	.bss	-
+029dcd7c	-	?g_unk029dcd7c_shaders@@3PAXA	.bss	-
 029dcd80	-	?g_unk029dcd80@@3HA	.bss	-
+029dcd80	-	?g_unk029dcd80_shaders@@3PAUUnk6f5590Shaders@@A	.bss	-
 029dcd84	-	?g_unk029dcd84@@3HA	.bss	-
 029dcd84	-	?g_unk029dcd84@@3PAXA	.bss	-
 029dcd88	-	?g_unk029dcd88@@3HA	.bss	-
@@ -8645,6 +8661,9 @@
 029dcdb8	-	?g_unk029dcdb8@@3HA	.bss	-
 029dcdbc	-	?g_unk029dcdbc@@3HA	.bss	-
 029dcdd4	-	?g_unk029dcdd4@@3IA	.bss	-
+029dcdd8	-	?g_unk029dcdd8@@3PAEA	.bss	-
+029dcddc	-	?g_unk029dcddc@@3PAEA	.bss	-
+029dcde0	-	?g_unk029dcde0@@3PAEA	.bss	-
 029dcde8	-	?PCRegisteredNativeScenes@@3PAPAUNUGSCN_s@@A	.bss	-
 029dcde8	-	?g_unk029dcde8@@3PAPAUUnk6f0f50Arg@@A	.bss	-
 029dcf80	-	?ClipCornerBlocks@@3PAUNUVEC4BLOCK@@A	.bss	-
@@ -9188,6 +9207,7 @@
 029f3ffc	-	?g_unk029f3ffc@@3HA	.bss	-
 029f4000	-	?g_unk029f4000@@3HA	.bss	-
 029f4004	-	?g_unk029f4004@@3HA	.bss	-
+029f4004	-	?g_unk029f4004@@3HC	.bss	-
 029f400c	3	?g_unk_029f400c@@3EA	.bss	src/gameapi/cutscene/gcutscn.cpp
 029f400d	1	?g_unk_029f400d@@3EA	.bss	src/gameapi/cutscene/gcutscn.cpp
 029f4018	-	?PCDisplaySceneList@@3UUnkAnimSceneList@@A	.bss	-
