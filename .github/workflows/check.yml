@@ -41,6 +41,7 @@ jobs:
         with:
           path: |
             toolchain/vc8
+            toolchain/vc8-rtm
             toolchain/winsdk6
             toolchain/dxsdk
           key: toolchain-${{ hashFiles('tools/vc8.sh', 'tools/dxsdk.sh', 'tools/compiler.sha256') }}

@@ -142,6 +142,7 @@ class Unit:
     def __init__(self, src, text, start, end, tu, work, uses=frozenset()):
         self.suffix, self.text, self.work, self.uses = src.suffix, text, work, uses
         self.flags = [f for f in match.cflags(src) if f != "/Z7"]  # debug info is not code
+        self.cl = str(match.vc8_bin(src) / "cl.exe")
         work.mkdir(parents=True, exist_ok=True)
         self.defs = sorted((Definition(c) for c in functions(tu, src)), key=lambda d: d.start)
         self.target = next((k for k, d in enumerate(self.defs) if start <= d.start and d.end <= end), None)
@@ -223,7 +224,7 @@ class Unit:
             one.write_text(self.head + code + self.tail, encoding="latin-1")
             one.with_suffix(".obj").unlink(missing_ok=True)
             args.append(f"Z:{one}")
-        subprocess.run(["wibo", str(match.VC8 / "Bin/cl.exe"), *self.flags, f"/FoZ:{self.work}/", *args],
+        subprocess.run(["wibo", self.cl, *self.flags, f"/FoZ:{self.work}/", *args],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=attempt.bare_env(self.work))
         out = []
         for k in range(len(codes)):

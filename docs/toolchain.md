@@ -28,6 +28,13 @@ Every load-bearing binary is pinned in `tools/compiler.sha256`, so two
 contributors can prove they hold the same bytes. Compilers are not
 redistributable, so the repo holds hashes, never the files.
 
+**One file is built with VC8 RTM** (14.00.50727.42, `RTM_SRCS` in
+`tools/match.py`): `batman/pc/unk_00531ff0.cpp`, where SP1 turns a
+`mov eax, 1` into `lea eax, [ebx+1]`. The exe's Rich header records build
+50727 for both, so only matching tells them apart. `make vc8` puts its `Bin/`
+in `toolchain/vc8-rtm/`, taken from Microsoft's VC++ 2005 Express ISO; headers
+and libs are SP1's. `tools/c2trace.py` still traces SP1's `c2.dll`.
+
 One non-Microsoft file: `Bin/msvcr80.dll` is Wine's reimplementation (from
 `encounter/winedll`, LGPL). Microsoft's own `msvcr80.dll` aborts with R6034
 unless loaded through a side-by-side activation context, which wibo does not

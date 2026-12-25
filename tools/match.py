@@ -73,6 +73,16 @@ CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", "/MT", "/Gd", "/Gy", "/
 # with /GS- (29 alloca/array functions match only that way); libvorbisfile
 # (vorbisfile.c, its own library upstream) and libogg use the game's flags.
 NO_GS = [("lib/libvorbis/lib", {"vorbisfile.c"})]
+# Per-TU compiler exception, proven by matching: this file is exact only with
+# VC8 RTM (cl/c2 14.00.50727.42). SP1 writes `lea eax, [ebx+1]` for a
+# `mov eax, 1` in 0x00532160.
+RTM_SRCS = ("batman/pc/unk_00531ff0.cpp",)
+
+def vc8_bin(src):
+    """The Bin/ of the compiler that builds src; vc8-rtm/ sits beside VC8."""
+    rtm = Path(src).resolve() in [(SRC / f).resolve() for f in RTM_SRCS]
+    return (VC8.parent / "vc8-rtm" if rtm else VC8) / "Bin"
+
 
 def cflags(src):
     """The flag set for one TU (C has no /EHsc; see NO_GS)."""
@@ -234,7 +244,10 @@ def cl(src, *args):
 
 def cl_command(src, *args, compiler=None):
     """The command line of cl(); compiler: a copy of VC8's Bin to run instead."""
-    return ["wibo", str((compiler or VC8 / "Bin") / "cl.exe")] + cflags(src) + [
+    cl_exe = (compiler or vc8_bin(src)) / "cl.exe"
+    if not cl_exe.exists():
+        die(f"{cl_exe} is missing: run make vc8")
+    return ["wibo", str(cl_exe)] + cflags(src) + [
         f"/IZ:{VC8 / 'INCLUDE'}", f"/IZ:{DXSDK / 'Include'}", f"/IZ:{WINSDK6 / 'Include'}",
         *args, f"Z:{src}"]
 
@@ -286,7 +299,7 @@ def tu_key(src, deps):
     if _names is None:
         _names = same_names()
     pin = ROOT / "tools/compiler.sha256"
-    h = hashlib.sha1(repr((cflags(src), str(VC8), str(DXSDK), str(WINSDK6),
+    h = hashlib.sha1(repr((cflags(src), str(VC8), str(vc8_bin(src)), str(DXSDK), str(WINSDK6),
                            pin.read_text() if pin.exists() else "")).encode())
     for p in [str(src), *deps]:
         h.update(p.encode() + _sha(p) + repr(_names.get(os.path.basename(p).lower())).encode())

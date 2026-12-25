@@ -44,7 +44,7 @@ struct Unk532160Buf {
   u32 out[0x50];
 };
 
-// STUB: LEGOBATMAN 0x00532160
+// FUNCTION: LEGOBATMAN 0x00532160
 static i32 FUN_00532160(u32 *out) {
   Unk532160Buf b;
   b.in[0] = 0x10;

@@ -95,7 +95,7 @@ def span(text, addr):
 
 def cl(src, copy, *args):
     """match.cl for a copy of `src` somewhere else: src's flags, src's directory searched for includes."""
-    cmd = ["wibo", str(match.VC8 / "Bin/cl.exe")] + match.cflags(src) + [
+    cmd = ["wibo", str(match.vc8_bin(src) / "cl.exe")] + match.cflags(src) + [
         f"/IZ:{match.VC8 / 'INCLUDE'}", f"/IZ:{match.DXSDK / 'Include'}", f"/IZ:{match.WINSDK6 / 'Include'}",
         f"/IZ:{src.parent}", *args, f"Z:{copy}"]
     return subprocess.run(cmd, capture_output=True, text=True, env=bare_env(copy.parent))
