@@ -2076,6 +2076,9 @@ void FUN_004208f0(GameObject_s *obj) {
   i32 entry_platform = object->supporting_platform_id;
   i32 terrain_moved = 0;
   i32 impact_count = -1;
+  // One vector for the next-step, probe, shadow and collision positions: with
+  // four locals two stack slots come out swapped. The spelling is a guess.
+  nuvec_s test_position;
   Unk4208f0Impact impact_records[8];
 
   if (object->dead == 0) {
@@ -2197,14 +2200,13 @@ void FUN_004208f0(GameObject_s *obj) {
             object->movement_direction_x == 0.0f &&
             object->movement_direction_z == 0.0f &&
             (object->velocity.x != 0.0f || object->velocity.z != 0.0f)) {
-          nuvec_s next_position;
 
-          next_position.x =
+          test_position.x =
               object->position.x + (object->velocity.x * FRAMETIME);
-          next_position.y = object->position.y;
-          next_position.z =
+          test_position.y = object->position.y;
+          test_position.z =
               object->position.z + (object->velocity.z * FRAMETIME);
-          floor = GameShadow(obj, &next_position, g_unk009ca98c,
+          floor = GameShadow(obj, &test_position, g_unk009ca98c,
                              terrain_mask | 0x1f);
           if (floor != 2000000.0f && ShadNorm.y > slope) {
             if ((player_edge_probe ? object->collision_min_y - floor
@@ -2245,15 +2247,16 @@ void FUN_004208f0(GameObject_s *obj) {
           }
           object->f1280 = 0.75f;
         } else {
-          nuvec_s probe;
           f32 distance =
               (qrand() * (1.0f / 65535.0f) * 6.0f + 2.0f) * object->radius;
           u16 angle = (u16)(i32)(g_unk00a96028 * 65536.0f);
 
-          probe.x = NuSinApprox(angle) * distance + object->position.x;
-          probe.y = object->position.y;
-          probe.z = NuSinApprox(angle + 0x4000) * distance + object->position.z;
-          floor = GameShadow(obj, &probe, g_unk009ca98c, terrain_mask | 0x1f);
+          test_position.x = NuSinApprox(angle) * distance + object->position.x;
+          test_position.y = object->position.y;
+          test_position.z =
+              NuSinApprox(angle + 0x4000) * distance + object->position.z;
+          floor = GameShadow(obj, &test_position, g_unk009ca98c,
+                             terrain_mask | 0x1f);
           if (floor != 2000000.0f && object->collision_max_y > floor &&
               EShadowInfo() == 6 &&
               object->collision_min_y - EShadY < object->height * 2.0f) {
@@ -2285,7 +2288,7 @@ void FUN_004208f0(GameObject_s *obj) {
                       CurrentAnim(&object->anim_packet), NULL, NULL) == 0 &&
           (object->character_data->model_flags & 0x800) == 0) {
         movement_threshold =
-            GAMECHAR(object)->stop_speed * object->origin_scale;
+            (GAMECHAR(object)->stop_speed * object->origin_scale);
       } else {
         movement_threshold = 0.0f;
       }
@@ -2348,15 +2351,14 @@ void FUN_004208f0(GameObject_s *obj) {
           object->supporting_platform_id = -1;
           if (shadow_grounding) {
             if (g_unk00936918 != 0) {
-              nuvec_s shadow_position;
-              shadow_position.x = object->collision_position.x;
-              shadow_position.z = object->collision_position.z;
-              shadow_position.y =
+              test_position.x = object->collision_position.x;
+              test_position.z = object->collision_position.z;
+              test_position.y =
                   object->initial_position.y > object->collision_position.y
                       ? object->initial_position.y
                       : object->collision_position.y;
               object->floor_height = GameShadow(
-                  obj, &shadow_position, g_unk009ca98c, terrain_mask | 0x1f);
+                  obj, &test_position, g_unk009ca98c, terrain_mask | 0x1f);
             } else {
               object->floor_height =
                   GameShadow(obj, &object->collision_position, g_unk009ca98c,
@@ -2417,15 +2419,13 @@ void FUN_004208f0(GameObject_s *obj) {
         if ((object->flags1fc & 4) != 0) {
           object->velocity.x = object->velocity.y = object->velocity.z = 0.0f;
         } else {
-          nuvec_s collision_position;
           nuvec_s movement;
           i32 object_index;
 
-          collision_position.x = object->position.x;
-          collision_position.y =
-              object->character_bottom * object->origin_scale +
-              object->position.y;
-          collision_position.z = object->position.z;
+          test_position.x = object->position.x;
+          test_position.y = object->character_bottom * object->origin_scale +
+                            object->position.y;
+          test_position.z = object->position.z;
           object_index = ((u32)object - (u32)Obj) / sizeof(GameObject_s);
           NuVecScale(&movement, &object->velocity, FRAMETIME);
           object->contact_material[0] = 0;
@@ -2533,11 +2533,11 @@ void FUN_004208f0(GameObject_s *obj) {
           if (object->character_context == 0x2b &&
               object->action_movement_state == 2 &&
               object->f988 != 2000000.0f) {
-            NuVecAdd(&collision_position, &collision_position, &movement);
+            NuVecAdd(&test_position, &test_position, &movement);
             object->lift_clear_state = 0;
             object->ground_flags = 0;
           } else {
-            NewTerrainScaleYMask(&collision_position, &movement,
+            NewTerrainScaleYMask(&test_position, &movement,
                                  object->terrain_contact, object_index,
                                  entry_pad->input_magnitude > 0.0f
                                      ? 0.0f
@@ -2564,10 +2564,10 @@ void FUN_004208f0(GameObject_s *obj) {
             object->contact_count = 0;
           }
           NuVecScale(&object->velocity, &movement, 1.0f / FRAMETIME);
-          object->position.x = collision_position.x;
-          object->position.y = collision_position.y -
-                               object->character_bottom * object->origin_scale;
-          object->position.z = collision_position.z;
+          object->position.x = test_position.x;
+          object->position.y =
+              test_position.y - object->character_bottom * object->origin_scale;
+          object->position.z = test_position.z;
           if (object->velocity.y == 0.0f && object->terrain_contact[0] == 0 &&
               object->terrain_contact[1] != 0 && object->ground_flags == 1) {
             object->terrain_contact[1] = 0;
@@ -2710,7 +2710,7 @@ void FUN_004208f0(GameObject_s *obj) {
               g_unk00960894->char_platform_sys, object->supporting_platform_id);
           if (owner != NULL && (GAMECHAR(owner)->hover_height > 0.0f ||
                                 owner->character_context == 0x4b)) {
-            owner->velocity.y += entry_vertical_velocity * 0.5f;
+            owner->velocity.y += (entry_vertical_velocity * 0.5f);
           }
         }
       }
