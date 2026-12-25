@@ -2478,9 +2478,7 @@ void GameAntiNodeData_Read(void *data);
 i32 GizmoFileReadName(char *name);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
-// STUB: LEGOBATMAN 0x005dbd80
-// close: ours keeps `flags` in esi where the orig has it in eax; the rest is
-// loop alignment.
+// FUNCTION: LEGOBATMAN 0x005dbd80
 i32 gizmoblowup_Load(void *world_ptr, void *unused) {
   WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
   GIZMOBLOWUP_s *dst_blowup = NULL;
@@ -2749,22 +2747,21 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
       blowup.score_mult = 1;
       blowup.b118 = 0;
       if (version >= 2) {
-        i32 flags;
         if (version < 20) {
           blowup.draw_flags = 0;
-          flags = EdFileReadShort();
+          blowup.draw_flags = EdFileReadShort();
         } else if (version < 28) {
           blowup.draw_flags = 0;
-          flags = EdFileReadInt();
+          blowup.draw_flags = EdFileReadInt();
         } else if (version < 29) {
           blowup.draw_flags = 0;
-          flags = EdFileReadInt();
+          i32 df = EdFileReadInt();
           EdFileReadInt();
+          blowup.draw_flags = df;
         } else {
           blowup.draw_flags = 0;
-          flags = EdFileReadInt();
+          blowup.draw_flags = EdFileReadInt();
         }
-        blowup.draw_flags = flags;
         if (version <= 40)
           blowup.draw_flags &= ~0x4000;
         blowup.sa8 = 0;
@@ -2795,8 +2792,12 @@ i32 gizmoblowup_Load(void *world_ptr, void *unused) {
         blowup.score = EdFileReadInt();
         blowup.score_mult = EdFileReadChar();
         blowup.b118 = EdFileReadChar();
-        if (version < g_unk00968eb4 + 1)
+        // Exact, but this spelling is a guess: with the test the other way
+        // round and no empty arm, constant 0 gets a register in the loop above.
+        if (version >= g_unk00968eb4 + 1) {
+        } else {
           blowup.scale = 1.0f;
+        }
       }
       blowup.b11b = 0;
       if (version >= 4)
