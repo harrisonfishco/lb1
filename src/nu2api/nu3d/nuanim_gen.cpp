@@ -2481,7 +2481,10 @@ static __forceinline void NuMtxMirrorZ(NUMTX *matrix) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuAnimBuffEvaluate_3_QuatB)
-// STUB: LEGOBATMAN 0x0072c870
+// The two equal arms after the failed allocation are a guess: they leave no
+// code, but without the second read of `scales` the callback loop swaps ebx and
+// esi. They may have been two error messages that this build drops.
+// FUNCTION: LEGOBATMAN 0x0072c870
 void FUN_0072c870(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
                   NUMTX *matrices, Unk0072d000RootFn root_fn,
                   NUVEC *root_translation, void *root_data) {
@@ -2512,7 +2515,11 @@ void FUN_0072c870(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object,
   quaternions = (NUQUAT *)NuScratchAlloc128((count + 2) * sizeof(NUQUAT));
   scales = (NUVEC *)NuScratchAlloc32((count + 2) * sizeof(NUVEC));
   if (quaternions == NULL || scales == NULL) {
-    FUN_006fceb0();
+    if (((u32)scales & 3) != 0) {
+      FUN_006fceb0();
+    } else {
+      FUN_006fceb0();
+    }
   }
   identity.x = identity.y = identity.z = 0.0f;
   quaternions = (NUQUAT *)(((u32)quaternions + 15) & ~15);

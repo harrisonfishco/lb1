@@ -113,7 +113,8 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
   sharing one block.
 - [confirmed] **The same call in both arms (`if (version < 2) f(x); else f(x);`)** folds late and leaves no code,
   but its test and block change which constants and locals get registers far away: 0x731b70, 98.4 to 99.8 from
-  one of them. Only the right condition does it: try every live local.
+  one of them. Only the right condition does it: try every live local, and bit tests too (0x72c870, exact:
+  `if ((u32)p & 3) f(); else f();` swaps ebx/esi in a later loop, `if (p != NULL)` does not).
 - [confirmed] **`cmp reg, edi` where ours has `test reg, reg`** and edi is a zero that is also a variable: give the
   variable a zero that folds late (`size = data != 0 ? start : 0;`) and compare with it (0x731b70).
 - [confirmed] **`if (!c) {} else { x; }` for `if (c) x;`** adds a block that disappears late. Same code there, but
