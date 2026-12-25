@@ -11,6 +11,9 @@ Loop guards, rotation, unrolling, search loops, and switch/case lowering.
   in st0 across the whole loop), or a split register web reloaded there. Match the
   register or x87 allocation instead. Rule: c2scope
   [`layout.md`](https://github.com/NoahBPeterson/c2scope/blob/main/docs/c2/layout.md) 6a.
+- [confirmed] What removes the pad (diagnosis, 0x592b00): a second way into the loop that folds away late,
+  `bool done = false; ... if (done) goto mid; do { mid: ...`. The head is then no natural loop when the pads
+  are chosen, and the jump leaves no code.
 - [confirmed] **A twin's extra guard before a `for`** (`if (first && 0 < count) for (i = 0;
   i < count; ...)`) can cost a callee-saved register. If only the original saves `ebx`,
   drop the `0 < count` part (0x46ea00, 57.8% to exact).

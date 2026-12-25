@@ -111,6 +111,10 @@ How if/else, ternaries, early returns and boolean expressions decide block layou
   branches, or cl merges them.
 - [confirmed] **`goto fail` into a later failure block** reproduces two failure tails
   sharing one block.
+- [confirmed] **`if (!c) {} else { x; }` for `if (c) x;`** adds a block that disappears late. Same code there, but
+  the live ranges around it are cut elsewhere: at 0x5dbd80 it took constant 0 out of esi 0x170 bytes *above*
+  the statement. `do { if (!c) break; x; } while (0);`, `if (!c) goto l; x; l:;` and `if (c || c) x;` do the
+  same. Try it on every `if` when a constant or a long-lived value has the wrong register.
 - [confirmed] **An end label moves the merged tail from the last arm into the first**: `goto done;`
   in the first arm with `done:` at the function's end, for a plain `return;` (0x4cffa0).
 - [confirmed] **A flag re-tested where two branches join** is two identical tail-merged
