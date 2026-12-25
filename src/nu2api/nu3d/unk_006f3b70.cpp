@@ -7305,7 +7305,7 @@ extern "C" void PCDeviceSetStreamSourceFreq(u32 stream, u32 setting);
 
 // Draws the last instanced surface of a list, depth-peeled in slabs when
 // NuInstSurfGeom asks for it.
-// STUB: LEGOBATMAN 0x006f9060
+// FUNCTION: LEGOBATMAN 0x006f9060
 void FUN_006f9060(Unk6f9060Obj *obj) {
   i32 instances = obj->instance_count;
   i32 layer = 0;
@@ -7322,8 +7322,16 @@ void FUN_006f9060(Unk6f9060Obj *obj) {
   }
   f32 ratio;
   f32 end;
-  f32 depth;
-  f32 step;
+  // Exact, but this spelling is a guess: the zeros are dead (every one is
+  // assigned before its use), but naming depth and the colours this early
+  // decides the order in which the peel loop reloads its floats.
+  f32 depth = 0.0f;
+  f32 step = 0.0f;
+  NUVEC v0 = {0.0f, 0.0f, 0.0f};
+  NUVEC v1 = {0.0f, 0.0f, 0.0f};
+  NUVEC v2 = {0.0f, 0.0f, 0.0f};
+  NUVEC v3 = {0.0f, 0.0f, 0.0f};
+  NUVEC v4 = {0.0f, 0.0f, 0.0f};
   bool layered;
   if (!NuInstSurfGeom_GetUnk009a2464()) {
     layered = false;
@@ -7352,11 +7360,11 @@ void FUN_006f9060(Unk6f9060Obj *obj) {
   c[2] = 0.0f;
   c[3] = 0.0f;
   PCDeviceSetVertexShaderConstantsF(0xc9, c, 1);
-  NUVEC v0 = e->v3c;
-  NUVEC v1 = e->v48;
-  NUVEC v2 = e->v54;
-  NUVEC v3 = e->v60;
-  NUVEC v4 = e->v6c;
+  v0 = e->v3c;
+  v1 = e->v48;
+  v2 = e->v54;
+  v3 = e->v60;
+  v4 = e->v6c;
   c[0] = v0.x;
   c[1] = v0.y;
   c[2] = v0.z;

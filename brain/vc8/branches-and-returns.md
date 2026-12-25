@@ -138,6 +138,12 @@ From c2scope [`il_fg.md`](https://github.com/NoahBPeterson/c2scope/blob/main/doc
 - [confirmed] **Jump against jump to one label** (`FgTryCommonTailMerge`): the copy earlier in the
   label's list stays, order kept. It needs more than 20 bytes counted from the first shared instruction
   (exactly 20 blocks it), unless the later copy matched as a whole block.
+- [confirmed] **An error tail written N times takes N scratch registers**, one more in the rotation for each
+  copy, though all merge later. So the registers *between* two checks tell how many copies stand there. When
+  every register is right but the merged tail sits at the first check instead of behind the last `ret`, give
+  the last check a `goto fail;` to a block in `if (false) { fail: ...; return -1; }` above the first check
+  (0x6f0520: exact from any of 35 places up there; the same block lower down, or shared with the first
+  check, is one register off). To find it, put the block at every statement and every one or two checks on it.
 - [confirmed] **A shared tail with the wrong instruction order was never merged**: everything from the
   first wrong pair on is one statement after the if/else; calls and stores in a fixed order stay in each
   arm. Failing paths skip it with `T *item = NULL;` in front and `if (item != NULL && ...)` behind
