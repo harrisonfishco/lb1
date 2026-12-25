@@ -1230,6 +1230,9 @@
       `<button class="copy" type="button" data-c="make ${f.st === "s" ? "match" : "new"} FUNC=${hex(a)}">make ${f.st === "s" ? "match" : "new"} FUNC=${hex(a)}</button></div>` : "";
   }).join("") || '<p class="sub">Nothing is ready right now.</p>';
 
+  // Nothing left to match: what asks for matches goes (#560).
+  if (!C.stub && !C.named && !C.unknown) $$("#stubs, #start, #help, nav a[href='#stubs'], nav a[href='#start']").forEach(el => el.remove());
+
   // --- reveals, resize ----------------------------------------------------------------------------------
   const grow = el => $$("u[data-w]", el).forEach((u, i) => {
     u.style.width = u.dataset.w + "%";
