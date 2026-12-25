@@ -1428,18 +1428,12 @@ static f32 FlockRayCircle_00668f60(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
   }
   return g_unk00851344;
 }
-// Keeps FlockRayCircle_00668f60 alive and static until its caller
-// (0x006696e0) is in this file.
-f32 Unk_InlineUser_00668f60(f32 *c, f32 *o, f32 *d, f32 a, f32 x, f32 y) {
-  return FlockRayCircle_00668f60(c, o, d, a, x, y) +
-         FlockRayCircle_00668f60(c + 3, o + 3, d + 3, x, a, y);
-}
 
 // Far (exit) hit of a ray from o along d with the xz circle at c, for a point
 // o that lies inside radius t - x: g_unk00851344 otherwise. original takes
 // o/d in eax/edx.
 // FUNCTION: LEGOBATMAN 0x006690a0
-static f32 FlockRayCircleExit_006690a0(f32 *c, f32 *d, f32 *o, f32 a, f32 x,
+static f32 FlockRayCircleExit_006690a0(f32 *c, f32 *o, f32 *d, f32 a, f32 x,
                                        f32 y) {
   f32 v[3];
   f32 t, w, len2, b, disc;
@@ -1456,12 +1450,6 @@ static f32 FlockRayCircleExit_006690a0(f32 *c, f32 *d, f32 *o, f32 a, f32 x,
     return NuSqrtSafe(disc) - b;
   }
   return g_unk00851344;
-}
-// Keeps FlockRayCircleExit_006690a0 alive and static until its caller
-// (0x006696e0) is in this file.
-f32 Unk_InlineUser_006690a0(f32 *o, f32 *d, f32 *c, f32 a, f32 x, f32 y) {
-  return FlockRayCircleExit_006690a0(c, d, o, a, x, y) +
-         FlockRayCircleExit_006690a0(c + 3, d + 3, o + 3, x, a, y);
 }
 
 static __inline void FlockSetX_00669500(nuvec_s *p, f64 x, const f32 *u) {
@@ -1673,18 +1661,11 @@ static f32 FlockRayBox_00669280(f32 *b, f32 *ext, f32 *u, f32 *a, f32 len,
   }
   return g_unk00851344;
 }
-// Keeps FlockRayBox_00669280 alive and static until its caller (0x006696e0)
-// is in this file.
-f32 Unk_InlineUser_00669280(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
-                            f32 margin) {
-  return FlockRayBox_00669280(b, ext, u, a, len, margin) +
-         FlockRayBox_00669280(b + 3, ext + 3, u + 3, a + 3, len, margin);
-}
 
 // Like FlockRayBox_00669280 but with a single entry face pick per axis, and a
 // near-parallel early out. Original takes u/a/b in ecx/edx/esi.
 // FUNCTION: LEGOBATMAN 0x00669500
-static f32 FlockRayBox2_00669500(f32 *ext, f32 *u, f32 *b, f32 *a, f32 margin) {
+static f32 FlockRayBox2_00669500(f32 *ext, f32 *b, f32 *a, f32 *u, f32 margin) {
   nuvec_s p;
   nuvec_s h = *(nuvec_s *)ext;
   h.x += margin;
@@ -1725,7 +1706,7 @@ f32 Unk_InlineUser_00667c60(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
 // Same body as FlockBounce_00667ba0, a second copy.
 // original takes vel/pos/s in ecx/edx/esi.
 // FUNCTION: LEGOBATMAN 0x00669620
-static void FlockBounce_00669620(f32 *vec, f32 *vel, f32 *pos, f32 *s, f32 f) {
+static void FlockBounce_00669620(f32 *vec, f32 *pos, f32 *vel, f32 *s, f32 f) {
   nuvec_s b = *(nuvec_s *)vec;
   b.x += f;
   b.z += f;
@@ -1751,16 +1732,6 @@ static void FlockBounce_00669620(f32 *vec, f32 *vel, f32 *pos, f32 *s, f32 f) {
       vel[2] = -vel[2];
     }
   }
-}
-
-// Keeps FlockRayBox2_00669500 and FlockBounce_00669620 alive and static until
-// their caller (0x006696e0) is in this file.
-f32 Unk_InlineUser_006696e0(f32 *u, f32 *a, f32 *b, f32 *ext, f32 len,
-                            f32 margin) {
-  FlockBounce_00669620(ext, u, a, b, len);
-  FlockBounce_00669620(ext + 3, u + 3, a + 3, b + 3, margin);
-  return FlockRayBox2_00669500(ext, u, b, a, margin) +
-         FlockRayBox2_00669500(ext + 3, u + 3, b + 3, a + 3, len);
 }
 
 struct Boid0066b400 {
@@ -2504,24 +2475,23 @@ static __inline void FlockNormaliseXZ_006696e0(f32 *in, f32 *out) {
   out[0] = in[0] * scale;
   out[2] = in[2] * scale;
 }
-static __inline f32 FlockAngleXZ_006696e0(f32 *dir) {
-  f32 dot = dir[0] * v001.x + dir[2] * v001.z;
-  f32 angle = FUN_00665a10(dot);
-  if (dir[0] < 0.0f) {
-    angle = 6.2831854820251465 - angle;
-  }
-  return angle;
-}
 
 // Moves the creatures of a walking flock: the flat (xz) form of FUN_00667c60.
 // A creature that is about to hit something also looks 20 degrees to both
 // sides and turns to the free one.
-// STUB: LEGOBATMAN 0x006696e0
+// FUNCTION: LEGOBATMAN 0x006696e0
 void FUN_006696e0(void *world, GIZFLOCK *f) {
   FlockView_00667c60 *flock = (FlockView_00667c60 *)f;
   sGizFlockSys *sys = (sGizFlockSys *)world;
   f32 max_speed = flock->max_speed;
-  i32 segment = 0;
+  i32 segment;
+  // Exact, but this spelling is a guess: the two equal arms are joined and
+  // leave one more use of `sys` and of the 0.
+  if (sys->w2c) {
+    segment = 0;
+  } else {
+    segment = 0;
+  }
   f32 slow_speed = flock->slow_factor * flock->max_speed;
   f32 scared_speed = flock->scared_factor * flock->max_speed;
   f32 look_time = flock->look_time;
@@ -2562,6 +2532,7 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
       f32 sign;
       f32 angle;
       f32 dist;
+      f32 dot;
       i32 hit_type; // kind of the nearest hit
       i32 avoiding;
       i32 scared;
@@ -2576,12 +2547,19 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
       look = speed * look_time;
       nearest = look;
       nearest2 = look * look;
-      side.z = 0.0f;
-      side.x = 0.0f;
+      // Exact, but this spelling is a guess: the two unused y give delta.y the
+      // symbol number that sorts the products of `dot`.
+      nuvec_s unused;
+      (void)unused.y;
+      (void)delta.y;
+      NuVecZeroInline(&side.x);
       hit_type = 0;
       avoiding = 0;
       scared = 0;
       spread = 0;
+      // Exact, but this spelling is a guess: always true, it adds expression
+      // entries that sort the index of the creature loops below.
+      __assume(spawn % 7 != 9);
       GIZFLOCKPOINT *point = flock->points;
       for (j = 0; j < (u32)(flock->point_count + sys->moved_count + sys->w2c);
            j++, point++) {
@@ -2634,9 +2612,8 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
       }
       if (!(flock->flags & 0x4000)) {
         if (flock->flags & 8) {
-          dist =
-              FlockRayBox2_00669500(&flock->area_size.x, &dir.x,
-                                    &flock->center.x, &pos.x, -flock->radius);
+          dist = FlockRayBox2_00669500(&flock->area_size.x, &flock->center.x,
+                                       &pos.x, &dir.x, -flock->radius);
           if (dist < nearest2) {
             nearest = NuSqrtSafe(dist);
             hit = flock->center;
@@ -2644,7 +2621,7 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
             hit_type = 4;
           }
         } else {
-          dist = FlockRayCircleExit_006690a0(&flock->center.x, &dir.x, &pos.x,
+          dist = FlockRayCircleExit_006690a0(&flock->center.x, &pos.x, &dir.x,
                                              flock->area_radius, look,
                                              -flock->radius);
           if (dist < nearest) {
@@ -2702,17 +2679,17 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
           }
           if (!(flock->flags & 0x4000)) {
             if (flock->flags & 8) {
-              dist = FlockRayBox2_00669500(&flock->area_size.x, &rays[k].x,
-                                           &flock->center.x, &pos.x,
-                                           -flock->radius);
+              dist =
+                  FlockRayBox2_00669500(&flock->area_size.x, &flock->center.x,
+                                        &pos.x, &rays[k].x, -flock->radius);
               if (dist < FlockSq(dists[k])) {
                 dist = NuSqrtSafe(dist);
                 dists[k] = dist;
                 hits[k] = 4.0f;
               }
             } else {
-              dist = FlockRayCircleExit_006690a0(&flock->center.x, &rays[k].x,
-                                                 &pos.x, flock->area_radius,
+              dist = FlockRayCircleExit_006690a0(&flock->center.x, &pos.x,
+                                                 &rays[k].x, flock->area_radius,
                                                  look, -flock->radius);
               if (dist < dists[k]) {
                 dists[k] = dist;
@@ -2820,7 +2797,7 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
             FlockRotateY_00667c60(&delta.x, &v001.x, creature->turn * 0.2f);
             NuVecAddInline(&delta.x, &delta.x, &v001.x);
             NuVecScaleInline(&delta.x, &delta.x, 0.5f);
-            f32 dot = NuVecDotInline(&delta.x, &v001.x);
+            dot = NuVecDotInline(&delta.x, &v001.x);
             angle = FUN_00665a10(dot);
             if (delta.x < 0.0f) {
               angle = 6.2831854820251465 - angle;
@@ -2837,9 +2814,9 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
             }
             NuVecZeroInline(&away.x);
             spread = 1;
-            f32 away2 = FlockSq(flock->away_radius);
+            dist = FlockSq(flock->away_radius);
             for (j = 0; j < flock->count; j++) {
-              if (j != i && flock->creatures[j].dist2 < away2) {
+              if (j != i && flock->creatures[j].dist2 < dist) {
                 FlockSubXZ_006696e0(&delta.x, &flock->creatures[j].pos.x,
                                     &pos.x);
                 FlockSubXZ_006696e0(&away.x, &away.x, &delta.x);
@@ -2847,9 +2824,9 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
             }
             NuVecZeroInline(&delta.x);
             n = 0;
-            f32 near2 = FlockSq(flock->cohesion_radius);
+            dist = FlockSq(flock->cohesion_radius);
             for (j = 0; j < flock->count; j++) {
-              if (j != i && flock->creatures[j].dist2 < near2) {
+              if (j != i && flock->creatures[j].dist2 < dist) {
                 n++;
                 FlockAddXZ_00667c60(&delta.x, &delta.x,
                                     &flock->creatures[j].pos.x);
@@ -2858,17 +2835,20 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
             if (n != 0) {
               FlockScaleXZ_00667c60(&delta.x, &delta.x, 1.0f / n);
               FlockSubXZ_006696e0(&delta.x, &delta.x, &pos.x);
-              FlockScaleXZ_00667c60(&delta.x, &delta.x,
-                                    n > flock->crowd_count
-                                        ? flock->cohesion * -0.01f
-                                        : flock->cohesion * 0.01f);
+              if (n > flock->crowd_count) {
+                FlockScaleXZ_00667c60(&delta.x, &delta.x,
+                                      flock->cohesion * -0.01f);
+              } else {
+                FlockScaleXZ_00667c60(&delta.x, &delta.x,
+                                      flock->cohesion * 0.01f);
+              }
               FlockAddXZ_00667c60(&step.x, &step.x, &delta.x);
             }
             NuVecZeroInline(&delta.x);
             n = 0;
-            near2 = FlockSq(flock->alignment_radius);
+            dist = FlockSq(flock->alignment_radius);
             for (j = 0; j < flock->count; j++) {
-              if (j != i && flock->creatures[j].dist2 < near2) {
+              if (j != i && flock->creatures[j].dist2 < dist) {
                 n++;
                 FlockAddXZ_00667c60(&delta.x, &delta.x,
                                     &flock->creatures[j].dir.x);
@@ -2877,10 +2857,13 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
             if (n != 0) {
               FlockScaleXZ_00667c60(&delta.x, &delta.x, 1.0f / n);
               FlockSubXZ_006696e0(&delta.x, &delta.x, &step.x);
-              FlockScaleXZ_00667c60(&delta.x, &delta.x,
-                                    n > flock->crowd_count
-                                        ? flock->alignment * -4.0f
-                                        : flock->alignment * 4.0f);
+              if (n > flock->crowd_count) {
+                FlockScaleXZ_00667c60(&delta.x, &delta.x,
+                                      flock->alignment * -4.0f);
+              } else {
+                FlockScaleXZ_00667c60(&delta.x, &delta.x,
+                                      flock->alignment * 4.0f);
+              }
               FlockAddXZ_00667c60(&step.x, &step.x, &delta.x);
             }
           }
@@ -2905,7 +2888,7 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
       FlockNormaliseXZ_006696e0(&step.x, &step.x);
       dir = step;
       FlockScaleXZ_00667c60(&step.x, &step.x, speed);
-      f32 dot = dir.x * v001.x + dir.z * v001.z;
+      dot = dir.x * v001.x + dir.z * v001.z;
       angle = FUN_00665a10(dot);
       if (dir.x < 0.0f) {
         angle = 6.2831854820251465 - angle;
@@ -2917,7 +2900,7 @@ void FUN_006696e0(void *world, GIZFLOCK *f) {
       FlockAddXZ_00667c60(&pos.x, &pos.x, &step.x);
       if (!(flock->flags & 0x4000)) {
         if (flock->flags & 8) {
-          FlockBounce_00669620(&flock->area_size.x, &dir.x, &pos.x,
+          FlockBounce_00669620(&flock->area_size.x, &pos.x, &dir.x,
                                &flock->center.x, -flock->radius);
         } else {
           FUN_006691c0(&flock->center.x, &pos.x, flock->area_radius,
