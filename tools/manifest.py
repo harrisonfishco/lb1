@@ -43,6 +43,7 @@ from collections import Counter, namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import builds  # noqa: E402
 import match  # noqa: E402
 import reloccheck  # noqa: E402
 from reloccheck import digest8  # noqa: E402
@@ -289,8 +290,8 @@ def ends(region, insns, addr, starts_set, gbytes, capped):
 
 def generate():
     import pefile
-    if match.exe_version(match.EXE) != "steam":
-        match.die(f"manifest.py generate: {match.EXE} is GOG's exe; the manifest records Steam's")
+    if builds.build_of(match.EXE) != "steam":
+        match.die(f"manifest.py generate: {match.EXE} is missing or not Steam's exe, which the manifest records")
     pe = pefile.PE(str(match.EXE), fast_load=True)
     base = pe.OPTIONAL_HEADER.ImageBase
     img = (base, base + pe.OPTIONAL_HEADER.SizeOfImage)

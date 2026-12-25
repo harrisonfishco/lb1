@@ -18,7 +18,8 @@ gitignored directories (`toolchain/`, `ghidra/`, `play/`, `build/`).
 | Ghidra extensions | ReVa 7.3.0, delinker 0.8.0, MachineLearning (bundled) | MCP for AI clients, `.obj` export, function finder |
 | binutils (`objdump`, `strings`) | any | quick looks at PE files |
 | objdiff | 3.8.2 | per-object diffing (optional) |
-| wine (WoW64 or multilib) + winetricks + a Vulkan driver | wine 11.0 | `make play` only |
+| wine (WoW64 or multilib) + winetricks + a Vulkan driver | wine 11.0 | `make play`, `make hybrid`, `make playtest` |
+| gamescope | 3.17 | `make playtest` only |
 | DepotDownloader | 3.4.0 (.NET 9) | optional, Steam depots |
 
 The compiler (VC8 SP1) and the DirectX SDK (August 2007) are not packages
@@ -43,10 +44,10 @@ build (`docs/recon.md`), and `make match`, `make new` and `tools/lb.py` work
 with it too:
 
 - With only GOG's, put it at `orig/LEGOBatman.exe` or
-  `orig/LEGOBatmanGOG.exe` (then pass `VERSION=gog`). The tools tell the two
-  apart by sha1.
+  `orig/LEGOBatmanGOG.exe`. The tools tell the two apart by sha1.
 - With both, Steam's is `orig/LEGOBatman.exe`, GOG's `orig/LEGOBatmanGOG.exe`,
   and `VERSION=gog` (`LB1_VERSION=gog` for a script in `tools/`) picks GOG.
+  Running the game goes by the installed one instead (below).
 
 It is still Steam's address you write and pass: `tools/symbols/gog.tsv` says
 where each one is in GOG's exe (`make refresh-gog` rebuilds it; needs both).
@@ -55,8 +56,8 @@ differs between the two has one annotation and an `#ifdef LB1_GOG` inside its
 body. `make check`, `make refresh` and the Ghidra targets need Steam's exe or
 none.
 
-For `make play`, which needs Steam's exe, `game` (gitignored) should point at
-the installed game directory, the one with `GAME.DAT`:
+To run the game, `game` (gitignored) should point at the installed game
+directory, the one with `GAME.DAT`:
 `ln -s ~/.local/share/Steam/steamapps/common/'Lego Batman' game`, or pass
 `GAME_DIR=...`.
 
@@ -74,8 +75,8 @@ make ghidra                   # open the GUI (see "one-time ghidra GUI setup")
 The devshell also exports `ANALYZE_HEADLESS`/`GHIDRA_RUN` (nix wraps ghidra
 in exec shims), `GHIDRA_INSTALL_DIR`/`JAVAC` (what `make ghidra` builds its
 plugin with) and `LB1_TOOLCHAIN`, `VC8`, `WINSDK6`, `DXSDK`. Wine lives in a separate shell
-(`nix develop .#play`) that `make play` enters by itself, so nobody else
-downloads it.
+(`nix develop .#play`, with gamescope) that `make play`, `make hybrid` and
+`make playtest` enter by themselves, so nobody else downloads it.
 
 ## path B: manual
 
@@ -100,7 +101,8 @@ downloads it.
 5. Then the commands in `CONTRIBUTING.md` section 1, minus `nix develop`, and
    `make ghidra-import`.
 6. For `make play`: wine with 32-bit support (a WoW64 build, or multilib),
-   winetricks, cabextract and a working Vulkan driver.
+   winetricks, cabextract and a working Vulkan driver. `make playtest` also
+   needs gamescope.
 7. Optional: [objdiff](https://github.com/encounter/objdiff/releases),
    [DepotDownloader](https://github.com/SteamRE/DepotDownloader/releases).
 
@@ -127,9 +129,14 @@ clang is stricter than 2005 MSVC, so an occasional red squiggle in code that
 ## playing the game: `make play`
 
 Runs the game under wine from `play/` (a test copy: data symlinked from
-`game/`, your verified `orig/LEGOBatman.exe` copied, its own wine prefix), no
+`game/`, your verified exe from `orig/` copied, its own wine prefix), no
 Steam needed. Nothing from the game is in this repo; it only works with your
 own copy. `make play-setup` builds it; `make play` does so on first use.
+
+Steam's build and GOG's both play. The installed game says which: the build
+of the exe in `GAME_DIR`, if `orig/` has that one too, else the one `orig/`
+has (Steam's first). `VERSION=steam` or `VERSION=gog` asks for one. With GOG,
+`play/` below is `play/gog/`.
 
 ```
 make play                          # windowed 1280x720: maximize / fullscreen from the title bar
@@ -145,7 +152,7 @@ Bring your own pieces instead of the defaults:
 | `WINE=/path/to/wine` | `wine` on `PATH`, else the nix `.#play` shell | a wine/Proton build you already have (`PATH=... make play` works too) |
 | `WINETRICKS=...` | `winetricks` on `PATH` | only used once, to install DXVK |
 | `DXVK=0` | DXVK installed into the prefix | you handle Direct3D yourself (or want wine's wined3d) |
-| `D3DX9_DLL=/path/d3dx9_35.dll` | extracted from the game's `DirectX/*d3dx9_35_x86.cab` | your own copy of Microsoft's DLL |
+| `D3DX9_DLL=/path/d3dx9_35.dll` | extracted from the game's `DirectX/*d3dx9_35_x86.cab` (GOG: `__redist/DirectX/`) | your own copy of Microsoft's DLL |
 | `PLAY_PREFIX=/path` | `play/prefix` | an existing wine prefix |
 | `GAME_DIR=/path` | `./game` | where the installed game data is |
 
@@ -166,6 +173,10 @@ Why each default exists:
 The Steam install is never written; anything you put next to
 `play/game/LEGOBatman.exe` (e.g. a test DLL) stays in `play/`. All settings:
 `tools/play.sh help`.
+
+To run the same copy of the game on the code in `src/`, see `make hybrid`,
+`make steam-hybrid` and `make gog-hybrid` (`docs/toolchain.md`, "trying the
+game").
 
 ## the ghidra project
 

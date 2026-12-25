@@ -99,9 +99,29 @@ Proton, with the prefix at `steamapps/compatdata/21000`:
 - `WINEDLLOVERRIDES="dinput8=n,b" %command%` makes Proton load a
   `dinput8.dll` next to the exe before the builtin.
 
-An idea for sanity-checking a stub, never built: the exe imports
-`DINPUT8.dll` (one function), so a proxy `dinput8.dll` that forwards
-`DirectInput8Create` and detours one original function to the
-reimplementation is the whole test rig. A game that still plays is only a
-hint; only matching bytes count. Use a copy of the game, never the Steam
-install.
+`make hybrid` runs the game on our code: `tools/hybrid.py` links `src/` into
+`play/game/LB1.exe`, a copy of your exe with the bodies of matched functions
+erased, stubs jumped to and everything else left as the original. It needs your
+exe: `src/` does not link into a game on its own yet (issue #468), which is
+why these targets say hybrid. `make steam-hybrid` and `make gog-hybrid` name
+the build; `make hybrid` takes the one you have (`docs/setup.md`, "playing the
+game"). GOG's is in `play/gog/`; its logs, recordings and `SKIP=` keep Steam's
+addresses.
+Each session writes `play/logs/<time>.log` (the first call of every stub and
+original function, the levels, a crash with its callers) and `<time>.rec`, the
+pad and mapped keys frame by frame (`CRASH=1`, `STUBS=0`, `SKIP=0x...`; see the
+top of the script).
+
+- `make hybrid REPLAY=play/logs/x.rec` plays a session's inputs again, then
+  hands you the pad. The mouse and keys the game reads directly (Esc) are not
+  recorded, and nothing promises the game does the same thing twice.
+- `make playtest [VERSION=] [SECS=] [REPLAY=]` does it unattended in a headless
+  gamescope and says `crashed`, `hung`, `alive` or `exited early`. With no
+  recording a crude autopilot starts a new game and walks around; the first
+  level takes about two minutes of the 240 s it gets.
+- `make playtest REPLAY=... BISECT=1` finds the stub or moved function behind a
+  failure and prints its line for `tools/hybrid-skip.txt`.
+- `make next PLAYED=1` lists the unmatched functions that sessions reached.
+
+A stub that plays fine is a hint that it behaves, not a state a function can be
+in: only matching bytes count.

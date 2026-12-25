@@ -58,6 +58,8 @@
               wineWow64Packages.stable # 32-bit games on 64-bit wine, no multilib
               winetricks
               cabextract # the game's own d3dx9_35 redist cab
+              python3 # tools/builds.py
+              gamescope # make playtest: the game without a window
             ];
           };
 

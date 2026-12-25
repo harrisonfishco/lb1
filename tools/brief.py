@@ -6,6 +6,9 @@
                                  globals, brain/ notes      (make brief FUNC=)
     tools/brief.py --next [N]    the N todo functions most ready to match, and
                                  why; what the rest wait on  (make next)
+        --played                 only those a play session reached (play/logs/,
+                                 from make hybrid and make playtest), unnamed
+                                 ones too, with the level  (make next PLAYED=1)
 
 Reads tracked files only (no exe): src/ annotations via tools/progress.py,
 tools/symbols/pc-names.csv and sagapc-names.csv, the call graph in
@@ -17,7 +20,7 @@ and logged in.
 prototypes exist in src/. It says nothing about struct layouts nobody has
 worked out yet; brain/ notes and `struct` issues do.
 """
-import bisect, re, sys
+import bisect, os, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -205,17 +208,34 @@ def brief(w, a):
     return "\n".join(out)
 
 
-def ranked(w):
+def reached():
+    """{addr: level it was first called in}, from the logs in play/logs/ (PLAY=)."""
+    out = {}
+    plays = [Path(os.environ["PLAY"])] if os.environ.get("PLAY") else [ROOT / "play", ROOT / "play/gog"]
+    for log in sorted(log for play in plays for log in (play / "logs").glob("*.log")):
+        level = "startup"
+        for line in log.read_text(errors="replace").splitlines():
+            if line.startswith("level "):
+                level = line.split()[1]
+            elif line.startswith("0x"):
+                out.setdefault(int(line.split()[0], 16), level)
+    return out
+
+
+def ranked(w, played=None):
+    """The todo and stub functions, most ready first: the named ones, or every
+    one in `played`."""
+    wanted = w.names if played is None else played
     skip = ROOT / "tools/symbols/skip.txt"
     bad = set()
     if skip.exists():
         bad = {int(line.split()[0], 16) for line in skip.read_text().splitlines()
                if line.strip() and not line.startswith("#")}
-    todo = [a for a in w.funcs if a in w.names and a not in bad and a not in w.lib and w.status(a) in ("todo", "stub")]
+    todo = [a for a in w.funcs if a in wanted and a not in bad and a not in w.lib and w.status(a) in ("todo", "stub")]
     fuzzy = progress.fuzzy_scores()
 
     def key(a):
-        short = w.names[a].split("(")[0].lstrip("_")
+        short = w.name(a).split("(")[0].lstrip("_")
         return (a in (w.claims or ()), len(w.blockers(a)), w.pc_rank(a), short not in w.saga, -fuzzy.get(a, 0),
                 w.size(a))
     return sorted(todo, key=key), fuzzy
@@ -230,7 +250,7 @@ def why(w, a, fuzzy):
     r = w.pc_rank(a)
     if r < 3:
         out.append(("saga-pc exact, same size", "saga-pc exact", "in saga-pc, not exact")[r])
-    elif w.names[a].split("(")[0].lstrip("_") in w.saga:
+    elif w.name(a).split("(")[0].lstrip("_") in w.saga:
         out.append("saga has a body")
     if a in fuzzy:
         out.append(f"stub at {int(fuzzy[a])}%")
@@ -239,20 +259,28 @@ def why(w, a, fuzzy):
     return out
 
 
-def next_up(w, n):
-    order, fuzzy = ranked(w)
+def next_up(w, n, played=None):
+    order, fuzzy = ranked(w, played)
     taken = "claims unknown without gh: check the claim issues" if w.claims is None else f"{len(w.claims)} claimed, listed last"
-    out = [f"{len(order)} named todo functions ({taken}); the {min(n, len(order))} most ready "
+    what = "named todo functions" if played is None else "todo functions that play sessions reached"
+    out = [f"{len(order)} {what} ({taken}); the {min(n, len(order))} most ready "
            "(make brief FUNC=0x... for one):"]
     for a in order[:n]:
-        out.append(f"  {a:08x} {w.size(a):5} B [{w.effort(a):6}] {w.names[a][:60]}  ({'; '.join(why(w, a, fuzzy))})")
+        reasons = why(w, a, fuzzy) + ([f"reached in {played[a]}"] if played else [])
+        out.append(f"  {a:08x} {w.size(a):5} B [{w.effort(a):6}] {w.name(a)[:60]}  ({'; '.join(reasons)})")
     return "\n".join(out)
 
 
 def main(argv):
     w = World()
     if argv[:1] == ["--next"]:
-        print(next_up(w, int(argv[1]) if len(argv) > 1 else 15))
+        played = None
+        if "--played" in argv:
+            argv.remove("--played")
+            played = reached()
+            if not played:
+                sys.exit("brief: nothing in play/logs/: run make hybrid or make playtest first")
+        print(next_up(w, int(argv[1]) if len(argv) > 1 else 15, played))
     elif argv:
         print("\n\n".join(brief(w, int(a, 16)) for a in argv))
     else:

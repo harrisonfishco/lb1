@@ -21,9 +21,8 @@ object of every file, so it is left out, and said so, until a full run built the
 Exit code is the number of mismatching functions.
 
 Two exes are matched: Steam's, whose addresses the annotations use, and GOG's,
-read through tools/gog.py and compiled for with /DLB1_GOG into build/gog/. The
-one at orig/LEGOBatman.exe (or $EXE) says which; LB1_VERSION=steam|gog (make
-VERSION=) asks for one, and gog looks at orig/LEGOBatmanGOG.exe first.
+read through tools/gog.py and compiled for with /DLB1_GOG into build/gog/.
+tools/builds.py says which one is meant.
 """
 import atexit, hashlib, json, os, pickle, re, signal, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
@@ -34,19 +33,11 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import builds  # noqa: E402
 import coff  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-GOG_SHA1 = "858365b6a2704fb6b50fe9a86e59e796caf534b1"
-
-
-def exe_version(path):
-    """"gog" or "steam"; any other exe, or none, counts as Steam's."""
-    try:
-        return "gog" if hashlib.sha1(Path(path).read_bytes()).hexdigest() == GOG_SHA1 else "steam"
-    except OSError:
-        return "steam"
 
 
 def set_version(version):
@@ -55,11 +46,8 @@ def set_version(version):
     VERSION, BUILD = version, ROOT / "build" / ("gog" if version == "gog" else "")
 
 
-_WANT = os.environ.get("LB1_VERSION") or None
-EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOBatman.exe"))
-if _WANT == "gog" and "EXE" not in os.environ and (ROOT / "orig/LEGOBatmanGOG.exe").exists():
-    EXE = ROOT / "orig/LEGOBatmanGOG.exe"
-set_version(_WANT or exe_version(EXE))
+_BUILD, EXE = builds.pick()
+set_version(_BUILD)
 VC8 = Path(os.environ.get("VC8", ROOT / "toolchain/vc8"))
 WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / "toolchain/winsdk6"))
 DXSDK = Path(os.environ.get("DXSDK", ROOT / "toolchain/dxsdk"))
@@ -113,15 +101,12 @@ SIG = {}  # (path, addr) -> source parameter list, to tell overloads apart
 def die(msg):
     print("match: " + msg, file=sys.stderr); sys.exit(2)
 
-if _WANT not in (None, "steam", "gog"):
-    die(f"LB1_VERSION={_WANT}: it is steam or gog")
-
 
 def open_exe():
     """The exe the build is compared with, as a pefile.PE addressed as Steam's
     (GOG's through tools/gog.py's View)."""
-    if exe_version(EXE) != VERSION:
-        die(f"{EXE} is not the {VERSION} exe (orig/checksum.sha1)")
+    if builds.build_of(EXE) != VERSION:
+        die(f"{EXE} is missing or is not the {VERSION} exe (orig/checksum.sha1)")
     pe = pefile.PE(str(EXE), fast_load=True)  # a full parse counts every byte of the exe
     if VERSION != "gog":
         return pe

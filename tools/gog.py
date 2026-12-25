@@ -23,6 +23,7 @@ from types import SimpleNamespace
 import pefile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import builds  # noqa: E402
 import match  # noqa: E402
 import manifest  # noqa: E402
 from reloccheck import ILT_HI, ILT_LO  # noqa: E402
@@ -217,7 +218,7 @@ def anchors(pairs, lo, hi, stayed=True):
 
 
 def generate(steam_exe, gog_exe):
-    if match.exe_version(steam_exe) != "steam" or match.exe_version(gog_exe) != "gog":
+    if builds.build_of(steam_exe) != "steam" or builds.build_of(gog_exe) != "gog":
         match.die(f"gog.py generate: {steam_exe} and {gog_exe} are not Steam's and GOG's exe")
     match.set_version("steam")  # orig_sizes: Steam's
     S, G = (pefile.PE(str(p), fast_load=True) for p in (steam_exe, gog_exe))

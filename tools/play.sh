@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Run the game under wine from a private test copy, outside Steam (no DRM).
-# Needs your own copy of the game: orig/LEGOBatman.exe (verified) and the
-# installed game data in GAME_DIR. Nothing from the game is in this repo.
+# Needs your own copy of the game: its exe in orig/ and the installed game data
+# in GAME_DIR. Nothing from the game is in this repo.
+# Steam's build and GOG's both work: the installed game says which
+# (tools/builds.py; VERSION=steam|gog asks for one). GOG's has play/gog/.
 #
 #   tools/play.sh setup     build play/game (symlinks to GAME_DIR, a copy of
-#                           orig/LEGOBatman.exe) and the wine prefix
-#   tools/play.sh run [...] start the game (extra args go to the game)
+#                           the exe) and the wine prefix
+#   tools/play.sh prepare   setup if that is not done yet, and DXVK; no game
+#   tools/play.sh run [...] prepare, then start the game (extra args go to it)
 #
 # Settings (environment):
 #   WINDOW=1280x720    window size (default), the game's own -Windowed mode:
@@ -19,24 +22,39 @@
 #   WINETRICKS=...     a specific winetricks (only used to install DXVK)
 #   D3DX9_DLL=...      your own d3dx9_35.dll instead of the one extracted
 #                      from the game's DirectX redist cab
-#   PLAY_PREFIX=...    wine prefix to use (default play/prefix)
+#   PLAY_PREFIX=...    wine prefix to use (default play/prefix, GOG's
+#                      play/gog/prefix)
 #   GAME_DIR=...       installed game directory (default ./game)
+#   GAME_EXE=LEGOBatman.exe
+#                      the exe in play/game to start (make hybrid: LB1.exe)
+#   HEADLESS=1         no window: run inside gamescope's headless backend
+#                      (make playtest)
 #
 # The exe and anything you drop next to it (e.g. a test dinput8.dll) live
 # only in play/game; the Steam install is never written.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-PLAY=${PLAY:-$ROOT/play}
-GAME_DIR=$(readlink -f "${GAME_DIR:-$ROOT/game}")
-export WINEPREFIX=${PLAY_PREFIX:-$PLAY/prefix}
-export WINEDEBUG=${WINEDEBUG:--all}
 WINE=${WINE:-wine}
 WINETRICKS=${WINETRICKS:-winetricks}
 
-if ! command -v "$WINE" >/dev/null; then
-  command -v nix >/dev/null || { echo "play: no wine; install it or set WINE=/path/to/wine" >&2; exit 1; }
+case "${1:-run}" in
+  setup|prepare|run) ;;
+  *) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac
+
+if ! command -v "$WINE" >/dev/null || ! command -v python3 >/dev/null ||
+  { [ "${HEADLESS:-0}" = 1 ] && ! command -v gamescope >/dev/null; }; then
+  command -v nix >/dev/null || { echo "play: need python3, wine (or set WINE=/path/to/wine), and gamescope for HEADLESS=1" >&2; exit 1; }
   exec nix develop "$ROOT#play" --command "$0" "$@"
 fi
+
+# which build of the game, and where it is played from
+picked=$("$ROOT/tools/builds.py" --installed)
+{ read -r BUILD; read -r EXE; read -r PLAY; } <<<"$picked"
+GAME_DIR=$(readlink -f "${GAME_DIR:-$ROOT/game}")
+export WINEPREFIX=${PLAY_PREFIX:-$PLAY/prefix}
+export WINEDEBUG=${WINEDEBUG:--all}
+GAME_EXE=${GAME_EXE:-LEGOBatman.exe}
 
 reg() {   # the game is a 32-bit exe: write the 32-bit registry view
   "$WINE" reg add 'HKLM\SOFTWARE\Warner Bros Interactive Entertainment\LEGOBatman' /reg:32 /f "$@" >/dev/null
@@ -50,9 +68,12 @@ install_d3dx9() {
     cp -f "$D3DX9_DLL" "$dst"
     echo "play: d3dx9_35 from $D3DX9_DLL"
   else
-    cab=$(ls "$GAME_DIR"/DirectX/*d3dx9_35_x86.cab 2>/dev/null | head -1)
+    for cab in "$GAME_DIR"/{,__redist/}DirectX/*d3dx9_35_x86.cab; do # Steam, GOG
+      [ -f "$cab" ] && break
+      cab=
+    done
     if [ -z "$cab" ]; then
-      echo "play: no d3dx9_35 cab in $GAME_DIR/DirectX and no D3DX9_DLL; shaders will likely fail" >&2
+      echo "play: no d3dx9_35 cab in $GAME_DIR/DirectX or __redist/DirectX and no D3DX9_DLL; shaders will likely fail" >&2
       return
     fi
     command -v cabextract >/dev/null || { echo "play: need cabextract (or set D3DX9_DLL)" >&2; exit 1; }
@@ -67,24 +88,21 @@ install_d3dx9() {
 
 setup() {
   [ -f "$GAME_DIR/GAME.DAT" ] || { echo "play: GAME_DIR=$GAME_DIR has no GAME.DAT" >&2; exit 1; }
-  sums=$(cd "$ROOT" && sha1sum -c orig/checksum.sha1 2>/dev/null || true)
-  [[ $sums == *"orig/LEGOBatman.exe: OK"* ]] ||
-    { echo "play: orig/LEGOBatman.exe missing or not verified (make verify)" >&2; exit 1; }
   mkdir -p "$PLAY/game"
   for f in "$GAME_DIR"/*; do
     n=$(basename "$f")
     case "$n" in *.exe|*.EXE|dinput8.dll) continue ;; esac
     ln -sfn "$f" "$PLAY/game/$n"
   done
-  cp -f "$ROOT/orig/LEGOBatman.exe" "$PLAY/game/LEGOBatman.exe"
-  echo "play: game copy in $PLAY/game (data symlinked from $GAME_DIR)"
   "$WINE" wineboot -u >/dev/null 2>&1 || true
-  # what the Steam install script (21000_install.vdf) sets up
+  # what the install scripts set up: Steam's (21000_install.vdf) and GOG's, same keys
   reg /v PathVal /t REG_SZ /d "$("$WINE" winepath -w "$PLAY/game")"
   reg /v SilentVal /t REG_DWORD /d 0
   reg /v LanguageVal /t REG_DWORD /d 1033
   install_d3dx9
-  echo "play: prefix ready in $WINEPREFIX"
+  # last: with the exe there, prepare takes setup as done
+  cp -f "$EXE" "$PLAY/game/LEGOBatman.exe"
+  echo "play: $BUILD game copy in $PLAY/game (data symlinked from $GAME_DIR), prefix in $WINEPREFIX"
 }
 
 config() {   # pcconfig.txt: the game writes it on first run; pin our sizes in it
@@ -94,26 +112,38 @@ config() {   # pcconfig.txt: the game writes it on first run; pin our sizes in i
   sed -i -E "s/^($1 +)[0-9]+/\\1$2/" "$cfg"
 }
 
-run() {
+prepare() {
   [ -f "$PLAY/game/LEGOBatman.exe" ] || setup
   [ -f "$PLAY/.dxvk" ] && mv -f "$PLAY/.dxvk" "$WINEPREFIX/.lb1-dxvk"   # older marker location
   if [ "${DXVK:-1}" = 1 ] && [ ! -f "$WINEPREFIX/.lb1-dxvk" ]; then
     command -v "$WINETRICKS" >/dev/null || { echo "play: need winetricks for DXVK (or DXVK=0)" >&2; exit 1; }
     WINE="$WINE" "$WINETRICKS" -q dxvk && touch "$WINEPREFIX/.lb1-dxvk"
   fi
+}
+
+run() {
+  prepare
   cd "$PLAY/game"
   if [ "${FULLSCREEN:-0}" = 1 ]; then
     res=${RES:-1920x1080}
     config ScreenWidth "${res%x*}"; config ScreenHeight "${res#*x}"
-    exec "$WINE" explorer "/desktop=lb1,$res" LEGOBatman.exe -Fullscreen "$@"
+    exec "$WINE" explorer "/desktop=lb1,$res" "$GAME_EXE" -Fullscreen "$@"
   fi
   size=${WINDOW:-1280x720}   # not SIZE: stdenv exports SIZE=size
   config WindowWidth "${size%x*}"; config WindowHeight "${size#*x}"
-  exec "$WINE" LEGOBatman.exe -Windowed "$@"
+  if [ "${HEADLESS:-0}" = 1 ]; then
+    # start wine's services outside gamescope, which would wait for them to end
+    "$WINE" cmd /c exit >/dev/null 2>&1 || true
+    # a desktop of its own: the one that command left is on the host's display,
+    # and the game dies with BadWindow if it joins it
+    exec gamescope --backend headless -W "${size%x*}" -H "${size#*x}" -- \
+      "$WINE" explorer "/desktop=headless,$size" "$GAME_EXE" -Windowed "$@"
+  fi
+  exec "$WINE" "$GAME_EXE" -Windowed "$@"
 }
 
 case "${1:-run}" in
   setup) setup ;;
+  prepare) prepare ;;
   run) shift || true; run "$@" ;;
-  *) sed -n '2,28p' "$0"; exit 1 ;;
 esac
