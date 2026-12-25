@@ -67,6 +67,10 @@ refresh-gog: verify-steam
 dxsdk:
 	LB1_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/dxsdk.sh
 
+# fetch + verify the later libcmt.lib/libcpmt.lib Steam's exe was linked with, into $(TOOLCHAIN)/steam-crt
+steam-crt:
+	LB1_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/steamcrt.sh
+
 # compile every annotated function in src/ and diff it against orig/ (FUNC=0x... for one)
 match:
 	tools/match.py $(FUNC)
@@ -233,4 +237,4 @@ fid-apply: ghidra-check
 		-preScript ApplyFid.java $(FIDB) \
 		-postScript DumpStats.java $(STATS)
 
-.PHONY: all verify verify-steam refresh-gog check progress refresh hooks new next brief play play-setup dxsdk match match-v fmt fmt-check vc8 ghidra-import ghidra-sync ghidra ghidra-check ghidra-inputs fid fid-import fid-build fid-apply
+.PHONY: all verify verify-steam refresh-gog check progress refresh hooks new next brief play play-setup dxsdk steam-crt match match-v fmt fmt-check vc8 ghidra-import ghidra-sync ghidra ghidra-check ghidra-inputs fid fid-import fid-build fid-apply

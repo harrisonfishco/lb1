@@ -47,6 +47,13 @@ refuses it unless its SHA-1 is the one Microsoft published, i.e.
 byte-identical to Microsoft's file. Headers and x86 libs land in
 `toolchain/dxsdk/`; the build and clangd put them ahead of the Windows SDK.
 
+**Steam's C runtime** (optional): `make steam-crt` (`tools/steamcrt.sh`, 262 MB
+from Microsoft). Steam's exe was linked with a later `libcmt.lib` than SP1's,
+which GOG's exe has: 25 CRT functions differ, and all 25 are exact in the
+library of Microsoft's update KB2538218 (#566). It lands in
+`toolchain/steam-crt/`. Only a real link of Steam's exe needs it, so nothing
+uses it yet and CI does not fetch it.
+
 ## flags
 
 `CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy
