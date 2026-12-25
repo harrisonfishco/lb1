@@ -9044,7 +9044,7 @@ extern const f32 g_unk008673a8;
 
 // Closest-segment search on a spline: returns segment index + parameter along
 // the segment, or -10000 when no segment qualifies.
-// STUB: LEGOBATMAN 0x006afa10
+// FUNCTION: LEGOBATMAN 0x006afa10
 f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a) {
   f32 t[100];
   f32 u[100];
@@ -9079,7 +9079,13 @@ f32 FUN_006afa10(BioSpline *s, AIVec *p, i32 a) {
   for (i32 i = 0; i < n; prev = i++) {
     if (t[prev] > 1.0f && t[i] < 0.0f) {
       BioVec3Sub(d, *(BioVec4 *)p, s->points[i]);
-      f32 len = NuFsqrt(d.x * d.x + (d.y * d.y + d.z * d.z));
+      // Exact, but this spelling is a guess: x as a double orders the loads
+      // here and one address in the first loop.
+      f64 x = d.x;
+      f32 y = d.y;
+      f32 z = d.z;
+      f32 len = NuFsqrt(x * x + y * y + z * z);
+
       if (len < best) {
         best = len;
         idx = i;
