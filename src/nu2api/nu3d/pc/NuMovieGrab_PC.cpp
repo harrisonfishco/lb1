@@ -467,7 +467,7 @@ static void PcVecScale(NUVEC &result, const NUVEC &v, f64 scale) {
 
 // Thread job: places the surface quads of groups start..end on their triangle
 // (weighted sum of its three vertex matrices), skinning the corners first.
-// STUB: LEGOBATMAN 0x006e9550
+// FUNCTION: LEGOBATMAN 0x006e9550
 i32 __stdcall FUN_006e9550(void *arg) {
   Unk006e94b0Arg *a = (Unk006e94b0Arg *)arg;
   u32 done = 0;
@@ -487,8 +487,13 @@ i32 __stdcall FUN_006e9550(void *arg) {
       PC_GEOMETRY_BASIS_VECTOR p02;
       PC_GEOMETRY_BASIS_VECTOR partial0;
       PC_GEOMETRY_BASIS_VECTOR row0;
-      PcVecScale(p02.xyz, *(NUVEC *)&m[2]->m00, input->basis_weights.z);
       f32 weight_y = input->basis_weights.y;
+      // Exact, but this spelling is a guess: both stores are overwritten before
+      // they are read and leave no code. They give p00.y a lower symbol number
+      // than p01.y and shift the later ones, which orders the operands below.
+      p00.y = 0.0f;
+      partial0 = p00;
+      PcVecScale(p02.xyz, *(NUVEC *)&m[2]->m00, input->basis_weights.z);
       PcVecScale(p01.xyz, *(NUVEC *)&m[1]->m00, weight_y);
       PcVecScale(p00.xyz, *(NUVEC *)&m[0]->m00, input->basis_weights.x);
       fun_005f74e0(partial0.xyz, p00.xyz, p01.xyz);
@@ -509,7 +514,10 @@ i32 __stdcall FUN_006e9550(void *arg) {
       PC_GEOMETRY_BASIS_VECTOR partial2;
       PC_GEOMETRY_BASIS_VECTOR row2;
       PcVecScale(p22.xyz, *(NUVEC *)&m[2]->m20, input->basis_weights.z);
-      PcVecScale(p21.xyz, *(NUVEC *)&m[1]->m20, input->basis_weights.y);
+      f32 weight = input->basis_weights.y;
+      p21.x = m[1]->m20 * weight;
+      p21.y = m[1]->m21 * weight;
+      p21.z = m[1]->m22 * weight;
       PcVecScale(p20.xyz, *(NUVEC *)&m[0]->m20, input->basis_weights.x);
       fun_005f74e0(partial2.xyz, p20.xyz, p21.xyz);
       fun_005f74e0(row2.xyz, partial2.xyz, p22.xyz);
