@@ -45,8 +45,7 @@ def nearest(stub):
 
 
 def main():
-    import pefile
-    pe = pefile.PE(str(match.EXE), fast_load=True)
+    pe = match.open_exe()
     base, sizes, stubs = pe.OPTIONAL_HEADER.ImageBase, match.orig_sizes(), []
     for f in sorted([*match.SRC.rglob("*.c"), *match.SRC.rglob("*.cpp")]):
         for to, is_stub in ((POOL, False), (stubs, True)):

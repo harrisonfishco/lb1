@@ -5,11 +5,10 @@ Help is welcome: humans, AI agents, or both. The goal right now is getting to
 
 ## 1. set up
 
-You need your own copy of the game (Steam app 21000). The GOG version's exe is a
-different build and does not work yet
-([#341](https://github.com/wasdhjklxyz/lb1/issues/341)). Nothing from the game
-is in this repo and nothing ever will be. Full details are in `docs/setup.md`;
-the minimum to match functions is:
+You need your own copy of the game: Steam (app 21000) or GOG. Steam's exe is the
+one being decompiled; GOG's is the 2008 build, which the same `src/` also builds
+(`docs/setup.md`). Nothing from the game is in this repo and nothing ever will
+be. Full details are in `docs/setup.md`; the minimum to match functions is:
 
 ```
 git clone --recurse-submodules https://github.com/wasdhjklxyz/lb1
@@ -17,7 +16,7 @@ cd lb1
 nix develop          # or the manual path in docs/setup.md
 make hooks           # once per clone
 # copy LEGOBatman.exe from your install into orig/
-make verify          # sha1 must match orig/checksum.sha1
+make verify          # sha1 must be one of orig/checksum.sha1
 make vc8 dxsdk       # compiler + DirectX SDK, fetched from Microsoft
 make match           # should end with 0 differ
 ```

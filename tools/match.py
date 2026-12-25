@@ -19,6 +19,11 @@ mask hides is then checked for each function whose bytes match
 (tools/reloccheck.py): a wrong global or callee is a DIFF too. That needs the
 object of every file, so it is left out, and said so, until a full run built them.
 Exit code is the number of mismatching functions.
+
+Two exes are matched: Steam's, whose addresses the annotations use, and GOG's,
+read through tools/gog.py and compiled for with /DLB1_GOG into build/gog/. The
+one at orig/LEGOBatman.exe (or $EXE) says which; LB1_VERSION=steam|gog (make
+VERSION=) asks for one, and gog looks at orig/LEGOBatmanGOG.exe first.
 """
 import atexit, hashlib, json, os, pickle, re, signal, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
@@ -32,9 +37,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coff  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOBatman.exe"))
 SRC = ROOT / "src"
-BUILD = ROOT / "build"
+GOG_SHA1 = "858365b6a2704fb6b50fe9a86e59e796caf534b1"
+
+
+def exe_version(path):
+    """"gog" or "steam"; any other exe, or none, counts as Steam's."""
+    try:
+        return "gog" if hashlib.sha1(Path(path).read_bytes()).hexdigest() == GOG_SHA1 else "steam"
+    except OSError:
+        return "steam"
+
+
+def set_version(version):
+    """Which build of the game src/ is compiled for, and where its objects go."""
+    global VERSION, BUILD
+    VERSION, BUILD = version, ROOT / "build" / ("gog" if version == "gog" else "")
+
+
+_WANT = os.environ.get("LB1_VERSION") or None
+EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOBatman.exe"))
+if _WANT == "gog" and "EXE" not in os.environ and (ROOT / "orig/LEGOBatmanGOG.exe").exists():
+    EXE = ROOT / "orig/LEGOBatmanGOG.exe"
+set_version(_WANT or exe_version(EXE))
 VC8 = Path(os.environ.get("VC8", ROOT / "toolchain/vc8"))
 WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / "toolchain/winsdk6"))
 DXSDK = Path(os.environ.get("DXSDK", ROOT / "toolchain/dxsdk"))
@@ -56,7 +81,7 @@ def cflags(src):
     for d, keep in NO_GS:
         if (SRC / d).resolve() in src.parents and src.name not in keep:
             f = ["/GS-" if x == "/GS" else x for x in f]
-    return f
+    return f + (["/DLB1_GOG"] if VERSION == "gog" else [])
 
 ANNOT = re.compile(r"//\s*FUNCTION:\s*" + MODULE + r"\s+0x([0-9a-fA-F]+)")
 IDENT = re.compile(r"((?:[A-Za-z_~][\w~]*(?:<[^()]*>)?::)*"
@@ -77,6 +102,21 @@ SIG = {}  # (path, addr) -> source parameter list, to tell overloads apart
 
 def die(msg):
     print("match: " + msg, file=sys.stderr); sys.exit(2)
+
+if _WANT not in (None, "steam", "gog"):
+    die(f"LB1_VERSION={_WANT}: it is steam or gog")
+
+
+def open_exe():
+    """The exe the build is compared with, as a pefile.PE addressed as Steam's
+    (GOG's through tools/gog.py's View)."""
+    if exe_version(EXE) != VERSION:
+        die(f"{EXE} is not the {VERSION} exe (orig/checksum.sha1)")
+    pe = pefile.PE(str(EXE), fast_load=True)  # a full parse counts every byte of the exe
+    if VERSION != "gog":
+        return pe
+    import gog
+    return gog.View(pe)
 
 STUB_ANNOT = re.compile(r"//\s*STUB:\s*" + MODULE + r"\s+0x([0-9a-fA-F]+)")
 # reccmp style, for compiler-generated functions with no source line: the
@@ -613,6 +653,7 @@ def ghidra_sizes():
     return sizes
 
 def orig_sizes():
+    """ghidra_sizes(), corrected: {addr: bytes of the original's function}."""
     sizes = ghidra_sizes()
     # ghidra stops early at a jump table or a shared tail: then the next end the
     # original's code allows (manifest.tsv) is the function's
@@ -624,6 +665,9 @@ def orig_sizes():
     for a, n in ends.items():
         if sizes.get(a) and sizes[a] not in n:
             sizes[a] = min((x for x in n if x > sizes[a]), default=sizes[a])
+    if VERSION == "gog":
+        import gog
+        sizes.update(gog.Table().differ)
     return sizes
 
 def verdict(pe, base, addr, code, relocs, osize):
@@ -641,7 +685,7 @@ def matched_sizes():
     """{addr: bytes} of every // FUNCTION: that matches the exe. A matched
     function is as long in the original as it compiles to, which is the one
     exact measure of its size: ghidra's can stop early or run on."""
-    pe = pefile.PE(str(EXE), fast_load=True)
+    pe = open_exe()
     base = pe.OPTIONAL_HEADER.ImageBase
     sizes = orig_sizes()
     todo = [(src, annotations(src)) for src in sorted(list(SRC.rglob("*.cpp")) + list(SRC.rglob("*.c")))]
@@ -681,7 +725,7 @@ def main(argv):
     verbose = "-v" in argv
     only, only_names = parse_selectors(argv)
     files = {Path(a).resolve() for a in argv if a.endswith((".c", ".cpp"))}
-    pe = pefile.PE(str(EXE), fast_load=True)  # a full parse counts every byte of the exe
+    pe = open_exe()
     base = pe.OPTIONAL_HEADER.ImageBase
     names, sizes = lru_cache(load_names), orig_sizes()  # names: only for a diff that is shown
     total = matched = bad = seen = 0
@@ -754,7 +798,8 @@ def main(argv):
     # a stub named on the command line is compared above but is in neither number
     stubs = [f"{addr:08x}" for _, ann in todo for addr, _, is_stub in ann if is_stub]
     note = f"; NOT COUNTED, still // STUB: {' '.join(stubs)}" if stubs else ""
-    print(f"\n{matched}/{total} bytes matched, {bad} function(s) differ{note}")
+    print(f"\n{'GOG: ' if VERSION == 'gog' else ''}{matched}/{total} bytes matched, "
+          f"{bad} function(s) differ{note}")
     return bad
 
 if __name__ == "__main__":

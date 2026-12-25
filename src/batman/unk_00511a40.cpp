@@ -82,11 +82,19 @@ struct Unk00511b40 {
   void Update(f32 dt);
 };
 
+// Steam's scales the rates by dt; GOG's passes a step a frame, out of smaller
+// values of the same variables
+#ifdef LB1_GOG
+#define UNK00511B40_RATE(steam, gog) (gog)
+#else
+#define UNK00511B40_RATE(steam, gog) (steam)
+#endif
+
 // FUNCTION: LEGOBATMAN 0x00511b40
 void Unk00511b40::Update(f32 dt) {
   for (i32 i = 0; i < count; i++) {
     fvals[i] = SeekValF(fvals[i], i == f20 ? g_unk00859ad4 : g_unk00945924,
-                        dt * g_unk00945a0c);
+                        UNK00511B40_RATE(dt * g_unk00945a0c, g_unk00945a0c));
   }
   switch (state) {
   case 1:
@@ -115,7 +123,7 @@ void Unk00511b40::Update(f32 dt) {
       state = 0;
     break;
   }
-  f8 = SeekValF(f8, fc, dt * 1000.0);
+  f8 = SeekValF(f8, fc, UNK00511B40_RATE(dt * 1000.0, 10.0f));
   f32 inv = 1.0f / (f32)count;
   f32 d = inv * (f32)f20;
   f14 = d;
@@ -125,5 +133,5 @@ void Unk00511b40::Update(f32 dt) {
   } else if (NuFabs(t + 1.0f) < NuFabs(t)) {
     f18 = f18 - 1.0f;
   }
-  f18 = SeekValF(f18, d, g_unk00945a08 * dt);
+  f18 = SeekValF(f18, d, UNK00511B40_RATE(g_unk00945a08 * dt, g_unk00945a08));
 }

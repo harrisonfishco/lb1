@@ -36,6 +36,10 @@ and `make ghidra-import` seeds Ghidra with the starts and matched sizes in
 `tools/symbols/starts.txt` lists the starts nothing in the exe points at, and
 the few the exe gets wrong.
 
+The hashes are of Steam's build. CI compiles `src/` without `LB1_GOG`, so the
+GOG side of an `#ifdef LB1_GOG` is checked only by `make match VERSION=gog` on a
+machine that has that exe (`docs/setup.md`).
+
 ## what a pass proves
 
 Same as `make match`: identical bytes outside relocations, plus relocations

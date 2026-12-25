@@ -358,9 +358,11 @@ f32 Unk_InlineUser_007179d0(i32 *modes, u32 *ticks, i32 *flags) {
 // FUNCTION: LEGOBATMAN 0x00717a50
 i32 Unk_00717a50(i32 set, i32 slot) {
   NUTIMEBAR *b;
+#ifndef LB1_GOG // GOG's does not look
   if (g_nuTimeBarEnabled == 0) {
     return 0;
   }
+#endif
   b = (NUTIMEBAR *)g_timeBarTable[set + 1];
   return (
       i32)(TimeUnitsToValue(b->buffers[2 + b->current[slot]][slot], slot, set) *
@@ -370,8 +372,10 @@ i32 Unk_00717a50(i32 set, i32 slot) {
 // FUNCTION: LEGOBATMAN 0x00717a90
 i32 FUN_00717a90(i32 bar, i32 slot) {
   NUTIMEBAR *b;
+#ifndef LB1_GOG // GOG's does not look
   if (g_nuTimeBarEnabled == 0)
     return 0;
+#endif
   b = (NUTIMEBAR *)g_timeBarTable[bar + 1];
   return b->buffers[b->current[slot] + 2][slot];
 }

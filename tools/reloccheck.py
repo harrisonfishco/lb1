@@ -47,7 +47,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coff  # noqa: E402
 import match  # noqa: E402
-import pefile  # noqa: E402
 ILT_LO, ILT_HI = 0x401005, 0x402996  # the exe's 1309 incremental-link jmp thunks
 GLOBAL = re.compile(r"//\s*GLOBAL:\s*" + match.MODULE + r"\s+0x([0-9a-fA-F]+)")
 CALLCONV = re.compile(r"(?:__cdecl|__stdcall|__thiscall|__fastcall)\s+([\w:~]+)\s*\(")
@@ -195,9 +194,14 @@ def demangle_all(tus):
 
 
 class Image:
-    """The original as it is loaded: bytes by address, zero past a section's raw data."""
+    """The original as it is loaded: bytes by address, zero past a section's raw data.
+    Addresses are Steam's; of GOG's exe (a gog.View) that includes the pointers
+    pointer() reads from the data."""
 
     def __init__(self, pe):
+        self.gog = self.steam = self.built = lambda va: va
+        if view := getattr(pe, "real", None):
+            self.gog, self.steam, self.built, pe = pe.gog, pe.steam, pe.built, view
         self.pe, self.base = pe, pe.OPTIONAL_HEADER.ImageBase
         self.sections = {}  # name -> (va, virtual size, raw size, raw bytes)
         for s in pe.sections:
@@ -211,8 +215,13 @@ class Image:
                 return name
         return None
 
+    def pointer(self, content, off):
+        """The address the pointer at content[off:off + 4], read here, holds."""
+        return self.steam(struct.unpack_from("<I", content, off)[0])
+
     def read(self, va, n):
-        name = self.section_of(va)
+        va = self.gog(va)
+        name = None if va is None else self.section_of(va)
         if name is None:
             return b""
         start, size, _, raw = self.sections[name]
@@ -225,7 +234,7 @@ class Exe:
     """The original's operands, from the exe."""
 
     def __init__(self):
-        self.pe = pefile.PE(str(match.EXE), fast_load=True)
+        self.pe = match.open_exe()
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
         self.image = Image(self.pe)
 
@@ -236,8 +245,10 @@ class Exe:
             return b""
 
     def operand(self, addr, n, off, rel32):
-        """The address the original's operand at addr+off refers to."""
-        got = struct.unpack("<I", self.read(addr + off, 4))[0]
+        """The address the original's operand at addr+off refers to. Read from
+        addr on: a GOG body longer than Steam's runs into the next function's
+        addresses, where a read would find that one."""
+        got = struct.unpack("<I", self.read(addr, off + 4)[off:])[0]
         return (got + addr + off + 4 if rel32 else got) & 0xffffffff
 
     def thunk(self, va):
@@ -251,6 +262,7 @@ class Exe:
 
     def holds(self, va, want, tag):
         """None if the original's bytes at va are want, else what is there."""
+        want = self.image.built(want)
         have = self.read(va, len(want))
         return None if have == want else f"holds {have[:40].hex() if tag in '48' else repr(have[:40])}"
 
@@ -368,15 +380,16 @@ class Checker:
             if not 0 <= off <= size - 4 or r.type != coff.DIR32:
                 continue
             to, addend = r.symbol, struct.unpack_from("<i", content, r.address)[0]
-            got = struct.unpack_from("<I", theirs, off)[0]
+            got = self.orig.image.pointer(theirs, off)
             ours[off:off + 4] = theirs[off:off + 4] = bytes(4)
             slot = f"{name}+{off:#x} {where}: points at {tu.dem.get(to.name, to.name)}, original at {va + off:#x}"
             if to.name.startswith(("??_C@", "$SG")) and to.section_idx > 0:
                 want = literal(tu.secs, to, addend)
                 if str(match.ROOT).encode() in want.replace(b"\\", b"/"):
                     continue
-                have = self.orig.image.read(got, len(want))
-                if have != want:
+                there = self.orig.image.built(want)
+                have = self.orig.image.read(got, len(there))
+                if have != there:
                     bad.append(f"{name}+{off:#x} {where}: ours points at {want[:40]!r}, original at "
                                f"{va + off:#x} points at {got:#x} holding {have[:40]!r}")
                 continue

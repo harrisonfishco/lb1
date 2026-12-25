@@ -289,6 +289,8 @@ def ends(region, insns, addr, starts_set, gbytes, capped):
 
 def generate():
     import pefile
+    if match.exe_version(match.EXE) != "steam":
+        match.die(f"manifest.py generate: {match.EXE} is GOG's exe; the manifest records Steam's")
     pe = pefile.PE(str(match.EXE), fast_load=True)
     base = pe.OPTIONAL_HEADER.ImageBase
     img = (base, base + pe.OPTIONAL_HEADER.SizeOfImage)
@@ -824,6 +826,7 @@ def verify(argv):
 
 
 if __name__ == "__main__":
+    match.set_version("steam")  # the manifest records Steam's exe, whichever one orig/ holds
     if sys.argv[1:2] == ["generate"]:
         generate()
     elif sys.argv[1:2] == ["verify"]:

@@ -48,7 +48,6 @@ def best(job):
 
 
 def main():
-    import pefile
     funcs, lib, names, state = progress.load()
     where = {}
     for f in sorted(list(match.SRC.rglob("*.c")) + list(match.SRC.rglob("*.cpp"))):
@@ -70,7 +69,7 @@ def main():
                 s = mnem(code)
                 PC.append((unit, name, len(code), s, Counter(s)))
 
-    pe = pefile.PE(str(match.EXE), fast_load=True)
+    pe = match.open_exe()
     base = pe.OPTIONAL_HEADER.ImageBase
     jobs = []
     for a, (size, _) in funcs.items():

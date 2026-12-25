@@ -41,8 +41,7 @@ def stub_scores(orig_size, force=False):
         cache = {} if force else json.loads(CACHE.read_text())
     except (OSError, ValueError):
         cache = {}
-    import pefile
-    pe = pefile.PE(str(match.EXE), fast_load=True)
+    pe = match.open_exe()
     base = pe.OPTIONAL_HEADER.ImageBase
     names = match.load_names()
     out, fresh = {}, {}

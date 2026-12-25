@@ -95,6 +95,10 @@ What pins the inputs that are not in the repo:
   committed. A dump that lacks a function `functions.tsv` lists and `src/`
   annotates comes from an older project: `make refresh` refuses it.
 
+`tools/symbols/gog.tsv` is generated too, but not by `make refresh`: it is made
+from the two exes alone (`make refresh-gog`, maintainer), so `src/` never moves
+it.
+
 Three of them fall behind as `src/` moves. None can make a wrong match pass;
 they feed the site and `make next`:
 

@@ -10,13 +10,15 @@ table is printed as `table` lines: target, then the values that go there (as
 they are at the `jmp` or the byte table: after the `sub`/`add` before the `cmp`).
 Faster than ghidra for "what does this compile to".
 """
-import csv, ctypes, math, os, re, struct, sys
+import csv, ctypes, math, re, struct, sys
 from pathlib import Path
-import pefile
 from capstone import Cs, CS_ARCH_X86, CS_MODE_32
 
 ROOT = Path(__file__).resolve().parent.parent
-pe = pefile.PE(os.environ.get("EXE", str(ROOT / "orig/LEGOBatman.exe")))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import match  # noqa: E402
+
+pe = match.open_exe()
 base = pe.OPTIONAL_HEADER.ImageBase
 secs = {s.Name.rstrip(b"\0").decode(): s for s in pe.sections}
 rd = secs[".rdata"]
@@ -30,6 +32,8 @@ for l in open(stats if stats.exists() else ROOT / "tools/symbols/functions.tsv")
         a, s, *_, n = l.rstrip("\n").split("\t")
         sizes[int(a, 16)] = int(s)
         names[int(a, 16)] = n
+if match.VERSION == "gog":
+    sizes.update(pe.table.differ)
 for r in csv.DictReader(open(ROOT / "tools/symbols/pc-names.csv")):
     names[int(r["pc_addr"], 16)] = r["demangled"]
 for f in ROOT.glob("src/**/*.c*"):

@@ -230,7 +230,6 @@ class File:
 
 
 def main():
-    import pefile
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("-j", type=int, default=3)
     p.add_argument("-o", type=Path, help="default: build/statics.jsonl, or build/statics/FILE.jsonl for named files")
@@ -244,7 +243,7 @@ def main():
     files = [f for f in files if match.annotations(f, stubs=True)]
     WORK.mkdir(parents=True, exist_ok=True)
     man, sizes = manifest.load(), match.orig_sizes()
-    pe = pefile.PE(str(match.EXE), fast_load=True)
+    pe = match.open_exe()
     if o.apply:
         by, users = {}, collections.Counter()
         for h in map(json.loads, o.apply.read_text().splitlines()):

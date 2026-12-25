@@ -27,7 +27,7 @@ import match  # noqa: E402
 import new  # noqa: E402
 
 ROOT = match.ROOT
-PE = match.pefile.PE(str(match.EXE), fast_load=True)
+PE = match.open_exe()
 MOST = 64  # bytes
 LOG = os.environ.get("TINY_LOG")
 BASE = PE.OPTIONAL_HEADER.ImageBase

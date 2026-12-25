@@ -6465,12 +6465,19 @@ void PcCfgDefaultsView::FUN_00524140() {
   HKEY key;
   unsigned long size;
   i32 value;
+#ifdef LB1_GOG // GOG's defaults stop at 1024x768
+  f40c = (u32)g_unk009d0ed8 > 1024 ? 1024 : g_unk009d0ed8;
+  f410 = (u32)g_unk009d0ed8 > 1024 ? 768 : g_unk009d0edc;
+  f414 = 1024;
+  f418 = 768;
+#else
   struct Res {
     i32 w, h;
   };
   f40c = g_unk009d0ed8;
   f410 = g_unk009d0edc;
   *(Res *)&f414 = *(Res *)&f40c;
+#endif
   f41c = 0;
   f420 = 0;
   f424 = g_unk009d0ee0;

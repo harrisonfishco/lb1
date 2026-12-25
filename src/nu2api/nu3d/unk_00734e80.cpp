@@ -6407,14 +6407,32 @@ static inline void SetCorner739020(nuvec_s *v, f32 x, f32 y, f32 z) {
   v->z = z;
 }
 
+#ifdef LB1_GOG
+// 1 when no corner is inside the view on any axis.
+static __forceinline i32 ClipCorners739020(nuvec_s *pts, i32 count,
+                                           numtx_s *m) {
+  for (i32 i = 0; i != count; i++) {
+    Vec4_739020 p;
+    NuVec4MtxTransform((ClipV4 *)&p, (NUVEC *)&pts[i], (NUMTX *)m);
+    if (ClipFabs(p.x / p.w) <= 1.0f || ClipFabs(p.y / p.w) <= 1.0f ||
+        p.z >= 0.0f || p.z / p.w <= 1.0) {
+      return 0;
+    }
+  }
+  return 1;
+}
+#endif
+
 // FUNCTION: LEGOBATMAN 0x00739020
 void FUN_00739020(Unk739020Light *l, char **cursor, i32 arg, void **arr,
                   i32 *out) {
   *out = 0;
+#ifndef LB1_GOG // GOG's does not clip the light's sphere
   f32 radius = l->f34;
   if (NuCameraClipTestSphere(&l->pos, radius, &numtx_identity)) {
     return;
   }
+#endif
   if (l->b5 != 0) {
     Unk739020Out *d = (Unk739020Out *)(((u32)*cursor + 0xf) & ~0xf);
     *cursor = (char *)d + 0x23c;
@@ -6447,6 +6465,10 @@ void FUN_00739020(Unk739020Light *l, char **cursor, i32 arg, void **arr,
     shadow = 0;
   }
   if (shadow != 0) {
+#ifdef LB1_GOG
+    numtx_s viewproj;
+    NuMtxMulH(&viewproj, &l->m60, (numtx_s *)l->pad_a0);
+#endif
     for (i32 i = 0; i != l->count; i++) {
       Item739020 *item = &l->items[i];
       numtx_s invm;
@@ -6466,9 +6488,17 @@ void FUN_00739020(Unk739020Light *l, char **cursor, i32 arg, void **arr,
       SetCorner739020(&pts[5], -w * r, h * r, zn * r);
       SetCorner739020(&pts[6], w * r, h * r, zn * r);
       SetCorner739020(&pts[7], w * r, -h * r, zn * r);
+#ifdef LB1_GOG // GOG's clips the corners here
+      numtx_s clip;
+      NuMtxMulH(&clip, &invm, &viewproj);
+      if (ClipCorners739020(pts, 8, &clip)) {
+        continue;
+      }
+#else
       if (FUN_00716930(pts, 8, &invm)) {
         continue;
       }
+#endif
       Unk739020Out *d = (Unk739020Out *)new (cursor) u8[0x23c];
       arr[*out] = d;
       *out += 1;
@@ -7663,11 +7693,10 @@ struct Unk73a5e0Out {
   u8 b4;    // 0x04
   u8 b5;    // 0x05
   u8 pad6[2];
-  nuvec_s pos;  // 0x08
-  nuvec_s dir;  // 0x14
-  nuvec_s tpos; // 0x20
-  u32 pad2c;
-  nuvec_s tdir; // 0x30
+  nuvec_s pos;      // 0x08
+  nuvec_s dir;      // 0x14
+  Vec4_739020 tpos; // 0x20
+  nuvec_s tdir;     // 0x30
   u32 pad3c;
   f32 f40;     // 0x40
   f32 f44;     // 0x44
@@ -7678,12 +7707,11 @@ struct Unk73a5e0Out {
   numtx_s inv; // 0x58
   u8 b98;      // 0x98
   u8 pad99[3];
-  nuvec_s colour; // 0x9c
-  f32 fa8;        // 0xa8
-  f32 fac;        // 0xac
-  f32 fb0;        // 0xb0
-  nuvec_s v_b4;   // 0xb4
-  f32 fc0;        // 0xc0
+  nuvec_s colour;   // 0x9c
+  f32 fa8;          // 0xa8
+  f32 fac;          // 0xac
+  f32 fb0;          // 0xb0
+  Vec4_739020 v_b4; // 0xb4
   f32 fc4, fc8, fcc, fd0, fd4, fd8, fdc, fe0;
   numtx_s sm; // 0xe4
   char padx[0x23c - 0x124];
@@ -7721,8 +7749,10 @@ f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 // FUNCTION: LEGOBATMAN 0x0073a5e0
 void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
                   i32 *out) {
+#ifndef LB1_GOG
   __declspec(align(16)) nuvec_s a;
   __declspec(align(16)) nuvec_s b;
+#endif
   Unk73a5e0Out *d;
   u8 shadow;
   if (light->b4 == 0) {
@@ -7741,6 +7771,7 @@ void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
     FUN_007395c0((Src007395c0 *)light, cursor, arg, arr, out);
     return;
   }
+#ifndef LB1_GOG // GOG's does not clip these against the camera
   if (light->type == 2) {
     NuVecScaleInline(&b, &light->dir, light->f34 * 0.5);
     NuVecAddInline(&a, &light->pos, &b);
@@ -7749,6 +7780,7 @@ void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
     if (NuCameraClipTestSphere(&b, 0.5 * len, &numtx_identity) != 0)
       return;
   }
+#endif
   d = (Unk73a5e0Out *)(((u32)*cursor + 0xf) & 0xfffffff0);
   *cursor = (char *)d + 0x23c;
   d->type = light->type;
@@ -7756,7 +7788,7 @@ void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
   d->b5 = light->b6;
   d->pos = light->pos;
   d->dir = light->dir;
-  NuVecMtxTransform(&d->tpos, &light->pos, &light->m60);
+  NuVecMtxTransform((nuvec_s *)&d->tpos, &light->pos, &light->m60);
   NuVecMtxRotate(&d->tdir, &light->dir, &light->m60);
   d->f40 = light->f30;
   d->f44 = light->f34;
@@ -7775,7 +7807,7 @@ void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
     NuMtxInv(&d->inv, &light->me0);
   if (light->b5 != 0) {
     d->v_b4 = d->tpos;
-    d->fc0 = 1.0f / (d->f44 - d->f40);
+    d->v_b4.w = 1.0f / (d->f44 - d->f40);
     d->fc4 = d->colour.x;
     d->fc8 = d->colour.y;
     d->fcc = d->colour.z;
@@ -7784,23 +7816,12 @@ void FUN_0073a5e0(Unk73a5e0Light *light, char **cursor, i32 arg, void **arr,
     d->fd8 = d->fa8;
     d->fdc = d->fac;
     d->fe0 = 0.0f;
-    if (light->type != 2) {
-      shadow = light->b6;
-      if (g_unk0094c0a4 == 0 || g_shadowMethod != 2) {
-        shadow = 0;
-      }
-      if (shadow != 0) {
-        FUN_007396f0((Dst007396f0 *)d, (Src007396f0 *)light, cursor, arg);
-        FUN_00707840((Unk707840Dest *)d, (Unk707840Light *)light, -1);
-      }
-      *arr = d;
-      *out = 1;
-      return;
+    if (light->type == 2) {
+      NuMtxInv(&d->sm, &light->m60);
+      NuMtxMulH(&d->sm, &d->sm, &light->me0);
+      NuMtxMulH(&d->sm, &d->sm, &light->m120);
+      NuMtxTranspose(&d->sm, &d->sm);
     }
-    NuMtxInv(&d->sm, &light->m60);
-    NuMtxMulH(&d->sm, &d->sm, &light->me0);
-    NuMtxMulH(&d->sm, &d->sm, &light->m120);
-    NuMtxTranspose(&d->sm, &d->sm);
   }
   shadow = light->b6;
   if (g_unk0094c0a4 == 0 || g_shadowMethod != 2) {

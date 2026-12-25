@@ -33,8 +33,6 @@ import re
 import sys
 from pathlib import Path
 
-import pefile
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import manifest  # noqa: E402
 import match  # noqa: E402
@@ -131,7 +129,7 @@ def targets(argv):
 
 class Original:
     def __init__(self):
-        self.pe = pefile.PE(str(match.EXE), fast_load=True)
+        self.pe = match.open_exe()
         self.base = self.pe.OPTIONAL_HEADER.ImageBase
         self.sizes = match.orig_sizes()
         self.ends = manifest.load()

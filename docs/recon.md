@@ -1,7 +1,8 @@
 # recon
 
 Static facts about the Steam build of LEGO® Batman™: The Videogame (PC),
-gathered from the files with `pefile`, `objdump`, `strings` and Ghidra.
+gathered from the files with `pefile`, `objdump`, `strings` and Ghidra. GOG's
+build is in "the GOG build".
 
 ## tl;dr
 
@@ -12,11 +13,10 @@ gathered from the files with `pefile`, `objdump`, `strings` and Ghidra.
   PGO, no `/arch:SSE`.**
 - `LEGOBatman.exe` was **re-linked on 2025-07-04** by TT from a tree called
   `c:\TT\legobatman1_clean\Batman_Resub2\`. Readable strings are identical to
-  the 2008 build modulo path prefix; `.text` is 256 bytes larger. Same source,
-  same compiler.
+  the 2008 build modulo path prefix; `.text` is 256 bytes larger. Same
+  compiler, but the source changed a little (see "the GOG build").
 - `testapp.exe` is the **original 2008-09-05 build wrapped in SteamStub v2**
-  (`.bind` section, `.text` entropy 8.00). Only the build path differs. It
-  would need Steamless to be usable as a second reference.
+  (`.bind` section, `.text` entropy 8.00). GOG ships that build unwrapped.
 - The engine is TT's in-house **NuCore / "nu2api"** plus a **`gameapi`**
   layer. RTTI is mostly off; about 101 type descriptors survive.
 - The macOS build has symbols, which is where the names come from
@@ -27,6 +27,7 @@ gathered from the files with `pefile`, `objdump`, `strings` and Ghidra.
 | file | what |
 |---|---|
 | `LEGOBatman.exe` | 2025 re-link, unpacked, **target** |
+| `LEGOBatmanGOG.exe` | GOG's `LEGOBatman.exe`: 2008 build, unpacked (sha1 `858365b6a2704fb6b50fe9a86e59e796caf534b1`) |
 | `testapp.exe` | 2008 build, SteamStub v2 packed (sha1 `72c6d7357b0d40c3bdaee8646a53b7d694052f92`) |
 | `LEGOBatmanDemo.exe` | Oct 2008 PC demo, unpacked, same toolchain, has the debug menu |
 | `binkw32.dll` | RAD Bink video, dynamic import (17 functions) |
@@ -38,6 +39,25 @@ Steam: app 21000, build 19129138, depots 21001 (data), 21002 (english), 21007
 (the exe). Launch config: `LEGOBatman.exe` (windows), `LEGO Batman.app`
 (macos). Copy the exe to `orig/`; Steam owns its directory and may update
 under you, so never read it from there for matching.
+
+## the GOG build
+
+GOG's exe has testapp's link time (2008-09-05 10:06:53 UTC) and `.text` size,
+no SteamStub, PDB `d:\Projects\batman\PC_Final\LEGOBatman.pdb` and the same
+Rich header as Steam's. The data files both installs have are identical.
+
+Compared with Steam's, operands aside:
+
+- Of the annotated game functions all but 8 are the same bytes, moved by
+  -256 to +128. The 8 have an `#ifdef LB1_GOG` in `src/`; where the 2025 build
+  changed them it is mostly per-frame rates made to follow the frame time, and
+  screen-size handling.
+- 4 CRT functions differ too (0x73dae0, 0x7454d0, 0x74cf80, 0x7554b0), for
+  example `shl eax,6` against `imul eax,eax,0x38`.
+- `__FILE__` strings start `d:\projects` instead of
+  `c:\tt\legobatman1_clean\batman_resub2`; the checker allows for it.
+
+`tools/symbols/gog.tsv` is the address map (`tools/gog.py`).
 
 ## the demo build
 

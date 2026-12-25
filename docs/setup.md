@@ -27,19 +27,36 @@ Microsoft's hashes. See `docs/toolchain.md`.
 
 ## the game
 
-You need your own copy (Steam app 21000). Copy `LEGOBatman.exe` to `orig/`,
-don't symlink it. Nothing else is needed: `testapp.exe` and the demo
+You need your own copy: Steam (app 21000) or GOG. Copy `LEGOBatman.exe` to
+`orig/`, don't symlink it. Nothing else is needed: `testapp.exe` and the demo
 (`docs/recon.md`) are only there to compare with.
 
-The GOG version's `LEGOBatman.exe` is a different build and does not work yet
-([#341](https://github.com/wasdhjklxyz/lb1/issues/341)).
-
-`make verify` must pass. The sha1 in `orig/checksum.sha1` is the only
-definition of "the binary"; if yours differs, stop and find out why.
+`make verify` must pass. The sha1s in `orig/checksum.sha1` are the only
+definition of "the binary"; if yours is neither, stop and find out why.
 `orig/*.exe` is gitignored and no tool ever writes to it.
 
-For `make play`, `game` (gitignored) should point at the installed game
-directory, the one with `GAME.DAT`:
+### GOG
+
+Steam's exe is the reference: the annotations in `src/` and the tables in
+`tools/symbols/` use its addresses, and CI checks only it. GOG's is the 2008
+build (`docs/recon.md`), and `make match`, `make new` and `tools/lb.py` work
+with it too:
+
+- With only GOG's, put it at `orig/LEGOBatman.exe` or
+  `orig/LEGOBatmanGOG.exe` (then pass `VERSION=gog`). The tools tell the two
+  apart by sha1.
+- With both, Steam's is `orig/LEGOBatman.exe`, GOG's `orig/LEGOBatmanGOG.exe`,
+  and `VERSION=gog` (`LB1_VERSION=gog` for a script in `tools/`) picks GOG.
+
+It is still Steam's address you write and pass: `tools/symbols/gog.tsv` says
+where each one is in GOG's exe (`make refresh-gog` rebuilds it; needs both).
+GOG is compiled with `/DLB1_GOG` into `build/gog/`. A function whose code
+differs between the two has one annotation and an `#ifdef LB1_GOG` inside its
+body. `make check`, `make refresh` and the Ghidra targets need Steam's exe or
+none.
+
+For `make play`, which needs Steam's exe, `game` (gitignored) should point at
+the installed game directory, the one with `GAME.DAT`:
 `ln -s ~/.local/share/Steam/steamapps/common/'Lego Batman' game`, or pass
 `GAME_DIR=...`.
 

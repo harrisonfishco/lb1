@@ -46,7 +46,8 @@ def env():
     """A worktree has no toolchain and no exe of its own: use the main checkout's."""
     out = dict(os.environ, NO_COLOR="1", SAGA_PC=str(SAGA_PC))
     chain = MAIN / "toolchain"
-    for name, own, there in (("EXE", "orig/LEGOBatman.exe", MAIN / "orig/LEGOBatman.exe"), ("LB1_TOOLCHAIN", "toolchain", chain),
+    exe = "orig/LEGOBatmanGOG.exe" if out.get("LB1_VERSION") == "gog" else "orig/LEGOBatman.exe"
+    for name, own, there in (("EXE", exe, MAIN / exe), ("LB1_TOOLCHAIN", "toolchain", chain),
                              ("VC8", "toolchain/vc8", chain / "vc8"), ("WINSDK6", "toolchain/winsdk6", chain / "winsdk6"),
                              ("DXSDK", "toolchain/dxsdk", chain / "dxsdk")):
         if not Path(out.get(name) or ROOT / own).exists() and there.exists():

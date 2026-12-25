@@ -2,8 +2,14 @@
 
 # --- inputs ------------------------------------------------------------------
 ORIG        ?= orig
-EXE         ?= $(ORIG)/LEGOBatman.exe
+# make VERSION=gog: match or play GOG's build of the game instead of Steam's
+ifdef VERSION
+export LB1_VERSION := $(VERSION)
+endif
+EXE         ?= $(or $(and $(filter gog,$(VERSION)),$(wildcard $(ORIG)/LEGOBatmanGOG.exe)),$(ORIG)/LEGOBatman.exe)
 SHA1SUM     ?= sha1sum
+# is file $(1) the build orig/checksum.sha1 calls orig/$(2)
+is_exe       = [ "$$($(SHA1SUM) < "$(1)" | cut -d' ' -f1)" = "$$(awk '$$2 == "orig/$(2)" { print $$1 }' orig/checksum.sha1)" ]
 
 # --- ghidra ------------------------------------------------------------------
 # Manual installs: set GHIDRA_INSTALL_DIR to the dir containing ghidraRun and
@@ -42,9 +48,20 @@ LANG_ID := x86:LE:32:default
 # =============================================================================
 all: verify
 
-# orig/LEGOBatman.exe is the build we match
+# Steam's LEGOBatman.exe is the build we match; GOG's works too (tools/gog.py)
 verify:
-	$(SHA1SUM) -c $(ORIG)/checksum.sha1
+	@if $(call is_exe,$(EXE),LEGOBatman.exe); then echo "$(EXE): OK (Steam)"; \
+	 elif $(call is_exe,$(EXE),LEGOBatmanGOG.exe); then echo "$(EXE): OK (GOG)"; \
+	 else echo "verify: $(EXE) is not a build orig/checksum.sha1 names" >&2; exit 1; fi
+
+# the Ghidra project and the tracked tables are made from Steam's only
+verify-steam:
+	@$(call is_exe,$(ORIG)/LEGOBatman.exe,LEGOBatman.exe) \
+	 || { echo "$(ORIG)/LEGOBatman.exe is missing or not Steam's build (orig/checksum.sha1)" >&2; exit 1; }
+
+# maintainer, with both exes: where GOG's build has everything Steam's has
+refresh-gog: verify-steam
+	tools/gog.py generate
 
 # fetch + verify the August 2007 DirectX SDK (headers + x86 libs) into $(TOOLCHAIN)/dxsdk
 dxsdk:
@@ -101,7 +118,7 @@ vc8:
 # build the project from scratch (read-only on the exe; GUI closed): import and
 # auto-analyze $(EXE) with every start src/ knows, FID, then ghidra-sync.
 # EXE=orig/LEGOBatmanDemo.exe only imports the demo, as a second program.
-ghidra-import: verify ghidra-check
+ghidra-import: verify-steam ghidra-check
 ifeq ($(notdir $(EXE)),LEGOBatman.exe)
 	tools/ghidra/prepare.py $(KNOWN_DIR)
 	$(ANALYZE_HEADLESS) $(GHIDRA_PROJ) $(GHIDRA_NAME) \
@@ -120,7 +137,7 @@ endif
 
 # bring the imported project up to date with src/ and the name tables (after a
 # pull; GUI closed), and write $(GHIDRA_C)
-ghidra-sync: verify ghidra-check
+ghidra-sync: verify-steam ghidra-check
 	tools/ghidra/prepare.py $(KNOWN_DIR)
 	$(ANALYZE_HEADLESS) $(GHIDRA_PROJ) $(GHIDRA_NAME)/types \
 		-import $(KNOWN_DIR)/types.dll -overwrite -noanalysis \
@@ -171,7 +188,7 @@ progress:
 # (docs/pipeline.md has the list). No change afterwards = nothing was stale;
 # otherwise commit what changed
 refresh:
-	@[ "$$($(SHA1SUM) < "$(EXE)" | cut -d' ' -f1)" = "$$(awk '$$2 == "orig/LEGOBatman.exe" { print $$1 }' orig/checksum.sha1)" ] \
+	@$(call is_exe,$(EXE),LEGOBatman.exe) \
 	 || { echo "refresh: $(EXE) is not the exe orig/checksum.sha1 names"; exit 1; }
 	@mkdir -p build
 	@if [ -f "$(STATS)" ]; then tools/progress.py --functions "$(STATS)"; \
@@ -216,4 +233,4 @@ fid-apply: ghidra-check
 		-preScript ApplyFid.java $(FIDB) \
 		-postScript DumpStats.java $(STATS)
 
-.PHONY: all verify check progress refresh hooks new next brief play play-setup dxsdk match match-v fmt fmt-check vc8 ghidra-import ghidra-sync ghidra ghidra-check ghidra-inputs fid fid-import fid-build fid-apply
+.PHONY: all verify verify-steam refresh-gog check progress refresh hooks new next brief play play-setup dxsdk match match-v fmt fmt-check vc8 ghidra-import ghidra-sync ghidra ghidra-check ghidra-inputs fid fid-import fid-build fid-apply

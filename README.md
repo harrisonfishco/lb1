@@ -35,13 +35,13 @@ Please go visit [opensaga.dev](https://opensaga.dev/), try their
 
 | | |
 |---|---|
-| Game | LEGO® Batman™: The Videogame, Steam release (app 21000) |
+| Game | LEGO® Batman™: The Videogame, Steam release (app 21000); GOG's also builds |
 | Binary | `LEGOBatman.exe`, pinned by `orig/checksum.sha1` |
 | Compiler | Visual C++ 2005 SP1 (VC8), static CRT, no LTCG |
 | Engine | TT's NuCore (`nu2api`) with the `gameapi` layer |
 
-The GOG version is a different build and is not supported yet
-([#341](https://github.com/wasdhjklxyz/lb1/issues/341)).
+The GOG version is the older 2008 build. The same source builds it too, with a
+few functions of their own ([docs/setup.md](docs/setup.md#gog)).
 
 The current goal is 100% matched; naming and struct cleanup come after. More on
 the binary in [docs/recon.md](docs/recon.md).
@@ -56,7 +56,7 @@ cd lb1
 nix develop          # or set up by hand: docs/setup.md
 make hooks           # once per clone
 # copy LEGOBatman.exe from your install into orig/
-make verify          # checks you have the right exe
+make verify          # checks you have a known exe
 make vc8 dxsdk       # fetches the compiler and DirectX SDK from Microsoft
 make match           # should end with 0 differ
 ```

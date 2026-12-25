@@ -1170,6 +1170,13 @@ float NuFmod(float a, float b);
 // GLOBAL: LEGOBATMAN 0x00a96028
 extern f32 g_unk00a96028;
 
+// how hard the surface pulls: GOG's is a third of Steam's
+#ifdef LB1_GOG
+#define UNK005E4080_PULL 1.0f
+#else
+#define UNK005E4080_PULL 3.0f
+#endif
+
 // FUNCTION: LEGOBATMAN 0x005e4080
 i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
   f32 speed;
@@ -1207,7 +1214,7 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
   if (o->surf != 0 && o->b9dd == 5 && bit7 == 0) {
     FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
     NuVecSub(&d, &hit, &o->pos);
-    NuVecScale(&d, &d, 3.0f);
+    NuVecScale(&d, &d, UNK005E4080_PULL);
     NuVecAdd(&o->vel, &o->vel, &d);
     NuVecSub(&f, &o->pos3a4, &o->pos958);
     NuVecNorm(&f, &f);
@@ -1218,7 +1225,7 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
   if (o->surf != 0 && (o->b9dd != 5 || bit7 == 0)) {
     FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
     NuVecSub(&d, &hit, &o->pos);
-    NuVecScale(&d, &d, 3.0f);
+    NuVecScale(&d, &d, UNK005E4080_PULL);
     NuVecAdd(&o->vel, &o->vel, &d);
     verts = (*o->surf)->verts;
     NuVecSub(&e, verts + i0, verts + i1);
@@ -1233,7 +1240,7 @@ i32 FUN_005e4080(Unk5e4080Obj *o, u16 input) {
   if (o->surf != 0) {
     FUN_0065f200(*o->surf, from, &hit, &i0, &i1, 0, 0, 0);
     NuVecSub(&d, &hit, &o->pos);
-    NuVecScale(&d, &d, 3.0f);
+    NuVecScale(&d, &d, UNK005E4080_PULL);
     NuVecAdd(&o->vel, &o->vel, &d);
     verts = (*o->surf)->verts;
     NuVecSub(&e, verts + i0, verts + i1);

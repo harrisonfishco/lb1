@@ -5015,7 +5015,11 @@ void ShopComputer::Update(f32 dt) {
   }
   ((Unk00511b40 *)menu)->Update(dt);
   f32 a = FUN_004e5960() ? 0.3f : 0.5f;
+#ifdef LB1_GOG // GOG's steps a frame, not by dt
+  f32 rate = 8.0f;
+#else
   f32 rate = (f32)(dt * 800.0);
+#endif
   f4a8 = SeekValF(f4a8, a, rate);
   f32 w = (f32)((0.5 - f4a8) / (f64)(1.0f - 0.8f));
   f32 s = NuFabs(NuSinApprox(0x4000 - (i32)(i64)(w * -32768.0)));

@@ -38,11 +38,11 @@ def wrong(ck, tu, addr, name, original):
         mine = max((s for s in starts if s <= off), default=None)
         if mine not in theirs or table not in own:
             continue
-        there = ck.orig.operand(addr + theirs[mine] + off - mine, 0, 0, False)
+        there = ck.orig.operand(addr, 0, theirs[mine] + off - mine, False)
         for k in range(len(own)):
             if (ours := own.get(table + 4 * k)) is None or (k and table + 4 * k in own.values()):
                 break
-            goes = ck.orig.operand(there + 4 * k, 0, 0, False) - addr
+            goes = ck.orig.operand(addr, 0, there + 4 * k - addr, False) - addr
             if theirs.get(ours, goes) != goes:
                 out.append((theirs[mine], f"jump table entry {k}: ours goes to the code at the original's +{theirs[ours]:#x}, the original to +{goes:#x}"))
     for r in sec.relocations:
@@ -52,8 +52,8 @@ def wrong(ck, tu, addr, name, original):
         mine = max((s for s in starts if s <= off), default=None)
         if mine not in theirs or r.symbol.section_idx == fs.section_idx:
             continue
-        at = addr + theirs[mine] + off - mine
-        goes = ck.orig.thunk(ck.orig.operand(at, 0, 0, r.type == coff.REL32))
+        at = theirs[mine] + off - mine
+        goes = ck.orig.thunk(ck.orig.operand(addr, 0, at, r.type == coff.REL32))
         if not 0x1000 <= goes - ck.orig.base < ck.orig.pe.OPTIONAL_HEADER.SizeOfImage:  # lined up with something that is no address
             continue
         addend = struct.unpack_from("<i", content, r.address)[0]
@@ -62,14 +62,14 @@ def wrong(ck, tu, addr, name, original):
             want = bytes.fromhex(raw[len("__real@"):])[::-1]
             why = ck.orig.holds(goes - addend, want, str(len(want)))
             if why:
-                out.append((at - addr, f"constant {number(want)}: original has {number(ck.orig.read(goes - addend, len(want)))}"))
+                out.append((at, f"constant {number(want)}: original has {number(ck.orig.read(goes - addend, len(want)))}"))
             continue
         if raw.startswith(("??_C@", "$SG")):
             continue
         a = ck.resolve(tu, r.symbol)
         if not isinstance(a, str) and goes != (a + addend) & 0xffffffff:
-            both.append((at - addr, len(out), (a + addend) & 0xffffffff, goes))
-            out.append((at - addr, f"{tu.dem.get(raw, raw)[:90]}: ours is {a + addend & 0xffffffff:#x}, original uses {goes:#x} {names().get(goes, '')}"))
+            both.append((at, len(out), (a + addend) & 0xffffffff, goes))
+            out.append((at, f"{tu.dem.get(raw, raw)[:90]}: ours is {a + addend & 0xffffffff:#x}, original uses {goes:#x} {names().get(goes, '')}"))
     for at, k, ours, _ in both:  # the same addresses in another order are a register swap as often as a wrong name
         if other := next((o for o, _, _, goes in both if goes == ours and 0 < abs(o - at) < 64), None):
             out[k] = (at, f"{out[k][1]} (it uses ours at +{other:#x}: the two are in another order, or only in other registers)")
