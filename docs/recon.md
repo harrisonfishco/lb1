@@ -48,12 +48,15 @@ Rich header as Steam's. The data files both installs have are identical.
 
 Compared with Steam's, operands aside:
 
-- Of the annotated game functions all but 8 are the same bytes, moved by
-  -256 to +128. The 8 have an `#ifdef LB1_GOG` in `src/`; where the 2025 build
+- Of the annotated game functions all but 9 are the same bytes, moved by
+  -256 to +128. The 9 have an `#ifdef LB1_GOG` in `src/`; where the 2025 build
   changed them it is mostly per-frame rates made to follow the frame time, and
   screen-size handling.
-- 4 CRT functions differ too (0x73dae0, 0x7454d0, 0x74cf80, 0x7554b0), for
-  example `shl eax,6` against `imul eax,eax,0x38`.
+- The static CRT differs too. Steam's exe has another, apparently newer,
+  `libcmt.lib`: at least 25 functions of the one `make vc8` installs are exact
+  in GOG's exe and nowhere in Steam's (#566). The file I/O records, for one,
+  grew from 56 to 64 bytes (`imul eax,eax,0x38` against `shl eax,6`). The CRT
+  is not counted in progress.
 - `__FILE__` strings start `d:\projects` instead of
   `c:\tt\legobatman1_clean\batman_resub2`; the checker allows for it.
 

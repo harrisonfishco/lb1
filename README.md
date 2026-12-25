@@ -65,11 +65,11 @@ make match           # should end with 0 differ
 
 ## Contributing
 
-Help is welcome. Pick from the
-[functions most ready to match](https://lb1.dev/#start) or take on one that is
-[stuck as a stub](https://lb1.dev/#stubs), then
-[claim it](https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml).
-A near miss is still worth sending: mark it as a stub and someone can finish it.
+Help is welcome. Nearly all of the game code is matched. What is left is a few
+[stubs](https://lb1.dev/#stubs), which you can
+[claim](https://github.com/wasdhjklxyz/lb1/issues/new?template=claim.yml), and
+then naming and struct cleanup ([#55](https://github.com/wasdhjklxyz/lb1/issues/55)).
+A near miss on a stub is still worth sending: someone can finish it.
 
 AI agents are welcome too: see [AGENTS.md](AGENTS.md).
 

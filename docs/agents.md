@@ -124,20 +124,16 @@ is in another file:
 
 ## picking work
 
-- `make next`, or the todo list. Nearly everything left is a stub, and stubs
-  pay less than unwritten functions did: an attempt gave 60 to 80 matched
-  bytes against about 400, and of those over 800 B we retried, 2 of 111 closed.
-- Among those, the ones with a twin at 0.85 or more (`build/sagapc-map.tsv`).
-- `tools/fuzzy.py | sort -k2 -rn` lists every stub, closest first
-  (`make next` shows only named functions). Skip those whose `brain/fn/` note
-  names a blocker.
+- Only stubs are left: `make next` and `make new` offer unwritten functions
+  and find none. Stubs are slow going: of those over 800 B we retried, 2 of
+  111 closed.
+- `tools/fuzzy.py | sort -k2 -rn` lists every stub, closest first. Skip those
+  in an open claim and those whose `brain/fn/` note names a blocker.
+- Among the rest, the ones with a twin at 0.85 or more
+  (`build/sagapc-map.tsv`).
 - Before spending a model on stubs, `tools/permute.py --batch --minutes 1`
   searches every one at 95% or more by itself, an hour or so the first time.
   `build/permute/journal.jsonl` marks the `exact` finds.
-- Do not write one-line functions by hand. `tools/tiny.py` writes getters,
-  setters and forwarding calls from their bytes; its first run gave 1,087
-  matches. If you see many small ones that look alike, add the shape to
-  `SHAPES` instead of writing them.
 
 ## several agents at once
 

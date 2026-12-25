@@ -42,9 +42,8 @@ Alfred adds it.
 - An address or range beats a claim on the whole file, whichever is older;
   otherwise the oldest claim has it. So a claimed file still has room: list
   the functions you want from it.
-- `make next` lists claimed functions last and says whose they are; the
-  [progress map](https://lb1.dev/) and its
-  [todo list](https://lb1.dev/todo.md) mark them.
+- The [progress map](https://lb1.dev/) and its
+  [todo list](https://lb1.dev/todo.md) mark claimed functions.
 - Alfred links the overlaps: on your PR, the claims and other open PRs with
   the same functions; on your claim, the claims and PRs it overlaps. Settle it
   there. Nobody has to withdraw, and no PR has to be a draft for it.
@@ -60,17 +59,15 @@ Alfred adds it.
 
 ## 3. match
 
-```
-make next                  # todo functions most ready to match, and why
-make brief FUNC=0x5b2ce0   # everything known about one
-make new                   # a random todo (small, unwritten and in saga, while any is)
-make new FUNC=0x5b2ce0     # or a specific one
-make match FUNC=0x5b2ce0   # until it says matched
-make match-v FUNC=0x5b2ce0 # side by side even when it matches
-```
+Every function of the game code has source now, so `make next` and `make new`
+(which offer unwritten ones) have nothing left to give. Start from a stub:
 
-`make new` picks the file, inserts saga's body if there is one, compiles it
-and runs the match. Without a body it leaves a TODO with the Mac signature.
+```
+tools/fuzzy.py | sort -k2 -rn  # every stub, closest first
+make brief FUNC=0x5b2ce0       # everything known about one
+make match FUNC=0x5b2ce0       # until it says matched
+make match-v FUNC=0x5b2ce0     # side by side even when it matches
+```
 
 - **matched** = a `// FUNCTION: LEGOBATMAN 0x...` annotation that
   `make check` accepts (CI runs the same; `make match` shows the diff on the
@@ -88,7 +85,7 @@ and runs the match. Without a body it leaves a TODO with the Mac signature.
 
 The tree under `src/` mirrors TT's (`nu2api/`, `gameapi/`, `batman/`, see
 `docs/recon.md`), and one function goes in the file TT had it in. `make new`
-chooses. By hand: a source file is one contiguous run of the exe, and
+chose it for most of them. By hand: a source file is one contiguous run of the exe, and
 `docs/linkmap.md` brackets every address between files the exe names. If
 nothing pins the file, use the directory the bracket implies and a
 placeholder, `unk_<addr>.cpp`. Move it when evidence arrives: the annotation
@@ -153,11 +150,15 @@ that differ. Usual causes: operation order, a field's type (`int` against
 
 ### Alfred
 
-`lb1-alfred[bot]` is the repo's GitHub App. He is a program
-(`tools/alfred.py`), not a model: every word he says is in that file, and
-nobody reads a reply to him. He keeps **one comment per PR** and edits it as
-the PR changes, so there is never a second one to look for. A returning
-contributor's PR that needs nothing said gets no comment at all.
+`lb1-alfred[bot]` is the repo's GitHub App. His notes on PRs and claims come
+from a program (`tools/alfred.py`), not a model: every word of them is in that
+file, and nobody reads a reply to them. He keeps **one comment per PR** and
+edits it as the PR changes, so there is never a second one to look for. A
+returning contributor's PR that needs nothing said gets no comment at all.
+
+Comments signed "Alfred, by Claude" are different: an AI that keeps the issues
+(status, labels, links, closing) wrote them, and replies to those are read
+while it is on duty.
 
 What his comment can say, and what to do:
 
@@ -218,9 +219,9 @@ Fully allowed. Agents follow [`AGENTS.md`](AGENTS.md), and
 everyone: it counts if it matches. A prompt to start one:
 
 ```
-You're contributing to LB1. Read AGENTS.md and docs/agents.md. Run `make next`, take the top
-function, and match it. Stop after 5 functions or when stuck; leave a
-brain/fn/ note for anything unfinished. Open one PR.
+You're contributing to LB1. Read AGENTS.md and docs/agents.md. Run `tools/fuzzy.py`, take
+the closest stub nobody has claimed, and match it. Stop after 5 functions or when stuck;
+leave a brain/fn/ note for anything unfinished. Open one PR.
 ```
 
 One hard rule, for transparency: a commit an AI helped write ends with a
