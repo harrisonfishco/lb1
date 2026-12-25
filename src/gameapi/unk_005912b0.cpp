@@ -2559,6 +2559,8 @@ struct Unk00592df0Obj {
   void Find(i32 *out, char **list);
   void ParseInt(i32 *out);
   void ParseFloat(f32 *out);
+  bool Eof();
+  i32 ReadChar();
   char *ReadWord() {
     FUN_00592b00(0);
     return buf.data;
@@ -2572,10 +2574,12 @@ struct Unk00592df0Obj {
 char NuFilePeekCharUnk006deb50(int file);
 unsigned char NuFileReadUnsignedChar(int file);
 
-static inline bool Eof(int f) { return NuFilePeekCharUnk006deb50(f) < 0; }
-static inline i32 Read1(Unk00592df0Obj *o) {
-  o->col++;
-  return (char)NuFileReadUnsignedChar(o->file);
+inline bool Unk00592df0Obj::Eof() {
+  return NuFilePeekCharUnk006deb50(file) < 0;
+}
+inline i32 Unk00592df0Obj::ReadChar() {
+  col++;
+  return (char)NuFileReadUnsignedChar(file);
 }
 static inline void Unk00592b00Assign(Unk00591c70Obj *dst, const char *s) {
   memset(dst->data, 0, dst->cap);
@@ -2606,9 +2610,9 @@ void Unk5924b0Node::Attach(const char *name, UnkList00591df0 *list) {
 }
 #pragma strict_gs_check(pop)
 
-// STUB: LEGOBATMAN 0x00592b00
+// FUNCTION: LEGOBATMAN 0x00592b00
 void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
-  bool done = false;
+  bool done;
   i32 c;
   Unk00592b00Tmp tmp;
   tmp.cap = 0x100;
@@ -2618,28 +2622,29 @@ void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
   NuStrNCpy(tmp.data, "", tmp.len + 1);
   Unk00591c70Obj *b = &buf;
   b->Copy((Unk00591c70Obj *)&tmp);
-  if (file != 0 && !Eof(file)) {
+  if (file != 0 && !Eof()) {
     done = false;
-    do {
-      c = Read1(this);
+    // The read stands before the loop and at its end. The compiler folds the
+    // two into one after it has chosen registers and placed the loop padding.
+    c = ReadChar();
+    for (;;) {
       if (c == '"') {
-        c = Read1(this);
+        c = ReadChar();
         while (c != '"') {
           if (b->len + 1 < b->cap) {
             b->data[b->len] = c;
             b->len++;
             b->data[b->len] = 0;
           }
-          c = Read1(this);
+          c = ReadChar();
         }
-        c = Read1(this);
+        c = ReadChar();
       }
       if (c == ' ' || c == ',' || c <= 13 || c == ';') {
         if (b->len > 0) {
           done = true;
         } else if (c == ',') {
           done = true;
-          continue;
         }
       } else if (b->len + 1 < b->cap) {
         b->data[b->len] = c;
@@ -2650,7 +2655,11 @@ void Unk00592df0Obj::FUN_00592b00(Unk00591c70Obj *out) {
         line++;
         col = 0;
       }
-    } while (!Eof(file) && !done);
+      if (Eof() || done) {
+        break;
+      }
+      c = ReadChar();
+    }
   }
   if (out != 0) {
     Unk00592b00Assign(out, buf.data);
