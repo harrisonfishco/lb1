@@ -995,7 +995,7 @@ static void NuPtlDmaSlotsExhausted006e40e0(...) {
   *out = 0;
 }
 
-// STUB: LEGOBATMAN 0x006f0520
+// FUNCTION: LEGOBATMAN 0x006f0520
 i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
                  Unk6f0520Scene *scene) {
   i32 section_size;
@@ -1004,6 +1004,15 @@ i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
   u8 *data;
   i32 total_size;
   section_size = 0;
+  // Exact, but this spelling is a guess: the last error path (the index data
+  // does not fit) jumps back to a block up here. Written in place like the
+  // other six, the merged error tail ends up in the middle of the function
+  // instead of at its end.
+  if (false) {
+  fail:
+    Unk_006e40c0(a4);
+    return -1;
+  }
   if (g_unk029dcdd8 == 0) {
     g_unk029dcdd8 =
         (u8 *)NuMemAllocFn(g_unk009a1e70,
@@ -1165,8 +1174,7 @@ i32 FUN_006f0520(VARIPTR *cursor, VARIPTR end, i32 file, void *a4,
         data = g_unk029dcddc;
         g_unk029dcddc += size;
         if (g_unk029dcddc >= g_unk029dcde0) {
-          Unk_006e40c0(a4);
-          return -1;
+          goto fail;
         }
         bytes_read += NuFileRead(file, data, size);
         NudxFw_D3DBeginCriticalSection();
