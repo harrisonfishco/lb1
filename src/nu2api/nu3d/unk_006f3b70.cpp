@@ -4081,6 +4081,9 @@ extern void *g_unk029dcd7c_shaders;
 extern Unk6f5590Shaders *g_unk029dcd80_shaders;
 // GLOBAL: LEGOBATMAN 0x029dcbec
 extern void *g_nutex_029dcbec;
+// The same variable under a second name, see FUN_006f5590.
+// GLOBAL: LEGOBATMAN 0x029dcbec
+extern void *g_unk029dcbec;
 // GLOBAL: LEGOBATMAN 0x029dcbf0
 extern void *g_nutex_029dcbf0;
 // GLOBAL: LEGOBATMAN 0x009d1021
@@ -4120,7 +4123,7 @@ static __forceinline void Unk6f5590SetShaders(Unk6f5590Shaders *s) {
   }
 }
 
-// STUB: LEGOBATMAN 0x006f5590
+// FUNCTION: LEGOBATMAN 0x006f5590
 void FUN_006f5590(void) {
   f32 white[4];
   i32 i;
@@ -4174,7 +4177,10 @@ void FUN_006f5590(void) {
     PCDeviceSetRenderState(0x38, 6);
     PCDeviceSetRenderState(0x37, 1);
     PCDeviceSetRenderState(0x39, 0);
-    g_nutex_029dcbec = 0;
+    // Exact, but this spelling is a guess: the bind below reads the variable
+    // back right after this store, as if it were another one. With one name the
+    // compiler uses the 0 instead.
+    g_unk029dcbec = 0;
     g_nutex_029dcbf0 = 0;
     FUN_006e7020((void **)g_unk029dcd80_shaders);
     white[0] = 1.0f;
