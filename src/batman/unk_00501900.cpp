@@ -274,7 +274,7 @@ struct AIANTINODE;
 struct nuvec_s;
 AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
-                nuvec_s *dir, u32 col, f32 endw, f32 len);
+                nuvec_s *dir, i32 col, f32 endw, f32 len);
 
 // FUNCTION: LEGOBATMAN 0x00501c60
 i32 Action_JokerCopter_CathC(void *sys, Unk00501c60State *s,

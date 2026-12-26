@@ -14,7 +14,7 @@
 #      (tools/match.py compile_tu), so each file is compiled once
 # Nothing else generated is committed here: the files derived from the exe
 # (tools/symbols/fuzzy.tsv, sizes.tsv, manifest.tsv, ...) would make every PR
-# touch tools/ and lose src-only auto-merge. The maintainer regenerates them
+# touch tools/ and conflict with each other. The maintainer regenerates them
 # on main with `make refresh` (docs/pipeline.md). The map and todo list are
 # built by CI on push to main (.github/workflows/progress.yml).
 # Install once with `make hooks`. Emergency bypass: git commit --no-verify.

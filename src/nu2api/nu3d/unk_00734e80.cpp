@@ -3757,6 +3757,13 @@ Unk00734f40Obj::Unk00734f40Obj() : flag(0) {
   fb8 = 1.0f;
 }
 
+struct Unk00734f80Obj : Obj734e20 {
+  void Release();
+};
+
+// FUNCTION: LEGOBATMAN 0x00734f80
+void Unk00734f80Obj::Release() { Obj734e20::Release(); }
+
 // FUNCTION: LEGOBATMAN 0x00734f90
 void FUN_00734f90(Unk007325c0Obj **obj) {
   Unk_006fced0();
@@ -4063,6 +4070,12 @@ struct DynLight738df0 {
 };
 extern DynLight738df0 g_dynamicLights[20];
 extern char g_dynamicLightUsed[20];
+
+struct Cam00705500;
+Cam00705500 *NuDynamicLightAlloc(void);
+
+// FUNCTION: LEGOBATMAN 0x00735140
+extern "C" Cam00705500 *FUN_00735140(void) { return NuDynamicLightAlloc(); }
 
 // FUNCTION: LEGOBATMAN 0x00735150
 void FUN_00735150(DynLight738df0 *light) {
@@ -5334,7 +5347,9 @@ struct NuDeferredFilterBase7386e0 : NuPostFilterBase {
   f32 f3c;
   u8 pad40[0x54 - 0x40];
 };
-struct NuDeferredFilter : NuDeferredFilterBase7386e0 {};
+struct NuDeferredFilter : NuDeferredFilterBase7386e0 {
+  virtual void destroyTextureResources();
+};
 struct Unk897c70Filter : NuPostFilterBase {
   u8 pad08[0x10 - 0x8];
 };
@@ -7850,7 +7865,6 @@ struct Unk0073a920 {
   Unk0073a920Item **list;
   int count;
   void FUN_00739780(Unk0073a920Item *item);
-  void FUN_0073b9c0();
   void FUN_007082f0(Unk0073a920Item *item, bool first, int a, int b);
   int Run(int a, int b);
 };
@@ -8377,7 +8391,7 @@ extern void *g_nutex_029dcbec;
 extern void *g_nutex_029dcbf0;
 
 // Stand-in for 0x006fe540 (lives in numainfilter_gen_unk.cpp): gives
-// FUN_0073b9c0 its register convention.
+// 0x0073b9c0 its register convention.
 static void Nu3dSetShaders(Unk006fe540Shaders *shaders) {
   if (shaders != 0) {
     if (g_nutex_029dcbec != shaders->vertex) {
@@ -8712,8 +8726,12 @@ void Unk73b470Shadows::FUN_0073b470(Unk73b470Scene *scene) {
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
+struct NuDeferredFilterGen : NuPostFilterBase {
+  virtual void render();
+};
+
 // FUNCTION: LEGOBATMAN 0x0073b9c0
-void Unk0073a920::FUN_0073b9c0() {
+void NuDeferredFilterGen::render() {
   PCEffectTexView *tex = g_unk009d0fbc;
   i32 mode = g_unk029dcc24;
   UnkRenderTexFilter *b = g_unk009d0fc4;
@@ -8721,7 +8739,7 @@ void Unk0073a920::FUN_0073b9c0() {
   UnkRenderTexFilter *c = g_unk009d0ff8 != 0 ? g_unk009d0ff8 : g_unk009d0fc8;
   i32 width;
   NuMovieGrabClear(0x800, 0, 1.0f);
-  char ok = (char)Run((i32)a, (i32)c);
+  char ok = (char)((Unk0073a920 *)this)->Run((i32)a, (i32)c);
   FUN_006f49e0(mode);
   if (mode == 3) {
     Nu3dSetShaders(g_unk029f3e2c);

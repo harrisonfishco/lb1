@@ -461,7 +461,7 @@ void GizDrawBuildItPiece(GameObject_s *object, i32 draw_reflection) {
     to_position = *(nuvec_s *)&data->end_mtx.m30;
     result.m30 = (to_position.x - matrix.m30) * progress + matrix.m30;
     result.m31 = (to_position.y - matrix.m31) * progress + matrix.m31 +
-                 NuSinApprox((i64)(progress * 32768.0)) * 0.1f;
+                 NuSinApprox((i32)(progress * 32768.0)) * 0.1f;
     result.m32 = (to_position.z - matrix.m32) * progress + matrix.m32;
     matrix = result;
   }

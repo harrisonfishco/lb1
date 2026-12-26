@@ -1334,6 +1334,11 @@ void Unk_006ed220(void) {}
 // FUNCTION: LEGOBATMAN 0x006ed230
 void Unk_006ed230(void) {}
 
+void Unk_006e40e0(void);
+
+// FUNCTION: LEGOBATMAN 0x006ed240
+void Unk_006ed240(void) { Unk_006e40e0(); }
+
 // FUNCTION: LEGOBATMAN 0x006ed250
 i32 Unk_006ed250(void) { return 1; }
 
@@ -1451,8 +1456,17 @@ i32 Unk_006ed460(void) {
   return 0;
 }
 
+// FUNCTION: LEGOBATMAN 0x006ed470
+void Unk_006ed470(void) { Unk_006e40d0(); }
+
 // FUNCTION: LEGOBATMAN 0x006ed480
 void Unk_006ed480(void) {}
+
+// FUNCTION: LEGOBATMAN 0x006ed490
+void Unk_006ed490(void) { Unk_006e40d0(); }
+
+// FUNCTION: LEGOBATMAN 0x006ed4a0
+void Unk_006ed4a0(void) { Unk_006e40d0(); }
 
 struct Unk73ab20Hier;
 struct numtx_s;
@@ -1465,6 +1479,12 @@ i32 Unk_006ed4b0(Unk73ab20Hier *hier, NUMTX *world, i32 render_count,
                  i16 *render_indices, NUMTX *joints) {
   return FUN_0073ab20(hier, world, render_count, render_indices, joints, 0, 0);
 }
+
+// FUNCTION: LEGOBATMAN 0x006ed4e0
+void FUN_006ed4e0(void) { Unk_006e40e0(); }
+
+// FUNCTION: LEGOBATMAN 0x006ed4f0
+void Unk_006ed4f0(void) { Unk_006e40d0(); }
 
 // FUNCTION: LEGOBATMAN 0x006ed500
 void Unk_006ed500(void) {}
@@ -2247,6 +2267,11 @@ DEBRIS_PARTICLE_CHUNK *CreateDmaParticleSet(void *memory, i32 *size) {
   cursor += sizeof(u32);
   *size = cursor - start;
   return (DEBRIS_PARTICLE_CHUNK *)start;
+}
+
+// FUNCTION: LEGOBATMAN 0x006ee670
+DEBRIS_PARTICLE_CHUNK *CreateDmaParticleSetGlass(void *memory, i32 *size) {
+  return CreateDmaParticleSet(memory, size);
 }
 
 // FUNCTION: LEGOBATMAN 0x006ee680

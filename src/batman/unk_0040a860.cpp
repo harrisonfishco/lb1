@@ -835,7 +835,7 @@ struct Unk40c550Obj {
 extern const f32 g_unk00851344;
 void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
-                nuvec_s *dir, u32 col, f32 endw, f32 len);
+                nuvec_s *dir, i32 col, f32 endw, f32 len);
 void NuMtxToQuat(numtx_s *m, NUQUAT *q);
 void NuQuatToMtx(NUQUAT *quat, numtx_s *out);
 
@@ -898,7 +898,7 @@ void FUN_0040c550(Unk40c550Obj *obj) {
       }
       if (ratio > 0.0f) {
         NuLgtLaser(0, 0.0001f, 0.02f, 0.001f, &top, &d,
-                   ((i64)(qrand() * 0.0019531548023223877) << 24) | 0xf0, 0.2f,
+                   ((i32)(qrand() * 0.0019531548023223877) << 24) | 0xf0, 0.2f,
                    len = NuVecDist(p, &top, &d));
       }
       NuSpecialDrawAt(&entry->special, &mtx);

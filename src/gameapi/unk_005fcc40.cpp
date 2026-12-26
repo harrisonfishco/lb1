@@ -1195,9 +1195,9 @@ void ZipUps_Draw(void *world_ptr, void *unused, f32 dt) {
   if (zipup == NULL)
     return;
   spin = (u16)(NuFmod(g_unk00a96020, 5.0f) / 5.0 * 65536.0);
-  alpha = NuSinApprox((i32)(i64)(NuFmod(g_unk00a96028, 0.5f) * 2.0 * 65536.0)) *
-              0.2f +
-          0.8f;
+  alpha =
+      NuSinApprox((i32)(NuFmod(g_unk00a96028, 0.5f) * 2.0 * 65536.0)) * 0.2f +
+      0.8f;
   for (i = 0; i < world->zipup_count; i++, zipup++) {
     ZIPUPSTATE *st;
     nuvec_s v;

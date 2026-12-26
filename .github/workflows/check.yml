@@ -1,17 +1,13 @@
 # Every PR, and main: format, then compile src/ with VC8 and compare it with
 # tools/symbols/manifest.tsv (make check, docs/manifest.md). There is no game
-# exe here, ever. A PR that edits tools/, .github/ or the manifest can change
-# its own judge, so those also need a maintainer's review (CODEOWNERS).
+# exe here, ever. A PR can change its own judge (tools/, .github/, the
+# manifest), so every PR also needs a maintainer's review (CODEOWNERS).
 name: check
 
 on:
   pull_request:
   push:
     branches: [main]
-  # merges made by pr.yml's auto-merge with the Actions token (no App set up)
-  # start no workflows: re-check main daily (also keeps the cache warm)
-  schedule:
-    - cron: "23 5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -56,6 +52,7 @@ jobs:
       - name: matches
         run: nix develop .#ci --command make check
 
-      # what progress.yml runs after the merge: fail here instead of on main
+      # what progress.yml runs after the merge: fail here instead of on main.
+      # Every game function is matched and has to stay so.
       - name: progress
-        run: python3 tools/progress.py
+        run: python3 tools/progress.py --complete

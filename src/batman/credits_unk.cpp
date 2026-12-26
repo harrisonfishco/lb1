@@ -1613,7 +1613,7 @@ void APIResetCharacterRemap(void);
 void GameLoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append,
                              VARIPTR *buf, VARIPTR *buf_end, i32 area_models,
                              i32 area, void *a, void *b);
-void FUN_00732690(void *p);
+void NuHGobjDestroy(void *p);
 void CharScenes_AreaLoad(u8 *list, VARIPTR *buf, VARIPTR buf_end);
 void FUN_006125f0(i32 list, void *buf, u32 buf_end, i32 mode);
 void SetupWorldBuffers(i32 size, i32 mode);
@@ -1731,7 +1731,7 @@ void LoadAreaData(bgprocinfo_s *) {
              g_unk00a94740->count > 0) {
         g_unk00a958bc.void_ptr =
             g_unk00a94740->entries[g_unk00a94740->count - 1].ptr;
-        FUN_00732690(g_unk00a94740->entries[g_unk00a94740->count - 1].ptr);
+        NuHGobjDestroy(g_unk00a94740->entries[g_unk00a94740->count - 1].ptr);
         g_unk00a94740
             ->remap[g_unk00a94740->entries[g_unk00a94740->count - 1].id] = -1;
         g_unk00a94740->count--;
@@ -2382,11 +2382,11 @@ void FixUpLevels(void) {
         music_man.GetTrackHandle(2, "titles");
     TITLES_LDATA->music_tracks[2][0] = TITLES_LDATA->music_tracks[2][1] =
         music_man.GetTrackHandle(0x20, "titles");
-    TitleSeqTracks[1] = TitleSeqTracks[0] =
+    TitleSeqTracks[0] = TitleSeqTracks[1] =
         music_man.GetTrackHandle(1, "title_seq");
-    TitleSeqTracks[3] = TitleSeqTracks[2] =
+    TitleSeqTracks[2] = TitleSeqTracks[3] =
         music_man.GetTrackHandle(2, "title_seq");
-    TitleSeqTracks[5] = TitleSeqTracks[4] =
+    TitleSeqTracks[4] = TitleSeqTracks[5] =
         music_man.GetTrackHandle(0x20, "title_seq");
   }
   level = Level_FindByName("status", 0);
@@ -2413,8 +2413,8 @@ void FixUpLevels(void) {
   BatcaveLevels[3] = Level_FindByName("batcave_d", 0);
   BatcaveLevels[4] = Level_FindByName("batcave_e", 0);
   BatcaveLevels[5] = Level_FindByName("batcave_f", 0);
-  BatcaveLevelA = BatcaveLevels[0];
   BatcaveLevelE = BatcaveLevels[4];
+  BatcaveLevelA = BatcaveLevels[0];
   level = LDataList;
   for (index = 0; index < LEVELCOUNT; ++index, ++level) {
     if ((level->flags & 0x1000000) != 0) {

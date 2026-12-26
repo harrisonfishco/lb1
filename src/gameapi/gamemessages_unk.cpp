@@ -740,7 +740,7 @@ extern char *g_unk00a957fc;
 void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
   f32 size = g_unk00ab0578 != 0 && g_unk00ab0578->fc != 0 ? 0.85f : 1.0f;
   f32 width = size * 0.25;
-  i32 alpha = (i64)((NuSinApprox((i32)(u16)(i32)(NuFmod(g_unk00a96028, 0.25f) *
+  i32 alpha = (i32)((NuSinApprox((i32)(u16)(i32)(NuFmod(g_unk00a96028, 0.25f) *
                                                  4.0 * 65536.0)) *
                          (f64)0.2f +
                      (f64)0.8f) *
@@ -758,7 +758,7 @@ void FUN_005d4220(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
 
 // FUNCTION: LEGOBATMAN 0x005d4480
 void FUN_005d4480(FancyView_005d4480 *v, nuvec_s *pos, f32 scale) {
-  i32 alpha = (i64)((NuSinApprox((i32)(u16)(i32)(NuFmod(g_unk00a96028, 0.25f) *
+  i32 alpha = (i32)((NuSinApprox((i32)(u16)(i32)(NuFmod(g_unk00a96028, 0.25f) *
                                                  4.0 * 65536.0)) *
                          (f64)0.2f +
                      (f64)0.8f) *

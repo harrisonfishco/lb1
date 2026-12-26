@@ -235,7 +235,7 @@ __declspec(dllimport) void __stdcall PostQuitMessage(i32 code);
 __declspec(dllimport) i32 __stdcall DefWindowProcA(void *hwnd, u32 msg,
                                                    u32 wparam, u32 lparam);
 __declspec(dllimport) void *__stdcall SetCursor(void *cursor);
-extern "C" __declspec(noreturn) void __cdecl _exit(int);
+extern "C" __declspec(noreturn) void __cdecl exit(int);
 i32 FUN_0052fee0();
 extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void PcKeyUp(i32 scan_code);
@@ -277,7 +277,7 @@ i32 __stdcall FUN_00528060(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
   case 0x10:
     g_unk00ad31bc = 1;
     FUN_00527f00();
-    _exit(0);
+    exit(0);
   case 0x1c:
     if (wparam == 0) {
       wparam = 0;

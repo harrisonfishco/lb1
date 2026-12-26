@@ -204,7 +204,11 @@ struct NuMainFilterGen : NuPostFilterGen {
   NuMainFilterGen();
   virtual void initResources();
   virtual void destroyResources();
+  virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
   virtual void render();
+  virtual void reset();
+  virtual bool isEnabled();
   void preprocessBlurTextures(nueffecttex_s *color, UnkRenderTexFilter *normal);
   void preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth);
 
@@ -505,8 +509,11 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
     b28 = false;
     b29 = false;
   }
+  virtual void initResources();
   virtual void destroyResources();
+  virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
+  virtual void render();
 
   nueffecttex_s *accumulation_texture; // 0x0c
   f32 FUN_007017a0(i32 *out);
@@ -592,6 +599,7 @@ struct NuSpeedBlurFilterGen : NuPostFilterGen {
   virtual void destroyResources();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
+  virtual void render();
 
   u8 pad0c[0x14 - 0xc];
   UnkGraphicsRenderTexture *texture; // 0x14
@@ -625,7 +633,9 @@ struct NuDeferredFilterGen : NuPostFilterGen {
     i38 = 0;
     f3c = 0.0f;
   }
+  virtual void initResources();
   virtual void destroyResources();
+  virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
   virtual void render();
   virtual void resetAll();
@@ -641,6 +651,7 @@ struct NuDeferredFilter : NuDeferredFilterGen {
   ~NuDeferredFilter();
   virtual void initResources();
   virtual void initTextureResources(i32 width, i32 height);
+  virtual void destroyTextureResources();
   virtual void template_blurLuminanceMap();
 };
 
@@ -703,7 +714,19 @@ Unk7294b0Gen *Unk7294b0Gen::ScalarDelete(u32 flags) {
 }
 
 // SYNTHETIC: LEGOBATMAN 0x007294d0 NuDeferredFilter::`scalar deleting destructor'
-// SYNTHETIC: LEGOBATMAN 0x007294f0 NuPostFilterGen::`scalar deleting destructor'
+
+// Vtable 0x897c70, bodies in numainfilter_gen_unk.cpp.
+struct Unk897c70Filter : NuPostFilterGen {
+  virtual void initResources();
+  virtual void destroyResources();
+  virtual void reset();
+};
+
+// Keeps the header-inline destructor below alive: the filter is built in
+// unk_00734e80.cpp, but the exe has the destructor here.
+NuPostFilterGen *Unk_InlineUser_007294f0() { return new Unk897c70Filter; }
+
+// SYNTHETIC: LEGOBATMAN 0x007294f0 Unk897c70Filter::`scalar deleting destructor'
 
 extern NuPostFilterGen *g_unk029f3e04;
 extern NuPostFilterGen *g_unk029f3e08;
@@ -855,7 +878,7 @@ struct __declspec(align(16)) NuSpeedBlurConstants {
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuSpeedBlurFilterGen::render)
 // FUNCTION: LEGOBATMAN 0x007298d0
-void NuSpeedBlurFilter::render() {
+void NuSpeedBlurFilterGen::render() {
   i32 mode = g_unk029dcc24;
   UnkGraphicsRenderTexture *color = g_unk009d0fbc;
   UnkGraphicsRenderTexture *depth =

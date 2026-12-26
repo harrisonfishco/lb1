@@ -3036,7 +3036,7 @@ i32 SockSysCameraWithOverlapBlend(
 f32 Unk_00683e90(f32 v) { return (f32)exp((f64)v); }
 
 // FUNCTION: LEGOBATMAN 0x00683eb0
-f32 Unk_00683eb0(f32 v) { return (f32)sqrt((f64)v); }
+f32 Unk_00683eb0(f32 v) { return (f32)log((f64)v); }
 
 // FUNCTION: LEGOBATMAN 0x00683ed0
 f32 Unk_00683ed0(f32 a, f32 b) { return (f32)pow((f64)a, (f64)b); }
@@ -3045,7 +3045,7 @@ f32 Unk_00683ed0(f32 a, f32 b) { return (f32)pow((f64)a, (f64)b); }
 f32 Unk_00683ef0(f32 v) { return (f32)exp((f64)v); }
 
 // FUNCTION: LEGOBATMAN 0x00683f10
-f32 Unk_00683f10(f32 v) { return (f32)sqrt((f64)v); }
+f32 Unk_00683f10(f32 v) { return (f32)log((f64)v); }
 
 // FUNCTION: LEGOBATMAN 0x00683f30
 f32 Unk_00683f30(f32 a, f32 b) { return (f32)pow((f64)a, (f64)b); }

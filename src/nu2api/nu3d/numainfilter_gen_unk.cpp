@@ -81,6 +81,9 @@ extern "C" void Nu360MtlInit(void) {
   g_unk029dcd94 = NuTexCreateNative((NUNATIVETEX *)tex);
 }
 
+// FUNCTION: LEGOBATMAN 0x006fce60
+void FUN_006fce60(u32 *) { Nu360MtlInit(); }
+
 // FUNCTION: LEGOBATMAN 0x006fce70
 static i32 Unk_006fce70(const u8 *a, const u8 *b) {
   for (i32 i = 0; i < 16; i++) {
@@ -2134,6 +2137,9 @@ void Unk_006ff0a0_s::Set(i32 v) { value = v; }
 
 struct Unk897c70Filter : NuPostFilterGen {
   Unk897c70Filter();
+  virtual void initResources();
+  virtual void destroyResources();
+  virtual void reset();
 };
 
 // FUNCTION: LEGOBATMAN 0x006ff0b0
@@ -2539,7 +2545,7 @@ void FUN_006ff680(Unk6ff680Params *p) {
       g_unk02a109b0.f4 = p->f4;
       g_unk02a109b0.f8 = p->f8;
       f32 v = 0.25f > p->fc ? 0.25f : p->fc;
-      v = (f32)sqrt((f64)v);
+      v = (f32)log((f64)v);
       g_unk02a109b0.fc = v * 0.3606737554073334 + 0.50390625;
       g_unk02a109b0.f10 = p->f10;
       g_unk02a109b0.f14 = p->f14;
@@ -3278,13 +3284,13 @@ void Unk_007012a0(void) {}
 void Unk_007012b0(void) {}
 
 // FUNCTION: LEGOBATMAN 0x007012c0
-void Unk_007012c0(void) {}
+void Unk897c70Filter::initResources() {}
 
 // FUNCTION: LEGOBATMAN 0x007012d0
-void Unk_007012d0(void) {}
+void Unk897c70Filter::destroyResources() {}
 
 // FUNCTION: LEGOBATMAN 0x007012e0
 void __stdcall Unk_007012e0(i32 a) {}
 
 // FUNCTION: LEGOBATMAN 0x007012f0
-void Unk_007012f0(void) {}
+void Unk897c70Filter::reset() {}

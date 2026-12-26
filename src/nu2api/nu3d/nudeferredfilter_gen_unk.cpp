@@ -63,6 +63,7 @@ struct NuDeferredFilterGen : NuPostFilterGen {
   virtual void destroyResources();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
+  virtual void render();
   virtual void resetAll();
   virtual bool isEnabled();
   virtual void template_blurLuminanceMap(); // 9
@@ -720,7 +721,7 @@ extern "C" void *NuMemAllocFn(i32 size, const char *file, i32 line);
 extern "C" void NuMemFreeFn(void *ptr, const char *file, i32 line);
 i32 NuFileOpen(char *path, i32 mode);
 void NuFileClose(i32 file);
-void NuFileGetAppDirectory(char *dest);
+extern "C" void NuFileGetAppDirectory(char *dest);
 
 struct numoviegrabinfo_s {
   i32 width;    // 0x00
@@ -733,6 +734,7 @@ struct numoviegrabinfo_s {
   i32 size;     // 0x1c: compressed size of the last frame
 };
 
+void FUN_006f9060(struct Unk6f9060Obj *obj);
 i32 NuMovieGrabAttachFrameBuffer(numoviegrabinfo_s *info);
 void NuMovieGrabDetachFrameBuffer(numoviegrabinfo_s *info);
 i32 NuMovieGrabGetFrame(numoviegrabinfo_s *info);
@@ -1065,6 +1067,9 @@ void Unk_00709d40(i32 value) {
   if (value != 0)
     g_unk029f3eb8 = 1;
 }
+
+// FUNCTION: LEGOBATMAN 0x00709d60
+void Unk_00709d60(Unk6f9060Obj *obj) { FUN_006f9060(obj); }
 
 // GLOBAL: LEGOBATMAN 0x009a246c
 extern i32 g_unk009a246c;

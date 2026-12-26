@@ -21,12 +21,14 @@ struct CNuConsoleView {
 struct KbView {
   void Shutdown();
 };
-struct CoreView {
+class CD3DCore {
+public:
   void FUN_0052c160();
+  void FUN_0052d030();
 };
 extern CNuConsoleView g_nuConsole;
 extern KbView g_unk009d0888;
-extern CoreView g_d3dCoreGrab;
+extern CD3DCore g_d3dCoreGrab;
 void FUN_00528eb0(int);
 
 // FUNCTION: LEGOBATMAN 0x00529c60
@@ -37,9 +39,6 @@ void PcDestroyPlatform(void) {
   g_d3dCoreGrab.FUN_0052c160();
 }
 
-struct CoreView2 {
-  void FUN_0052d030();
-};
 struct Unk529c90Obj {
   virtual void v0();
   virtual void v1();
@@ -68,7 +67,7 @@ void FUN_006f6d20();
 
 // FUNCTION: LEGOBATMAN 0x00529c90
 void FUN_00529c90(int mode) {
-  ((CoreView2 *)&g_d3dCoreGrab)->FUN_0052d030();
+  g_d3dCoreGrab.FUN_0052d030();
   if (mode != 0) {
     FUN_006ff9c0();
   }

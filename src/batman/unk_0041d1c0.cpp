@@ -3553,7 +3553,8 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj,
                            i32 second_locator, numtx_s *joints, i32 reflect,
                            u32 layers, numtx_s *rotation, nuvec_s *translation,
                            f32 alpha, f32 scale, i32 extra, numtx_s *out);
-void FUN_00691d10(numtx_s *out, char *src);
+struct NUANGVEC;
+void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
 extern "C" void FUN_0063e9b0(char *obj);
 
 static __forceinline i32 PulsePeriod_00424720(char *n, f32 *period) {
@@ -3607,7 +3608,7 @@ static __declspec(noinline) void FUN_00424720(char *obj) {
         }
         numtx_s *rotation = 0;
         if (qflags & 2) {
-          FUN_00691d10(&rot, q + 0x10);
+          NuMtxSetRotateXYZVU0(&rot, (NUANGVEC *)(q + 0x10));
           rotation = &rot;
         }
         i32 pulse = 0;
@@ -4414,7 +4415,7 @@ void FUN_00426510(void) {
   }
   i32 cur = g_unk00a958c0;
   f64 ratio = (f64)(cur - g_unk00a958b8) / 7077888.0;
-  i32 need = (i32)(i64)(ratio * -1048576.0);
+  i32 need = (i32)(ratio * -1048576.0);
   if ((i32)(g_unk00a958c0 - g_unk00a958bc) <
       (i32)((0x3ff - need) & 0xfffffc00)) {
     return;
@@ -6823,7 +6824,7 @@ void FUN_0042ad10(void *object) {
 
   if (OF(char *, obj, 0x1574) != 0) {
     if (OF(u8, obj, 0x9db) == 0x61 && OF(u8, obj, 0x9d8) == 0) {
-      FUN_00691d10(&matrix2, (char *)g_unk00936920);
+      NuMtxSetRotateXYZVU0(&matrix2, (NUANGVEC *)g_unk00936920);
       DrawObjectOnCharacter(
           (WORLDINFO_s *)WORLD_, (GameObject_s *)obj, -1,
           (nuhspecial_s *)(OF(char *, OF(char *, obj, 0x1574), 0x24) + 0x14),

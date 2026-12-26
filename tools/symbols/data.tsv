@@ -216,18 +216,14 @@
 0086805c	4	??_7SceneObjectClassBase@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
 0086805c	4	??_7Unk005893d0@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
 0086805c	4	??_7Unk005893e0@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
-0086805c	4	??_7Unk00589550Obj@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
+0086805c	4	??_7Unk00589550Obj@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0086805c	4	??_7Unk005896b0@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
 0086805c	4	??_7Unk005896d0@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
-0086805c	4	??_7Unk0058f070@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
-0086805c	4	??_7Unk0058f090@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
-0086805c	4	??_7Unk0079c9b0Obj@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
-0086805c	4	??_7Unk0079cde0Obj@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0086805c	4	??_7Unk_00796570_Base@@6B@	.rdata	src/gameapi/edtools/unk_00795900.cpp
 008680e4	-	?g_unk_vtbl_008680e4@@3PAPAXA	.rdata	-
 00868164	4	??_7Unk005896c0@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
 008681e4	12	??_7EdRefRTL@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
-0086835c	12	??_7EdRefFog@@6B@	.rdata	src/gameapi/edtools/unk_0079d510.cpp
+0086835c	12	??_7EdRefFog@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
 0086841c	-	?DAT_0086841c@@3PADA	.rdata	-
 0086855c	48	??_7BaseThing@@6B@	.rdata	src/gameapi/unk_005912b0.cpp
 0086855c	4	??_7VtblZero4@@6B@	.rdata	src/gameapi/unk_005912b0.cpp
@@ -276,7 +272,6 @@
 0086f83c	4	??_7Unk69a610Obj@@6B@	.rdata	src/nu2api/nu3d/unk_00699f00.cpp
 0086f85c	20	??_7HLSLShaderBuilder@@6B@	.rdata	src/nu2api/nu3d/unk_00694a00.cpp
 0086f87c	4	??_7Unk00695120Table@@6B@	.rdata	src/nu2api/nu3d/unk_00694a00.cpp
-0086f87c	4	??_7Unk695380Base@@6B@	.rdata	src/nu2api/nu3d/unk_006951b0.cpp
 0086f8f8	4	??_7ShaderManagerHLSL@@6B@	.rdata	src/nu2api/nu3d/unk_006951b0.cpp
 0086f904	-	?g_clampMax_86f904@@3MA	.rdata	-
 0086f908	-	?g_clampLimit_86f908@@3NA	.rdata	-
@@ -440,7 +435,7 @@
 00897c0c	-	?CurveGroupMasks@@3PAEA	.rdata	-
 00897c10	-	?KeyStructSizes@@3PAEA	.rdata	-
 00897c48	36	??_7NuPostFilter@@6B@	.rdata	src/nu2api/nu3d/numainfilter_gen_unk.cpp
-00897c70	36	??_7Unk897c70Filter@@6B@	.rdata	src/nu2api/nu3d/numainfilter_gen_unk.cpp
+00897c70	36	??_7Unk897c70Filter@@6B@	.rdata	src/nu2api/nu3d/unk_00728fe0.cpp
 00897cac	36	??_7NuMotionAccumFilterGen@@6B@	.rdata	src/nu2api/nu3d/unk_00728fe0.cpp
 00897cd4	36	??_7NuSpeedBlurFilterGen@@6B@	.rdata	src/nu2api/nu3d/unk_00728fe0.cpp
 00897cfc	36	??_7NuProcessColourFilterGen@@6B@	.rdata	src/nu2api/nu3d/nuprocesscolourfilter_gen.cpp
@@ -474,13 +469,8 @@
 0090ac54	-	?g_unk0090ac54@@3UUnk534180Guid@@A	.rdata	-
 0090ac70	32	??_7EdStream@@6B@	.rdata	src/gameapi/edtools/unk_00795900.cpp
 0090ac70	4	??_7EdStreamUnk@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
-0090ac70	4	??_7Unk0079c630Obj@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
-0090ac70	4	??_7Unk0079c680Obj@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
-0090ac70	4	??_7Unk0079c6f0Obj@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
-0090ac70	4	??_7Unk0079c750Obj@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0090ac70	-	?g_unk0090ac70@@3PADA	.rdata	-
 0090aca8	8	??_7Unk007961a0@@6B@	.rdata	src/gameapi/edtools/unk_00795900.cpp
-0090aca8	4	??_7Unk0079ce60Obj@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0090aca8	-	?g_unk0090aca8@@3PADA	.rdata	-
 0090ace0	4	??_7EditorSettings@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0090ace0	8	??_7Unk007961e0@@6B@	.rdata	src/gameapi/edtools/unk_00795900.cpp
@@ -495,24 +485,20 @@
 0090ae98	-	?g_unk0090ae98@@3PADA	.rdata	-
 0090aea4	4	??_7EdInputStreamUnk@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0090aec8	-	?g_unk0090aec8@@3PADA	.rdata	-
-0090aeec	8	??_7EdFileInputStream@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
+0090aeec	12	??_7EdFileInputStream@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0090af10	32	??_7EdFileOutputStream@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
 0090af10	4	??_7EdFileOutputStreamUnk@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0090af34	12	??_7EdRef@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
 0090af34	12	??_7EdRefConstruct@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0090af34	-	?g_unk0090af34@@3PADA	.rdata	-
-0090af44	4	??_7EdPlaceableBase@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
-0090af44	40	??_7Placeable@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
-0090af44	4	??_7PlaceableDtorView@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
+0090af44	60	??_7Placeable@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0090af44	-	?g_unk0090af44@@3PADA	.rdata	-
-0090af8c	4	??_7EdPlaceableDerived@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
-0090af8c	4	??_7SplineObject@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
+0090af8c	60	??_7SplineObject@@6B@	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 0090afcc	-	?g_unk0090afcc@@3PADA	.rdata	-
-0090b064	4	??_7SpecialObject@@6B@	.rdata	src/gameapi/edtools/unk_0079d510.cpp
-0090b0c4	12	??_7EdRefFog@@6B@	.rdata	src/gameapi/unk_0058b6d0.cpp
-0090b0c4	12	??_7EdRefSpecialObject@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
-0090b0d4	40	??_7SceneObject@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
-0090b134	40	??_7SceneInstance@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
+0090b064	60	??_7SpecialObject@@6B@	.rdata	src/gameapi/edtools/unk_0079d510.cpp
+0090b0c4	12	??_7EdRefSpecialObject@@6B@	.rdata	src/gameapi/edtools/unk_0079d510.cpp
+0090b0d4	60	??_7SceneObject@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
+0090b134	60	??_7SceneInstance@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
 0090b23c	12	??_7EdRefPlaceable@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
 0090b24c	12	??_7EdRefSpline@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
 0090b25c	12	??_7EdRefKnot@@6B@	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
@@ -629,8 +615,8 @@
 00931d50	36	__ehfuncinfo$??0Unk729390@@QAE@XZ	.rdata	src/nu2api/nu3d/unk_00728fe0.cpp
 00931d74	8	__unwindtable$??1Unk7293f0@@UAE@XZ	.rdata	src/nu2api/nu3d/unk_00728fe0.cpp
 00931d7c	36	__ehfuncinfo$??1Unk7293f0@@UAE@XZ	.rdata	src/nu2api/nu3d/unk_00728fe0.cpp
-00932a70	8	__unwindtable$??1PlaceableDtorView@@UAE@XZ	.rdata	src/gameapi/edtools/unk_007994c0.cpp
-00932a78	36	__ehfuncinfo$??1PlaceableDtorView@@UAE@XZ	.rdata	src/gameapi/edtools/unk_007994c0.cpp
+00932a70	8	__unwindtable$??1Placeable@@UAE@XZ	.rdata	src/gameapi/edtools/unk_007994c0.cpp
+00932a78	36	__ehfuncinfo$??1Placeable@@UAE@XZ	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 00932a9c	16	__unwindtable$??1SplineObject@@UAE@XZ	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 00932aac	36	__ehfuncinfo$??1SplineObject@@UAE@XZ	.rdata	src/gameapi/edtools/unk_007994c0.cpp
 00932ad0	8	__unwindtable$?AddPoint@SplinePointList@@QAEXAAUVuVec@@@Z	.rdata	src/gameapi/edtools/unk_0079e2d0.cpp
@@ -715,6 +701,7 @@
 00936288	-	?g_unk00936288@@3PADA	.data	-
 00936394	-	?DrawGameObjectsFarClip@@3MA	.data	-
 00936398	-	?DrawGameObjectsVehicleFarClip@@3MA	.data	-
+0093639c	-	?g_unk0093639c@@3MA	.data	-
 009363ac	-	?g_unk009363ac@@3PAUEXTRAMODEL_s@@A	.data	-
 009363ac	-	?g_unk009363ac@@3PAXA	.data	-
 009363b0	-	?g_9363b0@@3FA	.data	-
@@ -842,10 +829,12 @@
 00936570	-	?g_unk00936570@@3PADA	.data	-
 00936578	-	?g_unk00936578@@3PADA	.data	-
 009368f8	-	?default_mover_extra@@3MA	.data	-
+00936904	-	?g_unk00936904@@3MA	.data	-
 00936908	-	?g_unk00936908@@3MA	.data	-
 0093690c	-	?g_unk0093690c@@3MA	.data	-
 00936910	-	?g_unk00936910@@3MA	.data	-
 00936914	-	?g_unk00936914@@3MA	.data	-
+00936918	-	?g_unk00936918@@3HA	.data	-
 0093691c	-	?g_unk0093691c@@3HA	.data	-
 00936920	-	?g_unk00936920@@3PAGA	.data	-
 0093692c	-	?g_unk0093692c@@3Unuvec_s@@A	.data	-
@@ -1741,7 +1730,6 @@
 0095d914	-	?g_nuSoundSeed@@3IA	.data	-
 0095d914	-	_nusound_seed	.data	-
 0095d918	-	?g_sfxConfigFilename@@3PADA	.data	-
-0095da18	-	?debris_render_global_time@@3MA	.data	-
 0095da18	-	?g_masterVolume@@3MA	.data	-
 0095da1c	-	?g_audioFadeLevel@@3MA	.data	-
 0095da20	-	?audioCom@@3PADA	.data	-
@@ -1897,10 +1885,9 @@
 0095edac	-	?g_unk0095edac@@3HA	.data	-
 0095edb0	-	?g_unk0095edb0@@3HA	.data	-
 0095edb4	-	?g_unk0095edb4@@3HA	.data	-
-0095edb8	-	?TitleSeqTracks@@3PAHA	.data	-
 0095edb8	-	?g_unk0095edb8@@3HA	.data	-
+0095edbc	-	?TitleSeqTracks@@3PAHA	.data	-
 0095edbc	-	?g_unk0095edbc@@3PAHA	.data	-
-0095edc0	-	?TitleSeqTracks@@3PAHA	.data	-
 0095edd8	-	?g_sfxNames005a0e40@@3PAUSfxNamePair005a0e40@@A	.data	-
 0095f624	-	?GameCam@@3PACA	.data	-
 0095f624	-	?GameCam@@3PADA	.data	-
@@ -2647,6 +2634,7 @@
 009623c8	-	?TerSurface@@3PAUHubTerSurface@@A	.data	-
 009623c8	-	?TerSurface@@3PAUTERRSURFACE_s@@A	.data	-
 009623c8	-	?TerSurface@@3PAUUnk0061b9d0Surf@@A	.data	-
+009623c8	-	?TerSurface@@3PAUUnk4208f0Surface@@A	.data	-
 009623c8	-	?g_unk009623c8@@3PAUUnk005f9e70Entry@@A	.data	-
 009623cc	-	?ClimbTypes@@3PAU<unnamed-tag>@@A	.data	-
 009623cc	-	?ClimbTypes@@3PAUClimbTypeEnt@@A	.data	-
@@ -2662,6 +2650,7 @@
 00962520	-	?g_unk00962520@@3FA	.data	-
 00962738	-	?g_unk00962738@@3PADA	.data	-
 00962748	-	?TerLayer@@3PAUTERRSURFACE_s@@A	.data	-
+0096274c	-	?TerLayer@@3PAUUnk4208f0Layer@@A	.data	-
 0096274c	-	?g_surfaceInfo005f8fb0@@3PAUSurfaceInfo005f8fb0@@A	.data	-
 0096274c	-	?g_unk0096274c@@3PAEA	.data	-
 0096274c	-	?g_unk0096274c@@3PAHA	.data	-
@@ -3356,7 +3345,6 @@
 0099e424	-	?apitxt_NOSPACE@@3PADA	.data	-
 0099e424	-	?g_txt_GEN_NOSPACE@@3PAGA	.data	-
 0099e428	-	?g_txt_GEN_CONTINUE@@3PAGA	.data	-
-0099e42c	-	?apitxt_LOADGAME@@3PADA	.data	-
 0099e42c	-	?apitxt_SAVEGAME@@3PADA	.data	-
 0099e42c	-	?g_txt_GEN_SAVEGAME@@3PAGA	.data	-
 0099e430	-	?apitxt_LOADGAME@@3PADA	.data	-
@@ -3382,10 +3370,10 @@
 0099e45c	-	?apitxt_CONFIRMOVERWRITE@@3PADA	.data	-
 0099e45c	-	?g_txt_GEN_CONFIRMOVERWRITE@@3PAGA	.data	-
 0099e460	-	?g_txt_GEN_DOYOUWANTTOSTART@@3PAGA	.data	-
-0099e464	-	?apitxt_DOYOUWANTTOABORTLOAD@@3PADA	.data	-
+0099e464	-	?apitxt_DOYOUWANTTOABORT@@3PADA	.data	-
 0099e464	-	?g_txt_GEN_DOYOUWANTTOABORT@@3PAGA	.data	-
+0099e468	-	?apitxt_DOYOUWANTTOABORTLOAD@@3PADA	.data	-
 0099e468	-	?g_txt_GEN_DOYOUWANTTOABORTLOAD@@3PAGA	.data	-
-0099e468	-	?g_unk0099e468@@3PADA	.data	-
 0099e46c	-	?apitxt_DOYOUWANTTOABORTFORMAT@@3PADA	.data	-
 0099e46c	-	?g_txt_GEN_DOYOUWANTTOABORTFORMAT@@3PAGA	.data	-
 0099e470	-	?g_txt_GEN_CONTINUEWITHOUTSAVING@@3PAGA	.data	-
@@ -3419,7 +3407,7 @@
 0099e4b4	-	?g_txt_PC_GAMESAVING@@3PAGA	.data	-
 0099e4b8	-	?apitxt_GAMELOADING@@3PADA	.data	-
 0099e4b8	-	?g_txt_PC_GAMELOADING@@3PAGA	.data	-
-0099e4bc	-	?apitxt_CONFIRMOVERWRITE@@3PADA	.data	-
+0099e4bc	-	?apitxt_FAILEDTOLOAD@@3PADA	.data	-
 0099e4bc	-	?g_txt_PC_FAILEDTOLOAD@@3PAGA	.data	-
 0099e4c0	-	?apitxt_FAILEDTOSAVE@@3PADA	.data	-
 0099e4c0	-	?g_txt_PC_FAILEDTOSAVE@@3PAGA	.data	-
@@ -3435,7 +3423,7 @@
 0099e4d4	-	?g_txt_PC_DELETECOMPLETE@@3PAGA	.data	-
 0099e4d8	-	?apitxt_NOTENOUGHSPACE@@3PADA	.data	-
 0099e4d8	-	?g_txt_PC_NOTENOUGHSPACE@@3PAGA	.data	-
-0099e4dc	-	?apitxt_CONFIRMSAVE@@3PADA	.data	-
+0099e4dc	-	?g_unk0099e4dc@@3PADA	.data	-
 0099e4e0	-	?MenuInfo@@3PAUMENUFNINFO_s@@A	.data	-
 0099e4e0	-	?MenuInfo@@3PAUMenuInfoView@@A	.data	-
 0099e4e0	-	?g_unk0099e4e0@@3PAUMenuIdB@@A	.data	-
@@ -3675,9 +3663,7 @@
 009a6ecc	-	?g_unk009a6ecc@@3MA	.data	-
 009a6ed0	-	?g_unk009a6ed0@@3Unumtx_s@@A	.data	-
 009a6ed0	-	?vmtx@@3Unumtx_s@@A	.data	-
-009a6ed0	-	?vpc_vport_mtx@@3Unumtx_s@@A	.data	-
 009a6f10	-	?g_unk009a6f10@@3Unumtx_s@@A	.data	-
-009a6f10	-	?vpc_sci_mtx@@3Unumtx_s@@A	.data	-
 009a6f50	-	?g_unk009a6f50@@3PAEA	.data	-
 009a6f50	-	?g_unk009a6f50@@3UUnk6f1e80Vp@@A	.data	-
 009a6f90	-	?g_unk009a6f90@@3PAEA	.data	-
@@ -4170,7 +4156,6 @@
 009ca420	-	?g_unk009ca420@@3PADA	.bss	-
 009ca438	-	?g_unk009ca438@@3PAUnuhspecial_s@@A	.bss	-
 009ca720	-	?g_unk009ca720@@3Unumtx_s@@A	.bss	-
-009ca794	-	?BatcaveLevels@@3PAPAULEVELDATA_s@@A	.bss	-
 009ca7a4	-	?BatcaveLevels@@3PAPAULEVELDATA_s@@A	.bss	-
 009ca7a4	-	?g_9ca7a4@@3PAUHubCharInfo@@A	.bss	-
 009ca7a4	-	?g_unk009ca7a4@@3PAUUnk4a8340Level@@A	.bss	-
@@ -4181,7 +4166,6 @@
 009ca7ac	-	?g_unk009ca7ac@@3PAXA	.bss	-
 009ca7b0	-	?g_9ca7b0@@3PAUHubCharInfo@@A	.bss	-
 009ca7b0	-	?g_unk009ca7b0@@3PAUUnk4a8340Level@@A	.bss	-
-009ca7b4	-	?BatcaveLevels@@3PAPAULEVELDATA_s@@A	.bss	-
 009ca7b4	-	?g_unk009ca7b4@@3PADA	.bss	-
 009ca7b4	-	?g_unk009ca7b4@@3PAXA	.bss	-
 009ca7b8	-	?g_9ca7b8@@3PAUHubCharInfo@@A	.bss	-
@@ -4220,6 +4204,7 @@
 009ca868	-	?g_unk009ca868@@3HA	.bss	-
 009ca868	-	?g_unk009ca868@@3PAXA	.bss	-
 009ca870	-	?g_unk009ca870@@3HA	.bss	-
+009ca870	-	?g_unk009ca870@@3PAUUnk4208f0Level@@A	.bss	-
 009ca870	-	?g_unk009ca870@@3PAXA	.bss	-
 009ca874	-	?g_unk009ca874@@3PAXA	.bss	-
 009ca878	-	?g_unk009ca878@@3HA	.bss	-
@@ -4297,6 +4282,7 @@
 009cac10	-	?g_unk009cac10@@3HA	.bss	-
 009cac14	-	?g_unk009cac14@@3HA	.bss	-
 009cac1c	-	?g_unk009cac1c@@3HA	.bss	-
+009cac24	-	?g_unk009cac24@@3HA	.bss	-
 009cac28	-	?g_unk009cac28@@3HA	.bss	-
 009cac30	-	?g_unk009cac30@@3HA	.bss	-
 009cac38	-	?g_unk009cac38@@3HA	.bss	-
@@ -4340,7 +4326,7 @@
 009cae74	-	?g_unk009cae74@@3HA	.bss	-
 009cae78	-	?g_unk009cae78@@3HA	.bss	-
 009caf28	-	?g_unk009caf28@@3EA	.bss	-
-009caf2c	-	?lightning_type@@3HA	.bss	-
+009caf2c	-	?g_unk009caf2c@@3HA	.bss	-
 009caf30	80	_MissionIconScale	.bss	src/batman/unk_004b69c0.cpp
 009caf80	80	_MissionIconX	.bss	src/batman/unk_004b69c0.cpp
 009cafd0	80	_MissionIconTargetX	.bss	src/batman/unk_004b69c0.cpp
@@ -4920,6 +4906,7 @@
 009cf408	4	_g_unk009cf408	.bss	src/batman/unk_0050bda0.cpp
 009cf40c	-	?g_unk009cf40c@@3HA	.bss	-
 009cf40c	-	?g_unk009cf40c@@3PAUJObj@@A	.bss	-
+009cf40c	-	?g_unk009cf40c@@3PAUUnk41f150Obj@@A	.bss	-
 009cf564	4	_g_unk009cf564	.bss	src/batman/unk_0050bda0.cpp
 009cf568	4	_g_unk009cf568	.bss	src/batman/unk_00511810.cpp
 009cf56c	-	?m_bForceAllVisible@InteractiveDisplay@@2HA	.bss	-
@@ -5014,7 +5001,6 @@
 009d08d0	-	?g_d3dCoreGrab@@3UCD3DCore@@A	.bss	-
 009d08d0	-	?g_d3dCoreGrab@@3UCD3DCoreGrabView@@A	.bss	-
 009d08d0	-	?g_d3dCoreGrab@@3UCD3DCoreView@@A	.bss	-
-009d08d0	-	?g_d3dCoreGrab@@3UCoreView@@A	.bss	-
 009d08d0	-	?g_d3dCoreGrab@@3UUnk00528e60Core@@A	.bss	-
 009d08d0	-	?g_d3dCoreGrab@@3UUnk6e4eb0Backend@@A	.bss	-
 009d08d0	-	?g_d3dCoreGrab@@3VCD3DCore@@A	.bss	-
@@ -5317,6 +5303,7 @@
 009e9468	-	_SfxBits	.bss	-
 009e9468	-	_g_unk009e9468	.bss	-
 009e9530	-	?TerrImpact@@3FA	.bss	-
+009e9530	-	_TerrImpact	.bss	-
 009e9534	4	_ShadRoofPoly	.bss	src/gameapi/gamelib/terrain.c
 009e9538	4	_PlatCrush	.bss	src/gameapi/gamelib/terrain.c
 009e953c	4	_TerrShape	.bss	src/gameapi/gamelib/terrain.c
@@ -5439,7 +5426,7 @@
 00a0f8f0	-	_g_unk00a0f8f0	.bss	-
 00a0f9b8	-	?g_sfxFileInfo@@3PAUsfx_file_info_s@@A	.bss	-
 00a0f9bc	4	_PlatCodeCallback	.bss	src/gameapi/gamelib/terrain.c
-00a0f9c0	4	_g_crc_table	.bss	src/nu2api/gamelib/crc_unk.c
+00a0f9c0	4	_g_crc_table	.bss	src/nu2api/gamelib/crc_unk.cpp
 00a0f9c4	-	?freedebchkptrg@@3HA	.bss	-
 00a0f9c4	-	?g_unk00a0f9c4@@3HA	.bss	-
 00a0f9c8	4	_TerrPoly	.bss	src/gameapi/gamelib/terrain.c
@@ -5457,7 +5444,6 @@
 00a28a90	-	?edgra_page_scene@@3PAPAXA	.bss	-
 00a28ab0	4	_PlatImpactId	.bss	src/gameapi/gamelib/terrain.c
 00a28ab4	-	?edanim_particle_mode@@3HA	.bss	-
-00a28ab8	-	?edanim_page_on@@3PAHA	.bss	-
 00a28ab8	-	?edanim_page_used@@3PAHA	.bss	-
 00a28ab8	-	?g_unk00a28ab8@@3PAHA	.bss	-
 00a28ad8	12	_PlatImpactNorm	.bss	src/gameapi/gamelib/terrain.c
@@ -5490,7 +5476,7 @@
 00a28b4c	-	?g_unk00a28b4c@@3HA	.bss	-
 00a28b50	-	?NOMUSIC@@3HA	.bss	-
 00a28b50	-	?g_unk00a28b50@@3HA	.bss	-
-00a28b5c	4	_g_crc_initialised	.bss	src/nu2api/gamelib/crc_unk.c
+00a28b5c	4	_g_crc_initialised	.bss	src/nu2api/gamelib/crc_unk.cpp
 00a28b60	-	?g_audioBasePath@@3PADA	.bss	-
 00a28c60	-	?num_reverb_defs@@3HA	.bss	-
 00a28c68	-	?DebrisCutSceneMode@@3HA	.bss	-
@@ -6151,6 +6137,7 @@
 00ab0830	-	?LEGO_AIPATHCNX_DONT_JUMP_NOW@@3IA	.bss	-
 00ab0834	-	?LEGO_AIPATHCNX_UNK2000000@@3IA	.bss	-
 00ab0834	-	?g_unk00ab0834@@3IA	.bss	-
+00ab0838	-	?g_unk00ab0838@@3IA	.bss	-
 00ab083c	-	?LEGO_AIPATHCNX_UNK8@@3IA	.bss	-
 00ab083c	-	?g_unk00ab083c@@3IA	.bss	-
 00ab0840	-	?g_unk00ab0840@@3HA	.bss	-
@@ -6504,7 +6491,6 @@
 00ac6efc	-	?g_unk00ac6efc@@3P6APAUnuhspecial_s@@PAX@ZA	.bss	-
 00ac6efc	-	?g_unk00ac6efc@@3PAXA	.bss	-
 00ac6f00	-	?g_unk00ac6f00@@3PAXA	.bss	-
-00ac6f00	-	?hintsys@@3UHINTSYS@@A	.bss	-
 00ac6f04	-	?g_unk00ac6f04@@3FA	.bss	-
 00ac6f04	-	?g_unk00ac6f04@@3UHINT@@A	.bss	-
 00ac6f1c	-	?hintsys@@3UHINTSYS@@A	.bss	-
@@ -6519,6 +6505,7 @@
 00ac6f38	-	?g_HintFloat_00ac6f38@@3MA	.bss	-
 00ac6f38	-	?g_unk00ac6f38@@3MA	.bss	-
 00ac6f3c	-	?g_unk00ac6f3c@@3PAXA	.bss	-
+00ac6f3c	-	?g_unk00ac6f3c@@3PBEB	.bss	-
 00ac6f40	-	?g_ac6f40@@3P6AXXZA	.bss	-
 00ac6f40	-	?g_unk00ac6f40@@3P6AXXZA	.bss	-
 00ac6f44	-	?g_unk00ac6f44@@3P6AMXZA	.bss	-
@@ -6866,10 +6853,10 @@
 00aca8ac	-	?g_unk00aca8ac@@3PAULEVELDATA_s@@A	.bss	-
 00aca8b0	-	?g_unk00aca8b0@@3HA	.bss	-
 00aca8b0	-	?g_unk00aca8b0@@3PAULEVELDATA_s@@A	.bss	-
-00aca8b4	-	?BatcaveLevelA@@3PAULEVELDATA_s@@A	.bss	-
+00aca8b4	-	?BatcaveLevelE@@3PAULEVELDATA_s@@A	.bss	-
 00aca8b4	-	?g_unk00aca8b4@@3HA	.bss	-
 00aca8b4	-	?g_unk00aca8b4@@3PAULEVELDATA_s@@A	.bss	-
-00aca8b8	-	?BatcaveLevelE@@3PAULEVELDATA_s@@A	.bss	-
+00aca8b8	-	?BatcaveLevelA@@3PAULEVELDATA_s@@A	.bss	-
 00aca8b8	-	?g_unk00aca8b8@@3PAULEVELDATA_s@@A	.bss	-
 00aca8bc	-	?STATUS_LDATA@@3PAULEVELDATA_s@@A	.bss	-
 00aca8bc	-	?STATUS_LDATA@@3PAXA	.bss	-
@@ -7712,6 +7699,7 @@
 00ad4518	-	?load_path@@3PADA	.bss	-
 00ad451c	-	?load_pakfile@@3PAXA	.bss	-
 00ad4520	-	?aiscript_const_curr@@3HA	.bss	-
+00ad4524	-	?g_scriptErrorLevel@@3HA	.bss	-
 00ad4524	-	?g_unk00ad4524@@3HA	.bss	-
 00ad4528	-	?g_unk00ad4528@@3HA	.bss	-
 00ad452c	-	?g_unk00ad452c@@3HA	.bss	-
@@ -8465,7 +8453,6 @@
 02996158	-	?g_unk02996158@@3PAPAXA	.bss	-
 02996568	-	?g_permGradTexture@@3PAUIDirect3DTexture9@@A	.bss	-
 0299656c	-	?g_unk0299656c@@3PAEA	.bss	-
-02996580	-	?PCShadowState@@3UPC_HG_SHADOW_STATE@@A	.bss	-
 0299658c	-	?g_rndr_299658c@@3IA	.bss	-
 02996590	-	?NuRndrFxColour@@3IA	.bss	-
 02996590	-	?g_unk02996590@@3IA	.bss	-
@@ -8558,7 +8545,7 @@
 029dcc2c	-	?g_unk_029dcc2c@@3HA	.bss	-
 029dcc30	-	?g_unk029dcc30@@3PAXA	.bss	-
 029dcc30	-	?g_unk029dcc30_vb@@3PAUMovieVB@@A	.bss	-
-029dcc34	-	?PCShadowState@@3UPC_HG_SHADOW_STATE@@A	.bss	-
+029dcc34	-	?PCShadowState@@3TPC_HG_SHADOW_STATE@@A	.bss	-
 029dcc34	-	?g_rndr_29dcc34@@3URndrV3@@A	.bss	-
 029dcc40	-	?g_unk029dcc40@@3PAXA	.bss	-
 029dcc44	-	?g_unk029dcc44@@3PAUUnkIBuf@@A	.bss	-
@@ -8691,8 +8678,6 @@
 029de3c8	-	?g_unk029de3c8@@3DA	.bss	-
 029de3c9	-	?g_unk029de3c9@@3DA	.bss	-
 029de3cc	32	?s_dst@?1??Unk6fa6d0Stretch@@YAXPAUnueffecttex_s@@H0H@Z@4UPC_EFFECT_SURFACE@@A	.bss	src/nu2api/nu3d/unk_006f3b70.cpp
-029de3cc	32	?s_src@?1??Unk6fa6d0Stretch@@YAXPAUnueffecttex_s@@H0H@Z@4UPC_EFFECT_SURFACE@@A	.bss	src/nu2api/nu3d/unk_006f3b70.cpp
-029de3e8	32	?s_dst@?1??Unk6fa6d0Stretch@@YAXPAUnueffecttex_s@@H0H@Z@4UPC_EFFECT_SURFACE@@A	.bss	src/nu2api/nu3d/unk_006f3b70.cpp
 029de3e8	32	?s_src@?1??Unk6fa6d0Stretch@@YAXPAUnueffecttex_s@@H0H@Z@4UPC_EFFECT_SURFACE@@A	.bss	src/nu2api/nu3d/unk_006f3b70.cpp
 029de404	4	?$S1@?1??Unk6fa6d0Stretch@@YAXPAUnueffecttex_s@@H0H@Z@4IA	.bss	src/nu2api/nu3d/unk_006f3b70.cpp
 029de408	-	?g_unk029de408@@3MA	.bss	-
@@ -8908,12 +8893,10 @@
 029f2b14	-	?g_unk029f2b14@@3HA	.bss	-
 029f2b18	-	?g_unk029f2b18@@3HA	.bss	-
 029f2b20	-	?VisibilityDepthPlane@@3Unuplane_s@@A	.bss	-
-029f2b24	-	?currentScene@@3Unurndrlibscene_s@@A	.bss	-
 029f2b30	-	?currentScene@@3Unurndrlibscene_s@@A	.bss	-
 029f2b30	-	?g_unk029f2b30@@3HA	.bss	-
 029f2b30	-	?g_unk029f2b30@@3UUnk00737dc0Scene@@A	.bss	-
 029f2b34	-	?NuRndrFxClearFlags@@3HA	.bss	-
-029f2b34	-	?currentScene@@3Unurndrlibscene_s@@A	.bss	-
 029f2b34	-	?g_unk029f2b34@@3HA	.bss	-
 029f2b38	-	?g_unk029f2b38@@3HA	.bss	-
 029f2b38	-	?g_unk029f2b38@@3IA	.bss	-
@@ -8969,7 +8952,6 @@
 029f3d18	-	?g_unk029f3d18@@3PAUUnk006f16d0Cursor@@A	.bss	-
 029f3d1c	4	_nta_script_mask	.bss	src/nu2api/nu3d/nutexanm_gen.cpp
 029f3d20	-	?CameraMtx@@3Unumtx_s@@A	.bss	-
-029f3d20	-	?cam_axes@@3Unuvec_s@@A	.bss	-
 029f3d20	-	?g_camera_mtx_029f3d20@@3USceNumtx@@A	.bss	-
 029f3d20	-	?g_camera_mtx_029f3d20@@3Unumtx_s@@A	.bss	-
 029f3d20	-	?g_unk029f3d20@@3PADA	.bss	-
@@ -9374,6 +9356,7 @@
 02a1777c	-	__imp__RegOpenKeyExA@20	.idata	-
 02a17780	-	__imp__RegSetValueExA@24	.idata	-
 02a17784	-	__imp__RegCloseKey@4	.idata	-
+02a17814	-	?g_unk_02a17814@@3P6GHPAXHH0H0@ZA	.idata	-
 02a17818	-	?g_unk_02a17818@@3P6GPAXPBDPAX11@ZA	.idata	-
 02a1781c	-	?g_unk_02a1781c@@3P6GHPAX@ZA	.idata	-
 02a17820	-	__imp__DeleteObject@4	.idata	-

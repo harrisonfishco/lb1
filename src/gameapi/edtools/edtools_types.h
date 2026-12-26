@@ -120,52 +120,43 @@ struct EdString { // size 0x4
   char *GetText();
 };
 
+// GLOBAL: LEGOBATMAN 0x02a125bf
+extern u8 g_Placeable_CurrentLedFile;
+
 class Placeable { // size 0x18
 public:
   i16 scene_id;    // 0x04
-  i16 led_file;    // 0x06
+  u8 led_file;     // 0x06
   i32 attributes;  // 0x08
   EdString name;   // 0x0c
   EdString params; // 0x10
   u32 reserved_14; // 0x14
 
-  static i16 CurrentLedFile;
-
   Placeable()
-      : scene_id(0), led_file(CurrentLedFile), attributes(0), reserved_14(0) {}
+      : scene_id(0), led_file(g_Placeable_CurrentLedFile), attributes(0),
+        reserved_14(0) {}
 
   virtual ~Placeable();
 
-  virtual Placeable *Clone(i32) const { return NULL; }
-
-  virtual void Reset() {}
-
+  // LB1's getters copy into the caller's buffer.
+  virtual Placeable *Clone(i32) const;
+  virtual void Reset();
   virtual const char *GetName() const;
-
-  virtual void SetName(const char *value) { name.Set(value); }
-
-  virtual f32 GetRadius() const { return 1.0f; }
-
-  virtual const struct VuMtx *GetInitialTransform() const { return NULL; }
-
-  virtual void SetInitialTransform(const struct VuMtx *) {}
-
-  virtual const struct VuMtx *GetCurrentTransform() const { return NULL; }
-
-  virtual void SetCurrentTransform(const struct VuMtx *) {}
-
-  virtual const struct VuVec *GetInitialPosition() const;
+  virtual void SetName(const char *value);
+  virtual f32 GetRadius() const;
+  virtual void GetInitialTransform(struct VuMtx *out) const;
+  virtual void SetInitialTransform(const struct VuMtx *matrix);
+  virtual void GetCurrentTransform(struct VuMtx *out) const;
+  virtual void SetCurrentTransform(const struct VuMtx *matrix);
+  virtual void GetInitialPosition(struct VuVec *out) const;
   virtual void SetInitialPosition(const struct VuVec *position);
-  virtual const struct VuVec *GetCurrentPosition() const;
+  virtual void GetCurrentPosition(struct VuVec *out) const;
   virtual void SetCurrentPosition(const struct VuVec *position);
-
-  virtual void Render(const struct VuMtx *) const {}
+  virtual void Render(const struct VuMtx *matrix) const;
 
   i32 GetSceneId();
   i32 GetAttributes();
   void SetAttributes(i32 value);
   char *GetParams();
-  i32 GetLedFile();
-  void SetLedFile(i16 value);
   void SetParams(const char *value);
 };

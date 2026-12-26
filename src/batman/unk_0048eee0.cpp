@@ -963,10 +963,10 @@ extern f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target,
                         i32 source);
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame,
                         f32 end_frame, i32 subtract_blend_out);
-extern "C" i32 qrand(void);
+i32 qrand(void);
 extern void NuLgtLaser(i32 type, f32 width, f32 segment_length,
                        f32 width_wobble, nuvec_s *start, nuvec_s *delta,
-                       u32 colour, f32 end_width, f32 length);
+                       i32 colour, f32 end_width, f32 length);
 struct nupad_s;
 void NewRumble(nupad_s *pad, float strength, i32);
 void NewBuzz(nupad_s *pad, float duration, i32);

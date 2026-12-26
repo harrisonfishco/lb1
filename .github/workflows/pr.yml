@@ -3,23 +3,20 @@
 # PR text reaches the shell through env, never through ${{ }} in a script.
 # The one checkout is of main (pull_request_target's default), for
 # tools/alfred.py.
-#  - src-only label: every changed file is under src/ or brain/
-#    (.github/labeler.yml). Those merge themselves once CI is green; anything
-#    else waits for a maintainer (CODEOWNERS).
 #  - first-time contributor label: the author has no merged PR here yet. Set
 #    on every run, so it drops off once an earlier PR of theirs has merged.
 #  - title check: it becomes the squash commit's subject, "area: what".
 #  - Alfred's note: one comment per PR, kept current (tools/alfred.py note):
-#    a welcome on a first PR, who merges it, what is in the way.
+#    a welcome on a first PR and what is in the way. He also requests the
+#    maintainer's review.
+# Nothing here merges: every PR waits for a maintainer (CODEOWNERS).
 # GitHub blocks pull_request_target by default (2026-12-02): this file is
 # allowed under Settings > Actions > Policies.
 # All of it is done as the repo's GitHub App (lb1-alfred) when the repo has
 # variable MERGE_APP_CLIENT_ID and secret MERGE_APP_PRIVATE_KEY (an App
 # installed on this repo only: Contents, Pull requests and Issues
-# read/write), so the labels and the merge carry its name. Its merges start
-# the push workflows (check, progress) and, with Issues, close the issues a PR
-# `Closes`; the Actions token's merges start nothing and close nothing. Without
-# the App every step falls back to that token.
+# read/write), so the labels and his note carry its name. Without the App
+# every step falls back to that token.
 name: pr
 
 on:
@@ -41,8 +38,8 @@ jobs:
       group: alfred-notes
       queue: max
     permissions: # the Actions token's, for when there is no App
-      contents: write # enable auto-merge
-      pull-requests: write # labels, auto-merge
+      contents: read
+      pull-requests: write # labels, the note
     env:
       PR: ${{ github.event.pull_request.html_url }}
       TITLE: ${{ github.event.pull_request.title }}
@@ -55,21 +52,15 @@ jobs:
         with:
           client-id: ${{ vars.MERGE_APP_CLIENT_ID }}
           private-key: ${{ secrets.MERGE_APP_PRIVATE_KEY }}
-          permission-contents: write
+          permission-contents: read
           permission-pull-requests: write
-          permission-issues: write # the merge closes the PR's `Closes #N` issues
+          permission-issues: write # his note is an issue comment
 
       # every step below acts with this token
       - name: token
         env:
           TOKEN: ${{ steps.app.outputs.token || github.token }}
         run: echo "GH_TOKEN=$TOKEN" >> "$GITHUB_ENV"
-
-      - id: paths
-        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
-        with:
-          repo-token: ${{ env.GH_TOKEN }}
-          sync-labels: true
 
       - name: first-time contributor label
         if: ${{ env.AUTHOR_TYPE == 'User' }}
@@ -90,15 +81,7 @@ jobs:
             exit 1
           fi
 
-      - name: auto-merge
-        if: ${{ !github.event.pull_request.draft && contains(steps.paths.outputs.all-labels, 'src-only') }}
-        run: gh pr merge "$PR" --auto --squash
-
-      - name: no auto-merge
-        if: ${{ failure() || !contains(steps.paths.outputs.all-labels, 'src-only') }}
-        run: gh pr merge "$PR" --disable-auto || true
-
-      # after the labels: the note is composed from them
+      # after the label: the note is composed from it
       - if: ${{ !cancelled() }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -137,7 +137,7 @@ void FUN_004f2bc0(char *world) {
     *(f32 *)(o + 0x18c) = 2.0f;
     *(f32 *)(o + 0x188) = 0.0f;
     memset(o + 0xbc, 0, 12);
-    Unk006661b0(world, (nuhspecial_s *)(o + 0xbc), (char *)0x85d3a4);
+    Unk006661b0(world, (nuhspecial_s *)(o + 0xbc), "Bat_Special");
     *(f32 *)(o + 0xc8) = 20.0f;
   }
 }

@@ -3241,8 +3241,10 @@ unsigned int NuRandInt(void) {
 // GLOBAL: LEGOBATMAN 0x0096962c
 static int qseed = 0x1365;
 
+// The game's own qrand (0x005ae160) is C++ (Mac _Z5qrandv). The Mac has only
+// that one; C linkage here is a guess, after the other NuRand* functions.
 // FUNCTION: LEGOBATMAN 0x0068b5b0
-int qrand(void) {
+extern "C" int qrand(void) {
   qseed = qseed * 0x24cd + 1 & 0xffff;
   return qseed;
 }

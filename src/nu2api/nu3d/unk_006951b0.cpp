@@ -112,6 +112,12 @@ struct UnkNameList {
   void FUN_00697f00(const char *name, i32 value);
 };
 
+inline void *operator new(size_t size, VirtualStackAllocator &a,
+                          i32 = 0) throw() {
+  return a.Alloc(size);
+}
+void operator delete(void *, VirtualStackAllocator &, i32);
+
 class HLSLShaderBuilder : public Unk69a610Obj {
 public:
   HLSLShaderBuilder(VirtualStackAllocator &a)
@@ -120,11 +126,6 @@ public:
   virtual void SetSaveDirectory(const char *dir);
   virtual void SetProfile(i32 profile, i32 major, i32 minor);
   virtual void SetForceMode(i32 force);
-
-  void *operator new(size_t size, VirtualStackAllocator &a) throw() {
-    return a.Alloc(size);
-  }
-  void operator delete(void *, VirtualStackAllocator &) throw() {}
 
   char pad04[0x20c - 4];
   UnkNameList dictionary;
@@ -144,16 +145,17 @@ extern char g_unk0096a100[];
 extern i32 g_unk009d10c4;
 extern u8 g_unk009d10c8;
 
-struct Unk695380Base {
+class Unk00695120Table {
+public:
   NuShaderObject slots[1000];
   i32 current;
   i32 f163788;
-  Unk695380Base() {
+  Unk00695120Table() {
     f163788 = 0;
     current = -1;
     slots[0].AddRef();
   }
-  virtual ~Unk695380Base() {}
+  virtual ~Unk00695120Table() {}
 };
 
 // from saga-pc nu3d/ShaderObjectKey.h: two words of the shader material
@@ -163,7 +165,7 @@ struct PC_SHADER_LAYER_WORD {
   u32 selectors;
 };
 
-struct ShaderManagerHLSL : Unk695380Base {
+struct ShaderManagerHLSL : Unk00695120Table {
   HLSLShaderBuilder *compiler;
   ShaderCompilerBufferAllocator a;
   ShaderCompilerBufferAllocator b;
@@ -903,6 +905,14 @@ void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index,
                         i32 version) {
   NuShaderObjectBaseInit((NUSHADEROBJECTBASE *)shader, key, index);
   shader->version = version;
+}
+
+struct ShaderObjView0069c9f0;
+void NuShaderObjectBaseReset(ShaderObjView0069c9f0 *shader);
+
+// FUNCTION: LEGOBATMAN 0x00696130
+void FUN_00696130(void *shader) {
+  NuShaderObjectBaseReset((ShaderObjView0069c9f0 *)shader);
 }
 
 // GLOBAL: LEGOBATMAN 0x009d0920

@@ -900,6 +900,12 @@ void NuRndrInitStartupMaterials(void) {
 // FUNCTION: LEGOBATMAN 0x006f04e0
 i32 Unk_006f04e0(void) { return 0; }
 
+typedef struct nugscn_s NUGSCN;
+void NuGScnRndr(NUGSCN *scene);
+
+// FUNCTION: LEGOBATMAN 0x006f04f0
+void FUN_006f04f0(NUGSCN *scene) { NuGScnRndr(scene); }
+
 // Scene upload buffer (nugscn_dlist.cpp): start / cursor / end of the
 // temporary read buffer.
 // GLOBAL: LEGOBATMAN 0x029dcdd8
@@ -2443,6 +2449,26 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
 extern i32 g_unk009a2478;
 extern u32 g_unk00adf68c;
 
+struct IsgKey;
+i32 NuInstSurfGeom_Add(IsgKey *format);
+i32 Unk_0070a0a0(void *key);
+i32 FUN_0070a220(IsgKey *format, void *palette, void *morph);
+InstSurfEntry44 *FUN_0070a3e0(void *key);
+
+// FUNCTION: LEGOBATMAN 0x0072bf30
+i32 Unk_0072bf30(IsgKey *format) { return NuInstSurfGeom_Add(format); }
+
+// FUNCTION: LEGOBATMAN 0x0072bf40
+i32 Unk_0072bf40(void *key) { return Unk_0070a0a0(key); }
+
+// FUNCTION: LEGOBATMAN 0x0072bf50
+i32 Unk_0072bf50(IsgKey *format, void *palette, void *morph) {
+  return FUN_0070a220(format, palette, morph);
+}
+
+// FUNCTION: LEGOBATMAN 0x0072bf60
+InstSurfEntry44 *Unk_0072bf60(void *key) { return FUN_0070a3e0(key); }
+
 // from saga-pc nu2api/nu3d_includes.cpp (NuInstSurfGeom::EvalAnim)
 // FUNCTION: LEGOBATMAN 0x0072bf70
 i32 FUN_0072bf70(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
@@ -2884,6 +2910,9 @@ void NuGScnRemove(nugscn_s *obj_) {
   FUN_00720900(obj->f110);
   FUN_006f0f50(obj);
 }
+
+// FUNCTION: LEGOBATMAN 0x00732690
+void NuHGobjDestroy(void *obj) { NuGScnRemove((nugscn_s *)obj); }
 
 struct InitMtl {
   u32 pad0[0x40 / 4];

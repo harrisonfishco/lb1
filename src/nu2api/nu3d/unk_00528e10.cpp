@@ -681,6 +681,19 @@ extern "C" i32 NudxInput_SetMouseExclusive(i32 value) {
   return g_unk009d0888.SetMouseCooperative(value);
 }
 
+struct CD3DCorePresent {
+  void FUN_0052e170(const struct tagRECT *a, const struct tagRECT *b,
+                    struct HWND__ *c, const struct _RGNDATA *d);
+};
+void Unk_0051fd20(void);
+
+// FUNCTION: LEGOBATMAN 0x00529bd0
+i32 Unk_00529bd0(void) {
+  ((CD3DCorePresent *)&g_d3dCoreGrab)->FUN_0052e170(0, 0, 0, 0);
+  Unk_0051fd20();
+  return 0;
+}
+
 // FUNCTION: LEGOBATMAN 0x00529bf0
 void FUN_00529bf0(void) { g_d3dCoreGrab.FUN_0052d040(); }
 

@@ -1265,6 +1265,16 @@ void FUN_00481a70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
   }
   }
 }
+i32 FUN_004787b0(void);
+void FUN_004787a0(i32 **obj);
+i32 Unk_00478800(void);
+struct Unk478810Obj;
+void FUN_00478810(Unk478810Obj *obj);
+struct Unk478900Obj;
+void FUN_00478900(Unk478900Obj *obj);
+int FUN_0064f380(u8 *p);
+struct Unk0064f480Obj;
+i32 FUN_0064f480(Unk0064f480Obj *o);
 
 // FUNCTION: LEGOBATMAN 0x00481af0
 void FUN_00481af0(void) {
@@ -1272,13 +1282,13 @@ void FUN_00481af0(void) {
   memset(buf, 0, sizeof(buf));
   *(f32 *)&buf[8] = flt_00851120;
   buf[0] = (u32)dat_009c621c;
-  buf[1] = 0x4014e7;
-  buf[3] = 0x4012da;
-  buf[2] = 0x40191a;
-  buf[5] = 0x401a41;
-  buf[6] = 0x64f380;
-  buf[7] = 0x64f480;
-  buf[4] = 0x40287e;
+  buf[1] = (u32)FUN_004787b0;
+  buf[3] = (u32)FUN_004787a0;
+  buf[2] = (u32)Unk_00478800;
+  buf[5] = (u32)FUN_00478810;
+  buf[6] = (u32)FUN_0064f380;
+  buf[7] = (u32)FUN_0064f480;
+  buf[4] = (u32)FUN_00478900;
   FUN_006506c0((Unk0064cdd0Entry *)dat_0093d7b0, buf);
 }
 

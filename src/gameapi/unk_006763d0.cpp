@@ -918,7 +918,7 @@ void NuMtxSetRotationX(numtx_s *m, i32 a);
 void NuMtxRotateY(numtx_s *m, i32 a);
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
-void FUN_00691da0(numtx_s *m, nuvec_s *s);
+void NuMtxPreScaleVU0(numtx_s *m, nuvec_s *s);
 void NuMtxPreScaleU(numtx_s *m, f32 s);
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min,
                                    nuvec_s *max);
@@ -1127,7 +1127,7 @@ void Puzzles_Draw(void *world_ptr, void *unused, f32 dt) {
             if (alpha != 0.0f) {
               scale.y = scale.x = scale.z = size;
               glow_mtx = mtx;
-              FUN_00691da0(&glow_mtx, &scale);
+              NuMtxPreScaleVU0(&glow_mtx, &scale);
               scale.x = scale.y = 0.0f;
               scale.z = -0.0005f;
               NuMtxPreTranslate(&glow_mtx, &scale);

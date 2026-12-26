@@ -732,7 +732,7 @@ extern void *g_unk00ab05a8;
 f32 NuFmin(f32 a, f32 b);
 i32 NuRndrLine3d(CableDrawVtx *vertices, void *material, void *unused);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
-                nuvec_s *dir, u32 col, f32 endw, f32 len);
+                nuvec_s *dir, i32 col, f32 endw, f32 len);
 void FUN_005ffa50(nuvec_s *a, nuvec_s *b, f32 amount, void *material, f32 t,
                   f32 g, f32 spacing, f32 scale);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos, i32 count,

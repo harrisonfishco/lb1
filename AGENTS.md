@@ -56,7 +56,7 @@ thousand functions matched by agents: read it before your first change.
 
 Commit through the hooks, never `--no-verify`. Title it `area: what changed`.
 `lb1-alfred[bot]` keeps one comment on the PR: read it after every push, it
-says whether the PR merges itself and how to fix what is red. He is a
+says how to fix what is red. He is a
 program; nobody reads replies (`CONTRIBUTING.md`, "Alfred").
 
 ## hard rules

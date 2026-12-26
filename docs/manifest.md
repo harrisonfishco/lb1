@@ -62,8 +62,11 @@ a function nobody annotated (`FUN_006fda90`). So loading the wrong global,
 calling the wrong function or a wrong struct offset in an addend fails with
 `DIFF ... relocation at +0x..`. A target nothing names (a global or a function
 with neither) is counted as "unverified" and not checked: annotate it to get it
-checked. `tools/match.py` runs the same
-logic against the exe (pre-commit hook).
+checked. A number with no relocation that is a thunk's or an annotated address
+fails too, and so does a symbol that would need two addresses or a name
+annotated twice. `tools/match.py` runs the same logic against the exe
+(pre-commit hook), where it can also tell CRT functions, imports and strings;
+`docs/pipeline.md` lists what neither sees.
 
 **Layout:** the linker lays one translation unit out contiguously, so the
 matched functions of one `.cpp` must sit in one address range that no other

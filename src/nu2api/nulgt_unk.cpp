@@ -2264,7 +2264,7 @@ void Unk_00722700(void) {
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // FUNCTION: LEGOBATMAN 0x007227b0
 void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble,
-                NUVEC *start, NUVEC *delta, u32 colour, f32 end_width,
+                NUVEC *start, NUVEC *delta, i32 colour, f32 end_width,
                 f32 length) {
   i32 i;
   if (NuLgtLaserCnt >= 64) {

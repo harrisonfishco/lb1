@@ -131,19 +131,20 @@ struct PC_CONTROL_CONFIG {                // size 0x14
 
 // TCS layout, from saga-pc gameapi/apitext.h
 struct PC_CONTROL_TEXT { // size 0x128
-  char text[0x100];      // 0x000
-  f32 fade;              // 0x100
-  f32 x;                 // 0x104
-  f32 y;                 // 0x108
-  f32 z;                 // 0x10c
-  f32 x_scale;           // 0x110
-  f32 y_scale;           // 0x114
-  f32 wrap_width;        // 0x118
-  u32 colour;            // 0x11c
-  u32 key;               // 0x120
-  i8 alignment;          // 0x124
-  u8 refreshed;          // 0x125
-  u8 unknown_126[2];     // 0x126
+  PC_CONTROL_TEXT() {}
+  char text[0x100];  // 0x000
+  f32 fade;          // 0x100
+  f32 x;             // 0x104
+  f32 y;             // 0x108
+  f32 z;             // 0x10c
+  f32 x_scale;       // 0x110
+  f32 y_scale;       // 0x114
+  f32 wrap_width;    // 0x118
+  u32 colour;        // 0x11c
+  u32 key;           // 0x120
+  i8 alignment;      // 0x124
+  u8 refreshed;      // 0x125
+  u8 unknown_126[2]; // 0x126
 };
 
 // TCS layout, from saga-pc gameapi/apitext.h
@@ -213,7 +214,7 @@ struct PC_CONTROL_SCREEN {                // size 0xec4
   i32 IsScreenActive(void);
   i32 GetSavedPort(i32);
   void SetPlaySoundFn(void (*)(i32));
-  PC_CONTROL_SCREEN *InitDefaults(void);
+  PC_CONTROL_SCREEN();
   void BeginFadeOut(i32);
   void PlaySoundCallback(i32);
   void ResetReleaseFrames(void);
@@ -242,10 +243,9 @@ void PC_CONTROL_SCREEN::SetPlaySoundFn(void (*callback)(i32)) {
 
 #define PC_CONTROL_FADE_OUT 3
 
-// FUNCTION: LEGOBATMAN 0x00404600
-// does not compile yet: C2065: '0' : undeclared identifier
 // from saga-pc legoapi/control_setup.cpp
-PC_CONTROL_SCREEN *PC_CONTROL_SCREEN::InitDefaults(void) {
+// FUNCTION: LEGOBATMAN 0x00404600
+PC_CONTROL_SCREEN::PC_CONTROL_SCREEN() {
   fade = 0.0f;
   deadzone[3] = 32.0f;
   active = 0;
@@ -268,7 +268,6 @@ PC_CONTROL_SCREEN *PC_CONTROL_SCREEN::InitDefaults(void) {
     saved_ports[i] = -1;
   }
   play_sound = 0;
-  return this;
 }
 
 #include "../nu2api/nu3d/numtl.h"
@@ -1935,3 +1934,6 @@ void PcControlInit(i32 a, i32 b, i32 c, u8 d) {
 
 // FUNCTION: LEGOBATMAN 0x004086f0
 void Unk_004086f0(void) {}
+
+// The compiler's helper that constructs arrays (PC_CONTROL_SCREEN::text).
+// SYNTHETIC: LEGOBATMAN 0x004087a0 `vector ctor iterator'

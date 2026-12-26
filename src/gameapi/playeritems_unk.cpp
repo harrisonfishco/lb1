@@ -2483,7 +2483,7 @@ struct Unk005f2190Obj {
   char pad58[0xb98 - 0x58];
   Unk005f2190Mtx mtx[1];
 };
-extern "C" void FUN_00691d10(void *a, void *s);
+void NuMtxSetRotateXYZVU0(numtx_s *m, struct NUANGVEC *angles);
 
 #include "../nu2api/numath/nuvec.h"
 struct Unk5f1Tgt {
@@ -2562,7 +2562,7 @@ static void FUN_005f2190(Unk005f2190Obj *self, Unk005f2190Item2 *item,
       *out = _t->mtx[idx];
       if (item->info->flags20 & 2) {
         Unk005f2190Mtx tmp;
-        FUN_00691d10(&tmp, item->info->rot);
+        NuMtxSetRotateXYZVU0((numtx_s *)&tmp, (NUANGVEC *)item->info->rot);
         nuvec_s trans = *(nuvec_s *)&out->m[12];
         NuMtxMulR((numtx_s *)out, (numtx_s *)&tmp, (numtx_s *)out);
         *(nuvec_s *)&out->m[12] = trans;

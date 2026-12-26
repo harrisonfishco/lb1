@@ -1246,7 +1246,7 @@ void FUN_0062d440(void) {
       position.y = object->floor_height + 0.005f;
       position.z = object->position.z;
       FUN_007328a0(&position.x, radius * 1.5,
-                   (i64)(object->floor_shadow_opacity * alpha),
+                   (i32)(object->floor_shadow_opacity * alpha),
                    object->floor_x_rotation, 0, object->floor_z_rotation);
     } else {
       CHARACTER_SHADOW_RESET_SLOT *slot = object->shadows.shadows;
@@ -1264,7 +1264,7 @@ void FUN_0062d440(void) {
             position.x = slot->position.x;
             position.y = slot->position.y + 0.005f;
             position.z = slot->position.z;
-            FUN_007328a0(&position.x, radius, (i64)(slot->opacity * alpha),
+            FUN_007328a0(&position.x, radius, (i32)(slot->opacity * alpha),
                          slot->x_rotation, 0, slot->z_rotation);
           }
         }

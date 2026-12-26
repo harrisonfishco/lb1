@@ -40,6 +40,7 @@ struct NuSpeedBlurFilterGen : NuPostFilterGen {
   virtual void destroyResources();
   virtual void initTextureResources(i32 width, i32 height);
   virtual void destroyTextureResources();
+  virtual void render();
 
   u8 pad0c[0x14 - 0xc];
   nueffecttex_s *texture;     // 0x14

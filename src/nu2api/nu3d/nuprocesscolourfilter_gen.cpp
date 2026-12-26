@@ -122,7 +122,7 @@ u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
   for (i32 j = 0; j < height; j++) {
     f32 v = (f32)j / (f32)(height - 1);
     v = (v - 0.5) / 0.3606737554073334;
-    v = (f32)log((f64)v);
+    v = (f32)exp((f64)v);
     f32 g = 1.0f / v;
     for (i32 i = 0; i < width; i++) {
       f32 u = (f32)i / (f32)(width - 1);

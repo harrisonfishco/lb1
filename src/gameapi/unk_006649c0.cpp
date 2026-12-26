@@ -280,11 +280,9 @@ void FUN_00665120(char *o) {
   FUN_00664f90(o, m);
   part = g_unk0095e070;
   part.w[0] = (u32)m;
-  *(u8 *)(*(char **)(o + 0x9bc) + 0x11e) = (u8)(i64)g_unk00967d08;
-  *(u8 *)(*(char **)(o + 0x9bc) + 0x11f) =
-      (u8)(i64)(NuRandFloat() * g_unk00967d00);
-  *(u8 *)(*(char **)(o + 0x9bc) + 0x120) =
-      (u8)(i64)(NuRandFloat() * g_unk00967d04);
+  *(i8 *)(*(char **)(o + 0x9bc) + 0x11e) = (i8)g_unk00967d08;
+  *(i8 *)(*(char **)(o + 0x9bc) + 0x11f) = (i8)(NuRandFloat() * g_unk00967d00);
+  *(i8 *)(*(char **)(o + 0x9bc) + 0x120) = (i8)(NuRandFloat() * g_unk00967d04);
   *(u32 *)(*(char **)(o + 0x9bc) + 0xa0) |= 0x40000000;
   if (*(f32 *)(o + 0x988) == 0.0f) {
     vel[0] = -NuSinApprox(*(u16 *)(o + 0x58)) * g_unk00967cf8;

@@ -18,8 +18,28 @@ The rest are closer or faster looks at the same question:
 | run | what it adds | needs |
 |---|---|---|
 | `make match FUNC=0x...` | the diff against the real bytes, instruction by instruction, and wrong globals and callees | VC8, exe |
+| `make match` (no `FUNC`) | what only the whole tree shows: vtable slots, and game code no matched function has (see below) | VC8, exe |
 | `tools/reloccheck.py` | what each relocation points at, and the initial value of every variable of ours it points at (by the type the compiler recorded), read from the exe. `make check` has no exe and does not check values | VC8, exe |
 | the pre-commit hook | both of those and `make check`, on the files you staged (every file when a header is staged) | VC8, exe |
+
+`make match` (either `VERSION`) exits nonzero on any of:
+
+- `DIFF`: other bytes, or an operand that does not point where the exe's does:
+  another CRT function, global or offset, or a number typed where the exe has
+  the address of a thunk, function, variable or string. On GOG, a number that
+  is only right after `tools/gog.py` translated Steam's address to it;
+- `WRONG`: a symbol that would need two addresses, or an external name or
+  variable annotated twice;
+- `VTABLE`: a slot of one of our vtables naming another function than the exe's;
+- `GAP`: bytes in the game's ranges that are neither padding, the thunk table,
+  a matched function nor the nvapi assembly.
+
+**What CI cannot see**, having no exe: vtables, gaps, the initial values of
+variables, import and library-function addresses, strings whose address is
+typed as a number, and GOG's build. Nothing checks static initialisers,
+destructors or EH funclets, the address (as opposed to the value) of a float
+constant, a symbol with a single use and no annotation (the run prints how
+many), or a vtable slot on a symbol nothing annotates (also printed).
 
 A function in `src/` is in one of two states: `// FUNCTION:` (byte-exact,
 counted) or `// STUB:` (compiles, not exact, not counted; the site shows how
@@ -75,8 +95,9 @@ It needs the exe, so the maintainer runs it on main and commits what changed.
 | `tools/symbols/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries, `sizes.tsv` | `tools/linkstat.py` |
 
 The manifest generator never reads `src/`, so a PR can't change what it is
-judged against, and a PR that touches `tools/`, `.github/` or the `Makefile`
-needs the maintainer (`.github/CODEOWNERS`). `src/` does reach the next
+judged against, and every PR, one that touches `tools/`, `.github/` or the
+`Makefile` above all, needs the maintainer (`.github/CODEOWNERS`). `src/` does
+reach the next
 refresh: `make ghidra-import` seeds Ghidra with the function starts and matched
 sizes in `src/`, so `functions.tsv`, and the manifest made from it, follow
 merged code. Read their diffs before committing them.
@@ -123,12 +144,15 @@ they feed the site and `make next`:
 CI has no exe, so it judges `src/` against the manifest. Once a night the
 maintainer's machine judges main against the exe itself:
 `tools/alfred.py audit` runs `tools/match.py` and `make check` on main's
-head, then, as the repo's GitHub App (Alfred):
+head, and `make match VERSION=gog` where `orig/LEGOBatmanGOG.exe` exists (the
+log says when it was skipped), then, as the repo's GitHub App (Alfred):
 
 - posts the commit status `exe` on that commit, with `tools/match.py`'s
-  last line: it shows beside the commit on GitHub.
+  last line (on failure, that of the check that failed): it shows beside the
+  commit on GitHub.
 - on failure, opens an issue labelled `audit` (or adds to the open one) with
-  the `DIFF`/`MISS`/`LINT`/`LAYOUT` lines; on the next success, closes it.
+  the `DIFF`/`WRONG`/`VTABLE`/`GAP`/`MISS`/`LINT`/`LAYOUT` lines; on the next
+  success, closes it.
 - on success, runs `make refresh`. If a tracked file changed, the diff
   becomes his one open PR from branch `alfred/refresh`, replaced each night
   until the maintainer merges it (it touches `tools/`).
@@ -142,8 +166,9 @@ what `.github/workflows/pr.yml` lists.
 Setup, once, on the machine that has `orig/` and the toolchain:
 
 - a checkout of its own that nothing else uses (the audit resets it to
-  main's head each night), with `orig/LEGOBatman.exe`, the Ghidra project
-  and the toolchain reachable as in `CONTRIBUTING.md`;
+  main's head each night), with `orig/LEGOBatman.exe` (and
+  `orig/LEGOBatmanGOG.exe` to judge GOG's build), the Ghidra project and the
+  toolchain reachable as in `CONTRIBUTING.md`;
 - the App's private key in `~/.config/lb1-alfred/key.pem` (mode 600) and its
   client id in `~/.config/lb1-alfred/client-id`;
 - a timer that runs, in that checkout, `git fetch` and

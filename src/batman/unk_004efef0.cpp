@@ -522,7 +522,7 @@ extern f32 g_unk00851344;
 
 extern "C" f32 FRAMETIME;
 extern char *g_unk00ab3960[8];
-extern "C" i32 qrand(void);
+i32 qrand(void);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 void UpdateMiniAnimPacket(CHARACTERMODEL_s *model,

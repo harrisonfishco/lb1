@@ -345,6 +345,14 @@ i32 Unk00514b40::Get() {
   return GetUnk009ccbd4();
 }
 
+// FUNCTION: LEGOBATMAN 0x00514b60
+i32 Unk_00514b60(void) { return GetUnk009ccce8(); }
+
+bool FUN_004e5960();
+
+// FUNCTION: LEGOBATMAN 0x00514b70
+bool Unk_00514b70(void) { return FUN_004e5960(); }
+
 // FUNCTION: LEGOBATMAN 0x00514b80
 u8 Unk00514b80::ScaledByte() {
   f32 dummy = 0.0f;

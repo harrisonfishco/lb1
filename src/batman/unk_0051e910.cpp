@@ -11,6 +11,15 @@
 #include <wchar.h>
 #include <windows.h>
 
+// The C++ overload <wchar.h> defines inline.
+// SYNTHETIC: LEGOBATMAN 0x0051c690 wcsstr
+
+// FUNCTION: LEGOBATMAN 0x0051c6a0
+void Unk_0051c6a0(void) {}
+
+// FUNCTION: LEGOBATMAN 0x0051c6b0
+void Unk_0051c6b0(void) {}
+
 // Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h).
 // FUNCTION: LEGOBATMAN 0x0051c6c0
 static f32 NuFabs(f32 f);
@@ -2330,8 +2339,7 @@ void InputRemapClass::DebugSaveMappingAsText(char *dir,
     FILE *f;
     FUN_0051cd40(m->name, name);
     sprintf(path, "%s%s_v%d.txt", dir, name, m->version);
-    f = (FILE *)PcOpenPlatformFile(path, (const char *)0x851479, 0,
-                                   (const char *)0x864eb4);
+    f = (FILE *)PcOpenPlatformFile(path, g_unk00851479, 0, "w");
     if (f != 0) {
       DebugGenMappingText(text, m);
       i32 len = NuStrLen(text);
@@ -6056,6 +6064,9 @@ void PCSettingsManager::xReadForceShaderModel(NUFPAR *parser) {
   g_PCSettings.force_shader_model = NuFParGetIntRDP(parser);
 }
 
+// FUNCTION: LEGOBATMAN 0x00524b60
+i32 Unk_00524b60(NUFPAR *parser) { return NuFParGetIntRDP(parser); }
+
 // Keeps the header-static copies above alive until their real callers are
 // matched.
 void Unk_InlineUser_pcsettingsmanager_unk(f32 *v, f32 a, i32 i) {
@@ -6283,7 +6294,7 @@ i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
-void NuFileGetAppDirectory(char *dest);
+extern "C" void NuFileGetAppDirectory(char *dest);
 // GLOBAL: LEGOBATMAN 0x0094ba60
 extern char g_pcConfigKeywords[];
 

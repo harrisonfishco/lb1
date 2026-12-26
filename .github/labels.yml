@@ -18,6 +18,3 @@
 - name: "saga"
   color: "25affb"
   description: "Matters upstream for opensagadev/saga (shared code)"
-- name: "src-only"
-  color: "0e8a16"
-  description: "Only src/ and brain/ changed: merges itself when CI is green"

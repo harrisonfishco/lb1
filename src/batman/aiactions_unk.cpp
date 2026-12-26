@@ -411,10 +411,11 @@ int sprintf(char *buf, const char *fmt, ...);
 i32 NuRand(void *seed);
 struct AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 
+// The game's own copy; the AI library's is in gameapi/ai/aisys/AIBugPit.cpp.
 // FUNCTION: LEGOBATMAN 0x00456060
-i32 Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
-                      AIPACKET_s *packet, char **params, i32 param_count,
-                      i32 first_time, f32 dt) {
+i32 Batman_Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                             AIPACKET_s *packet, char **params, i32 param_count,
+                             i32 first_time, f32 dt) {
   f32 best_dist = 1000000000.0f;
   char *name = NULL;
   i32 personal = 0;
@@ -4597,7 +4598,7 @@ extern i32 lightning_col[2];
 void ForceLightning_Origin(GameObject_s *obj, nuvec_s *primary,
                            nuvec_s *secondary);
 void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos,
-                nuvec_s *dir, u32 col, f32 endw, f32 len);
+                nuvec_s *dir, i32 col, f32 endw, f32 len);
 void PlaySfx(char *name, nuvec_s *pos);
 
 // GLOBAL: LEGOBATMAN 0x00961104
@@ -5107,6 +5108,8 @@ struct Unk00470ae0Node {
   NULISTHDR inner;
 };
 void AddLevSfx(i32 a, i32 b, char *s, i32 c);
+i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
+                   char **args, int argc, int flags, f32 time);
 
 // FUNCTION: LEGOBATMAN 0x00470ae0
 void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
@@ -5119,7 +5122,7 @@ void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
       NULISTHDR *h = (NULISTHDR *)((char *)mid + 0x10);
       Unk00470ae0Node *n = (Unk00470ae0Node *)NuListGetHead(h);
       while (n != NULL) {
-        if (n->info != NULL && n->info->type == 0x465ab0) {
+        if (n->info != NULL && n->info->type == (i32)Action_PlaySfx) {
           for (i32 i = 0; i < n->argc; i++) {
             char *s = NuStrIStr(n->args[i], "name=");
             if (s != NULL)
@@ -7318,7 +7321,7 @@ i32 Action_CameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
   i32 rotation_x;
   i32 rotation_y;
   i32 relative_rotation;
-  i32 relative_yrot;
+  i16 relative_yrot;
   char *target_locator;
   char *target_character;
   char *target_object;
@@ -7410,8 +7413,7 @@ i32 Action_CameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       } else if ((value = NuStrIStr(params[index], "relative_yrot=")) != NULL) {
         relative_rotation = 1;
         relative_yrot =
-            (u16)(i64)((i16)(-(i32)AIParamToFloat(process, value + 14)) *
-                       (65536 / 360.0f));
+            (i16)(-(i32)AIParamToFloat(process, value + 14)) * (65536 / 360.0f);
       } else if (NuStrICmp(params[index], "FollowTgt") == 0) {
         follow_target = 1;
       } else if ((value = NuStrIStr(params[index], "dcampos_x=")) != NULL) {
@@ -7504,7 +7506,7 @@ i32 Action_CameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process,
         }
       }
       if (object != NULL && relative_rotation != 0) {
-        rotation_y = (u16)object->facing_angle + (i16)relative_yrot;
+        rotation_y = (u16)object->facing_angle + relative_yrot;
       }
       camera_position.x = 0.0f;
       camera_position.y = 0.0f;
@@ -9231,7 +9233,8 @@ i32 Action_SetHeadlights(AISYS_s *sys, AISCRIPTPROCESS_s *process,
       char *s;
       if ((s = NuStrIStr(args[i], "headlight_ix")) != NULL) {
         s += NuStrLen("headlight_ix") + 1;
-        u32 ix = (u32)(i64)AIParamToFloatEx(packet, process, s);
+        i32 i = (i32)AIParamToFloatEx(packet, process, s);
+        u32 ix = i;
         if (ix <= 1)
           light = &((HeadlightCfg *)((u8 *)obj + 0x129c))[ix];
       }
@@ -9614,9 +9617,9 @@ extern i32 (*AIBigJumpToDestinationFn)(Unk_AIPacketObj *obj, nuvec_s *pos);
 extern f32 ai_moveradius;
 
 // FUNCTION: LEGOBATMAN 0x00474550
-i32 Action_GoToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
-                       AIPACKET_s *packet, char **params, i32 param_count,
-                       i32 first_time, f32 elapsed) {
+i32 Batman_Action_GoToLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                              AIPACKET_s *packet, char **params,
+                              i32 param_count, i32 first_time, f32 elapsed) {
   GoToLocatorLoc_s *locator;
   nuvec_s distance_vector;
   f32 distance_squared;
@@ -11115,9 +11118,9 @@ i32 Action_SetAO_MaxAttackers(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // FUNCTION: LEGOBATMAN 0x0045b990
-i32 Action_DontPush(AISYS_s *sys, AISCRIPTPROCESS_s *process,
-                    AIPACKET_s *packet, char **args, int argc, int flags,
-                    f32 time) {
+i32 Batman_Action_DontPush(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                           AIPACKET_s *packet, char **args, int argc, int flags,
+                           f32 time) {
   i32 on = 1;
   i32 count = 0;
   GameObject_s *obj = 0;
@@ -12812,9 +12815,9 @@ i32 Action_CopyMessage(AISYS_s *sys, AISCRIPTPROCESS_s *process,
 }
 
 // FUNCTION: LEGOBATMAN 0x00468b60
-i32 Action_FaceLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
-                       AIPACKET_s *packet, char **args, int argc, int flags,
-                       f32 time) {
+i32 Batman_Action_FaceLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process,
+                              AIPACKET_s *packet, char **args, int argc,
+                              int flags, f32 time) {
   if (packet == 0 || packet->pd0 == 0 || packet->pd0->obj == 0)
     return 1;
   GameObject_s *obj = packet->pd0->obj;

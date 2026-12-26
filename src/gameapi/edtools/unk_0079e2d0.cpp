@@ -158,23 +158,36 @@ public:
       : scene_id(0), led_file(Placeable_CurrentLedFile), attributes(0),
         reserved_14(0) {}
   virtual ~Placeable();
-  virtual Placeable *Clone(i32) const { return NULL; }
-  virtual void Reset() {}
-  virtual const char *GetName() const {
-    const char *value = name.data ? name.data + 1 : NULL;
-    return value ? value : "No Name";
-  }
-  virtual void SetName(const char *value) {}
-  virtual f32 GetRadius() const { return 1.0f; }
-  virtual void Unk18() {}
-  virtual void SetInitialTransform(const struct VuMtx *) {}
-  virtual void GetCurrentTransform(struct VuMtx *) const {}
-  virtual void SetCurrentTransform(const struct VuMtx *) {}
+  virtual Placeable *Clone(i32) const;
+  virtual void Reset();
+  virtual const char *GetName() const;
+  virtual void SetName(const char *value);
+  virtual f32 GetRadius() const;
+  virtual void GetInitialTransform(VuMtx *out) const;
+  virtual void SetInitialTransform(const VuMtx *matrix);
+  virtual void GetCurrentTransform(VuMtx *out) const;
+  virtual void SetCurrentTransform(const VuMtx *matrix);
+  virtual void GetInitialPosition(VuVec *out) const;
+  virtual void SetInitialPosition(const VuVec *position);
+  virtual void GetCurrentPosition(VuVec *out) const;
+  virtual void SetCurrentPosition(const VuVec *position);
+  virtual void Render(const VuMtx *matrix) const;
 };
 
 class SpecialObject : public Placeable { // size 0x24
 public:
   __forceinline SpecialObject() { NuSpecialClear(&special); }
+  virtual const char *GetName() const;
+  virtual f32 GetRadius() const;
+  virtual void GetInitialTransform(VuMtx *out) const;
+  virtual void SetInitialTransform(const VuMtx *matrix);
+  virtual void GetCurrentTransform(VuMtx *out) const;
+  virtual void SetCurrentTransform(const VuMtx *matrix);
+  virtual void GetInitialPosition(VuVec *out) const;
+  virtual void SetInitialPosition(const VuVec *position);
+  virtual void GetCurrentPosition(VuVec *out) const;
+  virtual void SetCurrentPosition(const VuVec *position);
+  virtual void Render(const VuMtx *matrix) const;
   nuhspecial_s special; // 0x18
 };
 
@@ -247,8 +260,17 @@ public:
   SceneInstance();
   static void *operator new(size_t size);
   static void operator delete(void *memory);
-  const char *GetName() const;
-  void SetName(const char *value);
+  virtual const char *GetName() const;
+  virtual void SetName(const char *value);
+  virtual void GetInitialTransform(VuMtx *out) const;
+  virtual void SetInitialTransform(const VuMtx *matrix);
+  virtual void GetCurrentTransform(VuMtx *out) const;
+  virtual void SetCurrentTransform(const VuMtx *matrix);
+  virtual void GetInitialPosition(VuVec *out) const;
+  virtual void SetInitialPosition(const VuVec *position);
+  virtual void GetCurrentPosition(VuVec *out) const;
+  virtual void SetCurrentPosition(const VuVec *position);
+  virtual void Render(const VuMtx *matrix) const;
   __declspec(align(16)) VuMtx initial_transform; // 0x40
   VuMtx current_transform;                       // 0x80
   i32 visibility;                                // 0xc0
@@ -398,6 +420,8 @@ SceneObject::SceneObject() {
   editor_owned = 0;
 }
 
+// SYNTHETIC: LEGOBATMAN 0x0079e420 SceneObject::~SceneObject
+
 // FUNCTION: LEGOBATMAN 0x0079e430
 SceneInstance::SceneInstance() {
   scene_id = (i16)theSceneObjectHelper.scene_id;
@@ -414,6 +438,8 @@ const char *SceneInstance::GetName() const {
 
 // FUNCTION: LEGOBATMAN 0x0079e4a0
 void SceneInstance::SetName(const char *value) { name.Assign(value); }
+
+// SYNTHETIC: LEGOBATMAN 0x0079e4b0 SceneInstance::~SceneInstance
 
 // FUNCTION: LEGOBATMAN 0x0079e4c0
 void SceneObjectHelper::ClearScene() {
@@ -824,19 +850,19 @@ f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end,
 i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end,
                   VuVec &second_control, f32 t);
 
-class SplineObject { // size unknown
+class SplineObject : public Placeable, // size 0x60
+                     public CSListLink<SplineObject> {
 public:
+  static void *operator new(size_t size) {
+    return g_unk02a125cc->Alloc(size, 1, (i32) "SplineObject", 0);
+  }
+  SplineObject() throw();
   virtual ~SplineObject();
-  virtual void Unk04();
-  virtual void Unk08();
-  virtual const char *GetName();
-  virtual void SetName(const char *name);
-  i16 scene_id;           // 0x04
-  char led_file;          // 0x06
-  u32 attributes;         // 0x08
-  u32 unknown_0c[3];      // 0x0c
-  SplineObject *next;     // 0x18
-  SplineObject *previous; // 0x1c
+  virtual Placeable *Clone(i32) const;
+  virtual void GetInitialTransform(VuMtx *out) const;
+  virtual void GetCurrentTransform(VuMtx *out) const;
+  virtual void GetInitialPosition(VuVec *out) const;
+  virtual void GetCurrentPosition(VuVec *out) const;
   SplineKnotList knots;   // 0x20
   SplinePointList points; // 0x2c
   u32 unknown_3c;         // 0x3c
@@ -853,7 +879,6 @@ public:
   void ReverseKnots();
   void GenPointsAndCentre();
   void SmoothKnots();
-  SplineObject *Clone(i32 unused);
 };
 
 // Editor streams (saga edlevelall.h); LB1's EdStream is 0x24 bytes.
@@ -1837,7 +1862,7 @@ void SplineHelper::ClearLevel(i32 level) {
     SplineObject *spline = objects.first;
     while (spline != NULL) {
       SplineObject *next = spline->next;
-      if (spline->led_file == level) {
+      if ((i8)spline->led_file == level) {
         if (spline->knots.count == 0) {
           g_unk02a126cd = 1;
           g_unk009a92f0.NotifyDestroyObject(spline, object_class, 0, 0);
@@ -1912,19 +1937,9 @@ void *SplineHelper::GetNextObject(void *current) {
   return static_cast<SplineObject *>(current)->next;
 }
 
-// The spline constructor is the one unk_007994c0.cpp names
-// EdPlaceableDerived::EdPlaceableDerived.
-struct EdPlaceableDerived {
-  static void *operator new(size_t size) {
-    return g_unk02a125cc->Alloc(size, 1, (i32) "SplineObject", 0);
-  }
-  EdPlaceableDerived() throw();
-  u32 unknown_00[0x60 / 4];
-};
-
 // FUNCTION: LEGOBATMAN 0x0079fd80
 SplineObject *SplineHelper::CreateObject(i32, i32, i32) {
-  SplineObject *spline = (SplineObject *)new EdPlaceableDerived;
+  SplineObject *spline = new SplineObject;
   if (spline != NULL) {
     objects.InsertAfter(spline, NULL);
   }
@@ -3429,8 +3444,8 @@ void SplineObject::GenPointsAndCentre() {
 }
 
 // FUNCTION: LEGOBATMAN 0x007a29b0
-SplineObject *SplineObject::Clone(i32) {
-  SplineObject *clone = (SplineObject *)new EdPlaceableDerived;
+Placeable *SplineObject::Clone(i32) const {
+  SplineObject *clone = new SplineObject;
   // Exact, but this spelling is a guess: a `?:` whose test folds only after
   // inlining keeps the name in its own register.
   clone->SetName(true ? GetName() : NULL);

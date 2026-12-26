@@ -3,6 +3,8 @@
 
     tools/progress.py            print the summary. Reads tracked files only, so
                                  it prints the same with or without the exe
+    tools/progress.py --complete   CI: also fail unless every game function
+                                 functions.tsv and sizes.tsv list is matched
     tools/progress.py --refresh  maintainer (make refresh): first re-measure
                                  sizes.tsv and fuzzy.tsv against the exe, with
                                  VC8. The only thing that writes them
@@ -111,17 +113,51 @@ def sources():
             for ext in ("c", "cpp") for f in ROOT.glob(f"src/**/*.{ext}")]
 
 
-def load(refresh=False):
-    """refresh: rewrite SIZES from the exe and the compile (make refresh).
-    Everything else reads SIZES, with or without an exe, so every run counts
-    the same bytes."""
-    funcs = {}  # addr -> (size, ghidra name)
+def read_funcs():
+    """{addr: (size, ghidra name)} of FUNCS."""
+    funcs = {}
     for line in open(FUNCS):
         if line.startswith("#"):
             continue
         a, s, n = line.rstrip("\n").split("\t")
         funcs[int(a, 16)] = (int(s), n)
-    lib = {a for a, (_, n) in funcs.items() if a in LIBRARY or not n.startswith(("FUN_", "thunk_"))}
+    return funcs
+
+
+def read_sizes():
+    """{addr: size} of SIZES. It is merge=union (.gitattributes), so an address
+    can appear twice after a merge; the smaller size is taken, which never
+    counts too much."""
+    sized = {}
+    if SIZES.exists():
+        for line in SIZES.read_text().splitlines():
+            if line and not line.startswith("#"):
+                a, s = line.split("\t")
+                a, s = int(a, 16), int(s)
+                sized[a] = min(s, sized.get(a, s))
+    return sized
+
+
+def library(funcs):
+    return {a for a, (_, n) in funcs.items() if a in LIBRARY or not n.startswith(("FUN_", "thunk_"))}
+
+
+def unmatched(state):
+    """The game functions the tracked tables list that src/ does not match.
+    From the tables, not load(): that drops a function only SIZES knows once
+    its annotation is gone."""
+    funcs = read_funcs()
+    sizes = {a: n for a, (n, _) in funcs.items()} | read_sizes()
+    lib = library(funcs)
+    return sorted(a for a, n in sizes.items() if n and a not in lib and state.get(a) != MATCHED)
+
+
+def load(refresh=False):
+    """refresh: rewrite SIZES from the exe and the compile (make refresh).
+    Everything else reads SIZES, with or without an exe, so every run counts
+    the same bytes."""
+    funcs = read_funcs()  # addr -> (size, ghidra name)
+    lib = library(funcs)
 
     names = {}
     for r in csv.DictReader(open(ROOT / "tools/symbols/pc-names.csv")):
@@ -146,8 +182,6 @@ def load(refresh=False):
     #    first int3 or the next known start.
     #  - size 0: a start of ghidra's that lies inside a matched function, so
     #    it is no function.
-    # It is merge=union (.gitattributes), so an address can appear twice after
-    # a merge; the smaller size is taken, which never counts too much.
     annotated = sorted(a for a in state if in_game(a))
     man = manifest_sizes()
     sized = {}
@@ -192,12 +226,7 @@ def load(refresh=False):
                          "ghidra's inside a matched function. make refresh writes this where orig/ has the exe)\n" +
                          "".join(f"{a:08x}\t{sized[a]}\n" for a in sorted(sized)))
     else:
-        if SIZES.exists():
-            for line in SIZES.read_text().splitlines():
-                if line and not line.startswith("#"):
-                    a, s = line.split("\t")
-                    a, s = int(a, 16), int(s)
-                    sized[a] = min(s, sized.get(a, s))
+        sized = read_sizes()
         # annotated since the last refresh and unknown to ghidra: the manifest
         # has every function of the original, generated from the exe, so PRs
         # can't fake it
@@ -1169,6 +1198,9 @@ def main(argv):
                    credits(funcs, lib, who[0], accounts))
         write_todo(out, funcs, state, names, saga, by, pc)
         print(f"site: {out}/index.html, todo: {out}/todo.md")
+    if "--complete" in argv and (left := unmatched(state)):
+        sys.exit(f"progress: {len(left)} game functions are not matched: "
+                 + ", ".join(f"{a:#010x}" for a in left[:10]) + (" ..." if left[10:] else ""))
 
 
 if __name__ == "__main__":

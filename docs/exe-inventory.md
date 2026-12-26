@@ -26,12 +26,11 @@ No legal conclusions are drawn here.
 
 | class | bytes | produced today | how a build obtains it | what the repo holds |
 |---|---:|---:|---|---|
-| decompiled code (incl. libvorbis, libogg) | 3,096,657 | 3,087,124 | compiled from `src/` | the source (already) |
+| decompiled code (incl. libvorbis, libogg) | 3,097,208 | 3,087,124 | compiled from `src/` | the source (already) |
 | SDK libraries, code | 365,910 | 0 | `make vc8 dxsdk` and, for Steam, `make steam-crt` (section 2), then the link | nothing |
 | SDK libraries, data | 366,136 | 0 | same | nothing |
 | unattributed code in the library ranges | 2,563 | 0 | 1,276 B: import thunks, from the link; 1,287 B: unknown (section 2) | nothing if a library turns up, else source |
 | NVIDIA code in the game ranges, and `CONST` | 1,543 | 0 | NVIDIA's `nvapi.lib`, in no downloaded SDK | nothing |
-| code in the game ranges that no function listing covers | 551 | 0 | `[open]` | `[open]` |
 | media resources: icons, GDF, two SPAFILE blobs | 1,516,106 | 0 | extracted from the user's exe into a gitignored `.res` | a `.rc` or an extractor |
 | version and manifest resources | 1,386 | 0 | same `.res`, or written by hand | a `.rc` or nothing |
 | game data: strings, vtables, tables, shaders | 1,126,156 | 116,951 | see below | see below |
@@ -256,10 +255,8 @@ In order.
    Two signs of a wrong file boundary: a `static` function called from another
    of our files (12 pairs of files), and header helpers out of the fixed order
    above (18 files, each likely two originals).
-6. **Unattributed vendor code.** `nvapi.lib` (1,212 B), 1,287 B unknown, 551 B of
-   unlisted code: 90 five-byte `jmp`s and three functions (`0x4087a0`,
-   `0x529bd0`, `0x590b70`). Steam's `libcmt.lib` comes from `make steam-crt`; no
-   link uses it yet.
+6. **Unattributed vendor code.** `nvapi.lib` (1,212 B) and 1,287 B unknown.
+   Steam's `libcmt.lib` comes from `make steam-crt`; no link uses it yet.
 7. **`.res` from the user's exe**: 34 resources, 1,517,492 B.
 8. **Post-link stamp**: TimeDateStamp, PDB path and GUID, checksum.
 

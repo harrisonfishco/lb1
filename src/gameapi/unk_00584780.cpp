@@ -289,6 +289,9 @@ extern "C" i32 NewRayCastHitWallSpline(void);
 extern "C" f32 NewRayCastGetEmbedDist(void);
 extern "C" i32 TerrainPlatId(void);
 
+// FUNCTION: LEGOBATMAN 0x005839b0
+i32 PartRayCastPlatId(void) { return TerrainPlatId(); }
+
 // GLOBAL: LEGOBATMAN 0x0095e158
 extern f32 PARTSCALEUPTIME;
 
@@ -672,8 +675,6 @@ void SetPartRTLSet(u32 rtl_set) { PartRTL = (void *)rtl_set; }
 extern i32 g_unk00a37414;
 // GLOBAL: LEGOBATMAN 0x00a36280
 extern PART_EMIT part_emits[40];
-// GLOBAL: LEGOBATMAN 0x00a3740c
-
 // GLOBAL: LEGOBATMAN 0x0095e15c
 extern u32 partseed;
 f32 NuRandFloatSeeded(u32 *seed);
@@ -801,8 +802,6 @@ f32 PARTGetTotalOffTime(i32 index) {
            part_types[index].emission_pause_random;
   return 0.0f;
 }
-
-// GLOBAL: LEGOBATMAN 0x00a3740c
 
 // GLOBAL: LEGOBATMAN 0x0095e15c
 extern u32 partseed;

@@ -85,11 +85,12 @@ char *FUN_00558e80(i32 sfx_id) {
   return 0;
 }
 
-// FUNCTION: LEGOBATMAN 0x00558ea0
-void SetSfxGlobalF32(f32 v) { debris_render_global_time = v; }
-
 // GLOBAL: LEGOBATMAN 0x0095da18
 extern f32 g_masterVolume;
+
+// FUNCTION: LEGOBATMAN 0x00558ea0
+void SetSfxGlobalF32(f32 v) { g_masterVolume = v; }
+
 // GLOBAL: LEGOBATMAN 0x0095da1c
 extern f32 g_audioFadeLevel;
 
@@ -490,7 +491,7 @@ static i32 g_unk00a28b2c = 0;
 // GLOBAL: LEGOBATMAN 0x009e9580
 extern i32 g_sfxRefCounts[];
 
-// Stand-in for 0x558440 (lives in ../gamelib/crc_unk.c): the original had the
+// Stand-in for 0x558440 (lives in ../gamelib/crc_unk.cpp): the original had the
 // hash in this translation unit, so VC8 knows the call leaves the sound
 // counters alone and keeps them in registers across it. External and noinline
 // to keep the stack convention.
@@ -747,6 +748,11 @@ void *FUN_0055a1a0(const char *name) {
   }
   return 0;
 }
+
+void NuFParPopCom(NUFPAR *parser);
+
+// FUNCTION: LEGOBATMAN 0x0055a1f0
+void Unk_0055a1f0(NUFPAR *fpar) { NuFParPopCom(fpar); }
 
 // FUNCTION: LEGOBATMAN 0x0055a200
 void fnIfPlatform(NUFPAR *fpar) {

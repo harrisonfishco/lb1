@@ -3445,10 +3445,10 @@ void edrtlCalculateBurnoutEx(BURN_SET *set, BURN_PARAMETERS *parameters,
                         &parameters->dispersion, camera_position, frame_time);
 }
 
-struct Unk0058f070 {
+struct Unk0058f070 : Unk00589550Obj {
   virtual ~Unk0058f070() {}
 };
-struct Unk0058f090 {
+struct Unk0058f090 : Unk00589550Obj {
   virtual ~Unk0058f090() {}
 };
 Unk0058f070 *Unk0058f070Make() { return new Unk0058f070; }

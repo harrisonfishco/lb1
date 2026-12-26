@@ -375,6 +375,8 @@ class Recorded:
         self.man = man
         # the incremental-link thunks (5-byte jmp rel32): a row there may run on
         # over several of them, each recorded as a call/jump target at off+1
+        self.text_end = max(man)  # the last function start: data lies after it
+        self.imports = None  # names are in the exe only
         self.thunks = {a + o - 1: t for a, es in man.items() if reloccheck.ILT_LO <= a < reloccheck.ILT_HI
                        for _, r, _ in es.values() for o, t in r.items()}
         self.consts = {}
@@ -391,6 +393,12 @@ class Recorded:
         for _ in range(2):
             va = self.thunks.get(va, va)
         return va
+
+    def in_code(self, va):
+        return 0x400000 < va <= self.text_end
+
+    def in_data(self, va):
+        return va > self.text_end
 
     def holds(self, va, want, tag):
         h = self.consts.get((va, tag))
@@ -805,6 +813,21 @@ def verify(argv):
                     fails.append((addr, name, rel, f"relocation at +{off:#x}: {msg}"))
                     print(f"DIFF  {addr:08x} {name}: relocation at +{off:#x}: {msg}   [{rel}]")
                     break
+        wrong = {f[0] for f in fails}
+        for tu, addr, name, off, msg in ck.consistency():
+            if addr not in wrong:  # one line per function, as above
+                wrong.add(addr)
+                rel = tu.src.relative_to(ROOT)
+                why = msg if off is None else f"relocation at +{off:#x}: {msg}"
+                if msg.startswith("variable "):  # twice()'s data: no function to mark down
+                    other += 1
+                    fails.append((addr, name, rel, why))
+                    print(f"DUP  {why}   [{rel}]")
+                    continue
+                good -= 1
+                bad += 1
+                fails.append((addr, name, rel, why))
+                print(f"DIFF  {addr:08x} {name}: {why}   [{rel}]")
         s = ck.stats
         print(f"relocation targets: {s['checked']} symbol, {s['const']} constant, {s['string']} string checked; "
               f"{s['unverified']} unverified, {s['ambiguous']} ambiguous, {s['file']} __FILE__ skipped")

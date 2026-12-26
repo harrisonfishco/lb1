@@ -1,7 +1,1 @@
 # addr	pct	file	sha1 of file  (stub scores; make refresh writes this where orig/ has the exe and VC8)
-004208f0	99.1	src/batman/unk_0041d1c0.cpp	329dca6388eeb94a8392ec153fb6a8f506fae4b2
-00532160	92.3	src/batman/pc/unk_00531ff0.cpp	7c1213000f9434ac268c7ebb78ec35ee81a9d029
-00592b00	91.5	src/gameapi/unk_005912b0.cpp	f68b495594a3186b1dc999385580ba534cafed28
-00667c60	97.2	src/gameapi/gizflock_unk.cpp	3f057066d683d82a028172a41076fe37074b1b18
-006696e0	96.7	src/gameapi/gizflock_unk.cpp	3f057066d683d82a028172a41076fe37074b1b18
-0072c870	97.8	src/nu2api/nu3d/nuanim_gen.cpp	f22b1c127046407ee59e52061f24591994d4d16f
